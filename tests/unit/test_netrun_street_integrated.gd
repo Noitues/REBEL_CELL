@@ -686,14 +686,75 @@ func test_a_park_frontage_gets_park_dress_not_shop_pavilions() -> void:
 	assert_false(run.is_empty(), "C2 has a run")
 	var m: CityModel = CityModel.shared(_cfg, gs.c.city_seed)
 	var parks: Array[Dictionary] = CityNetrunPlate.park_inputs(_cfg, m, gs.city, run)
-	assert_gt(parks.size(), 3, "a park frontage")
+	var front := 0
+	var deep := 0
 	var keys := {}
 	for pk: Dictionary in parks:
 		keys[int(pk["key"])] = true
 		assert_almost_eq((pk["n"] as Vector2).length(), 1.0, 0.001)
+		var d: int = int(pk.get("depth", 0))
+		assert_between(d, 0, _cfg.zr_net_park_depth_lots - 1, "pass 5: park lots no deeper than zr_net_park_depth_lots")
+		front += 1 if d == 0 else 0
+		deep += 1 if d > 0 else 0
+	assert_gt(front, 3, "a park frontage")
+	assert_gt(deep, 0, "pass 5: the park behind the frontage is dressed (lit) too")
+	for pk: Dictionary in CityNetrunPlate.park_inputs(_cfg, m, gs.city, run, 2.5):
+		assert_gte(float(pk["base"]), 2.5, "pass 5: a park lot's dress never sits below the curb grade (it was buried)")
 	for si: Dictionary in CityNetrunPlate.shop_inputs(_cfg, m, gs.city, run):
 		assert_false(keys.has(int(si["key"])), "no shop pavilion on a park lot")
 	var sec := {"a": Vector2(0, 0), "b": Vector2(100, 0)}
 	var slots: Array[Dictionary] = [{"at": 0.25, "under": BStreetRun.UNDER_PLAZA}, {"at": 0.5, "under": BStreetRun.UNDER_BASEMENT},
 		{"at": 0.75, "under": BStreetRun.UNDER_SUBWAY}]
 	assert_eq(CityNetrunPlate.entrance_points(sec, slots), [Vector2(25, 0), Vector2(75, 0)] as Array[Vector2], "plaza and subway only")
+	var row: Array[Dictionary] = [{"at": 0.3, "under": BStreetRun.UNDER_SUBWAY}, {"at": 0.1, "under": BStreetRun.UNDER_PLAZA},
+		{"at": 0.2, "under": BStreetRun.UNDER_PLAZA}, {"at": 0.45, "under": BStreetRun.UNDER_SUBWAY}]
+	var thin: Array[Vector2] = CityNetrunPlate.entrance_points(sec, row, 15.0)
+	var want: Array[Vector2] = [Vector2(10, 0), Vector2(30, 0), Vector2(45, 0)]
+	assert_eq(thin.size(), want.size(), "pass 5: a row of entrances thinned to one per min_gap, in order along the curb")
+	for i in mini(thin.size(), want.size()):
+		assert_almost_eq(thin[i], want[i], Vector2(0.001, 0.001))
+
+
+func test_the_netrun_view_is_held_crisp() -> void:
+	# pass 5: the plate is crisp: the netrun look holds no chromatic aberration and no film grain on the post, the wet reflection
+	# without its column jitter and with its hit refined (no horizontal bands), and the picture's G1 finish without tilt-shift
+	# blur, edge fringe, grain or scanlines; the finish's vignette kept and its own values given back on clear
+	var post: Dictionary = _cfg.zr_net_post
+	assert_eq(post.get("aaa_ca"), Vector3.ZERO, "no chromatic aberration")
+	assert_eq(post.get("aaa_grain"), Vector2.ZERO, "no film grain")
+	assert_eq((post.get("aaa_wr_bokeh", Vector4.ONE) as Vector4).w, 0.0, "no reflection column jitter")
+	assert_gt(int(post.get("aaa_wr_refine", 0)), 0, "the reflection's hit refined")
+	var base := {"tilt": Vector3(0.16, 0.14, 1.8), "finish_a": Vector4(0.34, 0.5, 1.6, 1.6), "finish_b": Vector4(0.72, 0.012, 0.04, 3.0)}
+	var fu: Dictionary = CityNetrunPlate.finish_uniforms(_cfg, base)
+	var k: Vector4 = _cfg.zr_net_finish_k
+	assert_eq(fu["tilt"], Vector3(0.16, 0.14, 1.8 * k.x), "tilt-shift blur")
+	assert_eq(fu["finish_a"], Vector4(0.34, 0.5, 1.6, 1.6 * k.y), "the vignette kept, the fringe scaled")
+	assert_eq(fu["finish_b"], Vector4(0.72, 0.012 * k.z, 0.04 * k.w, 3.0), "grain and scanlines scaled")
+	assert_eq(k, Vector4.ZERO, "pass 5 ships the netrun finish crisp")
+	assert_true(CityNetrunPlate.finish_uniforms(_cfg, {}).is_empty(), "no finish: nothing held")
+	var plate := CityNetrunPlate.new()
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/city/city_finish.gdshader")
+	for key: String in base:
+		mat.set_shader_parameter(StringName(key), base[key])
+	plate.set_finish(mat)
+	mat.set_shader_parameter(&"finish_b", Vector4.ZERO)
+	plate.clear()
+	assert_eq(mat.get_shader_parameter(&"finish_b"), base["finish_b"], "clear gives the finish its own values back")
+	plate.free()
+
+
+func test_sidewalk_pools_are_soft_warm_white() -> void:
+	# pass 5: the shop row's pools on the walk are warm-white light tinted only slightly by each storefront (the plate), not
+	# saturated slabs: every storefront colour's pool stays far less saturated than the colour and warm (red >= blue)
+	assert_gt(_cfg.zr_sb_pool_soft, 0.0, "soft ends")
+	for col: Color in _cfg.zr_sb_cols:
+		var pc: Color = _cfg.zr_sb_pool_col.lerp(col, _cfg.zr_sb_pool_tint)
+		assert_lt(pc.s, 0.45, "a pool is near white (%s)" % str(col))
+		assert_lt(pc.s, col.s, "less saturated than its storefront")
+		assert_gte(pc.r, pc.b, "warm")
+
+
+func test_rooms_stay_shut_until_reachable_by_default() -> void:
+	# pass 5 (designer, for now): rooms not yet reachable keep their wall shut; zr_room_all_lit (one flag) opens them all
+	assert_false(_cfg.zr_room_all_lit, "rooms shut until reachable (the ruling for now)")

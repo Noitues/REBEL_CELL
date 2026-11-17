@@ -13,6 +13,8 @@ extends Node
 const SHOP_EXT := 8
 ## Lots behind the frontage the band fade's block depth is counted to at most.
 const BLOCK_MAX := 40
+## Rounding slack (BU) when entrances are spaced by a minimum gap (entrance_points).
+const GAP_EPS_BU := 0.001
 
 var city: CityView3D = null
 var rooms3d: CityStreetRooms = null
@@ -20,11 +22,15 @@ var shown: bool = false
 ## What the last show laid (for tests and captures): shops, roofs, slots, the fade's block depth (lots).
 var shop_count: int = 0
 var roof_count: int = 0
+var park_count: int = 0
 var block_lots: int = 0
 var _held: Array = []
 ## The corp HQs (stand-in tiers and landmark) this plate hid: corp -> the landmark's visibility before.
 var _hid_hq: Dictionary = {}
 var _look_on: bool = false
+## Pass 5: the G1 2D finish on the host's picture (set_finish) and its own uniforms (tilt, finish_a, finish_b), given back on clear.
+var finish: ShaderMaterial = null
+var _finish_base: Dictionary = {}
 
 
 func _init(p_city: CityView3D = null, p_rooms: CityStreetRooms = null) -> void:
@@ -48,7 +54,9 @@ func show(bm: BCityMap, run: Dictionary, pose: Dictionary, slots: Array[Dictiona
 	var shops: Array[Dictionary] = BStreetRooms.shop_fronts(cfg, shop_in)
 	rooms3d.show_shops(shops, room_boxes)
 	shop_count = shops.size()
-	rooms3d.show_park(park_inputs(cfg, m, bm, run), entrance_points(sec, slots))
+	var parks: Array[Dictionary] = park_inputs(cfg, m, bm, run, float(sec["grade"]))
+	rooms3d.show_park(parks, entrance_points(sec, slots, cfg.zr_net_park_ent_gap_bu))
+	park_count = parks.size()
 	var roofs: Array[Dictionary] = roof_inputs(cfg, m, shops, shop_in)
 	rooms3d.show_roofs(roofs)
 	roof_count = roofs.size()
@@ -56,6 +64,29 @@ func show(bm: BCityMap, run: Dictionary, pose: Dictionary, slots: Array[Dictiona
 	if look:
 		_street_look(pose, sec)
 	shown = true
+
+
+## Pass 5: the host's picture is drawn through `mat` (the G1 2D finish, CityView3D.finish_material; null = none): the netrun
+## look holds it crisp (zr_net_finish_k) and gives its own uniforms back on clear.
+func set_finish(mat: ShaderMaterial) -> void:
+	finish = mat
+	_finish_base.clear()
+	if mat != null:
+		for k: StringName in [&"tilt", &"finish_a", &"finish_b"]:
+			_finish_base[k] = mat.get_shader_parameter(k)
+
+
+## The finish uniforms the netrun look holds (pure): the base `base` (tilt, finish_a, finish_b) with the tilt-shift blur, the edge
+## fringe, the grain and the scanlines times zr_net_finish_k's x, y, z, w; the vignette as it is.
+static func finish_uniforms(cfg: CityConfig, base: Dictionary) -> Dictionary:
+	if not (base.get("tilt") is Vector3 and base.get("finish_a") is Vector4 and base.get("finish_b") is Vector4):
+		return {}
+	var k: Vector4 = cfg.zr_net_finish_k
+	var t: Vector3 = base["tilt"]
+	var a: Vector4 = base["finish_a"]
+	var b: Vector4 = base["finish_b"]
+	return {"tilt": Vector3(t.x, t.y, t.z * k.x), "finish_a": Vector4(a.x, a.y, a.z, a.w * k.y),
+		"finish_b": Vector4(b.x, b.y * k.z, b.z * k.w, b.w)}
 
 
 ## Takes the plate off (section, shops, roofs, held uniforms, hidden HQs); the city keeps whatever look it had.
@@ -73,6 +104,9 @@ func _clear_dress() -> void:
 	if shown and city != null and is_instance_valid(city):
 		city.show_outer_ground(true)
 	_set_haze(1.0, 0.0)
+	if finish != null and is_instance_valid(finish):
+		for k: StringName in _finish_base:
+			finish.set_shader_parameter(k, _finish_base[k])
 	_held.clear()
 	_look_on = false
 	if RenderingServer.frame_pre_draw.is_connected(_hold):
@@ -80,6 +114,7 @@ func _clear_dress() -> void:
 	shown = false
 	shop_count = 0
 	roof_count = 0
+	park_count = 0
 
 
 func _exit_tree() -> void:
@@ -199,7 +234,9 @@ static func strip_poly(cfg: CityConfig, lot: Vector2i, dir: Vector2i, sd: Vector
 
 ## Art (pass 4, a park on the frontage): per park lot faced along the run and SHOP_EXT lots past its ends, its street edge
 ## {a, b: Vector2 (world x/z), n: Vector2 (unit, toward the street), base: float (its ground), key: int (infill_key)}, in run order.
-static func park_inputs(cfg: CityConfig, m: CityModel, bm: BCityMap, run: Dictionary) -> Array[Dictionary]:
+## Pass 5: `floor_y` (the section's curb grade) is the lowest base a park lot gets: the terrain under a park can read below the
+## drawn ground the street stands on (campaign 5's C2: terrain 0, the curb at 2.57), which buried pass 4's park dress.
+static func park_inputs(cfg: CityConfig, m: CityModel, bm: BCityMap, run: Dictionary, floor_y: float = -INF) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if bm == null or run.is_empty() or not cfg.zr_net_park_on:
 		return out
@@ -207,28 +244,42 @@ static func park_inputs(cfg: CityConfig, m: CityModel, bm: BCityMap, run: Dictio
 	var dir: Vector2i = run["dir"]
 	var sd: Vector2i = Vector2i(-dir.y, dir.x) * int(run["frontage_side"])
 	for i in range(-SHOP_EXT, cells.size() + SHOP_EXT):
-		var fl: Vector2i = (cells[0] as Vector2i) + dir * i + sd
-		if not bm.rect.has_point(fl) or bm.open_kind_at(fl) != BCityMap.OPEN_PARK:
-			continue
-		var c0: Vector2 = Vector2(fl) + Vector2(0.5, 0.5)
-		var a: Vector3 = CityIsoCamera.lot_to_world(cfg, c0 - Vector2(dir) * 0.5 - Vector2(sd) * 0.5)
-		var b: Vector3 = CityIsoCamera.lot_to_world(cfg, c0 + Vector2(dir) * 0.5 - Vector2(sd) * 0.5)
-		var inn: Vector3 = CityIsoCamera.lot_to_world(cfg, c0) - CityIsoCamera.lot_to_world(cfg, c0 - Vector2(sd) * 0.5)
-		out.append({"a": Vector2(a.x, a.z), "b": Vector2(b.x, b.z), "n": -Vector2(inn.x, inn.z).normalized(),
-			"base": m.ground_at(c0), "key": infill_key(fl)})
+		# pass 5: the park lots behind the frontage too, up to zr_net_park_depth_lots deep (each column stops at its first non-park)
+		for d in maxi(cfg.zr_net_park_depth_lots, 1):
+			var fl: Vector2i = (cells[0] as Vector2i) + dir * i + sd * (1 + d)
+			if not bm.rect.has_point(fl) or bm.open_kind_at(fl) != BCityMap.OPEN_PARK:
+				break
+			var c0: Vector2 = Vector2(fl) + Vector2(0.5, 0.5)
+			var a: Vector3 = CityIsoCamera.lot_to_world(cfg, c0 - Vector2(dir) * 0.5 - Vector2(sd) * 0.5)
+			var b: Vector3 = CityIsoCamera.lot_to_world(cfg, c0 + Vector2(dir) * 0.5 - Vector2(sd) * 0.5)
+			var inn: Vector3 = CityIsoCamera.lot_to_world(cfg, c0) - CityIsoCamera.lot_to_world(cfg, c0 - Vector2(sd) * 0.5)
+			out.append({"a": Vector2(a.x, a.z), "b": Vector2(b.x, b.z), "n": -Vector2(inn.x, inn.z).normalized(),
+				"base": maxf(m.ground_at(c0), floor_y), "key": infill_key(fl), "depth": d})
 	return out
 
 
 ## The world points (x/z, on the section's curb line) of the plaza and subway rooms among section slots `slots`: where a park
 ## frontage puts its entrances.
-static func entrance_points(sec: Dictionary, slots: Array[Dictionary]) -> Array[Vector2]:
+## Pass 5: `min_gap` (BU along the curb; 0 = all): an entrance closer than that to the last one kept is left out, taken in
+## order along the section (ties by the slot's place in `slots`).
+static func entrance_points(sec: Dictionary, slots: Array[Dictionary], min_gap: float = 0.0) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	if sec.is_empty():
 		return out
-	for sl: Dictionary in slots:
+	var ats: Array[Vector2] = []
+	for i in slots.size():
+		var sl: Dictionary = slots[i]
 		var uk: String = String(sl.get("under", ""))
 		if uk == BStreetRun.UNDER_PLAZA or uk == BStreetRun.UNDER_SUBWAY:
-			out.append((sec["a"] as Vector2).lerp(sec["b"], float(sl["at"])))
+			ats.append(Vector2(float(sl["at"]), float(i)))
+	ats.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.x < q.x or (p.x == q.x and p.y < q.y))  # along, then slot order
+	var span: float = (sec["a"] as Vector2).distance_to(sec["b"])
+	var last: float = -INF
+	for t: Vector2 in ats:
+		if min_gap > 0.0 and (t.x - last) * span < min_gap - GAP_EPS_BU:
+			continue
+		last = t.x
+		out.append((sec["a"] as Vector2).lerp(sec["b"], t.x))
 	return out
 
 
@@ -346,6 +397,10 @@ func _street_look(pose: Dictionary, sec: Dictionary) -> void:
 			post["aaa_wr_shape"] = cfg.zr_net_wr_shape
 		post.merge(cfg.zr_net_post, true)
 		_held.append([city.post_material(), post])
+	if finish != null:
+		var fu: Dictionary = finish_uniforms(cfg, _finish_base)
+		if not fu.is_empty():
+			_held.append([finish, fu])
 	if not RenderingServer.frame_pre_draw.is_connected(_hold):
 		RenderingServer.frame_pre_draw.connect(_hold)
 	_hold()

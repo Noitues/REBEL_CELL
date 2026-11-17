@@ -5,6 +5,7 @@ extends Node
 ## (the flow driver's moves), lands the first street's zoom at once, then saves:
 ##   land.png    the landing (rooms open, options amber),
 ##   hover.png   the same with the most central option hovered (pick B: pink ring, brighter room),
+##   land_lit.png the landing with every room open and lit (BStreetView.all_lit),
 ##   visited.png the first step that shows a walked room,
 ##   ug.png      the first step that shows an underground room,
 ##   mf.png      the first step that shows a MAINFRAME room with its sign (Rebel Cell territory); none: says so,
@@ -13,18 +14,29 @@ extends Node
 ## (the launch is made as the session's enter_site makes it, without the reach rule), so a street with underground rooms
 ## or a MAINFRAME in Rebel Cell territory is reached without playing the campaign up to it. Windowed only:
 ##   python tools/run_windowed.py --log <log> --timeout 2400 -- --resolution 1920x1080 \
-##       res://tools/b_capture/street_integrated_capture.tscn -- --out=<dir> [--seed=7] [--streets=3] [--site=B1]
+##       res://tools/b_capture/street_integrated_capture.tscn -- --out=<dir> [--seed=7] [--streets=3] [--site=B1] [--size=1920x1080]
+## Frames are saved at `--size` (default 1920x1080): the window is set to it through Settings.resolution (not saved), as
+## street_flow_capture does (Settings applies its own resolution to the quiet window over --resolution), and a frame the
+## display scaled is resized to it.
 
 const Driver := preload("res://tests/helpers/b_flow_driver.gd")
 const MAX_STEPS := 6000
 const CITY_WAIT_CAP := 3000
 const SETTLE := 60
+## Frames to let the window resize land.
+const SIZE_SETTLE := 10
+## Waits for the frame's size to land (see _settle_size).
+const SIZE_TRIES := 8
+## How close (px) the frame's size must land to the asked size.
+const SIZE_TOL := 2
 
 var _out := "user://street_integrated"
 var _seed := 7
 var _streets := 3
 var _site := ""
 var _steps := 99
+## The window (and so the frames) size.
+var _size := Vector2i(1920, 1080)
 var game: BGame = null
 var _taken: Dictionary = {}
 
@@ -41,10 +53,41 @@ func _ready() -> void:
 			_site = a.trim_prefix("--site=")
 		elif a.begins_with("--steps="):
 			_steps = int(a.trim_prefix("--steps="))
+		elif a.begins_with("--size="):
+			var wh: PackedStringArray = a.trim_prefix("--size=").split("x")
+			_size = Vector2i(int(wh[0]), int(wh[1]))
+	_size_window()
 	DirAccess.make_dir_recursive_absolute(_out)
 	game = load("res://scenes/b/b_game.tscn").instantiate()
 	add_child(game)
 	_run.call_deferred()
+
+
+## The quiet window at `_size` (Settings.resolution, not saved).
+func _size_window() -> void:
+	Settings.resolution = _size
+	Settings.apply_display()
+
+
+## The frame the root viewport hands back is not the window's size on every setup (measured here, Godot 4.7, canvas_items
+## stretch from 1280 x 720: a 1920 x 1080 window gives a 2880 x 1620 frame, 1600 x 900 gives 2000 x 1125, 1280 x 720 gives
+## 1280 x 720: the frame grows as the window's square over the base size). So once the frame's size holds still over a wait,
+## ask again for the window that lands it within SIZE_TOL px of `_size` (the square root of the ratio per step), so the frames
+## are the game's own pixels about 1:1, not stretched and resized back. At most SIZE_TRIES waits.
+func _settle_size() -> void:
+	var last := Vector2i.ZERO
+	for i in SIZE_TRIES:
+		await _frames(SIZE_SETTLE)
+		var got: Vector2i = get_viewport().get_texture().get_size()
+		if got.x <= 0 or (absi(got.x - _size.x) <= SIZE_TOL and absi(got.y - _size.y) <= SIZE_TOL):
+			return
+		if got == last:
+			var k: Vector2 = Vector2(_size) / Vector2(got)
+			Settings.resolution = Vector2i((Vector2(Settings.resolution) * Vector2(sqrt(k.x), sqrt(k.y))).round())
+			Settings.apply_display()
+			last = Vector2i.ZERO
+		else:
+			last = got
 
 
 func _frames(n: int) -> void:
@@ -54,7 +97,10 @@ func _frames(n: int) -> void:
 
 func _shot(file: String) -> void:
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(_out.path_join(file))
+	var img: Image = get_viewport().get_texture().get_image()
+	if img.get_size() != _size:
+		img.resize(_size.x, _size.y, Image.INTERPOLATE_LANCZOS)  # the display's scale can size the window in its own pixels
+	img.save_png(_out.path_join(file))
 	_taken[file] = true
 	print("STREETINT shot ", file)
 
@@ -98,6 +144,10 @@ func _report(v: Control, tag: String) -> Dictionary:
 	if cam != null and city != null:
 		var e: Vector3 = cam.eye()
 		print("STREETINT   eye cleared(landmark)=%s ground=%.2f" % [str(city.is_cleared(Vector2(e.x, e.z))), city.model.ground_at(CityIsoCamera.world_to_lot(city.cfg, e))])
+	var pk: Node = r3.get_node_or_null(^"Park")
+	var plate: CityNetrunPlate = v.get("plate")
+	print("STREETINT   plate shops=%d parks=%d park_meshes=%d" % [plate.shop_count if plate != null else -1,
+		plate.park_count if plate != null else -1, pk.get_child_count() if pk != null else -1])
 	var ids: Array = r3.shown.keys()
 	IdSort.sort_ids(ids)
 	var terr: Dictionary = v.get("_terr")
@@ -151,6 +201,19 @@ func _overview(v: Control) -> void:
 	await _frames(SETTLE)
 
 
+## Pass 5: the landing again with every room shown lit (BStreetView.all_lit, the designer's open question; CityConfig
+## zr_room_all_lit), saved as land_lit.png, then the view's own setting back.
+func _all_lit_shot(v: Control) -> void:
+	var was: bool = bool(v.get("all_lit"))
+	v.set("all_lit", true)
+	v.call("_sync_rooms3d")
+	await _frames(SETTLE)
+	await _shot("land_lit.png")
+	v.set("all_lit", was)
+	v.call("_sync_rooms3d")
+	await _frames(5)
+
+
 ## The option whose rect is nearest the view's middle (ties by id).
 func _central_option(v: Control) -> int:
 	var best := -1
@@ -167,6 +230,10 @@ func _central_option(v: Control) -> int:
 
 
 func _run() -> void:
+	await _frames(3)
+	_size_window()
+	await _settle_size()
+	print("STREETINT frame size %s" % str(get_viewport().get_texture().get_size()))
 	game.new_campaign(_seed)
 	print("STREETINT seed=%d city_seed=%d" % [_seed, game.gs.c.city_seed])
 	var last_key := ""
@@ -200,6 +267,7 @@ func _run() -> void:
 							await _shot("hover.png")
 							v.call("set_hover", -1)
 							await _frames(5)
+						await _all_lit_shot(v)
 					if bool(info["walked"]) and not _taken.has("visited.png"):
 						await _shot("visited.png")
 					if bool(info["ug"]) and not _taken.has("ug.png"):

@@ -376,7 +376,7 @@ func _process(_d: float) -> void:
 
 func _free_children() -> void:
 	for ch in get_children():
-		if ch == _apron or ch == _shops or ch == _section or ch == _roofs:
+		if ch == _apron or ch == _shops or ch == _section or ch == _roofs or ch == _park:  # pass 5: the park dress too (pass 4 lost it on every room rebuild)
 			continue
 		remove_child(ch)
 		ch.queue_free()
@@ -660,6 +660,7 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 	add_child(_shops)
 	var lit: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 	var glow: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var pool: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 	var dark: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 	var refl: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 	var tops: Array[Vector3] = []
@@ -731,8 +732,9 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 		_quad(lit, _w(a + o, y1), _w(b + o, y1), _w(b + o + aw, y1 - dy), _w(a + o + aw, y1 - dy), Color(col * _cfg.zr_sb_awning_k, 1.0))
 		var yg: float = float(sh["base"]) + _cfg.zr_net_apron_lift_bu + _cfg.zr_net_walk_rise_bu + _cfg.zr_link_lift_bu
 		var jn: Vector2 = (b - a).normalized() * _cfg.zr_sb_spill_join_bu
-		_quad(glow, _w(a - jn + o, yg), _w(b + jn + o, yg), _w(b + jn + o + sp, yg), _w(a - jn + o + sp, yg),
-			col.lerp(_cfg.zr_room_in_base, _cfg.zr_sb_spill_white))  # pass 4: the interior's white light on the walk, not a colour slab
+		# pass 5: a soft warm-white pool, the storefront's colour only a tint in it (zr_sb_pool_*)
+		_quad(pool, _w(a - jn + o, yg), _w(b + jn + o, yg), _w(b + jn + o + sp, yg), _w(a - jn + o + sp, yg),
+			_cfg.zr_sb_pool_col.lerp(col, _cfg.zr_sb_pool_tint))
 		# the wet road's reflections of the band: broken streaks out across the road under the storefront, the fascia and the blade
 		var face: float = a.distance_to(b)
 		var ud: Vector2 = (b - a) / maxf(face, 0.001)
@@ -795,7 +797,8 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 			var kh: float = yg + _cfg.zr_sb_kiosk_h_bu
 			_quad(lit, _w(kc - kw + kd, yg), _w(kc + kw + kd, yg), _w(kc + kw + kd, kh), _w(kc - kw + kd, kh), Color(kcol, 1.0))
 			_quad(lit, _w(kc - kw, kh), _w(kc + kw, kh), _w(kc + kw + kd, kh), _w(kc - kw + kd, kh), Color(kcol * _cfg.zr_sb_awning_k, 1.0))
-			_quad(glow, _w(kc - kw * 2.0 + kd, yg), _w(kc + kw * 2.0 + kd, yg), _w(kc + kw * 2.0 + kd + sp, yg), _w(kc - kw * 2.0 + kd + sp, yg), kcol)
+			_quad(pool, _w(kc - kw * 2.0 + kd, yg), _w(kc + kw * 2.0 + kd, yg), _w(kc + kw * 2.0 + kd + sp, yg), _w(kc - kw * 2.0 + kd + sp, yg),
+				_cfg.zr_sb_pool_col.lerp(kcol, _cfg.zr_sb_pool_tint))
 	# the sagging wires between neighbouring poles (two, a little apart in height)
 	for k in range(1, tops.size()):
 		var p0: Vector3 = tops[k - 1]
@@ -820,7 +823,7 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 			dark[1] = cs
 			dark[2] = uv
 	for part: Array in [[lit, LINK_SHADER, _cfg.zr_sb_gain], [glow, GLOW_SHADER, _cfg.zr_sb_spill_gain], [dark, FLAT_SHADER, 1.0],
-			[refl, GLOW_SHADER, _cfg.zr_sb_refl_gain]]:
+			[refl, GLOW_SHADER, _cfg.zr_sb_refl_gain], [pool, GLOW_SHADER, _cfg.zr_sb_spill_gain, true]]:
 		var arr: Array = part[0]
 		if (arr[0] as PackedVector3Array).is_empty():
 			continue
@@ -837,6 +840,9 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 		var mat := ShaderMaterial.new()
 		mat.shader = part[1]
 		mat.set_shader_parameter(&"gain", float(part[2]))
+		if part.size() > 3:
+			mat.set_shader_parameter(&"edge_soft", _cfg.zr_sb_pool_soft)
+			mat.set_shader_parameter(&"fall", _cfg.zr_sb_pool_fall)
 		mi.material_override = mat
 		_shops.add_child(mi)
 
@@ -868,11 +874,15 @@ func show_park(parks: Array[Dictionary], entrances: Array[Vector2]) -> void:
 		var ud: Vector2 = (b - a).normalized()
 		var lw: float = a.distance_to(b)
 		var mid: Vector2 = (a + b) * 0.5
+		var inner: bool = int(pk.get("depth", 0)) > 0
 		var ent := false
 		for e: Vector2 in entrances:
 			var u: float = (e - a).dot(ud)
-			if u >= 0.0 and u < lw:
+			if u >= 0.0 and u < lw and not inner:
 				ent = true
+		_park_inner(pk, lit, dark, path, pools)
+		if inner:
+			continue  # pass 5: a park lot behind the frontage: its lamps, cross path and pavilion only
 		var has_path: bool = not ent and posmod(key, maxi(_cfg.zr_net_park_path_every, 1)) == 0
 		var gap: float = _cfg.zr_net_park_path_w_bu * 0.5 if has_path else 0.0
 		gap = maxf(gap, _cfg.zr_net_park_ent_w_bu * 0.5 if ent else 0.0)
@@ -906,7 +916,7 @@ func show_park(parks: Array[Dictionary], entrances: Array[Vector2]) -> void:
 		var lh: float = y + _cfg.zr_net_park_lamp_h_bu
 		var pwd: Vector2 = ud * _cfg.zr_walk_rail_w_bu * 1.2
 		_quad(dark, _w(lp - pwd, y), _w(lp + pwd, y), _w(lp + pwd, lh), _w(lp - pwd, lh), dk)
-		var lz: float = _cfg.zr_net_section_lamp_sz_bu
+		var lz: float = _cfg.zr_net_park_head_bu
 		_quad(lit, _w(lp - ud * lz, lh), _w(lp + ud * lz, lh), _w(lp + ud * lz, lh + lz * 1.4), _w(lp - ud * lz, lh + lz * 1.4), _cfg.zr_net_park_lamp)
 		var pr: float = _cfg.zr_net_park_pool_bu * 0.5
 		var yq: float = y + _cfg.zr_link_lift_bu * 2.0
@@ -961,6 +971,55 @@ func show_park(parks: Array[Dictionary], entrances: Array[Vector2]) -> void:
 			mat.set_shader_parameter(&"radial", true)
 		mi.material_override = mat
 		_park.add_child(mi)
+
+
+## Art (pass 5, the park lit as a park): park lot `pk`'s path lamps (zr_net_park_in_lamps) with their pools, its cross path
+## (zr_net_park_cross_at) and on every zr_net_park_pav_every-th lot a pavilion (dark posts and roof, a lit fascia, its pool).
+func _park_inner(pk: Dictionary, lit: Array, dark: Array, path: Array, pools: Array) -> void:
+	var a: Vector2 = pk["a"]
+	var b: Vector2 = pk["b"]
+	var n: Vector2 = pk["n"]
+	var key: int = int(pk["key"])
+	var y: float = float(pk["base"]) + _cfg.zr_net_apron_lift_bu + _cfg.zr_net_walk_rise_bu
+	var ud: Vector2 = (b - a).normalized()
+	var lw: float = a.distance_to(b)
+	var dk: Color = _cfg.zr_net_gal_dark
+	var lz: float = _cfg.zr_net_park_head_bu
+	var yq: float = y + _cfg.zr_link_lift_bu * 2.0
+	var at := func(u: float, v: float) -> Vector2: return a + ud * (lw * u) - n * (_cfg.lot_bu * v)
+	if _cfg.zr_net_park_cross_at > 0.0:
+		var c0: Vector2 = at.call(0.0, _cfg.zr_net_park_cross_at)
+		var c1: Vector2 = at.call(1.0, _cfg.zr_net_park_cross_at)
+		var cw: Vector2 = n * (_cfg.zr_net_park_path_w_bu * 0.5)
+		var yp: float = y + _cfg.zr_link_lift_bu
+		_quad(path, _w(c0 - cw, yp), _w(c1 - cw, yp), _w(c1 + cw, yp), _w(c0 + cw, yp), _cfg.zr_net_park_path)
+	var pwd: Vector2 = ud * _cfg.zr_walk_rail_w_bu * 1.2
+	var lh: float = y + _cfg.zr_net_park_lamp_h_bu
+	var pr: float = _cfg.zr_net_park_pool_bu * 0.5
+	for q: Vector2 in _cfg.zr_net_park_in_lamps:
+		var lp: Vector2 = at.call(q.x, q.y)
+		_quad(dark, _w(lp - pwd, y), _w(lp + pwd, y), _w(lp + pwd, lh), _w(lp - pwd, lh), dk)
+		_quad(lit, _w(lp - ud * lz, lh), _w(lp + ud * lz, lh), _w(lp + ud * lz, lh + lz * 1.4), _w(lp - ud * lz, lh + lz * 1.4), _cfg.zr_net_park_lamp)
+		_quad(pools, _w(lp - ud * pr - n * pr, yq), _w(lp + ud * pr - n * pr, yq), _w(lp + ud * pr + n * pr, yq), _w(lp - ud * pr + n * pr, yq),
+			_cfg.zr_net_park_lamp)
+	if _cfg.zr_net_park_pav_every <= 0 or posmod(key, _cfg.zr_net_park_pav_every) != 0:
+		return
+	var pc: Vector2 = at.call(0.5, 0.5)
+	var hw: Vector2 = ud * (_cfg.zr_net_park_pav.x * 0.5)
+	var hd: Vector2 = n * (_cfg.zr_net_park_pav.y * 0.5)
+	var top: float = y + _cfg.zr_net_park_pav.z
+	var fz: float = _cfg.zr_net_gal_sign_h_bu
+	var corners: Array[Vector2] = [pc - hw + hd, pc + hw + hd, pc + hw - hd, pc - hw - hd]
+	for c: Vector2 in corners:
+		_quad(dark, _w(c - pwd, y), _w(c + pwd, y), _w(c + pwd, top), _w(c - pwd, top), dk)
+	_quad(dark, _w(corners[0], top), _w(corners[1], top), _w(corners[2], top), _w(corners[3], top), _cfg.zr_net_gal_roof)
+	for k in 4:
+		var c0: Vector2 = corners[k]
+		var c1: Vector2 = corners[(k + 1) % 4]
+		_quad(lit, _w(c0, top - fz), _w(c1, top - fz), _w(c1, top), _w(c0, top), _cfg.zr_net_park_pav_col)
+	var pp: float = _cfg.lot_bu * _cfg.zr_net_park_pav_pool_k * 0.5
+	_quad(pools, _w(pc - ud * pp - n * pp, yq), _w(pc + ud * pp - n * pp, yq), _w(pc + ud * pp + n * pp, yq), _w(pc - ud * pp + n * pp, yq),
+		_cfg.zr_net_park_pav_col)
 
 
 ## Art (netrun plate pass 10, the frontage band shows its roofs): roof props on the lower frontage buildings. `roofs`: per

@@ -68,6 +68,8 @@ var rooms3d: CityStreetRooms = null
 ## Art (the ruling): the frontage pose of the last layout (BStreetStage.frontage_pose: cam, run, look, frontage, fits, off).
 var frontage: Dictionary = {}
 var _recs: Dictionary = {}
+## Art (pass 5): rooms not yet reachable (AHEAD) shown open and lit (CityConfig.zr_room_all_lit; a capture may set it).
+var all_lit: bool = CityView3D.CONFIG.zr_room_all_lit
 var _terr: Dictionary = {}
 ## Art (RC3 plate view): build's street run of the current street ({} = the frontage_pose path), the plate dress, its key.
 var run: Dictionary = {}
@@ -119,6 +121,7 @@ func _ensure_city() -> void:
 	rooms3d.setup(_city)
 	plate = CityNetrunPlate.new(_city, rooms3d)
 	plate.name = "NetrunPlate"
+	plate.set_finish(_tex.material as ShaderMaterial)  # pass 5: the netrun look holds the picture's finish crisp
 	_city.add_child(plate)
 	_plate_key = ""
 	# Art lane B: the street camera's moves (Signal Up: the chrome alpha and the landing come back as signals)
@@ -434,7 +437,7 @@ func _sync_rooms3d() -> void:
 					energy = cfg.zr_room_energy_walked
 					ring = Color(ring * DIM_K, 1.0)
 			BStreetStage.Ring.AHEAD:
-				open = 0.0
+				open = 1.0 if all_lit else 0.0
 				ring = Color(ring * DIM_K * DIM_K, 1.0)
 		if id == hover_room:
 			ring = PUNK
@@ -816,11 +819,15 @@ func _draw_web() -> void:
 	var reach: Dictionary = BStreetStage.reach(s)
 	var full: Array[int] = BStreetStage.counted(s)
 	if look_3d():
-		# Art (the integrated street): the rooms, links and rings are the city's (CityStreetRooms); only the words stay on top.
+		# Art (the integrated street): the rooms, links and rings are the city's (CityStreetRooms); only the words stay on top,
+		# as small quiet chips (pass 5): the next rooms and the hovered one full, the rest quieter
+		var nxt: Array[int] = next_ids()
+		var placed: Array[Rect2] = []
 		for node in s.nodes():
 			var rt: Rect2 = _rects.get(node.id, Rect2())
 			if rt.has_area() and (full.has(node.id) or node.id == hover_room):
-				_draw_tag(font, rt, BWords.node_word(node.type), 1.0)
+				var loud: bool = node.id == hover_room or nxt.has(node.id)
+				placed.append(_draw_chip(font, rt, BWords.node_word(node.type), _kind_col(node), loud, placed))
 		_draw_legend(font)
 		_draw_whole_street(s, reach)
 		return
@@ -934,6 +941,29 @@ func frame_node(in_: bool) -> void:
 		motion.play(CityZoomMotion.K_NODE_IN, BStreetStage.zoom_room(gs.c.street))
 	else:
 		motion.play(CityZoomMotion.K_NODE_OUT)
+
+
+## Art (pass 5): the room's word chip (`word`, kind colour `kc`) centred over its rect `r` (under it when a chip in `placed`
+## is there), full when `loud`, else quieter (CityConfig zr_net_tag_*). Returns the chip's rect.
+func _draw_chip(font: Font, r: Rect2, word: String, kc: Color, loud: bool, placed: Array[Rect2]) -> Rect2:
+	var cfg: CityConfig = CityView3D.CONFIG
+	var fs_px: int = maxi(1, roundi(UiTheme.font_px(UiTheme.CAPTION) * cfg.zr_net_tag_font_k))
+	var pad: float = cfg.zr_net_tag_pad_px
+	var bar: float = cfg.zr_net_tag_bar_px
+	var tw: float = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs_px).x + bar + pad * 2.0
+	var th: float = fs_px + pad
+	var at := Vector2(r.get_center().x - tw * 0.5, r.position.y - th - cfg.zr_net_tag_gap_px)
+	var tag := Rect2(at, Vector2(tw, th))
+	for p: Rect2 in placed:
+		if p.intersects(tag):
+			tag.position.y = r.end.y + cfg.zr_net_tag_gap_px
+			break
+	var a: float = 1.0 if loud else cfg.zr_net_tag_quiet_a
+	_web.draw_rect(tag, Color(PANEL, cfg.zr_net_tag_panel_a * a))
+	_web.draw_rect(Rect2(tag.position, Vector2(bar, tag.size.y)), Color(kc, a))
+	_web.draw_string(font, tag.position + Vector2(bar + pad, fs_px + pad * 0.5 - 1.0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs_px,
+		Color(INK, a))
+	return tag
 
 
 ## The word tag of a room beside its rect `r` (alpha `k`).

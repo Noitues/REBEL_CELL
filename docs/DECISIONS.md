@@ -14034,3 +14034,46 @@ interiors with depth.
 
 ### 2026-11-17 SC2b raid screens: art review corrections (A-159)
 The raid view folds its text lists into compact cards (slot cards, one row per operative with EVACUATE, one amber "N not placed" chip per roster entry, glyph cards for TRAIN / FORTIFY / RARE / mods / merges / inventory), hides the host status line in the raid view (the moments layer carries HQ / Heat / credits), and the after-action report slides in after the map moment (motion entry `raid_report_in`, delay about 1 s). The tilted TARGET ACQUIRED stamp stays inside the board. Art lane B owns the stop rings, route, HELD / FELL stickers and crew states; BRaidMoments.stop_anchor / crew_anchor are no-op hooks that read `stop_screen_pos(i)` / `crew_rect(id)` on the view when art adds them.
+
+## Netrun plate pass 5 (art-pass branch art/netrun-plate-pass5, 2026-11-17)
+Judged on 1:1 crops of the plate against captures now taken at 1920x1080 (crops_05.jpg). Rulings kept: any street can be a netrun
+street; towers run off the top with no fade; every room node in frame; rooms shut until reachable (switchable, below); the HQ
+netrun deferred.
+- **Crispness (the largest gap), for the netrun view only.** The sources of the smear, each turned off through config while the
+  plate shows (CityNetrunPlate holds them, gives them back on clear; the rest of the game unchanged):
+  - the AAA post's chromatic aberration (`aaa_ca`, 2.4 px at the corners) and film grain (`aaa_grain` 0.03): zero in
+    `zr_net_post`;
+  - the G1 2D finish on the street's picture (city_finish on the TextureRect: tilt-shift blur over the top 16 % and bottom
+    14 % of the frame, a 2 px horizontal R / B fringe toward the edges, grain, scanlines): `zr_net_finish_k` (tilt blur, fringe,
+    grain, scanlines multipliers) 0, the vignette kept. city_finish now skips the blur when its px is 0 (it divided by zero);
+  - the wet reflection's horizontal ghosting: its march jumps in bands where the step is long, and each 4 px column was jittered
+    6 px: `aaa_wr_refine` (new city_post uniform, default 0 = unchanged elsewhere) bisects the hit 6 times, the jitter is 0
+    (`aaa_wr_bokeh`.w) and the streak's mip blur less (`aaa_wr_rough`.w 1.0 -> 0.2);
+  - no TAA, FXAA, MSAA or motion blur is on (the city viewport has MSAA off and no screen-space AA); render scale is 1.0 at the
+    default tier; the street city renders at 1920 wide.
+- **Captures at 1920x1080**: street_integrated_capture sets Settings.resolution (unsaved, as lane B's street_flow_capture) and
+  saves at `--size`. On this machine the root viewport's frame grows as the window's square over the 1280x720 base (a 1920x1080
+  window hands back 2880x1620), so the tool asks again for the window that lands the frame within 2 px of the size (1568x882 ->
+  1921x1081) rather than stretching and resizing back.
+- **Sidewalk pools**: warm white (`zr_sb_pool_col`) with `zr_sb_pool_tint` of the storefront's colour, faded in at both ends
+  (street_glow `edge_soft`, new, default 0) and along their depth (`zr_sb_pool_fall`); `zr_sb_spill_gain` 1.0. Replaces pass 4's
+  `zr_sb_spill_white`.
+- **Brightness**: `zr_net_exposure` 1.12 -> 1.32. Landing, UI cropped (median / under 0.10 / over 0.85; plate 0.170 / 32 % /
+  0.9 %): seed 7 0.169 / 25 % / 0.5 %, seed 11 0.162 / 27 % / 0.3 %, seed 3 0.146 / 33 % / 0.4 %, seed 4 0.179 / 17 % / 0.3 %,
+  seed 5 C2 (park) 0.112 / 45 % / 0.3 % (pass 4: 0.099 / 50 %).
+- **Park street (seed 5 C2)**: pass 4's park dress never showed in the game: CityStreetRooms._free_children (every room rebuild)
+  freed it. Kept now. The park lots up to `zr_net_park_depth_lots` deep are dressed (path lamps `zr_net_park_in_lamps`, a cross
+  path, a lit pavilion every `zr_net_park_pav_every`-th lot); no shop pavilions, still a park. A park lot's dress never sits below
+  the section's curb grade (campaign 5's C2: terrain 0, curb 2.57). Park lamp heads small (`zr_net_park_head_bu`); park
+  entrances at least `zr_net_park_ent_gap_bu` apart (a plaza / subway row put one over every room). Most of C2's dark is the
+  harbour water behind the park, which this pass leaves dark.
+- **Rooms vs bays**: the kind colour in the room's light (`zr_room_in_tint_k` 0.6, `zr_room_in_wash` 1.0, slot warmth
+  `zr_net_section_slot_warm_k` 0.1); the gallery bays dimmer (`zr_net_gal_back` (0.22, 0.1)).
+- **All rooms lit** (designer's open question, decided in the morning): `CityConfig.zr_room_all_lit` (default false: shut until
+  reachable). BStreetView.all_lit starts from it; the capture also saves land_lit.png with it on.
+- **Room-label chips** (build handed item 6 to art): BStreetView._draw_chip replaces the integrated street's big word tags: the
+  BWords.node_word in the caption size x `zr_net_tag_font_k`, a kind-colour bar, a light panel, centred over the room's open front
+  (under it when another chip is there); the next rooms and the hovered one full, the rest at `zr_net_tag_quiet_a`.
+- Open questions for the designer: (a) all rooms lit at landing (one flag, `zr_room_all_lit`); (b) one exposure for every street
+  leaves the seeds spread (see the sheet): per-street exposure from the frame's own values is possible (the AAA exposure solve)
+  if wanted.

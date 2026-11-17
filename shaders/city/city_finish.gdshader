@@ -36,7 +36,7 @@ void fragment() {
 		vec2 u = uv + vec2(off * round(finish_a.w) * px.x * sc, 0.0);
 		float w = max(smoothstep(tilt.x, 0.0, u.y), smoothstep(1.0 - tilt.y, 1.0, u.y));
 		vec3 c = texture(TEXTURE, u).rgb;
-		if (w > 0.001) {
+		if (w > 0.001 && tilt.z > 0.0) {  // tilt.z 0: no tilt-shift blur (the netrun view, pass 5; 0 would divide by zero below)
 			float s = tilt.z * sc;
 			vec3 acc = c;
 			float ws = 1.0;
