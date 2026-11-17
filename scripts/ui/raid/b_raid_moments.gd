@@ -205,10 +205,10 @@ func _build_verdicts(board: Rect2, y: float) -> void:
 		row.add_child(_named(_chip(tr("x%d carried") % int(b["carry"]["units"]), Palette.INK, AMBER, Palette.mono(), px), "Carried"))
 	if bool(b.get("hq_stop", false)):
 		row.add_child(_named(_pencil(tr("HQ crew only"), Palette.TEXT_HI), "HqCrewOnly"))
-		if b.has("reach_hq"):
+		if b.has("reach_hq") and bool(data.get("dev", true)):  # the forecast chips are dev-only in the player view (SC4f)
 			var k: int = int(b["reach_hq"])
 			row.add_child(_named(_pencil(tr("HQ -%d") % int(b["hq_minus"]), CUR) if k > 0 else _pencil(tr("HQ safe"), HELD), "HqForecast"))
-	elif step == STEP_PLAN:
+	elif step == STEP_PLAN and bool(data.get("dev", true)):
 		if b.has("falls"):
 			var fl: Dictionary = b["falls"]
 			var nxt: String = tr("HQ") if String(fl["next"]) in [RaidRoute.HQ, ""] else String(fl["next"])

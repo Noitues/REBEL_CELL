@@ -53,6 +53,8 @@ const REPORT_VALUE_W := 170.0
 
 ## View selections (never game state): the held piece, the playback frame, the last round whose playback closed.
 var held: String = ""
+## SC4f: the dev strip is shown (BGame sets it): RESTART RAID and the planning forecast chips (HOLDS / FALLS / HQ) draw only then.
+var dev: bool = true
 var tick: int = 0
 var playing: bool = false
 ## The playback's pace (1 or PLAY_FAST; the round bar's 1x / 2x).
@@ -391,7 +393,7 @@ func moments_data() -> Dictionary:
 	var out: Dictionary = {"step": sp, "banner": b, "banner_words": BWords.route_banner(b), "held": held_r, "after": a,
 		"hq": hq, "hq_max": gs.c.hq_max, "hq_minus": minus, "heat": gs.c.heat, "corp": String(raid_corp()),
 		"credits": int(st.d.get("credits", gs.c.credits)) if sp == STEP_PLAN or sp == STEP_PLAYBACK else gs.c.credits,
-		"board": _free_rect(), "side": _side_rect()}
+		"board": _free_rect(), "side": _side_rect(), "dev": dev}
 	if sp == STEP_PLAYBACK:
 		var ev: Dictionary = gs.c.rev
 		var leaked: int = 0
@@ -836,12 +838,13 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 				u.pressed.connect(func() -> void: intent.emit("undo"))
 				buttons["undo"] = u
 				chips.add_child(u)
-			var rs := Button.new()
-			rs.name = "RestartRaid"
-			rs.text = tr("RESTART RAID")
-			rs.pressed.connect(func() -> void: restart_requested.emit())
-			buttons["RestartRaid"] = rs
-			chips.add_child(rs)
+			if dev:
+				var rs := Button.new()
+				rs.name = "RestartRaid"
+				rs.text = tr("RESTART RAID")
+				rs.pressed.connect(func() -> void: restart_requested.emit())
+				buttons["RestartRaid"] = rs
+				chips.add_child(rs)
 		STEP_PLAYBACK:
 			text = tr("DONE")
 		STEP_AFTER:
