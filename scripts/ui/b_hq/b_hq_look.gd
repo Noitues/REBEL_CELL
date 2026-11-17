@@ -25,6 +25,8 @@ const RING_PX := 4.0
 const CORNER_PX := 8
 ## The dim over the map behind the workshop (alpha of the blur's tint).
 const BACKDROP_DIM := 0.4
+## Text darker than this luminance is ink on paper: it is drawn without the theme's drop shadow.
+const INK_LUMA := 0.35
 
 
 ## The class's band color (a class with no color gets the net cyan).
@@ -66,6 +68,9 @@ static func text(t: String, font: Font, px: int, color: Color, wrap: bool = fals
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD
+	if color.get_luminance() < INK_LUMA:
+		# critic UI r1 (HQ): dark ink sits on paper; the theme's drop shadow smears it (the dossier at 1:1)
+		l.add_theme_color_override("font_shadow_color", Palette.CLEAR)
 	return l
 
 

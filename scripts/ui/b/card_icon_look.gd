@@ -30,6 +30,8 @@ static var _shared: CardIconLook = null
 ## Reward card art field: the icon box is min(field width x `face_share.x`, field height x `face_share.y`)
 ## (the plate's net_card: 0.5 and 0.74).
 @export var face_share: Vector2 = Vector2(0.5, 0.74)
+## Critic reward r1: a card name too long for its title row shrinks to fit, never under this many px.
+@export var name_min_px: int = 11
 
 @export_group("Fight hand")
 ## The program sticker's pictogram: its box (share of the sticker body's height) and its centre (share of the body,

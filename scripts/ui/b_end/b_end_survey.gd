@@ -111,6 +111,11 @@ func lay_pencil() -> void:
 	queue_redraw()
 
 
+## How far the picture (and its wash) shows, 0..1: a print is developed (1); BEndCityPhoto fades its still in.
+func picture_alpha() -> float:
+	return 1.0
+
+
 func _draw() -> void:
 	if look == null:
 		return
@@ -121,9 +126,13 @@ func _draw() -> void:
 	else:
 		draw_rect(r, Palette.END_REPORT)
 	var p := picture_rect()
+	# critic end r1: a photo still developing shows its bare stock (no flat wash); a developed one fades in
+	var a: float = picture_alpha()
 	if _picture != null:
-		draw_texture_rect_region(_picture, p, picture_src(p))
-	draw_rect(p, look.wash_won if won else look.wash_lost)
+		draw_texture_rect_region(_picture, p, picture_src(p), Color(Palette.NO_TINT, a))
+	var wash: Color = look.wash_won if won else look.wash_lost
+	wash.a *= a
+	draw_rect(p, wash)
 	var x := p.position.x + look.grid_step
 	while x < p.end.x:
 		draw_line(Vector2(x, p.position.y), Vector2(x, p.end.y), look.grid_ink, 1.0)

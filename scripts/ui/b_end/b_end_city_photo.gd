@@ -28,6 +28,8 @@ var _rects_cache: Dictionary = {}
 var _links_cache: Array = []
 var _layer_cache: Vector2 = Vector2.ZERO
 var _points_cache: Dictionary = {}
+## Critic end r1: how far the still has developed in (0..1, over look.develop_s once taken).
+var _dev_share: float = 0.0
 
 
 func _init(p_won: bool = false) -> void:
@@ -52,14 +54,27 @@ func shoot(session: BCampaignSession) -> void:
 
 ## True once the print shows its still (or, headless, its marks are laid on the map's layout).
 func developed() -> bool:
-	return _laid and (_vp == null or not CityView3D.can_render())
+	return _laid and (not CityView3D.can_render() or (_vp == null and _dev_share >= 1.0))
 
 
-func _process(_d: float) -> void:
+func picture_alpha() -> float:
+	return _dev_share if CityView3D.can_render() else 1.0
+
+
+func _process(d: float) -> void:
 	if map == null or not is_instance_valid(map):
-		set_process(false)
+		# the still fades in (at once when nothing animates)
+		_dev_share = minf(1.0, _dev_share + d / maxf(0.01, look.develop_s)) if Motion.animating() else 1.0
+		queue_redraw()
+		if _dev_share >= 1.0:
+			set_process(false)
 		return
 	_frames += 1
+	# critic end r1: the print is a photo of the city, not of the map's UI: its site chips stay off (the wax marks the
+	# sites, and never crosses a label)
+	var chips: Variant = map.get("_sites")
+	if chips is CanvasItem:
+		(chips as CanvasItem).visible = false
 	var built: bool = bool(map.call("city_built"))
 	if not _laid and _frames >= 1:
 		_lay_from_map()
@@ -81,7 +96,6 @@ func _develop() -> void:
 	var img: Image = _vp.get_texture().get_image()
 	if img != null and not img.is_empty():
 		_picture = ImageTexture.create_from_image(img)
-	set_process(false)
 	var vp := _vp
 	_vp = null
 	map = null

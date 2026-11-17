@@ -10,6 +10,8 @@ const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
 const FILE := "01_seed2_won.json"
 const SETTLE := 8
 const CITY_WAIT_CAP := 1800
+## Critic reward_16: the most frames to wait for the shop's pencil words (the clerk's note) to finish writing on.
+const PENCIL_WAIT_CAP := 600
 
 var out_dir: String = "user://b_g3_capture"
 var game: BGame = null
@@ -37,6 +39,22 @@ func _shot(name: String) -> void:
 
 
 ## Waits (capped) for the shown view's 3D city.
+## Lands every grease-pencil word on the view written (its write-on completed: a word waiting to arm, or writing, ends
+## written), after the frames the view takes to lay them; then waits (capped) for any that still runs.
+func _wait_pencil() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for i in PENCIL_WAIT_CAP:
+		var busy: bool = false
+		for n in game.find_children("*", "Node2D", true, false):
+			if n is GreasePencilWord:
+				(n as GreasePencilWord).complete_motion()
+				busy = busy or (n as GreasePencilWord).motion_running()
+		if not busy:
+			return
+		await get_tree().process_frame
+
+
 func _wait_city() -> void:
 	for i in CITY_WAIT_CAP:
 		var v: Control = game.view
@@ -108,6 +126,7 @@ func _run() -> void:
 			shot_shop = true
 			game.gs = gs
 			game.refresh()
+			await _wait_pencil()
 			await _shot("00_shop")
 		if not shot_hq and ri >= 0 and gs.c.screen == BCampaignState.SCREEN_MAP:
 			shot_hq = true

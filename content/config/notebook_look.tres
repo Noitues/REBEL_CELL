@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="NotebookLook" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/b_reward/notebook_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+book_rect = Rect2(-40, 67, 1080, 686)
+gutter_x = 467.0
+gutter_gap = 9.3
+page_inset = Vector2(12, 11)
+corner_r = 8.0
+stack_layers = 5
+stack_step = 0.6
+stack_color = Color(0.839, 0.831, 0.8, 1)
+stack_darken = 0.04
+shadow_color = Color(0, 0, 0, 0.78)
+shadow_offset = Vector2(7, 16)
+shadow_blur = 17.0
+marble_path = "res://assets/ui/notebook/marble.png"
+marble_px = 340.0
+marble_k = 0.92
+cloth_path = "res://assets/ui/notebook/cloth.png"
+cloth_px = 64.0
+spine_color = Color(0.063, 0.063, 0.071, 1)
+spine_w = 35.0
+edge_burn = 0.35
+edge_reach = 10.0
+paper = Color(0.969, 0.965, 0.941, 1)
+grain_path = "res://assets/ui/notebook/paper_grain.png"
+grain_px = 256.0
+grain_k = 0.35
+rule_color = Color(0.471, 0.659, 0.863, 0.39)
+rule_first = 64.0
+rule_pitch = 21.333
+rule_px = 1.0
+margin_color = Color(0.886, 0.376, 0.408, 0.59)
+margin_x = 38.7
+margin_gap = 2.7
+margin_px = 1.2
+gutter_shade = 0.3
+gutter_reach = 31.0
+gutter_far = 113.0
+bulge_k = 0.045
+edge_k = 0.07
+lamp = Vector2(507, 27)
+lamp_radius = Vector2(733, 600)
+lamp_k = 0.06
+lamp_tint = Color(1.008, 1, 0.985, 1)
+vignette_center = Vector2(687, 317)
+vignette_radius = Vector2(547, 347)
+vignette_k = 0.1
+pen = Color(0.086, 0.094, 0.173, 1)
+red_pen = Color(0.769, 0.133, 0.157, 1)
+green_pen = Color(0.157, 0.471, 0.196, 1)
+grey_pen = Color(0.353, 0.376, 0.471, 1)
+highlight = Color(1, 0.886, 0, 0.59)
+acid = Color(0.831, 1, 0, 1)
+cyan = Color(0.361, 0.882, 1, 1)
+rarity_inks = {
+"common": Color(0.431, 0.455, 0.51, 1),
+"rare": Color(0.745, 0.51, 0, 1),
+"uncommon": Color(0.078, 0.51, 0.667, 1)
+}
+head_px = 23
+name_px = 20
+control_px = 17
+label_px = 11
+body_px = 14
+mark_px = 2.6
+mark_wobble = 1.7
+mark_overshoot = 4.0
+circle_pad = Vector2(13, 9)
+circle_turns = 1.12
+stamp_px = 20
+stamp_tilt = -6.0
+stamp_box_px = 2.4
+stamp_pad = Vector2(10, 5)
+grunge_path = "res://assets/ui/notebook/stamp_grunge.png"
+grunge_px = 120.0
+grunge_k = 0.55
+pool_k = 0.18
+stamp_inks = {
+"BANKED": "green",
+"ELITE DOWN": "red",
+"ROUTER CLEARED": "red",
+"SITE CLAIMED": "red"
+}
+halo_pad = 14.0
+halo_core_px = 2.5
+halo_glow_px = 10.0
+halo_glow_a = 0.75
+halo_corner_r = 10.0
+halo_motion = &"select_ring_pulse"
+kraft_path = "res://assets/ui/notebook/kraft.png"
+kraft_px = 170.0
+kraft_light = Color(0.769, 0.627, 0.439, 1)
+kraft_dark = Color(0.627, 0.486, 0.322, 1)
+pocket_size = Vector2(153, 113)
+pocket_shoulder = 9.0
+notch_shade = Color(0.471, 0.353, 0.22, 0.63)
+peek_count = 7
+peek_size = Vector2(45, 40)
+peek_rise = Vector2(24, 17)
+peek_stock = Color(0.925, 0.91, 0.871, 1)
+peek_stock_alt = Color(0.886, 0.871, 0.824, 1)
+peek_edge = Color(0.588, 0.573, 0.533, 1)
+pocket_head_px = 29
+pocket_sum_px = 24
+pocket_total_px = 35
+pocket_tilt = -1.0
+peel_fold = 0.34
+peel_lift = 1.0
+peel_motion = &"loot_peel"
+fly_motion = &"bits_flight"
+land_motion = &"flight_land_pulse"
+tether_ink = Color(1, 0.886, 0, 1)
+tether_px = 3.0
+tether_bend = 0.18
+tether_head_px = 11.0
+chip_part = "chip_power_cell"
+chip_px = 62.0
+chip_tag_px = 10
+chip_tag_tilt = 8.0

@@ -325,18 +325,21 @@ func _build_tape() -> void:
 	var banks: bool = kind() in [K_RACK_MID, K_RACK_FINAL]
 	var cr := BRewardLook.text(tr("%d cr") % s.unb_credits, Palette.display(), UiTheme.font_px(UiTheme.TITLE), BRewardLook.LIME)
 	cr.name = "Credits"
-	cr.position = Vector2(x, 10)
+	cr.position = Vector2(x, 4)
 	tape.add_child(cr)
 	_anchors["credits"] = cr
-	x += cr.get_minimum_size().x + 4.0
+	# critic reward r1 (reward_09): the banking word under the credits, so HEAT keeps its room in the tape
 	var tag := BRewardLook.text(tr("banks here") if banks else tr("unbanked"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
 		BRewardLook.LIME if banks else BRewardLook.AMBER)
-	tag.position = Vector2(x, 20)
+	tag.position = Vector2(x, TAPE.size.y - UiTheme.font_px(UiTheme.CAPTION) - UiTheme.SP_S)
 	tape.add_child(tag)
-	x += tag.get_minimum_size().x + UiTheme.SP_M
+	x += maxf(cr.get_minimum_size().x, tag.get_minimum_size().x) + UiTheme.SP_M
 	var ht := BRewardLook.text(tr("HEAT %d") % c.heat, Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.HEAT_FLAGGED)
 	ht.name = "Heat"
+	# critic reward r1 (reward_09): HEAT keeps inside the tape, right-aligned at its end
 	ht.position = Vector2(x, 10)
+	ht.size = Vector2(maxf(ht.get_minimum_size().x, TAPE.size.x - x - UiTheme.SP_M), ht.get_minimum_size().y)
+	ht.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	tape.add_child(ht)
 	_anchors["heat"] = ht
 
@@ -747,7 +750,10 @@ func _build_rack_heal(y: float) -> float:
 	p.add_child(l)
 	var r := BRewardLook.text(tr("run health %d > %d / %d") % [s.hp, s.hp + gain, s.max_hp], Palette.mono(),
 		UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI)
-	r.position = Vector2(RIGHT.size.x - r.get_minimum_size().x - UiTheme.SP_M, 16)
+	# critic reward r1 (reward_09): right-aligned inside the panel (it ran past its right edge)
+	r.position = Vector2(UiTheme.SP_M, 16)
+	r.size = Vector2(RIGHT.size.x - UiTheme.SP_M * 2.0, r.get_minimum_size().y)
+	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	p.add_child(r)
 	items["heal"] = p
 	return y + h

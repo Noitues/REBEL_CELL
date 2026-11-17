@@ -1149,6 +1149,10 @@
 			"seconds": 10.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_a2_notebook_art.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_b1b_wax_pencil.gd": {
 			"seconds": 3.0,
 			"tier": "fast"

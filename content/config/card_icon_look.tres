@@ -194,6 +194,7 @@ drop_offset = Vector2(0.04, 0.06)
 keyline_share = 0.0
 keyline_steps = 12
 face_share = Vector2(0.5, 0.74)
+name_min_px = 11
 hand_share = 0.46
 hand_at = Vector2(0, -0.5)
 hand_keyline_share = 0.07

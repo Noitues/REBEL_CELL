@@ -104,7 +104,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s  LAYER %d OF %d,%s  LAYER %d OF %d
 %s  RUN HEALTH  %d,%s  RUN HEALTH  %d
 %s  lv %d,%s  lv %d
-%s %d stars (kept),%s %d stars (kept)
+%s %s (kept),%s %s (kept)
 %s (%d HP),%s (%d HP)
 %s (%d SCHEMATICS),%s (%d SCHEMATICS)
 %s (%s): integrity (HP) now and after the raid.,%s (%s): integrity (HP) now and after the raid.
@@ -1314,12 +1314,15 @@ CLEARED,CLEARED
 CLOSE,CLOSE
 CLOSE [Z],CLOSE [Z]
 CLOSED,CLOSED
+CLOSED  //  BETWEEN RAIDS,CLOSED  //  BETWEEN RAIDS
 CODEX,CODEX
 CODEX // WHAT THE CELL KNOWS,CODEX // WHAT THE CELL KNOWS
 COLOR-BLIND CORRECTION,COLOR-BLIND CORRECTION
 COMBATS,COMBATS
 COMMIT,COMMIT
-COMMIT FORECAST  +%d taken  -%d lost   health %d -> %d,COMMIT FORECAST  +%d taken  -%d lost   health %d -> %d
+"COMMIT FORECAST  +%d taken  -%d lost
+health %d → %d","COMMIT FORECAST  +%d taken  -%d lost
+health %d → %d"
 COMMIT REPLAY  step %s of %d,COMMIT REPLAY  step %s of %d
 COMMON,COMMON
 COMMON · one pip,COMMON · one pip
@@ -1546,7 +1549,6 @@ Choose stay or advance first.,Choose stay or advance first.
 "City seed (same seed, same city):","City seed (same seed, same city):"
 City services,City services
 "Civic Order 7/88: network assets taken, operatives reclassified.","Civic Order 7/88: network assets taken, operatives reclassified."
-Claimed,Claimed
 Claimed: part of your network.,Claimed: part of your network.
 Claimed: part of your network; it defends in raids.,Claimed: part of your network; it defends in raids.
 Class default,Class default
@@ -2061,14 +2063,13 @@ Flash limiter (at most 3 flashes a second. On by default.),Flash limiter (at mos
 Free nudge,Free nudge
 Fullscreen,Fullscreen
 Further on: %s (only this way).,Further on: %s (only this way).
+G  GO,G  GO
 G  GO     move up to %s,G  GO     move up to %s
-G  go   .   S  stay,G  go   .   S  stay
 GAP %s,GAP %s
 GAP %s CAUGHT,GAP %s CAUGHT
 GHOST OFF,GHOST OFF
 GHOST ON HOME (+%d Heat),GHOST ON HOME (+%d Heat)
 GIVES  %s,GIVES  %s
-GO,GO
 GO     not possible now,GO     not possible now
 GOOD,GOOD
 GRID // active run,GRID // active run
@@ -2166,6 +2167,7 @@ HP %d/%d,HP %d/%d
 HP %s → %s %s,HP %s → %s %s
 HP is full,HP is full
 HQ,HQ
+HQ  /  DEFENSE,HQ  /  DEFENSE
 HQ  /  WORKSHOP,HQ  /  WORKSHOP
 HQ %d / %d,HQ %d / %d
 HQ -%d,HQ -%d
@@ -2394,7 +2396,6 @@ LAYER %d OF %d,LAYER %d OF %d
 LEAKED,LEAKED
 LEAKED %d,LEAKED %d
 LEAVE,LEAVE
-LEAVE THE MAINFRAME,LEAVE THE MAINFRAME
 LEFT EARLY,LEFT EARLY
 LEGAL,LEGAL
 LEGEND // WHAT THE FIGHT'S MARKS MEAN,LEGEND // WHAT THE FIGHT'S MARKS MEAN
@@ -2858,7 +2859,6 @@ More on the next page: press NEXT.,More on the next page: press NEXT.
 More sections this way: the tabs scroll to them.,More sections this way: the tabs scroll to them.
 Move a unit 1 sector,Move a unit 1 sector
 Move it to %s.,Move it to %s.
-Moves,Moves
 "Moves one ring one tick (Q/E). The first nudge each turn is free, then each costs 1 RAM. Each tick is absorbed by 1 resistance.","Moves one ring one tick (Q/E). The first nudge each turn is free, then each costs 1 RAM. Each tick is absorbed by 1 resistance."
 Music volume,Music volume
 "NAME THE WILD CARD: which beam type does it answer? Keys 1-3, Esc to cancel.","NAME THE WILD CARD: which beam type does it answer? Keys 1-3, Esc to cancel."
@@ -2889,6 +2889,7 @@ NO CREW,NO CREW
 "NO CREW STATIONED: %d alive, %d stationed. Nobody will help your nodes.","NO CREW STATIONED: %d alive, %d stationed. Nobody will help your nodes."
 NO GAIN,NO GAIN
 NO HEAT,NO HEAT
+NO OFFER,NO OFFER
 NO RAID,NO RAID
 "NO REFUNDS.
 NO NAMES.
@@ -2987,7 +2988,6 @@ No living operative or open Site: go to HQ.,No living operative or open Site: go
 "No operative is alive. Open the CREW tab and hire a rookie (free when nobody is left), then JACK IN.","No operative is alive. Open the CREW tab and hire a rookie (free when nobody is left), then JACK IN."
 No operatives yet.,No operatives yet.
 No raid is on.,No raid is on.
-No recruits on offer: every class is in the cell.,No recruits on offer: every class is in the cell.
 No relic to take now.,No relic to take now.
 No reroll in the Resupply: only the round 1 Field Supply rerolls.,No reroll in the Resupply: only the round 1 Field Supply rerolls.
 No save found.,No save found.
@@ -3070,7 +3070,7 @@ OVERVIEW [Z],OVERVIEW [Z]
 OVERWRITTEN,OVERWRITTEN
 OVFL,OVFL
 OWNED,OWNED
-OWNED  %d / 12  ->  %d,OWNED  %d / 12  ->  %d
+OWNED  %d / 12  →  %d,OWNED  %d / 12  →  %d
 Off (no correction),Off (no correction)
 "On the map: %d DOWN, %d TAKEN","On the map: %d DOWN, %d TAKEN"
 "Once cleared you can claim it (Schematics): it becomes a node of your network, which raids come for.","Once cleared you can claim it (Schematics): it becomes a node of your network, which raids come for."
@@ -3335,6 +3335,7 @@ RESTORE %d,RESTORE %d
 RESTORE HEALTH,RESTORE HEALTH
 RESTORE SAFETY NET,RESTORE SAFETY NET
 RESTORE THE SAFETY NET,RESTORE THE SAFETY NET
+RESULT,RESULT
 RESUME,RESUME
 RESUPPLY,RESUPPLY
 RETAKEN,RETAKEN
@@ -3470,7 +3471,6 @@ Rank,Rank
 Recall %s,Recall %s
 "Reduce effects (no scanlines, flicker, chromatic or distortion)","Reduce effects (no scanlines, flicker, chromatic or distortion)"
 Reduce motion (no camera moves or parallax; pages cross-fade),Reduce motion (no camera moves or parallax; pages cross-fade)
-Refused moves,Refused moves
 Refused.,Refused.
 Removal,Removal
 Remove a card from your deck: %d Cycles (you have %d).,Remove a card from your deck: %d Cycles (you have %d).
@@ -3492,7 +3492,6 @@ RestUndo,RestUndo
 RestWindow,RestWindow
 Restart works inside a fight or a raid.,Restart works inside a fight or a raid.
 Restart works only inside a fight or a raid.,Restart works only inside a fight or a raid.
-Restarts,Restarts
 Resume,Resume
 Resume saved campaign,Resume saved campaign
 Resume saved game,Resume saved game
@@ -3524,8 +3523,8 @@ Run HP %d / %d,Run HP %d / %d
 Run HP is low: you may jack out here.,Run HP is low: you may jack out here.
 Runs,Runs
 Runs completed,Runs completed
+S  STAY,S  STAY
 S  STAY   hold %s,S  STAY   hold %s
-S  stay,S  stay
 SAFEHOUSE,SAFEHOUSE
 SAFETY NET,SAFETY NET
 SAFETY NET USED,SAFETY NET USED
@@ -3625,7 +3624,6 @@ STATS,STATS
 STATS // RECORDS,STATS // RECORDS
 STATUS,STATUS
 STATUSES (on a slice),STATUSES (on a slice)
-STAY,STAY
 STEP %d/%d,STEP %d/%d
 STEP -- / %d,STEP -- / %d
 STEP STRIP,STEP STRIP
@@ -5049,6 +5047,8 @@ handshake ... ok,handshake ... ok
 harder rules,harder rules
 hardest hitter,hardest hitter
 heal,heal
+health %d,health %d
+health %d / %d kept for the street,health %d / %d kept for the street
 heat,heat
 heat obj.,heat obj.
 heat reached %d. why weren't we told?,heat reached %d. why weren't we told?
@@ -5095,6 +5095,7 @@ mini,mini
 minimum to breach,minimum to breach
 momentum_handler,momentum_handler
 more (%d),more (%d)
+move up,move up
 move up to %s,move up to %s
 need %d,need %d
 needs %d cr,needs %d cr
@@ -5116,6 +5117,7 @@ no fight,no fight
 no match,no match
 no merge: into %s's slots or locker,no merge: into %s's slots or locker
 no names. who ran this cell?,no names. who ran this cell?
+no one on the block wants in right now,no one on the block wants in right now
 no power,no power
 no reroll,no reroll
 no saved campaign yet,no saved campaign yet
@@ -5222,6 +5224,8 @@ the implant is shown before you choose,the implant is shown before you choose
 the net,the net
 the next %s campaign may start up to ICE %d.,the next %s campaign may start up to ICE %d.
 the others close,the others close
+the room is yours,the room is yours
+the runner is out,the runner is out
 the threat is out of reach,the threat is out of reach
 the threat is too strong,the threat is too strong
 the top of the scale,the top of the scale
