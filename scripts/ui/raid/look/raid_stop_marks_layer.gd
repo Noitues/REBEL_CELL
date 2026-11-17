@@ -28,6 +28,8 @@ var board: Rect2 = Rect2()
 var stops: Array[Dictionary] = []
 ## Route legs: [{pts: PackedVector2Array (screen), off}].
 var legs: Array[Dictionary] = []
+## Critic r1 (city 04): boxes (layer px) the route's dots and arrow keep out of (a badge and its chip on the map).
+var keep_out: Array[Rect2] = []
 ## Falls-back arrows: [{from: Vector2, to: Vector2, cs}].
 var falls: Array[Dictionary] = []
 ## The corp's ink (a lost site's glow).
@@ -123,17 +125,25 @@ func _badge(c: Vector2) -> void:
 	draw_colored_polygon(heart, Palette.TEXT_HI)
 
 
+## True when layer point `p` lies in a `keep_out` box (grown by a dot).
+func kept_out(p: Vector2) -> bool:
+	for r in keep_out:
+		if r.grow(look.route_dot_px + 1.5).has_point(p):
+			return true
+	return false
+
+
 func _leg(pts: PackedVector2Array, off: bool) -> void:
 	var ink: Color = look.route_off_ink if off else look.route_dot_ink
 	var ds: Array[Dictionary] = RaidStopMarks.dots(pts, look.route_step_px)
 	for d in ds:
-		if board.has_point(d["p"]):
+		if board.has_point(d["p"]) and not kept_out(d["p"]):
 			draw_circle(d["p"], look.route_dot_px + 1.5, look.route_dot_edge)
 			draw_circle(d["p"], look.route_dot_px, ink)
 	if ds.size() < 3:
 		return
 	var a: Dictionary = ds[clampi(int(ds.size() * look.route_arrow_at), 0, ds.size() - 1)]
-	if board.has_point(a["p"]):
+	if board.has_point(a["p"]) and not kept_out(a["p"]):
 		var dv: Vector2 = a["d"]
 		var h: float = look.route_arrow_px
 		var tri := PackedVector2Array([a["p"] + dv * h, a["p"] - dv * h * 0.6 + dv.orthogonal() * h * 0.8, a["p"] - dv * h * 0.6 - dv.orthogonal() * h * 0.8])

@@ -778,7 +778,7 @@ func _layout_stop_marks(places: Dictionary, ground: Callable) -> void:
 	var legs: Array[Dictionary] = []
 	var whole: PackedVector2Array = route_lots()
 	if whole.size() > 1:
-		legs.append({"pts": _clear_of_home(RaidStopMarks.project_lots(cfg, cam, whole, ground, lift, off)), "off": false})
+		legs.append({"pts": RaidStopMarks.project_lots(cfg, cam, whole, ground, lift, off), "off": false})
 	else:
 		for lg in RaidStopMarks.legs(st):
 			var a: Array = RaidStopMarks.station(gs.c, String(st[int(lg["from"])]["id"]))
@@ -788,21 +788,19 @@ func _layout_stop_marks(places: Dictionary, ground: Callable) -> void:
 			legs.append({"pts": RaidStopMarks.project_lots(cfg, cam, gs.city.route_polyline([a, z]), ground, lift, off), "off": bool(lg["off"])})
 	stop_marks.stops = st
 	stop_marks.legs = legs
+	stop_marks.keep_out = _home_box()
 	stop_marks.queue_redraw()
 
 
-## The route's points with the ends that run under our HQ's badge (disc and chip) dropped, so the dots stop at its rim.
-func _clear_of_home(pts: PackedVector2Array) -> PackedVector2Array:
+## Our HQ's badge box (disc and chip, `_sites` px) the route's dots keep out of; none without the badge.
+func _home_box() -> Array[Rect2]:
+	var out: Array[Rect2] = []
 	var b: BMapSiteBadge = _badges.get(BMapSiteBadge.HOME)
 	if b == null or not _rects.has(BMapSiteBadge.HOME):
-		return pts
+		return out
 	var box: Rect2 = BMapSiteBadge.footprint(b.collapsed, b.chip)
 	box.position += (_rects[BMapSiteBadge.HOME] as Rect2).get_center()
-	var out := PackedVector2Array(pts)
-	while out.size() > 2 and box.has_point(out[out.size() - 1]):
-		out.remove_at(out.size() - 1)
-	while out.size() > 2 and box.has_point(out[0]):
-		out.remove_at(0)
+	out.append(box)
 	return out
 
 
