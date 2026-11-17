@@ -69,7 +69,18 @@ static func why(r: Dictionary) -> String:
 					return _t(TranslationServer.translate("%s's locker is full (%d spare weapons).")) % [String(r.get("op", "")), int(r.get("max", 0))]
 				"stock_full":
 					return _t(TranslationServer.translate("The %s stock is full (%d devices).")) % [String(r.get("station", "")), int(r.get("max", 0))]
+				"no_merge":
+					return _t(TranslationServer.translate("That purchase would not merge: %s")) % [why(r.get("merge", {}))]
 			return _t(TranslationServer.translate("Not an armory item."))
+		"merge_refused":
+			# v46 mergeAnytime (designer 2026-11-16): weapon merges on the city map
+			match String(r.get("rule", "")):
+				"off": return _t(TranslationServer.translate("Merging in the city is off."))
+				"closed": return _t(TranslationServer.translate("Merges are open on the city map, between raids."))
+				"top_star": return _t(TranslationServer.translate("Already at the top star."))
+				"no_match":
+					return _t(TranslationServer.translate("Not enough copies: %d of %d at this star (a starter counts and stays).")) % [int(r.get("have", 0)), int(r.get("need", 0))]
+			return _t(TranslationServer.translate("That merge is not possible."))
 		"resupply_no_reroll":
 			return _t(TranslationServer.translate("No reroll in the Resupply: only the round 1 Armory rerolls."))
 		"out_of_reach":
@@ -145,6 +156,12 @@ static func short(r: Dictionary) -> String:
 				"sold": return _t(TranslationServer.translate("sold"))
 				"locker_full": return _t(TranslationServer.translate("locker full"))
 				"stock_full": return _t(TranslationServer.translate("stock full"))
+		"merge_refused":
+			# page lkShort
+			match String(r.get("rule", "")):
+				"top_star": return _t(TranslationServer.translate("max star"))
+				"no_match": return _t(TranslationServer.translate("no match"))
+			return _t(TranslationServer.translate("closed"))
 	return why(r)
 
 

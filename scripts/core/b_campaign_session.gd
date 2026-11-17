@@ -49,6 +49,8 @@ var ss: StreetSession = null
 var raid: BCampaignRaid = null
 ## The city armory (v44, armoryRule; slice SY4d).
 var armory: BCampaignArmory = null
+## City weapon merges (v46, mergeAnytime; slice SY6).
+var merge: BCampaignMerge = null
 ## Every input since the new campaign, in order (the save; BCampaignSave): a move id, or {inject: kind, data} for a
 ## bot's choice the port does not make itself (golden pseudo-moves).
 var inputs: Array = []
@@ -81,6 +83,7 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	g.c = C
 	g.raid = BCampaignRaid.make(g)
 	g.armory = BCampaignArmory.make(g)
+	g.merge = BCampaignMerge.make(g)
 	C.seed = maxi(1, p_seed)
 	C.rng = ProtoRng.from_state(ProtoRng.campaign_seed(C.seed))
 	C.orng = ProtoRng.from_state(ProtoRng.operatives_seed(C.seed))
@@ -429,6 +432,8 @@ func _map_move(a: String, b: String) -> Dictionary:
 		return shop_move(b)
 	if a == "arm":
 		return armory.move(b)
+	if a == "lmerge":
+		return merge.move(b)
 	return _no(WHY_UNKNOWN, {"move": a})
 
 

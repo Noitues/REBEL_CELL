@@ -376,17 +376,17 @@
  "draw_order": {
   "armoryRoll": {
    "streams": {
-    "city armory (per station and raid)": 7500
+    "city armory (per station and raid)": 12045
    },
-   "draws": 7500,
+   "draws": 12045,
    "sites": [
     {
      "site": "2251:rnd",
-     "draws": 7500
+     "draws": 12045
     }
    ],
    "first_sequence": [
-    "2251:rnd x7500"
+    "2251:rnd x12045"
    ]
   },
   "doctrineOf": {
@@ -396,12 +396,12 @@
    "draws": 238,
    "sites": [
     {
-     "site": "4188:rnd",
+     "site": "4190:rnd",
      "draws": 238
     }
    ],
    "first_sequence": [
-    "4188:rnd x238"
+    "4190:rnd x238"
    ]
   },
   "draw": {
@@ -441,12 +441,12 @@
    "draws": 355,
    "sites": [
     {
-     "site": "3973:rnd",
+     "site": "3975:rnd",
      "draws": 355
     }
    ],
    "first_sequence": [
-    "3973:rnd x355"
+    "3975:rnd x355"
    ]
   },
   "genPaths": {
@@ -540,12 +540,12 @@
    "draws": 37,
    "sites": [
     {
-     "site": "3564:rnd",
+     "site": "3565:rnd",
      "draws": 37
     }
    ],
    "first_sequence": [
-    "3564:rnd x37"
+    "3565:rnd x37"
    ]
   },
   "rollDShop": {
@@ -697,12 +697,12 @@
    "draws": 1162,
    "sites": [
     {
-     "site": "3641:rnd",
+     "site": "3642:rnd",
      "draws": 1162
     }
    ],
    "first_sequence": [
-    "3641:rnd x1162"
+    "3642:rnd x1162"
    ]
   },
   "streetGen": {
@@ -712,103 +712,103 @@
    "draws": 4921,
    "sites": [
     {
-     "site": "3904:rnd",
+     "site": "3906:rnd",
      "draws": 473
     },
     {
-     "site": "3906:rnd",
+     "site": "3908:rnd",
      "draws": 275
     },
     {
-     "site": "3907:rnd",
+     "site": "3909:rnd",
      "draws": 954
     },
     {
-     "site": "3911:rnd",
+     "site": "3913:rnd",
      "draws": 872
     },
     {
-     "site": "3915:rnd",
+     "site": "3917:rnd",
      "draws": 37
     },
     {
-     "site": "3916:rnd",
+     "site": "3918:rnd",
      "draws": 285
     },
     {
-     "site": "3917:rnd",
+     "site": "3919:rnd",
      "draws": 119
     },
     {
-     "site": "3919:rnd",
+     "site": "3921:rnd",
      "draws": 355
     },
     {
-     "site": "3920:rnd",
+     "site": "3922:rnd",
      "draws": 467
     },
     {
-     "site": "3922:rnd",
+     "site": "3924:rnd",
      "draws": 693
     },
     {
-     "site": "3927:rnd",
+     "site": "3929:rnd",
      "draws": 309
     },
     {
-     "site": "3928:rnd",
+     "site": "3930:rnd",
      "draws": 82
     }
    ],
    "first_sequence": [
-    "3904:rnd x11",
-    "3906:rnd",
-    "3907:rnd x3",
-    "3906:rnd",
-    "3907:rnd x3",
-    "3906:rnd",
-    "3907:rnd x3",
-    "3906:rnd",
-    "3907:rnd x3",
-    "3906:rnd",
-    "3907:rnd x3",
-    "3906:rnd",
-    "3907:rnd x3",
-    "3906:rnd",
-    "3907:rnd x6",
-    "3911:rnd x20",
-    "3915:rnd",
-    "3916:rnd x8",
-    "3917:rnd x3",
-    "3919:rnd x8",
-    "3920:rnd x12",
-    "3922:rnd x18",
-    "3927:rnd x2",
-    "3928:rnd",
-    "3927:rnd x2",
-    "3928:rnd",
-    "3927:rnd x3",
-    "3928:rnd",
-    "3904:rnd x11",
-    "3906:rnd",
-    "3907:rnd x3",
-    "3906:rnd",
-    "3907:rnd x3",
-    "3906:rnd",
-    "3907:rnd x3",
-    "3906:rnd",
-    "3907:rnd x3",
-    "3906:rnd",
-    "3907:rnd x3",
-    "3906:rnd",
-    "3907:rnd x3",
-    "3906:rnd",
-    "3907:rnd x6",
-    "3911:rnd x24",
-    "3915:rnd",
-    "3916:rnd x8",
-    "3917:rnd x3",
-    "3919:rnd x347"
+    "3906:rnd x11",
+    "3908:rnd",
+    "3909:rnd x3",
+    "3908:rnd",
+    "3909:rnd x3",
+    "3908:rnd",
+    "3909:rnd x3",
+    "3908:rnd",
+    "3909:rnd x3",
+    "3908:rnd",
+    "3909:rnd x3",
+    "3908:rnd",
+    "3909:rnd x3",
+    "3908:rnd",
+    "3909:rnd x6",
+    "3913:rnd x20",
+    "3917:rnd",
+    "3918:rnd x8",
+    "3919:rnd x3",
+    "3921:rnd x8",
+    "3922:rnd x12",
+    "3924:rnd x18",
+    "3929:rnd x2",
+    "3930:rnd",
+    "3929:rnd x2",
+    "3930:rnd",
+    "3929:rnd x3",
+    "3930:rnd",
+    "3906:rnd x11",
+    "3908:rnd",
+    "3909:rnd x3",
+    "3908:rnd",
+    "3909:rnd x3",
+    "3908:rnd",
+    "3909:rnd x3",
+    "3908:rnd",
+    "3909:rnd x3",
+    "3908:rnd",
+    "3909:rnd x3",
+    "3908:rnd",
+    "3909:rnd x3",
+    "3908:rnd",
+    "3909:rnd x6",
+    "3913:rnd x24",
+    "3917:rnd",
+    "3918:rnd x8",
+    "3919:rnd x3",
+    "3921:rnd x347"
    ]
   },
   "uniqueRoll": {
@@ -818,20 +818,20 @@
    "draws": 34,
    "sites": [
     {
-     "site": "4164:rnd",
+     "site": "4166:rnd",
      "draws": 8
     },
     {
-     "site": "4169:rnd",
+     "site": "4171:rnd",
      "draws": 26
     }
    ],
    "first_sequence": [
-    "4164:rnd x2",
-    "4169:rnd x13",
-    "4164:rnd x3",
-    "4169:rnd x13",
-    "4164:rnd x3"
+    "4166:rnd x2",
+    "4171:rnd x13",
+    "4166:rnd x3",
+    "4171:rnd x13",
+    "4166:rnd x3"
    ]
   }
  },
@@ -841,10 +841,10 @@
    3,
    4
   ],
-  "total_draws": 239323,
+  "total_draws": 243868,
   "draws_per_stream": {
    "operatives (orng)": 95,
-   "city armory (per station and raid)": 7500,
+   "city armory (per station and raid)": 12045,
    "street (per site visit)": 4921,
    "fight (forecast copy)": 10150,
    "fight": 3897,

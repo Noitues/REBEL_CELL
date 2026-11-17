@@ -1,3 +1,48 @@
+# STATE — rules (Campaign B port, slice SY6: sync to prototype v46 / v47 / v48) — 2026-11-16
+
+| | |
+|---|---|
+| Session | SY6 fix-rules agent, Opus (previous: SY5) |
+| Branch / commit | port-b/sy6 from port-campaign-b 23851ae5 (not pushed) |
+| Reason | HANDOFF after part 1 (v46 committed): v47 and v48 not started (context) |
+
+## Goal
+Brief `D:/rc_tmp/port_b/briefs/SY6_sync_v46_v47.md` + `SY6_v46_change_list.md`, `SY7_v47_change_list.md`,
+`SY6_v48_change_list.md`: v46 (commit), then v47 (commit), then v48 (commit) in one branch.
+
+## Done (part 1: v46, weapon merges at any time)
+- Merge of game-v2 53d7ec44 (page build `v46-2` = v46-1 + hooks). Conflicts: BUILD_ID, export_info build id,
+  ENGINE_ORDER title (port lettering: the prototype's H = the port's section I), export_proto.js (kept only the new
+  `merge_anytime` block: the port exports `stationing` from its own function), campaign.json (re-exported).
+- Hook proof 0 (102 files, 12388 steps); campaigns re-recorded (2867 / 2614 / 3011 moves: unchanged, the bot finds no
+  locker set); export twice byte-identical; import twice byte-identical; check_import PASS. Importer: campaign key
+  `merge_anytime` allowed (`b_import_lib.gd`). `content/config/b_campaign_config.tres` gains `merge_anytime = 1` (the
+  schema field already existed).
+- Rules: `BCampaignMerge` (`scripts/core/b_campaign_merge.gd`: stand_in, plan, why, apply, move, moves, wkey, fee);
+  session field `merge` and the `lmerge` map dispatch; `BCampaignArmory.parse` `mg` flag, `why(..., mg)`, `_why_merge`,
+  buy-and-merge in `move`. BWords `merge_refused` + armory `no_merge` (why / short). Map view: "+MERGE" buy and MERGE
+  buttons in the armory panel (`_merges`).
+- Probes: `tools/proto_web/export/merge_fixture.js` -> `tests/fixtures/b_campaign/merge.json`; test `test_city_merge`
+  (fast; manifest entry added).
+
+## Next
+1. v47 (routeRule; game-v2 6e63e9d2 page + 9b608a64 export; 981876d9 balance NOT port scope): merge 9b608a64; selection:
+   keep the port's `golden/selection.json` and append route-hold-25, route-second-25, route-hq-75, route-heat100 and the
+   lever overrides (selection levers); hook proof against `git show 9b608a64:tools/proto_web/campaign_auto.html`; the
+   raid driver follows a route (`setupStop`); BCampaignRaid: rctx stops / stopIdx / fell / supUsed / carry / slog,
+   routeNext after `continue`, the HQ stop, Heat 100 routed (no PURGE: purgePct / purgeRecall dead under routeRule 1),
+   rec.fell / rec.stops; save VERSION 6 with the rctx stop fields (older refused with a reason); city mode: the stops from
+   `g.city` route between the target site and our HQ (claimed sites on it, routeMaxStops, ties by id); view: stop
+   banner words via BWords; drop any PURGE recall view. Tests for routeRule 0 (= v46 exactly) and 1.
+2. v48: merge 3a873d2a6 (page 20b74679 bot + 27119e56 enrage tail); importer for the new `enrage.then_once_the_caps_lift`
+   record and `sequence_check.json` `enrage_turn_by_turn` (port test: 6 plans x 40 turns incl. the n = 21 jump);
+   re-record campaigns (seed 4 should win: rename `03_seed4_lost.json` and update FILES in test_campaign_golden /
+   test_b_campaign_save).
+3. Re-run every fixture exporter after each merge (street, raid, raid_crafted, campaign, raid_plan, armory, merge,
+   golden_fight_inputs), then the ONE `JOBS=2 bash tools/precommit.sh --base port-campaign-b` (cap 3000 s).
+
+---
+
 # STATE — rules (Campaign B port, slice SY5: sync to prototype v45, fixed fight plans, remote reach c) — 2026-11-16
 
 | | |

@@ -254,3 +254,4 @@ armory_city_offers = 3
 locker_max = 2
 site_stock_max = 3
 armory_rule = 1
+merge_anytime = 1

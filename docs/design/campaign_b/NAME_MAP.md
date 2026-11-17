@@ -149,6 +149,7 @@ by the designer 2026-11-14 (PORT_SPEC S0 acceptance).
 | aftermath | aftermath | outcome (GDD 7.3) | `aftermath` | G | Facts, no grade. |
 | leak / held | leaked / held | BREACHED / holds | `leak` | G | |
 | star (raid) | star | (none) | `star` | G | See fight section. |
+| merge (raid setup; v46 also on the city map: `lmerge`, "MERGE", buy-and-merge "+MERGE") | **merge** | (none) | `merge` | G | SY6. Checked strings.csv: "merge" appears only for the raid merge itself (ARMORER, PACK RAT, VET HANDS, the TALL build), the same rule. The city merge is the same rule, so the same word. |
 
 ## D. Naming overlaps to settle before S1
 

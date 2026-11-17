@@ -254,6 +254,7 @@ const PROTO_IDS: Dictionary = {
 	"locker_max": "lockerMax",
 	"site_stock_max": "siteStockMax",
 	"armory_rule": "armoryRule",
+	"merge_anytime": "mergeAnytime",
 }
 
 @export_group("(no group)")
@@ -891,6 +892,10 @@ const PROTO_IDS: Dictionary = {
 @export_group("v44 armory (0/1)")
 ## v44 armory (0/1): 1 = the full raid shop is the ARMORY, open only in the setup of round 1; from round 2 it is the RESUPPLY (resupplyOffers offers, no reroll, the round-3 rare stays if resupplyAuction); every station (claimed site with an operative, HQ) has a city armory between raids paid with campaign credits; unequipped weapons the site paid for stay in the locker up to lockerMax; 0 = v43 exactly
 @export var armory_rule: int = 0
+
+@export_group("v46 merges at any time (0/1)")
+## v46 merges at any time (0/1): 1 = on the city map (outside a netrun and a raid) an operative's weapons (starters, locker, shared carry) merge by the raid-setup rule and fee (move lmerge:OPID:KEY:STAR), and an armory purchase that completes a set merges at once even when the locker is full (arm:w:STATION:I@OPID:m); 0 = v45 (merges only in raid setup)
+@export var merge_anytime: int = 0
 
 
 func kind_name() -> String:

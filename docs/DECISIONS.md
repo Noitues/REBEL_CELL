@@ -61,6 +61,31 @@ as well as for areas without buildings" (design note `docs/design/campaign_b/REA
   usually lies a street over). `run_own_first` true puts it there in 54 of 153 (0.9 fewer frontage buildings a run). Should
   the netrun end in the site's building on screen?
 
+### 2026-11-16 — Campaign B port: port synced to prototype v46, weapon merges at any time (slice SY6, part 1)
+- **Base:** game-v2 53d7ec44 (v46-1: page cfee7660, export 53d7ec44; designer 2026-11-16 "weapon merges anytime").
+  Page build `v46-2` = v46-1 + the export hooks. Hook proof (plain v46 page vs the hooked page): 102 files, 12388
+  steps, 0 differences. Campaigns re-recorded (`--record-campaigns 2,3,4`): 2867 / 2614 / 3011 moves, the same as v45
+  (the bot's new `botLkMerge` finds no legal locker set in these three runs), seed 4 still stops on the map.
+- **Rule (campaign lever `mergeAnytime` 1; 0 = v45 exactly):** `BCampaignMerge` (new, `scripts/core/b_campaign_merge.gd`):
+  page lkState / lkPlan / lkWhy / lkApply / lkMove / lkMoves on the raid-setup rule `RaidPlan.merge_plan` over a stand-in
+  `BRaidState` (the armory's stub: raid levers with the workshop's, the campaign kit) holding one operative's weapons
+  in raid-start order (equipped locker entries, starters, spare locker entries, the shared carry, the bought weapon
+  last). A carry copy never survives; mods: the survivor's, else the first consumed one, the rest lost. Move
+  `lmerge:OPID:KEY:STAR` (session map dispatch); the armory's `arm:w:ST:I@OP:m` (`BCampaignArmory.parse` flag `mg`,
+  `why(..., mg)`, `_why_merge`): the bought weapon is never stored, so a full locker does not refuse it. Refusals carry
+  the page's sentence (`text`) and a rule code for BWords (`merge_refused`, armory `no_merge`). No save field (the merge
+  edits `keep`, `sst`, `smod`, `carry`); the page's `C.cSpent.merge` stat is not ported (no port stat reads it).
+  Schema (rule 8): the importer adds the generated lever field `BCampaignConfigData.merge_anytime` (mergeAnytime);
+  the shipped-config smoke check (one field per lever) covers it. Importer: campaign.json key `merge_anytime` (a note).
+- **Probes, not a golden:** the prototype covers v46 with node assertions only, so `tools/proto_web/export/
+  merge_fixture.js` (read only, as SY4d's armory probes) writes `tests/fixtures/b_campaign/merge.json`: on every new city
+  map state of the three campaign goldens, the lkMoves list and crafted cases (starter survivor, equipped survivor,
+  carry consumed / carry-only refused, star 3 -> 4 with and without the fee, mods on both sides, top star, bad ids, a
+  weapon name for the key, the lever off, buy-and-merge with a full locker, a device `:m`). Test `test_city_merge`
+  (fast) compares results, refusal sentences and the end state, plus unit cases for both lever settings.
+- **View (minimum, B-107 draws it later):** `b_map_view.gd` armory panel: a "+MERGE" buy button when legal and one MERGE
+  button per weapon and star of the picked operative (refusal in words). Words in `b_words.gd` via tr().
+
 ### 2026-11-16 — Campaign B: netrun street plan: one plate-quality fixture street first, then generalize
 Agreed between the designer and art-pass (relayed to the port session): first build ONE netrun street close to the plate
 (`golden_plates/hq_rebel_cell_decision.png`) on a pinned real straight street run as a fixture (view-side, an art capture

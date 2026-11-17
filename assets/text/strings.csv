@@ -77,6 +77,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on your nodes) of the %d it holds."
 %s   %d credits,%s   %d credits
 %s   %d credits  (stock),%s   %d credits  (stock)
+%s   %d credits  +MERGE,%s   %d credits  +MERGE
 %s   PICK 1 OF %d   >,%s   PICK 1 OF %d   >
 %s   RUN HEALTH %d / %d   CREDITS %d,%s   RUN HEALTH %d / %d   CREDITS %d
 %s   RUN HEALTH %d / %d   unbanked credits %d,%s   RUN HEALTH %d / %d   unbanked credits %d
@@ -308,6 +309,7 @@ Achievements earned (Stats & achievements lists them).,Achievements earned (Stat
 "Aim for PERFECT, then SEND IT {end_turn}. Every needle resolves at once: defense, then offense, then statuses.","Aim for PERFECT, then SEND IT {end_turn}. Every needle resolves at once: defense, then offense, then statuses."
 Aim for PERFECT. The round buttons above a wheel turn it one tick. {nudge_keys} Nudge until the tag says PERFECT.,Aim for PERFECT. The round buttons above a wheel turn it one tick. {nudge_keys} Nudge until the tag says PERFECT.
 Already at HQ.,Already at HQ.
+Already at the top star.,Already at the top star.
 Already carried.,Already carried.
 Already taken.,Already taken.
 Already upgraded.,Already upgraded.
@@ -2747,6 +2749,7 @@ MARKET,MARKET
 "MARKET: recruits, the next run's boosts and Profile unlocks, paid in Schematics.","MARKET: recruits, the next run's boosts and Profile unlocks, paid in Schematics."
 MEND,MEND
 MENU,MENU
+MERGE %s %s%s,MERGE %s %s%s
 MERGE %s%s,MERGE %s%s
 MID,MID
 MINI BOSS,MINI BOSS
@@ -2767,6 +2770,8 @@ Manifest closed: every node repossessed under freight lien.,Manifest closed: eve
 Map legend on the city views,Map legend on the city views
 Mark a sector to burn,Mark a sector to burn
 Master volume,Master volume
+"Merges are open on the city map, between raids.","Merges are open on the city map, between raids."
+Merging in the city is off.,Merging in the city is off.
 Mini-boss,Mini-boss
 More on the next page: press NEXT.,More on the next page: press NEXT.
 More sections this way: the tabs scroll to them.,More sections this way: the tabs scroll to them.
@@ -2920,6 +2925,7 @@ Not an armory item.,Not an armory item.
 Not carried.,Not carried.
 Not earned yet.,Not earned yet.
 Not enough Schematics to patch HOME.,Not enough Schematics to patch HOME.
+Not enough copies: %d of %d at this star (a starter counts and stays).,Not enough copies: %d of %d at this star (a starter counts and stays).
 Not now.,Not now.
 Not on offer.,Not on offer.
 Not on this screen.,Not on this screen.
@@ -4548,8 +4554,10 @@ That card cannot stand guard.,That card cannot stand guard.
 That device is already upgraded.,That device is already upgraded.
 That is not a campaign code.,That is not a campaign code.
 That is not a move here.,That is not a move here.
+That merge is not possible.,That merge is not possible.
 That placement is not legal.,That placement is not legal.
 That program cannot run now.,That program cannot run now.
+That purchase would not merge: %s,That purchase would not merge: %s
 That slot already holds a piece: one weapon or one device per slot.,That slot already holds a piece: one weapon or one device per slot.
 That slot is full.,That slot is full.
 That talent cannot be picked now.,That talent cannot be picked now.
@@ -4839,6 +4847,7 @@ clean defense %+d,clean defense %+d
 cleared,cleared
 click a looped wedge or press its number again  [Esc] put it back,click a looped wedge or press its number again  [Esc] put it back
 close,close
+closed,closed
 codex,codex
 complication,complication
 cool,cool
@@ -4930,6 +4939,7 @@ locker full,locker full
 loot_socket,loot_socket
 lose %d HP,lose %d HP
 lost,lost
+max star,max star
 max_hp,max_hp
 may END RUN,may END RUN
 maybe a Firmware chip,maybe a Firmware chip
@@ -4950,6 +4960,7 @@ no HP lost,no HP lost
 no beam reaches this district,no beam reaches this district
 no change,no change
 no change: %s,no change: %s
+no match,no match
 no names. who ran this cell?,no names. who ran this cell?
 no power,no power
 no reroll,no reroll
