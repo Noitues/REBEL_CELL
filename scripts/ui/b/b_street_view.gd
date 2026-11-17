@@ -46,6 +46,10 @@ var hover_room: int = -1
 ## The street camera of the last layout (null in golden mode; art seam).
 var cam: CityIsoCamera = null
 var _web: Control = null
+## Art lane A (B4): the corporation whose room stills stand in for a room outside any corp's territory (room_picture).
+const PICTURE_CORP := &"rebel_cell"
+## Art lane A (B4): the route marks over the 3D street (NetrunB4Marks).
+var marks: NetrunB4Marks = null
 var _rects: Dictionary = {}
 var _feet: Dictionary = {}
 var _poly: PackedVector2Array = PackedVector2Array()
@@ -208,6 +212,9 @@ func _rebuild() -> void:
 			bury(ch)
 	var s: StreetState = gs.c.street
 	var op: BOperativeState = gs.ss.runner()
+	# art lane A (B4): the route marks over the street, under the top bar and the web's chrome
+	marks = NetrunB4Marks.new()
+	add_child(marks)
 	_web = Control.new()
 	_web.name = "RoomWeb"
 	_web.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -276,7 +283,9 @@ func _place() -> void:
 				for nd in s.nodes():
 					out[nd.id] = _plate_boxed(nd.id, gs.room_lot(nd.id), ground, pose)
 				return out
-			var fit: Dictionary = BStreetStage.fit_run_pose(cfg, run, vs, safe, place, ground)
+			var b4: Dictionary = b4_track(s)
+			var fit: Dictionary = BStreetStage.fit_run_pose(cfg, run, vs, safe, place, ground, b4.get("track", Vector2.INF),
+				b4.get("keep", []))
 			rp = fit.get("pose", {})
 			rooms = fit.get("rooms", {})
 		if rp.is_empty():
@@ -337,6 +346,83 @@ func _place() -> void:
 			set_chrome_alpha(float(motion.last.get("chrome", CityZoomMotion.static_chrome(motion.mode))))  # art lane B
 		_web.queue_redraw()
 	_sync_rooms3d()
+
+
+## Art lane A (B4 hover card seam, for build's SC5a): the inset picture of room `room_id`: the baked node still of its kind
+## (NodeBackdrop, round 36's dressed tower rooms; a boss is the street's final SERVER RACK) for the corporation whose territory
+## the room's building stands in, else PICTURE_CORP's. Deterministic (same room, same picture), cheap at 1080p (one cached
+## jpg, no extra viewport). null for an unknown room or a kind with no still.
+func room_picture(room_id: int) -> Texture2D:
+	var node: StreetNodeState = gs.c.street.node(room_id) if gs != null and gs.c.street != null else null
+	if node == null:
+		return null
+	var path: String = picture_path(node.type, _terr.get(room_id, &""))
+	return load(path) as Texture2D if path != "" else null
+
+
+## The still room_picture shows for a room of node type `node_type` in territory `terr` (pure): the kind's still for `terr`,
+## else for PICTURE_CORP; "" when neither exists.
+static func picture_path(node_type: String, terr: StringName) -> String:
+	var kind: String = StreetNodeState.T_RACK if node_type == StreetNodeState.T_BOSS else node_type
+	for corp: StringName in [terr, PICTURE_CORP]:
+		if NodeBackdrop.has_still(kind, corp):
+			return NodeBackdrop.path_for(kind, corp)
+	return ""
+
+
+## Art lane A (B4): true when the B4 look drives the street (zr_b4_on on build's straight street run).
+func b4_on() -> bool:
+	return CityView3D.CONFIG.zr_b4_on and not run.is_empty()
+
+
+## Art lane A (B4): the marks of the street on screen (NetrunB4Marks.marks_of on the rooms' rects) and the L1..Ln ticks: per
+## layer, the road centre (the run's line through the frontage pose's mid, at the section's grade) level with the layer's rooms
+## (their mean along the run), projected by the live camera. Ticks behind the eye or off the view are left out.
+func _b4_marks(s: StreetState) -> Dictionary:
+	var d: Dictionary = NetrunB4Marks.marks_of(CityView3D.CONFIG, s, _rects, hover_room)
+	var ticks: Array[Dictionary] = []
+	if frontage.has("mid") and frontage.has("head"):
+		var cfg: CityConfig = CityView3D.CONFIG
+		var mid: Vector2 = frontage["mid"]
+		var head: Vector2 = (frontage["head"] as Vector2).normalized()
+		var gy: float = float(frontage.get("grade", 0.0))
+		var px: Callable = _px_fn()
+		var view := Rect2(Vector2.ZERO, _view_size())
+		for li in s.layers.size():
+			var sum := 0.0
+			var n := 0
+			for nd in s.layers[li]:
+				var rec: Dictionary = _recs.get((nd as StreetNodeState).id, {})
+				if rec.has("pos"):
+					sum += (Vector2(rec["pos"]) - mid).dot(head)
+					n += 1
+			if n == 0:
+				continue
+			var lot: Vector2 = mid + head * (sum / float(n))
+			var p: Vector2 = px.call(CityIsoCamera.lot_to_world(cfg, lot, gy))
+			if p != Vector2.INF and view.has_point(p):
+				ticks.append({"p": p, "layer": li + 1})
+	d["ticks"] = ticks
+	return d
+
+
+## Art lane A (B4): what the B4 street camera tracks: {track: the lot point of the zoom room (the current room; before the
+## first step the first option), keep: the room ids from zr_b4_keep_back layers behind the current layer onward (the fit keeps
+## them in frame)}; {} with B4 off.
+func b4_track(s: StreetState) -> Dictionary:
+	var cfg: CityConfig = CityView3D.CONFIG
+	if not cfg.zr_b4_on or s == null:
+		return {}
+	var zr: int = BStreetStage.zoom_room(s)
+	var rec: Dictionary = gs.room_lot(zr) if zr >= 0 else {}
+	if rec.is_empty():
+		return {}
+	var from: int = maxi(BStreetStage.cur_layer(s) - cfg.zr_b4_keep_back, 0)
+	var keep: Array = []
+	for li in range(from, s.layers.size()):
+		for n in s.layers[li]:
+			keep.append((n as StreetNodeState).id)
+	return {"track": Vector2(rec["pos"]), "keep": keep}
 
 
 ## Art (the integrated street): room `id`'s record `rec` with its box (BStreetRooms.with_box) on the drawn building of its cell
@@ -423,25 +509,45 @@ func _sync_rooms3d() -> void:
 		if rec.is_empty() or node == null or not _rects.has(id) or (rec.get("box", {}) as Dictionary).is_empty():
 			continue
 		var rg: int = BStreetStage.ring(s, id, reach)
-		if rg == BStreetStage.Ring.CUT:
+		var b4: bool = cfg.zr_b4_on and not run.is_empty()
+		if rg == BStreetStage.Ring.CUT and not b4:
 			continue
 		var kind: String = BStreetRooms.kit_kind(node.type)
 		var col: Color = CityStreetRooms.kit_color(kind, node.is_elite())
 		var ring: Color = RING_COL[rg]
 		var open: float = 1.0
 		var energy: float = cfg.zr_room_energy_lit
+		# art lane A (B4): the state light; `lk` scales the room's lamp and spill with it
+		var lk: float = 1.0
 		match rg:
 			BStreetStage.Ring.YOU, BStreetStage.Ring.WALKED:
 				col = col.lerp(Palette.CELL_ACID, cfg.zr_room_ours_k)
+				if b4:
+					ring = NetrunStreetInk.WALKED
 				if rg == BStreetStage.Ring.WALKED:
 					energy = cfg.zr_room_energy_walked
 					ring = Color(ring * DIM_K, 1.0)
+			BStreetStage.Ring.NEXT:
+				if b4:
+					ring = NetrunStreetInk.NEXT
+					energy *= cfg.zr_b4_next_k
 			BStreetStage.Ring.AHEAD:
 				open = 1.0 if all_lit else 0.0
 				ring = Color(ring * DIM_K * DIM_K, 1.0)
+				if b4:
+					# B4: the rooms still reachable half-lit (their wall cut, the light down), no ring (the white dashes say it)
+					open = cfg.zr_b4_ahead_open
+					energy *= cfg.zr_b4_ahead_k
+					lk = cfg.zr_b4_ahead_k
+					ring = Palette.CLEAR
+			BStreetStage.Ring.CUT:
+				# B4: the cut-off rooms open but dark (the marks hatch them), no ring, no lamp
+				energy *= cfg.zr_b4_cut_k
+				lk = 0.0
+				ring = Palette.CLEAR
 		if id == hover_room:
-			ring = PUNK
-			energy = cfg.zr_room_energy_hover
+			ring = NetrunStreetInk.HOVERED if b4 else PUNK
+			energy = cfg.zr_room_energy_hover * (cfg.zr_b4_hover_k if b4 else 1.0)
 		var sign: String = BWords.node_word(node.type) if BStreetRooms.mainframe_sign(node.type, _terr.get(id, &""), home) else ""
 		var e: Dictionary = {"id": id, "box": rec["box"], "kind": kind, "elite": node.is_elite(), "col": col, "energy": energy,
 			"ring": ring, "open": open, "sign": sign, "sign_col": Palette.CELL_ACID}
@@ -450,9 +556,9 @@ func _sync_rooms3d() -> void:
 			e["col"] = col.lerp(Palette.TEXT_HI, cfg.zr_room_white_k)
 			e["energy"] = energy * cfg.zr_room_net_gain
 			e["prop"] = cfg.zr_room_prop
-			e["spill"] = cfg.zr_room_spill_gain
-			e["light"] = cfg.zr_room_light_energy
-			e["pool"] = cfg.zr_room_pool_gain * open  # a closed room (its wall shown) pools no light
+			e["spill"] = cfg.zr_room_spill_gain * lk
+			e["light"] = cfg.zr_room_light_energy * lk
+			e["pool"] = cfg.zr_room_pool_gain * open * lk  # a closed room (its wall shown) pools no light
 			if not (rec.get("slot", {}) as Dictionary).is_empty():
 				# a section slot room, as the fixture's slots: recessed, warm, its props lit, no glare frame, no street spill (the
 				# section's cut opens it, no face cut of its own); its state reads in its energy
@@ -462,7 +568,12 @@ func _sync_rooms3d() -> void:
 				e["frame_k"] = 0.0
 				e["spill"] = 0.0
 				e["glow"] = cfg.zr_net_section_slot_glow
-				e["pool"] = cfg.zr_room_pool_gain * cfg.zr_net_section_slot_pool_k * open
+				e["pool"] = cfg.zr_room_pool_gain * cfg.zr_net_section_slot_pool_k * open * lk
+				if b4:
+					# B4's ground-row fix: the slot rooms no longer clip their interior light
+					e["energy"] = float(e["energy"]) * cfg.zr_b4_slot_emit_k
+					e["light"] = float(e["light"]) * cfg.zr_b4_slot_light_k
+					e["pool"] = float(e["pool"]) * cfg.zr_b4_slot_spill_k
 		list.append(e)
 	rooms3d.show_street(list, _links3d(s, reach))
 	_sync_plate(list)
@@ -557,6 +668,8 @@ func _links3d(s: StreetState, reach: Dictionary) -> Array[Dictionary]:
 func _walks3d(s: StreetState, reach: Dictionary) -> Array[Dictionary]:
 	var cfg: CityConfig = CityView3D.CONFIG
 	var out: Array[Dictionary] = []
+	if cfg.zr_b4_on and not cfg.zr_b4_walkways:
+		return out  # art lane A (B4): the route is the overlay's marks (NetrunB4Marks), not lit walkways
 	for pair: Array in run.get("links", []):
 		var a: int = int(pair[0])
 		var b: int = int(pair[1])
@@ -818,6 +931,13 @@ func _draw_web() -> void:
 	var font: Font = get_theme_default_font()
 	var reach: Dictionary = BStreetStage.reach(s)
 	var full: Array[int] = BStreetStage.counted(s)
+	if marks != null:
+		marks.show_marks(_b4_marks(s) if look_3d() and b4_on() else {})
+	if look_3d() and b4_on():
+		# Art lane A (B4): the rooms are lit by state in the city, the route is NetrunB4Marks' (no word chips on the rooms)
+		_draw_legend(font)
+		_draw_whole_street(s, reach)
+		return
 	if look_3d():
 		# Art (the integrated street): the rooms, links and rings are the city's (CityStreetRooms); only the words stay on top,
 		# as small quiet chips (pass 5): the next rooms and the hovered one full, the rest quieter
