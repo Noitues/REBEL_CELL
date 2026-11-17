@@ -7,25 +7,35 @@ extends BWorkshopScreen
 ## when one is free, +SLOT n cr, the locker's spares, MERGE chips for the merges legal now), the merge line and BUY n cr
 ## (BUY + MERGE when the bought copy merges at once). Moves: `arm:w:ST:I@OP[:m]`, `arm:d:ST:I`, `lmerge:OP:KEY:STAR`,
 ## `ws:slot:OP`; every refusal in the rules' words. Not built (no rule): dragging a weapon between slots and the locker
-## (there is no equip / unequip move), family filter chips (a station has 3 weapons and 2 devices).
+## (there is no equip / unequip move). SC1b (A-152): pictograms for the weapons and devices (the raid look's glyph set; the
+## abbreviation where art owes one), icon + stars tiles on the roster, the rarity line on each card, and the family filter
+## as a second row when a station stocks more than FILTER_OVER weapons.
 
 const CHIP_Y := 82.0
 const CARDS := Rect2(160, 118, 630, 520)
 const CARD := Vector2(196, 250)
 const CARD_GAP := Vector2(14, 16)
 const ROSTER := Rect2(800, 70, 470, 616)
-const ROW_H := 112.0
+const ROW_H := 126.0
 const ROW_BUST := Vector2(70, 96)
 const BAR_STEPS := 6
 ## A sold offer stays on the board, faded to this alpha.
 const SOLD_ALPHA := 0.45
 const BAR_CELL := Vector2(12, 8)
+## The family filter row shows when the shown station stocks more weapons than this (A-152); its row costs FILTER_ROW px.
+const FILTER_OVER := 6
+const FILTER_ROW := 30.0
+const FAMILIES: Array[String] = ["AUTO", "HEAVY", "BLAST", "BUILD", "TECH"]
+const TILE := Vector2(46, 38)
+const LOCK_TILE := Vector2(34, 22)
 
 ## View selections: the station, the picked offer (kind KIND_W / KIND_D and index; -1 = none) and the buyer.
 var station: String = ""
 var kind: String = BCampaignArmory.KIND_W
 var index: int = -1
 var buyer: int = -1
+## The family filter ("" = ALL); only offered when the station stocks more than FILTER_OVER weapons.
+var family_filter: String = ""
 
 
 func tab() -> String:
@@ -153,9 +163,44 @@ func _cards(p: Control, S: Dictionary) -> void:
 				index = int(it[1])
 				break
 	var cols: int = 3
+	var y0: float = CARDS.position.y
+	if items.filter(func(it: Array) -> bool: return String(it[0]) == BCampaignArmory.KIND_W).size() > FILTER_OVER:
+		_filters(p)
+		y0 += FILTER_ROW
+		items = items.filter(func(it: Array) -> bool: return _passes(it))
 	for n in items.size():
-		var at: Vector2 = CARDS.position + Vector2((n % cols) * (CARD.x + CARD_GAP.x), floori(n / float(cols)) * (CARD.y + CARD_GAP.y))
+		var at := Vector2(CARDS.position.x + (n % cols) * (CARD.x + CARD_GAP.x), y0 + floori(n / float(cols)) * (CARD.y + CARD_GAP.y))
 		_card(p, items[n], at)
+
+
+## Whether offer `it` shows under the family filter (devices only under ALL).
+func _passes(it: Array) -> bool:
+	if family_filter == "":
+		return true
+	var w: BWeaponData = gs.RK.weapons.get(String(it[2])) if String(it[0]) == BCampaignArmory.KIND_W else null
+	return w != null and Array(w.type_tags).map(func(t: String) -> String: return t.to_upper()).has(family_filter)
+
+
+## The second chip row: ALL / AUTO / HEAVY / BLAST / BUILD / TECH.
+func _filters(p: Control) -> void:
+	var x: float = CARDS.position.x
+	for f in [""] + FAMILIES:
+		var b := Button.new()
+		b.name = "Filter_" + (String(f) if String(f) != "" else "ALL")
+		b.text = tr("ALL") if String(f) == "" else String(f)
+		b.position = Vector2(x, CHIP_Y + 30.0)
+		b.add_theme_font_override("font", Palette.display())
+		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
+		var on: bool = String(f) == family_filter
+		b.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.ACTIVE if on else BHqLook.GLASS, _family_color(String(f)), 1.0, 3))
+		b.add_theme_color_override("font_color", Palette.INK if on else Palette.TEXT_HI)
+		var ff: String = String(f)
+		b.pressed.connect(func() -> void:
+			family_filter = ff
+			index = -1
+			refresh())
+		p.add_child(b)
+		x += b.get_minimum_size().x + 6.0
 
 
 func _card(p: Control, it: Array, at: Vector2) -> void:
@@ -192,12 +237,16 @@ func _card(p: Control, it: Array, at: Vector2) -> void:
 	var fam := BHqLook.text(family, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
 	fam.position = Vector2(12, 10)
 	b.add_child(fam)
-	var stl := BHqLook.text(BHqLook.stars(1), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.RESIST_GOLD)
-	stl.position = Vector2(CARD.x - 34.0, 8)
+	var res0: Resource = (w as Resource) if w != null else gs.RK.devices.get(k)
+	var rar: String = String(res0.get("rarity")) if res0 != null and res0.get("rarity") != null else ""
+	var stl := BHqLook.text(BHqLook.stars(1) + ("  " + rar.to_upper() if rar != "" else ""), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
+	stl.name = "Rarity"
+	stl.position = Vector2(CARD.x - 12.0 - stl.get_minimum_size().x, 8)
 	b.add_child(stl)
-	var abbr := BHqLook.text(w.abbr if w != null and w.abbr != "" else k.left(3), Palette.display(), UiTheme.font_px(UiTheme.DISPLAY), Palette.PAPER)
-	abbr.position = Vector2(CARD.x * 0.5 - abbr.get_minimum_size().x * 0.5, 24)
-	b.add_child(abbr)
+	var pic: Control = BHqLook.icon(gs.RK, k, not is_w, Vector2(CARD.x - 20.0, 52), Palette.PAPER)
+	pic.name = "Pictogram"
+	pic.position = Vector2(10, 24)
+	b.add_child(pic)
 	var nm := BHqLook.text((weapon_name(k) if is_w else device_name(k)).to_upper(), Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI)
 	nm.position = Vector2(10, 84)
 	nm.size = Vector2(CARD.x - 20.0, 0)
@@ -312,34 +361,33 @@ func _row(glass: Control, o: BOperativeState, at: Vector2, on: bool, here: bool,
 	sub.position = Vector2(84, 32)
 	row.add_child(sub)
 	var h := HBoxContainer.new()
-	h.position = Vector2(84, 52)
+	h.position = Vector2(84, 48)
 	h.add_theme_constant_override("separation", 4)
 	row.add_child(h)
 	var sst: Array = o.sst if o.sst is Array else []
 	for j in o.starters.size():
 		var st0: int = int(sst[j]) if j < sst.size() and sst[j] != null and int(sst[j]) != 0 else 1
-		h.add_child(_slot(weapon_name(o.starters[j]), st0, true))
+		h.add_child(_slot(o.starters[j], st0, true))
 	var spares: Array = []
 	for e in o.keep:
 		if e.get(BCampaignRaid.F_LK) != null and int(e[BCampaignRaid.F_LK]) != 0:
 			if int(e.get("eq", 0)) != 0:
-				h.add_child(_slot(weapon_name(String(e["k"])), int(e.get("st", 1)), true))
+				h.add_child(_slot(String(e["k"]), int(e.get("st", 1)), true))
 			else:
 				spares.append(e)
 		else:
-			h.add_child(_slot(weapon_name(String(e["k"])), int(e.get("st", 1)), true))
+			h.add_child(_slot(String(e["k"]), int(e.get("st", 1)), true))
 	if gs.armory.equips(o):
-		h.add_child(_slot(tr("EMPTY"), 0, false))
+		h.add_child(_slot("", 0, false))
 	var slot_move: String = "ws:slot:%d" % o.id
 	move_chip(h, tr("+SLOT %d cr") % gs.ws_slot_cost(), slot_move, gs.ws_why("slot", str(o.id)))
 	var lk := HBoxContainer.new()
-	lk.position = Vector2(84, 80)
+	lk.position = Vector2(84, 90)
 	lk.add_theme_constant_override("separation", 4)
 	row.add_child(lk)
 	lk.add_child(BHqLook.text(tr("LOCKER"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO))
 	for e in spares:
-		lk.add_child(BHqLook.text("%s %s" % [weapon_name(String(e["k"])), BHqLook.stars(int(e.get("st", 1)))], Palette.mono(),
-			UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI))
+		lk.add_child(_slot(String(e["k"]), int(e.get("st", 1)), true, LOCK_TILE))
 	var pre: String = "lmerge:%d:" % o.id
 	for m in legal:
 		if m.begins_with(pre):
@@ -348,13 +396,28 @@ func _row(glass: Control, o: BOperativeState, at: Vector2, on: bool, here: bool,
 			move_chip(lk, tr("MERGE %s %s > %s") % [weapon_name(k), BHqLook.stars(st), BHqLook.stars(st + 1)], m, {})
 
 
-func _slot(word: String, st: int, full: bool) -> Control:
-	var box := PanelContainer.new()
-	box.add_theme_stylebox_override("panel", BHqLook.box(Palette.PAPER if full else BHqLook.CARD, BHqLook.ACTIVE if not full else Palette.PAPER, 1.0, 3))
+## A weapon slot tile: the pictogram over its stars (key "" = the free slot, drawn dashed-empty).
+func _slot(key: String, st: int, full: bool, size: Vector2 = TILE) -> Control:
+	var box := Panel.new()
+	box.custom_minimum_size = size
+	box.add_theme_stylebox_override("panel", BHqLook.box(Palette.PAPER if full else Palette.CLEAR, Palette.PAPER if full else BHqLook.ACTIVE, 1.0 if full else 2.0, 3))
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var t := BHqLook.text(word + (" " + BHqLook.stars(st) if full else ""), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
-		Palette.INK if full else BHqLook.ACTIVE)
-	box.add_child(t)
+	if not full:
+		box.name = "EmptySlot"
+		var e := BHqLook.text(tr("EMPTY"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.ACTIVE)
+		e.position = Vector2(4, size.y * 0.5 - 8.0)
+		box.add_child(e)
+		return box
+	box.name = "Slot_" + key
+	box.tooltip_text = weapon_name(key)
+	var small: bool = size.y < TILE.y
+	var ic: Control = BHqLook.icon(gs.RK, key, false, Vector2(size.x, size.y * (0.9 if small else 0.62)), Palette.INK)
+	ic.position = Vector2(0, 0 if small else 1)
+	box.add_child(ic)
+	if not small:
+		var t := BHqLook.text(BHqLook.stars(st), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.RESIST_GOLD.darkened(0.25))
+		t.position = Vector2(size.x * 0.5 - t.get_minimum_size().x * 0.5, size.y - t.get_minimum_size().y - 1.0)
+		box.add_child(t)
 	return box
 
 

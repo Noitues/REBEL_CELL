@@ -10,17 +10,23 @@ extends BWorkshopScreen
 
 const CARD := Rect2(160, 70, 226, 420)
 const BUST_H := 200.0
+const HEAD_Y := 86.0
 const HAS_X := 404.0
-const HAS_Y := 140.0
-const HAS_W := 400.0
-const PICK_X := 820.0
-const PICK_W := 450.0
-const SMALL := Vector2(140, 130)
-const DOSSIER := Rect2(404, 372, 866, 316)
+const HAS_Y := 126.0
+const HAS_W := 340.0
+const PICK_X := 760.0
+const PICK_W := 510.0
+## A paper card at its widest (the plates' cards, about 1.6 x the first pass); narrower when a row holds more of them.
+const SMALL := Vector2(166, 176)
+const CARD_MIN_W := 104.0
+const EFFECT_LINES := 3
+const DOSSIER := Rect2(404, 368, 866, 322)
 const TAB := Vector2(96, 26)
 const COLS := 4
 ## A dossier entry's clip box height (name + one effect line, px).
-const ENTRY_H := 40.0
+const ENTRY_H := 43.0
+## A dossier effect wraps to this many lines in the small text (A-152).
+const ENTRY_LINES := 2
 
 ## View selections: the operative shown, the picked offer (index in its first waiting offer) and the dossier's tab.
 var shown: int = -1
@@ -162,7 +168,7 @@ func _card(p: Control, o: BOperativeState) -> void:
 
 func _has(p: Control, o: BOperativeState) -> void:
 	var cap := BHqLook.text(tr("%s HAS") % o.cs.to_upper(), Palette.display(), UiTheme.font_px(UiTheme.HEADING), Palette.TEXT_HI)
-	cap.position = Vector2(HAS_X, HAS_Y - 42.0)
+	cap.position = Vector2(HAS_X, HEAD_Y)
 	p.add_child(cap)
 	var owned: Array = []
 	for k in o.traits:
@@ -174,7 +180,7 @@ func _has(p: Control, o: BOperativeState) -> void:
 		none.position = Vector2(HAS_X, HAS_Y + 10.0)
 		p.add_child(none)
 		return
-	var w: float = minf(SMALL.x, (HAS_W - (owned.size() - 1) * 8.0) / owned.size())
+	var w: float = clampf((HAS_W - (owned.size() - 1) * 8.0) / owned.size(), CARD_MIN_W, SMALL.x)
 	var x: float = HAS_X
 	for it in owned:
 		var c := _paper(p, String(it[0]), String(it[1]), Vector2(x, HAS_Y), Vector2(w, SMALL.y), false)
@@ -182,7 +188,7 @@ func _has(p: Control, o: BOperativeState) -> void:
 		var sb := PanelContainer.new()
 		sb.add_theme_stylebox_override("panel", BHqLook.box(Palette.INK, Palette.PAPER, 2.0, 6))
 		sb.add_child(stamp)
-		sb.position = Vector2(w - 70.0, SMALL.y - 26.0)
+		sb.position = Vector2(w - 70.0, SMALL.y - 30.0)
 		sb.rotation = -0.05
 		sb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.add_child(sb)
@@ -210,26 +216,30 @@ func _paper(p: Control, k: String, kind_word: String, at: Vector2, sz: Vector2, 
 	var who: String = td.class_id.to_upper() if td != null and td.class_id != "" else tr("any class")
 	var corner := ColorRect.new()
 	corner.color = BHqLook.class_color(td.class_id) if td != null and td.class_id != "" else BHqLook.cyan()
-	corner.position = Vector2(sz.x - 22.0, 0)
-	corner.size = Vector2(22, 10)
+	corner.position = Vector2(sz.x - 30.0, 0)
+	corner.size = Vector2(30, 12)
 	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.add_child(corner)
-	var kl := BHqLook.text("%s . %s" % [kind_word, who], Palette.paper(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
-	kl.position = Vector2(8, 6)
+	var kl := BHqLook.text(("%s . %s" % [kind_word, who]) if sz.x >= 150.0 else kind_word, Palette.paper(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
+	kl.position = Vector2(8, 8)
+	kl.size = Vector2(sz.x - 42.0, 0)
+	kl.clip_text = true
+	kl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	c.add_child(kl)
 	var nm := BHqLook.text(String(tw[0]).to_upper(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
-	nm.position = Vector2(8, 22)
+	nm.position = Vector2(8, 28)
 	nm.size = Vector2(sz.x - 16.0, 0)
 	nm.clip_text = true
 	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	nm.size = Vector2(sz.x - 16.0, 0)
 	c.add_child(nm)
 	var ef := BHqLook.text(String(tw[1]), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK, true)
-	ef.position = Vector2(8, 50)
-	ef.size = Vector2(sz.x - 16.0, sz.y - 80.0)
+	ef.position = Vector2(8, 58)
+	ef.size = Vector2(sz.x - 16.0, sz.y - 100.0)
 	ef.clip_text = true
 	ef.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	ef.size = Vector2(sz.x - 16.0, sz.y - 80.0)
+	ef.max_lines_visible = EFFECT_LINES
+	ef.size = Vector2(sz.x - 16.0, sz.y - 100.0)
 	c.add_child(ef)
 	return c
 
@@ -241,9 +251,9 @@ func _level_up(p: Control, o: BOperativeState) -> void:
 	pick = clampi(pick, 0, maxi(0, first.size() - 1))
 	var cap := BHqLook.text(tr("LEVEL UP: PICK 1"), Palette.display(), UiTheme.font_px(UiTheme.HEADING), Palette.PENCIL_PLAN)
 	cap.name = "LevelUp"
-	cap.position = Vector2(PICK_X, HAS_Y - 42.0)
+	cap.position = Vector2(PICK_X, HEAD_Y)
 	p.add_child(cap)
-	var w: float = minf(SMALL.x, (PICK_W - (first.size() - 1) * 8.0) / maxf(1.0, first.size()))
+	var w: float = clampf((PICK_W - (first.size() - 1) * 8.0) / maxf(1.0, first.size()), CARD_MIN_W, SMALL.x)
 	var x: float = PICK_X
 	for i in first.size():
 		var k: String = String((first[i] as Dictionary)["k"])
@@ -255,7 +265,7 @@ func _level_up(p: Control, o: BOperativeState) -> void:
 		x += w + 8.0
 	var kp: String = String((first[pick] as Dictionary)["k"])
 	move_sticker(p, tr("TAKE %s") % String(talent_words(kp)[0]).to_upper(), "talent:%d@%d" % [o.id, pick], take_why(o),
-		Vector2(PICK_X + 120.0, HAS_Y + SMALL.y + 14.0))
+		Vector2(PICK_X + 110.0, HAS_Y + SMALL.y + 8.0))
 
 
 func _dossier(p: Control, o: BOperativeState) -> void:
@@ -308,25 +318,25 @@ func _dossier(p: Control, o: BOperativeState) -> void:
 	var left := BHqLook.text(tr("%s ONLY") % class_word(o.cls).to_upper(), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.class_color(o.cls).darkened(0.3))
 	left.position = Vector2(14, 40)
 	f.add_child(left)
-	var y: float = 58.0
+	var y: float = 54.0
 	for k in own:
 		_entry(f, k, Vector2(14, y), 200.0, o, offered)
-		y += 46.0
+		y += ENTRY_H
 	var right := BHqLook.text(tr("ANY CLASS"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.THREAT_ROUTE)
 	right.position = Vector2(234, 40)
 	f.add_child(right)
 	var col_w: float = (DOSSIER.size.x - 248.0) / COLS
 	var rows: int = ceili(anyk.size() / float(COLS))
-	var row_h: float = minf(46.0, (DOSSIER.size.y - 62.0) / maxf(1.0, rows))
+	var row_h: float = minf(ENTRY_H, (DOSSIER.size.y - 62.0) / maxf(1.0, rows))
 	for n in anyk.size():
-		var at := Vector2(234 + (n % COLS) * col_w, 58.0 + floori(n / float(COLS)) * row_h)
+		var at := Vector2(234 + (n % COLS) * col_w, 54.0 + floori(n / float(COLS)) * row_h)
 		_entry(f, String(anyk[n]), at, col_w - 8.0, o, offered)
 
 
 func _entry(f: Control, k: String, at: Vector2, w: float, o: BOperativeState, offered: Array) -> void:
 	var tw: Array = talent_words(k)
 	var has: bool = o.tal.has(k)
-	var nm := BHqLook.text(String(tw[0]).to_upper() + ("  [x]" if has else ""), Palette.display(), UiTheme.font_px(UiTheme.BODY),
+	var nm := BHqLook.text(String(tw[0]).to_upper(), Palette.display(), UiTheme.font_px(UiTheme.BODY),
 		Palette.GAIN_INK if has else BHqLook.MANILA_INK)
 	nm.name = "Name"
 	# each entry is clipped to its column (a long effect line never runs into the next column)
@@ -338,10 +348,22 @@ func _entry(f: Control, k: String, at: Vector2, w: float, o: BOperativeState, of
 	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	f.add_child(cell)
 	cell.add_child(nm)
-	var ef := BHqLook.text(String(tw[1]), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.MANILA_INK)
+	var ef := BHqLook.text(String(tw[1]), Palette.body(), maxi(9, int(UiTheme.font_px(UiTheme.CAPTION) * 0.85)), BHqLook.MANILA_INK, true)
 	ef.name = "Effect"
-	ef.position = Vector2(0, 20)
+	ef.position = Vector2(0, 16)
+	ef.size = Vector2(w, 0)
+	ef.max_lines_visible = ENTRY_LINES
+	ef.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	cell.add_child(ef)
+	if has:
+		var tick := Control.new()
+		tick.name = "Tick"
+		tick.size = Vector2(14, 12)
+		tick.position = Vector2(nm.get_minimum_size().x + 6.0, 3)
+		tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tick.draw.connect(func() -> void:
+			tick.draw_polyline(PackedVector2Array([Vector2(1, 6), Vector2(5, 10), Vector2(13, 1)]), Palette.GAIN_INK, 2.5))
+		cell.add_child(tick)
 	if offered.has(k):
 		var ring := Panel.new()
 		ring.name = "Offered_" + k

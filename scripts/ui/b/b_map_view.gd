@@ -32,6 +32,11 @@ const LABEL_LIFT := 34.0
 const REF_SIZE := Vector2(1280, 680)
 ## SC1: the STAY / GO stickers read as the plate's big stickers (the kit sticker scaled up).
 const ADVANCE_SCALE := 1.6
+## SC1b (A-152): the tags stand beside their site, straddling its top-right corner (this share of the tag's height above
+## the box, this share of its width inside), never over the site's label; the site panel's size at the foot.
+const TAG_ABOVE := 0.55
+const TAG_INSIDE := 0.2
+const ADVANCE_PANEL_W := 400.0
 
 ## The operative picked in the crew list (a view selection, not game state).
 var sel_op: int = -1
@@ -289,9 +294,55 @@ func _advance_stickers() -> void:
 	var disp := make_label(line, UiTheme.font_px(UiTheme.BASE_SIZE), PENCIL_YELLOW)
 	disp.name = "Dispatch"
 	layer.add_child(disp)
+	layer.add_child(_advance_panel(site, o, from_name, to_name, gw.is_empty()))
 	var keys := make_label(tr("G  go   .   S  stay") if gw.is_empty() else tr("S  stay"), UiTheme.font_px(UiTheme.CAPTION), TEAL)
 	keys.name = "AdvanceKeys"
 	layer.add_child(keys)
+
+
+## The site panel of the advance choice: the site taken (tier, name), who goes, what it gives, and STAY / GO as the two
+## options with their keys.
+func _advance_panel(site: Dictionary, o: BOperativeState, from_name: String, to_name: String, can_go: bool) -> Control:
+	var panel := PanelContainer.new()
+	panel.name = "SitePanel"
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(Palette.NET_BG_INNER, 0.94)
+	sb.border_color = Palette.CELL_ACID
+	sb.set_border_width_all(2)
+	sb.set_content_margin_all(10)
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.custom_minimum_size = Vector2(ADVANCE_PANEL_W, 0)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 3)
+	panel.add_child(v)
+	var head := make_label(tr("T%d // %s") % [int(site.get("tier", 0)), to_name.to_upper()], UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI)
+	head.name = "SiteHead"
+	v.add_child(head)
+	var who: String = o.cs.to_upper() if o != null else "?"
+	v.add_child(make_label(tr("CREW HERE  %s") % who if can_go else tr("CREW  %s  holds %s") % [who, from_name], UiTheme.font_px(UiTheme.CAPTION), TEAL))
+	var gives: PackedStringArray = PackedStringArray()
+	var a: Variant = site.get("assets")
+	if a is Dictionary:
+		var ks: Array = (a as Dictionary).keys()
+		IdSort.sort_ids(ks)
+		for k in ks:
+			gives.append("%s x%d" % [String(k).to_upper(), int((a as Dictionary)[k])])
+	var gl := make_label(tr("GIVES  %s") % (" . ".join(gives) if not gives.is_empty() else tr("a street to hold")), UiTheme.font_px(UiTheme.CAPTION), PENCIL_YELLOW)
+	gl.name = "Gives"
+	gl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	gl.max_lines_visible = 1
+	gl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	gl.custom_minimum_size.x = ADVANCE_PANEL_W - 24.0
+	v.add_child(gl)
+	var stay := make_label(tr("S  STAY   hold %s") % from_name, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI)
+	stay.name = "OptionStay"
+	v.add_child(stay)
+	var go := make_label(tr("G  GO     move up to %s") % to_name if can_go else tr("GO     not possible now"), UiTheme.font_px(UiTheme.BODY),
+		Palette.CELL_ACID if can_go else Palette.TEXT_LO)
+	go.name = "OptionGo"
+	v.add_child(go)
+	return panel
 
 
 ## Puts STAY / GO over their sites' boxes (SiteLayer px + its offset), the dispatch line and the key chip at the foot.
@@ -307,10 +358,15 @@ func _place_advance() -> void:
 		var r: Rect2 = _rects.get("_home" if id == BCampaignState.HQ else id, Rect2())
 		if not r.has_area():
 			r = Rect2(Vector2(40, 40), Vector2.ZERO)
-		s.position = _sites.position + Vector2(r.get_center().x - s.size.x * ADVANCE_SCALE * 0.5, r.position.y - s.size.y * ADVANCE_SCALE - 8.0)
+		var sz: Vector2 = s.size * ADVANCE_SCALE
+		var at: Vector2 = _sites.position + Vector2(r.end.x - sz.x * (1.0 - TAG_INSIDE), r.position.y - sz.y * TAG_ABOVE)
+		s.position = Vector2(clampf(at.x, 2.0, _vs().x - sz.x - 2.0), maxf(at.y, 2.0))
 	var disp: Label = layer.get_node_or_null("Dispatch")
 	if disp != null:
 		disp.position = Vector2(LEFT_W + 20.0, _vs().y - 30.0)
+	var panel: Control = layer.get_node_or_null("SitePanel")
+	if panel != null:
+		panel.position = Vector2(_vs().x - ADVANCE_PANEL_W - 14.0, _vs().y - panel.get_combined_minimum_size().y - 34.0)
 	var keys: Label = layer.get_node_or_null("AdvanceKeys")
 	if keys != null:
 		keys.position = Vector2(_vs().x - 160.0, _vs().y - 28.0)

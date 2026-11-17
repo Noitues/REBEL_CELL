@@ -8,7 +8,7 @@ extends BWorkshopScreen
 ## cost; can't afford (the HIRE sticker greys, the tag struck in red pencil); no offer (the empty board).
 
 const CARD_W := 222.0
-const CARD_H := 410.0
+const CARD_H := 424.0
 const CARD_Y := 96.0
 const CARD_X := 168.0
 const CARD_GAP := 18.0
@@ -16,6 +16,10 @@ const FILE_RECT := Rect2(920, 74, 344, 600)
 const STRIP_Y := 590.0
 const BUST_H := 190.0
 const STRIP_BUST := Vector2(62, 70)
+## A trait's effect on a card is clamped to this many lines (A-152); the cell file holds the full text.
+const TRAIT_LINES := 2
+const SLOT_W := 64.0
+const SLOT_H := 34.0
 
 ## The picked offer's class ("" = the first offer).
 var picked: String = ""
@@ -114,15 +118,13 @@ func _card(p: Control, o: BOperativeState, at: Vector2, on: bool) -> void:
 	band.size = Vector2(CARD_W - 16.0, 3)
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(band)
-	var nm := BHqLook.text(o.cs.to_upper(), Palette.display(), UiTheme.font_px(UiTheme.HEADING), Palette.INK)
-	nm.position = Vector2(14, BUST_H - 40.0)
-	var tag_bg := ColorRect.new()
-	tag_bg.color = Palette.PAPER
-	tag_bg.position = nm.position - Vector2(4, 0)
-	tag_bg.size = nm.get_minimum_size() + Vector2(8, 0)
-	tag_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(tag_bg)
-	b.add_child(nm)
+	var tag_nm := PanelContainer.new()
+	tag_nm.name = "NameTag_" + o.cls
+	tag_nm.add_theme_stylebox_override("panel", _tag_box())
+	tag_nm.position = Vector2(8, 8 + BUST_H - 34.0)
+	tag_nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag_nm.add_child(BHqLook.text(o.cs.to_upper(), Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.INK))
+	b.add_child(tag_nm)
 	var cl := BHqLook.text(class_word(o.cls).to_upper(), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), col)
 	cl.position = Vector2(14, BUST_H + 16.0)
 	b.add_child(cl)
@@ -140,21 +142,24 @@ func _card(p: Control, o: BOperativeState, at: Vector2, on: bool) -> void:
 		v.add_child(BHqLook.text("+ " + String(tw[0]).to_upper(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI))
 		var ef := BHqLook.text(String(tw[1]), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true)
 		ef.custom_minimum_size.x = CARD_W - 28.0
+		ef.max_lines_visible = TRAIT_LINES
+		ef.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		v.add_child(ef)
-	var wpn := BHqLook.text(", ".join(Array(o.starters).map(func(k: String) -> String: return weapon_name(k))), Palette.mono(),
-		UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
-	var wbg := Panel.new()
-	wbg.add_theme_stylebox_override("panel", BHqLook.box(Palette.PAPER, Palette.PAPER, 0.0, 3))
-	wbg.position = Vector2(12, CARD_H - 40.0)
-	wbg.size = Vector2(CARD_W - 24.0, 28)
-	wbg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(wbg)
-	wpn.position = Vector2(8, 5)
-	wpn.size = Vector2(CARD_W - 40.0, 20)
-	wpn.clip_text = true
-	wpn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	wpn.size = Vector2(CARD_W - 40.0, 20)
-	wbg.add_child(wpn)
+	var wy: float = CARD_H - 48.0
+	var wx: float = 12.0
+	for wk in o.starters:
+		b.add_child(_weapon_tile(String(wk), Vector2(wx, wy)))
+		wx += SLOT_W + 6.0
+	var empty := Panel.new()
+	empty.name = "EmptySlot"
+	empty.add_theme_stylebox_override("panel", BHqLook.box(Palette.CLEAR, Palette.TEXT_LO, 1.0, 3))
+	empty.position = Vector2(wx, wy)
+	empty.size = Vector2(CARD_W - 12.0 - wx, SLOT_H)
+	empty.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var et := BHqLook.text(tr("EMPTY"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO)
+	et.position = Vector2(8, 8)
+	empty.add_child(et)
+	b.add_child(empty)
 	# the paper price tag, struck in red pencil when the credits do not cover it
 	var cost: int = gs.recruit_cost()
 	var tag := PanelContainer.new()
@@ -171,12 +176,38 @@ func _card(p: Control, o: BOperativeState, at: Vector2, on: bool) -> void:
 		var strike := PencilNote.new("~~~~~", Palette.PENCIL_THREAT, -0.1)
 		strike.position = tag.position + Vector2(2, 4)
 		p.add_child(strike)
-	var badge := Panel.new()
-	badge.add_theme_stylebox_override("panel", BHqLook.box(col, Palette.PAPER, 3.0, 18))
+	var badge: Control = BHqLook.class_badge(o.cls, 36.0)
+	badge.name = "Badge_" + o.cls
 	badge.position = at + Vector2(-10, -14)
-	badge.size = Vector2(36, 36)
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(badge)
+
+
+## The name tag's paper, with room round the lettering.
+static func _tag_box() -> StyleBoxFlat:
+	var sb: StyleBoxFlat = BHqLook.box(Palette.PAPER, Palette.INK, 1.0, 2)
+	sb.content_margin_left = 8.0
+	sb.content_margin_right = 8.0
+	sb.content_margin_top = 1.0
+	sb.content_margin_bottom = 2.0
+	return sb
+
+
+## A starter weapon's tile: its pictogram and its stars (the plates' weapon row).
+func _weapon_tile(k: String, at: Vector2) -> Control:
+	var t := Panel.new()
+	t.name = "Weapon_" + k
+	t.add_theme_stylebox_override("panel", BHqLook.box(Palette.PAPER, Palette.PAPER, 0.0, 3))
+	t.position = at
+	t.size = Vector2(SLOT_W, SLOT_H)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.tooltip_text = weapon_name(k)
+	var ic: Control = BHqLook.icon(gs.RK, k, false, Vector2(24, 24), Palette.INK)
+	ic.position = Vector2(4, 5)
+	t.add_child(ic)
+	var st := BHqLook.text(BHqLook.stars(1), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.RESIST_GOLD.darkened(0.2))
+	st.position = Vector2(32, 6)
+	t.add_child(st)
+	return t
 
 
 func _file(p: Control, o: BOperativeState) -> void:

@@ -287,6 +287,7 @@ AGAIN,AGAIN
 AIM,AIM
 AIM (the tag on a pointer),AIM (the tag on a pointer)
 AIRMAIL,AIRMAIL
+ALL,ALL
 ALREADY CLEARED: you cannot go back. Pick one of the lit rooms ahead (keys %s).,ALREADY CLEARED: you cannot go back. Pick one of the lit rooms ahead (keys %s).
 ALTERED,ALTERED
 ANNEX A  //  RECOVERED INTERCEPTS,ANNEX A  //  RECOVERED INTERCEPTS
@@ -1339,6 +1340,8 @@ CREW,CREW
 %d / %d","CREW
 %d / %d"
 CREW  %d / %d places,CREW  %d / %d places
+CREW  %s  holds %s,CREW  %s  holds %s
+CREW HERE  %s,CREW HERE  %s
 "CREW: your operatives as cards. Pick the runner, drag a card onto one of your nodes to station them.","CREW: your operatives as cards. Pick the runner, drag a card onto one of your nodes to station them."
 CREW: your operatives as cards. Pick the runner; pick a card up and move it onto one of your nodes to station them.,CREW: your operatives as cards. Pick the runner; pick a card up and move it onto one of your nodes to station them.
 CYBERDECK,CYBERDECK
@@ -2041,12 +2044,15 @@ Flash limiter (at most 3 flashes a second. On by default.),Flash limiter (at mos
 Free nudge,Free nudge
 Fullscreen,Fullscreen
 Further on: %s (only this way).,Further on: %s (only this way).
+G  GO     move up to %s,G  GO     move up to %s
 G  go   .   S  stay,G  go   .   S  stay
 GAP %s,GAP %s
 GAP %s CAUGHT,GAP %s CAUGHT
 GHOST OFF,GHOST OFF
 GHOST ON HOME (+%d Heat),GHOST ON HOME (+%d Heat)
+GIVES  %s,GIVES  %s
 GO,GO
+GO     not possible now,GO     not possible now
 GOOD,GOOD
 GRID // active run,GRID // active run
 GRID VIEW,GRID VIEW
@@ -3467,6 +3473,7 @@ Run HP %d / %d,Run HP %d / %d
 Run HP is low: you may jack out here.,Run HP is low: you may jack out here.
 Runs,Runs
 Runs completed,Runs completed
+S  STAY   hold %s,S  STAY   hold %s
 S  stay,S  stay
 SAFEHOUSE,SAFEHOUSE
 SAME SEED AGAIN,SAME SEED AGAIN
@@ -4261,6 +4268,7 @@ Subtitles type in (off: each line shows at once),Subtitles type in (off: each li
 Switch,Switch
 System log strip at the foot of the screen,System log strip at the foot of the screen
 T%d,T%d
+T%d // %s,T%d // %s
 TAKE %s,TAKE %s
 TAKEN,TAKEN
 TAKEN by a raid: run it again to take it back.,TAKEN by a raid: run it again to take it back.
@@ -4868,6 +4876,7 @@ a defense card to pick,a defense card to pick
 "a full run, no objective","a full run, no objective"
 a new street,a new street
 a pick at every level up; picks are drawn from the dossier,a pick at every level up; picks are drawn from the dossier
+a street to hold,a street to hold
 a threat,a threat
 abandon the campaign [hold A],abandon the campaign [hold A]
 "abandon, lose %s [hold A]","abandon, lose %s [hold A]"
