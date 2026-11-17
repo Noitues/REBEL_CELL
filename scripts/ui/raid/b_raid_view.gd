@@ -315,6 +315,10 @@ func _rebuild() -> void:
 	_build_primary(sp, st)
 	look_skin().dress()
 	_build_moments()
+	# critic r1 (raid_11): the report page lies over the map's result stickers (the stamp no longer prints on it)
+	var page: Node = get_node_or_null("FactsPanel")
+	if page != null:
+		move_child(page, -1)
 	_place()
 
 
@@ -420,9 +424,24 @@ func route_lots() -> PackedVector2Array:
 
 ## Critic r1 (raid 5): the lots the camera frames at every step: the raid route's whole path (target, THEN, END . HQ),
 ## empty for a site raid or without a route.
+## A stop route (the multi-stop raid: a site raid whose `path` is only its source; rctx `stops` and gs.city are not
+## there in every save) is framed through its stops' cells (TARGET first, END . HQ last); otherwise the route's path.
 func frame_lots() -> PackedVector2Array:
+	# the stops where the skin draws them (RaidLookSkin.stop_cell: the campaign map's place, else the plan's station)
+	var b: Dictionary = gs.raid.route_banner() if gs.raid != null else {}
+	var ids: Array = b.get("stops", [])
+	if ids.size() > 1:
+		var out := PackedVector2Array()
+		for i in ids.size():
+			var cell: Rect2i = look_skin().stop_cell(String(ids[i]), i == int(b.get("stop", 1)) - 1)
+			if cell.has_area():
+				out.append(Vector2(cell.position) + Vector2(cell.size) * 0.5)
+		if out.size() > 1:
+			return out
+	if gs.city == null:
+		return PackedVector2Array()
 	var rt: Variant = gs.c.rctx.get("route")
-	if gs.city == null or not (rt is Dictionary) or not (rt as Dictionary).has("path") or gs.c.rctx.get("sr") != null:
+	if not (rt is Dictionary) or not (rt as Dictionary).has("path") or ((rt as Dictionary)["path"] as Array).size() < 2:
 		return PackedVector2Array()
 	return gs.city.route_polyline((rt as Dictionary)["path"])
 
@@ -1144,6 +1163,9 @@ func _place_report(bg: PanelContainer, sc: ScrollContainer, r: Rect2) -> void:
 		_report_key = key
 		_report_tw = Motion.slide_in(bg, Vector2(Motion.amplitude(&"raid_report_in"), 0.0), &"raid_report_in")
 		_report_bg = bg
+		if _report_tw != null:
+			# critic r1 (raid_11): the pencil on the page is laid again where the page came to rest
+			_report_tw.finished.connect(func() -> void: look_skin().mark_dirty())
 
 
 ## The round the strip names: the round played back during playback, else the round being planned.
