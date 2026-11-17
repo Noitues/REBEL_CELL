@@ -478,7 +478,10 @@
   {
    "id": "dock-purge-4",
    "tag": "g:dock-purge-4",
-   "cap": 60
+   "cap": 60,
+   "levers": {
+    "routeRule": 0
+   }
   },
   {
    "id": "raid50-nest",
@@ -503,6 +506,31 @@
   {
    "id": "raid50-armory",
    "tag": "g:raid50-armory",
+   "cap": 60
+  },
+  {
+   "id": "route-hold-25",
+   "tag": "g:route-hold-25#0",
+   "cap": 60
+  },
+  {
+   "id": "route-second-25",
+   "tag": "g:route-second-25#0",
+   "cap": 60
+  },
+  {
+   "id": "route-hq-75",
+   "tag": "g:route-hq-75#7",
+   "cap": 60
+  },
+  {
+   "id": "route-heat100",
+   "tag": "g:route-heat100#7",
+   "cap": 60
+  },
+  {
+   "id": "dock-sup-override-50",
+   "tag": "g:dock-sup-override-50",
    "cap": 60
   }
  ],

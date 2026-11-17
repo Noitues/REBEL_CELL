@@ -294,6 +294,7 @@ const PROTO_IDS: Dictionary = {
 	"resupply_auction": "resupplyAuction",
 	"resupply_offers": "resupplyOffers",
 	"resupply_reroll": "resupplyReroll",
+	"sup_override": "supOverride",
 }
 
 @export_group("(no group)")
@@ -1041,6 +1042,10 @@ const PROTO_IDS: Dictionary = {
 @export var resupply_offers: int = 0
 ## v44 (with armoryRule 1): 1 = the Resupply may be rerolled like the shop; 0 = no reroll from round 2
 @export var resupply_reroll: int = 0
+
+@export_group("v50 dock (0/1)")
+## v50 dock (0/1): 1 = a supporter's docked weapon does not block the DEFENDER (the operative stationed at the stop being fought): the defender may dock a full-strength weapon on that socket; the supporter's weapon goes back to its operative undocked (it may dock again on a free socket). A supporter never displaces anything
+@export var sup_override: int = 0
 
 
 func kind_name() -> String:

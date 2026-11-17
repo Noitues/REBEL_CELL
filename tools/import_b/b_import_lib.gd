@@ -123,7 +123,7 @@ const FILE_KEYS: Dictionary = {
 	"street_gen": ["note", "levers", "node_labels", "room_labels", "story_labels", "places_mid", "arch_pool_tier1",
 		"arch_pool_tier2plus", "counter_wheels", "asset_keys", "asset_cap", "implant_exclusive", "card_rarity_weights", "implant_rarity_weights", "offer_rules", "samples"],
 	"campaign": ["note", "corps", "city", "heat", "heat_thresholds", "raid_schedule", "recruit", "prices", "relics",
-		"starter_weapon_bias", "stations", "crew_roll", "raid_side", "flow_code", "merge_anytime"],
+		"starter_weapon_bias", "stations", "crew_roll", "raid_side", "flow_code", "merge_anytime", "raid_routes"],
 	"classes": ["note", "levels", "classes", "talents_file"],
 	"talents": ["note", "talents", "xp_levers"],
 	"traits": ["note", "traits", "synergies", "class_signature", "pair_synergies"],
@@ -142,7 +142,7 @@ const FILE_KEYS: Dictionary = {
 	"layouts": ["note", "validator_rules", "validator_levers", "order", "layouts", "generator"],
 	"site_slots": ["note", "levers", "slot_kinds", "slot_text"],
 	"ref_crews": ["note", "lines", "heats", "budget", "strength", "star", "crews"],
-	"sequence_check": ["note", "levers", "start_bonus_v44", "rows", "violations", "check", "rows_v44", "violations_v44", "check_v44"],
+	"sequence_check": ["note", "levers", "start_bonus_v44", "rows", "violations", "check", "enrage_turn_by_turn", "rows_v44", "violations_v44", "check_v44"],
 	"fight_plans": ["note", "levers", "step_keys", "plans"],
 	"ops_vocabulary": OP_VOCABULARY_KEYS,
 }
@@ -828,7 +828,7 @@ func _hook_fight_plan(row: Dictionary, where: String) -> Dictionary:
 		out["enrage_arm"] = r["armed_types_from_escalation_order"]
 		out["enrage_hp"] = r["integrity_added_to_every_corp_segment_so_far"]
 		out["enrage_dmg"] = r["damage_ramp_added_to_corp_hits"]
-		out["enrage_tail"] = en["then_per_extra_turn_once_the_caps_lift"]
+		out["enrage_tail"] = en["then_once_the_caps_lift"]
 	return out
 
 

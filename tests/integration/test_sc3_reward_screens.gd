@@ -128,7 +128,7 @@ func test_won_campaign_rooms_through_the_pages() -> void:
 
 
 func test_lost_campaign_shows_the_printout() -> void:
-	var r: Dictionary = _walk("03_seed4_lost.json")
+	var r: Dictionary = _walk("03_seed4_won.json")  # v47 re-recorded seed 4 (now won); its lost netrun room stays
 	gut.p("seed 4: pages by kind %s" % str(r["kinds"]))
 	assert_eq(r["fails"], [], "every room move had its control and sent one input")
 	assert_true((r["kinds"] as Dictionary).has(BRewardScreen.K_LOST), "a lost room's printout was played")

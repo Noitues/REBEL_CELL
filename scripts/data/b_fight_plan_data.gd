@@ -46,7 +46,7 @@ const SEGMENTS := 11
 @export var enrage_arm: PackedInt32Array = PackedInt32Array()
 @export var enrage_hp: PackedInt32Array = PackedInt32Array()
 @export var enrage_dmg: PackedInt32Array = PackedInt32Array()
-## Per further enrage turn once the soft caps lift: {arm, hp, dmg}.
+## From enrage turn from_enrage_turn (the soft caps lift): {from_enrage_turn, armed_types {rule, arm_step}, integrity_added_to_every_corp_segment_so_far {rule, hp_step}, damage_ramp_added_to_corp_hits {rule, dmg_step}} (v48 data record).
 @export var enrage_tail: Dictionary = {}
 
 

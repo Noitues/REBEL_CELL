@@ -233,6 +233,111 @@ keep its netrun room nodes in frame" (design note `docs/design/campaign_b/REAL_C
   web, not the fullest one).
 - Is "within 10 lots of the HQ's rect" (its grounds) the HQ's "adjacent"? At 6 lots the HQ netrun fails on 3 of the 9 cities.
 
+
+### 2026-11-16 — Campaign B port: port synced to prototype v50, a defender's full weapon overrides a supporter's docked weapon (slice SY6d)
+- **Base:** game-v2 export 0dfaafed6 (page 1f21ebefa, build v50-1; designer 2026-11-16 "Supporter gun can be overridden by
+  full gun if the player has one"; balance c52cc5f0b not port scope). Page build `v50-2` = v50-1 + the export hooks.
+  Hook proof 107 files / 14811 steps, 0 differences; export twice byte-identical; replay 107 files / 14811 steps, 0
+  mismatches; import twice byte-identical, check_import PASS (862 levers: +supOverride in campaign and raid).
+- **Rule** (lever `supOverride`, campaign 1, a raid outside the campaign 0 = v49 exactly): `RaidDock.is_sup_op`,
+  `sup_over_cands`, `dock_disp`; `why_dock`'s "socket taken" does not apply when the supporter weapons on the slot
+  cover it; `dock` sends the displaced supporter weapons back undocked (lowest id first; they stay with their
+  supporter). A supporter's weapon never displaces anything; devices and defender weapons block as in v49; at the HQ
+  stop / the PURGE (`dockHq`) nobody is a supporter. No new move, no state field (save unchanged). The campaign copies
+  the lever onto the raid (`BCampaignRaid.DOCK_LEVERS`). Tests: `test_raid_sup_override` (both settings on every fixture
+  site raid with a supporter, dockHq, re-dock, preview == result) and the page golden `raids/41_dock_sup_override_50.json` (page 39: appended under the port's next free number; 15 moves, dock:2@D3 then
+  dock:1@D3) replayed by
+  `test_raid_golden`.
+- **Bot:** the page bot's change (defender docks first, supporters fill the rest, override when the exact forecast is
+  strictly better) lives in the page's CMA_BOT; the port has no raid-setup bot (AMR_BOT not ported: golden campaigns
+  inject `bot:raid_setup`). The bot campaigns were re-recorded by the page tool: the move lists are unchanged (3258 / 4278 / 3262, all
+  three win; only the build id moves).
+- **View:** a slot a supporter's weapon holds shows "replace support" (BWords.replace_support, a badge on the hovered
+  slot) while a defender's weapon is held, and no "taken" dot (NAME_MAP row added).
+- **City-mode mouse test:** `test_b_city_campaign_mouse` (new) plays a seeded city-mode campaign from the title by the
+  on-screen controls only (the flow driver's moves and the raid view's buttons) until a netrun on a real street, a
+  later stop of a city-route raid, a city merge and an armory buy are covered; no dead ends, 0 orphans. Seed 5: 1005
+  inputs (949 fight presses, 18 street rooms, 2 briefings incl. one later stop, 3 buys, 1 merge), 186 s, full tier.
+  The chooser's map policy (merge when legal, buy kinds the operative holds) is a test policy, not a rule.
+  `test_b_campaign_mouse` stays in golden mode.
+
+### 2026-11-16 — Campaign B port: port synced to prototype v48 / v49 (slice SY6c)
+- **v48** (game-v2 3a873d2a6: page 20b74679 bot + 27119e56 enrage tail data; balance commits not port scope). Page build
+  `v48-2` = v48-1 + the export hooks (hook proof 106 files / 14794 steps, 0 differences; export twice byte-identical;
+  replay 106 files / 14794 steps, 0 mismatches). No rule, lever or move change.
+  - Enrage tail data: `enrage.then_once_the_caps_lift {from_enrage_turn, armed_types {rule, arm_step},
+    integrity_added_to_every_corp_segment_so_far {rule, hp_step}, damage_ramp_added_to_corp_hits {rule, dmg_step}}`
+    replaces `then_per_extra_turn_once_the_caps_lift`; the importer reads it into `BFightPlanData.enrage_tail` (the same
+    dictionary shape as the page; 337 plans re-imported). `sequence_check.json` gains `enrage_turn_by_turn` (6 plans x 40
+    turns, a do-nothing player; allowed in the importer's key list). Test: `test_fight_plans` (`from_enrage_turn` = rows
+    + 1, hp / dmg / arm steps, and the 6 x 40 table incl. the n = 21 jump to every armed type).
+  - Bot fix (stations a cell at a claimed site next to its best target under remoteReach 1, never moves the last operative
+    out of HQ): the port's bot records are the page's: re-recorded with the page tool. Seed 4 now WINS
+    (`03_seed4_won.json`, 3262 moves; seed 2: 3258, seed 3: 4278); FILES in test_campaign_golden / test_b_campaign_save renamed.
+  - SY6b leftovers fixed: `test_raid_setup` (40 golden raids; the generated-layout floor 30 -> 20, the re-recorded fixtures
+    carry 26), `test_s8b_hq_flow` (a raid record with no `after` is skipped: v47 stop records).
+- **v49** (export d803b83bd): lever default `hqRaidCapPct` 60 -> 20 (HQ damage per raid capped at 20 % of the max HQ).
+  Page build `v49-2` (hook proof 106 files / 14794 steps, 0 differences; export twice byte-identical; replay 0 mismatches).
+  Data only: `b_campaign_config.hq_raid_cap_pct` 60 -> 20 on re-import. No rule change; the 22 golden raid files whose HQ
+  numbers move (hq_damage 8 -> 4, hq_capped) were re-exported by the tool and the port's rules still replay them. The bot
+  campaigns keep the same move lists (3258 / 4278 / 3262; all three win).
+
+### 2026-11-16 — Campaign B port: port synced to prototype v47, raids route through claimed sites to our HQ (slice SY6b)
+- **Base:** game-v2 9b608a64 (v47-1: page 6e63e9d2, export 9b608a64; designer 2026-11-16 "every raid has the taken
+  sites as its primary target and our HQ as its end point; no special PURGE"; 981876d9 balance not port scope). Page
+  build `v47-2` = v47-1 + the export hooks. Selection: the port's own `golden/selection.json` plus route-hold-25,
+  route-second-25, route-hq-75, route-heat100 and dock-purge-4's lever override (routeRule 0). The export tools carry
+  game-v2's lever overrides (`startRun(c, scn, levers)`, golden field `levers`) and the multi-stop raid driver
+  (`setupStop`); hook_proof.js passes the levers too. The after digest gains `route_fell` / `route_stops` (rec.fell,
+  rec.stops) in export_proto.js and replay_golden.js, so the port's stop records are compared.
+- **Rules (lever routeRule, 1; 0 = v46 exactly):** `RaidRoute` (`scripts/core/raid_route.gd`, pure: grid path, city
+  path, stops, stop seed, next stop, carried units, waves left, applyCarry); `BCampaignRaid`: `route_on`, `route_stops`,
+  `_set_route` (beginRaid / setupStop), `route_next` (after `continue` on a fallen site stop, and after an evacuation =
+  a fall in round 0), `_route_fall_check` (rRound hook: a contested target falls at once, result.fall 1), `later_stop`
+  (no evacuation, rounds = carry.rounds, seed = routeSeed, applyCarry), the HQ stop (dockHq 1, per-unit HQ damage
+  routeHqDmg x units reaching, capped by hqRaidCapPct), Heat 100 routed (no PURGE: purgePct / purgeRecall dead under
+  routeRule 1; siteRaidWavePct100 / siteRaidHp100 / siteRaidRounds100 via `RaidSiteBuilder.small_tier`), grade overrun
+  when any stop fell, rec.fell / rec.stops, `_settle_cash` / `_settle_crew` (page settleCash / settleCrew), `stn_fallback`
+  (routeFallbackFight 0 RULED final). routeSupOnce: the snapshot's `supUsed`, skipped in `RaidSiteBuilder.roster`.
+- **City mode (build's call, RC1):** the stops come from the real street walk between the target site's door and our
+  HQ's door (`BCityMap.walk`): a claimed site is passed when its door lies within `route_pass_lots` (new
+  `BCityConfigData` field, 4; schema check `_rc1_city_config`) Chebyshev lots of the walk, in walk order, ties by id;
+  routeMaxStops counts the target and keeps the stops nearest HQ; every route ends at HQ. Golden mode keeps the
+  prototype's grid path rule. Tested on city seeds 1 and 2 (`test_raid_route`).
+- **Save:** format 6 (`route_rule`, and inside a routed raid `route` = {stops, stopIdx, fell}, checked after the
+  replay); a format 5 save or one of the other routeRule is refused with the reason.
+- **Views (minimum; art draws the raid screens, B-107):** `b_raid_view.gd` puts the stop banner (BWords.route_banner:
+  "STOP n of m: B2 (FELL) > C1 > HQ", the carried units / waves / rounds, "This round the site falls ...", "k units
+  reach our HQ this round: HQ -k") on the briefing and the raid plan; BWords evac refusal `later_stop`. No PURGE view
+  existed (only the refusal word). The stop transition is the existing continue, then deploy.
+- **Tests:** `test_raid_route` (new, fast: page probes `tests/fixtures/b_raid/routes.json` from
+  `tools/proto_web/export/route_fixture.js`; both routeRule settings; a fallen route to HQ with preview == result; replay
+  and saves inside stop 2; city stops); `test_raid_golden` replays every later stop from the page's post-deploy state
+  (40 golden raids).
+### 2026-11-16 — Campaign B port: port synced to prototype v46, weapon merges at any time (slice SY6, part 1)
+- **Base:** game-v2 53d7ec44 (v46-1: page cfee7660, export 53d7ec44; designer 2026-11-16 "weapon merges anytime").
+  Page build `v46-2` = v46-1 + the export hooks. Hook proof (plain v46 page vs the hooked page): 102 files, 12388
+  steps, 0 differences. Campaigns re-recorded (`--record-campaigns 2,3,4`): 2867 / 2614 / 3011 moves, the same as v45
+  (the bot's new `botLkMerge` finds no legal locker set in these three runs), seed 4 still stops on the map.
+- **Rule (campaign lever `mergeAnytime` 1; 0 = v45 exactly):** `BCampaignMerge` (new, `scripts/core/b_campaign_merge.gd`):
+  page lkState / lkPlan / lkWhy / lkApply / lkMove / lkMoves on the raid-setup rule `RaidPlan.merge_plan` over a stand-in
+  `BRaidState` (the armory's stub: raid levers with the workshop's, the campaign kit) holding one operative's weapons
+  in raid-start order (equipped locker entries, starters, spare locker entries, the shared carry, the bought weapon
+  last). A carry copy never survives; mods: the survivor's, else the first consumed one, the rest lost. Move
+  `lmerge:OPID:KEY:STAR` (session map dispatch); the armory's `arm:w:ST:I@OP:m` (`BCampaignArmory.parse` flag `mg`,
+  `why(..., mg)`, `_why_merge`): the bought weapon is never stored, so a full locker does not refuse it. Refusals carry
+  the page's sentence (`text`) and a rule code for BWords (`merge_refused`, armory `no_merge`). No save field (the merge
+  edits `keep`, `sst`, `smod`, `carry`); the page's `C.cSpent.merge` stat is not ported (no port stat reads it).
+  Schema (rule 8): the importer adds the generated lever field `BCampaignConfigData.merge_anytime` (mergeAnytime);
+  the shipped-config smoke check (one field per lever) covers it. Importer: campaign.json key `merge_anytime` (a note).
+- **Probes, not a golden:** the prototype covers v46 with node assertions only, so `tools/proto_web/export/
+  merge_fixture.js` (read only, as SY4d's armory probes) writes `tests/fixtures/b_campaign/merge.json`: on every new city
+  map state of the three campaign goldens, the lkMoves list and crafted cases (starter survivor, equipped survivor,
+  carry consumed / carry-only refused, star 3 -> 4 with and without the fee, mods on both sides, top star, bad ids, a
+  weapon name for the key, the lever off, buy-and-merge with a full locker, a device `:m`). Test `test_city_merge`
+  (fast) compares results, refusal sentences and the end state, plus unit cases for both lever settings.
+- **View (minimum, B-107 draws it later):** `b_map_view.gd` armory panel: a "+MERGE" buy button when legal and one MERGE
+  button per weapon and star of the picked operative (refusal in words). Words in `b_words.gd` via tr().
 ### 2026-11-16 — Campaign B port: the netrun on one straight street, the street contract (slice RC3)
 Build's calls on the rulings "Netruns should be a single straight street" and "underground rooms for normal buildings
 as well as for areas without buildings" (design note `docs/design/campaign_b/REAL_CITY.md` RC3; contract
@@ -323,6 +428,8 @@ Pass 10-11 (vs_plate_10 / 11) adds, all `CityConfig` exports, view-side only:
 - art owns build's RC3 `under_kind` -> room kit mapping: `zr_net_under_kits` (tested);
 - rooms never move or clamp on the game path (build guarantees storey < floors); the fixture's rooftop fallback for its
   hand-listed pattern stays behind `--roof_fallback` and prints ROOF_FALLBACK whenever it fires.
+
+  the netrun end in the site's building on screen?
 
 ### 2026-11-16 — Campaign B: netrun street plan: one plate-quality fixture street first, then generalize
 Agreed between the designer and art-pass (relayed to the port session): first build ONE netrun street close to the plate

@@ -53,6 +53,7 @@ static func why(r: Dictionary) -> String:
 				"away": return _t(TranslationServer.translate("Away on a netrun."))
 				"not_target", "not_on_road": return _t(TranslationServer.translate("Only the operative at the raided site can evacuate."))
 				"brief_only": return _t(TranslationServer.translate("Evacuate only at the briefing."))
+				"later_stop": return _t(TranslationServer.translate("The raid is already running: nobody evacuates at a later stop."))
 			return _t(TranslationServer.translate("Nobody evacuates in this raid."))
 		"deploy_refused":
 			if String(r.get("rule", "")) == "bring":
@@ -110,6 +111,34 @@ static func why(r: Dictionary) -> String:
 
 ## The view sentence of a docking refusal (v42 slots: street cells within reach of where the operative is pinned); the rules'
 ## own text names the v40 sockets and a lever, so the player never reads it. "" for any other code.
+## v47 raid routes: the stop banner (page routeBannerHtml) from BCampaignRaid.route_banner: "STOP 2 of 3: B2 (FELL) >
+## C1 > HQ", what was carried over, and this round's forecast (the stop falls and the raid moves on, or at the HQ stop
+## "k units reach our HQ this round: HQ -k"). "" when the raid has no route.
+static func route_banner(b: Dictionary) -> String:
+	if b.is_empty():
+		return ""
+	var head: String = _t(TranslationServer.translate("HQ STOP")) if bool(b["hq_stop"]) else _t(TranslationServer.translate("STOP %d of %d")) % [int(b["stop"]), int(b["of"])]
+	var line: String = "%s: %s" % [head, RaidRoute.words(b["stops"], b["fell"], _t(TranslationServer.translate("FELL")))]
+	if b.has("carry"):
+		var cy: Dictionary = b["carry"]
+		line += "\n" + _t(TranslationServer.translate("Carried over from %s: %d units and %d still to come, %d rounds.")) % [String(cy["from"]), int(cy["units"]), int(cy["waves"]), int(cy["rounds"])]
+	if b.has("reach_hq"):
+		var k: int = int(b["reach_hq"])
+		line += "\n" + (_t(TranslationServer.translate("%d units reach our HQ this round: HQ -%d.")) % [k, int(b["hq_minus"])] if k > 0 else _t(TranslationServer.translate("No unit reaches our HQ this round.")))
+	if b.has("falls"):
+		var fl: Dictionary = b["falls"]
+		var nxt: String = String(fl["next"])
+		var where: String = _t(TranslationServer.translate("our HQ")) if nxt == RaidRoute.HQ or nxt == "" else nxt
+		line += "\n" + _t(TranslationServer.translate("This round the site falls: the raid moves on to %s with about %d units and %d still to come.")) % [where, int(fl["units"]), int(fl["waves"])]
+	return line
+
+
+## v50 supOverride: the hint on a slot a supporter's weapon holds while a defender's weapon is held (page "replace
+## support"): docking there sends the supporter's weapon back to its operative.
+static func replace_support() -> String:
+	return _t(TranslationServer.translate("replace support"))
+
+
 static func dock_word(code: String) -> String:
 	match code:
 		"not_a_socket", "too_far":

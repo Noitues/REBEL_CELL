@@ -35,6 +35,7 @@ storey_bu = 1.8
 storey_max = 7
 under_street_depth_bu = 3.6
 near_side_lots = 2
+route_pass_lots = 4
 run_own_first = false
 run_end_at_site = true
 run_end_adjacent_lots = 1

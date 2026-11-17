@@ -66,7 +66,7 @@ function authorKey(Z, key, o) {
   const plan = { setup: { types, hp, hpBonus0, start: TK.LV.startHp + pick.b, escOrder: S0.escOrder.slice() }, enrageTurn: cfgA.escFrom, seed: pick.sd, startBonus: pick.b };
   // enrage pressure rows from the engine's own formulas (the engine still computes them; see the export notes)
   const L = TK.LV, K = L.escCapTurns;
-  if (cfgA.escFrom > 0) { const e = { arm: [], hp: [], dmg: [], tail: { arm: cfgA.escArm, hp: cfgA.escHp, dmg: cfgA.escDmg } };
+  if (cfgA.escFrom > 0) { const e = { arm: [], hp: [], dmg: [], tail: { from: K + 1, armStep: cfgA.escArm, hpStep: cfgA.escHp, dmgStep: cfgA.escDmg } }; /* v48: past the caps the engine arms min(n * armStep, escalation order length) types (NOT the last row + 1 a turn), integrity +hpStep and the ramp +dmgStep a turn; checked turn by turn in export sequence_check.json */
     for (let k = 0; k < K; k++) { const st = { cfg: cfgA, turn: cfgA.escFrom + k, escDelay: 0 }; const n = TK.escN(st); e.arm.push(Math.min(Math.min(n * cfgA.escArm, cfgA.escArmMax), S0.escOrder.length)); e.hp.push(Math.min(n * cfgA.escHp, cfgA.escHpMax)); e.dmg.push(TK.rampDmg(st, TK.rampN(st))); }
     plan.enrage = e; }
   if (isBoss) plan.phases = lists.map(l => tl(l)); else Object.assign(plan, tl(lists[0]));

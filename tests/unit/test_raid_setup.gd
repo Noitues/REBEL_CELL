@@ -51,7 +51,7 @@ func test_new_state_equals_the_page_raw_state() -> void:
 			bad.append("%s: %s" % [r["file"], why])
 	for b in bad:
 		gut.p("  " + b)
-	assert_eq(fix.size(), 36, "36 golden raids (v40 selection; v43: + raid50-locker; v44: + raid50-armory)")
+	assert_eq(fix.size(), 41, "41 golden raids (v50: + dock-sup-override-50; v40 selection; v43: + raid50-locker; v44: + raid50-armory; v47: + 4 route goldens)")
 	assert_eq(bad.size(), 0, "newState equals the page for every golden raid (%d / %d)" % [fix.size() - bad.size(), fix.size()])
 
 
@@ -193,7 +193,9 @@ func test_generator_matches_every_generated_layout() -> void:
 	gut.p("generated layouts compared: %d" % n)
 	for b in bad:
 		gut.p("  " + b)
-	assert_gt(n, 30, "the fixtures carry generated layouts")
+	# v47: 26 (was > 30): the re-recorded campaigns reach fewer generated-layout raids (later route stops reuse the first
+	# stop's layout, the route goldens carry none); the floor guards that the fixtures still carry them.
+	assert_gt(n, 20, "the fixtures carry generated layouts")
 	assert_eq(bad.size(), 0, "the generator matches the page on every sample")
 	refused.sort()
 	var want: Array = GEN_REFUSED.duplicate()

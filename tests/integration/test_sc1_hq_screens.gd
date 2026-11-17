@@ -181,6 +181,8 @@ func test_talents_dossier_and_a_pick_at_the_aftermath() -> void:
 	# a pick waiting at a raid's aftermath (golden seed 2)
 	var found: bool = false
 	for rec in Golden.raids_of(FILE):
+		if not rec.has("after"):
+			continue  # v47: a raid record that ends without an aftermath (the route fell)
 		var rp: Dictionary = Golden.replay(FILE, [], int(rec["after"]["at"]) + 1)
 		var g: BCampaignSession = rp["session"]
 		if g.c.screen != BCampaignState.SCREEN_AFTER:

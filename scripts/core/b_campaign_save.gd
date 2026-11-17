@@ -15,9 +15,13 @@ const KIND := "rebel_cell.campaign_b"
 ## save says `city_mode` and `city_seed`; a city-mode save replays on its own city, rebuilt by the caller's city maker).
 ## 5 = SY5 (prototype v45: fights take their corp side from the authored fight plans; the save says `plan_rule`, the
 ## fight lever it was played under; a format 4 save replays its fights under other rules, and a save of the other
-## planRule is refused the same way).
-const VERSION: int = 5
+## planRule is refused the same way). 6 = SY6b (prototype v47: raids route through the claimed sites to our HQ; the
+## raid context keeps the route's stops, stop index, fallen sites, used supporters, the carried units and waves and a
+## record per fallen stop; the save says `route_rule` and, inside a raid, `route` = {stops, stopIdx, fell}, checked
+## after the replay; a format 5 save replays its raids under other rules).
+const VERSION: int = 6
 const WHY_PLAN := "plan_rule_differs"
+const WHY_ROUTE := "route_rule_differs"
 const WHY_FOREIGN := "foreign_save"
 const WHY_OLD := "old_save"
 const WHY_NEW := "newer_save"
@@ -29,7 +33,15 @@ const WHY_DRIFT := "save_does_not_replay"
 static func save(gs: BCampaignSession) -> Dictionary:
 	return {"kind": KIND, "version": VERSION, "seed": gs.c.seed, "inputs": gs.inputs.duplicate(true), "moves": gs.c.moves,
 		"digest": gs.digest(), "log": gs.log.duplicate(true), "city_mode": gs.c.city_mode, "city_seed": str(gs.c.city_seed),
-		"plan_rule": gs.K.lv("planRule")}
+		"plan_rule": gs.K.lv("planRule"), "route_rule": gs.K.lv("routeRule"), "route": route_of(gs)}
+
+
+## The route stop fields of the raid context (v47), or null outside a routed raid.
+static func route_of(gs: BCampaignSession) -> Variant:
+	var R: Dictionary = gs.c.rctx
+	if R.is_empty() or not R.get("stops") is Array:
+		return null
+	return {"stops": (R["stops"] as Array).duplicate(), "stopIdx": int(R["stopIdx"]), "fell": (R["fell"] as Array).duplicate()}
 
 
 ## {} when `d` is a save this build can load, else {ok: false, why, ...} in words for the player.
@@ -58,6 +70,8 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 	var KK: TakeoverContent = K if K != null else TakeoverContent.shared()
 	if not (d.get("plan_rule") is int or d.get("plan_rule") is float) or int(d["plan_rule"]) != KK.lv("planRule"):
 		return {"ok": false, "why": WHY_PLAN, "text": "The save was played with other fight rules (fixed fight plans %s) than this build." % ("off" if int(d.get("plan_rule", 0)) == 0 else "on")}
+	if not (d.get("route_rule") is int or d.get("route_rule") is float) or int(d["route_rule"]) != KK.lv("routeRule"):
+		return {"ok": false, "why": WHY_ROUTE, "text": "The save was played with other raid rules (raid routes %s) than this build." % ("off" if int(d.get("route_rule", 0)) == 0 else "on")}
 	var city: bool = bool(d.get("city_mode", false))
 	if city and not city_maker.is_valid():
 		return {"ok": false, "why": WHY_BROKEN, "text": "The save is a city campaign and this build was given no city to replay it on."}
@@ -69,6 +83,8 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 			return {"ok": false, "why": WHY_BROKEN, "text": "The save holds an input this build does not know."}
 	var want: Variant = d.get("digest")
 	if want is Dictionary and RaidDigest.canon(BRaidState.normalize(gs.digest())) != RaidDigest.canon(BRaidState.normalize((want as Dictionary).duplicate(true))):
+		return {"ok": false, "why": WHY_DRIFT, "text": "The save no longer replays to the same campaign (the game changed since it was saved)."}
+	if RaidDigest.canon(BRaidState.normalize(route_of(gs))) != RaidDigest.canon(BRaidState.normalize(d.get("route"))):
 		return {"ok": false, "why": WHY_DRIFT, "text": "The save no longer replays to the same campaign (the game changed since it was saved)."}
 	if d.get("log") is Array:
 		var L: Array[Dictionary] = []

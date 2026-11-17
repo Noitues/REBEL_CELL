@@ -30,7 +30,7 @@ func _each(check: Callable) -> Array[String]:
 
 
 func test_fixtures() -> void:
-	assert_eq(fix.size(), 12, "3 golden site raids + 9 campaign site raids")
+	assert_eq(fix.size(), 15, "3 golden site raids + 12 campaign site raids (v47: stop 1 of each route; later stops in test_raid_route)")
 
 
 func test_route_and_layout_equal_the_page() -> void:

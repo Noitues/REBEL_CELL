@@ -233,6 +233,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/integration/test_b_city_campaign_mouse.gd": {
+			"seconds": 190.0,
+			"tier": "full"
+		},
 		"res://tests/integration/test_campaign_flow.gd": {
 			"seconds": 5.7,
 			"tier": "fast"
@@ -733,8 +737,16 @@
 			"seconds": 30.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_raid_sup_override.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_raid_armory.gd": {
 			"seconds": 90.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_route.gd": {
+			"seconds": 120.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_city_merge.gd": {

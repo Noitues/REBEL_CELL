@@ -255,6 +255,20 @@ const PROTO_IDS: Dictionary = {
 	"site_stock_max": "siteStockMax",
 	"armory_rule": "armoryRule",
 	"merge_anytime": "mergeAnytime",
+	"route_carry_pct": "routeCarryPct",
+	"route_hq_dmg": "routeHqDmg",
+	"route_leak_carry": "routeLeakCarry",
+	"route_max_stops": "routeMaxStops",
+	"route_min_rounds": "routeMinRounds",
+	"route_next_wave_pct": "routeNextWavePct",
+	"site_raid_hp100": "siteRaidHp100",
+	"site_raid_rounds100": "siteRaidRounds100",
+	"site_raid_wave_pct100": "siteRaidWavePct100",
+	"route_fallback_fight": "routeFallbackFight",
+	"route_hq_per_unit": "routeHqPerUnit",
+	"route_sup_once": "routeSupOnce",
+	"route_rule": "routeRule",
+	"sup_override": "supOverride",
 }
 
 @export_group("(no group)")
@@ -896,6 +910,42 @@ const PROTO_IDS: Dictionary = {
 @export_group("v46 merges at any time (0/1)")
 ## v46 merges at any time (0/1): 1 = on the city map (outside a netrun and a raid) an operative's weapons (starters, locker, shared carry) merge by the raid-setup rule and fee (move lmerge:OPID:KEY:STAR), and an armory purchase that completes a set merges at once even when the locker is full (arm:w:STATION:I@OPID:m); 0 = v45 (merges only in raid setup)
 @export var merge_anytime: int = 0
+
+@export_group("v47")
+## v47: percent of its health a surviving corp unit keeps when the raid moves on to the next stop (100 = unchanged)
+@export var route_carry_pct: int = 0
+## v47: HQ integrity lost for each corp unit that reaches our HQ in the HQ stop (routeHqPerUnit 1)
+@export var route_hq_dmg: int = 0
+## v47: percent of the corp units that reached the core of a fallen site in its last round (the leakers) that walk on to the next stop with the survivors (0 = only units still alive walk on)
+@export var route_leak_carry: int = 0
+## v47: most claimed sites a raid fights at before HQ, the target included (2 = the target and ONE more; the one nearest to HQ is kept; 0 = no cap)
+@export var route_max_stops: int = 0
+## v47: the fewest rounds a later stop plays (a stop plays the rounds the raid has not played yet, but never fewer than this; with 1, a raid that falls in its last round gets one round at the next stop)
+@export var route_min_rounds: int = 0
+## v47: percent of each remaining wave (rounds not yet played) that moves on to a later stop (100 = all of it)
+@export var route_next_wave_pct: int = 0
+## v47: corp unit health percent of the Heat 100 raid on top of raidHp100 (routeRule 1 only)
+@export var site_raid_hp100: int = 0
+## v47: rounds of the Heat 100 raid (0 = siteRaidRounds; routeRule 1 only)
+@export var site_raid_rounds100: int = 0
+## v47: percent of each wave of the Heat 100 raid (the fourth tier of the 25 / 50 / 75 family; routeRule 1 only)
+@export var site_raid_wave_pct100: int = 0
+
+@export_group("v47 (0/1)")
+## v47 (0/1): 1 = the operative of a site that fell falls back to HQ at once and defends the HQ stop too; 0 = it sits out the rest of the raid (only the operatives stationed at HQ when the raid began defend the HQ stop)
+@export var route_fallback_fight: int = 0
+## v47 (0/1): 1 = the HQ stop damages our HQ by routeHqDmg for every corp unit that reaches it (flat per unit, capped by hqRaidCapPct); 0 = the v46 flat hit per raid by tier (hqHitEasy / Med / Hard) once any unit reaches it
+@export var route_hq_per_unit: int = 0
+## v47 (0/1): 1 = a supporter who already fought at a fallen stop of this raid does not support at a later stop
+@export var route_sup_once: int = 0
+
+@export_group("v47 raid routes (0/1)")
+## v47 raid routes (0/1): 1 = a raid has a ROUTE: its target site (as before), then the claimed sites on the shortest street path from it to our HQ (lowest site id breaks ties), then our HQ. The target is fought exactly as a v46 site raid; if it HOLDS the raid ends; if it FALLS the surviving corp units and the waves not yet played move on to the next stop (a normal fight there with that site's own operative, locker, stock and supporters, then the HQ stop with the operatives stationed at HQ). Heat 100 is the same raid at its strongest (no PURGE, no recall). 0 = v46 exactly
+@export var route_rule: int = 0
+
+@export_group("v50 dock (0/1)")
+## v50 dock (0/1): 1 = a supporter's docked weapon does not block the DEFENDER (the operative stationed at the stop being fought): the defender may dock a full-strength weapon on that socket; the supporter's weapon goes back to its operative undocked (it may dock again on a free socket). A supporter never displaces anything
+@export var sup_override: int = 0
 
 
 func kind_name() -> String:

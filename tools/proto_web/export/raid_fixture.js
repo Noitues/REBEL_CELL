@@ -65,7 +65,7 @@ function slotProbe(AMx, R) { if (!AMx.dockOn(R)) return null;
 const out = [];
 for (const f of fs.readdirSync(GOLD).filter(x => x.endsWith(".json")).sort()) {
   const g = JSON.parse(fs.readFileSync(path.join(GOLD, f), "utf8"));
-  const c = RG.loadPage(); RG.startRun(c, g.scenario || g.spec);
+  const c = RG.loadPage(); RG.startRun(c, g.scenario || g.spec, g.levers);
   const AM = c.AM; const orig = AM.newState; let calls = [];
   AM.newState = function (seed, opt) { const s = orig.call(this, seed, opt); calls.push({ seed, opt: JSON.parse(JSON.stringify(opt || {})), raw: plain(s) }); return s };
   const di = g.moves.indexOf("deploy"); if (di < 0) throw new Error(f + ": no deploy");
@@ -116,13 +116,15 @@ const expectOf = c => { const C = c.CMA.C, rt = C.rctx.route;
 const siteOut = [];
 function siteDeploy(c, label, moves, di) {
   const C = c.CMA.C; if (!C.rctx || !C.rctx.route || !C.rctx.route.sr) return false;
+  /* SY6b (v47 routes): only the first stop is built from the snapshot; a later stop's start comes from the carry (route_fixture.js) */
+  if (C.rctx.stops && C.rctx.stopIdx > 0) return false;
   const rec = { label, input: snapOf(c), expect: expectOf(c) };
   /* evacuation on a fresh copy of the page at the same point */
   const tgt = C.rctx.route.sr.target, S = VM.runInContext("stn(CMA.C)", c), op = C.crew.find(o => S.at[o.id] === tgt);
-  if (op) { const c2 = RG.loadPage(); const g0 = moves.g; if (g0.scenario || g0.spec) RG.startRun(c2, g0.scenario || g0.spec); else { c2.CMA.dev.exact(true); c2.CMA.newCampaign(g0.seed) }
+  if (op) { const c2 = RG.loadPage(); const g0 = moves.g; if (g0.scenario || g0.spec) RG.startRun(c2, g0.scenario || g0.spec, g0.levers); else { c2.CMA.dev.exact(true); c2.CMA.newCampaign(g0.seed) }
     for (let i = 0; i < di; i++) { const m = moves.list[i]; if (m === "bot:brief_slots") { VM.runInContext("botSlots(CMA.C)", c2); continue } if (m.startsWith("bot:")) continue; c2.CMA.move(m) }
     /* the loaded copy's aftermath is wrapped to read the evacuated raid's result before the campaign takes it over (the page is unchanged) */
-    VM.runInContext("var __aft=aftermath;aftermath=function(C){globalThis.__evac=JSON.parse(JSON.stringify({result:C.rs.result,waves:C.rs.waves}));return __aft(C)}", c2);
+    VM.runInContext("var __aft=aftermath;aftermath=function(C){globalThis.__evac=globalThis.__evac||JSON.parse(JSON.stringify({result:C.rs.result,waves:C.rs.waves}));return __aft(C)};var __rn=routeNext;routeNext=function(C){if(C.rs&&C.rs.result&&!globalThis.__evac)globalThis.__evac=JSON.parse(JSON.stringify({result:C.rs.result,waves:C.rs.waves}));return __rn(C)}", c2);
     const r = c2.CMA.move("evac:" + op.id); const ev = VM.runInContext("globalThis.__evac||null", c2); if (r && r.ok !== false && ev) rec.expect.evac = { op: op.id, result: plain(ev.result), waves: plain(ev.waves) } }
   const AM = c.AM, orig = AM.newState; let last = null;
   AM.newState = function (seed, opt) { const s = orig.call(this, seed, opt); last = { seed, opt: plain(JSON.parse(JSON.stringify(opt || {}))), raw: plain(s) }; return s };
@@ -130,7 +132,7 @@ function siteDeploy(c, label, moves, di) {
   siteOut.push(rec); return true }
 for (const f of fs.readdirSync(GOLD).filter(x => x.endsWith(".json")).sort()) {
   const g = JSON.parse(fs.readFileSync(path.join(GOLD, f), "utf8")); if (!/siteraid/.test(f)) continue;
-  const c = RG.loadPage(); RG.startRun(c, g.scenario || g.spec); const di = g.moves.indexOf("deploy");
+  const c = RG.loadPage(); RG.startRun(c, g.scenario || g.spec, g.levers); const di = g.moves.indexOf("deploy");
   for (let i = 0; i < di; i++) c.CMA.move(g.moves[i]);
   if (siteDeploy(c, f, { g, list: g.moves }, di)) { c.CMA.move("deploy"); siteOut[siteOut.length - 1].deploy() } }
 for (const f of fs.readdirSync(CG).filter(x => x.endsWith(".json")).sort()) {

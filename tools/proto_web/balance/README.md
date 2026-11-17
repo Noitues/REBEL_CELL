@@ -11,13 +11,14 @@ node tools/proto_web/balance/bench.js compare <dirA> <dirB>
 
 | table | what it runs | `--seeds` means |
 |---|---|---|
-| `site` | site raid, crew OK: alone / +1 / +2 / dormant x Heat 25 / 50 / 75, all 5 role lines pooled | seeds per role line (default 10; 50 raids per cell) |
+| `site` | site raid, crew OK: alone / +1 / +2 / dormant x Heat 25 / 50 / 75 (and 100 unless `--lever routeRule=0`), all 5 role lines pooled; "held" is the verdict of STOP 1 of the route (v47) | seeds per role line (default 10; 50 raids per cell) |
 | `spread` | the same grid for crew WEAK, OK and STRONG | same |
 | `role` | per role line (BOMBARD, SNIPE, SHRED, REDIRECT, SUPPORT), alone and +1, x Heat 25 / 50 / 75 | same |
-| `purge` | the PURGE (Heat 100, everyone recalled): 4 / 3 / 2 recalled, held % and HQ damage | same |
+| `route` | v47 raid routes: crew OK, target B2 alone / +1 / +2 supporters x Heat 25 / 50 / 75 / 100 x route [site, HQ] (B2, HQ) and [site, site, HQ] (B2, C1, HQ) x HQ empty / one OK operative at HQ: % stopped at stop 1 (held), stopped later (fell, nobody reached HQ), reached HQ (a unit got through), mean HQ damage per raid and per raid that reached it, sites lost per raid | seeds per role line (default 10; 50 raids per cell) |
+| `purge` | the PURGE (v46 and `--lever routeRule=0` only: Heat 100, everyone recalled): 4 / 3 / 2 recalled, held % and HQ damage; not in `all` | same |
 | `campaign` | the campaign bot, `pinRule` 3 (the lever default), campaign seeds 1..N | campaigns (default 20) |
 | `fights` | the netrun reference decks (OK band, BLOCK / CHAIN / VIRUS) vs a set of wheels per strength cell, played by the fight search: won %, run health lost, turns (`--lever planRule=0` = the v44 seeded fights; env `FC=t3b FW=bunker` limits cells / wheels) | seeds per wheel and build (default 20) |
-| `all` | site, spread, role, purge, campaign in that order (not fights) | |
+| `all` | site, spread, role, route, campaign in that order (not fights, not purge) | |
 
 `--lever k=v` overrides any campaign lever (`CL`) or raid lever (`AM.LVDEF`) for the whole run; several levers
 as `--lever a=1,b=2` or repeated. A curve is a loop of calls. Output per run: `<out>/<table><tag>.json` (all
@@ -36,7 +37,7 @@ reproducible and two builds are comparable.
 * **role**: `held/n (%)` for one role line's weapons and operative.
 * **PURGE**: held % and mean HQ damage per raid.
 * **campaign**: `won` of N; `held 25/50/75` = site raids held / raids by tier; `PURGE held`; `HQ damage` total;
-  `sites taken back` (site raids plus PURGE); `operatives lost` total, median per campaign, max (and its seed);
+  `sites taken back` (v48: every fallen stop of every routed raid, plus a PURGE under `routeRule` 0); `operatives lost` total, median per campaign, max (and its seed);
   `launches` = netruns launched; `remote launches` = launches from HQ at a site next to the network, not
   next to HQ (they cost Heat); `restation moves` = paid or free moves of a cell; `no-legal-move states` =
   map states with no legal move (must be 0); `mean Heat at raid` per tier.
@@ -60,3 +61,9 @@ reproducible and two builds are comparable.
 
 ## Campaign crew strength (v43)
 The `campaign` table also prints, per raid tier, the bot's mean fighting operatives, weapons and stars held at the end of the raid, weapons per operative and raid credits brought, next to the OK reference crew (one operative alone: weapons / stars / raid credits), and one line with the credits available before each raid (min / median / mean). Raid records carry `cBefore`, `wHeld`, `wStars` for this.
+
+## Raid routes (v47)
+The raid is played stop by stop (`deploy:0` at every later stop, the bot plays each). `site` / `spread` / `role` report the verdict of stop 1 (the v46 site raid, unchanged). `campaign` adds a line with HQ damage per raid tier, raids that reached HQ, HQ stops fought (and how many had nobody at HQ) and sites lost on a route; `held 100 (routed)` is the Heat 100 raid. The route levers (`routeRule`, `routeMaxStops`, `routeCarryPct`, `routeNextWavePct`, `routeLeakCarry`, `routeMinRounds`, `routeHqPerUnit`, `routeHqDmg`, `routeSupOnce`, `routeFallbackFight`) and the tier 100 levers (`siteRaidWavePct100`, `siteRaidHp100`, `siteRaidRounds100`) can all be set with `--lever`.
+
+## Response curves (v48)
+`node tools/proto_web/balance/reach.js` runs the route table's reading cell (target B2 alone, route [B2, HQ], one OK operative at HQ) for one lever setting: env `LEV='{"routeLeakCarry":0}'` (campaign levers) or `AMLEV` (raid levers), `SEEDS=6` = 30 raids per Heat, `HEATS`, `TWO=1` for [B2, C1, HQ], `CFG=alone|+1|+2`, `HQOP=0|1`. A curve is a loop of calls; BASELINE.md has the routeLeakCarry and hqRaidCapPct curves.

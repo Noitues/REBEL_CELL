@@ -5581,6 +5581,2903 @@
   "seed0": 1,
   "campaign_seed": 1
  },
+ "enrage_turn_by_turn": [
+  {
+   "plan": "bunker:1",
+   "enrage_turn": 13,
+   "escalation_order": [
+    "ICE",
+    "NODE",
+    "RELAY",
+    "FIREWALL",
+    "TURRET"
+   ],
+   "turns": [
+    {
+     "enrage_turn": 1,
+     "fight_turn": 13,
+     "armed_types": [
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 1,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 2,
+     "fight_turn": 14,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 2,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 3,
+     "fight_turn": 15,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 3,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 4,
+     "fight_turn": 16,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 5,
+     "fight_turn": 17,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 6,
+     "fight_turn": 18,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 7,
+     "fight_turn": 19,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 8,
+     "fight_turn": 20,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 9,
+     "fight_turn": 21,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 10,
+     "fight_turn": 22,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 11,
+     "fight_turn": 23,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 12,
+     "fight_turn": 24,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 13,
+     "fight_turn": 25,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 14,
+     "fight_turn": 26,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 15,
+     "fight_turn": 27,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 16,
+     "fight_turn": 28,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 17,
+     "fight_turn": 29,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 18,
+     "fight_turn": 30,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 19,
+     "fight_turn": 31,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 20,
+     "fight_turn": 32,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 21,
+     "fight_turn": 33,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 5,
+     "damage_ramp_added_to_corp_hits": 3
+    },
+    {
+     "enrage_turn": 22,
+     "fight_turn": 34,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 6,
+     "damage_ramp_added_to_corp_hits": 4
+    },
+    {
+     "enrage_turn": 23,
+     "fight_turn": 35,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 7,
+     "damage_ramp_added_to_corp_hits": 5
+    },
+    {
+     "enrage_turn": 24,
+     "fight_turn": 36,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 8,
+     "damage_ramp_added_to_corp_hits": 6
+    },
+    {
+     "enrage_turn": 25,
+     "fight_turn": 37,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 9,
+     "damage_ramp_added_to_corp_hits": 7
+    },
+    {
+     "enrage_turn": 26,
+     "fight_turn": 38,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 10,
+     "damage_ramp_added_to_corp_hits": 8
+    },
+    {
+     "enrage_turn": 27,
+     "fight_turn": 39,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 11,
+     "damage_ramp_added_to_corp_hits": 9
+    },
+    {
+     "enrage_turn": 28,
+     "fight_turn": 40,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 12,
+     "damage_ramp_added_to_corp_hits": 10
+    },
+    {
+     "enrage_turn": 29,
+     "fight_turn": 41,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 13,
+     "damage_ramp_added_to_corp_hits": 11
+    },
+    {
+     "enrage_turn": 30,
+     "fight_turn": 42,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 14,
+     "damage_ramp_added_to_corp_hits": 12
+    },
+    {
+     "enrage_turn": 31,
+     "fight_turn": 43,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 15,
+     "damage_ramp_added_to_corp_hits": 13
+    },
+    {
+     "enrage_turn": 32,
+     "fight_turn": 44,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 16,
+     "damage_ramp_added_to_corp_hits": 14
+    },
+    {
+     "enrage_turn": 33,
+     "fight_turn": 45,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 17,
+     "damage_ramp_added_to_corp_hits": 15
+    },
+    {
+     "enrage_turn": 34,
+     "fight_turn": 46,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 18,
+     "damage_ramp_added_to_corp_hits": 16
+    },
+    {
+     "enrage_turn": 35,
+     "fight_turn": 47,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 19,
+     "damage_ramp_added_to_corp_hits": 17
+    },
+    {
+     "enrage_turn": 36,
+     "fight_turn": 48,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 20,
+     "damage_ramp_added_to_corp_hits": 18
+    },
+    {
+     "enrage_turn": 37,
+     "fight_turn": 49,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 21,
+     "damage_ramp_added_to_corp_hits": 19
+    },
+    {
+     "enrage_turn": 38,
+     "fight_turn": 50,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 22,
+     "damage_ramp_added_to_corp_hits": 20
+    },
+    {
+     "enrage_turn": 39,
+     "fight_turn": 51,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 23,
+     "damage_ramp_added_to_corp_hits": 21
+    },
+    {
+     "enrage_turn": 40,
+     "fight_turn": 52,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "FIREWALL",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 24,
+     "damage_ramp_added_to_corp_hits": 22
+    }
+   ]
+  },
+  {
+   "plan": "berserk:3",
+   "enrage_turn": 12,
+   "escalation_order": [
+    "ICE",
+    "NODE",
+    "RELAY",
+    "CACHE",
+    "TURRET"
+   ],
+   "turns": [
+    {
+     "enrage_turn": 1,
+     "fight_turn": 12,
+     "armed_types": [
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 1,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 2,
+     "fight_turn": 13,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 2,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 3,
+     "fight_turn": 14,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 3,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 4,
+     "fight_turn": 15,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 5,
+     "fight_turn": 16,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 6,
+     "fight_turn": 17,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 7,
+     "fight_turn": 18,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 8,
+     "fight_turn": 19,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 9,
+     "fight_turn": 20,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 10,
+     "fight_turn": 21,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 11,
+     "fight_turn": 22,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 12,
+     "fight_turn": 23,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 13,
+     "fight_turn": 24,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 14,
+     "fight_turn": 25,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 15,
+     "fight_turn": 26,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 16,
+     "fight_turn": 27,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 17,
+     "fight_turn": 28,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 18,
+     "fight_turn": 29,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 19,
+     "fight_turn": 30,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 20,
+     "fight_turn": 31,
+     "armed_types": [
+      "ICE",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 21,
+     "fight_turn": 32,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 5,
+     "damage_ramp_added_to_corp_hits": 3
+    },
+    {
+     "enrage_turn": 22,
+     "fight_turn": 33,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 6,
+     "damage_ramp_added_to_corp_hits": 4
+    },
+    {
+     "enrage_turn": 23,
+     "fight_turn": 34,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 7,
+     "damage_ramp_added_to_corp_hits": 5
+    },
+    {
+     "enrage_turn": 24,
+     "fight_turn": 35,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 8,
+     "damage_ramp_added_to_corp_hits": 6
+    },
+    {
+     "enrage_turn": 25,
+     "fight_turn": 36,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 9,
+     "damage_ramp_added_to_corp_hits": 7
+    },
+    {
+     "enrage_turn": 26,
+     "fight_turn": 37,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 10,
+     "damage_ramp_added_to_corp_hits": 8
+    },
+    {
+     "enrage_turn": 27,
+     "fight_turn": 38,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 11,
+     "damage_ramp_added_to_corp_hits": 9
+    },
+    {
+     "enrage_turn": 28,
+     "fight_turn": 39,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 12,
+     "damage_ramp_added_to_corp_hits": 10
+    },
+    {
+     "enrage_turn": 29,
+     "fight_turn": 40,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 13,
+     "damage_ramp_added_to_corp_hits": 11
+    },
+    {
+     "enrage_turn": 30,
+     "fight_turn": 41,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 14,
+     "damage_ramp_added_to_corp_hits": 12
+    },
+    {
+     "enrage_turn": 31,
+     "fight_turn": 42,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 15,
+     "damage_ramp_added_to_corp_hits": 13
+    },
+    {
+     "enrage_turn": 32,
+     "fight_turn": 43,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 16,
+     "damage_ramp_added_to_corp_hits": 14
+    },
+    {
+     "enrage_turn": 33,
+     "fight_turn": 44,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 17,
+     "damage_ramp_added_to_corp_hits": 15
+    },
+    {
+     "enrage_turn": 34,
+     "fight_turn": 45,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 18,
+     "damage_ramp_added_to_corp_hits": 16
+    },
+    {
+     "enrage_turn": 35,
+     "fight_turn": 46,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 19,
+     "damage_ramp_added_to_corp_hits": 17
+    },
+    {
+     "enrage_turn": 36,
+     "fight_turn": 47,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 20,
+     "damage_ramp_added_to_corp_hits": 18
+    },
+    {
+     "enrage_turn": 37,
+     "fight_turn": 48,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 21,
+     "damage_ramp_added_to_corp_hits": 19
+    },
+    {
+     "enrage_turn": 38,
+     "fight_turn": 49,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 22,
+     "damage_ramp_added_to_corp_hits": 20
+    },
+    {
+     "enrage_turn": 39,
+     "fight_turn": 50,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 23,
+     "damage_ramp_added_to_corp_hits": 21
+    },
+    {
+     "enrage_turn": 40,
+     "fight_turn": 51,
+     "armed_types": [
+      "ICE",
+      "NODE",
+      "RELAY",
+      "CACHE",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 24,
+     "damage_ramp_added_to_corp_hits": 22
+    }
+   ]
+  },
+  {
+   "plan": "berserk:e5",
+   "enrage_turn": 9,
+   "escalation_order": [
+    "TURRET",
+    "ICE",
+    "CACHE",
+    "RELAY",
+    "NODE"
+   ],
+   "turns": [
+    {
+     "enrage_turn": 1,
+     "fight_turn": 9,
+     "armed_types": [
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 1,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 2,
+     "fight_turn": 10,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 2,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 3,
+     "fight_turn": 11,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 3,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 4,
+     "fight_turn": 12,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 5,
+     "fight_turn": 13,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 6,
+     "fight_turn": 14,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 7,
+     "fight_turn": 15,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 8,
+     "fight_turn": 16,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 9,
+     "fight_turn": 17,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 10,
+     "fight_turn": 18,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 11,
+     "fight_turn": 19,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 12,
+     "fight_turn": 20,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 13,
+     "fight_turn": 21,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 14,
+     "fight_turn": 22,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 15,
+     "fight_turn": 23,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 16,
+     "fight_turn": 24,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 17,
+     "fight_turn": 25,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 18,
+     "fight_turn": 26,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 19,
+     "fight_turn": 27,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 20,
+     "fight_turn": 28,
+     "armed_types": [
+      "TURRET",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 21,
+     "fight_turn": 29,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 5,
+     "damage_ramp_added_to_corp_hits": 3
+    },
+    {
+     "enrage_turn": 22,
+     "fight_turn": 30,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 6,
+     "damage_ramp_added_to_corp_hits": 4
+    },
+    {
+     "enrage_turn": 23,
+     "fight_turn": 31,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 7,
+     "damage_ramp_added_to_corp_hits": 5
+    },
+    {
+     "enrage_turn": 24,
+     "fight_turn": 32,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 8,
+     "damage_ramp_added_to_corp_hits": 6
+    },
+    {
+     "enrage_turn": 25,
+     "fight_turn": 33,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 9,
+     "damage_ramp_added_to_corp_hits": 7
+    },
+    {
+     "enrage_turn": 26,
+     "fight_turn": 34,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 10,
+     "damage_ramp_added_to_corp_hits": 8
+    },
+    {
+     "enrage_turn": 27,
+     "fight_turn": 35,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 11,
+     "damage_ramp_added_to_corp_hits": 9
+    },
+    {
+     "enrage_turn": 28,
+     "fight_turn": 36,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 12,
+     "damage_ramp_added_to_corp_hits": 10
+    },
+    {
+     "enrage_turn": 29,
+     "fight_turn": 37,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 13,
+     "damage_ramp_added_to_corp_hits": 11
+    },
+    {
+     "enrage_turn": 30,
+     "fight_turn": 38,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 14,
+     "damage_ramp_added_to_corp_hits": 12
+    },
+    {
+     "enrage_turn": 31,
+     "fight_turn": 39,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 15,
+     "damage_ramp_added_to_corp_hits": 13
+    },
+    {
+     "enrage_turn": 32,
+     "fight_turn": 40,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 16,
+     "damage_ramp_added_to_corp_hits": 14
+    },
+    {
+     "enrage_turn": 33,
+     "fight_turn": 41,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 17,
+     "damage_ramp_added_to_corp_hits": 15
+    },
+    {
+     "enrage_turn": 34,
+     "fight_turn": 42,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 18,
+     "damage_ramp_added_to_corp_hits": 16
+    },
+    {
+     "enrage_turn": 35,
+     "fight_turn": 43,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 19,
+     "damage_ramp_added_to_corp_hits": 17
+    },
+    {
+     "enrage_turn": 36,
+     "fight_turn": 44,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 20,
+     "damage_ramp_added_to_corp_hits": 18
+    },
+    {
+     "enrage_turn": 37,
+     "fight_turn": 45,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 21,
+     "damage_ramp_added_to_corp_hits": 19
+    },
+    {
+     "enrage_turn": 38,
+     "fight_turn": 46,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 22,
+     "damage_ramp_added_to_corp_hits": 20
+    },
+    {
+     "enrage_turn": 39,
+     "fight_turn": 47,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 23,
+     "damage_ramp_added_to_corp_hits": 21
+    },
+    {
+     "enrage_turn": 40,
+     "fight_turn": 48,
+     "armed_types": [
+      "TURRET",
+      "ICE",
+      "CACHE",
+      "RELAY",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 24,
+     "damage_ramp_added_to_corp_hits": 22
+    }
+   ]
+  },
+  {
+   "plan": "breach:6",
+   "enrage_turn": 10,
+   "escalation_order": [
+    "FIREWALL",
+    "RELAY",
+    "CACHE",
+    "TURRET",
+    "NODE",
+    "ICE"
+   ],
+   "turns": [
+    {
+     "enrage_turn": 1,
+     "fight_turn": 10,
+     "armed_types": [
+      "FIREWALL"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 1,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 2,
+     "fight_turn": 11,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 2,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 3,
+     "fight_turn": 12,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 3,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 4,
+     "fight_turn": 13,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 5,
+     "fight_turn": 14,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 6,
+     "fight_turn": 15,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 7,
+     "fight_turn": 16,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 8,
+     "fight_turn": 17,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 9,
+     "fight_turn": 18,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 10,
+     "fight_turn": 19,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 11,
+     "fight_turn": 20,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 12,
+     "fight_turn": 21,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 13,
+     "fight_turn": 22,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 14,
+     "fight_turn": 23,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 15,
+     "fight_turn": 24,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 16,
+     "fight_turn": 25,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 17,
+     "fight_turn": 26,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 18,
+     "fight_turn": 27,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 19,
+     "fight_turn": 28,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 20,
+     "fight_turn": 29,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 21,
+     "fight_turn": 30,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 5,
+     "damage_ramp_added_to_corp_hits": 3
+    },
+    {
+     "enrage_turn": 22,
+     "fight_turn": 31,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 6,
+     "damage_ramp_added_to_corp_hits": 4
+    },
+    {
+     "enrage_turn": 23,
+     "fight_turn": 32,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 7,
+     "damage_ramp_added_to_corp_hits": 5
+    },
+    {
+     "enrage_turn": 24,
+     "fight_turn": 33,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 8,
+     "damage_ramp_added_to_corp_hits": 6
+    },
+    {
+     "enrage_turn": 25,
+     "fight_turn": 34,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 9,
+     "damage_ramp_added_to_corp_hits": 7
+    },
+    {
+     "enrage_turn": 26,
+     "fight_turn": 35,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 10,
+     "damage_ramp_added_to_corp_hits": 8
+    },
+    {
+     "enrage_turn": 27,
+     "fight_turn": 36,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 11,
+     "damage_ramp_added_to_corp_hits": 9
+    },
+    {
+     "enrage_turn": 28,
+     "fight_turn": 37,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 12,
+     "damage_ramp_added_to_corp_hits": 10
+    },
+    {
+     "enrage_turn": 29,
+     "fight_turn": 38,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 13,
+     "damage_ramp_added_to_corp_hits": 11
+    },
+    {
+     "enrage_turn": 30,
+     "fight_turn": 39,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 14,
+     "damage_ramp_added_to_corp_hits": 12
+    },
+    {
+     "enrage_turn": 31,
+     "fight_turn": 40,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 15,
+     "damage_ramp_added_to_corp_hits": 13
+    },
+    {
+     "enrage_turn": 32,
+     "fight_turn": 41,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 16,
+     "damage_ramp_added_to_corp_hits": 14
+    },
+    {
+     "enrage_turn": 33,
+     "fight_turn": 42,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 17,
+     "damage_ramp_added_to_corp_hits": 15
+    },
+    {
+     "enrage_turn": 34,
+     "fight_turn": 43,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 18,
+     "damage_ramp_added_to_corp_hits": 16
+    },
+    {
+     "enrage_turn": 35,
+     "fight_turn": 44,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 19,
+     "damage_ramp_added_to_corp_hits": 17
+    },
+    {
+     "enrage_turn": 36,
+     "fight_turn": 45,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 20,
+     "damage_ramp_added_to_corp_hits": 18
+    },
+    {
+     "enrage_turn": 37,
+     "fight_turn": 46,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 21,
+     "damage_ramp_added_to_corp_hits": 19
+    },
+    {
+     "enrage_turn": 38,
+     "fight_turn": 47,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 22,
+     "damage_ramp_added_to_corp_hits": 20
+    },
+    {
+     "enrage_turn": 39,
+     "fight_turn": 48,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 23,
+     "damage_ramp_added_to_corp_hits": 21
+    },
+    {
+     "enrage_turn": 40,
+     "fight_turn": 49,
+     "armed_types": [
+      "FIREWALL",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE",
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 24,
+     "damage_ramp_added_to_corp_hits": 22
+    }
+   ]
+  },
+  {
+   "plan": "defuse:2",
+   "enrage_turn": 13,
+   "escalation_order": [
+    "ICE",
+    "SPAWNER",
+    "RELAY",
+    "CACHE",
+    "TURRET",
+    "NODE"
+   ],
+   "turns": [
+    {
+     "enrage_turn": 1,
+     "fight_turn": 13,
+     "armed_types": [
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 1,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 2,
+     "fight_turn": 14,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 2,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 3,
+     "fight_turn": 15,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 3,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 4,
+     "fight_turn": 16,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 5,
+     "fight_turn": 17,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 6,
+     "fight_turn": 18,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 7,
+     "fight_turn": 19,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 8,
+     "fight_turn": 20,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 9,
+     "fight_turn": 21,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 10,
+     "fight_turn": 22,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 11,
+     "fight_turn": 23,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 12,
+     "fight_turn": 24,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 13,
+     "fight_turn": 25,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 14,
+     "fight_turn": 26,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 15,
+     "fight_turn": 27,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 16,
+     "fight_turn": 28,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 17,
+     "fight_turn": 29,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 18,
+     "fight_turn": 30,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 19,
+     "fight_turn": 31,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 20,
+     "fight_turn": 32,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 21,
+     "fight_turn": 33,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 5,
+     "damage_ramp_added_to_corp_hits": 3
+    },
+    {
+     "enrage_turn": 22,
+     "fight_turn": 34,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 6,
+     "damage_ramp_added_to_corp_hits": 4
+    },
+    {
+     "enrage_turn": 23,
+     "fight_turn": 35,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 7,
+     "damage_ramp_added_to_corp_hits": 5
+    },
+    {
+     "enrage_turn": 24,
+     "fight_turn": 36,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 8,
+     "damage_ramp_added_to_corp_hits": 6
+    },
+    {
+     "enrage_turn": 25,
+     "fight_turn": 37,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 9,
+     "damage_ramp_added_to_corp_hits": 7
+    },
+    {
+     "enrage_turn": 26,
+     "fight_turn": 38,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 10,
+     "damage_ramp_added_to_corp_hits": 8
+    },
+    {
+     "enrage_turn": 27,
+     "fight_turn": 39,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 11,
+     "damage_ramp_added_to_corp_hits": 9
+    },
+    {
+     "enrage_turn": 28,
+     "fight_turn": 40,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 12,
+     "damage_ramp_added_to_corp_hits": 10
+    },
+    {
+     "enrage_turn": 29,
+     "fight_turn": 41,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 13,
+     "damage_ramp_added_to_corp_hits": 11
+    },
+    {
+     "enrage_turn": 30,
+     "fight_turn": 42,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 14,
+     "damage_ramp_added_to_corp_hits": 12
+    },
+    {
+     "enrage_turn": 31,
+     "fight_turn": 43,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 15,
+     "damage_ramp_added_to_corp_hits": 13
+    },
+    {
+     "enrage_turn": 32,
+     "fight_turn": 44,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 16,
+     "damage_ramp_added_to_corp_hits": 14
+    },
+    {
+     "enrage_turn": 33,
+     "fight_turn": 45,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 17,
+     "damage_ramp_added_to_corp_hits": 15
+    },
+    {
+     "enrage_turn": 34,
+     "fight_turn": 46,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 18,
+     "damage_ramp_added_to_corp_hits": 16
+    },
+    {
+     "enrage_turn": 35,
+     "fight_turn": 47,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 19,
+     "damage_ramp_added_to_corp_hits": 17
+    },
+    {
+     "enrage_turn": 36,
+     "fight_turn": 48,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 20,
+     "damage_ramp_added_to_corp_hits": 18
+    },
+    {
+     "enrage_turn": 37,
+     "fight_turn": 49,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 21,
+     "damage_ramp_added_to_corp_hits": 19
+    },
+    {
+     "enrage_turn": 38,
+     "fight_turn": 50,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 22,
+     "damage_ramp_added_to_corp_hits": 20
+    },
+    {
+     "enrage_turn": 39,
+     "fight_turn": 51,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 23,
+     "damage_ramp_added_to_corp_hits": 21
+    },
+    {
+     "enrage_turn": 40,
+     "fight_turn": 52,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "RELAY",
+      "CACHE",
+      "TURRET",
+      "NODE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 24,
+     "damage_ramp_added_to_corp_hits": 22
+    }
+   ]
+  },
+  {
+   "plan": "boss:boss",
+   "enrage_turn": 16,
+   "escalation_order": [
+    "ICE",
+    "SPAWNER",
+    "FIREWALL",
+    "NODE",
+    "RELAY",
+    "TURRET"
+   ],
+   "turns": [
+    {
+     "enrage_turn": 1,
+     "fight_turn": 16,
+     "armed_types": [
+      "ICE"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 1,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 2,
+     "fight_turn": 17,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 2,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 3,
+     "fight_turn": 18,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 3,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 4,
+     "fight_turn": 19,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 5,
+     "fight_turn": 20,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 6,
+     "fight_turn": 21,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 7,
+     "fight_turn": 22,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 0
+    },
+    {
+     "enrage_turn": 8,
+     "fight_turn": 23,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 9,
+     "fight_turn": 24,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 10,
+     "fight_turn": 25,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 11,
+     "fight_turn": 26,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 1
+    },
+    {
+     "enrage_turn": 12,
+     "fight_turn": 27,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 13,
+     "fight_turn": 28,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 14,
+     "fight_turn": 29,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 15,
+     "fight_turn": 30,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 16,
+     "fight_turn": 31,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 17,
+     "fight_turn": 32,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 18,
+     "fight_turn": 33,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 19,
+     "fight_turn": 34,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 20,
+     "fight_turn": 35,
+     "armed_types": [
+      "ICE",
+      "SPAWNER"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 4,
+     "damage_ramp_added_to_corp_hits": 2
+    },
+    {
+     "enrage_turn": 21,
+     "fight_turn": 36,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 5,
+     "damage_ramp_added_to_corp_hits": 3
+    },
+    {
+     "enrage_turn": 22,
+     "fight_turn": 37,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 6,
+     "damage_ramp_added_to_corp_hits": 4
+    },
+    {
+     "enrage_turn": 23,
+     "fight_turn": 38,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 7,
+     "damage_ramp_added_to_corp_hits": 5
+    },
+    {
+     "enrage_turn": 24,
+     "fight_turn": 39,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 8,
+     "damage_ramp_added_to_corp_hits": 6
+    },
+    {
+     "enrage_turn": 25,
+     "fight_turn": 40,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 9,
+     "damage_ramp_added_to_corp_hits": 7
+    },
+    {
+     "enrage_turn": 26,
+     "fight_turn": 41,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 10,
+     "damage_ramp_added_to_corp_hits": 8
+    },
+    {
+     "enrage_turn": 27,
+     "fight_turn": 42,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 11,
+     "damage_ramp_added_to_corp_hits": 9
+    },
+    {
+     "enrage_turn": 28,
+     "fight_turn": 43,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 12,
+     "damage_ramp_added_to_corp_hits": 10
+    },
+    {
+     "enrage_turn": 29,
+     "fight_turn": 44,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 13,
+     "damage_ramp_added_to_corp_hits": 11
+    },
+    {
+     "enrage_turn": 30,
+     "fight_turn": 45,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 14,
+     "damage_ramp_added_to_corp_hits": 12
+    },
+    {
+     "enrage_turn": 31,
+     "fight_turn": 46,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 15,
+     "damage_ramp_added_to_corp_hits": 13
+    },
+    {
+     "enrage_turn": 32,
+     "fight_turn": 47,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 16,
+     "damage_ramp_added_to_corp_hits": 14
+    },
+    {
+     "enrage_turn": 33,
+     "fight_turn": 48,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 17,
+     "damage_ramp_added_to_corp_hits": 15
+    },
+    {
+     "enrage_turn": 34,
+     "fight_turn": 49,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 18,
+     "damage_ramp_added_to_corp_hits": 16
+    },
+    {
+     "enrage_turn": 35,
+     "fight_turn": 50,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 19,
+     "damage_ramp_added_to_corp_hits": 17
+    },
+    {
+     "enrage_turn": 36,
+     "fight_turn": 51,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 20,
+     "damage_ramp_added_to_corp_hits": 18
+    },
+    {
+     "enrage_turn": 37,
+     "fight_turn": 52,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 21,
+     "damage_ramp_added_to_corp_hits": 19
+    },
+    {
+     "enrage_turn": 38,
+     "fight_turn": 53,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 22,
+     "damage_ramp_added_to_corp_hits": 20
+    },
+    {
+     "enrage_turn": 39,
+     "fight_turn": 54,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 23,
+     "damage_ramp_added_to_corp_hits": 21
+    },
+    {
+     "enrage_turn": 40,
+     "fight_turn": 55,
+     "armed_types": [
+      "ICE",
+      "SPAWNER",
+      "FIREWALL",
+      "NODE",
+      "RELAY",
+      "TURRET"
+     ],
+     "integrity_added_to_every_corp_segment_so_far": 24,
+     "damage_ramp_added_to_corp_hits": 22
+    }
+   ]
+  }
+ ],
  "rows_v44": [
   {
    "wheel": "firewall",

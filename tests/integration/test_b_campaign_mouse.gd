@@ -96,6 +96,12 @@ func _press(m: String) -> bool:
 		v.set("sel_op", int(m.get_slice("@", 1)))
 		v.call("click_site", m.substr(5).get_slice("@", 0))
 		return true
+	if sc == BCampaignState.SCREEN_MAP and m.begins_with("station:"):
+		# the restation buttons belong to the picked operative: pick the move's operative on the crew list first
+		var ob: Button = v.find_child("Op_%d" % int(m.substr(8).get_slice("@", 0)), true, false) as Button
+		if ob != null and not ob.button_pressed:
+			ob.pressed.emit()
+			v = game.view
 	if sc == BCampaignState.SCREEN_NETRUN and m.begins_with("go:"):
 		v.call("click_room", int(m.substr(3)))
 		return true
@@ -174,6 +180,11 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 	var moves: Array = g["moves"]
 	(game.view.get("seed_edit") as LineEdit).text = str(int(g["seed"]))
 	game.view.call("press_new")
+	# SY6c (v48 bot records): in city mode a multi-stop raid takes its stops from the real city route, the golden from the
+	# page's grid path; the two pick different claimed sites on a long route (seed 2: B1 vs C1) and the golden's moves no
+	# longer apply. The golden is replayed in golden mode: the same session without the city, the same screens.
+	game.gs = BCampaignSession.new_campaign(int(g["seed"]))
+	game.refresh()
 	assert_eq(game.gs.c.seed, int(g["seed"]), "the title starts the golden's seed")
 	var ri: int = -1
 	var bi: int = 0
@@ -182,6 +193,7 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 	var fight_kinds: Dictionary = {}
 	var fight_start: bool = true
 	var routes: int = 0
+	var later_stops: int = 0
 	for i in moves.size():
 		var m: String = String(moves[i])
 		var gs: BCampaignSession = game.gs
@@ -224,6 +236,9 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 			if sc1 == BCampaignState.SCREEN_BRIEF:
 				ri += 1
 				bi = 0
+				# v47: a fallen stop's continue opens the next stop's briefing (pressed on screen like every move)
+				if int(game.gs.c.rctx.get("stopIdx", 0)) > 0:
+					later_stops += 1
 				# RC1b: a road raid's briefing draws its whole route on the real city.
 				var rv := game.view as BRaidView
 				if rv != null and game.gs.c.rctx.get("sr") == null:
@@ -246,8 +261,9 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 	gut.p("orphans after the campaign: %d" % Node.get_orphan_node_ids().size())
 	assert_eq(dead, PackedStringArray(), "every move had its control on screen")
 	assert_eq(ri + 1, raids.size(), "every raid of the golden briefed")
-	gut.p("road raid briefings with the route line on the city: %d" % routes)
-	assert_gt(routes, 0, "a road raid's briefing shows its whole route on the real city")
+	gut.p("road raid briefings with the route line on the city: %d (v47: campaign raids are routed site raids)" % routes)
+	gut.p("later route stops briefed and fought by mouse: %d" % later_stops)
+	assert_gt(later_stops, 0, "a multi-stop raid is played through by mouse (v47 routes)")
 	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_END, "the campaign ends")
 	assert_true(game.view is BEndScreen, "the end screen is shown")
 	for sc in [BCampaignState.SCREEN_OPS, BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_NETRUN, BCampaignState.SCREEN_FIGHT,
