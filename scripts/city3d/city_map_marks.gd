@@ -22,6 +22,8 @@ const P_RING := "MarkRing_"
 var cfg: CityConfig = null
 var _mat_depth: ShaderMaterial = null
 var _mat_over: ShaderMaterial = null
+## The raid route's own material: a lower gain, so the post keeps it corp red instead of burning it white.
+var _mat_route: ShaderMaterial = null
 var _parts: PackedStringArray = PackedStringArray()
 ## kind -> {v, c, i, over}: the parts merged per kind before they are laid.
 var _groups: Dictionary = {}
@@ -32,6 +34,7 @@ func _init(p_cfg: CityConfig = null) -> void:
 	cfg = p_cfg if p_cfg != null else CityView3D.CONFIG
 	_mat_depth = _material(false, cfg.zr_mm_gain)
 	_mat_over = _material(true, cfg.zr_mm_gain)
+	_mat_route = _material(true, cfg.zr_mm_route_gain)
 
 
 static func _material(over: bool, gain: float) -> ShaderMaterial:
@@ -74,7 +77,7 @@ static func marks_for(gs: BCampaignSession, places: Dictionary, route: PackedVec
 	var rt: Variant = c.rctx.get("route")
 	if rt is Dictionary:
 		for x in (rt as Dictionary).get("sites", []):
-			if bool(x.get("source", false)) or not bool(x.get("claimed", false)) or not places.has(String(x["id"])):
+			if bool(x.get("source", false)) or not places.has(String(x["id"])):
 				continue
 			stops.append({"id": String(x["id"]), "cell": places[String(x["id"])]["cell"], "role": R_TARGET if stops.is_empty() else R_THEN})
 		if places.has("_home"):
@@ -94,7 +97,7 @@ static func marks_for(gs: BCampaignSession, places: Dictionary, route: PackedVec
 ## map camera's BU per screen px, so the marks keep their px widths (zr_mm_*_px) at any framing.
 func show_marks(m: Dictionary, ground: Callable, bpp: float = 1.0) -> void:
 	clear()
-	var lift: float = cfg.zr_mm_lift_bu
+	var lift: float = cfg.zr_mm_lift_bu + cfg.zr_mm_float_bu  # floating over the roofs, as the plates draw the map's grid
 	for s: Dictionary in m.get("sites", []):
 		var col: Color = state_colour(String(s["state"]))
 		var cell: Rect2i = s["cell"]
@@ -106,7 +109,7 @@ func show_marks(m: Dictionary, ground: Callable, bpp: float = 1.0) -> void:
 	for l: Dictionary in m.get("links", []):
 		var pts: PackedVector3Array = _lift(l["lots"], ground, lift)
 		var ours: bool = bool(l["ours"])
-		var col2: Color = Color(Palette.CELL_ACID if ours else Palette.PENCIL_PLAN_NETRUN, cfg.zr_mm_link_alpha)
+		var col2: Color = Color(Palette.CELL_ACID if ours else Palette.CRT_AMBER, cfg.zr_mm_link_alpha)
 		var parts: Array[PackedVector3Array] = dashed(pts, cfg.zr_mm_dash_px * bpp, cfg.zr_mm_gap_px * bpp)
 		if ours:
 			parts.clear()
@@ -117,6 +120,10 @@ func show_marks(m: Dictionary, ground: Callable, bpp: float = 1.0) -> void:
 	var route: PackedVector2Array = m.get("route", PackedVector2Array())
 	if route.size() > 1:
 		var rp: PackedVector3Array = _lift(route, ground, lift + cfg.zr_mm_over_lift_bu)
+		var under := PackedVector3Array()
+		for p in rp:
+			under.append(p - Vector3.UP * cfg.zr_mm_lift_bu)  # under the dots, not in them
+		_add(P_ROUTE + "_line", ribbon_mesh(under, cfg.zr_mm_route_w_px * bpp, Palette.PENCIL_THREAT), true)  # the raid's line under its dots
 		_add(P_ROUTE, dots_mesh(dots_along(rp, cfg.zr_mm_route_step_px * bpp), cfg.zr_mm_dot_px * bpp, Palette.TEXT_HI, rp[0], Palette.PENCIL_THREAT), true)
 	for st: Dictionary in m.get("stops", []):
 		var cell2: Rect2i = st["cell"]
@@ -199,7 +206,7 @@ func _flush() -> void:
 		var mi := MeshInstance3D.new()
 		mi.name = key
 		mi.mesh = _mesh(g["v"], g["c"], g["i"])
-		mi.material_override = _mat_over if bool(g["over"]) else _mat_depth
+		mi.material_override = _mat_route if key == P_ROUTE else (_mat_over if bool(g["over"]) else _mat_depth)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
 

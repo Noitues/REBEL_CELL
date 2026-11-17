@@ -2304,14 +2304,14 @@ func tier_for(city_quality: int) -> int:
 ## TARGET's crosshair hairs from `zr_mm_hair_in_k` to `zr_mm_hair_out_k` of the ring. Widths and spacings are screen px at the map's framing (_px).
 @export var zr_mm_on: bool = true
 @export var zr_mm_lift_bu: float = 0.3
-@export var zr_mm_foot_w_px: float = 6.0
+@export var zr_mm_foot_w_px: float = 7.0
 @export var zr_mm_foot_alpha: float = 0.9
-@export var zr_mm_link_w_px: float = 9.0
+@export var zr_mm_link_w_px: float = 7.0
 @export var zr_mm_link_alpha: float = 0.85
 @export var zr_mm_dash_px: float = 14.0
 @export var zr_mm_gap_px: float = 10.0
-@export var zr_mm_route_step_px: float = 24.0
-@export var zr_mm_dot_px: float = 14.0
+@export var zr_mm_route_step_px: float = 40.0
+@export var zr_mm_dot_px: float = 6.0
 @export var zr_mm_ring_r_k: float = 1.15
 @export var zr_mm_ring_w_px: float = 9.0
 @export var zr_mm_ring_n: int = 48
@@ -2324,7 +2324,10 @@ func tier_for(city_quality: int) -> int:
 @export var zr_mo_jack_dark_k: float = 0.15
 @export var zr_mo_dive_band_free: bool = true
 @export var zr_mm_over_lift_bu: float = 1.0
-@export var zr_mm_gain: float = 3.0
+@export var zr_mm_gain: float = 2.4
+## B-106 pass 2: the marks float `zr_mm_float_bu` over the ground (over the roofs, as the advance plate's lime grid), so the
+## buildings no longer hide them at the map's framing.
+@export var zr_mm_float_bu: float = 45.0
 ## Lane B batch 3b. The jack-out's mark back keeps `zr_mo_exit_mark_k` of the entry's MARK and hold (0.9 s); the rest goes to
 ## the walls closing, so the street side reads as moving all through (v6 T5's total unchanged). While the jack's walls move,
 ## each room's lamp and the section's slot glow take the room's jack light (zr_mo_jack_dark_k).
@@ -2332,3 +2335,9 @@ func tier_for(city_quality: int) -> int:
 ## The jack-out's dive back rises `zr_mo_exit_rise_k` of the way to the city pose before the CRT opens over it (v6 T5 K6): the
 ## top of the path, under the street's lights-out look, reads as broken outlines; the district height reads as the city.
 @export var zr_mo_exit_rise_k: float = 0.75
+## B-106: a called raid's route also draws as a corp-red line `zr_mm_route_w_px` wide under its dots (the review must read the
+## route first, as the 2D line did).
+@export var zr_mm_route_w_px: float = 12.0
+## B-106 pass 3: the route is drawn at `zr_mm_route_gain` (the marks' `zr_mm_gain` burns the red line and the dots white
+## under the post); its dots are small white nodes on the red line, as the 2D route's diamonds.
+@export var zr_mm_route_gain: float = 1.0

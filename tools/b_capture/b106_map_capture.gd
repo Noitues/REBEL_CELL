@@ -1,9 +1,8 @@
 extends Node
 ## Art lane B, B-106: captures the integrated city map (CityMapMarks over the map's own CityView3D) in the real game flow on
 ## the campaign's city: the first map (stations and links), the map after the first won netrun (ours lime, the advance
-## stickers), and the review of an incoming raid (screens_b107 raid_a: the route dotted, TARGET / THEN / END). The raid review
-## is staged for the still: the raid's route (BCampaignRaid.route_for at the first Heat mark) is set on the campaign's raid
-## context the way a called raid sets it; nothing else is changed. Also shoots each with the marks off (the RC1b 2D overlays)
+## stickers), and the review of an incoming raid (screens_b107 raid_a: the route dotted, TARGET / THEN / END): a road raid
+## called for real (BCampaignRaid.begin_raid at the first Heat mark whose route is a road), shown on the map. Also shoots each with the marks off (the RC1b 2D overlays)
 ## for comparison. Windowed only:
 ##   python tools/run_windowed.py --log <log> --timeout 1800 -- res://tools/b_capture/b106_map_capture.tscn -- --out=<dir>
 
@@ -111,9 +110,16 @@ func _run() -> void:
 		await _frames(2)
 	await _frames(SETTLE)
 	await _both("map_claimed")
+	# a real called road raid: the raid of the first Heat mark whose route is a road (the PURGE when the site raids are on)
 	var thr: int = int(game.gs.raid.thr_list()[0])
-	var rt: Dictionary = game.gs.raid.route_for(thr)
-	game.gs.c.rctx = {"route": rt}
+	for x in game.gs.raid.thr_list():
+		if (game.gs.raid.route_for(int(x)).get("path", []) as Array).size() > 1:
+			thr = int(x)
+			break
+	game.gs.raid.begin_raid(thr)
+	var rt: Dictionary = game.gs.c.rctx.get("route", {})
+	print("B106CAP raid called thr=%d screen=%s" % [thr, game.gs.c.screen])
+	game.gs.c.screen = BCampaignState.SCREEN_MAP  # the review is shown on the map (the brief's own screen is build's)
 	print("B106CAP raid route keys=%s path=%d sites=%s" % [str(rt.keys()), (rt.get("path", []) as Array).size(), str(rt.get("sites", []))])
 	game.refresh()
 	await _frames(3)
