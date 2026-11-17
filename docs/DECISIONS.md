@@ -34,6 +34,37 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-17 — Art lane B (motion and the city), batch 3b: B-106 pass 4, T5's street side and dive back, SC3 seams (art/motion-lane-b)
+View only; no rule, schema or content changes.
+1. **B-106 marks over the roofs:** the station outlines and links float `zr_mm_float_bu` (45 BU) over the ground, so the map's
+   buildings no longer hide them; widths stay screen px at the map's framing. The stops come from the called raid's route
+   sites (the source excluded; first TARGET, the rest THEN, END at our HQ), claimed or not. **The route is drawn in screen
+   space** (`zr_mm_route_screen`): the 3D route (dots, then a red line at its own gain) read pale pink-white under the
+   post and weaker than RC1b's 2D line, so BMapView keeps its own red route line, projected from the route at the stop
+   rings' height. **The stop rings are drawn in screen space too** (`zr_mm_stops_screen`): as the link line's opaque 3D
+   light at the stops' float they sat under the downtown roofs (the called road raid's one-lot TARGET was hidden). Each
+   ring part (the ring, the TARGET's crosshair hairs, the THEN ring's dashes) is projected from the world and drawn as the
+   route is (`zr_mm_stop_line_px` over a `zr_mm_stop_halo_px` halo at `zr_mm_stop_halo_alpha`), in Palette's corp red /
+   white / our pink. A ring is never under `zr_mm_ring_min_px` (22) screen px in radius, so a one-lot site's ring reads as
+   a ring. The rings and the route float `zr_mm_stop_float_bu` (12 BU), lower than the stations, so the TARGET ring sits
+   clear of the GO sticker over the target's label (it reaches the label's lower edge; the sticker covers none of it).
+2. **T5's street side:** the jack-out's mark back keeps `zr_mo_exit_mark_k` (0.3) of the entry's MARK and hold; the rest goes
+   to the walls closing (v6 T5's total unchanged). Each room's lamp and the section's slot glow take the room's jack light,
+   so the rooms go dark R->L. In the lost flow's capture (cap7) the rooms in frame drop at 4.6-5.3 s, right one first;
+   nothing in frame changes before that, and the step is brief before the whole street cuts at 5.4 s.
+3. **T5's 6.9 s frame:** nothing re-holds the netrun band. The broken outlines were the street's lights-out look seen from
+   the top of the dive. The dive back now rises `zr_mo_exit_rise_k` (0.75) of the way before the CRT opens; that frame now
+   shows the street's district as buildings. **For lane A:** the ground beyond the street's LOD band is undrawn (dark) at
+   that height. Lead: lane A's area, not fixed here.
+4. **SC3 seams (build's BRewardScreen):** BRoomFx blooms (won) and raises (lost) `page_root()` under the frame's scrim. The
+   page's alpha goes through `set_page_alpha`, and the loss printout types in by `printout().set_reveal(k)`. The page is
+   asked for each frame, because a press rebuilds it. T4's bits use `reward_flights()` (its rects are `item_rects()` at
+   each CONTINUE, kept by the screen). Any page that answers it, TERMINAL included, flies its picks. `page_shown` and
+   `picks_sent` are not connected: BGame shows the page itself in the frame the bloom starts, and `reward_flights` carries
+   `picks_sent`'s rects. Lead: leave both unhooked.
+- Tests: `tests/unit/test_street_motion.gd` (the SC3 seams test, exit beats), `tests/unit/test_city_map_marks.gd` (the
+  screen-space route's points at the stops' float, the stop rings' parts and inks, the ring's screen minimum).
+
 ### 2026-11-17 — Art lane B (motion and the city), batch 3: review fixes and B-106 integrated city map, first pass (art/motion-lane-b)
 View only; no rule, schema or content changes.
 1. **T1's dive in the night grade:** the street look (the plate dress and its lights-out look, the rooms with their walls shut)
