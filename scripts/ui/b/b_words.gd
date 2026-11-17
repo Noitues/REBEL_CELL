@@ -83,7 +83,7 @@ static func why(r: Dictionary) -> String:
 					return _t(TranslationServer.translate("Not enough copies: %d of %d at this star (a starter counts and stays).")) % [int(r.get("have", 0)), int(r.get("need", 0))]
 			return _t(TranslationServer.translate("That merge is not possible."))
 		"resupply_no_reroll":
-			return _t(TranslationServer.translate("No reroll in the Resupply: only the round 1 Armory rerolls."))
+			return _t(TranslationServer.translate("No reroll in the Resupply: only the round 1 Field Supply rerolls."))
 		"out_of_reach":
 			# v45 remoteReach 1 (designer 2026-11-16, option c): no remote runs from HQ
 			if String(r.get("rule", "")) == "remote_reach":

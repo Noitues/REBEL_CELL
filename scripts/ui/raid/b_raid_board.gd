@@ -108,6 +108,7 @@ func _draw() -> void:
 		_text(font, hc, "%d/%d" % [int(s.d["core"]), s.lv.core], fs, Palette.INK)
 	_draw_slots(px)
 	_draw_pieces(font, px, fs)
+	_draw_replace(font, px, fs)
 	if not frame.is_empty():
 		if not look_on:
 			_draw_frame(font, px, fs)
@@ -143,6 +144,44 @@ func _draw_slots(px: float) -> void:
 		_brackets(int(c), Color(BRaidLook.GRID, 0.95 if on else 0.45), 2.0 if on else 1.0)
 		if on and model.piece_at(int(c)) != "" and model.piece_at(int(c)) != held and not model.replaces_support(held, int(c)):
 			draw_circle(centers[c] + Vector2(px * 0.4, -px * 0.4), px * 0.1, BRaidLook.BAD)
+
+
+## SC2 (raid rule v50, art `raid_marks.png` REPLACE SUPPORT tile): while a defender's weapon is held, every slot a
+## supporter's weapon holds that the held weapon may take is lit amber with an ink edge and reads "replace support".
+func _draw_replace(font: Font, px: float, fs: int) -> void:
+	if held == "" or not model.planning() or not frame.is_empty():
+		return
+	for c in model.slots(held):
+		if not model.replaces_support(held, int(c)):
+			continue
+		draw_colored_polygon(polys[c], Color(Palette.CRT_AMBER, 0.35))
+		var ring: PackedVector2Array = polys[c].duplicate()
+		ring.append(polys[c][0])
+		draw_polyline(ring, Palette.INK, 3.0)
+		draw_polyline(ring, Palette.CRT_AMBER, 1.5)
+		_chip(font, centers[c] + Vector2(0, -px * 0.75), BWords.replace_support().to_upper(), fs)
+
+
+## The hover's pop-back preview: a dashed amber arrow from the supporter's docked weapon on `c` to its owner's post.
+func _pop_back(c: int, px: float) -> void:
+	var owner: int = int(model.piece(model.piece_at(c)).get("owner", -1))
+	for po in model.posts():
+		if int(po["oid"]) == owner and int(po["cell"]) >= 0:
+			var a: Vector2 = centers[c]
+			var b: Vector2 = centers[int(po["cell"])]
+			_dash_line(a, b, Palette.CRT_AMBER)
+			var d: Vector2 = (b - a).normalized() if a != b else Vector2.RIGHT
+			draw_colored_polygon(PackedVector2Array([b, b - d * px * 0.3 + d.orthogonal() * px * 0.16, b - d * px * 0.3 - d.orthogonal() * px * 0.16]), Palette.CRT_AMBER)
+	draw_arc(centers[c], px * 0.55, 0.0, TAU, 32, BRaidLook.PLAN, 2.5)
+
+
+## The amber REPLACE SUPPORT chip (ink edge, ink word).
+func _chip(font: Font, at: Vector2, t: String, fs: int) -> void:
+	var w: float = font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var r := Rect2(at - Vector2(w * 0.5 + 5, fs * 0.75), Vector2(w + 10, fs * 1.5))
+	draw_rect(r.grow(1.5), Palette.INK)
+	draw_rect(r, Palette.CRT_AMBER)
+	_text(font, at, t, fs, Palette.INK)
 
 
 func _held_cls() -> String:
@@ -195,7 +234,7 @@ func _draw_hover(font: Font, px: float, fs: int) -> void:
 			_reach(model.reach_cells(model.act_of(held, hover)), BRaidLook.PLAN)
 			_brackets(hover, BRaidLook.PLAN, 3.0)
 			if model.replaces_support(held, hover):
-				_badge(font, centers[hover] + Vector2(0, -px * 0.75), BWords.replace_support(), fs, BRaidLook.PLAN)
+				_pop_back(hover, px)
 		else:
 			var c: Vector2 = centers[hover]
 			draw_arc(c, px * 0.4, 0.0, TAU, 24, BRaidLook.BAD, 3.0)

@@ -30,11 +30,18 @@ const RIGHT_W := 370.0
 const STRIP_H := 64.0
 const ORDER_MAX_H := 230.0
 const PLAYBACK_MOTION := &"raid_move"
+## SC2 round bar: the playback speed of its 2x button (a multiple of the motion entry's pace; view only).
+const PLAY_FAST := 2.0
+## SC2 FIELD SUPPLY / RESUPPLY tiles (B-107 raid_b / raid_d): a tile's size and its pictogram's.
+const TILE_SIZE := Vector2(160, 52)
+const TILE_ICON := Vector2(56, 30)
 
 ## View selections (never game state): the held piece, the playback frame, the last round whose playback closed.
 var held: String = ""
 var tick: int = 0
 var playing: bool = false
+## The playback's pace (1 or PLAY_FAST; the round bar's 1x / 2x).
+var play_speed: float = 1.0
 var seen_round: int = -1
 ## Credits to bring at DEPLOY (the briefing's spin box).
 var bring: int = -1
@@ -61,6 +68,8 @@ var _crew_key: String = ""
 
 ## Art's raid look on the seams (scripts/ui/raid/look): dressed after each rebuild, its pencil laid once a frame.
 var skin: RaidLookSkin = null
+## SC2: the raid moments over the view (stop banner, stickers, HQ tape, round bar; BRaidMoments), rebuilt with it.
+var moments: BRaidMoments = null
 
 
 ## The raid look (made on first use).
@@ -97,7 +106,7 @@ func _process(delta: float) -> void:
 		_grounded = true
 		_place()
 	if playing and step() == STEP_PLAYBACK:
-		_play_t += delta * Motion.speed
+		_play_t += delta * Motion.speed * play_speed
 		var e: UiMotionEntryData = Motion.entry(PLAYBACK_MOTION)
 		if _play_t >= (e.duration if e != null else 0.5):
 			_play_t = 0.0
@@ -253,19 +262,87 @@ func _rebuild() -> void:
 	_build_order(st)
 	_build_crew(st)
 	_build_strip(st)
-	var panel := _panel("StepPanel", Rect2(_vs().x - RIGHT_W, order.size.y + 8, RIGHT_W, _vs().y - order.size.y - 8 - STRIP_H - 8))
 	match sp:
 		STEP_BRIEF:
-			_build_brief(panel)
+			_build_brief(_panel("StepPanel", _side_rect()))
 		STEP_PLAN:
-			_build_plan(panel, st)
-		STEP_PLAYBACK:
-			_build_playback(panel)
+			_build_plan(_panel("StepPanel", _side_rect()), st)
 		STEP_AFTER:
 			_build_after()
 	_build_primary(sp, st)
 	look_skin().dress()
+	_build_moments()
 	_place()
+
+
+## The right column under the work order (the step panel, the aftermath's report).
+func _side_rect() -> Rect2:
+	return Rect2(_vs().x - RIGHT_W, order.size.y + 8, RIGHT_W, _vs().y - order.size.y - 8 - STRIP_H - 8)
+
+
+## SC2: the facts the moments layer draws (BRaidMoments.data), all read from the session's rules (BCampaignRaid
+## route_banner and the aftermath record); nothing is computed here that the rules do not say.
+func moments_data() -> Dictionary:
+	var sp: String = step()
+	var b: Dictionary = gs.raid.route_banner()
+	var a: Dictionary = gs.c.after if sp == STEP_AFTER else {}
+	var held_r: bool = String(a.get("grade", "")) == BCampaignRaid.GRADE_HELD
+	var hq: int = gs.c.hq_hp
+	var minus: int = 0
+	if sp == STEP_AFTER and not a.is_empty():
+		hq = int(a.get("hq0", hq))
+		minus = int(a.get("hqDmg", 0))
+	elif sp == STEP_PLAN and b.has("reach_hq") and int(b["reach_hq"]) > 0:
+		minus = int(b.get("hq_minus", 0))
+	var st: BRaidState = shown_state()
+	var out: Dictionary = {"step": sp, "banner": b, "banner_words": BWords.route_banner(b), "held": held_r, "after": a,
+		"hq": hq, "hq_max": gs.c.hq_max, "hq_minus": minus, "heat": gs.c.heat, "corp": String(raid_corp()),
+		"credits": int(st.d.get("credits", gs.c.credits)) if sp == STEP_PLAN or sp == STEP_PLAYBACK else gs.c.credits,
+		"board": _board_rect(), "side": _side_rect()}
+	if sp == STEP_PLAYBACK:
+		var ev: Dictionary = gs.c.rev
+		var leaked: int = 0
+		for p in ev.get("paths", []):
+			leaked += int((p as Dictionary).get("leaked", 0))
+		out["playback"] = {"round": int(ev.get("round", 1)), "rounds": (st.d.get("waves", []) as Array).size(), "tick": tick,
+			"ticks": _frames().size(), "speed": play_speed, "playing": playing, "leaked": leaked}
+	return out
+
+
+## Lays the moments layer again (a rebuild, a new tick).
+func _build_moments() -> void:
+	if moments != null and is_instance_valid(moments) and moments.get_parent() == self:
+		bury(moments)
+	moments = BRaidMoments.new()
+	moments.view = self
+	moments.position = Vector2.ZERO
+	moments.size = _vs()
+	moments.data = moments_data()
+	add_child(moments)
+	moments.build()
+	for id in moments.buttons:
+		buttons[id] = moments.buttons[id]
+
+
+## The round bar's buttons (Call Down from BRaidMoments): < / > step a tick, 1x / 2x play at that pace (pressing the
+## pace that plays pauses), END shows the last tick.
+func round_bar(id: String) -> void:
+	match id:
+		"TickPrev":
+			playing = false
+			set_tick(tick - 1)
+		"TickNext":
+			playing = false
+			set_tick(tick + 1)
+		"TickPlay", "TickFast":
+			var pace: float = PLAY_FAST if id == "TickFast" else 1.0
+			playing = not (playing and play_speed == pace)
+			play_speed = pace
+			_play_t = 0.0
+			_build_moments()
+		"TickEnd":
+			playing = false
+			set_tick(_frames().size() - 1)
 
 
 func _vs() -> Vector2:
@@ -388,9 +465,7 @@ func set_tick(t: int) -> void:
 		board.frame = _frames()[tick]
 		board.queue_redraw()
 		look_skin().mark_dirty()
-	var lb: Label = find_child("TickLabel", true, false) as Label
-	if lb != null:
-		lb.text = _tick_text()
+		_build_moments()
 
 
 ## Closes the playback of the round shown (back to planning, or to CONTINUE when the raid is over).
@@ -541,7 +616,7 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 			var room: int = gs.c.credits - gs.raid.slot_cost_total()
 			if bring < 0 or bring > room:
 				bring = maxi(0, room)
-			text = tr("DEPLOY  (bring %d)") % bring
+			text = _deploy_text()
 			move = "deploy:%d" % bring
 		STEP_PLAN:
 			if st.d.get("result") != null:
@@ -573,8 +648,8 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 	var b := Button.new()
 	b.name = "Primary"
 	b.text = text
-	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.HEADING))
-	b.add_theme_color_override("font_color", PUNK)
+	b.tooltip_text = (tr("bring %d credits") % bring + "  .  " if sp == STEP_BRIEF else "") + tr("SPACE")
+	_sticker_button(b, Palette.CELL_ACID if sp == STEP_BRIEF else (Palette.CELL_PINK if move == "round" else Palette.TEXT_HI))
 	if move != "":
 		b.set_meta("move", move)
 		b.pressed.connect(func() -> void: intent.emit(move))
@@ -588,15 +663,49 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 		buttons[move] = b
 	box.add_child(b)
 	box.reset_size()
-	box.position = Vector2(_vs().x - box.size.x - 12, _vs().y - STRIP_H + 6)
+	box.position = Vector2(_vs().x - box.size.x - 12, _vs().y - box.size.y - 6)
+
+
+## The brief's primary word: round 1 of a raid with the Field Supply goes TO FIELD SUPPLY, a later stop goes TO THE STOP (the
+## credits brought stay on the CREDITS TO BRING box and the button's tooltip).
+func _deploy_text() -> String:
+	var st: BRaidState = shown_state()
+	var first: bool = (gs.c.rctx.get("fell", []) as Array).is_empty() and st != null and st.lv.armory_rule != 0
+	return tr("TO FIELD SUPPLY") if first else tr("TO THE STOP")
+
+
+## The plates' sticker button (TO FIELD SUPPLY lime, SEND IT pink, CONTINUE white): display face on a dark vinyl plate
+## with the die-cut edge, the lime edge on hover.
+func _sticker_button(b: Button, ink: Color) -> void:
+	b.add_theme_font_override("font", Palette.display())
+	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.HEADING))
+	b.add_theme_color_override("font_color", ink)
+	b.add_theme_color_override("font_hover_color", ink.lightened(0.2))
+	b.add_theme_color_override("font_disabled_color", Color(ink, 0.35))
+	b.add_theme_stylebox_override("normal", BRewardLook.box(BRewardLook.BODY, BRewardLook.DIE_CUT, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
+	b.add_theme_stylebox_override("hover", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
+	b.add_theme_stylebox_override("pressed", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
+	b.add_theme_stylebox_override("disabled", BRewardLook.box(BRewardLook.BODY, Color(BRewardLook.DIE_CUT, 0.4), BRewardLook.EDGE_PX,
+		BRewardLook.CORNER_PX))
+
+
+## Restyles a step panel's backing (`_panel`) as the plates' terminal glass with an `edge` keyline.
+func _glass(v: VBoxContainer, edge: Color) -> void:
+	var bg: PanelContainer = v.get_parent().get_parent() as PanelContainer
+	if bg != null:
+		var sb: StyleBoxFlat = BRewardLook.box(BRewardLook.GLASS, edge, 2.0, 2)
+		sb.content_margin_left = UiTheme.SP_S
+		sb.content_margin_right = UiTheme.SP_S
+		sb.content_margin_top = UiTheme.SP_S
+		bg.add_theme_stylebox_override("panel", sb)
 
 
 # ---------------------------------------------------------------- step 1: brief
 
 func _build_brief(v: VBoxContainer) -> void:
 	var rc: Dictionary = gs.c.rctx
+	_glass(v, BHqLook.cyan())
 	_head(v, String(rc.get("name", "")))
-	_route_banner_line(v)
 	_head(v, tr("DEFENSE SLOTS"), TEAL)
 	for sl in rc.get("slots", []):
 		v.add_child(make_label("%s  %s  L%d" % [String(sl["id"]), String(sl["kind"]), int(sl.get("lv", 1))], UiTheme.font_px(UiTheme.CAPTION), INK))
@@ -628,23 +737,13 @@ func _build_brief(v: VBoxContainer) -> void:
 		var p: Button = buttons.get("Primary")
 		if p != null:
 			var m: String = "deploy:%d" % bring
-			p.text = tr("DEPLOY  (bring %d)") % bring
+			p.text = _deploy_text()
 			p.set_meta("move", m)
 			for cn in p.pressed.get_connections():
 				p.pressed.disconnect(cn["callable"])
 			p.pressed.connect(func() -> void: intent.emit(m)))
 	buttons["Bring"] = spin
 	v.add_child(spin)
-
-
-## v47: the route's stop banner (BWords.route_banner), when the raid has a route.
-func _route_banner_line(v: VBoxContainer) -> void:
-	var t: String = BWords.route_banner(gs.raid.route_banner())
-	if t != "":
-		var l: Label = make_label(t, UiTheme.font_px(UiTheme.CAPTION), PUNK)
-		l.name = "RouteBanner"
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD
-		v.add_child(l)
 
 
 func _where_word(kind: String) -> String:
@@ -662,7 +761,6 @@ func _where_word(kind: String) -> String:
 
 func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 	var k: RaidContent = gs.RK
-	_route_banner_line(v)
 	if s.d.get("result") != null:
 		_head(v, tr("THE RAID IS OVER"))
 		return
@@ -677,24 +775,7 @@ func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 			var tres: Resource = k.talents.get(tk)
 			_mv(v, TextDb.t(tres, "display_name") if tres != null else tk, "talent:%d@%d" % [int(o["id"]), i],
 				RaidPlan.why_talent(s, int(o["id"]), i))
-	if s.lv.armory_rule == 0:
-		_head(v, tr("SHOP"))
-	elif RaidRolls.is_resupply(s):
-		_head(v, tr("RESUPPLY (round %d: a few offers, no reroll)") % int(s.d["round"]))
-	else:
-		_head(v, tr("ARMORY (round 1: the only full shop of this raid)"))
-	var shop: Array = s.d.get("shop", [])
-	for i in shop.size():
-		if shop[i] == null:
-			continue
-		var key: String = String(shop[i])
-		var b: Button = _mv(v, "%s  %dc" % [_wname(key), RaidRolls.weapon_cost(s, k, key)], "buy:%d" % i, RaidPlan.why_buy(s, k, i))
-		b.add_theme_color_override("font_color", BRaidLook.weapon_color(k, key))
-	_mv(v, tr("REROLL  %dc") % RaidPlan.reroll_cost(s), "reroll", RaidPlan.why_reroll(s))
-	var ds: Array = s.d.get("dshop", [])
-	for i in ds.size():
-		if ds[i] != null:
-			_mv(v, "%s  %dc" % [String(ds[i]), RaidRolls.device_cost(s, k, String(ds[i]))], "dbuy:%d" % i, RaidPlan.why_dbuy(s, k, i))
+	_build_supply(v, s)
 	var ms: Array = s.d.get("mshop", []) if s.d.get("mshop") is Array else []
 	for i in ms.size():
 		if ms[i] != null:
@@ -735,50 +816,105 @@ func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 				_mv(row2, tr("ON %s") % _wname(String(w["k"])), "mfit:%d@%d" % [int(md["id"]), int(w["id"])], RaidPlan.why_fit(s, k, int(md["id"]), int(w["id"])))
 
 
-# ---------------------------------------------------------------- step 3: playback
-
-func _tick_text() -> String:
-	var ev: Dictionary = gs.c.rev if gs.c.rev is Dictionary else {}
-	return tr("ROUND %d   TICK %d / %d") % [int(ev.get("round", 0)), tick + 1, _frames().size()]
-
-
-func _build_playback(v: VBoxContainer) -> void:
-	var ev: Dictionary = gs.c.rev
-	var lb := make_label(_tick_text(), UiTheme.font_px(UiTheme.LABEL), PUNK)
-	lb.name = "TickLabel"
-	v.add_child(lb)
+## SC2 (B-107 raid_b / raid_d): the round's shop as the plates draw it. Round 1 is FIELD SUPPLY (lime glass, every
+## offer, reroll, the bank); from round 2 the RESUPPLY (amber glass, its few offers, no reroll). Each offer is a tile:
+## the pictogram, the stars, the cost dot; a refused buy is dimmed with the rules' short word under it and the sentence
+## on the tile's tooltip (the same `why` as before the press). The tiles carry their moves (meta "move").
+func _build_supply(v: VBoxContainer, s: BRaidState) -> void:
+	var k: RaidContent = gs.RK
+	var resup: bool = RaidRolls.is_resupply(s)
+	var edge: Color = BRewardLook.AMBER if resup else BRewardLook.LIME
+	_glass(v, edge)
+	var head := HBoxContainer.new()
+	head.name = "SupplyHead"
+	v.add_child(head)
+	var word: String = tr("SHOP") if s.lv.armory_rule == 0 else (tr("RESUPPLY") if resup else tr("FIELD SUPPLY"))
+	var hl := BRewardLook.text(word, Palette.display(), UiTheme.font_px(UiTheme.TITLE), edge)
+	hl.name = "SupplyWord"
+	head.add_child(hl)
+	var note: String = tr("round %d . no reroll") % int(s.d["round"]) if resup else tr("before round 1")
+	if s.lv.armory_rule != 0:
+		head.add_child(BRewardLook.text(note, Palette.pencil(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI))
+	var grid := GridContainer.new()
+	grid.name = "SupplyTiles"
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", UiTheme.SP_S)
+	grid.add_theme_constant_override("v_separation", UiTheme.SP_S)
+	v.add_child(grid)
+	var shop: Array = s.d.get("shop", [])
+	for i in shop.size():
+		if shop[i] != null:
+			var key: String = String(shop[i])
+			_tile(grid, key, false, RaidRolls.weapon_cost(s, k, key), "buy:%d" % i, RaidPlan.why_buy(s, k, i), BRaidLook.weapon_color(k, key))
+	var ds: Array = s.d.get("dshop", [])
+	for i in ds.size():
+		if ds[i] != null:
+			_tile(grid, String(ds[i]), true, RaidRolls.device_cost(s, k, String(ds[i])), "dbuy:%d" % i, RaidPlan.why_dbuy(s, k, i), Palette.CRT_AMBER)
 	var row := HBoxContainer.new()
+	row.name = "SupplyBank"
+	row.add_theme_constant_override("separation", UiTheme.SP_S)
 	v.add_child(row)
-	for pair in [["<", "TickPrev", func() -> void: set_tick(tick - 1)], [">", "TickNext", func() -> void: set_tick(tick + 1)],
-			[tr("PLAY"), "TickPlay", func() -> void: playing = not playing], [">|", "TickEnd", func() -> void: set_tick(_frames().size() - 1)]]:
-		var b := Button.new()
-		b.text = pair[0]
-		b.name = pair[1]
-		b.pressed.connect(pair[2])
-		buttons[pair[1]] = b
-		row.add_child(b)
-	_head(v, tr("THIS ROUND"), TEAL)
-	var killed: int = (ev.get("kills", []) as Array).size()
-	v.add_child(make_label(tr("killed %d   core %d > %d") % [killed, int(ev.get("coreFrom", 0)), int(ev.get("coreTo", 0))], UiTheme.font_px(UiTheme.CAPTION), INK))
-	for p in ev.get("paths", []):
-		v.add_child(make_label("%s  %s %d  %s %d" % [char(65 + int(p["p"])), tr("killed"), int(p.get("killed", 0)), tr("leaked"), int(p.get("leaked", 0))],
-			UiTheme.font_px(UiTheme.CAPTION), PENCIL_RED if int(p.get("leaked", 0)) > 0 else INK))
-	var ch: Dictionary = ev.get("chains", {})
-	if not ch.is_empty():
-		_head(v, tr("CHAINS"), Palette.CELL_ACID)
-		var ks: Array = ch.keys()
-		IdSort.sort_ids(ks)
-		for c in ks:
-			var cx: Variant = ch[c]
-			var n_ch: int = int((cx as Dictionary).get("n", 0)) if cx is Dictionary else int(cx)
-			var k_ch: int = int((cx as Dictionary).get("kills", 0)) if cx is Dictionary else 0
-			v.add_child(make_label(tr("%s  x%d, %d kills") % [String(c), n_ch, k_ch], UiTheme.font_px(UiTheme.CAPTION), Palette.CELL_ACID))
+	if not resup:
+		var rr: Button = _mv(row, tr("REROLL  %dc") % RaidPlan.reroll_cost(s), "reroll", RaidPlan.why_reroll(s))
+		rr.add_theme_font_override("font", Palette.display())
+		rr.add_theme_color_override("font_color", BHqLook.cyan())
+	var bank := BRewardLook.tag_box(tr("%d cr") % int(s.d.get("credits", 0)), Palette.display(), UiTheme.font_px(UiTheme.LABEL), BRewardLook.LIME,
+		BHqLook.GLASS)
+	bank.name = "SupplyBankCredits"
+	row.add_child(bank)
+	var rule := ColorRect.new()
+	rule.color = Color(edge, 0.5)
+	rule.custom_minimum_size = Vector2(0, 1)
+	v.add_child(rule)
+
+
+## One supply tile: the vinyl plate (die-cut edge in the item's color), its pictogram, stars, the cost dot; refused =
+## dimmed, its short word in red under it, the sentence on the tooltip.
+func _tile(parent: Control, key: String, is_device: bool, cost: int, move: String, why: Dictionary, col: Color) -> Button:
+	var cell := VBoxContainer.new()
+	cell.add_theme_constant_override("separation", 0)
+	parent.add_child(cell)
+	var b := Button.new()
+	b.name = "Move_" + move.replace(":", "_")
+	b.set_meta("move", move)
+	b.custom_minimum_size = TILE_SIZE
+	b.disabled = not why.is_empty()
+	var res: Resource = gs.RK.devices.get(key) if is_device else gs.RK.weapons.get(key)
+	var nm: String = TextDb.t(res, "display_name") if res != null else key
+	b.tooltip_text = BWords.why(why) if not why.is_empty() else "%s  %dc" % [nm, cost]
+	b.add_theme_stylebox_override("normal", BRewardLook.box(BRewardLook.BODY, col, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
+	b.add_theme_stylebox_override("hover", BRewardLook.box(BHqLook.bg_hot(), BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
+	b.add_theme_stylebox_override("pressed", BRewardLook.box(BHqLook.bg_hot(), BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
+	b.add_theme_stylebox_override("disabled", BRewardLook.box(BRewardLook.BODY, Color(col, 0.3), BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
+	b.pressed.connect(func() -> void: intent.emit(move))
+	var dim: float = 0.4 if b.disabled else 1.0
+	var dot := Control.new()
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dot.position = Vector2(UiTheme.SP_S, (TILE_SIZE.y - 26.0) * 0.5)
+	dot.size = Vector2(26, 26)
+	var dpx: int = UiTheme.font_px(UiTheme.LABEL)
+	dot.draw.connect(func() -> void:
+		dot.draw_circle(Vector2(13, 13), 13.0, Color(Palette.INK, dim))
+		dot.draw_circle(Vector2(13, 13), 11.0, Color(Palette.RESIST_GOLD, dim))
+		dot.draw_string(Palette.display(), Vector2(0, 13 + dpx * 0.36), str(cost), HORIZONTAL_ALIGNMENT_CENTER, 26, dpx, Color(Palette.INK, dim)))
+	b.add_child(dot)
+	var ic: Control = BHqLook.icon(gs.RK, key, is_device, TILE_ICON, Color(Palette.PAPER, dim))
+	ic.position = Vector2(UiTheme.SP_S + 32.0, (TILE_SIZE.y - TILE_ICON.y) * 0.5)
+	b.add_child(ic)
+	var lab := BRewardLook.text(nm.left(10), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Color(Palette.TEXT_HI, dim))
+	lab.position = Vector2(ic.position.x + TILE_ICON.x + UiTheme.SP_XS, UiTheme.SP_XS)
+	b.add_child(lab)
+	buttons[move] = b
+	cell.add_child(b)
+	if not why.is_empty():
+		cell.add_child(make_label(BWords.short(why), UiTheme.font_px(UiTheme.CAPTION), PENCIL_RED))
+	return b
 
 
 # ---------------------------------------------------------------- step 4: aftermath
 
 func _build_after() -> void:
-	var r: Rect2 = _board_rect().grow(-40)
+	var r: Rect2 = _side_rect()  # SC2: the report sits in the right column; the result reads on the map (BRaidMoments)
 	var bg := PanelContainer.new()
 	bg.name = "FactsPanel"
 	bg.set_meta("facts", facts_data())  # the facts as data beside the worded rows (A-135 gap 5)

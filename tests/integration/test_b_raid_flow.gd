@@ -271,7 +271,7 @@ func _play_raid(file: String, ri: int, golden_setup: bool = false) -> void:
 	var stops: int = 0
 	while game.gs.c.screen == BCampaignState.SCREEN_BRIEF and stops < 3:
 		stops += 1
-		assert_not_null(_view().find_child("RouteBanner", true, false), "a later stop's briefing shows the stop banner")
+		assert_not_null(_view().find_child("StopBanner", true, false), "a later stop's briefing shows the stop banner")
 		assert_true(_press("Primary"), "DEPLOY at the next stop")
 		var r2: int = 0
 		while game.gs.c.screen == BCampaignState.SCREEN_RAID and game.gs.c.rs.d.get("result") == null and r2 < MAX_ROUNDS:

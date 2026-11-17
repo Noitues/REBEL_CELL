@@ -1,3 +1,30 @@
+# STATE — screens (Campaign B port, SC2: the five raid moments from art's B-107 raid plates) — 2026-11-17
+
+| | |
+|---|---|
+| Session | SC2 fix-visual agent, Opus |
+| Branch | port-b/sc2 from port-campaign-b be3afe7fb (not pushed) |
+| Plates | art `docs/concepts/screens_b107/raid/raid_a..f*.png`, `raid_marks.png`, `stop_banner.png`, NOTES section 1 |
+
+## Done (SC2)
+- `scripts/ui/raid/b_raid_moments.gd` (BRaidMoments, layer `RaidMoments` over the raid view, rebuilt with it; reads
+  `BRaidView.moments_data()` only): `StopBanner` (STOP n/m + `Stop_<id>` chips cur / next / end / fell / held, the
+  route's words as tooltip), `Verdicts` (rules' round forecast: HOLDS / FALLS > next xN, `HqCrewOnly`, `HqForecast` "HQ
+  safe" / "HQ -n", `Carried`), `HqTape` + Heat / credits chips, `RaidIncoming`, `SiteFell`, `HqStop`, `HqIn` (one -1 per
+  unit in, last tick of an HQ-stop round), `ResultHeld` + `RouteCalledOff`, `TargetAcquired` (corp ink) + `Lost_<id>`,
+  `ResultChips` (HQ -n, +n cr, HEAT a > b), `RoundBar` in playback (TickLabel ROUND n/m, TickBar, TickPrev / TickPlay 1x /
+  TickFast 2x / TickNext / TickEnd; `BRaidView.round_bar(id)`).
+- `b_raid_view.gd`: FIELD SUPPLY / RESUPPLY as glass with offer tiles (`SupplyTiles`, tiles carry meta move, refusals
+  dim + red short word + sentence tooltip), brief "TO FIELD SUPPLY" / later stop "TO THE STOP", sticker primary button,
+  no step panel in playback, the aftermath report (`FactsPanel`, art's seam) in the right column.
+- `b_raid_board.gd`: v50 REPLACE SUPPORT tile (amber, ink edge, chip on every supporter slot the held weapon may take;
+  hover: dashed amber pop-back arrow to the supporter's post).
+- Names: FIELD SUPPLY (strings, BWords refusal, NAME_MAP row, `test_names_pass` SC2 test). City armory words unchanged.
+- Tests: `tests/integration/test_sc2_raid_moments.gd` (fast); `test_b_raid_flow` looks for `StopBanner`.
+- Captures: `tools/b_capture/b_sc2_capture.tscn` (windowed), sheets `D:/rc_tmp/port_b/sc2/sheet_*.jpg`.
+
+---
+
 # STATE — screens (Campaign B port, SC3: netrun room reward pages and the loss printout) — 2026-11-16
 
 | | |

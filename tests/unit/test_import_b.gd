@@ -23,7 +23,8 @@ const PORT_SCRIPT_ENUM_LITERALS: Dictionary = {"takeover_fight_config.gd": ["sig
 	"b_campaign_raid.gd": ["thr"],  # the page rctx field `thr` (the Heat threshold of the raid), not the step
 	"b_campaign_session.gd": ["thr", "cr"],  # `thr` as above; `cr` = the restation pay kind "credits" (page moveCr), not the step
 	"b_raid_view.gd": ["thr"],  # S8c: the raid screen's work order reads rctx `thr` (the Heat mark), not the step
-	"b_end_screen.gd": ["ARCHIVE"]}  # A-136: the D1 memo's department label (tr), not the card
+	"b_end_screen.gd": ["ARCHIVE"],  # A-136: the D1 memo's department label (tr), not the card
+	"b_weapons_screen.gd": ["DMG", "REACH"]}  # SC1b: the weapon stat labels (tr DMG / REACH), not the talent / mod
 
 var _lib: RefCounted = null
 
