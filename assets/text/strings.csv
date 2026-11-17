@@ -46,6 +46,7 @@ keys,en
 %d beams change nothing: %s,%d beams change nothing: %s
 %d cards,%d cards
 %d cr,%d cr
+%d cr left,%d cr left
 %d credits,%d credits
 %d fewer nodes lost,%d fewer nodes lost
 %d fps,%d fps
@@ -56,7 +57,6 @@ keys,en
 %d lost,%d lost
 %d more choices change nothing,%d more choices change nothing
 %d netruns,%d netruns
-%d not placed,%d not placed
 %d of %d %s,%d of %d %s
 "%d of %d outcomes of route %s end %s, +%d INFECTED.","%d of %d outcomes of route %s end %s, +%d INFECTED."
 %d powered,%d powered
@@ -316,6 +316,7 @@ ARMED  %s,ARMED  %s
 ARMORY %d/%d,ARMORY %d/%d
 ARMORY %s,ARMORY %s
 ARMORY:,ARMORY:
+AT HQ,AT HQ
 AT LARGE,AT LARGE
 AT LARGE  (%s offline),AT LARGE  (%s offline)
 AT LARGE (reserve),AT LARGE (reserve)
@@ -353,6 +354,7 @@ Away on a netrun.,Away on a netrun.
 BACK,BACK
 BACK TO HQ,BACK TO HQ
 BACK TO THE GRID,BACK TO THE GRID
+BACKUP,BACKUP
 BADGES,BADGES
 BANKED,BANKED
 BCardData.b_card_ablative.display_name,ABLATIVE
@@ -758,6 +760,7 @@ BModData.b_mod_splash.text,"Its shots become a splash on the target cell (a spla
 BOSS,BOSS
 BOSS: %s,BOSS: %s
 BOSSES ON FILE,BOSSES ON FILE
+BOUGHT,BOUGHT
 BPlanStepData.b_plan_step_bn.display_name,DUMP BURN
 BPlanStepData.b_plan_step_ca.display_name,LOCK ON
 BPlanStepData.b_plan_step_ch.display_name,CHARGE
@@ -1644,6 +1647,7 @@ DECK,DECK
 DECRYPTED,DECRYPTED
 DECRYPTED BY THE CELL  //  KEY %s,DECRYPTED BY THE CELL  //  KEY %s
 DEFEAT,DEFEAT
+DEFENDS,DEFENDS
 DEFENSE,DEFENSE
 "DEFENSE: the Armory's defense cards; with a raid pending, the raid setup.","DEFENSE: the Armory's defense cards; with a raid pending, the raid setup."
 DEFENSES,DEFENSES
@@ -1653,7 +1657,6 @@ DELETE,DELETE
 DELETE SLOT,DELETE SLOT
 DEPOT +1  (now %d),DEPOT +1  (now %d)
 DEVICE,DEVICE
-DEVICES,DEVICES
 DISCARD,DISCARD
 DISPATCH,DISPATCH
 DISPATCH  //  INTERNAL AFFAIRS  //  CLEAN-UP,DISPATCH  //  INTERNAL AFFAIRS  //  CLEAN-UP
@@ -1977,6 +1980,7 @@ Exploits found: %s. The breach on the corporation's core needs %d.,Exploits foun
 FALLS,FALLS
 FALLS: %s,FALLS: %s
 FELL,FELL
+FELL BACK,FELL BACK
 FIELD OPERATIONS . VERIFIED,FIELD OPERATIONS . VERIFIED
 FIELD SUPPLY,FIELD SUPPLY
 FIGHT,FIGHT
@@ -2332,6 +2336,7 @@ IMPLANT  .  PICK 1 OF %d,IMPLANT  .  PICK 1 OF %d
 IMPLANTS,IMPLANTS
 IN A RUN,IN A RUN
 IN FORCE,IN FORCE
+IN HAND,IN HAND
 INCOMING,INCOMING
 INFC,INFC
 INFECT,INFECT
@@ -2358,6 +2363,7 @@ INTERNAL MEMORANDUM  //  NOT FOR DISTRIBUTION,INTERNAL MEMORANDUM  //  NOT FOR D
 INTERNAL · PAGE 1 OF 1,INTERNAL · PAGE 1 OF 1
 INVENTORY,INVENTORY
 INVENTORY +1  (now %d),INVENTORY +1  (now %d)
+ITEMS %d,ITEMS %d
 "If the turn ends as planned, the next one starts with %d RAM.","If the turn ends as planned, the next one starts with %d RAM."
 Implant already upgraded.,Implant already upgraded.
 In force: %s.,In force: %s.
@@ -2388,6 +2394,7 @@ KNOWN BEAM,KNOWN BEAM
 Key,Key
 "Known beam %d: %s, fires after the RESPONSE","Known beam %d: %s, fires after the RESPONSE"
 Known beam %d: waits for more Heat,Known beam %d: waits for more Heat
+Known intel on this raid. Hold TAB for the full order.,Known intel on this raid. Hold TAB for the full order.
 LASH,LASH
 LAUNCH,LAUNCH
 LAYER %d OF %d,LAYER %d OF %d
@@ -2903,6 +2910,7 @@ NODE ZOOM,NODE ZOOM
 NODES AT THE END,NODES AT THE END
 NODES DOWN (REPAIR),NODES DOWN (REPAIR)
 NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s).,NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s).
+NOT PLACED,NOT PLACED
 NOTE + CLOSE,NOTE + CLOSE
 NOTE + PURSUE,NOTE + PURSUE
 NOW,NOW
@@ -3317,7 +3325,7 @@ REPAIR a district,REPAIR a district
 REPAIR: mends the tower,REPAIR: mends the tower
 REPELLED,REPELLED
 REROLL  %d cr,REROLL  %d cr
-REROLL  %dc,REROLL  %dc
+REROLL %d cr,REROLL %d cr
 RES%s,RES%s
 RESISTANCE,RESISTANCE
 RESISTANCE: how many nudges a wheel shrugs off each turn.,RESISTANCE: how many nudges a wheel shrugs off each turn.
@@ -4933,6 +4941,7 @@ Your run is saved where it is: BREACH on the title picks it up.,Your run is save
 Your spinner.,Your spinner.
 Your stats and achievements stay.,Your stats and achievements stay.
 Your uplink has been reassigned to the commons. Burn-up in progress.,Your uplink has been reassigned to the commons. Burn-up in progress.
+Z,Z
 Z flips between OVERVIEW and DECISION.,Z flips between OVERVIEW and DECISION.
 Zoom out to the whole City Grid.,Zoom out to the whole City Grid.
 [ADJUSTER],[ADJUSTER]
@@ -4954,6 +4963,7 @@ abandon the campaign [hold A],abandon the campaign [hold A]
 abandoned,abandoned
 active,active
 ahead,ahead
+all placed,all placed
 an Elite fight,an Elite fight
 an Event,an Event
 an extra Firmware socket (capacity),an extra Firmware socket (capacity)
@@ -5129,7 +5139,6 @@ not here; the run's end heals fully,not here; the run's end heals fully
 not in this fight,not in this fight
 not now,not now
 not over the max,not over the max
-not placed,not placed
 not yet,not yet
 nothing lands in 2 turns,nothing lands in 2 turns
 nothing yet,nothing yet
@@ -5236,6 +5245,8 @@ this pulls the city back from the line,this pulls the city back from the line
 threat,threat
 threat route,threat route
 threats route to it,threats route to it
+to NOT PLACED,to NOT PLACED
+to inventory,to inventory
 to the deck,to the deck
 toggle,toggle
 touches nothing,touches nothing
