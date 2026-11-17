@@ -76,6 +76,8 @@ SHOTS: list[tuple[str, str, str, list[str], list[str]]] = [
      [ref(*B107, "raid", "raid_b_setup_armory.png"), ref("raid_v3", "r3_shop.png")]),
     ("reward", "field_supply_weapon_held", "sc2", ["b_held", "b_held_replace_support"],
      [ref(*B107, "raid", "raid_b_setup_armory.png"), ref("raid_v3", "r3_shop.png")]),
+    ("reward", "field_supply_resupply", "sc2", ["d_resupply"],
+     [ref(*B107, "raid", "raid_b_setup_armory.png"), ref(*B107, "raid", "raid_d_site_falls.png")]),
     ("reward", "mainframe_shop", "g3", ["00_shop"], [ref("round33_shop", "shop_v3_layout.png")]),
     ("hq", "recruit", "sc1", ["01_recruit"], [ref(*B107, "hq_recruit.png")]),
     ("hq", "recruit_cant_afford", "sc1", ["02_recruit_cant_afford"], [ref(*B107, "hq_recruit.png")]),
