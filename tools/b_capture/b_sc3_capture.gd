@@ -132,10 +132,12 @@ func _run() -> void:
 					else:
 						if o.cards.size() > 1:
 							v.select_move("card:" + o.cards[1])
-						if o.imps.size() > 1:
-							v.select_move("imp:" + o.imps[1])
 						var names: Dictionary = {&"router": "01_router", &"elite": "02_elite", &"rack_mid": "05_rack_mid",
 							&"rack_final": "06_rack_final"}
+						if o.imps.size() > 1:
+							# SC5b: the programs page first (with the fore-edge FLIP tab), then the implant page
+							await _shot(String(names[k]) + "_programs")
+							v.select_move("imp:" + o.imps[1])
 						await _shot(names[k])
 			if _done():
 				lose = true

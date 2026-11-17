@@ -311,7 +311,8 @@ func refresh() -> void:
 	(view as BView).refresh(gs)
 	# SC2b (A-159 item 5): the raid view's HQ tape / Heat / credits chips are the plate's single bar, so the host's
 	# status text is not drawn there (it stays in the tree: it anchors the credit flights).
-	_status.self_modulate.a = 0.0 if view is BRaidView else 1.0
+	# SC4d: the city map draws its own Heat / HQ / credits rail (C3), so the host status text is hidden there too.
+	_status.self_modulate.a = 0.0 if (view is BRaidView or view.has_method("bottom_margin")) else 1.0
 	_refresh_log()
 
 

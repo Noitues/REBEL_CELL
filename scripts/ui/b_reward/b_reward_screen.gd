@@ -27,6 +27,8 @@ signal page_shown(kind: StringName)
 signal picks_sent(moves: PackedStringArray, rects: Dictionary)
 ## A view-found refusal (CONTINUE with nothing picked): the game shows it on the refusal line.
 signal refused(text: String)
+## A pick was selected on the page (the move id, e.g. `card:K`, and the picked control's global rect): art's peel starts here.
+signal pick_selected(move: String, rect: Rect2)
 
 const K_ROUTER := &"router"
 const K_ELITE := &"elite"
@@ -35,30 +37,49 @@ const K_RACK_FINAL := &"rack_final"
 const K_TERMINAL := &"terminal"
 const K_LOST := &"lost"
 
-## The frame at 1280 x 720 (the plates at 1920 x 1080 scaled by 2/3; the page sits under BGame's top bar).
+## The frame at 1280 x 720 (the frames at 1920 x 1080 scaled by 2/3; the notebook is full bleed under the HUD).
 const REF_W := 1280.0
-const TAPE := Rect2(12, 8, 500, 50)
-const CRUMB := Rect2(528, 14, 720, 34)
-const STICKER_AT := Vector2(32, 66)
+const REF_H := 720.0
+const TAPE := Rect2(12, 8, 690, 50)
+const CRUMB := Rect2(712, 20, 554, 28)
 ## A-155: one over-cap segment chip (px) and the most chips drawn before "+n".
 const OVER_CHIP := Vector2(22, 18)
 const OVER_CHIPS_MAX := 6
-const CARD_PANEL := Rect2(100, 156, 690, 350)
-const CARD_SIZE := Vector2(200, 270)
-const CARD_GAP := 22.0
-const MINI_SIZE := Vector2(120, 92)
-const RIGHT := Rect2(814, 150, 452, 450)
-const IMP_H := 84.0
-const DECK := Rect2(16, 600, 150, 70)
-const CONFIRM_AT := Vector2(1040, 608)
-const CONFIRM_SIZE := Vector2(220, 56)
-const TERM_Y := 206.0
-const TERM_H := 370.0
-const TERM_W := 390.0
-const TERM_GAP := 20.0
+## The right page's program stickers: the box (the fight hand's is 152 x 92), the column width, the stickers' top, the
+## column height and where the hover-only Partners line sits in a column.
+const STICKER_SIZE := Vector2(168, 124)
+const COL_W := 170.0
+const STICKER_Y := 190.0
+const COL_H := 330.0
+const PARTNERS_Y := 292.0
+const MINI_SIZE := Vector2(76, 60)
+## The implant page: the chip box and its top; the fore-edge tab's chip and row step.
+const IMP_Y := 180.0
+const IMP_CHIP := 150.0
+const TAB_CHIP := 48.0
+const TAB_ROW := 84.0
+## The left page: the loot log's y, the deck pocket (and its tabs), the checklist top and its row step.
+const LOG_Y := 118.0
+const POCKET := Rect2(97, 190, 260, 160)
+const POCKET_TABS := 6
+const POCKET_TAB_H := 28.0
+const CHECK_Y := 372.0
+const CHECK_STEP := 28.0
+## The confirm control at the book's foot right (with its [SPACE] hint under it).
+const CONFIRM_AT := Vector2(1046, 640)
+const CONFIRM_SIZE := Vector2(212, 56)
+## TERMINAL: the choices' top and height, the number circle, the implant chip and the heart (px).
+const TERM_Y := 180.0
+const TERM_H := 400.0
+const TERM_NUM := 26.0
+const TERM_CHIP := 96.0
+const TERM_HEART := 84.0
 const HP_BLOCKS := 10
 const STICKER_TILT := -2.0
-const HEAT_TILT := -4.0
+## The right page ids.
+const P_CARDS := &"cards"
+const P_IMPS := &"imps"
+const P_UNIQ := &"uniq"
 
 ## The picks selected on the page (view state): card key or "skip" ("" = none), implant id or "skip", unique key or
 ## "skip", the TERMINAL choice (`heal` / `implant` / `upgrade2`).
@@ -71,6 +92,14 @@ var buttons: Dictionary = {}
 ## The page's item controls: pick id (`card:K`, `imp:ID`, `uniq:K`, `heal` ...) -> Control.
 var items: Dictionary = {}
 var _page: Control = null
+## The two pages as separate containers (children in frame px). HOOK (art's NotebookBook, not merged yet): re-parent
+## these under `left_page` / `right_page`; the stamp sits in `StampSlot` (HandStamp), the deck in `Deck` (DeckPocket:
+## count in the `count` meta), the single halo goes on `halo_target()` (AcidHalo.frame_on), and `pick_selected` is the
+## pick -> land moment (StickerPeel.start(sticker, pocket)).
+var _left: Control = null
+var _right: Control = null
+## The right page shown (P_*; "" = the first).
+var _pix: StringName = &""
 var _anchors: Dictionary = {}
 var _printout: BLossPrintout = null
 var _offer: StreetOfferState = null
@@ -169,13 +198,28 @@ func select_move(m: String) -> bool:
 	var b: String = m.get_slice(":", 1) if m.contains(":") else ""
 	match a:
 		"card": sel_card = b
-		"imp": sel_imp = b
-		"uniq": sel_uq = b
+		"imp":
+			sel_imp = b
+			_pix = P_IMPS if b != "skip" else _pix
+		"uniq":
+			sel_uq = b
+			_pix = P_UNIQ if b != "skip" else _pix
 		"heal", "implant", "upgrade2": sel_term = a
 		"continue": pass
 		_: return false
 	_rebuild()
+	var ctl: Control = items.get(m) as Control
+	if m != "continue" and not m.ends_with(":skip") and ctl != null and ctl.is_inside_tree():
+		pick_selected.emit(m, ctl.get_global_rect())
 	return true
+
+
+## HOOK (art's AcidHalo.frame_on): the control the single halo frames now (the selected pick), null when none.
+func halo_target() -> Control:
+	for m in pending_moves():
+		if not m.ends_with(":skip") and items.has(m):
+			return items[m] as Control
+	return null
 
 
 ## The moves CONTINUE sends now, in the session's order (the picks still open and selected).
@@ -240,6 +284,7 @@ func _rebuild() -> void:
 		sel_imp = ""
 		sel_uq = ""
 		sel_term = ""
+		_pix = &""
 	if c.offer == null:
 		return
 	var scrim := GlassScrim.full_screen()
@@ -256,13 +301,25 @@ func _rebuild() -> void:
 	if k == K_LOST:
 		_build_lost()
 	else:
+		_page.add_child(BNotebookLook.book())
+		_left = Control.new()
+		_left.name = "LeftPage"
+		_left.size = Vector2(REF_W, REF_H)
+		_left.position = Vector2(0, BNotebookLook.SHIFT)
+		_left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_page.add_child(_left)
+		_right = Control.new()
+		_right.name = "RightPage"
+		_right.size = Vector2(REF_W, REF_H)
+		_right.position = Vector2(0, BNotebookLook.SHIFT)
+		_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_page.add_child(_right)
 		_build_tape()
 		_build_crumb(k)
 		if k == K_TERMINAL:
 			_build_terminal()
 		else:
 			_build_reward(k)
-		_build_deck()
 	_build_confirm(k)
 	if is_visible_in_tree():
 		_announce.call_deferred()
@@ -275,7 +332,8 @@ func _announce() -> void:
 	page_shown.emit(kind())
 
 
-# ---------------------------------------------------------------- the frame
+
+# ---------------------------------------------------------------- the frame (the run HUD, the crumb, the book)
 
 func _runner() -> BOperativeState:
 	var c: BCampaignState = gs.c
@@ -286,16 +344,30 @@ func _runner() -> BOperativeState:
 	return gs.ss.runner()
 
 
+## The Heat the street end will add and its reason ([amount, caption]): a rack's claim, or the fight's strength.
+func _pending_heat(k: StringName) -> Array:
+	var c: BCampaignState = gs.c
+	if k == K_TERMINAL:
+		return [0, ""]
+	if k == K_RACK_FINAL:
+		var site: Dictionary = c.site(String(c.district.get("site", "")))
+		if not site.is_empty():
+			return [gs.clear_heat(site), tr("the claim's Heat")]
+		return [0, ""]
+	return [int(c.last.get("heat", 0)), tr("elite-strength fight")]
+
+
 func _build_tape() -> void:
 	var c: BCampaignState = gs.c
 	var s: StreetState = c.street
 	var op: BOperativeState = _runner()
+	var k: StringName = kind()
 	var tape := Panel.new()
 	tape.name = "HudTape"
 	tape.position = TAPE.position
 	tape.size = TAPE.size
 	tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tape.add_theme_stylebox_override("panel", BRewardLook.box(BHqLook.GLASS, BHqLook.cyan(), 2.0, 2))
+	tape.add_theme_stylebox_override("panel", BRewardLook.box(BHqLook.GLASS, BHqLook.cyan(), 2.0, 24))
 	_page.add_child(tape)
 	var bust_size := Vector2(TAPE.size.y - 8.0, TAPE.size.y - 8.0)
 	if op != null:
@@ -322,73 +394,54 @@ func _build_tape() -> void:
 	hl.position = Vector2(x, 10)
 	tape.add_child(hl)
 	x += hl.get_minimum_size().x + UiTheme.SP_M
-	var banks: bool = kind() in [K_RACK_MID, K_RACK_FINAL]
+	var banks: bool = k in [K_RACK_MID, K_RACK_FINAL]
 	var cr := BRewardLook.text(tr("%d cr") % s.unb_credits, Palette.display(), UiTheme.font_px(UiTheme.TITLE), BRewardLook.LIME)
 	cr.name = "Credits"
 	cr.position = Vector2(x, 4)
 	tape.add_child(cr)
 	_anchors["credits"] = cr
-	# critic reward r1 (reward_09): the banking word under the credits, so HEAT keeps its room in the tape
-	var tag := BRewardLook.text(tr("banks here") if banks else tr("unbanked"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
+	var tag := BRewardLook.text(tr("BANKED") if banks else tr("UNBANKED"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
 		BRewardLook.LIME if banks else BRewardLook.AMBER)
-	tag.position = Vector2(x, TAPE.size.y - UiTheme.font_px(UiTheme.CAPTION) - UiTheme.SP_S)
+	tag.position = Vector2(x, 31)
 	tape.add_child(tag)
 	x += maxf(cr.get_minimum_size().x, tag.get_minimum_size().x) + UiTheme.SP_M
-	var ht := BRewardLook.text(tr("HEAT %d") % c.heat, Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.HEAT_FLAGGED)
+	var pend: Array = _pending_heat(k)
+	var ht_l := BRewardLook.text(tr("HEAT"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
+	ht_l.position = Vector2(x, 16)
+	tape.add_child(ht_l)
+	x += ht_l.get_minimum_size().x + UiTheme.SP_S
+	var amount: int = int(pend[0])
+	var ht := BRewardLook.text(("%d > %d" % [c.heat, c.heat + amount]) if amount != 0 else str(c.heat), Palette.display(),
+		UiTheme.font_px(UiTheme.TITLE), Palette.HEAT_FLAGGED)
 	ht.name = "Heat"
-	# critic reward r1 (reward_09): HEAT keeps inside the tape, right-aligned at its end
-	ht.position = Vector2(x, 10)
-	ht.size = Vector2(maxf(ht.get_minimum_size().x, TAPE.size.x - x - UiTheme.SP_M), ht.get_minimum_size().y)
-	ht.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ht.position = Vector2(x, 4)
 	tape.add_child(ht)
 	_anchors["heat"] = ht
+	if amount != 0:
+		var why := BRewardLook.text("%s  -  %s" % [tr("pending"), String(pend[1])], Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
+			Palette.TEXT_MID)
+		why.name = "HeatWhy"
+		why.position = Vector2(x, 31)
+		tape.add_child(why)
 
 
 func _build_crumb(k: StringName) -> void:
 	var s: StreetState = gs.c.street
 	var n: StreetNodeState = s.node(s.cur) if s.cur >= 0 else null
-	var head: String = tr("TERMINAL") if k == K_TERMINAL else tr("REWARD")
-	var t: String = "%s  //  %s  T%d" % [head, s.name.to_upper(), s.d_st]
+	var t: String = "%s  //  T%d" % [s.name.to_upper(), s.d_st]
 	if n != null and k == K_TERMINAL:
-		t += "  //  " + (tr("LAYER %d OF %d") % [n.layer, s.depth]) + "  " + tr("no fight")
+		t += "  //  " + BWords.node_word(n.type) + "  " + (tr("LAYER %d OF %d") % [n.layer, s.depth])
 	elif n != null:
 		t += "  //  " + (tr("%s  LAYER %d OF %d") % [BWords.node_word(n.type), n.layer, s.depth])
-	var p: PanelContainer = BRewardLook.tag_box(t, Palette.mono(), UiTheme.font_px(UiTheme.BODY), BHqLook.cyan(), BHqLook.GLASS)
-	p.name = "Crumb"
-	p.position = CRUMB.position
-	_page.add_child(p)
+	var l := BRewardLook.text(t, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
+	l.name = "Crumb"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.position = CRUMB.position
+	l.size = CRUMB.size
+	_page.add_child(l)
 
 
-func _build_deck() -> void:
-	var op: BOperativeState = _runner()
-	var n: int = op.deck.size() if op != null else 0
-	var p := Panel.new()
-	p.name = "Deck"
-	p.position = DECK.position
-	p.size = DECK.size
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_theme_stylebox_override("panel", BRewardLook.box(BHqLook.GLASS, BRewardLook.PINK, 2.0, 2))
-	_page.add_child(p)
-	_anchors["deck"] = p
-	var cap := BRewardLook.text(tr("DECK"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BRewardLook.PINK)
-	cap.position = Vector2(UiTheme.SP_S, UiTheme.SP_S)
-	p.add_child(cap)
-	var num := BRewardLook.text(str(n), Palette.display(), UiTheme.font_px(UiTheme.DISPLAY), Palette.TEXT_HI)
-	num.position = Vector2(DECK.size.x - num.get_minimum_size().x - UiTheme.SP_S, 2)
-	p.add_child(num)
-	var adds: int = 0
-	for m in pending_moves():
-		if (m.begins_with("card:") or m.begins_with("uniq:")) and not m.ends_with(":skip"):
-			adds += 1
-	if adds > 0:
-		var pen := BRewardLook.text(tr("+%d = %d") % [adds, n + adds], Palette.pencil(), UiTheme.font_px(UiTheme.TITLE),
-			Palette.PENCIL_PLAN)
-		pen.name = "DeckPencil"
-		pen.position = DECK.position + Vector2(UiTheme.SP_S, -UiTheme.font_px(UiTheme.TITLE) - UiTheme.SP_S)
-		_page.add_child(pen)
-
-
-## The big plate button (CONTINUE / TAKE IT / GRID VIEW) with its SPACE key chip.
+## The big plate button (CONTINUE / TAKE IT / GRID VIEW) with its [SPACE] key hint.
 func _build_confirm(k: StringName) -> void:
 	var word: String = tr("CONTINUE")
 	var ink: Color = BRewardLook.PINK
@@ -400,7 +453,7 @@ func _build_confirm(k: StringName) -> void:
 	var b := Button.new()
 	b.name = "Confirm"
 	b.text = word
-	b.position = CONFIRM_AT
+	b.position = CONFIRM_AT + Vector2(0, BNotebookLook.SHIFT)
 	b.size = CONFIRM_SIZE
 	if k == K_LOST and _printout != null:
 		b.position = Vector2(_printout.position.x + (_printout.size.x - CONFIRM_SIZE.x) * 0.5, _printout.position.y +
@@ -424,223 +477,165 @@ func _build_confirm(k: StringName) -> void:
 		buttons[m] = b
 	_page.add_child(b)
 	_confirm = b
-	var key := BRewardLook.text(tr("SPACE"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan())
-	key.position = b.position + Vector2((CONFIRM_SIZE.x - key.get_minimum_size().x) * 0.5, CONFIRM_SIZE.y + 2.0)
+	var key := BRewardLook.text("[%s]" % tr("SPACE"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan())
+	key.name = "SpaceHint"
+	key.position = b.position + Vector2((b.size.x - key.get_minimum_size().x) * 0.5, b.size.y + 2.0)
 	_page.add_child(key)
-	if b.disabled:
-		var hint := BRewardLook.text(tr("pick one, or SKIP"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
+	if b.disabled and k != K_LOST:
+		var hint := BRewardLook.text(tr("pick one, or SKIP") if k != K_TERMINAL else tr("pick one"), Palette.mono(),
+			UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
 		hint.name = "ConfirmHint"
 		hint.position = b.position + Vector2(0, -UiTheme.font_px(UiTheme.CAPTION) - UiTheme.SP_S)
 		_page.add_child(hint)
 
 
-# ---------------------------------------------------------------- won rooms
+# ---------------------------------------------------------------- the left page: the loot log
 
-func _build_reward(k: StringName) -> void:
+func _build_left(k: StringName) -> void:
 	var c: BCampaignState = gs.c
-	var o: StreetOfferState = c.offer
-	var word: String = tr("ROUTER CLEARED")
-	match k:
-		K_ELITE: word = tr("ELITE DOWN")
-		K_RACK_MID: word = tr("RACK TAKEN")
-		K_RACK_FINAL: word = tr("SITE CLAIMED")
-	var st: Control = BRewardLook.result_sticker(word, BRewardLook.LIME, UiTheme.font_px(UiTheme.DISPLAY), STICKER_TILT)
-	st.position = STICKER_AT
-	_page.add_child(st)
-	var heat: int = 0
-	var heat_note: String = ""
-	if k == K_RACK_FINAL:
-		var site: Dictionary = c.site(String(c.district.get("site", "")))
-		if not site.is_empty():
-			heat = gs.clear_heat(site)
-			heat_note = tr("the claim's Heat")
-	else:
-		heat = int(c.last.get("heat", 0))
-		heat_note = tr("elite-strength fight")
-	if heat != 0:
-		var hs: Control = BRewardLook.paper_sticker(tr("HEAT %s") % TextDb.signed(heat), Palette.NOTE_PAPER, Palette.HEAT_FLAGGED,
-			heat_note, HEAT_TILT)
-		hs.name = "HeatSticker"
-		hs.position = Vector2(STICKER_AT.x + st.size.x + UiTheme.SP_L, STICKER_AT.y + UiTheme.SP_S)
-		_page.add_child(hs)
-	if not o.card_taken:
-		_build_card_pick(o)
-	else:
-		var done := BRewardLook.text(tr("card pick settled"), Palette.mono(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
-		done.position = CARD_PANEL.position + Vector2(UiTheme.SP_M, UiTheme.SP_M)
-		_page.add_child(done)
-	var y: float = RIGHT.position.y
-	if not o.imps.is_empty() and not o.imp_taken:
-		y = _build_imp_pick(o, y) + UiTheme.SP_S
+	var s: StreetState = c.street
+	var n: StreetNodeState = s.node(s.cur) if s != null and s.cur >= 0 else null
+	var log_l: Label = BNotebookLook.small(tr("loot log"), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
+	log_l.name = "LootLog"
+	log_l.position = Vector2(BNotebookLook.LEFT_X, LOG_Y)
+	_left.add_child(log_l)
+	if n != null:
+		var at: Label = BNotebookLook.small(tr("- node %d, %s") % [n.layer, BWords.node_word(n.type).to_lower()], UiTheme.font_px(UiTheme.BODY))
+		at.position = log_l.position + Vector2(log_l.get_minimum_size().x + UiTheme.SP_S, 4.0)
+		_left.add_child(at)
+	_build_pocket(k)
+	var y: float = _build_checklist(k, CHECK_Y)
 	if k == K_ROUTER or k == K_ELITE:
 		y = _build_over_cap(y)
-	if k == K_RACK_MID or k == K_RACK_FINAL:
-		y = _build_bank(y) + UiTheme.SP_S
-	if k == K_RACK_MID:
-		y = _build_rack_heal(y) + UiTheme.SP_S
-	if not o.uq.is_empty() and not bool(o.uq["done"]):
-		_build_unique(o, y)
+	elif k == K_RACK_MID or k == K_RACK_FINAL:
+		y = _build_bank(y)
+		if k == K_RACK_MID:
+			_build_rack_heal(y)
+	elif k == K_TERMINAL:
+		var dp: Label = BNotebookLook.label(tr("DISPATCH  //  a %s maintenance port, still logged in. take one thing and go.") % c.corp,
+			BNotebookLook.body(), UiTheme.font_px(UiTheme.BODY), Palette.INK, true)
+		dp.name = "Dispatch"
+		dp.position = Vector2(BNotebookLook.LEFT_X, y + UiTheme.SP_S)
+		dp.size = Vector2(BNotebookLook.LEFT_W, 0)
+		_left.add_child(dp)
 
 
-func _build_card_pick(o: StreetOfferState) -> void:
-	var note: String = tr("skip = keep the deck as it is")
-	if o.power_pick:
-		note = tr("POWER cards")
-	elif o.rich:
-		note = tr("a POWER card can appear")
-	var head: String = tr("CARD  .  PICK 1 OF %d  .  %s") % [o.cards.size(), tr("elite pool") if o.rich else tr("to the deck")]
-	var p: Panel = BRewardLook.glass_panel(CARD_PANEL, head, note)
-	p.name = "CardPick"
-	_page.add_child(p)
-	var n: int = o.cards.size()
-	var w: float = n * CARD_SIZE.x + maxi(0, n - 1) * CARD_GAP
-	var x: float = CARD_PANEL.position.x + (CARD_PANEL.size.x - w) * 0.5
-	var y: float = CARD_PANEL.position.y + 52.0
-	for key in o.cards:
-		var card := BRewardCard.new().setup(key, 0, gs.K.card(key), CARD_SIZE)
-		card.name = "Card_" + key
-		card.position = Vector2(x, y)
-		card.set_selected(sel_card == key)
-		var kk: String = key
-		card.pressed.connect(func() -> void: select_move("card:" + kk))
-		_page.add_child(card)
-		items["card:" + key] = card
-		x += CARD_SIZE.x + CARD_GAP
-	var skip: Button = _plate_button(tr("SKIP"), sel_card == "skip", Vector2(CARD_PANEL.get_center().x - 60.0,
-		CARD_PANEL.end.y + UiTheme.SP_S))
-	skip.name = "Skip_card"
-	skip.pressed.connect(func() -> void: select_move("card:skip"))
-	items["card:skip"] = skip
-	if not o.power_pick:
-		var pr: int = PriceRules.reroll_price(o.rerolls, gs.K)
-		var why: String = "" if gs.c.purse() >= pr else BWords.why({"ok": false, "why": StreetSession.WHY_CREDITS, "price": pr,
-			"have": gs.c.purse()})
-		var rr := Button.new()
-		rr.name = "Move_reroll"
-		rr.text = tr("REROLL  %d cr") % pr
-		rr.set_meta("move", "reroll")
-		rr.position = Vector2(skip.position.x + skip.size.x + UiTheme.SP_M, skip.position.y + 8.0)
-		rr.disabled = why != ""
-		rr.tooltip_text = why
-		rr.add_theme_font_override("font", Palette.mono())
-		rr.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
-		rr.pressed.connect(func() -> void: intent.emit("reroll"))
-		_page.add_child(rr)
-		buttons["reroll"] = rr
+## The deck as a kraft pocket: "13 + 1 = 14" (the picked cards counted); the terminal's "16 cards" and its upgrade chip.
+func _build_pocket(k: StringName) -> void:
+	var op: BOperativeState = _runner()
+	var n: int = op.deck.size() if op != null else 0
+	var o: StreetOfferState = gs.c.offer
+	var p := Control.new()
+	p.name = "Deck"
+	p.position = POCKET.position
+	p.size = POCKET.size
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.draw.connect(func() -> void:
+		var tab_w: float = POCKET.size.x / float(POCKET_TABS) - UiTheme.SP_XS
+		for i in POCKET_TABS:
+			var tr_ := Rect2(Vector2(i * (tab_w + UiTheme.SP_XS), -POCKET_TAB_H), Vector2(tab_w, POCKET_TAB_H + 2.0))
+			p.draw_rect(tr_, Palette.PAPER_ALT)
+			p.draw_rect(tr_, Color(Palette.INK, 0.25), false, 1.0)
+		p.draw_rect(Rect2(Vector2(4, 5), p.size), Color(Palette.SHADOW, 0.3))
+		p.draw_rect(Rect2(Vector2.ZERO, p.size), Palette.KRAFT)
+		p.draw_rect(Rect2(Vector2.ZERO, p.size), Palette.KRAFT_FIBRE, false, 2.0))
+	_left.add_child(p)
+	_anchors["deck"] = p
+	p.set_meta("count", n)  # HOOK: art's DeckPocket (set_count / mouth / pulse) takes this node and count
+	var ink: Color = Palette.KRAFT_INK
+	var cap: Label = BNotebookLook.word(tr("DECK"), UiTheme.font_px(UiTheme.TITLE), ink)
+	cap.position = Vector2(UiTheme.SP_M, UiTheme.SP_M)
+	p.add_child(cap)
+	var under := ColorRect.new()
+	under.color = ink
+	under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	under.position = Vector2(UiTheme.SP_M, UiTheme.SP_M + cap.get_minimum_size().y)
+	under.size = Vector2(cap.get_minimum_size().x, 2)
+	p.add_child(under)
+	var names := PackedStringArray()
+	var adds: int = 0
+	for m in pending_moves():
+		if (m.begins_with("card:") or m.begins_with("uniq:")) and not m.ends_with(":skip"):
+			adds += 1
+			names.append(tr("+%d %s") % [1, _card_word(m.get_slice(":", 1))])
+	var line := Control.new()
+	line.position = Vector2(UiTheme.SP_M, 56)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hpx: int = UiTheme.font_px(UiTheme.HEADING)
+	if k == K_TERMINAL or adds == 0:
+		line.name = "DeckCount"
+		line.add_child(BNotebookLook.word(tr("%d CARDS") % n, hpx, ink))
+	else:
+		line.name = "DeckPencil"
+		var eq := HBoxContainer.new()
+		eq.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		eq.add_theme_constant_override("separation", 0)
+		eq.add_child(BNotebookLook.word("%d + %d = " % [n, adds], hpx, ink))
+		eq.add_child(BNotebookLook.word(str(n + adds), hpx, Palette.KRAFT_RED))
+		line.add_child(eq)
+	p.add_child(line)
+	var chip_text: String = ""
+	if k == K_TERMINAL and sel_term == "upgrade2" and o != null:
+		chip_text = tr("%d CARDS UPGRADED") % o.ups.size()
+	elif not names.is_empty():
+		chip_text = "  ".join(names)
+	if chip_text != "":
+		var chip := Panel.new()
+		chip.name = "DeckChip"
+		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var t: Label = BNotebookLook.word(chip_text, UiTheme.font_px(UiTheme.BODY), Palette.INK)
+		chip.position = Vector2(UiTheme.SP_M, 56 + hpx + UiTheme.SP_M + 6.0)
+		chip.size = t.get_minimum_size() + Vector2(UiTheme.SP_S * 2.0, UiTheme.SP_XS)
+		chip.add_theme_stylebox_override("panel", BRewardLook.box(BRewardLook.LIME, Color(Palette.INK, 0.0), 0.0, 2))
+		t.position = Vector2(UiTheme.SP_S, 2.0)
+		chip.add_child(t)
+		p.add_child(chip)
 
 
-## A small selectable plate (SKIP): a dark vinyl sticker with a lime keyline when selected.
-func _plate_button(word: String, on: bool, at: Vector2) -> Button:
-	var b := Button.new()
-	b.text = word
-	b.position = at
-	b.custom_minimum_size = Vector2(120, 44)
-	b.add_theme_font_override("font", Palette.display())
-	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.TITLE))
-	b.add_theme_color_override("font_color", BRewardLook.LIME if on else Palette.TEXT_HI)
-	b.add_theme_stylebox_override("normal", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME if on else BRewardLook.DIE_CUT,
-		BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("hover", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("pressed", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	_page.add_child(b)
-	b.size = b.get_combined_minimum_size()
-	return b
+func _card_word(key: String) -> String:
+	var d: BCardData = gs.K.card(key)
+	return TextDb.t(d, "display_name") if d != null else key
 
 
-func _build_imp_pick(o: StreetOfferState, y: float) -> float:
-	var h: float = 52.0 + o.imps.size() * (IMP_H + UiTheme.SP_S)
-	var p: Panel = BRewardLook.glass_panel(Rect2(RIGHT.position.x, y, RIGHT.size.x, h), tr("IMPLANT  .  PICK 1 OF %d") % o.imps.size())
-	p.name = "ImplantPick"
-	_page.add_child(p)
-	var ty: float = y + 44.0
-	for id in o.imps:
-		var t: Button = _implant_tile(id, Vector2(RIGHT.size.x - UiTheme.SP_M * 2.0 - 70.0, IMP_H), sel_imp == id)
-		t.position = Vector2(RIGHT.position.x + UiTheme.SP_M, ty)
-		var ii: String = id
-		t.pressed.connect(func() -> void: select_move("imp:" + ii))
-		items["imp:" + id] = t
-		ty += IMP_H + UiTheme.SP_S
-	var skip := Button.new()
-	skip.name = "Skip_imp"
-	skip.text = tr("SKIP")
-	skip.toggle_mode = true
-	skip.button_pressed = sel_imp == "skip"
-	skip.add_theme_font_override("font", Palette.display())
-	skip.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
-	skip.add_theme_color_override("font_color", BRewardLook.LIME if sel_imp == "skip" else Palette.TEXT_HI)
-	skip.add_theme_stylebox_override("normal", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME if sel_imp == "skip" else BRewardLook.DIE_CUT,
-		2.0, 6))
-	skip.add_theme_stylebox_override("pressed", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME, 2.0, 6))
-	skip.add_theme_stylebox_override("hover", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME, 2.0, 6))
-	skip.position = Vector2(RIGHT.end.x - UiTheme.SP_M - 62.0, y + 44.0)
-	skip.size = Vector2(62, 36)
-	skip.pressed.connect(func() -> void: select_move("imp:skip"))
-	_page.add_child(skip)
-	items["imp:skip"] = skip
-	return y + h
+## THIS PAGE: the checklist of what the page asks (rows tick as picks are made). Returns the y under it.
+func _build_checklist(k: StringName, y0: float) -> float:
+	var o: StreetOfferState = gs.c.offer
+	var s: StreetState = gs.c.street
+	_left.add_child(BNotebookLook.section(tr("THIS PAGE"), Vector2(BNotebookLook.LEFT_X, y0)))
+	var y: float = y0 + 36.0
+	var rows: Array[Array] = []  # [text, suffix, ticked]
+	if k == K_TERMINAL:
+		var imp_name: String = implant_name(o.imp) if o.imp != "" else tr("none")
+		rows.append([tr("implant: %s") % imp_name, "", sel_term == "implant"])
+		rows.append([tr("upgrade %d cards") % o.ups.size(), tr("<- selected") if sel_term == "upgrade2" else "", sel_term == "upgrade2"])
+		if s.hp < s.max_hp:
+			rows.append([tr("restore: +%d run health") % gs.K.lv("termHeal"), "", sel_term == "heal"])
+		rows.append([tr("no fight: no Heat, no over-cap"), "", true])
+	else:
+		var sfx: String = ""
+		if not o.card_taken and not o.power_pick:
+			sfx = tr("or skip / reroll %d cr") % PriceRules.reroll_price(o.rerolls, gs.K)
+		elif not o.card_taken:
+			sfx = tr("or skip")
+		rows.append([tr("peel 1 program"), sfx, o.card_taken or sel_card != ""])
+		if not o.imps.is_empty() and not o.imp_taken:
+			rows.append([tr("take 1 implant"), tr("next page"), sel_imp != ""])
+		if not o.uq.is_empty() and not bool(o.uq["done"]):
+			rows.append([tr("take 1 unique card"), tr("next page"), sel_uq != ""])
+		if k == K_ROUTER or k == K_ELITE:
+			var rec: Dictionary = gs.c.last
+			if int(rec.get("over", 0)) > 0 or int(rec.get("credFast", 0)) > 0:
+				rows.append([tr("over-cap credits logged"), "", true])
+		else:
+			rows.append([tr("credits + raid assets banked"), "", true])
+	for r in rows:
+		_left.add_child(BNotebookLook.check_row(String(r[0]), String(r[1]), bool(r[2]), Vector2(BNotebookLook.LEFT_X, y)))
+		y += CHECK_STEP
+	return y + UiTheme.SP_S
 
 
-## An implant tile (B-107: a die-cut chip tile labelled IMPLANT, its name, its effect text and pool rarity from content).
-func _implant_tile(id: String, sz: Vector2, on: bool) -> Button:
-	var d: BImplantData = gs.K.implants.get(id) as BImplantData
-	var b := Button.new()
-	b.name = "Implant_" + id
-	b.flat = true
-	b.size = sz
-	b.custom_minimum_size = sz
-	b.tooltip_text = TextDb.t(d, "text") if d != null else id
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	var hot: Array = [false]
-	var face := Control.new()
-	face.size = sz
-	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	face.draw.connect(func() -> void:
-		var lit: bool = on or hot[0]
-		if lit:
-			BRewardLook.draw_glow(face, Rect2(Vector2.ZERO, sz))
-		face.draw_style_box(BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME if lit else BRewardLook.DIE_CUT, 3.0, BRewardLook.CORNER_PX),
-			Rect2(Vector2.ZERO, sz))
-		var cr := Rect2(Vector2(8, 6), Vector2(sz.y - 26.0, sz.y - 26.0))
-		var letter: String = (d.build.substr(0, 1) if d != null and d.build != "" else "I")
-		BRewardLook.draw_chip(face, cr, BRewardLook.rarity_color(d.rarity if d != null else "common"), letter))
-	b.add_child(face)
-	b.mouse_entered.connect(func() -> void:
-		hot[0] = true
-		face.queue_redraw())
-	b.mouse_exited.connect(func() -> void:
-		hot[0] = false
-		face.queue_redraw())
-	var cap := BRewardLook.text(tr("IMPLANT"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BRewardLook.LIME)
-	cap.position = Vector2(8, sz.y - 18.0)
-	b.add_child(cap)
-	var x0: float = sz.y - 6.0
-	var nm := BRewardLook.text(implant_name(id), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
-	var plate := Panel.new()
-	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	plate.position = Vector2(x0, 6)
-	plate.size = nm.get_minimum_size() + Vector2(UiTheme.SP_S * 2.0, 0)
-	plate.add_theme_stylebox_override("panel", BRewardLook.box(BRewardLook.DIE_CUT, BRewardLook.DIE_CUT, 0.0, 2))
-	nm.position = Vector2(UiTheme.SP_S, 0)
-	plate.add_child(nm)
-	b.add_child(plate)
-	var rar := BRewardLook.text((d.rarity if d != null else "").to_upper(), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
-		BRewardLook.rarity_color(d.rarity if d != null else "common"))
-	rar.position = Vector2(plate.position.x + plate.size.x + UiTheme.SP_S, 10)
-	b.add_child(rar)
-	var tx := BRewardLook.text(TextDb.t(d, "text") if d != null else id, Palette.body(), UiTheme.font_px(UiTheme.CAPTION),
-		Palette.TEXT_HI, true)
-	tx.position = Vector2(x0, plate.size.y + 8.0)
-	tx.size = Vector2(sz.x - x0 - UiTheme.SP_S, sz.y - plate.size.y - 12.0)
-	tx.clip_text = true
-	tx.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	b.add_child(tx)
-	_page.add_child(b)
-	return b
-
-
-## ROUTER / ELITE: OVER CAP > CREDITS (held segments over the raid-asset cap pay credits; hidden when none) and a fast
-## win's credits, from the fight's record.
+## ROUTER / ELITE: OVER CAP > CREDITS as the ledger "3 x 2 cr = +6 cr" (hidden when no segment is over the cap and no fast
+## win), the unbanked stamp. Returns the y under it.
 func _build_over_cap(y: float) -> float:
 	var rec: Dictionary = gs.c.last
 	var over: int = int(rec.get("over", 0))
@@ -648,46 +643,53 @@ func _build_over_cap(y: float) -> float:
 	var fast: int = int(rec.get("credFast", 0))
 	if over <= 0 and fast <= 0:
 		return y
-	var chips_h: float = OVER_CHIP.y + UiTheme.SP_S if over > 0 else 0.0
-	var h: float = 132.0 + chips_h
-	var p: Panel = BRewardLook.glass_panel(Rect2(RIGHT.position.x, y, RIGHT.size.x, h), tr("OVER CAP  >  CREDITS"), "",
-		BRewardLook.AMBER)
+	var p := Control.new()
 	p.name = "OverCap"
-	_page.add_child(p)
-	if over > 0:
-		p.add_child(_over_chips(over, Vector2(UiTheme.SP_M, 44)))
-	var lines: PackedStringArray = []
-	if over > 0:
-		lines.append(tr("%d held segments over the raid-asset cap (the cap is per asset type)") % over)
-		lines.append(tr("+%d cr   (%d cr per segment, max %d per fight)") % [cred, gs.K.lv("creditsPerSeg"), gs.K.lv("creditsOverCap")])
-	if fast > 0:
-		lines.append(tr("+%d cr   fast win") % fast)
-	var t := BRewardLook.text("\n".join(lines), Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI, true)
-	t.position = Vector2(UiTheme.SP_M, 44 + chips_h)
-	t.size = Vector2(RIGHT.size.x - UiTheme.SP_M * 2.0, 80)
-	p.add_child(t)
-	var tag := BRewardLook.text(tr("unbanked until a rack"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BRewardLook.AMBER)
-	var tp := Panel.new()
-	tp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tp.position = Vector2(UiTheme.SP_M, h - 40.0)
-	tp.size = tag.get_minimum_size() + Vector2(UiTheme.SP_M * 2.0, 8)
-	tp.add_theme_stylebox_override("panel", BRewardLook.box(Color(BRewardLook.AMBER, 0.08), BRewardLook.AMBER, 2.0, 4))
-	tag.position = Vector2(UiTheme.SP_M, 4)
-	tp.add_child(tag)
-	p.add_child(tp)
+	p.position = Vector2(BNotebookLook.LEFT_X, y)
+	p.size = Vector2(BNotebookLook.LEFT_W, 110)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_left.add_child(p)
 	items["credits_over"] = p
-	return y + h + UiTheme.SP_S
+	var yy: float = 0.0
+	p.add_child(BNotebookLook.section(tr("OVER CAP  >  CREDITS"), Vector2.ZERO))
+	yy += 30.0
+	if over > 0:
+		var per: int = gs.K.lv("creditsPerSeg")
+		var chips: Control = _over_chips(over, Vector2(0, yy + 4.0))
+		p.add_child(chips)
+		var eq: Label = BNotebookLook.word(tr("%d x %d cr = +%d cr") % [over, per, cred], UiTheme.font_px(UiTheme.TITLE))
+		eq.name = "OverEq"
+		eq.position = Vector2(chips.size.x + UiTheme.SP_M, yy - 2.0)
+		p.add_child(eq)
+		yy += 30.0
+		var t: Label = BNotebookLook.label(tr("%d held segments over the raid-asset cap, max %d per fight.") % [over, gs.K.lv("creditsOverCap")],
+			BNotebookLook.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK, true)
+		t.position = Vector2(0, yy)
+		t.size = Vector2(BNotebookLook.LEFT_W, 0)
+		p.add_child(t)
+		yy += 32.0
+	if fast > 0:
+		var f: Label = BNotebookLook.label(tr("+%d cr   fast win") % fast, BNotebookLook.body(), UiTheme.font_px(UiTheme.BODY), Palette.INK)
+		f.position = Vector2(0, yy)
+		p.add_child(f)
+		yy += 22.0
+	var stamp: Control = BNotebookLook.stamp_oval(tr("unbanked until a rack").to_upper(), Palette.END_STAMP_RED, UiTheme.font_px(UiTheme.BODY), -2.0)
+	stamp.position = Vector2(0, yy + UiTheme.SP_XS)
+	p.add_child(stamp)
+	return y + yy + stamp.size.y + UiTheme.SP_M
 
 
-## A-155 (plate netrun_reward_a): the over-cap row, one amber segment chip per segment over the cap (at most
-## OVER_CHIPS_MAX drawn, then "+n"), an arrow, the credit coin.
+## A-155: the over-cap row, one amber segment chip per segment over the cap (at most OVER_CHIPS_MAX drawn, then "+n").
 func _over_chips(over: int, at: Vector2) -> Control:
 	var row := Control.new()
 	row.name = "OverChips"
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.position = at
 	var n: int = mini(over, OVER_CHIPS_MAX)
-	row.size = Vector2((OVER_CHIP.x + UiTheme.SP_XS) * n + OVER_CHIP.y * 3.0, OVER_CHIP.y)
+	var more: String = "+%d" % (over - n) if over > n else ""
+	var font: Font = BNotebookLook.marker()
+	var mw: float = font.get_string_size(more, HORIZONTAL_ALIGNMENT_LEFT, -1, int(OVER_CHIP.y)).x if more != "" else 0.0
+	row.size = Vector2((OVER_CHIP.x + UiTheme.SP_XS) * n + mw, OVER_CHIP.y)
 	row.draw.connect(func() -> void:
 		var x: float = 0.0
 		for i in n:
@@ -695,100 +697,418 @@ func _over_chips(over: int, at: Vector2) -> Control:
 			row.draw_rect(r, BRewardLook.AMBER)
 			row.draw_rect(r.grow(-OVER_CHIP.y * 0.25), Color(Palette.INK, 0.45), false, 1.5)
 			x += OVER_CHIP.x + UiTheme.SP_XS
-		var font: Font = Palette.display()
-		var cy: float = OVER_CHIP.y * 0.5
-		if over > n:
-			var more: String = "+%d" % (over - n)
-			row.draw_string(font, Vector2(x, cy + OVER_CHIP.y * 0.3), more, HORIZONTAL_ALIGNMENT_LEFT, -1, int(OVER_CHIP.y * 0.8), BRewardLook.AMBER)
-			x += font.get_string_size(more, HORIZONTAL_ALIGNMENT_LEFT, -1, int(OVER_CHIP.y * 0.8)).x + UiTheme.SP_XS
-		var ax: float = x + OVER_CHIP.y * 1.2
-		row.draw_line(Vector2(x + 2.0, cy), Vector2(ax, cy), Palette.TEXT_HI, 2.0)
-		row.draw_colored_polygon(PackedVector2Array([Vector2(ax, cy - 5.0), Vector2(ax + 8.0, cy), Vector2(ax, cy + 5.0)]), Palette.TEXT_HI)
-		var cc := Vector2(ax + 10.0 + OVER_CHIP.y * 0.5, cy)
-		row.draw_circle(cc, OVER_CHIP.y * 0.5, BRewardLook.AMBER)
-		var cpx: int = int(OVER_CHIP.y * 0.7)
-		var cw: float = font.get_string_size("$", HORIZONTAL_ALIGNMENT_LEFT, -1, cpx).x
-		row.draw_string(font, cc + Vector2(-cw * 0.5, cpx * 0.36), "$", HORIZONTAL_ALIGNMENT_LEFT, -1, cpx, Palette.INK))
+		if more != "":
+			row.draw_string(font, Vector2(x, OVER_CHIP.y), more, HORIZONTAL_ALIGNMENT_LEFT, -1, int(OVER_CHIP.y), Palette.INK))
 	return row
 
 
-## SERVER RACK: the bank (the unbanked credits become the cell's when the page closes; StreetSession.next_floor).
+## SERVER RACK: the bank entry (the unbanked credits become the cell's when the page closes; StreetSession.next_floor).
 func _build_bank(y: float) -> float:
 	var s: StreetState = gs.c.street
-	var h: float = 116.0
-	var p: Panel = BRewardLook.glass_panel(Rect2(RIGHT.position.x, y, RIGHT.size.x, h), tr("SERVER RACK  .  BANK"))
+	var p := Control.new()
 	p.name = "Bank"
-	_page.add_child(p)
-	var st: Control = BRewardLook.stamp(tr("BANKED"), BRewardLook.LIME, UiTheme.font_px(UiTheme.HEADING), STICKER_TILT)
-	st.position = Vector2(UiTheme.SP_M, 40)
-	p.add_child(st)
-	var amt := BRewardLook.text(tr("%d cr") % s.unb_credits, Palette.display(), UiTheme.font_px(UiTheme.HEADING), Palette.TEXT_HI)
-	amt.position = Vector2(st.size.x + UiTheme.SP_L * 2.0, 40)
-	p.add_child(amt)
-	var safe := BRewardLook.text(tr("credits and raid assets safe"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BRewardLook.LIME)
-	safe.position = Vector2(st.size.x + UiTheme.SP_L * 2.0, 40 + UiTheme.font_px(UiTheme.HEADING) + 8.0)
-	p.add_child(safe)
+	p.position = Vector2(BNotebookLook.LEFT_X, y)
+	p.size = Vector2(BNotebookLook.LEFT_W, 96)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_left.add_child(p)
 	items["bank"] = p
-	return y + h
+	p.add_child(BNotebookLook.section(tr("SERVER RACK  >  BANK"), Vector2.ZERO))
+	var amt: Label = BNotebookLook.word(tr("%d cr") % s.unb_credits, UiTheme.font_px(UiTheme.DISPLAY))
+	amt.text = amt.text.to_upper()
+	amt.position = Vector2(0, 24)
+	p.add_child(amt)
+	var st: Control = BRewardLook.stamp(tr("BANKED"), Palette.GAIN_INK, UiTheme.font_px(UiTheme.HEADING), STICKER_TILT)
+	st.position = Vector2(amt.get_minimum_size().x + UiTheme.SP_L, 30)
+	p.add_child(st)
+	var safe: Label = BNotebookLook.label(tr("Credits and raid assets are safe."), BNotebookLook.body(), UiTheme.font_px(UiTheme.BODY),
+		Palette.INK)
+	safe.position = Vector2(0, 80)
+	p.add_child(safe)
+	return y + p.size.y + UiTheme.SP_M
 
 
 ## Mid SERVER RACK: the heal the bank gives (rackHeal, not over the max), as health a > b / max.
-func _build_rack_heal(y: float) -> float:
+func _build_rack_heal(y: float) -> void:
 	var s: StreetState = gs.c.street
 	var gain: int = maxi(0, mini(gs.K.lv("rackHeal"), s.max_hp - s.hp))
-	var h: float = 52.0
-	var p := Panel.new()
+	var p := Control.new()
 	p.name = "RackHeal"
-	p.position = Vector2(RIGHT.position.x, y)
-	p.size = Vector2(RIGHT.size.x, h)
+	p.position = Vector2(BNotebookLook.LEFT_X, y)
+	p.size = Vector2(BNotebookLook.LEFT_W, 26)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_theme_stylebox_override("panel", BRewardLook.box(BHqLook.GLASS, BRewardLook.PINK, 2.0, 4))
-	_page.add_child(p)
-	var l := BRewardLook.text(tr("RESTORE %d") % gain if gain > 0 else tr("HEALTH FULL"), Palette.display(),
-		UiTheme.font_px(UiTheme.HEADING), BRewardLook.PINK)
-	l.position = Vector2(UiTheme.SP_M, 6)
-	p.add_child(l)
-	var r := BRewardLook.text(tr("run health %d > %d / %d") % [s.hp, s.hp + gain, s.max_hp], Palette.mono(),
-		UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI)
-	# critic reward r1 (reward_09): right-aligned inside the panel (it ran past its right edge)
-	r.position = Vector2(UiTheme.SP_M, 16)
-	r.size = Vector2(RIGHT.size.x - UiTheme.SP_M * 2.0, r.get_minimum_size().y)
-	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	p.add_child(r)
+	_left.add_child(p)
 	items["heal"] = p
-	return y + h
+	var l: Label = BNotebookLook.word(tr("RESTORE %d") % gain if gain > 0 else tr("HEALTH FULL"), UiTheme.font_px(UiTheme.LABEL), BRewardLook.PINK)
+	p.add_child(l)
+	var r: Label = BNotebookLook.small(tr("run health %d > %d / %d") % [s.hp, s.hp + gain, s.max_hp], UiTheme.font_px(UiTheme.BODY), Palette.INK)
+	r.position = Vector2(l.get_minimum_size().x + UiTheme.SP_M, 2.0)
+	p.add_child(r)
 
 
-## A tier 3 site's UNIQUE pick (RewardRules.unique_roll): the options as small cards with a UNIQUE sticker, and SKIP.
-func _build_unique(o: StreetOfferState, y: float) -> void:
+# ---------------------------------------------------------------- the right page: won rooms
+
+## The page ids a won room's offer still has, in order (programs, implant, unique).
+func _pages_now(o: StreetOfferState) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if not o.card_taken:
+		out.append(P_CARDS)
+	if not o.imps.is_empty() and not o.imp_taken:
+		out.append(P_IMPS)
+	if not o.uq.is_empty() and not bool(o.uq["done"]):
+		out.append(P_UNIQ)
+	return out
+
+
+func _stamp_word(k: StringName) -> String:
+	match k:
+		K_ELITE: return tr("ELITE DOWN")
+		K_RACK_MID: return tr("RACK TAKEN")
+		K_RACK_FINAL: return tr("SITE CLAIMED")
+		K_TERMINAL: return tr("no fight").to_upper()
+	return tr("ROUTER CLEARED")
+
+
+func _page_title(id: StringName) -> String:
+	match id:
+		P_IMPS: return tr("IMPLANT")
+		P_UNIQ: return tr("UNIQUE")
+	return tr("PROGRAMS")
+
+
+## A right page's head: the marker title, its print-hand sub-line, the stamp and its note at the right.
+func _page_head(pg: Control, title: String, sub: String, k: StringName, note: String) -> void:
+	pg.add_child(BNotebookLook.head(title, sub, Vector2(BNotebookLook.RIGHT_X, BNotebookLook.HEAD_Y)))
+	var st: Control = BNotebookLook.stamp_oval(_stamp_word(k), Palette.END_STAMP_RED, UiTheme.font_px(UiTheme.BODY), -2.0)
+	# HOOK: the stamp slot (art's HandStamp replaces the placeholder oval inside it)
+	var slot := Control.new()
+	slot.name = "StampSlot"
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.position = Vector2(BNotebookLook.RIGHT_X + BNotebookLook.RIGHT_W - st.size.x, BNotebookLook.HEAD_Y + 6.0)
+	slot.size = st.size
+	slot.set_meta("word", _stamp_word(k))
+	slot.add_child(st)
+	pg.add_child(slot)
+	if note != "":
+		var n: Label = BNotebookLook.small(note, UiTheme.font_px(UiTheme.CAPTION))
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		n.position = Vector2(BNotebookLook.RIGHT_X, BNotebookLook.HEAD_Y + 44.0)
+		n.size = Vector2(BNotebookLook.RIGHT_W, 0)
+		pg.add_child(n)
+
+
+## The ruled controls bar at the page foot; returns the bar's x cursor start. `back` (a page id, or &"") adds BACK at the right.
+func _controls_bar(pg: Control, back: StringName) -> void:
+	var rule := ColorRect.new()
+	rule.color = Color(Palette.INK, 0.8)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rule.position = Vector2(BNotebookLook.MARGIN_X_RIGHT + 2.0, BNotebookLook.CONTROLS_RULE_Y)
+	rule.size = Vector2(BNotebookLook.RIGHT_X + BNotebookLook.RIGHT_W - BNotebookLook.MARGIN_X_RIGHT, 2.0)
+	pg.add_child(rule)
+	if back != &"":
+		var bb: Button = BNotebookLook.plain_button("< " + _page_title(back), UiTheme.font_px(UiTheme.BODY), Palette.PAPER)
+		bb.name = "Back_page"
+		bb.position = Vector2(BNotebookLook.RIGHT_X + BNotebookLook.RIGHT_W - bb.size.x, BNotebookLook.CONTROLS_RULE_Y - bb.size.y - UiTheme.SP_XS)
+		var bk: StringName = back
+		bb.pressed.connect(func() -> void:
+			_pix = bk
+			_rebuild())
+		pg.add_child(bb)
+
+
+func _or_label(pg: Control) -> void:
+	var o: Label = BNotebookLook.small(tr("or"), UiTheme.font_px(UiTheme.BODY), Palette.INK)
+	o.position = Vector2(BNotebookLook.RIGHT_X, BNotebookLook.CONTROLS_Y + 6.0)
+	pg.add_child(o)
+
+
+func _build_reward(k: StringName) -> void:
+	var o: StreetOfferState = gs.c.offer
+	_build_left(k)
+	var pages: Array[StringName] = _pages_now(o)
+	if pages.is_empty():
+		var pg0 := Control.new()
+		pg0.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_right.add_child(pg0)
+		_page_head(pg0, tr("PROGRAMS"), tr("card pick settled"), k, "")
+		return
+	if not pages.has(_pix):
+		_pix = pages[0]
+	for i in pages.size():
+		var id: StringName = pages[i]
+		var pg := Control.new()
+		pg.name = "Page_" + String(id)
+		pg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		pg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pg.visible = id == _pix
+		_right.add_child(pg)
+		var back: StringName = pages[i - 1] if i > 0 else &""
+		match id:
+			P_CARDS: _build_cards_page(pg, o, k)
+			P_IMPS: _build_imps_page(pg, o, k, back)
+			P_UNIQ: _build_uniq_page(pg, o, k, back)
+	var at: int = pages.find(_pix)
+	if at + 1 < pages.size():
+		_build_tab(pages[at + 1], o)
+
+
+## One program column: the sticker, then its #n / rarity, name and rules (numbers highlighted); Partners on hover only.
+func _program_col(pg: Control, key: String, idx: int, x: float, w: float, rarity_word: String) -> BRewardSticker:
+	var d: BCardData = gs.K.card(key)
+	var col := Control.new()
+	col.name = "Col_" + key
+	col.position = Vector2(x, STICKER_Y)
+	col.size = Vector2(w, COL_H)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pg.add_child(col)
+	var st := BRewardSticker.new().setup(key, 0, d, STICKER_SIZE)
+	st.position = Vector2((w - STICKER_SIZE.x) * 0.5, 0)
+	col.add_child(st)
+	var full: String = BCardText.plain(TextDb.t(d, "text_base"), BCardText.glossary()) if d != null else key
+	var re := RegEx.new()
+	re.compile("\\s*Partners:[^.]*\\.")
+	var found: RegExMatch = re.search(full)
+	var partners: String = found.get_string().strip_edges() if found != null else ""
+	var rules_text: String = re.sub(full, "").strip_edges()
+	st.tooltip_text = BCardText.plain(full, BCardText.glossary())
+	var tag: Label = BNotebookLook.small("#%d  %s" % [idx + 1, rarity_word], UiTheme.font_px(UiTheme.CAPTION), BNotebookLook.rarity_ink(rarity_word))
+	tag.position = Vector2(UiTheme.SP_XS, STICKER_SIZE.y + UiTheme.SP_S)
+	col.add_child(tag)
+	var nm: Label = BNotebookLook.word(_card_word(key), UiTheme.font_px(UiTheme.LABEL))
+	nm.position = Vector2(UiTheme.SP_XS, STICKER_SIZE.y + UiTheme.SP_S + 14.0)
+	col.add_child(nm)
+	var rl: RichTextLabel = BNotebookLook.rules(rules_text, w - UiTheme.SP_S)
+	rl.name = "Rules"
+	rl.position = Vector2(UiTheme.SP_XS, STICKER_SIZE.y + UiTheme.SP_S + 44.0)
+	col.add_child(rl)
+	if partners != "":
+		var pl: Label = BNotebookLook.label(partners.to_lower(), BNotebookLook.print_hand(), UiTheme.font_px(UiTheme.CAPTION),
+			Palette.PAPER_INK_SOFT, true)
+		pl.name = "Partners"
+		pl.position = Vector2(UiTheme.SP_XS, PARTNERS_Y)
+		pl.size = Vector2(w - UiTheme.SP_S, 0)
+		pl.visible = false
+		col.add_child(pl)
+		st.mouse_entered.connect(func() -> void: pl.visible = true)
+		st.mouse_exited.connect(func() -> void: pl.visible = false)
+	return st
+
+
+func _build_cards_page(pg: Control, o: StreetOfferState, k: StringName) -> void:
+	var note: String = ""
+	if o.power_pick:
+		note = tr("POWER cards")
+	elif o.rich:
+		note = "%s  -  %s" % [tr("elite pool"), tr("a POWER card can appear")]
+	else:
+		note = tr("skip = keep the deck as it is")
+	_page_head(pg, tr("PROGRAMS"), tr("peel 1 of %d") % o.cards.size(), k, note)
+	var n: int = o.cards.size()
+	var w: float = minf(COL_W, BNotebookLook.RIGHT_W / float(maxi(1, n)))
+	var x: float = BNotebookLook.RIGHT_X
+	for i in n:
+		var key: String = o.cards[i]
+		var d: BCardData = gs.K.card(key)
+		var st: BRewardSticker = _program_col(pg, key, i, x, w, d.rarity if d != null else "common")
+		st.name = "Card_" + key
+		st.set_selected(sel_card == key)
+		st.pressed.connect(func() -> void: select_move("card:" + key))
+		items["card:" + key] = st
+		x += w
+	_controls_bar(pg, &"")
+	_or_label(pg)
+	var skip: Button = BNotebookLook.plain_button(tr("SKIP"), UiTheme.font_px(UiTheme.TITLE), Palette.PAPER, sel_card == "skip")
+	skip.name = "Skip_card"
+	skip.position = Vector2(BNotebookLook.RIGHT_X + 34.0, BNotebookLook.CONTROLS_Y)
+	skip.pressed.connect(func() -> void: select_move("card:skip"))
+	pg.add_child(skip)
+	items["card:skip"] = skip
+	var after: float = skip.position.x + skip.size.x + UiTheme.SP_L
+	if not o.power_pick:
+		var pr: int = PriceRules.reroll_price(o.rerolls, gs.K)
+		var why: String = "" if gs.c.purse() >= pr else BWords.why({"ok": false, "why": StreetSession.WHY_CREDITS, "price": pr,
+			"have": gs.c.purse()})
+		var rr: Button = BNotebookLook.plain_button(tr("REROLL  %d cr") % pr, UiTheme.font_px(UiTheme.TITLE), BHqLook.cyan().lerp(Palette.PAPER, 0.6))
+		rr.name = "Move_reroll"
+		rr.set_meta("move", "reroll")
+		rr.position = Vector2(after, BNotebookLook.CONTROLS_Y)
+		rr.disabled = why != ""
+		rr.tooltip_text = why
+		rr.pressed.connect(func() -> void: intent.emit("reroll"))
+		pg.add_child(rr)
+		buttons["reroll"] = rr
+		after += rr.size.x + UiTheme.SP_M
+	var have: Label = BNotebookLook.small(tr("you have %d cr") % gs.c.purse(), UiTheme.font_px(UiTheme.BODY), Palette.INK)
+	have.name = "YouHave"
+	have.position = Vector2(after, BNotebookLook.CONTROLS_Y + 6.0)
+	pg.add_child(have)
+
+
+## An implant chip button (the chip tile on paper; a single halo when picked) of `px` square, with its rarity color.
+func _implant_chip(id: String, px: float, on: bool) -> Button:
+	var d: BImplantData = gs.K.implants.get(id) as BImplantData
+	var b := Button.new()
+	b.name = "Implant_" + id
+	b.flat = true
+	b.size = Vector2(px, px)
+	b.custom_minimum_size = b.size
+	b.tooltip_text = TextDb.t(d, "text") if d != null else id
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var hot: Array = [false]
+	var face := Control.new()
+	face.size = b.size
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.draw.connect(func() -> void:
+		var inset: float = BRewardLook.RING_PX * 3.0
+		var r := Rect2(Vector2(inset, inset - (BRewardLook.LIFT_PX * 0.5 if hot[0] or on else 0.0)), b.size - Vector2(inset, inset) * 2.0)
+		if on:
+			BRewardLook.draw_glow(face, r)
+		var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
+		BRewardLook.draw_chip(face, r, BRewardLook.rarity_color(d.rarity if d != null else "common"), letter))
+	b.add_child(face)
+	b.mouse_entered.connect(func() -> void:
+		hot[0] = true
+		face.queue_redraw())
+	b.mouse_exited.connect(func() -> void:
+		hot[0] = false
+		face.queue_redraw())
+	return b
+
+
+## The tag / name / rules block under an implant chip; returns the y under it.
+func _implant_text(parent: Control, id: String, idx: int, y: float, w: float, rules_px: int) -> float:
+	var d: BImplantData = gs.K.implants.get(id) as BImplantData
+	var rar: String = d.rarity if d != null else "common"
+	var tag: Label = BNotebookLook.small("#%d  %s" % [idx + 1, rar], UiTheme.font_px(UiTheme.CAPTION), BNotebookLook.rarity_ink(rar))
+	tag.position = Vector2(UiTheme.SP_XS, y)
+	parent.add_child(tag)
+	var nm: Label = BNotebookLook.word(implant_name(id), UiTheme.font_px(UiTheme.LABEL))
+	nm.position = Vector2(UiTheme.SP_XS, y + 14.0)
+	parent.add_child(nm)
+	var rl: RichTextLabel = BNotebookLook.rules(TextDb.t(d, "text") if d != null else id, w - UiTheme.SP_S, rules_px)
+	rl.position = Vector2(UiTheme.SP_XS, y + 44.0)
+	parent.add_child(rl)
+	return y + 44.0 + rl.get_minimum_size().y
+
+
+func _build_imps_page(pg: Control, o: StreetOfferState, k: StringName, back: StringName) -> void:
+	_page_head(pg, tr("IMPLANT"), tr("take 1 of %d") % o.imps.size(), k, "")
+	var n: int = o.imps.size()
+	var w: float = BNotebookLook.RIGHT_W / float(maxi(1, n))
+	for i in n:
+		var id: String = o.imps[i]
+		var col := Control.new()
+		col.name = "Col_" + id
+		col.position = Vector2(BNotebookLook.RIGHT_X + i * w, IMP_Y)
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pg.add_child(col)
+		var chip: Button = _implant_chip(id, IMP_CHIP, sel_imp == id)
+		chip.position = Vector2((w - IMP_CHIP) * 0.5, 0)
+		chip.pressed.connect(func() -> void: select_move("imp:" + id))
+		col.add_child(chip)
+		items["imp:" + id] = chip
+		_implant_text(col, id, i, IMP_CHIP + UiTheme.SP_S, w, UiTheme.BODY)
+	_controls_bar(pg, back)
+	_or_label(pg)
+	var skip: Button = BNotebookLook.plain_button(tr("SKIP IMPLANT"), UiTheme.font_px(UiTheme.TITLE), Palette.PAPER, sel_imp == "skip")
+	skip.name = "Skip_imp"
+	skip.position = Vector2(BNotebookLook.RIGHT_X + 34.0, BNotebookLook.CONTROLS_Y)
+	skip.pressed.connect(func() -> void: select_move("imp:skip"))
+	pg.add_child(skip)
+	items["imp:skip"] = skip
+
+
+## A tier 3 site's UNIQUE pick (RewardRules.unique_roll): the options as stickers with their rules, and SKIP.
+func _build_uniq_page(pg: Control, o: StreetOfferState, k: StringName, back: StringName) -> void:
 	var opts: Array = o.uq["opts"]
-	var h: float = 44.0 + MINI_SIZE.y + UiTheme.SP_S
-	var p: Panel = BRewardLook.glass_panel(Rect2(RIGHT.position.x, y, RIGHT.size.x, h), tr("UNIQUE  .  PICK 1 OF %d") % opts.size(), "",
-		BRewardLook.POWER_GOLD)
-	p.name = "UniquePick"
-	_page.add_child(p)
-	var x: float = RIGHT.position.x + UiTheme.SP_M
-	for key in opts:
-		var kk: String = String(key)
-		var card := BRewardCard.new()
-		card.tag = tr("UNIQUE")
-		card.setup(kk, 0, gs.K.card(kk), MINI_SIZE, true)
-		card.name = "Unique_" + kk
-		card.position = Vector2(x, y + 44.0)
-		card.set_selected(sel_uq == kk)
-		card.pressed.connect(func() -> void: select_move("uniq:" + kk))
-		_page.add_child(card)
-		items["uniq:" + kk] = card
-		x += MINI_SIZE.x + UiTheme.SP_S
-	var skip := Button.new()
+	_page_head(pg, tr("UNIQUE"), tr("pick 1 of %d") % opts.size(), k, "")
+	var w: float = minf(COL_W, BNotebookLook.RIGHT_W / float(maxi(1, opts.size())))
+	var x: float = BNotebookLook.RIGHT_X
+	for i in opts.size():
+		var key: String = String(opts[i])
+		var st: BRewardSticker = _program_col(pg, key, i, x, w, tr("unique"))
+		st.name = "Unique_" + key
+		st.set_selected(sel_uq == key)
+		st.pressed.connect(func() -> void: select_move("uniq:" + key))
+		items["uniq:" + key] = st
+		x += w
+	_controls_bar(pg, back)
+	_or_label(pg)
+	var skip: Button = BNotebookLook.plain_button(tr("SKIP"), UiTheme.font_px(UiTheme.TITLE), Palette.PAPER, sel_uq == "skip")
 	skip.name = "Skip_uniq"
-	skip.text = tr("SKIP")
-	skip.add_theme_color_override("font_color", BRewardLook.LIME if sel_uq == "skip" else Palette.TEXT_HI)
-	skip.position = Vector2(RIGHT.end.x - UiTheme.SP_M - 62.0, y + 44.0)
-	skip.size = Vector2(62, 36)
+	skip.position = Vector2(BNotebookLook.RIGHT_X + 34.0, BNotebookLook.CONTROLS_Y)
 	skip.pressed.connect(func() -> void: select_move("uniq:skip"))
-	_page.add_child(skip)
+	pg.add_child(skip)
 	items["uniq:skip"] = skip
+
+
+## The fore-edge tab: "next page", the page's name, what is on it (both implants with rarity and a rule line each) and FLIP.
+func _build_tab(next_id: StringName, o: StreetOfferState) -> void:
+	var tab := Panel.new()
+	tab.name = "FlipTab"
+	tab.position = BNotebookLook.TAB.position
+	tab.size = BNotebookLook.TAB.size
+	tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tab.add_theme_stylebox_override("panel", BNotebookLook.tab_style())
+	_right.add_child(tab)
+	var np: Label = BNotebookLook.small(tr("next page"), UiTheme.font_px(UiTheme.CAPTION))
+	np.position = Vector2(UiTheme.SP_M, UiTheme.SP_S)
+	tab.add_child(np)
+	var title: Label = BNotebookLook.word(_page_title(next_id), UiTheme.font_px(UiTheme.TITLE))
+	title.position = Vector2(UiTheme.SP_M, 24)
+	tab.add_child(title)
+	var n_rows: int = o.imps.size() if next_id == P_IMPS else (o.uq["opts"] as Array).size()
+	var sub: Label = BNotebookLook.small(tr("take 1 of %d") % n_rows if next_id == P_IMPS else tr("pick 1 of %d") % n_rows,
+		UiTheme.font_px(UiTheme.BODY), Palette.INK)
+	sub.position = Vector2(UiTheme.SP_M, 56)
+	tab.add_child(sub)
+	var y: float = 86.0
+	if next_id == P_IMPS:
+		for id in o.imps:
+			var d: BImplantData = gs.K.implants.get(id) as BImplantData
+			var rar: String = d.rarity if d != null else "common"
+			var chip := Control.new()
+			chip.position = Vector2(UiTheme.SP_M, y)
+			chip.size = Vector2(TAB_CHIP, TAB_CHIP)
+			chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			chip.draw.connect(func() -> void:
+				var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
+				BRewardLook.draw_chip(chip, Rect2(Vector2.ZERO, chip.size), BRewardLook.rarity_color(rar), letter))
+			tab.add_child(chip)
+			var nm: Label = BNotebookLook.word(implant_name(id), UiTheme.font_px(UiTheme.BODY))
+			nm.position = Vector2(UiTheme.SP_M + TAB_CHIP + UiTheme.SP_S, y)
+			tab.add_child(nm)
+			var rw: Label = BNotebookLook.small(rar, UiTheme.font_px(UiTheme.CAPTION), BNotebookLook.rarity_ink(rar))
+			rw.position = Vector2(nm.position.x, y + 20.0)
+			tab.add_child(rw)
+			var rule: Label = BNotebookLook.label(TextDb.t(d, "text") if d != null else id, BNotebookLook.body(), UiTheme.font_px(UiTheme.CAPTION),
+				Palette.INK, true)
+			rule.position = Vector2(nm.position.x, y + 36.0)
+			rule.size = Vector2(tab.size.x - rule.position.x - UiTheme.SP_S, 0)
+			rule.max_lines_visible = 2
+			rule.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			tab.add_child(rule)
+			y += TAB_ROW
+	else:
+		for key in (o.uq["opts"] as Array):
+			var nm2: Label = BNotebookLook.word(_card_word(String(key)), UiTheme.font_px(UiTheme.BODY))
+			nm2.position = Vector2(UiTheme.SP_M, y)
+			tab.add_child(nm2)
+			y += 28.0
+		y += TAB_ROW * 0.5
+	var flip: Button = BNotebookLook.plain_button(tr("FLIP") + "  >", UiTheme.font_px(UiTheme.TITLE), Color(Palette.PAPER, 0.0))
+	flip.name = "Flip"
+	flip.position = Vector2(UiTheme.SP_M, y + UiTheme.SP_S)
+	var nxt: StringName = next_id
+	flip.pressed.connect(func() -> void:
+		_pix = nxt
+		_rebuild())
+	tab.add_child(flip)
+	if next_id == P_IMPS:
+		var sk: Button = BNotebookLook.plain_button(tr("SKIP IMPLANT"), UiTheme.font_px(UiTheme.BODY), Color(Palette.PAPER, 0.0), sel_imp == "skip")
+		sk.name = "Skip_imp_tab"
+		sk.position = Vector2(UiTheme.SP_M, flip.position.y + flip.size.y + UiTheme.SP_S)
+		sk.pressed.connect(func() -> void: select_move("imp:skip"))
+		tab.add_child(sk)
 
 
 # ---------------------------------------------------------------- TERMINAL
@@ -797,33 +1117,28 @@ func _build_terminal() -> void:
 	var c: BCampaignState = gs.c
 	var o: StreetOfferState = c.offer
 	var s: StreetState = c.street
-	var st: Control = BRewardLook.result_sticker(tr("TERMINAL"), BHqLook.cyan(), UiTheme.font_px(UiTheme.DISPLAY), STICKER_TILT)
-	st.position = STICKER_AT
-	_page.add_child(st)
-	var dp: PanelContainer = BRewardLook.tag_box(tr("DISPATCH  //  a %s maintenance port, still logged in. take one thing and go.")
-		% c.corp, Palette.mono(), UiTheme.font_px(UiTheme.BODY), BRewardLook.AMBER, Color(BRewardLook.AMBER, 0.06))
-	dp.name = "Dispatch"
-	dp.position = Vector2(STICKER_AT.x + st.size.x + UiTheme.SP_L, 84)
-	_page.add_child(dp)
-	var ch := BRewardLook.text(tr("CHOOSE ONE"), Palette.display(), UiTheme.font_px(UiTheme.HEADING), Palette.TEXT_HI)
-	ch.position = Vector2(STICKER_AT.x, TERM_Y - 48.0)
-	_page.add_child(ch)
-	var ch2 := BRewardLook.text(tr("the others close"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
-	ch2.position = Vector2(STICKER_AT.x + ch.get_minimum_size().x + UiTheme.SP_M, TERM_Y - 36.0)
-	_page.add_child(ch2)
+	_build_left(K_TERMINAL)
+	var pg := Control.new()
+	pg.name = "Page_terminal"
+	pg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_right.add_child(pg)
 	var opts: Array[String] = ["implant", "upgrade2"]
 	if s.hp < s.max_hp:
 		opts.append("heal")  # offered only when hurt (the rules refuse it at full health)
-	var w: float = opts.size() * TERM_W + (opts.size() - 1) * TERM_GAP
-	var x: float = (REF_W - w) * 0.5
+	_page_head(pg, tr("TERMINAL"), tr("choose 1 of %d") % opts.size(), K_TERMINAL, tr("the others close"))
+	var w: float = BNotebookLook.RIGHT_W / float(opts.size())
 	var i: int = 1
 	for id in opts:
-		_term_panel(id, i, Rect2(x, TERM_Y, TERM_W, TERM_H), o, s)
-		x += TERM_W + TERM_GAP
+		_term_col(pg, id, i, Rect2(BNotebookLook.RIGHT_X + (i - 1) * w, TERM_Y, w - UiTheme.SP_XS, TERM_H), o, s)
 		i += 1
+	_controls_bar(pg, &"")
+	var nl: Label = BNotebookLook.small(tr("pick one, then TAKE IT. a terminal has no skip."), UiTheme.font_px(UiTheme.BODY), Palette.PAPER_INK_SOFT)
+	nl.position = Vector2(BNotebookLook.RIGHT_X, BNotebookLook.CONTROLS_Y + 6.0)
+	pg.add_child(nl)
 
 
-func _term_panel(id: String, num: int, r: Rect2, o: StreetOfferState, s: StreetState) -> void:
+func _term_col(pg: Control, id: String, num: int, r: Rect2, o: StreetOfferState, s: StreetState) -> void:
 	var why: String = ""
 	if id == "implant" and o.imp == "":
 		why = BWords.code_word(StreetSession.WHY_NO_IMPLANT)
@@ -840,11 +1155,8 @@ func _term_panel(id: String, num: int, r: Rect2, o: StreetOfferState, s: StreetS
 	face.size = r.size
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	face.draw.connect(func() -> void:
-		var lit: bool = (on or hot[0]) and why == ""
-		var lift: float = -BRewardLook.LIFT_PX * 0.5 if lit else 0.0
-		var rr := Rect2(Vector2(0, lift), r.size)
-		face.draw_style_box(BRewardLook.box(Color(BRewardLook.LIME, 0.06) if lit else BRewardLook.GLASS,
-			BRewardLook.LIME if lit else BHqLook.cyan(), 3.0 if lit else 2.0, 2), rr))
+		if on or (hot[0] and why == ""):
+			face.draw_rect(Rect2(Vector2.ZERO, r.size), BRewardLook.LIME, false, 3.0 if on else 1.5))
 	b.add_child(face)
 	b.mouse_entered.connect(func() -> void:
 		hot[0] = true
@@ -852,86 +1164,116 @@ func _term_panel(id: String, num: int, r: Rect2, o: StreetOfferState, s: StreetS
 	b.mouse_exited.connect(func() -> void:
 		hot[0] = false
 		face.queue_redraw())
-	var title: String = {"implant": tr("IMPLANT"), "upgrade2": tr("UPGRADE %d CARDS") % o.ups.size(), "heal": tr("RESTORE HEALTH")}[id]
-	var hd := BRewardLook.text("%d  %s" % [num, title], Palette.display(), UiTheme.font_px(UiTheme.HEADING),
-		BRewardLook.LIME if on else Palette.TEXT_HI)
-	hd.position = Vector2(UiTheme.SP_M, UiTheme.SP_M)
-	b.add_child(hd)
 	b.pressed.connect(func() -> void: select_move(id))
-	_page.add_child(b)
+	pg.add_child(b)
 	items[id] = b
-	var top: float = UiTheme.SP_M + UiTheme.font_px(UiTheme.HEADING) + UiTheme.SP_L
+	var title: String = {"implant": tr("IMPLANT"), "upgrade2": tr("UPGRADE %d") % o.ups.size(), "heal": tr("RESTORE HEALTH")}[id]
+	var circle := Panel.new()
+	circle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	circle.position = Vector2(UiTheme.SP_S, UiTheme.SP_S)
+	circle.size = Vector2(TERM_NUM, TERM_NUM)
+	circle.add_theme_stylebox_override("panel", BRewardLook.box(Color(Palette.PAPER, 0.0), Palette.INK, 2.0, int(TERM_NUM * 0.5)))
+	var nl: Label = BNotebookLook.word(str(num), UiTheme.font_px(UiTheme.BODY))
+	nl.position = Vector2((TERM_NUM - nl.get_minimum_size().x) * 0.5, (TERM_NUM - nl.get_minimum_size().y) * 0.5 - 1.0)
+	circle.add_child(nl)
+	b.add_child(circle)
+	var hd: Label = BNotebookLook.word(title, UiTheme.font_px(UiTheme.BODY))
+	hd.position = Vector2(UiTheme.SP_S + TERM_NUM + UiTheme.SP_XS, UiTheme.SP_S + 2.0)
+	b.add_child(hd)
+	var top: float = TERM_NUM + UiTheme.SP_L
 	match id:
 		"implant":
 			if o.imp != "":
-				var t: Button = _implant_tile(o.imp, Vector2(r.size.x - UiTheme.SP_M * 2.0, IMP_H + 20.0), false)
-				t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				t.position = r.position + Vector2(UiTheme.SP_M, top)
-				var n := BRewardLook.text(tr("the implant is shown before you choose"), Palette.body(), UiTheme.font_px(UiTheme.BODY),
-					Palette.TEXT_MID, true)
-				n.position = Vector2(UiTheme.SP_M, top + IMP_H + 40.0)
-				n.size = Vector2(r.size.x - UiTheme.SP_M * 2.0, 0)
-				b.add_child(n)
+				var d: BImplantData = gs.K.implants.get(o.imp) as BImplantData
+				var chip := Control.new()
+				chip.position = Vector2((r.size.x - TERM_CHIP) * 0.5, top)
+				chip.size = Vector2(TERM_CHIP, TERM_CHIP)
+				chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				chip.draw.connect(func() -> void:
+					var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
+					BRewardLook.draw_chip(chip, Rect2(Vector2.ZERO, chip.size), BRewardLook.rarity_color(d.rarity if d != null else "common"), letter))
+				b.add_child(chip)
+				_implant_text(b, o.imp, 0, top + TERM_CHIP + UiTheme.SP_S, r.size.x, UiTheme.BODY)
 			else:
-				var n := BRewardLook.text(why, Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.HARM, true)
-				n.position = Vector2(UiTheme.SP_M, top)
-				n.size = Vector2(r.size.x - UiTheme.SP_M * 2.0, 0)
+				var n: Label = BNotebookLook.label(why, BNotebookLook.body(), UiTheme.font_px(UiTheme.BODY), Palette.HARM_INK, true)
+				n.position = Vector2(UiTheme.SP_S, top)
+				n.size = Vector2(r.size.x - UiTheme.SP_M, 0)
 				b.add_child(n)
 		"upgrade2":
-			var y: float = top
+			var y: float = top - UiTheme.SP_S
 			for cid in o.ups:
 				var f: Dictionary = gs.c.find_card(cid)
 				if f.is_empty():
 					continue
 				var cs: TakeoverCardState = f["c"]
 				var d: BCardData = gs.K.card(cs.k)
-				var before := BRewardCard.new().setup(cs.k, cs.up, d, MINI_SIZE, true)
+				var before := BRewardSticker.new().setup(cs.k, cs.up, d, MINI_SIZE)
 				before.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				before.position = r.position + Vector2(UiTheme.SP_M, y)
-				_page.add_child(before)
-				var arrow := BRewardLook.text(">", Palette.display(), UiTheme.font_px(UiTheme.HEADING), BRewardLook.LIME)
-				arrow.position = Vector2(UiTheme.SP_M + MINI_SIZE.x + 6.0, y + MINI_SIZE.y * 0.3)
+				before.position = Vector2(0, y)
+				b.add_child(before)
+				var arrow: Label = BNotebookLook.word(">", UiTheme.font_px(UiTheme.LABEL))
+				arrow.position = Vector2(MINI_SIZE.x - 2.0, y + MINI_SIZE.y * 0.3)
 				b.add_child(arrow)
-				var after := BRewardCard.new().setup(cs.k, maxi(1, cs.up), d, MINI_SIZE, true)
+				var after := BRewardSticker.new().setup(cs.k, maxi(1, cs.up), d, MINI_SIZE)
 				after.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				after.position = r.position + Vector2(UiTheme.SP_M + MINI_SIZE.x + 30.0, y)
-				_page.add_child(after)
-				var tx := BRewardLook.text(TextDb.t(d, "text_up1") if d != null else "", Palette.body(), UiTheme.font_px(UiTheme.CAPTION),
-					Palette.TEXT_HI, true)
-				tx.position = Vector2(UiTheme.SP_M + MINI_SIZE.x * 2.0 + 38.0, y)
-				tx.size = Vector2(r.size.x - (UiTheme.SP_M * 2.0 + MINI_SIZE.x * 2.0 + 38.0), MINI_SIZE.y)
-				tx.clip_text = true
-				tx.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-				b.add_child(tx)
-				y += MINI_SIZE.y + UiTheme.SP_M
-			var both := BRewardLook.text(tr("both, as listed"), Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
-			both.position = Vector2(UiTheme.SP_M, r.size.y - UiTheme.SP_L - 8.0)
+				after.position = Vector2(MINI_SIZE.x + 14.0, y)
+				b.add_child(after)
+				y += MINI_SIZE.y
+				if d != null and d.cost_up1 > 0 and d.cost_up1 != d.cost and not d.cost_x:
+					var dl: Label = BNotebookLook.small(tr("COST %d > %d") % [d.cost, d.cost_up1], UiTheme.font_px(UiTheme.CAPTION), Palette.GAIN_INK)
+					dl.position = Vector2(UiTheme.SP_M, y)
+					b.add_child(dl)
+				y += UiTheme.SP_M + 10.0
+			var txt := PackedStringArray()
+			for cid in o.ups:
+				var f2: Dictionary = gs.c.find_card(cid)
+				if f2.is_empty():
+					continue
+				var d2: BCardData = gs.K.card((f2["c"] as TakeoverCardState).k)
+				txt.append("%s: %s" % [TextDb.t(d2, "display_name"), TextDb.t(d2, "text_up1")] if d2 != null else "")
+			b.tooltip_text = "
+".join(txt)  # each upgraded card's full rules (the page shows the sticker pair and the cost change)
+			var both: Label = BNotebookLook.label(tr("both, as listed"), BNotebookLook.body(), UiTheme.font_px(UiTheme.BODY), Palette.INK)
+			both.position = Vector2(UiTheme.SP_XS, y)
 			b.add_child(both)
 		"heal":
 			var gain: int = maxi(0, mini(gs.K.lv("termHeal"), s.max_hp - s.hp))
-			var big := BRewardLook.text(tr("+%d") % gs.K.lv("termHeal"), Palette.display(), UiTheme.font_px(UiTheme.HERO), BRewardLook.PINK)
-			big.position = Vector2(UiTheme.SP_M, top + UiTheme.SP_M)
+			var heart := Control.new()
+			heart.position = Vector2(UiTheme.SP_S, top)
+			heart.size = Vector2(TERM_HEART, TERM_HEART * 0.9)
+			heart.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			heart.draw.connect(func() -> void:
+				var hs: Vector2 = heart.size
+				var rr: float = hs.x * 0.25
+				heart.draw_circle(Vector2(hs.x * 0.28, hs.y * 0.3), rr, BRewardLook.PINK)
+				heart.draw_circle(Vector2(hs.x * 0.72, hs.y * 0.3), rr, BRewardLook.PINK)
+				heart.draw_colored_polygon(PackedVector2Array([Vector2(hs.x * 0.04, hs.y * 0.4), Vector2(hs.x * 0.96, hs.y * 0.4),
+					Vector2(hs.x * 0.5, hs.y * 0.98)]), BRewardLook.PINK))
+			b.add_child(heart)
+			var big: Label = BNotebookLook.word("+%d" % gs.K.lv("termHeal"), UiTheme.font_px(UiTheme.HEADING), Palette.END_STAMP_RED)
+			big.position = Vector2(UiTheme.SP_S + TERM_HEART + UiTheme.SP_XS, top + TERM_HEART * 0.3)
 			b.add_child(big)
-			var cap := BRewardLook.text(tr("run health"), Palette.mono(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
-			cap.position = Vector2(UiTheme.SP_M, top + 130.0)
-			b.add_child(cap)
+			var rh: Label = BNotebookLook.word(tr("run health").to_upper(), UiTheme.font_px(UiTheme.BODY))
+			rh.position = Vector2(UiTheme.SP_XS, top + TERM_HEART + UiTheme.SP_M)
+			b.add_child(rh)
 			var bar := Control.new()
-			bar.position = Vector2(UiTheme.SP_M, top + 156.0)
-			bar.size = Vector2(r.size.x - 130.0, 22)
+			bar.position = Vector2(UiTheme.SP_XS, rh.position.y + 24.0)
+			bar.size = Vector2(r.size.x - UiTheme.SP_M, 16)
 			bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var hp: int = s.hp
 			var mx: int = s.max_hp
 			bar.draw.connect(func() -> void: BRewardLook.draw_health(bar, Rect2(Vector2.ZERO, bar.size), hp, gain, mx, HP_BLOCKS))
 			b.add_child(bar)
-			var nums := BRewardLook.text("%d > %d" % [s.hp, s.hp + gain], Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI)
-			nums.position = Vector2(r.size.x - 106.0, top + 152.0)
+			var nums: Label = BNotebookLook.word("%d > %d" % [s.hp, s.hp + gain], UiTheme.font_px(UiTheme.TITLE))
+			nums.position = Vector2(UiTheme.SP_XS, bar.position.y + 20.0)
 			b.add_child(nums)
-			var nt := BRewardLook.text(tr("not over the max"), Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
-			nt.position = Vector2(UiTheme.SP_M, top + 196.0)
+			var nt: RichTextLabel = BNotebookLook.rules(tr("+%d run health, not over the max.") % gs.K.lv("termHeal"), r.size.x - UiTheme.SP_M)
+			nt.position = Vector2(UiTheme.SP_XS, nums.position.y + 34.0)
 			b.add_child(nt)
 
 
 # ---------------------------------------------------------------- lost room
+
 
 func _build_lost() -> void:
 	_printout = BLossPrintout.new().setup(gs)
