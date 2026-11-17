@@ -10,6 +10,11 @@ extends Control
 const K_T3 := &"t3"
 const K_WHEEL := &"wheel_out"
 const K_BLOOM := &"bloom"
+## SC3's art seams on the reward screen (docs/handoff/STATE_screens.md SC3).
+const SEAM_ROOT := &"page_root"
+const SEAM_ALPHA := &"set_page_alpha"
+const SEAM_PRINTOUT := &"printout"
+const SEAM_REVEAL := &"set_reveal"
 const K_CLOSE := &"close"
 const K_LOSS := &"loss"
 const K_FRONT := &"front"
@@ -98,10 +103,12 @@ func wheel_out(centre: Vector2, r_in: float, r_out: float, to: Vector2, board: C
 	_add(K_WHEEL, {"c": centre, "r0": r_in, "r1": r_out, "to": to, "node": board, "free": true}, done)
 
 
-## T4 won: the page `page` blooms from the room at `from`.
+## T4 won: the page `page` blooms from the room at `from`. A reward screen with SC3's seams (`page_root()`) blooms its page
+## under the frame's scrim, its alpha through `set_page_alpha` (STATE_screens.md SC3 seam 1).
 func bloom(from: Vector2, page: Control, done: Callable = Callable()) -> void:
-	page.modulate.a = 0.0
-	_add(K_BLOOM, {"from": from, "node": page}, done)
+	var d: Dictionary = {"from": from, "node": page, "root": page.has_method(SEAM_ROOT)}
+	_alpha(d, 0.0)
+	_add(K_BLOOM, d, done)
 
 
 ## T4 close: the page `page` (given up by the game) goes back into the room at `to` and is freed; bits fly from it to each of
@@ -118,9 +125,11 @@ func front(at: Vector2, closing: bool) -> void:
 
 
 ## T4 lost: the loss page `page` rises from the screen bottom as bits and types on.
+## With SC3's seams the page under the scrim rises and its printout types in by `set_reveal` (stamp at 1).
 func loss_page(page: Control, done: Callable = Callable()) -> void:
-	page.modulate.a = 0.0
-	_add(K_LOSS, {"node": page}, done)
+	var d: Dictionary = {"node": page, "root": page.has_method(SEAM_ROOT)}
+	_alpha(d, 0.0)
+	_add(K_LOSS, d, done)
 
 
 func _add(k: StringName, data: Dictionary, done: Callable) -> void:
@@ -184,10 +193,10 @@ func _end_job(j: Dictionary) -> void:
 				n.get_parent().remove_child(n)
 			n.queue_free()
 		else:
-			n.modulate.a = 1.0
+			_alpha(j["data"], 1.0)
 			n.scale = Vector2.ONE
 			n.position = Vector2.ZERO
-			_type_on(n, 1.0)
+			_reveal(j["data"], n, 1.0)
 	var done: Callable = j["done"]
 	if done.is_valid():
 		done.call()
@@ -210,16 +219,16 @@ func _apply(j: Dictionary) -> void:
 		K_BLOOM:
 			var k: float = CityZoomMotion.eased((t - cfg.zr_mo_bloom_from_s) / maxf(cfg.zr_mo_bloom_s, 0.001), tr, BLOOM_EASE)
 			_scale_about(n, d["from"], k)
-			n.modulate.a = k
+			_alpha(d, k)
 		K_CLOSE:
 			var k2: float = 1.0 - CityZoomMotion.eased(t / maxf(cfg.zr_mo_close_s, 0.001), tr, CLOSE_EASE)
 			_scale_about(n, d["to"], k2)
 			n.modulate.a = k2
 		K_LOSS:
 			var r: float = CityZoomMotion.eased((t - cfg.zr_mo_loss_from_s) / maxf(cfg.zr_mo_loss_rise_s, 0.001), tr, LOSS_EASE)
-			n.modulate.a = 1.0 if r > 0.0 else 0.0
+			_alpha(d, 1.0 if r > 0.0 else 0.0)
 			n.position = Vector2(0.0, (1.0 - r) * size.y)
-			_type_on(n, (t - cfg.zr_mo_loss_from_s - cfg.zr_mo_loss_rise_s) / maxf(cfg.zr_mo_loss_type_s, 0.001))
+			_reveal(d, n, (t - cfg.zr_mo_loss_from_s - cfg.zr_mo_loss_rise_s) / maxf(cfg.zr_mo_loss_type_s, 0.001))
 
 
 ## Scales `n` by `k` about the overlay point `at` (its pivot there).
@@ -330,4 +339,32 @@ static func _node_of(d: Dictionary) -> Control:
 	var v: Variant = d.get("node", null)
 	if v == null or not is_instance_valid(v):
 		return null
+	if bool(d.get("root", false)):
+		# SC3: the page under the frame, asked each frame (the screen rebuilds it on a press)
+		var p: Variant = (v as Object).call(SEAM_ROOT)
+		return p as Control if p != null and is_instance_valid(p) else null
 	return v as Control
+
+
+## The job's page alpha: SC3's `set_page_alpha` when the screen has it, else the node's own.
+static func _alpha(d: Dictionary, a: float) -> void:
+	var v: Variant = d.get("node", null)
+	if v == null or not is_instance_valid(v):
+		return
+	if bool(d.get("root", false)) and (v as Object).has_method(SEAM_ALPHA):
+		(v as Object).call(SEAM_ALPHA, a)
+		return
+	var n: Control = _node_of(d)
+	if n != null:
+		n.modulate.a = a
+
+
+## Types the page on to share `k`: SC3's loss printout by `set_reveal` when the screen has one, else every label of `n`.
+static func _reveal(d: Dictionary, n: Control, k: float) -> void:
+	var v: Variant = d.get("node", null)
+	if bool(d.get("root", false)) and v != null and is_instance_valid(v) and (v as Object).has_method(SEAM_PRINTOUT):
+		var pr: Variant = (v as Object).call(SEAM_PRINTOUT)
+		if pr != null and is_instance_valid(pr) and (pr as Object).has_method(SEAM_REVEAL):
+			(pr as Object).call(SEAM_REVEAL, clampf(k, 0.0, 1.0))
+			return
+	_type_on(n, k)

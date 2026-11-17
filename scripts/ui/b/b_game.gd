@@ -484,10 +484,11 @@ func _street_flow(sc: Script) -> bool:
 	var at2: Vector2 = _room_px()
 	street_bg = null
 	var page: Control = view if view != bg else null
-	# the rewards fly only off a won fight's page (a shop's or a terminal's page just goes back into the room)
+	# the rewards fly off a won fight's page, and off any page that names its own (SC3: the TERMINAL's implant or upgrade to
+	# the deck); a shop's page just goes back into the room
 	var targets: Array[Vector2] = []
 	var sources: Array[Vector2] = []
-	if page != null and bmo.mode == CityZoomMotion.Mode.COMBAT_WON:
+	if page != null and (bmo.mode == CityZoomMotion.Mode.COMBAT_WON or page.has_method("reward_flights")):
 		_reward_flights(page, targets, sources)
 	view = bg
 	if c.screen == BCampaignState.SCREEN_NETRUN and c.street != null:

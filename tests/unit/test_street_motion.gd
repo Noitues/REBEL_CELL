@@ -504,3 +504,60 @@ func test_the_jack_lights_rooms_with_their_walls() -> void:
 	assert_almost_eq(CityZoomMotion.jack_light(_cfg, 1.0, 1.0), 1.0, EPS, "open: its own light")
 	assert_almost_eq(CityZoomMotion.jack_light(_cfg, 0.5, 1.0), lerpf(_cfg.zr_mo_jack_dark_k, 1.0, 0.5), EPS, "between")
 	assert_almost_eq(CityZoomMotion.jack_light(_cfg, 0.0, 0.0), 1.0, EPS, "a room the street keeps shut is left as it is")
+
+
+## SC3's seams (STATE_screens.md SC3): a reward screen's page under the frame blooms and rises (page_root), its alpha goes
+## through set_page_alpha, and the loss printout types in by set_reveal; the screen itself (scrim, frame) is left alone.
+func test_room_bits_use_sc3_page_seams() -> void:
+	var fx := BRoomFx.new()
+	add_child_autofree(fx)
+	if not BStreetMotion.animates():
+		pass_test("no animation here")
+		return
+	var won := SeamScreen.new()
+	add_child_autofree(won)
+	fx.bloom(Vector2(100, 100), won)
+	assert_almost_eq(won.alpha, 0.0, EPS, "the page starts hidden through set_page_alpha")
+	assert_almost_eq(won.modulate.a, 1.0, EPS, "the screen (scrim and frame) is not faded")
+	fx.seek(_cfg.zr_mo_bloom_from_s + _cfg.zr_mo_bloom_s * 0.5)
+	assert_true(won.page.scale.x < 1.0, "the page under the frame scales up from the room")
+	var lost := SeamScreen.new()
+	lost.paper = SeamPrintout.new()
+	add_child_autofree(lost)
+	add_child_autofree(lost.paper)
+	fx.loss_page(lost)
+	assert_almost_eq(lost.paper.k, 0.0, EPS, "the printout starts blank")
+	MotionSkip.complete_all(fx)
+	assert_almost_eq(won.alpha, 1.0, EPS, "the won page is in")
+	assert_eq(won.page.scale, Vector2.ONE, "the won page at its size")
+	assert_almost_eq(lost.paper.k, 1.0, EPS, "the printout typed in by set_reveal")
+	assert_eq(lost.page.position, Vector2.ZERO, "the loss page risen into place")
+
+
+## A reward screen as SC3 shows it to art (the page under its frame, the alpha seam, an optional printout).
+class SeamScreen:
+	extends Control
+	var page := Control.new()
+	var alpha: float = -1.0
+	var paper: SeamPrintout = null
+
+	func _init() -> void:
+		add_child(page)
+
+	func page_root() -> Control:
+		return page
+
+	func set_page_alpha(a: float) -> void:
+		alpha = a
+		page.modulate.a = a
+
+	func printout() -> SeamPrintout:
+		return paper
+
+
+class SeamPrintout:
+	extends Control
+	var k: float = -1.0
+
+	func set_reveal(p_k: float) -> void:
+		k = p_k
