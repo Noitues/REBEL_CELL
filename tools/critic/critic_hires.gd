@@ -18,6 +18,7 @@ func _ready() -> void:
 			tool_path = a.substr(7)
 	Settings.resolution = SIZE
 	Settings.apply_display()
+	get_tree().node_added.connect(_on_node_added)
 	_mount.call_deferred()
 
 
@@ -32,9 +33,13 @@ func _mount() -> void:
 	add_child(ps.instantiate())
 
 
-## Harness only (build owns BGame's dev TopBar and will add a player-view toggle): the critic sees the player view, so
-## every BGame's TopBar is made invisible by alpha (it stays laid out: the reward flights aim at its credits label).
-func _process(_delta: float) -> void:
-	for n in find_children("TopBar", "HBoxContainer", true, false):
-		if n.get_parent() is BGame:
-			(n as CanvasItem).modulate.a = 0.0
+## The critic sees the player view: every BGame's dev strip is switched off through its own toggle (SC4a,
+## `BGame.set_dev_strip`; the config Resource is never written), as each game enters the tree (after its _ready).
+func _on_node_added(n: Node) -> void:
+	if n is BGame:
+		_player_view.call_deferred(n)
+
+
+func _player_view(g: BGame) -> void:
+	if is_instance_valid(g) and g.dev_strip:
+		g.set_dev_strip(false)
