@@ -154,3 +154,5 @@ Designer 2026-11-16: every raid has the taken sites as its primary target and ou
 8. Save: `C.rctx` (stops, stopIdx, fell, supUsed, carry, slog) is plain data and saves with the campaign; a save at the briefing of a later stop, or inside it, plays out identically.
 
 Moves: none added (the stop transition is the existing `continue`, then `deploy`). Dead with `routeRule` 1 in the campaign: `purgePct`, `purgeRecall`. Still read: `heatPurge`, `raidHp100`, `dockRadiusHq`, `dockMaxHq`, `siteRaidHqLanes`, `hqHit*` (only with `routeHqPerUnit` 0), `hqRaidCapPct`.
+
+v49 (2026-11-16): no engine rule and no bot changed. `hqRaidCapPct` default 60 -> 20 (one raid takes at most 4 of 20 HQ integrity). Rule note for the port: a dock socket holds ONE piece (`dockPerSocket` 1), so a supporter's weapon (damage `dockSupPct` 25) on a socket keeps a defender weapon off it; at Heat 100 this makes held fall as supporters are added (balance/BASELINE.md, "Heat 100 cause"). Not changed; candidate levers are listed there.

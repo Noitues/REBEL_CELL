@@ -690,7 +690,7 @@
   {
    "id": "hqRaidCapPct",
    "domain": "campaign",
-   "default": 60,
+   "default": 20,
    "group": null,
    "description": "Most HQ integrity one raid can take, as % of the max HQ"
   },
