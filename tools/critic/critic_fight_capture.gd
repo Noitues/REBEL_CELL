@@ -25,6 +25,8 @@ const MOTION_WAIT_CAP := 900
 const REPLAY_WAIT_CAP := 1200
 ## A turn's COMMIT replay is shot mid-step when its trace has at least this many steps (else the longest one seen).
 const MIN_REPLAY := 6
+## Frames for retired pencil to wipe off (and the step playing now to write on) before the held replay is shot.
+const PENCIL_SETTLE := 60
 ## Shares of the page-close fx length the bits are shot at.
 const BITS_AT: Array[float] = [0.25, 0.5, 0.75]
 const BITS_NAMES: Array[String] = ["reward_bits_early", "reward_bits_mid", "reward_bits_late"]
@@ -62,6 +64,11 @@ func _shot(name: String, settle: int = SETTLE) -> void:
 
 ## Waits (capped) until the shown street's city is drawn and its zoom has landed (as b_sc3_capture).
 func _settle_street() -> void:
+	# the jack-in holds the map until its switch shows the street: wait it out (capped) before anything else
+	for i in CITY_WAIT_CAP:
+		if not game.jacking and (game.jack == null or not game.jack.playing()):
+			break
+		await get_tree().process_frame
 	for i in CITY_WAIT_CAP:
 		var v: Control = game.view
 		if v == null or not v.has_method("city_built"):
@@ -232,7 +239,8 @@ func _fight_to_win() -> void:
 				if ch is CanvasItem:
 					(ch as CanvasItem).queue_redraw()
 			print("critic_fight_capture: replay step %d of %d" % [r.at, r.trace.size()])
-			await _shot("fight_resolve_mid", 2)
+			# the pencil the commit retired (the rest forecast, earlier steps) wipes off by its own clock: let it finish
+			await _shot("fight_resolve_mid", PENCIL_SETTLE)
 			v.set_process(true)
 		await _wait_replay_over()
 	print("critic_fight_capture: fight did not end")
