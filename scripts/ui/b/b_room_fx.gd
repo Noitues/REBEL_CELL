@@ -12,6 +12,7 @@ const K_WHEEL := &"wheel_out"
 const K_BLOOM := &"bloom"
 const K_CLOSE := &"close"
 const K_LOSS := &"loss"
+const K_FRONT := &"front"
 ## The two glyphs a bit draws.
 const GLYPHS: Array[String] = ["0", "1"]
 ## The share of the wheel's break in which its bits set off (each then flies the rest of it).
@@ -29,6 +30,8 @@ const BIT_POUR_EASE := Tween.EASE_IN
 const BIT_FLY_EASE := Tween.EASE_IN_OUT
 const RING_TRANS := Tween.TRANS_SINE
 const RING_EASE := Tween.EASE_IN_OUT
+## The jack's room fronts to (or from) bits.
+const FRONT_EASE := Tween.EASE_OUT
 
 var cfg: CityConfig = null
 ## Captures: the clocks stand still (`seek` drives them).
@@ -78,6 +81,8 @@ static func duration(c: CityConfig, k: StringName) -> float:
 			return maxf(c.zr_mo_close_s, c.zr_mo_reward_bits_s)
 		K_LOSS:
 			return c.zr_mo_loss_from_s + c.zr_mo_loss_rise_s + c.zr_mo_loss_type_s
+		K_FRONT:
+			return c.zr_mo_front_s
 	return 0.0
 
 
@@ -104,6 +109,12 @@ func bloom(from: Vector2, page: Control, done: Callable = Callable()) -> void:
 ## middle); `done` when it has gone.
 func close_page(page: Control, to: Vector2, targets: Array[Vector2], done: Callable = Callable(), sources: Array[Vector2] = []) -> void:
 	_add(K_CLOSE, {"to": to, "node": page, "free": true, "targets": targets, "sources": sources}, done)
+
+
+## The jack's REVEAL (v6 T1 K9) or its reverse (T5 K3): the front of the room at `at` breaks to bits that scatter (`closing`
+## false) or gathers from bits back into the room (`closing` true).
+func front(at: Vector2, closing: bool) -> void:
+	_add(K_FRONT, {"at": at, "closing": closing}, Callable())
 
 
 ## T4 lost: the loss page `page` rises from the screen bottom as bits and types on.
@@ -166,8 +177,8 @@ func complete_motion() -> void:
 func _end_job(j: Dictionary) -> void:
 	j["t"] = float(j["dur"])
 	_apply(j)
-	var n: Control = (j["data"] as Dictionary).get("node", null)
-	if n != null and is_instance_valid(n):
+	var n: Control = _node_of(j["data"])
+	if n != null:
 		if bool((j["data"] as Dictionary).get("free", false)):
 			if n.get_parent() != null:
 				n.get_parent().remove_child(n)
@@ -187,8 +198,8 @@ func _end_job(j: Dictionary) -> void:
 func _apply(j: Dictionary) -> void:
 	var d: Dictionary = j["data"]
 	var t: float = float(j["t"])
-	var n: Control = d.get("node", null)
-	if n == null or not is_instance_valid(n):
+	var n: Control = _node_of(d)
+	if n == null:
 		return
 	var tr: Tween.TransitionType = cfg.zr_mo_page_trans
 	match j["kind"]:
@@ -265,6 +276,14 @@ func _draw() -> void:
 							var jit: Vector2 = Vector2(hash01(i, 6 + ti) - 0.5, hash01(i, 9 + ti) - 0.5) * size.y * 0.25
 							var arc: Vector2 = Vector2(0.0, -size.y * 0.15) * sin(kb * PI)
 							_bit(font, px, (c0 + jit).lerp(tg[ti], kb) + arc, i, Palette.CELL_ACID, 1.0)
+			K_FRONT:
+				var kf: float = CityZoomMotion.eased(t / maxf(cfg.zr_mo_front_s, 0.001), BIT_TRANS, FRONT_EASE)
+				if kf < 1.0:
+					var out: float = 1.0 - kf if bool(d["closing"]) else kf
+					for i in cfg.zr_mo_front_bits_n:
+						var dir: Vector2 = Vector2.from_angle(TAU * hash01(i, 11))
+						var p: Vector2 = (d["at"] as Vector2) + dir * cfg.zr_mo_front_spread_px * out * hash01(i, 12)
+						_bit(font, px, p, i, Palette.TERMINAL_TEXT, 1.0 - kf)
 			K_LOSS:
 				var r: float = (t - cfg.zr_mo_loss_from_s) / maxf(cfg.zr_mo_loss_rise_s, 0.001)
 				if r > 0.0 and r < 1.0:
@@ -304,3 +323,11 @@ func _bit(font: Font, px: int, at: Vector2, i: int, col: Color, a: float) -> voi
 static func hash01(i: int, salt: int) -> float:
 	var v: float = sin(float(i) * 12.9898 + float(salt) * 78.233) * 43758.5453
 	return v - floor(v)
+
+
+## A job's node, or null once it has been freed (read as a Variant first: a freed instance must not be typed).
+static func _node_of(d: Dictionary) -> Control:
+	var v: Variant = d.get("node", null)
+	if v == null or not is_instance_valid(v):
+		return null
+	return v as Control
