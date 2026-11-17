@@ -2003,3 +2003,17 @@ Relayed by build. Folded into the fight A3 concept (after A2 won its blind judge
 Kept from A2: J. DOE struck out and overwritten as IVO, SEND IT over COMMIT, the exact forecast as the second read.
 A3 gets a blind judge against A2 and the 8.5 target.
 HQ: the cyberspace judge put A Disk Map at 8.5 (TARGET), room C 8.0, Squat 7.5, Topology 7.0, current 3.0. It is with the designer.
+
+### A-176 · 2026-11-17 · Designer: HQ Disk Map -> A2 · LOG
+Relayed by build. The designer likes Disk Map (blind judge 8.5, at target) and wants A2 with build's suggestions:
+1. HQ integrity is shown once only: no repeat on the REPAIR card, no "8 intact" caption. The designer is not yet sold on
+   the sector-grid integrity visual, so A2 shows 2-3 integrity variants: the grid plus at least one simpler disk-story option.
+2. No forced build order. Buys are independent in the b_* rules (shop_why / ws_why check current credits, and a buy
+   spends at once). So there are no 1-4 numbers, arrows or running total. Each BUY is priced against current credits:
+   bright if affordable, dimmed with "need N cr" if not.
+3. Bigger WORKSHOP tiles, readable at 1080p, with the lock and its reason clear.
+4. The crew dossier window opens only on click; REPAIR stays the single hero.
+5. Symbols read without a key ("corrupted" on the taped sectors, "not built" on dashed partitions); the raid.log key
+   strip shrinks or goes.
+6. STASH / TALENTS shrink to door-sized tiles.
+A2 gets a blind judge against A and the 8.5 target, and its frames go to the designer.
