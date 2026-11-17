@@ -41,14 +41,31 @@ func _ready() -> void:
 
 ## The folded corner's paper (local px).
 func corner_rect() -> Rect2:
-	return Rect2(Vector2(size.x - look.corner_size.x - look.doc_pad, look.doc_pad), look.corner_size)
+	var sz: Vector2 = look.corner_size
+	var cn: Dictionary = RaidLookMarks.corner(rows, round_now)
+	if int(cn.get("next_round", 0)) > 0:
+		var lay: Dictionary = unit_rows(look, cn["next"], _corner_units_w())
+		sz.y += unit_row_h(lay) * maxi(0, int(lay["rows"]) - 1)
+	return Rect2(Vector2(size.x - sz.x - look.doc_pad, look.doc_pad), sz)
+
+
+## The width the corner's units row has (from after the round coin to the dog-ear).
+func _corner_units_w() -> float:
+	return look.corner_size.x - look.doc_pad - look.number_px * 1.5 - look.dog_ear_px
+
+
+## The width a lane's units have in the unfolded document.
+func _doc_units_w() -> float:
+	return look.doc_width - look.doc_pad * 3.0 - look.number_px * 1.4
 
 
 ## The unfolded document's paper (local px).
 func doc_rect() -> Rect2:
 	var lines: int = 4
 	for r in RaidLookMarks.doc_rows(rows, round_now):
-		lines += 1 + (r["lanes"] as Array).size()
+		lines += 1
+		for ln in r["lanes"]:
+			lines += maxi(1, int(unit_rows(look, ln["kinds"], _doc_units_w())["rows"]))
 	var h: float = look.title_px * 2.0 + look.doc_pad * 3.0 + look.doc_line * lines
 	return Rect2(Vector2(size.x - look.doc_width - look.doc_pad, look.doc_pad), Vector2(look.doc_width, h))
 
@@ -96,25 +113,62 @@ func look_corp() -> String:
 	return corp_id().to_upper()
 
 
-## Units [{k, n}] as small printed v4 icons with x counts from `x` on baseline `y`, up to `limit_x`: the kinds that
-## do not fit are summed as "+n" units. Returns the end x.
-func _units(units: Array, x: float, y: float, limit_x: float) -> float:
+## Critic r1 / build (the "+n" read as a forecast): how units [{k, n}] are laid in `width` px. Every kind is its icon
+## and "xN" (never summed into an overflow chip): at full size when the row holds them all, else shrunk in
+## `order_units_scale_step` steps down to `order_units_min_scale`, and at that size wrapped onto more rows.
+## Returns {scale, rows, items: [{k, n, dx, row}]} (dx from the row's start). Pure: the tests read it.
+static func unit_rows(p_look: RaidLook, units: Array, width: float) -> Dictionary:
 	var f: Font = Palette.mono()
-	var r: float = look.glyph_small_px * 0.4
-	for i in units.size():
-		var u: Dictionary = units[i]
-		var t: String = "x%d" % int(u["n"])
-		var more: String = "+%d" % RaidLookMarks.count(units.slice(i + 1))
-		var need: float = r * 2.4 + f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.doc_px).x + look.doc_pad * 0.6
-		if i + 1 < units.size():
-			need += f.get_string_size(more, HORIZONTAL_ALIGNMENT_LEFT, -1, look.doc_px).x
-		if x + need > limit_x:
-			return x + _text(f, Vector2(x, y), "+%d" % RaidLookMarks.count(units.slice(i)), look.doc_px, look.paper_ink)
-		RaidVehicle.draw(self, Vector2(x + r, y - look.doc_px * 0.35), r, RaidLookMarks.unit_type(look, String(u["k"])),
-			StringName(corp_id()))
-		x += r * 2.4
-		x += _text(f, Vector2(x, y), t, look.doc_px, look.paper_ink) + look.doc_pad * 0.6
-	return x
+	var sc: float = 1.0
+	while true:
+		var fits: bool = _units_width(p_look, f, units, sc) <= width
+		if fits or sc <= p_look.order_units_min_scale:
+			break
+		sc = maxf(p_look.order_units_min_scale, sc - p_look.order_units_scale_step)
+	var items: Array[Dictionary] = []
+	var row: int = 0
+	var dx: float = 0.0
+	for u in units:
+		var w: float = _unit_w(p_look, f, u, sc)
+		if dx > 0.0 and dx + w > width:
+			row += 1
+			dx = 0.0
+		items.append({"k": String(u["k"]), "n": int(u["n"]), "dx": dx, "row": row})
+		dx += w
+	return {"scale": sc, "rows": row + 1 if not units.is_empty() else 0, "items": items}
+
+
+static func _unit_w(p_look: RaidLook, f: Font, u: Dictionary, sc: float) -> float:
+	var px: int = maxi(1, roundi(p_look.doc_px * sc))
+	return p_look.glyph_small_px * 0.4 * sc * 2.4 + f.get_string_size("x%d" % int(u["n"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x \
+		+ p_look.doc_pad * 0.6 * sc
+
+
+static func _units_width(p_look: RaidLook, f: Font, units: Array, sc: float) -> float:
+	var w: float = 0.0
+	for u in units:
+		w += _unit_w(p_look, f, u, sc)
+	return w
+
+
+## The height (px) one more row of units takes at layout `lay`'s scale.
+func unit_row_h(lay: Dictionary) -> float:
+	return look.doc_line * float(lay["scale"])
+
+
+## Units [{k, n}] as small printed v4 icons with x counts from `x` on baseline `y` within `limit_x` (unit_rows: every kind
+## shown, shrunk or wrapped onto rows under the first). Returns the rows used.
+func _units(units: Array, x: float, y: float, limit_x: float) -> int:
+	var f: Font = Palette.mono()
+	var lay: Dictionary = unit_rows(look, units, maxf(1.0, limit_x - x))
+	var sc: float = float(lay["scale"])
+	var r: float = look.glyph_small_px * 0.4 * sc
+	var px: int = maxi(1, roundi(look.doc_px * sc))
+	for it in lay["items"]:
+		var at := Vector2(x + float(it["dx"]), y + unit_row_h(lay) * int(it["row"]))
+		RaidVehicle.draw(self, Vector2(at.x + r, at.y - px * 0.35), r, RaidLookMarks.unit_type(look, String(it["k"])), StringName(corp_id()))
+		_text(f, Vector2(at.x + r * 2.4, at.y), "x%d" % int(it["n"]), px, look.paper_ink)
+	return int(lay["rows"])
 
 
 func _draw_corner() -> void:
@@ -133,14 +187,14 @@ func _draw_corner() -> void:
 	var w: float = _text(fd, Vector2(x0, base), tr("ROUND %d · %d") % [int(cn["round"]), int(cn["units"])], look.head_px, look.paper_ink)
 	draw_line(Vector2(x0, base + 4.0), Vector2(x0 + w, base + 4.0), look.seal, 2.0)
 	# The next round, printed small.
-	var y: float = r.end.y - look.doc_pad * 0.8
+	var y: float = r.position.y + look.corner_size.y - look.doc_pad * 0.8
 	if int(cn["next_round"]) > 0:
 		var nc := Vector2(r.position.x + look.doc_pad + look.number_px * 0.5, y - look.doc_px * 0.35)
 		draw_circle(nc, look.number_px * 0.62, look.paper_ink)
 		var t: String = str(int(cn["next_round"]))
 		var tw: float = fd.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px).x
 		draw_string(fd, nc + Vector2(-tw * 0.5, fd.get_ascent(look.number_px) * 0.4), t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px, look.paper)
-		_units(cn["next"], nc.x + look.number_px, y, r.end.x - look.dog_ear_px)
+		_units(cn["next"], nc.x + look.number_px, y, nc.x + look.number_px + _corner_units_w())
 	# The unfold chevron and the Tab key under the corner.
 	var key_c := Vector2(r.end.x - look.glyph_px, r.end.y + look.glyph_px * 0.9)
 	var kr := Rect2(key_c - Vector2(look.glyph_px, look.glyph_px * 0.62), Vector2(look.glyph_px * 2.0, look.glyph_px * 1.24))
@@ -191,8 +245,8 @@ func _draw_doc() -> void:
 			var lw: float = fd.get_string_size(String(ln["lane"]), HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px).x
 			draw_string(fd, lc + Vector2(-lw * 0.5, fd.get_ascent(look.number_px) * 0.4), String(ln["lane"]), HORIZONTAL_ALIGNMENT_LEFT, -1,
 				look.number_px, look.stamp_red)
-			_units(ln["kinds"], lc.x + look.number_px, y, r.end.x - look.doc_pad)
-			y += look.doc_line
+			var n_rows: int = _units(ln["kinds"], lc.x + look.number_px, y, r.end.x - look.doc_pad)
+			y += look.doc_line + look.doc_line * maxi(0, n_rows - 1)
 	y += look.doc_line * 0.5
 	var aw: float = _text(fm, Vector2(x, y), tr("AUTHORIZED"), look.doc_px, look.paper_faint)
 	var sig := PackedVector2Array()

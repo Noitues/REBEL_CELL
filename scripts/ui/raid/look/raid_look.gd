@@ -115,6 +115,10 @@ const PATH := "res://content/config/raid_look.tres"
 @export var open_z: int = 20
 ## The tilt of the paper under the glass (deg).
 @export var paper_tilt_deg: float = -1.2
+## Critic r1 / build: the order's unit rows show every kind as its icon and xN (never a "+n" sum): a row that does not
+## fit shrinks in this step down to this scale, then wraps onto more rows.
+@export var order_units_scale_step: float = 0.1
+@export var order_units_min_scale: float = 0.75
 
 @export_group("Units")
 ## Corp units are the bible's v4 icons (designer ruling 2; RaidVehicle): the icon type by unit id, the corp whose
