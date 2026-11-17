@@ -1968,3 +1968,12 @@ Relayed by build. After the per-screen looks land in game (city C3, netrun B4, r
 one side-by-side sheet of every screen, a shared style sheet (palettes, our sticker / grease-pencil language vs the
 corp's cold side, fonts, HUD), then fixes to the outliers. Meanwhile every concept brief points at the picked looks
 (ALT_BRIEF.md "Picked looks" section) to limit drift.
+
+### A-172 · 2026-11-17 · Designer: MAINFRAME shop rework to stickers (item 27) · LOG
+Relayed by build. The shop still sells CARDS; cards are gone. Rework before the card-size question: wares are the same
+die-cut stickers as the fight hand and reward notebook; fit to the picked looks (reward A notebook, sticker /
+grease-pencil vs the corp's cold side); same stock and moves (buy programs and implants; UPGRADE / REMOVE / TRANSFORM
+per deck sticker; PATCH +N run health; LEAVE); deck list scales to 100+; prices visible, can't-afford dimmed with the
+reason. 2-3 story-driven alts (clerk / MAINFRAME kit only where it fits), judged blind vs 8.5 and the current shop.
+Also from build: raid RESUPPLY stays the rules' offer (buy any number, no skip; "pick 1 of 2" is open question 12.4);
+UNDO is the rules' undo plus [Z].
