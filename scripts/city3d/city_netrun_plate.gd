@@ -233,22 +233,7 @@ func _street_look(pose: Dictionary, sec: Dictionary) -> void:
 		lane.shader = load("res://shaders/city/route_lane.gdshader")
 		lane.set_shader_parameter(&"street_gain", float(lk["lane"]["gain"]))
 		lane.set_shader_parameter(&"lane_sat", float(lk["lane"]["sat"]))
-	var bu: Dictionary = uniforms(lk["building"])
-	bu["haze_k"] = float((lk["haze"] as Array)[1])
-	bu["win_top_fade"] = cfg.zr_net_win_top_fade
-	bu["win_top_keep"] = cfg.zr_net_win_top_keep
-	for bk: String in cfg.zr_net_building:
-		bu[bk] = cfg.zr_net_building[bk]
-	if cfg.zr_net_band_fade_depth_bu > 0.0:
-		var mid: Vector2 = pose["mid"]
-		var look: Vector2 = pose["look"]
-		var fw: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + look * 0.5)
-		var lw: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + look * 1.5) - fw
-		var ln := Vector2(lw.x, lw.z).normalized()
-		var depth_bu: float = float(block_lots) * cfg.lot_bu if cfg.zr_net_band_fade_block else cfg.zr_net_band_fade_depth_bu
-		bu["band_fade"] = Vector4(float(sec["grade"]) + cfg.zr_net_band_fade_floors * cfg.zr_floor_bu, cfg.zr_net_band_fade_len * cfg.zr_floor_bu,
-			cfg.zr_net_band_fade_keep, depth_bu)
-		bu["band_line"] = Vector4(fw.x, fw.z, ln.x, ln.y)
+	var bu: Dictionary = building_uniforms(cfg, lk, pose, block_lots)
 	_held.append([city.building_material(), bu])
 	if city.post_material() != null:
 		var post: Dictionary = {"aaa_wr_plane_y": float(sec["grade"])}
@@ -260,6 +245,32 @@ func _street_look(pose: Dictionary, sec: Dictionary) -> void:
 	if not RenderingServer.frame_pre_draw.is_connected(_hold):
 		RenderingServer.frame_pre_draw.connect(_hold)
 	_hold()
+
+
+## The building uniforms the netrun look holds (pure): StreetRouteConfigData.look `lk`'s building block, its haze, the upper
+## window rows (zr_net_win_top_*), the zr_net_building overrides and the frontage band fade. Designer (pass 2): tall buildings
+## run off the top of the frame with no cut and no fade, so with zr_net_band_fade_depth_bu 0 band_fade is held at zero (off)
+## rather than left to whatever the material had.
+static func building_uniforms(cfg: CityConfig, lk: Dictionary, pose: Dictionary, p_block_lots: int) -> Dictionary:
+	var bu: Dictionary = uniforms(lk["building"])
+	bu["haze_k"] = float((lk["haze"] as Array)[1])
+	bu["win_top_fade"] = cfg.zr_net_win_top_fade
+	bu["win_top_keep"] = cfg.zr_net_win_top_keep
+	for bk: String in cfg.zr_net_building:
+		bu[bk] = cfg.zr_net_building[bk]
+	bu["band_fade"] = Vector4.ZERO
+	if cfg.zr_net_band_fade_depth_bu > 0.0 and pose.has("mid"):
+		var mid: Vector2 = pose["mid"]
+		var look: Vector2 = pose["look"]
+		var sec: Dictionary = pose["section"]
+		var fw: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + look * 0.5)
+		var lw: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + look * 1.5) - fw
+		var ln := Vector2(lw.x, lw.z).normalized()
+		var depth_bu: float = float(p_block_lots) * cfg.lot_bu if cfg.zr_net_band_fade_block else cfg.zr_net_band_fade_depth_bu
+		bu["band_fade"] = Vector4(float(sec["grade"]) + cfg.zr_net_band_fade_floors * cfg.zr_floor_bu, cfg.zr_net_band_fade_len * cfg.zr_floor_bu,
+			cfg.zr_net_band_fade_keep, depth_bu)
+		bu["band_line"] = Vector4(fw.x, fw.z, ln.x, ln.y)
+	return bu
 
 
 ## The netrun look in full, its environment and exposure (set again by _hold whenever the city's own look code takes it back).

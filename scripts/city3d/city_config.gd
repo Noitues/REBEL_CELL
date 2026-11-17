@@ -2035,11 +2035,12 @@ extends Resource
 @export var zr_room_glow_gain: float = 1.0
 ## The frontage band read (the plate's roofs mid-frame, the skyline dark behind): building facades within `band_fade_depth` BU
 ## behind the frontage line fade toward `band_fade_keep` from `band_fade_floors` floors over the street's grade over
-## `band_fade_len` floors (city_building band_fade; 0 depth = off).
+## `band_fade_len` floors (city_building band_fade; 0 depth = off). Off since pass 2 (designer: tall buildings run off the
+## top of the frame, no cut and no fade).
 @export var zr_net_band_fade_floors: float = 8.0
 @export var zr_net_band_fade_len: float = 4.0
 @export var zr_net_band_fade_keep: float = 0.08
-@export var zr_net_band_fade_depth_bu: float = 9.0
+@export var zr_net_band_fade_depth_bu: float = 0.0
 ## Roof props on the lower frontage buildings (CityStreetRooms.show_roofs): on buildings at most `roof_max_floors` tall, a water
 ## tank (`tank_r` radius, `tank_h` tall on `tank_leg` legs) and a rooftop room (`hut` w, d, h BU) with a lit window and a lamp pool.
 @export var zr_net_roof_max_floors: float = 12.0
