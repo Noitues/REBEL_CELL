@@ -1,0 +1,449 @@
+class_name BRaidMoments
+extends Control
+## SC2 (B-107 raid plates `raid_a_review_route` .. `raid_f_result_lost`, `stop_banner`, NOTES section 1): the five raid
+## moments mounted over the raid view, never over art's city, camera or motion. One layer, rebuilt with the view:
+## the stop banner (STOP n/m and one chip per stop: current, next, HQ, fell, held; the route's words on hover), the
+## verdict chips under it (the rules' own round forecast: HOLDS / FALLS > next xN at a site, "HQ safe" / "HQ -n" at
+## the HQ stop), the HQ tape with Heat and credits, the moment stickers (RAID INCOMING; "<site> FELL" with the units
+## carried; the HQ stop's "HQ crew only" and one "-1" per unit in; HELD / TARGET ACQUIRED with HQ -n and the credits
+## kept) and, in playback, the round bar (ROUND n/m, the tick bar, < 1x 2x > END). The layer reads `data` only (made
+## by BRaidView from the session's rules facts) and changes no state; its buttons call the view (Call Down from the
+## view's own handlers). Tokens are here so art can re-value them.
+
+## The moment shown (BRaidView.STEP_*).
+const STEP_BRIEF := "brief"
+const STEP_PLAN := "plan"
+const STEP_PLAYBACK := "playback"
+const STEP_AFTER := "after"
+## Glass of the banner and the round bar, the sticker tilts (degrees), the tape's most segments drawn.
+const GLASS := Color(Palette.NET_BG_INNER, 0.9)
+const TILT_INCOMING := -4.0
+const TILT_RESULT := -5.0
+const TILT_STAMP := -9.0
+const TAPE_W := 196.0
+const TAPE_H := 30.0
+const CHIP_PAD := Vector2(8, 3)
+const EDGE_PX := 2.0
+## The plates' chip colors per stop state, and the moment inks.
+const CUR := Palette.PENCIL_THREAT
+const END_HQ := Palette.CELL_PINK
+const HELD := Palette.CELL_ACID
+const FELL := Palette.TEXT_LO
+const AMBER := Palette.CRT_AMBER
+
+## Facts to draw (BRaidView.moments_data): step, banner (BCampaignRaid.route_banner), banner_words, hq, hq_max,
+## heat, credits, after (BCampaignState.after), corp, board (Rect2 of the board in the view), side (the right column the
+## round bar takes in playback), playback {round, rounds,
+## tick, ticks, speed, playing, leaked}.
+var data: Dictionary = {}
+## Controls by id (TickPrev, TickPlay, TickFast, TickNext, TickEnd; tests and keys).
+var buttons: Dictionary = {}
+## The view the round bar's buttons call down into (set_tick / play).
+var view: Control = null
+
+
+func _init() -> void:
+	name = "RaidMoments"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## Builds every piece of the moment `data` names (Call Down from BRaidView._rebuild).
+func build() -> void:
+	for ch in get_children():
+		ch.queue_free()
+		remove_child(ch)
+	buttons.clear()
+	var board: Rect2 = data.get("board", Rect2(Vector2.ZERO, size))
+	var tape_end: float = _build_tape(board)
+	var banner: Control = _build_banner(board, tape_end)
+	var below: float = banner.position.y + banner.size.y + UiTheme.SP_S if banner != null else board.position.y + UiTheme.SP_M
+	_build_verdicts(board, below)
+	match String(data.get("step", "")):
+		STEP_BRIEF:
+			_build_brief_stickers(board)
+		STEP_PLAYBACK:
+			_build_round_bar(board)
+			_build_hq_in(board)
+		STEP_AFTER:
+			_build_result(board)
+
+
+## The stop banner's state of stop `id` (cur / next / end / fell / held).
+static func chip_state(b: Dictionary, id: String, held: bool) -> String:
+	var stops: Array = b.get("stops", [])
+	var cur: String = String(stops[int(b.get("stop", 1)) - 1]) if int(b.get("stop", 0)) >= 1 and int(b.get("stop", 0)) <= stops.size() else ""
+	if (b.get("fell", []) as Array).has(id):
+		return "fell"
+	if id == cur:
+		return "held" if held else "cur"
+	if id == RaidRoute.HQ:
+		return "end"
+	return "next"
+
+
+# ---------------------------------------------------------------- the HQ tape, Heat, credits
+
+func _build_tape(board: Rect2) -> float:
+	var hq: int = int(data.get("hq", 0))
+	var most: int = maxi(1, int(data.get("hq_max", 1)))
+	var minus: int = int(data.get("hq_minus", 0))
+	var tape := Control.new()
+	tape.name = "HqTape"
+	tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tape.position = board.position + Vector2(UiTheme.SP_S, UiTheme.SP_S)
+	tape.size = Vector2(TAPE_W, TAPE_H)
+	tape.tooltip_text = tr("HQ integrity %d / %d") % [hq, most]
+	var font: Font = Palette.display()
+	var px: int = UiTheme.font_px(UiTheme.LABEL)
+	tape.draw.connect(func() -> void:
+		var r := Rect2(Vector2.ZERO, tape.size)
+		tape.draw_style_box(BRewardLook.box(Palette.PAPER, Palette.INK, EDGE_PX, 4), r)
+		var heart := Vector2(TAPE_H * 0.5, TAPE_H * 0.5)
+		tape.draw_circle(heart + Vector2(-3, -2), 5.0, END_HQ)
+		tape.draw_circle(heart + Vector2(3, -2), 5.0, END_HQ)
+		tape.draw_colored_polygon(PackedVector2Array([heart + Vector2(-8, 0), heart + Vector2(8, 0), heart + Vector2(0, 9)]), END_HQ)
+		var num: String = "%d/%d" % [hq, most]
+		var nw: float = font.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var x0: float = TAPE_H
+		var x1: float = tape.size.x - nw - UiTheme.SP_S - 4.0
+		var seg: float = (x1 - x0) / float(most)
+		for i in most:
+			var sr := Rect2(x0 + i * seg + 1.0, 6.0, maxf(1.0, seg - 2.0), tape.size.y - 12.0)
+			var lit: bool = i < hq
+			tape.draw_rect(sr, Palette.GAIN_INK if lit else Color(Palette.INK, 0.25))
+			if lit and i >= hq - minus:
+				tape.draw_line(sr.position + Vector2(0, sr.size.y), sr.position + Vector2(sr.size.x, 0), Palette.HARM, 2.0)
+		tape.draw_string(font, Vector2(x1 + UiTheme.SP_XS, tape.size.y * 0.5 + px * 0.36), num, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.INK))
+	add_child(tape)
+	var y: float = tape.position.y + TAPE_H + UiTheme.SP_XS
+	var heat := _chip(tr("HEAT %d") % int(data.get("heat", 0)), Palette.HEAT_FLAGGED, GLASS, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION))
+	heat.name = "HeatChip"
+	heat.position = Vector2(tape.position.x, y)
+	add_child(heat)
+	var cr := _chip(tr("%d cr") % int(data.get("credits", 0)), HELD, GLASS, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION))
+	cr.name = "CreditsChip"
+	cr.position = Vector2(heat.position.x + heat.size.x + UiTheme.SP_XS, y)
+	add_child(cr)
+	return tape.position.x + TAPE_W
+
+
+# ---------------------------------------------------------------- the stop banner
+
+func _build_banner(board: Rect2, tape_end: float) -> Control:
+	var b: Dictionary = data.get("banner", {})
+	if b.is_empty():
+		return null
+	var held: bool = String(data.get("step", "")) == STEP_AFTER and bool(data.get("held", false))
+	var p := PanelContainer.new()
+	p.name = "StopBanner"
+	p.mouse_filter = Control.MOUSE_FILTER_PASS
+	p.tooltip_text = String(data.get("banner_words", ""))
+	p.add_theme_stylebox_override("panel", BRewardLook.box(GLASS, BHqLook.cyan(), EDGE_PX, 4))
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", UiTheme.SP_S)
+	p.add_child(row)
+	var head := BRewardLook.text(tr("STOP %d/%d") % [int(b["stop"]), int(b["of"])], Palette.display(), UiTheme.font_px(UiTheme.HEADING), BHqLook.cyan())
+	head.name = "StopCount"
+	row.add_child(head)
+	var stops: Array = b.get("stops", [])
+	for i in stops.size():
+		var id: String = String(stops[i])
+		if i > 0:
+			row.add_child(BRewardLook.text(">", Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_MID))
+		var chip := _stop_chip(id, chip_state(b, id, held))
+		row.add_child(chip)
+	add_child(p)
+	p.reset_size()
+	var x: float = board.position.x + (board.size.x - p.size.x) * 0.5
+	p.position = Vector2(maxf(x, tape_end + UiTheme.SP_M), board.position.y + UiTheme.SP_S)
+	return p
+
+
+## One stop chip: the plates' legend (cur red fill, next white edge, end pink edge, fell grey struck red, held lime).
+func _stop_chip(id: String, state: String) -> Control:
+	var word: String = tr("HQ") if id == RaidRoute.HQ else id
+	var fill: Color = GLASS
+	var edge: Color = Palette.TEXT_HI
+	var ink: Color = Palette.TEXT_HI
+	match state:
+		"cur":
+			fill = CUR
+			edge = Palette.STICKER_DIE_CUT
+		"end":
+			edge = END_HQ
+			ink = END_HQ
+		"fell":
+			edge = FELL
+			ink = FELL
+		"held":
+			fill = HELD
+			edge = Palette.INK
+			ink = Palette.INK
+	var c := _chip(word, ink, fill, Palette.display(), UiTheme.font_px(UiTheme.LABEL), edge)
+	c.name = "Stop_%s" % id
+	c.set_meta("state", state)
+	if state == "fell":
+		c.draw.connect(func() -> void:
+			c.draw_line(Vector2(3, c.size.y - 3), Vector2(c.size.x - 3, 3), CUR, 3.0))
+	return c
+
+
+# ---------------------------------------------------------------- verdict chips (the rules' round forecast)
+
+func _build_verdicts(board: Rect2, y: float) -> void:
+	var b: Dictionary = data.get("banner", {})
+	var step: String = String(data.get("step", ""))
+	if b.is_empty() or step == STEP_AFTER:
+		return
+	var row := HBoxContainer.new()
+	row.name = "Verdicts"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", UiTheme.SP_S)
+	var px: int = UiTheme.font_px(UiTheme.LABEL)
+	if b.has("carry") and int((b["carry"] as Dictionary).get("units", 0)) > 0 and step != STEP_BRIEF:
+		row.add_child(_named(_chip(tr("x%d carried") % int(b["carry"]["units"]), Palette.INK, AMBER, Palette.mono(), px), "Carried"))
+	if bool(b.get("hq_stop", false)):
+		row.add_child(_named(_pencil(tr("HQ crew only"), Palette.TEXT_HI), "HqCrewOnly"))
+		if b.has("reach_hq"):
+			var k: int = int(b["reach_hq"])
+			row.add_child(_named(_pencil(tr("HQ -%d") % int(b["hq_minus"]), CUR) if k > 0 else _pencil(tr("HQ safe"), HELD), "HqForecast"))
+	elif step == STEP_PLAN:
+		if b.has("falls"):
+			var fl: Dictionary = b["falls"]
+			var nxt: String = tr("HQ") if String(fl["next"]) in [RaidRoute.HQ, ""] else String(fl["next"])
+			row.add_child(_named(_chip(tr("FALLS"), Palette.STICKER_DIE_CUT, CUR, Palette.display(), px), "Falls"))
+			row.add_child(_named(_pencil(tr("> %s x%d") % [nxt, int(fl["units"])], CUR), "FallsNext"))
+		else:
+			row.add_child(_named(_chip(tr("HOLDS"), Palette.INK, HELD, Palette.display(), px), "Holds"))
+			row.add_child(_named(_pencil(tr("HQ safe"), HELD), "HqForecast"))
+	if row.get_child_count() == 0:
+		row.free()
+		return
+	add_child(row)
+	row.reset_size()
+	row.position = Vector2(board.position.x + (board.size.x - row.size.x) * 0.5, y)
+
+
+# ---------------------------------------------------------------- moment stickers
+
+func _build_brief_stickers(board: Rect2) -> void:
+	var b: Dictionary = data.get("banner", {})
+	var fell: Array = b.get("fell", [])
+	var st: Control
+	if fell.is_empty():
+		st = BRewardLook.result_sticker(tr("RAID INCOMING"), CUR, UiTheme.font_px(UiTheme.DISPLAY), TILT_INCOMING)
+		st.name = "RaidIncoming"
+	else:
+		st = BRewardLook.result_sticker(tr("%s FELL") % String(fell[-1]), CUR, UiTheme.font_px(UiTheme.DISPLAY), TILT_INCOMING)
+		st.name = "SiteFell"
+	st.position = Vector2(board.end.x - st.size.x - UiTheme.SP_L, board.position.y + board.size.y * 0.3)
+	add_child(st)
+	if b.has("carry"):
+		var cy: Dictionary = b["carry"]
+		var c := _chip(tr("x%d carried") % int(cy["units"]), Palette.INK, AMBER, Palette.display(), UiTheme.font_px(UiTheme.LABEL))
+		c.name = "Carried"
+		c.position = st.position + Vector2(UiTheme.SP_M, st.size.y + UiTheme.SP_M)
+		add_child(c)
+	if bool(b.get("hq_stop", false)):
+		var h := BRewardLook.result_sticker(tr("HQ STOP"), END_HQ, UiTheme.font_px(UiTheme.TITLE), -TILT_INCOMING)
+		h.name = "HqStop"
+		h.position = Vector2(st.position.x, st.position.y - h.size.y - UiTheme.SP_M)
+		add_child(h)
+
+
+## The HQ stop's playback: one "-1" sticker per unit that got in (the round's leaks), at the last tick.
+func _build_hq_in(board: Rect2) -> void:
+	var b: Dictionary = data.get("banner", {})
+	var pb: Dictionary = data.get("playback", {})
+	if not bool(b.get("hq_stop", false)) or int(pb.get("tick", 0)) + 1 < int(pb.get("ticks", 0)):
+		return
+	var n: int = int(pb.get("leaked", 0))
+	if n <= 0:
+		return
+	var box := Control.new()
+	box.name = "HqIn"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
+	var x: float = 0.0
+	for i in n:
+		var s: Control = BRewardLook.result_sticker(tr("-1"), CUR, UiTheme.font_px(UiTheme.TITLE), TILT_INCOMING * (1.0 if i % 2 == 0 else -1.0))
+		s.position = Vector2(x, 0)
+		box.add_child(s)
+		x += s.size.x + 2.0
+	box.position = Vector2(board.position.x + UiTheme.SP_M, board.position.y + board.size.y * 0.3)
+
+
+func _build_result(board: Rect2) -> void:
+	var a: Dictionary = data.get("after", {})
+	if a.is_empty():
+		return
+	var center := Vector2(board.position.x + board.size.x * 0.5, board.position.y + board.size.y * 0.42)
+	if bool(data.get("held", false)):
+		var st: Control = BRewardLook.result_sticker(tr("HELD"), HELD, UiTheme.font_px(UiTheme.DISPLAY), TILT_RESULT)
+		st.name = "ResultHeld"
+		st.position = center - st.size * 0.5
+		add_child(st)
+		var off := _pencil(tr("route called off"), Palette.TEXT_HI)
+		off.name = "RouteCalledOff"
+		off.position = st.position + Vector2(0, st.size.y + UiTheme.SP_M)
+		add_child(off)
+	else:
+		var corp: String = String(data.get("corp", "")).to_upper()
+		var ink: Color = Palette.corp_color(StringName(String(data.get("corp", "")).to_lower()))
+		var stp := _corp_stamp(tr("TARGET ACQUIRED"), "%s . %s" % [corp, tr("FIELD OPERATIONS . VERIFIED")] if corp != "" else tr("FIELD OPERATIONS . VERIFIED"), ink)
+		stp.name = "TargetAcquired"
+		stp.position = center - stp.size * 0.5
+		add_child(stp)
+		var x: float = board.end.x - UiTheme.SP_L
+		for id in _lost_sites(a):
+			var ps: Control = BRewardLook.paper_sticker(String(id), GLASS, ink, corp, TILT_INCOMING)
+			ps.name = "Lost_%s" % String(id)
+			x -= ps.size.x + UiTheme.SP_M
+			ps.position = Vector2(x, board.position.y + board.size.y * 0.18)
+			add_child(ps)
+	var row := HBoxContainer.new()
+	row.name = "ResultChips"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", UiTheme.SP_M)
+	var hq_dmg: int = int(a.get("hqDmg", 0))
+	if hq_dmg > 0:
+		row.add_child(_named(BRewardLook.result_sticker(tr("HQ -%d") % hq_dmg, CUR, UiTheme.font_px(UiTheme.TITLE), TILT_INCOMING), "HqMinus"))
+	var kept: int = int(a.get("credKept", 0))
+	if kept > 0:
+		row.add_child(_named(BRewardLook.result_sticker(tr("+%d cr") % kept, HELD, UiTheme.font_px(UiTheme.TITLE), -TILT_INCOMING), "CreditsKept"))
+	if int(a.get("heatAfter", 0)) != int(a.get("heat", 0)):
+		row.add_child(_named(_chip(tr("HEAT %d > %d") % [int(a.get("heat", 0)), int(a.get("heatAfter", 0))], Palette.HEAT_FLAGGED, GLASS,
+			Palette.display(), UiTheme.font_px(UiTheme.LABEL)), "HeatMoved"))
+	if row.get_child_count() == 0:
+		row.free()
+		return
+	for ch in row.get_children():
+		(ch as Control).custom_minimum_size = (ch as Control).size
+	add_child(row)
+	row.reset_size()
+	row.position = Vector2(board.position.x + UiTheme.SP_L, board.end.y - row.size.y - UiTheme.SP_L)
+
+
+## The sites the corp took in this raid (the stops that fell, then the target taken / retaken), each once.
+static func _lost_sites(a: Dictionary) -> Array:
+	var out: Array = []
+	for id in a.get("fell", []):
+		if id != null and not out.has(String(id)):
+			out.append(String(id))
+	for key in ["taken", "retaken"]:
+		if a.get(key) != null and not out.has(String(a[key])):
+			out.append(String(a[key]))
+	return out
+
+
+# ---------------------------------------------------------------- the round bar (playback)
+
+func _build_round_bar(board: Rect2) -> void:
+	var pb: Dictionary = data.get("playback", {})
+	var p := PanelContainer.new()
+	p.name = "RoundBar"
+	p.add_theme_stylebox_override("panel", BRewardLook.box(GLASS, BHqLook.cyan(), EDGE_PX, 2))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", UiTheme.SP_XS)
+	p.add_child(v)
+	var head := BRewardLook.text(tr("ROUND %d/%d") % [int(pb.get("round", 1)), maxi(int(pb.get("round", 1)), int(pb.get("rounds", 1)))], Palette.display(),
+		UiTheme.font_px(UiTheme.HEADING), Palette.TEXT_HI)
+	head.name = "TickLabel"
+	v.add_child(head)
+	var ticks: int = maxi(1, int(pb.get("ticks", 1)))
+	var at: int = int(pb.get("tick", 0))
+	var bar := Control.new()
+	bar.name = "TickBar"
+	bar.custom_minimum_size = Vector2(0, 10)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.draw.connect(func() -> void:
+		var w: float = bar.size.x / float(ticks)
+		for i in ticks:
+			bar.draw_rect(Rect2(i * w + 1.0, 0, maxf(1.0, w - 2.0), bar.size.y), BHqLook.cyan() if i <= at else Color(BHqLook.cyan(), 0.2)))
+	v.add_child(bar)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", UiTheme.SP_XS)
+	v.add_child(row)
+	var fast: bool = bool(pb.get("playing", false)) and float(pb.get("speed", 1.0)) > 1.0
+	var one: bool = bool(pb.get("playing", false)) and not fast
+	for spec in [["<", "TickPrev", false], [tr("1x"), "TickPlay", one], [tr("2x"), "TickFast", fast], [">", "TickNext", false], [tr("END"), "TickEnd", false]]:
+		var b := Button.new()
+		b.name = String(spec[1])
+		b.text = String(spec[0])
+		b.toggle_mode = String(spec[1]) in ["TickPlay", "TickFast"]
+		b.button_pressed = bool(spec[2])
+		b.add_theme_font_override("font", Palette.display())
+		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
+		b.add_theme_stylebox_override("normal", BRewardLook.box(GLASS, Color(BHqLook.cyan(), 0.6), 1.0, 2))
+		b.add_theme_stylebox_override("pressed", BRewardLook.box(BHqLook.cyan(), Palette.STICKER_DIE_CUT, 1.0, 2))
+		b.add_theme_color_override("font_pressed_color", Palette.INK)
+		b.custom_minimum_size = Vector2(44, 0)
+		var id: String = String(spec[1])
+		b.pressed.connect(func() -> void:
+			if view != null:
+				view.call("round_bar", id))
+		buttons[id] = b
+		row.add_child(b)
+	add_child(p)
+	p.reset_size()
+	var side: Rect2 = data.get("side", Rect2())
+	if side.size.x > p.size.x:
+		p.custom_minimum_size.x = side.size.x - UiTheme.SP_M
+		p.reset_size()
+		p.position = side.position + Vector2(UiTheme.SP_S, 0)
+	else:
+		p.position = Vector2(board.end.x - p.size.x - UiTheme.SP_S, board.position.y + board.size.y * 0.2)
+
+
+# ---------------------------------------------------------------- pieces
+
+## A one-line chip: `word` in `font` / `px`, `ink` on `fill`, die-cut `edge` (default the ink).
+func _chip(word: String, ink: Color, fill: Color, font: Font, px: int, edge: Color = Palette.INK) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb: StyleBoxFlat = BRewardLook.box(fill, edge, EDGE_PX, 3)
+	sb.content_margin_left = CHIP_PAD.x
+	sb.content_margin_right = CHIP_PAD.x
+	sb.content_margin_top = CHIP_PAD.y
+	sb.content_margin_bottom = CHIP_PAD.y
+	p.add_theme_stylebox_override("panel", sb)
+	var l := BRewardLook.text(word, font, px, ink)
+	l.name = "Word"
+	p.add_child(l)
+	p.reset_size()
+	return p
+
+
+## A wax-pencil label (the plates' "HQ safe", "route called off"), shadowed so it reads on the city.
+func _pencil(word: String, ink: Color) -> Label:
+	var l := BRewardLook.text(word, Palette.pencil(), UiTheme.font_px(UiTheme.TITLE), ink)
+	l.add_theme_color_override("font_outline_color", Palette.PENCIL_SHADOW)
+	l.add_theme_constant_override("outline_size", 6)
+	return l
+
+
+## The corp's TARGET ACQUIRED stamp: a double frame in corp ink with the word and the corp's verification line.
+func _corp_stamp(word: String, line: String, ink: Color) -> Control:
+	var font: Font = Palette.display()
+	var px: int = UiTheme.font_px(UiTheme.DISPLAY)
+	var spx: int = UiTheme.font_px(UiTheme.CAPTION)
+	var ts := Vector2(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, font.get_ascent(px))
+	var lw: float = Palette.mono().get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, spx).x
+	var p := Control.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.size = Vector2(maxf(ts.x, lw) + UiTheme.SP_L * 2.0, ts.y + spx + UiTheme.SP_M * 3.0)
+	p.pivot_offset = p.size * 0.5
+	p.rotation = deg_to_rad(TILT_STAMP)
+	p.draw.connect(func() -> void:
+		var r := Rect2(Vector2.ZERO, p.size)
+		p.draw_rect(r, Color(ink, 0.85), false, 5.0)
+		p.draw_rect(r.grow(-8.0), Color(ink, 0.7), false, 2.0)
+		p.draw_string(font, Vector2((p.size.x - ts.x) * 0.5, UiTheme.SP_M + ts.y), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(ink, 0.9))
+		p.draw_string(Palette.mono(), Vector2((p.size.x - lw) * 0.5, p.size.y - UiTheme.SP_M - 2.0), line, HORIZONTAL_ALIGNMENT_LEFT, -1, spx, Color(ink, 0.85)))
+	return p
+
+
+func _named(c: Control, nm: String) -> Control:
+	c.name = nm
+	return c

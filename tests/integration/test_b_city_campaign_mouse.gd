@@ -92,21 +92,6 @@ func _press(m: String) -> bool:
 	if sc == BCampaignState.SCREEN_NETRUN and m.begins_with("go:"):
 		v.call("click_room", int(m.substr(3)))
 		return true
-	if sc == BCampaignState.SCREEN_MAP and (m.begins_with("arm:") or m.begins_with("lmerge:")) and game.view.find_child("DoorMarket", true, false) != null:
-		# SC1: buying and merging live on the HQ Weapons screen (the map's MARKET door): open it, pick the offer, press
-		# its BUY / MERGE sticker
-		if not (game.overlay is BWeaponsScreen):
-			_close_overlay()
-			(game.view.find_child("DoorMarket", true, false) as Button).pressed.emit()
-		var ws := game.overlay as BWeaponsScreen
-		if ws == null or not ws.select_move(m):
-			return false
-		ws = game.overlay as BWeaponsScreen
-		var st: Variant = ws.buttons.get(m)
-		if not (st is Button) or not is_instance_valid(st) or (st as Button).disabled:
-			return false
-		(st as Button).pressed.emit()
-		return true
 	if sc == BCampaignState.SCREEN_MAP and (m.begins_with("arm:w:") or m.begins_with("lmerge:")):
 		# the armory and merge buttons belong to the picked operative: pick it on the crew list first
 		var oid: int = int(m.get_slice("@", 1).get_slice(":", 0)) if m.begins_with("arm:") else int(m.get_slice(":", 1))
@@ -115,32 +100,58 @@ func _press(m: String) -> bool:
 		if ob != null and not ob.button_pressed:
 			ob.pressed.emit()
 		v = game.view
-	if v is BRewardScreen and m != "reroll":
-		# SC3's reward page: press the offered thing (it selects), then its CONTINUE (it sends the move)
-		var rv := v as BRewardScreen
-		if m != "continue":
-			var item: Variant = rv.items.get(m)
-			if not (item is BaseButton) or not (item as BaseButton).is_visible_in_tree():
-				return false
-			(item as BaseButton).pressed.emit()
-			rv = game.view as BRewardScreen
-		var ok: Variant = rv.buttons.get(m)
-		if not (ok is Button) or (ok as Button).disabled:
-			return false
-		(ok as Button).pressed.emit()
-		return true
+	# SC3: a reward / TERMINAL / lost page pick is a press on its card, tile or panel (it selects); CONTINUE sends it
+	if v is BRewardScreen:
+		(v as BRewardScreen).select_move(m)
 	var b: Button = null
 	if game.overlay != null:
-		b = _find(game.overlay, m)
+		b = _find_in_overlay(m)
 		if b == null:
 			_close_overlay()
 			v = game.view
 	if b == null:
 		b = _find(v, m)
+	if b == null and v is BRewardScreen:
+		b = v.find_child("Confirm", true, false) as Button
+	if b == null and game.overlay == null:
+		b = _through_doors(v, m)
 	if b == null:
 		return false
 	b.pressed.emit()
 	return true
+
+
+## SC1b: the HQ workshop screens select a pick on press (BWorkshopScreen.select_move), as test_b_campaign_mouse.
+func _find_in_overlay(m: String) -> Button:
+	if game.overlay is BWorkshopScreen:
+		(game.overlay as BWorkshopScreen).select_move(m)
+	return _find(game.overlay, m)
+
+
+## SC1: recruit, weapons (STASH / armories, +SLOT, merges) and talents live on the HQ screens behind the map's CREW
+## door (tabs RECRUIT / WEAPONS / TALENTS); the HQ upgrades behind `OpenHq`. Same doors as test_b_campaign_mouse.
+func _through_doors(v: Control, m: String) -> Button:
+	var door: Button = v.find_child("DoorCrew", true, false)
+	if door != null:
+		door.pressed.emit()
+		for t in ["Tab_RECRUIT", "Tab_WEAPONS", "Tab_TALENTS"]:
+			if not (game.overlay is BWorkshopScreen):
+				break
+			var tb: Button = game.overlay.find_child(t, true, false)
+			if tb == null:
+				break
+			tb.pressed.emit()
+			var b: Button = _find_in_overlay(m)
+			if b != null:
+				return b
+		_close_overlay()
+		v = game.view
+	var open: Button = v.find_child("OpenHq", true, false)
+	if open != null:
+		open.pressed.emit()
+		if game.overlay != null:
+			return _find(game.overlay, m)
+	return null
 
 
 func _close_overlay() -> void:

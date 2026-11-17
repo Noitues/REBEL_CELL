@@ -463,3 +463,17 @@ func test_w0_central_server_names_on_the_bosses() -> void:
 		if old.search(s) != null:
 			hits.append(s)
 	assert_eq(hits, [] as Array[String], "no player string uses an old Central Server name")
+
+
+## SC2 (designer 2026-11-16, NAME_MAP): the round-1 raid shop is FIELD SUPPLY on screen; "ARMORY" stays only for the
+## city armory between raids (and the HQ station's is STASH). The lever / code ids (armoryRule, `arm:` moves) keep theirs.
+func test_sc2_the_round_1_raid_shop_is_field_supply() -> void:
+	var old := RegEx.create_from_string("(?i)round[ -]1[^,]*armory|armory[^,]*[(]round 1")
+	var hits: Array[String] = []
+	var csv: Array[String] = _csv_strings()
+	for s in csv:
+		if old.search(s) != null:
+			hits.append(s)
+	assert_eq(hits, [] as Array[String], "no player string calls the round-1 raid shop the Armory")
+	assert_true(csv.has("FIELD SUPPLY"), "FIELD SUPPLY is a player string")
+	assert_true(csv.has("TO FIELD SUPPLY"), "the brief goes TO FIELD SUPPLY")

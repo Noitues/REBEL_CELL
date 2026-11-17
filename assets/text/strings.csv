@@ -102,7 +102,6 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s  LAYER %d OF %d,%s  LAYER %d OF %d
 %s  RUN HEALTH  %d,%s  RUN HEALTH  %d
 %s  lv %d,%s  lv %d
-"%s  x%d, %d kills","%s  x%d, %d kills"
 %s %d stars (kept),%s %d stars (kept)
 %s (%d HP),%s (%d HP)
 %s (%d SCHEMATICS),%s (%d SCHEMATICS)
@@ -121,6 +120,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 "%s // terminal log, unsigned","%s // terminal log, unsigned"
 %s > %s,%s > %s
 %s Cycles,%s Cycles
+%s FELL,%s FELL
 %s HAS,%s HAS
 %s HEAT,%s HEAT
 %s HP,%s HP
@@ -213,6 +213,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 +%d >,+%d >
 +%d RAM,+%d RAM
 "+%d Schematics banked, assets banked","+%d Schematics banked, assets banked"
++%d cr,+%d cr
 "+%d cr   (%d cr per segment, max %d per fight)","+%d cr   (%d cr per segment, max %d per fight)"
 +%d cr   fast win,+%d cr   fast win
 +%d more routes (lettered on the map),+%d more routes (lettered on the map)
@@ -220,6 +221,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 +SLOT %d cr,+SLOT %d cr
 ", a run in progress",", a run in progress"
 -%d RAM,-%d RAM
+-1,-1
 ...,...
 // %s // RANK %d,// %s // RANK %d
 1 NODE,1 NODE
@@ -240,6 +242,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 ": %d for most slots, %d for a pricier one such as the NULL slot; you pick the slot next",": %d for most slots, %d for a pricier one such as the NULL slot; you pick the slot next"
 < +%d,< +%d
 > %s  %s,> %s  %s
+> %s x%d,> %s x%d
 > CHOOSE,> CHOOSE
 > CONNECTED,> CONNECTED
 > CREW     %s,> CREW     %s
@@ -308,7 +311,6 @@ ARE YOU SURE?,ARE YOU SURE?
 ARMED  %s,ARMED  %s
 ARMORY %d/%d,ARMORY %d/%d
 ARMORY %s,ARMORY %s
-ARMORY (round 1: the only full shop of this raid),ARMORY (round 1: the only full shop of this raid)
 ARMORY:,ARMORY:
 AT LARGE,AT LARGE
 AT LARGE  (%s offline),AT LARGE  (%s offline)
@@ -1286,7 +1288,6 @@ CELL-%02d / %s,CELL-%02d / %s
 CENTRAL SERVER,CENTRAL SERVER
 CENTRAL SERVER // %s,CENTRAL SERVER // %s
 CENTRAL SERVER // EXPLOITS %d/%d,CENTRAL SERVER // EXPLOITS %d/%d
-CHAINS,CHAINS
 CHALLENGES,CHALLENGES
 CHOOSE ONE,CHOOSE ONE
 CHOSEN,CHOSEN
@@ -1655,7 +1656,6 @@ DEFLECT HEAT (Heat -%d),DEFLECT HEAT (Heat -%d)
 DEFLECT HEAT (Heat down),DEFLECT HEAT (Heat down)
 DELETE,DELETE
 DELETE SLOT,DELETE SLOT
-DEPLOY  (bring %d),DEPLOY  (bring %d)
 DEPOT +1  (now %d),DEPOT +1  (now %d)
 DEVICE,DEVICE
 DEVICES,DEVICES
@@ -1800,6 +1800,7 @@ ELITES,ELITES
 EMPTY,EMPTY
 EMPTY SLOT,EMPTY SLOT
 ENCRYPTED,ENCRYPTED
+END,END
 END TURN,END TURN
 END TURN [Space],END TURN [Space]
 END TURN after this:,END TURN after this:
@@ -1977,8 +1978,11 @@ Exploit Site,Exploit Site
 Exploit Site (diamond): clearing it gives an Exploit for the Central Server breach.,Exploit Site (diamond): clearing it gives an Exploit for the Central Server breach.
 Exploits,Exploits
 Exploits found: %s. The breach on the corporation's core needs %d.,Exploits found: %s. The breach on the corporation's core needs %d.
+FALLS,FALLS
 FALLS: %s,FALLS: %s
 FELL,FELL
+FIELD OPERATIONS . VERIFIED,FIELD OPERATIONS . VERIFIED
+FIELD SUPPLY,FIELD SUPPLY
 FIGHT,FIGHT
 FIGHT LOST,FIGHT LOST
 FIGHT WON,FIGHT WON
@@ -2096,6 +2100,7 @@ HEAT,HEAT
 HEAT %d,HEAT %d
 HEAT %d   raids at %s,HEAT %d   raids at %s
 HEAT %d  >  %s,HEAT %d  >  %s
+HEAT %d > %d,HEAT %d > %d
 HEAT %d CROSSED,HEAT %d CROSSED
 HEAT %d · %s,HEAT %d · %s
 HEAT %d · %s (%d+),HEAT %d · %s (%d+)
@@ -2166,6 +2171,7 @@ HP is full,HP is full
 HQ,HQ
 HQ  /  WORKSHOP,HQ  /  WORKSHOP
 HQ %d / %d,HQ %d / %d
+HQ -%d,HQ -%d
 HQ BOSS,HQ BOSS
 HQ DAMAGE,HQ DAMAGE
 HQ EVENT,HQ EVENT
@@ -2174,10 +2180,13 @@ HQ MECHANIC,HQ MECHANIC
 HQ STEP,HQ STEP
 HQ STOP,HQ STOP
 HQ WORKSHOP,HQ WORKSHOP
+HQ crew only,HQ crew only
 HQ damage from raids,HQ damage from raids
 HQ integrity,HQ integrity
+HQ integrity %d / %d,HQ integrity %d / %d
 HQ integrity %d / %d    Credits %d    Heat %d,HQ integrity %d / %d    Credits %d    Heat %d
 HQ is at full integrity.,HQ is at full integrity.
+HQ safe,HQ safe
 HQ sealed. all strains accounted for.,HQ sealed. all strains accounted for.
 HQ: %s,HQ: %s
 HUB,HUB
@@ -2981,7 +2990,7 @@ No operatives yet.,No operatives yet.
 No raid is on.,No raid is on.
 No recruits on offer: every class is in the cell.,No recruits on offer: every class is in the cell.
 No relic to take now.,No relic to take now.
-No reroll in the Resupply: only the round 1 Armory rerolls.,No reroll in the Resupply: only the round 1 Armory rerolls.
+No reroll in the Resupply: only the round 1 Field Supply rerolls.,No reroll in the Resupply: only the round 1 Field Supply rerolls.
 No save found.,No save found.
 No save yet.,No save yet.
 No segment it can target.,No segment it can target.
@@ -3133,7 +3142,6 @@ PICK TWO OPERATIVES  (%d / %d),PICK TWO OPERATIVES  (%d / %d)
 PINNED,PINNED
 PIRATE RADIO 88.1,PIRATE RADIO 88.1
 PLAN,PLAN
-PLAY,PLAY
 "PLAY IT
 SAFE??","PLAY IT
 SAFE??"
@@ -3253,6 +3261,7 @@ RAID AT HEAT %d,RAID AT HEAT %d
 RAID FEED // LIVE,RAID FEED // LIVE
 RAID FORECAST,RAID FORECAST
 RAID IN PROGRESS,RAID IN PROGRESS
+RAID INCOMING,RAID INCOMING
 "RAID INCOMING
 %s","RAID INCOMING
 %s"
@@ -3325,7 +3334,7 @@ RESTORE HEALTH,RESTORE HEALTH
 RESTORE SAFETY NET,RESTORE SAFETY NET
 RESTORE THE SAFETY NET,RESTORE THE SAFETY NET
 RESUME,RESUME
-"RESUPPLY (round %d: a few offers, no reroll)","RESUPPLY (round %d: a few offers, no reroll)"
+RESUPPLY,RESUPPLY
 RETAKEN,RETAKEN
 RETALIATION,RETALIATION
 REWARD,REWARD
@@ -3336,9 +3345,9 @@ RIGHT STICK,RIGHT STICK
 RING LOCK,RING LOCK
 ROLLBACK [Z],ROLLBACK [Z]
 ROSTER  .  the buyer gets the weapon  .  2 alike merge,ROSTER  .  the buyer gets the weapon  .  2 alike merge
-ROUND %d   TICK %d / %d,ROUND %d   TICK %d / %d
 ROUND %d / %d,ROUND %d / %d
 ROUND %d · %d,ROUND %d · %d
+ROUND %d/%d,ROUND %d/%d
 ROUTE,ROUTE
 ROUTE // pick the next node,ROUTE // pick the next node
 ROUTE VIEW,ROUTE VIEW
@@ -3618,6 +3627,7 @@ STEP -- / %d,STEP -- / %d
 STEP STRIP,STEP STRIP
 STOOD DOWN  (operations abandoned),STOOD DOWN  (operations abandoned)
 STOP %d of %d,STOP %d of %d
+STOP %d/%d,STOP %d/%d
 STOPPED %d/%d,STOPPED %d/%d
 STRENGTH,STRENGTH
 STRENGTH %s%%,STRENGTH %s%%
@@ -4345,7 +4355,6 @@ THE TAGS,THE TAGS
 THE WHEEL,THE WHEEL
 THEN,THEN
 THIS END,THIS END
-THIS ROUND,THIS ROUND
 THIS RUN,THIS RUN
 THREAT INTEL // SCAN,THREAT INTEL // SCAN
 THREATS STOPPED,THREATS STOPPED
@@ -4357,6 +4366,8 @@ TITLE,TITLE
 TLE OC-55 / DECAY,TLE OC-55 / DECAY
 TO %s,TO %s
 TO %s (%s),TO %s (%s)
+TO FIELD SUPPLY,TO FIELD SUPPLY
+TO THE STOP,TO THE STOP
 TO:,TO:
 TO: ALL TIER LEADS    FROM: %s    REF: INTERNAL,TO: ALL TIER LEADS    FROM: %s    REF: INTERNAL
 TO: CELL OPERATIVE    FROM: DISPATCH    REF: VOICE LOG,TO: CELL OPERATIVE    FROM: DISPATCH    REF: VOICE LOG
@@ -4960,9 +4971,11 @@ back,back
 banked credits and assets: safe at HQ,banked credits and assets: safe at HQ
 banks here,banks here
 barrier,barrier
+before round 1,before round 1
 boss,boss
 "both, as listed","both, as listed"
 breaks,breaks
+bring %d credits,bring %d credits
 calibrate_handler,calibrate_handler
 card,card
 card %d-%d · slice %d (NULL %d) · bin %d,card %d-%d · slice %d (NULL %d) · bin %d
@@ -5054,8 +5067,6 @@ keep fighting [B],keep fighting [B]
 keep going [B],keep going [B]
 keep running [B],keep running [B]
 kill refund +1 RAM,kill refund +1 RAM
-killed,killed
-killed %d   core %d > %d,killed %d   core %d > %d
 kills,kills
 kills %d of %d,kills %d of %d
 lands T+%d for %d,lands T+%d for %d
@@ -5063,7 +5074,6 @@ lands in 2 turns,lands in 2 turns
 lands this turn for %d,lands this turn for %d
 lash,lash
 launch anyway?,launch anyway?
-leaked,leaked
 lime=you red=target box=view,lime=you red=target box=view
 lives (back to HQ),lives (back to HQ)
 lo-fi loop: HQ,lo-fi loop: HQ
@@ -5150,6 +5160,8 @@ rescue an operative,rescue an operative
 reset all,reset all
 ring,ring
 ring_lock_handler,ring_lock_handler
+round %d . no reroll,round %d . no reroll
+route called off,route called off
 routing ... building street_%s,routing ... building street_%s
 routing via border link ... ok,routing via border link ... ok
 run %d,run %d
@@ -5242,6 +5254,7 @@ won,won
 would fall,would fall
 would go DOWN,would go DOWN
 x%d,x%d
+x%d carried,x%d carried
 x%d: %d ways to play it end alike; pick one below.,x%d: %d ways to play it end alike; pick one below.
 x1 %s TAKEN // UNPICKED STICKERS FALL OFF,x1 %s TAKEN // UNPICKED STICKERS FALL OFF
 yes,yes

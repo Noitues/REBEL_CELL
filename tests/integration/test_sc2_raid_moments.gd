@@ -1,0 +1,216 @@
+extends GutTest
+## SC2 flow test of the five raid moments (B-107 raid plates, CP-001.1: one flow test per moment family), on golden
+## seed 2's Heat 100 raid (v47 route A3 > C1 > HQ: stop 1 falls, stop 2 falls, the HQ stop lets units in, the raid is
+## lost) and golden seed 3's second raid (held at stop 1). Each moment is loaded from a save the replay wrote and driven
+## through the raid view's own controls: (a) review: stop banner, RAID INCOMING, TO FIELD SUPPLY; (b) FIELD SUPPLY
+## tiles carry their moves and their refusals; (c) the round bar (1x / 2x / END); (d) the site fell, the banner moved
+## on, the units carried; (e) the HQ stop (HQ crew only, the rules' HQ -n, one -1 per unit in); (f) held / lost.
+
+const SCENE := "res://scenes/b/b_game.tscn"
+const Golden := preload("res://tests/unit/test_campaign_golden.gd")
+const LOST_FILE := "01_seed2_won.json"
+const HELD_FILE := "02_seed3_won.json"
+## The moves of the moments (the state before that move; tools probe, 2026-11-17 at port-campaign-b be3afe7fb).
+const AT_REVIEW := 2125
+const AT_SITE_FELL := 2133
+const AT_HQ_PLAN := 2144
+const AT_LOST := 2147
+const AT_HELD := 888
+
+static var _saves: Dictionary = {}
+var game: BGame = null
+
+
+func before_all() -> void:
+	if _saves.is_empty():
+		_saves = _record(LOST_FILE, [AT_REVIEW, AT_SITE_FELL, AT_HQ_PLAN, AT_LOST])
+		_saves.merge(_record(HELD_FILE, [AT_HELD]))
+
+
+func before_each() -> void:
+	game = add_child_autofree(load(SCENE).instantiate())
+
+
+func after_each() -> void:
+	BView.free_buried()
+
+
+## Replays `file` up to its last wanted move and keeps a save text of the state before each.
+static func _record(file: String, at: Array) -> Dictionary:
+	var out: Dictionary = {}
+	var keep := func(i: int, gs: BCampaignSession) -> String:
+		if at.has(i):
+			out["%s@%d" % [file, i]] = BCampaignSave.to_text(BCampaignSave.save(gs))
+		return ""
+	Golden.replay(file, [], int(at.max()) + 1, keep)
+	return out
+
+
+func _open(file: String, at: int) -> BRaidView:
+	var ld: Variant = BCampaignSave.load_save(BCampaignSave.from_text(String(_saves["%s@%d" % [file, at]])))
+	assert_true(ld is BCampaignSession, "the save of %s move %d loads" % [file, at])
+	game.gs = ld
+	game.refresh()
+	assert_true(game.view is BRaidView, "the raid view")
+	return game.view as BRaidView
+
+
+func _v() -> BRaidView:
+	return game.view as BRaidView
+
+
+func _node(name: String) -> Node:
+	return _v().find_child(name, true, false)
+
+
+## Every Label text under `n`, joined.
+func _words(n: Node) -> String:
+	var out: PackedStringArray = []
+	if n is Label:
+		out.append((n as Label).text)
+	if n != null:
+		for ch in n.get_children():
+			var w: String = _words(ch)
+			if w != "":
+				out.append(w)
+	return " ".join(out)
+
+
+func _chip(id: String) -> String:
+	var c: Node = _node("Stop_%s" % id)
+	return String(c.get_meta("state", "")) if c != null else ""
+
+
+func _press(id: String) -> bool:
+	var b: Variant = _v().buttons.get(id)
+	if not (b is Button) or (b as Button).disabled:
+		return false
+	(b as Button).pressed.emit()
+	return true
+
+
+func test_chip_states_follow_the_route() -> void:
+	var b: Dictionary = {"stop": 2, "of": 3, "stops": ["A3", "C1", "HQ"], "fell": ["A3"]}
+	assert_eq(BRaidMoments.chip_state(b, "A3", false), "fell")
+	assert_eq(BRaidMoments.chip_state(b, "C1", false), "cur")
+	assert_eq(BRaidMoments.chip_state(b, "C1", true), "held")
+	assert_eq(BRaidMoments.chip_state(b, "HQ", false), "end")
+	assert_eq(BRaidMoments.chip_state({"stop": 1, "of": 3, "stops": ["A1", "C1", "HQ"], "fell": []}, "C1", false), "next")
+
+
+func test_a_review_then_b_field_supply_then_c_round_bar() -> void:
+	var v: BRaidView = _open(LOST_FILE, AT_REVIEW)
+	assert_eq(v.step(), BRaidView.STEP_BRIEF)
+	# (a) the stop banner, the chips, RAID INCOMING, TO FIELD SUPPLY
+	assert_eq(_words(_node("StopCount")), tr("STOP %d/%d") % [1, 3], "STOP 1/3")
+	assert_eq(_chip("A3"), "cur", "the target is the current stop")
+	assert_eq(_chip("C1"), "next")
+	assert_eq(_chip("HQ"), "end", "our HQ ends the route")
+	assert_eq((_node("StopBanner") as Control).tooltip_text, BWords.route_banner(game.gs.raid.route_banner()), "the route's words on the banner")
+	assert_not_null(_node("RaidIncoming"), "RAID INCOMING")
+	assert_null(_node("SiteFell"), "nothing fell yet")
+	assert_eq(String(v.buttons["Primary"].text), tr("TO FIELD SUPPLY"), "the brief goes to the Field Supply")
+	assert_true(_press("Primary"), "TO FIELD SUPPLY")
+	# (b) FIELD SUPPLY: the tiles are the shop's moves, refusals worded before the press
+	v = _v()
+	assert_eq(v.step(), BRaidView.STEP_PLAN)
+	for o in game.gs.c.rs.d["ops"]:
+		while not (o.get("offers", []) as Array).is_empty():
+			assert_true(_press("talent:%d@0" % int(o["id"])), "talent pick")
+			o = game.gs.c.rs.d["ops"].filter(func(x: Dictionary) -> bool: return int(x["id"]) == int(o["id"]))[0]
+	v = _v()
+	assert_eq(_words(_node("SupplyWord")), tr("FIELD SUPPLY"), "round 1 is the Field Supply")
+	var tiles: Node = _node("SupplyTiles")
+	assert_gt(tiles.get_child_count(), 0, "the offers are tiles")
+	var s: BRaidState = game.gs.c.rs
+	var bought: bool = false
+	for i in (s.d.get("shop", []) as Array).size():
+		var id: String = "buy:%d" % i
+		if not v.buttons.has(id):
+			continue
+		var b: Button = v.buttons[id]
+		assert_eq(String(b.get_meta("move")), id, "the tile carries its move")
+		var why: Dictionary = RaidPlan.why_buy(s, game.gs.RK, i)
+		assert_eq(b.disabled, not why.is_empty(), "%s refused as the rules say" % id)
+		if not why.is_empty():
+			assert_eq(b.tooltip_text, BWords.why(why), "the refusal's sentence on the tile")
+		elif not bought:
+			var n0: int = game.gs.inputs.size()
+			b.pressed.emit()
+			assert_eq(game.gs.inputs.size(), n0 + 1, "a tile press is one buy")
+			bought = true
+			assert_true(_press("undo"), "UNDO the buy")
+			v = _v()
+	# (c) SEND IT, then the round bar
+	assert_true(_press("Primary"), "SEND IT")
+	v = _v()
+	assert_eq(v.step(), BRaidView.STEP_PLAYBACK)
+	assert_null(_node("StepPanel"), "playback shows no side panel")
+	assert_not_null(_node("RoundBar"), "the round bar")
+	assert_true(_words(_node("TickLabel")).begins_with(tr("ROUND %d/%d") % [1, (s.d["waves"] as Array).size()]), "ROUND 1/n")
+	assert_true(_press("TickFast"), "2x")
+	assert_true(v.playing and v.play_speed == BRaidView.PLAY_FAST, "2x plays fast")
+	assert_true(_press("TickFast"), "2x again")
+	assert_false(v.playing, "pressing the pace that plays pauses")
+	assert_true(_press("TickEnd"), "END")
+	assert_eq(v.tick, (game.gs.c.rev["frames"] as Array).size() - 1, "END shows the last tick")
+	assert_true(_press("Primary"), "DONE")
+	assert_ne(_v().step(), BRaidView.STEP_PLAYBACK)
+
+
+func test_d_the_site_fell_and_the_raid_moved_on() -> void:
+	var v: BRaidView = _open(LOST_FILE, AT_SITE_FELL)
+	assert_eq(v.step(), BRaidView.STEP_BRIEF)
+	assert_eq(_words(_node("StopCount")), tr("STOP %d/%d") % [2, 3], "STOP 2/3")
+	assert_eq(_chip("A3"), "fell", "the target struck FELL")
+	assert_eq(_chip("C1"), "cur", "the next stop is fought")
+	assert_true(_words(_node("SiteFell")).contains("A3"), "A3 FELL sticker")
+	var b: Dictionary = game.gs.raid.route_banner()
+	if b.has("carry"):
+		assert_true(_words(_node("Carried")).contains(str(int(b["carry"]["units"]))), "the units carried")
+	assert_eq(String(v.buttons["Primary"].text), tr("TO THE STOP"), "a later stop has no Field Supply")
+
+
+func test_e_the_hq_stop() -> void:
+	var v: BRaidView = _open(LOST_FILE, AT_HQ_PLAN)
+	if v.step() == BRaidView.STEP_PLAYBACK:
+		assert_true(_press("Primary"), "DONE closes the last round's playback")
+		v = _v()
+	assert_eq(v.step(), BRaidView.STEP_PLAN)
+	var b: Dictionary = game.gs.raid.route_banner()
+	assert_true(bool(b["hq_stop"]), "the HQ stop")
+	assert_eq(_chip("HQ"), "cur", "our HQ is fought")
+	assert_not_null(_node("HqCrewOnly"), "HQ crew only")
+	var want: String = tr("HQ -%d") % int(b["hq_minus"]) if int(b["reach_hq"]) > 0 else tr("HQ safe")
+	assert_eq(_words(_node("HqForecast")), want, "the rules' HQ forecast")
+	assert_eq(int(v.moments.data["hq_minus"]), int(b["hq_minus"]) if int(b["reach_hq"]) > 0 else 0, "the tape strikes what the forecast takes")
+	assert_true(_press("Primary"), "SEND IT")
+	v = _v()
+	if v.step() == BRaidView.STEP_PLAYBACK:
+		assert_true(_press("TickEnd"), "END")
+		var leaked: int = 0
+		for p in game.gs.c.rev.get("paths", []):
+			leaked += int(p.get("leaked", 0))
+		var box: Node = _node("HqIn")
+		assert_eq(box.get_child_count() if box != null else 0, leaked, "one -1 per unit in")
+
+
+func test_f_result_lost_and_held() -> void:
+	var v: BRaidView = _open(LOST_FILE, AT_LOST)
+	assert_eq(v.step(), BRaidView.STEP_AFTER)
+	assert_ne(String(game.gs.c.after["grade"]), BCampaignRaid.GRADE_HELD)
+	assert_not_null(_node("TargetAcquired"), "TARGET ACQUIRED")
+	assert_null(_node("ResultHeld"))
+	var dmg: int = int(game.gs.c.after["hqDmg"])
+	if dmg > 0:
+		assert_eq(_words(_node("HqMinus")), tr("HQ -%d") % dmg, "HQ -n")
+	assert_not_null(_node("FactsPanel"), "the report stays (art's seam)")
+	v = _open(HELD_FILE, AT_HELD)
+	assert_eq(v.step(), BRaidView.STEP_AFTER)
+	assert_eq(String(game.gs.c.after["grade"]), BCampaignRaid.GRADE_HELD)
+	assert_not_null(_node("ResultHeld"), "HELD")
+	assert_not_null(_node("RouteCalledOff"), "the rest of the route is called off")
+	assert_null(_node("TargetAcquired"))
+	var b: Dictionary = game.gs.raid.route_banner()
+	if not b.is_empty():
+		assert_eq(_chip(String((b["stops"] as Array)[int(b["stop"]) - 1])), "held", "the held stop's chip is lime")
