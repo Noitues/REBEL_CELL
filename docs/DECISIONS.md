@@ -34,6 +34,50 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-17 — Art lane B (motion and the city), batch 4: the raid city's stop marks and the crew states (art/raid-marks, A-159)
+View only; no rule, schema or content changes. B-107 raid plates a-f and `raid_marks.png`; A-159 items (a) and (b).
+1. **Stop marks on the raid city** (`RaidStopMarks` pure data, `RaidStopMarksLayer` drawing, laid by `RaidLookSkin`; no
+   change to build's raid files): every stop of the rules' stop banner (`route_banner`) gets a role by its place on the
+   route (TARGET first, END . HQ last, THEN between) and a state by what the raid did there: current (corp-red crosshair;
+   our HQ under attack glows red instead), to come (THEN white dashed), END (pink ring and the heart badge), FELL (the
+   crosshair struck with an X and the FELL sticker), HELD (lime ring, tick and the HELD sticker), taken by the corp on a lost
+   result (struck, the corp's glow, "retake: tier easier"), called off after a hold (grey). The stops are joined by a
+   dotted route stop to stop with one arrowhead per leg; the legs past a hold grey ("route called off"; the words stay
+   build's `RouteCalledOff`). The rings use CityMapMarks' B-106 screen-space approach (a world circle floating
+   `zr_mm_stop_float_bu` over the ground, projected through the raid camera, so the roofs never hide it) and its zr_mm_*
+   ring sizes; everything else is the new RaidLook "Stop marks" group. FELL / HELD land with the `poster_stamp` entry
+   (MotionSkip lands them; a rebuild that changes no stop's state lands nothing again).
+2. **Where the stops are:** golden campaigns have no city map (`gs.city` null), so a stop's building is its station's lot
+   on the city plan (`BRaidStage.station_lot`, as the raid's own target), the stop being fought at the board's target lot;
+   with a city map, its real building and the real street walk between stops. The raid camera frames only the stop being
+   fought, so the other stops are often off the board: an off-board stop pins its label to the board's edge with a pointer
+   toward it (`stop_edge_inset`). **Not the plates:** the plates frame the whole route at every moment. Framing it would be
+   one line in build's `BRaidView._place` (the stop lots as BRaidStage.camera's `extra`), at the cost of the raid zoom.
+3. **Crew states** (`RaidCrewStates`, drawn by `RaidCrewLook`): one chip under each sticker from the rules' roster of the
+   stop shown (`roster_of`): stationed at the stop HERE, a neighbour's supporter HELPS, at the HQ stop DEFENDS, out at our
+   HQ AT HQ, out at a stop the raid already took FELL BACK (v47 `routeFallbackFight` 0 keeps the station there while the
+   raid runs), else OFF; OFF and FELL BACK are grey vinyl. On the result (the stations are already sent home): a held raid
+   keeps the roster's states; a lost one reads who fought the last stop from `crewStats` (DEFENDS at an HQ stop), an
+   operative now at our HQ that did not fight it FELL BACK, the rest OFF. The chips replace the red site pencil and the
+   placed tick under the stickers (the kill tally stays, beside the chip).
+4. **The falls-back arrow:** an amber pencil arrow from the stop that just fell (`route_banner.carry.from`) to our HQ with
+   "<CS> falls back", for each operative stationed there.
+5. **Result chips:** +XP over every operative in `crewStats`, LEVEL UP over one whose `up` > 0, and "salvage kept" (the
+   first kept weapon's gear tag and the lime pencil) under the roster when the crew keeps weapons.
+6. **Seams for build's stickers** (A-159, names agreed): `RaidLookSkin.stop_screen_pos(i) -> Vector2` (stop `i` in
+   route_banner order, BRaidView-local px: its ring's centre, or its pin on the board's edge; INF when there is no stop i)
+   and `RaidLookSkin.crew_rect(id) -> Rect2` (the CREW sticker of crew id `id`, BRaidView-local px; Rect2() when not
+   shown). Build reaches them as `view.look_skin().stop_screen_pos(i)` from BRaidMoments.
+- Tests: `tests/unit/test_raid_marks.gd`, `tests/integration/test_raid_marks_flow.gd` (golden seed 2's routed raid and seed 3's
+  held raid through the real view). Capture: `tools/b_capture/raid_marks_capture.tscn` (1920x1080, Settings.resolution).
+- Open questions for the designer: (a) The rules keep no record of who fell back once the raid ends (stnAfterRaid sends
+  them home): a lost raid's FELL BACK is read from "at HQ now and did not fight the last stop". A rules record (rctx
+  `fellBack`: crew ids) would make it exact; the view already reads it when present. (b) `crewStats` has no XP gained, so
+  the chip reads "+XP" (every operative that fights gains some); "+n XP" needs an `xp` field per entry (read when present).
+  (c) Plate e shows the fallen sites' defenders FELL BACK at the HQ stop while URSA alone DEFENDS; under v47 that is the
+  rule (`routeFallbackFight` 0). With it on they would fight at HQ and read DEFENDS. (d) Frame the whole route on the raid
+  camera (point 2)?
+
 ### 2026-11-17 — Art lane B (motion and the city), batch 3b: B-106 pass 4, T5's street side and dive back, SC3 seams (art/motion-lane-b)
 View only; no rule, schema or content changes.
 1. **B-106 marks over the roofs:** the station outlines and links float `zr_mm_float_bu` (45 BU) over the ground, so the map's

@@ -1,0 +1,162 @@
+extends GutTest
+## Art lane B batch 4 (A-159): the raid view's stop marks and crew states through a real raid flow: golden seed 2's
+## Heat 100 raid (route A3 > C1 > HQ: reviewed, A3 falls, C1 falls, the HQ stop, lost) and golden seed 3's second
+## raid (held at A2, the route called off), each moment loaded from a save the golden replay wrote (the game's own
+## moves), as test_sc2_raid_moments. The marks follow the stops (ring kinds per state, the route's legs, the
+## falls-back arrow), the crew chips follow the rules' roster and the aftermath's crewStats, and build's seams
+## (`stop_screen_pos`, `crew_rect`) answer sane values.
+
+const SCENE := "res://scenes/b/b_game.tscn"
+const Golden := preload("res://tests/unit/test_campaign_golden.gd")
+const LOST_FILE := "01_seed2_won.json"
+const HELD_FILE := "02_seed3_won.json"
+const AT_REVIEW := 2125
+const AT_SITE_FELL := 2133
+const AT_HQ_PLAN := 2144
+const AT_LOST := 2147
+const AT_HELD := 888
+## The crew of seed 2 (crew ids) and seed 3.
+const URSA := 1
+const MAKO := 2
+const OZZY := 3
+const NYX := 4
+const S3_NELL := 2
+const S3_URSA := 4
+
+static var _saves: Dictionary = {}
+var game: BGame = null
+
+
+func before_all() -> void:
+	if _saves.is_empty():
+		_saves = _record(LOST_FILE, [AT_REVIEW, AT_SITE_FELL, AT_HQ_PLAN, AT_LOST])
+		_saves.merge(_record(HELD_FILE, [AT_HELD]))
+
+
+func before_each() -> void:
+	game = add_child_autofree(load(SCENE).instantiate())
+
+
+func after_each() -> void:
+	BView.free_buried()
+
+
+static func _record(file: String, at: Array) -> Dictionary:
+	var out: Dictionary = {}
+	var keep := func(i: int, gs: BCampaignSession) -> String:
+		if at.has(i):
+			out["%s@%d" % [file, i]] = BCampaignSave.to_text(BCampaignSave.save(gs))
+		return ""
+	Golden.replay(file, [], int(at.max()) + 1, keep)
+	return out
+
+
+func _open(file: String, at: int) -> BRaidView:
+	var ld: Variant = BCampaignSave.load_save(BCampaignSave.from_text(String(_saves["%s@%d" % [file, at]])))
+	assert_true(ld is BCampaignSession, "the save of %s move %d loads" % [file, at])
+	game.gs = ld
+	game.refresh()
+	assert_true(game.view is BRaidView, "the raid view")
+	return game.view as BRaidView
+
+
+func _skin() -> RaidLookSkin:
+	return (game.view as BRaidView).look_skin()
+
+
+func _states() -> Array:
+	return _skin().stop_layer.stops.map(func(s: Dictionary) -> String: return String(s["state"]))
+
+
+## Every stop's anchor is on the board (its ring, or pinned to the board's edge), and seam `stop_screen_pos` says so.
+func _anchors_on_board(v: BRaidView) -> void:
+	var br := Rect2(v.board.position, v.board.size)
+	var stops: Array[Dictionary] = _skin().stop_layer.stops
+	assert_eq(stops.size(), 3, "three stops")
+	for i in stops.size():
+		var p: Vector2 = _skin().stop_screen_pos(i)
+		assert_true(br.grow(1.0).has_point(p), "stop %d's anchor on the board (%s in %s)" % [i, p, br])
+		assert_true(p.is_equal_approx(Vector2(stops[i]["anchor"])), "the seam is the mark's anchor")
+		if bool(stops[i]["on"]):
+			assert_true(p.is_equal_approx(Vector2(stops[i]["c"])), "a stop on the board: its ring's centre")
+	assert_eq(_skin().stop_screen_pos(stops.size()), Vector2.INF, "no such stop: INF")
+	assert_eq(_skin().stop_screen_pos(-1), Vector2.INF)
+
+
+func _crew_rects(v: BRaidView) -> void:
+	var vr := Rect2(Vector2.ZERO, v.size if v.size.x > 2.0 else BRaidView.REF_SIZE)
+	for o in v.gs.c.crew:
+		var r: Rect2 = _skin().crew_rect((o as BOperativeState).id)
+		assert_true(r.has_area(), "crew_rect(%d) has a box" % (o as BOperativeState).id)
+		assert_true(vr.grow(1.0).encloses(r), "crew_rect(%d) inside the view (%s)" % [(o as BOperativeState).id, r])
+	assert_eq(_skin().crew_rect(999), Rect2(), "no such operative: an empty rect")
+
+
+func test_a_review_target_then_end_and_the_crew_posts() -> void:
+	var v: BRaidView = _open(LOST_FILE, AT_REVIEW)
+	assert_eq(_states(), [RaidStopMarks.CUR, RaidStopMarks.NEXT, RaidStopMarks.HQ_END], "TARGET A3 now, THEN C1, END our HQ")
+	assert_eq(_skin().stop_layer.legs.size(), 2, "the dotted route stop to stop")
+	assert_eq(_skin().crew_states, {URSA: RaidCrewStates.OFF, MAKO: RaidCrewStates.HELPS, OZZY: RaidCrewStates.AT_HQ, NYX: RaidCrewStates.AT_HQ},
+		"Mako helps A3 from A2, Ozzy and Nyx at HQ, Ursa holds C1 (not this stop's fight)")
+	assert_true(_skin().crew_look.is_grey(_skin().crew_look.index_of(URSA)), "OFF is grey vinyl")
+	assert_eq(_skin().crew_look.state_word(_skin().crew_look.index_of(MAKO)), tr("HELPS"))
+	_anchors_on_board(v)
+	_crew_rects(v)
+	assert_true(_skin().stop_layer.get_index() > v.board.get_index(), "the marks draw over the board")
+	assert_true(_skin().stop_layer.get_index() < v.moments.get_index(), "and under build's moments")
+
+
+func test_d_the_fallen_stop_is_struck() -> void:
+	var v: BRaidView = _open(LOST_FILE, AT_SITE_FELL)
+	assert_eq(_states(), [RaidStopMarks.FELL, RaidStopMarks.CUR, RaidStopMarks.HQ_END], "A3 FELL, C1 fought now")
+	assert_eq(RaidStopMarks.label(_skin().stop_layer.stops[0]), RaidStopMarks.FELL, "the FELL sticker")
+	assert_eq(_skin().crew_states[URSA], RaidCrewStates.HERE, "Ursa holds C1 now")
+	assert_eq(_skin().crew_states[MAKO], RaidCrewStates.OFF, "Mako helped once (v47 routeSupOnce)")
+	assert_eq(_skin().stop_layer.falls.size(), 0, "A3 had no defender: nobody fell back")
+	_anchors_on_board(v)
+
+
+func test_e_the_hq_stop_and_the_falls_back_arrow() -> void:
+	var v: BRaidView = _open(LOST_FILE, AT_HQ_PLAN)
+	assert_eq(_states(), [RaidStopMarks.FELL, RaidStopMarks.FELL, RaidStopMarks.CUR], "both sites struck, our HQ fought")
+	assert_eq(_skin().crew_states, {URSA: RaidCrewStates.FELL_BACK, MAKO: RaidCrewStates.OFF, OZZY: RaidCrewStates.DEFENDS, NYX: RaidCrewStates.DEFENDS},
+		"the HQ crew DEFENDS, C1's defender FELL BACK")
+	var falls: Array[Dictionary] = _skin().stop_layer.falls
+	assert_eq(falls.size(), 1, "one falls-back arrow")
+	assert_eq(String(falls[0]["cs"]), "Ursa")
+	assert_true(Vector2(falls[0]["from"]).is_equal_approx(_skin().stop_screen_pos(1)) and Vector2(falls[0]["to"]).is_equal_approx(_skin().stop_screen_pos(2)),
+		"from the fallen stop to our HQ")
+	_anchors_on_board(v)
+
+
+func test_f_lost_marks_the_sites_taken_and_the_crew_fell_back() -> void:
+	var v: BRaidView = _open(LOST_FILE, AT_LOST)
+	assert_eq(_states(), [RaidStopMarks.TAKEN, RaidStopMarks.TAKEN, RaidStopMarks.HQ_END], "the corp's sites, our HQ ours")
+	assert_eq(_skin().crew_states, {URSA: RaidCrewStates.FELL_BACK, MAKO: RaidCrewStates.OFF, OZZY: RaidCrewStates.DEFENDS, NYX: RaidCrewStates.DEFENDS})
+	var cl: RaidCrewLook = _skin().crew_look
+	assert_eq(cl.chips.get(OZZY), {"xp": -1, "up": 1}, "Ozzy +XP and LEVEL UP (crewStats up 1)")
+	assert_false(cl.chips.has(URSA), "Ursa did not fight the last stop: no XP chip")
+	assert_gt(cl.salvage.size(), 0, "salvage kept")
+	_crew_rects(v)
+
+
+func test_f_held_calls_the_route_off() -> void:
+	var v: BRaidView = _open(HELD_FILE, AT_HELD)
+	assert_eq(_states(), [RaidStopMarks.HELD, RaidStopMarks.CALLED_OFF, RaidStopMarks.CALLED_OFF], "A2 HELD, the rest called off")
+	for lg in _skin().stop_layer.legs:
+		assert_true(bool(lg["off"]), "the route past the hold greys")
+	assert_eq(_skin().crew_states[S3_URSA], RaidCrewStates.HELPS, "Ursa helped A2 from A1")
+	assert_eq(_skin().crew_states[S3_NELL], RaidCrewStates.AT_HQ)
+	assert_eq(_skin().crew_look.chips.get(S3_URSA), {"xp": -1, "up": 1}, "Ursa levelled")
+	_anchors_on_board(v)
+	_crew_rects(v)
+
+
+func test_motion_skip_lands_the_fell_stamp() -> void:
+	Motion.force_live = true
+	_open(LOST_FILE, AT_SITE_FELL)
+	var layer: RaidStopMarksLayer = _skin().stop_layer
+	layer.complete_motion()
+	assert_false(layer.motion_running())
+	assert_eq(layer.land, 1.0, "MotionSkip: FELL at rest")
+	Motion.force_live = false
