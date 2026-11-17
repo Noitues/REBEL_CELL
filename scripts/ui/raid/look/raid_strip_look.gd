@@ -19,7 +19,7 @@ var heat: int = 0
 
 func _ready() -> void:
 	name = NODE_NAME
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 ## Sets what the strip shows and sizes it (Call Down from the skin).
@@ -31,6 +31,8 @@ func show_values(p_core: int, p_core_max: int, p_round: int, p_rounds: int, p_cr
 	credits = p_credits
 	leaked = p_leaked
 	heat = p_heat
+	# SC4a: the heart is this raid's CORE pool, not the campaign's HQ integrity (the tape over the board).
+	tooltip_text = TranslationServer.translate("CORE %d / %d: this raid's pool, not HQ integrity") % [core, core_max]
 	custom_minimum_size = Vector2(_layout(false), look.glyph_px + look.strip_pad * 2.0)
 	queue_redraw()
 
