@@ -17,6 +17,8 @@ const MAX_MOVES := 900
 const PROJ_TOL := 0.75
 
 var _cfg: CityConfig = null
+## Rooms checked on tall buildings (RC4: a room framed below its roof, frame_bu under height_bu).
+var _tall: int = 0
 
 
 func before_all() -> void:
@@ -98,6 +100,8 @@ func _check(tag: String, gs: BCampaignSession, m: CityModel, vs: Vector2, c3: Ca
 		if rec.is_empty() or (rec.get("box", {}) as Dictionary).is_empty():
 			continue
 		n += 1
+		if bool(rec.get("building", false)) and float(rec.get("height_bu", 0.0)) > float(rec.get("frame_bu", INF)) + 0.01:
+			_tall += 1  # RC4: a room on a tower's bottom storeys, the tower running off the top
 		for w: Vector3 in BStreetRooms.corners(rec["box"]):
 			assert_false(c3.is_position_behind(w), "%s: room %d in front of the eye" % [tag, int(id)])
 			var p: Vector2 = c3.unproject_position(w)
@@ -163,6 +167,7 @@ func test_every_room_node_stays_in_frame_for_seeds_1_to_8() -> void:
 					mv = "go:%d" % int(opts[0])
 			if mv == "" or not bool(gs.move(mv)["ok"]):
 				break
+	seen["tall_rooms"] = _tall
 	gut.p("frame fit, seeds 1-8: %s" % str(seen))
 	assert_eq(int(seen["land"]), SEEDS.size(), "every campaign's landing checked")
 	assert_gt(int(seen["mid"]), 0, "mid steps checked")
