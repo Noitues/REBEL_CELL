@@ -1,0 +1,190 @@
+class_name NotebookLook
+extends Resource
+## Reward A2 "one page at a time" (designer pick 2026-11-17; critic/alts/reward_n alt_A2*.png, ALTS.md A2): the look of
+## the loot notebook the room rewards are laid in, as one config resource (content/config/notebook_look.tres; a view
+## never writes it). Art owns the material and the light; build's SC5b owns the layout (which page holds what, where
+## the stickers and controls stand), reading the book's geometry from here. Sizes are game px in the 1280 x 720 frame
+## (the concept's 1920 x 1080 x 2/3). Colours are the concept's inks (alt_d2nb.py).
+## Fonts (assets/fonts/): marker lettering is Permanent Marker (`Palette.hand()`, FONT_HAND: names, costs, controls,
+## stamps, the pocket's count); rules text is IBM Plex Sans Condensed Regular / Medium (`Palette.body()` /
+## `Palette.body_medium()`, the [bracketed] numbers in Medium on a highlighter swipe); the small print-hand labels
+## (rarity, "#n", "next page", partners) are Permanent Marker at `label_px`: RC Wax is grease pencil only (fonts
+## README, ART_BIBLE v2 §2.9).
+
+const PATH := "res://content/config/notebook_look.tres"
+
+@export_group("Book")
+## The open book (cover included) in the frame, the gutter's x in the book, the pages' inset from the cover's edge,
+## and the corner radius of the boards.
+@export var book_rect: Rect2 = Rect2(-40, 67, 1080, 686)
+@export var gutter_x: float = 467.0
+## Each page stops this far short of the gutter (the spine's cloth shows between them).
+@export var gutter_gap: float = 9.3
+@export var page_inset: Vector2 = Vector2(12, 11)
+@export var corner_r: float = 8.0
+## The fore-edge's stack of pages under each page (layers, px apart, the lightest colour, the step darker per layer).
+@export var stack_layers: int = 5
+@export var stack_step: float = 0.6
+@export var stack_color: Color = Palette.NO_TINT
+@export var stack_darken: float = 0.04
+## The book's drop shadow on the desk.
+@export var shadow_color: Color = Palette.NO_TINT
+@export var shadow_offset: Vector2 = Vector2(7, 16)
+@export var shadow_blur: float = 17.0
+
+@export_group("Cover")
+@export var marble_path: String = "res://assets/ui/notebook/marble.png"
+@export var marble_px: float = 340.0
+@export var marble_k: float = 0.92
+@export var cloth_path: String = "res://assets/ui/notebook/cloth.png"
+@export var cloth_px: float = 64.0
+@export var spine_color: Color = Palette.NO_TINT
+@export var spine_w: float = 35.0
+@export var edge_burn: float = 0.35
+@export var edge_reach: float = 10.0
+
+@export_group("Page")
+@export var paper: Color = Palette.NO_TINT
+@export var grain_path: String = "res://assets/ui/notebook/paper_grain.png"
+@export var grain_px: float = 256.0
+@export var grain_k: float = 0.35
+@export var rule_color: Color = Palette.NO_TINT
+@export var rule_first: float = 64.0
+@export var rule_pitch: float = 21.333
+@export var rule_px: float = 1.0
+@export var margin_color: Color = Palette.NO_TINT
+@export var margin_x: float = 38.7
+@export var margin_gap: float = 2.7
+@export var margin_px: float = 1.2
+
+@export_group("Light")
+## The concept's light2: the gutter's shade and its reach (px), the far shade, the page's bulge and fore-edge fall-off,
+## the warm lamp (centre and radii in book px, strength, tint) and the vignette (centre, radii, strength).
+@export var gutter_shade: float = 0.30
+@export var gutter_reach: float = 31.0
+@export var gutter_far: float = 113.0
+@export var bulge_k: float = 0.045
+@export var edge_k: float = 0.07
+@export var lamp: Vector2 = Vector2(507, 27)
+@export var lamp_radius: Vector2 = Vector2(733, 600)
+@export var lamp_k: float = 0.06
+@export var lamp_tint: Color = Palette.NO_TINT
+@export var vignette_center: Vector2 = Vector2(687, 317)
+@export var vignette_radius: Vector2 = Vector2(547, 347)
+@export var vignette_k: float = 0.10
+
+@export_group("Inks")
+## The pen (marker black-blue), the red pen, the green pen, the grey pen (print-hand labels), the yellow highlighter,
+## the acid selection, the cyan control (FLIP), and the rarity inks (common / uncommon / rare).
+@export var pen: Color = Palette.NO_TINT
+@export var red_pen: Color = Palette.NO_TINT
+@export var green_pen: Color = Palette.NO_TINT
+@export var grey_pen: Color = Palette.NO_TINT
+@export var highlight: Color = Palette.NO_TINT
+@export var acid: Color = Palette.NO_TINT
+@export var cyan: Color = Palette.NO_TINT
+@export var rarity_inks: Dictionary = {}
+
+@export_group("Lettering")
+## Marker px for a page head, a sticker caption name, a control; the print-hand label px; the body rules px.
+@export var head_px: int = 23
+@export var name_px: int = 20
+@export var control_px: int = 17
+@export var label_px: int = 11
+@export var body_px: int = 14
+
+@export_group("Marks")
+## Felt-tip marks (hand box, underline, circle): stroke px, the wobble (px) and the corners' overshoot (px).
+@export var mark_px: float = 2.6
+@export var mark_wobble: float = 1.7
+@export var mark_overshoot: float = 4.0
+## The circle round "unbanked until a rack": its pad round the words and how far round it goes (turns).
+@export var circle_pad: Vector2 = Vector2(13, 9)
+@export var circle_turns: float = 1.12
+
+@export_group("Stamps")
+## Hand-lettered stamps: px, tilt (degrees), the box stroke, the ink breakup (grunge texture, px, strength, pooling),
+## and each stamp word's ink ("red" / "green").
+@export var stamp_px: int = 20
+@export var stamp_tilt: float = -6.0
+@export var stamp_box_px: float = 2.4
+@export var stamp_pad: Vector2 = Vector2(10, 5)
+@export var grunge_path: String = "res://assets/ui/notebook/stamp_grunge.png"
+@export var grunge_px: float = 120.0
+@export var grunge_k: float = 0.55
+@export var pool_k: float = 0.18
+@export var stamp_inks: Dictionary = {}
+
+@export_group("Halo")
+## The one selection halo: its pad round the target, the core line, the glow's reach and alpha, the corner radius,
+## and the Motion entry it breathes with.
+@export var halo_pad: float = 14.0
+@export var halo_core_px: float = 2.5
+@export var halo_glow_px: float = 10.0
+@export var halo_glow_a: float = 0.75
+@export var halo_corner_r: float = 10.0
+@export var halo_motion: StringName = &"select_ring_pulse"
+
+@export_group("Deck pocket")
+## The kraft library pocket glued into the log page: its stock (texture, px, the light and dark kraft), its size, the
+## mouth's notch shade, the deck stickers' backs peeking out (count, their two stocks, their edge), the count's marker
+## px (DECK, the sum, the new total).
+@export var kraft_path: String = "res://assets/ui/notebook/kraft.png"
+@export var kraft_px: float = 170.0
+@export var kraft_light: Color = Palette.NO_TINT
+@export var kraft_dark: Color = Palette.NO_TINT
+@export var pocket_size: Vector2 = Vector2(153, 113)
+@export var pocket_shoulder: float = 9.0
+@export var notch_shade: Color = Palette.NO_TINT
+@export var peek_count: int = 7
+@export var peek_size: Vector2 = Vector2(45, 40)
+@export var peek_rise: Vector2 = Vector2(24, 17)
+@export var peek_stock: Color = Palette.NO_TINT
+@export var peek_stock_alt: Color = Palette.NO_TINT
+@export var peek_edge: Color = Palette.NO_TINT
+@export var pocket_head_px: int = 29
+@export var pocket_sum_px: int = 24
+@export var pocket_total_px: int = 35
+@export var pocket_tilt: float = -1.0
+
+@export_group("Peel")
+## The pick: the sticker lifts and its corner folds back (VinylSticker's fold / lift at `peel_fold` / `peel_lift`,
+## Motion `peel_motion`), then flies along the tether into the pocket (Motion `fly_motion`); the pocket pulses
+## (`land_motion`). The tether: the marker arrow from the sticker to the pocket's mouth (ink, px, its bend as a share of
+## the run, the arrowhead px).
+@export var peel_fold: float = 0.34
+@export var peel_lift: float = 1.0
+@export var peel_motion: StringName = &"loot_peel"
+@export var fly_motion: StringName = &"bits_flight"
+@export var land_motion: StringName = &"flight_land_pulse"
+@export var tether_ink: Color = Palette.NO_TINT
+@export var tether_px: float = 3.0
+@export var tether_bend: float = 0.18
+@export var tether_head_px: float = 11.0
+
+@export_group("Implant chip")
+## The implant on its tab / page: the die (MainframeArt firmware die part, lit when selected), its px, the rarity tag
+## (px, tilt), and the pencil ring left where a lifted chip sat.
+@export var chip_part: String = "chip_power_cell"
+@export var chip_px: float = 62.0
+@export var chip_tag_px: int = 10
+@export var chip_tag_tilt: float = 8.0
+
+static var _shared: NotebookLook = null
+
+
+## The shared look (loaded once).
+static func shared() -> NotebookLook:
+	if _shared == null:
+		_shared = load(PATH) as NotebookLook
+	return _shared
+
+
+## The ink of stamp word `word` (its key, e.g. "BANKED"): green or red (red when the look names none).
+func stamp_ink(word: String) -> Color:
+	return green_pen if String(stamp_inks.get(word, "red")) == "green" else red_pen
+
+
+## The rarity ink of `rarity` ("common" / "uncommon" / "rare"; the common ink when unknown).
+func rarity_ink(rarity: String) -> Color:
+	return rarity_inks.get(rarity.to_lower(), rarity_inks.get("common", grey_pen))
