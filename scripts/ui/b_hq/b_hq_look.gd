@@ -22,7 +22,7 @@ const EDGE_PX := 3.0
 const RING_PX := 4.0
 const CORNER_PX := 8
 ## The dim over the map behind the workshop (alpha of the blur's tint).
-const BACKDROP_DIM := 0.72
+const BACKDROP_DIM := 0.4
 
 
 ## The class's band color (a class with no color gets the net cyan).
@@ -90,3 +90,61 @@ static func cyan() -> Color:
 ## HQ hover glass, re-valued by the active skin.
 static func bg_hot() -> Color:
 	return PaletteSkins.chrome(Palette.TERMINAL_BG_HOT)
+
+
+## SC1b (A-152): the weapon / device pictogram of `key` (the raid look's glyph set: `weapon_glyphs`, `device_glyphs`),
+## drawn in `size` with the ink outline and `fill`; a key with no glyph yet draws its abbreviation (what art still owes
+## is `missing_glyphs`). `rk` is the raid content (weapons, devices).
+static func icon(rk: RaidContent, key: String, is_device: bool, size: Vector2, fill: Color = Palette.PAPER) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = size
+	c.size = size
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var look: RaidLook = RaidLook.shared()
+	var gid: String = glyph_id(look, rk, key, is_device)
+	var abbr: String = ""
+	if gid == "" or not RaidGlyphs.has(look, gid):
+		var res: Resource = rk.devices.get(key) if is_device else rk.weapons.get(key)
+		abbr = String(res.get("abbr")) if res != null and String(res.get("abbr")) != "" else key.left(3)
+	c.draw.connect(func() -> void:
+		if abbr == "":
+			RaidGlyphs.draw(c, look, gid, size * 0.5, minf(size.x, size.y) * 0.84, fill)
+		else:
+			var px: int = maxi(8, int(minf(size.x, size.y) * 0.62))
+			c.draw_string(Palette.display(), Vector2(0, size.y * 0.5 + px * 0.35), abbr, HORIZONTAL_ALIGNMENT_CENTER, size.x, px, fill))
+	return c
+
+
+## The glyph id of a weapon / device (its own, else its first role's; "" = none yet).
+static func glyph_id(look: RaidLook, rk: RaidContent, key: String, is_device: bool) -> String:
+	if is_device:
+		return String(look.device_glyphs.get(key, ""))
+	return RaidLookMarks.weapon_glyph(look, rk, key)
+
+
+## The weapon and device keys that have no pictogram yet (what art still owes; sorted).
+static func missing_glyphs(rk: RaidContent) -> Array[String]:
+	var look: RaidLook = RaidLook.shared()
+	var out: Array[String] = []
+	for k in rk.weapons.keys():
+		if not RaidGlyphs.has(look, glyph_id(look, rk, String(k), false)):
+			out.append("weapon:" + String(k))
+	for k in rk.devices.keys():
+		if not RaidGlyphs.has(look, glyph_id(look, rk, String(k), true)):
+			out.append("device:" + String(k))
+	out.sort()
+	return out
+
+
+## The class badge: a round plate in the class color with the class glyph (the plates' corner badge).
+static func class_badge(cls: String, size: float) -> Control:
+	var c := Panel.new()
+	c.add_theme_stylebox_override("panel", box(class_color(cls), Palette.PAPER, 3.0, int(size * 0.5)))
+	c.custom_minimum_size = Vector2(size, size)
+	c.size = Vector2(size, size)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var look: RaidLook = RaidLook.shared()
+	var gid: String = String(look.class_glyphs.get(cls.to_upper(), ""))
+	c.draw.connect(func() -> void:
+		RaidGlyphs.draw(c, look, gid, Vector2(size, size) * 0.5, size * 0.6, Palette.PAPER))
+	return c

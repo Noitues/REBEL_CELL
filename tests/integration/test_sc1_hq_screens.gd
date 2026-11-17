@@ -114,6 +114,9 @@ func test_weapons_buy_sold_slot_and_merge_words() -> void:
 	assert_not_null(chip, "the STASH chip")
 	assert_eq(chip.text, tr("STASH"), "the HQ station's stock is the STASH (designer 2026-11-16)")
 	assert_eq(s.kind, BCampaignArmory.KIND_W, "a weapon offer is picked first")
+	assert_not_null(s.find_child("Pictogram", true, false), "A-152: each card has its pictogram")
+	assert_not_null(s.find_child("Rarity", true, false), "A-152: each card has its star / rarity line")
+	assert_false(BHqLook.missing_glyphs(g.RK).has("weapon:RAIL"), "RAIL has a pictogram in the raid look's set")
 	var o: BOperativeState = s.buyer_op(S)
 	var m: String = "arm:w:HQ:%d@%d" % [s.index, o.id]
 	g.c.credits = 0
@@ -245,6 +248,12 @@ func test_stay_and_go_stickers() -> void:
 	await get_tree().process_frame
 	_inside(stay, "STAY")
 	assert_not_null(v.find_child("Dispatch", true, false), "the dispatch line")
+	var panel: Control = v.find_child("SitePanel", true, false)
+	assert_not_null(panel, "A-152: the site panel with the two options")
+	if panel != null:
+		_inside(panel, "SitePanel")
+		assert_not_null(panel.find_child("OptionStay", true, false), "the STAY option")
+		assert_false(panel.get_global_rect().intersects(stay.get_global_rect()), "the tags stand clear of the panel")
 	if go != null:
 		_inside(go, "GO")
 		assert_ne(go.get_global_rect().get_center(), stay.get_global_rect().get_center(), "GO and STAY over two places")
