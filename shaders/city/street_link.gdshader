@@ -4,6 +4,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 
+#include "res://shaders/lib/rc_common.gdshaderinc"
+
 uniform float gain = 1.6;
 uniform float dash = 0.0;
 uniform float neon_tag = 0.42;

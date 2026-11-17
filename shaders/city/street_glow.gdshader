@@ -5,6 +5,8 @@
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never;
 
+#include "res://shaders/lib/rc_common.gdshaderinc"
+
 uniform float gain = 1.0;
 uniform float fall = 2.0;
 uniform bool radial = false;
