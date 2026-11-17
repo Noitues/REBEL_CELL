@@ -126,6 +126,31 @@ func _ensure_city() -> void:
 	motion.setup(CityView3D.CONFIG, _city, _tex, rooms3d)
 	motion.settled.connect(_place)
 	motion.chrome_changed.connect(set_chrome_alpha)
+	motion.finished.connect(_on_motion_finished)
+
+
+## Art (lane A, pass 4; lane B's T5 captures): the jack-out's street side has landed on the city pose: the netrun view is over,
+## so its city lets go of the street. The NETRUN view band (CityZoomToRun.dress) is released so the city beyond the street's
+## band draws again, the plate comes off (the outer ground back, the section and shop band gone, the haze its own) and the
+## flattened foreground, the movers and the elevated features come back.
+func _on_motion_finished(kind: StringName) -> void:
+	if kind != CityZoomMotion.K_EXIT or _city == null or not is_instance_valid(_city):
+		return
+	release_city()
+
+
+## The street's city given back to the plain city (see _on_motion_finished); safe to call twice.
+func release_city() -> void:
+	if _city == null or not is_instance_valid(_city):
+		return
+	if plate != null and is_instance_valid(plate):
+		plate.clear()
+	_plate_key = ""
+	if _city.zoom_street != null:
+		_city.zoom_street.set_flatten({})
+	if _city.features != null:
+		_city.features.visible = true
+	_city.band_lock = -1
 
 
 ## The seed of the city this street is drawn on: the campaign's own (`gs.c.city_seed`, the city the rules laid the rooms
