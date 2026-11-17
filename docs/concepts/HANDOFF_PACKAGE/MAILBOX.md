@@ -1977,3 +1977,11 @@ per deck sticker; PATCH +N run health; LEAVE); deck list scales to 100+; prices 
 reason. 2-3 story-driven alts (clerk / MAINFRAME kit only where it fits), judged blind vs 8.5 and the current shop.
 Also from build: raid RESUPPLY stays the rules' offer (buy any number, no skip; "pick 1 of 2" is open question 12.4);
 UNDO is the rules' undo plus [Z].
+
+### A-173 · 2026-11-17 · Designer: INTERCEPTED stamp on the raid intel note; two-reasons rule · LOG
+Relayed by build.
+1. **Raid:** the INTERCEPTED stamp goes on the corp intel note, in B5 and in game. It is a story mark, not a result.
+2. **Two-reasons rule (cohesion pass and all concept briefs now):** every screen and every element shown needs both a
+   narrative reason and a gameplay reason; anything with only one gets cut or reworked. The cohesion pass lists every
+   element per screen with its two reasons. Added to ALT_BRIEF.md; the HQ cyberspace, fight two-styles and shop sticker
+   rounds follow it.
