@@ -32,6 +32,12 @@ var legs: Array[Dictionary] = []
 var keep_out: Array[Rect2] = []
 ## Critic r1 (city 04, C3): boxes (layer px) the stop chips keep clear of (the map's beacon chips under them).
 var chip_avoid: Array[Rect2] = []
+## Critic r2 raid (B5): the later stops' faint slot previews: [{lot: PackedVector2Array (the lot's quad), slots:
+## Array[PackedVector2Array]}] (RaidStopMarks.previews / preview_slots).
+var previews: Array[Dictionary] = []
+## True when the host lays the planned stops' grease-pencil rings (`pencil_rings`; the raid skin): their crisp rings are
+## then not drawn. The city map's raid preview lays no pencil and keeps its crisp rings.
+var pencil_rings_on: bool = false
 ## Falls-back arrows: [{from: Vector2, to: Vector2, cs}].
 var falls: Array[Dictionary] = []
 ## The corp's ink (a lost site's glow).
@@ -81,8 +87,10 @@ func _draw() -> void:
 			draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(corp_ink, look.stop_glow_alpha))
 		elif bool(s["on"]) and bool(s["hq"]) and String(s["state"]) == RaidStopMarks.CUR:
 			draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(look.stop_inks.get(RaidStopMarks.CUR, Palette.HARM), look.stop_glow_alpha))
+	for pv in previews:
+		_preview(pv)
 	for lg in legs:
-		_leg(lg["pts"], bool(lg["off"]))
+		_leg(lg["pts"], String(lg.get("style", RaidStopMarks.STYLE_OFF if bool(lg["off"]) else RaidStopMarks.STYLE_APPROACH)))
 	for s in stops:
 		if bool(s["on"]):
 			_ring(s)
@@ -94,8 +102,11 @@ func _draw() -> void:
 func _ring(s: Dictionary) -> void:
 	var st: String = String(s["state"])
 	var ink: Color = look.stop_inks.get(st, Palette.TEXT_HI)
+	# critic r2 raid (B5): a stop still in the corp's plan is ringed in grease pencil (RaidLookSkin lays it, pencil_rings);
+	# its crisp ring is not drawn twice
+	var crisp: bool = not pencil_rings_on or RaidStopMarks.pencil_ink(s) < 0
 	for pp: PackedVector2Array in s["parts"]:
-		if pp.size() > 1:
+		if crisp and pp.size() > 1:
 			draw_polyline(pp, Color(ink, look.stop_halo_alpha), look.stop_halo_px)
 			draw_polyline(pp, ink, look.stop_line_px)
 	var c: Vector2 = s["c"]
@@ -136,8 +147,17 @@ func kept_out(p: Vector2) -> bool:
 	return false
 
 
-func _leg(pts: PackedVector2Array, off: bool) -> void:
-	var ink: Color = look.route_off_ink if off else look.route_dot_ink
+func _leg(pts: PackedVector2Array, style: String) -> void:
+	if style != RaidStopMarks.STYLE_APPROACH:
+		# critic r2 raid (B5): a travelled leg dim dashes, a called-off one grey dashes; no head
+		var ink2: Color = look.route_off_ink if style == RaidStopMarks.STYLE_OFF else Color(look.route_dot_ink, look.route_passed_alpha)
+		var dash: Array[PackedVector2Array] = dashes(pts, look.route_dash_px, look.route_gap_px)
+		for d in dash:
+			if board.has_point(d[0]) and not kept_out(d[0]):
+				draw_polyline(d, Color(look.route_dot_edge, ink2.a), look.route_dash_w_px + 2.0)
+				draw_polyline(d, ink2, look.route_dash_w_px)
+		return
+	var ink: Color = look.route_dot_ink
 	var ds: Array[Dictionary] = RaidStopMarks.dots(pts, look.route_step_px)
 	for d in ds:
 		if board.has_point(d["p"]) and not kept_out(d["p"]):
@@ -154,6 +174,74 @@ func _leg(pts: PackedVector2Array, off: bool) -> void:
 		for e in edge:
 			draw_colored_polygon(e, look.route_dot_edge)
 		draw_colored_polygon(tri, ink)
+
+
+## Polyline `pts` cut into dashes `dash` px long with `gap` px between them (screen px).
+static func dashes(pts: PackedVector2Array, dash: float, gap: float) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	if pts.size() < 2 or dash <= 0.0:
+		return out
+	var on: bool = true
+	var left: float = dash
+	var cur := PackedVector2Array([pts[0]])
+	for i in range(1, pts.size()):
+		var a: Vector2 = pts[i - 1]
+		var b: Vector2 = pts[i]
+		var seg: float = a.distance_to(b)
+		var t: float = 0.0
+		while seg - t > left:
+			t += left
+			var q: Vector2 = a.lerp(b, t / seg)
+			if on:
+				cur.append(q)
+				out.append(cur)
+			cur = PackedVector2Array([q])
+			on = not on
+			left = dash if on else gap
+		left -= seg - t
+		if on:
+			cur.append(b)
+	if on and cur.size() > 1:
+		out.append(cur)
+	return out
+
+
+## A later stop's faint preview: its lot's outline and the slot squares on it (never lit, never counted).
+func _preview(pv: Dictionary) -> void:
+	var lot: PackedVector2Array = pv["lot"]
+	if lot.size() > 2:
+		var loop: PackedVector2Array = lot.duplicate()
+		loop.append(lot[0])
+		draw_polyline(loop, Color(look.stop_inks.get(RaidStopMarks.NEXT, Palette.TEXT_HI), look.preview_lot_alpha), look.preview_line_px)
+	for q: PackedVector2Array in pv["slots"]:
+		var ring: PackedVector2Array = q.duplicate()
+		ring.append(q[0])
+		draw_polyline(ring, Color(BRaidLook.GRID, look.preview_slot_alpha), look.preview_line_px)
+
+
+## Critic r2 raid (B5): the grease-pencil rings RaidLookSkin lays: [{key, c, radii, ink}] for each stop on the board
+## still in the corp's plan (RaidStopMarks.pencil_ink), round its crisp ring's bounds.
+func pencil_rings() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for s in stops:
+		var ink: int = RaidStopMarks.pencil_ink(s)
+		if not pencil_rings_on or ink < 0 or not bool(s["on"]):
+			continue
+		var c: Vector2 = s["c"]
+		var half := Vector2(float(s["r_px"]), float(s["r_px"]))
+		var parts: Array = s["parts"]
+		var bb := Rect2()
+		var any: bool = false
+		for part in parts:
+			for q in part:
+				bb = bb.expand(q) if any else Rect2(q, Vector2.ZERO)
+				any = true
+		if any and bb.size.x > 2.0 and bb.size.y > 2.0:
+			# every part (a dashed ring is many dashes; the TARGET's hairs reach a little out)
+			half = bb.size * 0.5
+			c = bb.get_center()
+		out.append({"key": "ring_%s" % String(s["id"]), "c": c, "radii": half * look.pencil_ring_k, "ink": ink})
+	return out
 
 
 ## The falls-back arrow of `falls` entry `f` (layer px, in writing order): the shaft from the fallen stop to our HQ,
