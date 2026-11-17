@@ -14108,3 +14108,8 @@ netrun deferred.
 - Open questions for the designer: (a) all rooms lit at landing (one flag, `zr_room_all_lit`); (b) one exposure for every street
   leaves the seeds spread (see the sheet): per-street exposure from the frame's own values is possible (the AAA exposure solve)
   if wanted.
+
+
+## SC4a: dev strip behind a flag (2026-11-17)
+- Decision: `CampaignConfigData.b_dev_strip` (default true, campaign_config.tres) sets whether the B game host draws its dev strip (SEED in the status text, SAVE / LOAD / RESTART FIGHT / LOG buttons, the F2 log) at start. F3 toggles it at runtime (`BGame.dev_strip`, `set_dev_strip`); the player view keeps MENU and HEAT / HQ / CREDITS. The status label stays in the tree (it anchors the credit flights). Default is SHOWN because the designer plays with seeded saves, restart and the log; captures turn it off with F3 / `set_dev_strip(false)`.
+- SC4a findings: end_05 (a lost campaign showing the won memo) is a capture-harness artifact (it sets only `c.result = "lost"`). The reward_10 HEAT +8 sticker is the pending clear Heat (`clear_heat`, applied by `_after_street` when the street ends), so the HUD is not stale: a wording / timing question for the designer. The worm prompt printed segment indices, now the wheel's pick numbers (`DefaceMarks.pick_words`).

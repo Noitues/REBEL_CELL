@@ -217,6 +217,14 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/integration/test_sc4a_loss_printout_site.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_sc4a_dev_strip.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
 		"res://tests/integration/test_b_shop_big_deck.gd": {
 			"seconds": 5.0,
 			"tier": "fast"

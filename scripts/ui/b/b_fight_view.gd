@@ -530,9 +530,7 @@ func _update_hud() -> void:
 		if hover >= 0:
 			var a: Dictionary = DefaceMarks.aim(fs, c, hover)
 			if (a["why"] as Dictionary).is_empty():
-				var seq: PackedStringArray = []
-				for p in a["picks"]:
-					seq.append("%s %d" % [s.segs[int(p["seg"])].type, int(p["seg"])])
+				var seq: PackedStringArray = DefaceMarks.pick_words(a, s.segs)
 				_hud_aim.text = tr("%s on %s") % [card_name(c.k), " > ".join(seq)] + "\n" + keys
 			else:
 				_hud_aim.text = String(a["reason"])

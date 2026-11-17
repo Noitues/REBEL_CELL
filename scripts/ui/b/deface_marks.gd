@@ -195,6 +195,15 @@ static func aim(fs: TakeoverSession, c: TakeoverCardState, hover: int) -> Dictio
 	return {"legal": legal, "picks": picks, "why": why, "reason": reason(why)}
 
 
+## SC4a: the picks of `aim` worded for the panel, "TYPE n" in the wheel's own numbers (the `n` of each pick, which is what the
+## numbered wedge circles show), in list order. `segs` = the fight's segments.
+static func pick_words(a: Dictionary, segs: Array) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for p in a["picks"]:
+		out.append("%s %d" % [segs[int(p["seg"])].type, int(p["n"])])
+	return out
+
+
 ## The words of a target refusal (the session's target_why; "" when it is legal): the rule's words, per code.
 static func reason(why: Dictionary) -> String:
 	return "" if why.is_empty() else BWords.why(why)
