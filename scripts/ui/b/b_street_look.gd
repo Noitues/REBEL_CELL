@@ -5,14 +5,17 @@ extends RefCounted
 ## each, to be pointed at lane A's overlay marks), the column's share of the width and the glass. Sizes are px at text 1.0
 ## in the 1280 x 720 frame (the plate at 1920 x 1080 scaled 2/3). View only.
 
-## The route states, one color each (the route key, the minimap and the card's marks read only these names).
-const ROUTE_WALKED := Palette.CELL_ACID
-const ROUTE_NEXT := Palette.ROUTE_ELITE
-const ROUTE_HOVERED := Palette.CELL_PINK
-const ROUTE_AHEAD := Palette.TEXT_HI
-const ROUTE_CUT_OFF := Palette.TEXT_LO
-## The cut-off swatch's hatch alpha and the dimmed alpha of a cut-off mark.
-const CUT_OFF_ALPHA := 0.55
+## The route states, one color each: art's NetrunStreetInk tokens (the street's own marks use the same), aliased here so the
+## route key and the minimap read only these names.
+const ROUTE_WALKED := NetrunStreetInk.WALKED
+const ROUTE_NEXT := NetrunStreetInk.NEXT
+const ROUTE_HOVERED := NetrunStreetInk.HOVERED
+const ROUTE_AHEAD := NetrunStreetInk.AHEAD
+const ROUTE_CUT_OFF := NetrunStreetInk.CUT
+## The cut-off swatch: hatch color, hatch alpha (also the dimmed alpha of a cut-off mark) and fill.
+const CUT_HATCH := NetrunStreetInk.CUT_HATCH
+const CUT_OFF_ALPHA := NetrunStreetInk.CUT_HATCH_ALPHA
+const CUT_FILL := NetrunStreetInk.CUT_FILL
 
 ## The right column's share of the view width (card, final target note, route key), its margin and the gap between panels.
 const COLUMN_FRAC := 0.26
@@ -20,7 +23,7 @@ const MARGIN := 14.0
 const GAP := 8.0
 ## The header strip's height (px); the controls' height; the minimap's size.
 const HEADER_H := 62.0
-const CONTROLS_H := 56.0
+const CONTROLS_H := 64.0
 const MINI := Vector2(240.0, 84.0)
 ## The inset room picture's height on the card (px).
 const PICTURE_H := 72.0

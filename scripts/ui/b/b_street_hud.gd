@@ -68,7 +68,7 @@ func build(p_gs: BCampaignSession, vs: Vector2) -> void:
 
 
 ## Hover / target change: the card and the GO key follow (the rest stays).
-func set_target(p_card: int, p_go: int, p_hover: int) -> void:
+func set_focus(p_card: int, p_go: int, p_hover: int) -> void:
 	if p_card == card_id and p_go == go_id and p_hover == hover_id:
 		return
 	card_id = p_card
@@ -267,33 +267,34 @@ func _make_key() -> Control:
 	grid.add_theme_constant_override("h_separation", UiTheme.SP_M)
 	grid.add_theme_constant_override("v_separation", UiTheme.SP_XS)
 	v.add_child(grid)
-	for e in [[tr("walked"), BStreetLook.ROUTE_WALKED, false], [tr("hovered"), BStreetLook.ROUTE_HOVERED, false],
-			[tr("next"), BStreetLook.ROUTE_NEXT, false], [tr("ahead"), BStreetLook.ROUTE_AHEAD, true],
-			[tr("cut off"), BStreetLook.ROUTE_CUT_OFF, false]]:
+	var words: Dictionary = {NetrunStreetInk.STATE_WALKED: tr("walked"), NetrunStreetInk.STATE_NEXT: tr("next"),
+		NetrunStreetInk.STATE_AHEAD: tr("ahead"), NetrunStreetInk.STATE_HOVERED: tr("hovered"), NetrunStreetInk.STATE_CUT: tr("cut off")}
+	for state in NetrunStreetInk.KEY_ORDER:
 		var cell := HBoxContainer.new()
 		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell.add_theme_constant_override("separation", UiTheme.SP_S)
 		var sw := Control.new()
 		sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		sw.custom_minimum_size = SWATCH
-		var col: Color = e[1]
-		var dashed: bool = e[2]
-		var cut: bool = e[0] == tr("cut off")
-		var hov: bool = e[0] == tr("hovered")
+		var col: Color = NetrunStreetInk.color_of(state)
+		var dashed: bool = NetrunStreetInk.is_dashed(state)
+		var cut: bool = NetrunStreetInk.is_hatched(state)
+		var hov: bool = state == NetrunStreetInk.STATE_HOVERED
 		sw.draw.connect(func() -> void:
 			var mid: float = sw.size.y * 0.5
 			if hov:
 				sw.draw_rect(Rect2(Vector2.ZERO, sw.size), col, false, 2.0)
 			elif cut:
-				sw.draw_rect(Rect2(Vector2.ZERO, sw.size), Color(col, BStreetLook.CUT_OFF_ALPHA * 0.4))
-				sw.draw_line(Vector2(0.0, sw.size.y), Vector2(sw.size.x * 0.5, 0.0), col, 1.0)
-				sw.draw_line(Vector2(sw.size.x * 0.5, sw.size.y), Vector2(sw.size.x, 0.0), col, 1.0)
+				var hatch := Color(BStreetLook.CUT_HATCH, BStreetLook.CUT_OFF_ALPHA)
+				sw.draw_rect(Rect2(Vector2.ZERO, sw.size), BStreetLook.CUT_FILL)
+				sw.draw_line(Vector2(0.0, sw.size.y), Vector2(sw.size.x * 0.5, 0.0), hatch, 1.0)
+				sw.draw_line(Vector2(sw.size.x * 0.5, sw.size.y), Vector2(sw.size.x, 0.0), hatch, 1.0)
 			elif dashed:
 				sw.draw_dashed_line(Vector2(0.0, mid), Vector2(sw.size.x, mid), col, 2.0, 6.0)
 			else:
 				sw.draw_line(Vector2(0.0, mid), Vector2(sw.size.x, mid), col, 3.0))
 		cell.add_child(sw)
-		cell.add_child(BHqLook.text(String(e[0]), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), INK))
+		cell.add_child(BHqLook.text(String(words[state]), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), INK))
 		grid.add_child(cell)
 	return p
 
@@ -351,7 +352,7 @@ func _fill_go() -> void:
 		BView.bury(ch)
 	var n: StreetNodeState = gs.c.street.node(go_id) if go_id >= 0 else null
 	var head: String = tr("GO  .  %s") % BStreetInfo.go_word(n) if n != null else tr("GO  .  PICK A ROOM")
-	v.add_child(BHqLook.text(head, Palette.display(), UiTheme.font_px(UiTheme.HEADING), BStreetLook.ROUTE_HOVERED))
+	v.add_child(BHqLook.text(head, Palette.display(), UiTheme.font_px(UiTheme.LABEL), BStreetLook.ROUTE_HOVERED))
 	v.add_child(BHqLook.text(tr("[ENTER]  or click the room"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), DIM))
 	_go.disabled = not _enabled or go_id < 0
 
@@ -433,7 +434,7 @@ func _draw_mini(web: Control) -> void:
 				elif reach.has(node.id) and reach.has(l):
 					col = BStreetLook.ROUTE_AHEAD
 				else:
-					col = Color(BStreetLook.ROUTE_CUT_OFF, BStreetLook.CUT_OFF_ALPHA)
+					continue  # a cut-off room's links are never drawn (NetrunStreetInk.is_hatched)
 				web.draw_line(at.call(li, node.row), at.call(li + 1, o.row), col, wide)
 	for li in depth:
 		for n in s.layers[li]:

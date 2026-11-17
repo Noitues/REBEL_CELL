@@ -801,7 +801,7 @@ func card_room() -> int:
 func _sync_hud() -> void:
 	if hud != null and gs != null and gs.c.street != null:
 		var c: int = card_room()
-		hud.set_target(c, c, hover_room)
+		hud.set_focus(c, c, hover_room)
 
 
 ## GO (the key or ENTER): enters the card room.
