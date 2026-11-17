@@ -81,6 +81,7 @@ SHOTS: list[tuple[str, str, str, list[str], list[str]]] = [
      [ref(*B107, "raid", "raid_b_setup_armory.png"), ref(*B107, "raid", "raid_d_site_falls.png")]),
     ("reward", "mainframe_shop", "g3", ["00_shop"], [ref("round33_shop", "shop_v3_layout.png")]),
     ("hq", "recruit", "hq", ["recruit"], [ref(*B107, "hq_recruit.png")]),
+    ("hq", "recruit_cant_afford", "hq", ["recruit_cant_afford"], [ref(*B107, "hq_recruit.png")]),  # unreachable (no paid hire)
     ("hq", "recruit_no_offer", "hq", ["recruit_no_offer"], [ref(*B107, "hq_recruit.png")]),
     ("hq", "weapons_stash", "hq", ["weapons"], [ref(*B107, "hq_weapons.png"), ref("glyphs_hq", "glyph_sheet.png")]),
     ("hq", "weapons_bought_sold", "hq", ["weapons_bought_sold"], [ref(*B107, "hq_weapons.png"), ref("glyphs_hq", "b108_sheet.png")]),
@@ -182,11 +183,12 @@ def main() -> int:
     for group, state, tool, stems, refs in SHOTS:
         if group not in groups:
             continue
+        # the number is the row's place in its group (shot or not), so a stem never changes between rounds
+        n_of[group] = n_of.get(group, 0) + 1
         src = next((stage / tool / f"{s}.png" for s in stems if (stage / tool / f"{s}.png").exists()), None)
         if src is None:
             missing.append(f"{group}/{state} ({tool}: {', '.join(stems)})")
             continue
-        n_of[group] = n_of.get(group, 0) + 1
         name = f"{group}_{n_of[group]:02d}_{state}.png"
         shutil.copyfile(src, out / name)
         manifest.append({"file": str(out / name).replace("\\", "/"), "group": group, "state": state, "refs": refs,
