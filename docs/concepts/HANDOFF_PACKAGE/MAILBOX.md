@@ -1910,3 +1910,14 @@ Next, both:
    break-in + hack-in), the guerrilla crawl to corp HQ, Solace. No physical buttons; no 3D geometry occluding slices.
 One fresh blind judge scores B2 and the new alternatives side by side vs 8.5; frames + scores to the designer.
 Concepts: D:/rc_tmp/critic/alts/fight/alt_B2.png, D:/rc_tmp/critic/alts/fight_n/.
+
+### A-167 · 2026-11-17 · Designer ruling: reward = hacker-punk sticker book (Holo Fan out) · LOG
+Relayed by build (2026-11-17). Holo Fan (C / C2 / C3) deviates from the current combat design, where the hand is
+stickers, not cards. Rework as a **hacker-punk sticker book** the cell picks rewards from:
+- Rewards are die-cut stickers, the same objects as the fight hand's stickers, on the pages of a battered, tagged loot
+  book (stuff lifted from corp nodes). Picking one peels it off the page into the deck.
+- Implants and over-cap credits in the same book language (pocket, insert, stamped page). Our palettes. No card fans,
+  no holo cards, no physical buttons.
+- ELITE first, then ROUTER / TERMINAL / RACK in the same book.
+- Judged blind vs 8.5 with Holo Fan C2 and the current screen alongside; plateau rule holds (stall -> branch, not polish).
+Supersedes the A-163 reward pick. Concept: D:/rc_tmp/critic/alts/reward/alt_D*.png.
