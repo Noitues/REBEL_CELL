@@ -388,7 +388,7 @@ func lay_pencil() -> void:
 	pen.begin()
 	if board_look != null and is_instance_valid(board_look) and view.board != null and not view.board.frame.is_empty():
 		_lay_playback()
-	if crew_look != null and is_instance_valid(crew_look) and crew_look.is_inside_tree():
+	if crew_look != null and is_instance_valid(crew_look) and crew_look.is_inside_tree() and crew_look.visible:  # SC5c: the polaroids hide it
 		_lay_roster()
 	if stop_layer != null and is_instance_valid(stop_layer) and stop_layer.is_inside_tree():
 		_lay_stops()

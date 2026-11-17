@@ -140,10 +140,13 @@ func _build_tape(board: Rect2) -> float:
 	heat.name = "HeatChip"
 	heat.position = Vector2(tape.position.x, y)
 	add_child(heat)
-	var cr := _chip(tr("%d cr") % int(data.get("credits", 0)), HELD, GLASS, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION))
-	cr.name = "CreditsChip"
-	cr.position = Vector2(heat.position.x + heat.size.x + UiTheme.SP_XS, y)
-	add_child(cr)
+	# SC5c: credits show once on the raid screen (the shelf's "N cr left" while planning, the strip after); the planning
+	# screen hides the strip, so this raid's CORE pool takes the chip's place.
+	if String(data.get("step", "")) == BRaidView.STEP_PLAN and data.has("core"):
+		var core := _chip(tr("CORE %d / %d") % [int(data["core"]), int(data.get("core_max", 0))], HELD, GLASS, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION))
+		core.name = "CoreChip"
+		core.position = Vector2(heat.position.x + heat.size.x + UiTheme.SP_XS, y)
+		add_child(core)
 	return tape.position.x + TAPE_W
 
 
