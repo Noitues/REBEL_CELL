@@ -9,10 +9,13 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 uniform float energy = 1.0;
 // NA-23c: the frame bars (vertex alpha < 0.75) scale with the zoom: half at OVERVIEW, full at DECISION (`look.frame`).
 uniform float frame_k = 1.0;
+// Art lane B: a colour multiplier on the lit surface (the chosen room's look on the netrun street: warm in the combat pose, our
+// colour when won; BStreetMotion). White = none.
+uniform vec3 tint : source_color = vec3(1.0);
 uniform bool id_mode = false;
 uniform vec3 id_color = vec3(0.0);
 
 void fragment() {
-	vec3 c = COLOR.rgb * energy * (COLOR.a < 0.75 ? frame_k : 1.0);
+	vec3 c = COLOR.rgb * tint * energy * (COLOR.a < 0.75 ? frame_k : 1.0);
 	ALBEDO = id_mode ? rcl_to_lin(id_color) : c;
 }

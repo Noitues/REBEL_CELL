@@ -133,7 +133,9 @@ func test_every_netrun_seats_on_a_straight_run() -> void:
 		tot["runs"], tot["front_min"], float(tot["front_sum"]) / maxf(float(tot["runs"]), 1.0), tot["park"], tot["own"], tot["rooms"], tot["under"],
 		100.0 * float(tot["under"]) / maxf(float(tot["rooms"]), 1.0), tot["tier1"], tot["wide"], tot["fb"]])
 	var share: float = float(tot["under"]) / maxf(float(tot["rooms"]), 1.0)
-	assert_between(share, 0.3, 0.5, "about 40 % underground")
+	# RC4b: the sites on straight runs and the end at the site put the walk's end where the site is, often beside frontage
+	# without buildings: 53.7 % on the sample, and run_underground_share barely moves it (0.25: 50.4 %; REAL_CITY.md RC4b)
+	assert_between(share, 0.3, 0.55, "about 40-55 % underground")
 
 
 ## The preference: no seating candidate near the door has more usable frontage buildings than the picked run; a park
@@ -208,7 +210,8 @@ func test_storey_and_under_kind_follow_the_run() -> void:
 							continue
 						assert_true(bool(f["drawn"]), "a frontage room is on a drawn frontage building")
 						var fk: int = m.cell_index_at(f["lot"])
-						assert_eq(int(room["storey"]), BStreetRun.storey_of(m, int(r["layer"]), st.layers.size(), int(f["floors"]), BStreetRun.is_tall(m, fk)), "storey from the layer")
+						# RC4b stacked floors: a second room on the building a storey off the layer's
+						assert_eq(int(room["storey"]), BStreetRun.storey_of(m, int(r["layer"]), st.layers.size(), int(f["floors"]), BStreetRun.is_tall(m, fk)) + int(r.get("stacked", 0)), "storey from the layer")
 						assert_between(int(room["storey"]), 0, mini(int(f["floors"]) - 1, ccfg.storey_max))
 						assert_eq(int(room["tier"]), BStreetRun.TIER_NONE)
 					BStreetRun.PLACE_UNDERGROUND:
@@ -224,8 +227,14 @@ func test_storey_and_under_kind_follow_the_run() -> void:
 							BStreetRun.UNDER_SUBWAY, BStreetRun.UNDER_UTILITY:
 								assert_eq(room["lot"], room["cell"], "a subway / utility room is under the run's street lot")
 								assert_eq(String(room["under_kind"]) == BStreetRun.UNDER_SUBWAY, int(run["junction"][i]) == 1, "subway at a cross street")
-								assert_eq(int(room["tier"]), BStreetRun.TIER_STREET)
-								assert_almost_eq(float(room["depth_bu"]), ccfg.under_street_depth_bu, 0.001)
+								if r.has("stacked"):
+									# RC4b stacked floors below grade: the lower level under a taken road-level room (the frame rule may clamp it)
+									assert_eq(int(room["tier"]), BStreetRun.TIER_LOWER)
+									assert_lte(float(room["depth_bu"]), ccfg.underground_depth_bu + 0.001)
+									assert_gt(float(room["depth_bu"]), ccfg.under_street_depth_bu - 0.001)
+								else:
+									assert_eq(int(room["tier"]), BStreetRun.TIER_STREET)
+									assert_almost_eq(float(room["depth_bu"]), ccfg.under_street_depth_bu, 0.001)
 							_:
 								fail_test("unknown under_kind %s" % room["under_kind"])
 						assert_between(float(room["depth_bu"]), ccfg.under_street_depth_bu, ccfg.underground_depth_bu)
