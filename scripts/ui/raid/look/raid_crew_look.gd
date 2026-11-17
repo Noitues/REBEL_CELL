@@ -20,6 +20,9 @@ const TAG_SLANT := 0.3
 const TAG_OVERHANG := Vector2(0.25, 0.45)
 ## Up to this many gear tags per sticker (the rest are in the build's rows under it).
 const MAX_TAGS := 2
+## Critic r1 (raid 2): a second tag fans up and right behind the first (shares of the tag's size), never down over
+## the callsign.
+const TAG_FAN := Vector2(0.28, -0.42)
 
 var look: RaidLook = RaidLook.shared()
 var deface: DefaceLook = DefaceLook.shared()
@@ -113,8 +116,8 @@ func foot_of(i: int) -> Vector2:
 ## The centre of gear tag `t` on sticker `i` (local px).
 func tag_centre(i: int, t: int) -> Vector2:
 	var body: Vector2 = look.sticker_size * 0.84
-	return centre_of(i) + Vector2(body.x * 0.5 - look.gear_size.x * TAG_OVERHANG.x, -body.y * 0.5 + look.gear_size.y * TAG_OVERHANG.y
-		+ t * (look.gear_size.y + 4.0))
+	return centre_of(i) + Vector2(body.x * 0.5 - look.gear_size.x * TAG_OVERHANG.x, -body.y * 0.5 + look.gear_size.y * TAG_OVERHANG.y) \
+		+ look.gear_size * TAG_FAN * float(t)
 
 
 ## The weapon piece id under local point `p` ("" = no pressable tag there).
@@ -227,33 +230,40 @@ func _sticker(i: int, e: Dictionary) -> void:
 		draw_circle(Vector2((p - (lv - 1) * 0.5) * look.pip_px * 3.0, py), look.pip_px, Color(look.pip_on, alpha))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var gear: Array = e["weapons"]
-	for t in mini(MAX_TAGS, gear.size()):
+	for t in range(mini(MAX_TAGS, gear.size()) - 1, -1, -1):  # the first tag on top of the fan
 		_tag(tag_centre(i, t), gear[t], alpha)
 
 
 func _tag(c: Vector2, w: Dictionary, alpha: float) -> void:
-	var h := look.gear_size * 0.5
-	var sl: float = look.gear_size.y * TAG_SLANT
+	draw_gear_tag(self, look, deface, c, w, alpha)
+
+
+## A gear tag on canvas item `ci` centred at `c`, `k` times the roster's size (critic r1 raid 1: the board's placed and
+## held weapons are the same sticker): the dark slanted tag with a die-cut edge, its glyph (or abbreviation) and stars.
+static func draw_gear_tag(ci: CanvasItem, look: RaidLook, deface: DefaceLook, c: Vector2, w: Dictionary, alpha: float, k: float = 1.0) -> void:
+	var h := look.gear_size * 0.5 * k
+	var sl: float = look.gear_size.y * TAG_SLANT * k
 	var poly := PackedVector2Array([c + Vector2(-h.x + sl, -h.y), c + Vector2(h.x, -h.y), c + Vector2(h.x - sl, h.y), c + Vector2(-h.x, h.y)])
-	var cut: Array = Geometry2D.offset_polygon(poly, 2.0, Geometry2D.JOIN_ROUND)
+	var cut: Array = Geometry2D.offset_polygon(poly, 2.0 * k, Geometry2D.JOIN_ROUND)
 	for p in cut:
-		draw_colored_polygon(p, Color(deface.die_cut, alpha))
-	draw_colored_polygon(poly, Color(look.gear_tag, alpha))
+		ci.draw_colored_polygon(p, Color(deface.die_cut, alpha))
+	ci.draw_colored_polygon(poly, Color(look.gear_tag, alpha))
 	var gx: float = c.x - h.x * 0.35
-	if not RaidGlyphs.draw(self, look, String(w["glyph"]), Vector2(gx, c.y), look.gear_glyph_px, look.glyph_fill, alpha):
+	if not RaidGlyphs.draw(ci, look, String(w["glyph"]), Vector2(gx, c.y), look.gear_glyph_px * k, look.glyph_fill, alpha):
 		var f: Font = Palette.display()
 		var t: String = String(w["abbr"])
-		var tw: float = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px).x
-		draw_string(f, Vector2(gx - tw * 0.5, c.y + f.get_ascent(look.number_px) * 0.4), t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px,
-			Color(look.glyph_fill, alpha))
+		var px: int = roundi(look.number_px * k)
+		var tw: float = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		ci.draw_string(f, Vector2(gx - tw * 0.5, c.y + f.get_ascent(px) * 0.4), t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(look.glyph_fill, alpha))
 	var st: int = int(w["st"])
 	for s in st:
-		_star(Vector2(c.x + h.x * 0.45, c.y + (s - (st - 1) * 0.5) * look.gear_star_px * 2.2), look.gear_star_px, Color(look.gear_star, alpha))
+		draw_star(ci, Vector2(c.x + h.x * 0.45, c.y + (s - (st - 1) * 0.5) * look.gear_star_px * 2.2 * k), look.gear_star_px * k, Color(look.gear_star, alpha))
 
 
-func _star(c: Vector2, r: float, col: Color) -> void:
+## A five-point star on `ci` at `c`, outer radius `r`.
+static func draw_star(ci: CanvasItem, c: Vector2, r: float, col: Color) -> void:
 	var pts := PackedVector2Array()
 	for k in STAR_POINTS * 2:
 		var a: float = -PI * 0.5 + PI * k / STAR_POINTS
 		pts.append(c + Vector2.from_angle(a) * (r if k % 2 == 0 else r * STAR_INNER))
-	draw_colored_polygon(pts, col)
+	ci.draw_colored_polygon(pts, col)

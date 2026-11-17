@@ -227,3 +227,20 @@ func test_b108_rings_and_route_are_the_citys_projected_stops() -> void:
 			for k in mini(got.size(), want.size()):
 				eq = eq and got[k].is_equal_approx(want[k])
 			assert_true(eq, "leg %d's points are the city's projected route" % li)
+
+
+## Critic r1 (reward_13 FIELD SUPPLY, build's trace): every stop chip sits inside the view's free window (`free_rect()`,
+## over the bottom strip) in every raid moment the replays reach: the review, the plan steps (FIELD SUPPLY / RESUPPLY) at
+## a fallen site and at the HQ stop, the lost aftermath and the held one. The HQ stop's chip is not the only one held.
+func test_every_stop_chip_sits_inside_the_free_window_in_each_phase() -> void:
+	for key in [[LOST_FILE, AT_REVIEW], [LOST_FILE, AT_SITE_FELL], [LOST_FILE, AT_HQ_PLAN], [LOST_FILE, AT_LOST], [HELD_FILE, AT_HELD]]:
+		var v: BRaidView = _open(String(key[0]), int(key[1]))
+		await get_tree().process_frame
+		var free: Rect2 = v.free_rect()
+		var layer: RaidStopMarksLayer = _skin().stop_layer
+		assert_false(layer.stops.is_empty(), "%s@%d (%s): the stops are laid" % [key[0], key[1], v.step()])
+		var at: Array[Vector2] = layer.label_centres()
+		for i in at.size():
+			var sz: Vector2 = layer.label_size(layer.stops[i])
+			var r := Rect2(at[i] - sz * 0.5, sz)
+			assert_true(free.grow(0.5).encloses(r), "%s@%d (%s): stop %d's chip %s inside the free window %s" % [key[0], key[1], v.step(), i, r, free])

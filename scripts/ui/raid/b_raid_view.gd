@@ -50,6 +50,10 @@ const GLASS_ALPHA := 0.72
 const HELD_SCALE := 1.3
 ## SC2b: the after-action report's value column is at least this wide (a long value wraps inside it).
 const REPORT_VALUE_W := 170.0
+## Critic r1 (raid 3, r3_aftermath): the report is a sheet centred on the board, tilted this far (deg), sized to its
+## contents (no scrollbar while it fits the screen less this margin, px).
+const REPORT_TILT := -1.5
+const REPORT_MARGIN := 24.0
 
 ## View selections (never game state): the held piece, the playback frame, the last round whose playback closed.
 var held: String = ""
@@ -150,7 +154,7 @@ func _ready() -> void:
 		_tex.texture = _city.get_texture()
 		add_child(_tex)
 		move_child(_tex, 0)
-		_city.model_ready.connect(_place)
+		_city.model_ready.connect(_on_model_ready)
 	resized.connect(_place)
 
 
@@ -330,8 +334,13 @@ func _rebuild() -> void:
 			_build_after()
 	_build_primary(sp, st)
 	look_skin().dress()
-	_build_moments()
+	# critic r1 (raid_10): the camera is seated (and the stop marks laid) before the moments read their stop anchors
 	_place()
+	_build_moments()
+	# critic r1 (raid_11): the report page lies over the map's result stickers (the stamp no longer prints on it)
+	var page: Node = get_node_or_null("FactsPanel")
+	if page != null:
+		move_child(page, -1)
 	_build_held_sticker()
 
 
@@ -449,6 +458,11 @@ func _board_rect() -> Rect2:
 	return Rect2(Vector2.ZERO, _vs())
 
 
+## The free window (public for the look's marks: the stop chips keep inside it, clear of the panels and the strip).
+func free_rect() -> Rect2:
+	return _free_rect()
+
+
 ## SC4c: the window the panels leave free (the raid is framed in it, the moments are laid in it).
 func _free_rect() -> Rect2:
 	var v: Vector2 = _vs()
@@ -476,6 +490,30 @@ func route_lots() -> PackedVector2Array:
 	return gs.city.route_polyline((rt as Dictionary)["path"])
 
 
+## Critic r1 (raid 5): the lots the camera frames at every step: the raid route's whole path (target, THEN, END . HQ),
+## empty for a site raid or without a route.
+## A stop route (the multi-stop raid: a site raid whose `path` is only its source; rctx `stops` and gs.city are not
+## there in every save) is framed through its stops' cells (TARGET first, END . HQ last); otherwise the route's path.
+func frame_lots() -> PackedVector2Array:
+	# the stops where the skin draws them (RaidLookSkin.stop_cell: the campaign map's place, else the plan's station)
+	var b: Dictionary = gs.raid.route_banner() if gs.raid != null else {}
+	var ids: Array = b.get("stops", [])
+	if ids.size() > 1:
+		var out := PackedVector2Array()
+		for i in ids.size():
+			var cell: Rect2i = look_skin().stop_cell(String(ids[i]), i == int(b.get("stop", 1)) - 1)
+			if cell.has_area():
+				out.append(Vector2(cell.position) + Vector2(cell.size) * 0.5)
+		if out.size() > 1:
+			return out
+	if gs.city == null:
+		return PackedVector2Array()
+	var rt: Variant = gs.c.rctx.get("route")
+	if not (rt is Dictionary) or not (rt as Dictionary).has("path") or ((rt as Dictionary)["path"] as Array).size() < 2:
+		return PackedVector2Array()
+	return gs.city.route_polyline((rt as Dictionary)["path"])
+
+
 func _draw_route() -> void:
 	if route_px.size() < 2:
 		return
@@ -486,6 +524,16 @@ func _draw_route() -> void:
 	var b: Vector2 = route_px[route_px.size() - 1]
 	var d: Vector2 = (b - a).normalized() if a != b else Vector2.RIGHT
 	_route_line.draw_colored_polygon(PackedVector2Array([b + d * 12.0, b - d * 6.0 + d.orthogonal() * 9.0, b - d * 6.0 - d.orthogonal() * 9.0]), PENCIL_RED)
+
+
+## The city's model is in: seat the camera on it, then lay the moments again on the stop marks it moved.
+func _on_model_ready() -> void:
+	_place()
+	if gs != null and moments != null and is_instance_valid(moments):
+		_build_moments()
+		var page: Node = get_node_or_null("FactsPanel")
+		if page != null:
+			move_child(page, -1)
 
 
 ## Seats the camera on the raid grid and lays the board under it (Call Down from refresh / resize).
@@ -500,7 +548,8 @@ func _place() -> void:
 	var at: Vector2 = target_lot()
 	var route: PackedVector2Array = route_lots()
 	var free: Rect2 = _free_rect()
-	var cam: CityIsoCamera = BRaidStage.camera(cfg, g, free.size, at, route)
+	# critic r1 (raid 5): the whole stop route framed, inside SC4c's free window
+	var cam: CityIsoCamera = BRaidStage.camera(cfg, g, free.size, at, frame_lots() if cfg.raid_fit_route_always else route)
 	# SC4c: framed in the free window, drawn on the full picture: the same px per world unit, the framed grid kept in the window
 	cam.ortho *= r.size.x / free.size.x
 	cam.viewport = r.size
@@ -520,6 +569,9 @@ func _place() -> void:
 		_tex.size = r.size
 		_city.set_view_size(Vector2i(r.size.round()))
 		_city.set_iso(cam)
+		# critic r1 (raid 4): the city steps back under the raid's marks (the tide raid's grade, TideLookData raid_grade_*)
+		if _city.raid_grade_target() != (1.0 if RaidLook.shared().city_grade_under_marks else 0.0):
+			_city.set_raid_grade(RaidLook.shared().city_grade_under_marks, TideLookData.shipped(), true)
 	board.queue_redraw()
 	look_skin().mark_dirty()
 
@@ -1251,15 +1303,11 @@ func _build_after() -> void:
 	add_child(bg)
 	# SC2b (A-159 item 3): the report is a page that slides in after the map moment has played (`raid_report_in`: its delay
 	# is the moment's time), once per aftermath, not again on every rebuild (a relic pick, a talent).
-	var key: String = str((gs.c.after as Dictionary).hash())
-	if key != _report_key:
-		_report_key = key
-		_report_tw = Motion.slide_in(bg, Vector2(Motion.amplitude(&"raid_report_in"), 0.0), &"raid_report_in")
-		_report_bg = bg
-	# the page keeps its rect (it never runs under CONTINUE): a long report scrolls inside it
+	# the page fits its contents (critic r1: no scrollbar); only a report taller than the screen scrolls inside it
 	var sc := ScrollContainer.new()
 	sc.name = "S"
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	bg.add_child(sc)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1298,6 +1346,32 @@ func _build_after() -> void:
 			var tk: String = String((first[i] as Dictionary).get("k", ""))
 			var tres: Resource = gs.RK.talents.get(tk)
 			_mv(tr_row, TextDb.t(tres, "display_name") if tres != null else tk, "talent:%d@%d" % [o.id, i])
+	_place_report(bg, sc, r)
+
+
+## Critic r1 (raid 3): the report sheet centred on the board and tilted, as tall as its contents; a sheet taller than
+## the screen keeps `r`'s height and scrolls. Then it slides in once per aftermath (SC2b).
+func _place_report(bg: PanelContainer, sc: ScrollContainer, r: Rect2) -> void:
+	var want: Vector2 = bg.get_combined_minimum_size()
+	want.x = maxf(want.x, r.size.x)
+	var room: float = _vs().y - REPORT_MARGIN * 2.0
+	if want.y > room:
+		sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+		want.y = r.size.y
+	var br: Rect2 = _free_rect()
+	bg.size = want
+	bg.position = Vector2(clampf(br.get_center().x - want.x * 0.5, REPORT_MARGIN, _vs().x - want.x - REPORT_MARGIN),
+		clampf(_vs().y * 0.5 - want.y * 0.5, REPORT_MARGIN, maxf(REPORT_MARGIN, _vs().y - want.y - REPORT_MARGIN)))
+	bg.pivot_offset = want * 0.5
+	bg.rotation = deg_to_rad(REPORT_TILT)
+	var key: String = str((gs.c.after as Dictionary).hash())
+	if key != _report_key:
+		_report_key = key
+		_report_tw = Motion.slide_in(bg, Vector2(Motion.amplitude(&"raid_report_in"), 0.0), &"raid_report_in")
+		_report_bg = bg
+		if _report_tw != null:
+			# critic r1 (raid_11): the pencil on the page is laid again where the page came to rest
+			_report_tw.finished.connect(func() -> void: look_skin().mark_dirty())
 
 
 ## The round the strip names: the round played back during playback, else the round being planned.

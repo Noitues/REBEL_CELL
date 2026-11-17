@@ -28,6 +28,10 @@ var board: Rect2 = Rect2()
 var stops: Array[Dictionary] = []
 ## Route legs: [{pts: PackedVector2Array (screen), off}].
 var legs: Array[Dictionary] = []
+## Critic r1 (city 04): boxes (layer px) the route's dots and arrow keep out of (a badge and its chip on the map).
+var keep_out: Array[Rect2] = []
+## Critic r1 (city 04, C3): boxes (layer px) the stop chips keep clear of (the map's beacon chips under them).
+var chip_avoid: Array[Rect2] = []
 ## Falls-back arrows: [{from: Vector2, to: Vector2, cs}].
 var falls: Array[Dictionary] = []
 ## The corp's ink (a lost site's glow).
@@ -82,8 +86,9 @@ func _draw() -> void:
 	for s in stops:
 		if bool(s["on"]):
 			_ring(s)
-	for s in stops:
-		_label(s)
+	var at: Array[Vector2] = label_centres()
+	for i in stops.size():
+		_label(stops[i], at[i])
 
 
 func _ring(s: Dictionary) -> void:
@@ -123,17 +128,25 @@ func _badge(c: Vector2) -> void:
 	draw_colored_polygon(heart, Palette.TEXT_HI)
 
 
+## True when layer point `p` lies in a `keep_out` box (grown by a dot).
+func kept_out(p: Vector2) -> bool:
+	for r in keep_out:
+		if r.grow(look.route_dot_px + 1.5).has_point(p):
+			return true
+	return false
+
+
 func _leg(pts: PackedVector2Array, off: bool) -> void:
 	var ink: Color = look.route_off_ink if off else look.route_dot_ink
 	var ds: Array[Dictionary] = RaidStopMarks.dots(pts, look.route_step_px)
 	for d in ds:
-		if board.has_point(d["p"]):
+		if board.has_point(d["p"]) and not kept_out(d["p"]):
 			draw_circle(d["p"], look.route_dot_px + 1.5, look.route_dot_edge)
 			draw_circle(d["p"], look.route_dot_px, ink)
 	if ds.size() < 3:
 		return
 	var a: Dictionary = ds[clampi(int(ds.size() * look.route_arrow_at), 0, ds.size() - 1)]
-	if board.has_point(a["p"]):
+	if board.has_point(a["p"]) and not kept_out(a["p"]):
 		var dv: Vector2 = a["d"]
 		var h: float = look.route_arrow_px
 		var tri := PackedVector2Array([a["p"] + dv * h, a["p"] - dv * h * 0.6 + dv.orthogonal() * h * 0.8, a["p"] - dv * h * 0.6 - dv.orthogonal() * h * 0.8])
@@ -180,14 +193,68 @@ func pencil_words() -> Array[Dictionary]:
 	return out
 
 
-func _label(s: Dictionary) -> void:
+## The size of stop `s`'s label chip (its word at the chip px plus padding).
+func label_size(s: Dictionary) -> Vector2:
+	var id: String = RaidStopMarks.label(s)
+	var word: String = tr(String(WORDS.get(id, id.to_upper())))
+	var f: Font = Palette.display()
+	return Vector2(f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.stop_chip_px).x, f.get_ascent(look.stop_chip_px)) + look.stop_chip_pad * 2.0
+
+
+## Critic r1 (raid_08 / raid_10): every stop's chip centre, laid in route order so no chip overlaps an earlier one or
+## an earlier stop's mark (its ring, and the site sticker the moments put on it: `stop_mark_keep` round its anchor) or a
+## wax word of the layer's.
+## A chip that would overlap moves to the first clear spot of a fixed list: sideways by `stop_chip_gap` steps (right,
+## then left, `stop_chip_nudge_steps` each), then under its ring; every spot kept inside the board (the free window).
+## No clear spot: it keeps its place.
+func label_centres() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var taken: Array[Rect2] = chip_avoid.duplicate()
+	# the wax words laid beside the stops ("retake: tier easier", "<CS> falls back") are kept clear too
+	for w in pencil_words():
+		var ws: Vector2 = PencilSet.word_size(String(w["text"]), look.map_pencil_px)
+		taken.append(Rect2(Vector2(w["c"]) - ws * 0.5, ws))
+	for s in stops:
+		var sz: Vector2 = label_size(s)
+		var base: Vector2 = label_centre(s, sz)
+		var pick: Vector2 = base
+		if bool(s["on"]):
+			var at: Vector2 = s["anchor"]
+			var cands: Array[Vector2] = [base]
+			for k in range(1, look.stop_chip_nudge_steps + 1):
+				var dx: float = (sz.x + look.stop_chip_gap) * 0.5 * float(k)
+				cands.append(base + Vector2(dx, 0.0))
+				cands.append(base - Vector2(dx, 0.0))
+			cands.append(at + Vector2(0.0, float(s["r_px"]) + look.stop_chip_lift + sz.y * 0.5))
+			var g: Rect2 = board.grow_individual(-sz.x * 0.5, -sz.y * 0.5, -sz.x * 0.5, -sz.y * 0.5)
+			for c in cands:
+				var q := Vector2(clampf(c.x, g.position.x, maxf(g.position.x, g.end.x)), clampf(c.y, g.position.y, maxf(g.position.y, g.end.y)))
+				if not _hits(Rect2(q - sz * 0.5, sz).grow(look.stop_chip_gap * 0.5), taken):
+					pick = q
+					break
+			taken.append(Rect2(at - look.stop_mark_keep, look.stop_mark_keep * 2.0))
+		# critic r1 (reward_13 FIELD SUPPLY): every chip ends inside the board (the free window), its fallback place too
+		var gb: Rect2 = board.grow_individual(-sz.x * 0.5, -sz.y * 0.5, -sz.x * 0.5, -sz.y * 0.5)
+		pick = Vector2(clampf(pick.x, gb.position.x, maxf(gb.position.x, gb.end.x)), clampf(pick.y, gb.position.y, maxf(gb.position.y, gb.end.y)))
+		taken.append(Rect2(pick - sz * 0.5, sz).grow(look.stop_chip_gap * 0.5))
+		out.append(pick)
+	return out
+
+
+static func _hits(r: Rect2, taken: Array[Rect2]) -> bool:
+	for t in taken:
+		if r.intersects(t):
+			return true
+	return false
+
+
+func _label(s: Dictionary, top: Vector2) -> void:
 	var id: String = RaidStopMarks.label(s)
 	var word: String = tr(String(WORDS.get(id, id.to_upper())))
 	var f: Font = Palette.display()
 	var px: int = look.stop_chip_px
 	var tw: float = f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	var sz := Vector2(tw, f.get_ascent(px)) + look.stop_chip_pad * 2.0
-	var top: Vector2 = label_centre(s, sz)
+	var sz: Vector2 = label_size(s)
 	var on: bool = bool(s["on"])
 	var stamped: bool = id == RaidStopMarks.FELL or id == RaidStopMarks.HELD
 	var k: float = (1.0 + (1.0 - land) * 0.6) if stamped else 1.0
@@ -212,6 +279,8 @@ func label_centre(s: Dictionary, sz: Vector2) -> Vector2:
 	var lift: float = float(s["r_px"]) + look.stop_chip_lift + sz.y * 0.5
 	if bool(s["on"]):
 		var over: Vector2 = at - Vector2(0.0, lift)
+		# SC4c: never down into the bottom strip (the chip lifts to stay `stop_label_bottom_clear` over the window's foot)
+		over.y = minf(over.y, board.end.y - look.stop_label_bottom_clear - sz.y * 0.5)
 		if over.y - sz.y * 0.5 >= board.position.y + look.stop_label_top_clear:
 			return over
 		return at + Vector2(float(s["r_px"]) + look.stop_chip_lift + sz.x * 0.5, 0.0)  # beside the ring, clear of the banner

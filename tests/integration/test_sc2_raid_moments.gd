@@ -192,8 +192,12 @@ func test_e_the_hq_stop() -> void:
 		var leaked: int = 0
 		for p in game.gs.c.rev.get("paths", []):
 			leaked += int(p.get("leaked", 0))
+		# critic r1 (raid 2): up to HQ_IN_TILES "-1" tiles, the rest rolled into one "HQ -n" sticker
 		var box: Node = _node("HqIn")
-		assert_eq(box.get_child_count() if box != null else 0, leaked, "one -1 per unit in")
+		var tiles: int = mini(leaked, BRaidMoments.HQ_IN_TILES) + (1 if leaked > BRaidMoments.HQ_IN_TILES else 0)
+		assert_eq(box.get_child_count() if box != null else 0, tiles, "a -1 per unit in, capped, the rest as HQ -n")
+		if leaked > BRaidMoments.HQ_IN_TILES:
+			assert_eq(_words(box.get_node("HqInSum")), tr("HQ -%d") % leaked, "the roll-up names every unit in")
 
 
 func test_f_result_lost_and_held() -> void:

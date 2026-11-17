@@ -185,6 +185,11 @@ extends Resource
 ## doubles the network, which needs ~540-600 on the setup's map part at text 1.0).
 @export var raid_fit_max: float = 640.0
 @export var raid_fit_margin: float = 40.0
+## Critic r1 (raid 5): every raid step frames the whole route (target, THEN, END . HQ) with this share of the framed
+## extent as a safe margin on each side (the stop chips stand over their rings), up to the wider route clamp.
+@export var raid_fit_route_always: bool = true
+@export var raid_fit_margin_share: float = 0.15
+@export var raid_fit_route_max: float = 900.0
 ## ART-3 6w uplink pads (unified40 lines 404-434): the pad's half-size as a share of its roof's
 ## shorter side, and the lowest roof (BU) that carries one.
 @export var uplink_pad_share: float = 0.32

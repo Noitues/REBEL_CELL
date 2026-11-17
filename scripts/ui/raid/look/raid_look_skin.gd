@@ -216,7 +216,8 @@ func _dress_stops() -> void:
 func layout_stops() -> void:
 	if stop_layer == null or not is_instance_valid(stop_layer) or view.board == null or not is_instance_valid(view.board):
 		return
-	var br := Rect2(view.board.position, view.board.size)
+	# SC4c: the board is full-bleed; the stop marks keep inside the panels' free window (clear of the bottom strip)
+	var br: Rect2 = view.free_rect() if view.has_method("free_rect") else Rect2(view.board.position, view.board.size)
 	stop_layer.position = Vector2.ZERO
 	stop_layer.size = view.size
 	stop_layer.board = br
@@ -391,7 +392,7 @@ func lay_pencil() -> void:
 		_lay_roster()
 	if stop_layer != null and is_instance_valid(stop_layer) and stop_layer.is_inside_tree():
 		_lay_stops()
-	if facts_look != null and is_instance_valid(facts_look) and facts_look.is_inside_tree():
+	if facts_look != null and is_instance_valid(facts_look) and facts_look.is_visible_in_tree():  # critic r1: no page marks while the page is not shown
 		_lay_report()
 	pen.end()
 
@@ -462,8 +463,22 @@ func _lay_stops() -> void:
 				q.append(_at(stop_layer, p))
 			strokes.append(q)
 		pen.stroke("falls_arrow_%d" % i, strokes, GreasePencilMark.Ink.PLAN, PencilSet.AUTO, 0.0, false, SEED_FALLS + i)
+	var page: Rect2 = _page_rect()
 	for w in stop_layer.pencil_words():
-		pen.word("city_%s" % String(w["key"]), String(w["text"]), _at(stop_layer, w["c"]), look.map_pencil_px, GreasePencilMark.Ink.PLAN)
+		var at: Vector2 = _at(stop_layer, w["c"])
+		if page.has_point(at):
+			continue  # critic r1 (raid_11): a map word under the report page is not written over the page
+		pen.word("city_%s" % String(w["key"]), String(w["text"]), at, look.map_pencil_px, GreasePencilMark.Ink.PLAN)
+
+
+## The report page's rect in the pencil layer's px (its paper included; empty while it is not shown).
+func _page_rect() -> Rect2:
+	if facts_look == null or not is_instance_valid(facts_look) or not facts_look.is_visible_in_tree():
+		return Rect2()
+	var r: Rect2 = facts_look.paper_rect()
+	var a: Vector2 = _at(facts_look, r.position)
+	var b: Vector2 = _at(facts_look, r.end)
+	return Rect2(a.min(b), (b - a).abs())
 
 
 ## The round the strip shows: the round played back during playback, else the round being planned.

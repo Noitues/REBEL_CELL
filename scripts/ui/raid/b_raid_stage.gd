@@ -113,7 +113,11 @@ static func camera(cfg: CityConfig, g: RaidGrid, size: Vector2, origin: Vector2,
 	cam.target = (pts[0] + pts[3]) * 0.5
 	for lp in extra:
 		pts.append(CityIsoCamera.lot_to_world(cfg, lp))
-	cam.fit(pts, cfg.raid_fit_margin, cfg.raid_fit_min, cfg.raid_fit_max)
+	var hi: float = cfg.raid_fit_route_max if not extra.is_empty() else cfg.raid_fit_max
+	cam.fit(pts, cfg.raid_fit_margin, cfg.raid_fit_min, hi)
+	if not extra.is_empty():
+		# critic r1 (raid 5): the route's safe margin, a share of the framed extent each side
+		cam.ortho = clampf(cam.ortho * (1.0 + cfg.raid_fit_margin_share * 2.0), cfg.raid_fit_min, hi)
 	return cam
 
 
