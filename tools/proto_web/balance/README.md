@@ -37,7 +37,7 @@ reproducible and two builds are comparable.
 * **role**: `held/n (%)` for one role line's weapons and operative.
 * **PURGE**: held % and mean HQ damage per raid.
 * **campaign**: `won` of N; `held 25/50/75` = site raids held / raids by tier; `PURGE held`; `HQ damage` total;
-  `sites taken back` (site raids plus PURGE); `operatives lost` total, median per campaign, max (and its seed);
+  `sites taken back` (v48: every fallen stop of every routed raid, plus a PURGE under `routeRule` 0); `operatives lost` total, median per campaign, max (and its seed);
   `launches` = netruns launched; `remote launches` = launches from HQ at a site next to the network, not
   next to HQ (they cost Heat); `restation moves` = paid or free moves of a cell; `no-legal-move states` =
   map states with no legal move (must be 0); `mean Heat at raid` per tier.
@@ -64,3 +64,6 @@ The `campaign` table also prints, per raid tier, the bot's mean fighting operati
 
 ## Raid routes (v47)
 The raid is played stop by stop (`deploy:0` at every later stop, the bot plays each). `site` / `spread` / `role` report the verdict of stop 1 (the v46 site raid, unchanged). `campaign` adds a line with HQ damage per raid tier, raids that reached HQ, HQ stops fought (and how many had nobody at HQ) and sites lost on a route; `held 100 (routed)` is the Heat 100 raid. The route levers (`routeRule`, `routeMaxStops`, `routeCarryPct`, `routeNextWavePct`, `routeLeakCarry`, `routeMinRounds`, `routeHqPerUnit`, `routeHqDmg`, `routeSupOnce`, `routeFallbackFight`) and the tier 100 levers (`siteRaidWavePct100`, `siteRaidHp100`, `siteRaidRounds100`) can all be set with `--lever`.
+
+## Response curves (v48)
+`node tools/proto_web/balance/reach.js` runs the route table's reading cell (target B2 alone, route [B2, HQ], one OK operative at HQ) for one lever setting: env `LEV='{"routeLeakCarry":0}'` (campaign levers) or `AMLEV` (raid levers), `SEEDS=6` = 30 raids per Heat, `HEATS`, `TWO=1` for [B2, C1, HQ], `CFG=alone|+1|+2`, `HQOP=0|1`. A curve is a loop of calls; BASELINE.md has the routeLeakCarry and hqRaidCapPct curves.

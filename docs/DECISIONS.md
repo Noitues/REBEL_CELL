@@ -50,7 +50,10 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
   - SY6b leftovers fixed: `test_raid_setup` (40 golden raids; the generated-layout floor 30 -> 20, the re-recorded fixtures
     carry 26), `test_s8b_hq_flow` (a raid record with no `after` is skipped: v47 stop records).
 - **v49** (export d803b83bd): lever default `hqRaidCapPct` 60 -> 20 (HQ damage per raid capped at 20 % of the max HQ).
-  Data only: re-imported through `campaign_config` / levers.
+  Page build `v49-2` (hook proof 106 files / 14794 steps, 0 differences; export twice byte-identical; replay 0 mismatches).
+  Data only: `b_campaign_config.hq_raid_cap_pct` 60 -> 20 on re-import. No rule change; the 22 golden raid files whose HQ
+  numbers move (hq_damage 8 -> 4, hq_capped) were re-exported by the tool and the port's rules still replay them. The bot
+  campaigns keep the same move lists (3258 / 4278 / 3262; all three win).
 
 ### 2026-11-16 — Campaign B port: port synced to prototype v47, raids route through claimed sites to our HQ (slice SY6b)
 - **Base:** game-v2 9b608a64 (v47-1: page 6e63e9d2, export 9b608a64; designer 2026-11-16 "every raid has the taken

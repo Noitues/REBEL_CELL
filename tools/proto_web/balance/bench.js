@@ -41,6 +41,7 @@ function raidSpec(X, o) {
   return spec;
 }
 const k37 = k => 37 * k;
+const X_RR = () => !(process.argv.join(" ").match(/routeRule=0/));
 function runRaidJob(p) {
   const X = require("./load.js"); X.FCS.bot = 1; applyLevers(X, p.levers);
   const rows = [];
@@ -213,7 +214,7 @@ function render(table, res, plan, o, build) {
     const by = { 25: [0, 0], 50: [0, 0], 75: [0, 0], 100: [0, 0] }; const hqT = { 25: 0, 50: 0, 75: 0, 100: 0 }; let reachHq = 0, hqStops = 0, hqStopEmpty = 0, fellN = 0, routedRaids = 0; let pg = [0, 0], hq = 0, taken = 0, lost = 0, launches = 0, remote = 0, moves = 0, nl = 0, won = 0; const lostA = [], heatAt = { 25: [], 50: [], 75: [] };
     for (const r of all) {
       if (r.won) won++;
-      for (const x of r.raids) { if (x.rr) { const k = x.heat >= 100 ? 100 : x.heat >= 75 ? 75 : x.heat >= 50 ? 50 : 25; by[k][1]++; if (x.grade !== "overrun") by[k][0]++; heatAt[k] = heatAt[k] || []; heatAt[k].push(x.heat); hq += x.hqDmg || 0; hqT[k] += x.hqDmg || 0; reachHq += x.hqReach; hqStops += x.hqStop; if (x.hqStop && x.hqOps === 0) hqStopEmpty++; fellN += x.fell; routedRaids++; } else if (x.heat >= 100) { pg[1]++; if (x.grade !== "overrun") pg[0]++; hq += x.hqDmg || 0; } else { const k = x.heat >= 75 ? 75 : x.heat >= 50 ? 50 : 25; by[k][1]++; if (x.grade !== "overrun") by[k][0]++; heatAt[k].push(x.heat); } if (x.taken || x.retaken) taken++; }
+      for (const x of r.raids) { if (x.rr) { const k = x.heat >= 100 ? 100 : x.heat >= 75 ? 75 : x.heat >= 50 ? 50 : 25; by[k][1]++; if (x.grade !== "overrun") by[k][0]++; heatAt[k] = heatAt[k] || []; heatAt[k].push(x.heat); hq += x.hqDmg || 0; hqT[k] += x.hqDmg || 0; reachHq += x.hqReach; hqStops += x.hqStop; if (x.hqStop && x.hqOps === 0) hqStopEmpty++; fellN += x.fell; routedRaids++; } else if (x.heat >= 100) { pg[1]++; if (x.grade !== "overrun") pg[0]++; hq += x.hqDmg || 0; } else { const k = x.heat >= 75 ? 75 : x.heat >= 50 ? 50 : 25; by[k][1]++; if (x.grade !== "overrun") by[k][0]++; heatAt[k].push(x.heat); } if (x.rr) taken += x.fell; else if (x.taken || x.retaken) taken++; /* v48: with routes every fallen stop of the route counts (v47 counted only a raid's last site, so it read 0) */ }
       lost += r.opsLost; lostA.push(r.opsLost); launches += r.launch; remote += r.remote; moves += r.moves; nl += r.noLegal;
     }
     const sorted = lostA.slice().sort((a, b) => a - b); let mx = 0, mxSeed = 0; for (const r of all) if (r.opsLost > mx) { mx = r.opsLost; mxSeed = r.seed; }
@@ -230,7 +231,7 @@ function render(table, res, plan, o, build) {
       const rows = []; for (const k of [25, 50, 75, 100]) { const rs = []; for (const r of all) for (const x of r.raids) { const t = x.heat >= 100 ? 100 : x.heat >= 75 ? 75 : x.heat >= 50 ? 50 : 25; if (t === k && x.nCrew) rs.push(x); }
         const refs = k < 100 ? roles.map(l => XR.AM.rrefSpec(l, "ok", k)) : []; const refOps = refs.length ? sm(refs.map(s => 1)) : "-";
         const refW = refs.length ? sm(refs.map(s => s.crew[0].weapons.length)) : "-", refS = refs.length ? sm(refs.map(s => s.crew[0].weapons.reduce((a, w) => a + w.st, 0))) : "-", refC = refs.length ? sm(refs.map(s => s.raidCredits)) : "-";
-        rows.push([k === 100 ? "PURGE" : "Heat " + k, rs.length, sm(rs.map(x => x.nCrew)), sm(rs.map(x => x.wHeld || 0)), sm(rs.map(x => x.wStars || 0)), sm(rs.map(x => (x.wHeld || 0) / x.nCrew)), sm(rs.map(x => x.bring || 0)), refW + " / " + refS + " / " + refC + " (1 operative)"]);
+        rows.push([k === 100 ? (X_RR() ? "Heat 100" : "PURGE") : "Heat " + k, rs.length, sm(rs.map(x => x.nCrew)), sm(rs.map(x => x.wHeld || 0)), sm(rs.map(x => x.wStars || 0)), sm(rs.map(x => (x.wHeld || 0) / x.nCrew)), sm(rs.map(x => x.bring || 0)), refW + " / " + refS + " / " + refC + " (1 operative)"]);
         metrics["crew." + k + ".wHeldPerOp"] = sm(rs.map(x => (x.wHeld || 0) / x.nCrew)); metrics["crew." + k + ".wStars"] = sm(rs.map(x => x.wStars || 0)); }
       const cb = []; for (const r of all) for (const x of r.raids) if (x.cBefore != null) cb.push(x.cBefore);
       md += "Crew strength at each raid (bot) against the OK reference crew (one fighting operative alone: weapons / stars / raid credits)\n\n" + mdTable(["raids at", "n", "mean fighting operatives", "mean weapons held", "mean stars held", "weapons per operative", "mean raid credits brought", "OK reference"], rows) + "\n";
