@@ -211,8 +211,8 @@ func _dress_stops() -> void:
 
 
 ## Lays the stop marks for the camera and board now (Call Down from `dress` and `mark_dirty`, after the view's
-## `_place`): the raid camera is the one the view seats (BRaidStage.camera on the board's rect), so the marks sit on
-## the city picture exactly.
+## `_place`): B-108, the city provides each stop's screen position, ring and route (`view.city_stops()`: the raid
+## city's own camera and ground over its picture's rect), and the layer draws them, so the marks sit on the picture.
 func layout_stops() -> void:
 	if stop_layer == null or not is_instance_valid(stop_layer) or view.board == null or not is_instance_valid(view.board):
 		return
@@ -231,30 +231,36 @@ func layout_stops() -> void:
 	var sp: String = view.step()
 	var a: Dictionary = c.after if sp == BRaidView.STEP_AFTER else {}
 	var st: Array[Dictionary] = RaidStopMarks.stops(b, sp, RaidLookMarks.held(a) if not a.is_empty() else false, RaidStopMarks.lost_of(a))
-	var cfg: CityConfig = CityView3D.CONFIG
-	var cam: CityIsoCamera = BRaidStage.camera(cfg, view.board.rs.grid, br.size, view.target_lot(), view.route_lots())
-	var city: CityView3D = view.get_node_or_null("RaidCity") as CityView3D
-	var ground: Callable = city.model.ground_at if city != null and city.model != null else Callable()
-	var bpp: float = cam.ortho / maxf(br.size.x, 1.0)
-	var lift: float = cfg.zr_mm_lift_bu + cfg.zr_mm_stop_float_bu + cfg.zr_mm_over_lift_bu
+	# B-108: the city provides the stop positions (its own camera and ground over its picture), the view draws them
+	var seam: CityStopSeam = view.city_stops()
+	if seam == null:
+		stop_layer.queue_redraw()
+		return
+	var cfg: CityConfig = seam.cfg
+	var bpp: float = seam.bpp()
+	var lift: float = CityStopSeam.stop_lift(cfg)
 	var cells: Array = []
 	for s in st:
 		var cell: Rect2i = stop_cell(String(s["id"]), int(s["i"]) == int(b.get("stop", 1)) - 1)
 		cells.append(cell)
-		var m: Dictionary = {}
+		var p: Vector2 = Vector2.INF
+		var parts: Array[PackedVector2Array] = []
+		var r_px: float = 0.0
 		if cell.has_area():
-			m = RaidStopMarks.project_stop(cfg, cam, cell, ground, lift, bpp, String(s["role"]), String(s["state"]), -br.position)
-		var p: Vector2 = m.get("c", Vector2.INF)
+			var m: Dictionary = RaidStopMarks.project_stop(cfg, seam.cam, cell, seam.ground, lift, bpp, String(s["role"]), String(s["state"]), Vector2.ZERO)
+			p = seam.stop_pos(cell)
+			for part: PackedVector2Array in m["parts"]:
+				parts.append(seam.host_points(part))
+			r_px = float(m["r_px"]) * seam.px_scale().x
 		var cl: Dictionary = RaidStopMarks.clamp_in(p, br, look.stop_edge_inset)
-		s.merge({"c": p, "parts": m.get("parts", [] as Array[PackedVector2Array]), "r_px": float(m.get("r_px", 0.0)), "on": not bool(cl["moved"]),
-			"anchor": p if not bool(cl["moved"]) else Vector2(cl["p"])})
+		s.merge({"c": p, "parts": parts, "r_px": r_px, "on": not bool(cl["moved"]), "anchor": p if not bool(cl["moved"]) else Vector2(cl["p"])})
 	for lg in RaidStopMarks.legs(st):
 		var ca: Rect2i = cells[int(lg["from"])]
 		var cb: Rect2i = cells[int(lg["to"])]
 		if not ca.has_area() or not cb.has_area():
 			continue
 		var lots: PackedVector2Array = _leg_lots(String(st[int(lg["from"])]["id"]), String(st[int(lg["to"])]["id"]), ca, cb)
-		stop_layer.legs.append({"pts": RaidStopMarks.project_lots(cfg, cam, lots, ground, lift, -br.position), "off": bool(lg["off"])})
+		stop_layer.legs.append({"pts": seam.route(lots), "off": bool(lg["off"])})
 	stop_layer.stops = st
 	if sp != BRaidView.STEP_AFTER and b.get("carry") is Dictionary:
 		var from: String = String((b["carry"] as Dictionary).get("from", ""))

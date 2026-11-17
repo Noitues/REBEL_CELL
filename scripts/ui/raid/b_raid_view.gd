@@ -64,6 +64,8 @@ var _lot := Vector2.ZERO
 var route_px: PackedVector2Array = PackedVector2Array()
 var _route_line: Control = null
 var _lot_key: String = ""
+## B-108 (art lane B): the camera `_place` last seated on the raid city (the stop seam's when no city renders).
+var _seated: CityIsoCamera = null
 ## Raid op id -> crew id (crew_ids), cached per shown state and round.
 var _crew_ids: Dictionary = {}
 var _crew_key: String = ""
@@ -83,6 +85,18 @@ func look_skin() -> RaidLookSkin:
 	if skin == null:
 		skin = RaidLookSkin.make(self)
 	return skin
+
+
+## B-108 seam (art lane B; morning item 12.2's default: the city provides the stop positions, the view draws them):
+## the raid city's stop positions on this view (BRaidView-local px), from the city's own camera and ground over its
+## picture's rect; without a rendering city (headless) from the camera `_place` seated. Null before the first `_place`.
+func city_stops() -> CityStopSeam:
+	if _seated == null or board == null or not is_instance_valid(board):
+		return null
+	var r := Rect2(board.position, board.size)
+	if _city != null and is_instance_valid(_city) and _city.iso != null:
+		return _city.stop_seam(r)
+	return CityStopSeam.make(CityView3D.CONFIG, _seated, Callable(), r)
 
 
 ## MotionSkip (ANIM-R6 D7, `register_passive`): true while the after-action report is still on its way in.
@@ -424,6 +438,7 @@ func _place() -> void:
 	var at: Vector2 = target_lot()
 	var route: PackedVector2Array = route_lots()
 	var cam: CityIsoCamera = BRaidStage.camera(cfg, g, r.size, at, route)
+	_seated = cam
 	route_px = PackedVector2Array()
 	for lp in route:
 		route_px.append(cam.project(CityIsoCamera.lot_to_world(cfg, lp)))
