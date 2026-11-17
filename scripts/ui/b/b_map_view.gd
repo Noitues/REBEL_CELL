@@ -93,6 +93,8 @@ var _pencil: PencilSet = null
 var _grade: ShaderMaterial = null
 ## C3: site id -> the kind pictogram over its lit beacon (the kit's GlyphIcon).
 var _glyphs: Dictionary = {}
+## Critic r1 (city 03): rects (SiteLayer px) the beacon chips keep clear of: the advance choice's SitePanel and stickers.
+var _chip_block: Array[Rect2] = []
 
 
 func _ready() -> void:
@@ -174,6 +176,7 @@ func _rebuild() -> void:
 	_banner = null
 	_order = null
 	stop_marks = null
+	_chip_block.clear()
 	_glyphs.clear()
 	_sites = Control.new()
 	_sites.name = "SiteLayer"
@@ -851,6 +854,16 @@ func _place_advance() -> void:
 				best = at
 				best_n = n
 		panel.position = best
+	# critic r1 (city 03): the beacon chips are laid again clear of the panel and the STAY / GO stickers
+	var block: Array[Rect2] = []
+	if panel != null:
+		block.append(Rect2(panel.position - _sites.position, panel.get_combined_minimum_size()))
+	for t in tips:
+		block.append(Rect2((tips[t]["sticker"] as Rect2).position - _sites.position, (tips[t]["sticker"] as Rect2).size))
+	if block != _chip_block and not _beacons.is_empty():
+		_chip_block = block
+		_sync_beacons()
+		_sites.queue_redraw()
 	var keys: Control = layer.get_node_or_null("AdvanceKeys")
 	if keys != null:
 		keys.position = Vector2(_vs().x - ADVANCE_KEYS_W, _vs().y - bottom_margin() - ADVANCE_LINE_LIFT)
@@ -1074,10 +1087,30 @@ func _sync_beacons() -> void:
 		specs[StringName(sid)] = sp
 		sizes[StringName(sid)] = BMapBeacon.chip_size(words, n)
 		prio[StringName(sid)] = 0 if home else (1 if st != BMapBeacon.ST_LOCKED else 2)
-	var laid: Dictionary = SiteMarkerLayout.place_labels(discs, specs, sizes, prio, Rect2(Vector2.ZERO, _sites.size))
+	var laid: Dictionary = SiteMarkerLayout.place_labels(discs, specs, sizes, prio, Rect2(Vector2.ZERO, _sites.size), _chip_block)
+	var taken: Array[Rect2] = _chip_block.duplicate()
+	for k in laid:
+		taken.append(laid[k])
 	for b in _beacons:
 		var k := StringName(String(b["id"]))
-		var cr: Rect2 = laid.get(k, BMapBeacon.chip_rect(b["g"], b["spec"], sizes[k]))
+		var cr: Rect2 = laid.get(k, Rect2())
+		if not laid.has(k):
+			# critic r1 (city 03): no spot of the kit's free: its place under the ring, else stepped down, then up, a chip
+			# height (and gap) at a time, the first spot clear of the blocked rects and the laid chips; none: under the ring
+			var base: Rect2 = BMapBeacon.chip_rect(b["g"], b["spec"], sizes[k])
+			cr = base
+			var step: float = base.size.y + BMapLook.BEACON_CHIP_GAP
+			for dy in [0.0, step, step * 2.0, -step * 2.0, step * 3.0, -step * 3.0]:
+				var q := Rect2(base.position + Vector2(0.0, dy), base.size)
+				var clear: bool = Rect2(Vector2.ZERO, _sites.size).encloses(q)
+				for t in taken:
+					if q.intersects(t):
+						clear = false
+						break
+				if clear:
+					cr = q
+					break
+			taken.append(cr)
 		_chip_rects[String(b["id"])] = cr
 		_rects[String(b["id"])] = BMapBeacon.hit_rect(b["g"], b["spec"])
 	_sync_glyphs()
