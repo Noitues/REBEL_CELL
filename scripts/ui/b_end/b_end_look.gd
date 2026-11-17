@@ -12,6 +12,13 @@ const PATH := "res://content/config/b_end_look.tres"
 @export_group("Board")
 @export var board: Vector2 = Vector2(1280, 720)
 @export var desk: Color = Palette.NO_TINT
+## Critic end r1: the desk under the folder: a vignette darkening to `desk_vignette` at the corners (its clear centre a
+## share of the board), and a fine grain at `desk_grain` alpha (the noise's seed and frequency).
+@export var desk_vignette: Color = Palette.NO_TINT
+@export var desk_vignette_clear: float = 0.35
+@export var desk_grain: float = 0.0
+@export var desk_grain_seed: int = 7
+@export var desk_grain_freq: float = 0.5
 
 @export_group("Folder")
 ## The open folder (both pages), its tab and the hazard strip under the tab; the spine's x and its shadow.
@@ -69,6 +76,11 @@ const PATH := "res://content/config/b_end_look.tres"
 @export var stamp_tilt: float = 0.0
 ## The verbs' row (seed, NEW CAMPAIGN, SAME SEED AGAIN, MAIN MENU), right-aligned in this rect.
 @export var verbs_rect: Rect2 = Rect2()
+## Critic end r1: the verbs' type step (plate-sized stickers), the seed field's width and the memo paper's speckle (a
+## share of the corp paper's toner speckle).
+@export var verb_step: int = UiTheme.TITLE
+@export var seed_w: float = 120.0
+@export var memo_speckle: float = 1.0
 
 @export_group("Inks")
 @export var ink: Color = Palette.NO_TINT
@@ -79,6 +91,9 @@ const PATH := "res://content/config/b_end_look.tres"
 ## The corporation's hue on the letterhead, tab crest and hazard strip (by display name), and the hue of one with none.
 @export var corp_hues: Dictionary = {}
 @export var corp_hue_fallback: Color = Palette.NO_TINT
+## Critic end r1: the letterhead's ink per corporation (the corp's house colour, not the runner-lime hazard hue); a
+## corporation with none letters in its hue.
+@export var letter_hues: Dictionary = {}
 
 @export_group("Dossier (T11)")
 ## SC3b, the campaign-loss dossier (screens_b107 `loss_printout.png`, the folder; the survey print keeps survey_rect, the
@@ -107,6 +122,9 @@ const PATH := "res://content/config/b_end_look.tres"
 @export var arm_s_won: float = 0.9
 @export var arm_s_lost: float = 1.2
 @export var fade_s: float = 0.25
+## Critic end r1: the survey photo develops: the print stock shows (no wash) until the still is taken, then the picture
+## and its wash fade in over `develop_s`.
+@export var develop_s: float = 0.6
 
 static var _shared: BEndLook = null
 
@@ -121,6 +139,11 @@ static func shared() -> BEndLook:
 ## The hue of corporation `corp` (its display name).
 func hue_of(corp: String) -> Color:
 	return corp_hues.get(corp, corp_hue_fallback)
+
+
+## The letterhead ink of corporation `corp` (its display name).
+func letter_hue(corp: String) -> Color:
+	return letter_hues.get(corp, hue_of(corp))
 
 
 ## The survey picture of corporation `corp` (a res:// path).

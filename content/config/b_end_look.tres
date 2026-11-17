@@ -6,6 +6,11 @@
 script = ExtResource("1")
 board = Vector2(1280, 720)
 desk = Color(0.105882, 0.113725, 0.129412, 1)
+desk_vignette = Color(0.02, 0.02, 0.03, 0.85)
+desk_vignette_clear = 0.3
+desk_grain = 0.07
+desk_grain_seed = 7
+desk_grain_freq = 0.45
 folder_rect = Rect2(36, 58, 1208, 606)
 tab_rect = Rect2(70, 26, 380, 34)
 strip_height = 10.0
@@ -51,7 +56,10 @@ note_at = Vector2(1108, 92)
 note_tilt = 4.0
 stamp_at = Vector2(1010, 566)
 stamp_tilt = -8.0
-verbs_rect = Rect2(540, 670, 710, 46)
+verbs_rect = Rect2(440, 664, 810, 54)
+verb_step = 22
+seed_w = 116.0
+memo_speckle = 0.3
 ink = Color(0.0666667, 0.0666667, 0.0666667, 1)
 ink_soft = Color(0.0666667, 0.0666667, 0.0666667, 0.55)
 red = Color(0.768627, 0.117647, 0.156863, 1)
@@ -63,6 +71,11 @@ corp_hues = {
 "Solace": Color(0.588235, 1, 0.27451, 1)
 }
 corp_hue_fallback = Color(0.45, 0.55, 0.6, 1)
+letter_hues = {
+"Halcyon": Color(0.36, 0.2, 0.62, 1),
+"Meridian": Color(0.72, 0.36, 0.04, 1),
+"Solace": Color(0.18, 0.545, 0.29, 1)
+}
 dossier_log_rect = Rect2(58, 446, 556, 204)
 dossier_log_tilt = 0.4
 dossier_filed_at = Vector2(560, 420)
@@ -82,3 +95,4 @@ stamp_s_lost = 0.8
 arm_s_won = 0.9
 arm_s_lost = 1.2
 fade_s = 0.25
+develop_s = 0.6

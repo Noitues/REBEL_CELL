@@ -55,6 +55,10 @@ func _set_hot(on: bool) -> void:
 	queue_redraw()
 
 
+## Critic end r1: a disabled button draws no padlock badge (the end screen gates its verbs while the folder arrives).
+var lockless := false
+
+
 func _sync_state() -> void:
 	if not sticker.is_inside_tree():
 		return
@@ -75,4 +79,6 @@ func _draw() -> void:
 		box.bg_color = Palette.FOCUS
 		box.set_corner_radius_all(roundi(size.y * HALO_RADIUS_SHARE))
 		draw_style_box(box, Rect2(Vector2.ZERO, size).grow(HALO * Settings.text_scale))
+	if lockless and disabled:
+		return  # critic end r1: a gated verb shows dimmed (the sticker's DISABLED), no padlock badge
 	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), KitState.of(self), false)

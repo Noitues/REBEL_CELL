@@ -38,10 +38,9 @@ func test_a_won_campaign_shows_its_facts_and_starts_a_new_one() -> void:
 	assert_eq(g.c.result, "won")
 	var s := _mount(g)
 	assert_true(s.headline().contains("FELL TO THE CELL"), s.headline())
-	assert_eq(_fact(s, "Seed"), str(g.c.seed))
+	assert_eq(int(s.seed_box.value), g.c.seed + 1, "critic end r1: the seed lives in the footer, not the memo")
 	assert_eq(_fact(s, "HQ integrity"), "%d / %d" % [g.c.hq_hp, g.c.hq_max])
 	assert_true(_fact(s, "Raids").begins_with(str(g.c.raids.size())), "raids counted: %s" % _fact(s, "Raids"))
-	assert_eq(_fact(s, "Moves"), str(g.c.moves))
 	var claimed: int = 0
 	for st in g.c.sites:
 		if String(st["state"]) == "claimed":

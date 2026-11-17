@@ -14,6 +14,8 @@ uniform vec4 fibre : source_color = vec4(0.373, 0.259, 0.141, 1.0);
 uniform float seed = 3.0;
 uniform float edge_dark = 0.12;
 uniform float fibre_strength = 0.10;
+// share of the toner speckle (1 = the stock's; the end memo prints cleaner)
+uniform float speckle = 1.0;
 
 varying vec2 local_px;
 
@@ -44,7 +46,7 @@ void fragment() {
 	float f = vnoise(vec2(p.x * 0.05, p.y * 0.9) + seed * 7.0);
 	c = mix(c, fibre.rgb, smoothstep(0.82, 0.95, f) * fibre_strength);
 	// toner speckle
-	c = mix(c, vec3(0.1), step(0.9985, hsh(floor(p * 0.5) + seed * 3.0)) * 0.5);
+	c = mix(c, vec3(0.1), step(1.0 - 0.0015 * speckle, hsh(floor(p * 0.5) + seed * 3.0)) * 0.5);
 	// handled edges: darker toward the border
 	vec2 e = min(p, panel.zw - p);
 	float ed = min(e.x, e.y);
