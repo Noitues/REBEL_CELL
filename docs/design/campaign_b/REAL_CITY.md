@@ -287,6 +287,71 @@ With `site_on_straight_run` (the station takes the nearest building that fronts 
 there needs one more relaxation (designer): a second room on a building at the next storey of the same layer, or a
 thinner seat check (the real web instead of the fullest).
 
+## RC4b: sites on straight runs + stacked floors (port-b/rc4b)
+
+The designer, 2026-11-16, on RC4's 123 / 153: "make that change, and do the extra floors to reach the last few." and "We
+need to make a dedicated pass at the HQ netrun design, as I want it to be a unique thing. ignore it till after this
+porting session." So `site_on_straight_run` is on, a seat relaxation seats the rest, and the HQ netrun is out of the
+target (RC4's behavior, kept exactly: no stacked floors on it; its run and rooms are identical to RC4's on every seed,
+`test_hq_netrun_unchanged`).
+
+- **Sites on straight runs (`site_on_straight_run` true):** a site takes the nearest free building cell that fronts a
+  straight main-network street long enough for an 8-layer walk to end at it (`BCityMap.fronts_run`). The stations move,
+  so every city raid cut changes (below).
+- **Stacked floors (`run_stack_storeys` 1, `run_stack_under` true; `BStreetRun.place_rooms`, `_take_above` / `_take_under`
+  `stack`):** a room that finds no slot inside its layer's step reach (it would widen) first takes a second room on a
+  frontage building of the layer a storey up (then down), inside the building's floors and its storey cap; then the
+  lower level under a run street lot whose road-level room (subway / utility, tier 0) is taken: the same kind, tier 1,
+  `underground_depth_bu` (clamped by the frame rule). Rooms RC4 seated never move; only runs that could not seat now can,
+  so the pick may choose a run that ends at the site. The record carries `stacked` (+-n storeys, -1 below grade).
+- **Why below grade:** the 8 last failures (seed 1 C2, 2 C3, 4 B3, 5 C1, 6 E2, 7 C3, 8 B3, 8 C3) are runs whose frontage
+  near the site is mostly lots with neither a drawn building nor open land (each such lot holds only its under-road
+  room), so a layer of 4 rooms finds 2-3 slots in its 5-lot window. A second storey needs a building: on the sample no
+  room ever takes a stacked storey (0); the lower level under the road seats all 8 (15 rooms).
+
+Measured on seeds 1-8 and campaign 11 (`test_b_run_end_at_site`, ~180 s): 135 non-HQ netruns (each seed's sites; the 18
+HQ netruns, the HQ listed twice per seed, "HQ: deferred"). Frontage buildings a run over all 153 netruns.
+
+| config | at | adjacent | across | fail | frontage buildings a run | underground | stacked rooms (storey / below) |
+|---|---|---|---|---|---|---|---|
+| RC4 (sites at the nearest building, no stack) | 93 | 12 | 0 | 30 | 8.49 | 1 628 (48.4 %) | 0 |
+| sites on, no stack (RC4's measured lever) | 120 | 7 | 0 | 8 | 7.91 | 1 730 (51.4 %) | 0 |
+| candidate: sites on + the real web seat check, no stack | 130 | 3 | 0 | 2 | 7.77 | 1 776 (52.8 %) | 0 |
+| candidate: sites on + stacked storeys only | 120 | 7 | 0 | 8 | 7.91 | 1 730 (51.4 %) | 0 |
+| **shipped: sites on + stacked floors (storeys + below grade)** | **135** | **0** | **0** | **0** | **7.65** | **1 808 (53.7 %)** | **0 / 15** |
+| shipped + the real web | 135 | 0 | 0 | 0 | 7.65 | 1 808 (53.7 %) | 0 / 15 |
+| shipped, stacked storeys 2 | 135 | 0 | 0 | 0 | 7.65 | 1 808 (53.7 %) | 0 / 15 |
+| stacked floors, sites off | 99 | 13 | 0 | 23 | 8.20 | 1 696 (50.4 %) | 5 |
+| shipped, extend 2 | 135 | 0 | 0 | 0 | 8.29 | 1 823 (54.2 %) | 16 |
+| shipped, HQ 6 (HQ: 12 at, 6 fail) | 135 | 0 | 0 | 0 | 7.49 | 1 826 (54.3 %) | 15 |
+| shipped, run_underground_share 0.30 | 135 | 0 | 0 | 0 | 7.65 | 1 744 (51.8 %) | 15 |
+| shipped, run_underground_share 0.25 | 135 | 0 | 0 | 0 | 7.65 | 1 695 (50.4 %) | 15 |
+
+HQ (deferred, every row but HQ 6): 18 at, 0 fail. Every row: 0 rooms widened past the step reach, 0 street fallbacks;
+every step inside the 6-lot span, every frame within the cap (`test_b_street_run`, `test_b_run_end_at_site`), rooms on
+tall buildings 6. **Both candidates:** the real web alone leaves 2 (it needs the web wherever a run is picked: the camera
+polyline `street_polyline(id, layers)` would have to take the street; an API change), and with stacked floors it adds
+nothing; stacked floors reach 0 alone. **Shipped: stacked floors** (smaller cost: no API change, same numbers).
+**Cost** against RC4: 0.84 fewer frontage buildings a run (8.49 -> 7.65; 0.26 of it from the stacked floors, the rest
+from the moved sites), underground 48.4 % -> 53.7 %, 15 rooms on the lower level under the road. Every non-HQ netrun ends
+**at** its site (the site's own building, or under its own lot for a park site).
+
+**Underground share** (designer: "About 40 % underground is fine"): 53.7 %, above RC3's 40.8 % and RC4's 48.4 %; most of it
+is forced (runs that end by the site pass frontage with no building), so `run_underground_share` barely moves it (0.25:
+50.4 %). Shipped at 0.35; `test_b_street_run`'s band is now 30-55 %. Open question for the designer (DECISIONS RC4b).
+
+**City raid cuts with the moved sites** (`test_b_city_map` `test_rc4b_moved_sites_cut_legal_raids_on_the_sample`, seeds
+1-8 + 11, every road raid from every station x 1-3 lanes and every site raid x 1-2 lanes, the shipped last-stretch cut):
+
+| stations | cuts | validator-legal, every path cell a real street, every path ending at the HQ | needed a retry | fewer lanes than asked | plain (no stops) cut |
+|---|---|---|---|---|---|
+| RC4 (nearest building) | 675 | 675 | 10 | 16 | 0 |
+| **RC4b (sites on straight runs)** | **675** | **675** | **4** | **13** | **0** |
+
+No new fallback rung: every cut lands on RC1's ladder (the first try or a coarser retry / fewer lanes), none on the plain
+cut. Saves: a city save restores the same stations and city (`test_b_city_map` `test_city_mode_campaign`,
+`test_b_campaign_save`).
+
 ## What stays the prototype's
 
 Every rule given a layout and a web: the raid rounds, units, slots, docks, placement, the street generator, fights. The

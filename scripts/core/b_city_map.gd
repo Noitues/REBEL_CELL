@@ -60,6 +60,8 @@ var prism_keys: PackedInt32Array = PackedInt32Array()
 var base_ys: PackedFloat32Array = PackedFloat32Array()
 ## RC3: rooms the straight run could seat only by widening the step reach; read by the tests.
 var run_widened: int = 0
+## RC4b: rooms the straight run seated on a stacked floor (run_stack_storeys); read by the tests.
+var run_stacked: int = 0
 var home_rect: Rect2i = Rect2i()
 var corp_rect: Rect2i = Rect2i()
 var n_ch: int = 0
@@ -671,11 +673,26 @@ func rooms(id: String, s: StreetState) -> Dictionary:
 
 ## RC3: the straight run of netrun `id` for `layers` layers (BStreetRun.pick: the contract's cells, dir, frontage_side,
 ## frontage, near_side, plus "seats", "park", "own_i", "door_d", "reach"); cached; {} when the site has no place.
-func run_of(id: String, layers: int) -> Dictionary:
+## RC4b: `web` ([node id, row] pairs a layer, web_of) is the real web the seat check uses when `run_seat_real_web` is on
+## (the measured candidate; the run then depends on the web, so every caller must pass it); ignored otherwise.
+func run_of(id: String, layers: int, web: Array = []) -> Dictionary:
 	var key: String = "%s/%d" % [id, layers]
+	if cfg.run_seat_real_web and web.size() == layers:
+		key += "/" + var_to_str(web).sha256_text()
 	if not _runs.has(key):
-		_runs[key] = BStreetRun.pick(self, id, layers)
+		_runs[key] = BStreetRun.pick(self, id, layers, web)
 	return _runs[key]
+
+
+## RC4b: street `s`'s web as BStreetRun reads it: per layer [node id, row] pairs in the layer's order.
+static func web_of(s: StreetState) -> Array:
+	var layers: Array = []
+	for nodes in s.layers:
+		var row: Array = []
+		for n in nodes:
+			row.append([(n as StreetNodeState).id, (n as StreetNodeState).row])
+		layers.append(row)
+	return layers
 
 
 ## RC3: the OPEN_* kind of lot `l` (OPEN_NONE when not known).
@@ -697,18 +714,14 @@ func ground_z(l: Vector2i, k: int = -1) -> float:
 
 func _run_rooms(id: String, s: StreetState, ck: String) -> Dictionary:
 	var out: Dictionary = {}
-	var run: Dictionary = run_of(id, s.layers.size())
+	var layers: Array = web_of(s)
+	var run: Dictionary = run_of(id, s.layers.size(), layers)
 	if run.is_empty() or s.layers.is_empty():
 		return out
-	var layers: Array = []
-	for nodes in s.layers:
-		var row: Array = []
-		for n in nodes:
-			row.append([(n as StreetNodeState).id, (n as StreetNodeState).row])
-		layers.append(row)
 	var got: Dictionary = BStreetRun.place_rooms(self, run, layers, true)
 	run_widened += int(got["widened"])
 	step_fallbacks += int(got["street"])
+	run_stacked += int(got["stacked"])
 	out = got["recs"]
 	for nid in out:
 		(out[nid] as Dictionary).erase("own")
@@ -744,7 +757,7 @@ func street_run(id: String, s: StreetState) -> Dictionary:
 	var ck: String = "%s/%d/%d/%d" % [id, s.seed, s.st, s.layers.size()]
 	if _street_runs.has(ck):
 		return _street_runs[ck]
-	var run: Dictionary = run_of(id, s.layers.size())
+	var run: Dictionary = run_of(id, s.layers.size(), web_of(s))
 	if run.is_empty():
 		return {}
 	var recs: Dictionary = rooms(id, s)

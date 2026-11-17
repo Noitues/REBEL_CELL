@@ -135,6 +135,52 @@ func test_site_raids_cut_legal_city_layouts() -> void:
 				assert_eq(_street_cells(m, r["layout"], r["city"]), 0, tag)
 
 
+## RC4b (sites on straight runs move the stations, so every raid cut changes): on the whole RC sample (seeds 1-8 and
+## campaign 11) every road raid (each source, 1-3 lanes, the shipped cut) and every site raid (1-2 lanes) still cuts a
+## validator-legal layout of real streets, every path ending at the HQ (the validator's path_end_not_hq); prints how many
+## cuts needed a retry or a fallback (RC1's ladder: coarser, fewer lanes, no stops) with the sites moved and at RC4's.
+func test_rc4b_moved_sites_cut_legal_raids_on_the_sample() -> void:
+	var rc4 := ccfg.duplicate() as BCityConfigData
+	rc4.site_on_straight_run = false
+	var lines := PackedStringArray()
+	for v in [["RC4b (sites on straight runs)", ccfg], ["RC4 (nearest building)", rc4]]:
+		var cfg: BCityConfigData = v[1]
+		var cuts: int = 0
+		var retried: int = 0
+		var fewer: int = 0
+		var nostops: int = 0
+		for seed in [1, 2, 3, 4, 5, 6, 7, 8, 11]:
+			var c := _state(seed)
+			var m := BCitySource.map_for(c, CampaignRules.city_seed_for(seed), TIERS, cfg)
+			assert_eq(m.problems, PackedStringArray(), "seed %d: %s" % [seed, m.problems])
+			var rts: Array = []
+			for col in range(1, TIERS + 1):
+				for row in m.n_ch:
+					for lanes in [1, 2, 3]:
+						rts.append([_road(m, col, row), lanes, "road %d.%d" % [col, row]])
+			for s in c.sites:
+				var p: Dictionary = m.site_place(String(s["id"]))
+				if String(p.get("kind", "")) != BCityMap.KIND_SITE:
+					continue
+				for lanes in [1, 2]:
+					rts.append([{"path": [[int(p["col"]), int(p["row"])]], "small": true}, lanes, "site %s" % s["id"]])
+			for e in rts:
+				var r: Dictionary = m.raid_layout(e[0], int(e[1]), rcfg.grid_w, rcfg.grid_h, rcfg)
+				var tag: String = "%s seed %d %s x%d" % [v[0], seed, e[2], int(e[1])]
+				assert_eq(RaidLayoutValidator.rule_ids(r["errors"]), [] as Array[StringName], tag + " " + str(r["tries"]))
+				assert_eq(_street_cells(m, r["layout"], r["city"]), 0, tag + ": every path cell holds a real street")
+				cuts += 1
+				var tr: Array = r["tries"]
+				if not tr.is_empty():
+					retried += 1
+				if (r["layout"]["paths"] as Array).size() < int(e[1]):
+					fewer += 1
+				if tr.size() == cfg.raid_cut_retries + int(e[1]):
+					nostops += 1  # the ladder's last rung: the plain farthest-entry cut without the route's stops
+		lines.append("%s: %d cuts legal, %d needed a retry, %d with fewer lanes, %d on the plain (no stops) cut" % [v[0], cuts, retried, fewer, nostops])
+	gut.p("RUN RC4b raid cuts\n    " + "\n    ".join(lines))
+
+
 ## A street of `depth` layers, 4 rooms a layer (the widest web: every row taken).
 func _street(depth: int, seed: int) -> StreetState:
 	var s := StreetState.new()

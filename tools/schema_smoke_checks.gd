@@ -2031,8 +2031,15 @@ func _rc1_city_config() -> int:
 	var bad13 := BCityConfigData.new()
 	bad13.tall_room_max_storey = -1
 	if bad13.validate().is_empty(): fails += 1
-	print("RC4 HQ grounds and re-site lever (expect 10 false 8): ", c.run_end_hq_lots, " ", c.site_on_straight_run, " ", c.site_run_layers)
-	if c.run_end_hq_lots != 10 or c.site_on_straight_run or c.site_run_layers != 8: fails += 1
+	# RC4b (designer 2026-11-16 "make that change, and do the extra floors to reach the last few"): sites on straight
+	# runs, stacked floors on, the real-web seat check measured only
+	print("RC4 HQ grounds and re-site lever, RC4b stacked floors (expect 10 true 8 1 true false): ", c.run_end_hq_lots, " ", c.site_on_straight_run, " ",
+		c.site_run_layers, " ", c.run_stack_storeys, " ", c.run_stack_under, " ", c.run_seat_real_web)
+	if c.run_end_hq_lots != 10 or not c.site_on_straight_run or c.site_run_layers != 8 or c.run_stack_storeys != 1 or not c.run_stack_under \
+			or c.run_seat_real_web: fails += 1
+	var bad14 := BCityConfigData.new()
+	bad14.run_stack_storeys = -1
+	if bad14.validate().is_empty(): fails += 1
 	var bad10 := BCityConfigData.new()
 	bad10.run_reach_steps = 0
 	if bad10.validate().is_empty(): fails += 1
