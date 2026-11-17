@@ -39,6 +39,9 @@ var _grid: Button = null
 var _mini: Control = null
 var _mini_web: Control = null
 var _enabled: bool = true
+var _go_text_w: float = 0.0
+## Art's seam: the street view's `room_picture(room_id) -> Texture2D` (called when the view has it; null or absent = no slot).
+var picture_source: Object = null
 
 
 func _init() -> void:
@@ -203,14 +206,19 @@ func _make_card() -> Control:
 			DIM, true))
 		return p
 	var info: Dictionary = BStreetInfo.card(gs, n)
-	var kc: Color = _kind_col(n)
-	# the inset room picture (a placeholder: the room's kind color, until the view hands a picture)
-	var pic := Panel.new()
-	pic.name = "RoomPicture"
-	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pic.custom_minimum_size = Vector2(0.0, BStreetLook.PICTURE_H)
-	pic.add_theme_stylebox_override("panel", BHqLook.box(Color(kc.darkened(0.7), 0.9), Color(kc, 0.8), 1.0, 2))
-	v.add_child(pic)
+	# the inset room picture: the view's picture of the room when it has one; no picture, no slot (never an empty box)
+	var tex: Texture2D = null
+	if picture_source != null and is_instance_valid(picture_source) and picture_source.has_method("room_picture"):
+		tex = picture_source.call("room_picture", n.id) as Texture2D
+	if tex != null:
+		var pic := TextureRect.new()
+		pic.name = "RoomPicture"
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pic.texture = tex
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.custom_minimum_size = Vector2(0.0, BStreetLook.PICTURE_H)
+		v.add_child(pic)
 	v.add_child(BHqLook.text(String(info["title"]), disp, UiTheme.font_px(UiTheme.HEADING), INK))
 	v.add_child(BHqLook.text(String(info["sub"]), mono, UiTheme.font_px(UiTheme.CAPTION), DIM))
 	v.add_child(_rule())
@@ -312,6 +320,8 @@ func _build_controls(vs: Vector2) -> void:
 	row.size = Vector2(w, BStreetLook.CONTROLS_H)
 	add_child(row)
 	_controls = row
+	# the GO key's text width: its share of the row (2 : 1 with GRID VIEW) less its glass margins and edge
+	_go_text_w = (w - BStreetLook.GAP) * 2.0 / 3.0 - 2.0 * (UiTheme.SP_S + BStreetLook.EDGE_PX)
 	_go = _key("GoRoom", BStreetLook.ROUTE_HOVERED, 2.0)
 	_go.pressed.connect(func() -> void: go_pressed.emit())
 	row.add_child(_go)
@@ -319,9 +329,24 @@ func _build_controls(vs: Vector2) -> void:
 	_grid.pressed.connect(func() -> void: grid_pressed.emit())
 	row.add_child(_grid)
 	var gv: VBoxContainer = _grid.get_child(0)
-	gv.add_child(BHqLook.text(tr("GRID VIEW"), Palette.display(), UiTheme.font_px(UiTheme.LABEL), BHqLook.cyan()))
-	gv.add_child(BHqLook.text(tr("[G]  the city"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), DIM))
+	var grid_w: float = (w - BStreetLook.GAP) / 3.0 - 2.0 * (UiTheme.SP_S + BStreetLook.EDGE_PX)
+	var gt: String = tr("GRID VIEW")
+	var gl: Label = BHqLook.text(gt, Palette.display(), _fit_px(gt, Palette.display(), UiTheme.font_px(UiTheme.LABEL),
+		UiTheme.font_px(UiTheme.CAPTION), grid_w), BHqLook.cyan())
+	var gs2: Label = BHqLook.text(tr("[G]  the city"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), DIM)
+	for l in [gl, gs2]:
+		(l as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		(l as Label).clip_text = true
+		gv.add_child(l)
 	_fill_go()
+
+
+## The largest font size from `max_px` down to `min_px` at which `t` fits `width` px (min_px when none does).
+func _fit_px(t: String, font: Font, max_px: int, min_px: int, width: float) -> int:
+	for px in range(max_px, min_px - 1, -1):
+		if font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= width:
+			return px
+	return min_px
 
 
 ## A flat-glass key (no physical-button look) holding a text column.
@@ -351,9 +376,17 @@ func _fill_go() -> void:
 	for ch in v.get_children():
 		BView.bury(ch)
 	var n: StreetNodeState = gs.c.street.node(go_id) if go_id >= 0 else null
-	var head: String = tr("GO  .  %s") % BStreetInfo.go_word(n) if n != null else tr("GO  .  PICK A ROOM")
-	v.add_child(BHqLook.text(head, Palette.display(), UiTheme.font_px(UiTheme.LABEL), BStreetLook.ROUTE_HOVERED))
-	v.add_child(BHqLook.text(tr("[ENTER]  or click the room"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), DIM))
+	var head: String = tr("GO  %s") % BStreetInfo.go_word(n) if n != null else tr("GO  PICK A ROOM")
+	var disp: Font = Palette.display()
+	var px: int = _fit_px(head, disp, UiTheme.font_px(UiTheme.LABEL), UiTheme.font_px(UiTheme.CAPTION), _go_text_w)
+	var hl: Label = BHqLook.text(head, disp, px, BStreetLook.ROUTE_HOVERED)
+	hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hl.clip_text = true
+	v.add_child(hl)
+	var sub: Label = BHqLook.text(tr("[ENTER]  or click the room"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), DIM)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.clip_text = true
+	v.add_child(sub)
 	_go.disabled = not _enabled or go_id < 0
 
 

@@ -30,7 +30,7 @@ const PICTURE_H := 72.0
 ## The run health bar: size (px) and the share of the cells drawn.
 const BAR := Vector2(150.0, 12.0)
 ## The glass of every panel and the thin rule color.
-const GLASS := Color(Palette.NET_BG_INNER, 0.9)
+const GLASS := Color(Palette.NET_BG_INNER, 1.0)
 const RULE_A := 0.5
 const EDGE_PX := 2.0
 ## The final target note's tint (the street's end, in the threat red).
@@ -63,6 +63,7 @@ static func panel(edge: Color) -> StyleBoxFlat:
 
 ## A flat-glass control style (no physical-button look): faint fill, `edge` edge.
 static func flat(edge: Color, fill_a: float = 0.14) -> StyleBoxFlat:
-	var sb: StyleBoxFlat = BHqLook.box(Color(edge, fill_a), edge, EDGE_PX, 3)
+	# opaque: the edge tint is mixed into the glass, never left see-through (a footprint outline must not show through)
+	var sb: StyleBoxFlat = BHqLook.box(Color(GLASS.lerp(Color(edge, 1.0), fill_a), 1.0), edge, EDGE_PX, 3)
 	sb.set_content_margin_all(UiTheme.SP_S)
 	return sb
