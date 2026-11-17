@@ -725,6 +725,10 @@
 			"seconds": 10.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_sc3b_end_dossier.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_b_end_memo.gd": {
 			"seconds": 30.0,
 			"tier": "fast"

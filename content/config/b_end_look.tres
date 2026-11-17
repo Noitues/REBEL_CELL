@@ -63,6 +63,15 @@ corp_hues = {
 "Solace": Color(0.588235, 1, 0.27451, 1)
 }
 corp_hue_fallback = Color(0.45, 0.55, 0.6, 1)
+dossier_log_rect = Rect2(58, 446, 556, 204)
+dossier_log_tilt = 0.4
+dossier_filed_at = Vector2(560, 420)
+dossier_filed_tilt = -6.0
+dossier_note_at = Vector2(500, 596)
+dossier_note_tilt = -4.0
+dossier_stamp_at = Vector2(934, 452)
+dossier_stamp_tilt = -3.0
+dossier_stripe = Color(0.3, 0.7, 0.45, 0.12)
 drop_px = 140.0
 tilt_from = -4.0
 tilt_to = -2.0

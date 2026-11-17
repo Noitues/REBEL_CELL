@@ -14,6 +14,7 @@ keys,en
  · REACH %d, · REACH %d
 "%d   (%d clean, %d damaged)","%d   (%d clean, %d damaged)"
 %d   (%d operatives lost),%d   (%d operatives lost)
+%d  (retaken),%d  (retaken)
 %d / %d,%d / %d
 %d / %d INTACT,%d / %d INTACT
 %d / %d extracted,%d / %d extracted
@@ -1260,6 +1261,7 @@ CAMPAIGN,CAMPAIGN
 CAMPAIGN END,CAMPAIGN END
 CAMPAIGN OVER: %s,CAMPAIGN OVER: %s
 CAMPAIGN SLOTS,CAMPAIGN SLOTS
+CAMPAIGN SUMMARY,CAMPAIGN SUMMARY
 CAMPAIGNS,CAMPAIGNS
 CAN BE YOUR NODE,CAN BE YOUR NODE
 CAN LEARN (see TALENTS),CAN LEARN (see TALENTS)
@@ -1981,6 +1983,7 @@ FIGHT,FIGHT
 FIGHT LOST,FIGHT LOST
 FIGHT WON,FIGHT WON
 FILED,FILED
+FINAL HEAT,FINAL HEAT
 FINAL RACK: %s danger,FINAL RACK: %s danger
 FIRMWARE,FIRMWARE
 FIRMWARE DROP,FIRMWARE DROP
@@ -2101,6 +2104,7 @@ HEAT %s,HEAT %s
 HEAT %s -> %d,HEAT %s -> %d
 HEAT & BANKING,HEAT & BANKING
 "HEAT (subject's exposure), at closure %d:","HEAT (subject's exposure), at closure %d:"
+"HEAT (subject's exposure), final %d:","HEAT (subject's exposure), final %d:"
 HEAT // SUSPECT FILE,HEAT // SUSPECT FILE
 HEAT ADDED,HEAT ADDED
 "HEAT GLITCH PREVIEW (HUNTED, 82)","HEAT GLITCH PREVIEW (HUNTED, 82)"
@@ -2165,6 +2169,7 @@ HQ %d / %d,HQ %d / %d
 HQ BOSS,HQ BOSS
 HQ DAMAGE,HQ DAMAGE
 HQ EVENT,HQ EVENT
+HQ INTEGRITY,HQ INTEGRITY
 HQ MECHANIC,HQ MECHANIC
 HQ STEP,HQ STEP
 HQ STOP,HQ STOP
@@ -2173,6 +2178,7 @@ HQ damage from raids,HQ damage from raids
 HQ integrity,HQ integrity
 HQ integrity %d / %d    Credits %d    Heat %d,HQ integrity %d / %d    Credits %d    Heat %d
 HQ is at full integrity.,HQ is at full integrity.
+HQ sealed. all strains accounted for.,HQ sealed. all strains accounted for.
 HQ: %s,HQ: %s
 HUB,HUB
 HUB CORE,HUB CORE
@@ -3027,6 +3033,7 @@ ON,ON
 ON %s,ON %s
 ON // slip + split,ON // slip + split
 ON AIR,ON AIR
+ON SITE (%s),ON SITE (%s)
 OPEN,OPEN
 OPEN KEY: SHOW ALL,OPEN KEY: SHOW ALL
 OPENS %d SITE,OPENS %d SITE
@@ -3257,6 +3264,7 @@ RAID SETUP: a raid is coming along the red pencil routes: set up the defense.,RA
 "RAID: %d DOWN, %d TAKEN","RAID: %d DOWN, %d TAKEN"
 RAIDS,RAIDS
 RAIDS HELD,RAIDS HELD
+RAIDS LOST,RAIDS LOST
 RAM,RAM
 RAM %d/%d,RAM %d/%d
 "RAM %d/%d: pays for cards, respins and extra nudges. Refills each turn.","RAM %d/%d: pays for cards, respins and extra nudges. Refills each turn."
@@ -3348,6 +3356,7 @@ RUNNER,RUNNER
 RUNNER EXTRACTED,RUNNER EXTRACTED
 RUNNER LOST,RUNNER LOST
 RUNNER: %s R%d,RUNNER: %s R%d
+RUNNERS LOST,RUNNERS LOST
 RUNS,RUNS
 Rack,Rack
 "Rack: fight, then bank Schematics and assets","Rack: fight, then bank Schematics and assets"
@@ -3509,6 +3518,7 @@ SAFEHOUSE,SAFEHOUSE
 SAFETY NET,SAFETY NET
 SAFETY NET USED,SAFETY NET USED
 SAME SEED AGAIN,SAME SEED AGAIN
+SAMPLE LOG  //  IDENTIFIED OPERATIVES,SAMPLE LOG  //  IDENTIFIED OPERATIVES
 SANDBOX,SANDBOX
 SAVE,SAVE
 SAVE & QUIT,SAVE & QUIT
@@ -3530,6 +3540,7 @@ SEALED B,SEALED B
 SEARCH: %d FOUND,SEARCH: %d FOUND
 SECURITY OPERATIONS,SECURITY OPERATIONS
 SECURITY OPS,SECURITY OPS
+SECURITY OPS (%s),SECURITY OPS (%s)
 SEED,SEED
 SEED %d   HEAT %d / %d   HQ %d / %d   CREDITS %d,SEED %d   HEAT %d / %d   HQ %d / %d   CREDITS %d
 SELECTED,SELECTED
@@ -3567,6 +3578,7 @@ SITE,SITE
 SITE CLAIMED,SITE CLAIMED
 SITE SURVEY  //  CELL NETWORK,SITE SURVEY  //  CELL NETWORK
 SITE SURVEY  //  NETWORK LOST,SITE SURVEY  //  NETWORK LOST
+SITES CLAIMED,SITES CLAIMED
 SITES LOST,SITES LOST
 SITES TAKEN,SITES TAKEN
 SKIP,SKIP
@@ -4316,6 +4328,7 @@ TAKEN: the corporation took the Site back.,TAKEN: the corporation took the Site 
 TALENT,TALENT
 TALENTS,TALENTS
 TARGET,TARGET
+TARGET ACQUIRED,TARGET ACQUIRED
 "TARGET: the Central Server, the boss fight. The chip counts your Exploits.","TARGET: the Central Server, the boss fight. The chip counts your Exploits."
 TERMINAL,TERMINAL
 TERMINAL // %s,TERMINAL // %s
@@ -5081,6 +5094,7 @@ next turn,next turn
 next: pick one (numbered),next: pick one (numbered)
 no,no
 no HP lost,no HP lost
+no appeal is offered. your station is now a clean surface.,no appeal is offered. your station is now a clean surface.
 no beam reaches this district,no beam reaches this district
 no change,no change
 no change: %s,no change: %s
@@ -5196,6 +5210,7 @@ the whole deck,the whole deck
 then:,then:
 they got all the way in. who left the door open?,they got all the way in. who left the door open?
 they walked away at heat %d. nobody walks away.,they walked away at heat %d. nobody walks away.
+they will be back. log the next cell.,they will be back. log the next cell.
 they'll be back. flag ICE %d.,they'll be back. flag ICE %d.
 this play,this play
 this pulls the city back from the line,this pulls the city back from the line

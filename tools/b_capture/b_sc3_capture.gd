@@ -67,7 +67,10 @@ func _wait_motion() -> void:
 		var mo: Variant = host.get("motion") if host != null and host.has_method("can_dock") else null
 		var page_in: bool = game.view == null or not (game.view is BRewardScreen) or (game.view.visible and game.view.modulate.a >= 1.0
 			and game.view.scale.is_equal_approx(Vector2.ONE))
-		if (not (mo is BStreetMotion) or not (mo as BStreetMotion).playing()) and page_in:
+		# SC3b: art's T4 bloom / loss typewriter (BGame.fx) lands too, so a printout is shot fully typed (A-155's "clipped"
+		# safety-net slip was this shot taken mid-typing)
+		var fx_on: bool = game.fx != null and game.fx.playing()
+		if (not (mo is BStreetMotion) or not (mo as BStreetMotion).playing()) and page_in and not fx_on:
 			break
 		await get_tree().process_frame
 	await _frames(10)

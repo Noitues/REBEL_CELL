@@ -80,7 +80,7 @@ func test_a_won_campaign_memo_shows_every_fact() -> void:
 
 func test_each_lost_memo_differs_from_the_won_one() -> void:
 	var words: Dictionary = {}
-	for kind in ["boss", "cell", "hq"]:
+	for kind in ["boss", "cell"]:  # "hq" (HQ integrity 0) is the T11 dossier: test_sc3b_end_dossier
 		var g := _lost(kind)
 		var s := _mount(g)
 		await get_tree().process_frame
@@ -95,7 +95,7 @@ func test_each_lost_memo_differs_from_the_won_one() -> void:
 		var lost_row: Dictionary = s.op_log.rows[s.op_log.rows.size() - 1]
 		assert_true(bool(lost_row["lost"]) and String(lost_row["name"]) == "ZED", "%s: the lost operative is logged as lost" % kind)
 		assert_eq((s.memo_values[tr("Operatives lost")] as Label).text, "ZED")
-	assert_eq(words.size(), 3, "each way to lose has its own stamp")
+	assert_eq(words.size(), 2, "each way to lose has its own stamp")
 
 
 func test_the_arrival_follows_the_storyboard() -> void:

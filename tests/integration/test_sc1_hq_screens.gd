@@ -117,6 +117,7 @@ func test_weapons_buy_sold_slot_and_merge_words() -> void:
 	assert_not_null(s.find_child("Pictogram", true, false), "A-152: each card has its pictogram")
 	assert_not_null(s.find_child("Rarity", true, false), "A-152: each card has its star / rarity line")
 	assert_false(BHqLook.missing_glyphs(g.RK).has("weapon:RAIL"), "RAIL has a pictogram in the raid look's set")
+	assert_eq(BHqLook.missing_glyphs(g.RK), [] as Array[String], "SC3b (art/glyphs-hq): every weapon and device has its pictogram")
 	var o: BOperativeState = s.buyer_op(S)
 	var m: String = "arm:w:HQ:%d@%d" % [s.index, o.id]
 	g.c.credits = 0
@@ -249,6 +250,14 @@ func test_stay_and_go_stickers() -> void:
 	assert_eq(go != null, gw.is_empty(), "GO only when the rules take it")
 	await get_tree().process_frame
 	_inside(stay, "STAY")
+	var st_id: String = g.c.station_of(int(g.c.adv["op"]))
+	var box: Rect2 = (v.get("_rects") as Dictionary).get("_home" if st_id == BCampaignState.HQ else st_id, Rect2())
+	if box.has_area():
+		var sites: Control = v.get("_sites")
+		var gbox := Rect2(sites.global_position + box.position, box.size)
+		var sc: Vector2 = stay.get_global_rect().get_center()
+		assert_true(sc.y >= gbox.position.y and sc.y <= gbox.end.y, "A-157: STAY stands beside its station, not above it (clear of the END ring)")
+		assert_false(stay.get_global_rect().intersects(gbox), "A-157: STAY does not cover its station's box")
 	assert_not_null(v.find_child("Dispatch", true, false), "the dispatch line")
 	var panel: Control = v.find_child("SitePanel", true, false)
 	assert_not_null(panel, "A-152: the site panel with the two options")
