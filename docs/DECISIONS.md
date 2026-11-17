@@ -34,6 +34,22 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-17 — Raid marks' pencil on the wax material (art/raid-marks-pencil, test_b1b_wax_pencil)
+View only; no rule, schema or content changes. Fixes `test_b1b_wax_pencil :: test_no_view_draws_pencil_ink_or_the_pencil_face_outside_the_material`
+for the A-159 raid marks (entry below), which drew pencil as vector lines and plain text.
+1. **Real pencil goes through the material:** "retake: tier easier" beside a lost site, the falls-back arrow (shaft and
+   head) with "<CS> falls back", and "salvage kept" under the roster are now laid by `RaidLookSkin.lay_pencil` on the
+   screen's one PencilSet (GreasePencilMark / GreasePencilWord): `RaidStopMarksLayer` only places them
+   (`pencil_words`, `falls_back_strokes`), `RaidCrewLook` only places its word (`salvage_word_at`). Widths are the
+   material's (`falls_back_w_px` removed). **Not the plates' colours:** the material has fixed inks, so all three are
+   PLAN yellow (was: retake in the corp's ink, white on plate f; the arrow amber; salvage lime), our own plan and gains.
+   `falls_back_ink` and `salvage_ink` are gone.
+2. **Not pencil, so not a pencil ink:** the stop rings (current, FELL, taken), the TARGET / FELL label chips and the HERE
+   crew chip used `Palette.PENCIL_THREAT`; they are printed rings and stickers, so they now use `Palette.HARM` (the
+   RaidLook defaults and the stop layer's glow fallback). Build did the same for the struck stop in BRaidMoments.
+- Tests: `test_raid_marks_flow` checks the falls-back arrow, its words, the retake notes and "salvage kept" are wax.
+- Open question for the designer: should the material get a white or amber note ink so these match the plates?
+
 ### 2026-11-17 — Art lane B (motion and the city), batch 4: the raid city's stop marks and the crew states (art/raid-marks, A-159)
 View only; no rule, schema or content changes. B-107 raid plates a-f and `raid_marks.png`; A-159 items (a) and (b).
 1. **Stop marks on the raid city** (`RaidStopMarks` pure data, `RaidStopMarksLayer` drawing, laid by `RaidLookSkin`; no

@@ -4,10 +4,12 @@ extends Control
 ## screen space (CityMapMarks' B-106 approach: the rings are world circles floating over the roofs, projected, so no
 ## building hides them). Per stop: its ring by state (TARGET corp-red crosshair, THEN white dashed, END our pink with
 ## the heart badge, FELL / taken a struck crosshair, HELD lime with a tick, called off grey), a lost site's corp glow
-## and "retake: tier easier", and its label chip (TARGET / THEN / END . HQ, or the stamped FELL / HELD); the dotted
-## route stop to stop with its arrowheads, greyed past a hold; the amber falls-back arrow from a fallen stop to our HQ.
-## A stop off the board pins its label to the board's edge with a pointer. The stamped labels land with the look's
-## motion entry; MotionSkip lands them at once. View only: RaidLookSkin fills `stops` / `legs` / `falls` (Call Down).
+## and its label chip (TARGET / THEN / END . HQ, or the stamped FELL / HELD); the dotted route stop to stop with its
+## arrowheads, greyed past a hold. A stop off the board pins its label to the board's edge with a pointer. The stamped
+## labels land with the look's motion entry; MotionSkip lands them at once. The pencil on the city ("retake: tier
+## easier" beside a lost site, the falls-back arrow from a fallen stop to our HQ with "<CS> falls back") is the kit's wax:
+## this layer only places it (`pencil_words`, `falls_back_strokes`) and RaidLookSkin lays it on the screen's pencil layer
+## (test_b1b_wax_pencil). View only: RaidLookSkin fills `stops` / `legs` / `falls` (Call Down).
 
 const NODE_NAME := "RaidStopMarks"
 ## Label word ids (RaidStopMarks.label) -> the words drawn.
@@ -28,7 +30,7 @@ var stops: Array[Dictionary] = []
 var legs: Array[Dictionary] = []
 ## Falls-back arrows: [{from: Vector2, to: Vector2, cs}].
 var falls: Array[Dictionary] = []
-## The corp's ink (a lost site's glow and its "retake" pencil).
+## The corp's ink (a lost site's glow).
 var corp_ink: Color = Palette.CORP_SOLACE
 ## The stamped labels' landing (0 = not yet, 1 = at rest); animated by `land_in`.
 var land: float = 1.0:
@@ -74,11 +76,9 @@ func _draw() -> void:
 		if bool(s["on"]) and String(s["state"]) == RaidStopMarks.TAKEN:
 			draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(corp_ink, look.stop_glow_alpha))
 		elif bool(s["on"]) and bool(s["hq"]) and String(s["state"]) == RaidStopMarks.CUR:
-			draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(look.stop_inks.get(RaidStopMarks.CUR, Palette.PENCIL_THREAT), look.stop_glow_alpha))
+			draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(look.stop_inks.get(RaidStopMarks.CUR, Palette.HARM), look.stop_glow_alpha))
 	for lg in legs:
 		_leg(lg["pts"], bool(lg["off"]))
-	for f in falls:
-		_falls_back(f["from"], f["to"], String(f["cs"]))
 	for s in stops:
 		if bool(s["on"]):
 			_ring(s)
@@ -143,20 +143,41 @@ func _leg(pts: PackedVector2Array, off: bool) -> void:
 		draw_colored_polygon(tri, ink)
 
 
-## The amber pencil arrow from a fallen stop to our HQ, bent to one side, with "<CS> falls back".
-func _falls_back(a: Vector2, b: Vector2, cs: String) -> void:
-	var mid: Vector2 = (a + b) * 0.5 + (b - a).orthogonal() * look.falls_back_bend
-	var pts := PackedVector2Array([a, mid, b])
-	draw_polyline(pts, Color(Palette.INK, look.stop_halo_alpha), look.falls_back_w_px * 2.5)
-	draw_polyline(pts, look.falls_back_ink, look.falls_back_w_px)
+## The falls-back arrow of `falls` entry `f` (layer px, in writing order): the shaft from the fallen stop to our HQ,
+## bent to one side, then the head's two flicks. Laid by RaidLookSkin in the kit's wax.
+func falls_back_strokes(f: Dictionary) -> Array[PackedVector2Array]:
+	var a: Vector2 = f["from"]
+	var b: Vector2 = f["to"]
+	var mid: Vector2 = _falls_mid(a, b)
 	var d: Vector2 = (b - mid).normalized() if b != mid else Vector2.RIGHT
 	var h: float = look.falls_back_head_px
-	draw_polyline(PackedVector2Array([b - d * h + d.orthogonal() * h * 0.6, b, b - d * h - d.orthogonal() * h * 0.6]), look.falls_back_ink,
-		look.falls_back_w_px)
-	var word: String = tr("%s falls back") % cs
-	var w: float = Palette.pencil().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.map_pencil_px).x
-	var side: Vector2 = (b - a).orthogonal().normalized() if b != a else Vector2.RIGHT
-	_pencil(word, mid + side * (w * 0.5 + look.stop_chip_lift) + Vector2(0.0, look.map_pencil_px * 0.3), look.falls_back_ink)
+	return [PackedVector2Array([a, mid, b]), PackedVector2Array([b - d * h + d.orthogonal() * h * 0.6, b, b - d * h - d.orthogonal() * h * 0.6])]
+
+
+func _falls_mid(a: Vector2, b: Vector2) -> Vector2:
+	return (a + b) * 0.5 + (b - a).orthogonal() * look.falls_back_bend
+
+
+## The pencil words on the city (layer px): [{key, text, c (the word's centre)}]: "retake: tier easier" left of each lost
+## site's ring, "<CS> falls back" beside each falls-back arrow's bend. Laid by RaidLookSkin in the kit's wax.
+func pencil_words() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var px: int = look.map_pencil_px
+	for s in stops:
+		if bool(s["on"]) and String(s["state"]) == RaidStopMarks.TAKEN:
+			var word: String = tr("retake: tier easier")
+			var half: float = PencilSet.word_size(word, px).x * 0.5
+			out.append({"key": "retake_%s" % String(s["id"]), "text": word,
+				"c": Vector2(s["c"]) - Vector2(float(s["r_px"]) + look.stop_chip_lift + half, 0.0)})  # left of the ring
+	for i in falls.size():
+		var f: Dictionary = falls[i]
+		var a: Vector2 = f["from"]
+		var b: Vector2 = f["to"]
+		var word: String = tr("%s falls back") % String(f["cs"])
+		var half: float = PencilSet.word_size(word, px).x * 0.5
+		var side: Vector2 = (b - a).orthogonal().normalized() if b != a else Vector2.RIGHT
+		out.append({"key": "falls_%d" % i, "text": word, "c": _falls_mid(a, b) + side * (half + look.stop_chip_lift)})
+	return out
 
 
 func _label(s: Dictionary) -> void:
@@ -182,10 +203,6 @@ func _label(s: Dictionary) -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if not on:
 		_pointer(top, sz, s["c"])
-	if on and String(s["state"]) == RaidStopMarks.TAKEN:
-		var word2: String = tr("retake: tier easier")
-		var w2: float = Palette.pencil().get_string_size(word2, HORIZONTAL_ALIGNMENT_LEFT, -1, look.map_pencil_px).x
-		_pencil(word2, Vector2(s["c"]) - Vector2(float(s["r_px"]) + look.stop_chip_lift + w2 * 0.5, -look.map_pencil_px * 0.3), corp_ink)  # left of the ring
 
 
 ## Where stop `s`'s label chip of size `sz` sits (layer px): over its ring, or under it when over would reach into the
@@ -211,12 +228,3 @@ func _pointer(at: Vector2, sz: Vector2, to: Vector2) -> void:
 	var h: float = look.stop_pointer_px
 	draw_colored_polygon(PackedVector2Array([base + d * h, base + d.orthogonal() * h * 0.6, base - d.orthogonal() * h * 0.6]), look.route_dot_ink)
 
-
-## A wax-pencil word centred on `c`, shadowed so it reads on the city.
-func _pencil(word: String, c: Vector2, ink: Color) -> void:
-	var f: Font = Palette.pencil()
-	var px: int = look.map_pencil_px
-	var w: float = f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	var at := Vector2(c.x - w * 0.5, c.y)
-	draw_string_outline(f, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, int(look.stop_halo_px), Palette.PENCIL_SHADOW)
-	draw_string(f, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
