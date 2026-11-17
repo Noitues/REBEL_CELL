@@ -37,7 +37,7 @@ const K_LOST := &"lost"
 
 ## The frame at 1280 x 720 (the plates at 1920 x 1080 scaled by 2/3; the page sits under BGame's top bar).
 const REF_W := 1280.0
-const TAPE := Rect2(12, 8, 500, 50)
+const TAPE := Rect2(12, 8, 560, 50)
 const CRUMB := Rect2(528, 14, 720, 34)
 const STICKER_AT := Vector2(32, 66)
 ## A-155: one over-cap segment chip (px) and the most chips drawn before "+n".
@@ -336,7 +336,10 @@ func _build_tape() -> void:
 	x += tag.get_minimum_size().x + UiTheme.SP_M
 	var ht := BRewardLook.text(tr("HEAT %d") % c.heat, Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.HEAT_FLAGGED)
 	ht.name = "Heat"
+	# critic reward r1 (reward_09): HEAT keeps inside the tape, right-aligned at its end
 	ht.position = Vector2(x, 10)
+	ht.size = Vector2(maxf(ht.get_minimum_size().x, TAPE.size.x - x - UiTheme.SP_M), ht.get_minimum_size().y)
+	ht.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	tape.add_child(ht)
 	_anchors["heat"] = ht
 
@@ -747,7 +750,10 @@ func _build_rack_heal(y: float) -> float:
 	p.add_child(l)
 	var r := BRewardLook.text(tr("run health %d > %d / %d") % [s.hp, s.hp + gain, s.max_hp], Palette.mono(),
 		UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI)
-	r.position = Vector2(RIGHT.size.x - r.get_minimum_size().x - UiTheme.SP_M, 16)
+	# critic reward r1 (reward_09): right-aligned inside the panel (it ran past its right edge)
+	r.position = Vector2(UiTheme.SP_M, 16)
+	r.size = Vector2(RIGHT.size.x - UiTheme.SP_M * 2.0, r.get_minimum_size().y)
+	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	p.add_child(r)
 	items["heal"] = p
 	return y + h
