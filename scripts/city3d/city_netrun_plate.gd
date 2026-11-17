@@ -151,7 +151,7 @@ func hide_landmarks_in_front(line: Vector4) -> void:
 	if city == null or line == Vector4.ZERO:
 		return
 	var keys: Array = city.landmarks.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	for corp: StringName in keys:
 		var lm: Node3D = city.landmarks[corp]
 		if lm == null or _hid_hq.has(corp):
