@@ -37,7 +37,7 @@ const K_LOST := &"lost"
 
 ## The frame at 1280 x 720 (the plates at 1920 x 1080 scaled by 2/3; the page sits under BGame's top bar).
 const REF_W := 1280.0
-const TAPE := Rect2(12, 8, 560, 50)
+const TAPE := Rect2(12, 8, 500, 50)
 const CRUMB := Rect2(528, 14, 720, 34)
 const STICKER_AT := Vector2(32, 66)
 ## A-155: one over-cap segment chip (px) and the most chips drawn before "+n".
@@ -325,15 +325,15 @@ func _build_tape() -> void:
 	var banks: bool = kind() in [K_RACK_MID, K_RACK_FINAL]
 	var cr := BRewardLook.text(tr("%d cr") % s.unb_credits, Palette.display(), UiTheme.font_px(UiTheme.TITLE), BRewardLook.LIME)
 	cr.name = "Credits"
-	cr.position = Vector2(x, 10)
+	cr.position = Vector2(x, 4)
 	tape.add_child(cr)
 	_anchors["credits"] = cr
-	x += cr.get_minimum_size().x + 4.0
+	# critic reward r1 (reward_09): the banking word under the credits, so HEAT keeps its room in the tape
 	var tag := BRewardLook.text(tr("banks here") if banks else tr("unbanked"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
 		BRewardLook.LIME if banks else BRewardLook.AMBER)
-	tag.position = Vector2(x, 20)
+	tag.position = Vector2(x, TAPE.size.y - UiTheme.font_px(UiTheme.CAPTION) - UiTheme.SP_S)
 	tape.add_child(tag)
-	x += tag.get_minimum_size().x + UiTheme.SP_M
+	x += maxf(cr.get_minimum_size().x, tag.get_minimum_size().x) + UiTheme.SP_M
 	var ht := BRewardLook.text(tr("HEAT %d") % c.heat, Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.HEAT_FLAGGED)
 	ht.name = "Heat"
 	# critic reward r1 (reward_09): HEAT keeps inside the tape, right-aligned at its end
