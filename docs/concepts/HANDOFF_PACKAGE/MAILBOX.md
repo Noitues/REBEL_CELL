@@ -1934,3 +1934,22 @@ Relayed by build (2026-11-17).
 2. **Reward:** the sticker book (D 8.0 vs C2 7.0, current 4.5) becomes a black-and-white marbled composition
    notebook; handwriting, doodles and hand-drawn marks in place of typeset text where possible, with sticker names,
    costs and rules legible at a glance. Folded into D2 (elite / router / terminal / rack), judged the same way.
+
+### A-169 · 2026-11-17 · Designer picks: reward A, HQ to cyberspace, netrun B4 GO, fight two-styles round · LOG
+Relayed by build (2026-11-17).
+1. **Reward: A "One page at a time"** (reward_n alt_A 8.0; C Close-up 8.5 not picked). Reads as a notebook page; blank
+   areas well filled. Keep the normal game HUD bar (no cover-label HUD). Next: ROUTER / TERMINAL / RACK in A, judged.
+2. **HQ: C is the backup; new round in a cyberspace frame.** A real-world room doesn't match the rest of the game. HQ is
+   our server / file system: REPAIR = restoring corrupted files; inventory, depot, vault, workshop, recruit, stash,
+   talents and the BUILD order are cyberspace elements we repair / build / extend. Keep C's logic (REPAIR hero, one
+   numbered BUILD order, capacity now/max, affordability, one popup at a time), in our sticker / grease-pencil language,
+   no physical room. 2-3 alts with story ideas, judged blind vs C and 8.5.
+3. **Raid:** B3 / B4 resent to him; pick pending.
+4. **Netrun: GO, build B4 at golden-plate quality in game (lane A):** street_overview's lighting, signage and
+   searchlights (beam on the vault), street_decision's closer, lower near rooms, a small whole-graph minimap, a lighter
+   panel stack. Build takes the HUD / hover-card / minimap structure from art's layout notes.
+5. **Fight: no pick; new round.** Comic is out (no comic style anywhere in the game); A's camera feeds have no gameplay
+   reason. His idea: the break-in reads from the clash of two art styles: the corp's cold, sterile server wheel vs our
+   loud stickers, grease pen and marks slapped onto it. Every element must earn its place in gameplay; no comic panels,
+   no decorative feeds; 12-segment wheel, exact forecast, COMMIT on screen, no physical buttons, nothing occluding
+   slices. 2-3 alts, judged blind vs 8.5.
