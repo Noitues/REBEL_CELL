@@ -161,6 +161,24 @@ static func corners(box: Dictionary) -> Array[Vector3]:
 	return out
 
 
+## The 4 world corners of box `box`'s open front (the face toward the camera, -t): bottom left, bottom right, top left, top
+## right along s. [] for an empty box.
+static func front_face(box: Dictionary) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	if box.is_empty():
+		return out
+	var c: Vector3 = box["centre"]
+	var h: Vector3 = box["half"]
+	var s: Vector2 = box["s"]
+	var t: Vector2 = box["t"]
+	var f: Vector2 = Vector2(c.x, c.z) - t * h.z
+	for sy in [-1.0, 1.0]:
+		for sx in [-1.0, 1.0]:
+			var q: Vector2 = f + s * (h.x * sx)
+			out.append(Vector3(q.x, c.y + h.y * sy, q.y))
+	return out
+
+
 ## True when world point `w` lies inside box `box` (grown `pad` BU).
 static func box_has(box: Dictionary, w: Vector3, pad: float = 0.0) -> bool:
 	if box.is_empty():
@@ -301,7 +319,8 @@ static func walk_path(cfg: CityConfig, a: Dictionary, b: Dictionary) -> PackedVe
 ## ({key: int (prism key), poly: PackedVector2Array (its ground footprint, world x/z), base: float (its y0), street: Vector2 (world
 ## x/z of its street lot's centre)}) the storefront on its wall facing the street: {a, b: Vector2 (world x/z ends, read left to right
 ## from the street, less zr_sb_side_bu a side), n: Vector2 (unit, out toward the street), base: float, col: int (index into
-## zr_sb_cols by the building's key)}. Faces shorter than zr_sb_min_bu are left out. Pure.
+## zr_sb_cols by the building's key and bay), key: int (the building's), bay / bays: int (the bay's index, the face's count),
+## sign_key: int (its signs' pick)}, one per bay of about zr_sb_bay_bu. Faces shorter than zr_sb_min_bu are left out. Pure.
 static func shop_fronts(cfg: CityConfig, fronts: Array[Dictionary]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for f: Dictionary in fronts:
@@ -312,10 +331,22 @@ static func shop_fronts(cfg: CityConfig, fronts: Array[Dictionary]) -> Array[Dic
 		var a: Vector2 = e[0]
 		var b: Vector2 = e[1]
 		var s: Vector2 = (b - a).normalized()
-		if a.distance_to(b) - cfg.zr_sb_side_bu * 2.0 < cfg.zr_sb_min_bu:
+		var length: float = a.distance_to(b) - cfg.zr_sb_side_bu * 2.0
+		if length < cfg.zr_sb_min_bu:
 			continue
-		out.append({"a": a + s * cfg.zr_sb_side_bu, "b": b - s * cfg.zr_sb_side_bu, "n": e[2], "base": float(f["base"]),
-			"col": posmod(int(f["key"]) * 7919 + 13, cfg.zr_sb_cols.size()), "key": int(f["key"])})
+		# pass 2 (the plate's storefront band is dense): the face split into bays about zr_sb_bay_bu wide, zr_sb_bay_gap_bu apart
+		# (none under zr_sb_min_bu), each its own shop: colour and sign by the building's key and the bay's index
+		var bay: float = maxf(cfg.zr_sb_bay_bu, cfg.zr_sb_min_bu)
+		var gap: float = cfg.zr_sb_bay_gap_bu
+		var nb: int = maxi(1, floori((length + gap) / (bay + gap))) if cfg.zr_sb_bay_bu > 0.0 else 1
+		var bw: float = (length - gap * float(nb - 1)) / float(nb)
+		var a0: Vector2 = a + s * cfg.zr_sb_side_bu
+		var key: int = int(f["key"])
+		for i in nb:
+			var p0: Vector2 = a0 + s * ((bw + gap) * float(i))
+			out.append({"a": p0, "b": p0 + s * bw, "n": e[2], "base": float(f["base"]),
+				"col": posmod(key * 7919 + 13 + i * cfg.zr_sb_bay_col_step, cfg.zr_sb_cols.size()), "key": key, "bay": i, "bays": nb,
+				"sign_key": key * cfg.zr_sb_bay_key_k + i, "infill": bool(f.get("infill", false))})
 	return out
 
 

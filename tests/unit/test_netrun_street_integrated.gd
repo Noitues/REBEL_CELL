@@ -472,3 +472,45 @@ func test_walkways_only_between_rooms_on_one_plate_level() -> void:
 			elif String(rec.get("place", "")) == BStreetRun.PLACE_FRONTAGE:
 				assert_eq(BStreetStage.plate_level(placed), "frontage", "room %d in the frontage" % node.id)
 
+
+func test_the_netrun_view_holds_no_band_fade() -> void:
+	# designer (pass 2): tall buildings run off the top of the frame, no cut and no fade: the shipped config turns band_fade
+	# off and the netrun look holds it at zero (not whatever the building material had)
+	assert_eq(_cfg.zr_net_band_fade_depth_bu, 0.0, "band fade off in config")
+	var lk: Dictionary = StreetRouteConfigData.shipped().look
+	var got: Array = _run_session(SEEDS[0])
+	var run: Dictionary = got[1]
+	var rp: Dictionary = BStreetStage.run_pose(_cfg, run, Vector2(1920, 1080)) if not run.is_empty() else {}
+	for pose: Dictionary in [rp, {}]:
+		var bu: Dictionary = CityNetrunPlate.building_uniforms(_cfg, lk, pose, 6)
+		assert_true(bu.has("band_fade"), "band_fade held")
+		assert_eq(bu["band_fade"], Vector4.ZERO, "band_fade off (w 0)")
+	# with a depth configured the fade comes back (the uniform's shape is unchanged for an art fixture that wants it)
+	var on: CityConfig = _cfg.duplicate()
+	on.zr_net_band_fade_depth_bu = 9.0
+	if not rp.is_empty():
+		var bu2: Dictionary = CityNetrunPlate.building_uniforms(on, lk, rp, 6)
+		assert_gt((bu2["band_fade"] as Vector4).w, 0.0, "on when configured")
+
+
+func test_the_shop_band_splits_a_long_face_into_lit_bays() -> void:
+	# pass 2 (the plate's storefront band is dense): a long face gives several bays about zr_sb_bay_bu wide, zr_sb_bay_gap_bu
+	# apart, on the face's line, each with its own sign pick; a face under two bays stays one shop
+	var long_w: float = _cfg.zr_sb_bay_bu * 3.0 + _cfg.zr_sb_bay_gap_bu * 2.0 + _cfg.zr_sb_side_bu * 2.0 + 0.5
+	var poly := PackedVector2Array([Vector2(0, 0), Vector2(long_w, 0), Vector2(long_w, -8), Vector2(0, -8)])
+	var shops: Array[Dictionary] = BStreetRooms.shop_fronts(_cfg, [{"key": 41, "poly": poly, "base": 0.0, "street": Vector2(long_w * 0.5, 6.0)}])
+	assert_eq(shops.size(), 3, "three bays on a face three bays long")
+	var signs := {}
+	for i in shops.size():
+		var sh: Dictionary = shops[i]
+		assert_eq(int(sh["key"]), 41, "the building's key kept (roofs, skip)")
+		assert_eq(int(sh["bay"]), i)
+		assert_eq(int(sh["bays"]), 3)
+		assert_true((sh["a"] as Vector2).distance_to(sh["b"]) >= _cfg.zr_sb_bay_bu - 0.001, "a bay at least zr_sb_bay_bu")
+		assert_almost_eq(absf((sh["a"] as Vector2).y), 0.0, 0.001, "on the street face")
+		signs[int(sh["sign_key"])] = true
+		if i > 0:
+			assert_almost_eq((shops[i - 1]["b"] as Vector2).distance_to(sh["a"]), _cfg.zr_sb_bay_gap_bu, 0.001, "bays zr_sb_bay_gap_bu apart")
+	assert_eq(signs.size(), 3, "each bay its own sign pick")
+	var short := PackedVector2Array([Vector2(0, 0), Vector2(_cfg.zr_sb_bay_bu * 1.5, 0), Vector2(_cfg.zr_sb_bay_bu * 1.5, -8), Vector2(0, -8)])
+	assert_eq(BStreetRooms.shop_fronts(_cfg, [{"key": 3, "poly": short, "base": 0.0, "street": Vector2(1.0, 6.0)}]).size(), 1, "a short face one shop")

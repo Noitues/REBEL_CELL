@@ -132,7 +132,7 @@ static func missing_glyphs(rk: RaidContent) -> Array[String]:
 	for k in rk.devices.keys():
 		if not RaidGlyphs.has(look, glyph_id(look, rk, String(k), true)):
 			out.append("device:" + String(k))
-	out.sort()
+	IdSort.sort_ids(out)
 	return out
 
 

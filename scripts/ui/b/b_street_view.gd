@@ -116,6 +116,7 @@ func _ensure_city() -> void:
 	_city.add_child(rooms3d)
 	rooms3d.setup(_city)
 	plate = CityNetrunPlate.new(_city, rooms3d)
+	plate.finish = _tex.material as ShaderMaterial
 	plate.name = "NetrunPlate"
 	_city.add_child(plate)
 	_plate_key = ""
@@ -230,9 +231,21 @@ func _place() -> void:
 		var rooms: Dictionary = {}
 		# Art (RC3): build's straight street run drives the plate view when the city is drawn
 		run = gs.street_run() if cfg.zr_net_plate_on and _city != null and _city.model != null else {}
-		var rp: Dictionary = BStreetStage.run_pose(cfg, run, vs, ground) if not run.is_empty() else {}
-		for node in s.nodes():
-			rooms[node.id] = _plate_boxed(node.id, gs.room_lot(node.id), ground, rp) if not rp.is_empty() else _boxed(node.id, gs.room_lot(node.id), ground)
+		var rp: Dictionary = {}
+		if not run.is_empty():
+			# pass 2 (designer: tall buildings run off the top; the camera only keeps every room node in frame): the plate camera
+			# fitted to the run's rooms (target and distance only), the rooms placed on the fitted pose
+			var place := func(pose: Dictionary) -> Dictionary:
+				var out: Dictionary = {}
+				for nd in s.nodes():
+					out[nd.id] = _plate_boxed(nd.id, gs.room_lot(nd.id), ground, pose)
+				return out
+			var fit: Dictionary = BStreetStage.fit_run_pose(cfg, run, vs, safe, place, ground)
+			rp = fit.get("pose", {})
+			rooms = fit.get("rooms", {})
+		if rp.is_empty():
+			for node in s.nodes():
+				rooms[node.id] = _boxed(node.id, gs.room_lot(node.id), ground)
 		_recs = rooms
 		# Art (designer ruling: "a single straight street ... looking at the buildings on that street ... like the golden plate
 		# of the netrun street"): a drawn city lands on the frontage pose (the plates' street camera square on to the straight
@@ -646,7 +659,11 @@ func _px_fn() -> Callable:
 
 ## The part of the view the rooms are framed in (px): under the top bar, over the legend.
 func safe_rect() -> Rect2:
-	var vs: Vector2 = _view_size()
+	return safe_rect_of(_view_size())
+
+
+## The safe rect (px) of a view `vs` px big: under the top bar, over the legend (the frame the netrun camera fits the rooms in).
+static func safe_rect_of(vs: Vector2) -> Rect2:
 	return Rect2(SAFE_PAD, HEAD_H + SAFE_PAD, vs.x - SAFE_PAD * 2.0, vs.y - HEAD_H - LEGEND_H - SAFE_PAD * 2.0)
 
 

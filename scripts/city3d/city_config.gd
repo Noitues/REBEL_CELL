@@ -1809,6 +1809,16 @@ extends Resource
 @export var zr_net_frame_w_bu: float = 120.0
 @export var zr_net_aim_lots: float = -0.5
 @export var zr_net_aim_bu: float = 5.0
+## Art (pass 2, designer: tall buildings run off the top; the camera only keeps every room node in frame): the plate camera
+## fitted to the run's rooms (BStreetStage.fit_cam): every room's box and hit rect inside the view's safe rect less
+## `fit_margin_k` of its height; the pitch, lens and yaw stay the plate's, only the target and the distance move: the distance
+## from the plate's (1.0) up to `fit_dist_max_k` in `fit_dist_step_k` steps, the target slid in the image plane over up to
+## `fit_iters` tries per distance; `fit_passes` rounds of fit -> section -> re-placed rooms (the lower slots sit by the section).
+@export var zr_net_fit_margin_k: float = 0.03
+@export var zr_net_fit_dist_max_k: float = 1.8
+@export var zr_net_fit_dist_step_k: float = 0.05
+@export var zr_net_fit_iters: int = 6
+@export var zr_net_fit_passes: int = 3
 ## The netrun street's neon (CityZoomStreet.filter_neon while a band is flattened): the categories it drops (the plate: facades
 ## are dark with fine lit windows; no glowing facade panels or holograms; blades, crowns and rooftop signs stay).
 @export var zr_net_neon_drop: PackedStringArray = PackedStringArray(["screen", "holo", "holo_beam", "avenue_strip", "avenue_traffic"])
@@ -1850,16 +1860,33 @@ extends Resource
 ## `sb_out` proud of the wall at `sb_window_k` of its colour; the fascia `sb_fascia` tall, `sb_fascia_white` toward white; the
 ## awning `sb_awning` deep dropping `sb_awning_drop` at `sb_awning_k`; the light pooled `sb_spill` out (`sb_spill_gain`);
 ## `sb_gain` the band's emission; the colours by building.
+## Pass 2 (the plate's band is dense): each face split into bays about `bay` BU wide `bay_gap` apart, the colour stepping
+## `bay_col_step` along the palette per bay, the signs picked by key x `bay_key_k` + bay; the window `window_white` toward white
+## (a lit interior), poles at every `pole_every`-th bay, the sign rows on every `row_every`-th bay.
+@export var zr_sb_bay_bu: float = 3.2
+@export var zr_sb_bay_gap_bu: float = 0.25
+@export var zr_sb_bay_col_step: int = 3
+@export var zr_sb_bay_key_k: int = 16
+@export var zr_sb_window_white: float = 0.25
+@export var zr_sb_pole_every: int = 2
+@export var zr_sb_row_every: int = 2
+## Pass 2: frontage lots with no building (not streets) get a low shop pavilion (`infill`): the lot inset `infill_inset_bu`,
+## `infill_h_bu` tall, `infill_depth_bu` deep behind its storefront, walls `infill_col`.
+@export var zr_sb_infill: bool = true
+@export var zr_sb_infill_inset_bu: float = 0.8
+@export var zr_sb_infill_h_bu: float = 4.4
+@export var zr_sb_infill_depth_bu: float = 4.0
+@export var zr_sb_infill_col: Color = Color(0.07, 0.055, 0.075)
 @export var zr_sb_side_bu: float = 0.25
 @export var zr_sb_min_bu: float = 1.5
 @export var zr_sb_sill_bu: float = 0.1
 @export var zr_sb_h_bu: float = 2.2
 @export var zr_sb_out_bu: float = 0.06
-@export var zr_sb_window_k: float = 0.6
+@export var zr_sb_window_k: float = 1.0
 @export var zr_sb_fascia_bu: float = 0.7
 @export var zr_sb_fascia_white: float = 0.6
 ## The fascia board behind its word at `board_k` of the shop's colour; the letters `letter_k` of the fascia's height.
-@export var zr_sb_board_k: float = 0.35
+@export var zr_sb_board_k: float = 0.5
 ## The shop band's blade signs (`blade_in` from the shop's right end, standing `blade_out` from the wall, `blade_h` tall, `blade_gap`
 ## over the fascia) and its poles (`pole_out` from the wall at each shop's left end, `pole_h` tall, `pole_w` thick, `pole_col`) with
 ## `wires` sagging wires `wire_gap` apart (`wire_sag` at mid span, `wire_seg` segments, `wire_w` thick; none over `wire_max`).
@@ -1899,9 +1926,9 @@ extends Resource
 @export var zr_sb_awning_bu: float = 0.7
 @export var zr_sb_awning_drop_bu: float = 0.3
 @export var zr_sb_awning_k: float = 0.45
-@export var zr_sb_spill_bu: float = 7.0
-@export var zr_sb_spill_gain: float = 2.6
-@export var zr_sb_gain: float = 3.0
+@export var zr_sb_spill_bu: float = 9.0
+@export var zr_sb_spill_gain: float = 4.0
+@export var zr_sb_gain: float = 4.5
 @export var zr_sb_cols: PackedColorArray = PackedColorArray([Color(1.0, 0.62, 0.25), Color(1.0, 0.22, 0.6), Color(0.2, 0.78, 1.0),
 	Color(1.0, 0.8, 0.3), Color(0.62, 0.42, 1.0), Color(0.35, 1.0, 0.55), Color(1.0, 0.35, 0.3)])
 ## The netrun street's upper floors (building shader win_top_fade / win_top_keep; the plate reads as a band, the eye on the street and
@@ -1909,7 +1936,11 @@ extends Resource
 @export var zr_net_win_top_fade: Vector2 = Vector2(6.0, 6.0)
 @export var zr_net_win_top_keep: float = 0.2
 ## The netrun street's post exposure (the plate's value band: median about 0.17); 0 = the street route look's DECISION exposure.
-@export var zr_net_exposure: float = 1.35
+@export var zr_net_exposure: float = 1.12
+## Pass 2 (seed 11's green / teal cast on its left blocks; the plate has none): the city's 2D finish (city_finish green_tame)
+## takes back x of the green standing over the mean of red and blue, fading out by display luminance y (bright neon keeps its
+## green); held by CityNetrunPlate in the netrun look. Vector2.ZERO = off.
+@export var zr_net_green_tame: Vector2 = Vector2(0.9, 1.2)
 ## The lamp pools on the apron (CityStreetRooms.show_apron): `pool` BU across under each curb light, `pool_gain` its light.
 @export var zr_net_pool_bu: float = 4.0
 @export var zr_net_pool_gain: float = 0.6
@@ -1930,10 +1961,10 @@ extends Resource
 @export var zr_net_section_pipe_bu: float = 0.18
 @export var zr_net_section_pipe_k: float = 2.0
 @export var zr_net_section_drop_k: float = 0.7
-@export var zr_net_section_open_every: int = 4
-@export var zr_net_section_open_w_k: float = 0.3
+@export var zr_net_section_open_every: int = 1
+@export var zr_net_section_open_w_k: float = 0.45
 @export var zr_net_section_open_h_k: float = 0.5
-@export var zr_net_section_open_k: float = 0.7
+@export var zr_net_section_open_k: float = 0.14
 @export var zr_net_section_room_k: float = 1.4
 @export var zr_net_section_side_k: float = 0.7
 @export var zr_net_section_gain: float = 0.32
@@ -1975,7 +2006,7 @@ extends Resource
 ## The tier floors (street_floor): the lower tier's floor colour (a dark room), and per floor (`refl_u` the tunnel platform, `refl_l`
 ## the lower tier) x the puddles' reflection gain of its lights, y the reflection length BU, z the puddle cover (noise threshold,
 ## higher = fewer), w the tile size BU.
-@export var zr_net_section_floor_low: Color = Color(0.014, 0.011, 0.013)
+@export var zr_net_section_floor_low: Color = Color(0.022, 0.017, 0.016)
 @export var zr_net_floor_refl_u: Vector4 = Vector4(0.12, 2.5, 0.52, 1.5)
 @export var zr_net_floor_refl_l: Vector4 = Vector4(0.35, 4.0, 0.5, 1.5)
 ## The frontage band fade over the frontage block's whole depth (to the next street behind, counted in the fixture) instead of
@@ -1987,9 +2018,17 @@ extends Resource
 ## The lower tier: darker (`low_k` on top of drop_k), warm openings (`warm_open`, times open_k; a pool `open_pool_k` of it on the
 ## floor), stairs down from the platform edge at `stair_at` of the section (`stair_w` BU wide, a riser every `stair_rise` BU, a run
 ## `stair_run_k` of the drop, treads `stair_col`, risers `stair_riser_k` of it, lit rails `stair_rail`).
-@export var zr_net_section_low_k: float = 0.55
+@export var zr_net_section_low_k: float = 0.6
+## Pass 2, the lower tier as the plate's lit gallery: a lit walkway strip `low_walk_bu` wide along the foot of the drop wall
+## (`low_walk`), a lit ceiling strip `low_strip_bu` tall along the drop's top (`low_strip`) with lamps every `low_lamp_pitch_bu`
+## (0 width = none).
+@export var zr_net_section_low_walk_bu: float = 2.2
+@export var zr_net_section_low_walk: Color = Color(0.16, 0.11, 0.08)
+@export var zr_net_section_low_strip_bu: float = 0.3
+@export var zr_net_section_low_strip: Color = Color(0.55, 0.42, 0.3)
+@export var zr_net_section_low_lamp_pitch_bu: float = 6.0
 @export var zr_net_section_warm_open: Color = Color(1.0, 0.62, 0.3)
-@export var zr_net_section_open_pool_k: float = 0.6
+@export var zr_net_section_open_pool_k: float = 0.25
 @export var zr_net_section_stair_at: float = 0.4
 @export var zr_net_section_stair_w_bu: float = 2.4
 @export var zr_net_section_stair_rise_bu: float = 0.6
@@ -2017,7 +2056,7 @@ extends Resource
 @export var zr_sb_refl_segs: int = 6
 @export var zr_sb_refl_fill: float = 0.7
 @export var zr_sb_refl_w_k: float = 0.22
-@export var zr_sb_refl_gain: float = 0.9
+@export var zr_sb_refl_gain: float = 1.4
 ## The post's wet reflection (city_post aaa_wr_march / aaa_wr_shape) held in the netrun plate view (0 = the look's own).
 @export var zr_net_wr_march: Vector4 = Vector4(0.004, 1.12, 0.85, 1.0)
 @export var zr_net_wr_shape: Vector4 = Vector4(0.03, 0.3, 1.2, 0.6)
@@ -2035,11 +2074,12 @@ extends Resource
 @export var zr_room_glow_gain: float = 1.0
 ## The frontage band read (the plate's roofs mid-frame, the skyline dark behind): building facades within `band_fade_depth` BU
 ## behind the frontage line fade toward `band_fade_keep` from `band_fade_floors` floors over the street's grade over
-## `band_fade_len` floors (city_building band_fade; 0 depth = off).
+## `band_fade_len` floors (city_building band_fade; 0 depth = off). Off since pass 2 (designer: tall buildings run off the
+## top of the frame, no cut and no fade).
 @export var zr_net_band_fade_floors: float = 8.0
 @export var zr_net_band_fade_len: float = 4.0
 @export var zr_net_band_fade_keep: float = 0.08
-@export var zr_net_band_fade_depth_bu: float = 9.0
+@export var zr_net_band_fade_depth_bu: float = 0.0
 ## Roof props on the lower frontage buildings (CityStreetRooms.show_roofs): on buildings at most `roof_max_floors` tall, a water
 ## tank (`tank_r` radius, `tank_h` tall on `tank_leg` legs) and a rooftop room (`hut` w, d, h BU) with a lit window and a lamp pool.
 @export var zr_net_roof_max_floors: float = 12.0

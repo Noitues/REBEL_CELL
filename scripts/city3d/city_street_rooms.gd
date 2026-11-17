@@ -542,16 +542,27 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 		if covered:
 			continue
 		var col: Color = _cfg.zr_sb_cols[int(sh["col"])]
+		if bool(sh.get("infill", false)):
+			# a shop pavilion on an empty frontage lot: a low dark box behind its storefront (front over the fascia, sides, roof)
+			var dp: Vector2 = -n * _cfg.zr_sb_infill_depth_bu
+			var yt: float = float(sh["base"]) + _cfg.zr_sb_infill_h_bu
+			var pc: Color = _cfg.zr_sb_infill_col
+			_quad(dark, _w(a, y2), _w(b, y2), _w(b, yt), _w(a, yt), pc)
+			_quad(dark, _w(a + dp, float(sh["base"])), _w(a, float(sh["base"])), _w(a, yt), _w(a + dp, yt), Color(pc * 0.7, 1.0))
+			_quad(dark, _w(b, float(sh["base"])), _w(b + dp, float(sh["base"])), _w(b + dp, yt), _w(b, yt), Color(pc * 0.7, 1.0))
+			_quad(dark, _w(a, yt), _w(b, yt), _w(b + dp, yt), _w(a + dp, yt), Color(pc * 1.3, 1.0))
 		var o: Vector2 = n * _cfg.zr_sb_out_bu
 		var aw: Vector2 = n * _cfg.zr_sb_awning_bu
 		var sp: Vector2 = n * _cfg.zr_sb_spill_bu
 		var dy: float = _cfg.zr_sb_awning_drop_bu
-		_quad(lit, _w(a + o, y0), _w(b + o, y0), _w(b + o, y1), _w(a + o, y1), Color(col * _cfg.zr_sb_window_k, 1.0))
+		var sk: int = int(sh.get("sign_key", sh.get("key", 0)))
+		var bay: int = int(sh.get("bay", 0))
+		_quad(lit, _w(a + o, y0), _w(b + o, y0), _w(b + o, y1), _w(a + o, y1), Color((col * _cfg.zr_sb_window_k).lerp(Color.WHITE, _cfg.zr_sb_window_white), 1.0))
 		_quad(lit, _w(a + o, y1), _w(b + o, y1), _w(b + o, y2), _w(a + o, y2), Color(col * _cfg.zr_sb_board_k, 1.0))
 		# the fascia's word (the curated sign pool, CityStreetPlan.fit_text; none when no word fits), lit letters on the board
 		var cell: float = _cfg.zr_sb_fascia_bu * _cfg.zr_sb_letter_k / 5.0
 		var face_w: float = a.distance_to(b)
-		var word: String = CityStreetPlan.fit_text(_cfg, int(sh.get("key", 0)), 0, 0, cell, face_w - cell * 2.0)
+		var word: String = CityStreetPlan.fit_text(_cfg, sk, 0, 0, cell, face_w - cell * 2.0)
 		if word != "":
 			var sd: Vector2 = (b - a) / maxf(face_w, 0.001)
 			var u0: float = (face_w - CityStreetPlan.text_width(word, cell)) * 0.5
@@ -585,18 +596,22 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 		var sdir: Vector2 = (b - a).normalized()
 		var bp: Vector2 = b - sdir * _cfg.zr_sb_blade_in_bu
 		var by0: float = y2 + _cfg.zr_sb_blade_gap_bu
-		_quad(lit, _w(bp + n * _cfg.zr_sb_out_bu, by0), _w(bp + n * _cfg.zr_sb_blade_out_bu, by0), _w(bp + n * _cfg.zr_sb_blade_out_bu, by0 + _cfg.zr_sb_blade_h_bu),
-			_w(bp + n * _cfg.zr_sb_out_bu, by0 + _cfg.zr_sb_blade_h_bu), Color(bc, 1.0))
+		if bay % 2 == 1 or int(sh.get("bays", 1)) == 1:
+			_quad(lit, _w(bp + n * _cfg.zr_sb_out_bu, by0), _w(bp + n * _cfg.zr_sb_blade_out_bu, by0), _w(bp + n * _cfg.zr_sb_blade_out_bu, by0 + _cfg.zr_sb_blade_h_bu),
+				_w(bp + n * _cfg.zr_sb_out_bu, by0 + _cfg.zr_sb_blade_h_bu), Color(bc, 1.0))
 		# a pole at the shop's left end out at the kerb (its wires join the next pole's top)
 		var pp: Vector2 = a + n * _cfg.zr_sb_pole_out_bu
 		var pw: Vector2 = sdir * _cfg.zr_sb_pole_w_bu * 0.5
-		_quad(dark, _w(pp - pw, yg), _w(pp + pw, yg), _w(pp + pw, yg + _cfg.zr_sb_pole_h_bu), _w(pp - pw, yg + _cfg.zr_sb_pole_h_bu), _cfg.zr_sb_pole_col)
-		tops.append(_w(pp, yg + _cfg.zr_sb_pole_h_bu))
+		if bay % maxi(_cfg.zr_sb_pole_every, 1) == 0:
+			_quad(dark, _w(pp - pw, yg), _w(pp + pw, yg), _w(pp + pw, yg + _cfg.zr_sb_pole_h_bu), _w(pp - pw, yg + _cfg.zr_sb_pole_h_bu), _cfg.zr_sb_pole_col)
+			tops.append(_w(pp, yg + _cfg.zr_sb_pole_h_bu))
 		# the second sign row: rectangular signs standing out from the wall on floors 1-2, a small neon word each (Solace pool)
 		for r: int in _cfg.zr_sb_row_floors.size():
+			if posmod(sk + r, maxi(_cfg.zr_sb_row_every, 1)) != 0:
+				continue
 			var fl: int = _cfg.zr_sb_row_floors[r]
 			var rw: float = face_w * _cfg.zr_sb_row_w_k
-			var ru: float = (face_w - rw) * (0.2 + 0.6 * float((int(sh.get("key", 0)) + r) % 3) * 0.5)
+			var ru: float = (face_w - rw) * (0.2 + 0.6 * float((sk + r) % 3) * 0.5)
 			var ry0: float = float(sh["base"]) + float(fl) * _cfg.zr_floor_bu + _cfg.zr_sb_row_lift_bu
 			var ry1: float = ry0 + _cfg.zr_sb_row_h_bu
 			var ro: Vector2 = n * _cfg.zr_sb_row_out_bu
@@ -605,7 +620,7 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 			var rcol: Color = _cfg.zr_sb_cols[(int(sh["col"]) + 3 + r) % _cfg.zr_sb_cols.size()]
 			_quad(lit, _w(r0, ry0), _w(r1, ry0), _w(r1, ry1), _w(r0, ry1), Color(rcol * _cfg.zr_sb_row_board_k, 1.0))
 			var rcell: float = _cfg.zr_sb_row_h_bu * _cfg.zr_sb_letter_k / 5.0
-			var rword: String = CityStreetPlan.fit_text(_cfg, int(sh.get("key", 0)), fl, r + 1, rcell, rw - rcell * 2.0)
+			var rword: String = CityStreetPlan.fit_text(_cfg, sk, fl, r + 1, rcell, rw - rcell * 2.0)
 			if rword != "":
 				var ro2: Vector2 = n * (_cfg.zr_sb_row_out_bu + _cfg.zr_link_lift_bu)
 				var ru0: float = ru + (rw - CityStreetPlan.text_width(rword, rcell)) * 0.5
@@ -615,7 +630,7 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 					_quad(lit, _w(a + ro2 + sdir * rc.x, rc.z), _w(a + ro2 + sdir * rc.y, rc.z), _w(a + ro2 + sdir * rc.y, rc.w),
 						_w(a + ro2 + sdir * rc.x, rc.w), rlc)
 		# a lit kiosk / stall on the sidewalk in front of every `zr_sb_kiosk_every`-th shop (by its key): front, top and its pool
-		if _cfg.zr_sb_kiosk_every > 0 and int(sh.get("key", 0)) % _cfg.zr_sb_kiosk_every == 0:
+		if _cfg.zr_sb_kiosk_every > 0 and posmod(sk, _cfg.zr_sb_kiosk_every) == 0:
 			var kc: Vector2 = (a + b) * 0.5 + n * _cfg.zr_sb_kiosk_out_bu
 			var kw: Vector2 = sdir * _cfg.zr_sb_kiosk_w_bu * 0.5
 			var kd: Vector2 = n * _cfg.zr_sb_kiosk_d_bu
@@ -891,6 +906,27 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 	var lowk: float = _cfg.zr_net_section_drop_k * _cfg.zr_net_section_low_k
 	_holed_wall(flat, da, s_dir, length, yl, minf(yl + rh, yu), yu, holes[1], Color(wall * lowk, 1.0))
 	hq.call(floor_l, a, b, wu, w, yl, _cfg.zr_net_section_floor_low)
+	# pass 2 (the plate's lower tier is a lit gallery): a lit walkway strip along the foot of the drop wall, a lit ceiling strip
+	# along the top of the drop (the upper platform's edge seen from below) with lamps at an even pitch, each lamp a light the
+	# lower floor reflects and a pool on the walkway
+	var lw_bu: float = _cfg.zr_net_section_low_walk_bu
+	if lw_bu > 0.0:
+		hq.call(lit, a, b, wu + _cfg.zr_net_section_proud_bu, wu + lw_bu, yl + _cfg.zr_link_lift_bu, _cfg.zr_net_section_low_walk)
+	var ls_bu: float = _cfg.zr_net_section_low_strip_bu
+	if ls_bu > 0.0:
+		var sy: float = yu - ls_bu
+		vq.call(lit, da + to * _cfg.zr_net_section_proud_bu, db + to * _cfg.zr_net_section_proud_bu, sy, yu, _cfg.zr_net_section_low_strip)
+		var lpl: float = maxf(_cfg.zr_net_section_low_lamp_pitch_bu, 0.5)
+		var lnl: int = maxi(1, int(length / lpl))
+		for k in lnl:
+			var lc: Vector2 = da + s_dir * ((float(k) + 0.5) * lpl) + to * (_cfg.zr_net_section_proud_bu * 2.0)
+			vq.call(lit, lc - s_dir * lz, lc + s_dir * lz, sy - lz * 0.6, sy + lz * 0.2, lamp)
+			var hl2: float = lz * _cfg.zr_net_section_halo_k
+			vq.call(pools, lc - s_dir * hl2 + to * 0.05, lc + s_dir * hl2 + to * 0.05, sy - hl2 * 0.7, sy + hl2 * 0.5, lamp)
+			src_l.append(Vector4(lc.x, lc.y, lz * 2.0, 1.0))
+			var wp: Vector2 = lc + to * (lw_bu * 0.5)
+			_quad(pools, _w(wp - s_dir * pr - to * pr, yl + _cfg.zr_link_lift_bu * 2.0), _w(wp + s_dir * pr - to * pr, yl + _cfg.zr_link_lift_bu * 2.0),
+				_w(wp + s_dir * pr + to * pr, yl + _cfg.zr_link_lift_bu * 2.0), _w(wp - s_dir * pr + to * pr, yl + _cfg.zr_link_lift_bu * 2.0), _cfg.zr_net_section_tpool)
 	# the stairs down from the platform edge to the lower tier at one point (the plate's), lit rails, a lamp pool at their foot
 	var st_t: float = length * _cfg.zr_net_section_stair_at
 	var rise: float = yu - yl

@@ -13680,3 +13680,38 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   city (`CampaignRules.city_seed_for(7)`), so the buildings around the run differ.
 - Open questions for the designer: (a) Should Campaign B's city be the campaign's own city seed, like the A campaign?
   (b) Should every street stage near one HQ, or near its own site? Meridian is the only HQ the slope gate accepts (B-103 NOTES).
+
+## Netrun plate pass 2 (art-pass branch art/netrun-plate-pass2, 2026-11-16)
+Designer decisions applied (binding): any street can be a netrun street; tall buildings run off the top of the frame with no
+cut and no fade, the camera only keeps every room node in frame; RC4 rooms on the bottom storeys of towers.
+- **Band fade off** (`CityConfig.zr_net_band_fade_depth_bu` 0): the netrun look holds `band_fade` at zero
+  (`CityNetrunPlate.building_uniforms`, pure). Test: `test_the_netrun_view_holds_no_band_fade`.
+- **Frame fit** (`BStreetStage.fit_run_pose` / `fit_cam`, pure): the plate camera keeps its pitch, lens and yaw; only the target
+  (slid in the image plane) and the distance (1.0 .. `zr_net_fit_dist_max_k` x the plate's, `zr_net_fit_dist_step_k` steps) move,
+  the least change that holds every room's box and hit rect inside the safe rect less `zr_net_fit_margin_k`; the section is
+  taken again from the fitted camera and the rooms re-placed (`zr_net_fit_passes`). A room set already in the plate frame keeps
+  the plate framing. The fit uses `CityIsoCamera.project`; the plate camera has no lens shift, so it equals the screen's
+  Camera3D (OPEN_ART_ITEMS #3, the lens-shift mismatch, does not apply; the test cross-checks the two). Test:
+  `tests/unit/test_netrun_frame_fit.gd` (seeds 1-8, landing / mid step / underground).
+- **Shop band density**: each frontage face split into bays about `zr_sb_bay_bu` wide (`shop_fronts` keeps the building key,
+  adds bay / bays / sign_key); brighter windows (`zr_sb_window_k`, `zr_sb_window_white`, `zr_sb_gain`), more spill and wet-road
+  reflection. A frontage lot with no building (not a street) gets a low shop pavilion with its own storefront
+  (`zr_sb_infill*`, `CityNetrunPlate.infill_key` / `infill_poly`), so the band runs unbroken as on the plate.
+- **Lower tier as a lit gallery**: warm openings at every pitch along the drop wall (`zr_net_section_open_every` 1, dim so the
+  rooms stay the brightest, distinct nodes), a lit walkway strip and a lit ceiling strip with lamps (`zr_net_section_low_*`;
+  the lamps light the lower floor's reflections).
+- **Seed 11's green / teal cast**: taken back on the final picture: the city's 2D finish gets `green_tame` (city_finish), held
+  by CityNetrunPlate at `zr_net_green_tame` in the netrun look (green over the mean of red and blue, in the darks and mids;
+  bright neon keeps its green). The source was not pinned down: the green ground patches behind seed 11's frontage do not
+  react to the post's exposure, spill, bloom, wet reflection, haze or fog, nor to hiding the neon mesh, the shop band, the
+  roof props, the section, the lanes or the pocket / Solace parks (probes in the pass log). Open item for art: find the layer
+  and fix it at the source, then drop the tame.
+- **Slot rooms as distinct nodes (RC4b: underground about half the rooms, rows on adjacent lots, tier 0 / tier 1 stacked on one
+  lot)**: a section slot's hit rect and anchor are its open front in the wall plane (mid-height left / right, top / bottom
+  middles: `BStreetStage._front_cross`), not its whole box, whose depth into the wall and leaning edges reached over the
+  neighbour's. The frame-fit test asserts no two slot rooms' hit rects overlap (seeds 1-8: 21 stacked pairs checked).
+- **Value band**: `zr_net_exposure` 1.35 -> 1.12 (the fade gone and the brighter band and gallery lifted the median).
+- Open questions for the designer: (a) the fit may widen the frame up to `zr_net_fit_dist_max_k` x the plate's when a run's
+  rooms spread wide or high; past that the rooms are centred and may touch the margin. Is a wider-than-plate frame acceptable,
+  or should such runs be refused by build's frame rule? (b) `zr_net_win_top_fade` (fewer lit windows high up) is kept for the
+  value band; say if "no fade" covers it too.
