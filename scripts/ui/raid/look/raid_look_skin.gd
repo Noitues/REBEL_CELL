@@ -30,6 +30,12 @@ var strip_look: RaidStripLook = null
 var crew_look: RaidCrewLook = null
 var board_look: RaidBoardLook = null
 var facts_look: RaidFactsLook = null
+## Art lane B batch 4 (A-159 a): the route's stop marks over the raid city, laid under the view's panels.
+var stop_layer: RaidStopMarksLayer = null
+## Art lane B batch 4 (A-159 b): crew id -> RaidCrewStates state of the moment shown ({} = no routed raid).
+var crew_states: Dictionary = {}
+## The stop marks' last state (a rebuild that changes nothing lands no stamp again).
+var _stop_sig: String = ""
 var _dirty: bool = false
 
 
@@ -54,6 +60,7 @@ func dress() -> void:
 	_dress_crew(st)
 	if view.step() == BRaidView.STEP_AFTER:
 		_dress_facts()
+	_dress_stops()
 	if pencil_host == null:
 		pencil_host = Control.new()
 		pencil_host.name = PENCIL_NAME
@@ -78,6 +85,7 @@ func mark_dirty() -> void:
 	_dirty = true
 	if board_look != null and is_instance_valid(board_look):
 		board_look.queue_redraw()
+	layout_stops()
 
 
 ## Lays the pencil if something asked for it (the view calls this once a frame; tests call it directly).
@@ -145,6 +153,187 @@ func _dress_crew(st: BRaidState) -> void:
 	crew_look.gear_pressed.connect(view.hold_gear)  # the gear tags are a hold seam (S8e)
 	crew_look.show_roster(RaidLookMarks.roster(view.gs.c.crew, st,
 		view.gs.RK, look, sites, view.crew_ids()))
+	crew_states = crew_states_now()
+	var a: Dictionary = view.gs.c.after if view.step() == BRaidView.STEP_AFTER else {}
+	var ups: Dictionary = {}
+	for o in view.gs.c.crew:
+		var op: BOperativeState = o
+		var up: int = RaidCrewStates.levels_up(a, op.cs)
+		if up > 0:
+			ups[op.id] = up
+	var salvage: Array[Dictionary] = []
+	for x in RaidCrewStates.salvage(a, view.gs.c.crew):
+		x["glyph"] = RaidLookMarks.weapon_glyph(look, view.gs.RK, String(x["k"]))
+		x["abbr"] = RaidLookMarks.weapon_abbr(view.gs.RK, String(x["k"]))
+		salvage.append(x)
+	crew_look.show_states(crew_states, ups, salvage)
+
+
+## Crew id -> RaidCrewStates state of the moment shown, from the rules' roster of the stop (roster_of) while a
+## stationed raid runs, and from the aftermath record on the result; {} for a raid without stations.
+func crew_states_now() -> Dictionary:
+	var c: BCampaignState = view.gs.c
+	if not (c.rctx.get("route") is Dictionary) or not view.gs.raid.stn_active():
+		return {}
+	var where: Dictionary = view.gs.raid.roster_of().get("where", {})
+	var fell: Array = c.rctx.get("fell", []) if c.rctx.get("fell") is Array else []
+	if view.step() == BRaidView.STEP_AFTER and not c.after.is_empty():
+		var crew: Array = []
+		for o in c.crew:
+			var op: BOperativeState = o
+			crew.append({"id": op.id, "cs": op.cs, "station": c.station_of(op.id)})
+		var away: Variant = c.rctx.get("awayCs")
+		return RaidCrewStates.after(c.after, crew, String(away) if away != null else "", where, fell)
+	var ids: Array = c.crew.map(func(o: BOperativeState) -> int: return o.id)
+	return RaidCrewStates.during(ids, where, fell)
+
+
+# ---------------------------------------------------------------- stop marks (art lane B batch 4, A-159 a)
+
+func _dress_stops() -> void:
+	stop_layer = RaidStopMarksLayer.new()
+	var corp: StringName = view.raid_corp()
+	stop_layer.corp_ink = Palette.corp_color(corp) if corp != &"" else Palette.CORP_SOLACE
+	view.add_child(stop_layer)
+	if view.board != null and is_instance_valid(view.board) and view.board.get_parent() == view:
+		view.move_child(stop_layer, view.board.get_index() + 1)  # over the city and the board, under the panels
+	layout_stops()
+	var sig: String = view.step()
+	var stamped: bool = false
+	for s in stop_layer.stops:
+		sig += "|%s:%s" % [String(s["id"]), String(s["state"])]
+		stamped = stamped or RaidStopMarks.label(s) in [RaidStopMarks.FELL, RaidStopMarks.HELD]
+	if stamped and sig != _stop_sig:
+		stop_layer.land_in()
+	_stop_sig = sig
+
+
+## Lays the stop marks for the camera and board now (Call Down from `dress` and `mark_dirty`, after the view's
+## `_place`): the raid camera is the one the view seats (BRaidStage.camera on the board's rect), so the marks sit on
+## the city picture exactly.
+func layout_stops() -> void:
+	if stop_layer == null or not is_instance_valid(stop_layer) or view.board == null or not is_instance_valid(view.board):
+		return
+	var br := Rect2(view.board.position, view.board.size)
+	stop_layer.position = Vector2.ZERO
+	stop_layer.size = view.size
+	stop_layer.board = br
+	stop_layer.stops = []
+	stop_layer.legs = []
+	stop_layer.falls = []
+	var c: BCampaignState = view.gs.c
+	var b: Dictionary = view.gs.raid.route_banner()
+	if b.is_empty() or br.size.x < 2.0 or br.size.y < 2.0 or view.board.rs == null:
+		stop_layer.queue_redraw()
+		return
+	var sp: String = view.step()
+	var a: Dictionary = c.after if sp == BRaidView.STEP_AFTER else {}
+	var st: Array[Dictionary] = RaidStopMarks.stops(b, sp, RaidLookMarks.held(a) if not a.is_empty() else false, RaidStopMarks.lost_of(a))
+	var cfg: CityConfig = CityView3D.CONFIG
+	var cam: CityIsoCamera = BRaidStage.camera(cfg, view.board.rs.grid, br.size, view.target_lot(), view.route_lots())
+	var city: CityView3D = view.get_node_or_null("RaidCity") as CityView3D
+	var ground: Callable = city.model.ground_at if city != null and city.model != null else Callable()
+	var bpp: float = cam.ortho / maxf(br.size.x, 1.0)
+	var lift: float = cfg.zr_mm_lift_bu + cfg.zr_mm_stop_float_bu + cfg.zr_mm_over_lift_bu
+	var cells: Array = []
+	for s in st:
+		var cell: Rect2i = stop_cell(String(s["id"]), int(s["i"]) == int(b.get("stop", 1)) - 1)
+		cells.append(cell)
+		var m: Dictionary = {}
+		if cell.has_area():
+			m = RaidStopMarks.project_stop(cfg, cam, cell, ground, lift, bpp, String(s["role"]), String(s["state"]), -br.position)
+		var p: Vector2 = m.get("c", Vector2.INF)
+		var cl: Dictionary = RaidStopMarks.clamp_in(p, br, look.stop_edge_inset)
+		s.merge({"c": p, "parts": m.get("parts", [] as Array[PackedVector2Array]), "r_px": float(m.get("r_px", 0.0)), "on": not bool(cl["moved"]),
+			"anchor": p if not bool(cl["moved"]) else Vector2(cl["p"])})
+	for lg in RaidStopMarks.legs(st):
+		var ca: Rect2i = cells[int(lg["from"])]
+		var cb: Rect2i = cells[int(lg["to"])]
+		if not ca.has_area() or not cb.has_area():
+			continue
+		var lots: PackedVector2Array = _leg_lots(String(st[int(lg["from"])]["id"]), String(st[int(lg["to"])]["id"]), ca, cb)
+		stop_layer.legs.append({"pts": RaidStopMarks.project_lots(cfg, cam, lots, ground, lift, -br.position), "off": bool(lg["off"])})
+	stop_layer.stops = st
+	if sp != BRaidView.STEP_AFTER and b.get("carry") is Dictionary:
+		var from: String = String((b["carry"] as Dictionary).get("from", ""))
+		var fi: int = st.find_custom(func(s: Dictionary) -> bool: return String(s["id"]) == from)
+		var hi: int = st.find_custom(func(s: Dictionary) -> bool: return bool(s["hq"]))
+		if fi >= 0 and hi >= 0:
+			var ids: Array = crew_states.keys()
+			IdSort.sort_ids(ids)
+			for id in ids:
+				var op: BOperativeState = c.op(int(id))
+				if op != null and String(crew_states[id]) == RaidCrewStates.FELL_BACK and c.station_of(op.id) == from:
+					stop_layer.falls.append({"from": st[fi]["anchor"], "to": st[hi]["anchor"], "cs": op.cs})
+	stop_layer.queue_redraw()
+
+
+## The building of stop `id` on the raid city (lots): its real building on the campaign's city map; without one
+## (golden mode) the station's lot on the city plan (BRaidStage.station_lot, as the raid's own target), the stop
+## being fought at the board's target lot; an empty rect when the plan has no place for it.
+func stop_cell(id: String, current: bool) -> Rect2i:
+	var c: BCampaignState = view.gs.c
+	var m: BCityMap = view.gs.city
+	if m != null:
+		var p: Dictionary = m.place_at(0, m.our_row) if id == RaidRoute.HQ else m.site_place(id)
+		if not p.is_empty():
+			return p["cell"]
+	var lot: Vector2 = view.target_lot() if current else stop_lot(id)
+	if lot == Vector2.INF:
+		return Rect2i()
+	var n: int = maxi(1, look.stop_cell_lots)
+	return Rect2i(Vector2i(lot.round()) - Vector2i(n / 2, n / 2), Vector2i(n, n))
+
+
+## The city-plan lot of stop `id` (BRaidStage.station_lot from our HQ's lot to the corp HQ's lot); INF when the plan
+## has no such territory or the campaign no such site.
+func stop_lot(id: String) -> Vector2:
+	var c: BCampaignState = view.gs.c
+	var at: Array = RaidStopMarks.station(c, id)
+	var city: CityView3D = view.get_node_or_null("RaidCity") as CityView3D
+	var plan: CityPlan = CityPlan.for_seed(city.city_seed if city != null else CityPlan.current_seed())
+	var corp_id := StringName(c.corp.to_lower())
+	if at.is_empty() or plan == null or not plan.has_territory(NeonCity.FIST_TERRITORY) or not plan.has_territory(corp_id):
+		return Vector2.INF
+	var half := Vector2.ONE * NeonCity.HQ_LOTS * 0.5
+	return BRaidStage.station_lot(plan.hq_of(NeonCity.FIST_TERRITORY) + half, plan.hq_of(corp_id) + half, BCampaignSession.TIERS + 1, c.n_ch, c.our_row,
+		float(at[0]), float(at[1]))
+
+
+## The lots a route leg walks: the real street walk on the campaign's city map, else straight from stop to stop.
+func _leg_lots(a: String, b: String, ca: Rect2i, cb: Rect2i) -> PackedVector2Array:
+	var m: BCityMap = view.gs.city
+	if m != null:
+		var sa: Array = RaidStopMarks.station(view.gs.c, a)
+		var sb: Array = RaidStopMarks.station(view.gs.c, b)
+		if not sa.is_empty() and not sb.is_empty():
+			var walk: PackedVector2Array = m.route_polyline([sa, sb])
+			if walk.size() > 1:
+				return walk
+	return PackedVector2Array([Vector2(ca.position) + Vector2(ca.size) * 0.5, Vector2(cb.position) + Vector2(cb.size) * 0.5])
+
+
+## Seam for build's stickers (A-159, agreed name): where stop `i` of the route (route_banner's `stops` order) is on
+## screen, in BRaidView-local px (BRaidMoments shares that space): its ring's centre on the raid city, or the board's
+## edge when the stop lies off the board; Vector2.INF when there is no stop `i` (no routed raid, or out of range).
+func stop_screen_pos(i: int) -> Vector2:
+	if stop_layer == null or not is_instance_valid(stop_layer):
+		return Vector2.INF
+	var p: Vector2 = stop_layer.anchor(i)
+	return p + stop_layer.position if p != Vector2.INF else p
+
+
+## Seam for build's stickers (A-159, agreed name): the CREW sticker of the operative with crew id `id`
+## (BOperativeState.id), in BRaidView-local px; an empty Rect2 when the roster does not show it.
+func crew_rect(id: int) -> Rect2:
+	if crew_look == null or not is_instance_valid(crew_look) or not crew_look.is_inside_tree():
+		return Rect2()
+	var i: int = crew_look.index_of(id)
+	if i < 0:
+		return Rect2()
+	var r: Rect2 = crew_look.sticker_rect(i)
+	var to_view: Transform2D = view.get_global_transform().affine_inverse() * crew_look.get_global_transform()
+	return to_view * r
 
 
 func _dress_facts() -> void:
@@ -234,10 +423,15 @@ func _lay_roster() -> void:
 		var e: Dictionary = crew_look.roster[i]
 		var foot: Vector2 = _at(crew_look, crew_look.foot_of(i))
 		var cs: String = String(e["cs"])
+		var chip: bool = crew_states.has(int(e["id"]))
+		if chip:
+			foot += Vector2(crew_look.state_chip_size(i).x * 0.5 + look.tally_cross_px * 2.5, 0.0)  # beside the state chip
 		if int(tl.get(cs, 0)) > 0:
 			var r: float = look.tally_cross_px
 			pen.cross("tally_x_%s" % cs, Rect2(foot - Vector2(r * 2.0, r), Vector2(r, r) * 2.0), GreasePencilMark.Ink.PLAN, 0.0, SEED_TICK + i)
 			pen.word("tally_%s" % cs, str(int(tl[cs])), foot + Vector2(r * 1.6, 0.0), look.pencil_step, GreasePencilMark.Ink.PLAN)
+		elif chip:
+			continue  # the state chip says where it is (HERE / HELPS / AT HQ / OFF / FELL BACK / DEFENDS)
 		elif String(e["state"]) == RaidLookMarks.PLACED:
 			pen.stroke("tick_%s" % cs, [_tick(foot)], GreasePencilMark.Ink.PLAN, PencilSet.AUTO, 0.0, false, SEED_TICK + i)
 		elif String(e["state"]) == RaidLookMarks.AWAY and String(e["site"]) != "":
