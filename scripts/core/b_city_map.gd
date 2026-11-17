@@ -227,10 +227,47 @@ func _building_near(aim: Vector2, reach: int, skip: Dictionary) -> Dictionary:
 			var d: Vector2i = _door_of(r, c, 1)
 			if not _is_street(d):
 				continue
+			if cfg.site_on_straight_run and not fronts_run(r, cfg.site_run_layers):
+				continue
 			if s < best_s or (s == best_s and (r.position.y < (best["lot"] as Vector2i).y or (r.position.y == (best["lot"] as Vector2i).y and r.position.x < (best["lot"] as Vector2i).x))):
 				best_s = s
 				best = {"lot": r.position, "cell": r, "pos": c, "door": d, "bid": "%d:%d" % [r.position.x, r.position.y], "cell_idx": k}
 	return best
+
+
+## RC4 (`site_on_straight_run`): true when building cell `r` stands beside a straight main-network street long enough
+## for a `layers`-layer netrun walk (layers x room_pitch_lots + 1 lots) that ends at it: a street lot sharing an edge with
+## `r`, along that edge's axis, with at least i straight street lots behind it and walk - 1 - i ahead, for an index i of
+## the last layer's step window (BStreetRun.end_slot's), either way along the street.
+func fronts_run(r: Rect2i, layers: int) -> bool:
+	var need: int = ceili(float(layers) * cfg.room_pitch_lots) + 1
+	var t: float = (float(layers) - 0.5) / float(maxi(layers, 1)) * float(need - 1)
+	var lo: int = maxi(0, ceili(t - BStreetRun.step_reach(self) - 0.0001))
+	for j in range(r.position.y - 1, r.end.y + 1):
+		for i in range(r.position.x - 1, r.end.x + 1):
+			var l := Vector2i(i, j)
+			if r.has_point(l) or not _is_street(l):
+				continue
+			var axes: Array[Vector2i] = []
+			if j >= r.position.y and j < r.end.y:
+				axes.append(Vector2i(0, 1))
+			if i >= r.position.x and i < r.end.x:
+				axes.append(Vector2i(1, 0))
+			for ax in axes:
+				var back: int = 0
+				var q: Vector2i = l - ax
+				while _is_street(q) and back < need:
+					back += 1
+					q -= ax
+				var ahead: int = 0
+				q = l + ax
+				while _is_street(q) and ahead < need:
+					ahead += 1
+					q += ax
+				for at in range(lo, need):
+					if (back >= at and ahead >= need - 1 - at) or (ahead >= at and back >= need - 1 - at):
+						return true
+	return false
 
 
 ## The street lot of the main network on the rings round `r` (out to `reach` lots) nearest `toward`, ties by lot (j,
@@ -776,7 +813,7 @@ func _spans(s: StreetState, recs: Dictionary) -> Array:
 				if bool(r["underground"]):
 					below = maxf(below, float(r["depth_bu"]))
 				elif bool(r["building"]):
-					above = maxf(above, float(r["height_bu"]))
+					above = maxf(above, float(r.get("frame_bu", r["height_bu"])))
 		out.append({"layers": w, "above": above, "below": below, "span": above + below})
 	return out
 

@@ -148,16 +148,13 @@ func test_the_pick_prefers_the_built_frontage() -> void:
 			var place: Dictionary = m.site_place(id)
 			var own_k: int = int(place.get("cell_idx", -1)) if String(place["kind"]) == BCityMap.KIND_SITE else -1
 			var need: int = ceili(float(D) * ccfg.room_pitch_lots) + 1
-			var cands: Array = BStreetRun._candidates(m, place["door"], need, int(run["reach"]), own_k)
-			var synth: Array = []
-			for l in D:
-				var row: Array = []
-				for r in BCityMap.ROOM_ROWS:
-					row.append([l * 10 + r, r])
-				synth.append(row)
+			var own: Dictionary = BStreetRun.own_of(m, place)
+			var cands: Array = BStreetRun._candidates(m, place["door"], need, int(run["reach"]), own_k, own, D)
+			var synth: Array = BStreetRun.synth_web(D, ccfg.run_end_at_site)
 			var best_seat: int = -1
 			for cd in cands:
-				if int(cd["bld"]) <= best_seat:
+				# RC4: inside the end constraint (the same end class as the pick's) RC3's preference holds
+				if int(cd["bld"]) <= best_seat or int(cd["end_cls"]) != int(run["end_cls"]):
 					continue
 				var got: Dictionary = BStreetRun.place_rooms(m, BStreetRun.describe(m, cd, own_k), synth, false)
 				if int(got["widened"]) == 0 and int(got["street"]) == 0:
@@ -173,7 +170,12 @@ func test_the_pick_prefers_the_built_frontage() -> void:
 				var k: int = BStreetRun._usable(m, cl - perp * int(run["frontage_side"]), own_k)
 				if k >= 0:
 					other[k] = true
-			assert_lte(other.size(), _bld(run), "seed %d %s: the frontage side has the more drawn buildings" % [seed, id])
+			# RC4: the frontage side follows the site: the other side wins on buildings only when its end is as good
+			var cells_t: Array[Vector2i] = []
+			cells_t.assign(cells)
+			var o_end: Dictionary = BStreetRun.end_slot(m, cells_t, int(run["walk_n"]), dir, -int(run["frontage_side"]), own, D)
+			if int(o_end.get("cls", BStreetRun.END_NONE)) <= int(run["end_cls"]):
+				assert_lte(other.size(), _bld(run), "seed %d %s: the frontage side has the more drawn buildings" % [seed, id])
 
 
 ## Storeys and underground kinds follow the run (and nothing else); a map built apart lays the same run and rooms; another
@@ -198,9 +200,15 @@ func test_storey_and_under_kind_follow_the_run() -> void:
 				var f: Dictionary = sr["frontage"][i]
 				match String(room["place"]):
 					BStreetRun.PLACE_FRONTAGE:
-						assert_true(bool(f["drawn"]), "a frontage room is on a drawn frontage building")
 						assert_eq(room["lot"], f["lot"])
-						assert_eq(int(room["storey"]), BStreetRun.storey_of(m, int(r["layer"]), st.layers.size(), int(f["floors"])), "storey from the layer")
+						if r.has("hq"):  # RC4: the HQ netrun's last room is the Solace HQ (the landmark art draws; not a city cell)
+							assert_lte(BStreetRun.cell_gap_cheb(Rect2i(room["lot"], Vector2i.ONE), m.corp_rect), ccfg.run_end_hq_lots, "the HQ room faces the HQ's grounds")
+							assert_eq(r["cell"], m.corp_rect, "the HQ room is the HQ")
+							assert_eq(int(room["storey"]), 0)
+							continue
+						assert_true(bool(f["drawn"]), "a frontage room is on a drawn frontage building")
+						var fk: int = m.cell_index_at(f["lot"])
+						assert_eq(int(room["storey"]), BStreetRun.storey_of(m, int(r["layer"]), st.layers.size(), int(f["floors"]), BStreetRun.is_tall(m, fk)), "storey from the layer")
 						assert_between(int(room["storey"]), 0, mini(int(f["floors"]) - 1, ccfg.storey_max))
 						assert_eq(int(room["tier"]), BStreetRun.TIER_NONE)
 					BStreetRun.PLACE_UNDERGROUND:
@@ -305,6 +313,8 @@ func test_storey_is_below_the_top_floor() -> void:
 				if String(room["place"]) != BStreetRun.PLACE_FRONTAGE:
 					continue
 				var f: Dictionary = _front_of(sr, room["lot"])
+				if _map(seed).rooms(id, st)[int(room["node"])].has("hq"):
+					continue  # RC4: the HQ netrun's last room is the Solace HQ itself (storey 0, no city cell)
 				assert_lt(int(room["storey"]), int(f["floors"]), "seed %d %s node %d: storey under the building's floors" % [seed, id, int(room["node"])])
 				assert_lte(float(int(room["storey"])) * ccfg.storey_bu, float(f["top_bu"]) + 0.001, "the storey's floor is under the roof")
 				rooms += 1
