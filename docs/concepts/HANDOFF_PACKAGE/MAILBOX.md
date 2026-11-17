@@ -1921,3 +1921,16 @@ stickers, not cards. Rework as a **hacker-punk sticker book** the cell picks rew
 - ELITE first, then ROUTER / TERMINAL / RACK in the same book.
 - Judged blind vs 8.5 with Holo Fan C2 and the current screen alongside; plateau rule holds (stall -> branch, not polish).
 Supersedes the A-163 reward pick. Concept: D:/rc_tmp/critic/alts/reward/alt_D*.png.
+
+### A-168 · 2026-11-17 · Designer rulings: netrun street = B over the dim real street; reward book = composition notebook · LOG
+Relayed by build (2026-11-17).
+1. **Netrun street:** B "Lifted survey" drawn over the dimmed REAL 3D netrun street (what he meant all along; B2's
+   blueprint wireframe missed it). The street stays fully there (signage, storefronts, details), only dimmed; room
+   nodes pop out lit and crisp as the traversal map; B's survey info on top (walked route, next / ahead / cut off,
+   vault target, hover card with ONWARD, hovered-room polaroid) plus B2's route key, layer highlight and orientation
+   line. Not a chart: no spreadsheet grid over facades, minimal frames. Neutral pencil labels (no "BANK IT HERE?" /
+   "OR THIS"). **Item 14 settled: towers stay, dimmed.** Judge history: B 8.5 / 8.0, B2 7.5, A 8.0 / 7.0, current 3.0 /
+   3.5. Concept: D:/rc_tmp/critic/alts/netrun_street/alt_B3.png, judged blind vs B and current.
+2. **Reward:** the sticker book (D 8.0 vs C2 7.0, current 4.5) becomes a black-and-white marbled composition
+   notebook; handwriting, doodles and hand-drawn marks in place of typeset text where possible, with sticker names,
+   costs and rules legible at a glance. Folded into D2 (elite / router / terminal / rack), judged the same way.
