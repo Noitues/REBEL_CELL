@@ -596,6 +596,7 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 func _build_brief(v: VBoxContainer) -> void:
 	var rc: Dictionary = gs.c.rctx
 	_head(v, String(rc.get("name", "")))
+	_route_banner_line(v)
 	_head(v, tr("DEFENSE SLOTS"), TEAL)
 	for sl in rc.get("slots", []):
 		v.add_child(make_label("%s  %s  L%d" % [String(sl["id"]), String(sl["kind"]), int(sl.get("lv", 1))], UiTheme.font_px(UiTheme.CAPTION), INK))
@@ -636,6 +637,16 @@ func _build_brief(v: VBoxContainer) -> void:
 	v.add_child(spin)
 
 
+## v47: the route's stop banner (BWords.route_banner), when the raid has a route.
+func _route_banner_line(v: VBoxContainer) -> void:
+	var t: String = BWords.route_banner(gs.raid.route_banner())
+	if t != "":
+		var l: Label = make_label(t, UiTheme.font_px(UiTheme.CAPTION), PUNK)
+		l.name = "RouteBanner"
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD
+		v.add_child(l)
+
+
 func _where_word(kind: String) -> String:
 	match kind:
 		BCampaignRaid.KIND_SITE: return tr("holds the site")
@@ -651,6 +662,7 @@ func _where_word(kind: String) -> String:
 
 func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 	var k: RaidContent = gs.RK
+	_route_banner_line(v)
 	if s.d.get("result") != null:
 		_head(v, tr("THE RAID IS OVER"))
 		return

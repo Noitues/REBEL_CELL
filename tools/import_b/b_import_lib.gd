@@ -123,7 +123,7 @@ const FILE_KEYS: Dictionary = {
 	"street_gen": ["note", "levers", "node_labels", "room_labels", "story_labels", "places_mid", "arch_pool_tier1",
 		"arch_pool_tier2plus", "counter_wheels", "asset_keys", "asset_cap", "implant_exclusive", "card_rarity_weights", "implant_rarity_weights", "offer_rules", "samples"],
 	"campaign": ["note", "corps", "city", "heat", "heat_thresholds", "raid_schedule", "recruit", "prices", "relics",
-		"starter_weapon_bias", "stations", "crew_roll", "raid_side", "flow_code", "merge_anytime"],
+		"starter_weapon_bias", "stations", "crew_roll", "raid_side", "flow_code", "merge_anytime", "raid_routes"],
 	"classes": ["note", "levels", "classes", "talents_file"],
 	"talents": ["note", "talents", "xp_levers"],
 	"traits": ["note", "traits", "synergies", "class_signature", "pair_synergies"],

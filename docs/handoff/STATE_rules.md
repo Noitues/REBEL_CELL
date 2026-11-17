@@ -1,3 +1,55 @@
+# STATE — rules (Campaign B port, slice SY6b: sync to prototype v47, then v48, v49) — 2026-11-16
+
+| | |
+|---|---|
+| Session | SY6b fix-rules agent, Opus (previous: SY6) |
+| Branch / commit | port-b/sy6 (not pushed); v47 commit after a5b85a69 (merge of port-campaign-b 2325bef2) |
+| Reason | HANDOFF at the context limit after the v47 commit: v48, v49 and the one precommit not started |
+
+## Goal
+Brief `D:/rc_tmp/port_b/briefs/SY6b_v47_v48.md` (procedure: `SY6_sync_v46_v47.md`), change lists `SY7_v47_change_list.md`,
+`SY6_v48_change_list.md`, and the coordinator's add-on `SY6_v49_change_list.md` (lever default hqRaidCapPct 60 -> 20; after
+v48, before the precommit).
+
+## Done (SY6b)
+- Step 0: merge of port-campaign-b 2325bef2 (a5b85a69; DECISIONS kept both; no strings conflict; hook green, 104 tests).
+- v47 (commit "SY6b v47"): merge of game-v2 9b608a64, page `v47-2`; selection = the port's + 4 route goldens + dock-purge-4
+  `levers {routeRule 0}`; export tools carry lever overrides (startRun 3rd arg, golden `levers`; hook_proof.js and
+  raid_fixture.js pass them) and the multi-stop driver (setupStop); the after digest gains `route_fell` / `route_stops`.
+  Campaigns re-recorded (3098 / 4803 / 2927 moves; seed 4 still stuck on the map, lost: the v48 bot fixes it); export twice
+  byte-identical; hook proof 106 files / 14824 steps 0 diffs; replay 106 / 14824 0 mismatches; import twice identical,
+  check_import PASS (860 levers). Every fixture exporter re-run + new `route_fixture.js` (20 begins, 15 transitions, 15
+  later stops -> tests/fixtures/b_raid/routes.json).
+- Rules: `RaidRoute` (new), BCampaignRaid (route_on, route_stops, _set_route, route_next, _route_fall_check, later_stop,
+  route_hq, route_banner, _settle_cash / _settle_crew, stn_fallback, rec.fell / rec.stops), RaidSiteBuilder (target
+  override, small_tier incl. Heat 100, levers / hq_hit_raw with the campaign's routeRule, supUsed), save VERSION 6
+  (route_rule + route), BCityConfigData.route_pass_lots (4; schema check), BWords.route_banner + evac `later_stop`, raid view
+  banner (`RouteBanner` label). IdSort fix x3 in b_campaign_merge.gd (coordinator FYI).
+- Tests green alone (one Godot): test_raid_route (new, fast, 9 tests ~40 s), test_raid_golden (40 goldens, later stops
+  replayed), test_raid_site_builder (15 fixtures), test_campaign_golden, test_b_campaign_mouse (4 later stops by mouse),
+  test_b_campaign_save, test_b_raid_flow (raids re-pointed: seed 2 briefing 3 / 2), test_raid_locker,
+  test_b_campaign_raid_rules (v46 rules: routeRule 0 in before_each), test_import_b (572 / 860), test_raid_sy5c_parity (the
+  seed-3 SENTRY pair is gone from the v47 goldens: the test now searches and is PENDING when none), test_raid_armory,
+  test_city_merge, test_raid_plan, test_raid_brief_api, test_raid_dock(_sup), test_raid_slots.
+
+## Next
+1. v48: `git merge 3a873d2a6` (brings 981876d9 / balance commits: not port scope, only tools/proto_web/balance), page build
+   `v48-2`; importer: `enrage.then_once_the_caps_lift` replaces `then_per_extra_turn_once_the_caps_lift`
+   (`tools/import_b/b_import_lib.gd` ~line 831) and `sequence_check.json` key `enrage_turn_by_turn` (allow-list ~line 145);
+   port test of the 6 plans x 40 turns incl. the n = 21 jump (TakeoverPlan / enrage rows); re-record the campaigns with
+   `D:/rc_tmp/port_b/sy6/export47.sh` (record, export twice, hook proof vs `git show 3a873d2a6:tools/proto_web/campaign_auto.html`,
+   replay), then `fixtures47.sh`; seed 4 should win: rename `03_seed4_lost.json` and update FILES in test_campaign_golden,
+   test_b_campaign_save, find_raid / test_b_raid_flow indexes if they shift (probe: `D:/rc_tmp/port_b/sy6/find_raid.js`).
+2. v49: merge export d803b83bd (hqRaidCapPct 60 -> 20), re-import, re-record the campaigns if they change, fixtures again.
+3. The ONE `JOBS=2 bash tools/precommit.sh --base port-campaign-b` (log D:/rc_tmp/port_b/sy6/precommit_full.log, cap 3000 s).
+
+## Notes
+- Machine: a stray `python -` filler slipped once in SY6b (own task stopped; a python.exe PID 11720 may remain: not killed,
+  not certain it is ours).
+- Follow-ups: art draws the stop banner / route line (B-107); the map's dotted route line with THEN / END not ported.
+
+---
+
 # STATE — rules (Campaign B port, slice SY6: sync to prototype v46 / v47 / v48) — 2026-11-16
 
 | | |

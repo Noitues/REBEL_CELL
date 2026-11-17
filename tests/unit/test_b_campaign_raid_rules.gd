@@ -5,6 +5,18 @@ extends GutTest
 ## (plus one with PACK RAT), caps the HQ damage, offers relics once, sends an operative whose site fell back to HQ, and
 ## HQ integrity 0 loses the campaign. Numbers come from the levers, never from the test.
 
+## SY6b: these are the v46 site-raid rules, i.e. routeRule 0 (v47 routes: test_raid_route); the lever is restored after.
+var _route_rule: int = 1
+
+
+func before_each() -> void:
+	_route_rule = TakeoverContent.shared().lv("routeRule")
+	TakeoverContent.shared().levers["routeRule"] = 0
+
+
+func after_each() -> void:
+	TakeoverContent.shared().levers["routeRule"] = _route_rule
+
 
 func _started() -> BCampaignSession:
 	var g: BCampaignSession = BCampaignSession.new_campaign(2)

@@ -20,7 +20,7 @@ for(const e of index.files){if(filt&&!e.file.includes(filt))continue;const g=JSO
       for(const [c,r] of [[ca,ra],[cb,rb]]){if(m==="bot:brief_slots")vm.runInContext("botSlots(CMA.C)",c);else if(m==="bot:raid_setup"){const Bt=c.AM.BOT,s=c.CMA.C.rs;Bt.talents(s);Bt.auction(s);Bt.draft(s);Bt.devDraft(s);Bt.talents(s);Bt.setup(s);if(Bt.late(s)){Bt.talents(s);Bt.setup(s)}}else{const x=c.CMA.move(m);r.push(!(x&&x.ok===false))}}
       steps++;if(ra[0]!==rb[0]||A.canon(A.digestOf(ca))!==B.canon(B.digestOf(cb))){fb++;console.log("DIFF",e.file,"move",i,m);break}
       if(ra[0]===false)break}}
-  else{const ca=A.loadPage(),cb=B.loadPage();A.startRun(ca,g.scenario||g.spec);B.startRun(cb,g.scenario||g.spec);
+  else{const ca=A.loadPage(),cb=B.loadPage();A.startRun(ca,g.scenario||g.spec,g.levers);B.startRun(cb,g.scenario||g.spec,g.levers);
     for(let i=0;i<g.steps.length;i++){const st=g.steps[i];ca.CMA.move(st.move);cb.CMA.move(st.move);steps++;if(A.canon(A.digestOf(ca))!==B.canon(B.digestOf(cb))){fb++;console.log("DIFF",e.file,"step",i,st.move);break}}}
   if(fb)bad++}
 console.log("hook proof:",files,"files,",steps,"steps,",bad,"files with a difference between the plain and the hooked page");process.exit(bad?1:0);

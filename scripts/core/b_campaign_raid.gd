@@ -80,6 +80,19 @@ func is_purge_thr(thr: int) -> bool:
 	return thr == lv("heatPurge")
 
 
+## Page `routeOn(C)` (v47): raids route through the claimed sites to our HQ (lever routeRule; 0 = v46 exactly).
+func route_on() -> bool:
+	return lv("routeRule") != 0 and site_raid_on()
+
+
+## The route's stops for target `tid` (page routeStops): golden mode walks the page's street grid, city mode (RC1) the
+## real street walk to our HQ (RaidRoute.city_path, BCityConfigData.route_pass_lots).
+func route_stops(tid: String) -> Array:
+	var snap: Dictionary = snapshot()
+	var via: Array = RaidRoute.city_path(g.city, snap, tid, g.city.cfg.route_pass_lots) if g.city != null else RaidRoute.grid_path(snap, tid)
+	return RaidRoute.stops_of(tid, via, lv("routeMaxStops"))
+
+
 ## Page `stnActive(C)`: the stationed roster rules apply (a campaign raid with a route).
 func stn_active() -> bool:
 	return g.stationing() and not _c().rctx.is_empty() and _c().rctx.get("route") != null
@@ -104,13 +117,30 @@ func raid_seed() -> int:
 func begin_raid(thr: int) -> void:
 	var C := _c()
 	var idx: int = thr_list().find(thr)
-	var purge: bool = idx == PURGE_IDX
+	# v47 (routeRule 1): Heat 100 is a routed raid like 25 / 50 / 75, no PURGE and no recall
+	var purge: bool = idx == PURGE_IDX and not (lv("routeRule") != 0 and site_raid_on())
 	var away: BOperativeState = C.op(C.street.op) if C.street != null else null
 	var st: int = mini(3, idx + 1)
 	C.rctx = {"thr": thr, "idx": idx + 1, "purge": purge, "st": st, "interlude": C.street != null,
 		"awayCs": away.cs if away != null and C.crew.size() > 1 else null, "seed": thr * 131 + C.raids.size(),
 		"name": "The PURGE (Heat %d)" % thr if purge else "Raid %d (Heat %d)" % [idx + 1, thr], "lanes": 1, "route": null}
 	var rt: Dictionary = route_for(thr)
+	_set_route(rt)
+	if route_on() and bool(rt.get("small", false)):
+		C.rctx["stops"] = (rt["stops"] as Array).duplicate()
+		C.rctx["stopIdx"] = 0
+		C.rctx["fell"] = []
+		C.rctx["supUsed"] = []
+		C.rctx["carry"] = null
+		C.rctx["slog"] = []
+	C.offer = null
+	C.screen = BCampaignState.SCREEN_BRIEF
+
+
+## Page beginRaid's second half / `setupStop(C, rt)`: the route, its layout spec (the city cut in city mode), the
+## slots and the turret sites.
+func _set_route(rt: Dictionary) -> void:
+	var C := _c()
 	C.rctx["route"] = rt
 	C.rctx["lanes"] = rt["lanes"]
 	C.rctx["sr"] = rt.get("sr")
@@ -130,8 +160,6 @@ func begin_raid(thr: int) -> void:
 	C.rctx["gspec"] = gs
 	init_slots()
 	C.rctx.merge(route_track(), true)
-	C.offer = null
-	C.screen = BCampaignState.SCREEN_BRIEF
 
 
 ## The plain campaign snapshot the raid side reads (RaidSiteBuilder; site_raids.json `input`).
@@ -150,7 +178,7 @@ func snapshot() -> Dictionary:
 	var rc: Dictionary = C.rctx
 	return {"heat": C.heat, "st": rc.get("st", 1), "purge": bool(rc.get("purge", false)), "raidNo": rc.get("raidNo", C.raids.size() + 1),
 		"away": rc.get("awayCs"), "city": {"nCh": C.n_ch, "ourRow": C.our_row, "sites": sites}, "launches": C.stn_launches.duplicate(),
-		"at": at, "crew": crew}
+		"at": at, "crew": crew, "routeRule": lv("routeRule"), "supUsed": (rc.get("supUsed", []) as Array).duplicate() if route_on() and lv("routeSupOnce") != 0 else []}
 
 
 func _site_at(col: int, row: int) -> Dictionary:
@@ -194,7 +222,7 @@ static func _pick(dist: Dictionary, done: Dictionary) -> Variant:
 ## or one draw of the raid-source stream among the corp cells next to our ground) to our HQ, cheapest first.
 func route_for(thr: int) -> Dictionary:
 	var C := _c()
-	if site_raid_on() and not is_purge_thr(thr):
+	if site_raid_on() and (not is_purge_thr(thr) or lv("routeRule") != 0):
 		return site_route(thr)
 	var recall: bool = site_raid_on() and lv("purgeRecall") != 0 and is_purge_thr(thr)
 	var tr: Variant = trace_road() if g.stationing() and lv("raidToTrace") != 0 and not recall else null
@@ -275,9 +303,9 @@ func route_for(thr: int) -> Dictionary:
 
 
 ## A site raid's route (page siteRaidRoute = RaidSiteBuilder.route) with the page's road facts (source, path).
-func site_route(thr: int) -> Dictionary:
+func site_route(thr: int, tov: Dictionary = {}) -> Dictionary:
 	var C := _c()
-	var rt: Dictionary = RaidSiteBuilder.route(snapshot(), g.cc)
+	var rt: Dictionary = RaidSiteBuilder.route(snapshot(), g.cc, tov)
 	var t: Dictionary = C.site(String(rt["sr"]["target"]))
 	var hq: bool = String(rt["sr"]["target"]) == BCampaignState.HQ
 	var src: Array = [0 if hq else int(t["col"]), C.our_row if hq else int(t["row"])]
@@ -286,6 +314,8 @@ func site_route(thr: int) -> Dictionary:
 	rt["source"] = src
 	rt["sourceId"] = rt["sr"]["target"]
 	rt["path"] = [src.duplicate()]
+	if route_on():
+		rt["stops"] = (C.rctx["stops"] as Array).duplicate() if C.rctx.get("stops") is Array else route_stops(String(rt["sr"]["target"]))
 	return rt
 
 
@@ -714,7 +744,9 @@ func dock_lv() -> Dictionary:
 	var out: Dictionary = {"dockRule": 1}
 	for id in DOCK_LEVERS:
 		out[id] = lv(id)
-	out["dockHq"] = 1 if bool((_c().rctx["route"] as Dictionary).get("recall", false)) else 0
+	var sr: Variant = _c().rctx.get("sr")
+	var hq_stop: bool = route_on() and sr is Dictionary and String(sr["kind"]) == KIND_HQ
+	out["dockHq"] = 1 if bool((_c().rctx["route"] as Dictionary).get("recall", false)) or hq_stop else 0
 	return out
 
 
@@ -730,9 +762,12 @@ func raid_cfg() -> Dictionary:
 	if C.heat >= lv("heatRaid2"):
 		l.merge({"jamCap": lv("raidJamCap"), "tarCap": lv("raidTarCap"), "wallErode": lv("raidWallErode"), "wallErodeFrom": lv("raidWallErodeFrom")}, true)
 	if C.rctx.get("sr") != null:
-		l.merge(RaidSiteBuilder.levers(g.cc, g.RK.cfg), true)
+		l.merge(RaidSiteBuilder.levers(g.cc, g.RK.cfg, C.heat, lv("routeRule")), true)
 	l.merge(ws_lv(), true)
 	l.merge(dock_lv(), true)
+	if later_stop() and C.rctx.get("carry") is Dictionary:
+		# page routeLv: a later stop plays the rounds the raid has not played yet (at least routeMinRounds)
+		l["ROUNDS"] = int(C.rctx["carry"]["rounds"])
 	l["armoryRule"] = 1 if lv("armoryRule") != 0 else 0
 	return {"fight": T["tier"], "doctrine": doctrine_of(String(T["tier"])), "why": T["why"], "assets": assets, "kit": C.kit.duplicate(true), "lv": l,
 		"roster": raid_crew(), "emptyRoster": stn_active(), "slots": slot_cfg(), "raidNo": C.rctx.get("raidNo", C.raids.size() + 1),
@@ -744,7 +779,7 @@ func raid_cfg() -> Dictionary:
 func make_raid() -> Dictionary:
 	var C := _c()
 	var cfg: Dictionary = raid_cfg()
-	var s: BRaidState = RaidSetup.new_state(raid_seed(), cfg, g.RK)
+	var s: BRaidState = RaidSetup.new_state(RaidRoute.stop_seed(raid_seed(), int(C.rctx.get("stopIdx", 0)) if route_on() else 0), cfg, g.RK)
 	g.armory.stock_into(s)
 	var snap: Dictionary = snapshot()
 	if C.rctx.get("sr") != null:
@@ -753,7 +788,19 @@ func make_raid() -> Dictionary:
 		if stn_active():
 			RaidSiteBuilder.auto_place(s, g.RK)
 		s.d["hpPct"] = RaidSiteBuilder.hp_pct(int(s.d["hpPct"]), snap, false, g.cc)
+	if later_stop() and C.rctx.get("carry") is Dictionary:
+		RaidRoute.apply_carry(s, C.rctx["carry"], lv("routeCarryPct"), lv("routeNextWavePct"))
 	return {"cfg": cfg, "s": s}
+
+
+## The campaign's HQ-stop damage levers for RaidSiteBuilder.hq_hit_raw (routeRule, routeHqPerUnit, routeHqDmg).
+func route_hq() -> Dictionary:
+	return {"rule": lv("routeRule"), "per_unit": lv("routeHqPerUnit"), "dmg": lv("routeHqDmg")}
+
+
+## v47: the raid is at a later stop of its route (the target fell; page `C.rctx.stopIdx > 0`).
+func later_stop() -> bool:
+	return route_on() and int(_c().rctx.get("stopIdx", 0)) > 0
 
 
 ## The raid the briefing would deploy now (page makeRaid), for the briefing board: pure (a new raid state; the
@@ -822,6 +869,8 @@ func evac_why(op_id: int) -> Dictionary:
 		return g._no(WHY_EVAC, {"rule": "off"})
 	if C.screen != BCampaignState.SCREEN_BRIEF or C.rctx.is_empty():
 		return g._no(WHY_EVAC, {"rule": "brief_only"})
+	if later_stop():
+		return g._no(WHY_EVAC, {"rule": "later_stop"})
 	var o: BOperativeState = C.op(op_id)
 	if o == null:
 		return g._no(BCampaignSession.WHY_NO_OP, {"op": op_id})
@@ -879,8 +928,10 @@ func evac_move(b: String) -> Dictionary:
 		C.rstat = {"kills": {}, "syn": {}, "procs": {}}
 		C.bring = 0
 		C.rev = null
+		C.rundo.clear()
 		C.rctx["evacd"] = true
-		aftermath()
+		if not route_next():
+			aftermath()
 	return g._ok()
 
 
@@ -994,7 +1045,8 @@ func raid_move(a: String, b: String) -> Dictionary:
 	if a == "continue":
 		if s.d.get("result") == null:
 			return g._no(WHY_NOT_OVER)
-		aftermath()
+		if not route_next():
+			aftermath()
 		return g._ok()
 	if a == "round":
 		if not can_start(s):
@@ -1013,6 +1065,7 @@ func raid_move(a: String, b: String) -> Dictionary:
 			C.rstat["kills"][x["cs"]] = int(C.rstat["kills"].get(x["cs"], 0)) + int(x["kills"])
 		for k in ev["procs"]:
 			C.rstat["procs"][k] = int(C.rstat["procs"].get(k, 0)) + int(ev["procs"][k])
+		_route_fall_check(s)
 		C.rev = ev
 		C.rundo.clear()
 		return g._ok()
@@ -1049,6 +1102,121 @@ func inject(rec: Dictionary) -> void:
 	if r.get("gspec") is Dictionary:
 		(r["gspec"] as Dictionary).erase("generated")
 	C.rs = BRaidState.from_page(r, g.RK.cfg, g.RK)
+
+
+# ---------------------------------------------------------------- v47 routes (page routeNext, rRound hook)
+
+## Page rRound's v47 hook: at a site stop of a route, a target the front reached with nothing guarding it (contested)
+## falls at once (result lost, `fall` 1), even before the last round.
+func _route_fall_check(s: BRaidState) -> void:
+	var C := _c()
+	if not route_on() or not C.rctx.get("stops") is Array:
+		return
+	var sr: Variant = C.rctx.get("sr")
+	if not sr is Dictionary or String(sr["kind"]) != KIND_SITE:
+		return
+	if not (s.d.get("contested", {}) as Dictionary).has(sr["target"]):
+		return
+	if s.d.get("result") == null:
+		s.d["result"] = RaidRoundResolver.make_result(s, OUTCOME_LOST)
+	s.d["result"]["fall"] = 1
+
+
+## Page `siteLostNow(C)`: the stop's raid is over and the corp took the site (the core fell, or the target is contested).
+func site_lost_now() -> bool:
+	var C := _c()
+	var sr: Variant = C.rctx.get("sr")
+	var s: BRaidState = C.rs
+	if not sr is Dictionary or s == null or not s.d.get("result") is Dictionary:
+		return false
+	return String(s.d["result"]["outcome"]) == OUTCOME_LOST or (String(sr["kind"]) == KIND_SITE and (s.d.get("contested", {}) as Dictionary).has(sr["target"]))
+
+
+## Page `routeNext(C)`: a site stop that FELL and has a next stop: the units alive (plus routeLeakCarry percent of the
+## round's breachers) and the waves not yet played move on; the raid credits, the crew's XP / levels / weapons and the
+## site stock settle as at a raid end; the site is taken; its supporters are used up (routeSupOnce); the next stop's
+## briefing opens (no Armory, no evacuation). false = no move on (the raid's aftermath follows).
+func route_next() -> bool:
+	var C := _c()
+	if not route_on() or not C.rctx.get("stops") is Array or C.rs == null or not C.rs.d.get("result") is Dictionary:
+		return false
+	var sr: Variant = C.rctx.get("sr")
+	if not sr is Dictionary or String(sr["kind"]) != KIND_SITE or not site_lost_now():
+		return false
+	var R: Dictionary = C.rctx
+	var s: BRaidState = C.rs
+	var r: Dictionary = s.d["result"]
+	var ni: int = RaidRoute.next_index(R["stops"], int(R["stopIdx"]), snapshot())
+	if ni < 0:
+		return false
+	var nxt: String = String(R["stops"][ni])
+	var evacd: bool = bool(R.get("evacd", false))
+	var units: Array = RaidRoute.carried_units(s, C.rev, lv("routeLeakCarry"), evacd)
+	var waves: Array = RaidRoute.waves_left(s, int(r["rounds"]))
+	var roster_now: Dictionary = roster_of()
+	_settle_cash(s)
+	_settle_crew(s)
+	g.armory.stock_back(s)
+	var ts: Dictionary = C.site(String(sr["target"]))
+	if not ts.is_empty() and String(ts["state"]) == "claimed":
+		_take(ts, true)
+	(R["fell"] as Array).append(sr["target"])
+	for o in C.crew:
+		var w: Variant = (roster_now["where"] as Dictionary).get(str(o.id))
+		if w is Dictionary and String(w["kind"]) == KIND_SUPPORT:
+			(R["supUsed"] as Array).append(o.id)
+	(R["slog"] as Array).append({"id": sr["target"], "kind": KIND_SITE, "ops": (s.d["ops"] as Array).size(), "lost": 1, "round": r["rounds"],
+		"fall": RaidRoute.FALL_CONTESTED if r.get("fall") != null and int(r["fall"]) != 0 else RaidRoute.FALL_CORE, "killed": r["killed"], "leaked": r["leaked"],
+		"units": r["units"], "carried": units.size(), "waves": RaidRoute.wave_units(waves), "evac": evacd})
+	if lv("routeFallbackFight") != 0:
+		stn_fallback()
+	var min_r: int = lv("routeMinRounds") if lv("routeMinRounds") != 0 else 1
+	R["carry"] = {"units": units, "waves": waves, "rounds": maxi(min_r, s.lv.rounds - int(r["rounds"])), "from": sr["target"]}
+	R["stopIdx"] = ni
+	R["evacd"] = false
+	_set_route(site_route(int(R["thr"]), {"id": nxt, "why": "route", "n": 0}))
+	C.rs = null
+	C.rcfg = {}
+	C.rundo.clear()
+	C.rev = null
+	C.rstat = {"kills": {}, "syn": {}, "procs": {}}
+	C.bring = 0
+	C.offer = null
+	C.screen = BCampaignState.SCREEN_BRIEF
+	return true
+
+
+## Page `routeBannerHtml` / `routeFallTx` as facts for the view's banner (BWords.route_banner words them): the stop,
+## the route, what was carried over, and (raid screen, planning) what this round's forecast does: the stop falls and the
+## raid moves on, or at the HQ stop how many units reach our HQ and the HQ damage. {} when the raid has no route.
+func route_banner() -> Dictionary:
+	var C := _c()
+	var R: Dictionary = C.rctx
+	if not route_on() or R.is_empty() or not R.get("stops") is Array or not R.get("sr") is Dictionary:
+		return {}
+	var sr: Dictionary = R["sr"]
+	var out: Dictionary = {"stop": int(R["stopIdx"]) + 1, "of": (R["stops"] as Array).size(), "hq_stop": String(sr["kind"]) == KIND_HQ,
+		"stops": (R["stops"] as Array).duplicate(), "fell": (R["fell"] as Array).duplicate()}
+	if int(R["stopIdx"]) > 0 and R.get("carry") is Dictionary:
+		var cy: Dictionary = R["carry"]
+		out["carry"] = {"from": cy["from"], "units": (cy["units"] as Array).size(), "waves": RaidRoute.wave_units(cy["waves"]), "rounds": cy["rounds"]}
+	var s: BRaidState = C.rs
+	if C.screen == BCampaignState.SCREEN_RAID and s != null and s.d.get("result") == null:
+		var f: Variant = RaidRoundResolver.forecast(s, g.RK)
+		if f is Dictionary:
+			if bool(out["hq_stop"]):
+				var k: int = (f["breaches"] as Array).size()
+				out["reach_hq"] = k
+				out["hq_minus"] = mini(RaidSiteBuilder.hq_hit_raw({"core": 0, "coreMax": 1, "leaked": k}, KIND_HQ, String(s.d["fight"]), g.cc, route_hq()), RaidSiteBuilder.hq_cap(C.hq_max, g.cc))
+			elif int(f["coreTo"]) <= 0 or (f["contested"] as Array).has(sr["target"]):
+				var nx: int = RaidRoute.next_index(R["stops"], int(R["stopIdx"]), snapshot())
+				var surv: int = 0
+				for u in f["units"]:
+					if not bool(u["dead"]) and not bool(u["breach"]) and not g.RK.units[String(u["k"])].flank:
+						surv += 1
+				out["falls"] = {"next": String(R["stops"][nx]) if nx >= 0 else "", "units": surv, "waves": RaidRoute.wave_units((s.d["waves"] as Array).slice(int(f["round"]))),
+					"rounds": maxi(0, s.lv.rounds - int(f["round"]))}
+	return out
 
 
 # ---------------------------------------------------------------- the aftermath (page aftermath)
@@ -1155,22 +1323,46 @@ func aftermath() -> void:
 	var sr: Variant = C.rctx.get("sr")
 	var s_site: bool = sr != null and String(sr["kind"]) == KIND_SITE
 	var s_lost: bool = sr != null and (String(r["outcome"]) == OUTCOME_LOST or (s_site and (s.d.get("contested", {}) as Dictionary).has(sr["target"])))
-	var grade: String = GRADE_OVERRUN if sr != null and s_lost else grade_of(r)
+	# v47: any stop of the route that fell makes the raid an overrun
+	var fell_n: int = (C.rctx.get("fell", []) as Array).size() if route_on() else 0
+	var grade: String = GRADE_OVERRUN if (sr != null and s_lost) or fell_n > 0 else grade_of(r)
 	var h0: int = C.heat
 	var dh: int = -lv("raidVentLost") if grade == GRADE_OVERRUN else -lv("raidVent")
 	var held: bool = grade != GRADE_OVERRUN
 	var reached: bool = int(r["core"]) < int(r["coreMax"])
-	var hq_raw: int = RaidSiteBuilder.hq_hit_raw(r, KIND_SITE if s_site else "", String(s.d["fight"]), g.cc)
+	var hq_kind: String = KIND_SITE if s_site else (KIND_HQ if route_on() and sr != null and String(sr["kind"]) == KIND_HQ else "")
+	var hq_raw: int = RaidSiteBuilder.hq_hit_raw(r, hq_kind, String(s.d["fight"]), g.cc, route_hq())
 	var hq_dmg: int = mini(hq_raw, RaidSiteBuilder.hq_cap(C.hq_max, g.cc))
 	var hq0: int = C.hq_hp
 	C.hq_hp = clampi(C.hq_hp - hq_dmg + (lv("hqRepair") if held else 0), 0, C.hq_max)
 	var cred_clean: int = lv("creditsClean") if held else 0
 	C.credits += cred_clean
 	var left: int = int(s.d["credits"])
-	var kp: int = (mini(left, lv("raidKeepMax")) if lv("raidKeepMax") > 0 else left) if lv("raidCreditsKeep") != 0 else 0
-	C.credits += kp
+	var kp: int = _settle_cash(s)
 	if dh != 0:
 		g.heat_add(dh)
+	var settled: Dictionary = _settle_crew(s)
+	var lv0: Dictionary = settled["lv0"]
+	var crew_stats: Array = []
+	for o in s.d["ops"]:
+		crew_stats.append({"k": o["cs"], "cls": o["cls"], "kills": int(C.rstat["kills"].get(o["cs"], 0)), "lv": o["lv"],
+			"up": int(o["lv"]) - int(lv0[o["cs"]]) if lv0.has(o["cs"]) else 0})
+	_aftermath_tail(s, r, sr, s_site, s_lost, grade, h0, held, reached, hq_raw, hq_dmg, hq0, cred_clean, left, kp, crew_stats)
+
+
+## Page `settleCash(C, s)`: the raid credits an operative did not spend come home (raidCreditsKeep, raidKeepMax), at the
+## end of a raid or of a fallen stop. Returns the credits kept.
+func _settle_cash(s: BRaidState) -> int:
+	var left: int = int(s.d["credits"])
+	var kp: int = (mini(left, lv("raidKeepMax")) if lv("raidKeepMax") > 0 else left) if lv("raidCreditsKeep") != 0 else 0
+	_c().credits += kp
+	return kp
+
+
+## Page `settleCrew(C, s)`: the crew keeps what it learned (level, XP, talents) and its weapons (locker, PACK RAT, the
+## shared carry), at the end of a raid or of a fallen stop. {lv0: levels before, lk_taken: locker weapon ids}.
+func _settle_crew(s: BRaidState) -> Dictionary:
+	var C := _c()
 	var carry_on: bool = C.kit.has(g.cr.carry_relic)
 	var locker: bool = lv("lockerRule") != 0
 	var lk_taken: Dictionary = {}
@@ -1220,10 +1412,12 @@ func aftermath() -> void:
 				C.carry.append({"k": w["k"], "st": w["st"]})
 		C.carry.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["st"]) > int(b["st"]) or (int(a["st"]) == int(b["st"]) and String(a["k"]) < String(b["k"])))
 		C.carry = C.carry.slice(0, s.lv.armory)
-	var crew_stats: Array = []
-	for o in s.d["ops"]:
-		crew_stats.append({"k": o["cs"], "cls": o["cls"], "kills": int(C.rstat["kills"].get(o["cs"], 0)), "lv": o["lv"],
-			"up": int(o["lv"]) - int(lv0[o["cs"]]) if lv0.has(o["cs"]) else 0})
+	return {"lv0": lv0, "lk_taken": lk_taken}
+
+
+func _aftermath_tail(s: BRaidState, r: Dictionary, sr: Variant, s_site: bool, s_lost: bool, grade: String, h0: int, held: bool, reached: bool,
+		hq_raw: int, hq_dmg: int, hq0: int, cred_clean: int, left: int, kp: int, crew_stats: Array) -> void:
+	var C := _c()
 	var rt: Dictionary = C.rctx["route"]
 	var taken_id: Variant = null
 	if s_site and s_lost:
@@ -1274,6 +1468,15 @@ func aftermath() -> void:
 		"hq0": hq0, "hqDmg": hq_dmg, "hqRaw": hq_raw, "reached": reached, "hqCapped": hq_raw > hq_dmg, "hqAfter": C.hq_hp, "credClean": cred_clean,
 		"left": left, "credKept": kp, "credNow": C.credits, "bring": C.bring, "dh": C.heat - h0, "heatAfter": C.heat,
 		"recruit": grade != GRADE_OVERRUN or (lv("recruitAfterOverrun") != 0 and C.crew.size() < lv("crewPlaces")), "relics": [], "relicTaken": false}
+	# v47 routes: the sites that fell on the way (rec.fell) and one record per stop (rec.stops; the last is this stop)
+	var fell: Array = (C.rctx.get("fell", []) as Array) if route_on() else []
+	rec["fell"] = fell.duplicate()
+	rec["stops"] = null
+	if route_on() and C.rctx.get("stops") is Array:
+		var st: Array = (C.rctx.get("slog", []) as Array).duplicate(true)
+		st.append({"id": sr["target"] if sr != null else null, "kind": sr["kind"] if sr != null else null, "ops": (s.d["ops"] as Array).size(), "lost": 1 if s_lost else 0,
+			"round": r.get("rounds", 0), "killed": r.get("killed", 0), "leaked": r.get("leaked", 0), "units": r.get("units", 0), "hq": hq_dmg})
+		rec["stops"] = st
 	if held and lv("relicOffer") > 0:
 		var pool: Array = []
 		for k in g.cr.relic_order:
@@ -1309,6 +1512,15 @@ func stn_after_raid() -> void:
 	for o in C.crew:
 		rg.append(o.id)
 	C.stn_regroup = rg
+	stn_fallback()
+
+
+## Page `stnFallback(C)` (v47): an operative whose site is no longer claimed falls back to HQ alive.
+func stn_fallback() -> void:
+	var C := _c()
+	if not g.stationing():
+		return
+	g.stn()
 	for o in C.crew:
 		var at: String = C.station_of(o.id)
 		if at != BCampaignState.HQ:
@@ -1396,6 +1608,7 @@ func after_digest() -> Dictionary:
 		"heat_delta": a["dh"], "heat_after": a["heatAfter"], "hq_before": a["hq0"], "hq_damage": a["hqDmg"], "hq_raw": a["hqRaw"], "hq_capped": a["hqCapped"],
 		"hq_after": a["hqAfter"], "taken_back": a["taken"] if a["taken"] != null and a["retaken"] == null else null, "retaken": a["retaken"],
 		"retake_blocked_why": a["keptWhy"], "retake_heat": a["retakeHeat"], "contested": a["contested"], "route_sites": a["routeSites"],
+		"route_fell": a.get("fell", []), "route_stops": a.get("stops"),
 		"credits_clean": a["credClean"], "credits_kept": a["credKept"], "credits_now": a["credNow"], "recruit_offered": a["recruit"],
 		"relics_offered": a["relics"], "relic_taken": a["relicTaken"], "crew": a["crew"], "crew_stats": a["crewStats"], "syn": a["syn"], "procs": a["procs"]},
 		"campaign": d, "recruit_pool": pool}

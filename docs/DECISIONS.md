@@ -34,6 +34,38 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B port: port synced to prototype v47, raids route through claimed sites to our HQ (slice SY6b)
+- **Base:** game-v2 9b608a64 (v47-1: page 6e63e9d2, export 9b608a64; designer 2026-11-16 "every raid has the taken
+  sites as its primary target and our HQ as its end point; no special PURGE"; 981876d9 balance not port scope). Page
+  build `v47-2` = v47-1 + the export hooks. Selection: the port's own `golden/selection.json` plus route-hold-25,
+  route-second-25, route-hq-75, route-heat100 and dock-purge-4's lever override (routeRule 0). The export tools carry
+  game-v2's lever overrides (`startRun(c, scn, levers)`, golden field `levers`) and the multi-stop raid driver
+  (`setupStop`); hook_proof.js passes the levers too. The after digest gains `route_fell` / `route_stops` (rec.fell,
+  rec.stops) in export_proto.js and replay_golden.js, so the port's stop records are compared.
+- **Rules (lever routeRule, 1; 0 = v46 exactly):** `RaidRoute` (`scripts/core/raid_route.gd`, pure: grid path, city
+  path, stops, stop seed, next stop, carried units, waves left, applyCarry); `BCampaignRaid`: `route_on`, `route_stops`,
+  `_set_route` (beginRaid / setupStop), `route_next` (after `continue` on a fallen site stop, and after an evacuation =
+  a fall in round 0), `_route_fall_check` (rRound hook: a contested target falls at once, result.fall 1), `later_stop`
+  (no evacuation, rounds = carry.rounds, seed = routeSeed, applyCarry), the HQ stop (dockHq 1, per-unit HQ damage
+  routeHqDmg x units reaching, capped by hqRaidCapPct), Heat 100 routed (no PURGE: purgePct / purgeRecall dead under
+  routeRule 1; siteRaidWavePct100 / siteRaidHp100 / siteRaidRounds100 via `RaidSiteBuilder.small_tier`), grade overrun
+  when any stop fell, rec.fell / rec.stops, `_settle_cash` / `_settle_crew` (page settleCash / settleCrew), `stn_fallback`
+  (routeFallbackFight 0 RULED final). routeSupOnce: the snapshot's `supUsed`, skipped in `RaidSiteBuilder.roster`.
+- **City mode (build's call, RC1):** the stops come from the real street walk between the target site's door and our
+  HQ's door (`BCityMap.walk`): a claimed site is passed when its door lies within `route_pass_lots` (new
+  `BCityConfigData` field, 4; schema check `_rc1_city_config`) Chebyshev lots of the walk, in walk order, ties by id;
+  routeMaxStops counts the target and keeps the stops nearest HQ; every route ends at HQ. Golden mode keeps the
+  prototype's grid path rule. Tested on city seeds 1 and 2 (`test_raid_route`).
+- **Save:** format 6 (`route_rule`, and inside a routed raid `route` = {stops, stopIdx, fell}, checked after the
+  replay); a format 5 save or one of the other routeRule is refused with the reason.
+- **Views (minimum; art draws the raid screens, B-107):** `b_raid_view.gd` puts the stop banner (BWords.route_banner:
+  "STOP n of m: B2 (FELL) > C1 > HQ", the carried units / waves / rounds, "This round the site falls ...", "k units
+  reach our HQ this round: HQ -k") on the briefing and the raid plan; BWords evac refusal `later_stop`. No PURGE view
+  existed (only the refusal word). The stop transition is the existing continue, then deploy.
+- **Tests:** `test_raid_route` (new, fast: page probes `tests/fixtures/b_raid/routes.json` from
+  `tools/proto_web/export/route_fixture.js`; both routeRule settings; a fallen route to HQ with preview == result; replay
+  and saves inside stop 2; city stops); `test_raid_golden` replays every later stop from the page's post-deploy state
+  (40 golden raids).
 ### 2026-11-16 — Campaign B port: port synced to prototype v46, weapon merges at any time (slice SY6, part 1)
 - **Base:** game-v2 53d7ec44 (v46-1: page cfee7660, export 53d7ec44; designer 2026-11-16 "weapon merges anytime").
   Page build `v46-2` = v46-1 + the export hooks. Hook proof (plain v46 page vs the hooked page): 102 files, 12388

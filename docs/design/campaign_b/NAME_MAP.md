@@ -150,6 +150,7 @@ by the designer 2026-11-14 (PORT_SPEC S0 acceptance).
 | leak / held | leaked / held | BREACHED / holds | `leak` | G | |
 | star (raid) | star | (none) | `star` | G | See fight section. |
 | merge (raid setup; v46 also on the city map: `lmerge`, "MERGE", buy-and-merge "+MERGE") | **merge** | (none) | `merge` | G | SY6. Checked strings.csv: "merge" appears only for the raid merge itself (ARMORER, PACK RAT, VET HANDS, the TALL build), the same rule. The city merge is the same rule, so the same word. |
+| raid route stop (v47 `C.rctx.stops`, "STOP n of m", "HQ STOP", "(FELL)", "carried over") | **stop** | (none) | `stop` | G | SY6b. The page words its banner "STOP n of m: B2 (FELL) > C1 > HQ"; the port keeps "stop" and "fell" (BWords.route_banner). No mainline word clashes ("stop" is not a game term elsewhere in strings.csv). |
 
 ## D. Naming overlaps to settle before S1
 

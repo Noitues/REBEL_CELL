@@ -102,6 +102,9 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 @export var under_street_depth_bu: float = 3.6
 ## Lots of the near side (between the camera and the street, opposite the frontage) street_run lists for art to flatten.
 @export var near_side_lots: int = 2
+## SY6b (prototype v47 raid routes, city mode): a claimed site is a stop of a raid's route when its door lies at most this
+## far (Chebyshev lots) from the real street walk between the target site's door and our HQ's door.
+@export var route_pass_lots: int = 4
 
 
 ## The shipped config.
@@ -122,6 +125,8 @@ func validate() -> PackedStringArray:
 		out.append("City config: the search radii must be at least 1 lot.")
 	if road_cut != CUT_LAST_STRETCH and road_cut != CUT_WHOLE_ROUTE:
 		out.append("City config: road_cut must be last_stretch or whole_route.")
+	if route_pass_lots < 0:
+		out.append("City config: route_pass_lots must be at least 0.")
 	if raid_cell_lots_min < 1 or site_raid_cell_lots < 1:
 		out.append("City config: raid cells must be at least 1 lot.")
 	if raid_entry_gap < 1 or raid_cut_retries < 0:

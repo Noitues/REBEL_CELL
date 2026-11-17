@@ -267,6 +267,19 @@ func _play_raid(file: String, ri: int, golden_setup: bool = false) -> void:
 	assert_lt(rounds, MAX_ROUNDS, "the raid ends")
 	assert_eq(_view().buttons["Primary"].get_meta("move"), "continue", "a finished raid pins CONTINUE")
 	assert_true(_press("Primary"))
+	# v47 routes: a fallen stop moves on; the next stop's briefing (its banner), DEPLOY, its rounds, CONTINUE
+	var stops: int = 0
+	while game.gs.c.screen == BCampaignState.SCREEN_BRIEF and stops < 3:
+		stops += 1
+		assert_not_null(_view().find_child("RouteBanner", true, false), "a later stop's briefing shows the stop banner")
+		assert_true(_press("Primary"), "DEPLOY at the next stop")
+		var r2: int = 0
+		while game.gs.c.screen == BCampaignState.SCREEN_RAID and game.gs.c.rs.d.get("result") == null and r2 < MAX_ROUNDS:
+			assert_true(_press("Primary"), "SEND IT")
+			r2 += 1
+			_playback()
+		assert_true(_press("Primary"), "CONTINUE")
+	seen["stops"] = stops
 	_after()
 	gut.p("%s raid %d: %d rounds, checklist %s" % [file, ri + 1, rounds, str(seen)])
 	for item in ["wave_preview", "why_before_press", "refusal_worded", "ranges_per_piece", "facts_result"]:
@@ -290,8 +303,9 @@ func test_site_raid_through_the_screen() -> void:
 
 
 func test_purge_road_raid_through_the_screen() -> void:
-	_play_raid("01_seed2_won.json", 3, true)
-	assert_true(game.gs.c.raids[-1].get("purge", false), "the PURGE: a road raid on our HQ")
+	# v47 (routeRule 1): the Heat 100 raid is a routed site raid, no PURGE (the road raid flow stays for routeRule 0)
+	_play_raid("01_seed2_won.json", 2, true)
+	assert_false(game.gs.c.raids[-1].get("purge", false), "v47: no PURGE, the Heat 100 raid is routed")
 	assert_true(seen.has("kill_reasons"), "readability checklist: kills say who did them")
 	assert_true(seen.has("chain_callouts"), "readability checklist: chain callouts")
 
@@ -306,14 +320,14 @@ func test_restart_raid_goes_back_to_the_raid_start() -> void:
 	assert_true(game.view is BRaidView)
 
 
-## v42 route slots (golden seed 2, raid 4 as its bot planned it: a street device in hand, one on the map, weapons docked):
+## v42 route slots (golden seed 2, briefing 2 (v47: raid 1 stop 2) as its bot planned it: a street device in hand, one on the map, weapons docked):
 ## a held street device lights the route slots, the weapon-held ones too, refused as "weapon here"; a held weapon is
 ## refused by the slot the barricade holds; both refusals carry the rules' sentence and send no move. The roster's
 ## gear tags hold a weapon (the hold seam).
 func test_v42_route_slots_for_devices_and_weapons() -> void:
 	var file: String = "01_seed2_won.json"
 	var mv: Array = (JSON.parse_string(FileAccess.get_file_as_string(GOLDEN.path_join(file))) as Dictionary)["moves"]
-	_load_at(file, mv.find("round", int(Golden.raids_of(file)[3]["brief"]["at"])), BCampaignState.SCREEN_RAID)
+	_load_at(file, mv.find("round", int(Golden.raids_of(file)[1]["brief"]["at"])), BCampaignState.SCREEN_RAID)
 	var v: BRaidView = _view()
 	var s: BRaidState = game.gs.c.rs
 	var dev: String = ""

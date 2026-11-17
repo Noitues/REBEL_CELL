@@ -8,6 +8,8 @@ extends GutTest
 
 const FIX := "res://tests/fixtures/b_raid/raids.json"
 const GOLD := "res://tools/proto_web/export/data/golden/raids/"
+## v47 routes: the raid state right after the deploy of every later stop (route_fixture.js), keyed "file@move".
+const ROUTES := "res://tests/fixtures/b_raid/routes.json"
 
 var K: RaidContent = null
 var fix: Array = []
@@ -15,12 +17,17 @@ var compared: int = 0
 var frames_compared: int = 0
 var hq_checked: int = 0
 var CC: BCampaignConfigData = load("res://content/config/b_campaign_config.tres")
+var stop_starts: Dictionary = {}
+var stops_compared: int = 0
 
 
 func before_all() -> void:
 	K = RaidContent.shared()
 	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(FIX))
 	fix = (j as Dictionary)["raids"]
+	var rj: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROUTES))
+	for st in (rj as Dictionary)["stops"]:
+		stop_starts["%s@%d" % [st["file"], int(st["at"])]] = st
 
 
 ## Replays one fixture; returns "" when every digest matches, else the first difference. `start` = the raid state to
@@ -34,11 +41,24 @@ func replay(r: Dictionary, start: BRaidState = null) -> String:
 	if first != "":
 		return "%s step %d (deploy): %s" % [r["file"], di, first]
 	var ev: Variant = null
+	var cur_sr: Variant = r.get("site_raid")
 	for i in (r["moves"] as Array).size():
 		var mv: String = r["moves"][i]
 		var st: Dictionary = steps[di + 1 + i]
 		var dg: Dictionary = st["digest"]
 		var ok: bool = true
+		var key: String = "%s@%d" % [r["file"], di + 1 + i]
+		if mv.begins_with("deploy") and stop_starts.has(key):
+			# v47: a later stop of the route starts from the page's state after its deploy (the port's carry: test_raid_route)
+			var rec: Dictionary = stop_starts[key]
+			s = BRaidState.from_page(rec["start"], K.cfg, K)
+			cur_sr = rec.get("site_raid")
+			ev = null
+			stops_compared += 1
+			var d0: String = RaidDigest.first_diff(RaidDigest.of(s, K, null, cur_sr), dg, "")
+			if d0 != "":
+				return "%s step %d (later stop deploy): %s" % [r["file"], di + 1 + i, d0]
+			continue
 		if mv == "round":
 			var fc: Variant = RaidRoundResolver.forecast(s, K)
 			ev = RaidRoundResolver.resolve(s, K)
@@ -67,7 +87,7 @@ func replay(r: Dictionary, start: BRaidState = null) -> String:
 					if int(facts[f]) != int(a[f]):
 						return "%s step %d (%s): result %s %s, golden %s" % [r["file"], di + 1 + i, mv, f, facts[f], a[f]]
 				# PORT_SPEC 7.4: flat HQ damage only when the raid reached the HQ, never in a site raid (S6b)
-				var sr: Variant = r.get("site_raid")
+				var sr: Variant = cur_sr
 				var kind: String = String((sr as Dictionary).get("kind", "")) if sr is Dictionary else ""
 				var raw_hit: int = RaidSiteBuilder.hq_hit_raw(res, kind, String(s.d["fight"]), CC)
 				if raw_hit != int(a["hq_raw"]) or RaidSiteBuilder.reached(res) != bool(a["reached"]):
@@ -83,7 +103,7 @@ func replay(r: Dictionary, start: BRaidState = null) -> String:
 		compared += 1
 		if dg.has("last_round"):
 			frames_compared += (dg["last_round"]["frames"] as Array).size()
-		var diff: String = RaidDigest.first_diff(RaidDigest.of(s, K, ev, r.get("site_raid")), dg, "")
+		var diff: String = RaidDigest.first_diff(RaidDigest.of(s, K, ev, cur_sr), dg, "")
 		if diff != "":
 			return "%s step %d (%s): %s" % [r["file"], di + 1 + i, mv, diff]
 	return ""
@@ -92,7 +112,7 @@ func replay(r: Dictionary, start: BRaidState = null) -> String:
 func test_fixtures_cover_every_golden_raid() -> void:
 	var files: Array = Array(DirAccess.get_files_at(GOLD)).filter(func(f: String) -> bool: return f.ends_with(".json"))
 	assert_eq(fix.size(), files.size(), "one fixture per golden raid")
-	assert_eq(files.size(), 36, "36 golden raids (v40 selection; v43: + raid50-locker; v44: + raid50-armory)")
+	assert_eq(files.size(), 40, "40 golden raids (v40 selection; v43: + raid50-locker; v44: + raid50-armory; v47: + 4 route raids)")
 
 
 func test_golden_raids_replay_exactly() -> void:
@@ -104,7 +124,8 @@ func test_golden_raids_replay_exactly() -> void:
 			good += 1
 		else:
 			bad.append(why)
-	gut.p("golden raids: %d / %d exact (%d digests, %d tick frames, %d HQ damages compared)" % [good, fix.size(), compared, frames_compared, hq_checked])
+	gut.p("golden raids: %d / %d exact (%d digests, %d tick frames, %d HQ damages, %d later stops compared)" % [good, fix.size(), compared, frames_compared, hq_checked, stops_compared])
+	assert_gt(stops_compared, 2, "the route goldens' later stops were replayed")
 	assert_gt(frames_compared, 500, "the tick frames were compared")
 	assert_gt(hq_checked, 20, "the flat HQ damage was compared against the aftermath")
 	for b in bad:

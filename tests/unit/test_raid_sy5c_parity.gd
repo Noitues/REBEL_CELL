@@ -22,14 +22,30 @@ func _round(file: String, at: int) -> Dictionary:
 	return {}
 
 
+func _sentry_pair() -> Array:
+	var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ROUNDS))
+	var rs: Array = j["rounds"]
+	for i in range(rs.size() - 1):
+		var a: Dictionary = rs[i]
+		var b: Dictionary = rs[i + 1]
+		if String(a["file"]) != String(b["file"]):
+			continue
+		var d1: Variant = (b["pre"].get("dt", {}) as Dictionary).get("SENTRY")
+		var d0: Variant = (a["pre"].get("dt", {}) as Dictionary).get("SENTRY")
+		if d1 is Dictionary and int(d1["act"]) > (int(d0["act"]) if d0 is Dictionary else 0):
+			return [a, b]
+	return []
+
+
 func test_a_sentry_that_hit_counts_as_acted() -> void:
-	# seed 3 move 1096: site raid A1 round 2; the SENTRY at D1 kills unit 1; the page's next round opens with
-	# dt.SENTRY = {n 1, act 1} (campaign_rounds round at move 1098)
-	var r: Dictionary = _round("02_seed3_won.json", 1096)
-	var nxt: Dictionary = _round("02_seed3_won.json", 1098)
-	assert_false(r.is_empty() or nxt.is_empty(), "the seed-3 sentry rounds are in the fixture")
-	if r.is_empty() or nxt.is_empty():
+	# SY5c found it on seed 3 move 1096 (v45 goldens): a SENTRY that kills counts as acted in the next round's tally.
+	# SY6b (v47 goldens re-recorded): the first campaign round with a SENTRY whose next round shows it acted.
+	var pair: Array = _sentry_pair()
+	if pair.is_empty():
+		pending("no v47 campaign golden round has a SENTRY that acted (the raid goldens still replay SENTRY rounds: test_raid_golden)")
 		return
+	var r: Dictionary = pair[0]
+	var nxt: Dictionary = pair[1]
 	var s: BRaidState = BRaidState.from_page(r["pre"], K.cfg, K)
 	var ev: Variant = RaidRoundResolver.resolve(s, K)
 	assert_not_null(ev, "the round resolves")

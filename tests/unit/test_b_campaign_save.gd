@@ -111,7 +111,12 @@ func test_session_log_has_a_record_per_input_and_raid_facts() -> void:
 	for x in gs.log:
 		if x.has("k"):
 			kinds[x["k"]] = int(kinds.get(x["k"], 0)) + 1
-	assert_eq(int(kinds.get("raid", 0)), 4, "every raid briefing is logged")
+	# v47 routes: one briefing per raid plus one per later stop (a fallen site moves the raid on)
+	var briefs: int = 0
+	for rec in gs.c.raids:
+		briefs += 1 + (rec.get("fell", []) as Array).size()
+	assert_eq(int(kinds.get("raid", 0)), briefs, "every raid briefing is logged (each stop of a route)")
+	assert_eq(gs.c.raids.size(), 4, "4 raids")
 	assert_eq(int(kinds.get("aftermath", 0)), 4, "every aftermath is logged")
 	assert_eq(int(kinds.get("end", 0)), 1, "the campaign end is logged")
 

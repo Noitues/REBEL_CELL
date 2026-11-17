@@ -41,6 +41,8 @@ const WHY_HQ := "hq"
 const OUTCOME_LOST := "lost"
 ## Heat tiers of the per-tier levers.
 const TIERS: Array[int] = [25, 50, 75]
+## v47: the Heat 100 tier of the site raid levers (routeRule 1).
+const TIER_100: int = 100
 
 
 ## The address of the next site raid: the claimed site with the most netruns launched from it since the last raid
@@ -154,7 +156,8 @@ static func roster(snap: Dictionary, tid: String, cc: BCampaignConfigData) -> Di
 			where[key] = {"kind": "site", "site": tid, "role": "target"}
 			fight.append(id)
 			continue
-		if cc.site_raid_support != 0 and st != STATION_HQ and neighbor_ids(snap, tid).has(st):
+		# v47 (routeSupOnce): a supporter who fought at a fallen stop of this raid does not support again (`supUsed`)
+		if cc.site_raid_support != 0 and st != STATION_HQ and neighbor_ids(snap, tid).has(st) and not _used(snap, id):
 			var q: Variant = site_of(snap, st)
 			if q != null and String(q["state"]) == CLAIMED:
 				var dc: int = int(q["col"]) - int(t["col"])
@@ -167,10 +170,19 @@ static func roster(snap: Dictionary, tid: String, cc: BCampaignConfigData) -> Di
 	return {"where": where, "fight": fight}
 
 
+static func _used(snap: Dictionary, id: int) -> bool:
+	for x in snap.get("supUsed", []):
+		if int(x) == id:
+			return true
+	return false
+
+
 ## The small fight's route (page siteRaidRoute): {layout, sr, lanes, names, sites} — the layout is a plain layout
 ## object (W, H, hq, paths, sites), `sr` the facts (kind, target, why, n, core, lanes [{side, from, far}], neighbors).
-static func route(snap: Dictionary, cc: BCampaignConfigData) -> Dictionary:
-	var T: Dictionary = target(snap)
+## `tov` (v47 routes, page siteRaidRoute's target override): a later stop's target {id, why "route", n 0}; {} = the
+## raid's own target.
+static func route(snap: Dictionary, cc: BCampaignConfigData, tov: Dictionary = {}) -> Dictionary:
+	var T: Dictionary = tov if not tov.is_empty() else target(snap)
 	var hq: bool = String(T["id"]) == HQ_ID
 	var t: Variant = null if hq else site_of(snap, String(T["id"]))
 	var core: String = "W"
@@ -279,9 +291,18 @@ static func tier(heat: int, cc: BCampaignConfigData) -> int:
 	return TIERS[2] if heat >= cc.heat_raid3 else TIERS[1] if heat >= cc.heat_raid2 else TIERS[0]
 
 
-## The raid levers of a site raid (page smallLv): rounds, core, income.
-static func levers(cc: BCampaignConfigData, raid_cfg: BRaidConfigData) -> Dictionary:
-	return {"ROUNDS": cc.site_raid_rounds, "CORE": cc.site_raid_core, "INCOME": maxi(0, ProtoNum.js_round(float(raid_cfg.income) * cc.site_raid_income_pct / 100.0))}
+## The Heat tier of the site raid's own levers (page srTier): v47 routeRule 1 adds the Heat 100 tier (the fourth raid of
+## the 25 / 50 / 75 family, siteRaidWavePct100 / siteRaidHp100), else as `tier`. `rr` = the campaign's routeRule
+## (-1 = the config's; the campaign passes its own lever).
+static func small_tier(heat: int, cc: BCampaignConfigData, rr: int = -1) -> int:
+	return TIER_100 if (cc.route_rule if rr < 0 else rr) != 0 and heat >= cc.heat_purge else tier(heat, cc)
+
+
+## The raid levers of a site raid (page smallLv): rounds, core, income. v47 (routeRule 1): the Heat 100 raid plays
+## siteRaidRounds100 rounds when that is set (0 = siteRaidRounds).
+static func levers(cc: BCampaignConfigData, raid_cfg: BRaidConfigData, heat: int = 0, rr: int = -1) -> Dictionary:
+	var rounds: int = cc.site_raid_rounds100 if (cc.route_rule if rr < 0 else rr) != 0 and heat >= cc.heat_purge and cc.site_raid_rounds100 > 0 else cc.site_raid_rounds
+	return {"ROUNDS": rounds, "CORE": cc.site_raid_core, "INCOME": maxi(0, ProtoNum.js_round(float(raid_cfg.income) * cc.site_raid_income_pct / 100.0))}
 
 
 ## Waves cut to `pct` percent (page smallTrim): k = round(n * pct / 100) units of each wave, evenly picked.
@@ -300,8 +321,8 @@ static func trim(waves: Array, pct: int) -> Array:
 	return out
 
 
-static func wave_pct(heat: int, cc: BCampaignConfigData) -> int:
-	return int(cc.get("site_raid_wave_pct%d" % tier(heat, cc)))
+static func wave_pct(heat: int, cc: BCampaignConfigData, rr: int = -1) -> int:
+	return int(cc.get("site_raid_wave_pct%d" % small_tier(heat, cc, rr)))
 
 
 ## Unit health percent of a raid (page makeRaid after newState): street tier, Heat curve, the Heat 75 step, the PURGE,
@@ -319,7 +340,7 @@ static func hp_pct(base: int, snap: Dictionary, small: bool, cc: BCampaignConfig
 	var t: int = 100 if heat >= cc.heat_purge else tier(heat, cc)
 	hp = maxi(1, ProtoNum.js_round(float(hp * int(cc.get("raid_hp%d" % t))) / 100.0))
 	if small:
-		hp = maxi(1, ProtoNum.js_round(float(hp * int(cc.get("site_raid_hp%d" % tier(heat, cc)))) / 100.0))
+		hp = maxi(1, ProtoNum.js_round(float(hp * int(cc.get("site_raid_hp%d" % small_tier(heat, cc, int(snap.get("routeRule", -1)))))) / 100.0))
 	return hp
 
 
@@ -369,7 +390,7 @@ static func auto_place(s: BRaidState, k: RaidContent) -> void:
 ## The raid side of a site raid after newState (page makeRaid for a site raid): auto-place, the wave cut, unit health.
 static func apply(s: BRaidState, k: RaidContent, snap: Dictionary, cc: BCampaignConfigData) -> void:
 	auto_place(s, k)
-	s.d["waves"] = trim(s.d["waves"], wave_pct(int(snap["heat"]), cc))
+	s.d["waves"] = trim(s.d["waves"], wave_pct(int(snap["heat"]), cc, int(snap.get("routeRule", -1))))
 	s.d["hpPct"] = hp_pct(int(s.d["hpPct"]), snap, true, cc)
 
 
@@ -405,9 +426,14 @@ static func reached(result: Dictionary) -> bool:
 ## The flat HQ damage a raid's result asks for (page hqRaw, PORT_SPEC 7.4): the fight tier's hqHit when the raid
 ## reached the HQ (one unit or ten), nothing when held, never in a site raid (`kind` "site"). The campaign applies it
 ## (slice S7), capped by `hq_cap`.
-static func hq_hit_raw(result: Dictionary, kind: String, fight: String, cc: BCampaignConfigData) -> int:
+## v47 (routeRule 1, routeHqPerUnit 1): the HQ stop of a route (`kind` "hq") costs routeHqDmg per unit that reached our
+## HQ (at least one).
+## `route` = the campaign's {rule, per_unit, dmg} (routeRule, routeHqPerUnit, routeHqDmg; {} = the config's).
+static func hq_hit_raw(result: Dictionary, kind: String, fight: String, cc: BCampaignConfigData, route: Dictionary = {}) -> int:
 	if not reached(result) or kind == "site":
 		return 0
+	if kind == "hq" and int(route.get("rule", cc.route_rule)) != 0 and int(route.get("per_unit", cc.route_hq_per_unit)) != 0:
+		return int(route.get("dmg", cc.route_hq_dmg)) * maxi(1, int(result["leaked"]))
 	return cc.hq_hit_hard if fight == "hard" else cc.hq_hit_med if fight == "medium" else cc.hq_hit_easy
 
 

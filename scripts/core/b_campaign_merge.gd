@@ -182,11 +182,11 @@ func apply(o: BOperativeState, k: String, st: int, extra: String) -> void:
 				dl.append(int(w["src"]["i"]))
 			SRC_CARRY:
 				dc.append(int(w["src"]["i"]))
-	dl.sort()
+	IdSort.sort_ids(dl)
 	dl.reverse()
 	for i in dl:
 		o.keep.remove_at(i)
-	dc.sort()
+	IdSort.sort_ids(dc)
 	dc.reverse()
 	for i in dc:
 		g.c.carry.remove_at(i)
@@ -222,7 +222,7 @@ func moves() -> Array[String]:
 	var ids: Array[int] = []
 	for o in C.crew:
 		ids.append((o as BOperativeState).id)
-	ids.sort()
+	IdSort.sort_ids(ids)
 	for id in ids:
 		for k in g.RK.rules.weapon_order:
 			for st in FROM_STARS:

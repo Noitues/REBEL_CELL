@@ -1378,6 +1378,14 @@
    "config": "campaign"
   },
   {
+   "id": "routeCarryPct",
+   "domain": "campaign",
+   "default": 100,
+   "group": "v47",
+   "description": "v47: percent of its health a surviving corp unit keeps when the raid moves on to the next stop (100 = unchanged)",
+   "config": "campaign"
+  },
+  {
    "id": "routeCostCorp",
    "domain": "campaign",
    "default": 3,
@@ -1391,6 +1399,78 @@
    "default": 1,
    "group": "Raid route",
    "description": "Raid route: cost of crossing a street junction or a claimed site (the raid takes the cheapest road home)",
+   "config": "campaign"
+  },
+  {
+   "id": "routeFallbackFight",
+   "domain": "campaign",
+   "default": 0,
+   "group": "v47 (0/1)",
+   "description": "v47 (0/1): 1 = the operative of a site that fell falls back to HQ at once and defends the HQ stop too; 0 = it sits out the rest of the raid (only the operatives stationed at HQ when the raid began defend the HQ stop)",
+   "config": "campaign"
+  },
+  {
+   "id": "routeHqDmg",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v47",
+   "description": "v47: HQ integrity lost for each corp unit that reaches our HQ in the HQ stop (routeHqPerUnit 1)",
+   "config": "campaign"
+  },
+  {
+   "id": "routeHqPerUnit",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v47 (0/1)",
+   "description": "v47 (0/1): 1 = the HQ stop damages our HQ by routeHqDmg for every corp unit that reaches it (flat per unit, capped by hqRaidCapPct); 0 = the v46 flat hit per raid by tier (hqHitEasy / Med / Hard) once any unit reaches it",
+   "config": "campaign"
+  },
+  {
+   "id": "routeLeakCarry",
+   "domain": "campaign",
+   "default": 30,
+   "group": "v47",
+   "description": "v47: percent of the corp units that reached the core of a fallen site in its last round (the leakers) that walk on to the next stop with the survivors (0 = only units still alive walk on)",
+   "config": "campaign"
+  },
+  {
+   "id": "routeMaxStops",
+   "domain": "campaign",
+   "default": 2,
+   "group": "v47",
+   "description": "v47: most claimed sites a raid fights at before HQ, the target included (2 = the target and ONE more; the one nearest to HQ is kept; 0 = no cap)",
+   "config": "campaign"
+  },
+  {
+   "id": "routeMinRounds",
+   "domain": "campaign",
+   "default": 2,
+   "group": "v47",
+   "description": "v47: the fewest rounds a later stop plays (a stop plays the rounds the raid has not played yet, but never fewer than this; with 1, a raid that falls in its last round gets one round at the next stop)",
+   "config": "campaign"
+  },
+  {
+   "id": "routeNextWavePct",
+   "domain": "campaign",
+   "default": 100,
+   "group": "v47",
+   "description": "v47: percent of each remaining wave (rounds not yet played) that moves on to a later stop (100 = all of it)",
+   "config": "campaign"
+  },
+  {
+   "id": "routeRule",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v47 raid routes (0/1)",
+   "description": "v47 raid routes (0/1): 1 = a raid has a ROUTE: its target site (as before), then the claimed sites on the shortest street path from it to our HQ (lowest site id breaks ties), then our HQ. The target is fought exactly as a v46 site raid; if it HOLDS the raid ends; if it FALLS the surviving corp units and the waves not yet played move on to the next stop (a normal fight there with that site's own operative, locker, stock and supporters, then the HQ stop with the operatives stationed at HQ). Heat 100 is the same raid at its strongest (no PURGE, no recall). 0 = v46 exactly",
+   "config": "campaign"
+  },
+  {
+   "id": "routeSupOnce",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v47 (0/1)",
+   "description": "v47 (0/1): 1 = a supporter who already fought at a fallen stop of this raid does not support at a later stop",
    "config": "campaign"
   },
   {
@@ -1522,6 +1602,14 @@
    "config": "campaign"
   },
   {
+   "id": "siteRaidHp100",
+   "domain": "campaign",
+   "default": 180,
+   "group": "v47",
+   "description": "v47: corp unit health percent of the Heat 100 raid on top of raidHp100 (routeRule 1 only)",
+   "config": "campaign"
+  },
+  {
    "id": "siteRaidHp25",
    "domain": "campaign",
    "default": 140,
@@ -1586,11 +1674,27 @@
    "config": "campaign"
   },
   {
+   "id": "siteRaidRounds100",
+   "domain": "campaign",
+   "default": 0,
+   "group": "v47",
+   "description": "v47: rounds of the Heat 100 raid (0 = siteRaidRounds; routeRule 1 only)",
+   "config": "campaign"
+  },
+  {
    "id": "siteRaidSupport",
    "domain": "campaign",
    "default": 1,
    "group": "v38 (0/1)",
    "description": "v38 (0/1): operatives stationed at sites next to the target join the small fight, each on their own side of it (0 = the target's operative alone)",
+   "config": "campaign"
+  },
+  {
+   "id": "siteRaidWavePct100",
+   "domain": "campaign",
+   "default": 100,
+   "group": "v47",
+   "description": "v47: percent of each wave of the Heat 100 raid (the fourth tier of the 25 / 50 / 75 family; routeRule 1 only)",
    "config": "campaign"
   },
   {
