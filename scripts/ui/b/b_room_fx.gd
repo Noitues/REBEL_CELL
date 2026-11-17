@@ -87,9 +87,10 @@ func bloom(from: Vector2, page: Control, done: Callable = Callable()) -> void:
 
 
 ## T4 close: the page `page` (given up by the game) goes back into the room at `to` and is freed; bits fly from it to each of
-## `targets` (px: the purse, the deck); `done` when it has gone.
-func close_page(page: Control, to: Vector2, targets: Array[Vector2], done: Callable = Callable()) -> void:
-	_add(K_CLOSE, {"to": to, "node": page, "free": true, "targets": targets}, done)
+## `targets` (px: the purse, the deck), each stream from `sources[i]` when given (the reward item on the page; else the page's
+## middle); `done` when it has gone.
+func close_page(page: Control, to: Vector2, targets: Array[Vector2], done: Callable = Callable(), sources: Array[Vector2] = []) -> void:
+	_add(K_CLOSE, {"to": to, "node": page, "free": true, "targets": targets, "sources": sources}, done)
 
 
 ## T4 lost: the loss page `page` rises from the screen bottom as bits and types on.
@@ -244,8 +245,9 @@ func _draw() -> void:
 				var tg: Array = d["targets"]
 				var kb: float = CityZoomMotion.eased(t / maxf(cfg.zr_mo_reward_bits_s, 0.001), Tween.TRANS_QUAD, Tween.EASE_IN_OUT)
 				if kb < 1.0:
-					var c0: Vector2 = size * 0.5
+					var src: Array = d.get("sources", [])
 					for ti in tg.size():
+						var c0: Vector2 = src[ti] if ti < src.size() else size * 0.5
 						for i in int(cfg.zr_mo_bits_n * 0.25):
 							var jit: Vector2 = Vector2(hash01(i, 6 + ti) - 0.5, hash01(i, 9 + ti) - 0.5) * size.y * 0.25
 							var arc: Vector2 = Vector2(0.0, -size.y * 0.15) * sin(kb * PI)

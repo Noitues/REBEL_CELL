@@ -406,3 +406,18 @@ func test_durations_come_from_config() -> void:
 		var src: String = FileAccess.get_file_as_string(path)
 		var re := RegEx.create_from_string("(?m)^[^#\\n]*\\b(t|sec|seconds|dur)\\b\\s*[-+*/<>=]+\\s*[0-9]+\\.[0-9]*[1-9]")
 		assert_null(re.search(src), "%s: no literal timing" % path)
+
+
+## The reward seam (build SC3): the page goes back into the room and is freed whether or not each stream has its own source.
+func test_reward_bits_from_the_items_land() -> void:
+	var fx := BRoomFx.new()
+	add_child_autofree(fx)
+	var page := Control.new()
+	add_child(page)
+	var done: Array[int] = [0]
+	var count := func() -> void: done[0] += 1
+	fx.close_page(page, Vector2(640, 340), [Vector2(10, 10), Vector2(640, 680)] as Array[Vector2], count, [Vector2(300, 300)] as Array[Vector2])
+	MotionSkip.complete_all(fx)
+	assert_false(fx.playing(), "landed")
+	assert_eq(done[0], 1, "done once")
+	assert_true(not is_instance_valid(page) or page.is_queued_for_deletion(), "the page is freed")

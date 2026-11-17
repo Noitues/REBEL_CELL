@@ -485,15 +485,16 @@ func _street_flow(sc: Script) -> bool:
 	var page: Control = view if view != bg else null
 	# the rewards fly only off a won fight's page (a shop's or a terminal's page just goes back into the room)
 	var targets: Array[Vector2] = []
+	var sources: Array[Vector2] = []
 	if page != null and bmo.mode == CityZoomMotion.Mode.COMBAT_WON:
-		targets = _reward_targets()
+		_reward_flights(page, targets, sources)
 	view = bg
 	if c.screen == BCampaignState.SCREEN_NETRUN and c.street != null:
 		_view_script = sc
 		(view as BView).refresh(gs)
 		var back := func() -> void: bmo.play(CityZoomMotion.K_T4, bmo.room)
 		if page != null:
-			fx.close_page(page, at2, targets, back)
+			fx.close_page(page, at2, targets, back, sources)
 		else:
 			back.call()
 		return true
@@ -503,7 +504,7 @@ func _street_flow(sc: Script) -> bool:
 	var link: Dictionary = BJackRun.link_for(c, "")
 	var leave := func() -> void: _leave_street(bg, bmo, lost, link)
 	if page != null:
-		fx.close_page(page, at2, targets, leave)
+		fx.close_page(page, at2, targets, leave, sources)
 	else:
 		leave.call()
 	return true
@@ -584,6 +585,19 @@ func _reward_targets() -> Array[Vector2]:
 	var purse: Vector2 = _status.global_position - fx.global_position + Vector2(0.0, _status.size.y * 0.5)
 	var deck: Vector2 = Vector2(fx.size.x * 0.5, fx.size.y)
 	return [purse, deck]
+
+
+## The seam with the reward screens (build SC3): a reward page may answer `reward_flights() -> Array[Dictionary]`, one entry per
+## reward taken: {"from": Vector2 (global px of the item on the page), "to": "purse" or "deck"}; each streams its bits from there.
+## Without it: one stream from the page's middle to each of the purse and the deck. Fills `targets` and `sources` (overlay px).
+func _reward_flights(page: Control, targets: Array[Vector2], sources: Array[Vector2]) -> void:
+	var ends: Array[Vector2] = _reward_targets()
+	if not page.has_method("reward_flights"):
+		targets.append_array(ends)
+		return
+	for f: Dictionary in page.call("reward_flights"):
+		sources.append((f.get("from", Vector2.ZERO) as Vector2) - fx.global_position)
+		targets.append(ends[0] if String(f.get("to", "")) == "purse" else ends[1])
 
 
 ## Art lane B: lets go of the street kept under a room's screen (a new or loaded campaign, the title, a mounted screen).

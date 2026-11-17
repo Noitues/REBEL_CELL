@@ -743,6 +743,8 @@ func _kind_col(node: StreetNodeState) -> Color:
 
 func _draw_web() -> void:
 	var s: StreetState = gs.c.street
+	if s == null:
+		return  # art lane B: the street over, still shown under the jack-out (T5)
 	var font: Font = get_theme_default_font()
 	var reach: Dictionary = BStreetStage.reach(s)
 	var full: Array[int] = BStreetStage.counted(s)
