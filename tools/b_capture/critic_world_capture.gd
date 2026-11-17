@@ -306,7 +306,14 @@ func _netrun() -> void:
 						await _shot("landing")
 						var h: int = _central_option(v)
 						if h >= 0:
-							v.call("set_hover", h)
+							# critic r0: 03 matched 02; hover as the mouse does (a motion over the room) and log what took
+							var mv := InputEventMouseMotion.new()
+							mv.position = (v.call("room_rect", h) as Rect2).get_center()
+							v.call("_web_input", mv)
+							if int(v.get("hover_room")) != h:
+								v.call("set_hover", h)
+							await _frames(IDLE_FRAMES)
+							print("CRITICCAP node_hover want=%d hover_room=%d" % [h, int(v.get("hover_room"))])
 							await _shot("node_hover")
 							v.call("set_hover", -1)
 						v.call("frame_node", true)
@@ -330,6 +337,8 @@ func _netrun() -> void:
 						continue
 					if _is_fight_room(nd) and c.street.name != first_street and done.has("street_cleared") and not lose:
 						lose = true
+						# netrun_11: the loss page names this street's site (c.district, the site jacked to), not the first street's
+						print("CRITICCAP lose street=%s site=%s first=%s" % [c.street.name, c.street.site_id, first_street])
 						game.apply_intent("go:%d" % pick)
 						await _wait_idle()
 						continue
@@ -459,6 +468,17 @@ func _hold_most() -> bool:
 	return true
 
 
+## The result moment alone (critic r0: 10/11 and 12/13 were the same picture): the report page is held off for this one
+## shot (the view keeps it; it slides in after the moment in play), then shown again for the after-action shot.
+func _result_alone(state: String) -> void:
+	var page: Control = _raid_view().get_node_or_null("FactsPanel") as Control if _raid_view() != null else null
+	if page != null:
+		page.visible = false
+	await _shot(state)
+	if page != null and is_instance_valid(page):
+		page.visible = true
+
+
 func _after_report(state: String) -> void:
 	var wait: float = Motion.seconds(&"raid_report_in") + Motion.delay_of(&"raid_report_in") + REPORT_MARGIN
 	await get_tree().create_timer(wait).timeout
@@ -502,8 +522,8 @@ func _raid() -> void:
 	_press("TickEnd")
 	await _shot("e_hq_units_in")
 	await _open(LOST_FILE, 2147)
-	await _shot("f_result_lost")
+	await _result_alone("f_result_lost")
 	await _after_report("f_after_action_lost")
 	await _open(HELD_FILE, 888)
-	await _shot("f_result_held")
+	await _result_alone("f_result_held")
 	await _after_report("f_after_action_held")
