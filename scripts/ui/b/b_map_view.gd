@@ -20,7 +20,6 @@ signal hq_requested
 ## The player asked for an HQ workshop screen (BWorkshopScreen.TAB_*; the CREW / MARKET doors).
 signal workshop_requested(tab: String)
 
-const LEFT_W := 300.0
 const CELL := Vector2(150, 74)
 const GAP := Vector2(46, 26)
 ## City mode: a site's label box (px), and the frame's padding round the stations (px).
@@ -34,8 +33,8 @@ const REF_SIZE := Vector2(1280, 680)
 const ADVANCE_PANEL_W := 400.0
 ## A-157: the gap (px) between the STAY tag and its station's box (STAY stands beside the box, clear of the END ring).
 const STAY_GAP := 14.0
-## Critic r1 (city 3): STAY / GO are die-cut stickers (BAdvanceSticker) at this tilt, a
-## tail from each to its site's badge (tip clear of it by the rim), and the wax arrow STAY > GO with its head and ring.
+## Critic r1 (city 3): STAY / GO are die-cut stickers (BAdvanceSticker) at this tilt, a tail from each to its site's
+## beacon (tip clear of it by the rim), and the wax arrow STAY > GO with its head and ring.
 const STAY_TILT := -3.0
 const GO_TILT := 3.0
 const TAIL_RIM := 2.0
@@ -43,16 +42,9 @@ const ARROW_BEND := 0.22
 const ARROW_HEAD := 12.0
 const ARROW_POINTS := 12
 const ARROW_RING_GAP := 6.0
-## Critic r1 (city 1-2): the badges' stalk ink and width, the hover wash over the lot and the hover plate's gap / pad.
-const STEM_W := 2.0
-const STEM_BACK_W := 4.0
-const STEM_FOOT_R := 3.0
-const HOVER_WASH_ALPHA := 0.32
-const HOVER_EDGE_W := 2.5
-const HOVER_WASH_GROW := 6.0
-const PLATE_GAP := 10.0
-const PLATE_PAD := 8.0
-const PLATE_W := 250.0
+## The advance layer's dispatch line and key chip: their lift over the dock (px).
+const ADVANCE_LINE_LIFT := 30.0
+const ADVANCE_KEYS_W := 170.0
 
 ## The operative picked in the crew list (a view selection, not game state).
 var sel_op: int = -1
@@ -60,7 +52,21 @@ var hover_site: String = ""
 ## The map camera of the last layout (null in golden mode; art seam).
 var cam: CityIsoCamera = null
 var _sites: Control = null
-var _info: Label = null
+## SC4d HUD pieces (separate, movable controls; `_place_hud` stands them): the top bar, the dock and its tabs, crew cards and
+## dispatch block, JACK IN with its hint, the safehouse panel, the raid banner and order, the hover card.
+var _top: Control = null
+var _dock: PanelContainer = null
+var _tabs: VBoxContainer = null
+var _cards: HBoxContainer = null
+var _dispatch: VBoxContainer = null
+var _jack: Button = null
+var _jack_hint: Label = null
+var _safe: PanelContainer = null
+var _banner: PanelContainer = null
+var _order: PanelContainer = null
+var _hover_card: PanelContainer = null
+## The site last hovered: the dispatch line and JACK IN follow it (a view selection, not game state).
+var focus_site: String = ""
 var _rects: Dictionary = {}
 ## City mode: site id ("_home" = our HQ) -> footprint outline (px, SiteLayer-local); link and route lines (px).
 var _feet: Dictionary = {}
@@ -73,14 +79,16 @@ var _tex: TextureRect = null
 var _grounded: bool = false
 ## Art lane B (B-106): the marks as 3D light in the city (CityMapMarks; null in golden mode or with zr_mm_on off).
 var marks3d: CityMapMarks = null
-## Critic r1 (city): site id -> its badge (BMapSiteBadge), its building's screen point (SiteLayer px), the hover plate,
-## and the called raid's stop marks on the map (the raid look's RaidStopMarksLayer: dotted route, reticle, chips).
-var _badges: Dictionary = {}
+## Critic r1 city / C3: site id -> its building's ground point (SiteLayer px), the beacons as drawn ([{id, g, state, tier,
+## home, corp, hot, words, pips}], id order), each beacon's chip rect, and the called raid's stop marks on the map (the
+## raid look's RaidStopMarksLayer: dotted route, rings, chips); the wax of the advance choice.
 var _anchors: Dictionary = {}
-var _plate: PanelContainer = null
-var _plate_head: Label = null
+var _beacons: Array[Dictionary] = []
+var _chip_rects: Dictionary = {}
 var stop_marks: RaidStopMarksLayer = null
 var _pencil: PencilSet = null
+## The city picture's grade (C3: off-graph grade-down, local light round the sites).
+var _grade: ShaderMaterial = null
 
 
 func _ready() -> void:
@@ -150,6 +158,7 @@ func _keep(n: Node) -> bool:
 	return n == _city or n == _tex
 
 
+
 func _rebuild() -> void:
 	_ensure_city()
 	for ch in get_children():
@@ -158,252 +167,504 @@ func _rebuild() -> void:
 	var c: BCampaignState = gs.c
 	if sel_op < 0 or c.op(sel_op) == null:
 		sel_op = c.crew[0].id if not c.crew.is_empty() else -1
-	var bg := ColorRect.new()
-	bg.color = PANEL
-	bg.position = Vector2.ZERO
-	bg.size = Vector2(LEFT_W, 700)
-	add_child(bg)
-	var v := VBoxContainer.new()
-	v.name = "Crew"
-	v.position = Vector2(12, 8)
-	v.custom_minimum_size = Vector2(LEFT_W - 24, 0)
-	add_child(v)
-	_doors(v)
-	v.add_child(make_label(tr("CREW"), UiTheme.font_px(UiTheme.LABEL), PUNK))
-	for o in c.crew:
-		var b := Button.new()
-		b.name = "Op_%d" % o.id
-		var st: String = c.station_of(o.id)
-		b.text = tr("%s  %s  lv %d  deck %d  @ %s") % [o.cs, o.cls.to_upper(), o.lv, o.deck.size(), st]
-		b.toggle_mode = true
-		b.button_pressed = o.id == sel_op
-		var oid: int = o.id
-		b.pressed.connect(func() -> void:
-			sel_op = oid
-			_rebuild())
-		v.add_child(b)
-	v.add_child(make_label(tr("Click a site to launch the picked operative; right-click to restation."), UiTheme.font_px(UiTheme.CAPTION), DIM))
-	_restation(v)
-	_heat_bar(v)
-	v.add_child(make_label(tr("SAFEHOUSE"), UiTheme.font_px(UiTheme.BASE_SIZE), TEAL))
-	for pair in [["heat", tr("DEFLECT HEAT (Heat -%d)") % gs.K.lv("shopHeatDown"), "shopHeat"],
-			["net", tr("RESTORE SAFETY NET"), "shopNet"], ["hq", tr("REPAIR HQ"), "shopHqCost"]]:
-		var w: Dictionary = gs.shop_why(String(pair[0]), "")
-		var label: String = tr("%s   %d credits") % [String(pair[1]), gs.K.lv(String(pair[2]))]
-		v.add_child(make_move_button(label, "shop:" + String(pair[0]), "" if w.is_empty() else BWords.why(w)))
+	_banner = null
+	_order = null
+	stop_marks = null
 	_sites = Control.new()
 	_sites.name = "SiteLayer"
-	_sites.position = Vector2(LEFT_W + 20, 20)
-	_sites.size = Vector2(940, 620)
 	_sites.mouse_filter = Control.MOUSE_FILTER_STOP
 	_sites.draw.connect(_draw_sites)
 	_sites.gui_input.connect(_site_input)
+	_sites.mouse_exited.connect(_hover_to.bind(""))
 	add_child(_sites)
-	_badges.clear()
-	stop_marks = null
-	_info = make_label("", UiTheme.font_px(UiTheme.BASE_SIZE), INK)
-	_info.name = "SiteInfo"
-	_info.position = Vector2(LEFT_W + 20, 600)
-	if gs.city != null:
-		_make_plate()
-	else:
-		add_child(_info)
+	_top = Control.new()
+	_top.name = "TopRail"
+	_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_top.draw.connect(_draw_top)
+	add_child(_top)
+	_dock = PanelContainer.new()
+	_dock.name = "Dock"
+	_dock.add_theme_stylebox_override("panel", BMapLook.panel())
+	add_child(_dock)
+	_doors()
+	_crew_cards()
+	_dispatch_block()
+	_jack_in()
+	_safehouse()
+	_raid_pending()
 	_advance_stickers()
+	_hover_card = PanelContainer.new()
+	_hover_card.name = "HoverCard"
+	_hover_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hover_card.visible = false
+	add_child(_hover_card)
 	_place()
 	_show_info()
 
 
-## Critic r1 (city 2): the hover plate in navy terminal glass, shown beside the hovered site (`_place_plate`): the name in
-## display caps, then the site line (`_info`: kind, tier, state, who is stationed, launch or why not).
-func _make_plate() -> void:
-	_plate = PanelContainer.new()
-	_plate.name = "SitePlate"
-	_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Palette.TERMINAL_BG
-	sb.border_color = Palette.TERMINAL_EDGE
-	sb.border_width_top = int(STEM_BACK_W)
-	sb.set_border_width(SIDE_LEFT, 1)
-	sb.set_border_width(SIDE_RIGHT, 1)
-	sb.set_border_width(SIDE_BOTTOM, 1)
-	sb.set_content_margin_all(PLATE_PAD)
-	_plate.add_theme_stylebox_override("panel", sb)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", UiTheme.SP_XS)
-	_plate.add_child(v)
-	_plate_head = make_label("", UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
-	_plate_head.name = "PlateHead"
-	_plate_head.add_theme_font_override("font", Palette.display())
-	v.add_child(_plate_head)
-	_info.position = Vector2.ZERO
-	_info.add_theme_font_override("font", Palette.mono())
-	_info.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
-	_info.add_theme_color_override("font_color", Palette.TERMINAL_TEXT)
-	_info.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_info.custom_minimum_size.x = PLATE_W
-	v.add_child(_info)
-	_plate.visible = false
-	add_child(_plate)
+## The height (px) the bottom dock takes: the camera keeps the stations clear of it (art's seam: the margin).
+func bottom_margin() -> float:
+	return BMapLook.DOCK_H + BMapLook.DOCK_GAP * 2.0
 
 
-## The hovered site (a view selection): grows its badge, washes its lot, shows its plate beside it ("" = none).
-func set_hover_site(id: String) -> void:
-	if id == hover_site:
+## A text label in the screens' lettering (display or mono face).
+func _txt(t: String, px: int, col: Color, mono: bool = false) -> Label:
+	return BHqLook.text(t, Palette.mono() if mono else Palette.display(), px, col)
+
+
+## The top bar: HEAT numeral, the rail with its band names and RAID / PURGE marks (the session's own thresholds), then
+## credits, HQ integrity and crew places.
+func _draw_top() -> void:
+	if gs == null or _top == null:
 		return
-	if _badges.has(hover_site):
-		(_badges[hover_site] as BMapSiteBadge).hot = false
-	hover_site = id
-	if _badges.has(id):
-		var b: BMapSiteBadge = _badges[id]
-		b.hot = true
-		b.place_at(_rects[id].get_center())
-		_sites.move_child(b, -1)
-	_show_info()
-	_place_plate()
-	if _sites != null:
-		_sites.queue_redraw()
-
-
-## Puts the hover plate beside the hovered badge (right of it, flipped left at the view's edge; kept on screen).
-func _place_plate() -> void:
-	if _plate == null or not is_instance_valid(_plate):
-		return
-	var r: Rect2 = _rects.get(hover_site, Rect2())
-	_plate.visible = hover_site != "" and r.has_area() and cam != null
-	if not _plate.visible:
-		return
-	_plate.reset_size()
-	var sz: Vector2 = _plate.get_combined_minimum_size()
-	var k: float = BMapSiteBadge.HOVER_SCALE
-	var c: Vector2 = _sites.position + r.get_center()
-	var half: float = r.size.x * 0.5 * k
-	# Candidate sides in a fixed order (right, left, below, above); the first that covers the fewest other badges wins.
-	var cands: Array[Vector2] = [Vector2(c.x + half + PLATE_GAP, c.y - sz.y * 0.5), Vector2(c.x - half - PLATE_GAP - sz.x, c.y - sz.y * 0.5),
-		Vector2(c.x - sz.x * 0.5, c.y + half + PLATE_GAP), Vector2(c.x - sz.x * 0.5, c.y - half - PLATE_GAP - sz.y)]
-	var lo := Vector2(_sites.position.x + PLATE_GAP, PLATE_GAP)
-	var hi: Vector2 = _vs() - sz - Vector2(PLATE_GAP, PLATE_GAP)
-	var best := Vector2.INF
-	var best_n: int = -1
-	for at in cands:
-		var q := Vector2(clampf(at.x, lo.x, maxf(lo.x, hi.x)), clampf(at.y, lo.y, maxf(lo.y, hi.y)))
-		var box := Rect2(q, sz)
-		if box.intersects(Rect2(r.position + _sites.position, r.size)):
-			continue
-		var n: int = 0
-		for id in _rects:
-			var o: Rect2 = _rects[id]
-			if String(id) != hover_site and box.intersects(Rect2(o.position + _sites.position, o.size).grow(PLATE_GAP)):
-				n += 1
-		if best_n < 0 or n < best_n:
-			best = q
-			best_n = n
-	_plate.position = best if best_n >= 0 else cands[0]
-
-
-## Critic r1 (city 1): one badge per site and our HQ on the site layer at the declutter's places (`_rects` = the discs,
-## what a click picks), made on first use and refilled each layout.
-func _sync_badges() -> void:
 	var c: BCampaignState = gs.c
-	var chips: Dictionary = {}
-	for id in _anchors:
-		chips[id] = _chip_of(String(id))
-	var laid: Dictionary = BMapSiteBadge.declutter(_anchors, chips)
-	var ids: Array = laid.keys()
-	IdSort.sort_ids(ids)
-	for id in ids:
-		var sid: String = String(id)
-		var b: BMapSiteBadge = _badges.get(sid)
-		if b == null:
-			b = BMapSiteBadge.new()
-			_sites.add_child(b)
-			_badges[sid] = b
-		var s: Dictionary = c.site(sid) if sid != BMapSiteBadge.HOME else {}
-		var kind: String = String(s["kind"]) if not s.is_empty() and s["kind"] != null else ""
-		var st: String = gs.site_state(s) if not s.is_empty() else BMapSiteBadge.ST_CLAIMED
-		var col: bool = bool(laid[id]["collapsed"])
-		b.setup(sid, kind, st, int(s.get("tier", 0)), String(chips[id]), col)
-		b.hot = sid == hover_site
-		var cc: Vector2 = laid[id]["c"]
-		b.place_at(cc)
-		var rr: float = BMapSiteBadge.radius(col)
-		_rects[sid] = Rect2(cc - Vector2(rr, rr), Vector2(rr, rr) * 2.0)
-	for id in _badges.keys():
-		if not laid.has(id):
-			(_badges[id] as BMapSiteBadge).queue_free()
-			_badges.erase(id)
-	if _badges.has(hover_site):
-		_sites.move_child(_badges[hover_site], -1)
+	var disp: Font = Palette.display()
+	var mono: Font = Palette.mono()
+	var marks: Array[int] = []
+	for m in gs.cr.heat_marks:
+		marks.append(int(m))
+	var hmax: int = maxi(1, gs.K.lv("heatMax"))
+	var band: int = HeatPoster.band_of(c.heat, marks)
+	var bcol: Color = Palette.HEAT_BAND_COLORS[mini(band, Palette.HEAT_BAND_COLORS.size() - 1)]
+	var cap: int = UiTheme.font_px(UiTheme.CAPTION)
+	var m0: float = BMapLook.MARGIN
+	_top.draw_rect(Rect2(Vector2.ZERO, Vector2(_top.size.x, BMapLook.TOP_H)), Color(Palette.INK, 0.55))
+	_top.draw_string(mono, Vector2(m0, 34), tr("HEAT"), HORIZONTAL_ALIGNMENT_LEFT, -1, cap, Palette.TEXT_MID)
+	_top.draw_string(disp, Vector2(m0 + 44.0, 44), str(c.heat), HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.TITLE) + 14, bcol)
+	var x0: float = BMapLook.RAIL_X
+	var x1: float = _top.size.x - BMapLook.RAIL_RIGHT_W
+	var y: float = BMapLook.RAIL_Y
+	var hx: float = x0 + (x1 - x0) * float(c.heat) / float(hmax)
+	_top.draw_line(Vector2(x0, y), Vector2(x1, y), Color(Palette.TEXT_LO, 0.6), BMapLook.RAIL_W)
+	_top.draw_line(Vector2(x0, y), Vector2(hx, y), bcol, BMapLook.RAIL_W)
+	_top.draw_circle(Vector2(hx, y), BMapLook.DIAMOND * 0.7, Palette.TEXT_HI)
+	var d: float = BMapLook.DIAMOND
+	for i in marks.size():
+		var mx: float = x0 + (x1 - x0) * float(marks[i]) / float(hmax)
+		var last: bool = i == marks.size() - 1
+		var mc: Color = Palette.HARM if last else Palette.HEAT_BAND_COLORS[mini(i + 1, Palette.HEAT_BAND_COLORS.size() - 1)]
+		var dia := PackedVector2Array([Vector2(mx, y - d), Vector2(mx + d, y), Vector2(mx, y + d), Vector2(mx - d, y)])
+		if last or c.fired.has(marks[i]):
+			_top.draw_colored_polygon(dia, mc)
+		else:
+			_top.draw_polyline(PackedVector2Array([dia[0], dia[1], dia[2], dia[3], dia[0]]), mc, 1.5)
+		var word: String = tr("PURGE") if last else tr("RAID")
+		_top.draw_string(mono, Vector2(mx - 40.0, y - d - 4.0), "%d %s" % [marks[i], word], HORIZONTAL_ALIGNMENT_CENTER, 80.0, cap, mc)
+	for b in mini(marks.size(), 4):
+		var lo: float = 0.0 if b == 0 else float(marks[b - 1])
+		var cx: float = x0 + (x1 - x0) * (lo + float(marks[b])) * 0.5 / float(hmax)
+		var bc: Color = Palette.HEAT_BAND_COLORS[mini(b, Palette.HEAT_BAND_COLORS.size() - 1)] if b == band else Palette.TEXT_LO
+		_top.draw_string(disp, Vector2(cx - 60.0, y + 26.0), tr(HeatPoster.BAND_WORDS[b]).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 120.0, UiTheme.font_px(UiTheme.BODY), bc)
+	var sx: float = x1 + 56.0
+	var stats: Array = [[tr("CREDITS"), str(c.credits), Palette.CELL_ACID], [tr("HQ"), "%d/%d" % [c.hq_hp, c.hq_max], Palette.CELL_PINK],
+		[tr("CREW"), "%d/%d" % [c.crew.size(), gs.K.lv("crewPlaces")], BHqLook.cyan()]]
+	for s in stats:
+		_top.draw_string(mono, Vector2(sx, 20), String(s[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, cap, Palette.TEXT_MID)
+		_top.draw_string(disp, Vector2(sx, 46), String(s[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.TITLE), s[2])
+		sx += 92.0
 
 
-## The chip under site `id`'s badge: its tier; our HQ's name and integrity.
-func _chip_of(id: String) -> String:
-	if id == BMapSiteBadge.HOME:
-		return tr("OUR HQ  %d/%d") % [gs.c.hq_hp, gs.c.hq_max]
-	return tr("T%d") % int(gs.c.site(id).get("tier", 0))
+## The dock's tabs (CREW / MARKET / DEFENSE) with their sub-counts; they open the HQ screens over the map (SC1).
+func _doors() -> void:
+	var c: BCampaignState = gs.c
+	_tabs = VBoxContainer.new()
+	_tabs.name = "Doors"
+	_tabs.add_theme_constant_override("separation", UiTheme.SP_XS)
+	add_child(_tabs)
+	var raid_on: bool = not c.rctx.is_empty()
+	var defs: Array = [["DoorCrew", tr("CREW"), "%d / %d" % [c.crew.size(), gs.K.lv("crewPlaces")], BWorkshopScreen.TAB_RECRUIT, BHqLook.cyan()],
+		["DoorMarket", tr("MARKET"), tr("%d CR") % c.credits, BWorkshopScreen.TAB_WEAPONS, Palette.CELL_ACID],
+		["OpenHq", tr("DEFENSE"), tr("RAID PENDING") if raid_on else tr("NO RAID"), "", Palette.CELL_PINK]]
+	for d in defs:
+		var col: Color = d[4]
+		var b := Button.new()
+		b.name = String(d[0])
+		b.text = "%s   %s" % [String(d[1]), String(d[2])]
+		b.custom_minimum_size = Vector2(BMapLook.TABS_W, 32.0)
+		b.add_theme_font_override("font", Palette.display())
+		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
+		b.add_theme_color_override("font_color", col)
+		b.add_theme_color_override("font_hover_color", Palette.TEXT_HI)
+		for st in ["normal", "hover", "pressed", "focus"]:
+			b.add_theme_stylebox_override(st, BHqLook.box(Color(col, 0.28 if st == "hover" else 0.12), col, 2.0, 3))
+		var t: String = d[3]
+		if t == "":
+			b.pressed.connect(func() -> void: hq_requested.emit())
+		else:
+			b.pressed.connect(func() -> void: workshop_requested.emit(t))
+		_tabs.add_child(b)
+
+
+## WHO GOES IN: one card per operative (portrait, callsign, level, class and station, READY / GOES), the picked one in
+## a lime frame; an empty card names the free places.
+func _crew_cards() -> void:
+	var c: BCampaignState = gs.c
+	_cards = HBoxContainer.new()
+	_cards.name = "WhoGoesIn"
+	_cards.add_theme_constant_override("separation", UiTheme.SP_S)
+	add_child(_cards)
+	for o in c.crew:
+		var b := Button.new()
+		b.name = "Op_%d" % o.id
+		var st: String = c.station_of(o.id)
+		b.tooltip_text = tr("%s  %s  lv %d  deck %d  @ %s") % [o.cs, o.cls.to_upper(), o.lv, o.deck.size(), st]
+		b.toggle_mode = true
+		b.button_pressed = o.id == sel_op
+		b.custom_minimum_size = BMapLook.CARD
+		var picked: bool = o.id == sel_op
+		var col: Color = BMapLook.SELECT if picked else BMapLook.edge()
+		for sn in ["normal", "hover", "pressed", "focus"]:
+			b.add_theme_stylebox_override(sn, BHqLook.box(Color(BMapLook.GLASS, 1.0), col, 3.0 if picked else 1.0, 3))
+		var bust: Control = BHqLook.bust(o.cls, o.cs, Vector2.ONE * BMapLook.BUST)
+		bust.position = Vector2(6, 6)
+		b.add_child(bust)
+		var nm: Label = _txt(o.cs, UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
+		nm.position = Vector2(BMapLook.BUST + 12.0, 6)
+		b.add_child(nm)
+		var lv: Label = _txt("R%d" % o.lv, UiTheme.font_px(UiTheme.BODY), BHqLook.class_color(o.cls))
+		lv.position = Vector2(BMapLook.BUST + 12.0, 30)
+		b.add_child(lv)
+		var cl: Label = _txt("%s . %s" % [o.cls.to_upper(), st], UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true)
+		cl.position = Vector2(6, 58)
+		b.add_child(cl)
+		var tag: Label = _txt(tr("READY . GOES") if picked else tr("READY"), UiTheme.font_px(UiTheme.CAPTION), Palette.INK if picked else BMapLook.edge(), true)
+		tag.position = Vector2(6, 74)
+		if picked:
+			var bar := ColorRect.new()
+			bar.color = BMapLook.SELECT
+			bar.position = Vector2(0, 72)
+			bar.size = Vector2(BMapLook.CARD.x, 20)
+			bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(bar)
+		b.add_child(tag)
+		var oid: int = o.id
+		b.pressed.connect(func() -> void:
+			sel_op = oid
+			_rebuild())
+		_cards.add_child(b)
+	var free: int = gs.K.lv("crewPlaces") - c.crew.size()
+	if free > 0:
+		var p := PanelContainer.new()
+		p.name = "FreePlaces"
+		p.custom_minimum_size = BMapLook.CARD
+		p.add_theme_stylebox_override("panel", BHqLook.box(Color(BMapLook.GLASS, 0.5), Palette.TEXT_LO, 1.0, 3))
+		var v := VBoxContainer.new()
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		var l1: Label = _txt(tr("%d SLOTS") % free, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
+		l1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var l2: Label = _txt(tr("recruit at HQ"), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO, true)
+		l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l1)
+		v.add_child(l2)
+		p.add_child(v)
+		_cards.add_child(p)
+
+
+## The dispatch block: "DISPATCH", the one line "OP > SITE NAME" and the site's chips. `_show_info` fills it.
+func _dispatch_block() -> void:
+	_dispatch = VBoxContainer.new()
+	_dispatch.name = "DispatchBlock"
+	_dispatch.add_theme_constant_override("separation", UiTheme.SP_XS)
+	add_child(_dispatch)
+
+
+## JACK IN, right of the dock: launches the picked operative at the site last hovered (clicking a site still launches
+## at once). Disabled with the refusal as its hover text.
+func _jack_in() -> void:
+	_jack = Button.new()
+	_jack.name = "JackIn"
+	_jack.text = tr("JACK IN")
+	_jack.add_theme_font_override("font", Palette.display())
+	_jack.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.TITLE) + 10)
+	_jack.add_theme_color_override("font_color", Palette.INK)
+	_jack.add_theme_color_override("font_hover_color", Palette.INK)
+	_jack.add_theme_color_override("font_disabled_color", Color(Palette.INK, 0.6))
+	for sn in ["normal", "hover", "pressed", "focus"]:
+		var fill: Color = Palette.CELL_ACID.lightened(0.2) if sn == "hover" else Palette.CELL_ACID
+		_jack.add_theme_stylebox_override(sn, BHqLook.box(fill, Palette.PAPER, 4.0, 8))
+	_jack.add_theme_stylebox_override("disabled", BHqLook.box(Color(Palette.CELL_ACID, BMapLook.DISABLED_ALPHA), Palette.PAPER, 4.0, 8))
+	_jack.pressed.connect(func() -> void: click_site(focus_site))
+	add_child(_jack)
+	_jack_hint = _txt(tr("SPACE  launch"), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID, true)
+	_jack_hint.name = "JackHint"
+	_jack_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_jack_hint)
 
 
 ## The restation prices, in the order the buttons show them.
 const STATION_PAYS: Array[String] = ["free", "heat", "cr"]
 
 
-## The picked operative's legal restation moves (page legal `station:OP@DEST:free|heat|cr`), one button each, so
-## the Heat price has a control too (SY5c: the v45 seed-2 golden pays Heat); right-click on a site stays the credits
-## shortcut.
-func _restation(v: VBoxContainer) -> void:
+## A move button: disabled with the refusal as its hover text, never a red sentence.
+func _move_btn(text: String, move: String, why: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.name = "Move_" + move.replace(":", "_").replace("@", "_")
+	b.set_meta("move", move)
+	b.disabled = why != ""
+	b.tooltip_text = why
+	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
+	# critic r1 (city, placeholder skin): the safehouse moves as the dock's chips: glass, chrome edge, the display face
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_font_override("font", Palette.display())
+	b.add_theme_color_override("font_color", Palette.TEXT_HI)
+	b.add_theme_color_override("font_hover_color", BMapLook.SELECT)
+	b.add_theme_color_override("font_disabled_color", Palette.TEXT_LO)
+	for sn in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var edge: Color = BMapLook.SELECT if sn == "hover" else (Palette.TEXT_LO if sn == "disabled" else BMapLook.edge())
+		var sb: StyleBoxFlat = BHqLook.box(Color(BMapLook.edge(), BMapLook.MOVE_FILL_HOT if sn == "hover" else BMapLook.MOVE_FILL), edge, BMapLook.EDGE_PX * 0.5, 3)
+		sb.set_content_margin_all(UiTheme.SP_XS)
+		sb.content_margin_left = UiTheme.SP_S
+		b.add_theme_stylebox_override(sn, sb)
+	b.pressed.connect(func() -> void: intent.emit(move))
+	return b
+
+
+## The safehouse panel over the map's right edge: the picked operative's legal restation moves (page legal
+## `station:OP@DEST:free|heat|cr`, one button each so the Heat price has a control too) and the three shop moves.
+func _safehouse() -> void:
+	var c: BCampaignState = gs.c
+	_safe = PanelContainer.new()
+	_safe.name = "SafehousePanel"
+	_safe.add_theme_stylebox_override("panel", BMapLook.panel())
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", UiTheme.SP_XS)
+	_safe.add_child(v)
+	add_child(_safe)
+	v.add_child(_txt(tr("SAFEHOUSE"), UiTheme.font_px(UiTheme.BODY), BHqLook.cyan(), true))
+	var o: BOperativeState = c.op(sel_op)
+	if o != null and gs.stationing():
+		var dests: Array = [BCampaignState.HQ]
+		dests.append_array(gs.claimed_ids())
+		var row := HFlowContainer.new()
+		row.name = "Restation"
+		for d in dests:
+			for pi in STATION_PAYS.size():
+				var pay: String = STATION_PAYS[pi]
+				if not gs.station_why(o, String(d), pay).is_empty():
+					continue
+				var price: String = tr("free")
+				if pi == 1:
+					price = tr("Heat +%d") % gs.K.lv("restationHeat")
+				elif pi == 2:
+					price = tr("%d credits") % gs.restation_credits()
+				row.add_child(_move_btn(tr("TO %s (%s)") % [String(d), price], "station:%d@%s:%s" % [o.id, String(d), pay], ""))
+		if row.get_child_count() == 0:
+			row.free()
+		else:
+			v.add_child(_txt(tr("RESTATION %s") % o.cs, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true))
+			v.add_child(row)
+	for pair in [["heat", tr("DEFLECT HEAT (Heat -%d)") % gs.K.lv("shopHeatDown"), "shopHeat"],
+			["net", tr("RESTORE SAFETY NET"), "shopNet"], ["hq", tr("REPAIR HQ"), "shopHqCost"]]:
+		var w: Dictionary = gs.shop_why(String(pair[0]), "")
+		var label: String = tr("%s   %d credits") % [String(pair[1]), gs.K.lv(String(pair[2]))]
+		v.add_child(_move_btn(label, "shop:" + String(pair[0]), "" if w.is_empty() else BWords.why(w)))
+	# a waiting talent pick is said on the map (picks are taken at a raid's aftermath, the Talents screen shows them)
+	for op in c.crew:
+		if not op.offers.is_empty():
+			var l: Label = _txt(tr("%s has a talent pick waiting.") % op.cs, UiTheme.font_px(UiTheme.CAPTION), Palette.PENCIL_PLAN, true)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD
+			l.custom_minimum_size.x = BMapLook.SAFE_W - 20.0
+			v.add_child(l)
+
+
+## Raid pending: the RAID INCOMING banner on the map and the raid order (the called raid's name and route, as the review
+## step has them). Forecasts stay dev-only: no outcome words here.
+func _raid_pending() -> void:
+	var c: BCampaignState = gs.c
+	if c.rctx.is_empty():
+		return
+	_banner = PanelContainer.new()
+	_banner.name = "RaidIncomingBanner"
+	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner.add_theme_stylebox_override("panel", BHqLook.box(Color(Palette.HARM, 0.88), Palette.PAPER, 2.0, 3))
+	_banner.add_child(_txt(tr("RAID INCOMING"), UiTheme.font_px(UiTheme.TITLE), Palette.INK))
+	add_child(_banner)
+	_order = PanelContainer.new()
+	_order.name = "RaidOrder"
+	_order.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_order.add_theme_stylebox_override("panel", BMapLook.panel(Palette.HARM))
+	var v := VBoxContainer.new()
+	v.add_child(_txt(tr("CORP ORDER"), UiTheme.font_px(UiTheme.CAPTION), Palette.HARM, true))
+	v.add_child(_txt(String(c.rctx.get("name", "")), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI))
+	var stops: Variant = c.rctx.get("stops")
+	var rt: Variant = c.rctx.get("route")
+	var names: Variant = (rt as Dictionary).get("streets") if rt is Dictionary else null
+	var ids: PackedStringArray = PackedStringArray()
+	if stops is Array:
+		for id in stops:
+			ids.append(String(id))
+	elif names is Array:
+		for id in names:
+			ids.append(String(id))
+	if not ids.is_empty():
+		var l: Label = _txt(tr("ROUTE  %s") % " > ".join(ids), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID, true)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD
+		l.custom_minimum_size.x = BMapLook.ORDER_W - 20.0
+		v.add_child(l)
+	v.add_child(_txt(tr("TARGET  our HQ"), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID, true))
+	_order.add_child(v)
+	add_child(_order)
+
+
+## Puts the layers and the HUD pieces where they stand (Call Down from `_place`): the site layer between the top bar
+## and the dock, then the bar, the dock and its parts, JACK IN, the safehouse, the raid order.
+func _place_hud() -> void:
+	var vs: Vector2 = _vs()
+	var m: float = BMapLook.MARGIN
+	_sites.position = Vector2(0.0, BMapLook.TOP_H)
+	_sites.size = Vector2(vs.x, maxf(vs.y - BMapLook.TOP_H - bottom_margin(), 1.0))
+	_top.position = Vector2.ZERO
+	_top.size = Vector2(vs.x, BMapLook.TOP_H)
+	_top.queue_redraw()
+	var dy: float = vs.y - BMapLook.DOCK_H - BMapLook.DOCK_GAP
+	var dock_w: float = vs.x - BMapLook.JACK_W - m * 3.0
+	_dock.position = Vector2(m, dy)
+	_dock.custom_minimum_size = Vector2(dock_w, BMapLook.DOCK_H)
+	_dock.size = Vector2(dock_w, BMapLook.DOCK_H)
+	_tabs.position = Vector2(m + UiTheme.SP_S, dy + UiTheme.SP_S + 8.0)
+	_cards.position = Vector2(m + BMapLook.TABS_W + UiTheme.SP_L, dy + (BMapLook.DOCK_H - BMapLook.CARD.y) * 0.5)
+	var cards_w: float = _cards.get_combined_minimum_size().x
+	_dispatch.position = Vector2(_cards.position.x + cards_w + UiTheme.SP_L, dy + UiTheme.SP_M)
+	_dispatch.custom_minimum_size.x = maxf(m + dock_w - _dispatch.position.x - UiTheme.SP_M, 40.0)
+	_jack.position = Vector2(vs.x - BMapLook.JACK_W - m, dy)
+	_jack.size = Vector2(BMapLook.JACK_W, BMapLook.DOCK_H - 28.0)
+	_jack_hint.position = Vector2(vs.x - BMapLook.JACK_W - m, dy + BMapLook.DOCK_H - 26.0)
+	_jack_hint.custom_minimum_size.x = BMapLook.JACK_W
+	_jack_hint.size.x = BMapLook.JACK_W
+	_safe.position = Vector2(m, BMapLook.TOP_H + m)
+	if _banner != null:
+		_banner.position = Vector2((vs.x - _banner.get_combined_minimum_size().x) * 0.5, BMapLook.TOP_H + m)
+	if _order != null:
+		_order.position = Vector2(vs.x - _order.get_combined_minimum_size().x - m, BMapLook.TOP_H + m)
+
+
+## The hovered site changes (hover card and dispatch follow; the last hovered site stays the JACK IN target).
+func _hover_to(id: String) -> void:
+	if id == hover_site:
+		return
+	hover_site = id
+	if id != "":
+		focus_site = id
+	_hot_beacons()
+	_show_info()
+	if _sites != null:
+		_sites.queue_redraw()
+
+
+## "A2 . T2 . OPEN" line, name, reward chips, the stat rows and the Heat after the run (the session's own numbers).
+func _show_info() -> void:
+	if _hover_card == null or _dispatch == null:
+		return
+	clear(_hover_card)
+	clear(_dispatch)
 	var c: BCampaignState = gs.c
 	var o: BOperativeState = c.op(sel_op)
-	if o == null or not gs.stationing():
-		return
-	var dests: Array = [BCampaignState.HQ]
-	dests.append_array(gs.claimed_ids())
-	var row := HFlowContainer.new()
-	row.name = "Restation"
-	for d in dests:
-		for pi in STATION_PAYS.size():
-			var pay: String = STATION_PAYS[pi]
-			if not gs.station_why(o, String(d), pay).is_empty():
-				continue
-			var price: String = tr("free")
-			if pi == 1:
-				price = tr("Heat +%d") % gs.K.lv("restationHeat")
-			elif pi == 2:
-				price = tr("%d credits") % gs.restation_credits()
-			row.add_child(make_move_button(tr("TO %s (%s)") % [String(d), price], "station:%d@%s:%s" % [o.id, String(d), pay]))
-	if row.get_child_count() == 0:
-		row.free()
-		return
-	v.add_child(make_label(tr("RESTATION %s") % o.cs, UiTheme.font_px(UiTheme.CAPTION), TEAL))
-	v.add_child(row)
+	var fs: Dictionary = c.site(focus_site) if focus_site != "" else {}
+	_dispatch.add_child(_txt(tr("DISPATCH"), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true))
+	if fs.is_empty() or o == null:
+		_dispatch.add_child(_txt(tr("Hover a site."), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_LO))
+	else:
+		_dispatch.add_child(_txt("%s > %s  %s" % [o.cs, String(fs["id"]), String(fs["name"]).to_upper()], UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI))
+		var chips := HFlowContainer.new()
+		chips.add_theme_constant_override("h_separation", UiTheme.SP_S)
+		for ch in _chips(fs):
+			chips.add_child(ch)
+		_dispatch.add_child(chips)
+	var s: Dictionary = c.site(hover_site) if hover_site != "" else {}
+	_hover_card.visible = not s.is_empty()
+	if not s.is_empty():
+		_fill_card(s)
+	if _jack != null:
+		var why: Dictionary = gs.site_why(focus_site, sel_op) if not fs.is_empty() else {"why": "none"}
+		_jack.disabled = not why.is_empty()
+		_jack.tooltip_text = "" if why.is_empty() or fs.is_empty() else BWords.why(why)
+	_place_card()
 
 
-## SC1: the map page's doors (B-107 frame): CREW opens Recruit (Talents is its sibling tab), MARKET opens Weapons (the
-## STASH and the city armories, the roster, merges), DEFENSE the HQ upgrades (`OpenHq`).
-func _doors(v: VBoxContainer) -> void:
-	var c: BCampaignState = gs.c
-	var row := HBoxContainer.new()
-	row.name = "Doors"
-	row.add_theme_constant_override("separation", 4)
-	v.add_child(row)
-	var raid_on: bool = not c.rctx.is_empty()
-	for d in [["DoorCrew", tr("CREW\n%d / %d") % [c.crew.size(), gs.K.lv("crewPlaces")], BWorkshopScreen.TAB_RECRUIT],
-			["DoorMarket", tr("MARKET\n%d CR") % c.credits, BWorkshopScreen.TAB_WEAPONS],
-			["OpenHq", tr("DEFENSE\nRAID PENDING") if raid_on else tr("DEFENSE\nHQ %d / %d") % [c.hq_hp, c.hq_max], ""]]:
-		var b := Button.new()
-		b.name = String(d[0])
-		b.text = String(d[1])
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
-		var t: String = d[2]
-		if t == "":
-			b.add_theme_color_override("font_color", PENCIL_RED)
-			b.pressed.connect(func() -> void: hq_requested.emit())
-		else:
-			b.pressed.connect(func() -> void: workshop_requested.emit(t))
-		row.add_child(b)
-	# a waiting talent pick is said on the map (picks are taken at a raid's aftermath, the Talents screen shows them)
-	for o in c.crew:
-		if not o.offers.is_empty():
-			v.add_child(make_label(tr("%s has a talent pick waiting.") % o.cs, UiTheme.font_px(UiTheme.CAPTION), PENCIL_YELLOW))
+## The site's chips: kind, Heat after a win, tier and state.
+func _chips(s: Dictionary) -> Array[Control]:
+	var out: Array[Control] = []
+	var st: String = gs.site_state(s)
+	if s["kind"] != null:
+		out.append(BMapLook.chip(String(s["kind"]).to_upper(), Palette.CELL_ACID))
+	out.append(BMapLook.chip(tr("HEAT +%d") % gs.clear_heat(s), BMapLook.OPEN))
+	out.append(BMapLook.chip("T%d . %s" % [int(s["tier"]), BWords.site_state_word(st).to_upper()], BMapLook.state_color(st)))
+	return out
+
+
+## The names of the sites next to `s` one column before (opened by) or after (opens) it; our HQ before the first column.
+func _chain(s: Dictionary, step: int) -> String:
+	var out: PackedStringArray = PackedStringArray()
+	var id: String = String(s["id"])
+	if step < 0 and int(s["col"]) == 1:
+		return tr("our HQ")
+	for nid in gs.nbr_ids(id):
+		var o: Dictionary = gs.c.site(String(nid))
+		if not o.is_empty() and int(o["row"]) == int(s["row"]) and int(o["col"]) == int(s["col"]) + step:
+			out.append(String(o["id"]))
+	IdSort.sort_ids(out)
+	return ", ".join(out)
+
+
+func _fill_card(s: Dictionary) -> void:
+	var st: String = gs.site_state(s)
+	var col: Color = BMapLook.state_color(st)
+	_hover_card.add_theme_stylebox_override("panel", BMapLook.panel(col))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", UiTheme.SP_XS)
+	_hover_card.add_child(v)
+	v.add_child(_txt("%s . T%d . %s" % [String(s["id"]), int(s["tier"]), BWords.site_state_word(st).to_upper()], UiTheme.font_px(UiTheme.BODY), col, true))
+	var nm: Label = _txt(String(s["name"]).to_upper(), UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI)
+	nm.autowrap_mode = TextServer.AUTOWRAP_WORD
+	nm.custom_minimum_size.x = BMapLook.HOVER_W - 2.0 * UiTheme.SP_S
+	v.add_child(nm)
+	var chips := HFlowContainer.new()
+	chips.add_theme_constant_override("h_separation", UiTheme.SP_S)
+	for ch in _chips(s):
+		chips.add_child(ch)
+	v.add_child(chips)
+	var rows: Array = []
+	if s["kind"] != null:
+		rows.append([tr("TYPE"), String(s["kind"]).to_upper()])
+	var by: String = _chain(s, -1)
+	if by != "":
+		rows.append([tr("OPENED BY"), by])
+	var opens: String = _chain(s, 1)
+	if opens != "":
+		rows.append([tr("OPENS"), opens])
+	rows.append([tr("EST. HEAT"), "+%d" % gs.clear_heat(s)])
+	var occ: PackedStringArray = PackedStringArray()
+	for o in gs.occupants(String(s["id"])):
+		occ.append(o.cs)
+	if not occ.is_empty():
+		rows.append([tr("STATIONED"), ", ".join(occ)])
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", UiTheme.SP_M)
+	for r in rows:
+		grid.add_child(_txt(String(r[0]), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO, true))
+		grid.add_child(_txt(String(r[1]), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI, true))
+	v.add_child(grid)
+	var after: int = clampi(gs.c.heat + gs.clear_heat(s), 0, gs.K.lv("heatMax"))
+	v.add_child(_txt(tr("Heat after the run: %d") % after, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID, true))
+	_hover_card.custom_minimum_size.x = BMapLook.HOVER_W
+
+
+## The card stands up-right of the site's box, flipped at the screen edges, clear of the top bar and the dock.
+func _place_card() -> void:
+	if _hover_card == null or not _hover_card.visible or not _rects.has(hover_site):
+		return
+	var r: Rect2 = _rects[hover_site]
+	var sz: Vector2 = _hover_card.get_combined_minimum_size()
+	var vs: Vector2 = _vs()
+	var at: Vector2 = _sites.position + Vector2(r.end.x, r.position.y - sz.y) + BMapLook.HOVER_OFFSET
+	if at.x + sz.x > vs.x - BMapLook.MARGIN:
+		at.x = _sites.position.x + r.position.x - sz.x - BMapLook.HOVER_OFFSET.x
+	at.x = maxf(at.x, BMapLook.MARGIN)
+	at.y = clampf(at.y, BMapLook.TOP_H + BMapLook.MARGIN, vs.y - bottom_margin() - sz.y)
+	_hover_card.position = at
+
 
 
 ## The advance choice after a won netrun (`c.adv`): the GO move is legal when the site just taken is still claimed and
@@ -455,12 +716,23 @@ func _advance_stickers() -> void:
 	var line: String = tr("DISPATCH // %s is ours. Move %s up, or hold %s?") % [to_name, o.cs if o != null else "?", from_name]
 	if not gw.is_empty():
 		line = tr("DISPATCH // %s is ours. %s holds %s: %s") % [to_name, o.cs if o != null else "?", from_name, BWords.why(gw)]
-	var disp := make_label(line, UiTheme.font_px(UiTheme.BASE_SIZE), PENCIL_YELLOW)
+	# critic r1 (city, placeholder skin): the dispatch line in the dock's glass with the lime edge, the keys as kit chips
+	var disp := PanelContainer.new()
 	disp.name = "Dispatch"
+	disp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	disp.add_theme_stylebox_override("panel", BMapLook.panel(Palette.CELL_ACID))
+	var dl: Label = _txt(line, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI, true)
+	dl.name = "DispatchLine"
+	disp.add_child(dl)
 	layer.add_child(disp)
 	layer.add_child(_advance_panel(site, o, from_name, to_name, gw.is_empty()))
-	var keys := make_label(tr("G  go   .   S  stay") if gw.is_empty() else tr("S  stay"), UiTheme.font_px(UiTheme.CAPTION), TEAL)
+	var keys := HBoxContainer.new()
 	keys.name = "AdvanceKeys"
+	keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	keys.add_theme_constant_override("separation", UiTheme.SP_S)
+	if gw.is_empty():
+		keys.add_child(BMapLook.chip(tr("G  GO"), Palette.CELL_ACID))
+	keys.add_child(BMapLook.chip(tr("S  STAY"), Palette.TEXT_HI))
 	layer.add_child(keys)
 	_pencil = PencilSet.under(layer)  # critic r1 (city 3): the wax arrow STAY > GO and the ring round GO's site, over the stickers
 
@@ -470,22 +742,17 @@ func _advance_stickers() -> void:
 func _advance_panel(site: Dictionary, o: BOperativeState, from_name: String, to_name: String, can_go: bool) -> Control:
 	var panel := PanelContainer.new()
 	panel.name = "SitePanel"
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(Palette.NET_BG_INNER, 0.94)
-	sb.border_color = Palette.CELL_ACID
-	sb.set_border_width_all(2)
-	sb.set_content_margin_all(10)
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.add_theme_stylebox_override("panel", BMapLook.panel(Palette.CELL_ACID))
 	panel.custom_minimum_size = Vector2(ADVANCE_PANEL_W, 0)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 3)
+	v.add_theme_constant_override("separation", UiTheme.SP_XS)
 	panel.add_child(v)
-	var head := make_label(tr("T%d // %s") % [int(site.get("tier", 0)), to_name.to_upper()], UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI)
+	var head: Label = _txt(tr("T%d // %s") % [int(site.get("tier", 0)), to_name.to_upper()], UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI)
 	head.name = "SiteHead"
 	v.add_child(head)
 	var who: String = o.cs.to_upper() if o != null else "?"
-	v.add_child(make_label(tr("CREW HERE  %s") % who if can_go else tr("CREW  %s  holds %s") % [who, from_name], UiTheme.font_px(UiTheme.CAPTION), TEAL))
+	v.add_child(_txt(tr("CREW HERE  %s") % who if can_go else tr("CREW  %s  holds %s") % [who, from_name], UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan(), true))
 	var gives: PackedStringArray = PackedStringArray()
 	var a: Variant = site.get("assets")
 	if a is Dictionary:
@@ -493,17 +760,17 @@ func _advance_panel(site: Dictionary, o: BOperativeState, from_name: String, to_
 		IdSort.sort_ids(ks)
 		for k in ks:
 			gives.append("%s x%d" % [String(k).to_upper(), int((a as Dictionary)[k])])
-	var gl := make_label(tr("GIVES  %s") % (" . ".join(gives) if not gives.is_empty() else tr("a street to hold")), UiTheme.font_px(UiTheme.CAPTION), PENCIL_YELLOW)
+	var gl: Label = _txt(tr("GIVES  %s") % (" . ".join(gives) if not gives.is_empty() else tr("a street to hold")), UiTheme.font_px(UiTheme.CAPTION), Palette.CELL_ACID, true)
 	gl.name = "Gives"
 	gl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	gl.max_lines_visible = 1
 	gl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	gl.custom_minimum_size.x = ADVANCE_PANEL_W - 24.0
 	v.add_child(gl)
-	var stay := make_label(tr("S  STAY   hold %s") % from_name, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI)
+	var stay: Label = _txt(tr("S  STAY   hold %s") % from_name, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI)
 	stay.name = "OptionStay"
 	v.add_child(stay)
-	var go := make_label(tr("G  GO     move up to %s") % to_name if can_go else tr("GO     not possible now"), UiTheme.font_px(UiTheme.BODY),
+	var go: Label = _txt(tr("G  GO     move up to %s") % to_name if can_go else tr("GO     not possible now"), UiTheme.font_px(UiTheme.BODY),
 		Palette.CELL_ACID if can_go else Palette.TEXT_LO)
 	go.name = "OptionGo"
 	v.add_child(go)
@@ -525,34 +792,58 @@ func _place_advance() -> void:
 		if not r.has_area():
 			r = Rect2(Vector2(40, 40), Vector2.ZERO)
 		var sz: Vector2 = s.size
-		# critic r1 (city 3): GO stands up-right of its site's badge with its tail down to it, never over it
+		# critic r1 (city 3): GO stands up-right of its site's beacon with its tail down to it, never over it
 		var at: Vector2 = _sites.position + Vector2(r.end.x + STAY_GAP, r.position.y - sz.y - STAY_GAP)
 		if n == "Move_advance_no":
 			# A-157: STAY stands beside its station (left of the box, else right), never over the ring drawn at the END stop
 			at = _sites.position + Vector2(r.position.x - sz.x - STAY_GAP, r.get_center().y - sz.y * 0.5)
 			if at.x < 2.0:
 				at.x = _sites.position.x + r.end.x + STAY_GAP
-		s.position = Vector2(clampf(at.x, 2.0, _vs().x - sz.x - 2.0), clampf(at.y, 2.0, _vs().y - sz.y - 2.0))
+		s.position = Vector2(clampf(at.x, 2.0, _vs().x - sz.x - 2.0), clampf(at.y, BMapLook.TOP_H, _vs().y - bottom_margin() - sz.y))
 		var bc: Vector2 = _sites.position + r.get_center()
 		var sc: Vector2 = s.position + sz * 0.5
 		var d: Vector2 = (sc - bc).normalized() if sc != bc else Vector2.UP
-		var tip: Vector2 = bc + d * (r.size.x * 0.5 + TAIL_RIM * 2.0)
+		var tip: Vector2 = bc + d * (minf(r.size.x, r.size.y) * 0.5 + TAIL_RIM * 2.0)
 		s.tail_to = tip - s.position
-		tips[n] = {"sticker": Rect2(s.position, sz), "badge": bc, "r": r.size.x * 0.5}
+		tips[n] = {"sticker": Rect2(s.position, sz), "badge": bc, "r": minf(r.size.x, r.size.y) * 0.5}
 	_lay_advance_pencil(tips)
-	var disp: Label = layer.get_node_or_null("Dispatch")
+	var disp: Control = layer.get_node_or_null("Dispatch")
 	if disp != null:
-		disp.position = Vector2(LEFT_W + 20.0, _vs().y - 30.0)
+		disp.position = Vector2(BMapLook.MARGIN, _vs().y - bottom_margin() - ADVANCE_LINE_LIFT - disp.get_combined_minimum_size().y * 0.5)
 	var panel: Control = layer.get_node_or_null("SitePanel")
 	if panel != null:
-		panel.position = Vector2(_vs().x - ADVANCE_PANEL_W - 14.0, _vs().y - panel.get_combined_minimum_size().y - 34.0)
-	var keys: Label = layer.get_node_or_null("AdvanceKeys")
+		var py: float = _vs().y - bottom_margin() - panel.get_combined_minimum_size().y - 34.0
+		# critic r1 (city 03, C3): build's place (bottom right over the dock) unless it covers more beacons than the top
+		# right or the bottom left (covering a STAY / GO sticker, its site or the dispatch line counts as more than every
+		# beacon); ties keep the earlier spot
+		var spots: Array[Vector2] = [Vector2(_vs().x - ADVANCE_PANEL_W - 14.0, py),
+			Vector2(_vs().x - ADVANCE_PANEL_W - 14.0, BMapLook.TOP_H + BMapLook.MARGIN), Vector2(BMapLook.MARGIN, py)]
+		var best: Vector2 = spots[0]
+		var best_n: int = -1
+		for at in spots:
+			var box := Rect2(at - _sites.position, Vector2(ADVANCE_PANEL_W, panel.get_combined_minimum_size().y))
+			var n: int = 0
+			for id in _rects:
+				if box.intersects(_rects[id]) or box.intersects(_chip_rects.get(id, Rect2())):
+					n += 1
+			if disp != null and Rect2(at, box.size).intersects(Rect2(disp.position, disp.get_combined_minimum_size())):
+				n += _rects.size() + 1  # never over the dispatch line
+			for t in tips:
+				var tb: Vector2 = tips[t]["badge"]
+				var tr_: float = float(tips[t]["r"])
+				if Rect2(at, box.size).intersects(tips[t]["sticker"]) or Rect2(at, box.size).intersects(Rect2(tb - Vector2(tr_, tr_), Vector2(tr_, tr_) * 2.0)):
+					n += _rects.size() + 1  # never over STAY / GO or the sites they point at
+			if best_n < 0 or n < best_n:
+				best = at
+				best_n = n
+		panel.position = best
+	var keys: Control = layer.get_node_or_null("AdvanceKeys")
 	if keys != null:
-		keys.position = Vector2(_vs().x - 160.0, _vs().y - 28.0)
+		keys.position = Vector2(_vs().x - ADVANCE_KEYS_W, _vs().y - bottom_margin() - ADVANCE_LINE_LIFT)
 
 
 ## Critic r1 (city 3, advance_choice): the player's plan in wax (the kit's PencilSet): an arrow bent from STAY up to GO's
-## site, stopping short of its badge, and a hand ring round that badge. Laid again each layout (the marks keep their
+## site, stopping short of its beacon, and a hand ring round that beacon. Laid again each layout (the marks keep their
 ## write-on). No GO (the rules refuse it): no pencil.
 func _lay_advance_pencil(tips: Dictionary) -> void:
 	if _pencil == null or not is_instance_valid(_pencil):
@@ -564,7 +855,7 @@ func _lay_advance_pencil(tips: Dictionary) -> void:
 		var br: float = float(tips["Move_advance_yes"]["r"])
 		var a := Vector2(st.end.x, st.position.y)
 		var d: Vector2 = (bc - a).normalized() if bc != a else Vector2.UP
-		var b: Vector2 = bc - d * (br * BMapSiteBadge.HOVER_SCALE + ARROW_HEAD)
+		var b: Vector2 = bc - d * (br + ARROW_HEAD)
 		var mid: Vector2 = (a + b) * 0.5 + (b - a).orthogonal() * ARROW_BEND
 		var curve := PackedVector2Array()
 		for i in ARROW_POINTS + 1:
@@ -573,14 +864,19 @@ func _lay_advance_pencil(tips: Dictionary) -> void:
 		var hd: Vector2 = (b - curve[curve.size() - 2]).normalized()
 		var head := PackedVector2Array([b - hd * ARROW_HEAD + hd.orthogonal() * ARROW_HEAD * 0.6, b, b - hd * ARROW_HEAD - hd.orthogonal() * ARROW_HEAD * 0.6])
 		_pencil.stroke("advance_arrow", [curve, head] as Array[PackedVector2Array], GreasePencilMark.Ink.PLAN)
-		var rr: float = br * BMapSiteBadge.HOVER_SCALE + ARROW_RING_GAP
+		var rr: float = br + ARROW_RING_GAP
 		_pencil.circle("advance_ring", bc, Vector2(rr, rr), GreasePencilMark.Ink.PLAN)
 	_pencil.end()
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	var k := e as InputEventKey
-	if k == null or not k.pressed or k.echo or gs == null or gs.c.adv.is_empty():
+	if k == null or not k.pressed or k.echo or gs == null:
+		return
+	if gs.c.adv.is_empty():
+		if k.keycode == KEY_SPACE and _jack != null and not _jack.disabled and is_visible_in_tree():
+			click_site(focus_site)
+			accept_event()
 		return
 	if k.keycode == KEY_G and go_why().is_empty():
 		intent.emit("advance:yes")
@@ -590,28 +886,13 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		accept_event()
 
 
-func _heat_bar(v: VBoxContainer) -> void:
-	var c: BCampaignState = gs.c
-	var bar := Control.new()
-	bar.name = "HeatBar"
-	bar.custom_minimum_size = Vector2(LEFT_W - 24, 34)
-	var hmax: int = maxi(1, gs.K.lv("heatMax"))
-	bar.draw.connect(func() -> void:
-		var w: float = bar.size.x
-		bar.draw_rect(Rect2(0, 14, w, 12), ENAMEL)
-		bar.draw_rect(Rect2(0, 14, w * c.heat / hmax, 12), PENCIL_RED)
-		for m in gs.cr.heat_marks:
-			var x: float = w * m / hmax
-			bar.draw_line(Vector2(x, 10), Vector2(x, 30), PENCIL_YELLOW if c.fired.has(m) else INK, 2.0)
-		bar.draw_string(get_theme_default_font(), Vector2(0, 11), tr("HEAT %d   raids at %s") % [c.heat,
-			", ".join(Array(gs.cr.heat_marks).map(func(m: int) -> String: return str(m)))], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.CAPTION), INK))
-	v.add_child(bar)
 
 
 ## Lays the sites out (Call Down from refresh / resize): city mode on the campaign's real city, else the diagram.
 func _place() -> void:
 	if gs == null or _sites == null or not is_instance_valid(_sites):
 		return
+	_place_hud()
 	_feet.clear()
 	_links.clear()
 	_route_px = PackedVector2Array()
@@ -624,13 +905,14 @@ func _place() -> void:
 			_tex.visible = false
 		_layout_sites()
 	_place_advance()
+	_place_card()
 	_sites.queue_redraw()
 
 
-## The part of the view the stations are framed in (px): the site layer, over the info line.
+## The part of the view the stations are framed in (px): the site layer between the top bar and the dock.
 func frame_rect() -> Rect2:
-	var r := Rect2(_sites.position, _sites.size) if _sites != null else Rect2(Vector2(LEFT_W, 0), _vs() - Vector2(LEFT_W, 0))
-	r.size.y = minf(r.size.y, _vs().y - r.position.y) - UiTheme.font_px(UiTheme.BASE_SIZE) * 3.0
+	var r := Rect2(_sites.position, _sites.size) if _sites != null else Rect2(Vector2.ZERO, _vs())
+	r.size.y = minf(r.size.y, _vs().y - r.position.y - bottom_margin())
 	return r.grow(-CITY_PAD)
 
 
@@ -669,11 +951,11 @@ func _layout_city() -> void:
 	for lp in route:
 		pts.append(CityIsoCamera.lot_to_world(cfg, lp, _g(ground, lp)))
 	cam = CityIsoCamera.for_view(cfg, "grid", vs)
-	# The label boxes stand above their buildings: the frame keeps room for them at its top.
+	# C3: the camera is cropped to the site clusters between the top bar and the dock (frame_rect keeps bottom_margin()),
+	# with room above the sites for their beams and below them for their chips.
 	var fr: Rect2 = frame_rect()
-	var reserve: float = BMapSiteBadge.STEM_REST + BMapSiteBadge.DISC_R
-	fr.position.y += reserve
-	fr.size.y -= reserve
+	fr.position.y += BMapLook.BEACON_TOP_ROOM
+	fr.size.y -= BMapLook.BEACON_TOP_ROOM + BMapLook.BEACON_FOOT_ROOM
 	BStreetStage.fit_in_rect(cam, pts, CITY_CELL.x * 0.5 * float(cfg.views["grid"][2]) / vs.x, float(cfg.views["netrun"][2]),
 		float(cfg.views["grid"][2]) * 2.0, fr)
 	if _city != null:
@@ -731,9 +1013,78 @@ func _layout_city() -> void:
 							pp.append(q - off)
 					parts.append(pp)
 				_stop_px.append({"role": st["role"], "parts": parts})
-	_sync_badges()
+	_sync_beacons()
 	_layout_stop_marks(places, ground)
-	_place_plate()
+	_apply_grade()
+
+
+## Critic r1 city / C3: one beacon per site and our HQ (BMapBeacon on the site marker kit) on its building's ground
+## point, its chip under it (SiteMarkerLayout's declutter: no chip over another or over a beacon; a chip with no free
+## spot keeps its place under the ring); `_rects` becomes each beacon's pick box (ring and beam foot; its chip picks it too).
+func _sync_beacons() -> void:
+	var c: BCampaignState = gs.c
+	_beacons.clear()
+	_chip_rects.clear()
+	var ids: Array = _anchors.keys()
+	IdSort.sort_ids(ids)
+	var discs: Dictionary = {}
+	var specs: Dictionary = {}
+	var sizes: Dictionary = {}
+	var prio: Dictionary = {}
+	for id in ids:
+		var sid: String = String(id)
+		var home: bool = sid == BMapBeacon.HOME
+		var s: Dictionary = {} if home else c.site(sid)
+		var corp: bool = not home and s.get("kind") == null
+		var st: String = BMapBeacon.ST_CLAIMED if home else gs.site_state(s)
+		var tier: int = int(s.get("tier", 0))
+		var sp: Dictionary = BMapBeacon.spec(st, tier, "" if corp else "site", home)
+		var n: int = SiteMarker.pip_count(sp)
+		var words: String = BMapBeacon.chip_words(sid, tier, home, corp, c.hq_hp, c.hq_max)
+		_beacons.append({"id": sid, "g": _anchors[id], "state": st, "tier": tier, "home": home, "corp": corp, "hot": sid == hover_site,
+			"words": words, "pips": n, "spec": sp})
+		discs[StringName(sid)] = _anchors[id]
+		specs[StringName(sid)] = sp
+		sizes[StringName(sid)] = BMapBeacon.chip_size(words, n)
+		prio[StringName(sid)] = 0 if home else (1 if st != BMapBeacon.ST_LOCKED else 2)
+	var laid: Dictionary = SiteMarkerLayout.place_labels(discs, specs, sizes, prio, Rect2(Vector2.ZERO, _sites.size))
+	for b in _beacons:
+		var k := StringName(String(b["id"]))
+		var cr: Rect2 = laid.get(k, BMapBeacon.chip_rect(b["g"], b["spec"], sizes[k]))
+		_chip_rects[String(b["id"])] = cr
+		_rects[String(b["id"])] = BMapBeacon.hit_rect(b["g"], b["spec"])
+
+
+## The beacons' hover flag follows the hovered site (a view selection).
+func _hot_beacons() -> void:
+	for b in _beacons:
+		b["hot"] = String(b["id"]) == hover_site
+
+
+## Critic r1 city / C3: the city picture's grade: a soft lit blob round every site, our HQ and the raid's stops; the
+## rest of the city desaturated, darkened and washed cool (shaders/city/city_map_grade.gdshader, BMapLook GRADE_*). Every
+## site is a blob, so no raid entry site is graded away.
+func _apply_grade() -> void:
+	if _tex == null:
+		return
+	if _grade == null:
+		_grade = ShaderMaterial.new()
+		_grade.shader = BMapLook.GRADE_SHADER
+		_tex.material = _grade
+	var vs: Vector2 = _vs()
+	var pts: PackedVector2Array = BMapBeacon.grade_spots(_anchors, stop_marks.stops if stop_marks != null else [] as Array[Dictionary], _sites.position, vs)
+	var n: int = pts.size()
+	pts.resize(BMapLook.GRADE_SPOTS)
+	_grade.set_shader_parameter("spots", pts)
+	_grade.set_shader_parameter("spot_count", n)
+	_grade.set_shader_parameter("px_size", vs)
+	_grade.set_shader_parameter("spot_r", BMapLook.GRADE_R)
+	_grade.set_shader_parameter("spot_soft", BMapLook.GRADE_SOFT)
+	_grade.set_shader_parameter("off_value", BMapLook.GRADE_OFF_VALUE)
+	_grade.set_shader_parameter("off_sat", BMapLook.GRADE_OFF_SAT)
+	_grade.set_shader_parameter("off_wash", BMapLook.GRADE_WASH)
+	_grade.set_shader_parameter("off_wash_k", BMapLook.GRADE_WASH_K)
+	_grade.set_shader_parameter("on_lift", BMapLook.GRADE_ON_LIFT)
 
 
 ## Critic r1 (city 4): the called raid on the map in the raid look's own mark set (A-161 / B-108, RaidStopMarksLayer):
@@ -752,14 +1103,14 @@ func _layout_stop_marks(places: Dictionary, ground: Callable) -> void:
 		_sites.move_child(stop_marks, -1)
 	stop_marks.position = Vector2.ZERO
 	stop_marks.size = _sites.size
-	stop_marks.board = Rect2(-_sites.position, _vs())
+	stop_marks.board = Rect2(Vector2.ZERO, _sites.size)
 	var cfg: CityConfig = CityView3D.CONFIG
 	var bpp: float = cam.ortho / maxf(_vs().x, 1.0)
 	var lift: float = CityStopSeam.stop_lift(cfg)
 	var off: Vector2 = _sites.position
 	var st: Array[Dictionary] = RaidStopMarks.stops(b, BRaidView.STEP_BRIEF, false)
 	for s in st:
-		var key: String = BMapSiteBadge.HOME if bool(s["hq"]) else String(s["id"])
+		var key: String = BMapBeacon.HOME if bool(s["hq"]) else String(s["id"])
 		var cell: Rect2i = (places[key]["cell"] as Rect2i) if places.has(key) else Rect2i()
 		var p: Vector2 = Vector2.INF
 		var parts: Array[PackedVector2Array] = []
@@ -770,10 +1121,10 @@ func _layout_stop_marks(places: Dictionary, ground: Callable) -> void:
 			parts = m["parts"]
 			r_px = float(m["r_px"])
 		var anchor: Vector2 = p
-		if bool(s["hq"]) and _rects.has(BMapSiteBadge.HOME):
-			# our HQ's heart is its own badge on the map (BMapSiteBadge), not drawn twice; END . HQ hangs over that badge
-			anchor = (_rects[BMapSiteBadge.HOME] as Rect2).get_center()
-			r_px = (_rects[BMapSiteBadge.HOME] as Rect2).size.y * 0.5
+		if bool(s["hq"]) and _anchors.has(BMapBeacon.HOME):
+			# our HQ's heart is its own beacon on the map, not drawn twice; END . HQ hangs over that beacon
+			anchor = _anchors[BMapBeacon.HOME]
+			r_px = BMapBeacon.ring_radii(BMapBeacon.spec(BMapBeacon.ST_CLAIMED, 0, "", true)).x
 		s.merge({"c": p, "parts": parts, "r_px": r_px, "on": p != Vector2.INF, "anchor": anchor, "hq": false}, true)
 	var legs: Array[Dictionary] = []
 	var whole: PackedVector2Array = route_lots()
@@ -789,18 +1140,20 @@ func _layout_stop_marks(places: Dictionary, ground: Callable) -> void:
 	stop_marks.stops = st
 	stop_marks.legs = legs
 	stop_marks.keep_out = _home_box()
+	var avoid: Array[Rect2] = []
+	var cids: Array = _chip_rects.keys()
+	IdSort.sort_ids(cids)
+	for id in cids:
+		avoid.append(_chip_rects[id])
+	stop_marks.chip_avoid = avoid
 	stop_marks.queue_redraw()
 
 
-## Our HQ's badge box (disc and chip, `_sites` px) the route's dots keep out of; none without the badge.
+## Our HQ's beacon box (plate, heart and chip, `_sites` px) the route's dots keep out of; none without it.
 func _home_box() -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	var b: BMapSiteBadge = _badges.get(BMapSiteBadge.HOME)
-	if b == null or not _rects.has(BMapSiteBadge.HOME):
-		return out
-	var box: Rect2 = BMapSiteBadge.footprint(b.collapsed, b.chip)
-	box.position += (_rects[BMapSiteBadge.HOME] as Rect2).get_center()
-	out.append(box)
+	if _rects.has(BMapBeacon.HOME) and _anchors.has(BMapBeacon.HOME):
+		out.append((_rects[BMapBeacon.HOME] as Rect2).merge(_chip_rects.get(BMapBeacon.HOME, _rects[BMapBeacon.HOME])))
 	return out
 
 
@@ -845,6 +1198,8 @@ func _layout_sites() -> void:
 
 ## The site id under local point `p` of the site layer ("" = none; our HQ is "HQ" only for restation).
 func site_at(p: Vector2) -> String:
+	if not _beacons.is_empty():
+		return _beacon_at(p)
 	var ids: Array = _rects.keys()
 	IdSort.sort_ids(ids)
 	for id in ids:
@@ -853,9 +1208,34 @@ func site_at(p: Vector2) -> String:
 	return ""
 
 
+## C3: the beacon under `p`: of the beacons whose pick box holds `p`, the one whose box centre is nearest (ties by
+## id); else the chip under `p` picks its own site. Our HQ is not a site ("").
+func _beacon_at(p: Vector2) -> String:
+	var best: String = ""
+	var best_d: float = INF
+	for b in _beacons:
+		var id: String = String(b["id"])
+		var box: Rect2 = _rects.get(id, Rect2())
+		if id == BMapBeacon.HOME or not box.has_point(p):
+			continue
+		var d: float = p.distance_to(box.get_center())
+		if d < best_d or (d == best_d and IdSort.less(id, best)):
+			best = id
+			best_d = d
+	if best != "":
+		return best
+	var ids: Array = _chip_rects.keys()
+	IdSort.sort_ids(ids)
+	for id in ids:
+		if String(id) != BMapBeacon.HOME and (_chip_rects[id] as Rect2).has_point(p):
+			return String(id)
+	return ""
+
+
 func _site_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion:
-		set_hover_site(site_at((e as InputEventMouseMotion).position))
+		var h: String = site_at((e as InputEventMouseMotion).position)
+		_hover_to(h)
 	var mb := e as InputEventMouseButton
 	if mb != null and mb.pressed:
 		var id: String = site_at(mb.position)
@@ -880,29 +1260,6 @@ func restation(id: String) -> void:
 	intent.emit("station:%d@%s:cr" % [sel_op, id])
 
 
-func _show_info() -> void:
-	if _info == null:
-		return
-	var c: BCampaignState = gs.c
-	var s: Dictionary = c.site(hover_site) if hover_site != "" else {}
-	if _plate_head != null:
-		_plate_head.text = String(s.get("name", "")).to_upper()
-	if s.is_empty():
-		_info.text = "" if _plate != null else tr("Hover a site.")
-		return
-	var occ: PackedStringArray = []
-	for o in gs.occupants(hover_site):
-		occ.append(o.cs)
-	var line: String = "%s   %s   T%d   %s" % [String(s["name"]), String(s["kind"]) if s["kind"] != null else "",
-		int(s["tier"]), BWords.site_state_word(gs.site_state(s))]
-	if _plate != null:
-		line = "%s . T%d   %s" % [String(s["kind"]) if s["kind"] != null else tr("CORP HQ"), int(s["tier"]), BWords.site_state_word(gs.site_state(s)).to_upper()]
-	if not occ.is_empty():
-		line += "   " + tr("stationed: %s") % ", ".join(occ)
-	if sel_op >= 0:
-		var w: Dictionary = gs.site_why(hover_site, sel_op)
-		line += "\n" + (tr("Click to launch.") if w.is_empty() else BWords.why(w))
-	_info.text = line
 
 
 func _draw_sites() -> void:
@@ -910,8 +1267,9 @@ func _draw_sites() -> void:
 	var font: Font = get_theme_default_font()
 	if cam != null:
 		_draw_city_marks()
-		if not _badges.is_empty():
-			return  # critic r1 (city 1): the sites are badges on stalks (BMapSiteBadge), not boxes
+		if not _beacons.is_empty():
+			_draw_beacons()
+			return  # critic r1 city / C3: the sites are beacons with chips (BMapBeacon), not boxes
 	else:
 		# links
 		for s in c.sites:
@@ -948,7 +1306,6 @@ func _draw_sites() -> void:
 ## City mode: the street links, the called raid's route, each station's real building outlined and tied to its box.
 func _draw_city_marks() -> void:
 	_draw_hover_lot()
-	_draw_stems()
 	if marks3d != null:
 		if stop_marks == null:
 			_draw_route()  # art lane B (B-106): the links and buildings are 3D light in the city (CityMapMarks); the route stays 2D
@@ -972,34 +1329,35 @@ func _draw_city_marks() -> void:
 	_draw_route()
 
 
-## Critic r1 (city 2): the hovered site's lot washed in its badge's ring ink, its edge drawn.
+## Critic r1 city / C3: every beacon (locked first, so the lit ones stand over them; then by id), then every chip.
+func _draw_beacons() -> void:
+	var order: Array[Dictionary] = _beacons.duplicate()
+	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var la: bool = String(a["state"]) == BMapBeacon.ST_LOCKED and not bool(a["home"])
+		var lb: bool = String(b["state"]) == BMapBeacon.ST_LOCKED and not bool(b["home"])
+		if la != lb:
+			return la
+		if bool(a["hot"]) != bool(b["hot"]):
+			return bool(b["hot"])
+		return IdSort.less(String(a["id"]), String(b["id"])))
+	for b in order:
+		BMapBeacon.draw(_sites, b)
+	for b in order:
+		BMapBeacon.draw_chip(_sites, b, _chip_rects.get(String(b["id"]), Rect2()))
+
+
+## Critic r1 city / C3: the hovered site's lot washed in its beacon's ink, its edge drawn (the "raised and lit" lot).
 func _draw_hover_lot() -> void:
 	var fp: PackedVector2Array = _feet.get(hover_site, PackedVector2Array())
-	if fp.size() < 3 or not _badges.has(hover_site):
+	if fp.size() < 3:
 		return
-	var ink: Color = BMapSiteBadge.ring_ink((_badges[hover_site] as BMapSiteBadge).state)
+	var s: Dictionary = gs.c.site(hover_site)
+	var ink: Color = BMapBeacon.ink(gs.site_state(s), false, not s.is_empty() and s.get("kind") == null)
 	var loop: PackedVector2Array = fp.duplicate()
 	loop.append(fp[0])
-	for g in Geometry2D.offset_polygon(fp, HOVER_WASH_GROW, Geometry2D.JOIN_ROUND):
-		_sites.draw_colored_polygon(g, Color(ink, HOVER_WASH_ALPHA))
-	_sites.draw_polyline(loop, ink, HOVER_EDGE_W)
-
-
-## Critic r1 (city 1): each badge's stalk from its building up to the disc (an ink backing under a pale line), its foot dot.
-func _draw_stems() -> void:
-	var ids: Array = _badges.keys()
-	IdSort.sort_ids(ids)
-	for id in ids:
-		var a: Vector2 = _anchors.get(id, Vector2.INF)
-		var r: Rect2 = _rects.get(id, Rect2())
-		if a == Vector2.INF or not r.has_area():
-			continue
-		var top := Vector2(r.get_center().x, r.end.y)
-		var ink: Color = BMapSiteBadge.ring_ink((_badges[id] as BMapSiteBadge).state) if String(id) != BMapSiteBadge.HOME else Palette.CELL_PINK
-		_sites.draw_line(a, top, Palette.INK, STEM_BACK_W)
-		_sites.draw_line(a, top, ink, STEM_W)
-		_sites.draw_circle(a, STEM_FOOT_R + 1.0, Palette.INK)
-		_sites.draw_circle(a, STEM_FOOT_R, ink)
+	for g in Geometry2D.offset_polygon(fp, BMapLook.HOVER_WASH_GROW, Geometry2D.JOIN_ROUND):
+		_sites.draw_colored_polygon(g, Color(ink, BMapLook.HOVER_WASH_ALPHA))
+	_sites.draw_polyline(loop, ink, BMapLook.HOVER_EDGE_W)
 
 
 ## The called raid's route: the red line with its source dot and its head at our HQ.

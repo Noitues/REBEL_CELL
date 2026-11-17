@@ -30,6 +30,8 @@ var stops: Array[Dictionary] = []
 var legs: Array[Dictionary] = []
 ## Critic r1 (city 04): boxes (layer px) the route's dots and arrow keep out of (a badge and its chip on the map).
 var keep_out: Array[Rect2] = []
+## Critic r1 (city 04, C3): boxes (layer px) the stop chips keep clear of (the map's beacon chips under them).
+var chip_avoid: Array[Rect2] = []
 ## Falls-back arrows: [{from: Vector2, to: Vector2, cs}].
 var falls: Array[Dictionary] = []
 ## The corp's ink (a lost site's glow).
@@ -207,7 +209,7 @@ func label_size(s: Dictionary) -> Vector2:
 ## No clear spot: it keeps its place.
 func label_centres() -> Array[Vector2]:
 	var out: Array[Vector2] = []
-	var taken: Array[Rect2] = []
+	var taken: Array[Rect2] = chip_avoid.duplicate()
 	# the wax words laid beside the stops ("retake: tier easier", "<CS> falls back") are kept clear too
 	for w in pencil_words():
 		var ws: Vector2 = PencilSet.word_size(String(w["text"]), look.map_pencil_px)
@@ -231,6 +233,9 @@ func label_centres() -> Array[Vector2]:
 					pick = q
 					break
 			taken.append(Rect2(at - look.stop_mark_keep, look.stop_mark_keep * 2.0))
+		# critic r1 (reward_13 FIELD SUPPLY): every chip ends inside the board (the free window), its fallback place too
+		var gb: Rect2 = board.grow_individual(-sz.x * 0.5, -sz.y * 0.5, -sz.x * 0.5, -sz.y * 0.5)
+		pick = Vector2(clampf(pick.x, gb.position.x, maxf(gb.position.x, gb.end.x)), clampf(pick.y, gb.position.y, maxf(gb.position.y, gb.end.y)))
 		taken.append(Rect2(pick - sz * 0.5, sz).grow(look.stop_chip_gap * 0.5))
 		out.append(pick)
 	return out

@@ -1,0 +1,139 @@
+class_name BMapLook
+extends RefCounted
+## SC4d (art's city look C3 "Beacon city", D:/rc_tmp/critic/alts/city/alt_C3.png): the HUD tokens and plain-shape painters
+## of the campaign map screen in one place art can replace: the top Heat rail, the hover card, the bottom dock and the
+## JACK IN key. Colors come from Palette / BHqLook; sizes are px at text 1.0 in the 1280 x 720 frame (the plate at
+## 1920 x 1080 scaled 2/3). View only.
+
+## The top bar's height, the dock's height, the gap between the dock and the map, the screen margin.
+const TOP_H := 56.0
+const DOCK_H := 124.0
+const DOCK_GAP := 8.0
+const MARGIN := 14.0
+## The JACK IN key: width and the room it takes right of the dock.
+const JACK_W := 190.0
+## The crew card (dock): size, the portrait's edge.
+const CARD := Vector2(104.0, 96.0)
+const BUST := 48.0
+## The tabs column of the dock: width.
+const TABS_W := 150.0
+## The hover card: width, its distance from the site's box, the edge.
+const HOVER_W := 330.0
+const HOVER_OFFSET := Vector2(24.0, -12.0)
+const EDGE_PX := 2.0
+## The Heat rail: left edge of the numeral, the rail's span (share of the width), the diamond's half size, the marks' tick.
+const RAIL_X := 120.0
+const RAIL_RIGHT_W := 330.0
+const DIAMOND := 6.0
+const RAIL_Y := 24.0
+const RAIL_W := 3.0
+## The safehouse panel (restation, the three shop moves): width.
+const SAFE_W := 250.0
+## The raid order panel and its banner: widths.
+const ORDER_W := 300.0
+const BANNER_H := 34.0
+## The dock's glass and the disabled alpha.
+const GLASS := Color(Palette.NET_BG_INNER, 0.94)
+const DISABLED_ALPHA := 0.5
+const SELECT := Palette.CELL_ACID
+const OPEN := Palette.ROUTE_ELITE
+const CLAIMED := Palette.CELL_ACID
+const LOCKED := Palette.TEXT_LO
+const HOME := Palette.CELL_PINK
+
+
+## The chrome cyan of the panel edges.
+static func edge() -> Color:
+	return BHqLook.cyan()
+
+
+## A glass panel style: navy fill, `edge_col` edge.
+static func panel(edge_col: Color = Color(), border: float = EDGE_PX) -> StyleBoxFlat:
+	var sb: StyleBoxFlat = BHqLook.box(GLASS, edge_col if edge_col.a > 0.0 else edge(), border, 4)
+	sb.set_content_margin_all(UiTheme.SP_S)
+	return sb
+
+
+## The color of the state word's chips (open / claimed / taken / locked).
+static func state_color(st: String) -> Color:
+	match st:
+		"open":
+			return OPEN
+		"claimed":
+			return CLAIMED
+		"taken":
+			return Palette.HARM
+	return LOCKED
+
+
+## A chip: `word` in a small outlined box of `col`.
+static func chip(word: String, col: Color) -> Control:
+	var p := PanelContainer.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb: StyleBoxFlat = BHqLook.box(Color(col, 0.14), col, 1.5, 3)
+	sb.content_margin_left = UiTheme.SP_S
+	sb.content_margin_right = UiTheme.SP_S
+	sb.content_margin_top = 1.0
+	sb.content_margin_bottom = 1.0
+	p.add_theme_stylebox_override("panel", sb)
+	p.add_child(BHqLook.text(word, Palette.display(), UiTheme.font_px(UiTheme.BODY), col))
+	return p
+
+
+## Critic r1 city / C3 beacons (BMapBeacon, on the site marker kit): the ground ring's share of the kit ring and its
+## squash on the iso ground, the line width's share of the kit's, the ink backing's extra width, the hover's growth; the
+## open ring's outer pulse (gap, alpha), its core dot; the locked ring's alpha; the Corp HQ's outer ring (share of the
+## inner); the claimed / HQ hex plate's lip (px, how much darker); the beams (base height, per tier, the short beam of
+## claimed and HQ, widths, the foot alpha, the white core's width and alpha); our HQ's heart; the chip (text size, pad,
+## gap under the ring, the pips' gap); the pick box's pad and its lift over the ground; the ellipse's points.
+const BEACON_RING_K := 0.9
+const BEACON_SQUASH := 0.45
+const BEACON_LINE_K := 0.5
+const BEACON_BACK_W := 2.0
+const BEACON_HOT_K := 1.25
+const BEACON_PULSE_GAP := 7.0
+const BEACON_PULSE_ALPHA := 0.45
+const BEACON_CORE_R := 3.5
+const BEACON_LOCKED_ALPHA := 0.6
+const BEACON_CORP_OUTER := 1.6
+const BEACON_HEX_LIP := 4.0
+const BEACON_LIP_DARK := 0.45
+const BEACON_BEAM_BASE := 40.0
+const BEACON_BEAM_PER_TIER := 34.0
+const BEACON_SHORT_BEAM := 22.0
+const BEACON_BEAM_W := 9.0
+const BEACON_BEAM_W_SHORT := 14.0
+const BEACON_BEAM_ALPHA := 0.75
+const BEACON_CORE_W := 2.5
+const BEACON_CORE_ALPHA := 0.8
+const BEACON_HEART_R := 9.0
+const BEACON_CHIP_PX := UiTheme.CAPTION
+const BEACON_CHIP_PAD := Vector2(5.0, 1.0)
+const BEACON_CHIP_GAP := 4.0
+const BEACON_PIP_GAP := 5.0
+const BEACON_PICK_PAD := 6.0
+const BEACON_PICK_LIFT := 30.0
+const BEACON_ARC_POINTS := 32
+## The camera keeps this much room (px) above the sites (the beams) and below them (the chips) inside the frame.
+const BEACON_TOP_ROOM := 48.0
+const BEACON_FOOT_ROOM := 26.0
+## The hovered lot's wash alpha, its edge width and how far the wash grows past the lot (px).
+const HOVER_WASH_ALPHA := 0.32
+const HOVER_EDGE_W := 2.5
+const HOVER_WASH_GROW := 6.0
+## The off-graph grade (shaders/city/city_map_grade.gdshader): the lit radius round each site and its falloff (px), the
+## value and saturation off the graph, the cool wash (Palette token) and its share, the local light's lift; at most
+## GRADE_SPOTS blobs (the shader's array).
+const GRADE_R := 70.0
+const GRADE_SOFT := 90.0
+const GRADE_OFF_VALUE := 0.4
+const GRADE_OFF_SAT := 0.3
+const GRADE_WASH := Palette.NET_BG_INNER
+const GRADE_WASH_K := 0.3
+const GRADE_ON_LIFT := 0.15
+const GRADE_SPOTS := 64
+## The grade's shader (the city picture's material).
+const GRADE_SHADER := preload("res://shaders/city/city_map_grade.gdshader")
+## The safehouse moves' glass fill (share of the chrome edge colour), at rest and hovered.
+const MOVE_FILL := 0.08
+const MOVE_FILL_HOT := 0.22
