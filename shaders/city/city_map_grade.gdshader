@@ -21,9 +21,14 @@ uniform vec4 off_wash : source_color = vec4(0.07, 0.09, 0.16, 1.0);
 uniform float off_wash_k : hint_range(0.0, 1.0) = 0.3;
 // On the graph: the local light's lift.
 uniform float on_lift : hint_range(0.0, 1.0) = 0.15;
+// Critic r2 raid (B3's grade): contrast round mid grey and a gamma that deepens the darks so lit windows pop, on the
+// whole picture before the spots (1.0 / 1.0 = untouched, the city map's default).
+uniform float contrast = 1.0;
+uniform float gamma = 1.0;
 
 void fragment() {
 	vec4 c = texture(TEXTURE, UV) * COLOR;
+	c.rgb = clamp((pow(c.rgb, vec3(gamma)) - 0.5) * contrast + 0.5, 0.0, 1.0);
 	vec2 p = UV * px_size;
 	float m = 0.0;
 	for (int i = 0; i < MAX_SPOTS; i++) {

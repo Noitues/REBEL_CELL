@@ -47,6 +47,8 @@ const ADVANCE_LINE_LIFT := 30.0
 const ADVANCE_KEYS_W := 170.0
 ## The SitePanel's spot scan: the step (px) up each side's column.
 const ADVANCE_PANEL_STEP := 40.0
+## Critic r2 (city_03): the half width (px) of the band along the STAY > GO arrow that the beacon chips keep clear of.
+const ARROW_BAND_HALF := 10.0
 
 ## The operative picked in the crew list (a view selection, not game state).
 var sel_op: int = -1
@@ -95,6 +97,8 @@ var _grade: ShaderMaterial = null
 var _glyphs: Dictionary = {}
 ## Critic r1 (city 03): rects (SiteLayer px) the beacon chips keep clear of: the advance choice's SitePanel and stickers.
 var _chip_block: Array[Rect2] = []
+## Critic r2 (city_03): the STAY > GO wax arrow's band as boxes along its curve (SiteLayer px), blocked for the chips.
+var _arrow_band: Array[Rect2] = []
 
 
 func _ready() -> void:
@@ -860,6 +864,12 @@ func _place_advance() -> void:
 		block.append(Rect2(panel.position - _sites.position, panel.get_combined_minimum_size()))
 	for t in tips:
 		block.append(Rect2((tips[t]["sticker"] as Rect2).position - _sites.position, (tips[t]["sticker"] as Rect2).size))
+		var st: BAdvanceSticker = layer.get_node_or_null(String(t))
+		if st != null and st.subline_rect().has_area():
+			# critic r2 (city_03): the sticker's whole extent, its subline under the slab too
+			var sub: Rect2 = st.subline_rect()
+			block.append(Rect2(st.position + sub.position - _sites.position, sub.size))
+	block.append_array(_arrow_band)
 	if block != _chip_block and not _beacons.is_empty():
 		_chip_block = block
 		_sync_beacons()
@@ -885,6 +895,7 @@ func _covers(r: Rect2, own: String) -> int:
 ## site, stopping short of its beacon, and a hand ring round that beacon. Laid again each layout (the marks keep their
 ## write-on). No GO (the rules refuse it): no pencil.
 func _lay_advance_pencil(tips: Dictionary) -> void:
+	_arrow_band.clear()
 	if _pencil == null or not is_instance_valid(_pencil):
 		return
 	_pencil.begin()
@@ -900,6 +911,7 @@ func _lay_advance_pencil(tips: Dictionary) -> void:
 		for i in ARROW_POINTS + 1:
 			var t: float = float(i) / float(ARROW_POINTS)
 			curve.append(a.lerp(mid, t).lerp(mid.lerp(b, t), t))
+		_arrow_band = BMapBeacon.arrow_band(curve, ARROW_BAND_HALF, _sites.position)
 		var hd: Vector2 = (b - curve[curve.size() - 2]).normalized()
 		var head := PackedVector2Array([b - hd * ARROW_HEAD + hd.orthogonal() * ARROW_HEAD * 0.6, b, b - hd * ARROW_HEAD - hd.orthogonal() * ARROW_HEAD * 0.6])
 		_pencil.stroke("advance_arrow", [curve, head] as Array[PackedVector2Array], GreasePencilMark.Ink.PLAN)

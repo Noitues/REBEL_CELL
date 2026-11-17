@@ -244,3 +244,27 @@ func test_every_stop_chip_sits_inside_the_free_window_in_each_phase() -> void:
 			var sz: Vector2 = layer.label_size(layer.stops[i])
 			var r := Rect2(at[i] - sz * 0.5, sz)
 			assert_true(free.grow(0.5).encloses(r), "%s@%d (%s): stop %d's chip %s inside the free window %s" % [key[0], key[1], v.step(), i, r, free])
+
+
+## Critic r2 raid (B5): through the replayed raid's moments the layer's legs carry the rules' styles, the previews sit
+## only on the later stops on the board, and each pencil ring belongs to a stop still in the corp's plan.
+func test_b5_marks_follow_the_rules_in_each_phase() -> void:
+	for key in [[LOST_FILE, AT_REVIEW], [LOST_FILE, AT_SITE_FELL], [LOST_FILE, AT_HQ_PLAN], [LOST_FILE, AT_LOST], [HELD_FILE, AT_HELD]]:
+		var v: BRaidView = _open(String(key[0]), int(key[1]))
+		await get_tree().process_frame
+		var layer: RaidStopMarksLayer = _skin().stop_layer
+		var want: Array = RaidStopMarks.legs(layer.stops).map(func(l: Dictionary) -> String: return String(l["style"]))
+		var got: Array = layer.legs.map(func(l: Dictionary) -> String: return String(l["style"]))
+		assert_eq(got.size() <= want.size(), true, "%s@%d: no extra legs" % key)
+		for g in got:
+			assert_true(want.has(g), "%s@%d: leg style %s is one of the rules' (%s)" % [key[0], key[1], g, want])
+		var later: Array[int] = RaidStopMarks.previews(layer.stops, v.step())
+		var on_later: int = 0
+		for i in later:
+			if bool(layer.stops[i]["on"]):
+				on_later += 1
+		assert_true(layer.previews.size() <= on_later, "%s@%d (%s): previews only at later stops on the board (%d of %d)" % [key[0], key[1], v.step(), layer.previews.size(), on_later])
+		for rg in layer.pencil_rings():
+			var sid: String = String(rg["key"]).trim_prefix("ring_")
+			var s: Dictionary = layer.stops[layer.stops.find_custom(func(x: Dictionary) -> bool: return String(x["id"]) == sid)]
+			assert_ne(RaidStopMarks.pencil_ink(s), -1, "%s@%d: a pencil ring only on a planned stop (%s)" % [key[0], key[1], sid])

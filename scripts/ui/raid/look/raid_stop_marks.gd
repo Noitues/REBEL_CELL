@@ -23,6 +23,12 @@ const TAKEN := "taken"
 const CALLED_OFF := "called_off"
 ## The moment shown (BRaidView.STEP_*).
 const STEP_AFTER := "after"
+## Critic r2 raid (designer's B5 hybrid, B3's map marks): a route leg's style. APPROACH = a leg the corp still has to
+## travel (white dots with an arrowhead); PASSED = a leg the raid already travelled (out of a fallen or taken stop: dim
+## dashes, no head); OFF = a leg past our hold, the route called off by our response (grey dashes, no head).
+const STYLE_APPROACH := "approach"
+const STYLE_PASSED := "passed"
+const STYLE_OFF := "off"
 
 
 ## The stops of banner `b` (route_banner: stops, stop, fell) at view step `step`; `held` = the raid's result was held
@@ -68,16 +74,77 @@ static func lost_of(a: Dictionary) -> Array:
 	return out
 
 
-## The legs of the route between consecutive stops `st` (stops): [{from, to, off}], `off` when the leg runs past a
-## held stop (the plates' "route called off": its dots grey).
+## The legs of the route between consecutive stops `st` (stops): [{from, to, off, style}], `off` when the leg runs past a
+## held stop (the plates' "route called off": its dots grey); `style` per STYLE_* (a leg out of a fallen or taken stop
+## was travelled; past a hold, called off; else the corp's approach).
 static func legs(st: Array) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var past_hold: bool = false
 	for i in range(1, st.size()):
-		if String(st[i - 1]["state"]) == HELD:
+		var from_st: String = String(st[i - 1]["state"])
+		if from_st == HELD:
 			past_hold = true
-		out.append({"from": i - 1, "to": i, "off": past_hold})
+		var style: String = STYLE_APPROACH
+		if past_hold:
+			style = STYLE_OFF
+		elif from_st == FELL or from_st == TAKEN:
+			style = STYLE_PASSED
+		out.append({"from": i - 1, "to": i, "off": past_hold, "style": style})
 	return out
+
+
+## Critic r2 raid (B5): the grease-pencil ring stop `s` takes (the kit's wax with its dark under-stroke), by role: the
+## TARGET red, THEN white, END . HQ pink; only on a stop still in the corp's plan (CUR, NEXT, the HQ end). A fallen,
+## taken, held or called-off stop keeps its crisp mark (struck, ticked, greyed): -1.
+static func pencil_ink(s: Dictionary) -> int:
+	if not String(s["state"]) in [CUR, NEXT, HQ_END]:
+		return -1
+	match String(s["role"]):
+		TARGET:
+			return GreasePencilMark.Ink.THREAT
+		THEN:
+			return GreasePencilMark.Ink.NOTE
+	return GreasePencilMark.Ink.HOME
+
+
+## Critic r2 raid (B5): the stops that show faint slot previews at view step `step`: the later stops of the plan (after
+## the stop being fought, still NEXT or the HQ end), never the current stop (its real slots are on the board) and never
+## in the aftermath. Indices into `st`.
+static func previews(st: Array, step: String) -> Array[int]:
+	var out: Array[int] = []
+	if step == STEP_AFTER:
+		return out
+	var cur: int = -1
+	for i in st.size():
+		if String(st[i]["state"]) == CUR:
+			cur = i
+			break
+	if cur < 0:
+		return out
+	for i in range(cur + 1, st.size()):
+		if String(st[i]["state"]) in [NEXT, HQ_END]:
+			out.append(i)
+	return out
+
+
+## The faint slot squares previewed on a stop's lot: `quad` = the lot's four screen corners (in order round it),
+## `pattern` = slot centres as shares of the lot (0..1 each way), `half` = each slot's half size as a share of the lot.
+## Each slot is the lot's own quad scaled down round its centre (bilinear, so it lies on the lot's projected plane).
+static func preview_slots(quad: PackedVector2Array, pattern: Array, half: float) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	if quad.size() < 4:
+		return out
+	for c in pattern:
+		var q := PackedVector2Array()
+		for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			var u: Vector2 = Vector2(c) + corner * half
+			q.append(_bilerp(quad, u))
+		out.append(q)
+	return out
+
+
+static func _bilerp(quad: PackedVector2Array, u: Vector2) -> Vector2:
+	return quad[0].lerp(quad[1], u.x).lerp(quad[3].lerp(quad[2], u.x), u.y)
 
 
 ## The sticker word id over stop `s` ("" = the role's own label): FELL, HELD, else the role.
