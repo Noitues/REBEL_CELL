@@ -21,6 +21,8 @@ enum Mode { WIDE, NODE, COMBAT, COMBAT_WON, COMBAT_LOST, LOST, LANDED, AWAY }
 
 ## The room look's neutral tint (the street's own colours, unchanged).
 const NO_TINT := Color.WHITE
+## A wall half way open (the jack's fronts turn to bits as they pass it).
+const HALF := 0.5
 const K_NODE_IN := &"node_in"
 const K_NODE_OUT := &"node_out"
 const K_T2 := &"t2"
@@ -408,7 +410,7 @@ static func lost_rise(cfg: CityConfig, t: float) -> float:
 
 ## The warm recessed look of the room in the combat pose (review fix c: lane A's section slot warm, zr_net_section_slot_warm_k).
 static func warm_tint(cfg: CityConfig) -> Color:
-	return NO_TINT.lerp(cfg.zr_net_section_slot_warm, cfg.zr_net_section_slot_warm_k)
+	return NO_TINT.lerp(cfg.zr_net_section_slot_warm, cfg.zr_mo_room_warm_k)
 
 
 ## Our colour on a won room (v6 T4 W3).
@@ -502,3 +504,11 @@ static func _ids(d: Dictionary) -> Array:
 	var ids: Array = d.keys()
 	IdSort.sort_ids(ids)
 	return ids
+
+
+## The jack's light on a room (v6 T1 K9 / T5 K3): dark at `zr_mo_jack_dark_k` of its own while its wall is shut, its own light
+## as the wall reaches its own state (`natural`: how open the street keeps it); a room the street keeps shut stays as it is.
+static func jack_light(cfg: CityConfig, open: float, natural: float) -> float:
+	if natural <= 0.0:
+		return 1.0
+	return lerpf(cfg.zr_mo_jack_dark_k, 1.0, clampf(open / natural, 0.0, 1.0))

@@ -2241,7 +2241,7 @@ func tier_for(city_quality: int) -> int:
 ## the way to it) from `zr_mo_recolour_from_s` over `zr_mo_recolour_s`; lost (L2-L3) it flickers our colour from
 ## `zr_mo_flicker_from_s` over `zr_mo_flicker_s` in `zr_mo_flicker_beats` beats (v6 asks 10; 6 keeps it at 3 Hz, the
 ## project's flash cap) and ends in its own look.
-@export var zr_mo_room_energy_k: float = 0.6
+@export var zr_mo_room_energy_k: float = 0.4
 @export var zr_mo_won_tint_k: float = 0.75
 @export var zr_mo_recolour_from_s: float = 0.2
 @export var zr_mo_recolour_s: float = 0.25
@@ -2284,3 +2284,44 @@ func tier_for(city_quality: int) -> int:
 @export var zr_mo_fade_s: float = 0.25
 ## T4 lost: the loss page starts rising `zr_mo_loss_from_s` after the wheel breaks (v6 L4: 0.20 s after the flicker ends).
 @export var zr_mo_loss_from_s: float = 1.35
+## Lane B batch 3. The chosen room's warmth in the combat pose: `zr_mo_room_warm_k` of the way from white to lane A's
+## zr_net_section_slot_warm (their own zr_net_section_slot_warm_k read pale cream at the combat pose's closer light).
+@export var zr_mo_room_warm_k: float = 0.9
+## The jack's dive (T1) in the street's night grade: true lays the street look (the plate dress and the rooms, walls shut) from
+## the dive's start instead of at its landing (the city's own look read as flat lavender at the dive's heights).
+@export var zr_mo_dive_street_look: bool = true
+## The jack's REVEAL (v6 T1 K9: "room walls break to bits") and its reverse (T5 K3: "rooms back to bits, right to left"): as a
+## room's wall passes half way, its front breaks to (or gathers from) `zr_mo_front_bits_n` bits spread `zr_mo_front_spread_px`
+## px around it over `zr_mo_front_s`.
+@export var zr_mo_front_s: float = 0.5
+@export var zr_mo_front_bits_n: int = 24
+@export var zr_mo_front_spread_px: float = 70.0
+## Lane B, B-106 (the integrated city map, CityMapMarks): the map's marks as 3D light instead of RC1b's 2D overlays (`zr_mm_on`).
+## Stations: the footprint outlined `zr_mm_foot_w_px` wide at `zr_mm_foot_alpha`, `zr_mm_lift_bu` over the ground (the route and
+## the stop rings `zr_mm_over_lift_bu` higher), drawn with the street's link line at `zr_mm_gain`. Links: ribbons `zr_mm_link_w_px` wide at `zr_mm_link_alpha`
+## (others dashed `zr_mm_dash_px` / `zr_mm_gap_px`). A called raid's route: dots `zr_mm_dot_px` every `zr_mm_route_step_px`;
+## the stop rings at `zr_mm_ring_r_k` of the cell's half diagonal, `zr_mm_ring_w_px` wide, `zr_mm_ring_n` segments; the
+## TARGET's crosshair hairs from `zr_mm_hair_in_k` to `zr_mm_hair_out_k` of the ring. Widths and spacings are screen px at the map's framing (_px).
+@export var zr_mm_on: bool = true
+@export var zr_mm_lift_bu: float = 0.3
+@export var zr_mm_foot_w_px: float = 6.0
+@export var zr_mm_foot_alpha: float = 0.9
+@export var zr_mm_link_w_px: float = 9.0
+@export var zr_mm_link_alpha: float = 0.85
+@export var zr_mm_dash_px: float = 14.0
+@export var zr_mm_gap_px: float = 10.0
+@export var zr_mm_route_step_px: float = 24.0
+@export var zr_mm_dot_px: float = 14.0
+@export var zr_mm_ring_r_k: float = 1.15
+@export var zr_mm_ring_w_px: float = 9.0
+@export var zr_mm_ring_n: int = 48
+@export var zr_mm_hair_in_k: float = 0.7
+@export var zr_mm_hair_out_k: float = 1.35
+## Lane B batch 3. The jack's rooms (v6 T1 K9 "room walls break to bits", T5 K3 "rooms back to bits"): a room with its wall
+## shut in the jack is lit at `zr_mo_jack_dark_k` of its own light, so the REVEAL and its reverse read as rooms lighting and
+## unlighting in order. The jack-out's dive back frees the city's LOD band (`zr_mo_dive_band_free`) so the overview reads as the
+## city (not the netrun band's see-through outlines at that height).
+@export var zr_mo_jack_dark_k: float = 0.15
+@export var zr_mo_dive_band_free: bool = true
+@export var zr_mm_over_lift_bu: float = 1.0
+@export var zr_mm_gain: float = 3.0
