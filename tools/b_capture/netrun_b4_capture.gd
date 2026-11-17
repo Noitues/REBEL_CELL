@@ -24,6 +24,9 @@ var _seed := 7
 var _mid := 3
 var _load := ""
 var _tag := "netrun_b4"
+## --probe=x,y (debug): prints the visible 3D meshes whose bounds' centre projects within PROBE_PX of that screen point.
+var _probe := Vector2.INF
+const PROBE_PX := 220.0
 var _size := Vector2i(1920, 1080)
 var game: BGame = null
 var _n := 0
@@ -42,6 +45,9 @@ func _ready() -> void:
 			_load = a.trim_prefix("--load=")
 		elif a.begins_with("--tag="):
 			_tag = a.trim_prefix("--tag=")
+		elif a.begins_with("--probe="):
+			var xy: PackedStringArray = a.trim_prefix("--probe=").split(",")
+			_probe = Vector2(float(xy[0]), float(xy[1]))
 	DirAccess.make_dir_recursive_absolute(_out)
 	Settings.resolution = _size
 	Settings.apply_display()
@@ -118,6 +124,8 @@ func _run() -> void:
 				await _frames(IDLE_FRAMES)
 				print("B4CAP hover want=%d hover_room=%d" % [h, int(v.get("hover_room"))])
 				await _shot("mid_run_hover")
+				if _probe != Vector2.INF:
+					_probe_at(v, _probe)
 	else:
 		print("B4CAP missing mid_run (screen %s)" % c.screen)
 	var mf := FileAccess.open(_out.path_join("shots_%s.json" % _tag), FileAccess.WRITE)
@@ -195,3 +203,37 @@ func _hover_pick(v: Control) -> int:
 			best_d = r.get_center().distance_to(mid)
 			best = int(id)
 	return best
+
+
+## Debug: the visible meshes of the street's city near screen point `p` (view px): path, AABB size, material shader.
+func _probe_at(v: Control, p: Vector2) -> void:
+	var city: CityView3D = v.get("_city")
+	if city == null or city.camera == null:
+		print("B4CAP probe: no city camera")
+		return
+	var k: float = v.size.x / maxf(float(city.size.x), 1.0)
+	var todo: Array[Node] = [city]
+	var seen := 0
+	while not todo.is_empty():
+		var n: Node = todo.pop_back()
+		todo.append_array(n.get_children())
+		var gi := n as GeometryInstance3D
+		if gi == null or not gi.is_visible_in_tree():
+			continue
+		seen += 1
+		var ab: AABB = gi.global_transform * gi.get_aabb()
+		var r := Rect2()
+		var first := true
+		for i in 8:
+			var w: Vector3 = ab.get_endpoint(i)
+			if city.camera.is_position_behind(w):
+				continue
+			var sp: Vector2 = city.camera.unproject_position(w) * k
+			r = Rect2(sp, Vector2.ZERO) if first else r.expand(sp)
+			first = false
+		if first or not r.grow(4.0).has_point(p):
+			continue
+		var mat: Material = gi.material_override
+		var sh: String = (mat as ShaderMaterial).shader.resource_path if mat is ShaderMaterial and (mat as ShaderMaterial).shader != null else str(mat)
+		print("B4CAP probe %s size=%s rect=%s shader=%s" % [str(gi.get_path()), str(ab.size.round()), str(r), sh])
+	print("B4CAP probe seen=%d" % seen)

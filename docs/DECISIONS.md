@@ -14139,3 +14139,18 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
   room word chips (pass 5) are not drawn under B4 (R-codes and words are the hover card's).
 - Open questions for the designer: (a) the camera angle change above (15 / 50 against B4's 21 / 34); (b) the far layers'
   stickers still overlap where two rooms of one layer stand close in depth (no de-overlap yet): accept, or nudge them apart?
+- **Round 2** (critic netrun_ig1: in game 6.0 vs before 4.0 vs concept 7.0):
+  - Far-layer stickers are nudged apart in screen space (`NetrunB4Marks.place_stickers`): placed in a fixed order (hovered,
+    next, walked, ahead, cut; then layer, then room id), each one too close to a placed sticker moves out in rings to the
+    first free spot inside the safe rect, with a thin leader line back to its room. The L1..Ln ticks are drawn last (over
+    the nodes) and links end at the sticker rims.
+  - Camera: 42 deg along the street (was 50), 15 deg down: the far layers less compressed.
+  - Next is always orange: the link from where the run stands to every option is orange, the hovered one included (B4
+    drew it pink; the critic saw no orange). The hovered option keeps its orange ring with a pink ring round it, and a tight
+    pink highlight on the room; its onward links stay pink.
+  - Cut-off rooms: a dark fill, the hatch and a cut-grey outline; their 3D light x0.3 (was x0.12).
+  - Corp landmarks on the camera's side of the frontage are hidden under B4 (`CityNetrunPlate.hide_landmarks_in_front`):
+    the Rebel Cell HQ district's red neon rim lay over the flattened foreground under GO / GRID VIEW.
+  - Scene: B4 exposure 1.55, more lit upper windows (`zr_b4_win_top_keep` 0.65), deep towers barely dimmed
+    (`zr_b4_deep_dim`), the screens and holograms kept as signage (`zr_b4_neon_drop`), the haze lighter (clamp 0.38 at 220
+    BU) so the lit skyline the critic liked stays.
