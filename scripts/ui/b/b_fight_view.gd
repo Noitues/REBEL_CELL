@@ -30,6 +30,19 @@ const SEED_LOOP := 5
 const SEED_ARROW := 11
 const SEED_SLASH := 17
 const SEED_RING := 23
+## The run health strip on the rig (px: width, tick height, gap).
+const HEALTH_W := 300.0
+const HEALTH_TICK_H := 12.0
+const HEALTH_GAP := 2.0
+## The wedge content's radial offset from the band's middle and its drop (px; `_draw_wheel` draws the numeral there).
+const CONTENT_OUT := 30.0
+const CONTENT_DROP := 7.0
+## Tags outside the rim: the first tag's distance (in step circles) and the stagger share between tags.
+const TAG_OUT_SHARE := 1.5
+const TAG_STEP_SHARE := 1.6
+## Tags sit this many abreast along the rim (a share of a wedge's arc apart) before the next ring out.
+const TAGS_ABREAST := 3
+const TAG_SPREAD_SHARE := 0.6
 
 ## Hand index of the held program (-1 = none) and the wedge under the mouse (-1 = none): view state only.
 var held: int = -1
@@ -78,6 +91,7 @@ func _rebuild() -> void:
 	_prev = {"fs": fs, "turn": s.turn, "outcome": s.outcome, "state": s.copy(), "trace": fc["trace"]}
 	if held >= s.deck.hand.size() or s.outcome != "":
 		held = -1
+	_backdrop()
 	_wheel = _layer("Wheel", _draw_wheel)
 	_wheel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_wheel.gui_input.connect(_wheel_input)
@@ -95,6 +109,19 @@ func _rebuild() -> void:
 		_build_outcome(s)
 	_pencil_dirty = true
 	set_process(true)
+
+
+## Critic fight r1 (G3): the street behind the board is blurred and dimmed (DefaceLook.backdrop_dim) so the wheel, the
+## stickers and the wax own the frame, as the v3 plates keep it.
+func _backdrop() -> void:
+	var sc := GlassScrim.new()
+	sc.name = "Backdrop"
+	sc.dim_alpha = look.backdrop_dim
+	sc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(sc)
+	move_child(sc, 0)
+	sc.sync()
 
 
 func _layer(n: String, f: Callable) -> Control:
@@ -180,10 +207,10 @@ func _build_rig(s: TakeoverState) -> void:
 	add_child(v)
 	var hp_line: String = tr("%s  RUN HEALTH  %d") % [op.cs if op != null else "?", s.rhp]
 	if int(fc["hp_after"]) != s.rhp:
-		hp_line += "  ->  %d" % int(fc["hp_after"])
-	v.add_child(_mono(make_label(hp_line, UiTheme.font_px(UiTheme.LABEL), PENCIL_RED if int(fc["hp_after"]) < s.rhp else INK)))
+		hp_line += "  →  %d" % int(fc["hp_after"])
+	v.add_child(_health_plaque(s, hp_line))
 	if won:
-		v.add_child(_piles(s))
+		v.add_child(_plaque(_piles(s)))
 		return
 	_ram = Control.new()
 	_ram.name = "Ram"
@@ -198,11 +225,50 @@ func _build_rig(s: TakeoverState) -> void:
 	v.add_child(grid)
 	for hi in s.deck.hand.size():
 		grid.add_child(_card_face(hi, s.deck.hand[hi]))
-	v.add_child(_piles(s))
-	var rb := make_move_button(tr("ROLLBACK [Z]"), "undo", "" if not fs.history.is_empty() else tr("Nothing to roll back."))
+	v.add_child(_plaque(_piles(s)))
+	var rb := make_move_button(tr("ROLLBACK [Z]"), "undo")
 	for b in rb.find_children("*", "Button", true, false):
-		(b as Button).add_theme_font_override("font", Palette.mono())
+		var bb := b as Button
+		bb.add_theme_font_override("font", Palette.mono())
+		# critic fight r1 (G1): nothing to roll back greys the plaque; the words are its tooltip
+		bb.disabled = fs.history.is_empty()
+		bb.tooltip_text = tr("Nothing to roll back.") if bb.disabled else ""
+		bb.add_theme_stylebox_override("normal", _glass_box(TEAL))
+		bb.add_theme_stylebox_override("disabled", _glass_box(DIM))
+		bb.add_theme_stylebox_override("hover", _glass_box(Palette.CELL_ACID))
 	v.add_child(rb)
+
+
+## Critic fight r1 (G5, v3_board): run health on a glass plaque, the name line in the display face and a strip of one
+## tick per health point (lit, the forecast's loss in red, spent dark).
+func _health_plaque(s: TakeoverState, line: String) -> Control:
+	var box := VBoxContainer.new()
+	box.name = "Health"
+	var l := make_label(line, UiTheme.font_px(UiTheme.TITLE), PENCIL_RED if int(fc["hp_after"]) < s.rhp else INK)
+	l.add_theme_font_override("font", Palette.display())
+	box.add_child(l)
+	var strip := Control.new()
+	strip.custom_minimum_size = Vector2(HEALTH_W, HEALTH_TICK_H)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var top: int = maxi(s.cfg.rhp_max, s.rhp)
+	var after: int = int(fc["hp_after"])
+	var now: int = s.rhp
+	strip.draw.connect(func() -> void:
+		var n: int = maxi(1, top)
+		var w: float = (strip.size.x - (n - 1) * HEALTH_GAP) / n
+		for k in n:
+			var col: Color = Palette.GAIN if k < after else (PENCIL_RED if k < now else Palette.DESK_METAL)
+			strip.draw_rect(Rect2(k * (w + HEALTH_GAP), 0, w, HEALTH_TICK_H), col))
+	box.add_child(strip)
+	return _plaque(box)
+
+
+## A glass plaque (the Hud card's glass, the teal edge) round `c`.
+func _plaque(c: Control) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", _glass_box(TEAL))
+	p.add_child(c)
+	return p
 
 
 func _piles(s: TakeoverState) -> Label:
@@ -395,13 +461,14 @@ func _build_corp(s: TakeoverState) -> void:
 	var wd: BWheelData = fs.C.wheels.get(s.cfg.arch, null)
 	var wname: String = TextDb.t(wd, "display_name") if wd != null else s.cfg.arch
 	var kind: String = tr("ELITE") if s.cfg.elite else (tr("BOSS") if s.cfg.boss else tr("FIGHT"))
-	v.add_child(_mono(make_label("%s   %s" % [wname.to_upper(), kind], UiTheme.font_px(UiTheme.LABEL), TEAL)))
+	var title := make_label("%s   %s" % [wname.to_upper(), kind], UiTheme.font_px(UiTheme.HEADING), TEAL)
+	title.add_theme_font_override("font", Palette.display())
+	v.add_child(title)
 	v.add_child(_mono(make_label(tr("TURN %d    ESCALATION from turn %d") % [s.turn, s.cfg.esc_from], UiTheme.font_px(UiTheme.CAPTION), INK)))
 	var part: String = _plan_part_word(s)
-	if part != "":
-		v.add_child(_mono(make_label(part, UiTheme.font_px(UiTheme.CAPTION), DIM)))
 	if s.outcome == "":
-		v.add_child(_mono(make_label(tr("SCHEDULE"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
+		# critic fight r1 (G2): one SCHEDULE caption (with the plan part when there is one), never two
+		v.add_child(_mono(make_label(part if part != "" else tr("SCHEDULE"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
 		for k in 3:
 			var nm: String = TakeoverRules.plan_step_name(s, s.turn + k, fs.C)
 			var tag: String = tr("NOW") if k == 0 else "T+%d" % k
@@ -414,17 +481,20 @@ func _build_corp(s: TakeoverState) -> void:
 			v.add_child(_mono(make_label(_status_line(s.cs), UiTheme.font_px(UiTheme.CAPTION), TEAL)))
 	var hud := PanelContainer.new()
 	hud.name = "Hud"
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(PANEL, 0.9)
-	sb.border_color = TEAL
-	sb.set_border_width_all(2)
-	sb.set_content_margin_all(8)
-	hud.add_theme_stylebox_override("panel", sb)
+	hud.add_theme_stylebox_override("panel", _glass_box(TEAL))
 	v.add_child(hud)
 	var h := VBoxContainer.new()
 	hud.add_child(h)
-	h.add_child(_mono(make_label(tr("OWNED  %d / 12  ->  %d") % [int(fc["owned_before"]), int(fc["owned_after"])], UiTheme.font_px(UiTheme.LABEL), INK)))
-	var totals := _mono(make_label(tr("COMMIT FORECAST  +%d taken  -%d lost   health %d -> %d") % [int(fc["taken"]),
+	if s.outcome != "" and replay == null:
+		_result_card(h, s)
+		_hud_aim = null
+		_hud_steps = null
+		_after_hud(v, s)
+		return
+	var owned := make_label(tr("OWNED  %d / 12  →  %d") % [int(fc["owned_before"]), int(fc["owned_after"])], UiTheme.font_px(UiTheme.HEADING), INK)
+	owned.add_theme_font_override("font", Palette.display())
+	h.add_child(owned)
+	var totals := _mono(make_label(tr("COMMIT FORECAST  +%d taken  -%d lost\nhealth %d → %d") % [int(fc["taken"]),
 		int(fc["lost"]), int(fc["hp_before"]), int(fc["hp_after"])], UiTheme.font_px(UiTheme.CAPTION), PENCIL_YELLOW))
 	totals.name = "Totals"
 	totals.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -438,6 +508,11 @@ func _build_corp(s: TakeoverState) -> void:
 	_hud_steps = _mono(make_label("", UiTheme.font_px(UiTheme.CAPTION), INK))
 	_hud_steps.name = "StepList"
 	h.add_child(_hud_steps)
+	_after_hud(v, s)
+
+
+## The corp board's parts under the Hud card: the SPIN pair of a held direction program, SEND IT.
+func _after_hud(v: VBoxContainer, s: TakeoverState) -> void:
 	if held >= 0 and fs.C.card(s.deck.hand[held].k).target == TakeoverSession.T_DIR:
 		var row := HBoxContainer.new()
 		row.add_child(make_move_button(tr("SPIN +1"), "play:%d@+1" % held))
@@ -462,6 +537,30 @@ func _build_corp(s: TakeoverState) -> void:
 		bury(_commit)
 		_commit = null
 	_update_hud()
+
+
+## The navy terminal glass of the Hud card and the rig's plaques (opaque enough that the street never reads through).
+func _glass_box(edge: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(PANEL, look.glass_alpha)
+	sb.border_color = edge
+	sb.set_border_width_all(2)
+	sb.set_content_margin_all(8)
+	return sb
+
+
+## Critic fight r1 (fight_06 #1, v3_win): the Hud card's RESULT once the fight is over: the result word, what it means,
+## run health kept.
+func _result_card(h: VBoxContainer, s: TakeoverState) -> void:
+	var won: bool = s.outcome == "won"
+	h.add_child(_mono(make_label(tr("RESULT"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
+	var w := make_label(tr("FIGHT WON") if won else tr("FIGHT LOST"), UiTheme.font_px(UiTheme.HEADING), PENCIL_YELLOW if won else PENCIL_RED)
+	w.name = "ResultWord"
+	w.add_theme_font_override("font", Palette.display())
+	h.add_child(w)
+	h.add_child(_mono(make_label(tr("the room is yours") if won else tr("the runner is out"), UiTheme.font_px(UiTheme.LABEL), INK)))
+	h.add_child(_mono(make_label(tr("health %d / %d kept for the street") % [s.rhp, s.cfg.rhp_max] if won else tr("health %d") % s.rhp,
+		UiTheme.font_px(UiTheme.CAPTION), TEAL)))
 
 
 ## A SCHEDULE ticket (enamel): NOW lit with the schedule's edge, T+1 and T+2 stepped down.
@@ -494,10 +593,6 @@ func _build_outcome(s: TakeoverState) -> void:
 	o.name = "Outcome"
 	o.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(o)
-	var won: bool = s.outcome == "won"
-	var res := _mono(make_label(tr("FIGHT WON") if won else tr("FIGHT LOST"), UiTheme.font_px(UiTheme.HEADING), PENCIL_YELLOW if won else PENCIL_RED))
-	res.position = Vector2(RIGHT_X + 10, 470)
-	o.add_child(res)
 	var b := SendItSticker.new(tr("CONTINUE"), "", Palette.STICKER_COMMIT, UiTheme.font_px(UiTheme.DISPLAY))
 	b.name = "Move_continue"
 	b.system_word = ""
@@ -680,6 +775,19 @@ func _drop() -> void:
 # ---------------------------------------------------------------- wheel geometry
 
 ## The screen slot of segment `i` (the wheel turned by `rot`; pointers stay on their slots).
+## Critic fight r1: the centre of wedge `i`'s content (its numeral and type word, as `_draw_wheel` places them), which
+## the wax rings frame and never cross.
+func content_point(i: int) -> Vector2:
+	return seg_point(i, (R_IN + R_OUT) / 2.0 + CONTENT_OUT) + Vector2(0, CONTENT_DROP)
+
+
+## Critic fight r1: a wax tag's spot outside the rim of wedge `i`, `k` tags out.
+func rim_tag(i: int, k: int) -> Vector2:
+	var across: int = k % TAGS_ABREAST - floori(TAGS_ABREAST / 2.0)
+	var r: float = R_OUT + look.step_circle_px * TAG_OUT_SHARE + floori(k / float(TAGS_ABREAST)) * look.step_stagger * TAG_STEP_SHARE
+	return CENTER + Vector2.from_angle(slot_angle(slot_of(i)) + deg_to_rad(SLOT_DEG * TAG_SPREAD_SHARE * across)) * r
+
+
 func slot_of(i: int) -> int:
 	return TakeoverState.wrap(i + shown_state().rot)
 
@@ -733,14 +841,23 @@ func _draw_wheel() -> void:
 	var mono: Font = Palette.mono()
 	var disp: Font = Palette.display()
 	_wheel.draw_circle(CENTER, R_OUT + 14, look.enamel_rim)
+	# critic fight r1 (G4): the rim's notched band (the plates' striped rope)
+	var notches: int = int(360.0 / look.rim_notch_deg)
+	for k in notches:
+		var d := Vector2.from_angle(TAU * k / notches)
+		_wheel.draw_line(CENTER + d * (R_OUT + 7), CENTER + d * (R_OUT + 13), look.enamel_bevel, 2.0)
 	_wheel.draw_circle(CENTER, R_OUT + 6, look.enamel_lid)
+	var armed: PackedStringArray = []
+	if replay == null and s.outcome == "":
+		for t in TakeoverRules.armed_types(s.copy(), fs.C):
+			armed.append(String(t))
 	for i in s.segs.size():
 		var g: TakeoverSegmentState = s.segs[i]
 		var sh: Dictionary = _shown_seg(i)
 		var kind: String = DefaceMarks.wedge_kind(bool(sh["ours"]), TakeoverEffects.is_sealed(s, i))
 		var hot: bool = i == hover and replay == null
 		var poly: PackedVector2Array = _wedge_poly(i, R_IN, R_OUT)
-		var mid: Vector2 = seg_point(i, (R_IN + R_OUT) / 2.0 + 30)
+		var mid: Vector2 = seg_point(i, (R_IN + R_OUT) / 2.0 + CONTENT_OUT)
 		var num_col: Color = look.engraved
 		match kind:
 			DefaceMarks.WEDGE_OURS:
@@ -762,6 +879,12 @@ func _draw_wheel() -> void:
 		_wheel.draw_string(disp, mid + Vector2(-20, 8), str(int(sh["hp"])), HORIZONTAL_ALIGNMENT_CENTER, 40,
 			UiTheme.font_px(UiTheme.HEADING), num_col)
 		_wheel.draw_string(mono, mid + Vector2(-40, 28), g.type, HORIZONTAL_ALIGNMENT_CENTER, 80, UiTheme.font_px(UiTheme.CAPTION), num_col)
+		# critic fight r1 (G4): the type pictogram on the inner band; armed types get a red tick inside the rim
+		DefaceSegGlyph.draw(_wheel, g.type, seg_point(i, R_IN + look.glyph_in), look.glyph_px, num_col)
+		if armed.has(g.type):
+			var a0: float = slot_angle(slot_of(i))
+			var half: float = deg_to_rad(SLOT_DEG * look.armed_tick_share * 0.5)
+			_wheel.draw_arc(CENTER, R_OUT - look.armed_tick_in, a0 - half, a0 + half, 12, PENCIL_RED, look.armed_tick_px, true)
 	for b in s.walls:
 		var a: float = boundary_angle(int(b))
 		_wheel.draw_line(CENTER + Vector2.from_angle(a) * (R_IN + 4), CENTER + Vector2.from_angle(a) * (R_OUT - 2),
@@ -925,7 +1048,7 @@ func _lay_steps(steps: Array, prefix: String) -> void:
 		var tan: Vector2 = Vector2.RIGHT
 		if t >= 0:
 			var a: float = slot_angle(slot_of(t))
-			c = CENTER + Vector2.from_angle(a) * (R_OUT - look.step_circle_px * 1.5 - k * look.step_stagger * 1.6)
+			c = rim_tag(t, k)
 			tan = Vector2.from_angle(a + PI * 0.5)
 		else:
 			c = CENTER + Vector2(-R_IN * 0.5, R_IN + look.step_circle_px + k * look.step_stagger * 1.6)
@@ -933,8 +1056,8 @@ func _lay_steps(steps: Array, prefix: String) -> void:
 		var ink: GreasePencilMark.Ink = _ink(String(st["ink"]))
 		var key: String = "%s_%s" % [prefix, st["n"]]
 		if src >= 0 and src != t and t >= 0:
-			var from: Vector2 = seg_point(src, R_OUT - look.step_circle_px)
-			var mid: Vector2 = CENTER + (from.lerp(c, 0.5) - CENTER).normalized() * (R_OUT + look.step_stagger)
+			var from: Vector2 = seg_point(src, R_OUT + look.step_circle_px * 0.5)
+			var mid: Vector2 = CENTER + (from.lerp(c, 0.5) - CENTER).normalized() * (R_OUT + look.step_stagger * 2.0)
 			_pen.stroke(key + "_a", PencilShapes.arrow(PencilShapes.bezier(from, mid, c + (c - mid).normalized() * -look.step_circle_px, 24),
 				look.mark_arrow_px * 0.6, SEED_ARROW + k), ink, _pa())
 		_pen.circle(key + "_c", c, Vector2.ONE * look.step_circle_px, ink, SEED_LOOP + k, _pa())
@@ -952,13 +1075,15 @@ func _lay_aim() -> void:
 	var picked: Dictionary = {}
 	for p in a["picks"]:
 		picked[int(p["seg"])] = int(p["n"])
+	var refused: bool = hover >= 0 and not (a["why"] as Dictionary).is_empty()
 	for i in a["legal"]:
 		if not picked.has(int(i)):
-			_pen.circle("loop_%d" % int(i), seg_point(int(i), (R_IN + R_OUT) / 2.0), Vector2(look.loop_radius, look.loop_radius * 0.9),
-				GreasePencilMark.Ink.PLAN, SEED_LOOP + int(i), _pa())
+			# a refused hover: the legal loops step back so the "no" leads (the pencil alpha share)
+			_pen.circle("loop_%d" % int(i), content_point(int(i)), Vector2(look.loop_radius, look.loop_radius * 0.9),
+				GreasePencilMark.Ink.PLAN, SEED_LOOP + int(i), _pa() * (look.loop_refused_alpha if refused else 1.0))
 	if hover < 0:
 		return
-	var hp: Vector2 = seg_point(hover, (R_IN + R_OUT) / 2.0)
+	var hp: Vector2 = content_point(hover)
 	if not (a["why"] as Dictionary).is_empty():
 		var r: float = look.slash_radius
 		_pen.circle("slash_c", hp, Vector2(r, r), GreasePencilMark.Ink.THREAT, SEED_SLASH, _pa())
@@ -966,24 +1091,31 @@ func _lay_aim() -> void:
 		_pen.word("slash_w", String(a["reason"]), seg_point(hover, R_OUT + look.step_stagger * 2.0), look.pencil_step,
 			GreasePencilMark.Ink.THREAT, 1.0, _pa())
 		return
-	var route := PackedVector2Array([look.held_at])
-	var rim: Vector2 = seg_point(hover, R_OUT + look.step_stagger)
-	route.append_array(PencilShapes.bezier(look.held_at, rim, hp, 24))
+	# critic fight r1: the route runs outside the rim (smooth curves from tag to tag, an arrow into each), the order
+	# numbers sit in their own circles on the rim, the rings frame each pick's content
+	var prev: Vector2 = look.held_at
 	for p in a["picks"]:
-		var q: Vector2 = seg_point(int(p["seg"]), (R_IN + R_OUT) / 2.0)
-		if int(p["n"]) > 1:
-			route.append(q)
+		var sg: int = int(p["seg"])
+		var q: Vector2 = content_point(sg)
+		var tag: Vector2 = rim_tag(sg, 0)
+		var bend: Vector2 = CENTER + (prev.lerp(tag, 0.5) - CENTER).normalized() * (R_OUT + look.step_stagger * 2.5)
+		var leg: PackedVector2Array = PencilShapes.bezier(prev, bend, tag - (tag - bend).normalized() * look.step_circle_px, 24)
+		# the first leg (from the held sticker) keeps the aim line's key
+		var leg_key: String = "aim" if prev == look.held_at else "aim_%d" % sg
+		_pen.stroke(leg_key, PencilShapes.arrow(leg, look.mark_arrow_px * 0.6, SEED_ARROW + int(p["n"])), GreasePencilMark.Ink.PLAN, _pa())
 		var rr: float = look.pick_radius
-		_pen.circle("pick_%d" % int(p["seg"]), q, Vector2(rr, rr * 0.9), GreasePencilMark.Ink.PLAN, SEED_LOOP + int(p["n"]), _pa(), int(p["n"]) == 1)
-		_pen.word("pick_n_%d" % int(p["seg"]), str(int(p["n"])), q + Vector2(rr, -rr) * 0.8, look.pencil_step, GreasePencilMark.Ink.PLAN, 1.0, _pa())
-	_pen.stroke("aim", _one(route), GreasePencilMark.Ink.PLAN, _pa(), 0.0, false, SEED_ARROW, true)
+		_pen.circle("pick_%d" % sg, q, Vector2(rr, rr * 0.9), GreasePencilMark.Ink.PLAN, SEED_LOOP + int(p["n"]), _pa(), int(p["n"]) == 1)
+		_pen.circle("pick_c_%d" % sg, tag, Vector2.ONE * look.step_circle_px, GreasePencilMark.Ink.PLAN, SEED_RING + int(p["n"]), _pa())
+		_pen.word("pick_n_%d" % sg, str(int(p["n"])), tag, look.pencil_step, GreasePencilMark.Ink.PLAN, 1.0, _pa())
+		prev = tag + (CENTER - tag).normalized() * -look.step_circle_px
 
 
 ## The COMMIT replay: the played steps stay as numbered pencil.
 func _lay_replay() -> void:
 	var steps: Array = []
 	var played: Array = replay.played()
-	for k in played.size():
+	# critic fight r1: only the step playing now is wax on the wheel; the steps done are the HUD's list
+	for k in range(maxi(0, played.size() - 1), played.size()):
 		var e: Dictionary = played[k]
 		steps.append({"n": String(e["n"]), "src_seg": int(e["src_seg"]), "target": int(e["target"]), "word": DefaceMarks.step_word(e),
 			"ink": DefaceMarks.INK_THREAT if replay.bad_at(k) else DefaceMarks.INK_PLAN})
