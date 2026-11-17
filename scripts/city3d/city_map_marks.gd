@@ -53,7 +53,7 @@ static func _material(over: bool, gain: float) -> ShaderMaterial:
 
 
 ## The marks the map shows now, from the session (view only): {"sites": [{id, cell, state}], "home": Rect2i, "links":
-## [{lots, ours}], "route": lot polyline, "stops": [{id, cell, role}]}. `places` is the map's site id -> BCityMap place
+## [{lots, ours, open}] (critic r1 C3: `open` = a link from ours or our HQ to a site open now), "route": lot polyline, "stops": [{id, cell, role}]}. `places` is the map's site id -> BCityMap place
 ## ("_home" our HQ), `route` the called raid's route (lot centres, source first; empty when none is called).
 static func marks_for(gs: BCampaignSession, places: Dictionary, route: PackedVector2Array) -> Dictionary:
 	var c: BCampaignState = gs.c
@@ -73,12 +73,15 @@ static func marks_for(gs: BCampaignSession, places: Dictionary, route: PackedVec
 		for nid in gs.nbr_ids(String(s["id"])):
 			var o: Dictionary = c.site(String(nid))
 			if not o.is_empty() and String(nid) > String(s["id"]):
-				links.append({"lots": m.route_polyline([a, [int(o["col"]), int(o["row"])]]), "ours": mine and gs.site_state(o) == "claimed"})
+				var so: String = gs.site_state(o)
+				var st: String = gs.site_state(s)
+				var opn: bool = (mine and so == "open") or (st == "open" and so == "claimed")
+				links.append({"lots": m.route_polyline([a, [int(o["col"]), int(o["row"])]]), "ours": mine and so == "claimed", "open": opn})
 		if int(s["col"]) == 1:
 			var home_path: Array = [a, [0, int(s["row"])]]
 			if int(s["row"]) != m.our_row:
 				home_path.append([0, m.our_row])
-			links.append({"lots": m.route_polyline(home_path), "ours": mine})
+			links.append({"lots": m.route_polyline(home_path), "ours": mine, "open": gs.site_state(s) == "open"})
 	var stops: Array[Dictionary] = []
 	var rt: Variant = c.rctx.get("route")
 	if rt is Dictionary:
@@ -100,24 +103,29 @@ static func marks_for(gs: BCampaignSession, places: Dictionary, route: PackedVec
 
 
 ## Lays marks `m` (marks_for) on the city; `ground` (lot -> height, may be invalid) seats them on the real ground; `bpp` is the
-## map camera's BU per screen px, so the marks keep their px widths (zr_mm_*_px) at any framing.
+## map camera's BU per screen px, so the marks keep their px widths (zr_mm_*_px) at any framing. Critic r1 C3: `m["inks"]`
+## (optional, the map view's look tokens) recolours the outlines by state ("claimed", "open", "taken", "locked", "home")
+## and the links ("link_ours", "link_open", "link_locked"); an open link is solid, a locked one dashed.
 func show_marks(m: Dictionary, ground: Callable, bpp: float = 1.0) -> void:
 	clear()
 	var lift: float = cfg.zr_mm_lift_bu + cfg.zr_mm_float_bu  # floating over the roofs, as the plates draw the map's grid
+	var inks: Dictionary = m.get("inks", {})
 	for s: Dictionary in m.get("sites", []):
-		var col: Color = state_colour(String(s["state"]))
+		var col: Color = inks.get(String(s["state"]) if String(s["state"]) in ["claimed", "open", "taken"] else "locked", state_colour(String(s["state"])))
 		var cell: Rect2i = s["cell"]
 		_add(P_FOOT + String(s["id"]), ribbon_mesh(_cell_loop(cell, ground, lift), cfg.zr_mm_foot_w_px * bpp, Color(col, cfg.zr_mm_foot_alpha)), false)
 	var home: Rect2i = m.get("home", Rect2i())
 	if home.has_area():
-		_add(P_FOOT + "_home", ribbon_mesh(_cell_loop(home, ground, lift), cfg.zr_mm_foot_w_px * bpp, Color(Palette.CELL_PINK, cfg.zr_mm_foot_alpha)), false)
+		_add(P_FOOT + "_home", ribbon_mesh(_cell_loop(home, ground, lift), cfg.zr_mm_foot_w_px * bpp, Color(inks.get("home", Palette.CELL_PINK), cfg.zr_mm_foot_alpha)), false)
 	var k: int = 0
 	for l: Dictionary in m.get("links", []):
 		var pts: PackedVector3Array = _lift(l["lots"], ground, lift)
 		var ours: bool = bool(l["ours"])
-		var col2: Color = Color(Palette.CELL_ACID if ours else Palette.CRT_AMBER, cfg.zr_mm_link_alpha)
+		var opn: bool = bool(l.get("open", false)) and inks.has("link_open")
+		var lc: Color = inks.get("link_ours", Palette.CELL_ACID) if ours else (inks["link_open"] if opn else inks.get("link_locked", Palette.CRT_AMBER))
+		var col2: Color = Color(lc, cfg.zr_mm_link_alpha)
 		var parts: Array[PackedVector3Array] = dashed(pts, cfg.zr_mm_dash_px * bpp, cfg.zr_mm_gap_px * bpp)
-		if ours:
+		if ours or opn:
 			parts.clear()
 			parts.append(pts)
 		for p in parts:

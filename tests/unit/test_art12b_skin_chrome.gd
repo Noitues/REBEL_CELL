@@ -40,6 +40,7 @@ const ALLOWED := {
 	"scripts/ui/kit/chrome/menu_chip.gd": [1, ROUTED_CARRY],
 	"scripts/ui/kit/city_layout.gd": [3, SEM_NET],
 	"scripts/ui/kit/city_map_overlay.gd": [4, SEM_NET],
+	"scripts/ui/kit/netrun_street_ink.gd": [1, "SEMANTIC: the netrun street road ticks are the net (NET_CYAN means the net, #5CE1FF on every skin)"],
 	"scripts/ui/kit/city_minimap.gd": [1, SEM_NET],
 	"scripts/ui/kit/combat_fx_layer.gd": [7, SEM_PROTECT],
 	"scripts/ui/kit/grid_map_view.gd": [4, SEM_NET],

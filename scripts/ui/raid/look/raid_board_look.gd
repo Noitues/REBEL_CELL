@@ -12,8 +12,7 @@ const NODE_NAME := "BoardLook"
 ## The pip sits at this angle on the ring (rad, clockwise from the top right) and steps this far per pip.
 const PIP_ANGLE := -PI * 0.25
 const PIP_STEP := PI * 0.22
-## A unit's tracer from the shooter's cell.
-const TRACER_PX := 2.0
+## A unit's tracer from the shooter's cell (px: RaidLook tracer_px / tracer_ink_px).
 const TRACER_ALPHA := 0.8
 
 var look: RaidLook = RaidLook.shared()
@@ -74,7 +73,12 @@ func units() -> Array[Dictionary]:
 
 ## The pixel offset of unit `id` in a shared cell (the board's own stagger).
 func unit_offset(id: int) -> Vector2:
-	return Vector2(float(id % 3 - 1), float(id / 3 % 3 - 1)) * cell_px() * look.unit_stack_share
+	return Vector2(float(id % 3 - 1), float(id / 3 % 3 - 1)) * maxf(cell_px() * look.unit_stack_share, unit_r() * look.unit_stack_r)
+
+
+## A unit's drawn radius (px): its share of a cell, never under the look's floor (critic r1 raid 1: plate scale).
+func unit_r() -> float:
+	return maxf(cell_px() * look.unit_r_share, look.unit_min_r_px)
 
 
 func _draw() -> void:
@@ -88,18 +92,27 @@ func _draw() -> void:
 	for p in board.frame.get("pops", []):
 		if p.get("from") == null:
 			continue
-		draw_line(board.cell_center(int(p["from"])), board.cell_center(int(p["cell"])), Color(Palette.WHITE_HOT, TRACER_ALPHA), TRACER_PX, true)
-	var r: float = cell_px() * look.unit_r_share
+		var fa: Vector2 = board.cell_center(int(p["from"]))
+		var fz: Vector2 = board.cell_center(int(p["cell"]))
+		draw_line(fa, fz, Color(Palette.INK, TRACER_ALPHA), look.tracer_ink_px, true)
+		draw_line(fa, fz, Color(Palette.WHITE_HOT, TRACER_ALPHA), look.tracer_px, true)
+	var r: float = unit_r()
 	for u in units():
 		var c: Vector2 = board.cell_center(int(u["cell"])) + unit_offset(int(u["id"]))
 		RaidVehicle.draw(self, c, r, String(u["type"]), StringName(corp_id()), float(u["hp"]), u["ring"])
 		var pips: Array = u["pips"]
 		for i in pips.size():
 			_pip(c + Vector2.from_angle(PIP_ANGLE + PIP_STEP * (i + 1)) * r * RaidVehicle.RING, String(pips[i]))
+	# Critic r1 (raid 2): pills sharing a cell stack upward, one row each, never on top of each other.
+	var stacked: Dictionary = {}
+	var h: float = look.glyph_px + 6.0
 	for cl in board.frame.get("calls", []):
 		if cl.get("cell") == null:
 			continue
-		_pill(board.cell_center(int(cl["cell"])) + Vector2(0, -cell_px() * look.pill_lift_share),
+		var cell: int = int(cl["cell"])
+		var n: int = int(stacked.get(cell, 0))
+		stacked[cell] = n + 1
+		_pill(board.cell_center(cell) + Vector2(0, -maxf(cell_px() * look.pill_lift_share, r * RaidVehicle.RING) - n * (h + look.pill_stack_gap)),
 			RaidLookMarks.chain_pill(look, String(cl["nm"]), int(cl.get("n", 1))))
 
 

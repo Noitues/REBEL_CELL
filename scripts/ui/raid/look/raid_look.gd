@@ -115,6 +115,10 @@ const PATH := "res://content/config/raid_look.tres"
 @export var open_z: int = 20
 ## The tilt of the paper under the glass (deg).
 @export var paper_tilt_deg: float = -1.2
+## Critic r1 / build: the order's unit rows show every kind as its icon and xN (never a "+n" sum): a row that does not
+## fit shrinks in this step down to this scale, then wraps onto more rows.
+@export var order_units_scale_step: float = 0.1
+@export var order_units_min_scale: float = 0.75
 
 @export_group("Units")
 ## Corp units are the bible's v4 icons (designer ruling 2; RaidVehicle): the icon type by unit id, the corp whose
@@ -124,8 +128,44 @@ const PATH := "res://content/config/raid_look.tres"
 @export var unit_corp: String = "solace"
 @export var unit_r_share: float = 0.2
 @export var unit_stack_share: float = 0.18
+## Critic r1 (raid 1): a unit is never drawn smaller than this radius (px, the 720 p layout), however far the camera
+## pulls back to frame the route (plate scale: a ~40 px token at 1080 p); units sharing a cell fan this many radii apart.
+@export var unit_min_r_px: float = 13.0
+@export var unit_stack_r: float = 1.25
+## A shot's tracer: the ink under-stroke and the white-hot line (px).
+@export var tracer_ink_px: float = 4.5
+@export var tracer_px: float = 2.0
+## Chain pills sharing a cell stack upward this far apart (px) instead of overlapping.
+@export var pill_stack_gap: float = 4.0
 @export var status_rings: Dictionary = {}
 @export var pip_color: Color = Palette.NO_TINT
+
+@export_group("Placement")
+## Critic r1 (raid 1, r8_place): the planning marks at plate scale. A placed or held weapon is the crew roster's gear
+## tag at `piece_tag_k` times its size (never under `piece_tag_min_h` px tall); the held one rides the cursor tilted
+## `held_piece_tilt_deg` with a drop shadow. A free slot of the held piece is a lit cyan cell (fill alpha, edge px); the
+## reach of a legal snap is hatched orange (fill alpha, hatch alpha, hatch step px); the slot counter chip reads n/N.
+@export var piece_tag_k: float = 0.8
+@export var piece_tag_min_h: float = 22.0
+@export var held_piece_tilt_deg: float = -6.0
+@export var held_lift: Vector2 = Vector2(18.0, -22.0)
+@export var held_shadow: Vector2 = Vector2(3.0, 5.0)
+@export var slot_fill_alpha: float = 0.42
+@export var slot_edge_px: float = 2.5
+@export var reach_fill_alpha: float = 0.22
+@export var reach_hatch_alpha: float = 0.7
+@export var reach_hatch_step: float = 6.0
+@export var snap_ring_share: float = 0.9
+@export var counter_px: int = 17
+@export var counter_pad: float = 6.0
+@export var held_grow: float = 1.15
+## SC4c: the view's HeldSticker is the held piece's sticker; the board draws its own only when this is on.
+@export var board_held_sticker: bool = false
+@export var reach_ink: Color = Palette.PENCIL_PLAN_NETRUN
+## Critic r1 (raid 4): the aftermath dims the board this much under the report (the plate keeps the city readable).
+@export var after_dim_alpha: float = 0.35
+## Critic r1 (raid 4): the 3D city takes the raid grade (lower value and contrast) under the marks at every raid step.
+@export var city_grade_under_marks: bool = true
 
 @export_group("Beacons")
 ## The R3 class beacon (RaidBeaconLayer's baked strips) standing on each post: the strip by class id and the socket
@@ -191,6 +231,14 @@ const PATH := "res://content/config/raid_look.tres"
 ## A label that would reach into the board's top band (build's stop banner and verdict chips, px from the board's top)
 ## goes under its ring instead.
 @export var stop_label_top_clear: float = 140.0
+## SC4c: a stop's chip keeps this far (px) over the free window's foot (the bottom strip under it).
+@export var stop_label_bottom_clear: float = 8.0
+## Critic r1 (raid_08 / raid_10): stop chips never overlap each other or an earlier stop's mark. The gap (px) kept
+## between chips and the sideways step unit, how many steps each way, and the half size (px) kept round a stop's anchor
+## (its ring and the site sticker the moments lay on it).
+@export var stop_chip_gap: float = 6.0
+@export var stop_chip_nudge_steps: int = 3
+@export var stop_mark_keep: Vector2 = Vector2(34.0, 44.0)
 @export var stop_land_motion: StringName = &"poster_stamp"
 ## The HQ stop's heart badge (pink hexagon, white heart): radius px.
 @export var hq_badge_px: float = 15.0

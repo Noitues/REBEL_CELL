@@ -1005,6 +1005,10 @@
 			"seconds": 20.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_netrun_street_ink.gd": {
+			"seconds": 0.5,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_hq_compound_layout.gd": {
 			"seconds": 1.5,
 			"tier": "fast"
@@ -1183,6 +1187,18 @@
 		},
 		"res://tests/unit/test_w3_raid.gd": {
 			"seconds": 25.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_critic_city_badges.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_critic_stop_chips.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_critic_order_units.gd": {
+			"seconds": 3.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_b3_raid_map_route.gd": {

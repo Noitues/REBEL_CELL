@@ -34,12 +34,17 @@ var dim: bool = false
 ## The raid look (scripts/ui/raid/look, RaidLookSkin) draws the posts as beacons and the playback frame: skip the
 ## placeholder marks for those (the routes, sites, slots and hover stay here).
 var look_on: bool = false
+## Critic r1 (raid 1): the raid look's numbers for the plate-scale planning marks, and the last mouse point over the
+## board (the held sticker rides it; INF = the mouse is off the board, the sticker sits on the hovered cell).
+var look: RaidLook = RaidLook.shared()
+var _mouse: Vector2 = Vector2.INF
+var _pencil: PencilSet = null
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	gui_input.connect(_input_board)
-	mouse_exited.connect(func() -> void: set_hover(-1))
+	mouse_exited.connect(_on_mouse_exited)
 
 
 ## Sets the hovered cell (the view and the tests call it like the mouse does).
@@ -54,7 +59,10 @@ func set_hover(c: int) -> void:
 func _input_board(e: InputEvent) -> void:
 	var mm := e as InputEventMouseMotion
 	if mm != null:
+		_mouse = mm.position
 		set_hover(BRaidStage.cell_at(polys, mm.position))
+		if held != "":
+			queue_redraw()
 		return
 	var mb := e as InputEventMouseButton
 	if mb != null and mb.pressed and (mb.button_index == MOUSE_BUTTON_LEFT or mb.button_index == MOUSE_BUTTON_RIGHT):
@@ -118,8 +126,10 @@ func _draw() -> void:
 			_draw_frame(font, px, fs)
 	else:
 		_draw_hover(font, px, fs)
+	_draw_held()
 	if dim:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(Palette.NIGHT_SKY, 0.6))
+		draw_rect(Rect2(Vector2.ZERO, size), Color(Palette.NIGHT_SKY, look.after_dim_alpha))
+	_lay_pencil.call_deferred()
 
 
 func _draw_slots(px: float) -> void:
@@ -143,6 +153,14 @@ func _draw_slots(px: float) -> void:
 		seen[c] = true
 	for c in seen:
 		var on: bool = lit.has(c)
+		if on and look_on:
+			# critic r1 (raid 1, r8_place): the held piece's slots are lit cyan cells at full value
+			var ring: PackedVector2Array = polys[c].duplicate()
+			ring.append(polys[c][0])
+			draw_colored_polygon(polys[c], Color(BRaidLook.GRID, look.slot_fill_alpha))
+			draw_polyline(ring, Palette.INK, look.slot_edge_px + 2.0)
+			draw_polyline(ring, BRaidLook.GRID, look.slot_edge_px)
+			continue
 		if on:
 			# SC4c: the held piece's slots are lit amber with a hatch (the plates' orange hatch), not a faint wash
 			draw_colored_polygon(polys[c], Color(Palette.CRT_AMBER, LIT_FILL))
@@ -215,6 +233,10 @@ func _draw_pieces(font: Font, px: float, fs: int) -> void:
 			BRaidPlaceModel.WEAPON:
 				if post_at.has(int(pc["owner"])):
 					_dash_line(centers[post_at[int(pc["owner"])]], c, Color(BRaidLook.weapon_color(gs.RK, String(pc["key"])), 0.8))
+				if look_on:
+					if String(pc["id"]) != held:
+						RaidCrewLook.draw_gear_tag(self, look, DefaceLook.shared(), c, gear_of(pc), 1.0, tag_k())
+					continue
 				var r := Rect2(c - Vector2(px * 0.5, px * 0.22), Vector2(px, px * 0.44))
 				draw_rect(r.grow(2.0), BRaidLook.weapon_color(gs.RK, String(pc["key"])))
 				draw_rect(r, Palette.PAPER)
@@ -240,7 +262,10 @@ func _draw_hover(font: Font, px: float, fs: int) -> void:
 	if held != "":
 		var why: Dictionary = model.why(held, hover)
 		if why.is_empty():
-			_reach(model.reach_cells(model.act_of(held, hover)), BRaidLook.PLAN)
+			if look_on:
+				_hatch(model.reach_cells(model.act_of(held, hover)), look.reach_ink)
+			else:
+				_reach(model.reach_cells(model.act_of(held, hover)), BRaidLook.PLAN)
 			_brackets(hover, BRaidLook.PLAN, 3.0)
 			if model.replaces_support(held, hover):
 				_pop_back(hover, px)
@@ -262,6 +287,102 @@ func _draw_hover(font: Font, px: float, fs: int) -> void:
 			for pc in model.pieces():
 				if int(pc["owner"]) == int(po["oid"]):
 					_reach(model.reach_cells(model.act_of(String(pc["id"]))), BRaidLook.class_color(gs.cr.op_classes, String(po["cls"])))
+
+
+func _on_mouse_exited() -> void:
+	_mouse = Vector2.INF
+	set_hover(-1)
+
+
+## Critic r1 (raid 1, r8_place): the reach of a legal snap at plate scale, each cell filled and hatched in `col`
+## with an edge.
+func _hatch(cells: Array[int], col: Color) -> void:
+	for c in cells:
+		var p: PackedVector2Array = polys[c]
+		draw_colored_polygon(p, Color(col, look.reach_fill_alpha))
+		var n: int = maxi(1, int(p[0].distance_to(p[1]) / look.reach_hatch_step))
+		for i in range(1, n):
+			var t: float = float(i) / float(n)
+			draw_line(p[0].lerp(p[1], t), p[3].lerp(p[2], t), Color(col, look.reach_hatch_alpha), 1.5, true)
+		var ring: PackedVector2Array = p.duplicate()
+		ring.append(p[0])
+		draw_polyline(ring, col, 1.5)
+
+
+## The gear-tag entry ({glyph, abbr, st}) of piece `pc` (RaidCrewLook.draw_gear_tag).
+func gear_of(pc: Dictionary) -> Dictionary:
+	var key: String = String(pc.get("key", ""))
+	return {"glyph": RaidLookMarks.weapon_glyph(look, gs.RK, key), "abbr": RaidLookMarks.weapon_abbr(gs.RK, key), "st": maxi(1, int(pc.get("st", 1)))}
+
+
+## The board's gear-tag scale: the roster's tag times `piece_tag_k`, never under `piece_tag_min_h` px tall.
+func tag_k() -> float:
+	return maxf(look.piece_tag_k, look.piece_tag_min_h / maxf(1.0, look.gear_size.y))
+
+
+## Where the held sticker sits (INF = nowhere): by the mouse, else by the hovered cell.
+func held_at() -> Vector2:
+	if held == "" or model == null or not model.planning() or not frame.is_empty():
+		return Vector2.INF
+	if String(model.piece(held).get("kind", "")) != BRaidPlaceModel.WEAPON:
+		return Vector2.INF
+	if _mouse != Vector2.INF:
+		return _mouse + look.held_lift
+	if hover >= 0 and hover < centers.size():
+		return centers[hover] + look.held_lift
+	return Vector2.INF
+
+
+## The held piece's free slots and all its slots (the n/N counter).
+func slot_count() -> Vector2i:
+	if held == "" or model == null:
+		return Vector2i.ZERO
+	var all: Array[int] = model.slots(held)
+	var free: int = 0
+	for c in all:
+		if model.piece_at(c) == "" or model.piece_at(c) == held:
+			free += 1
+	return Vector2i(free, all.size())
+
+
+## Critic r1 (raid 1, r8_place): the held weapon as its sticker by the cursor (drop shadow, tilt) with the n/N slot
+## counter chip under it.
+func _draw_held() -> void:
+	var at: Vector2 = held_at()
+	if at == Vector2.INF or not look_on:
+		return
+	var g: Dictionary = gear_of(model.piece(held))
+	var k: float = tag_k() * look.held_grow
+	var h: Vector2 = look.gear_size * 0.5 * k
+	if look.board_held_sticker:  # SC4c's view draws the held sticker (HeldSticker); the board keeps the n/N counter
+		draw_set_transform(at + look.held_shadow, deg_to_rad(look.held_piece_tilt_deg), Vector2.ONE)
+		draw_colored_polygon(PackedVector2Array([-h, Vector2(h.x, -h.y), h, Vector2(-h.x, h.y)]), Palette.SHADOW)
+		draw_set_transform(at, deg_to_rad(look.held_piece_tilt_deg), Vector2.ONE)
+		RaidCrewLook.draw_gear_tag(self, look, DefaceLook.shared(), Vector2.ZERO, g, 1.0, k)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var n: Vector2i = slot_count()
+	var f: Font = Palette.display()
+	var t: String = "%d/%d" % [n.x, n.y]
+	var tw: float = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.counter_px).x
+	var pad: float = look.counter_pad
+	var box := Rect2(at + Vector2(-tw * 0.5 - pad, h.y + pad), Vector2(tw + pad * 2.0, f.get_height(look.counter_px)))
+	draw_rect(box.grow(1.5), Palette.INK)
+	draw_rect(box, BRaidLook.GRID)
+	draw_string(f, Vector2(box.position.x + pad, box.position.y + f.get_ascent(look.counter_px)), t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.counter_px, Palette.INK)
+
+
+## Critic r1 (raid 1): the wax snap ring round the hovered legal slot while a weapon is held (the kit's pencil).
+func _lay_pencil() -> void:
+	if not look_on or not is_inside_tree():
+		return
+	if _pencil == null:
+		_pencil = PencilSet.under(self)
+	_pencil.begin()
+	if held != "" and hover >= 0 and hover < centers.size() and frame.is_empty() and model != null and model.planning() \
+			and model.why(held, hover).is_empty():
+		var b: Rect2 = PencilShapes.bounds(polys[hover])
+		_pencil.circle("snap", centers[hover], b.size * 0.5 * look.snap_ring_share, GreasePencilMark.Ink.PLAN)
+	_pencil.end()
 
 
 ## The cells a piece reaches, hatched in `col` (also the art seam's `reach` layer).

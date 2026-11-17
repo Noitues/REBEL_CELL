@@ -78,3 +78,76 @@ static func chip(word: String, col: Color) -> Control:
 	p.add_theme_stylebox_override("panel", sb)
 	p.add_child(BHqLook.text(word, Palette.display(), UiTheme.font_px(UiTheme.BODY), col))
 	return p
+
+
+## Critic r1 city / C3 beacons (BMapBeacon, on the site marker kit): the ground ring's share of the kit ring and its
+## squash on the iso ground, the line width's share of the kit's, the ink backing's extra width, the hover's growth; the
+## open ring's outer pulse (gap, alpha), its core dot; the locked ring's alpha; the Corp HQ's outer ring (share of the
+## inner); the claimed / HQ hex plate's lip (px, how much darker); the beams (base height, per tier, the short beam of
+## claimed and HQ, widths, the foot alpha, the white core's width and alpha); our HQ's heart; the chip (text size, pad,
+## gap under the ring, the pips' gap); the pick box's pad and its lift over the ground; the ellipse's points.
+const BEACON_RING_K := 0.9
+const BEACON_SQUASH := 0.45
+const BEACON_LINE_K := 0.5
+const BEACON_BACK_W := 2.0
+const BEACON_HOT_K := 1.25
+const BEACON_PULSE_GAP := 7.0
+const BEACON_PULSE_ALPHA := 0.45
+const BEACON_CORE_R := 3.5
+const BEACON_LOCKED_ALPHA := 0.6
+const BEACON_CORP_OUTER := 1.6
+const BEACON_HEX_LIP := 4.0
+const BEACON_LIP_DARK := 0.45
+const BEACON_BEAM_BASE := 40.0
+const BEACON_BEAM_PER_TIER := 34.0
+const BEACON_SHORT_BEAM := 22.0
+const BEACON_BEAM_W := 9.0
+const BEACON_BEAM_W_SHORT := 14.0
+const BEACON_BEAM_ALPHA := 0.75
+const BEACON_CORE_W := 2.5
+const BEACON_CORE_ALPHA := 0.8
+const BEACON_HEART_R := 9.0
+const BEACON_CHIP_PX := UiTheme.CAPTION
+const BEACON_CHIP_PAD := Vector2(5.0, 1.0)
+const BEACON_CHIP_GAP := 4.0
+const BEACON_PIP_GAP := 5.0
+const BEACON_PICK_PAD := 6.0
+const BEACON_PICK_LIFT := 30.0
+const BEACON_ARC_POINTS := 32
+## The camera keeps this much room (px) above the sites (the beams) and below them (the chips) inside the frame.
+const BEACON_TOP_ROOM := 48.0
+const BEACON_FOOT_ROOM := 26.0
+## The hovered lot's wash alpha, its edge width and how far the wash grows past the lot (px).
+const HOVER_WASH_ALPHA := 0.32
+const HOVER_EDGE_W := 2.5
+const HOVER_WASH_GROW := 6.0
+## The off-graph grade (shaders/city/city_map_grade.gdshader): the lit radius round each site and its falloff (px), the
+## value and saturation off the graph, the cool wash (Palette token) and its share, the local light's lift; at most
+## GRADE_SPOTS blobs (the shader's array).
+const GRADE_R := 70.0
+const GRADE_SOFT := 90.0
+const GRADE_OFF_VALUE := 0.4
+const GRADE_OFF_SAT := 0.3
+const GRADE_WASH := Palette.NET_BG_INNER
+const GRADE_WASH_K := 0.3
+const GRADE_ON_LIFT := 0.15
+const GRADE_SPOTS := 64
+## The grade's shader (the city picture's material).
+const GRADE_SHADER := preload("res://shaders/city/city_map_grade.gdshader")
+## The safehouse moves' glass fill (share of the chrome edge colour), at rest and hovered.
+const MOVE_FILL := 0.08
+const MOVE_FILL_HOT := 0.22
+
+## Critic r1 C3 links and outlines (CityMapMarks, the map's 3D light): ours lime and solid, open orange and solid, locked
+## dim and dashed; the outlines in the beacons' state inks.
+static func mark_inks() -> Dictionary:
+	return {"claimed": CLAIMED, "open": OPEN, "taken": Palette.HARM, "locked": LOCKED, "home": HOME,
+		"link_ours": CLAIMED, "link_open": OPEN, "link_locked": LOCKED}
+
+## Critic r1 C3: the kind pictogram over a lit beacon (the kit's glyph atlas, GlyphIcon): the site kind -> its glyph, the
+## Corp HQ's stamp; the box (px) and its lift over the ground point (px).
+const GLYPH_OF := {"TURRET": &"fw_tracer", "RELAY": &"fw_shunt", "NODE": &"hub_hive_core", "SPAWNER": &"hub_swarm_core",
+	"CACHE": &"fw_skimmer", "FIREWALL": &"slice_defrag"}
+const GLYPH_CORP := &"hub_compliance_lock"
+const BEACON_GLYPH_PX := 18.0
+const BEACON_GLYPH_LIFT := 30.0
