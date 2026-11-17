@@ -53,29 +53,30 @@ View only; no rule, schema or content changes. B-107 raid plates a-f and `raid_m
    fought, so the other stops are often off the board: an off-board stop pins its label to the board's edge with a pointer
    toward it (`stop_edge_inset`). **Not the plates:** the plates frame the whole route at every moment. Framing it would be
    one line in build's `BRaidView._place` (the stop lots as BRaidStage.camera's `extra`), at the cost of the raid zoom.
-3. **Crew states** (`RaidCrewStates`, drawn by `RaidCrewLook`): one chip under each sticker from the rules' roster of the
-   stop shown (`roster_of`): stationed at the stop HERE, a neighbour's supporter HELPS, at the HQ stop DEFENDS, out at our
-   HQ AT HQ, out at a stop the raid already took FELL BACK (v47 `routeFallbackFight` 0 keeps the station there while the
-   raid runs), else OFF; OFF and FELL BACK are grey vinyl. On the result (the stations are already sent home): a held raid
-   keeps the roster's states; a lost one reads who fought the last stop from `crewStats` (DEFENDS at an HQ stop), an
-   operative now at our HQ that did not fight it FELL BACK, the rest OFF. The chips replace the red site pencil and the
-   placed tick under the stickers (the kill tally stays, beside the chip).
+3. **Crew states** (`RaidCrewStates`, drawn by `RaidCrewLook`), derived in the view only (build declined new rules fields,
+   parity with the prototype): one chip under each sticker from the rules' roster of the stop shown (`roster_of`):
+   stationed at the stop HERE, a neighbour's supporter HELPS, at the HQ stop DEFENDS, out at our HQ AT HQ, stationed at a
+   site in rctx `fell` FELL BACK (v47 `routeFallbackFight` 0 keeps the station there while the raid runs), else OFF; OFF
+   and FELL BACK are grey vinyl. On the result: who fought the last stop (`crewStats`) DEFENDS at an HQ stop, HELPS as a
+   supporter, else HERE; the operative away OFF; one stationed at a site in rctx `fell` FELL BACK; the rest AT HQ or OFF
+   by station. No other inference: once stnAfterRaid has sent a fallen site's defender home, the result reads it AT HQ.
+   rctx `evacs` is a count, not ids, so an evacuation has no chip of its own. The chips replace the red site pencil and
+   the placed tick under the stickers (the kill tally stays, beside the chip).
 4. **The falls-back arrow:** an amber pencil arrow from the stop that just fell (`route_banner.carry.from`) to our HQ with
    "<CS> falls back", for each operative stationed there.
-5. **Result chips:** +XP over every operative in `crewStats`, LEVEL UP over one whose `up` > 0, and "salvage kept" (the
-   first kept weapon's gear tag and the lime pencil) under the roster when the crew keeps weapons.
+5. **Result chips:** LEVEL UP over an operative whose `crewStats.up` (levels gained this raid) is above 0; no +XP chip (the
+   rules keep no XP); "salvage kept" (the first kept weapon's gear tag and the lime pencil) under the roster when the
+   crew keeps weapons.
 6. **Seams for build's stickers** (A-159, names agreed): `RaidLookSkin.stop_screen_pos(i) -> Vector2` (stop `i` in
    route_banner order, BRaidView-local px: its ring's centre, or its pin on the board's edge; INF when there is no stop i)
    and `RaidLookSkin.crew_rect(id) -> Rect2` (the CREW sticker of crew id `id`, BRaidView-local px; Rect2() when not
    shown). Build reaches them as `view.look_skin().stop_screen_pos(i)` from BRaidMoments.
 - Tests: `tests/unit/test_raid_marks.gd`, `tests/integration/test_raid_marks_flow.gd` (golden seed 2's routed raid and seed 3's
   held raid through the real view). Capture: `tools/b_capture/raid_marks_capture.tscn` (1920x1080, Settings.resolution).
-- Open questions for the designer: (a) The rules keep no record of who fell back once the raid ends (stnAfterRaid sends
-  them home): a lost raid's FELL BACK is read from "at HQ now and did not fight the last stop". A rules record (rctx
-  `fellBack`: crew ids) would make it exact; the view already reads it when present. (b) `crewStats` has no XP gained, so
-  the chip reads "+XP" (every operative that fights gains some); "+n XP" needs an `xp` field per entry (read when present).
-  (c) Plate e shows the fallen sites' defenders FELL BACK at the HQ stop while URSA alone DEFENDS; under v47 that is the
-  rule (`routeFallbackFight` 0). With it on they would fight at HQ and read DEFENDS. (d) Frame the whole route on the raid
+- Open questions for the designer: (a) Plate f lost shows the fallen sites' defenders FELL BACK on the result; the view
+  can only say so while their station is still the fallen site (on the result they read AT HQ). (b) Plate e shows the
+  fallen sites' defenders FELL BACK at the HQ stop while URSA alone DEFENDS; under v47 that is the rule
+  (`routeFallbackFight` 0). With it on they would fight at HQ and read DEFENDS. (c) Frame the whole route on the raid
   camera (point 2)?
 
 ### 2026-11-17 — Art lane B (motion and the city), batch 3b: B-106 pass 4, T5's street side and dive back, SC3 seams (art/motion-lane-b)

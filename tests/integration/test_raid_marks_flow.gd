@@ -129,13 +129,13 @@ func test_e_the_hq_stop_and_the_falls_back_arrow() -> void:
 	_anchors_on_board(v)
 
 
-func test_f_lost_marks_the_sites_taken_and_the_crew_fell_back() -> void:
+func test_f_lost_marks_the_sites_taken_and_the_crew_states() -> void:
 	var v: BRaidView = _open(LOST_FILE, AT_LOST)
 	assert_eq(_states(), [RaidStopMarks.TAKEN, RaidStopMarks.TAKEN, RaidStopMarks.HQ_END], "the corp's sites, our HQ ours")
-	assert_eq(_skin().crew_states, {URSA: RaidCrewStates.FELL_BACK, MAKO: RaidCrewStates.OFF, OZZY: RaidCrewStates.DEFENDS, NYX: RaidCrewStates.DEFENDS})
+	assert_eq(_skin().crew_states, {URSA: RaidCrewStates.AT_HQ, MAKO: RaidCrewStates.OFF, OZZY: RaidCrewStates.DEFENDS, NYX: RaidCrewStates.DEFENDS},
+		"the HQ crew DEFENDS; Ursa's station is home again after the raid (stnAfterRaid), so AT HQ (FELL BACK only from rctx.fell)")
 	var cl: RaidCrewLook = _skin().crew_look
-	assert_eq(cl.chips.get(OZZY), {"xp": -1, "up": 1}, "Ozzy +XP and LEVEL UP (crewStats up 1)")
-	assert_false(cl.chips.has(URSA), "Ursa did not fight the last stop: no XP chip")
+	assert_eq(cl.levels, {OZZY: 1, NYX: 1}, "LEVEL UP for crewStats up > 0 only")
 	assert_gt(cl.salvage.size(), 0, "salvage kept")
 	_crew_rects(v)
 
@@ -147,7 +147,7 @@ func test_f_held_calls_the_route_off() -> void:
 		assert_true(bool(lg["off"]), "the route past the hold greys")
 	assert_eq(_skin().crew_states[S3_URSA], RaidCrewStates.HELPS, "Ursa helped A2 from A1")
 	assert_eq(_skin().crew_states[S3_NELL], RaidCrewStates.AT_HQ)
-	assert_eq(_skin().crew_look.chips.get(S3_URSA), {"xp": -1, "up": 1}, "Ursa levelled")
+	assert_eq(_skin().crew_look.levels, {S3_URSA: 1}, "Ursa levelled: LEVEL UP")
 	_anchors_on_board(v)
 	_crew_rects(v)
 

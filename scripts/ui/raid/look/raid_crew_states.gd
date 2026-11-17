@@ -1,9 +1,10 @@
 class_name RaidCrewStates
 extends RefCounted
 ## Art lane B, batch 4 (B-107 raid plates a-f, A-159 item b): the one-word state chip under each CREW sticker
-## (HERE / HELPS / AT HQ / OFF / FELL BACK / DEFENDS) and the result chips over it (+XP, LEVEL UP), as plain data
-## from the rules' roster of the stop shown (BCampaignRaid.roster_of: `where` by crew id), the route's fallen stops
-## (rctx.fell) and the aftermath record (BCampaignState.after: crewStats, fell). Pure and static (no nodes, no RNG):
+## (HERE / HELPS / AT HQ / OFF / FELL BACK / DEFENDS) and the LEVEL UP chip over it on the result, as plain data from
+## the rules' roster of the stop shown (BCampaignRaid.roster_of: `where` by crew id), the route's fallen sites
+## (rctx.fell) and the aftermath record (BCampaignState.after: crewStats {k, cls, kills, lv, up}). Derived in the view
+## only (the rules keep no extra field for it, parity with the prototype). Pure and static (no nodes, no RNG):
 ## RaidCrewLook only draws what this returns (test_raid_marks.gd). Reads state; never changes it.
 
 ## The chip words' ids (the look translates and inks them: RaidLook.crew_state_inks).
@@ -28,8 +29,7 @@ const K_OUT := "out"
 
 ## The state of one operative from its roster entry `w` ({kind, site?, at?}; {} = not in the roster) while the raid
 ## runs: stationed at the stop HERE, a neighbour's supporter HELPS, at the HQ stop DEFENDS, out at our HQ AT HQ, out
-## at a stop the raid already took FELL BACK (`fell`: the route's fallen stop ids; v47 routeFallbackFight 0 keeps the
-## station there until the raid ends), any other out / away OFF.
+## at a site the raid already took FELL BACK (`fell`: rctx.fell, the fallen site ids), any other out / away OFF.
 static func of_entry(w: Dictionary, fell: Array) -> String:
 	match String(w.get("kind", "")):
 		K_SITE:
@@ -47,27 +47,22 @@ static func of_entry(w: Dictionary, fell: Array) -> String:
 
 
 ## Crew id -> state while the raid runs, for `ids` (the crew's ids) from the rules' roster `where` (keys are the ids
-## as strings, as roster_of gives them) and the fallen stops `fell`. `fell_back` (crew ids) are FELL BACK whatever
-## the roster says (a rules record of who fell back, when the rules keep one: rctx "fellBack").
-static func during(ids: Array, where: Dictionary, fell: Array, fell_back: Array = []) -> Dictionary:
+## as strings, as roster_of gives them) and the fallen sites `fell`.
+static func during(ids: Array, where: Dictionary, fell: Array) -> Dictionary:
 	var out: Dictionary = {}
 	for id in ids:
 		var w: Variant = where.get(str(id), where.get(id, {}))
-		out[int(id)] = FELL_BACK if fell_back.has(int(id)) else of_entry(w if w is Dictionary else {}, fell)
+		out[int(id)] = of_entry(w if w is Dictionary else {}, fell)
 	return out
 
 
-## Crew id -> state on the result, from the aftermath record `a`: `crew` = [{id, cs, station}] (the stations now, after
-## the rules' stnAfterRaid), `away_cs` the operative away ("" = none), `where` the rules' roster of the last stop
-## (roster_of; {} when the record has no route). A held raid keeps the roster's states (nothing fell back). A lost one:
-## who fought the last stop (crewStats) DEFENDS at an HQ stop, else is HERE; the operative away is OFF; an operative now
-## at our HQ who did not fight it FELL BACK (its site was taken: stnAfterRaid sent it home); the rest are OFF.
-static func after(a: Dictionary, crew: Array, away_cs: String, where: Dictionary) -> Dictionary:
+## Crew id -> state on the result, from aftermath record `a`: `crew` = [{id, cs, station}] (the stations now),
+## `away_cs` the operative away ("" = none), `where` the rules' roster of the last stop (roster_of; {} without a route),
+## `fell` the fallen site ids (rctx.fell). Who fought the last stop (crewStats) keeps its fighting state (DEFENDS at an
+## HQ stop, HELPS for a supporter, else HERE); the operative away is OFF; one stationed at a fallen site FELL BACK; the
+## rest are AT HQ (stationed at our HQ) or OFF.
+static func after(a: Dictionary, crew: Array, away_cs: String, where: Dictionary, fell: Array) -> Dictionary:
 	var out: Dictionary = {}
-	var ids: Array = crew.map(func(x: Dictionary) -> int: return int(x["id"]))
-	var held: bool = String(a.get("grade", "")) == BCampaignRaid.GRADE_HELD
-	if held:
-		return during(ids, where, a.get("fell", []))
 	var fought: Dictionary = {}
 	for x in a.get("crewStats", []):
 		fought[String(x["k"])] = true
@@ -75,19 +70,21 @@ static func after(a: Dictionary, crew: Array, away_cs: String, where: Dictionary
 	for x in crew:
 		var id: int = int(x["id"])
 		var cs: String = String(x["cs"])
+		var st: String = String(x.get("station", ""))
+		var w: Variant = where.get(str(id), where.get(id, {}))
+		var kind: String = String((w as Dictionary).get("kind", "")) if w is Dictionary else ""
 		if fought.has(cs):
-			out[id] = DEFENDS if hq_last else HERE
+			out[id] = DEFENDS if hq_last else (HELPS if kind == K_SUPPORT else HERE)
 		elif cs == away_cs:
 			out[id] = OFF
-		elif String(x.get("station", "")) == BCampaignState.HQ:
+		elif fell.has(st):
 			out[id] = FELL_BACK
 		else:
-			out[id] = OFF
+			out[id] = AT_HQ if st == BCampaignState.HQ else OFF
 	return out
 
 
-## True when the last stop of record `a` was our HQ (its stop log's last kind, else its fallen stops' count against
-## the route).
+## True when the last stop of record `a` was our HQ (the kind of its stop log's last entry).
 static func _last_stop_hq(a: Dictionary) -> bool:
 	var st: Variant = a.get("stops")
 	if st is Array and not (st as Array).is_empty():
@@ -95,13 +92,13 @@ static func _last_stop_hq(a: Dictionary) -> bool:
 	return false
 
 
-## The result chips of the operative with callsign `cs` from aftermath record `a`: {xp: the XP gained (-1 = the record
-## does not say how much; every operative that fought gains some), up: levels gained}; {} when it did not fight.
-static func result_chips(a: Dictionary, cs: String) -> Dictionary:
+## The levels the operative with callsign `cs` gained this raid (crewStats `up`; 0 = none or did not fight): LEVEL UP
+## shows when it is above 0.
+static func levels_up(a: Dictionary, cs: String) -> int:
 	for x in a.get("crewStats", []):
 		if String(x["k"]) == cs:
-			return {"xp": int(x.get("xp", -1)), "up": int(x.get("up", 0))}
-	return {}
+			return int(x.get("up", 0))
+	return 0
 
 
 ## The salvage the crew kept from aftermath record `a` (the weapons the operatives keep for their next raid): [{cs, k,

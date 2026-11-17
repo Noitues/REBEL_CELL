@@ -155,18 +155,18 @@ func _dress_crew(st: BRaidState) -> void:
 		view.gs.RK, look, sites, view.crew_ids()))
 	crew_states = crew_states_now()
 	var a: Dictionary = view.gs.c.after if view.step() == BRaidView.STEP_AFTER else {}
-	var chips: Dictionary = {}
+	var ups: Dictionary = {}
 	for o in view.gs.c.crew:
 		var op: BOperativeState = o
-		var ch: Dictionary = RaidCrewStates.result_chips(a, op.cs)
-		if not ch.is_empty():
-			chips[op.id] = ch
+		var up: int = RaidCrewStates.levels_up(a, op.cs)
+		if up > 0:
+			ups[op.id] = up
 	var salvage: Array[Dictionary] = []
 	for x in RaidCrewStates.salvage(a, view.gs.c.crew):
 		x["glyph"] = RaidLookMarks.weapon_glyph(look, view.gs.RK, String(x["k"]))
 		x["abbr"] = RaidLookMarks.weapon_abbr(view.gs.RK, String(x["k"]))
 		salvage.append(x)
-	crew_look.show_states(crew_states, chips, salvage)
+	crew_look.show_states(crew_states, ups, salvage)
 
 
 ## Crew id -> RaidCrewStates state of the moment shown, from the rules' roster of the stop (roster_of) while a
@@ -176,15 +176,16 @@ func crew_states_now() -> Dictionary:
 	if not (c.rctx.get("route") is Dictionary) or not view.gs.raid.stn_active():
 		return {}
 	var where: Dictionary = view.gs.raid.roster_of().get("where", {})
+	var fell: Array = c.rctx.get("fell", []) if c.rctx.get("fell") is Array else []
 	if view.step() == BRaidView.STEP_AFTER and not c.after.is_empty():
 		var crew: Array = []
 		for o in c.crew:
 			var op: BOperativeState = o
 			crew.append({"id": op.id, "cs": op.cs, "station": c.station_of(op.id)})
 		var away: Variant = c.rctx.get("awayCs")
-		return RaidCrewStates.after(c.after, crew, String(away) if away != null else "", where)
+		return RaidCrewStates.after(c.after, crew, String(away) if away != null else "", where, fell)
 	var ids: Array = c.crew.map(func(o: BOperativeState) -> int: return o.id)
-	return RaidCrewStates.during(ids, where, c.rctx.get("fell", []) if c.rctx.get("fell") is Array else [], c.rctx.get("fellBack", []) if c.rctx.get("fellBack") is Array else [])
+	return RaidCrewStates.during(ids, where, fell)
 
 
 # ---------------------------------------------------------------- stop marks (art lane B batch 4, A-159 a)

@@ -25,9 +25,9 @@ var deface: DefaceLook = DefaceLook.shared()
 ## RaidLookMarks.roster entries.
 var roster: Array[Dictionary] = []
 ## Art lane B batch 4 (A-159 b): crew id -> RaidCrewStates state (the chip under the sticker; {} = none), crew id ->
-## result chips {xp, up} (+XP, LEVEL UP over the sticker), and the salvage kept ([{cs, k, st, glyph, abbr}]).
+## levels gained this raid (LEVEL UP over the sticker; only those above 0), and the salvage kept ([{cs, k, st, glyph, abbr}]).
 var states: Dictionary = {}
-var chips: Dictionary = {}
+var levels: Dictionary = {}
 var salvage: Array[Dictionary] = []
 
 
@@ -42,10 +42,10 @@ func show_roster(p_roster: Array[Dictionary]) -> void:
 	_size_to_fit()
 
 
-## Sets the crew's state chips, result chips and salvage (Call Down from the skin, after `show_roster`).
-func show_states(p_states: Dictionary, p_chips: Dictionary = {}, p_salvage: Array[Dictionary] = []) -> void:
+## Sets the crew's state chips, LEVEL UP chips and salvage (Call Down from the skin, after `show_roster`).
+func show_states(p_states: Dictionary, p_levels: Dictionary = {}, p_salvage: Array[Dictionary] = []) -> void:
 	states = p_states
-	chips = p_chips
+	levels = p_levels
 	salvage = p_salvage
 	_size_to_fit()
 
@@ -58,9 +58,9 @@ func _size_to_fit() -> void:
 	queue_redraw()
 
 
-## The band over each row the result chips take (px; 0 without result chips).
+## The band over each row the LEVEL UP chips take (px; 0 without one).
 func _top() -> float:
-	return look.result_band_px if not chips.is_empty() else 0.0
+	return look.result_band_px if not levels.is_empty() else 0.0
 
 
 ## The centre of roster sticker `i` (local px).
@@ -155,23 +155,15 @@ func _state_chip(i: int) -> void:
 	_chip(Rect2(foot_of(i) - sz * 0.5, sz), w, look.crew_state_px, look.crew_state_fills.get(st, Palette.TEXT_LO), look.crew_state_inks.get(st, Palette.INK))
 
 
-## +XP (and LEVEL UP when it levelled) over sticker `i` on the result.
+## LEVEL UP over sticker `i` on the result, when the operative gained a level this raid (crewStats `up`).
 func _result_chips(i: int) -> void:
-	var ch: Dictionary = chips.get(int(roster[i].get("id", -1)), {})
-	if ch.is_empty():
+	if int(levels.get(int(roster[i].get("id", -1)), 0)) <= 0:
 		return
 	var f: Font = Palette.display()
 	var top: Vector2 = centre_of(i) - Vector2(0.0, look.sticker_size.y * 0.5)
-	var xp: int = int(ch.get("xp", -1))
-	var w: String = tr("+%d XP") % xp if xp >= 0 else tr("+XP")
-	var sz := Vector2(f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, look.crew_state_px).x, f.get_ascent(look.crew_state_px)) + look.crew_chip_pad * 2.0
-	var xr := Rect2(top - Vector2(sz.x * 0.5, sz.y), sz)
-	_chip(xr, w, look.crew_state_px, look.xp_fill, look.xp_ink)
-	if int(ch.get("up", 0)) <= 0:
-		return
 	var lw: String = tr("LEVEL UP")
 	var lsz := Vector2(f.get_string_size(lw, HORIZONTAL_ALIGNMENT_LEFT, -1, look.level_up_px).x, f.get_ascent(look.level_up_px)) + look.stop_chip_pad * 2.0
-	draw_set_transform(xr.position + Vector2(xr.size.x * 0.5, -lsz.y * 0.5 - deface.keyline_px * 2.0), deg_to_rad(look.level_up_tilt_deg), Vector2.ONE)
+	draw_set_transform(top - Vector2(0.0, lsz.y * 0.5 + deface.keyline_px * 2.0), deg_to_rad(look.level_up_tilt_deg), Vector2.ONE)
 	var lr := Rect2(-lsz * 0.5, lsz)
 	draw_rect(lr.grow(deface.keyline_px * 2.0), deface.die_cut)
 	_chip(lr, lw, look.level_up_px, look.level_up_fill, look.level_up_ink)

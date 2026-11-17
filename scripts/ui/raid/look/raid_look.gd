@@ -223,15 +223,13 @@ const PATH := "res://content/config/raid_look.tres"
 	"fell_back": Palette.INK, "defends": Palette.TEXT_HI}
 @export var crew_state_px: int = 17
 @export var crew_chip_pad: Vector2 = Vector2(6.0, 2.0)
-## The result chips over a sticker: +XP (lime) and the LEVEL UP sticker (dark vinyl, lime words, tilted deg); the band
-## they take over the roster's first row (px).
-@export var xp_fill: Color = Palette.CELL_ACID
-@export var xp_ink: Color = Palette.INK
+## The LEVEL UP sticker over a sticker on the result (dark vinyl, lime words, tilted deg; crewStats `up` > 0; the rules
+## keep no XP, so there is no +XP chip) and the band it takes over each roster row (px).
 @export var level_up_fill: Color = Palette.INK
 @export var level_up_ink: Color = Palette.CELL_ACID
 @export var level_up_px: int = 20
 @export var level_up_tilt_deg: float = -4.0
-@export var result_band_px: float = 66.0
+@export var result_band_px: float = 44.0
 ## "salvage kept" under the roster: the kept weapon's gear tag and the lime pencil (px), the block's height (px).
 @export var salvage_ink: Color = Palette.CELL_ACID
 @export var salvage_px: int = 20
