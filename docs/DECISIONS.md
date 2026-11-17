@@ -67,6 +67,47 @@ after this porting session" (design note `docs/design/campaign_b/REAL_CITY.md` R
 4. **Review cadence:** "Plan on twice a day (roughly every 8-12 hours) of review from me. Plan accordingly": questions are
    batched into one review package per cycle; no lane waits on the designer (calls are made, logged and listed).
 
+### 2026-11-16 — Art lane B (motion and the city), batch 2: review fixes, T1 / T5 jacks, T3 bits, the rest of T4, reduce-motion fade (art/motion-lane-b)
+View only; no rule, schema or content changes. Transitions v6 (B-107) and the designer's rulings of 2026-11-16, after the
+batch-1 review.
+1. **Review fixes.** (a) A lost room is held in view: T4 lost now goes back to the node framing on the lost room (2.4x, the
+   room in the frame's middle; `Mode.LOST`), not to the street wide; its wall rises with a loss shutter over the box front (a red
+   pane at `zr_mo_lost_shutter_alpha` with a bright top edge, `zr_mo_lost_edge_*`) and the ring at `zr_mo_lost_ring_gain` x
+   PENCIL_THREAT. The jack-out then leaves from that framing; the room is never redissolved. (b) The pitch is linear between
+   the poses (it only ever moves one way; a test walks every move); the steep look at 0.43 s was the close eye's wide lens over
+   the melted foreground blocks, not the pitch. The captures log the pitch per frame (`<step>.csv`). (c) The chosen room in
+   the combat pose takes lane A's warm recessed slot look: a `tint` uniform on route_room (white = unchanged), set to
+   `zr_net_section_slot_warm` at `zr_net_section_slot_warm_k` (lane A's config, read only) and its light at
+   `zr_mo_room_energy_k`; won it turns CELL_ACID (`zr_mo_won_tint_k`).
+2. **T1 jack-in on the real street** (BJackRun over BGame): the map side (terminal, rain, collapse: JackSequence's street
+   entry) plays over the map; under its frozen frame the game switches to the street, whose dive (CityZoomToRun) then the
+   REVEAL (walls break open left to right), MARK (the chrome in) and ZOOM (a settle on the wide view, no camera move: the street
+   wide is already the run's framing) play on the street (BStreetMotion `K_ENTRY`). 6.52 s as art/jack-6s.
+3. **T5 jack-out** (a lost room, or the street over): the page goes back into the room, T4 (lost: held on the room while its
+   wall goes up), the street side backwards (`K_EXIT`: zoom out, mark back, walls shut right to left, the dive back to the
+   city pose), the select hold, then the map side under the street's last frame (JackSequence.play_out). 6.82 s.
+4. **T3 ring bits** (BRoomFx): bits leave the room and land on the wheel's rim clockwise from 12, drawing the ring; the
+   fight's board fades up after them (0.45-1.0 s of 1.2 s). The whole fight view fades in (not the wheel alone): the board is one
+   control.
+5. **The rest of T4:** only the wheel breaks to bits into the room; the room turns our colour (won, 0.2-0.45 s) or flickers
+   (lost); the reward page blooms from the room; on continue it goes back into the room while bits fly to the purse and the
+   deck; the loss page rises from the bottom as bits and types on.
+6. **Reduce motion:** every street move is a 0.25 s cross-fade (`zr_mo_fade_s`) from a snapshot of the last frame to the
+   landed screen. Headless or reduce effects: everything lands at once.
+7. **Calls (not rulings):** the lost flicker is 6 beats in 1.0 s (3 Hz, the project's flash cap) where v6 draws 10; one press
+   skips the step playing (the jack's map side, the dive, a move), not the whole jack; the room bits are placed by a hash of
+   their index (no RNG); NODE ZOOM is in strings.csv (tools/export_text.gd).
+8. **The seam with build's reward screens (SC3, proposed, to agree):** BGame shows the reward or loss page (the SC3 screen, untouched)
+   at the FIGHT to REWARD switch; BRoomFx scales it up from the room point over `zr_mo_bloom_from_s` .. + `zr_mo_bloom_s` (0.35-0.60 s
+   after the wheel breaks), so the page's own entry animation should start after that. For the bits to the purse and the deck, a
+   reward page may answer `reward_flights() -> Array[Dictionary]` ({"from": global px of the item, "to": "purse" | "deck"}, one per
+   reward taken); without it one stream from the page's middle goes to each of the two.
+- Tests: `tests/unit/test_street_motion.gd` (rewritten: every move starts and ends on its framings' static screens, pitch
+  monotonic, lost room held and shut, warm look, flash cap, jack order and the 6.82 s total, skip and no-animation landings,
+  room bits' end states, durations from config).
+- Open questions for the designer: (a) is the 3 Hz flicker (6 beats) acceptable in place of v6's 10? (b) Should the reward bits
+  fly per reward (one stream per card or credit) rather than one stream to each of the purse and the deck?
+
 ### 2026-11-16 — Art lane B (motion and the city), batch 1: node zoom, T2 and T4 on the real netrun screen (art/motion-lane-b)
 View only; no rule, schema or content changes. Transitions v6 (`docs/concepts/transitions/v6/STORYBOARD.md`, B-107) and the
 designer's rulings of 2026-11-16 (a won room redissolves; a lost room's open wall closes, going up, just before the zoom out
