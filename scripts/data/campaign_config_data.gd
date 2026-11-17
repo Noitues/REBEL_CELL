@@ -1297,6 +1297,11 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 ## GDD 11.6: the HOME hit of the Core raid a failed breach retry queues at once.
 @export var core_raid_home_hit: int = 50
 
+@export_group("Campaign B host (SC4a)")
+## The B game host draws its dev strip (SEED text, SAVE / LOAD / RESTART FIGHT / LOG) on every screen at start. F3 toggles it
+## (player view hides it; MENU and the HEAT / HQ / CREDITS numbers stay). Default shown: playtests use seeded saves and the log.
+@export var b_dev_strip: bool = true
+
 
 func _validate_v2_keys(errors: PackedStringArray) -> void:
 	if tide_raid_heat_step < 1 or tide_raid_backstop_netruns < 1 or major_rearm_drop < 1:
