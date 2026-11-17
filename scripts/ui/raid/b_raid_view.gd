@@ -152,7 +152,7 @@ func _ready() -> void:
 		_tex.texture = _city.get_texture()
 		add_child(_tex)
 		move_child(_tex, 0)
-		_city.model_ready.connect(_place)
+		_city.model_ready.connect(_on_model_ready)
 	resized.connect(_place)
 
 
@@ -332,12 +332,13 @@ func _rebuild() -> void:
 			_build_after()
 	_build_primary(sp, st)
 	look_skin().dress()
+	# critic r1 (raid_10): the camera is seated (and the stop marks laid) before the moments read their stop anchors
+	_place()
 	_build_moments()
 	# critic r1 (raid_11): the report page lies over the map's result stickers (the stamp no longer prints on it)
 	var page: Node = get_node_or_null("FactsPanel")
 	if page != null:
 		move_child(page, -1)
-	_place()
 	_build_held_sticker()
 
 
@@ -521,6 +522,16 @@ func _draw_route() -> void:
 	var b: Vector2 = route_px[route_px.size() - 1]
 	var d: Vector2 = (b - a).normalized() if a != b else Vector2.RIGHT
 	_route_line.draw_colored_polygon(PackedVector2Array([b + d * 12.0, b - d * 6.0 + d.orthogonal() * 9.0, b - d * 6.0 - d.orthogonal() * 9.0]), PENCIL_RED)
+
+
+## The city's model is in: seat the camera on it, then lay the moments again on the stop marks it moved.
+func _on_model_ready() -> void:
+	_place()
+	if gs != null and moments != null and is_instance_valid(moments):
+		_build_moments()
+		var page: Node = get_node_or_null("FactsPanel")
+		if page != null:
+			move_child(page, -1)
 
 
 ## Seats the camera on the raid grid and lays the board under it (Call Down from refresh / resize).

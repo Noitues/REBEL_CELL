@@ -46,6 +46,10 @@ const STAMP_ALPHA := 0.75
 ## Critic r1 (raid_10): where the stamp may print, in order (shares of the board): centre, then the clear corners.
 const STAMP_SPOTS: Array[Vector2] = [Vector2(0.5, 0.42), Vector2(0.5, 0.7), Vector2(0.62, 0.72), Vector2(0.38, 0.72), Vector2(0.62, 0.3),
 	Vector2(0.38, 0.3)]
+## Then the board is scanned on this many steps a side for the first clear spot.
+const STAMP_GRID := 6
+## The stamp keeps this far (px) over the board's foot, where the result chips (HQ -n, +n cr, HEAT) sit.
+const STAMP_FOOT_CLEAR := 110.0
 
 ## Facts to draw (BRaidView.moments_data): step, banner (BCampaignRaid.route_banner), banner_words, hq, hq_max,
 ## heat, credits, after (BCampaignState.after), corp, board (Rect2 of the board in the view), side (the right column the
@@ -334,10 +338,25 @@ func _build_result(board: Rect2) -> void:
 		# critic r1 (raid_10): the stamp keeps off the stop marks and their chips (FELL, END . HQ): the first clear spot of
 		# a fixed list (shares of the board, `STAMP_SPOTS`), its tilted box grown by its reach
 		var half := Vector2(reach, stp.size.y * 0.5 + stp.size.x * 0.5 * absf(sin(deg_to_rad(TILT_STAMP))))
+		# the stamp's field: the board under the top band the banner, tape and verdicts take (the stop chips' own clear)
+		var field: Rect2 = board.grow_individual(0.0, -RaidLook.shared().stop_label_top_clear, 0.0, -STAMP_FOOT_CLEAR)
 		var spots: Array = []
 		for k in STAMP_SPOTS:
-			spots.append(board.position + board.size * (k as Vector2) - half)
-		var spot: Vector2 = _clear_spot(board, half * 2.0, spots)
+			spots.append(field.position + field.size * (k as Vector2) - half)
+		# then a fixed grid over the board, nearest the preferred spot first (ties: top row, then left)
+		var grid: Array = []
+		for gy in STAMP_GRID + 1:
+			for gx in STAMP_GRID + 1:
+				grid.append(field.position + (field.size - half * 2.0) * Vector2(float(gx), float(gy)) / float(STAMP_GRID))
+		var pref: Vector2 = spots[0]
+		grid.sort_custom(func(u: Vector2, w: Vector2) -> bool:
+			var du: float = u.distance_squared_to(pref)
+			var dw: float = w.distance_squared_to(pref)
+			if not is_equal_approx(du, dw):
+				return du < dw
+			return u.y < w.y if not is_equal_approx(u.y, w.y) else u.x < w.x)
+		spots.append_array(grid)
+		var spot: Vector2 = _least_covered(field, half * 2.0, spots)
 		stp.position = spot + half - stp.size * 0.5
 		add_child(stp)
 		var x: float = board.end.x - UiTheme.SP_L
@@ -532,6 +551,30 @@ func _clear_spot(board: Rect2, sz: Vector2, spots: Array) -> Vector2:
 		if not hit:
 			return r.position
 	return spots[0]
+
+
+## Critic r1 (raid_10): of `spots` (top-left points, in order) that keep a box of `sz` on `field`, the one whose box covers
+## the least of the stop marks' keep-out boxes (area; the first wins a tie, so a clear spot is the first clear one).
+func _least_covered(field: Rect2, sz: Vector2, spots: Array) -> Vector2:
+	var keep: Array[Rect2] = []
+	var stops: Array = (data.get("banner", {}) as Dictionary).get("stops", [])
+	for i in stops.size():
+		var a: Variant = stop_anchor(i)
+		if a is Vector2:
+			keep.append(Rect2((a as Vector2) - STOP_KEEP - Vector2(0, STOP_KEEP_LIFT), STOP_KEEP * 2.0))
+	var best: Vector2 = spots[0]
+	var best_a: float = INF
+	for sp in spots:
+		var r := Rect2(sp as Vector2, sz)
+		if not field.encloses(r):
+			continue
+		var cover: float = 0.0
+		for k in keep:
+			cover += r.intersection(k).get_area()
+		if cover < best_a:
+			best_a = cover
+			best = r.position
+	return best
 
 
 ## The corp's TARGET ACQUIRED stamp: a double frame in corp ink with the word and the corp's verification line.
