@@ -2538,3 +2538,70 @@ func tier_for(city_quality: int) -> int:
 @export var zr_mm_stop_line_px: float = 4.0
 @export var zr_mm_stop_halo_px: float = 9.0
 @export var zr_mm_stop_halo_alpha: float = 0.35
+
+
+# ---------------------------------------------------------------- art lane A: netrun street B4 (zr_b4_*)
+
+## Art lane A (designer pick A-169, netrun street B4 "Down the wet street", D:/rc_tmp/critic/alts/netrun_street/ALTS.md): the
+## netrun street camera as a slight high angle down the street (BStreetStage.b4_cam): the 30 mm lens (`fov_h_deg` horizontal on a
+## 36 mm sensor), `pitch_deg` down and turned `yaw_deg` from square-on toward the layers ahead, so L1 is near and the target
+## recedes. The angle is fixed (the overlay projection stays stable); the aim tracks the current layer: the street point of the
+## current room (before the first step, the first option) `lead_lots` lots further along, `aim_bu` over the ground, `frame_w_bu`
+## across at the aim. The fit (BStreetStage.fit_cam) keeps the rooms from `keep_back` layers behind the current one onward in
+## frame. Off (`on` false): the square-on plate camera.
+@export var zr_b4_on: bool = true
+@export var zr_b4_pitch_deg: float = 15.0
+@export var zr_b4_yaw_deg: float = 50.0
+@export var zr_b4_fov_h_deg: float = 61.93
+@export var zr_b4_frame_w_bu: float = 80.0
+@export var zr_b4_aim_bu: float = 6.0
+@export var zr_b4_lead_lots: float = 3.0
+@export var zr_b4_keep_back: int = 1
+## B4 atmosphere (CityNetrunPlate's held post, on top of zr_net_post): the rain sheets (`aaa_rain0b..2b`, their x the alpha) and
+## the depth haze (`zr_fog`: x distance BU, y exponent, z clamp, w the height it turns to sky; `zr_fog_col`). Scalable for low-end
+## machines: the rain alphas times `rain_k`, the haze clamp times `haze_k` (0 = none of either).
+@export var zr_b4_rain_k: float = 1.0
+@export var zr_b4_haze_k: float = 1.0
+@export var zr_b4_post: Dictionary = {"aaa_rain0b": Vector3(0.06, 1.0, 0.6), "aaa_rain1b": Vector3(0.12, 1.0, 1.0),
+	"aaa_rain2b": Vector3(0.22, 3.0, 1.6), "zr_fog": Vector4(170.0, 1.25, 0.6, 18.0), "zr_fog_col": Vector3(0.2, 0.11, 0.3)}
+## B4 room state light (BStreetView._sync_rooms3d): the next rooms back-lit (`next_k` x the lit energy), the hovered `hover_k`;
+## the rooms ahead half-lit (`ahead_open` of the wall cut, `ahead_k` x the energy); the cut-off rooms shown closed and dark
+## (`cut_k` x the energy, the hatch over them in the marks); B4's ground-row clip fix: a section-slot room's back emission x
+## `slot_emit_k`, interior light x `slot_light_k`, spill x `slot_spill_k`.
+@export var zr_b4_next_k: float = 1.35
+@export var zr_b4_hover_k: float = 1.7
+@export var zr_b4_ahead_open: float = 1.0
+@export var zr_b4_ahead_k: float = 0.45
+@export var zr_b4_cut_k: float = 0.12
+@export var zr_b4_slot_emit_k: float = 0.45
+@export var zr_b4_slot_light_k: float = 0.4
+@export var zr_b4_slot_spill_k: float = 0.5
+## B4 overlay marks (NetrunB4Marks): stroke widths px (walked, next, hovered onward, ahead), the under-shadow's extra width, the
+## ahead dash and gap px, the link curve's sag (share of its length, upward), the sticker's size px clamped to [min, max] by the
+## room's projected size (`sticker_k` of its height; the far layers keep `sticker_min_px`), the hatch spacing / width px, the
+## L1..Ln tick height px and label px, the pencil labels' px, the vault circle's margin px.
+@export var zr_b4_stroke_px: Vector4 = Vector4(6.0, 5.0, 5.0, 2.5)
+@export var zr_b4_shadow_px: float = 3.0
+@export var zr_b4_dash_px: Vector2 = Vector2(10.0, 8.0)
+@export var zr_b4_curve_k: float = 0.12
+@export var zr_b4_sticker_k: float = 0.9
+@export var zr_b4_sticker_min_px: float = 34.0
+@export var zr_b4_sticker_max_px: float = 64.0
+@export var zr_b4_sticker_lift_px: float = 4.0
+@export var zr_b4_hatch_px: Vector2 = Vector2(9.0, 2.0)
+@export var zr_b4_tick_px: Vector2 = Vector2(16.0, 20.0)
+@export var zr_b4_label_px: float = 30.0
+@export var zr_b4_vault_ring_px: float = 26.0
+## The vault's searchlight (B4 + golden plate street_overview, NetrunB4Marks): a screen-space beam from the vault's sticker
+## up into the sky, `beam_tilt_deg` off vertical, `beam_len_px` long, `beam_w_px`.x wide at its foot to .y at its end, colour
+## index `beam_col` of zr_beam_colors, alpha `beam_alpha` (additive, under the marks).
+@export var zr_b4_beam_tilt_deg: float = 12.0
+@export var zr_b4_beam_len_px: float = 1100.0
+@export var zr_b4_beam_w_px: Vector2 = Vector2(22.0, 180.0)
+@export var zr_b4_beam_col: int = 1
+@export var zr_b4_beam_alpha: float = 1.0
+## B4: the plate's lit walkways between rooms (BStreetView._walks3d); off, the route is the overlay's marks alone.
+@export var zr_b4_walkways: bool = false
+## B4: the near band flattened between the eye and the frontage reaches this many lots either side along the street (the
+## view looks down the street, not square on: BStreetStage.foreground_keys).
+@export var zr_b4_flat_reach_lots: float = 60.0

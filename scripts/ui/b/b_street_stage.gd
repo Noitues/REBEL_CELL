@@ -416,14 +416,20 @@ static func run_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, ground
 ## (`place.call(pose) -> {id: placed record with "box"}`, e.g. plate_room over gs.room_lot) and fitting the camera to them
 ## (fit_cam), the section taken again from each fitted camera (its slots move with it). {pose, rooms}: the last pose and the
 ## rooms placed on it; {} for an empty run. Pure for a pure `place`.
-static func fit_run_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe: Rect2, place: Callable, ground: Callable = Callable()) -> Dictionary:
+static func fit_run_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe: Rect2, place: Callable, ground: Callable = Callable(),
+		track: Vector2 = Vector2.INF, fit_ids: Array = []) -> Dictionary:
 	var rp: Dictionary = run_pose(cfg, run, viewport, ground)
 	if rp.is_empty():
 		return {}
+	if cfg.zr_b4_on and track != Vector2.INF:
+		# art lane A (B4): the slight high angle down the street, aimed at the tracked layer
+		rp["cam"] = b4_cam(cfg, rp["mid"], rp["look"], rp["head"], track, viewport, ground)
+		rp["section"] = section_of(cfg, rp["cam"], rp["mid"], rp["head"], rp["look"], ground, float(rp["grade"]))
+		rp["b4"] = true
 	var rooms: Dictionary = place.call(rp)
 	var cam0: CityIsoCamera = rp["cam"]
 	for i in maxi(cfg.zr_net_fit_passes, 1):
-		var cam: CityIsoCamera = fit_cam(cfg, cam0, rooms.values(), safe, ground)
+		var cam: CityIsoCamera = fit_cam(cfg, cam0, _fit_recs(rooms, fit_ids), safe, ground)
 		if cam.target.is_equal_approx((rp["cam"] as CityIsoCamera).target) and is_equal_approx(cam.ortho, (rp["cam"] as CityIsoCamera).ortho):
 			break
 		var nx: Dictionary = rp.duplicate()
@@ -432,6 +438,46 @@ static func fit_run_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, sa
 		rp = nx
 		rooms = place.call(rp)
 	return {"pose": rp, "rooms": rooms}
+
+
+## The placed records the fit keeps in frame: every room of `rooms` (id -> record), or only `ids` when given (B4: from the layer
+## behind the current one onward).
+static func _fit_recs(rooms: Dictionary, ids: Array) -> Array:
+	if ids.is_empty():
+		return rooms.values()
+	var out: Array = []
+	var keys: Array = rooms.keys()
+	IdSort.sort_ids(keys)
+	for id in keys:
+		if ids.has(id):
+			out.append(rooms[id])
+	return out
+
+
+## Art lane A (B4 "Down the wet street", designer pick A-169): the netrun street camera as a slight high angle down the street:
+## zr_b4_fov_h_deg (30 mm), zr_b4_pitch_deg down, turned zr_b4_yaw_deg from square-on to the frontage (`look`) toward the run's
+## heading (`head`: the layers ahead), so the earlier layers are near and the later ones recede. The angle never changes with
+## the run (the overlay's projection stays stable); the aim tracks the street: `track` (a lot point, the current room's) moved
+## onto the run's line through `mid`, zr_b4_lead_lots further along `head`, on the frontage line, zr_b4_aim_bu over the ground,
+## zr_b4_frame_w_bu across there. Pure.
+static func b4_cam(cfg: CityConfig, mid: Vector2, look: Vector2, head: Vector2, track: Vector2, viewport: Vector2,
+		ground: Callable = Callable()) -> CityIsoCamera:
+	var c := CityIsoCamera.new()
+	var a: float = deg_to_rad(cfg.zr_b4_yaw_deg)
+	var h: Vector2 = head.normalized()
+	var lk: Vector2 = look.normalized()
+	var l: Vector2 = (lk * cos(a) + h * sin(a)).normalized()
+	c.viewport = viewport
+	c.yaw_deg = rad_to_deg(atan2(-l.y, l.x))
+	c.pitch_deg = cfg.zr_b4_pitch_deg
+	c.fov_deg = cfg.zr_b4_fov_h_deg
+	c.shift_y = 0.0
+	c.near_bu = cfg.zr_near
+	c.ortho = cfg.zr_b4_frame_w_bu
+	var along: float = (track - mid).dot(h) + cfg.zr_b4_lead_lots
+	var aim_lot: Vector2 = mid + h * along + lk * 0.5
+	c.target = CityIsoCamera.lot_to_world(cfg, aim_lot, _g(ground, aim_lot) + cfg.zr_b4_aim_bu)
+	return c
 
 
 ## The screen bounds (px, under `cam`'s projection: pose_px, the view's own for a lens-shift-free camera) of rooms `recs`
@@ -664,6 +710,8 @@ static func foreground_keys(cfg: CityConfig, pose: Dictionary, prisms: Array[Dic
 	var el: Vector2 = CityIsoCamera.world_to_lot(cfg, e)
 	var depth: float = (front - el).dot(look)
 	var half_w: float = depth * tan(deg_to_rad(cam.fov_deg) * 0.5) + margin
+	if bool(pose.get("b4", false)):
+		half_w = cfg.zr_b4_flat_reach_lots  # art lane A (B4): the view looks along the street, so the whole near band goes
 	var across := Vector2(-look.y, look.x)
 	for n in prisms.size():
 		var pr: Dictionary = prisms[n]
@@ -675,12 +723,12 @@ static func foreground_keys(cfg: CityConfig, pose: Dictionary, prisms: Array[Dic
 				continue
 			var nearest: Vector2 = el.clamp(Vector2(c.position), Vector2(c.end))
 			var fn: float = (nearest - el).dot(look)
-			if fn > depth - 0.5 or absf((nearest - el).dot(Vector2(-look.y, look.x))) > depth * tan(deg_to_rad(cam.fov_deg) * 0.5) + margin:
+			if fn > depth - 0.5 or absf((nearest - el).dot(Vector2(-look.y, look.x))) > half_w:
 				continue
 			out[n] = true
 			continue
 		var f: float = (cc - el).dot(look)
-		if f < -margin or f > depth - 0.5:
+		if f < (-half_w if bool(pose.get("b4", false)) else -margin) or f > depth - 0.5:
 			continue
 		if absf((cc - el).dot(across)) > half_w:
 			continue

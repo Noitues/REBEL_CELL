@@ -396,6 +396,8 @@ func _street_look(pose: Dictionary, sec: Dictionary) -> void:
 			post["aaa_wr_march"] = cfg.zr_net_wr_march
 			post["aaa_wr_shape"] = cfg.zr_net_wr_shape
 		post.merge(cfg.zr_net_post, true)
+		if cfg.zr_b4_on:
+			post.merge(b4_post(cfg), true)
 		_held.append([city.post_material(), post])
 	if finish != null:
 		var fu: Dictionary = finish_uniforms(cfg, _finish_base)
@@ -404,6 +406,21 @@ func _street_look(pose: Dictionary, sec: Dictionary) -> void:
 	if not RenderingServer.frame_pre_draw.is_connected(_hold):
 		RenderingServer.frame_pre_draw.connect(_hold)
 	_hold()
+
+
+## Art lane A (B4 "Down the wet street"): the B4 atmosphere's post uniforms (pure): zr_b4_post with each rain sheet's alpha
+## (`aaa_rain*b`.x) times zr_b4_rain_k and the depth haze's clamp (`zr_fog`.z) times zr_b4_haze_k, so both scale down (to 0)
+## on low-end machines.
+static func b4_post(cfg: CityConfig) -> Dictionary:
+	var out: Dictionary = cfg.zr_b4_post.duplicate()
+	for k: String in out:
+		if k.begins_with("aaa_rain") and out[k] is Vector3:
+			var v: Vector3 = out[k]
+			out[k] = Vector3(v.x * cfg.zr_b4_rain_k, v.y, v.z)
+	if out.get("zr_fog") is Vector4:
+		var f: Vector4 = out["zr_fog"]
+		out["zr_fog"] = Vector4(f.x, f.y, f.z * cfg.zr_b4_haze_k, f.w)
+	return out
 
 
 ## The building uniforms the netrun look holds (pure): StreetRouteConfigData.look `lk`'s building block, its haze, the upper
