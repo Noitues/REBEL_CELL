@@ -1962,3 +1962,9 @@ Relayed by build (2026-11-17). Raid look is a hybrid:
 Next: one hybrid concept frame B5 (for him and the judge) with layout notes (shelf, roster, supply, slot interaction).
 Build lays out the raid HUD to B5 (SC4c leftovers in the same slice); art's world lane takes the B3 map marks in game
 (dashed route, hand-drawn circles, city grade). Concept: D:/rc_tmp/critic/alts/raid/alt_B5.png.
+
+### A-171 · 2026-11-17 · Designer: full-game visual cohesion pass (queued) · LOG
+Relayed by build. After the per-screen looks land in game (city C3, netrun B4, reward A, raid B5, HQ and fight picks):
+one side-by-side sheet of every screen, a shared style sheet (palettes, our sticker / grease-pencil language vs the
+corp's cold side, fonts, HUD), then fixes to the outliers. Meanwhile every concept brief points at the picked looks
+(ALT_BRIEF.md "Picked looks" section) to limit drift.
