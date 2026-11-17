@@ -1,7 +1,8 @@
 class_name BRewardCard
 extends Button
 ## SC3: one netrun deck card on a reward page (B-107 reward plates' vinyl card): the RAM disc, the name, the kind-colored
-## art field with the kind's die-cut glyph, the type band (the card's archetype; POWER cards gold with a gold keyline),
+## art field with the kind's die-cut program sticker carrying the card's pictogram (CardIcons), the type band (the
+## card's archetype; POWER cards gold with a gold keyline),
 ## the effect text from content, the rarity pips. Hover and selected lift it with the lime keyline. A press only selects
 ## (the page's CONTINUE / TAKE IT sends the move). `mini` draws the small tile (the TERMINAL upgrade rows, the UNIQUE pick).
 ## View only: everything drawn is read from content (BCardData through TextDb).
@@ -91,6 +92,7 @@ func _build() -> void:
 	face.name = "Paint"
 	face.size = size
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.texture_filter = CardIcons.MIP_FILTER
 	face.draw.connect(_paint.bind(face))
 	_holder.add_child(face)
 	var pad: float = BRewardLook.EDGE_PX + (UiTheme.SP_S if not mini else UiTheme.SP_XS)
@@ -162,13 +164,15 @@ func _paint(ci: Control) -> void:
 	ci.draw_rect(a, kc.darkened(FIELD_DARK))
 	ci.draw_rect(Rect2(a.position, Vector2(a.size.x, a.size.y * 0.5)), Color(kc, FIELD_TOP_ALPHA))
 	# SC3b (A-155): the fight hand's program sticker (its kind's die-cut vinyl silhouette, DefaceDraw.die_cut), not a
-	# flat white blob; the cards have no per-card art yet (art's card-icon job)
+	# flat white blob; the card's own pictogram (CardIconLook) on it, tilted with it (the sticker alone when it has none)
 	var dl: DefaceLook = DefaceLook.shared()
-	var glyph: PackedVector2Array = DefaceDraw.silhouette(dl.kind_shape(d.kind if d != null else ""),
-		Vector2(a.size.y * STICKER_W, a.size.y) * STICKER_H)
+	var body := Vector2(a.size.y * STICKER_W, a.size.y) * STICKER_H
+	var glyph: PackedVector2Array = DefaceDraw.silhouette(dl.kind_shape(d.kind if d != null else ""), body)
 	if glyph.size() >= 3:
 		ci.draw_set_transform(a.get_center(), deg_to_rad(STICKER_TILT), Vector2.ONE)
 		DefaceDraw.die_cut(ci, glyph, kc, dl, dl.die_cut_for(a.size.y * STICKER_H * 0.25))
+		var icons: CardIconLook = CardIconLook.shared()
+		CardIcons.draw(ci, icons, k, Vector2.ZERO, icons.face_box(body))
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var b: Rect2 = _band_rect()
 	ci.draw_rect(b, BRewardLook.POWER_GOLD if power else kc)

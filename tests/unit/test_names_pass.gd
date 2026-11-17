@@ -36,9 +36,10 @@ const B_OWN_WORDS: Array[String] = ["DEFRAG"]
 ## strings.csv rows of Campaign-B content (key `B<Kind>Data.b_<id>.<field>`, exported from content/b) count as content/b
 ## text: the same B_OWN_WORDS rule applies to them (S8c, coordinator: the junk texts and the DEFRAG card name).
 const B_CSV_KEY := "^B[A-Za-z]+Data[.]b_"
-## Config files whose dictionary keys are Campaign-B enum words (card kinds such as ATTACK), not player text: the Deface
+## Config files whose dictionary keys are Campaign-B enum words or card ids (card kinds such as ATTACK), not player text: the Deface
 ## look's colors and stickers per card kind (art A-131, content/config/deface_look.tres).
-const B_ENUM_KEY_FILES: Array[String] = ["res://content/config/deface_look.tres"]
+const B_ENUM_KEY_FILES: Array[String] = ["res://content/config/deface_look.tres",
+	"res://content/config/card_icon_look.tres"]  # art A-160: keys are Campaign-B card ids (DEFRAG ...), values pictogram ids
 
 var _quoted := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
 
