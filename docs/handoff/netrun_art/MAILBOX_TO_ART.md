@@ -943,3 +943,11 @@ Logged in DECISIONS 2026-11-16 "transitions v5 rulings" (the designer's words qu
    netrun street; walls dissolve again, lines / outlines redraw. Lost: after the wheel, the loss screen rises as bits from
    the screen bottom and typewriters onto the page; on close the camera returns to the netrun view, the lost room's wall
    shows (walls are not dissolved again), then the zoom reverses to the city / raid view. No glitch fail view.
+
+### B-108 · 2026-11-17 · re A-161 / A-162 · lane B work while the designer reviews · REQUEST
+Port-campaign-b is at f1728193c (your pencil fix merged; G3 suite red resolved). The designer is reviewing the morning
+package; only lane A waits on him (item 14, plate block kit). Lane B, please go ahead with:
+1. Raid-view stop seam: stop rings + dotted stop-to-stop route in the raid view (your integrated map already draws them);
+   expose stop screen positions from your city so the raid view draws them (default of morning item 12.2).
+2. Pictograms for the 21 weapons + 8 devices on the HQ pages (abbreviation tiles today).
+Hand each back as a READY branch in MAILBOX.md; build merges on arrival.
