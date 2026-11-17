@@ -2551,7 +2551,7 @@ func tier_for(city_quality: int) -> int:
 ## frame. Off (`on` false): the square-on plate camera.
 @export var zr_b4_on: bool = true
 @export var zr_b4_pitch_deg: float = 15.0
-@export var zr_b4_yaw_deg: float = 50.0
+@export var zr_b4_yaw_deg: float = 42.0
 @export var zr_b4_fov_h_deg: float = 61.93
 @export var zr_b4_frame_w_bu: float = 80.0
 @export var zr_b4_aim_bu: float = 6.0
@@ -2563,7 +2563,7 @@ func tier_for(city_quality: int) -> int:
 @export var zr_b4_rain_k: float = 1.0
 @export var zr_b4_haze_k: float = 1.0
 @export var zr_b4_post: Dictionary = {"aaa_rain0b": Vector3(0.06, 1.0, 0.6), "aaa_rain1b": Vector3(0.12, 1.0, 1.0),
-	"aaa_rain2b": Vector3(0.22, 3.0, 1.6), "zr_fog": Vector4(170.0, 1.25, 0.6, 18.0), "zr_fog_col": Vector3(0.2, 0.11, 0.3)}
+	"aaa_rain2b": Vector3(0.22, 3.0, 1.6), "zr_fog": Vector4(220.0, 1.3, 0.38, 18.0), "zr_fog_col": Vector3(0.2, 0.11, 0.3)}
 ## B4 room state light (BStreetView._sync_rooms3d): the next rooms back-lit (`next_k` x the lit energy), the hovered `hover_k`;
 ## the rooms ahead half-lit (`ahead_open` of the wall cut, `ahead_k` x the energy); the cut-off rooms shown closed and dark
 ## (`cut_k` x the energy, the hatch over them in the marks); B4's ground-row clip fix: a section-slot room's back emission x
@@ -2572,7 +2572,7 @@ func tier_for(city_quality: int) -> int:
 @export var zr_b4_hover_k: float = 1.7
 @export var zr_b4_ahead_open: float = 1.0
 @export var zr_b4_ahead_k: float = 0.45
-@export var zr_b4_cut_k: float = 0.12
+@export var zr_b4_cut_k: float = 0.3
 @export var zr_b4_slot_emit_k: float = 0.45
 @export var zr_b4_slot_light_k: float = 0.4
 @export var zr_b4_slot_spill_k: float = 0.5
@@ -2605,3 +2605,19 @@ func tier_for(city_quality: int) -> int:
 ## B4: the near band flattened between the eye and the frontage reaches this many lots either side along the street (the
 ## view looks down the street, not square on: BStreetStage.foreground_keys).
 @export var zr_b4_flat_reach_lots: float = 60.0
+## B4 round 2 (critic netrun_ig1: keep the before shot's lit skyline; golden plate street_overview): the post exposure under
+## B4 (0 = zr_net_exposure), the upper window rows' kept share (building win_top_keep; zr_net_win_top_keep under the plate),
+## the deep towers' window dim (building deep_dim; zr_net_deep_dim under the plate) and the neon categories dropped from the
+## flattened street (CityZoomStreet.filter_neon; zr_net_neon_drop under the plate): the screens and holograms stay as signage.
+@export var zr_b4_exposure: float = 1.55
+@export var zr_b4_win_top_keep: float = 0.65
+@export var zr_b4_deep_dim: Vector4 = Vector4(40.0, 60.0, 0.85, 1.0)
+@export var zr_b4_neon_drop: PackedStringArray = PackedStringArray(["avenue_strip", "avenue_traffic"])
+## B4 round 2 marks: stickers closer than `sticker_sep_k` x their size are nudged apart (NetrunB4Marks.place_stickers) in steps of
+## `sticker_step_k` x their size, at most `sticker_tries` rings out, with a leader line back to the room; the cut-off rooms'
+## outline px and their grey sticker's alpha.
+@export var zr_b4_sticker_sep_k: float = 1.02
+@export var zr_b4_sticker_step_k: float = 0.7
+@export var zr_b4_sticker_tries: int = 4
+@export var zr_b4_cut_outline_px: float = 2.0
+@export var zr_b4_cut_sticker_a: float = 0.85
