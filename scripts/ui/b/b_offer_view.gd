@@ -4,6 +4,9 @@ extends BView
 ## IMPLANTS bay, the deck services in a bounded scrolling DECK panel, the clerk's terminal with the wallet and the patch,
 ## the run HUD tape on top and the LEAVE sticker. The room rewards, the TERMINAL and the lost room are BRewardScreen (SC3).
 ## A move the session refuses is a disabled tile with its reason (BWords) on hover, never a line of red text per row.
+## Critic shop finish (art): the Campaign A MAINFRAME kit on this layout (BShopLook): the F1b facade with the sign v4 behind
+## it (its warm-up and takeover once per visit), the baked pegboards and tapes, implants as firmware dies in foam, the
+## concept's plates and kraft tags, REMOVE as the recycle bin, the clerk's face and pencil note, the holo LEAVE sticker.
 ## Intents: the street session's move ids (`buy:K`, `upgrade:ID`, `leave`, ...). Look tokens: BShopLook.
 
 ## The frame at 1280 x 720 (the plate scaled by 2/3), under BGame's top bar.
@@ -14,6 +17,9 @@ const DECK_PANEL := Rect2(92, 384, 830, 300)
 const CLERK := Rect2(938, 70, 330, 420)
 const LEAVE_AT := Vector2(938, 606)
 const LEAVE_SIZE := Vector2(330, 64)
+const FRAME := Vector2(1280, 720)
+## Critic shop finish: the clerk's pencil note under the patch (the room SC4b left empty).
+const NOTE_AT := Vector2(96, 360)
 const CARD_SIZE := Vector2(150, 205)
 const CARD_GAP := 22.0
 const CARD_TOP := 54.0
@@ -27,21 +33,30 @@ const IMP_TILE_H := 52.0
 const SERVICE_W := 116.0
 
 var _free: bool = false
+## The visit the facade's sign last played for (its warm-up and takeover play once per visit; a rebuild shows it settled).
+static var _signed_visit: String = ""
 
 
 func _rebuild() -> void:
 	clear(self)
 	var c: BCampaignState = gs.c
 	var op: BOperativeState = gs.ss.runner()
-	var scrim := ColorRect.new()
-	scrim.name = "Scrim"
-	scrim.color = Color(Palette.NET_BG_OUTER, BShopLook.SCRIM_ALPHA)
-	scrim.size = Vector2(1280, 720)
-	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(scrim)
+	if c.screen == BCampaignState.SCREEN_SAFE:
+		_facade()
 	_build_tape(op)
 	if c.screen == BCampaignState.SCREEN_SAFE:
 		_shop(c.offer, op)
+
+
+## The street behind the shop: the facade and its sign (MainframeFacade); the sign plays once per visit.
+func _facade() -> void:
+	var s: StreetState = gs.c.street
+	var key: String = "%d|%d|%d" % [s.seed, s.street_no, s.depth] if s != null else ""
+	var f: MainframeFacade = BShopLook.facade(key, FRAME, TAPE.end.y)
+	add_child(f)
+	if key == _signed_visit:
+		f.sign.settle()
+	_signed_visit = key
 
 
 ## The run HUD tape: operative, run health, credits, Heat (the reward pages' tape).
@@ -93,7 +108,6 @@ func _build_tape(op: BOperativeState) -> void:
 
 func _shop(o: StreetOfferState, op: BOperativeState) -> void:
 	_free = o.free_ok and not o.free_used
-	add_child(BShopLook.neon_sign(BWords.node_word(StreetNodeState.T_SHOP).to_upper(), SIGN))
 	var board: Control = BShopLook.pegboard(BOARD, tr("CARDS"))
 	add_child(board)
 	_offer_cards(board, o)
@@ -117,7 +131,7 @@ func _offer_cards(board: Control, o: StreetOfferState) -> void:
 		card.pressed.connect(func() -> void: intent.emit("buy:" + k))
 		_refuse(card, why)
 		board.add_child(card)
-		var tag: Control = BShopLook.kraft_tag(_price_word(price, true))
+		var tag: Control = BShopLook.kraft_tag(_price_word(price, true), not why.is_empty())
 		tag.position = Vector2(x + CARD_SIZE.x - tag.size.x - UiTheme.SP_S, CARD_TOP + CARD_SIZE.y + UiTheme.SP_XS)
 		board.add_child(tag)
 		x += CARD_SIZE.x + CARD_GAP
@@ -151,16 +165,20 @@ func _chip_tile(nm: String, w: String, x: String, price: int, word: String, can_
 	b.set_meta("move", "%s:%s" % [w, x])
 	b.custom_minimum_size = Vector2(BAY.size.x - UiTheme.SP_L - UiTheme.SP_M, IMP_TILE_H)
 	b.clip_contents = true
-	BShopLook.plate_button(b, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI, Palette.display())
+	BShopLook.bare_button(b, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI, Palette.display())
 	var tile_w: float = BAY.size.x - UiTheme.SP_L - UiTheme.SP_M
 	var chip := Control.new()
 	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	chip.position = Vector2(UiTheme.SP_XS, UiTheme.SP_XS)
 	chip.size = Vector2.ONE * (IMP_TILE_H - UiTheme.SP_XS * 2.0)
 	var letter: String = nm.substr(0, 1).to_upper()
-	chip.draw.connect(func() -> void: BRewardLook.draw_chip(chip, Rect2(Vector2.ZERO, chip.size), BRewardLook.LIME, letter))
+	var why: Dictionary = gs.ss.shop_why(w, x)
+	var shade: Color = Color(Palette.NO_TINT, BShopLook.DISABLED_ALPHA) if not why.is_empty() else Palette.NO_TINT
+	chip.draw.connect(func() -> void: BShopLook.draw_die(chip, Rect2(Vector2.ZERO, chip.size), letter, b.is_hovered(), shade))
+	b.mouse_entered.connect(chip.queue_redraw)
+	b.mouse_exited.connect(chip.queue_redraw)
 	b.add_child(chip)
-	var tag: Control = BShopLook.kraft_tag(_price_word(price, can_free))
+	var tag: Control = BShopLook.kraft_tag(_price_word(price, can_free), not why.is_empty())
 	tag.position = Vector2(tile_w - tag.size.x - UiTheme.SP_S, (IMP_TILE_H - tag.size.y) * 0.5)
 	b.add_child(tag)
 	var label := BRewardLook.text(("%s %s" % [word, nm]).strip_edges(), Palette.display(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI, true)
@@ -170,7 +188,6 @@ func _chip_tile(nm: String, w: String, x: String, price: int, word: String, can_
 	label.size = Vector2(tag.position.x - label.position.x - UiTheme.SP_XS, IMP_TILE_H - UiTheme.SP_XS * 2.0)
 	label.clip_text = true
 	b.add_child(label)
-	var why: Dictionary = gs.ss.shop_why(w, x)
 	_refuse(b, why)
 	b.pressed.connect(func() -> void: intent.emit("%s:%s" % [w, x]))
 	return b
@@ -227,7 +244,9 @@ func _service(w: String, id: String, word: String, price: int, can_free: bool) -
 	b.set_meta("move", "%s:%s" % [w, id])
 	b.custom_minimum_size = Vector2(SERVICE_W, ROW_H)
 	b.text = "%s  %s" % [word, _price_word(price, can_free)]
-	BShopLook.plate_button(b, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI, Palette.mono())
+	BShopLook.plate_button(b, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI, Palette.display(), ROW_H)
+	if w == "remove":
+		BShopLook.bin_button(b)
 	_refuse(b, gs.ss.shop_why(w, id))
 	b.pressed.connect(func() -> void: intent.emit("%s:%s" % [w, id]))
 	return b
@@ -281,24 +300,29 @@ func _clerk(o: StreetOfferState) -> void:
 	patch.custom_minimum_size = Vector2(CLERK.size.x - UiTheme.SP_M * 2.0, 56)
 	patch.size = patch.custom_minimum_size
 	patch.text = "%s  %s" % [tr("PATCH (heal)"), _price_word(PriceRules.patch_price(o.patches, gs.K), false)]
-	BShopLook.plate_button(patch, UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI, Palette.display())
+	BShopLook.plate_button(patch, UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI, Palette.display(), patch.size.y)
 	_refuse(patch, gs.ss.shop_why("patch", ""))
 	patch.pressed.connect(func() -> void: intent.emit("patch"))
 	p.add_child(patch)
+	var note: PencilNote = BShopLook.clerk_note()
+	note.position = NOTE_AT
+	p.add_child(note)
 
 
 ## The LEAVE sticker (the plate's LEAVE THE MAINFRAME).
 func _leave() -> void:
-	var b := Button.new()
+	var b: HoloSticker = BShopLook.leave_sticker()
 	b.name = "Move_leave"
 	b.set_meta("move", "leave")
-	b.text = tr("LEAVE THE MAINFRAME")
-	b.position = LEAVE_AT
-	b.custom_minimum_size = LEAVE_SIZE
-	b.size = LEAVE_SIZE
-	BShopLook.plate_button(b, UiTheme.font_px(UiTheme.HEADING), Palette.CELL_PINK, Palette.display())
+	b.size = b.get_combined_minimum_size()
+	var arrow: Button = BShopLook.leave_arrow()
+	var w: float = b.size.x + UiTheme.SP_S + arrow.size.x
+	b.position = Vector2(LEAVE_AT.x + (LEAVE_SIZE.x - w) * 0.5, LEAVE_AT.y + (LEAVE_SIZE.y - b.size.y) * 0.5)
 	b.pressed.connect(func() -> void: intent.emit("leave"))
 	add_child(b)
+	arrow.position = Vector2(b.position.x + b.size.x + UiTheme.SP_S, LEAVE_AT.y + (LEAVE_SIZE.y - arrow.size.y) * 0.5)
+	arrow.pressed.connect(func() -> void: intent.emit("leave"))
+	add_child(arrow)
 
 
 # ---------------------------------------------------------------- helpers
