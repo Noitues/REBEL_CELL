@@ -23,6 +23,12 @@ extends BView
 ## the real street, the ring states as rings round the openings (you / walked lime, next amber, hover pink, ahead a faint
 ## white ring on the closed wall); RC1b's 2D markers, footprint outlines and polylines are not drawn (the tags, the legend and
 ## the whole-street strip stay). The MAINFRAME sign only inside Rebel Cell territory. Headless / golden mode: RC1b's 2D web.
+## Art (the plate view on RC3, golden_plates/hq_rebel_cell_decision): with build's straight street run (`gs.street_run()`)
+## and zr_net_plate_on, everything is driven from the run: the plate camera on its center_lot (BStreetStage.run_pose; the
+## zoom from the city lands on it), the near side flattened (its near_side cells and the camera-side foreground), the section
+## at build's curb grade, frontage rooms cut at their storey (BStreetRooms.storey_box), underground rooms in their tier's
+## section slot at x_along_bu (BStreetStage.under_slot / slot_box), the links as walkways (BStreetRooms.walk_path), and the
+## plate dress (CityNetrunPlate: shop band, lamps, roof props, band fade, the street look) from config.
 
 const RING_COL: Array[Color] = [Palette.CELL_ACID, Palette.CELL_ACID, Palette.CRT_AMBER, Palette.TEXT_HI, Palette.TEXT_LO]
 ## Dimmed rooms (not counted toward the 6): alpha of their fill and edge (art NOTES call 3: x0.6).
@@ -63,6 +69,10 @@ var rooms3d: CityStreetRooms = null
 var frontage: Dictionary = {}
 var _recs: Dictionary = {}
 var _terr: Dictionary = {}
+## Art (RC3 plate view): build's street run of the current street ({} = the frontage_pose path), the plate dress, its key.
+var run: Dictionary = {}
+var plate: CityNetrunPlate = null
+var _plate_key: String = ""
 
 
 func _ready() -> void:
@@ -84,6 +94,8 @@ func _ensure_city() -> void:
 	_city = CityView3D.new()
 	_city.name = "StreetCity"
 	_city.city_seed = want
+	# Art (RC3 plate view): the street netrun look (as the plate fixture and RouteRig), not the city map's art districts
+	_city.art_look = not CityView3D.CONFIG.zr_net_plate_on
 	_city.size = Vector2i(_view_size() * (BStreetStage.REF_VIEW.x / _view_size().x))
 	add_child(_city)
 	_tex = TextureRect.new()
@@ -101,6 +113,10 @@ func _ensure_city() -> void:
 	rooms3d.name = "StreetRooms"
 	_city.add_child(rooms3d)
 	rooms3d.setup(_city)
+	plate = CityNetrunPlate.new(_city, rooms3d)
+	plate.name = "NetrunPlate"
+	_city.add_child(plate)
+	_plate_key = ""
 
 
 ## The seed of the city this street is drawn on: the campaign's own (`gs.c.city_seed`, the city the rules laid the rooms
@@ -195,15 +211,21 @@ func _place() -> void:
 		if _city != null and _city.model != null:
 			ground = _city.model.ground_at
 		var rooms: Dictionary = {}
+		# Art (RC3): build's straight street run drives the plate view when the city is drawn
+		run = gs.street_run() if cfg.zr_net_plate_on and _city != null and _city.model != null else {}
+		var rp: Dictionary = BStreetStage.run_pose(cfg, run, vs, ground) if not run.is_empty() else {}
 		for node in s.nodes():
-			rooms[node.id] = _boxed(node.id, gs.room_lot(node.id), ground)
+			rooms[node.id] = _plate_boxed(node.id, gs.room_lot(node.id), ground, rp) if not rp.is_empty() else _boxed(node.id, gs.room_lot(node.id), ground)
 		_recs = rooms
 		# Art (designer ruling: "a single straight street ... looking at the buildings on that street ... like the golden plate
 		# of the netrun street"): a drawn city lands on the frontage pose (the plates' street camera square on to the straight
 		# run of the netrun street holding the step's rooms, BStreetStage.frontage_pose); headless, RC1b's iso framing.
 		var pose: CityIsoCamera = null
 		frontage = {}
-		if _city != null and _city.model != null:
+		if not rp.is_empty():
+			frontage = rp
+			pose = rp["cam"]
+		elif _city != null and _city.model != null:
 			frontage = BStreetStage.frontage_pose(cfg, _poly, s, rooms, vs, safe, ground)
 			pose = frontage.get("cam", null)
 		in_street = pose != null
@@ -278,6 +300,22 @@ func _boxed(id: int, rec: Dictionary, ground: Callable) -> Dictionary:
 	return BStreetRooms.with_box(CityView3D.CONFIG, rec, gy, foot, base)
 
 
+## Art (RC3 plate view): room `id`'s record `rec` (gs.room_lot: place, storey, tier, x_along_bu ...) with its box on the plate
+## pose `rp` (BStreetStage.run_pose): a frontage room cut at its storey in its building (BStreetRooms.storey_box), an
+## underground room in its tier's section slot at x_along_bu (BStreetStage.under_slot / slot_box; "slot" kept on the record),
+## a street-fallback room as before (_boxed). Records the room's territory.
+func _plate_boxed(id: int, rec: Dictionary, ground: Callable, rp: Dictionary) -> Dictionary:
+	if rec.is_empty():
+		return rec
+	var place: String = String(rec.get("place", ""))
+	if place != BStreetRun.PLACE_FRONTAGE and place != BStreetRun.PLACE_UNDERGROUND and int(rec.get("tier", -1)) < 0:
+		return _boxed(id, rec, ground)
+	var lot: Vector2i = rec["lot"]
+	var tp: Array = CityPlan.for_seed(city_seed()).territory_pair(lot.x, lot.y) if CityView3D.can_render() else []
+	_terr[id] = StringName(tp[0]) if not tp.is_empty() else &""
+	return BStreetStage.plate_room(CityView3D.CONFIG, _city.model if _city != null else null, run, rp, rec, ground)
+
+
 ## Art (the integrated street): hands the city the rooms in frame (their kits, cutaways, rings and MAINFRAME signs) and the
 ## links between them as lines on the road (CityStreetRooms). Cleared while the zoom from the city plays (the rooms show when
 ## it lands), headless and in golden mode. The current room, its options and the walked rooms are open (the walked dim and
@@ -288,6 +326,9 @@ func _sync_rooms3d() -> void:
 	var s: StreetState = gs.c.street if gs != null else null
 	if s == null or zooming() or not look_3d():
 		rooms3d.clear()
+		if plate != null:
+			plate.clear()
+			_plate_key = ""
 		return
 	var cfg: CityConfig = CityView3D.CONFIG
 	var reach: Dictionary = BStreetStage.reach(s)
@@ -330,9 +371,50 @@ func _sync_rooms3d() -> void:
 			ring = PUNK
 			energy = cfg.zr_room_energy_hover
 		var sign: String = BWords.node_word(node.type) if BStreetRooms.mainframe_sign(node.type, _terr.get(id, &""), home) else ""
-		list.append({"id": id, "box": rec["box"], "kind": kind, "elite": node.is_elite(), "col": col, "energy": energy,
-			"ring": ring, "open": open, "sign": sign, "sign_col": Palette.CELL_ACID})
+		var e: Dictionary = {"id": id, "box": rec["box"], "kind": kind, "elite": node.is_elite(), "col": col, "energy": energy,
+			"ring": ring, "open": open, "sign": sign, "sign_col": Palette.CELL_ACID}
+		if not run.is_empty():
+			# the plate's lit, furnished rooms (as the fixture): white-ish cutaways, the props lit, a warm lamp and spill
+			e["col"] = col.lerp(Palette.TEXT_HI, cfg.zr_room_white_k)
+			e["energy"] = energy * cfg.zr_room_net_gain
+			e["prop"] = cfg.zr_room_prop
+			e["spill"] = cfg.zr_room_spill_gain
+			e["light"] = cfg.zr_room_light_energy
+			if not (rec.get("slot", {}) as Dictionary).is_empty():
+				e["cut"] = false  # a section slot room: the section's cut opens it, no face cut of its own
+		list.append(e)
 	rooms3d.show_street(list, _links3d(s, reach))
+	_sync_plate(list)
+
+
+## Art (RC3 plate view): lays the plate dress (CityNetrunPlate) on build's street run once per run and pose (hover and
+## re-layouts keep it): the section with a hole for each underground room shown, the shop band skipping the frontage rooms'
+## storefronts, the roof props and the street look. Off the plate path it is cleared.
+func _sync_plate(list: Array[Dictionary]) -> void:
+	if plate == null:
+		return
+	if run.is_empty() or frontage.is_empty() or not frontage.has("mid"):
+		plate.clear()
+		_plate_key = ""
+		return
+	var slots: Array[Dictionary] = []
+	var boxes: Array[Dictionary] = []
+	var ids: Array = []
+	for e: Dictionary in list:
+		var rec: Dictionary = _recs.get(int(e["id"]), {})
+		var slot: Dictionary = rec.get("slot", {})
+		if not slot.is_empty():
+			var sl: Dictionary = slot.duplicate()
+			sl["kit"] = false
+			slots.append(sl)
+		else:
+			boxes.append(e["box"])
+		ids.append(int(e["id"]))
+	var key: String = "%s/%s/%s" % [String(run.get("run_id", "")), str((frontage["cam"] as CityIsoCamera).target), str(ids)]
+	if key == _plate_key and plate.shown:
+		return
+	_plate_key = key
+	plate.show(gs.city, run, frontage, slots, boxes, true)
 
 
 ## The links between the rooms in frame as lines on the road (BStreetRooms.link_path), in the ring grammar: walked lime (wide),
@@ -342,6 +424,8 @@ func _links3d(s: StreetState, reach: Dictionary) -> Array[Dictionary]:
 	var cfg: CityConfig = CityView3D.CONFIG
 	var ground: Callable = _city.model.ground_at if _city != null and _city.model != null else Callable()
 	var out: Array[Dictionary] = []
+	if not run.is_empty():
+		return _walks3d(s, reach)
 	for node in s.nodes():
 		if not _rects.has(node.id):
 			continue
@@ -383,6 +467,43 @@ func _links3d(s: StreetState, reach: Dictionary) -> Array[Dictionary]:
 	return out
 
 
+## Art (RC3 plate view): the links of build's run (`run.links`, [node, option] by id) between the rooms in frame as the plate
+## draws them: lit walkways and stairs along the frontage (BStreetRooms.walk_path between the two rooms' boxes), in the ring
+## grammar (walked lime, you -> next amber / the hovered pink, ahead white dashes, cut off grey); before the first step the
+## options' rooms are lit amber with no walkway in.
+func _walks3d(s: StreetState, reach: Dictionary) -> Array[Dictionary]:
+	var cfg: CityConfig = CityView3D.CONFIG
+	var out: Array[Dictionary] = []
+	for pair: Array in run.get("links", []):
+		var a: int = int(pair[0])
+		var b: int = int(pair[1])
+		if not _rects.has(a) or not _rects.has(b):
+			continue
+		var ba: Dictionary = (_recs.get(a, {}) as Dictionary).get("box", {})
+		var bb: Dictionary = (_recs.get(b, {}) as Dictionary).get("box", {})
+		var col: Color = Color(DIM * DIM_K * DIM_K, 1.0)
+		var dash: float = 0.0
+		if s.path.has(a) and s.path.has(b):
+			col = Palette.CELL_ACID
+		elif a == s.pos:
+			col = PUNK if b == hover_room else Palette.CRT_AMBER
+		elif reach.has(a) and reach.has(b):
+			col = Color(INK * DIM_K, 1.0)
+			dash = cfg.zr_link_dash_bu
+		out.append({"pts": BStreetRooms.walk_path(cfg, ba, bb), "walk": true, "col": col, "dash": dash})
+	return out
+
+
+## Art (RC3 plate view): the prisms the plate flattens: the foreground between the camera and the frontage (BStreetStage.
+## foreground_keys) and build's near-side building cells (run.near_side.cells, BStreetStage.near_keys).
+func _flat_keys() -> Dictionary:
+	var cfg: CityConfig = CityView3D.CONFIG
+	var keys: Dictionary = BStreetStage.foreground_keys(cfg, frontage, _city.model.prisms, cfg.zr_net_flat_margin_lots, not run.is_empty())
+	if not run.is_empty():
+		keys.merge(BStreetStage.near_keys(_city.model.prisms, (run.get("near_side", {}) as Dictionary).get("cells", [])))
+	return keys
+
+
 ## Art: points the city at `cam`. The first in-street pose of a street plays the zoom from the city view down to it
 ## (CityZoomToRun over the jack-in's dive; the rooms show when it lands); a later step (or a re-layout) seats the pose at
 ## once. The zoom room's building and its options' buildings are kept out of the occluder melt.
@@ -394,8 +515,22 @@ func _seat_city(s: StreetState, rooms: Dictionary) -> void:
 		_city.zoom_street.set_hosts(_host_keys(s, rooms))
 	if _city.zoom_street != null:
 		# the ruling: everything between the camera and the netrun frontage is flattened (the far skyline stays)
-		_city.zoom_street.set_flatten(BStreetStage.foreground_keys(CityView3D.CONFIG, frontage, _city.model.prisms,
-			CityView3D.CONFIG.zr_net_flat_margin_lots) if in_street else {})
+		var fl: Dictionary = _flat_keys() if in_street else {}
+		if plate != null:
+			plate.show_hqs()
+			if in_street and not run.is_empty():
+				plate.hide_hqs(fl)
+		if in_street and not run.is_empty():
+			# the plate's flatten line (the netrun frontage): the neon and props standing in front of it go too
+			var cfg: CityConfig = CityView3D.CONFIG
+			var mid: Vector2 = frontage["mid"]
+			var lk: Vector2 = frontage["look"]
+			var fw: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + lk * 0.5)
+			var lw: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + lk * 1.5) - fw
+			var ln := Vector2(lw.x, lw.z).normalized()
+			_city.zoom_street.set_flatten(fl, Vector4(fw.x, fw.z, ln.x, ln.y), cfg.lot_bu)
+		else:
+			_city.zoom_street.set_flatten(fl)
 	if _city.features != null:
 		_city.features.visible = not in_street  # the elevated decks and pillars are foreground models too
 	var key: String = "%d/%d/%d" % [s.seed, s.st, s.layers.size()]
@@ -434,6 +569,8 @@ func _host_keys(s: StreetState, rooms: Dictionary) -> Dictionary:
 	var ids: Array[int] = BStreetStage.counted(s)
 	for id in s.path:
 		ids.append(int(id))
+	if not run.is_empty():
+		out.merge(CityNetrunPlate.frontage_hosts(CityView3D.CONFIG, _city.model, gs.city, run))
 	var off: Array = frontage.get("off", [])
 	for id in ids:
 		if off.has(id):

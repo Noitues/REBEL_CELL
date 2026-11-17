@@ -94,7 +94,8 @@ func _report(v: Control, tag: String) -> Dictionary:
 	for id in ids:
 		var n: StreetNodeState = s.node(int(id))
 		var rec: Dictionary = r3.shown[id]
-		var ug: bool = bool((rec["box"] as Dictionary)["underground"])
+		var recs: Dictionary = v.get("_recs")
+		var ug: bool = bool((rec["box"] as Dictionary)["underground"]) or not ((recs.get(int(id), {}) as Dictionary).get("slot", {}) as Dictionary).is_empty()
 		print("STREETINT   room %d type=%s ug=%s terr=%s open=%.1f sign='%s' rect=%s" % [int(id), n.type, str(ug), str(terr.get(int(id), "")),
 			float(rec["open"]), String(rec.get("sign", "")), str(v.call("room_rect", int(id)))])
 		out["ug"] = bool(out["ug"]) or (ug and float(rec["open"]) > 0.5)

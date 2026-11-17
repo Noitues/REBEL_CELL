@@ -61,6 +61,20 @@ as well as for areas without buildings" (design note `docs/design/campaign_b/REA
   usually lies a street over). `run_own_first` true puts it there in 54 of 153 (0.9 fewer frontage buildings a run). Should
   the netrun end in the site's building on screen?
 
+### 2026-11-16 — Art: the game's netrun screen draws the plate view on RC3's gs.street_run() (view-side)
+`BStreetView` (with `zr_net_plate_on`, default true) drives the netrun street from `gs.street_run()`: the plate camera on
+`center_lot` (`BStreetStage.run_pose`; the zoom from the city lands on it), the section at build's curb grade, frontage rooms
+cut at their `storey` (`BStreetRooms.storey_box`, never moved or clamped), underground rooms in their tier's section slot at
+`x_along_bu` (`BStreetStage.under_slot` / `slot_box`), the run's links as walkways (`walk_path`), and the plate dress shared
+with the fixture (`CityNetrunPlate`: shop band, lamps, roof props, band fade, the street look) from config. Without a run
+(golden mode, headless, the flag off) the frontage_pose path is unchanged. Defaults taken:
+- the flatten is build's near-side cells PLUS the view's camera-side foreground: `near_side_lots` 2 covers 46 of the 213
+  prisms the seed-7 frame needs gone (the section alone reaches 7.8 lots toward the camera, the eye ~15 lots back);
+- a corp HQ standing in that foreground is hidden too (stand-in and landmark; seed 7's first run has the camera over an HQ
+  block), and the section's cut reaches over the highest ground it spans (that run sits at the foot of a rise);
+- underground rooms take the node type's room kit (as street rooms); `zr_net_under_kits` dresses only placeholder slots;
+- the street's city uses the netrun look (`art_look` off) while the plate view is on.
+
 ### 2026-11-16 — Art: the netrun plate fixture street (view-side, branch art/netrun-street-integrated)
 `tools/b_capture/netrun_plate_fixture.tscn` builds ONE street toward `golden_plates/hq_rebel_cell_decision.png` from the
 procedural kits only (comparison sheets `docs/concepts/netrun_plate_fixture/vs_plate_NN.jpg` in art-pass). View-side only:

@@ -313,3 +313,133 @@ func test_under_kind_maps_to_a_room_kit_kind() -> void:
 	for uk: String in ["basement", "subway", "utility", "plaza"]:
 		assert_true(_cfg.zr_net_under_kits.has(uk), "under_kind %s mapped" % uk)
 		assert_true(StreetRoomKit.KINDS.has(String(_cfg.zr_net_under_kits.get(uk, ""))), "under_kind %s -> a StreetRoomKit kind" % uk)
+
+
+# ---------------------------------------------------------------- RC3: the plate view on build's street run
+
+const Driver := preload("res://tests/helpers/b_flow_driver.gd")
+var _sessions: Dictionary = {}
+
+
+## A campaign `s` on its city (BCitySource) driven to the map, its first netrun launched on the first site whose street has a
+## run (as the fixture launches it): [session, run], cached.
+func _run_session(s: int) -> Array:
+	if _sessions.has(s):
+		return _sessions[s]
+	var gs := BCampaignSession.new_campaign(s, null, null, BCitySource.maker())
+	for i in 400:
+		if gs.c.screen == BCampaignState.SCREEN_MAP and not gs.c.sites.is_empty():
+			break
+		var mv: String = Driver.next_move(gs)
+		if mv == "" or not bool(gs.move(mv)["ok"]):
+			break
+	var run: Dictionary = {}
+	for site: Dictionary in gs.c.sites:
+		site["tries"] = int(site["tries"]) + 1
+		gs.c.district = {"site": site["id"], "st": 1, "name": site["name"], "seed": site["seed"], "streetNo": int(site["tries"]) - 1,
+			"boss": String(site["id"]) == BCampaignState.HQ, "reclaim": false}
+		gs.c.offer = null
+		gs.start_street(gs.c.crew[0])
+		run = gs.street_run()
+		if not run.is_empty():
+			break
+	_sessions[s] = [gs, run]
+	return _sessions[s]
+
+
+func test_game_rooms_stand_at_their_storey_and_in_their_tier_slot() -> void:
+	var n_front := 0
+	var n_under := 0
+	for s: int in SEEDS:
+		var got: Array = _run_session(s)
+		var gs: BCampaignSession = got[0]
+		var run: Dictionary = got[1]
+		assert_false(run.is_empty(), "campaign %d has a netrun on a straight run" % s)
+		if run.is_empty():
+			continue
+		var m: CityModel = CityModel.shared(_cfg, gs.c.city_seed)
+		var ground: Callable = m.ground_at
+		var rp: Dictionary = BStreetStage.run_pose(_cfg, run, Vector2(1920, 1080), ground)
+		var sec: Dictionary = rp["section"]
+		assert_almost_eq(float(sec["grade"]), BStreetStage.run_grade(run, run["center_lot"]), 0.0001, "the section stands at build's curb grade")
+		var yu: float = float(sec["grade"]) - float(sec["depth"]) * _cfg.zr_net_section_ledge_k
+		var yl: float = float(sec["grade"]) - float(sec["depth"])
+		for node in gs.c.street.nodes():
+			var rec: Dictionary = gs.room_lot(node.id)
+			if rec.is_empty():
+				continue
+			var placed: Dictionary = BStreetStage.plate_room(_cfg, m, run, rp, rec, ground)
+			var box: Dictionary = placed["box"]
+			assert_false(box.is_empty(), "room %d has a box" % node.id)
+			if int(rec.get("tier", -1)) >= 0:
+				n_under += 1
+				var slot: Dictionary = placed["slot"]
+				assert_eq(int(slot["tier"]), mini(int(rec["tier"]), 1), "the slot is the room's tier")
+				assert_almost_eq(float(box["base"]), yu if int(slot["tier"]) == 0 else yl, 0.001, "on its tier's floor")
+				assert_between(float(slot["at"]), 0.0, 1.0, "inside the section")
+				# x_along_bu: the slot's centre lies x_along_bu along the run from its first lot centre
+				var c0: Vector3 = CityIsoCamera.lot_to_world(_cfg, Vector2(run["cells"][0]) + Vector2(0.5, 0.5))
+				var door: Vector2 = box["door"]
+				var d1: Vector3 = CityIsoCamera.lot_to_world(_cfg, Vector2(run["cells"][0]) + Vector2(0.5, 0.5) + Vector2(run["dir"])) - c0
+				assert_almost_eq((door - Vector2(c0.x, c0.z)).dot(Vector2(d1.x, d1.z).normalized()), float(rec["x_along_bu"]), 0.01, "at x_along_bu")
+			elif String(rec.get("place", "")) == BStreetRun.PLACE_FRONTAGE:
+				n_front += 1
+				var low: float = INF
+				for n in CityNetrunPlate.prisms_on(m, rec["cell"]):
+					low = minf(low, float(m.prisms[n]["y0"]))
+				var want: float = low + float(int(rec["storey"])) * _cfg.zr_floor_bu + _cfg.zr_room_sill_bu
+				assert_almost_eq(float(box["base"]), want, 0.001, "room %d cut at storey %d (not ROOM_LIFT_FLOORS)" % [node.id, int(rec["storey"])])
+				assert_false(bool(box["underground"]))
+	assert_gt(n_front, 0, "frontage rooms checked")
+	assert_gt(n_under, 0, "underground rooms checked")
+
+
+func test_near_side_lots_get_flattened() -> void:
+	for s: int in SEEDS:
+		var got: Array = _run_session(s)
+		var gs: BCampaignSession = got[0]
+		var run: Dictionary = got[1]
+		if run.is_empty():
+			continue
+		var m: CityModel = CityModel.shared(_cfg, gs.c.city_seed)
+		var cells: Array = (run["near_side"] as Dictionary)["cells"]
+		var near: Dictionary = BStreetStage.near_keys(m.prisms, cells)
+		var rp: Dictionary = BStreetStage.run_pose(_cfg, run, Vector2(1920, 1080), m.ground_at)
+		var flat: Dictionary = BStreetStage.foreground_keys(_cfg, rp, m.prisms, _cfg.zr_net_flat_margin_lots, true)
+		flat.merge(near)
+		var fronts: Dictionary = {}
+		for f: Dictionary in run["frontage"]:
+			if int(f["prism_key"]) >= 0:
+				fronts[int(f["prism_key"])] = true
+		for n in m.prisms.size():
+			var pr: Dictionary = m.prisms[n]
+			if bool(pr.get("hq", false)):
+				continue
+			var on_near := false
+			for c: Rect2i in cells:
+				if (pr["cell"] as Rect2i).intersects(c):
+					on_near = true
+			assert_eq(near.has(n), on_near, "prism %d flattened exactly when it stands on a near-side cell" % n)
+			if on_near:
+				assert_true(flat.has(n), "the view's flatten holds every near-side prism")
+			if fronts.has(int(pr["key"])):
+				assert_false(near.has(n), "never a frontage building")
+		assert_eq(BStreetStage.near_keys(m.prisms, []), {}, "no near side, nothing flattened")
+
+
+func test_the_plate_pose_sits_on_the_center_lot_facing_the_frontage() -> void:
+	var got: Array = _run_session(SEEDS[0])
+	var run: Dictionary = got[1]
+	if run.is_empty():
+		fail_test("no run")
+		return
+	var rp: Dictionary = BStreetStage.run_pose(_cfg, run, Vector2(1920, 1080))
+	var dir: Vector2i = run["dir"]
+	var look := Vector2(Vector2i(-dir.y, dir.x) * int(run["frontage_side"]))
+	assert_eq(rp["look"], look)
+	assert_eq(rp["mid"], Vector2(run["center_lot"]) + Vector2(0.5, 0.5))
+	var cam: CityIsoCamera = rp["cam"]
+	var f: Vector3 = cam.forward()
+	var lw: Vector3 = CityIsoCamera.lot_to_world(_cfg, look) - CityIsoCamera.lot_to_world(_cfg, Vector2.ZERO)
+	assert_gt(Vector2(f.x, f.z).normalized().dot(Vector2(lw.x, lw.z).normalized()), 0.99, "square on to the frontage")
+	assert_eq(BStreetStage.run_pose(_cfg, {}, Vector2(1920, 1080)), {}, "no run, no pose")
