@@ -1,17 +1,24 @@
 extends BView
 ## Campaign map (S8a, placeholder overlays on art's 3D city): the site grid (chains by tier, our HQ left, the Corp
 ## HQ right) with states, claims and the operatives stationed there; the crew list (pick a runner); Heat with its
-## raid marks and HQ integrity; launch, restation, advance, recruit and the map shop. Intents: `site:ID@OP`,
-## `station:OP@SITE:cr`, `advance:yes|no`, `recruit:CLASS`, `shop:heat|net|hq`. Art seam: `SiteLayer` (the overlay
-## drawn over `CityBackdrop`).
+## raid marks and HQ integrity; launch, restation, the advance stickers, the doors and the map shop. Intents:
+## `site:ID@OP`, `station:OP@SITE:cr`, `advance:yes|no`, `shop:heat|net|hq`. Art seam: `SiteLayer` (the overlay
+## drawn over `CityBackdrop`), `AdvanceLayer` (the STAY / GO stickers).
 ## RC1b city mode (designer 2026-11-16, "Real city lots"): `CityBackdrop` is the campaign's own 3D city (a CityView3D,
 ## its picture `CityBackdropPicture`) under an iso camera fitted to every station; each site is drawn on its real
 ## building (`g.city.site_place(id)`: the footprint outlined, the label box beside it), the links between stations as
 ## the real street walks between their doors, and while a raid is called (`rctx.route`) its whole route
 ## (`g.city.route_polyline(path)`) as a line on the city. Golden mode (no city): the site grid as a diagram.
 
-## The player asked for the HQ workshop / recruit (BGame opens it over the map; not a move).
+## SC1 (B-107): the doors of the map page (CREW / MARKET / DEFENSE) open the HQ screens over the map; recruit, the city
+## armory, the city merges and talents live on those screens (BRecruitScreen, BWeaponsScreen, BTalentsScreen), the HQ
+## upgrades behind DEFENSE (BHqScreen). After a won netrun the advance choice is two stickers on the map: STAY over the
+## operative's station, GO over the site just taken (keys S / G); GO alone is left out when the rules would refuse it.
+
+## The player asked for the HQ upgrades (the DEFENSE door; BGame opens BHqScreen over the map; not a move).
 signal hq_requested
+## The player asked for an HQ workshop screen (BWorkshopScreen.TAB_*; the CREW / MARKET doors).
+signal workshop_requested(tab: String)
 
 const LEFT_W := 300.0
 const CELL := Vector2(150, 74)
@@ -23,6 +30,8 @@ const CITY_PAD := 24.0
 const LABEL_LIFT := 34.0
 ## Size of the view before it has one (the body under the top bar at 1280 x 720).
 const REF_SIZE := Vector2(1280, 680)
+## SC1: the STAY / GO stickers read as the plate's big stickers (the kit sticker scaled up).
+const ADVANCE_SCALE := 1.6
 
 ## The operative picked in the crew list (a view selection, not game state).
 var sel_op: int = -1
@@ -122,11 +131,7 @@ func _rebuild() -> void:
 	v.position = Vector2(12, 8)
 	v.custom_minimum_size = Vector2(LEFT_W - 24, 0)
 	add_child(v)
-	var hq := Button.new()
-	hq.name = "OpenHq"
-	hq.text = tr("HQ WORKSHOP")
-	hq.pressed.connect(func() -> void: hq_requested.emit())
-	v.add_child(hq)
+	_doors(v)
 	v.add_child(make_label(tr("CREW"), UiTheme.font_px(UiTheme.LABEL), PUNK))
 	for o in c.crew:
 		var b := Button.new()
@@ -143,26 +148,12 @@ func _rebuild() -> void:
 	v.add_child(make_label(tr("Click a site to launch the picked operative; right-click to restation."), UiTheme.font_px(UiTheme.CAPTION), DIM))
 	_restation(v)
 	_heat_bar(v)
-	if not c.adv.is_empty():
-		var o: BOperativeState = c.op(int(c.adv["op"]))
-		v.add_child(make_label(tr("%s took %s. Advance into it?") % [o.cs if o != null else "?", c.adv["site"]], UiTheme.font_px(UiTheme.BASE_SIZE), PENCIL_YELLOW))
-		var row := HBoxContainer.new()
-		v.add_child(row)
-		row.add_child(make_move_button(tr("ADVANCE"), "advance:yes"))
-		row.add_child(make_move_button(tr("STAY"), "advance:no"))
-	if c.rcand_on and c.crew.size() < gs.cr.op_classes.size():
-		v.add_child(make_label(tr("RECRUIT  (%d credits)") % gs.recruit_cost(), 15, TEAL))
-		for o in c.rcand:
-			var why: String = "" if c.credits >= gs.recruit_cost() else BWords.why({"why": "not_enough_credits",
-				"need": gs.recruit_cost(), "have": c.credits})
-			v.add_child(make_move_button("%s  %s" % [o.cs, o.cls.to_upper()], "recruit:" + o.cls, why))
 	v.add_child(make_label(tr("SAFEHOUSE"), UiTheme.font_px(UiTheme.BASE_SIZE), TEAL))
 	for pair in [["heat", tr("DEFLECT HEAT (Heat -%d)") % gs.K.lv("shopHeatDown"), "shopHeat"],
 			["net", tr("RESTORE SAFETY NET"), "shopNet"], ["hq", tr("REPAIR HQ"), "shopHqCost"]]:
 		var w: Dictionary = gs.shop_why(String(pair[0]), "")
 		var label: String = tr("%s   %d credits") % [String(pair[1]), gs.K.lv(String(pair[2]))]
 		v.add_child(make_move_button(label, "shop:" + String(pair[0]), "" if w.is_empty() else BWords.why(w)))
-	_armory(v)
 	_sites = Control.new()
 	_sites.name = "SiteLayer"
 	_sites.position = Vector2(LEFT_W + 20, 20)
@@ -175,6 +166,7 @@ func _rebuild() -> void:
 	_info.name = "SiteInfo"
 	_info.position = Vector2(LEFT_W + 20, 600)
 	add_child(_info)
+	_advance_stickers()
 	_place()
 	_show_info()
 
@@ -213,77 +205,127 @@ func _restation(v: VBoxContainer) -> void:
 	v.add_child(row)
 
 
-## v44 city armory (SY4d, minimum view): per station the weapon offers (into the picked operative's locker when it
-## is stationed there, else the station's first operative) and the device offers (into the station's stock), each a
-## move button `arm:w:ST:I@OP` / `arm:d:ST:I` with its refusal in words; the lockers and the stock in one line.
-func _armory(v: VBoxContainer) -> void:
+## SC1: the map page's doors (B-107 frame): CREW opens Recruit (Talents is its sibling tab), MARKET opens Weapons (the
+## STASH and the city armories, the roster, merges), DEFENSE the HQ upgrades (`OpenHq`).
+func _doors(v: VBoxContainer) -> void:
 	var c: BCampaignState = gs.c
-	var A: BCampaignArmory = gs.armory
-	if not c.adv.is_empty():
-		return
-	for S in A.stations():
-		var st: String = S["id"]
-		var ops: Array = S["ops"]
-		var op: BOperativeState = ops[0]
-		for o in ops:
-			if (o as BOperativeState).id == sel_op:
-				op = o
-		v.add_child(make_label(tr("ARMORY %s  (for %s; offers stay until the next raid is over)") % [st, op.cs], UiTheme.font_px(UiTheme.BASE_SIZE), TEAL))
-		var of: Dictionary = A.offers(st)
-		for i in (of["w"] as Array).size():
-			if of["w"][i] == null:
-				continue
-			var mv: String = "arm:w:%s:%d@%d" % [st, i, op.id]
-			var w: Dictionary = A.why(BCampaignArmory.KIND_W, st, i, op.id)
-			var wres: Resource = gs.RK.weapons.get(String(of["w"][i]))
-			var wn: String = TextDb.t(wres, "display_name") if wres != null else String(of["w"][i])
-			v.add_child(make_move_button(tr("%s   %d credits") % [wn, int(of["wp"][i])], mv, "" if w.is_empty() else BWords.why(w)))
-			# v46 buy-and-merge (page "+MERGE"): shown only when legal, as the page does
-			if gs.merge.on() and A.why(BCampaignArmory.KIND_W, st, i, op.id, true).is_empty():
-				v.add_child(make_move_button(tr("%s   %d credits  +MERGE") % [wn, int(of["wp"][i])], mv + ":m", ""))
-		_merges(v, op)
-		for i in (of["d"] as Array).size():
-			var mv: String = "arm:d:%s:%d" % [st, i]
-			var w: Dictionary = A.why(BCampaignArmory.KIND_D, st, i, -1)
-			var dres: Resource = gs.RK.devices.get(String(of["d"][i]))
-			var dn: String = TextDb.t(dres, "display_name") if dres != null else String(of["d"][i])
-			v.add_child(make_move_button(tr("%s   %d credits  (stock)") % [dn, int(of["dp"][i])], mv, "" if w.is_empty() else BWords.why(w)))
-		var stock: Array = []
-		for k in A.stock_of(st):
-			var dres: Resource = gs.RK.devices.get(String(k))
-			stock.append(TextDb.t(dres, "display_name") if dres != null else String(k))
-		var lk: Array = []
-		for o in ops:
-			lk.append(tr("%s %d spare") % [(o as BOperativeState).cs, BCampaignArmory.spares(o)])
-		v.add_child(make_label(tr("locker %s · stock %s (%d/%d)") % [", ".join(lk), ", ".join(stock) if not stock.is_empty() else tr("none"),
-			stock.size(), gs.K.lv("siteStockMax")], UiTheme.font_px(UiTheme.CAPTION), DIM))
+	var row := HBoxContainer.new()
+	row.name = "Doors"
+	row.add_theme_constant_override("separation", 4)
+	v.add_child(row)
+	var raid_on: bool = not c.rctx.is_empty()
+	for d in [["DoorCrew", tr("CREW\n%d / %d") % [c.crew.size(), gs.K.lv("crewPlaces")], BWorkshopScreen.TAB_RECRUIT],
+			["DoorMarket", tr("MARKET\n%d CR") % c.credits, BWorkshopScreen.TAB_WEAPONS],
+			["OpenHq", tr("DEFENSE\nRAID PENDING") if raid_on else tr("DEFENSE\nHQ %d / %d") % [c.hq_hp, c.hq_max], ""]]:
+		var b := Button.new()
+		b.name = String(d[0])
+		b.text = String(d[1])
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
+		var t: String = d[2]
+		if t == "":
+			b.add_theme_color_override("font_color", PENCIL_RED)
+			b.pressed.connect(func() -> void: hq_requested.emit())
+		else:
+			b.pressed.connect(func() -> void: workshop_requested.emit(t))
+		row.add_child(b)
+	# a waiting talent pick is said on the map (picks are taken at a raid's aftermath, the Talents screen shows them)
+	for o in c.crew:
+		if not o.offers.is_empty():
+			v.add_child(make_label(tr("%s has a talent pick waiting.") % o.cs, UiTheme.font_px(UiTheme.CAPTION), PENCIL_YELLOW))
 
 
-## v46 city merges (SY6, minimum view; page mgb): one MERGE button per weapon and star the operative holds (locker
-## entries, then starters), with its refusal in words when it cannot merge.
-func _merges(v: VBoxContainer, op: BOperativeState) -> void:
-	if not gs.merge.on():
+## The advance choice after a won netrun (`c.adv`): the GO move is legal when the site just taken is still claimed and
+## has a free station place (the rules' advance_move checks; preview == result in test_sc1_advance_stickers).
+func go_why() -> Dictionary:
+	var c: BCampaignState = gs.c
+	if c.adv.is_empty():
+		return {"ok": false, "why": BCampaignSession.WHY_NO_ADVANCE}
+	if c.op(int(c.adv["op"])) == null:
+		return {"ok": false, "why": BCampaignSession.WHY_NO_OP}
+	var s: Dictionary = c.site(String(c.adv["site"]))
+	if s.is_empty() or String(s["state"]) != "claimed" or gs.occupants(String(s["id"])).size() >= gs.K.lv("stationCap"):
+		return {"ok": false, "why": BCampaignSession.WHY_STATION, "rule": "full"}
+	return {}
+
+
+## STAY over the operative's station (our HQ's box when stationed home), GO over the site just taken, a dispatch line,
+## the key chip. Positioned by `_place_advance` once the sites are laid out.
+func _advance_stickers() -> void:
+	var c: BCampaignState = gs.c
+	if c.adv.is_empty():
 		return
-	var seen: Array[String] = []
-	for e in op.keep:
-		if e.get(BCampaignRaid.F_LK) != null and int(e[BCampaignRaid.F_LK]) != 0:
-			var key: String = "%s:%d" % [e["k"], int(e["st"])]
-			if not seen.has(key):
-				seen.append(key)
-	var sst: Array = op.sst if op.sst is Array else []
-	for j in op.starters.size():
-		var st0: int = int(sst[j]) if j < sst.size() and sst[j] != null and int(sst[j]) != 0 else 1
-		var key2: String = "%s:%d" % [op.starters[j], st0]
-		if not seen.has(key2):
-			seen.append(key2)
-	for key in seen:
-		var k: String = key.get_slice(":", 0)
-		var st: int = int(key.get_slice(":", 1))
-		var w: Dictionary = gs.merge.why(op.id, k, st)
-		var wres: Resource = gs.RK.weapons.get(k)
-		var wn: String = TextDb.t(wres, "display_name") if wres != null else k
-		v.add_child(make_move_button(tr("MERGE %s %s%s") % [op.cs, wn, RaidActs._stars(st)], "lmerge:%d:%s:%d" % [op.id, k, st],
-			"" if w.is_empty() else BWords.why(w)))
+	var o: BOperativeState = c.op(int(c.adv["op"]))
+	var site: Dictionary = c.site(String(c.adv["site"]))
+	var from_id: String = c.station_of(o.id) if o != null else BCampaignState.HQ
+	var from_name: String = tr("our HQ") if from_id == BCampaignState.HQ else String(c.site(from_id).get("name", from_id))
+	var to_name: String = String(site.get("name", c.adv["site"]))
+	var layer := Control.new()
+	layer.name = "AdvanceLayer"
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(layer)
+	var stay := StickerButton.new(tr("STAY"), Palette.PAPER, 0.04)
+	stay.scale = Vector2.ONE * ADVANCE_SCALE
+	stay.name = "Move_advance_no"
+	stay.set_meta("move", "advance:no")
+	stay.set_meta("at", from_id)
+	stay.tooltip_text = tr("hold %s") % from_name
+	stay.pressed.connect(func() -> void: intent.emit("advance:no"))
+	layer.add_child(stay)
+	var gw: Dictionary = go_why()
+	if gw.is_empty():
+		var go := StickerButton.new(tr("GO"), Palette.CELL_ACID, -0.05)
+		go.scale = Vector2.ONE * ADVANCE_SCALE
+		go.name = "Move_advance_yes"
+		go.set_meta("move", "advance:yes")
+		go.set_meta("at", String(c.adv["site"]))
+		go.tooltip_text = tr("move up to %s") % to_name
+		go.pressed.connect(func() -> void: intent.emit("advance:yes"))
+		layer.add_child(go)
+	var line: String = tr("DISPATCH // %s is ours. Move %s up, or hold %s?") % [to_name, o.cs if o != null else "?", from_name]
+	if not gw.is_empty():
+		line = tr("DISPATCH // %s is ours. %s holds %s: %s") % [to_name, o.cs if o != null else "?", from_name, BWords.why(gw)]
+	var disp := make_label(line, UiTheme.font_px(UiTheme.BASE_SIZE), PENCIL_YELLOW)
+	disp.name = "Dispatch"
+	layer.add_child(disp)
+	var keys := make_label(tr("G  go   .   S  stay") if gw.is_empty() else tr("S  stay"), UiTheme.font_px(UiTheme.CAPTION), TEAL)
+	keys.name = "AdvanceKeys"
+	layer.add_child(keys)
+
+
+## Puts STAY / GO over their sites' boxes (SiteLayer px + its offset), the dispatch line and the key chip at the foot.
+func _place_advance() -> void:
+	var layer: Control = get_node_or_null("AdvanceLayer")
+	if layer == null or _sites == null:
+		return
+	for n in ["Move_advance_no", "Move_advance_yes"]:
+		var s: StickerButton = layer.get_node_or_null(n)
+		if s == null:
+			continue
+		var id: String = String(s.get_meta("at"))
+		var r: Rect2 = _rects.get("_home" if id == BCampaignState.HQ else id, Rect2())
+		if not r.has_area():
+			r = Rect2(Vector2(40, 40), Vector2.ZERO)
+		s.position = _sites.position + Vector2(r.get_center().x - s.size.x * ADVANCE_SCALE * 0.5, r.position.y - s.size.y * ADVANCE_SCALE - 8.0)
+	var disp: Label = layer.get_node_or_null("Dispatch")
+	if disp != null:
+		disp.position = Vector2(LEFT_W + 20.0, _vs().y - 30.0)
+	var keys: Label = layer.get_node_or_null("AdvanceKeys")
+	if keys != null:
+		keys.position = Vector2(_vs().x - 160.0, _vs().y - 28.0)
+
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	var k := e as InputEventKey
+	if k == null or not k.pressed or k.echo or gs == null or gs.c.adv.is_empty():
+		return
+	if k.keycode == KEY_G and go_why().is_empty():
+		intent.emit("advance:yes")
+		accept_event()
+	elif k.keycode == KEY_S:
+		intent.emit("advance:no")
+		accept_event()
 
 
 func _heat_bar(v: VBoxContainer) -> void:
@@ -318,6 +360,7 @@ func _place() -> void:
 		if _tex != null:
 			_tex.visible = false
 		_layout_sites()
+	_place_advance()
 	_sites.queue_redraw()
 
 

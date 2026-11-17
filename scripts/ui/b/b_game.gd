@@ -29,6 +29,12 @@ const TITLE_VIEW := preload("res://scripts/ui/b/b_title_view.gd")
 const HQ_SCENE := preload("res://scenes/b/b_hq.tscn")
 const END_SCENE := preload("res://scenes/b/b_end.tscn")
 const MENU_SCENE := preload("res://scenes/b/b_menu.tscn")
+## SC1: the HQ workshop screens by tab (BWorkshopScreen.TABS).
+const WORKSHOP: Dictionary = {
+	"recruit": preload("res://scripts/ui/b_hq/b_recruit_screen.gd"),
+	"weapons": preload("res://scripts/ui/b_hq/b_weapons_screen.gd"),
+	"talents": preload("res://scripts/ui/b_hq/b_talents_screen.gd"),
+}
 
 ## S8b mount point: screen id -> PackedScene of a standalone screen built in parallel (HQ workshop / recruit, end and
 ## dossier, the save / load menu). Contract: `setup(session)` plus the signals `intent(move)`, `closed()`,
@@ -292,6 +298,33 @@ func open_hq() -> void:
 	hq.connect("closed", _close_overlay)
 
 
+## SC1: opens one of the three HQ workshop screens (BWorkshopScreen.TAB_RECRUIT / TAB_WEAPONS / TAB_TALENTS) over the
+## shown screen (the map: its CREW / MARKET doors). Its moves go through the session and come back to it as
+## `show_result`; a sibling tab opens that screen, the DEFENSE door the HQ upgrades (`open_hq`), ESC closes; a move that
+## leaves the screen (a raid called, say) closes it.
+func open_workshop(tab: String) -> void:
+	if gs == null:
+		return
+	_close_overlay()
+	var sc: Script = WORKSHOP.get(tab, WORKSHOP[BWorkshopScreen.TAB_RECRUIT])
+	var ws: BWorkshopScreen = sc.new()
+	ws.name = "WorkshopOverlay"
+	_open_overlay(ws)
+	ws.setup(gs)
+	ws.intent.connect(func(m: String) -> void:
+		var s0: String = gs.c.screen
+		var r: Dictionary = apply_intent(m)
+		if overlay != ws:
+			return
+		if gs.c.screen != s0:
+			_close_overlay()
+		else:
+			ws.show_result(m, r))
+	ws.closed.connect(_close_overlay)
+	ws.tab_requested.connect(open_workshop)
+	ws.defense_requested.connect(open_hq)
+
+
 ## Opens the menu (S8b `BMenuScreen`: new / restart / save / load / resume / quit) over the shown screen.
 func open_menu() -> void:
 	_close_overlay()
@@ -349,5 +382,7 @@ func _set_view(sc: Script) -> void:
 			view.connect("refused", show_refusal)
 		if view.has_signal("hq_requested"):
 			view.connect("hq_requested", open_hq)
+		if view.has_signal("workshop_requested"):
+			view.connect("workshop_requested", open_workshop)
 		if view.has_signal("restart_requested"):
 			view.connect("restart_requested", restart)

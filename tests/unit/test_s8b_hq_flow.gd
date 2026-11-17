@@ -91,28 +91,6 @@ func test_order_then_a_second_order_is_refused() -> void:
 	assert_true(screen.note.contains("waiting"), "the second order says why: %s" % screen.note)
 
 
-func test_recruit_joins_the_crew_or_says_why() -> void:
-	var g := _map_session(4)
-	_mount(g)
-	assert_true(g.c.rcand_on and not g.c.rcand.is_empty(), "a fresh campaign offers recruits")
-	var cls: String = g.c.rcand[0].cls
-	var n0: int = g.c.crew.size()
-	g.c.credits = 0
-	screen.refresh()
-	if g.recruit_cost() > 0:
-		var r: Dictionary = _press("recruit:" + cls)
-		assert_false(bool(r["ok"]), "no credits, no recruit")
-		assert_true(screen.note.contains("credits"), "the refusal says credits: %s" % screen.note)
-		g.c.credits = 9999
-		screen.refresh()
-	else:
-		gut.p("the recruit is free while the crew is short (recruitFreeShort)")
-	var r2: Dictionary = _press("recruit:" + cls)
-	assert_true(bool(r2["ok"]), "the recruit joins: %s" % str(r2))
-	assert_eq(g.c.crew.size(), n0 + 1, "one more operative")
-	assert_false(screen.note_refused)
-
-
 func test_a_talent_is_picked_at_the_aftermath() -> void:
 	var file := "01_seed2_won.json"
 	var raids: Array = Golden.raids_of(file)
@@ -152,7 +130,7 @@ func test_back_closes_and_the_layout_fits_at_text_1() -> void:
 	for sc in screen._body.get_children():
 		cols += 1
 		assert_true(view.encloses((sc as Control).get_global_rect()), "a column inside the screen: %s" % str((sc as Control).get_global_rect()))
-	assert_eq(cols, 3, "workshop, crew, recruit")
+	assert_eq(cols, 2, "workshop, crew (SC1: recruit has its own screen, test_sc1_hq_screens)")
 	assert_true(screen.integrity_art.hp == gs.c.hq_hp and screen.integrity_art.hp_max == gs.c.hq_max, "HQ integrity on the place")
 	(screen.buttons["close"] as Button).pressed.emit()
 	assert_signal_emitted(screen, "closed")

@@ -34,6 +34,25 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B SC1: the HQ workshop as three screens (Recruit, Weapons + roster, Talents + dossier) and STAY / GO stickers (B-107 plates)
+1. **Screens:** `BRecruitScreen`, `BWeaponsScreen`, `BTalentsScreen` (scripts/ui/b_hq/, frame `BWorkshopScreen`, look tokens
+   `BHqLook`) are overlays on the city map (blurred and dimmed by GlassScrim), opened by the map's doors: CREW -> Recruit
+   (Talents is its sibling tab), MARKET -> Weapons, DEFENSE -> the HQ upgrades (BHqScreen, unchanged but for its recruit
+   column, which moved to the Recruit screen). The map's own recruit / armory / merge buttons left the map. US English:
+   the plates' "DEFENCE" door reads **DEFENSE** (designer 2026-10-13, US spelling).
+2. **Moves wired (no new rule):** `recruit:CLASS`, `arm:w:ST:I@OP` and `:m` (BUY + MERGE, shown only when legal),
+   `arm:d:ST:I`, `lmerge:OP:KEY:STAR` (a chip per merge legal now), `ws:slot:OP` (the plate's +SLOT: the workshop's weapon
+   slot), `talent:OP@I` (live at a raid's aftermath; on the map TAKE greys with "Talent picks are taken at a raid's
+   aftermath."), `advance:yes|no` (GO / STAY stickers over the site taken and the operative's station; keys G / S).
+   Every refusal in BWords' words before and after the press (preview == result, test_sc1_hq_screens).
+3. **STASH:** the HQ station's shop between raids (its weapon offers and its device stock) is **STASH**; claimed sites
+   keep "ARMORY <site>" (NAME_MAP row).
+4. **Left out (no rule; designer questions):** dragging a weapon between an operative's slots and its locker (there is no
+   equip / unequip move: a bought weapon is equipped when a slot is free, else a spare); the family filter chips (a
+   station sells 3 weapons and 2 devices); the RARE "needs N cr" lock badge (no lock rule on a city armory offer: an offer the credits do not cover is drawn
+   with a red pencil "needs N cr"); GO's
+   "no choice possible" state draws STAY alone with the reason on the dispatch line.
+
 ### 2026-11-16 — Campaign B: designer evening answers (netrun end, names, tall buildings, art's questions)
 1. **Netrun end:** "End at or adjacent to the site. Can we achieve 100%?" Every netrun's last room is the site's own
    building or one next to it (RC4 builds and measures it).
