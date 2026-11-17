@@ -4,7 +4,8 @@ extends RefCounted
 ## for art's raid look"): `WorkOrder` (RaidWorkOrderLook: the folded order, unfolded while Tab is held), `RaidStrip`
 ## (RaidStripLook: pictograms and numbers), `CrewPanel` (RaidCrewLook: the full roster), `RaidBoard` (RaidBoardLook:
 ## beacons, v4 units, chain pills) and `FactsPanel` (RaidFactsLook: the after-action report on corp paper). The
-## Cell's pencil (kill crosses, damage, roster ticks, tallies and sites, the report's marks) is one PencilSet on one
+## Cell's pencil (kill crosses, damage, roster ticks, tallies and sites, salvage kept, the city's retake notes and
+## falls-back arrows, the report's marks) is one PencilSet on one
 ## layer that stays in the tree across rebuilds and is laid at most once a frame (`flush`; the fight view's lesson).
 ## Placement (slots, sockets, the held piece's marks, the hold / LIFT controls) stays the board's and the view's.
 ## The view calls down: `dress` after each rebuild, `place` after layout, `mark_dirty` when the tick changes,
@@ -15,6 +16,7 @@ const PENCIL_NAME := "RaidPencil"
 const SEED_KILL := 31
 const SEED_TICK := 37
 const SEED_REPORT := 41
+const SEED_FALLS := 43
 ## The pencil heart: points round its outline and the classic heart curve's half width (its units).
 const HEART_POINTS := 20
 const HEART_UNITS := 16.0
@@ -381,6 +383,8 @@ func lay_pencil() -> void:
 		_lay_playback()
 	if crew_look != null and is_instance_valid(crew_look) and crew_look.is_inside_tree():
 		_lay_roster()
+	if stop_layer != null and is_instance_valid(stop_layer) and stop_layer.is_inside_tree():
+		_lay_stops()
 	if facts_look != null and is_instance_valid(facts_look) and facts_look.is_inside_tree():
 		_lay_report()
 	pen.end()
@@ -436,6 +440,24 @@ func _lay_roster() -> void:
 			pen.stroke("tick_%s" % cs, [_tick(foot)], GreasePencilMark.Ink.PLAN, PencilSet.AUTO, 0.0, false, SEED_TICK + i)
 		elif String(e["state"]) == RaidLookMarks.AWAY and String(e["site"]) != "":
 			pen.word("site_%s" % cs, String(e["site"]), foot, look.pencil_step, GreasePencilMark.Ink.THREAT)
+	var sw: String = crew_look.salvage_word()
+	if sw != "":
+		pen.word("salvage", sw, _at(crew_look, crew_look.salvage_word_at()), look.salvage_px, GreasePencilMark.Ink.PLAN)
+
+
+## The pencil on the raid city (A-159 a): each falls-back arrow (our plan ink: the crew's own move) and the notes
+## beside it and beside each lost site ("retake: tier easier", the Cell's plan for the next raid).
+func _lay_stops() -> void:
+	for i in stop_layer.falls.size():
+		var strokes: Array[PackedVector2Array] = []
+		for pts in stop_layer.falls_back_strokes(stop_layer.falls[i]):
+			var q := PackedVector2Array()
+			for p in pts:
+				q.append(_at(stop_layer, p))
+			strokes.append(q)
+		pen.stroke("falls_arrow_%d" % i, strokes, GreasePencilMark.Ink.PLAN, PencilSet.AUTO, 0.0, false, SEED_FALLS + i)
+	for w in stop_layer.pencil_words():
+		pen.word("city_%s" % String(w["key"]), String(w["text"]), _at(stop_layer, w["c"]), look.map_pencil_px, GreasePencilMark.Ink.PLAN)
 
 
 ## The round the strip shows: the round played back during playback, else the round being planned.

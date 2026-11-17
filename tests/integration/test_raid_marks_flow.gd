@@ -4,7 +4,8 @@ extends GutTest
 ## raid (held at A2, the route called off), each moment loaded from a save the golden replay wrote (the game's own
 ## moves), as test_sc2_raid_moments. The marks follow the stops (ring kinds per state, the route's legs, the
 ## falls-back arrow), the crew chips follow the rules' roster and the aftermath's crewStats, and build's seams
-## (`stop_screen_pos`, `crew_rect`) answer sane values.
+## (`stop_screen_pos`, `crew_rect`) answer sane values. The pencil among them (the falls-back arrow and its words,
+## "retake: tier easier", "salvage kept") is the kit's wax on the skin's pencil layer (test_b1b_wax_pencil).
 
 const SCENE := "res://scenes/b/b_game.tscn"
 const Golden := preload("res://tests/unit/test_campaign_golden.gd")
@@ -126,6 +127,15 @@ func test_e_the_hq_stop_and_the_falls_back_arrow() -> void:
 	assert_eq(String(falls[0]["cs"]), "Ursa")
 	assert_true(Vector2(falls[0]["from"]).is_equal_approx(_skin().stop_screen_pos(1)) and Vector2(falls[0]["to"]).is_equal_approx(_skin().stop_screen_pos(2)),
 		"from the fallen stop to our HQ")
+	_skin().lay_pencil()
+	var arrow: GreasePencilMark = _skin().pen.mark("falls_arrow_0")
+	assert_not_null(arrow, "the falls-back arrow is a wax mark")
+	if arrow != null:
+		assert_eq(arrow.wax_lines().size(), 2, "its shaft and its head")
+	var word: GreasePencilWord = _skin().pen.word_of("city_falls_0")
+	assert_not_null(word, "\"Ursa falls back\" is a wax word")
+	if word != null:
+		assert_eq(word.text, tr("%s falls back") % "Ursa")
 	_anchors_on_board(v)
 
 
@@ -137,6 +147,15 @@ func test_f_lost_marks_the_sites_taken_and_the_crew_states() -> void:
 	var cl: RaidCrewLook = _skin().crew_look
 	assert_eq(cl.levels, {OZZY: 1, NYX: 1}, "LEVEL UP for crewStats up > 0 only")
 	assert_gt(cl.salvage.size(), 0, "salvage kept")
+	_skin().lay_pencil()
+	var sw: GreasePencilWord = _skin().pen.word_of("salvage")
+	assert_not_null(sw, "\"salvage kept\" is a wax word")
+	if sw != null:
+		assert_eq(sw.text, tr("salvage kept"))
+	var words: Array[Dictionary] = _skin().stop_layer.pencil_words()
+	for w in words:
+		var laid: GreasePencilWord = _skin().pen.word_of("city_%s" % String(w["key"]))
+		assert_true(laid != null and laid.text == tr("retake: tier easier"), "each lost site's retake note is a wax word (%s)" % w["key"])
 	_crew_rects(v)
 
 

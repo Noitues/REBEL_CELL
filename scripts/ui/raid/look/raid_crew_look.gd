@@ -4,7 +4,8 @@ extends Control
 ## colour and die-cut, two per row: callsign, class glyph and level pips (no role or level words); each held weapon
 ## as a dark slanted gear tag with its glyph (or its abbreviation where the set has no glyph) and its stars. An
 ## operative away from this raid is grey vinyl. The pencil under a sticker (a tick for a placed operative, the kill
-## tally, an away one's site in red) is laid by the skin on the screen's one pencil layer at `foot_of`. Sits at the
+## tally, an away one's site in red, "salvage kept" at `salvage_word_at`) is laid by the skin on the screen's one pencil
+## layer at `foot_of` (the kit's wax, test_b1b_wax_pencil). Sits at the
 ## top of the `CrewPanel` seam; the placement controls under it stay build's. View only.
 
 ## A pressed gear tag (S8e hold seam, A-135 gap 3): the weapon's piece id ("w:ID"); the view holds it, as `Hold_`.
@@ -170,18 +171,26 @@ func _result_chips(i: int) -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## "salvage kept" under the roster: the first kept weapon's gear tag and the lime pencil.
+## "salvage kept" under the roster: the first kept weapon's gear tag (the pencil beside it is the skin's).
 func _salvage() -> void:
 	if salvage.is_empty() or roster.is_empty():
 		return
-	var y: float = custom_minimum_size.y - look.salvage_h * 0.5
-	var tag_c := Vector2(look.gear_size.x * 0.5 + look.sticker_gap.x, y)
-	_tag(tag_c, salvage[0], 1.0)
-	var f: Font = Palette.pencil()
-	var word: String = tr("salvage kept")
-	var at := Vector2(tag_c.x + look.gear_size.x * 0.5 + look.sticker_gap.x, y + f.get_ascent(look.salvage_px) * 0.35)
-	draw_string_outline(f, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.salvage_px, int(deface.keyline_px * 2.0), Palette.PENCIL_SHADOW)
-	draw_string(f, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.salvage_px, look.salvage_ink)
+	_tag(_salvage_tag_centre(), salvage[0], 1.0)
+
+
+func _salvage_tag_centre() -> Vector2:
+	return Vector2(look.gear_size.x * 0.5 + look.sticker_gap.x, custom_minimum_size.y - look.salvage_h * 0.5)
+
+
+## The words "salvage kept" beside the kept weapon's tag ("" = no salvage shown).
+func salvage_word() -> String:
+	return tr("salvage kept") if not salvage.is_empty() and not roster.is_empty() else ""
+
+
+## The centre of the pencil "salvage kept" beside the kept weapon's tag (local px), for the skin's pencil layer.
+func salvage_word_at() -> Vector2:
+	var tag_c: Vector2 = _salvage_tag_centre()
+	return Vector2(tag_c.x + look.gear_size.x * 0.5 + look.sticker_gap.x + PencilSet.word_size(salvage_word(), look.salvage_px).x * 0.5, tag_c.y)
 
 
 ## A die-cut chip: `fill` with an ink edge, `word` in Anton `px` and `ink`, centred in `r`.
