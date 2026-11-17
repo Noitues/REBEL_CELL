@@ -57,6 +57,30 @@ static func room_box(cfg: CityConfig, rec: Dictionary, ground_y: float, foot: Pa
 		"door": mid, "base": y0, "top": y0 + h, "underground": false}
 
 
+## RC3 (build's street run: a frontage room stands at its `storey`, always under its building's floors): record `rec` with the
+## box of its room cut at storey `storey` of its building (`prisms`: the CityModel prism records standing on its cell): the
+## floor `storey` x zr_floor_bu over the building's base (its lowest prism's y0), in the wall of the prism that holds that
+## floor (a setback tower's upper prism), else the lowest prism's. Never moved or clamped (the rules guarantee storey < floors).
+static func storey_box(cfg: CityConfig, rec: Dictionary, ground_y: float, prisms: Array[Dictionary], storey: int) -> Dictionary:
+	if rec.is_empty():
+		return rec
+	var r: Dictionary = rec.duplicate()
+	r["underground"] = false
+	if prisms.is_empty():
+		return with_box(cfg, r, ground_y)
+	var low: Dictionary = prisms[0]
+	for pr: Dictionary in prisms:
+		if float(pr["y0"]) < float(low["y0"]) - 0.001:
+			low = pr
+	var y: float = float(low["y0"]) + float(storey) * cfg.zr_floor_bu
+	var h: float = cfg.zr_room_floors * cfg.zr_floor_bu
+	var foot: PackedVector2Array = low["poly"]
+	for pr: Dictionary in prisms:
+		if float(pr["y0"]) <= y + 0.01 and float(pr["y0"]) + float(pr["h"]) >= y + h - 0.01 and float(pr["y0"]) > float(low["y0"]) + 0.001:
+			foot = pr["poly"]
+	return with_box(cfg, r, ground_y, foot, y)
+
+
 ## Record `rec` with its box (`room_box`) under "box" (a copy; the rules' record is never changed).
 static func with_box(cfg: CityConfig, rec: Dictionary, ground_y: float, foot: PackedVector2Array = PackedVector2Array(),
 		base_y: float = INF) -> Dictionary:

@@ -337,9 +337,12 @@ static func plate_cam(cfg: CityConfig, mid: Vector2, look: Vector2, viewport: Ve
 ## The ground's section along the near side of the street (the plate: the ground in front of the street is cut open, the
 ## below-grade tiers showing): {a, b: Vector2 (world x/z ends of the near curb line, along the run), look: Vector2 (unit world
 ## x/z toward the frontage), grade: float (BU, the ground at the curb), depth: float (BU, `zr_net_section_depth_bu`), width:
-## float (BU, how far toward the camera it reaches, out past the frame's foot)}. The view cuts the ground over it and draws
+## float (BU, how far toward the camera it reaches, out past the frame's foot), top: float (BU, the cut's top: over the
+## highest ground the cut spans)}. The view cuts the ground over it and draws
 ## its tiers (CityStreetRooms.show_section).
-static func section_of(cfg: CityConfig, cam: CityIsoCamera, mid: Vector2, head: Vector2, look: Vector2, ground: Callable) -> Dictionary:
+## `grade`: the curb grade (BU) when the caller knows it (RC3: gs.street_run().section.grade_bu), NAN = sampled from `ground`.
+static func section_of(cfg: CityConfig, cam: CityIsoCamera, mid: Vector2, head: Vector2, look: Vector2, ground: Callable,
+		grade: float = NAN) -> Dictionary:
 	var curb: Vector2 = mid - look * 0.5
 	var cw: Vector3 = CityIsoCamera.lot_to_world(cfg, curb)
 	var hw: Vector3 = CityIsoCamera.lot_to_world(cfg, curb + head) - cw
@@ -349,8 +352,135 @@ static func section_of(cfg: CityConfig, cam: CityIsoCamera, mid: Vector2, head: 
 	var half: float = cfg.zr_net_frame_w_bu * cfg.zr_net_section_len_k * 0.5
 	var c2 := Vector2(cw.x, cw.z)
 	var e: Vector3 = cam.eye()
-	return {"a": c2 - h2 * half, "b": c2 + h2 * half, "look": l2, "grade": _g(ground, curb),
-		"depth": cfg.zr_net_section_depth_bu, "width": maxf(Vector2(e.x, e.z).distance_to(c2) * cfg.zr_net_section_w_k, cfg.lot_bu)}
+	var g: float = _g(ground, curb) if is_nan(grade) else grade
+	var width: float = maxf(Vector2(e.x, e.z).distance_to(c2) * cfg.zr_net_section_w_k, cfg.lot_bu)
+	# the cut's top: over the highest ground it spans (a street at the foot of a rise: the rise toward the camera goes too)
+	var top: float = g + cfg.zr_net_section_over_bu
+	if ground.is_valid():
+		var hl: float = half / cfg.lot_bu
+		var wl: float = width / cfg.lot_bu
+		for i in 9:
+			for j in 5:
+				var p: Vector2 = curb + head * (hl * (float(i) / 4.0 - 1.0)) - look * (wl * float(j) / 4.0)
+				top = maxf(top, float(ground.call(p)) + cfg.zr_net_section_over_bu)
+	return {"a": c2 - h2 * half, "b": c2 + h2 * half, "look": l2, "grade": g, "top": top,
+		"depth": cfg.zr_net_section_depth_bu, "width": width}
+
+
+# ---------------------------------------------------------------- art: the plate view on build's street run (RC3)
+
+## The plate pose on build's straight street run `run` (gs.street_run(): cells, dir, frontage_side, center_lot, section): the
+## plate camera (plate_cam) on the run's centre lot looking at its frontage, and the section at build's curb grade for that
+## lot. Same keys as frontage_pose ({cam, run, look, frontage, fits, off, section}) plus head (unit lot vector along the run),
+## mid (the centre lot's centre, lots) and grade; {} for an empty run.
+static func run_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, ground: Callable = Callable()) -> Dictionary:
+	if run.is_empty() or (run.get("cells", []) as Array).is_empty():
+		return {}
+	var cells: Array = run["cells"]
+	var dir: Vector2i = run["dir"]
+	var side: int = int(run["frontage_side"])
+	var look := Vector2(Vector2i(-dir.y, dir.x) * side)
+	var head := Vector2(dir)
+	var cl: Vector2i = run["center_lot"]
+	var mid: Vector2 = Vector2(cl) + Vector2(0.5, 0.5)
+	var cam: CityIsoCamera = plate_cam(cfg, mid, look, viewport, ground)
+	var grade: float = run_grade(run, cl)
+	return {"cam": cam, "run": Vector2i(0, cells.size() - 1), "look": look, "head": head, "mid": mid, "frontage": mid + look * 0.5,
+		"fits": true, "off": [], "grade": grade, "section": section_of(cfg, cam, mid, head, look, ground, grade)}
+
+
+## Build's curb grade (BU) at run lot `lot` (RC3 section.grade_bu, per run lot); NAN when the run has none for it.
+static func run_grade(run: Dictionary, lot: Vector2i) -> float:
+	var cells: Array = run.get("cells", [])
+	var g: PackedFloat32Array = (run.get("section", {}) as Dictionary).get("grade_bu", PackedFloat32Array())
+	var i: int = cells.find(lot)
+	return float(g[i]) if i >= 0 and i < g.size() else NAN
+
+
+## The section slot (CityStreetRooms.show_section) of an underground room of `run` (its contract record `room`: tier 0 under the
+## road, 1 the lower drop; x_along_bu from the run's first lot centre along `dir`) on section `sec`: {at: share of the section's
+## length, tier, w: BU}. {} for a room above grade.
+static func under_slot(cfg: CityConfig, sec: Dictionary, run: Dictionary, room: Dictionary) -> Dictionary:
+	var tier: int = int(room.get("tier", -1))
+	if tier < 0 or sec.is_empty():
+		return {}
+	var c0: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(run["cells"][0]) + Vector2(0.5, 0.5))
+	var d: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(run["cells"][0]) + Vector2(0.5, 0.5) + Vector2(run["dir"])) - c0
+	var dw := Vector2(d.x, d.z).normalized()
+	var p: Vector2 = Vector2(c0.x, c0.z) + dw * float(room.get("x_along_bu", 0.0))
+	var a: Vector2 = sec["a"]
+	var b: Vector2 = sec["b"]
+	var length: float = maxf(a.distance_to(b), 0.001)
+	return {"at": (p - a).dot((b - a) / length) / length, "tier": mini(tier, 1), "w": cfg.lot_bu - cfg.zr_room_side_bu * 2.0}
+
+
+## The box of section slot `slot` (under_slot) on section `sec`: a room `slot.w` wide let into its tier's wall (tier 0 the
+## tunnel's back wall, recessed zr_net_section_recess_bu under the road; tier 1 the drop wall), zr_room_floors storeys tall,
+## zr_room_depth_bu x zr_net_section_slot_depth_k deep, open toward the camera (a BStreetRooms box, "underground" false: the
+## section holds it open). The same maths CityStreetRooms.show_section cuts the wall's hole with.
+static func slot_box(cfg: CityConfig, sec: Dictionary, slot: Dictionary) -> Dictionary:
+	if sec.is_empty() or slot.is_empty():
+		return {}
+	var a: Vector2 = sec["a"]
+	var b: Vector2 = sec["b"]
+	var to: Vector2 = -(sec["look"] as Vector2)
+	var g: float = float(sec["grade"])
+	var dd: float = float(sec["depth"])
+	var s_dir: Vector2 = (b - a).normalized()
+	var length: float = a.distance_to(b)
+	var wu: float = float(sec["width"]) * cfg.zr_net_section_ledge_w_k
+	var yu: float = g - dd * cfg.zr_net_section_ledge_k
+	var yl: float = g - dd
+	var up: bool = int(slot.get("tier", 1)) == 0
+	var ar: Vector2 = a - to * cfg.zr_net_section_recess_bu
+	var da: Vector2 = a + to * wu
+	var c: Vector2 = (ar if up else da) + s_dir * (length * float(slot["at"]))
+	var rh: float = cfg.zr_room_floors * cfg.zr_floor_bu
+	var sdepth: float = cfg.zr_room_depth_bu * cfg.zr_net_section_slot_depth_k
+	var y0: float = yu if up else yl
+	var ctr: Vector2 = c - to * (sdepth * 0.5)
+	return {"centre": Vector3(ctr.x, y0 + rh * 0.5, ctr.y), "half": Vector3(float(slot["w"]) * 0.5, rh * 0.5, sdepth * 0.5),
+		"s": s_dir, "t": -to, "door": c, "base": y0, "top": y0 + rh, "underground": false}
+
+
+## Room record `rec` (gs.room_lot on RC3: place, storey, tier, x_along_bu ...) with its box on the plate pose `rp` (run_pose
+## of `run`): a frontage room cut at its storey in its building (BStreetRooms.storey_box over `m`'s prisms on its cell), an
+## underground room in its tier's section slot at x_along_bu (under_slot / slot_box; the slot kept under "slot"), anything
+## else (a street fallback, no model) its plain box (BStreetRooms.with_box). Pure: the same records give the same boxes.
+static func plate_room(cfg: CityConfig, m: CityModel, run: Dictionary, rp: Dictionary, rec: Dictionary, ground: Callable) -> Dictionary:
+	if rec.is_empty():
+		return rec
+	var place: String = String(rec.get("place", ""))
+	var gy: float = _g(ground, rec["pos"])
+	if place == BStreetRun.PLACE_UNDERGROUND or int(rec.get("tier", -1)) >= 0:
+		var slot: Dictionary = under_slot(cfg, rp["section"], run, rec)
+		var out: Dictionary = rec.duplicate()
+		out["slot"] = slot
+		out["box"] = slot_box(cfg, rp["section"], slot)
+		return out
+	if place != BStreetRun.PLACE_FRONTAGE or m == null:
+		return BStreetRooms.with_box(cfg, rec, gy)
+	var prs: Array[Dictionary] = []
+	for n in CityNetrunPlate.prisms_on(m, rec["cell"]):
+		prs.append(m.prisms[n])
+	return BStreetRooms.storey_box(cfg, rec, gy, prs, int(rec.get("storey", 0)))
+
+
+## The prisms (indices into `prisms`, CityModel) standing on build's near-side building cells `cells` (RC3 near_side.cells):
+## the lots between the camera and the street art flattens. Index -> true.
+static func near_keys(prisms: Array[Dictionary], cells: Array) -> Dictionary:
+	var out: Dictionary = {}
+	if cells.is_empty():
+		return out
+	for n in prisms.size():
+		var pr: Dictionary = prisms[n]
+		if bool(pr.get("hq", false)):
+			continue
+		for c: Rect2i in cells:
+			if (pr["cell"] as Rect2i).intersects(c):
+				out[n] = true
+				break
+	return out
 
 
 ## The straight runs of `poly` (lot centres): [first, last] index pairs of maximal stretches with one lot step direction, in
@@ -384,7 +514,9 @@ static func _side_of(rec: Dictionary, poly: PackedVector2Array, a: int, left: Ve
 ## "flatten all foreground buildings ... between the camera and the netrun buildings"): their footprint centre in front of
 ## the frontage line (on the camera's side, beyond `-margin` lots) and within the frame's width plus `margin` lots either
 ## side, out to the eye and `margin` lots behind it. Prism index (into `prisms`) -> true. `pose` is frontage_pose's record.
-static func foreground_keys(cfg: CityConfig, pose: Dictionary, prisms: Array[Dictionary], margin: float) -> Dictionary:
+## `with_hq`: a corp HQ's tiers in that foreground go too (RC3 plate view: build's run may put the camera over an HQ block;
+## the ruling flattens ALL foreground buildings).
+static func foreground_keys(cfg: CityConfig, pose: Dictionary, prisms: Array[Dictionary], margin: float, with_hq: bool = false) -> Dictionary:
 	var out: Dictionary = {}
 	if pose.is_empty():
 		return out
@@ -398,10 +530,18 @@ static func foreground_keys(cfg: CityConfig, pose: Dictionary, prisms: Array[Dic
 	var across := Vector2(-look.y, look.x)
 	for n in prisms.size():
 		var pr: Dictionary = prisms[n]
-		if bool(pr.get("hq", false)):
-			continue
 		var c: Rect2i = pr["cell"]
 		var cc: Vector2 = Vector2(c.position) + Vector2(c.size) * 0.5
+		if bool(pr.get("hq", false)):
+			# an HQ block: flattened (with_hq) when it reaches into the foreground at all (its centre may lie far behind the eye)
+			if not with_hq:
+				continue
+			var nearest: Vector2 = el.clamp(Vector2(c.position), Vector2(c.end))
+			var fn: float = (nearest - el).dot(look)
+			if fn > depth - 0.5 or absf((nearest - el).dot(Vector2(-look.y, look.x))) > depth * tan(deg_to_rad(cam.fov_deg) * 0.5) + margin:
+				continue
+			out[n] = true
+			continue
 		var f: float = (cc - el).dot(look)
 		if f < -margin or f > depth - 0.5:
 			continue
