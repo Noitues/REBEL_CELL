@@ -538,6 +538,11 @@
    "id": "route-heat100",
    "tag": "g:route-heat100#7",
    "cap": 60
+  },
+  {
+   "id": "dock-sup-override-50",
+   "tag": "g:dock-sup-override-50",
+   "cap": 60
   }
  ],
  "coverage": {

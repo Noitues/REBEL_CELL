@@ -1,6 +1,6 @@
 {
  "note": "Every built-in scenario (DEV.SCENARIOS): CMA.scenario(id) builds it; spec is the declarative form (CMA.scenario(spec)). kind fight / boss / street / raid / city.",
- "count": 2458,
+ "count": 2459,
  "scenarios": [
   {
    "id": "boss-blast-d-designer-deck",
@@ -870,6 +870,62 @@
      "claimNeighbors": [],
      "defender": 0,
      "supporters": 0,
+     "target": "B2"
+    }
+   }
+  },
+  {
+   "id": "dock-sup-override-50",
+   "name": "Dock at Heat 50: the defender overrides a supporter's weapon",
+   "kind": "raid",
+   "group": "dock",
+   "desc": "DOCK (v50, supOverride): a site raid on B2 with 1 defender + 1 supporter (from A2). A supporter's docked weapon does not block the defender: drop a full weapon on it (the socket reads \"replace support\") and the supporter's weapon goes back undocked. Reference SHRED crew at OK strength, Heat 50. Opens at the briefing; deploy, then dock.",
+   "spec": {
+    "bag": [],
+    "crew": [
+     {
+      "cls": "HACKER",
+      "lv": 2,
+      "talents": [
+       "OVERRIDE"
+      ],
+      "weapons": [
+       {
+        "k": "LANCE",
+        "st": 2
+       }
+      ]
+     },
+     {
+      "cls": "GUNNER",
+      "lv": 2,
+      "talents": [
+       "SHOT"
+      ],
+      "weapons": [
+       {
+        "k": "RAIL",
+        "st": 1
+       }
+      ]
+     }
+    ],
+    "devices": [
+     "SENTRY",
+     "BEACON",
+     "TAR"
+    ],
+    "doctrine": "STANDARD",
+    "heat": 50,
+    "kind": "raid",
+    "raidCredits": 3,
+    "seed": 1050,
+    "site": {
+     "claimNeighbors": [
+      "A2"
+     ],
+     "defender": 1,
+     "supporters": 1,
      "target": "B2"
     }
    }

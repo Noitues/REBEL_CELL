@@ -1,6 +1,6 @@
 {
  "fights": 51,
- "raids": 38,
+ "raids": 39,
  "coverage": {
   "fights_candidates": 358,
   "fights_universe_tags": 308,
@@ -596,6 +596,12 @@
    "kind": "raid",
    "id": "route-heat100",
    "moves": 24
+  },
+  {
+   "file": "raids/39_dock_sup_override_50.json",
+   "kind": "raid",
+   "id": "dock-sup-override-50",
+   "moves": 15
   }
  ]
 }
