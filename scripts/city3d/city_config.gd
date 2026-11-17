@@ -2050,6 +2050,45 @@ extends Resource
 @export var zr_net_section_low_lamp_pitch_bu: float = 6.0
 @export var zr_net_section_warm_open: Color = Color(1.0, 0.62, 0.3)
 @export var zr_net_section_open_pool_k: float = 0.25
+## Pass 3, the lower gallery as furnished bays, not a picket fence (CityStreetRooms.show_section; each bay hashed from its
+## index and the section's length, CityStreetRooms.gal_hash): `gal_gap_share` of the bays left dark; a lit bay `gal_w_k`
+## (min, max) of its width and `gal_h_k` of its height, its light `gal_warm_k` (min, max) of warm_open, `gal_cool_share` of them
+## in `gal_cool` instead; a dark counter `gal_counter_k` of its height, a shutter down `gal_shutter_k` (min, max) of it on
+## `gal_shutter_share` of them, a lit sign `gal_sign_h_bu` tall over `gal_sign_share` of them (the shop band's colours, at
+## `gal_sign_k`); dark piers `gal_pier_w_bu` wide between bays; a dark rail `gal_rail_bu` high along the walkway's edge;
+## one bright glass block per run near the section's middle, `gal_glass_w_bu` wide in `gal_glass` with mullions every
+## `gal_mullion_bu` (all dark-coloured parts in `gal_dark`).
+@export var zr_net_gal_gap_share: float = 0.18
+@export var zr_net_gal_w_k: Vector2 = Vector2(0.7, 1.3)
+@export var zr_net_gal_h_k: Vector2 = Vector2(0.6, 1.0)
+@export var zr_net_gal_warm_k: Vector2 = Vector2(0.6, 1.25)
+@export var zr_net_gal_cool_share: float = 0.25
+@export var zr_net_gal_cool: Color = Color(0.4, 0.62, 0.78)
+@export var zr_net_gal_counter_k: float = 0.3
+@export var zr_net_gal_shutter_share: float = 0.35
+@export var zr_net_gal_shutter_k: Vector2 = Vector2(0.25, 0.55)
+@export var zr_net_gal_shutter: Color = Color(0.1, 0.085, 0.09)
+@export var zr_net_gal_sign_share: float = 0.5
+@export var zr_net_gal_sign_h_bu: float = 0.35
+@export var zr_net_gal_sign_k: float = 0.7
+@export var zr_net_gal_pier_w_bu: float = 0.5
+@export var zr_net_gal_rail_bu: float = 1.0
+@export var zr_net_gal_glass_w_bu: float = 6.0
+@export var zr_net_gal_glass: Color = Color(0.24, 0.38, 0.44)
+@export var zr_net_gal_mullion_bu: float = 1.3
+@export var zr_net_gal_dark: Color = Color(0.02, 0.018, 0.022)
+## Pass 3, the underground slots dressed by build's under_kind (CityStreetRooms.show_section): a lintel `under_lintel_bu` tall
+## over the slot's opening in the kind's trim colour (`under_trim`, times `under_trim_k`): subway tiled jambs `under_jamb_bu`
+## wide either side; utility the lintel in hazard stripes `under_stripe_bu` long; basement a bulb `under_bulb_bu` across over the
+## middle; plaza a lit canopy `under_canopy_bu` out toward the camera. A kind not listed: no surround.
+@export var zr_net_under_trim: Dictionary = {"subway": Color(0.82, 0.8, 0.7), "utility": Color(1.0, 0.68, 0.12),
+	"basement": Color(0.5, 0.3, 0.2), "plaza": Color(0.5, 0.82, 1.0)}
+@export var zr_net_under_trim_k: float = 0.55
+@export var zr_net_under_lintel_bu: float = 0.45
+@export var zr_net_under_jamb_bu: float = 0.3
+@export var zr_net_under_stripe_bu: float = 0.5
+@export var zr_net_under_bulb_bu: float = 0.35
+@export var zr_net_under_canopy_bu: float = 1.4
 @export var zr_net_section_stair_at: float = 0.4
 @export var zr_net_section_stair_w_bu: float = 2.4
 @export var zr_net_section_stair_rise_bu: float = 0.6

@@ -891,6 +891,7 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 	var flat: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 	var lit: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 	var pools: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var dark: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 	# the tier floors (street_floor: tiles, puddles, the reflections of the tier's lights) and their light sources
 	var floor_u: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 	var floor_l: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
@@ -999,31 +1000,118 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 	_quad(pools, _w(fpc - s_dir * pr - to * pr, yl + _cfg.zr_link_lift_bu), _w(fpc + s_dir * pr - to * pr, yl + _cfg.zr_link_lift_bu),
 		_w(fpc + s_dir * pr + to * pr, yl + _cfg.zr_link_lift_bu), _w(fpc - s_dir * pr + to * pr, yl + _cfg.zr_link_lift_bu), Color(_cfg.zr_net_section_warm_open, 1.0))
 	var every: int = maxi(1, _cfg.zr_net_section_open_every)
-	var oh: float = (yu - yl) * _cfg.zr_net_section_open_h_k
+	var oh0: float = (yu - yl) * _cfg.zr_net_section_open_h_k
+	var salt: int = roundi(length * 10.0)
+	var dk: Color = _cfg.zr_net_gal_dark
+	var blocked := func(t0: float, t1: float) -> bool:
+		for h: Array in holes[1]:
+			if t1 > float(h[0]) and t0 < float(h[1]):
+				return true
+		return absf((t0 + t1) * 0.5 - st_t) < (t1 - t0) * 0.5 + _cfg.zr_net_section_stair_w_bu
+	# pass 3: one bright glass block per run near the middle (the plate's lit glass front), on the first free span out from it
+	var gw: float = _cfg.zr_net_gal_glass_w_bu * 0.5
+	var g_t: float = -1.0
+	if gw > 0.0:
+		for j in n:
+			var cand: float = length * 0.5 + pitch * float((j + 1) / 2) * (1.0 if j % 2 == 0 else -1.0)
+			if cand - gw > 0.0 and cand + gw < length and not blocked.call(cand - gw, cand + gw):
+				g_t = cand
+				break
+	if g_t >= 0.0:
+		var gc: Vector2 = da + s_dir * g_t + to * _cfg.zr_net_section_proud_bu
+		var gh: float = (yu - yl) * _cfg.zr_net_gal_h_k.y
+		vq.call(lit, gc - s_dir * gw, gc + s_dir * gw, yl, yl + gh, _cfg.zr_net_gal_glass)
+		src_l.append(Vector4(gc.x, gc.y, gw, 1.0))
+		var mn: int = maxi(1, int(gw * 2.0 / maxf(_cfg.zr_net_gal_mullion_bu, 0.2)))
+		for m in mn + 1:
+			var mc: Vector2 = gc - s_dir * gw + s_dir * (gw * 2.0 * float(m) / float(mn)) + to * _cfg.zr_link_lift_bu
+			vq.call(dark, mc - s_dir * _cfg.zr_walk_rail_w_bu, mc + s_dir * _cfg.zr_walk_rail_w_bu, yl, yl + gh, dk)
+		vq.call(pools, gc - s_dir * gw * 1.4 + to * 0.05, gc + s_dir * gw * 1.4 + to * 0.05, yl, yl + gh * 1.3, Color(_cfg.zr_net_gal_glass * _cfg.zr_net_section_open_pool_k, 1.0))
 	for k in n:
 		if k % every != floori(float(every) * 0.5):
 			continue
 		var ot: float = (float(k) + 0.5) * pitch
-		var ow_bu: float = pitch * _cfg.zr_net_section_open_w_k * 0.5
-		var in_slot := false
-		for h: Array in holes[1]:
-			if ot + ow_bu > float(h[0]) and ot - ow_bu < float(h[1]):
-				in_slot = true
-		if absf(ot - st_t) < ow_bu + _cfg.zr_net_section_stair_w_bu:
-			in_slot = true
-		if in_slot:
-			continue  # a room slot or the stairs stand there
+		# the dark piers between bays (the gallery's columns)
+		var pc0: Vector2 = da + s_dir * (float(k) * pitch) + to * (_cfg.zr_net_section_proud_bu + _cfg.zr_link_lift_bu)
+		var pwd: Vector2 = s_dir * (_cfg.zr_net_gal_pier_w_bu * 0.5)
+		if not blocked.call(float(k) * pitch - _cfg.zr_net_gal_pier_w_bu, float(k) * pitch + _cfg.zr_net_gal_pier_w_bu) and (g_t < 0.0 or absf(float(k) * pitch - g_t) > gw):
+			vq.call(dark, pc0 - pwd, pc0 + pwd, yl, yu, dk)
+		if gal_hash(k, salt, 0) < _cfg.zr_net_gal_gap_share:
+			continue  # a dark bay
+		var ow_bu: float = pitch * _cfg.zr_net_section_open_w_k * 0.5 * lerpf(_cfg.zr_net_gal_w_k.x, _cfg.zr_net_gal_w_k.y, gal_hash(k, salt, 1))
+		ow_bu = minf(ow_bu, pitch * 0.5 - _cfg.zr_net_gal_pier_w_bu)
+		if blocked.call(ot - ow_bu, ot + ow_bu) or (g_t >= 0.0 and absf(ot - g_t) < gw + ow_bu):
+			continue  # a room slot, the stairs or the glass block stand there
+		var oh: float = oh0 * lerpf(_cfg.zr_net_gal_h_k.x, _cfg.zr_net_gal_h_k.y, gal_hash(k, salt, 2))
+		var oc: Color = _cfg.zr_net_gal_cool if gal_hash(k, salt, 3) < _cfg.zr_net_gal_cool_share else _cfg.zr_net_section_warm_open
+		oc = Color(oc * _cfg.zr_net_section_open_k * lerpf(_cfg.zr_net_gal_warm_k.x, _cfg.zr_net_gal_warm_k.y, gal_hash(k, salt, 4)), 1.0)
 		var c: Vector2 = da + s_dir * ot + to * _cfg.zr_net_section_proud_bu
 		var ow: Vector2 = s_dir * ow_bu
-		# a few warm openings (a doorway's light and its pool on the lower floor)
-		vq.call(lit, c - ow, c + ow, yl, yl + oh, Color(_cfg.zr_net_section_warm_open * _cfg.zr_net_section_open_k, 1.0))
+		var cf: Vector2 = c + to * _cfg.zr_link_lift_bu
+		# a lit bay (a shop's light and its pool on the lower floor), its counter, maybe a shutter half down and a sign over it
+		vq.call(lit, c - ow, c + ow, yl, yl + oh, oc)
 		src_l.append(Vector4(c.x, c.y, ow_bu * 1.3, 1.0))
-		vq.call(pools, c - ow * 2.2 + to * 0.05, c + ow * 2.2 + to * 0.05, yl, yl + oh * 1.5, Color(_cfg.zr_net_section_warm_open * _cfg.zr_net_section_open_pool_k, 1.0))
+		vq.call(dark, cf - ow, cf + ow, yl, yl + oh * _cfg.zr_net_gal_counter_k, dk)
+		if gal_hash(k, salt, 5) < _cfg.zr_net_gal_shutter_share:
+			var sh_k: float = lerpf(_cfg.zr_net_gal_shutter_k.x, _cfg.zr_net_gal_shutter_k.y, gal_hash(k, salt, 6))
+			vq.call(dark, cf - ow, cf + ow, yl + oh * (1.0 - sh_k), yl + oh, _cfg.zr_net_gal_shutter)
+		if gal_hash(k, salt, 7) < _cfg.zr_net_gal_sign_share and _cfg.zr_sb_cols.size() > 0:
+			var scol: Color = _cfg.zr_sb_cols[int(gal_hash(k, salt, 8) * float(_cfg.zr_sb_cols.size())) % _cfg.zr_sb_cols.size()]
+			var sy0: float = yl + oh + _cfg.zr_net_gal_sign_h_bu * 0.5
+			vq.call(lit, cf - ow * 0.7, cf + ow * 0.7, sy0, sy0 + _cfg.zr_net_gal_sign_h_bu, Color(scol * _cfg.zr_net_gal_sign_k, 1.0))
+		vq.call(pools, c - ow * 2.2 + to * 0.05, c + ow * 2.2 + to * 0.05, yl, yl + oh * 1.5, Color(oc * _cfg.zr_net_section_open_pool_k / maxf(_cfg.zr_net_section_open_k, 0.001), 1.0))
 		var op: Vector2 = c + to * pr * 0.7
 		var opr: float = pr * 0.7
 		_quad(pools, _w(op - s_dir * opr - to * opr, yl + _cfg.zr_link_lift_bu), _w(op + s_dir * opr - to * opr, yl + _cfg.zr_link_lift_bu),
 			_w(op + s_dir * opr + to * opr, yl + _cfg.zr_link_lift_bu), _w(op - s_dir * opr + to * opr, yl + _cfg.zr_link_lift_bu),
-			Color(_cfg.zr_net_section_warm_open * _cfg.zr_net_section_open_pool_k, 1.0))
+			Color(oc * _cfg.zr_net_section_open_pool_k / maxf(_cfg.zr_net_section_open_k, 0.001), 1.0))
+	# the gallery's dark rail along the walkway's outer edge
+	if _cfg.zr_net_gal_rail_bu > 0.0 and lw_bu > 0.0:
+		var ra: Vector2 = da + to * lw_bu
+		var rb: Vector2 = db + to * lw_bu
+		var ry: float = yl + _cfg.zr_net_gal_rail_bu
+		vq.call(dark, ra, rb, ry - _cfg.zr_walk_rail_w_bu * 2.0, ry, dk)
+		var rpn: int = maxi(1, int(length / maxf(pitch * 0.5, 0.5)))
+		for k in rpn + 1:
+			var rp: Vector2 = ra + s_dir * (length * float(k) / float(rpn))
+			vq.call(dark, rp - s_dir * _cfg.zr_walk_rail_w_bu, rp + s_dir * _cfg.zr_walk_rail_w_bu, yl, ry, dk)
+	# pass 3: each slot's surround dressed by its under_kind (subway tiles, utility hazard stripes, a basement bulb, a plaza canopy)
+	for slot: Dictionary in ug:
+		var uk: String = String(slot.get("under", ""))
+		if not _cfg.zr_net_under_trim.has(uk):
+			continue
+		var t1r: bool = int(slot.get("tier", 1)) >= 1
+		var wa: Vector2 = (da if t1r else ar) + to * (_cfg.zr_net_section_proud_bu + _cfg.zr_link_lift_bu)
+		var hy: float = minf(yl + rh, yu) if t1r else minf(yu + rh, ys)
+		var hc: float = length * float(slot["at"])
+		var hw2: float = float(slot["w"]) * 0.5
+		var tc: Color = Color((_cfg.zr_net_under_trim[uk] as Color) * _cfg.zr_net_under_trim_k, 1.0)
+		var lb: float = _cfg.zr_net_under_lintel_bu
+		var l0: Vector2 = wa + s_dir * (hc - hw2)
+		var l1: Vector2 = wa + s_dir * (hc + hw2)
+		match uk:
+			"utility":
+				var sn: int = maxi(1, int(hw2 * 2.0 / maxf(_cfg.zr_net_under_stripe_bu, 0.1)))
+				for j in sn:
+					var q0: Vector2 = l0 + s_dir * (hw2 * 2.0 * float(j) / float(sn))
+					var q1: Vector2 = l0 + s_dir * (hw2 * 2.0 * float(j + 1) / float(sn))
+					vq.call(lit if j % 2 == 0 else dark, q0, q1, hy - lb, hy, tc if j % 2 == 0 else _cfg.zr_net_gal_dark)
+			"subway":
+				vq.call(lit, l0, l1, hy - lb, hy, tc)
+				var jb: Vector2 = s_dir * _cfg.zr_net_under_jamb_bu
+				var yb: float = hy - rh
+				vq.call(lit, l0 - jb, l0, yb, hy, Color(tc * 0.6, 1.0))
+				vq.call(lit, l1, l1 + jb, yb, hy, Color(tc * 0.6, 1.0))
+			"basement":
+				vq.call(flat, l0, l1, hy - lb, hy, tc)
+				var bz: float = _cfg.zr_net_under_bulb_bu * 0.5
+				var bc: Vector2 = wa + s_dir * hc
+				vq.call(lit, bc - s_dir * bz, bc + s_dir * bz, hy + bz * 0.5, hy + bz * 2.5, _cfg.zr_net_section_warm_open)
+				vq.call(pools, bc - s_dir * bz * 6.0, bc + s_dir * bz * 6.0, hy - bz * 4.0, hy + bz * 6.0, Color(_cfg.zr_net_section_warm_open * _cfg.zr_net_section_open_pool_k, 1.0))
+			"plaza":
+				var cy: float = hy - lb * 0.5
+				_quad(lit, _w(l0, cy), _w(l1, cy), _w(l1 + to * _cfg.zr_net_under_canopy_bu, cy), _w(l0 + to * _cfg.zr_net_under_canopy_bu, cy), tc)
+				vq.call(lit, l0 + to * _cfg.zr_net_under_canopy_bu, l1 + to * _cfg.zr_net_under_canopy_bu, cy - lb * 0.5, cy, Color(tc * 1.4, 1.0))
 	# the underground room slots: a lit box let into its tier's wall (0 the upper tier's back wall under the road, 1 the drop
 	# wall), open toward the camera through the hole left in the wall
 	for slot: Dictionary in ug:
@@ -1048,7 +1136,6 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 			mi.material_override = mat
 			_section.add_child(mi)
 	# the road's lamp posts at an even pitch along the near curb: a dark pole, an arm out over the road, a lit head, its pool
-	var dark: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 	var ppitch: float = maxf(_cfg.zr_net_post_pitch_bu, 1.0)
 	var pn: int = maxi(1, int(length / ppitch))
 	var pw: Vector2 = s_dir * (_cfg.zr_net_post_w_bu * 0.5)
