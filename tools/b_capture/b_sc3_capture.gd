@@ -65,7 +65,9 @@ func _wait_motion() -> void:
 	for i in MOTION_WAIT_CAP:
 		var host: Control = game.street_bg if game.street_bg != null else game.view
 		var mo: Variant = host.get("motion") if host != null and host.has_method("can_dock") else null
-		if not (mo is BStreetMotion) or not (mo as BStreetMotion).playing():
+		var page_in: bool = game.view == null or not (game.view is BRewardScreen) or (game.view.visible and game.view.modulate.a >= 1.0
+			and game.view.scale.is_equal_approx(Vector2.ONE))
+		if (not (mo is BStreetMotion) or not (mo as BStreetMotion).playing()) and page_in:
 			break
 		await get_tree().process_frame
 	await _frames(10)
