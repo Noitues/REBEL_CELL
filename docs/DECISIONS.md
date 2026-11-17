@@ -34,6 +34,18 @@ search every ruling with `grep -rn "<topic>" docs/DECISIONS.md docs/decisions/`.
 
 ## Implementation decisions
 
+### 2026-11-16 — Campaign B: late answers (sites on straight runs, HQ netrun deferred, art lanes, screens to build)
+1. **RC4 at 123 / 153:** "make that change, and do the extra floors to reach the last few." `site_on_straight_run` on
+   (sites placed where a straight run passes them) plus a seat relaxation (stacked floors) for the rest (slice RC4b).
+2. **HQ netrun:** "We need to make a dedicated pass at the HQ netrun design, as I want it to be a unique thing. ignore
+   it till after this porting session." RC4's HQ behavior stays as is; the HQ netrun is out of scope until a dedicated
+   design pass after the port.
+3. **Art critical path:** "do all of those steps to shorten it": the separate B-107 screens are build's Godot work from
+   art's plates (art reviews against its plates); art-pass runs two lanes (A: netrun look; B: motion + integrated city
+   map); and "Yes, lift it": the two art lanes may each run Godot at the same time (one Godot per lane).
+4. **Review cadence:** "Plan on twice a day (roughly every 8-12 hours) of review from me. Plan accordingly": questions are
+   batched into one review package per cycle; no lane waits on the designer (calls are made, logged and listed).
+
 ### 2026-11-16 — Campaign B: designer evening answers (netrun end, names, tall buildings, art's questions)
 1. **Netrun end:** "End at or adjacent to the site. Can we achieve 100%?" Every netrun's last room is the site's own
    building or one next to it (RC4 builds and measures it).
