@@ -45,6 +45,8 @@ const ARROW_RING_GAP := 6.0
 ## The advance layer's dispatch line and key chip: their lift over the dock (px).
 const ADVANCE_LINE_LIFT := 30.0
 const ADVANCE_KEYS_W := 170.0
+## The SitePanel's spot scan: the step (px) up each side's column.
+const ADVANCE_PANEL_STEP := 40.0
 
 ## The operative picked in the crew list (a view selection, not game state).
 var sel_op: int = -1
@@ -89,6 +91,8 @@ var stop_marks: RaidStopMarksLayer = null
 var _pencil: PencilSet = null
 ## The city picture's grade (C3: off-graph grade-down, local light round the sites).
 var _grade: ShaderMaterial = null
+## C3: site id -> the kind pictogram over its lit beacon (the kit's GlyphIcon).
+var _glyphs: Dictionary = {}
 
 
 func _ready() -> void:
@@ -170,6 +174,7 @@ func _rebuild() -> void:
 	_banner = null
 	_order = null
 	stop_marks = null
+	_glyphs.clear()
 	_sites = Control.new()
 	_sites.name = "SiteLayer"
 	_sites.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -795,10 +800,13 @@ func _place_advance() -> void:
 		# critic r1 (city 3): GO stands up-right of its site's beacon with its tail down to it, never over it
 		var at: Vector2 = _sites.position + Vector2(r.end.x + STAY_GAP, r.position.y - sz.y - STAY_GAP)
 		if n == "Move_advance_no":
-			# A-157: STAY stands beside its station (left of the box, else right), never over the ring drawn at the END stop
-			at = _sites.position + Vector2(r.position.x - sz.x - STAY_GAP, r.get_center().y - sz.y * 0.5)
-			if at.x < 2.0:
-				at.x = _sites.position.x + r.end.x + STAY_GAP
+			# A-157: STAY stands beside its station (left of the box, else right), never over the ring drawn at the END stop;
+			# critic r1 (city 03): of left and right, the side covering fewer beacon chips and boxes (ties: left)
+			var left: Vector2 = _sites.position + Vector2(r.position.x - sz.x - STAY_GAP, r.get_center().y - sz.y * 0.5)
+			var right: Vector2 = _sites.position + Vector2(r.end.x + STAY_GAP, r.get_center().y - sz.y * 0.5)
+			at = left
+			if left.x < 2.0 or (right.x + sz.x <= _vs().x - 2.0 and _covers(Rect2(right, sz), id) < _covers(Rect2(left, sz), id)):
+				at = right
 		s.position = Vector2(clampf(at.x, 2.0, _vs().x - sz.x - 2.0), clampf(at.y, BMapLook.TOP_H, _vs().y - bottom_margin() - sz.y))
 		var bc: Vector2 = _sites.position + r.get_center()
 		var sc: Vector2 = s.position + sz * 0.5
@@ -813,11 +821,15 @@ func _place_advance() -> void:
 	var panel: Control = layer.get_node_or_null("SitePanel")
 	if panel != null:
 		var py: float = _vs().y - bottom_margin() - panel.get_combined_minimum_size().y - 34.0
-		# critic r1 (city 03, C3): build's place (bottom right over the dock) unless it covers more beacons than the top
-		# right or the bottom left (covering a STAY / GO sticker, its site or the dispatch line counts as more than every
-		# beacon); ties keep the earlier spot
-		var spots: Array[Vector2] = [Vector2(_vs().x - ADVANCE_PANEL_W - 14.0, py),
-			Vector2(_vs().x - ADVANCE_PANEL_W - 14.0, BMapLook.TOP_H + BMapLook.MARGIN), Vector2(BMapLook.MARGIN, py)]
+		# critic r1 (city 03, C3): build's place (bottom right over the dock) unless it covers beacons: then the first spot
+		# covering the fewest of a fixed scan (right column bottom-up in ADVANCE_PANEL_STEP, then the left column bottom-up;
+		# covering a STAY / GO sticker, its site, the dispatch line or the safehouse counts as more than every beacon)
+		var spots: Array[Vector2] = []
+		for x in [_vs().x - ADVANCE_PANEL_W - 14.0, BMapLook.MARGIN]:
+			var y: float = py
+			while y >= BMapLook.TOP_H + BMapLook.MARGIN:
+				spots.append(Vector2(x, y))
+				y -= ADVANCE_PANEL_STEP
 		var best: Vector2 = spots[0]
 		var best_n: int = -1
 		for at in spots:
@@ -826,6 +838,8 @@ func _place_advance() -> void:
 			for id in _rects:
 				if box.intersects(_rects[id]) or box.intersects(_chip_rects.get(id, Rect2())):
 					n += 1
+			if _safe != null and Rect2(at, box.size).intersects(Rect2(_safe.position, _safe.get_combined_minimum_size())):
+				n += _rects.size() + 1  # never over the safehouse
 			if disp != null and Rect2(at, box.size).intersects(Rect2(disp.position, disp.get_combined_minimum_size())):
 				n += _rects.size() + 1  # never over the dispatch line
 			for t in tips:
@@ -840,6 +854,18 @@ func _place_advance() -> void:
 	var keys: Control = layer.get_node_or_null("AdvanceKeys")
 	if keys != null:
 		keys.position = Vector2(_vs().x - ADVANCE_KEYS_W, _vs().y - bottom_margin() - ADVANCE_LINE_LIFT)
+
+
+## How many beacons (pick box or chip) screen rect `r` covers, its own site `own` aside (critic r1 city 03).
+func _covers(r: Rect2, own: String) -> int:
+	var box := Rect2(r.position - _sites.position, r.size)
+	var n: int = 0
+	for id in _rects:
+		if String(id) == own or (own == BCampaignState.HQ and String(id) == BMapBeacon.HOME):
+			continue
+		if box.intersects(_rects[id]) or box.intersects(_chip_rects.get(id, Rect2())):
+			n += 1
+	return n
 
 
 ## Critic r1 (city 3, advance_choice): the player's plan in wax (the kit's PencilSet): an arrow bent from STAY up to GO's
@@ -995,6 +1021,7 @@ func _layout_city() -> void:
 		var mk: Dictionary = CityMapMarks.marks_for(gs, places, route)
 		if not gs.c.rctx.is_empty() and gs.raid != null and not gs.raid.route_banner().is_empty():
 			mk["stops"] = [] as Array[Dictionary]  # critic r1 (city 4): the raid's stops are the raid look's 2D mark set (stop_marks)
+		mk["inks"] = BMapLook.mark_inks()  # critic r1 C3: open links orange, locked dashed, outlines in the beacons' inks
 		marks3d.show_marks(mk, ground, cam.ortho / maxf(vs.x, 1.0))  # art lane B (B-106)
 		if marks3d.cfg.zr_mm_route_screen:
 			_route_px = PackedVector2Array()  # art lane B (B-106): the route at the 3D stop rings' height, drawn in screen space
@@ -1053,6 +1080,35 @@ func _sync_beacons() -> void:
 		var cr: Rect2 = laid.get(k, BMapBeacon.chip_rect(b["g"], b["spec"], sizes[k]))
 		_chip_rects[String(b["id"])] = cr
 		_rects[String(b["id"])] = BMapBeacon.hit_rect(b["g"], b["spec"])
+	_sync_glyphs()
+
+
+## C3: the kind pictogram (the kit's glyph atlas) over each open, claimed or taken beacon and the Corp HQ, on the beam
+## `BEACON_GLYPH_LIFT` over the ground; none on locked beacons and our HQ (its heart). Made on first use, id order.
+func _sync_glyphs() -> void:
+	var want: Dictionary = {}
+	for b in _beacons:
+		var id: String = String(b["id"])
+		if bool(b["home"]) or (String(b["state"]) == BMapBeacon.ST_LOCKED and not bool(b["corp"])):
+			continue
+		var kind: Variant = gs.c.site(id).get("kind")
+		var gl: StringName = BMapLook.GLYPH_CORP if kind == null else StringName(BMapLook.GLYPH_OF.get(String(kind), BMapLook.GLYPH_CORP))
+		var gi: GlyphIcon = _glyphs.get(id)
+		if gi == null or not is_instance_valid(gi):
+			gi = GlyphIcon.make(gl, BMapLook.BEACON_GLYPH_PX)
+			gi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_sites.add_child(gi)
+			_glyphs[id] = gi
+		gi.glyph = gl
+		gi.position = Vector2(b["g"]) - Vector2(0.0, BMapLook.BEACON_GLYPH_LIFT) - GlyphIcon.cell_size_for(BMapLook.BEACON_GLYPH_PX) * 0.5
+		want[id] = true
+	for id in _glyphs.keys():
+		if not want.has(id):
+			if is_instance_valid(_glyphs[id]):
+				(_glyphs[id] as Node).queue_free()
+			_glyphs.erase(id)
+	if stop_marks != null and is_instance_valid(stop_marks):
+		_sites.move_child(stop_marks, -1)
 
 
 ## The beacons' hover flag follows the hovered site (a view selection).

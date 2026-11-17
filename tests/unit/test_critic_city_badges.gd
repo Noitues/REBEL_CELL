@@ -76,3 +76,11 @@ func test_advance_sticker_rect_is_the_slab_and_its_subline_hangs_below() -> void
 	assert_true(sr.position.y >= s.size.y, "the subline is under the slab, outside the control's rect")
 	var none: BAdvanceSticker = autofree(BAdvanceSticker.new("GO", Palette.CELL_ACID, 3.0))
 	assert_false(none.subline_rect().has_area(), "no subline: no chip")
+
+
+func test_every_site_kind_has_a_kit_pictogram_over_its_beam() -> void:
+	for k in BMapLook.GLYPH_OF:
+		var g: StringName = BMapLook.GLYPH_OF[k]
+		assert_ne(GlyphIcon.table().cell_region(g).size, Vector2.ZERO, "%s's pictogram %s is in the kit's glyph atlas" % [k, g])
+	assert_ne(GlyphIcon.table().cell_region(BMapLook.GLYPH_CORP).size, Vector2.ZERO, "the Corp HQ's stamp is in the atlas")
+	assert_lt(BMapLook.BEACON_GLYPH_LIFT, BMapLook.BEACON_BEAM_BASE, "the pictogram sits on the shortest open beam")

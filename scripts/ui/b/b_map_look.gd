@@ -137,3 +137,17 @@ const GRADE_SHADER := preload("res://shaders/city/city_map_grade.gdshader")
 ## The safehouse moves' glass fill (share of the chrome edge colour), at rest and hovered.
 const MOVE_FILL := 0.08
 const MOVE_FILL_HOT := 0.22
+
+## Critic r1 C3 links and outlines (CityMapMarks, the map's 3D light): ours lime and solid, open orange and solid, locked
+## dim and dashed; the outlines in the beacons' state inks.
+static func mark_inks() -> Dictionary:
+	return {"claimed": CLAIMED, "open": OPEN, "taken": Palette.HARM, "locked": LOCKED, "home": HOME,
+		"link_ours": CLAIMED, "link_open": OPEN, "link_locked": LOCKED}
+
+## Critic r1 C3: the kind pictogram over a lit beacon (the kit's glyph atlas, GlyphIcon): the site kind -> its glyph, the
+## Corp HQ's stamp; the box (px) and its lift over the ground point (px).
+const GLYPH_OF := {"TURRET": &"fw_tracer", "RELAY": &"fw_shunt", "NODE": &"hub_hive_core", "SPAWNER": &"hub_swarm_core",
+	"CACHE": &"fw_skimmer", "FIREWALL": &"slice_defrag"}
+const GLYPH_CORP := &"hub_compliance_lock"
+const BEACON_GLYPH_PX := 18.0
+const BEACON_GLYPH_LIFT := 30.0
