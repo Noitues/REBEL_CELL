@@ -38,6 +38,7 @@ TOOLS: dict[str, str] = {
     "sc1": "res://tools/b_capture/b_sc1_capture.tscn",
     "look": "res://tools/b_capture/b_look_capture.tscn",
     "sc3b": "res://tools/b_capture/b_sc3b_capture.tscn",
+    "end": "res://tools/critic/critic_end_capture.tscn",
 }
 
 
@@ -96,10 +97,10 @@ SHOTS: list[tuple[str, str, str, list[str], list[str]]] = [
     ("hq", "damage_stage_3", "look", ["hq_stage_3"], [ref("round42_hq_room", "hq_room.png")]),
     ("hq", "damage_stage_4", "look", ["hq_stage_4"], [ref("round42_hq_room", "hq_room.png")]),
     ("end", "won_memo", "look", ["end_won"], [ref("solace_endscreens", "d1_win.png")]),
-    ("end", "lost_memo_arriving", "look", ["end_lost_mid_arrival"], [ref("solace_endscreens", "d1_lose.png")]),
-    ("end", "lost_memo", "look", ["end_lost"], [ref("solace_endscreens", "d1_lose.png")]),
-    ("end", "won_in_game", "g3", ["04_end_won"], [ref("solace_endscreens", "d1_win.png")]),
-    ("end", "lost_in_game", "g3", ["05_end_lost"], [ref("solace_endscreens", "d1_lose.png")]),
+    ("end", "lost_memo_arriving", "end", ["lost_memo_arriving"], [ref("solace_endscreens", "d1_lose.png")]),
+    ("end", "lost_memo", "end", ["lost_memo"], [ref("solace_endscreens", "d1_lose.png")]),
+    ("end", "won_in_game", "end", ["won_in_game"], [ref("solace_endscreens", "d1_win.png")]),
+    ("end", "lost_in_game", "end", ["lost_in_game"], [ref("solace_endscreens", "d1_lose.png")]),
     ("end", "dossier_arriving", "sc3b", ["01_dossier_arriving"], [ref(*B107, "loss_printout.png")]),
     ("end", "dossier", "sc3b", ["02_dossier"], [ref(*B107, "loss_printout.png")]),
 ]
