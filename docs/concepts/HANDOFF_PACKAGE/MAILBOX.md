@@ -1953,3 +1953,12 @@ Relayed by build (2026-11-17).
    loud stickers, grease pen and marks slapped onto it. Every element must earn its place in gameplay; no comic panels,
    no decorative feeds; 12-segment wheel, exact forecast, COMMIT on screen, no physical buttons, nothing occluding
    slices. 2-3 alts, judged blind vs 8.5.
+
+### A-170 · 2026-11-17 · Designer raid pick: hybrid B5 (B4 UI over B3 map marks) · LOG
+Relayed by build (2026-11-17). Raid look is a hybrid:
+- **UI from B4:** the crew roster, the weapons / supply shelf and B4's single bottom-shelf approach.
+- **City map from B3:** dashed route lines, hand-drawn grease-pencil circle marks, B3's city grade; no sandbag-ring slot
+  circles.
+Next: one hybrid concept frame B5 (for him and the judge) with layout notes (shelf, roster, supply, slot interaction).
+Build lays out the raid HUD to B5 (SC4c leftovers in the same slice); art's world lane takes the B3 map marks in game
+(dashed route, hand-drawn circles, city grade). Concept: D:/rc_tmp/critic/alts/raid/alt_B5.png.
