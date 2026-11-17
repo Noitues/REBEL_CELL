@@ -183,8 +183,9 @@ func stock_key() -> String:
 
 # ---------------------------------------------------------------- the buy
 
-## Page `armWhy(C, kind, st, i, opId)`: {} = the buy is legal, else the refusal (code, rule and the words).
-func why(kind: String, st: String, i: int, op_id: int) -> Dictionary:
+## Page `armWhy(C, kind, st, i, opId, mg)`: {} = the buy is legal, else the refusal (code, rule and the words). `mg`
+## (v46, mergeAnytime) = buy and merge at once: the bought weapon is never stored, so a full locker does not refuse it.
+func why(kind: String, st: String, i: int, op_id: int, mg: bool = false) -> Dictionary:
 	var C := _c()
 	if not on():
 		return _no("off", "The armory is off (armoryRule 0).")
@@ -204,6 +205,8 @@ func why(kind: String, st: String, i: int, op_id: int) -> Dictionary:
 		if o == null:
 			return _no("no_op", "%s has no operative with that number." % st, {"op": op_id})
 		var p: int = int(of["wp"][i])
+		if mg:
+			return _why_merge(o, String(of["w"][i]), p)
 		if C.credits < p:
 			return {"ok": false, "why": WHY_CREDITS, "need": p, "have": C.credits, "text": "Not enough credits: %dc needed, you have %dc." % [p, C.credits]}
 		if not equips(o) and spares(o) >= lv("lockerMax"):
@@ -221,20 +224,36 @@ func why(kind: String, st: String, i: int, op_id: int) -> Dictionary:
 	return _no("not_an_item", "Not an armory item.")
 
 
+## Page armWhy's `mg` branch (v46): the merge must be legal with the bought copy (a lack of credits aside), and the
+## credits cover the price plus the merge fee.
+func _why_merge(o: BOperativeState, k: String, p: int) -> Dictionary:
+	var C := _c()
+	if not g.merge.on():
+		return _no("off", "Merging in the city is off (mergeAnytime 0).")
+	var w: Dictionary = g.merge.why(o.id, k, 1, k)
+	if not w.is_empty() and String(w["why"]) != BCampaignMerge.WHY_CREDITS:
+		return _no("no_merge", "That purchase would not merge: %s" % String(w["text"]), {"merge": w})
+	var need: int = p + g.merge.fee(1)
+	if C.credits < need:
+		return {"ok": false, "why": WHY_CREDITS, "need": need, "have": C.credits, "text": "Not enough credits: %dc needed, you have %dc." % [need, C.credits]}
+	return {}
+
+
 func _no(rule: String, text: String, extra: Dictionary = {}) -> Dictionary:
 	var r: Dictionary = {"ok": false, "why": WHY_ARMORY, "rule": rule, "text": text}
 	r.merge(extra)
 	return r
 
 
-## Parses `w:STATION:I@OPID` / `d:STATION:I` (page /^(w|d):(HQ|[A-H]\d):(\d+)(?:@(\d+))?$/); {} = not an armory id.
+## Parses `w:STATION:I@OPID[:m]` / `d:STATION:I` (page /^(w|d):(HQ|[A-H]\d):(\d+)(?:@(\d+)(:m)?)?$/; `:m` = buy and
+## merge, v46); {} = not an armory id.
 static func parse(b: String) -> Dictionary:
-	var re := RegEx.create_from_string("^(w|d):(HQ|[A-H]\\d):(\\d+)(?:@(\\d+))?$")
+	var re := RegEx.create_from_string("^(w|d):(HQ|[A-H]\\d):(\\d+)(?:@(\\d+)(:m)?)?$")
 	var m := re.search(b)
 	if m == null:
 		return {}
 	var op: int = -1 if m.get_string(4) == "" else int(m.get_string(4))
-	return {"kind": m.get_string(1), "st": m.get_string(2), "i": int(m.get_string(3)), "op": op}
+	return {"kind": m.get_string(1), "st": m.get_string(2), "i": int(m.get_string(3)), "op": op, "mg": m.get_string(5) != ""}
 
 
 ## Page `armMove(C, b)`: the buy (credits, the locker entry or the stock device, the offer marked sold).
@@ -246,9 +265,12 @@ func move(b: String) -> Dictionary:
 	var kind: String = m["kind"]
 	var st: String = m["st"]
 	var i: int = m["i"]
-	var w: Dictionary = why(kind, st, i, int(m["op"]))
+	var mg: bool = m["mg"]
+	var w: Dictionary = why(kind, st, i, int(m["op"]), mg)
 	if not w.is_empty():
 		return w
+	if kind == KIND_D and mg:
+		return _no("not_legal", "That armory buy is not legal now.")
 	var of: Dictionary = offers(st)
 	if C.arm_sold.is_empty() or int(C.arm_sold.get("n", -1)) != C.raids.size():
 		C.arm_sold = {"n": C.raids.size()}
@@ -259,6 +281,10 @@ func move(b: String) -> Dictionary:
 		var o: BOperativeState = C.op(int(m["op"]))
 		var eq: bool = equips(o)
 		C.credits -= int(of["wp"][i])
+		if mg:
+			g.merge.apply(o, String(of["w"][i]), 1, String(of["w"][i]))
+			(sd["w"] as Array).append(i)
+			return g._ok()
 		o.keep.append({"k": of["w"][i], "st": 1, "mod": null, BCampaignRaid.F_LK: 1, "eq": 1 if eq else 0})
 		(sd["w"] as Array).append(i)
 		return g._ok()

@@ -269,6 +269,19 @@
   "vaultInt": 2,
   "vaultMax": 1
  },
+ "merge_anytime": {
+  "note": "v46 (designer 2026-11-16): weapon merges at any time. Lever mergeAnytime 1 (0 = v45: merges only in raid setup). NO raid scenario golden is needed: the rule is the raid-setup rule itself (AM.mergePlan / AM.mergeN, fee mergeFee = s4Fee when the result is star 4) run on a stand-in state of one operative's weapons. Where it lives in the page: lkState, lkPlan, lkWhy, lkApply, lkMove, lkMoves, armWhy (mg), armMove (:m), campaign_auto.html. Stand-in state order = raid start order (equipped locker entries, starters, spare locker entries, shared carry, the bought weapon last), so the survivor is the same weapon as in setup: a starter first, else the lowest id equipped copy, else the lowest id. The survivor is never a carry copy (a carry-only set does not merge); consumed carry copies leave C.carry. Mods: the survivor keeps its mod, else takes the first consumed mod, the rest are lost (setup puts them in the raid mod bag; the city has none). Only on the city map (screen map, not in a netrun, not an advance choice); refused in a raid.",
+  "levers": {
+   "mergeAnytime": 1
+  },
+  "move_ids": [
+   "lmerge:OPID:KEY:STAR (merge one set of the operative's weapons of that kind and star; fee only when the result is star 4)",
+   "arm:w:STATION:I@OPID:m (buy the armory offer and merge it at once with the operative's copies; the bought weapon is never stored, so a full locker is no reason to refuse and the spare cap can never be exceeded)"
+  ],
+  "state_fields": "none added: a merge edits op.keep (st, mod), op.sst / op.smod (a starter that is the survivor) and C.carry; C.cSpent.merge counts the star 4 fee",
+  "bot": "botLkMerge: the city bot merges every legal set before its other city moves",
+  "view": "Armory panel: MERGE button per distinct weapon of each operative at a station (red no match / max star), and +MERGE on an armory offer that completes a set"
+ },
  "relics": {
   "armorer": {
    "n": "Armorer",

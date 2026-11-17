@@ -874,6 +874,14 @@
    "config": "campaign"
   },
   {
+   "id": "mergeAnytime",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v46 merges at any time (0/1)",
+   "description": "v46 merges at any time (0/1): 1 = on the city map (outside a netrun and a raid) an operative's weapons (starters, locker, shared carry) merge by the raid-setup rule and fee (move lmerge:OPID:KEY:STAR), and an armory purchase that completes a set merges at once even when the locker is full (arm:w:STATION:I@OPID:m); 0 = v45 (merges only in raid setup)",
+   "config": "campaign"
+  },
+  {
    "id": "mfExtraPct",
    "domain": "campaign",
    "default": 10,

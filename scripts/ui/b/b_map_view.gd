@@ -238,6 +238,10 @@ func _armory(v: VBoxContainer) -> void:
 			var wres: Resource = gs.RK.weapons.get(String(of["w"][i]))
 			var wn: String = TextDb.t(wres, "display_name") if wres != null else String(of["w"][i])
 			v.add_child(make_move_button(tr("%s   %d credits") % [wn, int(of["wp"][i])], mv, "" if w.is_empty() else BWords.why(w)))
+			# v46 buy-and-merge (page "+MERGE"): shown only when legal, as the page does
+			if gs.merge.on() and A.why(BCampaignArmory.KIND_W, st, i, op.id, true).is_empty():
+				v.add_child(make_move_button(tr("%s   %d credits  +MERGE") % [wn, int(of["wp"][i])], mv + ":m", ""))
+		_merges(v, op)
 		for i in (of["d"] as Array).size():
 			var mv: String = "arm:d:%s:%d" % [st, i]
 			var w: Dictionary = A.why(BCampaignArmory.KIND_D, st, i, -1)
@@ -253,6 +257,33 @@ func _armory(v: VBoxContainer) -> void:
 			lk.append(tr("%s %d spare") % [(o as BOperativeState).cs, BCampaignArmory.spares(o)])
 		v.add_child(make_label(tr("locker %s · stock %s (%d/%d)") % [", ".join(lk), ", ".join(stock) if not stock.is_empty() else tr("none"),
 			stock.size(), gs.K.lv("siteStockMax")], UiTheme.font_px(UiTheme.CAPTION), DIM))
+
+
+## v46 city merges (SY6, minimum view; page mgb): one MERGE button per weapon and star the operative holds (locker
+## entries, then starters), with its refusal in words when it cannot merge.
+func _merges(v: VBoxContainer, op: BOperativeState) -> void:
+	if not gs.merge.on():
+		return
+	var seen: Array[String] = []
+	for e in op.keep:
+		if e.get(BCampaignRaid.F_LK) != null and int(e[BCampaignRaid.F_LK]) != 0:
+			var key: String = "%s:%d" % [e["k"], int(e["st"])]
+			if not seen.has(key):
+				seen.append(key)
+	var sst: Array = op.sst if op.sst is Array else []
+	for j in op.starters.size():
+		var st0: int = int(sst[j]) if j < sst.size() and sst[j] != null and int(sst[j]) != 0 else 1
+		var key2: String = "%s:%d" % [op.starters[j], st0]
+		if not seen.has(key2):
+			seen.append(key2)
+	for key in seen:
+		var k: String = key.get_slice(":", 0)
+		var st: int = int(key.get_slice(":", 1))
+		var w: Dictionary = gs.merge.why(op.id, k, st)
+		var wres: Resource = gs.RK.weapons.get(k)
+		var wn: String = TextDb.t(wres, "display_name") if wres != null else k
+		v.add_child(make_move_button(tr("MERGE %s %s%s") % [op.cs, wn, RaidActs._stars(st)], "lmerge:%d:%s:%d" % [op.id, k, st],
+			"" if w.is_empty() else BWords.why(w)))
 
 
 func _heat_bar(v: VBoxContainer) -> void:
