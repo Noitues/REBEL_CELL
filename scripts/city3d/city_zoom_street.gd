@@ -309,7 +309,9 @@ func _cars(cam: CityIsoCamera) -> void:
 	var tl := _view.layer(&"traffic")
 	if tl == null:
 		return
-	var want := _cfg.zr_stage_hide_cars and CityZoomStage.active(_cfg, cam, true)
+	# the netrun street (a flattened band, set_flatten): the cars go with the foreground for good (left on, their neon bodies
+	# drive the camera side's roads as bright bars over the section's cut)
+	var want := (_cfg.zr_stage_hide_cars and CityZoomStage.active(_cfg, cam, true)) or not _flat.is_empty()
 	if tl.visible == want:
 		tl.visible = not want
 
