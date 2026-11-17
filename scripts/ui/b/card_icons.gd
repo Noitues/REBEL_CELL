@@ -2,8 +2,9 @@ class_name CardIcons
 extends RefCounted
 ## Draws a card's pictogram (CardIconLook): the 256 px white-on-transparent PNG named by the look's card -> icon map,
 ## with the plate's soft dark drop and, when asked, a dark keyline. Static and stateless (a texture cache only); callers
-## draw inside their own `draw` callback and fall back to the kind silhouette when `draw` returns false. The textures
-## are imported with mipmaps: a caller drawing them small sets its CanvasItem's texture_filter to
+## draw inside their own `draw` callback and fall back to the kind silhouette when `draw` returns false. The drawn
+## texture is a mipmapped copy made once per icon at load (like BHqLook.glyph_mipmapped: the .import files are not in
+## git, so the import settings cannot carry mipmaps); a caller drawing it small sets its CanvasItem's texture_filter to
 ## TEXTURE_FILTER_LINEAR_WITH_MIPMAPS (`MIP_FILTER`).
 
 const MIP_FILTER := CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -11,7 +12,7 @@ const MIP_FILTER := CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 static var _cache: Dictionary = {}
 
 
-## The pictogram texture of card `proto` (null when the look has no icon for it or the file is missing).
+## The pictogram texture of card `proto` with mipmaps (null when the look has no icon for it or the file is missing).
 static func texture(look: CardIconLook, proto: String) -> Texture2D:
 	if look == null:
 		return null
@@ -20,8 +21,19 @@ static func texture(look: CardIconLook, proto: String) -> Texture2D:
 		return null
 	var p: String = look.icon_dir.path_join(id + ".png")
 	if not _cache.has(p):
-		_cache[p] = load(p) if ResourceLoader.exists(p) else null
+		_cache[p] = _mipmapped(load(p) as Texture2D) if ResourceLoader.exists(p) else null
 	return _cache[p]
+
+
+## A copy of `src` with mipmaps (`src` itself when its image cannot be read).
+static func _mipmapped(src: Texture2D) -> Texture2D:
+	var img: Image = src.get_image() if src != null else null
+	if img == null or img.is_empty():
+		return src
+	img.decompress()
+	if not img.has_mipmaps():
+		img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
 
 
 ## True when card `proto` has a pictogram.

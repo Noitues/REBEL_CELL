@@ -63,8 +63,11 @@ func test_icons_are_256_px_and_drawn() -> void:
 		if tex == null:
 			continue
 		assert_eq(tex.get_size(), Vector2(SIZE, SIZE), "icon of %s is %d px" % [p, SIZE])
+		# the drawn texture is CardIcons' runtime mipmapped copy (the .import files are not in git, so whatever the
+		# local import settings say, the hand's small draw must not depend on them)
+		assert_true(tex is ImageTexture, "icon of %s is drawn from the runtime copy" % p)
 		var img: Image = tex.get_image()
-		assert_true(img.has_mipmaps(), "icon of %s is imported with mipmaps (drawn small in the hand)" % p)
+		assert_true(img.has_mipmaps(), "icon of %s has mipmaps at runtime (drawn small in the hand)" % p)
 		var used: Rect2i = img.get_used_rect()
 		assert_gt(used.size.x * used.size.y, SIZE * SIZE / 8, "icon of %s draws something" % p)
 
