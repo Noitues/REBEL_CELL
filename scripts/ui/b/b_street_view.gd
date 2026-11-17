@@ -73,6 +73,8 @@ var _terr: Dictionary = {}
 var run: Dictionary = {}
 var plate: CityNetrunPlate = null
 var _plate_key: String = ""
+## Art lane B (transitions v6): the street camera's moves (node zoom, T2 into a room, T4 back; BStreetMotion, under the city).
+var motion: BStreetMotion = null
 
 
 func _ready() -> void:
@@ -117,6 +119,13 @@ func _ensure_city() -> void:
 	plate.name = "NetrunPlate"
 	_city.add_child(plate)
 	_plate_key = ""
+	# Art lane B: the street camera's moves (Signal Up: the chrome alpha and the landing come back as signals)
+	motion = BStreetMotion.new()
+	motion.name = "StreetMotion"
+	_city.add_child(motion)
+	motion.setup(CityView3D.CONFIG, _city, _tex, rooms3d)
+	motion.settled.connect(_place)
+	motion.chrome_changed.connect(set_chrome_alpha)
 
 
 ## The seed of the city this street is drawn on: the campaign's own (`gs.c.city_seed`, the city the rules laid the rooms
@@ -185,6 +194,14 @@ func _rebuild() -> void:
 	var hint := make_label(tr("Click a lit room to go on. Health does not refill on the street."), UiTheme.font_px(UiTheme.CAPTION), DIM)
 	hint.position = Vector2(12, 62)
 	add_child(hint)
+	if motion != null:
+		# art lane B: the node zoom (also the mouse wheel over the street)
+		var zb := Button.new()
+		zb.name = "ZoomNode"
+		zb.text = tr("NODE ZOOM")
+		zb.position = Vector2(_view_size().x - MINI.x - 150.0, 8)
+		zb.pressed.connect(func() -> void: zoom_node(motion.mode != CityZoomMotion.Mode.NODE))
+		add_child(zb)
 	_place()
 
 
@@ -230,6 +247,8 @@ func _place() -> void:
 			pose = frontage.get("cam", null)
 		in_street = pose != null
 		cam = pose if pose != null else BStreetStage.city_camera(cfg, _poly, s, rooms, _focus, vs, safe, ground)
+		if motion != null and in_street:
+			cam = motion.framed(cam, rooms)  # art lane B: the framing of the street camera's move (node zoom, combat pose)
 		if _city != null:
 			# The city renders at art's reference width (its zoom bands are px per BU at 1920 wide), scaled to the view.
 			var rs: Vector2 = vs * (BStreetStage.REF_VIEW.x / vs.x)
@@ -263,6 +282,8 @@ func _place() -> void:
 				_rects[node.id] = BStreetStage.schematic_rect(safe, li, node.row, _focus)
 	if _web != null:
 		_web.visible = not zooming()
+		if motion != null:
+			set_chrome_alpha(float(motion.last.get("chrome", CityZoomMotion.static_chrome(motion.mode))))  # art lane B
 		_web.queue_redraw()
 	_sync_rooms3d()
 
@@ -392,6 +413,8 @@ func _sync_rooms3d() -> void:
 		list.append(e)
 	rooms3d.show_street(list, _links3d(s, reach))
 	_sync_plate(list)
+	if motion != null:
+		motion.walls_shown()  # art lane B: the move's walls on the rooms just shown
 
 
 ## Art (RC3 plate view): lays the plate dress (CityNetrunPlate) on build's street run once per run and pose (hover and
@@ -670,6 +693,13 @@ func _room_at(p: Vector2) -> int:
 
 
 func _web_input(e: InputEvent) -> void:
+	if motion != null and motion.playing():
+		return  # art lane B: no picks while the camera moves
+	var wb := e as InputEventMouseButton
+	if wb != null and wb.pressed and motion != null and look_3d() and not zooming() \
+			and (wb.button_index == MOUSE_BUTTON_WHEEL_UP or wb.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+		zoom_node(wb.button_index == MOUSE_BUTTON_WHEEL_UP)
+		return
 	if e is InputEventMouseMotion:
 		var h: int = _room_at((e as InputEventMouseMotion).position)
 		set_hover(h if next_ids().has(h) else -1)
@@ -796,6 +826,32 @@ func _draw_web() -> void:
 ## True when the rooms are drawn in the city (art, the integrated street): the city is drawn and framed on the real street.
 func look_3d() -> bool:
 	return _city != null and cam != null and _poly.size() > 1
+
+
+# ---------------------------------------------------------------- art lane B: the street camera's moves (hooks only)
+
+## Art lane B: the street chrome's alpha (everything but the city and its picture: the top bar, tags, legend and the room web).
+func set_chrome_alpha(a: float) -> void:
+	for ch in get_children():
+		if not _keep(ch) and ch is CanvasItem:
+			(ch as CanvasItem).modulate.a = a
+
+
+## Art lane B: true when the street can stay under a room's screen and move its camera into the room (T2 / T4): the city is
+## drawn on the in-street pose and the move is there.
+func can_dock() -> bool:
+	return motion != null and look_3d() and in_street and not zooming()
+
+
+## Art lane B: the node zoom: `in_` true frames the current node close (the zoom room: the current room, before the first step
+## the first option), false goes back to the street wide.
+func zoom_node(in_: bool) -> void:
+	if motion == null or gs == null or gs.c.street == null:
+		return
+	if in_:
+		motion.play(CityZoomMotion.K_NODE_IN, BStreetStage.zoom_room(gs.c.street))
+	else:
+		motion.play(CityZoomMotion.K_NODE_OUT)
 
 
 ## The word tag of a room beside its rect `r` (alpha `k`).
