@@ -30,15 +30,29 @@ const CITY_PAD := 24.0
 const LABEL_LIFT := 34.0
 ## Size of the view before it has one (the body under the top bar at 1280 x 720).
 const REF_SIZE := Vector2(1280, 680)
-## SC1: the STAY / GO stickers read as the plate's big stickers (the kit sticker scaled up).
-const ADVANCE_SCALE := 1.6
-## SC1b (A-152): the tags stand beside their site, straddling its top-right corner (this share of the tag's height above
-## the box, this share of its width inside), never over the site's label; the site panel's size at the foot.
-const TAG_ABOVE := 0.55
-const TAG_INSIDE := 0.2
+## SC1b (A-152): the site panel's size at the foot.
 const ADVANCE_PANEL_W := 400.0
 ## A-157: the gap (px) between the STAY tag and its station's box (STAY stands beside the box, clear of the END ring).
 const STAY_GAP := 14.0
+## Critic r1 (city 3): STAY / GO are die-cut stickers (BAdvanceSticker) at this tilt, a
+## tail from each to its site's badge (tip clear of it by the rim), and the wax arrow STAY > GO with its head and ring.
+const STAY_TILT := -3.0
+const GO_TILT := 3.0
+const TAIL_RIM := 2.0
+const ARROW_BEND := 0.22
+const ARROW_HEAD := 12.0
+const ARROW_POINTS := 12
+const ARROW_RING_GAP := 6.0
+## Critic r1 (city 1-2): the badges' stalk ink and width, the hover wash over the lot and the hover plate's gap / pad.
+const STEM_W := 2.0
+const STEM_BACK_W := 4.0
+const STEM_FOOT_R := 3.0
+const HOVER_WASH_ALPHA := 0.32
+const HOVER_EDGE_W := 2.5
+const HOVER_WASH_GROW := 6.0
+const PLATE_GAP := 10.0
+const PLATE_PAD := 8.0
+const PLATE_W := 250.0
 
 ## The operative picked in the crew list (a view selection, not game state).
 var sel_op: int = -1
@@ -59,6 +73,14 @@ var _tex: TextureRect = null
 var _grounded: bool = false
 ## Art lane B (B-106): the marks as 3D light in the city (CityMapMarks; null in golden mode or with zr_mm_on off).
 var marks3d: CityMapMarks = null
+## Critic r1 (city): site id -> its badge (BMapSiteBadge), its building's screen point (SiteLayer px), the hover plate,
+## and the called raid's stop marks on the map (the raid look's RaidStopMarksLayer: dotted route, reticle, chips).
+var _badges: Dictionary = {}
+var _anchors: Dictionary = {}
+var _plate: PanelContainer = null
+var _plate_head: Label = null
+var stop_marks: RaidStopMarksLayer = null
+var _pencil: PencilSet = null
 
 
 func _ready() -> void:
@@ -177,13 +199,131 @@ func _rebuild() -> void:
 	_sites.draw.connect(_draw_sites)
 	_sites.gui_input.connect(_site_input)
 	add_child(_sites)
+	_badges.clear()
+	stop_marks = null
 	_info = make_label("", UiTheme.font_px(UiTheme.BASE_SIZE), INK)
 	_info.name = "SiteInfo"
 	_info.position = Vector2(LEFT_W + 20, 600)
-	add_child(_info)
+	if gs.city != null:
+		_make_plate()
+	else:
+		add_child(_info)
 	_advance_stickers()
 	_place()
 	_show_info()
+
+
+## Critic r1 (city 2): the hover plate in navy terminal glass, shown beside the hovered site (`_place_plate`): the name in
+## display caps, then the site line (`_info`: kind, tier, state, who is stationed, launch or why not).
+func _make_plate() -> void:
+	_plate = PanelContainer.new()
+	_plate.name = "SitePlate"
+	_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Palette.TERMINAL_BG
+	sb.border_color = Palette.TERMINAL_EDGE
+	sb.border_width_top = int(STEM_BACK_W)
+	sb.set_border_width(SIDE_LEFT, 1)
+	sb.set_border_width(SIDE_RIGHT, 1)
+	sb.set_border_width(SIDE_BOTTOM, 1)
+	sb.set_content_margin_all(PLATE_PAD)
+	_plate.add_theme_stylebox_override("panel", sb)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", UiTheme.SP_XS)
+	_plate.add_child(v)
+	_plate_head = make_label("", UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
+	_plate_head.name = "PlateHead"
+	_plate_head.add_theme_font_override("font", Palette.display())
+	v.add_child(_plate_head)
+	_info.position = Vector2.ZERO
+	_info.add_theme_font_override("font", Palette.mono())
+	_info.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
+	_info.add_theme_color_override("font_color", Palette.TERMINAL_TEXT)
+	_info.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_info.custom_minimum_size.x = PLATE_W
+	v.add_child(_info)
+	_plate.visible = false
+	add_child(_plate)
+
+
+## The hovered site (a view selection): grows its badge, washes its lot, shows its plate beside it ("" = none).
+func set_hover_site(id: String) -> void:
+	if id == hover_site:
+		return
+	if _badges.has(hover_site):
+		(_badges[hover_site] as BMapSiteBadge).hot = false
+	hover_site = id
+	if _badges.has(id):
+		var b: BMapSiteBadge = _badges[id]
+		b.hot = true
+		b.place_at(_rects[id].get_center())
+		_sites.move_child(b, -1)
+	_show_info()
+	_place_plate()
+	if _sites != null:
+		_sites.queue_redraw()
+
+
+## Puts the hover plate beside the hovered badge (right of it, flipped left at the view's edge; kept on screen).
+func _place_plate() -> void:
+	if _plate == null or not is_instance_valid(_plate):
+		return
+	var r: Rect2 = _rects.get(hover_site, Rect2())
+	_plate.visible = hover_site != "" and r.has_area() and cam != null
+	if not _plate.visible:
+		return
+	_plate.reset_size()
+	var sz: Vector2 = _plate.get_combined_minimum_size()
+	var k: float = BMapSiteBadge.HOVER_SCALE
+	var c: Vector2 = _sites.position + r.get_center()
+	var half: float = r.size.x * 0.5 * k
+	var at := Vector2(c.x + half + PLATE_GAP, c.y - sz.y * 0.5)
+	if at.x + sz.x > _vs().x - PLATE_GAP:
+		at.x = c.x - half - PLATE_GAP - sz.x
+	at.y = clampf(at.y, PLATE_GAP, _vs().y - sz.y - PLATE_GAP)
+	_plate.position = at
+
+
+## Critic r1 (city 1): one badge per site and our HQ on the site layer at the declutter's places (`_rects` = the discs,
+## what a click picks), made on first use and refilled each layout.
+func _sync_badges() -> void:
+	var c: BCampaignState = gs.c
+	var chips: Dictionary = {}
+	for id in _anchors:
+		chips[id] = _chip_of(String(id))
+	var laid: Dictionary = BMapSiteBadge.declutter(_anchors, chips)
+	var ids: Array = laid.keys()
+	IdSort.sort_ids(ids)
+	for id in ids:
+		var sid: String = String(id)
+		var b: BMapSiteBadge = _badges.get(sid)
+		if b == null:
+			b = BMapSiteBadge.new()
+			_sites.add_child(b)
+			_badges[sid] = b
+		var s: Dictionary = c.site(sid) if sid != BMapSiteBadge.HOME else {}
+		var kind: String = String(s["kind"]) if not s.is_empty() and s["kind"] != null else ""
+		var st: String = gs.site_state(s) if not s.is_empty() else BMapSiteBadge.ST_CLAIMED
+		var col: bool = bool(laid[id]["collapsed"])
+		b.setup(sid, kind, st, int(s.get("tier", 0)), String(chips[id]), col)
+		b.hot = sid == hover_site
+		var cc: Vector2 = laid[id]["c"]
+		b.place_at(cc)
+		var rr: float = BMapSiteBadge.radius(col)
+		_rects[sid] = Rect2(cc - Vector2(rr, rr), Vector2(rr, rr) * 2.0)
+	for id in _badges.keys():
+		if not laid.has(id):
+			(_badges[id] as BMapSiteBadge).queue_free()
+			_badges.erase(id)
+	if _badges.has(hover_site):
+		_sites.move_child(_badges[hover_site], -1)
+
+
+## The chip under site `id`'s badge: its tier; our HQ's name and integrity.
+func _chip_of(id: String) -> String:
+	if id == BMapSiteBadge.HOME:
+		return tr("OUR HQ  %d/%d") % [gs.c.hq_hp, gs.c.hq_max]
+	return tr("T%d") % int(gs.c.site(id).get("tier", 0))
 
 
 ## The restation prices, in the order the buttons show them.
@@ -280,8 +420,7 @@ func _advance_stickers() -> void:
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(layer)
-	var stay := StickerButton.new(tr("STAY"), Palette.PAPER, 0.04)
-	stay.scale = Vector2.ONE * ADVANCE_SCALE
+	var stay := BAdvanceSticker.new("STAY", Palette.TEXT_HI, STAY_TILT, tr("hold %s") % from_name)
 	stay.name = "Move_advance_no"
 	stay.set_meta("move", "advance:no")
 	stay.set_meta("at", from_id)
@@ -290,8 +429,7 @@ func _advance_stickers() -> void:
 	layer.add_child(stay)
 	var gw: Dictionary = go_why()
 	if gw.is_empty():
-		var go := StickerButton.new(tr("GO"), Palette.CELL_ACID, -0.05)
-		go.scale = Vector2.ONE * ADVANCE_SCALE
+		var go := BAdvanceSticker.new("GO", Palette.CELL_ACID, GO_TILT, tr("move up"))
 		go.name = "Move_advance_yes"
 		go.set_meta("move", "advance:yes")
 		go.set_meta("at", String(c.adv["site"]))
@@ -308,6 +446,7 @@ func _advance_stickers() -> void:
 	var keys := make_label(tr("G  go   .   S  stay") if gw.is_empty() else tr("S  stay"), UiTheme.font_px(UiTheme.CAPTION), TEAL)
 	keys.name = "AdvanceKeys"
 	layer.add_child(keys)
+	_pencil = PencilSet.under(layer)  # critic r1 (city 3): the wax arrow STAY > GO and the ring round GO's site, over the stickers
 
 
 ## The site panel of the advance choice: the site taken (tier, name), who goes, what it gives, and STAY / GO as the two
@@ -360,22 +499,31 @@ func _place_advance() -> void:
 	var layer: Control = get_node_or_null("AdvanceLayer")
 	if layer == null or _sites == null:
 		return
+	var tips: Dictionary = {}
 	for n in ["Move_advance_no", "Move_advance_yes"]:
-		var s: StickerButton = layer.get_node_or_null(n)
+		var s: BAdvanceSticker = layer.get_node_or_null(n)
 		if s == null:
 			continue
 		var id: String = String(s.get_meta("at"))
 		var r: Rect2 = _rects.get("_home" if id == BCampaignState.HQ else id, Rect2())
 		if not r.has_area():
 			r = Rect2(Vector2(40, 40), Vector2.ZERO)
-		var sz: Vector2 = s.size * ADVANCE_SCALE
-		var at: Vector2 = _sites.position + Vector2(r.end.x - sz.x * (1.0 - TAG_INSIDE), r.position.y - sz.y * TAG_ABOVE)
+		var sz: Vector2 = s.size
+		# critic r1 (city 3): GO stands up-right of its site's badge with its tail down to it, never over it
+		var at: Vector2 = _sites.position + Vector2(r.end.x + STAY_GAP, r.position.y - sz.y - STAY_GAP)
 		if n == "Move_advance_no":
 			# A-157: STAY stands beside its station (left of the box, else right), never over the ring drawn at the END stop
 			at = _sites.position + Vector2(r.position.x - sz.x - STAY_GAP, r.get_center().y - sz.y * 0.5)
 			if at.x < 2.0:
 				at.x = _sites.position.x + r.end.x + STAY_GAP
-		s.position = Vector2(clampf(at.x, 2.0, _vs().x - sz.x - 2.0), maxf(at.y, 2.0))
+		s.position = Vector2(clampf(at.x, 2.0, _vs().x - sz.x - 2.0), clampf(at.y, 2.0, _vs().y - sz.y - 2.0))
+		var bc: Vector2 = _sites.position + r.get_center()
+		var sc: Vector2 = s.position + sz * 0.5
+		var d: Vector2 = (sc - bc).normalized() if sc != bc else Vector2.UP
+		var tip: Vector2 = bc + d * (r.size.x * 0.5 + TAIL_RIM * 2.0)
+		s.tail_to = tip - s.position
+		tips[n] = {"sticker": Rect2(s.position, sz), "badge": bc, "r": r.size.x * 0.5}
+	_lay_advance_pencil(tips)
 	var disp: Label = layer.get_node_or_null("Dispatch")
 	if disp != null:
 		disp.position = Vector2(LEFT_W + 20.0, _vs().y - 30.0)
@@ -385,6 +533,33 @@ func _place_advance() -> void:
 	var keys: Label = layer.get_node_or_null("AdvanceKeys")
 	if keys != null:
 		keys.position = Vector2(_vs().x - 160.0, _vs().y - 28.0)
+
+
+## Critic r1 (city 3, advance_choice): the player's plan in wax (the kit's PencilSet): an arrow bent from STAY up to GO's
+## site, stopping short of its badge, and a hand ring round that badge. Laid again each layout (the marks keep their
+## write-on). No GO (the rules refuse it): no pencil.
+func _lay_advance_pencil(tips: Dictionary) -> void:
+	if _pencil == null or not is_instance_valid(_pencil):
+		return
+	_pencil.begin()
+	if tips.has("Move_advance_no") and tips.has("Move_advance_yes"):
+		var st: Rect2 = tips["Move_advance_no"]["sticker"]
+		var bc: Vector2 = tips["Move_advance_yes"]["badge"]
+		var br: float = float(tips["Move_advance_yes"]["r"])
+		var a := Vector2(st.end.x, st.position.y)
+		var d: Vector2 = (bc - a).normalized() if bc != a else Vector2.UP
+		var b: Vector2 = bc - d * (br * BMapSiteBadge.HOVER_SCALE + ARROW_HEAD)
+		var mid: Vector2 = (a + b) * 0.5 + (b - a).orthogonal() * ARROW_BEND
+		var curve := PackedVector2Array()
+		for i in ARROW_POINTS + 1:
+			var t: float = float(i) / float(ARROW_POINTS)
+			curve.append(a.lerp(mid, t).lerp(mid.lerp(b, t), t))
+		var hd: Vector2 = (b - curve[curve.size() - 2]).normalized()
+		var head := PackedVector2Array([b - hd * ARROW_HEAD + hd.orthogonal() * ARROW_HEAD * 0.6, b, b - hd * ARROW_HEAD - hd.orthogonal() * ARROW_HEAD * 0.6])
+		_pencil.stroke("advance_arrow", [curve, head] as Array[PackedVector2Array], GreasePencilMark.Ink.PLAN)
+		var rr: float = br * BMapSiteBadge.HOVER_SCALE + ARROW_RING_GAP
+		_pencil.circle("advance_ring", bc, Vector2(rr, rr), GreasePencilMark.Ink.PLAN)
+	_pencil.end()
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
@@ -461,6 +636,7 @@ func _places() -> Dictionary:
 ## above its real building, the links as real street walks, the route line.
 func _layout_city() -> void:
 	_rects.clear()
+	_anchors.clear()
 	var cfg: CityConfig = CityView3D.CONFIG
 	var m: BCityMap = gs.city
 	var vs: Vector2 = _vs()
@@ -479,8 +655,9 @@ func _layout_city() -> void:
 	cam = CityIsoCamera.for_view(cfg, "grid", vs)
 	# The label boxes stand above their buildings: the frame keeps room for them at its top.
 	var fr: Rect2 = frame_rect()
-	fr.position.y += LABEL_LIFT + CITY_CELL.y * 0.5
-	fr.size.y -= LABEL_LIFT + CITY_CELL.y * 0.5
+	var reserve: float = BMapSiteBadge.STEM_REST + BMapSiteBadge.DISC_R
+	fr.position.y += reserve
+	fr.size.y -= reserve
 	BStreetStage.fit_in_rect(cam, pts, CITY_CELL.x * 0.5 * float(cfg.views["grid"][2]) / vs.x, float(cfg.views["netrun"][2]),
 		float(cfg.views["grid"][2]) * 2.0, fr)
 	if _city != null:
@@ -500,6 +677,7 @@ func _layout_city() -> void:
 			foot.append(cam.project(CityIsoCamera.lot_to_world(cfg, corner, gy)) - off)
 		_feet[id] = foot
 		var c: Vector2 = cam.project(CityIsoCamera.lot_to_world(cfg, p["pos"], gy)) - off
+		_anchors[id] = c
 		_rects[id] = Rect2(c - Vector2(CITY_CELL.x * 0.5, LABEL_LIFT + CITY_CELL.y), CITY_CELL)
 	# Links: the real street walk between neighboring stations (and from each first-tier site home).
 	for s in gs.c.sites:
@@ -516,7 +694,10 @@ func _layout_city() -> void:
 	if not route.is_empty():
 		_route_px = _px(cfg, route, ground, off)
 	if marks3d != null:
-		marks3d.show_marks(CityMapMarks.marks_for(gs, places, route), ground, cam.ortho / maxf(vs.x, 1.0))  # art lane B (B-106)
+		var mk: Dictionary = CityMapMarks.marks_for(gs, places, route)
+		if not gs.c.rctx.is_empty() and gs.raid != null and not gs.raid.route_banner().is_empty():
+			mk["stops"] = [] as Array[Dictionary]  # critic r1 (city 4): the raid's stops are the raid look's 2D mark set (stop_marks)
+		marks3d.show_marks(mk, ground, cam.ortho / maxf(vs.x, 1.0))  # art lane B (B-106)
 		if marks3d.cfg.zr_mm_route_screen:
 			_route_px = PackedVector2Array()  # art lane B (B-106): the route at the 3D stop rings' height, drawn in screen space
 			for p in marks3d.route_world:
@@ -534,6 +715,60 @@ func _layout_city() -> void:
 							pp.append(q - off)
 					parts.append(pp)
 				_stop_px.append({"role": st["role"], "parts": parts})
+	_sync_badges()
+	_layout_stop_marks(places, ground)
+	_place_plate()
+
+
+## Critic r1 (city 4): the called raid on the map in the raid look's own mark set (A-161 / B-108, RaidStopMarksLayer):
+## the stops of the rules' route banner at review (TARGET current, THEN to come, END . HQ with the heart), their rings
+## and chips crisp in the corp's and our inks, and the route dotted with its arrowheads. No raid called: none.
+func _layout_stop_marks(places: Dictionary, ground: Callable) -> void:
+	var b: Dictionary = gs.raid.route_banner() if gs.raid != null and not gs.c.rctx.is_empty() else {}
+	if b.is_empty() or cam == null:
+		if stop_marks != null and is_instance_valid(stop_marks):
+			stop_marks.queue_free()
+		stop_marks = null
+		return
+	if stop_marks == null or not is_instance_valid(stop_marks):
+		stop_marks = RaidStopMarksLayer.new()
+		_sites.add_child(stop_marks)
+		_sites.move_child(stop_marks, -1)
+	stop_marks.position = Vector2.ZERO
+	stop_marks.size = _sites.size
+	stop_marks.board = Rect2(-_sites.position, _vs())
+	var cfg: CityConfig = CityView3D.CONFIG
+	var bpp: float = cam.ortho / maxf(_vs().x, 1.0)
+	var lift: float = CityStopSeam.stop_lift(cfg)
+	var off: Vector2 = _sites.position
+	var st: Array[Dictionary] = RaidStopMarks.stops(b, BRaidView.STEP_BRIEF, false)
+	for s in st:
+		var key: String = BMapSiteBadge.HOME if bool(s["hq"]) else String(s["id"])
+		var cell: Rect2i = (places[key]["cell"] as Rect2i) if places.has(key) else Rect2i()
+		var p: Vector2 = Vector2.INF
+		var parts: Array[PackedVector2Array] = []
+		var r_px: float = 0.0
+		if cell.has_area():
+			var m: Dictionary = RaidStopMarks.project_stop(cfg, cam, cell, ground, lift, bpp, String(s["role"]), String(s["state"]), off)
+			p = m["c"]
+			parts = m["parts"]
+			r_px = float(m["r_px"])
+		# our HQ's heart is its own badge on the map (BMapSiteBadge), not drawn twice
+		s.merge({"c": p, "parts": parts, "r_px": r_px, "on": p != Vector2.INF, "anchor": p, "hq": false})
+	var legs: Array[Dictionary] = []
+	var whole: PackedVector2Array = route_lots()
+	if whole.size() > 1:
+		legs.append({"pts": RaidStopMarks.project_lots(cfg, cam, whole, ground, lift, off), "off": false})
+	else:
+		for lg in RaidStopMarks.legs(st):
+			var a: Array = RaidStopMarks.station(gs.c, String(st[int(lg["from"])]["id"]))
+			var z: Array = RaidStopMarks.station(gs.c, String(st[int(lg["to"])]["id"]))
+			if a.is_empty() or z.is_empty():
+				continue
+			legs.append({"pts": RaidStopMarks.project_lots(cfg, cam, gs.city.route_polyline([a, z]), ground, lift, off), "off": bool(lg["off"])})
+	stop_marks.stops = st
+	stop_marks.legs = legs
+	stop_marks.queue_redraw()
 
 
 ## The called raid's whole route on the city (lot centers, source first; empty when no road raid is called).
@@ -587,11 +822,7 @@ func site_at(p: Vector2) -> String:
 
 func _site_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion:
-		var h: String = site_at((e as InputEventMouseMotion).position)
-		if h != hover_site:
-			hover_site = h
-			_show_info()
-			_sites.queue_redraw()
+		set_hover_site(site_at((e as InputEventMouseMotion).position))
 	var mb := e as InputEventMouseButton
 	if mb != null and mb.pressed:
 		var id: String = site_at(mb.position)
@@ -621,14 +852,18 @@ func _show_info() -> void:
 		return
 	var c: BCampaignState = gs.c
 	var s: Dictionary = c.site(hover_site) if hover_site != "" else {}
+	if _plate_head != null:
+		_plate_head.text = String(s.get("name", "")).to_upper()
 	if s.is_empty():
-		_info.text = tr("Hover a site.")
+		_info.text = "" if _plate != null else tr("Hover a site.")
 		return
 	var occ: PackedStringArray = []
 	for o in gs.occupants(hover_site):
 		occ.append(o.cs)
 	var line: String = "%s   %s   T%d   %s" % [String(s["name"]), String(s["kind"]) if s["kind"] != null else "",
 		int(s["tier"]), BWords.site_state_word(gs.site_state(s))]
+	if _plate != null:
+		line = "%s . T%d   %s" % [String(s["kind"]) if s["kind"] != null else tr("CORP HQ"), int(s["tier"]), BWords.site_state_word(gs.site_state(s)).to_upper()]
 	if not occ.is_empty():
 		line += "   " + tr("stationed: %s") % ", ".join(occ)
 	if sel_op >= 0:
@@ -642,6 +877,8 @@ func _draw_sites() -> void:
 	var font: Font = get_theme_default_font()
 	if cam != null:
 		_draw_city_marks()
+		if not _badges.is_empty():
+			return  # critic r1 (city 1): the sites are badges on stalks (BMapSiteBadge), not boxes
 	else:
 		# links
 		for s in c.sites:
@@ -677,8 +914,11 @@ func _draw_sites() -> void:
 
 ## City mode: the street links, the called raid's route, each station's real building outlined and tied to its box.
 func _draw_city_marks() -> void:
+	_draw_hover_lot()
+	_draw_stems()
 	if marks3d != null:
-		_draw_route()  # art lane B (B-106): the links and buildings are 3D light in the city (CityMapMarks); the route stays 2D
+		if stop_marks == null:
+			_draw_route()  # art lane B (B-106): the links and buildings are 3D light in the city (CityMapMarks); the route stays 2D
 		return
 	for line in _links:
 		if line.size() > 1:
@@ -697,6 +937,36 @@ func _draw_city_marks() -> void:
 		if r.has_area():
 			_sites.draw_line(Vector2(r.get_center().x, r.end.y), (fp[0] + fp[2]) * 0.5, Color(col, 0.7), 1.5)
 	_draw_route()
+
+
+## Critic r1 (city 2): the hovered site's lot washed in its badge's ring ink, its edge drawn.
+func _draw_hover_lot() -> void:
+	var fp: PackedVector2Array = _feet.get(hover_site, PackedVector2Array())
+	if fp.size() < 3 or not _badges.has(hover_site):
+		return
+	var ink: Color = BMapSiteBadge.ring_ink((_badges[hover_site] as BMapSiteBadge).state)
+	var loop: PackedVector2Array = fp.duplicate()
+	loop.append(fp[0])
+	for g in Geometry2D.offset_polygon(fp, HOVER_WASH_GROW, Geometry2D.JOIN_ROUND):
+		_sites.draw_colored_polygon(g, Color(ink, HOVER_WASH_ALPHA))
+	_sites.draw_polyline(loop, ink, HOVER_EDGE_W)
+
+
+## Critic r1 (city 1): each badge's stalk from its building up to the disc (an ink backing under a pale line), its foot dot.
+func _draw_stems() -> void:
+	var ids: Array = _badges.keys()
+	IdSort.sort_ids(ids)
+	for id in ids:
+		var a: Vector2 = _anchors.get(id, Vector2.INF)
+		var r: Rect2 = _rects.get(id, Rect2())
+		if a == Vector2.INF or not r.has_area():
+			continue
+		var top := Vector2(r.get_center().x, r.end.y)
+		var ink: Color = BMapSiteBadge.ring_ink((_badges[id] as BMapSiteBadge).state) if String(id) != BMapSiteBadge.HOME else Palette.CELL_PINK
+		_sites.draw_line(a, top, Palette.INK, STEM_BACK_W)
+		_sites.draw_line(a, top, ink, STEM_W)
+		_sites.draw_circle(a, STEM_FOOT_R + 1.0, Palette.INK)
+		_sites.draw_circle(a, STEM_FOOT_R, ink)
 
 
 ## The called raid's route: the red line with its source dot and its head at our HQ.

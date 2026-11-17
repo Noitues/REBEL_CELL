@@ -162,14 +162,15 @@ func _city() -> void:
 			ids.append(String(s["id"]))
 	IdSort.sort_ids(ids)
 	if not ids.is_empty():
-		v.set("hover_site", String(ids[0]))
-		v.call("_show_info")
-		var sites: Control = v.get("_sites")
-		if sites != null:
-			sites.queue_redraw()
+		# the real hover path: a mouse move over the site's badge on the site layer (its gui_input)
+		var r: Rect2 = (v.get("_rects") as Dictionary).get(String(ids[0]), Rect2())
+		var mv := InputEventMouseMotion.new()
+		mv.position = r.get_center()
+		v.call("_site_input", mv)
+		print("CRITICCAP hover %s at %s -> %s" % [String(ids[0]), str(mv.position), str(v.get("hover_site"))])
 		await _shot("site_hover")
-		v.set("hover_site", "")
-		v.call("_show_info")
+		mv.position = Vector2(-1000, -1000)
+		v.call("_site_input", mv)
 	else:
 		_missing("site_hover")
 	var claimed := false
