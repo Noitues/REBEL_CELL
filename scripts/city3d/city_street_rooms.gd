@@ -52,7 +52,7 @@ func setup(view: CityView3D) -> void:
 ## String (StreetRoomKit kind), elite: bool, col: Color (the kit's colour), energy: float, ring: Color (the ring round the
 ## box; alpha 0 = none), open: float (1 the wall cut, 0 the wall shown), sign: String ("" = none), sign_col: Color} and
 ## optionally prop (Color), spill, light (floats), frame_k (the kit frame's share, default 1), cut (false: no face cut of its
-## own), glow (false: no screen / lamp glows). A link: {pts: PackedVector3Array, col: Color, width: float (BU), dash: float
+## own), glow (false: no screen / lamp glows), pool (the floor glow pool's gain, 0 = none). A link: {pts: PackedVector3Array, col: Color, width: float (BU), dash: float
 ## (BU, 0 = solid), walk: bool (a walkway with rails and stairs)}.
 func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 	_free_children()
@@ -77,6 +77,8 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 			r["col"], room_cfg, not ug)
 		if float(r.get("spill", 0.0)) > 0.0 and not ug:
 			_add_spill(box, r["col"], float(r["spill"]))
+		if float(r.get("pool", 0.0)) > 0.0:
+			_add_pool(box, r["col"], float(r["pool"]))
 		if float(r.get("light", 0.0)) > 0.0:
 			# the plate's lit rooms: a warm lamp inside that also lights the walls and the gallery round the opening
 			var lamp := OmniLight3D.new()
@@ -91,7 +93,7 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 			lamp.global_position = lc - Vector3(lt.x, 0.0, lt.y) * ((box["half"] as Vector3).z + _cfg.zr_walk_off_bu)
 		if mesh != null:
 			_add_mesh("Room_%d" % int(r["id"]), mesh, float(r["energy"]), float(r.get("frame_k", 1.0)))
-		if r.has("prop") and not ug and bool(r.get("glow", true)):
+		if r.has("prop") and bool(r.get("glow", not ug)):
 			_room_glows(box)
 		if ug:
 			_add_mesh("Shaft_%d" % int(r["id"]), _shaft(box, kit_h, (r["col"] as Color) * _cfg.zr_room_shaft_k), 1.0)
@@ -216,6 +218,51 @@ func _add_spill(box: Dictionary, col: Color, gain: float) -> void:
 	mat.set_shader_parameter(&"gain", gain)
 	mi.material_override = mat
 	add_child(mi)
+
+
+## Art (pass 3, rooms the hero): the room's light pooled on the floor in front of `box`: the street at a street room's door
+## (the ground there), the gallery floor under an underground slot (its own floor). Additive, fading out from the opening.
+func _add_pool(box: Dictionary, col: Color, gain: float) -> void:
+	var c: Vector3 = box["centre"]
+	var h: Vector3 = box["half"]
+	var s: Vector2 = box["s"]
+	var t: Vector2 = box["t"]
+	var f: Vector2 = Vector2(c.x, c.z) - t * h.z
+	var y: float = float(box["base"])
+	if not bool(box["underground"]) and _view != null and _view.model != null:
+		y = _view.model.ground_at(CityIsoCamera.world_to_lot(_cfg, _w(f, y)))
+	y += _cfg.zr_room_pool_lift_bu
+	var hw: Vector2 = s * (h.x + _cfg.zr_room_pool_bu * 0.5)
+	var out: Vector2 = -t * _cfg.zr_room_pool_bu
+	var arr: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	_quad(arr, _w(f - hw - out, y), _w(f + hw - out, y), _w(f + hw + out, y), _w(f - hw + out, y), col)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = arr[0]
+	arrays[Mesh.ARRAY_COLOR] = arr[1]
+	arrays[Mesh.ARRAY_TEX_UV] = arr[2]
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mi := MeshInstance3D.new()
+	mi.name = "Pool"
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = GLOW_SHADER
+	mat.set_shader_parameter(&"gain", gain)
+	mat.set_shader_parameter(&"radial", true)
+	mat.set_shader_parameter(&"fall", _cfg.zr_room_pool_fall)
+	mi.material_override = mat
+	add_child(mi)
+
+
+## Art (pass 3, the lower gallery's bays): a hash in [0, 1) of bay `k` of a section salted by `salt` (its length), channel `ch`
+## (each of a bay's choices draws its own channel). Pure and deterministic.
+static func gal_hash(k: int, salt: int, ch: int) -> float:
+	var h: int = (k * 73856093) ^ (salt * 19349663) ^ (ch * 83492791)
+	h = (h ^ (h >> 13)) * 1274126177
+	h = h ^ (h >> 16)
+	return float(posmod(h, 10007)) / 10007.0
 
 
 ## The boxes sent to the cut (tests): [{box, ring, open, reach, ring_on}].

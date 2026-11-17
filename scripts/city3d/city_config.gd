@@ -1843,14 +1843,21 @@ extends Resource
 @export var zr_stair_span_k: float = 0.8
 @export var zr_stair_tread_bu: float = 0.35
 ## The plate's rooms: the kit colour mixed `zr_room_white_k` toward white (lit white cutaways).
-@export var zr_room_white_k: float = 0.2
+@export var zr_room_white_k: float = 0.08
 ## The rooms' emission under the netrun look's exposure (the street post holds about a quarter stop of the city's): their energy times this.
-@export var zr_room_net_gain: float = 2.6
+@export var zr_room_net_gain: float = 4.4
 ## The plate's lit interiors: the kit's furniture in this colour (not near-black), the warm light under the room `spill` BU down the
 ## facade at `spill_gain` in `spill_col`.
-@export var zr_room_prop: Color = Color(0.78, 0.6, 0.44)
-@export var zr_room_spill_bu: float = 3.0
-@export var zr_room_spill_gain: float = 0.8
+@export var zr_room_prop: Color = Color(0.2, 0.14, 0.11)
+@export var zr_room_spill_bu: float = 4.5
+@export var zr_room_spill_gain: float = 1.4
+## Pass 3 (rooms the hero): each lit room's glow pool on the floor in front of it (the street at its door, the gallery floor
+## under a section slot): `pool_bu` out from the opening, the room's width plus `pool_bu` across, `pool_lift_bu` over the
+## floor, centred on the opening (radial, fall `pool_fall`; the inner half lights the room's floor), at `pool_gain` of the room's colour (a slot's at `zr_net_section_slot_pool_k` of that).
+@export var zr_room_pool_bu: float = 3.5
+@export var zr_room_pool_lift_bu: float = 0.3
+@export var zr_room_pool_gain: float = 0.9
+@export var zr_room_pool_fall: float = 1.6
 @export var zr_room_spill_col: Color = Color(1.0, 0.78, 0.5)
 ## The warm lamp each lit room carries (OmniLight3D just outside its opening): range and energy.
 @export var zr_room_light_range_bu: float = 7.0
@@ -1974,12 +1981,15 @@ extends Resource
 @export var zr_net_section_gain: float = 0.32
 @export var zr_net_section_lit_gain: float = 1.6
 ## The underground room slots' light against the street rooms' (zr_room_net_gain): the lower tiers read quieter than the street.
-@export var zr_net_section_slot_k: float = 0.16
+@export var zr_net_section_slot_k: float = 0.5
+## Pass 3: a slot room's glow pool on the gallery floor (zr_room_pool_gain times this) and whether its screens / lamps glow.
+@export var zr_net_section_slot_pool_k: float = 0.7
+@export var zr_net_section_slot_glow: bool = true
 ## The underground slots as recessed rooms (the plate's lit cutaways below grade): `slot_depth_k` of zr_room_depth_bu deep (side
 ## walls read in perspective), the kit colour mixed `slot_warm_k` toward the warm interior `slot_warm` (not toward white).
 @export var zr_net_section_slot_depth_k: float = 1.8
 @export var zr_net_section_slot_warm: Color = Color(1.0, 0.72, 0.42)
-@export var zr_net_section_slot_warm_k: float = 0.55
+@export var zr_net_section_slot_warm_k: float = 0.22
 ## The apron in front of the street (CityStreetRooms.show_apron): the paving `apron_lift` over grade, the sidewalk along the curb
 ## `walk` wide and `walk_rise` higher, the curb line colour, curb lights `lamp` BU long every zr_net_section_lamp_bu.
 @export var zr_net_apron_lift_bu: float = 0.12
