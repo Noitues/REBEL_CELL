@@ -86,7 +86,6 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on your nodes) of the %d it holds."
 %s   %d credits,%s   %d credits
 %s   PICK 1 OF %d   >,%s   PICK 1 OF %d   >
-%s   RUN HEALTH %d / %d   unbanked credits %d,%s   RUN HEALTH %d / %d   unbanked credits %d
 %s   SKIPPED,%s   SKIPPED
 %s   TAKEN: %s,%s   TAKEN: %s
 %s  %s  lv %d  (%d xp),%s  %s  lv %d  (%d xp)
@@ -191,6 +190,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 "%s, a T%d %s","%s, a T%d %s"
 "%s, then %s","%s, then %s"
 "%s, your home server","%s, your home server"
+%s-strength fight.,%s-strength fight.
 %s.,%s.
 %s: %s,%s: %s
 %s: %s.,%s: %s.
@@ -221,6 +221,8 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 "+%d cr   (%d cr per segment, max %d per fight)","+%d cr   (%d cr per segment, max %d per fight)"
 +%d cr   fast win,+%d cr   fast win
 +%d more routes (lettered on the map),+%d more routes (lettered on the map)
+"+%d run health, not over the max, or an implant, or an upgrade.","+%d run health, not over the max, or an implant, or an upgrade."
+"+%d run health, not over the max.","+%d run health, not over the max."
 +1 = %d,+1 = %d
 +SLOT %d cr,+SLOT %d cr
 ", a run in progress",", a run in progress"
@@ -1834,6 +1836,7 @@ Elite: a harder fight.,Elite: a harder fight.
 Elites,Elites
 "End the run: keep the build and %d banked Schematics; lose %d Cycles and %d unbanked asset(s). No clear, no Rank, no death Heat.","End the run: keep the build and %d banked Schematics; lose %d Cycles and %d unbanked asset(s). No clear, no Rank, no death Heat."
 End turn,End turn
+Ends the street.,Ends the street.
 Enemies,Enemies
 Enemy Resistance,Enemy Resistance
 "Enemy ability: absorbs the first R ticks of your nudges and spins. While resistance is above 0, Flip and Respin are blocked entirely.","Enemy ability: absorbs the first R ticks of your nudges and spins. While resistance is above 0, Flip and Respin are blocked entirely."
@@ -1987,6 +1990,7 @@ FIGHT WON,FIGHT WON
 FILED,FILED
 FINAL HEAT,FINAL HEAT
 FINAL RACK: %s danger,FINAL RACK: %s danger
+FINAL TARGET  .  L%d %s,FINAL TARGET  .  L%d %s
 FIRMWARE,FIRMWARE
 FIRMWARE DROP,FIRMWARE DROP
 FLATLINED,FLATLINED
@@ -2008,6 +2012,7 @@ FROZEN,FROZEN
 Fast-forward the resolve (hold),Fast-forward the resolve (hold)
 Field Operations,Field Operations
 Fight,Fight
+Fight at %s strength.,Fight at %s strength.
 Fight over: %d / %d run HP.,Fight over: %d / %d run HP.
 Fight: win it for Cycles and loot,Fight: win it for Cycles and loot
 Fights,Fights
@@ -2071,6 +2076,8 @@ GHOST OFF,GHOST OFF
 GHOST ON HOME (+%d Heat),GHOST ON HOME (+%d Heat)
 GIVES  %s,GIVES  %s
 GO     not possible now,GO     not possible now
+GO  .  %s,GO  .  %s
+GO  .  PICK A ROOM,GO  .  PICK A ROOM
 GOOD,GOOD
 GRID // active run,GRID // active run
 GRID VIEW,GRID VIEW
@@ -2213,6 +2220,7 @@ Heat %s: flatlined on a run (and the route before it).,Heat %s: flatlined on a r
 Heat %s: flatlined on a run.,Heat %s: flatlined on a run.
 Heat %s: from the route's nodes and events.,Heat %s: from the route's nodes and events.
 Heat +%d,Heat +%d
+Heat +%d.,Heat +%d.
 Heat +0: this run added no Heat.,Heat +0: this run added no Heat.
 Heat Gain,Heat Gain
 Heat Objective Sites,Heat Objective Sites
@@ -2865,7 +2873,6 @@ Music volume,Music volume
 NEED %d,NEED %d
 NEED %d · HAVE %d,NEED %d · HAVE %d
 NETRUN,NETRUN
-NETRUN  %s,NETRUN  %s
 NETRUN // COMPLETE,NETRUN // COMPLETE
 NETRUN // FLATLINED,NETRUN // FLATLINED
 NETRUN // HOME FELL,NETRUN // HOME FELL
@@ -2900,7 +2907,6 @@ NO RUNS YET,NO RUNS YET
 NO SIGNAL,NO SIGNAL
 NO SLOT,NO SLOT
 NODE BUILT,NODE BUILT
-NODE ZOOM,NODE ZOOM
 NODES AT THE END,NODES AT THE END
 NODES DOWN (REPAIR),NODES DOWN (REPAIR)
 NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s).,NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s).
@@ -3042,6 +3048,7 @@ ON %s,ON %s
 ON // slip + split,ON // slip + split
 ON AIR,ON AIR
 ON SITE (%s),ON SITE (%s)
+ONWARD,ONWARD
 OPEN,OPEN
 OPEN KEY: SHOW ALL,OPEN KEY: SHOW ALL
 OPENED BY,OPENED BY
@@ -3072,6 +3079,7 @@ OVFL,OVFL
 OWNED,OWNED
 OWNED  %d / 12  →  %d,OWNED  %d / 12  →  %d
 Off (no correction),Off (no correction)
+On capture:,On capture:
 "On the map: %d DOWN, %d TAKEN","On the map: %d DOWN, %d TAKEN"
 "Once cleared you can claim it (Schematics): it becomes a node of your network, which raids come for.","Once cleared you can claim it (Schematics): it becomes a node of your network, which raids come for."
 One more INFECTED card reaches the CITY LOST line: the campaign ends when this raid resolves.,One more INFECTED card reaches the CITY LOST line: the campaign ends when this raid resolves.
@@ -3354,6 +3362,7 @@ ROUND %d/%d,ROUND %d/%d
 ROUTE,ROUTE
 ROUTE  %s,ROUTE  %s
 ROUTE // pick the next node,ROUTE // pick the next node
+ROUTE KEY,ROUTE KEY
 ROUTE VIEW,ROUTE VIEW
 ROUTED,ROUTED
 ROUTER,ROUTER
@@ -3361,6 +3370,7 @@ ROUTER CLEARED,ROUTER CLEARED
 ROUTING SLIP,ROUTING SLIP
 RUN,RUN
 RUN ASSETS:,RUN ASSETS:
+RUN HEALTH,RUN HEALTH
 RUN HISTORY  //  last %d,RUN HISTORY  //  last %d
 RUN HP,RUN HP
 RUN PATH: %s > %s (TARGET). Back to ROUTE VIEW to pick the next node.,RUN PATH: %s > %s (TARGET). Back to ROUTE VIEW to pick the next node.
@@ -3631,6 +3641,8 @@ STOOD DOWN  (operations abandoned),STOOD DOWN  (operations abandoned)
 STOP %d of %d,STOP %d of %d
 STOP %d/%d,STOP %d/%d
 STOPPED %d/%d,STOPPED %d/%d
+STREET MAP  +,STREET MAP  +
+STREET MAP  -,STREET MAP  -
 STRENGTH,STRENGTH
 STRENGTH %s%%,STRENGTH %s%%
 SUBJECT,SUBJECT
@@ -3884,6 +3896,7 @@ Slot %d: %s%s,Slot %d: %s%s
 Socket %s into slot %d?,Socket %s into slot %d?
 Sold: the offer comes back after the next raid.,Sold: the offer comes back after the next raid.
 Something opens at ICE %d everywhere (%d/%d).,Something opens at ICE %d everywhere (%d/%d).
+"Spend credits on cards, implants and upgrades.","Spend credits on cards, implants and upgrades."
 Spread: the Tide moves on,Spread: the Tide moves on
 Standing guard is free; playing it at the RESPONSE adds %d Heat.,Standing guard is free; playing it at the RESPONSE adds %d Heat.
 Start a netrun at the first open Site,Start a netrun at the first open Site
@@ -4899,6 +4912,8 @@ What the threats go for (their routing rule).,What the threats go for (their rou
 What you do not take is lost.,What you do not take is lost.
 "White bolt: DOWN, your node hit 0 integrity. No bonus and no power to its links until you repair it.","White bolt: DOWN, your node hit 0 integrity. No bonus and no power to its links until you repair it."
 White ring: not reachable yet. Clear a linked Site first.,White ring: not reachable yet. Clear a linked Site first.
+Win: BANK %d credits and %d raid assets.,Win: BANK %d credits and %d raid assets.
+Win: pick 1 of %d cards.,Win: pick 1 of %d cards.
 Window mode,Window mode
 Windowed,Windowed
 Withdraw %s,Withdraw %s
@@ -4934,6 +4949,8 @@ Your uplink has been reassigned to the commons. Burn-up in progress.,Your uplink
 Z flips between OVERVIEW and DECISION.,Z flips between OVERVIEW and DECISION.
 Zoom out to the whole City Grid.,Zoom out to the whole City Grid.
 [ADJUSTER],[ADJUSTER]
+[ENTER]  or click the room,[ENTER]  or click the room
+[G]  the city,[G]  the city
 a Daemon to pick,a Daemon to pick
 a Firmware chip to pick,a Firmware chip to pick
 a POWER card can appear,a POWER card can appear
@@ -4985,6 +5002,7 @@ card response %+d,card response %+d
 changes no outcome: another guard already covers it,changes no outcome: another guard already covers it
 changes no outcome: the beams it stops are not the ones that decide this raid,changes no outcome: the beams it stops are not the ones that decide this raid
 chip,chip
+choosing L%d of %d  .  %d ways on  .  %s at L%d,choosing L%d of %d  .  %d ways on  .  %s at L%d
 claimed,claimed
 clean defense %+d,clean defense %+d
 cleared,cleared
@@ -5060,6 +5078,7 @@ hits %s,hits %s
 hold %s,hold %s
 holds the site,holds the site
 home server  %d / %d,home server  %d / %d
+hovered,hovered
 hp_after,hp_after
 hunted,hunted
 in a run,in a run
@@ -5163,6 +5182,7 @@ raids,raids
 recalled to HQ,recalled to HQ
 reclaim,reclaim
 recruit at HQ,recruit at HQ
+regular,regular
 replace support,replace support
 rescue an operative,rescue an operative
 reset all,reset all
@@ -5269,7 +5289,6 @@ x%d carried,x%d carried
 x%d: %d ways to play it end alike; pick one below.,x%d: %d ways to play it end alike; pick one below.
 x1 %s TAKEN // UNPICKED STICKERS FALL OFF,x1 %s TAKEN // UNPICKED STICKERS FALL OFF
 yes,yes
-you / walked,you / walked
 you were always a copy. the original sends its regards.,you were always a copy. the original sends its regards.
 your network holds every threat,your network holds every threat
 your station card shields its Site for %d beams,your station card shields its Site for %d beams
