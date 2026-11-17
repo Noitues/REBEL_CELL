@@ -131,6 +131,7 @@ static func shop_inputs(cfg: CityConfig, m: CityModel, bm: BCityMap, run: Dictio
 	var dir: Vector2i = run["dir"]
 	var sd: Vector2i = Vector2i(-dir.y, dir.x) * int(run["frontage_side"])
 	var seen := {}
+	var lows := {}
 	for i in range(-SHOP_EXT, cells.size() + SHOP_EXT):
 		var sl: Vector2i = (cells[0] as Vector2i) + dir * i
 		var fl: Vector2i = sl + sd
@@ -138,12 +139,24 @@ static func shop_inputs(cfg: CityConfig, m: CityModel, bm: BCityMap, run: Dictio
 		var sw: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(sl) + Vector2(0.5, 0.5))
 		var low: int = -1
 		if k >= 0:
+			if not lows.has(k):
+				lows[k] = -1
+				for n in prisms_on(m, bm.cells[k]):
+					if int(lows[k]) < 0 or float(m.prisms[n]["y0"]) < float(m.prisms[int(lows[k])]["y0"]) - 0.001:
+						lows[k] = n
+			low = int(lows[k])
+			if low >= 0 and cfg.zr_sb_setback_bu > 0.0:
+				# pass 3 (seed 3's patchy frontage): a building standing back from the street more than zr_sb_setback_bu gets a
+				# shallow shop strip at the lot's street edge in its forecourt, so the band stays one lit wall
+				var sdw: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(sl) + Vector2(0.5, 0.5) + Vector2(sd)) - sw
+				var back: float = _setback(cfg, m.prisms[low]["poly"], Vector2(sw.x, sw.z), Vector2(sdw.x, sdw.z).normalized())
+				if back > cfg.zr_sb_setback_bu:
+					var dep: float = minf(back - cfg.zr_sb_setback_gap_bu, cfg.zr_sb_infill_depth_bu)
+					out.append({"key": infill_key(fl), "poly": strip_poly(cfg, fl, dir, sd, dep), "base": m.ground_at(Vector2(fl) + Vector2(0.5, 0.5)),
+						"street": Vector2(sw.x, sw.z), "cell": Rect2i(), "infill": true})
 			if seen.has(k):
 				continue
 			seen[k] = true
-			for n in prisms_on(m, bm.cells[k]):
-				if low < 0 or float(m.prisms[n]["y0"]) < float(m.prisms[low]["y0"]) - 0.001:
-					low = n
 		if low >= 0:
 			out.append({"key": int(m.prisms[low]["key"]), "poly": m.prisms[low]["poly"], "base": float(m.prisms[low]["y0"]),
 				"street": Vector2(sw.x, sw.z), "cell": bm.cells[k]})
@@ -152,6 +165,32 @@ static func shop_inputs(cfg: CityConfig, m: CityModel, bm: BCityMap, run: Dictio
 			# (CityStreetRooms.show_shops draws its box): the lot inset zr_sb_infill_inset_bu, on the ground
 			out.append({"key": infill_key(fl), "poly": infill_poly(cfg, fl), "base": m.ground_at(Vector2(fl) + Vector2(0.5, 0.5)),
 				"street": Vector2(sw.x, sw.z), "cell": Rect2i(fl, Vector2i.ONE), "infill": true})
+	return out
+
+
+## How far (BU) footprint `poly` (world x/z) stands back from the frontage lot's street edge on the line from street lot centre
+## `street` across the frontage lot (`toward`, unit); a footprint off that line leaves the whole lot open (lot_bu).
+static func _setback(cfg: CityConfig, poly: PackedVector2Array, street: Vector2, toward: Vector2) -> float:
+	var far: Vector2 = street + toward * cfg.lot_bu * 1.5
+	var d: float = INF
+	for j in poly.size():
+		var hit: Variant = Geometry2D.segment_intersects_segment(street, far, poly[j], poly[(j + 1) % poly.size()])
+		if hit != null:
+			d = minf(d, (hit as Vector2).distance_to(street))
+	return minf(d - cfg.lot_bu * 0.5, cfg.lot_bu)
+
+
+## A shop strip on frontage lot `lot` (world x/z): the lot's street edge (the side toward -`sd`) inset zr_sb_infill_inset_bu
+## along `dir`, `depth` BU deep from the edge.
+static func strip_poly(cfg: CityConfig, lot: Vector2i, dir: Vector2i, sd: Vector2i, depth: float) -> PackedVector2Array:
+	var i: float = cfg.zr_sb_infill_inset_bu / cfg.lot_bu
+	var dv: float = clampf(depth / cfg.lot_bu, i + 0.05, 1.0)
+	var c0: Vector2 = Vector2(lot) + Vector2(0.5, 0.5)
+	var out := PackedVector2Array()
+	for uv in [Vector2(i, 0.02), Vector2(1.0 - i, 0.02), Vector2(1.0 - i, dv), Vector2(i, dv)]:
+		var lp: Vector2 = c0 + Vector2(dir) * (uv.x - 0.5) + Vector2(sd) * (uv.y - 0.5)
+		var w: Vector3 = CityIsoCamera.lot_to_world(cfg, lp)
+		out.append(Vector2(w.x, w.z))
 	return out
 
 

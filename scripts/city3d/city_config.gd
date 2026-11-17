@@ -1874,7 +1874,7 @@ extends Resource
 @export var zr_sb_bay_gap_bu: float = 0.25
 @export var zr_sb_bay_col_step: int = 3
 @export var zr_sb_bay_key_k: int = 16
-@export var zr_sb_window_white: float = 0.25
+@export var zr_sb_window_white: float = 0.15
 @export var zr_sb_pole_every: int = 2
 @export var zr_sb_row_every: int = 2
 ## Pass 2: frontage lots with no building (not streets) get a low shop pavilion (`infill`): the lot inset `infill_inset_bu`,
@@ -1884,6 +1884,10 @@ extends Resource
 @export var zr_sb_infill_h_bu: float = 4.4
 @export var zr_sb_infill_depth_bu: float = 4.0
 @export var zr_sb_infill_col: Color = Color(0.07, 0.055, 0.075)
+## Pass 3: a frontage building standing more than `setback_bu` back from the lot's street edge gets a shop strip in its
+## forecourt (the gap less `setback_gap_bu` deep, at most zr_sb_infill_depth_bu); 0 = off.
+@export var zr_sb_setback_bu: float = 3.0
+@export var zr_sb_setback_gap_bu: float = 0.8
 @export var zr_sb_side_bu: float = 0.25
 @export var zr_sb_min_bu: float = 1.5
 @export var zr_sb_sill_bu: float = 0.1
@@ -1933,8 +1937,11 @@ extends Resource
 @export var zr_sb_awning_bu: float = 0.7
 @export var zr_sb_awning_drop_bu: float = 0.3
 @export var zr_sb_awning_k: float = 0.45
-@export var zr_sb_spill_bu: float = 9.0
-@export var zr_sb_spill_gain: float = 4.0
+@export var zr_sb_spill_bu: float = 4.5
+@export var zr_sb_spill_gain: float = 3.4
+## Pass 3 (the shop row's light as one lit sidewalk band): each storefront's pool runs `spill_join_bu` past both its ends, over
+## the gaps between bays and buildings.
+@export var zr_sb_spill_join_bu: float = 1.4
 @export var zr_sb_gain: float = 4.5
 @export var zr_sb_cols: PackedColorArray = PackedColorArray([Color(1.0, 0.62, 0.25), Color(1.0, 0.22, 0.6), Color(0.2, 0.78, 1.0),
 	Color(1.0, 0.8, 0.3), Color(0.62, 0.42, 1.0), Color(0.35, 1.0, 0.55), Color(1.0, 0.35, 0.3)])
@@ -2070,7 +2077,7 @@ extends Resource
 @export var zr_sb_refl_segs: int = 6
 @export var zr_sb_refl_fill: float = 0.7
 @export var zr_sb_refl_w_k: float = 0.22
-@export var zr_sb_refl_gain: float = 1.4
+@export var zr_sb_refl_gain: float = 0.5
 ## The post's wet reflection (city_post aaa_wr_march / aaa_wr_shape) held in the netrun plate view (0 = the look's own).
 @export var zr_net_wr_march: Vector4 = Vector4(0.004, 1.12, 0.85, 1.0)
 @export var zr_net_wr_shape: Vector4 = Vector4(0.03, 0.3, 1.2, 0.6)

@@ -622,7 +622,8 @@ func show_shops(shops: Array[Dictionary], skip: Array[Dictionary] = []) -> void:
 				_quad(lit, _w(p0, rc.z), _w(p1, rc.z), _w(p1, rc.w), _w(p0, rc.w), lc)
 		_quad(lit, _w(a + o, y1), _w(b + o, y1), _w(b + o + aw, y1 - dy), _w(a + o + aw, y1 - dy), Color(col * _cfg.zr_sb_awning_k, 1.0))
 		var yg: float = float(sh["base"]) + _cfg.zr_net_apron_lift_bu + _cfg.zr_net_walk_rise_bu + _cfg.zr_link_lift_bu
-		_quad(glow, _w(a + o, yg), _w(b + o, yg), _w(b + o + sp, yg), _w(a + o + sp, yg), col)
+		var jn: Vector2 = (b - a).normalized() * _cfg.zr_sb_spill_join_bu
+		_quad(glow, _w(a - jn + o, yg), _w(b + jn + o, yg), _w(b + jn + o + sp, yg), _w(a - jn + o + sp, yg), col)
 		# the wet road's reflections of the band: broken streaks out across the road under the storefront, the fascia and the blade
 		var face: float = a.distance_to(b)
 		var ud: Vector2 = (b - a) / maxf(face, 0.001)
