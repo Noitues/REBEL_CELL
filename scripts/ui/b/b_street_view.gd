@@ -200,7 +200,7 @@ func _rebuild() -> void:
 		zb.name = "ZoomNode"
 		zb.text = tr("NODE ZOOM")
 		zb.position = Vector2(_view_size().x - MINI.x - 150.0, 8)
-		zb.pressed.connect(func() -> void: zoom_node(motion.mode != CityZoomMotion.Mode.NODE))
+		zb.pressed.connect(func() -> void: frame_node(motion.mode != CityZoomMotion.Mode.NODE))
 		add_child(zb)
 	_place()
 
@@ -698,7 +698,7 @@ func _web_input(e: InputEvent) -> void:
 	var wb := e as InputEventMouseButton
 	if wb != null and wb.pressed and motion != null and look_3d() and not zooming() \
 			and (wb.button_index == MOUSE_BUTTON_WHEEL_UP or wb.button_index == MOUSE_BUTTON_WHEEL_DOWN):
-		zoom_node(wb.button_index == MOUSE_BUTTON_WHEEL_UP)
+		frame_node(wb.button_index == MOUSE_BUTTON_WHEEL_UP)
 		return
 	if e is InputEventMouseMotion:
 		var h: int = _room_at((e as InputEventMouseMotion).position)
@@ -831,10 +831,15 @@ func look_3d() -> bool:
 # ---------------------------------------------------------------- art lane B: the street camera's moves (hooks only)
 
 ## Art lane B: the street chrome's alpha (everything but the city and its picture: the top bar, tags, legend and the room web).
+## Below half it takes no picks (a room's screen over the street gets every click).
 func set_chrome_alpha(a: float) -> void:
 	for ch in get_children():
 		if not _keep(ch) and ch is CanvasItem:
 			(ch as CanvasItem).modulate.a = a
+		if ch is BaseButton:
+			(ch as BaseButton).disabled = a < 0.5
+	if _web != null:
+		_web.mouse_filter = Control.MOUSE_FILTER_STOP if a >= 0.5 else Control.MOUSE_FILTER_IGNORE
 
 
 ## Art lane B: true when the street can stay under a room's screen and move its camera into the room (T2 / T4): the city is
@@ -845,7 +850,7 @@ func can_dock() -> bool:
 
 ## Art lane B: the node zoom: `in_` true frames the current node close (the zoom room: the current room, before the first step
 ## the first option), false goes back to the street wide.
-func zoom_node(in_: bool) -> void:
+func frame_node(in_: bool) -> void:
 	if motion == null or gs == null or gs.c.street == null:
 		return
 	if in_:
