@@ -50,8 +50,10 @@ func setup(view: CityView3D) -> void:
 
 ## Shows `rooms` and `links` (replacing what was shown). A room: {id: int, box: Dictionary (BStreetRooms.room_box), kind:
 ## String (StreetRoomKit kind), elite: bool, col: Color (the kit's colour), energy: float, ring: Color (the ring round the
-## box; alpha 0 = none), open: float (1 the wall cut, 0 the wall shown), sign: String ("" = none), sign_col: Color}. A link:
-## {pts: PackedVector3Array, col: Color, width: float (BU), dash: float (BU, 0 = solid)}.
+## box; alpha 0 = none), open: float (1 the wall cut, 0 the wall shown), sign: String ("" = none), sign_col: Color} and
+## optionally prop (Color), spill, light (floats), frame_k (the kit frame's share, default 1), cut (false: no face cut of its
+## own), glow (false: no screen / lamp glows). A link: {pts: PackedVector3Array, col: Color, width: float (BU), dash: float
+## (BU, 0 = solid), walk: bool (a walkway with rails and stairs)}.
 func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 	_free_children()
 	shown.clear()
@@ -89,7 +91,7 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 			lamp.global_position = lc - Vector3(lt.x, 0.0, lt.y) * ((box["half"] as Vector3).z + _cfg.zr_walk_off_bu)
 		if mesh != null:
 			_add_mesh("Room_%d" % int(r["id"]), mesh, float(r["energy"]), float(r.get("frame_k", 1.0)))
-		if r.has("prop") and not ug:
+		if r.has("prop") and not ug and bool(r.get("glow", true)):
 			_room_glows(box)
 		if ug:
 			_add_mesh("Shaft_%d" % int(r["id"]), _shaft(box, kit_h, (r["col"] as Color) * _cfg.zr_room_shaft_k), 1.0)

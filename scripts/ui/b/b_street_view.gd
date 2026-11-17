@@ -381,7 +381,14 @@ func _sync_rooms3d() -> void:
 			e["spill"] = cfg.zr_room_spill_gain
 			e["light"] = cfg.zr_room_light_energy
 			if not (rec.get("slot", {}) as Dictionary).is_empty():
-				e["cut"] = false  # a section slot room: the section's cut opens it, no face cut of its own
+				# a section slot room, as the fixture's slots: recessed, warm, its props lit, no glare frame, no street spill (the
+				# section's cut opens it, no face cut of its own); its state reads in its energy
+				e["cut"] = false
+				e["col"] = col.lerp(cfg.zr_net_section_slot_warm, cfg.zr_net_section_slot_warm_k)
+				e["energy"] = energy * cfg.zr_room_net_gain * cfg.zr_net_section_slot_k
+				e["frame_k"] = 0.0
+				e["spill"] = 0.0
+				e["glow"] = false
 		list.append(e)
 	rooms3d.show_street(list, _links3d(s, reach))
 	_sync_plate(list)
