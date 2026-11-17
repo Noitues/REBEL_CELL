@@ -1991,3 +1991,15 @@ Relayed by build. Judge each design's ceiling: if its best possible version is b
 reach 8.5, keep polishing until it does. A stall is evidence for the ceiling call, not the trigger. Every trajectory
 report carries one line per screen: "ceiling estimate: reaches 8.5 / caps at ~X, because ...". Updated
 D:/rc_tmp/critic/ALT_BRIEF.md and trajectory.md (current estimates listed there).
+
+### A-175 · 2026-11-17 · Designer: fight A3 rulings (notebook hand, no green corp, pencil-only selection, sticker carry) · LOG
+Relayed by build. Folded into the fight A3 concept (after A2 won its blind judge 7.5 vs B 7.0, A 6.5, current 4.5).
+1. **Hand:** the hand is the top edge of OUR composition notebook along the bottom of the screen, with the hacking
+   stickers on it. It is a notebook of stickers to play, not a hand of cards, and it matches the reward notebook (A2).
+2. **Corp side:** pull it away from green. It is cold and sterile, in A2's blueprint chrome direction.
+3. **Selection:** the grease-pencil circle is the only mark. No UI shading or highlight that marks the same selection again.
+4. **Sticker play:** peel, pick up, carry, drop on the target, dissolve into the target, then the effect plays out. No
+   "PROGRAM HELD" box. Removing it from the game comes after the visual design settles; the concepts already omit it.
+Kept from A2: J. DOE struck out and overwritten as IVO, SEND IT over COMMIT, the exact forecast as the second read.
+A3 gets a blind judge against A2 and the 8.5 target.
+HQ: the cyberspace judge put A Disk Map at 8.5 (TARGET), room C 8.0, Squat 7.5, Topology 7.0, current 3.0. It is with the designer.
