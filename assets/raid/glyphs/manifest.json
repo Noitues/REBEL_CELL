@@ -4,7 +4,8 @@
  "about": "Raid look (Deface v3, raid direction C, set 7) glyphs: 256 px, white on transparent (alpha = coverage), drawn by RaidGlyphs with the bible 3.5 dark outline. Copied unchanged; do not edit by hand.",
  "source": {
   "new": "art-pass docs/concepts/raid_v3/icons/raid_*.png (commit 23688ca2), drawn by docs/concepts/raid_v3/src/raid_icons.py; proposals, see raid_v3/NOTES.md 'Icons: the LOCKED glyph set first' and icons_key.png",
-  "reused": "art-pass docs/concepts/round17_slice_system/glyphs/*.png (commit d76ff3a6b), the LOCKED glyph set (index.txt there)"
+  "reused": "art-pass docs/concepts/round17_slice_system/glyphs/*.png (commit d76ff3a6b), the LOCKED glyph set (index.txt there)",
+  "hq": "art-pass docs/concepts/glyphs_hq/src/glyphs_hq.py (the missing weapon / device pictograms, same grammar as raid_icons.py); review sheet docs/concepts/glyphs_hq/glyph_sheet.png"
  },
  "files": {
   "raid_smg.png": "new: weapon SMG",
@@ -28,6 +29,35 @@
   "placeholder_bomb.png": "reused: device mine",
   "picto_target.png": "reused (art call, not on icons_key): class glyph Gunner",
   "placeholder_key.png": "reused (art call, not on icons_key): class glyph Hacker",
-  "placeholder_vault.png": "reused (art call, not on icons_key): class glyph Fixer"
+  "placeholder_vault.png": "reused (art call, not on icons_key): class glyph Fixer",
+  "raid_barrier.png": "new (hq): weapon BARRIER, Barrier Kit: road sawhorse: striped plank on legs (6 hp wall)",
+  "raid_blade.png": "new (hq): weapon BLADE, Monoblade: single-edged blade, point up (point-blank cut)",
+  "raid_bountyg.png": "new (hq): weapon BOUNTYG, Bounty Carbine: carbine + coin (each kill pays)",
+  "raid_bulwark.png": "new (hq): weapon BULWARK, Bulwark Plate: tall riot plate with a view slot (10 hp wall)",
+  "raid_charge.png": "new (hq): weapon CHARGE, Shaped Charge: block with a cone cut + burst (wall that blows)",
+  "raid_coil.png": "new (hq): weapon COIL, Overload Coil: tesla coil with a spark",
+  "raid_cross.png": "new (hq): weapon CROSS, Crossroads Cannon: wheeled cannon + crossing mark",
+  "raid_drones.png": "new (hq): weapon DRONES, Drone Swarm: three quadcopters",
+  "raid_flak.png": "new (hq): weapon FLAK, Flak Cannon: twin AA barrels + air burst",
+  "raid_flamer.png": "new (hq): weapon FLAMER, Flamer: nozzle gun + flame jet",
+  "raid_gl.png": "new (hq): weapon GL, Grenade Launcher: drum launcher (revolver drum, fat barrel)",
+  "raid_lance.png": "new (hq): weapon LANCE, Pulse Lance: lance through a split plate (ignores armor)",
+  "raid_laneg.png": "new (hq): weapon LANEG, Lane Gun: shots down a lane between road edges",
+  "raid_long.png": "new (hq): weapon LONG, Long Rifle: sniper rifle: scope + bipod",
+  "raid_marks.png": "new (hq): weapon MARKS, Marksman Rifle: rifle scope, side view",
+  "raid_mortar.png": "new (hq): weapon MORTAR, Mortar Tube: tube on a baseplate + shell",
+  "raid_nail.png": "new (hq): weapon NAIL, Nail Gun: nail driven into a plank (wall + shots)",
+  "raid_pistol.png": "new (hq): weapon PISTOL, Suppressed Pistol: pistol with a long suppressor",
+  "raid_pulse.png": "new (hq): weapon PULSE, Pulse Beam: emitter disc + beam + pulse arcs",
+  "raid_slick.png": "new (hq): weapon SLICK, Slick Grenade: grenade over a slick puddle",
+  "raid_wire.png": "new (hq): weapon WIRE, Razor Wire: strand with barbs",
+  "raid_beacon.png": "new (hq): device BEACON, Beacon: warning light with rays",
+  "raid_decoy.png": "new (hq): device DECOY, Decoy: target dummy on a stake",
+  "raid_drone.png": "new (hq): device DRONE, Repair Drone: side-view drone carrying a wrench",
+  "raid_gate.png": "new (hq): device GATE, Gate: turn arrow, straight ahead barred",
+  "raid_lure.png": "new (hq): device LURE, Lure: fish hook",
+  "raid_mast.png": "new (hq): device MAST, Relay Mast: lattice mast with waves both ways",
+  "raid_shock.png": "new (hq): device SHOCK, Shock Fence: two posts, wires, bolt",
+  "raid_tar.png": "new (hq): device TAR, Tar: dripping goo"
  }
 }
