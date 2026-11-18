@@ -133,6 +133,11 @@ func look_skin() -> RaidLookSkin:
 	return skin
 
 
+## Critic r2 raid (B5 / B3): the raid city's picture (the skin grades it; null headless or before the city is made).
+func city_picture() -> TextureRect:
+	return _tex if _tex != null and is_instance_valid(_tex) else null
+
+
 ## B-108 seam (art lane B; morning item 12.2's default: the city provides the stop positions, the view draws them):
 ## the raid city's stop positions on this view (BRaidView-local px), from the city's own camera and ground over its
 ## picture's rect; without a rendering city (headless) from the camera `_place` seated. Null before the first `_place`.

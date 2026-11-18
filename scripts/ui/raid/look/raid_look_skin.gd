@@ -17,6 +17,8 @@ const SEED_KILL := 31
 const SEED_TICK := 37
 const SEED_REPORT := 41
 const SEED_FALLS := 43
+## Critic r2 raid (B5 / B3): the raid city picture's grade (the map's shader, its spots round the stops).
+const GRADE_SHADER := preload("res://shaders/city/city_map_grade.gdshader")
 ## The pencil heart: points round its outline and the classic heart curve's half width (its units).
 const HEART_POINTS := 20
 const HEART_UNITS := 16.0
@@ -194,6 +196,7 @@ func crew_states_now() -> Dictionary:
 
 func _dress_stops() -> void:
 	stop_layer = RaidStopMarksLayer.new()
+	stop_layer.pencil_rings_on = true  # critic r2 raid (B5): the skin lays the planned stops' pencil rings
 	var corp: StringName = view.raid_corp()
 	stop_layer.corp_ink = Palette.corp_color(corp) if corp != &"" else Palette.CORP_SOLACE
 	view.add_child(stop_layer)
@@ -224,6 +227,7 @@ func layout_stops() -> void:
 	stop_layer.stops = []
 	stop_layer.legs = []
 	stop_layer.falls = []
+	stop_layer.previews = []
 	var c: BCampaignState = view.gs.c
 	var b: Dictionary = view.gs.raid.route_banner()
 	if b.is_empty() or br.size.x < 2.0 or br.size.y < 2.0 or view.board.rs == null:
@@ -261,8 +265,18 @@ func layout_stops() -> void:
 		if not ca.has_area() or not cb.has_area():
 			continue
 		var lots: PackedVector2Array = _leg_lots(String(st[int(lg["from"])]["id"]), String(st[int(lg["to"])]["id"]), ca, cb)
-		stop_layer.legs.append({"pts": seam.route(lots), "off": bool(lg["off"])})
+		stop_layer.legs.append({"pts": seam.route(lots), "off": bool(lg["off"]), "style": String(lg["style"])})
 	stop_layer.stops = st
+	# critic r2 raid (B5): the later stops' lots with faint slot previews (never lit, never counted)
+	for i in RaidStopMarks.previews(st, sp):
+		var cell: Rect2i = cells[i]
+		if not cell.has_area() or not bool(st[i]["on"]):
+			continue
+		var quad: PackedVector2Array = seam.route(PackedVector2Array([Vector2(cell.position), Vector2(cell.end.x, cell.position.y),
+			Vector2(cell.end), Vector2(cell.position.x, cell.end.y)]))
+		if quad.size() == 4:
+			stop_layer.previews.append({"lot": quad, "slots": RaidStopMarks.preview_slots(quad, look.preview_slot_pattern, look.preview_slot_half)})
+	_grade_city(st)
 	if sp != BRaidView.STEP_AFTER and b.get("carry") is Dictionary:
 		var from: String = String((b["carry"] as Dictionary).get("from", ""))
 		var fi: int = st.find_custom(func(s: Dictionary) -> bool: return String(s["id"]) == from)
@@ -275,6 +289,40 @@ func layout_stops() -> void:
 				if op != null and String(crew_states[id]) == RaidCrewStates.FELL_BACK and c.station_of(op.id) == from:
 					stop_layer.falls.append({"from": st[fi]["anchor"], "to": st[hi]["anchor"], "cs": op.cs})
 	stop_layer.queue_redraw()
+
+
+## Critic r2 raid (B5 / B3): the raid city's picture graded: a lit spot round each stop on the board, the rest dimmed
+## and desaturated (RaidLook raid_grade_*; the map's shader, BMapBeacon.grade_spots); our marks stay bright over it.
+func _grade_city(st: Array) -> void:
+	var pic: TextureRect = view.city_picture() if view.has_method("city_picture") else null
+	if pic == null or not is_instance_valid(pic):
+		return
+	if not look.raid_grade_on:
+		pic.material = null
+		return
+	if not (pic.material is ShaderMaterial) or (pic.material as ShaderMaterial).shader != GRADE_SHADER:
+		var m := ShaderMaterial.new()
+		m.shader = GRADE_SHADER
+		pic.material = m
+	var mat: ShaderMaterial = pic.material
+	var r := Rect2(pic.position, pic.size)
+	if r.size.x < 2.0 or r.size.y < 2.0:
+		return
+	var pts: PackedVector2Array = BMapBeacon.grade_spots({}, st, -r.position, r.size)
+	var n: int = pts.size()
+	pts.resize(BMapLook.GRADE_SPOTS)
+	mat.set_shader_parameter("spots", pts)
+	mat.set_shader_parameter("spot_count", n)
+	mat.set_shader_parameter("px_size", r.size)
+	mat.set_shader_parameter("spot_r", look.raid_grade_r)
+	mat.set_shader_parameter("spot_soft", look.raid_grade_soft)
+	mat.set_shader_parameter("off_value", look.raid_grade_off_value)
+	mat.set_shader_parameter("off_sat", look.raid_grade_off_sat)
+	mat.set_shader_parameter("off_wash", look.raid_grade_wash)
+	mat.set_shader_parameter("off_wash_k", look.raid_grade_wash_k)
+	mat.set_shader_parameter("on_lift", look.raid_grade_on_lift)
+	mat.set_shader_parameter("contrast", look.raid_grade_contrast)
+	mat.set_shader_parameter("gamma", look.raid_grade_gamma)
 
 
 ## The building of stop `id` on the raid city (lots): its real building on the campaign's city map; without one
@@ -455,6 +503,9 @@ func _lay_roster() -> void:
 ## The pencil on the raid city (A-159 a): each falls-back arrow (our plan ink: the crew's own move) and the notes
 ## beside it and beside each lost site ("retake: tier easier", the Cell's plan for the next raid).
 func _lay_stops() -> void:
+	# critic r2 raid (B5): the stops still in the corp's plan ringed in grease pencil (red TARGET, white THEN, pink HQ)
+	for rg in stop_layer.pencil_rings():
+		pen.circle(String(rg["key"]), _at(stop_layer, rg["c"]), rg["radii"], int(rg["ink"]) as GreasePencilMark.Ink)
 	for i in stop_layer.falls.size():
 		var strokes: Array[PackedVector2Array] = []
 		for pts in stop_layer.falls_back_strokes(stop_layer.falls[i]):

@@ -165,7 +165,8 @@ const PATH := "res://content/config/raid_look.tres"
 ## Critic r1 (raid 4): the aftermath dims the board this much under the report (the plate keeps the city readable).
 @export var after_dim_alpha: float = 0.35
 ## Critic r1 (raid 4): the 3D city takes the raid grade (lower value and contrast) under the marks at every raid step.
-@export var city_grade_under_marks: bool = true
+## Critic r2 (B5 / B3): off; B3's brighter grade on the city picture (raid_grade_*) replaces it.
+@export var city_grade_under_marks: bool = false
 
 @export_group("Beacons")
 ## The R3 class beacon (RaidBeaconLayer's baked strips) standing on each post: the strip by class id and the socket
@@ -251,6 +252,36 @@ const PATH := "res://content/config/raid_look.tres"
 @export var route_off_ink: Color = Palette.TEXT_LO
 @export var route_arrow_at: float = 0.72
 @export var route_arrow_px: float = 11.0
+## Critic r2 raid (B5 / B3 map marks): a travelled leg (PASSED) and a called-off leg (OFF) as dashes (length, gap, width
+## px), the travelled one in the dot ink at this alpha.
+@export var route_dash_px: float = 10.0
+@export var route_gap_px: float = 8.0
+@export var route_dash_w_px: float = 3.0
+@export var route_passed_alpha: float = 0.45
+## The grease-pencil stop rings (the kit's wax, its dark under-stroke): radii as a share of the projected ring's own
+## half size (a hand ring a little wider than the crisp one), and a little squash on the ground.
+@export var pencil_ring_k: float = 1.1
+## Faint slot previews on the later stops' lots: the lot outline's and the slots' alpha, the slots' half size (share of
+## the lot) and their centres (shares of the lot, 0..1 each way): never lit, never counted.
+@export var preview_lot_alpha: float = 0.3
+@export var preview_slot_alpha: float = 0.35
+@export var preview_slot_half: float = 0.12
+@export var preview_slot_pattern: Array[Vector2] = [Vector2(0.3, 0.3), Vector2(0.7, 0.3), Vector2(0.3, 0.7), Vector2(0.7, 0.7)]
+@export var preview_line_px: float = 1.5
+## B3's city grade on the raid city's picture (shaders/city/city_map_grade.gdshader): a lit spot round each stop on the
+## board (its radius and falloff, px), the city off the spots dimmed and desaturated (value, saturation, the cool wash
+## and its share) and the spots lifted; our marks are drawn over it and stay bright.
+@export var raid_grade_on: bool = true
+@export var raid_grade_r: float = 110.0
+@export var raid_grade_soft: float = 170.0
+@export var raid_grade_off_value: float = 0.9
+@export var raid_grade_off_sat: float = 0.8
+@export var raid_grade_wash: Color = Palette.NET_BG_INNER
+@export var raid_grade_wash_k: float = 0.15
+@export var raid_grade_on_lift: float = 0.35
+## B3: contrast and gamma over the whole raid city picture (gamma under 1 lifts the night city's darks so it reads brighter).
+@export var raid_grade_contrast: float = 1.1
+@export var raid_grade_gamma: float = 0.8
 ## An off-board stop pins its label to the board's edge (inset px) with a pointer toward it (px).
 @export var stop_edge_inset: float = 34.0
 @export var stop_pointer_px: float = 10.0

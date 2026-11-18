@@ -110,6 +110,15 @@ static func grade_spots(anchors: Dictionary, stops: Array, off: Vector2, vs: Vec
 	return pts
 
 
+## Critic r2 (city_03): the band along wax curve `curve` (screen px) as one box per segment grown by `half`, moved into
+## the site layer by `off`. Pure: the tests read it.
+static func arrow_band(curve: PackedVector2Array, half: float, off: Vector2) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for i in range(1, curve.size()):
+		out.append(Rect2(curve[i - 1] - off, Vector2.ZERO).expand(curve[i] - off).grow(half))
+	return out
+
+
 ## Draws beacon `b` on `ci`: {g (ground px), state, tier, home, corp, hot}. The ground mark first, then the beam.
 static func draw(ci: CanvasItem, b: Dictionary) -> void:
 	var g: Vector2 = b["g"]
