@@ -2017,3 +2017,12 @@ Relayed by build. The designer likes Disk Map (blind judge 8.5, at target) and w
    strip shrinks or goes.
 6. STASH / TALENTS shrink to door-sized tiles.
 A2 gets a blind judge against A and the 8.5 target, and its frames go to the designer.
+
+### A-177 · 2026-11-17 · Designer: shop sign stays blue; raid later stops show exact slots · LOG
+Relayed by build.
+1. **MAINFRAME shop sign:** stays BLUE, never red. "Red is reserved for future purposes." The C2 proposal (sign red
+   while the first-visit offer stands, blue after) is declined.
+2. **Raid later stops:** show the EXACT slots, not a placeholder pattern. Build moves all stops' grid generation to raid
+   start (so a card play never changes later stops) and exposes the slot data to art; the world lane then drops the
+   placeholder and draws the real slots faintly.
+Still with the designer: netrun camera angle, shop C2 vs B3, end notebook, HQ integrity visual, fight A3 vs A4.
