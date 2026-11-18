@@ -483,12 +483,22 @@ func _place_stage(s: StreetState) -> void:
 		var len_m: float = float(stage_lay["x1"]) - float(stage_lay["x0"])
 		plan = NetrunUnderStub.slots_along(cfg, {"length_m": len_m * cfg.zr_e_ug_lot_m / maxf(cfg.zr_e_stage_col_m, 0.001),
 			"seed": key.hash(), "key": key})
-	stage.build(stage_lay, BStreetStage.e_cut_set(s), plan, key.hash())
+	var open_ids: Array[int] = BStreetStage.e_cut_set(s)
+	var links: Array = []  # the links between open rooms, by node id then option id (the stage's stair shafts)
+	for nd in s.nodes():
+		if not open_ids.has(nd.id):
+			continue
+		var outs: Array = nd.links.duplicate()
+		IdSort.sort_ids(outs)
+		for l in outs:
+			if open_ids.has(int(l)):
+				links.append([nd.id, int(l)])
+	stage.build(stage_lay, open_ids, plan, key.hash(), links)
 	var focus: Array = [cid]
 	focus.append_array(forks)
-	# the part of the view on screen (the view can run past the window): the stage frames into it
-	var on_screen: Rect2 = get_global_rect().intersection(get_viewport_rect())
-	var vis := Rect2(on_screen.position - global_position, on_screen.size)
+	# the window in the view's terms (the view can run past it): the stage frames into the window, as alt_E7 frames the screen
+	var win: Rect2 = get_viewport_rect()
+	var vis := Rect2(win.position - global_position, win.size)
 	stage.frame(e_close, focus, Rect2(vis.position * Vector2(stage.size) / vs, vis.size * Vector2(stage.size) / vs))
 	if hud != null:
 		hud.set_mini_rtl(false)  # the stage runs L1 at the left
@@ -858,10 +868,21 @@ func _sync_rooms3d() -> void:
 		list.append(e)
 	if stage_on() and stage != null:
 		# Netrun E12: the rooms on the section stage's grid (the live city keeps no cut)
+		var halos: Array = []
 		for e: Dictionary in list:
 			e["box"] = (stage_lay.get("boxes", {}) as Dictionary).get(int(e["id"]), e["box"])
 			e["cut"] = false
+			e["energy"] = float(e["energy"]) * cfg.zr_e_stage_room_gain  # alt_E7's lit boxes
+			var rg2: int = BStreetStage.ring(s, int(e["id"]), reach)
+			var ring_c: Color = e["ring"]
+			if rg2 != BStreetStage.Ring.AHEAD and rg2 != BStreetStage.Ring.CUT and ring_c.a > 0.0:
+				var bx: Dictionary = e["box"]
+				var c3: Vector3 = bx["centre"]
+				var h3: Vector3 = bx["half"]
+				halos.append({"rect": Rect2(c3.x - h3.x, float(bx["base"]), h3.x * 2.0, float(bx["top"]) - float(bx["base"])),
+					"z": c3.z + h3.z, "col": Color(ring_c, 1.0)})
 		stage.rooms.show_street(list, [])
+		stage.set_halos(halos)
 		rooms3d.clear()
 		return
 	rooms3d.show_street(list, _links3d(s, reach))

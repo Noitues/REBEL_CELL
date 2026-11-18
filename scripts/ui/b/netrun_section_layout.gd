@@ -116,7 +116,7 @@ static func row_span(cfg: CityConfig, row: int) -> Vector2:
 	var h: float = cfg.zr_e_stage_room_m.y
 	if row >= 0:
 		var b: float = cfg.zr_e_stage_ground_m + float(row) * cfg.zr_e_stage_up_pitch_m
-		return Vector2(b, b + h)
+		return Vector2(b, b + cfg.zr_e_stage_up_room_h_m)
 	var tops: PackedFloat32Array = cfg.zr_e_stage_under_tops_m
 	var i: int = clampi(-row - 1, 0, maxi(tops.size() - 1, 0))
 	var top: float = -(tops[i] if not tops.is_empty() else 1.0)
@@ -131,7 +131,7 @@ static func cell_box(cfg: CityConfig, cols: int, li: int, row: int) -> Dictionar
 	var ys: Vector2 = row_span(cfg, row)
 	var zf: float = 0.0 if row >= 0 else cfg.zr_e_stage_street_m
 	var c := Vector3(col_x(cfg, cols, li), (ys.x + ys.y) * 0.5, zf - rm.z * 0.5)
-	return {"centre": c, "half": Vector3(rm.x * 0.5, rm.y * 0.5, rm.z * 0.5), "s": Vector2(1, 0), "t": Vector2(0, -1),
+	return {"centre": c, "half": Vector3(rm.x * 0.5, (ys.y - ys.x) * 0.5, rm.z * 0.5), "s": Vector2(1, 0), "t": Vector2(0, -1),
 		"base": ys.x, "top": ys.y, "underground": false, "door": Vector2(c.x, zf)}
 
 

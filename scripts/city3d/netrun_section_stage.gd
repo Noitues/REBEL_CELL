@@ -11,6 +11,13 @@ extends SubViewport
 
 const FACADE_SHADER := preload("res://shaders/city/netrun_stage_facade.gdshader")
 const FLAT_SHADER := preload("res://shaders/city/section_flat.gdshader")
+const GLOW_SHADER := preload("res://shaders/city/street_glow.gdshader")
+## The frontage signs' neons (palette; no red).
+const SIGN_COLS: Array[Color] = [Palette.NET_CYAN, Palette.NEON_VIOLET, Palette.CORP_SOLACE, Palette.CRT_AMBER, Palette.CELL_PINK]
+## A sign blade (w, h) and band (w, h), m; the strokes of its word.
+const BLADE_M := Vector2(0.7, 2.4)
+const BAND_M := Vector2(3.0, 0.75)
+const SIGN_STROKES := 5
 ## Extra frontage / skyline past the grid on each side (in columns), so a yawed frame never shows past the stage's end.
 const PAST_COLS := 3.0
 ## The stage's frontage buildings run this far back (m): their roofs and side returns read under the camera's pitch.
@@ -23,12 +30,15 @@ const Z_EDGE := 0.02
 const Z_LINE := 0.01
 ## Rounds of the camera fit (aim slides, close group pull-back).
 const FIT_PASSES := 3
+## A stair shaft runs this share of a room's height over the higher floor (the head room).
+const STAIR_HEAD_K := 0.75
 
 var cfg: CityConfig = null
 var camera: Camera3D = null
 var rooms: CityStreetRooms = null
 var _env: WorldEnvironment = null
 var _static: Node3D = null
+var _halo: MeshInstance3D = null
 var _key: String = ""
 var _xf: Transform3D = Transform3D.IDENTITY
 ## The last layout (NetrunSectionLayout.lay) and whether the close view frames it.
@@ -70,10 +80,11 @@ func setup(p_cfg: CityConfig) -> void:
 
 ## Builds the static stage for layout `lay` (NetrunSectionLayout.lay): the rooms of `open_ids` cut open (the rest plain
 ## facade / plain section), the section from `plan` (PG8a Underground.to_dict() shape; {} = the clay and bands only), the
-## facades seeded by `seed`. Rebuilt only when any of them changes.
-func build(lay: Dictionary, open_ids: Array, plan: Dictionary, seed: int) -> void:
+## facades seeded by `seed`, a stair shaft for each link of `links` ([[a, b]] node ids) between open rooms of
+## neighbouring columns. Rebuilt only when any of them changes.
+func build(lay: Dictionary, open_ids: Array, plan: Dictionary, seed: int, links: Array = []) -> void:
 	layout = lay
-	var key: String = "%d/%s/%s/%d" % [seed, str(lay.get("cells", {})), str(open_ids), hash(str(plan))]
+	var key: String = "%d/%s/%s/%d/%s" % [seed, str(lay.get("cells", {})), str(open_ids), hash(str(plan)), str(links)]
 	if key == _key:
 		return
 	_key = key
@@ -81,21 +92,48 @@ func build(lay: Dictionary, open_ids: Array, plan: Dictionary, seed: int) -> voi
 		_static.remove_child(ch)
 		ch.queue_free()
 	var holes_up: Array[Rect2] = []
-	var voids: Array[Dictionary] = []
+	var voids: Array[Rect2] = []
+	var closed: Array[Rect2] = []
 	var boxes: Dictionary = lay.get("boxes", {})
 	var up: Dictionary = lay.get("up", {})
-	for id in open_ids:
-		if not boxes.has(id):
-			continue
+	var ids: Array = boxes.keys()
+	IdSort.sort_ids(ids)
+	for id in ids:
 		var b: Dictionary = boxes[id]
+		var fr: Rect2 = _face_rect(b)
 		if bool(up.get(id, true)):
-			holes_up.append(_face_rect(b))
+			if open_ids.has(id):
+				holes_up.append(fr)
+		elif open_ids.has(id):
+			voids.append(fr)
 		else:
-			voids.append(b)
-	_build_frontage(lay, holes_up, seed)
+			closed.append(fr)
+	# the stairs: a shaft on the column line between two linked open rooms, from one's floor to the other's
+	var st_up: Array = []
+	var st_dn: Array = []
+	var cells: Dictionary = lay.get("cells", {})
+	for ln: Array in links:
+		var a: int = int(ln[0])
+		var bb: int = int(ln[1])
+		if not cells.has(a) or not cells.has(bb) or not open_ids.has(a) or not open_ids.has(bb):
+			continue
+		var ca: Vector2i = cells[a]
+		var cb: Vector2i = cells[bb]
+		if absi(ca.x - cb.x) != 1:
+			continue
+		var x: float = NetrunSectionLayout.col_x(cfg, int(lay.get("cols", 1)), mini(ca.x, cb.x)) + cfg.zr_e_stage_col_m * 0.5
+		var ya: float = float((boxes[a] as Dictionary)["base"])
+		var yb: float = float((boxes[bb] as Dictionary)["base"])
+		var lo: float = minf(ya, yb)
+		var hi: float = maxf(ya, yb) + cfg.zr_e_stage_room_m.y * STAIR_HEAD_K
+		if hi > 0.0:
+			st_up.append({"x": x, "y0": maxf(lo, 0.0), "y1": hi})
+		if lo < 0.0:
+			st_dn.append({"x": x, "y0": lo, "y1": minf(hi, 0.0)})
+	_build_frontage(lay, holes_up, seed, st_up)
 	_build_skyline(lay, seed)
 	_build_street(lay)
-	_build_section(lay, plan, voids)
+	_build_section(lay, plan, voids, closed, st_dn, seed)
 
 
 ## Points the camera: the overview (`p_close` false) fits the grid's width, the grade zr_e_stage_grade_y_k down the frame;
@@ -229,7 +267,9 @@ func _facade_mat(gain: float, lit: float) -> ShaderMaterial:
 	m.set_shader_parameter(&"lit_col", cfg.zr_e_stage_win_lit_col)
 	m.set_shader_parameter(&"dark_col", cfg.zr_e_stage_win_dark_col)
 	m.set_shader_parameter(&"gain", gain)
-	m.set_shader_parameter(&"shop_h", cfg.zr_e_stage_ground_m + cfg.zr_e_stage_room_m.y)
+	m.set_shader_parameter(&"shop_h", cfg.zr_e_stage_ground_m + cfg.zr_e_stage_up_room_h_m)
+	m.set_shader_parameter(&"lit_cool", Palette.NIGHT_LIGHT_COOL)
+	m.set_shader_parameter(&"lit_violet", Palette.NEON_VIOLET)
 	return m
 
 
@@ -286,12 +326,14 @@ func _flat_mat() -> ShaderMaterial:
 
 
 ## The frontage strip: a building per column (and PAST_COLS more each side), its face at z 0 from grade to its seeded
-## height, holed by `holes` (the open rooms above grade) with a bright edge round each; its roof and side returns.
-func _build_frontage(lay: Dictionary, holes: Array[Rect2], seed: int) -> void:
+## height, holed by `holes` (the open rooms above grade) with a bright edge round each; its roof and side returns; the
+## stair shafts of `stairs` ([{x, y0, y1}]) over the facade.
+func _build_frontage(lay: Dictionary, holes: Array[Rect2], seed: int, stairs: Array = []) -> void:
 	var cw: float = cfg.zr_e_stage_col_m
 	var cols: int = int(lay.get("cols", 1))
 	var face := _new_arr()
 	var flat := _new_arr()
+	var glow := _new_arr()
 	var tones: PackedColorArray = cfg.zr_e_stage_facade_cols
 	var hr: Vector2 = cfg.zr_e_stage_bld_h_m
 	var n_past: int = int(PAST_COLS)
@@ -322,6 +364,9 @@ func _build_frontage(lay: Dictionary, holes: Array[Rect2], seed: int) -> void:
 		for x: float in [xa, xb]:
 			_quad(flat, [Vector3(x, 0, 0), Vector3(x, 0, -BLD_DEPTH_M), Vector3(x, hgt, -BLD_DEPTH_M), Vector3(x, hgt, 0)],
 				Color(sc, 1.0), [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], Vector2.ZERO)
+		_roof_clutter(flat, xa, xb, hgt, tone, seed, li)
+		if _h(seed, li, 21) < cfg.zr_e_stage_sign_share:
+			_sign(flat, glow, xa, xb, hgt, holes, seed, li)
 	# the bright poché edge round every open room's opening
 	var edge := _edge_col()
 	var ew: float = cfg.zr_e_stage_edge_m
@@ -329,6 +374,122 @@ func _build_frontage(lay: Dictionary, holes: Array[Rect2], seed: int) -> void:
 		_frame_quads(flat, r, ew, Z_EDGE, edge)
 	_add("Frontage", face, _facade_mat(1.0, cfg.zr_e_stage_win_lit))
 	_add("FrontageFlat", flat, _flat_mat())
+	var gm := ShaderMaterial.new()
+	gm.shader = GLOW_SHADER
+	gm.set_shader_parameter(&"gain", cfg.zr_e_stage_sign_glow)
+	gm.set_shader_parameter(&"radial", true)
+	_add("FrontageGlow", glow, gm)
+	var sm: ArrayMesh = NetrunSectionPaint.paint_stairs(cfg, Z_EDGE * 2.0, stairs)
+	if sm != null:
+		var mi := MeshInstance3D.new()
+		mi.name = "FrontageStairs"
+		mi.mesh = sm
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.material_override = _flat_mat()
+		_static.add_child(mi)
+
+
+## Roof clutter on a building xa..xb `hgt` tall: up to zr_e_stage_roof_items boxes / tanks and an antenna, dark against the
+## skyline, standing a little behind the facade's top.
+func _roof_clutter(arr: Array, xa: float, xb: float, hgt: float, tone: Color, seed: int, li: int) -> void:
+	var zero: Array = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+	var c := Color(tone * ROOF_K * ROOF_K, 1.0)
+	var z: float = -BLD_DEPTH_M * 0.2
+	var n: int = int(_h(seed, li, 31) * float(cfg.zr_e_stage_roof_items + 1))
+	for i in n:
+		var w: float = lerpf(0.5, 1.5, _h(seed, li, 32 + i))
+		var hh: float = lerpf(0.3, 0.95, _h(seed, li, 40 + i))
+		var x0: float = lerpf(xa + 0.3, xb - 0.3 - w, _h(seed, li, 48 + i))
+		_quad(arr, [Vector3(x0, hgt, z), Vector3(x0 + w, hgt, z), Vector3(x0 + w, hgt + hh, z), Vector3(x0, hgt + hh, z)], c, zero,
+			Vector2.ZERO)
+	if _h(seed, li, 56) < 0.45:
+		var ax: float = lerpf(xa + 0.5, xb - 0.5, _h(seed, li, 57))
+		var ah: float = lerpf(1.2, 2.6, _h(seed, li, 58))
+		_quad(arr, [Vector3(ax, hgt, z), Vector3(ax + 0.06, hgt, z), Vector3(ax + 0.06, hgt + ah, z), Vector3(ax, hgt + ah, z)], c,
+			zero, Vector2.ZERO)
+
+
+## A sign on building xa..xb: a blade at an end or a band over the shops (clear of the open rooms `holes`), a dark backing,
+## a word of neon strokes in one of SIGN_COLS (graded as the frontage), and its soft glow.
+func _sign(arr: Array, glow: Array, xa: float, xb: float, hgt: float, holes: Array[Rect2], seed: int, li: int) -> void:
+	var zero: Array = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+	var blade: bool = _h(seed, li, 22) < 0.5
+	var sz: Vector2 = BLADE_M if blade else BAND_M
+	var y0: float = cfg.zr_e_stage_ground_m + cfg.zr_e_stage_up_room_h_m + 0.15
+	if blade:
+		y0 = lerpf(y0, maxf(y0, hgt - sz.y - 0.3), _h(seed, li, 23))
+	var x0: float = lerpf(xa + 0.4, xb - 0.4 - sz.x, _h(seed, li, 25))
+	if blade:
+		x0 = xa + 0.15 if _h(seed, li, 24) < 0.5 else xb - 0.15 - sz.x
+	var r := Rect2(x0, y0, sz.x, sz.y)
+	for hr: Rect2 in holes:
+		if hr.grow(0.2).intersects(r):
+			return
+	var nc: Color = _graded(SIGN_COLS[int(_h(seed, li, 26) * 97.0) % SIGN_COLS.size()], cfg.zr_e_stage_front_grade)
+	var zb: float = Z_EDGE * 3.0
+	_quad(arr, [Vector3(r.position.x, r.position.y, zb), Vector3(r.end.x, r.position.y, zb), Vector3(r.end.x, r.end.y, zb),
+		Vector3(r.position.x, r.end.y, zb)], Color(Palette.NIGHT_BLOCK * 0.7, 1.0), zero, Vector2.ZERO)
+	var zs: float = Z_EDGE * 4.0
+	var pad: float = 0.12
+	for k in SIGN_STROKES:
+		var a: float = float(k) / float(SIGN_STROKES)
+		var b: float = (float(k) + lerpf(0.45, 0.8, _h(seed, li, 60 + k))) / float(SIGN_STROKES)
+		var q: Rect2
+		if blade:
+			q = Rect2(r.position.x + pad, r.end.y - pad - (r.size.y - pad * 2.0) * b, r.size.x - pad * 2.0, (r.size.y - pad * 2.0) * (b - a))
+		else:
+			q = Rect2(r.position.x + pad + (r.size.x - pad * 2.0) * a, r.position.y + pad, (r.size.x - pad * 2.0) * (b - a), r.size.y - pad * 2.0)
+		_quad(arr, [Vector3(q.position.x, q.position.y, zs), Vector3(q.end.x, q.position.y, zs), Vector3(q.end.x, q.end.y, zs),
+			Vector3(q.position.x, q.end.y, zs)], nc, zero, Vector2.ZERO)
+	var g: Rect2 = r.grow(maxf(sz.x, sz.y) * 0.45)
+	var zg: float = Z_EDGE * 5.0
+	_quad(glow, [Vector3(g.position.x, g.position.y, zg), Vector3(g.end.x, g.position.y, zg), Vector3(g.end.x, g.end.y, zg),
+		Vector3(g.position.x, g.end.y, zg)], nc, [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)], Vector2.ZERO)
+
+
+## The soft halos round the rooms on the route: `items` [{rect: the room's face rect (x, y), z: its face, col: the state's
+## colour}], a glow strip zr_e_stage_halo_m wide round each opening, fading outward. Replaces the last.
+func set_halos(items: Array) -> void:
+	if _halo != null and is_instance_valid(_halo):
+		_halo.queue_free()
+	_halo = null
+	var arr := _new_arr()
+	var w: float = cfg.zr_e_stage_halo_m
+	for it: Dictionary in items:
+		var r: Rect2 = it["rect"]
+		var z: float = float(it["z"]) + Z_EDGE * 6.0
+		var c: Color = it["col"]
+		# four strips: UV.y 0 at the opening, 1 at the strip's outer edge (street_glow fades along UV.y)
+		var strips: Array = [
+			[Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.end.y), Vector2(r.end.x + w, r.end.y + w), Vector2(r.position.x - w, r.end.y + w)],
+			[Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.position.y), Vector2(r.position.x - w, r.position.y - w), Vector2(r.end.x + w, r.position.y - w)],
+			[Vector2(r.position.x, r.position.y), Vector2(r.position.x, r.end.y), Vector2(r.position.x - w, r.end.y + w), Vector2(r.position.x - w, r.position.y - w)],
+			[Vector2(r.end.x, r.end.y), Vector2(r.end.x, r.position.y), Vector2(r.end.x + w, r.position.y - w), Vector2(r.end.x + w, r.end.y + w)]]
+		for sp: Array in strips:
+			var p0: Vector2 = sp[0]
+			var p1: Vector2 = sp[1]
+			var p2: Vector2 = sp[2]
+			var p3: Vector2 = sp[3]
+			_quad(arr, [Vector3(p0.x, p0.y, z), Vector3(p1.x, p1.y, z), Vector3(p2.x, p2.y, z), Vector3(p3.x, p3.y, z)], c,
+				[Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)], Vector2.ZERO)
+	if (arr[0] as PackedVector3Array).is_empty():
+		return
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = arr[0]
+	a[Mesh.ARRAY_COLOR] = arr[1]
+	a[Mesh.ARRAY_TEX_UV] = arr[2]
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	_halo = MeshInstance3D.new()
+	_halo.name = "RouteHalos"
+	_halo.mesh = m
+	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var gm := ShaderMaterial.new()
+	gm.shader = GLOW_SHADER
+	gm.set_shader_parameter(&"gain", cfg.zr_e_stage_halo_gain)
+	_halo.material_override = gm
+	add_child(_halo)
 
 
 func _edge_col() -> Color:
@@ -389,19 +550,17 @@ func _build_street(lay: Dictionary) -> void:
 	_add("Street", arr, _flat_mat())
 
 
-## The section face at the kerb: the clay ground over the whole face (no blank ground), `plan`'s strata stretched along the
-## grid (its edge's metres onto the columns' span; its depth onto zr_e_stage_depth_m), the voids of `voids` (open rooms under
-## grade) with their bright edges, the grade line (CityStreetRooms.under_mesh in the stage's frame: n toward the camera).
-func _build_section(lay: Dictionary, plan: Dictionary, voids: Array[Dictionary]) -> void:
+## The section face at the kerb (NetrunSectionPaint: alt_E5-E7's banded ground and infrastructure, no bare ground):
+## `plan`'s strata found under each column by its edge's metres stretched over the columns' span and its depth onto
+## zr_e_stage_depth_m; the open rooms under grade `voids` cut through with their bright edges, the cut-off ones `closed`
+## built walls, the stair shafts `stairs` ([{x, y0, y1}]), the grade line.
+func _build_section(lay: Dictionary, plan: Dictionary, voids: Array[Rect2], closed: Array[Rect2], stairs: Array, seed: int) -> void:
 	var cols: int = int(lay.get("cols", 1))
 	var gx0: float = -float(cols) * cfg.zr_e_stage_col_m * 0.5
 	var gx1: float = -gx0
 	var span: float = float(lay.get("x1", 10.0)) - float(lay.get("x0", -10.0))
 	var xa: float = float(lay.get("x0", -10.0)) - span
 	var xb: float = float(lay.get("x1", 10.0)) + span
-	var depth: float = cfg.zr_e_stage_depth_m
-	var strata: Array[Dictionary] = []
-	strata.append({"kind": "clay", "a0": -xb, "a1": -xa, "y0": -depth, "y1": 0.0})
 	var src: Array = plan.get("strata", [])
 	var length_m: float = maxf(float(plan.get("lots", 0)) * float(plan.get("lot_m", 0.0)), 0.0)
 	var zmax: float = 0.0
@@ -409,29 +568,14 @@ func _build_section(lay: Dictionary, plan: Dictionary, voids: Array[Dictionary])
 		length_m = maxf(length_m, float(st.get("x1", 0.0)))
 		if not bool(st.get("band", false)):
 			zmax = maxf(zmax, float(st.get("z1", 0.0)))
-	if zmax <= 0.0:
-		for st: Dictionary in src:
-			zmax = maxf(zmax, float(st.get("z1", 0.0)))
 	var kx: float = (gx1 - gx0) / maxf(length_m, 0.001)
-	var kz: float = depth / maxf(zmax, 0.001)
-	for st: Dictionary in src:
-		var band: bool = bool(st.get("band", false))
-		var x0: float = gx0 + float(st["x0"]) * kx
-		var x1: float = gx0 + float(st["x1"]) * kx
-		if band:
-			x0 = xa
-			x1 = xb
-		var y1: float = -float(st["z0"]) * kz
-		var y0: float = maxf(-float(st["z1"]) * kz, -depth)
-		if y1 - y0 <= 0.001:
-			continue
-		strata.append({"kind": NetrunUnderStub.draw_key(cfg, st), "a0": -x1, "a1": -x0, "y0": y0, "y1": y1})
-	var pl := {"strata": strata, "n": Vector2(0, 1), "ax": Vector2(-1, 0), "grade": 0.0}
-	# the stage's own line width and edge gain (a copy of the config: the loaded resource is never changed)
+	var kz: float = cfg.zr_e_stage_depth_m / maxf(zmax, 0.001)
+	# the painter's line width and edge gain: the stage's (a copy of the config: the loaded resource is never changed)
 	var scfg: CityConfig = cfg.duplicate() as CityConfig
 	scfg.zr_e_ug_edge_bu = cfg.zr_e_stage_line_m
 	scfg.zr_e_cut_edge_gain = cfg.zr_e_stage_line_gain
-	var m: ArrayMesh = CityStreetRooms.under_mesh(scfg, pl, voids, 0.0, cfg.zr_e_stage_street_m + cfg.zr_e_ug_face_bu)
+	var m: ArrayMesh = NetrunSectionPaint.paint(scfg, lay, cfg.zr_e_stage_street_m + cfg.zr_e_ug_face_bu, voids, closed, plan, gx0,
+		kx, kz, stairs, seed, xa, xb)
 	if m == null:
 		return
 	var mi := MeshInstance3D.new()

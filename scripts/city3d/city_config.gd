@@ -3007,9 +3007,12 @@ func tier_for(city_quality: int) -> int:
 ## tops zr_e_stage_under_tops_m under grade; zr_e_stage_side_m of frontage and section past the first and last column.
 @export var zr_e_stage_col_m: float = 5.6
 @export var zr_e_stage_room_m: Vector3 = Vector3(4.4, 3.7, 3.2)
-@export var zr_e_stage_ground_m: float = 0.4
-@export var zr_e_stage_up_pitch_m: float = 4.5
-@export var zr_e_stage_under_tops_m: PackedFloat32Array = PackedFloat32Array([1.3, 6.4])
+@export var zr_e_stage_ground_m: float = 0.35
+## The rooms above grade are zr_e_stage_up_room_h_m tall (alt_E7: the storeys over the street smaller than the section's
+## rooms, so the frontage and the skyline band fit above grade).
+@export var zr_e_stage_up_room_h_m: float = 3.0
+@export var zr_e_stage_up_pitch_m: float = 3.5
+@export var zr_e_stage_under_tops_m: PackedFloat32Array = PackedFloat32Array([1.8, 6.9])
 @export var zr_e_stage_side_m: float = 1.2
 ## The street between the frontage (z 0) and the section face at the kerb (z = zr_e_stage_street_m), the sidewalk's share of
 ## it, and how deep the section runs under grade (its strata stretched to it; the frame's bottom).
@@ -3023,19 +3026,19 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_yaw: float = 10.0
 @export var zr_e_stage_pitch: float = -8.0
 @export var zr_e_stage_grade_y_k: float = 0.41
-@export var zr_e_stage_close_cols: float = 3.0
+@export var zr_e_stage_close_cols: float = 4.2
 @export var zr_e_stage_close_y_k: float = 0.56
 ## The close view: a room zr_e_stage_close_room_k of the frame height (alt_E7: 25-30 %), pulled back so the current room
 ## and its forks span at most 1 / zr_e_stage_close_pad of it. The section lines on the stage: their width (m) and the edge
 ## gain (Palette.TEXT_MID times it).
-@export var zr_e_stage_close_room_k: float = 0.27
+@export var zr_e_stage_close_room_k: float = 0.25
 @export var zr_e_stage_close_pad: float = 1.2
 @export var zr_e_stage_line_m: float = 0.035
 @export var zr_e_stage_line_gain: float = 0.7
 ## The frontage: each column's building zr_e_stage_bld_h_m tall (min, max; seeded per column), its facade tone one of
 ## zr_e_stage_facade_cols, graded zr_e_stage_front_grade (x brightness, y saturation; alt_E7: ~35 % darker, ~40 % less
 ## saturated than E6); windows (x w, y h, z bay, w storey; m), the lit share, their lit and dark tones.
-@export var zr_e_stage_bld_h_m: Vector2 = Vector2(9.6, 12.8)
+@export var zr_e_stage_bld_h_m: Vector2 = Vector2(7.2, 8.6)
 @export var zr_e_stage_facade_cols: PackedColorArray = PackedColorArray([Color(0.3, 0.2, 0.34), Color(0.22, 0.2, 0.3),
 	Color(0.36, 0.24, 0.36), Color(0.2, 0.18, 0.26), Color(0.28, 0.23, 0.3)])
 @export var zr_e_stage_front_grade: Vector2 = Vector2(0.66, 0.6)
@@ -3046,7 +3049,7 @@ func tier_for(city_quality: int) -> int:
 ## The skyline band behind the frontage: zr_e_stage_sky_back_m behind it, heights (min, max), graded zr_e_stage_sky_grade;
 ## the sky's colour.
 @export var zr_e_stage_sky_back_m: float = 34.0
-@export var zr_e_stage_sky_h_m: Vector2 = Vector2(16.0, 30.0)
+@export var zr_e_stage_sky_h_m: Vector2 = Vector2(12.0, 26.0)
 @export var zr_e_stage_sky_grade: Vector2 = Vector2(0.62, 0.58)
 @export var zr_e_stage_sky_col: Color = Color(0.05, 0.045, 0.08)
 ## The wet street and the sidewalk, the kerb's lit line.
@@ -3055,6 +3058,60 @@ func tier_for(city_quality: int) -> int:
 ## The poché edge width round every open room above grade (m; the section's ground behind every stratum is zr_e_ug_cols
 ## "clay", its edges zr_e_ug_edge_bu).
 @export var zr_e_stage_edge_m: float = 0.07
+## Netrun E12: the section painter's colours (NetrunSectionPaint; alt_E5-E7 e5/e6/e7_scene.py, sRGB): the ground bands, the
+## three materials (brick, concrete, steel), the cavities, the infrastructure dressing, METRO LINE 2, the edges.
+@export var zr_e_stage_sec_cols: Dictionary = {"paving_t": Color(0.322, 0.337, 0.392),
+	"paving_b": Color(0.275, 0.290, 0.345), "fill_t": Color(0.408, 0.345, 0.282), "fill_b": Color(0.361, 0.306, 0.251),
+	"clay_t": Color(0.329, 0.267, 0.235), "clay_b": Color(0.259, 0.212, 0.204), "rock_t": Color(0.227, 0.251, 0.314),
+	"rock_b": Color(0.180, 0.204, 0.267), "deep_t": Color(0.165, 0.184, 0.243), "deep_b": Color(0.118, 0.133, 0.180),
+	"band_clay_hi": Color(0.361, 0.298, 0.259), "band_clay_lo": Color(0.227, 0.188, 0.180),
+	"band_rock_hi": Color(0.259, 0.282, 0.345), "band_rock_lo": Color(0.157, 0.180, 0.235),
+	"pebble_hi": Color(0.478, 0.408, 0.337), "pebble_lo": Color(0.220, 0.180, 0.173),
+	"crack_hi": Color(0.306, 0.337, 0.408), "crack_lo": Color(0.118, 0.133, 0.180),
+	"strata_line": Color(0.549, 0.549, 0.627), "hatch": Color(0.588, 0.612, 0.698), "brick": Color(0.392, 0.298, 0.235),
+	"brick_l": Color(0.314, 0.227, 0.188), "conc": Color(0.290, 0.298, 0.353), "conc_d": Color(0.212, 0.220, 0.275),
+	"steel": Color(0.204, 0.235, 0.314), "steel_l": Color(0.329, 0.376, 0.471), "cav": Color(0.094, 0.094, 0.125),
+	"pipe_a": Color(0.275, 0.431, 0.471), "pipe_b": Color(0.510, 0.424, 0.275), "pipe_c": Color(0.376, 0.392, 0.455),
+	"pipe_d": Color(0.353, 0.510, 0.392), "cable_a": Color(0.314, 0.784, 0.863), "cable_b": Color(0.588, 0.510, 0.275),
+	"cable_c": Color(0.431, 0.431, 0.510), "tray": Color(0.314, 0.322, 0.376), "bracket": Color(0.251, 0.259, 0.314),
+	"car": Color(0.204, 0.212, 0.259), "car_top": Color(0.180, 0.188, 0.235), "wheel": Color(0.086, 0.086, 0.118),
+	"crate": Color(0.251, 0.204, 0.180), "crate_l": Color(0.282, 0.227, 0.196), "drum": Color(0.227, 0.196, 0.180),
+	"drum_l": Color(0.314, 0.259, 0.220), "rack": Color(0.141, 0.165, 0.220), "rack_led": Color(0.353, 0.439, 0.549),
+	"water": Color(0.157, 0.298, 0.337), "water_l": Color(0.431, 0.667, 0.706), "tank_in": Color(0.102, 0.118, 0.157),
+	"pump": Color(0.235, 0.376, 0.408), "pump_l": Color(0.353, 0.510, 0.533), "bore": Color(0.094, 0.102, 0.133),
+	"rib": Color(0.157, 0.165, 0.212), "bolt": Color(0.471, 0.486, 0.549), "ring_in": Color(0.431, 0.447, 0.510),
+	"train": Color(0.431, 0.455, 0.518), "train_win": Color(0.745, 0.722, 0.627), "track": Color(0.275, 0.282, 0.329),
+	"tile": Color(0.275, 0.259, 0.251), "tile_l": Color(0.329, 0.314, 0.298), "lamp": Color(0.824, 0.784, 0.667),
+	"platform": Color(0.376, 0.369, 0.392), "edge_strip": Color(0.784, 0.706, 0.353),
+	"column": Color(0.345, 0.345, 0.384), "car_body": Color(0.494, 0.518, 0.580), "car_roof": Color(0.431, 0.455, 0.518),
+	"car_in_t": Color(0.769, 0.745, 0.659), "car_in_b": Color(0.588, 0.565, 0.502), "seat": Color(0.314, 0.361, 0.471),
+	"pole": Color(0.863, 0.863, 0.894), "door": Color(0.376, 0.392, 0.455), "figure": Color(0.784, 0.769, 0.706),
+	"bench": Color(0.275, 0.251, 0.235), "line_sign": Color(0.133, 0.141, 0.188), "sign_cyan": Color(0.361, 0.882, 1.000),
+	"chiller": Color(0.275, 0.306, 0.361), "chiller_fin": Color(0.180, 0.204, 0.251), "duct": Color(0.329, 0.345, 0.400),
+	"duct_l": Color(0.235, 0.251, 0.306), "fanbox": Color(0.251, 0.267, 0.322), "fan": Color(0.157, 0.173, 0.220),
+	"ptank": Color(0.376, 0.329, 0.251), "wall_panel": Color(0.306, 0.314, 0.369),
+	"wall_line": Color(0.251, 0.259, 0.314), "door_steel": Color(0.204, 0.227, 0.282),
+	"door_top": Color(0.157, 0.173, 0.220), "knob": Color(0.706, 0.706, 0.745), "junction": Color(0.353, 0.361, 0.416),
+	"transformer": Color(0.251, 0.259, 0.306), "fins": Color(0.353, 0.361, 0.408), "switch": Color(0.212, 0.220, 0.267),
+	"stair": Color(0.055, 0.051, 0.086), "stair_nose": Color(0.471, 0.486, 0.549), "edge_hi": Color(0.769, 0.808, 0.910)}
+## The painter's depths under grade (m): the ground bands' tops (fill, clay, rock, deep; the paving above the first), the
+## shallow services' band (top, bottom), METRO LINE 2's platform level (top, bottom), the walls round a band row's cells
+## (above and below its rooms) and the train's light (alt_E7: half).
+@export var zr_e_stage_bands_m: PackedFloat32Array = PackedFloat32Array([0.5, 2.0, 7.6, 15.4])
+@export var zr_e_stage_services_m: Vector2 = Vector2(0.55, 1.45)
+@export var zr_e_stage_metro2_m: Vector2 = Vector2(12.0, 15.9)
+@export var zr_e_stage_cell_wall_m: float = 0.45
+@export var zr_e_stage_train_k: float = 0.5
+## The frontage's dress: the share of buildings with a sign (a blade or a band over the shops, in a neon of the palette,
+## graded zr_e_stage_front_grade), its glow's gain; roof clutter per building (at most; boxes, tanks, an antenna).
+@export var zr_e_stage_sign_share: float = 0.5
+@export var zr_e_stage_sign_glow: float = 0.3
+@export var zr_e_stage_roof_items: int = 3
+## The stage's rooms: their light times zr_e_stage_room_gain (alt_E7's lit boxes), a soft halo in the route state's colour
+## round a room on the route, zr_e_stage_halo_m wide at zr_e_stage_halo_gain.
+@export var zr_e_stage_room_gain: float = 1.6
+@export var zr_e_stage_halo_m: float = 0.7
+@export var zr_e_stage_halo_gain: float = 0.5
 
 ## A-186 facade rules (D:/rc_tmp/critic/world/FACADE_RULES.md; FacadeRules, shaders/city/facade_rules.gdshaderinc): the
 ## buildings' windows on a real structure (storeys, corner piers, equal bays, storefronts) and lit by occupancy units
