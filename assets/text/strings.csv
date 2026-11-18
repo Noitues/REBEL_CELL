@@ -2220,6 +2220,7 @@ HQ integrity: at 0 the campaign is lost.,HQ integrity: at 0 the campaign is lost
 HQ is at full integrity.,HQ is at full integrity.
 HQ safe,HQ safe
 "HQ took %d damage, the cell held on","HQ took %d damage, the cell held on"
+"HQ took %d damage, repaired to %d/%d, the cell held on","HQ took %d damage, repaired to %d/%d, the cell held on"
 HQ: %s,HQ: %s
 HUB,HUB
 HUB CORE,HUB CORE

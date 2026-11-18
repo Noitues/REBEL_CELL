@@ -206,6 +206,32 @@ func test_the_raid_record_keeps_the_hq_after_each_raid() -> void:
 		assert_true(int(r["hqAfter"]) <= g.c.hq_max)
 
 
+func test_the_hq_column_reads_the_session_and_a_repair_between_raids() -> void:
+	var g := _won()
+	var rows: Array = _mount(g).raid_rows()
+	assert_eq(rows.size(), g.c.raids.size())
+	assert_true(int(rows[rows.size() - 1]["hq_after"]) <= g.c.hq_hp, "the figure is the HQ now (repairs between raids add), the row the HQ after that raid")
+	for i in rows.size():
+		var r: Dictionary = g.c.raids[i]
+		assert_eq(rows[i]["hq_after"], int(r["hqAfter"]), "each row reads its record's hqAfter")
+		assert_eq(rows[i]["repaired"], int(r["hqAfter"]) - (int(r["hq0"]) - int(r["hqDmg"])), "repair = after - (before - damage)")
+	# a held-and-repaired raid reads as repaired, not as an HQ still at full for no reason
+	var w := _won()
+	w.c.raids.clear()
+	w.c.hq_max = 20
+	w.c.raids.append({"grade": BCampaignRaid.GRADE_OVERRUN, "heat": 30, "hqDmg": 1, "hq0": 20, "hqAfter": 20})
+	var ws := _mount(w)
+	assert_eq(ws.raid_notes.size(), 1)
+	assert_eq(ws.raid_notes[0].text, "HQ took 1 damage, repaired to 20/20, the cell held on")
+
+
+func test_the_survey_print_has_no_title_block_and_no_red_pencil() -> void:
+	var sv := BEndSurvey.new("", true)
+	add_child_autofree(sv)
+	assert_false(sv.show_title_block, "B7 has no title block by default")
+	assert_ne(GreasePencilMark.ink_color(BEndSurvey.INK), Palette.PENCIL_THREAT, "red is reserved")
+
+
 func test_the_territory_header_counts_the_cells_of_the_table() -> void:
 	for g: BCampaignSession in [_won(), _lost("hq")]:
 		var s := _mount(g)
