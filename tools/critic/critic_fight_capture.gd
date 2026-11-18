@@ -12,6 +12,9 @@ extends Node
 ##   reward_bits_early / reward_bits_mid / reward_bits_late
 ##                         CONTINUE pressed: the page going back into the room, the rewards as bits to the purse and the
 ##                         deck, the room fx clock held (BRoomFx.hold) and sought to BITS_AT of its length
+##   shop_c2               r5: the MAINFRAME stall (C2) staged on the same street after the reward: a shop offer rolled
+##                         as a shop node rolls it (this visit's free move on), the payload with the most copies selected
+##                         (pegboard, sticker roll and action strip all showing)
 ## Every clock the shots depend on is held or sought, so a recapture shoots the same states. Windowed only, at 1920 x 1080
 ## through the critic_hires wrapper:
 ##   python tools/run_windowed.py --log <log> -- --resolution 1920x1080 res://tools/critic/critic_hires.tscn -- \
@@ -122,6 +125,7 @@ func _run() -> void:
 			await _fight_shots()
 			await _fight_to_win()
 			await _reward_shots()
+			await _shop_shot()
 			break
 		var m: String = ""
 		if c.screen == BCampaignState.SCREEN_NETRUN:
@@ -272,3 +276,39 @@ func _reward_shots() -> void:
 		game.fx.seek(len_s * BITS_AT[k])
 		await _shot(BITS_NAMES[k], 4)
 	game.fx.hold = false
+
+
+## r5: the C2 stall, staged: the offer is rolled as StreetSession.enter_node rolls a shop node's (the capture's own
+## state, after every other shot), the free move on, then the deck group with the most copies selected.
+func _shop_shot() -> void:
+	await _wait_motion()
+	var gs: BCampaignSession = game.gs
+	var c: BCampaignState = gs.c
+	if c.street == null or gs.ss == null or gs.ss.runner() == null:
+		print("critic_fight_capture: no street for the shop shot (gap)")
+		return
+	var op: BOperativeState = gs.ss.runner()
+	var o := StreetOfferState.new()
+	o.kind = StreetOfferState.K_SHOP
+	o.buy = RewardRules.roll_offer(c, PackedStringArray([op.cls]), 3, true, gs.K.lv("rewardClass"), gs.K)
+	o.free_ok = true
+	var sale: PackedStringArray = RewardRules.roll_imps(c, 1, gs.K)
+	o.imp_sale = sale[0] if not sale.is_empty() else ""
+	c.offer = o
+	c.screen = BCampaignState.SCREEN_SAFE
+	game.refresh()
+	await _wait_motion()
+	var v := game.view as BOfferView
+	if v == null:
+		print("critic_fight_capture: no shop view (gap)")
+		return
+	var copies: Dictionary = {}
+	var best: int = -1
+	for card in op.deck:
+		var key: String = "%s|%d" % [card.k, card.up]
+		copies[key] = int(copies.get(key, 0)) + 1
+		if best < 0 or copies[key] > int(copies.get("%s|%d" % [op.card(best).k, op.card(best).up], 0)):
+			best = card.id
+	if best >= 0:
+		v.select_move("upgrade:%d" % best)
+	await _shot("shop_c2", 60)

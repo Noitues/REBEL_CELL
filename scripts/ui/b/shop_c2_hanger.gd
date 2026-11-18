@@ -15,9 +15,30 @@ static func hang(card: Control) -> ShopC2Hanger:
 	h.size = Vector2(L.peg_px * 4.0, span)
 	h.position = card.position + Vector2(card.size.x * 0.5 - h.size.x * 0.5, -L.string_drop - L.peg_px)
 	var parent: Node = card.get_parent()
+	# a label tape over the card's top (PROGRAMS, IMPLANT) keeps its lettering clear: the hanger moves right of it,
+	# as far as the card's own width allows
+	for t in tapes_over(card):
+		if t.get_rect().grow(L.peg_px).intersects(h.get_rect()):
+			h.position.x = minf(t.get_rect().end.x + L.peg_px * 2.0, card.get_rect().end.x - h.size.x - L.peg_px * 2.0)
 	parent.add_child(h)
 	parent.move_child(h, card.get_index() + 1)
 	return h
+
+
+## The board's label tapes standing over `card`'s top edge (its siblings that end above the card's top and are no card
+## or hanger).
+static func tapes_over(card: Control) -> Array[Control]:
+	var out: Array[Control] = []
+	for ch in card.get_parent().get_children():
+		var t := ch as Control
+		if t == null or t == card or t is ShopC2Hanger or not t.visible:
+			continue
+		var n: String = String(t.name)
+		if n.begins_with("Sheet_") or n == "ImplantSample":
+			continue
+		if t.position.y < card.position.y and t.get_rect().end.y > card.position.y - ShopC2Look.shared().string_drop * 2.0:
+			out.append(t)
+	return out
 
 
 func _init() -> void:

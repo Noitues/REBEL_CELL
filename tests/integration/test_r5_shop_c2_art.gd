@@ -52,6 +52,13 @@ func test_pieces_sit_on_the_seams() -> void:
 			hangers += 1
 			assert_eq((ch as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	assert_eq(hangers, cards, "one hanger per sample card")
+	# no peg or string over a label tape's lettering (PROGRAMS over the first sheet, IMPLANT over the sample)
+	for ch in board.get_children():
+		if String(ch.name).begins_with("Sheet_") or ch.name == &"ImplantSample":
+			var h: Control = board.get_child(ch.get_index() + 1) as Control
+			for t in ShopC2Hanger.tapes_over(ch as Control):
+				assert_false(t.get_rect().intersects(h.get_rect()), "%s's hanger clears tape %s" % [ch.name, t.name])
+			assert_true((ch as Control).get_rect().has_point(h.get_rect().end - Vector2(1, 1)), "%s's hole stays on the card" % ch.name)
 
 
 func test_only_the_selected_sticker_carries_the_halo() -> void:
