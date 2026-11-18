@@ -2263,3 +2263,10 @@ masked off all text, no plates or sub-panels). For B9:
 ### A-199 · 2026-11-18 · User: raid noir direction and colors · LOG
 The noir raid is built as concept art first, not by recoloring the live city. Blue is the color of ordinary city
 street paths. The raid legs are pink, gold and purple, braided in with some of the blue paths.
+
+### A-200 · 2026-11-18 · User: HQ locks on alt B9a2 · LOG
+Alt B9a2 is locked and goes to the port: the B8b board inside every panel, masked off all text, plus the A-198 rulings.
+The hologram is used only as a hover or selected state: tint, scanlines and an emitter beam on the panel under the
+pointer or selection. It is not the base panel fill, because full-panel hologram cut text contrast in the B9b2 test.
+Small emitter pads stay where the wires enter each panel. The hand-drawn NEXT oval on the wheel is replaced by a
+segment highlight that matches the panel frames.
