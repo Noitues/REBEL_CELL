@@ -363,6 +363,7 @@ func open_hq() -> void:
 		else:
 			hq.call("show_result", m, r))
 	hq.connect("closed", _close_overlay)
+	hq.connect("tab_requested", open_workshop)
 
 
 ## SC1: opens one of the three HQ workshop screens (BWorkshopScreen.TAB_RECRUIT / TAB_WEAPONS / TAB_TALENTS) over the

@@ -48,6 +48,7 @@ keys,en
 %d beams change nothing: %s,%d beams change nothing: %s
 %d cards,%d cards
 %d cr,%d cr
+%d cr   * > **,%d cr   * > **
 %d cr left,%d cr left
 %d credits,%d credits
 %d fewer nodes lost,%d fewer nodes lost
@@ -182,7 +183,6 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s shielded,%s shielded
 %s switches between your wheel and the target. %s switches between the outer and inner ring. The lit rim and the word OUTER or INNER show what a nudge turns.,%s switches between your wheel and the target. %s switches between the outer and inner ring. The lit rim and the word OUTER or INNER show what a nudge turns.
 %s takes %d damage: HP %d → %d.,%s takes %d damage: HP %d → %d.
-%s to 2 stars,%s to 2 stars
 "%s turns it back, %s forward.","%s turns it back, %s forward."
 %s · %d CYCLES,%s · %d CYCLES
 %s's HP. At 0 the operative flatlines.,%s's HP. At 0 the operative flatlines.
@@ -234,6 +234,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 -1,-1
 ...,...
 // %s // RANK %d,// %s // RANK %d
+/root,/root
 1 NODE,1 NODE
 1 Site DOWN,1 Site DOWN
 1 Site TAKEN,1 Site TAKEN
@@ -1118,7 +1119,7 @@ BTraitSynergyData.b_trait_synergy_phantom.text,"SILENT ×2 becomes ×3, and it m
 BTraitSynergyData.b_trait_synergy_scrapper.text,Kills with its AUTO weapon pay 2 credits instead of 1.
 BTraitSynergyData.b_trait_synergy_uplink.text,"Every fielded operator gets +1 reach, not just its neighbors."
 BTraitSynergyData.b_trait_synergy_volley.text,Its AUTO weapon and the AUTO weapons of the operators on the spots next to it fire +1 shot.
-BUILD THE VAULT,BUILD THE VAULT
+BUILT,BUILT
 BURN IT,BURN IT
 BUY,BUY
 BUY  %d Cycles (%d left),BUY  %d Cycles (%d left)
@@ -1664,7 +1665,7 @@ DEFLECT HEAT (Heat -%d),DEFLECT HEAT (Heat -%d)
 DEFLECT HEAT (Heat down),DEFLECT HEAT (Heat down)
 DELETE,DELETE
 DELETE SLOT,DELETE SLOT
-DEPOT +1  (now %d),DEPOT +1  (now %d)
+DEPOT,DEPOT
 DEVICE,DEVICE
 DISCARD,DISCARD
 DISPATCH,DISPATCH
@@ -1782,7 +1783,6 @@ Deploy armory asset,Deploy armory asset
 Deploy run asset,Deploy run asset
 Deploy with a number of credits.,Deploy with a number of credits.
 Deutan (green-weak),Deutan (green-weak)
-Device stars,Device stars
 Display,Display
 Districts left DOWN since the last raid fall to the Tide.,Districts left DOWN since the last raid fall to the Tide.
 Do it in the fight to finish (or press FINISH).,Do it in the fight to finish (or press FINISH).
@@ -2191,6 +2191,7 @@ HQ BOSS,HQ BOSS
 HQ DAMAGE,HQ DAMAGE
 HQ EVENT,HQ EVENT
 HQ INTEGRITY,HQ INTEGRITY
+HQ INTEGRITY %d / %d,HQ INTEGRITY %d / %d
 HQ MECHANIC,HQ MECHANIC
 HQ STEP,HQ STEP
 HQ STOP,HQ STOP
@@ -2199,7 +2200,6 @@ HQ crew only,HQ crew only
 HQ damage from raids,HQ damage from raids
 HQ integrity,HQ integrity
 HQ integrity %d / %d,HQ integrity %d / %d
-HQ integrity %d / %d    Credits %d    Heat %d,HQ integrity %d / %d    Credits %d    Heat %d
 HQ is at full integrity.,HQ is at full integrity.
 HQ safe,HQ safe
 HQ sealed. all strains accounted for.,HQ sealed. all strains accounted for.
@@ -2378,7 +2378,6 @@ INTERNAL MEMO,INTERNAL MEMO
 INTERNAL MEMORANDUM  //  NOT FOR DISTRIBUTION,INTERNAL MEMORANDUM  //  NOT FOR DISTRIBUTION
 INTERNAL · PAGE 1 OF 1,INTERNAL · PAGE 1 OF 1
 INVENTORY,INVENTORY
-INVENTORY +1  (now %d),INVENTORY +1  (now %d)
 ITEMS %d,ITEMS %d
 "If the turn ends as planned, the next one starts with %d RAM.","If the turn ends as planned, the next one starts with %d RAM."
 Implant already upgraded.,Implant already upgraded.
@@ -2930,6 +2929,7 @@ NOW,NOW
 NUDGE CARDS: every card whose effect is a nudge.,NUDGE CARDS: every card whose effect is a nudge.
 NUDGE: moves a ring one tick either way; resistance can refuse it.,NUDGE: moves a ring one tick either way; resistance can refuse it.
 NULL,NULL
+Need %d Credits,Need %d Credits
 Needs %d RAM.,Needs %d RAM.
 "Needs %d Schematics with the rest of your picks, %d held.","Needs %d Schematics with the rest of your picks, %d held."
 Needs %d credits (you have %d).,Needs %d credits (you have %d).
@@ -3143,6 +3143,7 @@ PARKED,PARKED
 PASSED,PASSED
 PATCH,PATCH
 PATCH  +%d HP -> %d/%d,PATCH  +%d HP -> %d/%d
+PATCH +%d,PATCH +%d
 PATCH +%d run health,PATCH +%d run health
 PATCH HOME,PATCH HOME
 PATCH HOME +%d,PATCH HOME +%d
@@ -4893,7 +4894,7 @@ Unlocks: %s,Unlocks: %s
 Upgrade,Upgrade
 "Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative.","Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative."
 V-sync,V-sync
-VAULT BUILT,VAULT BUILT
+VAULT,VAULT
 VICTORY,VICTORY
 VIEW LOADOUT,VIEW LOADOUT
 VIRUS,VIRUS
@@ -4996,6 +4997,7 @@ an operative,an operative
 and %d more,and %d more
 any class,any class
 any key: skip the replay,any key: skip the replay
+"any partition, any time","any partition, any time"
 armory: %s,armory: %s
 as at the last bank,as at the last bank
 "ask about the
@@ -5034,6 +5036,7 @@ complication,complication
 cool,cool
 core,core
 corporate,corporate
+corrupted in the last raid,corrupted in the last raid
 credits + raid assets banked,credits + raid assets banked
 crew after hire,crew after hire
 cut off,cut off
@@ -5140,7 +5143,6 @@ more (%d),more (%d)
 move up,move up
 move up to %s,move up to %s
 need %d,need %d
-needs %d cr,needs %d cr
 needs a JAM card,needs a JAM card
 needs a SHIFT card,needs a SHIFT card
 netrun,netrun
