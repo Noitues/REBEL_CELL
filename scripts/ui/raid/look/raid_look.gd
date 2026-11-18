@@ -256,6 +256,14 @@ const PATH := "res://content/config/raid_look.tres"
 ## A lost site's glow (the corp's ink, B-107 "the lost sites glow Solace teal"): radius as a share of the ring, alpha.
 @export var stop_glow_share: float = 1.6
 @export var stop_glow_alpha: float = 0.35
+## RS1b pass 8 (judge raid_ig11: "drop the full-screen pink-red wash at the HQ stop; a local rim round the HQ ring"):
+## the HQ stop fought gets a soft rim from `hq_rim_in` to `hq_rim_out` of its ring's radius (alpha at the ring, fading
+## out over `hq_rim_steps` bands) in place of the filled glow; false = the old filled glow.
+@export var hq_rim_on: bool = true
+@export var hq_rim_in: float = 0.92
+@export var hq_rim_out: float = 1.28
+@export var hq_rim_alpha: float = 0.32
+@export var hq_rim_steps: int = 8
 ## A stop's building when the campaign has no city map (golden mode: the station's lot on the city plan): its side, lots.
 @export var stop_cell_lots: int = 4
 ## The label chip over a ring (TARGET, THEN, END . HQ, FELL, HELD): fill by label id, its words' ink, Anton px,

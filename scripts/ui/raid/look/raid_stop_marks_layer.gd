@@ -120,7 +120,11 @@ func _draw() -> void:
 		if bool(s["on"]) and String(s["state"]) == RaidStopMarks.TAKEN:
 			draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(corp_ink, look.stop_glow_alpha))
 		elif bool(s["on"]) and bool(s["hq"]) and String(s["state"]) == RaidStopMarks.CUR:
-			draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(look.stop_inks.get(RaidStopMarks.CUR, Palette.HARM), look.stop_glow_alpha))
+			var hq_ink: Color = look.stop_inks.get(RaidStopMarks.CUR, Palette.HARM)
+			if look.hq_rim_on:
+				_hq_rim(s, s["c"], float(s["r_px"]), hq_ink)
+			else:
+				draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(hq_ink, look.stop_glow_alpha))
 	for pv in previews:
 		_preview(pv)
 	for lg in legs:
@@ -338,6 +342,30 @@ func _edge_glyph(e: Dictionary) -> void:
 	draw_rect(rr, corp_ink if corp else Palette.CELL_PINK)
 	draw_string(f, Vector2(rr.position.x + look.stop_chip_pad.x, rr.end.y - look.stop_chip_pad.y - f.get_descent(px) * 0.5), word,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.TEXT_HI if not corp else Palette.INK)
+
+
+## RS1b pass 8 (judge raid_ig11): the HQ stop fought's local rim: bands from `hq_rim_in` to `hq_rim_out` of its ring
+## (the pencil ring's ground ellipse when it has one, else a circle of radius `r` round `c`) in `ink`, `hq_rim_alpha` at
+## the ring fading to none outside; the city inside the ring is left unwashed.
+func _hq_rim(s: Dictionary, c: Vector2, r: float, ink: Color) -> void:
+	var a := Vector2(r, 0.0)
+	var b := Vector2(0.0, r)
+	for rg in pencil_rings():
+		if String(rg["key"]) == "ring_%s" % String(s["id"]):
+			c = rg["c"]
+			a = rg["a"]
+			b = rg["b"]
+	var n: int = maxi(1, look.hq_rim_steps)
+	var seg: int = 96
+	var span: float = look.hq_rim_out - look.hq_rim_in
+	var w: float = maxf(a.length(), b.length()) * span / float(n)
+	for i in n:
+		var k: float = look.hq_rim_in + span * (float(i) + 0.5) / float(n)
+		var pts := PackedVector2Array()
+		for j in seg + 1:
+			var t: float = TAU * float(j) / float(seg)
+			pts.append(c + (a * cos(t) + b * sin(t)) * k)
+		draw_polyline(pts, Color(ink, look.hq_rim_alpha * (1.0 - float(i) / float(n))), w + 0.5, true)
 
 
 ## Critic r3 (judge raid_ig2: "THEN C1 and END . HQ rings are thin"): a dark drop shadow under each grease-pencil
