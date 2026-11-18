@@ -1,0 +1,105 @@
+extends GutTest
+## Netrun E13 (the 2D E7 kit, KIT_SPEC "Procgen compatibility" 3): NetrunKitPlan is a pure, reproducible placement stage.
+## Its determinism digest (the same city seed and run give the same placements; another seed changes the seeded choices
+## only), its invariants (every open room placed once as a room piece; no two placements of one layer overlap within
+## the section's feature layers; every feature inside the section, under grade) and its tie-break (placements sorted by
+## layer, then piece id, then entity).
+
+const SEED := 1
+var C: TakeoverContent = null
+var cfg: CityConfig = null
+var kit: NetrunKitDef = null
+
+
+func before_all() -> void:
+	C = TakeoverContent.shared()
+	cfg = CityView3D.CONFIG
+	kit = load(NetrunKitDef.CONTENT_PATH)
+
+
+func _case(city_seed: int) -> Array:
+	var st: BCampaignState = BCampaignSession.new_campaign(SEED).c
+	var m: BCityMap = BCitySource.map_for(st, CampaignRules.city_seed_for(SEED), BCampaignSession.TIERS)
+	var s: StreetState = StreetGenerator.generate(7, 2, StreetGenerator.options(0, false), C)
+	s.site_id = "A1"
+	var recs: Dictionary = {}
+	var kinds: Dictionary = {}
+	for n in s.nodes():
+		recs[n.id] = m.room_lot("A1", s, n.id)
+		kinds[n.id] = BStreetRooms.kit_kind(n.type)
+	var first: StreetNodeState = s.layers[0][0]
+	var forks: Array = first.links.duplicate()
+	var lay: Dictionary = NetrunSectionLayout.lay(cfg, s, recs, first.id, forks, kinds)
+	var open_ids: Array[int] = BStreetStage.e_cut_set(s)
+	var links: Array = []
+	for n in s.nodes():
+		if open_ids.has(n.id):
+			var outs: Array = n.links.duplicate()
+			IdSort.sort_ids(outs)
+			for l in outs:
+				if open_ids.has(int(l)):
+					links.append([n.id, int(l)])
+	NetrunSectionLayout.shape(cfg, lay, links, kinds)
+	var ug: Underground = m.underground_of("A1", s)
+	var run: Dictionary = m.street_run("A1", s)
+	var ctx := {"site_id": "A1", "street_id": "test", "open_ids": open_ids, "links": links, "plan": ug.to_dict() if ug != null else {},
+		"buildings": NetrunKitBuildings.of_run(cfg, run, city_seed), "light": {}, "kinds": kinds}
+	return [NetrunKitPlan.make(lay, ctx, kit, cfg, city_seed), open_ids, lay]
+
+
+func test_kit_content_validates() -> void:
+	assert_not_null(kit)
+	assert_eq(kit.validate().size(), 0, "the kit content validates")
+
+
+func test_digest_is_reproducible() -> void:
+	var a: Array[Dictionary] = _case(11)[0]
+	var b: Array[Dictionary] = _case(11)[0]
+	assert_gt(a.size(), 0)
+	assert_eq(NetrunKitPlan.digest(a), NetrunKitPlan.digest(b), "the same seed and run give the same placements")
+
+
+func test_every_open_room_placed_once() -> void:
+	var c: Array = _case(11)
+	var pl: Array[Dictionary] = c[0]
+	var open_ids: Array[int] = c[1]
+	var lay: Dictionary = c[2]
+	for id in open_ids:
+		if not (lay["boxes"] as Dictionary).has(id):
+			continue
+		var n: int = 0
+		for p in pl:
+			if int(p["layer"]) == NetrunKitPlan.Layer.ROOM and String(p["ent"]) == "node/%d" % id:
+				n += 1
+		assert_eq(n, 1, "open room %d placed once" % id)
+
+
+func test_features_inside_the_section_without_overlap() -> void:
+	var pl: Array[Dictionary] = _case(11)[0]
+	var feats: Array[Rect2] = []
+	for p in pl:
+		if int(p["layer"]) != NetrunKitPlan.Layer.FEATURE:
+			continue
+		var r := Rect2(float(p["x"]), float(p["y"]), float(p["w"]), float(p["h"]))
+		assert_gte(r.position.y, -0.01, "%s under grade" % p["ent"])
+		feats.append(r)
+	for i in feats.size():
+		for j in range(i + 1, feats.size()):
+			var o: Rect2 = feats[i].intersection(feats[j])
+			assert_true(o.size.x <= 0.01 or o.size.y <= 0.01, "features %d and %d do not overlap" % [i, j])
+
+
+func test_sorted_by_layer_then_piece_then_entity() -> void:
+	var pl: Array[Dictionary] = _case(11)[0]
+	for i in range(1, pl.size()):
+		assert_false(NetrunKitPlan.less(pl[i], pl[i - 1]), "placement %d not before %d" % [i, i - 1])
+
+
+func test_choices_follow_the_city_seed_only() -> void:
+	var a: Array[Dictionary] = _case(11)[0]
+	var b: Array[Dictionary] = _case(12)[0]
+	var rooms_a: Array = a.filter(func(p: Dictionary) -> bool: return int(p["layer"]) == NetrunKitPlan.Layer.ROOM).map(
+		func(p: Dictionary) -> Array: return [p["ent"], p["x"], p["y"], p["w"], p["h"]])
+	var rooms_b: Array = b.filter(func(p: Dictionary) -> bool: return int(p["layer"]) == NetrunKitPlan.Layer.ROOM).map(
+		func(p: Dictionary) -> Array: return [p["ent"], p["x"], p["y"], p["w"], p["h"]])
+	assert_eq(rooms_a, rooms_b, "the rooms stand where the layout puts them, whatever the art seed")

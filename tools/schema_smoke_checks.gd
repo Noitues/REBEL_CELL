@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg8a_underground_config() +_sy5_fight_plans()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg8a_underground_config() + _e13_netrun_kit() +_sy5_fight_plans()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -2156,3 +2156,25 @@ func _sy5_fight_plans() -> int:
 		fails += 1
 	return fails
 
+
+
+## Netrun E13: the 2D E7 kit's content (NetrunKitDef / NetrunKitPiece): the shipped kit loads and validates, its grid
+## numbers are KIT_SPEC's, the families the placement stage needs are there; a bad piece is refused.
+func _e13_netrun_kit() -> int:
+	var fails := 0
+	var k: NetrunKitDef = load(NetrunKitDef.CONTENT_PATH)
+	if k == null:
+		print("E13 netrun kit: missing")
+		return 1
+	print("E13 netrun kit (expect 0 360 240 260 80): ", k.validate().size(), " ", k.col_w, " ", k.storey_h, " ", k.band_h, " ", k.px_per_m)
+	if not k.validate().is_empty() or k.col_w <= 0.0:
+		fails += 1
+	for fam: String in ["stratum_", "feature_", "room_", "facade_wall", "cut_frame", "stair_core", "sky_"]:
+		if k.family(fam).is_empty():
+			print("E13 netrun kit: no family ", fam)
+			fails += 1
+	var bad := NetrunKitPiece.new()
+	bad.piece_id = "x"
+	bad.kind = "nope"
+	if bad.validate().is_empty(): fails += 1
+	return fails

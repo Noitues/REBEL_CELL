@@ -22,10 +22,11 @@ const SHAPE_SALT := 5051
 const HALL_FILL_K := 0.85
 
 
-## The grid of street `s` (records `recs`: node id -> gs.room_lot record; place, storey, tier, slot), the room `cur` first
+## The grid of street `s` (records `recs`: node id -> gs.room_lot record; place, storey, tier, slot; `kinds`: node id -> its
+## room kind, BStreetRooms.kit_kind, for the zones), the room `cur` first
 ## and the ids of `forks` near its row: {cols: int, x0, x1 (the stage's extent along x, m), cells: id -> Vector2i(column,
 ## row), boxes: id -> BStreetRooms-shaped box in stage metres (front face toward +z), up: id -> bool (above grade)}.
-static func lay(cfg: CityConfig, s: StreetState, recs: Dictionary, cur: int = -1, forks: Array = []) -> Dictionary:
+static func lay(cfg: CityConfig, s: StreetState, recs: Dictionary, cur: int = -1, forks: Array = [], kinds: Dictionary = {}) -> Dictionary:
 	var cols: int = s.layers.size()
 	var cw: float = cfg.zr_e_stage_col_m
 	var half_w: float = float(cols) * cw * 0.5
@@ -57,7 +58,7 @@ static func lay(cfg: CityConfig, s: StreetState, recs: Dictionary, cur: int = -1
 	for id in order:
 		var rec: Dictionary = recs.get(id, {})
 		var li: int = int(lvl[id])
-		var up: bool = zone_up(cfg, nodes[id], rec)
+		var up: bool = zone_up(cfg, String(kinds.get(id, "")), nodes[id], rec)
 		var row: int = 0
 		if up:
 			row = clampi(int(rec.get("storey", 0)), 0, up_rows - 1)
@@ -102,12 +103,12 @@ static func lay(cfg: CityConfig, s: StreetState, recs: Dictionary, cur: int = -1
 	return out
 
 
-## E12 round 7 (alt_E7, coordinator ruling): the side of grade node `nd` is drawn on, by its room kind (its kit kind in
+## E12 round 7 (alt_E7, coordinator ruling): the side of grade node `nd` is drawn on, by its room kind `kind` (its kit kind in
 ## zr_e_stage_zone_kinds, else its place in zr_e_stage_zone_places: ZONE_UP above, ZONE_UNDER below); a kind or place in
 ## neither (or zones off): its record's (is_up). View only: the rules' rooms and route are untouched. Pure.
-static func zone_up(cfg: CityConfig, nd: StreetNodeState, rec: Dictionary) -> bool:
+static func zone_up(cfg: CityConfig, kind: String, nd: StreetNodeState, rec: Dictionary) -> bool:
 	if cfg.zr_e_stage_zone_on and nd != null:
-		var z: String = String(cfg.zr_e_stage_zone_kinds.get(BStreetRooms.kit_kind(nd.type), ""))
+		var z: String = String(cfg.zr_e_stage_zone_kinds.get(kind, ""))
 		if z == "":
 			z = String(cfg.zr_e_stage_zone_places.get(nd.place, ""))
 		if z == ZONE_UP:

@@ -1,5 +1,5 @@
 class_name NetrunSectionStage
-extends SubViewport
+extends NetrunStageBase
 ## Art lane A (netrun E12, coordinator 2026-11-18): the netrun street view's own stage, drawn in its own world instead of the
 ## live city cut into a section (alt_E7; ALTS.md E4-E7). Stage metres (NetrunSectionLayout): the frontage strip of plain
 ## facades at z 0 with the reachable rooms above grade cut open in it, a dimmed skyline band behind, the wet street, and at

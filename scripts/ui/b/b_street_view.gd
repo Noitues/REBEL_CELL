@@ -97,10 +97,13 @@ var _open: Dictionary = {}
 var _quads: Dictionary = {}
 ## Art lane A (netrun E12): the section stage (NetrunSectionStage, its own world; CityConfig zr_e_stage_on) and its picture,
 ## the last stage layout (NetrunSectionLayout.lay).
-var stage: NetrunSectionStage = null
+var stage: NetrunStageBase = null
+## Netrun E13: the kit stage's placement inputs (NetrunKitPlan.make's ctx; its light refreshed by _sync_rooms3d).
+var _kit_ctx: Dictionary = {}
 var _stage_tex: TextureRect = null
 var stage_lay: Dictionary = {}
 var _card_seen := Rect2()
+var _card_raw := Rect2()
 
 
 func _ready() -> void:
@@ -208,6 +211,11 @@ func _process(_d: float) -> void:
 	if _city != null and not _grounded and _city.model != null:
 		_grounded = true
 		_place()
+	# Netrun E12 / E13: the docked card slides and lays out after the marks were made: redraw them while it moves (the
+	# leader meets the card where it is drawn)
+	if stage_on() and hud != null and _web != null and hud.card_rect() != _card_raw:
+		_card_raw = hud.card_rect()
+		_web.queue_redraw()
 
 
 func _view_size() -> Vector2:
@@ -437,7 +445,12 @@ func b4_on() -> bool:
 ## Art lane A (netrun E12): true when the section stage draws the street (zr_e_stage_on on the E street, the city's zoom
 ## landed, a renderer).
 func stage_on() -> bool:
-	return CityView3D.CONFIG.zr_e_stage_on and e_on() and not zooming() and CityView3D.can_render()
+	return (CityView3D.CONFIG.zr_e_stage_on or kit_on()) and e_on() and not zooming() and CityView3D.can_render()
+
+
+## Art lane A (netrun E13): true when the 2D E7 kit stage draws the street (zr_e_kit_on; wins over the 3D stage).
+func kit_on() -> bool:
+	return CityView3D.CONFIG.zr_e_kit_on
 
 
 ## Art lane A (netrun E12): lays the street on the section stage (NetrunSectionLayout on the run's levels, the current room
@@ -450,9 +463,15 @@ func _place_stage(s: StreetState) -> void:
 			_stage_tex.visible = false
 		return
 	var cfg: CityConfig = CityView3D.CONFIG
+	if stage != null and is_instance_valid(stage) and (stage is NetrunKitStage) != kit_on():
+		stage.queue_free()  # the other stage
+		stage = null
+		if _stage_tex != null:
+			_stage_tex.queue_free()
+			_stage_tex = null
 	if stage == null or not is_instance_valid(stage):
-		stage = NetrunSectionStage.new()
-		stage.name = "SectionStage"
+		stage = NetrunKitStage.new() if kit_on() else NetrunSectionStage.new()
+		stage.name = "KitStage" if kit_on() else "SectionStage"
 		add_child(stage)
 		stage.setup(cfg)
 		_stage_tex = TextureRect.new()
@@ -475,14 +494,17 @@ func _place_stage(s: StreetState) -> void:
 	var forks: Array = []
 	for nid in next_ids():
 		forks.append(nid)
-	stage_lay = NetrunSectionLayout.lay(cfg, s, recs, cid, forks)
+	var kinds: Dictionary = {}
+	for nd in s.nodes():
+		kinds[nd.id] = BStreetRooms.kit_kind(nd.type)
+	stage_lay = NetrunSectionLayout.lay(cfg, s, recs, cid, forks, kinds)
 	var plan: Dictionary = {}
 	if cfg.zr_e_ug_real and gs.city != null:
 		var ug_obj: Underground = gs.city.underground_of(s.site_id, s)  # the raw run (street_run() drops its junctions)
 		if ug_obj != null:
 			plan = ug_obj.to_dict()
 	var key: String = String(run.get("run_id", ""))
-	if plan.is_empty():
+	if plan.is_empty() and not kit_on():
 		var len_m: float = float(stage_lay["x1"]) - float(stage_lay["x0"])
 		plan = NetrunUnderStub.slots_along(cfg, {"length_m": len_m * cfg.zr_e_ug_lot_m / maxf(cfg.zr_e_stage_col_m, 0.001),
 			"seed": key.hash(), "key": key})
@@ -497,11 +519,15 @@ func _place_stage(s: StreetState) -> void:
 			if open_ids.has(int(l)):
 				links.append([nd.id, int(l)])
 	# E12 round 5: the boxes hand-placed (sizes by kind, halls, two-storey rooms), the shafts kept clear
-	var kinds: Dictionary = {}
-	for nd in s.nodes():
-		kinds[nd.id] = BStreetRooms.kit_kind(nd.type)
 	NetrunSectionLayout.shape(cfg, stage_lay, links, kinds)
-	stage.build(stage_lay, open_ids, plan, key.hash(), links)
+	if stage is NetrunKitStage:
+		# E13: the pure placements (NetrunKitPlan) of the real run: its frontage buildings, its PG8a section, the rooms' light
+		var cseed: int = gs.city.city_seed if gs.city != null else 0
+		_kit_ctx = {"site_id": String(s.site_id), "street_id": key, "open_ids": open_ids, "links": links, "plan": plan,
+			"buildings": NetrunKitBuildings.of_run(cfg, run, cseed), "light": _kit_ctx.get("light", {}), "kinds": kinds, "seed": cseed}
+		(stage as NetrunKitStage).show_plan(stage_lay, NetrunKitPlan.make(stage_lay, _kit_ctx, (stage as NetrunKitStage).kit, cfg, cseed))
+	else:
+		(stage as NetrunSectionStage).build(stage_lay, open_ids, plan, key.hash(), links)
 	var focus: Array = [cid]
 	focus.append_array(forks)
 	# the window in the view's terms (the view can run past it): the stage frames into the window, as alt_E7 frames the screen
@@ -591,14 +617,15 @@ func _card_in_view() -> Rect2:
 		return Rect2()
 	var r: Rect2 = hud.card_rect()
 	if r.has_area():
-		var to_me: Transform2D = get_global_transform().affine_inverse() * hud.get_global_transform()  # the view can be scaled to the window
-		var p0: Vector2 = to_me * r.position
-		r = Rect2(p0, to_me * r.end - p0)
+		# card_rect is the card's global offset from the HUD (canvas units): back to canvas points, then into this view's own px
+		var to_me: Transform2D = get_global_transform().affine_inverse()  # the view can be scaled to the window
+		var p0: Vector2 = to_me * (hud.global_position + r.position)
+		r = Rect2(p0, to_me * (hud.global_position + r.end) - p0)
 	if r != _card_seen:
 		# a new card is laid out by its container a frame later: draw the marks again then (the leader meets the card)
 		_card_seen = r
-		if is_inside_tree() and not get_tree().process_frame.is_connected(queue_redraw):
-			get_tree().process_frame.connect(queue_redraw, CONNECT_ONE_SHOT)
+		if is_inside_tree() and _web != null and not get_tree().process_frame.is_connected(_web.queue_redraw):
+			get_tree().process_frame.connect(_web.queue_redraw, CONNECT_ONE_SHOT)  # the marks draw in the web
 	return r
 
 
@@ -989,9 +1016,23 @@ func _sync_rooms3d() -> void:
 			if lead and ring_c.a > 0.0:
 				halos.append({"rect": face, "z": c3.z + h3.z, "col": Color(ring_c, 1.0)})
 			dress.append({"box": bx, "col": kc, "k": lk2 if lead else maxf(cfg.zr_e_stage_dim_k, cfg.zr_e_stage_side_floor_k), "id": int(e["id"]), "kind": String(e["kind"])})
-		stage.rooms.show_street(list, [])
-		stage.set_halos(halos)
-		stage.set_dress(dress)
+		if stage is NetrunKitStage:
+			# E13: the light per room into the kit placements (lead rooms full, YOU a step under, side rooms dimmer)
+			var light: Dictionary = {}
+			for d: Dictionary in dress:
+				var rg3: int = BStreetStage.ring(s, int(d["id"]), reach)
+				var st3: String = NetrunKitPlan.LIGHT_LEAD if rg3 == BStreetStage.Ring.NEXT else (NetrunKitPlan.LIGHT_YOU
+					if rg3 == BStreetStage.Ring.YOU else NetrunKitPlan.LIGHT_SIDE)
+				light[int(d["id"])] = {"state": st3, "col": d["col"], "k": float(d["k"])}
+			_kit_ctx["light"] = light
+			if not _kit_ctx.is_empty() and _kit_ctx.has("open_ids"):
+				var kst: NetrunKitStage = stage as NetrunKitStage
+				kst.show_plan(stage_lay, NetrunKitPlan.make(stage_lay, _kit_ctx, kst.kit, cfg, int(_kit_ctx.get("seed", 0))))
+		else:
+			var sst: NetrunSectionStage = stage as NetrunSectionStage
+			sst.rooms.show_street(list, [])
+			sst.set_halos(halos)
+			sst.set_dress(dress)
 		rooms3d.clear()
 		return
 	rooms3d.show_street(list, _links3d(s, reach))

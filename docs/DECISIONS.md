@@ -14630,3 +14630,16 @@ Answers to the procgen art questions logged under "Facade rules, procgen slice 1
     - There are no repeated portholes.
     - The PG8a plan no longer dresses the section (it is still passed in, unused). This is a view-only choice.
   - **Finish.** The stage has a full-screen ink pass, `shaders/city/netrun_stage_ink.gdshader`. It draws a Sobel on the screen's luminance plus depth steps into a line about 1 px wide, with grime and grain on the mid and dark values. Its knobs are `zr_e_stage_ink*` and `zr_e_stage_grime`.
+
+### Netrun E13: 2D E7 kit stage (coordinator, user ruling option A, 2026-11-18)
+- The netrun street is now drawn by `NetrunKitStage` behind `zr_e_kit_on` (on by default). It is a 2D SubViewport with a Camera2D that draws the E7 kit's pieces. The shelved 3D section stage, `zr_e_stage_on`, is off by default and kept. Both stages share `NetrunStageBase` (setup, frame, project), so the view lays out, picks and marks rooms the same way for either. The contract for the kit is `D:/rc_tmp/critic/alts/netrun_E/kit/KIT_SPEC.md`.
+- Placement is a pure core stage, `NetrunKitPlan.make(lay, ctx, kit, cfg, city_seed)`, in `scripts/core/netrun/` (build-confirmed). It returns a sorted placement list (layer, then piece id, then entity) that the view only draws.
+  - Every choice is seeded with `ArtSeed.derive(city_seed, RngStreams.NETRUN_KIT_STREAM, [site_id, street_id, entity, slot])`, where entity is a node, building, stratum or position key. There is no loop-index hash and no global RNG. `NETRUN_KIT_STREAM` landed in its own commit.
+  - The section comes from PG8a, `underground_for(run)`: plan bands become strata, and plan volumes become the features tagged with their kind, placed and stretched by the plan's x and z and cut around the rooms. A kind the kit has no piece for is not drawn. Generic fill (untagged pieces) goes only into empty stretches of the room rows.
+  - Frontage columns come from the run's frontage buildings through ONE adapter, `NetrunKitBuildings.of_run`, which uses S5's type vocabulary. Until S5 merges it is a slice-1 stopgap: storeys, open lots and FacadeRules TYPE_RES/OFFICE/IND/CORP mapped to S5 types, with the thresholds in `zr_e_kit_*`.
+- `NetrunSectionLayout` moved to `scripts/core/netrun/` (it is pure). Its zones now take the room kind as an argument (`lay(..., kinds)`), so the core does not depend on the view.
+- The kit is read-only content: the schema `NetrunKitDef` / `NetrunKitPiece` (`scripts/data/`) and `content/netrun_kit/netrun_kit.tres`. `tools/netrun_kit_import.py` writes it deterministically from a kit.json. Piece ids are a String `piece_id` (the kit's own namespace, not content ids). The schema is checked in `schema_smoke_checks.gd` (`_e13_netrun_kit`).
+- Until the kit lane's pass 1 lands, the shipped kit is the Godot lane's stub (`art/netrun_kit/kit_stub.json`; KIT_SPEC schema, no sprites), and pieces are drawn as placeholder rects in `zr_e_kit_ph_cols`.
+- Open question for the kit lane: the stub's piece-id and tag conventions:
+  - Families: `feature_<name>_l/_m/_r` runs, `room_<kind>_<w1|w13|w2|tall>`, `facade_wall_<material>`, `stratum_<band>`.
+  - Tags: PG8a kinds on features and strata, material plus S5 types on walls.

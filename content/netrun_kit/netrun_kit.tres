@@ -1,0 +1,1790 @@
+[gd_resource type="Resource" script_class="NetrunKitDef" load_steps=114 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/netrun_kit_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/data/netrun_kit_piece.gd" id="2_piece"]
+
+[sub_resource type="Resource" id="p_0"]
+script = ExtResource("2_piece")
+piece_id = "cut_frame"
+kind = "cut"
+room_kind = ""
+zone = "any"
+file = ""
+glow = ""
+size = Vector2(48.0, 48.0)
+anchor = Vector2(0.0, 48.0)
+tile = "none"
+layer = 45
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_1"]
+script = ExtResource("2_piece")
+piece_id = "cut_grade"
+kind = "cut"
+room_kind = ""
+zone = "any"
+file = ""
+glow = ""
+size = Vector2(240.0, 16.0)
+anchor = Vector2(0.0, 16.0)
+tile = "h"
+layer = 25
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_2"]
+script = ExtResource("2_piece")
+piece_id = "facade_clutter"
+kind = "facade"
+room_kind = ""
+zone = "above"
+file = ""
+glow = ""
+size = Vector2(120.0, 70.0)
+anchor = Vector2(0.0, 70.0)
+tile = "none"
+layer = 11
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_3"]
+script = ExtResource("2_piece")
+piece_id = "facade_pier"
+kind = "facade"
+room_kind = ""
+zone = "above"
+file = ""
+glow = ""
+size = Vector2(24.0, 240.0)
+anchor = Vector2(0.0, 240.0)
+tile = "v"
+layer = 12
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_4"]
+script = ExtResource("2_piece")
+piece_id = "facade_roof"
+kind = "facade"
+room_kind = ""
+zone = "above"
+file = ""
+glow = ""
+size = Vector2(360.0, 50.0)
+anchor = Vector2(0.0, 50.0)
+tile = "h"
+layer = 11
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_5"]
+script = ExtResource("2_piece")
+piece_id = "facade_shop"
+kind = "facade"
+room_kind = ""
+zone = "above"
+file = ""
+glow = "facade_shop_glow"
+size = Vector2(240.0, 90.0)
+anchor = Vector2(0.0, 90.0)
+tile = "h"
+layer = 11
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_6"]
+script = ExtResource("2_piece")
+piece_id = "facade_sign_0"
+kind = "facade"
+room_kind = ""
+zone = "above"
+file = ""
+glow = "facade_sign_0_glow"
+size = Vector2(90.0, 220.0)
+anchor = Vector2(0.0, 220.0)
+tile = "none"
+layer = 13
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_7"]
+script = ExtResource("2_piece")
+piece_id = "facade_sign_1"
+kind = "facade"
+room_kind = ""
+zone = "above"
+file = ""
+glow = "facade_sign_1_glow"
+size = Vector2(90.0, 220.0)
+anchor = Vector2(0.0, 220.0)
+tile = "none"
+layer = 13
+slots = {}
+variant = 1
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_8"]
+script = ExtResource("2_piece")
+piece_id = "facade_sign_2"
+kind = "facade"
+room_kind = ""
+zone = "above"
+file = ""
+glow = "facade_sign_2_glow"
+size = Vector2(90.0, 220.0)
+anchor = Vector2(0.0, 220.0)
+tile = "none"
+layer = 13
+slots = {}
+variant = 2
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_9"]
+script = ExtResource("2_piece")
+piece_id = "facade_slab"
+kind = "facade"
+room_kind = ""
+zone = "above"
+file = ""
+glow = ""
+size = Vector2(240.0, 22.0)
+anchor = Vector2(0.0, 22.0)
+tile = "h"
+layer = 12
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_10"]
+script = ExtResource("2_piece")
+piece_id = "facade_wall_brick_0"
+kind = "facade"
+room_kind = ""
+zone = "above"
+file = ""
+glow = ""
+size = Vector2(120.0, 240.0)
+anchor = Vector2(0.0, 240.0)
+tile = "hv"
+layer = 10
+slots = {}
+variant = 0
+tags = PackedStringArray("brick", "rowhouse", "walkup", "shed")
+
+[sub_resource type="Resource" id="p_11"]
+script = ExtResource("2_piece")
+piece_id = "facade_wall_brick_1"
+kind = "facade"
+room_kind = ""
+zone = "above"
+file = ""
+glow = ""
+size = Vector2(120.0, 240.0)
+anchor = Vector2(0.0, 240.0)
+tile = "hv"
+layer = 10
+slots = {}
+variant = 1
+tags = PackedStringArray("brick", "rowhouse", "walkup", "shed")
+
+[sub_resource type="Resource" id="p_12"]
+script = ExtResource("2_piece")
+piece_id = "facade_wall_concrete_0"
+kind = "facade"
+room_kind = ""
+zone = "above"
+file = ""
+glow = ""
+size = Vector2(120.0, 240.0)
+anchor = Vector2(0.0, 240.0)
+tile = "hv"
+layer = 10
+slots = {}
+variant = 0
+tags = PackedStringArray("concrete", "res_slab", "office_slab", "warehouse", "factory", "civic", "retail_box")
+
+[sub_resource type="Resource" id="p_13"]
+script = ExtResource("2_piece")
+piece_id = "facade_wall_concrete_1"
+kind = "facade"
+room_kind = ""
+zone = "above"
+file = ""
+glow = ""
+size = Vector2(120.0, 240.0)
+anchor = Vector2(0.0, 240.0)
+tile = "hv"
+layer = 10
+slots = {}
+variant = 1
+tags = PackedStringArray("concrete", "res_slab", "office_slab", "warehouse", "factory", "civic", "retail_box")
+
+[sub_resource type="Resource" id="p_14"]
+script = ExtResource("2_piece")
+piece_id = "facade_wall_panel_0"
+kind = "facade"
+room_kind = ""
+zone = "above"
+file = ""
+glow = ""
+size = Vector2(120.0, 240.0)
+anchor = Vector2(0.0, 240.0)
+tile = "hv"
+layer = 10
+slots = {}
+variant = 0
+tags = PackedStringArray("panel", "res_tower", "office_tower", "corp_tower")
+
+[sub_resource type="Resource" id="p_15"]
+script = ExtResource("2_piece")
+piece_id = "facade_wall_panel_1"
+kind = "facade"
+room_kind = ""
+zone = "above"
+file = ""
+glow = ""
+size = Vector2(120.0, 240.0)
+anchor = Vector2(0.0, 240.0)
+tile = "hv"
+layer = 10
+slots = {}
+variant = 1
+tags = PackedStringArray("panel", "res_tower", "office_tower", "corp_tower")
+
+[sub_resource type="Resource" id="p_16"]
+script = ExtResource("2_piece")
+piece_id = "facade_window_lit"
+kind = "facade"
+room_kind = ""
+zone = "above"
+file = ""
+glow = "facade_window_lit_glow"
+size = Vector2(60.0, 80.0)
+anchor = Vector2(0.0, 80.0)
+tile = "none"
+layer = 11
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_17"]
+script = ExtResource("2_piece")
+piece_id = "facade_window_unlit"
+kind = "facade"
+room_kind = ""
+zone = "above"
+file = ""
+glow = ""
+size = Vector2(60.0, 80.0)
+anchor = Vector2(0.0, 80.0)
+tile = "none"
+layer = 11
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_18"]
+script = ExtResource("2_piece")
+piece_id = "feature_basement_w1"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(360.0, 260.0)
+anchor = Vector2(0.0, 260.0)
+tile = "none"
+layer = 30
+slots = {}
+variant = 0
+tags = PackedStringArray("basement")
+
+[sub_resource type="Resource" id="p_19"]
+script = ExtResource("2_piece")
+piece_id = "feature_basement_w13"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(468.0, 260.0)
+anchor = Vector2(0.0, 260.0)
+tile = "none"
+layer = 30
+slots = {}
+variant = 0
+tags = PackedStringArray("basement")
+
+[sub_resource type="Resource" id="p_20"]
+script = ExtResource("2_piece")
+piece_id = "feature_basement_w2"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(720.0, 260.0)
+anchor = Vector2(0.0, 260.0)
+tile = "none"
+layer = 30
+slots = {}
+variant = 0
+tags = PackedStringArray("basement")
+
+[sub_resource type="Resource" id="p_21"]
+script = ExtResource("2_piece")
+piece_id = "feature_built_wall"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(360.0, 260.0)
+anchor = Vector2(0.0, 260.0)
+tile = "none"
+layer = 40
+slots = {}
+variant = 0
+tags = PackedStringArray("built_wall")
+
+[sub_resource type="Resource" id="p_22"]
+script = ExtResource("2_piece")
+piece_id = "feature_cable_vault"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(360.0, 260.0)
+anchor = Vector2(0.0, 260.0)
+tile = "none"
+layer = 30
+slots = {}
+variant = 0
+tags = PackedStringArray("data_vault")
+
+[sub_resource type="Resource" id="p_23"]
+script = ExtResource("2_piece")
+piece_id = "feature_gallery_l"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(120.0, 90.0)
+anchor = Vector2(0.0, 90.0)
+tile = "none"
+layer = 30
+slots = {}
+variant = 0
+tags = PackedStringArray("utility", "service_corridor")
+
+[sub_resource type="Resource" id="p_24"]
+script = ExtResource("2_piece")
+piece_id = "feature_gallery_m"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(240.0, 90.0)
+anchor = Vector2(0.0, 90.0)
+tile = "h"
+layer = 30
+slots = {}
+variant = 0
+tags = PackedStringArray("utility", "service_corridor")
+
+[sub_resource type="Resource" id="p_25"]
+script = ExtResource("2_piece")
+piece_id = "feature_gallery_r"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(120.0, 90.0)
+anchor = Vector2(0.0, 90.0)
+tile = "none"
+layer = 30
+slots = {}
+variant = 0
+tags = PackedStringArray("utility", "service_corridor")
+
+[sub_resource type="Resource" id="p_26"]
+script = ExtResource("2_piece")
+piece_id = "feature_metro_car"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = "feature_metro_car_glow"
+size = Vector2(640.0, 190.0)
+anchor = Vector2(0.0, 190.0)
+tile = "none"
+layer = 32
+slots = {}
+variant = 0
+tags = PackedStringArray("metro_dress")
+
+[sub_resource type="Resource" id="p_27"]
+script = ExtResource("2_piece")
+piece_id = "feature_metro_l"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(120.0, 330.0)
+anchor = Vector2(0.0, 330.0)
+tile = "none"
+layer = 30
+slots = {}
+variant = 0
+tags = PackedStringArray("metro", "tunnel")
+
+[sub_resource type="Resource" id="p_28"]
+script = ExtResource("2_piece")
+piece_id = "feature_metro_m"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(240.0, 330.0)
+anchor = Vector2(0.0, 330.0)
+tile = "h"
+layer = 30
+slots = {}
+variant = 0
+tags = PackedStringArray("metro", "tunnel")
+
+[sub_resource type="Resource" id="p_29"]
+script = ExtResource("2_piece")
+piece_id = "feature_metro_platform"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(240.0, 70.0)
+anchor = Vector2(0.0, 70.0)
+tile = "h"
+layer = 31
+slots = {}
+variant = 0
+tags = PackedStringArray("metro_dress")
+
+[sub_resource type="Resource" id="p_30"]
+script = ExtResource("2_piece")
+piece_id = "feature_metro_r"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(120.0, 330.0)
+anchor = Vector2(0.0, 330.0)
+tile = "none"
+layer = 30
+slots = {}
+variant = 0
+tags = PackedStringArray("metro", "tunnel")
+
+[sub_resource type="Resource" id="p_31"]
+script = ExtResource("2_piece")
+piece_id = "feature_pump_room"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(360.0, 260.0)
+anchor = Vector2(0.0, 260.0)
+tile = "none"
+layer = 30
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_32"]
+script = ExtResource("2_piece")
+piece_id = "feature_rider"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(40.0, 120.0)
+anchor = Vector2(0.0, 120.0)
+tile = "none"
+layer = 33
+slots = {}
+variant = 0
+tags = PackedStringArray("metro_dress")
+
+[sub_resource type="Resource" id="p_33"]
+script = ExtResource("2_piece")
+piece_id = "feature_sewer_l"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(120.0, 230.0)
+anchor = Vector2(0.0, 230.0)
+tile = "none"
+layer = 30
+slots = {}
+variant = 0
+tags = PackedStringArray("sewer", "storm")
+
+[sub_resource type="Resource" id="p_34"]
+script = ExtResource("2_piece")
+piece_id = "feature_sewer_m"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(240.0, 230.0)
+anchor = Vector2(0.0, 230.0)
+tile = "h"
+layer = 30
+slots = {}
+variant = 0
+tags = PackedStringArray("sewer", "storm")
+
+[sub_resource type="Resource" id="p_35"]
+script = ExtResource("2_piece")
+piece_id = "feature_sewer_r"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(120.0, 230.0)
+anchor = Vector2(0.0, 230.0)
+tile = "none"
+layer = 30
+slots = {}
+variant = 0
+tags = PackedStringArray("sewer", "storm")
+
+[sub_resource type="Resource" id="p_36"]
+script = ExtResource("2_piece")
+piece_id = "feature_sump"
+kind = "feature"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(360.0, 260.0)
+anchor = Vector2(0.0, 260.0)
+tile = "none"
+layer = 30
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_37"]
+script = ExtResource("2_piece")
+piece_id = "prop_crate"
+kind = "prop"
+room_kind = ""
+zone = "any"
+file = ""
+glow = ""
+size = Vector2(60.0, 90.0)
+anchor = Vector2(0.0, 90.0)
+tile = "none"
+layer = 41
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_38"]
+script = ExtResource("2_piece")
+piece_id = "prop_drum"
+kind = "prop"
+room_kind = ""
+zone = "any"
+file = ""
+glow = ""
+size = Vector2(60.0, 90.0)
+anchor = Vector2(0.0, 90.0)
+tile = "none"
+layer = 41
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_39"]
+script = ExtResource("2_piece")
+piece_id = "prop_figure_0"
+kind = "prop"
+room_kind = ""
+zone = "any"
+file = ""
+glow = ""
+size = Vector2(60.0, 90.0)
+anchor = Vector2(0.0, 90.0)
+tile = "none"
+layer = 41
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_40"]
+script = ExtResource("2_piece")
+piece_id = "prop_figure_1"
+kind = "prop"
+room_kind = ""
+zone = "any"
+file = ""
+glow = ""
+size = Vector2(60.0, 90.0)
+anchor = Vector2(0.0, 90.0)
+tile = "none"
+layer = 41
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_41"]
+script = ExtResource("2_piece")
+piece_id = "prop_figure_2"
+kind = "prop"
+room_kind = ""
+zone = "any"
+file = ""
+glow = ""
+size = Vector2(60.0, 90.0)
+anchor = Vector2(0.0, 90.0)
+tile = "none"
+layer = 41
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_42"]
+script = ExtResource("2_piece")
+piece_id = "prop_lamp"
+kind = "prop"
+room_kind = ""
+zone = "any"
+file = ""
+glow = ""
+size = Vector2(60.0, 90.0)
+anchor = Vector2(0.0, 90.0)
+tile = "none"
+layer = 41
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_43"]
+script = ExtResource("2_piece")
+piece_id = "prop_puddle"
+kind = "prop"
+room_kind = ""
+zone = "any"
+file = ""
+glow = ""
+size = Vector2(60.0, 90.0)
+anchor = Vector2(0.0, 90.0)
+tile = "none"
+layer = 41
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_44"]
+script = ExtResource("2_piece")
+piece_id = "room_basement_room_tall"
+kind = "room"
+room_kind = "basement_room"
+zone = "any"
+file = ""
+glow = "room_basement_room_tall_glow"
+size = Vector2(300.0, 430.0)
+anchor = Vector2(0.0, 430.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 410], "door_r": [300, 410], "figure": [120, 420], "pin": [150, 400]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_45"]
+script = ExtResource("2_piece")
+piece_id = "room_basement_room_w1"
+kind = "room"
+room_kind = "basement_room"
+zone = "any"
+file = ""
+glow = "room_basement_room_w1_glow"
+size = Vector2(300.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [300, 180], "figure": [120, 190], "pin": [150, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_46"]
+script = ExtResource("2_piece")
+piece_id = "room_basement_room_w13"
+kind = "room"
+room_kind = "basement_room"
+zone = "any"
+file = ""
+glow = "room_basement_room_w13_glow"
+size = Vector2(390.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [390, 180], "figure": [165, 190], "pin": [195, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_47"]
+script = ExtResource("2_piece")
+piece_id = "room_basement_room_w2"
+kind = "room"
+room_kind = "basement_room"
+zone = "any"
+file = ""
+glow = "room_basement_room_w2_glow"
+size = Vector2(640.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [640, 180], "figure": [290, 190], "pin": [320, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_48"]
+script = ExtResource("2_piece")
+piece_id = "room_bio_lab_tall"
+kind = "room"
+room_kind = "bio_lab"
+zone = "any"
+file = ""
+glow = "room_bio_lab_tall_glow"
+size = Vector2(300.0, 430.0)
+anchor = Vector2(0.0, 430.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 410], "door_r": [300, 410], "figure": [120, 420], "pin": [150, 400]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_49"]
+script = ExtResource("2_piece")
+piece_id = "room_bio_lab_w1"
+kind = "room"
+room_kind = "bio_lab"
+zone = "any"
+file = ""
+glow = "room_bio_lab_w1_glow"
+size = Vector2(300.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [300, 180], "figure": [120, 190], "pin": [150, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_50"]
+script = ExtResource("2_piece")
+piece_id = "room_bio_lab_w13"
+kind = "room"
+room_kind = "bio_lab"
+zone = "any"
+file = ""
+glow = "room_bio_lab_w13_glow"
+size = Vector2(390.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [390, 180], "figure": [165, 190], "pin": [195, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_51"]
+script = ExtResource("2_piece")
+piece_id = "room_bio_lab_w2"
+kind = "room"
+room_kind = "bio_lab"
+zone = "any"
+file = ""
+glow = "room_bio_lab_w2_glow"
+size = Vector2(640.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [640, 180], "figure": [290, 190], "pin": [320, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_52"]
+script = ExtResource("2_piece")
+piece_id = "room_cache_tall"
+kind = "room"
+room_kind = "cache"
+zone = "any"
+file = ""
+glow = "room_cache_tall_glow"
+size = Vector2(300.0, 430.0)
+anchor = Vector2(0.0, 430.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 410], "door_r": [300, 410], "figure": [120, 420], "pin": [150, 400]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_53"]
+script = ExtResource("2_piece")
+piece_id = "room_cache_w1"
+kind = "room"
+room_kind = "cache"
+zone = "any"
+file = ""
+glow = "room_cache_w1_glow"
+size = Vector2(300.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [300, 180], "figure": [120, 190], "pin": [150, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_54"]
+script = ExtResource("2_piece")
+piece_id = "room_cache_w13"
+kind = "room"
+room_kind = "cache"
+zone = "any"
+file = ""
+glow = "room_cache_w13_glow"
+size = Vector2(390.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [390, 180], "figure": [165, 190], "pin": [195, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_55"]
+script = ExtResource("2_piece")
+piece_id = "room_cache_w2"
+kind = "room"
+room_kind = "cache"
+zone = "any"
+file = ""
+glow = "room_cache_w2_glow"
+size = Vector2(640.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [640, 180], "figure": [290, 190], "pin": [320, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_56"]
+script = ExtResource("2_piece")
+piece_id = "room_courier_hall_tall"
+kind = "room"
+room_kind = "courier_hall"
+zone = "any"
+file = ""
+glow = "room_courier_hall_tall_glow"
+size = Vector2(300.0, 430.0)
+anchor = Vector2(0.0, 430.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 410], "door_r": [300, 410], "figure": [120, 420], "pin": [150, 400]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_57"]
+script = ExtResource("2_piece")
+piece_id = "room_courier_hall_w1"
+kind = "room"
+room_kind = "courier_hall"
+zone = "any"
+file = ""
+glow = "room_courier_hall_w1_glow"
+size = Vector2(300.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [300, 180], "figure": [120, 190], "pin": [150, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_58"]
+script = ExtResource("2_piece")
+piece_id = "room_courier_hall_w13"
+kind = "room"
+room_kind = "courier_hall"
+zone = "any"
+file = ""
+glow = "room_courier_hall_w13_glow"
+size = Vector2(390.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [390, 180], "figure": [165, 190], "pin": [195, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_59"]
+script = ExtResource("2_piece")
+piece_id = "room_courier_hall_w2"
+kind = "room"
+room_kind = "courier_hall"
+zone = "any"
+file = ""
+glow = "room_courier_hall_w2_glow"
+size = Vector2(640.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [640, 180], "figure": [290, 190], "pin": [320, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_60"]
+script = ExtResource("2_piece")
+piece_id = "room_lab_tall"
+kind = "room"
+room_kind = "lab"
+zone = "any"
+file = ""
+glow = "room_lab_tall_glow"
+size = Vector2(300.0, 430.0)
+anchor = Vector2(0.0, 430.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 410], "door_r": [300, 410], "figure": [120, 420], "pin": [150, 400]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_61"]
+script = ExtResource("2_piece")
+piece_id = "room_lab_w1"
+kind = "room"
+room_kind = "lab"
+zone = "any"
+file = ""
+glow = "room_lab_w1_glow"
+size = Vector2(300.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [300, 180], "figure": [120, 190], "pin": [150, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_62"]
+script = ExtResource("2_piece")
+piece_id = "room_lab_w13"
+kind = "room"
+room_kind = "lab"
+zone = "any"
+file = ""
+glow = "room_lab_w13_glow"
+size = Vector2(390.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [390, 180], "figure": [165, 190], "pin": [195, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_63"]
+script = ExtResource("2_piece")
+piece_id = "room_lab_w2"
+kind = "room"
+room_kind = "lab"
+zone = "any"
+file = ""
+glow = "room_lab_w2_glow"
+size = Vector2(640.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [640, 180], "figure": [290, 190], "pin": [320, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_64"]
+script = ExtResource("2_piece")
+piece_id = "room_mainframe_tall"
+kind = "room"
+room_kind = "mainframe"
+zone = "any"
+file = ""
+glow = "room_mainframe_tall_glow"
+size = Vector2(300.0, 430.0)
+anchor = Vector2(0.0, 430.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 410], "door_r": [300, 410], "figure": [120, 420], "pin": [150, 400]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_65"]
+script = ExtResource("2_piece")
+piece_id = "room_mainframe_w1"
+kind = "room"
+room_kind = "mainframe"
+zone = "any"
+file = ""
+glow = "room_mainframe_w1_glow"
+size = Vector2(300.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [300, 180], "figure": [120, 190], "pin": [150, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_66"]
+script = ExtResource("2_piece")
+piece_id = "room_mainframe_w13"
+kind = "room"
+room_kind = "mainframe"
+zone = "any"
+file = ""
+glow = "room_mainframe_w13_glow"
+size = Vector2(390.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [390, 180], "figure": [165, 190], "pin": [195, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_67"]
+script = ExtResource("2_piece")
+piece_id = "room_mainframe_w2"
+kind = "room"
+room_kind = "mainframe"
+zone = "any"
+file = ""
+glow = "room_mainframe_w2_glow"
+size = Vector2(640.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [640, 180], "figure": [290, 190], "pin": [320, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_68"]
+script = ExtResource("2_piece")
+piece_id = "room_office_tall"
+kind = "room"
+room_kind = "office"
+zone = "any"
+file = ""
+glow = "room_office_tall_glow"
+size = Vector2(300.0, 430.0)
+anchor = Vector2(0.0, 430.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 410], "door_r": [300, 410], "figure": [120, 420], "pin": [150, 400]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_69"]
+script = ExtResource("2_piece")
+piece_id = "room_office_w1"
+kind = "room"
+room_kind = "office"
+zone = "any"
+file = ""
+glow = "room_office_w1_glow"
+size = Vector2(300.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [300, 180], "figure": [120, 190], "pin": [150, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_70"]
+script = ExtResource("2_piece")
+piece_id = "room_office_w13"
+kind = "room"
+room_kind = "office"
+zone = "any"
+file = ""
+glow = "room_office_w13_glow"
+size = Vector2(390.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [390, 180], "figure": [165, 190], "pin": [195, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_71"]
+script = ExtResource("2_piece")
+piece_id = "room_office_w2"
+kind = "room"
+room_kind = "office"
+zone = "any"
+file = ""
+glow = "room_office_w2_glow"
+size = Vector2(640.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [640, 180], "figure": [290, 190], "pin": [320, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_72"]
+script = ExtResource("2_piece")
+piece_id = "room_router_tall"
+kind = "room"
+room_kind = "router"
+zone = "any"
+file = ""
+glow = "room_router_tall_glow"
+size = Vector2(300.0, 430.0)
+anchor = Vector2(0.0, 430.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 410], "door_r": [300, 410], "figure": [120, 420], "pin": [150, 400]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_73"]
+script = ExtResource("2_piece")
+piece_id = "room_router_w1"
+kind = "room"
+room_kind = "router"
+zone = "any"
+file = ""
+glow = "room_router_w1_glow"
+size = Vector2(300.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [300, 180], "figure": [120, 190], "pin": [150, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_74"]
+script = ExtResource("2_piece")
+piece_id = "room_router_w13"
+kind = "room"
+room_kind = "router"
+zone = "any"
+file = ""
+glow = "room_router_w13_glow"
+size = Vector2(390.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [390, 180], "figure": [165, 190], "pin": [195, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_75"]
+script = ExtResource("2_piece")
+piece_id = "room_router_w2"
+kind = "room"
+room_kind = "router"
+zone = "any"
+file = ""
+glow = "room_router_w2_glow"
+size = Vector2(640.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [640, 180], "figure": [290, 190], "pin": [320, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_76"]
+script = ExtResource("2_piece")
+piece_id = "room_server_rack_tall"
+kind = "room"
+room_kind = "server_rack"
+zone = "any"
+file = ""
+glow = "room_server_rack_tall_glow"
+size = Vector2(300.0, 430.0)
+anchor = Vector2(0.0, 430.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 410], "door_r": [300, 410], "figure": [120, 420], "pin": [150, 400]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_77"]
+script = ExtResource("2_piece")
+piece_id = "room_server_rack_w1"
+kind = "room"
+room_kind = "server_rack"
+zone = "any"
+file = ""
+glow = "room_server_rack_w1_glow"
+size = Vector2(300.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [300, 180], "figure": [120, 190], "pin": [150, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_78"]
+script = ExtResource("2_piece")
+piece_id = "room_server_rack_w13"
+kind = "room"
+room_kind = "server_rack"
+zone = "any"
+file = ""
+glow = "room_server_rack_w13_glow"
+size = Vector2(390.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [390, 180], "figure": [165, 190], "pin": [195, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_79"]
+script = ExtResource("2_piece")
+piece_id = "room_server_rack_w2"
+kind = "room"
+room_kind = "server_rack"
+zone = "any"
+file = ""
+glow = "room_server_rack_w2_glow"
+size = Vector2(640.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [640, 180], "figure": [290, 190], "pin": [320, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_80"]
+script = ExtResource("2_piece")
+piece_id = "room_terminal_tall"
+kind = "room"
+room_kind = "terminal"
+zone = "any"
+file = ""
+glow = "room_terminal_tall_glow"
+size = Vector2(300.0, 430.0)
+anchor = Vector2(0.0, 430.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 410], "door_r": [300, 410], "figure": [120, 420], "pin": [150, 400]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_81"]
+script = ExtResource("2_piece")
+piece_id = "room_terminal_w1"
+kind = "room"
+room_kind = "terminal"
+zone = "any"
+file = ""
+glow = "room_terminal_w1_glow"
+size = Vector2(300.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [300, 180], "figure": [120, 190], "pin": [150, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_82"]
+script = ExtResource("2_piece")
+piece_id = "room_terminal_w13"
+kind = "room"
+room_kind = "terminal"
+zone = "any"
+file = ""
+glow = "room_terminal_w13_glow"
+size = Vector2(390.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [390, 180], "figure": [165, 190], "pin": [195, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_83"]
+script = ExtResource("2_piece")
+piece_id = "room_terminal_w2"
+kind = "room"
+room_kind = "terminal"
+zone = "any"
+file = ""
+glow = "room_terminal_w2_glow"
+size = Vector2(640.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [640, 180], "figure": [290, 190], "pin": [320, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_84"]
+script = ExtResource("2_piece")
+piece_id = "room_tunnel_room_tall"
+kind = "room"
+room_kind = "tunnel_room"
+zone = "any"
+file = ""
+glow = "room_tunnel_room_tall_glow"
+size = Vector2(300.0, 430.0)
+anchor = Vector2(0.0, 430.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 410], "door_r": [300, 410], "figure": [120, 420], "pin": [150, 400]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_85"]
+script = ExtResource("2_piece")
+piece_id = "room_tunnel_room_w1"
+kind = "room"
+room_kind = "tunnel_room"
+zone = "any"
+file = ""
+glow = "room_tunnel_room_w1_glow"
+size = Vector2(300.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [300, 180], "figure": [120, 190], "pin": [150, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_86"]
+script = ExtResource("2_piece")
+piece_id = "room_tunnel_room_w13"
+kind = "room"
+room_kind = "tunnel_room"
+zone = "any"
+file = ""
+glow = "room_tunnel_room_w13_glow"
+size = Vector2(390.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [390, 180], "figure": [165, 190], "pin": [195, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_87"]
+script = ExtResource("2_piece")
+piece_id = "room_tunnel_room_w2"
+kind = "room"
+room_kind = "tunnel_room"
+zone = "any"
+file = ""
+glow = "room_tunnel_room_w2_glow"
+size = Vector2(640.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [640, 180], "figure": [290, 190], "pin": [320, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_88"]
+script = ExtResource("2_piece")
+piece_id = "room_vault_tall"
+kind = "room"
+room_kind = "vault"
+zone = "any"
+file = ""
+glow = "room_vault_tall_glow"
+size = Vector2(300.0, 430.0)
+anchor = Vector2(0.0, 430.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 410], "door_r": [300, 410], "figure": [120, 420], "pin": [150, 400]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_89"]
+script = ExtResource("2_piece")
+piece_id = "room_vault_w1"
+kind = "room"
+room_kind = "vault"
+zone = "any"
+file = ""
+glow = "room_vault_w1_glow"
+size = Vector2(300.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [300, 180], "figure": [120, 190], "pin": [150, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_90"]
+script = ExtResource("2_piece")
+piece_id = "room_vault_w13"
+kind = "room"
+room_kind = "vault"
+zone = "any"
+file = ""
+glow = "room_vault_w13_glow"
+size = Vector2(390.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [390, 180], "figure": [165, 190], "pin": [195, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_91"]
+script = ExtResource("2_piece")
+piece_id = "room_vault_w2"
+kind = "room"
+room_kind = "vault"
+zone = "any"
+file = ""
+glow = "room_vault_w2_glow"
+size = Vector2(640.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [640, 180], "figure": [290, 190], "pin": [320, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_92"]
+script = ExtResource("2_piece")
+piece_id = "room_workshop_tall"
+kind = "room"
+room_kind = "workshop"
+zone = "any"
+file = ""
+glow = "room_workshop_tall_glow"
+size = Vector2(300.0, 430.0)
+anchor = Vector2(0.0, 430.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 410], "door_r": [300, 410], "figure": [120, 420], "pin": [150, 400]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_93"]
+script = ExtResource("2_piece")
+piece_id = "room_workshop_w1"
+kind = "room"
+room_kind = "workshop"
+zone = "any"
+file = ""
+glow = "room_workshop_w1_glow"
+size = Vector2(300.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [300, 180], "figure": [120, 190], "pin": [150, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_94"]
+script = ExtResource("2_piece")
+piece_id = "room_workshop_w13"
+kind = "room"
+room_kind = "workshop"
+zone = "any"
+file = ""
+glow = "room_workshop_w13_glow"
+size = Vector2(390.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [390, 180], "figure": [165, 190], "pin": [195, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_95"]
+script = ExtResource("2_piece")
+piece_id = "room_workshop_w2"
+kind = "room"
+room_kind = "workshop"
+zone = "any"
+file = ""
+glow = "room_workshop_w2_glow"
+size = Vector2(640.0, 200.0)
+anchor = Vector2(0.0, 200.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 180], "door_r": [640, 180], "figure": [290, 190], "pin": [320, 170]}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_96"]
+script = ExtResource("2_piece")
+piece_id = "sky_band"
+kind = "sky"
+room_kind = ""
+zone = "any"
+file = ""
+glow = ""
+size = Vector2(720.0, 420.0)
+anchor = Vector2(0.0, 420.0)
+tile = "h"
+layer = 0
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_97"]
+script = ExtResource("2_piece")
+piece_id = "sky_glow"
+kind = "sky"
+room_kind = ""
+zone = "any"
+file = ""
+glow = ""
+size = Vector2(720.0, 300.0)
+anchor = Vector2(0.0, 300.0)
+tile = "h"
+layer = 0
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_98"]
+script = ExtResource("2_piece")
+piece_id = "sky_rain"
+kind = "sky"
+room_kind = ""
+zone = "any"
+file = ""
+glow = ""
+size = Vector2(512.0, 512.0)
+anchor = Vector2(0.0, 512.0)
+tile = "hv"
+layer = 1
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_99"]
+script = ExtResource("2_piece")
+piece_id = "stair_core"
+kind = "stair"
+room_kind = ""
+zone = "any"
+file = ""
+glow = ""
+size = Vector2(120.0, 240.0)
+anchor = Vector2(0.0, 240.0)
+tile = "v"
+layer = 35
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_100"]
+script = ExtResource("2_piece")
+piece_id = "stair_ladder"
+kind = "stair"
+room_kind = ""
+zone = "any"
+file = ""
+glow = ""
+size = Vector2(40.0, 240.0)
+anchor = Vector2(0.0, 240.0)
+tile = "v"
+layer = 35
+slots = {}
+variant = 0
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="p_101"]
+script = ExtResource("2_piece")
+piece_id = "stratum_clay_0"
+kind = "stratum"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(240.0, 450.0)
+anchor = Vector2(0.0, 450.0)
+tile = "h"
+layer = 20
+slots = {}
+variant = 0
+tags = PackedStringArray("water_table", "clay")
+
+[sub_resource type="Resource" id="p_102"]
+script = ExtResource("2_piece")
+piece_id = "stratum_clay_1"
+kind = "stratum"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(240.0, 450.0)
+anchor = Vector2(0.0, 450.0)
+tile = "h"
+layer = 20
+slots = {}
+variant = 1
+tags = PackedStringArray("water_table", "clay")
+
+[sub_resource type="Resource" id="p_103"]
+script = ExtResource("2_piece")
+piece_id = "stratum_deep_0"
+kind = "stratum"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(240.0, 400.0)
+anchor = Vector2(0.0, 400.0)
+tile = "h"
+layer = 20
+slots = {}
+variant = 0
+tags = PackedStringArray("rock", "deep")
+
+[sub_resource type="Resource" id="p_104"]
+script = ExtResource("2_piece")
+piece_id = "stratum_deep_1"
+kind = "stratum"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(240.0, 400.0)
+anchor = Vector2(0.0, 400.0)
+tile = "h"
+layer = 20
+slots = {}
+variant = 1
+tags = PackedStringArray("rock", "deep")
+
+[sub_resource type="Resource" id="p_105"]
+script = ExtResource("2_piece")
+piece_id = "stratum_fill_0"
+kind = "stratum"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(240.0, 120.0)
+anchor = Vector2(0.0, 120.0)
+tile = "h"
+layer = 20
+slots = {}
+variant = 0
+tags = PackedStringArray("fill")
+
+[sub_resource type="Resource" id="p_106"]
+script = ExtResource("2_piece")
+piece_id = "stratum_fill_1"
+kind = "stratum"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(240.0, 120.0)
+anchor = Vector2(0.0, 120.0)
+tile = "h"
+layer = 20
+slots = {}
+variant = 1
+tags = PackedStringArray("fill")
+
+[sub_resource type="Resource" id="p_107"]
+script = ExtResource("2_piece")
+piece_id = "stratum_paving_0"
+kind = "stratum"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(240.0, 40.0)
+anchor = Vector2(0.0, 40.0)
+tile = "h"
+layer = 20
+slots = {}
+variant = 0
+tags = PackedStringArray("paving")
+
+[sub_resource type="Resource" id="p_108"]
+script = ExtResource("2_piece")
+piece_id = "stratum_paving_1"
+kind = "stratum"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(240.0, 40.0)
+anchor = Vector2(0.0, 40.0)
+tile = "h"
+layer = 20
+slots = {}
+variant = 1
+tags = PackedStringArray("paving")
+
+[sub_resource type="Resource" id="p_109"]
+script = ExtResource("2_piece")
+piece_id = "stratum_rock_0"
+kind = "stratum"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(240.0, 620.0)
+anchor = Vector2(0.0, 620.0)
+tile = "h"
+layer = 20
+slots = {}
+variant = 0
+tags = PackedStringArray("rock")
+
+[sub_resource type="Resource" id="p_110"]
+script = ExtResource("2_piece")
+piece_id = "stratum_rock_1"
+kind = "stratum"
+room_kind = ""
+zone = "below"
+file = ""
+glow = ""
+size = Vector2(240.0, 620.0)
+anchor = Vector2(0.0, 620.0)
+tile = "h"
+layer = 20
+slots = {}
+variant = 1
+tags = PackedStringArray("rock")
+
+[resource]
+script = ExtResource("1_def")
+version = 1
+col_w = 360.0
+storey_h = 240.0
+band_h = 260.0
+px_per_m = 80.0
+stub = true
+pieces = Array[ExtResource("2_piece")]([SubResource("p_0"), SubResource("p_1"), SubResource("p_2"), SubResource("p_3"), SubResource("p_4"), SubResource("p_5"), SubResource("p_6"), SubResource("p_7"), SubResource("p_8"), SubResource("p_9"), SubResource("p_10"), SubResource("p_11"), SubResource("p_12"), SubResource("p_13"), SubResource("p_14"), SubResource("p_15"), SubResource("p_16"), SubResource("p_17"), SubResource("p_18"), SubResource("p_19"), SubResource("p_20"), SubResource("p_21"), SubResource("p_22"), SubResource("p_23"), SubResource("p_24"), SubResource("p_25"), SubResource("p_26"), SubResource("p_27"), SubResource("p_28"), SubResource("p_29"), SubResource("p_30"), SubResource("p_31"), SubResource("p_32"), SubResource("p_33"), SubResource("p_34"), SubResource("p_35"), SubResource("p_36"), SubResource("p_37"), SubResource("p_38"), SubResource("p_39"), SubResource("p_40"), SubResource("p_41"), SubResource("p_42"), SubResource("p_43"), SubResource("p_44"), SubResource("p_45"), SubResource("p_46"), SubResource("p_47"), SubResource("p_48"), SubResource("p_49"), SubResource("p_50"), SubResource("p_51"), SubResource("p_52"), SubResource("p_53"), SubResource("p_54"), SubResource("p_55"), SubResource("p_56"), SubResource("p_57"), SubResource("p_58"), SubResource("p_59"), SubResource("p_60"), SubResource("p_61"), SubResource("p_62"), SubResource("p_63"), SubResource("p_64"), SubResource("p_65"), SubResource("p_66"), SubResource("p_67"), SubResource("p_68"), SubResource("p_69"), SubResource("p_70"), SubResource("p_71"), SubResource("p_72"), SubResource("p_73"), SubResource("p_74"), SubResource("p_75"), SubResource("p_76"), SubResource("p_77"), SubResource("p_78"), SubResource("p_79"), SubResource("p_80"), SubResource("p_81"), SubResource("p_82"), SubResource("p_83"), SubResource("p_84"), SubResource("p_85"), SubResource("p_86"), SubResource("p_87"), SubResource("p_88"), SubResource("p_89"), SubResource("p_90"), SubResource("p_91"), SubResource("p_92"), SubResource("p_93"), SubResource("p_94"), SubResource("p_95"), SubResource("p_96"), SubResource("p_97"), SubResource("p_98"), SubResource("p_99"), SubResource("p_100"), SubResource("p_101"), SubResource("p_102"), SubResource("p_103"), SubResource("p_104"), SubResource("p_105"), SubResource("p_106"), SubResource("p_107"), SubResource("p_108"), SubResource("p_109"), SubResource("p_110")])

@@ -3006,6 +3006,50 @@ func tier_for(city_quality: int) -> int:
 ## own SubViewport and world) instead of the live city cut into a section; the live city stays as it is for every other
 ## view. Off: the E11 path on the live city. Sizes in stage metres (m).
 @export var zr_e_stage_on: bool = false
+## Netrun E13 (user ruling, option A: the 2D E7 kit; KIT_SPEC.md): the netrun street drawn by NetrunKitStage from the pure
+## placements of NetrunKitPlan (the kit: content/netrun_kit/netrun_kit.tres). Wins over zr_e_stage_on.
+@export var zr_e_kit_on: bool = true
+## The kit camera: the overview a storey zr_e_kit_over_room_k of the frame's height (alt_E7 at st14's scale: 5-6 columns),
+## centred on the current room and its forks, the grade zr_e_kit_grade_y_k down the frame; the close view a storey
+## zr_e_kit_close_room_k of it, the current room and its forks within 1 / zr_e_kit_close_pad.
+@export var zr_e_kit_over_room_k: float = 0.17
+@export var zr_e_kit_grade_y_k: float = 0.46
+@export var zr_e_kit_close_room_k: float = 0.3
+@export var zr_e_kit_close_pad: float = 1.3
+## The kit frontage: a building's storeys drawn (min, max; its real storeys clamped), the share of fill pockets left plain
+## ground, the share of the metro's car slots with a car, a room's glow (share of its light), the glow layer's gain, the
+## signs' and the cars' glow.
+@export var zr_e_kit_storeys: Vector2i = Vector2i(3, 4)
+@export var zr_e_kit_ground_share: float = 0.25
+@export var zr_e_kit_car_share: float = 0.7
+@export var zr_e_kit_room_glow: float = 0.6
+@export var zr_e_kit_glow_gain: float = 0.5
+@export var zr_e_kit_sign_glow_col: Color = Color(0.36, 0.88, 1.0)
+@export var zr_e_kit_car_glow_col: Color = Color(0.85, 0.8, 0.62)
+## NetrunKitBuildings (the one adapter to S5's building fields; slice-1 stopgap until S5 merges): a frontage building's
+## material by its S5 type; the corp tower's least storeys (in a corp precinct), the industrial class's most storeys and its
+## share, the office class's least storeys, the storeys per step up a class's types.
+@export var zr_e_kit_type_material: Dictionary = {"rowhouse": "brick", "walkup": "brick", "shed": "brick", "res_slab": "concrete",
+	"office_slab": "concrete", "warehouse": "concrete", "factory": "concrete", "civic": "concrete", "retail_box": "concrete",
+	"res_tower": "panel", "office_tower": "panel", "corp_tower": "panel"}
+@export var zr_e_kit_corp_min_floors: int = 10
+@export var zr_e_kit_ind_max_floors: int = 3
+@export var zr_e_kit_ind_share: float = 0.2
+@export var zr_e_kit_office_min_floors: int = 6
+@export var zr_e_kit_floors_per_type: float = 4.0
+## The placeholders' colours (a piece without its sprite), by piece id or family (KIT_SPEC families; E7's palette).
+@export var zr_e_kit_ph_cols: Dictionary = {"sky_fill": Color(0.05, 0.045, 0.08), "sky_glow": Color(0.16, 0.07, 0.2),
+	"sky_band": Color(0.09, 0.07, 0.13), "stratum_paving": Color(0.26, 0.24, 0.3), "stratum_fill": Color(0.3, 0.23, 0.18),
+	"stratum_clay": Color(0.25, 0.18, 0.15), "stratum_rock": Color(0.18, 0.14, 0.23), "stratum_deep": Color(0.12, 0.09, 0.16),
+	"cut_grade": Color(0.62, 0.66, 0.76), "cut_frame": Color(0.05, 0.04, 0.07), "cut_edge": Color(0.7, 0.74, 0.84),
+	"feature_sewer": Color(0.24, 0.17, 0.14), "feature_metro": Color(0.2, 0.2, 0.24), "feature_metro_platform": Color(0.32, 0.3, 0.34),
+	"feature_metro_car": Color(0.62, 0.6, 0.52), "feature_gallery": Color(0.17, 0.27, 0.3), "feature_cable_vault": Color(0.15, 0.2, 0.26),
+	"feature_sump": Color(0.14, 0.26, 0.3), "feature_pump_room": Color(0.18, 0.24, 0.27), "feature_basement": Color(0.22, 0.2, 0.26),
+	"feature_built_wall": Color(0.2, 0.19, 0.24), "feature_rider": Color(0.06, 0.05, 0.08),
+	"facade_wall_brick": Color(0.28, 0.18, 0.22), "facade_wall_concrete": Color(0.22, 0.2, 0.28), "facade_wall_panel": Color(0.17, 0.17, 0.25),
+	"facade_window_lit": Color(0.9, 0.66, 0.4), "facade_window_unlit": Color(0.07, 0.07, 0.11), "facade_shop": Color(0.3, 0.5, 0.55),
+	"facade_roof": Color(0.1, 0.09, 0.13), "facade_pier": Color(0.13, 0.11, 0.17), "facade_slab": Color(0.36, 0.32, 0.42),
+	"facade_sign": Color(0.36, 0.88, 1.0), "stair_core": Color(0.07, 0.06, 0.1), "prop": Color(0.2, 0.18, 0.22)}
 ## The grid: a column per run level zr_e_stage_col_m apart; a room zr_e_stage_room_m (w, h, d); storey rows above grade from
 ## zr_e_stage_ground_m over grade zr_e_stage_up_pitch_m apart (zr_e_grid_up_rows of them); band rows under grade with their
 ## tops zr_e_stage_under_tops_m under grade; zr_e_stage_side_m of frontage and section past the first and last column.
