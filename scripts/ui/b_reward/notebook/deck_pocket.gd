@@ -3,7 +3,7 @@ extends Control
 ## Reward A2: the deck as a kraft library pocket glued into the loot log page (concept nb_n.lib_pocket): the backs of
 ## the deck's stickers standing up out of its mouth, the kraft pocket (its shoulders cut down from the middle, the baked
 ## kraft stock tinted light to dark, a thumb notch at the mouth, its stitched sides and foot), and the count written ON it in
-## marker: DECK underlined, then "13 + 1 = 14" with the new total in red (or "16 cards" when nothing changed). The
+## marker: DECK underlined, then "13 + 1 = 14" with the new total in red (or "16 payloads" when nothing changed). The
 ## pick's tether lands at `mouth()`; `pulse()` swells it as a pick lands (Motion `land_motion`). Look: NotebookLook.
 ## View only.
 
@@ -21,6 +21,9 @@ var look: NotebookLook = NotebookLook.shared()
 var from_n: int = 0
 var to_n: int = 0
 var _pop: Tween = null
+## r4: the deck's cards standing in the pocket (content keys, front first) and their kinds; empty: plain inks.
+var peek_keys: PackedStringArray = PackedStringArray()
+var peek_kinds: PackedStringArray = PackedStringArray()
 ## The pocket's swell while a pick lands (1 at rest; Motion drives it).
 var swell: float = 1.0:
 	set(v):
@@ -61,6 +64,13 @@ func set_count(p_from: int, p_to: int) -> void:
 ## The pocket's mouth (global px): where a peeled sticker goes in.
 func mouth() -> Vector2:
 	return get_global_transform() * Vector2(size.x * 0.5, _top())
+
+
+## r4: the cards whose stickers stand in the pocket (keys and kinds, as many as the look's `peek_count` are used).
+func set_peeks(keys: PackedStringArray, kinds: PackedStringArray) -> void:
+	peek_keys = keys
+	peek_kinds = kinds
+	queue_redraw()
 
 
 ## Swells the pocket once (a pick lands).
@@ -114,7 +124,12 @@ func _draw() -> void:
 		draw_colored_polygon(back, Color(L.pocket_shadow, L.pocket_shadow.a * 0.8))
 		draw_colored_polygon(cut, L.peek_stock.lightened(0.5))
 		var ink: Color = L.peek_inks[k % L.peek_inks.size()] if not L.peek_inks.is_empty() else L.peek_stock
+		if k < peek_kinds.size():
+			ink = DefaceLook.shared().kind_color(peek_kinds[k])
 		draw_colored_polygon(body, ink)
+		if k < peek_keys.size():  # r4: the card's pictogram, small, on its sticker's visible top
+			var box: float = L.peek_size.y * L.peek_art_share
+			CardIcons.draw(self, CardIconLook.shared(), peek_keys[k], Vector2(0, -L.peek_size.y * L.peek_art_up), box, 0.06)
 		var ring := PackedVector2Array(cut)
 		ring.append(cut[0])
 		draw_polyline(ring, L.peek_edge, 1.2, true)
@@ -129,6 +144,11 @@ func _draw() -> void:
 	var uvs := PackedVector2Array()
 	for p in pts:
 		uvs.append(p / L.kraft_px)
+	# r4: the pocket card's thickness: its edge's side under the face
+	var edge := PackedVector2Array()
+	for q in pts:
+		edge.append(q + Vector2(0, L.pocket_thick_px))
+	draw_colored_polygon(edge, L.kraft_dark.darkened(0.35))
 	draw_polygon(pts, cols, uvs, load(L.kraft_path) as Texture2D)
 	# the thumb notch
 	var rad: Vector2 = L.pocket_size * NOTCH_SHARE
@@ -159,5 +179,5 @@ func _draw() -> void:
 		var sx: float = TEXT_INSET.x + f.get_string_size(sum, HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_sum_px).x
 		draw_string(f, Vector2(sx, y2 + 2.0), str(to_n), HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_total_px, L.red_pen)
 	else:
-		draw_string(f, Vector2(TEXT_INSET.x, y2), TranslationServer.translate("%d cards") % to_n, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		draw_string(f, Vector2(TEXT_INSET.x, y2), TranslationServer.translate("%d payloads") % to_n, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			L.pocket_sum_px, L.pen)

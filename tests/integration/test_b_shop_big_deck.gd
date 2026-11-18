@@ -1,6 +1,8 @@
 extends GutTest
-## SH1: the street shop lists the whole deck; a 150-card deck crashed Godot (native recursion in the wrapping rows'
-## minimum size). The deck list is bounded and scrolls, and every card keeps its UPGRADE / REMOVE / TRANSFORM controls.
+## SH1 / SC6a: the street shop lists the whole deck; a 150-card deck crashed Godot (native recursion in the wrapping rows'
+## minimum size). The deck is a bounded sideways-scrolling roll of fixed cells, one sticker per kind; selecting a sticker
+## (one click) opens its action strip with UPGRADE / REMOVE / TRANSFORM, which act on one copy. Selection model (SC6a): only
+## the selected sticker shows the three moves.
 
 const DECK_SIZE := 150
 
@@ -12,7 +14,7 @@ func _count_buttons(n: Node, moves: Dictionary) -> void:
 		_count_buttons(ch, moves)
 
 
-func test_big_deck_shop_opens_and_every_card_has_its_moves() -> void:
+func test_big_deck_shop_opens_and_every_kind_has_its_moves() -> void:
 	var gs: BCampaignSession = BCampaignSession.new_campaign(3)
 	var c: BCampaignState = gs.c
 	var op: BOperativeState = BOperativeState.new()
@@ -35,17 +37,30 @@ func test_big_deck_shop_opens_and_every_card_has_its_moves() -> void:
 	c.credits = 0
 	game.gs = gs
 	game.refresh()
-	var view: Control = game.view
+	var view: BOfferView = game.view as BOfferView
+	assert_not_null(view, "the shop view shows")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var moves: Dictionary = {}
 	_count_buttons(view, moves)
+	assert_true(moves.has("leave"), "LEAVE stays")
 	for card in op.deck:
 		for w in ["upgrade", "remove", "transform"]:
-			assert_true(moves.has("%s:%d" % [w, card.id]), "%s on card %d has a control" % [w, card.id])
-	assert_true(moves.has("leave"), "LEAVE stays")
+			assert_false(moves.has("%s:%d" % [w, card.id]), "no %s control until the sticker is selected" % w)
+	# each kind's first copy: selecting it opens the strip with the three moves for that copy
+	var first: Dictionary = {}
+	for card in op.deck:
+		if not first.has(card.k):
+			first[card.k] = card.id
+	for k in first:
+		assert_true(view.select_move("upgrade:%d" % int(first[k])), "select %s" % k)
+		var m2: Dictionary = {}
+		_count_buttons(view.find_child("ActionStrip", true, false), m2)
+		for w in ["upgrade", "remove", "transform"]:
+			assert_true(m2.has("%s:%d" % [w, int(first[k])]), "%s on the selected %s has a control" % [w, k])
+		assert_eq(m2.size(), 3, "only the selected sticker's three moves show")
 	var sc: ScrollContainer = view.find_child("DeckScroll", true, false)
-	assert_not_null(sc, "the deck list scrolls")
+	assert_not_null(sc, "the deck roll scrolls")
 	if sc != null:
-		assert_lt(sc.size.y, 400.0, "the deck box is bounded, not as tall as the deck")
-		assert_gt(sc.get_child(0).size.y, sc.size.y, "the 150 rows overflow into the scroll")
+		assert_lt(sc.size.y, 400.0, "the deck roll is bounded, not as tall as the deck")
+		assert_gt(sc.get_child(0).size.x, sc.size.x, "the kinds overflow sideways into the scroll")

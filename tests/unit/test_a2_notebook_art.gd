@@ -117,7 +117,64 @@ func test_lift_beat_keeps_the_pick_on_the_page() -> void:
 func test_reward_screen_wears_the_notebook_art() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/ui/b_reward/b_reward_screen.gd")
 	for s: String in ["NotebookBook.new()", "HandStamp.new(", "DeckPocket.new(", "AcidHalo.new()", "StickerPeel.new()",
-			"CircledNote.new(", "NotebookChip.paint("]:
+			"CircledNote.new(", "NotebookChip.paint(", "IndexCardPaper.dress(", "SegmentToken.paint(", "set_peeks("]:
 		assert_true(src.contains(s), s)
 	for s: String in ["BNotebookLook.book()", "BRewardLook.draw_chip(", "stamp_oval("]:
 		assert_false(src.contains(s), "placeholder left: " + s)
+
+
+## r4: SC5g's index card dressed as taped paper in place: the paper under build's content, the tape strip over it,
+## build's place, size and children order otherwise untouched.
+func test_index_card_dressed_in_place() -> void:
+	var card := Panel.new()
+	card.name = "FlipTab"
+	card.position = Vector2(40, 50)
+	card.size = Vector2(224, 180)
+	var word := Label.new()
+	word.name = "Word"
+	card.add_child(word)
+	var tape := ColorRect.new()
+	tape.name = "Tape"
+	tape.size = Vector2(72, 20)
+	card.add_child(tape)
+	add_child_autofree(card)
+	IndexCardPaper.dress(card)
+	IndexCardPaper.dress(card)  # twice: dressed once
+	await wait_process_frames(1)
+	assert_eq(card.position, Vector2(40, 50))
+	assert_eq(card.size, Vector2(224, 180))
+	assert_eq(card.get_child(0).name, &"IndexCardPaper", "the paper under the content")
+	assert_false(tape.visible, "build's flat tape steps aside")
+	var strip: Control = card.get_child(card.get_child_count() - 1) as Control
+	assert_true(strip is PaperTape, "the torn tape over the card")
+	assert_eq(strip.size, tape.size)
+	assert_eq(card.find_children("IndexCardPaper", "", false, false).size(), 1)
+	for c: Node in card.get_children():
+		if c is Control and c != word and c != tape:
+			assert_eq((c as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE, c.name)
+
+
+## r4: the halo on a die-cut sticker goes on its own outline (no box): the halo's rect hides, the sticker draws it.
+func test_halo_on_a_sticker_is_its_outline() -> void:
+	var host := Control.new()
+	add_child_autofree(host)
+	var st := BRewardSticker.new().setup("EXPOSE", 0, null, Vector2(180, 150))
+	host.add_child(st)
+	var halo := AcidHalo.new()
+	host.add_child(halo)
+	halo.frame_on(st)
+	assert_false(halo.visible, "no box round a sticker")
+	assert_true(st._halo, "the sticker carries the halo")
+	halo.frame_on(null)
+	assert_false(st._halo)
+
+
+## r4: a sticker's tilt is fixed by its card (same key, same tilt) and stays within the look's jitter.
+func test_sticker_tilt_is_deterministic() -> void:
+	var L := NotebookLook.shared()
+	var a := BRewardSticker.new().setup("EXPOSE", 0, null, Vector2(180, 150))
+	var b := BRewardSticker.new().setup("EXPOSE", 0, null, Vector2(180, 150))
+	assert_eq(a.tilt_deg(), b.tilt_deg())
+	assert_true(absf(a.tilt_deg() - L.sticker_tilt) <= L.sticker_tilt_jitter + 0.001)
+	a.free()
+	b.free()

@@ -132,7 +132,8 @@ func test_back_closes_and_the_layout_fits_at_text_1() -> void:
 	for sc in screen._body.get_children():
 		cols += 1
 		assert_true(view.encloses((sc as Control).get_global_rect()), "a column inside the screen: %s" % str((sc as Control).get_global_rect()))
-	assert_eq(cols, 2, "workshop, crew (SC1: recruit has its own screen, test_sc1_hq_screens)")
-	assert_true(screen.integrity_art.hp == gs.c.hq_hp and screen.integrity_art.hp_max == gs.c.hq_max, "HQ integrity on the place")
+	assert_eq(cols, 3, "/root, workshop, crew (SC6b Disk Map; recruit has its own screen, test_sc1_hq_screens)")
+	var pl := screen.platter_slot.get_child(0) as BHqDiskPlatter
+	assert_true(pl.integrity == gs.c.hq_hp and pl.max_integrity == gs.c.hq_max, "HQ integrity on the platter")
 	(screen.buttons["close"] as Button).pressed.emit()
 	assert_signal_emitted(screen, "closed")

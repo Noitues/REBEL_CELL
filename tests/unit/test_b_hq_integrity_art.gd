@@ -70,4 +70,7 @@ func test_the_hq_screen_art_follows_the_session() -> void:
 	for hp in [g.c.hq_max, g.c.hq_max / 2, 0]:
 		g.c.hq_hp = hp  # the test stands in for raids hitting the HQ
 		s.setup(g)
-		assert_eq(s.integrity_art.stage, s.integrity_art.look.stage_of(hp, g.c.hq_max), "HQ screen art stage at %d" % hp)
+		var pl := s.platter_slot.get_child(0) as BHqDiskPlatter
+		assert_eq(pl.integrity, hp, "HQ screen platter integrity at %d" % hp)
+		assert_eq(pl.max_integrity, g.c.hq_max, "one wedge per integrity point")
+		assert_eq(pl.next_repair, BHqDiskPlatter.next_of(hp, g.c.hq_max), "the next wedge REPAIR fixes")

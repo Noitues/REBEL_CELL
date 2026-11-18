@@ -82,7 +82,15 @@ static func word(t: String, px: int, color: Color = Palette.INK) -> Label:
 
 ## A print-hand small label.
 static func small(t: String, px: int = UiTheme.CAPTION, color: Color = Palette.PAPER_INK_SOFT) -> Label:
-	return label(t, print_hand(), px, color)
+	# art r4 (readability): never under the look's floor, the soft grey ink darker, and a touch of marker weight in its
+	# own ink (coloured labels, e.g. rarity inks, keep their ink)
+	var nb: NotebookLook = NotebookLook.shared()
+	var ink: Color = nb.label_ink if color == Palette.PAPER_INK_SOFT else color
+	var l: Label = label(t, print_hand(), maxi(px, nb.label_min_px), ink)
+	if nb.label_weight_px > 0:
+		l.add_theme_constant_override(&"outline_size", nb.label_weight_px)
+		l.add_theme_color_override(&"font_outline_color", ink)
+	return l
 
 
 ## `t` as BBCode with each number (and its sign / percent) on a marker highlight in the Medium weight.
