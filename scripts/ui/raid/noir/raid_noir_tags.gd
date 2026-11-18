@@ -7,6 +7,9 @@ extends Control
 ## campaign's stations; it never changes state.
 
 ## [{at: Vector2 (picture px, the roof's centre), text, ink, crew: PackedStringArray (callsigns)}].
+## The shared label layout, by path (the class cache is regenerated only by the editor).
+const _LabelLayout := preload("res://scripts/ui/raid/noir/raid_label_layout.gd")
+
 var tags: Array[Dictionary] = []
 ## A-196 blend: the placement cells' bounds (picture px) the tags keep clear of.
 var avoid: Array[Rect2] = []
@@ -60,7 +63,8 @@ func _draw() -> void:
 		_threat()
 	# A-203 pass 5: one layout pass (RaidLabelLayout): the tags in priority order (the stop fought first, then the
 	# others, ids breaking ties) against the zone's marks and the HUD's panels; a tag that cannot be placed is dropped
-	var lay: RaidLabelLayout = RaidLabelLayout.make(safe, avoid)
+	var lay: _LabelLayout = _LabelLayout.new()
+	lay.setup(safe, avoid)
 	placed = []
 	var order: Array = tags.duplicate()
 	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -80,7 +84,7 @@ func _draw() -> void:
 		for cs in crew:
 			crew_w = maxf(crew_w, look.badge_r * 2.0 + look.tag_pad * 3.0 + font.get_string_size(tr("%s STASHED") % cs.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, look.badge_px).x)
 		var sz := Vector2(maxf(w, crew_w), fs * 1.6 + crew_h + (look.tag_pad if crew.size() > 0 else 0.0))
-		var box: Rect2 = lay.place(RaidLabelLayout.around(at, sz, Vector2(absf(look.tag_offset.x) * 0.6, absf(look.tag_offset.y) * 0.6), 5, 24.0), 6.0)
+		var box: Rect2 = lay.place(_LabelLayout.around(at, sz, Vector2(absf(look.tag_offset.x) * 0.6, absf(look.tag_offset.y) * 0.6), 5, 24.0), 6.0)
 		if not box.has_area():
 			continue
 		placed.append(box)

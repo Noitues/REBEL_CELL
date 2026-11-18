@@ -1514,6 +1514,13 @@ func _holo_dress(r: Rect2) -> void:
 		for i in 48:
 			var zp: Vector2 = cam.project(zc + Vector3(cos(TAU * i / 48.0), 0.0, sin(TAU * i / 48.0)) * zr)
 			feed.zone_pts.append(zp + r.position if zp != Vector2.INF else zp)
+		feed.position = Vector2.ZERO
+		feed.size = size
+		move_child(feed, -1)
+		feed.feed_k = fk
+		feed.visible = sp == STEP_PLAYBACK
+		_holo_verdict()
+		feed.queue_redraw()
 	# the briefing's corp billing, under the RAID INCOMING sticker
 	_noir_tags.corp_plate = {}
 	var ri: Control = find_child("RaidIncoming", true, false) as Control
@@ -1523,13 +1530,6 @@ func _holo_dress(r: Rect2) -> void:
 		var rr2: Rect2 = (get_global_transform().affine_inverse() * ri.get_global_transform()) * Rect2(Vector2.ZERO, ri.size)
 		_noir_tags.corp_plate = {"at": Vector2(rr2.position.x, rr2.end.y + 10.0 * _u()) - _noir_tex.position, "name": tr(String(raid_corp()).to_upper()),
 			"ink": feed.hostile() if feed != null else Palette.corp_color(raid_corp())}
-		feed.position = Vector2.ZERO
-		feed.size = size
-		move_child(feed, -1)
-		feed.feed_k = fk
-		feed.visible = sp == STEP_PLAYBACK
-		_holo_verdict()
-		feed.queue_redraw()
 	# the VIEW toggle (execution)
 	var vt: Button = get_node_or_null("ViewToggle") as Button
 	if sp == STEP_PLAYBACK:

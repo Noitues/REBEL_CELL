@@ -9,11 +9,10 @@ var safe: Rect2 = Rect2()
 var taken: Array[Rect2] = []
 
 
-static func make(p_safe: Rect2, blocked: Array[Rect2]) -> RaidLabelLayout:
-	var l := RaidLabelLayout.new()
-	l.safe = p_safe
-	l.taken = blocked.duplicate()
-	return l
+## Sets the safe rect and the rects already taken (copied); returns nothing so callers hold the instance they made.
+func setup(p_safe: Rect2, blocked: Array[Rect2]) -> void:
+	safe = p_safe
+	taken = blocked.duplicate()
 
 
 ## The first of `cands` (rects) that fits, taken (grown by `gap` for the next ones); Rect2() = none fits (dropped).

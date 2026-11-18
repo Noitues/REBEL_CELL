@@ -8,6 +8,9 @@ extends Control
 ## logged them (a pop with no shooter at a device's cell, a barricade's hp reaching 0), and the HELD / LOST beat once
 ## at the stop's end. View only.
 
+## The shared label layout, by path (the class cache is regenerated only by the editor).
+const _LabelLayout := preload("res://scripts/ui/raid/noir/raid_label_layout.gd")
+
 var view: BRaidView = null
 ## The city feed's share (0 = the holoboard, 1 = the city view's feed).
 var feed_k: float = 0.0
@@ -24,7 +27,11 @@ var verdict_y: float = INF
 ## The damage chips laid this draw (staggered so they never pile up).
 var _chips: Array[Rect2] = []
 ## The shared label layout for this draw (the tags' and the zone's rects taken first).
-var _lay: RaidLabelLayout = null
+var _lay: _LabelLayout = null
+## The frame's box plates, laid after all boxes are known (_plate while _plates_open queues them).
+var _plates_open: bool = false
+var _plates: Array = []
+var _boxes: Array[Rect2] = []
 ## The zone's boundary (this layer's px) for the city feed.
 var zone_pts: PackedVector2Array = PackedVector2Array()
 
@@ -122,9 +129,13 @@ func _draw() -> void:
 			blocked.append(Rect2(t.position + view._noir_tex.position, t.size))
 	for t2 in b.holo_blocked:
 		blocked.append(Rect2(t2.position + b.position, t2.size))
-	_lay = RaidLabelLayout.make(Rect2(Vector2(0, 90.0 * s), size - Vector2(0, 90.0 * s)), blocked)
+	_lay = _LabelLayout.new()
+	_lay.setup(Rect2(Vector2(0, 90.0 * s), size - Vector2(0, 90.0 * s)), blocked)
 	if feed_k > 0.0:
 		_zone_core(mono, s)
+	_plates = []
+	_boxes = []
+	_plates_open = true
 	if not fr.is_empty():
 		_crew(mono, s)
 		var frames: Array = view._frames()
@@ -136,6 +147,11 @@ func _draw() -> void:
 		_devices(fr, frames, t, mono, s)
 		_tracers(fr, pts, mono, s)
 		_events(fr, frames, t, pts, mono, s)
+	_plates_open = false
+	for bx in _boxes:
+		_lay.taken.append(bx)
+	for pl in _plates:
+		_plate(pl[0], pl[1], pl[2], pl[3], pl[4], pl[5], pl[6], pl[7], pl[8])
 	if beat_on():
 		_verdict(disp, mono, s)
 
@@ -308,6 +324,11 @@ func _ours_box(r: Rect2, s: float) -> void:
 
 ## A label plate over box `r` (under it when it would cross the HUD band); an `edge` ink frames it.
 func _plate(mono: Font, r: Rect2, t: String, fill: Color, ink: Color, s: float, below: bool = false, edge: Color = Color(0, 0, 0, 0), px: int = 0) -> void:
+	if _plates_open:
+		# deferred: every box is reserved first, then the plates are laid (so no plate covers another box)
+		_boxes.append(r)
+		_plates.append([mono, r, t, fill, ink, s, below, edge, px])
+		return
 	var fs: int = int((px if px > 0 else look.box_label_px) * s)
 	var h: float = fs * 1.3
 	var w: float = mono.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 10.0 * s
