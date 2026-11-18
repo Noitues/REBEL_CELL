@@ -2064,3 +2064,14 @@ Relayed by build.
 2. **HUD:** the normal HUD bar stays on the end screen (the HUD shows the same things on every screen).
 3. **Order:** art finishes B2 (frame, ALTS notes, port note with seams on scripts/ui/b_end/). Build ports it after SC8a
    (end-screen data bugs) so the layout lands on correct data.
+
+### A-181 · 2026-11-17 · Designer cohesion rulings: one glass dialect; map = navigation; view names · LOG
+Relayed by build. Applied in the cohesion pass, not now.
+1. **Glass:** ONE dialect everywhere glass is used (HUD pill, HQ, city map, data panels): the CUT-CORNER one from the
+   street's BStreetFrame (cut corners, header tab, inner glow line). The raid's paper HQ tape and HEAT chip become glass.
+2. **City map** is navigation only; all services live on the HQ screen.
+3. **Deck remove / upgrade:** shop only.
+4. **View names:** CITY and STREET.
+5. **HUD** shows on the operative pick screen.
+6. Merges queued behind world r3+r4 and UI r4: SC6b (HQ Disk Map: PlatterSlot + BHqDiskPlatter placeholder duck-calling
+   show_integrity) and SC6a (shop C2: SeamSign / SeamPegboard / SeamClerk / SeamCounter; no awning seam).
