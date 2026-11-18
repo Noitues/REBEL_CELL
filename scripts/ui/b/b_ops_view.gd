@@ -16,6 +16,9 @@ const MARGIN_X := 40
 const TRAY_MIN_H := 64.0
 const SLOT_GAP := 8
 const PICKED_MARK_TILT := -0.09
+## The PICKED mark rides the portrait's lower edge at the card's right corner, on the plate's baseline, clear of the face.
+const PICKED_MARK_INSET_X := 84.0
+const PICKED_MARK_RISE := 20.0
 
 var look: BOpsLook = BOpsLook.shared()
 
@@ -51,13 +54,6 @@ func _rebuild() -> void:
 	for o in c.cand:
 		row.add_child(_card(o, c.pick.find(o.cls)))
 	v.add_child(_tray(c))
-	if c.pick.size() < BCampaignSession.PICK_N:
-		var left: int = BCampaignSession.PICK_N - c.pick.size()
-		var prompt: String = tr("Pick two operatives.") if c.pick.is_empty() else (tr("Pick %d more operative.") % left)
-		var pl := BHqLook.text(prompt, Palette.body_medium(), UiTheme.font_px(UiTheme.BASE_SIZE), look.prompt_ink)
-		pl.name = "Prompt"
-		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		v.add_child(pl)
 
 
 ## One operative card; `slot` is the index in the pick (-1 = not picked).
@@ -110,7 +106,7 @@ func _card(o: BOperativeState, slot: int) -> Control:
 		var mark := PanelContainer.new()
 		mark.name = "PickedMark"
 		mark.add_theme_stylebox_override("panel", BHqLook.box(look.picked_edge, look.picked_edge, 0.0, look.chip_corner))
-		mark.position = Vector2(inset + 116.0, inset + look.bust_height - 22.0)
+		mark.position = Vector2(w - inset - PICKED_MARK_INSET_X, inset + look.bust_height - PICKED_MARK_RISE)
 		mark.rotation = PICKED_MARK_TILT
 		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		mark.add_child(BHqLook.text(tr("PICKED"), Palette.display(), look.picked_mark_px, look.chip_ink))
@@ -137,13 +133,10 @@ func _card(o: BOperativeState, slot: int) -> Control:
 	# payloads: the signature stickers, a count from the data
 	var sig: PackedStringArray = (gs.K.classes[o.cls] as BClassData).class_starter_deck
 	var py: float = inset + look.bust_height + 46.0 + 30.0 * maxi(1, o.starters.size()) + 6.0
-	var sec := BHqLook.text(tr("PAYLOADS"), Palette.display(), SECTION_PX + 2, Palette.TEXT_MID)
+	var sec := BHqLook.text("%s %d" % [tr("PAYLOADS"), gs.starter_cards(o.cls).size()], Palette.display(), SECTION_PX + 2, Palette.TEXT_MID)
+	sec.name = "PayloadsLabel"
 	sec.position = Vector2(inset + 4.0, py)
 	card.add_child(sec)
-	var cnt := BHqLook.text(str(gs.starter_cards(o.cls).size()), Palette.display(), SECTION_PX + 2, Palette.TEXT_HI)
-	cnt.name = "PayloadCount"
-	cnt.position = Vector2(inset + 4.0 + 84.0, py)
-	card.add_child(cnt)
 	var cell: float = (w - inset * 2.0 - 8.0) / maxf(1.0, float(sig.size()))
 	for i in sig.size():
 		var st := _sticker(String(sig[i]), look.sticker_px, col)
@@ -305,7 +298,18 @@ func _tray(c: BCampaignState) -> Control:
 	for i in BCampaignSession.PICK_N:
 		h.add_child(_slot(c, i))
 	var start: Button = _start_button(c.pick.size() == BCampaignSession.PICK_N)
-	h.add_child(start)
+	var sv := VBoxContainer.new()
+	sv.add_theme_constant_override("separation", 2)
+	sv.add_child(start)
+	if c.pick.size() < BCampaignSession.PICK_N:
+		# the state prompt sits directly under START, body size, bright type; gone once two are picked
+		var left: int = BCampaignSession.PICK_N - c.pick.size()
+		var prompt: String = tr("Pick two operatives.") if c.pick.is_empty() else (tr("Pick %d more operative.") % left)
+		var pl := BHqLook.text(prompt, Palette.body_medium(), UiTheme.font_px(UiTheme.BASE_SIZE), look.prompt_ink)
+		pl.name = "Prompt"
+		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sv.add_child(pl)
+	h.add_child(sv)
 	return p
 
 
