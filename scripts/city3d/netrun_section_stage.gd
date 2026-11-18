@@ -21,6 +21,8 @@ const SIDE_K := 0.7
 ## Small z offsets (m) that keep coplanar layers in order toward the camera.
 const Z_EDGE := 0.02
 const Z_LINE := 0.01
+## Rounds of the camera fit (aim slides, close group pull-back).
+const FIT_PASSES := 3
 
 var cfg: CityConfig = null
 var camera: Camera3D = null
@@ -98,21 +100,26 @@ func build(lay: Dictionary, open_ids: Array, plan: Dictionary, seed: int) -> voi
 
 ## Points the camera: the overview (`p_close` false) fits the grid's width, the grade zr_e_stage_grade_y_k down the frame;
 ## the close view frames the columns of `focus_ids` (the current room and its forks) zr_e_stage_close_cols wide, their
-## rooms' middle zr_e_stage_close_y_k down. The same angles both ways.
-func frame(p_close: bool, focus_ids: Array = []) -> void:
+## rooms' middle zr_e_stage_close_y_k down. The same angles both ways. `vis` (stage px) is the part of the picture on screen
+## (the view can run past the window); an empty rect: the whole picture.
+func frame(p_close: bool, focus_ids: Array = [], vis: Rect2 = Rect2()) -> void:
 	close = p_close
 	var vs := Vector2(size)
 	if vs.x < 2.0 or vs.y < 2.0:
 		return
+	var fr: Rect2 = vis if vis.has_area() else Rect2(Vector2.ZERO, vs)
+	var kw: float = fr.size.x / vs.x
+	var kh: float = fr.size.y / vs.y
 	var basis := Basis.from_euler(Vector3(deg_to_rad(cfg.zr_e_stage_pitch), deg_to_rad(cfg.zr_e_stage_yaw), 0.0))
 	var tv: float = tan(deg_to_rad(cfg.zr_e_stage_fov) * 0.5)
 	var th: float = tv * vs.x / vs.y
 	var x0: float = float(layout.get("x0", -10.0))
 	var x1: float = float(layout.get("x1", 10.0))
 	var target := Vector3((x0 + x1) * 0.5, 0.0, 0.0)
-	var dist: float = (x1 - x0) * 0.5 / maxf(th, 0.001)
-	var want_y: float = vs.y * cfg.zr_e_stage_grade_y_k
+	var dist: float = (x1 - x0) * 0.5 / maxf(th * kw, 0.001)
+	var want_y: float = fr.position.y + fr.size.y * cfg.zr_e_stage_grade_y_k
 	var aim := Vector3(target.x, 0.0, 0.0)
+	var pts: Array[Vector3] = []  # close: the group's corners (their picture's middle is the aim)
 	if p_close and not focus_ids.is_empty():
 		var boxes: Dictionary = layout.get("boxes", {})
 		var lo := Vector3.INF
@@ -121,32 +128,66 @@ func frame(p_close: bool, focus_ids: Array = []) -> void:
 			if not boxes.has(id):
 				continue
 			var b: Dictionary = boxes[id]
+			pts.append_array(BStreetRooms.corners(b))
 			var c: Vector3 = b["centre"]
 			var h: Vector3 = b["half"]
 			lo = lo.min(c - h)
 			hi = hi.max(c + h)
 		if lo != Vector3.INF:
-			dist = cfg.zr_e_stage_close_cols * cfg.zr_e_stage_col_m * 0.5 / maxf(th, 0.001)
+			# a room zr_e_stage_close_room_k of the frame, at least zr_e_stage_close_cols columns across, the group in frame
+			var vis_h: float = maxf(cfg.zr_e_stage_room_m.y / maxf(cfg.zr_e_stage_close_room_k, 0.01),
+				(hi.y - lo.y) * cfg.zr_e_stage_close_pad)
+			var vis_w: float = maxf(cfg.zr_e_stage_close_cols * cfg.zr_e_stage_col_m, (hi.x - lo.x) * cfg.zr_e_stage_close_pad)
+			dist = maxf(vis_h * 0.5 / maxf(tv * kh, 0.001), vis_w * 0.5 / maxf(th * kw, 0.001))
 			aim = Vector3((lo.x + hi.x) * 0.5, (lo.y + hi.y) * 0.5, 0.0)
 			target = Vector3(aim.x, aim.y, 0.0)
-			want_y = vs.y * cfg.zr_e_stage_close_y_k
-	_xf = Transform3D(basis, target + basis.z * dist)
-	# slide the eye straight up / down (the angle kept) until the aim stands at want_y
-	for i in 3:
-		var p: Vector2 = project(aim)
-		if p == Vector2.INF:
+			want_y = fr.position.y + fr.size.y * cfg.zr_e_stage_close_y_k
+	for pass_i in FIT_PASSES:
+		_xf = Transform3D(basis, target + basis.z * dist)
+		# slide the eye straight up / down (the angle kept) until the aim stands at want_y, then across to mid-frame
+		for i in FIT_PASSES:
+			var p: Vector2 = _aim_px(aim, pts)
+			if p == Vector2.INF:
+				break
+			_xf.origin.y -= (p.y - want_y) * (2.0 * dist * tv / vs.y)
+			p = _aim_px(aim, pts)
+			if p == Vector2.INF:
+				break
+			_xf.origin += basis.x * ((p.x - fr.get_center().x) * (2.0 * dist * th / vs.x))
+		if pts.is_empty():
 			break
-		var wpp: float = 2.0 * dist * tv / vs.y
-		_xf.origin.y -= (p.y - want_y) * wpp
-	# and across, so the aim stands mid-frame
-	for i in 2:
-		var p2: Vector2 = project(aim)
-		if p2 == Vector2.INF:
+		# the close group's picture (perspective: the section rooms stand nearer) within 1 / zr_e_stage_close_pad of the frame
+		var bb: Rect2 = _px_box(pts)
+		var need: float = maxf(bb.size.y * cfg.zr_e_stage_close_pad / fr.size.y, bb.size.x * cfg.zr_e_stage_close_pad / fr.size.x)
+		if need <= 1.0:
 			break
-		var wpx: float = 2.0 * dist * th / vs.x
-		_xf.origin += basis.x * ((p2.x - vs.x * 0.5) * wpx)
+		dist *= need
 	camera.fov = cfg.zr_e_stage_fov
 	camera.transform = _xf
+
+
+## The aim's pixel: the picture middle of `pts` (stage points) when any, else `aim`'s; INF when one is behind the eye.
+func _aim_px(aim: Vector3, pts: Array[Vector3]) -> Vector2:
+	if pts.is_empty():
+		return project(aim)
+	var bb: Rect2 = _px_box(pts)
+	return bb.get_center() if bb.size.x >= 0.0 else Vector2.INF
+
+
+## The pixel box round stage points `pts` (a negative size when one is behind the eye).
+func _px_box(pts: Array[Vector3]) -> Rect2:
+	var r := Rect2()
+	var first := true
+	for w in pts:
+		var p: Vector2 = project(w)
+		if p == Vector2.INF:
+			return Rect2(0, 0, -1, -1)
+		if first:
+			r = Rect2(p, Vector2.ZERO)
+			first = false
+		else:
+			r = r.expand(p)
+	return r
 
 
 ## The stage pixel (of this SubViewport) of stage point `w` under the stage camera; INF behind the eye. Pure maths of the
@@ -386,7 +427,11 @@ func _build_section(lay: Dictionary, plan: Dictionary, voids: Array[Dictionary])
 			continue
 		strata.append({"kind": NetrunUnderStub.draw_key(cfg, st), "a0": -x1, "a1": -x0, "y0": y0, "y1": y1})
 	var pl := {"strata": strata, "n": Vector2(0, 1), "ax": Vector2(-1, 0), "grade": 0.0}
-	var m: ArrayMesh = CityStreetRooms.under_mesh(cfg, pl, voids, 0.0, cfg.zr_e_stage_street_m + cfg.zr_e_ug_face_bu)
+	# the stage's own line width and edge gain (a copy of the config: the loaded resource is never changed)
+	var scfg: CityConfig = cfg.duplicate() as CityConfig
+	scfg.zr_e_ug_edge_bu = cfg.zr_e_stage_line_m
+	scfg.zr_e_cut_edge_gain = cfg.zr_e_stage_line_gain
+	var m: ArrayMesh = CityStreetRooms.under_mesh(scfg, pl, voids, 0.0, cfg.zr_e_stage_street_m + cfg.zr_e_ug_face_bu)
 	if m == null:
 		return
 	var mi := MeshInstance3D.new()

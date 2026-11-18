@@ -486,7 +486,10 @@ func _place_stage(s: StreetState) -> void:
 	stage.build(stage_lay, BStreetStage.e_cut_set(s), plan, key.hash())
 	var focus: Array = [cid]
 	focus.append_array(forks)
-	stage.frame(e_close, focus)
+	# the part of the view on screen (the view can run past the window): the stage frames into it
+	var on_screen: Rect2 = get_global_rect().intersection(get_viewport_rect())
+	var vis := Rect2(on_screen.position - global_position, on_screen.size)
+	stage.frame(e_close, focus, Rect2(vis.position * Vector2(stage.size) / vs, vis.size * Vector2(stage.size) / vs))
 	if hud != null:
 		hud.set_mini_rtl(false)  # the stage runs L1 at the left
 	var k := Vector2(vs.x / maxf(float(stage.size.x), 1.0), vs.y / maxf(float(stage.size.y), 1.0))

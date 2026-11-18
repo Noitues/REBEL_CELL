@@ -2964,7 +2964,7 @@ func tier_for(city_quality: int) -> int:
 	"service_corridor": Color(0.23, 0.24, 0.3), "sewer": Color(0.34, 0.24, 0.19), "metro": Color(0.19, 0.2, 0.26),
 	"station": Color(0.25, 0.26, 0.32), "tunnel": Color(0.22, 0.21, 0.24), "rock": Color(0.27, 0.28, 0.34),
 	"storm": Color(0.16, 0.2, 0.22), "water_table": Color(0.12, 0.2, 0.26), "data_vault": Color(0.1, 0.12, 0.18),
-	"clay": Color(0.28, 0.21, 0.15)}
+	"clay": Color(0.16, 0.18, 0.23)}
 @export var zr_e_ug_edge_bu: float = 0.05
 ## E11d: the section face stands at the cut (zr_e_ug_face_bu behind the plane), the reachable rooms' voids holes in it;
 ## off: on the ground block's back (the street behind the cut lids it from an eye over grade).
@@ -3023,16 +3023,23 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_yaw: float = 10.0
 @export var zr_e_stage_pitch: float = -8.0
 @export var zr_e_stage_grade_y_k: float = 0.41
-@export var zr_e_stage_close_cols: float = 3.3
+@export var zr_e_stage_close_cols: float = 3.0
 @export var zr_e_stage_close_y_k: float = 0.56
+## The close view: a room zr_e_stage_close_room_k of the frame height (alt_E7: 25-30 %), pulled back so the current room
+## and its forks span at most 1 / zr_e_stage_close_pad of it. The section lines on the stage: their width (m) and the edge
+## gain (Palette.TEXT_MID times it).
+@export var zr_e_stage_close_room_k: float = 0.27
+@export var zr_e_stage_close_pad: float = 1.2
+@export var zr_e_stage_line_m: float = 0.035
+@export var zr_e_stage_line_gain: float = 0.7
 ## The frontage: each column's building zr_e_stage_bld_h_m tall (min, max; seeded per column), its facade tone one of
 ## zr_e_stage_facade_cols, graded zr_e_stage_front_grade (x brightness, y saturation; alt_E7: ~35 % darker, ~40 % less
 ## saturated than E6); windows (x w, y h, z bay, w storey; m), the lit share, their lit and dark tones.
-@export var zr_e_stage_bld_h_m: Vector2 = Vector2(10.5, 14.0)
+@export var zr_e_stage_bld_h_m: Vector2 = Vector2(9.6, 12.8)
 @export var zr_e_stage_facade_cols: PackedColorArray = PackedColorArray([Color(0.3, 0.2, 0.34), Color(0.22, 0.2, 0.3),
 	Color(0.36, 0.24, 0.36), Color(0.2, 0.18, 0.26), Color(0.28, 0.23, 0.3)])
 @export var zr_e_stage_front_grade: Vector2 = Vector2(0.66, 0.6)
-@export var zr_e_stage_win_m: Vector4 = Vector4(1.1, 1.4, 1.8, 3.0)
+@export var zr_e_stage_win_m: Vector4 = Vector4(0.75, 0.95, 1.4, 2.4)
 @export var zr_e_stage_win_lit: float = 0.32
 @export var zr_e_stage_win_lit_col: Color = Color(0.9, 0.78, 0.62)
 @export var zr_e_stage_win_dark_col: Color = Color(0.07, 0.07, 0.11)
