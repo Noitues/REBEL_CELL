@@ -161,3 +161,25 @@ func test_marks_draw_as_one_mesh_per_kind() -> void:
 	mk.show_marks({"sites": sites, "links": [{"lots": PackedVector2Array([Vector2(0, 5), Vector2(60, 5)]), "ours": false}]}, Callable())
 	assert_gt(mk.mark_names().size(), 20, "many parts")
 	assert_eq(mk.get_child_count(), 2, "drawn as two meshes: the footprints and the links")
+
+
+## Critic r1 C3: with the map view's inks, an open link is one solid ribbon in the open ink and a locked one dashed; the
+## outlines take the state inks.
+func test_c3_inks_open_links_solid_locked_dashed() -> void:
+	var inks: Dictionary = BMapLook.mark_inks()
+	var mk := CityMapMarks.new(_cfg)
+	add_child_autofree(mk)
+	mk.show_marks({"sites": [], "inks": inks, "links": [{"lots": PackedVector2Array([Vector2(0, 5), Vector2(60, 5)]), "ours": false, "open": true}]}, Callable())
+	var open_parts: int = 0
+	for n in mk.mark_names():
+		if n.begins_with(CityMapMarks.P_LINK):
+			open_parts += 1
+	assert_eq(open_parts, 1, "an open link is one solid ribbon")
+	mk.show_marks({"sites": [], "inks": inks, "links": [{"lots": PackedVector2Array([Vector2(0, 5), Vector2(60, 5)]), "ours": false, "open": false}]}, Callable())
+	var locked_parts: int = 0
+	for n in mk.mark_names():
+		if n.begins_with(CityMapMarks.P_LINK):
+			locked_parts += 1
+	assert_gt(locked_parts, 1, "a locked link is dashed")
+	assert_eq(inks["link_open"], BMapLook.OPEN, "open links in the beacons' orange")
+	assert_eq(inks["open"], BMapLook.OPEN, "open outlines too")

@@ -94,6 +94,9 @@ func _page_move(i: int, m: String, out: Dictionary) -> void:
 				out["fails"].append("move %d %s: a press on the pick sent a move" % [i, m])
 		if v.pending_moves() != PackedStringArray([m]):
 			out["fails"].append("move %d %s: CONTINUE would send %s" % [i, m, v.pending_moves()])
+		while v.continue_flips():  # SC5g: CONTINUE flips to the implant / unique page first; the last page sends
+			v.flip_next()
+			v = game.view as BRewardScreen
 		var rects: Dictionary = v.item_rects()
 		if m != "continue" and not rects.has(m):
 			out["fails"].append("move %d %s: no item rect" % [i, m])
@@ -159,7 +162,7 @@ func test_page_seams_and_words() -> void:
 	var key: String = gs.c.offer.cards[0]
 	(v.items["card:" + key] as BaseButton).pressed.emit()
 	v = game.view as BRewardScreen
-	assert_true((v.items["card:" + key] as BRewardCard).selected, "the pressed card is selected")
+	assert_true((v.items["card:" + key] as BRewardSticker).selected, "the pressed card is selected")
 	assert_not_null(v.find_child("DeckPencil", true, false), "the deck pencil counts the picked card")
 	var fl: Array[Dictionary] = v.reward_flights()
 	assert_true(fl.any(func(e: Dictionary) -> bool: return e["to"] == "deck" and e["from"] is Vector2), "the card flies to the deck")

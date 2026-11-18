@@ -144,13 +144,6 @@ func dossier_facts() -> Array:
 ## The campaign facts (session log summary, sites, HQ integrity, raids, operatives lost), read from the session.
 func campaign_facts() -> Array:
 	var c: BCampaignState = gs.c
-	var refused: int = 0
-	var restarts: int = 0
-	for e in gs.log:
-		if e.has("n") and not bool(e.get("ok", true)):
-			refused += 1
-		if String(e.get("k", "")) == "restart":
-			restarts += 1
 	var claimed: PackedStringArray = PackedStringArray()
 	var total: int = 0
 	for s in c.sites:
@@ -173,9 +166,10 @@ func campaign_facts() -> Array:
 	for o in c.crew:
 		crew.append(o.cs)
 	var none: String = tr("none")
-	return [[tr("Seed"), str(c.seed)], [tr("Corp"), c.corp], [tr("Moves"), str(c.moves)],
-		[tr("Refused moves"), str(refused)], [tr("Restarts"), str(restarts)], [tr("Fights"), str(c.fights.size())],
-		[tr("Sites claimed"), "%d / %d" % [claimed.size(), total]], [tr("Claimed"), ", ".join(claimed) if not claimed.is_empty() else none],
+	# critic end r1: the memo shows the campaign, not the log (no seed / moves / refused / restarts: the seed is the
+	# footer's), and the claimed sites as a count, not a wall of street names
+	return [[tr("Corp"), c.corp], [tr("Fights"), str(c.fights.size())],
+		[tr("Sites claimed"), "%d / %d" % [claimed.size(), total]],
 		[tr("Hacks"), "%d" % c.hacks.size()], [tr("HQ integrity"), "%d / %d" % [c.hq_hp, c.hq_max]],
 		[tr("Raids"), "%d  (%s)" % [c.raids.size(), ", ".join(gl) if not gl.is_empty() else none]], [tr("HQ damage from raids"), str(hq_dmg)],
 		[tr("Heat at the end"), str(c.heat)], [tr("Operatives lost"), ", ".join(c.lost_ops) if not c.lost_ops.is_empty() else none],
@@ -205,6 +199,7 @@ func refresh() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
+	_desk(L)
 	_board = Control.new()
 	_board.name = "Board"
 	_board.size = L.board
@@ -219,13 +214,13 @@ func refresh() -> void:
 	if dossier:
 		_build_photo()
 		_build_log()
-		_build_dossier_memo(house, hue)
+		_build_dossier_memo(house)
 		_build_dossier_verbs()
 	else:
 		_build_survey(won)
 		_build_log()
 		_build_slip(won, tr(house.division))
-		_build_memo(won, house, hue)
+		_build_memo(won, house)
 		_build_verbs()
 	_fit_board()
 	_arrive(won)
@@ -298,20 +293,21 @@ func _build_photo() -> void:
 
 ## SC3b: the memo of the dossier: the corp's head, TO / FROM / RE, the headline, the CAMPAIGN SUMMARY (losses in red),
 ## the Heat line (the thresholds crossed, red dots the raids), "no appeal is offered", the filer; TARGET ACQUIRED.
-func _build_dossier_memo(house: CorpHouseStyle, hue: Color) -> void:
+func _build_dossier_memo(house: CorpHouseStyle) -> void:
 	var L := look
 	var c: BCampaignState = gs.c
 	var memo := PaperSheet.new(Palette.END_REPORT, L.memo_tilt, UiTheme.SP_M)
 	memo.name = "Memo"
 	memo.clip = true
+	memo.speckle = L.memo_speckle
 	_place(memo, L.memo_rect, L.memo_tilt)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	memo.add_child(v)
-	var head := _typed(v, c.corp.to_upper(), UiTheme.HEADING, hue, true)
+	var head := _typed(v, c.corp.to_upper(), UiTheme.HEADING, L.letter_hue(c.corp), true)
 	head.add_theme_font_override("font", Palette.display())
 	_typed(v, tr("INTERNAL MEMORANDUM  //  NOT FOR DISTRIBUTION"), UiTheme.CAPTION, L.ink, false)
-	_rule(v, hue, 3)
+	_rule(v, L.letter_hue(c.corp), 3)
 	var to := GridContainer.new()
 	to.columns = 2
 	to.add_theme_constant_override("h_separation", UiTheme.SP_M)
@@ -340,6 +336,7 @@ func _build_dossier_memo(house: CorpHouseStyle, hue: Color) -> void:
 		cap.custom_minimum_size.x = L.memo_caption_w
 		var val := _typed(grid, String(row[1]), UiTheme.BODY, L.red if red else L.ink, true)
 		val.custom_minimum_size.x = L.memo_value_w
+		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		if i % 2 == 0:
 			for l: Label in [cap, val]:
 				var sb := StyleBoxFlat.new()
@@ -350,16 +347,7 @@ func _build_dossier_memo(house: CorpHouseStyle, hue: Color) -> void:
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(spacer)
-	_typed(v, tr("HEAT (subject's exposure), final %d:") % c.heat, UiTheme.CAPTION, L.ink, false)
-	heat_trace = HeatTrace.new()
-	heat_trace.name = "HeatLine"
-	heat_trace.heat = c.heat
-	heat_trace.heat_max = maxi(1, gs.K.lv("heatMax"))
-	for a in c.raids:
-		heat_trace.marks.append(int(a.get("heat", 0)))
-	for k in ["heatRaid1", "heatRaid2", "heatRaid3"]:
-		heat_trace.levels.append(gs.K.lv(k))
-	v.add_child(heat_trace)
+	_heat(v)
 	_typed(v, tr("no appeal is offered. your station is now a clean surface."), UiTheme.CAPTION, L.ink, false)
 	_typed(v, tr("filed by: %s, %s") % [house.auditor, tr("SECURITY OPS")], UiTheme.CAPTION, L.ink_soft, false)
 	stamp = RubberStamp.new(tr("TARGET ACQUIRED"), L.filed, UiTheme.DISPLAY, L.dossier_stamp_tilt)
@@ -399,19 +387,20 @@ func _build_slip(won: bool, division: String) -> void:
 	slip_stamp.position = look.slip_stamp_at - slip_stamp.size * 0.5
 
 
-func _build_memo(won: bool, house: CorpHouseStyle, hue: Color) -> void:
+func _build_memo(won: bool, house: CorpHouseStyle) -> void:
 	var L := look
 	var memo := PaperSheet.new(Palette.END_REPORT, L.memo_tilt, UiTheme.SP_M)
 	memo.name = "Memo"
 	memo.clip = true
+	memo.speckle = L.memo_speckle
 	_place(memo, L.memo_rect, L.memo_tilt)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	memo.add_child(v)
-	var head := _typed(v, gs.c.corp.to_upper(), UiTheme.HEADING, hue, true)
+	var head := _typed(v, gs.c.corp.to_upper(), UiTheme.HEADING, L.letter_hue(gs.c.corp), true)
 	head.add_theme_font_override("font", Palette.display())
 	_typed(v, tr("INTERNAL MEMORANDUM  //  NOT FOR DISTRIBUTION"), UiTheme.CAPTION, L.ink, false)
-	_rule(v, hue, 3)
+	_rule(v, L.letter_hue(gs.c.corp), 3)
 	var to := GridContainer.new()
 	to.columns = 2
 	to.add_theme_constant_override("h_separation", UiTheme.SP_M)
@@ -427,20 +416,31 @@ func _build_memo(won: bool, house: CorpHouseStyle, hue: Color) -> void:
 	status_label.custom_minimum_size.x = L.memo_caption_w + L.memo_value_w
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", UiTheme.SP_XS)
+	grid.add_theme_constant_override("h_separation", 0)
 	grid.add_theme_constant_override("v_separation", 0)
 	v.add_child(grid)
+	# critic end r1: the plate's typewriter size, the values in a right-aligned column on their caption's line, every
+	# other row banded (as the dossier's summary) so a value reads with its caption across the tilted page
+	var i: int = 0
 	for row in facts:
-		var cap := _typed(grid, "%s %s" % [String(row[0]), ".".repeat(LEADERS)], UiTheme.CAPTION, L.ink, false)
+		var cap := _typed(grid, "%s %s" % [String(row[0]), ".".repeat(LEADERS)], UiTheme.BODY, L.ink, false)
 		cap.clip_text = true
 		cap.custom_minimum_size.x = L.memo_caption_w
-		var val := _typed(grid, String(row[1]), UiTheme.CAPTION, L.ink, true)
-		val.autowrap_mode = TextServer.AUTOWRAP_WORD
+		var val := _typed(grid, String(row[1]), UiTheme.BODY, L.ink, true)
 		val.custom_minimum_size.x = L.memo_value_w
+		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		if i % 2 == 0:
+			for l: Label in [cap, val]:
+				var sb := StyleBoxFlat.new()
+				sb.bg_color = L.dossier_stripe
+				l.add_theme_stylebox_override("normal", sb)
 		memo_values[String(row[0])] = val
+		i += 1
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(spacer)
+	# critic end r1: the won memo carries the Heat graph too (the plate's ACTIVITY page)
+	_heat(v)
 	_typed(v, tr("filed by: %s, %s") % [house.auditor, tr(house.division)], UiTheme.CAPTION, L.ink_soft, false)
 	stamp = RubberStamp.new(stamp_word(), L.red, UiTheme.DISPLAY, L.stamp_tilt)
 	stamp.name = "Stamp"
@@ -485,7 +485,9 @@ func _build_verbs() -> void:
 	h.add_theme_constant_override("separation", UiTheme.SP_S)
 	_board.add_child(h)
 	var sl := Label.new()
-	sl.text = tr("Seed")
+	sl.text = tr("SEED")
+	sl.add_theme_font_override("font", EndFaces.typed_bold())
+	sl.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
 	sl.add_theme_color_override("font_color", Palette.TEXT_HI)
 	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(sl)
@@ -494,6 +496,7 @@ func _build_verbs() -> void:
 	seed_box.max_value = SEED_MAX
 	seed_box.value = gs.c.seed + 1
 	seed_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_skin_seed(seed_box)
 	h.add_child(seed_box)
 	_button(h, "new", TextDb.mark("NEW CAMPAIGN"), VinylSticker.Fill.PINK, func() -> void: new_campaign.emit(int(seed_box.value)))
 	_button(h, "replay", TextDb.mark("SAME SEED AGAIN"), VinylSticker.Fill.YELLOW, func() -> void: new_campaign.emit(gs.c.seed))
@@ -501,11 +504,76 @@ func _build_verbs() -> void:
 
 
 func _button(parent: Control, id: String, text: String, fill: VinylSticker.Fill, f: Callable) -> void:
-	var b := VinylButton.new(text, fill, UiTheme.LABEL)
+	var b := VinylButton.new(text, fill, look.verb_step)
+	b.lockless = true
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(f)
 	buttons[id] = b
 	parent.add_child(b)
+
+
+## Critic end r1: the desk under the folder: a corner vignette and a fine grain over the flat desk colour.
+func _desk(L: BEndLook) -> void:
+	var g := Gradient.new()
+	g.set_color(0, Palette.NO_TINT)
+	g.set_color(1, L.desk_vignette)
+	g.set_offset(0, L.desk_vignette_clear)
+	var vt := GradientTexture2D.new()
+	vt.gradient = g
+	vt.fill = GradientTexture2D.FILL_RADIAL
+	vt.fill_from = Vector2(0.5, 0.5)
+	vt.fill_to = Vector2(1.0, 1.0)
+	var grain := FastNoiseLite.new()
+	grain.seed = L.desk_grain_seed
+	grain.frequency = L.desk_grain_freq
+	var nt := NoiseTexture2D.new()
+	nt.noise = grain
+	nt.seamless = true
+	for t: Texture2D in [nt, vt]:
+		var r := TextureRect.new()
+		r.texture = t
+		r.name = "DeskGrain" if t == nt else "DeskVignette"
+		r.stretch_mode = TextureRect.STRETCH_TILE if t == nt else TextureRect.STRETCH_SCALE
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.set_anchors_preset(Control.PRESET_FULL_RECT)
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if t == nt:
+			r.modulate = Color(Palette.NO_TINT, L.desk_grain)
+		add_child(r)
+
+
+## Critic end r1: the seed field as a typed paper label (no stock navy box).
+func _skin_seed(b: SpinBox) -> void:
+	var le: LineEdit = b.get_line_edit()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Palette.END_REPORT
+	sb.border_color = look.ink
+	sb.set_border_width_all(1)
+	sb.set_content_margin_all(UiTheme.SP_XS)
+	for st in ["normal", "focus", "read_only"]:
+		le.add_theme_stylebox_override(st, sb)
+	le.add_theme_font_override("font", EndFaces.typed_bold())
+	le.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
+	le.add_theme_color_override("font_color", look.ink)
+	le.add_theme_color_override("font_uneditable_color", look.ink_soft)
+	le.add_theme_color_override("caret_color", look.ink)
+	b.custom_minimum_size.x = look.seed_w
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+## The memo's Heat line: the caption and the trace (the thresholds crossed, red dots the raids).
+func _heat(v: Control) -> void:
+	var c: BCampaignState = gs.c
+	_typed(v, tr("HEAT (subject's exposure), final %d:") % c.heat, UiTheme.CAPTION, look.ink, false)
+	heat_trace = HeatTrace.new()
+	heat_trace.name = "HeatLine"
+	heat_trace.heat = c.heat
+	heat_trace.heat_max = maxi(1, gs.K.lv("heatMax"))
+	for a in c.raids:
+		heat_trace.marks.append(int(a.get("heat", 0)))
+	for k in ["heatRaid1", "heatRaid2", "heatRaid3"]:
+		heat_trace.levels.append(gs.K.lv(k))
+	v.add_child(heat_trace)
 
 
 ## The board (look.board px) scaled to fit the screen and centred on it.

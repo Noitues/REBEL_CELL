@@ -20,6 +20,11 @@ const STRIP_BUST := Vector2(62, 70)
 const TRAIT_LINES := 2
 const SLOT_W := 64.0
 const SLOT_H := 34.0
+## The empty board's card: its fill alpha, dash length, inner pad (px) and stamp tilt (deg).
+const EMPTY_FILL_ALPHA := 0.55
+const EMPTY_DASH := 10.0
+const EMPTY_PAD := 14.0
+const EMPTY_STAMP_TILT := -8.0
 
 ## The picked offer's class ("" = the first offer).
 var picked: String = ""
@@ -34,6 +39,8 @@ func _title() -> String:
 
 
 func _subtitle() -> String:
+	if gs != null and offers().is_empty():
+		return tr("no one on the block wants in right now")
 	return tr("someone on the block saw you hold: hire them")
 
 
@@ -80,12 +87,7 @@ func _build_page(p: Control) -> void:
 	var os: Array[BOperativeState] = offers()
 	var sel: BOperativeState = picked_offer()
 	if os.is_empty():
-		var empty := BHqLook.text(tr("No recruits on offer: every class is in the cell."), Palette.display(), UiTheme.font_px(UiTheme.HEADING),
-			Palette.TEXT_MID, true)
-		empty.name = "EmptyBoard"
-		empty.position = Vector2(CARD_X + 40.0, 260)
-		empty.size = Vector2(640, 0)
-		p.add_child(empty)
+		_empty_card(p)
 	var x: float = CARD_X
 	for o in os:
 		_card(p, o, Vector2(x, CARD_Y), sel != null and o.cls == sel.cls)
@@ -93,6 +95,31 @@ func _build_page(p: Control) -> void:
 	if sel != null:
 		_file(p, sel)
 	_strip(p, sel)
+
+
+## Critic UI r1 (HQ): no offer: an empty die-cut card in the first slot (dashed outline), the stamp and the reason in
+## grease pencil, instead of a sentence floating on the backdrop.
+func _empty_card(p: Control) -> void:
+	var box := Control.new()
+	box.name = "EmptyBoard"
+	box.position = Vector2(CARD_X, CARD_Y)
+	box.size = Vector2(CARD_W, CARD_H)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.draw.connect(func() -> void:
+		box.draw_rect(Rect2(Vector2.ZERO, box.size), Color(BHqLook.CARD, EMPTY_FILL_ALPHA))
+		var c := [Vector2.ZERO, Vector2(box.size.x, 0), box.size, Vector2(0, box.size.y), Vector2.ZERO]
+		for i in 4:
+			box.draw_dashed_line(c[i], c[i + 1], BHqLook.CARD_EDGE, BHqLook.EDGE_PX, EMPTY_DASH))
+	p.add_child(box)
+	var st := RubberStamp.new(tr("NO OFFER"), Palette.END_STAMP_RED, UiTheme.TITLE, EMPTY_STAMP_TILT)
+	st.name = "EmptyStamp"
+	st.position = Vector2(EMPTY_PAD, CARD_H * 0.36)
+	box.add_child(st)
+	var why := PencilNote.new(tr("every class is
+in the cell"), Palette.PENCIL_PLAN, -0.04)
+	why.name = "EmptyWhy"
+	why.position = Vector2(EMPTY_PAD, CARD_H * 0.6)
+	box.add_child(why)
 
 
 func _card(p: Control, o: BOperativeState, at: Vector2, on: bool) -> void:

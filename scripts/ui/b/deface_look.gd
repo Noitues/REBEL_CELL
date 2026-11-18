@@ -94,6 +94,8 @@ const PATH := "res://content/config/deface_look.tres"
 @export var mark_arrow_px: float = 18.0
 ## Loops: a legal wedge, a WORM pick (1 = the picked target, heavier), the illegal circle-and-slash (radii px).
 @export var loop_radius: float = 30.0
+## A refused hover dims the legal loops to this share of the pencil alpha (critic fight r1).
+@export var loop_refused_alpha: float = 0.4
 @export var pick_radius: float = 34.0
 @export var slash_radius: float = 34.0
 ## Resolution numbers in a pencil circle (radius px) and the stagger between stacked circles (px).
@@ -101,6 +103,20 @@ const PATH := "res://content/config/deface_look.tres"
 @export var step_stagger: float = 22.0
 ## The win ring round the wheel (px out from the rim).
 @export var win_ring_pad: float = 26.0
+
+@export_group("Board")
+## Critic fight r1: the street behind the board, blurred and dimmed to this alpha (GlassScrim) so the board owns the
+## frame; the Hud card's and the rig plaques' glass alpha.
+@export var backdrop_dim: float = 0.78
+@export var glass_alpha: float = 0.94
+## The wedge pictogram (px across, its distance out from the inner ring), the rim notch spacing (deg), the armed tick
+## (share of a wedge's arc, px in from the rim, stroke px).
+@export var glyph_px: float = 26.0
+@export var glyph_in: float = 20.0
+@export var rim_notch_deg: float = 3.0
+@export var armed_tick_share: float = 0.6
+@export var armed_tick_in: float = 10.0
+@export var armed_tick_px: float = 5.0
 
 @export_group("Replay")
 ## The COMMIT replay: seconds per played step; the corp-teal 0/1 bits round the rim (count, glyph px range, the

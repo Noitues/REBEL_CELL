@@ -13,6 +13,9 @@ const SETTLE := 20
 const CITY_WAIT_CAP := 1800
 const MOTION_WAIT_CAP := 900
 const MAX_STEPS := 6000
+## SC5e: frames into the confirm to shoot the lift beat, then the carry beat (shot at once, no settle).
+const FLIGHT_LIFT_FRAMES := 6
+const FLIGHT_CARRY_FRAMES := 18
 const WANT: Array[StringName] = [&"router", &"elite", &"terminal", &"rack_mid", &"rack_final"]
 
 var out_dir: String = "user://b_sc3_capture"
@@ -40,6 +43,12 @@ func _frames(n: int) -> void:
 
 func _shot(name: String) -> void:
 	await _frames(SETTLE)
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join(name + ".png"))
+	print("b_sc3_capture: ", name)
+
+
+## A shot of the frame now (no settle: for a moment in a motion).
+func _save(name: String) -> void:
 	get_viewport().get_texture().get_image().save_png(out_dir.path_join(name + ".png"))
 	print("b_sc3_capture: ", name)
 
@@ -132,11 +141,26 @@ func _run() -> void:
 					else:
 						if o.cards.size() > 1:
 							v.select_move("card:" + o.cards[1])
-						if o.imps.size() > 1:
-							v.select_move("imp:" + o.imps[1])
 						var names: Dictionary = {&"router": "01_router", &"elite": "02_elite", &"rack_mid": "05_rack_mid",
 							&"rack_final": "06_rack_final"}
+						if o.imps.size() > 1:
+							# SC5b: the programs page first (with the fore-edge FLIP tab), then the implant page
+							await _shot(String(names[k]) + "_programs")
+							v.select_move("imp:" + o.imps[1])
 						await _shot(names[k])
+						if k == BRewardScreen.K_ROUTER and o.cards.size() > 1:
+							# SC5e: CONFIRM plays the picked sticker's flight into the deck pocket: peel (lift), then mid-carry
+							var landed: Array = [false]
+							v.pick_flown.connect(func() -> void: landed[0] = true)
+							v.confirm()
+							await _frames(FLIGHT_LIFT_FRAMES)
+							_save("09_flight_lift")
+							await _frames(FLIGHT_CARRY_FRAMES)
+							_save("10_flight_carry")
+							for i in MOTION_WAIT_CAP:
+								if landed[0]:
+									break
+								await get_tree().process_frame
 			if _done():
 				lose = true
 		var m: String = ""

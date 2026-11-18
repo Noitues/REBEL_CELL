@@ -227,3 +227,73 @@ func test_b108_rings_and_route_are_the_citys_projected_stops() -> void:
 			for k in mini(got.size(), want.size()):
 				eq = eq and got[k].is_equal_approx(want[k])
 			assert_true(eq, "leg %d's points are the city's projected route" % li)
+
+
+## Critic r1 (reward_13 FIELD SUPPLY, build's trace): every stop chip sits inside the view's free window (`free_rect()`,
+## over the bottom strip) in every raid moment the replays reach: the review, the plan steps (FIELD SUPPLY / RESUPPLY) at
+## a fallen site and at the HQ stop, the lost aftermath and the held one. The HQ stop's chip is not the only one held.
+func test_every_stop_chip_sits_inside_the_free_window_in_each_phase() -> void:
+	for key in [[LOST_FILE, AT_REVIEW], [LOST_FILE, AT_SITE_FELL], [LOST_FILE, AT_HQ_PLAN], [LOST_FILE, AT_LOST], [HELD_FILE, AT_HELD]]:
+		var v: BRaidView = _open(String(key[0]), int(key[1]))
+		await get_tree().process_frame
+		var free: Rect2 = v.free_rect()
+		var layer: RaidStopMarksLayer = _skin().stop_layer
+		assert_false(layer.stops.is_empty(), "%s@%d (%s): the stops are laid" % [key[0], key[1], v.step()])
+		var at: Array[Vector2] = layer.label_centres()
+		for i in at.size():
+			var sz: Vector2 = layer.label_size(layer.stops[i])
+			var r := Rect2(at[i] - sz * 0.5, sz)
+			assert_true(free.grow(0.5).encloses(r), "%s@%d (%s): stop %d's chip %s inside the free window %s" % [key[0], key[1], v.step(), i, r, free])
+
+
+## Critic r2 raid (B5): through the replayed raid's moments the layer's legs carry the rules' styles, the previews sit
+## only on the later stops on the board, and each pencil ring belongs to a stop still in the corp's plan.
+func test_b5_marks_follow_the_rules_in_each_phase() -> void:
+	for key in [[LOST_FILE, AT_REVIEW], [LOST_FILE, AT_SITE_FELL], [LOST_FILE, AT_HQ_PLAN], [LOST_FILE, AT_LOST], [HELD_FILE, AT_HELD]]:
+		var v: BRaidView = _open(String(key[0]), int(key[1]))
+		await get_tree().process_frame
+		var layer: RaidStopMarksLayer = _skin().stop_layer
+		var want: Array = RaidStopMarks.legs(layer.stops).map(func(l: Dictionary) -> String: return String(l["style"]))
+		var got: Array = layer.legs.map(func(l: Dictionary) -> String: return String(l["style"]))
+		assert_eq(got.size() <= want.size(), true, "%s@%d: no extra legs" % key)
+		for g in got:
+			assert_true(want.has(g), "%s@%d: leg style %s is one of the rules' (%s)" % [key[0], key[1], g, want])
+		var later: Array[int] = RaidStopMarks.previews(layer.stops, v.step())
+		var on_later: int = 0
+		for i in later:
+			if bool(layer.stops[i]["on"]):
+				on_later += 1
+		assert_true(layer.previews.size() <= on_later, "%s@%d (%s): previews only at later stops on the board (%d of %d)" % [key[0], key[1], v.step(), layer.previews.size(), on_later])
+		for rg in layer.pencil_rings():
+			var sid: String = String(rg["key"]).trim_prefix("ring_")
+			var s: Dictionary = layer.stops[layer.stops.find_custom(func(x: Dictionary) -> bool: return String(x["id"]) == sid)]
+			assert_ne(RaidStopMarks.pencil_ink(s), -1, "%s@%d: a pencil ring only on a planned stop (%s)" % [key[0], key[1], sid])
+
+
+## Critic r3 (judge raid_ig2, B5's plan framing): in the plan step the camera frames the stops tighter, and still the
+## target lot (the stop fought) and every stop left in the corp's plan sit inside the plan frame, on the board. Each
+## briefing is pressed on into its Field Supply (the plan step).
+func test_plan_frame_keeps_the_target_and_every_remaining_stop_inside_the_safe_rect() -> void:
+	var plans: int = 0
+	for key in [[LOST_FILE, AT_REVIEW], [LOST_FILE, AT_SITE_FELL], [LOST_FILE, AT_HQ_PLAN], [HELD_FILE, AT_HELD]]:
+		var v: BRaidView = _open(String(key[0]), int(key[1]))
+		if v.step() == BRaidView.STEP_BRIEF and v.buttons.get("Primary") is Button and not (v.buttons["Primary"] as Button).disabled:
+			(v.buttons["Primary"] as Button).pressed.emit()
+			v = game.view as BRaidView
+		await get_tree().process_frame
+		if v == null or v.step() != BRaidView.STEP_PLAN:
+			continue
+		plans += 1
+		var safe: Rect2 = v.plan_frame_rect()
+		var layer: RaidStopMarksLayer = _skin().stop_layer
+		var left: int = 0
+		for s in layer.stops:
+			if not String(s["state"]) in [RaidStopMarks.CUR, RaidStopMarks.NEXT, RaidStopMarks.HQ_END]:
+				continue
+			left += 1
+			assert_true(bool(s["on"]), "%s@%d: stop %s is on the board" % [key[0], key[1], s["id"]])
+			assert_true(safe.grow(0.5).has_point(Vector2(s["c"])), "%s@%d: stop %s at %s inside the plan frame %s" % [key[0], key[1], s["id"], s["c"], safe])
+		assert_gt(left, 0, "%s@%d: a stop is left in the plan" % key)
+		var t: Vector2 = v.board.centers[int(v.board.rs.grid.cells.size() * 0.5)] if not v.board.centers.is_empty() else Vector2.INF
+		assert_true(safe.grow(0.5).has_point(t), "%s@%d: the target lot's board at %s inside the plan frame" % [key[0], key[1], t])
+	assert_gt(plans, 0, "at least one moment is in the plan step")

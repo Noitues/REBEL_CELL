@@ -115,6 +115,10 @@ const PATH := "res://content/config/raid_look.tres"
 @export var open_z: int = 20
 ## The tilt of the paper under the glass (deg).
 @export var paper_tilt_deg: float = -1.2
+## Critic r1 / build: the order's unit rows show every kind as its icon and xN (never a "+n" sum): a row that does not
+## fit shrinks in this step down to this scale, then wraps onto more rows.
+@export var order_units_scale_step: float = 0.1
+@export var order_units_min_scale: float = 0.75
 
 @export_group("Units")
 ## Corp units are the bible's v4 icons (designer ruling 2; RaidVehicle): the icon type by unit id, the corp whose
@@ -124,8 +128,56 @@ const PATH := "res://content/config/raid_look.tres"
 @export var unit_corp: String = "solace"
 @export var unit_r_share: float = 0.2
 @export var unit_stack_share: float = 0.18
+## Critic r1 (raid 1): a unit is never drawn smaller than this radius (px, the 720 p layout), however far the camera
+## pulls back to frame the route (plate scale: a ~40 px token at 1080 p); units sharing a cell fan this many radii apart.
+@export var unit_min_r_px: float = 13.0
+@export var unit_stack_r: float = 1.25
+## A shot's tracer: the ink under-stroke and the white-hot line (px).
+@export var tracer_ink_px: float = 4.5
+@export var tracer_px: float = 2.0
+## Chain pills sharing a cell stack upward this far apart (px) instead of overlapping.
+@export var pill_stack_gap: float = 4.0
 @export var status_rings: Dictionary = {}
 @export var pip_color: Color = Palette.NO_TINT
+
+@export_group("Placement")
+## Critic r1 (raid 1, r8_place): the planning marks at plate scale. A placed or held weapon is the crew roster's gear
+## tag at `piece_tag_k` times its size (never under `piece_tag_min_h` px tall); the held one rides the cursor tilted
+## `held_piece_tilt_deg` with a drop shadow. A free slot of the held piece is a lit cyan cell (fill alpha, edge px); the
+## reach of a legal snap is hatched orange (fill alpha, hatch alpha, hatch step px); the slot counter chip reads n/N.
+@export var piece_tag_k: float = 0.8
+@export var piece_tag_min_h: float = 22.0
+@export var held_piece_tilt_deg: float = -6.0
+@export var held_lift: Vector2 = Vector2(18.0, -22.0)
+@export var held_shadow: Vector2 = Vector2(3.0, 5.0)
+@export var slot_fill_alpha: float = 0.42
+@export var slot_edge_px: float = 2.5
+@export var reach_fill_alpha: float = 0.22
+@export var reach_hatch_alpha: float = 0.7
+@export var reach_hatch_step: float = 6.0
+@export var snap_ring_share: float = 0.9
+@export var counter_px: int = 17
+@export var counter_pad: float = 6.0
+@export var held_grow: float = 1.15
+## SC4c: the view's HeldSticker is the held piece's sticker; the board draws its own only when this is on.
+@export var board_held_sticker: bool = false
+@export var reach_ink: Color = Palette.PENCIL_PLAN_NETRUN
+## Critic r3 (judge raid_ig2: "the target stop is just a red ring with no placement slots"; B5's diamonds): in planning
+## every weapon's slot on the stop fought is a filled diamond (the cell's own iso diamond, grown to at least
+## `target_slot_min_px` half size but never past `target_slot_grow_max` times the cell), in this ink with an ink edge;
+## while a piece is held, the slots it may not take stay at `target_slot_held_alpha`. The held weapon's legal hover
+## reads "REACH n" (its range) beside its hatched reach, `reach_label_gap` px past the reach's right edge.
+@export var target_slot_ink: Color = Palette.GAIN
+@export var target_slot_alpha: float = 0.9
+@export var target_slot_held_alpha: float = 0.35
+@export var target_slot_min_px: float = 6.0
+@export var target_slot_grow_max: float = 1.4
+@export var reach_label_gap: float = 6.0
+## Critic r1 (raid 4): the aftermath dims the board this much under the report (the plate keeps the city readable).
+@export var after_dim_alpha: float = 0.35
+## Critic r1 (raid 4): the 3D city takes the raid grade (lower value and contrast) under the marks at every raid step.
+## Critic r2 (B5 / B3): off; B3's brighter grade on the city picture (raid_grade_*) replaces it.
+@export var city_grade_under_marks: bool = false
 
 @export_group("Beacons")
 ## The R3 class beacon (RaidBeaconLayer's baked strips) standing on each post: the strip by class id and the socket
@@ -191,6 +243,14 @@ const PATH := "res://content/config/raid_look.tres"
 ## A label that would reach into the board's top band (build's stop banner and verdict chips, px from the board's top)
 ## goes under its ring instead.
 @export var stop_label_top_clear: float = 140.0
+## SC4c: a stop's chip keeps this far (px) over the free window's foot (the bottom strip under it).
+@export var stop_label_bottom_clear: float = 8.0
+## Critic r1 (raid_08 / raid_10): stop chips never overlap each other or an earlier stop's mark. The gap (px) kept
+## between chips and the sideways step unit, how many steps each way, and the half size (px) kept round a stop's anchor
+## (its ring and the site sticker the moments lay on it).
+@export var stop_chip_gap: float = 6.0
+@export var stop_chip_nudge_steps: int = 3
+@export var stop_mark_keep: Vector2 = Vector2(34.0, 44.0)
 @export var stop_land_motion: StringName = &"poster_stamp"
 ## The HQ stop's heart badge (pink hexagon, white heart): radius px.
 @export var hq_badge_px: float = 15.0
@@ -203,6 +263,92 @@ const PATH := "res://content/config/raid_look.tres"
 @export var route_off_ink: Color = Palette.TEXT_LO
 @export var route_arrow_at: float = 0.72
 @export var route_arrow_px: float = 11.0
+## Critic r2 raid (B5 / B3 map marks): a travelled leg (PASSED) and a called-off leg (OFF) as dashes (length, gap, width
+## px), the travelled one in the dot ink at this alpha.
+@export var route_dash_px: float = 10.0
+@export var route_gap_px: float = 8.0
+@export var route_dash_w_px: float = 3.0
+@export var route_passed_alpha: float = 0.45
+## The grease-pencil stop rings (the kit's wax, its dark under-stroke): radii as a share of the projected ring's own
+## half size (a hand ring a little wider than the crisp one), and a little squash on the ground.
+@export var pencil_ring_k: float = 1.1
+## Critic r3 (judge raid_ig2): the rings in the kit's hero width, over a dark drop shadow (extra width px, alpha, offset px).
+@export var pencil_ring_hero: bool = true
+@export var pencil_ring_halo_px: float = 5.0
+@export var pencil_ring_halo_alpha: float = 0.8
+@export var pencil_ring_halo_offset: Vector2 = Vector2(1.5, 2.0)
+## Critic r4 (judge raid_ig3: "not a hand-drawn scribble"): one confident loop (turns) with a short tail (share of the
+## radius past the line).
+@export var pencil_ring_turns: float = 1.06
+@export var pencil_ring_tail: float = 0.03
+## Critic r4 (B5's lane intel on the map): the plan step's lane chips at the target board's lane entries: type px, unit
+## icon radius, padding, gap between parts, the chip's distance out from the entry, its fill, edge, letter and count inks.
+@export var lane_chip_px: int = 16
+@export var lane_chip_icon_r: float = 8.0
+@export var lane_chip_pad: Vector2 = Vector2(6.0, 3.0)
+@export var lane_chip_gap: float = 5.0
+@export var lane_chip_out_px: float = 14.0
+@export var lane_chip_fill: Color = Color(Palette.NIGHT_SKY, 0.88)
+@export var lane_chip_edge: Color = Palette.GAIN
+@export var lane_chip_letter: Color = Palette.GAIN
+@export var lane_chip_ink: Color = Palette.TEXT_HI
+## Faint slot previews on the later stops' lots: the lot outline's and the slots' alpha, the slots' half size (share of
+## the lot) and their centres (shares of the lot, 0..1 each way): never lit, never counted.
+@export var preview_lot_alpha: float = 0.3
+@export var preview_slot_alpha: float = 0.35
+@export var preview_slot_half: float = 0.12
+@export var preview_slot_pattern: Array[Vector2] = [Vector2(0.3, 0.3), Vector2(0.7, 0.3), Vector2(0.3, 0.7), Vector2(0.7, 0.7)]
+@export var preview_line_px: float = 1.5
+## B3's city grade on the raid city's picture (shaders/city/city_map_grade.gdshader): a lit spot round each stop on the
+## board (its radius and falloff, px), the city off the spots dimmed and desaturated (value, saturation, the cool wash
+## and its share) and the spots lifted; our marks are drawn over it and stay bright.
+## Critic r3 (judge raid_ig2: the target's slots unreadable at the whole-route frame; B5 frames the stops close): the
+## plan step frames the stops in the free window under the top banner (px) and inside its sides (px), with this margin
+## (BU, a stop ring's reach) and share of the extent each side, down to this ortho (BU across the window). Other steps
+## keep CityConfig raid_fit_route_*.
+@export var plan_frame_on: bool = true
+@export var plan_frame_top_px: float = 70.0
+@export var plan_frame_side_px: float = 10.0
+@export var plan_frame_margin_bu: float = 14.0
+@export var plan_frame_margin_share: float = 0.03
+@export var plan_frame_min_ortho: float = 60.0
+@export var raid_grade_on: bool = true
+@export var raid_grade_r: float = 110.0
+@export var raid_grade_soft: float = 150.0
+## Critic r4 (judge raid_ig3: "busy and similar in value all over"): off the route corridor and the stops the city is
+## pulled down further (value, saturation, a deeper cool wash).
+@export var raid_grade_off_value: float = 0.55
+@export var raid_grade_off_sat: float = 0.4
+@export var raid_grade_wash: Color = Palette.NIGHT_BLOCK_LIT
+@export var raid_grade_wash_k: float = 0.2
+@export var raid_grade_on_lift: float = 0.3
+## B3: contrast and gamma over the whole raid city picture (gamma under 1 lifts the night city's darks so it reads brighter).
+## Critic r3 (judge raid_ig2: "murky, near-black purple mush"): an exposure first, so the city sits in the mid tones.
+@export var raid_grade_contrast: float = 1.05
+@export var raid_grade_gamma: float = 0.7
+@export var raid_grade_exposure: float = 1.8
+## Critic r3 (B5's light pools): a warm pool on the stop being fought (its landmark lit) and cool pools on the later
+## stops, added as light (tint, strength, lit radius and falloff px); `light_base` is the light a black surface takes.
+@export var raid_grade_focus_tint: Color = Palette.CRT_AMBER
+@export var raid_grade_focus_k: float = 0.7
+@export var raid_grade_focus_r: float = 80.0
+@export var raid_grade_focus_soft: float = 200.0
+@export var raid_grade_pool_tint: Color = Palette.NIGHT_LIGHT_COOL
+@export var raid_grade_pool_k: float = 0.35
+@export var raid_grade_pool_r: float = 40.0
+@export var raid_grade_pool_soft: float = 180.0
+@export var raid_grade_light_base: float = 0.15
+## Critic r4: the route corridor kept lit (radius and falloff px round the route still to come), the soft glow under the
+## route (tint, radius, falloff px, strength) and the vignette (strength at the corners, start as a share of the half
+## diagonal).
+@export var raid_grade_corridor_r: float = 40.0
+@export var raid_grade_corridor_soft: float = 110.0
+@export var raid_grade_glow_tint: Color = Palette.TEXT_HI
+@export var raid_grade_glow_r: float = 4.0
+@export var raid_grade_glow_soft: float = 26.0
+@export var raid_grade_glow_k: float = 0.14
+@export var raid_grade_vignette_k: float = 0.5
+@export var raid_grade_vignette_r: float = 0.45
 ## An off-board stop pins its label to the board's edge (inset px) with a pointer toward it (px).
 @export var stop_edge_inset: float = 34.0
 @export var stop_pointer_px: float = 10.0

@@ -4,6 +4,10 @@ extends Control
 ## ticked with the readers' initials in ballpoint (won: two read it and the file goes on; lost: all of them, the file
 ## is closed) and the ACTION line. Look only: the screen hands it the words and how many are ticked.
 
+## Critic end r1: the initials column (a share of the slip's width) and the least px a long department shrinks to.
+const INITIALS_AT := 0.72
+const MIN_PX := 8
+
 var look: BEndLook = BEndLook.shared()
 var heading: String = ""
 var departments: PackedStringArray = PackedStringArray()
@@ -45,13 +49,17 @@ func _draw() -> void:
 		var b := Rect2(pad, y - box, box, box)
 		draw_rect(b, look.ink, false, 1.0)
 		var line_x := pad + box + UiTheme.SP_XS
-		HighContrast.draw_text(self, typed, Vector2(line_x, y), departments[i], HORIZONTAL_ALIGNMENT_LEFT, size.x * 0.6, fs, look.ink)
+		# critic end r1: a long department shrinks to its column (it ends before the initials) instead of clipping
+		var room: float = size.x * INITIALS_AT - line_x - UiTheme.SP_XS
+		var w: float = typed.get_string_size(departments[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var dfs: int = maxi(MIN_PX, floori(fs * room / w)) if w > room else fs
+		HighContrast.draw_text(self, typed, Vector2(line_x, y), departments[i], HORIZONTAL_ALIGNMENT_LEFT, room, dfs, look.ink)
 		draw_line(Vector2(size.x * 0.66, y + 2.0), Vector2(size.x - pad, y + 2.0), look.ink_soft, 1.0)
 		if i < ticked:
 			draw_polyline(PackedVector2Array([b.position + Vector2(box * 0.15, box * 0.5), b.position + Vector2(box * 0.45, box * 0.9),
 				b.position + Vector2(box * 1.1, -box * 0.1)]), Palette.END_BALLPOINT, 2.0, true)
 			if i < look.slip_initials.size():
-				HighContrast.draw_text(self, hand, Vector2(size.x * 0.68, y), look.slip_initials[i], HORIZONTAL_ALIGNMENT_LEFT,
+				HighContrast.draw_text(self, hand, Vector2(size.x * INITIALS_AT, y), look.slip_initials[i], HORIZONTAL_ALIGNMENT_LEFT,
 					size.x * 0.3, hs, Palette.END_BALLPOINT)
 	var ay := size.y - pad
 	HighContrast.draw_text(self, bold, Vector2(pad, ay), action_caption, HORIZONTAL_ALIGNMENT_LEFT, size.x * 0.4, fs, look.ink)

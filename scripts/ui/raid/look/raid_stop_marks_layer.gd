@@ -18,6 +18,8 @@ const WORDS: Dictionary = {"target": "TARGET", "then": "THEN", "end": "END . HQ"
 const BADGE_SIDES := 6
 const HEART_POINTS := 20
 const HEART_UNITS := 16.0
+## Critic r3: the seed of every grease-pencil stop ring's hand loop (the skin's wax and this layer's drop shadow share it).
+const RING_SEED := 1
 ## The HELD tick's points as shares of the ring's radius.
 const TICK: Array[Vector2] = [Vector2(-0.45, 0.0), Vector2(-0.1, 0.4), Vector2(0.55, -0.45)]
 
@@ -28,6 +30,26 @@ var board: Rect2 = Rect2()
 var stops: Array[Dictionary] = []
 ## Route legs: [{pts: PackedVector2Array (screen), off}].
 var legs: Array[Dictionary] = []
+## Critic r1 (city 04): boxes (layer px) the route's dots and arrow keep out of (a badge and its chip on the map).
+var keep_out: Array[Rect2] = []
+## Critic r1 (city 04, C3): boxes (layer px) the stop chips keep clear of (the map's beacon chips under them).
+var chip_avoid: Array[Rect2] = []
+## Critic r2 raid (B5): the later stops' faint slot previews: [{lot: PackedVector2Array (the lot's quad), slots:
+## Array[PackedVector2Array]}] (RaidStopMarks.previews / preview_slots).
+var previews: Array[Dictionary] = []
+## True when the host lays the planned stops' grease-pencil rings (`pencil_rings`; the raid skin): their crisp rings are
+## then not drawn. The city map's raid preview lays no pencil and keeps its crisp rings.
+var pencil_rings_on: bool = false
+## Critic r3 (no geometry over information): the box (layer px) the stop fought's pencil ring must enclose, its slot
+## diamonds on the board in the plan step (no area = none); the ring grows round it, clear of its wax and shadow.
+var ring_clear: Rect2 = Rect2()
+## Critic r4 (judge raid_ig3 fix 3, B5): the plan step names the stop fought and the next stop on their chips
+## ("TARGET A3", "THEN C1"), and lays the round's lane counts at the target board's lane entries: [{at (layer px, the
+## lane's entry cell), out (unit direction away from the board's centre), letter, units: [{k, n}]}] (the intel's own
+## counts, never a forecast); `corp_id` draws the units' icons.
+var name_stops: bool = false
+var lanes: Array[Dictionary] = []
+var corp_id: StringName = &""
 ## Falls-back arrows: [{from: Vector2, to: Vector2, cs}].
 var falls: Array[Dictionary] = []
 ## The corp's ink (a lost site's glow).
@@ -77,20 +99,40 @@ func _draw() -> void:
 			draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(corp_ink, look.stop_glow_alpha))
 		elif bool(s["on"]) and bool(s["hq"]) and String(s["state"]) == RaidStopMarks.CUR:
 			draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(look.stop_inks.get(RaidStopMarks.CUR, Palette.HARM), look.stop_glow_alpha))
+	for pv in previews:
+		_preview(pv)
 	for lg in legs:
-		_leg(lg["pts"], bool(lg["off"]))
+		_leg(lg["pts"], String(lg.get("style", RaidStopMarks.STYLE_OFF if bool(lg["off"]) else RaidStopMarks.STYLE_APPROACH)))
+	_ring_halos()
 	for s in stops:
 		if bool(s["on"]):
 			_ring(s)
-	for s in stops:
-		_label(s)
+	var at: Array[Vector2] = label_centres()
+	for i in stops.size():
+		_label(stops[i], at[i])
+	for ln in lanes:
+		_lane_chip(ln)
+
+
+## Critic r3 (judge raid_ig2: "THEN C1 and END . HQ rings are thin"): a dark drop shadow under each grease-pencil
+## ring, the same hand loop (RING_SEED) wider than the wax by `pencil_ring_halo_px` and moved by its offset, so the
+## rings hold over the busy city.
+func _ring_halos() -> void:
+	for rg in pencil_rings():
+		var pts: PackedVector2Array = Transform2D(0.0, look.pencil_ring_halo_offset) * PackedVector2Array(rg["pts"])
+		if pts.size() > 1:
+			draw_polyline(pts, Color(Palette.INK, look.pencil_ring_halo_alpha),
+				GreasePencilMark.stroke_width(bool(rg["hero"])) + look.pencil_ring_halo_px)
 
 
 func _ring(s: Dictionary) -> void:
 	var st: String = String(s["state"])
 	var ink: Color = look.stop_inks.get(st, Palette.TEXT_HI)
+	# critic r2 raid (B5): a stop still in the corp's plan is ringed in grease pencil (RaidLookSkin lays it, pencil_rings);
+	# its crisp ring is not drawn twice
+	var crisp: bool = not pencil_rings_on or RaidStopMarks.pencil_ink(s) < 0
 	for pp: PackedVector2Array in s["parts"]:
-		if pp.size() > 1:
+		if crisp and pp.size() > 1:
 			draw_polyline(pp, Color(ink, look.stop_halo_alpha), look.stop_halo_px)
 			draw_polyline(pp, ink, look.stop_line_px)
 	var c: Vector2 = s["c"]
@@ -123,17 +165,34 @@ func _badge(c: Vector2) -> void:
 	draw_colored_polygon(heart, Palette.TEXT_HI)
 
 
-func _leg(pts: PackedVector2Array, off: bool) -> void:
-	var ink: Color = look.route_off_ink if off else look.route_dot_ink
+## True when layer point `p` lies in a `keep_out` box (grown by a dot).
+func kept_out(p: Vector2) -> bool:
+	for r in keep_out:
+		if r.grow(look.route_dot_px + 1.5).has_point(p):
+			return true
+	return false
+
+
+func _leg(pts: PackedVector2Array, style: String) -> void:
+	if style != RaidStopMarks.STYLE_APPROACH:
+		# critic r2 raid (B5): a travelled leg dim dashes, a called-off one grey dashes; no head
+		var ink2: Color = look.route_off_ink if style == RaidStopMarks.STYLE_OFF else Color(look.route_dot_ink, look.route_passed_alpha)
+		var dash: Array[PackedVector2Array] = dashes(pts, look.route_dash_px, look.route_gap_px)
+		for d in dash:
+			if board.has_point(d[0]) and not kept_out(d[0]):
+				draw_polyline(d, Color(look.route_dot_edge, ink2.a), look.route_dash_w_px + 2.0)
+				draw_polyline(d, ink2, look.route_dash_w_px)
+		return
+	var ink: Color = look.route_dot_ink
 	var ds: Array[Dictionary] = RaidStopMarks.dots(pts, look.route_step_px)
 	for d in ds:
-		if board.has_point(d["p"]):
+		if board.has_point(d["p"]) and not kept_out(d["p"]):
 			draw_circle(d["p"], look.route_dot_px + 1.5, look.route_dot_edge)
 			draw_circle(d["p"], look.route_dot_px, ink)
 	if ds.size() < 3:
 		return
 	var a: Dictionary = ds[clampi(int(ds.size() * look.route_arrow_at), 0, ds.size() - 1)]
-	if board.has_point(a["p"]):
+	if board.has_point(a["p"]) and not kept_out(a["p"]):
 		var dv: Vector2 = a["d"]
 		var h: float = look.route_arrow_px
 		var tri := PackedVector2Array([a["p"] + dv * h, a["p"] - dv * h * 0.6 + dv.orthogonal() * h * 0.8, a["p"] - dv * h * 0.6 - dv.orthogonal() * h * 0.8])
@@ -141,6 +200,90 @@ func _leg(pts: PackedVector2Array, off: bool) -> void:
 		for e in edge:
 			draw_colored_polygon(e, look.route_dot_edge)
 		draw_colored_polygon(tri, ink)
+
+
+## Polyline `pts` cut into dashes `dash` px long with `gap` px between them (screen px).
+static func dashes(pts: PackedVector2Array, dash: float, gap: float) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	if pts.size() < 2 or dash <= 0.0:
+		return out
+	var on: bool = true
+	var left: float = dash
+	var cur := PackedVector2Array([pts[0]])
+	for i in range(1, pts.size()):
+		var a: Vector2 = pts[i - 1]
+		var b: Vector2 = pts[i]
+		var seg: float = a.distance_to(b)
+		var t: float = 0.0
+		while seg - t > left:
+			t += left
+			var q: Vector2 = a.lerp(b, t / seg)
+			if on:
+				cur.append(q)
+				out.append(cur)
+			cur = PackedVector2Array([q])
+			on = not on
+			left = dash if on else gap
+		left -= seg - t
+		if on:
+			cur.append(b)
+	if on and cur.size() > 1:
+		out.append(cur)
+	return out
+
+
+## A later stop's faint preview: its lot's outline and the slot squares on it (never lit, never counted).
+func _preview(pv: Dictionary) -> void:
+	var lot: PackedVector2Array = pv["lot"]
+	if lot.size() > 2:
+		var loop: PackedVector2Array = lot.duplicate()
+		loop.append(lot[0])
+		draw_polyline(loop, Color(look.stop_inks.get(RaidStopMarks.NEXT, Palette.TEXT_HI), look.preview_lot_alpha), look.preview_line_px)
+	for q: PackedVector2Array in pv["slots"]:
+		var ring: PackedVector2Array = q.duplicate()
+		ring.append(q[0])
+		draw_polyline(ring, Color(BRaidLook.GRID, look.preview_slot_alpha), look.preview_line_px)
+
+
+## Critic r2 raid (B5): the grease-pencil rings RaidLookSkin lays: [{key, c, radii, ink}] for each stop on the board
+## still in the corp's plan (RaidStopMarks.pencil_ink), round its crisp ring's bounds.
+func pencil_rings() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for s in stops:
+		var ink: int = RaidStopMarks.pencil_ink(s)
+		if not pencil_rings_on or ink < 0 or not bool(s["on"]):
+			continue
+		var c: Vector2 = s["c"]
+		var half := Vector2(float(s["r_px"]), float(s["r_px"]))
+		var parts: Array = s["parts"]
+		var bb := Rect2()
+		var any: bool = false
+		for part in parts:
+			for q in part:
+				bb = bb.expand(q) if any else Rect2(q, Vector2.ZERO)
+				any = true
+		if any and bb.size.x > 2.0 and bb.size.y > 2.0:
+			# every part (a dashed ring is many dashes; the TARGET's hairs reach a little out)
+			half = bb.size * 0.5
+			c = bb.get_center()
+		var radii: Vector2 = half * look.pencil_ring_k
+		if String(s["state"]) == RaidStopMarks.CUR and ring_clear.has_area():
+			radii = enclose(c, radii, ring_clear, GreasePencilMark.stroke_width(look.pencil_ring_hero) * 0.5 + look.pencil_ring_halo_px)
+		# critic r4 (judge raid_ig3: "a cleaner ring, not a hand-drawn scribble"): one confident loop, a short tail
+		var pts: PackedVector2Array = PencilShapes.hand_circle(c, radii, RING_SEED, look.pencil_ring_turns, 0.0, look.pencil_ring_tail)
+		out.append({"key": "ring_%s" % String(s["id"]), "c": c, "radii": radii, "ink": ink, "hero": look.pencil_ring_hero, "pts": pts})
+	return out
+
+
+## Critic r3: radii `radii` round `c` grown (same shape) so the ellipse holds every corner of `box` with `pad` px to
+## spare inside its stroke. Pure.
+static func enclose(c: Vector2, radii: Vector2, box: Rect2, pad: float) -> Vector2:
+	var k: float = 1.0
+	var r := Vector2(maxf(radii.x - pad, 1.0), maxf(radii.y - pad, 1.0))
+	for q in [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]:
+		var d: Vector2 = (Vector2(q) - c) / r
+		k = maxf(k, d.length())
+	return radii if k <= 1.0 else r * k + Vector2(pad, pad)
 
 
 ## The falls-back arrow of `falls` entry `f` (layer px, in writing order): the shaft from the fallen stop to our HQ,
@@ -180,14 +323,142 @@ func pencil_words() -> Array[Dictionary]:
 	return out
 
 
-func _label(s: Dictionary) -> void:
+## The size of stop `s`'s label chip (its word at the chip px plus padding).
+func label_size(s: Dictionary) -> Vector2:
+	var word: String = label_word(s)
+	var f: Font = Palette.display()
+	return Vector2(f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.stop_chip_px).x, f.get_ascent(look.stop_chip_px)) + look.stop_chip_pad * 2.0
+
+
+## Critic r1 (raid_08 / raid_10): every stop's chip centre, laid in route order so no chip overlaps an earlier one or
+## an earlier stop's mark (its ring, and the site sticker the moments put on it: `stop_mark_keep` round its anchor) or a
+## wax word of the layer's.
+## A chip that would overlap moves to the first clear spot of a fixed list: sideways by `stop_chip_gap` steps (right,
+## then left, `stop_chip_nudge_steps` each), then under its ring; every spot kept inside the board (the free window).
+## No clear spot: it keeps its place.
+func label_centres() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var taken: Array[Rect2] = chip_avoid.duplicate()
+	# the wax words laid beside the stops ("retake: tier easier", "<CS> falls back") are kept clear too
+	for w in pencil_words():
+		var ws: Vector2 = PencilSet.word_size(String(w["text"]), look.map_pencil_px)
+		taken.append(Rect2(Vector2(w["c"]) - ws * 0.5, ws))
+	# critic r3: the stop fought's slot diamonds and the ring grown round them are kept clear (its chip goes beside or
+	# above the ring)
+	var ring_box: Rect2 = _cur_ring_box()
+	if ring_box.has_area():
+		taken.append(ring_box)
+	for ln in lanes:
+		taken.append(lane_chip_rect(ln).grow(look.stop_chip_gap * 0.5))
+	for s in stops:
+		var sz: Vector2 = label_size(s)
+		var base: Vector2 = label_centre(s, sz)
+		var pick: Vector2 = base
+		if bool(s["on"]):
+			var at: Vector2 = s["anchor"]
+			var cands: Array[Vector2] = [base]
+			if ring_box.has_area() and String(s["state"]) == RaidStopMarks.CUR:
+				cands.append(Vector2(ring_box.end.x + look.stop_chip_gap + sz.x * 0.5, ring_box.get_center().y))
+				cands.append(Vector2(ring_box.get_center().x, ring_box.position.y - look.stop_chip_gap - sz.y * 0.5))
+				cands.append(Vector2(ring_box.position.x - look.stop_chip_gap - sz.x * 0.5, ring_box.get_center().y))
+			for k in range(1, look.stop_chip_nudge_steps + 1):
+				var dx: float = (sz.x + look.stop_chip_gap) * 0.5 * float(k)
+				cands.append(base + Vector2(dx, 0.0))
+				cands.append(base - Vector2(dx, 0.0))
+			cands.append(at + Vector2(0.0, float(s["r_px"]) + look.stop_chip_lift + sz.y * 0.5))
+			var g: Rect2 = board.grow_individual(-sz.x * 0.5, -sz.y * 0.5, -sz.x * 0.5, -sz.y * 0.5)
+			for c in cands:
+				var q := Vector2(clampf(c.x, g.position.x, maxf(g.position.x, g.end.x)), clampf(c.y, g.position.y, maxf(g.position.y, g.end.y)))
+				if not _hits(Rect2(q - sz * 0.5, sz).grow(look.stop_chip_gap * 0.5), taken):
+					pick = q
+					break
+			taken.append(Rect2(at - look.stop_mark_keep, look.stop_mark_keep * 2.0))
+		# critic r1 (reward_13 FIELD SUPPLY): every chip ends inside the board (the free window), its fallback place too
+		var gb: Rect2 = board.grow_individual(-sz.x * 0.5, -sz.y * 0.5, -sz.x * 0.5, -sz.y * 0.5)
+		pick = Vector2(clampf(pick.x, gb.position.x, maxf(gb.position.x, gb.end.x)), clampf(pick.y, gb.position.y, maxf(gb.position.y, gb.end.y)))
+		taken.append(Rect2(pick - sz * 0.5, sz).grow(look.stop_chip_gap * 0.5))
+		out.append(pick)
+	return out
+
+
+## Critic r3: the box of the stop fought's pencil ring when it is grown round its slot diamonds (`ring_clear`), its wax
+## and shadow included; no area otherwise.
+func _cur_ring_box() -> Rect2:
+	if not ring_clear.has_area():
+		return Rect2()
+	for s in stops:
+		if String(s["state"]) != RaidStopMarks.CUR:
+			continue
+		for rg in pencil_rings():
+			if String(rg["key"]) == "ring_%s" % String(s["id"]):
+				var r: Vector2 = rg["radii"]
+				return Rect2(Vector2(rg["c"]) - r, r * 2.0).grow(GreasePencilMark.stroke_width(bool(rg["hero"])) * 0.5 + look.pencil_ring_halo_px)
+	return Rect2()
+
+
+## Critic r4: lane chip `ln`'s rect (layer px): the letter then one icon and "xN" per unit kind, its near edge
+## `lane_chip_out_px` out from the lane's entry along `out`.
+func lane_chip_rect(ln: Dictionary) -> Rect2:
+	var sz: Vector2 = lane_chip_size(ln)
+	var out: Vector2 = ln["out"]
+	var c: Vector2 = Vector2(ln["at"]) + out * (look.lane_chip_out_px + (absf(out.x) * sz.x + absf(out.y) * sz.y) * 0.5)
+	return Rect2(c - sz * 0.5, sz)
+
+
+## The size of lane chip `ln` (its letter, then per unit kind an icon and "xN", padded).
+func lane_chip_size(ln: Dictionary) -> Vector2:
+	var f: Font = Palette.display()
+	var px: int = look.lane_chip_px
+	var w: float = f.get_string_size(String(ln["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	for u in ln["units"]:
+		w += look.lane_chip_gap + look.lane_chip_icon_r * 2.0 + f.get_string_size("x%d" % int(u["n"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	return Vector2(w, maxf(f.get_ascent(px), look.lane_chip_icon_r * 2.0)) + look.lane_chip_pad * 2.0
+
+
+func _lane_chip(ln: Dictionary) -> void:
+	var r: Rect2 = lane_chip_rect(ln)
+	var f: Font = Palette.display()
+	var px: int = look.lane_chip_px
+	draw_rect(r.grow(1.5), look.lane_chip_edge)
+	draw_rect(r, look.lane_chip_fill)
+	var base: float = r.get_center().y + f.get_ascent(px) * 0.5 - f.get_descent(px) * 0.5
+	var x: float = r.position.x + look.lane_chip_pad.x
+	draw_string(f, Vector2(x, base), String(ln["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.lane_chip_letter)
+	x += f.get_string_size(String(ln["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	for u in ln["units"]:
+		x += look.lane_chip_gap
+		RaidVehicle.draw(self, Vector2(x + look.lane_chip_icon_r, r.get_center().y), look.lane_chip_icon_r,
+			RaidLookMarks.unit_type(look, String(u["k"])), corp_id)
+		x += look.lane_chip_icon_r * 2.0
+		var t: String = "x%d" % int(u["n"])
+		draw_string(f, Vector2(x, base), t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.lane_chip_ink)
+		x += f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+
+
+static func _hits(r: Rect2, taken: Array[Rect2]) -> bool:
+	for t in taken:
+		if r.intersects(t):
+			return true
+	return false
+
+
+## Stop `s`'s chip word: its role or state word; in the plan step (`name_stops`) the stop fought and the stops still
+## to come (not our HQ) carry their site id after it, as B5's "TARGET A3" / "THEN C1".
+func label_word(s: Dictionary) -> String:
 	var id: String = RaidStopMarks.label(s)
 	var word: String = tr(String(WORDS.get(id, id.to_upper())))
+	if name_stops and not bool(s["hq"]) and String(s["state"]) in [RaidStopMarks.CUR, RaidStopMarks.NEXT]:
+		word += " " + String(s["id"])
+	return word
+
+
+func _label(s: Dictionary, top: Vector2) -> void:
+	var id: String = RaidStopMarks.label(s)
+	var word: String = label_word(s)
 	var f: Font = Palette.display()
 	var px: int = look.stop_chip_px
 	var tw: float = f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	var sz := Vector2(tw, f.get_ascent(px)) + look.stop_chip_pad * 2.0
-	var top: Vector2 = label_centre(s, sz)
+	var sz: Vector2 = label_size(s)
 	var on: bool = bool(s["on"])
 	var stamped: bool = id == RaidStopMarks.FELL or id == RaidStopMarks.HELD
 	var k: float = (1.0 + (1.0 - land) * 0.6) if stamped else 1.0
@@ -212,6 +483,8 @@ func label_centre(s: Dictionary, sz: Vector2) -> Vector2:
 	var lift: float = float(s["r_px"]) + look.stop_chip_lift + sz.y * 0.5
 	if bool(s["on"]):
 		var over: Vector2 = at - Vector2(0.0, lift)
+		# SC4c: never down into the bottom strip (the chip lifts to stay `stop_label_bottom_clear` over the window's foot)
+		over.y = minf(over.y, board.end.y - look.stop_label_bottom_clear - sz.y * 0.5)
 		if over.y - sz.y * 0.5 >= board.position.y + look.stop_label_top_clear:
 			return over
 		return at + Vector2(float(s["r_px"]) + look.stop_chip_lift + sz.x * 0.5, 0.0)  # beside the ring, clear of the banner

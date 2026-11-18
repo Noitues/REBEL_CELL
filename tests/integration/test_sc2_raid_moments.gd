@@ -185,6 +185,10 @@ func test_e_the_hq_stop() -> void:
 	var want: String = tr("HQ -%d") % int(b["hq_minus"]) if int(b["reach_hq"]) > 0 else tr("HQ safe")
 	assert_eq(_words(_node("HqForecast")), want, "the rules' HQ forecast")
 	assert_eq(int(v.moments.data["hq_minus"]), int(b["hq_minus"]) if int(b["reach_hq"]) > 0 else 0, "the tape strikes what the forecast takes")
+	# SC5f: the raid outcome forecast is dev-only: with the dev strip off the player's HQ tape strikes nothing in the plan step
+	v.dev = false
+	assert_eq(int(v.moments_data()["hq_minus"]), 0, "dev strip off: no hq_minus reaches the player's HQ tape")
+	v.dev = true
 	assert_true(_press("Primary"), "SEND IT")
 	v = _v()
 	if v.step() == BRaidView.STEP_PLAYBACK:
@@ -192,8 +196,12 @@ func test_e_the_hq_stop() -> void:
 		var leaked: int = 0
 		for p in game.gs.c.rev.get("paths", []):
 			leaked += int(p.get("leaked", 0))
+		# critic r1 (raid 2): up to HQ_IN_TILES "-1" tiles, the rest rolled into one "HQ -n" sticker
 		var box: Node = _node("HqIn")
-		assert_eq(box.get_child_count() if box != null else 0, leaked, "one -1 per unit in")
+		var tiles: int = mini(leaked, BRaidMoments.HQ_IN_TILES) + (1 if leaked > BRaidMoments.HQ_IN_TILES else 0)
+		assert_eq(box.get_child_count() if box != null else 0, tiles, "a -1 per unit in, capped, the rest as HQ -n")
+		if leaked > BRaidMoments.HQ_IN_TILES:
+			assert_eq(_words(box.get_node("HqInSum")), tr("HQ -%d") % leaked, "the roll-up names every unit in")
 
 
 func test_f_result_lost_and_held() -> void:
@@ -222,19 +230,10 @@ func test_f_result_lost_and_held() -> void:
 ## content's height, and the host's status line is not drawn twice beside the raid's own bar (item 5).
 func test_g_review_panels_are_compact() -> void:
 	var v: BRaidView = _open(LOST_FILE, AT_REVIEW)
-	var crew: Node = _node("CrewPanel")
-	assert_not_null(crew, "the roster")
-	var off_entries: int = 0
-	var seen: Dictionary = {}
-	for pc in v.model.pieces():
-		var entry: int = -1 if String(pc["kind"]) == BRaidPlaceModel.DEVICE else int(pc["owner"])
-		if int(pc["at"]) < 0 and not seen.has(entry):
-			seen[entry] = true
-			off_entries += 1
-	var chips: Array = []
-	_collect(crew, "NotPlaced", chips)
-	assert_eq(chips.size(), off_entries, "one amber chip per roster entry with pieces off the board")
-	assert_gt(chips.size(), 0, "the review has pieces to place")
+	assert_not_null(_node("CrewPanel"), "the crew seam")
+	assert_not_null(_node(BRaidRoster.NODE_NAME), "the roster of polaroids")
+	assert_not_null(_node(BRaidCorpCard.NODE_NAME), "the corp card")
+	assert_null(_node("ItemTray"), "the briefing has no shelf")
 	var slots: Array = game.gs.c.rctx["slots"]
 	assert_not_null(_node("SlotCard_%s" % String((slots[0] as Dictionary)["id"])), "a card per slot")
 	for o in game.gs.c.crew:
@@ -270,6 +269,39 @@ func test_i_plan_cards() -> void:
 		if String((b as Button).get_meta("move", "")).begins_with("train:"):
 			trains += 1
 	assert_gt(trains, 0, "TRAIN is a card")
+
+
+## SC5c (B5 hybrid): credits show once while planning ("N cr left" in the shelf header, no top chip), every offer stays a tile
+## (a refused one dimmed, never hidden), the corp card says ROUND r / R and INTERCEPTED, and Z is the undo key.
+func test_j_shelf_and_card() -> void:
+	var v: BRaidView = _open(LOST_FILE, AT_PLAN)
+	var s: BRaidState = game.gs.c.rs
+	assert_null(_node("CreditsChip"), "no second credits chip")
+	var off: int = 0
+	for pc in v.model.pieces():
+		if int(pc["at"]) < 0:
+			off += 1
+	var tray: Node = _node("ItemTray")
+	assert_not_null(tray, "the shelf's NOT PLACED tray")
+	var tiles: Array = []
+	_collect(tray, "Hold_", tiles)
+	assert_eq(tiles.size(), off, "one tile per piece off the board")
+	assert_eq(_words(_node("CreditsLeft")), tr("%d cr left") % int(s.d.get("credits", 0)), "the shelf's credits are the raid's")
+	for i in (s.d.get("shop", []) as Array).size():
+		if s.d["shop"][i] != null:
+			assert_true(v.buttons.has("buy:%d" % i), "offer %d is a tile, affordable or not" % i)
+	var card: BRaidCorpCard = _node(BRaidCorpCard.NODE_NAME) as BRaidCorpCard
+	assert_not_null(card)
+	assert_eq(card.rounds, (s.d.get("waves", []) as Array).size(), "ROUND r / R: R is the raid's rounds")
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_Z
+	ev.pressed = true
+	var undo: Button = v.buttons.get("undo")
+	assert_not_null(undo, "UNDO is a control")
+	var n0: int = game.gs.inputs.size()
+	if not undo.disabled:
+		v._unhandled_key_input(ev)
+		assert_eq(game.gs.inputs.size(), n0 + 1, "Z is one undo")
 
 
 func _collect(n: Node, nm: String, out: Array) -> void:

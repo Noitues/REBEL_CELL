@@ -1,0 +1,107 @@
+// Critic r1 city / C3 "Beacon city" (D:/rc_tmp/critic/alts/city/alt_C3.png): the map's off-graph grade-down and the
+// clusters' local light, on the city's picture (BMapView's CityBackdropPicture). A soft blob round every site, our HQ
+// and the called raid's stops (`spots`, UV) keeps the city lit and lifts it a little; outside the blobs the city is
+// desaturated, darkened and washed cool, so the graph reads first. Every site stays inside a blob, so no raid entry
+// site is ever graded away. Values come from BMapLook GRADE_*. Still: no clock (rc_common keeps the shared
+// reduce-effects global every shader declares).
+shader_type canvas_item;
+#include "res://shaders/lib/rc_common.gdshaderinc"
+
+const int MAX_SPOTS = 64;
+uniform vec2 spots[64];
+uniform int spot_count = 0;
+// The picture's size (px), the blob's lit radius (px) and its falloff (px).
+uniform vec2 px_size = vec2(1280.0, 720.0);
+uniform float spot_r = 110.0;
+uniform float spot_soft = 120.0;
+// Off the graph: value and saturation multipliers, the cool wash and its share.
+uniform float off_value : hint_range(0.0, 1.0) = 0.5;
+uniform float off_sat : hint_range(0.0, 1.0) = 0.3;
+uniform vec4 off_wash : source_color = vec4(0.07, 0.09, 0.16, 1.0);
+uniform float off_wash_k : hint_range(0.0, 1.0) = 0.3;
+// On the graph: the local light's lift.
+uniform float on_lift : hint_range(0.0, 1.0) = 0.15;
+// Critic r2 raid (B3's grade): contrast round mid grey and a gamma that deepens the darks so lit windows pop, on the
+// whole picture before the spots (1.0 / 1.0 = untouched, the city map's default).
+uniform float contrast = 1.0;
+uniform float gamma = 1.0;
+// Critic r3 raid (judge raid_ig2, B5's lit city): an exposure before the gamma (1.0 = untouched), a warm light pool at
+// the stop being fought (`focus`, UV) and cool pools at the later stops (`pools`, UV), added as light: the tint times
+// `k`, times (`light_base` + the surface's value) so it lights the blocks rather than fogging them. k 0 = no pool (the
+// city map's default).
+uniform float exposure = 1.0;
+uniform vec2 focus = vec2(-10.0, -10.0);
+uniform float focus_r = 80.0;
+uniform float focus_soft = 200.0;
+uniform vec4 focus_tint : source_color = vec4(1.0, 0.69, 0.0, 1.0);
+uniform float focus_k = 0.0;
+const int MAX_POOLS = 8;
+uniform vec2 pools[8];
+uniform int pool_count = 0;
+uniform float pool_r = 40.0;
+uniform float pool_soft = 180.0;
+uniform vec4 pool_tint : source_color = vec4(0.36, 0.88, 1.0, 1.0);
+uniform float pool_k = 0.0;
+uniform float light_base = 0.15;
+// Critic r4 raid (judge raid_ig3 fix 2: "pull value and saturation out of the city outside the route corridor"): the
+// route still to come as a polyline (`route`, UV, `route_count` points): the city within `corridor_r` px of it (falloff
+// `corridor_soft`) keeps the lit grade like a spot, a soft `glow_tint` glow lies under it (radius, falloff, k), and a
+// vignette (`vignette_k` at the corners, from `vignette_r` to 1.0 of the half diagonal) calms the edges. Counts and k 0 =
+// none (the city map's default).
+const int MAX_ROUTE = 64;
+uniform vec2 route[64];
+uniform int route_count = 0;
+uniform float corridor_r = 40.0;
+uniform float corridor_soft = 120.0;
+uniform vec4 glow_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+uniform float glow_r = 6.0;
+uniform float glow_soft = 40.0;
+uniform float glow_k = 0.0;
+uniform float vignette_k = 0.0;
+uniform float vignette_r = 0.55;
+
+void fragment() {
+	vec4 c = texture(TEXTURE, UV) * COLOR;
+	c.rgb = clamp((pow(c.rgb * exposure, vec3(gamma)) - 0.5) * contrast + 0.5, 0.0, 1.0);
+	vec2 p = UV * px_size;
+	float m = 0.0;
+	for (int i = 0; i < MAX_SPOTS; i++) {
+		if (i >= spot_count) {
+			break;
+		}
+		float d = distance(p, spots[i] * px_size);
+		m = max(m, 1.0 - smoothstep(spot_r, spot_r + spot_soft, d));
+	}
+	float dr = 1.0e6;
+	for (int i = 1; i < MAX_ROUTE; i++) {
+		if (i >= route_count) {
+			break;
+		}
+		vec2 a = route[i - 1] * px_size;
+		vec2 b = route[i] * px_size;
+		vec2 ab = b - a;
+		float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
+		dr = min(dr, distance(p, a + ab * t));
+	}
+	m = max(m, 1.0 - smoothstep(corridor_r, corridor_r + corridor_soft, dr));
+	float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+	vec3 off = mix(vec3(l), c.rgb, off_sat) * off_value;
+	off = mix(off, off_wash.rgb, off_wash_k);
+	vec3 on = c.rgb * (1.0 + on_lift);
+	vec3 o = mix(off, on, m);
+	float lit = light_base + l;
+	float mf = 1.0 - smoothstep(focus_r, focus_r + focus_soft, distance(p, focus * px_size));
+	o += focus_tint.rgb * focus_k * mf * lit;
+	float mp = 0.0;
+	for (int i = 0; i < MAX_POOLS; i++) {
+		if (i >= pool_count) {
+			break;
+		}
+		mp = max(mp, 1.0 - smoothstep(pool_r, pool_r + pool_soft, distance(p, pools[i] * px_size)));
+	}
+	o += pool_tint.rgb * pool_k * mp * lit;
+	o += glow_tint.rgb * glow_k * (1.0 - smoothstep(glow_r, glow_r + glow_soft, dr));
+	float vd = length((UV - vec2(0.5)) * 2.0) / sqrt(2.0);
+	o *= 1.0 - vignette_k * smoothstep(vignette_r, 1.0, vd);
+	COLOR = vec4(o, c.a);
+}

@@ -14202,3 +14202,10 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
   `CityA2Terrain`'s hills (`exp`) and mountains (`pow`). The terrain cache is not cleared between rebuilds, so it did not
   show here, but a terrain built on a worker can differ in the same way. Switching them to DetMath is a one-line change
   each.
+
+## RR1: every raid stop's grid is built at raid start (designer ruling 2026-11-17)
+- Ruling (verbatim): "Yes build right away. If we built later then one extra card play would mean a completely different raid." Every stop's grid (slots, layout) for the whole route is generated when the raid starts and never changes with later player actions.
+- Built: `BCampaignRaid.begin_raid` now builds the layout spec of every stop in one pass, in stop order (`_fix_stop_gspecs`), each as the stop will find the campaign (the stops before it fallen, their sites taken), kept in `BCampaignRaid._stop_gspecs` (not in `rctx`, which stays the page's own keys). `_set_route` reads the fixed spec when the raid reaches a stop. Read-only accessor `BCampaignRaid.stop_grid(stop_i) -> RaidGrid` for the view / art (null outside the route).
+- No RNG stream is drawn: the grid is a pure function of the raid seed (`raid_seed`, campaign seed + raid number) and the city / street data; the old risk was the campaign state read at the later stop (site states, claims), not a draw. Fixing at start removes it. Rule 2 is untouched.
+- Save: a save replays its inputs from the seed, so a mid-raid save regenerates the same fixed grids on load (tested); the format stays 6; a save from before this change replays under the new rule (the digest check refuses a real drift).
+- Deviates from prototype parity (G2): the page builds a later stop's grid when the raid reaches it. The golden replays still match; no fixture was changed.
