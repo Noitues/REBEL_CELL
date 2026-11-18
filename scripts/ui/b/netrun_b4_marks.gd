@@ -158,6 +158,7 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 	var opens: Dictionary = eo.get("open", {})
 	var quads: Dictionary = eo.get("quad", {})
 	var rooms: Array[Dictionary] = []
+	var cut_quads: Array = []
 	var ids: Array = rects.keys()
 	IdSort.sort_ids(ids)
 	var vault_id := -1
@@ -174,6 +175,8 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 			continue
 		var st0: StringName = state_of(s, int(id), reach, hover)
 		if en and st0 == NetrunStreetInk.STATE_CUT:
+			if quads.has(id):
+				cut_quads.append(quads[id])  # E6: its outline crossed out (frame_of)
 			continue  # E: a cut-off room is shut (its shutter in the street), no pin
 		rooms.append({"id": int(id), "rect": r, "state": st0, "kind": n.type,
 			"layer": BStreetStage.layer_of(s, int(id)), "vault": int(id) == vault_id})
@@ -235,6 +238,11 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 	if en:
 		out["e"] = true
 		out["nums"] = reserved.get("nums", [])
+		out["cut_quads"] = cut_quads
+		var edge_rects: Dictionary = {}
+		for id in ids:
+			edge_rects[id] = opens.get(id, rects[id])
+		out["edges"] = edge_pointers(cfg, s, edge_rects, bounds, hover)  # E6: the options the frame leaves out
 	if vault_id >= 0 and at.has(vault_id):
 		out["vault"] = rects[vault_id]
 		out["vault_at"] = at[vault_id]
@@ -299,6 +307,44 @@ static func pick_numbers(s: StreetState) -> Dictionary:
 	for i in nx.size():
 		out[(nx[i] as StreetNodeState).id] = i + 1
 	return out
+
+
+## Netrun E6 (fit by room size): the edge pointers of the next rooms the frame leaves out: for each next room (pick_numbers order)
+## whose screen rect `rects[id]` is not inside `bounds`, a pen arrow at `bounds` shrunk by zr_e_edge_inset_px, at the point
+## nearest the room, pointing at it: [{id, n (its number), at, dir (unit), state}]. A room with no rect (behind the eye) gets
+## none; nothing when `bounds` has no area. Pure.
+static func edge_pointers(cfg: CityConfig, s: StreetState, rects: Dictionary, bounds: Rect2, hover: int = -1) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not bounds.has_area():
+		return out
+	var nums: Dictionary = pick_numbers(s)
+	var ids: Array = nums.keys()
+	ids.sort_custom(func(a: int, b: int) -> bool: return int(nums[a]) < int(nums[b]))
+	var inner: Rect2 = bounds.grow(-cfg.zr_e_edge_inset_px)
+	for id in ids:
+		var r: Rect2 = rects.get(id, Rect2())
+		if not r.has_area() or bounds.encloses(r):
+			continue
+		var c: Vector2 = r.get_center()
+		var at := Vector2(clampf(c.x, inner.position.x, inner.end.x), clampf(c.y, inner.position.y, inner.end.y))
+		var d: Vector2 = c - at
+		if d.length() < 0.5:
+			d = Vector2(0.0, 1.0) if r.end.y > bounds.end.y else (Vector2(1.0, 0.0) if r.end.x > bounds.end.x else Vector2(-1.0, 0.0))
+		out.append({"id": int(id), "n": int(nums[id]), "at": at, "dir": d.normalized(),
+			"state": NetrunStreetInk.STATE_HOVERED if int(id) == hover else NetrunStreetInk.STATE_NEXT})
+	return out
+
+
+## Netrun E6 (A-186 7): the outline of a room in state `st` as drawn round its projected opening: {col, w (px), x (true: the
+## cut-off cross)}. Walked lime, next orange, hovered pink, ahead the white dashes' ink at zr_e_frame_ahead_a, cut off the dim
+## grey with an X. Pure.
+static func frame_of(cfg: CityConfig, st: StringName) -> Dictionary:
+	var col: Color = NetrunStreetInk.color_of(st)
+	if st == NetrunStreetInk.STATE_AHEAD:
+		col = Color(col, cfg.zr_e_frame_ahead_a)
+	elif st == NetrunStreetInk.STATE_CUT:
+		col = Color(NetrunStreetInk.CUT_HATCH, cfg.zr_e_frame_cut_a)
+	return {"col": col, "w": cfg.zr_e_frame_w_px, "x": st == NetrunStreetInk.STATE_CUT}
 
 
 ## Netrun E: the pin size px in opening `r` (state `st`): zr_e_pin_k of its height, clamped to [zr_e_pin_px.x, .y] (`close`:
@@ -672,19 +718,21 @@ func _draw() -> void:
 		else:
 			draw_polyline(pts, shadow, w + cfg.zr_b4_shadow_px, true)
 			draw_polyline(pts, col, w, true)
-	# frames: orange round a next room; the hovered one the key's swatch, a plain pink outline
+	# frames: orange round a next room; the hovered one the key's swatch, a plain pink outline. E6 (A-186 7): every room's
+	# projected opening in its state colour (frame_of), the cut-off ones crossed out
+	if bool(data.get("e", false)):
+		for rm: Dictionary in data.get("rooms", []):
+			if rm.has("quad"):
+				_quad_frame(cfg, rm["quad"], frame_of(cfg, rm["state"]), shadow)
+		for cq in data.get("cut_quads", []):
+			_quad_frame(cfg, cq, frame_of(cfg, NetrunStreetInk.STATE_CUT), shadow)
 	for rm: Dictionary in data.get("rooms", []):
 		var st: StringName = rm["state"]
 		var r: Rect2 = rm["rect"]
+		if rm.has("quad") and bool(data.get("e", false)):
+			continue
 		if st == NetrunStreetInk.STATE_NEXT or st == NetrunStreetInk.STATE_HOVERED:
 			var w: float = cfg.zr_b4_ring_w_px.x * 0.75
-			if rm.has("quad"):
-				# A-186 (6): the outline is the opening as the camera sees it
-				var q: PackedVector2Array = (rm["quad"] as PackedVector2Array).duplicate()
-				q.append(q[0])
-				draw_polyline(q, shadow, w + cfg.zr_b4_shadow_px, true)
-				draw_polyline(q, NetrunStreetInk.color_of(st), w, true)
-				continue
 			draw_rect(r, shadow, false, w + cfg.zr_b4_shadow_px)
 			draw_rect(r, NetrunStreetInk.color_of(st), false, w)
 	for rm: Dictionary in data.get("rooms", []):
@@ -700,6 +748,30 @@ func _draw() -> void:
 		var ww: float = numf.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs).x
 		draw_string(numf, Vector2(nr.get_center().x - ww * 0.5, nr.get_center().y + nfs * 0.35), word, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			nfs, shadow)
+	# E6: the next rooms the frame leaves out: a pen arrow at the frame edge pointing at the room, its number beside it
+	for eg: Dictionary in data.get("edges", []):
+		var ea: Vector2 = eg["at"]
+		var ed: Vector2 = eg["dir"]
+		var ecol: Color = NetrunStreetInk.color_of(StringName(eg["state"]))
+		var tip: Vector2 = ea + ed * cfg.zr_e_edge_arrow_px.x * 0.5
+		var tail: Vector2 = ea - ed * cfg.zr_e_edge_arrow_px.x * 0.5
+		var hd: float = cfg.zr_e_edge_arrow_px.y
+		var head := PackedVector2Array([tip - ed.rotated(0.5) * hd, tip, tip - ed.rotated(-0.5) * hd])
+		for pass_i in 2:
+			var pc: Color = shadow if pass_i == 0 else ecol
+			var pw: float = cfg.zr_e_frame_w_px + (cfg.zr_b4_shadow_px if pass_i == 0 else 0.0)
+			draw_line(tail, tip, pc, pw, true)
+			draw_polyline(head, pc, pw, true)
+		var nsz := Vector2(cfg.zr_e_num_px.x, cfg.zr_e_num_px.x)
+		var nr2 := Rect2(tail - ed * nsz.x * 0.75 - nsz * 0.5, nsz)
+		draw_rect(nr2.grow(cfg.zr_b4_shadow_px * 0.5), shadow)
+		draw_rect(nr2, ecol)
+		var ew: String = str(int(eg["n"]))
+		var eww: float = numf.get_string_size(ew, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs).x
+		draw_string(numf, Vector2(nr2.get_center().x - eww * 0.5, nr2.get_center().y + nfs * 0.35), ew, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			nfs, shadow)
+
+
 	# the type tags under the next and hovered stickers, in the state's colour
 	var mono_tag: Font = Palette.mono()
 	var tfs: int = roundi(cfg.zr_b4_tag_px.x)
@@ -889,3 +961,18 @@ func _label(font: Font, fs: int, word: String, at: Vector2, col: Color, stroke: 
 	draw_string_outline(font, p, word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, stroke if stroke > 0 else LABEL_STROKE,
 		NetrunStreetInk.STROKE_SHADOW)
 	draw_string(font, p, word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+
+
+## E6: a projected opening `q` (4 points) outlined in `fr` (frame_of: col, w, x) over a dark under-stroke; x: crossed out.
+func _quad_frame(cfg: CityConfig, q: PackedVector2Array, fr: Dictionary, shadow: Color) -> void:
+	if q.size() != 4:
+		return
+	var loop: PackedVector2Array = q.duplicate()
+	loop.append(q[0])
+	var w: float = float(fr["w"])
+	var col: Color = fr["col"]
+	draw_polyline(loop, Color(shadow, shadow.a * col.a), w + cfg.zr_b4_shadow_px, true)
+	draw_polyline(loop, col, w, true)
+	if bool(fr["x"]):
+		draw_line(q[0], q[2], col, w, true)
+		draw_line(q[1], q[3], col, w, true)

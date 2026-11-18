@@ -1,9 +1,9 @@
 class_name BStreetHud
 extends Control
-## SC5a (art's netrun street look B4): the HUD of the netrun street over the city: the header strip (top left), the one glass
-## column on the right (the hover card, its last line the final target), the controls (bottom right: GO and GRID VIEW) and the
-## collapsible minimap with the route-state legend strip (bottom left). Words and numbers come from BStreetInfo (session and
-## levers), colors from BStreetLook.
+## SC5a (art's netrun street look B4): the HUD of the netrun street over the city, under the one HudBar (E6: no header strip
+## of its own): the one glass column on the right (the hover card, its last line the final target), the controls (bottom
+## right: GO and GRID VIEW) and the collapsible minimap with the route-state legend strip (bottom left). Words and numbers
+## come from BStreetInfo (session and levers), colors from BStreetLook.
 ## Signal Up: the two keys emit `go_pressed` / `grid_pressed`, the minimap fold emits `mini_toggled`; the view decides.
 ## Every piece is its own node (separate and movable); the root ignores the mouse, only the buttons take it.
 
@@ -30,7 +30,6 @@ var mini_rtl: bool = false
 ## Maps a street node to its kind color (the view's `_kind_col`).
 var kind_color: Callable = Callable()
 
-var _header: Control = null
 var _column: VBoxContainer = null
 var _card: Control = null
 var _controls: Control = null
@@ -55,7 +54,6 @@ func build(p_gs: BCampaignSession, vs: Vector2) -> void:
 	gs = p_gs
 	for ch in get_children():
 		BView.bury(ch)
-	_header = null
 	_column = null
 	_card = null
 	_controls = null
@@ -63,7 +61,6 @@ func build(p_gs: BCampaignSession, vs: Vector2) -> void:
 	_mini_web = null
 	if gs == null or gs.c.street == null:
 		return
-	_build_header(vs)
 	_build_column(vs)
 	_build_controls(vs)
 	_build_mini(vs)
@@ -100,30 +97,7 @@ func set_enabled(on: bool) -> void:
 
 
 # ---------------------------------------------------------------- header
-
-func _build_header(vs: Vector2) -> void:
-	var s: StreetState = gs.c.street
-	var p := PanelContainer.new()
-	p.name = "Header"
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_theme_stylebox_override("panel", BStreetLook.panel(BHqLook.cyan()))
-	p.position = Vector2(BStreetLook.MARGIN, BStreetLook.MARGIN)
-	p.custom_minimum_size = Vector2(vs.x * 0.6, BStreetLook.HEADER_H)
-	var box := VBoxContainer.new()
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override("separation", 0)
-	p.add_child(box)
-	var line := HBoxContainer.new()
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.add_theme_constant_override("separation", UiTheme.SP_M)
-	box.add_child(line)
-	var disp: Font = Palette.display()
-	var mono: Font = Palette.body()
-	# HUD1: run health and unbanked credits are the HUD bar's; the header keeps the street's name and orientation.
-	line.add_child(BHqLook.text(s.name, disp, UiTheme.font_px(UiTheme.LABEL), INK))
-	box.add_child(BHqLook.text(BStreetInfo.orient(s), mono, UiTheme.font_px(UiTheme.BODY), BHqLook.cyan()))
-	add_child(p)
-	_header = p
+# E6 (HUD1): no header strip of the street's own: the one HudBar over every screen carries the run's facts.
 
 
 # ---------------------------------------------------------------- the column: the hover card (E5: the final target is its last line)
@@ -199,6 +173,9 @@ func _make_card() -> Control:
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		pic.custom_minimum_size = Vector2(0.0, BStreetLook.PICTURE_H)
+		# E6: art's dresser may tint the still (room_picture_material: the room's kind colour, never the still's own red)
+		if picture_source.has_method("room_picture_material"):
+			pic.material = picture_source.call("room_picture_material", n.id) as Material
 		v.add_child(pic)
 	v.add_child(BHqLook.text(String(info["title"]), disp, UiTheme.font_px(UiTheme.HEADING), INK))
 	# E5 (A-186, no L numbers and no room ids on screen): the subtitle is the room's place alone (BStreetInfo's "sub" keeps

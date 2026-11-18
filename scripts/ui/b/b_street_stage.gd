@@ -598,6 +598,65 @@ static func e_fit(cfg: CityConfig, cam0: CityIsoCamera, subject: Array, safe: Re
 	return c
 
 
+## Art lane A (netrun E6: fit by room size, not by the option set): `cam0` (e_cam: yaw and lens kept) sized from the anchor
+## room `anchor` (a placed record with a box: the current room): the frame width at the room's front face is its width over
+## zr_e_close_room_frac (close) / zr_e_over_room_frac (overview), so the room spans that share of the view width.
+## Close: the aim is the room's front face at its mid-height and the eye stands zr_e_close_eye_storeys storeys above its
+## grade `grade_y` (the run's; NAN: the room's floor), zr_floor_bu a storey (the pitch follows, clamped to
+## zr_e_close_pitch_clamp); the room is centred across fit_inner(safe) by a level slide
+## (no slide up). Overview: the pitch kept, the rooms `across` (the span's frontage rooms) centred across fit_inner(safe) and
+## the frontage foot `base` at zr_e_base_y_k down the view. Nothing else is kept in frame (off-frame options get edge
+## pointers). cam0 unchanged when the anchor has no box. Pure.
+static func e_room_fit(cfg: CityConfig, cam0: CityIsoCamera, anchor: Dictionary, safe: Rect2, close: bool, across: Array = [],
+		base: Vector3 = Vector3.INF, grade_y: float = NAN) -> CityIsoCamera:
+	var c: CityIsoCamera = cam0.copy()
+	var box: Dictionary = anchor.get("box", {}) if not anchor.is_empty() else {}
+	if box.is_empty():
+		return c
+	var inner: Rect2 = fit_inner(cfg, safe)
+	var h: Vector3 = box["half"]
+	var ctr: Vector3 = box["centre"]
+	var t: Vector2 = box["t"]
+	var face: Vector2 = Vector2(ctr.x, ctr.z) - t * h.z
+	var frac: float = cfg.zr_e_close_room_frac if close else cfg.zr_e_over_room_frac
+	c.ortho = 2.0 * h.x / maxf(frac, 0.01)
+	if close:
+		var storey: float = cfg.zr_floor_bu
+		var grade: float = grade_y if not is_nan(grade_y) else float(box.get("base", ctr.y - h.y))
+		var aim := Vector3(face.x, ctr.y, face.y)
+		var eye_h: float = grade + cfg.zr_e_close_eye_storeys * storey
+		var dist: float = c.eye_distance()
+		var p: float = rad_to_deg(asin(clampf((eye_h - aim.y) / maxf(dist, 0.001), -1.0, 1.0)))
+		c.pitch_deg = clampf(p, cfg.zr_e_close_pitch_clamp.x, cfg.zr_e_close_pitch_clamp.y)
+		c.target = aim
+		var ap: Vector2 = c.project(aim)
+		if ap != Vector2.INF:
+			_slide_level(c, inner.get_center().x - ap.x)
+		return c
+	c.target = Vector3(face.x, c.target.y, face.y)
+	var recs: Array = across if not across.is_empty() else [anchor]
+	for it in maxi(cfg.zr_e_over_fit_iters, 1):
+		var b: Dictionary = boxes_px(c, recs)
+		if not bool(b["ok"]):
+			break
+		var r: Rect2 = b["rect"]
+		var by: float = r.end.y
+		if base != Vector3.INF:
+			var bp: Vector2 = c.project(base)
+			if bp != Vector2.INF:
+				by = bp.y
+		_slide(c, Vector2(inner.get_center().x - r.get_center().x, c.viewport.y * cfg.zr_e_base_y_k - by), float(b["z"]))
+	return c
+
+
+## Slides `c`'s aim along its level right vector so its picture moves `dx` px across (at the aim's depth): the eye height kept.
+static func _slide_level(c: CityIsoCamera, dx: float) -> void:
+	var bu_px: float = c.ortho / c.viewport.x
+	var r: Vector3 = c.right()
+	var lv := Vector3(r.x, 0.0, r.z).normalized()
+	c.target += -lv * (dx * bu_px)
+
+
 static func _centre_x(c: CityIsoCamera, r: Rect2, centre: Dictionary) -> float:
 	if not centre.is_empty():
 		var cb: Dictionary = boxes_px(c, [centre])
@@ -640,7 +699,13 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 				subject.append(rec)
 		if subject.is_empty():
 			subject = keep
-		var cam: CityIsoCamera = e_fit(cfg, rp["cam"], subject, safe, rooms.get(centre_id, {}) if close else {}, close, keep if (not close or cfg.zr_e_close_keep_section) else subject, base)
+		var cam: CityIsoCamera = null
+		if cfg.zr_e_room_fit and not (rooms.get(centre_id, {}) as Dictionary).is_empty():
+			# E6: sized by the current room, the span's frontage rooms centred (overview); off-frame options get edge pointers
+			cam = e_room_fit(cfg, rp["cam"], rooms[centre_id], safe, close, subject, base, g)
+		else:
+			cam = e_fit(cfg, rp["cam"], subject, safe, rooms.get(centre_id, {}) if close else {}, close,
+				keep if (not close or cfg.zr_e_close_keep_section) else subject, base)
 		if cam.target.is_equal_approx((rp["cam"] as CityIsoCamera).target) and is_equal_approx(cam.ortho, (rp["cam"] as CityIsoCamera).ortho):
 			break
 		var nx: Dictionary = rp.duplicate()

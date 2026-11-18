@@ -21,8 +21,7 @@ const CUT_FILL := NetrunStreetInk.CUT_FILL
 const COLUMN_FRAC := 0.26
 const MARGIN := 14.0
 const GAP := 8.0
-## The header strip's height (px); the controls' height; the minimap's size.
-const HEADER_H := 62.0
+## The controls' height; the minimap's size.
 const CONTROLS_H := 64.0
 const MINI := Vector2(240.0, 84.0)
 ## The inset room picture's height on the card (px).

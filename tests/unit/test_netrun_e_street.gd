@@ -550,3 +550,92 @@ func test_camera_side_follows_the_run_side() -> void:
 	assert_eq(BStreetHud.mini_col(0, 8, false), 0, "left to right: the first layer at the left")
 	assert_eq(BStreetHud.mini_col(0, 8, true), 7, "right to left: the first layer at the right")
 	assert_eq(BStreetHud.mini_col(7, 8, true), 0)
+
+
+# ---------------------------------------------------------------- E6: fit by room size, edge pointers, outlines
+
+func _face_px(c: CityIsoCamera, box: Dictionary) -> float:
+	# the projected width of a box's front face (the s edge at the face, at mid-height)
+	var ctr: Vector3 = box["centre"]
+	var h: Vector3 = box["half"]
+	var t: Vector2 = box["t"]
+	var sd: Vector2 = box["s"]
+	var f: Vector2 = Vector2(ctr.x, ctr.z) - t * h.z
+	var a: Vector2 = c.project(Vector3(f.x - sd.x * h.x, ctr.y, f.y - sd.y * h.x))
+	var b: Vector2 = c.project(Vector3(f.x + sd.x * h.x, ctr.y, f.y + sd.y * h.x))
+	return a.distance_to(b)
+
+
+func test_close_view_is_sized_by_the_current_room() -> void:
+	var vs := Vector2(1920, 1080)
+	var safe := Rect2(16, 100, 1500, 900)
+	var mid := Vector2(10, 20)
+	var recs: Array = _run_recs(9, mid)
+	var cur: Dictionary = recs[3]
+	var grade: float = float((cur["box"] as Dictionary)["base"])
+	var c0: CityIsoCamera = BStreetStage.e_cam(cfg, mid, Vector2(0, -1), Vector2(1, 0), vs, Callable(), true)
+	var c: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, cur, safe, true, [], Vector3.INF, grade)
+	assert_almost_eq(_face_px(c, cur["box"]), vs.x * cfg.zr_e_close_room_frac, vs.x * 0.03, "the room spans zr_e_close_room_frac")
+	var want_eye: float = grade + cfg.zr_e_close_eye_storeys * cfg.zr_floor_bu
+	if c.pitch_deg > cfg.zr_e_close_pitch_clamp.x and c.pitch_deg < cfg.zr_e_close_pitch_clamp.y:
+		assert_almost_eq(c.eye().y, want_eye, 0.05, "the eye 1.5 storeys over grade")
+	var inner: Rect2 = BStreetStage.fit_inner(cfg, safe)
+	var cb: Rect2 = BStreetStage.boxes_px(c, [cur])["rect"]
+	assert_almost_eq(cb.get_center().x, inner.get_center().x, 8.0, "centred across")
+	# the option set never widens it: the same camera with far rooms around
+	var c2: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, cur, safe, true, recs, Vector3.INF, grade)
+	assert_eq(str(c2.target), str(c.target), "close: the option set does not move the frame")
+	assert_eq(c2.ortho, c.ortho, "nor widen it")
+
+
+func test_overview_is_sized_by_the_current_room() -> void:
+	var vs := Vector2(1920, 1080)
+	var safe := Rect2(16, 100, 1500, 900)
+	var mid := Vector2(10, 20)
+	var recs: Array = _run_recs(9, mid)
+	var cur: Dictionary = recs[4]
+	var c0: CityIsoCamera = BStreetStage.e_cam(cfg, mid, Vector2(0, -1), Vector2(1, 0), vs)
+	var c: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, cur, safe, false, recs.slice(2, 7))
+	var px: float = _face_px(c, cur["box"])
+	assert_almost_eq(px, vs.x * cfg.zr_e_over_room_frac, vs.x * 0.02, "the room spans zr_e_over_room_frac")
+	assert_between(px, 150.0, 190.0, "rooms read at 150-190 px at 1920")
+	assert_eq(c.pitch_deg, c0.pitch_deg, "the overview keeps its angle")
+	# a deep section option is not in the fit: adding one changes nothing
+	var deep: Dictionary = {"box": _box(mid + Vector2(0, -1), -3)}
+	var c2: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, cur, safe, false, recs.slice(2, 7))
+	var with_deep: Array = recs.slice(2, 7)
+	with_deep.append(deep)
+	assert_eq(str(c2.target), str(c.target), "pure")
+	assert_eq(c2.ortho, BStreetStage.e_room_fit(cfg, c0, cur, safe, false, with_deep).ortho, "a section room never makes the frame bigger")
+
+
+func test_off_frame_options_get_edge_pointers() -> void:
+	var s: StreetState = _street(11)
+	_walk(s, 2)
+	var nx: Array = []
+	for n in s.next_nodes():
+		nx.append((n as StreetNodeState).id)
+	IdSort.sort_ids(nx)
+	var bounds := Rect2(0, 0, 1000, 600)
+	var rects: Dictionary = {}
+	rects[nx[0]] = Rect2(400, 900, 100, 80)  # below the frame
+	if nx.size() > 1:
+		rects[nx[1]] = Rect2(400, 200, 100, 80)  # in frame
+	var e: Array[Dictionary] = NetrunB4Marks.edge_pointers(cfg, s, rects, bounds)
+	assert_eq(e.size(), 1, "only the off-frame option gets a pointer")
+	assert_eq(int(e[0]["id"]), int(nx[0]))
+	assert_eq(int(e[0]["n"]), int(NetrunB4Marks.pick_numbers(s)[nx[0]]), "it carries the room's number")
+	var at: Vector2 = e[0]["at"]
+	assert_almost_eq(at.y, bounds.end.y - cfg.zr_e_edge_inset_px, 0.01, "at the bottom edge")
+	assert_gt((e[0]["dir"] as Vector2).y, 0.9, "pointing down at the room")
+	assert_eq(NetrunB4Marks.edge_pointers(cfg, s, rects, Rect2()).size(), 0, "no bounds, no pointers")
+
+
+func test_room_outlines_by_state() -> void:
+	assert_eq(NetrunB4Marks.frame_of(cfg, NetrunStreetInk.STATE_WALKED)["col"], NetrunStreetInk.WALKED, "walked lime")
+	assert_eq(NetrunB4Marks.frame_of(cfg, NetrunStreetInk.STATE_NEXT)["col"], NetrunStreetInk.NEXT, "next orange")
+	assert_eq(NetrunB4Marks.frame_of(cfg, NetrunStreetInk.STATE_HOVERED)["col"], NetrunStreetInk.HOVERED, "hovered pink")
+	assert_almost_eq((NetrunB4Marks.frame_of(cfg, NetrunStreetInk.STATE_AHEAD)["col"] as Color).a, cfg.zr_e_frame_ahead_a, 0.001,
+		"ahead dim")
+	assert_true(bool(NetrunB4Marks.frame_of(cfg, NetrunStreetInk.STATE_CUT)["x"]), "cut off crossed out")
+	assert_false(bool(NetrunB4Marks.frame_of(cfg, NetrunStreetInk.STATE_NEXT)["x"]))

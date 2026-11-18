@@ -2804,3 +2804,27 @@ func tier_for(city_quality: int) -> int:
 ## E5: the current and walked rooms' kit colour mixed only zr_e_ours_k toward the Cell's lime (the pen circle and arrow say
 ## which room is ours, so the room keeps its own light and reads as a lit interior, not a pale block).
 @export var zr_e_ours_k: float = 0.0
+## E6 (fit by room size, not by the option set): the cameras size the frame from the anchor room (the current one): its front
+## face spans zr_e_close_room_frac (close) / zr_e_over_room_frac (overview) of the view width. Off-frame options get an edge
+## pointer instead of growing the frame. zr_e_room_fit false: the E4 option-set fit (e_fit).
+@export var zr_e_room_fit: bool = true
+@export var zr_e_close_room_frac: float = 0.28
+@export var zr_e_over_room_frac: float = 0.09
+## E6 close: the eye zr_e_close_eye_storeys storeys above the anchor room's grade, looking at the room's mid-height (the pitch
+## follows from the eye distance, held within zr_e_close_pitch_clamp degrees); no slide up.
+@export var zr_e_close_eye_storeys: float = 1.5
+@export var zr_e_close_pitch_clamp: Vector2 = Vector2(-4.0, 14.0)
+## E6 overview: the anchor's frontage foot at zr_e_base_y_k down the view, the span's frontage rooms centred across.
+@export var zr_e_over_fit_iters: int = 3
+## E6 edge pointers: an off-frame next room's pen arrow at the frame edge (inset zr_e_edge_inset_px), length and head (px).
+@export var zr_e_edge_inset_px: float = 46.0
+@export var zr_e_edge_arrow_px: Vector2 = Vector2(38.0, 12.0)
+## E6 room outlines (A-186 7): every room's projected opening in its state colour: line width (px), the ahead rooms' alpha,
+## the cut-off rooms' X alpha.
+@export var zr_e_frame_w_px: float = 3.0
+@export var zr_e_frame_ahead_a: float = 0.45
+@export var zr_e_frame_cut_a: float = 0.6
+## E6: the hover card's room picture as a duotone in the room's kind colour: the tint's gain and the share of the still's own
+## colour kept.
+@export var zr_e_pic_tint_gain: float = 1.35
+@export var zr_e_pic_tint_keep: float = 0.15

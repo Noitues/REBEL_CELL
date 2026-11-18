@@ -14352,3 +14352,27 @@ Build's NS1 (83cf36a5d) prefers frontage side -1, but 46 of 96 runs still land o
 - Where it acts (`BStreetRun._candidates` and `_better`): a candidate's side choice keeps RC4's order (end class, usable building count, open lots) and a full tie goes to the preferred side; the ranking puts runs of the preferred side first only after the building count and the site's own building, before the door distance. A poorer frontage or a worse end for the side is never taken (the frontage still follows the site, RC4).
 - Measured (seeds 1, 2, 3, 5, 8, 11; every site and the Solace HQ, 96 netruns): runs facing -1: 44 (pref 0, the base pick) -> 50 (pref -1); pref +1 gives 40. The other 46 stay +1 because the site end (end class) or the building count pins the side. Reversing a run's walk order would flip the side value over the same physical frontage, but the last room is the site's own building: reversing moves the site to the first layer, so it changes the rules' order and is NOT done. Options for the designer / art: a quality-last preference (a run faces -1 even over open lots; not built), the side camera reading a +1 run right to left, or re-siting stations so the site ends on the -1 side.
 - Rules guard (test_b_street_run_side): the pick moves a run's lots and side, never the rules: the stations (places, site keys), every node's room and the campaign state are identical with the preference on and off; pref 0 is frozen to the base sha's run digest. No core rule reads the run (kinds, pays, Heat and rewards come from the web).
+
+## Netrun E6 (art lane A, branch art/netrun-e, 2026-11-18)
+
+ig3 review: the framing read as a city with tiny boxes. What changed:
+- **Rebase.** Merged port-campaign-b b03ddba79 (HUD1). The street HUD drops its own header strip; the one HudBar carries the
+  run's facts.
+- **Fit by room size, not by the option set** (`BStreetStage.e_room_fit`, `zr_e_room_fit`). The current room is the anchor:
+  the frame width at its front face is the room's width over a fraction of the view width.
+  - Close [Z]: the room's face spans `zr_e_close_room_frac` (0.28) of the width. The aim is the room's face at mid-height;
+    the eye stands `zr_e_close_eye_storeys` (1.5) floors above the run's grade, so the pitch follows (clamped to
+    `zr_e_close_pitch_clamp`). There is no slide up, only a level slide to centre the room across.
+  - Overview: the room's face spans `zr_e_over_room_frac` (0.09), so a room is about 170 px at 1920. The pitch is kept, the
+    span's frontage rooms are centred (the camera pans along the run as the cell walks), and the frontage foot sits at
+    `zr_e_base_y_k`.
+  - Nothing else is held in frame, so a below-grade section option never makes the frame taller.
+- **Edge pointers** (`NetrunB4Marks.edge_pointers`). A next room the frame leaves out gets a pen arrow at the frame edge,
+  inset `zr_e_edge_inset_px`, pointing at it, with its number beside it.
+- **Room outlines** (A-186 7, `NetrunB4Marks.frame_of`). Every room's projected opening is drawn in its state colour:
+  walked lime, next orange, hovered pink, ahead the white ink at `zr_e_frame_ahead_a`, cut off grey with an X.
+- **Card picture.** The hover card still is drawn as a duotone in the room's kind colour (`shaders/picture_tint.gdshader`,
+  via the view's `room_picture_material`; `zr_e_pic_tint_gain` / `zr_e_pic_tint_keep`), so a red-lit still no longer reads
+  as threat.
+- The E4 option-set fit (`e_fit`) stays behind `zr_e_room_fit` false.
+- Wording (b_street_info.gd:82 PAYLOADS, :26-33 L numbers) is left to build's RN1.

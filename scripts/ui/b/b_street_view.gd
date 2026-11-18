@@ -30,6 +30,8 @@ extends BView
 ## section slot at x_along_bu (BStreetStage.under_slot / slot_box), the links as walkways (BStreetRooms.walk_path), and the
 ## plate dress (CityNetrunPlate: shop band, lamps, roof props, band fade, the street look) from config.
 
+## Art lane A (netrun E6): the hover card picture's duotone (room_picture_material).
+const PICTURE_TINT := preload("res://shaders/picture_tint.gdshader")
 const RING_COL: Array[Color] = [Palette.CELL_ACID, Palette.CELL_ACID, Palette.CRT_AMBER, Palette.TEXT_HI, Palette.TEXT_LO]
 ## Dimmed rooms (not counted toward the 6): alpha of their fill and edge (art NOTES call 3: x0.6).
 const DIM_K := 0.6
@@ -376,6 +378,22 @@ func room_picture(room_id: int) -> Texture2D:
 		return null
 	var path: String = picture_path(node.type, _terr.get(room_id, &""))
 	return load(path) as Texture2D if path != "" else null
+
+
+## Art lane A (netrun E6): the hover card picture's material: the still as a duotone in room `room_id`'s kind colour
+## (kind_col; shaders/picture_tint.gdshader, gain zr_e_pic_tint_gain, keep zr_e_pic_tint_keep), so a red-lit still never
+## reads as threat. null for an unknown room.
+func room_picture_material(room_id: int) -> Material:
+	var node: StreetNodeState = gs.c.street.node(room_id) if gs != null and gs.c.street != null else null
+	if node == null:
+		return null
+	var cfg: CityConfig = CityView3D.CONFIG
+	var m := ShaderMaterial.new()
+	m.shader = PICTURE_TINT
+	m.set_shader_parameter(&"tint", kind_col(node))
+	m.set_shader_parameter(&"gain", cfg.zr_e_pic_tint_gain)
+	m.set_shader_parameter(&"keep", cfg.zr_e_pic_tint_keep)
+	return m
 
 
 ## The still room_picture shows for a room of node type `node_type` in territory `terr` (pure): the kind's still for `terr`,
