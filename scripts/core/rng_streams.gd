@@ -23,6 +23,13 @@ const CITY_TERRAIN_STREAM: StringName = &"city_terrain"
 ## A-186 (facade rules, FACADE_RULES.md A0): a city's per-building facade seeds (FacadeRules.specs), made on demand from
 ## its city seed, never saved and never advancing another stream.
 const CITY_FACADE_STREAM: StringName = &"city_facade"
+## PG2 (procgen S1 / S3, PROCGEN_REDESIGN 2.1, 2.3): the zone map's per-corp precinct draw and the density field's noise
+## lattice. Never advance another stream: ArtSeed.derive(city_seed, <name>, [ids]) per entity (pure arithmetic).
+const CITY_ZONES_STREAM: StringName = &"city_zones"
+const CITY_DENSITY_STREAM: StringName = &"city_density"
+## PG8a (procgen S8, Underground): the underground planner's per-edge draws (ground band jitter, a basement's extra level):
+## ArtSeed.derive(city_seed, <name>, [edge key, ...]) per edge; never advances another stream.
+const CITY_UNDERGROUND_STREAM: StringName = &"city_underground"
 ## R3 (GDD 7.2): the type of the n-th GUARD card an Elite win adds to the defense deck, made on demand from the campaign seed
 ## as `elite_guard_<n>` (n = cards added so far; never saved, never advances another stream).
 const ELITE_GUARD_STREAM_PREFIX := "elite_guard_"

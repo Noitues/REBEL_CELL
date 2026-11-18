@@ -74,20 +74,17 @@ const HELD_BADGE_SHARE := 0.55
 ## SC5h: the held sticker hangs below and left of the pointer (its top right corner at the cursor plus this gap, px), so the slot
 ## under the pointer and the TARGET chip beside it stay visible.
 const HELD_CURSOR_GAP := Vector2(-18, 22)
-## SC5h: the upgrades strip over the shelf (1920 reference px): columns, a chip's size, the gap, the head word, the chip's name /
-## effect / price sizes, the class badge / glyph, the strip's inner pad.
-const UPG_COLS := 4
-const UPG_CHIP := Vector2(310, 44)
+## RH2: the UPGRADES tab inside the shelf (1920 reference px): columns, a chip's size, the gap, the chip's name / price sizes,
+## the class badge / glyph, and the shelf width (in offer tiles) the tab asks for.
+const UPG_COLS := 3
+const UPG_CHIP := Vector2(300, 52)
+const UPG_NAME_MIN_W := 150.0
 const UPG_GAP := 8.0
-const UPG_PAD := 10.0
-const UPG_HEAD_PX := 20
-const UPG_NAME_PX := 22
-const UPG_EFFECT_PX := 18
-const UPG_PRICE_PX := 24
+const UPG_NAME_PX := 20
+const UPG_PRICE_PX := 22
 const UPG_ICON_PX := 36.0
 const UPG_REFUSED_ALPHA := 0.5
-## SC5h: the first sentence of a rules text is the effect line (the rest, partners and notes, stays on the tooltip).
-const UPG_SENTENCE_END := ". "
+const UPG_TILES_WIDE := 7
 ## SC2b: the after-action report's value column is at least this wide (a long value wraps inside it).
 const REPORT_VALUE_W := 170.0
 ## Critic r1 (raid 3, r3_aftermath): the report is a sheet centred on the board, tilted this far (deg), sized to its
@@ -127,6 +124,8 @@ var _lot_key: String = ""
 var _seated: CityIsoCamera = null
 ## Critic r5: the city's facade quiet the view set last (RaidLook.plan_quiet of the step; 1.0 = untouched).
 var quiet_now: float = 1.0
+## RS1b pass 10: the room round the primary verb's sticker inside its plate (1920 reference px).
+const PRIMARY_PAD := 14.0
 ## Raid op id -> crew id (crew_ids), cached per shown state and round.
 var _crew_ids: Dictionary = {}
 var _crew_key: String = ""
@@ -144,8 +143,8 @@ var _inv_open: bool = false
 var _held_sticker: Control = null
 ## SC5h: a pointer position (view px) a capture or a test stands the held sticker on; INF = the real pointer.
 var pointer_seam: Vector2 = Vector2(INF, INF)
-## SC5h: the height the upgrades strip keeps over the shelf (0 = none), so the city is framed above it.
-var _strip_h: float = 0.0
+## RH2: which tab of the shelf's supply section is open (BRaidShelf.TAB_OFFERS / TAB_UPGRADES), kept across rebuilds.
+var supply_tab: String = BRaidShelf.TAB_OFFERS
 var _report_key: String = ""
 var _report_tw: Tween = null
 var _report_bg: Control = null
@@ -354,7 +353,6 @@ func _rebuild() -> void:
 		if not _keep(ch):
 			bury(ch)
 	buttons.clear()
-	_strip_h = 0.0
 	var st: BRaidState = shown_state()
 	model = BRaidPlaceModel.make(st, gs.RK)
 	if held != "" and (model.piece(held).is_empty() or step() != STEP_PLAN):
@@ -439,14 +437,19 @@ func _build_hud(sp: String, st: BRaidState) -> void:
 		var holder: int = -1
 		if held != "" and model != null:
 			holder = crew_id_of(int(model.piece(held).get("owner", -1)))
-		roster_row.show_roster(cl.roster, sk.crew_states, holder, u)
+		roster_row.show_roster(cl.roster, sk.crew_states, holder, u * RaidLook.shared().hud_card_k)  # RS1b pass 11
 	var rows: Array = order.rows if order != null else []
 	var rnd: int = clampi(maxi(1, _round_shown(st) if gs.c.screen != BCampaignState.SCREEN_BRIEF else 1), 1, maxi(1, rows.size()))
 	var units: Array[Dictionary] = RaidLookMarks.round_units(rows[rnd - 1]) if rnd - 1 < rows.size() else ([] as Array[Dictionary])
+	# RS1b pass 8 (judge raid_ig11): the plan's unit counts are on the map's lane chips only; the card folds
+	if sp == STEP_PLAN and RaidLook.shared().intel_on_map_only:
+		units = [] as Array[Dictionary]
 	corp_card = BRaidCorpCard.new()
 	add_child(corp_card)
-	corp_card.show_card(String(raid_corp()), rnd, maxi(1, rows.size()), units, u)
-	corp_card.position = Vector2(_vs().x - (CARD_RIGHT + BRaidCorpCard.PAPER_SIZE.x) * u, CARD_TOP)
+	# RS1b pass 11 (judge raid_ig14: "let the board breathe"): the card at RaidLook hud_card_k of its size
+	var ck: float = RaidLook.shared().hud_card_k
+	corp_card.show_card(String(raid_corp()), rnd, maxi(1, rows.size()), units, u * ck)
+	corp_card.position = Vector2(_vs().x - CARD_RIGHT * u - BRaidCorpCard.PAPER_SIZE.x * u * ck, CARD_TOP)
 	shelf = null
 	if sp == STEP_PLAN and st.d.get("result") == null:
 		_build_shelf(st, u)
@@ -489,6 +492,9 @@ func _build_shelf(st: BRaidState, u: float) -> void:
 	offers += bought.size()
 	shelf = BRaidShelf.new()
 	shelf.bought = bought
+	shelf.upgrades = _build_upgrades_tab(st, gs.RK)
+	if shelf.upgrades != null:
+		offers = maxi(offers, UPG_TILES_WIDE)
 	add_child(shelf)
 	var sz: Vector2 = shelf.build(self, st, u, offers, resup)
 	shelf.position = Vector2(BRaidShelf.MARGIN * u, _vs().y - (BRaidShelf.MARGIN + BRaidShelf.HEIGHT) * u)
@@ -551,23 +557,26 @@ func _follow_held() -> void:
 		return
 	var at: Vector2 = get_local_mouse_position() if is_inf(pointer_seam.x) else pointer_seam
 	_held_sticker.position = at + Vector2(-_held_sticker.size.x, 0.0) + HELD_CURSOR_GAP
+	# RS1b pass 7 (judge raid_ig10): over a cell it may take, the board's see-through ghost stands in for the sticker
+	_held_sticker.visible = not (board != null and is_instance_valid(board) and board.ghost_shown())
 
 
 ## The right column under the work order (the step panel, the aftermath's report).
 func _side_rect() -> Rect2:
 	var top: float = _card_bottom()
-	return Rect2(_vs().x - RIGHT_W, top, RIGHT_W, _vs().y - top - _foot() + _strip_h)
+	return Rect2(_vs().x - RIGHT_W, top, RIGHT_W, _vs().y - top - _foot())
 
 
 ## SC5c: where the corp card (paper and its INTEL tab) ends: the column's panels start under it, never over the paper.
 func _card_bottom() -> float:
-	return CARD_TOP + (BRaidCorpCard.PAPER_SIZE.y + BRaidCorpCard.TAB_SIZE.y) * _u() + PANEL_GAP
+	var ph: float = corp_card.size.y / maxf(_u(), 0.001) if corp_card != null and is_instance_valid(corp_card) else BRaidCorpCard.PAPER_SIZE.y + BRaidCorpCard.TAB_SIZE.y
+	return CARD_TOP + ph * _u() + PANEL_GAP
 
 
 ## SC5c: what the bottom of the screen keeps for itself: the shelf (planning) or the raid strip.
 func _foot() -> float:
 	if step() == STEP_PLAN and shown_state().d.get("result") == null:
-		return (BRaidShelf.MARGIN + BRaidShelf.HEIGHT + SHELF_GAP) * _u() + _strip_h
+		return (BRaidShelf.MARGIN + BRaidShelf.HEIGHT + SHELF_GAP) * _u()
 	return SIDE_FOOT
 
 
@@ -622,6 +631,11 @@ func _build_moments() -> void:
 	moments.build()
 	for id in moments.buttons:
 		buttons[id] = moments.buttons[id]
+	# RS1b pass 6: the board's core counter and the stop marks read the moments' CORE chip (and its rect)
+	if board != null and is_instance_valid(board):
+		board.queue_redraw()
+	if look_skin() != null and look_skin().stop_layer != null and is_instance_valid(look_skin().stop_layer):
+		look_skin().stop_layer.queue_redraw()
 
 
 ## The round bar's buttons (Call Down from BRaidMoments): < / > step a tick, 1x / 2x play at that pace (pressing the
@@ -678,7 +692,10 @@ func _free_rect() -> Rect2:
 func target_lot() -> Vector2:
 	if board == null or board.rs == null:
 		return BRaidStage.view_lot(CityView3D.CONFIG)
-	var key: String = "%s/%d/%d/%d" % [str(gs.c.rctx.get("seed")), gs.c.raids.size(), board.rs.grid.w, board.rs.grid.h]
+	# RS1b pass 4: a stop route cuts each stop's grid at its own lots, so the stop and the grid's city origin are keyed
+	# too (without them stops 2 and 3 kept stop 1's lot: the board, its routes and the camera stayed on the first stop)
+	var key: String = "%s/%d/%d/%d/%s/%s" % [str(gs.c.rctx.get("seed")), gs.c.raids.size(), board.rs.grid.w, board.rs.grid.h,
+		str(gs.c.rctx.get("stopIdx")), str(board.rs.grid.city.get("origin"))]
 	if key != _lot_key:
 		var plan: CityPlan = CityPlan.for_seed(_city.city_seed if _city != null else CityPlan.current_seed())
 		_lot = BRaidStage.target_lot(CityView3D.CONFIG, plan, gs.c, board.rs.grid)
@@ -761,6 +778,9 @@ func _place() -> void:
 	if lk.plan_frame_on and step() == STEP_PLAN and fl.size() > 1:
 		free = plan_frame_rect()
 		cam = _plan_camera(cfg, g, r, free, at, fl)
+		# RS1b pass 6 (judge raid_ig9, B5's scale): a compact raid's plan closes in on the target board
+		if lk.plan_target_fill > 0.0 and not look_skin().compact_route().is_empty():
+			fill_target(cfg, site_world(cfg, g, at), free.size, cam, lk.plan_target_fill, lk.plan_frame_min_ortho)
 	# SC4c: framed in the free window, drawn on the full picture: the same px per world unit, the framed grid kept in the window
 	cam.ortho *= r.size.x / free.size.x
 	cam.viewport = r.size
@@ -808,6 +828,51 @@ func _place() -> void:
 ## Critic r3 / r6: the plan step's camera, fitted in `free` (inside the picture `r`) round the target grid and the
 ## stops `fl` (END . HQ last). Critic r6 (B5's closer zoom): END is fitted pulled back toward the stop before it, by the
 ## largest share up to RaidLook plan_frame_last_pull (bisected) that still lands END inside `free` by plan_frame_end_inset_px.
+## RS1b pass 6: the target site's corners on the world ground: every cell the plan lights for placing (the weapons'
+## slots), else what the board shows (its corp routes, sites and core), grid `g` laid round `origin`.
+func site_world(cfg: CityConfig, g: RaidGrid, origin: Vector2) -> Array[Vector3]:
+	var cells: Array[int] = []
+	if model != null:
+		for pc in model.pieces():
+			if String(pc["kind"]) == BRaidPlaceModel.WEAPON:
+				for c in model.slots(String(pc["id"])):
+					if not cells.has(c):
+						cells.append(c)
+	if cells.is_empty():
+		for pth in g.paths:
+			cells.append_array(pth.cells)
+		for st in g.sites:
+			cells.append(int(st["cell"]))
+		if g.hq >= 0:
+			cells.append(g.hq)
+	var out: Array[Vector3] = []
+	for c in cells:
+		if c < 0 or c >= g.cells.size():
+			continue
+		var cl: RaidGrid.Cell = g.cells[c]
+		for d in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
+			out.append(CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, cl.x + d.x, cl.y + d.y, origin)))
+	return out
+
+
+## RS1b pass 6: camera `cam` (framing a window `size` px) centred on the site's world points `pts` and zoomed in until
+## their screen box is `fill` of the window's area (never out; never below `lo` ortho). Pure (changes `cam` only).
+static func fill_target(cfg: CityConfig, pts: Array[Vector3], size: Vector2, cam: CityIsoCamera, fill: float, lo: float) -> void:
+	if pts.is_empty():
+		return
+	var mid := Vector3.ZERO
+	for p in pts:
+		mid += p
+	cam.target = mid / float(pts.size())
+	var box := Rect2(cam.project(pts[0]), Vector2.ZERO)
+	for p in pts:
+		box = box.expand(cam.project(p))
+	var share: float = box.get_area() / maxf(1.0, size.x * size.y)
+	if share <= 0.0 or share >= fill:
+		return
+	cam.ortho = maxf(lo, cam.ortho * sqrt(share / fill))
+
+
 func _plan_camera(cfg: CityConfig, g: RaidGrid, r: Rect2, free: Rect2, at: Vector2, fl: PackedVector2Array) -> CityIsoCamera:
 	var lk: RaidLook = RaidLook.shared()
 	var n: int = fl.size() - 1
@@ -1119,7 +1184,16 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 	var wrap := VBoxContainer.new()
 	wrap.name = "PrimaryWrap"
 	wrap.add_theme_constant_override("separation", 0)
-	wrap.add_child(b)
+	# RS1b pass 10 (judge raid_ig13: "SEND IT needs at least 12 px of padding inside its button"): the verb sticker sits
+	# on the HUD's glass plate with PRIMARY_PAD room on every side (the plate passes the mouse to the sticker)
+	var plate := PanelContainer.new()
+	plate.name = "PrimaryPlate"
+	plate.mouse_filter = Control.MOUSE_FILTER_PASS
+	var psb := GlassPanel.new(BRewardLook.GLASS, BHqLook.cyan(), false, false)
+	psb.set_content_margin_all(PRIMARY_PAD * _u())
+	plate.add_theme_stylebox_override("panel", psb)
+	plate.add_child(b)
+	wrap.add_child(plate)
 	var hint: Control = _keycap(tr("SPACE"))
 	hint.name = "PrimaryHint"
 	hint.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -1324,9 +1398,8 @@ func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 			var tres: Resource = k.talents.get(tk)
 			_mv(v, TextDb.t(tres, "display_name") if tres != null else tk, "talent:%d@%d" % [int(o["id"]), i],
 				RaidPlan.why_talent(s, int(o["id"]), i))
-	# SC5h: the round's upgrades (mods, RARE, FORTIFY, TRAIN) are a compact strip over the shelf, each with its effect line and
-	# price; the right column keeps the talents, the inventory tray and the merges (and is hidden when it has none).
-	_build_upgrades_strip(s, k)
+	# RH2: the round's upgrades (mods, RARE, FORTIFY, TRAIN) are the UPGRADES tab of the shelf (BRaidShelf), not a strip of their
+	# own; the right column keeps the talents, the inventory tray and the merges (and is hidden when it has none).
 	var arm: Array = RaidPlan.armory(s)
 	# SC4c: the inventory and SELL are their own collapsible tray (closed it is one chip with the count), never a long list
 	var inv := VBoxContainer.new()
@@ -1394,10 +1467,9 @@ func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 		_glass(v, Color(BRewardLook.AMBER if RaidRolls.is_resupply(s) else BRewardLook.LIME, UPGRADES_EDGE_ALPHA))
 
 
-## SC5h: the round's upgrades as one compact strip over the shelf (the right third stays free for the target): a head (UPGRADES for
-## stop n/m) over chips in a grid, each chip the upgrade's name and price on one line and its effect on the next (the rules' own
-## words). The strip keeps its height out of the framed map window (`_strip_h`). Nothing to buy = no strip.
-func _build_upgrades_strip(s: BRaidState, k: RaidContent) -> void:
+## RH2: the round's upgrades as the shelf's UPGRADES tab: a scroll holding the chip grid (`ShopCards`), each chip the upgrade's name
+## (it wraps, never cut) and its price, the full effect on the tooltip (the rules' own words). Null = nothing to buy (no tab).
+func _build_upgrades_tab(s: BRaidState, k: RaidContent) -> Control:
 	var u: float = _u()
 	var chips: Array[Button] = []
 	var ms: Array = s.d.get("mshop", []) if s.d.get("mshop") is Array else []
@@ -1409,7 +1481,7 @@ func _build_upgrades_strip(s: BRaidState, k: RaidContent) -> void:
 		var mname: String = String(ms[i])
 		if mres != null:
 			mname = TextDb.t(mres, "display_name")
-			effect = BWords.clean_text(TextDb.t(mres, "text")).get_slice(UPG_SENTENCE_END, 0).trim_suffix(".")
+			effect = BWords.clean_text(TextDb.t(mres, "text"))
 		chips.append(_upgrade_chip(mname, effect, null, RaidPlan.mod_cost(s, k, String(ms[i])), "mbuy:%d" % i, RaidPlan.why_mbuy(s, k, i), TEAL, u))
 	var rare_name: String = ""
 	var auc: Variant = s.d.get("auction")
@@ -1429,50 +1501,23 @@ func _build_upgrades_strip(s: BRaidState, k: RaidContent) -> void:
 		if c != null:
 			shown.append(c)
 	if shown.is_empty():
-		return
-	var strip := PanelContainer.new()
-	strip.name = "UpgradesStrip"
-	var sb := StyleBoxEmpty.new()  # the strip has no backing of its own (its chips carry the look)
-	var pad: float = UPG_PAD * u
-	sb.content_margin_left = pad
-	sb.content_margin_right = pad
-	sb.content_margin_top = pad * 0.6
-	sb.content_margin_bottom = pad
-	strip.add_theme_stylebox_override("panel", sb)
-	add_child(strip)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", roundi(UPG_GAP * u * 0.5))
-	strip.add_child(col)
-	_build_upgrades_head(col, u)
+		return null
+	var sc := ScrollContainer.new()
+	sc.name = "UpgradesTab"
+	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	var grid := GridContainer.new()
 	grid.name = "ShopCards"
 	grid.columns = UPG_COLS
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", roundi(UPG_GAP * u))
 	grid.add_theme_constant_override("v_separation", roundi(UPG_GAP * u))
-	col.add_child(grid)
+	sc.add_child(grid)
 	for c in shown:
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(c)
-	strip.size = strip.get_combined_minimum_size()
-	strip.position = Vector2(BRaidShelf.MARGIN * u, _vs().y - (BRaidShelf.MARGIN + BRaidShelf.HEIGHT + SHELF_GAP) * u - strip.size.y)
-	_strip_h = strip.size.y + SHELF_GAP * u
-
-
-## SC5h: the strip's head: what it is (UPGRADES) and which stop it is bought for (the route banner's STOP n/m).
-func _build_upgrades_head(v: Control, u: float) -> void:
-	var b: Dictionary = gs.raid.route_banner()
-	var row := HBoxContainer.new()
-	row.name = "UpgradesHead"
-	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	row.tooltip_text = tr("Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative.")
-	row.add_theme_constant_override("separation", UiTheme.SP_S)
-	var w: Label = BRewardLook.text(tr("UPGRADES"), Palette.display(), maxi(9, roundi(UPG_HEAD_PX * u)), BHqLook.cyan())
-	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(w)
-	if not b.is_empty():
-		var at: Label = BRewardLook.text(tr("for stop %d/%d") % [int(b["stop"]), int(b["of"])], Palette.mono(), maxi(9, roundi(UPG_HEAD_PX * u * 0.8)), DIM)
-		at.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(at)
-	v.add_child(row)
+	return sc
 
 
 ## SC5h: one upgrade chip (the move's button, meta "move"): its glyph (TRAIN's class badge), the name and the price ("N cr") on
@@ -1490,10 +1535,7 @@ func _upgrade_chip(nm: String, effect: String, icon: Control, cost: int, move: S
 	b.custom_minimum_size = UPG_CHIP * u
 	b.disabled = refused
 	b.tooltip_text = "%s  %s\n%s" % [nm.get_slice("  ", 0), tr("%d cr") % cost, effect] + ("\n" + BWords.why(why) if refused else "")
-	b.add_theme_stylebox_override("normal", BRewardLook.box(BRewardLook.BODY, col, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("hover", BRewardLook.box(BHqLook.bg_hot(), BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("pressed", BRewardLook.box(BHqLook.bg_hot(), BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("disabled", BRewardLook.box(BRewardLook.BODY, Color(col, 0.35), BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
+	GlassPanel.style_chip(b, col)
 	b.pressed.connect(func() -> void: intent.emit(move))
 	var inner := HBoxContainer.new()
 	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1519,13 +1561,13 @@ func _upgrade_chip(nm: String, effect: String, icon: Control, cost: int, move: S
 	var nl: Label = BRewardLook.text(nm.get_slice("  ", 0), Palette.display(), maxi(9, roundi(UPG_NAME_PX * u)), Color(col.lerp(Palette.TEXT_HI, 0.5)))
 	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nl.clip_text = true
-	nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	nl.custom_minimum_size = Vector2(UPG_NAME_MIN_W * u, 0)
 	top.add_child(nl)
 	var pl: Label = BRewardLook.text(tr("%d cr") % cost, Palette.display(), maxi(9, roundi(UPG_PRICE_PX * u)), PENCIL_RED if refused else BHqLook.cyan())
 	pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(pl)
-	# RH1: the effect line lives on the tooltip (set above), so the chip is one compact line
+	# RH1: the effect lives on the tooltip (set above), so the chip is just the name and the price
 	buttons[move] = b
 	return b
 

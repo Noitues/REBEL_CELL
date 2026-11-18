@@ -183,6 +183,10 @@ func test_e_the_hq_stop() -> void:
 	assert_true(bool(b["hq_stop"]), "the HQ stop")
 	assert_eq(_chip("HQ"), "cur", "our HQ is fought")
 	assert_not_null(_node("HqCrewOnly"), "HQ crew only")
+	# RS1b pass 9 (judge raid_ig12): the HQ stop's rules share one plate; the board knows the stop is our HQ
+	assert_not_null(_node("StopRules"), "one stop-rules plate")
+	assert_true(_node("StopRules").is_ancestor_of(_node("HqCrewOnly")), "HQ crew only is on the plate")
+	assert_true(game.gs.raid.at_hq_stop(), "at_hq_stop agrees with the banner")
 	var want: String = tr("HQ -%d") % int(b["hq_minus"]) if int(b["reach_hq"]) > 0 else tr("HQ safe")
 	assert_eq(_words(_node("HqForecast")), want, "the rules' HQ forecast")
 	assert_eq(int(v.moments.data["hq_minus"]), int(b["hq_minus"]) if int(b["reach_hq"]) > 0 else 0, "the tape strikes what the forecast takes")
@@ -290,7 +294,29 @@ func test_j_shelf_and_card() -> void:
 	var tiles: Array = []
 	_collect(tray, "Hold_", tiles)
 	assert_eq(tiles.size(), off, "one tile per piece off the board")
-	assert_eq(_words(_node("CreditsLeft")), tr("%d cr left") % int(s.d.get("credits", 0)), "the shelf's credits are the raid's")
+	# Judge raid_ig11 item 7: ITEMS n shows n tiles, none scrolled out of the tray.
+	var tr_rect: Rect2 = (tray as Control).get_global_rect()
+	for t in tiles:
+		var tc: Control = t as Control
+		assert_true(tc.get_global_rect().end.x <= tr_rect.end.x + 1.0, "%s shows inside the tray" % tc.name)
+	for n in range(1, 8):
+		assert_true(BRaidShelf.TRAY_PAD + n * BRaidShelf.tray_pitch(n) <= BRaidShelf.tray_width(n) + 0.01, "%d pieces fit the tray" % n)
+		assert_true(BRaidShelf.tray_pitch(n) >= BRaidShelf.TILE.x, "%d pieces never overlap" % n)
+	# Judge raid_ig10 item 6: every tray and offer caption fits its column whole; none is cut with an ellipsis.
+	for host in [tray, _node("SupplyTiles")]:
+		for l in _labels(host):
+			var lb: Label = l as Label
+			if lb.text == "":
+				continue
+			assert_false(lb.text.contains("…") or lb.text.ends_with("..."), "no ellipsis: %s" % lb.text)
+			assert_ne(lb.text_overrun_behavior, TextServer.OVERRUN_TRIM_ELLIPSIS, "never trimmed: %s" % lb.text)
+			var f: Font = lb.get_theme_font("font")
+			var px: int = lb.get_theme_font_size("font_size")
+			assert_true(f.get_string_size(lb.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= lb.size.x + 1.0 or lb.size.x == 0.0,
+				"%s fits its column (%d px)" % [lb.text, px])
+	assert_eq(_words(_node("CreditsLeft")), tr("RAID BUDGET %d") % int(s.d.get("credits", 0)), "the shelf names the raid's own budget, not cr")
+	assert_not_null(_node("SupplyTabs"), "the upgrades are a tab of the shelf")
+	assert_null(_node("UpgradesStrip"), "no second strip over the shelf")
 	for i in (s.d.get("shop", []) as Array).size():
 		if s.d["shop"][i] != null:
 			assert_true(v.buttons.has("buy:%d" % i), "offer %d is a tile, affordable or not" % i)
@@ -313,6 +339,17 @@ func _collect(n: Node, nm: String, out: Array) -> void:
 		out.append(n)
 	for ch in n.get_children():
 		_collect(ch, nm, out)
+
+
+func _labels(n: Node) -> Array:
+	var out: Array = []
+	if n == null:
+		return out
+	if n is Label:
+		out.append(n)
+	for ch in n.get_children():
+		out.append_array(_labels(ch))
+	return out
 
 
 func _buttons(n: Node) -> Array:

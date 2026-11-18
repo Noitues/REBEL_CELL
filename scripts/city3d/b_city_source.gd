@@ -40,6 +40,7 @@ static func city(city_seed: int) -> Dictionary:
 		open[k] = 1 if OPEN_KINDS.has(int(kind[k])) else 0
 		open_kind[k] = _open_kind(int(kind[k]))
 		ground[k] = plan.ground_at(float(lr.position.x + k % lr.size.x) + 0.5, float(lr.position.y + k / lr.size.x) + 0.5)
+	var ug: Dictionary = _underground_rasters(plan, lr, kind.size())
 	var ruled: Dictionary = ruled_tops(city_seed)
 	var recs: Array = []
 	for c in lots["cells"]:
@@ -68,9 +69,52 @@ static func city(city_seed: int) -> Dictionary:
 		hqs[String(id)] = rects[id]
 	var out: Dictionary = {"seed": city_seed, "rect": lots["rect"], "street": street, "cells": cells, "tops": tops, "hqs": hqs, "open": open,
 		"lot_bu": CityView3D.CONFIG.lot_bu, "open_kind": open_kind, "ground": ground, "cell_ground": cell_ground,
-		"prism_key": prism_key, "base_y": base_y}
+		"prism_key": prism_key, "base_y": base_y, "m_per_bu": CityView3D.CONFIG.fr_m_per_bu, "metro": ug["metro"], "tunnel": ug["tunnel"]}
 	_cache[city_seed] = out
 	return out
+
+
+## PG8a: what runs under each lot, from the A2 plan's rails and undercity (row order over `lr`, like "open"): "metro" (0 none,
+## 1 a metro line or any rail tunnel passes under the lot, 2 a station stands on such a lot), "tunnel" (1 an undercity tunnel).
+static func _underground_rasters(plan: CityPlan, lr: Rect2i, n: int) -> Dictionary:
+	var metro := PackedByteArray()
+	metro.resize(n)
+	var tunnel := PackedByteArray()
+	tunnel.resize(n)
+	var a2: CityPlanA2 = plan.a2.a2 if plan.a2 != null else null
+	if a2 == null:
+		return {"metro": metro, "tunnel": tunnel}
+	for r: Dictionary in a2.rails:
+		var lines: Array[PackedVector2Array] = []
+		if r["kind"] == &"metro":
+			lines.append(r["polyline"])
+		else:
+			lines.append_array(r["tunnels"])
+		for pl in lines:
+			_mark_line(plan.a2, pl, lr, metro, 1)
+	for t in a2.undercity_tunnels:
+		_mark_line(plan.a2, t, lr, tunnel, 1)
+	for s: Dictionary in a2.stations:
+		var l: Vector2 = plan.a2.lot_of(s["position"])
+		var i: int = floori(l.x) - lr.position.x
+		var j: int = floori(l.y) - lr.position.y
+		if i >= 0 and j >= 0 and i < lr.size.x and j < lr.size.y and metro[j * lr.size.x + i] == 1:
+			metro[j * lr.size.x + i] = 2
+	return {"metro": metro, "tunnel": tunnel}
+
+
+## Marks `val` on every lot of `lr` the metre polyline `pl` passes over (sampled at a quarter lot).
+static func _mark_line(ras: CityA2Raster, pl: PackedVector2Array, lr: Rect2i, into: PackedByteArray, val: int) -> void:
+	for k in range(pl.size() - 1):
+		var a: Vector2 = ras.lot_of(pl[k])
+		var b: Vector2 = ras.lot_of(pl[k + 1])
+		var steps: int = maxi(1, ceili(a.distance_to(b) / 0.25))
+		for s in steps + 1:
+			var p: Vector2 = a.lerp(b, float(s) / float(steps))
+			var i: int = floori(p.x) - lr.position.x
+			var j: int = floori(p.y) - lr.position.y
+			if i >= 0 and j >= 0 and i < lr.size.x and j < lr.size.y:
+				into[j * lr.size.x + i] = val
 
 
 ## RC3 (art A-147): each building cell's base prism in the shared CityModel (the same model as ruled_tops): cell ->

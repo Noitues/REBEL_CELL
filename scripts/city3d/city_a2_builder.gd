@@ -141,12 +141,35 @@ static func make_plan(p_seed: int, cfg: CampaignConfigData, city_rect: Rect2i, c
 ## The lots of `plan`'s city (cached per seed and px_per_bu: the recorder's and the key placement's heights differ): `px_per_bu` turns BU heights into the recorder's height px.
 static func lots_for(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, cell_id: StringName, px_per_bu: float) -> Dictionary:
 	var key := "%d|%s|%s|%s" % [plan.city_seed, cfg.resource_path, plan.rect, px_per_bu]
+	if cfg.pg_heights_from_field:
+		key += "|pg_field"
 	_mutex.lock()
 	var out: Dictionary = _lots.get(key, {})
 	if out.is_empty():
 		out = _subdivide(plan, cfg, hq_lots, cell_id, px_per_bu)
 		_lots[key] = out
 	_mutex.unlock()
+	return out
+
+
+static var _pg: Dictionary = {}
+
+
+## PG2 (procgen S1 + S3): the zone map and the density field of `plan` ({"zones": CityZoneMap, "density": CityDensityField}),
+## built from the shipped `city_zones.tres` / `city_density.tres` and cached per seed. `fresh` rebuilds (tests).
+static func pg_data(plan: CityPlan, hq_lots: int, cell_id: StringName, fresh: bool = false) -> Dictionary:
+	var key := "%d|%s" % [plan.city_seed, plan.rect]
+	_mutex.lock()
+	var out: Dictionary = {} if fresh else _pg.get(key, {})
+	_mutex.unlock()
+	if out.is_empty() and plan.a2 != null:
+		var zones := CityZoneMap.make(plan.a2, plan.rect, plan.hq_rects(hq_lots), cell_id,
+			load(CityZonesConfigData.CONFIG_PATH) as CityZonesConfigData, plan.city_seed)
+		var field := CityDensityField.make(zones, load(CityDensityConfigData.CONFIG_PATH) as CityDensityConfigData, plan.terrain)
+		out = {"zones": zones, "density": field}
+		_mutex.lock()
+		_pg[key] = out
+		_mutex.unlock()
 	return out
 
 
@@ -648,6 +671,10 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 	for id: StringName in hq_ids:
 		if id != cell_id:
 			hq_centres.append(_centre(rects[id], hq_lots))
+	# PG2: the density field that drives building heights when the switch is on (null = today's multiplier chain).
+	var pg_field: CityDensityField = null
+	if cfg.pg_heights_from_field:
+		pg_field = pg_data(plan, hq_lots, cell_id).get("density")
 	for k in n:
 		if kind[k] != K_GROUND or owner[k] >= 0:
 			continue
@@ -712,7 +739,7 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 			if ras.territory(cell.end.x - 1, cell.end.y - 1) == CitySolaceDistrict.TERR:
 				hmul = 1.0  # Solace sits in its lawn: its blocks scale the plain A2 range (city_sol_height_k), not the park step-down
 		cells.append({"cell": cell, "extrusions": _extrusions(ras, cfg, cell, cell_id, hq_centres, px_per_bu, rng, plan.terrain, plan.a2_sites,
-			on_street, near_hq, false, hmul, plan.city_seed & 0xffff, _corridor_low_k(cfg, corr_all, cell))})
+			on_street, near_hq, false, hmul, plan.city_seed & 0xffff, _corridor_low_k(cfg, corr_all, cell), pg_field)})
 	var res := {"rect": R, "kind": kind, "streets": streets, "plazas": plazas, "cells": cells, "front": front, "sites": plan.a2_sites,
 		"flagged": flagged, "street_info": street_info, "corridor_kept": kept}
 	# Solace district layout (A-069 / A-070): the Solace territory re-laid after every other lot (and every draw) is final.
@@ -925,13 +952,17 @@ static func _corridor_low_k(cfg: CampaignConfigData, corr: Dictionary, cell: Rec
 
 static func _extrusions(ras: CityA2Raster, cfg: CampaignConfigData, cell: Rect2i, cell_id: StringName, hq_centres: Array[Vector2],
 		px_per_bu: float, rng: RandomNumberGenerator, t: CityA2Terrain = null, sites: Dictionary = {}, on_street: bool = false, near_hq: bool = false, sol: bool = false,
-		hmul: float = 1.0, field_salt: int = 0, low_k: float = 1.0) -> Array:
+		hmul: float = 1.0, field_salt: int = 0, low_k: float = 1.0, pg_field: CityDensityField = null) -> Array:
 	var f := cell.end - Vector2i.ONE
 	var terr := ras.territory(f.x, f.y)
 	var hk := _height_kind(ras, cfg, f, terr, cell_id)
 	var hr: Vector2 = cfg.city_a2_heights[hk]
 	var hp := float(cfg.city_a2_height_pow.get(hk, 1.0))
 	var u := rng.randf()
+	# PG2: the density field's building height (BU) for this draw, or -1 (switch off / not a field cell).
+	var fh := -1.0
+	if pg_field != null:
+		fh = pg_field.building_h_bu(pg_field.index(f.x, f.y), u)
 	var m := 1.0
 	var brk := false
 	if cfg.city_a2_height_block > 0:
@@ -973,6 +1004,8 @@ static func _extrusions(ras: CityA2Raster, cfg: CampaignConfigData, cell: Rect2i
 	h *= rise
 	if brk:
 		h = minf(h, hr.x * cfg.city_a2_low_k)
+	if fh >= 0.0 and not sol:
+		h = fh if z_sink <= 0.0 else minf(fh, z_sink * 0.9)
 	if sol:
 		# Solace district layout (A-070): mid-rise blocks, a fraction of the A2 Solace height, never under N storeys.
 		h = maxf(h * cfg.city_sol_height_k, float(cfg.city_sol_min_floors) * NetrunArtUnits.floor_bu())
@@ -1003,6 +1036,8 @@ static func _extrusions(ras: CityA2Raster, cfg: CampaignConfigData, cell: Rect2i
 					hq = minf(hq, hr.x * cfg.city_a2_low_k)
 			if t != null:
 				hq *= lerpf(cfg.city_a2_dwindle_h_min, 1.0, _keep(t, cfg, f))
+			if fh >= 0.0:
+				hq = fh * cfg.city_a2_sub_h_k * lerpf(0.8, 1.2, fposmod(u * 7.0 + float(q) * 0.31, 1.0))
 			if z_sink > 0.0:
 				hq = minf(hq, z_sink * 0.9)
 			out.append(_extrusion_q(cell, lo, hi, z_pl + pl * px_per_bu, hq * px_per_bu, taper, ink, terr, key + 2 + q))

@@ -26,6 +26,8 @@ var _load := ""
 var _tag := "netrun_b4"
 ## --probe=x,y (debug): prints the visible 3D meshes whose bounds' centre projects within PROBE_PX of that screen point.
 var _probe := Vector2.INF
+## --boxes (debug): prints each placed room's box (centre, half, s, t, level) and the run's look / head under the close camera.
+var _boxes := false
 const PROBE_PX := 220.0
 var _size := Vector2i(1920, 1080)
 var game: BGame = null
@@ -48,6 +50,8 @@ func _ready() -> void:
 		elif a.begins_with("--probe="):
 			var xy: PackedStringArray = a.trim_prefix("--probe=").split(",")
 			_probe = Vector2(float(xy[0]), float(xy[1]))
+		elif a == "--boxes":
+			_boxes = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	Settings.resolution = _size
 	Settings.apply_display()
@@ -109,6 +113,8 @@ func _run() -> void:
 		var v: Control = await _street_view()
 		if v != null:
 			print("B4CAP street=%s path=%s pos=%d" % [c.street.name, str(c.street.path), c.street.pos])
+			var sr: Dictionary = game.gs.street_run()
+			print("B4CAP run side=%s ltr=%s" % [str(sr.get("frontage_side", "none")), str(BStreetStage.route_ltr(CityView3D.CONFIG, sr))])
 			var mk: Variant = v.get("marks")
 			print("B4CAP beam=%s ticks=%d cam_eye=%s" % [str((mk as NetrunB4Marks).data.get("beam", "none")) if mk != null else "no marks",
 				((mk as NetrunB4Marks).data.get("ticks", []) as Array).size() if mk != null else 0,
@@ -125,6 +131,20 @@ func _run() -> void:
 				print("B4CAP hover want=%d hover_room=%d" % [h, int(v.get("hover_room"))])
 				await _shot("mid_run_hover")
 				_dump_marks(v)
+				if v.has_method("e_on") and bool(v.call("e_on")):
+					# art lane A (netrun E): the close camera ([Z]) on the same moment, the hover kept
+					v.call("set_close", true)
+					await _frames(IDLE_FRAMES)
+					print("B4CAP close hover_room=%d" % int(v.get("hover_room")))
+					var cc: CityIsoCamera = v.get("cam")
+					if cc != null:
+						print("B4CAP close anchor=%s cam yaw=%.1f pitch=%.1f fov=%.1f ortho=%.1f eye=%s target=%s" % [
+							str((v.get("frontage") as Dictionary).get("anchor", -1)), cc.yaw_deg, cc.pitch_deg, cc.fov_deg,
+							cc.ortho, str(cc.eye()), str(cc.target)])
+					await _shot("close_hover")
+					if _boxes:
+						_dump_boxes(v)
+					v.call("set_close", false)
 				if _probe != Vector2.INF:
 					_probe_at(v, _probe)
 	else:
@@ -264,3 +284,19 @@ func _probe_at(v: Control, p: Vector2) -> void:
 		var sh: String = (mat as ShaderMaterial).shader.resource_path if mat is ShaderMaterial and (mat as ShaderMaterial).shader != null else str(mat)
 		print("B4CAP probe %s size=%s rect=%s shader=%s" % [str(gi.get_path()), str(ab.size.round()), str(r), sh])
 	print("B4CAP probe seen=%d" % seen)
+
+
+## Debug: each placed room's box and plate level, the run's look / head and the camera's forward (B4CAP box lines).
+func _dump_boxes(v: Control) -> void:
+	var fr: Dictionary = v.get("frontage")
+	var cc: CityIsoCamera = v.get("cam")
+	print("B4CAP boxes look=%s head=%s mid=%s fwd=%s" % [str(fr.get("look")), str(fr.get("head")), str(fr.get("mid")),
+		str(cc.forward() if cc != null else Vector3.ZERO)])
+	var recs: Dictionary = v.get("_recs")
+	for id in recs.keys():
+		var rec: Dictionary = recs[id]
+		var b: Dictionary = rec.get("box", {})
+		if b.is_empty():
+			continue
+		print("B4CAP box id=%d level=%s c=%s half=%s s=%s t=%s" % [int(id), BStreetStage.plate_level(rec), str(b["centre"]),
+			str(b["half"]), str(b["s"]), str(b["t"])])
