@@ -2075,3 +2075,10 @@ Relayed by build. Applied in the cohesion pass, not now.
 5. **HUD** shows on the operative pick screen.
 6. Merges queued behind world r3+r4 and UI r4: SC6b (HQ Disk Map: PlatterSlot + BHqDiskPlatter placeholder duck-calling
    show_integrity) and SC6a (shop C2: SeamSign / SeamPegboard / SeamClerk / SeamCounter; no awning seam).
+
+### A-182 · 2026-11-17 · Designer: SEGMENTS and HUB; CORE is the raid pool; HQ keeps both repairs · LOG
+Relayed by build.
+1. **Fight wheel words:** the pieces are SEGMENTS in player text; the center segment is the HUB. CORE no longer names
+   it (fight A4 and all look text say HUB).
+2. **CORE** stays the raid's pool, with its own glyph: not the heart, which is HQ integrity.
+3. **HQ repairs:** the HQ screen keeps both, REPAIR x3 (22 cr) and REPAIR x1 (8 cr).
