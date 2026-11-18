@@ -31,6 +31,7 @@ keys,en
 %d CREDITS,%d CREDITS
 %d CREW ALIVE,%d CREW ALIVE
 %d CYCLES,%d CYCLES
+%d Credits,%d Credits
 %d DOWN,%d DOWN
 %d ENTRIES,%d ENTRIES
 %d IN %d WAVE,%d IN %d WAVE
@@ -51,7 +52,6 @@ keys,en
 %d beams change nothing: %s,%d beams change nothing: %s
 %d cards,%d cards
 %d cr,%d cr
-%d cr   * > **,%d cr   * > **
 %d cr left,%d cr left
 %d credits,%d credits
 %d fewer nodes lost,%d fewer nodes lost
@@ -1647,6 +1647,7 @@ Costs %d Schematics (you have %d): Heat changes by %d.,Costs %d Schematics (you 
 Costs: %s.,Costs: %s.
 Credits and raid assets are safe.,Credits and raid assets are safe.
 Crew,Crew
+Crew files,Crew files
 Crew:,Crew:
 Crew: %d (Stationed: %d),Crew: %d (Stationed: %d)
 Cycle Price,Cycle Price
@@ -4951,7 +4952,7 @@ WORKSHOP,WORKSHOP
 WOUNDED,WOUNDED
 "Waiting: %s, %d stars","Waiting: %s, %d stars"
 Walk the compound layer by layer to the Central Server (%d layers). Its gate takes %d Exploits.,Walk the compound layer by layer to the Central Server (%d layers). Its gate takes %d Exploits.
-Weapon order (delivered at the next raid),Weapon order (delivered at the next raid)
+Weapon order,Weapon order
 Weapons: %s,Weapons: %s
 Wedge %d: nothing changes it.,Wedge %d: nothing changes it.
 What the threats go for (their routing rule).,What the threats go for (their routing rule).
@@ -5026,7 +5027,6 @@ an operative,an operative
 and %d more,and %d more
 any class,any class
 any key: skip the replay,any key: skip the replay
-"any partition, any time","any partition, any time"
 archive,archive
 armory: %s,armory: %s
 as at the last bank,as at the last bank
@@ -5080,6 +5080,7 @@ dealt,dealt
 decryption is not offered.  your station is no longer yours.,decryption is not offered.  your station is no longer yours.
 defense card,defense card
 delete,delete
+delivered at the next raid,delivered at the next raid
 deployed on %s,deployed on %s
 depowered,depowered
 difficulty %d of %d,difficulty %d of %d
@@ -5310,7 +5311,6 @@ some,some
 someone on the block saw you hold: hire them,someone on the block saw you hold: hire them
 "spend Cycles: cards, Firmware, slices","spend Cycles: cards, Firmware, slices"
 spinner,spinner
-stars,stars
 stats,stats
 steady_hand_handler,steady_hand_handler
 still standing,still standing

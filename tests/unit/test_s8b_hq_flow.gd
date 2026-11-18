@@ -96,11 +96,27 @@ func test_hq_offers_both_repairs_and_no_deck_removal() -> void:
 		assert_false(String(k).begins_with("shop:remove") or String(k).begins_with("shop:upgrade"), "no deck removal / upgrade on the HQ: %s" % k)
 
 
+## HQ3: a buy the credits cannot cover reads "Need N Credits" with N the price (never the shortfall); the screen holds
+## no stock OptionButton (the order picker is weapon chips).
+func test_locked_buys_read_the_price_and_no_stock_pickers() -> void:
+	var g := _map_session(4)
+	g.c.credits = 0
+	_mount(g)
+	var b: Button = screen.buttons["ws:inv"]
+	var price: Label = b.find_child("Price", true, false) as Label
+	assert_not_null(price, "the partition tile has a price line")
+	assert_eq(price.text, BWorkshopScreen.needs_words(g.K.lv("buyInv")), "locked: the price, not the shortfall")
+	assert_true(price.text.begins_with("Need "), "reads Need N Credits: %s" % price.text)
+	assert_eq(screen.find_children("*", "OptionButton", true, false).size(), 0, "no stock OptionButton")
+
+
 func test_order_then_a_second_order_is_refused() -> void:
 	var g := _map_session(3)
 	g.c.credits = 9999
 	_mount(g)
-	assert_true(screen.order_pick.item_count > 0, "the workshop lists orderable weapons")
+	# HQ3: the order picker is weapon chips (OrderWeapon_*) and a star stepper, not an OptionButton / SpinBox
+	assert_true(screen.orderable_keys().size() > 0, "the workshop lists orderable weapons")
+	assert_not_null(screen.find_child("OrderWeapon_" + String(screen.orderable_keys()[0]), true, false), "a chip per orderable weapon")
 	var r: Dictionary = _press("ws:order")
 	assert_true(bool(r["ok"]), "an order with credits goes through: %s" % str(r))
 	assert_false((gs.c.up["order"] as Dictionary).is_empty(), "the order waits for the next raid")

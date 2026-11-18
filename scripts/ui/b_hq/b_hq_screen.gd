@@ -9,10 +9,11 @@ extends Control
 ## upward (`intent`); the flow applies it to the session and calls `show_result` (Signal Up, Call Down: this view never
 ## changes the session). A buy the rules refuse is greyed with its reason (BHqWhy), before and after it is pressed. No red on this screen.
 ## SC6b (designer pick 2026-11-17): the screen is the DISK MAP (ALTS alt_A2): the HQ is our server's disk. /root is the
-## platter (one wedge per integrity point, art's HqPlatter in "PlatterSlot") with the REPAIR slab; INVENTORY, DEPOT and
-## VAULT are independent buys (no build order, each checked against the credits now, price form "Need N Credits"); the
-## WORKSHOP partition holds the device tiles; CREW lists the crew files (the picked file shows its actions), RECRUIT,
-## STASH and TALENTS are the doors to their screens. The standard run HUD (BHqTape) stays on top.
+## platter (one wedge per integrity point, art's HqPlatter in "PlatterSlot"), the hero, with the small REPAIR x1 card on
+## its rim at the next sector; INVENTORY, DEPOT and VAULT are independent buys (no build order, each checked against the
+## credits now, price form "Need N Credits") and the city services sit under them, all as tiles (HQ3); the WORKSHOP
+## partition holds the device tiles and the weapon order; CREW lists the crew files (the picked file shows its actions)
+## under the RECRUIT / STASH / TALENTS door tiles. The standard run HUD (BHqTape) stays on top.
 ## Contract: docs/handoff/STATE_screens_s8b.md.
 
 ## A move for the session (BCampaignSession.move), e.g. "ws:repair", "recruit:CLASS", "talent:1@0".
@@ -23,21 +24,35 @@ signal closed()
 signal tab_requested(tab: String)
 
 const COL_W := 330
-const COL_ROOT_W := 430
-## The platter's size, the tile and slot sizes, the REPAIR slab's height, the volume slot squares (px).
-const PLATTER_SIZE := Vector2(150, 150)
-const TILE_SIZE := Vector2(172, 70)
-const TILE_ICON := 44.0
-const TILE_ICON_AT := Vector2(8, 13)
-const TILE_TEXT_PAD := 60
-const SLAB_H := 50.0
-const SLOT_SQ := Vector2(18, 18)
-const SLOT_GAP := 4
+const COL_ROOT_W := 500
+## HQ3 (blind judge hq_ig1): the platter is the hero (large, centered in a stage), the REPAIR x1 card sits on its rim at
+## the next sector, every buy is a tile (icon, name, price, state).
+const PLATTER_SIZE := Vector2(300, 300)
+const STAGE_SIZE := Vector2(460, 330)
+const REPAIR_SIZE := Vector2(152, 64)
+## The compass angle (deg) the REPAIR card parks at when no sector is marked (full integrity).
+const REPAIR_IDLE_DEG := 135.0
+const LEAD_PX := 2.0
+const LEAD_DOT := 4.0
+const TILE_SIZE := Vector2(150, 54)
+const PART_TILE := Vector2(148, 68)
+const SVC_TILE := Vector2(0, 62)
+const DOOR_TILE := Vector2(96, 52)
+const TILE_ICON := 34.0
+const TILE_ICON_PX := 30.0
+const TILE_PAD := 8
+const CHIP_SQ := 32.0
+const CHIP_ICON := 24.0
+const SLOT_SQ := Vector2(12, 12)
+const SLOT_GAP := 3
 const SLOT_MAX_DRAWN := 8
-const BUY_W := 150.0
-const BUY_H := 32.0
-const DOOR_H := 46.0
+const STAR_PX := 11.0
 const FILE_H := 40.0
+## HQ3: one label system, a Palette token per meaning: structure (every section sticker, icons, tile edges) is the HQ
+## cyan (BHqLook.cyan), the one loud action (REPAIR) is PRIMARY, the picked thing is PICKED. Class hues on the crew
+## files are the class's own meaning.
+const PRIMARY := Palette.CELL_PINK
+const PICKED := Palette.CELL_ACID
 ## A refused buy's lettering (the row stays pressable: the rules answer in words). Critic UI r1: greyed, not red.
 const REFUSED := Palette.TEXT_LO
 ## Critic UI r1 (HQ, toward round42 `hq_actions.png`): the integrity art at 2x, the section sticker tilt (rad), the
@@ -66,7 +81,9 @@ var buttons: Dictionary = {}
 var platter_slot: Control = null
 ## The crew file open on the CREW partition (operative id; -1 = the first).
 var picked_op: int = -1
-var order_pick: OptionButton = null
+## HQ3: the weapon order's picks (the weapon key chip and the star stepper's value); "" = the first orderable weapon.
+var order_key: String = ""
+var order_st: int = 1
 var order_star: SpinBox = null
 var _body: HBoxContainer = null
 var _head: Label = null
@@ -125,7 +142,7 @@ func refresh() -> void:
 	v.add_child(_body)
 	_build_root(_body)
 	_build_workshop(_column(tr("WORKSHOP"), BHqLook.cyan()))
-	_build_crew(_column(tr("CREW"), Palette.GAIN))
+	_build_crew(_column(tr("CREW"), BHqLook.cyan()))
 	if not BCampaignSession.WS_SCREENS.has(gs.c.screen):
 		# critic UI r1: closed between raids: the panels fade under a CLOSED stamp (the rows still answer in words)
 		_body.modulate.a = CLOSED_ALPHA
@@ -181,7 +198,8 @@ func _build_head(v: VBoxContainer) -> void:
 	h.add_child(back)
 
 
-## The /root column: the platter with the REPAIR slab, then the three independent partition buys.
+## The /root column (HQ3): the platter is the hero (large, centered, the first read) with the REPAIR x1 card on its rim at
+## the next sector, then the three independent partition buys and the city services as tiles.
 func _build_root(body: HBoxContainer) -> void:
 	var c: BCampaignState = gs.c
 	var K: TakeoverContent = gs.K
@@ -201,68 +219,196 @@ func _build_root(body: HBoxContainer) -> void:
 	pv.add_theme_constant_override("separation", UiTheme.SP_S)
 	sc.add_child(pv)
 	pv.add_child(_sticker_caption(tr("/root"), BHqLook.cyan()))
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", UiTheme.GUTTER)
-	pv.add_child(top)
+	var stage := Control.new()
+	stage.name = "PlatterStage"
+	stage.custom_minimum_size = STAGE_SIZE
+	stage.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	pv.add_child(stage)
 	platter_slot = Control.new()
 	platter_slot.name = "PlatterSlot"
 	platter_slot.custom_minimum_size = PLATTER_SIZE
-	top.add_child(platter_slot)
+	platter_slot.size = PLATTER_SIZE
+	platter_slot.position = (STAGE_SIZE - PLATTER_SIZE) * 0.5
+	stage.add_child(platter_slot)
 	_mount_platter(c.hq_hp, c.hq_max)
-	var side := VBoxContainer.new()
-	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	side.add_theme_constant_override("separation", UiTheme.SP_XS)
-	top.add_child(side)
+	_repair_card(stage)
 	var readout := BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("HQ INTEGRITY %d / %d"), [c.hq_hp, c.hq_max]), Palette.display(),
 		UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI)
 	readout.name = "IntegrityReadout"
-	side.add_child(readout)
+	readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pv.add_child(readout)
 	if c.hq_hp < c.hq_max:
-		side.add_child(BHqLook.text(tr("corrupted in the last raid"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true))
-	var slab: Button = _item(side, tr("REPAIR"), K.lv("repairCost"), "ws:repair", gs.ws_why("repair", ""), Palette.CELL_PINK)
-	slab.custom_minimum_size.y = SLAB_H
-	side.add_child(BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("PATCH +%d"), [K.lv("repairAmt")]), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
-		Palette.CELL_ACID))
-	pv.add_child(_sticker_caption(tr("any partition, any time"), Palette.GAIN))
-	_partition(pv, tr("INVENTORY"), int(u["inv"]), K.lv("buyInvMax"), K.lv("buyInv"), "ws:inv", gs.ws_why("inv", ""))
-	_partition(pv, tr("DEPOT"), int(u["depot"]), K.lv("depotMax"), K.lv("buyDepot"), "ws:depot", gs.ws_why("depot", ""))
-	_partition(pv, tr("VAULT"), int(u["vault"]), K.lv("vaultMax"), K.lv("buyVault"), "ws:vault", gs.ws_why("vault", ""))
+		var lost := BHqLook.text(tr("corrupted in the last raid"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true)
+		lost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pv.add_child(lost)
+	var parts := HBoxContainer.new()
+	parts.add_theme_constant_override("separation", UiTheme.SP_XS)
+	pv.add_child(parts)
+	_partition(parts, tr("INVENTORY"), StatIcon.ARMORY, int(u["inv"]), K.lv("buyInvMax"), K.lv("buyInv"), "ws:inv", gs.ws_why("inv", ""))
+	_partition(parts, tr("DEPOT"), StatIcon.RACK, int(u["depot"]), K.lv("depotMax"), K.lv("buyDepot"), "ws:depot", gs.ws_why("depot", ""))
+	_partition(parts, tr("VAULT"), StatIcon.LOCK, int(u["vault"]), K.lv("vaultMax"), K.lv("buyVault"), "ws:vault", gs.ws_why("vault", ""))
 
 
-## One partition: its name, the volume slots (built / not built) and now / max, and its own BUY (price, lock reason).
-func _partition(col: Control, word: String, now: int, most: int, cost: int, move: String, why: Dictionary) -> void:
-	var box := PanelContainer.new()
-	box.name = "Partition_" + word
-	var sb: StyleBoxFlat = BHqLook.box(BHqLook.CARD, Color(BHqLook.cyan(), ROW_EDGE_ALPHA), 1.0, 2)
-	sb.set_content_margin_all(ROW_PAD)
-	box.add_theme_stylebox_override("panel", sb)
-	col.add_child(box)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", UiTheme.SP_XS)
-	box.add_child(v)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", UiTheme.GUTTER)
-	v.add_child(h)
-	var info := VBoxContainer.new()
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(info)
-	info.add_child(BHqLook.text(word, Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", SLOT_GAP)
-	info.add_child(row)
-	for i in mini(most, SLOT_MAX_DRAWN):
-		row.add_child(_slot_square(i < now))
-	row.add_child(BHqLook.text("%d / %d" % [now, most], Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID))
+## The city services as tiles (the map sells nothing; these live on the HQ): DEFLECT HEAT, RESTORE THE SAFETY NET, REPAIR x3.
+func _build_services(col: VBoxContainer) -> void:
+	var K: TakeoverContent = gs.K
+	col.add_child(_sticker_caption(tr("City services"), BHqLook.cyan()))
+	_service(col, BHqWhy.tr_fmt(TextDb.mark("DEFLECT HEAT (Heat -%d)"), [K.lv("shopHeatDown")]), StatIcon.COOLING, K.lv("shopHeat"), "shop:heat", gs.shop_why("heat", ""))
+	_service(col, tr("RESTORE THE SAFETY NET"), StatIcon.ICE, K.lv("shopNet"), "shop:net", gs.shop_why("net", ""))
+	_service(col, BHqWhy.tr_fmt(TextDb.mark("REPAIR HQ +%d"), [K.lv("shopHq")]), StatIcon.HOME, K.lv("shopHqCost"), "shop:hq", gs.shop_why("hq", ""))
+
+
+## The REPAIR x1 card (the one loud action): a small card on the platter's rim beside the ringed next-repair sector, with a
+## lime leader line to it; parked low right when nothing is marked.
+func _repair_card(stage: Control) -> void:
+	var K: TakeoverContent = gs.K
+	var pl := platter_slot.get_child(0) as HqPlatter
+	var n: int = maxi(1, pl.wedge_count())
+	var idx: int = pl.next_index()
+	var deg: float = REPAIR_IDLE_DEG
+	if idx >= 0:
+		deg = pl.look.start_deg + (float(idx) + 0.5) * 360.0 / float(n)
+	var dir := Vector2(sin(deg_to_rad(deg)), -cos(deg_to_rad(deg)))
+	var centre: Vector2 = STAGE_SIZE * 0.5
+	var rim: Vector2 = centre + dir * PLATTER_SIZE.x * 0.5
+	var half: Vector2 = REPAIR_SIZE * 0.5
+	var at: Vector2 = rim + Vector2(dir.x * half.x, dir.y * half.y) - half
+	at = at.clamp(Vector2.ZERO, STAGE_SIZE - REPAIR_SIZE)
+	var why: Dictionary = gs.ws_why("repair", "")
+	var card: Button = _tile(stage, "ws:repair", tr("REPAIR"), _stat_icon(StatIcon.HP, TILE_ICON_PX, PRIMARY), PRIMARY, REPAIR_SIZE)
+	card.name = "RepairCard"
+	card.position = at
+	var box: VBoxContainer = card.get_meta("box")
+	box.add_child(BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("PATCH +%d"), [K.lv("repairAmt")]), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), PICKED))
+	box.add_child(_price_line(K.lv("repairCost"), why))
+	_grey_if(card, why)
+	if idx >= 0:
+		var lead := Control.new()
+		lead.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lead.set_anchors_preset(Control.PRESET_FULL_RECT)
+		stage.add_child(lead)
+		stage.move_child(lead, card.get_index())
+		var to: Vector2 = at + half
+		lead.draw.connect(func() -> void:
+			lead.draw_line(rim, to, PICKED, LEAD_PX)
+			lead.draw_circle(rim, LEAD_DOT, PICKED))
+	if not why.is_empty() and not why.has("need"):
+		var rs := BHqLook.text(BHqWhy.text(why), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), REFUSED, true)
+		rs.name = "RepairWhy"
+		rs.custom_minimum_size.x = REPAIR_SIZE.x
+		rs.size = Vector2(REPAIR_SIZE.x, 0)
+		rs.position = at + Vector2(0, REPAIR_SIZE.y + 2.0)
+		if rs.position.y + 2.0 * UiTheme.font_px(UiTheme.CAPTION) > STAGE_SIZE.y:
+			rs.position = Vector2(at.x, at.y - 2.0 * UiTheme.font_px(UiTheme.CAPTION) - 4.0)
+		stage.add_child(rs)
+
+
+## One partition tile: icon, name, volume slots (built / not built) with now / max, its own price or lock state.
+func _partition(row: Control, word: String, kind: StringName, now: int, most: int, cost: int, move: String, why: Dictionary) -> void:
 	var built: bool = now >= most
-	# the buy and its reason stack at the right, so the partition is no taller than its name and slots (HQ2: fits 720)
-	var buy := VBoxContainer.new()
-	buy.custom_minimum_size.x = BUY_W
-	buy.add_theme_constant_override("separation", 0)
-	h.add_child(buy)
-	var b: Button = _item(buy, tr("BUILT") if built else tr("BUY"), -1 if built else cost, move, {} if built else why, Palette.GAIN, false)
-	b.custom_minimum_size = Vector2(BUY_W, BUY_H)
-	if not why.is_empty() and not built:
-		_why(buy, why)
+	var b: Button = _tile(row, move, word, _stat_icon(kind, TILE_ICON_PX, BHqLook.cyan()), BHqLook.cyan(), PART_TILE)
+	b.name = "Partition_" + word
+	var box: VBoxContainer = b.get_meta("box")
+	var pips := HBoxContainer.new()
+	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pips.add_theme_constant_override("separation", SLOT_GAP)
+	for i in mini(most, SLOT_MAX_DRAWN):
+		pips.add_child(_slot_square(i < now))
+	pips.add_child(BHqLook.text("%d / %d" % [now, most], Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID))
+	box.add_child(pips)
+	if built:
+		box.add_child(BHqLook.text(tr("BUILT"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID))
+	else:
+		box.add_child(_price_line(cost, why))
+	_grey_if(b, why if not built else {})
+
+
+## One city service tile (the map sells nothing; these live on the HQ).
+func _service(grid: Control, word: String, kind: StringName, cost: int, move: String, why: Dictionary) -> void:
+	var b: Button = _tile(grid, move, word, _stat_icon(kind, TILE_ICON_PX, BHqLook.cyan()), BHqLook.cyan(), SVC_TILE)
+	var box: VBoxContainer = b.get_meta("box")
+	box.add_child(_price_line(cost, why))
+	_grey_if(b, why)
+	# the rules' one-line reason (not a credit shortfall: the price line says that) is the tile's third line, full in the tooltip
+	if not why.is_empty() and not why.has("need"):
+		b.tooltip_text = BHqWhy.text(why)
+		box.add_child(_reason_line(BHqWhy.text(why)))
+
+
+## The price line of a buy: "N Credits", or the locked form "Need N Credits" (the price, never the shortfall) when the
+## credits are short.
+func _price_line(cost: int, why: Dictionary) -> Label:
+	var short: bool = why.has("need")
+	var t: String = BWorkshopScreen.needs_words(int(why["need"])) if short else BHqWhy.tr_fmt(TextDb.mark("%d Credits"), [cost])
+	var l := BHqLook.text(t, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), REFUSED if not why.is_empty() else PICKED)
+	l.name = "Price"
+	return l
+
+
+## A tile's refused look: the lettering greys (the tile stays pressable; the rules answer in words).
+func _grey_if(b: Button, why: Dictionary) -> void:
+	if not why.is_empty():
+		b.add_theme_color_override("font_color", REFUSED)
+
+
+## The reason of a refused (non-credit) tile as one muted line (clipped; the tooltip has it whole).
+func _reason_line(words: String) -> Label:
+	var l := BHqLook.text(words, Palette.body(), UiTheme.font_px(UiTheme.CAPTION), REFUSED)
+	l.name = "Why"
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	return l
+
+
+## A tile: a flat button (move `move`, accent edge) with an icon at the left and a text box (`box`, meta) of lines.
+## The first line is the name. Returns the button; callers add their lines to `box`.
+func _tile(parent: Control, move: String, title: String, icon: Control, accent: Color, size: Vector2) -> Button:
+	var b := Button.new()
+	b.text = ""
+	b.clip_contents = true
+	_row_look(b, accent)
+	b.custom_minimum_size = size
+	b.tooltip_text = title
+	b.set_meta("words", title)
+	var m := MarginContainer.new()
+	m.set_anchors_preset(Control.PRESET_FULL_RECT)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + side, TILE_PAD)
+	b.add_child(m)
+	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_theme_constant_override("separation", UiTheme.SP_XS)
+	m.add_child(h)
+	if icon != null:
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(icon)
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 0)
+	h.add_child(box)
+	var t := BHqLook.text(title, Palette.display(), UiTheme.font_px(UiTheme.BODY), accent if accent == PRIMARY else Palette.TEXT_HI)
+	t.name = "Title"
+	t.clip_text = true
+	t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	box.add_child(t)
+	b.set_meta("box", box)
+	if move != "":
+		b.pressed.connect(func() -> void: intent.emit(move))
+		buttons[move] = b
+	parent.add_child(b)
+	return b
+
+
+## A kit stat icon (StatIcon) as a control, `px` square.
+func _stat_icon(kind: StringName, px: float, col: Color) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(px, px)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func() -> void: StatIcon.draw(c, c.size * 0.5, px * 0.42, kind, col))
+	return c
 
 
 ## Fills the PlatterSlot with art's HqPlatter (once, sized to the slot) and shows the integrity on it; the next wedge is
@@ -381,7 +527,7 @@ func _item(col: Control, label: String, cost: int, move: String, why: Dictionary
 ## The reason under a refused row: the grease NEEDS when it is credits, else the rules' words, muted.
 func _why(col: Control, why: Dictionary) -> void:
 	if why.has("need"):
-		var need := PencilNote.new(BWorkshopScreen.needs_words(int(why["need"])), Palette.HEAT_FLAGGED, NEEDS_TILT)
+		var need := BHqLook.text(BWorkshopScreen.needs_words(int(why["need"])), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), REFUSED)
 		need.name = "Needs"
 		col.add_child(need)
 		return
@@ -400,8 +546,6 @@ func _section(col: Control, word: String, accent: Color) -> void:
 
 
 func _build_workshop(col: VBoxContainer) -> void:
-	var K: TakeoverContent = gs.K
-	var u: Dictionary = gs.c.up
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", UiTheme.SP_XS)
@@ -409,84 +553,112 @@ func _build_workshop(col: VBoxContainer) -> void:
 	col.add_child(grid)
 	for k in gs.cr.workshop_devices:
 		_device_tile(grid, String(k))
-	_section(col, tr("Weapon order (delivered at the next raid)"), Palette.HEAT_FLAGGED)
-	var od: Variant = u.get("order")
-	if od is Dictionary and not (od as Dictionary).is_empty():
-		_line(col, BHqWhy.tr_fmt(TextDb.mark("Waiting: %s, %d stars"), [_weapon_name(String(od["k"])), int(od["st"])]))
-	order_pick = OptionButton.new()
-	order_pick.clip_text = true
-	_row_look(order_pick, Palette.HEAT_FLAGGED)
-	_popup_look(order_pick)
-	for k in _orderable():
-		order_pick.add_item(_weapon_name(k))
-		order_pick.set_item_metadata(order_pick.item_count - 1, k)
-	col.add_child(order_pick)
-	order_star = SpinBox.new()
-	order_star.min_value = 1
-	order_star.max_value = maxi(1, K.lv("orderStarMax"))
-	order_star.prefix = tr("stars")
-	_row_look(order_star.get_line_edit(), Palette.HEAT_FLAGGED)
-	col.add_child(order_star)
-	var ob := Button.new()
-	ob.text = tr("ORDER")
-	_row_look(ob, Palette.HEAT_FLAGGED)
-	ob.pressed.connect(func() -> void: intent.emit(order_move()))
-	buttons["ws:order"] = ob
-	col.add_child(ob)
-	var ow: Dictionary = gs.ws_why("order", order_move().trim_prefix("ws:order:"))
-	if not ow.is_empty():
-		ob.add_theme_color_override("font_color", REFUSED)
-		_why(col, ow)
+	_build_order(col)
 
 
-## One device file of the WORKSHOP partition: its pictogram, name, stars and price, its lock reason under it.
+## One device tile of the WORKSHOP partition: its pictogram, name, the star glyphs (1 > 2), price or lock, the reason.
 func _device_tile(grid: GridContainer, k: String) -> void:
 	var d: BDeviceData = gs.RK.devices.get(k)
 	var nm: String = TextDb.t(d, "display_name") if d != null else k
 	var why: Dictionary = gs.ws_why("dev", k)
 	var cost: int = gs.K.lv("buyDevStar")
 	var done: bool = (gs.c.up["dev"] as Dictionary).has(k)
-	var cell := VBoxContainer.new()
-	cell.add_theme_constant_override("separation", UiTheme.SP_XS)
-	grid.add_child(cell)
-	var b := Button.new()
-	b.name = "Device_" + k
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.clip_text = true
-	var state: String = BHqLook.stars(2) if done else BHqWhy.tr_fmt(TextDb.mark("%d cr   * > **"), [cost])
-	b.text = "%s\n%s" % [nm, state]
-	_row_look(b, BHqLook.cyan())
-	b.custom_minimum_size = TILE_SIZE
-	for key in ["normal", "focus", "disabled", "read_only", "hover", "pressed", "hover_pressed"]:
-		var sbx: StyleBoxFlat = (b.get_theme_stylebox(key) as StyleBoxFlat).duplicate()
-		sbx.content_margin_left = TILE_TEXT_PAD
-		b.add_theme_stylebox_override(key, sbx)
 	var ic: Control = BHqLook.icon(gs.RK, k, true, Vector2(TILE_ICON, TILE_ICON), Palette.PAPER)
-	ic.position = TILE_ICON_AT
+	var b: Button = _tile(grid, "ws:dev:" + k, nm, ic, BHqLook.cyan(), TILE_SIZE)
+	b.name = "Device_" + k
+	var box: VBoxContainer = b.get_meta("box")
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", UiTheme.SP_XS)
+	box.add_child(row)
+	row.add_child(BHqLook.star_path(0, 2, STAR_PX) if done else BHqLook.star_path(1, 2, STAR_PX))
+	if not done:
+		box.add_child(_price_line(cost, why))
+	_grey_if(b, why)
+	if not why.is_empty() and not done and not why.has("need"):
+		b.tooltip_text = BHqWhy.text(why)
+
+
+## The weapon order (delivered at the next raid): weapon chips, a star stepper, the ORDER tile with its price.
+func _build_order(col: VBoxContainer) -> void:
+	var K: TakeoverContent = gs.K
+	var u: Dictionary = gs.c.up
+	col.add_child(_sticker_caption(tr("Weapon order"), BHqLook.cyan()))
+	col.add_child(BHqLook.text(tr("delivered at the next raid"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true))
+	var od: Variant = u.get("order")
+	if od is Dictionary and not (od as Dictionary).is_empty():
+		_line(col, BHqWhy.tr_fmt(TextDb.mark("Waiting: %s, %d stars"), [_weapon_name(String(od["k"])), int(od["st"])]))
+	var keys: Array = _orderable()
+	if order_key == "" or not keys.has(order_key):
+		order_key = String(keys[0]) if not keys.is_empty() else ""
+	var chips := HFlowContainer.new()
+	chips.name = "OrderChips"
+	chips.add_theme_constant_override("h_separation", UiTheme.SP_XS)
+	chips.add_theme_constant_override("v_separation", UiTheme.SP_XS)
+	col.add_child(chips)
+	for k in keys:
+		chips.add_child(_weapon_chip(String(k)))
+	order_star = SpinBox.new()
+	order_star.min_value = 1
+	order_star.max_value = maxi(1, K.lv("orderStarMax"))
+	order_st = clampi(order_st, 1, int(order_star.max_value))
+	order_star.value = order_st
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", UiTheme.SP_S)
+	col.add_child(row)
+	var stepper := ValueStepper.new(order_star, "OrderStar")
+	row.add_child(stepper)
+	order_star.value_changed.connect(func(v: float) -> void:
+		order_st = int(v)
+		refresh())
+	var mv: String = order_move()
+	var ow: Dictionary = gs.ws_why("order", mv.trim_prefix("ws:order:"))
+	var ob: Button = _tile(row, "", tr("ORDER"), BHqLook.star_path(0, 1, STAR_PX * 1.4), BHqLook.cyan(), TILE_SIZE)
+	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ob.custom_minimum_size.y = SVC_TILE.y + TILE_PAD
+	ob.name = "OrderTile"
+	ob.pressed.connect(func() -> void: intent.emit(mv))
+	buttons["ws:order"] = ob
+	var obox: VBoxContainer = ob.get_meta("box")
+	if order_key != "":
+		obox.add_child(BHqLook.text(_weapon_name(order_key), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID))
+	obox.add_child(_price_line(gs.ws_order_cost(order_st), ow))
+	_grey_if(ob, ow)
+	if not ow.is_empty() and not ow.has("need"):
+		ob.tooltip_text = BHqWhy.text(ow)
+		obox.add_child(_reason_line(BHqWhy.text(ow)))
+
+
+## One weapon chip of the order picker: the weapon's pictogram, ringed when picked (the name is its tooltip).
+func _weapon_chip(k: String) -> Button:
+	var b := Button.new()
+	b.name = "OrderWeapon_" + k
+	b.custom_minimum_size = Vector2(CHIP_SQ, CHIP_SQ)
+	b.tooltip_text = _weapon_name(k)
+	var on: bool = k == order_key
+	b.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.CARD, PICKED if on else Color(BHqLook.cyan(), ROW_EDGE_ALPHA), 2.0 if on else 1.0, 2))
+	b.add_theme_stylebox_override("focus", BHqLook.box(BHqLook.CARD, PICKED, 2.0, 2))
+	for key in ["hover", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(key, BHqLook.box(BHqLook.bg_hot(), PICKED, 2.0, 2))
+	var ic: Control = BHqLook.icon(gs.RK, k, false, Vector2(CHIP_ICON, CHIP_ICON), Palette.PAPER)
+	ic.position = Vector2(CHIP_SQ - CHIP_ICON, CHIP_SQ - CHIP_ICON) * 0.5
 	b.add_child(ic)
-	var move: String = "ws:dev:" + k
-	b.pressed.connect(func() -> void: intent.emit(move))
-	buttons[move] = b
-	cell.add_child(b)
-	if not why.is_empty():
-		b.add_theme_color_override("font_color", REFUSED)
-		if not done:
-			_why(cell, why)
-
-
-## The pick list's popup on the glass (critic UI r1: no stock popup).
-func _popup_look(ob: OptionButton) -> void:
-	var pm: PopupMenu = ob.get_popup()
-	pm.add_theme_stylebox_override("panel", BHqLook.box(BHqLook.GLASS, BHqLook.cyan(), 1.0, 2))
-	pm.add_theme_stylebox_override("hover", BHqLook.box(BHqLook.bg_hot(), BHqLook.ACTIVE, 1.0, 2))
-	pm.add_theme_font_override("font", Palette.mono())
+	b.pressed.connect(func() -> void:
+		order_key = k
+		refresh())
+	return b
 
 
 ## The order move of the picked weapon and star ("ws:order:KEY:STAR").
 func order_move() -> String:
-	if order_pick == null or order_pick.item_count == 0 or order_pick.selected < 0:
+	if order_key == "":
 		return "ws:order:"
-	return "ws:order:%s:%d" % [String(order_pick.get_item_metadata(order_pick.selected)), int(order_star.value)]
+	return "ws:order:%s:%d" % [order_key, order_st]
+
+
+## The weapon keys the workshop can order now (sorted by id).
+func orderable_keys() -> Array:
+	return _orderable()
 
 
 func _orderable() -> Array:
@@ -524,7 +696,22 @@ func _names(ks: PackedStringArray, f: Callable) -> String:
 
 func _build_crew(col: VBoxContainer) -> void:
 	var c: BCampaignState = gs.c
-	var K: TakeoverContent = gs.K
+	# HQ3: RECRUIT / STASH / TALENTS are one row of door tiles at the head of the crew file (they were two near-empty columns)
+	var doors := HBoxContainer.new()
+	doors.add_theme_constant_override("separation", UiTheme.SP_XS)
+	col.add_child(doors)
+	for d in [[tr("RECRUIT"), BWorkshopScreen.TAB_RECRUIT, StatIcon.CREW], [tr("STASH"), BWorkshopScreen.TAB_WEAPONS, StatIcon.ARMORY],
+			[tr("TALENTS"), BWorkshopScreen.TAB_TALENTS, StatIcon.RANK]]:
+		var tab: String = d[1]
+		var db: Button = _tile(doors, "", String(d[0]), null, BHqLook.cyan(), DOOR_TILE)
+		db.name = "Door_" + String(d[0]).to_upper()
+		db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		db.pressed.connect(func() -> void: tab_requested.emit(tab))
+		var box: VBoxContainer = db.get_meta("box")
+		box.add_child(_stat_icon(d[2], TILE_ICON_PX * 0.6, BHqLook.cyan()))
+		box.move_child(box.get_child(box.get_child_count() - 1), 0)
+	_build_services(col)
+	col.add_child(_sticker_caption(tr("Crew files"), BHqLook.cyan()))
 	if c.crew.is_empty():
 		_line(col, tr("No operatives yet."))
 	var sel: BOperativeState = null
@@ -539,7 +726,7 @@ func _build_crew(col: VBoxContainer) -> void:
 		f.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		f.clip_text = true
 		f.text = BHqWhy.tr_fmt(TextDb.mark("%s  %s  lv %d  (%d xp)"), [o.cs, _class_name(o.cls), o.lv, o.xp]).to_upper()
-		_row_look(f, BHqLook.ACTIVE if o == sel else BHqLook.class_color(o.cls))
+		_row_look(f, PICKED if o == sel else BHqLook.class_color(o.cls))
 		f.custom_minimum_size.y = FILE_H
 		f.add_theme_color_override("font_color", BHqLook.class_color(o.cls))
 		var oid0: int = o.id
@@ -549,29 +736,6 @@ func _build_crew(col: VBoxContainer) -> void:
 		col.add_child(f)
 		if o == sel:
 			_crew_file(col, o)
-	var rec := Button.new()
-	rec.name = "Door_RECRUIT"
-	rec.text = tr("RECRUIT")
-	_row_look(rec, Palette.GAIN)
-	rec.pressed.connect(func() -> void: tab_requested.emit(BWorkshopScreen.TAB_RECRUIT))
-	col.add_child(rec)
-	_section(col, tr("City services"), Palette.HEAT_FLAGGED)
-	_item(col, BHqWhy.tr_fmt(TextDb.mark("DEFLECT HEAT (Heat -%d)"), [K.lv("shopHeatDown")]), K.lv("shopHeat"), "shop:heat", gs.shop_why("heat", ""), Palette.HEAT_FLAGGED)
-	_item(col, tr("RESTORE THE SAFETY NET"), K.lv("shopNet"), "shop:net", gs.shop_why("net", ""), Palette.HEAT_FLAGGED)
-	_item(col, BHqWhy.tr_fmt(TextDb.mark("REPAIR HQ +%d"), [K.lv("shopHq")]), K.lv("shopHqCost"), "shop:hq", gs.shop_why("hq", ""), Palette.HEAT_FLAGGED)
-	var doors := HBoxContainer.new()
-	doors.add_theme_constant_override("separation", UiTheme.SP_XS)
-	col.add_child(doors)
-	for d in [[tr("STASH"), BWorkshopScreen.TAB_WEAPONS], [tr("TALENTS"), BWorkshopScreen.TAB_TALENTS]]:
-		var db := Button.new()
-		db.name = "Door_" + String(d[0]).to_upper()
-		db.text = String(d[0])
-		db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_row_look(db, BHqLook.cyan())
-		db.custom_minimum_size.y = DOOR_H
-		var tab: String = d[1]
-		db.pressed.connect(func() -> void: tab_requested.emit(tab))
-		doors.add_child(db)
 
 
 ## The open crew file: station, traits, talents, weapons, the slot buy, the talent offers and the deck CUT / UPGRADE.
@@ -587,7 +751,7 @@ func _crew_file(col: VBoxContainer, o: BOperativeState) -> void:
 		ws.append(BHqWhy.tr_fmt(TextDb.mark("%s %s (kept)"), [_weapon_name(String(kp["k"])), BHqLook.stars(int(kp.get("st", 1)))]))
 	_line(col, BHqWhy.tr_fmt(TextDb.mark("Weapons: %s"), [", ".join(ws) if not ws.is_empty() else tr("none")]))
 	var slots: int = int((c.up["slots"] as Dictionary).get(o.id, 0))
-	_item(col, BHqWhy.tr_fmt(TextDb.mark("WEAPON SLOT +1  (bought %d)"), [slots]), gs.ws_slot_cost(), "ws:slot:%d" % o.id, gs.ws_why("slot", str(o.id)), Palette.GAIN)
+	_item(col, BHqWhy.tr_fmt(TextDb.mark("WEAPON SLOT +1  (bought %d)"), [slots]), gs.ws_slot_cost(), "ws:slot:%d" % o.id, gs.ws_why("slot", str(o.id)), BHqLook.cyan())
 	_build_restation(col, o)
 	_build_talents(col, o)
 
@@ -639,4 +803,6 @@ func _build_restation(col: VBoxContainer, o: BOperativeState) -> void:
 
 func _move_words(move: String) -> String:
 	var b: Button = buttons.get(move)
-	return b.text if b != null else move
+	if b == null:
+		return move
+	return String(b.get_meta("words")) if b.has_meta("words") else b.text
