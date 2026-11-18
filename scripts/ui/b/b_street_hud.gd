@@ -137,7 +137,7 @@ func _build_header(vs: Vector2) -> void:
 	line.add_child(BHqLook.text("%d/%d" % [s.hp, s.max_hp], disp, UiTheme.font_px(UiTheme.LABEL), INK))
 	line.add_child(BHqLook.text(tr("UNBANKED CR"), mono, UiTheme.font_px(UiTheme.CAPTION), DIM))
 	line.add_child(BHqLook.text(str(s.unb_credits), disp, UiTheme.font_px(UiTheme.LABEL), BStreetLook.ROUTE_WALKED))
-	box.add_child(BHqLook.text(BStreetInfo.orient(s), mono, UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan()))
+	box.add_child(BHqLook.text(BStreetInfo.orient(s), mono, UiTheme.font_px(UiTheme.BODY), BHqLook.cyan()))
 	add_child(p)
 	_header = p
 
@@ -304,6 +304,28 @@ func _make_key() -> Control:
 		cell.add_child(sw)
 		cell.add_child(BHqLook.text(String(words[state]), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), INK))
 		grid.add_child(cell)
+	# the room types: one swatch in the room's own color per kind, with the room word
+	v.add_child(_rule())
+	var types := GridContainer.new()
+	types.name = "TypeKey"
+	types.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	types.columns = 2
+	types.add_theme_constant_override("h_separation", UiTheme.SP_M)
+	types.add_theme_constant_override("v_separation", UiTheme.SP_XS)
+	v.add_child(types)
+	for k in BStreetInfo.KIND_ORDER:
+		var kn := StreetNodeState.new()
+		kn.type = String(k)
+		var tc := HBoxContainer.new()
+		tc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tc.add_theme_constant_override("separation", UiTheme.SP_S)
+		var ts := ColorRect.new()
+		ts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ts.color = _kind_col(kn)
+		ts.custom_minimum_size = Vector2(UiTheme.SP_S, UiTheme.SP_S)
+		tc.add_child(ts)
+		tc.add_child(BHqLook.text(BWords.node_word(String(k)), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), INK))
+		types.add_child(tc)
 	return p
 
 
@@ -321,7 +343,7 @@ func _build_controls(vs: Vector2) -> void:
 	add_child(row)
 	_controls = row
 	# the GO key's text width: its share of the row (2 : 1 with GRID VIEW) less its glass margins and edge
-	_go_text_w = (w - BStreetLook.GAP) * 2.0 / 3.0 - 2.0 * (UiTheme.SP_S + BStreetLook.EDGE_PX)
+	_go_text_w = (w - BStreetLook.GAP) * 2.0 / 3.0 - 2.0 * (BStreetLook.KEY_PAD + BStreetLook.EDGE_PX)
 	_go = _key("GoRoom", BStreetLook.ROUTE_HOVERED, 2.0)
 	_go.pressed.connect(func() -> void: go_pressed.emit())
 	row.add_child(_go)
@@ -329,7 +351,7 @@ func _build_controls(vs: Vector2) -> void:
 	_grid.pressed.connect(func() -> void: grid_pressed.emit())
 	row.add_child(_grid)
 	var gv: VBoxContainer = _grid.get_child(0)
-	var grid_w: float = (w - BStreetLook.GAP) / 3.0 - 2.0 * (UiTheme.SP_S + BStreetLook.EDGE_PX)
+	var grid_w: float = (w - BStreetLook.GAP) / 3.0 - 2.0 * (BStreetLook.KEY_PAD + BStreetLook.EDGE_PX)
 	var gt: String = tr("GRID VIEW")
 	var gl: Label = BHqLook.text(gt, Palette.display(), _fit_px(gt, Palette.display(), UiTheme.font_px(UiTheme.LABEL),
 		UiTheme.font_px(UiTheme.CAPTION), grid_w), BHqLook.cyan())
