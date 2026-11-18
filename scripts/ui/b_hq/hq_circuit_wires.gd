@@ -100,7 +100,7 @@ var core_r: float = 0.0
 ## and the x of its drop (a column in the gap under the wheel; NAN: it drops where it leaves the rim), its colour (the
 ## panel's; none: cyan) and the angle it leaves the rim at (radians from straight down; none: its place in the order).
 var plugs: Array = []
-var cyan: Color = Palette.NET_CYAN
+var cyan: Color = BHqLook.cyan()
 var pink: Color = Palette.CELL_PINK
 ## The bits' clock (s) and whether it runs (false under reduce effects / reduce motion, and in tests that freeze it).
 var clock: float = 0.0

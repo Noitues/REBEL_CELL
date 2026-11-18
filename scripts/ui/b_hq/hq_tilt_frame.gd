@@ -158,6 +158,8 @@ func _init(p_tilt: Tilt = Tilt.FAR_RIGHT, p_fill: Color = Palette.HQ_SLATE, p_ed
 	moving = not (Settings.reduce_effects or Settings.reduce_motion)
 	set_colours(p_edge)
 	sort_children.connect(func() -> void: refresh_mask.call_deferred())
+	# ANIM-R6 D7: the hologram's short fade completes with any press another helper takes.
+	MotionSkip.register_passive(self)
 
 
 func _layer(nm: String, mat: ShaderMaterial, drawer: Callable) -> Control:
@@ -320,7 +322,7 @@ func set_colours(p_edge: Color) -> void:
 		m.set_shader_parameter(&"halo_soft", B_HALO_SOFT * k)
 	for c in [_glow, _circuit, _bits]:
 		(c as Control).queue_redraw()
-	_holo_mat.set_shader_parameter(&"tint_top", Palette.NET_CYAN)
+	_holo_mat.set_shader_parameter(&"tint_top", BHqLook.cyan())
 	_holo_mat.set_shader_parameter(&"tint_bottom", Palette.CELL_PINK)
 	_holo_mat.set_shader_parameter(&"col_beam", p_edge.lerp(Palette.PAPER, 0.3))
 	queue_redraw()
@@ -416,7 +418,7 @@ func outline() -> PackedVector2Array:
 
 ## The edge's alpha: one intensity for every panel colour (a colour brighter than the cyan steps down).
 func edge_alpha() -> float:
-	var ref: float = Palette.NET_CYAN.get_luminance()
+	var ref: float = BHqLook.cyan().get_luminance()
 	var l: float = maxf(edge.get_luminance(), 0.001)
 	return EDGE_A * clampf(pow(minf(1.0, ref / l), EDGE_LUMA_POW), EDGE_STEP_MIN, 1.0)
 
@@ -543,6 +545,19 @@ func _apply_hot() -> void:
 		return
 	_tween = create_tween()
 	_tween.tween_method(_set_hot, hot, to, HOT_FADE)
+
+
+## MotionSkip (ANIM-R6 D7): whether the hologram's fade in or out is running.
+func motion_running() -> bool:
+	return _tween != null and _tween.is_valid() and _tween.is_running()
+
+
+## MotionSkip (ANIM-R6 D7): the hologram at its end state at once.
+func complete_motion() -> void:
+	if _tween != null:
+		_tween.kill()
+		_tween = null
+	_set_hot(1.0 if hovered or focused else 0.0)
 
 
 func _set_hot(v: float) -> void:

@@ -63,14 +63,11 @@ const TILTS := {
 	"REPAIR": HqTiltFrame.Tilt.FLAT_MIRROR,
 }
 ## B9a2: each panel's colour (its frame, rail, board and wire): the crew's side orange, the build and city side cyan,
-## the workshop yellow, REPAIR the cell's pink.
+## the workshop yellow, REPAIR the cell's pink. The build and city side (ORDER, SERVICES, BUILD, BUILD_R) is not listed:
+## it takes the city cyan through the skin (panel_colour).
 const PANEL_COLOURS := {
 	"CREW": Palette.ROUTE_ELITE,
 	"NEXTRAID": Palette.ROUTE_ELITE,
-	"ORDER": Palette.NET_CYAN,
-	"SERVICES": Palette.NET_CYAN,
-	"BUILD": Palette.NET_CYAN,
-	"BUILD_R": Palette.NET_CYAN,
 	"WORKSHOP": Palette.END_NOTE_YELLOW,
 	"REPAIR": Palette.CELL_PINK,
 }
@@ -279,7 +276,7 @@ const REFUSED := Palette.TEXT_MID
 const PLATE_YELLOW := Palette.PAPER
 ## A-197 (B7): the cyan title banner (a slanted strip, dark lettering) heading BUILD, DEPOT / VAULT and CITY SERVICES;
 ## its slant (px) and the services' tint (the rows' edge and the ring's colour).
-const BANNER := Palette.NET_CYAN
+## (the banner's colour is banner_colour(): the city cyan through the skin)
 const BANNER_SLANT := 14.0
 const SVC_EDGE_A := 0.55
 const SVC_FILL_A := 0.85
@@ -607,8 +604,12 @@ func _plug_at(to_w: Transform2D, at: Vector2, nrm: Vector2, lane: float, col: fl
 
 ## B9a2: panel `nm`'s colour (the city cyan through the skin).
 static func panel_colour(nm: String) -> Color:
-	var c: Color = PANEL_COLOURS.get(nm, Palette.NET_CYAN)
-	return BHqLook.cyan() if c == Palette.NET_CYAN else c
+	return PANEL_COLOURS.get(nm, BHqLook.cyan())
+
+
+## A-197 (B7): the title banner's colour (the city cyan through the skin).
+static func banner_colour() -> Color:
+	return BHqLook.cyan()
 
 
 ## The HqTiltFrame of panel `nm` (null when it is not built).
@@ -723,7 +724,7 @@ func _frame(col: VBoxContainer, nm: String, word: String, plate: Color, sub: Str
 	head.add_theme_constant_override("separation", UiTheme.SP_S)
 	pv.add_child(head)
 	head.add_child(_plate(word, plate, sub))
-	if sub != "" and plate != BANNER:
+	if sub != "" and plate != banner_colour():
 		var s := BHqLook.text(sub, Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
 		s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		head.add_child(s)
@@ -751,7 +752,7 @@ func _terminal(col: VBoxContainer, nm: String, word: String, plate: Color, sub: 
 	head.add_theme_constant_override("separation", UiTheme.SP_S)
 	pv.add_child(head)
 	head.add_child(_plate(word, plate, sub))
-	if sub != "" and plate != BANNER:
+	if sub != "" and plate != banner_colour():
 		var s := BHqLook.text(sub, Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
 		s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		head.add_child(s)
@@ -819,7 +820,7 @@ func _well() -> StyleBoxFlat:
 ## drop. Manila: a strip of masking tape. The hero's pink: a flat tab chamfered at its right foot. A tilted plate sits in
 ## a plain holder (a container would undo the tilt).
 func _plate(word: String, fill: Color, sub: String = "") -> Control:
-	if fill == BANNER:
+	if fill == banner_colour():
 		return _banner(word, sub)
 	var lbl := BHqLook.text(word.to_upper(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
 	if fill == PRIMARY:
@@ -901,7 +902,7 @@ func _banner(word: String, sub: String) -> Control:
 	p.draw.connect(func() -> void:
 		var w: float = p.size.x
 		var h: float = p.size.y
-		p.draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(w, 0.0), Vector2(w - BANNER_SLANT, h), Vector2(0.0, h)]), BANNER)
+		p.draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(w, 0.0), Vector2(w - BANNER_SLANT, h), Vector2(0.0, h)]), banner_colour())
 		p.draw_line(Vector2(0.0, h - 1.0), Vector2(w - BANNER_SLANT, h - 1.0), Color(Palette.INK, BEVEL_DARK_A), 1.0))
 	var h := HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1417,13 +1418,13 @@ func _price_only(pill: PanelContainer, cost: int, why: Dictionary) -> void:
 func _build_partitions(left: VBoxContainer, right: VBoxContainer) -> void:
 	var K: TakeoverContent = gs.K
 	var u: Dictionary = gs.c.up
-	var pv := _frame(left, "BUILD", tr("BUILD"), BANNER, tr("slots on our server"), SLATE_EDGE, "b")
+	var pv := _frame(left, "BUILD", tr("BUILD"), banner_colour(), tr("slots on our server"), SLATE_EDGE, "b")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", UiTheme.GUTTER)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pv.add_child(row)
 	_partition(row, tr("INVENTORY"), StatIcon.ARMORY, int(u["inv"]), K.lv("buyInvMax"), K.lv("buyInv"), "ws:inv", gs.ws_why("inv", ""))
-	var pr := _frame(right, "BUILD_R", tr("DEPOT / VAULT"), BANNER, tr("stock on our server"), SLATE_EDGE, "b")
+	var pr := _frame(right, "BUILD_R", tr("DEPOT / VAULT"), banner_colour(), tr("stock on our server"), SLATE_EDGE, "b")
 	var row2 := HBoxContainer.new()
 	row2.add_theme_constant_override("separation", UiTheme.GUTTER)
 	row2.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -2093,7 +2094,7 @@ func _talent_name(k: String) -> String:
 ## under the REPAIR card, the secondary repair).
 func _build_services(col: VBoxContainer) -> void:
 	var K: TakeoverContent = gs.K
-	var pv := _frame(col, "SERVICES", tr("City services"), BANNER, "", SLATE_EDGE, "b")
+	var pv := _frame(col, "SERVICES", tr("City services"), banner_colour(), "", SLATE_EDGE, "b")
 	# B3 / B5: REPAIR HQ +N (the city's bulk patch, bought help) heads the services; REPAIR on the card does one thing
 	_service(pv, BHqWhy.tr_fmt(TextDb.mark("REPAIR HQ +%d"), [K.lv("shopHq")]), BHqWhy.tr_fmt(TextDb.mark("%d sectors at once"), [K.lv("shopHq")]), StatIcon.HOME,
 		K.lv("shopHqCost"), "shop:hq", gs.shop_why("hq", ""))
