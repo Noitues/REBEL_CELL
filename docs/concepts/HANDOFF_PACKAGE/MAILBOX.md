@@ -2046,3 +2046,11 @@ Relayed by build.
    fight slice follows.
 5. **Netrun camera:** no preference, so lane A's 15° down / 42° along stays. The DECISIONS question is answered.
 6. **Cards wording:** still open. The designer leans towards "Programs" and asked for slang options.
+
+### A-179 · 2026-11-17 · Designer: end screens show the seed, no replay button; PAYLOADS game-wide; panel kit waits · LOG
+Relayed by build.
+1. **End screens:** show the run's seed value on the document. There is NO "same seed again" button.
+2. **Wording:** "cards" / "programs" become PAYLOADS game-wide in player text, with no "progs" slang. Build runs one
+   mechanical rename pass after SC5h / SC6a / SC6b land. All new frames and look text use "payload(s)" from now on (end
+   screens, fight A4, shop C2 pieces, reward "peel 1 payload").
+3. **Shared panel kit:** it waits for the full-game cohesion pass. No single-screen kit work before then.
