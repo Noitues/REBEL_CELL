@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() +_sy5_fight_plans()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg8a_underground_config() +_sy5_fight_plans()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -1986,6 +1986,27 @@ func _pg2_city_configs() -> int:
 	var bd := CityDensityConfigData.new()
 	bd.transit_far_m = bd.transit_near_m
 	if bd.validate().is_empty(): fails += 1
+	return fails
+
+
+## PG8a: the underground planner's config (CityUndergroundConfigData): the shipped values load, validate, the planner is on, and
+## a sewer main through the gallery or a vault above the basements is refused.
+func _pg8a_underground_config() -> int:
+	var fails := 0
+	var u: CityUndergroundConfigData = load(CityUndergroundConfigData.CONFIG_PATH)
+	if u == null:
+		print("PG8a underground config: missing")
+		return 1
+	print("PG8a underground config (expect 0 true 0.6 2 4): ", u.validate().size(), " ", u.enabled, " ", u.carriageway_frac, " ", u.basement_min_levels, " ", u.basement_max_levels)
+	if not u.validate().is_empty() or not u.enabled or u.basement_min_levels != 2:
+		fails += 1
+	var b1 := CityUndergroundConfigData.new()
+	b1.sewer_d_m = 9.0
+	if b1.validate().is_empty(): fails += 1
+	var b2 := CityUndergroundConfigData.new()
+	b2.vault_top_m = 5.0
+	b2.vault_bottom_m = 8.0
+	if b2.validate().is_empty(): fails += 1
 	return fails
 
 

@@ -230,14 +230,20 @@ func test_storey_and_under_kind_follow_the_run() -> void:
 								if r.has("stacked"):
 									# RC4b stacked floors below grade: the lower level under a taken road-level room (the frame rule may clamp it)
 									assert_eq(int(room["tier"]), BStreetRun.TIER_LOWER)
-									assert_lte(float(room["depth_bu"]), ccfg.underground_depth_bu + 0.001)
-									assert_gt(float(room["depth_bu"]), ccfg.under_street_depth_bu - 0.001)
+									if (room["slot"] as Dictionary).is_empty():
+										assert_lte(float(room["depth_bu"]), ccfg.underground_depth_bu + 0.001)
+										assert_gt(float(room["depth_bu"]), ccfg.under_street_depth_bu - 0.001)
 								else:
 									assert_eq(int(room["tier"]), BStreetRun.TIER_STREET)
-									assert_almost_eq(float(room["depth_bu"]), ccfg.under_street_depth_bu, 0.001)
+									if (room["slot"] as Dictionary).is_empty():
+										assert_almost_eq(float(room["depth_bu"]), ccfg.under_street_depth_bu, 0.001)
 							_:
 								fail_test("unknown under_kind %s" % room["under_kind"])
-						assert_between(float(room["depth_bu"]), ccfg.under_street_depth_bu, ccfg.underground_depth_bu)
+						# PG8a: a seated room's depth is its box's bottom (the planner's volumes, test_city_underground), else the config's
+						if (room["slot"] as Dictionary).is_empty():
+							assert_between(float(room["depth_bu"]), ccfg.under_street_depth_bu, ccfg.underground_depth_bu)
+						else:
+							assert_almost_eq(float(room["depth_bu"]), Underground.bu_of(float((room["slot"] as Dictionary)["z1"]), m.m_per_bu), 0.001)
 					_:
 						fail_test("seed %d %s: a room placed on the bare street %s" % [seed, id, room])
 		dumps[seed] = "\n".join(parts)

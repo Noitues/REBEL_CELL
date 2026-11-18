@@ -27,6 +27,9 @@ const CITY_FACADE_STREAM: StringName = &"city_facade"
 ## lattice. Never advance another stream: ArtSeed.derive(city_seed, <name>, [ids]) per entity (pure arithmetic).
 const CITY_ZONES_STREAM: StringName = &"city_zones"
 const CITY_DENSITY_STREAM: StringName = &"city_density"
+## PG8a (procgen S8, Underground): the underground planner's per-edge draws (ground band jitter, a basement's extra level):
+## ArtSeed.derive(city_seed, <name>, [edge key, ...]) per edge; never advances another stream.
+const CITY_UNDERGROUND_STREAM: StringName = &"city_underground"
 ## R3 (GDD 7.2): the type of the n-th GUARD card an Elite win adds to the defense deck, made on demand from the campaign seed
 ## as `elite_guard_<n>` (n = cards added so far; never saved, never advances another stream).
 const ELITE_GUARD_STREAM_PREFIX := "elite_guard_"
