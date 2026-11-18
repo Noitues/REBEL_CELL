@@ -208,6 +208,8 @@ const PATH := "res://content/config/raid_look.tres"
 @export var ghost_card_glyph_k: float = 1.3
 @export var ghost_card_name_px: int = 20
 @export var ghost_card_line_px: int = 16
+## A weapon with no REACH line (range 0): the card's height is this share of ghost_card_size.y, the name centred.
+@export var ghost_card_one_line_k: float = 0.7
 @export var held_dim_alpha: float = 0.32
 @export var reach_label_gap: float = 6.0
 ## Critic r1 (raid 4): the aftermath dims the board this much under the report (the plate keeps the city readable).

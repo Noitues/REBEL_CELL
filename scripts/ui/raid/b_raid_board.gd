@@ -213,7 +213,8 @@ func _slot_diamond(c: int, px: float) -> void:
 	if look.slot_outlined:
 		# RS1b pass 7 (judge raid_ig10: "flat saturated green quads are the brightest thing on screen"): the slot is an
 		# outlined diamond with a faint inner glow over a dark ground decal, the green only in its outline and glow
-		_outlined_cell(d, centers[c], look.target_slot_ink, a)
+		# RS1b pass 8: while a piece is held, a slot it may not take keeps no fill tint (dimmed, not lit)
+		_outlined_cell(d, centers[c], look.target_slot_ink, a, held == "")
 		return
 	draw_colored_polygon(d, Color(look.target_slot_ink, a))
 	var ring: PackedVector2Array = d.duplicate()
@@ -224,10 +225,10 @@ func _slot_diamond(c: int, px: float) -> void:
 ## RS1b pass 7: cell `poly` (round `centre`) as a world decal: a dark ground decal under it (RaidLook slot_decal_*),
 ## `slot_glow_steps` inner outlines in `ink` fading inward (the glow), and its outline in `ink` over an ink edge; all at
 ## `a` of their alpha.
-func _outlined_cell(poly: PackedVector2Array, centre: Vector2, ink: Color, a: float) -> void:
+func _outlined_cell(poly: PackedVector2Array, centre: Vector2, ink: Color, a: float, tint: bool = true) -> void:
 	draw_colored_polygon(poly, Color(look.slot_decal_ink, look.slot_decal_alpha * a))
 	# RS1b pass 8 (judge raid_ig11): the valid cells are the first read: a translucent fill in the cell's ink
-	if look.slot_tint_alpha > 0.0:
+	if tint and look.slot_tint_alpha > 0.0:
 		draw_colored_polygon(poly, Color(ink, look.slot_tint_alpha * a))
 	var n: int = maxi(0, look.slot_glow_steps)
 	for i in n:
@@ -411,7 +412,10 @@ func _ghost(px: float) -> void:
 ## tether: its glyph, its name and its REACH from that cell (ghost_card_*; placing is free, so no price).
 func _ghost_card(c: Vector2, px: float) -> void:
 	var pc: Dictionary = model.piece(held)
+	var line: String = ghost_reach_line()
 	var sz: Vector2 = look.ghost_card_size
+	if line == "":
+		sz.y *= look.ghost_card_one_line_k
 	var at: Vector2 = c - Vector2(0.0, px * look.ghost_lift_k + sz.y * 0.5)
 	var r := Rect2(at - sz * 0.5, sz)
 	var a: float = look.ghost_alpha
@@ -427,8 +431,10 @@ func _ghost_card(c: Vector2, px: float) -> void:
 	var room: float = r.end.x - 8.0 - x0
 	var nm: String = ghost_name(pc)
 	var npx: int = BRaidShelf.fit_px(nm, f, look.ghost_card_name_px, room)
-	draw_string(f, Vector2(x0, r.position.y + sz.y * 0.42), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, npx, Color(Palette.TEXT_HI, a))
-	var line: String = ghost_reach_line()
+	var name_y: float = r.position.y + (sz.y * 0.42 if line != "" else sz.y * 0.5 + f.get_ascent(npx) * 0.4)
+	draw_string(f, Vector2(x0, name_y), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, npx, Color(Palette.TEXT_HI, a))
+	if line == "":
+		return
 	var lpx: int = BRaidShelf.fit_px(line, Palette.mono(), look.ghost_card_line_px, room)
 	draw_string(Palette.mono(), Vector2(x0, r.position.y + sz.y * 0.78), line, HORIZONTAL_ALIGNMENT_LEFT, -1, lpx, Color(look.drop_ok_ink, a))
 
