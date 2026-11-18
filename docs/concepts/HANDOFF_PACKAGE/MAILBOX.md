@@ -2136,3 +2136,11 @@ From the user directly (art session).
 9. **Lights** are too bright: they should dissipate through a very light fog.
 10. **Building detail:** add AC units, signage, ads, holograms and similar, not only windows (also rule-based).
 11. **Street traffic:** car light streaks on the road.
+
+### A-187 · 2026-11-17 · User: raid stops much closer; zoom in · LOG
+From the user directly (art session), after reviewing in-game raid r6 / r7 against concept B5.
+1. **Raid stops are far too far apart.** For an HQ-to-HQ raid, park a safe house / entry point at the border of the
+   corporation's zone, so the route starts there and the stops sit close together, as on the B5 plate.
+2. **Zoom in.** At today's zoom-out no amount of brightness tuning fixes the look. Get the camera close enough for a real
+   strategic read, then re-judge from there.
+3. Answers the raid zoom question (a/b/c): closer stops make (a)-style framing possible without losing THEN / END.
