@@ -300,8 +300,8 @@ func layout_stops() -> void:
 		var origin: Vector2 = Vector2(cell.position) + Vector2(cell.size) * 0.5
 		var ids: Array[int] = RaidStopMarks.later_slots(g, rule)
 		var sq: Array[PackedVector2Array] = []
-		for c in ids:
-			var cl: RaidGrid.Cell = g.cells[c]
+		for sc in ids:
+			var cl: RaidGrid.Cell = g.cells[sc]
 			var lots := PackedVector2Array()
 			for d in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
 				lots.append(BRaidStage.cell_lot(seam.cfg, g, cl.x + d.x, cl.y + d.y, origin))
