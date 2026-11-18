@@ -2171,3 +2171,16 @@ Art calls already standing (FACADE_RULES notes; the user may override): fire esc
 lit units on the city map behind a switch; holograms on HQs, landmarks and the tallest corp towers, capped per district;
 street hour 23 h.
 Scope and order of the slices are build's to plan; art resumes facade B2+ as slice 1.
+
+### A-190 · 2026-11-18 · Designer (via build): procgen art open questions ruled · LOG
+Relayed by the port session from the designer's 11-18 AM review of PROCGEN_REDESIGN.md section 7. These replace the art
+calls standing in A-189:
+- **Q3 map lit sparkle:** keep it for now; tune once the designer sees the full plates. `fr_on_city_map` stays art's call.
+- **Q5 fire escapes:** front faces too, not only rear and side. `fr_fe_front_share` no longer caps fronts by ruling;
+  art picks a share that reads.
+- **Q6 holograms:** above roofs, or projected off building sides like a cantilevered sign. Not limited to corp HQs and
+  landmarks.
+- **Q8 time of day:** a day/night cycle is wanted eventually. For now the game stays at night and the exact hour does not
+  matter: `fr_street_hour` / `fr_map_hour` stay fixed night values. Build a seam for a later clock, no cycle now.
+Also relayed: the card PAYLOAD is being renamed RUPTURE (build, in progress); portraits stay low-poly until the image
+batches after the port.
