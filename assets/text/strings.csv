@@ -15,6 +15,7 @@ keys,en
 "%d   (%d clean, %d damaged)","%d   (%d clean, %d damaged)"
 %d   (%d operatives lost),%d   (%d operatives lost)
 %d  (retaken),%d  (retaken)
+%d + %d ?,%d + %d ?
 %d / %d,%d / %d
 %d / %d INTACT,%d / %d INTACT
 %d / %d extracted,%d / %d extracted
@@ -2013,6 +2014,7 @@ FIRMWARE DROP,FIRMWARE DROP
 FLATLINED,FLATLINED
 "FLATLINED, for good","FLATLINED, for good"
 "FLATLINED: the run ends here, the campaign goes on (CONTINUE).","FLATLINED: the run ends here, the campaign goes on (CONTINUE)."
+FLIP TO %s >,FLIP TO %s >
 "FLIP: mirrors the wheel, so each slice swaps with the one opposite.","FLIP: mirrors the wheel, so each slice swaps with the one opposite."
 FORECAST,FORECAST
 FORTIFY  %dc,FORTIFY  %dc

@@ -17,7 +17,15 @@ const TEXT_INSET := Vector2(17, 0)
 const HEAD_ROW := 0.33
 const SUM_ROW := 0.6
 
+## SC5i: a sum that is still a selection is written in pencil with a question mark ("13 + 1 ?"); the final one is ink.
+const PENCIL_ALPHA := 0.55
+
 var look: NotebookLook = NotebookLook.shared()
+## SC5i: the picked cards are not final yet (the sum reads as pencil).
+var provisional: bool = false:
+	set(v):
+		provisional = v
+		queue_redraw()
 var from_n: int = 0
 var to_n: int = 0
 var _pop: Tween = null
@@ -173,7 +181,10 @@ func _draw() -> void:
 	NotebookInk.underline(self, TEXT_INSET.x - 1.0, TEXT_INSET.x + f.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_head_px).x + 3.0,
 		y + L.mark_px * 2.5, L.pen, L.mark_px, 6, L)
 	var y2: float = top + h * SUM_ROW
-	if to_n != from_n:
+	if to_n != from_n and provisional:
+		var pencil_sum: String = TranslationServer.translate("%d + %d ?") % [from_n, to_n - from_n]
+		draw_string(f, Vector2(TEXT_INSET.x, y2), pencil_sum, HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_sum_px, Color(L.pen, PENCIL_ALPHA))
+	elif to_n != from_n:
 		var sum: String = "%d + %d = " % [from_n, to_n - from_n]
 		draw_string(f, Vector2(TEXT_INSET.x, y2), sum, HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_sum_px, L.pen)
 		var sx: float = TEXT_INSET.x + f.get_string_size(sum, HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_sum_px).x
