@@ -21,7 +21,7 @@ const END_AT := Vector2(-1.0, 0.6)
 ## NotebookLook.flip_back, shaded from `flip_fold_shade` at the fold up to full light over the curl (art r5, alt_A4_flip).
 const BACK_DARKEN := 0.06
 ## The curl's light: steps across `flip_curl_px`, and the share of it where the light peaks.
-const CURL_STEPS := 8
+const CURL_STEPS := 16
 const CURL_PEAK := 0.7
 ## The lifted flap's soft shadow on the page under it: its passes (each a little wider).
 const FLAP_SHADOW_PASSES := 4
@@ -181,15 +181,18 @@ func _draw() -> void:
 			for g in Geometry2D.offset_polygon(sh, FLAP_SHADOW_GROW * float(k), Geometry2D.JOIN_ROUND):
 				draw_colored_polygon(g, Color(Palette.NIGHT_STREET, look.flip_flap_shadow_a / float(FLAP_SHADOW_PASSES)))
 		# the paper's back: cool, shaded at the fold, rising to full light over the curl, a little down past it
-		draw_colored_polygon(flap, Color(look.flip_back * look.flip_fold_shade, 1.0))
+		# smooth: each band between two steps is drawn with its corners' own shade (no visible steps)
 		for k in CURL_STEPS:
-			var t: float = float(k + 1) / float(CURL_STEPS)
-			var far: PackedVector2Array = clip(flap, m + n * look.flip_curl_px * t, n, 1.0)
-			if far.size() < 3:
-				break
-			var light: float = sin(clampf(t / CURL_PEAK, 0.0, 1.0) * PI * 0.5)
-			var k_shade: float = lerpf(look.flip_fold_shade, 1.0, light)
-			draw_colored_polygon(far, Color(look.flip_back * k_shade, 1.0))
+			var w0: float = look.flip_curl_px * float(k) / float(CURL_STEPS)
+			var band: PackedVector2Array = clip(flap, m + n * w0, n, 1.0)
+			if k < CURL_STEPS - 1:
+				band = clip(band, m + n * (look.flip_curl_px * float(k + 1) / float(CURL_STEPS)), n, -1.0)
+			if band.size() < 3:
+				continue
+			var cols := PackedColorArray()
+			for q in band:
+				cols.append(_back_at((q - m).dot(n)))
+			draw_polygon(band, cols)
 		# darker right at the fold
 		for k in FLAP_BANDS:
 			var shade: PackedVector2Array = _band(flap, m, n, 1.0, FLAP_BAND_PX * float(FLAP_BANDS - k))
@@ -203,6 +206,14 @@ func _draw() -> void:
 		edge.append(flap[0])
 		draw_polyline(edge, look.paper.lightened(0.6), EDGE_LIGHT_PX, true)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The paper back's ink `d` px from the fold: `flip_fold_shade` at the fold, full light at CURL_PEAK of the curl's reach,
+## held past it.
+func _back_at(d: float) -> Color:
+	var t: float = clampf(d / maxf(1.0, look.flip_curl_px), 0.0, 1.0)
+	var light: float = sin(clampf(t / CURL_PEAK, 0.0, 1.0) * PI * 0.5)
+	return Color(look.flip_back * lerpf(look.flip_fold_shade, 1.0, light), 1.0)
 
 
 ## The part of `poly` within `width` px of the fold on the corner's side (the side the flap lies on: `n`'s).
