@@ -14307,6 +14307,21 @@ Open for build (RN1, their files):
 - Not changed here: the 3D elite router kit colour, street_route.tres rooms.elite [1.0, 0.35, 0.12], is a hot orange, not a
   threat red.
 
+### Netrun E7: cutaway rooms face the camera (coordinator, 2026-11-18)
+The ig4 close view showed the current room as a blank grey slab: on both test runs the current room stood on a corner lot,
+and its storefront box was built on the lot face toward the record's own street lot, the cross street. The street camera
+looks across the run street, so it saw that box's side wall face-on and its cut-open, lit front edge-on, as a sliver
+(seed 7: rooms 12, 31, 32, 63, 72 faced +x and 62 faced -x, with the camera looking along -z).
+- **Run face.** With `zr_e_face_run` (on), a frontage room's storefront opens on its lot's face toward the camera (-look:
+  `BStreetRooms.storefront_box(..., face_out)`, `facing_edge`). The cut (the face test), the kit interior (back wall,
+  floor, ceiling, side walls, kind props, lit by the room's NetrunELight state), the pins and the outline quad all follow
+  the box, so they now trace the opening as seen. View side only: the rules, stations and records are unchanged.
+- **Shared faces.** A corner lot can hold two rooms one storey apart, one on each face. Turned to the same face they would
+  overlap, so `BStreetStage.e_share_faces` splits that face into equal bays in node id order along it, with
+  `zr_e_room_side_bu` * 2 between them, each room at its own storey. A room alone on its face keeps the whole face.
+- The state looks are unchanged (NetrunELight, E4): ahead rooms dim but legible, walked rooms open with their lamp off,
+  cut-off rooms shuttered.
+
 ### NS1 (b): +1 runs read right to left (coordinator, 2026-11-18)
 Build's NS1 (83cf36a5d) prefers frontage side -1, but 46 of 96 runs still land on side +1. The ruling is (b): no mirroring.
 - **Cameras.** On a +1 run, both netrun cameras, the overview and the close [Z], face the run's own frontage, across the

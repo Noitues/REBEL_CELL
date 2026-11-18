@@ -718,7 +718,7 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 	rp["close"] = close
 	var g: float = float(rp["grade"])
 	var base: Vector3 = CityIsoCamera.lot_to_world(cfg, (rp["mid"] as Vector2) + (rp["look"] as Vector2) * 0.5, g if not is_nan(g) else 0.0)
-	var rooms: Dictionary = place.call(rp)
+	var rooms: Dictionary = e_share_faces(cfg, place.call(rp))
 	for i in maxi(cfg.zr_net_fit_passes, 1):
 		var ids: Array = fit_ids.duplicate()
 		if close and centre_id >= 0 and not ids.has(centre_id):
@@ -746,8 +746,62 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 		nx["cam"] = cam
 		nx["section"] = section_of(cfg, cam, rp["mid"], rp["head"], rp["look"], ground, float(rp["grade"]))
 		rp = nx
-		rooms = place.call(rp)
+		rooms = e_share_faces(cfg, place.call(rp))
 	return {"pose": rp, "rooms": rooms}
+
+
+## Art lane A (netrun E7): placed rooms `rooms` (id -> record) with the frontage rooms that stand on one lot's face and overlap
+## in height (two rooms of one corner lot, both turned to the run street: zr_e_face_run) set side by side: the face split into
+## equal bays in node id order along the face (s), zr_e_room_side_bu * 2 between them, each room at its own storey and depth.
+## Every other record unchanged; a copy (the records are never changed in place). Off with zr_e_face_run. Pure.
+static func e_share_faces(cfg: CityConfig, rooms: Dictionary) -> Dictionary:
+	if not cfg.zr_e_face_run:
+		return rooms
+	var groups: Dictionary = {}
+	var keys: Array = []
+	var ids: Array = rooms.keys()
+	IdSort.sort_ids(ids)
+	for id in ids:
+		var rec: Dictionary = rooms[id]
+		var b: Dictionary = rec.get("box", {}) if not rec.is_empty() else {}
+		if b.is_empty() or plate_level(rec) != "frontage":
+			continue
+		var t: Vector2 = b["t"]
+		var k: String = "%s/%d/%d" % [str(rec.get("lot", Vector2i.ZERO)), roundi(t.x), roundi(t.y)]
+		if not groups.has(k):
+			groups[k] = []
+			keys.append(k)
+		(groups[k] as Array).append(id)
+	var out: Dictionary = rooms.duplicate()
+	for k in keys:
+		var g: Array = groups[k]
+		if g.size() < 2:
+			continue
+		var clash := false
+		for i in g.size():
+			for j in range(i + 1, g.size()):
+				var a: Dictionary = (rooms[g[i]] as Dictionary)["box"]
+				var c: Dictionary = (rooms[g[j]] as Dictionary)["box"]
+				if float(a["base"]) < float(c["top"]) - 0.001 and float(c["base"]) < float(a["top"]) - 0.001:
+					clash = true
+		if not clash:
+			continue
+		var n: int = g.size()
+		var gap: float = cfg.zr_e_room_side_bu * 2.0
+		for i in n:
+			var rec: Dictionary = (rooms[g[i]] as Dictionary).duplicate()
+			var b: Dictionary = (rec["box"] as Dictionary).duplicate()
+			var h: Vector3 = b["half"]
+			var sd: Vector2 = b["s"]
+			var bay: float = (h.x * 2.0 - gap * float(n - 1)) / float(n)
+			var off: float = -h.x + bay * 0.5 + float(i) * (bay + gap)
+			var ctr: Vector3 = b["centre"]
+			b["centre"] = ctr + Vector3(sd.x, 0.0, sd.y) * off
+			b["half"] = Vector3(bay * 0.5, h.y, h.z)
+			b["door"] = (b["door"] as Vector2) + sd * off
+			rec["box"] = b
+			out[g[i]] = rec
+	return out
 
 
 ## The screen bounds (px, under `cam`'s projection: pose_px, the view's own for a lens-shift-free camera) of rooms `recs`
@@ -907,7 +961,13 @@ static func plate_room(cfg: CityConfig, m: CityModel, run: Dictionary, rp: Dicti
 	for n in CityNetrunPlate.prisms_on(m, rec["cell"]):
 		prs.append(m.prisms[n])
 	if cfg.zr_e_on and cfg.zr_e_storefront:
-		return BStreetRooms.storefront_box(cfg, rec, gy, prs, int(rec.get("storey", 0)))  # art lane A (netrun E4)
+		# art lane A (netrun E4); E7: the front on the run street's face (toward the camera), never a corner lot's cross street
+		var fo := Vector2.ZERO
+		if cfg.zr_e_face_run and rp.has("look"):
+			var lk: Vector2 = rp["look"]
+			var w: Vector3 = CityIsoCamera.lot_to_world(cfg, -lk) - CityIsoCamera.lot_to_world(cfg, Vector2.ZERO)
+			fo = Vector2(w.x, w.z)
+		return BStreetRooms.storefront_box(cfg, rec, gy, prs, int(rec.get("storey", 0)), fo)
 	return BStreetRooms.storey_box(cfg, rec, gy, prs, int(rec.get("storey", 0)))
 
 

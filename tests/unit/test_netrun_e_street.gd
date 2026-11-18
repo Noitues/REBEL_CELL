@@ -359,6 +359,53 @@ func test_storefront_spans_the_whole_lot_face() -> void:
 	assert_eq(str(BStreetRooms.storefront_box(cfg, rec, 0.0, [], 1)), str(r), "pure")
 
 
+func test_corner_storefront_opens_on_the_run_street() -> void:
+	# netrun E7: a corner lot whose own street lot is the cross street (east) opens on the run street's face (south, toward the
+	# camera) when given that direction; the box spans that face, its depth runs away from the camera
+	var rec := {"lot": Vector2i(10, 19), "cell": Rect2i(10, 19, 1, 1), "street": Vector2i(11, 19), "pos": Vector2(10.5, 19.5)}
+	var cross: Dictionary = BStreetRooms.storefront_box(cfg, rec, 0.0, [], 1)["box"]
+	var south: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(0, 1)) - CityIsoCamera.lot_to_world(cfg, Vector2.ZERO)
+	var out := Vector2(south.x, south.z).normalized()
+	assert_lt(absf((cross["t"] as Vector2).dot(out)), 0.01, "without it: the cross street's face, edge-on to the camera")
+	var r: Dictionary = BStreetRooms.storefront_box(cfg, rec, 0.0, [], 1, out)
+	var b: Dictionary = r["box"]
+	assert_almost_eq((b["t"] as Vector2).dot(out), -1.0, 0.001, "its open front faces the run street")
+	assert_almost_eq((b["half"] as Vector3).x * 2.0, cfg.lot_bu - cfg.zr_e_room_side_bu * 2.0, 0.001, "the whole run-street face")
+	var f: Array[Vector3] = BStreetRooms.front_face(b)
+	var edge: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(10.5, 20.0))
+	var on: float = (Vector2(f[0].x, f[0].z) - Vector2(edge.x, edge.z)).dot(out)
+	assert_almost_eq(on, -cfg.zr_room_inset_bu, 0.001, "its front on the lot's run-street edge (less the inset)")
+	assert_eq(str(BStreetRooms.storefront_box(cfg, rec, 0.0, [], 1, out)), str(r), "pure")
+
+
+func test_rooms_on_one_face_share_it_side_by_side() -> void:
+	# netrun E7: two rooms of one corner lot, both on the run street's face one storey apart, take a bay each (id order along
+	# s); a room alone on its face keeps its whole face; records unchanged in place
+	var south: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(0, 1)) - CityIsoCamera.lot_to_world(cfg, Vector2.ZERO)
+	var out := Vector2(south.x, south.z).normalized()
+	var mk := func(lot: Vector2i, street: Vector2i, storey: int) -> Dictionary:
+		var rec := {"lot": lot, "cell": Rect2i(lot, Vector2i.ONE), "street": street, "pos": Vector2(lot) + Vector2(0.5, 0.5),
+			"place": BStreetRun.PLACE_FRONTAGE}
+		return BStreetRooms.storefront_box(cfg, rec, 0.0, [], storey, out)
+	var rooms := {5: mk.call(Vector2i(10, 19), Vector2i(10, 20), 1), 9: mk.call(Vector2i(10, 19), Vector2i(11, 19), 2),
+		7: mk.call(Vector2i(12, 19), Vector2i(12, 20), 1)}
+	var before: String = str(rooms)
+	var got: Dictionary = BStreetStage.e_share_faces(cfg, rooms)
+	assert_eq(str(rooms), before, "the input untouched")
+	var a: Dictionary = got[5]["box"]
+	var b: Dictionary = got[9]["box"]
+	var whole: float = (rooms[5]["box"]["half"] as Vector3).x
+	assert_almost_eq((a["half"] as Vector3).x + (b["half"] as Vector3).x + cfg.zr_e_room_side_bu, whole, 0.001, "two bays and a gap")
+	var sd: Vector2 = a["s"]
+	var da: float = Vector2((a["centre"] as Vector3).x, (a["centre"] as Vector3).z).dot(sd)
+	var db: float = Vector2((b["centre"] as Vector3).x, (b["centre"] as Vector3).z).dot(sd)
+	assert_lt(da, db, "the lower id first along the face")
+	assert_almost_eq(absf(db - da), (a["half"] as Vector3).x + (b["half"] as Vector3).x + cfg.zr_e_room_side_bu * 2.0, 0.001,
+		"side by side, never overlapping")
+	assert_eq(str(got[7]), str(rooms[7]), "a room alone on its face keeps it")
+	assert_eq(str(BStreetStage.e_share_faces(cfg, rooms)), str(got), "pure")
+
+
 # ---------------------------------------------------------------- A-186 rulings
 
 func test_walked_rooms_stay_open_with_their_lights_off() -> void:

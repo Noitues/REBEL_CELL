@@ -2741,6 +2741,9 @@ func tier_for(city_quality: int) -> int:
 ## as before (zr_room_floors x zr_floor_bu). The close view widens at most zr_e_close_grow_max rounds to keep a section option
 ## in frame (the frontage row stays the subject; past that the option is left to the overview and the street map).
 @export var zr_e_storefront: bool = true
+## Netrun E7 (cutaway rooms face the camera): a frontage room's storefront opens on its lot's run-street face (the face
+## toward the street camera, -look), never a corner lot's cross-street face (which the camera sees edge-on: a blank side wall).
+@export var zr_e_face_run: bool = true
 @export var zr_e_room_side_bu: float = 0.15
 @export var zr_e_close_grow_max: int = 3
 ## Netrun E4: the close view keeps a section option in frame (true) or frames the frontage row alone (false: the coordinator's
