@@ -202,8 +202,8 @@ static func slot_poly(poly: PackedVector2Array, centre: Vector2, px: float, min_
 	return out
 
 
-## Critic r3 (B5's "REACH 2"): the held weapon's range `rng` beside its hatched reach `cells`: a chip in the reach ink
-## just right of the reach's right edge, vertically centred on it.
+## Critic r3 / r4 (B5's "REACH 2"): the held weapon's range `rng` over its hatched reach `cells`: a chip in the reach ink
+## centred just above the reach's top edge (r4: clear of the TARGET chip at the ring's right).
 func _reach_label(font: Font, cells: Array[int], rng: int, fs: int) -> void:
 	if cells.is_empty() or rng <= 0:
 		return
@@ -212,8 +212,7 @@ func _reach_label(font: Font, cells: Array[int], rng: int, fs: int) -> void:
 		for q in polys[c]:
 			bb = bb.expand(q)
 	var t: String = "%s %d" % [tr("REACH"), rng]
-	var w: float = font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var at := Vector2(bb.end.x + look.reach_label_gap + w * 0.5 + 4.0, bb.get_center().y)
+	var at := Vector2(bb.get_center().x, bb.position.y - look.reach_label_gap - fs * 0.7)
 	_badge(font, at, t, fs, look.reach_ink)
 
 

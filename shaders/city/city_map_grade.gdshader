@@ -43,6 +43,22 @@ uniform float pool_soft = 180.0;
 uniform vec4 pool_tint : source_color = vec4(0.36, 0.88, 1.0, 1.0);
 uniform float pool_k = 0.0;
 uniform float light_base = 0.15;
+// Critic r4 raid (judge raid_ig3 fix 2: "pull value and saturation out of the city outside the route corridor"): the
+// route still to come as a polyline (`route`, UV, `route_count` points): the city within `corridor_r` px of it (falloff
+// `corridor_soft`) keeps the lit grade like a spot, a soft `glow_tint` glow lies under it (radius, falloff, k), and a
+// vignette (`vignette_k` at the corners, from `vignette_r` to 1.0 of the half diagonal) calms the edges. Counts and k 0 =
+// none (the city map's default).
+const int MAX_ROUTE = 64;
+uniform vec2 route[64];
+uniform int route_count = 0;
+uniform float corridor_r = 40.0;
+uniform float corridor_soft = 120.0;
+uniform vec4 glow_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+uniform float glow_r = 6.0;
+uniform float glow_soft = 40.0;
+uniform float glow_k = 0.0;
+uniform float vignette_k = 0.0;
+uniform float vignette_r = 0.55;
 
 void fragment() {
 	vec4 c = texture(TEXTURE, UV) * COLOR;
@@ -56,6 +72,18 @@ void fragment() {
 		float d = distance(p, spots[i] * px_size);
 		m = max(m, 1.0 - smoothstep(spot_r, spot_r + spot_soft, d));
 	}
+	float dr = 1.0e6;
+	for (int i = 1; i < MAX_ROUTE; i++) {
+		if (i >= route_count) {
+			break;
+		}
+		vec2 a = route[i - 1] * px_size;
+		vec2 b = route[i] * px_size;
+		vec2 ab = b - a;
+		float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
+		dr = min(dr, distance(p, a + ab * t));
+	}
+	m = max(m, 1.0 - smoothstep(corridor_r, corridor_r + corridor_soft, dr));
 	float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
 	vec3 off = mix(vec3(l), c.rgb, off_sat) * off_value;
 	off = mix(off, off_wash.rgb, off_wash_k);
@@ -72,5 +100,8 @@ void fragment() {
 		mp = max(mp, 1.0 - smoothstep(pool_r, pool_r + pool_soft, distance(p, pools[i] * px_size)));
 	}
 	o += pool_tint.rgb * pool_k * mp * lit;
+	o += glow_tint.rgb * glow_k * (1.0 - smoothstep(glow_r, glow_r + glow_soft, dr));
+	float vd = length((UV - vec2(0.5)) * 2.0) / sqrt(2.0);
+	o *= 1.0 - vignette_k * smoothstep(vignette_r, 1.0, vd);
 	COLOR = vec4(o, c.a);
 }

@@ -277,6 +277,21 @@ const PATH := "res://content/config/raid_look.tres"
 @export var pencil_ring_halo_px: float = 5.0
 @export var pencil_ring_halo_alpha: float = 0.8
 @export var pencil_ring_halo_offset: Vector2 = Vector2(1.5, 2.0)
+## Critic r4 (judge raid_ig3: "not a hand-drawn scribble"): one confident loop (turns) with a short tail (share of the
+## radius past the line).
+@export var pencil_ring_turns: float = 1.06
+@export var pencil_ring_tail: float = 0.03
+## Critic r4 (B5's lane intel on the map): the plan step's lane chips at the target board's lane entries: type px, unit
+## icon radius, padding, gap between parts, the chip's distance out from the entry, its fill, edge, letter and count inks.
+@export var lane_chip_px: int = 16
+@export var lane_chip_icon_r: float = 8.0
+@export var lane_chip_pad: Vector2 = Vector2(6.0, 3.0)
+@export var lane_chip_gap: float = 5.0
+@export var lane_chip_out_px: float = 14.0
+@export var lane_chip_fill: Color = Color(Palette.NIGHT_SKY, 0.88)
+@export var lane_chip_edge: Color = Palette.GAIN
+@export var lane_chip_letter: Color = Palette.GAIN
+@export var lane_chip_ink: Color = Palette.TEXT_HI
 ## Faint slot previews on the later stops' lots: the lot outline's and the slots' alpha, the slots' half size (share of
 ## the lot) and their centres (shares of the lot, 0..1 each way): never lit, never counted.
 @export var preview_lot_alpha: float = 0.3
@@ -298,12 +313,14 @@ const PATH := "res://content/config/raid_look.tres"
 @export var plan_frame_margin_share: float = 0.03
 @export var plan_frame_min_ortho: float = 60.0
 @export var raid_grade_on: bool = true
-@export var raid_grade_r: float = 130.0
-@export var raid_grade_soft: float = 220.0
-@export var raid_grade_off_value: float = 0.75
-@export var raid_grade_off_sat: float = 0.65
+@export var raid_grade_r: float = 110.0
+@export var raid_grade_soft: float = 150.0
+## Critic r4 (judge raid_ig3: "busy and similar in value all over"): off the route corridor and the stops the city is
+## pulled down further (value, saturation, a deeper cool wash).
+@export var raid_grade_off_value: float = 0.55
+@export var raid_grade_off_sat: float = 0.4
 @export var raid_grade_wash: Color = Palette.NIGHT_BLOCK_LIT
-@export var raid_grade_wash_k: float = 0.12
+@export var raid_grade_wash_k: float = 0.2
 @export var raid_grade_on_lift: float = 0.3
 ## B3: contrast and gamma over the whole raid city picture (gamma under 1 lifts the night city's darks so it reads brighter).
 ## Critic r3 (judge raid_ig2: "murky, near-black purple mush"): an exposure first, so the city sits in the mid tones.
@@ -321,6 +338,17 @@ const PATH := "res://content/config/raid_look.tres"
 @export var raid_grade_pool_r: float = 40.0
 @export var raid_grade_pool_soft: float = 180.0
 @export var raid_grade_light_base: float = 0.15
+## Critic r4: the route corridor kept lit (radius and falloff px round the route still to come), the soft glow under the
+## route (tint, radius, falloff px, strength) and the vignette (strength at the corners, start as a share of the half
+## diagonal).
+@export var raid_grade_corridor_r: float = 40.0
+@export var raid_grade_corridor_soft: float = 110.0
+@export var raid_grade_glow_tint: Color = Palette.TEXT_HI
+@export var raid_grade_glow_r: float = 4.0
+@export var raid_grade_glow_soft: float = 26.0
+@export var raid_grade_glow_k: float = 0.14
+@export var raid_grade_vignette_k: float = 0.5
+@export var raid_grade_vignette_r: float = 0.45
 ## An off-board stop pins its label to the board's edge (inset px) with a pointer toward it (px).
 @export var stop_edge_inset: float = 34.0
 @export var stop_pointer_px: float = 10.0

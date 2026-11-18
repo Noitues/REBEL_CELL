@@ -21,6 +21,8 @@ const SEED_FALLS := 43
 const GRADE_SHADER := preload("res://shaders/city/city_map_grade.gdshader")
 ## Critic r3: the shader's light-pool array size (MAX_POOLS) and the UV that lights nothing (off the picture).
 const GRADE_POOLS := 8
+## Critic r4: the shader's route array size (MAX_ROUTE).
+const GRADE_ROUTE := 64
 const NO_LIGHT := Vector2(-10.0, -10.0)
 ## The pencil heart: points round its outline and the classic heart curve's half width (its units).
 const HEART_POINTS := 20
@@ -202,6 +204,7 @@ func _dress_stops() -> void:
 	stop_layer.pencil_rings_on = true  # critic r2 raid (B5): the skin lays the planned stops' pencil rings
 	var corp: StringName = view.raid_corp()
 	stop_layer.corp_ink = Palette.corp_color(corp) if corp != &"" else Palette.CORP_SOLACE
+	stop_layer.corp_id = corp
 	view.add_child(stop_layer)
 	if view.board != null and is_instance_valid(view.board) and view.board.get_parent() == view:
 		view.move_child(stop_layer, view.board.get_index() + 1)  # over the city and the board, under the panels
@@ -272,6 +275,9 @@ func layout_stops() -> void:
 	stop_layer.stops = st
 	# critic r3: the TARGET's pencil ring rings its slot diamonds, never over them
 	stop_layer.ring_clear = _slot_box() if sp == BRaidView.STEP_PLAN else Rect2()
+	# critic r4 (judge raid_ig3 fix 3, B5): the plan step names its stops and lays the round's lane counts at the board
+	stop_layer.name_stops = sp == BRaidView.STEP_PLAN
+	stop_layer.lanes = _lane_chips() if sp == BRaidView.STEP_PLAN else ([] as Array[Dictionary])
 	# critic r2 raid (B5): the later stops' lots with faint slot previews (never lit, never counted)
 	for i in RaidStopMarks.previews(st, sp):
 		var cell: Rect2i = cells[i]
@@ -294,6 +300,43 @@ func layout_stops() -> void:
 				if op != null and String(crew_states[id]) == RaidCrewStates.FELL_BACK and c.station_of(op.id) == from:
 					stop_layer.falls.append({"from": st[fi]["anchor"], "to": st[hi]["anchor"], "cs": op.cs})
 	stop_layer.queue_redraw()
+
+
+## Critic r4 (B5's lane intel): per lane with units in the round the HUD shows (the corp card's round, else the
+## order's), the lane's entry cell on the board (stop layer px), the way out from the board's centre, its letter and
+## the intel's per-kind counts (BRaidWorkOrder rows, kinds in id order). Lane L enters by the grid's path L - 1.
+func _lane_chips() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var b: BRaidBoard = view.board
+	if b == null or b.rs == null or b.centers.is_empty() or view.order == null:
+		return out
+	var rows: Array = view.order.rows
+	if rows.is_empty():
+		return out
+	var rnd: int = view.corp_card.round_now if view.corp_card != null and is_instance_valid(view.corp_card) else view.order.round_now
+	var row: Dictionary = rows[clampi(rnd, 1, rows.size()) - 1]
+	var to_layer: Transform2D = stop_layer.get_global_transform().affine_inverse() * b.get_global_transform()
+	var mid := Vector2.ZERO
+	for c in b.centers:
+		mid += c
+	mid = to_layer * (mid / float(b.centers.size()))
+	var ids: Array = (row.get("lanes", {}) as Dictionary).keys()
+	IdSort.sort_ids(ids)
+	for ln in ids:
+		var pth: int = int(ln) - 1
+		if pth < 0 or pth >= b.rs.grid.paths.size() or b.rs.grid.paths[pth].cells.is_empty():
+			continue
+		var kinds: Array = (row["lanes"][ln] as Dictionary).keys()
+		IdSort.sort_ids(kinds)
+		var units: Array[Dictionary] = []
+		for kd in kinds:
+			units.append({"k": String(kd), "n": int(row["lanes"][ln][kd])})
+		if units.is_empty():
+			continue
+		var at: Vector2 = to_layer * b.centers[b.rs.grid.paths[pth].cells[0]]
+		var dir: Vector2 = (at - mid).normalized() if at != mid else Vector2.UP
+		out.append({"at": at, "out": dir, "letter": char(65 + pth), "units": units})
+	return out
 
 
 ## Critic r3: the box (stop layer px) of every weapon slot's diamond on the board (BRaidBoard._slot_diamond); no area
@@ -372,6 +415,41 @@ func _grade_city(st: Array) -> void:
 	mat.set_shader_parameter("pool_r", look.raid_grade_pool_r)
 	mat.set_shader_parameter("pool_soft", look.raid_grade_pool_soft)
 	mat.set_shader_parameter("light_base", look.raid_grade_light_base)
+	# critic r4 (judge raid_ig3 fix 2): the route still to come keeps its corridor lit with a soft glow under it; the
+	# city off it and off the stops is calmed, the edges vignetted
+	var rt := PackedVector2Array()
+	for p: Vector2 in route_corridor(stop_layer.legs, GRADE_ROUTE):
+		rt.append((p - r.position) / r.size)
+	var rn: int = rt.size()
+	rt.resize(GRADE_ROUTE)
+	mat.set_shader_parameter("route", rt)
+	mat.set_shader_parameter("route_count", rn)
+	mat.set_shader_parameter("corridor_r", look.raid_grade_corridor_r)
+	mat.set_shader_parameter("corridor_soft", look.raid_grade_corridor_soft)
+	mat.set_shader_parameter("glow_tint", look.raid_grade_glow_tint)
+	mat.set_shader_parameter("glow_r", look.raid_grade_glow_r)
+	mat.set_shader_parameter("glow_soft", look.raid_grade_glow_soft)
+	mat.set_shader_parameter("glow_k", look.raid_grade_glow_k)
+	mat.set_shader_parameter("vignette_k", look.raid_grade_vignette_k)
+	mat.set_shader_parameter("vignette_r", look.raid_grade_vignette_r)
+
+
+## Critic r4: the route still to come as one polyline (layer px) for the grade's corridor: the APPROACH legs' points
+## in route order, joined, thinned evenly to at most `cap` points (first and last kept). Pure.
+static func route_corridor(legs: Array, cap: int) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for lg in legs:
+		if String(lg.get("style", "")) != RaidStopMarks.STYLE_APPROACH:
+			continue
+		for q: Vector2 in lg["pts"]:
+			if pts.is_empty() or pts[pts.size() - 1] != q:
+				pts.append(q)
+	if pts.size() <= cap or cap < 2:
+		return pts
+	var out := PackedVector2Array()
+	for i in cap:
+		out.append(pts[roundi(float(i) * float(pts.size() - 1) / float(cap - 1))])
+	return out
 
 
 ## The building of stop `id` on the raid city (lots): its real building on the campaign's city map; without one
@@ -554,8 +632,12 @@ func _lay_roster() -> void:
 func _lay_stops() -> void:
 	# critic r2 raid (B5): the stops still in the corp's plan ringed in grease pencil (red TARGET, white THEN, pink HQ)
 	for rg in stop_layer.pencil_rings():
-		pen.circle(String(rg["key"]), _at(stop_layer, rg["c"]), rg["radii"], int(rg["ink"]) as GreasePencilMark.Ink,
-			RaidStopMarksLayer.RING_SEED, PencilSet.AUTO, bool(rg["hero"]))
+		var loop := PackedVector2Array()
+		for q: Vector2 in rg["pts"]:
+			loop.append(_at(stop_layer, q))
+		var strokes: Array[PackedVector2Array] = [loop]
+		pen.stroke(String(rg["key"]), strokes, int(rg["ink"]) as GreasePencilMark.Ink, PencilSet.AUTO, 0.0, false,
+			RaidStopMarksLayer.RING_SEED, bool(rg["hero"]))
 	for i in stop_layer.falls.size():
 		var strokes: Array[PackedVector2Array] = []
 		for pts in stop_layer.falls_back_strokes(stop_layer.falls[i]):
