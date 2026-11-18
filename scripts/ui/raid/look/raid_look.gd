@@ -344,19 +344,47 @@ const PATH := "res://content/config/raid_look.tres"
 ## `plan_quiet_k` is city_building.gdshader's `quiet` (lit window share and emission, signs, trim and edge neon each
 ## scaled by it; 1.0 = untouched).
 ## Critic r6 (judge: "dim harder off the corridor"): 0.5 -> 0.3. Critic r7 (judge: r6 "dead"): back to 0.5.
-@export var plan_quiet_k: float = 0.5
+## RS1b pass 5 (raid_ig8: the target district at full night light; the grade now dims the rest): 0.5 -> 0.6.
+@export var plan_quiet_k: float = 0.6
 ## Critic r7 (judge: r6 "calm but dead", off-route a near-black grainy wash): the plan step's own grade off the route,
 ## in place of raid_grade_*: value and saturation kept (about 30-40% down), the highlight knee and the window thinning
 ## gentler (so water, highway loops and landmarks still read), and a soft halo along the route and round the stops
 ## (corridor radius / falloff px, the stops' spot falloff px).
 @export var plan_grade_on: bool = true
-@export var plan_grade_off_value: float = 0.75
-@export var plan_grade_off_sat: float = 0.65
+## RS1b pass 5 (raid_ig8: "push the rest down 30-40%"): 0.75 -> 0.62 and 0.65 -> 0.58, inside r7's guard band
+## (test_critic_raid_r7: never "dead" again).
+@export var plan_grade_off_value: float = 0.62
+@export var plan_grade_off_sat: float = 0.58
 @export var plan_grade_off_hi_k: float = 0.8
 @export var plan_grade_off_thin_k: float = 0.3
 @export var plan_grade_corridor_r: float = 40.0
-@export var plan_grade_corridor_soft: float = 200.0
-@export var plan_grade_spot_soft: float = 180.0
+## RS1b pass 5 (at the closer zoom the halos lit most of the window): corridor falloff 200 -> 90, spots 180 -> 100.
+@export var plan_grade_corridor_soft: float = 90.0
+@export var plan_grade_spot_soft: float = 100.0
+## RS1b pass 5 (judge raid_ig8: "lift the target district, push the rest down 30-40%, a vignette, a colour identity per
+## district"; A-187: the look re-judged at the closer zoom). On a compact raid's plan the target district round the stop
+## fought's ring is lit: its radius is the ring's outer radius x `plan_target_r_k` (falloff x `plan_target_soft_k`),
+## lifted `plan_target_lift` more than the spots, with a soft local bloom (strength, tap px, the value it starts from).
+@export var plan_target_r_k: float = 1.25
+@export var plan_target_soft_k: float = 0.8
+@export var plan_target_lift: float = 0.3
+@export var plan_bloom_k: float = 0.45
+@export var plan_bloom_px: float = 5.0
+@export var plan_bloom_from: float = 0.5
+## Each district's faint corp tint (CityPlan.territory_pair's owner, Palette.corp_color), sampled on a
+## `plan_district_res` grid over the picture: its share off the lit areas, and on them as a share of that.
+@export var plan_district_k: float = 0.14
+@export var plan_district_lit_k: float = 0.25
+@export var plan_district_res: Vector2i = Vector2i(64, 36)
+## The plan step's vignette (strength at the corners, start as a share of the half diagonal), in place of raid_grade_*.
+@export var plan_grade_vignette_k: float = 0.6
+@export var plan_grade_vignette_r: float = 0.4
+## The route keeps this far (px) outside the stop fought's ring and its wax, and is resampled every
+## `route_resample_px` px to be routed round it.
+@export var route_ring_clear_px: float = 8.0
+@export var route_resample_px: float = 8.0
+## RS1b pass 5: the cleaned route's jogs within this many px of a straighter line are dropped (0 = none).
+@export var route_simplify_px: float = 10.0
 ## Critic r6 (judge: B5's closer zoom): the plan camera fits END . HQ pulled up to this share of the way back to the
 ## stop before it (0 = END fully framed; 1 = the frame closes on TARGET and THEN alone): the largest share, bisected in
 ## `plan_frame_pull_steps` steps, that still lands END . HQ's centre inside the plan frame by `plan_frame_end_inset_px`
@@ -370,6 +398,43 @@ const PATH := "res://content/config/raid_look.tres"
 @export var plan_frame_margin_bu: float = 8.0
 @export var plan_frame_margin_share: float = 0.03
 @export var plan_frame_min_ortho: float = 60.0
+## RS1b art (designer A-188: "handwave the ends"): on a compact raid (BCampaignRaid.route_ends) the corp HQ the raid
+## comes from and our HQ the route ends at are not on the map: each is a dotted path from its end stop toward the real
+## HQ, run out to the free window's edge, with the HQ's glyph parked there (inset from the edge, px). The path's
+## screen direction is taken from a probe this many lots along the end's `dir`. The parked glyph's radius (px) and the
+## words of its chip (the corp's chip leads with the corp's name).
+@export var edge_ends_on: bool = true
+@export var edge_end_inset_px: float = 54.0
+@export var edge_end_probe_lots: float = 12.0
+@export var edge_end_glyph_px: float = 24.0
+@export var edge_end_corp_word: String = "HQ"
+@export var edge_end_home_word: String = "OUR HQ"
+## RS1b art pass 2 (coordinator, before the judge): one list of reserved screen rects that stop chips and the parked
+## glyphs keep clear of: the view's nodes named here (the stop banner and CORE chip, the intercepted work order, the
+## round's verdicts and HQ chips; pass 4: the briefing's RAID INCOMING / "<site> FELL" sticker and the right-hand step
+## panel) and every crew sticker, each grown by `reserved_pad_px`. A parked glyph slides along the free window's inset
+## edge in `edge_end_slide_px` steps to the nearest spot clear of them.
+@export var reserved_nodes: PackedStringArray = PackedStringArray(["StopBanner", "CoreChip", "WorkOrder", "Verdicts", "Carried",
+	"HqStop", "HqIn", "ResultChips", "RoundBar", "UpgradesStrip", "RaidIncoming", "SiteFell", "StepPanel"])
+@export var reserved_pad_px: float = 8.0
+@export var edge_end_slide_px: float = 24.0
+## RS1b art pass 2: stop rings on the compact graph are sized from the site's footprint (world units, so they shrink
+## with the closer camera). The stop fought keeps its full ring round its board; every other stop is a smaller pen
+## circle (`stop_ring_small_k` of the footprint's inscribed ellipse), shrunk further so it keeps `stop_ring_gap_px`
+## clear of the fought stop's ring and of each other, never below `stop_ring_min_px` across its smaller axis.
+@export var stop_ring_small_k: float = 0.75
+@export var stop_ring_gap_px: float = 16.0
+@export var stop_ring_min_px: float = 18.0
+## RS1b pass 3: on a compact graph the stop fought's ring hugs its placement board (the weapon slots' diamonds' bounds,
+## RaidLookSkin._slot_box) with `hero_ring_pad_px` to spare, centred on the board, not the whole site footprint; it
+## shrinks (by `hero_ring_shrink` a step) until it keeps clear of the reserved rects, never below `stop_ring_min_px`.
+@export var hero_ring_pad_px: float = 14.0
+@export var hero_ring_shrink: float = 0.95
+## A stop chip that cannot sit by its ring moves outward in up to `stop_chip_leader_steps` rings of 8 spots, each
+## `stop_chip_leader_step_px` further out, and a leader line (`stop_chip_leader_w_px` wide) joins it to its ring.
+@export var stop_chip_leader_steps: int = 4
+@export var stop_chip_leader_step_px: float = 36.0
+@export var stop_chip_leader_w_px: float = 2.5
 @export var raid_grade_on: bool = true
 @export var raid_grade_r: float = 80.0
 @export var raid_grade_soft: float = 70.0
