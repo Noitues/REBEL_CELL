@@ -651,6 +651,14 @@ static func e_room_fit(cfg: CityConfig, cam0: CityIsoCamera, anchor: Dictionary,
 	var face: Vector2 = Vector2(ctr.x, ctr.z) - fl * deep
 	var frac: float = cfg.zr_e_close_room_frac if close else cfg.zr_e_over_room_frac
 	c.ortho = wide / maxf(frac, 0.01)
+	if close and cfg.zr_e_one_angle:
+		# A-192 (3): the overview's angle, zoomed: the room's front face centred
+		var aim1 := Vector3(face.x, ctr.y, face.y)
+		c.target = aim1
+		var ap1: Vector2 = c.project(aim1)
+		if ap1 != Vector2.INF:
+			_slide_level(c, inner.get_center().x - ap1.x)
+		return c
 	if close:
 		var storey: float = cfg.zr_floor_bu
 		var grade: float = grade_y if not is_nan(grade_y) else float(box.get("base", ctr.y - h.y))
@@ -735,17 +743,28 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 		if cfg.zr_e_room_fit and not (rooms.get(centre_id, {}) as Dictionary).is_empty():
 			# E6: sized by the current room (the nearest frontage room when it is not on the frontage: the facade face-on), the
 			# span's frontage rooms centred (overview); off-frame options get edge pointers
-			var anc: Dictionary = e_anchor(rooms[centre_id], subject)
+			# A-192: the close view is a zoom on the current room itself, on its own level
+			var anc: Dictionary = rooms[centre_id] if (close and cfg.zr_e_one_angle) else e_anchor(rooms[centre_id], subject)
 			rp["anchor"] = int(rooms.find_key(anc)) if rooms.find_key(anc) != null else centre_id
 			cam = e_room_fit(cfg, rp["cam"], anc, safe, close, subject, base, g)
-			if cfg.zr_e_fit_group and not group_ids.is_empty():
-				# E8: the current room and its forks in full; close: only those on the anchor's level (a section fork keeps its
-				# edge pointer: the close view stays on the facade)
+			if close:
+				cam = e_cap_height(cfg, cam, anc)  # E9: the room at most zr_e_close_room_h_max of the view height
+			if not close and cfg.zr_e_over_whole:
+				# E11: the whole run side-on, near level (the section below grade shows through the ground cut)
+				cam = e_level_fit(cfg, cam, _fit_recs(rooms, ids), safe, cfg.zr_e_group_y_k, cfg.zr_e_over_max_k)
+			elif cfg.zr_e_fit_group and not group_ids.is_empty():
+				# E8: the current room and its forks in full; close: only those on the anchor's level (E11: the close view
+				# never tilts to chase a deep fork; A-192 one angle: no tilt at all, so every fork is fitted by pulling back,
+				# within zr_e_close_group_max_k, else it keeps its edge pointer)
 				var grp: Array = []
 				for rec: Dictionary in _fit_recs(rooms, group_ids):
-					if not close or plate_level(rec) == plate_level(anc):
+					if not close or cfg.zr_e_one_angle or plate_level(rec) == plate_level(anc):
 						grp.append(rec)
-				cam = e_group_fit(cfg, cam, grp, safe, close)
+				if cfg.zr_e_one_angle:
+					cam = e_level_fit(cfg, cam, grp, safe, cfg.zr_e_close_group_y_k if close else cfg.zr_e_group_y_k,
+						cfg.zr_e_close_group_max_k if close else cfg.zr_e_group_max_k)
+				else:
+					cam = e_group_fit(cfg, cam, grp, safe, close)
 		else:
 			cam = e_fit(cfg, rp["cam"], subject, safe, rooms.get(centre_id, {}) if close else {}, close,
 				keep if (not close or cfg.zr_e_close_keep_section) else subject, base)
@@ -757,6 +776,92 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 		rp = nx
 		rooms = e_share_faces(cfg, place.call(rp))
 	return {"pose": rp, "rooms": rooms}
+
+
+## Art lane A (netrun E10): the rooms the section cut lays open: every room still reachable (reach: the options and what
+## they lead to), the current room and the walked path; never a cut-off room (it stays shuttered). Sorted ids. Pure.
+static func e_cut_set(s: StreetState) -> Array[int]:
+	var out: Array[int] = []
+	var r: Dictionary = reach(s)
+	for id in r.keys():
+		out.append(int(id))
+	if s.pos >= 0 and not out.has(s.pos):
+		out.append(s.pos)
+	for id in s.path:
+		if not out.has(int(id)):
+			out.append(int(id))
+	IdSort.sort_ids(out)
+	return out
+
+
+## Art lane A (netrun E10, E11 at the kerb): the section plane of placed rooms `rooms` (id -> record) for the cut set `ids`
+## under a camera looking along `look` (lot space, from the street toward the frontage), the run's grade `grade` (world y;
+## NAN: the lowest frontage floor): {n: Vector2 (world x/z, the plane's normal toward the camera), off: float (a world point
+## w is on the camera side when n . w.xz > off), span: Vector4 (along the street axis (-n.y, n.x): from, to; height: from,
+## to), earth: Vector4 (the ground block the cut lays open: top (grade), bottom, back (n . w.xz of its far face), unused)}.
+## E11: the plane stands zr_e_cut_kerb_bu in front of the frontmost face of any box of the set (the near kerb: the street's
+## near half, the near side and the ground in front are cut; every room of the set stays whole behind it). The span covers
+## every box, zr_e_cut_side_bu more each side, from the earth's bottom to zr_e_cut_head_bu over the highest top. The earth
+## runs from the plane back zr_e_cut_earth_back_bu past the deepest room under grade, down zr_e_cut_earth_foot_bu under the
+## lowest one (at least zr_e_cut_earth_min_bu each way with none). {} with no box in the set. Pure.
+static func e_cut_plane(cfg: CityConfig, rooms: Dictionary, ids: Array, look: Vector2, grade: float = NAN) -> Dictionary:
+	var lw: Vector3 = CityIsoCamera.lot_to_world(cfg, look) - CityIsoCamera.lot_to_world(cfg, Vector2.ZERO)
+	var n: Vector2 = -Vector2(lw.x, lw.z).normalized()
+	if n == Vector2.ZERO:
+		return {}
+	var ax := Vector2(-n.y, n.x)
+	var front: float = -INF
+	var a0: float = INF
+	var a1: float = -INF
+	var y0: float = INF
+	var y1: float = -INF
+	var fy: float = INF
+	var boxes: Array[Dictionary] = []
+	for id in ids:
+		var rec: Dictionary = rooms.get(id, {})
+		var box: Dictionary = rec.get("box", {}) if not rec.is_empty() else {}
+		if box.is_empty():
+			continue
+		boxes.append(box)
+		for w: Vector3 in BStreetRooms.corners(box):
+			var a: float = ax.dot(Vector2(w.x, w.z))
+			a0 = minf(a0, a)
+			a1 = maxf(a1, a)
+			y0 = minf(y0, w.y)
+			y1 = maxf(y1, w.y)
+			front = maxf(front, n.dot(Vector2(w.x, w.z)))
+		if plate_level(rec) == "frontage":
+			fy = minf(fy, float(box["base"]))
+	if boxes.is_empty():
+		return {}
+	var g: float = grade if not is_nan(grade) else (fy if fy != INF else y1)
+	var off: float = front + cfg.zr_e_cut_kerb_bu
+	var back: float = off - cfg.zr_e_cut_earth_min_bu
+	var bottom: float = g - cfg.zr_e_cut_earth_min_bu
+	for box in boxes:
+		if float(box["base"]) >= g - 0.001:
+			continue  # above grade: not in the ground
+		for w: Vector3 in BStreetRooms.corners(box):
+			back = minf(back, n.dot(Vector2(w.x, w.z)) - cfg.zr_e_cut_earth_back_bu)
+			bottom = minf(bottom, w.y - cfg.zr_e_cut_earth_foot_bu)
+	return {"n": n, "off": off,
+		"span": Vector4(a0 - cfg.zr_e_cut_side_bu, a1 + cfg.zr_e_cut_side_bu, minf(bottom, y0), y1 + cfg.zr_e_cut_head_bu),
+		"earth": Vector4(g, bottom, back, 0.0)}
+
+
+## Art lane A (netrun E9): `cam` pulled back (its frame widened zr_e_fit_grow_k a round, at most zr_e_group_iters rounds)
+## until room `rec`'s box stands at most zr_e_close_room_h_max of the view height; the aim and angle kept. Pure.
+static func e_cap_height(cfg: CityConfig, cam: CityIsoCamera, rec: Dictionary) -> CityIsoCamera:
+	var c: CityIsoCamera = cam.copy()
+	if rec.is_empty() or (rec.get("box", {}) as Dictionary).is_empty():
+		return c
+	var cap: float = c.viewport.y * cfg.zr_e_close_room_h_max
+	for it in maxi(cfg.zr_e_group_iters, 1) * 2:
+		var b: Dictionary = boxes_px(c, [rec])
+		if bool(b["ok"]) and (b["rect"] as Rect2).size.y <= cap:
+			break
+		c.ortho *= cfg.zr_e_fit_grow_k
+	return c
 
 
 ## Art lane A (netrun E8): `safe` cut above each rect of `keep_out` (the street map in the bottom corner) whose top lies
@@ -809,6 +914,39 @@ static func e_group_fit(cfg: CityConfig, cam: CityIsoCamera, group: Array, safe:
 			break
 		c.ortho = minf(c.ortho * cfg.zr_e_fit_grow_k, top_w)
 	return cam.copy() if close else c
+
+
+## Art lane A (netrun E11): `cam` with the boxes of placed rooms `recs` in frame, its pitch, yaw and lens kept (never tilted):
+## slid level across and straight up or down (the eye with it) until their rect's middle stands zr_e_* `y_k` down
+## fit_inner(safe), the frame widened zr_e_fit_grow_k a round until the rect fits, at most `max_k` times `cam`'s width and
+## zr_e_group_iters * 2 rounds. Records without a box are ignored; none left: `cam` unchanged. Pure.
+static func e_level_fit(cfg: CityConfig, cam: CityIsoCamera, recs_in: Array, safe: Rect2, y_k: float, max_k: float) -> CityIsoCamera:
+	var c: CityIsoCamera = cam.copy()
+	var recs: Array = []
+	for rec in recs_in:
+		if rec is Dictionary and not ((rec as Dictionary).get("box", {}) as Dictionary).is_empty():
+			recs.append(rec)
+	if recs.is_empty():
+		return c
+	var inner: Rect2 = fit_inner(cfg, safe)
+	var want := Vector2(inner.get_center().x, inner.position.y + inner.size.y * y_k)
+	var top_w: float = cam.ortho * maxf(max_k, 1.0)
+	var n: int = maxi(cfg.zr_e_group_iters, 1) * 2
+	for it in n + 1:
+		for k in 3:  # linear at the aim's depth: a few times under perspective
+			var b: Dictionary = boxes_px(c, recs)
+			if not bool(b["ok"]):
+				break
+			var r: Rect2 = b["rect"]
+			_slide_level(c, want.x - r.get_center().x)
+			c.target.y -= (r.get_center().y - want.y) * c.ortho / c.viewport.x
+		var b2: Dictionary = boxes_px(c, recs)
+		if bool(b2["ok"]) and inner.grow(0.5).encloses(b2["rect"]):
+			return c
+		if it == n or c.ortho >= top_w - 0.0001:
+			break
+		c.ortho = minf(c.ortho * cfg.zr_e_fit_grow_k, top_w)
+	return c
 
 
 ## `c`'s vertical field of view (deg) from its horizontal one and its viewport's aspect (a perspective camera). Pure.

@@ -477,6 +477,8 @@ func e_close_ids(s: StreetState) -> Array:
 ## zr_e_over_layers round the current one (rooms at a readable size; the camera pans along the run, the street map shows the
 ## rest). Id order.
 func e_over_ids(s: StreetState) -> Array:
+	if CityView3D.CONFIG.zr_e_over_whole:  # E11: the whole run street
+		return e_span_ids(s, Vector2i(-s.layers.size(), s.layers.size()))
 	return e_span_ids(s, CityView3D.CONFIG.zr_e_over_layers)
 
 
@@ -502,7 +504,7 @@ func _b4_marks(s: StreetState) -> Dictionary:
 	var e_opts: Dictionary = {}
 	if e_on():
 		e_opts = {"open": _open, "quad": _quads, "close": e_close, "walks": _walk_keys(s, BStreetStage.reach(s)),
-			"keep_out": keep_out()}
+			"keep_out": keep_out(), "card": hud.card_rect() if hud != null else Rect2()}
 	var d: Dictionary = NetrunB4Marks.marks_of(CityView3D.CONFIG, s, _rects, hover_room, safe_rect(), e_opts)
 	var ticks: Array[Dictionary] = []
 	if frontage.has("mid") and frontage.has("head") and not e_on():  # A-186 (5): no L1..Ln labels on the E street
@@ -637,8 +639,10 @@ func _sync_rooms3d() -> void:
 		var en: bool = e_on()
 		if rg == BStreetStage.Ring.CUT and not b4 and not en:
 			continue
-		if en and rg == BStreetStage.Ring.CUT and not (rec.get("slot", {}) as Dictionary).is_empty():
-			continue  # E4: a cut-off section room stays shut in the section wall (no hole, nothing in front of the frontage)
+		if en and rg == BStreetStage.Ring.CUT and (cfg.zr_e_cut_off_plain or not (rec.get("slot", {}) as Dictionary).is_empty()):
+			# E4: a cut-off section room stays shut in the section wall; A-192 (1): any cut-off room is no room at all (the
+			# ordinary facade: no cut, no shutter)
+			continue
 		var kind: String = BStreetRooms.kit_kind(node.type)
 		var col: Color = CityStreetRooms.kit_color(kind, node.is_elite())
 		var ring: Color = RING_COL[rg]
@@ -694,10 +698,14 @@ func _sync_rooms3d() -> void:
 			e["col"] = col.lerp(Palette.TEXT_HI, cfg.zr_e_in_white_k if en else cfg.zr_room_white_k)
 			e["energy"] = energy * cfg.zr_room_net_gain * (cfg.zr_e_in_gain_k if en else 1.0)
 			if en:
-				# E8: the interior glows in its kind's colour, its furniture readable (CityStreetRooms.show_street)
+				# E8: the interior in its kind's colour (CityStreetRooms.show_street); E9: dark walls, bright accents, its
+				# exposure set here (no net gain), no sheen and no screen / lamp glows over it
+				e["energy"] = cfg.zr_e_in_energy * float(lt["k"])
 				e["in_tint_k"] = cfg.zr_e_in_tint_k
-				e["in_back_k"] = cfg.zr_e_in_back_k
 				e["in_prop_k"] = cfg.zr_e_in_prop_k
+				e["in_e"] = true
+				e["sheen"] = false
+				e["glow"] = false
 			e["prop"] = cfg.zr_room_prop
 			e["spill"] = cfg.zr_room_spill_gain * lk
 			e["light"] = cfg.zr_room_light_energy * lk
@@ -724,6 +732,11 @@ func _sync_rooms3d() -> void:
 					e["pool"] = float(e["pool"]) * cfg.zr_b4_slot_spill_k
 		list.append(e)
 	rooms3d.show_street(list, _links3d(s, reach))
+	# Netrun E10: the section cut through every reachable room's building (BStreetStage.e_cut_set / e_cut_plane)
+	var pl: Dictionary = {}
+	if e_on() and cfg.zr_e_cut_on and not run.is_empty() and frontage.has("look"):
+		pl = BStreetStage.e_cut_plane(cfg, _recs, BStreetStage.e_cut_set(s), frontage["look"], float(frontage.get("grade", NAN)))
+	rooms3d.set_plane(pl)
 	_sync_plate(list)
 	if motion != null:
 		motion.walls_shown()  # art lane B: the move's walls on the rooms just shown

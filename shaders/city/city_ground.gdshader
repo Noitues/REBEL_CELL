@@ -58,6 +58,9 @@ void fragment() {
 	if (src_k == 1) {
 		discard;
 	}
+	if (src_plane(v_world, true) == 1) {  // Netrun E11: the section plane cuts the ground in front
+		discard;
+	}
 	if (zr_clear.w > 0.5 && COLOR.a < 0.99 && COLOR.a > 0.3 && length(v_world.xz - zr_clear.xy) < zr_clear.z) {
 		discard;
 	}

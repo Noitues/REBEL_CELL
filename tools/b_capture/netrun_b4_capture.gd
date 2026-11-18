@@ -142,6 +142,16 @@ func _run() -> void:
 							str((v.get("frontage") as Dictionary).get("anchor", -1)), cc.yaw_deg, cc.pitch_deg, cc.fov_deg,
 							cc.ortho, str(cc.eye()), str(cc.target)])
 					await _shot("close_hover")
+					var opens: Variant = v.get("_open")
+					var vr: Rect2 = (v as Control).get_global_rect()
+					print("B4CAP close view rect=%.1f,%.1f,%.1f,%.1f tex=%s vis=%s" % [vr.position.x, vr.position.y, vr.size.x, vr.size.y,
+						str(get_viewport().get_texture().get_size()), str(get_viewport().get_visible_rect().size)])
+					if opens is Dictionary:
+						# E9: the close view's room openings (px), for the room-height check
+						for oid in (opens as Dictionary).keys():
+							var orc: Rect2 = (opens as Dictionary)[oid]
+							print("B4CAP close open id=%d rect=%d,%d,%d,%d" % [int(oid), roundi(orc.position.x), roundi(orc.position.y),
+								roundi(orc.size.x), roundi(orc.size.y)])
 					if _boxes:
 						_dump_boxes(v)
 					v.call("set_close", false)
@@ -292,6 +302,9 @@ func _dump_boxes(v: Control) -> void:
 	var cc: CityIsoCamera = v.get("cam")
 	print("B4CAP boxes look=%s head=%s mid=%s fwd=%s" % [str(fr.get("look")), str(fr.get("head")), str(fr.get("mid")),
 		str(cc.forward() if cc != null else Vector3.ZERO)])
+	var r3: Variant = v.get("rooms3d")
+	if r3 != null:
+		print("B4CAP plane grade=%s pl=%s" % [str(fr.get("grade")), str((r3 as Object).get("_plane"))])
 	var recs: Dictionary = v.get("_recs")
 	for id in recs.keys():
 		var rec: Dictionary = recs[id]

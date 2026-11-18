@@ -2652,16 +2652,16 @@ func tier_for(city_quality: int) -> int:
 ## the same rule at zr_e_close_* centred on the current room with its options in frame; the rooms lit by state
 ## (NetrunELight); the stickers pinned in the rooms (NetrunB4Marks pins). Off: the B4 camera and marks.
 @export var zr_e_on: bool = true
-@export var zr_e_yaw_deg: float = 7.0
-@export var zr_e_pitch_deg: float = 3.0
+@export var zr_e_yaw_deg: float = 10.0
+@export var zr_e_pitch_deg: float = 8.0
 ## About 65 mm (36 mm film back): a long lens keeps the section rooms and the frontage rooms near one scale.
-@export var zr_e_fov_h_deg: float = 30.0
+@export var zr_e_fov_h_deg: float = 20.0
 @export var zr_e_fill_k: float = 0.94
 ## The close camera: yaw, pitch, the lens (E5: 40 mm, 48.46 deg across a 36 mm frame), the share of the safe width the
 ## current room and its options fill. E5: yawed only 10 deg so the frontage row stands face-on.
 @export var zr_e_close_yaw_deg: float = 10.0
-@export var zr_e_close_pitch_deg: float = 6.0
-@export var zr_e_close_fov_h_deg: float = 48.46
+@export var zr_e_close_pitch_deg: float = 8.0
+@export var zr_e_close_fov_h_deg: float = 20.0
 @export var zr_e_close_fill_k: float = 0.7
 ## The camera fit: rounds of fitting the frame width and the slide, and the first frame width (BU) at the aim.
 @export var zr_e_fit_iters: int = 10
@@ -2751,8 +2751,62 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_in_white_k: float = 0.0
 @export var zr_e_in_tint_k: float = 0.95
 @export var zr_e_in_back_k: float = 1.5
-@export var zr_e_in_prop_k: float = 0.32
+@export var zr_e_in_prop_k: float = 0.14
 @export var zr_e_in_gain_k: float = 0.55
+## Netrun E9 (judge on ig6: blown-out slabs; E3_close: dark walls, bright accents): the E interior's exposure is set here,
+## not scaled from the plate's: the kit's energy is zr_e_in_energy times the state light (no net gain, no sheen, no screen
+## or lamp glows), the back wall [foot, top] zr_e_in_back, the floor [window, back] zr_e_in_floor, the side walls
+## [window, back] zr_e_in_side and the ceiling zr_e_in_ceil of the kind-tinted light (dark: about 20-30 % luminance). The
+## furniture is the kind colour times zr_e_in_prop_k (mid-dark solids); each tall prop carries LED rows (every
+## zr_e_in_led_step of its height, the kind colour times zr_e_in_led_k) and the room one ceiling light strip (the lit
+## base times zr_e_in_strip_k).
+@export var zr_e_in_energy: float = 1.25
+@export var zr_e_in_back: Vector2 = Vector2(0.42, 0.24)
+@export var zr_e_in_floor: Vector2 = Vector2(0.34, 0.2)
+@export var zr_e_in_side: Vector2 = Vector2(0.14, 0.24)
+@export var zr_e_in_ceil: float = 0.06
+@export var zr_e_in_led_k: float = 1.6
+@export var zr_e_in_led_step: float = 0.14
+@export var zr_e_in_strip_k: float = 2.4
+## Netrun E10 (user direction, refs/netrun_section: section cuts; E11: at the near kerb, the ground cut too): one section
+## plane on the camera side, parallel to the run street, zr_e_cut_kerb_bu in front of the frontmost face of the reachable
+## rooms (BStreetStage.e_cut_plane). Across their span (zr_e_cut_side_bu beyond them each side, up to zr_e_cut_head_bu over
+## the highest top) everything of the city between the plane and the camera goes (the near side, the near half of the
+## street, the ground), and what the cut lays open of a building reads as poche: a dark fill (Palette.NIGHT_STREET) with a
+## thin bright edge (Palette.TEXT_MID times zr_e_cut_edge_gain) zr_e_cut_edge_bu wide along the plane. The ground block
+## under grade (CityStreetRooms earth: dark strata zr_e_cut_strata_bu thick, a bright lip at grade and along the cut) runs
+## back zr_e_cut_earth_back_bu past the deepest room under grade and down zr_e_cut_earth_foot_bu under it (at least
+## zr_e_cut_earth_min_bu each way). Off = the E9 per-room face cuts alone.
+@export var zr_e_cut_on: bool = true
+@export var zr_e_cut_kerb_bu: float = 0.4
+@export var zr_e_cut_side_bu: float = 1.5
+@export var zr_e_cut_head_bu: float = 1.8
+@export var zr_e_cut_edge_bu: float = 0.16
+@export var zr_e_cut_edge_gain: float = 1.6
+@export var zr_e_cut_earth_on: bool = true
+@export var zr_e_cut_earth_back_bu: float = 1.5
+@export var zr_e_cut_earth_foot_bu: float = 8.0
+@export var zr_e_cut_earth_min_bu: float = 14.0
+@export var zr_e_cut_strata_bu: float = 1.4
+## E11: the ground block's poche and the strata contrast (each second band zr_e_cut_strata_k brighter).
+@export var zr_e_cut_poche_col: Color = Color(0.11, 0.105, 0.16)
+@export var zr_e_cut_strata_k: float = 0.12
+## E11 (alt_E5): the strata tones by depth under grade: paving, fill (from zr_e_cut_strata_depth.x), clay (.y), rock (.z).
+@export var zr_e_cut_strata_tones: bool = true
+@export var zr_e_cut_strata_cols: PackedColorArray = PackedColorArray([Color(0.16, 0.17, 0.2), Color(0.32, 0.25, 0.14),
+	Color(0.23, 0.17, 0.13), Color(0.17, 0.18, 0.22)])
+@export var zr_e_cut_strata_depth: Vector3 = Vector3(0.6, 4.0, 8.0)
+## A-192 (1, the user): a cut-off room is drawn as if it were no node: the ordinary facade (no cut, shutter, outline or tag);
+## only reachable rooms are cut open.
+@export var zr_e_cut_off_plain: bool = true
+## E9: the close view's room is at most zr_e_close_room_h_max of the view height (the frame pulled back until it is).
+@export var zr_e_close_room_h_max: float = 0.22
+## E9: the route links run along the ground under the rooms: down zr_e_link_drop_px from the lower pin, across, up.
+@export var zr_e_link_ground: bool = true
+@export var zr_e_link_drop_px: float = 28.0
+## E9: a line from the hover card to its room (zr_e_leader_px wide, in the hovered ink).
+@export var zr_e_leader: bool = true
+@export var zr_e_leader_px: float = 2.0
 ## E8: the route links stay out of the foreground: a link with an end off the frame (or under a HUD panel: the street map)
 ## is cut to a stub zr_e_link_stub_px long from its end in frame (0: not drawn; the edge pointer says where the room is);
 ## with no end in frame it is not drawn. The HUD panels are kept clear by zr_e_keep_out_pad_px.
@@ -2770,9 +2824,9 @@ func tier_for(city_quality: int) -> int:
 ## pointer) and tilts within zr_e_group_pitch_clamp (deg, down positive) to centre the group, the eye kept.
 @export var zr_e_group_max_k: float = 1.5
 @export var zr_e_close_group_max_k: float = 1.5
-@export var zr_e_group_pitch_clamp: Vector2 = Vector2(-6.0, 14.0)
+@export var zr_e_group_pitch_clamp: Vector2 = Vector2(-3.0, 4.0)
 ## E8: the close view tilts at most zr_e_close_group_tilt deg from its room fit to centre the group.
-@export var zr_e_close_group_tilt: float = 4.0
+@export var zr_e_close_group_tilt: float = 3.0
 ## E8: the close view's room-name tag stands above each fork room's opening (not over its pin).
 @export var zr_e_tag_above: bool = true
 @export var zr_e_room_side_bu: float = 0.15
@@ -2835,6 +2889,16 @@ func tier_for(city_quality: int) -> int:
 ## E5: the overview frames the frontage row of the layers zr_e_over_layers.x .. .y round the current one (so a room reads at
 ## about 120-200 px), the camera panning along the run as the cell walks; the street map shows the rest.
 @export var zr_e_over_layers: Vector2i = Vector2i(-2, 2)
+## E11 (A-191, coordinator: the street side-on, near level; never tilt down to reach the deep rooms): zr_e_over_whole on, the
+## overview frames every room of the run (BStreetStage.e_level_fit: the pitch kept, the frame slid level and up or down and
+## widened zr_e_fit_grow_k a round, at most zr_e_over_max_k times the room fit's width); the section below grade is shown by
+## the ground cut, not by the camera.
+@export var zr_e_over_whole: bool = true
+@export var zr_e_over_max_k: float = 8.0
+## A-192 (3, the user: a slight oblique, long lens, close a zoom of the overview): zr_e_one_angle on, both views keep the
+## e_cam angle (zr_e_yaw_deg / zr_e_pitch_deg; no pitch from an eye height, no tilt) and both fit by e_level_fit (close: the
+## current room's level group, at most zr_e_close_group_max_k wide).
+@export var zr_e_one_angle: bool = true
 ## E5: the current and walked rooms' kit colour mixed only zr_e_ours_k toward the Cell's lime (the pen circle and arrow say
 ## which room is ours, so the room keeps its own light and reads as a lit interior, not a pale block).
 @export var zr_e_ours_k: float = 0.0
@@ -2843,11 +2907,11 @@ func tier_for(city_quality: int) -> int:
 ## pointer instead of growing the frame. zr_e_room_fit false: the E4 option-set fit (e_fit).
 @export var zr_e_room_fit: bool = true
 @export var zr_e_close_room_frac: float = 0.28
-@export var zr_e_over_room_frac: float = 0.09
+@export var zr_e_over_room_frac: float = 0.126
 ## E6 close: the eye zr_e_close_eye_storeys storeys above the anchor room's grade, looking at the room's mid-height (the pitch
 ## follows from the eye distance, held within zr_e_close_pitch_clamp degrees); no slide up.
 @export var zr_e_close_eye_storeys: float = 1.5
-@export var zr_e_close_pitch_clamp: Vector2 = Vector2(-4.0, 14.0)
+@export var zr_e_close_pitch_clamp: Vector2 = Vector2(-3.0, 4.0)
 ## E6 overview: the anchor's frontage foot at zr_e_base_y_k down the view, the span's frontage rooms centred across.
 @export var zr_e_over_fit_iters: int = 3
 ## E6 edge pointers: an off-frame next room's pen arrow at the frame edge (inset zr_e_edge_inset_px), length and head (px).

@@ -393,6 +393,13 @@ func _build_mini(vs: Vector2) -> void:
 	_mini = p
 
 
+## Netrun E9: the hover card's rect in the HUD's (the view's) px; Rect2() with no card.
+func card_rect() -> Rect2:
+	if _card == null or not _card.is_inside_tree():
+		return Rect2()
+	return Rect2(_card.global_position - global_position, _card.size)
+
+
 ## Netrun E8: the HUD panels that lie over the street picture (the street map), as rects in the HUD's (the view's) px; the
 ## framing keeps the route clear of them and the links never run under them.
 func keep_out_rects() -> Array[Rect2]:

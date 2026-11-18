@@ -5,12 +5,20 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 
 #include "res://shaders/lib/rc_common.gdshaderinc"
+#include "res://shaders/city/street_plane_cut.gdshaderinc"
 
 uniform float gain = 1.6;
 uniform float dash = 0.0;
 uniform float neon_tag = 0.42;
 
+void vertex() {
+	ep_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
 void fragment() {
+	if (ep_cut(ep_world)) {
+		discard;
+	}
 	if (dash > 0.0 && fract(UV.x / (dash * 2.0)) > 0.5) {
 		discard;
 	}

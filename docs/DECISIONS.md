@@ -14322,6 +14322,62 @@ looks across the run street, so it saw that box's side wall face-on and its cut-
 - The state looks are unchanged (NetrunELight, E4): ahead rooms dim but legible, walked rooms open with their lamp off,
   cut-off rooms shuttered.
 
+### Netrun E11: one long-lens angle, the whole run, the ground cut at the kerb, plain cut-off rooms (A-191, A-192, coordinator, 2026-11-18)
+The coordinator turned down ig7 (E9 + E10): the camera had climbed (the E9 close eye 4 storeys up, a +2 deg pitch floor, every
+fork on every level in a tilting group fit, the overview pitch clamp opened to 24 deg), so close and overview were the same
+high frame over the road and the E10 cut never showed. E11 drops the E9 camera changes (the E9 interior light and ground links
+stay) and follows the user's A-192 (3) camera. All numbers are CityConfig `zr_e_*`, E only.
+- **One angle.** Both views use the e_cam angle: yaw `zr_e_yaw_deg` 10 along the street, pitch `zr_e_pitch_deg` 8 down, a long
+  lens (`zr_e_fov_h_deg` 20), close the same (`zr_e_close_*`). With `zr_e_one_angle` the close view is a zoom: no pitch from an
+  eye height, no tilt. Both fit by `BStreetStage.e_level_fit`, which slides level, slides up and down and pulls back, and never
+  tilts. The close view centres the current room itself (no frontage stand-in), capped at `zr_e_close_room_h_max` of the
+  height, with its forks pulled into frame up to `zr_e_close_group_max_k`. A fork beyond that keeps its edge pointer.
+- **Overview = the whole run** (`zr_e_over_whole`): every room of the street, at most `zr_e_over_max_k` the room fit's width.
+- **The cut at the kerb.** The E10 plane now stands `zr_e_cut_kerb_bu` in front of the frontmost face of any reachable room's
+  box. It also cuts the ground, road, wet street, lanes and the plate's own dress (street_flat / glow / link:
+  `street_plane_cut.gdshaderinc`). Behind it, `CityStreetRooms` draws the ground block (`section_earth.gdshader`, seen from
+  inside). It shows the strata tones by depth (`zr_e_cut_strata_cols` / `_depth`: paving, fill, clay, rock, from alt_E5)
+  with a bright lip at grade and round the block. The block runs `zr_e_cut_earth_back_bu` past the deepest room under grade
+  and `zr_e_cut_earth_foot_bu` under it, at least `zr_e_cut_earth_min_bu` deep. The B4 section (its tiers and fill) and the
+  sea plane are off under it.
+- **Cut-off rooms are plain** (A-192 (1), `zr_e_cut_off_plain`): no kit, face cut, shutter, crossed outline, pin or tag.
+- **Not done (toward alt_E5).** The packed underground (A-192 (2)) is not built yet: basements with footings, pipe galleries,
+  the utility vault, the sewer main, metro, lined tunnels and stair cores. Build's run also places the section rooms on a
+  single tier under the frontage lots.
+- **Open question for the designer (data gap, alt_E4/E5).** E5 puts rooms on several underground levels laid out freely
+  along the street. The run graph has no per-node level or place beyond build's frontage storey and section tier. If the
+  view is to derive one, the proposal is: deterministically, from the node kind, its layer depth and its id (sorted by id),
+  behind config. No new rules data.
+
+### Netrun E9: room scale, dark interiors with accents, hovered fork in frame, ground links (coordinator, 2026-11-18)
+Judge on ig6: the close view was worse than ig5 (rooms half the screen, blown-out peach slabs). All numbers are CityConfig
+`zr_e_*`, E only.
+- **Close scale.** The anchor room is capped at `zr_e_close_room_h_max` 0.22 of the view height
+  (`BStreetStage.e_cap_height`) before the group fit. The close eye stands `zr_e_close_eye_storeys` 4 storeys over grade,
+  with the pitch clamped to `zr_e_close_pitch_clamp` (2, 14): it always looks slightly down.
+- **Hovered fork in frame.** The group fit now takes every fork on every level, close too (the E8 same-level filter is gone).
+  The caps rise to `zr_e_group_max_k` 2.4 and `zr_e_close_group_max_k` 2.6, the tilt to `zr_e_close_group_tilt` 14 deg, and
+  the overview's pitch clamp to (-6, 24). The camera does not follow the hover, so it never jumps as the mouse moves; all
+  forks are fitted. Measured on ig7: the rooms stand 8-11 % of the view height (E3: 12-15 %), because the deep section forks
+  pull the frame back.
+- **Interior exposure.** E sets its own exposure (no plate net gain): the kit energy is `zr_e_in_energy` times the state
+  light. The kind-tinted walls are `zr_e_in_back`, `_floor`, `_side` and `_ceil`, and the furniture is mid-dark (kind times
+  `zr_e_in_prop_k` 0.14). A tall prop carries kind-colour LED rows (`zr_e_in_led_k`, `_led_step`; StreetRoomKit LED_*), and
+  each room has one ceiling light strip (`zr_e_in_strip_k`). There is no glare sheen and no screen or lamp glows on an E
+  room. Only E adds the LEDs and strip; the shared prop tables are unchanged.
+- **Measured against E3_close** (inner 70 % of each opening, luminance): the E3 lit rooms read p50 0.49-0.66 with 9-21 %
+  bright pixels: mid-light teal, not dark. The brief's 20-30 % walls are darker than the concept, so this slice takes the
+  brief, one step up from the first try (p50 about 0.15).
+- **Links** run along the ground (`zr_e_link_ground`, `NetrunB4Marks.ground_path`): down from each pin to
+  `zr_e_link_drop_px` under the lower one, across, then up. They never arc across a room face.
+- **Overview.** The rooms are 1.4x (`zr_e_over_room_frac` 0.126). A leader runs from the hover card to its room
+  (`zr_e_leader`, `NetrunB4Marks.leader`).
+- **Not done.** The "1" badge already sits on its room whenever the room is in frame; the edge pointer only shows for a fork
+  still out of frame. The rooms cannot be reordered along one street axis: they stand where build's rules place them
+  (frontage and section tiers). The warm amber key light is not done either.
+- **Not done (ruling).** YOU on the current room: A-186 (3), the user's ruling, rules out position words (no YOU, no
+  JACK IN). This needs the designer before it changes.
+
 ### Netrun E8: kind-colour interiors, route in full, links out of the foreground (coordinator, 2026-11-18)
 Coordinator's E8 list after the blind judge on ig5m (close 5.0 / 6.0, overview 5.5 / 4.5; E3 7.5 / 8.0). All numbers are
 CityConfig `zr_e_*`; E only (the other views keep their values).

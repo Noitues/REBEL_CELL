@@ -48,7 +48,9 @@ func show(bm: BCityMap, run: Dictionary, pose: Dictionary, slots: Array[Dictiona
 	var cfg: CityConfig = city.cfg
 	var m: CityModel = city.model
 	var sec: Dictionary = pose["section"]
-	if cfg.zr_e_on and cfg.zr_e_section_live_only and slots.is_empty():
+	if cfg.zr_e_on and cfg.zr_e_cut_on and cfg.zr_e_cut_earth_on:
+		rooms3d.show_section({})  # netrun E11: the section plane and its ground block (CityStreetRooms earth) replace the B4 section
+	elif cfg.zr_e_on and cfg.zr_e_section_live_only and slots.is_empty():
 		rooms3d.show_section({})  # art lane A (netrun E4): no live section room, no section between the camera and the frontage
 	elif cfg.zr_e_on and not sec.is_empty():
 		# art lane A (netrun E, A-186 2): the section's free cells take the rule fill (the run's own stream)
