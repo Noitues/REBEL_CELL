@@ -171,3 +171,38 @@ func test_back_closes_and_the_layout_fits_at_text_1() -> void:
 	assert_true(pl.integrity == gs.c.hq_hp and pl.max_integrity == gs.c.hq_max, "HQ integrity on the platter")
 	(screen.buttons["close"] as Button).pressed.emit()
 	assert_signal_emitted(screen, "closed")
+
+
+## Art port A8 (critic alts/hq_cyber alt_A8): REPAIR is the one filled, lit pink card; NEXT RAID lists only what the
+## session holds (the waiting weapon order, else nothing ordered); each crew polaroid carries its bust with the round 39
+## finish (rim light) and its real station; the NEXT sector is ringed when the HQ is damaged.
+func test_a8_repair_card_next_raid_and_polaroids() -> void:
+	var g := _map_session(2)
+	g.c.hq_hp = maxi(1, g.c.hq_max - 4)
+	g.c.credits = 9999
+	_mount(g)
+	await get_tree().process_frame
+	var card: Button = screen.buttons["ws:repair"]
+	var sb := card.get_theme_stylebox("normal") as StyleBoxFlat
+	assert_not_null(sb, "REPAIR is a flat card")
+	assert_eq(sb.bg_color, BHqScreen.PRIMARY, "filled in the hero pink while it can be bought")
+	assert_gt(sb.shadow_size, 0, "lit (it glows)")
+	assert_not_null(screen.find_child("NextRing", true, false), "the NEXT sector is ringed")
+	assert_not_null(screen.find_child("PlanEmpty", true, false), "no order waiting: NEXT RAID invents nothing")
+	assert_null(screen.find_child("PlanOrder", true, false))
+	var r: Dictionary = _press("ws:order")
+	assert_true(bool(r["ok"]), "an order goes through: %s" % str(r))
+	var plan: Label = screen.find_child("PlanOrder", true, false) as Label
+	assert_not_null(plan, "the waiting order is on NEXT RAID")
+	if plan != null:
+		assert_eq(plan.text, screen._weapon_name(String((gs.c.up["order"] as Dictionary)["k"])).to_lower())
+	for o in gs.c.crew:
+		var pol: Control = screen.find_child("Crew_%d" % o.id, true, false) as Control
+		assert_not_null(pol, "%s has a polaroid" % o.cs)
+		var feed: PortraitFeed = pol.find_child("Feed", true, false) as PortraitFeed
+		if feed != null:
+			assert_gt(feed.rim, 0.0, "%s: the round 39 rim" % o.cs)
+		var st: Control = pol.find_child("Station", true, false) as Control
+		assert_not_null(st, "%s: the station chip" % o.cs)
+		if st != null:
+			assert_true((st.get_child(0) as Label).text.contains(String(gs.c.station_of(o.id)).to_upper()), "the real station")
