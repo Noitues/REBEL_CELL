@@ -294,9 +294,17 @@ func layout_stops() -> void:
 	# critic r4 (judge raid_ig3 fix 3, B5): the plan step names its stops and lays the round's lane counts at the board
 	stop_layer.name_stops = sp == BRaidView.STEP_PLAN
 	stop_layer.lanes = _lane_chips() if sp == BRaidView.STEP_PLAN else ([] as Array[Dictionary])
+	# RS1b pass 7 (raid_ig10): the corp routes' entry badges, for the stop layer to draw outside the ring
+	stop_layer.entries = _entries()
 	# RS1b pass 5 (raid_ig8: one clean route, no loops, round the board): on a compact plan the legs keep outside the
 	# stop fought's ring
 	stop_layer.clean_legs()
+	view.board.entry_badges_on = not stop_layer.compact_plan()
+	# RS1b pass 7 (raid_ig10: "the red ring and the cells are the first read"): the corp's intel panels dimmed
+	var dim: Color = Palette.NO_TINT.darkened(look.intel_dim) if stop_layer.compact_plan() else Palette.NO_TINT
+	for n in [view.order, view.corp_card]:
+		if n != null and is_instance_valid(n) and n is CanvasItem:
+			(n as CanvasItem).modulate = dim
 	# critic r2 raid (B5) / r5 (RR1 / RR2): the later stops' lots with their exact slots, faint (never lit, never counted):
 	# the sockets of the crew stationed there now (BCampaignRaid.stop_sockets), cells of the stop's fixed grid
 	# (stop_grid) laid round the stop's lot as the board lays the current one; nobody stationed: no squares
@@ -339,6 +347,20 @@ func layout_stops() -> void:
 ## Critic r4 (B5's lane intel): per lane with units in the round the HUD shows (the corp card's round, else the
 ## order's), the lane's entry cell on the board (stop layer px), the way out from the board's centre, its letter and
 ## the intel's per-kind counts (BRaidWorkOrder rows, kinds in id order). Lane L enters by the grid's path L - 1.
+## RS1b pass 7: each corp route's entry on the board (layer px) with its letter: [{at, letter}].
+func _entries() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var b: BRaidBoard = view.board
+	if b == null or b.rs == null or b.centers.is_empty():
+		return out
+	var to_layer: Transform2D = stop_layer.get_global_transform().affine_inverse() * b.get_global_transform()
+	for pth in b.rs.grid.paths:
+		if pth.cells.is_empty() or int(pth.cells[0]) >= b.centers.size():
+			continue
+		out.append({"at": to_layer * b.centers[pth.cells[0]], "letter": char(65 + pth.id)})
+	return out
+
+
 func _lane_chips() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var b: BRaidBoard = view.board
@@ -679,9 +701,13 @@ func _edge_ends(seam: CityStopSeam, st: Array[Dictionary], cells: Array, br: Rec
 	for kind in ["corp", "home"]:
 		var i: int = 0 if kind == "corp" else st.size() - 1
 		var cell: Rect2i = cells[i]
-		if not cell.has_area() or not bool(st[i]["on"]):
+		if not cell.has_area():
 			continue
 		var p0: Vector2 = seam.stop_pos(cell)
+		# RS1b pass 6: at the plan's closer zoom an end stop may be off the window: its path starts at its edge pin
+		if not bool(st[i]["on"]) or not inner.has_point(p0):
+			p0 = Vector2(clampf(Vector2(st[i]["anchor"]).x, inner.position.x + 1.0, inner.end.x - 1.0),
+				clampf(Vector2(st[i]["anchor"]).y, inner.position.y + 1.0, inner.end.y - 1.0))
 		var lot: Vector2 = Vector2(cell.position) + Vector2(cell.size) * 0.5
 		var dir: Vector2 = ends[kind]["dir"]
 		var q: PackedVector2Array = seam.route(PackedVector2Array([lot, lot + dir * look.edge_end_probe_lots]))

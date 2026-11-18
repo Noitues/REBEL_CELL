@@ -1310,6 +1310,14 @@ func route_next() -> bool:
 	return true
 
 
+## Whether the raid's current route stop is our HQ (read only; false without a route).
+func at_hq_stop() -> bool:
+	var R: Dictionary = _c().rctx
+	if not route_on() or R.is_empty() or not R.get("sr") is Dictionary:
+		return false
+	return String(R["sr"]["kind"]) == KIND_HQ
+
+
 ## Page `routeBannerHtml` / `routeFallTx` as facts for the view's banner (BWords.route_banner words them): the stop,
 ## the route, what was carried over, and (raid screen, planning) what this round's forecast does: the stop falls and the
 ## raid moves on, or at the HQ stop how many units reach our HQ and the HQ damage. {} when the raid has no route.

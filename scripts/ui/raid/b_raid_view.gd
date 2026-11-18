@@ -439,6 +439,9 @@ func _build_hud(sp: String, st: BRaidState) -> void:
 	var rows: Array = order.rows if order != null else []
 	var rnd: int = clampi(maxi(1, _round_shown(st) if gs.c.screen != BCampaignState.SCREEN_BRIEF else 1), 1, maxi(1, rows.size()))
 	var units: Array[Dictionary] = RaidLookMarks.round_units(rows[rnd - 1]) if rnd - 1 < rows.size() else ([] as Array[Dictionary])
+	# RS1b pass 8 (judge raid_ig11): the plan's unit counts are on the map's lane chips only; the card folds
+	if sp == STEP_PLAN and RaidLook.shared().intel_on_map_only:
+		units = [] as Array[Dictionary]
 	corp_card = BRaidCorpCard.new()
 	add_child(corp_card)
 	corp_card.show_card(String(raid_corp()), rnd, maxi(1, rows.size()), units, u)
@@ -550,6 +553,8 @@ func _follow_held() -> void:
 		return
 	var at: Vector2 = get_local_mouse_position() if is_inf(pointer_seam.x) else pointer_seam
 	_held_sticker.position = at + Vector2(-_held_sticker.size.x, 0.0) + HELD_CURSOR_GAP
+	# RS1b pass 7 (judge raid_ig10): over a cell it may take, the board's see-through ghost stands in for the sticker
+	_held_sticker.visible = not (board != null and is_instance_valid(board) and board.ghost_shown())
 
 
 ## The right column under the work order (the step panel, the aftermath's report).
@@ -560,7 +565,8 @@ func _side_rect() -> Rect2:
 
 ## SC5c: where the corp card (paper and its INTEL tab) ends: the column's panels start under it, never over the paper.
 func _card_bottom() -> float:
-	return CARD_TOP + (BRaidCorpCard.PAPER_SIZE.y + BRaidCorpCard.TAB_SIZE.y) * _u() + PANEL_GAP
+	var ph: float = corp_card.size.y / maxf(_u(), 0.001) if corp_card != null and is_instance_valid(corp_card) else BRaidCorpCard.PAPER_SIZE.y + BRaidCorpCard.TAB_SIZE.y
+	return CARD_TOP + ph * _u() + PANEL_GAP
 
 
 ## SC5c: what the bottom of the screen keeps for itself: the shelf (planning) or the raid strip.
@@ -621,6 +627,11 @@ func _build_moments() -> void:
 	moments.build()
 	for id in moments.buttons:
 		buttons[id] = moments.buttons[id]
+	# RS1b pass 6: the board's core counter and the stop marks read the moments' CORE chip (and its rect)
+	if board != null and is_instance_valid(board):
+		board.queue_redraw()
+	if look_skin() != null and look_skin().stop_layer != null and is_instance_valid(look_skin().stop_layer):
+		look_skin().stop_layer.queue_redraw()
 
 
 ## The round bar's buttons (Call Down from BRaidMoments): < / > step a tick, 1x / 2x play at that pace (pressing the
@@ -763,6 +774,9 @@ func _place() -> void:
 	if lk.plan_frame_on and step() == STEP_PLAN and fl.size() > 1:
 		free = plan_frame_rect()
 		cam = _plan_camera(cfg, g, r, free, at, fl)
+		# RS1b pass 6 (judge raid_ig9, B5's scale): a compact raid's plan closes in on the target board
+		if lk.plan_target_fill > 0.0 and not look_skin().compact_route().is_empty():
+			fill_target(cfg, site_world(cfg, g, at), free.size, cam, lk.plan_target_fill, lk.plan_frame_min_ortho)
 	# SC4c: framed in the free window, drawn on the full picture: the same px per world unit, the framed grid kept in the window
 	cam.ortho *= r.size.x / free.size.x
 	cam.viewport = r.size
@@ -810,6 +824,51 @@ func _place() -> void:
 ## Critic r3 / r6: the plan step's camera, fitted in `free` (inside the picture `r`) round the target grid and the
 ## stops `fl` (END . HQ last). Critic r6 (B5's closer zoom): END is fitted pulled back toward the stop before it, by the
 ## largest share up to RaidLook plan_frame_last_pull (bisected) that still lands END inside `free` by plan_frame_end_inset_px.
+## RS1b pass 6: the target site's corners on the world ground: every cell the plan lights for placing (the weapons'
+## slots), else what the board shows (its corp routes, sites and core), grid `g` laid round `origin`.
+func site_world(cfg: CityConfig, g: RaidGrid, origin: Vector2) -> Array[Vector3]:
+	var cells: Array[int] = []
+	if model != null:
+		for pc in model.pieces():
+			if String(pc["kind"]) == BRaidPlaceModel.WEAPON:
+				for c in model.slots(String(pc["id"])):
+					if not cells.has(c):
+						cells.append(c)
+	if cells.is_empty():
+		for pth in g.paths:
+			cells.append_array(pth.cells)
+		for st in g.sites:
+			cells.append(int(st["cell"]))
+		if g.hq >= 0:
+			cells.append(g.hq)
+	var out: Array[Vector3] = []
+	for c in cells:
+		if c < 0 or c >= g.cells.size():
+			continue
+		var cl: RaidGrid.Cell = g.cells[c]
+		for d in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
+			out.append(CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, cl.x + d.x, cl.y + d.y, origin)))
+	return out
+
+
+## RS1b pass 6: camera `cam` (framing a window `size` px) centred on the site's world points `pts` and zoomed in until
+## their screen box is `fill` of the window's area (never out; never below `lo` ortho). Pure (changes `cam` only).
+static func fill_target(cfg: CityConfig, pts: Array[Vector3], size: Vector2, cam: CityIsoCamera, fill: float, lo: float) -> void:
+	if pts.is_empty():
+		return
+	var mid := Vector3.ZERO
+	for p in pts:
+		mid += p
+	cam.target = mid / float(pts.size())
+	var box := Rect2(cam.project(pts[0]), Vector2.ZERO)
+	for p in pts:
+		box = box.expand(cam.project(p))
+	var share: float = box.get_area() / maxf(1.0, size.x * size.y)
+	if share <= 0.0 or share >= fill:
+		return
+	cam.ortho = maxf(lo, cam.ortho * sqrt(share / fill))
+
+
 func _plan_camera(cfg: CityConfig, g: RaidGrid, r: Rect2, free: Rect2, at: Vector2, fl: PackedVector2Array) -> CityIsoCamera:
 	var lk: RaidLook = RaidLook.shared()
 	var n: int = fl.size() - 1

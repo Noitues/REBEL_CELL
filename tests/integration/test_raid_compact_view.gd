@@ -87,8 +87,8 @@ func test_the_hq_ends_park_on_the_window_edge_clear_of_the_reserved_rects() -> v
 	var inner: Rect2 = ly.board.grow(-look.edge_end_inset_px)
 	var on: int = 0
 	for s in ly.stops:
-		on += 1 if bool(s["on"]) and (int(s["i"]) == 0 or bool(s["hq"])) else 0
-	assert_eq(ly.ends.size(), on, "an end per end stop on the board")
+		on += 1 if int(s["i"]) == 0 or bool(s["hq"]) else 0
+	assert_eq(ly.ends.size(), on, "an end per end stop (RS1b pass 6: one off the window starts at its edge pin)")
 	assert_gt(ly.reserved.size(), 0, "the reserved rects are laid (banner, crew stickers ...)")
 	var chips: Array[Vector2] = ly.label_centres()
 	var spots: Array[Dictionary] = ly.end_spots(chips)
@@ -238,9 +238,17 @@ func test_the_compact_plan_names_only_target_and_then() -> void:
 			assert_false(ly.chip_shown(s), "no END . HQ chip")
 		if String(s["state"]) == RaidStopMarks.CUR:
 			assert_eq(ly.ring_ink(s), GreasePencilMark.Ink.THREAT, "the stop fought is in the TARGET's ink")
-	assert_eq(words.size(), 2, "two chips (%s)" % [words])
-	assert_true(words[0].begins_with("TARGET "), "the TARGET is named (%s)" % [words])
-	assert_eq(words[1], "THEN", "THEN alone, not repeating the banner")
+	# RS1b pass 8 (judge raid_ig11: one route label system): the banner's ribbon names TARGET / THEN / END HQ; the map
+	# carries none of them
+	assert_eq(words.size(), 0, "no map chips under the ribbon (%s)" % [words])
+	var banner: Node = game.view.find_child("StopBanner", true, false)
+	assert_not_null(banner, "the stop banner")
+	var said: PackedStringArray = []
+	for ch in banner.find_children("Word", "Label", true, false):
+		said.append((ch as Label).text)
+	var joined: String = " ".join(said)
+	assert_true(joined.contains("TARGET "), "the ribbon names the TARGET (%s)" % joined)
+	assert_true(joined.contains("END HQ"), "the ribbon ends at END HQ (%s)" % joined)
 
 
 ## RS1b pass 5 (raid_ig8: "one clean route path from target to C1 to HQ, no loops"): on a compact plan every leg keeps
@@ -281,6 +289,93 @@ func test_the_target_light_is_round_the_stop_fought() -> void:
 		return
 	assert_eq(Vector2(hl["c"]), Vector2(hero["c"]), "centred on the ring")
 	assert_gt(float(hl["r"]), maxf(Vector2(hero["a"]).length(), Vector2(hero["b"]).length()), "wider than the ring")
+
+
+## RS1b pass 6 (judge raid_ig9: "zoom so the site fills 25-30% of the frame"): the compact plan's camera closes in
+## until the target site's screen box (the cells lit for placing) is RaidLook plan_target_fill of the plan frame.
+func test_the_compact_plan_zooms_onto_the_target_site() -> void:
+	var v: BRaidView = _plan()
+	var look: RaidLook = RaidLook.shared()
+	var cam: Variant = v.get("_seated")
+	assert_not_null(cam, "a seated camera")
+	if cam == null:
+		return
+	var box := Rect2()
+	var any: bool = false
+	for w in v.site_world(CityView3D.CONFIG, v.board.rs.grid, v.target_lot()):
+		var q: Vector2 = (cam as CityIsoCamera).project(w)
+		box = box.expand(q) if any else Rect2(q, Vector2.ZERO)
+		any = true
+	var fr: Rect2 = v.plan_frame_rect()
+	var share: float = box.get_area() / (fr.size.x * fr.size.y)
+	assert_almost_eq(share, look.plan_target_fill, 0.04, "the target site fills its share of the plan frame (%.3f)" % share)
+
+
+## RS1b pass 6 (raid_ig9: "A/B pins outside the ring, counts at least 18 px"; the designer's ruling on the HQ glyphs; the
+## duplicated CORE count): on a compact plan the lane chips clear the stop fought's ring, the parked HQ glyphs carry no
+## word chip, and the site's core counter goes while the CORE chip shows it.
+func test_the_compact_plan_pins_glyphs_and_core_count() -> void:
+	var v: BRaidView = _plan()
+	var ly: RaidStopMarksLayer = v.look_skin().stop_layer
+	var look: RaidLook = RaidLook.shared()
+	assert_gte(look.lane_chip_px, 18, "pin counts at least 18 px")
+	var e: Dictionary = ly.hero_ellipse()
+	assert_false(e.is_empty(), "the stop fought's ring")
+	if e.is_empty():
+		return
+	var inv: Transform2D = Transform2D(Vector2(e["a"]), Vector2(e["b"]), Vector2.ZERO).affine_inverse()
+	assert_gt(ly.lanes.size(), 0, "lane chips")
+	for ln in ly.lanes:
+		assert_false(RaidStopMarksLayer.rect_in_ellipse(ly.lane_chip_rect(ln), e["c"], inv), "lane %s's chip sits outside the ring" % String(ln["letter"]))
+	assert_false(look.edge_end_chip_on, "no word chips by the HQ glyphs")
+	for sp in ly.end_spots(ly.label_centres()):
+		assert_eq(Rect2(sp["chip"]).size, Vector2.ONE * look.edge_end_glyph_px * 2.0, "the %s glyph stands alone" % String(sp["kind"]))
+	assert_true(v.board.core_count_shown_elsewhere(), "the CORE chip shows the core count, the site's counter goes")
+
+
+## RS1b pass 7 (judge raid_ig10): on a compact plan the placement cells are outlined (no flat quads), the route is
+## dashed, the corp's intel is dimmed, and the entry badges are the stop layer's (outside the ring), not the board's.
+func test_the_compact_plan_cells_route_intel_and_badges() -> void:
+	var v: BRaidView = _plan()
+	var look: RaidLook = RaidLook.shared()
+	var ly: RaidStopMarksLayer = v.look_skin().stop_layer
+	assert_true(look.slot_outlined, "outlined placement cells")
+	assert_true(look.route_dashed, "a dashed route")
+	assert_false(v.board.entry_badges_on, "the board leaves its entry badges to the stop layer")
+	assert_eq(ly.entries.size(), v.board.rs.grid.paths.size(), "an entry per corp route")
+	if v.order != null:
+		assert_eq(v.order.modulate, Palette.NO_TINT.darkened(look.intel_dim), "the work order dimmed")
+
+
+## RS1b pass 7 (raid_ig10: "a see-through silhouette that snaps to the cell; it must not cover the cell"): a weapon held
+## over a cell it may take is drawn by the board as its ghost, and the view's opaque sticker hides.
+func test_the_held_weapon_is_a_ghost_over_a_legal_cell() -> void:
+	var v: BRaidView = _plan()
+	var pid: String = ""
+	var slot: int = -1
+	for pc in v.model.pieces():
+		if String(pc["kind"]) != BRaidPlaceModel.WEAPON or int(pc["at"]) >= 0:
+			continue
+		for c in v.model.slots(String(pc["id"])):
+			if v.model.piece_at(c) == "" and v.model.why(String(pc["id"]), c).is_empty():
+				pid = String(pc["id"])
+				slot = c
+				break
+		if pid != "":
+			break
+	assert_ne(pid, "", "a weapon to place")
+	if pid == "":
+		return
+	v.pointer_seam = v.board.position + v.board.centers[slot]
+	v.hold(pid)
+	v.board.set_hover(slot)
+	v._follow_held()
+	assert_true(v.board.ghost_shown(), "the board draws the ghost over the legal cell")
+	var st: Variant = v.get("_held_sticker")
+	if st != null and is_instance_valid(st):
+		assert_false((st as Control).visible, "the opaque sticker hides while the ghost shows")
+	v.board.set_hover(-1)
+	assert_false(v.board.ghost_shown(), "no ghost off the cells")
 
 
 func test_route_round_and_unloop() -> void:
