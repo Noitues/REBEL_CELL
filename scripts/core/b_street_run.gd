@@ -188,6 +188,9 @@ static func _candidates(m: BCityMap, door: Vector2i, need: int, reach: int, own_
 							better = ecls < int(best[3])  # RC4: the frontage side follows the site
 						elif not better:
 							better = int(sc[0]) > int(best[0]) or (int(sc[0]) == int(best[0]) and int(sc[1]) > int(best[1]))
+							# NS1: a tie of the frontage quality goes to the preferred side (0 = off: the first side, 1)
+							if not better and int(sc[0]) == int(best[0]) and int(sc[1]) == int(best[1]) and side == m.cfg.run_prefer_side:
+								better = true
 						if better:
 							best = sc
 							best_side = side
@@ -196,7 +199,8 @@ static func _candidates(m: BCityMap, door: Vector2i, need: int, reach: int, own_
 						"h": h, "start": base + along * t0, "end": best_end, "end_cls": int(best[3]), "rev": dir != rc3_dir, "walk_n": need,
 							# RC4b: the HQ netrun stays RC4's (deferred): no stacked floors
 							"stack": 0 if bool(own.get("hq", false)) else m.cfg.run_stack_storeys,
-							"stack_under": m.cfg.run_stack_under and not bool(own.get("hq", false))})
+							"stack_under": m.cfg.run_stack_under and not bool(own.get("hq", false)),
+							"pref": m.cfg.run_prefer_side != 0 and best_side == m.cfg.run_prefer_side})
 	return out
 
 
@@ -314,6 +318,9 @@ static func _better(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["bld"]) > int(b["bld"])
 	if bool(a["own"]) != bool(b["own"]):
 		return bool(a["own"])
+	# NS1 look rule: among runs of the same frontage quality, the preferred side first (never over the quality)
+	if bool(a.get("pref", false)) != bool(b.get("pref", false)):
+		return bool(a.get("pref", false))
 	if int(a["door_d"]) != int(b["door_d"]):
 		return int(a["door_d"]) < int(b["door_d"])
 	if bool(a["h"]) != bool(b["h"]):

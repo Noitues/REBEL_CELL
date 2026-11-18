@@ -128,6 +128,12 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 ## The run may continue past the walk's end by up to this many straight street lots (the site is the end of the walk,
 ## not of the street); 0 = the run is exactly the walk.
 @export var run_end_extend_lots: int = 0
+## NS1 look rule (art A-184 / A-186: the netrun E side camera reads a run left to right only when its frontage side is -1;
+## the camera never swaps sides and the view never mirrors): the frontage side the pick prefers, 0 = off (the RC4 pick bit
+## for bit), -1 / +1 = prefer that side. It only breaks ties the frontage quality leaves (building count, open lots, the end
+## class) and then ranks runs of that side first among equal quality: never a poorer frontage or a worse end for the side.
+## No rule reads the run (kinds, pays, Heat, rewards come from the web), so it is a look rule (test_b_street_run_side.gd).
+@export var run_prefer_side: int = 0
 ## RC4 lever, on since RC4b (designer 2026-11-16: "make that change, and do the extra floors to reach the last few."): a
 ## site only takes a building that stands beside a straight street long enough for a netrun of `site_run_layers` layers
 ## to end at it (BCityMap.fronts_run); moves the stations, so the raid cuts change. false = RC1's nearest building.
@@ -199,6 +205,8 @@ func validate() -> PackedStringArray:
 		out.append("City config: storey_bu must be above 0 and storey_max at least 0.")
 	if tall_room_max_storey < 0 or site_run_layers < 1 or run_end_hq_lots < 0:
 		out.append("City config: tall_room_max_storey and run_end_hq_lots must be at least 0, site_run_layers at least 1.")
+	if run_prefer_side < -1 or run_prefer_side > 1:
+		out.append("City config: run_prefer_side must be -1, 0 or 1.")
 	if run_stack_storeys < 0:
 		out.append("City config: run_stack_storeys must not be negative (0 = off).")
 	if run_end_adjacent_lots < 1 or run_end_across_lots < 1 or run_end_extend_lots < 0:

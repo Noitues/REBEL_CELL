@@ -2048,6 +2048,13 @@ func _rc1_city_config() -> int:
 	var bad14 := BCityConfigData.new()
 	bad14.run_stack_storeys = -1
 	if bad14.validate().is_empty(): fails += 1
+	# NS1 look rule: the frontage side the run pick prefers (shipped -1 = the side camera reads left to right)
+	print("NS1 run_prefer_side (expect -1 0): ", c.run_prefer_side, " ", BCityConfigData.new().run_prefer_side)
+	if c.run_prefer_side != -1 or BCityConfigData.new().run_prefer_side != 0:
+		fails += 1
+	var bad15 := BCityConfigData.new()
+	bad15.run_prefer_side = 2
+	if bad15.validate().is_empty(): fails += 1
 	var bad10 := BCityConfigData.new()
 	bad10.run_reach_steps = 0
 	if bad10.validate().is_empty(): fails += 1
