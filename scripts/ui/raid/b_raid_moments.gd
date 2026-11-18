@@ -13,6 +13,8 @@ extends Control
 ## The moment shown (BRaidView.STEP_*).
 const STEP_BRIEF := "brief"
 const STEP_PLAN := "plan"
+## RS1b pass 9 (judge raid_ig12): the breadcrumb's step between stops: U+2192, which the display face (Anton) has.
+const ROUTE_ARROW := "→"
 const STEP_PLAYBACK := "playback"
 const STEP_AFTER := "after"
 ## Glass of the banner and the round bar, the sticker tilts (degrees), the tape's most segments drawn.
@@ -143,7 +145,7 @@ func _build_banner(board: Rect2, tape_end: float) -> Control:
 	for i in stops.size():
 		var id: String = String(stops[i])
 		if i > 0:
-			row.add_child(BRewardLook.text(">", Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_MID))
+			row.add_child(BRewardLook.text(ROUTE_ARROW, Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_MID))
 		var state: String = chip_state(b, id, held)
 		var role: String = ""
 		if ribbon:
