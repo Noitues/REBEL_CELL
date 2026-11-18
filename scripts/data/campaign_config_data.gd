@@ -1298,9 +1298,9 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 @export var core_raid_home_hit: int = 50
 
 @export_group("Campaign B host (SC4a)")
-## The B game host draws its dev strip (SEED text, SAVE / LOAD / RESTART FIGHT / LOG) on every screen at start. F3 toggles it
-## (player view hides it; MENU and the HEAT / HQ / CREDITS numbers stay). Default shown: playtests use seeded saves and the log.
-@export var b_dev_strip: bool = true
+## The B game host draws its dev strip (SEED text, SAVE / LOAD / RESTART FIGHT / LOG) on every screen at start when on. F2 toggles it
+## (player view hides it; MENU and the HEAT / HQ / CREDITS numbers stay). Default OFF (DV1): seeded saves, restart and the log stay reachable via F2.
+@export var b_dev_strip: bool = false
 
 
 func _validate_v2_keys(errors: PackedStringArray) -> void:
