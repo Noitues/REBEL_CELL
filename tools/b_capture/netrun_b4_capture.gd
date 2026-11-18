@@ -1,0 +1,266 @@
+extends Node
+## Art lane A (netrun street B4, designer pick A-169): captures the real game's netrun street mid-run with a room hovered, at
+## 1920x1080, for the side-by-side against the B4 concept (D:/rc_tmp/critic/alts/netrun_street/alt_B4.png). Plays a seeded
+## Campaign B with the flow driver (as critic_world_capture's netrun group) until the first street's path reaches `--mid`
+## rooms, saves that campaign (`<out>/mid_run_save.txt`, reloaded with `--load=` to skip the play), then shoots the street
+## unhovered and with the most central option hovered (the mouse's own path: a motion over the room). Windowed only:
+##   python tools/run_windowed.py --log <log> --timeout 1800 -- --resolution 1920x1080 --fixed-fps 30 \
+##       res://tools/b_capture/netrun_b4_capture.tscn -- --out=<dir> [--seed=7] [--mid=3] [--load=<save>] [--tag=<prefix>]
+## Saves <out>/<tag>_NN_<state>.png and <out>/shots_<tag>.json; prints B4CAP lines.
+
+const Driver := preload("res://tests/helpers/b_flow_driver.gd")
+const MAX_STEPS := 6000
+const CITY_WAIT_CAP := 3000
+const SETTLE := 60
+const SIZE_SETTLE := 10
+const SIZE_TRIES := 8
+const SIZE_TOL := 2
+const IDLE_FRAMES := 20
+const IDLE_CAP := 900
+const SAVE_FILE := "mid_run_save.txt"
+
+var _out := "user://netrun_b4_capture"
+var _seed := 7
+var _mid := 3
+var _load := ""
+var _tag := "netrun_b4"
+## --probe=x,y (debug): prints the visible 3D meshes whose bounds' centre projects within PROBE_PX of that screen point.
+var _probe := Vector2.INF
+const PROBE_PX := 220.0
+var _size := Vector2i(1920, 1080)
+var game: BGame = null
+var _n := 0
+var _shots: Array = []
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			_out = a.trim_prefix("--out=")
+		elif a.begins_with("--seed="):
+			_seed = int(a.trim_prefix("--seed="))
+		elif a.begins_with("--mid="):
+			_mid = int(a.trim_prefix("--mid="))
+		elif a.begins_with("--load="):
+			_load = a.trim_prefix("--load=")
+		elif a.begins_with("--tag="):
+			_tag = a.trim_prefix("--tag=")
+		elif a.begins_with("--probe="):
+			var xy: PackedStringArray = a.trim_prefix("--probe=").split(",")
+			_probe = Vector2(float(xy[0]), float(xy[1]))
+	DirAccess.make_dir_recursive_absolute(_out)
+	Settings.resolution = _size
+	Settings.apply_display()
+	game = load("res://scenes/b/b_game.tscn").instantiate()
+	add_child(game)
+	game.set_dev_strip(false)
+	_run.call_deferred()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+## Re-asks the window until the root frame is `_size` (as critic_world_capture).
+func _settle_size() -> void:
+	var last := Vector2i.ZERO
+	for i in SIZE_TRIES:
+		await _frames(SIZE_SETTLE)
+		var got: Vector2i = get_viewport().get_texture().get_size()
+		if got.x <= 0 or (absi(got.x - _size.x) <= SIZE_TOL and absi(got.y - _size.y) <= SIZE_TOL):
+			return
+		if got == last:
+			var k: Vector2 = Vector2(_size) / Vector2(got)
+			Settings.resolution = Vector2i((Vector2(Settings.resolution) * Vector2(sqrt(k.x), sqrt(k.y))).round())
+			Settings.apply_display()
+			last = Vector2i.ZERO
+		else:
+			last = got
+
+
+func _shot(state: String, settle: int = SETTLE) -> void:
+	await _frames(settle)
+	await RenderingServer.frame_post_draw
+	var img: Image = get_viewport().get_texture().get_image()
+	if img.get_size() != _size:
+		img.resize(_size.x, _size.y, Image.INTERPOLATE_LANCZOS)
+	_n += 1
+	var file: String = "%s_%02d_%s.png" % [_tag, _n, state]
+	img.save_png(_out.path_join(file))
+	_shots.append({"file": file, "state": state})
+	print("B4CAP shot %s" % file)
+
+
+func _run() -> void:
+	await _frames(3)
+	await _settle_size()
+	print("B4CAP seed=%d frame=%s" % [_seed, str(get_viewport().get_texture().get_size())])
+	if _load != "":
+		game.save_path = _load
+		if not game.load_game():
+			print("B4CAP load refused %s" % _load)
+			get_tree().quit(1)
+			return
+	else:
+		await _play_to_mid()
+	var c: BCampaignState = game.gs.c
+	if c.screen == BCampaignState.SCREEN_NETRUN and c.street != null:
+		var v: Control = await _street_view()
+		if v != null:
+			print("B4CAP street=%s path=%s pos=%d" % [c.street.name, str(c.street.path), c.street.pos])
+			var mk: Variant = v.get("marks")
+			print("B4CAP beam=%s ticks=%d cam_eye=%s" % [str((mk as NetrunB4Marks).data.get("beam", "none")) if mk != null else "no marks",
+				((mk as NetrunB4Marks).data.get("ticks", []) as Array).size() if mk != null else 0,
+				str((v.get("cam") as CityIsoCamera).eye()) if v.get("cam") != null else "none"])
+			await _shot("mid_run")
+			var h: int = _hover_pick(v)
+			if h >= 0:
+				var mv := InputEventMouseMotion.new()
+				mv.position = (v.call("room_rect", h) as Rect2).get_center()
+				v.call("_web_input", mv)
+				if int(v.get("hover_room")) != h:
+					v.call("set_hover", h)
+				await _frames(IDLE_FRAMES)
+				print("B4CAP hover want=%d hover_room=%d" % [h, int(v.get("hover_room"))])
+				await _shot("mid_run_hover")
+				_dump_marks(v)
+				if _probe != Vector2.INF:
+					_probe_at(v, _probe)
+	else:
+		print("B4CAP missing mid_run (screen %s)" % c.screen)
+	var mf := FileAccess.open(_out.path_join("shots_%s.json" % _tag), FileAccess.WRITE)
+	mf.store_string(JSON.stringify(_shots, "  "))
+	mf.close()
+	print("B4CAP done %d shots" % _shots.size())
+	await _frames(5)
+	get_tree().quit(0)
+
+
+## Plays the flow driver's moves until the first street's path holds `_mid` rooms on the street screen; saves the campaign.
+func _play_to_mid() -> void:
+	game.new_campaign(_seed)
+	var first_street := ""
+	for step in MAX_STEPS:
+		var c: BCampaignState = game.gs.c
+		if c.screen == BCampaignState.SCREEN_NETRUN and c.street != null and not _busy():
+			if first_street == "":
+				first_street = c.street.name
+			if c.street.name == first_street and c.street.path.size() >= _mid:
+				var f := FileAccess.open(_out.path_join(SAVE_FILE), FileAccess.WRITE)
+				f.store_string(BCampaignSave.to_text(BCampaignSave.save(game.gs)))
+				f.close()
+				print("B4CAP saved %s" % _out.path_join(SAVE_FILE))
+				return
+		var m: String = Driver.next_move(game.gs)
+		if m == "":
+			return
+		if not bool(game.apply_intent(m)["ok"]):
+			print("B4CAP refused %s" % m)
+			return
+		MotionSkip.complete_all(game)
+		await _frames(2)
+
+
+func _busy() -> bool:
+	if game.jacking or (game.jack != null and game.jack.playing()) or (game.fx != null and game.fx.playing()):
+		return true
+	return false
+
+
+func _street_view() -> Control:
+	for i in CITY_WAIT_CAP:
+		if not _busy():
+			break
+		await get_tree().process_frame
+	var v: Control = game.view if game.view != null and game.view.has_method("can_dock") else null
+	if v == null:
+		return null
+	for i in CITY_WAIT_CAP:
+		if bool(v.call("city_built")) and v.get("_city") != null and (v.get("_city") as CityView3D).model != null:
+			break
+		await get_tree().process_frame
+	await _frames(IDLE_FRAMES)
+	var z: CityZoomToRun = v.get("zoom")
+	if z != null and is_instance_valid(z) and z.playing:
+		z.complete_motion()
+	var mo: BStreetMotion = v.get("motion")
+	if mo != null and is_instance_valid(mo) and mo.playing():
+		mo.complete_motion()
+	await _frames(SETTLE)
+	return v
+
+
+## The option to hover: the next room furthest along the street's layers' middle (ties by id): the central one on screen.
+func _hover_pick(v: Control) -> int:
+	var best := -1
+	var best_d := INF
+	var ids: Array = (v.call("next_ids") as Array).duplicate()
+	IdSort.sort_ids(ids)
+	var mid: Vector2 = v.size * 0.5
+	for id in ids:
+		var r: Rect2 = v.call("room_rect", int(id))
+		if r.has_area() and r.get_center().distance_to(mid) < best_d:
+			best_d = r.get_center().distance_to(mid)
+			best = int(id)
+	return best
+
+
+## Saves `<out>/marks_<tag>.json`: the hovered shot's marks input (each room's id, rect, state, layer, vault flag; the safe
+## rect; the road ticks) and where the stickers, the vault label and the tick labels went (the fixture of the B4 tests).
+func _dump_marks(v: Control) -> void:
+	var mk: NetrunB4Marks = v.get("marks")
+	if mk == null:
+		return
+	var rooms: Array = []
+	for rm: Dictionary in mk.data.get("rooms", []):
+		var r: Rect2 = rm["rect"]
+		var at: Vector2 = rm["at"]
+		rooms.append({"id": int(rm["id"]), "rect": [r.position.x, r.position.y, r.size.x, r.size.y], "state": String(rm["state"]),
+			"layer": int(rm["layer"]), "vault": bool(rm["vault"]), "kind": String(rm["kind"]), "at": [at.x, at.y], "fp": float(rm["fp"])})
+	var ticks: Array = []
+	for t: Dictionary in mk.data.get("ticks", []):
+		var lr: Rect2 = t["label"]
+		ticks.append({"p": [(t["p"] as Vector2).x, (t["p"] as Vector2).y], "layer": int(t["layer"]),
+			"label": [lr.position.x, lr.position.y, lr.size.x, lr.size.y]})
+	var sr: Rect2 = v.call("safe_rect")
+	var vl: Rect2 = mk.data.get("vault_label", Rect2())
+	var f := FileAccess.open(_out.path_join("marks_%s.json" % _tag), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"safe_rect": [sr.position.x, sr.position.y, sr.size.x, sr.size.y], "rooms": rooms,
+		"ticks": ticks, "vault_label": [vl.position.x, vl.position.y, vl.size.x, vl.size.y]}, "  "))
+	f.close()
+	print("B4CAP marks %d rooms %d ticks" % [rooms.size(), ticks.size()])
+
+
+## Debug: the visible meshes of the street's city near screen point `p` (view px): path, AABB size, material shader.
+func _probe_at(v: Control, p: Vector2) -> void:
+	var city: CityView3D = v.get("_city")
+	if city == null or city.camera == null:
+		print("B4CAP probe: no city camera")
+		return
+	var k: float = v.size.x / maxf(float(city.size.x), 1.0)
+	var todo: Array[Node] = [city]
+	var seen := 0
+	while not todo.is_empty():
+		var n: Node = todo.pop_back()
+		todo.append_array(n.get_children())
+		var gi := n as GeometryInstance3D
+		if gi == null or not gi.is_visible_in_tree():
+			continue
+		seen += 1
+		var ab: AABB = gi.global_transform * gi.get_aabb()
+		var r := Rect2()
+		var first := true
+		for i in 8:
+			var w: Vector3 = ab.get_endpoint(i)
+			if city.camera.is_position_behind(w):
+				continue
+			var sp: Vector2 = city.camera.unproject_position(w) * k
+			r = Rect2(sp, Vector2.ZERO) if first else r.expand(sp)
+			first = false
+		if first or not r.grow(4.0).has_point(p):
+			continue
+		var mat: Material = gi.material_override
+		var sh: String = (mat as ShaderMaterial).shader.resource_path if mat is ShaderMaterial and (mat as ShaderMaterial).shader != null else str(mat)
+		print("B4CAP probe %s size=%s rect=%s shader=%s" % [str(gi.get_path()), str(ab.size.round()), str(r), sh])
+	print("B4CAP probe seen=%d" % seen)

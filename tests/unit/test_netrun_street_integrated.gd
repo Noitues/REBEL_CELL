@@ -525,7 +525,9 @@ func test_the_deep_window_dim_spares_the_frontage() -> void:
 	assert_false(run.is_empty(), "a run")
 	var rp: Dictionary = BStreetStage.run_pose(_cfg, run, Vector2(1920, 1080))
 	var bu: Dictionary = CityNetrunPlate.building_uniforms(_cfg, lk, rp, 6)
-	assert_eq(bu["deep_dim"], _cfg.zr_net_deep_dim, "deep_dim from config")
+	# art lane A (B4 round 2): under B4 the deep towers keep more of their light (zr_b4_deep_dim)
+	assert_eq(bu["deep_dim"], _cfg.zr_b4_deep_dim if _cfg.zr_b4_on else _cfg.zr_net_deep_dim, "deep_dim from config")
+	assert_gt((bu["deep_dim"] as Vector4).x, _cfg.lot_bu, "starts past the frontage lot (B4 too)")
 	assert_gt(_cfg.zr_net_deep_dim.x, _cfg.lot_bu, "starts past the frontage lot")
 	var bl: Vector4 = bu["band_line"]
 	var fw: Vector3 = CityIsoCamera.lot_to_world(_cfg, (rp["mid"] as Vector2) + (rp["look"] as Vector2) * 0.5)

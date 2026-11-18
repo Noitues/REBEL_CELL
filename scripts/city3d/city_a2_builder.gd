@@ -828,7 +828,8 @@ static func _keep(t: CityA2Terrain, cfg: CampaignConfigData, l: Vector2i) -> flo
 
 ## A height in `hr` at curve point `u` (0..1) bent by exponent `p` (1 = even).
 static func _curve(u: float, hr: Vector2, p: float) -> float:
-	return lerpf(hr.x, hr.y, pow(u, p))
+	# DetMath, not pow: the lots are built on worker threads too (async build, prewarm), where pow's last bits differ
+	return lerpf(hr.x, hr.y, DetMath.pow_f(u, p))
 
 
 static func _smooth01(x: float, r: Vector2) -> float:

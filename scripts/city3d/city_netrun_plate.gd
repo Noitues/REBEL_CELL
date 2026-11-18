@@ -143,6 +143,27 @@ func hide_hqs(flat: Dictionary) -> void:
 		city.hide_stand_in(corp, true)
 
 
+## Art lane A (B4 round 2): hides every corp landmark (and its stand-in) whose centre stands on the camera's side of the
+## frontage line `line` (x, y: a world x/z point on it; z, w: the unit normal toward the frontage): B4's view down the street
+## takes in the near band to the side of the camera, where an HQ district's landmark (its neon rim lying over the flattened
+## ground) would cover the street (critic netrun_ig1: the red outline under GO). show_hqs() / clear() bring them back.
+func hide_landmarks_in_front(line: Vector4) -> void:
+	if city == null or line == Vector4.ZERO:
+		return
+	var keys: Array = city.landmarks.keys()
+	IdSort.sort_ids(keys)
+	for corp: StringName in keys:
+		var lm: Node3D = city.landmarks[corp]
+		if lm == null or _hid_hq.has(corp):
+			continue
+		var p: Vector3 = lm.global_position
+		if (Vector2(p.x, p.z) - Vector2(line.x, line.y)).dot(Vector2(line.z, line.w)) >= 0.0:
+			continue
+		_hid_hq[corp] = lm.visible
+		lm.visible = false
+		city.hide_stand_in(corp, true)
+
+
 ## Brings back the HQs hide_hqs hid (a landmark keeps the stand-in hidden, as place_landmarks leaves it).
 func show_hqs() -> void:
 	if city == null or not is_instance_valid(city):
@@ -396,6 +417,8 @@ func _street_look(pose: Dictionary, sec: Dictionary) -> void:
 			post["aaa_wr_march"] = cfg.zr_net_wr_march
 			post["aaa_wr_shape"] = cfg.zr_net_wr_shape
 		post.merge(cfg.zr_net_post, true)
+		if cfg.zr_b4_on:
+			post.merge(b4_post(cfg), true)
 		_held.append([city.post_material(), post])
 	if finish != null:
 		var fu: Dictionary = finish_uniforms(cfg, _finish_base)
@@ -404,6 +427,21 @@ func _street_look(pose: Dictionary, sec: Dictionary) -> void:
 	if not RenderingServer.frame_pre_draw.is_connected(_hold):
 		RenderingServer.frame_pre_draw.connect(_hold)
 	_hold()
+
+
+## Art lane A (B4 "Down the wet street"): the B4 atmosphere's post uniforms (pure): zr_b4_post with each rain sheet's alpha
+## (`aaa_rain*b`.x) times zr_b4_rain_k and the depth haze's clamp (`zr_fog`.z) times zr_b4_haze_k, so both scale down (to 0)
+## on low-end machines.
+static func b4_post(cfg: CityConfig) -> Dictionary:
+	var out: Dictionary = cfg.zr_b4_post.duplicate()
+	for k: String in out:
+		if k.begins_with("aaa_rain") and out[k] is Vector3:
+			var v: Vector3 = out[k]
+			out[k] = Vector3(v.x * cfg.zr_b4_rain_k, v.y, v.z)
+	if out.get("zr_fog") is Vector4:
+		var f: Vector4 = out["zr_fog"]
+		out["zr_fog"] = Vector4(f.x, f.y, f.z * cfg.zr_b4_haze_k, f.w)
+	return out
 
 
 ## The building uniforms the netrun look holds (pure): StreetRouteConfigData.look `lk`'s building block, its haze, the upper
@@ -426,6 +464,12 @@ static func building_uniforms(cfg: CityConfig, lk: Dictionary, pose: Dictionary,
 		var ln0 := Vector2(lw0.x, lw0.z).normalized()
 		bu["band_line"] = Vector4(fw0.x, fw0.z, ln0.x, ln0.y)
 		bu["deep_dim"] = cfg.zr_net_deep_dim
+	if cfg.zr_b4_on:
+		# art lane A (B4 round 2): the lit skyline kept (the critic's "best-looking city"): more lit windows up the towers and
+		# the deep towers barely dimmed
+		bu["win_top_keep"] = cfg.zr_b4_win_top_keep
+		if (bu["deep_dim"] as Vector4).w > 0.0:
+			bu["deep_dim"] = cfg.zr_b4_deep_dim
 	if cfg.zr_net_band_fade_depth_bu > 0.0 and pose.has("mid"):
 		var mid: Vector2 = pose["mid"]
 		var look: Vector2 = pose["look"]
@@ -445,7 +489,10 @@ func _base_look() -> void:
 	var lk: Dictionary = StreetRouteConfigData.shipped().look
 	city.set_look_blend(1.0)
 	NetrunShaderKit.configure_environment(city.environment())
-	city.set_aaa_exposure(city.cfg.zr_net_exposure if city.cfg.zr_net_exposure > 0.0 else float((lk["exposure"] as Array)[1]))
+	var ex: float = city.cfg.zr_net_exposure if city.cfg.zr_net_exposure > 0.0 else float((lk["exposure"] as Array)[1])
+	if city.cfg.zr_b4_on and city.cfg.zr_b4_exposure > 0.0:
+		ex = city.cfg.zr_b4_exposure  # art lane A (B4 round 2): brighter, toward golden plate street_overview
+	city.set_aaa_exposure(ex)
 
 
 func _hold() -> void:

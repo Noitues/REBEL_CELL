@@ -1017,6 +1017,14 @@
 			"seconds": 20.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_netrun_b4_street.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_thread_determinism.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_netrun_street_ink.gd": {
 			"seconds": 0.5,
 			"tier": "fast"

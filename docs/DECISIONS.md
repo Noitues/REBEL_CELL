@@ -14114,6 +14114,94 @@ netrun deferred.
 - Decision: `CampaignConfigData.b_dev_strip` (default true, campaign_config.tres) sets whether the B game host draws its dev strip (SEED in the status text, SAVE / LOAD / RESTART FIGHT / LOG buttons, the F2 log) at start. F3 toggles it at runtime (`BGame.dev_strip`, `set_dev_strip`); the player view keeps MENU and HEAT / HQ / CREDITS. The status label stays in the tree (it anchors the credit flights). Default is SHOWN because the designer plays with seeded saves, restart and the log; captures turn it off with F3 / `set_dev_strip(false)`.
 - SC4a findings: end_05 (a lost campaign showing the won memo) is a capture-harness artifact (it sets only `c.result = "lost"`). The reward_10 HEAT +8 sticker is the pending clear Heat (`clear_heat`, applied by `_after_street` when the street ends), so the HUD is not stale: a wording / timing question for the designer. The worm prompt printed segment indices, now the wheel's pick numbers (`DefaceMarks.pick_words`).
 
+## Netrun street B4 in game (art lane A, branch art/netrun-b4, 2026-11-17)
+Designer pick A-169: build the netrun street concept B4 ("Down the wet street") in game. Art owns the 3D street look, room
+state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / minimap / GO and GRID VIEW structure.
+- **Route-state tokens** (`NetrunStreetInk`, scripts/ui/kit/netrun_street_ink.gd, merged to port-campaign-b at f74e535e7):
+  walked CELL_ACID, next RING_AVAILABLE, hovered CELL_PINK, ahead RING_UNAVAILABLE (dashed), cut off RING_CUT + hatch
+  (TEXT_LO at 0.55). Shared with build's ROUTE KEY and minimap; names and values stay stable.
+- **Camera** (`BStreetStage.b4_cam`, CityConfig `zr_b4_*`): the plate camera turned toward the run's heading, fixed angle,
+  aim tracking the current room's layer (`zr_b4_lead_lots` ahead), fit keeping the layers from one behind the current one
+  to the end in frame. B4's concept angle (21 deg down, 34 deg along) was tuned in game to **15 deg down, 50 deg along**:
+  on the real procedural street (a longer run than the concept's block) 21 / 34 framed the whole run from far above, so
+  the rooms read as a map; the lower, more along-the-street view brings the near rooms closer (golden plate
+  street_decision). Both are config.
+- **Atmosphere:** rain sheets and depth haze as the netrun look's held post (`zr_b4_post`), scaled by `zr_b4_rain_k` and
+  `zr_b4_haze_k` (0 turns each off) for low-end machines.
+- **Room state light:** next rooms back-lit (x `zr_b4_next_k`), hovered x `zr_b4_hover_k`, ahead half-lit (`zr_b4_ahead_k`,
+  wall cut), cut off shown dark (`zr_b4_cut_k`, no lamp) with the hatch drawn over them; B4's ground-row fix on section-slot
+  rooms (emission x0.45, light x0.4, spill x0.5). The plate's lit walkways are off under B4 (`zr_b4_walkways`); the route
+  is the overlay's.
+- **Marks** (`NetrunB4Marks`, screen space from the live camera): stickers on the room lintels with a state ring (min size
+  `zr_b4_sticker_min_px` so far layers keep a readable sticker), frames on next / hovered rooms, curved links (walked lime,
+  next orange, hovered onward pink, ahead white dashes, cut-off links omitted), L1..Ln ticks on the road centre, neutral
+  pencil labels YOU / JACK IN / THE VAULT, the vault's red loop and a searchlight beam from the vault into the sky. The
+  room word chips (pass 5) are not drawn under B4 (R-codes and words are the hover card's).
+- Open questions for the designer: (a) the camera angle change above (15 / 50 against B4's 21 / 34). ANSWERED: designer
+  2026-11-17: no preference; keep 15/42 (15 deg down, 42 deg along, from round 2). (b) the far layers' stickers still
+  overlap where two rooms of one layer stand close in depth (no de-overlap yet): accept, or nudge them apart? (Settled by
+  rounds 2-3: no sticker footprints overlap.)
+- **Round 2** (critic netrun_ig1: in game 6.0 vs before 4.0 vs concept 7.0):
+  - Far-layer stickers are nudged apart in screen space (`NetrunB4Marks.place_stickers`): placed in a fixed order (hovered,
+    next, walked, ahead, cut; then layer, then room id), each one too close to a placed sticker moves out in rings to the
+    first free spot inside the safe rect, with a thin leader line back to its room. The L1..Ln ticks are drawn last (over
+    the nodes) and links end at the sticker rims.
+  - Camera: 42 deg along the street (was 50), 15 deg down: the far layers less compressed.
+  - Next is always orange: the link from where the run stands to every option is orange, the hovered one included (B4
+    drew it pink; the critic saw no orange). The hovered option keeps its orange ring with a pink ring round it, and a tight
+    pink highlight on the room; its onward links stay pink.
+  - Cut-off rooms: a dark fill, the hatch and a cut-grey outline; their 3D light x0.3 (was x0.12).
+  - Corp landmarks on the camera's side of the frontage are hidden under B4 (`CityNetrunPlate.hide_landmarks_in_front`):
+    the Rebel Cell HQ district's red neon rim lay over the flattened foreground under GO / GRID VIEW.
+  - Scene: B4 exposure 1.55, more lit upper windows (`zr_b4_win_top_keep` 0.65), deep towers barely dimmed
+    (`zr_b4_deep_dim`), the screens and holograms kept as signage (`zr_b4_neon_drop`), the haze lighter (clamp 0.38 at 220
+    BU) so the lit skyline the critic liked stays.
+- **Round 3** (critic netrun_ig2: r2 5.5 vs r1 5.0 vs before 3.0; the L5-L8 / vault pile-up was the main gap):
+  - Sticker size by state: ahead and cut-off stickers at `zr_b4_small_k` 0.65 of the full size; walked, next and hovered
+    (YOU among them) keep it.
+  - No two sticker footprints overlap (`NetrunB4Marks.footprint`: sticker, state ring, the hovered pink ring, the shadow,
+    the vault's red ring). A crowded sticker steps out in rings (up first), then straight up or down the facade
+    (`zr_b4_sticker_climb`), inside the safe rect, with `zr_b4_sticker_gap_px` clear between footprints. Tested on the
+    captured seed-7 mid-run state (`test_netrun_b4_street`).
+  - The vault: the red loop (which cut through neighbours) is replaced by one tight red ring round the vault sticker, under
+    the beam. THE VAULT goes to the nearest free slot (16 directions, rings half a label height apart) inside the safe rect,
+    clear of every sticker and link. In the captured state the vault sits in the safe rect's top-right corner (HUD column
+    right, top bar above, dashed links below), so the label lands about 180 px to its left.
+  - The L1..Ln labels step down the road, or to the side, until clear of stickers, links, THE VAULT and each other; a moved
+    label hangs on a line from the tick.
+  - Cut-off rooms: the facade fill, hatch and outline are gone (they read as scene geometry); the room is a dim grey
+    `past` sticker, small, in a thin `NetrunStreetInk.CUT` ring at `zr_b4_cut_sticker_a` 0.55.
+  - The hovered room's frame is a plain pink outline (no fill), as the ROUTE KEY swatch.
+- **Round 4** (critic netrun_ig3: r3 6.0 vs r2 5.5 vs before 3.0; art items only):
+  - THE VAULT label is attached to the ringed vault node. Its slot is reserved right after the vault sticker is placed, so
+    later ahead and cut-off stickers move round it. Slots are tried above the ring (under the beam) first, then below-left,
+    left, below, below-right, right and the upper diagonals, stepping out half a label height per try. It never lies over a
+    sticker, may lie over dashed links, and has a heavy dark under-stroke (`zr_b4_vault_label_stroke_px`).
+  - Cut-off rooms read as cut, not faint: a dark disc, the grey `past` sticker at alpha 0.4, a thin cut-grey ring and a
+    grease-pencil X in `NetrunStreetInk.CUT` (`zr_b4_cut_x_px`).
+  - Ahead and cut-off stickers are 0.6 of the full size (was 0.65). Not done: desaturating the ahead stickers, which would
+    need a shader for one small gain.
+  - Type tags (ROUTER / ELITE ROUTER / TERMINAL / MAINFRAME / SERVER RACK, from `BWords.node_word`) go under next and hovered
+    stickers only, in the mono face at `zr_b4_tag_px`, in the state colour. They are reserved like stickers, so nothing
+    covers them, and the L labels step clear of them.
+
+## Thread-independent city heights (DetMath; art lane A for build's hook, 2026-11-17)
+- **Symptom:** test_city_a2 `test_same_seed_gives_a_byte_identical_city` failed depending on test order (build's
+  pre-commit shard3 after test_netrun_frame_fit, test_city3d_layout_rules, test_city_prewarm and test_anim_r5_netrun). 12
+  building heights differed in the last digit. It predates netrun B4: the same order fails on dfd0ac666 (flaky there; B4's
+  new manifest entry only reshuffled the shards).
+- **Cause:** Godot's `pow` and `exp` return different last bits on a WorkerThreadPool thread than on the main thread
+  (Windows build; in a probe about 1 in 3 pow calls differed by 1-2 ULP, while log, sqrt, sin and Vector2 maths matched).
+  The A2 height curve (`CityA2Builder._curve`) used `pow`, so lots built on a worker (the async city build, the prewarm)
+  filled the shared lots cache with heights a main-thread rebuild of the same seed did not reproduce.
+- **Fix:** `DetMath` (scripts/core/det_math.gd) gives `pow_f`, `exp_f` and `ln_f` from IEEE basic operations only
+  (bit-identical on every thread, within a few ULP of the engine). `_curve` uses `DetMath.pow_f`. A2 building heights
+  move by an ULP or so from the old main-thread values. Test: test_city_thread_determinism checks that DetMath, and seed 1's
+  lots, have the same bits on a worker as on the main thread.
+- **Left as is (open for the world lane / build):** other `pow` / `exp` calls in city generation, notably
+  `CityA2Terrain`'s hills (`exp`) and mountains (`pow`). The terrain cache is not cleared between rebuilds, so it did not
+  show here, but a terrain built on a worker can differ in the same way. Switching them to DetMath is a one-line change
+  each.
 
 ## RR1: every raid stop's grid is built at raid start (designer ruling 2026-11-17)
 - Ruling (verbatim): "Yes build right away. If we built later then one extra card play would mean a completely different raid." Every stop's grid (slots, layout) for the whole route is generated when the raid starts and never changes with later player actions.
