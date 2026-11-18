@@ -93,3 +93,22 @@ func test_a_plug_flashes_as_a_bit_enters() -> void:
 		w.clock = float(f) * step
 		peak = maxf(peak, w.flash(0))
 	assert_gt(peak, 0.8, "the plug flashes as a bit arrives")
+
+
+## HQ B9a2 (A-198 / A-200): every wire is live: the back traces carry bits both ways too; a trunk takes its panel's
+## colour and may leave the rim at its own angle and run at its stub's height (REPAIR's: across, then up into the foot).
+func test_b9a2_back_bits_trunk_colour_and_repair_route() -> void:
+	var w := HqCircuitWires.new()
+	w.moving = false
+	w.size = VIEW
+	add_child_autofree(w)
+	var foot := Vector2(820, 280)
+	w.set_core(CORE, R, [[Vector2(480, 420), Vector2.RIGHT, 420.0, NAN, Palette.ROUTE_ELITE],
+		[foot, Vector2.DOWN, NAN, NAN, Palette.CELL_PINK, 0.6]])
+	assert_eq(w.trunk_colour(0), Palette.ROUTE_ELITE, "a trunk in its panel's colour")
+	var rep: PackedVector2Array = w.trunks()[1]
+	assert_almost_eq(rep[0].distance_to(CORE + Vector2(sin(0.6), cos(0.6)) * R), 0.0, 0.5, "REPAIR's trunk leaves the rim at its angle")
+	assert_eq(rep[rep.size() - 1], foot, "and ends in the panel's foot")
+	assert_lt(rep[rep.size() - 2].y, rep[rep.size() - 3].y, "climbing into it from under")
+	for i in w.traces().size():
+		assert_false(w.back_heads(i, 0).is_empty() and w.back_heads(i, 1).is_empty(), "back trace %d carries bits" % i)

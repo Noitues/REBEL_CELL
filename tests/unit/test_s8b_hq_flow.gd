@@ -96,8 +96,9 @@ func test_hq_offers_both_repairs_and_no_deck_removal() -> void:
 		assert_false(String(k).begins_with("shop:remove") or String(k).begins_with("shop:upgrade"), "no deck removal / upgrade on the HQ: %s" % k)
 
 
-## HQ3: a buy the credits cannot cover reads "Need N Credits" with N the price (never the shortfall); the screen holds
-## no stock OptionButton (the order picker is weapon chips).
+## HQ3: a buy the credits cannot cover says "Need N Credits" with N the price (never the shortfall; B9a2: the pill reads
+## BUY N cr under its lock, the words are its tooltip); the screen holds no stock OptionButton (the order picker is
+## weapon chips).
 func test_locked_buys_read_the_price_and_no_stock_pickers() -> void:
 	var g := _map_session(4)
 	g.c.credits = 0
@@ -105,8 +106,8 @@ func test_locked_buys_read_the_price_and_no_stock_pickers() -> void:
 	var b: Button = screen.buttons["ws:inv"]
 	var price: Label = b.find_child("Price", true, false) as Label
 	assert_not_null(price, "the partition tile has a price line")
-	assert_eq(price.text, BWorkshopScreen.needs_words(g.K.lv("buyInv")), "locked: the price, not the shortfall")
-	assert_true(price.text.begins_with("Need "), "reads Need N Credits: %s" % price.text)
+	assert_eq(price.text, BHqWhy.tr_fmt(TextDb.mark("BUY %d cr"), [g.K.lv("buyInv")]), "locked: the price, not the shortfall")
+	assert_eq(price.tooltip_text, BWorkshopScreen.needs_words(g.K.lv("buyInv")), "the words: Need N Credits")
 	assert_eq(screen.find_children("*", "OptionButton", true, false).size(), 0, "no stock OptionButton")
 
 
@@ -182,14 +183,18 @@ func test_a8_repair_card_next_raid_and_polaroids() -> void:
 	g.c.credits = 9999
 	_mount(g)
 	await get_tree().process_frame
+	# B9a2 (A-198): REPAIR is a small panel in the hero pink's frame holding one service row, its buy outlined lime
 	var card: Button = screen.buttons["ws:repair"]
-	var sb := card.get_theme_stylebox("normal") as StyleBoxFlat
-	assert_not_null(sb, "REPAIR is a flat card")
-	# A-197 (B7): a dark plum card in the hero pink's lit frame
-	assert_eq(sb.bg_color, BHqScreen.repair_fill(), "the plum fill while it can be bought")
-	assert_eq(sb.border_color, BHqScreen.PRIMARY, "framed in the hero pink")
-	assert_gt(sb.shadow_size, 0, "lit (it glows)")
-	assert_not_null(screen.find_child("NextRing", true, false), "the NEXT sector is ringed")
+	var rp: HqTiltFrame = screen.find_child("Panel_REPAIR", true, false) as HqTiltFrame
+	assert_true(rp != null and rp.is_ancestor_of(card), "REPAIR's row sits in its own panel")
+	assert_eq(rp.edge, BHqScreen.PRIMARY, "framed in the hero pink")
+	assert_gt(rp.glow_k, 1.0, "a subtle pink glow (it reads first)")
+	var psb := (card.find_child("Pill", true, false) as PanelContainer).get_theme_stylebox("panel") as StyleBoxFlat
+	assert_eq(psb.border_color, BHqScreen.PICKED, "the buy is outlined lime")
+	assert_eq(psb.border_width_top, BHqScreen.BUY_RIM_HOT, "a touch bolder than the others")
+	assert_ne(psb.bg_color, BHqScreen.PICKED, "never filled")
+	assert_not_null(screen.find_child("NextMark", true, false), "the NEXT wedge is bracketed")
+	assert_not_null(screen.find_child("NextTag", true, false), "with its NEXT tag")
 	assert_not_null(screen.find_child("PlanEmpty", true, false), "no order waiting: NEXT RAID invents nothing")
 	assert_null(screen.find_child("PlanOrder", true, false))
 	var r: Dictionary = _press("ws:order")
@@ -250,7 +255,7 @@ func test_round2_order_pages_tapes_and_crew_row() -> void:
 	if pick != null:
 		var tile: Control = screen.find_child("OrderWeapon_" + screen.order_key, true, false) as Control
 		assert_true(tile.get_global_rect().grow(1.0).encloses(pick.get_global_rect()), "PICKED stands inside its tile")
-	assert_not_null(screen.find_child("CorruptTape_0", true, false), "the damaged arc is taped CORRUPTED")
+	assert_null(screen.find_child("CorruptTape_0", true, false), "A-198: no CORRUPTED tapes (the glitch says it)")
 	# B3 / B5: REPAIR HQ heads CITY SERVICES (the card does one thing)
 	var svc: Control = screen.find_child("Panel_SERVICES", true, false) as Control
 	assert_true(svc.is_ancestor_of(screen.buttons["shop:hq"]), "REPAIR HQ is a city service")
@@ -263,7 +268,7 @@ func test_round2_order_pages_tapes_and_crew_row() -> void:
 	assert_not_null(tab, "the title tab")
 	assert_true((screen._slots["TITLE"] as Control).is_ancestor_of(tab), "over the wheel's corner (B5)")
 	assert_not_null(screen.find_child("CoreStage", false, false), "the data volume behind the stage (B5)")
-	assert_not_null(screen.buttons["ws:repair"].find_child("CardLight", true, false), "the REPAIR card is lit")
+	assert_not_null(screen.find_child("Panel_REPAIR", true, false), "REPAIR is its own panel")
 	assert_null(screen.find_child("Toast", false, false), "no answer yet: no toast")
 	_press("ws:repair")
 	assert_not_null(screen.find_child("Toast", false, false), "the answer shows as a toast")
@@ -403,9 +408,7 @@ func test_b5_core_stage_terminals_grade_pager_and_no_guessed_route() -> void:
 		for b in f.find_children("*", "BaseButton", true, false):
 			if (b as Control).is_visible_in_tree():
 				assert_true(inner.encloses((b as Control).get_global_rect()), "%s: %s is flat inside the frame" % [nm, b.name])
-	var grade: Control = screen._body.find_child("SideGrade", false, false) as Control
-	assert_not_null(grade, "the side grade")
-	assert_true((screen._slots["REPAIR"] as Control).get_index() > grade.get_index(), "REPAIR draws over the grade (full contrast)")
+	assert_null(screen._body.find_child("SideGrade", false, false), "A-198: nothing is disabled (no grade)")
 	assert_not_null(screen._body.find_child("NextLink", false, false), "NEXT -> REPAIR")
 	assert_true(screen._disk.has_meta(&"next_at"), "the connector leaves from the NEXT sector")
 	assert_gt(screen._wires.traces().size(), 0, "the core's traces")
@@ -431,3 +434,72 @@ func test_b5_core_stage_terminals_grade_pager_and_no_guessed_route() -> void:
 	assert_null(screen.find_child("PlanRoute", true, false), "no raid plan yet: no ROUTE row, never a guess")
 	for lb in screen.find_children("Title2", "Label", true, false):
 		assert_lte((lb as Label).get_line_count(), 2, "a weapon's name takes at most two lines: %s" % (lb as Label).text)
+
+
+## HQ B9a2 port (A-198 / A-200): every panel is one frame (the right-hand ones mirrored) in its own colour with its
+## wire's entry on the board; the board is cut out from under every label; the damaged arc faces REPAIR with the NEXT
+## wedge in its middle; one buy rule (affordable: lime outline and price; short: desaturated with a lock); the hologram
+## only on the panel under the pointer or holding the focus.
+func test_b9a2_frames_board_facing_buy_rule_and_hover() -> void:
+	var g := _map_session(2)
+	g.c.hq_hp = maxi(1, g.c.hq_max - 6)
+	g.c.credits = 18
+	_mount(g)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for nm in BHqScreen.PANEL_COLOURS:
+		var f: HqTiltFrame = screen.find_child("Panel_" + String(nm), true, false) as HqTiltFrame
+		assert_not_null(f, "%s is one of the frames" % nm)
+		if f == null:
+			continue
+		assert_eq(f.edge, BHqScreen.panel_colour(String(nm)), "%s in its colour" % nm)
+		assert_eq(f.mirrored(), String(nm) in ["ORDER", "SERVICES", "BUILD_R", "REPAIR"], "%s: a right-hand panel is mirrored" % nm)
+		assert_gt(f.entries().size(), 0, "%s: a wire enters its board" % nm)
+		assert_gt(f.bands().size(), 0, "%s: its content cuts the board" % nm)
+		for lb in f.find_children("*", "Label", true, false):
+			var l := lb as Label
+			if not l.is_visible_in_tree() or l.text.strip_edges() == "":
+				continue
+			var c: Vector2 = f.get_global_transform().affine_inverse() * l.get_global_rect().get_center()
+			var inside: bool = false
+			for b in f.bands():
+				inside = inside or (c.x >= b.x and c.x <= b.z and c.y >= b.y and c.y <= b.w)
+			assert_true(inside, "%s: no board under '%s'" % [nm, l.text])
+		assert_lte(f.edge_alpha(), HqTiltFrame.EDGE_A, "one intensity")
+	var ws: HqTiltFrame = screen.find_child("Panel_WORKSHOP", true, false) as HqTiltFrame
+	assert_lt(ws.edge_alpha(), HqTiltFrame.EDGE_A, "the workshop's yellow steps down to the others' intensity")
+	var pl: HqPlatter = screen.platter_slot.get_child(0) as HqPlatter
+	var nx: int = pl.next_index()
+	assert_gte(nx, g.c.hq_hp, "the NEXT wedge is a damaged one")
+	assert_almost_eq(fposmod(pl.wedge_deg(nx), 360.0), BHqScreen.NEXT_FACE_DEG, 0.01, "NEXT points at REPAIR")
+	assert_eq(pl.intact_count(), g.c.hq_hp, "the counts are the state's (a view rotation only)")
+	for k in screen.buttons:
+		var pill: PanelContainer = (screen.buttons[k] as Control).find_child("Pill", true, false) as PanelContainer
+		if pill == null:
+			continue
+		var sb := pill.get_theme_stylebox("panel") as StyleBoxFlat
+		var why: Dictionary = {}
+		var mv: String = String(k)
+		if mv.begins_with("shop:"):
+			why = g.shop_why(mv.trim_prefix("shop:"), "")
+		elif mv.begins_with("ws:dev:"):
+			why = g.ws_why("dev", mv.trim_prefix("ws:dev:"))
+		elif mv in ["ws:inv", "ws:depot", "ws:vault", "ws:repair"]:
+			why = g.ws_why(mv.trim_prefix("ws:"), "")
+		else:
+			continue
+		if why.is_empty():
+			assert_eq(sb.border_color, BHqScreen.PICKED, "%s: affordable reads lime" % k)
+		elif why.has("need"):
+			assert_ne(sb.border_color, BHqScreen.PICKED, "%s: short reads desaturated" % k)
+	var order: HqTiltFrame = screen.find_child("Panel_ORDER", true, false) as HqTiltFrame
+	assert_eq(order.hot, 0.0, "no hologram at rest")
+	order.notification(Control.NOTIFICATION_MOUSE_ENTER)
+	await get_tree().process_frame
+	assert_true(order.hovered, "the pointer over WEAPON ORDER")
+	var svc_row: Control = screen.buttons["shop:heat"]
+	svc_row.grab_focus()
+	var svc: HqTiltFrame = screen.find_child("Panel_SERVICES", true, false) as HqTiltFrame
+	assert_true(svc.focused, "the keyboard's focus selects CITY SERVICES")
+	svc_row.release_focus()
+	assert_false(svc.focused, "and lets it go")

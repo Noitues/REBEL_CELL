@@ -19,6 +19,13 @@ extends Control
 ## as polaroids (the round 39 portrait finish; the crew file as the polaroid's tooltip), the picked one lifted under
 ## orange tape, their loadout chips, the picked file's weapon-slot row, and the RECRUIT / STASH / TALENTS doors. The
 ## HUD bar's MENU [ESC] is the way out (ESC closes; no second ESC here). Contract: docs/handoff/STATE_screens_s8b.md.
+## HQ B9a2 port (critic alts/hq_cyber alt_B9a2, locked by A-200; A-198): every panel is one HqTiltFrame (same chamfer,
+## the right-hand ones mirrored, the edge and rail in the panel's colour at one intensity) with the B8b board inside,
+## cut out from under every line of content; the wires branch from the wheel's bus into every panel and end in emitter
+## pads; nothing is disabled (no grade, no grey panels); REPAIR is a small panel right of the wheel holding one City
+## Services row (wrench ring, PATCH +N, the reason, its buy), with the wheel's damaged arc turned to face it (a view
+## rotation) and the NEXT wedge in a lime bracket pointing at it; one buy rule (affordable: lime outline and price;
+## short: desaturated, locked); the hologram only on the panel under the pointer or the keyboard's focus.
 
 ## A move for the session (BCampaignSession.move), e.g. "ws:repair", "recruit:CLASS", "talent:1@0".
 signal intent(move: String)
@@ -38,7 +45,7 @@ const STAGE_RECTS := {
 	"SERVICES": Rect2(0.765, 0.6, 0.235, 0.4),
 	"CORE": Rect2(0.25, 0.0, 0.34, 0.48),
 	"TITLE": Rect2(0.25, 0.0, 0.2, 0.06),
-	"REPAIR": Rect2(0.6, 0.05, 0.145, 0.42),
+	"REPAIR": Rect2(0.598, 0.125, 0.152, 0.23),
 	"BUILD": Rect2(0.245, 0.48, 0.13, 0.235),
 	"BUILD_R": Rect2(0.465, 0.48, 0.2, 0.235),
 	"WORKSHOP": Rect2(0.245, 0.735, 0.51, 0.265),
@@ -51,9 +58,51 @@ const TILTS := {
 	"ORDER": HqTiltFrame.Tilt.FAR_LEFT,
 	"SERVICES": HqTiltFrame.Tilt.FAR_LEFT,
 	"WORKSHOP": HqTiltFrame.Tilt.FAR_TOP,
+	"BUILD": HqTiltFrame.Tilt.FLAT,
+	"BUILD_R": HqTiltFrame.Tilt.FLAT_MIRROR,
+	"REPAIR": HqTiltFrame.Tilt.FLAT_MIRROR,
 }
-## The terminals the grade steps back (the judge: the wheel and REPAIR lead).
-const GRADED: Array[String] = ["CREW", "NEXTRAID", "ORDER", "SERVICES"]
+## B9a2: each panel's colour (its frame, rail, board and wire): the crew's side orange, the build and city side cyan,
+## the workshop yellow, REPAIR the cell's pink.
+const PANEL_COLOURS := {
+	"CREW": Palette.ROUTE_ELITE,
+	"NEXTRAID": Palette.ROUTE_ELITE,
+	"ORDER": Palette.NET_CYAN,
+	"SERVICES": Palette.NET_CYAN,
+	"BUILD": Palette.NET_CYAN,
+	"BUILD_R": Palette.NET_CYAN,
+	"WORKSHOP": Palette.END_NOTE_YELLOW,
+	"REPAIR": Palette.CELL_PINK,
+}
+## B9a2: REPAIR's subtle pink glow (the frame halo's strength; the others' is 1).
+const REPAIR_GLOW := 3.0
+## B9a2: the wheel's damaged arc faces REPAIR (compass degrees: the panel sits right of the wheel).
+const NEXT_FACE_DEG := 90.0
+## B9a2: REPAIR's trunk leaves the rim low enough to run under the panel's foot (px of clearance under the lead).
+const REPAIR_TRUNK_CLEAR := 6.0
+## B9a2: small grey lettering about 12 % larger, lifted this share toward TEXT_HI; the soft dark halo round light
+## lettering (outline px, alpha).
+const SMALL_GREY_GROW := 1.12
+const SMALL_GREY_LIFT := 0.35
+const TEXT_HALO_PX := 4
+const TEXT_HALO_A := 0.6
+## B9a2's one buy rule: an affordable buy's dark fill and lime rim (px); REPAIR's rim.
+const BUY_FILL_A := 0.45
+const BUY_RIM := 2
+const BUY_RIM_HOT := 3
+## B9a2: the NEXT wedge's bracket: its pad round the wedge (px, degrees), the outline's and the corner brackets' widths
+## (px), the brackets' length (share of the side), the dark bed's extra width (px); the NEXT tag's slant (px).
+const NEXT_PAD := 3.0
+const NEXT_PAD_DEG := 1.5
+const NEXT_LINE_PX := 1.5
+const NEXT_BRACKET_PX := 3.5
+const NEXT_BRACKET_LEN := 0.3
+const NEXT_BED := 3.0
+const NEXT_ARC_STEPS := 8
+const NEXT_TAG_SLANT := 8.0
+## B9a2: REPAIR's service row (its least height, its ring).
+const REPAIR_ROW_H := 96.0
+const REPAIR_RING := 34.0
 ## The NEXT -> REPAIR connector (B4 / B5): the dash's width, its length and gap (px), its glow (steps, reach px, alpha),
 ## the dot on the NEXT wedge and the socket on the card (radius px), the arrowhead's length and half-width (px).
 const LINK_PX := 4.5
@@ -87,41 +136,16 @@ const MOTE_A := 0.55
 ## /root: the platter, its stage, the REPAIR card beside it (REPAIR HQ +N under the card, the secondary repair).
 const PLATTER_SIZE := Vector2(306, 306)
 const STAGE_SIZE := Vector2(320, 320)
-const REPAIR_SIZE := Vector2(132, 214)
-## The REPAIR card's light: the gradient's top lift and foot dark, the inner glow's width (px) and alpha, the rim's
-## lift, the scanlines' pitch (px) and alpha.
-const CARD_TOP_LIFT := 0.22
-const CARD_FOOT_DARK := 0.28
-const CARD_GLOW_PX := 7
-const CARD_GLOW_A := 0.32
+## The NEXT link socket's rim lift.
 const CARD_RIM_LIFT := 0.6
-const CARD_SCAN_PITCH := 3.0
-const CARD_SCAN_A := 0.07
-## B7 / A-197: the REPAIR card's plum fill (the ink with this share of the cell's pink), the wrench's size (px), and the
-## one filled call to action's yellow (REPAIR's BUY).
+## B7 / A-197: the REPAIR card's plum fill (the ink with this share of the cell's pink) and the wrench's size (px).
 const REPAIR_FILL_MIX := 0.24
 const WRENCH_PX := 34.0
-const CTA := Palette.END_NOTE_YELLOW
 ## The screen's title tab (top-left of the /ROOT frame) and the answer toast (bottom centre, over the panels).
 const TITLE_TAB_CUT := 8
 const TOAST_MARGIN := 12
-## The masking-tape CORRUPTED strips over the damaged arc: the most strips, a strip's size, where it sits along the
-## radius (share of the platter's radius), its tilt off the radius, the tape's alpha.
-const CORRUPT_TAPES := 3
-const CORRUPT_TAPE := Vector2(104, 20)
-const CORRUPT_TAPE_AT := 0.6
-const CORRUPT_TAPE_TILT := 14.0
+## The masking tape's alpha (the crew's tape, the tape headers).
 const TAPE_ALPHA := 0.9
-## The grease ring round the NEXT sector: its radius (share of the platter), where it sits along the wedge (share of the
-## radius), the pencil width and the wobble.
-const NEXT_RING_R := 0.16
-const NEXT_RING_AT := 0.72
-const NEXT_RING_PX := 3.0
-const NEXT_RING_WOBBLE := 0.025
-## A-197: the ring closes with this many steps of overlap (a pen stroke), over a dark bed this much wider (px).
-const NEXT_RING_OVERLAP := 2
-const NEXT_RING_BED := 3.0
-const NEXT_RING_STEPS := 36
 ## The REPAIR card's cut corner and the panels' (top-left, bottom-right); the hero's edge width, a panel's edge, the
 ## hero's glow size, the plate's chamfer.
 const CUT := 14
@@ -248,7 +272,6 @@ const STATION_PAYS: Array[String] = ["free", "heat", "cr"]
 ## The look tokens: the hero's pink, the one primary buy's lime, the picked orange, a refused buy's grey, the plates.
 const PRIMARY := Palette.CELL_PINK
 const CORE_STAGE := preload("res://shaders/b_hq/hq_core_stage.gdshader")
-const SIDE_GRADE := preload("res://shaders/b_hq/hq_side_grade.gdshader")
 const PICKED := Palette.CELL_ACID
 const SELECTED := Palette.ROUTE_ELITE
 ## B7 judge: small grey lettering stays at 65 % value or more (TEXT_LO is 61 %; TEXT_MID is 84 %).
@@ -310,6 +333,11 @@ func show_result(move: String, r: Dictionary) -> void:
 
 func _ready() -> void:
 	theme = UiTheme.build(1.0)
+	# B9a2: light lettering on the board gets a soft dark halo (ink on paper clears its shadow: BHqLook.text)
+	theme.set_color(&"font_shadow_color", &"Label", Color(Palette.NET_BG_OUTER, TEXT_HALO_A))
+	theme.set_constant(&"shadow_outline_size", &"Label", TEXT_HALO_PX)
+	theme.set_constant(&"shadow_offset_x", &"Label", 0)
+	theme.set_constant(&"shadow_offset_y", &"Label", 0)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	if gs != null:
 		refresh()
@@ -377,21 +405,8 @@ func refresh() -> void:
 	_build_next_raid(_slots["NEXTRAID"])
 	_build_order(_slots["ORDER"])
 	_build_services(_slots["SERVICES"])
-	# the grade reads the screen: refresh the back buffer here (else it reads the copy the scrim's blur took of the map)
-	var bb := BackBufferCopy.new()
-	bb.name = "GradeBuffer"
-	bb.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
-	_body.add_child(bb)
-	var grade := Control.new()
-	grade.name = "SideGrade"
-	grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	grade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var gm := ShaderMaterial.new()
-	gm.shader = SIDE_GRADE
-	grade.material = gm
-	grade.draw.connect(func() -> void: _draw_grade(grade))
-	_body.add_child(grade)
-	_body.move_child(_slots["REPAIR"], -1)
+	# A-198 / B9a2: nothing is disabled: no grade steps the side panels back
+	_lift_small_grey(_body)
 	var link := Control.new()
 	link.name = "NextLink"
 	link.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -544,28 +559,85 @@ func _layout() -> void:
 		var crew_lane: float = bl.position.y - PLUG_LANE_LIFT
 		var order_lane: float = ((rr["REPAIR"] as Rect2).end.y + br.position.y) * 0.5
 		var far_l: float = 1.0 - HqTiltFrame.SQUEEZE
+		var rp: Rect2 = rr["REPAIR"]
+		# B9a2: REPAIR's trunk leaves the rim under the panel's foot, runs across and climbs into it
+		var core_px: float = PLATTER_SIZE.x * 0.5 * k
+		var foot: float = rp.end.y + HqCircuitWires.PLUG.y + REPAIR_TRUNK_CLEAR - vp.y
+		var rep_a: float = acos(clampf(foot / maxf(1.0, core_px), 0.0, 1.0))
 		var plugs: Array = [
-			_plug_at(to_w, Vector2((rr["CREW"] as Rect2).position.x + (rr["CREW"] as Rect2).size.x * far_l, crew_lane), Vector2.RIGHT, crew_lane, NAN),
-			_plug_at(to_w, Vector2(bl.end.x, bl.get_center().y), Vector2.RIGHT, bl.get_center().y, cols[0]),
-			_plug_at(to_w, Vector2((rr["NEXTRAID"] as Rect2).position.x + (rr["NEXTRAID"] as Rect2).size.x * far_l, low_lane), Vector2.RIGHT, low_lane, cols[1]),
-			_plug_at(to_w, Vector2(cols[2], ws.position.y), Vector2.UP, ws.position.y - HqCircuitWires.PLUG.y, cols[2]),
-			_plug_at(to_w, Vector2((rr["SERVICES"] as Rect2).position.x + (rr["SERVICES"] as Rect2).size.x * HqTiltFrame.SQUEEZE, low_lane), Vector2.LEFT, low_lane, cols[3]),
-			_plug_at(to_w, Vector2(br.position.x, br.get_center().y), Vector2.LEFT, br.get_center().y, cols[4]),
-			_plug_at(to_w, Vector2((rr["ORDER"] as Rect2).position.x + (rr["ORDER"] as Rect2).size.x * HqTiltFrame.SQUEEZE, order_lane), Vector2.LEFT, order_lane, NAN),
+			_plug_at(to_w, Vector2((rr["CREW"] as Rect2).position.x + (rr["CREW"] as Rect2).size.x * far_l, crew_lane), Vector2.RIGHT, crew_lane, NAN, "CREW"),
+			_plug_at(to_w, Vector2(bl.end.x, bl.get_center().y), Vector2.RIGHT, bl.get_center().y, cols[0], "BUILD"),
+			_plug_at(to_w, Vector2((rr["NEXTRAID"] as Rect2).position.x + (rr["NEXTRAID"] as Rect2).size.x * far_l, low_lane), Vector2.RIGHT, low_lane, cols[1], "NEXTRAID"),
+			_plug_at(to_w, Vector2(cols[2], ws.position.y), Vector2.UP, ws.position.y - HqCircuitWires.PLUG.y, cols[2], "WORKSHOP"),
+			_plug_at(to_w, Vector2((rr["SERVICES"] as Rect2).position.x + (rr["SERVICES"] as Rect2).size.x * HqTiltFrame.SQUEEZE, low_lane), Vector2.LEFT, low_lane, cols[3], "SERVICES"),
+			_plug_at(to_w, Vector2(br.position.x, br.get_center().y), Vector2.LEFT, br.get_center().y, cols[4], "BUILD_R"),
+			_plug_at(to_w, Vector2((rr["ORDER"] as Rect2).position.x + (rr["ORDER"] as Rect2).size.x * HqTiltFrame.SQUEEZE, order_lane), Vector2.LEFT, order_lane, NAN, "ORDER"),
+			_plug_at(to_w, Vector2(rp.get_center().x, rp.end.y), Vector2.DOWN, NAN, NAN, "REPAIR", rep_a),
 		]
-		_wires.set_core(to_w * vp, PLATTER_SIZE.x * 0.5 * k, plugs)
+		_wires.set_core(to_w * vp, core_px, plugs)
+		# the board in each panel is brightest where its wire enters
+		var ins: Dictionary = {}
+		for pl in plugs:
+			var nm: String = String(pl[6])
+			var g: Vector2 = _wires.get_global_transform() * (pl[0] as Vector2)
+			if not ins.has(nm):
+				ins[nm] = PackedVector2Array()
+			(ins[nm] as PackedVector2Array).append(g)
+		for nm in ins:
+			var f: HqTiltFrame = _frame_of(nm)
+			if f != null:
+				var loc := PackedVector2Array()
+				for g in ins[nm]:
+					loc.append(f.get_global_transform().affine_inverse() * g)
+				f.set_entries(loc)
+				f.refresh_mask.call_deferred()
 	for c in _body.get_children():
-		if c.name == &"SideGrade" or c.name == &"NextLink":
+		if c.name == &"NextLink":
 			(c as CanvasItem).queue_redraw()
 
 
 ## One trunk's plug for the wire layer: where it sits, its normal, its lane's height and its drop column (stage
-## coordinates in, the wire layer's out; NAN: no drop column).
-func _plug_at(to_w: Transform2D, at: Vector2, nrm: Vector2, lane: float, col: float) -> Array:
+## coordinates in, the wire layer's out; NAN: no drop column / the stub's height), its panel's colour, the rim angle
+## (NAN: its place round the rim) and the panel's name.
+func _plug_at(to_w: Transform2D, at: Vector2, nrm: Vector2, lane: float, col: float, panel: String, rim_a: float = NAN) -> Array:
 	var p: Vector2 = to_w * at
-	var l: float = (to_w * Vector2(at.x, lane)).y
+	var l: float = NAN if is_nan(lane) else (to_w * Vector2(at.x, lane)).y
 	var c: float = NAN if is_nan(col) else (to_w * Vector2(col, at.y)).x
-	return [p, nrm, l, c]
+	return [p, nrm, l, c, panel_colour(panel), rim_a, panel]
+
+
+## B9a2: panel `nm`'s colour (the city cyan through the skin).
+static func panel_colour(nm: String) -> Color:
+	var c: Color = PANEL_COLOURS.get(nm, Palette.NET_CYAN)
+	return BHqLook.cyan() if c == Palette.NET_CYAN else c
+
+
+## The HqTiltFrame of panel `nm` (null when it is not built).
+func _frame_of(nm: String) -> HqTiltFrame:
+	var slot: Control = _slots.get(nm)
+	if slot == null:
+		return null
+	for f in slot.get_children():
+		if f is HqTiltFrame:
+			return f
+	return null
+
+
+## B9a2: small grey lettering about 12 % larger and a little brighter (every label drawn in TEXT_MID under `n`; a
+## pill's price only brightens, its size is the pill's).
+func _lift_small_grey(n: Node) -> void:
+	for c in n.get_children():
+		var l := c as Label
+		if l != null and l.has_theme_color_override(&"font_color") and l.get_theme_color(&"font_color") == Palette.TEXT_MID:
+			l.add_theme_color_override(&"font_color", small_grey())
+			if l.name != &"Price":
+				l.add_theme_font_size_override(&"font_size", roundi(l.get_theme_font_size(&"font_size") * SMALL_GREY_GROW))
+		_lift_small_grey(c)
+
+
+## B9a2's small grey (TEXT_MID lifted toward TEXT_HI).
+static func small_grey() -> Color:
+	return Palette.TEXT_MID.lerp(Palette.TEXT_HI, SMALL_GREY_LIFT)
 
 
 func _place_motes(vp: Vector2, sz: Vector2) -> void:
@@ -578,32 +650,19 @@ func _place_motes(vp: Vector2, sz: Vector2) -> void:
 	g.visibility_rect = Rect2(-sz.x * 0.5, -sz.y * 1.2, sz.x, sz.y * 1.4)
 
 
-## The grade over the side terminals: each one's quad, drawn with the dim-and-desaturate shader (it reads what is on
-## screen under it).
-func _draw_grade(c: Control) -> void:
-	for nm in GRADED:
-		var slot: VBoxContainer = _slots.get(nm)
-		if slot == null:
-			continue
-		for f in slot.get_children():
-			if f is HqTiltFrame:
-				var fr := f as HqTiltFrame
-				var pts := PackedVector2Array()
-				for v in fr.outline():
-					pts.append(slot.position + fr.position + v)
-				c.draw_colored_polygon(pts, Palette.NO_TINT)
-
-
 ## The NEXT -> REPAIR connector: a thick pink dash with a glow from the dot on the NEXT wedge to the socket on the REPAIR
 ## card's edge, with an arrowhead (nothing when no sector waits).
 func _draw_link(c: Control) -> void:
-	var card: Control = buttons.get("ws:repair")
+	var card: Control = _frame_of("REPAIR")
 	if _disk == null or card == null or not _disk.has_meta(&"next_at"):
 		return
 	var to_local: Transform2D = c.get_global_transform().affine_inverse()
-	var a: Vector2 = to_local * (_disk.get_global_transform() * (_disk.get_meta(&"next_at") as Vector2))
+	var ga: Vector2 = _disk.get_global_transform() * (_disk.get_meta(&"next_at") as Vector2)
+	var a: Vector2 = to_local * ga
 	var cr: Rect2 = card.get_global_rect()
-	var b: Vector2 = to_local * Vector2(cr.position.x, cr.position.y + cr.size.y * 0.62)
+	# B9a2: straight across into the panel's near edge, level with the NEXT wedge (clear of its cut corners)
+	var by: float = clampf(ga.y, cr.position.y + HqTiltFrame.CUT * 2.0, cr.end.y - HqTiltFrame.CUT * 2.0)
+	var b: Vector2 = to_local * Vector2(cr.position.x, by)
 	var d: Vector2 = b - a
 	var n: float = d.length()
 	if n < LINK_HEAD * 2.0:
@@ -675,12 +734,13 @@ func _frame(col: VBoxContainer, nm: String, word: String, plate: Color, sub: Str
 ## HQ B5: a holo-terminal (HqTiltFrame: the tilted glass frame, flat content) filling its slot, headed by its plate and
 ## caption like a slate panel. Returns its content box.
 func _terminal(col: VBoxContainer, nm: String, word: String, plate: Color, sub: String) -> VBoxContainer:
-	var left: bool = TILTS[nm] == HqTiltFrame.Tilt.FAR_RIGHT
-	# A-197 (B7): CITY SERVICES sits in the net's navy glass with a cyan edge (the city's side)
+	# A-197 (B7): CITY SERVICES sits in the net's navy glass (the city's side); B9a2: every frame in its panel's colour
 	var svc: bool = nm == "SERVICES"
-	var panel := HqTiltFrame.new(TILTS[nm], Palette.NET_BG_INNER if svc else Palette.HQ_SLATE,
-		BHqLook.cyan() if svc else BHqLook.cyan().darkened(0.35), PRIMARY if left else BHqLook.cyan())
+	var pc: Color = panel_colour(nm)
+	var panel := HqTiltFrame.new(TILTS[nm], Palette.NET_BG_INNER if svc else Palette.HQ_SLATE, pc, pc)
 	panel.name = "Panel_" + nm
+	if nm == "REPAIR":
+		panel.glow_k = REPAIR_GLOW
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(panel)
 	var pv := VBoxContainer.new()
@@ -724,11 +784,14 @@ func _slab(hot: bool) -> StyleBoxFlat:
 	return sb
 
 
-## A-197 (B7): a CITY SERVICES row: the net's navy with a cyan edge (brighter on hover).
-func _svc_slab(hot: bool) -> StyleBoxFlat:
+## A CITY SERVICES row (B9a2: no sub-panels, the panel's board is the row's only ground; on hover a faint cyan
+## keyline).
+func _svc_slab(hot: bool) -> StyleBox:
+	if not hot:
+		return StyleBoxEmpty.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(Palette.NET_BG_INNER.lightened(SLAB_HOT if hot else 0.0), SVC_FILL_A)
-	sb.border_color = Color(BHqLook.cyan(), 1.0 if hot else SVC_EDGE_A)
+	sb.draw_center = false
+	sb.border_color = Color(BHqLook.cyan(), SVC_EDGE_A)
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(3)
 	return sb
@@ -984,27 +1047,25 @@ func _pill(cost: int, why: Dictionary, hot: bool, done_word: String = "") -> Pan
 	sb.content_margin_right = UiTheme.SP_S
 	sb.set_border_width_all(2)
 	var ink: Color = PICKED
-	if hot and why.is_empty():
-		sb.bg_color = CTA
-		sb.border_color = Palette.INK
-		sb.shadow_color = Color(CTA, GLOW_ALPHA)
-		sb.shadow_size = GLOW_A
-		ink = Palette.INK
-	elif why.is_empty():
-		# critic hq_ig3 / round 5 (one hero): an affordable secondary buy is a neutral outline with light lettering
-		sb.bg_color = Color(Palette.INK, 0.45)
-		sb.border_color = Color(Palette.TEXT_MID, SECONDARY_EDGE_ALPHA)
-		sb.set_border_width_all(1)
-		ink = Palette.TEXT_HI
+	if why.is_empty():
+		# B9a2's one buy rule: every buy the cell can make is outlined with a lime price (never filled); REPAIR's (`hot`)
+		# a touch bolder, with a soft lime glow
+		sb.bg_color = Color(Palette.INK, BUY_FILL_A)
+		sb.border_color = PICKED
+		sb.set_border_width_all(BUY_RIM_HOT if hot else BUY_RIM)
+		if hot:
+			sb.shadow_color = Color(PICKED, GLOW_ALPHA)
+			sb.shadow_size = GLOW_A
+		ink = PICKED
 	elif other and done_word != "":
 		sb.bg_color = Color(Palette.TEXT_HI, BEVEL_LIGHT_A * 0.6)
 		sb.border_color = Color(Palette.TEXT_MID, SECONDARY_EDGE_ALPHA)
 		sb.set_border_width_all(1)
 		ink = Palette.TEXT_HI
 	elif short:
-		# B7 judge (one call to action): a price the cell can't pay yet is a quiet outline, never filled
-		sb.draw_center = false
-		sb.border_color = Color(Palette.TEXT_MID, ROW_EDGE_ALPHA)
+		# B9a2: a buy the cell can't pay yet is desaturated, with a lock (never filled)
+		sb.bg_color = Color(Palette.INK, BUY_FILL_A * 0.5)
+		sb.border_color = Color(Palette.TEXT_LO, SECONDARY_EDGE_ALPHA)
 		sb.set_border_width_all(1)
 		ink = Palette.TEXT_MID
 	else:
@@ -1017,7 +1078,7 @@ func _pill(cost: int, why: Dictionary, hot: bool, done_word: String = "") -> Pan
 	h.add_theme_constant_override("separation", UiTheme.SP_XS)
 	p.add_child(h)
 	if short:
-		h.add_child(_stat_icon(StatIcon.LOCK, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID))
+		h.add_child(_stat_icon(StatIcon.LOCK, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO))
 	elif other and done_word != "":
 		h.add_child(_stat_icon(StatIcon.CHECK, UiTheme.font_px(UiTheme.CAPTION), ink))
 	var t: String = BHqWhy.tr_fmt(TextDb.mark("BUY %d cr"), [cost])
@@ -1233,155 +1294,94 @@ func _build_root(col: VBoxContainer) -> void:
 	platter_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	disk.add_child(platter_slot)
 	_mount_platter(c.hq_hp, c.hq_max)
-	_corrupt_tapes(disk)
-	_next_ring(disk)
+	# A-198: no CORRUPTED tapes (the pink glitch says it); A-200: the NEXT wedge in a bracket in the frames' language
+	_next_mark(disk)
 
 
-## A8's taped CORRUPTED strips: masking tape across the damaged arc (spread along it; the NEXT sector is not DAMAGED, so
-## none sits on it), along the radius at alternating tilts. None when every sector is intact.
-func _corrupt_tapes(stage: Control) -> void:
-	var pl := platter_slot.get_child(0) as HqPlatter
-	var n: int = pl.wedge_count()
-	var dead: Array[int] = []
-	for i in n:
-		if pl.wedge_state(i) == HqPlatter.Wedge.DAMAGED:
-			dead.append(i)
-	if dead.is_empty():
-		return
-	var count: int = mini(CORRUPT_TAPES, ceili(dead.size() / 3.0))
-	for t in count:
-		var idx: int = dead[int((float(t) + 0.5) / float(count) * dead.size())]
-		var deg: float = pl.look.start_deg + (float(idx) + 0.5) * 360.0 / float(maxi(1, n))
-		var dir := Vector2(sin(deg_to_rad(deg)), -cos(deg_to_rad(deg)))
-		var at: Vector2 = STAGE_SIZE * 0.5 + dir * PLATTER_SIZE.x * 0.5 * CORRUPT_TAPE_AT
-		var tape := Control.new()
-		tape.name = "CorruptTape_%d" % t
-		tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tape.size = CORRUPT_TAPE
-		tape.pivot_offset = CORRUPT_TAPE * 0.5
-		tape.position = at - CORRUPT_TAPE * 0.5
-		# along the radius (the word reads upright: kept within -90..90), tilted by turns either way
-		var tilt: float = CORRUPT_TAPE_TILT * (1.0 if t % 2 == 0 else -1.0)
-		tape.rotation_degrees = fposmod(deg - 90.0 + tilt + 90.0, 180.0) - 90.0
-		tape.draw.connect(func() -> void:
-			var r := Rect2(Vector2.ZERO, tape.size)
-			var notch: float = r.size.y * 0.25
-			var pts := PackedVector2Array([Vector2.ZERO, Vector2(r.size.x, 0.0), Vector2(r.size.x - notch, r.size.y * 0.5),
-				Vector2(r.size.x, r.size.y), Vector2(0.0, r.size.y), Vector2(notch, r.size.y * 0.5)])
-			tape.draw_colored_polygon(pts, Color(BHqLook.MANILA, TAPE_ALPHA)))
-		stage.add_child(tape)
-		var w := _centred(tr("CORRUPTED"), Palette.display(), UiTheme.font_px(UiTheme.CAPTION), PRIMARY)
-		w.clip_text = false
-		w.size = CORRUPT_TAPE
-		w.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		tape.add_child(w)
-
-
-## The grease ring and NEXT round the sector one REPAIR restores (nothing when every sector is intact).
-func _next_ring(stage: Control) -> void:
+## A-200 (B9a2): the NEXT wedge's highlight in the panel frames' language: a lime outline round the wedge (pad all
+## round) over a dark bed, beveled brackets on its four corners, and a slanted lime NEXT tag at its outer end (the side
+## the link to REPAIR leaves from). Nothing when every sector is intact.
+func _next_mark(stage: Control) -> void:
 	var pl := platter_slot.get_child(0) as HqPlatter
 	var idx: int = pl.next_index()
 	if idx < 0:
 		return
 	var n: int = maxi(1, pl.wedge_count())
-	var deg: float = pl.look.start_deg + (float(idx) + 0.5) * 360.0 / float(n)
-	var dir := Vector2(sin(deg_to_rad(deg)), -cos(deg_to_rad(deg)))
+	var deg: float = pl.wedge_deg(idx)
+	var half: float = 180.0 / float(n) + NEXT_PAD_DEG
+	var r: float = PLATTER_SIZE.x * 0.5
+	var r0: float = r * pl.look.r_in - NEXT_PAD
+	var r1: float = r * pl.look.rim_out + NEXT_PAD
 	var centre: Vector2 = STAGE_SIZE * 0.5
-	var at: Vector2 = centre + dir * PLATTER_SIZE.x * 0.5 * NEXT_RING_AT
-	var r: float = PLATTER_SIZE.x * NEXT_RING_R
-	var ring := Control.new()
-	ring.name = "NextRing"
-	# B5: the connector to the REPAIR card leaves from this sector
-	stage.set_meta(&"next_at", at + dir * r * 1.1)
-	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ring.set_anchors_preset(Control.PRESET_FULL_RECT)
-	ring.draw.connect(func() -> void:
-		var pts := PackedVector2Array()
-		for i in NEXT_RING_STEPS + NEXT_RING_OVERLAP + 1:
-			var a: float = TAU * float(i) / float(NEXT_RING_STEPS)
-			# the wobble runs once round the ring (it meets itself where the stroke overlaps)
-			var wob: float = 1.0 + NEXT_RING_WOBBLE * sin(a + float(idx)) * (1.0 + float(i) / float(NEXT_RING_STEPS) * 0.2)
-			pts.append(at + Vector2(cos(a) * r * wob, sin(a) * r * 1.35 * wob).rotated(deg_to_rad(deg)))
-		ring.draw_polyline(pts, Color(Palette.INK, WELL_A), NEXT_RING_PX + NEXT_RING_BED, true)
-		ring.draw_polyline(pts, Palette.TEXT_HI, NEXT_RING_PX, true))
-	stage.add_child(ring)
-	var nx := BHqLook.text(tr("NEXT"), Palette.hand(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
-	nx.name = "NextMark"
-	nx.position = (at + dir * r * 1.6 - Vector2(UiTheme.font_px(UiTheme.LABEL), UiTheme.font_px(UiTheme.LABEL) * 0.6)).clamp(Vector2.ZERO, STAGE_SIZE - Vector2(48, 24))
-	nx.rotation_degrees = -8.0
-	stage.add_child(nx)
+	var dir := Vector2(sin(deg_to_rad(deg)), -cos(deg_to_rad(deg)))
+	# B5: the connector to REPAIR leaves from the wedge's outer end
+	stage.set_meta(&"next_at", centre + dir * (r1 + NEXT_BED))
+	var at := func(rad: float, d: float) -> Vector2:
+		return centre + Vector2(sin(deg_to_rad(d)), -cos(deg_to_rad(d))) * rad
+	var mark := Control.new()
+	mark.name = "NextMark"
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mark.draw.connect(func() -> void:
+		var ring := PackedVector2Array()
+		for i in NEXT_ARC_STEPS + 1:
+			ring.append(at.call(r1, deg - half + 2.0 * half * float(i) / float(NEXT_ARC_STEPS)))
+		for i in NEXT_ARC_STEPS + 1:
+			ring.append(at.call(r0, deg + half - 2.0 * half * float(i) / float(NEXT_ARC_STEPS)))
+		ring.append(ring[0])
+		mark.draw_polyline(ring, Color(Palette.INK, WELL_A), NEXT_LINE_PX + NEXT_BED, true)
+		mark.draw_polyline(ring, PICKED, NEXT_LINE_PX, true)
+		# the brackets: an L on each corner, along the side and the arc
+		for c in [[r1, -1.0], [r1, 1.0], [r0, -1.0], [r0, 1.0]]:
+			var rad: float = float(c[0])
+			var sgn: float = float(c[1])
+			var corner: Vector2 = at.call(rad, deg + sgn * half)
+			var other: float = r0 if rad == r1 else r1
+			var along: Vector2 = corner.lerp(at.call(other, deg + sgn * half), NEXT_BRACKET_LEN)
+			var round_: Vector2 = at.call(rad, deg + sgn * half * (1.0 - NEXT_BRACKET_LEN * 2.0))
+			var l := PackedVector2Array([along, corner, round_])
+			mark.draw_polyline(l, Color(Palette.INK, WELL_A), NEXT_BRACKET_PX + NEXT_BED, true)
+			mark.draw_polyline(l, PICKED, NEXT_BRACKET_PX, true))
+	stage.add_child(mark)
+	var tag := PanelContainer.new()
+	tag.name = "NextTag"
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxEmpty.new()
+	sb.content_margin_left = UiTheme.SP_XS + NEXT_TAG_SLANT * 0.5
+	sb.content_margin_right = UiTheme.SP_XS + NEXT_TAG_SLANT
+	tag.add_theme_stylebox_override(&"panel", sb)
+	tag.draw.connect(func() -> void:
+		var w: float = tag.size.x
+		var h: float = tag.size.y
+		var poly := PackedVector2Array([Vector2(NEXT_TAG_SLANT * 0.5, 0.0), Vector2(w, 0.0), Vector2(w - NEXT_TAG_SLANT, h), Vector2(0.0, h)])
+		tag.draw_colored_polygon(poly, PICKED)
+		poly.append(poly[0])
+		tag.draw_polyline(poly, Palette.INK, 1.0, true))
+	var tl := BHqLook.text(tr("NEXT"), Palette.display(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
+	tag.add_child(tl)
+	stage.add_child(tag)
+	tag.size = tag.get_combined_minimum_size()
+	# under the wedge's outer end, on its clockwise side (clear of the link)
+	var perp := Vector2(-dir.y, dir.x)
+	var chord: float = r1 * sin(deg_to_rad(half))
+	var foot: Vector2 = centre + dir * (r1 - tag.size.x * 0.5) + perp * (chord + NEXT_BED + tag.size.y * 0.5)
+	tag.position = (foot - tag.size * 0.5).clamp(Vector2.ZERO, STAGE_SIZE - tag.size).floor()
 
 
-## The REPAIR card (B7): the screen's one loud action, a dark plum card in a lit pink frame: the word REPAIR huge in
-## white, the pink wrench, what one REPAIR does, PATCH +N in pink and the one filled buy (the yellow BUY). Refused, it
-## dims and the reason stands under its pill.
+## B9a2 (A-198: REPAIR is one of the cell's assets, at a BUILD plate's size): REPAIR's panel right of the wheel, under
+## its pink sticker, holding one City Services row: the wrench in its ring, PATCH +N, what one REPAIR does, and its buy
+## (the one buy rule, a touch bolder). Refused, the reason stands as its tooltip and the pill says it.
 func _repair_card(row: VBoxContainer) -> void:
 	var K: TakeoverContent = gs.K
 	var why: Dictionary = gs.ws_why("repair", "")
-	var card := Button.new()
-	card.name = "RepairCard"
-	card.text = ""
-	card.custom_minimum_size = REPAIR_SIZE
-	# B5: the card fills its slot beside the wheel (flat, full contrast, outside the side grade)
-	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	card.set_meta("words", tr("REPAIR"))
-	card.tooltip_text = tr("REPAIR")
-	var lit: bool = why.is_empty() or why.has("need")
-	for k in ["normal", "focus", "disabled", "hover", "pressed", "hover_pressed"]:
-		var sb := StyleBoxFlat.new()
-		var hot: bool = k in ["hover", "pressed", "hover_pressed", "focus"]
-		sb.bg_color = (repair_fill().lightened(SLAB_HOT) if hot else repair_fill()) if lit else repair_fill().darkened(CARD_FOOT_DARK)
-		sb.border_color = PRIMARY.lightened(CARD_RIM_LIFT * 0.5 if hot else 0.0) if lit else Color(PRIMARY, ROW_EDGE_ALPHA)
-		sb.set_border_width_all(EDGE_HERO)
-		sb.corner_radius_top_left = CUT
-		sb.corner_radius_bottom_right = CUT
-		sb.corner_detail = 1
-		sb.shadow_color = Color(PRIMARY, 0.55 if lit else 0.2)
-		sb.shadow_size = GLOW_HERO + (6 if hot else 0)
-		card.add_theme_stylebox_override(k, sb)
-	card.pressed.connect(func() -> void: intent.emit("ws:repair"))
-	buttons["ws:repair"] = card
-	row.add_child(card)
-	if lit:
-		card.add_child(_card_light(card))
-	var m := MarginContainer.new()
-	m.set_anchors_preset(Control.PRESET_FULL_RECT)
-	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side in ["left", "right"]:
-		m.add_theme_constant_override("margin_" + side, UiTheme.SP_M)
-	for side in ["top", "bottom"]:
-		m.add_theme_constant_override("margin_" + side, UiTheme.SP_M)
-	card.add_child(m)
-	var box := VBoxContainer.new()
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override("separation", UiTheme.SP_S)
-	m.add_child(box)
-	var ink: Color = Palette.TEXT_HI if lit else Palette.TEXT_MID
-	var pink: Color = PRIMARY if lit else Color(PRIMARY, CLOSED_ALPHA * 2.0)
-	var word := _centred(tr("REPAIR"), Palette.display(), UiTheme.font_px(UiTheme.DISPLAY), ink)
-	word.name = "RepairWord"
-	box.add_child(word)
-	box.add_child(_wrench(pink))
-	var sp := Control.new()
-	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(sp)
-	var what := BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("restore %d corrupted sector of /root"), [K.lv("repairAmt")]), Palette.body(),
-		UiTheme.font_px(UiTheme.BODY), ink, true)
-	what.name = "RepairWhat"
-	box.add_child(what)
-	var patch := BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("PATCH +%d"), [K.lv("repairAmt")]), Palette.display(), UiTheme.font_px(UiTheme.HEADING), pink)
-	patch.name = "RepairPatch"
-	box.add_child(patch)
-	var pill := _pill(K.lv("repairCost"), why, true)
-	pill.size_flags_horizontal = Control.SIZE_SHRINK_END
-	box.add_child(pill)
-	if not why.is_empty() and not why.has("need"):
-		var rs := BHqLook.text(BHqWhy.text(why), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI, true)
-		rs.name = "RepairWhy"
-		rs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		box.add_child(rs)
-	_grey_if(card, why)
+	var pv := _frame(row, "REPAIR", tr("REPAIR"), PRIMARY, "", PRIMARY, "a")
+	var b := _service(pv, BHqWhy.tr_fmt(TextDb.mark("PATCH +%d"), [K.lv("repairAmt")]),
+		BHqWhy.tr_fmt(TextDb.mark("restore %d corrupted sector of /root"), [K.lv("repairAmt")]), &"", K.lv("repairCost"), "ws:repair",
+		why, "", REPAIR_ROW_H, SVC_TITLE_STEP, UiTheme.BODY, true)
+	b.name = "RepairCard"
+	b.set_meta("words", tr("REPAIR"))
+	b.tooltip_text = tr("REPAIR") if why.is_empty() else BHqWhy.text(why)
+	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 
 ## B7: the REPAIR card's fill, a dark plum (the ink with a share of the cell's pink).
@@ -1397,7 +1397,7 @@ func _wrench(col: Color) -> Control:
 	c.custom_minimum_size = Vector2(WRENCH_PX, WRENCH_PX)
 	c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	c.draw.connect(func() -> void:
-		var s: float = WRENCH_PX
+		var s: float = minf(c.size.x, c.size.y)
 		var head := Vector2(s * 0.68, s * 0.32)
 		var r: float = s * 0.2
 		var w: float = s * 0.14
@@ -1408,49 +1408,11 @@ func _wrench(col: Color) -> Control:
 	return c
 
 
-## The REPAIR card's light over its plum fill (under its words): a vertical gradient (lifted top, deep foot), a pink
-## inner glow along the chamfered edge, a bright rim and faint scanlines. Redraws on hover (a little brighter).
-func _card_light(card: Button) -> Control:
-	var c := Control.new()
-	c.name = "CardLight"
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.set_anchors_preset(Control.PRESET_FULL_RECT)
-	card.mouse_entered.connect(c.queue_redraw)
-	card.mouse_exited.connect(c.queue_redraw)
-	c.draw.connect(func() -> void:
-		var w: float = c.size.x
-		var h: float = c.size.y
-		var k: float = float(CUT)
-		var hot: float = SLAB_HOT if card.is_hovered() else 0.0
-		var top: Color = repair_fill().lightened(CARD_TOP_LIFT * 0.4 + hot)
-		var foot: Color = repair_fill().darkened(CARD_FOOT_DARK - hot)
-		var d0: float = float(EDGE_HERO)
-		var shape := PackedVector2Array([Vector2(k, d0), Vector2(w - d0, d0), Vector2(w - d0, h - k), Vector2(w - k, h - d0),
-			Vector2(d0, h - d0), Vector2(d0, k)])
-		var cols := PackedColorArray()
-		for pt in shape:
-			cols.append(top.lerp(foot, pt.y / maxf(1.0, h)))
-		c.draw_polygon(shape, cols)
-		for i in CARD_GLOW_PX:
-			var a: float = CARD_GLOW_A * (1.0 - float(i) / float(CARD_GLOW_PX))
-			var d: float = float(i) + 1.5 + d0
-			var ring := PackedVector2Array([Vector2(k + d * 0.4, d), Vector2(w - d, d), Vector2(w - d, h - k - d * 0.4), Vector2(w - k - d * 0.4, h - d),
-				Vector2(d, h - d), Vector2(d, k + d * 0.4), Vector2(k + d * 0.4, d)])
-			c.draw_polyline(ring, Color(PRIMARY, a), 1.0, true)
-		var y: float = k
-		while y < h - k:
-			c.draw_line(Vector2(d0, y), Vector2(w - d0, y), Color(Palette.INK, CARD_SCAN_A), 1.0)
-			y += CARD_SCAN_PITCH
-		var rim := PackedVector2Array([Vector2(k, 0.0), Vector2(w, 0.0), Vector2(w, h - k), Vector2(w - k, h), Vector2(0.0, h), Vector2(0.0, k), Vector2(k, 0.0)])
-		c.draw_polyline(rim, PRIMARY.lightened(CARD_RIM_LIFT * 0.5), 2.0, true))
-	return c
-
-
-## A locked pill in a tight row: the lock and the price ("22 cr"); the shortfall in words is its tooltip.
+## A locked pill: the lock and the price ("BUY 22 cr", B9a2); the shortfall in words is its tooltip.
 func _price_only(pill: PanelContainer, cost: int, why: Dictionary) -> void:
 	var pl: Label = pill.find_child("Price", true, false)
 	if pl != null and why.has("need"):
-		pl.text = BHqWhy.tr_fmt(TextDb.mark("%d cr"), [cost])
+		pl.text = BHqWhy.tr_fmt(TextDb.mark("BUY %d cr"), [cost])
 		pl.tooltip_text = BWorkshopScreen.needs_words(int(why["need"]))
 
 
@@ -1556,6 +1518,8 @@ func _mount_platter(p_integrity: int, p_max: int) -> void:
 		pl.set_anchors_preset(Control.PRESET_FULL_RECT)
 		pl.custom_minimum_size = Vector2.ZERO
 		platter_slot.add_child(pl)
+		# A-198: the damaged arc faces REPAIR (a view rotation of the sector layout)
+		pl.set_facing(NEXT_FACE_DEG)
 	(platter_slot.get_child(0) as HqPlatter).show_integrity(p_integrity, p_max, p_integrity < p_max)
 
 
@@ -1635,6 +1599,10 @@ func _device_tile(grid: Container, k: String) -> void:
 		pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		pill.custom_minimum_size.y = PILL_H * 0.8
 		_price_only(pill, gs.K.lv("buyDevStar"), why)
+		# B9a2: the console's pills in small type (BUY N cr fits under its tile)
+		var dl: Label = pill.find_child("Price", true, false)
+		if dl != null:
+			dl.add_theme_font_size_override(&"font_size", UiTheme.font_px(UiTheme.CAPTION))
 		box.add_child(pill)
 	_grey_if(b, why)
 	if not why.is_empty() and not done and not why.has("need"):
@@ -1788,7 +1756,8 @@ func _build_order(col: VBoxContainer) -> void:
 	var detail := PanelContainer.new()
 	detail.name = "OrderDetail"
 	detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var dsb := _slab(false)
+	# B9a2: no sub-panel: the board is the detail's ground
+	var dsb := StyleBoxEmpty.new()
 	dsb.set_content_margin_all(UiTheme.SP_S)
 	detail.add_theme_stylebox_override("panel", dsb)
 	pv.add_child(detail)
@@ -2140,15 +2109,16 @@ func _build_services(col: VBoxContainer) -> void:
 
 
 ## One service row: the ringed icon, the name and its line, the price pill (or READY).
+## `repair` (B9a2's REPAIR panel): the wrench in a pink ring, the line wraps, the pill stands under the words.
 func _service(pv: VBoxContainer, word: String, line: String, kind: StringName, cost: int, move: String, why: Dictionary, done_word: String = "",
-		row_h: float = SVC_ROW_H, title_step: int = SVC_TITLE_STEP, line_step: int = SVC_LINE_STEP) -> Button:
+		row_h: float = SVC_ROW_H, title_step: int = SVC_TITLE_STEP, line_step: int = SVC_LINE_STEP, repair: bool = false) -> Button:
 	var b := _bare(move, word, Vector2(0, row_h))
 	b.name = "Service_" + move.trim_prefix("shop:")
 	var city: bool = move.begins_with("shop:")
-	b.add_theme_stylebox_override("normal", _svc_slab(false) if city else _slab(false))
-	b.add_theme_stylebox_override("hover", _svc_slab(true) if city else _slab(true))
-	_bevel_on(b)
-	var ring_col: Color = BHqLook.cyan() if city else Color(Palette.TEXT_MID, SECONDARY_EDGE_ALPHA)
+	# B9a2: no sub-panels: a row's ground is its panel's board
+	b.add_theme_stylebox_override("normal", _svc_slab(false))
+	b.add_theme_stylebox_override("hover", _svc_slab(true))
+	var ring_col: Color = PRIMARY if repair else (BHqLook.cyan() if city else Color(Palette.TEXT_MID, SECONDARY_EDGE_ALPHA))
 	pv.add_child(b)
 	var m := MarginContainer.new()
 	m.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -2160,17 +2130,23 @@ func _service(pv: VBoxContainer, word: String, line: String, kind: StringName, c
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_theme_constant_override("separation", UiTheme.SP_S)
 	m.add_child(h)
-	var rs: float = minf(SVC_RING, row_h - UiTheme.SP_XS)
+	var rs: float = minf(REPAIR_RING if repair else SVC_RING, row_h - UiTheme.SP_XS)
 	var ring := Control.new()
 	ring.custom_minimum_size = Vector2(rs, rs)
-	ring.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ring.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if repair else Control.SIZE_SHRINK_CENTER
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ring.draw.connect(func() -> void:
 		var cc: Vector2 = ring.size * 0.5
 		ring.draw_circle(cc, rs * 0.48, Color(Palette.INK, WELL_A))
 		ring.draw_arc(cc, rs * 0.48, 0.0, TAU, 32, ring_col, 1.5, true)
-		StatIcon.draw(ring, cc, rs * 0.24, kind, ring_col.lerp(Palette.TEXT_HI, 0.5)))
+		if kind != &"":
+			StatIcon.draw(ring, cc, rs * 0.24, kind, ring_col.lerp(Palette.TEXT_HI, 0.5)))
 	h.add_child(ring)
+	if repair:
+		var wr := _wrench(ring_col)
+		wr.custom_minimum_size = Vector2(rs, rs) * 0.56
+		wr.position = (Vector2(rs, rs) - wr.custom_minimum_size) * 0.5
+		ring.add_child(wr)
 	var tv := VBoxContainer.new()
 	tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2181,11 +2157,11 @@ func _service(pv: VBoxContainer, word: String, line: String, kind: StringName, c
 	t.name = "Title"
 	t.clip_text = true
 	tv.add_child(t)
-	var ln := BHqLook.text(line, Palette.body(), UiTheme.font_px(line_step), Palette.TEXT_MID)
+	var ln := BHqLook.text(line, Palette.body(), UiTheme.font_px(line_step), Palette.TEXT_HI if repair else Palette.TEXT_MID, repair)
 	ln.name = "Line"
-	ln.clip_text = true
+	ln.clip_text = not repair
 	tv.add_child(ln)
-	var pill := _pill(cost, why, false, done_word)
+	var pill := _pill(cost, why, repair, done_word)
 	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_price_only(pill, cost, why)
 	if city and done_word != "":
@@ -2196,7 +2172,13 @@ func _service(pv: VBoxContainer, word: String, line: String, kind: StringName, c
 		var rl: Label = pill.find_child("Price", true, false)
 		if rl != null:
 			rl.add_theme_color_override("font_color", BHqLook.cyan())
-	h.add_child(pill)
+	if repair:
+		tv.alignment = BoxContainer.ALIGNMENT_BEGIN
+		tv.add_theme_constant_override("separation", UiTheme.SP_XS)
+		pill.size_flags_horizontal = Control.SIZE_SHRINK_END
+		tv.add_child(pill)
+	else:
+		h.add_child(pill)
 	_grey_if(b, why)
 	if not why.is_empty() and not why.has("need"):
 		b.tooltip_text = BHqWhy.text(why)

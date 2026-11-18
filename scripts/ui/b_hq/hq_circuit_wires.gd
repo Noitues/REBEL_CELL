@@ -13,6 +13,11 @@ extends Control
 ## enters a plug; the back traces run haphazardly down and out to the screen's left, right and bottom edges behind every
 ## panel (they read at about DIM_A under the panels' glass).
 ##
+## HQ B9a2 (alt_B9a2, A-198 / A-200): every wire is live (nothing is disabled): each trunk takes its panel's colour
+## (`plugs` [4]) and ends in a small emitter pad on the panel's edge (no plug, no socket; the pad flashes as a bit
+## lands); the back traces carry bits both ways too, sparser and dimmer than the trunks'. REPAIR's trunk leaves the rim
+## at its own angle (`plugs` [5]) and climbs into the panel's foot.
+##
 ## Pure decor (`mouse_filter` IGNORE). The board is fixed: a hash of the trace's index, never an RNG stream (no game rule
 ## reads it, and the same screen draws the same board every time). The bits run on this control's own clock, which stands
 ## still under reduce effects / reduce motion (`moving`), so a still frame is the same every time.
@@ -59,8 +64,20 @@ const BRANCH_R := 2.2
 const PAD_LINE := 1.8
 const SPARKLE_EVERY := 70.0
 const SPARKLE_R := 1.4
-## A plug on a panel's edge: its size (px); the flash where a bit enters it (reach along the trace px, ring px, alpha).
+## A plug on a panel's edge: its size (px; B9a2: no plug is drawn, the trunk's lead into the edge keeps this length);
+## the flash where a bit enters it (reach along the trace px, ring px, alpha).
 const PLUG := Vector2(14, 22)
+## B9a2's emitter pad where a trunk enters a panel: the dark well's and the ring's radius, the hot core's radius, the
+## glow's reach and alpha (px).
+const EMIT_R := 4.2
+const EMIT_CORE := 1.8
+const EMIT_GLOW_R := 11.0
+const EMIT_GLOW_A := 0.35
+## Bits on a back trace (B9a2: bits on every wire): one stream each way, its speed (px / s) and spacing (px), and their
+## brightness against a trunk's.
+const BACK_SPEED: Array[float] = [70.0, 55.0]
+const BACK_SPACING: Array[float] = [420.0, 520.0]
+const BACK_BIT_A := 0.6
 const FLASH_REACH := 48.0
 const FLASH_R := 12.0
 const FLASH_A := 0.9
@@ -79,7 +96,8 @@ var core: Vector2 = Vector2.ZERO
 var core_r: float = 0.0
 ## The plugs the trunks run to (this control's coordinates), left to right round the rim. Each is [where, the panel
 ## edge's outward normal] plus, optionally, the lane's height (the y of the trunk's long run, in a gap between panels)
-## and the x of its drop (a column in the gap under the wheel; NAN: it drops where it leaves the rim).
+## and the x of its drop (a column in the gap under the wheel; NAN: it drops where it leaves the rim), its colour (the
+## panel's; none: cyan) and the angle it leaves the rim at (radians from straight down; none: its place in the order).
 var plugs: Array = []
 var cyan: Color = Palette.NET_CYAN
 var pink: Color = Palette.CELL_PINK
@@ -139,7 +157,10 @@ func _board() -> Dictionary:
 	for j in plugs.size():
 		# the trunks sit a little inside the back traces' arc, so the two tiers interleave along the rim
 		var u: float = (float(j) + 0.5) / float(plugs.size()) * 2.0 - 1.0
-		(_cache["trunks"] as Array).append(_bend(_trunk(u * FOOT_SPREAD * 0.92, plugs[j])))
+		var a: float = u * FOOT_SPREAD * 0.92
+		if (plugs[j] as Array).size() > 5 and not is_nan(float(plugs[j][5])):
+			a = float(plugs[j][5])
+		(_cache["trunks"] as Array).append(_bend(_trunk(a, plugs[j])))
 	var n: int = 0
 	for i in TRACES:
 		var pts: PackedVector2Array = _cache["back"][i]
@@ -173,13 +194,22 @@ func _draw() -> void:
 		draw_circle(st[1], BRANCH_R, Color(col, BACK_A))
 	var tr: Array = b["trunks"]
 	for j in tr.size():
-		_trace(tr[j], cyan, 1.0, false)
-		_plug(j)
+		_trace(tr[j], trunk_colour(j), 1.0, false)
 	# a pad where every trace leaves the rim
 	for pts in back + tr:
 		_pad((pts as PackedVector2Array)[0], BRANCH_R + 1.2, cyan, 1.0)
+	for i in back.size():
+		_back_streams(i, back[i])
 	for j in tr.size():
 		_streams(j, tr[j])
+		_plug(j)
+
+
+## Trunk `j`'s colour: its panel's (cyan when the plug names none).
+func trunk_colour(j: int) -> Color:
+	if j < plugs.size() and (plugs[j] as Array).size() > 4 and plugs[j][4] is Color:
+		return plugs[j][4]
+	return cyan
 
 
 func _col(i: int) -> Color:
@@ -212,20 +242,20 @@ func _pad(at: Vector2, r: float, col: Color, a: float) -> void:
 	draw_arc(at, r, 0.0, TAU, 18, Color(col.lerp(Palette.PAPER, HOT_LIFT), a), PAD_LINE, true)
 
 
-## A plug on a panel's edge where trunk `j` ends: a dark plug with a cyan rim and a hollow pad, and the flash when a
-## bit enters it.
+## B9a2: the emitter pad where trunk `j` enters its panel (a soft glow, a dark well, a bright ring in the panel's
+## colour, a hot core), and its flash when a bit lands. No plug, no socket.
 func _plug(j: int) -> void:
 	var at: Vector2 = plugs[j][0]
-	var nrm: Vector2 = plugs[j][1]
-	var sz: Vector2 = PLUG if absf(nrm.x) > 0.5 else Vector2(PLUG.y, PLUG.x)
-	var r := Rect2(at - sz * 0.5, sz)
-	draw_rect(r, Palette.HQ_SLATE)
-	draw_rect(r, Color(cyan, 0.95), false, 1.5)
-	_pad(at, PAD_R, cyan, 1.0)
+	var col: Color = trunk_colour(j)
+	draw_circle(at, EMIT_GLOW_R, Color(col, EMIT_GLOW_A * 0.5))
+	draw_circle(at, EMIT_GLOW_R * 0.6, Color(col, EMIT_GLOW_A))
+	draw_circle(at, EMIT_R, Color(Palette.INK, 0.9))
+	draw_arc(at, EMIT_R, 0.0, TAU, 18, col.lerp(Palette.PAPER, HOT_LIFT * 2.0), PAD_LINE, true)
+	draw_circle(at, EMIT_CORE, col.lerp(Palette.PAPER, 0.6))
 	var f: float = flash(j)
 	if f > 0.0:
 		draw_circle(at, FLASH_R * f, Color(Palette.PAPER, FLASH_A * f * 0.5))
-		draw_arc(at, FLASH_R * (0.6 + 0.6 * f), 0.0, TAU, 20, Color(cyan.lightened(0.5), FLASH_A * f), 2.0, true)
+		draw_arc(at, FLASH_R * (0.6 + 0.6 * f), 0.0, TAU, 20, Color(col.lightened(0.5), FLASH_A * f), 2.0, true)
 
 
 ## How bright plug `j` flashes now (0..1): the outbound bit nearest its end, within FLASH_REACH. Read by the tests.
@@ -256,21 +286,43 @@ func heads(j: int, s: int) -> Array:
 
 
 func _streams(j: int, pts: PackedVector2Array) -> void:
+	for s in STREAM_SPEED.size():
+		_bits(pts, heads(j, s), trunk_colour(j) if s == 0 else pink, -1.0 if s == 0 else 1.0, 1.0)
+
+
+## The heads of back trace `i`'s stream `s` now (0 out from the rim, 1 back in). Read by the tests.
+func back_heads(i: int, s: int) -> Array:
+	var pts: PackedVector2Array = traces()[i]
 	var lens: PackedFloat32Array = _lens(pts)
 	var total: float = lens[lens.size() - 1]
-	for s in STREAM_SPEED.size():
-		var col: Color = cyan if s == 0 else pink
-		var back: float = -1.0 if s == 0 else 1.0
-		for h in heads(j, s):
-			var d: float = float(h)
-			for k in TAIL_STEPS:
-				var t0: float = clampf(d + back * TAIL * float(k) / float(TAIL_STEPS), 0.0, total)
-				var t1: float = clampf(d + back * TAIL * float(k + 1) / float(TAIL_STEPS), 0.0, total)
-				var a: float = 0.7 * (1.0 - float(k) / float(TAIL_STEPS))
-				draw_line(_at(pts, lens, t0), _at(pts, lens, t1), Color(col, a), CORE_PX, true)
-			var p: Vector2 = _at(pts, lens, d)
-			draw_circle(p, HEAD_GLOW_R, Color(col, HEAD_GLOW_A))
-			draw_circle(p, HEAD_R, Palette.PAPER)
+	var sp: float = BACK_SPACING[s]
+	var d: float = fposmod(_h(i, 90 + s) * sp + clock * BACK_SPEED[s], sp)
+	var out: Array = []
+	while d < total:
+		out.append(d if s == 0 else total - d)
+		d += sp
+	return out
+
+
+func _back_streams(i: int, pts: PackedVector2Array) -> void:
+	for s in BACK_SPEED.size():
+		_bits(pts, back_heads(i, s), _col(i) if s == 0 else pink, -1.0 if s == 0 else 1.0, BACK_BIT_A)
+
+
+## Bits along `pts` at distances `hs`: a tail behind each (toward `back`), a coloured glow and a white head.
+func _bits(pts: PackedVector2Array, hs: Array, col: Color, back: float, k: float) -> void:
+	var lens: PackedFloat32Array = _lens(pts)
+	var total: float = lens[lens.size() - 1]
+	for h in hs:
+		var d: float = float(h)
+		for t in TAIL_STEPS:
+			var t0: float = clampf(d + back * TAIL * float(t) / float(TAIL_STEPS), 0.0, total)
+			var t1: float = clampf(d + back * TAIL * float(t + 1) / float(TAIL_STEPS), 0.0, total)
+			var a: float = 0.7 * k * (1.0 - float(t) / float(TAIL_STEPS))
+			draw_line(_at(pts, lens, t0), _at(pts, lens, t1), Color(col, a), CORE_PX, true)
+		var p: Vector2 = _at(pts, lens, d)
+		draw_circle(p, HEAD_GLOW_R, Color(col, HEAD_GLOW_A * k))
+		draw_circle(p, HEAD_R, Color(Palette.PAPER, k))
 
 
 static func _lens(pts: PackedVector2Array) -> PackedFloat32Array:
@@ -303,6 +355,9 @@ func _trunk(a: float, plug: Array) -> PackedVector2Array:
 	if not is_nan(via):
 		p = Vector2(via, p.y + absf(via - p.x))
 		pts.append(p)
+	# NAN lane: the run stays at the stub's height (REPAIR's trunk runs straight across, then climbs into the foot)
+	if is_nan(lane):
+		lane = p.y
 	pts.append(Vector2(p.x, lane))
 	pts.append(Vector2(lead.x, lane))
 	pts.append(lead)
