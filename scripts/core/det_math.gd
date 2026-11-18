@@ -13,10 +13,16 @@ const SQRT2 := 1.4142135623730951
 ## Series terms: ln's atanh series on [1/sqrt2, sqrt2) (|s| < 0.172) and exp's Taylor series on |r| <= ln2/2.
 const LN_TERMS := 14
 const EXP_TERMS := 20
+## exp's range: over EXP_MAX the result overflows (INF); under EXP_MIN_NORMAL it would be subnormal, flushed to 0.0 so a
+## thread with flush-to-zero set cannot differ (the IEEE underflow to 0.0 is at -745.13).
+const EXP_MAX := 709.78
+const EXP_MIN_NORMAL := -708.39
 
 
-## x to the power p for x >= 0 (0 ^ p = 0 for p > 0, 1 for p == 0).
+## x to the power p for x >= 0 (0 ^ p = 0 for p > 0, 1 for p == 0). NaN in, NaN out; INF ^ p = INF for p > 0.
 static func pow_f(x: float, p: float) -> float:
+	if is_nan(x) or is_nan(p):
+		return NAN
 	if p == 0.0:
 		return 1.0
 	if x <= 0.0:
@@ -26,8 +32,12 @@ static func pow_f(x: float, p: float) -> float:
 	return exp_f(p * ln_f(x))
 
 
-## The natural log of x > 0.
+## The natural log of x: -INF for x <= 0; a non-finite x (INF, NaN) is returned as is.
 static func ln_f(x: float) -> float:
+	if is_nan(x) or is_inf(x):
+		return x
+	if x <= 0.0:
+		return -INF
 	var m := x
 	var e := 0
 	while m >= SQRT2:
@@ -46,8 +56,14 @@ static func ln_f(x: float) -> float:
 	return float(e) * LN2_HI + (2.0 * sum + float(e) * LN2_LO)
 
 
-## e to the power x.
+## e to the power x: NaN in, NaN out; INF over EXP_MAX (INF too); 0.0 under EXP_MIN_NORMAL (-INF too).
 static func exp_f(x: float) -> float:
+	if is_nan(x):
+		return x
+	if x > EXP_MAX:
+		return INF
+	if x < EXP_MIN_NORMAL:
+		return 0.0
 	var k := roundi(x / LN2)
 	var r := (x - float(k) * LN2_HI) - float(k) * LN2_LO
 	var sum := 1.0

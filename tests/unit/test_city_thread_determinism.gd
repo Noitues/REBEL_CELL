@@ -2,7 +2,8 @@ extends GutTest
 ## Same seed, same city whatever thread builds it. Godot's pow / exp differ in the last bits on a WorkerThreadPool thread, so
 ## A2 lots built by the async build or the prewarm (a worker) were not bit-identical to a main-thread build: test_city_a2's
 ## "same seed, byte-identical city" failed whenever a worker had filled the lots cache first (order-dependent). The builder's
-## height curve now uses DetMath, whose results are bit-identical on every thread.
+## height curve and the terrain's hills and mountains now use DetMath, whose results are bit-identical on every thread; its
+## non-finite and out-of-range inputs end (no endless loop) with the IEEE answers.
 
 const SEED := 1
 const N := 3000
@@ -77,3 +78,38 @@ func test_lots_built_on_a_worker_equal_the_main_thread_build() -> void:
 			diffs += 1
 	assert_eq(diffs, 0, "seed %d: every extrusion's height and base the same bits on a worker as on the main thread" % SEED)
 	CityPlan.forget_all()
+
+
+func test_det_math_non_finite_and_out_of_range_inputs() -> void:
+	assert_eq(DetMath.ln_f(0.0), -INF, "ln 0")
+	assert_eq(DetMath.ln_f(-2.0), -INF, "ln of a negative")
+	assert_eq(DetMath.ln_f(INF), INF, "ln INF returns at once")
+	assert_true(is_nan(DetMath.ln_f(NAN)), "ln NaN")
+	assert_true(is_nan(DetMath.exp_f(NAN)), "exp NaN")
+	assert_eq(DetMath.exp_f(INF), INF, "exp INF")
+	assert_eq(DetMath.exp_f(800.0), INF, "exp overflows past 709.78")
+	assert_eq(DetMath.exp_f(-INF), 0.0, "exp -INF")
+	assert_eq(DetMath.exp_f(-800.0), 0.0, "exp underflows")
+	assert_eq(DetMath.exp_f(-720.0), 0.0, "a subnormal result flushes to 0 (the same on a flush-to-zero thread)")
+	assert_almost_eq(DetMath.exp_f(700.0), exp(700.0), exp(700.0) * REL_TOL, "exp near the top stays finite")
+	assert_eq(DetMath.pow_f(INF, 2.0), INF, "INF ^ p")
+	assert_eq(DetMath.pow_f(INF, -2.0), 0.0, "INF ^ -p")
+	assert_eq(DetMath.pow_f(0.5, 5000.0), 0.0, "a tiny power underflows")
+	assert_true(is_nan(DetMath.pow_f(NAN, 2.0)), "NaN ^ p")
+	assert_true(is_nan(DetMath.pow_f(0.5, NAN)), "x ^ NaN")
+
+
+func _terrain_arrays() -> Array:
+	var p := CityPlan.for_seed(SEED)
+	var t := CityA2Terrain.make(p.a2, CityPlan.plan_config(), p.rect, p.terrain._lot_bu)
+	return [t.fine, t.coarse]
+
+
+func test_terrain_built_on_a_worker_equals_the_main_thread_build() -> void:
+	var main := _terrain_arrays()
+	var tid := WorkerThreadPool.add_task(func() -> void: _worker = {"terrain": _terrain_arrays()})
+	WorkerThreadPool.wait_for_task_completion(tid)
+	var on_worker: Array = _worker["terrain"]
+	assert_gt((main[0] as PackedFloat32Array).size(), 0, "the terrain has fine heights to compare")
+	assert_eq(on_worker[0], main[0], "seed %d: the fine heights the same bits on a worker" % SEED)
+	assert_eq(on_worker[1], main[1], "seed %d: the coarse heights the same bits on a worker" % SEED)

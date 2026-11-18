@@ -284,7 +284,8 @@ static func _hills(ras: CityA2Raster, p: Vector2, k_bu: float) -> float:
 		var r := float(hl["rotation"])
 		var u := dx * cos(r) + dy * sin(r)
 		var v := -dx * sin(r) + dy * cos(r)
-		h += float(hl["height"]) * k_bu * exp(-0.5 * (u * u / (s.x * s.x) + v * v / (s.y * s.y)))
+		# DetMath, not exp: the terrain may be built on a worker thread, where exp's last bits differ
+		h += float(hl["height"]) * k_bu * DetMath.exp_f(-0.5 * (u * u / (s.x * s.x) + v * v / (s.y * s.y)))
 	return h
 
 
@@ -405,7 +406,7 @@ func _coarse(ras: CityA2Raster, cfg: CampaignConfigData, lot_bu: float) -> void:
 			var rid := 1.0 - absf(2.0 * _vnoise(lat[2], lw[2], x / cells[2], y / cells[2]) - 1.0)
 			var d := d_out[k] * step
 			var mt := cfg.city_a2_foot_h * _smooth(d, cfg.city_a2_foot.x, cfg.city_a2_foot.y) * (0.35 + na) \
-				+ cfg.city_a2_mountain_h * pow(_smooth(d, cfg.city_a2_mountain.x, cfg.city_a2_mountain.y), 1.35) * (0.4 + 0.85 * rid + 0.35 * na)
+				+ cfg.city_a2_mountain_h * DetMath.pow_f(_smooth(d, cfg.city_a2_mountain.x, cfg.city_a2_mountain.y), 1.35) * (0.4 + 0.85 * rid + 0.35 * na)
 			mt += _relief(cfg, x, y) * _smooth(d, cfg.city_a2_relief_from.x, cfg.city_a2_relief_from.y)
 			mt *= 1.0 + edge.x * _smooth(d, edge.y, edge.z)  # the far horizon ridge
 			mt *= _smooth(d_w[k] * step, cfg.city_a2_mountain_shore.x, cfg.city_a2_mountain_shore.y)
