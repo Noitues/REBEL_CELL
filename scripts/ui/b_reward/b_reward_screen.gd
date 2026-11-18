@@ -59,8 +59,23 @@ const MINI_SIZE := Vector2(76, 60)
 ## The implant page: the chip box and its top; the fore-edge tab's chip and row step.
 const IMP_Y := 180.0
 const IMP_CHIP := 150.0
-const TAB_CHIP := 48.0
-const TAB_ROW := 84.0
+## SC5g: the next-page index card taped to the book edge (names and rarity only), its tilt and tape.
+const CARD_POS := Vector2(1022, 206)
+const CARD_W := 224.0
+const CARD_HEAD := 78.0
+const CARD_CHIP := 36.0
+const CARD_ROW := 48.0
+const CARD_NAME_ROW := 28.0
+const CARD_RARITY_DY := 20.0
+const CARD_TILT := 2.0
+const CARD_TAPE := Vector2(72, 20)
+const CARD_TAPE_TILT := -5.0
+const CARD_SHADOW_PX := 4
+## SC5g: the controls bar (SKIP / REROLL / BACK) sits up under the stickers' rules, next to what it acts on.
+const UP_RULE_Y := 548.0
+const UP_CONTROLS_DY := 7.0
+## SC5g: the location strip behind the crumb.
+const CRUMB_PAD := 10.0
 ## The left page: the loot log's y, the deck pocket (and its tabs), the checklist top and its row step.
 const LOG_Y := 118.0
 const POCKET := Rect2(97, 190, 260, 160)
@@ -249,6 +264,52 @@ func select_move(m: String) -> bool:
 	return true
 
 
+## A press on a pick that is already selected takes it back (its THIS PAGE row unticks); any other press selects it.
+func toggle_move(m: String) -> bool:
+	if _flying:
+		return true
+	var kind_word: String = m.get_slice(":", 0)
+	var b: String = m.get_slice(":", 1) if m.contains(":") else ""
+	var held: String = ""
+	match kind_word:
+		"card": held = sel_card
+		"imp": held = sel_imp
+		"uniq": held = sel_uq
+	if held == "" or held != b or b == "skip":
+		return select_move(m)
+	match kind_word:
+		"card": sel_card = ""
+		"imp": sel_imp = ""
+		"uniq": sel_uq = ""
+	_rebuild()
+	return true
+
+
+## True when CONTINUE would flip to the next page (an implant or unique pick still ahead) instead of sending the picks.
+func continue_flips() -> bool:
+	if _confirm == null or _confirm.disabled or gs == null or gs.c.offer == null or kind() in [K_TERMINAL, K_LOST]:
+		return false
+	var pages: Array[StringName] = _pages_now(gs.c.offer)
+	var at: int = pages.find(_pix)
+	return at >= 0 and at + 1 < pages.size()
+
+
+## Turns to the next right page (what CONTINUE does while one is ahead); false when none is.
+func flip_next() -> bool:
+	if not continue_flips():
+		return false
+	var pages: Array[StringName] = _pages_now(gs.c.offer)
+	_pix = pages[pages.find(_pix) + 1]
+	_rebuild()
+	return true
+
+
+## The CONTINUE button and [SPACE]: flip to the page ahead, else send the picks.
+func _press_continue() -> void:
+	if not flip_next():
+		confirm()
+
+
 ## HOOK (art's AcidHalo.frame_on): the control the single halo frames now (the selected pick), null when none.
 func halo_target() -> Control:
 	for m in pending_moves():
@@ -402,7 +463,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	var k := e as InputEventKey
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_SPACE and is_visible_in_tree() and gs != null:
 		if _confirm != null and not _confirm.disabled:
-			confirm()
+			_press_continue()
 			accept_event()
 
 
@@ -573,12 +634,19 @@ func _build_crumb(k: StringName) -> void:
 		t += "  //  " + BWords.node_word(n.type) + "  " + (tr("LAYER %d OF %d") % [n.layer, s.depth])
 	elif n != null:
 		t += "  //  " + (tr("%s  LAYER %d OF %d") % [BWords.node_word(n.type), n.layer, s.depth])
-	var l := BRewardLook.text(t, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
+	var l := BRewardLook.text(t, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
 	l.name = "Crumb"
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	l.position = CRUMB.position
-	l.size = CRUMB.size
-	_page.add_child(l)
+	var strip := Panel.new()
+	strip.name = "CrumbStrip"
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.add_theme_stylebox_override("panel", BNotebookLook.tab_style())
+	var w: float = minf(CRUMB.size.x, l.get_minimum_size().x + CRUMB_PAD * 2.0)
+	strip.position = Vector2(CRUMB.end.x - w, CRUMB.position.y)
+	strip.size = Vector2(w, CRUMB.size.y)
+	_page.add_child(strip)
+	l.position = Vector2(CRUMB_PAD, (CRUMB.size.y - l.get_minimum_size().y) * 0.5)
+	l.size = Vector2(w - CRUMB_PAD * 2.0, l.get_minimum_size().y)
+	strip.add_child(l)
 
 
 ## The big plate button (CONTINUE / TAKE IT / GRID VIEW) with its [SPACE] key hint.
@@ -612,7 +680,7 @@ func _build_confirm(k: StringName) -> void:
 	var moves: PackedStringArray = pending_moves()
 	b.disabled = moves.is_empty()
 	b.set_meta("move", moves[0] if moves.size() == 1 else "confirm")
-	b.pressed.connect(confirm)
+	b.pressed.connect(_press_continue)
 	for m in moves:
 		buttons[m] = b
 	_page.add_child(b)
@@ -810,12 +878,13 @@ func _build_over_cap(y: float) -> float:
 		eq.position = Vector2(chips.size.x + UiTheme.SP_M, yy - 2.0)
 		p.add_child(eq)
 		yy += 30.0
-		var t: Label = BNotebookLook.label(tr("%d held segments over the raid-asset cap, max %d per fight.") % [over, gs.K.lv("creditsOverCap")],
+		var t: Label = BNotebookLook.label(tr("%d held segments over the raid-asset cap, max %d per fight. Your %d cr unbanked already includes the +%d.") % [over,
+			gs.K.lv("creditsOverCap"), gs.c.street.unb_credits, cred + fast],
 			BNotebookLook.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK, true)
 		t.position = Vector2(0, yy)
 		t.size = Vector2(BNotebookLook.LEFT_W, 0)
 		p.add_child(t)
-		yy += 32.0
+		yy += 44.0
 	if fast > 0:
 		var f: Label = BNotebookLook.label(tr("+%d cr   fast win") % fast, BNotebookLook.body(), UiTheme.font_px(UiTheme.BODY), Palette.INK)
 		f.position = Vector2(0, yy)
@@ -994,17 +1063,17 @@ func _page_head(pg: Control, title: String, sub: String, k: StringName, note: St
 
 
 ## The ruled controls bar at the page foot; returns the bar's x cursor start. `back` (a page id, or &"") adds BACK at the right.
-func _controls_bar(pg: Control, back: StringName) -> void:
+func _controls_bar(pg: Control, back: StringName, rule_y: float = BNotebookLook.CONTROLS_RULE_Y) -> void:
 	var rule := ColorRect.new()
 	rule.color = Color(Palette.INK, 0.8)
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rule.position = Vector2(BNotebookLook.MARGIN_X_RIGHT + 2.0, BNotebookLook.CONTROLS_RULE_Y)
+	rule.position = Vector2(BNotebookLook.MARGIN_X_RIGHT + 2.0, rule_y)
 	rule.size = Vector2(BNotebookLook.RIGHT_X + BNotebookLook.RIGHT_W - BNotebookLook.MARGIN_X_RIGHT, 2.0)
 	pg.add_child(rule)
 	if back != &"":
 		var bb: Button = BNotebookLook.plain_button("< " + _page_title(back), UiTheme.font_px(UiTheme.BODY), Palette.PAPER)
 		bb.name = "Back_page"
-		bb.position = Vector2(BNotebookLook.RIGHT_X + BNotebookLook.RIGHT_W - bb.size.x, BNotebookLook.CONTROLS_RULE_Y - bb.size.y - UiTheme.SP_XS)
+		bb.position = Vector2(BNotebookLook.RIGHT_X + BNotebookLook.RIGHT_W - bb.size.x, rule_y - bb.size.y - UiTheme.SP_XS)
 		var bk: StringName = back
 		bb.pressed.connect(func() -> void:
 			_pix = bk
@@ -1012,9 +1081,9 @@ func _controls_bar(pg: Control, back: StringName) -> void:
 		pg.add_child(bb)
 
 
-func _or_label(pg: Control) -> void:
+func _or_label(pg: Control, y: float = BNotebookLook.CONTROLS_Y) -> void:
 	var o: Label = BNotebookLook.small(tr("or"), UiTheme.font_px(UiTheme.BODY), Palette.INK)
-	o.position = Vector2(BNotebookLook.RIGHT_X, BNotebookLook.CONTROLS_Y + 6.0)
+	o.position = Vector2(BNotebookLook.RIGHT_X, y + 6.0)
 	pg.add_child(o)
 
 
@@ -1048,7 +1117,7 @@ func _build_reward(k: StringName) -> void:
 		_build_tab(pages[at + 1], o)
 
 
-## One program column: the sticker, then its #n / rarity, name and rules (numbers highlighted); Partners on hover only.
+## One program column: the sticker, then its #n / rarity, name and rules (numbers highlighted), the Partners line in small hand under them.
 func _program_col(pg: Control, key: String, idx: int, x: float, w: float, rarity_word: String) -> BRewardSticker:
 	var d: BCardData = gs.K.card(key)
 	var col := Control.new()
@@ -1078,15 +1147,11 @@ func _program_col(pg: Control, key: String, idx: int, x: float, w: float, rarity
 	rl.position = Vector2(UiTheme.SP_XS, STICKER_SIZE.y + UiTheme.SP_S + 44.0)
 	col.add_child(rl)
 	if partners != "":
-		var pl: Label = BNotebookLook.label(partners.to_lower(), BNotebookLook.print_hand(), UiTheme.font_px(UiTheme.CAPTION),
-			Palette.PAPER_INK_SOFT, true)
+		var pl: Label = BNotebookLook.label(partners.to_lower(), Palette.hand(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK, true)
 		pl.name = "Partners"
 		pl.position = Vector2(UiTheme.SP_XS, PARTNERS_Y)
 		pl.size = Vector2(w - UiTheme.SP_S, 0)
-		pl.visible = false
 		col.add_child(pl)
-		st.mouse_entered.connect(func() -> void: pl.visible = true)
-		st.mouse_exited.connect(func() -> void: pl.visible = false)
 	return st
 
 
@@ -1108,14 +1173,14 @@ func _build_cards_page(pg: Control, o: StreetOfferState, k: StringName) -> void:
 		var st: BRewardSticker = _program_col(pg, key, i, x, w, d.rarity if d != null else "common")
 		st.name = "Card_" + key
 		st.set_selected(sel_card == key)
-		st.pressed.connect(func() -> void: select_move("card:" + key))
+		st.pressed.connect(func() -> void: toggle_move("card:" + key))
 		items["card:" + key] = st
 		x += w
-	_controls_bar(pg, &"")
-	_or_label(pg)
+	_controls_bar(pg, &"", UP_RULE_Y)
+	_or_label(pg, UP_RULE_Y + UP_CONTROLS_DY)
 	var skip: Button = BNotebookLook.plain_button(tr("SKIP"), UiTheme.font_px(UiTheme.TITLE), Palette.PAPER, sel_card == "skip")
 	skip.name = "Skip_card"
-	skip.position = Vector2(BNotebookLook.RIGHT_X + 34.0, BNotebookLook.CONTROLS_Y)
+	skip.position = Vector2(BNotebookLook.RIGHT_X + 34.0, UP_RULE_Y + UP_CONTROLS_DY)
 	skip.pressed.connect(func() -> void: select_move("card:skip"))
 	pg.add_child(skip)
 	items["card:skip"] = skip
@@ -1127,7 +1192,7 @@ func _build_cards_page(pg: Control, o: StreetOfferState, k: StringName) -> void:
 		var rr: Button = BNotebookLook.plain_button(tr("REROLL  %d cr") % pr, UiTheme.font_px(UiTheme.TITLE), BHqLook.cyan().lerp(Palette.PAPER, 0.6))
 		rr.name = "Move_reroll"
 		rr.set_meta("move", "reroll")
-		rr.position = Vector2(after, BNotebookLook.CONTROLS_Y)
+		rr.position = Vector2(after, UP_RULE_Y + UP_CONTROLS_DY)
 		rr.disabled = why != ""
 		rr.tooltip_text = why
 		rr.pressed.connect(func() -> void: intent.emit("reroll"))
@@ -1136,7 +1201,7 @@ func _build_cards_page(pg: Control, o: StreetOfferState, k: StringName) -> void:
 		after += rr.size.x + UiTheme.SP_M
 	var have: Label = BNotebookLook.small(tr("you have %d cr") % gs.c.purse(), UiTheme.font_px(UiTheme.BODY), Palette.INK)
 	have.name = "YouHave"
-	have.position = Vector2(after, BNotebookLook.CONTROLS_Y + 6.0)
+	have.position = Vector2(after, UP_RULE_Y + UP_CONTROLS_DY + 6.0)
 	pg.add_child(have)
 
 
@@ -1198,15 +1263,15 @@ func _build_imps_page(pg: Control, o: StreetOfferState, k: StringName, back: Str
 		pg.add_child(col)
 		var chip: Button = _implant_chip(id, IMP_CHIP, sel_imp == id)
 		chip.position = Vector2((w - IMP_CHIP) * 0.5, 0)
-		chip.pressed.connect(func() -> void: select_move("imp:" + id))
+		chip.pressed.connect(func() -> void: toggle_move("imp:" + id))
 		col.add_child(chip)
 		items["imp:" + id] = chip
 		_implant_text(col, id, i, IMP_CHIP + UiTheme.SP_S, w, UiTheme.BODY)
-	_controls_bar(pg, back)
-	_or_label(pg)
+	_controls_bar(pg, back, UP_RULE_Y)
+	_or_label(pg, UP_RULE_Y + UP_CONTROLS_DY)
 	var skip: Button = BNotebookLook.plain_button(tr("SKIP IMPLANT"), UiTheme.font_px(UiTheme.TITLE), Palette.PAPER, sel_imp == "skip")
 	skip.name = "Skip_imp"
-	skip.position = Vector2(BNotebookLook.RIGHT_X + 34.0, BNotebookLook.CONTROLS_Y)
+	skip.position = Vector2(BNotebookLook.RIGHT_X + 34.0, UP_RULE_Y + UP_CONTROLS_DY)
 	skip.pressed.connect(func() -> void: select_move("imp:skip"))
 	pg.add_child(skip)
 	items["imp:skip"] = skip
@@ -1223,87 +1288,78 @@ func _build_uniq_page(pg: Control, o: StreetOfferState, k: StringName, back: Str
 		var st: BRewardSticker = _program_col(pg, key, i, x, w, tr("unique"))
 		st.name = "Unique_" + key
 		st.set_selected(sel_uq == key)
-		st.pressed.connect(func() -> void: select_move("uniq:" + key))
+		st.pressed.connect(func() -> void: toggle_move("uniq:" + key))
 		items["uniq:" + key] = st
 		x += w
-	_controls_bar(pg, back)
-	_or_label(pg)
+	_controls_bar(pg, back, UP_RULE_Y)
+	_or_label(pg, UP_RULE_Y + UP_CONTROLS_DY)
 	var skip: Button = BNotebookLook.plain_button(tr("SKIP"), UiTheme.font_px(UiTheme.TITLE), Palette.PAPER, sel_uq == "skip")
 	skip.name = "Skip_uniq"
-	skip.position = Vector2(BNotebookLook.RIGHT_X + 34.0, BNotebookLook.CONTROLS_Y)
+	skip.position = Vector2(BNotebookLook.RIGHT_X + 34.0, UP_RULE_Y + UP_CONTROLS_DY)
 	skip.pressed.connect(func() -> void: select_move("uniq:skip"))
 	pg.add_child(skip)
 	items["uniq:skip"] = skip
 
 
-## The fore-edge tab: "next page", the page's name, what is on it (both implants with rarity and a rule line each) and FLIP.
+## SC5g: the next page as a small index card taped to the book edge: "next page", the page's name and what is on it
+## (implants as chip + name + rarity, uniques as names). No rules and no skip here; CONTINUE flips to it.
 func _build_tab(next_id: StringName, o: StreetOfferState) -> void:
-	var tab := Panel.new()
-	tab.name = "FlipTab"
-	tab.position = BNotebookLook.TAB.position
-	tab.size = BNotebookLook.TAB.size
-	tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tab.add_theme_stylebox_override("panel", BNotebookLook.tab_style())
-	_right.add_child(tab)
-	var np: Label = BNotebookLook.small(tr("next page"), UiTheme.font_px(UiTheme.CAPTION))
-	np.position = Vector2(UiTheme.SP_M, UiTheme.SP_S)
-	tab.add_child(np)
-	var title: Label = BNotebookLook.word(_page_title(next_id), UiTheme.font_px(UiTheme.TITLE))
-	title.position = Vector2(UiTheme.SP_M, 24)
-	tab.add_child(title)
 	var n_rows: int = o.imps.size() if next_id == P_IMPS else (o.uq["opts"] as Array).size()
-	var sub: Label = BNotebookLook.small(tr("take 1 of %d") % n_rows if next_id == P_IMPS else tr("pick 1 of %d") % n_rows,
-		UiTheme.font_px(UiTheme.BODY), Palette.INK)
-	sub.position = Vector2(UiTheme.SP_M, 56)
-	tab.add_child(sub)
-	var y: float = 86.0
+	var row_h: float = CARD_ROW if next_id == P_IMPS else CARD_NAME_ROW
+	var card := Panel.new()
+	card.name = "FlipTab"
+	card.position = CARD_POS
+	card.size = Vector2(CARD_W, CARD_HEAD + n_rows * row_h + UiTheme.SP_M)
+	card.pivot_offset = Vector2(card.size.x * 0.5, 0.0)
+	card.rotation = deg_to_rad(CARD_TILT)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb: StyleBoxFlat = BRewardLook.box(Palette.PAPER, Color(Palette.INK, 0.35), 1.0, 2)
+	sb.shadow_color = BRewardLook.SHADOW
+	sb.shadow_size = CARD_SHADOW_PX
+	sb.shadow_offset = Vector2(3, 4)
+	card.add_theme_stylebox_override("panel", sb)
+	_right.add_child(card)
+	var np: Label = BNotebookLook.small(tr("next page"), UiTheme.font_px(UiTheme.CAPTION))
+	np.position = Vector2(UiTheme.SP_M, UiTheme.SP_M)
+	card.add_child(np)
+	var title: Label = BNotebookLook.word(_page_title(next_id), UiTheme.font_px(UiTheme.TITLE))
+	title.position = Vector2(UiTheme.SP_M, UiTheme.SP_M + UiTheme.SP_L)
+	card.add_child(title)
+	var y: float = CARD_HEAD
 	if next_id == P_IMPS:
 		for id in o.imps:
 			var d: BImplantData = gs.K.implants.get(id) as BImplantData
 			var rar: String = d.rarity if d != null else "common"
 			var chip := Control.new()
 			chip.position = Vector2(UiTheme.SP_M, y)
-			chip.size = Vector2(TAB_CHIP, TAB_CHIP)
+			chip.size = Vector2(CARD_CHIP, CARD_CHIP)
 			chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			chip.draw.connect(func() -> void:
 				var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
 				NotebookChip.paint(chip, Rect2(Vector2.ZERO, chip.size), letter, rar, false))
-			tab.add_child(chip)
+			card.add_child(chip)
 			var nm: Label = BNotebookLook.word(implant_name(id), UiTheme.font_px(UiTheme.BODY))
-			nm.position = Vector2(UiTheme.SP_M + TAB_CHIP + UiTheme.SP_S, y)
-			tab.add_child(nm)
+			nm.position = Vector2(UiTheme.SP_M + CARD_CHIP + UiTheme.SP_S, y)
+			card.add_child(nm)
 			var rw: Label = BNotebookLook.small(rar, UiTheme.font_px(UiTheme.CAPTION), BNotebookLook.rarity_ink(rar))
-			rw.position = Vector2(nm.position.x, y + 20.0)
-			tab.add_child(rw)
-			var rule: Label = BNotebookLook.label(TextDb.t(d, "text") if d != null else id, BNotebookLook.body(), UiTheme.font_px(UiTheme.CAPTION),
-				Palette.INK, true)
-			rule.position = Vector2(nm.position.x, y + 36.0)
-			rule.size = Vector2(tab.size.x - rule.position.x - UiTheme.SP_S, 0)
-			rule.max_lines_visible = 2
-			rule.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			tab.add_child(rule)
-			y += TAB_ROW
+			rw.position = Vector2(nm.position.x, y + CARD_RARITY_DY)
+			card.add_child(rw)
+			y += row_h
 	else:
 		for key in (o.uq["opts"] as Array):
 			var nm2: Label = BNotebookLook.word(_card_word(String(key)), UiTheme.font_px(UiTheme.BODY))
 			nm2.position = Vector2(UiTheme.SP_M, y)
-			tab.add_child(nm2)
-			y += 28.0
-		y += TAB_ROW * 0.5
-	var flip: Button = BNotebookLook.plain_button(tr("FLIP") + "  >", UiTheme.font_px(UiTheme.TITLE), Color(Palette.PAPER, 0.0))
-	flip.name = "Flip"
-	flip.position = Vector2(UiTheme.SP_M, y + UiTheme.SP_S)
-	var nxt: StringName = next_id
-	flip.pressed.connect(func() -> void:
-		_pix = nxt
-		_rebuild())
-	tab.add_child(flip)
-	if next_id == P_IMPS:
-		var sk: Button = BNotebookLook.plain_button(tr("SKIP IMPLANT"), UiTheme.font_px(UiTheme.BODY), Color(Palette.PAPER, 0.0), sel_imp == "skip")
-		sk.name = "Skip_imp_tab"
-		sk.position = Vector2(UiTheme.SP_M, flip.position.y + flip.size.y + UiTheme.SP_S)
-		sk.pressed.connect(func() -> void: select_move("imp:skip"))
-		tab.add_child(sk)
+			card.add_child(nm2)
+			y += row_h
+	var tape := ColorRect.new()
+	tape.name = "Tape"
+	tape.color = Palette.NOTE_TAPE
+	tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tape.size = CARD_TAPE
+	tape.pivot_offset = CARD_TAPE * 0.5
+	tape.position = Vector2((card.size.x - CARD_TAPE.x) * 0.5, -CARD_TAPE.y * 0.5)
+	tape.rotation = deg_to_rad(CARD_TAPE_TILT)
+	card.add_child(tape)
 
 
 # ---------------------------------------------------------------- TERMINAL

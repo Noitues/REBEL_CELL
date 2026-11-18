@@ -8,16 +8,16 @@ extends Control
 
 const NODE_NAME := "CorpCard"
 ## The card and its tab at the 1920 reference (px): paper, tab height, tilt and the row heights inside the paper.
-const PAPER_SIZE := Vector2(270, 125)
+const PAPER_SIZE := Vector2(290, 136)
 const TAB_SIZE := Vector2(72, 28)
 const TILT_DEG := 2.0
 const PAD := 14.0
 const SEAL_R := 17.0
 const HEAD_PX := 24
 const ROUND_PX := 26
-const UNIT_PX := 22
+const UNIT_PX := 30
 const STAMP_PX := 15
-const ICON_R := 11.0
+const ICON_R := 15.0
 
 var look: RaidLook = RaidLook.shared()
 ## The raid's corp id as the look's icon sets name it ("" = the look's default).

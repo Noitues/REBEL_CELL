@@ -136,16 +136,18 @@ func _build_tape(board: Rect2) -> float:
 		tape.draw_string(font, Vector2(x1 + UiTheme.SP_XS, tape.size.y * 0.5 + px * 0.36), num, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.INK))
 	add_child(tape)
 	var y: float = tape.position.y + TAPE_H + UiTheme.SP_XS
-	var heat := _chip(tr("HEAT %d") % int(data.get("heat", 0)), Palette.HEAT_FLAGGED, GLASS, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION))
+	var heat: Control = _stat_chip(tr("HEAT"), str(int(data.get("heat", 0))), data.get("heat_col", Palette.HEAT_FLAGGED), tr("Heat: the corp raids your sites as it climbs."))
 	heat.name = "HeatChip"
 	heat.position = Vector2(tape.position.x, y)
 	add_child(heat)
 	# SC5c: credits show once on the raid screen (the shelf's "N cr left" while planning, the strip after); the planning
-	# screen hides the strip, so this raid's CORE pool takes the chip's place.
+	# screen hides the strip, so this raid's CORE pool takes the chip's place. SC5f: both are styled chips (word + value), the
+	# HQ bar's family, not monospace debug text.
 	if String(data.get("step", "")) == BRaidView.STEP_PLAN and data.has("core"):
-		var core := _chip(tr("CORE %d / %d") % [int(data["core"]), int(data.get("core_max", 0))], HELD, GLASS, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION))
+		var core: Control = _stat_chip(tr("CORE"), "%d / %d" % [int(data["core"]), int(data.get("core_max", 0))], HELD,
+			tr("CORE %d / %d: this raid's pool, not HQ integrity") % [int(data["core"]), int(data.get("core_max", 0))])
 		core.name = "CoreChip"
-		core.position = Vector2(heat.position.x + heat.size.x + UiTheme.SP_XS, y)
+		core.position = Vector2(heat.position.x + heat.size.x + UiTheme.SP_S, y)
 		add_child(core)
 	return tape.position.x + TAPE_W
 
@@ -507,6 +509,32 @@ func _chip(word: String, ink: Color, fill: Color, font: Font, px: int, edge: Col
 	var l := BRewardLook.text(word, font, px, ink)
 	l.name = "Word"
 	p.add_child(l)
+	p.reset_size()
+	return p
+
+
+## SC5f: a stat chip of the HUD (HEAT, CORE): the word small in the glass's ink, the value large in `col`, on the banner's
+## glass with a `col` keyline (the HQ bar's family). Hover says what it is.
+func _stat_chip(word: String, value: String, col: Color, tip: String) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.mouse_filter = Control.MOUSE_FILTER_PASS
+	p.tooltip_text = tip
+	var sb: StyleBoxFlat = BRewardLook.box(GLASS, col, EDGE_PX, 4)
+	sb.content_margin_left = CHIP_PAD.x
+	sb.content_margin_right = CHIP_PAD.x
+	sb.content_margin_top = 1.0
+	sb.content_margin_bottom = 1.0
+	p.add_theme_stylebox_override("panel", sb)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", UiTheme.SP_S)
+	p.add_child(row)
+	var w := BRewardLook.text(word, Palette.display(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
+	w.name = "Word"
+	row.add_child(w)
+	var v := BRewardLook.text(value, Palette.display(), UiTheme.font_px(UiTheme.TITLE), col)
+	v.name = "Val"
+	row.add_child(v)
 	p.reset_size()
 	return p
 

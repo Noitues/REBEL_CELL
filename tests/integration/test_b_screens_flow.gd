@@ -56,6 +56,9 @@ func _through_view(m: String) -> Dictionary:
 			v = game.view
 		if v is BRewardScreen:
 			(v as BRewardScreen).select_move(m)  # SC3: the pick selects, CONTINUE / TAKE IT sends it
+			while (v as BRewardScreen).continue_flips():  # SC5g: CONTINUE flips to the page ahead; the last page sends
+				(v as BRewardScreen).flip_next()
+				v = game.view
 		var b: Button = _button_for(v, m)
 		if b != null and not b.disabled:
 			b.pressed.emit()
