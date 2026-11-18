@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="CityParcelsConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/city_parcels_config_data.gd" id="1_pg4p"]
+
+[resource]
+script = ExtResource("1_pg4p")

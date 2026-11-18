@@ -9,12 +9,17 @@ const SEEDS: Array[int] = [1, 2, 3]
 const STREET_DIGESTS: Dictionary = {1: "da4dc7532afa", 2: "11ccc70c0626", 3: "23c0b527ebf7"}
 
 var _cfg: CampaignConfigData
+var _shipped: CampaignConfigData
 var _data: Dictionary = {}
 var _plans: Dictionary = {}
 
 
 func before_all() -> void:
-	_cfg = load(CityPlan.FIXED_CONFIG_PATH)
+	_shipped = load(CityPlan.FIXED_CONFIG_PATH)
+	_cfg = _shipped.duplicate()
+	_cfg.pg_heights_from_field = false
+	_cfg.pg_streets_graph = false
+	_cfg.pg_parcels = false
 	for s in SEEDS:
 		_plans[s] = CityPlan.for_seed(s)
 		_data[s] = CityA2Builder.pg_streets(_plans[s], NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY)
@@ -150,7 +155,7 @@ func test_classes_and_right_of_way() -> void:
 
 
 func test_switch_off_is_pg0_and_on_is_the_derived_raster() -> void:
-	assert_false(_cfg.pg_streets_graph, "the shipped switch is off")
+	assert_true(_shipped.pg_streets_graph, "the shipped switch is on (PG4 lands 0 + 3 + 4 together); _cfg is the switches-off PG0 baseline")
 	for s in SEEDS:
 		assert_eq(_digest_lots(s, _cfg), _digest_lots(s, _cfg), "seed %d: switch off repeats" % s)
 	var on: CampaignConfigData = _cfg.duplicate()

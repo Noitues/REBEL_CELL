@@ -39,7 +39,7 @@ func test_one_metre_is_read_everywhere() -> void:
 	var d: CityDensityConfigData = load(CityDensityConfigData.CONFIG_PATH)
 	assert_eq(z.plan_k(), _scale.plan_scale, "PG2 distance rules read the plan scale")
 	assert_eq(d.bu_per_m(), _scale.bu_per_m(), "PG2 field heights turn into BU through the scale")
-	assert_false(_camp.pg_heights_from_field, "the density heights stay off")
+	assert_true(_camp.pg_heights_from_field, "the density heights are on (PG4 lands 0 + 3 + 4 together)")
 
 
 ## Heights are metres now; a tower is as many lots tall as it was (34 BU on a 6 BU lot).

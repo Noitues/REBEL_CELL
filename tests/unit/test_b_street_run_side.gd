@@ -10,7 +10,10 @@ const TIERS := 3
 ## sha256 of the run ids ("seed site run_id" per line, every site then the HQ, SEEDS above) of the RC4b pick at
 ## run_prefer_side = 0, measured on the base sha a4c93bdc4 before NS1 touched the pick. PG0 (one metre) moved the lot raster of a
 ## seed by about 0.3% of its cells, so the pin was re-taken on port-b/pg3-streets (switch pg_streets_graph off = PG0's city).
-const BASE_RUNS_SHA := "23503b4a84823575911102b162e8298aacba15687ce00e9a2eccaa605966d841"
+## PG4 (parcels on with streets + heights): the seating moved with the city (the frontage seats on S5 parcels), so the pin was re-taken; with the
+## three switches off (pg_heights_from_field, pg_streets_graph, pg_parcels) the old pin 23503b4a84823575911102b162e8298aacba15687ce00e9a2eccaa605966d841 holds
+## (verified 2026-11-18). The rules did not move: test_rules_only_hash_is_the_pre_pg4_one.
+const BASE_RUNS_SHA := "c66ead0082a11245b60366e396e0ff77ae233f60f3abadd671bd63509b1c9690"
 
 var ccfg: BCityConfigData = null
 var _states: Dictionary = {}
@@ -177,3 +180,41 @@ func _web_rules(st: StreetState) -> Array:
 	for n in st.nodes():
 		out.append([n.id, n.layer, n.idx, n.row, n.type, n.arch, n.tier, n.links, n.pv])
 	return out
+
+
+## PG4 (coordinator option a, 2026-11-18): the netrun street seats on the S5 frontage parcels of the street-graph blocks; only the seating
+## moves. The rules-only hash (per seed: the stations' key / column / row / kind / id and the site keys; per netrun: the web's nodes
+## (id, layer, idx, row, type, arch, tier, links, preview) and the node ids that hold a room) is the one measured with the parcel
+## switch off on the same stack (identical with the parcel switch off and with all three switches off, checked 2026-11-18) and unchanged by the seating.
+const RULES_SHA := "d7493c7ec00174a1ded723bed5b410347d8aca9b3bd3db73130427ed5cfd8cda"
+
+
+func _rules_lines() -> PackedStringArray:
+	var out := PackedStringArray()
+	for seed in SEEDS:
+		var c := _state(seed)
+		var m := _map(seed, 0)
+		var pl: Array = []
+		var pk: Array = m.places.keys()
+		pk.sort()
+		for k in pk:
+			var p: Dictionary = m.places[k]
+			pl.append([k, p.get("col"), p.get("row"), p.get("kind"), p.get("id")])
+		var sk: Array = m.site_keys.keys()
+		sk.sort()
+		var skv: Array = []
+		for k in sk:
+			skv.append([k, m.site_keys[k]])
+		out.append("%d places %s" % [seed, var_to_str([pl, skv]).sha256_text()])
+		for id in _ids(c):
+			var st := _street(c, id)
+			var rk: Array = m.rooms(id, st).keys()
+			rk.sort()
+			out.append("%d %s web %s rooms %s" % [seed, id, var_to_str(_web_rules(st)).sha256_text(), var_to_str(rk).sha256_text()])
+	return out
+
+
+func test_rules_only_hash_is_the_pre_pg4_one() -> void:
+	var sha: String = "\n".join(_rules_lines()).sha256_text()
+	gut.p("PG4 rules-only hash %s" % sha)
+	assert_eq(sha, RULES_SHA, "the stations, webs and room node sets are the same whatever seats the frontage")

@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _pg3_city_streets_config() + _sy5_fight_plans()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _pg3_city_streets_config() + _pg4_city_parcels_config() + _sy5_fight_plans()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -1990,12 +1990,12 @@ func _pg2_city_configs() -> int:
 	if z == null or d == null:
 		print("PG2 city configs: missing")
 		return 1
-	print("PG2 city configs (expect 0 0 2 3 15 0.12 0.4 false): ", z.validate().size(), " ", d.validate().size(), " ", z.precinct_blocks_min, " ",
+	print("PG2 city configs (expect 0 0 2 3 15 0.12 0.4 true): ", z.validate().size(), " ", d.validate().size(), " ", z.precinct_blocks_min, " ",
 		z.precinct_blocks_max, " ", (d.far_band[&"cbd"] as Vector2).y, " ", d.centre_k, " ", d.transit_k - 1.0,
 		" ", (load("res://content/config/campaign_config.tres") as CampaignConfigData).pg_heights_from_field)
 	if not z.validate().is_empty() or not d.validate().is_empty() or z.precinct_blocks_min != 2 or z.precinct_blocks_max != 3:
 		fails += 1
-	if (load("res://content/config/campaign_config.tres") as CampaignConfigData).pg_heights_from_field:
+	if not (load("res://content/config/campaign_config.tres") as CampaignConfigData).pg_heights_from_field:
 		fails += 1
 	var bz := CityZonesConfigData.new()
 	bz.use_mix = {}
@@ -2174,6 +2174,30 @@ func _sy5_fight_plans() -> int:
 	return fails
 
 
+## PG4: the parcel and building configs (CityParcelsConfigData, CityBuildingsConfigData): the shipped values load and validate, a bad one is
+## refused, and the parcel switch ships on with the street and height switches (the stack lands together).
+func _pg4_city_parcels_config() -> int:
+	var fails := 0
+	var p: CityParcelsConfigData = load(CityParcelsConfigData.CONFIG_PATH)
+	var b: CityBuildingsConfigData = load(CityBuildingsConfigData.CONFIG_PATH)
+	if p == null or b == null:
+		print("PG4 city parcels: missing")
+		return 1
+	var on: bool = (load("res://content/config/campaign_config.tres") as CampaignConfigData).pg_parcels
+	print("PG4 city parcels (expect 0 0 3 60 true): ", p.validate().size(), " ", b.validate().size(), " ", p.assembly_merge.y, " ", p.max_parcels_per_block, " ", on)
+	if not p.validate().is_empty() or not b.validate().is_empty() or not on:
+		fails += 1
+	var bp := CityParcelsConfigData.new()
+	bp.absorb_share = 1.5
+	if bp.validate().is_empty():
+		fails += 1
+	var bb := CityBuildingsConfigData.new()
+	bb.warehouse_h_m = bb.shed_h_m
+	if bb.validate().is_empty():
+		fails += 1
+	return fails
+
+
 ## PG3: the street graph / blocks config (CityStreetsConfigData): the shipped values load and validate, a bad one is refused, and the
 ## graph switch ships off.
 func _pg3_city_streets_config() -> int:
@@ -2183,8 +2207,8 @@ func _pg3_city_streets_config() -> int:
 		print("PG3 city streets: missing")
 		return 1
 	var on: bool = (load("res://content/config/campaign_config.tres") as CampaignConfigData).pg_streets_graph
-	print("PG3 city streets (expect 0 0.12 0.25 false): ", c.validate().size(), " ", c.local_slope_max, " ", c.open_slope, " ", on)
-	if not c.validate().is_empty() or on:
+	print("PG3 city streets (expect 0 0.12 0.25 true): ", c.validate().size(), " ", c.local_slope_max, " ", c.open_slope, " ", on)
+	if not c.validate().is_empty() or not on:
 		fails += 1
 	var b := CityStreetsConfigData.new()
 	if b.validate().is_empty():

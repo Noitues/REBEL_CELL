@@ -145,6 +145,8 @@ static func lots_for(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, cell
 		key += "|pg_field"
 	if cfg.pg_streets_graph:
 		key += "|pg_streets"
+	if cfg.pg_parcels:
+		key += "|pg_parcels"
 	_mutex.lock()
 	var out: Dictionary = _lots.get(key, {})
 	if out.is_empty():
@@ -708,10 +710,15 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 	var pg_field: CityDensityField = null
 	if cfg.pg_heights_from_field:
 		pg_field = pg_data(plan, hq_lots, cell_id).get("density")
+	# PG4: with the parcel switch the lots of the blocks take S4 / S5 buildings after this loop; the loop keeps only the lots that stay a
+	# whole-lot building: a Site's lot (its parcel is fixed) and the Solace district (re-laid by CitySolaceDistrict).
+	var use_parcels := cfg.pg_parcels and pg_cs != null and pg_field != null
 	for k in n:
 		if kind[k] != K_GROUND or owner[k] >= 0:
 			continue
 		var l := Vector2i(R.position.x + k % w, R.position.y + k / w)
+		if use_parcels and not plan.a2_sites.has(l) and ras.territory(l.x, l.y) != CitySolaceDistrict.TERR:
+			continue
 		var cell := Rect2i(l, Vector2i.ONE)
 		var fm := false
 		if cfg.city_a2_frontage_merge and not plan.a2_sites.has(l):
@@ -773,15 +780,156 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 				hmul = 1.0  # Solace sits in its lawn: its blocks scale the plain A2 range (city_sol_height_k), not the park step-down
 		cells.append({"cell": cell, "extrusions": _extrusions(ras, cfg, cell, cell_id, hq_centres, px_per_bu, rng, plan.terrain, plan.a2_sites,
 			on_street, near_hq, false, hmul, plan.city_seed & 0xffff, _corridor_low_k(cfg, corr_all, cell), pg_field)})
-	var res := {"rect": R, "kind": kind, "streets": streets, "plazas": plazas, "cells": cells, "front": front, "sites": plan.a2_sites,
+	var alias := {}
+	if use_parcels:
+		alias = _parcel_cells(plan, cfg, hq_lots, cell_id, px_per_bu, pg_cs, pg_field, kind, front, cells)
+	var res := {"frontage_alias": alias,"rect": R, "kind": kind, "streets": streets, "plazas": plazas, "cells": cells, "front": front, "sites": plan.a2_sites,
 		"flagged": flagged, "street_info": street_info, "corridor_kept": kept}
 	# Solace district layout (A-069 / A-070): the Solace territory re-laid after every other lot (and every draw) is final.
 	# P1 rule 7: steer the low-rise share first, on the cells outside Solace (the lawn district has its own heights, and nothing outside it
 	# may depend on whether its layout pass runs).
-	if cfg.city_a2_low_target.y > 0.0:
+	if cfg.city_a2_low_target.y > 0.0 and not use_parcels:
 		_steer_low_rise(res, plan, cfg, hq_centres)
 	CitySolaceDistrict.apply(res, plan, cfg, hq_lots, cell_id, px_per_bu)
 	return res
+
+
+static var _pg_build: Dictionary = {}
+
+
+## PG4 (procgen S4 + S5): the parcels and buildings of `plan` ({"parcels": CityParcels, "buildings": CityBuildings}) made by the last
+## `lots_for` of the seed with the parcel switch on (the raster's open ground decides which lots take parcels), or {} when none.
+static func pg_buildings(plan: CityPlan) -> Dictionary:
+	_mutex.lock()
+	var out: Dictionary = _pg_build.get("%d|%s" % [plan.city_seed, plan.rect], {})
+	_mutex.unlock()
+	return out
+
+
+## PG4: the S4 parcels and S5 buildings of every block lot still K_GROUND in `kind`; each building joins the lot record of its home lot
+## (`cells` / `front`, one record per lot with its prisms as extrusions: one per massing part), and the lot becomes K_BUILDING.
+static func _parcel_cells(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, cell_id: StringName, px_per_bu: float, cs: CityStreets,
+		field: CityDensityField, kind: PackedByteArray, front: Dictionary, cells: Array) -> Dictionary:
+	var R := plan.rect
+	var w := R.size.x
+	var zones := cs.zones
+	var keep := PackedByteArray()
+	keep.resize(zones.land_use.size())
+	for k in keep.size():
+		var c := zones.cell_at(k)
+		var kk := (c.y - R.position.y) * w + (c.x - R.position.x)
+		keep[k] = 1 if kind[kk] == K_GROUND else 0
+	var pc := CityParcels.make(cs.blocks, zones, load(CityParcelsConfigData.CONFIG_PATH) as CityParcelsConfigData, plan.city_seed, cs.mpc, keep,
+		plan.a2_sites)
+	var bl := CityBuildings.make(pc, cs.blocks, cs.graph, zones, field, load(CityBuildingsConfigData.CONFIG_PATH) as CityBuildingsConfigData,
+		plan.city_seed, cell_id)
+	_mutex.lock()
+	_pg_build["%d|%s" % [plan.city_seed, plan.rect]] = {"parcels": pc, "buildings": bl}
+	_mutex.unlock()
+	var kb := field.cfg.bu_per_m() * px_per_bu
+	var rec_of := {}
+	for i in bl.count():
+		if bl.type[i] == CityBuildings.NONE:
+			continue
+		var hk: int = pc.home[i]
+		var cell := zones.cell_at(hk)
+		var kk := (cell.y - R.position.y) * w + (cell.x - R.position.x)
+		var ci: int = rec_of.get(hk, -1)
+		if ci < 0:
+			ci = cells.size()
+			rec_of[hk] = ci
+			cells.append({"cell": Rect2i(cell, Vector2i.ONE), "extrusions": []})
+			front[kk] = ci
+			kind[kk] = K_BUILDING
+		var terr: StringName = bl.corp[i]
+		var ink := _parcel_ink(cfg, bl.lit_seed[i], terr, cell_id)
+		var part_n := 0
+		for part: Dictionary in bl.parts[i]:
+			var base := PackedVector2Array()
+			for p: Vector2 in part["poly"]:
+				base.append(p / cs.mpc)
+			(cells[ci]["extrusions"] as Array).append({"base": base, "z0": float(part["y0"]) * kb, "h": float(part["h"]) * kb, "taper": 1.0,
+				"ink": ink, "terr": terr, "key": bl.lit_seed[i] + part_n, "cell": Rect2i(cell, Vector2i.ONE)})
+			part_n += 1
+	return _frontage_alias(plan, cs, bl, load(CityParcelsConfigData.CONFIG_PATH) as CityParcelsConfigData, kind)
+
+
+## PG4 (coordinator option a): the netrun street run seats its frontage on the frontage PARCELS of the blocks. A street lot's side
+## neighbor that holds no building record (the road area of the street graph: it is no block lot) takes the building whose footprint lies
+## nearest its center, within `frontage_reach_m`: lot -> that building's home lot (nearest first; ties: the lower building index).
+static func _frontage_alias(plan: CityPlan, cs: CityStreets, bl: CityBuildings, pcfg: CityParcelsConfigData, kind: PackedByteArray) -> Dictionary:
+	var R := plan.rect
+	var w := R.size.x
+	var mpc := cs.mpc
+	var by_cell := {}  # lot -> building indices whose home lot it is
+	var home_of := PackedVector2Array()
+	for i in bl.count():
+		var hc := Vector2i(-99999, -99999)
+		if bl.type[i] != CityBuildings.NONE:
+			hc = cs.zones.cell_at(bl.parcels.home[i])
+			if not by_cell.has(hc):
+				by_cell[hc] = []
+			(by_cell[hc] as Array).append(i)
+		home_of.append(Vector2(hc))
+	var reach_lots: int = ceili(pcfg.frontage_reach_m / mpc) + 1
+	var out := {}
+	var used := {}  # building records (home lots) already seating a lot
+	var rec_h := {}  # home lot -> its tallest building (m)
+	for i in bl.count():
+		if bl.type[i] != CityBuildings.NONE:
+			var hl := Vector2i(home_of[i])
+			rec_h[hl] = maxf(float(rec_h.get(hl, 0.0)), bl.h_m[i])
+	var min_h: float = BCityConfigData.shipped().room_min_bu * CityView3D.CONFIG.fr_m_per_bu
+	for k in kind.size():
+		if kind[k] != K_STREET:
+			continue
+		var s := Vector2i(R.position.x + k % w, R.position.y + k / w)
+		for d: Vector2i in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+			var f := s + d
+			if not R.has_point(f) or out.has(f) or kind[(f.y - R.position.y) * w + (f.x - R.position.x)] != K_GROUND:
+				continue
+			var c := (Vector2(f) + Vector2(0.5, 0.5)) * mpc
+			# candidates by class: a record tall enough to be a drawn building (BCityMap.drawn_building: room_min_bu) not yet seating a lot, then
+			# any such record, then a free low one, then any (one room per storey per record); within a class the nearest footprint, then the
+			# lower building index
+			var best := -1
+			var best_cls := 99
+			var best_d: float = pcfg.frontage_reach_m
+			for dy in range(-reach_lots, reach_lots + 1):
+				for dx in range(-reach_lots, reach_lots + 1):
+					for i: int in by_cell.get(f + Vector2i(dx, dy), []):
+						var dist := _dist_to_poly(c, bl.footprint[i])
+						if dist > pcfg.frontage_reach_m:
+							continue
+						var hc := Vector2i(home_of[i])
+						var cls: int = (0 if float(rec_h.get(hc, 0.0)) >= min_h else 2) + (1 if used.has(hc) else 0)
+						if cls < best_cls or (cls == best_cls and (dist < best_d or (dist == best_d and i < best))):
+							best_cls = cls
+							best_d = dist
+							best = i
+			if best >= 0:
+				out[f] = Vector2i(home_of[best])
+				used[Vector2i(home_of[best])] = true
+	return out
+
+
+## The distance of point `p` to the polygon `poly` (0 inside), metres.
+static func _dist_to_poly(p: Vector2, poly: PackedVector2Array) -> float:
+	if Geometry2D.is_point_in_polygon(p, poly):
+		return 0.0
+	var best := INF
+	for j in poly.size():
+		var q: Vector2 = Geometry2D.get_closest_point_to_segment(p, poly[j], poly[(j + 1) % poly.size()])
+		best = minf(best, p.distance_to(q))
+	return best
+
+
+## PG4: the ink of a parcel building (a corp's colour on its share of its territory's buildings, else a neon ink), from its seed.
+static func _parcel_ink(cfg: CampaignConfigData, seed_i: int, terr: StringName, cell_id: StringName) -> Color:
+	var u := float(seed_i & 0xffff) / 65536.0
+	if terr != &"" and terr != cell_id and u < cfg.city_a2_corp_ink_share:
+		return Palette.corp_color(terr)
+	return NeonCity.INKS[(seed_i >> 16) % NeonCity.INKS.size()]
 
 
 ## CITY-A2 r2 (art-pass zoning_a2.py): lot `l` stays open land: its ground is over `city_a2_max_build_h` or steeper than

@@ -30,6 +30,10 @@ const CITY_DENSITY_STREAM: StringName = &"city_density"
 ## PG3 (procgen S2): the street graph / blocks draws (per-neighbourhood bearing and phase, per-block lane and alley draws):
 ## ArtSeed.derive(city_seed, <name>, [keys]); never advances another stream.
 const CITY_STREETS_STREAM: StringName = &"city_streets"
+## PG4 (procgen S4 / S5): the parcel frontage / assembly draws (per block) and the building height / type draws (per parcel):
+## ArtSeed.derive(city_seed, <name>, [block id, parcel id]); never advances another stream.
+const CITY_PARCELS_STREAM: StringName = &"city_parcels"
+const CITY_BUILDINGS_STREAM: StringName = &"city_buildings"
 ## PG8a (procgen S8, Underground): the underground planner's per-edge draws (ground band jitter, a basement's extra level):
 ## ArtSeed.derive(city_seed, <name>, [edge key, ...]) per edge; never advances another stream.
 const CITY_UNDERGROUND_STREAM: StringName = &"city_underground"

@@ -63,13 +63,20 @@ static func city(city_seed: int) -> Dictionary:
 		var b: Array = base.get(r[0], [-1, plan.cell_ground(r[0])])
 		prism_key.append(int(b[0]))
 		base_y.append(float(b[1]))
+	# PG4: the deepest S5 basement of each building cell (empty when the parcel stack is off: the underground planner guesses).
+	var cell_basements := PackedInt32Array()
+	var made: Dictionary = CityA2Builder.pg_buildings(plan)
+	if not made.is_empty():
+		var by_lot: Dictionary = (made["buildings"] as CityBuildings).basements_by_lot()
+		for c in cells:
+			cell_basements.append(int(by_lot.get(c.position, -1)))
 	var hqs: Dictionary = {}
 	var rects: Dictionary = plan.hq_rects(NeonCity.HQ_LOTS)
 	for id in rects:
 		hqs[String(id)] = rects[id]
-	var out: Dictionary = {"seed": city_seed, "rect": lots["rect"], "street": street, "cells": cells, "tops": tops, "hqs": hqs, "open": open,
+	var out: Dictionary = {"frontage_alias": lots.get("frontage_alias", {}), "seed": city_seed, "rect": lots["rect"], "street": street, "cells": cells, "tops": tops, "hqs": hqs, "open": open,
 		"lot_bu": CityView3D.CONFIG.lot_bu, "open_kind": open_kind, "ground": ground, "cell_ground": cell_ground,
-		"prism_key": prism_key, "base_y": base_y, "m_per_bu": CityView3D.CONFIG.fr_m_per_bu, "metro": ug["metro"], "tunnel": ug["tunnel"]}
+		"prism_key": prism_key, "base_y": base_y, "cell_basements": cell_basements, "m_per_bu": CityView3D.CONFIG.fr_m_per_bu, "metro": ug["metro"], "tunnel": ug["tunnel"]}
 	_cache[city_seed] = out
 	return out
 

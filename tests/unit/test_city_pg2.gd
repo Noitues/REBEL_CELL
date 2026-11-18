@@ -12,11 +12,16 @@ const ZONE_DIGESTS: Dictionary = {1: "55cd78d22458", 2: "fee00cb6c472", 3: "f425
 const DENSITY_DIGESTS: Dictionary = {1: "8a7055cb51df", 2: "fac9c9ab5cbd", 3: "2e5518e72ceb"}
 
 var _cfg: CampaignConfigData
+var _shipped: CampaignConfigData
 var _data: Dictionary = {}
 
 
 func before_all() -> void:
-	_cfg = load(CityPlan.FIXED_CONFIG_PATH)
+	_shipped = load(CityPlan.FIXED_CONFIG_PATH)
+	_cfg = _shipped.duplicate()
+	_cfg.pg_heights_from_field = false
+	_cfg.pg_streets_graph = false
+	_cfg.pg_parcels = false
 	for s in SEEDS:
 		_data[s] = CityA2Builder.pg_data(CityPlan.for_seed(s), NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY)
 
@@ -203,7 +208,7 @@ func _digest_today(s: int, cfg: CampaignConfigData) -> String:
 
 
 func test_switch_off_is_todays_city_and_on_moves_heights() -> void:
-	assert_false(_cfg.pg_heights_from_field, "the shipped switch is off")
+	assert_true(_shipped.pg_heights_from_field, "the shipped switch is on (PG4 lands 0 + 3 + 4 together); _cfg is the switches-off PG0 baseline")
 	for s in SEEDS:
 		assert_eq(_digest_today(s, _cfg), TODAY_GOLDEN[s], "seed %d: switch off = today's city bit for bit" % s)
 	var on: CampaignConfigData = _cfg.duplicate()
