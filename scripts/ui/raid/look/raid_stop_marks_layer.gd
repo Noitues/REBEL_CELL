@@ -333,6 +333,11 @@ func label_centres() -> Array[Vector2]:
 	for w in pencil_words():
 		var ws: Vector2 = PencilSet.word_size(String(w["text"]), look.map_pencil_px)
 		taken.append(Rect2(Vector2(w["c"]) - ws * 0.5, ws))
+	# critic r3: the stop fought's slot diamonds and the ring grown round them are kept clear (its chip goes beside or
+	# above the ring)
+	var ring_box: Rect2 = _cur_ring_box()
+	if ring_box.has_area():
+		taken.append(ring_box)
 	for s in stops:
 		var sz: Vector2 = label_size(s)
 		var base: Vector2 = label_centre(s, sz)
@@ -340,6 +345,10 @@ func label_centres() -> Array[Vector2]:
 		if bool(s["on"]):
 			var at: Vector2 = s["anchor"]
 			var cands: Array[Vector2] = [base]
+			if ring_box.has_area() and String(s["state"]) == RaidStopMarks.CUR:
+				cands.append(Vector2(ring_box.end.x + look.stop_chip_gap + sz.x * 0.5, ring_box.get_center().y))
+				cands.append(Vector2(ring_box.get_center().x, ring_box.position.y - look.stop_chip_gap - sz.y * 0.5))
+				cands.append(Vector2(ring_box.position.x - look.stop_chip_gap - sz.x * 0.5, ring_box.get_center().y))
 			for k in range(1, look.stop_chip_nudge_steps + 1):
 				var dx: float = (sz.x + look.stop_chip_gap) * 0.5 * float(k)
 				cands.append(base + Vector2(dx, 0.0))
@@ -358,6 +367,21 @@ func label_centres() -> Array[Vector2]:
 		taken.append(Rect2(pick - sz * 0.5, sz).grow(look.stop_chip_gap * 0.5))
 		out.append(pick)
 	return out
+
+
+## Critic r3: the box of the stop fought's pencil ring when it is grown round its slot diamonds (`ring_clear`), its wax
+## and shadow included; no area otherwise.
+func _cur_ring_box() -> Rect2:
+	if not ring_clear.has_area():
+		return Rect2()
+	for s in stops:
+		if String(s["state"]) != RaidStopMarks.CUR:
+			continue
+		for rg in pencil_rings():
+			if String(rg["key"]) == "ring_%s" % String(s["id"]):
+				var r: Vector2 = rg["radii"]
+				return Rect2(Vector2(rg["c"]) - r, r * 2.0).grow(GreasePencilMark.stroke_width(bool(rg["hero"])) * 0.5 + look.pencil_ring_halo_px)
+	return Rect2()
 
 
 static func _hits(r: Rect2, taken: Array[Rect2]) -> bool:
