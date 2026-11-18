@@ -45,6 +45,7 @@ run_end_across = true
 run_end_hq_lots = 10
 run_end_across_lots = 3
 run_end_extend_lots = 0
+run_prefer_side = -1
 site_on_straight_run = true
 site_run_layers = 8
 tall_rooms = true
