@@ -8,8 +8,9 @@ extends GutTest
 const SEEDS: Array[int] = [1, 2, 3, 5, 8, 11]
 const TIERS := 3
 ## sha256 of the run ids ("seed site run_id" per line, every site then the HQ, SEEDS above) of the RC4b pick at
-## run_prefer_side = 0, measured on the base sha a4c93bdc4 before NS1 touched the pick.
-const BASE_RUNS_SHA := "5af38bb3446fd0b8b50805aa029a6fd1e3eae48cc6542f1db69f7e146a33b808"
+## run_prefer_side = 0, measured on the base sha a4c93bdc4 before NS1 touched the pick. PG0 (one metre) moved the lot raster of a
+## seed by about 0.3% of its cells, so the pin was re-taken on port-b/pg3-streets (switch pg_streets_graph off = PG0's city).
+const BASE_RUNS_SHA := "23503b4a84823575911102b162e8298aacba15687ce00e9a2eccaa605966d841"
 
 var ccfg: BCityConfigData = null
 var _states: Dictionary = {}

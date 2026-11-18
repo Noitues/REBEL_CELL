@@ -320,7 +320,7 @@
   ],
   "SHIELD": [
    "shield",
-   "A segment next to a FIREWALL of its own side takes 1 less from every single-target hit (not from virus, PAYLOAD or area damage: OVERLOAD, DETONATE, SALVO, TIME BOMB; lever shieldAoe)."
+   "A segment next to a FIREWALL of its own side takes 1 less from every single-target hit (not from virus, RUPTURE or area damage: OVERLOAD, DETONATE, SALVO, TIME BOMB; lever shieldAoe)."
   ],
   "TAKE": [
    "take over",

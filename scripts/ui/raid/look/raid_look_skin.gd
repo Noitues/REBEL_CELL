@@ -294,9 +294,23 @@ func layout_stops() -> void:
 	# critic r4 (judge raid_ig3 fix 3, B5): the plan step names its stops and lays the round's lane counts at the board
 	stop_layer.name_stops = sp == BRaidView.STEP_PLAN
 	stop_layer.lanes = _lane_chips() if sp == BRaidView.STEP_PLAN else ([] as Array[Dictionary])
+	# RS1b pass 7 (raid_ig10): the corp routes' entry badges, for the stop layer to draw outside the ring
+	stop_layer.entries = _entries()
+	stop_layer.drag_on = view.held != ""
+	stop_layer.hq_anchor = Vector2.INF
+	if view.board != null and view.board.hq_stop() and view.board.rs != null and view.board.rs.grid.hq >= 0 \
+			and view.board.rs.grid.hq < view.board.centers.size():
+		stop_layer.hq_anchor = stop_layer.get_global_transform().affine_inverse() \
+			* (view.board.get_global_transform() * view.board.centers[view.board.rs.grid.hq])
 	# RS1b pass 5 (raid_ig8: one clean route, no loops, round the board): on a compact plan the legs keep outside the
 	# stop fought's ring
 	stop_layer.clean_legs()
+	view.board.entry_badges_on = not stop_layer.compact_plan()
+	# RS1b pass 7 (raid_ig10: "the red ring and the cells are the first read"): the corp's intel panels dimmed
+	var dim: Color = Palette.NO_TINT.darkened(look.intel_dim) if stop_layer.compact_plan() else Palette.NO_TINT
+	for n in [view.order, view.corp_card]:
+		if n != null and is_instance_valid(n) and n is CanvasItem:
+			(n as CanvasItem).modulate = dim
 	# critic r2 raid (B5) / r5 (RR1 / RR2): the later stops' lots with their exact slots, faint (never lit, never counted):
 	# the sockets of the crew stationed there now (BCampaignRaid.stop_sockets), cells of the stop's fixed grid
 	# (stop_grid) laid round the stop's lot as the board lays the current one; nobody stationed: no squares
@@ -339,6 +353,20 @@ func layout_stops() -> void:
 ## Critic r4 (B5's lane intel): per lane with units in the round the HUD shows (the corp card's round, else the
 ## order's), the lane's entry cell on the board (stop layer px), the way out from the board's centre, its letter and
 ## the intel's per-kind counts (BRaidWorkOrder rows, kinds in id order). Lane L enters by the grid's path L - 1.
+## RS1b pass 7: each corp route's entry on the board (layer px) with its letter: [{at, letter}].
+func _entries() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var b: BRaidBoard = view.board
+	if b == null or b.rs == null or b.centers.is_empty():
+		return out
+	var to_layer: Transform2D = stop_layer.get_global_transform().affine_inverse() * b.get_global_transform()
+	for pth in b.rs.grid.paths:
+		if pth.cells.is_empty() or int(pth.cells[0]) >= b.centers.size():
+			continue
+		out.append({"at": to_layer * b.centers[pth.cells[0]], "letter": char(65 + pth.id)})
+	return out
+
+
 func _lane_chips() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var b: BRaidBoard = view.board
@@ -679,9 +707,13 @@ func _edge_ends(seam: CityStopSeam, st: Array[Dictionary], cells: Array, br: Rec
 	for kind in ["corp", "home"]:
 		var i: int = 0 if kind == "corp" else st.size() - 1
 		var cell: Rect2i = cells[i]
-		if not cell.has_area() or not bool(st[i]["on"]):
+		if not cell.has_area():
 			continue
 		var p0: Vector2 = seam.stop_pos(cell)
+		# RS1b pass 6: at the plan's closer zoom an end stop may be off the window: its path starts at its edge pin
+		if not bool(st[i]["on"]) or not inner.has_point(p0):
+			p0 = Vector2(clampf(Vector2(st[i]["anchor"]).x, inner.position.x + 1.0, inner.end.x - 1.0),
+				clampf(Vector2(st[i]["anchor"]).y, inner.position.y + 1.0, inner.end.y - 1.0))
 		var lot: Vector2 = Vector2(cell.position) + Vector2(cell.size) * 0.5
 		var dir: Vector2 = ends[kind]["dir"]
 		var q: PackedVector2Array = seam.route(PackedVector2Array([lot, lot + dir * look.edge_end_probe_lots]))
@@ -835,6 +867,31 @@ func _lay_roster() -> void:
 		pen.word("salvage", sw, _at(crew_look, crew_look.salvage_word_at()), look.salvage_px, GreasePencilMark.Ink.PLAN)
 
 
+## RS1b pass 10: polyline `pts` cut at screen height `y` into [far runs (above y), near runs (at or below y)], each
+## run an unbroken stretch (the cut point shared by both sides). Pure.
+static func split_by_y(pts: PackedVector2Array, y: float) -> Array:
+	var far: Array[PackedVector2Array] = []
+	var near: Array[PackedVector2Array] = []
+	if pts.size() < 2:
+		return [far, near]
+	var run := PackedVector2Array([pts[0]])
+	var up: bool = pts[0].y < y
+	for i in range(1, pts.size()):
+		var q: Vector2 = pts[i]
+		var q_up: bool = q.y < y
+		if q_up != up:
+			var p: Vector2 = pts[i - 1]
+			var t: float = (y - p.y) / (q.y - p.y) if absf(q.y - p.y) > 0.0001 else 0.0
+			var m: Vector2 = p.lerp(q, t)
+			run.append(m)
+			(far if up else near).append(run)
+			run = PackedVector2Array([m])
+			up = q_up
+		run.append(q)
+	(far if up else near).append(run)
+	return [far, near]
+
+
 ## The pencil on the raid city (A-159 a): each falls-back arrow (our plan ink: the crew's own move) and the notes
 ## beside it and beside each lost site ("retake: tier easier", the Cell's plan for the next raid).
 func _lay_stops() -> void:
@@ -844,6 +901,17 @@ func _lay_stops() -> void:
 		for q: Vector2 in rg["pts"]:
 			loop.append(_at(stop_layer, q))
 		var strokes: Array[PackedVector2Array] = [loop]
+		# RS1b pass 10 (judge raid_ig13: "draw the ring as a ground decal, or mask it where it passes behind buildings"):
+		# the stop fought's ring on the ground: its far half (above its centre on screen, behind the blocks) is a thinner,
+		# fainter wax so it reads as passing behind them; the near half keeps its width
+		if bool(rg["cur"]) and look.ring_back_w_k < 1.0:
+			var cy: float = _at(stop_layer, Vector2(rg["c"])).y
+			var parts: Array = RaidLookSkin.split_by_y(loop, cy)
+			pen.stroke(String(rg["key"]), parts[1], int(rg["ink"]) as GreasePencilMark.Ink, PencilSet.AUTO, 0.0, false,
+				RaidStopMarksLayer.RING_SEED, bool(rg["hero"]), float(rg.get("w_k", 1.0)))
+			pen.stroke(String(rg["key"]) + "_far", parts[0], int(rg["ink"]) as GreasePencilMark.Ink, PencilSet.AUTO, 0.0, false,
+				RaidStopMarksLayer.RING_SEED + 1, false, float(rg.get("w_k", 1.0)) * look.ring_back_w_k)
+			continue
 		pen.stroke(String(rg["key"]), strokes, int(rg["ink"]) as GreasePencilMark.Ink, PencilSet.AUTO, 0.0, false,
 			RaidStopMarksLayer.RING_SEED, bool(rg["hero"]), float(rg.get("w_k", 1.0)))
 	for i in stop_layer.falls.size():

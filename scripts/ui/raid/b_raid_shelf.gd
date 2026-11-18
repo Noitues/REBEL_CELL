@@ -2,7 +2,7 @@ class_name BRaidShelf
 extends PanelContainer
 ## SC5c: the raid's one bottom shelf (designer B5 hybrid, bottom left): a sticker sheet with a dark header strip (NOT PLACED +
 ## ITEMS n; FIELD SUPPLY / RESUPPLY with its note and the OFFERS / UPGRADES tabs; REROLL n cr; RAID BUDGET n) over two sections: the NOT PLACED tray (the pieces
-## off the map, the held one as the empty IN HAND cut-out) and the round's offers as pictogram tiles (short name, "N cr").
+## off the map, the held one as the IN HAND cut-out with its glyph dimmed) and the round's offers as pictogram tiles (short name, "N cr").
 ## An offer bought this round stays as a dashed BOUGHT cut-out; an offer the player cannot buy is dimmed with its cost
 ## marked and the rules' reason on hover, never hidden. Screen-anchored HUD: the tiles carry the rules' moves (meta "move")
 ## and the view registers them in `buttons`; a press is `intent` / `hold` upward (Signal Up). The INVENTORY chip, UNDO and
@@ -34,12 +34,27 @@ const HEADER_PX := 26
 ## SC5h: the header notes (ITEMS n, before round 1) and the line under a tray tile (WEAPON . OWNER), readable at 1080p.
 const CAPTION_PX := 20
 const UNDER_PX := 21
+## RS1b pass 10: the held piece's glyph in its IN HAND cut-out (alpha; the piece is on the cursor).
+const HELD_GLYPH_ALPHA := 0.4
 ## The IN HAND cut-out's word (px at the 1920 reference), larger than the tile captions so it reads at 1080p (SC5f).
 const IN_HAND_PX := 22
 const DIVIDER_W := 3.0
+## Judge raid_ig10 item 6: the gap between the header strip and a tile's top (px at the 1920 reference), and a column's
+## width for its caption lines (the tile's pitch less a hair, so a name may run wider than its tile but never into the next).
+const TILE_TOP := 12.0
+const CAPTION_W := PITCH - 6.0
+## A caption that is too wide steps its size down 1 px at a time to this share of its base size (never an ellipsis).
+const FIT_MIN_SHARE := 0.8
+## Judge raid_ig11 item 7: the NOT PLACED tray shows every piece its ITEMS count names. Its pad before the first tile, and
+## the narrowest pitch it closes up to (the tile plus a hair) before it widens past NOT_PLACED_W.
+const TRAY_PAD := 8.0
+const TRAY_MIN_PITCH := 112.0
 const SHORT_MAX := 9
 const GENERIC_LAST: Array[String] = ["RIG", "RIFLE", "GUN", "CANNON"]
-const BACKING := Palette.PAPER
+## RS1b pass 9 (judge raid_ig12: "the flat cream bar looks like a separate app; reskin it in the dark HUD glass,
+## matching CO1"): the shelf is the HUD's glass with its cyan keyline; its captions are light ink on it.
+const BACKING := BRewardLook.GLASS
+const CAPTION_INK := Palette.TEXT_HI
 const HEADER_BG := Palette.DESK_DARK
 const FILL_VALUE := 0.62
 const DIM_SAT := 0.35
@@ -74,9 +89,22 @@ static func short_name(full: String) -> String:
 
 
 ## The shelf's width at scale `p_u` for `tiles` offer tiles and the shop kind (a RESUPPLY keeps to its fewer tiles).
-static func width_for(tiles: int, resupply: bool, p_u: float) -> float:
-	var w: float = NOT_PLACED_W + DIVIDER_W + tiles * PITCH + SIDE_PAD
+static func width_for(tiles: int, resupply: bool, p_u: float, pieces: int = 0) -> float:
+	var w: float = tray_width(pieces) + DIVIDER_W + tiles * PITCH + SIDE_PAD
 	return clampf(maxf(w, MIN_RESUPPLY_W if resupply else 0.0), 0.0, MAX_W) * p_u
+
+
+## The NOT PLACED tray's tile pitch for `pieces` tiles (1920 reference px): PITCH while they fit NOT_PLACED_W, closed up
+## to TRAY_MIN_PITCH before the tray widens. Pure.
+static func tray_pitch(pieces: int) -> float:
+	if pieces <= 0:
+		return PITCH
+	return clampf((NOT_PLACED_W - TRAY_PAD) / float(pieces), TRAY_MIN_PITCH, PITCH)
+
+
+## The NOT PLACED tray's width for `pieces` tiles (1920 reference px): wide enough to show every one. Pure.
+static func tray_width(pieces: int) -> float:
+	return maxf(NOT_PLACED_W, TRAY_PAD + pieces * tray_pitch(pieces))
 
 
 ## Lays the shelf for raid state `s` (the round's offers), the view `v`'s pieces and held piece; returns its size.
@@ -88,26 +116,21 @@ func build(v: BRaidView, s: BRaidState, p_u: float, offers: int, resup: bool) ->
 	for ch in get_children():
 		ch.queue_free()
 	var edge: Color = BRewardLook.AMBER if resup else BRewardLook.LIME
-	var sb: StyleBoxFlat = BRewardLook.box(BACKING, BRewardLook.DIE_CUT, DIE_EDGE * u, 6)
-	sb.content_margin_left = 0.0
-	sb.content_margin_right = 0.0
-	sb.content_margin_top = 0.0
-	sb.content_margin_bottom = 0.0
-	sb.shadow_color = BRewardLook.SHADOW
-	sb.shadow_size = maxi(3, roundi(6.0 * u))
+	var sb := GlassPanel.new(BACKING, BHqLook.cyan(), false, false)
+	sb.set_content_margin_all(0.0)
 	add_theme_stylebox_override("panel", sb)
-	var shelf_w: float = width_for(offers, resup, u)
+	var pcs: Array[Dictionary] = v.model.pieces()
+	var unplaced: Array[Dictionary] = []
+	for pc in pcs:
+		if int(pc["at"]) < 0 or String(pc["id"]) == v.held:
+			unplaced.append(pc)
+	var shelf_w: float = width_for(offers, resup, u, unplaced.size())
 	custom_minimum_size = Vector2(shelf_w, HEIGHT * u)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
 	add_child(col)
-	var pcs: Array[Dictionary] = v.model.pieces()
-	var unplaced: Array[Dictionary] = []
-	for pc in pcs:
-		if int(pc["at"]) < 0 or String(pc["id"]) == v.held:
-			unplaced.append(pc)
 	col.add_child(_header(s, unplaced.size(), edge, resup))
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override("separation", 0)
@@ -115,7 +138,7 @@ func build(v: BRaidView, s: BRaidState, p_u: float, offers: int, resup: bool) ->
 	col.add_child(body)
 	body.add_child(_not_placed(unplaced))
 	var div := ColorRect.new()
-	div.color = Palette.INK
+	div.color = Color(BHqLook.cyan(), 0.45)
 	div.custom_minimum_size = Vector2(DIVIDER_W * u, 0)
 	body.add_child(div)
 	_offers_tab = _supply(s)
@@ -141,7 +164,7 @@ func _header(s: BRaidState, items: int, edge: Color, resup: bool) -> Control:
 	row.add_theme_constant_override("separation", roundi(10.0 * u))
 	hd.add_child(row)
 	var left := HBoxContainer.new()
-	left.custom_minimum_size = Vector2((NOT_PLACED_W + DIVIDER_W) * u - 12.0 * u, 0)
+	left.custom_minimum_size = Vector2((tray_width(items) + DIVIDER_W) * u - 12.0 * u, 0)
 	left.add_theme_constant_override("separation", roundi(14.0 * u))
 	row.add_child(left)
 	var np := _lbl(tr("NOT PLACED"), Palette.display(), HEADER_PX, Palette.PAPER)
@@ -259,15 +282,15 @@ func _reroll(s: BRaidState) -> Button:
 func _not_placed(pieces: Array[Dictionary]) -> Control:
 	var sc := ScrollContainer.new()
 	sc.name = "ItemTray"
-	sc.custom_minimum_size = Vector2(NOT_PLACED_W * u, 0)
+	sc.custom_minimum_size = Vector2(tray_width(pieces.size()) * u, 0)
 	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", roundi((PITCH - TILE.x) * u))
+	row.add_theme_constant_override("separation", roundi((PITCH - CAPTION_W) * u))
 	row.alignment = BoxContainer.ALIGNMENT_BEGIN
 	sc.add_child(row)
 	var pad := Control.new()
-	pad.custom_minimum_size = Vector2(8.0 * u, 0)
+	pad.custom_minimum_size = Vector2(TRAY_PAD * u, 0)
 	row.add_child(pad)
 	if pieces.is_empty():
 		var stub: Label = _lbl(tr("all placed"), Palette.pencil(), 19, Palette.TEXT_LO)
@@ -278,13 +301,13 @@ func _not_placed(pieces: Array[Dictionary]) -> Control:
 	for po in view.model.posts():
 		cs_of[int(po["oid"])] = String(po["cs"])
 	for pc in pieces:
-		row.add_child(_piece_col(pc, cs_of))
+		row.add_child(_piece_col(pc, cs_of, tray_pitch(pieces.size()) - (PITCH - CAPTION_W)))
 	return sc
 
 
 ## A piece of the tray: its tile (the hold button, `Hold_<id>`) and "WEAPON . OWNER" under it; the held one is the empty
-## IN HAND cut-out with a yellow outline and the owner's name.
-func _piece_col(pc: Dictionary, cs_of: Dictionary) -> Control:
+## IN HAND cut-out with a yellow outline, the piece's glyph dimmed in it, and the owner's name.
+func _piece_col(pc: Dictionary, cs_of: Dictionary, col_w: float) -> Control:
 	var pid: String = String(pc["id"])
 	var key: String = String(pc["key"])
 	var is_dev: bool = String(pc["kind"]) == BRaidPlaceModel.DEVICE
@@ -303,9 +326,17 @@ func _piece_col(pc: Dictionary, cs_of: Dictionary) -> Control:
 		var cut: StyleBoxFlat = BRewardLook.box(Color(Palette.NOTE_YELLOW, 0.18), Palette.NOTE_YELLOW, 3.0 * u, 5)
 		for sn in ["normal", "hover", "pressed", "disabled"]:
 			b.add_theme_stylebox_override(sn, cut)
-		var word: Label = _lbl(tr("IN HAND"), Palette.display(), IN_HAND_PX, Palette.INK)
+		# RS1b pass 10 (judge raid_ig13 read the cut-out as an empty placeholder; coordinator ruling): the held piece's
+		# glyph sits dimmed in its box (the piece itself rides the cursor), the IN HAND word along the box's foot
+		var gsz := Vector2(ICON_PX, ICON_PX) * u
+		var gl: Control = BHqLook.icon(view.gs.RK, key, is_dev, gsz, Color(Palette.PAPER, HELD_GLYPH_ALPHA))
+		gl.name = "HeldGlyph"
+		gl.position = Vector2((TILE.x * u - gsz.x) * 0.5, 4.0 * u)
+		b.add_child(gl)
+		var word: Label = _lbl(tr("IN HAND"), Palette.display(), IN_HAND_PX, Palette.NOTE_YELLOW)
 		word.set_anchors_preset(Control.PRESET_FULL_RECT)
 		word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		word.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		b.add_child(word)
 	else:
 		_style_tile(b, col, false)
@@ -317,29 +348,48 @@ func _piece_col(pc: Dictionary, cs_of: Dictionary) -> Control:
 			b.add_child(sl)
 	b.pressed.connect(func() -> void: view.hold("" if view.held == pid else pid))
 	view.buttons["hold:" + pid] = b
-	var under: String = owner_cs if held else (("%s . %s" % [short_name(full), owner_cs]) if owner_cs != "" else short_name(full))
-	return _col(b, under, Palette.pencil(), UNDER_PX, Palette.INK, "", Palette.INK)
+	# Item 6: the weapon on the name line and its owner on the line under it, never "WEAPON . OWN..." on one line.
+	if held:
+		return _col(b, owner_cs, Palette.pencil(), UNDER_PX, CAPTION_INK, "", CAPTION_INK, col_w)
+	return _col(b, short_name(full), Palette.pencil(), UNDER_PX, CAPTION_INK, owner_cs, Palette.TEXT_MID, col_w)
 
 
-## One column: the tile over a name line and an optional cost / sub line.
-func _col(tile: Control, name_text: String, name_font: Font, name_px: float, name_col: Color, sub: String, sub_col: Color) -> VBoxContainer:
+## One column: the tile over a name line and an optional cost / sub line. The column is CAPTION_W wide with the tile
+## centred; each caption is sized to fit that width (`fit_px`), never trimmed with an ellipsis.
+func _col(tile: Control, name_text: String, name_font: Font, name_px: float, name_col: Color, sub: String, sub_col: Color,
+		col_w: float = CAPTION_W) -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
-	v.custom_minimum_size = Vector2(TILE.x * u, 0)
+	v.custom_minimum_size = Vector2(col_w * u, 0)
+	var top := Control.new()
+	top.name = "TileTop"
+	top.custom_minimum_size = Vector2(0, TILE_TOP * u)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(top)
+	tile.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(tile)
-	var nl: Label = _lbl(name_text, name_font, name_px, name_col)
-	nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nl.clip_text = true
-	nl.custom_minimum_size = Vector2(TILE.x * u, 0)
-	nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	v.add_child(nl)
+	v.add_child(_caption(name_text, name_font, name_px, name_col, col_w))
 	if sub != "":
-		var sl: Label = _lbl(sub, Palette.pencil(), COST_PX, sub_col)
-		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		sl.clip_text = true
-		sl.custom_minimum_size = Vector2(TILE.x * u, 0)
-		v.add_child(sl)
+		v.add_child(_caption(sub, Palette.pencil(), COST_PX, sub_col, col_w))
 	return v
+
+
+func _caption(t: String, f: Font, base_px: float, col: Color, col_w: float) -> Label:
+	var l: Label = BRewardLook.text(t, f, fit_px(t, f, _px(base_px), col_w * u), col)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	l.custom_minimum_size = Vector2(col_w * u, 0)
+	return l
+
+
+## The largest size from `px` down to FIT_MIN_SHARE of it at which `t` in font `f` fits `width`; the floor if none does.
+static func fit_px(t: String, f: Font, px: int, width: float) -> int:
+	var floor_px: int = maxi(1, ceili(px * FIT_MIN_SHARE))
+	var p: int = px
+	while p > floor_px and f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, p).x > width:
+		p -= 1
+	return p
 
 
 func _full_name(key: String, is_dev: bool) -> String:
@@ -356,7 +406,7 @@ func _supply(s: BRaidState) -> Control:
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	var row := HBoxContainer.new()
 	row.name = "SupplyTiles"
-	row.add_theme_constant_override("separation", roundi((PITCH - TILE.x) * u))
+	row.add_theme_constant_override("separation", roundi((PITCH - CAPTION_W) * u))
 	sc.add_child(row)
 	var pad := Control.new()
 	pad.custom_minimum_size = Vector2(12.0 * u, 0)
@@ -393,8 +443,8 @@ func _offer(row: Control, key: String, is_dev: bool, cost: int, move: String, wh
 	_add_icon(b, key, is_dev, col, refused)
 	b.pressed.connect(func() -> void: view.intent.emit(move))
 	view.buttons[move] = b
-	var cost_col: Color = view.PENCIL_RED if refused else Palette.STICKER_BLUE_LOW
-	row.add_child(_col(b, short_name(full), Palette.display(), NAME_PX, Palette.INK, tr("%d cr") % cost, cost_col))
+	var cost_col: Color = view.PENCIL_RED if refused else BHqLook.cyan()
+	row.add_child(_col(b, short_name(full), Palette.display(), NAME_PX, CAPTION_INK, tr("%d cr") % cost, cost_col))
 
 
 ## A bought offer: a dashed empty cut-out with a ghost pictogram, the BOUGHT stamp over it, the name grey and where the item went.
@@ -419,7 +469,7 @@ func _bought(key: String, is_dev: bool) -> Control:
 	var ic: Control = BHqLook.icon(view.gs.RK, key, is_dev, Vector2(ICON_PX, ICON_PX) * u, Color(Palette.TEXT_LO, 0.6))
 	ic.position = (TILE * u - ic.size) * 0.5
 	tile.add_child(ic)
-	var stamp: Label = BRewardLook.text(tr("BOUGHT"), Palette.display(), _px(17), Palette.STICKER_BLUE_LOW)
+	var stamp: Label = BRewardLook.text(tr("BOUGHT"), Palette.display(), _px(17), BRewardLook.AMBER)
 	stamp.add_theme_color_override("font_outline_color", Color(BACKING, 0.9))
 	stamp.add_theme_constant_override("outline_size", 3)
 	stamp.size = stamp.get_minimum_size()

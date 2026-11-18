@@ -2850,8 +2850,8 @@ func tier_for(city_quality: int) -> int:
 ## A-186 facade rules (D:/rc_tmp/critic/world/FACADE_RULES.md; FacadeRules, shaders/city/facade_rules.gdshaderinc): the
 ## buildings' windows on a real structure (storeys, corner piers, equal bays, storefronts) and lit by occupancy units
 ## (flats, office zones, floors, shop units) over the time of night, never per pane. `fr_on` the master switch; per view
-## (CityView3D.band_lock): the city map (off until the designer rules on the lit carpet, PROCGEN question 3), the raid city
-## and the netrun street. Off = every view as before.
+## (CityView3D.band_lock): the city map, the raid city and the netrun street. Off = every view as before. Designer 11-18
+## (Q3): the city map keeps its lit sparkle for now and `fr_on_city_map` is the art lane's call (off: the sparkle stays).
 @export var fr_on: bool = true
 @export var fr_on_city_map: bool = false
 @export var fr_on_raid: bool = true
@@ -2926,10 +2926,11 @@ func tier_for(city_quality: int) -> int:
 	0.30, 0.30, 0.30, 0.30,
 	0.55, 0.40, 0.30, 0.25,
 	0.95, 0.80, 0.35, 0.15])
-## The time of night (h) per view: the netrun street a fixed hour; the city map and the raid city from night_share
-## (`fr_map_hour` at dusk .. at full night).
+## The time of night (h) per view, read only through `facade_hour`: the netrun street at `fr_street_hour`, the city map
+## and the raid city at `fr_map_hour`. Designer 11-18 (Q8): the game stays at night; both are fixed night hours and there
+## is no cycle (facade_hour is the seam for a later clock).
 @export var fr_street_hour: float = 23.0
-@export var fr_map_hour: Vector2 = Vector2(19.0, 23.0)
+@export var fr_map_hour: float = 23.0
 ## A lit unit's colour per type (residential warm, office cool white, industrial sodium, corp pale) and the retail units';
 ## a residential unit is a TV-blue room on `fr_tv_share`. Per unit brightness in `fr_dim_min`..1; an unlit window behind
 ## curtains keeps `fr_curtain_k` of a lit one's; the stair core (one bay column of residential towers and offices) at
@@ -2947,9 +2948,17 @@ func tier_for(city_quality: int) -> int:
 @export var fr_shop_m: Vector3 = Vector3(0.4, 3.2, 0.8)
 ## Window-to-wall ratio bands per type (residential, office, industrial max, corp curtain wall), FACADE_RULES / PROCGEN S6.
 @export var fr_wwr_bands: PackedVector2Array = PackedVector2Array([Vector2(0.2, 0.35), Vector2(0.4, 0.7), Vector2(0.0, 0.1), Vector2(0.7, 0.9)])
-## B4 details (procgen slice 6; recorded now, art defaults until the designer rules, DECISIONS "Facade rules, procgen slice 1"): fire escapes on rear
-## and side faces of 3-7 storey residential walk-ups, and on their fronts on `fr_fe_front_share`; holograms only on corp HQs,
-## landmarks and the tallest corp-territory towers, at most `fr_holo_per_district` such towers per district.
+## B4 details (procgen slice 6; DECISIONS "Facade: designer rulings 11-18"): fire escapes on 3-7 storey residential
+## walk-ups, rear and side faces always and front faces too (Q5: fronts are not capped by ruling; `fr_fe_front_share` is
+## the share that reads), the geometry waiting for its slice. Holograms (Q6, slice 6/9, nothing built yet): above roofs or
+## projected off building sides like a cantilevered sign, not only on HQs and landmarks; `fr_holo_per_district` caps
+## the towers per district until that slice sets its own rule.
 @export var fr_fe_floors: Vector2i = Vector2i(3, 7)
-@export var fr_fe_front_share: float = 0.3
+@export var fr_fe_front_share: float = 0.5
 @export var fr_holo_per_district: int = 3
+
+
+## A-190 / designer 11-18 (Q8): the facade hour of a view role (&"street" the netrun street, else the city map and the
+## raid city), read from config: fixed night hours, no cycle. The one seam a later clock replaces.
+func facade_hour(role: StringName) -> float:
+	return fr_street_hour if role == &"street" else fr_map_hour
