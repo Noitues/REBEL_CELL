@@ -210,6 +210,10 @@ const PATH := "res://content/config/raid_look.tres"
 @export var ghost_card_line_px: int = 16
 ## A weapon with no REACH line (range 0): the card's height is this share of ghost_card_size.y, the name centred.
 @export var ghost_card_one_line_k: float = 0.7
+## RS1b pass 9 (judge raid_ig12): the drag card rides the pointer this many px over it; the n/N counter sits on the
+## hovered cell, this many cell sizes below its centre.
+@export var ghost_card_cursor_gap: float = 18.0
+@export var counter_cell_drop: float = 0.0
 @export var held_dim_alpha: float = 0.32
 @export var reach_label_gap: float = 6.0
 ## Critic r1 (raid 4): the aftermath dims the board this much under the report (the plate keeps the city readable).

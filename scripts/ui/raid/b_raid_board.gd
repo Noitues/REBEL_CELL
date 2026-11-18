@@ -416,10 +416,15 @@ func _ghost_card(c: Vector2, px: float) -> void:
 	var sz: Vector2 = look.ghost_card_size
 	if line == "":
 		sz.y *= look.ghost_card_one_line_k
-	var at: Vector2 = c - Vector2(0.0, px * look.ghost_lift_k + sz.y * 0.5)
+	# RS1b pass 9 (judge raid_ig12: "attach the drag card to the cursor"): the card's bottom centre rides the pointer
+	# (held_at), `ghost_card_cursor_gap` px over it; the tether runs from the hovered cell to the card
+	var cur: Vector2 = held_at()
+	if cur == Vector2.INF:
+		cur = c - Vector2(0.0, px * look.ghost_lift_k)
+	var at: Vector2 = cur - Vector2(0.0, look.ghost_card_cursor_gap + sz.y * 0.5)
 	var r := Rect2(at - sz * 0.5, sz)
 	var a: float = look.ghost_alpha
-	draw_line(c, Vector2(c.x, r.end.y), Color(look.drop_ok_ink, a), 2.0, true)
+	draw_line(c, Vector2(clampf(c.x, r.position.x, r.end.x), r.end.y), Color(look.drop_ok_ink, a), 2.0, true)
 	draw_rect(r.grow(2.0), Color(Palette.INK, a))
 	draw_rect(r, Color(Palette.NIGHT_SKY, 0.92 * a))
 	draw_rect(r, Color(look.drop_ok_ink, a), false, 2.0)
@@ -538,6 +543,9 @@ func _draw_held() -> void:
 	var tw: float = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.counter_px).x
 	var pad: float = look.counter_pad
 	var box := Rect2(at + Vector2(-tw * 0.5 - pad, h.y + pad), Vector2(tw + pad * 2.0, f.get_height(look.counter_px)))
+	# RS1b pass 9 (judge raid_ig12: "anchor the 7/8 counter to the hovered cell"): over a cell the counter sits on it
+	if hover >= 0 and hover < centers.size():
+		box.position = centers[hover] + Vector2(-box.size.x * 0.5, _cell_px() * look.counter_cell_drop - box.size.y * 0.5)
 	draw_rect(box.grow(1.5), Palette.INK)
 	draw_rect(box, BRaidLook.GRID)
 	draw_string(f, Vector2(box.position.x + pad, box.position.y + f.get_ascent(look.counter_px)), t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.counter_px, Palette.INK)
