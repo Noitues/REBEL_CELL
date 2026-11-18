@@ -1076,7 +1076,7 @@ func lane_chip_size(ln: Dictionary) -> Vector2:
 	var px: int = look.lane_chip_px
 	var w: float = f.get_string_size(String(ln["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	for u in ln["units"]:
-		w += look.lane_chip_gap + look.lane_chip_icon_r * 2.0 + f.get_string_size("x%d" % int(u["n"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		w += look.lane_chip_gap + look.lane_chip_icon_r * 2.0 * look.lane_chip_icon_ring_k + f.get_string_size("x%d" % int(u["n"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	return Vector2(w, maxf(f.get_ascent(px), look.lane_chip_icon_r * 2.0)) + look.lane_chip_pad * 2.0
 
 
@@ -1099,10 +1099,12 @@ func _lane_chip(ln: Dictionary) -> void:
 	draw_string(f, Vector2(x, base), String(ln["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.lane_chip_letter)
 	x += f.get_string_size(String(ln["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	for u in ln["units"]:
+		# RS1b pass 8 (judge raid_ig11: "A / B letters half covered by their icon box"): the icon's ring keeps clear
+		var half: float = look.lane_chip_icon_r * look.lane_chip_icon_ring_k
 		x += look.lane_chip_gap
-		RaidVehicle.draw(self, Vector2(x + look.lane_chip_icon_r, r.get_center().y), look.lane_chip_icon_r,
+		RaidVehicle.draw(self, Vector2(x + half, r.get_center().y), look.lane_chip_icon_r,
 			RaidLookMarks.unit_type(look, String(u["k"])), corp_id)
-		x += look.lane_chip_icon_r * 2.0
+		x += half * 2.0
 		var t: String = "x%d" % int(u["n"])
 		draw_string(f, Vector2(x, base), t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.lane_chip_ink)
 		x += f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x

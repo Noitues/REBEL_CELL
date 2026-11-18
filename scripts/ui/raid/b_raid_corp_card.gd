@@ -9,6 +9,8 @@ extends Control
 const NODE_NAME := "CorpCard"
 ## The card and its tab at the 1920 reference (px): paper, tab height, tilt and the row heights inside the paper.
 const PAPER_SIZE := Vector2(340, 150)
+## RS1b pass 8 (judge raid_ig11: "fill or collapse the half-empty Solace panel"): the paper's height with no unit row.
+const PAPER_FOLDED_H := 96.0
 const TAB_SIZE := Vector2(72, 28)
 const TILT_DEG := 0.0
 const PAD := 14.0
@@ -48,9 +50,15 @@ func show_card(p_corp: String, p_round: int, p_rounds: int, p_units: Array[Dicti
 	rounds = p_rounds
 	units = p_units
 	u = p_u
-	custom_minimum_size = (PAPER_SIZE + Vector2(0, TAB_SIZE.y)) * u
+	custom_minimum_size = (paper_size(units.size()) + Vector2(0, TAB_SIZE.y)) * u
 	size = custom_minimum_size
 	queue_redraw()
+
+
+## The paper's size (1920 reference px) with `unit_kinds` kinds in its unit row: folded to the name and ROUND rows when
+## there are none. Pure.
+static func paper_size(unit_kinds: int) -> Vector2:
+	return PAPER_SIZE if unit_kinds > 0 else Vector2(PAPER_SIZE.x, PAPER_FOLDED_H)
 
 
 func _px(base: float) -> int:
@@ -62,7 +70,7 @@ func _corp_id() -> String:
 
 
 func _draw() -> void:
-	var paper := Rect2(Vector2.ZERO, PAPER_SIZE * u)
+	var paper := Rect2(Vector2.ZERO, paper_size(units.size()) * u)
 	var c: Vector2 = paper.get_center()
 	_xf = Transform2D(deg_to_rad(TILT_DEG), c)
 	draw_set_transform_matrix(_xf)

@@ -308,6 +308,12 @@ const PATH := "res://content/config/raid_look.tres"
 ## the corp card and the corp's parked hex are darkened by this share; the entry badges the stop layer draws outside the
 ## ring have this radius px.
 @export var intel_dim: float = 0.25
+## RS1b pass 8 (judge raid_ig11: "show the x1 / x7 intel in one place"): in the plan step the round's unit counts are on
+## the map's lane chips only (the corp card folds to its name and ROUND row); false = on both. The lane chip's unit icon
+## is this many radii wide each side of its centre (its dashed ring reaches past the radius), so the lane letter before
+## it and the count after it are never under the icon.
+@export var intel_on_map_only: bool = true
+@export var lane_chip_icon_ring_k: float = 1.35
 @export var entry_badge_px: float = 12.0
 @export var route_gap_px: float = 8.0
 @export var route_dash_w_px: float = 3.0

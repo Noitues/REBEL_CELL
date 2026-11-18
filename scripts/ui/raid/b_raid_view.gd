@@ -439,6 +439,9 @@ func _build_hud(sp: String, st: BRaidState) -> void:
 	var rows: Array = order.rows if order != null else []
 	var rnd: int = clampi(maxi(1, _round_shown(st) if gs.c.screen != BCampaignState.SCREEN_BRIEF else 1), 1, maxi(1, rows.size()))
 	var units: Array[Dictionary] = RaidLookMarks.round_units(rows[rnd - 1]) if rnd - 1 < rows.size() else ([] as Array[Dictionary])
+	# RS1b pass 8 (judge raid_ig11): the plan's unit counts are on the map's lane chips only; the card folds
+	if sp == STEP_PLAN and RaidLook.shared().intel_on_map_only:
+		units = [] as Array[Dictionary]
 	corp_card = BRaidCorpCard.new()
 	add_child(corp_card)
 	corp_card.show_card(String(raid_corp()), rnd, maxi(1, rows.size()), units, u)
@@ -562,7 +565,8 @@ func _side_rect() -> Rect2:
 
 ## SC5c: where the corp card (paper and its INTEL tab) ends: the column's panels start under it, never over the paper.
 func _card_bottom() -> float:
-	return CARD_TOP + (BRaidCorpCard.PAPER_SIZE.y + BRaidCorpCard.TAB_SIZE.y) * _u() + PANEL_GAP
+	var ph: float = corp_card.size.y / maxf(_u(), 0.001) if corp_card != null and is_instance_valid(corp_card) else BRaidCorpCard.PAPER_SIZE.y + BRaidCorpCard.TAB_SIZE.y
+	return CARD_TOP + ph * _u() + PANEL_GAP
 
 
 ## SC5c: what the bottom of the screen keeps for itself: the shelf (planning) or the raid strip.
