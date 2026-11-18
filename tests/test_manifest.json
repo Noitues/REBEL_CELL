@@ -129,6 +129,10 @@
 			"seconds": 40.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_scale_pg0.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_lamp_plan.gd": {
 			"seconds": 1.0,
 			"tier": "fast"

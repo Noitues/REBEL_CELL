@@ -320,7 +320,7 @@ static func site_points_at(centre: Vector2, deg: float, mirror: bool, frame: Dic
 ## The plinth circle radius (lots) that keeps Solace's Sites off the circle for territory `id`, or 0.0 when none applies
 ## (another territory, or the Solace layout pass off).
 static func plinth_lots(cfg: CampaignConfigData, id: StringName, lot_bu: float) -> float:
-	return cfg.city_sol_plinth_r_bu / lot_bu if cfg.city_sol_layout and id == CitySolaceDistrict.TERR else 0.0
+	return cfg.bu(cfg.city_sol_plinth_r_m) / lot_bu if cfg.city_sol_layout and id == CitySolaceDistrict.TERR else 0.0
 
 
 ## True when lot `l` is on `own`'s HQ rect or on another corporation's grown by 1 (the Cell's rect holds buildings,
@@ -758,7 +758,7 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 ## their frontage).
 static func _bare(t: CityA2Terrain, cfg: CampaignConfigData, l: Vector2i, zone: Dictionary) -> bool:
 	var c := Vector2(l) + Vector2(0.5, 0.5)
-	if t.height_at(c.x, c.y) > cfg.city_a2_max_build_h or t.slope_at(c.x, c.y) > cfg.city_a2_max_build_slope:
+	if t.height_at(c.x, c.y) > cfg.bu(cfg.city_a2_max_build_h) or t.slope_at(c.x, c.y) > cfg.city_a2_max_build_slope:
 		return true
 	var d := t.outside_ring(c.x, c.y)
 	if d <= 0.0 or zone.has(l):
@@ -843,7 +843,7 @@ static func _keep(t: CityA2Terrain, cfg: CampaignConfigData, l: Vector2i) -> flo
 	var p := 1.0 - _smooth01(d, cfg.city_a2_sprawl_fade)
 	var dw := cfg.city_a2_dwindle
 	if dw.x < 1.0:
-		p *= 1.0 - _smooth01(t.height_at(c.x, c.y), Vector2(cfg.city_a2_max_build_h * dw.x, cfg.city_a2_max_build_h))
+		p *= 1.0 - _smooth01(t.height_at(c.x, c.y), Vector2(cfg.bu(cfg.city_a2_max_build_h) * dw.x, cfg.bu(cfg.city_a2_max_build_h)))
 	if dw.y < 1.0:
 		p *= 1.0 - _smooth01(t.slope_at(c.x, c.y), Vector2(cfg.city_a2_max_build_slope * dw.y, cfg.city_a2_max_build_slope))
 	if dw.z > 0.0:
@@ -956,7 +956,8 @@ static func _extrusions(ras: CityA2Raster, cfg: CampaignConfigData, cell: Rect2i
 	var f := cell.end - Vector2i.ONE
 	var terr := ras.territory(f.x, f.y)
 	var hk := _height_kind(ras, cfg, f, terr, cell_id)
-	var hr: Vector2 = cfg.city_a2_heights[hk]
+	var kb := cfg.bu(1.0)  # PG0: the height tables are metres
+	var hr: Vector2 = (cfg.city_a2_heights[hk] as Vector2) * kb
 	var hp := float(cfg.city_a2_height_pow.get(hk, 1.0))
 	var u := rng.randf()
 	# PG2: the density field's building height (BU) for this draw, or -1 (switch off / not a field cell).
@@ -972,7 +973,7 @@ static func _extrusions(ras: CityA2Raster, cfg: CampaignConfigData, cell: Rect2i
 		var second: StringName = pair[1]
 		if second != terr and float(pair[2]) > 0.0:
 			var hk2 := _height_kind(ras, cfg, f, second, cell_id)
-			hr = hr.lerp(cfg.city_a2_heights[hk2], 0.5 * float(pair[2]) * cfg.city_a2_border_mix)
+			hr = hr.lerp((cfg.city_a2_heights[hk2] as Vector2) * kb, 0.5 * float(pair[2]) * cfg.city_a2_border_mix)
 		u = lerpf(_vnoise(f, cfg.city_a2_height_block, field_salt), u, cfg.city_a2_height_jitter)
 		var cf := cfg.city_a2_core_falloff
 		var dc := Vector2(cell.get_center()).distance_to(ras.lot_of(ras.a2.old_city_centre))
@@ -993,7 +994,7 @@ static func _extrusions(ras: CityA2Raster, cfg: CampaignConfigData, cell: Rect2i
 	# LOOK L5: the drowned quarter's sunk blocks: base under the ground, top under the water (Sites' buildings stand).
 	var z_sink := 0.0
 	if cfg.city_a2_sink_share > 0.0 and not sites.has(f) and not ras.a2.drowned.is_empty() 			and CityMeshKit.hash01(SPIKE_SALT + 1, cell.position.x, cell.position.y) < cfg.city_a2_sink_share 			and Geometry2D.is_point_in_polygon(ras.metres_of(Vector2(cell.get_center())), ras.a2.drowned):
-		var sk := lerpf(cfg.city_a2_sink_bu.x, cfg.city_a2_sink_bu.y, CityMeshKit.hash01(SPIKE_SALT + 2, cell.position.x, cell.position.y))
+		var sk := lerpf(cfg.city_a2_sink_m.x * kb, cfg.city_a2_sink_m.y * kb, CityMeshKit.hash01(SPIKE_SALT + 2, cell.position.x, cell.position.y))
 		z_sink = sk
 		h = minf(h, sk * 0.9)
 	var c := Vector2(cell.get_center())
@@ -1017,13 +1018,13 @@ static func _extrusions(ras: CityA2Raster, cfg: CampaignConfigData, cell: Rect2i
 	var out: Array = []
 	# LOOK L5: the plate's finer grain: four quarter-lot buildings on one lot, inside the blocks only: a street-front lot
 	# keeps one building (the netrun's street frontage and the NA-11 floor rule work on whole lots).
-	if cfg.city_a2_sub_share > 0.0 and not sol and not on_street and cell.size == Vector2i.ONE and h < cfg.city_a2_setback_from 			and cfg.city_a2_sub_kinds.has(hk) and rng.randf() < cfg.city_a2_sub_share:
+	if cfg.city_a2_sub_share > 0.0 and not sol and not on_street and cell.size == Vector2i.ONE and h < cfg.bu(cfg.city_a2_setback_from) 			and cfg.city_a2_sub_kinds.has(hk) and rng.randf() < cfg.city_a2_sub_share:
 		var si := cfg.city_a2_sub_inset
 		# A thin whole-lot plinth under the four, as wide as they stand (inset `si`): the lot's base part (the largest at
 		# street level), so the NA-11 layout rules raise and move one part per lot, as on an unsplit lot, and the four
 		# stay over it when a border street moves its face in.
 		var z_pl := -z_sink * px_per_bu
-		var pl := cfg.city_a2_sub_plinth_bu
+		var pl := cfg.city_a2_sub_plinth_m * kb
 		if pl > 0.0:
 			out.append(_extrusion(cell, si, z_pl, pl * px_per_bu, 1.0, ink, terr, key + 1))
 		for q in 4:
@@ -1044,7 +1045,7 @@ static func _extrusions(ras: CityA2Raster, cfg: CampaignConfigData, cell: Rect2i
 		return out
 	if z_sink > 0.0:
 		out.append(_extrusion(cell, ins, -z_sink * px_per_bu, h * px_per_bu, taper, ink, terr, key))
-	elif h >= cfg.city_a2_setback_from and not sol:
+	elif h >= cfg.bu(cfg.city_a2_setback_from) and not sol:
 		var h0 := h * cfg.city_a2_setback.y
 		out.append(_extrusion(cell, ins, 0.0, h0 * px_per_bu, 1.0, ink, terr, key))
 		var ins2 := minf(ins + cfg.city_a2_setback.x, 0.45)

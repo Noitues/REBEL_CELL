@@ -237,7 +237,7 @@ static func _relief(cfg: CampaignConfigData, x: float, y: float) -> float:
 		var n := _hnoise(RELIEF_SALT + o, x / cl[o], y / cl[o])
 		var rd := 1.0 - absf(2.0 * n - 1.0)
 		r += rd * rd * ws[o] if o > 0 else rd * ws[o]
-	return r * rl.x
+	return r * cfg.bu(rl.x)
 
 
 ## LOOK L5: the sea cliff (BU) at A2 point `m` (metres), `dw` lots from the water and `dout` lots past the outer ring.
@@ -246,7 +246,7 @@ static func _cliff(cfg: CampaignConfigData, m: Vector2, dw: float, dout: float) 
 		return 0.0
 	var cs := cfg.city_a2_cliff_shore
 	var west := 1.0 - _smooth(m.x, cfg.city_a2_cliff_x.x, cfg.city_a2_cliff_x.y)
-	return cfg.city_a2_cliff * west * _smooth(dout, 1.0, 6.0) * _smooth(dw, cs.x, cs.y) * (1.0 - 0.6 * _smooth(dw, cs.z, cs.w))
+	return cfg.bu(cfg.city_a2_cliff) * west * _smooth(dout, 1.0, 6.0) * _smooth(dw, cs.x, cs.y) * (1.0 - 0.6 * _smooth(dw, cs.z, cs.w))
 
 
 static func _hash(s: int, i: int, j: int) -> float:
@@ -405,8 +405,8 @@ func _coarse(ras: CityA2Raster, cfg: CampaignConfigData, lot_bu: float) -> void:
 			var na := _vnoise(lat[0], lw[0], x / cells[0], y / cells[0]) * 0.65 + _vnoise(lat[1], lw[1], x / cells[1], y / cells[1]) * 0.35
 			var rid := 1.0 - absf(2.0 * _vnoise(lat[2], lw[2], x / cells[2], y / cells[2]) - 1.0)
 			var d := d_out[k] * step
-			var mt := cfg.city_a2_foot_h * _smooth(d, cfg.city_a2_foot.x, cfg.city_a2_foot.y) * (0.35 + na) \
-				+ cfg.city_a2_mountain_h * DetMath.pow_f(_smooth(d, cfg.city_a2_mountain.x, cfg.city_a2_mountain.y), 1.35) * (0.4 + 0.85 * rid + 0.35 * na)
+			var mt := cfg.bu(cfg.city_a2_foot_h) * _smooth(d, cfg.city_a2_foot.x, cfg.city_a2_foot.y) * (0.35 + na) \
+				+ cfg.bu(cfg.city_a2_mountain_h) * DetMath.pow_f(_smooth(d, cfg.city_a2_mountain.x, cfg.city_a2_mountain.y), 1.35) * (0.4 + 0.85 * rid + 0.35 * na)
 			mt += _relief(cfg, x, y) * _smooth(d, cfg.city_a2_relief_from.x, cfg.city_a2_relief_from.y)
 			mt *= 1.0 + edge.x * _smooth(d, edge.y, edge.z)  # the far horizon ridge
 			mt *= _smooth(d_w[k] * step, cfg.city_a2_mountain_shore.x, cfg.city_a2_mountain_shore.y)

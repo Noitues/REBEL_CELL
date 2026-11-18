@@ -4,12 +4,12 @@ extends GutTest
 ## HQ precincts, towers round HQs and stations, the waterfront step-down, the bands, the switch, and the "no bare randi" scan.
 
 const SEEDS: Array[int] = [1, 2, 3]
-## SHA-256 of today's city (kind raster, cells, extrusions) of seeds 1..3, taken on the base commit a7aa545eb before PG2:
-## the switch off must still produce it.
-const TODAY_GOLDEN: Dictionary = {1: "1b15e815e82c2ea0c590319a0074208da6d4cf6cd0c508e028f13d03ee53e975", 2: "9cf4185f9c232383363793a16572e97bedce3fa7e9da3834118980d5b8cb024f", 3: "23f08fb2d93d5f36f8980add2256f10509a50f5f0e06f47a898280aa6540b333"}
+## SHA-256 of today's city (kind raster, cells, extrusions) of seeds 1..3: taken on a7aa545eb before PG2 (the switch off had to
+## reproduce it), re-pinned by PG0 (one metre: lot_bu 36.4, heights in metres; the building heights are the old x the lot ratio).
+const TODAY_GOLDEN: Dictionary = {1: "18c841d37a0a5d7007e56345482f750c8a1393a5047a5ac316a23460d74c2fc6", 2: "cd1345f66871aa8c0c068b35ebcac2d4d658be5f4d05f5a62989e3f2f949900a", 3: "fdcd12bbeccdde889b3cd1ae6733390fabaaed24b4587bf62652ba5b95f34dc3"}
 ## Pinned 12-hex prefixes of the digests of the zone map and the density field (a rule change moves them on purpose: re-pin with the DECISIONS entry).
-const ZONE_DIGESTS: Dictionary = {1: "aecd8ffb563b", 2: "a87e2adfe137", 3: "d46bdba70c75"}
-const DENSITY_DIGESTS: Dictionary = {1: "1b9051951536", 2: "01a241f657ed", 3: "67e4f36a6872"}
+const ZONE_DIGESTS: Dictionary = {1: "55cd78d22458", 2: "fee00cb6c472", 3: "f42515a0f5ae"}
+const DENSITY_DIGESTS: Dictionary = {1: "8a7055cb51df", 2: "fac9c9ab5cbd", 3: "2e5518e72ceb"}
 
 var _cfg: CampaignConfigData
 var _data: Dictionary = {}

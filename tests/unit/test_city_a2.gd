@@ -140,7 +140,7 @@ func test_terrain_is_deterministic_and_follows_a2() -> void:
 	var top := 0.0
 	for k in a.coarse.size():
 		top = maxf(top, a.coarse[k])
-	assert_gt(top, _cfg.city_a2_foot_h, "mountains past the outer ring")
+	assert_gt(top, _cfg.bu(_cfg.city_a2_foot_h), "mountains past the outer ring")
 	assert_almost_eq(CityPlan.for_seed(SEED).ground_at(hill.x, hill.y), a.height_at(hill.x, hill.y), 0.0001, "the plan's ground")
 
 
@@ -151,9 +151,9 @@ func test_buildings_and_picks_follow_the_ground() -> void:
 	var off := 0
 	var raised := 0
 	# LOOK L5 (designer 2026-10-20): in the drowned quarter `city_a2_sink_share` of the buildings stand sunk, their base
-	# up to `city_a2_sink_bu`.y under the ground.
+	# up to `city_a2_sink_m`.y under the ground.
 	var ras := CityPlan.for_seed(SEED).a2
-	var sink_max: float = _cfg.city_a2_sink_bu.y if _cfg.city_a2_sink_share > 0.0 else 0.0
+	var sink_max: float = _cfg.bu(_cfg.city_a2_sink_m.y) if _cfg.city_a2_sink_share > 0.0 else 0.0
 	for pr: Dictionary in _model.prisms:
 		var g := t.cell_ground(pr["cell"])
 		var floor_y := g - 0.0001
@@ -242,7 +242,8 @@ func test_the_land_is_one_surface_with_the_city() -> void:
 	for j in range(fr.position.y, fr.end.y + 1):
 		for x: int in [fr.position.x, fr.end.x]:
 			step = maxf(step, absf(t.height_at(x - 0.001, j) - t.height_at(x + 0.001, j)))
-	assert_lt(step, 0.05, "no step at the raster's edge (largest %.3f BU over 0.002 lots)" % step)
+	# PG0: the slope per lot grows with the lot (x retune_k), so the tolerance does.
+	assert_lt(step, 0.05 * cc.scale.retune_k(), "no step at the raster's edge (largest %.3f BU over 0.002 lots)" % step)
 	var mesh := CityMeshKit.land_mesh(cc, t, cc.city_rect)
 	assert_not_null(mesh, "land past the city")
 	var verts: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
@@ -307,7 +308,7 @@ func test_open_land_corridors_and_sprawl() -> void:
 			bare += 1
 		if kind[k] != CityA2Builder.K_BUILDING:
 			continue
-		var steep := t.height_at(c.x, c.y) > _cfg.city_a2_max_build_h or t.slope_at(c.x, c.y) > _cfg.city_a2_max_build_slope
+		var steep := t.height_at(c.x, c.y) > _cfg.bu(_cfg.city_a2_max_build_h) or t.slope_at(c.x, c.y) > _cfg.city_a2_max_build_slope
 		if steep and not CityA2Builder._near_site(p, l):
 			bad += 1
 		if t.outside_ring(c.x, c.y) > _cfg.city_a2_sprawl_fade.y + _cfg.city_a2_edge_noise:

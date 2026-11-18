@@ -1,9 +1,12 @@
-[gd_resource type="Resource" script_class="CityDensityConfigData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="CityDensityConfigData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/city_density_config_data.gd" id="1_d3n5k"]
 
+[ext_resource type="Resource" path="res://content/config/city/city_scale.tres" id="9_pg0sc"]
+
 [resource]
 script = ExtResource("1_d3n5k")
+scale = ExtResource("9_pg0sc")
 far_band = {
 &"cbd": Vector2(8, 15),
 &"civic": Vector2(0.5, 1),
@@ -132,7 +135,6 @@ night_k = {
 &"residential_mid": 0.5,
 &"transport": 0.5
 }
-height_bu_per_m = 0.0989
 h_low_k = 0.6
 h_pow = 3.0
 min_h_bu = 1.2

@@ -65,13 +65,13 @@ func index(i: int, j: int) -> int:
 
 
 ## The drawn height (BU) of a building of cell `k` for its draw `u` in [0, 1): mean_h_m x lerp(h_low_k, peak, u ^ h_pow), capped
-## at max_h_m, in BU through `height_bu_per_m`; -1.0 when the cell is not field-driven (water, park, an HQ rect: no density).
+## at max_h_m, in BU through `bu_per_m()`; -1.0 when the cell is not field-driven (water, park, an HQ rect: no density).
 func building_h_bu(k: int, u: float) -> float:
 	if k < 0 or mean_h_m[k] <= 0.0:
 		return -1.0
 	var peak := max_h_m[k] / mean_h_m[k]
 	var hm := minf(mean_h_m[k] * lerpf(cfg.h_low_k, peak, pow(clampf(u, 0.0, 1.0), cfg.h_pow)), max_h_m[k])
-	return maxf(hm * cfg.height_bu_per_m, cfg.min_h_bu)
+	return maxf(hm * cfg.bu_per_m(), cfg.min_h_bu)
 
 
 ## SHA-256 hex of the field (the determinism digest).
@@ -129,7 +129,7 @@ func _pull(k: int, hq_km: Dictionary) -> float:
 
 func _far_pass(terrain: CityA2Terrain) -> void:
 	var ras := zones.raster
-	var mpc := zones.raster.metres_per_lot * zones.cfg.plan_distance_k
+	var mpc := zones.raster.metres_per_lot * zones.cfg.plan_k()
 	# Distance (m) from each cell to each corp's HQ rect, for the per-corp pulls.
 	var hq_km := {}
 	for id: StringName in zones.precinct_ids:

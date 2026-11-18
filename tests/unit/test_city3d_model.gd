@@ -103,9 +103,9 @@ func test_top_at_is_the_tallest_roof_on_the_lot() -> void:
 
 
 func test_building_lod_by_ortho_with_hysteresis() -> void:
-	assert_eq(CityLod.building_lod(cfg, 300.0), 0, "raid frustum: LOD0")
+	assert_eq(CityLod.building_lod(cfg, 300.0 * _k()), 0, "raid frustum: LOD0")
 	assert_eq(CityLod.building_lod(cfg, cfg.grid_ortho), 1, "the City Grid: LOD1")
-	assert_eq(CityLod.building_lod(cfg, 1200.0), 2, "the whole city: LOD2")
+	assert_eq(CityLod.building_lod(cfg, 1200.0 * _k()), 2, "the whole city: LOD2")
 	var edge := cfg.lod0_below
 	assert_eq(CityLod.building_lod(cfg, edge * 1.02, 0), 0, "holds LOD0 inside the band")
 	assert_eq(CityLod.building_lod(cfg, edge * 1.2, 0), 1, "swaps past it")
@@ -115,6 +115,11 @@ func test_building_lod_by_ortho_with_hysteresis() -> void:
 	assert_eq(_rows(2), 1, "LOD2 is a plain extrusion")
 
 
+## PG0: the orthos below were tuned to a 6 BU lot; they scale with the lot.
+func _k() -> float:
+	return cfg.scale.retune_k()
+
+
 func _rows(lod: int) -> int:
 	return CityMeshKit.lod_rows(cfg, 2, lod)
 
@@ -122,11 +127,11 @@ func _rows(lod: int) -> int:
 func test_view_bands_host_the_views_by_zoom() -> void:
 	assert_eq(CityLod.band(cfg, cfg.grid_ortho), CityLod.Band.GRID, "the Grid at ortho 440 is solid")
 	assert_almost_eq(CityLod.opacity(cfg, CityIsoCamera.lod_of(cfg, cfg.grid_ortho)), 1.0, 0.001)
-	assert_eq(CityLod.band(cfg, 380.0), CityLod.Band.RAID, "the raid fit")
-	assert_eq(CityLod.band(cfg, 160.0), CityLod.Band.NETRUN, "the netrun transit")
-	assert_eq(CityLod.band(cfg, 430.0, CityLod.Band.GRID), CityLod.Band.GRID, "hysteresis keeps the Grid")
-	assert_almost_eq(CityLod.ortho_of_lod(cfg, CityIsoCamera.lod_of(cfg, 300.0)), 300.0, 0.01)
-	assert_almost_eq(CityLod.ortho_of_lod(cfg, CityIsoCamera.lod_of(cfg, 120.0)), 120.0, 0.01)
+	assert_eq(CityLod.band(cfg, 380.0 * _k()), CityLod.Band.RAID, "the raid fit")
+	assert_eq(CityLod.band(cfg, 160.0 * _k()), CityLod.Band.NETRUN, "the netrun transit")
+	assert_eq(CityLod.band(cfg, 430.0 * _k(), CityLod.Band.GRID), CityLod.Band.GRID, "hysteresis keeps the Grid")
+	assert_almost_eq(CityLod.ortho_of_lod(cfg, CityIsoCamera.lod_of(cfg, 300.0 * _k())), 300.0 * _k(), 0.01)
+	assert_almost_eq(CityLod.ortho_of_lod(cfg, CityIsoCamera.lod_of(cfg, 120.0 * _k())), 120.0 * _k(), 0.01)
 
 
 func test_zoom_is_log_linear_about_the_cursor_and_pan_slides() -> void:
@@ -190,8 +195,8 @@ func test_city_view_layers_and_picking_api() -> void:
 	var seen: Array = []
 	view.camera_changed.connect(func(c: CityIsoCamera) -> void: seen.append(c.ortho))
 	var target := view.ground_world(Vector2(PART.get_center()) + Vector2(0.5, 0.5))
-	view.set_iso(CityIsoCamera.make(cfg, target, 300.0, Vector2(1280, 720)))
-	assert_eq(seen, [300.0], "layers hear the camera")
+	view.set_iso(CityIsoCamera.make(cfg, target, 300.0 * _k(), Vector2(1280, 720)))
+	assert_eq(seen, [300.0 * _k()], "layers hear the camera")
 	assert_eq(view.band, CityLod.Band.RAID)
 	assert_eq(view.building_lod, 0)
 	assert_almost_eq(view.project(target), Vector2(640, 360), Vector2(0.01, 0.01))
