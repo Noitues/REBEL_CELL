@@ -834,7 +834,9 @@ func _run_rooms(id: String, s: StreetState, ck: String) -> Dictionary:
 ## - "section": {"grade_bu": per run lot the grade at the near curb (mean of the run lot's and its near-side neighbor's
 ##   ground), "near_lots": the flattened near-side lots}; the view derives the cut extents;
 ## - "run_id": "i:j/dx:dy/side" (first lot, dir, frontage side: stable while roofs change); "center_lot": the run's middle
-##   lot (the frame center).
+##   lot (the frame center);
+## - "junction": PackedByteArray per run lot, 1 where the street lot meets a cross street (what underground_edge reads, so
+##   `underground_for(street_run(id, s))` equals `underground_of(id, s)`).
 func street_run(id: String, s: StreetState) -> Dictionary:
 	if not cfg.straight_run or s == null:
 		return {}
@@ -865,7 +867,7 @@ func street_run(id: String, s: StreetState) -> Dictionary:
 	links.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]) or (int(a[0]) == int(b[0]) and int(a[1]) < int(b[1])))
 	var out: Dictionary = {"cells": run["cells"], "dir": run["dir"], "frontage_side": run["frontage_side"], "frontage": run["frontage"],
 		"rooms": rooms_out, "links": links, "near_side": run["near_side"], "section": run["section"], "run_id": run["run_id"],
-		"center_lot": run["center_lot"]}
+		"center_lot": run["center_lot"], "junction": run["junction"]}
 	_street_runs[ck] = out
 	return out
 
