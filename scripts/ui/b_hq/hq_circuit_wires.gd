@@ -368,9 +368,9 @@ func _trunk(a: float, plug: Array) -> PackedVector2Array:
 			continue
 		# a run that overshoots and doubles back (a lead past its plug) goes straight to the next point instead
 		if out.size() >= 2:
-			var a: Vector2 = out[out.size() - 2]
-			var b: Vector2 = out[out.size() - 1]
-			if (b - a).normalized().dot((pts[k] - b).normalized()) < -0.99:
+			var qa: Vector2 = out[out.size() - 2]
+			var qb: Vector2 = out[out.size() - 1]
+			if (qb - qa).normalized().dot((pts[k] - qb).normalized()) < -0.99:
 				out.remove_at(out.size() - 1)
 				if pts[k].distance_to(out[out.size() - 1]) <= 0.5:
 					continue
