@@ -2026,3 +2026,23 @@ Relayed by build.
    start (so a card play never changes later stops) and exposes the slot data to art; the world lane then drops the
    placeholder and draws the real slots faintly.
 Still with the designer: netrun camera angle, shop C2 vs B3, end notebook, HQ integrity visual, fight A3 vs A4.
+
+### A-178 · 2026-11-17 · Designer picks: shop C2, HQ platter, fight A3 + half-page hand, new end-screen round, netrun camera · LOG
+Relayed by build.
+1. **Shop:** C2, the street stall, is picked, and the sign stays blue. Build's SC6a builds the layout from alt_C2 and
+   ALTS.md C2. Art makes the C2 look pieces (stall, sign, awning, price tags...) as kit pieces build can drop in.
+2. **End screens:** neither current alt. A new concept round: the end screens are copies of the corporation's documents,
+   from the corp's side.
+   - LOSE: a pristine corp document, "incursion repelled" or similar.
+   - WIN: the same corp document with the player's stickers and marks added over it (defaced).
+   - Narrative and gameplay reason per element; ceiling estimates as usual.
+3. **HQ Disk Map:** integrity is the PLATTER (the wheel; "nice parallel to combat").
+   - No "corrupted" words and no tape: just the corrupted effect on the slice.
+   - The HUD always shows the same things on every screen, so integrity also stays in the HUD on this screen.
+   - Locked text uses the "Need 20 Credits" form (the price), not "need X more".
+   - Build's SC6b builds the HQ layout; art owns the platter look and the corrupted-slice effect.
+4. **Fight:** A3 goes in, with one change. The hand is a half page like the reward screen's sticker page (the top of our
+   notebook), and drawing a new hand flips the page. Art updates the A3 frame for the half-page hand and the flip; build's
+   fight slice follows.
+5. **Netrun camera:** no preference, so lane A's 15° down / 42° along stays. The DECISIONS question is answered.
+6. **Cards wording:** still open. The designer leans towards "Programs" and asked for slang options.
