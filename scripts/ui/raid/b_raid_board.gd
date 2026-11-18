@@ -17,6 +17,10 @@ signal hover_changed(cell: int)
 const LIT_FILL := 0.28
 const LIT_LINE := 0.7
 const LIT_HATCH := 5
+## RS1b pass 9: a placement cell's three states.
+const CELL_VALID := "valid"
+const CELL_HOVER := "hover"
+const CELL_TAKEN := "taken"
 var gs: BCampaignSession = null
 var model: BRaidPlaceModel = null
 ## The raid state drawn (the raid, or the briefing's preview of it).
@@ -184,7 +188,7 @@ func _draw_slots(px: float) -> void:
 			# critic r1 (raid 1, r8_place): the held piece's slots are lit cyan cells at full value
 			# RS1b pass 7 (judge raid_ig10: "never the flat quads"): an outlined cell with its glow and ground decal
 			if look.slot_outlined:
-				_outlined_cell(polys[c], centers[c], BRaidLook.GRID, 1.0)
+				_outlined_cell(polys[c], centers[c], BRaidLook.GRID, 1.0, true, cell_state(int(c)))
 				continue
 			var ring: PackedVector2Array = polys[c].duplicate()
 			ring.append(polys[c][0])
@@ -214,7 +218,7 @@ func _slot_diamond(c: int, px: float) -> void:
 		# RS1b pass 7 (judge raid_ig10: "flat saturated green quads are the brightest thing on screen"): the slot is an
 		# outlined diamond with a faint inner glow over a dark ground decal, the green only in its outline and glow
 		# RS1b pass 8: while a piece is held, a slot it may not take keeps no fill tint (dimmed, not lit)
-		_outlined_cell(d, centers[c], look.target_slot_ink, a, held == "")
+		_outlined_cell(d, centers[c], look.target_slot_ink, a, held == "", cell_state(c))
 		return
 	draw_colored_polygon(d, Color(look.target_slot_ink, a))
 	var ring: PackedVector2Array = d.duplicate()
@@ -225,11 +229,27 @@ func _slot_diamond(c: int, px: float) -> void:
 ## RS1b pass 7: cell `poly` (round `centre`) as a world decal: a dark ground decal under it (RaidLook slot_decal_*),
 ## `slot_glow_steps` inner outlines in `ink` fading inward (the glow), and its outline in `ink` over an ink edge; all at
 ## `a` of their alpha.
-func _outlined_cell(poly: PackedVector2Array, centre: Vector2, ink: Color, a: float, tint: bool = true) -> void:
+func _outlined_cell(poly: PackedVector2Array, centre: Vector2, ink: Color, a: float, tint: bool = true, state: String = CELL_VALID) -> void:
 	draw_colored_polygon(poly, Color(look.slot_decal_ink, look.slot_decal_alpha * a))
-	# RS1b pass 8 (judge raid_ig11): the valid cells are the first read: a translucent fill in the cell's ink
-	if tint and look.slot_tint_alpha > 0.0:
-		draw_colored_polygon(poly, Color(ink, look.slot_tint_alpha * a))
+	# RS1b pass 9 (judge raid_ig12: "a stronger fill, top-face shading and three clear states"): the fill in the cell's
+	# ink, lighter at the top corner and darker at the bottom (a lit top face); hovered = brighter and a thicker rim;
+	# occupied = a darker, quieter fill under its piece
+	var fill_a: float = look.slot_tint_alpha
+	var face: Color = ink
+	var rim_px: float = look.slot_outline_px
+	var halo_k: float = 1.0
+	match state:
+		CELL_HOVER:
+			face = ink.lightened(look.cell_hover_lift)
+			fill_a = look.cell_hover_alpha
+			rim_px += look.cell_hover_rim_px
+			halo_k = 1.6
+		CELL_TAKEN:
+			face = ink.darkened(look.cell_taken_dark)
+			fill_a = look.cell_taken_alpha
+			halo_k = 0.0
+	if tint and fill_a > 0.0:
+		draw_polygon(poly, top_face_colors(poly, centre, Color(face, fill_a * a), look.cell_face_shade))
 	var n: int = maxi(0, look.slot_glow_steps)
 	for i in n:
 		var k: float = 1.0 - look.slot_glow_inset * float(i + 1) / float(maxi(1, n))
@@ -240,10 +260,36 @@ func _outlined_cell(poly: PackedVector2Array, centre: Vector2, ink: Color, a: fl
 		draw_polyline(g, Color(ink, look.slot_glow_alpha * a * (1.0 - float(i) / float(maxi(1, n)))), look.slot_glow_px, true)
 	var ring: PackedVector2Array = poly.duplicate()
 	ring.append(poly[0])
-	if look.slot_halo_px > 0.0:
-		draw_polyline(ring, Color(ink, look.slot_halo_alpha * a), look.slot_outline_px + look.slot_halo_px, true)
-	draw_polyline(ring, Color(Palette.INK, a), look.slot_outline_px + 2.0, true)
-	draw_polyline(ring, Color(ink, a), look.slot_outline_px, true)
+	if look.slot_halo_px > 0.0 and halo_k > 0.0:
+		draw_polyline(ring, Color(ink, minf(1.0, look.slot_halo_alpha * halo_k) * a), rim_px + look.slot_halo_px, true)
+	draw_polyline(ring, Color(Palette.INK, a), rim_px + 2.0, true)
+	draw_polyline(ring, Color(face if state == CELL_HOVER else ink, a * (0.6 if state == CELL_TAKEN else 1.0)), rim_px, true)
+
+
+## RS1b pass 9: the vertex colours of a top-lit face over `poly` (round `centre`): `col` lightened by `shade` at its
+## topmost corner, darkened by `shade` at its lowest, in between by height. Pure.
+static func top_face_colors(poly: PackedVector2Array, centre: Vector2, col: Color, shade: float) -> PackedColorArray:
+	var lo: float = INF
+	var hi: float = -INF
+	for q in poly:
+		lo = minf(lo, q.y)
+		hi = maxf(hi, q.y)
+	var out := PackedColorArray()
+	for q in poly:
+		var t: float = (q.y - lo) / maxf(hi - lo, 0.001)
+		var c: Color = col.lightened(shade * (1.0 - 2.0 * t)) if t < 0.5 else col.darkened(shade * (2.0 * t - 1.0))
+		c.a = col.a
+		out.append(c)
+	return out
+
+
+## RS1b pass 9: the state slot `c` is drawn in: occupied (a piece on it), hovered, or empty and valid.
+func cell_state(c: int) -> String:
+	if model != null and model.piece_at(c) != "" and model.piece_at(c) != held:
+		return CELL_TAKEN
+	if c == hover:
+		return CELL_HOVER
+	return CELL_VALID
 
 
 ## Cell polygon `poly` grown round `centre` so its half size `px` reaches `min_px`, at most `grow_max` times. Pure.

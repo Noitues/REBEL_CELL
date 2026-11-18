@@ -186,9 +186,18 @@ const PATH := "res://content/config/raid_look.tres"
 ## RS1b pass 8 (judge raid_ig11: "outline-only cells read worse than the filled ones; a translucent fill tint plus the
 ## glowing outline, together"): the cell's fill in its own ink at this alpha (0 = outline only), over the ground decal,
 ## and the outline's glow halo (width px, alpha) drawn wider under the outline.
-@export var slot_tint_alpha: float = 0.34
+@export var slot_tint_alpha: float = 0.5
 @export var slot_halo_px: float = 7.0
 @export var slot_halo_alpha: float = 0.4
+## RS1b pass 9 (judge raid_ig12: "the pale glass diamonds wash out; a stronger fill, top-face shading and three clear
+## states"): the fill's top-to-bottom shade (lighten / darken share); a hovered cell's lift, fill alpha and extra rim px;
+## an occupied cell's darkening and fill alpha.
+@export var cell_face_shade: float = 0.28
+@export var cell_hover_lift: float = 0.3
+@export var cell_hover_alpha: float = 0.72
+@export var cell_hover_rim_px: float = 1.5
+@export var cell_taken_dark: float = 0.5
+@export var cell_taken_alpha: float = 0.6
 ## RS1b pass 7 (raid_ig10: "a see-through silhouette that snaps to the cell; valid / invalid tint"): the hovered cell's
 ## tint (this ink for a legal drop, BRaidLook.BAD otherwise; alpha), and the held weapon's ghost over it at the held
 ## sticker's size (on, alpha, lift in cell sizes so the cell stays in view).
