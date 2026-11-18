@@ -2,7 +2,7 @@ shader_type spatial;
 // Art lane A (netrun E11): the ground block the section cut lays open (CityStreetRooms earth), seen from the camera side
 // through its missing front: only its inner faces are drawn (cull_front). Dark poche in strata bands below grade, a thin
 // bright lip at grade and along the cut plane.
-render_mode unshaded, cull_front, depth_draw_opaque;
+render_mode unshaded, cull_front, depth_draw_opaque, fog_disabled;
 
 uniform vec3 poche : source_color = vec3(0.04, 0.055, 0.13);
 // E11 (alt_E5 strata): paving, fill, clay, rock; each from its depth under grade (x, y, z: where fill, clay, rock begin)

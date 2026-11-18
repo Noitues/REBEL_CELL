@@ -730,7 +730,7 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 	var ukey: String = String(run.get("run_id", ""))
 	var useed: int = ukey.hash()
 	var rooms: Dictionary = e_share_faces(cfg, place.call(rp))
-	var ug: Dictionary = e_layout(cfg, rooms, layers, rp["look"], g, useed, ukey)
+	var ug: Dictionary = e_layout(cfg, rooms, layers, rp["look"], g, useed, ukey, group_ids)
 	if not ug.is_empty():
 		rooms = ug["rooms"]
 	for i in maxi(cfg.zr_net_fit_passes, 1):
@@ -791,7 +791,7 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 		nx["section"] = section_of(cfg, cam, rp["mid"], rp["head"], rp["look"], ground, float(rp["grade"]))
 		rp = nx
 		rooms = e_share_faces(cfg, place.call(rp))
-		ug = e_layout(cfg, rooms, layers, rp["look"], g, useed, ukey)
+		ug = e_layout(cfg, rooms, layers, rp["look"], g, useed, ukey, group_ids)
 		if not ug.is_empty():
 			rooms = ug["rooms"]
 			rp["under"] = ug["plan"]
@@ -800,9 +800,10 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 
 ## Art lane A (netrun E11c): the E rooms laid out: the run grid (e_layout_grid) with zr_e_grid_on and the rooms' run levels
 ## `layers` (id -> level index), else the section rooms into the plan's volumes (e_layout_under). Pure.
-static func e_layout(cfg: CityConfig, rooms: Dictionary, layers: Dictionary, look: Vector2, grade: float, seed: int, key: String) -> Dictionary:
+static func e_layout(cfg: CityConfig, rooms: Dictionary, layers: Dictionary, look: Vector2, grade: float, seed: int, key: String,
+		focus: Array = []) -> Dictionary:
 	if cfg.zr_e_grid_on and not layers.is_empty():
-		return e_layout_grid(cfg, rooms, layers, look, grade, seed, key)
+		return e_layout_grid(cfg, rooms, layers, look, grade, seed, key, focus)
 	return e_layout_under(cfg, rooms, look, grade, seed, key)
 
 
@@ -814,7 +815,8 @@ static func e_layout(cfg: CityConfig, rooms: Dictionary, layers: Dictionary, loo
 ## moves to the next free row away from grade (above) or deeper (below), within the rows there are. Every room stands
 ## centred in its cell, its front face on the frontage's front line. The underground plan's lots are the columns (a basement
 ## under each). {rooms (a copy; each moved room carries its cell), plan (as e_layout_under's)}; {} with no frontage line. Pure.
-static func e_layout_grid(cfg: CityConfig, rooms: Dictionary, layers: Dictionary, look: Vector2, grade: float, seed: int, key: String) -> Dictionary:
+static func e_layout_grid(cfg: CityConfig, rooms: Dictionary, layers: Dictionary, look: Vector2, grade: float, seed: int, key: String,
+		focus: Array = []) -> Dictionary:
 	if is_nan(grade):
 		return {}
 	var lw: Vector3 = CityIsoCamera.lot_to_world(cfg, look) - CityIsoCamera.lot_to_world(cfg, Vector2.ZERO)
@@ -868,7 +870,16 @@ static func e_layout_grid(cfg: CityConfig, rooms: Dictionary, layers: Dictionary
 	var b: PackedFloat32Array = cfg.zr_e_ug_bands_m
 	var taken: Dictionary = {}
 	var out: Dictionary = rooms.duplicate()
+	# E11d: the current room (focus[0]) first, so its forks (the rest of focus) can sit within zr_e_grid_fork_rows of its row
+	var order: Array = []
+	if not focus.is_empty() and rooms.has(focus[0]):
+		order.append(focus[0])
 	for id in ids:
+		if not order.has(id):
+			order.append(id)
+	var cur_row: int = 0
+	var has_cur := false
+	for id in order:
 		var rec: Dictionary = (rooms[id] as Dictionary).duplicate()
 		var box: Dictionary = rec.get("box", {})
 		if box.is_empty() or not layers.has(id):
@@ -886,6 +897,19 @@ static func e_layout_grid(cfg: CityConfig, rooms: Dictionary, layers: Dictionary
 				maxi(cfg.zr_e_grid_up_rows - 1, 0))
 		else:
 			row = -1 - clampi(int((rec.get("slot", {}) as Dictionary).get("tier", 0)), 0, 1)
+		if has_cur and focus.has(id):
+			row = clampi(row, cur_row - cfg.zr_e_grid_fork_rows, cur_row + cfg.zr_e_grid_fork_rows)
+			if up:
+				row = maxi(row, 0)
+			else:
+				row = mini(row, -1)
+		if has_cur and focus.has(id) and cfg.zr_e_grid_fork_cross and taken.has("%d/%d" % [li, row]):
+			# E11d: its row near the current room taken (two forks in one column): the row on the current room's other side
+			var other: int = cur_row - (row - cur_row) if row != cur_row else cur_row - 1
+			if other == 0 and cur_row < 0:
+				other = 0
+			if not taken.has("%d/%d" % [li, other]) and other >= -2 and other < cfg.zr_e_grid_up_rows:
+				row = other
 		var tries: int = 0
 		while taken.has("%d/%d" % [li, row]) and tries < 8:
 			if up:
@@ -894,6 +918,9 @@ static func e_layout_grid(cfg: CityConfig, rooms: Dictionary, layers: Dictionary
 				row = row - 1 if row - 1 >= -2 else -1
 			tries += 1
 		taken["%d/%d" % [li, row]] = true
+		if not focus.is_empty() and id == focus[0]:
+			cur_row = row
+			has_cur = true
 		var y_top: float = 0.0
 		if row >= 0:
 			y_top = grade + cfg.zr_e_grid_ground_bu + float(row) * cfg.zr_e_grid_row_bu + h.y * 2.0
@@ -913,9 +940,7 @@ static func e_layout_grid(cfg: CityConfig, rooms: Dictionary, layers: Dictionary
 		out[id] = rec
 	var strata: Array[Dictionary] = []
 	for st: Dictionary in plan["strata"]:
-		var sb: Dictionary = st["box"]
-		strata.append({"kind": st["kind"], "a0": org + float(sb["a0"]) / mpb, "a1": org + float(sb["a1"]) / mpb,
-			"y0": grade - float(sb["d1"]) / mpb, "y1": grade - float(sb["d0"]) / mpb})
+		strata.append(_world_stratum(cfg, st, org, grade, mpb))
 	return {"rooms": out, "plan": {"strata": strata, "n": n, "ax": ax, "front": front, "grade": grade, "a_org": org}}
 
 
@@ -1019,14 +1044,14 @@ static func e_layout_under(cfg: CityConfig, rooms: Dictionary, look: Vector2, gr
 		var best: Array = []  # [cost, host index, pos]
 		for pass_i in 2:
 			for hi in hosts.size():
-				var hb: Dictionary = (hosts[hi] as Dictionary)["box"]
+				var hb: Dictionary = hosts[hi]
 				var kind: String = String((hosts[hi] as Dictionary)["kind"])
 				var deep: bool = kind == "metro" or kind == "station" or kind == "tunnel"
 				if pass_i == 0 and deep != (tier >= 1):
 					continue
-				if (float(hb["d1"]) - float(hb["d0"])) / mpb < hh + cfg.zr_e_ug_inset_bu:
+				if (float(hb["z1"]) - float(hb["z0"])) / mpb < hh + cfg.zr_e_ug_inset_bu:
 					continue
-				for iv in _free_runs(float(hb["a0"]) / mpb, float(hb["a1"]) / mpb, used.get(hi, []), cfg.zr_e_ug_gap_bu):
+				for iv in _free_runs(float(hb["x0"]) / mpb, float(hb["x1"]) / mpb, used.get(hi, []), cfg.zr_e_ug_gap_bu):
 					if iv.y - iv.x < wide:
 						continue
 					var pos: float = clampf(want, iv.x + wide * 0.5, iv.y - wide * 0.5)
@@ -1037,11 +1062,11 @@ static func e_layout_under(cfg: CityConfig, rooms: Dictionary, look: Vector2, gr
 				break
 		if best.is_empty():
 			continue  # no room left in the plan: it stays where build put it
-		var hb2: Dictionary = (hosts[int(best[1])] as Dictionary)["box"]
+		var hb2: Dictionary = hosts[int(best[1])]
 		var runs: Array = used.get(int(best[1]), [])
 		runs.append([float(best[2]) - wide * 0.5, float(best[2]) + wide * 0.5])
 		used[int(best[1])] = runs
-		var top: float = grade - float(hb2["d0"]) / mpb - cfg.zr_e_ug_inset_bu
+		var top: float = grade - float(hb2["z0"]) / mpb - cfg.zr_e_ug_inset_bu
 		var cxz: Vector2 = ax * (org + float(best[2])) + n * (front - dn)
 		var nc := Vector3(cxz.x, top - h.y, cxz.y)
 		var dlt: Vector3 = nc - ctr
@@ -1051,14 +1076,19 @@ static func e_layout_under(cfg: CityConfig, rooms: Dictionary, look: Vector2, gr
 		if box.has("door"):
 			box["door"] = (box["door"] as Vector2) + Vector2(dlt.x, dlt.z)
 		rec["box"] = box
-		rec["host"] = String((hosts[int(best[1])] as Dictionary)["kind"])
+		rec["host"] = NetrunUnderStub.draw_key(cfg, hb2)
 		out[id] = rec
 	var strata: Array[Dictionary] = []
 	for st: Dictionary in plan["strata"]:
-		var b: Dictionary = st["box"]
-		strata.append({"kind": st["kind"], "a0": org + float(b["a0"]) / mpb, "a1": org + float(b["a1"]) / mpb,
-			"y0": grade - float(b["d1"]) / mpb, "y1": grade - float(b["d0"]) / mpb})
+		strata.append(_world_stratum(cfg, st, org, grade, mpb))
 	return {"rooms": out, "plan": {"strata": strata, "n": n, "ax": ax, "front": front, "grade": grade, "a_org": org}}
+
+
+## A PG8a-shaped stratum `st` (metres: x along from the edge's start, z down from grade) in the section's world terms:
+## {kind (its drawing key, NetrunUnderStub.draw_key), a0, a1 (BU along the cut from `org`), y0, y1 (world y)}. Pure.
+static func _world_stratum(cfg: CityConfig, st: Dictionary, org: float, grade: float, mpb: float) -> Dictionary:
+	return {"kind": NetrunUnderStub.draw_key(cfg, st), "a0": org + float(st["x0"]) / mpb, "a1": org + float(st["x1"]) / mpb,
+		"y0": grade - float(st["z1"]) / mpb, "y1": grade - float(st["z0"]) / mpb}
 
 
 ## The free stretches of [h0, h1] round the taken runs `taken` ([[a0, a1]]), each kept `gap` clear. Sorted. Pure.

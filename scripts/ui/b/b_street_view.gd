@@ -481,6 +481,11 @@ func e_close_ids(s: StreetState) -> Array:
 ## zr_e_over_layers round the current one (rooms at a readable size; the camera pans along the run, the street map shows the
 ## rest). Id order.
 func e_over_ids(s: StreetState) -> Array:
+	if CityView3D.CONFIG.zr_e_grid_on and CityView3D.CONFIG.zr_e_over_whole:  # E11d: the grid's reachable cells only
+		var ids: Array = []
+		for id in BStreetStage.e_cut_set(s):
+			ids.append(id)
+		return ids
 	if CityView3D.CONFIG.zr_e_over_whole:  # E11: the whole run street
 		return e_span_ids(s, Vector2i(-s.layers.size(), s.layers.size()))
 	return e_span_ids(s, CityView3D.CONFIG.zr_e_over_layers)
@@ -616,8 +621,13 @@ func _under_voids() -> Array[Dictionary]:
 		return out
 	for id in BStreetStage.e_cut_set(s):
 		var rec: Dictionary = _recs.get(id, {})
-		if not rec.is_empty() and BStreetStage.plate_level(rec) != "frontage" and not (rec.get("box", {}) as Dictionary).is_empty():
-			out.append(rec["box"])
+		var g: float = float(frontage.get("grade", NAN))
+		var bx: Dictionary = rec.get("box", {}) if not rec.is_empty() else {}
+		if bx.is_empty():
+			continue
+		# under grade (E11d: a grid cell can put a frontage fork under grade too)
+		if BStreetStage.plate_level(rec) != "frontage" or (not is_nan(g) and float(bx["base"]) < g - 0.01):
+			out.append(bx)
 	return out
 
 

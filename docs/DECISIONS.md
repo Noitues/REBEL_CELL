@@ -14349,6 +14349,29 @@ stay) and follows the user's A-192 (3) camera. All numbers are CityConfig `zr_e_
   view is to derive one, the proposal is: deterministically, from the node kind, its layer depth and its id (sorted by id),
   behind config. No new rules data.
 
+### Netrun E11c/d: the run grid, fork rows, the section as the near face, PG8a's shape (coordinator on alt_E7, 2026-11-18)
+- **Run grid** (`BStreetStage.e_layout_grid`, `zr_e_grid_on`). The run is one even grid on the cut. Each run level is a
+  column `zr_e_grid_col_bu` wide, in the run's own direction. Each room takes a row by its tier: a frontage room its storey
+  row above grade (from its storey in build's placement, at most `zr_e_grid_up_rows`), a section room a band row (tier 0
+  basement, tier 1 deep). Two rooms in one cell are packed by node id. The underground plan's lots are the columns.
+- **Fork rows** (a view rule, `zr_e_grid_fork_rows` 1). The current room is placed first. Each of its forks then sits at
+  most one row from the current room's row: a frontage fork stays above grade, a section fork stays below.
+- **Open question for the designer (per-node tier).** The view derives each room's row from what exists: build's storey or
+  section tier, then the fork clamp. If the run should carry a level per node, it needs a rules-data decision.
+- **The section is the frame's near face.** The section's strata and the ground block draw without fog
+  (`section_flat.gdshader`, `section_earth` fog_disabled). At the camera's distance the city fog had greyed them into what
+  read as road. The overview fits only the reachable cells (`e_cut_set`). E7 sizes: rooms at least
+  `zr_e_over_room_h_min` 0.14 (overview) and `zr_e_close_room_h_min` 0.26 (close).
+- **Infrastructure kit, first pass** (`CityStreetRooms.under_kit`, `zr_e_ug_kit_*`). Pipe runs, a duct bank grid,
+  basement bays and columns, the sewer bore, the metro train at half light (`zr_e_ug_train_k`), the station platform, and
+  tunnel ribs. No per-element polish (A-195 (3)).
+- **Hover leader** (`zr_e_leader_docked`). It runs across under the card, then straight down onto the room's top, never
+  diagonally across the section.
+- **PG8a shape.** `NetrunUnderStub` now returns PG8a's `Underground.to_dict()`: {edge, lot_m, lots, strata, slots}, in
+  metres (x along, y across, z down), with PG8a's kinds and forms (matched to port_b/pg8a/strata_dump_seed3.json). The
+  drawing key is a stratum's form when it has a colour, else its kind. When batch 24 merges, the view reads
+  `BCityMap.underground_for(run)` and the stub goes off.
+
 ### Netrun E11b: the section on a slots_along-style underground, section framing, no room labels (A-195, coordinator, 2026-11-18)
 - **Underground plan.** `NetrunUnderStub.slots_along(cfg, edge)` stands in for build's PG8a `Underground.slots_along(edge)`.
   It has the same shape: {strata: [{kind, box (m along, m under grade), material}], slots: host boxes}. Until PG8a lands, it

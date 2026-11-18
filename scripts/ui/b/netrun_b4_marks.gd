@@ -343,6 +343,15 @@ static func ground_path(cfg: CityConfig, a: Vector2, b: Vector2) -> PackedVector
 ## Netrun E9: the hover card's leader to its room: [from (on the card's edge facing the room), to (the room opening's
 ## nearest point to it)]. Pure.
 static func leader(card: Rect2, room: Rect2) -> PackedVector2Array:
+	if CityView3D.CONFIG.zr_e_leader_docked:
+		# E11d (alt_E7's docked card): from the card's edge across at the card's foot, then straight down onto the room's top;
+		# never across the section
+		var ex: float = card.position.x if room.get_center().x < card.position.x else card.end.x
+		var fy2: float = card.end.y - 8.0
+		var tx: float = clampf(room.get_center().x, room.position.x, room.end.x)
+		if room.position.y <= fy2:
+			fy2 = room.position.y - 8.0
+		return PackedVector2Array([Vector2(ex, fy2), Vector2(tx, fy2), Vector2(tx, room.position.y)])
 	var rc: Vector2 = room.get_center()
 	var fx: float = card.position.x if rc.x < card.position.x else (card.end.x if rc.x > card.end.x else rc.x)
 	var fy: float = clampf(rc.y, card.position.y, card.end.y)
@@ -884,8 +893,8 @@ func _draw() -> void:
 	if data.has("leader"):
 		var ld: PackedVector2Array = data["leader"]
 		var lw: float = CityView3D.CONFIG.zr_e_leader_px
-		draw_line(ld[0], ld[1], shadow, lw + cfg.zr_b4_shadow_px, true)
-		draw_line(ld[0], ld[1], NetrunStreetInk.HOVERED, lw, true)
+		draw_polyline(ld, shadow, lw + cfg.zr_b4_shadow_px, true)
+		draw_polyline(ld, NetrunStreetInk.HOVERED, lw, true)
 	# the type tags under the next and hovered stickers, in the state's colour
 	var mono_tag: Font = Palette.mono()
 	var tfs: int = roundi(cfg.zr_b4_tag_px.x)

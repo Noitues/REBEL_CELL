@@ -968,8 +968,8 @@ func test_cut_off_rooms_are_plain_facade() -> void:
 # ---------------------------------------------------------------- E11b: the underground plan, section framing, no labels
 
 func _overlap(p: Dictionary, q: Dictionary) -> bool:
-	return float(p["a0"]) < float(q["a1"]) - 0.0001 and float(q["a0"]) < float(p["a1"]) - 0.0001 \
-		and float(p["d0"]) < float(q["d1"]) - 0.0001 and float(q["d0"]) < float(p["d1"]) - 0.0001
+	return float(p["x0"]) < float(q["x1"]) - 0.0001 and float(q["x0"]) < float(p["x1"]) - 0.0001 \
+		and float(p["z0"]) < float(q["z1"]) - 0.0001 and float(q["z0"]) < float(p["z1"]) - 0.0001
 
 
 func test_under_stub_is_banded_continuous_and_deterministic() -> void:
@@ -980,7 +980,8 @@ func test_under_stub_is_banded_continuous_and_deterministic() -> void:
 	var st: Array = a["strata"]
 	for i in st.size():
 		for j in range(i + 1, st.size()):
-			assert_false(_overlap(st[i]["box"], st[j]["box"]), "no two strata overlap (%d, %d)" % [i, j])
+			if not (bool(st[i]["band"]) or bool(st[j]["band"])):
+				assert_false(_overlap(st[i], st[j]), "no two strata overlap (%s, %s)" % [st[i]["id"], st[j]["id"]])
 	var b: PackedFloat32Array = cfg.zr_e_ug_bands_m
 	for band in b.size():
 		var d: float = (b[band] + (b[band - 1] if band > 0 else 0.0)) * 0.5
@@ -988,17 +989,21 @@ func test_under_stub_is_banded_continuous_and_deterministic() -> void:
 		while at < 180.0:
 			var hit := false
 			for s: Dictionary in st:
-				var bx: Dictionary = s["box"]
-				if at >= float(bx["a0"]) - 0.001 and at <= float(bx["a1"]) + 0.001 and d >= float(bx["d0"]) and d <= float(bx["d1"]):
+				if at >= float(s["x0"]) - 0.001 and at <= float(s["x1"]) + 0.001 and d >= float(s["z0"]) and d <= float(s["z1"]):
 					hit = true
 			assert_true(hit, "band %d is continuous: something at %.0f m" % [band, at])
 			at += 7.5
 	var kinds: Dictionary = {}
 	for s: Dictionary in st:
 		kinds[String(s["kind"])] = true
-	for k: String in ["utility", "basement", "footing", "sewer", "rock"]:
-		assert_true(kinds.has(k), "a %s band" % k)
-	assert_true(kinds.has("metro") or kinds.has("station"), "the metro")
+	for s: Dictionary in st:
+		kinds[String(s["form"])] = true
+		for f: String in ["id", "kind", "form", "material", "zone", "room", "band", "lot0", "lot1", "x0", "x1", "y0", "y1", "z0", "z1", "path"]:
+			assert_true(s.has(f), "PG8a's stratum field %s" % f)
+	for k: String in ["utility", "basement", "footing", "sewer", "rock", "metro", "station"]:
+		assert_true(kinds.has(k), "a %s run" % k)
+	for k: String in ["edge", "lot_m", "lots", "strata", "slots"]:
+		assert_true(a.has(k), "PG8a's to_dict field %s" % k)
 	for sl: Dictionary in a["slots"]:
 		assert_true(NetrunUnderStub.HOSTS.has(String(sl["kind"])), "slots are host volumes only")
 	assert_eq((NetrunUnderStub.slots_along(cfg, {"length_m": 0.5})["strata"] as Array).size(), 0, "too short: nothing")

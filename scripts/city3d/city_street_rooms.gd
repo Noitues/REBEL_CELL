@@ -22,6 +22,7 @@ const CUT_SHADERS: Array[String] = ["res://shaders/city/city_building.gdshader",
 ## Up to this many boxes (the shader's SRC_MAX).
 const MAX_BOXES := 16
 const EARTH_SHADER := preload("res://shaders/city/section_earth.gdshader")
+const SECTION_SHADER := preload("res://shaders/city/section_flat.gdshader")
 ## Frames between two scans of the city for materials that carry the cut (the dress and the road are rebuilt as the camera moves).
 const RESCAN_FRAMES := 20
 
@@ -626,7 +627,7 @@ func show_under(plan: Dictionary, voids: Array[Dictionary]) -> void:
 	_under.mesh = m
 	_under.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat := ShaderMaterial.new()
-	mat.shader = FLAT_SHADER
+	mat.shader = SECTION_SHADER
 	_under.material_override = mat
 	add_child(_under)
 
@@ -644,7 +645,21 @@ static func under_mesh(cfg: CityConfig, plan: Dictionary, voids: Array[Dictionar
 	var edge: Color = Palette.TEXT_MID * cfg.zr_e_cut_edge_gain
 	edge.a = 1.0
 	var ew: float = cfg.zr_e_ug_edge_bu
-	var bp: float = back + 0.04
+	# E11d: the section face stands at the cut (`off`), not at the ground block's back: from an eye over grade the street
+	# behind the cut would lid anything further back. The room voids are holes in it (the rooms stand just behind).
+	var bp: float = (off - cfg.zr_e_ug_face_bu) if cfg.zr_e_ug_at_cut else back + 0.04
+	var holes: Array[Rect2] = []
+	var vr: Array[Rect2] = []
+	for box: Dictionary in voids:
+		var lo: float = INF
+		var hi: float = -INF
+		for w: Vector3 in BStreetRooms.corners(box):
+			lo = minf(lo, ax.dot(Vector2(w.x, w.z)))
+			hi = maxf(hi, ax.dot(Vector2(w.x, w.z)))
+		var r := Rect2(lo, float(box["base"]), hi - lo, float(box["top"]) - float(box["base"]))
+		vr.append(r)
+		if cfg.zr_e_ug_at_cut:
+			holes.append(r)
 	var quad := func(a0: float, a1: float, y0: float, y1: float, np: float, col: Color) -> void:
 		var p00 := ax * a0 + n * np
 		var p10 := ax * a1 + n * np
@@ -653,25 +668,32 @@ static func under_mesh(cfg: CityConfig, plan: Dictionary, voids: Array[Dictionar
 		for i: int in [0, 1, 2, 0, 2, 3]:
 			v.append(q[i])
 			c.append(lc)
+	var face := func(a0: float, a1: float, y0: float, y1: float, np: float, col: Color) -> void:
+		for r: Rect2 in sub_rects(Rect2(a0, y0, a1 - a0, y1 - y0), holes):
+			quad.call(r.position.x, r.end.x, r.position.y, r.end.y, np, col)
 	var frame := func(a0: float, a1: float, y0: float, y1: float, np: float) -> void:
-		quad.call(a0, a1, y0, y0 + ew, np, edge)
-		quad.call(a0, a1, y1 - ew, y1, np, edge)
-		quad.call(a0, a0 + ew, y0, y1, np, edge)
-		quad.call(a1 - ew, a1, y0, y1, np, edge)
+		face.call(a0, a1, y0, y0 + ew, np, edge)
+		face.call(a0, a1, y1 - ew, y1, np, edge)
+		face.call(a0, a0 + ew, y0, y1, np, edge)
+		face.call(a1 - ew, a1, y0, y1, np, edge)
 	for st: Dictionary in plan.get("strata", []):
 		var col: Color = cfg.zr_e_ug_cols.get(String(st["kind"]), Color(0.15, 0.15, 0.18))
-		quad.call(float(st["a0"]), float(st["a1"]), float(st["y0"]), float(st["y1"]), bp, col)
+		face.call(float(st["a0"]), float(st["a1"]), float(st["y0"]), float(st["y1"]), bp, col)
 		frame.call(float(st["a0"]), float(st["a1"]), float(st["y0"]), float(st["y1"]), bp + 0.02)
-	for box: Dictionary in voids:
-		var a_lo: float = INF
-		var a_hi: float = -INF
+		if cfg.zr_e_ug_kit_on:
+			for p: Dictionary in under_kit(cfg, st):
+				face.call(float(p["a0"]), float(p["a1"]), float(p["y0"]), float(p["y1"]), bp + 0.01, p["col"])
+	for vi in voids.size():
 		var f: float = -INF
-		for w: Vector3 in BStreetRooms.corners(box):
-			var a: float = ax.dot(Vector2(w.x, w.z))
-			a_lo = minf(a_lo, a)
-			a_hi = maxf(a_hi, a)
+		for w: Vector3 in BStreetRooms.corners(voids[vi]):
 			f = maxf(f, n.dot(Vector2(w.x, w.z)))
-		frame.call(a_lo - ew, a_hi + ew, float(box["base"]) - ew, float(box["top"]) + ew, f + 0.03)
+		var r2: Rect2 = vr[vi]
+		var np2: float = bp + 0.03 if cfg.zr_e_ug_at_cut else f + 0.03
+		# the void's bright edge, just outside its hole
+		quad.call(r2.position.x - ew, r2.end.x + ew, r2.position.y - ew, r2.position.y, np2, edge)
+		quad.call(r2.position.x - ew, r2.end.x + ew, r2.end.y, r2.end.y + ew, np2, edge)
+		quad.call(r2.position.x - ew, r2.position.x, r2.position.y, r2.end.y, np2, edge)
+		quad.call(r2.end.x, r2.end.x + ew, r2.position.y, r2.end.y, np2, edge)
 	var g: float = float(plan.get("grade", 0.0))
 	var all_a0: float = INF
 	var all_a1: float = -INF
@@ -689,6 +711,90 @@ static func under_mesh(cfg: CityConfig, plan: Dictionary, voids: Array[Dictionar
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return m
+
+
+## Netrun E11d (pure): the infrastructure kit of stratum `st` ({kind, a0, a1, y0, y1}, world BU) as flat parts
+## [{a0, a1, y0, y1, col}] on the section, by kind (a first pass, no per-element polish): utility pipe runs, a duct bank's
+## conduit grid, a basement's parking bays and columns, the sewer main's pipe, the metro's train at half light, the
+## station's platform and riders' bench, the tunnel's lining ribs, the footing's hatching. Sizes zr_e_ug_kit_*.
+static func under_kit(cfg: CityConfig, st: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var a0: float = float(st["a0"])
+	var a1: float = float(st["a1"])
+	var y0: float = float(st["y0"])
+	var y1: float = float(st["y1"])
+	var h: float = y1 - y0
+	var k: Vector4 = cfg.zr_e_ug_kit  # x: a pipe's height, y: the bay / rib pitch, z: a column's width, w: an inset
+	var add := func(p0: float, p1: float, q0: float, q1: float, col: Color) -> void:
+		if p1 - p0 > 0.001 and q1 - q0 > 0.001:
+			out.append({"a0": p0, "a1": p1, "y0": q0, "y1": q1, "col": col})
+	var lit: Color = cfg.zr_e_ug_kit_lit
+	match String(st["kind"]):
+		"utility":
+			for i in 3:
+				var y: float = y0 + h * (0.25 + 0.25 * float(i))
+				add.call(a0, a1, y - k.x * 0.5, y + k.x * 0.5, [Color(0.36, 0.3, 0.2), Color(0.22, 0.32, 0.36), Color(0.34, 0.22, 0.2)][i])
+		"duct_bank":
+			var a: float = a0 + k.w
+			while a + k.x < a1 - k.w:
+				for j in 2:
+					var y2: float = y0 + h * (0.3 + 0.4 * float(j))
+					add.call(a, a + k.x, y2 - k.x * 0.5, y2 + k.x * 0.5, Color(0.08, 0.08, 0.1))
+				a += k.x * 2.0
+		"basement":
+			add.call(a0, a1, y0, y0 + k.w * 0.5, Color(0.2, 0.2, 0.22))  # the slab
+			var b: float = a0 + k.y
+			while b < a1 - k.z:
+				add.call(b - k.z * 0.5, b + k.z * 0.5, y0, y1, Color(0.19, 0.19, 0.22))  # columns
+				add.call(b - k.y * 0.5 + k.w, b - k.w, y0 + k.w * 0.5, y0 + k.w * 0.5 + k.x * 0.2, Color(0.55, 0.5, 0.3))  # bay line
+				b += k.y
+			add.call(a0 + k.w, a1 - k.w, y1 - k.x * 0.3, y1 - k.x * 0.15, lit * 0.6)  # the ceiling light strip
+		"sewer":
+			var m: float = (y0 + y1) * 0.5
+			add.call(a0, a1, m - h * 0.32, m + h * 0.32, Color(0.1, 0.09, 0.09))  # the pipe's bore
+			add.call(a0, a1, m - h * 0.32, m - h * 0.18, Color(0.16, 0.24, 0.24))  # the water
+			add.call(a0, a1, m + h * 0.32, m + h * 0.38, Color(0.32, 0.2, 0.15))  # the brick crown
+		"metro":
+			add.call(a0, a1, y0 + k.w, y0 + k.w * 1.5, Color(0.25, 0.25, 0.28))  # the track bed
+			var c: float = a0 + k.w
+			while c + k.y * 1.6 < a1 - k.w:
+				add.call(c, c + k.y * 1.5, y0 + k.w * 1.5, y0 + h * 0.62, Color(0.2, 0.22, 0.26))  # a car
+				add.call(c + k.w, c + k.y * 1.5 - k.w, y0 + h * 0.42, y0 + h * 0.54, lit * cfg.zr_e_ug_train_k)  # windows
+				c += k.y * 1.6
+		"station":
+			add.call(a0, a1, y0, y0 + h * 0.18, Color(0.3, 0.3, 0.33))  # the platform
+			add.call(a0, a1, y0 + h * 0.18, y0 + h * 0.2, Color(0.8, 0.7, 0.2))  # its edge line
+			add.call(a0 + k.w, a1 - k.w, y1 - k.x * 0.3, y1 - k.x * 0.15, lit * 0.7)  # the light strip
+		"tunnel":
+			var r: float = a0 + k.y * 0.5
+			while r < a1:
+				add.call(r - k.z * 0.25, r + k.z * 0.25, y0 + k.w, y1 - k.w, Color(0.22, 0.21, 0.24))  # lining ribs
+				r += k.y * 0.5
+		"footing":
+			add.call(a0, a1, y0, y1, Color(0.3, 0.3, 0.33))
+	return out
+
+
+## Rect `r` less every rect of `holes` (axis-aligned, in the section's along / height terms): the pieces left, in order. Pure.
+static func sub_rects(r: Rect2, holes: Array[Rect2]) -> Array[Rect2]:
+	var parts: Array[Rect2] = [r]
+	for h: Rect2 in holes:
+		var next: Array[Rect2] = []
+		for p: Rect2 in parts:
+			var i: Rect2 = p.intersection(h)
+			if not p.intersects(h) or i.size.x <= 0.0001 or i.size.y <= 0.0001:
+				next.append(p)
+				continue
+			if i.position.y > p.position.y:
+				next.append(Rect2(p.position.x, p.position.y, p.size.x, i.position.y - p.position.y))
+			if i.end.y < p.end.y:
+				next.append(Rect2(p.position.x, i.end.y, p.size.x, p.end.y - i.end.y))
+			if i.position.x > p.position.x:
+				next.append(Rect2(p.position.x, i.position.y, i.position.x - p.position.x, i.size.y))
+			if i.end.x < p.end.x:
+				next.append(Rect2(i.end.x, i.position.y, p.end.x - i.end.x, i.size.y))
+		parts = next
+	return parts
 
 
 func _earth_on() -> bool:

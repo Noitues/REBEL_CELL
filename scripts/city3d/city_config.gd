@@ -2800,13 +2800,15 @@ func tier_for(city_quality: int) -> int:
 ## only reachable rooms are cut open.
 @export var zr_e_cut_off_plain: bool = true
 ## E9: the close view's room is at most zr_e_close_room_h_max of the view height (the frame pulled back until it is).
-@export var zr_e_close_room_h_max: float = 0.22
+@export var zr_e_close_room_h_max: float = 0.3
 ## E9: the route links run along the ground under the rooms: down zr_e_link_drop_px from the lower pin, across, up.
 @export var zr_e_link_ground: bool = true
 @export var zr_e_link_drop_px: float = 28.0
 ## E9: a line from the hover card to its room (zr_e_leader_px wide, in the hovered ink).
 @export var zr_e_leader: bool = true
 @export var zr_e_leader_px: float = 2.0
+## E11d: the leader runs across under the card, then down onto the room's top (alt_E7's docked card), not diagonally.
+@export var zr_e_leader_docked: bool = true
 ## E8: the route links stay out of the foreground: a link with an end off the frame (or under a HUD panel: the street map)
 ## is cut to a stub zr_e_link_stub_px long from its end in frame (0: not drawn; the edge pointer says where the room is);
 ## with no end in frame it is not drawn. The HUD panels are kept clear by zr_e_keep_out_pad_px.
@@ -2903,8 +2905,8 @@ func tier_for(city_quality: int) -> int:
 ## (close) of the view height (the frame never pulls back further; a room still out keeps its edge pointer, and an overview
 ## that cannot hold the whole run frames the current room and its forks: it scrolls with the run), and the grade sits
 ## zr_e_grade_y_k down the view (the section the lower part, the frontage above).
-@export var zr_e_over_room_h_min: float = 0.1
-@export var zr_e_close_room_h_min: float = 0.15
+@export var zr_e_over_room_h_min: float = 0.14
+@export var zr_e_close_room_h_min: float = 0.26
 @export var zr_e_grade_y_k: float = 0.42
 ## A-195 (1, the user): no room labels (name tags, the vault's label) on the E street; the hover card and the street map
 ## carry the names. The 1 / 2 badges and YOU stay.
@@ -2925,6 +2927,18 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_grid_row_bu: float = 6.2
 @export var zr_e_grid_ground_bu: float = 0.3
 @export var zr_e_grid_up_rows: int = 2
+## E11d (coordinator): the current room's forks sit at most zr_e_grid_fork_rows rows from its row in their columns (a view
+## rule: a frontage fork stays above grade, a section fork under it).
+@export var zr_e_grid_fork_rows: int = 1
+## E11d: a fork whose row by the current room is taken (two forks in one column) takes the row on the current room's other
+## side, across grade if need be (a view rule: the grid cell, not the room's place, decides its row).
+@export var zr_e_grid_fork_cross: bool = true
+## E11d: the section's infrastructure kit (CityStreetRooms.under_kit): on, the sizes (x: a pipe, y: the bay / rib pitch,
+## z: a column, w: an inset; BU), the lit colour of strips and windows and the train's light (half light, alt_E7).
+@export var zr_e_ug_kit_on: bool = true
+@export var zr_e_ug_kit: Vector4 = Vector4(0.35, 2.4, 0.3, 0.3)
+@export var zr_e_ug_kit_lit: Color = Color(0.85, 0.8, 0.6)
+@export var zr_e_ug_train_k: float = 0.5
 @export var zr_e_ug_bands_m: PackedFloat32Array = PackedFloat32Array([0.6, 2.4, 12.9, 15.9, 26.5])
 @export var zr_e_ug_run_m: Vector2 = Vector2(12.0, 30.0)
 @export var zr_e_ug_lot_m: float = 20.0
@@ -2934,13 +2948,20 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_ug_rock_m: float = 40.0
 @export var zr_e_ug_gap_bu: float = 0.6
 @export var zr_e_ug_inset_bu: float = 0.25
+## The stub's strata half width across the street (m; PG8a's y0 / y1).
+@export var zr_e_ug_half_w_m: float = 15.0
 ## The strata colours by kind (unlit, the section's poche) and their outline (a thin bright edge round every volume and room
 ## void, Palette.TEXT_MID times zr_e_cut_edge_gain), the outline zr_e_ug_edge_bu wide.
-@export var zr_e_ug_cols: Dictionary = {"fill": Color(0.30, 0.24, 0.15), "utility": Color(0.17, 0.19, 0.23),
-	"duct_bank": Color(0.21, 0.21, 0.24), "basement": Color(0.13, 0.13, 0.16), "footing": Color(0.27, 0.27, 0.3),
-	"service_corridor": Color(0.15, 0.16, 0.2), "sewer": Color(0.22, 0.15, 0.12), "metro": Color(0.12, 0.13, 0.17),
-	"station": Color(0.16, 0.17, 0.21), "tunnel": Color(0.14, 0.13, 0.15), "rock": Color(0.17, 0.18, 0.22)}
+@export var zr_e_ug_cols: Dictionary = {"fill": Color(0.46, 0.36, 0.22), "utility": Color(0.26, 0.28, 0.33),
+	"duct_bank": Color(0.31, 0.31, 0.35), "basement": Color(0.21, 0.21, 0.25), "footing": Color(0.38, 0.38, 0.42),
+	"service_corridor": Color(0.23, 0.24, 0.3), "sewer": Color(0.34, 0.24, 0.19), "metro": Color(0.19, 0.2, 0.26),
+	"station": Color(0.25, 0.26, 0.32), "tunnel": Color(0.22, 0.21, 0.24), "rock": Color(0.27, 0.28, 0.34),
+	"storm": Color(0.16, 0.2, 0.22), "water_table": Color(0.12, 0.2, 0.26), "data_vault": Color(0.1, 0.12, 0.18)}
 @export var zr_e_ug_edge_bu: float = 0.05
+## E11d: the section face stands at the cut (zr_e_ug_face_bu behind the plane), the reachable rooms' voids holes in it;
+## off: on the ground block's back (the street behind the cut lids it from an eye over grade).
+@export var zr_e_ug_at_cut: bool = true
+@export var zr_e_ug_face_bu: float = 0.08
 ## E5: the current and walked rooms' kit colour mixed only zr_e_ours_k toward the Cell's lime (the pen circle and arrow say
 ## which room is ours, so the room keeps its own light and reads as a lit interior, not a pale block).
 @export var zr_e_ours_k: float = 0.0
