@@ -343,7 +343,7 @@ static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true) -> v
 	var unb: int = c.street.unb_credits if c.street != null and in_run else 0
 	# RS1b pass 10 (judge raid_ig13: "CREDITS 0 beside RAID BUDGET 35 reads as a contradiction"): in a raid the bar's
 	# chip is the campaign's BANKED credits; the shelf's RAID BUDGET is the raid's own purse
-	var cr_word: String = "BANKED" if c.screen == BCampaignState.SCREEN_RAID else "CREDITS"
+	var cr_word: String = "CREDITS"  # designer 11-17: the HUD shows the same things on every screen; the raid budget has its own name (RH2)
 	items.append([TextDb.mark(cr_word), str(c.credits), ("+%d" % unb) if unb > 0 else "",
 		(TranslationServer.translate("Credits banked: %d.") % c.credits) + ((TranslationServer.translate(" %d more are unbanked until the run ends.") % unb) if unb > 0 else ""), "banked"])
 	items.append([TextDb.mark("CREW"), str(c.crew.size()), "/%d" % g.K.lv("crewPlaces"),
