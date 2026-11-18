@@ -494,9 +494,16 @@ func test_b9a2_frames_board_facing_buy_rule_and_hover() -> void:
 			assert_ne(sb.border_color, BHqScreen.PICKED, "%s: short reads desaturated" % k)
 	var order: HqTiltFrame = screen.find_child("Panel_ORDER", true, false) as HqTiltFrame
 	assert_eq(order.hot, 0.0, "no hologram at rest")
-	order.notification(Control.NOTIFICATION_MOUSE_ENTER)
-	await get_tree().process_frame
-	assert_true(order.hovered, "the pointer over WEAPON ORDER")
+	var mv := InputEventMouseMotion.new()
+	mv.position = order.get_global_transform_with_canvas() * (order.size * 0.5)
+	order._input(mv)
+	assert_true(order.hovered, "the pointer over WEAPON ORDER (over a child, too)")
+	var crew: HqTiltFrame = screen.find_child("Panel_CREW", true, false) as HqTiltFrame
+	crew._input(mv)
+	assert_false(crew.hovered, "only the panel under the pointer")
+	mv.position = Vector2(-10.0, -10.0)
+	order._input(mv)
+	assert_false(order.hovered, "and it lets go when the pointer leaves")
 	var svc_row: Control = screen.buttons["shop:heat"]
 	svc_row.grab_focus()
 	var svc: HqTiltFrame = screen.find_child("Panel_SERVICES", true, false) as HqTiltFrame

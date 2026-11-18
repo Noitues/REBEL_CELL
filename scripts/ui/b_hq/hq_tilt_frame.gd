@@ -42,12 +42,12 @@ const SCAN_A := 0.05
 ## chamfer's lift and width.
 const GLOW_STEPS := 5
 const GLOW_PX := 10.0
-const GLOW_A := 0.1
+const GLOW_A := 0.14
 const HALO_STEPS := 4
 const HALO_PX := 14.0
-const HALO_A := 0.1
+const HALO_A := 0.16
 const EDGE_A := 0.9
-const EDGE_PX := 1.6
+const EDGE_PX := 2.2
 const CHAMFER_LIFT := 0.4
 const CHAMFER_PX := 2.0
 ## B9a2: one intensity for every panel's edge: a colour brighter than the net cyan is stepped down by its luminance's
@@ -57,7 +57,7 @@ const EDGE_STEP_MIN := 0.55
 ## The inner rail (the sign's second stroke): its inset (px), width (px) and alpha.
 const RAIL_IN := 6.0
 const RAIL_PX := 1.2
-const RAIL_A := 0.55
+const RAIL_A := 0.7
 ## The floor emitter under the foot: its width (share of the foot), its depth (px), its alpha and rings; how much
 ## brighter it burns while the panel is hot.
 const EMIT_W := 0.6
@@ -69,8 +69,8 @@ const EMIT_HOT := 2.2
 ## The board: its alpha at rest and at an entry (B9a2: dim, up to about 60 % near the wires), how far an entry lights
 ## it (px), a content band's growth across and up / down (px; B9a2: 72 x 22 of the 1080 frame), its soft edge (px), the
 ## dark band's alpha, the most bands and entries.
-const BOARD_REST_A := 0.09
-const BOARD_PEAK_A := 0.6
+const BOARD_REST_A := 0.11
+const BOARD_PEAK_A := 0.72
 const BOARD_ENTRY_R := 113.0
 const BAND_GROW := Vector2(24.0, 7.0)
 const BAND_SOFT := 6.0
@@ -321,25 +321,21 @@ func _collect(n: Node, to_me: Transform2D, out: Array[Rect2]) -> void:
 
 
 func _notification(what: int) -> void:
-	match what:
-		NOTIFICATION_MOUSE_ENTER:
-			_set_hovered(true)
-		NOTIFICATION_MOUSE_EXIT:
-			_set_hovered(_mouse_inside())
+	if what == NOTIFICATION_MOUSE_EXIT and not _inside(get_local_mouse_position()):
+		_set_hovered(false)
 
 
-func _process(_delta: float) -> void:
-	# the pointer usually lands on a child (a button, a row), whose enter and exit never reach the frame: read the
-	# pointer against the frame's own outline every frame while it is shown
-	var on: bool = _mouse_inside()
-	if on != hovered:
-		_set_hovered(on)
+## The pointer's motion against the frame's own outline (it usually sits on a child, whose enter and exit never reach
+## the frame; the event's position, not the OS cursor, so a pushed motion counts too). Never consumes the event.
+func _input(e: InputEvent) -> void:
+	var m := e as InputEventMouseMotion
+	if m == null:
+		return
+	_set_hovered(_inside(get_global_transform_with_canvas().affine_inverse() * m.position))
 
 
-func _mouse_inside() -> bool:
-	if not is_visible_in_tree():
-		return false
-	return Geometry2D.is_point_in_polygon(get_local_mouse_position(), outline())
+func _inside(p: Vector2) -> bool:
+	return is_visible_in_tree() and Geometry2D.is_point_in_polygon(p, outline())
 
 
 func _on_focus(c: Control) -> void:
