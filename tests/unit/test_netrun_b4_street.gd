@@ -180,7 +180,7 @@ const R2_ROOMS: Array = [
 	{"id": 31, "rect": Rect2(428.4, 313.8, 49.1, 62.6), "state": &"walked", "layer": 2, "vault": false},
 	{"id": 32, "rect": Rect2(375.4, 307.5, 51.4, 64.9), "state": &"cut", "layer": 2, "vault": false},
 	{"id": 33, "rect": Rect2(510.4, 403.4, 41.3, 48.2), "state": &"cut", "layer": 2, "vault": false},
-	{"id": 41, "rect": Rect2(662.0, 481.1, 40.0, 46.3), "state": &"hovered", "layer": 3, "vault": false},
+	{"id": 41, "rect": Rect2(662.0, 481.1, 40.0, 46.3), "state": &"hovered", "layer": 3, "vault": false, "kind": "elite"},
 	{"id": 42, "rect": Rect2(596.9, 381.1, 40.0, 45.4), "state": &"cut", "layer": 3, "vault": false},
 	{"id": 43, "rect": Rect2(555.4, 391.9, 40.0, 46.8), "state": &"cut", "layer": 3, "vault": false},
 	{"id": 51, "rect": Rect2(676.9, 232.8, 41.3, 50.2), "state": &"ahead", "layer": 4, "vault": false},
@@ -222,8 +222,9 @@ func test_r2_state_stickers_never_overlap() -> void:
 	assert_eq(str(at), str(NetrunB4Marks.place_stickers(cfg, R2_ROOMS.duplicate(), R2_SAFE)), "deterministic")
 
 
-func test_r2_state_vault_label_and_ticks_clear() -> void:
-	var at: Dictionary = NetrunB4Marks.place_stickers(cfg, R2_ROOMS, R2_SAFE)
+func test_r2_state_vault_label_tags_and_ticks_clear() -> void:
+	var reserved: Dictionary = {}
+	var at: Dictionary = NetrunB4Marks.place_stickers(cfg, R2_ROOMS, R2_SAFE, reserved)
 	var rooms: Array = []
 	var feet: Array[Rect2] = []
 	var vault: Dictionary = {}
@@ -235,11 +236,19 @@ func test_r2_state_vault_label_and_ticks_clear() -> void:
 		feet.append(NetrunB4Marks.foot_rect(rm["at"], rm["fp"]))
 		if bool(rm["vault"]):
 			vault = rm
-	var vl: Rect2 = NetrunB4Marks.vault_label_rect(cfg, rooms, vault["at"], vault["fp"], R2_SAFE)
+	var vl: Rect2 = reserved["vault_label"]
 	assert_true(R2_SAFE.encloses(vl), "THE VAULT stays inside the safe rect")
 	for fr: Rect2 in feet:
 		assert_false(vl.intersects(fr), "THE VAULT clears every sticker")
-	var ticks: Array[Dictionary] = NetrunB4Marks.clear_ticks(cfg, R2_TICKS, {"rooms": rooms, "vault_label": vl})
+	var vfoot: Rect2 = NetrunB4Marks.foot_rect(vault["at"], vault["fp"])
+	assert_true(vl.grow(cfg.zr_b4_sticker_gap_px * 2.0 + 1.0).intersects(vfoot), "THE VAULT sits right beside the vault's ring")
+	var tags: Array = reserved.get("tags", [])
+	assert_eq(tags.size(), 1, "one type tag: the hovered option (the run has one way on)")
+	assert_eq(String(tags[0]["word"]), BWords.node_word(StreetNodeState.T_ELITE), "the hovered room's type")
+	for fr: Rect2 in feet:
+		assert_false((tags[0]["rect"] as Rect2).intersects(fr), "the tag clears every sticker")
+	assert_false((tags[0]["rect"] as Rect2).intersects(vl), "the tag clears THE VAULT")
+	var ticks: Array[Dictionary] = NetrunB4Marks.clear_ticks(cfg, R2_TICKS, {"rooms": rooms, "vault_label": vl, "tags": tags})
 	assert_eq(ticks.size(), R2_TICKS.size(), "every tick kept")
 	var labels: Array[Rect2] = []
 	for t: Dictionary in ticks:

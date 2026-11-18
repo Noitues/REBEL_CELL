@@ -217,7 +217,7 @@ func _dump_marks(v: Control) -> void:
 		var r: Rect2 = rm["rect"]
 		var at: Vector2 = rm["at"]
 		rooms.append({"id": int(rm["id"]), "rect": [r.position.x, r.position.y, r.size.x, r.size.y], "state": String(rm["state"]),
-			"layer": int(rm["layer"]), "vault": bool(rm["vault"]), "at": [at.x, at.y], "fp": float(rm["fp"])})
+			"layer": int(rm["layer"]), "vault": bool(rm["vault"]), "kind": String(rm["kind"]), "at": [at.x, at.y], "fp": float(rm["fp"])})
 	var ticks: Array = []
 	for t: Dictionary in mk.data.get("ticks", []):
 		var lr: Rect2 = t["label"]

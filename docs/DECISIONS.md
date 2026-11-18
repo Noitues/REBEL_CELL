@@ -14170,3 +14170,15 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
   - Cut-off rooms: the facade fill, hatch and outline are gone (they read as scene geometry); the room is a dim grey
     `past` sticker, small, in a thin `NetrunStreetInk.CUT` ring at `zr_b4_cut_sticker_a` 0.55.
   - The hovered room's frame is a plain pink outline (no fill), as the ROUTE KEY swatch.
+- **Round 4** (critic netrun_ig3: r3 6.0 vs r2 5.5 vs before 3.0; art items only):
+  - THE VAULT label is attached to the ringed vault node. Its slot is reserved right after the vault sticker is placed, so
+    later ahead and cut-off stickers move round it. Slots are tried above the ring (under the beam) first, then below-left,
+    left, below, below-right, right and the upper diagonals, stepping out half a label height per try. It never lies over a
+    sticker, may lie over dashed links, and has a heavy dark under-stroke (`zr_b4_vault_label_stroke_px`).
+  - Cut-off rooms read as cut, not faint: a dark disc, the grey `past` sticker at alpha 0.4, a thin cut-grey ring and a
+    grease-pencil X in `NetrunStreetInk.CUT` (`zr_b4_cut_x_px`).
+  - Ahead and cut-off stickers are 0.6 of the full size (was 0.65). Not done: desaturating the ahead stickers, which would
+    need a shader for one small gain.
+  - Type tags (ROUTER / ELITE ROUTER / TERMINAL / MAINFRAME / SERVER RACK, from `BWords.node_word`) go under next and hovered
+    stickers only, in the mono face at `zr_b4_tag_px`, in the state colour. They are reserved like stickers, so nothing
+    covers them, and the L labels step clear of them.

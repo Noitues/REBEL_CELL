@@ -2618,10 +2618,10 @@ func tier_for(city_quality: int) -> int:
 ## the room; the cut-off rooms' grey sticker's alpha.
 @export var zr_b4_sticker_step_k: float = 0.7
 @export var zr_b4_sticker_tries: int = 4
-@export var zr_b4_cut_sticker_a: float = 0.55
+@export var zr_b4_cut_sticker_a: float = 0.4
 ## B4 round 3 (critic netrun_ig2: the far end piles up): the ahead and cut-off stickers' share of the full size (walked, next and
 ## hovered keep it), the clear gap px between sticker footprints, the vertical steps when no ring fits.
-@export var zr_b4_small_k: float = 0.65
+@export var zr_b4_small_k: float = 0.6
 @export var zr_b4_sticker_gap_px: float = 4.0
 @export var zr_b4_sticker_climb: int = 8
 ## B4 round 3: the state rings' widths px (x: walked / next / hovered, y: ahead, z: cut off) and the vault ring's width px (its
@@ -2631,3 +2631,9 @@ func tier_for(city_quality: int) -> int:
 ## B4 round 3: a road tick's L label over a sticker or the vault label steps down the road zr_b4_tick_px.y at a time, at most
 ## `tick_clear_tries` times.
 @export var zr_b4_tick_clear_tries: int = 6
+## B4 round 4 (critic netrun_ig3): the room-type tag under a next or hovered sticker (x: font px, y: gap px under the
+## footprint), the cut-off sticker's grease-pencil X stroke px, and the dark under-stroke px of THE VAULT label (it may lie
+## over dashed links).
+@export var zr_b4_tag_px: Vector2 = Vector2(15.0, 2.0)
+@export var zr_b4_cut_x_px: float = 3.0
+@export var zr_b4_vault_label_stroke_px: float = 10.0
