@@ -248,11 +248,9 @@ func facade_on() -> bool:
 	return cfg.fr_on_city_map
 
 
-## The facade hour of this view: the netrun street's fixed fr_street_hour, else from night_share over fr_map_hour.
+## The facade hour of this view (CityConfig.facade_hour of its role; designer 11-18: a fixed night hour, no cycle).
 func facade_hour() -> float:
-	if facade_role() == &"street":
-		return cfg.fr_street_hour
-	return lerpf(cfg.fr_map_hour.x, cfg.fr_map_hour.y, night_share)
+	return cfg.facade_hour(facade_role())
 
 
 ## The packed facade specs of the model's city (FacadeRules.specs + pack), built once per city and shared.

@@ -125,6 +125,14 @@
 			"seconds": 1.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_underground.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_pg2.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_lamp_plan.gd": {
 			"seconds": 1.0,
 			"tier": "fast"
@@ -1030,6 +1038,10 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_netrun_b4_street.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_netrun_e_street.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
 		},

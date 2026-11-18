@@ -484,7 +484,7 @@ BCardData.b_card_overload.display_name,OVERLOAD
 BCardData.b_card_overwatch.display_name,OVERWATCH
 BCardData.b_card_pandemic.display_name,PANDEMIC
 BCardData.b_card_patch.display_name,PATCH
-BCardData.b_card_payload.display_name,PAYLOAD
+BCardData.b_card_payload.display_name,RUPTURE
 BCardData.b_card_pincer.display_name,PINCER
 BCardData.b_card_pinpoint.display_name,PINPOINT
 BCardData.b_card_probe.display_name,PROBE
@@ -2425,7 +2425,6 @@ Key,Key
 "Known beam %d: %s, fires after the RESPONSE","Known beam %d: %s, fires after the RESPONSE"
 Known beam %d: waits for more Heat,Known beam %d: waits for more Heat
 Known intel on this raid. Hold TAB for the full order.,Known intel on this raid. Hold TAB for the full order.
-L%d,L%d
 LASH,LASH
 LAUNCH,LAUNCH
 LAYER %d OF %d,LAYER %d OF %d
@@ -3118,7 +3117,6 @@ OVFL,OVFL
 OWNED,OWNED
 OWNED  %d / 12  →  %d,OWNED  %d / 12  →  %d
 Off (no correction),Off (no correction)
-On capture:,On capture:
 "On the map: %d DOWN, %d TAKEN","On the map: %d DOWN, %d TAKEN"
 "Once cleared you can claim it (Schematics): it becomes a node of your network, which raids come for.","Once cleared you can claim it (Schematics): it becomes a node of your network, which raids come for."
 One more INFECTED card reaches the CITY LOST line: the campaign ends when this raid resolves.,One more INFECTED card reaches the CITY LOST line: the campaign ends when this raid resolves.
@@ -3403,7 +3401,6 @@ ROUND %d/%d,ROUND %d/%d
 ROUTE,ROUTE
 ROUTE  %s,ROUTE  %s
 ROUTE // pick the next node,ROUTE // pick the next node
-ROUTE KEY,ROUTE KEY
 ROUTE VIEW,ROUTE VIEW
 ROUTER,ROUTER
 ROUTER CLEARED,ROUTER CLEARED

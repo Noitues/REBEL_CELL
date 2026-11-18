@@ -306,7 +306,7 @@
    "nm": "FIREWALL [counters: FIRE]",
    "retake": "FIREWALL",
    "layout": "NODE:3,FIREWALL:3,TURRET:2,ICE:1,RELAY:1,CACHE:1",
-   "rule": "[SHIELD|Shield]: a segment next to a FIREWALL of its own side takes 1 less from every single-target hit. Viruses, PAYLOAD and area damage (OVERLOAD, DETONATE, SALVO, TIME BOMB) ignore shields; take a FIREWALL and it shields your side. RETAKE: a corp FIREWALL that runs its protocol also takes back the weakest neighbor of yours with 2 or less integrity (off in your first fight of a campaign).",
+   "rule": "[SHIELD|Shield]: a segment next to a FIREWALL of its own side takes 1 less from every single-target hit. Viruses, RUPTURE and area damage (OVERLOAD, DETONATE, SALVO, TIME BOMB) ignore shields; take a FIREWALL and it shields your side. RETAKE: a corp FIREWALL that runs its protocol also takes back the weakest neighbor of yours with 2 or less integrity (off in your first fight of a campaign).",
    "counters": "FIRE",
    "how_to_beat": [
     {
@@ -657,7 +657,7 @@
     "type": "FIREWALL",
     "x": 4
    },
-   "rule": "QUARANTINE (standing): while a corp FIREWALL stands that is not scrambled or disarmed, the virus on EVERY corp segment is cleared at END TURN (after its tick). PAYLOAD and NECROSIS cash virus in at once; kill the FIREWALLs (extra integrity, marked), SCRAMBLE or DISARM them.",
+   "rule": "QUARANTINE (standing): while a corp FIREWALL stands that is not scrambled or disarmed, the virus on EVERY corp segment is cleared at END TURN (after its tick). RUPTURE and NECROSIS cash virus in at once; kill the FIREWALLs (extra integrity, marked), SCRAMBLE or DISARM them.",
    "how_to_beat": [
     {
      "build": "VIRUS",
