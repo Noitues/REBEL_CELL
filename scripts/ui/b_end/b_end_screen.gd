@@ -178,7 +178,7 @@ func headline() -> String:
 		"boss":
 			return tr("THE ASSAULT ON THE CORP HQ FAILED")
 		"cell":
-			return tr("EVERY RUNNER OF THE CELL IS GONE")
+			return tr("EVERY OPERATIVE OF THE CELL IS GONE")
 		"hq":
 			return tr("THE CELL'S HQ WAS OVERRUN")
 	return tr("THE CAMPAIGN IS NOT OVER")
@@ -200,7 +200,7 @@ func subline() -> String:
 		"boss":
 			return tr("The assault on the corp HQ street failed at Heat %d. No appeal is offered.") % c.heat
 		"cell":
-			return tr("No runner of the cell is left. No appeal is offered.")
+			return tr("No operative of the cell is left. No appeal is offered.")
 	return ""
 
 

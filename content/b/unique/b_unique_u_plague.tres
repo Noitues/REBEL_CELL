@@ -11,8 +11,8 @@ cost_kind = "junk"
 cost_n = 1
 cost_status = ""
 cost_card = "GLITCH"
-cost_text = "adds 1 GLITCH junk card to your deck when you take it"
-effect_text = "your virus ticks count as card hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%."
+cost_text = "adds 1 GLITCH junk payload to your deck when you take it"
+effect_text = "your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%."
 ops = {
 "power": [{
 "add": {
@@ -40,7 +40,7 @@ ops = {
 "stage": "hitmods_pre"
 }]
 }
-text_base = "UNIQUE POWER (lasts the fight): your virus ticks count as card hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. COST: adds 1 GLITCH junk card to your deck when you take it."
-text_up1 = "UNIQUE POWER (lasts the fight): your virus ticks count as card hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. Costs 1. COST: adds 1 GLITCH junk card to your deck when you take it."
+text_base = "UNIQUE POWER (lasts the fight): your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. COST: adds 1 GLITCH junk payload to your deck when you take it."
+text_up1 = "UNIQUE POWER (lasts the fight): your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. Costs 1. COST: adds 1 GLITCH junk payload to your deck when you take it."
 id = &"b_unique_u_plague"
 proto_id = "U_PLAGUE"

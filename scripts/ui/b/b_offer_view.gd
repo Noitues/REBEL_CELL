@@ -166,7 +166,7 @@ func _shop(o: StreetOfferState, op: BOperativeState) -> void:
 		_sel = ""
 	if _filter != FILTER_ALL and not _kinds().has(_filter):
 		_filter = FILTER_ALL
-	var board: Control = BShopLook.pegboard(BOARD, tr("PROGRAMS"))
+	var board: Control = BShopLook.pegboard(BOARD, tr("PAYLOADS"))
 	board.name = "SeamPegboard"
 	add_child(board)
 	_sheets(board, o)
@@ -352,7 +352,7 @@ func _clerk(o: StreetOfferState) -> void:
 		var when := BRewardLook.text(tr("first visit . this visit only"), Palette.mono(), capt, Palette.TEXT_MID)
 		when.position = Vector2(0, t.get_minimum_size().y + UiTheme.SP_XS)
 		offer.add_child(when)
-		var pick := BRewardLook.text(tr("pick ONE: a program,\nan upgrade or a removal"), Palette.hand(), UiTheme.font_px(UiTheme.BODY),
+		var pick := BRewardLook.text(tr("pick ONE: a payload,\nan upgrade or a removal"), Palette.hand(), UiTheme.font_px(UiTheme.BODY),
 			Palette.PENCIL_PLAN)
 		pick.name = "PickOne"
 		pick.position = Vector2(0, when.position.y + when.get_minimum_size().y + UiTheme.SP_S)

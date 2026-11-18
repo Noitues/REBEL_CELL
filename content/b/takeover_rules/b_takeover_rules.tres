@@ -45,18 +45,18 @@ keyword_glossary = {
 "ARMED": ["armed", "A type with a pointer on one of its corp segments this END TURN: all its corp segments run their protocol, once. JAM stops every protocol; NUDGE and REVERSE move the pointers; taking the pointed segment (or every one of the type) defuses it."],
 "BROOD": ["brood", "SWARM wheel: every 2nd END TURN every corp segment gets +1 integrity for each corp SPAWNER."],
 "COUNTER": ["counterattack", "At END TURN every corp segment next to one of yours hits it (0 in district 1 and 2 fights, 1 in harder ones; the boss adds 1 in its last phase)."],
-"DRAW": ["draw", "Take the top card of your draw pile. Cards drawn during your turn never reshuffle the discard."],
+"DRAW": ["draw", "Take the top payload of your draw pile. Payloads drawn during your turn never reshuffle the discard."],
 "ESCALATION": ["escalation", "From a set turn the corp escalates every END TURN: one more protocol type is armed (JAM still stops it) and every corp segment gets +1 integrity, up to a small cap; its hits grow slowly, also capped. The caps lift only after a long stall. There is no turn limit: you lose only by owning 0 segments."],
-"EXHAUST": ["exhaust", "After you play it, the card is gone for the rest of this fight."],
+"EXHAUST": ["exhaust", "After you play it, the payload is gone for the rest of this fight."],
 "FIRES": ["fires", "The segment does its type's effect for its owner (see Segments)."],
-"HQ": ["HQ integrity", "The cell's one life bar. Raids damage it for good (one raid takes at most 60% of it); only a safehouse repair heals it; 0 ends the campaign. A lost netrun fight loses the runner instead (the first time, the safety net saves them)."],
+"HQ": ["HQ integrity", "The cell's one life bar. Raids damage it for good (one raid takes at most 60% of it); only a safehouse repair heals it; 0 ends the campaign. A lost netrun fight loses the operative instead (the first time, the safety net saves them)."],
 "NEXT": ["next to yours", "A corp segment touching one of your segments on the wheel."],
 "POINTER": ["pointer", "The fixed arrows round the wheel. At END TURN, after the spin: a pointer on your segment fires it for you; a pointer on a corp segment ARMS that type, and every corp segment of the type runs its protocol."],
 "PROTOCOL": ["protocol", "The corp's END TURN action for one segment type (Segments lists them). It runs when a pointer arms the type; each type runs at most once per END TURN, in arming order (in the boss's last phase the CORE also runs). A segment that changed hands this END TURN does not act."],
 "SHIELD": ["shield", "A segment next to a FIREWALL of its own side takes 1 less from every single-target hit (not from virus, PAYLOAD or area damage: OVERLOAD, DETONATE, SALVO, TIME BOMB; lever shieldAoe)."],
 "TAKE": ["take over", "A corp segment broken to 0 integrity becomes yours with 3 integrity (yours broken goes back to the corp the same way). A segment that changes hands does nothing until the next END TURN: it never fires or runs a protocol on the flip. Energy per takeover comes only from the CHAIN REACTOR implant or the CHAIN RUNNER talent."],
 "VIRUS": ["virus", "At each END TURN a segment with virus loses 1 virus and takes damage (yours on corp segments: 2; ICE's on your segments: 2). Virus ignores shields. FORTIFY cleans it off one of yours."],
-"X": ["X", "An X card spends all your energy; X is that amount."]
+"X": ["X", "An X payload spends all your energy; X is that amount."]
 }
 pointer_levers = PackedStringArray()
 up2_rider_texts = {

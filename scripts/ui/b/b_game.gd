@@ -194,7 +194,7 @@ func show_title() -> void:
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
 	view.call("setup", self)
-	_status.text = tr("REBEL_CELL: Campaign B")
+	_status.text = tr("REBEL_CELL")
 
 
 ## A new campaign from `seed` (the title shows it; the same seed replays the same city and fights).
