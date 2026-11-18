@@ -448,7 +448,7 @@ func _build_hud(sp: String, st: BRaidState) -> void:
 	add_child(corp_card)
 	# RS1b pass 11 (judge raid_ig14: "let the board breathe"): the card at RaidLook hud_card_k of its size
 	var ck: float = RaidLook.shared().hud_card_k
-	corp_card.show_card(String(raid_corp()), rnd, maxi(1, rows.size()), units, u * ck)
+	corp_card.show_card(String(raid_corp()), mini(rnd, _round_total(st)), _round_total(st), units, u * ck)  # RB1: the plan's round total
 	corp_card.position = Vector2(_vs().x - CARD_RIGHT * u - BRaidCorpCard.PAPER_SIZE.x * u * ck, CARD_TOP)
 	shelf = null
 	if sp == STEP_PLAN and st.d.get("result") == null:
@@ -604,8 +604,9 @@ func moments_data() -> Dictionary:
 		var leaked: int = 0
 		for p in ev.get("paths", []):
 			leaked += int((p as Dictionary).get("leaked", 0))
-		out["playback"] = {"round": int(ev.get("round", 1)), "rounds": (st.d.get("waves", []) as Array).size(), "tick": tick,
-			"ticks": _frames().size(), "speed": play_speed, "playing": playing, "leaked": leaked}
+		out["playback"] = {"round": int(ev.get("round", 1)), "rounds": _round_total(st), "tick": tick,
+			"ticks": _frames().size(), "speed": play_speed, "playing": playing, "leaked": leaked,
+			"hq_hit": gs.raid.hq_hit_for(leaked)}  # RB1: the HQ damage those units cost (capped), for the "HQ -n" chip
 	return out
 
 
@@ -1088,7 +1089,7 @@ func _build_strip(st: BRaidState) -> void:
 	bar.position = Vector2(LEFT_W + 8, _vs().y - STRIP_H + 8)
 	bar.add_theme_constant_override("separation", 22)
 	add_child(bar)
-	var rounds: int = (st.d.get("waves", []) as Array).size()
+	var rounds: int = _round_total(st)
 	# RH1: rounds, CORE and leaked only (credits are the HUD bar's)
 	var facts: Array = [tr("ROUND %d / %d") % [_round_shown(st), rounds], tr("CORE %d / %d") % [int(st.d.get("core", 0)), st.lv.core],
 		tr("LEAKED %d") % int(st.d.get("leak", 0))]
@@ -1722,6 +1723,11 @@ func _place_report(bg: PanelContainer, sc: ScrollContainer, r: Rect2) -> void:
 
 
 ## The round the strip names: the round played back during playback, else the round being planned.
+## RB1: the stop's planned rounds (the rules' round_plan total), the one number every round counter divides by.
+func _round_total(st: BRaidState) -> int:
+	return maxi(1, st.lv.rounds)
+
+
 func _round_shown(st: BRaidState) -> int:
 	if step() == STEP_PLAYBACK and gs.c.rev is Dictionary:
 		return int((gs.c.rev as Dictionary).get("round", 1))

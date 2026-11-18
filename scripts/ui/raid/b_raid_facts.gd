@@ -13,10 +13,7 @@ static func data(a: Dictionary, crew: Array) -> Dictionary:
 	for key in ["killed", "leaked", "front", "core", "coreMax", "rounds", "tier", "doctrine"]:
 		if a.has(key):
 			res[key] = a[key]
-	var lost: Array = []
-	for key in ["taken", "retaken"]:
-		if a.get(key) != null and not lost.has(a[key]):
-			lost.append(a[key])
+	var lost: Array = lost_sites(a)
 	var kept: Dictionary = {}
 	for o in crew:
 		var op: BOperativeState = o
@@ -28,8 +25,24 @@ static func data(a: Dictionary, crew: Array) -> Dictionary:
 	return {"result": res, "grade": String(a.get("grade", "")), "held": String(a.get("grade", "")) == BCampaignRaid.GRADE_HELD,
 		"killed": int(a.get("killed", 0)), "leaked": int(a.get("leaked", 0)), "core": int(a.get("core", 0)), "core_max": int(a.get("coreMax", 0)),
 		"sites_lost": lost, "hq_dmg": int(a.get("hqDmg", 0)), "hq0": int(a.get("hq0", 0)), "hq_after": int(a.get("hqAfter", 0)),
-		"credits_kept": int(a.get("credKept", 0)), "heat": int(a.get("heat", 0)), "heat_after": int(a.get("heatAfter", 0)), "kept": kept,
+		"credits_kept": credits_kept(a), "heat": int(a.get("heat", 0)), "heat_after": int(a.get("heatAfter", 0)), "kept": kept,
 		"crew": stats, "relics": (a.get("relics", []) as Array).duplicate(), "relic_taken": bool(a.get("relicTaken", false))}
+
+
+## RB1: every site the raid cost us (the record's `sitesLost`; older records fall back to the take-back and the retake). Pure.
+static func lost_sites(a: Dictionary) -> Array:
+	if a.get("sitesLost") is Array:
+		return (a["sitesLost"] as Array).duplicate()
+	var lost: Array = []
+	for key in ["taken", "retaken"]:
+		if a.get(key) != null and not lost.has(a[key]):
+			lost.append(a[key])
+	return lost
+
+
+## RB1: the credits the whole raid brought home (`credKeptRaid`; older records: the last stop's `credKept`). Pure.
+static func credits_kept(a: Dictionary) -> int:
+	return int(a.get("credKeptRaid", a.get("credKept", 0)))
 
 
 ## The fact rows of aftermath record `a` for crew `crew` (BOperativeState list).
@@ -40,14 +53,10 @@ static func rows(a: Dictionary, crew: Array) -> Array:
 	out.append([String(TranslationServer.translate("KILLED")), str(int(a.get("killed", 0)))])
 	out.append([String(TranslationServer.translate("LEAKED")), str(int(a.get("leaked", 0)))])
 	out.append([String(TranslationServer.translate("CORE")), "%d / %d" % [int(a.get("core", 0)), int(a.get("coreMax", 0))]])
-	var lost: PackedStringArray = []
-	if a.get("taken") != null:
-		lost.append(String(a["taken"]))
-	if a.get("retaken") != null:
-		lost.append(String(a["retaken"]))
-	out.append([String(TranslationServer.translate("SITES LOST")), ", ".join(lost) if not lost.is_empty() else String(TranslationServer.translate("none"))])
+	var lost: Array = lost_sites(a)
+	out.append([String(TranslationServer.translate("SITES LOST")), ", ".join(PackedStringArray(lost)) if not lost.is_empty() else String(TranslationServer.translate("none"))])
 	out.append([String(TranslationServer.translate("HQ DAMAGE")), "%d  (%d > %d)" % [int(a.get("hqDmg", 0)), int(a.get("hq0", 0)), int(a.get("hqAfter", 0))]])
-	out.append([String(TranslationServer.translate("CREDITS KEPT")), str(int(a.get("credKept", 0)))])
+	out.append([String(TranslationServer.translate("CREDITS KEPT")), str(credits_kept(a))])
 	out.append([String(TranslationServer.translate("HEAT")), "%d > %d" % [int(a.get("heat", 0)), int(a.get("heatAfter", 0))]])
 	var keep: PackedStringArray = []
 	for o in crew:

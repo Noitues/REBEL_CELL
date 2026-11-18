@@ -296,7 +296,7 @@ func _build_hq_in(board: Rect2) -> void:
 		x += s.size.x * HQ_IN_STEP
 		tall = maxf(tall, s.size.y)
 	if n > HQ_IN_TILES:
-		var sum: Control = _named(BRewardLook.result_sticker(tr("HQ -%d") % n, CUR, UiTheme.font_px(UiTheme.TITLE), TILT_INCOMING), "HqInSum")
+		var sum: Control = _named(BRewardLook.result_sticker(tr("HQ -%d") % int(pb.get("hq_hit", n)), CUR, UiTheme.font_px(UiTheme.TITLE), TILT_INCOMING), "HqInSum")
 		sum.position = Vector2(x + UiTheme.SP_M + (box.get_child(0) as Control).size.x * (1.0 - HQ_IN_STEP), 0)
 		box.add_child(sum)
 		tall = maxf(tall, sum.size.y)
@@ -376,7 +376,7 @@ func _build_result(board: Rect2) -> void:
 	var hq_dmg: int = int(a.get("hqDmg", 0))
 	if hq_dmg > 0:
 		row.add_child(_named(BRewardLook.result_sticker(tr("HQ -%d") % hq_dmg, CUR, UiTheme.font_px(UiTheme.TITLE), TILT_INCOMING), "HqMinus"))
-	var kept: int = int(a.get("credKept", 0))
+	var kept: int = BRaidFacts.credits_kept(a)
 	if kept > 0:
 		row.add_child(_named(BRewardLook.result_sticker(tr("+%d cr") % kept, HELD, UiTheme.font_px(UiTheme.TITLE), -TILT_INCOMING), "CreditsKept"))
 	if int(a.get("heatAfter", 0)) != int(a.get("heat", 0)):
