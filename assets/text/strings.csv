@@ -1382,12 +1382,12 @@ CORPORATE,CORPORATE
 CORRUPTED,CORRUPTED
 COST %d > %d,COST %d > %d
 CREDITS,CREDITS
-CREDITS %d,CREDITS %d
 CREDITS KEPT,CREDITS KEPT
 CREDITS TO BRING,CREDITS TO BRING
 CREW,CREW
 CREW  %d / %d places,CREW  %d / %d places
 CREW  %s  holds %s,CREW  %s  holds %s
+CREW %d,CREW %d
 CREW HERE  %s,CREW HERE  %s
 "CREW: your operatives as cards. Pick the runner, drag a card onto one of your nodes to station them.","CREW: your operatives as cards. Pick the runner, drag a card onto one of your nodes to station them."
 CREW: your operatives as cards. Pick the runner; pick a card up and move it onto one of your nodes to station them.,CREW: your operatives as cards. Pick the runner; pick a card up and move it onto one of your nodes to station them.
@@ -1767,7 +1767,6 @@ Daily run,Daily run
 Death Heat,Death Heat
 Deck: %d cards to draw. Discard: %d cards (shuffled back in when the deck runs out).,Deck: %d cards to draw. Discard: %d cards (shuffled back in when the deck runs out).
 "Deck: %d cards, %d INFECTED, %d DOSE.","Deck: %d cards, %d INFECTED, %d DOSE."
-Deck: %s,Deck: %s
 Defense assets,Defense assets
 Defense card for the next raid (no Shifting Waves chips yet),Defense card for the next raid (no Shifting Waves chips yet)
 DefenseAssetData.bunker_turret.description,Built in: 3 damage to threats on the home server.
@@ -1843,6 +1842,7 @@ EST. HEAT,EST. HEAT
 EVACUATE,EVACUATE
 EVENT,EVENT
 EVENT LOOT,EVENT LOOT
+EVERY OPERATIVE BRINGS,EVERY OPERATIVE BRINGS
 EVERY OPERATIVE OF THE CELL IS GONE,EVERY OPERATIVE OF THE CELL IS GONE
 "EXHAUST: once played, the card leaves your deck for this fight.","EXHAUST: once played, the card leaves your deck for this fight."
 EXHIBIT B,EXHIBIT B
@@ -2460,7 +2460,7 @@ LOCKED: every outcome is %s (%s) under HOLD.,LOCKED: every outcome is %s (%s) un
 "LOCKED: every response gives one tier, fast resolve","LOCKED: every response gives one tier, fast resolve"
 LOCKED: the breach needs %d Exploits (you hold %d).,LOCKED: the breach needs %d Exploits (you hold %d).
 LOCKER,LOCKER
-LOG [F2],LOG [F2]
+LOG [F4],LOG [F4]
 LOOT,LOOT
 LOOT // NETRUN: %s,LOOT // NETRUN: %s
 LOOT // NETRUN: %s // %s %d OF %d,LOOT // NETRUN: %s // %s %d OF %d
@@ -3188,7 +3188,8 @@ PICK,PICK
 "PICK A NODE: click one of the numbered stickers, then confirm.","PICK A NODE: click one of the numbered stickers, then confirm."
 "PICK A ROOM: click a numbered room or press its number, then confirm. Z flips OVERVIEW.","PICK A ROOM: click a numbered room or press its number, then confirm. Z flips OVERVIEW."
 PICK THE NODE TO BUILD,PICK THE NODE TO BUILD
-PICK TWO OPERATIVES  (%d / %d),PICK TWO OPERATIVES  (%d / %d)
+PICK TWO OPERATIVES,PICK TWO OPERATIVES
+PICKED,PICKED
 PINNED,PINNED
 PIRATE RADIO 88.1,PIRATE RADIO 88.1
 PLAN,PLAN
@@ -3210,6 +3211,7 @@ Patterns and glyphs stay the main cue.,Patterns and glyphs stay the main cue.
 Pause / options,Pause / options
 "Pause: options, codex, save and quit.","Pause: options, codex, save and quit."
 Pays %d-%d Cycles.,Pays %d-%d Cycles.
+Pick %d more operative.,Pick %d more operative.
 Pick a card first.,Pick a card first.
 Pick a card from your deck to remove.,Pick a card from your deck to remove.
 Pick a card up and move it here to shred it (or select it and press REMOVE).,Pick a card up and move it here to shred it (or select it and press REMOVE).
@@ -3226,7 +3228,7 @@ Pick an operative stationed there.,Pick an operative stationed there.
 "Pick one first, or SKIP.","Pick one first, or SKIP."
 Pick one of the three printed types.,Pick one of the three printed types.
 Pick the talent on offer first.,Pick the talent on offer first.
-Pick two classes.,Pick two classes.
+Pick two operatives.,Pick two operatives.
 Pick up,Pick up
 Pick up Firmware or a slice and move it onto a slot to put it there.,Pick up Firmware or a slice and move it onto a slot to put it there.
 Pick up the campaign saved most recently.,Pick up the campaign saved most recently.
