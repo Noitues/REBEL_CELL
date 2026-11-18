@@ -94,6 +94,9 @@ func _page_move(i: int, m: String, out: Dictionary) -> void:
 				out["fails"].append("move %d %s: a press on the pick sent a move" % [i, m])
 		if v.pending_moves() != PackedStringArray([m]):
 			out["fails"].append("move %d %s: CONTINUE would send %s" % [i, m, v.pending_moves()])
+		while v.continue_flips():  # SC5g: CONTINUE flips to the implant / unique page first; the last page sends
+			v.flip_next()
+			v = game.view as BRewardScreen
 		var rects: Dictionary = v.item_rects()
 		if m != "continue" and not rects.has(m):
 			out["fails"].append("move %d %s: no item rect" % [i, m])

@@ -53,7 +53,7 @@ keys,en
 %d fewer nodes lost,%d fewer nodes lost
 %d fps,%d fps
 %d held,%d held
-"%d held segments over the raid-asset cap, max %d per fight.","%d held segments over the raid-asset cap, max %d per fight."
+"%d held segments over the raid-asset cap, max %d per fight. Your %d cr unbanked already includes the +%d.","%d held segments over the raid-asset cap, max %d per fight. Your %d cr unbanked already includes the +%d."
 "%d held, earned in a campaign.","%d held, earned in a campaign."
 %d known beams will fire after your RESPONSE; they are shown now.,%d known beams will fire after your RESPONSE; they are shown now.
 %d lost,%d lost
@@ -2003,7 +2003,6 @@ FIRMWARE DROP,FIRMWARE DROP
 FLATLINED,FLATLINED
 "FLATLINED, for good","FLATLINED, for good"
 "FLATLINED: the run ends here, the campaign goes on (CONTINUE).","FLATLINED: the run ends here, the campaign goes on (CONTINUE)."
-FLIP,FLIP
 "FLIP: mirrors the wheel, so each slice swaps with the one opposite.","FLIP: mirrors the wheel, so each slice swaps with the one opposite."
 FORECAST,FORECAST
 FORTIFY  %dc,FORTIFY  %dc
