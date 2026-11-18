@@ -193,11 +193,20 @@ const PATH := "res://content/config/raid_look.tres"
 ## states"): the fill's top-to-bottom shade (lighten / darken share); a hovered cell's lift, fill alpha and extra rim px;
 ## an occupied cell's darkening and fill alpha.
 @export var cell_face_shade: float = 0.28
-@export var cell_hover_lift: float = 0.3
-@export var cell_hover_alpha: float = 0.72
-@export var cell_hover_rim_px: float = 1.5
+## RS1b pass 12 (judge raid_ig15: "the target cell clearly brighter than the free cells"): 0.3 / 0.72 / 1.5 ->
+## 0.45 / 0.92 / 3, and a white-hot outline over the reach hatch (cell_hover_line_px).
+@export var cell_hover_lift: float = 0.45
+@export var cell_hover_alpha: float = 0.92
+@export var cell_hover_rim_px: float = 3.0
+@export var cell_hover_line_px: float = 3.0
 @export var cell_taken_dark: float = 0.5
 @export var cell_taken_alpha: float = 0.6
+## RS1b pass 12 (judge raid_ig15: "a placed-cell state distinct from the free cells"): an occupied cell's rim.
+@export var cell_taken_rim: Color = Palette.CRT_AMBER
+## RS1b pass 12 (judge raid_ig15: "a standing token, not a small white tag"): a placed piece stands this many cell
+## sizes over its cell on a stand, a framed plate (its size in cells) with its glyph.
+@export var token_stand_k: float = 0.32
+@export var token_plate_k: Vector2 = Vector2(0.58, 0.44)
 ## RS1b pass 7 (raid_ig10: "a see-through silhouette that snaps to the cell; valid / invalid tint"): the hovered cell's
 ## tint (this ink for a legal drop, BRaidLook.BAD otherwise; alpha), and the held weapon's ghost over it at the held
 ## sticker's size (on, alpha, lift in cell sizes so the cell stays in view).
@@ -222,15 +231,52 @@ const PATH := "res://content/config/raid_look.tres"
 ## RS1b pass 9 (judge raid_ig12): the drag card rides the pointer this many px over it; the n/N counter sits on the
 ## hovered cell, this many cell sizes below its centre.
 @export var ghost_card_cursor_gap: float = 18.0
-@export var counter_cell_drop: float = 0.0
+## RS1b pass 10 (judge raid_ig13): the card's see-through silhouette on the hovered cell (fill alpha; its edge and glyph
+## a little stronger).
+@export var ghost_silhouette_alpha: float = 0.2
+@export var counter_cell_drop: float = 0.95
 @export var held_dim_alpha: float = 0.32
 ## RS1b pass 9 (judge raid_ig12): a placed device's token is this share of its cell across.
 @export var device_token_k: float = 0.78
+## RS1b pass 11: a device on a post's cell is drawn this many cell sizes toward the cell's front (clear of the beacon).
+@export var device_on_post_drop: float = 0.42
+## RS1b pass 11 (judge raid_ig14): placement cells as raised lit tiles: inset from their neighbours, lifted on side
+## faces (darkened, alpha), a light bevel on the upper edges, and a per-cell lighten / darken of the ink.
+@export var cell_raised: bool = true
+@export var cell_inset_k: float = 0.86
+@export var cell_depth_px: float = 10.0
+@export var cell_side_dark: float = 0.55
+@export var cell_side_alpha: float = 0.9
+@export var cell_bevel_alpha: float = 0.8
+@export var cell_vary: float = 0.12
+## RS1b pass 11 (judge raid_ig14: "one highlight per drag"): the drag card snaps lifted over the hovered cell (px), its
+## shadow on the cell; false = the pass 9 card on the pointer with the pass 10 silhouette.
+@export var ghost_card_snap: bool = true
+## RS1b pass 12 (judge raid_ig15: "its bottom point touches the target cell"): the card's pointer, this tall (px).
+@export var ghost_snap_lift_px: float = 16.0
+@export var ghost_snap_shadow_alpha: float = 0.45
+## RS1b pass 11 (judge raid_ig14: "label the cone"): each post's class beacon carries "<CALLSIGN> POST" (px).
+@export var beacon_label_px: int = 18
+## ... its plate's foot this far over the beacon's foot (beacon art px: over the strip's ring and the HACKER ghost).
+@export var beacon_label_rise: float = 112.0
+## RS1b pass 12 (judge raid_ig15: the plate crossed the ring's edge): per class where its strip stands taller (HACKER's
+## ghost), else beacon_label_rise.
+@export var beacon_label_rise_cls: Dictionary = {"HACKER": 150.0}
+## RS1b pass 12: the plate this far right of the beacon (px), clear of a token on the cell behind it.
+@export var beacon_label_dx: float = 22.0
+## RS1b pass 11 (judge raid_ig14: "let the board breathe"): the corp card and the crew cards at this share of their size.
+@export var hud_card_k: float = 0.8
 ## RS1b pass 9 (judge raid_ig12, HQ stop): the cleared plaza under the HQ board's cells: on, its ink and alpha, how
 ## many cells it reaches past the cells' hull, its drop shadow alpha and its kerb line's alpha.
+## RS1b pass 10 (judge raid_ig13): the dark ellipse under the board's cells in the plan step (its alpha at the middle,
+## its size as a multiple of the cells' bounds, its soft bands).
+@export var ring_darken_alpha: float = 0.62
+@export var ring_darken_k: float = 1.45
+@export var ring_darken_steps: int = 5
 @export var plaza_on: bool = true
 @export var plaza_ink: Color = Palette.NIGHT_SKY
-@export var plaza_alpha: float = 0.7
+## RS1b pass 11 (judge raid_ig14: "the dead dark band inside the ring"): 0.7 -> 0.3, the district shows through.
+@export var plaza_alpha: float = 0.3
 @export var plaza_grow: float = 0.35
 @export var plaza_shadow_alpha: float = 0.5
 @export var plaza_kerb_alpha: float = 0.5
@@ -297,7 +343,8 @@ const PATH := "res://content/config/raid_look.tres"
 @export var hq_rim_on: bool = true
 @export var hq_rim_in: float = 0.92
 @export var hq_rim_out: float = 1.28
-@export var hq_rim_alpha: float = 0.32
+## RS1b pass 12 (judge raid_ig15: "turn the outer red halo down about 30%"): 0.32 -> 0.22.
+@export var hq_rim_alpha: float = 0.22
 ## RS1b pass 9 (judge raid_ig12: "fewer, wider bands"): 8 -> 3, each band overlapping the next by `hq_rim_overlap`.
 @export var hq_rim_steps: int = 3
 @export var hq_rim_overlap: float = 0.25
@@ -362,8 +409,10 @@ const PATH := "res://content/config/raid_look.tres"
 ## breadcrumb"): in the plan step the stop banner's chips carry the role words (TARGET <id>, THEN <id>, END HQ) and a
 ## compact plan's map drops its TARGET / THEN chips; false = the map chips and a bare breadcrumb.
 @export var route_ribbon_on: bool = true
-@export var lane_chip_icon_ring_k: float = 1.35
-@export var entry_badge_px: float = 12.0
+@export var lane_chip_icon_ring_k: float = 1.6
+## RS1b pass 12 (judge raid_ig15: "bigger A/B entry markers with inward arrows"): 12 -> 18, an arrow toward the ring.
+@export var entry_badge_px: float = 18.0
+@export var entry_arrow_px: float = 14.0
 @export var route_gap_px: float = 8.0
 @export var route_dash_w_px: float = 3.0
 @export var route_passed_alpha: float = 0.45
@@ -380,6 +429,9 @@ const PATH := "res://content/config/raid_look.tres"
 ## (px); hero_ring_pad_px keeps it off the cells.
 @export var pencil_ring_cur_w_k: float = 0.45
 @export var pencil_ring_cur_halo_px: float = 1.5
+## RS1b pass 10 (judge raid_ig13: the ring passes in front of the blocks): its far half's wax is this share of the near
+## half's (1 = one even ring).
+@export var ring_back_w_k: float = 0.5
 ## Critic r4 (judge raid_ig3: "not a hand-drawn scribble"): one confident loop (turns) with a short tail (share of the
 ## radius past the line).
 @export var pencil_ring_turns: float = 1.06
@@ -395,8 +447,10 @@ const PATH := "res://content/config/raid_look.tres"
 ## Critic r4 (B5's lane intel on the map): the plan step's lane chips at the target board's lane entries: type px, unit
 ## icon radius, padding, gap between parts, the chip's distance out from the entry, its fill, edge, letter and count inks.
 ## RS1b pass 6 (raid_ig9: "pin counts at least 18 px"): 16 -> 18, icon 8 -> 9.
-@export var lane_chip_px: int = 18
-@export var lane_chip_icon_r: float = 9.0
+## RS1b pass 10 (judge raid_ig13: "raise the A/B xN spawn labels to at least 18 px"): 18 -> 22 (the layer draws them
+## a little under their nominal size), icon 9 -> 11.
+@export var lane_chip_px: int = 22
+@export var lane_chip_icon_r: float = 11.0
 ## RS1b pass 6 (raid_ig9: "A/B pins clipped by the ring"): on a compact plan a lane chip sits just outside the stop
 ## fought's ring, toward its entry or turned round the ring in steps of this many degrees to a clear spot; it is moved
 ## out in steps of `lane_chip_ring_step_px` (at most `lane_chip_ring_steps`) until it clears the ring.

@@ -50,7 +50,7 @@ func beacons() -> Array[Dictionary]:
 		return out
 	for po in board.model.posts():
 		if int(po["cell"]) >= 0 and int(po["cell"]) < board.centers.size():
-			out.append({"oid": int(po["oid"]), "cls": String(po["cls"]), "cell": int(po["cell"])})
+			out.append({"oid": int(po["oid"]), "cls": String(po["cls"]), "cell": int(po["cell"]), "cs": String(po.get("cs", ""))})
 	return out
 
 
@@ -128,6 +128,27 @@ func _beacon(b: Dictionary, alpha: float) -> void:
 	var f: int = RaidBeaconLayer.frame_at(_t)
 	var box := Rect2(foot - RaidBeaconLayer.PAD_PX * kk, RaidBeaconLayer.FRAME_PX * kk)
 	draw_texture_rect_region(tex, box, Rect2(Vector2(RaidBeaconLayer.FRAME_PX.x * f, 0), RaidBeaconLayer.FRAME_PX), Color(Palette.NO_TINT, alpha))
+	# RS1b pass 12 (judge raid_ig15: the drag card clipped "URSA PO..T"): no plate while a piece is held
+	if board.held == "":
+		_beacon_label(b, foot + Vector2(look.beacon_label_dx, 0.0) - Vector2(0.0, float(look.beacon_label_rise_cls.get(String(b["cls"]), look.beacon_label_rise)) * kk), alpha)
+
+
+## RS1b pass 11 (judge raid_ig14: "label the orange cone, or drop it"): the cone is the operative's class beacon on
+## their post; it carries "<CALLSIGN> POST" in a small ink plate over its top, rimmed in the class colour.
+func _beacon_label(b: Dictionary, top: Vector2, alpha: float) -> void:
+	var cs: String = String(b.get("cs", ""))
+	if cs == "" or look.beacon_label_px <= 0:
+		return
+	var f: Font = Palette.display()
+	var t: String = tr("%s POST") % cs.to_upper()
+	var px: int = look.beacon_label_px
+	var w: float = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var r := Rect2(top + Vector2(-w * 0.5 - 6.0, -f.get_height(px) - 2.0), Vector2(w + 12.0, f.get_height(px)))
+	draw_rect(r.grow(1.5), Color(Palette.INK, alpha))
+	draw_rect(r, Color(Palette.NIGHT_SKY, 0.9 * alpha))
+	draw_rect(r, Color(look.class_color(String(b["cls"])), alpha), false, 2.0)
+	draw_string(f, Vector2(r.position.x + 6.0, r.position.y + f.get_ascent(px)), t, HORIZONTAL_ALIGNMENT_LEFT, -1, px,
+		Color(Palette.TEXT_HI, alpha))
 
 
 func _pip(c: Vector2, letter: String) -> void:
