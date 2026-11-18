@@ -1119,6 +1119,9 @@ func _place_noir(r: Rect2) -> void:
 			_noir_tags.avoid.append(Rect2(rr.position - r.position, rr.size))
 		var sf: Rect2 = _holo_safe(r)
 		_noir_tags.safe = Rect2(Vector2(sf.position.x, maxf(0.0, sf.position.y - 60.0 * _u())), Vector2(sf.size.x, sf.size.y + 60.0 * _u()))
+		# the zone's own marks (the core, its pips, the badges, the post labels: the board's last draw) come first
+		for hbk in board.holo_blocked:
+			_noir_tags.avoid.append(Rect2(hbk.position + board.position - _noir_tex.position, hbk.size))
 	_noir_tags.queue_redraw()
 	if holo_on():
 		if step() == STEP_BRIEF and _reveal_key != key and Motion.animating():
@@ -1159,7 +1162,7 @@ func _noir_tag_list(cam: CityIsoCamera, rt: Dictionary) -> Array[Dictionary]:
 			if not holo_on() or tp == Vector2.INF:
 				continue
 			tp = tp.clamp(Vector2(60.0, 150.0), _noir_tex.size - Vector2(420.0, 260.0))
-		out.append({"at": tp, "text": text, "ink": nt["ink"], "crew": crew})
+		out.append({"at": tp, "text": text, "ink": nt["ink"], "crew": crew, "id": id, "prio": 0 if role == RaidStopMarks.TARGET else (2 if id == RaidRoute.HQ else 1)})
 	return out
 
 
@@ -1227,6 +1230,17 @@ func _holo_seat(cfg: CityConfig, lk: RaidNoirStageLook, base: CityIsoCamera, rt:
 	_holo_rt = rt
 	var cc: CityIsoCamera = base.copy()
 	cc.ortho *= lk.city_zoom_k * (lk.exec_city_zoom if step() == STEP_PLAYBACK else 1.0)
+	if step() == STEP_PLAYBACK:
+		# the drone feed aims at the zone (its centre, a little toward the lanes' mouths), so the fight fills the frame
+		var mouth := Vector3.ZERO
+		var nm: int = 0
+		for p in g.paths:
+			if not p.cells.is_empty():
+				var cm: RaidGrid.Cell = g.cells[p.cells[0]]
+				mouth += CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, cm.x, cm.y, at))
+				nm += 1
+		var zc: Vector3 = CityIsoCamera.lot_to_world(cfg, at)
+		cc.target = zc.lerp(mouth / float(nm), 0.3) if nm > 0 else zc
 	_cam_c = cc
 	var focus: Vector3 = CityIsoCamera.lot_to_world(cfg, at)
 	var zr: float = BRaidStage.cell_lots(cfg, g) * cfg.lot_bu * Vector2(g.w, g.h).length() * 0.5
@@ -1248,7 +1262,7 @@ func _holo_seat(cfg: CityConfig, lk: RaidNoirStageLook, base: CityIsoCamera, rt:
 			var c1: RaidGrid.Cell = g.cells[p.cells[1]]
 			var w0: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, c0.x, c0.y, at))
 			var w1: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, c1.x, c1.y, at))
-			fit.append(w0 + (w0 - w1).normalized() * cell_bu * 1.6)
+			fit.append(w0 + (w0 - w1).normalized() * cell_bu * (lk.lane_out_cells + 0.5))
 	for it in 4:
 		var bb := Rect2(ch.project(fit[0]), Vector2.ZERO)
 		for q in fit:
@@ -1496,6 +1510,19 @@ func _holo_dress(r: Rect2) -> void:
 		for i in 24:
 			ztop = minf(ztop, cam.project(zc + Vector3(cos(TAU * i / 24.0), 0.0, sin(TAU * i / 24.0)) * zr).y)
 		feed.verdict_y = ztop + r.position.y - lk.verdict_gap_px * _u() if ztop != INF else INF
+		feed.zone_pts = PackedVector2Array()
+		for i in 48:
+			var zp: Vector2 = cam.project(zc + Vector3(cos(TAU * i / 48.0), 0.0, sin(TAU * i / 48.0)) * zr)
+			feed.zone_pts.append(zp + r.position if zp != Vector2.INF else zp)
+	# the briefing's corp billing, under the RAID INCOMING sticker
+	_noir_tags.corp_plate = {}
+	var ri: Control = find_child("RaidIncoming", true, false) as Control
+	if ri == null:
+		ri = find_child("SiteFell", true, false) as Control
+	if sp == STEP_BRIEF and ri != null and ri.is_visible_in_tree() and raid_corp() != &"":
+		var rr2: Rect2 = (get_global_transform().affine_inverse() * ri.get_global_transform()) * Rect2(Vector2.ZERO, ri.size)
+		_noir_tags.corp_plate = {"at": Vector2(rr2.position.x, rr2.end.y + 10.0 * _u()) - _noir_tex.position, "name": tr(String(raid_corp()).to_upper()),
+			"ink": feed.hostile() if feed != null else Palette.corp_color(raid_corp())}
 		feed.position = Vector2.ZERO
 		feed.size = size
 		move_child(feed, -1)

@@ -479,7 +479,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var tac_plate: Color = Color("#0A0F1C")
 ## The intel lanes (shaders/raid_noir/intel_lane.gdshader, raid_addons lane spec): from `lane_out_cells` cells
 ## outside the entry into it, `lane_width_px` wide; the A xN badge at the lane's mouth.
-@export var lane_out_cells: float = 4.2
+@export var lane_out_cells: float = 3.0
 @export var lane_width_px: float = 32.0
 @export var lane_badge_r_px: float = 19.0
 @export var lane_badge_px: int = 24
@@ -498,6 +498,8 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## the raiding corp's palette color (Palette.corp_color), false = `hostile_fixed`; an open question for the user.
 @export var hostile_corp_color: bool = true
 @export var hostile_fixed: Color = Palette.CORP_REBEL_CELL
+## The capture's `--hostile=` override (-1 = the knob, 1 = the corp's color, 0 = the fixed one).
+static var hostile_override: int = -1
 @export var feed_tilt_deg: float = 1.2
 @export var feed_scan_pitch_px: float = 3.0
 @export var feed_scan_strength: float = 0.16

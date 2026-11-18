@@ -58,6 +58,8 @@ var holo_k: float = 0.0
 var holo_core: Dictionary = {}
 var holo_badges: Array[Dictionary] = []
 var holo_free_at: Vector2 = Vector2.INF
+## The holo layer's own marks this draw (board px: the core, its pips, the pieces, the badges, the post labels).
+var holo_blocked: Array[Rect2] = []
 var _mouse: Vector2 = Vector2.INF
 var _pencil: PencilSet = null
 

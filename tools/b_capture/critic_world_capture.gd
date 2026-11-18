@@ -72,6 +72,9 @@ func _ready() -> void:
 		elif a.begins_with("--noir="):
 			# A-196: the raid noir side version on (1) or off (0) over the look's own switch
 			RaidLook.noir_override = int(a.trim_prefix("--noir="))
+		elif a.begins_with("--hostile="):
+			# A-203 pass 5: the hostile ink for the user's call (corp = the raiding corp's color, red = CORP_REBEL_CELL)
+			RaidNoirStageLook.hostile_override = 0 if a.trim_prefix("--hostile=") == "red" else 1
 		elif a.begins_with("--noir_mode="):
 			# A-196 blend: the noir mode (full / plan_only) over the look's own
 			RaidLook.noir_mode_override = a.trim_prefix("--noir_mode=")

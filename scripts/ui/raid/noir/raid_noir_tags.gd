@@ -15,6 +15,10 @@ var avoid: Array[Rect2] = []
 var safe: Rect2 = Rect2()
 var threat: PackedVector2Array = PackedVector2Array()
 var threat_ink: Color = Color.WHITE
+## The tags' rects laid this draw (picture px; the execution overlay keeps clear of them), and the briefing's corp
+## plate {at, name, ink} (empty = none).
+var placed: Array[Rect2] = []
+var corp_plate: Dictionary = {}
 var look: RaidNoirStageLook = RaidNoirStageLook.shared()
 
 
@@ -54,41 +58,39 @@ func _draw() -> void:
 	var fs: int = look.tag_px
 	if threat.size() > 1:
 		_threat()
-	var laid: Array[Rect2] = []
-	for t: Dictionary in tags:
+	# A-203 pass 5: one layout pass (RaidLabelLayout): the tags in priority order (the stop fought first, then the
+	# others, ids breaking ties) against the zone's marks and the HUD's panels; a tag that cannot be placed is dropped
+	var lay: RaidLabelLayout = RaidLabelLayout.make(safe, avoid)
+	placed = []
+	var order: Array = tags.duplicate()
+	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var pa: int = int(a.get("prio", 1))
+		var pb: int = int(b.get("prio", 1))
+		return pa < pb if pa != pb else String(a.get("id", "")) < String(b.get("id", "")))
+	for t: Dictionary in order:
 		var at: Vector2 = t["at"]
 		if at == Vector2.INF:
 			continue
 		var ink: Color = t["ink"]
-		var chip_at: Vector2 = at + look.tag_offset
-		# int22: a tag that would sit under the top HUD band drops below its anchor instead
-		if chip_at.y < look.tag_top_min_px:
-			chip_at.y = at.y - look.tag_offset.y
-		# A-196 blend: a tag never lies over a placement cell (pushed up until clear)
-		var tw0: float = font.get_string_size(String(t["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + look.tag_pad * 2.0
-		for k in look.tag_avoid_tries:
-			var rr := Rect2(chip_at - Vector2(0.0, fs * 0.8), Vector2(tw0, fs * 1.6))
-			var hit: bool = false
-			for a: Rect2 in avoid + laid:
-				if a.intersects(rr):
-					hit = true
-					break
-			if not hit:
-				break
-			chip_at.y -= look.tag_avoid_step
-		if safe.has_area():
-			chip_at.x = clampf(chip_at.x, safe.position.x, maxf(safe.position.x, safe.end.x - tw0))
-			chip_at.y = clampf(chip_at.y, safe.position.y + fs * 0.8, maxf(safe.position.y + fs * 0.8, safe.end.y - fs * 0.8))
 		var text: String = String(t["text"])
-		var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var r := Rect2(chip_at - Vector2(0.0, fs * 0.8), Vector2(w + look.tag_pad * 2.0, fs * 1.6))
-		laid.append(r.grow(4.0))
-		draw_line(at, Vector2(r.position.x, r.get_center().y), Color(ink, look.tag_leader_alpha), look.tag_leader_px, true)
+		var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + look.tag_pad * 2.0
+		var crew: PackedStringArray = t.get("crew", PackedStringArray())
+		var crew_h: float = crew.size() * (look.badge_r * 2.0 + look.tag_pad)
+		var crew_w: float = 0.0
+		for cs in crew:
+			crew_w = maxf(crew_w, look.badge_r * 2.0 + look.tag_pad * 3.0 + font.get_string_size(tr("%s STASHED") % cs.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, look.badge_px).x)
+		var sz := Vector2(maxf(w, crew_w), fs * 1.6 + crew_h + (look.tag_pad if crew.size() > 0 else 0.0))
+		var box: Rect2 = lay.place(RaidLabelLayout.around(at, sz, Vector2(absf(look.tag_offset.x) * 0.6, absf(look.tag_offset.y) * 0.6), 5, 24.0), 6.0)
+		if not box.has_area():
+			continue
+		placed.append(box)
+		var r := Rect2(box.position, Vector2(w, fs * 1.6))
+		var lead: Vector2 = Vector2(clampf(at.x, r.position.x, r.end.x), r.end.y if at.y > r.end.y else (r.position.y if at.y < r.position.y else r.get_center().y))
+		draw_line(at, lead, Color(ink, look.tag_leader_alpha), look.tag_leader_px, true)
 		draw_circle(at, look.tag_leader_px * 1.8, ink)
-		draw_rect(r, Color(Palette.NOIR_SKY, look.tag_fill_alpha))
+		draw_rect(r, Color(Palette.NOIR_SKY, 0.92))
 		draw_rect(r, ink, false, look.tag_edge_px)
 		draw_string(font, Vector2(r.position.x + look.tag_pad, r.get_center().y + fs * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
-		var crew: PackedStringArray = t.get("crew", PackedStringArray())
 		var by: float = r.end.y + look.badge_r + look.tag_pad
 		for cs in crew:
 			var bc := Vector2(r.position.x + look.badge_r, by)
@@ -100,7 +102,32 @@ func _draw() -> void:
 			var word: String = tr("%s STASHED") % cs.to_upper()  # TR
 			var ww: float = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.badge_px).x
 			var wr := Rect2(bc + Vector2(look.badge_r + look.tag_pad, -look.badge_px * 0.75), Vector2(ww + look.tag_pad * 2.0, look.badge_px * 1.5))
-			draw_rect(wr, Color(Palette.NOIR_SKY, look.tag_fill_alpha))
+			draw_rect(wr, Color(Palette.NOIR_SKY, 0.92))
 			draw_rect(wr, Palette.NOIR_NODE_CYAN, false, 1.0)
 			draw_string(font, Vector2(wr.position.x + look.tag_pad, wr.get_center().y + look.badge_px * 0.36), word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.badge_px, Palette.NOIR_NODE_CYAN)
 			by += look.badge_r * 2.0 + look.tag_pad
+	if not corp_plate.is_empty():
+		_corp_plate(font)
+
+
+## The briefing's corp billing: the raiding corp's seal (its initial in a double ring, the intel card's mark) and its
+## name on a plate under the RAID INCOMING sticker.
+func _corp_plate(font: Font) -> void:
+	var disp: Font = Palette.display()
+	var at: Vector2 = corp_plate["at"]
+	var ink: Color = corp_plate["ink"]
+	var nm: String = String(corp_plate["name"])
+	var px: int = 30
+	var w: float = disp.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var sr: float = 20.0
+	var r := Rect2(at, Vector2(w + sr * 2.0 + 30.0, sr * 2.0 + 14.0))
+	draw_rect(r.grow(2.0), Palette.INK)
+	draw_rect(r, Color(Palette.NOIR_SKY, 0.95))
+	draw_rect(r, ink, false, 2.5)
+	var sc := Vector2(r.position.x + 10.0 + sr, r.get_center().y)
+	draw_arc(sc, sr, 0.0, TAU, 32, ink, 2.5, true)
+	draw_arc(sc, sr * 0.78, 0.0, TAU, 32, ink, 1.2, true)
+	var ini: String = nm.left(1)
+	var iw: float = disp.get_string_size(ini, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	draw_string(disp, sc + Vector2(-iw * 0.5, 9.0), ini, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, ink)
+	draw_string(disp, Vector2(sc.x + sr + 10.0, r.get_center().y + px * 0.36), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)

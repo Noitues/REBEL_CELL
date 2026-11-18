@@ -23,6 +23,10 @@ var tick_u: float = 0.0
 var verdict_y: float = INF
 ## The damage chips laid this draw (staggered so they never pile up).
 var _chips: Array[Rect2] = []
+## The shared label layout for this draw (the tags' and the zone's rects taken first).
+var _lay: RaidLabelLayout = null
+## The zone's boundary (this layer's px) for the city feed.
+var zone_pts: PackedVector2Array = PackedVector2Array()
 
 
 func _init() -> void:
@@ -33,6 +37,9 @@ func _init() -> void:
 func _process(delta: float) -> void:
 	if verdict != "":
 		verdict_t += delta * Motion.speed
+	# the stop tags hide under the beat (no stale label ghosts through it)
+	if view != null and is_instance_valid(view) and view._noir_tags != null and is_instance_valid(view._noir_tags):
+		view._noir_tags.visible = not beat_on()
 	if is_visible_in_tree():
 		queue_redraw()
 
@@ -41,9 +48,15 @@ func _s() -> float:
 	return size.y / 1080.0 if size.y > 0.0 else 1.0
 
 
+## True while the HELD / LOST beat shows.
+func beat_on() -> bool:
+	return visible and verdict != "" and (verdict_t < 2.1 or not Motion.animating())
+
+
 ## The hostile ink: the raiding corp's palette color, or the fixed one (RaidNoirStageLook hostile_corp_color).
 func hostile() -> Color:
-	if look.hostile_corp_color and view != null and view.raid_corp() != &"":
+	var corp_on: bool = look.hostile_corp_color if RaidNoirStageLook.hostile_override < 0 else RaidNoirStageLook.hostile_override == 1
+	if corp_on and view != null and view.raid_corp() != &"":
 		return Palette.corp_color(view.raid_corp())
 	return look.hostile_fixed
 
@@ -103,6 +116,15 @@ func _draw() -> void:
 	if feed_k > 0.0 and not fr.is_empty():
 		_hud(mono, s, fr)
 	_chips = []
+	var blocked: Array[Rect2] = []
+	if view._noir_tags != null and is_instance_valid(view._noir_tags) and view._noir_tags.visible:
+		for t in view._noir_tags.placed:
+			blocked.append(Rect2(t.position + view._noir_tex.position, t.size))
+	for t2 in b.holo_blocked:
+		blocked.append(Rect2(t2.position + b.position, t2.size))
+	_lay = RaidLabelLayout.make(Rect2(Vector2(0, 90.0 * s), size - Vector2(0, 90.0 * s)), blocked)
+	if feed_k > 0.0:
+		_zone_core(mono, s)
 	if not fr.is_empty():
 		_crew(mono, s)
 		var frames: Array = view._frames()
@@ -114,7 +136,7 @@ func _draw() -> void:
 		_devices(fr, frames, t, mono, s)
 		_tracers(fr, pts, mono, s)
 		_events(fr, frames, t, pts, mono, s)
-	if verdict != "" and (verdict_t < 2.1 or not Motion.animating()):
+	if beat_on():
 		_verdict(disp, mono, s)
 
 
@@ -293,6 +315,14 @@ func _plate(mono: Font, r: Rect2, t: String, fill: Color, ink: Color, s: float, 
 	if below or y < 90.0 * s:
 		y = r.end.y + 3.0 * s + look.box_hp_h_px * s + 4.0 * s
 	var pr := Rect2(Vector2(r.position.x, y), Vector2(w, h))
+	if _lay != null:
+		# the shared layout: above, below, then beside the box; none clear = the label is dropped
+		var alt_y: float = r.end.y + 3.0 * s + look.box_hp_h_px * s + 4.0 * s if y < r.position.y else r.position.y - 3.0 * s - h
+		var cands: Array[Rect2] = [pr, Rect2(Vector2(r.position.x, alt_y), pr.size), Rect2(Vector2(r.end.x + 6.0 * s, r.position.y), pr.size),
+			Rect2(Vector2(r.position.x - w - 6.0 * s, r.position.y), pr.size)]
+		pr = _lay.place(cands, 3.0 * s)
+		if not pr.has_area():
+			return
 	draw_rect(pr, fill)
 	if edge.a > 0.0:
 		draw_rect(pr, edge, false, 2.0 * s)
@@ -455,6 +485,60 @@ func _pop(mono: Font, at: Vector2, text: String, t: int, hue: Color, s: float) -
 	draw_string(mono, Vector2(r.position.x + 10.0 * s, r.end.y - fs * 0.3), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.TEXT_HI)
 
 
+## The city feed's zone boundary (dashed, in the zone ink) and the core as its prism with the pips, as on the board.
+func _zone_core(mono: Font, s: float) -> void:
+	var a: float = feed_k
+	if zone_pts.size() > 2:
+		for i in zone_pts.size():
+			if i % 2 == 0:
+				var p0: Vector2 = zone_pts[i]
+				var p1: Vector2 = zone_pts[(i + 1) % zone_pts.size()]
+				draw_line(p0, p1, Color(Palette.NET_BG_OUTER, 0.7 * a), 6.0 * s)
+				draw_line(p0, p1, Color(look.tac_zone, 0.9 * a), 2.6 * s)
+	var b: BRaidBoard = view.board
+	var ch: Dictionary = b.holo_core
+	if ch.is_empty():
+		return
+	var base: PackedVector2Array = ch["base"]
+	var top: PackedVector2Array = ch["top"]
+	var o: Vector2 = b.position
+	var cc: Color = look.tac_core
+	var bp := PackedVector2Array()
+	var tp := PackedVector2Array()
+	for q in base:
+		bp.append(q + o)
+	for q in top:
+		tp.append(q + o)
+	draw_colored_polygon(bp, Color(cc, 0.3 * a))
+	for i in bp.size():
+		draw_line(bp[i], tp[i], Color(cc.lightened(0.3), 0.9 * a), 1.6 * s, true)
+	draw_colored_polygon(tp, Color(cc, 0.5 * a))
+	var tl: PackedVector2Array = tp.duplicate()
+	tl.append(tp[0])
+	draw_polyline(tl, Color(cc.lightened(0.45), a), 2.6 * s, true)
+	var bb := Rect2(tp[0], Vector2.ZERO)
+	for q in bp + tp:
+		bb = bb.expand(q)
+	var cmax: int = b.rs.lv.core
+	var cnow: int = int(b.rs.d["core"])
+	var pw := Vector2(12.0, 8.0) * s
+	var gap: float = 3.0 * s
+	var row: float = cmax * pw.x + (cmax - 1) * gap
+	var p0 := Vector2(bb.get_center().x - row * 0.5, bb.position.y - 16.0 * s)
+	var plate := Rect2(p0 - Vector2(8.0, 6.0) * s, Vector2(row + 16.0 * s, pw.y + 12.0 * s))
+	draw_rect(plate, Color(look.tac_plate, 0.95 * a))
+	draw_rect(plate, Color(cc, a), false, 1.5)
+	for i in cmax:
+		var r := Rect2(p0 + Vector2(i * (pw.x + gap), 0.0), pw)
+		if i < cnow:
+			draw_rect(r, Color(Palette.hp_color(float(cnow) / float(maxi(1, cmax))), a))
+		else:
+			draw_rect(r, Color(cc, a), false, 1.0)
+	if _lay != null:
+		_lay.taken.append(plate.grow(4.0))
+		_lay.taken.append(bb.grow(4.0))
+
+
 ## Our crew in execution: a cyan rounded shield on each post, its callsign under it (friend by shape, not hue).
 func _crew(mono: Font, s: float) -> void:
 	var b: BRaidBoard = view.board
@@ -482,7 +566,7 @@ func _verdict(disp: Font, mono: Font, s: float) -> void:
 	var cy: float = verdict_y - bh * 0.5 if verdict_y != INF else size.y * 0.42
 	cy = maxf(cy, 190.0 * s + bh * 0.5)
 	var band := Rect2(Vector2(0, cy - bh * 0.5), Vector2(size.x, bh))
-	draw_rect(band, Color(Palette.NET_BG_OUTER, look.verdict_band_alpha))
+	draw_rect(band, Palette.NET_BG_OUTER)
 	draw_rect(Rect2(band.position, Vector2(band.size.x, 3.0 * s)), hue)
 	draw_rect(Rect2(Vector2(0, band.end.y - 3.0 * s), Vector2(band.size.x, 3.0 * s)), hue)
 	var u: float = clampf(verdict_t / 0.14, 0.0, 1.0)

@@ -127,9 +127,6 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 		var row: float = cmax * pw.x + (cmax - 1) * gap
 		var p0: Vector2 = Vector2(bb.get_center().x - row * 0.5, bb.position.y - 16.0)
 		var plate := Rect2(p0 - Vector2(8.0, 6.0), Vector2(row + 16.0, pw.y + 12.0))
-		var tag: String = "%s %d/%d" % [b.tr("CORE"), cnow, cmax]
-		var tw: float = mono.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-		var tag_r := Rect2(Vector2(plate.end.x + 6.0, plate.position.y - 2.0), Vector2(tw + 12.0, 22.0))
 		b.draw_rect(plate, _k(Color(nl.tac_plate, 0.85), k))
 		b.draw_rect(plate, _k(cc, k), false, 1.5)
 		for i in cmax:
@@ -138,11 +135,7 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 				b.draw_rect(r, _k(Palette.hp_color(float(cnow) / float(maxi(1, cmax))), k))
 			else:
 				b.draw_rect(r, _k(cc, k), false, 1.0)
-		b.draw_rect(tag_r, _k(Color(nl.tac_plate, 0.85), k))
-		b.draw_rect(tag_r, _k(cc, k), false, 1.5)
-		b.draw_string(mono, tag_r.position + Vector2(6.0, 16.0), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, _k(cc.lightened(0.4), k))
 		avoid.append(plate)
-		avoid.append(tag_r)
 	# pieces take their cells: labels keep clear of them
 	for pc in b.model.pieces():
 		var at: int = int(pc["at"])
@@ -196,13 +189,15 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 			if not hit:
 				lr = cand
 				break
-		b.draw_rect(lr, _k(Color(nl.tac_plate, 0.92), k))
+		b.draw_rect(lr, _k(Color(nl.tac_plate, 1.0), k))
 		b.draw_rect(lr, _k(nl.post_ink, k), false, 1.5)
 		b.draw_string(bf, Vector2(lr.position.x + 6.0, lr.end.y - lh * 0.25), t, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.post_label_px, _k(nl.post_ink.lightened(0.3), k))
 		avoid.append(lr)
 	for pc in b.model.pieces():
 		if String(pc["kind"]) == BRaidPlaceModel.WEAPON and int(pc["at"]) >= 0 and post_at.has(int(pc["owner"])):
 			b.draw_dashed_line(b.centers[post_at[int(pc["owner"])]], b.centers[int(pc["at"])], _k(nl.tac_tether, k), 2.0, 7.0)
+	# A-203 pass 5: the zone's own marks, which every later label (tags, overlay) keeps clear of
+	b.holo_blocked = avoid.duplicate()
 	# FREE CELLS n/N, under the view's CORE chip (planning)
 	if b.holo_free_at != Vector2.INF and b.model.planning() and b.frame.is_empty():
 		var fc: Vector2i = free_cells(b)
