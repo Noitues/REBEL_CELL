@@ -257,3 +257,12 @@ func test_round2_order_pages_tapes_and_crew_row() -> void:
 	assert_eq(slot.name, "SlotBuy")
 	var pol: Button = screen.find_child("Crew_%d" % sel.id, true, false) as Button
 	assert_true(pol.tooltip_text.contains("Weapons:") and pol.tooltip_text.contains("Traits:"), "the crew file is the polaroid's tooltip")
+	# critic hq_ig4: no title row (the title is a tab on /ROOT), the server room behind, the REPAIR card lit
+	var tab: Control = screen.find_child("TitleTab", true, false) as Control
+	assert_not_null(tab, "the title tab")
+	assert_true((screen.find_child("Panel_ROOT", true, false) as Control).is_ancestor_of(tab), "on the /ROOT frame")
+	assert_not_null(screen.find_child("ServerRoom", false, false), "the server room behind the panels")
+	assert_not_null(screen.buttons["ws:repair"].find_child("CardLight", true, false), "the REPAIR card is lit")
+	assert_null(screen.find_child("Toast", false, false), "no answer yet: no toast")
+	_press("ws:repair")
+	assert_not_null(screen.find_child("Toast", false, false), "the answer shows as a toast")
