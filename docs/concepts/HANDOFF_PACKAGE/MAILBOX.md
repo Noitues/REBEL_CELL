@@ -2202,3 +2202,8 @@ Art: netrun E10 (section cut, in game) and concept E4 (judge target).
 3. **Camera (left to art):** a slight oblique on a long lens, about 8-12° yaw along the street and 6-10° down, instead of
    flat-on. Interiors then show a floor and one side wall, and cut faces show their thickness. Labels and the UI stay
    screen-aligned.
+
+### A-193 · 2026-11-18 · User: HQ wheel stand -> circuitry wires · LOG
+On the HQ "Core Stage" concept (B5) the stand under the /root wheel (pillar, plinth, light pool) is out. In its place, a
+set of circuitry wires runs from the bottom of the wheel down and then haphazardly out to the screen edges across the
+lower half of the screen, behind the menus. Concept B6, then the B5/B6 port.
