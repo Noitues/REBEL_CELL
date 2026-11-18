@@ -707,8 +707,9 @@ static func _slide(c: CityIsoCamera, d: Vector2, z: float) -> void:
 ## (`fit_ids` empty) or those of `fit_ids`; close: the room `centre_id` centred with `fit_ids` (its options) in frame. E4: the
 ## frontage rooms among them are the subject (e_fit), the rest only kept in frame; the frontage foot is the frontage line at
 ## the run's grade through the pose's mid. {pose, rooms}; {} for an empty run. Pure for a pure `place`.
+## E8: `group_ids` (the current room and its forks) are then brought into the frame in full (e_group_fit, zr_e_fit_group).
 static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe: Rect2, place: Callable, ground: Callable = Callable(),
-		fit_ids: Array = [], centre_id: int = -1, close: bool = false) -> Dictionary:
+		fit_ids: Array = [], centre_id: int = -1, close: bool = false, group_ids: Array = []) -> Dictionary:
 	var rp: Dictionary = run_pose(cfg, run, viewport, ground)
 	if rp.is_empty():
 		return {}
@@ -737,6 +738,14 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 			var anc: Dictionary = e_anchor(rooms[centre_id], subject)
 			rp["anchor"] = int(rooms.find_key(anc)) if rooms.find_key(anc) != null else centre_id
 			cam = e_room_fit(cfg, rp["cam"], anc, safe, close, subject, base, g)
+			if cfg.zr_e_fit_group and not group_ids.is_empty():
+				# E8: the current room and its forks in full; close: only those on the anchor's level (a section fork keeps its
+				# edge pointer: the close view stays on the facade)
+				var grp: Array = []
+				for rec: Dictionary in _fit_recs(rooms, group_ids):
+					if not close or plate_level(rec) == plate_level(anc):
+						grp.append(rec)
+				cam = e_group_fit(cfg, cam, grp, safe, close)
 		else:
 			cam = e_fit(cfg, rp["cam"], subject, safe, rooms.get(centre_id, {}) if close else {}, close,
 				keep if (not close or cfg.zr_e_close_keep_section) else subject, base)
@@ -748,6 +757,71 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 		rp = nx
 		rooms = e_share_faces(cfg, place.call(rp))
 	return {"pose": rp, "rooms": rooms}
+
+
+## Art lane A (netrun E8): `safe` cut above each rect of `keep_out` (the street map in the bottom corner) whose top lies
+## inside it and that spans its bottom edge; unchanged when none does. Pure.
+static func clear_of(safe: Rect2, keep_out: Array) -> Rect2:
+	var out: Rect2 = safe
+	for k in keep_out:
+		var r: Rect2 = k
+		if r.intersects(out) and r.position.y > out.position.y and r.end.y >= out.end.y:
+			out.size.y = r.position.y - out.position.y
+	return out
+
+
+## Art lane A (netrun E8): `cam` (e_room_fit's) with the rooms `group` (placed records with a box: the current room and its
+## forks) brought into fit_inner(safe): the group's screen rect centred across by a level slide and its middle brought
+## zr_e_group_y_k (close: zr_e_close_group_y_k) down by tilting the camera about its eye (the pitch within
+## zr_e_group_pitch_clamp; the eye never drops: a slide down would take it under the street), the frame widened zr_e_fit_grow_k
+## a round (the eye pulled back) until the rect fits, never past zr_e_group_max_k (close: zr_e_close_group_max_k) times `cam`'s width and at most
+## zr_e_group_iters rounds (a fork still out keeps its edge pointer). Close: the tilt stays within zr_e_close_group_tilt deg
+## of `cam`'s pitch, and a group that cannot fit leaves `cam` as it is (the room fit). The yaw and lens are kept. Records
+## without a box are ignored; none left: `cam` unchanged. Pure.
+static func e_group_fit(cfg: CityConfig, cam: CityIsoCamera, group: Array, safe: Rect2, close: bool) -> CityIsoCamera:
+	var c: CityIsoCamera = cam.copy()
+	var recs: Array = []
+	for rec in group:
+		if rec is Dictionary and not ((rec as Dictionary).get("box", {}) as Dictionary).is_empty():
+			recs.append(rec)
+	if recs.is_empty():
+		return c
+	var inner: Rect2 = fit_inner(cfg, safe)
+	var yk: float = cfg.zr_e_close_group_y_k if close else cfg.zr_e_group_y_k
+	var want := Vector2(inner.get_center().x, inner.position.y + inner.size.y * yk)
+	var top_w: float = cam.ortho * maxf(cfg.zr_e_close_group_max_k if close else cfg.zr_e_group_max_k, 1.0)
+	var pc: Vector2 = cfg.zr_e_group_pitch_clamp
+	if close:
+		pc = Vector2(maxf(pc.x, cam.pitch_deg - cfg.zr_e_close_group_tilt), minf(pc.y, cam.pitch_deg + cfg.zr_e_close_group_tilt))
+	var n: int = maxi(cfg.zr_e_group_iters, 1)
+	for it in n + 1:
+		for k in 2:  # linear at the aim's depth: twice under perspective
+			var b: Dictionary = boxes_px(c, recs)
+			if not bool(b["ok"]):
+				break
+			var r: Rect2 = b["rect"]
+			_slide_level(c, want.x - r.get_center().x)
+			_tilt(c, (r.get_center().y - want.y) * _v_fov_deg(c) / maxf(c.viewport.y, 1.0), pc)
+		var b2: Dictionary = boxes_px(c, recs)
+		if bool(b2["ok"]) and inner.grow(0.5).encloses(b2["rect"]):
+			return c
+		if it == n or c.ortho >= top_w - 0.0001:
+			break
+		c.ortho = minf(c.ortho * cfg.zr_e_fit_grow_k, top_w)
+	return cam.copy() if close else c
+
+
+## `c`'s vertical field of view (deg) from its horizontal one and its viewport's aspect (a perspective camera). Pure.
+static func _v_fov_deg(c: CityIsoCamera) -> float:
+	var h: float = deg_to_rad(maxf(c.fov_deg, 0.001))
+	return rad_to_deg(2.0 * atan(tan(h * 0.5) * c.viewport.y / maxf(c.viewport.x, 1.0)))
+
+
+## Tilts `c` `d` degrees down (negative: up) about its eye, its pitch kept within `clamp`: the eye stays where it is.
+static func _tilt(c: CityIsoCamera, d: float, clamp: Vector2) -> void:
+	var e0: Vector3 = c.eye()
+	c.pitch_deg = clampf(c.pitch_deg + d, clamp.x, clamp.y)
+	c.target = e0 + c.forward() * c.eye_distance()
 
 
 ## Art lane A (netrun E7): placed rooms `rooms` (id -> record) with the frontage rooms that stand on one lot's face and overlap

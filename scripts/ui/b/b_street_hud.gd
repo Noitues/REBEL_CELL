@@ -338,6 +338,8 @@ func _fill_go() -> void:
 	var disp: Font = Palette.display()
 	# the primary action: the biggest type on the screen's controls, in the hovered accent
 	var accent: Color = BStreetLook.ROUTE_HOVERED  # E5: never the room kind colour (red is reserved for threat)
+	if n == null:
+		accent = DIM  # E8: nothing picked: GO reads as waiting, not as the live primary action
 	_style_key(_go, accent)
 	var px: int = _fit_px(head, disp, UiTheme.font_px(UiTheme.HEADING), UiTheme.font_px(UiTheme.CAPTION), _go_text_w)
 	var hl: Label = BHqLook.text(head, disp, px, accent)
@@ -389,6 +391,15 @@ func _build_mini(vs: Vector2) -> void:
 	p.position = Vector2(BStreetLook.MARGIN, vs.y - BStreetLook.MARGIN - h)
 	add_child(p)
 	_mini = p
+
+
+## Netrun E8: the HUD panels that lie over the street picture (the street map), as rects in the HUD's (the view's) px; the
+## framing keeps the route clear of them and the links never run under them.
+func keep_out_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if _mini != null:
+		out.append(Rect2(_mini.position, _mini.size.max(_mini.get_combined_minimum_size())))
+	return out
 
 
 ## The whole layered graph, layers left to right and stories bottom to top, in the route states' colors; the current layer's

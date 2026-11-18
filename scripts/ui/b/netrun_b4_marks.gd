@@ -227,8 +227,13 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 				continue  # E: only the ahead links within two steps
 			var a: Vector2 = at[int(id)]
 			var b: Vector2 = at[int(l)]
+			var pts: PackedVector2Array = _trimmed(curve(cfg, a, b), fp_of[int(id)], fp_of[int(l)])
+			if en:
+				pts = in_frame(pts, bounds, eo.get("keep_out", []), cfg.zr_e_link_stub_px)  # E8: no lines across the foreground
+				if pts.size() < 2:
+					continue
 			(by[st] as Array).append({"a": a, "b": b, "ia": int(id), "ib": int(l), "state": st, "ra": fp_of[int(id)], "rb": fp_of[int(l)],
-				"pts": _trimmed(curve(cfg, a, b), fp_of[int(id)], fp_of[int(l)])})
+				"pts": pts})
 	var links: Array[Dictionary] = []
 	for st in order:
 		for e: Dictionary in by[st]:
@@ -241,7 +246,8 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 		var edge_rects: Dictionary = {}
 		for id in ids:
 			edge_rects[id] = opens.get(id, rects[id])
-		out["edges"] = edge_pointers(cfg, s, edge_rects, bounds, hover)  # E6: the options the frame leaves out
+		# E6: the options the frame leaves out; E8: at the frame's own edge, lifted only over a HUD panel under it
+		out["edges"] = clear_pointers(edge_pointers(cfg, s, edge_rects, bounds, hover), eo.get("keep_out", []), cfg)
 	if vault_id >= 0 and at.has(vault_id):
 		out["vault"] = rects[vault_id]
 		out["vault_at"] = at[vault_id]
@@ -262,6 +268,66 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 		out["you"] = rects[s.pos]
 	if not s.path.is_empty() and rects.has(int(s.path[0])) and int(s.path[0]) != s.pos:
 		out["jack_in"] = rects[int(s.path[0])]
+	return out
+
+
+## Netrun E8: link polyline `pts` kept out of the foreground: whole when every point lies in `bounds` (when it has an area)
+## and under none of `keep_out` (the HUD panels); else, from the first end that does, cut to a stub `stub_px` long that
+## stops where it would leave the frame (stub_px 0: empty); neither end in frame: empty (not drawn). Pure.
+static func in_frame(pts: PackedVector2Array, bounds: Rect2, keep_out: Array, stub_px: float) -> PackedVector2Array:
+	var ok := func(p: Vector2) -> bool:
+		if bounds.has_area() and not bounds.has_point(p):
+			return false
+		for k in keep_out:
+			if (k as Rect2).has_point(p):
+				return false
+		return true
+	var all_in := true
+	for p in pts:
+		if not ok.call(p):
+			all_in = false
+			break
+	if all_in or pts.size() < 2:
+		return pts
+	if stub_px <= 0.0:
+		return PackedVector2Array()
+	var src: PackedVector2Array = pts
+	if not ok.call(pts[0]):
+		if not ok.call(pts[pts.size() - 1]):
+			return PackedVector2Array()
+		src = PackedVector2Array()
+		for i in range(pts.size() - 1, -1, -1):
+			src.append(pts[i])
+	var out := PackedVector2Array([src[0]])
+	var left: float = stub_px
+	for i in range(1, src.size()):
+		var p: Vector2 = src[i]
+		var q: Vector2 = out[out.size() - 1]
+		var d: float = q.distance_to(p)
+		if d >= left:
+			p = q.lerp(p, left / maxf(d, 0.001))
+		if not ok.call(p):
+			break
+		out.append(p)
+		left -= minf(d, left)
+		if left <= 0.0:
+			break
+	return out if out.size() >= 2 else PackedVector2Array()
+
+
+## Netrun E8: edge pointers `edges` (edge_pointers') with any that falls in a rect of `keep_out` (a HUD panel) lifted to
+## zr_e_edge_inset_px above that panel. Pure.
+static func clear_pointers(edges: Array[Dictionary], keep_out: Array, cfg: CityConfig) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for e: Dictionary in edges:
+		var d: Dictionary = e.duplicate()
+		var at: Vector2 = d["at"]
+		for k in keep_out:
+			var r: Rect2 = k
+			if r.grow(cfg.zr_e_edge_inset_px).has_point(at):
+				at.y = r.position.y - cfg.zr_e_edge_inset_px
+		d["at"] = at
+		out.append(d)
 	return out
 
 
@@ -429,6 +495,9 @@ static func place_pins(cfg: CityConfig, rooms: Array, nums: Dictionary, close: b
 				var fs: int = roundi(cfg.zr_b4_tag_px.x)
 				var w: float = Palette.mono().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 				var tr_ := Rect2(Vector2(c.x - f, c.y - f - cfg.zr_b4_tag_px.y - fs), Vector2(w, float(fs)))  # over the pin, inside the room
+				if cfg.zr_e_tag_above:
+					# E8: the room's name above its opening, centred on it
+					tr_ = Rect2(Vector2(r.get_center().x - w * 0.5, r.position.y - cfg.zr_b4_tag_px.y - float(fs)), Vector2(w, float(fs)))
 				placed.append(tr_)
 				var tags: Array = reserved.get("tags", [])
 				tags.append({"id": int(rm["id"]), "state": st, "word": word, "rect": tr_})

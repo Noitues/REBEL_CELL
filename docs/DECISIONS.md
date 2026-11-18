@@ -14322,6 +14322,34 @@ looks across the run street, so it saw that box's side wall face-on and its cut-
 - The state looks are unchanged (NetrunELight, E4): ahead rooms dim but legible, walked rooms open with their lamp off,
   cut-off rooms shuttered.
 
+### Netrun E8: kind-colour interiors, route in full, links out of the foreground (coordinator, 2026-11-18)
+Coordinator's E8 list after the blind judge on ig5m (close 5.0 / 6.0, overview 5.5 / 4.5; E3 7.5 / 8.0). All numbers are
+CityConfig `zr_e_*`; E only (the other views keep their values).
+- **Interiors.** The room's kit colour is no longer mixed toward the white (`zr_e_in_white_k` 0, in place of
+  `zr_room_white_k`). The lit interior's base is turned `zr_e_in_tint_k` 0.95 toward the kind colour, its back wall's
+  light is scaled `zr_e_in_back_k` 1.5, and the furniture is the kind colour times `zr_e_in_prop_k` 0.32 (not near-black).
+  The energy is scaled `zr_e_in_gain_k` 0.55 so it does not wash out (CityStreetRooms reads in_tint_k / in_back_k /
+  in_prop_k off the room).
+- **Links.** A pen link with an end off the frame, or under a HUD panel (the street map: `BStreetHud.keep_out_rects`), is not
+  drawn (`NetrunB4Marks.in_frame`; `zr_e_link_stub_px` 0, a positive value draws a stub). The edge pointer says where that
+  room is.
+- **Framing.** After the room fit, `BStreetStage.e_group_fit` brings the current room and its forks into the frame above the
+  street map (`BStreetStage.clear_of`). It centres them across with a level slide and centres them down (`zr_e_group_y_k`
+  0.55, close 0.5) by tilting about the eye. The eye never slides down, because the first try put it under the street. It
+  pulls back `zr_e_fit_grow_k` a round, at most `zr_e_group_max_k` 1.5 (close `zr_e_close_group_max_k` 1.5) times the room
+  fit's width. The close view takes only the forks on the anchor's level: a section fork keeps its edge pointer, and the
+  view stays on the facade. It tilts at most `zr_e_close_group_tilt` 4 deg, and if the group cannot fit it keeps the room
+  fit. A cap of 2.0 was tried for the overview: the deep section fork still showed only in part and every room got
+  smaller, so 1.5 stays.
+- **Edge pointers** sit at the frame's own edge and are lifted only where a HUD panel lies under them
+  (`NetrunB4Marks.clear_pointers`).
+- **Fork labels.** On the close view the room's name stands above its opening (`zr_e_tag_above`).
+- **GO** is drawn in the dim text colour while no room is picked ("GO  PICK A ROOM"). It is pink only when a pick exists.
+- **Stretch.** The cut-off rooms' shutters are dimmer (`zr_e_shutter_gain` 1.0 -> 0.45). The warm amber key light is not
+  done.
+- Not done: the road that ramps up into the sky behind the minus1 frontage is the city's own cross street climbing its hill
+  (terrain, the world lane's). This slice does not change it.
+
 ### NS1 (b): +1 runs read right to left (coordinator, 2026-11-18)
 Build's NS1 (83cf36a5d) prefers frontage side -1, but 46 of 96 runs still land on side +1. The ruling is (b): no mirroring.
 - **Cameras.** On a +1 run, both netrun cameras, the overview and the close [Z], face the run's own frontage, across the

@@ -293,7 +293,12 @@ func _place() -> void:
 				# art lane A (netrun E): the overview on the layers round the current one, or the close view on the current room
 				var cid: int = BStreetStage.zoom_room(s)
 				var ids: Array = e_close_ids(s) if e_close else e_over_ids(s)  # E5: the overview frames cur +- 2 layers
-				fit = BStreetStage.fit_e_pose(cfg, run, vs, safe, place, ground, ids, cid, e_close)
+				# E8: the current room and its forks in full, clear of the street map
+				var group: Array = [cid]
+				for nid in next_ids():
+					if not group.has(nid):
+						group.append(nid)
+				fit = BStreetStage.fit_e_pose(cfg, run, vs, e_fit_safe(safe), place, ground, ids, cid, e_close, group)
 			else:
 				var b4: Dictionary = b4_track(s)
 				fit = BStreetStage.fit_run_pose(cfg, run, vs, safe, place, ground, b4.get("track", Vector2.INF),
@@ -496,7 +501,8 @@ static func e_span_ids(s: StreetState, span: Vector2i) -> Array:
 func _b4_marks(s: StreetState) -> Dictionary:
 	var e_opts: Dictionary = {}
 	if e_on():
-		e_opts = {"open": _open, "quad": _quads, "close": e_close, "walks": _walk_keys(s, BStreetStage.reach(s))}
+		e_opts = {"open": _open, "quad": _quads, "close": e_close, "walks": _walk_keys(s, BStreetStage.reach(s)),
+			"keep_out": keep_out()}
 	var d: Dictionary = NetrunB4Marks.marks_of(CityView3D.CONFIG, s, _rects, hover_room, safe_rect(), e_opts)
 	var ticks: Array[Dictionary] = []
 	if frontage.has("mid") and frontage.has("head") and not e_on():  # A-186 (5): no L1..Ln labels on the E street
@@ -685,8 +691,13 @@ func _sync_rooms3d() -> void:
 			"ring": ring, "open": open, "sign": sign, "sign_col": Palette.CELL_ACID}
 		if not run.is_empty():
 			# the plate's lit, furnished rooms (as the fixture): white-ish cutaways, the props lit, a warm lamp and spill
-			e["col"] = col.lerp(Palette.TEXT_HI, cfg.zr_room_white_k)
-			e["energy"] = energy * cfg.zr_room_net_gain
+			e["col"] = col.lerp(Palette.TEXT_HI, cfg.zr_e_in_white_k if en else cfg.zr_room_white_k)
+			e["energy"] = energy * cfg.zr_room_net_gain * (cfg.zr_e_in_gain_k if en else 1.0)
+			if en:
+				# E8: the interior glows in its kind's colour, its furniture readable (CityStreetRooms.show_street)
+				e["in_tint_k"] = cfg.zr_e_in_tint_k
+				e["in_back_k"] = cfg.zr_e_in_back_k
+				e["in_prop_k"] = cfg.zr_e_in_prop_k
 			e["prop"] = cfg.zr_room_prop
 			e["spill"] = cfg.zr_room_spill_gain * lk
 			e["light"] = cfg.zr_room_light_energy * lk
@@ -988,6 +999,20 @@ func _px_fn() -> Callable:
 ## The part of the view the rooms are framed in (px): under the top bar, over the legend.
 func safe_rect() -> Rect2:
 	return safe_rect_of(_view_size())
+
+
+## Netrun E8: the HUD panels over the street picture (BStreetHud.keep_out_rects), each grown zr_e_keep_out_pad_px.
+func keep_out() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if hud != null:
+		for r: Rect2 in hud.keep_out_rects():
+			out.append(r.grow(CityView3D.CONFIG.zr_e_keep_out_pad_px))
+	return out
+
+
+## Netrun E8: the frame the E cameras fit the route in: `safe` above the street map (when the map's top lies inside it).
+func e_fit_safe(safe: Rect2) -> Rect2:
+	return BStreetStage.clear_of(safe, keep_out())
 
 
 ## The safe rect (px) of a view `vs` px big: under the top bar, over the legend (the frame the netrun camera fits the rooms in).

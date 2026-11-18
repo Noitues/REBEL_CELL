@@ -55,7 +55,9 @@ func setup(view: CityView3D) -> void:
 ## box; alpha 0 = none), open: float (1 the wall cut, 0 the wall shown), sign: String ("" = none), sign_col: Color} and
 ## optionally prop (Color), spill, light (floats), frame_k (the kit frame's share, default 1), cut (false: no face cut of its
 ## own), glow (false: no screen / lamp glows), pool (the floor glow pool's gain, 0 = none), lamp_col (the lamp's colour;
-## default zr_room_spill_col), shutter (true: art lane A, netrun E: the cut-off room's roll shutter, shutter_mesh). A link: {pts: PackedVector3Array, col: Color, width: float (BU), dash: float
+## default zr_room_spill_col), shutter (true: art lane A, netrun E: the cut-off room's roll shutter, shutter_mesh), in_tint_k,
+## in_back_k, in_prop_k (netrun E8: the lit interior's base tint toward the kind colour, its back wall light's scale, the
+## furniture as the kind colour times in_prop_k). A link: {pts: PackedVector3Array, col: Color, width: float (BU), dash: float
 ## (BU, 0 = solid), walk: bool (a walkway with rails and stairs)}.
 func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 	_free_children()
@@ -74,7 +76,14 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 		if r.has("prop") and _cfg.zr_room_in_on:
 			# pass 4: the plate's lit interior (the kit's interior look), not a flat fill
 			room_cfg = kit_cfg.duplicate()
-			room_cfg["interior"] = interior_cfg(_cfg)
+			var inn: Dictionary = interior_cfg(_cfg)
+			if r.has("in_tint_k"):
+				# netrun E8: the interior in the kind's colour (base tint, back wall light, furniture the kind colour dimmed)
+				inn["tint_k"] = float(r["in_tint_k"])
+				inn["back"] = (inn["back"] as Vector2) * float(r.get("in_back_k", 1.0))
+				var pc: Color = (r["col"] as Color) * float(r.get("in_prop_k", 0.0))
+				inn["prop"] = [pc.r, pc.g, pc.b]
+			room_cfg["interior"] = inn
 		elif r.has("prop"):
 			# art (the plate's lit interiors): the furniture lit, not near-black silhouettes
 			room_cfg = kit_cfg.duplicate()

@@ -707,3 +707,97 @@ func test_cameras_anchor_on_the_frontage() -> void:
 	var c: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, turned, Rect2(16, 100, 1500, 900), true)
 	var r: Rect2 = BStreetStage.boxes_px(c, [turned])["rect"]
 	assert_lt(r.size.x, vs.x * cfg.zr_e_close_room_frac * 1.6, "a side-on box is not blown up past the frame")
+
+
+# ---------------------------------------------------------------- E8: the route in full, clear of the HUD; links in frame
+
+func test_frame_is_cut_above_the_street_map() -> void:
+	var safe := Rect2(16, 100, 1500, 900)
+	var mini := Rect2(20, 840, 420, 230)
+	var r: Rect2 = BStreetStage.clear_of(safe, [mini])
+	assert_almost_eq(r.end.y, mini.position.y, 0.001, "the frame stops above the map")
+	assert_eq(r.position, safe.position, "its top and left kept")
+	assert_eq(BStreetStage.clear_of(safe, []), safe, "no panels: unchanged")
+	assert_eq(BStreetStage.clear_of(safe, [Rect2(2000, 840, 10, 10)]), safe, "a panel off the frame changes nothing")
+
+
+func test_links_stay_out_of_the_foreground() -> void:
+	var bounds := Rect2(0, 0, 1000, 600)
+	var map := Rect2(0, 450, 300, 150)
+	var line := func(a: Vector2, b: Vector2) -> PackedVector2Array:
+		var p := PackedVector2Array()
+		for i in 21:
+			p.append(a.lerp(b, float(i) / 20.0))
+		return p
+	var inside: PackedVector2Array = line.call(Vector2(400, 200), Vector2(700, 300))
+	assert_eq(NetrunB4Marks.in_frame(inside, bounds, [map], 70.0), inside, "in frame: drawn whole")
+	var out: PackedVector2Array = line.call(Vector2(500, 300), Vector2(900, 1400))
+	var stub: PackedVector2Array = NetrunB4Marks.in_frame(out, bounds, [map], 70.0)
+	assert_gt(stub.size(), 1, "one end off frame: a stub")
+	assert_eq(stub[0], out[0], "from the end in frame")
+	var ln := 0.0
+	for i in range(1, stub.size()):
+		ln += stub[i - 1].distance_to(stub[i])
+	assert_almost_eq(ln, 70.0, 0.5, "the stub's length")
+	assert_eq(NetrunB4Marks.in_frame(out, bounds, [map], 0.0).size(), 0, "no stub length: not drawn (the default)")
+	var under: PackedVector2Array = line.call(Vector2(150, 520), Vector2(600, 200))
+	var u: PackedVector2Array = NetrunB4Marks.in_frame(under, bounds, [map], 70.0)
+	assert_false(map.has_point(u[0]), "never starting under the street map")
+	assert_eq(u[0], under[under.size() - 1], "the stub runs from the end clear of it")
+	var gone: PackedVector2Array = line.call(Vector2(-100, 700), Vector2(1200, 900))
+	assert_eq(NetrunB4Marks.in_frame(gone, bounds, [map], 70.0).size(), 0, "no end in frame: not drawn")
+
+
+func test_group_fit_shows_the_current_room_and_its_forks() -> void:
+	var vs := Vector2(1920, 1080)
+	var safe := Rect2(16, 100, 1500, 740)
+	var mid := Vector2(10, 20)
+	var recs: Array = _run_recs(9, mid)
+	var cur: Dictionary = recs[4]
+	var group: Array = [cur, recs[5], {"box": _box(mid + Vector2(1, -1), -1)}]  # a fork one layer on, one a storey down
+	for close: bool in [true, false]:
+		var c0: CityIsoCamera = BStreetStage.e_cam(cfg, mid, Vector2(0, -1), Vector2(1, 0), vs, Callable(), close)
+		var c1: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, cur, safe, close, recs.slice(2, 7), Vector3.INF,
+			float((cur["box"] as Dictionary)["base"]))
+		var c: CityIsoCamera = BStreetStage.e_group_fit(cfg, c1, group, safe, close)
+		var b: Dictionary = BStreetStage.boxes_px(c, group)
+		var inner: Rect2 = BStreetStage.fit_inner(cfg, safe)
+		assert_true(bool(b["ok"]), "the group in front of the eye")
+		assert_true(inner.grow(0.5).encloses(b["rect"]), "the current room and both forks in full (close %s)" % str(close))
+		assert_almost_eq((b["rect"] as Rect2).get_center().x, inner.get_center().x, 4.0, "centred across")
+		assert_eq(c.yaw_deg, c1.yaw_deg, "the yaw kept")
+		assert_between(c.pitch_deg, cfg.zr_e_group_pitch_clamp.x, cfg.zr_e_group_pitch_clamp.y, "tilted within the clamp")
+		assert_true(c.eye().y >= c1.eye().y - (c.ortho - c1.ortho) * 0.5, "the eye never slides down under the street")
+		assert_true(c.ortho >= c1.ortho - 0.001, "it only ever pulls back")
+		assert_true(c.ortho <= c1.ortho * (cfg.zr_e_close_group_max_k if close else cfg.zr_e_group_max_k) + 0.001, "never past the cap")
+		assert_eq(str(BStreetStage.e_group_fit(cfg, c1, group, safe, close).target), str(c.target), "pure")
+	var c2: CityIsoCamera = BStreetStage.e_cam(cfg, mid, Vector2(0, -1), Vector2(1, 0), vs)
+	assert_eq(str(BStreetStage.e_group_fit(cfg, c2, [{}], safe, false).target), str(c2.target), "no boxes: unchanged")
+
+
+func test_group_fit_never_pulls_back_past_its_cap() -> void:
+	var vs := Vector2(1920, 1080)
+	var safe := Rect2(16, 100, 1500, 740)
+	var mid := Vector2(10, 20)
+	var recs: Array = _run_recs(9, mid)
+	var cur: Dictionary = recs[4]
+	var far: Dictionary = {"box": _box(mid + Vector2(14, -1), 6)}  # a fork far down the street and high: not to be chased
+	var c0: CityIsoCamera = BStreetStage.e_cam(cfg, mid, Vector2(0, -1), Vector2(1, 0), vs, Callable(), true)
+	var c1: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, cur, safe, true, [], Vector3.INF, float((cur["box"] as Dictionary)["base"]))
+	var c: CityIsoCamera = BStreetStage.e_group_fit(cfg, c1, [cur, far], safe, true)
+	assert_eq(str(c.target), str(c1.target), "close: a group that cannot fit leaves the room fit (the fork keeps its pointer)")
+	assert_eq(c.ortho, c1.ortho)
+	var o0: CityIsoCamera = BStreetStage.e_cam(cfg, mid, Vector2(0, -1), Vector2(1, 0), vs)
+	var o1: CityIsoCamera = BStreetStage.e_room_fit(cfg, o0, cur, safe, false, recs.slice(2, 7))
+	var o: CityIsoCamera = BStreetStage.e_group_fit(cfg, o1, [cur, far], safe, false)
+	assert_almost_eq(o.ortho, o1.ortho * cfg.zr_e_group_max_k, 0.001, "overview: stops at the cap")
+
+
+func test_edge_pointer_is_lifted_off_a_hud_panel() -> void:
+	var map := Rect2(0, 450, 300, 150)
+	var edges: Array[Dictionary] = [{"id": 1, "n": 1, "at": Vector2(150, 560), "dir": Vector2(0, 1)},
+		{"id": 2, "n": 2, "at": Vector2(700, 560), "dir": Vector2(0, 1)}]
+	var got: Array[Dictionary] = NetrunB4Marks.clear_pointers(edges, [map], cfg)
+	assert_almost_eq((got[0]["at"] as Vector2).y, map.position.y - cfg.zr_e_edge_inset_px, 0.001, "over the map: lifted above it")
+	assert_eq(got[1]["at"], edges[1]["at"], "clear of it: at the frame's edge")
+	assert_eq(edges[0]["at"], Vector2(150, 560), "the input untouched")

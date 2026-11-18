@@ -2694,7 +2694,7 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_shutter_hatch_col: Color = Color(0.36, 0.4, 0.46)
 @export var zr_e_shutter_hatch_bu: float = 1.1
 @export var zr_e_shutter_hatch_w_bu: float = 0.12
-@export var zr_e_shutter_gain: float = 1.0
+@export var zr_e_shutter_gain: float = 0.45
 ## The links: the 3D walkways along the frontage (BStreetRooms.walk_path) in the state colours; the rooms ahead within
 ## zr_e_ahead_steps lit at zr_e_link_ahead_k.x, beyond at .y, cut off unlit. A link with no walkway (between plate levels) is a
 ## thin 2D cable in its state colour at zr_e_cable_a (the dashed air curves are gone).
@@ -2744,6 +2744,37 @@ func tier_for(city_quality: int) -> int:
 ## Netrun E7 (cutaway rooms face the camera): a frontage room's storefront opens on its lot's run-street face (the face
 ## toward the street camera, -look), never a corner lot's cross-street face (which the camera sees edge-on: a blank side wall).
 @export var zr_e_face_run: bool = true
+## Netrun E8 (blind judge on ig5m; E3_close): the route rooms' interiors glow in their kind's colour. Their kit colour is
+## mixed zr_e_in_white_k toward the white (E only: zr_room_white_k for the other views), the lit interior's base turned
+## zr_e_in_tint_k toward the kind colour, its back wall's light scaled zr_e_in_back_k, the furniture the kind colour times
+## zr_e_in_prop_k (readable racks and desks, not near-black blocks), the kit's energy scaled zr_e_in_gain_k (no wash-out).
+@export var zr_e_in_white_k: float = 0.0
+@export var zr_e_in_tint_k: float = 0.95
+@export var zr_e_in_back_k: float = 1.5
+@export var zr_e_in_prop_k: float = 0.32
+@export var zr_e_in_gain_k: float = 0.55
+## E8: the route links stay out of the foreground: a link with an end off the frame (or under a HUD panel: the street map)
+## is cut to a stub zr_e_link_stub_px long from its end in frame (0: not drawn; the edge pointer says where the room is);
+## with no end in frame it is not drawn. The HUD panels are kept clear by zr_e_keep_out_pad_px.
+@export var zr_e_link_stub_px: float = 0.0
+@export var zr_e_keep_out_pad_px: float = 12.0
+## E8: after the room fit, the group (the current room and its forks) is brought in full into the frame clear of the
+## street map (BStreetStage.e_group_fit): centred across by a level slide, its middle zr_e_group_y_k down the free frame
+## (close: zr_e_close_group_y_k) by a tilt about the eye, the frame widened zr_e_fit_grow_k a round (at most zr_e_group_iters
+## rounds) until it fits.
+@export var zr_e_fit_group: bool = true
+@export var zr_e_group_y_k: float = 0.55
+@export var zr_e_close_group_y_k: float = 0.5
+@export var zr_e_group_iters: int = 8
+## E8: the group fit never widens the frame past zr_e_group_max_k (close: zr_e_close_group_max_k) times the room fit's (a fork still out keeps its edge
+## pointer) and tilts within zr_e_group_pitch_clamp (deg, down positive) to centre the group, the eye kept.
+@export var zr_e_group_max_k: float = 1.5
+@export var zr_e_close_group_max_k: float = 1.5
+@export var zr_e_group_pitch_clamp: Vector2 = Vector2(-6.0, 14.0)
+## E8: the close view tilts at most zr_e_close_group_tilt deg from its room fit to centre the group.
+@export var zr_e_close_group_tilt: float = 4.0
+## E8: the close view's room-name tag stands above each fork room's opening (not over its pin).
+@export var zr_e_tag_above: bool = true
 @export var zr_e_room_side_bu: float = 0.15
 @export var zr_e_close_grow_max: int = 3
 ## Netrun E4: the close view keeps a section option in frame (true) or frames the frontage row alone (false: the coordinator's
