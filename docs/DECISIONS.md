@@ -14306,3 +14306,12 @@ Open for build (RN1, their files):
   L numbers, which A-186 rules out.
 - Not changed here: the 3D elite router kit colour, street_route.tres rooms.elite [1.0, 0.35, 0.12], is a hot orange, not a
   threat red.
+
+### NS1 (b): +1 runs read right to left (coordinator, 2026-11-18)
+Build's NS1 (83cf36a5d) prefers frontage side -1, but 46 of 96 runs still land on side +1. The ruling is (b): no mirroring.
+- **Cameras.** On a +1 run, both netrun cameras, the overview and the close [Z], face the run's own frontage, across the
+  street from it, and the run reads right to left. BStreetStage.e_cam already looks along `look` = the run's perpendicular ×
+  `frontage_side`. `test_camera_side_follows_the_run_side` now pins this for every heading, both sides and both cameras.
+- **Street map.** The street map strip mirrors to match: `BStreetHud.mini_col` and `set_mini_rtl`. The view sets the mirror
+  from `BStreetStage.route_ltr` on each placement, so the map's layer order runs right to left too.
+- **Direction cues.** The pen route and the current room's down arrow stay as they are, so the direction is clear either way.

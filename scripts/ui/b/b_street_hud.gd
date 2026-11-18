@@ -25,6 +25,8 @@ var go_id: int = -1
 ## The hovered room (its mark in the minimap).
 var hover_id: int = -1
 var mini_open: bool = true
+## NS1 (b): the street map reads right to left when the street camera does (a frontage side +1 run, BStreetStage.route_ltr).
+var mini_rtl: bool = false
 ## Maps a street node to its kind color (the view's `_kind_col`).
 var kind_color: Callable = Callable()
 
@@ -442,10 +444,12 @@ func _draw_mini(web: Control) -> void:
 	var area := Rect2(Vector2(MINI_PAD, MINI_PAD), web.size - Vector2(MINI_PAD * 2.0, MINI_PAD * 2.0))
 	var sx: float = area.size.x / maxf(1.0, depth - 1)
 	var sy: float = area.size.y / 3.0
-	var at := func(li: int, row: int) -> Vector2: return area.position + Vector2(li * sx, area.size.y - row * sy)
+	var rtl: bool = mini_rtl
+	var at := func(li: int, row: int) -> Vector2:
+		return area.position + Vector2(mini_col(li, depth, rtl) * sx, area.size.y - row * sy)
 	var cur: int = BStreetStage.cur_layer(s)
 	if cur >= 0:
-		var band := Rect2(area.position.x + cur * sx - sx * 0.4, 0.0, sx * 0.8, web.size.y)
+		var band := Rect2(area.position.x + mini_col(cur, depth, mini_rtl) * sx - sx * 0.4, 0.0, sx * 0.8, web.size.y)
 		web.draw_rect(band, Color(BStreetLook.ROUTE_WALKED, 0.14))
 	for li in depth:
 		for n in s.layers[li]:
@@ -478,3 +482,17 @@ func _draw_mini(web: Control) -> void:
 			if node.id == hover_id:
 				web.draw_rect(Rect2(pt - Vector2.ONE * (MINI_NODE_R + 2.0), Vector2.ONE * (MINI_NODE_R + 2.0) * 2.0),
 					BStreetLook.ROUTE_HOVERED, false, 1.5)
+
+
+## NS1 (b): mirrors the street map so its layer order runs the way the street camera reads the run (`rtl`: right to left).
+func set_mini_rtl(rtl: bool) -> void:
+	if rtl == mini_rtl:
+		return
+	mini_rtl = rtl
+	if _mini_web != null:
+		_mini_web.queue_redraw()
+
+
+## The street map column of layer `li` of `depth` (0 = the left edge): the layer itself, or mirrored when `rtl`. Pure.
+static func mini_col(li: int, depth: int, rtl: bool) -> int:
+	return depth - 1 - li if rtl else li

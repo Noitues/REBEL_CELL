@@ -109,6 +109,8 @@ func _run() -> void:
 		var v: Control = await _street_view()
 		if v != null:
 			print("B4CAP street=%s path=%s pos=%d" % [c.street.name, str(c.street.path), c.street.pos])
+			var sr: Dictionary = game.gs.street_run()
+			print("B4CAP run side=%s ltr=%s" % [str(sr.get("frontage_side", "none")), str(BStreetStage.route_ltr(CityView3D.CONFIG, sr))])
 			var mk: Variant = v.get("marks")
 			print("B4CAP beam=%s ticks=%d cam_eye=%s" % [str((mk as NetrunB4Marks).data.get("beam", "none")) if mk != null else "no marks",
 				((mk as NetrunB4Marks).data.get("ticks", []) as Array).size() if mk != null else 0,
@@ -130,6 +132,10 @@ func _run() -> void:
 					v.call("set_close", true)
 					await _frames(IDLE_FRAMES)
 					print("B4CAP close hover_room=%d" % int(v.get("hover_room")))
+					var cc: CityIsoCamera = v.get("cam")
+					if cc != null:
+						print("B4CAP close cam yaw=%.1f pitch=%.1f fov=%.1f ortho=%.1f eye=%s target=%s" % [cc.yaw_deg, cc.pitch_deg, cc.fov_deg,
+							cc.ortho, str(cc.eye()), str(cc.target)])
 					await _shot("close_hover")
 					v.call("set_close", false)
 				if _probe != Vector2.INF:

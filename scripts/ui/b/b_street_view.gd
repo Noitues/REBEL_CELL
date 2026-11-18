@@ -274,6 +274,9 @@ func _place() -> void:
 		var rooms: Dictionary = {}
 		# Art (RC3): build's straight street run drives the plate view when the city is drawn
 		run = gs.street_run() if cfg.zr_net_plate_on and _city != null and _city.model != null else {}
+		if hud != null:
+			# NS1 (b): a frontage side +1 run reads right to left under the street camera; the street map follows it
+			hud.set_mini_rtl(cfg.zr_e_on and not run.is_empty() and not BStreetStage.route_ltr(cfg, run))
 		var rp: Dictionary = {}
 		if not run.is_empty():
 			# pass 2 (designer: tall buildings run off the top; the camera only keeps every room node in frame): the plate camera

@@ -496,7 +496,7 @@ func test_no_room_kind_is_red() -> void:
 func test_hud_has_no_side_panels_and_a_legend_strip() -> void:
 	var g: BCampaignSession = _session(2)
 	var hud := BStreetHud.new()
-	add_child_autofree(hud)
+	add_child(hud)
 	hud.build(g, Vector2(1280, 720))
 	for nm in ["RouteKey", "TypeKey", "FinalTarget"]:
 		assert_null(hud.find_child(nm, true, false), "E5: no %s panel" % nm)
@@ -525,3 +525,28 @@ func test_hud_has_no_side_panels_and_a_legend_strip() -> void:
 	var go: Button = hud.find_child("GoRoom", true, false)
 	var head: Label = go.get_child(0).get_child(0)
 	assert_eq(head.get_theme_color("font_color"), BStreetLook.ROUTE_HOVERED, "GO in the hovered accent, never the room's kind")
+	hud.free()
+	BView.free_buried()  # the cards set_focus buried (BGame frees them before a move; here, now)
+
+
+func test_camera_side_follows_the_run_side() -> void:
+	# NS1 (b): both cameras face the run's own frontage (side -1 or +1, never mirrored to the other side); a +1 run reads right
+	# to left, and the street map turns with it
+	var vs := Vector2(1920, 1080)
+	var mid := Vector2(10, 20)
+	for dir: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		for side: int in [-1, 1]:
+			var look := Vector2(Vector2i(-dir.y, dir.x) * side)
+			var lw3: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + look) - CityIsoCamera.lot_to_world(cfg, mid)
+			var lw := Vector2(lw3.x, lw3.z).normalized()
+			var front3: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + look * 0.5)
+			for close: bool in [false, true]:
+				var c: CityIsoCamera = BStreetStage.e_cam(cfg, mid, look, Vector2(dir), vs, Callable(), close)
+				var f := Vector2(c.forward().x, c.forward().z).normalized()
+				assert_gt(f.dot(lw), 0.0, "dir %s side %d close %s: the camera faces the run's frontage" % [str(dir), side, str(close)])
+				var e: Vector3 = c.eye()
+				assert_lt(Vector2(e.x - front3.x, e.z - front3.z).dot(lw), 0.0, "and stands on the street in front of it")
+			assert_eq(BStreetStage.route_ltr(cfg, {"dir": dir, "frontage_side": side}), side == -1, "side %d reading order" % side)
+	assert_eq(BStreetHud.mini_col(0, 8, false), 0, "left to right: the first layer at the left")
+	assert_eq(BStreetHud.mini_col(0, 8, true), 7, "right to left: the first layer at the right")
+	assert_eq(BStreetHud.mini_col(7, 8, true), 0)
