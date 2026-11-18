@@ -128,7 +128,9 @@ func _beacon(b: Dictionary, alpha: float) -> void:
 	var f: int = RaidBeaconLayer.frame_at(_t)
 	var box := Rect2(foot - RaidBeaconLayer.PAD_PX * kk, RaidBeaconLayer.FRAME_PX * kk)
 	draw_texture_rect_region(tex, box, Rect2(Vector2(RaidBeaconLayer.FRAME_PX.x * f, 0), RaidBeaconLayer.FRAME_PX), Color(Palette.NO_TINT, alpha))
-	_beacon_label(b, foot - Vector2(0.0, look.beacon_label_rise * kk), alpha)
+	# RS1b pass 12 (judge raid_ig15: the drag card clipped "URSA PO..T"): no plate while a piece is held
+	if board.held == "":
+		_beacon_label(b, foot - Vector2(0.0, float(look.beacon_label_rise_cls.get(String(b["cls"]), look.beacon_label_rise)) * kk), alpha)
 
 
 ## RS1b pass 11 (judge raid_ig14: "label the orange cone, or drop it"): the cone is the operative's class beacon on

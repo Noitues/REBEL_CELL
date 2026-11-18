@@ -193,11 +193,20 @@ const PATH := "res://content/config/raid_look.tres"
 ## states"): the fill's top-to-bottom shade (lighten / darken share); a hovered cell's lift, fill alpha and extra rim px;
 ## an occupied cell's darkening and fill alpha.
 @export var cell_face_shade: float = 0.28
-@export var cell_hover_lift: float = 0.3
-@export var cell_hover_alpha: float = 0.72
-@export var cell_hover_rim_px: float = 1.5
+## RS1b pass 12 (judge raid_ig15: "the target cell clearly brighter than the free cells"): 0.3 / 0.72 / 1.5 ->
+## 0.45 / 0.92 / 3, and a white-hot outline over the reach hatch (cell_hover_line_px).
+@export var cell_hover_lift: float = 0.45
+@export var cell_hover_alpha: float = 0.92
+@export var cell_hover_rim_px: float = 3.0
+@export var cell_hover_line_px: float = 3.0
 @export var cell_taken_dark: float = 0.5
 @export var cell_taken_alpha: float = 0.6
+## RS1b pass 12 (judge raid_ig15: "a placed-cell state distinct from the free cells"): an occupied cell's rim.
+@export var cell_taken_rim: Color = Palette.CRT_AMBER
+## RS1b pass 12 (judge raid_ig15: "a standing token, not a small white tag"): a placed piece stands this many cell
+## sizes over its cell on a stand, a framed plate (its size in cells) with its glyph.
+@export var token_stand_k: float = 0.32
+@export var token_plate_k: Vector2 = Vector2(0.58, 0.44)
 ## RS1b pass 7 (raid_ig10: "a see-through silhouette that snaps to the cell; valid / invalid tint"): the hovered cell's
 ## tint (this ink for a legal drop, BRaidLook.BAD otherwise; alpha), and the held weapon's ghost over it at the held
 ## sticker's size (on, alpha, lift in cell sizes so the cell stays in view).
@@ -243,12 +252,16 @@ const PATH := "res://content/config/raid_look.tres"
 ## RS1b pass 11 (judge raid_ig14: "one highlight per drag"): the drag card snaps lifted over the hovered cell (px), its
 ## shadow on the cell; false = the pass 9 card on the pointer with the pass 10 silhouette.
 @export var ghost_card_snap: bool = true
-@export var ghost_snap_lift_px: float = 14.0
+## RS1b pass 12 (judge raid_ig15: "its bottom point touches the target cell"): the card's pointer, this tall (px).
+@export var ghost_snap_lift_px: float = 16.0
 @export var ghost_snap_shadow_alpha: float = 0.45
 ## RS1b pass 11 (judge raid_ig14: "label the cone"): each post's class beacon carries "<CALLSIGN> POST" (px).
 @export var beacon_label_px: int = 18
 ## ... its plate's foot this far over the beacon's foot (beacon art px: over the strip's ring and the HACKER ghost).
-@export var beacon_label_rise: float = 150.0
+@export var beacon_label_rise: float = 112.0
+## RS1b pass 12 (judge raid_ig15: the plate crossed the ring's edge): per class where its strip stands taller (HACKER's
+## ghost), else beacon_label_rise.
+@export var beacon_label_rise_cls: Dictionary = {"HACKER": 150.0}
 ## RS1b pass 11 (judge raid_ig14: "let the board breathe"): the corp card and the crew cards at this share of their size.
 @export var hud_card_k: float = 0.8
 ## RS1b pass 9 (judge raid_ig12, HQ stop): the cleared plaza under the HQ board's cells: on, its ink and alpha, how
@@ -328,7 +341,8 @@ const PATH := "res://content/config/raid_look.tres"
 @export var hq_rim_on: bool = true
 @export var hq_rim_in: float = 0.92
 @export var hq_rim_out: float = 1.28
-@export var hq_rim_alpha: float = 0.32
+## RS1b pass 12 (judge raid_ig15: "turn the outer red halo down about 30%"): 0.32 -> 0.22.
+@export var hq_rim_alpha: float = 0.22
 ## RS1b pass 9 (judge raid_ig12: "fewer, wider bands"): 8 -> 3, each band overlapping the next by `hq_rim_overlap`.
 @export var hq_rim_steps: int = 3
 @export var hq_rim_overlap: float = 0.25
@@ -394,7 +408,9 @@ const PATH := "res://content/config/raid_look.tres"
 ## compact plan's map drops its TARGET / THEN chips; false = the map chips and a bare breadcrumb.
 @export var route_ribbon_on: bool = true
 @export var lane_chip_icon_ring_k: float = 1.6
-@export var entry_badge_px: float = 12.0
+## RS1b pass 12 (judge raid_ig15: "bigger A/B entry markers with inward arrows"): 12 -> 18, an arrow toward the ring.
+@export var entry_badge_px: float = 18.0
+@export var entry_arrow_px: float = 14.0
 @export var route_gap_px: float = 8.0
 @export var route_dash_w_px: float = 3.0
 @export var route_passed_alpha: float = 0.45

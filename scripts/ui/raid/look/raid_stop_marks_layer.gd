@@ -63,6 +63,11 @@ var reserved_src: Callable = Callable()
 ## RS1b pass 2: the stops are on a compact graph: the stop fought keeps its ring, the others are smaller pen circles
 ## kept `stop_ring_gap_px` apart (pencil_rings).
 var compact_rings: bool = false
+## RS1b pass 12: a piece is held (the lane chips' leaders hide under the drag card).
+var drag_on: bool = false
+## RS1b pass 12 (judge raid_ig15: "anchor the HQ heart to its post column"): where our HQ's heart sits at the HQ stop
+## fought (this layer's px: the board's core cell, the column's foot); INF = the stop's own centre.
+var hq_anchor: Vector2 = Vector2.INF
 ## RS1b pass 7: the corp routes' entries on the board [{at, letter}] (RaidLookSkin._entries); on a compact plan those
 ## without a lane chip get their badge here, outside the stop fought's ring.
 var entries: Array[Dictionary] = []
@@ -399,7 +404,8 @@ func _ring(s: Dictionary) -> void:
 		draw_polyline(pts, Palette.INK, look.stop_halo_px)
 		draw_polyline(pts, ink, look.stop_line_px * 1.5)
 	if bool(s["hq"]):
-		_badge(ground_centre(s) if look.pencil_ring_on_ground else c)
+		var hc: Vector2 = hq_anchor if String(s.get("state", "")) == RaidStopMarks.CUR and hq_anchor != Vector2.INF else (ground_centre(s) if look.pencil_ring_on_ground else c)
+		_badge(hc)
 
 
 ## Critic r5: stop `s`'s ground lot centre (its mark's centre when it has no ground lot).
@@ -729,6 +735,12 @@ func _entry_badges() -> void:
 		draw_line(at, p, BRaidLook.ROUTE, look.lane_chip_leader_px)
 		draw_circle(p, r + 2.0, Palette.INK)
 		draw_circle(p, r, BRaidLook.ROUTE)
+		# RS1b pass 12: an arrow from the badge in toward the ring
+		var tip: Vector2 = p - d * (r + look.entry_arrow_px + 4.0)
+		var side: Vector2 = d.orthogonal() * look.entry_arrow_px * 0.6
+		var base: Vector2 = p - d * (r + 4.0)
+		draw_colored_polygon(PackedVector2Array([base + side * 1.3, base - side * 1.3, tip - d * 2.0]), Palette.INK)
+		draw_colored_polygon(PackedVector2Array([base + side, base - side, tip]), BRaidLook.ROUTE)
 		var t: String = String(en["letter"])
 		var tw: float = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.lane_chip_px).x
 		draw_string(f, p + Vector2(-tw * 0.5, f.get_ascent(look.lane_chip_px) * 0.5 - 1.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.lane_chip_px, Palette.INK)
@@ -1115,7 +1127,7 @@ func _lane_chip(ln: Dictionary) -> void:
 	# critic r7 (judge: anchor the chips to their entry roads): a short leader from the lane's entry to the chip's near edge
 	var at: Vector2 = ln["at"]
 	var to: Vector2 = Vector2(clampf(at.x, r.position.x, r.end.x), clampf(at.y, r.position.y, r.end.y))
-	if look.lane_chip_leader_px > 0.0 and at.distance_to(to) > 1.0:
+	if look.lane_chip_leader_px > 0.0 and at.distance_to(to) > 1.0 and not drag_on:
 		draw_line(at, to, Palette.INK, look.lane_chip_leader_px + 2.0)
 		draw_line(at, to, look.lane_chip_edge, look.lane_chip_leader_px)
 		draw_circle(at, look.lane_chip_entry_r + 1.5, Palette.INK)
