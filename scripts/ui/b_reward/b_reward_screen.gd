@@ -27,6 +27,9 @@ signal page_shown(kind: StringName)
 signal picks_sent(moves: PackedStringArray, rects: Dictionary)
 ## A view-found refusal (CONTINUE with nothing picked): the game shows it on the refusal line.
 signal refused(text: String)
+## SC5e: the picked sticker's flight into the deck pocket landed (or a press skipped it, or it never played: headless,
+## reduce effects): the moves are applied (the `intent`s go up) right after this; the no-motion paths emit it at once.
+signal pick_flown
 ## A pick was selected on the page (the move id, e.g. `card:K`, and the picked control's global rect): art's peel starts here.
 signal pick_selected(move: String, rect: Rect2)
 
@@ -76,6 +79,12 @@ const TERM_CHIP := 96.0
 const TERM_HEART := 84.0
 const HP_BLOCKS := 10
 const STICKER_TILT := -2.0
+## SC5e: the flight of a picked sticker (peel / lift, then the carry): its lift scale and turn (radians), the share of its
+## size left on landing, and how far below the pocket's top the mouth is (px). Timings: NotebookLook's peel / fly motions.
+const FLY_LIFT_SCALE := 1.06
+const FLY_LIFT_TURN := -0.05
+const FLY_LAND_SCALE := 0.25
+const FLY_MOUTH_DROP := 36.0
 ## The right page ids.
 const P_CARDS := &"cards"
 const P_IMPS := &"imps"
@@ -107,9 +116,27 @@ var _announced: StreetOfferState = null
 var _confirm: Button = null
 ## The reward flights CONTINUE has sent for this offer (`reward_flights`).
 var _flights: Array[Dictionary] = []
+## SC5e: the picked stickers' flight is running (the moves wait for it), the moves it holds, the flying controls
+## (control -> [global position, scale, rotation] at rest), the offer / screen the moves belong to, and the two beats
+## (0 at rest, 1 lifted / landed).
+var _flying: bool = false
+var _held_moves: PackedStringArray = PackedStringArray()
+var _fly_ctls: Dictionary = {}
+var _fly_offer: StreetOfferState = null
+var _fly_screen: String = ""
+var lift: float = 0.0:
+	set(v):
+		lift = v
+		_pose_flight()
+var travel: float = 0.0:
+	set(v):
+		travel = v
+		_pose_flight()
+var _fly_tw: Tween = null
 
 
 func _ready() -> void:
+	MotionSkip.register(self)  # SC5e: a press lands the picked sticker's flight at once
 	visibility_changed.connect(func() -> void:
 		if is_visible_in_tree():
 			_announce.call_deferred())
@@ -194,6 +221,8 @@ func _live_flights() -> Array[Dictionary]:
 ## Selects what move `m` needs as a press on its card / tile / panel does, so CONTINUE (TAKE IT, GRID VIEW) sends it;
 ## false when `m` is not a pick of this page.
 func select_move(m: String) -> bool:
+	if _flying:
+		return true  # the picked sticker is on its way: the page takes no new pick
 	var a: String = m.get_slice(":", 0)
 	var b: String = m.get_slice(":", 1) if m.contains(":") else ""
 	match a:
@@ -251,14 +280,114 @@ func confirm() -> void:
 	if moves.is_empty():
 		refused.emit(tr("Pick one first, or SKIP."))
 		return
+	if _flying:
+		return
 	picks_sent.emit(moves, item_rects())
 	_flights.append_array(_live_flights())
-	var o: StreetOfferState = gs.c.offer
-	var sc: String = gs.c.screen
+	_fly_offer = gs.c.offer
+	_fly_screen = gs.c.screen
+	_held_moves = moves
+	var ctls: Array[Control] = _flight_controls(moves)
+	if ctls.is_empty() or not Motion.live(NotebookLook.shared().peel_motion):
+		_send_held()
+		return
+	_start_flight(ctls)
+
+
+## SC5e: the sticker controls of the picked programs (`card:` / `uniq:` moves that are not a skip) that fly to the deck.
+func _flight_controls(moves: PackedStringArray) -> Array[Control]:
+	var out: Array[Control] = []
 	for m in moves:
-		if gs.c.offer != o or gs.c.screen != sc:
+		if (m.begins_with("card:") or m.begins_with("uniq:")) and not m.ends_with(":skip"):
+			var ctl: Control = items.get(m) as Control
+			if ctl != null and is_instance_valid(ctl) and ctl.is_inside_tree():
+				out.append(ctl)
+	return out
+
+
+func _start_flight(ctls: Array[Control]) -> void:
+	_flying = true
+	if _confirm != null:
+		_confirm.disabled = true
+	_fly_ctls.clear()
+	for ctl in ctls:
+		ctl.pivot_offset = ctl.size * 0.5
+		_fly_ctls[ctl] = [ctl.global_position, ctl.scale, ctl.rotation]
+	lift = 0.0
+	travel = 0.0
+	_fly_tw = Motion.run(NotebookLook.shared().peel_motion, self, ^"lift", 1.0)
+	if _fly_tw == null:
+		_carry()
+		return
+	_fly_tw.finished.connect(_carry, CONNECT_ONE_SHOT)
+
+
+func _carry() -> void:
+	if not _flying:
+		return
+	_fly_tw = Motion.run(NotebookLook.shared().fly_motion, self, ^"travel", 1.0)
+	if _fly_tw == null:
+		_land_flight()
+		return
+	_fly_tw.finished.connect(_land_flight, CONNECT_ONE_SHOT)
+
+
+## The flight's end (landed, or a press skipped it): the stickers are in the pocket, `pick_flown` fires, the moves go up.
+func _land_flight() -> void:
+	if not _flying:
+		return
+	_flying = false
+	_fly_tw = null
+	for ctl in _fly_ctls.keys():
+		if is_instance_valid(ctl):
+			(ctl as Control).visible = false
+	_fly_ctls.clear()
+	_send_held()
+
+
+func _send_held() -> void:
+	var moves: PackedStringArray = _held_moves
+	_held_moves = PackedStringArray()
+	pick_flown.emit()
+	for m in moves:
+		if gs.c.offer != _fly_offer or gs.c.screen != _fly_screen:
 			break
 		intent.emit(m)
+
+
+## MotionSkip: the flight runs (the peel or the carry).
+func motion_running() -> bool:
+	return _flying
+
+
+## MotionSkip: the stickers in the pocket, the moves sent.
+func complete_motion() -> void:
+	if not _flying:
+		return
+	Motion.settle(self, ^"lift")
+	Motion.settle(self, ^"travel")
+	_land_flight()
+
+
+func _pose_flight() -> void:
+	if _fly_ctls.is_empty():
+		return
+	var pocket: Control = _anchors.get("deck") as Control
+	if pocket == null or not is_instance_valid(pocket):
+		return
+	var mouth: Vector2 = pocket.get_global_rect().position + Vector2(pocket.size.x * 0.5, FLY_MOUTH_DROP)
+	var bend: float = NotebookLook.shared().tether_bend
+	for ctl in _fly_ctls.keys():
+		if not is_instance_valid(ctl):
+			continue
+		var c: Control = ctl
+		var rest: Array = _fly_ctls[ctl]
+		var from_c: Vector2 = (rest[0] as Vector2) + c.size * 0.5
+		var mid: Vector2 = from_c.lerp(mouth, 0.5) + (mouth - from_c).orthogonal() * bend
+		var p: Vector2 = from_c.lerp(mid, travel).lerp(mid.lerp(mouth, travel), travel)
+		c.scale = (rest[1] as Vector2) * lerpf(1.0, FLY_LIFT_SCALE, lift) * lerpf(1.0, FLY_LAND_SCALE, travel)
+		c.rotation = float(rest[2]) + FLY_LIFT_TURN * lift * (1.0 - travel)
+		c.global_position = p - c.size * 0.5
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
