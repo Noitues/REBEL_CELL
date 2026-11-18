@@ -14267,3 +14267,6 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
 - Upgrades strip: no backing box, one-line chips (effect line on the tooltip). INTEL corp card drawn in the HUD glass-and-cyan dialect, no paper or tilt. UNDO + Z sit left of SEND IT. All `_mv` / HQ WORKSHOP buttons use the kit glass chip (`_kit_chip`). Hidden worded strip drops CREDITS (HUD bar fact).
 - CORE glyph: art core_glyph_128 imported as `assets/raid/glyphs/raid_core.png`; `glyph_core` points at it (strip and CoreChip, which gained the glyph). `glyph_holds` keeps placeholder_shield.
 - Raid HQ damage: shown in the raid strip as "HQ -n" in the aftermath only (rules' hqDmg), hidden at 0; no forecast (dev-only per ruling).
+
+## DV1 (2026-11-18): dev strip off the player HUD
+`CampaignConfigData.b_dev_strip` now defaults OFF (BGame starts hidden; the strip's buttons follow the flag from the first frame). F2 (and F3, kept) toggles the strip at runtime; the session log moved from F2 to F4 (button reads LOG [F4]) and needs the strip shown. Save / autosave / seeded runs / session log are untouched; only the visible strip goes. The seed stays on the end screen crumb. Capture / critic tools already force it off via set_dev_strip(false). Tests that drive strip controls call set_dev_strip(true) in before_each.
