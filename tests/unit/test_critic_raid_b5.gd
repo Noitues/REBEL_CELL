@@ -70,24 +70,12 @@ func test_slot_previews_only_at_the_later_stops() -> void:
 		"no stop being fought: none")
 
 
-## Critic r5 (RR1): a later stop's faint squares are its grid's slot cells under the live slot rule (Campaign B: rule 1,
-## every street cell but the HQ and the entries); swapping in the stationed crew's sockets (RR2) changes later_slots only.
-func test_later_slots_are_the_rules_cells() -> void:
-	var g := RaidGrid.new()
-	var spec: Array = [[true, false, -1], [true, false, 0], [true, true, -1], [false, false, -1], [true, false, -1]]
-	for i in spec.size():
-		var cl := RaidGrid.Cell.new()
-		cl.id = i
-		cl.x = i
-		cl.road = bool(spec[i][0])
-		cl.hq = bool(spec[i][1])
-		cl.entry = int(spec[i][2])
-		g.cells.append(cl)
-	g.w = spec.size()
-	g.h = 1
-	assert_eq(RaidStopMarks.later_slots(g, 1), [0, 4] as Array[int], "rule 1: every street cell but the entry and the HQ")
-	assert_eq(RaidStopMarks.later_slots(null, 1), [] as Array[int], "no grid: no squares")
-	assert_eq(RaidStopMarks.later_slots(g, 0).size() <= RaidStopMarks.later_slots(g, 1).size(), true, "rule 0 only keeps the crossings")
+## Critic r5 (RR2): a later stop's faint squares are the union of its stationed crew's sockets
+## (BCampaignRaid.stop_sockets); nobody stationed: none.
+func test_later_slots_are_the_stationed_crews_sockets() -> void:
+	assert_eq(RaidStopMarks.later_slots({3: [12, 14], 1: [9, 12]}), [9, 12, 14] as Array[int], "the union, ascending")
+	assert_eq(RaidStopMarks.later_slots({}), [] as Array[int], "nobody stationed: no squares")
+	assert_eq(RaidStopMarks.later_slots({2: []}), [] as Array[int], "no sockets: no squares")
 
 
 func test_dashes_cut_a_leg_into_pieces_no_longer_than_a_dash() -> void:

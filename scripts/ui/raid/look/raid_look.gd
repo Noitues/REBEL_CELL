@@ -326,8 +326,8 @@ const PATH := "res://content/config/raid_look.tres"
 @export var plan_frame_margin_share: float = 0.03
 @export var plan_frame_min_ortho: float = 60.0
 @export var raid_grade_on: bool = true
-@export var raid_grade_r: float = 110.0
-@export var raid_grade_soft: float = 150.0
+@export var raid_grade_r: float = 80.0
+@export var raid_grade_soft: float = 70.0
 ## Critic r4 (judge raid_ig3: "busy and similar in value all over"): off the route corridor and the stops the city is
 ## pulled down further (value, saturation, a deeper cool wash).
 ## Critic r5 (judge raid_ig4: the r4 calm "read as murk"): lift, don't only darken: the city off the route keeps most of
@@ -356,8 +356,8 @@ const PATH := "res://content/config/raid_look.tres"
 ## Critic r4: the route corridor kept lit (radius and falloff px round the route still to come), the soft glow under the
 ## route (tint, radius, falloff px, strength) and the vignette (strength at the corners, start as a share of the half
 ## diagonal).
-@export var raid_grade_corridor_r: float = 40.0
-@export var raid_grade_corridor_soft: float = 110.0
+@export var raid_grade_corridor_r: float = 24.0
+@export var raid_grade_corridor_soft: float = 50.0
 @export var raid_grade_glow_tint: Color = Palette.TEXT_HI
 @export var raid_grade_glow_r: float = 4.0
 @export var raid_grade_glow_soft: float = 26.0
@@ -368,6 +368,13 @@ const PATH := "res://content/config/raid_look.tres"
 ## by `k` (far lit windows fade toward the blocks' tone; 0 = none).
 @export var raid_grade_off_hi_from: float = 0.3
 @export var raid_grade_off_hi_k: float = 2.5
+## Critic r5 (the off-route window density, like B5): off the route and the stops, a pixel brighter than its
+## neighbourhood (`px` px round it) is pulled to that mean by `k`, except in a fixed `keep` share of `cell` px cells
+## (sparse windows stay). 0 = none.
+@export var raid_grade_off_thin_k: float = 0.9
+@export var raid_grade_off_thin_px: float = 3.0
+@export var raid_grade_off_thin_cell: float = 8.0
+@export var raid_grade_off_thin_keep: float = 0.2
 ## Critic r5: the facade quiet for raid view step `step`: plan_quiet_k in the plan step (when on), else 1.0.
 func plan_quiet(step: String) -> float:
 	return plan_quiet_k if plan_quiet_on and step == BRaidView.STEP_PLAN else 1.0

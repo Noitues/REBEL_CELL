@@ -203,6 +203,15 @@ func layer(layer_name: StringName) -> Node3D:
 ## reads it.
 func set_building_quiet(q: float) -> void:
 	apply_quiet(_building_mat, q)
+	# the signs, storefront bays, lamps and roof boards (city_neon / city_zoom_layer quads) are the pinpoint glitter too
+	for n: Node in find_children("*", "GeometryInstance3D", true, false):
+		var m := (n as GeometryInstance3D).material_override as ShaderMaterial
+		if m != null and m.shader != null and QUIET_SHADERS.has(m.shader.resource_path):
+			apply_quiet(m, q)
+
+
+## Critic r5 raid: the emissive quad shaders that take `quiet` too (signs, storefronts, lamps, roof boards).
+const QUIET_SHADERS: Array[String] = ["res://shaders/city/city_neon.gdshader", "res://shaders/city/city_zoom_layer.gdshader"]
 
 
 ## Critic r5 raid: `quiet` `q` on building material `m` (none: nothing). Static, so it is testable on any material.

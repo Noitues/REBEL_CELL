@@ -145,22 +145,18 @@ static func grade_lights(st: Array) -> Dictionary:
 	return {"focus": focus, "pools": pools}
 
 
-## Critic r5 (RR1, designer A-177: later stops show their exact slots): the slot cells of a later stop's grid `g`
-## (BCampaignRaid.stop_grid) under the live raid's slot rule `slot_rule` (the raid state's lv.slot_rule, the value
-## RaidDock reads): the candidate sockets, every street cell that is not the HQ or an entry (rule 1, v42 route
-## slots), or only the crossings and turns (rule 0, RaidDock.junctions). The beacons that pick a post's sockets
-## inside this set are placed when the raid reaches the stop. Ascending; [] without a grid.
-static func later_slots(g: RaidGrid, slot_rule: int) -> Array[int]:
+## Critic r5 (RR1 / RR2, designer A-177: later stops show their exact slots): the cells a later stop's faint squares
+## show: the union of the sockets of the crew stationed there now (`sockets` = BCampaignRaid.stop_sockets: operative
+## id -> socket cells). Nobody stationed (or the dock off): no squares. Ascending.
+static func later_slots(sockets: Dictionary) -> Array[int]:
+	var seen: Dictionary = {}
+	for k in sockets:
+		for c in sockets[k]:
+			seen[int(c)] = true
 	var out: Array[int] = []
-	if g == null:
-		return out
-	var jun: Dictionary = RaidDock.junctions(g) if slot_rule == 0 else {}
-	for cl in g.cells:
-		if not cl.road or cl.hq or cl.entry >= 0:
-			continue
-		if slot_rule == 0 and not jun.has(cl.id):
-			continue
-		out.append(cl.id)
+	for c in seen:
+		out.append(int(c))
+	out.sort()
 	return out
 
 

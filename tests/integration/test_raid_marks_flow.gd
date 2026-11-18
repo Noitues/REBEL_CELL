@@ -264,11 +264,18 @@ func test_b5_marks_follow_the_rules_in_each_phase() -> void:
 			if bool(layer.stops[i]["on"]):
 				on_later += 1
 		assert_true(layer.previews.size() <= on_later, "%s@%d (%s): previews only at later stops on the board (%d of %d)" % [key[0], key[1], v.step(), layer.previews.size(), on_later])
-		# critic r5 (RR1): the drawn squares are the later stop's fixed grid slots (BCampaignRaid.stop_grid, the live rule)
+		# critic r5 (RR2): the drawn squares are the union of the later stop's stationed crew's sockets (stop_sockets)
 		for pv in layer.previews:
 			var g: RaidGrid = game.gs.raid.stop_grid(int(pv["stop_i"]))
 			assert_not_null(g, "%s@%d: the later stop %d has its fixed grid" % [key[0], key[1], int(pv["stop_i"])])
-			var slots_want: Array[int] = RaidStopMarks.later_slots(g, v.board.rs.lv.slot_rule)
+			var union: Dictionary = {}
+			for k in game.gs.raid.stop_sockets(int(pv["stop_i"])):
+				for c in game.gs.raid.stop_sockets(int(pv["stop_i"]))[k]:
+					union[int(c)] = true
+			var slots_want: Array[int] = []
+			for c in union:
+				slots_want.append(int(c))
+			slots_want.sort()
 			assert_eq(pv["cells"], slots_want, "%s@%d: stop %d's squares are its grid's slots" % [key[0], key[1], int(pv["stop_i"])])
 			assert_eq((pv["slots"] as Array).size(), slots_want.size(), "%s@%d: one faint square per slot" % [key[0], key[1]])
 		for rg in layer.pencil_rings():

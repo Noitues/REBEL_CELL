@@ -284,10 +284,9 @@ func layout_stops() -> void:
 	# critic r4 (judge raid_ig3 fix 3, B5): the plan step names its stops and lays the round's lane counts at the board
 	stop_layer.name_stops = sp == BRaidView.STEP_PLAN
 	stop_layer.lanes = _lane_chips() if sp == BRaidView.STEP_PLAN else ([] as Array[Dictionary])
-	# critic r2 raid (B5) / r5 (RR1): the later stops' lots with their exact slots, faint (never lit, never counted): each
-	# slot cell of the stop's fixed grid (BCampaignRaid.stop_grid) laid round the stop's lot as the board lays the
-	# current one, under the live raid's slot rule
-	var rule: int = view.board.rs.lv.slot_rule if view.board.rs.lv != null else 0
+	# critic r2 raid (B5) / r5 (RR1 / RR2): the later stops' lots with their exact slots, faint (never lit, never counted):
+	# the sockets of the crew stationed there now (BCampaignRaid.stop_sockets), cells of the stop's fixed grid
+	# (stop_grid) laid round the stop's lot as the board lays the current one; nobody stationed: no squares
 	for i in RaidStopMarks.previews(st, sp):
 		var cell: Rect2i = cells[i]
 		if not cell.has_area() or not bool(st[i]["on"]):
@@ -298,7 +297,7 @@ func layout_stops() -> void:
 		if quad.size() != 4 or g == null:
 			continue
 		var origin: Vector2 = Vector2(cell.position) + Vector2(cell.size) * 0.5
-		var ids: Array[int] = RaidStopMarks.later_slots(g, rule)
+		var ids: Array[int] = RaidStopMarks.later_slots(view.gs.raid.stop_sockets(int(st[i]["i"])))
 		var sq: Array[PackedVector2Array] = []
 		for sc in ids:
 			var cl: RaidGrid.Cell = g.cells[sc]
@@ -456,6 +455,10 @@ func _grade_city(st: Array) -> void:
 	mat.set_shader_parameter("vignette_r", look.raid_grade_vignette_r)
 	mat.set_shader_parameter("off_hi_from", look.raid_grade_off_hi_from)
 	mat.set_shader_parameter("off_hi_k", look.raid_grade_off_hi_k)
+	mat.set_shader_parameter("off_thin_k", look.raid_grade_off_thin_k)
+	mat.set_shader_parameter("off_thin_px", look.raid_grade_off_thin_px)
+	mat.set_shader_parameter("off_thin_cell", look.raid_grade_off_thin_cell)
+	mat.set_shader_parameter("off_thin_keep", look.raid_grade_off_thin_keep)
 
 
 ## Critic r4: the route still to come as one polyline (layer px) for the grade's corridor: the APPROACH legs' points

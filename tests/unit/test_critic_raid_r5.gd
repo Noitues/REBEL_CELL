@@ -95,3 +95,48 @@ func test_the_off_route_glitter_knee_is_neutral_on_the_city_map() -> void:
 	var code: String = (load("res://shaders/city/city_map_grade.gdshader") as Shader).code
 	assert_true(code.contains("uniform float off_hi_k = 0.0;"), "no knee by default")
 	assert_gt(RaidLook.shared().raid_grade_off_hi_k, 0.0, "the raid compresses the far lit windows")
+
+
+## Critic r5 (the off-route window density): the grade's thin pass is inert on the city map (k 0 by default) and on
+## in the raid, keeping only a sparse share of the far windows.
+func test_the_off_route_thin_pass_is_neutral_on_the_city_map_and_sparse_in_the_raid() -> void:
+	var code: String = (load("res://shaders/city/city_map_grade.gdshader") as Shader).code
+	assert_true(code.contains("uniform float off_thin_k = 0.0;"), "no thinning by default")
+	var look: RaidLook = RaidLook.shared()
+	assert_gt(look.raid_grade_off_thin_k, 0.0, "the raid thins the far lit windows")
+	assert_lte(look.raid_grade_off_thin_k, 1.0)
+	assert_gt(look.raid_grade_off_thin_keep, 0.0, "some windows stay: the blocks read as lived in")
+	assert_lt(look.raid_grade_off_thin_keep, 0.5, "the kept windows are sparse")
+	assert_gt(look.raid_grade_off_thin_px, 0.0)
+	assert_gt(look.raid_grade_off_thin_cell, 0.0)
+
+
+## Critic r5 (quiet): the signs / storefront / lamp / roof-board quads (city_neon, city_zoom_layer) take the facade
+## quiet too: neutral by default, set by set_building_quiet in the plan step and put back after (no GPU: a stub quad
+## under a bare CityView3D).
+func test_quiet_reaches_the_emissive_quads_and_is_put_back() -> void:
+	for path in CityView3D.QUIET_SHADERS:
+		assert_true((load(path) as Shader).code.contains("uniform float quiet = 1.0;"), "%s: neutral by default" % path)
+	var cv := CityView3D.new()
+	var mats: Array[ShaderMaterial] = []
+	for path in CityView3D.QUIET_SHADERS:
+		var q := MeshInstance3D.new()
+		var m := ShaderMaterial.new()
+		m.shader = load(path)
+		q.material_override = m
+		cv.add_child(q)
+		mats.append(m)
+	var other := MeshInstance3D.new()
+	var om := ShaderMaterial.new()
+	om.shader = load("res://shaders/city/city_map_grade.gdshader")
+	other.material_override = om
+	cv.add_child(other)
+	var look: RaidLook = RaidLook.shared()
+	cv.set_building_quiet(look.plan_quiet(BRaidView.STEP_PLAN))
+	for m in mats:
+		assert_eq(CityView3D.quiet_of(m), look.plan_quiet_k, "the plan step quiets the quad")
+	assert_eq(om.get_shader_parameter(&"quiet"), null, "other shaders are left alone")
+	cv.set_building_quiet(look.plan_quiet(BRaidView.STEP_PLAYBACK))
+	for m in mats:
+		assert_eq(CityView3D.quiet_of(m), 1.0, "the next step puts it back")
+	cv.free()
