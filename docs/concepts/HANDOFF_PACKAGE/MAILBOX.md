@@ -2154,3 +2154,20 @@ From the user directly (art session), answering build's A-187 scoping questions.
 3. **Safe house = our home.** It is either the route to our HQ or our player-led mini HQ parked at the edge of the corp
    zone. Free; it is our home, not a purchase.
 4. **Every raid** uses this.
+
+### A-189 · 2026-11-18 · User: city procgen redesign + answers · LOG
+The user asked for a reality-based procgen rebuild: zones -> street grid -> building-height heatmap -> buildings meeting
+the heatmap averages -> each building a unit with rules for windows / decor from shape, footprint and height. A Fable
+review produced `PROCGEN_REDESIGN.md` (this folder; 8 pure core stages, one config + named stream per stage, 10
+migration slices, slice 1 = FACADE_RULES B1-B3 on today's prisms). User answers to its section 7:
+1. **Scale:** option B, 60 m blocks, 10 km city (A2 plan at 1:2), 1 BU = 1.667 m.
+2. **Corp grain:** campus superblocks only in the 2-3 block HQ precinct; the rest of a corp zone is real city grain
+   in corp colors.
+3. **Raid grid:** physical size varies with the real streets (dense old core = physically tighter raid than a corp
+   district). Keep A-188's compact graph and edge-parked HQ ends; the plan camera frames the graph, within a config range.
+4. **Underground:** the set is approved (utilities, sewer, basements, service corridor under corp streets, metro box
+   under rail, undercity tunnel, rock); the HQ data vault is a netrun target room.
+Art calls already standing (FACADE_RULES notes; the user may override): fire escapes on fronts at ~0.3, walk-ups only;
+lit units on the city map behind a switch; holograms on HQs, landmarks and the tallest corp towers, capped per district;
+street hour 23 h.
+Scope and order of the slices are build's to plan; art resumes facade B2+ as slice 1.
