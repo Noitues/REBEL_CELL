@@ -59,14 +59,15 @@ const NEXT_RING_AT := 0.72
 const NEXT_RING_PX := 3.0
 const NEXT_RING_WOBBLE := 0.08
 const NEXT_RING_STEPS := 36
-## The frames: cut corner, edge width per rank, glow size per rank, the plate's chamfer.
-const CUT := 14
+## The frames (the cut corner is GlassPanel's): edge width per rank, glow size per rank, the plate's chamfer.
 const EDGE_HERO := 3
 const EDGE_A := 2
 const EDGE_B := 1
 const GLOW_HERO := 16
 const GLOW_A := 6
 const GLOW_ALPHA := 0.35
+## The outer glow's rings (drawn behind the kit glass, CO1).
+const GLOW_STEPS := 6
 const B_ALPHA := 0.55
 const PLATE_CUT := 10
 const PANEL_PAD := 10
@@ -328,19 +329,23 @@ func _frame(col: VBoxContainer, nm: String, word: String, plate: Color, sub: Str
 	panel.name = "Panel_" + nm
 	if expand:
 		panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = BHqLook.GLASS
-	var edge: int = EDGE_HERO if rank == "hero" else (EDGE_A if rank == "a" else EDGE_B)
-	sb.border_color = accent if rank != "b" else Color(accent, B_ALPHA)
-	sb.set_border_width_all(edge)
-	sb.corner_radius_top_left = CUT
-	sb.corner_radius_bottom_right = CUT
-	sb.corner_detail = 1
-	if rank != "b":
-		sb.shadow_color = Color(accent, GLOW_ALPHA)
-		sb.shadow_size = GLOW_HERO if rank == "hero" else GLOW_A
-	sb.set_content_margin_all(PANEL_PAD)
+	# CO1: the glass is the kit's (GlassPanel: the cut corner, edge, inner glow); the rank's outer glow (the reading
+	# order) is drawn behind it by the frame, never a second glass
+	var sb: GlassPanel = BHqLook.glass(accent if rank != "b" else Color(accent, B_ALPHA), BHqLook.GLASS, PANEL_PAD)
 	panel.add_theme_stylebox_override("panel", sb)
+	if rank != "b":
+		var glow_px: float = GLOW_HERO if rank == "hero" else GLOW_A
+		var edge_px: float = EDGE_HERO if rank == "hero" else EDGE_A
+		panel.draw.connect(func() -> void:
+			var r := Rect2(Vector2.ZERO, panel.size)
+			for i in GLOW_STEPS:
+				var t: float = float(i + 1) / float(GLOW_STEPS)
+				var ring: PackedVector2Array = GlassPanel.outline(r.grow(glow_px * t), GlassPanel.CUT + glow_px * t * 0.4)
+				ring.append(ring[0])
+				panel.draw_polyline(ring, Color(accent, GLOW_ALPHA * (1.0 - t) * (1.0 - t)), glow_px / float(GLOW_STEPS) + 1.0, true)
+			var edge := GlassPanel.outline(r)
+			edge.append(edge[0])
+			panel.draw_polyline(edge, accent, edge_px, true))
 	col.add_child(panel)
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", UiTheme.SP_XS)

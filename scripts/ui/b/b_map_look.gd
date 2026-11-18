@@ -46,10 +46,8 @@ static func edge() -> Color:
 
 
 ## A glass panel style: navy fill, `edge_col` edge.
-static func panel(edge_col: Color = Color(), border: float = EDGE_PX) -> StyleBoxFlat:
-	var sb: StyleBoxFlat = BHqLook.box(GLASS, edge_col if edge_col.a > 0.0 else edge(), border, 4)
-	sb.set_content_margin_all(UiTheme.SP_S)
-	return sb
+static func panel(edge_col: Color = Color()) -> GlassPanel:
+	return BHqLook.glass(edge_col if edge_col.a > 0.0 else edge(), GLASS, UiTheme.SP_S)
 
 
 ## The color of the state word's chips (open / claimed / taken / locked).
@@ -68,11 +66,11 @@ static func state_color(st: String) -> Color:
 static func chip(word: String, col: Color) -> Control:
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sb: StyleBoxFlat = BHqLook.box(Color(col, 0.14), col, 1.5, 3)
-	sb.content_margin_left = UiTheme.SP_S
-	sb.content_margin_right = UiTheme.SP_S
-	sb.content_margin_top = 1.0
-	sb.content_margin_bottom = 1.0
+	var sb: GlassPanel = GlassPanel.new(GLASS.lerp(col, 0.14), col, false, false)
+	sb.set_content_margin(SIDE_LEFT, UiTheme.SP_S)
+	sb.set_content_margin(SIDE_RIGHT, UiTheme.SP_S)
+	sb.set_content_margin(SIDE_TOP, 1.0)
+	sb.set_content_margin(SIDE_BOTTOM, 1.0)
 	p.add_theme_stylebox_override("panel", sb)
 	p.add_child(BHqLook.text(word, Palette.display(), UiTheme.font_px(UiTheme.BODY), col))
 	return p

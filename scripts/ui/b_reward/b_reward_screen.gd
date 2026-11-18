@@ -579,7 +579,7 @@ func _build_pending_note() -> void:
 	tape.position = TAPE.position
 	tape.size = Vector2(why.get_minimum_size().x + UiTheme.SP_M * 2.0, TAPE.size.y * 0.5)
 	tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tape.add_theme_stylebox_override("panel", BRewardLook.box(BHqLook.GLASS, BHqLook.cyan(), 2.0, 24))
+	tape.add_theme_stylebox_override("panel", BHqLook.glass(BHqLook.cyan()))
 	_page.add_child(tape)
 	why.position = Vector2(UiTheme.SP_M, (tape.size.y - why.get_minimum_size().y) * 0.5)
 	tape.add_child(why)

@@ -13,11 +13,6 @@ const FACADE_SHIFT := Vector2(-10, 0)
 const FACADE_SIGN_GAP := 6.0
 ## A refused move's tile is dimmed to this alpha (the reason is its hover text).
 const DISABLED_ALPHA := 0.5
-## The kraft price tag: its height, the lettering's pad after the text, its tilt (degrees), the string's ink alpha.
-const TAG_H := BuyButton.BUY_HEIGHT
-const TAG_PAD := 8.0
-const TAG_TILT := -3.0
-const TAG_STRING_ALPHA := 0.85
 ## The pegboard's shadow offset (px).
 const BOARD_SHADOW := Vector2(6, 8)
 ## The plate button: the baked plate (490 x 138) is scaled to the button's height, then sliced: its yellow cap on the left
@@ -38,8 +33,7 @@ const FOAM_SHARE := 0.32
 const FOAM_AT := 0.22
 ## The recycle bin icon on a REMOVE plate (px).
 const BIN_PX := 22.0
-## The clerk's face (px) and the pencil note's tilt.
-const FACE_PX := 96.0
+## The pencil note's tilt.
 const NOTE_TILT := -0.06
 
 static var _plates: Dictionary = {}
@@ -61,28 +55,6 @@ static func facade(key: String, frame: Vector2, top: float) -> MainframeFacade:
 static func fit_small_facade(f: MainframeFacade) -> void:
 	f.sign.custom_minimum_size = Vector2.ZERO
 	f.sign.fit_plate(f.plate_rect())
-
-
-## A kraft price tag with `word` (a price, "FREE") as the concept's tag (MainframeArt "tag", its middle stretched to the
-## word; `off`: the red print "tag_short" for a price out of reach), tilted a little. Returns the tag (its size set).
-static func kraft_tag(word: String, off: bool = false) -> Control:
-	var px: int = UiTheme.font_px(UiTheme.LABEL)
-	var font: Font = Palette.display()
-	var left: float = TAG_H * BuyButton.TAG_LEFT_K
-	var ts: Vector2 = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
-	var p := Control.new()
-	p.name = "PriceTag"
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.size = Vector2(left + ts.x + TAG_PAD, TAG_H)
-	p.pivot_offset = p.size * 0.5
-	p.rotation = deg_to_rad(TAG_TILT)
-	p.draw.connect(func() -> void:
-		var rr := Rect2(Vector2.ZERO, p.size)
-		p.draw_line(Vector2(left * 0.25, rr.size.y * 0.5), Vector2(-left * 0.3, -rr.size.y * 0.6), Color(Palette.PAPER, TAG_STRING_ALPHA), 1.2, true)
-		MainframeArt.draw_h3(p, "tag_short" if off else "tag", rr, BuyButton.TAG_LEFT_PX, BuyButton.TAG_RIGHT_PX)
-		HighContrast.draw_text(p, font, Vector2(left, (rr.size.y + font.get_ascent(px) - font.get_descent(px)) * 0.5), word,
-			HORIZONTAL_ALIGNMENT_LEFT, rr.size.x - left, px, Palette.KRAFT_RED if off else Palette.KRAFT_INK))
-	return p
 
 
 ## The pegboard panel `r`: the concept's baked board (its frame kept, its hole grid cut to the size) with a shadow, and
@@ -137,21 +109,6 @@ static func draw_die(ci: CanvasItem, r: Rect2, letter: String, lit: bool, shade:
 	var w: float = font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	ci.draw_string(font, face.get_center() + Vector2(-w * 0.5, (font.get_ascent(px) - font.get_descent(px)) * 0.5), letter,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, px, BRewardLook.LIME * shade)
-
-
-## The clerk's face: the concept's pixel grin on its screen (MainframeArt "clerk_face").
-static func smiley() -> Control:
-	var p := Control.new()
-	p.name = "ClerkFace"
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.size = Vector2.ONE * FACE_PX
-	p.custom_minimum_size = p.size
-	p.draw.connect(func() -> void:
-		var t: Texture2D = MainframeArt.tex("clerk_face")
-		if t != null:
-			var k: float = minf(p.size.x / t.get_size().x, p.size.y / t.get_size().y)
-			p.draw_texture_rect(t, Rect2((p.size - t.get_size() * k) * 0.5, t.get_size() * k), false))
-	return p
 
 
 ## The clerk's grease-pencil note (the concept's "ask about the back room").
@@ -252,13 +209,11 @@ const STAMP_TILT := -6.0
 const COUNTER_EDGE := 3.0
 const COUNTER_BAND := 0.05
 ## A struck price: the share of the tag's height the strike rises over the word, and its width (px).
-const STRIKE_RISE := 0.3
 const STRIKE_PX := 2.0
 ## The heart of the patch roll: the die-cut border (px) and the curve's sample count.
 const HEART_BORDER := 3.0
 const HEART_STEPS := 40
 ## A deck service button: its corner (px), its fill's lift on hover, its refused edge alpha, the lettering sizes (px).
-const SERVICE_CORNER := 3
 const SERVICE_HOVER_LIFT := 0.12
 const SERVICE_EDGE_OFF := 0.4
 const SERVICE_WORD_PX := 13
@@ -286,22 +241,6 @@ static func free_stamp(word: String, px: int) -> Control:
 	return s
 
 
-## The strike over the price on a kraft `tag` (the free move pays it): same place, size and tilt as the tag.
-static func strike(tag: Control) -> Control:
-	var s := Control.new()
-	s.name = "Strike"
-	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	s.position = tag.position
-	s.size = tag.size
-	s.pivot_offset = tag.pivot_offset
-	s.rotation = tag.rotation
-	var left: float = TAG_H * BuyButton.TAG_LEFT_K
-	s.draw.connect(func() -> void:
-		s.draw_line(Vector2(left, s.size.y * (0.5 + STRIKE_RISE)), Vector2(s.size.x - TAG_PAD * 0.5, s.size.y * (0.5 - STRIKE_RISE)),
-			Palette.KRAFT_RED, STRIKE_PX, true))
-	return s
-
-
 ## A filter tab on the DECK head: a mono caption in a small box, lit (cyan edge) when it is the active filter.
 static func tab_button(b: Button, px: int, on: bool) -> void:
 	b.add_theme_font_override("font", Palette.mono())
@@ -312,11 +251,11 @@ static func tab_button(b: Button, px: int, on: bool) -> void:
 	var edge: Color = BHqLook.cyan() if on else Color(Palette.TEXT_LO, 0.6)
 	var fill: Color = Color(BHqLook.cyan(), 0.2) if on else Palette.DESK_DARK
 	for key in ["normal", "hover", "pressed", "hover_pressed"]:
-		var sb: StyleBoxFlat = BRewardLook.box(fill, edge, 1.0, 2)
-		sb.content_margin_left = UiTheme.SP_S
-		sb.content_margin_right = UiTheme.SP_S
-		sb.content_margin_top = 2.0
-		sb.content_margin_bottom = 2.0
+		var sb: GlassPanel = GlassPanel.new(Palette.NET_BG_INNER.lerp(fill, 0.6) if on else Palette.NET_BG_INNER, edge, false, false)
+		sb.set_content_margin(SIDE_LEFT, UiTheme.SP_S)
+		sb.set_content_margin(SIDE_RIGHT, UiTheme.SP_S)
+		sb.set_content_margin(SIDE_TOP, 2.0)
+		sb.set_content_margin(SIDE_BOTTOM, 2.0)
 		b.add_theme_stylebox_override(key, sb)
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
@@ -324,13 +263,13 @@ static func tab_button(b: Button, px: int, on: bool) -> void:
 ## A deck service button on the action strip: a dark plate with its service's `ink` edge (cyan UPGRADE, pink REMOVE,
 ## violet TRANSFORM); its lettering is `service_label`'s.
 static func service_button(b: Button, ink: Color) -> void:
-	var fill: Color = Palette.DESK_DARK
-	b.add_theme_stylebox_override("normal", BRewardLook.box(fill, ink, 2.0, SERVICE_CORNER))
-	var hot: StyleBoxFlat = BRewardLook.box(fill.lightened(SERVICE_HOVER_LIFT), ink.lightened(SERVICE_HOVER_LIFT), 2.0, SERVICE_CORNER)
+	var fill: Color = GlassPanel.FILL
+	b.add_theme_stylebox_override("normal", GlassPanel.new(fill, ink, false, false))
+	var hot := GlassPanel.new(fill.lightened(SERVICE_HOVER_LIFT), ink.lightened(SERVICE_HOVER_LIFT), false, false)
 	b.add_theme_stylebox_override("hover", hot)
 	b.add_theme_stylebox_override("pressed", hot)
 	b.add_theme_stylebox_override("hover_pressed", hot)
-	b.add_theme_stylebox_override("disabled", BRewardLook.box(fill, Color(ink, SERVICE_EDGE_OFF), 2.0, SERVICE_CORNER))
+	b.add_theme_stylebox_override("disabled", GlassPanel.new(fill, Color(ink, SERVICE_EDGE_OFF), false, false))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	b.focus_mode = Control.FOCUS_ALL
 

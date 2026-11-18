@@ -37,14 +37,14 @@ func setup(g: BGame) -> void:
 	seed_edit.text = str(_fresh_seed())
 	seed_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(seed_edit)
-	var nb := Button.new()
+	var nb: VinylButton = VinylButton.new(tr("NEW CAMPAIGN"), VinylSticker.Fill.PINK, UiTheme.TITLE)  # CO1: the primary verb
 	nb.name = "NewCampaign"
-	nb.text = tr("NEW CAMPAIGN")
 	nb.pressed.connect(press_new)
 	v.add_child(nb)
 	var lb := Button.new()
 	lb.name = "Continue"
 	lb.text = tr("CONTINUE")
+	GlassPanel.style_chip(lb)
 	lb.disabled = not FileAccess.file_exists(game.save_path)
 	lb.pressed.connect(func() -> void: game.load_game())
 	v.add_child(lb)
