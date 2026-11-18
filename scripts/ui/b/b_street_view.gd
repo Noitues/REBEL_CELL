@@ -218,6 +218,7 @@ func _rebuild() -> void:
 	# SC5a (B4 look): the HUD over the street: header strip, the glass column, the controls and the minimap
 	hud = BStreetHud.new()
 	hud.kind_color = _kind_col
+	hud.picture_source = self
 	hud.mini_open = mini_open
 	hud.go_pressed.connect(_on_go)
 	hud.grid_pressed.connect(_on_grid)
