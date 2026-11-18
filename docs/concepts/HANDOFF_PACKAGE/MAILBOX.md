@@ -2184,3 +2184,11 @@ calls standing in A-189:
   matter: `fr_street_hour` / `fr_map_hour` stay fixed night values. Build a seam for a later clock, no cycle now.
 Also relayed: the card PAYLOAD is being renamed RUPTURE (build, in progress); portraits stay low-poly until the image
 batches after the port.
+
+### A-191 · 2026-11-18 · User: netrun rooms as a section cut · LOG
+The user sent six cutaway references (building and underground sections, subway-station anatomy; kept in the critic refs
+folder, not in the repo). Ruling: every netrun room node the player can travel to is fully modeled inside, and the view
+simply drops the walls between the room and the camera. The underground is shown as a section through the ground:
+strata bands with underground rooms as lit boxes, cut faces in poché with a thin bright edge, and stairs, shafts and
+tunnels as the physical links. The street has improved, but the interiors and the underground view are not good yet.
+Art: netrun E10 (section cut, in game) and concept E4 (judge target).
