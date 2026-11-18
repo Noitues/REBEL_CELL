@@ -101,6 +101,12 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var name_px: int = 20
 @export var control_px: int = 17
 @export var label_px: int = 11
+## r4 (readability): the floor for a print-hand label's px on a page (frame px; 11 is about 16 at 1080p), and the marker weight added to it (an outline
+## in its own ink, px) so the thin hand reads.
+@export var label_min_px: int = 11
+## r4: the soft grey print-hand ink is drawn this darker ink on a page (contrast).
+@export var label_ink: Color = Palette.NO_TINT
+@export var label_weight_px: int = 1
 @export var body_px: int = 14
 
 @export_group("Marks")
@@ -130,6 +136,8 @@ const PATH := "res://content/config/notebook_look.tres"
 ## `stamp_min_px`, so the stamp clears the page head's title.
 @export var stamp_max_w: float = 215.0
 @export var stamp_min_px: int = 18
+## r4: the stamp's ink pulled toward grey (0: full red) so the page's pick reads first.
+@export var stamp_mute: float = 0.0
 ## r3: the stamp's inner rule (a second, thinner box this far inside the first; 0: none).
 @export var stamp_inner_px: float = 4.0
 
@@ -156,6 +164,13 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var sticker_tilt: float = -2.0
 @export var sticker_tilt_jitter: float = 3.5
 @export var sticker_lift_px: float = 8.0
+## r4 (pick first read): the selected sticker drawn this much larger and turned this much more (degrees).
+@export var sticker_pick_scale: float = 1.15
+@export var sticker_pick_tilt: float = -4.0
+## r4: the vinyl's thickness (the die-cut edge's side, px below it, its shade) and the bevel's light on its top rim.
+@export var sticker_thick_px: float = 3.0
+@export var sticker_side_shade: float = 0.28
+@export var sticker_bevel: Color = Palette.NO_TINT
 
 @export_group("Deck pocket")
 ## The kraft library pocket glued into the log page: its stock (texture, px, the light and dark kraft), its size, the
@@ -192,6 +207,11 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var stitch_inset: float = 7.0
 @export var lip_light: Color = Palette.NO_TINT
 @export var mouth_dark: Color = Palette.NO_TINT
+## r4: the pocket card's thickness (its edge's side, px) and the tab stickers' pictogram (share of a tab's height,
+## and how far up from its centre it sits as a share).
+@export var pocket_thick_px: float = 3.0
+@export var peek_art_share: float = 0.5
+@export var peek_art_up: float = 0.17
 
 @export_group("Peel")
 ## The pick: the sticker lifts and its corner folds back (VinylSticker's fold / lift at `peel_fold` / `peel_lift`,
@@ -226,6 +246,23 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var token_corner_r: float = 4.0
 @export var token_keyline: Color = Palette.NO_TINT
 @export var token_mark: Color = Palette.NO_TINT
+
+@export_group("Index card")
+## r4: SC5g's next-page index card as taped paper on the book: its stock, the red head rule and the blue rules (the
+## first's y, the pitch), the dog-ear at its foot corner (px), its soft shadow (ink, offset, blur, passes), and the
+## tape (its ink, the torn ends' teeth px).
+@export var card_paper: Color = Palette.NO_TINT
+@export var card_rule_red: Color = Palette.NO_TINT
+@export var card_rule_blue: Color = Palette.NO_TINT
+@export var card_rule_first: float = 70.0
+@export var card_rule_pitch: float = 18.0
+@export var dog_ear_px: float = 18.0
+@export var card_shadow: Color = Palette.NO_TINT
+@export var card_shadow_offset: Vector2 = Vector2(4, 7)
+@export var card_shadow_blur: float = 9.0
+@export var card_shadow_passes: int = 5
+@export var tape_ink: Color = Palette.NO_TINT
+@export var tape_teeth_px: float = 3.0
 
 static var _shared: NotebookLook = null
 

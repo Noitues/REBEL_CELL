@@ -70,6 +70,25 @@ func tilt_deg() -> float:
 	return nb.sticker_tilt + nb.sticker_tilt_jitter * (float(h) / 1000.0 - 1.0)
 
 
+## r4: the bevel's light: the outline's top run (the points above the centre, in order round it), just inside it.
+static func _rim(ci: CanvasItem, p: PackedVector2Array, ink: Color) -> void:
+	var n: int = p.size()
+	var start: int = -1
+	for i in n:
+		if p[i].y >= 0.0 and p[(i + 1) % n].y < 0.0:
+			start = (i + 1) % n
+			break
+	if start < 0:
+		return
+	var run := PackedVector2Array()
+	var i: int = start
+	while p[i].y < 0.0 and run.size() < n:
+		run.append(p[i] + Vector2(0, 1.2))
+		i = (i + 1) % n
+	if run.size() > 1:
+		ci.draw_polyline(run, ink, 1.4, true)
+
+
 func _set_hot(on: bool) -> void:
 	_hot = on
 	if _paint != null:
@@ -107,7 +126,9 @@ func _draw_sticker() -> void:
 	var border: float = look.die_cut_for(look.name_px) * nb.sticker_border_k * scale_k
 	var outline: Array = Geometry2D.offset_polygon(shape, border, Geometry2D.JOIN_ROUND)
 	# r3: the soft shadow the vinyl lays on the paper (it grows and falls away as the sticker lifts)
-	ci.draw_set_transform(size * 0.5, deg_to_rad(tilt_deg()), Vector2.ONE)
+	var pick_k: float = nb.sticker_pick_scale if selected else 1.0  # r4: the pick reads first
+	var turn: float = deg_to_rad(tilt_deg() + (nb.sticker_pick_tilt if selected else 0.0))
+	ci.draw_set_transform(size * 0.5, turn, Vector2.ONE * pick_k)
 	var sh_off: Vector2 = nb.sticker_shadow_offset * scale_k + Vector2(0, lift * 0.5)
 	var n_sh: int = maxi(1, nb.sticker_shadow_passes)
 	for i in n_sh:
@@ -119,7 +140,7 @@ func _draw_sticker() -> void:
 			for v in p:
 				moved.append(v + sh_off)
 			ci.draw_colored_polygon(moved, sc)
-	ci.draw_set_transform(size * 0.5 + Vector2(0, -lift), deg_to_rad(tilt_deg()), Vector2.ONE)
+	ci.draw_set_transform(size * 0.5 + Vector2(0, -lift), turn, Vector2.ONE * pick_k)
 	# r3: the one acid halo on the die-cut outline (a soft glow round it, a crisp core line on it), no box
 	if _halo:
 		var steps: int = 5
@@ -131,7 +152,18 @@ func _draw_sticker() -> void:
 				ci.draw_colored_polygon(p, gc)
 	# A2 art: the selected sticker's halo is the page's one AcidHalo (BRewardScreen._dress_notebook), not rings here
 	var kc: Color = look.kind_color(d.kind if d != null else "")
+	# r4: the vinyl's thickness: the die-cut edge's side showing under it
+	var side: Color = look.die_cut.darkened(nb.sticker_side_shade)
+	for p in outline:
+		for j in range(int(ceil(nb.sticker_thick_px * scale_k)), 0, -1):
+			var dn := PackedVector2Array()
+			for v in p:
+				dn.append(v + Vector2(0, float(j)))
+			ci.draw_colored_polygon(dn, side)
 	DefaceDraw.die_cut(ci, shape, kc, look, border, false, lift)
+	# r4: the bevel's light along the die-cut's top rim
+	for p in outline:
+		_rim(ci, p, nb.sticker_bevel)
 	if _halo:
 		for p in outline:
 			var ring := PackedVector2Array(p)

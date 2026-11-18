@@ -803,6 +803,16 @@ func _build_pocket(k: StringName) -> void:
 	for ch: Control in [cap, under, line]:
 		ch.visible = false
 	_pocket = DeckPocket.new(n, n if k == K_TERMINAL else n + adds)
+	if op != null:  # art r4: the deck's own cards stand in the pocket (front of the deck first)
+		var keys := PackedStringArray()
+		var kinds := PackedStringArray()
+		for cs in op.deck:
+			if keys.size() >= NotebookLook.shared().peek_count:
+				break
+			var cd: BCardData = gs.K.card(cs.k)
+			keys.append(cs.k)
+			kinds.append(cd.kind if cd != null else "")
+		_pocket.set_peeks(keys, kinds)
 	_pocket.position = Vector2(0, p.size.y - _pocket.size.y)
 	p.add_child(_pocket)
 	p.move_child(_pocket, 0)
@@ -996,6 +1006,9 @@ func _stamp_key(k: StringName) -> String:
 ## A2 art over the built pages: each page's selected pick carries the one acid halo (a page shows one at a time), and
 ## the program pick on the shown page stands lifted, tethered to the deck pocket. View only.
 func _dress_notebook() -> void:
+	var card: Control = _right.find_child("FlipTab", true, false) as Control if _right != null else null
+	if card != null:
+		IndexCardPaper.dress(card)  # art r4: SC5g's index card as taped paper
 	for m in pending_moves():
 		var t: Control = items.get(m) as Control
 		if t == null or m.ends_with(":skip"):
