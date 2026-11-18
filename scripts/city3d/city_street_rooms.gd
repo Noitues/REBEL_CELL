@@ -1135,6 +1135,44 @@ static func _w(p: Vector2, y: float) -> Vector3:
 	return Vector3(p.x, y, p.y)
 
 
+## Art lane A (netrun E, A-186 2): one fill cell on a section wall from `p0` to `p1` (world x/z, already proud of the wall),
+## `y0` .. `y1`, of kind `kind` (NetrunUnderFill.KINDS): unlit parts into `flat`, lamps into `lit`. `salt` varies the cable
+## colours and the strata order between cells (deterministic).
+func _fill_cell(flat: Array, lit: Array, p0: Vector2, p1: Vector2, y0: float, y1: float, kind: String, salt: int) -> void:
+	var h: float = y1 - y0
+	var band := func(arr: Array, f0: float, f1: float, c: Color) -> void:
+		_quad(arr, _w(p0, y0 + h * f0), _w(p1, y0 + h * f0), _w(p1, y0 + h * f1), _w(p0, y0 + h * f1), c)
+	var mid := func(arr: Array, u0: float, u1: float, f0: float, f1: float, c: Color) -> void:
+		var q0: Vector2 = p0.lerp(p1, u0)
+		var q1: Vector2 = p0.lerp(p1, u1)
+		_quad(arr, _w(q0, y0 + h * f0), _w(q1, y0 + h * f0), _w(q1, y0 + h * f1), _w(q0, y0 + h * f1), c)
+	match kind:
+		"strata":
+			var sc: Array[Color] = _cfg.zr_e_fill_strata
+			for k in 3:
+				band.call(flat, float(k) / 3.0, float(k + 1) / 3.0, sc[(k + salt) % sc.size()])
+		"pipes":
+			band.call(flat, 0.0, 1.0, Color(_cfg.zr_e_fill_corridor, 1.0))
+			for f: float in [0.28, 0.58]:
+				band.call(flat, f, f + 0.16, _cfg.zr_e_fill_pipe)
+				band.call(flat, f + 0.13, f + 0.16, _cfg.zr_e_fill_pipe_hi)
+		"cables":
+			band.call(flat, 0.0, 1.0, Color(_cfg.zr_e_fill_corridor, 1.0))
+			var cc: Array[Color] = _cfg.zr_e_fill_cable_cols
+			for k in 4:
+				var f: float = 0.62 + 0.06 * float(k)
+				band.call(flat, f, f + 0.025, cc[(k + salt) % cc.size()])
+		"corridor":
+			band.call(flat, 0.0, 1.0, _cfg.zr_e_fill_corridor)
+			band.call(lit, 0.88, 0.93, _cfg.zr_e_fill_corridor_lamp)
+			mid.call(flat, 0.4, 0.6, 0.0, 0.7, Color(_cfg.zr_e_fill_tunnel, 1.0))
+		"tunnel":
+			band.call(flat, 0.0, 1.0, Color(_cfg.zr_e_fill_strata[salt % _cfg.zr_e_fill_strata.size()], 1.0))
+			mid.call(flat, 0.08, 0.92, 0.0, 0.82, _cfg.zr_e_fill_tunnel)
+			for u: float in [0.25, 0.75]:
+				mid.call(lit, u - 0.03, u + 0.03, 0.7, 0.76, _cfg.zr_e_fill_tunnel_lamp)
+
+
 ## Art lane A (netrun E, alt_E3: cut-off rooms are shut): the pulled-down roll shutter over room `box`'s opening (its street
 ## face, zr_e_shutter_off_bu toward the street): horizontal slats about zr_e_shutter_slat_bu tall alternating
 ## zr_e_shutter_col / col2, crossed by a cold diagonal hatch (stripes zr_e_shutter_hatch_bu apart along the face,
@@ -1295,7 +1333,8 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 		var yp: float = yu + _cfg.zr_link_lift_bu
 		_quad(pools, _w(pc - s_dir * pr - to * pr, yp), _w(pc + s_dir * pr - to * pr, yp), _w(pc + s_dir * pr + to * pr, yp),
 			_w(pc - s_dir * pr + to * pr, yp), _cfg.zr_net_section_tpool)
-	for k: float in _cfg.zr_net_section_rails:
+	var rails_on: bool = not _cfg.zr_e_on or _cfg.zr_e_section_rails  # art lane A (netrun E4): no rails across the view
+	for k: float in (_cfg.zr_net_section_rails if rails_on else PackedFloat32Array()):
 		hq.call(lit, a, b, wu * k - _cfg.zr_walk_rail_w_bu, wu * k + _cfg.zr_walk_rail_w_bu, yu + _cfg.zr_link_lift_bu, Color(wall * _cfg.zr_net_section_rail_k, 1.0))
 	var pitch: float = maxf(_cfg.zr_net_section_lamp_bu, 0.1)
 	var n: int = maxi(1, int(length / pitch))
@@ -1336,27 +1375,28 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 				_w(wp + s_dir * pr + to * pr, yl + _cfg.zr_link_lift_bu * 2.0), _w(wp - s_dir * pr + to * pr, yl + _cfg.zr_link_lift_bu * 2.0), _cfg.zr_net_section_tpool)
 	# the stairs down from the platform edge to the lower tier at one point (the plate's), lit rails, a lamp pool at their foot
 	var st_t: float = length * _cfg.zr_net_section_stair_at
-	var rise: float = yu - yl
-	var nst: int = maxi(2, int(rise / maxf(_cfg.zr_net_section_stair_rise_bu, 0.05)))
-	var run_bu: float = rise * _cfg.zr_net_section_stair_run_k
-	var sw: Vector2 = s_dir * (_cfg.zr_net_section_stair_w_bu * 0.5)
-	var sc: Vector2 = da + s_dir * st_t
-	for i in nst:
-		var y_t: float = yu - rise * float(i + 1) / float(nst)
-		var o0: float = run_bu * float(i) / float(nst)
-		var o1: float = run_bu * float(i + 1) / float(nst)
-		vq.call(flat, sc - sw + to * o0, sc + sw + to * o0, y_t, y_t + rise / float(nst), Color(_cfg.zr_net_section_stair_col * _cfg.zr_net_section_stair_riser_k, 1.0))
-		hq.call(flat, sc - sw + to * 0.0, sc + sw, o0 + 0.0, o1, y_t, _cfg.zr_net_section_stair_col)
-	for sg: float in [-1.0, 1.0]:
-		var r0: Vector2 = sc + sw * sg * 1.05
-		var rail_h: float = _cfg.zr_walk_rail_bu
-		var rw: float = _cfg.zr_walk_rail_w_bu
-		_quad(lit, _w(r0, yu + rail_h), _w(r0, yu + rail_h - rw * 2.0), _w(r0 + to * run_bu, yl + rail_h - rw * 2.0), _w(r0 + to * run_bu, yl + rail_h),
-			_cfg.zr_net_section_stair_rail)
-	var fpc: Vector2 = sc + to * (run_bu + pr * 0.6)
-	src_l.append(Vector4(sc.x + to.x * run_bu, sc.y + to.y * run_bu, _cfg.zr_net_section_stair_w_bu * 0.5, 0.6))
-	_quad(pools, _w(fpc - s_dir * pr - to * pr, yl + _cfg.zr_link_lift_bu), _w(fpc + s_dir * pr - to * pr, yl + _cfg.zr_link_lift_bu),
-		_w(fpc + s_dir * pr + to * pr, yl + _cfg.zr_link_lift_bu), _w(fpc - s_dir * pr + to * pr, yl + _cfg.zr_link_lift_bu), Color(_cfg.zr_net_section_warm_open, 1.0))
+	if not _cfg.zr_e_on or _cfg.zr_e_section_stairs:  # art lane A (netrun E, A-186): the section at grade, no stairs
+		var rise: float = yu - yl
+		var nst: int = maxi(2, int(rise / maxf(_cfg.zr_net_section_stair_rise_bu, 0.05)))
+		var run_bu: float = rise * _cfg.zr_net_section_stair_run_k
+		var sw: Vector2 = s_dir * (_cfg.zr_net_section_stair_w_bu * 0.5)
+		var sc: Vector2 = da + s_dir * st_t
+		for i in nst:
+			var y_t: float = yu - rise * float(i + 1) / float(nst)
+			var o0: float = run_bu * float(i) / float(nst)
+			var o1: float = run_bu * float(i + 1) / float(nst)
+			vq.call(flat, sc - sw + to * o0, sc + sw + to * o0, y_t, y_t + rise / float(nst), Color(_cfg.zr_net_section_stair_col * _cfg.zr_net_section_stair_riser_k, 1.0))
+			hq.call(flat, sc - sw + to * 0.0, sc + sw, o0 + 0.0, o1, y_t, _cfg.zr_net_section_stair_col)
+		for sg: float in [-1.0, 1.0]:
+			var r0: Vector2 = sc + sw * sg * 1.05
+			var rail_h: float = _cfg.zr_walk_rail_bu
+			var rw: float = _cfg.zr_walk_rail_w_bu
+			_quad(lit, _w(r0, yu + rail_h), _w(r0, yu + rail_h - rw * 2.0), _w(r0 + to * run_bu, yl + rail_h - rw * 2.0), _w(r0 + to * run_bu, yl + rail_h),
+				_cfg.zr_net_section_stair_rail)
+		var fpc: Vector2 = sc + to * (run_bu + pr * 0.6)
+		src_l.append(Vector4(sc.x + to.x * run_bu, sc.y + to.y * run_bu, _cfg.zr_net_section_stair_w_bu * 0.5, 0.6))
+		_quad(pools, _w(fpc - s_dir * pr - to * pr, yl + _cfg.zr_link_lift_bu), _w(fpc + s_dir * pr - to * pr, yl + _cfg.zr_link_lift_bu),
+			_w(fpc + s_dir * pr + to * pr, yl + _cfg.zr_link_lift_bu), _w(fpc - s_dir * pr + to * pr, yl + _cfg.zr_link_lift_bu), Color(_cfg.zr_net_section_warm_open, 1.0))
 	var every: int = maxi(1, _cfg.zr_net_section_open_every)
 	var oh0: float = (yu - yl) * _cfg.zr_net_section_open_h_k
 	var salt: int = roundi(length * 10.0)
@@ -1429,7 +1469,7 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 			_w(op + s_dir * opr + to * opr, yl + _cfg.zr_link_lift_bu), _w(op - s_dir * opr + to * opr, yl + _cfg.zr_link_lift_bu),
 			Color(oc * _cfg.zr_net_section_open_pool_k / maxf(_cfg.zr_net_section_open_k, 0.001), 1.0))
 	# the gallery's dark rail along the walkway's outer edge
-	if _cfg.zr_net_gal_rail_bu > 0.0 and lw_bu > 0.0:
+	if _cfg.zr_net_gal_rail_bu > 0.0 and lw_bu > 0.0 and rails_on:
 		var ra: Vector2 = da + to * lw_bu
 		var rb: Vector2 = db + to * lw_bu
 		var ry: float = yl + _cfg.zr_net_gal_rail_bu
@@ -1438,6 +1478,14 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 		for k in rpn + 1:
 			var rp: Vector2 = ra + s_dir * (length * float(k) / float(rpn))
 			vq.call(dark, rp - s_dir * _cfg.zr_walk_rail_w_bu, rp + s_dir * _cfg.zr_walk_rail_w_bu, yl, ry, dk)
+	# art lane A (netrun E, A-186 2): the rule fill on each free cell of the two tier walls (NetrunUnderFill.plan)
+	for fc: Dictionary in sec.get("fill", []):
+		var t1f: bool = int(fc["tier"]) >= 1
+		var base: Vector2 = (da if t1f else ar) + to * _cfg.zr_e_fill_proud_bu
+		var fy0: float = yl if t1f else yu
+		var fy1: float = minf(yl + rh, yu) if t1f else minf(yu + rh, ys)
+		_fill_cell(flat, lit, base + s_dir * (length * float(fc["at0"])), base + s_dir * (length * float(fc["at1"])), fy0, fy1,
+			String(fc["kind"]), int(fc["i"]) + int(fc["tier"]) * 97)
 	# pass 3: each slot's surround dressed by its under_kind (subway tiles, utility hazard stripes, a basement bulb, a plaza canopy)
 	for slot: Dictionary in ug:
 		var uk: String = String(slot.get("under", ""))

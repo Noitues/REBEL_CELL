@@ -86,7 +86,7 @@ func test_overview_fits_every_room_across_the_safe_rect() -> void:
 	assert_true(inner.grow(2.0).encloses(r), "every room inside the safe rect (%s in %s)" % [str(r), str(inner)])
 	assert_almost_eq(r.size.x, inner.size.x * cfg.zr_e_fill_k, inner.size.x * 0.05, "the route spans the safe width")
 	assert_almost_eq(r.get_center().x, inner.get_center().x, 4.0, "centred across")
-	assert_almost_eq(r.get_center().y, vs.y * cfg.zr_e_band_y_k, 4.0, "the band at zr_e_band_y_k")
+	assert_almost_eq(r.end.y, vs.y * cfg.zr_e_base_y_k, 4.0, "E4: the row's foot at zr_e_base_y_k (the road a strip below)")
 	assert_eq(c.pitch_deg, c0.pitch_deg, "the fit keeps the angle")
 	assert_eq(str(BStreetStage.e_fit(cfg, c0, recs, safe).target), str(c.target), "pure")
 
@@ -250,6 +250,10 @@ func test_pins_sit_in_their_rooms_and_never_overlap() -> void:
 			assert_true((o[id] as Rect2).has_point(rm["at"]), "seed %d: room %d's pin in its own opening" % [seed, id])
 			assert_almost_eq(Vector2(rm["at"]).distance_to(NetrunB4Marks.pin_at(cfg, o[id], float(rm["px"]))), 0.0, 0.001,
 				"seed %d: never moved out (no stalk)" % seed)
+			var px: float = float(rm["px"])
+			var sq := Rect2(Vector2(rm["at"]) - Vector2(px, px) * 0.5, Vector2(px, px))
+			assert_true((o[id] as Rect2).grow(0.01).encloses(sq), "seed %d: room %d's pin inside its opening" % [seed, id])
+			assert_gt(Vector2(rm["at"]).y, (o[id] as Rect2).get_center().y, "seed %d: room %d's pin on the lower edge" % [seed, id])
 			feet.append(NetrunB4Marks.foot_rect(rm["at"], float(rm["fp"])))
 		for i in feet.size():
 			for j in range(i + 1, feet.size()):
@@ -296,9 +300,132 @@ func test_walkway_links_are_not_drawn_twice_and_far_ahead_links_drop() -> void:
 	assert_true((all["links"] as Array).size() <= (b4["links"] as Array).size(), "E keeps only ahead links within two steps")
 
 
+func test_pin_never_outgrows_a_small_opening() -> void:
+	var r := Rect2(100, 100, 30, 20)
+	var px: float = NetrunB4Marks.pin_px(cfg, r, NetrunStreetInk.STATE_NEXT)
+	assert_true(px <= maxf(20.0 * cfg.zr_e_pin_open_k, cfg.zr_e_pin_floor_px) + 0.001, "a pin fits its opening")
+	assert_true(px >= cfg.zr_e_pin_floor_px, "but never under the floor size")
+
+
+func test_overview_keeps_a_section_room_in_frame() -> void:
+	var vs := Vector2(1920, 1080)
+	var safe := Rect2(16, 100, 1500, 900)
+	var mid := Vector2(10, 20)
+	var front: Array = _run_recs(5, mid)
+	var deep: Dictionary = {"box": _box(mid + Vector2(0, 1), -6)}  # a room far below grade, in front of the row
+	var keep: Array = front.duplicate()
+	keep.append(deep)
+	var c0: CityIsoCamera = BStreetStage.e_cam(cfg, mid, Vector2(0, -1), Vector2(1, 0), vs)
+	var c: CityIsoCamera = BStreetStage.e_fit(cfg, c0, front, safe, {}, false, keep)
+	var inner: Rect2 = BStreetStage.fit_inner(cfg, safe)
+	assert_true(inner.grow(2.0).encloses(BStreetStage.boxes_px(c, keep)["rect"]), "the section room is kept in frame")
+
+
+func test_vault_chip_is_cyan_not_red() -> void:
+	assert_eq(NetrunStreetInk.TARGET_E, Palette.NET_CYAN, "the vault's E mark is the net cyan")
+	assert_ne(NetrunStreetInk.TARGET_E, Palette.PENCIL_THREAT, "no red")
+	var s: StreetState = _street(5)
+	_walk(s, 1)
+	var o: Dictionary = _opens(s)
+	var m: Dictionary = NetrunB4Marks.marks_of(cfg, s, o, -1, Rect2(), {"open": o, "close": false, "walks": {}})
+	if m.has("vault_at"):
+		var lr: Rect2 = m["vault_label"]
+		assert_almost_eq(lr.size.x, NetrunB4Marks.vault_chip_size(cfg).x, 0.01, "the vault label is the chip")
+
+
 func test_e_marks_are_deterministic() -> void:
 	var s: StreetState = _street(5)
 	_walk(s, 3)
 	var o: Dictionary = _opens(s)
 	var e := {"open": o, "close": true, "walks": {}}
 	assert_eq(str(NetrunB4Marks.marks_of(cfg, s, o, -1, Rect2(), e)), str(NetrunB4Marks.marks_of(cfg, s, o, -1, Rect2(), e)), "same street, same pins")
+
+
+func test_storefront_spans_the_whole_lot_face() -> void:
+	var rec := {"lot": Vector2i(10, 19), "cell": Rect2i(10, 19, 1, 1), "street": Vector2i(10, 20), "pos": Vector2(10.5, 19.5)}
+	var r: Dictionary = BStreetRooms.storefront_box(cfg, rec, 0.0, [], 1)
+	var b: Dictionary = r["box"]
+	var narrow: Dictionary = BStreetRooms.storey_box(cfg, rec, 0.0, [], 1)["box"]
+	assert_almost_eq((b["half"] as Vector3).x * 2.0, cfg.lot_bu - cfg.zr_e_room_side_bu * 2.0, 0.001, "the lot's whole face")
+	assert_true((b["half"] as Vector3).x >= (narrow["half"] as Vector3).x, "never narrower than the plain room")
+	assert_almost_eq(float(b["base"]), float(narrow["base"]), 0.001, "same storey")
+	assert_almost_eq(float(b["top"]), float(narrow["top"]), 0.001, "same height")
+	var street: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(10.5, 20.5))
+	var t: Vector2 = b["t"]
+	assert_lt(t.dot(Vector2(street.x, street.z) - Vector2((b["centre"] as Vector3).x, (b["centre"] as Vector3).z)), 0.0,
+		"its depth runs away from the street")
+	assert_eq(str(BStreetRooms.storefront_box(cfg, rec, 0.0, [], 1)), str(r), "pure")
+
+
+# ---------------------------------------------------------------- A-186 rulings
+
+func test_walked_rooms_stay_open_with_their_lights_off() -> void:
+	var w: Dictionary = NetrunELight.room_light(cfg, BStreetStage.Ring.WALKED, false, -1)
+	assert_eq(float(w["open"]), 1.0, "a walked room stays open")
+	assert_eq(float(w["lamp"]), 0.0, "its lights off")
+	var n: Dictionary = NetrunELight.room_light(cfg, BStreetStage.Ring.NEXT, false, 1)
+	assert_eq(float(n["lamp"]), float(n["k"]), "a live room's lamp follows its light")
+
+
+func test_no_words_for_position_and_the_current_room_is_marked() -> void:
+	var s: StreetState = _street(3)
+	_walk(s, 2)
+	var o: Dictionary = _opens(s)
+	var m: Dictionary = NetrunB4Marks.marks_of(cfg, s, o, -1, Rect2(), {"open": o, "close": false, "walks": {}})
+	assert_false(m.has("you"), "no YOU")
+	assert_false(m.has("jack_in"), "no JACK IN")
+	assert_true(m.has("cur"), "the current room is marked")
+	assert_eq((m["walked"] as Array).size(), s.path.size() - 1, "every walked room but the current one")
+	var st: Array[PackedVector2Array] = NetrunB4Marks.cur_strokes(cfg, m["cur"], 7)
+	assert_gt(st.size(), 2, "a circle and an arrow (shaft and head)")
+	var r: Rect2 = (m["cur"] as Dictionary)["rect"]
+	assert_lt(st[1][st[1].size() - 1].y, r.position.y, "the arrow points down onto the room from above")
+	assert_gt(st[1][st[1].size() - 1].y, st[1][0].y, "downward")
+
+
+func test_pen_inks_match_the_state_colours() -> void:
+	assert_eq(GreasePencilMark.ink_color(NetrunB4Marks.pen_ink(NetrunStreetInk.STATE_WALKED)), NetrunStreetInk.WALKED, "walked lime")
+	assert_eq(GreasePencilMark.ink_color(NetrunB4Marks.pen_ink(NetrunStreetInk.STATE_NEXT)), NetrunStreetInk.NEXT, "next orange")
+	assert_eq(GreasePencilMark.ink_color(NetrunB4Marks.pen_ink(NetrunStreetInk.STATE_HOVERED)), NetrunStreetInk.HOVERED, "hovered pink")
+
+
+func test_outlines_follow_the_camera() -> void:
+	var s: StreetState = _street(2)
+	_walk(s, 1)
+	var o: Dictionary = _opens(s)
+	var q: Dictionary = {}
+	for id in o.keys():
+		var r: Rect2 = o[id]
+		q[id] = PackedVector2Array([r.position + Vector2(0, r.size.y), r.end, r.position + Vector2(r.size.x, 6), r.position + Vector2(0, -6)])
+	var m: Dictionary = NetrunB4Marks.marks_of(cfg, s, o, -1, Rect2(), {"open": o, "quad": q, "close": false, "walks": {}})
+	for rm: Dictionary in m["rooms"]:
+		assert_eq(rm.get("quad"), q[int(rm["id"])], "room %d carries its projected opening" % int(rm["id"]))
+
+
+func test_under_fill_is_deterministic_and_skips_rooms() -> void:
+	var slots: Array = [{"at": 0.55, "w": cfg.lot_bu * 0.9, "tier": 0}]  # the middle of cell 5 of 10
+	var a: Array[Dictionary] = NetrunUnderFill.plan(cfg, cfg.lot_bu * 10.0, slots, 42, "run")
+	var b: Array[Dictionary] = NetrunUnderFill.plan(cfg, cfg.lot_bu * 10.0, slots, 42, "run")
+	assert_eq(str(a), str(b), "same section, same fill")
+	assert_ne(str(a), str(NetrunUnderFill.plan(cfg, cfg.lot_bu * 10.0, slots, 43, "run")), "another seed, another fill")
+	var t0: int = 0
+	var t1: int = 0
+	for f: Dictionary in a:
+		assert_true(NetrunUnderFill.KINDS.has(String(f["kind"])), "a known kind")
+		if int(f["tier"]) == 0:
+			t0 += 1
+			assert_false(float(f["at0"]) < 0.55 and float(f["at1"]) > 0.55, "no fill over a room slot")
+		else:
+			t1 += 1
+	assert_eq(t0, 9, "tier 0: every cell but the room's")
+	assert_eq(t1, 10, "tier 1: every cell")
+
+
+func test_under_fill_weights_and_neighbour_rule() -> void:
+	var w := {"pipes": 1.0, "tunnel": 0.0, "strata": 1.0}
+	for i in 20:
+		assert_ne(NetrunUnderFill.pick(cfg, w, [], float(i) / 20.0), "tunnel", "a zero weight is never drawn")
+	assert_eq(NetrunUnderFill.pick(cfg, {}, [], 0.5), "", "no weights, no fill")
+	# the neighbour's kind is weighted up: with run_k > 1 it takes a bigger share of u
+	var near_share: float = cfg.zr_e_fill_run_k / (cfg.zr_e_fill_run_k + 1.0)
+	assert_eq(NetrunUnderFill.pick(cfg, {"pipes": 1.0, "strata": 1.0}, ["strata"], 1.0 - near_share + 0.01), "strata", "runs carry on")

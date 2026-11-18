@@ -89,6 +89,8 @@ var fronts_fx: BRoomFx = null
 ## overview, and each room's opening on screen (id -> Rect2: its box's street face projected, unclamped; the pins sit in it).
 var e_close: bool = false
 var _open: Dictionary = {}
+## A-186 (6): each room's opening as projected (id -> PackedVector2Array: bottom-left, bottom-right, top-right, top-left).
+var _quads: Dictionary = {}
 
 
 func _ready() -> void:
@@ -287,8 +289,7 @@ func _place() -> void:
 				var cid: int = BStreetStage.zoom_room(s)
 				var ids: Array = []
 				if e_close:
-					for id in BStreetStage.counted(s):
-						ids.append(id)
+					ids = e_close_ids(s)
 				fit = BStreetStage.fit_e_pose(cfg, run, vs, safe, place, ground, ids, cid, e_close)
 			else:
 				var b4: Dictionary = b4_track(s)
@@ -324,12 +325,16 @@ func _place() -> void:
 			_tex.visible = true
 		var px: Callable = _px_fn()
 		_open.clear()
+		_quads.clear()
 		for node in s.nodes():
 			if in_street:
 				_rects[node.id] = BStreetStage.pose_room_rect(cfg, cam, rooms[node.id], ground, px)
-				var orc: Rect2 = e_opening(rooms[node.id], px)
-				if orc.has_area():
-					_open[node.id] = orc
+				var oq: PackedVector2Array = e_quad(rooms[node.id], px)
+				if oq.size() == 4:
+					var orc: Rect2 = quad_rect(oq)
+					if orc.has_area():
+						_open[node.id] = orc
+						_quads[node.id] = oq
 				_feet[node.id] = BStreetStage.pose_footprint(cfg, rooms[node.id], ground, px)
 			else:
 				_rects[node.id] = BStreetStage.city_room_rect(cfg, cam, rooms[node.id], ground)
@@ -401,31 +406,57 @@ func set_close(on: bool) -> void:
 	_place()
 
 
-## Art lane A (netrun E): the screen rect (px, by `px`) of placed room `rec`'s opening: the street face of its box (the face
-## toward the camera side, -t), unclamped; Rect2() when it has no box or a corner is behind the eye.
-static func e_opening(rec: Dictionary, px: Callable) -> Rect2:
+## Art lane A (netrun E, A-186 6: outlines follow the camera): placed room `rec`'s opening, the street face of its box (the
+## face toward the camera side, -t), projected by `px`: [bottom-left, bottom-right, top-right, top-left] (left / right along
+## the box's s); empty when it has no box or a corner is behind the eye.
+static func e_quad(rec: Dictionary, px: Callable) -> PackedVector2Array:
+	var out := PackedVector2Array()
 	var box: Dictionary = rec.get("box", {}) if not rec.is_empty() else {}
 	if box.is_empty():
-		return Rect2()
+		return out
 	var c: Vector3 = box["centre"]
 	var h: Vector3 = box["half"]
 	var sd: Vector2 = box["s"]
 	var t: Vector2 = box["t"]
 	var f: Vector2 = Vector2(c.x, c.z) - t * h.z
-	var r := Rect2()
-	var first := true
-	for sx: float in [-1.0, 1.0]:
-		for sy: float in [-1.0, 1.0]:
-			var q: Vector2 = f + sd * (h.x * sx)
-			var p: Vector2 = px.call(Vector3(q.x, c.y + h.y * sy, q.y))
-			if p == Vector2.INF:
-				return Rect2()
-			if first:
-				r = Rect2(p, Vector2.ZERO)
-				first = false
-			else:
-				r = r.expand(p)
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var q: Vector2 = f + sd * (h.x * corner.x)
+		var p: Vector2 = px.call(Vector3(q.x, c.y + h.y * corner.y, q.y))
+		if p == Vector2.INF:
+			return PackedVector2Array()
+		out.append(p)
+	return out
+
+
+## The screen rect round quad `q` (Rect2() for none). Pure.
+static func quad_rect(q: PackedVector2Array) -> Rect2:
+	if q.is_empty():
+		return Rect2()
+	var r := Rect2(q[0], Vector2.ZERO)
+	for p in q:
+		r = r.expand(p)
 	return r
+
+
+## Art lane A (netrun E): the screen rect of placed room `rec`'s opening (quad_rect of e_quad).
+static func e_opening(rec: Dictionary, px: Callable) -> Rect2:
+	return quad_rect(e_quad(rec, px))
+
+
+## Art lane A (netrun E4): the rooms the close view frames: where the run stands and its options, and every room of the layers
+## zr_e_close_layers round the current one (the frontage row's neighbours: the row is the subject). Id order.
+func e_close_ids(s: StreetState) -> Array:
+	var cfg: CityConfig = CityView3D.CONFIG
+	var out: Array = []
+	for id in BStreetStage.counted(s):
+		out.append(id)
+	var cur: int = BStreetStage.cur_layer(s)
+	for li in range(maxi(cur + cfg.zr_e_close_layers.x, 0), mini(cur + cfg.zr_e_close_layers.y, s.layers.size() - 1) + 1):
+		for n in s.layers[li]:
+			if not out.has((n as StreetNodeState).id):
+				out.append((n as StreetNodeState).id)
+	IdSort.sort_ids(out)
+	return out
 
 
 ## Art lane A (B4): the marks of the street on screen (NetrunB4Marks.marks_of on the rooms' rects) and the L1..Ln ticks: per
@@ -434,10 +465,10 @@ static func e_opening(rec: Dictionary, px: Callable) -> Rect2:
 func _b4_marks(s: StreetState) -> Dictionary:
 	var e_opts: Dictionary = {}
 	if e_on():
-		e_opts = {"open": _open, "close": e_close, "walks": _walk_keys(s, BStreetStage.reach(s))}
+		e_opts = {"open": _open, "quad": _quads, "close": e_close, "walks": _walk_keys(s, BStreetStage.reach(s))}
 	var d: Dictionary = NetrunB4Marks.marks_of(CityView3D.CONFIG, s, _rects, hover_room, safe_rect(), e_opts)
 	var ticks: Array[Dictionary] = []
-	if frontage.has("mid") and frontage.has("head"):
+	if frontage.has("mid") and frontage.has("head") and not e_on():  # A-186 (5): no L1..Ln labels on the E street
 		var cfg: CityConfig = CityView3D.CONFIG
 		var mid: Vector2 = frontage["mid"]
 		var head: Vector2 = (frontage["head"] as Vector2).normalized()
@@ -569,6 +600,8 @@ func _sync_rooms3d() -> void:
 		var en: bool = e_on()
 		if rg == BStreetStage.Ring.CUT and not b4 and not en:
 			continue
+		if en and rg == BStreetStage.Ring.CUT and not (rec.get("slot", {}) as Dictionary).is_empty():
+			continue  # E4: a cut-off section room stays shut in the section wall (no hole, nothing in front of the frontage)
 		var kind: String = BStreetRooms.kit_kind(node.type)
 		var col: Color = CityStreetRooms.kit_color(kind, node.is_elite())
 		var ring: Color = RING_COL[rg]
@@ -610,8 +643,8 @@ func _sync_rooms3d() -> void:
 			# art lane A (netrun E): the room lit by its kind, its state in the frame and the light's strength (NetrunELight)
 			lt = NetrunELight.room_light(cfg, rg, id == hover_room, NetrunELight.steps_to(s, id))
 			col = NetrunELight.desaturate(col, float(lt["desat"]))
-			lk = float(lt["k"])
-			energy = cfg.zr_room_energy_lit * lk
+			lk = float(lt["lamp"])  # A-186: a walked room stays open, its lights off
+			energy = cfg.zr_room_energy_lit * float(lt["k"])
 			ring = lt["ring"]
 			open = float(lt["open"])
 		var sign: String = BWords.node_word(node.type) if BStreetRooms.mainframe_sign(node.type, _terr.get(id, &""), home) else ""
@@ -628,6 +661,8 @@ func _sync_rooms3d() -> void:
 			if en:
 				e["lamp_col"] = cfg.zr_room_spill_col.lerp(CityStreetRooms.kit_color(kind, node.is_elite()), cfg.zr_e_lamp_kind_k)
 				e["shutter"] = bool(lt["shutter"])
+				e["spill"] = float(e["spill"]) * cfg.zr_e_spill_k  # A-186: softer lights
+				e["pool"] = float(e["pool"]) * cfg.zr_e_spill_k
 			if not (rec.get("slot", {}) as Dictionary).is_empty():
 				# a section slot room, as the fixture's slots: recessed, warm, its props lit, no glare frame, no street spill (the
 				# section's cut opens it, no face cut of its own); its state reads in its energy

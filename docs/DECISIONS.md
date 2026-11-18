@@ -14245,3 +14245,34 @@ A-184 as clarified: E's cutaway street adapted onto the real game street (look t
 - **Not in ig1** (later slices): link kit v2 (skybridges, lift risers), the HUD bar, hover card and route key (build NE0),
   wet-road reflections (A-185: road material + SSR behind a setting, measured with the profiling path). No dispatch lines
   (A-185).
+
+## Netrun E4 + A-186 (art lane A, branch art/netrun-e, 2026-11-17)
+
+E4 (room scale and framing) with the user's A-186 rulings folded in. All numbers are CityConfig `zr_e_*`.
+- **Framing**: the building row is the subject (`BStreetStage.e_fit`): the frontage rooms fill the width and the frontage
+  foot sits `zr_e_base_y_k` 0.80 down (close `zr_e_close_base_y_k` 0.82), so the road is a strip at the bottom. The overview
+  keeps every other room (a section room) in frame by sliding up, else widening (`zr_e_fit_grow_k` 1.15, at most 8 rounds).
+  The close view frames the frontage rooms of the layers `zr_e_close_layers` (-1..+1) round the current one and fills 0.70 of
+  the width; with `zr_e_close_keep_section` off it does not widen for a section option (that reads on the overview and the
+  street map). Camera angles are unchanged from ig1 (overview yaw 7 / pitch 3 / fov 30; close yaw 24 / pitch 9 / fov 61.9).
+- **Storefronts** (`BStreetRooms.storefront_box`, view side): a frontage route room spans its lot's whole street face less
+  `zr_e_room_side_bu` 0.15 a side, at its storey, 3 x zr_floor_bu tall as before (5.4 BU = three of build's 1.8 BU storeys,
+  already taller than the two asked for). The building's face may be narrower; the kit's walls close the box. No core change.
+- **Section (A-186 1, 2)**: always shown, at grade, no stairs (`zr_e_section_stairs` off), no rails across the view
+  (`zr_e_section_rails` off). Cut-off section rooms stay shut in the wall. Free cells take the rule fill (`NetrunUnderFill`):
+  per lot-long cell and tier a kind from the tier's weights (`zr_e_fill_w_t0` / `_t1`), the left neighbour's and the cell
+  above's kinds weighted up by `zr_e_fill_run_k`, drawn from the run's named stream `netrun_under_fill/<run_id>` via
+  `RngStreams.make_stream` on the city seed, kinds walked in name order. The street grade is build's RC3 curb grade
+  (`section.grade_bu`); nothing in core raises it, so no ask for build.
+- **Position (A-186 3, 5)**: no YOU / JACK IN, no L1..Ln ticks. The current room: a pen circle round its pin and a downward
+  pen arrow over its opening. Walked rooms stay open with their lights off (`NetrunELight` lamp 0, the kit at
+  `zr_e_light_walked_k` 0.2); `zr_e_walked_x` (off) adds a pen X over each. Pins sit on the opening's lower front edge and
+  never outgrow it (`zr_e_pin_open_k`).
+- **Links (A-186 4)**: the wax pen (PencilSet / GreasePencilMark) between the pins in the state inks: a new ink
+  `ROUTE_WALKED` (Palette.CELL_ACID) for the walked line; next PLAN_NETRUN (orange), hovered HOME (pink), ahead NOTE (white,
+  dashed). The 3D walkways are off in E (`zr_e_walkways`).
+- **Outlines (A-186 6)**: the next / hovered frames are the opening's projected quad, not a screen square.
+- **Vault**: a cyan ring and chip (`NetrunStreetInk.TARGET_E` = Palette.NET_CYAN) and a cyan beam; no red.
+- **Atmosphere (A-186 7)**: this slice only softens the rooms' spill and pools (`zr_e_spill_k` 0.6). Rain particles with a
+  UI-masked screen layer, the light height fog with scatter, the car light streaks and the wet-road SSR (A-185) are the next
+  atmosphere slice. Facade rules (windows, AC units, signage) are the world lane's (A-186).

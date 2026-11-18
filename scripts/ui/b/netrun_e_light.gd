@@ -11,7 +11,8 @@ extends RefCounted
 ## The light of a room in ring `ring` (BStreetStage.Ring), `hovered` (the hovered next room), `steps` layers past the current
 ## one (1 = a next room; before the first step, the first layer is 1): {state (NetrunStreetInk.STATE_*), k (the scale of the
 ## room's energy, lamp, spill and pool), desat (the share its colour turns grey), ring (the frame colour; alpha 0 = none),
-## open (1 the wall cut, 0 the wall shown), shutter (bool), pin (bool: the sticker shows), current (bool)}.
+## open (1 the wall cut, 0 the wall shown), shutter (bool), pin (bool: the sticker shows), current (bool), lamp (the scale of
+## its lamp, spill and pool: A-186, a walked room stays open with its lights off)}.
 static func room_light(cfg: CityConfig, ring: int, hovered: bool, steps: int) -> Dictionary:
 	var out: Dictionary = {"state": NetrunStreetInk.STATE_AHEAD, "k": 1.0, "desat": 0.0, "ring": Palette.CLEAR, "open": 1.0,
 		"shutter": false, "pin": true, "current": false}
@@ -26,6 +27,7 @@ static func room_light(cfg: CityConfig, ring: int, hovered: bool, steps: int) ->
 			out["k"] = cfg.zr_e_light_walked_k
 			out["desat"] = cfg.zr_e_walked_desat
 			out["ring"] = Color(NetrunStreetInk.WALKED * cfg.zr_e_ring_walked_k, 1.0)
+			out["lamp"] = 0.0
 		BStreetStage.Ring.NEXT:
 			out["state"] = NetrunStreetInk.STATE_NEXT
 			out["k"] = cfg.zr_e_light_next_k
@@ -45,6 +47,8 @@ static func room_light(cfg: CityConfig, ring: int, hovered: bool, steps: int) ->
 		out["state"] = NetrunStreetInk.STATE_HOVERED
 		out["k"] = cfg.zr_e_light_hover_k
 		out["ring"] = NetrunStreetInk.HOVERED
+	if not out.has("lamp"):
+		out["lamp"] = out["k"]
 	return out
 
 

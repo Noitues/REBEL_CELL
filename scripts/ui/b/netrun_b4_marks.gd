@@ -43,6 +43,8 @@ const NUDGE_DIRS: Array[Vector2] = [Vector2(0, -1), Vector2(0.7, -0.7), Vector2(
 var data: Dictionary = {}
 ## The searchlight's own canvas item: additive, behind the marks.
 var _beam_ci: Control = null
+## Netrun E (A-186): the wax pen (links, the current room's circle and arrow, the walked X).
+var _pen: PencilSet = null
 
 
 func _init() -> void:
@@ -59,6 +61,9 @@ func _init() -> void:
 	_beam_ci.material = mat
 	_beam_ci.draw.connect(_draw_beam)
 	add_child(_beam_ci)
+	_pen = PencilSet.new()
+	_pen.name = "Pen"
+	add_child(_pen)
 
 
 ## Shows marks `d` (marks_of's result plus `ticks`: clear_ticks' result); {} clears.
@@ -66,6 +71,36 @@ func show_marks(d: Dictionary) -> void:
 	data = d
 	queue_redraw()
 	_beam_ci.queue_redraw()
+	_lay_pen()
+
+
+## Netrun E (A-186 3, 4): lays the wax pen for the marks shown: each drawn link a pen stroke in its state's ink (ahead dashed,
+## the what-if), the current room's circle and downward arrow, and with zr_e_walked_x a pen X over each walked room. Off E:
+## nothing (the pass wipes what was laid).
+func _lay_pen() -> void:
+	if _pen == null:
+		return
+	_pen.begin()
+	if bool(data.get("e", false)):
+		var cfg: CityConfig = CityView3D.CONFIG
+		if cfg.zr_e_pen_links:
+			for e: Dictionary in data.get("links", []):
+				var pts: PackedVector2Array = e.get("pts", PackedVector2Array())
+				if pts.size() < 2:
+					continue
+				var st: StringName = e["state"]
+				var ia: int = int(e.get("ia", 0))
+				var ib: int = int(e.get("ib", 0))
+				_pen.stroke("ln_%d_%d" % [ia, ib], [pts] as Array[PackedVector2Array], pen_ink(st), PencilSet.AUTO, 0.0,
+					NetrunStreetInk.is_dashed(st), ia * 131 + ib)
+		if data.has("cur"):
+			_pen.stroke("cur", cur_strokes(cfg, data["cur"], 7), GreasePencilMark.Ink.ROUTE_WALKED)
+		if cfg.zr_e_walked_x:
+			var k := 0
+			for r: Rect2 in data.get("walked", []):
+				_pen.cross("wx_%d" % k, r, GreasePencilMark.Ink.ROUTE_WALKED, cfg.zr_b4_sticker_gap_px, k + 1)
+				k += 1
+	_pen.end()
 
 
 ## The B4 state of room `id` (NetrunStreetInk.STATE_*): walked (the path or where the run stands), hovered (the hovered next
@@ -121,6 +156,7 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 	var reach: Dictionary = BStreetStage.reach(s)
 	var en: bool = not eo.is_empty()
 	var opens: Dictionary = eo.get("open", {})
+	var quads: Dictionary = eo.get("quad", {})
 	var rooms: Array[Dictionary] = []
 	var ids: Array = rects.keys()
 	IdSort.sort_ids(ids)
@@ -141,6 +177,8 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 			continue  # E: a cut-off room is shut (its shutter in the street), no pin
 		rooms.append({"id": int(id), "rect": r, "state": st0, "kind": n.type,
 			"layer": BStreetStage.layer_of(s, int(id)), "vault": int(id) == vault_id})
+		if en and quads.has(id):
+			rooms[rooms.size() - 1]["quad"] = quads[id]
 	var reserved: Dictionary = {}
 	var at: Dictionary = {}
 	var fp_of: Dictionary = {}
@@ -187,7 +225,7 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 				continue  # E: only the ahead links within two steps
 			var a: Vector2 = at[int(id)]
 			var b: Vector2 = at[int(l)]
-			(by[st] as Array).append({"a": a, "b": b, "state": st, "ra": fp_of[int(id)], "rb": fp_of[int(l)],
+			(by[st] as Array).append({"a": a, "b": b, "ia": int(id), "ib": int(l), "state": st, "ra": fp_of[int(id)], "rb": fp_of[int(l)],
 				"pts": _trimmed(curve(cfg, a, b), fp_of[int(id)], fp_of[int(l)])})
 	var links: Array[Dictionary] = []
 	for st in order:
@@ -202,10 +240,50 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 		out["vault_at"] = at[vault_id]
 		out["vault_fp"] = fp_of[vault_id]
 		out["vault_label"] = reserved.get("vault_label", Rect2())
+	if en:
+		# A-186 (3): no words for position: the current room's pen circle and arrow, the walked rooms (an optional pen X)
+		for rm: Dictionary in rooms:
+			if int(rm["id"]) == s.pos:
+				out["cur"] = {"at": rm["at"], "px": float(rm["px"]), "rect": rm["rect"]}
+		var walked: Array = []
+		for id in s.path:
+			if int(id) != s.pos and opens.has(int(id)):
+				walked.append(opens[int(id)])
+		out["walked"] = walked
+		return out
 	if s.pos >= 0 and rects.has(s.pos):
-		out["you"] = opens.get(s.pos, rects[s.pos]) if en else rects[s.pos]
+		out["you"] = rects[s.pos]
 	if not s.path.is_empty() and rects.has(int(s.path[0])) and int(s.path[0]) != s.pos:
-		out["jack_in"] = opens.get(int(s.path[0]), rects[int(s.path[0])]) if en else rects[int(s.path[0])]
+		out["jack_in"] = rects[int(s.path[0])]
+	return out
+
+
+## Netrun E (A-186 4): the pen ink of link / mark state `st`: walked lime, next orange, hovered pink, ahead white. Pure.
+static func pen_ink(st: StringName) -> GreasePencilMark.Ink:
+	match st:
+		NetrunStreetInk.STATE_WALKED:
+			return GreasePencilMark.Ink.ROUTE_WALKED
+		NetrunStreetInk.STATE_NEXT:
+			return GreasePencilMark.Ink.PLAN_NETRUN
+		NetrunStreetInk.STATE_HOVERED:
+			return GreasePencilMark.Ink.HOME
+	return GreasePencilMark.Ink.NOTE
+
+
+## Netrun E (A-186 3): the current room's pen marks (pure): a hand circle round its pin (radii zr_e_cur_ring_k x the pin) and
+## a downward arrow ending just over the opening's top edge, zr_e_cur_arrow_px.x long (head .y): Array of strokes.
+static func cur_strokes(cfg: CityConfig, cur: Dictionary, seed: int) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	if cur.is_empty():
+		return out
+	var c: Vector2 = cur["at"]
+	var rr: float = float(cur["px"]) * cfg.zr_e_cur_ring_k
+	out.append(PencilShapes.hand_circle(c, Vector2(rr, rr), seed))
+	var r: Rect2 = cur["rect"]
+	var tip := Vector2(r.get_center().x, r.position.y - cfg.zr_b4_sticker_gap_px)
+	var shaft := PackedVector2Array([tip - Vector2(0.0, cfg.zr_e_cur_arrow_px.x), tip])
+	for st: PackedVector2Array in PencilShapes.arrow(shaft, cfg.zr_e_cur_arrow_px.y, seed):
+		out.append(st)
 	return out
 
 
@@ -224,24 +302,34 @@ static func pick_numbers(s: StreetState) -> Dictionary:
 
 
 ## Netrun E: the pin size px in opening `r` (state `st`): zr_e_pin_k of its height, clamped to [zr_e_pin_px.x, .y] (`close`:
-## .z), ahead x zr_e_pin_ahead_k. Pure.
+## .z), ahead x zr_e_pin_ahead_k; E4: never more than zr_e_pin_open_k of the opening's height or width (it stays inside the
+## lit opening), never under zr_e_pin_floor_px. Pure.
 static func pin_px(cfg: CityConfig, r: Rect2, st: StringName, close: bool = false) -> float:
 	var px: float = clampf(r.size.y * cfg.zr_e_pin_k, cfg.zr_e_pin_px.x, cfg.zr_e_pin_px.z if close else cfg.zr_e_pin_px.y)
 	if st == NetrunStreetInk.STATE_AHEAD:
 		px *= cfg.zr_e_pin_ahead_k
-	return px
+	px = minf(px, minf(r.size.x, r.size.y) * cfg.zr_e_pin_open_k)
+	return maxf(px, cfg.zr_e_pin_floor_px)
 
 
-## Netrun E: a pin's centre in opening `r` for a pin `px` big: zr_e_pin_inset_k x px in from the top-left corner. Pure.
+## Netrun E4: a pin's centre in opening `r` for a pin `px` big: on its lower front edge, zr_e_pin_inset_k x px in from the
+## bottom-left corner (inside the lit opening, never above the roofline). Pure.
 static func pin_at(cfg: CityConfig, r: Rect2, px: float) -> Vector2:
-	return r.position + Vector2.ONE * px * cfg.zr_e_pin_inset_k
+	return Vector2(r.position.x + px * cfg.zr_e_pin_inset_k, r.end.y - px * cfg.zr_e_pin_inset_k)
 
 
-## Netrun E: a next room's number tag rect in its opening `r`: zr_e_num_px.x square, zr_e_num_inset_px in from the top-right
-## corner. Pure.
+## Netrun E4: a next room's number tag rect in its opening `r`: zr_e_num_px.x square, zr_e_num_inset_px in from the
+## bottom-right corner (no larger than the opening's height). Pure.
 static func num_rect(cfg: CityConfig, r: Rect2) -> Rect2:
-	var sz: float = cfg.zr_e_num_px.x
-	return Rect2(Vector2(r.end.x - sz - cfg.zr_e_num_inset_px, r.position.y + cfg.zr_e_num_inset_px), Vector2(sz, sz))
+	var sz: float = minf(cfg.zr_e_num_px.x, maxf(r.size.y - cfg.zr_e_num_inset_px * 2.0, cfg.zr_e_pin_floor_px))
+	return Rect2(Vector2(r.end.x - sz - cfg.zr_e_num_inset_px, r.end.y - sz - cfg.zr_e_num_inset_px), Vector2(sz, sz))
+
+
+## Netrun E4: the vault chip's size (THE VAULT in the mono face at zr_e_vault_chip_px.y, padded .x). Pure.
+static func vault_chip_size(cfg: CityConfig) -> Vector2:
+	var fs: int = roundi(cfg.zr_e_vault_chip_px.y)
+	var w: float = Palette.mono().get_string_size(TranslationServer.translate(LABEL_VAULT), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	return Vector2(w, float(fs)) + Vector2.ONE * cfg.zr_e_vault_chip_px.x * 2.0
 
 
 ## Netrun E: the pins (pure, deterministic): id -> {at, px, fp} for `rooms` (marks_of's records, `rect` the opening), in
@@ -267,7 +355,7 @@ static func place_pins(cfg: CityConfig, rooms: Array, nums: Dictionary, close: b
 		var r: Rect2 = rm["rect"]
 		var st: StringName = rm["state"]
 		var px: float = pin_px(cfg, r, st, close)
-		var min_px: float = cfg.zr_e_pin_px.x * (cfg.zr_e_pin_ahead_k if st == NetrunStreetInk.STATE_AHEAD else 1.0)
+		var min_px: float = minf(px, cfg.zr_e_pin_px.x * (cfg.zr_e_pin_ahead_k if st == NetrunStreetInk.STATE_AHEAD else 1.0))
 		var ok := false
 		var c := Vector2.ZERO
 		var f := 0.0
@@ -295,13 +383,13 @@ static func place_pins(cfg: CityConfig, rooms: Array, nums: Dictionary, close: b
 			if word != "":
 				var fs: int = roundi(cfg.zr_b4_tag_px.x)
 				var w: float = Palette.mono().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-				var tr_ := Rect2(Vector2(c.x - f, c.y + f + cfg.zr_b4_tag_px.y), Vector2(w, float(fs)))  # under the pin, left-aligned
+				var tr_ := Rect2(Vector2(c.x - f, c.y - f - cfg.zr_b4_tag_px.y - fs), Vector2(w, float(fs)))  # over the pin, inside the room
 				placed.append(tr_)
 				var tags: Array = reserved.get("tags", [])
 				tags.append({"id": int(rm["id"]), "state": st, "word": word, "rect": tr_})
 				reserved["tags"] = tags
 		if bool(rm.get("vault", false)):
-			var lr: Rect2 = vault_label_slot(cfg, c, f, placed)
+			var lr: Rect2 = vault_label_slot(cfg, c, f, placed, Rect2(), vault_chip_size(cfg))
 			placed.append(lr)
 			reserved["vault_label"] = lr
 	return out
@@ -454,8 +542,9 @@ static func sticker_at(cfg: CityConfig, r: Rect2, st: StringName = NetrunStreetI
 ## slot (above, under the beam; then below-left, ...), ring by ring further out, inside `bounds` (when it has an area) and
 ## clear of every rect in `placed` (the stickers and tags placed so far) by zr_b4_sticker_gap_px. It may lie over dashed
 ## links (its dark under-stroke keeps it legible). None free: the first below-left slot.
-static func vault_label_slot(cfg: CityConfig, c: Vector2, f: float, placed: Array[Rect2], bounds: Rect2 = Rect2()) -> Rect2:
-	var sz: Vector2 = label_size(cfg, LABEL_VAULT)
+static func vault_label_slot(cfg: CityConfig, c: Vector2, f: float, placed: Array[Rect2], bounds: Rect2 = Rect2(),
+		size: Vector2 = Vector2.ZERO) -> Rect2:
+	var sz: Vector2 = size if size != Vector2.ZERO else label_size(cfg, LABEL_VAULT)
 	var gap: float = cfg.zr_b4_sticker_gap_px
 	for ring in VAULT_LABEL_RINGS + 1:
 		for d: Vector2 in VAULT_LABEL_DIRS:
@@ -570,6 +659,8 @@ func _draw() -> void:
 			continue
 		var w: float = _stroke_w(cfg, st)
 		var col: Color = NetrunStreetInk.color_of(st)
+		if en and cfg.zr_e_pen_links:
+			continue  # A-186 (4): the wax pen draws it (_lay_pen)
 		if en:
 			# E: a link with no catwalk is a thin cable in its state colour
 			draw_polyline(pts, Color(shadow, cfg.zr_e_cable_a), cfg.zr_e_cable_w_px + cfg.zr_b4_shadow_px, true)
@@ -587,6 +678,13 @@ func _draw() -> void:
 		var r: Rect2 = rm["rect"]
 		if st == NetrunStreetInk.STATE_NEXT or st == NetrunStreetInk.STATE_HOVERED:
 			var w: float = cfg.zr_b4_ring_w_px.x * 0.75
+			if rm.has("quad"):
+				# A-186 (6): the outline is the opening as the camera sees it
+				var q: PackedVector2Array = (rm["quad"] as PackedVector2Array).duplicate()
+				q.append(q[0])
+				draw_polyline(q, shadow, w + cfg.zr_b4_shadow_px, true)
+				draw_polyline(q, NetrunStreetInk.color_of(st), w, true)
+				continue
 			draw_rect(r, shadow, false, w + cfg.zr_b4_shadow_px)
 			draw_rect(r, NetrunStreetInk.color_of(st), false, w)
 	for rm: Dictionary in data.get("rooms", []):
@@ -618,8 +716,19 @@ func _draw() -> void:
 		var vw: float = cfg.zr_b4_vault_ring_w_px
 		var rr: float = float(data["vault_fp"]) - vw * 0.5
 		draw_arc(vc, rr, VAULT_START, VAULT_START + TAU + VAULT_OVERSHOOT, RING_SEGS, shadow, vw + cfg.zr_b4_shadow_px, true)
-		draw_arc(vc, rr, VAULT_START, VAULT_START + TAU + VAULT_OVERSHOOT, RING_SEGS, NetrunStreetInk.LABEL_TARGET, vw, true)
-		if data.has("vault_label"):
+		draw_arc(vc, rr, VAULT_START, VAULT_START + TAU + VAULT_OVERSHOOT, RING_SEGS,
+			NetrunStreetInk.TARGET_E if en else NetrunStreetInk.LABEL_TARGET, vw, true)
+		if data.has("vault_label") and en:
+			# E4 (alt_E3): the cyan chip, not the red pencil
+			var cr: Rect2 = data["vault_label"]
+			var cfs: int = roundi(cfg.zr_e_vault_chip_px.y)
+			var mf: Font = Palette.mono()
+			draw_rect(cr.grow(cfg.zr_b4_shadow_px * 0.5), shadow)
+			draw_rect(cr, NetrunStreetInk.CUT_FILL)
+			draw_rect(cr, NetrunStreetInk.TARGET_E, false, cfg.zr_e_vault_chip_px.z)
+			draw_string(mf, Vector2(cr.position.x + cfg.zr_e_vault_chip_px.x, cr.end.y - cfg.zr_e_vault_chip_px.x - mf.get_descent(cfs)),
+				tr(LABEL_VAULT), HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, NetrunStreetInk.TARGET_E)
+		elif data.has("vault_label"):
 			var lr: Rect2 = data["vault_label"]
 			_label(pen, lp, tr(LABEL_VAULT), Vector2(lr.get_center().x, lr.end.y - pen.get_descent(lp)), NetrunStreetInk.LABEL_TARGET,
 				roundi(cfg.zr_b4_vault_label_stroke_px))
@@ -693,7 +802,8 @@ func _beam(cfg: CityConfig, bm: Dictionary) -> void:
 	var n: Vector2 = Vector2(-d.y, d.x).normalized()
 	var w0: float = cfg.zr_b4_beam_w_px.x * 0.5
 	var w1: float = cfg.zr_b4_beam_w_px.y * 0.5
-	var col: Color = cfg.zr_beam_colors[clampi(cfg.zr_b4_beam_col, 0, cfg.zr_beam_colors.size() - 1)]
+	var bc: int = cfg.zr_e_beam_col if bool(data.get("e", false)) else cfg.zr_b4_beam_col
+	var col: Color = cfg.zr_beam_colors[clampi(bc, 0, cfg.zr_beam_colors.size() - 1)]
 	var hot := Color(col, cfg.zr_b4_beam_alpha)
 	var off := Color(col, 0.0)
 	# the flanks: transparent at the edge, the core colour at the centre line, gone at the far end

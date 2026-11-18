@@ -2648,7 +2648,7 @@ func tier_for(city_quality: int) -> int:
 ## Netrun E (A-184: E's cutaway street adapted onto the real game street; look targets alts/netrun_E/alt_E3_overview and
 ## alt_E3_close). On (with build's straight street run): the side-on overview camera (BStreetStage.e_cam: zr_e_yaw_deg off
 ## square-on toward the run's heading, zr_e_pitch_deg down, zr_e_fov_h_deg, every room fitted inside the safe rect at
-## zr_e_fill_k of its width, the rooms' band centred zr_e_band_y_k down the view); the close camera ([Z], the "dollhouse")
+## zr_e_fill_k of its width, the frontage foot zr_e_base_y_k down the view: E4 below); the close camera ([Z], the "dollhouse")
 ## the same rule at zr_e_close_* centred on the current room with its options in frame; the rooms lit by state
 ## (NetrunELight); the stickers pinned in the rooms (NetrunB4Marks pins). Off: the B4 camera and marks.
 @export var zr_e_on: bool = true
@@ -2657,15 +2657,13 @@ func tier_for(city_quality: int) -> int:
 ## About 65 mm (36 mm film back): a long lens keeps the section rooms and the frontage rooms near one scale.
 @export var zr_e_fov_h_deg: float = 30.0
 @export var zr_e_fill_k: float = 0.94
-@export var zr_e_band_y_k: float = 0.56
 ## The close camera: yaw, pitch, 30 mm, the share of the safe width the current room and its options fill.
 @export var zr_e_close_yaw_deg: float = 24.0
 @export var zr_e_close_pitch_deg: float = 9.0
 @export var zr_e_close_fov_h_deg: float = 61.93
-@export var zr_e_close_fill_k: float = 0.9
-@export var zr_e_close_band_y_k: float = 0.52
+@export var zr_e_close_fill_k: float = 0.7
 ## The camera fit: rounds of fitting the frame width and the slide, and the first frame width (BU) at the aim.
-@export var zr_e_fit_iters: int = 6
+@export var zr_e_fit_iters: int = 10
 @export var zr_e_frame_w_bu: float = 120.0
 ## Room light by state (NetrunELight.room_light; alts/netrun_E ALTS.md "States"): the lamp, energy and spill scale of the
 ## current / next room, the hovered, the walked (and its desaturation), the rooms ahead within zr_e_ahead_steps steps and
@@ -2673,7 +2671,7 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_light_cur_k: float = 1.0
 @export var zr_e_light_next_k: float = 1.0
 @export var zr_e_light_hover_k: float = 1.12
-@export var zr_e_light_walked_k: float = 0.62
+@export var zr_e_light_walked_k: float = 0.2
 @export var zr_e_walked_desat: float = 0.5
 @export var zr_e_light_ahead_near_k: float = 0.64
 @export var zr_e_light_ahead_far_k: float = 0.46
@@ -2699,7 +2697,7 @@ func tier_for(city_quality: int) -> int:
 ## The links: the 3D walkways along the frontage (BStreetRooms.walk_path) in the state colours; the rooms ahead within
 ## zr_e_ahead_steps lit at zr_e_link_ahead_k.x, beyond at .y, cut off unlit. A link with no walkway (between plate levels) is a
 ## thin 2D cable in its state colour at zr_e_cable_a (the dashed air curves are gone).
-@export var zr_e_walkways: bool = true
+@export var zr_e_walkways: bool = false
 @export var zr_e_link_ahead_k: Vector2 = Vector2(0.55, 0.26)
 @export var zr_e_cable_a: float = 0.55
 @export var zr_e_cable_w_px: float = 2.0
@@ -2711,8 +2709,76 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_pin_k: float = 0.42
 @export var zr_e_pin_px: Vector3 = Vector3(26.0, 42.0, 56.0)
 @export var zr_e_pin_ahead_k: float = 0.8
-@export var zr_e_pin_inset_k: float = 0.35
+@export var zr_e_pin_inset_k: float = 0.55
 @export var zr_e_pin_shrink_k: float = 0.85
 @export var zr_e_num_px: Vector2 = Vector2(30.0, 22.0)
 @export var zr_e_num_inset_px: float = 4.0
 @export var zr_e_tags_close_only: bool = true
+## Netrun E4 (room scale and framing): the building row is the subject. The fit fills the width with the frontage rooms
+## (zr_e_fill_k / zr_e_close_fill_k) and puts the frontage's foot (the frontage line at grade) zr_e_base_y_k (close:
+## zr_e_close_base_y_k) down the view, so the road is a strip at the bottom; the other fitted rooms (a section room among
+## the options) are then kept in frame by sliding up, else by widening zr_e_fit_grow_k a round, at most zr_e_fit_grow_max
+## rounds.
+@export var zr_e_base_y_k: float = 0.8
+@export var zr_e_close_base_y_k: float = 0.82
+@export var zr_e_fit_grow_k: float = 1.15
+@export var zr_e_fit_grow_max: int = 8
+## The section in front of the frontage: drawn only while a live (not cut-off) section room is shown
+## (zr_e_section_live_only); its rails and the gallery rail along it off unless zr_e_section_rails.
+@export var zr_e_section_live_only: bool = false
+@export var zr_e_section_rails: bool = false
+## The pins sit on the opening's lower front edge (zr_e_pin_inset_k in from its bottom-left corner) and never outgrow it:
+## at most zr_e_pin_open_k of its height and width, at least zr_e_pin_floor_px. The number tags sit at its bottom-right.
+@export var zr_e_pin_open_k: float = 0.9
+@export var zr_e_pin_floor_px: float = 14.0
+## The vault (alt_E3): a cyan ring round its pin, a cyan chip beside it (THE VAULT in the mono face at zr_e_vault_chip_px.y,
+## padded zr_e_vault_chip_px.x, a zr_e_vault_chip_px.z px edge) and the beam in zr_beam_colors[zr_e_beam_col] (cyan).
+@export var zr_e_vault_chip_px: Vector3 = Vector3(6.0, 18.0, 2.0)
+@export var zr_e_beam_col: int = 0
+## Netrun E4: each frontage route room is a full storefront: its lot's whole street face less zr_e_room_side_bu a side
+## (BStreetRooms.storefront_box; the building's own face may be narrower: the kit's walls close it), at its storey, as tall
+## as before (zr_room_floors x zr_floor_bu). The close view widens at most zr_e_close_grow_max rounds to keep a section option
+## in frame (the frontage row stays the subject; past that the option is left to the overview and the street map).
+@export var zr_e_storefront: bool = true
+@export var zr_e_room_side_bu: float = 0.15
+@export var zr_e_close_grow_max: int = 3
+## Netrun E4: the close view keeps a section option in frame (true) or frames the frontage row alone (false: the coordinator's
+## "the building row is the subject"; a section option then reads on the overview and the street map).
+@export var zr_e_close_keep_section: bool = false
+
+# ---------------------------------------------------------------- art lane A: netrun E, user rulings A-186
+
+## A-186 (3): walked rooms stay open with their lights off (zr_e_light_walked_k the kit's own glow only, no lamp, spill or
+## pool); the crew's pen line shows the path; zr_e_walked_x: a pen X over each walked room. The current room: a pen circle
+## (radii zr_e_cur_ring_k x its pin) and a downward pen arrow zr_e_cur_arrow_px long (head .y) above its opening. No words
+## for position (no YOU / JACK IN) and (5) no L1..Ln labels.
+@export var zr_e_walked_x: bool = false
+@export var zr_e_cur_ring_k: float = 0.85
+@export var zr_e_cur_arrow_px: Vector2 = Vector2(44.0, 12.0)
+## A-186 (4): the links are the wax pen (PencilSet) between the pins, in the state inks; ahead dashed (the what-if).
+@export var zr_e_pen_links: bool = true
+## A-186 (1): the section is the cut you peer into, at grade: no stairs down to the lower tier (zr_e_section_stairs).
+@export var zr_e_section_stairs: bool = false
+## A-186 (2): where the section holds no room, a rule fill (NetrunUnderFill): per lot-long cell and tier a kind drawn from the
+## tier's weights (zr_e_fill_w_t0 under the road, zr_e_fill_w_t1 the lower tier: corridor, pipes, cables, tunnel, strata),
+## a neighbour's kind weighted up by zr_e_fill_run_k (runs carry on), from the run's own stream (RngStreams.make_stream).
+## Its colours and sizes: zr_e_fill_* below.
+@export var zr_e_fill_on: bool = true
+@export var zr_e_fill_w_t0: Dictionary = {"cables": 2.0, "corridor": 3.0, "pipes": 3.0, "strata": 1.0, "tunnel": 1.0}
+@export var zr_e_fill_w_t1: Dictionary = {"cables": 1.0, "corridor": 1.0, "pipes": 3.0, "strata": 3.0, "tunnel": 3.0}
+@export var zr_e_fill_run_k: float = 2.5
+@export var zr_e_fill_proud_bu: float = 0.04
+@export var zr_e_fill_pipe: Color = Color(0.2, 0.22, 0.26)
+@export var zr_e_fill_pipe_hi: Color = Color(0.36, 0.4, 0.46)
+@export var zr_e_fill_cable_cols: Array[Color] = [Color(0.85, 0.32, 0.18), Color(0.2, 0.6, 0.85), Color(0.75, 0.7, 0.2),
+	Color(0.3, 0.3, 0.34)]
+@export var zr_e_fill_corridor: Color = Color(0.13, 0.14, 0.17)
+@export var zr_e_fill_corridor_lamp: Color = Color(0.95, 0.78, 0.5)
+@export var zr_e_fill_tunnel: Color = Color(0.03, 0.03, 0.045)
+@export var zr_e_fill_tunnel_lamp: Color = Color(0.55, 0.85, 0.95)
+@export var zr_e_fill_strata: Array[Color] = [Color(0.16, 0.12, 0.1), Color(0.21, 0.16, 0.12), Color(0.12, 0.11, 0.11)]
+## The close view frames the frontage row of the layers zr_e_close_layers.x .. .y round the current one (the subject: their
+## frontage rooms).
+@export var zr_e_close_layers: Vector2i = Vector2i(-1, 1)
+## A-186 (7, the part in this slice): softer lights: the rooms' spill and glow pools scaled by zr_e_spill_k.
+@export var zr_e_spill_k: float = 0.6

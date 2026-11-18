@@ -37,6 +37,8 @@ const STROKE_SHADOW := Palette.PENCIL_SHADOW
 ## Neutral pencil labels on the street (YOU, JACK IN, THE VAULT) and the L1..Ln road ticks.
 const LABEL_WALKED := Palette.CELL_ACID
 const LABEL_TARGET := Palette.PENCIL_THREAT
+## Netrun E (alt_E3, red reserved): the final target's ring, chip and beam on the street, the net cyan.
+const TARGET_E := Palette.NET_CYAN
 const ROAD_TICK := Palette.NET_CYAN
 ## Whether a state's stroke is dashed (the non-colour pair of AHEAD).
 const DASHED := {STATE_AHEAD: true}

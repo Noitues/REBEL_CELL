@@ -81,6 +81,32 @@ static func storey_box(cfg: CityConfig, rec: Dictionary, ground_y: float, prisms
 	return with_box(cfg, r, ground_y, foot, y)
 
 
+## Art lane A (netrun E4: rooms as full storefronts): storey_box's record with its box widened to the whole street face of
+## the room's frontage lot (`rec.lot`) less zr_e_room_side_bu a side, its front on that lot face, same storey, height and
+## depth. The building's own face may be narrower (a setback tower): the box then stands proud of it and the kit's walls close
+## it. Pure.
+static func storefront_box(cfg: CityConfig, rec: Dictionary, ground_y: float, prisms: Array[Dictionary], storey: int) -> Dictionary:
+	var r: Dictionary = storey_box(cfg, rec, ground_y, prisms, storey)
+	var b: Dictionary = r.get("box", {}) if not r.is_empty() else {}
+	if b.is_empty():
+		return r
+	var lot: Vector2i = rec.get("lot", Vector2i.ZERO)
+	var street_w: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(rec.get("street", lot)) + Vector2(0.5, 0.5))
+	var face: Array = front_edge(cell_poly(cfg, Rect2i(lot, Vector2i.ONE)), Vector2(street_w.x, street_w.z))
+	var fa: Vector2 = face[0]
+	var fb: Vector2 = face[1]
+	var s: Vector2 = (fb - fa).normalized()
+	var t: Vector2 = -(face[2] as Vector2)
+	var h: Vector3 = b["half"]
+	var hx: float = maxf(fa.distance_to(fb) * 0.5 - cfg.zr_e_room_side_bu, h.x)
+	var mid: Vector2 = (fa + fb) * 0.5
+	var c: Vector2 = mid + t * (cfg.zr_room_inset_bu + h.z)
+	var out: Dictionary = r.duplicate()
+	out["box"] = {"centre": Vector3(c.x, (b["centre"] as Vector3).y, c.y), "half": Vector3(hx, h.y, h.z), "s": s, "t": t, "door": mid,
+		"base": b["base"], "top": b["top"], "underground": false}
+	return out
+
+
 ## Record `rec` with its box (`room_box`) under "box" (a copy; the rules' record is never changed).
 static func with_box(cfg: CityConfig, rec: Dictionary, ground_y: float, foot: PackedVector2Array = PackedVector2Array(),
 		base_y: float = INF) -> Dictionary:
