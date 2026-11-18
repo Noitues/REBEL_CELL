@@ -2082,3 +2082,11 @@ Relayed by build.
    it (fight A4 and all look text say HUB).
 2. **CORE** stays the raid's pool, with its own glyph: not the heart, which is HQ integrity.
 3. **HQ repairs:** the HQ screen keeps both, REPAIR x3 (22 cr) and REPAIR x1 (8 cr).
+
+### A-183 · 2026-11-17 · Designer answers for end screen B7 · LOG
+Relayed by build. B7 + PORT_NOTE (D:/rc_tmp/critic/alts/end2/) is the port target after SC8a. Blind judge: WIN 8.4,
+LOSE 8.4, all data reconciles; last step needs the cohesion control panel (PORT_NOTE section 10).
+1. **CAPTURED** stays: alive and stationed at HQ when it fell.
+2. **HUD crew stat** reads "CREW 3/4" on every screen, no "alive" suffix. The end sheet carries its own living-crew
+   field ("3 CREW ALIVE").
+3. **END_STAMP_SOLACE** #167848 is approved; build logs it in DECISIONS with the port.
