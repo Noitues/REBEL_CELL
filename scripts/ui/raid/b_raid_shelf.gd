@@ -10,23 +10,26 @@ extends PanelContainer
 
 const NODE_NAME := "Shelf"
 ## The shelf at the 1920 reference (px): height, header strip, margin to the screen, the NOT PLACED section, a tile and its pitch.
-const HEIGHT := 172.0
-const HEADER_H := 40.0
+const HEIGHT := 190.0
+const HEADER_H := 44.0
 const MARGIN := 14.0
-const NOT_PLACED_W := 380.0
-const TILE := Vector2(88, 56)
-const PITCH := 122.0
+const NOT_PLACED_W := 430.0
+const TILE := Vector2(104, 60)
+const PITCH := 138.0
 const SIDE_PAD := 40.0
 const MIN_RESUPPLY_W := 860.0
 const MAX_W := 1578.0
 const DIE_EDGE := 8.0
 const ICON_PX := 40.0
-const NAME_PX := 17
-const COST_PX := 19
+const NAME_PX := 20
+const COST_PX := 22
 const CREDITS_PX := 26
-const HEADER_PX := 24
+const HEADER_PX := 26
+## SC5h: the header notes (ITEMS n, before round 1) and the line under a tray tile (WEAPON . OWNER), readable at 1080p.
+const CAPTION_PX := 20
+const UNDER_PX := 21
 ## The IN HAND cut-out's word (px at the 1920 reference), larger than the tile captions so it reads at 1080p (SC5f).
-const IN_HAND_PX := 19
+const IN_HAND_PX := 22
 const DIVIDER_W := 3.0
 const SHORT_MAX := 9
 const GENERIC_LAST: Array[String] = ["RIG", "RIFLE", "GUN", "CANNON"]
@@ -129,7 +132,7 @@ func _header(s: BRaidState, items: int, edge: Color, resup: bool) -> Control:
 	var np := _lbl(tr("NOT PLACED"), Palette.display(), HEADER_PX, Palette.PAPER)
 	np.name = "NotPlacedWord"
 	left.add_child(np)
-	left.add_child(_lbl(tr("ITEMS %d") % items, Palette.mono(), 15, Palette.TEXT_LO))
+	left.add_child(_lbl(tr("ITEMS %d") % items, Palette.mono(), CAPTION_PX, Palette.TEXT_MID))
 	var rule: int = s.lv.armory_rule
 	var word: String = tr("SHOP") if rule == 0 else (tr("RESUPPLY") if resup else tr("FIELD SUPPLY"))
 	var sw := _lbl(word, Palette.display(), HEADER_PX, edge)
@@ -137,7 +140,7 @@ func _header(s: BRaidState, items: int, edge: Color, resup: bool) -> Control:
 	row.add_child(sw)
 	if rule != 0:
 		var note: String = tr("round %d . no reroll") % int(s.d["round"]) if resup else tr("before round 1")
-		row.add_child(_lbl(note, Palette.pencil(), 15, Palette.PAPER))
+		row.add_child(_lbl(note, Palette.pencil(), CAPTION_PX, Palette.PAPER))
 	var fill := Control.new()
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(fill)
@@ -238,7 +241,7 @@ func _piece_col(pc: Dictionary, cs_of: Dictionary) -> Control:
 	b.pressed.connect(func() -> void: view.hold("" if view.held == pid else pid))
 	view.buttons["hold:" + pid] = b
 	var under: String = owner_cs if held else (("%s . %s" % [short_name(full), owner_cs]) if owner_cs != "" else short_name(full))
-	return _col(b, under, Palette.pencil(), 17, Palette.INK, "", Palette.INK)
+	return _col(b, under, Palette.pencil(), UNDER_PX, Palette.INK, "", Palette.INK)
 
 
 ## One column: the tile over a name line and an optional cost / sub line.

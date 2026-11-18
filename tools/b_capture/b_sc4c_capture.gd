@@ -117,7 +117,14 @@ func _run() -> void:
 	_talents()
 	await _shot("b_field_supply")
 	_hold_some()
+	# SC5h: the pointer stands on the hovered slot, so the held sticker shows where it hangs from it
+	var hv: BRaidView = _view()
+	if hv.board != null and hv.board.hover >= 0 and hv.board.hover < hv.board.centers.size():
+		hv.pointer_seam = hv.board.position + hv.board.centers[hv.board.hover]
+	await _frames(3)
+	hv._follow_held()
 	await _shot("b_held")
+	hv.pointer_seam = Vector2(INF, INF)
 	_view().hold("")
 	await _open(LOST_FILE, 2133)
 	await _shot("d_site_falls")

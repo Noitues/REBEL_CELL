@@ -70,6 +70,9 @@ var jacking: bool = false
 ## The screens a street room opens (the street stays under them).
 ## Art lane B: the most frames the jack-in waits under its frozen frame for the street's city to be drawn.
 const JACK_WAIT_FRAMES := 900
+## SC5h: the body starts under the host bar; the raid screens run full-bleed under it (the city fills the empty band; the bar's buttons float over).
+const BODY_TOP := 34.0
+const RAID_SCREENS: Array[String] = [BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_RAID, BCampaignState.SCREEN_AFTER]
 const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState.SCREEN_REWARD, BCampaignState.SCREEN_SAFE,
 	BCampaignState.SCREEN_EVENT]
 
@@ -84,7 +87,7 @@ func _ready() -> void:
 	_body = Control.new()
 	_body.name = "Body"
 	_body.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_body.offset_top = 34
+	_body.offset_top = BODY_TOP
 	add_child(_body)
 	# art lane B: the bits between the netrun room and its screens (T3 / T4) over the body, and the jack's map side (T1 / T5)
 	fx = BRoomFx.new()
@@ -294,6 +297,7 @@ func refresh() -> void:
 	else:
 		_status.text = tr("HEAT %d / %d   HQ %d / %d   CREDITS %d") % [c.heat, gs.K.lv("heatMax"), c.hq_hp, c.hq_max, c.credits]
 	_status.text += status_unbanked(c)
+	_body.offset_top = 0.0 if c.screen in RAID_SCREENS else BODY_TOP
 	_status.self_modulate.a = 0.0 if (c.screen == BCampaignState.SCREEN_NETRUN and c.street != null) else 1.0
 	if mounts.has(c.screen):
 		_drop_street_bg()

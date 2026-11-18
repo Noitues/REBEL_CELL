@@ -8,19 +8,19 @@ extends Control
 
 const NODE_NAME := "Roster"
 ## The polaroid at the 1920 reference (px): card, photo window, side margin, chip height, badge, weapon sticker.
-const CARD := Vector2(104, 128)
-const PHOTO := Vector2(90, 86)
+const CARD := Vector2(122, 150)
+const PHOTO := Vector2(106, 100)
 const MARGIN := 7.0
-const CHIP_H := 18.0
-const BADGE := 26.0
-const TAG := Vector2(60, 26)
-const TAG_STEP := 10.0
+const CHIP_H := 24.0
+const BADGE := 32.0
+const TAG := Vector2(72, 32)
+const TAG_STEP := 12.0
 const TILT_DEG := 2.5
-const PITCH := 116.0
-const LEFT := 82.0
-const CENTER_Y := 222.0
-const NAME_PX := 17
-const CHIP_PX := 17
+const PITCH := 136.0
+const LEFT := 92.0
+const CENTER_Y := 244.0
+const NAME_PX := 23
+const CHIP_PX := 22
 const MAX_TAGS := 2
 const CREAM := Palette.PAPER
 const OFF_GREY := 0.1

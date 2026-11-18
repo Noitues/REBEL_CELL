@@ -220,10 +220,12 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 + %d talents any class can learn,+ %d talents any class can learn
 +%d %s,+%d %s
 +%d >,+%d >
++%d HP barricade at a claimed site,+%d HP barricade at a claimed site
 +%d RAM,+%d RAM
 +%d RUN HEALTH,+%d RUN HEALTH
 "+%d Schematics banked, assets banked","+%d Schematics banked, assets banked"
 +%d UNBANKED,+%d UNBANKED
++%d XP toward the next level,+%d XP toward the next level
 +%d cr,+%d cr
 +%d cr   fast win,+%d cr   fast win
 +%d cr each patch,+%d cr each patch
@@ -3503,6 +3505,7 @@ Raids open in the next build.,Raids open in the next build.
 Raids won / lost,Raids won / lost
 Rank,Rank
 "Rank: runs survived. It brings a pick (a socket, a refit or a guard) and higher netrun tiers.","Rank: runs survived. It brings a pick (a socket, a refit or a guard) and higher netrun tiers."
+Rare weapon: %s,Rare weapon: %s
 Recall %s,Recall %s
 "Reduce effects (no scanlines, flicker, chromatic or distortion)","Reduce effects (no scanlines, flicker, chromatic or distortion)"
 Reduce motion (no camera moves or parallax; pages cross-fade),Reduce motion (no camera moves or parallax; pages cross-fade)

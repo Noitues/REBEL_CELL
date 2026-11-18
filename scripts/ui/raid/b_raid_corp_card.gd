@@ -8,16 +8,20 @@ extends Control
 
 const NODE_NAME := "CorpCard"
 ## The card and its tab at the 1920 reference (px): paper, tab height, tilt and the row heights inside the paper.
-const PAPER_SIZE := Vector2(290, 136)
+const PAPER_SIZE := Vector2(340, 150)
 const TAB_SIZE := Vector2(72, 28)
 const TILT_DEG := 2.0
 const PAD := 14.0
 const SEAL_R := 17.0
 const HEAD_PX := 24
 const ROUND_PX := 26
-const UNIT_PX := 30
+const UNIT_PX := 34
 const STAMP_PX := 15
-const ICON_R := 15.0
+const ICON_R := 19.0
+## SC5h: the step from one unit icon to its count: the icon's dashed ring is wider than its radius, so the count never touches it.
+const UNIT_STEP := 3.1
+## SC5h: the room after a count before the next icon's ring (the ring reaches 0.3 radius left of its icon).
+const UNIT_GAP := 18.0
 
 var look: RaidLook = RaidLook.shared()
 ## The raid's corp id as the look's icon sets name it ("" = the look's default).
@@ -88,15 +92,15 @@ func _draw() -> void:
 	var x: float = q.position.x + pad
 	var fm: Font = Palette.display()
 	var r: float = ICON_R * u
-	var gap: float = 8.0 * u
+	var gap: float = UNIT_GAP * u
 	var avail: float = q.size.x - pad * 2.0
 	var need: float = 0.0
 	for e in units:
-		need += r * 2.4 + fm.get_string_size("x%d" % int(e["n"]), HORIZONTAL_ALIGNMENT_LEFT, -1, upx).x + gap
+		need += r * UNIT_STEP + fm.get_string_size("x%d" % int(e["n"]), HORIZONTAL_ALIGNMENT_LEFT, -1, upx).x + gap
 	var shrink: float = minf(1.0, avail / maxf(1.0, need))
 	for e in units:
 		RaidVehicle.draw(self, Vector2(x + r, uy - upx * 0.35), r * shrink, RaidLookMarks.unit_type(look, String(e["k"])), StringName(_corp_id()))
-		x += r * 2.4 * shrink
+		x += r * UNIT_STEP * shrink
 		x += _text(fm, Vector2(x, uy), "x%d" % int(e["n"]), maxi(10, roundi(upx * shrink)), look.paper_ink) + gap * shrink
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_tab(paper)
