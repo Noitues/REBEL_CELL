@@ -222,12 +222,20 @@ const PATH := "res://content/config/raid_look.tres"
 ## RS1b pass 9 (judge raid_ig12): the drag card rides the pointer this many px over it; the n/N counter sits on the
 ## hovered cell, this many cell sizes below its centre.
 @export var ghost_card_cursor_gap: float = 18.0
+## RS1b pass 10 (judge raid_ig13): the card's see-through silhouette on the hovered cell (fill alpha; its edge and glyph
+## a little stronger).
+@export var ghost_silhouette_alpha: float = 0.2
 @export var counter_cell_drop: float = 0.0
 @export var held_dim_alpha: float = 0.32
 ## RS1b pass 9 (judge raid_ig12): a placed device's token is this share of its cell across.
 @export var device_token_k: float = 0.78
 ## RS1b pass 9 (judge raid_ig12, HQ stop): the cleared plaza under the HQ board's cells: on, its ink and alpha, how
 ## many cells it reaches past the cells' hull, its drop shadow alpha and its kerb line's alpha.
+## RS1b pass 10 (judge raid_ig13): the dark ellipse under the board's cells in the plan step (its alpha at the middle,
+## its size as a multiple of the cells' bounds, its soft bands).
+@export var ring_darken_alpha: float = 0.42
+@export var ring_darken_k: float = 1.45
+@export var ring_darken_steps: int = 5
 @export var plaza_on: bool = true
 @export var plaza_ink: Color = Palette.NIGHT_SKY
 @export var plaza_alpha: float = 0.7
@@ -380,6 +388,9 @@ const PATH := "res://content/config/raid_look.tres"
 ## (px); hero_ring_pad_px keeps it off the cells.
 @export var pencil_ring_cur_w_k: float = 0.45
 @export var pencil_ring_cur_halo_px: float = 1.5
+## RS1b pass 10 (judge raid_ig13: the ring passes in front of the blocks): its far half's wax is this share of the near
+## half's (1 = one even ring).
+@export var ring_back_w_k: float = 0.5
 ## Critic r4 (judge raid_ig3: "not a hand-drawn scribble"): one confident loop (turns) with a short tail (share of the
 ## radius past the line).
 @export var pencil_ring_turns: float = 1.06
@@ -395,8 +406,10 @@ const PATH := "res://content/config/raid_look.tres"
 ## Critic r4 (B5's lane intel on the map): the plan step's lane chips at the target board's lane entries: type px, unit
 ## icon radius, padding, gap between parts, the chip's distance out from the entry, its fill, edge, letter and count inks.
 ## RS1b pass 6 (raid_ig9: "pin counts at least 18 px"): 16 -> 18, icon 8 -> 9.
-@export var lane_chip_px: int = 18
-@export var lane_chip_icon_r: float = 9.0
+## RS1b pass 10 (judge raid_ig13: "raise the A/B xN spawn labels to at least 18 px"): 18 -> 22 (the layer draws them
+## a little under their nominal size), icon 9 -> 11.
+@export var lane_chip_px: int = 22
+@export var lane_chip_icon_r: float = 11.0
 ## RS1b pass 6 (raid_ig9: "A/B pins clipped by the ring"): on a compact plan a lane chip sits just outside the stop
 ## fought's ring, toward its entry or turned round the ring in steps of this many degrees to a clear spot; it is moved
 ## out in steps of `lane_chip_ring_step_px` (at most `lane_chip_ring_steps`) until it clears the ring.

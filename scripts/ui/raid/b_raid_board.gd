@@ -103,6 +103,9 @@ func _draw() -> void:
 	var font: Font = get_theme_default_font()
 	var px: float = _cell_px()
 	var fs: int = UiTheme.font_px(UiTheme.CAPTION)
+	# RS1b pass 10 (judge raid_ig13: "darken the city under the stop ring so the cells pop")
+	if look_on and model.planning() and frame.is_empty() and look.ring_darken_alpha > 0.0:
+		_darken_under_board()
 	# Faint cell grid, the street cells a little stronger.
 	for cl in g.cells:
 		var poly: PackedVector2Array = polys[cl.id]
@@ -129,6 +132,9 @@ func _draw() -> void:
 	if g.hq >= 0 and g.hq < centers.size():
 		var hc: Vector2 = centers[g.hq]
 		draw_circle(hc, px * 0.42, Color(Palette.CELL_PINK, 0.85))
+		# RS1b pass 10 (judge raid_ig13: "label the pink blob"): it is the site's core, where the corp's units go
+		if look_on:
+			_badge(font, hc + Vector2(0, px * 0.42 + fs * 0.9), tr("CORE"), fs, Palette.CELL_PINK)
 		# RS1b pass 6 (judge raid_ig9: "CORE readout duplicated"): the count goes while the view's CORE chip shows it
 		if not core_count_shown_elsewhere():
 			_text(font, hc, "%d/%d" % [int(s.d["core"]), s.lv.core], fs, Palette.INK)
@@ -292,6 +298,25 @@ func cell_state(c: int) -> String:
 	if c == hover:
 		return CELL_HOVER
 	return CELL_VALID
+
+
+## RS1b pass 10: a soft dark ellipse round the board's cells (their bounds grown by RaidLook ring_darken_k), in
+## ring_darken_steps bands up to ring_darken_alpha at the middle, so the city under the stop ring sits back.
+func _darken_under_board() -> void:
+	var bb := Rect2(centers[0], Vector2.ZERO)
+	for p in polys:
+		for q in p:
+			bb = bb.expand(q)
+	var c: Vector2 = bb.get_center()
+	var half: Vector2 = bb.size * 0.5 * look.ring_darken_k
+	var n: int = maxi(1, look.ring_darken_steps)
+	for i in n:
+		var k: float = 1.0 - float(i) / float(n)
+		var pts := PackedVector2Array()
+		for j in 64:
+			var t: float = TAU * float(j) / 64.0
+			pts.append(c + Vector2(cos(t) * half.x, sin(t) * half.y) * k)
+		draw_colored_polygon(pts, Color(Palette.NIGHT_SKY, look.ring_darken_alpha / float(n)))
 
 
 ## RS1b pass 9 (judge raid_ig12: "at the HQ stop the cells float as a zig-zag ribbon over the buildings; seat them on
@@ -512,9 +537,16 @@ func _ghost_card(c: Vector2, px: float) -> void:
 		sz.y *= look.ghost_card_one_line_k
 	# RS1b pass 9 (judge raid_ig12: "attach the drag card to the cursor"): the card's bottom centre rides the pointer
 	# (held_at), `ghost_card_cursor_gap` px over it; the tether runs from the hovered cell to the card
+	# RS1b pass 10 (judge raid_ig13, B5: "the full card silhouette over the cell, with the REACH hatch"): a see-through
+	# silhouette of the card on the hovered cell (the hatch is drawn under it), the live card riding the pointer
+	var sil := Rect2(c - sz * 0.5, sz)
+	draw_rect(sil, Color(look.drop_ok_ink, look.ghost_silhouette_alpha))
+	draw_rect(sil, Color(look.drop_ok_ink, look.ghost_silhouette_alpha * 2.5), false, 2.0)
+	var sk: float = tag_k() * look.ghost_card_glyph_k
+	RaidCrewLook.draw_gear_tag(self, look, DefaceLook.shared(), c, gear_of(pc), look.ghost_silhouette_alpha * 2.0, sk)
 	var cur: Vector2 = held_at()
 	if cur == Vector2.INF:
-		cur = c - Vector2(0.0, px * look.ghost_lift_k)
+		cur = c - Vector2(0.0, px * look.ghost_lift_k + sz.y * 0.5)
 	var at: Vector2 = cur - Vector2(0.0, look.ghost_card_cursor_gap + sz.y * 0.5)
 	var r := Rect2(at - sz * 0.5, sz)
 	var a: float = look.ghost_alpha
@@ -633,7 +665,8 @@ func _draw_held() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var n: Vector2i = slot_count()
 	var f: Font = Palette.display()
-	var t: String = "%d/%d" % [n.x, n.y]
+	# RS1b pass 10 (judge raid_ig13: "7/8 is unclear"): the counter names what it counts, the held piece's free cells
+	var t: String = tr("FREE CELLS %d/%d") % [n.x, n.y]
 	var tw: float = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.counter_px).x
 	var pad: float = look.counter_pad
 	var box := Rect2(at + Vector2(-tw * 0.5 - pad, h.y + pad), Vector2(tw + pad * 2.0, f.get_height(look.counter_px)))

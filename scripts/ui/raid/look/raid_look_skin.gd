@@ -861,6 +861,31 @@ func _lay_roster() -> void:
 		pen.word("salvage", sw, _at(crew_look, crew_look.salvage_word_at()), look.salvage_px, GreasePencilMark.Ink.PLAN)
 
 
+## RS1b pass 10: polyline `pts` cut at screen height `y` into [far runs (above y), near runs (at or below y)], each
+## run an unbroken stretch (the cut point shared by both sides). Pure.
+static func split_by_y(pts: PackedVector2Array, y: float) -> Array:
+	var far: Array[PackedVector2Array] = []
+	var near: Array[PackedVector2Array] = []
+	if pts.size() < 2:
+		return [far, near]
+	var run := PackedVector2Array([pts[0]])
+	var up: bool = pts[0].y < y
+	for i in range(1, pts.size()):
+		var q: Vector2 = pts[i]
+		var q_up: bool = q.y < y
+		if q_up != up:
+			var p: Vector2 = pts[i - 1]
+			var t: float = (y - p.y) / (q.y - p.y) if absf(q.y - p.y) > 0.0001 else 0.0
+			var m: Vector2 = p.lerp(q, t)
+			run.append(m)
+			(far if up else near).append(run)
+			run = PackedVector2Array([m])
+			up = q_up
+		run.append(q)
+	(far if up else near).append(run)
+	return [far, near]
+
+
 ## The pencil on the raid city (A-159 a): each falls-back arrow (our plan ink: the crew's own move) and the notes
 ## beside it and beside each lost site ("retake: tier easier", the Cell's plan for the next raid).
 func _lay_stops() -> void:
@@ -870,6 +895,17 @@ func _lay_stops() -> void:
 		for q: Vector2 in rg["pts"]:
 			loop.append(_at(stop_layer, q))
 		var strokes: Array[PackedVector2Array] = [loop]
+		# RS1b pass 10 (judge raid_ig13: "draw the ring as a ground decal, or mask it where it passes behind buildings"):
+		# the stop fought's ring on the ground: its far half (above its centre on screen, behind the blocks) is a thinner,
+		# fainter wax so it reads as passing behind them; the near half keeps its width
+		if bool(rg["cur"]) and look.ring_back_w_k < 1.0:
+			var cy: float = _at(stop_layer, Vector2(rg["c"])).y
+			var parts: Array = RaidLookSkin.split_by_y(loop, cy)
+			pen.stroke(String(rg["key"]), parts[1], int(rg["ink"]) as GreasePencilMark.Ink, PencilSet.AUTO, 0.0, false,
+				RaidStopMarksLayer.RING_SEED, bool(rg["hero"]), float(rg.get("w_k", 1.0)))
+			pen.stroke(String(rg["key"]) + "_far", parts[0], int(rg["ink"]) as GreasePencilMark.Ink, PencilSet.AUTO, 0.0, false,
+				RaidStopMarksLayer.RING_SEED + 1, false, float(rg.get("w_k", 1.0)) * look.ring_back_w_k)
+			continue
 		pen.stroke(String(rg["key"]), strokes, int(rg["ink"]) as GreasePencilMark.Ink, PencilSet.AUTO, 0.0, false,
 			RaidStopMarksLayer.RING_SEED, bool(rg["hero"]), float(rg.get("w_k", 1.0)))
 	for i in stop_layer.falls.size():

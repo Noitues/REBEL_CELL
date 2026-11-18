@@ -124,6 +124,8 @@ var _lot_key: String = ""
 var _seated: CityIsoCamera = null
 ## Critic r5: the city's facade quiet the view set last (RaidLook.plan_quiet of the step; 1.0 = untouched).
 var quiet_now: float = 1.0
+## RS1b pass 10: the room round the primary verb's sticker inside its plate (1920 reference px).
+const PRIMARY_PAD := 14.0
 ## Raid op id -> crew id (crew_ids), cached per shown state and round.
 var _crew_ids: Dictionary = {}
 var _crew_key: String = ""
@@ -1180,7 +1182,16 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 	var wrap := VBoxContainer.new()
 	wrap.name = "PrimaryWrap"
 	wrap.add_theme_constant_override("separation", 0)
-	wrap.add_child(b)
+	# RS1b pass 10 (judge raid_ig13: "SEND IT needs at least 12 px of padding inside its button"): the verb sticker sits
+	# on the HUD's glass plate with PRIMARY_PAD room on every side (the plate passes the mouse to the sticker)
+	var plate := PanelContainer.new()
+	plate.name = "PrimaryPlate"
+	plate.mouse_filter = Control.MOUSE_FILTER_PASS
+	var psb := GlassPanel.new(BRewardLook.GLASS, BHqLook.cyan(), false, false)
+	psb.set_content_margin_all(PRIMARY_PAD * _u())
+	plate.add_theme_stylebox_override("panel", psb)
+	plate.add_child(b)
+	wrap.add_child(plate)
 	var hint: Control = _keycap(tr("SPACE"))
 	hint.name = "PrimaryHint"
 	hint.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
