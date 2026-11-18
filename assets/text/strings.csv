@@ -484,7 +484,7 @@ BCardData.b_card_overload.display_name,OVERLOAD
 BCardData.b_card_overwatch.display_name,OVERWATCH
 BCardData.b_card_pandemic.display_name,PANDEMIC
 BCardData.b_card_patch.display_name,PATCH
-BCardData.b_card_payload.display_name,PAYLOAD
+BCardData.b_card_payload.display_name,RUPTURE
 BCardData.b_card_pincer.display_name,PINCER
 BCardData.b_card_pinpoint.display_name,PINPOINT
 BCardData.b_card_probe.display_name,PROBE
