@@ -14219,6 +14219,118 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
   `shaders/b_hq/hq_platter.gdshader`, its marks seeded by wedge index, its glitch clock a TIME ambient loop stopped under reduce
   effects (no tween). Seam for build's SC6b layout: `show_integrity(integrity, max_integrity, next_repair)`.
 
+## Netrun E in game, ig1 (art lane A, branch art/netrun-e, 2026-11-17)
+
+A-184 as clarified: E's cutaway street adapted onto the real game street (look targets `alts/netrun_E/alt_E3_overview`,
+`alt_E3_close`), slices E1-E3 of `critic/netrun_E/ADAPT_PLAN.md`. B4's camera and marks stay as the fallback (`zr_e_on` off).
+- **E1 camera** (`BStreetStage.e_cam` / `e_fit` / `fit_e_pose`): the overview is side-on to the frontage, turned
+  `zr_e_yaw_deg` 7 toward the run's heading, pitch `zr_e_pitch_deg` 3, a long lens (`zr_e_fov_h_deg` 30, about 65 mm, so
+  the section's rooms and the frontage rooms read near one scale), every room fitted across the safe rect at
+  `zr_e_fill_k` with the band `zr_e_band_y_k` down. The close camera ([Z], `set_close`): yaw 24, pitch 9, 30 mm, the
+  current room centred with its options at `zr_e_close_fill_k`. This replaces "keep 15/42" (that answer was for B4).
+- **Left to right**: the camera stands on the street looking at the frontage, so screen right runs along the run's heading
+  exactly when `frontage_side` is -1 (`BStreetStage.route_ltr`). Nothing is mirrored. A run whose frontage is +1 reads right
+  to left; "show it from the other side of the street" means putting the rooms on the other row of buildings, which is
+  build's run pick (`BStreetRun._candidates`' side choice). Open question for build: prefer side -1 when it holds the rooms.
+- **E2 room light** (`NetrunELight.room_light`): a room keeps its kind's light (the lamp `zr_e_lamp_kind_k` toward the kit
+  colour), its state is the frame (the cut ring in NetrunStreetInk's colour) and the light's strength: current / next 1.0,
+  hovered 1.12, walked 0.62 and half grey, ahead 0.64 within `zr_e_ahead_steps` (2) and 0.46 beyond, cut off 0. Cut-off
+  rooms are shut: wall closed, no lamp, a roll shutter with a cold diagonal hatch (`CityStreetRooms.shutter_mesh`), no pin.
+- **E3 pins** (`NetrunB4Marks.place_pins`): stickers sit inside their room's opening (its box's street face, projected)
+  at the top-left, sized by the opening and state, never moved out (no stalks, no nudging); an overlap shrinks the pin,
+  then hides an ahead one. The next rooms carry their number tags (`pick_numbers`: by row, then id; build's PICK keys should
+  read the same numbers). Type tags on the close view only. The links run as the 3D walkways where `walk_path` has one
+  (state-lit, ahead fading by steps, cut off unlit); the rest are thin 2D cables (no dashed air curves); ahead links past
+  two steps are not drawn.
+- **Not in ig1** (later slices): link kit v2 (skybridges, lift risers), the HUD bar, hover card and route key (build NE0),
+  wet-road reflections (A-185: road material + SSR behind a setting, measured with the profiling path). No dispatch lines
+  (A-185).
+
+## Netrun E4 + A-186 (art lane A, branch art/netrun-e, 2026-11-17)
+
+E4 (room scale and framing) with the user's A-186 rulings folded in. All numbers are CityConfig `zr_e_*`.
+- **Framing**: the building row is the subject (`BStreetStage.e_fit`): the frontage rooms fill the width and the frontage
+  foot sits `zr_e_base_y_k` 0.80 down (close `zr_e_close_base_y_k` 0.82), so the road is a strip at the bottom. The overview
+  keeps every other room (a section room) in frame by sliding up, else widening (`zr_e_fit_grow_k` 1.15, at most 8 rounds).
+  The close view frames the frontage rooms of the layers `zr_e_close_layers` (-1..+1) round the current one and fills 0.70 of
+  the width; with `zr_e_close_keep_section` off it does not widen for a section option (that reads on the overview and the
+  street map). Camera angles are unchanged from ig1 (overview yaw 7 / pitch 3 / fov 30; close yaw 24 / pitch 9 / fov 61.9).
+- **Storefronts** (`BStreetRooms.storefront_box`, view side): a frontage route room spans its lot's whole street face less
+  `zr_e_room_side_bu` 0.15 a side, at its storey, 3 x zr_floor_bu tall as before (5.4 BU = three of build's 1.8 BU storeys,
+  already taller than the two asked for). The building's face may be narrower; the kit's walls close the box. No core change.
+- **Section (A-186 1, 2)**: always shown, at grade, no stairs (`zr_e_section_stairs` off), no rails across the view
+  (`zr_e_section_rails` off). Cut-off section rooms stay shut in the wall. Free cells take the rule fill (`NetrunUnderFill`):
+  per lot-long cell and tier a kind from the tier's weights (`zr_e_fill_w_t0` / `_t1`), the left neighbour's and the cell
+  above's kinds weighted up by `zr_e_fill_run_k`, drawn from the run's named stream `netrun_under_fill/<run_id>` via
+  `RngStreams.make_stream` on the city seed, kinds walked in name order. The street grade is build's RC3 curb grade
+  (`section.grade_bu`); nothing in core raises it, so no ask for build.
+- **Position (A-186 3, 5)**: no YOU / JACK IN, no L1..Ln ticks. The current room: a pen circle round its pin and a downward
+  pen arrow over its opening. Walked rooms stay open with their lights off (`NetrunELight` lamp 0, the kit at
+  `zr_e_light_walked_k` 0.2); `zr_e_walked_x` (off) adds a pen X over each. Pins sit on the opening's lower front edge and
+  never outgrow it (`zr_e_pin_open_k`).
+- **Links (A-186 4)**: the wax pen (PencilSet / GreasePencilMark) between the pins in the state inks: a new ink
+  `ROUTE_WALKED` (Palette.CELL_ACID) for the walked line; next PLAN_NETRUN (orange), hovered HOME (pink), ahead NOTE (white,
+  dashed). The 3D walkways are off in E (`zr_e_walkways`).
+- **Outlines (A-186 6)**: the next / hovered frames are the opening's projected quad, not a screen square.
+- **Vault**: a cyan ring and chip (`NetrunStreetInk.TARGET_E` = Palette.NIGHT_LIGHT_COOL) and a cyan beam; no red.
+- **Atmosphere (A-186 7)**: this slice only softens the rooms' spill and pools (`zr_e_spill_k` 0.6). Rain particles with a
+  UI-masked screen layer, the light height fog with scatter, the car light streaks and the wet-road SSR (A-185) are the next
+  atmosphere slice. Facade rules (windows, AC units, signage) are the world lane's (A-186).
+
+## Netrun E5 (art lane A, branch art/netrun-e, 2026-11-18)
+
+Review of ig2 (coordinator, A-184 / A-186). What changed:
+- **Close camera [Z].** Yaw 10 deg (was 24), pitch 6 deg (was 9), a 40 mm lens (48.46 deg across a 36 mm frame; was 30 mm).
+  The frontage row now stands face-on instead of looking down a crossing.
+- **The current room.** Its light is `zr_e_light_cur_k` 0.7 (was 1.0). Its kit colour is mixed only `zr_e_ours_k` (0) toward
+  the Cell's lime, through `NetrunELight.ours_col`. The pen circle and arrow say which room is ours, so the room keeps its
+  own light and reads as a lit interior, not a pale block.
+- **Overview span.** The overview frames the current room, its options and every room of the layers cur
+  + `zr_e_over_layers` (-2..2) (`e_span_ids` in b_street_view.gd), so a room reads at a usable size. The camera pans along the run
+  as the cell walks, and the street map shows the rest.
+- **HUD, no boxy side panels.** The ROUTE KEY panel and the room-kind colour list are gone. The five route states are now a
+  small legend strip under the street map ("StateLegend"). The FINAL TARGET panel is now one line at the foot of the hover
+  card: "TARGET  <room>  HEAT +n", with the room in the target's cyan and the Heat in heat orange (`BStreetLook.HEAT` =
+  HEAT_FLAGGED).
+- **No position words.** The minimap's L1..Ln ticks are gone. The card subtitle is the room's place alone: no "L4", no
+  "R-41". BStreetInfo's "sub" is unchanged, so build's own uses keep it.
+- **Red is reserved for damage and threat.**
+  - `kind_col` (b_street_view.gd): the final room takes TARGET_E (cool cyan); elites and racks take the fight violet, and their
+    strength is said in words.
+  - GO is always in the hovered accent, never in the room's kind colour.
+  - `BStreetLook.FINAL` is TARGET_E (was HARM).
+
+Open for build (RN1, their files):
+- "Win: pick 1 of %d cards." should name PAYLOADS. It is in scripts/ui/b/b_street_info.gd:82.
+- The header's orientation line "choosing L%d of %d, ... at L%d" (BStreetInfo.orient, b_street_info.gd:26-33) still carries
+  L numbers, which A-186 rules out.
+- Not changed here: the 3D elite router kit colour, street_route.tres rooms.elite [1.0, 0.35, 0.12], is a hot orange, not a
+  threat red.
+
+### Netrun E7: cutaway rooms face the camera (coordinator, 2026-11-18)
+The ig4 close view showed the current room as a blank grey slab: on both test runs the current room stood on a corner lot,
+and its storefront box was built on the lot face toward the record's own street lot, the cross street. The street camera
+looks across the run street, so it saw that box's side wall face-on and its cut-open, lit front edge-on, as a sliver
+(seed 7: rooms 12, 31, 32, 63, 72 faced +x and 62 faced -x, with the camera looking along -z).
+- **Run face.** With `zr_e_face_run` (on), a frontage room's storefront opens on its lot's face toward the camera (-look:
+  `BStreetRooms.storefront_box(..., face_out)`, `facing_edge`). The cut (the face test), the kit interior (back wall,
+  floor, ceiling, side walls, kind props, lit by the room's NetrunELight state), the pins and the outline quad all follow
+  the box, so they now trace the opening as seen. View side only: the rules, stations and records are unchanged.
+- **Shared faces.** A corner lot can hold two rooms one storey apart, one on each face. Turned to the same face they would
+  overlap, so `BStreetStage.e_share_faces` splits that face into equal bays in node id order along it, with
+  `zr_e_room_side_bu` * 2 between them, each room at its own storey. A room alone on its face keeps the whole face.
+- The state looks are unchanged (NetrunELight, E4): ahead rooms dim but legible, walked rooms open with their lamp off,
+  cut-off rooms shuttered.
+
+### NS1 (b): +1 runs read right to left (coordinator, 2026-11-18)
+Build's NS1 (83cf36a5d) prefers frontage side -1, but 46 of 96 runs still land on side +1. The ruling is (b): no mirroring.
+- **Cameras.** On a +1 run, both netrun cameras, the overview and the close [Z], face the run's own frontage, across the
+  street from it, and the run reads right to left. BStreetStage.e_cam already looks along `look` = the run's perpendicular ×
+  `frontage_side`. `test_camera_side_follows_the_run_side` now pins this for every heading, both sides and both cameras.
+- **Street map.** The street map strip mirrors to match: `BStreetHud.mini_col` and `set_mini_rtl`. The view sets the mirror
+  from `BStreetStage.route_ltr` on each placement, so the map's layer order runs right to left too.
+- **Direction cues.** The pen route and the current room's down arrow stay as they are, so the direction is clear either way.
+
 ## Critic r5 raid: a `quiet` uniform on the shared building shader (world lane, coordinator-approved, 2026-11-17)
 - `shaders/city/city_building.gdshader` gains `uniform float quiet = 1.0`: it scales the lit windows' share and emission, the signs' share and emission, the trim neon and the edge glow. 1.0 is the default, so every scene that never sets it renders as before.
 - Why a new uniform: the raid's plan step calms the city's pinpoint window glitter (blind judge raid_ig4: "dark, noisy, low-contrast"). Scaling `window_gain` / `window_share` / `neon_gain` did nothing on screen, because `CityView3D.set_night_share` (the day / night sync) re-sets those uniforms on every update; `quiet` is never touched by the sync.
@@ -14255,6 +14367,30 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
 - Where it acts (`BStreetRun._candidates` and `_better`): a candidate's side choice keeps RC4's order (end class, usable building count, open lots) and a full tie goes to the preferred side; the ranking puts runs of the preferred side first only after the building count and the site's own building, before the door distance. A poorer frontage or a worse end for the side is never taken (the frontage still follows the site, RC4).
 - Measured (seeds 1, 2, 3, 5, 8, 11; every site and the Solace HQ, 96 netruns): runs facing -1: 44 (pref 0, the base pick) -> 50 (pref -1); pref +1 gives 40. The other 46 stay +1 because the site end (end class) or the building count pins the side. Reversing a run's walk order would flip the side value over the same physical frontage, but the last room is the site's own building: reversing moves the site to the first layer, so it changes the rules' order and is NOT done. Options for the designer / art: a quality-last preference (a run faces -1 even over open lots; not built), the side camera reading a +1 run right to left, or re-siting stations so the site ends on the -1 side.
 - Rules guard (test_b_street_run_side): the pick moves a run's lots and side, never the rules: the stations (places, site keys), every node's room and the campaign state are identical with the preference on and off; pref 0 is frozen to the base sha's run digest. No core rule reads the run (kinds, pays, Heat and rewards come from the web).
+
+## Netrun E6 (art lane A, branch art/netrun-e, 2026-11-18)
+
+ig3 review: the framing read as a city with tiny boxes. What changed:
+- **Rebase.** Merged port-campaign-b b03ddba79 (HUD1). The street HUD drops its own header strip; the one HudBar carries the
+  run's facts.
+- **Fit by room size, not by the option set** (`BStreetStage.e_room_fit`, `zr_e_room_fit`). The current room is the anchor:
+  the frame width at its front face is the room's width over a fraction of the view width.
+  - Close [Z]: the room's face spans `zr_e_close_room_frac` (0.28) of the width. The aim is the room's face at mid-height;
+    the eye stands `zr_e_close_eye_storeys` (1.5) floors above the run's grade, so the pitch follows (clamped to
+    `zr_e_close_pitch_clamp`). There is no slide up, only a level slide to centre the room across.
+  - Overview: the room's face spans `zr_e_over_room_frac` (0.09), so a room is about 170 px at 1920. The pitch is kept, the
+    span's frontage rooms are centred (the camera pans along the run as the cell walks), and the frontage foot sits at
+    `zr_e_base_y_k`.
+  - Nothing else is held in frame, so a below-grade section option never makes the frame taller.
+- **Edge pointers** (`NetrunB4Marks.edge_pointers`). A next room the frame leaves out gets a pen arrow at the frame edge,
+  inset `zr_e_edge_inset_px`, pointing at it, with its number beside it.
+- **Room outlines** (A-186 7, `NetrunB4Marks.frame_of`). Every room's projected opening is drawn in its state colour:
+  walked lime, next orange, hovered pink, ahead the white ink at `zr_e_frame_ahead_a`, cut off grey with an X.
+- **Card picture.** The hover card still is drawn as a duotone in the room's kind colour (`shaders/picture_tint.gdshader`,
+  via the view's `room_picture_material`; `zr_e_pic_tint_gain` / `zr_e_pic_tint_keep`), so a red-lit still no longer reads
+  as threat.
+- The E4 option-set fit (`e_fit`) stays behind `zr_e_room_fit` false.
+- Wording (b_street_info.gd:82 PAYLOADS, :26-33 L numbers) is left to build's RN1.
 
 - 2026-11-18 EN1 (end screen B7): the survey print has no title block (BEndSurvey.show_title_block, default off, art switch); its pencil is the cell pink (Ink.HOME, the deface pink), not red. The HQ 20/20 after a raid that took 1 damage was not a misread: a held raid repairs (hqRepair) and shop/workshop repairs follow the last raid, so the row (hqAfter) and the figure (hq_hp) differ. The footnote now reads "HQ took N damage, repaired to X/Y, the cell held on" when a repair followed.
 

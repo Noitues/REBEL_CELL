@@ -17,12 +17,11 @@ const CUT_HATCH := NetrunStreetInk.CUT_HATCH
 const CUT_OFF_ALPHA := NetrunStreetInk.CUT_HATCH_ALPHA
 const CUT_FILL := NetrunStreetInk.CUT_FILL
 
-## The right column's share of the view width (card, final target note, route key), its margin and the gap between panels.
+## The right column's share of the view width (the hover card), its margin and the gap between panels.
 const COLUMN_FRAC := 0.26
 const MARGIN := 14.0
 const GAP := 8.0
-## The header strip's height (px); the controls' height; the minimap's size.
-const HEADER_H := 62.0
+## The controls' height; the minimap's size.
 const CONTROLS_H := 64.0
 const MINI := Vector2(240.0, 84.0)
 ## The inset room picture's height on the card (px).
@@ -36,8 +35,12 @@ const RULE_A := 0.5
 const PANEL_PAD := 10.0
 const KEY_PAD := 14.0
 const EDGE_PX := 2.0
-## The final target note's tint (the street's end, in the threat red).
-const FINAL := Palette.HARM
+## E5 (red reserved): the final target line's tint (the target's cool cyan) and its Heat (heat orange).
+const FINAL := NetrunStreetInk.TARGET_E
+const HEAT := Palette.HEAT_FLAGGED
+## E5: the state legend strip under the street map: swatch size (px) and the strip height.
+const LEGEND_SWATCH := Vector2(16.0, 8.0)
+const LEGEND_H := 18.0
 
 
 ## The color of ring state `ring` (BStreetStage.Ring: YOU / WALKED lime, NEXT, AHEAD, CUT).
