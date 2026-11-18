@@ -268,9 +268,10 @@ func test_round2_order_pages_tapes_and_crew_row() -> void:
 	assert_not_null(screen.find_child("Toast", false, false), "the answer shows as a toast")
 
 
-## Critic hq_ig5 round 4: the workshop is one grid with NEXT RAID its last cell; a tile name of fewer than
-## NAME_WRAP_WORDS words sits on one line (shrunk, never under NAME_MIN_SCALE); a waiting order shows the ORDERED chip;
-## the disk scales into its stage; every panel stays on screen.
+## Critic hq_ig5 round 4 / HQ round 5: the workshop is one grid of devices and NEXT RAID its own card in the right
+## column (the target and the Heat it starts at: real state, no forecast); every tile name sits on one line (shrunk, never
+## under NAME_MIN_SCALE); the panels are slate (never GlassPanel: that is the corp's) and only /ROOT is lit; a waiting
+## order shows the ORDERED chip; the disk scales into its stage; every panel stays on screen.
 func test_round4_grid_names_ordered_chip() -> void:
 	var g := _map_session(2)
 	g.c.hq_hp = maxi(1, g.c.hq_max - 6)
@@ -280,12 +281,26 @@ func test_round4_grid_names_ordered_chip() -> void:
 	await get_tree().process_frame
 	var grid: GridContainer = screen.find_child("DeviceGrid", true, false) as GridContainer
 	assert_not_null(grid, "the workshop grid")
-	assert_eq(grid.get_child(grid.get_child_count() - 1).name, &"NextRaid", "NEXT RAID is the grid's last cell")
+	assert_null(grid.find_child("NextRaid", true, false), "NEXT RAID is not in the workshop grid")
+	var plan: Control = screen.find_child("NextRaid", true, false) as Control
+	assert_not_null(plan, "the NEXT RAID card")
+	var card: Control = screen.find_child("Panel_NEXTRAID", true, false) as Control
+	assert_true(card != null and card.is_ancestor_of(plan), "NEXT RAID is its own framed card")
+	var crew: Control = screen.find_child("Panel_CREW", true, false) as Control
+	assert_eq(card.get_parent(), crew.get_parent(), "by the crew (the right column)")
+	var heat_row: Control = plan.find_child("PlanHeat", false, false) as Control
+	assert_not_null(heat_row, "the Heat it starts at")
+	if heat_row != null:
+		assert_string_contains((heat_row.find_child("Value", false, false) as Label).text, str(g.c.heat), "against the Heat now")
+	for pn in screen.find_children("Panel_*", "PanelContainer", true, false):
+		var psb: StyleBox = (pn as PanelContainer).get_theme_stylebox("panel")
+		assert_false(psb is GlassPanel, "%s is slate, not glass" % pn.name)
+		if pn.name != &"Panel_ROOT":
+			assert_eq((psb as StyleBoxFlat).border_color, BHqScreen.SLATE_EDGE, "%s: a neutral edge (one hero)" % pn.name)
 	var top: int = UiTheme.font_px(UiTheme.CAPTION)
 	for lb in screen.find_children("Title", "Label", true, false):
 		var l := lb as Label
-		if l.text.split(" ", false).size() < BHqScreen.NAME_WRAP_WORDS:
-			assert_eq(l.get_line_count(), 1, "one line: %s" % l.text)
+		assert_eq(l.get_line_count(), 1, "one line, never wrapped: %s" % l.text)
 		assert_gte(l.get_theme_font_size(&"font_size"), int(top * BHqScreen.NAME_MIN_SCALE), "not under the floor: %s" % l.text)
 	var disk: Control = screen.find_child("Disk", true, false) as Control
 	assert_not_null(disk, "the disk")

@@ -244,6 +244,7 @@ health %d → %d"
 ...,...
 // %s // RANK %d,// %s // RANK %d
 /root,/root
+/root . our HQ,/root . our HQ
 1 FREE MOVE,1 FREE MOVE
 1 NODE,1 NODE
 1 Site DOWN,1 Site DOWN
@@ -3664,6 +3665,7 @@ STAR,STAR
 START,START
 START DEFENSE,START DEFENSE
 STARTER WEAPON,STARTER WEAPON
+STARTS,STARTS
 STASH,STASH
 STATION: %s,STATION: %s
 STATIONED,STATIONED
@@ -5041,6 +5043,7 @@ back room","ask about the
 back room"
 asset,asset
 at HQ,at HQ
+at Heat %d . %d now,at Heat %d . %d now
 at the crew places: the recruit cost applies,at the crew places: the recruit cost applies
 away,away
 back,back
@@ -5203,6 +5206,7 @@ next turn,next turn
 next: pick one (numbered),next: pick one (numbered)
 no,no
 no HP lost,no HP lost
+no Heat mark left,no Heat mark left
 no beam reaches this district,no beam reaches this district
 no change,no change
 no change: %s,no change: %s
@@ -5265,8 +5269,10 @@ previous page,previous page
 price,price
 printed,printed
 purge,purge
+queued . Heat %d now,queued . Heat %d now
 queued: %s,queued: %s
 raid,raid
+raid %d,raid %d
 raid incoming mid-run,raid incoming mid-run
 raids,raids
 "raw move id, Enter applies (dev)","raw move id, Enter applies (dev)"
