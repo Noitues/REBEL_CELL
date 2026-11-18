@@ -87,6 +87,8 @@ const REQUIRED_IDS: Array[StringName] = [
 	# Plan 1 ANIM-FLOW: M5 map to fight dissolve and the close-up's reveal, M6 loot sheet dim and the
 	# rewards page's rise, M10 press dip and menu rows rising in.
 	&"combat_enter", &"backdrop_reveal", &"loot_page_dim", &"reward_page_in", &"press_dip", &"menu_page_in", &"raid_continue_in", &"raid_report_in",
+	# SC7a: the fight's hand page flips when a new hand is drawn (duration; amplitude = the corner's lift, a share of the page's height).
+	&"page_flip",
 	# ANIM-R5 netrun screens: a flight's landing pulses its top bar tag.
 	&"flight_land_pulse",
 	# ANIM-R6 rules: a flight's lift and fade shares and a stamp's down and hold shares

@@ -1,0 +1,185 @@
+class_name PageFlip
+extends Control
+## SC7a: the fight's page flip, played when a new hand is drawn. The old half page (a still of the screen, taken
+## before the hand is rebuilt) curls up and over from its top-right corner: the fold is the bisector between the
+## corner and where the corner has been dragged to, the part behind the fold is turned over (it shows the paper's
+## back, darker at the fold with a light band where it curls), the fold casts a soft shadow on the page under it,
+## and the new page is the HandPage beneath this control. Timing is the motion table's `page_flip` (duration; the
+## amplitude is the lift of the corner above the page as a share of its height); a press completes it
+## (MotionSkip), and without live motion `start` returns false and the caller shows the new hand at once.
+## Pure geometry in `fold`, drawing in `_draw`. View only; art owns the look (`paper_back`, the shades, the
+## curl highlight: the named seams below).
+
+## The flip ended (finished or skipped).
+signal finished
+
+const ID := &"page_flip"
+## Where the dragged corner ends, as shares of the page's size: a page's width to the left of it, so the fold has swept
+## the whole page off (the old page is gone at 1).
+const END_AT := Vector2(-1.0, 0.6)
+## The back of the paper: the page paper's colour (NotebookLook) darkened this much.
+const BACK_DARKEN := 0.06
+## The fold's soft shadow on the page under it: the bands (each wider and fainter) and the band width (px).
+const SHADOW_BANDS := 5
+const SHADOW_BAND_PX := 9.0
+const SHADOW_ALPHA := 0.07
+## The flap's own shade near its fold (bands, band width px, alpha) and the curl's highlight band (px, alpha).
+const FLAP_BANDS := 4
+const FLAP_BAND_PX := 12.0
+const FLAP_ALPHA := 0.06
+const HIGHLIGHT_PX := 7.0
+const HIGHLIGHT_ALPHA := 0.45
+## The control reaches this far above the page (the flap rises over the wheel's foot) and to each side (px).
+const RISE_PX := 120.0
+const SIDE_PX := 40.0
+
+var look: NotebookLook = NotebookLook.shared()
+## The still of the old page.
+var texture: Texture2D = null
+## The page's rect in this control's local px.
+var page: Rect2 = Rect2()
+## 0 = the old page whole, 1 = turned away.
+var progress: float = 0.0
+var _running: bool = false
+
+
+## Starts the flip of `still` (the old page's pixels) over `page_rect` (the page's rect in `host`'s px; the control
+## reaches RISE_PX above it). False (nothing added, the caller shows the new page at once) when motion is not live.
+func start(host: Control, page_rect: Rect2, still: Image) -> bool:
+	if not Motion.live(ID) or still == null or still.is_empty():
+		return false
+	name = "PageFlip"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture = ImageTexture.create_from_image(still)
+	position = page_rect.position - Vector2(SIDE_PX, RISE_PX)
+	size = page_rect.size + Vector2(SIDE_PX * 2.0, RISE_PX)
+	page = Rect2(Vector2(SIDE_PX, RISE_PX), page_rect.size)
+	progress = 0.0
+	_running = true
+	MotionSkip.register(self)
+	host.add_child(self)
+	set_process(true)
+	return true
+
+
+func _process(delta: float) -> void:
+	if not _running:
+		return
+	progress = minf(1.0, progress + delta / maxf(0.01, Motion.seconds(ID)))
+	queue_redraw()
+	if progress >= 1.0:
+		complete_motion()
+
+
+## MotionSkip: the flip runs.
+func motion_running() -> bool:
+	return _running
+
+
+## MotionSkip: the new page shows at once.
+func complete_motion() -> void:
+	if not _running:
+		return
+	_running = false
+	progress = 1.0
+	finished.emit()
+	if get_parent() != null:
+		get_parent().remove_child(self)
+	queue_free()
+
+
+## Where the dragged corner is at progress `p` (0..1) on a page of `size`: it leaves the top-right corner, rises by the
+## entry's amplitude (a share of the page's height) and ends left of the page near its foot.
+static func corner_at(size: Vector2, p: float, lift: float) -> Vector2:
+	var e: float = smoothstep(0.0, 1.0, clampf(p, 0.0, 1.0))
+	var start := Vector2(size.x, 0.0)
+	var end: Vector2 = size * END_AT
+	return start.lerp(end, e) + Vector2(0.0, -sin(e * PI) * lift * size.y)
+
+
+## The fold of a page of `size` at progress `p`: {stay, flap, flap_src, m, n}. `m` is the fold's midpoint and `n` its
+## unit normal (toward the dragged corner); `stay` is the part of the page on the corner's side (it stays, drawn
+## with its own pixels); `flap_src` is the part behind the fold in page px and `flap` the same turned over the fold.
+## Empty polygons when nothing is on that side (p = 0 has no flap).
+static func fold(size: Vector2, p: float, lift: float) -> Dictionary:
+	var rect := PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0.0), size, Vector2(0.0, size.y)])
+	var c: Vector2 = corner_at(size, p, lift)
+	var from := Vector2(size.x, 0.0)
+	var d: Vector2 = c - from
+	if d.length() < 0.5:
+		return {"stay": rect, "flap": PackedVector2Array(), "flap_src": PackedVector2Array(), "m": from, "n": Vector2.LEFT}
+	var n: Vector2 = d.normalized()
+	var m: Vector2 = from + d * 0.5
+	var stay: PackedVector2Array = clip(rect, m, n, 1.0)
+	var src: PackedVector2Array = clip(rect, m, n, -1.0)
+	var flap := PackedVector2Array()
+	for q in src:
+		flap.append(q - 2.0 * (q - m).dot(n) * n)
+	return {"stay": stay, "flap": flap, "flap_src": src, "m": m, "n": n}
+
+
+## `poly` clipped to the half plane `side * (p - m).dot(n) >= 0` (Sutherland-Hodgman).
+static func clip(poly: PackedVector2Array, m: Vector2, n: Vector2, side: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var count: int = poly.size()
+	for i in count:
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % count]
+		var da: float = side * (a - m).dot(n)
+		var db: float = side * (b - m).dot(n)
+		if da >= 0.0:
+			out.append(a)
+		if (da >= 0.0) != (db >= 0.0):
+			out.append(a.lerp(b, da / (da - db)))
+	return out
+
+
+## The area of a simple polygon (px squared).
+static func area(poly: PackedVector2Array) -> float:
+	var s: float = 0.0
+	for i in poly.size():
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % poly.size()]
+		s += a.x * b.y - b.x * a.y
+	return absf(s) * 0.5
+
+
+func _draw() -> void:
+	if texture == null or page.size == Vector2.ZERO:
+		return
+	var f: Dictionary = fold(page.size, progress, Motion.amplitude(ID))
+	var stay: PackedVector2Array = f["stay"]
+	var flap: PackedVector2Array = f["flap"]
+	var m: Vector2 = f["m"]
+	var n: Vector2 = f["n"]
+	if stay.size() >= 3:
+		var uvs := PackedVector2Array()
+		for q in stay:
+			uvs.append(q / page.size)
+		draw_set_transform(page.position, 0.0, Vector2.ONE)
+		draw_colored_polygon(stay, Palette.NO_TINT, uvs, texture)
+		# the flap's soft shadow on the page under it (the bands: fainter further from the fold)
+		for k in SHADOW_BANDS:
+			var band: PackedVector2Array = _band(stay, m, n, 1.0, SHADOW_BAND_PX * float(SHADOW_BANDS - k))
+			if band.size() >= 3 and flap.size() >= 3:
+				draw_colored_polygon(band, Color(Palette.NIGHT_STREET, SHADOW_ALPHA))
+	if flap.size() >= 3:
+		draw_colored_polygon(flap, look.paper.darkened(BACK_DARKEN))
+		# darker toward the fold, a light band where the paper curls
+		for k in FLAP_BANDS:
+			var shade: PackedVector2Array = _band(flap, m, n, 1.0, FLAP_BAND_PX * float(FLAP_BANDS - k))
+			if shade.size() >= 3:
+				draw_colored_polygon(shade, Color(Palette.NIGHT_STREET, FLAP_ALPHA))
+		var hi: PackedVector2Array = _band(flap, m, n, 1.0, HIGHLIGHT_PX)
+		if hi.size() >= 3:
+			draw_colored_polygon(hi, Color(look.paper, HIGHLIGHT_ALPHA))
+		var edge := PackedVector2Array(flap)
+		edge.append(flap[0])
+		draw_polyline(edge, look.paper.darkened(BACK_DARKEN * 3.0), 1.0, true)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The part of `poly` within `width` px of the fold on the corner's side (the side the flap lies on: `n`'s).
+static func _band(poly: PackedVector2Array, m: Vector2, n: Vector2, side: float, width: float) -> PackedVector2Array:
+	var near: PackedVector2Array = clip(poly, m, n, side)
+	return clip(near, m + n * width, n, -side)

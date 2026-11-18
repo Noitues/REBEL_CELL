@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1")
-vinyl_ours = Color(0.968627, 0.866667, 0.901961, 1)
-vinyl_dot = Color(0.905882, 0.607843, 0.721569, 1)
+vinyl_ours = Color(0.831373, 1, 0, 1)
+vinyl_dot = Color(0.639216, 0.8, 0, 1)
 enamel_corp = Color(0.180392, 0.211765, 0.25098, 1)
 enamel_bevel = Color(0.278431, 0.321569, 0.368627, 1)
 enamel_rim = Color(0.184314, 0.639216, 0.603922, 1)

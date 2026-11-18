@@ -18,20 +18,47 @@ extends BView
 ## A view-found refusal (a wedge the held program cannot target): the game shows it on the refusal line.
 signal refused(text: String)
 
-const CENTER := Vector2(640, 340)
-const R_OUT := 268.0
-const R_IN := 96.0
+## SC7a (A4): the wheel sits high so the half-page hand can lie under it; the plates stand either side.
+const CENTER := Vector2(640, 280)
+const R_OUT := 222.0
+const R_IN := 80.0
 const SLOT_DEG := 30.0
 const LEFT_X := 10.0
-const RIGHT_X := 958.0
-const CARD := Vector2(152, 92)
+const RIGHT_X := 980.0
+## A payload sticker's box on the page.
+const CARD := Vector2(118, 86)
+## The HandPage's top-left in the view (its lower part runs off the screen) and the pixel drag distance that peels
+## a sticker (a click short of it plays as before).
+const PAGE_POS := Vector2(264, 521)
+const DRAG_PX := 8.0
+## The bottom corners' plates (UNDO left, SEND IT / CONTINUE right), the title block's corner and the forecast's.
+const UNDO_POS := Vector2(10, 568)
+const UNDO_SIZE := Vector2(220, 96)
+const SEND_POS := Vector2(1030, 552)
+const LEFT_W := 290.0
+## The pencilled die-cut's alpha on the page.
+const DIE_CUT_ALPHA := 0.55
+## The dropped sticker's end scale as it dissolves into its target.
+const DISSOLVE_SCALE := 0.4
+## The UNDO sticker when there is nothing to roll back: its vinyl darkened this much, its word this opaque.
+const UNDO_DISABLED_DARKEN := 0.55
+const DISABLED_TEXT_ALPHA := 0.75
+## The RAM row's height: the pips on the first line, the runner's status stickers on the second.
+const RAM_H := 64.0
+const TITLE_POS := Vector2(740, 4)
+const TITLE_W := 530.0
+const FORECAST_POS := Vector2(980, 150)
+## A drop on the wheel counts this far outside its rim (untargeted payloads play anywhere on it).
+const DROP_PAD := 24.0
+## The drop readout's offset from the carried sticker.
+const READOUT_OFFSET := Vector2(44, 30)
 ## Seeds of the pencil marks (each mark kind its own hand).
 const SEED_LOOP := 5
 const SEED_ARROW := 11
 const SEED_SLASH := 17
 const SEED_RING := 23
 ## The run health strip on the rig (px: width, tick height, gap).
-const HEALTH_W := 300.0
+const HEALTH_W := 262.0
 const HEALTH_TICK_H := 12.0
 const HEALTH_GAP := 2.0
 ## The wedge content's radial offset from the band's middle and its drop (px; `_draw_wheel` draws the numeral there).
@@ -64,6 +91,23 @@ var _hud_aim: Label = null
 var _ram: Control = null
 var _faces: Array[Control] = []
 var _commit: Button = null
+## SC7a: the hand page (null on the win), its slots ({c: card or null once peeled, k: the card's id}), the turn the page
+## shows (-1 = none yet) and the fight it belongs to, the flip playing now, the carry (a drag in progress), the
+## sticker dissolving into its target and the drop readout.
+var _page: HandPage = null
+var _slots: Array[Dictionary] = []
+var _page_turn: int = -1
+var _page_fs: TakeoverSession = null
+var _flip: PageFlip = null
+var _carry_hi: int = -1
+var _carrying: bool = false
+var _drag_hi: int = -1
+var _drag_from: Vector2 = Vector2.ZERO
+var _carry_override: Vector2 = Vector2.INF
+var _ghost: DragGhost = null
+var _readout: Label = null
+var _pending_dissolve: Dictionary = {}
+var _dissolve_node: Control = null
 ## The program under the mouse (-1 = none): its RAM cost hatches.
 var _card_hot: int = -1
 ## The fight as the last rebuild showed it (the replay's board before COMMIT): {fs, turn, outcome, state, trace}.
@@ -80,13 +124,22 @@ func _rebuild() -> void:
 	# The pencil layer and SEND IT stay in the tree across rebuilds (PencilSet keeps the marks still laid, wipes the
 	# rest; the sticker bakes once): only the rest is freed, and the kept two are moved back into their layer order
 	# (move_child, so their subtrees never leave and re-enter the tree).
-	for ch in get_children():
-		if ch != _pencil and ch != _commit:
-			bury(ch)
-	_faces.clear()
 	fs = gs.ss.fs
 	var s: TakeoverState = fs.s
+	if fs != _page_fs:
+		_page_fs = fs
+		_page_turn = -1
+		_slots.clear()
 	_start_replay(s)
+	# SC7a: a new hand drawn flips the page: the old page's pixels are taken before its nodes go
+	var still: Image = _page_still(s)
+	for ch in get_children():
+		if ch != _pencil and ch != _commit and ch != _flip:
+			bury(ch)
+	_faces.clear()
+	_page = null
+	_ghost = null
+	_readout = null
 	fc = TakeoverForecast.of(s.copy(), fs.C)
 	_prev = {"fs": fs, "turn": s.turn, "outcome": s.outcome, "state": s.copy(), "trace": fc["trace"]}
 	if held >= s.deck.hand.size() or s.outcome != "":
@@ -98,15 +151,23 @@ func _rebuild() -> void:
 	_stickers = _layer("StickerLayer", _draw_stickers)
 	_build_rig(s)
 	_build_corp(s)
+	_build_page(s)
+	if still != null:
+		_start_flip(still)
 	if _pencil == null:
 		_pencil = _layer("PencilLayer", _draw_pencil)
 		_pen = PencilSet.under(_pencil)
 	else:
 		move_child(_pencil, -1)
+	if _flip != null and is_instance_valid(_flip) and _flip.get_parent() == self:
+		move_child(_flip, -1)
+	_build_carry(s)
 	_fx = _layer("FxLayer", _draw_fx)
 	_fx.texture_filter = CardIcons.MIP_FILTER
 	if s.outcome != "" and replay == null:
 		_build_outcome(s)
+	if not _pending_dissolve.is_empty():
+		_spawn_dissolve()
 	_pencil_dirty = true
 	set_process(true)
 
@@ -141,6 +202,22 @@ func flush_pencil() -> void:
 		_lay_pencil()
 
 
+func _ready() -> void:
+	MotionSkip.register_passive(self)  # a press ends the dissolving sticker at once
+
+
+## MotionSkip: a sticker dissolves into its target.
+func motion_running() -> bool:
+	return _dissolve_node != null and is_instance_valid(_dissolve_node) and _dissolve_node.is_inside_tree()
+
+
+## MotionSkip: the dissolved sticker is gone at once.
+func complete_motion() -> void:
+	if _dissolve_node != null and is_instance_valid(_dissolve_node):
+		_dissolve_node.queue_free()
+	_dissolve_node = null
+
+
 func _process(delta: float) -> void:
 	_clock += delta
 	flush_pencil()  # many rebuilds / hovers within one frame lay the pencil once (its strokes are the costly nodes)
@@ -154,10 +231,265 @@ func _process(delta: float) -> void:
 			_lay_pencil()
 			_wheel.queue_redraw()
 		_fx.queue_redraw()
+	if _carrying and _wheel != null:
+		set_hover(wedge_at(_carry_pos()))
+	if _ghost != null or _readout != null:
+		_move_carry()
 	if Motion.live(&"sticker_corner_flutter"):
 		for f in _faces:
 			if is_instance_valid(f):
 				f.queue_redraw()
+
+
+# ---------------------------------------------------------------- hand page, carry, flip (SC7a)
+
+## The page's slots after `hand`: a card still in the hand keeps its slot, a played one leaves its die-cut empty
+## (`c` null), and a hand with a card no slot knows (a new draw, an undo) lays the page afresh.
+func _sync_slots(hand: Array) -> void:
+	var found: int = 0
+	for sl in _slots:
+		if sl["c"] == null:
+			continue
+		if hand.has(sl["c"]):
+			found += 1
+		else:
+			sl["c"] = null
+	if found == hand.size():
+		return
+	_slots.clear()
+	for c in hand:
+		_slots.append({"c": c, "k": (c as TakeoverCardState).k})
+
+
+## The HandPage: the top of our notebook page with the payload stickers (up to the hand size of slots); none on the win.
+## During the COMMIT replay it keeps showing the old hand (its stickers only sit there) until the new hand flips in.
+func _build_page(s: TakeoverState) -> void:
+	if s.outcome == "won":
+		return
+	if replay == null:
+		_sync_slots(s.deck.hand)
+		_page_turn = s.turn
+	var shown: TakeoverState = shown_state()
+	var count: int = 0
+	for sl in _slots:
+		if sl["c"] != null:
+			count += 1
+	var page := HandPage.new()
+	page.position = PAGE_POS
+	page.heading = tr("PAYLOADS")
+	page.loaded_text = tr("loaded %d . keys 1-%d") % [count, maxi(count, 1)]
+	page.piles_text = tr("QUEUE %d   SPENT %d   DELETED %d") % [shown.deck.draw.size(), shown.deck.discard.size(), shown.deck.exh.size()]
+	add_child(page)
+	_page = page
+	var ordinal: int = 0
+	for k in _slots.size():
+		var sl: Dictionary = _slots[k]
+		var at: Vector2 = HandPage.slot_center(k, _slots.size()) - CARD * 0.5
+		var c: TakeoverCardState = sl["c"]
+		if c == null:
+			var gap := Control.new()
+			gap.name = "Peeled_%d" % k
+			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			gap.position = at
+			gap.size = CARD
+			var kind_id: String = String(sl["k"])
+			gap.draw.connect(func() -> void: _die_cut_outline(gap, kind_id, CARD * 0.5, CARD))
+			page.slots.add_child(gap)
+			continue
+		var hi: int = s.deck.hand.find(c) if replay == null else ordinal
+		ordinal += 1
+		var face: Control = _card_face(hi, c, replay == null)
+		face.position = at
+		page.slots.add_child(face)
+	page.refresh_ink()
+
+
+## The page's rect in the view (its visible part: the board runs off the screen's foot).
+func _flip_rect() -> Rect2:
+	return Rect2(PAGE_POS, Vector2(HandPage.BOARD_SIZE.x, minf(HandPage.BOARD_SIZE.y, size.y - PAGE_POS.y)))
+
+
+## The old page's pixels when a new hand was just drawn and the flip plays (live motion, a real display); null otherwise
+## (the new hand then shows at once: tests, bots, headless, reduce effects).
+func _page_still(s: TakeoverState) -> Image:
+	if _page == null or not is_instance_valid(_page) or replay != null or s.outcome != "" or _page_turn < 0 or s.turn == _page_turn:
+		return null
+	if not is_inside_tree() or not Motion.live(PageFlip.ID) or _flip_rect().size.y < DROP_PAD:
+		return null
+	var img: Image = get_viewport().get_texture().get_image()
+	if img == null or img.is_empty():
+		return null
+	var k: Vector2 = Vector2(img.get_size()) / get_viewport().get_visible_rect().size
+	var xf: Transform2D = get_global_transform_with_canvas()
+	var r: Rect2 = _flip_rect()
+	var a: Vector2 = (xf * r.position) * k
+	var b: Vector2 = (xf * r.end) * k
+	var region: Rect2i = Rect2i(Vector2i(a), Vector2i(b - a)).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+	if region.size.x < 2 or region.size.y < 2:
+		return null
+	var still: Image = img.get_region(region)
+	still.convert(Image.FORMAT_RGB8)  # the screen has no transparency: never draw the old page through a zero alpha
+	return still
+
+
+## Plays the page flip over the new page (a flip still running ends first); the new page shows at once when it cannot.
+func _start_flip(still: Image) -> void:
+	if _flip != null and is_instance_valid(_flip):
+		_flip.complete_motion()
+	var f := PageFlip.new()
+	if f.start(self, _flip_rect(), still):
+		_flip = f
+		f.finished.connect(func() -> void:
+			if _flip == f:
+				_flip = null)
+	else:
+		f.free()
+
+
+## The payload being carried: the held one, else a peeled one that plays wherever it is dropped on the wheel (-1 = none).
+func _carried() -> int:
+	return held if held >= 0 else _carry_hi
+
+
+## Where the carried sticker is (view px): under the mouse, or at the spot `carry_to` set.
+func _carry_pos() -> Vector2:
+	return get_local_mouse_position() if _carry_override == Vector2.INF else _carry_override
+
+
+## Puts the carried sticker at `p` (view px) instead of under the mouse (tests and the capture tool).
+func carry_to(p: Vector2) -> void:
+	_carry_override = p
+	_move_carry()
+
+
+func _move_carry() -> void:
+	var at: Vector2 = _carry_pos()
+	if _ghost != null and is_instance_valid(_ghost):
+		_ghost.position = at
+	if _readout != null and is_instance_valid(_readout):
+		var room: Vector2 = size - _readout.get_combined_minimum_size()
+		_readout.position = (at + READOUT_OFFSET).clamp(Vector2.ZERO, Vector2(maxf(room.x, 0.0), maxf(room.y, 0.0)))
+
+
+## The carried sticker: the kit's drag ghost over the view (it trails the cursor and tilts with its speed) and the
+## drop readout in the gutter beside it; the grease loops on the wheel are the pencil layer's.
+func _build_carry(s: TakeoverState) -> void:
+	var hi: int = _carried()
+	if hi < 0 or hi >= s.deck.hand.size() or replay != null or s.outcome != "":
+		return
+	var c: TakeoverCardState = s.deck.hand[hi]
+	var face := Control.new()
+	face.size = CARD
+	face.custom_minimum_size = CARD
+	face.texture_filter = CardIcons.MIP_FILTER
+	face.draw.connect(func() -> void: _program_sticker(face, CARD * 0.5, CARD, c, hi, 0.0, look.held_lift, look.peel_curl))
+	_ghost = DragGhost.new(face)
+	_ghost.name = "CarryGhost"
+	add_child(_ghost)
+	_readout = _mono(make_label("", UiTheme.font_px(UiTheme.CAPTION), INK))
+	_readout.name = "Readout"
+	_readout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_readout.add_theme_stylebox_override("normal", _glass_box(TEAL))
+	add_child(_readout)
+	_update_hud()
+	_move_carry()
+
+
+## A press on a sticker of the page: a short click plays or holds it as ever (`pressed`); pulling it past DRAG_PX peels it.
+func _sticker_input(e: InputEvent, hi: int) -> void:
+	if replay != null or fs == null:
+		return
+	var mb := e as InputEventMouseButton
+	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
+		if mb.pressed:
+			_drag_hi = hi
+			_drag_from = get_local_mouse_position()
+		else:
+			_drag_hi = -1
+		return
+	var mm := e as InputEventMouseMotion
+	if mm != null and _drag_hi == hi and not _carrying and (mm.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0 \
+			and get_local_mouse_position().distance_to(_drag_from) >= DRAG_PX:
+		begin_carry(hi)
+
+
+## Peels payload `hi` off the page and carries it (a targeted or direction one is held; the others play where they
+## are dropped on the wheel). Nothing when it cannot be used.
+func begin_carry(hi: int) -> void:
+	_drag_hi = -1
+	var s: TakeoverState = fs.s
+	if hi < 0 or hi >= s.deck.hand.size() or s.outcome != "" or replay != null:
+		return
+	var c: TakeoverCardState = s.deck.hand[hi]
+	if not fs.why_not(c).is_empty():
+		return
+	var d: BCardData = fs.C.card(c.k)
+	_carrying = true
+	_carry_hi = hi
+	_carry_override = Vector2.INF
+	if TakeoverSession.TARGETED.has(d.target) or d.target == TakeoverSession.T_DIR:
+		held = hi
+	_rebuild()
+
+
+## The drop: on a wheel target the payload dissolves into it and plays (`play:HI@SEG`, the same intent a click makes);
+## anywhere else it goes back on the page.
+func finish_carry() -> void:
+	var hi: int = _carry_hi
+	var at: Vector2 = _carry_pos()
+	_carrying = false
+	_carry_hi = -1
+	_carry_override = Vector2.INF
+	if hi < 0 or hi >= fs.s.deck.hand.size() or replay != null or fs.s.outcome != "":
+		held = -1
+		_rebuild()
+		return
+	var c: TakeoverCardState = fs.s.deck.hand[hi]
+	var d: BCardData = fs.C.card(c.k)
+	if TakeoverSession.TARGETED.has(d.target):
+		var seg: int = wedge_at(at)
+		if seg >= 0:
+			_pending_dissolve = {"c": c, "hi": hi, "at": at}
+			click_wedge(seg)
+			_pending_dissolve = {}
+		if held >= 0:  # off the wheel, or refused (its reason is shown): back on the page
+			held = -1
+			_rebuild()
+		return
+	if d.target == TakeoverSession.T_DIR:
+		_rebuild()  # still held: the SPIN pair plays it
+		return
+	if (at - CENTER).length() <= R_OUT + DROP_PAD:
+		_pending_dissolve = {"c": c, "hi": hi, "at": at}
+		held = -1
+		intent.emit("play:%d" % hi)
+		_pending_dissolve = {}
+	else:
+		_rebuild()
+
+
+## The sticker dissolving into its target (the entry `sticker_dissolve`): it fades and shrinks where it was dropped.
+func _spawn_dissolve() -> void:
+	var data: Dictionary = _pending_dissolve
+	_pending_dissolve = {}
+	if not Motion.live(&"sticker_dissolve"):
+		return
+	var c: TakeoverCardState = data["c"]
+	var hi: int = int(data["hi"])
+	var n := Control.new()
+	n.name = "Dissolve"
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	n.size = CARD
+	n.position = (data["at"] as Vector2) - CARD * 0.5
+	n.pivot_offset = CARD * 0.5
+	n.texture_filter = CardIcons.MIP_FILTER
+	n.draw.connect(func() -> void: _program_sticker(n, CARD * 0.5, CARD, c, hi, 0.0, 0.0, 0.0, false))
+	add_child(n)
+	_dissolve_node = n
+	var tw: Tween = Motion.run(&"sticker_dissolve", n, ^"modulate:a", 0.0)
+	Motion.run(&"sticker_dissolve", n, ^"scale", Vector2.ONE * DISSOLVE_SCALE)
+	if tw != null:
+		tw.finished.connect(n.queue_free)
 
 
 # ---------------------------------------------------------------- COMMIT replay
@@ -203,43 +535,96 @@ func _build_rig(s: TakeoverState) -> void:
 	var v := VBoxContainer.new()
 	v.name = "Rig"
 	v.position = Vector2(LEFT_X, 4)
-	v.custom_minimum_size = Vector2(320, 0)
+	v.custom_minimum_size = Vector2(LEFT_W, 0)
+	v.add_theme_constant_override("separation", 6)
 	add_child(v)
+	if s.outcome == "":
+		v.add_child(_schedule_plate(s))
+	var rec := VBoxContainer.new()
+	rec.name = "VisitorRecord"
+	rec.add_child(_mono(make_label(tr("VISITOR RECORD"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
 	var hp_line: String = tr("%s  RUN HEALTH  %d") % [op.cs if op != null else "?", s.rhp]
 	if int(fc["hp_after"]) != s.rhp:
 		hp_line += "  →  %d" % int(fc["hp_after"])
-	v.add_child(_health_plaque(s, hp_line))
+	rec.add_child(_health_plaque(s, hp_line))
 	if won:
+		v.add_child(_plaque(rec))
 		v.add_child(_plaque(_piles(s)))
 		return
 	_ram = Control.new()
 	_ram.name = "Ram"
-	_ram.custom_minimum_size = Vector2(320, 30)
+	_ram.custom_minimum_size = Vector2(LEFT_W - 20.0, RAM_H)
 	_ram.draw.connect(_draw_ram)
-	v.add_child(_ram)
-	var grid := GridContainer.new()
-	grid.name = "Loaded"
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 6)
-	v.add_child(grid)
-	for hi in s.deck.hand.size():
-		grid.add_child(_card_face(hi, s.deck.hand[hi]))
-	v.add_child(_plaque(_piles(s)))
+	rec.add_child(_ram)
+	v.add_child(_plaque(rec))
+	_build_undo()
+
+
+## SC7a (A4): UNDO over its ROLLBACK [Z] in the bottom-left corner, either side of the page from SEND IT. Same move
+## (`undo`) and button name (`Move_undo`) as before; the plate is no bigger than its one button.
+func _build_undo() -> void:
+	var plate := PanelContainer.new()
+	plate.name = "UndoPlate"
+	plate.position = UNDO_POS
+	plate.custom_minimum_size = UNDO_SIZE
+	plate.add_theme_stylebox_override("panel", _glass_box(TEAL))
+	add_child(plate)
 	var rb := make_move_button(tr("ROLLBACK [Z]"), "undo")
+	rb.alignment = BoxContainer.ALIGNMENT_CENTER
 	for b in rb.find_children("*", "Button", true, false):
 		var bb := b as Button
-		bb.add_theme_font_override("font", Palette.mono())
-		# critic fight r1 (G1): nothing to roll back greys the plaque; the words are its tooltip
+		bb.text = tr("UNDO")
+		bb.add_theme_font_override("font", Palette.display())
+		bb.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.DISPLAY))
+		bb.add_theme_color_override("font_color", look.keyline)
+		bb.add_theme_color_override("font_hover_color", look.keyline)
+		bb.add_theme_color_override("font_disabled_color", Color(look.die_cut, DISABLED_TEXT_ALPHA))
+		# critic fight r1 (G1): nothing to roll back greys the sticker; the words are its tooltip
 		bb.disabled = fs.history.is_empty()
-		bb.tooltip_text = tr("Nothing to roll back.") if bb.disabled else ""
-		bb.add_theme_stylebox_override("normal", _glass_box(TEAL))
-		bb.add_theme_stylebox_override("disabled", _glass_box(DIM))
-		bb.add_theme_stylebox_override("hover", _glass_box(Palette.CELL_ACID))
-	v.add_child(rb)
+		bb.tooltip_text = tr("Nothing to roll back.") if bb.disabled else tr("ROLLBACK [Z]")
+		bb.add_theme_stylebox_override("normal", _undo_box(Palette.STICKER_BLUE))
+		bb.add_theme_stylebox_override("hover", _undo_box(Palette.STICKER_BLUE.lightened(0.15)))
+		bb.add_theme_stylebox_override("pressed", _undo_box(Palette.STICKER_BLUE.darkened(0.15)))
+		bb.add_theme_stylebox_override("disabled", _undo_box(Palette.STICKER_BLUE.darkened(UNDO_DISABLED_DARKEN)))
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(rb)
+	col.add_child(_mono(make_label(tr("ROLLBACK [Z]"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
+	plate.add_child(col)
 
 
-## Critic fight r1 (G5, v3_board): run health on a glass plaque, the name line in the display face and a strip of one
+## The UNDO sticker's vinyl: a die-cut white edge round `fill`.
+func _undo_box(fill: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = fill
+	sb.border_color = look.die_cut
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(6)
+	sb.set_content_margin_all(8)
+	return sb
+
+
+## The corp SCHEDULE plate: the plan part (or SCHEDULE), NOW / T+1 / T+2 tickets, the armed types and the corp's statuses.
+func _schedule_plate(s: TakeoverState) -> Control:
+	var box := VBoxContainer.new()
+	box.name = "Schedule"
+	# critic fight r1 (G2): one SCHEDULE caption (with the plan part when there is one), never two
+	var part: String = _plan_part_word(s)
+	box.add_child(_mono(make_label(part if part != "" else tr("SCHEDULE"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
+	for k in 3:
+		var nm: String = TakeoverRules.plan_step_name(s, s.turn + k, fs.C)
+		var tag: String = tr("NOW") if k == 0 else "T+%d" % k
+		box.add_child(_ticket("%s  %s" % [tag, nm.to_upper() if nm != "" else "-"], k))
+	var armed: PackedStringArray = []
+	for t in TakeoverRules.armed_types(s.copy(), fs.C):
+		armed.append(String(t))
+	box.add_child(_mono(make_label(tr("ARMED  %s") % (", ".join(armed) if not armed.is_empty() else "-"), UiTheme.font_px(UiTheme.CAPTION), INK)))
+	if not s.cs.is_empty():
+		box.add_child(_mono(make_label(_status_line(s.cs), UiTheme.font_px(UiTheme.CAPTION), TEAL)))
+	return _plaque(box)
+
+
+## Critic fight r1 (G5, v3_board): run health on the record, the name line in the display face and a strip of one
 ## tick per health point (lit, the forecast's loss in red, spent dark).
 func _health_plaque(s: TakeoverState, line: String) -> Control:
 	var box := VBoxContainer.new()
@@ -260,7 +645,7 @@ func _health_plaque(s: TakeoverState, line: String) -> Control:
 			var col: Color = Palette.GAIN if k < after else (PENCIL_RED if k < now else Palette.DESK_METAL)
 			strip.draw_rect(Rect2(k * (w + HEALTH_GAP), 0, w, HEALTH_TICK_H), col))
 	box.add_child(strip)
-	return _plaque(box)
+	return box
 
 
 ## A glass plaque (the Hud card's glass, the teal edge) round `c`.
@@ -290,7 +675,7 @@ func _draw_ram() -> void:
 	_ram.draw_string(f, Vector2(0, 20), tr("RAM"), HORIZONTAL_ALIGNMENT_LEFT, -1, px, TEAL)
 	var pips: int = maxi(s.en, s.cfg.energy)
 	var cost: int = 0
-	var hi: int = held if held >= 0 else _card_hot
+	var hi: int = _carried() if _carried() >= 0 else _card_hot
 	if hi >= 0 and hi < s.deck.hand.size() and fs.why_not(s.deck.hand[hi]).is_empty():
 		cost = fs.card_cost(s.deck.hand[hi])
 	var x: float = 40.0
@@ -303,23 +688,25 @@ func _draw_ram() -> void:
 				_ram.draw_line(r.position + Vector2(d * 6, 16), r.position + Vector2(d * 6 + 6, 0), PENCIL_YELLOW, 2.0)
 		x += 20.0
 	_ram.draw_string(f, Vector2(x + 4, 22), "%d/%d" % [s.en, pips], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.LABEL), INK)
-	x += 64.0
+	x = 0.0
 	for st in DefaceMarks.runner_stickers(s, fs.C, look):
 		var body: Vector2 = DefaceDraw.word_body(String(st["word"]), look.status_px)
-		DefaceDraw.word_sticker(_ram, Vector2(x + body.x * 0.5, 16), String(st["word"]), st["color"], look.status_px,
+		DefaceDraw.word_sticker(_ram, Vector2(x + body.x * 0.5, RAM_H - 18.0), String(st["word"]), st["color"], look.status_px,
 			_tilt(String(st["id"]).hash()), look)
 		x += body.x + look.value_gap * 2.0 + (PencilSet.word_size(String(st["value"]), look.pencil_num_step).x if st["value"] != "" else 0.0)
 
 
-func _card_face(hi: int, c: TakeoverCardState) -> Control:
+## Payload `hi`'s sticker on the page: a Button (click to play or hold, press and drag to peel and carry it). `live` is
+## false while the COMMIT replay shows the old hand (the stickers only sit there).
+func _card_face(hi: int, c: TakeoverCardState, live: bool = true) -> Control:
 	var d: BCardData = fs.C.card(c.k)
-	var w: Dictionary = fs.why_not(c)
+	var w: Dictionary = fs.why_not(c) if live else {}
 	var b := Button.new()
 	b.name = "Card_%d" % hi
 	b.custom_minimum_size = CARD
 	b.toggle_mode = true
 	b.flat = true
-	b.button_pressed = hi == held
+	b.button_pressed = live and hi == held
 	b.tooltip_text = BCardText.plain(TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(c.up, 0, 2)]), BCardText.glossary())
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	var face := Control.new()
@@ -327,7 +714,7 @@ func _card_face(hi: int, c: TakeoverCardState) -> Control:
 	face.set_anchors_preset(Control.PRESET_FULL_RECT)
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	face.texture_filter = CardIcons.MIP_FILTER
-	face.draw.connect(_draw_face.bind(face, hi))
+	face.draw.connect(_draw_face.bind(face, hi, c, live))
 	b.add_child(face)
 	_faces.append(face)
 	var box := VBoxContainer.new()
@@ -342,7 +729,11 @@ func _card_face(hi: int, c: TakeoverCardState) -> Control:
 		ps.word("why", BWords.why(w), Vector2(CARD.x * 0.5, note.custom_minimum_size.y * 0.5), look.pencil_num_step,
 			GreasePencilMark.Ink.THREAT)
 		ps.end()
+	if not live:
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return box
 	b.pressed.connect(func() -> void: press_card(hi))
+	b.gui_input.connect(_sticker_input.bind(hi))
 	b.mouse_entered.connect(func() -> void: _set_card_hot(hi))
 	b.mouse_exited.connect(func() -> void: _set_card_hot(-1))
 	return box
@@ -356,35 +747,35 @@ func _set_card_hot(hi: int) -> void:
 		f.queue_redraw()
 
 
-## Program `hi`'s die-cut sticker on the glass (placeholder silhouette per card kind): the liner outline only while it
-## is held (the sticker itself is drawn held, top right), greyscale vinyl when it cannot be used.
-func _draw_face(face: Control, hi: int) -> void:
-	var s: TakeoverState = fs.s
-	if hi >= s.deck.hand.size():
-		return
-	var c: TakeoverCardState = s.deck.hand[hi]
+## Payload `hi`'s sticker on the page (placeholder silhouette per card kind): only the die-cut's outline while it is
+## peeled off (the carried sticker is the ghost's), greyscale vinyl when it cannot be used.
+func _draw_face(face: Control, hi: int, c: TakeoverCardState, live: bool) -> void:
 	var size: Vector2 = face.size if face.size != Vector2.ZERO else CARD
-	if hi == held:
-		var shape: PackedVector2Array = DefaceDraw.silhouette(look.kind_shape(fs.C.card(c.k).kind), size * 0.8)
-		var liner := PackedVector2Array()
-		for p in shape:
-			liner.append(p + size * 0.5)
-		liner.append(liner[0])
-		face.draw_polyline(liner, Color(look.die_cut, 0.25), 1.5, true)
+	if live and hi == _carried():
+		_die_cut_outline(face, c.k, size * 0.5, size)
 		return
 	var bob: float = 0.0
-	if Motion.live(&"sticker_corner_flutter") and look.bob_period > 0.0:
+	if live and Motion.live(&"sticker_corner_flutter") and look.bob_period > 0.0:
 		bob = sin((_clock / look.bob_period + hi * 0.37) * TAU) * look.bob_px
-	var lift: float = look.held_lift * 0.5 if hi == _card_hot else 0.0
-	_program_sticker(face, size * 0.5 + Vector2(0, bob - lift), size, hi, _tilt(hi * 7 + 3), lift)
+	var lift: float = look.held_lift * 0.5 if live and hi == _card_hot else 0.0
+	_program_sticker(face, size * 0.5 + Vector2(0, bob - lift), size, c, hi, _tilt(hi * 7 + 3), lift, 0.0, live)
 
 
-## Draws program `hi` as a sticker centred on `at` in a box of `size` on `ci`.
-func _program_sticker(ci: CanvasItem, at: Vector2, size: Vector2, hi: int, tilt_deg: float, lift: float, curl: float = 0.0) -> void:
-	var s: TakeoverState = fs.s
-	var c: TakeoverCardState = s.deck.hand[hi]
+## The empty die-cut a peeled sticker leaves on the page: the outline of card `k`'s silhouette, pencilled, centred on `at`.
+func _die_cut_outline(ci: CanvasItem, k: String, at: Vector2, size: Vector2) -> void:
+	var shape: PackedVector2Array = DefaceDraw.silhouette(look.kind_shape(fs.C.card(k).kind), size * 0.8)
+	var liner := PackedVector2Array()
+	for p in shape:
+		liner.append(p + at)
+	liner.append(liner[0])
+	ci.draw_polyline(liner, Color(NotebookLook.shared().pen, DIE_CUT_ALPHA), 1.5, true)
+
+
+## Draws payload `c` (the hand's number `hi`) as a sticker centred on `at` in a box of `size` on `ci`.
+func _program_sticker(ci: CanvasItem, at: Vector2, size: Vector2, c: TakeoverCardState, hi: int, tilt_deg: float, lift: float,
+		curl: float = 0.0, live: bool = true) -> void:
 	var d: BCardData = fs.C.card(c.k)
-	var greyed: bool = not fs.why_not(c).is_empty()
+	var greyed: bool = live and not fs.why_not(c).is_empty()
 	var body: Vector2 = size * 0.8
 	var shape: PackedVector2Array = DefaceDraw.silhouette(look.kind_shape(d.kind), body)
 	ci.draw_set_transform(at, deg_to_rad(tilt_deg), Vector2.ONE)
@@ -452,36 +843,37 @@ func _plan_part_word(s: TakeoverState) -> String:
 			return tr("SCHEDULE: escalation")
 	return tr("SCHEDULE: loop, escalation next turn") if String(pp["next"]) == TakeoverPlan.PART_ENRAGE else tr("SCHEDULE: loop")
 
-func _build_corp(s: TakeoverState) -> void:
-	var v := VBoxContainer.new()
-	v.name = "Corp"
-	v.position = Vector2(RIGHT_X, 4)
-	v.custom_minimum_size = Vector2(310, 0)
-	add_child(v)
+## The title block (top right): the corp's drawing of its own wheel: its name and fight kind, the turn and where
+## ESCALATION starts.
+func _build_title(s: TakeoverState) -> void:
 	var wd: BWheelData = fs.C.wheels.get(s.cfg.arch, null)
 	var wname: String = TextDb.t(wd, "display_name") if wd != null else s.cfg.arch
 	var kind: String = tr("ELITE") if s.cfg.elite else (tr("BOSS") if s.cfg.boss else tr("FIGHT"))
+	var box := VBoxContainer.new()
 	var title := make_label("%s   %s" % [wname.to_upper(), kind], UiTheme.font_px(UiTheme.HEADING), TEAL)
 	title.add_theme_font_override("font", Palette.display())
-	v.add_child(title)
-	v.add_child(_mono(make_label(tr("TURN %d    ESCALATION from turn %d") % [s.turn, s.cfg.esc_from], UiTheme.font_px(UiTheme.CAPTION), INK)))
-	var part: String = _plan_part_word(s)
-	if s.outcome == "":
-		# critic fight r1 (G2): one SCHEDULE caption (with the plan part when there is one), never two
-		v.add_child(_mono(make_label(part if part != "" else tr("SCHEDULE"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
-		for k in 3:
-			var nm: String = TakeoverRules.plan_step_name(s, s.turn + k, fs.C)
-			var tag: String = tr("NOW") if k == 0 else "T+%d" % k
-			v.add_child(_ticket("%s  %s" % [tag, nm.to_upper() if nm != "" else "-"], k))
-		var armed: PackedStringArray = []
-		for t in TakeoverRules.armed_types(s.copy(), fs.C):
-			armed.append(String(t))
-		v.add_child(_mono(make_label(tr("ARMED  %s") % (", ".join(armed) if not armed.is_empty() else "-"), UiTheme.font_px(UiTheme.CAPTION), INK)))
-		if not s.cs.is_empty():
-			v.add_child(_mono(make_label(_status_line(s.cs), UiTheme.font_px(UiTheme.CAPTION), TEAL)))
+	box.add_child(title)
+	box.add_child(_mono(make_label(tr("TURN %d    ESCALATION from turn %d") % [s.turn, s.cfg.esc_from], UiTheme.font_px(UiTheme.CAPTION), INK)))
+	var plate := _plaque(box)
+	plate.name = "Title"
+	plate.position = TITLE_POS
+	plate.custom_minimum_size = Vector2(TITLE_W, 0)
+	add_child(plate)
+
+
+## The corp's side (SC7a): the title block, then the COMMIT FORECAST plate (the exact second read) with the drop
+## readout's words.
+func _build_corp(s: TakeoverState) -> void:
+	_build_title(s)
+	var v := VBoxContainer.new()
+	v.name = "Corp"
+	v.position = FORECAST_POS
+	v.custom_minimum_size = Vector2(290, 0)
+	add_child(v)
 	var hud := PanelContainer.new()
 	hud.name = "Hud"
-	hud.add_theme_stylebox_override("panel", _glass_box(TEAL))
+	# the exact forecast is the corp's own readout used against it: an amber frame on the cold glass
+	hud.add_theme_stylebox_override("panel", _glass_box(PENCIL_YELLOW))
 	v.add_child(hud)
 	var h := VBoxContainer.new()
 	hud.add_child(h)
@@ -491,10 +883,14 @@ func _build_corp(s: TakeoverState) -> void:
 		_hud_steps = null
 		_after_hud(v, s)
 		return
+	var head := _mono(make_label(tr("COMMIT FORECAST"), UiTheme.font_px(UiTheme.LABEL), PENCIL_YELLOW))
+	head.name = "ForecastHead"
+	h.add_child(head)
+	h.add_child(_mono(make_label(tr("exact"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
 	var owned := make_label(tr("OWNED  %d / 12  →  %d") % [int(fc["owned_before"]), int(fc["owned_after"])], UiTheme.font_px(UiTheme.HEADING), INK)
 	owned.add_theme_font_override("font", Palette.display())
 	h.add_child(owned)
-	var totals := _mono(make_label(tr("COMMIT FORECAST  +%d taken  -%d lost\nhealth %d → %d") % [int(fc["taken"]),
+	var totals := _mono(make_label(tr("+%d taken  -%d lost\nhealth %d → %d") % [int(fc["taken"]),
 		int(fc["lost"]), int(fc["hp_before"]), int(fc["hp_after"])], UiTheme.font_px(UiTheme.CAPTION), PENCIL_YELLOW))
 	totals.name = "Totals"
 	totals.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -526,7 +922,7 @@ func _after_hud(v: VBoxContainer, s: TakeoverState) -> void:
 			(_commit as SendItSticker).system_word = "COMMIT"
 			(_commit as SendItSticker).system_line = "END TURN"
 			(_commit as SendItSticker)._fit_size()
-			_commit.position = Vector2(RIGHT_X + 20, 560)
+			_commit.position = SEND_POS
 			_commit.pressed.connect(_commit_pressed)
 		_commit.disabled = replay != null
 		if _commit.get_parent() == self:
@@ -600,7 +996,7 @@ func _build_outcome(s: TakeoverState) -> void:
 	b.fold_room = true
 	b.set_meta("move", "continue")
 	b._fit_size()
-	b.position = Vector2(RIGHT_X + 20, 560)
+	b.position = SEND_POS
 	b.pressed.connect(func() -> void: intent.emit("continue"))
 	o.add_child(b)
 
@@ -631,6 +1027,10 @@ func _update_hud() -> void:
 				_hud_aim.text = String(a["reason"])
 		else:
 			_hud_aim.text = tr("%s held") % card_name(c.k) + "\n" + keys
+		if _readout != null:
+			# the corp's drop readout follows the cursor in the gutter (the forecast plate keeps the hover steps)
+			_readout.text = _hud_aim.text
+			_hud_aim.text = ""
 		return
 	if hover >= 0:
 		var lines: PackedStringArray = []
@@ -744,6 +1144,11 @@ func _unhandled_key_input(e: InputEvent) -> void:
 ## is held), clockwise on screen from the current one; Enter then plays it there. Handled before the GUI so focus
 ## navigation never takes it.
 func _input(e: InputEvent) -> void:
+	var mb := e as InputEventMouseButton
+	if mb != null and _carrying and not mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+		finish_carry()
+		get_viewport().set_input_as_handled()
+		return
 	var k := e as InputEventKey
 	if k == null or not k.pressed or k.keycode != KEY_TAB or fs == null or not is_visible_in_tree():
 		return
@@ -765,8 +1170,10 @@ func cycle_hover(dir: int) -> int:
 
 
 func _drop() -> void:
-	if held >= 0:
+	if held >= 0 or _carry_hi >= 0:
 		held = -1
+		_carrying = false
+		_carry_hi = -1
 		_rebuild()
 
 
@@ -1091,7 +1498,8 @@ func _lay_aim() -> void:
 		return
 	# critic fight r1: the route runs outside the rim (smooth curves from tag to tag, an arrow into each), the order
 	# numbers sit in their own circles on the rim, the rings frame each pick's content
-	var prev: Vector2 = look.held_at
+	var prev: Vector2 = _carry_pos()
+	var first: bool = true
 	for p in a["picks"]:
 		var sg: int = int(p["seg"])
 		var q: Vector2 = content_point(sg)
@@ -1099,7 +1507,8 @@ func _lay_aim() -> void:
 		var bend: Vector2 = CENTER + (prev.lerp(tag, 0.5) - CENTER).normalized() * (R_OUT + look.step_stagger * 2.5)
 		var leg: PackedVector2Array = PencilShapes.bezier(prev, bend, tag - (tag - bend).normalized() * look.step_circle_px, 24)
 		# the first leg (from the held sticker) keeps the aim line's key
-		var leg_key: String = "aim" if prev == look.held_at else "aim_%d" % sg
+		var leg_key: String = "aim" if first else "aim_%d" % sg
+		first = false
 		_pen.stroke(leg_key, PencilShapes.arrow(leg, look.mark_arrow_px * 0.6, SEED_ARROW + int(p["n"])), GreasePencilMark.Ink.PLAN, _pa())
 		var rr: float = look.pick_radius
 		_pen.circle("pick_%d" % sg, q, Vector2(rr, rr * 0.9), GreasePencilMark.Ink.PLAN, SEED_LOOP + int(p["n"]), _pa(), int(p["n"]) == 1)
@@ -1156,8 +1565,6 @@ func _draw_fx() -> void:
 		DefaceDraw.word_sticker(_fx, CENTER, String(st["stamp"]), look.stamp_win if bool(st["won"]) else look.stamp_loss, look.stamp_px,
 			-look.tilt_max_deg * 0.5, look)
 		return
-	if held >= 0 and held < s.deck.hand.size():
-		_program_sticker(_fx, look.held_at, CARD, held, 0.0, look.held_lift, look.peel_curl)
 
 
 func _one(p: PackedVector2Array) -> Array[PackedVector2Array]:

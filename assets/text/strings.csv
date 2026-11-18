@@ -226,6 +226,9 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 +%d more routes (lettered on the map),+%d more routes (lettered on the map)
 "+%d run health, not over the max, or an implant, or an upgrade.","+%d run health, not over the max, or an implant, or an upgrade."
 "+%d run health, not over the max.","+%d run health, not over the max."
+"+%d taken  -%d lost
+health %d → %d","+%d taken  -%d lost
+health %d → %d"
 +1 = %d,+1 = %d
 +SLOT %d cr,+SLOT %d cr
 ", a run in progress",", a run in progress"
@@ -1328,9 +1331,7 @@ CODEX // WHAT THE CELL KNOWS,CODEX // WHAT THE CELL KNOWS
 COLOR-BLIND CORRECTION,COLOR-BLIND CORRECTION
 COMBATS,COMBATS
 COMMIT,COMMIT
-"COMMIT FORECAST  +%d taken  -%d lost
-health %d → %d","COMMIT FORECAST  +%d taken  -%d lost
-health %d → %d"
+COMMIT FORECAST,COMMIT FORECAST
 COMMIT REPLAY  step %s of %d,COMMIT REPLAY  step %s of %d
 COMMON,COMMON
 COMMON · one pip,COMMON · one pip
@@ -3151,6 +3152,7 @@ PATIENT RECOVERY  //  COLLECTIONS  //  COMPLIANCE,PATIENT RECOVERY  //  COLLECTI
 PATROL IT INSTEAD,PATROL IT INSTEAD
 "PATROL: loot, Heat and Rank, no objective.","PATROL: loot, Heat and Rank, no objective."
 PAUSED,PAUSED
+PAYLOADS,PAYLOADS
 PAYOUT,PAYOUT
 PEEL TO INSPECT,PEEL TO INSPECT
 PERFECT,PERFECT
@@ -3261,6 +3263,7 @@ Protan (red-weak),Protan (red-weak)
 Pull a unit one ring in,Pull a unit one ring in
 Purge Threshold,Purge Threshold
 Puts every setting on every tab back to its default.,Puts every setting on every tab back to its default.
+QUEUE %d   SPENT %d   DELETED %d,QUEUE %d   SPENT %d   DELETED %d
 QUIT,QUIT
 Quit,Quit
 Quit REBEL_CELL?,Quit REBEL_CELL?
@@ -4898,6 +4901,7 @@ VICTORY,VICTORY
 VIEW LOADOUT,VIEW LOADOUT
 VIRUS,VIRUS
 VIRUS KEY,VIRUS KEY
+VISITOR RECORD,VISITOR RECORD
 VOICE ONLY // NO FEED,VOICE ONLY // NO FEED
 VOICE TRANSCRIPT,VOICE TRANSCRIPT
 Virus,Virus
@@ -5060,6 +5064,7 @@ every one,every one
 every tab back to its defaults,every tab back to its defaults
 every talent %s could get: %d %s + %d any class . planning only,every talent %s could get: %d %s + %d any class . planning only
 everything unlocked,everything unlocked
+exact,exact
 exploit,exploit
 exploits,exploits
 falls,falls
@@ -5122,6 +5127,7 @@ lime=you red=target box=view,lime=you red=target box=view
 lives (back to HQ),lives (back to HQ)
 lo-fi loop: HQ,lo-fi loop: HQ
 load,load
+loaded %d . keys 1-%d,loaded %d . keys 1-%d
 locked,locked
 locked link,locked link
 locker full,locker full
