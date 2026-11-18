@@ -7,6 +7,7 @@ extends Node
 ##   fight_held_picks      the aimed program whose aim has the most picks held, its best wedge hovered (WORM picks)
 ##   fight_cannot_stick    the same program over a wedge it cannot target, clicked (circle-and-slash + refusal line)
 ##   fight_resolve_mid     the COMMIT replay of the first turn with at least MIN_REPLAY steps, held at its middle step
+##   fight_page_flip       r5: the first new hand's page flip, held at FLIP_AT (when motion is live; else no shot)
 ##   fight_win             the won board (win ring, OURS NOW) once the last replay is over
 ##   reward_page           the won reward page, a card (and an implant when offered) selected as a press does
 ##   reward_bits_early / reward_bits_mid / reward_bits_late
@@ -28,6 +29,8 @@ const MOTION_WAIT_CAP := 900
 const REPLAY_WAIT_CAP := 1200
 ## A turn's COMMIT replay is shot mid-step when its trace has at least this many steps (else the longest one seen).
 const MIN_REPLAY := 6
+## The page flip's shot: the share of its turn it is held at (A4's mid-flip frame).
+const FLIP_AT := 0.45
 ## Frames for retired pencil to wipe off (and the step playing now to write on) before the held replay is shot.
 const PENCIL_SETTLE := 60
 ## Shares of the page-close fx length the bits are shot at.
@@ -209,11 +212,27 @@ func _fight_shots() -> void:
 
 ## Plays the driver's programs, then COMMIT through the view (so its replay runs); shoots the first long replay mid-step,
 ## and the won board.
+## r5: the first page flip (a new hand drawn) is held at FLIP_AT of its turn and shot, then landed.
+func _flip_shot() -> void:
+	if shots.has("fight_page_flip") or _fv() == null:
+		return
+	var fl: Variant = _fv().get("_flip")
+	if not (fl is PageFlip) or not is_instance_valid(fl) or not (fl as PageFlip).motion_running():
+		return
+	var f: PageFlip = fl
+	f.set_process(false)
+	f.progress = FLIP_AT
+	f.queue_redraw()
+	await _shot("fight_page_flip", 4)
+	f.complete_motion()
+
+
 func _fight_to_win() -> void:
 	for step in MAX_STEPS:
 		var c: BCampaignState = game.gs.c
 		if c.screen != BCampaignState.SCREEN_FIGHT:
 			return
+		await _flip_shot()
 		if c.fight.outcome != "":
 			await _wait_replay_over()
 			if c.fight.outcome == "won":

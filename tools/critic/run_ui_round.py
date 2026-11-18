@@ -70,6 +70,7 @@ SHOTS: list[tuple[str, str, str, list[str], list[str]]] = [
     ("fight", "worm_held_picks", "fight", ["fight_held_picks"], [ref(*V3, "v3_worm.png"), ref(*V3, "v3_play.png")]),
     ("fight", "cannot_stick", "fight", ["fight_cannot_stick"], [ref(*DF3, "df3_invalid.png"), ref(*V3, "v3_play.png")]),
     ("fight", "resolve_mid_step", "fight", ["fight_resolve_mid"], [ref(*V3, "v3_resolve.png")]),
+    ("fight", "page_flip", "fight", ["fight_page_flip"], ["D:/rc_tmp/critic/alts/fight_clash/alt_A4_flip.png"]),
     ("fight", "win", "fight", ["fight_win"], [ref(*V3, "v3_win.png")]),
     ("reward", "router_first_fight", "fight", ["reward_page"],
      [ref(*B107, "netrun_reward_a.png"), ref("card_icons", "reward_router_before_after.png")]),
