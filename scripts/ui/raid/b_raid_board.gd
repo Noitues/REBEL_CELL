@@ -179,6 +179,8 @@ func _draw_slots(px: float) -> void:
 			seen[c] = true
 	for c in lit:
 		seen[c] = true
+	if look_on and look.plaza_on and hq_stop():
+		_plaza(seen.keys(), px)
 	for c in seen:
 		var on: bool = lit.has(c)
 		if look_on and not on:
@@ -290,6 +292,34 @@ func cell_state(c: int) -> String:
 	if c == hover:
 		return CELL_HOVER
 	return CELL_VALID
+
+
+## RS1b pass 9 (judge raid_ig12: "at the HQ stop the cells float as a zig-zag ribbon over the buildings; seat them on
+## the ground or a cleared plaza"): the convex hull of `cells`' polygons grown by RaidLook plaza_grow cells, filled as a
+## dark paved plaza with a drop shadow and an ink kerb, so the cells sit on it instead of on the rooftops.
+func _plaza(cells: Array, px: float) -> void:
+	var pts := PackedVector2Array()
+	for c in cells:
+		pts.append_array(polys[int(c)])
+	if pts.size() < 3:
+		return
+	var hull: PackedVector2Array = Geometry2D.convex_hull(pts)
+	var grown: Array = Geometry2D.offset_polygon(hull, px * look.plaza_grow, Geometry2D.JOIN_ROUND)
+	for g in grown:
+		var poly: PackedVector2Array = g
+		draw_colored_polygon(Transform2D(0.0, look.held_shadow * 2.0) * poly, Color(Palette.SHADOW, look.plaza_shadow_alpha))
+		draw_colored_polygon(poly, Color(look.plaza_ink, look.plaza_alpha))
+		var ring: PackedVector2Array = poly.duplicate()
+		ring.append(poly[0])
+		draw_polyline(ring, Palette.INK, 3.0, true)
+		draw_polyline(ring, Color(BRaidLook.GRID, look.plaza_kerb_alpha), 1.5, true)
+
+
+## RS1b pass 9: whether the stop fought is our HQ (the route banner's hq_stop).
+func hq_stop() -> bool:
+	if gs == null or gs.raid == null:
+		return false
+	return gs.raid.at_hq_stop()
 
 
 ## Cell polygon `poly` grown round `centre` so its half size `px` reaches `min_px`, at most `grow_max` times. Pure.

@@ -226,6 +226,14 @@ const PATH := "res://content/config/raid_look.tres"
 @export var held_dim_alpha: float = 0.32
 ## RS1b pass 9 (judge raid_ig12): a placed device's token is this share of its cell across.
 @export var device_token_k: float = 0.78
+## RS1b pass 9 (judge raid_ig12, HQ stop): the cleared plaza under the HQ board's cells: on, its ink and alpha, how
+## many cells it reaches past the cells' hull, its drop shadow alpha and its kerb line's alpha.
+@export var plaza_on: bool = true
+@export var plaza_ink: Color = Palette.NIGHT_SKY
+@export var plaza_alpha: float = 0.82
+@export var plaza_grow: float = 0.35
+@export var plaza_shadow_alpha: float = 0.5
+@export var plaza_kerb_alpha: float = 0.5
 @export var reach_label_gap: float = 6.0
 ## Critic r1 (raid 4): the aftermath dims the board this much under the report (the plate keeps the city readable).
 @export var after_dim_alpha: float = 0.35
