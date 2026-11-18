@@ -302,7 +302,12 @@ func _place() -> void:
 				for li in s.layers.size():
 					for nd in s.layers[li]:
 						lvl[(nd as StreetNodeState).id] = li
-				fit = BStreetStage.fit_e_pose(cfg, run, vs, e_fit_safe(safe), place, ground, ids, cid, e_close, group, lvl)
+				var ugd: Dictionary = {}  # E11e: build's PG8a underground of this run (null: golden mode / off: the stub)
+				if cfg.zr_e_ug_real and gs.city != null:
+					var ug_obj: Underground = gs.city.underground_for(run)
+					if ug_obj != null:
+						ugd = ug_obj.to_dict()
+				fit = BStreetStage.fit_e_pose(cfg, run, vs, e_fit_safe(safe), place, ground, ids, cid, e_close, group, lvl, ugd)
 			else:
 				var b4: Dictionary = b4_track(s)
 				fit = BStreetStage.fit_run_pose(cfg, run, vs, safe, place, ground, b4.get("track", Vector2.INF),

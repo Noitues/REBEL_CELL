@@ -2927,6 +2927,13 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_grid_row_bu: float = 6.2
 @export var zr_e_grid_ground_bu: float = 0.3
 @export var zr_e_grid_up_rows: int = 2
+## E11e (PG0 safe): the cells sized by the rooms: a column zr_e_grid_col_k times the widest room, a row zr_e_grid_row_k times
+## the tallest (zr_e_grid_col_bu / _row_bu only with no room box).
+@export var zr_e_grid_col_k: float = 1.45
+@export var zr_e_grid_row_k: float = 1.15
+## E11e: the section draws build's PG8a Underground (BCityMap.underground_for(run).to_dict(), stretched along the grid) when
+## there is one; the stub (NetrunUnderStub) is the fallback (golden mode, the planner off).
+@export var zr_e_ug_real: bool = true
 ## E11d (coordinator): the current room's forks sit at most zr_e_grid_fork_rows rows from its row in their columns (a view
 ## rule: a frontage fork stays above grade, a section fork under it).
 @export var zr_e_grid_fork_rows: int = 1
