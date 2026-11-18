@@ -14679,3 +14679,21 @@ Answers to the procgen art questions logged under "Facade rules, procgen slice 1
 - Open questions for the designer:
   - Kit layer 90 rain is drawn at `zr_e_kit_rain_k` 0.5 over the whole street.
   - Doors (`cut_door`) and ladders are not placed yet; pass 2's props and figures (prop_figure_*, crates, lamps, puddles) are not seated yet.
+
+### Netrun E13 k6: the blind judge's k5 notes against the kit's proof (coordinator, 2026-11-18)
+- Cut-off rooms are no longer drawn (the closed cut stretched to a room read as an empty black box); the earth, strata and runs show through, and only open rooms cut the runs.
+- A kit piece without a sprite draws nothing (the placeholder colours and `zr_e_kit_ph_cols` are gone). `NetrunKitPlan.misses` lists every lookup that found no piece, and the view prints them when `zr_e_kit_log_misses` is on.
+- Room variety: a room's host variant tries every PG8a kind it overlaps, most overlap first, before variant 0. `zr_e_kit_room_flavour_k` (0.35) of rooms take a host-matching kit room kind with no node type of its own (cache, workshop, tunnel room ...): look only, the card still names the node type. Open question for the designer: is a flavour room look acceptable for a fight node?
+- Facades follow the kit's proof:
+  - `zr_e_kit_win_rows` (2) window rows a storey, on every storey. A type without bay windows (office ribbons, glass towers) takes the kit's narrow lit pieces, as the proof does.
+  - The ground-floor piece only on a retail ground.
+  - The street over the grade line at the facades' feet.
+  - The far city band on grade (`zr_e_kit_sky_base_storeys` 0).
+  - The sky haze is added over the sky only, no longer over the facades.
+- Width volumes (basements) go row by row through the room rows' free cells.
+- The duplicate fork badge: k5's fix measured against the HUD safe rect, which the kit stage frames past. Now a next room whose number tag lies inside the window takes no edge pointer.
+- Not taken:
+  - E7's stratum labels on route rooms, which conflict with A-195 (no room labels).
+  - The lit metro platform, which shows only where the run's PG8a plan has a metro.
+  - Room 1 under room 2's column, which comes from the layout (E7 also stacks a layer's rooms in one column).
+  - The help card, which is the HUD (build's lane).

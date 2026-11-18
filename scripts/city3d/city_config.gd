@@ -3023,7 +3023,12 @@ func tier_for(city_quality: int) -> int:
 ## with a car and of a station's figure slots with a figure, the rain layer's opacity.
 @export var zr_e_kit_storeys: Vector2i = Vector2i(2, 3)
 ## The storeys over grade the far city band stands on (it shows over the low roofs and in open lots).
-@export var zr_e_kit_sky_base_storeys: float = 1.0
+@export var zr_e_kit_sky_base_storeys: float = 0.0
+## k6: lit window rows per storey (the kit proof's two), the share of rooms that take a host-matching kit room kind with no
+## node type of its own (look only), and whether the view logs the plan's lookups that found no piece.
+@export var zr_e_kit_win_rows: int = 2
+@export var zr_e_kit_room_flavour_k: float = 0.35
+@export var zr_e_kit_log_misses: bool = true
 ## A PG8a run with less than this share of its length clear of the rooms takes its own course under the room rows.
 @export var zr_e_kit_run_seen_k: float = 0.5
 @export var zr_e_kit_ground_share: float = 0.25
@@ -3058,19 +3063,6 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_kit_ind_share: float = 0.2
 @export var zr_e_kit_office_min_floors: int = 6
 @export var zr_e_kit_floors_per_type: float = 4.0
-## The placeholders' colours (a piece without its sprite), by piece id or family (KIT_SPEC families; E7's palette).
-@export var zr_e_kit_ph_cols: Dictionary = {"sky_fill": Color(0.05, 0.045, 0.08), "sky_glow": Color(0.16, 0.07, 0.2),
-	"sky_band": Color(0.09, 0.07, 0.13), "stratum_paving": Color(0.26, 0.24, 0.3), "stratum_fill": Color(0.3, 0.23, 0.18),
-	"stratum_clay": Color(0.25, 0.18, 0.15), "stratum_rock": Color(0.18, 0.14, 0.23), "stratum_deep": Color(0.12, 0.09, 0.16),
-	"cut_grade": Color(0.62, 0.66, 0.76), "cut_frame": Color(0.05, 0.04, 0.07), "cut_edge": Color(0.7, 0.74, 0.84),
-	"feature_sewer": Color(0.24, 0.17, 0.14), "feature_metro": Color(0.2, 0.2, 0.24), "feature_metro_platform": Color(0.32, 0.3, 0.34),
-	"feature_metro_car": Color(0.62, 0.6, 0.52), "feature_gallery": Color(0.17, 0.27, 0.3), "feature_cable_vault": Color(0.15, 0.2, 0.26),
-	"feature_sump": Color(0.14, 0.26, 0.3), "feature_pump_room": Color(0.18, 0.24, 0.27), "feature_basement": Color(0.22, 0.2, 0.26),
-	"feature_built_wall": Color(0.2, 0.19, 0.24), "feature_rider": Color(0.06, 0.05, 0.08),
-	"facade_wall_brick": Color(0.28, 0.18, 0.22), "facade_wall_concrete": Color(0.22, 0.2, 0.28), "facade_wall_panel": Color(0.17, 0.17, 0.25),
-	"facade_window_lit": Color(0.9, 0.66, 0.4), "facade_window_unlit": Color(0.07, 0.07, 0.11), "facade_shop": Color(0.3, 0.5, 0.55),
-	"facade_roof": Color(0.1, 0.09, 0.13), "facade_pier": Color(0.13, 0.11, 0.17), "facade_slab": Color(0.36, 0.32, 0.42),
-	"facade_sign": Color(0.36, 0.88, 1.0), "stair_core": Color(0.07, 0.06, 0.1), "prop": Color(0.2, 0.18, 0.22)}
 ## The grid: a column per run level zr_e_stage_col_m apart; a room zr_e_stage_room_m (w, h, d); storey rows above grade from
 ## zr_e_stage_ground_m over grade zr_e_stage_up_pitch_m apart (zr_e_grid_up_rows of them); band rows under grade with their
 ## tops zr_e_stage_under_tops_m under grade; zr_e_stage_side_m of frontage and section past the first and last column.

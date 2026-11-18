@@ -48,6 +48,9 @@ const TALL_K := 1.5
 ## BAND_K of a column wide is a band (a ribbon, a clerestory) along its storey, not a bay window.
 const BAY_K := 2.0
 const SILL_K := 0.3
+## With two or more window rows a storey: the lowest and highest row's sill (share of a storey; the kit proof's rows).
+const SILL_LO_K := 0.12
+const SILL_HI_K := 0.62
 const BAND_K := 0.5
 ## The metro's cars: the first one this share of a car in, then one slot every CAR_PITCH_K car lengths.
 const CAR_LEAD_K := 0.3
@@ -68,6 +71,14 @@ static func make(lay: Dictionary, ctx: Dictionary, kit: NetrunKitDef, cfg: CityC
 	var out: Array[Dictionary] = p.out
 	out.sort_custom(less)
 	return out
+
+
+## The lookups of `make` (same inputs) that found no piece: "group entity" each, in the order made (nothing is drawn for
+## them). The view logs them (zr_e_kit_log_misses).
+static func misses(lay: Dictionary, ctx: Dictionary, kit: NetrunKitDef, cfg: CityConfig, city_seed: int) -> PackedStringArray:
+	var p := _Builder.new(lay, ctx, kit, cfg, city_seed)
+	p.run()
+	return p.missed
 
 
 ## The placements' order: layer, then order (a stratum's depth rank), then piece id (content id), then entity, x, y.
@@ -138,7 +149,8 @@ class _Builder:
 	var street: String = ""
 	var el: Dictionary = {}
 	var deep_y: float = -1.0  # the next free depth (px) under the room rows for a run the rooms would hide (-1: unset)
-	var vol_px: Array[Dictionary] = []  # the plan's volumes in px: {"kind", "rect"} (the rooms' hosts)
+	var vol_px: Array[Dictionary] = []
+	var missed: PackedStringArray = PackedStringArray()  # the plan's volumes in px: {"kind", "rect"} (the rooms' hosts)
 
 	func _init(p_lay: Dictionary, p_ctx: Dictionary, p_kit: NetrunKitDef, p_cfg: CityConfig, p_seed: int) -> void:
 		lay = p_lay
@@ -193,7 +205,10 @@ class _Builder:
 		return String(el.get(name, "?"))
 
 	func put(p: NetrunKitPiece, r: Rect2, group: String, ent: String, extra: Dictionary = {}) -> void:
-		if p == null or r.size.x <= 0.0 or r.size.y <= 0.0:
+		if p == null:
+			missed.append("%s %s" % [group, ent])
+			return
+		if r.size.x <= 0.0 or r.size.y <= 0.0:
 			return
 		var d: Dictionary = {"piece_id": p.piece_id, "variant": p.variant, "x": r.position.x, "y": r.position.y, "w": r.size.x,
 			"h": r.size.y, "layer": p.layer, "order": 0, "group": group, "light_state": NetrunKitPlan.LIGHT_NONE,
@@ -236,7 +251,7 @@ class _Builder:
 		var ids: Array = rooms.keys()
 		IdSort.sort_ids(ids)
 		for id in ids:
-			if not bool((rooms[id] as Dictionary)["up"]):
+			if not bool((rooms[id] as Dictionary)["up"]) and bool((rooms[id] as Dictionary)["open"]):
 				out_s.append(((rooms[id] as Dictionary)["rect"] as Rect2).grow(NetrunKitPlan.CUT_PX))
 		return out_s
 
@@ -316,8 +331,10 @@ class _Builder:
 			_clutter(ent, typ, age, x0, roof_y)
 			_signs(ent, typ, age, x0, st)
 			var retail: String = "True" if bool(bd.get("retail_ground", false)) else "False"
-			var gf: NetrunKitPiece = pick(idx.find_loose({"kind": "facade", "role": "ground_floor", "type": typ,
-				"retail_ground": retail}, ["retail_ground", "type"]), ent, "ground")
+			var gf: NetrunKitPiece = null
+			if retail == "True":
+				gf = pick(idx.find_loose({"kind": "facade", "role": "ground_floor", "type": typ, "retail_ground": retail}, ["type"]),
+					ent, "ground")
 			if gf != null:
 				put(gf, Rect2(x0, -kit.storey_h, cw, kit.storey_h), g, ent + "/ground", {"glow_k": cfg.zr_e_kit_glow_win_k})
 			_lit(ent, typ, x0, 1 if gf != null else 0, st)
@@ -382,21 +399,30 @@ class _Builder:
 	func _lit(ent: String, typ: String, x0: float, s0: int, st: int) -> void:
 		var lit: Array[NetrunKitPiece] = idx.find({"kind": "facade", "type": typ, "lit": "True"})
 		var dark: Array[NetrunKitPiece] = idx.find({"kind": "facade", "type": typ, "lit": "False"})
+		var narrow := func(q: NetrunKitPiece) -> bool: return q.size.x < kit.col_w * NetrunKitPlan.BAND_K
+		if lit.is_empty() or dark.is_empty() or not narrow.call(lit[0]):
+			# k6: no bay windows for the type (an office ribbon, a glass tower): the kit's narrow lit pieces, as its proof does
+			lit.assign(idx.find({"kind": "facade", "lit": "True"}).filter(narrow))
+			dark.assign(idx.find({"kind": "facade", "lit": "False"}).filter(narrow))
 		if lit.is_empty() or dark.is_empty():
 			return
 		var cw: float = kit.col_w
 		var band: bool = lit[0].size.x >= cw * NetrunKitPlan.BAND_K
 		var bays: int = 1 if band else maxi(int(cw / (lit[0].size.x * NetrunKitPlan.BAY_K)), 1)
 		var pitch: float = cw / float(bays)
+		var rows: int = 1 if band else maxi(cfg.zr_e_kit_win_rows, 1)
 		for s in range(s0, st):
-			for b in bays:
-				var we: String = "%s/w%d.%d" % [ent, s, b]
-				var on: bool = u(we, "lit") < cfg.zr_e_stage_win_lit
-				var p: NetrunKitPiece = pick(lit if on else dark, we, "piece")
-				var wy: float = -float(s) * kit.storey_h - kit.storey_h * NetrunKitPlan.SILL_K - p.size.y
-				var w: float = cw if band else p.size.x
-				var r := Rect2(x0 + pitch * (float(b) + 0.5) - w * 0.5, wy, w, p.size.y)
-				put(p, r, NetrunKitPlan.G_FACADE, we, {"glow_k": cfg.zr_e_kit_glow_win_k})
+			for row in rows:
+				for b in bays:
+					var we: String = "%s/w%d.%d.%d" % [ent, s, row, b]
+					var on: bool = u(we, "lit") < cfg.zr_e_stage_win_lit
+					var p: NetrunKitPiece = pick(lit if on else dark, we, "piece")
+					var sill: float = kit.storey_h * (NetrunKitPlan.SILL_K if rows == 1 else lerpf(NetrunKitPlan.SILL_LO_K,
+						NetrunKitPlan.SILL_HI_K, float(row) / float(rows - 1)))
+					var wy: float = -float(s) * kit.storey_h - sill - p.size.y
+					var w: float = cw if band else p.size.x
+					var r := Rect2(x0 + pitch * (float(b) + 0.5) - w * 0.5, wy, w, p.size.y)
+					put(p, r, NetrunKitPlan.G_FACADE, we, {"glow_k": cfg.zr_e_kit_glow_win_k * lerpf(0.6, 1.2, u(we, "glow"))})
 
 	# ------------------------------------------------------------ the section (PG8a)
 
@@ -419,15 +445,11 @@ class _Builder:
 		var kx: float = float(cols) * cfg.zr_e_stage_col_m / maxf(length_m, 0.001)
 		var kz: float = cfg.zr_e_stage_depth_m / maxf(zmax, 0.001)
 		var bottom: float = _px(0.0, -cfg.zr_e_stage_depth_m - NetrunKitPlan.DEPTH_PAD_M).y
-		var tops: PackedFloat32Array = cfg.zr_e_stage_under_tops_m
-		var under_top: float = _px(0.0, -tops[0]).y if not tops.is_empty() else kit.band_h
-		# the street under the grade line, then the grade course
+		# the street at the facades' feet over the grade line, then the grade course under it
 		var sp: NetrunKitPiece = pick(idx.find({"kind": "cut", "role": "street"}), "street", "piece")
 		var y: float = 0.0
 		if sp != null:
-			var sh: float = minf(sp.size.y, maxf(under_top - NetrunKitPlan.CUT_PX, 0.0))
-			put(sp, Rect2(xa, 0.0, xb - xa, sh), NetrunKitPlan.G_STRATUM, "street")
-			y = sh
+			put(sp, Rect2(xa, -sp.size.y, xb - xa, sp.size.y), NetrunKitPlan.G_STRATUM, "street")
 		var pv: NetrunKitPiece = pick(idx.find({"kind": "stratum", "role": "grade"}), "paving", "piece")
 		if pv != null:
 			_stratum(pv, Rect2(xa, y, xb - xa, pv.size.y), "stratum/paving", 0)
@@ -515,7 +537,22 @@ class _Builder:
 			return
 		if widths.is_empty():
 			return
-		for part2 in free_parts(vr, NetrunKitPlan.G_FEATURE, avoid):
+		# k6 (the kit proof fills the free cells): a tall width volume (a basement) goes row by row through the room rows'
+		# free cells, the rest of it as one band
+		var bands: Array[Rect2] = []
+		var wt: float = cfg.zr_e_stage_cell_wall_m
+		for row: int in [-1, -2]:
+			var rs: Vector2 = NetrunSectionLayout.row_span(cfg, row)
+			var ry0: float = maxf(_px(0.0, rs.y + wt).y, vr.position.y)
+			var ry1: float = minf(_px(0.0, rs.x - wt).y, vr.end.y)
+			if ry1 - ry0 > kit.band_h * NetrunKitPlan.MIN_SPAN_K:
+				bands.append(Rect2(vr.position.x, ry0, vr.size.x, ry1 - ry0))
+		if bands.is_empty():
+			bands.append(vr)
+		var cells: Array[Rect2] = []
+		for bd in bands:
+			cells.append_array(free_parts(bd, NetrunKitPlan.G_FEATURE, avoid))
+		for part2 in cells:
 			var pe2: String = "%s/%d" % [ent, int(round(part2.position.x))]
 			var x: float = part2.position.x
 			while x < part2.end.x - kit.col_w * NetrunKitPlan.MIN_SPAN_K:
@@ -732,9 +769,19 @@ class _Builder:
 				hit = v
 		return hit
 
-	## The PG8a kind of the plan volume room rect `r` overlaps most ("" none).
-	func _host(r: Rect2) -> String:
-		return String(_host_vol(r).get("kind", ""))
+	## The PG8a kinds of the plan volumes room rect `r` overlaps, most overlap first (ties by kind).
+	func _hosts(r: Rect2) -> Array[String]:
+		var area: Dictionary = {}
+		for v: Dictionary in vol_px:
+			var o: Rect2 = r.intersection(v["rect"])
+			if o.has_area():
+				area[String(v["kind"])] = float(area.get(String(v["kind"]), 0.0)) + o.get_area()
+		var out_h: Array[String] = []
+		for k: String in area:
+			out_h.append(k)
+		out_h.sort_custom(func(a: String, b: String) -> bool:
+			return float(area[a]) > float(area[b]) or (float(area[a]) == float(area[b]) and a < b))
+		return out_h
 
 	## The cut pieces (`want` plus kind cut) for room rect `r`: the ones whose tags.arch is its host volume's kind or form
 	## (a sewer's or an undercity tunnel's arch) when the kit has them, else the ones with no arch.
@@ -754,19 +801,21 @@ class _Builder:
 		return idx.find(w, avoid)
 
 	## A room piece of `cands`: its family (a room kind and width) by the draw, then the family's variant whose tags.host is
-	## `host` (the PG8a kind it stands in, or above), else the family's variant 0.
-	func _hosted(cands: Array[NetrunKitPiece], ent: String, host: String) -> NetrunKitPiece:
+	## the first of `hosts` it has (the PG8a kinds it stands in, most overlap first, or above), else the family's variant 0.
+	func _hosted(cands: Array[NetrunKitPiece], ent: String, hosts: Array[String]) -> NetrunKitPiece:
 		if cands.is_empty():
 			return null
 		var fams: Dictionary = idx.families(cands)
 		var names: Array[String] = NetrunKitIndex.names(fams)
 		var fam: Array[NetrunKitPiece] = fams[names[clampi(int(u(ent, "room/family") * float(names.size())), 0, names.size() - 1)]]
+		for h in hosts:
+			for p in fam:
+				if idx.tag(p, "host") == h:
+					return p
 		var v0: NetrunKitPiece = fam[0]
-		for p in fam:
-			if host != "" and idx.tag(p, "host") == host:
-				return p
-			if p.variant < v0.variant:
-				v0 = p
+		for p2 in fam:
+			if p2.variant < v0.variant:
+				v0 = p2
 		return v0
 
 	## The rooms: an open room's piece (kind room with its node type in tags.node_types, else its room kind; its width
@@ -784,16 +833,25 @@ class _Builder:
 			var ent: String = "node/%d" % int(id)
 			var up: bool = bool(rm["up"])
 			if not bool(rm["open"]):
-				if not up:
-					put(pick(_cuts({"role": "closed"}, {}, r, false), ent, "closed"), r, NetrunKitPlan.G_CUT, ent,
-						{"light_state": NetrunKitPlan.LIGHT_OFF})
-				continue
+				continue  # k6: a cut-off room is not drawn (the street's earth, strata and runs show through)
 			var wc: String = "tall" if bool(rm["tall"]) else NetrunKitPlan.width_for(r.size.x / kit.col_w)
 			var cands: Array[NetrunKitPiece] = idx.find_loose({"kind": "room", "node_types": String(types.get(id, "")),
 				"width": wc}, ["width"])
 			if cands.is_empty():
 				cands = idx.find_loose({"kind": "room", "room_kind": String(kinds.get(id, "")), "width": wc}, ["width", "room_kind"])
-			var p: NetrunKitPiece = _hosted(cands, ent, "above" if up else _host(r))
+			var hosts: Array[String] = _hosts(r)
+			if up:
+				hosts = ["above"]
+			if u(ent, "room/flavour") < cfg.zr_e_kit_room_flavour_k:
+				# k6: some rooms take a kit room kind with no node type of its own that stands in the same host (cache,
+				# workshop, tunnel room ...): the look varies, the card still names the node type
+				var fl: Array[NetrunKitPiece] = []
+				for fp in idx.find_loose({"kind": "room", "node_types": "", "width": wc}, ["width"]):
+					if hosts.has(idx.tag(fp, "host")):
+						fl.append(fp)
+				if not fl.is_empty():
+					cands = fl
+			var p: NetrunKitPiece = _hosted(cands, ent, hosts)
 			var state: String = state_of(int(id))
 			var dim: float = cfg.zr_e_kit_off_k if state == NetrunKitPlan.LIGHT_OFF else 1.0
 			var cut: NetrunKitPiece = pick(_cuts({"in": "facade" if up else "earth"}, {"role": "closed"}, r, up), ent, "cut")

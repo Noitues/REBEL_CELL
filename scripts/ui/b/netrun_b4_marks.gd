@@ -260,7 +260,16 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 		for id in ids:
 			edge_rects[id] = opens.get(id, rects[id])
 		# E6: the options the frame leaves out; E8: at the frame's own edge, lifted only over a HUD panel under it
-		out["edges"] = clear_pointers(edge_pointers(cfg, s, edge_rects, bounds, hover), eo.get("keep_out", []), cfg)
+		var edges: Array[Dictionary] = edge_pointers(cfg, s, edge_rects, bounds, hover)
+		var win: Rect2 = eo.get("window", Rect2())
+		if win.has_area():
+			# E13 k6: a next room whose own number tag shows in the window takes no second badge at the frame's edge
+			var shown: Dictionary = {}
+			for nm: Dictionary in reserved.get("nums", []):
+				if win.encloses(nm["rect"]):
+					shown[int(nm["id"])] = true
+			edges = edges.filter(func(e: Dictionary) -> bool: return not shown.has(int(e["id"])))
+		out["edges"] = clear_pointers(edges, eo.get("keep_out", []), cfg)
 		var card: Rect2 = eo.get("card", Rect2())
 		if cfg.zr_e_leader and hover >= 0 and card.has_area() and opens.has(hover):
 			var hr: Rect2 = opens[hover]

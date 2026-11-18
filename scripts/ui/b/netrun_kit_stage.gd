@@ -3,18 +3,19 @@ extends NetrunStageBase
 ## Art lane A (netrun E13, the 2D E7 kit stage; KIT_SPEC.md): the netrun street drawn as a 2D picture of the kit's pieces in
 ## its own SubViewport with a Camera2D. It only DRAWS: the placements come from the pure core stage NetrunKitPlan (Signal
 ## Up, Call Down); the kit is the read-only content NetrunKitDef (content/netrun_kit/netrun_kit.tres, sprites under
-## res://art/netrun_kit/; a piece without its sprite is drawn as its placeholder rect, zr_e_kit_ph_cols). The same camera
+## res://art/netrun_kit/; a piece without its sprite draws nothing). The same camera
 ## API as NetrunSectionStage (frame, project), so the view lays, picks and marks the rooms the same way. View only.
 
-## A placeholder piece's edge (px).
-const PH_EDGE_PX := 1.5
 
 var cfg: CityConfig = null
 var kit: NetrunKitDef = null
 var camera: Camera2D = null
 var close: bool = false
 var layout: Dictionary = {}
+var _back: Node2D = null
+var _haze: Node2D = null
 var _canvas: Node2D = null
+var _haze_layer: int = -1
 var _glow: Node2D = null
 var _pl: Array[Dictionary] = []
 var _tex: Dictionary = {}
@@ -35,15 +36,28 @@ func setup(p_cfg: CityConfig) -> void:
 	camera.name = "KitCamera"
 	add_child(camera)
 	camera.make_current()
+	# k6: the sky behind (layers up to the additive haze's), the haze added over it only, then the picture, then the glows
+	var gm := CanvasItemMaterial.new()
+	gm.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_back = Node2D.new()
+	_back.name = "KitBack"
+	_back.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_back.draw.connect(_draw_part.bind(true))
+	add_child(_back)
+	_haze = Node2D.new()
+	_haze.name = "KitHaze"
+	_haze.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_haze.material = gm
+	_haze.draw.connect(_draw_haze)
+	add_child(_haze)
 	_canvas = Node2D.new()
 	_canvas.name = "KitPicture"
 	_canvas.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	_canvas.draw.connect(_draw_canvas)
+	_canvas.draw.connect(_draw_part.bind(false))
 	add_child(_canvas)
 	_glow = Node2D.new()
 	_glow.name = "KitGlow"
-	var gm := CanvasItemMaterial.new()
-	gm.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_glow.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_glow.material = gm
 	_glow.draw.connect(_draw_glow)
 	add_child(_glow)
@@ -53,8 +67,12 @@ func setup(p_cfg: CityConfig) -> void:
 func show_plan(lay: Dictionary, pl: Array[Dictionary]) -> void:
 	layout = lay
 	_pl = pl
-	_canvas.queue_redraw()
-	_glow.queue_redraw()
+	_haze_layer = -1
+	for p: Dictionary in pl:
+		if String(p.get("blend", "")) == "add":
+			_haze_layer = maxi(_haze_layer, int(p["layer"]))
+	for ci: Node2D in [_back, _haze, _canvas, _glow]:
+		ci.queue_redraw()
 
 
 ## Points the camera: the overview at zr_e_kit_over_room_k (a storey that share of the frame's height), centred on the
@@ -115,40 +133,38 @@ func _texture(file: String) -> Texture2D:
 	return t
 
 
-func _ph(id: String) -> Color:
-	# a placeholder's colour: the id's, else its family's (the id less its last parts)
-	var cols: Dictionary = cfg.zr_e_kit_ph_cols
-	var k: String = id
-	while k != "":
-		if cols.has(k):
-			return cols[k]
-		var i: int = k.rfind("_")
-		if i < 0:
-			break
-		k = k.substr(0, i)
-	return Palette.NIGHT_BLOCK
-
-
-func _draw_canvas() -> void:
+## The pieces of the back (`back`: layers up to the haze's) or of the picture (the rest), additive pieces left out.
+func _draw_part(back: bool) -> void:
+	var ci: Node2D = _back if back else _canvas
 	for p: Dictionary in _pl:
-		if String(p.get("blend", "")) == "add":
+		if String(p.get("blend", "")) == "add" or (int(p["layer"]) <= _haze_layer) != back:
 			continue
 		var r := Rect2(float(p["x"]), float(p["y"]), float(p["w"]), float(p["h"]))
 		var id: String = String(p["piece_id"])
 		var col: Color = p.get("col", Color.WHITE)
 		if id == NetrunKitPlan.SKY_FILL:
-			_canvas.draw_rect(r, col)
+			ci.draw_rect(r, col)
 			continue
 		var pc: NetrunKitPiece = kit.piece(id)
 		var t: Texture2D = _texture(pc.file) if pc != null else null
 		if t == null:
-			_canvas.draw_rect(r, _ph(id))
-			_canvas.draw_rect(r, _ph(id).darkened(0.45), false, PH_EDGE_PX)
-			continue
+			continue  # k6: a piece without its sprite draws nothing (never a black box); the plan logs its misses
 		if pc.slice != Vector4.ZERO:
-			_sliced(pc, t, r, col)
+			_sliced(ci, pc, t, r, col)
 			continue
-		_tiled(_canvas, t, pc.size, String(p.get("tile", "none")), r, col, 0.0)
+		_tiled(ci, t, pc.size, String(p.get("tile", "none")), r, col, 0.0)
+
+
+## The additive pieces (blend add: the sky haze), over the back only.
+func _draw_haze() -> void:
+	for p: Dictionary in _pl:
+		if String(p.get("blend", "")) != "add":
+			continue
+		var pc: NetrunKitPiece = kit.piece(String(p["piece_id"]))
+		var t0: Texture2D = _texture(pc.file) if pc != null else null
+		if t0 != null:
+			var r := Rect2(float(p["x"]), float(p["y"]), float(p["w"]), float(p["h"]))
+			_tiled(_haze, t0, pc.size, String(p.get("tile", "none")), r, p.get("col", Color.WHITE), 0.0)
 
 
 ## Texture `t` (a piece `size` px) over `r` by tile mode `tile`: none stretched; h tiled along at the rect's height (its
@@ -181,7 +197,7 @@ func _tiled(ci: CanvasItem, t: Texture2D, sz: Vector2, tile: String, r: Rect2, c
 
 
 ## A 9-slice piece (its slice margins [l, t, r, b] px) over `r`.
-func _sliced(pc: NetrunKitPiece, t: Texture2D, r: Rect2, col: Color) -> void:
+func _sliced(ci: CanvasItem, pc: NetrunKitPiece, t: Texture2D, r: Rect2, col: Color) -> void:
 	var sb: StyleBoxTexture = _boxes.get(pc.piece_id, null)
 	if sb == null:
 		sb = StyleBoxTexture.new()
@@ -192,21 +208,17 @@ func _sliced(pc: NetrunKitPiece, t: Texture2D, r: Rect2, col: Color) -> void:
 		sb.texture_margin_bottom = pc.slice.w
 		_boxes[pc.piece_id] = sb
 	sb.modulate_color = col
-	_canvas.draw_style_box(sb, r)
+	ci.draw_style_box(sb, r)
 
 
 ## The glow layer (additive): every placement's glow sprite (its pad round it, tiled as its piece) at its gain, tinted
-## (a white route-state glow by its route colour), and the additive pieces (blend add).
+## (a white route-state glow by its route colour).
 func _draw_glow() -> void:
 	for p: Dictionary in _pl:
 		var r := Rect2(float(p["x"]), float(p["y"]), float(p["w"]), float(p["h"]))
 		var pc: NetrunKitPiece = kit.piece(String(p["piece_id"]))
 		if pc == null:
 			continue
-		if String(p.get("blend", "")) == "add":
-			var t0: Texture2D = _texture(pc.file)
-			if t0 != null:
-				_tiled(_glow, t0, pc.size, String(p.get("tile", "none")), r, p.get("col", Color.WHITE), 0.0)
 		var gk: float = float(p.get("glow_k", 0.0))
 		if gk <= 0.0 or String(p.get("glow", "")) == "":
 			continue

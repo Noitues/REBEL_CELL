@@ -528,6 +528,10 @@ func _place_stage(s: StreetState) -> void:
 		_kit_ctx = {"site_id": String(s.site_id), "street_id": key, "open_ids": open_ids, "links": links, "plan": plan,
 			"buildings": NetrunKitBuildings.of_run(cfg, run, cseed), "light": _kit_ctx.get("light", {}), "kinds": kinds, "types": types, "seed": cseed}
 		(stage as NetrunKitStage).show_plan(stage_lay, NetrunKitPlan.make(stage_lay, _kit_ctx, (stage as NetrunKitStage).kit, cfg, cseed))
+		if cfg.zr_e_kit_log_misses:
+			# k6: every kit lookup that found no piece (nothing is drawn for it), once per placed street
+			for ms: String in NetrunKitPlan.misses(stage_lay, _kit_ctx, (stage as NetrunKitStage).kit, cfg, cseed):
+				print("NetrunKit miss: ", ms)
 	else:
 		(stage as NetrunSectionStage).build(stage_lay, open_ids, plan, key.hash(), links)
 	var focus: Array = [cid]
@@ -733,6 +737,8 @@ func _b4_marks(s: StreetState) -> Dictionary:
 			if gp != Vector2.INF:
 				e_opts["grade_px"] = gp.y * gk.y
 			e_opts["paths"] = _stage_paths(s)
+			# E13 k6: the stage frames into the whole window, so a room is "left out" only off the window (view coords)
+			e_opts["window"] = get_global_transform().affine_inverse() * get_viewport_rect()
 	var d: Dictionary = NetrunB4Marks.marks_of(CityView3D.CONFIG, s, _rects, hover_room, safe_rect(), e_opts)
 	var ticks: Array[Dictionary] = []
 	if frontage.has("mid") and frontage.has("head") and not e_on():  # A-186 (5): no L1..Ln labels on the E street
