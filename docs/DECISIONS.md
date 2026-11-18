@@ -14697,3 +14697,12 @@ Answers to the procgen art questions logged under "Facade rules, procgen slice 1
   - The lit metro platform, which shows only where the run's PG8a plan has a metro.
   - Room 1 under room 2's column, which comes from the layout (E7 also stacks a layer's rooms in one column).
   - The help card, which is the HUD (build's lane).
+
+### Netrun E13 k7: coordinator rulings on k6 (2026-11-18)
+- Room flavor is off (`zr_e_kit_room_flavour_k` 0; the knob is kept). A room's look must say what it is (real game state only). More fight and router variants per host come from the kit lane.
+- Stratum labels on route rooms: no (A-195 stands). Room 1 under room 2's column is kept (E7 stacks a layer's rooms the same way). The help card is build's lane.
+- Frame depth matches the proof: overview rooms at about 13% of the frame (`zr_e_kit_over_room_k` 0.13, grade `zr_e_kit_grade_y_k` 0.4) to show the whole depth; the close view at about 19% (`zr_e_kit_close_room_k` 0.19).
+- Earth fill:
+  - The room rows' free cells take the kit's cross sections and the infrastructure roles in `zr_e_kit_fill_roles` (cable vault, risers, pump room, sump, valve chamber), of this run's PG8a kinds only (KIT_SPEC rule 5; no fallback to other kinds), seated on the cell floor by the derive rule.
+  - Each plan band is drawn at its own thickness, with the kit's soil (role soil) between bands.
+- Doors (role link_door) sit at each linked room's end toward its shaft, tinted by the route state. A link between rooms of one column gets a lift (role lift_shaft) with its cab (role lift_cab) on the lower floor.

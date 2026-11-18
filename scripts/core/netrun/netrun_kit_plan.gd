@@ -462,14 +462,26 @@ class _Builder:
 			return float(a["z0"]) < float(b["z0"]) or (float(a["z0"]) == float(b["z0"]) and String(a["id"]) < String(b["id"])))
 		if bands.is_empty():
 			bands.append({"id": "ground", "kind": "fill", "z0": 0.0})  # no plan: the kit's generic fill to the bottom
+		# k7: each band its own thickness (z0..z1; the last to the bottom), the ground between two bands the kit's soil
+		# (pg8a_kind fill, role soil: PG8a has no soil band)
 		for i in bands.size():
 			var bk: String = String(bands[i]["kind"])
 			var y0: float = maxf(_px(0.0, -float(bands[i]["z0"]) * kz).y, y)
-			var y1: float = bottom if i == bands.size() - 1 else maxf(_px(0.0, -float(bands[i + 1]["z0"]) * kz).y, y0)
+			var next_y: float = bottom if i == bands.size() - 1 else maxf(_px(0.0, -float(bands[i + 1]["z0"]) * kz).y, y0)
 			var be: String = "stratum/" + String(bands[i]["id"])
-			var p: NetrunKitPiece = pick(idx.find({"kind": "stratum", "pg8a_kind": bk}, {"role": "grade"}), be, "piece")
-			if p != null and y1 > y0:
-				_stratum(p, Rect2(xa, y0, xb - xa, y1 - y0), be, i + 1)
+			var bp: Array[NetrunKitPiece] = idx.find({"kind": "stratum", "pg8a_kind": bk}, {"role": "grade"})
+			var hard: Array = bp.filter(func(q: NetrunKitPiece) -> bool: return idx.tag(q, "role") != "soil")
+			if not hard.is_empty():
+				bp.assign(hard)
+			var p: NetrunKitPiece = pick(bp, be, "piece")
+			var own: float = next_y if i == bands.size() - 1 else minf(maxf(_px(0.0, -float(bands[i].get("z1", bands[i]["z0"])) * kz).y,
+				y0 + (p.nominal_h if p != null and p.nominal_h > 0.0 else 0.0)), next_y)
+			if p != null and own > y0:
+				_stratum(p, Rect2(xa, y0, xb - xa, own - y0), be, i * 2 + 1)
+			if next_y > own + 1.0:
+				var soil: NetrunKitPiece = pick(idx.find({"kind": "stratum", "role": "soil"}), be + "/soil", "piece")
+				if soil != null:
+					_stratum(soil, Rect2(xa, own, xb - xa, next_y - own), be + "/soil", i * 2 + 2)
 		var gl: NetrunKitPiece = pick(idx.find({"kind": "cut", "role": "grade_line"}), "grade", "piece")
 		if gl != null:
 			put(gl, Rect2(xa, -gl.size.y * 0.5, xb - xa, gl.size.y), NetrunKitPlan.G_STRATUM, "grade")
@@ -685,13 +697,12 @@ class _Builder:
 	## Pockets of the kit's cross-section pieces (view cross_section) of the plan's kinds (all kinds when none match) at
 	## their own size in the room rows' stretches (xa..xb) no volume or room holds.
 	func _fill(avoid: Array[Rect2], xa: float, xb: float, kinds_here: Dictionary) -> void:
-		var xs: Array[NetrunKitPiece] = idx.find({"kind": "feature", "view": "cross_section"})
 		var fill: Array[NetrunKitPiece] = []
-		for p in xs:
-			if kinds_here.has(idx.tag(p, "pg8a_kind")):
+		for p in idx.find({"kind": "feature"}):
+			if not kinds_here.has(idx.tag(p, "pg8a_kind")):
+				continue  # KIT_SPEC rule 5: only the kinds this run's PG8a plan has
+			if idx.tag(p, "view") == "cross_section" or cfg.zr_e_kit_fill_roles.has(idx.tag(p, "role")):
 				fill.append(p)
-		if fill.is_empty():
-			fill = xs
 		if fill.is_empty():
 			return
 		var wt: float = cfg.zr_e_stage_cell_wall_m
@@ -705,12 +716,20 @@ class _Builder:
 				while x < part.end.x:
 					var ent: String = "fill/%d/%d" % [row, int(round(x))]
 					var p2: NetrunKitPiece = pick(fill, ent, "piece")
+					if p2.size.x > part.end.x - x:
+						var fit: Array[NetrunKitPiece] = []
+						for q in fill:
+							if q.size.x * minf(1.0, part.size.y / maxf(q.size.y, 1.0)) <= part.end.x - x:
+								fit.append(q)
+						if fit.is_empty():
+							break
+						p2 = pick(fit, ent, "fit")
 					var hh: float = minf(p2.size.y, part.size.y)
 					var w: float = p2.size.x * hh / maxf(p2.size.y, 1.0)
 					if x + w > part.end.x:
 						break
 					if u(ent, "ground") >= cfg.zr_e_kit_ground_share:
-						var fy: float = lerpf(part.position.y, part.end.y - hh, u(ent, "y"))
+						var fy: float = part.end.y - hh  # on the cell's floor
 						put(p2, Rect2(x, fy, w, hh), NetrunKitPlan.G_FILL, ent)
 					x += w + kit.col_w * lerpf(0.05, 0.5, u(ent, "gap"))
 
@@ -735,13 +754,20 @@ class _Builder:
 				continue
 			var ca: Vector2i = cells[a]
 			var cb: Vector2i = cells[b]
-			if absi(ca.x - cb.x) != 1:
+			var dx: int = absi(ca.x - cb.x)
+			if dx > 1:
 				continue
 			var ent: String = "stair/%d-%d" % [a, b]
 			var sa: String = state_of(a)
 			var sb: String = state_of(b)
 			var st: String = sa if NetrunKitPlan.LIGHT_RANK.find(sa) >= NetrunKitPlan.LIGHT_RANK.find(sb) else sb
 			var xm: float = NetrunSectionLayout.col_x(cfg, int(lay.get("cols", 1)), mini(ca.x, cb.x)) + cfg.zr_e_stage_col_m * 0.5
+			var ex: Dictionary = {"light_state": st, "glow_k": float(cfg.zr_e_kit_glow_k.get(st, 0.0)),
+				"glow_col": cfg.zr_e_kit_route_cols.get(st, Color.WHITE)}
+			_doors(a, b, xm, ent, ex)
+			if dx == 0:
+				_lift(a, b, xm, ent, ex)
+				continue
 			var ya: float = float((boxes[a] as Dictionary)["base"])
 			var yb: float = float((boxes[b] as Dictionary)["base"])
 			var top: Vector2 = _px(xm, maxf(ya, yb) + cfg.zr_e_stage_room_m.y * NetrunSectionLayout.SHAFT_HEAD_K)
@@ -756,6 +782,39 @@ class _Builder:
 				var core: NetrunKitPiece = pick(idx.find({"kind": "stair", "role": "stair_core", "zone": zone}), ent, "core/" + zone)
 				if core != null:
 					put(core, Rect2(top.x - core.size.x * 0.5, y0, core.size.x, y1 - y0), NetrunKitPlan.G_STAIR, ent + "/" + zone, extra)
+
+	## The link doors (role link_door, by the zone) at each room's end toward the shaft at street x `xm_m` (m), on its floor.
+	func _doors(a: int, b: int, xm_m: float, ent: String, ex: Dictionary) -> void:
+		var xs: float = _px(xm_m, 0.0).x
+		for id: int in [a, b]:
+			var rm: Dictionary = rooms.get(id, {})
+			if rm.is_empty():
+				continue
+			var r: Rect2 = rm["rect"]
+			var door: NetrunKitPiece = pick(idx.find({"kind": "cut", "role": "link_door", "zone": "above" if bool(rm["up"]) else "below"}),
+				"%s/door%d" % [ent, id], "piece")
+			if door == null:
+				continue
+			var x: float = r.end.x - door.size.x * 0.5 if xs >= r.get_center().x else r.position.x - door.size.x * 0.5
+			put(door, Rect2(x, r.end.y - door.size.y, door.size.x, door.size.y), NetrunKitPlan.G_STAIR, "%s/door%d" % [ent, id], ex)
+
+	## A lift (role lift_shaft, its cab, role lift_cab, on the lower room's floor) for a link between rooms of one column, in
+	## the shaft at street x `xm_m` (m), from the upper room's ceiling to the lower one's floor.
+	func _lift(a: int, b: int, xm_m: float, ent: String, ex: Dictionary) -> void:
+		if not rooms.has(a) or not rooms.has(b):
+			return
+		var ra: Rect2 = (rooms[a] as Dictionary)["rect"]
+		var rb: Rect2 = (rooms[b] as Dictionary)["rect"]
+		var y0: float = minf(ra.position.y, rb.position.y)
+		var y1: float = maxf(ra.end.y, rb.end.y)
+		var x: float = _px(xm_m, 0.0).x
+		var sh: NetrunKitPiece = pick(idx.find({"kind": "stair", "role": "lift_shaft"}), ent, "lift")
+		if sh == null:
+			return
+		put(sh, Rect2(x - sh.size.x * 0.5, y0, sh.size.x, y1 - y0), NetrunKitPlan.G_STAIR, ent + "/lift", ex)
+		var cab: NetrunKitPiece = pick(idx.find({"kind": "stair", "role": "lift_cab"}), ent, "cab")
+		if cab != null:
+			put(cab, Rect2(x - cab.size.x * 0.5, y1 - cab.size.y, cab.size.x, cab.size.y), NetrunKitPlan.G_STAIR, ent + "/cab", ex)
 
 	## The plan volume room rect `r` overlaps most ({} none).
 	func _host_vol(r: Rect2) -> Dictionary:

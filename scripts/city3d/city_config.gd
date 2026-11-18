@@ -3014,9 +3014,9 @@ func tier_for(city_quality: int) -> int:
 ## The kit camera: the overview a storey zr_e_kit_over_room_k of the frame's height (alt_E7 at st14's scale: 5-6 columns),
 ## centred on the current room and its forks, the grade zr_e_kit_grade_y_k down the frame; the close view a storey
 ## zr_e_kit_close_room_k of it, the current room and its forks within 1 / zr_e_kit_close_pad.
-@export var zr_e_kit_over_room_k: float = 0.19
-@export var zr_e_kit_grade_y_k: float = 0.5
-@export var zr_e_kit_close_room_k: float = 0.3
+@export var zr_e_kit_over_room_k: float = 0.13
+@export var zr_e_kit_grade_y_k: float = 0.4
+@export var zr_e_kit_close_room_k: float = 0.19
 @export var zr_e_kit_close_pad: float = 1.3
 ## The kit frontage: a building's storeys drawn (min, max; its real storeys clamped; the far city band stands on the low
 ## roofs, so the sky shows over them), the share of fill pockets left plain ground, the share of the metro's car slots
@@ -3027,8 +3027,11 @@ func tier_for(city_quality: int) -> int:
 ## k6: lit window rows per storey (the kit proof's two), the share of rooms that take a host-matching kit room kind with no
 ## node type of its own (look only), and whether the view logs the plan's lookups that found no piece.
 @export var zr_e_kit_win_rows: int = 2
-@export var zr_e_kit_room_flavour_k: float = 0.35
+@export var zr_e_kit_room_flavour_k: float = 0.0
 @export var zr_e_kit_log_misses: bool = true
+## k7: the infrastructure roles (tags.role) seated in the room rows' free cells with the cross sections, of the run's PG8a
+## kinds only (KIT_SPEC rule 5).
+@export var zr_e_kit_fill_roles: Array[String] = ["cable_vault", "risers", "pump_room", "sump", "valve_chamber"]
 ## A PG8a run with less than this share of its length clear of the rooms takes its own course under the room rows.
 @export var zr_e_kit_run_seen_k: float = 0.5
 @export var zr_e_kit_ground_share: float = 0.25
