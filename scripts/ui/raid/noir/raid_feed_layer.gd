@@ -437,7 +437,7 @@ func _pop(mono: Font, at: Vector2, text: String, t: int, hue: Color, s: float) -
 func _verdict(disp: Font, mono: Font, s: float) -> void:
 	var hue: Color = Palette.NOIR_NODE_CYAN if verdict_held else hostile()
 	var bh: float = look.verdict_band_h_px * s
-	var cy: float = size.y * 0.3
+	var cy: float = size.y * 0.42
 	var band := Rect2(Vector2(0, cy - bh * 0.5), Vector2(size.x, bh))
 	draw_rect(band, Color(Palette.NET_BG_OUTER, look.verdict_band_alpha))
 	draw_rect(Rect2(band.position, Vector2(band.size.x, 3.0 * s)), hue)

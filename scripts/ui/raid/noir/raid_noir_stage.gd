@@ -102,7 +102,9 @@ func build(spec: Dictionary, key: String) -> void:
 	if key == _key:
 		return
 	_key = key
+	# A-203: the old build leaves the tree now, so the new meshes keep their names (the materials are found by name)
 	for ch in _root.get_children():
+		_root.remove_child(ch)
 		ch.queue_free()
 	var lk: RaidNoirStageLook = look
 	_root.add_child(_ground(spec))
