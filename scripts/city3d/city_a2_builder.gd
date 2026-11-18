@@ -143,6 +143,8 @@ static func lots_for(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, cell
 	var key := "%d|%s|%s|%s" % [plan.city_seed, cfg.resource_path, plan.rect, px_per_bu]
 	if cfg.pg_heights_from_field:
 		key += "|pg_field"
+	if cfg.pg_streets_graph:
+		key += "|pg_streets"
 	_mutex.lock()
 	var out: Dictionary = _lots.get(key, {})
 	if out.is_empty():
@@ -169,6 +171,27 @@ static func pg_data(plan: CityPlan, hq_lots: int, cell_id: StringName, fresh: bo
 		out = {"zones": zones, "density": field}
 		_mutex.lock()
 		_pg[key] = out
+		_mutex.unlock()
+	return out
+
+
+static var _pg_streets: Dictionary = {}
+
+
+## PG3 (procgen S2): the street graph and blocks of `plan` (CityStreets), from the PG2 zone map, the terrain and the Sites, cached per
+## seed. `fresh` rebuilds (tests). Null without the A2 plan.
+static func pg_streets(plan: CityPlan, hq_lots: int, cell_id: StringName, fresh: bool = false) -> CityStreets:
+	if plan.a2 == null:
+		return null
+	var key := "%d|%s" % [plan.city_seed, plan.rect]
+	_mutex.lock()
+	var out: CityStreets = null if fresh else _pg_streets.get(key)
+	_mutex.unlock()
+	if out == null:
+		var zones: CityZoneMap = pg_data(plan, hq_lots, cell_id).get("zones")
+		out = CityStreets.make(zones, plan.terrain, load(CityStreetsConfigData.CONFIG_PATH) as CityStreetsConfigData, plan.city_seed, cell_id, plan.a2_sites)
+		_mutex.lock()
+		_pg_streets[key] = out
 		_mutex.unlock()
 	return out
 
@@ -401,22 +424,32 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 	# Local streets: a seeded spacing and phase per A2 district (index 0 = outside every district); with the P1 street hierarchy one
 	# global grid of arterial and local lines instead.
 	var grid: Array[Vector4i] = []
-	var hier := cfg.city_a2_arterial_lots.y > 0
+	var pg_cs: CityStreets = pg_streets(plan, hq_lots, cell_id) if cfg.pg_streets_graph else null
+	var hier := cfg.city_a2_arterial_lots.y > 0 and pg_cs == null
 	var xl := {}
 	var yl := {}
 	if hier:
 		xl = _axis_lines(cfg, rng, R.position.x, R.end.x)
 		yl = _axis_lines(cfg, rng, R.position.y, R.end.y)
-	else:
+	elif pg_cs == null:
 		for d in ras.a2.districts.size() + 1:
 			var sx := rng.randi_range(cfg.city_a2_block_lots.x, cfg.city_a2_block_lots.y)
 			var sy := rng.randi_range(cfg.city_a2_block_lots.x, cfg.city_a2_block_lots.y)
 			grid.append(Vector4i(sx, sy, rng.randi_range(0, sx - 1), rng.randi_range(0, sy - 1)))
 	var art := PackedByteArray()  # 1 = an arterial street lot (its traffic class)
 	art.resize(n)
+	if pg_cs != null:
+		# PG3: the street lines come from the street graph (the derived lot raster: its network classes are whole street lots; locals,
+		# lanes and service roads are bands inside the block lots).
+		var net := pg_cs.network_cells()
+		for k in n:
+			if net[k] == 1 and kind[k] == K_GROUND:
+				kind[k] = K_STREET
+				if pg_cs.cls[k] <= CityStreets.ARTERIAL:
+					art[k] = 1
 	# They run through parks and bridge rivers; every A2 district border is a street on both sides (the grids of two
 	# districts meet on it, so the streets stay one network).
-	for k in n:
+	for k in (n if pg_cs == null else 0):
 		var l := Vector2i(R.position.x + k % w, R.position.y + k / w)
 		if not (kind[k] == K_GROUND or (kind[k] == K_PARK and not cfg.city_a2_park_clear) or (kind[k] == K_WATER and ras.is_river(l.x, l.y) and not (cfg.city_a2_park_clear and ras.is_park(l.x, l.y)))):
 			continue

@@ -637,6 +637,9 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 ## PG2 (procgen S3, A-189): building heights come from the density field (CityDensityField, `city_density.tres`) instead of
 ## `_extrusions`' multiplier chain. Default off = today's city bit for bit.
 @export var pg_heights_from_field: bool = false
+## PG3 (procgen S2, A-189): the street lines and blocks of the lot raster come from CityStreets (`city_streets.tres`: class rows,
+## block size by land use, bearing, alleys) instead of the global arterial / local grid. Default off = PG0 bit for bit.
+@export var pg_streets_graph: bool = false
 @export var city_a2_sprawl_fade: Vector2 = Vector2(0.5, 6.0)
 ## LOOK L5 (designer 2026-10-20): the city's edge dwindles, not stops: past the outer ring a lot's building chance also
 ## falls as its ground nears `city_a2_max_build_h` (from x of it) and its slope `city_a2_max_build_slope` (from y of it),

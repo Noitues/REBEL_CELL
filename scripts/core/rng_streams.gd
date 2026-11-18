@@ -27,6 +27,9 @@ const CITY_FACADE_STREAM: StringName = &"city_facade"
 ## lattice. Never advance another stream: ArtSeed.derive(city_seed, <name>, [ids]) per entity (pure arithmetic).
 const CITY_ZONES_STREAM: StringName = &"city_zones"
 const CITY_DENSITY_STREAM: StringName = &"city_density"
+## PG3 (procgen S2): the street graph / blocks draws (per-neighbourhood bearing and phase, per-block lane and alley draws):
+## ArtSeed.derive(city_seed, <name>, [keys]); never advances another stream.
+const CITY_STREETS_STREAM: StringName = &"city_streets"
 ## PG8a (procgen S8, Underground): the underground planner's per-edge draws (ground band jitter, a basement's extra level):
 ## ArtSeed.derive(city_seed, <name>, [edge key, ...]) per edge; never advances another stream.
 const CITY_UNDERGROUND_STREAM: StringName = &"city_underground"
