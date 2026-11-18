@@ -225,7 +225,7 @@ const PATH := "res://content/config/raid_look.tres"
 ## RS1b pass 10 (judge raid_ig13): the card's see-through silhouette on the hovered cell (fill alpha; its edge and glyph
 ## a little stronger).
 @export var ghost_silhouette_alpha: float = 0.2
-@export var counter_cell_drop: float = 0.0
+@export var counter_cell_drop: float = 0.95
 @export var held_dim_alpha: float = 0.32
 ## RS1b pass 9 (judge raid_ig12): a placed device's token is this share of its cell across.
 @export var device_token_k: float = 0.78
@@ -233,7 +233,7 @@ const PATH := "res://content/config/raid_look.tres"
 ## many cells it reaches past the cells' hull, its drop shadow alpha and its kerb line's alpha.
 ## RS1b pass 10 (judge raid_ig13): the dark ellipse under the board's cells in the plan step (its alpha at the middle,
 ## its size as a multiple of the cells' bounds, its soft bands).
-@export var ring_darken_alpha: float = 0.42
+@export var ring_darken_alpha: float = 0.62
 @export var ring_darken_k: float = 1.45
 @export var ring_darken_steps: int = 5
 @export var plaza_on: bool = true
@@ -370,7 +370,7 @@ const PATH := "res://content/config/raid_look.tres"
 ## breadcrumb"): in the plan step the stop banner's chips carry the role words (TARGET <id>, THEN <id>, END HQ) and a
 ## compact plan's map drops its TARGET / THEN chips; false = the map chips and a bare breadcrumb.
 @export var route_ribbon_on: bool = true
-@export var lane_chip_icon_ring_k: float = 1.35
+@export var lane_chip_icon_ring_k: float = 1.6
 @export var entry_badge_px: float = 12.0
 @export var route_gap_px: float = 8.0
 @export var route_dash_w_px: float = 3.0
