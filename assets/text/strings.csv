@@ -1362,6 +1362,7 @@ CORE %d / %d,CORE %d / %d
 "CORE %d / %d: this raid's pool, not HQ integrity","CORE %d / %d: this raid's pool, not HQ integrity"
 CORE RAID,CORE RAID
 "CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat.","CORE RAID: HOME takes the hit with this plan. The ghost blocks it: 1 kit charge, +%d Heat."
+CORP  %d segments  integrity %d,CORP  %d segments  integrity %d
 CORP DOWN,CORP DOWN
 CORP NEWS // %s. The story so far is in the Codex (pause menu).,CORP NEWS // %s. The story so far is in the Codex (pause menu).
 CORP ORDER,CORP ORDER
@@ -3641,6 +3642,8 @@ SOLD,SOLD
 SPACE,SPACE
 SPACE  launch,SPACE  launch
 SPIN %d+,SPIN %d+
+SPIN %s,SPIN %s
+SPIN %s THEN %s,SPIN %s THEN %s
 SPIN +1,SPIN +1
 SPIN -1,SPIN -1
 SPIN: turns the wheel clockwise by the ticks shown (counter-clockwise when negative).,SPIN: turns the wheel clockwise by the ticks shown (counter-clockwise when negative).
