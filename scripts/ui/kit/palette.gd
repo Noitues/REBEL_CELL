@@ -312,6 +312,8 @@ const NOIR_RIM_COOL := Color(0.55, 0.7, 1.0)
 const NOIR_STRAND_FAR := Color("#3A5F9A")
 ## A-196 int14: the low mist over the wet streets.
 const NOIR_MIST := Color(0.07, 0.09, 0.14)
+## A-196 blend: a stop the corp took stands dark and burnt on the stage (not lit).
+const NOIR_NODE_LOST := Color(0.3, 0.24, 0.22)
 
 ## §2.9 sticker / display face: Anton (stickers, titles, stamps, bare live numbers).
 const FONT_DISPLAY :="res://assets/fonts/Anton-Regular.ttf"

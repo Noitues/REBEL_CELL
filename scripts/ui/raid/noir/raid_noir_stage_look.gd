@@ -55,7 +55,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var win_h_m: float = 3.3
 @export var lit_dark: float = 0.025
 @export var lit_node: float = 0.62
-@export var win_emit: float = 2.4
+@export var win_emit: float = 1.9
 @export var win_emit_dark: float = 1.6
 ## The dark towers' slab lines (a faint lighter floor line every few floors) and their wall value.
 @export var slab_every: int = 3
@@ -71,7 +71,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var node_lobby_m: float = 2.4
 @export var node_lobby_emit: float = 1.5
 @export var node_crown_m: float = 6.0
-@export var node_crown_emit: float = 2.6
+@export var node_crown_emit: float = 2.0
 ## int19: the node's lobby band leans this far to its ink (0 = warm window light); its walls carry a warm wash in
 ## their ink (`node_wall_wash_ink` of the way from the warm window light) at `node_wall_wash`, strongest at the
 ## foot and falling off over `node_wall_wash_h_m`.
@@ -95,7 +95,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## `beam_k`, fading up by the power `beam_fall`).
 @export var beam_h_m: float = 60.0
 @export var beam_w_k: float = 0.8
-@export var beam_k: float = 0.35
+@export var beam_k: float = 0.24
 @export var beam_fall: float = 2.2
 @export var node_rim_range_m: float = 60.0
 
@@ -282,7 +282,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var height_fog_k: float = 0.2
 @export var height_fog_m: float = 9.0
 @export var glow_threshold: float = 0.8
-@export var glow_intensity: float = 0.5
+@export var glow_intensity: float = 0.42
 @export var glow_bloom: float = 0.05
 @export var glow_levels: PackedFloat32Array = PackedFloat32Array([0.0, 1.0, 1.0, 0.8, 0.6, 0.4, 0.0])
 @export var exposure: float = 1.0
@@ -304,7 +304,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var cell_inset_k: float = 0.8
 @export var cell_ink: Color = Palette.NOIR_NODE_CYAN
 @export var cell_line_alpha: float = 0.72
-@export var cell_fill_alpha: float = 0.05
+@export var cell_fill_alpha: float = 0.14
 ## int19: the cell's ground contact, a dark film under it (Palette.NOIR_SKY at this alpha).
 @export var cell_contact_alpha: float = 0.6
 @export var cell_hover_alpha: float = 0.3
@@ -318,6 +318,49 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var cell_dim_alpha: float = 0.25
 ## A placed piece's glyph in its cell (share of the cell's half size).
 @export var cell_glyph_k: float = 0.7
+
+@export_group("Blend")
+## plan_only mode: the blend between the noir planning stage and the live raid view lasts `blend_s` (eased), the
+## camera moving between the two poses (the live view's orthographic pose is reached as a perspective of
+## `blend_fov_min` degrees); the street ribbons, sigils and the other legs dissolve over the first `blend_street_end`
+## share while the active leg stays; the noir picture fades over `blend_fade` (from, to) of the blend; the live
+## city comes up from `blend_night_k` x Palette.NOIR_RIM_COOL to its full light.
+@export var blend_s: float = 1.4
+@export var blend_fov_min: float = 10.0
+@export var blend_street_end: float = 0.5
+@export var blend_fade: Vector2 = Vector2(0.3, 0.95)
+@export var blend_night_k: float = 0.22
+
+@export_group("Tactical")
+## The planning view's tactical layer in the noir language: the stop's zone (the board's hull) as a soft glowing
+## outline, the street strands dimmed to `zone_dim_k` inside it, the core marker, the corp's entry lanes with
+## their A/B badges, the crew posts with their weapons' tethers.
+@export var zone_ink: Color = Palette.NOIR_NODE_CYAN
+@export var zone_line_px: float = 2.0
+@export var zone_line_alpha: float = 0.55
+@export var zone_glow_px: float = 10.0
+@export var zone_glow_alpha: float = 0.1
+@export var zone_dim_k: float = 0.45
+@export var core_ink: Color = Palette.NOIR_WIN_WARM_HI
+@export var core_r_k: float = 0.42
+@export var core_glow_alpha: float = 0.25
+@export var lane_ink: Color = Palette.NOIR_LEG_TARGET
+@export var lane_px: float = 2.0
+@export var lane_alpha: float = 0.6
+@export var lane_glow_px: float = 7.0
+@export var lane_glow_alpha: float = 0.14
+@export var badge_lane_r: float = 13.0
+@export var post_ink: Color = Palette.NOIR_NODE_CYAN
+@export var post_r: float = 9.0
+@export var post_label_px: int = 14
+@export var tether_alpha: float = 0.55
+## The camera aims `cam_node_pull` of the way from the board toward the stop fought's node, so it stays in frame; the
+## HQ tower stands `hq_h_k` taller (home).
+@export var cam_node_pull: float = 0.35
+@export var hq_h_k: float = 1.3
+## Tags are pushed up by `tag_avoid_step` px (at most `tag_avoid_tries` times) until clear of every cell.
+@export var tag_avoid_step: float = 14.0
+@export var tag_avoid_tries: int = 14
 
 @export_group("Playback")
 ## Story round: on the stage the corp units stand on a dark backing disc (`unit_back_k` of their radius, at

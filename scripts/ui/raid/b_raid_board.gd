@@ -145,6 +145,8 @@ func _draw() -> void:
 		# RS1b pass 6 (judge raid_ig9: "CORE readout duplicated"): the count goes while the view's CORE chip shows it
 		if not core_count_shown_elsewhere():
 			_text(font, hc, "%d/%d" % [int(s.d["core"]), s.lv.core], fs, Palette.INK)
+	if noir:
+		_draw_noir_tactics(font, px)
 	_draw_slots(px)
 	_draw_pieces(font, px, fs)
 	_draw_replace(font, px, fs)
@@ -229,6 +231,60 @@ func _draw_slots(px: float) -> void:
 ## A-196 raid noir stage: every post's slots (and the held piece's legal cells) as thin holo cells on the stage: an
 ## inset outline with a soft glow and corner pips; hovered = a white fill and a thicker line; selected (the held
 ## piece's own cell) or taken = filled in the taken ink; while a piece is held, the cells it may not take are dim.
+## A-196 blend: the planning view's tactical layer in the noir language (RaidNoirStageLook Tactical): the stop's zone
+## as a soft glowing outline round the board, the corp's lanes with their A/B entry badges, the core marker, the
+## crew posts and their weapons' tethers.
+func _draw_noir_tactics(font: Font, px: float) -> void:
+	var nl: RaidNoirStageLook = noir_look
+	var g: RaidGrid = rs.grid
+	var pts := PackedVector2Array()
+	for pq: PackedVector2Array in polys:
+		pts.append_array(pq)
+	var hull: PackedVector2Array = Geometry2D.convex_hull(pts)
+	if hull.size() > 2:
+		draw_polyline(hull, Color(nl.zone_ink, nl.zone_glow_alpha), nl.zone_glow_px, true)
+		draw_polyline(hull, Color(nl.zone_ink, nl.zone_line_alpha), nl.zone_line_px, true)
+	var bf: Font = Palette.display()
+	for p in g.paths:
+		var lp := PackedVector2Array()
+		for c in p.cells:
+			lp.append(centers[c])
+		if lp.size() < 2:
+			continue
+		draw_polyline(lp, Color(nl.lane_ink, nl.lane_glow_alpha), nl.lane_glow_px, true)
+		draw_polyline(lp, Color(nl.lane_ink, nl.lane_alpha), nl.lane_px, true)
+		if entry_badges_on:
+			draw_circle(lp[0], nl.badge_lane_r, Color(Palette.NOIR_SKY, 0.9))
+			draw_arc(lp[0], nl.badge_lane_r, 0.0, TAU, 28, nl.lane_ink, 2.0, true)
+			var ch: String = char(65 + p.id)
+			var cw: float = bf.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.badge_px).x
+			draw_string(bf, lp[0] + Vector2(-cw * 0.5, nl.badge_px * 0.36), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.badge_px, nl.lane_ink)
+	if g.hq >= 0 and g.hq < centers.size():
+		var hc: Vector2 = centers[g.hq]
+		var cr: float = px * nl.core_r_k
+		draw_circle(hc, cr * 1.8, Color(nl.core_ink, nl.core_glow_alpha * 0.4))
+		draw_arc(hc, cr, 0.0, TAU, 32, nl.core_ink, 2.0, true)
+		draw_arc(hc, cr * 0.55, 0.0, TAU, 24, Color(nl.core_ink, 0.7), 1.5, true)
+		var t: String = "%s %d/%d" % [tr("CORE"), int(rs.d["core"]), rs.lv.core]
+		var tw: float = bf.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.badge_px).x
+		draw_string(bf, hc + Vector2(-tw * 0.5, cr + nl.badge_px * 1.1), t, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.badge_px, nl.core_ink)
+	var post_at: Dictionary = {}
+	for po in model.posts():
+		var pc0: int = int(po["cell"])
+		if pc0 < 0 or pc0 >= centers.size():
+			continue
+		post_at[int(po["oid"])] = pc0
+		var c: Vector2 = centers[pc0]
+		var d := PackedVector2Array([c + Vector2(0, -nl.post_r), c + Vector2(nl.post_r, 0), c + Vector2(0, nl.post_r), c + Vector2(-nl.post_r, 0), c + Vector2(0, -nl.post_r)])
+		draw_colored_polygon(d.slice(0, 4), Color(Palette.NOIR_SKY, 0.85))
+		draw_polyline(d, nl.post_ink, 2.0, true)
+		var cs: String = String(po.get("cs", "")).to_upper()
+		draw_string(bf, c + Vector2(nl.post_r + 4.0, -nl.post_r), "%s %s" % [cs, tr("POST")], HORIZONTAL_ALIGNMENT_LEFT, -1, nl.post_label_px, nl.post_ink)
+	for pc in model.pieces():
+		if String(pc["kind"]) == BRaidPlaceModel.WEAPON and int(pc["at"]) >= 0 and post_at.has(int(pc["owner"])):
+			draw_dashed_line(centers[post_at[int(pc["owner"])]], centers[int(pc["at"])], Color(nl.post_ink, nl.tether_alpha), 1.5, 6.0)
+
+
 func _draw_noir_cells() -> void:
 	var nl: RaidNoirStageLook = noir_look
 	var lit: Dictionary = {}

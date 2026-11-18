@@ -48,6 +48,12 @@ uniform float core_k = 1.0;
 uniform vec3 far_col : source_color = vec3(0.5, 0.55, 0.65);
 uniform float far_mix = 0.0;
 uniform float route_far = 1e6;
+// the blend's dissolve (1 = drawn) and, on the streets, the planning zone (world XZ centre, radius BU) dimmed to
+// `zone_k`
+uniform float blend_gain = 1.0;
+uniform vec2 zone_c = vec2(0.0);
+uniform float zone_r = 0.0;
+uniform float zone_k = 1.0;
 uniform float route_far_floor = 1.0;
 // a pulse along the active leg: every `pulse_every` BU, `pulse_len` long, at `pulse_speed` BU/s
 uniform bool pulse_on = false;
@@ -141,10 +147,13 @@ void fragment() {
 			rd = min(rd, seg_dist(wpos.xz, segs[i]));
 		}
 		f *= mix(route_dim_k, 1.0, smoothstep(route_dim * 0.6, route_dim, rd));
+		if (zone_r > 0.0) {
+			f *= mix(zone_k, 1.0, smoothstep(zone_r * 0.8, zone_r, length(wpos.xz - zone_c)));
+		}
 		if (seg_n > 0) {
 			f *= mix(1.0, route_far_floor, smoothstep(route_far * 0.3, route_far, rd));
 		}
 		e *= f;
 	}
-	ALBEDO = e;
+	ALBEDO = e * blend_gain;
 }

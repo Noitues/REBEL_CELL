@@ -148,8 +148,11 @@ static func _towers(m: BCityMap, cfg: CityConfig, lk: RaidNoirStageLook, win: Re
 		for k2 in covered:
 			if int(k2) < m.tops.size():
 				top = maxf(top, m.tops[int(k2)])
-		out.append({"rect": _world_rect(cfg, Rect2(r), lk.inset_k), "h": maxf(lk.bu(lk.node_min_h_m), top * lk.height_k),
-			"node": true, "ink": nd["ink"], "id": String(nd.get("id", ""))})
+		var nh: float = maxf(lk.bu(lk.node_min_h_m), top * lk.height_k)
+		if String(nd.get("id", "")) == RaidRoute.HQ:
+			nh *= lk.hq_h_k
+		out.append({"rect": _world_rect(cfg, Rect2(r), lk.inset_k), "h": nh,
+			"node": true, "ink": nd["ink"], "id": String(nd.get("id", "")), "lost": bool(nd.get("lost", false))})
 	for k in m.cells.size():
 		if covered.has(k):
 			continue

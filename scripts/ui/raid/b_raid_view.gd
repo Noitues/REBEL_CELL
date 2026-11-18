@@ -158,6 +158,13 @@ var moments: BRaidMoments = null
 var noir_stage: RaidNoirStage = null
 var _noir_tex: TextureRect = null
 var _noir_tags: RaidNoirTags = null
+## A-196 blend (RaidLook noir_mode plan_only): the blend's clock (s, < 0 = none), its way (true = into the noir
+## stage), its two camera poses, and which side the last placement showed (-1 = none yet, 0 live, 1 noir).
+var _blend_t: float = -1.0
+var _blend_to_noir: bool = false
+var _blend_from: CityIsoCamera = null
+var _blend_to: CityIsoCamera = null
+var _last_noir: int = -1
 
 
 ## The raid look (made on first use).
@@ -177,7 +184,28 @@ func city_picture() -> TextureRect:
 
 ## A-196: true when the raid shows on the noir stage (RaidLook.noir and a renderer).
 func noir_stage_on() -> bool:
-	return noir_stage != null and is_instance_valid(noir_stage)
+	if noir_stage == null or not is_instance_valid(noir_stage):
+		return false
+	return blending() or _noir_wanted()
+
+
+## A-196 blend: the step shown wants the noir stage (always in the full mode; the briefing and planning only in
+## plan_only).
+func _noir_wanted() -> bool:
+	if not RaidLook.shared().noir_plan_only():
+		return true
+	var sp: String = step()
+	return sp == STEP_BRIEF or sp == STEP_PLAN
+
+
+## A-196 blend: true while the blend between the noir stage and the live view runs.
+func blending() -> bool:
+	return _blend_t >= 0.0
+
+
+## A-196: the 2D noir side version (RaidNoirLayer, the city's noir grade): noir on without a stage renderer.
+func noir_2d() -> bool:
+	return RaidLook.shared().noir() and noir_stage == null
 
 
 ## B-108 seam (art lane B; morning item 12.2's default: the city provides the stop positions, the view draws them):
@@ -247,6 +275,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_follow_held()
+	if blending():
+		_blend_t += delta * Motion.speed
+		_blend_apply()
 	look_skin().flush()  # many rebuilds / ticks within one frame lay the look's pencil once
 	if _city != null and not _grounded and _city.model != null:
 		_grounded = true
@@ -799,9 +830,34 @@ func _place() -> void:
 	var cfg: CityConfig = CityView3D.CONFIG
 	var g: RaidGrid = board.rs.grid
 	var at: Vector2 = target_lot()
+	# A-196 blend: the stage and the live view swap through the blend (plan_only); while it runs it owns the seats
+	if noir_stage != null and is_instance_valid(noir_stage) and RaidLook.shared().noir_plan_only():
+		var want: int = 1 if _noir_wanted() else 0
+		if blending():
+			return
+		if _last_noir >= 0 and want != _last_noir and _seated != null and Motion.animating():
+			_last_noir = want
+			_start_blend(r, want == 1)
+			return
+		_last_noir = want
 	if noir_stage_on():
 		_place_noir(r)
 		return
+	_place_live(r)
+
+
+## The live raid view's seat (the city's camera and grade, the board under it) for the picture `r`.
+func _place_live(r: Rect2) -> void:
+	var cfg: CityConfig = CityView3D.CONFIG
+	var g: RaidGrid = board.rs.grid
+	var at: Vector2 = target_lot()
+	if _noir_tex != null and is_instance_valid(_noir_tex):
+		_noir_tex.visible = false
+		noir_stage.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	if _city != null:
+		_city.covered = false
+		_tex.visible = true
+		_tex.modulate = Color.WHITE
 	var route: PackedVector2Array = route_lots()
 	var free: Rect2 = _free_rect()
 	# critic r1 (raid 5): the whole stop route framed, inside SC4c's free window
@@ -867,7 +923,21 @@ func _place_noir(r: Rect2) -> void:
 	var at: Vector2 = target_lot()
 	var lk: RaidNoirStageLook = RaidNoirStageLook.shared()
 	var rt: Dictionary = RaidNoirSeat.route(self)
-	var cam: CityIsoCamera = RaidNoirSeat.camera(cfg, lk, at, rt["in_dir"], r.size)
+	# A-196 blend: the camera aims part way from the board to the stop fought's node, so it stays in frame
+	var aim: Vector2 = at
+	var cur_id: String = ""
+	for s0: Dictionary in rt["stops"]:
+		if int(s0["i"]) == int(rt["cur"]):
+			cur_id = String(s0["id"])
+	for nd0: Dictionary in rt["nodes"]:
+		if String(nd0["id"]) == cur_id:
+			var nc: Rect2i = nd0["cell"]
+			aim = at.lerp(Vector2(nc.position) + Vector2(nc.size) * 0.5, lk.cam_node_pull)
+	var cam: CityIsoCamera = RaidNoirSeat.camera(cfg, lk, aim, rt["in_dir"], r.size)
+	_noir_tex.visible = true
+	_noir_tex.modulate = Color.WHITE
+	noir_stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	noir_stage.set_blend(1.0)
 	_seated = cam
 	route_px = PackedVector2Array()
 	if _route_line != null and is_instance_valid(_route_line):
@@ -893,6 +963,7 @@ func _place_noir(r: Rect2) -> void:
 				on_street[ci] = true
 	board.noir_street = on_street
 	if gs.city != null and not noir_stage.has_key(key):
+		noir_stage.zone_r = BRaidStage.cell_lots(cfg, g) * cfg.lot_bu * Vector2(g.w, g.h).length() * 0.5
 		var keep := PackedVector2Array()
 		for cl in g.cells:
 			var cw: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, cl.x, cl.y, at))
@@ -913,6 +984,13 @@ func _place_noir(r: Rect2) -> void:
 	_noir_tags.position = Vector2.ZERO
 	_noir_tags.size = r.size
 	_noir_tags.tags = _noir_tag_list(cam, rt)
+	var av: Array[Rect2] = []
+	for pq: PackedVector2Array in board.polys:
+		var bb := Rect2(pq[0], Vector2.ZERO)
+		for q in pq:
+			bb = bb.expand(q)
+		av.append(Rect2(bb.position + board.position - _noir_tex.position, bb.size))
+	_noir_tags.avoid = av
 	_noir_tags.queue_redraw()
 	board.queue_redraw()
 	look_skin().mark_dirty()
@@ -924,14 +1002,14 @@ func _noir_tag_list(cam: CityIsoCamera, rt: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var roles: Dictionary = {}
 	for s: Dictionary in rt["stops"]:
-		roles[String(s["id"])] = String(s["live"]) if String(s["live"]) != "" else "fell"
+		roles[String(s["id"])] = String(s["live"]) if String(s["live"]) != "" else ("held" if RaidStopMarks.label(s) == RaidStopMarks.HELD else "fell")
 	var cap: int = gs.K.lv("stationCap")
 	for nt: Dictionary in noir_stage.node_tops:
 		var id: String = String(nt["id"])
 		var role: String = String(roles.get(id, ""))
-		var word: String = {RaidStopMarks.TARGET: tr("TARGET"), RaidStopMarks.THEN: tr("THEN"), RaidStopMarks.END: tr("END"), "fell": tr("FELL")}.get(role, "")
+		var word: String = {RaidStopMarks.TARGET: tr("TARGET"), RaidStopMarks.THEN: tr("THEN"), RaidStopMarks.END: tr("END"), "fell": tr("FELL"), "held": tr("HELD")}.get(role, "")
 		var crew := PackedStringArray()
-		var text: String = "%s · %s" % [tr("HQ"), word] if id == RaidRoute.HQ else "%s · %s · %s %d/%d" % [id, word, tr("STASH"), gs.occupants(id).size(), cap]
+		var text: String = "%s · %s · %s" % [tr("HQ"), tr("HOME"), word] if id == RaidRoute.HQ else "%s · %s · %s %d/%d" % [id, word, tr("STASH"), gs.occupants(id).size(), cap]
 		if word == "" and id != RaidRoute.HQ:
 			text = "%s · %s %d/%d" % [id, tr("STASH"), gs.occupants(id).size(), cap]
 		if id != RaidRoute.HQ:
@@ -943,6 +1021,60 @@ func _noir_tag_list(cam: CityIsoCamera, rt: Dictionary) -> Array[Dictionary]:
 			continue
 		out.append({"at": tp, "text": text, "ink": nt["ink"], "crew": crew})
 	return out
+
+
+## A-196 blend: starts the blend from the pose shown (`_seated`) into the noir stage (`to_noir`) or the live view,
+## the destination seated first (its picture, its camera); both pictures show while it runs.
+func _start_blend(r: Rect2, to_noir: bool) -> void:
+	_blend_from = _seated.copy()
+	_blend_to_noir = to_noir
+	if to_noir:
+		_place_noir(r)
+	else:
+		_place_live(r)
+		noir_stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_blend_to = _seated.copy()
+	_blend_t = 0.0
+	if _city != null:
+		_city.covered = false
+		_tex.visible = true
+	_noir_tex.visible = true
+	board.noir = true
+	_blend_apply()
+
+
+## A-196 blend: the blend at its clock: the camera between the poses (the noir stage and the board's cells follow it,
+## so the placed pieces stay on their cells), the street ribbons dissolving, the noir picture fading over the live
+## city as its light comes up; at the end the destination view is rebuilt whole.
+func _blend_apply() -> void:
+	var lk: RaidNoirStageLook = RaidNoirStageLook.shared()
+	var u: float = clampf(_blend_t / maxf(lk.blend_s, 0.001), 0.0, 1.0)
+	if u >= 1.0:
+		_blend_t = -1.0
+		_noir_tex.modulate = Color.WHITE
+		if _tex != null:
+			_tex.modulate = Color.WHITE
+		noir_stage.set_blend(1.0)
+		_rebuild()
+		return
+	var e: float = smoothstep(0.0, 1.0, u)
+	var cam: CityIsoCamera = RaidNoirSeat.cam_lerp(_blend_from, _blend_to, e, lk.blend_fov_min)
+	var r: Rect2 = _board_rect()
+	_seated = cam
+	noir_stage.set_camera(cam, Vector2i(r.size.round()))
+	var cfg: CityConfig = CityView3D.CONFIG
+	board.centers = BRaidStage.centers(cfg, board.rs.grid, cam, target_lot())
+	board.polys = BRaidStage.polys(cfg, board.rs.grid, cam, target_lot())
+	# the share of the way to the live view (0 = all noir)
+	var live: float = u if not _blend_to_noir else 1.0 - u
+	noir_stage.set_blend(1.0 - smoothstep(0.0, lk.blend_street_end, live))
+	var a: float = 1.0 - smoothstep(lk.blend_fade.x, lk.blend_fade.y, live)
+	_noir_tex.modulate = Color(1.0, 1.0, 1.0, a)
+	if _tex != null:
+		var night: Color = Palette.NOIR_RIM_COOL * lk.blend_night_k
+		_tex.modulate = Color(night.r, night.g, night.b, 1.0).lerp(Color.WHITE, smoothstep(lk.blend_fade.x, 1.0, live))
+	board.queue_redraw()
+	look_skin().mark_dirty()
 
 
 # ---------------------------------------------------------------- input (Signal Up)

@@ -8,6 +8,8 @@ extends Control
 
 ## [{at: Vector2 (picture px, the roof's centre), text, ink, crew: PackedStringArray (callsigns)}].
 var tags: Array[Dictionary] = []
+## A-196 blend: the placement cells' bounds (picture px) the tags keep clear of.
+var avoid: Array[Rect2] = []
 var look: RaidNoirStageLook = RaidNoirStageLook.shared()
 
 
@@ -31,6 +33,18 @@ func _draw() -> void:
 		# int22: a tag that would sit under the top HUD band drops below its anchor instead
 		if chip_at.y < look.tag_top_min_px:
 			chip_at.y = at.y - look.tag_offset.y
+		# A-196 blend: a tag never lies over a placement cell (pushed up until clear)
+		var tw0: float = font.get_string_size(String(t["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + look.tag_pad * 2.0
+		for k in look.tag_avoid_tries:
+			var rr := Rect2(chip_at - Vector2(0.0, fs * 0.8), Vector2(tw0, fs * 1.6))
+			var hit: bool = false
+			for a: Rect2 in avoid:
+				if a.intersects(rr):
+					hit = true
+					break
+			if not hit:
+				break
+			chip_at.y -= look.tag_avoid_step
 		var text: String = String(t["text"])
 		var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var r := Rect2(chip_at - Vector2(0.0, fs * 0.8), Vector2(w + look.tag_pad * 2.0, fs * 1.6))

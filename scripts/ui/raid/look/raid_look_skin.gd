@@ -217,14 +217,14 @@ func _dress_stops() -> void:
 	if view.board != null and is_instance_valid(view.board) and view.board.get_parent() == view:
 		view.move_child(stop_layer, view.board.get_index() + 1)  # over the city and the board, under the panels
 	# A-196: the noir side version's ribbons lie on the city's picture, under the board and every mark
-	stop_layer.noir = look.noir()
+	stop_layer.noir = view.noir_2d()
 	stop_layer.stage = view.noir_stage_on()
 	# A-196 integration: on the stage only the noir planning layer draws (tags, holo cells); the stop marks are laid
 	# (the moments read their anchors) but not shown
 	stop_layer.visible = not stop_layer.stage
 	noir_layer = null
 	# A-196 integration: the noir stage draws the legs and rings in 3D; the 2D ribbon layer is for the live city only
-	if look.noir() and not view.noir_stage_on():
+	if view.noir_2d():
 		noir_layer = RaidNoirLayer.new()
 		view.add_child(noir_layer)
 		var pic: TextureRect = view.city_picture()
@@ -553,7 +553,7 @@ func _grade_city(st: Array) -> void:
 	mat.set_shader_parameter("off_thin_cell", look.raid_grade_off_thin_cell)
 	mat.set_shader_parameter("off_thin_keep", look.raid_grade_off_thin_keep)
 	mat.set_shader_parameter("fog_k", 0.0)
-	if look.noir():
+	if view.noir_2d():
 		_grade_noir(mat)
 
 
@@ -592,7 +592,7 @@ func _grade_noir(mat: ShaderMaterial) -> void:
 ## Off: the city's noir is cleared.
 func _layout_noir(st: Array[Dictionary], cells: Array, seam: CityStopSeam) -> void:
 	var city: CityView3D = view.get_node_or_null("RaidCity") as CityView3D
-	if not look.noir() or noir_layer == null or not is_instance_valid(noir_layer):
+	if not view.noir_2d() or noir_layer == null or not is_instance_valid(noir_layer):
 		if city != null:
 			city.set_noir({}, [] as Array[Vector4], [] as Array[Vector4])
 		return

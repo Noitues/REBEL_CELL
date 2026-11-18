@@ -90,8 +90,10 @@ static func route(v: BRaidView) -> Dictionary:
 		var cell: Rect2i = node_cell(m, String(st[i]["id"]), cells[i])
 		if cell.has_area():
 			var lr: String = String(st[i]["live"])
-			nodes.append({"cell": cell, "ink": role_ink(lr) if lr != "" else Palette.NOIR_NODE_CYAN,
-				"id": String(st[i]["id"])})
+			# a passed stop: dark when the corp took it, cyan when we held it
+			var lost: bool = lr == "" and RaidStopMarks.label(st[i]) == RaidStopMarks.FELL
+			nodes.append({"cell": cell, "ink": role_ink(lr) if lr != "" else (Palette.NOIR_NODE_LOST if lost else Palette.NOIR_NODE_CYAN),
+				"id": String(st[i]["id"]), "lost": lost})
 	# int19: our other stash sites (not on the route) stand lit too, so every site on screen carries its tag
 	if m != null:
 		var on_route: Dictionary = {}
@@ -113,6 +115,20 @@ static func route(v: BRaidView) -> Dictionary:
 				nodes.append({"cell": cell2, "ink": Palette.NOIR_NODE_CYAN, "id": sid})
 	out["nodes"] = nodes
 	return out
+
+
+## A-196 blend: the camera `e` (0..1) of the way from `a` to `b`: yaw the short way, pitch, target, width (by its
+## log) and lens; an orthographic end is reached as a perspective of `fov_min` degrees. Pure.
+static func cam_lerp(a: CityIsoCamera, b: CityIsoCamera, e: float, fov_min: float) -> CityIsoCamera:
+	var c: CityIsoCamera = b.copy()
+	c.yaw_deg = a.yaw_deg + wrapf(b.yaw_deg - a.yaw_deg, -180.0, 180.0) * e
+	c.pitch_deg = lerpf(a.pitch_deg, b.pitch_deg, e)
+	c.target = a.target.lerp(b.target, e)
+	c.ortho = exp(lerpf(log(maxf(a.ortho, 0.001)), log(maxf(b.ortho, 0.001)), e))
+	c.fov_deg = lerpf(a.fov_deg if a.perspective() else fov_min, b.fov_deg if b.perspective() else fov_min, e)
+	c.shift_y = lerpf(a.shift_y if a.perspective() else 0.0, b.shift_y if b.perspective() else 0.0, e)
+	c.near_bu = maxf(a.near_bu, b.near_bu)
+	return c
 
 
 static func _k(lk: RaidNoirStageLook, to_i: int, cur: int) -> float:

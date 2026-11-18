@@ -700,6 +700,10 @@ func plan_quiet(step: String) -> float:
 ## raid view's noir look, behind this switch (false = the shipped look, untouched). View only: RaidNoirLayer draws the
 ## route ribbons, their spill and the holo ring stacks; the 3D buildings and the picture grade take the numbers below.
 @export var noir_on: bool = false
+## A-196 blend (user 2026-11-18): with noir on, "full" shows every raid step on the noir stage; "plan_only" shows
+## the briefing and planning on it and blends into the live raid view for execution (and back for the next
+## planning); the after-action report stays on the live view.
+@export_enum("full", "plan_only") var noir_mode: String = "full"
 ## Street scale (the reference: a close oblique over a few blocks): every step's camera centred on the stop fought's
 ## site, zoomed in until the site fills this share of the free window's area (0 = the shipped framing), never below
 ## `noir_min_ortho` BU across. The board must stay whole, so this is as close as the placement allows.
@@ -816,11 +820,18 @@ func plan_quiet(step: String) -> float:
 ## A-196: a capture's or a dev's noir switch over the shipped `noir_on` (-1 = the look's, 0 off, 1 on); a view-side
 ## static, so the loaded look is never written.
 static var noir_override: int = -1
+## A-196 blend: the capture's `--noir_mode=` override ("" = the look's own `noir_mode`).
+static var noir_mode_override: String = ""
 
 
 ## A-196: the noir side version is on (the override, else `noir_on`).
 func noir() -> bool:
 	return noir_on if noir_override < 0 else noir_override == 1
+
+
+## A-196 blend: true when noir shows only the briefing and planning (the mode, or its override).
+func noir_plan_only() -> bool:
+	return (noir_mode if noir_mode_override == "" else noir_mode_override) == "plan_only"
 
 
 

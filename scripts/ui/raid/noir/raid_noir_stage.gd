@@ -41,6 +41,8 @@ var node_tops: Array[Dictionary] = []
 var mirror: SubViewport = null
 var mirror_cam: Camera3D = null
 var _ground_mat: ShaderMaterial = null
+## A-196 blend: the planning zone's radius (BU, 0 = none), set by the view before a build; the streets dim inside it.
+var zone_r: float = 0.0
 
 
 func _init() -> void:
@@ -120,7 +122,8 @@ func build(spec: Dictionary, key: String) -> void:
 	for tw: Dictionary in spec["towers"]:
 		if bool(tw["node"]):
 			_node_lights(tw)
-			_root.add_child(_beam(tw))
+			if not bool(tw.get("lost", false)):
+				_root.add_child(_beam(tw))
 			var rc: Vector2 = (tw["rect"] as Rect2).get_center()
 			node_tops.append({"id": String(tw["id"]), "ink": tw["ink"], "top": Vector3(rc.x, float(tw["h"]), rc.y)})
 	for lg2: Dictionary in spec["legs"]:
@@ -136,7 +139,8 @@ func set_camera(cam: CityIsoCamera, px: Vector2i) -> void:
 	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 	camera.fov = cam.fov_deg
 	camera.near = look.bu(look.near_m)
-	camera.far = look.bu(look.far_m)
+	# the blend's narrow lens stands far back: the far plane reaches past the target by the stage's own depth
+	camera.far = look.bu(look.far_m) + cam.eye_distance()
 	camera.global_transform = cam.transform()
 	if mirror != null:
 		var ms := Vector2i((Vector2(size) * look.mirror_scale).round())
@@ -153,6 +157,25 @@ func set_camera(cam: CityIsoCamera, px: Vector2i) -> void:
 		mirror_cam.global_transform = Transform3D(Basis.looking_at(fm, um), Vector3(t.origin.x, -t.origin.y, t.origin.z))
 		if _ground_mat != null:
 			_ground_mat.set_shader_parameter(&"mirror_tex", mirror.get_texture())
+
+
+## A-196 blend: the dissolve, `street_g` on the street strands, sigils and node columns and on the legs but the
+## active one (1 = drawn as built).
+func set_blend(street_g: float) -> void:
+	if _root == null:
+		return
+	for ch in _root.get_children():
+		var mi := ch as MeshInstance3D
+		if mi == null or not (mi.material_override is ShaderMaterial):
+			continue
+		var m: ShaderMaterial = mi.material_override
+		var n: String = String(mi.name)
+		if n.begins_with("Leg_"):
+			m.set_shader_parameter(&"blend_gain", 1.0 if bool(mi.get_meta(&"active", false)) else street_g)
+		elif n == "StreetStrands" or n == "Sigils":
+			m.set_shader_parameter(&"blend_gain", street_g)
+		elif n.begins_with("Beam_"):
+			m.set_shader_parameter(&"k", look.beam_k * street_g)
 
 
 func _apply_env() -> void:
@@ -397,6 +420,9 @@ func _streets(spec: Dictionary) -> MeshInstance3D:
 	m.set_shader_parameter(&"far_col", Palette.NOIR_STRAND_FAR)
 	m.set_shader_parameter(&"far_mix", lk.far_mix)
 	m.set_shader_parameter(&"route_far", lk.bu(lk.route_far_m))
+	m.set_shader_parameter(&"zone_c", spec["focus"])
+	m.set_shader_parameter(&"zone_r", zone_r)
+	m.set_shader_parameter(&"zone_k", lk.zone_dim_k)
 	m.set_shader_parameter(&"route_far_floor", lk.route_far_floor)
 	m.set_shader_parameter(&"route_dim", lk.bu(lk.route_dim_m))
 	m.set_shader_parameter(&"route_dim_k", lk.route_dim_k)
@@ -431,6 +457,7 @@ func _leg(lg: Dictionary, xray: bool = false) -> MeshInstance3D:
 	ribbon(st, lg["pts"], hw, lk.bu(lk.leg_lift_m), Color(ink, float(lg["k"])))
 	var mi := MeshInstance3D.new()
 	mi.name = "Leg_%s%s" % [String(lg["kind"]), "_xray" if xray else ""]
+	mi.set_meta(&"active", bool(lg.get("active", false)))
 	mi.mesh = st.commit()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.layers = 1 << (LIGHT_LAYER - 1)

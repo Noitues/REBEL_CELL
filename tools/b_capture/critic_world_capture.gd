@@ -72,6 +72,9 @@ func _ready() -> void:
 		elif a.begins_with("--noir="):
 			# A-196: the raid noir side version on (1) or off (0) over the look's own switch
 			RaidLook.noir_override = int(a.trim_prefix("--noir="))
+		elif a.begins_with("--noir_mode="):
+			# A-196 blend: the noir mode (full / plan_only) over the look's own
+			RaidLook.noir_mode_override = a.trim_prefix("--noir_mode=")
 		elif a.begins_with("--quick="):
 			_quick = a.trim_prefix("--quick=") == "1"
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -696,6 +699,8 @@ func _rs1b() -> void:
 # captioned in shots_rs_story.json. Seed --seed (default 2: the rs1b route C2 > C1 > HQ).
 
 const STORY_CAP_ROUNDS := 16
+## The blend shots' frames (at 30 fps): its start, middle and end.
+const STORY_BLEND_AT: Array = [3, 18, 18]
 
 
 func _story_shot(state: String, caption: String, settle: int = SETTLE) -> void:
@@ -789,6 +794,17 @@ func _story_stop_id() -> String:
 	return String((s as Dictionary).get("id", "?")) if s is Dictionary else str(s)
 
 
+## Three shots through the blend just started (`way`: "into the live raid" / "back to the noir stage").
+func _story_blend(tag: String, way: String) -> void:
+	var v: BRaidView = _raid_view()
+	if v == null or not v.blending():
+		print("CRITICCAP story no blend at %s" % tag)
+		return
+	var words: Array = ["start", "middle", "end"]
+	for i in STORY_BLEND_AT.size():
+		await _story_shot("%s_%d" % [tag, i + 1], "Blend %s, %s: %s" % [way, words[i], "the camera moves, the noir ribbons dissolve and the city lights come up" if way == "into the live raid" else "the camera returns, the city dims and the noir stage comes back"], int(STORY_BLEND_AT[i]))
+
+
 func _story() -> void:
 	var g: BCampaignSession = _rs1b_session(_seed if _seed != 7 else 2)
 	game.gs = g
@@ -820,6 +836,7 @@ func _story() -> void:
 		_missing("place_second")
 	var stop_seen: Dictionary = {_story_stop_id(): true}
 	var first_round: bool = true
+	var blend_back_shot: bool = false
 	for guard in STORY_CAP_ROUNDS:
 		var v: BRaidView = _raid_view()
 		if g.c.screen == BCampaignState.SCREEN_AFTER or v == null:
@@ -852,7 +869,10 @@ func _story() -> void:
 		var rd: int = maxi(1, int(g.c.rs.d.get("round", 1))) if g.c.rs != null else 1
 		_press("Primary")
 		if first_round:
-			await _story_shot("send_it", "SEND IT pressed: round %d at %s starts, the round bar comes up" % [rd, sid], 6)
+			if _raid_view() != null and _raid_view().blending():
+				await _story_blend("blend_out", "into the live raid")
+			else:
+				await _story_shot("send_it", "SEND IT pressed: round %d at %s starts, the round bar comes up" % [rd, sid], 6)
 		await _rs1b_show()
 		v = _raid_view()
 		if v == null or v.step() != BRaidView.STEP_PLAYBACK:
@@ -884,6 +904,9 @@ func _story() -> void:
 			await _story_shot("stop%d_resolved" % si, "Stop %d (%s) resolved after round %d: %s, %d corp units, %d killed, %d leaked to the core" % [si, sid,
 				rd, String(res.get("outcome", "?")).to_upper(), int(res.get("units", 0)), int(res.get("killed", 0)), int(res.get("leaked", 0))])
 		_press("Primary")
+		if not blend_back_shot and _raid_view() != null and _raid_view().blending():
+			blend_back_shot = true
+			await _story_blend("blend_back", "back to the noir stage")
 		await _rs1b_show()
 	if g.c.screen == BCampaignState.SCREEN_AFTER:
 		await _rs1b_show()
