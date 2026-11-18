@@ -588,6 +588,38 @@ func _rs1b_show() -> void:
 			(sk.stop_layer.get("ends") as Array).size() if sk != null and sk.stop_layer != null and sk.stop_layer.get("ends") is Array else -1])
 
 
+func _rs1b_drag() -> void:
+	var rv: BRaidView = _raid_view()
+	if rv == null or rv.model == null or rv.board == null:
+		_missing("b2_target_drag")
+		return
+	var pid: String = ""
+	var slot: int = -1
+	for pc in rv.model.pieces():
+		if String(pc["kind"]) != BRaidPlaceModel.WEAPON or int(pc["at"]) >= 0:
+			continue
+		for c in rv.model.slots(String(pc["id"])):
+			if rv.model.piece_at(c) == "":
+				pid = String(pc["id"])
+				slot = c
+				break
+		if pid != "":
+			break
+	if pid == "":
+		_missing("b2_target_drag")
+		return
+	# the pointer over the slot (the view's pointer seam), so the held sticker hangs by it as under a real drag
+	rv.pointer_seam = rv.board.position + rv.board.centers[slot]
+	rv.hold(pid)
+	rv.board.set_hover(slot)
+	await _frames(20)
+	await _shot("b2_target_drag")
+	rv.board.set_hover(-1)
+	rv.hold("")
+	rv.pointer_seam = Vector2(INF, INF)
+	await _frames(5)
+
+
 func _rs1b() -> void:
 	var g: BCampaignSession = _rs1b_session(_seed if _seed != 7 else 2)
 	game.gs = g
@@ -597,6 +629,9 @@ func _rs1b() -> void:
 	g.move("deploy")
 	await _rs1b_show()
 	await _shot("b_target_plan")
+	# RS1b pass 6 (judge raid_ig9: "show placement in progress"): a weapon held over its first free slot (the ghost and
+	# its reach), staged through the view's own hold / hover seams; dropped again before the rounds
+	await _rs1b_drag()
 	# the rounds play on (the rules' own moves): each later stop is shot at its plan, before its first round
 	var hq_shot: bool = false
 	var next_shot: bool = false

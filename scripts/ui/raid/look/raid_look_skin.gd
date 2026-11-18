@@ -543,7 +543,7 @@ func _district_tex(size: Vector2) -> ImageTexture:
 			var lot: Vector2 = CityIsoCamera.world_to_lot(seam.cfg, cam.unproject(p, 0.0))
 			var tp: Array = plan.territory_pair(int(floor(lot.x)), int(floor(lot.y)))
 			var owner: StringName = StringName(tp[0]) if not tp.is_empty() and tp[0] != null else &""
-			img.set_pixel(x, y, Color(Palette.corp_color(owner), 1.0) if owner != &"" else Color(0, 0, 0, 0))
+			img.set_pixel(x, y, Color(Palette.corp_color(owner), 1.0) if owner != &"" else Palette.CLEAR)
 	_district = ImageTexture.create_from_image(img)
 	_district_key = key
 	return _district
@@ -679,9 +679,13 @@ func _edge_ends(seam: CityStopSeam, st: Array[Dictionary], cells: Array, br: Rec
 	for kind in ["corp", "home"]:
 		var i: int = 0 if kind == "corp" else st.size() - 1
 		var cell: Rect2i = cells[i]
-		if not cell.has_area() or not bool(st[i]["on"]):
+		if not cell.has_area():
 			continue
 		var p0: Vector2 = seam.stop_pos(cell)
+		# RS1b pass 6: at the plan's closer zoom an end stop may be off the window: its path starts at its edge pin
+		if not bool(st[i]["on"]) or not inner.has_point(p0):
+			p0 = Vector2(clampf(Vector2(st[i]["anchor"]).x, inner.position.x + 1.0, inner.end.x - 1.0),
+				clampf(Vector2(st[i]["anchor"]).y, inner.position.y + 1.0, inner.end.y - 1.0))
 		var lot: Vector2 = Vector2(cell.position) + Vector2(cell.size) * 0.5
 		var dir: Vector2 = ends[kind]["dir"]
 		var q: PackedVector2Array = seam.route(PackedVector2Array([lot, lot + dir * look.edge_end_probe_lots]))

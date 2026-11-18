@@ -109,6 +109,10 @@ func anchor(i: int) -> Vector2:
 func _draw() -> void:
 	if reserved_src.is_valid():
 		reserved = reserved_src.call()
+		# RS1b pass 6: the lane chips keep clear of the rects read now
+		var he: Dictionary = hero_ellipse()
+		if not he.is_empty():
+			place_lanes(he)
 	for s in stops:
 		if bool(s["on"]) and String(s["state"]) == RaidStopMarks.TAKEN:
 			draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(corp_ink, look.stop_glow_alpha))
@@ -125,7 +129,8 @@ func _draw() -> void:
 		var a: Vector2 = e["to"] if String(e["kind"]) == "corp" else e["from"]
 		var b: Vector2 = e["from"] if String(e["kind"]) == "corp" else e["to"]
 		# RS1b pass 5: an end's path keeps outside the stop fought's ring too
-		_leg(clean_route(PackedVector2Array([a, b]), hero), RaidStopMarks.STYLE_APPROACH)
+		_leg(clean_route(PackedVector2Array([a, b]), hero), RaidStopMarks.STYLE_APPROACH,
+			look.edge_corp_path_alpha if compact_plan() and String(e["kind"]) == "corp" else 1.0)
 	_ring_halos()
 	for s in stops:
 		if bool(s["on"]):
@@ -205,7 +210,8 @@ func end_spots(chips: Array[Vector2]) -> Array[Dictionary]:
 		var best_cost: float = INF
 		for c in cands:
 			var spot: Dictionary = {"kind": e["kind"], "from": from, "to": c}
-			var chip: Rect2 = edge_chip_rect(spot, edge_chip_size(spot))
+			# RS1b pass 6: without its word chip a glyph's own box stands in for it
+			var chip: Rect2 = edge_chip_rect(spot, edge_chip_size(spot)) if look.edge_end_chip_on else Rect2(c - gr, gr * 2.0)
 			spot["chip"] = chip
 			if not board.encloses(chip):
 				continue
@@ -220,7 +226,7 @@ func end_spots(chips: Array[Vector2]) -> Array[Dictionary]:
 			pick = best
 		if pick.is_empty():
 			pick = {"kind": e["kind"], "from": from, "to": first}
-			pick["chip"] = edge_chip_rect(pick, edge_chip_size(pick))
+			pick["chip"] = edge_chip_rect(pick, edge_chip_size(pick)) if look.edge_end_chip_on else Rect2(first - gr, gr * 2.0)
 		taken.append(Rect2(Vector2(pick["to"]) - gr, gr * 2.0))
 		taken.append(pick["chip"])
 		out.append(pick)
@@ -311,7 +317,13 @@ func _edge_glyph(e: Dictionary) -> void:
 		draw_colored_polygon(hexa, corp_ink)
 		draw_arc(c, r * 0.45, 0.0, TAU, 24, Palette.TEXT_HI, look.stop_line_px)
 	else:
-		_badge(c)
+		# RS1b pass 6: our heart badge drawn at the parked glyph's size
+		var k: float = minf(1.0, look.edge_end_glyph_px / maxf(1.0, look.hq_badge_px))
+		draw_set_transform(c, 0.0, Vector2(k, k))
+		_badge(Vector2.ZERO)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if not look.edge_end_chip_on:
+		return
 	var word: String = edge_chip_word(e)
 	var f: Font = Palette.display()
 	var px: int = look.stop_chip_px
@@ -389,17 +401,19 @@ func kept_out(p: Vector2) -> bool:
 	return false
 
 
-func _leg(pts: PackedVector2Array, style: String) -> void:
+## `alpha` (RS1b pass 6) fades the whole leg (the corp's end path on a compact plan).
+func _leg(pts: PackedVector2Array, style: String, alpha: float = 1.0) -> void:
 	if style != RaidStopMarks.STYLE_APPROACH:
 		# critic r2 raid (B5): a travelled leg dim dashes, a called-off one grey dashes; no head
 		var ink2: Color = look.route_off_ink if style == RaidStopMarks.STYLE_OFF else Color(look.route_dot_ink, look.route_passed_alpha)
 		var dash: Array[PackedVector2Array] = dashes(pts, look.route_dash_px, look.route_gap_px)
 		for d in dash:
 			if board.has_point(d[0]) and not kept_out(d[0]):
-				draw_polyline(d, Color(look.route_dot_edge, ink2.a), look.route_dash_w_px + 2.0)
-				draw_polyline(d, ink2, look.route_dash_w_px)
+				draw_polyline(d, Color(look.route_dot_edge, ink2.a * alpha), look.route_dash_w_px + 2.0)
+				draw_polyline(d, Color(ink2, ink2.a * alpha), look.route_dash_w_px)
 		return
-	var ink: Color = look.route_dot_ink
+	var ink: Color = Color(look.route_dot_ink, look.route_dot_ink.a * alpha)
+	var edge_ink: Color = Color(look.route_dot_edge, look.route_dot_edge.a * alpha)
 	var ds: Array[Dictionary] = RaidStopMarks.dots(pts, look.route_step_px)
 	var big: int = clampi(int(ds.size() * look.route_arrow_at), 0, ds.size() - 1) if ds.size() >= 3 else -1
 	for i in ds.size():
@@ -408,19 +422,22 @@ func _leg(pts: PackedVector2Array, style: String) -> void:
 			continue
 		# critic r7 (judge: the route survives busy backgrounds): every route_chevron_every-th dot a small arrowhead
 		if look.route_chevron_px > 0.0 and look.route_chevron_every > 0 and i % look.route_chevron_every == look.route_chevron_every - 1:
-			_head(d["p"], d["d"], look.route_chevron_px, ink)
+			_head(d["p"], d["d"], look.route_chevron_px, ink, edge_ink)
 			continue
-		draw_circle(d["p"], look.route_dot_px + look.route_dot_edge_px, look.route_dot_edge)
+		draw_circle(d["p"], look.route_dot_px + look.route_dot_edge_px, edge_ink)
 		draw_circle(d["p"], look.route_dot_px, ink)
 	if big >= 0 and board.has_point(ds[big]["p"]) and not kept_out(ds[big]["p"]):
-		_head(ds[big]["p"], ds[big]["d"], look.route_arrow_px, ink)
+		_head(ds[big]["p"], ds[big]["d"], look.route_arrow_px, ink, edge_ink)
 
 
 ## Critic r7: a route arrowhead at `p` pointing along `dv`, `h` px, in `ink` over the route's dark edge.
-func _head(p: Vector2, dv: Vector2, h: float, ink: Color) -> void:
+## `edge_ink` Palette.CLEAR (the default) = the route's dark edge.
+func _head(p: Vector2, dv: Vector2, h: float, ink: Color, edge_ink: Color = Palette.CLEAR) -> void:
+	if edge_ink == Palette.CLEAR:
+		edge_ink = look.route_dot_edge
 	var tri := PackedVector2Array([p + dv * h, p - dv * h * 0.6 + dv.orthogonal() * h * 0.8, p - dv * h * 0.6 - dv.orthogonal() * h * 0.8])
 	for e in Geometry2D.offset_polygon(tri, look.route_dot_edge_px, Geometry2D.JOIN_ROUND):
-		draw_colored_polygon(e, look.route_dot_edge)
+		draw_colored_polygon(e, edge_ink)
 	draw_colored_polygon(tri, ink)
 
 
@@ -591,6 +608,50 @@ func clean_legs() -> void:
 		return
 	for lg in legs:
 		lg["pts"] = clean_route(lg["pts"], e)
+	place_lanes(e)
+
+
+## RS1b pass 6 (raid_ig9: "A/B pins outside the ring"): each lane chip sits just outside the stop fought's ring (`e`),
+## out from the ring's centre toward its entry, or the nearest direction round the ring (in `lane_chip_ring_turn_deg`
+## steps either way) where it also keeps clear of the reserved rects, the window's edge and the chips laid before it;
+## a leader joins it to its entry. None clear: its first place.
+func place_lanes(e: Dictionary) -> void:
+	var c: Vector2 = e["c"]
+	var inv: Transform2D = Transform2D(Vector2(e["a"]), Vector2(e["b"]), Vector2.ZERO).affine_inverse()
+	var taken: Array[Rect2] = reserved.duplicate()
+	for ln in lanes:
+		ln.erase("pos")
+		var sz: Vector2 = lane_chip_size(ln)
+		var d0: Vector2 = Vector2(ln["at"]) - c
+		d0 = d0.normalized() if d0.length() > 0.5 else Vector2(ln["out"])
+		var first: Variant = null
+		var pick: Variant = null
+		var turns: int = maxi(0, int(180.0 / maxf(1.0, look.lane_chip_ring_turn_deg)))
+		for t in turns * 2 + 1:
+			var ang: float = deg_to_rad(look.lane_chip_ring_turn_deg) * float((t + 1) >> 1) * (1.0 if t % 2 == 1 else -1.0)
+			var d: Vector2 = d0.rotated(ang)
+			var at: Vector2 = c + d * radial({"a": e["a"], "b": e["b"]}, d)
+			for k in look.lane_chip_ring_steps:
+				if not rect_in_ellipse(Rect2(at - sz * 0.5, sz).grow(look.stop_chip_gap), c, inv):
+					break
+				at += d * look.lane_chip_ring_step_px
+			var r := Rect2(at - sz * 0.5, sz)
+			if first == null:
+				first = at
+			if board.encloses(r) and not _hits(r.grow(look.stop_chip_gap), taken):
+				pick = at
+				break
+		ln["pos"] = pick if pick != null else first
+		taken.append(lane_chip_rect(ln))
+
+
+## RS1b pass 6: whether any of rect `r`'s corners, edge middles or centre lies inside the ellipse centred `c` whose
+## basis inverse is `inv`. Pure.
+static func rect_in_ellipse(r: Rect2, c: Vector2, inv: Transform2D) -> bool:
+	for f in [Vector2(0, 0), Vector2(0.5, 0), Vector2(1, 0), Vector2(1, 0.5), Vector2(1, 1), Vector2(0.5, 1), Vector2(0, 1), Vector2(0, 0.5), Vector2(0.5, 0.5)]:
+		if inv.basis_xform(r.position + r.size * Vector2(f) - c).length() < 1.0:
+			return true
+	return false
 
 
 ## RS1b pass 5: polyline `pts` resampled every `route_resample_px`, kept outside ellipse `e` and unlooped.
@@ -942,6 +1003,8 @@ func _cur_ring_box() -> Rect2:
 func lane_chip_rect(ln: Dictionary) -> Rect2:
 	var sz: Vector2 = lane_chip_size(ln)
 	var out: Vector2 = ln["out"]
+	if ln.get("pos") is Vector2:
+		return Rect2(Vector2(ln["pos"]) - sz * 0.5, sz)
 	var c: Vector2 = Vector2(ln["at"]) + out * (look.lane_chip_out_px + (absf(out.x) * sz.x + absf(out.y) * sz.y) * 0.5)
 	return Rect2(c - sz * 0.5, sz)
 

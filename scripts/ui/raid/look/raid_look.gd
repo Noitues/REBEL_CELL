@@ -296,8 +296,15 @@ const PATH := "res://content/config/raid_look.tres"
 @export var pencil_ring_later_w_k: float = 1.6
 ## Critic r4 (B5's lane intel on the map): the plan step's lane chips at the target board's lane entries: type px, unit
 ## icon radius, padding, gap between parts, the chip's distance out from the entry, its fill, edge, letter and count inks.
-@export var lane_chip_px: int = 16
-@export var lane_chip_icon_r: float = 8.0
+## RS1b pass 6 (raid_ig9: "pin counts at least 18 px"): 16 -> 18, icon 8 -> 9.
+@export var lane_chip_px: int = 18
+@export var lane_chip_icon_r: float = 9.0
+## RS1b pass 6 (raid_ig9: "A/B pins clipped by the ring"): on a compact plan a lane chip sits just outside the stop
+## fought's ring, toward its entry or turned round the ring in steps of this many degrees to a clear spot; it is moved
+## out in steps of `lane_chip_ring_step_px` (at most `lane_chip_ring_steps`) until it clears the ring.
+@export var lane_chip_ring_turn_deg: float = 10.0
+@export var lane_chip_ring_step_px: float = 6.0
+@export var lane_chip_ring_steps: int = 60
 @export var lane_chip_pad: Vector2 = Vector2(6.0, 3.0)
 @export var lane_chip_gap: float = 5.0
 ## Critic r7 (judge: anchor the intel chips to their entry roads): 14 -> 30, with a leader line (width px, the entry's
@@ -398,15 +405,30 @@ const PATH := "res://content/config/raid_look.tres"
 @export var plan_frame_margin_bu: float = 8.0
 @export var plan_frame_margin_share: float = 0.03
 @export var plan_frame_min_ortho: float = 60.0
+## RS1b pass 6 (judge raid_ig9: "zoom so the site fills about 25-30% of the frame", B5's scale): on a compact raid's
+## plan the camera centres on the target site (the cells lit for placing; BRaidView.site_world) and zooms in until
+## the site's screen box is this share of the plan frame's area (never zooming out; 0 = off).
+@export var plan_target_fill: float = 0.28
+## RS1b pass 6 (raid_ig9: "CORE readout duplicated"): the board's core counter on the site is dropped while the view's
+## CORE chip shows the same count.
+@export var core_count_dedupe: bool = true
 ## RS1b art (designer A-188: "handwave the ends"): on a compact raid (BCampaignRaid.route_ends) the corp HQ the raid
 ## comes from and our HQ the route ends at are not on the map: each is a dotted path from its end stop toward the real
 ## HQ, run out to the free window's edge, with the HQ's glyph parked there (inset from the edge, px). The path's
 ## screen direction is taken from a probe this many lots along the end's `dir`. The parked glyph's radius (px) and the
 ## words of its chip (the corp's chip leads with the corp's name).
 @export var edge_ends_on: bool = true
-@export var edge_end_inset_px: float = 54.0
+## RS1b pass 6 (judge raid_ig9: "HQ as a small edge symbol"): inset 54 -> 20 px (the true edge, the glyph's box inside
+## the window), glyph 24 -> 16 px.
+@export var edge_end_inset_px: float = 20.0
 @export var edge_end_probe_lots: float = 12.0
-@export var edge_end_glyph_px: float = 24.0
+@export var edge_end_glyph_px: float = 16.0
+## RS1b pass 6 (designer ruling: the glyphs stay, their chips go; the glyph's shape says corp or home, the STOP strip
+## names the route): false = no word chip by a parked glyph.
+@export var edge_end_chip_on: bool = false
+## RS1b pass 6 (raid_ig9: two dotted lines side by side near THEN): the corp's end path drawn at this alpha on a
+## compact plan, so the route the raid takes is the one dotted line that reads.
+@export var edge_corp_path_alpha: float = 0.4
 @export var edge_end_corp_word: String = "HQ"
 @export var edge_end_home_word: String = "OUR HQ"
 ## RS1b art pass 2 (coordinator, before the judge): one list of reserved screen rects that stop chips and the parked

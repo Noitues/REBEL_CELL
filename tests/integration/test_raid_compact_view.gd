@@ -87,8 +87,8 @@ func test_the_hq_ends_park_on_the_window_edge_clear_of_the_reserved_rects() -> v
 	var inner: Rect2 = ly.board.grow(-look.edge_end_inset_px)
 	var on: int = 0
 	for s in ly.stops:
-		on += 1 if bool(s["on"]) and (int(s["i"]) == 0 or bool(s["hq"])) else 0
-	assert_eq(ly.ends.size(), on, "an end per end stop on the board")
+		on += 1 if int(s["i"]) == 0 or bool(s["hq"]) else 0
+	assert_eq(ly.ends.size(), on, "an end per end stop (RS1b pass 6: one off the window starts at its edge pin)")
 	assert_gt(ly.reserved.size(), 0, "the reserved rects are laid (banner, crew stickers ...)")
 	var chips: Array[Vector2] = ly.label_centres()
 	var spots: Array[Dictionary] = ly.end_spots(chips)
@@ -281,6 +281,48 @@ func test_the_target_light_is_round_the_stop_fought() -> void:
 		return
 	assert_eq(Vector2(hl["c"]), Vector2(hero["c"]), "centred on the ring")
 	assert_gt(float(hl["r"]), maxf(Vector2(hero["a"]).length(), Vector2(hero["b"]).length()), "wider than the ring")
+
+
+## RS1b pass 6 (judge raid_ig9: "zoom so the site fills 25-30% of the frame"): the compact plan's camera closes in
+## until the target site's screen box (the cells lit for placing) is RaidLook plan_target_fill of the plan frame.
+func test_the_compact_plan_zooms_onto_the_target_site() -> void:
+	var v: BRaidView = _plan()
+	var look: RaidLook = RaidLook.shared()
+	var cam: Variant = v.get("_seated")
+	assert_not_null(cam, "a seated camera")
+	if cam == null:
+		return
+	var box := Rect2()
+	var any: bool = false
+	for w in v.site_world(CityView3D.CONFIG, v.board.rs.grid, v.target_lot()):
+		var q: Vector2 = (cam as CityIsoCamera).project(w)
+		box = box.expand(q) if any else Rect2(q, Vector2.ZERO)
+		any = true
+	var fr: Rect2 = v.plan_frame_rect()
+	var share: float = box.get_area() / (fr.size.x * fr.size.y)
+	assert_almost_eq(share, look.plan_target_fill, 0.04, "the target site fills its share of the plan frame (%.3f)" % share)
+
+
+## RS1b pass 6 (raid_ig9: "A/B pins outside the ring, counts at least 18 px"; the designer's ruling on the HQ glyphs; the
+## duplicated CORE count): on a compact plan the lane chips clear the stop fought's ring, the parked HQ glyphs carry no
+## word chip, and the site's core counter goes while the CORE chip shows it.
+func test_the_compact_plan_pins_glyphs_and_core_count() -> void:
+	var v: BRaidView = _plan()
+	var ly: RaidStopMarksLayer = v.look_skin().stop_layer
+	var look: RaidLook = RaidLook.shared()
+	assert_gte(look.lane_chip_px, 18, "pin counts at least 18 px")
+	var e: Dictionary = ly.hero_ellipse()
+	assert_false(e.is_empty(), "the stop fought's ring")
+	if e.is_empty():
+		return
+	var inv: Transform2D = Transform2D(Vector2(e["a"]), Vector2(e["b"]), Vector2.ZERO).affine_inverse()
+	assert_gt(ly.lanes.size(), 0, "lane chips")
+	for ln in ly.lanes:
+		assert_false(RaidStopMarksLayer.rect_in_ellipse(ly.lane_chip_rect(ln), e["c"], inv), "lane %s's chip sits outside the ring" % String(ln["letter"]))
+	assert_false(look.edge_end_chip_on, "no word chips by the HQ glyphs")
+	for sp in ly.end_spots(ly.label_centres()):
+		assert_eq(Rect2(sp["chip"]).size, Vector2.ONE * look.edge_end_glyph_px * 2.0, "the %s glyph stands alone" % String(sp["kind"]))
+	assert_true(v.board.core_count_shown_elsewhere(), "the CORE chip shows the core count, the site's counter goes")
 
 
 func test_route_round_and_unloop() -> void:

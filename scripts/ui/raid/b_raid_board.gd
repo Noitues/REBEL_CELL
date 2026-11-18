@@ -122,7 +122,9 @@ func _draw() -> void:
 	if g.hq >= 0 and g.hq < centers.size():
 		var hc: Vector2 = centers[g.hq]
 		draw_circle(hc, px * 0.42, Color(Palette.CELL_PINK, 0.85))
-		_text(font, hc, "%d/%d" % [int(s.d["core"]), s.lv.core], fs, Palette.INK)
+		# RS1b pass 6 (judge raid_ig9: "CORE readout duplicated"): the count goes while the view's CORE chip shows it
+		if not core_count_shown_elsewhere():
+			_text(font, hc, "%d/%d" % [int(s.d["core"]), s.lv.core], fs, Palette.INK)
 	_draw_slots(px)
 	_draw_pieces(font, px, fs)
 	_draw_replace(font, px, fs)
@@ -135,6 +137,15 @@ func _draw() -> void:
 	if dim:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(Palette.NIGHT_SKY, look.after_dim_alpha))
 	_lay_pencil.call_deferred()
+
+
+## RS1b pass 6: whether the view shows this raid's core count in its CORE chip (RaidLook core_count_dedupe), so the
+## site's own counter is not drawn twice.
+func core_count_shown_elsewhere() -> bool:
+	if not look.core_count_dedupe or get_parent() == null:
+		return false
+	var chip: Control = get_parent().find_child("CoreChip", true, false) as Control
+	return chip != null and chip.is_visible_in_tree()
 
 
 func _draw_slots(px: float) -> void:
