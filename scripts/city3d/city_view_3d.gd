@@ -197,6 +197,44 @@ func layer(layer_name: StringName) -> Node3D:
 	return _layers.get(layer_name)
 
 
+## Critic r5 raid (quiet facades in the raid's plan step): the building uniforms scaled now ({uniform: the value
+## before}); empty = none.
+var _quiet_base: Dictionary = {}
+
+
+## Critic r5 raid: scales the building material's uniforms by `k` ({uniform name: factor}, e.g. fewer and dimmer lit
+## windows and signs) from what they were; {} puts them back. Each call first restores, so it never compounds. A view
+## call, no rule reads it.
+func set_building_quiet(k: Dictionary) -> void:
+	if _building_mat == null:
+		return
+	for u: StringName in _quiet_base:
+		_building_mat.set_shader_parameter(u, _quiet_base[u])
+	_quiet_base.clear()
+	var shipped: Dictionary = CityShaderConfigData.shipped().building
+	var keys: Array = k.keys()
+	IdSort.sort_ids(keys)
+	for key: Variant in keys:
+		var u := StringName(String(key))
+		var v: Variant = _building_mat.get_shader_parameter(u)
+		if v == null:
+			v = shipped.get(String(key))
+		if not (v is float or v is int):
+			continue
+		_quiet_base[u] = float(v)
+		_building_mat.set_shader_parameter(u, float(v) * float(k[key]))
+
+
+## Critic r5 raid: whether the building uniforms are quieted now (set_building_quiet with factors).
+func building_quiet() -> bool:
+	return not _quiet_base.is_empty()
+
+
+## The value building uniform `u` has now (null when unset).
+func building_uniform(u: StringName) -> Variant:
+	return _building_mat.get_shader_parameter(u) if _building_mat != null else null
+
+
 ## Critic r5 raid (judge raid_ig4: "a yellow eye spotlight beam ... cuts across the target"): shows or hides every
 ## landmark light beam (a mesh on the landmarks layer named with a word of cfg.landmark_footprint_skip, e.g. Halcyon
 ## HQ's eye beam); the landmarks themselves stay. A view call, no rule reads it.

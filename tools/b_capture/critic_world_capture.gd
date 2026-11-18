@@ -507,6 +507,12 @@ func _raid() -> void:
 	await _open(LOST_FILE, 2128)
 	_talents()
 	await _shot("b_field_supply_plan")
+	# critic r5: the A/B frame, the same plan with the quiet facades off (RaidLook plan_quiet_on), then back on
+	RaidLook.shared().plan_quiet_on = false
+	_raid_view()._place()
+	await _shot("b_field_supply_plan_quiet_off")
+	RaidLook.shared().plan_quiet_on = true
+	_raid_view()._place()
 	if _hold_most():
 		await _shot("b_weapon_held")
 		_raid_view().hold("")

@@ -761,6 +761,8 @@ func _place() -> void:
 		_city.set_iso(cam)
 		# critic r5 (judge raid_ig4): no landmark light beam across the stops while planning (RaidLook plan_hide_landmark_beams)
 		_city.set_landmark_beams(not (step() == STEP_PLAN and RaidLook.shared().plan_hide_landmark_beams))
+		# critic r5: quieter facades while planning (fewer, dimmer lit windows and signs; RaidLook plan_quiet_*), put back after
+		_city.set_building_quiet(RaidLook.shared().plan_quiet_factors if step() == STEP_PLAN and RaidLook.shared().plan_quiet_on else {})
 		# critic r1 (raid 4): the city steps back under the raid's marks (the tide raid's grade, TideLookData raid_grade_*)
 		if _city.raid_grade_target() != (1.0 if RaidLook.shared().city_grade_under_marks else 0.0):
 			_city.set_raid_grade(RaidLook.shared().city_grade_under_marks, TideLookData.shipped(), true)

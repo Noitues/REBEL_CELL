@@ -303,3 +303,40 @@ func test_plan_frame_keeps_the_target_and_every_remaining_stop_inside_the_safe_r
 			for n: Node in lm.find_children("*beam*", "GeometryInstance3D", true, false):
 				assert_false((n as GeometryInstance3D).visible, "%s@%d: landmark beam %s hidden in the plan step" % [key[0], key[1], n.name])
 	assert_gt(plans, 0, "at least one moment is in the plan step")
+
+
+## Critic r5 (quiet facades): the raid city's building uniforms are scaled by RaidLook plan_quiet_factors only in the
+## plan step, and put back as the raid leaves it (the briefing before, the round played after).
+func test_quiet_facades_only_in_the_plan_step_and_restored_after() -> void:
+	var v: BRaidView = _open(LOST_FILE, AT_REVIEW)
+	await get_tree().process_frame
+	var city: CityView3D = v.get_node_or_null("RaidCity") as CityView3D
+	if city == null or city.building_uniform(&"win_emit") == null:
+		pending("no raid city building material in this run")
+		return
+	assert_eq(v.step(), BRaidView.STEP_BRIEF)
+	assert_false(city.building_quiet(), "the briefing: facades as shipped")
+	var base: float = float(city.building_uniform(&"win_emit"))
+	(v.buttons["Primary"] as Button).pressed.emit()
+	v = game.view as BRaidView
+	await get_tree().process_frame
+	assert_eq(v.step(), BRaidView.STEP_PLAN)
+	city = v.get_node_or_null("RaidCity") as CityView3D
+	assert_true(city.building_quiet(), "the plan step: quiet facades")
+	var k: float = float(RaidLook.shared().plan_quiet_factors.get("win_emit", 1.0))
+	assert_almost_eq(float(city.building_uniform(&"win_emit")), base * k, 0.0001, "lit windows dimmed by the factor")
+	assert_gt(k, 0.3, "enough window light kept that the blocks read as lived in")
+	for o in game.gs.c.rs.d["ops"]:
+		while not (o.get("offers", []) as Array).is_empty():
+			var tb: Variant = v.buttons.get("talent:%d@0" % int(o["id"]))
+			if not (tb is Button):
+				break
+			(tb as Button).pressed.emit()
+			v = game.view as BRaidView
+	(v.buttons["Primary"] as Button).pressed.emit()
+	v = game.view as BRaidView
+	await get_tree().process_frame
+	assert_ne(v.step(), BRaidView.STEP_PLAN, "the round is sent")
+	city = v.get_node_or_null("RaidCity") as CityView3D
+	assert_false(city.building_quiet(), "after the plan step: facades put back")
+	assert_almost_eq(float(city.building_uniform(&"win_emit")), base, 0.0001, "the shipped window light again")

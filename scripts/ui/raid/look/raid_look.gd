@@ -315,6 +315,12 @@ const PATH := "res://content/config/raid_look.tres"
 ## Critic r5 (judge raid_ig4): the landmarks' light beams (Halcyon HQ's eye beam) are hidden in the plan step: a city
 ## landmark's searchlight, no rule's mark, that cut across the TARGET.
 @export var plan_hide_landmark_beams: bool = true
+## Critic r5 (judge raid_ig4: "dark, noisy, low-contrast"; the noise is the city's pinpoint windows and signs): in the
+## plan step the raid city's facades are quieter: each building uniform here scaled by its factor (fewer and dimmer lit
+## windows, fewer and dimmer signs, softer edge neon), enough window texture kept that the blocks still read as lived
+## in; put back at every other step.
+@export var plan_quiet_on: bool = true
+@export var plan_quiet_factors: Dictionary = {"win_share": 0.65, "win_emit": 0.7, "sign_share": 0.5, "sign_emit": 0.6, "edge_emit": 0.6}
 @export var plan_frame_top_px: float = 70.0
 @export var plan_frame_side_px: float = 10.0
 @export var plan_frame_margin_bu: float = 14.0
