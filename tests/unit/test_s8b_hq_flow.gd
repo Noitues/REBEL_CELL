@@ -418,7 +418,7 @@ func test_b5_core_stage_terminals_grade_pager_and_no_guessed_route() -> void:
 		var pl: Control = screen.find_child(nm, true, false) as Control
 		assert_false(pl.get_global_rect().intersects(disk_r.grow(-4.0)), "%s clear of the wheel" % nm)
 	assert_not_null(stage)
-	var caps: Array = screen.find_child("OrderPager", true, false).find_children("Keycap", "PanelContainer", true, false)
+	var caps: Array = screen.find_child("OrderPager", true, false).find_children("*", "PanelContainer", true, false).filter(func(n: Node) -> bool: return n.find_child("Key", false, false) != null)
 	assert_eq(caps.size(), 2, "two keycaps on the pager")
 	if caps.size() == 2:
 		assert_eq(((caps[0] as Control).find_child("Key", true, false) as Label).text, String.chr(BHqScreen.PAGE_PREV_KEY), "the key that pages back")
@@ -509,4 +509,5 @@ func test_b9a2_frames_board_facing_buy_rule_and_hover() -> void:
 	var svc: HqTiltFrame = screen.find_child("Panel_SERVICES", true, false) as HqTiltFrame
 	assert_true(svc.focused, "the keyboard's focus selects CITY SERVICES")
 	svc_row.release_focus()
+	await get_tree().process_frame
 	assert_false(svc.focused, "and lets it go")
