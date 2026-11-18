@@ -8,12 +8,16 @@ static var _shared: BOpsLook = null
 
 ## The night laid over the screen behind the cards.
 @export var backdrop_dim: Color = Palette.CLEAR
+## OP2: the blurred, vignetted safehouse plate behind the cards (assets/b_ops/op_pick_bg.jpg, art's A4).
+@export var backdrop_texture: Texture2D = null
 ## Card size, the gap between cards, the portrait's height and the card's corner radius.
 @export var card_size: Vector2 = Vector2(276, 436)
 @export var card_gap: int = 14
 @export var bust_height: float = 168.0
 @export var card_radius: int = 18
 @export var edge_px: float = 3.0
+## OP2: how far the card body takes its role (class) color (0 = ink, 1 = the class color).
+@export_range(0.0, 1.0) var body_tint: float = 0.3
 ## Card colors: the die-cut edge, the ink body, the footer strip.
 @export var edge: Color = Palette.CLEAR
 @export var body: Color = Palette.CLEAR
@@ -28,7 +32,7 @@ static var _shared: BOpsLook = null
 @export var tab_cut: float = 8.0
 @export var picked_mark_px: int = 13
 ## The class badge on the card's corner.
-@export var badge_px: float = 38.0
+@export var badge_px: float = 52.0
 ## Chips: the class chip's ink and the perk chips' outline width and corner.
 @export var chip_ink: Color = Palette.CLEAR
 @export var chip_outline_px: float = 2.0
@@ -43,6 +47,7 @@ static var _shared: BOpsLook = null
 @export var tray_sticker_px: float = 30.0
 ## PICK / DROP buttons: idle (dim yellow), hovered (bright lime), the DROP (grey) and their text.
 @export var pick_idle_fill: Color = Palette.CLEAR
+@export var pick_idle_edge: Color = Palette.CLEAR
 @export var pick_idle_ink: Color = Palette.CLEAR
 @export var pick_hot_fill: Color = Palette.CLEAR
 @export var pick_hot_ink: Color = Palette.CLEAR
