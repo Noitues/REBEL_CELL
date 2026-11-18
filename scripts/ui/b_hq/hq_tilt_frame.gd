@@ -477,10 +477,11 @@ func bands() -> PackedVector4Array:
 	return _bands
 
 
-func _collect(n: Node, to_me: Transform2D, out: Array[Rect2]) -> void:
+func _collect(n: Node, to_me: Transform2D, out: Array[Rect2], inside: Rect2 = Rect2()) -> void:
 	var c := n as Control
 	if c == null or not c.visible or c.size.x <= 0.0 or c.size.y <= 0.0:
 		return
+	var g: Rect2 = c.get_global_rect()
 	var drawn: bool = c.draw.get_connections().size() > 0
 	var leaf: bool = c is BaseButton or c is Range or drawn
 	if c is Label:
@@ -493,12 +494,13 @@ func _collect(n: Node, to_me: Transform2D, out: Array[Rect2]) -> void:
 	elif not leaf and not (c is Container):
 		# a drawn control (a sticker, the stars, a bar) is content; a bare spacer or mount is not
 		leaf = c is TextureRect or c is ColorRect
-	if leaf:
-		var g: Rect2 = c.get_global_rect()
+	if leaf and not (inside.has_area() and inside.grow(0.5).encloses(g)):
 		out.append(Rect2(to_me * g.position, g.size * to_me.get_scale()))
+	if leaf and not (c is BaseButton):
 		return
+	# a button's content may stand out of its rect (a wrapped line, a pill): those parts are content too
 	for k in c.get_children():
-		_collect(k, to_me, out)
+		_collect(k, to_me, out, g if c is BaseButton else inside)
 
 
 func _notification(what: int) -> void:

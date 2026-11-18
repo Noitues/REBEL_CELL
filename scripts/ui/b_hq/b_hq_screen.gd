@@ -2173,10 +2173,6 @@ func _service(pv: VBoxContainer, word: String, line: String, kind: StringName, c
 		tv.add_theme_constant_override("separation", UiTheme.SP_XS)
 		pill.size_flags_horizontal = Control.SIZE_SHRINK_END
 		tv.add_child(pill)
-		# the row holds its words and its pill (the wrapped reason sets the height)
-		var fit := func() -> void: b.custom_minimum_size.y = maxf(row_h, h.get_combined_minimum_size().y)
-		h.resized.connect(fit)
-		h.minimum_size_changed.connect(fit)
 	else:
 		h.add_child(pill)
 	_grey_if(b, why)
