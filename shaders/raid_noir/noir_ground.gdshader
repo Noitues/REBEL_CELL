@@ -120,7 +120,7 @@ void fragment() {
 			float tick = step(fract(atan(dv.y, dv.x) / 6.2831853 * 48.0), 0.12) * step(zone_r * 0.93, d) * step(d, zone_r * 0.985);
 			float glow = exp(-pow((d - zone_r) / max(zone_r * 0.05, 0.01), 2.0));
 			float inside = 1.0 - smoothstep(zone_r - fd, zone_r + fd, d);
-			hc += zone_col * (rim * dash * 2.2 + inner * 0.7 + tick * 0.9) + zone_glow * (glow * 0.55 + inside * zone_fill * 2.0);
+			hc += zone_col * (rim * dash * 2.2 + inner * 0.7 + tick * 0.9) + zone_glow * (glow * 0.4 + inside * zone_fill * 0.9);
 		}
 		ALBEDO = mix(ALBEDO, plate, holo);
 		ROUGHNESS = mix(ROUGHNESS, 0.12, holo);

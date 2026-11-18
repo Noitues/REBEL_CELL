@@ -76,7 +76,7 @@ static func _fan(b: BRaidBoard, frame: Dictionary, r: float, fan_k: float) -> Di
 		for i in n:
 			var p: Vector2 = b.position + b.centers[c]
 			if n > 1:
-				var rad: float = r * fan_k * (1.0 + float(n) / 9.0)
+				var rad: float = maxf(r * fan_k * 1.8 * (1.0 + float(n) / 8.0), b._cell_px() * 0.3)
 				p += Vector2.from_angle(TAU * float(i) / float(n) - PI * 0.5) * rad * Vector2(1.0, 0.7)
 			out[ids[i]] = p
 	return out

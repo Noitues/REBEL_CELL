@@ -24,6 +24,7 @@ func _draw() -> void:
 	if mono != null:
 		font = mono
 	var fs: int = look.tag_px
+	var laid: Array[Rect2] = []
 	for t: Dictionary in tags:
 		var at: Vector2 = t["at"]
 		if at == Vector2.INF:
@@ -38,7 +39,7 @@ func _draw() -> void:
 		for k in look.tag_avoid_tries:
 			var rr := Rect2(chip_at - Vector2(0.0, fs * 0.8), Vector2(tw0, fs * 1.6))
 			var hit: bool = false
-			for a: Rect2 in avoid:
+			for a: Rect2 in avoid + laid:
 				if a.intersects(rr):
 					hit = true
 					break
@@ -48,6 +49,7 @@ func _draw() -> void:
 		var text: String = String(t["text"])
 		var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var r := Rect2(chip_at - Vector2(0.0, fs * 0.8), Vector2(w + look.tag_pad * 2.0, fs * 1.6))
+		laid.append(r.grow(4.0))
 		draw_line(at, Vector2(r.position.x, r.get_center().y), Color(ink, look.tag_leader_alpha), look.tag_leader_px, true)
 		draw_circle(at, look.tag_leader_px * 1.8, ink)
 		draw_rect(r, Color(Palette.NOIR_SKY, look.tag_fill_alpha))

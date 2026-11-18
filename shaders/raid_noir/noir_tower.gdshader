@@ -159,7 +159,8 @@ void fragment() {
 			}
 			hc = nk * node_fill_emit * (roof ? 1.6 : 1.0) + mix(nk, vec3(1.0), 0.35) * line_emit * max(wire, fl * 0.6);
 		} else {
-			hc = (bldg_fill * bldg_fill_a + bldg_line * bldg_gain * wire * line_emit) * fall;
+			// a roof reads as a lit lot plate (its fill and a faint line tint), never a hole in the board
+			hc = (bldg_fill * (roof ? 1.0 : bldg_fill_a) + bldg_line * bldg_gain * (roof ? 0.22 : wire * line_emit)) * fall;
 		}
 		base = mix(base, vec3(0.0), hm);
 		em = mix(em, hc, hm);

@@ -592,7 +592,8 @@ func _draw_pieces(font: Font, px: float, fs: int) -> void:
 			if String(pc["id"]) != held:
 				var gid: String = BHqLook.glyph_id(look, gs.RK, String(pc["key"]), String(pc["kind"]) == BRaidPlaceModel.DEVICE)
 				if gid != "" and RaidGlyphs.has(look, gid):
-					RaidGlyphs.draw(self, look, gid, c, px * noir_look.cell_glyph_k, noir_look.cell_taken_ink)
+					# A-203: a close city view keeps the glyph at a device box's size
+					RaidGlyphs.draw(self, look, gid, c, minf(px * noir_look.cell_glyph_k, noir_look.box_device_px * 0.8 * size.y / 1000.0 if holo else INF), noir_look.cell_taken_ink)
 			continue
 		match String(pc["kind"]):
 			BRaidPlaceModel.WEAPON:

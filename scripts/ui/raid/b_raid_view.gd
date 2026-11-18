@@ -1223,15 +1223,27 @@ func _holo_seat(cfg: CityConfig, lk: RaidNoirStageLook, base: CityIsoCamera, rt:
 	ch.ortho = zr * 2.0 * lk.holo_fit_k
 	ch.viewport = r.size
 	var safe: Rect2 = _holo_safe(r)
+	# the hero frame holds the zone and the lanes' off-zone origins
+	var fit := PackedVector3Array()
+	for i in 32:
+		fit.append(focus + Vector3(cos(TAU * i / 32.0), 0.0, sin(TAU * i / 32.0)) * zr * 1.08)
+	var cell_bu: float = BRaidStage.cell_lots(cfg, g) * cfg.lot_bu
+	for p in g.paths:
+		if p.cells.size() >= 2:
+			var c0: RaidGrid.Cell = g.cells[p.cells[0]]
+			var c1: RaidGrid.Cell = g.cells[p.cells[1]]
+			var w0: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, c0.x, c0.y, at))
+			var w1: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, c1.x, c1.y, at))
+			fit.append(w0 + (w0 - w1).normalized() * cell_bu * (lk.lane_out_cells + 0.4))
 	for it in 4:
-		var bb := Rect2(ch.project(focus), Vector2.ZERO)
-		for i in 32:
-			bb = bb.expand(ch.project(focus + Vector3(cos(TAU * i / 32.0), 0.0, sin(TAU * i / 32.0)) * zr * 1.08))
+		var bb := Rect2(ch.project(fit[0]), Vector2.ZERO)
+		for q in fit:
+			bb = bb.expand(ch.project(q))
 		var k: float = maxf(bb.size.x / (safe.size.x * 0.96), bb.size.y / (safe.size.y * 0.96))
 		ch.ortho *= k
-		bb = Rect2(ch.project(focus), Vector2.ZERO)
-		for i in 32:
-			bb = bb.expand(ch.project(focus + Vector3(cos(TAU * i / 32.0), 0.0, sin(TAU * i / 32.0)) * zr * 1.08))
+		bb = Rect2(ch.project(fit[0]), Vector2.ZERO)
+		for q in fit:
+			bb = bb.expand(ch.project(q))
 		ch.pan_px(bb.get_center() - safe.get_center())
 	_cam_h = ch
 	var goal: float = holo_goal()
