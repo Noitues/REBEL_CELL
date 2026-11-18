@@ -1439,7 +1439,17 @@ func _holo_dress(r: Rect2) -> void:
 		lm.set_shader_parameter(&"lane_len_px", L)
 		lm.set_shader_parameter(&"width_px", ln2.width)
 		lm.set_shader_parameter(&"reduce_motion", not Motion.animating())
+		lm.set_shader_parameter(&"core_alpha", 1.0)
+		lm.set_shader_parameter(&"ghost_alpha", 0.45)
+		lm.set_shader_parameter(&"halo_alpha", 0.5)
 		ln2.material = lm
+		# a lit rail under the chevrons so the lane reads as a path on the bright board
+		var rail := Line2D.new()
+		rail.points = pts
+		rail.width = ln2.width * 0.22
+		rail.default_color = Color(lk.lane_badge_ink, 0.55)
+		rail.joint_mode = Line2D.LINE_JOINT_ROUND
+		_holo_lanes.add_child(rail)
 		_holo_lanes.add_child(ln2)
 		var letter: String = char(65 + p.id)
 		board.holo_badges.append({"at": cam.project(w0 + dir * cell_bu * 1.05), "letter": letter, "n": int(counts.get(letter, 0))})
