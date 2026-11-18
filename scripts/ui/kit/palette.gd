@@ -51,6 +51,9 @@ const NIGHT_BLOCK := Color("#101832")
 const NIGHT_BLOCK_LIT := Color("#1C2A55")
 const NIGHT_STREET := Color("#0A0E22")
 const NEON_VIOLET := Color("#B04DFF")
+## The cool street-light pool the raid city's grade lays on the stops still to come (critic r3 raid: diegetic world
+## light, not interface chrome and not the net's cyan; the warm pool is CRT_AMBER).
+const NIGHT_LIGHT_COOL := Color("#6EC8FF")
 ## §2.1 CRT terminal ("Screens & Data", the Cell's own systems): navy glass rgba(5,13,28,.95),
 ## a NET_CYAN edge at 78 %, TERMINAL_TEXT lettering.
 const TERMINAL_BG := Color(5.0 / 255.0, 13.0 / 255.0, 28.0 / 255.0, 0.95)

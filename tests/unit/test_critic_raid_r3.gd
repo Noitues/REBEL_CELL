@@ -45,7 +45,7 @@ func test_the_raid_grade_lifts_the_city_into_the_mid_tones_with_lit_pools() -> v
 	assert_gt(look.raid_grade_pool_k, 0.0, "the later stops are lit")
 	assert_gt(look.raid_grade_focus_k, look.raid_grade_pool_k, "the stop fought is the brightest light")
 	assert_eq(look.raid_grade_focus_tint, Palette.CRT_AMBER, "a warm token")
-	assert_eq(look.raid_grade_pool_tint, Palette.NET_CYAN, "a cool token")
+	assert_eq(look.raid_grade_pool_tint, Palette.NIGHT_LIGHT_COOL, "a cool world-light token, not the net's cyan")
 	assert_gt(look.raid_grade_off_value, 0.5, "the rest dimmed, still readable as places")
 
 
