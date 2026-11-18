@@ -54,7 +54,8 @@ func setup(view: CityView3D) -> void:
 ## String (StreetRoomKit kind), elite: bool, col: Color (the kit's colour), energy: float, ring: Color (the ring round the
 ## box; alpha 0 = none), open: float (1 the wall cut, 0 the wall shown), sign: String ("" = none), sign_col: Color} and
 ## optionally prop (Color), spill, light (floats), frame_k (the kit frame's share, default 1), cut (false: no face cut of its
-## own), glow (false: no screen / lamp glows), pool (the floor glow pool's gain, 0 = none). A link: {pts: PackedVector3Array, col: Color, width: float (BU), dash: float
+## own), glow (false: no screen / lamp glows), pool (the floor glow pool's gain, 0 = none), lamp_col (the lamp's colour;
+## default zr_room_spill_col), shutter (true: art lane A, netrun E: the cut-off room's roll shutter, shutter_mesh). A link: {pts: PackedVector3Array, col: Color, width: float (BU), dash: float
 ## (BU, 0 = solid), walk: bool (a walkway with rails and stairs)}.
 func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 	_free_children()
@@ -89,7 +90,7 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 			# the plate's lit rooms: a warm lamp inside that also lights the walls and the gallery round the opening
 			var lamp := OmniLight3D.new()
 			lamp.name = "Lamp_%d" % int(r["id"])
-			lamp.light_color = _cfg.zr_room_spill_col
+			lamp.light_color = r.get("lamp_col", _cfg.zr_room_spill_col)
 			lamp.light_energy = float(r["light"])
 			lamp.omni_range = _cfg.zr_room_light_range_bu
 			lamp.shadow_enabled = false
@@ -103,6 +104,16 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 			_add_sheen(box)
 		if r.has("prop") and bool(r.get("glow", not ug)):
 			_room_glows(box)
+		if bool(r.get("shutter", false)) and not ug:
+			var shm := MeshInstance3D.new()
+			shm.name = "Shutter_%d" % int(r["id"])
+			shm.mesh = shutter_mesh(_cfg, box)
+			shm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var smat := ShaderMaterial.new()
+			smat.shader = FLAT_SHADER
+			smat.set_shader_parameter(&"gain", _cfg.zr_e_shutter_gain)
+			shm.material_override = smat
+			add_child(shm)
 		if ug:
 			_add_mesh("Shaft_%d" % int(r["id"]), _shaft(box, kit_h, (r["col"] as Color) * _cfg.zr_room_shaft_k), 1.0)
 		if String(r.get("sign", "")) != "":
@@ -1122,6 +1133,52 @@ func show_roofs(roofs: Array[Dictionary]) -> void:
 
 static func _w(p: Vector2, y: float) -> Vector3:
 	return Vector3(p.x, y, p.y)
+
+
+## Art lane A (netrun E, alt_E3: cut-off rooms are shut): the pulled-down roll shutter over room `box`'s opening (its street
+## face, zr_e_shutter_off_bu toward the street): horizontal slats about zr_e_shutter_slat_bu tall alternating
+## zr_e_shutter_col / col2, crossed by a cold diagonal hatch (stripes zr_e_shutter_hatch_bu apart along the face,
+## zr_e_shutter_hatch_w_bu wide, zr_e_shutter_hatch_col) a hair further out. Opaque, unlit (FLAT_SHADER). Pure: the same box
+## gives the same mesh; an empty box gives null.
+static func shutter_mesh(cfg: CityConfig, box: Dictionary) -> ArrayMesh:
+	if box.is_empty():
+		return null
+	var c: Vector3 = box["centre"]
+	var h: Vector3 = box["half"]
+	var s: Vector2 = box["s"]
+	var t: Vector2 = box["t"]
+	var y0: float = c.y - h.y
+	var y1: float = c.y + h.y
+	var face: Vector2 = Vector2(c.x, c.z) - t * (h.z + cfg.zr_e_shutter_off_bu)
+	var arr: Array = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+	var n: int = maxi(1, ceili((y1 - y0) / maxf(cfg.zr_e_shutter_slat_bu, 0.01)))
+	var sh: float = (y1 - y0) / float(n)
+	for i in n:
+		var col: Color = cfg.zr_e_shutter_col if i % 2 == 0 else cfg.zr_e_shutter_col2
+		_quad(arr, _w(face - s * h.x, y0 + sh * i), _w(face + s * h.x, y0 + sh * i), _w(face + s * h.x, y0 + sh * (i + 1)),
+			_w(face - s * h.x, y0 + sh * (i + 1)), col)
+	# the hatch: lines u = v + k (u across the face from its left edge, v up from its foot), clipped to the face
+	var hf: Vector2 = face - t * cfg.zr_e_shutter_off_bu
+	var gap: float = maxf(cfg.zr_e_shutter_hatch_bu, 0.05)
+	var hw: float = cfg.zr_e_shutter_hatch_w_bu * 0.5
+	var k: float = -(y1 - y0)
+	while k < h.x * 2.0:
+		var v0: float = maxf(0.0, -k)
+		var v1: float = minf(y1 - y0, h.x * 2.0 - k)
+		if v1 > v0:
+			var u0: float = v0 + k - h.x
+			var u1: float = v1 + k - h.x
+			_quad(arr, _w(hf + s * (u0 - hw), y0 + v0), _w(hf + s * (u0 + hw), y0 + v0), _w(hf + s * (u1 + hw), y0 + v1),
+				_w(hf + s * (u1 - hw), y0 + v1), cfg.zr_e_shutter_hatch_col)
+		k += gap
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = arr[0]
+	arrays[Mesh.ARRAY_COLOR] = arr[1]
+	arrays[Mesh.ARRAY_TEX_UV] = arr[2]
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
 
 
 ## Appends quad p0..p3 (UV 0..1 from p0 to p2) in colour `c` to `arr` ([vertices, colours, uvs]).

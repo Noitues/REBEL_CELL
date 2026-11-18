@@ -480,6 +480,138 @@ static func b4_cam(cfg: CityConfig, mid: Vector2, look: Vector2, head: Vector2, 
 	return c
 
 
+## Art lane A (netrun E on the real street, A-184; alt_E3_overview / alt_E3_close): the side-on street camera on the run's
+## frontage: turned zr_e_yaw_deg (close: zr_e_close_yaw_deg) from square-on toward the run's heading `head`, zr_e_pitch_deg
+## (close: zr_e_close_pitch_deg) down, zr_e_fov_h_deg (close: zr_e_close_fov_h_deg), zr_e_frame_w_bu across at its aim (the
+## frontage line at `mid`, on the ground). The frame is then fitted to the rooms (e_fit). Pure.
+static func e_cam(cfg: CityConfig, mid: Vector2, look: Vector2, head: Vector2, viewport: Vector2, ground: Callable = Callable(),
+		close: bool = false) -> CityIsoCamera:
+	var c := CityIsoCamera.new()
+	var a: float = deg_to_rad(cfg.zr_e_close_yaw_deg if close else cfg.zr_e_yaw_deg)
+	var h: Vector2 = head.normalized()
+	var lk: Vector2 = look.normalized()
+	var l: Vector2 = (lk * cos(a) + h * sin(a)).normalized()
+	c.viewport = viewport
+	c.yaw_deg = rad_to_deg(atan2(-l.y, l.x))
+	c.pitch_deg = cfg.zr_e_close_pitch_deg if close else cfg.zr_e_pitch_deg
+	c.fov_deg = cfg.zr_e_close_fov_h_deg if close else cfg.zr_e_fov_h_deg
+	c.shift_y = 0.0
+	c.near_bu = cfg.zr_near
+	c.ortho = cfg.zr_e_frame_w_bu
+	var aim: Vector2 = mid + lk * 0.5
+	c.target = CityIsoCamera.lot_to_world(cfg, aim, _g(ground, aim))
+	return c
+
+
+## True when the run `run` reads left to right under the street camera (its first layer at the left: screen right runs along
+## the run's heading). The camera stands on the street looking at the frontage, so this is fixed by the frontage side (build's
+## run pick): frontage_side -1 reads left to right. Pure.
+static func route_ltr(cfg: CityConfig, run: Dictionary) -> bool:
+	if run.is_empty():
+		return true
+	var dir: Vector2i = run["dir"]
+	var side: int = int(run["frontage_side"])
+	var look := Vector2(Vector2i(-dir.y, dir.x) * side)
+	var c: CityIsoCamera = e_cam(cfg, Vector2.ZERO, look, Vector2(dir), Vector2(1920, 1080))
+	var hw: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(dir)) - CityIsoCamera.lot_to_world(cfg, Vector2.ZERO)
+	return c.right().dot(hw) > 0.0
+
+
+## The screen rect (px under `cam`) of the boxes of placed rooms `recs` (every corner), with their mean depth along the view:
+## {rect, ok (false when none, or a corner is behind the eye), z}. Pure.
+static func boxes_px(cam: CityIsoCamera, recs: Array) -> Dictionary:
+	var r := Rect2()
+	var first := true
+	var zs := 0.0
+	var nz := 0
+	for rec: Dictionary in recs:
+		var box: Dictionary = rec.get("box", {}) if not rec.is_empty() else {}
+		if box.is_empty():
+			continue
+		for w: Vector3 in BStreetRooms.corners(box):
+			var p: Vector2 = cam.project(w)
+			if p == Vector2.INF:
+				return {"rect": Rect2(), "ok": false, "z": 0.0}
+			zs += (w - cam.eye()).dot(cam.forward())
+			nz += 1
+			if first:
+				r = Rect2(p, Vector2.ZERO)
+				first = false
+			else:
+				r = r.expand(p)
+	return {"rect": r, "ok": not first, "z": zs / float(maxi(nz, 1))}
+
+
+## Art lane A (netrun E): `cam0` (e_cam) fitted to rooms `recs` (placed records with a box), angle and lens kept: in
+## zr_e_fit_iters rounds the frame width scales so the rooms span zr_e_fill_k (close: zr_e_close_fill_k) of fit_inner(safe)'s
+## width (and fit its height), then the aim slides so the rooms' band is centred across the safe rect and zr_e_band_y_k
+## (close: zr_e_close_band_y_k) down the view. With `centre` (a placed record: the close view's current room), the span is
+## measured both ways from that room's centre and the room itself is centred. Pure.
+static func e_fit(cfg: CityConfig, cam0: CityIsoCamera, recs: Array, safe: Rect2, centre: Dictionary = {}, close: bool = false) -> CityIsoCamera:
+	var inner: Rect2 = fit_inner(cfg, safe)
+	var fill: float = cfg.zr_e_close_fill_k if close else cfg.zr_e_fill_k
+	var band_y: float = cam0.viewport.y * (cfg.zr_e_close_band_y_k if close else cfg.zr_e_band_y_k)
+	var c: CityIsoCamera = cam0.copy()
+	for it in maxi(cfg.zr_e_fit_iters, 1):
+		var b: Dictionary = boxes_px(c, recs)
+		if not bool(b["ok"]):
+			c.ortho *= 1.5  # a room behind the eye: stand further back
+			continue
+		var r: Rect2 = b["rect"]
+		var cx: float = r.get_center().x
+		var w: float = r.size.x
+		if not centre.is_empty():
+			var cb: Dictionary = boxes_px(c, [centre])
+			if bool(cb["ok"]):
+				cx = (cb["rect"] as Rect2).get_center().x
+				w = 2.0 * maxf(cx - r.position.x, r.end.x - cx)
+		var k: float = maxf(w / maxf(inner.size.x * fill, 1.0), r.size.y / maxf(inner.size.y * fill, 1.0))
+		if k > 0.0:
+			c.ortho *= k
+		b = boxes_px(c, recs)
+		if not bool(b["ok"]):
+			continue
+		r = b["rect"]
+		cx = r.get_center().x
+		if not centre.is_empty():
+			var cb2: Dictionary = boxes_px(c, [centre])
+			if bool(cb2["ok"]):
+				cx = (cb2["rect"] as Rect2).get_center().x
+		var d := Vector2(inner.get_center().x - cx, band_y - r.get_center().y)
+		var bu_px: float = c.ortho / c.viewport.x * float(b["z"]) / maxf(c.eye_distance(), 0.001)
+		c.target += -c.right() * (d.x * bu_px) + c.up() * (d.y * bu_px)
+	return c
+
+
+## Art lane A (netrun E): the E pose of `run` fitted to its rooms (as fit_run_pose: run_pose, the camera e_cam, rooms placed by
+## `place`, zr_net_fit_passes rounds of fitting with the section taken again from each camera). Overview: every room placed
+## (`fit_ids` empty) or those of `fit_ids`; close: the room `centre_id` centred with `fit_ids` (its options) in frame.
+## {pose, rooms}; {} for an empty run. Pure for a pure `place`.
+static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe: Rect2, place: Callable, ground: Callable = Callable(),
+		fit_ids: Array = [], centre_id: int = -1, close: bool = false) -> Dictionary:
+	var rp: Dictionary = run_pose(cfg, run, viewport, ground)
+	if rp.is_empty():
+		return {}
+	rp["cam"] = e_cam(cfg, rp["mid"], rp["look"], rp["head"], viewport, ground, close)
+	rp["section"] = section_of(cfg, rp["cam"], rp["mid"], rp["head"], rp["look"], ground, float(rp["grade"]))
+	rp["e"] = true
+	rp["close"] = close
+	var rooms: Dictionary = place.call(rp)
+	for i in maxi(cfg.zr_net_fit_passes, 1):
+		var ids: Array = fit_ids.duplicate()
+		if close and centre_id >= 0 and not ids.has(centre_id):
+			ids.append(centre_id)
+		var cam: CityIsoCamera = e_fit(cfg, rp["cam"], _fit_recs(rooms, ids), safe, rooms.get(centre_id, {}) if close else {}, close)
+		if cam.target.is_equal_approx((rp["cam"] as CityIsoCamera).target) and is_equal_approx(cam.ortho, (rp["cam"] as CityIsoCamera).ortho):
+			break
+		var nx: Dictionary = rp.duplicate()
+		nx["cam"] = cam
+		nx["section"] = section_of(cfg, cam, rp["mid"], rp["head"], rp["look"], ground, float(rp["grade"]))
+		rp = nx
+		rooms = place.call(rp)
+	return {"pose": rp, "rooms": rooms}
+
+
 ## The screen bounds (px, under `cam`'s projection: pose_px, the view's own for a lens-shift-free camera) of rooms `recs`
 ## (placed records with a box): every box corner and each room's hit rect (pose_room_rect). Rect2() with ok false when a
 ## corner is behind the eye: {rect, ok, z (the corners' mean depth along forward)}.

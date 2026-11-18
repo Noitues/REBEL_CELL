@@ -2642,3 +2642,77 @@ func tier_for(city_quality: int) -> int:
 @export var zr_b4_tag_px: Vector2 = Vector2(15.0, 2.0)
 @export var zr_b4_cut_x_px: float = 3.0
 @export var zr_b4_vault_label_stroke_px: float = 10.0
+
+# ---------------------------------------------------------------- art lane A: netrun E on the real street (A-184, alt_E3)
+
+## Netrun E (A-184: E's cutaway street adapted onto the real game street; look targets alts/netrun_E/alt_E3_overview and
+## alt_E3_close). On (with build's straight street run): the side-on overview camera (BStreetStage.e_cam: zr_e_yaw_deg off
+## square-on toward the run's heading, zr_e_pitch_deg down, zr_e_fov_h_deg, every room fitted inside the safe rect at
+## zr_e_fill_k of its width, the rooms' band centred zr_e_band_y_k down the view); the close camera ([Z], the "dollhouse")
+## the same rule at zr_e_close_* centred on the current room with its options in frame; the rooms lit by state
+## (NetrunELight); the stickers pinned in the rooms (NetrunB4Marks pins). Off: the B4 camera and marks.
+@export var zr_e_on: bool = true
+@export var zr_e_yaw_deg: float = 7.0
+@export var zr_e_pitch_deg: float = 3.0
+## About 65 mm (36 mm film back): a long lens keeps the section rooms and the frontage rooms near one scale.
+@export var zr_e_fov_h_deg: float = 30.0
+@export var zr_e_fill_k: float = 0.94
+@export var zr_e_band_y_k: float = 0.56
+## The close camera: yaw, pitch, 30 mm, the share of the safe width the current room and its options fill.
+@export var zr_e_close_yaw_deg: float = 24.0
+@export var zr_e_close_pitch_deg: float = 9.0
+@export var zr_e_close_fov_h_deg: float = 61.93
+@export var zr_e_close_fill_k: float = 0.9
+@export var zr_e_close_band_y_k: float = 0.52
+## The camera fit: rounds of fitting the frame width and the slide, and the first frame width (BU) at the aim.
+@export var zr_e_fit_iters: int = 6
+@export var zr_e_frame_w_bu: float = 120.0
+## Room light by state (NetrunELight.room_light; alts/netrun_E ALTS.md "States"): the lamp, energy and spill scale of the
+## current / next room, the hovered, the walked (and its desaturation), the rooms ahead within zr_e_ahead_steps steps and
+## beyond; a cut-off room is unlit and shuttered.
+@export var zr_e_light_cur_k: float = 1.0
+@export var zr_e_light_next_k: float = 1.0
+@export var zr_e_light_hover_k: float = 1.12
+@export var zr_e_light_walked_k: float = 0.62
+@export var zr_e_walked_desat: float = 0.5
+@export var zr_e_light_ahead_near_k: float = 0.64
+@export var zr_e_light_ahead_far_k: float = 0.46
+@export var zr_e_ahead_steps: int = 2
+## The state frame (the cut ring round the opening): its strength per state (the ring colour scale: walked, ahead, cut off).
+@export var zr_e_ring_walked_k: float = 1.0
+@export var zr_e_ring_ahead_k: float = 0.55
+@export var zr_e_ring_cut_k: float = 0.35
+## The room's lamp in the kit's own colour (the room reads by kind, the frame by state): the share of the kit colour in the
+## lamp's colour (0 = the warm zr_room_spill_col).
+@export var zr_e_lamp_kind_k: float = 0.65
+## The cut-off shutter (CityStreetRooms.shutter_mesh): a roll shutter over the opening, zr_e_shutter_off_bu toward the street,
+## its slats zr_e_shutter_slat_bu tall in two cold shades, crossed by a diagonal hatch (stripes zr_e_shutter_hatch_bu apart,
+## zr_e_shutter_hatch_w_bu wide), all unlit at zr_e_shutter_gain.
+@export var zr_e_shutter_off_bu: float = 0.08
+@export var zr_e_shutter_slat_bu: float = 0.32
+@export var zr_e_shutter_col: Color = Color(0.105, 0.115, 0.14)
+@export var zr_e_shutter_col2: Color = Color(0.075, 0.082, 0.1)
+@export var zr_e_shutter_hatch_col: Color = Color(0.36, 0.4, 0.46)
+@export var zr_e_shutter_hatch_bu: float = 1.1
+@export var zr_e_shutter_hatch_w_bu: float = 0.12
+@export var zr_e_shutter_gain: float = 1.0
+## The links: the 3D walkways along the frontage (BStreetRooms.walk_path) in the state colours; the rooms ahead within
+## zr_e_ahead_steps lit at zr_e_link_ahead_k.x, beyond at .y, cut off unlit. A link with no walkway (between plate levels) is a
+## thin 2D cable in its state colour at zr_e_cable_a (the dashed air curves are gone).
+@export var zr_e_walkways: bool = true
+@export var zr_e_link_ahead_k: Vector2 = Vector2(0.55, 0.26)
+@export var zr_e_cable_a: float = 0.55
+@export var zr_e_cable_w_px: float = 2.0
+## The pins (stickers in the rooms): size = the room opening's height x zr_e_pin_k, clamped to [zr_e_pin_px.x, .y] on the
+## overview (.z on the close view); ahead x zr_e_pin_ahead_k; the centre zr_e_pin_inset_k x its size in from the opening's
+## top-left corner. A pin that would overlap one placed before shrinks by zr_e_pin_shrink_k steps down to the minimum, then
+## (ahead only) hides. The number tag (keys 1, 2 ...) of a next room: zr_e_num_px.x square, its digit zr_e_num_px.y px, in
+## its opening's top-right corner zr_e_num_inset_px in. The type tags: on the close view only (zr_e_tags_close_only).
+@export var zr_e_pin_k: float = 0.42
+@export var zr_e_pin_px: Vector3 = Vector3(26.0, 42.0, 56.0)
+@export var zr_e_pin_ahead_k: float = 0.8
+@export var zr_e_pin_inset_k: float = 0.35
+@export var zr_e_pin_shrink_k: float = 0.85
+@export var zr_e_num_px: Vector2 = Vector2(30.0, 22.0)
+@export var zr_e_num_inset_px: float = 4.0
+@export var zr_e_tags_close_only: bool = true

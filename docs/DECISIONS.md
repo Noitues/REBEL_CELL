@@ -14218,3 +14218,30 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
   integrity < max. The HUD bar keeps its integrity readout. Numbers: `content/config/hq_platter_look.tres` (HqPlatterLook); shader
   `shaders/b_hq/hq_platter.gdshader`, its marks seeded by wedge index, its glitch clock a TIME ambient loop stopped under reduce
   effects (no tween). Seam for build's SC6b layout: `show_integrity(integrity, max_integrity, next_repair)`.
+
+## Netrun E in game, ig1 (art lane A, branch art/netrun-e, 2026-11-17)
+
+A-184 as clarified: E's cutaway street adapted onto the real game street (look targets `alts/netrun_E/alt_E3_overview`,
+`alt_E3_close`), slices E1-E3 of `critic/netrun_E/ADAPT_PLAN.md`. B4's camera and marks stay as the fallback (`zr_e_on` off).
+- **E1 camera** (`BStreetStage.e_cam` / `e_fit` / `fit_e_pose`): the overview is side-on to the frontage, turned
+  `zr_e_yaw_deg` 7 toward the run's heading, pitch `zr_e_pitch_deg` 3, a long lens (`zr_e_fov_h_deg` 30, about 65 mm, so
+  the section's rooms and the frontage rooms read near one scale), every room fitted across the safe rect at
+  `zr_e_fill_k` with the band `zr_e_band_y_k` down. The close camera ([Z], `set_close`): yaw 24, pitch 9, 30 mm, the
+  current room centred with its options at `zr_e_close_fill_k`. This replaces "keep 15/42" (that answer was for B4).
+- **Left to right**: the camera stands on the street looking at the frontage, so screen right runs along the run's heading
+  exactly when `frontage_side` is -1 (`BStreetStage.route_ltr`). Nothing is mirrored. A run whose frontage is +1 reads right
+  to left; "show it from the other side of the street" means putting the rooms on the other row of buildings, which is
+  build's run pick (`BStreetRun._candidates`' side choice). Open question for build: prefer side -1 when it holds the rooms.
+- **E2 room light** (`NetrunELight.room_light`): a room keeps its kind's light (the lamp `zr_e_lamp_kind_k` toward the kit
+  colour), its state is the frame (the cut ring in NetrunStreetInk's colour) and the light's strength: current / next 1.0,
+  hovered 1.12, walked 0.62 and half grey, ahead 0.64 within `zr_e_ahead_steps` (2) and 0.46 beyond, cut off 0. Cut-off
+  rooms are shut: wall closed, no lamp, a roll shutter with a cold diagonal hatch (`CityStreetRooms.shutter_mesh`), no pin.
+- **E3 pins** (`NetrunB4Marks.place_pins`): stickers sit inside their room's opening (its box's street face, projected)
+  at the top-left, sized by the opening and state, never moved out (no stalks, no nudging); an overlap shrinks the pin,
+  then hides an ahead one. The next rooms carry their number tags (`pick_numbers`: by row, then id; build's PICK keys should
+  read the same numbers). Type tags on the close view only. The links run as the 3D walkways where `walk_path` has one
+  (state-lit, ahead fading by steps, cut off unlit); the rest are thin 2D cables (no dashed air curves); ahead links past
+  two steps are not drawn.
+- **Not in ig1** (later slices): link kit v2 (skybridges, lift risers), the HUD bar, hover card and route key (build NE0),
+  wet-road reflections (A-185: road material + SSR behind a setting, measured with the profiling path). No dispatch lines
+  (A-185).

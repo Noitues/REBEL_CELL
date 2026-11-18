@@ -125,6 +125,13 @@ func _run() -> void:
 				print("B4CAP hover want=%d hover_room=%d" % [h, int(v.get("hover_room"))])
 				await _shot("mid_run_hover")
 				_dump_marks(v)
+				if v.has_method("e_on") and bool(v.call("e_on")):
+					# art lane A (netrun E): the close camera ([Z]) on the same moment, the hover kept
+					v.call("set_close", true)
+					await _frames(IDLE_FRAMES)
+					print("B4CAP close hover_room=%d" % int(v.get("hover_room")))
+					await _shot("close_hover")
+					v.call("set_close", false)
 				if _probe != Vector2.INF:
 					_probe_at(v, _probe)
 	else:

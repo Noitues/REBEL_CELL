@@ -85,6 +85,10 @@ var _plate_key: String = ""
 var motion: BStreetMotion = null
 ## Art lane B: the jack's room fronts as bits over the street picture (BRoomFx; view only).
 var fronts_fx: BRoomFx = null
+## Art lane A (netrun E, A-184): the close camera ([Z], the "dollhouse": BStreetStage.fit_e_pose close) instead of the side-on
+## overview, and each room's opening on screen (id -> Rect2: its box's street face projected, unclamped; the pins sit in it).
+var e_close: bool = false
+var _open: Dictionary = {}
 
 
 func _ready() -> void:
@@ -277,9 +281,19 @@ func _place() -> void:
 				for nd in s.nodes():
 					out[nd.id] = _plate_boxed(nd.id, gs.room_lot(nd.id), ground, pose)
 				return out
-			var b4: Dictionary = b4_track(s)
-			var fit: Dictionary = BStreetStage.fit_run_pose(cfg, run, vs, safe, place, ground, b4.get("track", Vector2.INF),
-				b4.get("keep", []))
+			var fit: Dictionary = {}
+			if cfg.zr_e_on:
+				# art lane A (netrun E): the side-on overview with every room in frame, or the close view on the current room
+				var cid: int = BStreetStage.zoom_room(s)
+				var ids: Array = []
+				if e_close:
+					for id in BStreetStage.counted(s):
+						ids.append(id)
+				fit = BStreetStage.fit_e_pose(cfg, run, vs, safe, place, ground, ids, cid, e_close)
+			else:
+				var b4: Dictionary = b4_track(s)
+				fit = BStreetStage.fit_run_pose(cfg, run, vs, safe, place, ground, b4.get("track", Vector2.INF),
+					b4.get("keep", []))
 			rp = fit.get("pose", {})
 			rooms = fit.get("rooms", {})
 		if rp.is_empty():
@@ -309,9 +323,13 @@ func _place() -> void:
 		if _tex != null:
 			_tex.visible = true
 		var px: Callable = _px_fn()
+		_open.clear()
 		for node in s.nodes():
 			if in_street:
 				_rects[node.id] = BStreetStage.pose_room_rect(cfg, cam, rooms[node.id], ground, px)
+				var orc: Rect2 = e_opening(rooms[node.id], px)
+				if orc.has_area():
+					_open[node.id] = orc
 				_feet[node.id] = BStreetStage.pose_footprint(cfg, rooms[node.id], ground, px)
 			else:
 				_rects[node.id] = BStreetStage.city_room_rect(cfg, cam, rooms[node.id], ground)
@@ -369,11 +387,55 @@ func b4_on() -> bool:
 	return CityView3D.CONFIG.zr_b4_on and not run.is_empty()
 
 
+## Art lane A (netrun E, A-184): true when the E street drives the view (zr_e_on on build's straight street run).
+func e_on() -> bool:
+	return CityView3D.CONFIG.zr_e_on and not run.is_empty()
+
+
+## Art lane A (netrun E): the close camera on (`on`) or the side-on overview; re-lays the street. The [Z] key's seam (build's
+## NE0 CLOSE-UP / OVERVIEW control calls it too).
+func set_close(on: bool) -> void:
+	if on == e_close:
+		return
+	e_close = on
+	_place()
+
+
+## Art lane A (netrun E): the screen rect (px, by `px`) of placed room `rec`'s opening: the street face of its box (the face
+## toward the camera side, -t), unclamped; Rect2() when it has no box or a corner is behind the eye.
+static func e_opening(rec: Dictionary, px: Callable) -> Rect2:
+	var box: Dictionary = rec.get("box", {}) if not rec.is_empty() else {}
+	if box.is_empty():
+		return Rect2()
+	var c: Vector3 = box["centre"]
+	var h: Vector3 = box["half"]
+	var sd: Vector2 = box["s"]
+	var t: Vector2 = box["t"]
+	var f: Vector2 = Vector2(c.x, c.z) - t * h.z
+	var r := Rect2()
+	var first := true
+	for sx: float in [-1.0, 1.0]:
+		for sy: float in [-1.0, 1.0]:
+			var q: Vector2 = f + sd * (h.x * sx)
+			var p: Vector2 = px.call(Vector3(q.x, c.y + h.y * sy, q.y))
+			if p == Vector2.INF:
+				return Rect2()
+			if first:
+				r = Rect2(p, Vector2.ZERO)
+				first = false
+			else:
+				r = r.expand(p)
+	return r
+
+
 ## Art lane A (B4): the marks of the street on screen (NetrunB4Marks.marks_of on the rooms' rects) and the L1..Ln ticks: per
 ## layer, the road centre (the run's line through the frontage pose's mid, at the section's grade) level with the layer's rooms
 ## (their mean along the run), projected by the live camera. Ticks behind the eye or off the view are left out.
 func _b4_marks(s: StreetState) -> Dictionary:
-	var d: Dictionary = NetrunB4Marks.marks_of(CityView3D.CONFIG, s, _rects, hover_room, safe_rect())
+	var e_opts: Dictionary = {}
+	if e_on():
+		e_opts = {"open": _open, "close": e_close, "walks": _walk_keys(s, BStreetStage.reach(s))}
+	var d: Dictionary = NetrunB4Marks.marks_of(CityView3D.CONFIG, s, _rects, hover_room, safe_rect(), e_opts)
 	var ticks: Array[Dictionary] = []
 	if frontage.has("mid") and frontage.has("head"):
 		var cfg: CityConfig = CityView3D.CONFIG
@@ -504,7 +566,8 @@ func _sync_rooms3d() -> void:
 			continue
 		var rg: int = BStreetStage.ring(s, id, reach)
 		var b4: bool = cfg.zr_b4_on and not run.is_empty()
-		if rg == BStreetStage.Ring.CUT and not b4:
+		var en: bool = e_on()
+		if rg == BStreetStage.Ring.CUT and not b4 and not en:
 			continue
 		var kind: String = BStreetRooms.kit_kind(node.type)
 		var col: Color = CityStreetRooms.kit_color(kind, node.is_elite())
@@ -542,6 +605,15 @@ func _sync_rooms3d() -> void:
 		if id == hover_room:
 			ring = NetrunStreetInk.HOVERED if b4 else PUNK
 			energy = cfg.zr_room_energy_hover * (cfg.zr_b4_hover_k if b4 else 1.0)
+		var lt: Dictionary = {}
+		if en:
+			# art lane A (netrun E): the room lit by its kind, its state in the frame and the light's strength (NetrunELight)
+			lt = NetrunELight.room_light(cfg, rg, id == hover_room, NetrunELight.steps_to(s, id))
+			col = NetrunELight.desaturate(col, float(lt["desat"]))
+			lk = float(lt["k"])
+			energy = cfg.zr_room_energy_lit * lk
+			ring = lt["ring"]
+			open = float(lt["open"])
 		var sign: String = BWords.node_word(node.type) if BStreetRooms.mainframe_sign(node.type, _terr.get(id, &""), home) else ""
 		var e: Dictionary = {"id": id, "box": rec["box"], "kind": kind, "elite": node.is_elite(), "col": col, "energy": energy,
 			"ring": ring, "open": open, "sign": sign, "sign_col": Palette.CELL_ACID}
@@ -553,6 +625,9 @@ func _sync_rooms3d() -> void:
 			e["spill"] = cfg.zr_room_spill_gain * lk
 			e["light"] = cfg.zr_room_light_energy * lk
 			e["pool"] = cfg.zr_room_pool_gain * open * lk  # a closed room (its wall shown) pools no light
+			if en:
+				e["lamp_col"] = cfg.zr_room_spill_col.lerp(CityStreetRooms.kit_color(kind, node.is_elite()), cfg.zr_e_lamp_kind_k)
+				e["shutter"] = bool(lt["shutter"])
 			if not (rec.get("slot", {}) as Dictionary).is_empty():
 				# a section slot room, as the fixture's slots: recessed, warm, its props lit, no glare frame, no street spill (the
 				# section's cut opens it, no face cut of its own); its state reads in its energy
@@ -662,7 +737,10 @@ func _links3d(s: StreetState, reach: Dictionary) -> Array[Dictionary]:
 func _walks3d(s: StreetState, reach: Dictionary) -> Array[Dictionary]:
 	var cfg: CityConfig = CityView3D.CONFIG
 	var out: Array[Dictionary] = []
-	if cfg.zr_b4_on and not cfg.zr_b4_walkways:
+	var en: bool = e_on()
+	if en and not cfg.zr_e_walkways:
+		return out
+	if cfg.zr_b4_on and not cfg.zr_b4_walkways and not en:
 		return out  # art lane A (B4): the route is the overlay's marks (NetrunB4Marks), not lit walkways
 	for pair: Array in run.get("links", []):
 		var a: int = int(pair[0])
@@ -679,6 +757,15 @@ func _walks3d(s: StreetState, reach: Dictionary) -> Array[Dictionary]:
 		var bb: Dictionary = rb.get("box", {})
 		var col: Color = Color(DIM * DIM_K * DIM_K, 1.0)
 		var dash: float = 0.0
+		if en:
+			# art lane A (netrun E): lit catwalks in the state colours, ahead fading by steps, cut off unlit (not drawn)
+			var st: StringName = NetrunB4Marks.link_state(s, a, b, reach, hover_room)
+			var lk: float = NetrunELight.link_k(cfg, st, NetrunELight.steps_to(s, b))
+			if st == &"" or lk <= 0.0:
+				continue
+			out.append({"pts": BStreetRooms.walk_path(cfg, ba, bb), "walk": true, "col": Color(NetrunStreetInk.color_of(st) * lk, 1.0),
+				"dash": 0.0, "a": a, "b": b})
+			continue
 		if s.path.has(a) and s.path.has(b):
 			col = Palette.CELL_ACID
 		elif a == s.pos:
@@ -689,6 +776,17 @@ func _walks3d(s: StreetState, reach: Dictionary) -> Array[Dictionary]:
 		else:
 			continue  # cut off: the rooms' rings say it; no walkway (the plate's links stay quiet)
 		out.append({"pts": BStreetRooms.walk_path(cfg, ba, bb), "walk": true, "col": col, "dash": dash})
+	return out
+
+
+## Art lane A (netrun E): the links drawn as walkways ("a-b" -> true): the 2D marks leave them out (no cable over a catwalk).
+func _walk_keys(s: StreetState, reach: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	if run.is_empty() or _city == null:
+		return out
+	for w: Dictionary in _walks3d(s, reach):
+		if w.has("a"):
+			out["%d-%d" % [int(w["a"]), int(w["b"])]] = true
 	return out
 
 
@@ -948,6 +1046,9 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif k.keycode == KEY_G:
 		_on_grid()
+		get_viewport().set_input_as_handled()
+	elif k.keycode == KEY_Z and e_on() and look_3d() and not zooming():
+		set_close(not e_close)  # art lane A (netrun E): CLOSE-UP / OVERVIEW
 		get_viewport().set_input_as_handled()
 
 
