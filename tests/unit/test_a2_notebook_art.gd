@@ -4,7 +4,9 @@ extends GutTest
 ## - the stamps: ELITE DOWN / ROUTER CLEARED / SITE CLAIMED in the red pen, BANKED in the green;
 ## - the baked textures and shaders exist;
 ## - each piece builds headless, never takes the mouse, and the halo has one frame at a time;
-## - the deck pocket's count and the peel landing without motion (reduce effects / headless).
+## - the deck pocket's count and the peel landing without motion (reduce effects / headless), the lift beat keeping
+##   the pick on the page;
+## - SC5b's reward screen wears the pieces on its hooks.
 
 const TEXTURES: Array[String] = [
 	"res://assets/ui/notebook/marble.png",
@@ -90,3 +92,32 @@ func test_peel_lands_without_motion() -> void:
 	await wait_for_signal(peel.landed, 3.0)
 	assert_signal_emitted(peel, "landed")
 	assert_false(sticker.visible, "the pick is in the pocket")
+
+
+func test_lift_beat_keeps_the_pick_on_the_page() -> void:
+	var host := Control.new()
+	host.size = Vector2(800, 600)
+	add_child_autofree(host)
+	var sticker := Control.new()
+	sticker.size = Vector2(120, 160)
+	var pocket := DeckPocket.new(13, 14)
+	var peel := StickerPeel.new()
+	host.add_child(sticker)
+	host.add_child(pocket)
+	host.add_child(peel)
+	watch_signals(peel)
+	peel.lift_beat(sticker, pocket)
+	peel.complete_motion()
+	assert_eq(peel.lift, 1.0, "settled lifted")
+	assert_true(sticker.visible, "the pick stays on the page until it is sent")
+	assert_signal_not_emitted(peel, "landed")
+
+
+## SC5b's hooks carry art's pieces (the placeholders are gone from the reward screen).
+func test_reward_screen_wears_the_notebook_art() -> void:
+	var src := FileAccess.get_file_as_string("res://scripts/ui/b_reward/b_reward_screen.gd")
+	for s: String in ["NotebookBook.new()", "HandStamp.new(", "DeckPocket.new(", "AcidHalo.new()", "StickerPeel.new()",
+			"CircledNote.new(", "NotebookChip.paint("]:
+		assert_true(src.contains(s), s)
+	for s: String in ["BNotebookLook.book()", "BRewardLook.draw_chip(", "stamp_oval("]:
+		assert_false(src.contains(s), "placeholder left: " + s)

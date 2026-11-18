@@ -55,6 +55,14 @@ const INV_Y := 900.0
 const INV_H := 44.0
 const UNDO_Y := 956.0
 const SHELF_GAP := 8.0
+## SC5f: the upgrades block (mods / RARE / FORTIFY / TRAIN) is secondary: its keyline alpha, its tile word's size; the Undo
+## control's size at the 1920 reference (px) and the key caps' edge.
+const UPGRADES_EDGE_ALPHA := 0.4
+const UPGRADES_WORD_PX := UiTheme.LABEL
+const UNDO_SIZE := Vector2(112, 40)
+const KEYCAP_EDGE_PX := 2.0
+const UNDO_DISABLED_ALPHA := 0.55
+const TEXT_KEY := Palette.TEXT_MID
 const UNDO_KEY := KEY_Z
 ## SC4c: the floating panels are translucent glass over the full-bleed city (alpha of the panel fill).
 const GLASS_ALPHA := 0.72
@@ -553,11 +561,11 @@ func moments_data() -> Dictionary:
 	if sp == STEP_AFTER and not a.is_empty():
 		hq = int(a.get("hq0", hq))
 		minus = int(a.get("hqDmg", 0))
-	elif sp == STEP_PLAN and b.has("reach_hq") and int(b["reach_hq"]) > 0:
-		minus = int(b.get("hq_minus", 0))
+	elif sp == STEP_PLAN and dev and b.has("reach_hq") and int(b["reach_hq"]) > 0:
+		minus = int(b.get("hq_minus", 0))  # SC5f: the raid outcome forecast is dev-only (designer ruling), never on the player's HQ tape
 	var st: BRaidState = shown_state()
 	var out: Dictionary = {"step": sp, "banner": b, "banner_words": BWords.route_banner(b), "held": held_r, "after": a,
-		"hq": hq, "hq_max": gs.c.hq_max, "hq_minus": minus, "heat": gs.c.heat, "corp": String(raid_corp()),
+		"hq": hq, "hq_max": gs.c.hq_max, "hq_minus": minus, "heat": gs.c.heat, "heat_col": _heat_color(), "corp": String(raid_corp()),
 		"credits": int(st.d.get("credits", gs.c.credits)) if sp == STEP_PLAN or sp == STEP_PLAYBACK else gs.c.credits,
 		"board": _free_rect(), "side": _side_rect(), "dev": dev, "core": int(st.d.get("core", 0)), "core_max": st.lv.core}
 	if sp == STEP_PLAYBACK:
@@ -568,6 +576,15 @@ func moments_data() -> Dictionary:
 		out["playback"] = {"round": int(ev.get("round", 1)), "rounds": (st.d.get("waves", []) as Array).size(), "tick": tick,
 			"ticks": _frames().size(), "speed": play_speed, "playing": playing, "leaked": leaked}
 	return out
+
+
+## The Heat band's color (the map's top rail: the band the Heat is in), for the raid's Heat chip.
+func _heat_color() -> Color:
+	var marks: Array[int] = []
+	for m in gs.cr.heat_marks:
+		marks.append(int(m))
+	var band: int = HeatPoster.band_of(gs.c.heat, marks)
+	return Palette.HEAT_BAND_COLORS[mini(band, Palette.HEAT_BAND_COLORS.size() - 1)]
 
 
 ## Lays the moments layer again (a rebuild, a new tick).
@@ -960,18 +977,26 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 			else:
 				text = tr("SEND IT")
 				move = "round"
+				# SC5f: UNDO is a real control, SEND IT's language (display face, die-cut plate) with its Z key cap; it is dimmed only
+				# when the rules have nothing to undo.
+				var urow := HBoxContainer.new()
+				urow.name = "UndoRow"
+				urow.add_theme_constant_override("separation", UiTheme.SP_S)
 				var u := Button.new()
 				u.name = "Undo"
 				u.text = tr("UNDO")
 				u.set_meta("move", "undo")
 				u.disabled = gs.c.rundo.is_empty()
 				u.tooltip_text = tr("Undo the last planning move (never past a round).")
+				u.custom_minimum_size = UNDO_SIZE * _u()
 				u.pressed.connect(func() -> void: intent.emit("undo"))
+				_undo_style(u)
 				buttons["undo"] = u
-				chips.add_child(u)
-				var zk: Label = BRewardLook.text(tr("Z"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), DIM)  # the key that undoes (SC5c)
+				urow.add_child(u)
+				var zk: Control = _keycap(tr("Z"))  # the key that undoes (SC5c)
 				zk.name = "UndoKey"
-				chips.add_child(zk)
+				urow.add_child(zk)
+				chips.add_child(urow)
 				_build_inventory_chip(st)
 			if dev:
 				var rs := Button.new()
@@ -1005,9 +1030,9 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 	wrap.name = "PrimaryWrap"
 	wrap.add_theme_constant_override("separation", 0)
 	wrap.add_child(b)
-	var hint := BRewardLook.text(tr("SPACE"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), DIM)
+	var hint: Control = _keycap(tr("SPACE"))
 	hint.name = "PrimaryHint"
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	wrap.add_child(hint)
 	box.add_child(wrap)
 	box.reset_size()
@@ -1016,7 +1041,8 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 	chips.reset_size()
 	if sp == STEP_PLAN and st.d.get("result") == null:
 		# SC5c: the column right of the shelf, stacked up from SEND IT: UNDO + Z, then INVENTORY
-		chips.position = Vector2(COL_X * _u(), box.position.y - chips.size.y - UiTheme.SP_XS)
+		# SC5f: kept on screen (the dev strip's RESTART RAID widens the row)
+		chips.position = Vector2(minf(COL_X * _u(), _vs().x - chips.size.x - EDGE_INSET), box.position.y - chips.size.y - UiTheme.SP_XS)
 		var inv_chip: Control = buttons.get("InventoryToggle")
 		if inv_chip != null:
 			inv_chip.position = Vector2(COL_X * _u(), chips.position.y - inv_chip.size.y - UiTheme.SP_XS)
@@ -1064,6 +1090,34 @@ func _small_chips(row: Control) -> void:
 			sbx.content_margin_top = UiTheme.SP_XS
 			sbx.content_margin_bottom = UiTheme.SP_XS
 			bt.add_theme_stylebox_override(sn, sbx)
+
+
+## SC5f: a key cap (the word of the key in a small glass box with a keyline), the hint under SEND IT and beside UNDO.
+func _keycap(word: String) -> Control:
+	var p := PanelContainer.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb: StyleBoxFlat = BRewardLook.box(Color(BHqLook.GLASS, GLASS_ALPHA), Color(TEAL, 0.9), KEYCAP_EDGE_PX, 3)
+	sb.content_margin_left = UiTheme.SP_S
+	sb.content_margin_right = UiTheme.SP_S
+	sb.content_margin_top = 1.0
+	sb.content_margin_bottom = 1.0
+	p.add_theme_stylebox_override("panel", sb)
+	var l: Label = BRewardLook.text(word, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), TEXT_KEY)
+	p.add_child(l)
+	return p
+
+
+## SC5f: UNDO's plate: SEND IT's display face on a die-cut plate in the teal of the shelf's chips; dimmed (never a ghost) when disabled.
+func _undo_style(b: Button) -> void:
+	b.add_theme_font_override("font", Palette.display())
+	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
+	b.add_theme_color_override("font_color", Palette.TEXT_HI)
+	b.add_theme_color_override("font_hover_color", BRewardLook.LIME)
+	b.add_theme_color_override("font_disabled_color", Color(Palette.TEXT_HI, UNDO_DISABLED_ALPHA))
+	b.add_theme_stylebox_override("normal", BRewardLook.box(BRewardLook.BODY, TEAL, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
+	b.add_theme_stylebox_override("hover", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
+	b.add_theme_stylebox_override("pressed", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
+	b.add_theme_stylebox_override("disabled", BRewardLook.box(BRewardLook.BODY, Color(TEAL, UNDO_DISABLED_ALPHA), BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
 
 
 ## The brief's primary word: round 1 of a raid with the Field Supply goes TO FIELD SUPPLY, a later stop goes TO THE STOP (the
@@ -1194,7 +1248,10 @@ func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 			var tres: Resource = k.talents.get(tk)
 			_mv(v, TextDb.t(tres, "display_name") if tres != null else tk, "talent:%d@%d" % [int(o["id"]), i],
 				RaidPlan.why_talent(s, int(o["id"]), i))
-	_glass(v, BRewardLook.AMBER if RaidRolls.is_resupply(s) else BRewardLook.LIME)  # SC5c: the offers are the shelf; the panel keeps the rest
+	# SC5c: the offers are the shelf; the panel keeps the rest. SC5f: it is the round's upgrades, named and secondary (dim keyline).
+	var edge: Color = BRewardLook.AMBER if RaidRolls.is_resupply(s) else BRewardLook.LIME
+	_glass(v, Color(edge, UPGRADES_EDGE_ALPHA))
+	_build_upgrades_head(v)
 	# SC2b (A-159 item 4): mods, RARE, FORTIFY and TRAIN are glyph cards like the supply tiles (the class badge on TRAIN).
 	var cards := GridContainer.new()
 	cards.name = "ShopCards"
@@ -1267,6 +1324,24 @@ func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 				_mv(row2, tr("ON %s") % _wname(String(w["k"])), "mfit:%d@%d" % [int(md["id"]), int(w["id"])], RaidPlan.why_fit(s, k, int(md["id"]), int(w["id"])))
 
 
+## SC5f: the header of the upgrades block: what it is (UPGRADES) and which stop it is bought for (the route banner's STOP n/m).
+func _build_upgrades_head(v: VBoxContainer) -> void:
+	var b: Dictionary = gs.raid.route_banner()
+	var row := HBoxContainer.new()
+	row.name = "UpgradesHead"
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.tooltip_text = tr("Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative.")
+	row.add_theme_constant_override("separation", UiTheme.SP_S)
+	var w: Label = make_label(tr("UPGRADES"), UiTheme.font_px(UiTheme.LABEL), BHqLook.cyan())
+	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(w)
+	if not b.is_empty():
+		var at: Label = BRewardLook.text(tr("for stop %d/%d") % [int(b["stop"]), int(b["of"])], Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), DIM)
+		at.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(at)
+	v.add_child(row)
+
+
 ## SC2b (A-159 item 4), SC4c: one card of the shop as the plates' sticker tile: the vinyl plate (die-cut edge in `col`), the
 ## pictogram as the hero (`icon`; without one the card's word is lettered as the hero), the cost coin top left (none for
 ## `cost` < 0), the stars top right; no name on the tile (the name and price are on the tooltip); refused = dimmed, its short
@@ -1299,7 +1374,7 @@ func _card(parent: Control, nm: String, icon: Control, cost: int, move: String, 
 		icon.position = (TILE_SIZE - icon.size) * 0.5
 		b.add_child(icon)
 	else:
-		var hero := BRewardLook.text(word, Palette.display(), UiTheme.font_px(UiTheme.HEADING), Color(col, dim))
+		var hero := BRewardLook.text(word, Palette.display(), UiTheme.font_px(UPGRADES_WORD_PX), Color(col, dim))
 		hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hero.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hero.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

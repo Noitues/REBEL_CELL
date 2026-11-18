@@ -9,6 +9,12 @@ extends Control
 const RING_GROW := 1.18
 const LIFT_PX := 5.0
 const NAME_GAP := 4.0
+## paint(): the die's paper shadow (offset, size and rounding as shares of the die) and the rarity tick's span.
+const SHADOW_OFFSET := Vector2(0.1, 0.12)
+const SHADOW_SHARE := Vector2(0.84, 0.84)
+const SHADOW_ROUND := 0.22
+const TICK_FROM := 0.22
+const TICK_TO := 0.78
 
 var look: NotebookLook = NotebookLook.shared()
 var implant_name: String = ""
@@ -58,3 +64,18 @@ func _draw() -> void:
 	var nw: float = nf.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, L.label_px + 4).x
 	draw_string(nf, Vector2((size.x - nw) * 0.5, d.end.y + LIFT_PX + NAME_GAP + nf.get_ascent(L.label_px + 4)), nm,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, L.label_px + 4, L.pen)
+
+
+## SC5b's chip painter (the page's implant chips, the fore-edge tab's and the terminal's): the firmware die in `r` with
+## the implant's `letter`, lit when `lit`, on a soft paper shadow, and a short felt-tip tick in the rarity's ink under it
+## (the rarity word itself is the layout's). Stands in for BRewardLook.draw_chip on the notebook.
+static func paint(ci: CanvasItem, r: Rect2, letter: String, rarity: String, lit: bool) -> void:
+	var L: NotebookLook = NotebookLook.shared()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = L.chip_shadow
+	sb.set_corner_radius_all(roundi(r.size.x * SHADOW_ROUND))
+	ci.draw_style_box(sb, Rect2(r.position + r.size * SHADOW_OFFSET, r.size * SHADOW_SHARE))
+	BShopLook.draw_die(ci, r, letter, lit, Palette.NO_TINT)
+	var y: float = r.end.y + L.mark_px * 2.0
+	NotebookInk.stroke(ci, Vector2(r.position.x + r.size.x * TICK_FROM, y), Vector2(r.position.x + r.size.x * TICK_TO, y),
+		L.rarity_ink(rarity), L.mark_px, absi(letter.hash() + rarity.hash()) % 1000, L)

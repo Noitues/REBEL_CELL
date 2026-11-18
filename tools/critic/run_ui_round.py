@@ -50,6 +50,14 @@ V3 = ("takeover_board", "v3")
 DF3 = ("takeover_board", "inspiration", "rendered")
 B107 = ("screens_b107",)
 T6 = ("transitions", "v6", "plates")
+# Reward A2 (designer pick, 2026-11-17): the alternative's frames, outside the concepts tree
+A2 = Path("D:/rc_tmp/critic/alts/reward_n")
+
+
+def a2(name: str) -> str:
+    return str(A2 / name).replace("\\", "/")
+
+
 
 # (group, state, tool, stage file stem (or several: the first that exists), refs)
 SHOTS: list[tuple[str, str, str, list[str], list[str]]] = [
@@ -64,12 +72,12 @@ SHOTS: list[tuple[str, str, str, list[str], list[str]]] = [
     ("reward", "bits_to_purse_deck_early", "fight", ["reward_bits_early"], [ref(*T6, "t4_w6.jpg"), ref(*T6, "t4_w5.jpg")]),
     ("reward", "bits_to_purse_deck_mid", "fight", ["reward_bits_mid"], [ref(*T6, "t4_w6.jpg")]),
     ("reward", "bits_to_purse_deck_late", "fight", ["reward_bits_late"], [ref(*T6, "t4_w6.jpg"), ref(*T6, "t4_w7.jpg")]),
-    ("reward", "router", "sc3", ["01_router"], [ref(*B107, "netrun_reward_a.png")]),
-    ("reward", "elite", "sc3", ["02_elite"], [ref(*B107, "netrun_reward_b.png"), ref("card_icons", "reward_elite_before_after.png")]),
-    ("reward", "terminal_hurt", "sc3", ["03_terminal"], [ref(*B107, "netrun_reward_c.png")]),
-    ("reward", "terminal_full_health", "sc3", ["04_terminal_full_health"], [ref(*B107, "netrun_reward_c.png")]),
-    ("reward", "rack_mid", "sc3", ["05_rack_mid"], [ref(*B107, "netrun_reward_d_mid.png")]),
-    ("reward", "rack_final", "sc3", ["06_rack_final"], [ref(*B107, "netrun_reward_d_final.png")]),
+    ("reward", "router", "sc3", ["01_router"], [a2("alt_A2_router.png"), ref(*B107, "netrun_reward_a.png")]),
+    ("reward", "elite", "sc3", ["02_elite"], [a2("alt_A2.png"), a2("alt_A2_implants.png"), ref(*B107, "netrun_reward_b.png")]),
+    ("reward", "terminal_hurt", "sc3", ["03_terminal"], [a2("alt_A2_terminal.png"), ref(*B107, "netrun_reward_c.png")]),
+    ("reward", "terminal_full_health", "sc3", ["04_terminal_full_health"], [a2("alt_A2_terminal.png")]),
+    ("reward", "rack_mid", "sc3", ["05_rack_mid"], [a2("alt_A2_rack.png"), ref(*B107, "netrun_reward_d_mid.png")]),
+    ("reward", "rack_final", "sc3", ["06_rack_final"], [a2("alt_A2_rack.png"), ref(*B107, "netrun_reward_d_final.png")]),
     ("reward", "loss_printout_runner_lost", "sc3", ["07_lost_runner", "08_lost_runner"],
      [ref("transitions", "netrun_fail", "C_trace_printout.png")]),
     ("reward", "loss_printout_safety_net", "sc3", ["07_lost_safety_net", "08_lost_safety_net"],
@@ -81,6 +89,11 @@ SHOTS: list[tuple[str, str, str, list[str], list[str]]] = [
     ("reward", "field_supply_resupply", "sc2", ["d_resupply"],
      [ref(*B107, "raid", "raid_b_setup_armory.png"), ref(*B107, "raid", "raid_d_site_falls.png")]),
     ("reward", "mainframe_shop", "g3", ["00_shop"], [ref("round33_shop", "shop_v3_layout.png"), ref("round34_firmware_daemons", "shop_v5.png")]),
+    # SC5b: a page with an implant offer is shot on its programs page first (then the implant page under the old stem)
+    ("reward", "router_programs", "sc3", ["01_router_programs"], [a2("alt_A2.png")]),
+    ("reward", "elite_programs", "sc3", ["02_elite_programs"], [a2("alt_A2.png")]),
+    ("reward", "rack_mid_programs", "sc3", ["05_rack_mid_programs"], [a2("alt_A2_rack.png")]),
+    ("reward", "rack_final_programs", "sc3", ["06_rack_final_programs"], [a2("alt_A2_rack.png")]),
     ("hq", "recruit", "hq", ["recruit"], [ref(*B107, "hq_recruit.png")]),
     ("hq", "recruit_cant_afford", "hq", ["recruit_cant_afford"], [ref(*B107, "hq_recruit.png")]),  # unreachable (no paid hire)
     ("hq", "recruit_no_offer", "hq", ["recruit_no_offer"], [ref(*B107, "hq_recruit.png")]),
@@ -134,7 +147,8 @@ def write_sheet(group: str, refs: list[str], path: Path) -> None:
             continue
         im = Image.open(p).convert("RGB")
         h = round(im.height * cell_w / im.width)
-        thumbs.append((im.resize((cell_w, h), Image.LANCZOS), str(p.relative_to(CONCEPTS)).replace("\\", "/")))
+        label = str(p.relative_to(CONCEPTS)) if p.is_relative_to(CONCEPTS) else p.name
+        thumbs.append((im.resize((cell_w, h), Image.LANCZOS), label.replace("\\", "/")))
     if not thumbs:
         return
     rows = [thumbs[i:i + COLS] for i in range(0, len(thumbs), COLS)]

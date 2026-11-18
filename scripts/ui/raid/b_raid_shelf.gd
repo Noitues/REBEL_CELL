@@ -25,6 +25,8 @@ const NAME_PX := 17
 const COST_PX := 19
 const CREDITS_PX := 26
 const HEADER_PX := 24
+## The IN HAND cut-out's word (px at the 1920 reference), larger than the tile captions so it reads at 1080p (SC5f).
+const IN_HAND_PX := 19
 const DIVIDER_W := 3.0
 const SHORT_MAX := 9
 const GENERIC_LAST: Array[String] = ["RIG", "RIFLE", "GUN", "CANNON"]
@@ -221,7 +223,7 @@ func _piece_col(pc: Dictionary, cs_of: Dictionary) -> Control:
 		var cut: StyleBoxFlat = BRewardLook.box(Color(Palette.NOTE_YELLOW, 0.18), Palette.NOTE_YELLOW, 3.0 * u, 5)
 		for sn in ["normal", "hover", "pressed", "disabled"]:
 			b.add_theme_stylebox_override(sn, cut)
-		var word: Label = _lbl(tr("IN HAND"), Palette.display(), 15, Palette.TEXT_LO)
+		var word: Label = _lbl(tr("IN HAND"), Palette.display(), IN_HAND_PX, Palette.INK)
 		word.set_anchors_preset(Control.PRESET_FULL_RECT)
 		word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.add_child(word)

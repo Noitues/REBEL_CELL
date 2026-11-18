@@ -27,6 +27,9 @@ signal page_shown(kind: StringName)
 signal picks_sent(moves: PackedStringArray, rects: Dictionary)
 ## A view-found refusal (CONTINUE with nothing picked): the game shows it on the refusal line.
 signal refused(text: String)
+## SC5e: the picked sticker's flight into the deck pocket landed (or a press skipped it, or it never played: headless,
+## reduce effects): the moves are applied (the `intent`s go up) right after this; the no-motion paths emit it at once.
+signal pick_flown
 ## A pick was selected on the page (the move id, e.g. `card:K`, and the picked control's global rect): art's peel starts here.
 signal pick_selected(move: String, rect: Rect2)
 
@@ -76,6 +79,14 @@ const TERM_CHIP := 96.0
 const TERM_HEART := 84.0
 const HP_BLOCKS := 10
 const STICKER_TILT := -2.0
+## SC5e: the flight of a picked sticker (peel / lift, then the carry): its lift scale and turn (radians), the share of its
+## size left on landing, and how far below the pocket's top the mouth is (px). Timings: NotebookLook's peel / fly motions.
+const FLY_LIFT_SCALE := 1.06
+const FLY_LIFT_TURN := -0.05
+const FLY_LAND_SCALE := 0.25
+const FLY_MOUTH_DROP := 36.0
+## The hand stamp's foot under the page head's top (px), clear of the head's note.
+const STAMP_FOOT := 36.0
 ## The right page ids.
 const P_CARDS := &"cards"
 const P_IMPS := &"imps"
@@ -98,6 +109,9 @@ var _page: Control = null
 ## pick -> land moment (StickerPeel.start(sticker, pocket)).
 var _left: Control = null
 var _right: Control = null
+## Reward A2 art on the hooks: the kraft deck pocket in `Deck`, the program pick's peel and tether.
+var _pocket: DeckPocket = null
+var _peel: StickerPeel = null
 ## The right page shown (P_*; "" = the first).
 var _pix: StringName = &""
 var _anchors: Dictionary = {}
@@ -107,9 +121,28 @@ var _announced: StreetOfferState = null
 var _confirm: Button = null
 ## The reward flights CONTINUE has sent for this offer (`reward_flights`).
 var _flights: Array[Dictionary] = []
+## SC5e: the picked stickers' flight is running (the moves wait for it), the moves it holds, the flying controls
+## (control -> [global position, scale, rotation] at rest), the offer / screen the moves belong to, and the two beats
+## (0 at rest, 1 lifted / landed).
+var _flying: bool = false
+var _held_moves: PackedStringArray = PackedStringArray()
+var _fly_ctls: Dictionary = {}
+var _fly_offer: StreetOfferState = null
+var _fly_screen: String = ""
+var lift: float = 0.0:
+	set(v):
+		lift = v
+		_pose_flight()
+var travel: float = 0.0:
+	set(v):
+		travel = v
+		_pose_flight()
+var _fly_tw: Tween = null
 
 
 func _ready() -> void:
+	MotionSkip.register(self)  # SC5e: a press lands the picked sticker's flight at once
+	pick_selected.connect(_on_pick_selected)
 	visibility_changed.connect(func() -> void:
 		if is_visible_in_tree():
 			_announce.call_deferred())
@@ -194,6 +227,8 @@ func _live_flights() -> Array[Dictionary]:
 ## Selects what move `m` needs as a press on its card / tile / panel does, so CONTINUE (TAKE IT, GRID VIEW) sends it;
 ## false when `m` is not a pick of this page.
 func select_move(m: String) -> bool:
+	if _flying:
+		return true  # the picked sticker is on its way: the page takes no new pick
 	var a: String = m.get_slice(":", 0)
 	var b: String = m.get_slice(":", 1) if m.contains(":") else ""
 	match a:
@@ -251,14 +286,114 @@ func confirm() -> void:
 	if moves.is_empty():
 		refused.emit(tr("Pick one first, or SKIP."))
 		return
+	if _flying:
+		return
 	picks_sent.emit(moves, item_rects())
 	_flights.append_array(_live_flights())
-	var o: StreetOfferState = gs.c.offer
-	var sc: String = gs.c.screen
+	_fly_offer = gs.c.offer
+	_fly_screen = gs.c.screen
+	_held_moves = moves
+	var ctls: Array[Control] = _flight_controls(moves)
+	if ctls.is_empty() or not Motion.live(NotebookLook.shared().peel_motion):
+		_send_held()
+		return
+	_start_flight(ctls)
+
+
+## SC5e: the sticker controls of the picked programs (`card:` / `uniq:` moves that are not a skip) that fly to the deck.
+func _flight_controls(moves: PackedStringArray) -> Array[Control]:
+	var out: Array[Control] = []
 	for m in moves:
-		if gs.c.offer != o or gs.c.screen != sc:
+		if (m.begins_with("card:") or m.begins_with("uniq:")) and not m.ends_with(":skip"):
+			var ctl: Control = items.get(m) as Control
+			if ctl != null and is_instance_valid(ctl) and ctl.is_inside_tree():
+				out.append(ctl)
+	return out
+
+
+func _start_flight(ctls: Array[Control]) -> void:
+	_flying = true
+	if _confirm != null:
+		_confirm.disabled = true
+	_fly_ctls.clear()
+	for ctl in ctls:
+		ctl.pivot_offset = ctl.size * 0.5
+		_fly_ctls[ctl] = [ctl.global_position, ctl.scale, ctl.rotation]
+	lift = 0.0
+	travel = 0.0
+	_fly_tw = Motion.run(NotebookLook.shared().peel_motion, self, ^"lift", 1.0)
+	if _fly_tw == null:
+		_carry()
+		return
+	_fly_tw.finished.connect(_carry, CONNECT_ONE_SHOT)
+
+
+func _carry() -> void:
+	if not _flying:
+		return
+	_fly_tw = Motion.run(NotebookLook.shared().fly_motion, self, ^"travel", 1.0)
+	if _fly_tw == null:
+		_land_flight()
+		return
+	_fly_tw.finished.connect(_land_flight, CONNECT_ONE_SHOT)
+
+
+## The flight's end (landed, or a press skipped it): the stickers are in the pocket, `pick_flown` fires, the moves go up.
+func _land_flight() -> void:
+	if not _flying:
+		return
+	_flying = false
+	_fly_tw = null
+	for ctl in _fly_ctls.keys():
+		if is_instance_valid(ctl):
+			(ctl as Control).visible = false
+	_fly_ctls.clear()
+	_send_held()
+
+
+func _send_held() -> void:
+	var moves: PackedStringArray = _held_moves
+	_held_moves = PackedStringArray()
+	pick_flown.emit()
+	for m in moves:
+		if gs.c.offer != _fly_offer or gs.c.screen != _fly_screen:
 			break
 		intent.emit(m)
+
+
+## MotionSkip: the flight runs (the peel or the carry).
+func motion_running() -> bool:
+	return _flying
+
+
+## MotionSkip: the stickers in the pocket, the moves sent.
+func complete_motion() -> void:
+	if not _flying:
+		return
+	Motion.settle(self, ^"lift")
+	Motion.settle(self, ^"travel")
+	_land_flight()
+
+
+func _pose_flight() -> void:
+	if _fly_ctls.is_empty():
+		return
+	var pocket: Control = _anchors.get("deck") as Control
+	if pocket == null or not is_instance_valid(pocket):
+		return
+	var mouth: Vector2 = pocket.get_global_rect().position + Vector2(pocket.size.x * 0.5, FLY_MOUTH_DROP)
+	var bend: float = NotebookLook.shared().tether_bend
+	for ctl in _fly_ctls.keys():
+		if not is_instance_valid(ctl):
+			continue
+		var c: Control = ctl
+		var rest: Array = _fly_ctls[ctl]
+		var from_c: Vector2 = (rest[0] as Vector2) + c.size * 0.5
+		var mid: Vector2 = from_c.lerp(mouth, 0.5) + (mouth - from_c).orthogonal() * bend
+		var p: Vector2 = from_c.lerp(mid, travel).lerp(mid.lerp(mouth, travel), travel)
+		c.scale = (rest[1] as Vector2) * lerpf(1.0, FLY_LIFT_SCALE, lift) * lerpf(1.0, FLY_LAND_SCALE, travel)
+		c.rotation = float(rest[2]) + FLY_LIFT_TURN * lift * (1.0 - travel)
+		c.global_position = p - c.size * 0.5
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
@@ -276,6 +411,8 @@ func _rebuild() -> void:
 	_anchors.clear()
 	_printout = null
 	_confirm = null
+	_pocket = null
+	_peel = null
 	var c: BCampaignState = gs.c
 	if c.offer != _offer:
 		_offer = c.offer
@@ -301,7 +438,7 @@ func _rebuild() -> void:
 	if k == K_LOST:
 		_build_lost()
 	else:
-		_page.add_child(BNotebookLook.book())
+		_page.add_child(NotebookBook.new())  # A2 art: marbled covers, cloth spine, ruled pages under one lamp
 		_left = Control.new()
 		_left.name = "LeftPage"
 		_left.size = Vector2(REF_W, REF_H)
@@ -320,6 +457,7 @@ func _rebuild() -> void:
 			_build_terminal()
 		else:
 			_build_reward(k)
+		_dress_notebook()
 	_build_confirm(k)
 	if is_visible_in_tree():
 		_announce.call_deferred()
@@ -590,6 +728,14 @@ func _build_pocket(k: StringName) -> void:
 		t.position = Vector2(UiTheme.SP_S, 2.0)
 		chip.add_child(t)
 		p.add_child(chip)
+	# A2 art: the kraft pocket (DeckPocket) draws the deck and its count; the placeholder paint and words step aside
+	p.self_modulate.a = 0.0
+	for ch: Control in [cap, under, line]:
+		ch.visible = false
+	_pocket = DeckPocket.new(n, n if k == K_TERMINAL else n + adds)
+	_pocket.position = Vector2(0, p.size.y - _pocket.size.y)
+	p.add_child(_pocket)
+	p.move_child(_pocket, 0)
 
 
 func _card_word(key: String) -> String:
@@ -673,7 +819,7 @@ func _build_over_cap(y: float) -> float:
 		f.position = Vector2(0, yy)
 		p.add_child(f)
 		yy += 22.0
-	var stamp: Control = BNotebookLook.stamp_oval(tr("unbanked until a rack").to_upper(), Palette.END_STAMP_RED, UiTheme.font_px(UiTheme.BODY), -2.0)
+	var stamp: Control = CircledNote.new(tr("unbanked until a rack"))  # A2 art: red marker, circled
 	stamp.position = Vector2(0, yy + UiTheme.SP_XS)
 	p.add_child(stamp)
 	return y + yy + stamp.size.y + UiTheme.SP_M
@@ -717,7 +863,7 @@ func _build_bank(y: float) -> float:
 	amt.text = amt.text.to_upper()
 	amt.position = Vector2(0, 24)
 	p.add_child(amt)
-	var st: Control = BRewardLook.stamp(tr("BANKED"), Palette.GAIN_INK, UiTheme.font_px(UiTheme.HEADING), STICKER_TILT)
+	var st: Control = HandStamp.new("BANKED", tr("BANKED"))  # A2 art: the green hand stamp
 	st.position = Vector2(amt.get_minimum_size().x + UiTheme.SP_L, 30)
 	p.add_child(st)
 	var safe: Label = BNotebookLook.label(tr("Credits and raid assets are safe."), BNotebookLook.body(), UiTheme.font_px(UiTheme.BODY),
@@ -768,6 +914,50 @@ func _stamp_word(k: StringName) -> String:
 	return tr("ROUTER CLEARED")
 
 
+## The stamp's ink key (NotebookLook.stamp_inks): the untranslated word.
+func _stamp_key(k: StringName) -> String:
+	match k:
+		K_ELITE: return "ELITE DOWN"
+		K_RACK_MID: return "RACK TAKEN"
+		K_RACK_FINAL: return "SITE CLAIMED"
+		K_TERMINAL: return "NO FIGHT"
+	return "ROUTER CLEARED"
+
+
+## A2 art over the built pages: each page's selected pick carries the one acid halo (a page shows one at a time), and
+## the program pick on the shown page stands lifted, tethered to the deck pocket. View only.
+func _dress_notebook() -> void:
+	for m in pending_moves():
+		var t: Control = items.get(m) as Control
+		if t == null or m.ends_with(":skip"):
+			continue
+		var halo := AcidHalo.new()
+		var parent: Node = t.get_parent()
+		parent.add_child(halo)
+		parent.move_child(halo, t.get_index())
+		halo.frame_on(t)
+		if _peel == null and _pocket != null and t is BRewardSticker and _shown(t):
+			_peel = StickerPeel.new()
+			_page.add_child(_peel)
+			_peel.show_lifted(t, _pocket)
+
+
+## `c` and its parents up to the page all shown (the right page's hidden pages are not).
+func _shown(c: Node) -> bool:
+	var at: Node = c
+	while at != null and at != _page:
+		if at is CanvasItem and not (at as CanvasItem).visible:
+			return false
+		at = at.get_parent()
+	return at == _page
+
+
+## SC5b's pick moment: a program pick peels up (the peel beat), tethered to the pocket. View only.
+func _on_pick_selected(move: String, _rect: Rect2) -> void:
+	if _peel != null and is_instance_valid(_peel) and _pocket != null and _peel.sticker == items.get(move):
+		_peel.lift_beat(_peel.sticker, _pocket)
+
+
 func _page_title(id: StringName) -> String:
 	match id:
 		P_IMPS: return tr("IMPLANT")
@@ -778,12 +968,12 @@ func _page_title(id: StringName) -> String:
 ## A right page's head: the marker title, its print-hand sub-line, the stamp and its note at the right.
 func _page_head(pg: Control, title: String, sub: String, k: StringName, note: String) -> void:
 	pg.add_child(BNotebookLook.head(title, sub, Vector2(BNotebookLook.RIGHT_X, BNotebookLook.HEAD_Y)))
-	var st: Control = BNotebookLook.stamp_oval(_stamp_word(k), Palette.END_STAMP_RED, UiTheme.font_px(UiTheme.BODY), -2.0)
-	# HOOK: the stamp slot (art's HandStamp replaces the placeholder oval inside it)
+	var st := HandStamp.new(_stamp_key(k), _stamp_word(k))
 	var slot := Control.new()
 	slot.name = "StampSlot"
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slot.position = Vector2(BNotebookLook.RIGHT_X + BNotebookLook.RIGHT_W - st.size.x, BNotebookLook.HEAD_Y + 6.0)
+	# A2 art: the hand stamp is taller than the oval; its foot stays above the note line (HEAD_Y + 44)
+	slot.position = Vector2(BNotebookLook.RIGHT_X + BNotebookLook.RIGHT_W - st.size.x, BNotebookLook.HEAD_Y + STAMP_FOOT - st.size.y)
 	slot.size = st.size
 	slot.set_meta("word", _stamp_word(k))
 	slot.add_child(st)
@@ -960,10 +1150,8 @@ func _implant_chip(id: String, px: float, on: bool) -> Button:
 	face.draw.connect(func() -> void:
 		var inset: float = BRewardLook.RING_PX * 3.0
 		var r := Rect2(Vector2(inset, inset - (BRewardLook.LIFT_PX * 0.5 if hot[0] or on else 0.0)), b.size - Vector2(inset, inset) * 2.0)
-		if on:
-			BRewardLook.draw_glow(face, r)
 		var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
-		BRewardLook.draw_chip(face, r, BRewardLook.rarity_color(d.rarity if d != null else "common"), letter))
+		NotebookChip.paint(face, r, letter, d.rarity if d != null else "common", on or hot[0]))  # the halo is the page's AcidHalo
 	b.add_child(face)
 	b.mouse_entered.connect(func() -> void:
 		hot[0] = true
@@ -1072,7 +1260,7 @@ func _build_tab(next_id: StringName, o: StreetOfferState) -> void:
 			chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			chip.draw.connect(func() -> void:
 				var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
-				BRewardLook.draw_chip(chip, Rect2(Vector2.ZERO, chip.size), BRewardLook.rarity_color(rar), letter))
+				NotebookChip.paint(chip, Rect2(Vector2.ZERO, chip.size), letter, rar, false))
 			tab.add_child(chip)
 			var nm: Label = BNotebookLook.word(implant_name(id), UiTheme.font_px(UiTheme.BODY))
 			nm.position = Vector2(UiTheme.SP_M + TAB_CHIP + UiTheme.SP_S, y)
@@ -1155,8 +1343,8 @@ func _term_col(pg: Control, id: String, num: int, r: Rect2, o: StreetOfferState,
 	face.size = r.size
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	face.draw.connect(func() -> void:
-		if on or (hot[0] and why == ""):
-			face.draw_rect(Rect2(Vector2.ZERO, r.size), BRewardLook.LIME, false, 3.0 if on else 1.5))
+		if hot[0] and why == "" and not on:
+			face.draw_rect(Rect2(Vector2.ZERO, r.size), BRewardLook.LIME, false, 1.5))
 	b.add_child(face)
 	b.mouse_entered.connect(func() -> void:
 		hot[0] = true
@@ -1191,7 +1379,7 @@ func _term_col(pg: Control, id: String, num: int, r: Rect2, o: StreetOfferState,
 				chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				chip.draw.connect(func() -> void:
 					var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
-					BRewardLook.draw_chip(chip, Rect2(Vector2.ZERO, chip.size), BRewardLook.rarity_color(d.rarity if d != null else "common"), letter))
+					NotebookChip.paint(chip, Rect2(Vector2.ZERO, chip.size), letter, d.rarity if d != null else "common", on))
 				b.add_child(chip)
 				_implant_text(b, o.imp, 0, top + TERM_CHIP + UiTheme.SP_S, r.size.x, UiTheme.BODY)
 			else:
