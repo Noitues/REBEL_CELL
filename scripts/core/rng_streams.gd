@@ -20,6 +20,9 @@ const EXPLOIT_GRAPH_STREAM: StringName = &"exploit_graph"
 const CITY_BLOCKS_STREAM: StringName = &"city_blocks"
 ## CITY-A2 step 2: the A2 terrain's noise lattice (CityA2Terrain), from the config's fixed terrain seed (no campaign seed).
 const CITY_TERRAIN_STREAM: StringName = &"city_terrain"
+## A-186 (facade rules, FACADE_RULES.md A0): a city's per-building facade seeds (FacadeRules.specs), made on demand from
+## its city seed, never saved and never advancing another stream.
+const CITY_FACADE_STREAM: StringName = &"city_facade"
 ## R3 (GDD 7.2): the type of the n-th GUARD card an Elite win adds to the defense deck, made on demand from the campaign seed
 ## as `elite_guard_<n>` (n = cards added so far; never saved, never advances another stream).
 const ELITE_GUARD_STREAM_PREFIX := "elite_guard_"

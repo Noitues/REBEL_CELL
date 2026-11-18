@@ -14277,3 +14277,19 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
 - Clerk window: the cut face is gone; the window now reads the offer under the cursor large (name, kind, what it does, price, "Need N Credits" when refused; payload sheets, the implant, the patch, the implant UPGRADE rows) and shows the visit offer (1 FREE MOVE / PAY AT THE WINDOW) when nothing is pointed at. Narrative: the clerk shows you the ware; gameplay: the full effect text and the one price are legible before buying.
 - One price encoding per offer: the kraft tags, strikes and per-sheet FREE x1 stamps are cut; the ISSUE button carries the price (FREE on the free move); the deck strip keeps its struck price + FREE per service. The service buttons no longer repeat a "need" note (the dimmed button shows the real price, the reason is on hover). Locked text is "Need N Credits" with N = the price (designer ruling). Sheets grew to use the tag space.
 - Deck counter: header counts "payloads", and the idle action strip holds a hint that REMOVE / UPGRADE act on one copy and rise per use, so the counter is never an empty strip. No WALLET exists (credits are in the HUD bar). Sign stays blue; no new red (the old Need note in KRAFT_RED is gone).
+
+## Facade rules, procgen slice 1 (world lane, A-186 / A-189, build-approved, 2026-11-18)
+- FACADE_RULES B1-B3 on today's prisms (PROCGEN_REDESIGN S6, migration slice 1). `FacadeRules` (scripts/city3d) builds a facade spec per prism: type, face classes, storeys, bays, occupancy units. The building shader's new rules path (`shaders/city/facade_rules.gdshaderinc`) draws from those specs. View data only: no game rule reads it.
+- Metres turn into BU through ONE field, `CityConfig.fr_m_per_bu` (1.667), so slice 0 can move it into CityScaleConfig. Every other facade number is a CityConfig `fr_*` field.
+- Seeds: a new `RngStreams.CITY_FACADE_STREAM` root per city, and one sub-seed per building from (root, prism key) by an integer PCG hash. The shader repeats that hash bit for bit. A building's facade therefore depends on its key, never on the build order. Ties go by key, then prism index. Seed change: the same city seed now shows different window patterns, but no rule or save depends on them.
+- Packing: the specs go into an RGBAF texture with 3 texels per building. The prism index rides in INSTANCE_CUSTOM.y as `trim + 16 * (index + 1)`, because no custom channel was free. The roof trim decodes the low part.
+- Switches: `fr_on` (master). Per view: `fr_on_street` true, `fr_on_raid` true, `fr_on_city_map` false (lit units on the city map stay behind their own switch until the designer rules on question 3). `CityView3D.facade_rules` overrides the switches per view (-1 config, 0 off, 1 on).
+- Stopgaps until the redesign's later slices:
+  - A1, the type guess (corp territory and height, HQ, low big footprint or Meridian, office pick by height), until slice 5 hands typed buildings.
+  - A2, face classes sampled from street lots near each face's middle (party wall within `fr_party_gap_m`, front within `fr_front_max_m`, rear opposite the main front), until slice 3/4 parcels.
+- Art defaults for the designer's open questions (recorded in config now; B4 itself is slice 6):
+  - 3, lit units on the map: behind `fr_on_city_map`, off.
+  - 5, fire escapes: rear and side always; fronts only on 3-7 storey walk-ups, share `fr_fe_front_share` 0.3.
+  - 6, holograms: corp HQs, landmarks and the tallest corp-territory towers, at most `fr_holo_per_district` 3 per district.
+  - 8, time of night: street (netrun) fixed at `fr_street_hour` 23; the map and the raid follow night share across `fr_map_hour` 19-23.
+- Open questions for the designer: (a) the four questions above (3, 5, 6, 8) stay art defaults until ruled; (b) whether residential slab lines (`fr_res_slab_lines`, off) should show.

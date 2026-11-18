@@ -763,8 +763,7 @@ func _place() -> void:
 	var fl: PackedVector2Array = frame_lots()
 	if lk.plan_frame_on and step() == STEP_PLAN and fl.size() > 1:
 		free = plan_frame_rect()
-		cam = BRaidStage.camera_fit(cfg, g, free.size, at, fl, lk.plan_frame_margin_bu, lk.plan_frame_margin_share,
-			lk.plan_frame_min_ortho, cfg.raid_fit_route_max)
+		cam = _plan_camera(cfg, g, r, free, at, fl)
 	# SC4c: framed in the free window, drawn on the full picture: the same px per world unit, the framed grid kept in the window
 	cam.ortho *= r.size.x / free.size.x
 	cam.viewport = r.size
@@ -790,6 +789,16 @@ func _place() -> void:
 		# critic r5 (judge raid_ig4): no landmark light beam across the stops while planning (RaidLook plan_hide_landmark_beams)
 		_city.set_landmark_beams(not (step() == STEP_PLAN and RaidLook.shared().plan_hide_landmark_beams))
 		_city.set_building_quiet(quiet_now)
+		# critic r6 (judge: bright off-target masses): the city's light strips and the landmarks' lit tops off the route are
+		# hidden while planning (RaidLook plan_damp_*), shown again after
+		var lkd: RaidLook = RaidLook.shared()
+		var keep: Array[Vector3] = []
+		for lp in fl:
+			keep.append(CityIsoCamera.lot_to_world(cfg, lp))
+		keep.append(CityIsoCamera.lot_to_world(cfg, at))
+		_city.set_plan_damp(lkd.plan_damp_words if lkd.plan_damp_on and step() == STEP_PLAN else PackedStringArray(), keep,
+			lkd.plan_damp_keep_bu)
+		_city.set_water_foam(lkd.plan_foam_k if lkd.plan_damp_on and step() == STEP_PLAN else 1.0)
 		# critic r1 (raid 4): the city steps back under the raid's marks (the tide raid's grade, TideLookData raid_grade_*)
 		if _city.raid_grade_target() != (1.0 if RaidLook.shared().city_grade_under_marks else 0.0):
 			_city.set_raid_grade(RaidLook.shared().city_grade_under_marks, TideLookData.shipped(), true)
@@ -798,6 +807,57 @@ func _place() -> void:
 
 
 # ---------------------------------------------------------------- input (Signal Up)
+
+## Critic r3 / r6: the plan step's camera, fitted in `free` (inside the picture `r`) round the target grid and the
+## stops `fl` (END . HQ last). Critic r6 (B5's closer zoom): END is fitted pulled back toward the stop before it, by the
+## largest share up to RaidLook plan_frame_last_pull (bisected) that still lands END inside `free` by plan_frame_end_inset_px.
+func _plan_camera(cfg: CityConfig, g: RaidGrid, r: Rect2, free: Rect2, at: Vector2, fl: PackedVector2Array) -> CityIsoCamera:
+	var lk: RaidLook = RaidLook.shared()
+	var n: int = fl.size() - 1
+	# END . HQ where the stop marks project it (the ground plus the rings' float), kept where they keep a stop on the board
+	# (the free window inset by stop_edge_inset) and inside the plan frame
+	var gy: float = _city.ground_world(fl[n]).y if _city != null else 0.0
+	var end_w: Vector3 = CityIsoCamera.lot_to_world(cfg, fl[n], gy + CityStopSeam.stop_lift(cfg))
+	var inside: Rect2 = free.grow(-lk.plan_frame_end_inset_px).intersection(_free_rect().grow(-lk.stop_edge_inset - lk.plan_frame_end_inset_px))
+	var fit := func(pull: float) -> CityIsoCamera:
+		var pts: PackedVector2Array = fl.duplicate()
+		pts[n] = fl[n].lerp(fl[n - 1], pull)
+		return BRaidStage.camera_fit(cfg, g, free.size, at, pts, lk.plan_frame_margin_bu, lk.plan_frame_margin_share,
+			lk.plan_frame_min_ortho, cfg.raid_fit_route_max)
+	var best: CityIsoCamera = fit.call(0.0)
+	if n < 2 or lk.plan_frame_last_pull <= 0.0:
+		return best
+	var top: CityIsoCamera = fit.call(lk.plan_frame_last_pull)
+	if inside.has_point(_seat_project(top, r.size.x / free.size.x, r, free, end_w)):
+		return top
+	var lo: float = 0.0
+	var hi: float = lk.plan_frame_last_pull
+	for i in lk.plan_frame_pull_steps:
+		var mid: float = (lo + hi) * 0.5
+		var cam: CityIsoCamera = fit.call(mid)
+		if inside.has_point(_seat_project(cam, r.size.x / free.size.x, r, free, end_w)):
+			lo = mid
+			best = cam
+		else:
+			hi = mid
+	return best
+
+
+## `w` projected (picture px) by `cam` once seated as _place seats it (ortho times `k`, viewport `r`, panned so `free`'s
+## centre is the picture's), without changing `cam`.
+static func _seat_project(cam: CityIsoCamera, k: float, r: Rect2, free: Rect2, w: Vector3) -> Vector2:
+	var o: float = cam.ortho
+	var vp: Vector2 = cam.viewport
+	var tg: Vector3 = cam.target
+	cam.ortho *= k
+	cam.viewport = r.size
+	cam.pan_px(r.size * 0.5 - (free.position + free.size * 0.5))
+	var p: Vector2 = cam.project(w) + r.position
+	cam.ortho = o
+	cam.viewport = vp
+	cam.target = tg
+	return p
+
 
 ## Picks up piece `pid` ("" drops the held one); its slots light on the board.
 func hold(pid: String) -> void:
