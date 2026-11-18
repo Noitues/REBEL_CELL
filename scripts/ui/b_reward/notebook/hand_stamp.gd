@@ -53,6 +53,7 @@ func _init(p_key: String = "", p_text: String = "", seed: int = 0) -> void:
 
 func _draw_ink() -> void:
 	var col: Color = look.stamp_ink(key)
+	col.s *= 1.0 - look.stamp_mute  # r4: quieter than the pick
 	var f: Font = Palette.hand()
 	var at: Vector2 = look.stamp_pad + Vector2.ONE * look.stamp_inner_px
 	_ink.draw_string(f, Vector2(at.x, at.y + f.get_ascent(px)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
