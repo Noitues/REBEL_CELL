@@ -2276,3 +2276,9 @@ The in-game netrun street view is assembled in 2D from sprites rendered with the
 concept E7. It no longer comes from a procedural 3D section stage. The 3D stage stays behind zr_e_stage_on, off by
 default. The kit contract is in D:/rc_tmp/critic/alts/netrun_E/kit/KIT_SPEC.md. The layout work carries over from the
 3D stage: columns, row by room kind, continuous section features, stair cores and route marks. No labels (A-195).
+
+### A-202 · 2026-11-18 · User: process lesson from netrun · RULE
+If a visual is generated outside Godot (Python/PIL scripts, Blender renders), it comes with a set of tools that let the
+Godot build reproduce it: an exported asset kit, a shared deterministic generator, or a parameter recipe that a Godot
+shader or stage consumes. A picture alone is not a hand-off. The tools follow the procgen rules: seeded by stream and
+entity id, with a digest. Before a concept is locked, its look is rebuilt from the tools as a proof.
