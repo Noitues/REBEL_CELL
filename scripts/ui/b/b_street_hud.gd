@@ -119,7 +119,7 @@ func _build_header(vs: Vector2) -> void:
 	line.add_theme_constant_override("separation", UiTheme.SP_M)
 	box.add_child(line)
 	var disp: Font = Palette.display()
-	var mono: Font = Palette.mono()
+	var mono: Font = Palette.body()
 	line.add_child(BHqLook.text(tr("NETRUN"), disp, UiTheme.font_px(UiTheme.LABEL), BStreetLook.ROUTE_HOVERED))
 	line.add_child(BHqLook.text(s.name, disp, UiTheme.font_px(UiTheme.LABEL), INK))
 	line.add_child(BHqLook.text(op.cs if op != null else "?", mono, UiTheme.font_px(UiTheme.BODY), DIM))
@@ -199,7 +199,7 @@ func _make_card() -> Control:
 	var p: PanelContainer = _panel("HoverCard", edge)
 	var v: VBoxContainer = _vbox(p)
 	var disp: Font = Palette.display()
-	var mono: Font = Palette.mono()
+	var mono: Font = Palette.body()
 	var body: Font = Palette.body()
 	if n == null:
 		v.add_child(BHqLook.text(tr("Click a lit room to go on. Health does not refill on the street."), body, UiTheme.font_px(UiTheme.BODY),
@@ -250,7 +250,7 @@ func _make_final() -> Control:
 		return null
 	var p: PanelContainer = _panel("FinalTarget", BStreetLook.FINAL)
 	var v: VBoxContainer = _vbox(p)
-	v.add_child(BHqLook.text(String(note["title"]), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BStreetLook.FINAL))
+	v.add_child(BHqLook.text(String(note["title"]), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), BStreetLook.FINAL))
 	for row in note["rows"]:
 		v.add_child(BHqLook.text(String(row), Palette.body(), UiTheme.font_px(UiTheme.BODY), INK, true))
 	if int(note["heat"]) >= 0:
@@ -267,7 +267,7 @@ func _make_final() -> Control:
 func _make_key() -> Control:
 	var p: PanelContainer = _panel("RouteKey", BHqLook.cyan())
 	var v: VBoxContainer = _vbox(p)
-	v.add_child(BHqLook.text(tr("ROUTE KEY"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan()))
+	v.add_child(BHqLook.text(tr("ROUTE KEY"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan()))
 	v.add_child(_rule())
 	var grid := GridContainer.new()
 	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -302,7 +302,7 @@ func _make_key() -> Control:
 			else:
 				sw.draw_line(Vector2(0.0, mid), Vector2(sw.size.x, mid), col, 3.0))
 		cell.add_child(sw)
-		cell.add_child(BHqLook.text(String(words[state]), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), INK))
+		cell.add_child(BHqLook.text(String(words[state]), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), INK))
 		grid.add_child(cell)
 	return p
 
@@ -333,7 +333,7 @@ func _build_controls(vs: Vector2) -> void:
 	var gt: String = tr("GRID VIEW")
 	var gl: Label = BHqLook.text(gt, Palette.display(), _fit_px(gt, Palette.display(), UiTheme.font_px(UiTheme.LABEL),
 		UiTheme.font_px(UiTheme.CAPTION), grid_w), BHqLook.cyan())
-	var gs2: Label = BHqLook.text(tr("[G]  the city"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), DIM)
+	var gs2: Label = BHqLook.text(tr("[G]  the city"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), DIM)
 	for l in [gl, gs2]:
 		(l as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		(l as Label).clip_text = true
@@ -349,6 +349,13 @@ func _fit_px(t: String, font: Font, max_px: int, min_px: int, width: float) -> i
 	return min_px
 
 
+## Gives key `b` its glass states in the accent `edge`.
+func _style_key(b: Button, edge: Color) -> void:
+	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var a: float = 0.28 if st == "hover" or st == "pressed" else (0.06 if st == "disabled" else 0.14)
+		b.add_theme_stylebox_override(st, BStreetLook.flat(Color(edge, 0.45 if st == "disabled" else 1.0), a))
+
+
 ## A flat-glass key (no physical-button look) holding a text column.
 func _key(nm: String, edge: Color, stretch: float) -> Button:
 	var b := Button.new()
@@ -356,9 +363,7 @@ func _key(nm: String, edge: Color, stretch: float) -> Button:
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.size_flags_stretch_ratio = stretch
 	b.focus_mode = Control.FOCUS_NONE
-	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var a: float = 0.28 if st == "hover" or st == "pressed" else (0.06 if st == "disabled" else 0.14)
-		b.add_theme_stylebox_override(st, BStreetLook.flat(Color(edge, 0.45 if st == "disabled" else 1.0), a))
+	_style_key(b, edge)
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -378,12 +383,15 @@ func _fill_go() -> void:
 	var n: StreetNodeState = gs.c.street.node(go_id) if go_id >= 0 else null
 	var head: String = tr("GO  %s") % BStreetInfo.go_word(n) if n != null else tr("GO  PICK A ROOM")
 	var disp: Font = Palette.display()
-	var px: int = _fit_px(head, disp, UiTheme.font_px(UiTheme.LABEL), UiTheme.font_px(UiTheme.CAPTION), _go_text_w)
-	var hl: Label = BHqLook.text(head, disp, px, BStreetLook.ROUTE_HOVERED)
+	# the primary action: the biggest type on the screen's controls, in the accent of the room it takes
+	var accent: Color = _kind_col(n) if n != null else BStreetLook.ROUTE_HOVERED
+	_style_key(_go, accent)
+	var px: int = _fit_px(head, disp, UiTheme.font_px(UiTheme.HEADING), UiTheme.font_px(UiTheme.CAPTION), _go_text_w)
+	var hl: Label = BHqLook.text(head, disp, px, accent)
 	hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hl.clip_text = true
 	v.add_child(hl)
-	var sub: Label = BHqLook.text(tr("[ENTER]  or click the room"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), DIM)
+	var sub: Label = BHqLook.text(tr("[ENTER]  or click the room"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), DIM)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.clip_text = true
 	v.add_child(sub)
@@ -406,7 +414,7 @@ func _build_mini(vs: Vector2) -> void:
 	fold.flat = true
 	fold.focus_mode = Control.FOCUS_NONE
 	fold.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	fold.add_theme_font_override("font", Palette.mono())
+	fold.add_theme_font_override("font", Palette.body())
 	fold.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
 	fold.add_theme_color_override("font_color", BHqLook.cyan())
 	fold.text = tr("STREET MAP  -") if mini_open else tr("STREET MAP  +")
@@ -445,7 +453,7 @@ func _draw_mini(web: Control) -> void:
 	if cur >= 0:
 		var band := Rect2(area.position.x + cur * sx - sx * 0.4, 0.0, sx * 0.8, web.size.y)
 		web.draw_rect(band, Color(BStreetLook.ROUTE_WALKED, 0.14))
-	var font: Font = Palette.mono()
+	var font: Font = Palette.body()
 	for li in depth:
 		var lit: bool = li == cur
 		web.draw_string(font, Vector2(area.position.x + li * sx - MINI_TICK_PX * 0.8, web.size.y - 2.0), "L%d" % (li + 1),

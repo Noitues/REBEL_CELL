@@ -294,7 +294,7 @@ func refresh() -> void:
 	else:
 		_status.text = tr("HEAT %d / %d   HQ %d / %d   CREDITS %d") % [c.heat, gs.K.lv("heatMax"), c.hq_hp, c.hq_max, c.credits]
 	_status.text += status_unbanked(c)
-	_status.self_modulate.a = 1.0
+	_status.self_modulate.a = 0.0 if (c.screen == BCampaignState.SCREEN_NETRUN and c.street != null) else 1.0
 	if mounts.has(c.screen):
 		_drop_street_bg()
 		_show_mounted(c.screen)
@@ -311,8 +311,9 @@ func refresh() -> void:
 	(view as BView).refresh(gs)
 	# SC2b (A-159 item 5): the raid view's HQ tape / Heat / credits chips are the plate's single bar, so the host's
 	# status text is not drawn there (it stays in the tree: it anchors the credit flights).
+	# SC5d: the street view's NETRUN bar carries run health and unbanked credits (once), so the host status is hidden there too.
 	# SC4d: the city map draws its own Heat / HQ / credits rail (C3), so the host status text is hidden there too.
-	_status.self_modulate.a = 0.0 if (view is BRaidView or view.has_method("bottom_margin")) else 1.0
+	_status.self_modulate.a = 0.0 if (view is BRaidView or view.has_method("bottom_margin") or (c.screen == BCampaignState.SCREEN_NETRUN and c.street != null)) else 1.0
 	_refresh_log()
 
 
