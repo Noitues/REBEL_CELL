@@ -607,6 +607,29 @@ static func e_fit(cfg: CityConfig, cam0: CityIsoCamera, subject: Array, safe: Re
 ## (no slide up). Overview: the pitch kept, the rooms `across` (the span's frontage rooms) centred across fit_inner(safe) and
 ## the frontage foot `base` at zr_e_base_y_k down the view. Nothing else is kept in frame (off-frame options get edge
 ## pointers). cam0 unchanged when the anchor has no box. Pure.
+## Art lane A (netrun E6): the room the E cameras are sized by: the current room `cur` when it is on the frontage, else the
+## frontage room of `frontage` nearest it (the facade stays the subject; the current room keeps its arrow, or an edge pointer).
+## `cur` itself when there is no frontage room. Pure.
+static func e_anchor(cur: Dictionary, frontage: Array) -> Dictionary:
+	if plate_level(cur) == "frontage" or frontage.is_empty():
+		return cur
+	var cb: Dictionary = cur.get("box", {})
+	if cb.is_empty():
+		return cur
+	var at: Vector3 = cb["centre"]
+	var best: Dictionary = {}
+	var bd: float = INF
+	for rec: Dictionary in frontage:
+		var b: Dictionary = rec.get("box", {})
+		if b.is_empty() or plate_level(rec) != "frontage":
+			continue
+		var d: float = Vector2((b["centre"] as Vector3).x - at.x, (b["centre"] as Vector3).z - at.z).length()
+		if d < bd - 0.0001:
+			bd = d
+			best = rec
+	return best if not best.is_empty() else cur
+
+
 static func e_room_fit(cfg: CityConfig, cam0: CityIsoCamera, anchor: Dictionary, safe: Rect2, close: bool, across: Array = [],
 		base: Vector3 = Vector3.INF, grade_y: float = NAN) -> CityIsoCamera:
 	var c: CityIsoCamera = cam0.copy()
@@ -617,9 +640,17 @@ static func e_room_fit(cfg: CityConfig, cam0: CityIsoCamera, anchor: Dictionary,
 	var h: Vector3 = box["half"]
 	var ctr: Vector3 = box["centre"]
 	var t: Vector2 = box["t"]
-	var face: Vector2 = Vector2(ctr.x, ctr.z) - t * h.z
+	var sd: Vector2 = box["s"]
+	# the box as the camera sees it (whatever way the room's own face points): its width across the view and the face
+	# nearest the eye
+	var r3: Vector3 = c.right()
+	var rl: Vector2 = Vector2(r3.x, r3.z).normalized()
+	var fl: Vector2 = Vector2(c.forward().x, c.forward().z).normalized()
+	var wide: float = 2.0 * (absf(sd.dot(rl)) * h.x + absf(t.dot(rl)) * h.z)
+	var deep: float = absf(sd.dot(fl)) * h.x + absf(t.dot(fl)) * h.z
+	var face: Vector2 = Vector2(ctr.x, ctr.z) - fl * deep
 	var frac: float = cfg.zr_e_close_room_frac if close else cfg.zr_e_over_room_frac
-	c.ortho = 2.0 * h.x / maxf(frac, 0.01)
+	c.ortho = wide / maxf(frac, 0.01)
 	if close:
 		var storey: float = cfg.zr_floor_bu
 		var grade: float = grade_y if not is_nan(grade_y) else float(box.get("base", ctr.y - h.y))
@@ -701,8 +732,11 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 			subject = keep
 		var cam: CityIsoCamera = null
 		if cfg.zr_e_room_fit and not (rooms.get(centre_id, {}) as Dictionary).is_empty():
-			# E6: sized by the current room, the span's frontage rooms centred (overview); off-frame options get edge pointers
-			cam = e_room_fit(cfg, rp["cam"], rooms[centre_id], safe, close, subject, base, g)
+			# E6: sized by the current room (the nearest frontage room when it is not on the frontage: the facade face-on), the
+			# span's frontage rooms centred (overview); off-frame options get edge pointers
+			var anc: Dictionary = e_anchor(rooms[centre_id], subject)
+			rp["anchor"] = int(rooms.find_key(anc)) if rooms.find_key(anc) != null else centre_id
+			cam = e_room_fit(cfg, rp["cam"], anc, safe, close, subject, base, g)
 		else:
 			cam = e_fit(cfg, rp["cam"], subject, safe, rooms.get(centre_id, {}) if close else {}, close,
 				keep if (not close or cfg.zr_e_close_keep_section) else subject, base)

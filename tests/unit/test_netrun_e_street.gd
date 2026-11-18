@@ -575,13 +575,14 @@ func test_close_view_is_sized_by_the_current_room() -> void:
 	var grade: float = float((cur["box"] as Dictionary)["base"])
 	var c0: CityIsoCamera = BStreetStage.e_cam(cfg, mid, Vector2(0, -1), Vector2(1, 0), vs, Callable(), true)
 	var c: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, cur, safe, true, [], Vector3.INF, grade)
-	assert_almost_eq(_face_px(c, cur["box"]), vs.x * cfg.zr_e_close_room_frac, vs.x * 0.03, "the room spans zr_e_close_room_frac")
+	var cb: Rect2 = BStreetStage.boxes_px(c, [cur])["rect"]
+	assert_almost_eq(cb.size.x, vs.x * cfg.zr_e_close_room_frac, vs.x * cfg.zr_e_close_room_frac * 0.2,
+		"the room (as the camera sees it) spans about zr_e_close_room_frac")
 	var want_eye: float = grade + cfg.zr_e_close_eye_storeys * cfg.zr_floor_bu
 	if c.pitch_deg > cfg.zr_e_close_pitch_clamp.x and c.pitch_deg < cfg.zr_e_close_pitch_clamp.y:
 		assert_almost_eq(c.eye().y, want_eye, 0.05, "the eye 1.5 storeys over grade")
 	var inner: Rect2 = BStreetStage.fit_inner(cfg, safe)
-	var cb: Rect2 = BStreetStage.boxes_px(c, [cur])["rect"]
-	assert_almost_eq(cb.get_center().x, inner.get_center().x, 8.0, "centred across")
+	assert_almost_eq(c.project(c.target).x, inner.get_center().x, 2.0, "the room face centred across")
 	# the option set never widens it: the same camera with far rooms around
 	var c2: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, cur, safe, true, recs, Vector3.INF, grade)
 	assert_eq(str(c2.target), str(c.target), "close: the option set does not move the frame")
@@ -639,3 +640,23 @@ func test_room_outlines_by_state() -> void:
 		"ahead dim")
 	assert_true(bool(NetrunB4Marks.frame_of(cfg, NetrunStreetInk.STATE_CUT)["x"]), "cut off crossed out")
 	assert_false(bool(NetrunB4Marks.frame_of(cfg, NetrunStreetInk.STATE_NEXT)["x"]))
+
+
+func test_cameras_anchor_on_the_frontage() -> void:
+	var mid := Vector2(10, 20)
+	var front: Array = []
+	for i in 3:
+		front.append({"box": _box(mid + Vector2(i, -1), 0), "place": BStreetRun.PLACE_FRONTAGE})
+	var slot: Dictionary = {"box": _box(mid + Vector2(1.2, -1), -2), "slot": {"tier": 1}}
+	assert_eq(BStreetStage.e_anchor(front[2], front), front[2], "a frontage room anchors itself")
+	assert_eq(BStreetStage.e_anchor(slot, front), front[1], "a section room: the nearest frontage room (the facade face-on)")
+	assert_eq(BStreetStage.e_anchor(slot, []), slot, "no frontage: itself")
+	# sized by its width across the view, whichever way its own face points
+	var vs := Vector2(1920, 1080)
+	var c0: CityIsoCamera = BStreetStage.e_cam(cfg, mid, Vector2(0, -1), Vector2(1, 0), vs, Callable(), true)
+	var turned: Dictionary = {"box": (front[1]["box"] as Dictionary).duplicate()}
+	turned["box"]["s"] = Vector2(0, 1)
+	turned["box"]["t"] = Vector2(1, 0)
+	var c: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, turned, Rect2(16, 100, 1500, 900), true)
+	var r: Rect2 = BStreetStage.boxes_px(c, [turned])["rect"]
+	assert_lt(r.size.x, vs.x * cfg.zr_e_close_room_frac * 1.6, "a side-on box is not blown up past the frame")

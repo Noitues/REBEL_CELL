@@ -134,7 +134,8 @@ func _run() -> void:
 					print("B4CAP close hover_room=%d" % int(v.get("hover_room")))
 					var cc: CityIsoCamera = v.get("cam")
 					if cc != null:
-						print("B4CAP close cam yaw=%.1f pitch=%.1f fov=%.1f ortho=%.1f eye=%s target=%s" % [cc.yaw_deg, cc.pitch_deg, cc.fov_deg,
+						print("B4CAP close anchor=%s cam yaw=%.1f pitch=%.1f fov=%.1f ortho=%.1f eye=%s target=%s" % [
+							str((v.get("frontage") as Dictionary).get("anchor", -1)), cc.yaw_deg, cc.pitch_deg, cc.fov_deg,
 							cc.ortho, str(cc.eye()), str(cc.target)])
 					await _shot("close_hover")
 					v.call("set_close", false)

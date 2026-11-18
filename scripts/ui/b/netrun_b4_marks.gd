@@ -12,7 +12,6 @@ extends Control
 const LABEL_YOU := "YOU" # TR
 const LABEL_JACK_IN := "JACK IN" # TR
 const LABEL_VAULT := "THE VAULT" # TR
-const TICK_WORD := "L%d" # TR
 ## Bezier steps per link.
 const CURVE_STEPS := 16
 ## The vault ring's pencil overshoot (radians past a full turn: the hand-drawn loop's overlap) and its start angle.
@@ -650,7 +649,7 @@ static func clear_ticks(cfg: CityConfig, ticks: Array, marks: Dictionary) -> Arr
 	var out: Array[Dictionary] = []
 	for t: Dictionary in ticks:
 		var p: Vector2 = t["p"]
-		var word: String = TranslationServer.translate(TICK_WORD) % int(t["layer"])
+		var word: String = ""  # A-186 (5): no layer numbers, the tick is a bare mark
 		var tw: float = mono.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var home := Rect2(Vector2(p.x - tw * 0.5, p.y), Vector2(tw, float(fs)))
 		var pick: Rect2 = home
@@ -830,10 +829,6 @@ func _draw() -> void:
 			draw_line(p, p - Vector2(0, h), pair[0], pair[1])
 			if low.distance_to(p) > 1.0:
 				draw_line(p, low, pair[0], pair[1])
-		var word: String = tr(TICK_WORD) % int(t["layer"])
-		var wat := Vector2(lr.position.x, lr.position.y + fs)
-		draw_string_outline(mono, wat, word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, shadow)
-		draw_string(mono, wat, word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, NetrunStreetInk.ROAD_TICK)
 
 
 ## The placed sticker centre of the room whose rect is `r` (its own lintel spot when not listed).
