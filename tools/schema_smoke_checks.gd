@@ -2014,6 +2014,12 @@ func _rc1_city_config() -> int:
 	var bad_rp := BCityConfigData.new()
 	bad_rp.route_pass_lots = -1
 	if bad_rp.validate().is_empty(): fails += 1
+	# RS1b: the compact raid graph (designer A-187 / A-188).
+	print("RS1b compact raid (expect true 16): ", c.raid_compact, " ", c.raid_stop_spacing_lots)
+	if not c.raid_compact or c.raid_stop_spacing_lots != 16: fails += 1
+	var bad_sp := BCityConfigData.new()
+	bad_sp.raid_stop_spacing_lots = 0
+	if bad_sp.validate().is_empty(): fails += 1
 	# RC3: the straight street run (designer 2026-11-16 "a single straight street"; about 40 % underground).
 	print("RC3 straight run (expect true 6 3 false 0.35 1.8 7 3.6 2): ", c.straight_run, " ", c.run_door_reach_lots, " ", c.run_reach_steps, " ",
 		c.run_own_first, " ", c.run_underground_share, " ", c.storey_bu, " ", c.storey_max, " ", c.under_street_depth_bu, " ", c.near_side_lots)
