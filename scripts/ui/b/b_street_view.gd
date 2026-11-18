@@ -528,6 +528,54 @@ func _place_stage(s: StreetState) -> void:
 	_stage_tex.visible = true
 
 
+## Art lane A (netrun E12): the route's screen waypoints on the stage ("a-b" -> PackedVector2Array): for each link between
+## rooms of neighbouring columns, the floor of `a` at the column line, down / up the stair shaft (through the street at
+## grade when it crosses), the floor of `b` at the column line. The marks join the pins through them.
+func _stage_paths(s: StreetState) -> Dictionary:
+	var out: Dictionary = {}
+	var cfg: CityConfig = CityView3D.CONFIG
+	var boxes: Dictionary = stage_lay.get("boxes", {})
+	var cells: Dictionary = stage_lay.get("cells", {})
+	var vs: Vector2 = _view_size()
+	var k := Vector2(vs.x / maxf(float(stage.size.x), 1.0), vs.y / maxf(float(stage.size.y), 1.0))
+	var px := func(w: Vector3) -> Vector2:
+		var p: Vector2 = stage.project(w)
+		return p if p == Vector2.INF else p * k
+	var lift: float = cfg.zr_e_stage_floor_lift_m
+	for nd in s.nodes():
+		if not cells.has(nd.id):
+			continue
+		for l in nd.links:
+			if not cells.has(int(l)):
+				continue
+			var ca: Vector2i = cells[nd.id]
+			var cb: Vector2i = cells[int(l)]
+			if absi(ca.x - cb.x) != 1:
+				continue
+			var ba: Dictionary = boxes[nd.id]
+			var bb: Dictionary = boxes[int(l)]
+			var xs: float = NetrunSectionLayout.col_x(cfg, int(stage_lay.get("cols", 1)), mini(ca.x, cb.x)) + cfg.zr_e_stage_col_m * 0.5
+			var za: float = (ba["centre"] as Vector3).z + (ba["half"] as Vector3).z
+			var zb: float = (bb["centre"] as Vector3).z + (bb["half"] as Vector3).z
+			var ya: float = float(ba["base"]) + lift
+			var yb: float = float(bb["base"]) + lift
+			var pts: Array[Vector3] = [Vector3(xs, ya, za)]
+			if (ya > 0.0) != (yb > 0.0):
+				pts.append(Vector3(xs, 0.0, za))
+				pts.append(Vector3(xs, 0.0, zb))
+			pts.append(Vector3(xs, yb, zb))
+			var sp := PackedVector2Array()
+			for w in pts:
+				var p2: Vector2 = px.call(w)
+				if p2 == Vector2.INF:
+					sp = PackedVector2Array()
+					break
+				sp.append(p2)
+			if not sp.is_empty():
+				out["%d-%d" % [nd.id, int(l)]] = sp
+	return out
+
+
 ## Art lane A (netrun E, A-184): true when the E street drives the view (zr_e_on on build's straight street run).
 func e_on() -> bool:
 	return CityView3D.CONFIG.zr_e_on and not run.is_empty()
@@ -622,6 +670,10 @@ func _b4_marks(s: StreetState) -> Dictionary:
 	if e_on():
 		e_opts = {"open": _open, "quad": _quads, "close": e_close, "walks": _walk_keys(s, BStreetStage.reach(s)),
 			"keep_out": keep_out(), "card": hud.card_rect() if hud != null else Rect2()}
+		if stage_on() and stage != null:
+			e_opts["walks"] = {}
+			e_opts["stage"] = true
+			e_opts["paths"] = _stage_paths(s)
 	var d: Dictionary = NetrunB4Marks.marks_of(CityView3D.CONFIG, s, _rects, hover_room, safe_rect(), e_opts)
 	var ticks: Array[Dictionary] = []
 	if frontage.has("mid") and frontage.has("head") and not e_on():  # A-186 (5): no L1..Ln labels on the E street
@@ -869,20 +921,33 @@ func _sync_rooms3d() -> void:
 	if stage_on() and stage != null:
 		# Netrun E12: the rooms on the section stage's grid (the live city keeps no cut)
 		var halos: Array = []
+		var dress: Array = []
+		var over: Dictionary = {"back": cfg.zr_e_stage_in_back, "floor": cfg.zr_e_stage_in_floor, "side": cfg.zr_e_stage_in_side,
+			"ceil": cfg.zr_e_stage_in_ceil, "tint_k": cfg.zr_e_stage_in_tint_k}
 		for e: Dictionary in list:
 			e["box"] = (stage_lay.get("boxes", {}) as Dictionary).get(int(e["id"]), e["box"])
 			e["cut"] = false
-			e["energy"] = float(e["energy"]) * cfg.zr_e_stage_room_gain  # alt_E7's lit boxes
 			var rg2: int = BStreetStage.ring(s, int(e["id"]), reach)
+			# E12 hierarchy: YOU and the forks at full light, every other room a step down
+			var lead: bool = rg2 == BStreetStage.Ring.YOU or rg2 == BStreetStage.Ring.NEXT
+			e["energy"] = float(e["energy"]) * cfg.zr_e_stage_room_gain * (1.0 if lead else cfg.zr_e_stage_dim_k)
+			# E12 lit dioramas: a bright interior, the furniture as silhouettes against it
+			var ov: Dictionary = over.duplicate()
+			var kc: Color = CityStreetRooms.kit_color(String(e["kind"]), bool(e["elite"]))
+			var pc: Color = kc * cfg.zr_e_stage_in_prop_k
+			ov["prop"] = [pc.r, pc.g, pc.b]
+			e["in_over"] = ov
 			var ring_c: Color = e["ring"]
-			if rg2 != BStreetStage.Ring.AHEAD and rg2 != BStreetStage.Ring.CUT and ring_c.a > 0.0:
-				var bx: Dictionary = e["box"]
-				var c3: Vector3 = bx["centre"]
-				var h3: Vector3 = bx["half"]
-				halos.append({"rect": Rect2(c3.x - h3.x, float(bx["base"]), h3.x * 2.0, float(bx["top"]) - float(bx["base"])),
-					"z": c3.z + h3.z, "col": Color(ring_c, 1.0)})
+			var bx: Dictionary = e["box"]
+			var c3: Vector3 = bx["centre"]
+			var h3: Vector3 = bx["half"]
+			var face := Rect2(c3.x - h3.x, float(bx["base"]), h3.x * 2.0, float(bx["top"]) - float(bx["base"]))
+			if lead and ring_c.a > 0.0:
+				halos.append({"rect": face, "z": c3.z + h3.z, "col": Color(ring_c, 1.0)})
+			dress.append({"box": bx, "col": kc, "k": 1.0 if lead else cfg.zr_e_stage_dim_k, "id": int(e["id"])})
 		stage.rooms.show_street(list, [])
 		stage.set_halos(halos)
+		stage.set_dress(dress)
 		rooms3d.clear()
 		return
 	rooms3d.show_street(list, _links3d(s, reach))

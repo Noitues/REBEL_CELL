@@ -107,6 +107,8 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 					inn["led_k"] = _cfg.zr_e_in_led_k
 					inn["led_step"] = _cfg.zr_e_in_led_step
 					inn["strip_k"] = _cfg.zr_e_in_strip_k
+				if r.has("in_over"):
+					inn.merge(r["in_over"], true)  # netrun E12: the section stage's lit dioramas
 			room_cfg["interior"] = inn
 		elif r.has("prop"):
 			# art (the plate's lit interiors): the furniture lit, not near-black silhouettes

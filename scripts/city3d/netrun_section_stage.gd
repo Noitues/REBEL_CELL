@@ -39,6 +39,7 @@ var rooms: CityStreetRooms = null
 var _env: WorldEnvironment = null
 var _static: Node3D = null
 var _halo: MeshInstance3D = null
+var _dress: Node3D = null
 var _key: String = ""
 var _xf: Transform3D = Transform3D.IDENTITY
 ## The last layout (NetrunSectionLayout.lay) and whether the close view frames it.
@@ -490,6 +491,77 @@ func set_halos(items: Array) -> void:
 	gm.set_shader_parameter(&"gain", cfg.zr_e_stage_halo_gain)
 	_halo.material_override = gm
 	add_child(_halo)
+
+
+## The rooms' dress on the stage (alt_E7's dioramas): per room of `items` [{box, col: the kind's light, k: its share, id}]
+## a figure's silhouette standing in the room (seeded by the room id), the light pooled on its floor and the cone of its
+## ceiling lamp, in the room's light. Replaces the last.
+func set_dress(items: Array) -> void:
+	if _dress != null and is_instance_valid(_dress):
+		_dress.queue_free()
+	_dress = Node3D.new()
+	_dress.name = "RoomDress"
+	add_child(_dress)
+	var figs := _new_arr()
+	var pools := _new_arr()
+	var cones := _new_arr()
+	var uv: Array = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+	var zero: Array = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+	for it: Dictionary in items:
+		var b: Dictionary = it["box"]
+		var c: Vector3 = b["centre"]
+		var h: Vector3 = b["half"]
+		var y0: float = float(b["base"])
+		var y1: float = float(b["top"])
+		var hh: float = y1 - y0
+		var zf: float = c.z + h.z
+		var lc: Color = Color((it["col"] as Color) * float(it["k"]), 1.0)
+		var id: int = int(it["id"])
+		# the floor pool: the room's light on its floor (radial, from the middle)
+		var px0: float = c.x - h.x * 0.85
+		var px1: float = c.x + h.x * 0.85
+		var fy: float = y0 + Z_LINE
+		_quad(pools, [Vector3(px0, fy, zf - h.z * 1.9), Vector3(px1, fy, zf - h.z * 1.9), Vector3(px1, fy, zf - h.z * 0.1),
+			Vector3(px0, fy, zf - h.z * 0.1)], lc, uv, Vector2.ZERO)
+		# the ceiling lamp's cone (fades down from the ceiling)
+		var lx: float = c.x + h.x * lerpf(-0.35, 0.35, _h(id, 1, 71))
+		var zc: float = zf - h.z * 1.2
+		_quad(cones, [Vector3(lx - h.x * 0.18, y1, zc), Vector3(lx + h.x * 0.18, y1, zc), Vector3(lx + h.x * 0.55, y0, zc),
+			Vector3(lx - h.x * 0.55, y0, zc)], lc, uv, Vector2.ZERO)
+		# a figure: legs, body, head (a silhouette against the lit back wall)
+		var fx: float = c.x + h.x * lerpf(-0.45, 0.45, _h(id, 2, 72))
+		var fh: float = hh * cfg.zr_e_stage_figure_k
+		var zfig: float = zf - h.z * 0.9
+		var fc := Color(Palette.INK, 1.0)
+		var parts: Array[Rect2] = [Rect2(fx - fh * 0.07, y0, fh * 0.06, fh * 0.45), Rect2(fx + fh * 0.01, y0, fh * 0.06, fh * 0.45),
+			Rect2(fx - fh * 0.11, y0 + fh * 0.43, fh * 0.22, fh * 0.39), Rect2(fx - fh * 0.075, y0 + fh * 0.83, fh * 0.15, fh * 0.16)]
+		for r: Rect2 in parts:
+			_quad(figs, [Vector3(r.position.x, r.position.y, zfig), Vector3(r.end.x, r.position.y, zfig), Vector3(r.end.x, r.end.y, zfig),
+				Vector3(r.position.x, r.end.y, zfig)], fc, zero, Vector2.ZERO)
+	for part: Array in [["Figures", figs, null], ["Pools", pools, cfg.zr_e_stage_pool_gain], ["Cones", cones, cfg.zr_e_stage_cone_gain]]:
+		var arr: Array = part[1]
+		if (arr[0] as PackedVector3Array).is_empty():
+			continue
+		var a: Array = []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = arr[0]
+		a[Mesh.ARRAY_COLOR] = arr[1]
+		a[Mesh.ARRAY_TEX_UV] = arr[2]
+		var m := ArrayMesh.new()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		var mi := MeshInstance3D.new()
+		mi.name = String(part[0])
+		mi.mesh = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if part[2] == null:
+			mi.material_override = _flat_mat()
+		else:
+			var gm := ShaderMaterial.new()
+			gm.shader = GLOW_SHADER
+			gm.set_shader_parameter(&"gain", float(part[2]))
+			gm.set_shader_parameter(&"radial", String(part[0]) == "Pools")
+			mi.material_override = gm
+		_dress.add_child(mi)
 
 
 func _edge_col() -> Color:

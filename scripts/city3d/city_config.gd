@@ -2707,8 +2707,8 @@ func tier_for(city_quality: int) -> int:
 ## top-left corner. A pin that would overlap one placed before shrinks by zr_e_pin_shrink_k steps down to the minimum, then
 ## (ahead only) hides. The number tag (keys 1, 2 ...) of a next room: zr_e_num_px.x square, its digit zr_e_num_px.y px, in
 ## its opening's top-right corner zr_e_num_inset_px in. The type tags: on the close view only (zr_e_tags_close_only).
-@export var zr_e_pin_k: float = 0.42
-@export var zr_e_pin_px: Vector3 = Vector3(26.0, 42.0, 56.0)
+@export var zr_e_pin_k: float = 0.3
+@export var zr_e_pin_px: Vector3 = Vector3(18.0, 29.0, 39.0)
 @export var zr_e_pin_ahead_k: float = 0.8
 @export var zr_e_pin_inset_k: float = 0.55
 @export var zr_e_pin_shrink_k: float = 0.85
@@ -2731,7 +2731,7 @@ func tier_for(city_quality: int) -> int:
 ## The pins sit on the opening's lower front edge (zr_e_pin_inset_k in from its bottom-left corner) and never outgrow it:
 ## at most zr_e_pin_open_k of its height and width, at least zr_e_pin_floor_px. The number tags sit at its bottom-right.
 @export var zr_e_pin_open_k: float = 0.9
-@export var zr_e_pin_floor_px: float = 14.0
+@export var zr_e_pin_floor_px: float = 10.0
 ## The vault (alt_E3): a cyan ring round its pin, a cyan chip beside it (THE VAULT in the mono face at zr_e_vault_chip_px.y,
 ## padded zr_e_vault_chip_px.x, a zr_e_vault_chip_px.z px edge) and the beam in zr_beam_colors[zr_e_beam_col] (cyan).
 @export var zr_e_vault_chip_px: Vector3 = Vector3(6.0, 18.0, 2.0)
@@ -2990,7 +2990,7 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_edge_arrow_px: Vector2 = Vector2(38.0, 12.0)
 ## E6 room outlines (A-186 7): every room's projected opening in its state colour: line width (px), the ahead rooms' alpha,
 ## the cut-off rooms' X alpha.
-@export var zr_e_frame_w_px: float = 3.0
+@export var zr_e_frame_w_px: float = 1.5
 @export var zr_e_frame_ahead_a: float = 0.45
 @export var zr_e_frame_cut_a: float = 0.6
 ## E6: the hover card's room picture as a duotone in the room's kind colour: the tint's gain and the share of the still's own
@@ -3041,10 +3041,10 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_bld_h_m: Vector2 = Vector2(7.2, 8.6)
 @export var zr_e_stage_facade_cols: PackedColorArray = PackedColorArray([Color(0.3, 0.2, 0.34), Color(0.22, 0.2, 0.3),
 	Color(0.36, 0.24, 0.36), Color(0.2, 0.18, 0.26), Color(0.28, 0.23, 0.3)])
-@export var zr_e_stage_front_grade: Vector2 = Vector2(0.66, 0.6)
+@export var zr_e_stage_front_grade: Vector2 = Vector2(0.5, 0.7)
 @export var zr_e_stage_win_m: Vector4 = Vector4(0.75, 0.95, 1.4, 2.4)
-@export var zr_e_stage_win_lit: float = 0.32
-@export var zr_e_stage_win_lit_col: Color = Color(0.9, 0.78, 0.62)
+@export var zr_e_stage_win_lit: float = 0.18
+@export var zr_e_stage_win_lit_col: Color = Color(0.95, 0.68, 0.4)
 @export var zr_e_stage_win_dark_col: Color = Color(0.07, 0.07, 0.11)
 ## The skyline band behind the frontage: zr_e_stage_sky_back_m behind it, heights (min, max), graded zr_e_stage_sky_grade;
 ## the sky's colour.
@@ -3112,6 +3112,29 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_room_gain: float = 1.6
 @export var zr_e_stage_halo_m: float = 0.7
 @export var zr_e_stage_halo_gain: float = 0.5
+## E12 hierarchy: only YOU and the forks at full light (and their halos); every other room on the stage at zr_e_stage_dim_k.
+@export var zr_e_stage_dim_k: float = 0.3
+## E12 lit dioramas: the stage rooms' interior light (StreetRoomKit interior keys over the E9 dark ones): the back wall
+## (foot, top), the floor (window, back), the side walls (window, back), the ceiling, the base's tint toward the kind's
+## colour; the furniture's tone (the kind colour times it: silhouettes against the light).
+@export var zr_e_stage_in_back: Vector2 = Vector2(0.95, 0.5)
+@export var zr_e_stage_in_floor: Vector2 = Vector2(0.8, 0.42)
+@export var zr_e_stage_in_side: Vector2 = Vector2(0.32, 0.55)
+@export var zr_e_stage_in_ceil: float = 0.12
+@export var zr_e_stage_in_tint_k: float = 0.55
+@export var zr_e_stage_in_prop_k: float = 0.08
+## E12 room dress on the stage: a figure's height (share of the room), the floor light pool's and the ceiling lamp's
+## glow gains.
+@export var zr_e_stage_figure_k: float = 0.5
+@export var zr_e_stage_pool_gain: float = 0.6
+@export var zr_e_stage_cone_gain: float = 0.35
+## E12 route on the stage: link widths px (walked, next, hovered, ahead), the walked line's light (lamp off), the floor
+## line's lift over a room's floor (m).
+@export var zr_e_stage_link_px: Vector4 = Vector4(2.5, 5.5, 6.5, 2.0)
+@export var zr_e_stage_walked_k: float = 0.55
+@export var zr_e_stage_floor_lift_m: float = 0.12
+## E12 value: the section painter's colours graded (x brightness, y saturation; alt_E7 is darker and deeper than E6).
+@export var zr_e_stage_sec_grade: Vector2 = Vector2(0.6, 1.2)
 
 ## A-186 facade rules (D:/rc_tmp/critic/world/FACADE_RULES.md; FacadeRules, shaders/city/facade_rules.gdshaderinc): the
 ## buildings' windows on a real structure (storeys, corner piers, equal bays, storefronts) and lit by occupancy units

@@ -86,7 +86,7 @@ func _lay_pen() -> void:
 	_pen.begin()
 	if bool(data.get("e", false)):
 		var cfg: CityConfig = CityView3D.CONFIG
-		if cfg.zr_e_pen_links:
+		if cfg.zr_e_pen_links and not bool(data.get("stage", false)):
 			for e: Dictionary in data.get("links", []):
 				var pts: PackedVector2Array = e.get("pts", PackedVector2Array())
 				if pts.size() < 2:
@@ -232,6 +232,10 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 			var a: Vector2 = at[int(id)]
 			var b: Vector2 = at[int(l)]
 			var path: PackedVector2Array = ground_path(cfg, a, b) if en and cfg.zr_e_link_ground else curve(cfg, a, b)
+			var via: Dictionary = eo.get("paths", {})
+			if via.has("%d-%d" % [int(id), int(l)]):
+				# E12 (the section stage): along the floors and the stair shaft between the two rooms
+				path = stage_path(a, via["%d-%d" % [int(id), int(l)]], b)
 			var pts: PackedVector2Array = _trimmed(path, fp_of[int(id)], fp_of[int(l)])
 			if en:
 				pts = in_frame(pts, bounds, eo.get("keep_out", []), cfg.zr_e_link_stub_px)  # E8: no lines across the foreground
@@ -246,6 +250,7 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 	var out: Dictionary = {"rooms": rooms, "links": links, "tags": reserved.get("tags", [])}
 	if en:
 		out["e"] = true
+		out["stage"] = bool(eo.get("stage", false))
 		out["nums"] = reserved.get("nums", [])
 		out["cut_quads"] = cut_quads
 		var edge_rects: Dictionary = {}
@@ -330,6 +335,23 @@ static func in_frame(pts: PackedVector2Array, bounds: Rect2, keep_out: Array, st
 static func ground_path(cfg: CityConfig, a: Vector2, b: Vector2) -> PackedVector2Array:
 	var y: float = maxf(a.y, b.y) + cfg.zr_e_link_drop_px
 	var corners: Array[Vector2] = [a, Vector2(a.x, y), Vector2(b.x, y), b]
+	var out := PackedVector2Array([a])
+	for i in range(1, corners.size()):
+		var p: Vector2 = corners[i - 1]
+		var q: Vector2 = corners[i]
+		var n: int = maxi(ceili(p.distance_to(q) / LINK_STEP), 1)
+		for k in range(1, n + 1):
+			out.append(p.lerp(q, float(k) / float(n)))
+	return out
+
+
+## Netrun E12: the link from pin `a` through the stage's waypoints `mids` (the floor at the stair shaft, the shaft, the next
+## floor) to pin `b`, sampled every LINK_STEP px. Pure.
+static func stage_path(a: Vector2, mids: PackedVector2Array, b: Vector2) -> PackedVector2Array:
+	var corners := PackedVector2Array([a])
+	for m in mids:
+		corners.append(m)
+	corners.append(b)
 	var out := PackedVector2Array([a])
 	for i in range(1, corners.size()):
 		var p: Vector2 = corners[i - 1]
@@ -822,6 +844,21 @@ func _draw() -> void:
 			continue
 		var w: float = _stroke_w(cfg, st)
 		var col: Color = NetrunStreetInk.color_of(st)
+		if en and bool(data.get("stage", false)):
+			# E12: the route as part of the place: next / hovered heavy, the walked line thin and dim (lamp off), ahead dashed
+			var sw: Vector4 = cfg.zr_e_stage_link_px
+			var lw: float = sw.x if st == NetrunStreetInk.STATE_WALKED else (sw.y if st == NetrunStreetInk.STATE_NEXT else
+				(sw.z if st == NetrunStreetInk.STATE_HOVERED else sw.w))
+			var lc: Color = col
+			if st == NetrunStreetInk.STATE_WALKED:
+				lc = Color(col * cfg.zr_e_stage_walked_k, 1.0)
+			if NetrunStreetInk.is_dashed(st):
+				_dashed(pts, shadow, lw + cfg.zr_b4_shadow_px, cfg.zr_b4_dash_px)
+				_dashed(pts, lc, lw, cfg.zr_b4_dash_px)
+			else:
+				draw_polyline(pts, shadow, lw + cfg.zr_b4_shadow_px, true)
+				draw_polyline(pts, lc, lw, true)
+			continue
 		if en and cfg.zr_e_pen_links:
 			continue  # A-186 (4): the wax pen draws it (_lay_pen)
 		if en:

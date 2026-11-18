@@ -79,7 +79,12 @@ static func paint_stairs(p_cfg: CityConfig, p_face_z: float, stairs: Array) -> A
 # ---------------------------------------------------------------- primitives
 
 func col(nm: String) -> Color:
-	return cfg.zr_e_stage_sec_cols.get(nm, Palette.NIGHT_BLOCK)
+	# E12 value: graded darker and deeper (zr_e_stage_sec_grade: brightness, saturation)
+	var c: Color = cfg.zr_e_stage_sec_cols.get(nm, Palette.NIGHT_BLOCK)
+	var k: Vector2 = cfg.zr_e_stage_sec_grade
+	var g: float = (c.r + c.g + c.b) / 3.0
+	return Color(clampf((g + (c.r - g) * k.y) * k.x, 0.0, 1.0), clampf((g + (c.g - g) * k.y) * k.x, 0.0, 1.0),
+		clampf((g + (c.b - g) * k.y) * k.x, 0.0, 1.0))
 
 
 func _z(layer: int) -> float:
@@ -378,7 +383,7 @@ func _cells(lay: Dictionary, plan: Dictionary, gx0: float, kx: float, kz: float,
 			for v: Rect2 in _voids:
 				if cell.has_point(v.get_center()):
 					open = true
-				if absf(v.get_center().x - xc) <= cw * 1.01:
+				if absf(v.get_center().x - xc) <= cw * 0.5:
 					near = true
 			if shut and near:
 				_built_wall(x0, x1, bd.x, bd.y)
