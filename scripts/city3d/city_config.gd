@@ -2963,7 +2963,8 @@ func tier_for(city_quality: int) -> int:
 	"duct_bank": Color(0.31, 0.31, 0.35), "basement": Color(0.21, 0.21, 0.25), "footing": Color(0.38, 0.38, 0.42),
 	"service_corridor": Color(0.23, 0.24, 0.3), "sewer": Color(0.34, 0.24, 0.19), "metro": Color(0.19, 0.2, 0.26),
 	"station": Color(0.25, 0.26, 0.32), "tunnel": Color(0.22, 0.21, 0.24), "rock": Color(0.27, 0.28, 0.34),
-	"storm": Color(0.16, 0.2, 0.22), "water_table": Color(0.12, 0.2, 0.26), "data_vault": Color(0.1, 0.12, 0.18)}
+	"storm": Color(0.16, 0.2, 0.22), "water_table": Color(0.12, 0.2, 0.26), "data_vault": Color(0.1, 0.12, 0.18),
+	"clay": Color(0.28, 0.21, 0.15)}
 @export var zr_e_ug_edge_bu: float = 0.05
 ## E11d: the section face stands at the cut (zr_e_ug_face_bu behind the plane), the reachable rooms' voids holes in it;
 ## off: on the ground block's back (the street behind the cut lids it from an eye over grade).
@@ -2996,6 +2997,57 @@ func tier_for(city_quality: int) -> int:
 ## colour kept.
 @export var zr_e_pic_tint_gain: float = 1.35
 @export var zr_e_pic_tint_keep: float = 0.15
+
+## Netrun E12 (section stage, coordinator 2026-11-18): the street view drawn on a purpose-built stage (NetrunSectionStage, its
+## own SubViewport and world) instead of the live city cut into a section; the live city stays as it is for every other
+## view. Off: the E11 path on the live city. Sizes in stage metres (m).
+@export var zr_e_stage_on: bool = true
+## The grid: a column per run level zr_e_stage_col_m apart; a room zr_e_stage_room_m (w, h, d); storey rows above grade from
+## zr_e_stage_ground_m over grade zr_e_stage_up_pitch_m apart (zr_e_grid_up_rows of them); band rows under grade with their
+## tops zr_e_stage_under_tops_m under grade; zr_e_stage_side_m of frontage and section past the first and last column.
+@export var zr_e_stage_col_m: float = 5.6
+@export var zr_e_stage_room_m: Vector3 = Vector3(4.4, 3.7, 3.2)
+@export var zr_e_stage_ground_m: float = 0.4
+@export var zr_e_stage_up_pitch_m: float = 4.5
+@export var zr_e_stage_under_tops_m: PackedFloat32Array = PackedFloat32Array([1.3, 6.4])
+@export var zr_e_stage_side_m: float = 1.2
+## The street between the frontage (z 0) and the section face at the kerb (z = zr_e_stage_street_m), the sidewalk's share of
+## it, and how deep the section runs under grade (its strata stretched to it; the frame's bottom).
+@export var zr_e_stage_street_m: float = 3.6
+@export var zr_e_stage_walk_k: float = 0.3
+@export var zr_e_stage_depth_m: float = 19.0
+## The camera (alt_E7, A-192): a long lens (vertical fov, degrees), its yaw and pitch (degrees); the overview fits the grid's
+## width with the grade zr_e_stage_grade_y_k down the frame; the close view is the same camera on the current column and its
+## forks, zr_e_stage_close_cols columns across, their middle zr_e_stage_close_y_k down the frame.
+@export var zr_e_stage_fov: float = 20.0
+@export var zr_e_stage_yaw: float = 10.0
+@export var zr_e_stage_pitch: float = -8.0
+@export var zr_e_stage_grade_y_k: float = 0.41
+@export var zr_e_stage_close_cols: float = 3.3
+@export var zr_e_stage_close_y_k: float = 0.56
+## The frontage: each column's building zr_e_stage_bld_h_m tall (min, max; seeded per column), its facade tone one of
+## zr_e_stage_facade_cols, graded zr_e_stage_front_grade (x brightness, y saturation; alt_E7: ~35 % darker, ~40 % less
+## saturated than E6); windows (x w, y h, z bay, w storey; m), the lit share, their lit and dark tones.
+@export var zr_e_stage_bld_h_m: Vector2 = Vector2(10.5, 14.0)
+@export var zr_e_stage_facade_cols: PackedColorArray = PackedColorArray([Color(0.3, 0.2, 0.34), Color(0.22, 0.2, 0.3),
+	Color(0.36, 0.24, 0.36), Color(0.2, 0.18, 0.26), Color(0.28, 0.23, 0.3)])
+@export var zr_e_stage_front_grade: Vector2 = Vector2(0.66, 0.6)
+@export var zr_e_stage_win_m: Vector4 = Vector4(1.1, 1.4, 1.8, 3.0)
+@export var zr_e_stage_win_lit: float = 0.32
+@export var zr_e_stage_win_lit_col: Color = Color(0.9, 0.78, 0.62)
+@export var zr_e_stage_win_dark_col: Color = Color(0.07, 0.07, 0.11)
+## The skyline band behind the frontage: zr_e_stage_sky_back_m behind it, heights (min, max), graded zr_e_stage_sky_grade;
+## the sky's colour.
+@export var zr_e_stage_sky_back_m: float = 34.0
+@export var zr_e_stage_sky_h_m: Vector2 = Vector2(16.0, 30.0)
+@export var zr_e_stage_sky_grade: Vector2 = Vector2(0.62, 0.58)
+@export var zr_e_stage_sky_col: Color = Color(0.05, 0.045, 0.08)
+## The wet street and the sidewalk, the kerb's lit line.
+@export var zr_e_stage_road_col: Color = Color(0.13, 0.13, 0.18)
+@export var zr_e_stage_walk_col: Color = Color(0.2, 0.2, 0.25)
+## The poché edge width round every open room above grade (m; the section's ground behind every stratum is zr_e_ug_cols
+## "clay", its edges zr_e_ug_edge_bu).
+@export var zr_e_stage_edge_m: float = 0.07
 
 ## A-186 facade rules (D:/rc_tmp/critic/world/FACADE_RULES.md; FacadeRules, shaders/city/facade_rules.gdshaderinc): the
 ## buildings' windows on a real structure (storeys, corner piers, equal bays, storefronts) and lit by occupancy units

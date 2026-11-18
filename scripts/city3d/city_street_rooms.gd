@@ -58,6 +58,13 @@ func setup(view: CityView3D) -> void:
 	_cfg = view.cfg
 
 
+## Art lane A (netrun E12): binds config `cfg` only, for the section stage's own world (NetrunSectionStage): no city view,
+## so no city materials carry a cut; the rooms, links and section draw as ever.
+func setup_stage(cfg: CityConfig) -> void:
+	_view = null
+	_cfg = cfg
+
+
 ## Shows `rooms` and `links` (replacing what was shown). A room: {id: int, box: Dictionary (BStreetRooms.room_box), kind:
 ## String (StreetRoomKit kind), elite: bool, col: Color (the kit's colour), energy: float, ring: Color (the ring round the
 ## box; alpha 0 = none), open: float (1 the wall cut, 0 the wall shown), sign: String ("" = none), sign_col: Color} and

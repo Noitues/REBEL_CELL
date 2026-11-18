@@ -93,6 +93,11 @@ var e_close: bool = false
 var _open: Dictionary = {}
 ## A-186 (6): each room's opening as projected (id -> PackedVector2Array: bottom-left, bottom-right, top-right, top-left).
 var _quads: Dictionary = {}
+## Art lane A (netrun E12): the section stage (NetrunSectionStage, its own world; CityConfig zr_e_stage_on) and its picture,
+## the last stage layout (NetrunSectionLayout.lay).
+var stage: NetrunSectionStage = null
+var _stage_tex: TextureRect = null
+var stage_lay: Dictionary = {}
 
 
 func _ready() -> void:
@@ -212,7 +217,7 @@ func city_built() -> bool:
 
 
 func _keep(n: Node) -> bool:
-	return n == _city or n == _tex or n == fronts_fx  # art lane B: the jack's fronts overlay stays
+	return n == _city or n == _tex or n == fronts_fx or n == stage or n == _stage_tex  # art lane B: the jack's fronts overlay stays
 
 
 func _rebuild() -> void:
@@ -304,7 +309,7 @@ func _place() -> void:
 						lvl[(nd as StreetNodeState).id] = li
 				var ugd: Dictionary = {}  # E11e: build's PG8a underground of this run (null: golden mode / off: the stub)
 				if cfg.zr_e_ug_real and gs.city != null:
-					var ug_obj: Underground = gs.city.underground_for(run)
+					var ug_obj: Underground = gs.city.underground_of(s.site_id, s)  # the raw run (street_run() drops its junctions)
 					if ug_obj != null:
 						ugd = ug_obj.to_dict()
 				fit = BStreetStage.fit_e_pose(cfg, run, vs, e_fit_safe(safe), place, ground, ids, cid, e_close, group, lvl, ugd)
@@ -374,6 +379,7 @@ func _place() -> void:
 			for n in s.layers[li]:
 				var node: StreetNodeState = n
 				_rects[node.id] = BStreetStage.schematic_rect(safe, li, node.row, _focus)
+	_place_stage(s)
 	if _web != null:
 		_web.visible = not zooming()
 		if motion != null:
@@ -423,6 +429,90 @@ static func picture_path(node_type: String, terr: StringName) -> String:
 ## Art lane A (B4): true when the B4 look drives the street (zr_b4_on on build's straight street run).
 func b4_on() -> bool:
 	return CityView3D.CONFIG.zr_b4_on and not run.is_empty()
+
+
+## Art lane A (netrun E12): true when the section stage draws the street (zr_e_stage_on on the E street, the city's zoom
+## landed, a renderer).
+func stage_on() -> bool:
+	return CityView3D.CONFIG.zr_e_stage_on and e_on() and not zooming() and CityView3D.can_render()
+
+
+## Art lane A (netrun E12): lays the street on the section stage (NetrunSectionLayout on the run's levels, the current room
+## and its forks first; the reachable rooms cut open; build's PG8a underground of the run, else the stub) and frames it
+## (overview or close); the rooms' rects, openings and quads come from the stage camera. Off: the stage's picture hides and
+## the city's shows.
+func _place_stage(s: StreetState) -> void:
+	if not stage_on():
+		if _stage_tex != null:
+			_stage_tex.visible = false
+		return
+	var cfg: CityConfig = CityView3D.CONFIG
+	if stage == null or not is_instance_valid(stage):
+		stage = NetrunSectionStage.new()
+		stage.name = "SectionStage"
+		add_child(stage)
+		stage.setup(cfg)
+		_stage_tex = TextureRect.new()
+		_stage_tex.name = "SectionStagePicture"
+		_stage_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_stage_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_stage_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_stage_tex.stretch_mode = TextureRect.STRETCH_SCALE
+		_stage_tex.texture = stage.get_texture()
+		add_child(_stage_tex)
+	move_child(_stage_tex, 1)
+	var vs: Vector2 = _view_size()
+	var want := Vector2i(vs.round())
+	if stage.size != want:
+		stage.size = want
+	var recs: Dictionary = {}
+	for nd in s.nodes():
+		recs[nd.id] = gs.room_lot(nd.id)
+	var cid: int = BStreetStage.zoom_room(s)
+	var forks: Array = []
+	for nid in next_ids():
+		forks.append(nid)
+	stage_lay = NetrunSectionLayout.lay(cfg, s, recs, cid, forks)
+	var plan: Dictionary = {}
+	if cfg.zr_e_ug_real and gs.city != null:
+		var ug_obj: Underground = gs.city.underground_of(s.site_id, s)  # the raw run (street_run() drops its junctions)
+		if ug_obj != null:
+			plan = ug_obj.to_dict()
+	var key: String = String(run.get("run_id", ""))
+	if plan.is_empty():
+		var len_m: float = float(stage_lay["x1"]) - float(stage_lay["x0"])
+		plan = NetrunUnderStub.slots_along(cfg, {"length_m": len_m * cfg.zr_e_ug_lot_m / maxf(cfg.zr_e_stage_col_m, 0.001),
+			"seed": key.hash(), "key": key})
+	stage.build(stage_lay, BStreetStage.e_cut_set(s), plan, key.hash())
+	var focus: Array = [cid]
+	focus.append_array(forks)
+	stage.frame(e_close, focus)
+	if hud != null:
+		hud.set_mini_rtl(false)  # the stage runs L1 at the left
+	var k := Vector2(vs.x / maxf(float(stage.size.x), 1.0), vs.y / maxf(float(stage.size.y), 1.0))
+	var px := func(w: Vector3) -> Vector2:
+		var p: Vector2 = stage.project(w)
+		return p if p == Vector2.INF else p * k
+	_rects.clear()
+	_feet.clear()
+	_open.clear()
+	_quads.clear()
+	var boxes: Dictionary = stage_lay["boxes"]
+	for id in boxes.keys():
+		var q: PackedVector2Array = e_quad({"box": boxes[id]}, px)
+		if q.size() != 4:
+			continue
+		var r: Rect2 = quad_rect(q)
+		if not r.has_area():
+			continue
+		_rects[id] = r
+		_open[id] = r
+		_quads[id] = q
+		_feet[id] = q
+	_street_px = PackedVector2Array()
+	if _tex != null:
+		_tex.visible = false
+	_stage_tex.visible = true
 
 
 ## Art lane A (netrun E, A-184): true when the E street drives the view (zr_e_on on build's straight street run).
@@ -763,6 +853,14 @@ func _sync_rooms3d() -> void:
 					e["light"] = float(e["light"]) * cfg.zr_b4_slot_light_k
 					e["pool"] = float(e["pool"]) * cfg.zr_b4_slot_spill_k
 		list.append(e)
+	if stage_on() and stage != null:
+		# Netrun E12: the rooms on the section stage's grid (the live city keeps no cut)
+		for e: Dictionary in list:
+			e["box"] = (stage_lay.get("boxes", {}) as Dictionary).get(int(e["id"]), e["box"])
+			e["cut"] = false
+		stage.rooms.show_street(list, [])
+		rooms3d.clear()
+		return
 	rooms3d.show_street(list, _links3d(s, reach))
 	# Netrun E10: the section cut through every reachable room's building (BStreetStage.e_cut_set / e_cut_plane)
 	var pl: Dictionary = {}
