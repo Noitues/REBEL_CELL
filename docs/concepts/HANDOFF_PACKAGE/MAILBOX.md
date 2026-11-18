@@ -2212,3 +2212,19 @@ lower half of the screen, behind the menus. Concept B6, then the B5/B6 port.
 The HQ wiring (A-193) takes its effect from the round 32 MAINFRAME sign: thin neon tubes (dark core, bright glowing
 outline), PCB traces with right-angle and 45° bends, stub branches, and hollow round terminal pads. Animated bits flow
 along the traces in both directions, out from the core and back in, so the wiring reads as live. Concept B7.
+
+### A-195 · 2026-11-18 · User: netrun E7 port notes · LOG
+For when the in-game netrun reaches E7:
+1. **No room labels.** Rooms need no name tags or flags at all. The hover card and the street map carry the names.
+2. **An underground planner.** The current underground placement is too scattered. It needs a real planner, pure and
+   deterministic, that lays the ground out in bands and continuous runs:
+   - basements and footings under their buildings;
+   - utility galleries and duct banks under the sidewalks;
+   - the sewer main following the street;
+   - the metro along its line, with a platform at a station;
+   - deep rock.
+   Reachable rooms are placed into that structure, not scattered through it. It belongs with the procgen underground
+   stage (PROCGEN_REDESIGN).
+3. **A polish pass per element, later.** Every underground element, and in general every procedurally generated
+   element, needs its own focused polish pass so it reads at a distance. This can wait until the planner and the E7
+   port land.
