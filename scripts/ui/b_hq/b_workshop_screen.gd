@@ -23,7 +23,6 @@ const TAB_TALENTS := "talents"
 const TABS: Array[String] = [TAB_RECRUIT, TAB_WEAPONS, TAB_TALENTS]
 ## The frame at 1280 x 720 (the plates at 1920 x 1080 scaled by 2/3).
 const REF := Vector2(1280, 720)
-const TAPE := Rect2(12, 10, 390, 48)
 const HEAD_X := 424.0
 const DOOR_W := 136.0
 const DOOR_H := 44.0
@@ -48,6 +47,8 @@ var note_refused: bool = false
 ## move id -> Button (the buttons whose press sends that move now; tests and the flow find a control by its move).
 var buttons: Dictionary = {}
 ## The page (under the frame) the screen builds into.
+## HUD1: the REF frame every page element sits in (scaled to fit under the HUD bar).
+var _frame: Control = null
 var page: Control = null
 
 
@@ -84,6 +85,20 @@ func _ready() -> void:
 		refresh()
 
 
+## HUD1: scales the REF frame to the room this screen has (never up), centred.
+func _fit_frame() -> void:
+	if _frame == null or size.x <= 0.0 or size.y <= 0.0:
+		return
+	var k: float = minf(1.0, minf(size.x / REF.x, size.y / REF.y))
+	_frame.scale = Vector2.ONE * k
+	_frame.position = (size - REF * k) * 0.5
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED:
+		_fit_frame()
+
+
 func _unhandled_key_input(e: InputEvent) -> void:
 	var k := e as InputEventKey
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_ESCAPE:
@@ -102,12 +117,18 @@ func refresh() -> void:
 	scrim.sync()
 	scrim.mouse_filter = Control.MOUSE_FILTER_STOP  # the map behind takes no clicks
 	add_child(scrim)
+	# HUD1: the 1280 x 720 frame is scaled to fit under the HUD bar (the host gives this screen the room below it)
+	_frame = Control.new()
+	_frame.name = "Frame"
+	_frame.size = REF
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_frame)
+	_fit_frame()
 	page = Control.new()
 	page.name = "Page"
 	page.set_anchors_preset(Control.PRESET_FULL_RECT)
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(page)
-	_build_tape()
+	_frame.add_child(page)
 	_build_head()
 	_build_doors()
 	_build_page(page)
@@ -116,7 +137,7 @@ func refresh() -> void:
 		var n := PencilNote.new(note, Palette.PENCIL_THREAT if note_refused else Palette.PENCIL_PLAN, NOTE_TILT)
 		n.name = "Note"
 		n.position = Vector2(DOOR_W + 24.0, REF.y - NOTE_H - 8.0)
-		add_child(n)
+		_frame.add_child(n)
 
 
 ## Each screen builds its page here (positions in the 1280 x 720 frame).
@@ -138,24 +159,18 @@ func _door() -> String:
 	return "crew"
 
 
-func _build_tape() -> void:
-	var tape: Panel = BHqTape.make(gs.c)
-	tape.position = TAPE.position
-	add_child(tape)
-
-
 func _build_head() -> void:
 	var crumb := BHqLook.text(tr("HQ  /  WORKSHOP"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.CELL_ACID)
 	crumb.position = Vector2(HEAD_X, 12)
-	add_child(crumb)
+	_frame.add_child(crumb)
 	var t := BHqLook.text(_title(), Palette.display(), UiTheme.font_px(UiTheme.DISPLAY), Palette.TEXT_HI)
 	t.name = "Title"
 	t.position = Vector2(HEAD_X, 26)
-	add_child(t)
+	_frame.add_child(t)
 	var sub := BHqLook.text(_subtitle(), Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
 	sub.name = "Subtitle"
 	sub.position = Vector2(HEAD_X + t.get_minimum_size().x + 18.0, 42)
-	add_child(sub)
+	_frame.add_child(sub)
 	var x: float = REF.x - 16.0 - ESC_W - 16.0 - TABS.size() * (TAB_W + 6.0)
 	for id in TABS:
 		var b := Button.new()
@@ -172,7 +187,7 @@ func _build_head() -> void:
 		b.add_theme_color_override("font_hover_color", Palette.INK if on else Palette.TEXT_HI)
 		var tid: String = id
 		b.pressed.connect(func() -> void: tab_requested.emit(tid))
-		add_child(b)
+		_frame.add_child(b)
 		x += TAB_W + 6.0
 	var esc := Button.new()
 	esc.name = "Esc"
@@ -183,7 +198,7 @@ func _build_head() -> void:
 	esc.add_theme_color_override("font_color", BHqLook.cyan())
 	esc.pressed.connect(func() -> void: closed.emit())
 	buttons["close"] = esc
-	add_child(esc)
+	_frame.add_child(esc)
 
 
 static func _tab_word(id: String) -> String:
@@ -220,7 +235,7 @@ func _build_doors() -> void:
 			"crew": b.pressed.connect(func() -> void: tab_requested.emit(TAB_RECRUIT))
 			"market": b.pressed.connect(func() -> void: tab_requested.emit(TAB_WEAPONS))
 			_: b.pressed.connect(func() -> void: defense_requested.emit())
-		add_child(b)
+		_frame.add_child(b)
 		y += DOOR_H + DOOR_GAP
 
 

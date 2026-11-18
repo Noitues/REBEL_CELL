@@ -13,7 +13,7 @@ extends Control
 ## its rim at the next sector; INVENTORY, DEPOT and VAULT are independent buys (no build order, each checked against the
 ## credits now, price form "Need N Credits") and the city services sit under them, all as tiles (HQ3); the WORKSHOP
 ## partition holds the device tiles and the weapon order; CREW lists the crew files (the picked file shows its actions)
-## under the RECRUIT / STASH / TALENTS door tiles. The standard run HUD (BHqTape) stays on top.
+## under the RECRUIT / STASH / TALENTS door tiles. The standard HUD bar (BGame's) stays on top.
 ## Contract: docs/handoff/STATE_screens_s8b.md.
 
 ## A move for the session (BCampaignSession.move), e.g. "ws:repair", "recruit:CLASS", "talent:1@0".
@@ -173,7 +173,6 @@ func _build_head(v: VBoxContainer) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", UiTheme.GUTTER)
 	v.add_child(h)
-	h.add_child(BHqTape.make(c))
 	var t := VBoxContainer.new()
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(t)

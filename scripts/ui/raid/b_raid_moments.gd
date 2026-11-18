@@ -74,7 +74,7 @@ func build() -> void:
 		remove_child(ch)
 	buttons.clear()
 	var board: Rect2 = data.get("board", Rect2(Vector2.ZERO, size))
-	var tape_end: float = _build_tape(board)
+	var tape_end: float = _build_core_chip(board)
 	var banner: Control = _build_banner(board, tape_end)
 	var below: float = banner.position.y + banner.size.y + UiTheme.SP_S if banner != null else board.position.y + UiTheme.SP_M
 	_build_verdicts(board, below)
@@ -101,55 +101,21 @@ static func chip_state(b: Dictionary, id: String, held: bool) -> String:
 	return "next"
 
 
-# ---------------------------------------------------------------- the HQ tape, Heat, credits
+# ---------------------------------------------------------------- the CORE chip
 
-func _build_tape(board: Rect2) -> float:
-	var hq: int = int(data.get("hq", 0))
-	var most: int = maxi(1, int(data.get("hq_max", 1)))
-	var minus: int = int(data.get("hq_minus", 0))
-	var tape := Control.new()
-	tape.name = "HqTape"
-	tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tape.position = board.position + Vector2(UiTheme.SP_S, UiTheme.SP_S)
-	tape.size = Vector2(TAPE_W, TAPE_H)
-	tape.tooltip_text = tr("HQ integrity %d / %d") % [hq, most]
-	var font: Font = Palette.display()
-	var px: int = UiTheme.font_px(UiTheme.LABEL)
-	tape.draw.connect(func() -> void:
-		var r := Rect2(Vector2.ZERO, tape.size)
-		tape.draw_style_box(BRewardLook.box(Palette.PAPER, Palette.INK, EDGE_PX, 4), r)
-		var heart := Vector2(TAPE_H * 0.5, TAPE_H * 0.5)
-		tape.draw_circle(heart + Vector2(-3, -2), 5.0, END_HQ)
-		tape.draw_circle(heart + Vector2(3, -2), 5.0, END_HQ)
-		tape.draw_colored_polygon(PackedVector2Array([heart + Vector2(-8, 0), heart + Vector2(8, 0), heart + Vector2(0, 9)]), END_HQ)
-		var num: String = "%d/%d" % [hq, most]
-		var nw: float = font.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-		var x0: float = TAPE_H
-		var x1: float = tape.size.x - nw - UiTheme.SP_S - 4.0
-		var seg: float = (x1 - x0) / float(most)
-		for i in most:
-			var sr := Rect2(x0 + i * seg + 1.0, 6.0, maxf(1.0, seg - 2.0), tape.size.y - 12.0)
-			var lit: bool = i < hq
-			tape.draw_rect(sr, Palette.GAIN_INK if lit else Color(Palette.INK, 0.25))
-			if lit and i >= hq - minus:
-				tape.draw_line(sr.position + Vector2(0, sr.size.y), sr.position + Vector2(sr.size.x, 0), Palette.HARM, 2.0)
-		tape.draw_string(font, Vector2(x1 + UiTheme.SP_XS, tape.size.y * 0.5 + px * 0.36), num, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.INK))
-	add_child(tape)
-	var y: float = tape.position.y + TAPE_H + UiTheme.SP_XS
-	var heat: Control = _stat_chip(tr("HEAT"), str(int(data.get("heat", 0))), data.get("heat_col", Palette.HEAT_FLAGGED), tr("Heat: the corp raids your sites as it climbs."))
-	heat.name = "HeatChip"
-	heat.position = Vector2(tape.position.x, y)
-	add_child(heat)
-	# SC5c: credits show once on the raid screen (the shelf's "N cr left" while planning, the strip after); the planning
-	# screen hides the strip, so this raid's CORE pool takes the chip's place. SC5f: both are styled chips (word + value), the
-	# HQ bar's family, not monospace debug text.
+## HUD1: the HQ tape and the Heat chip are the HUD bar's (HQ, credits, Heat once, on every screen). What stays is this
+## raid's own CORE pool (its glyph is the strip's, not the heart of HQ integrity): while planning (the strip is hidden) a CORE
+## chip sits at the board's top left, right under the bar's Heat. Returns the x where the banner may start.
+func _build_core_chip(board: Rect2) -> float:
+	var x: float = board.position.x + UiTheme.SP_S
 	if String(data.get("step", "")) == BRaidView.STEP_PLAN and data.has("core"):
 		var core: Control = _stat_chip(tr("CORE"), "%d / %d" % [int(data["core"]), int(data.get("core_max", 0))], HELD,
 			tr("CORE %d / %d: this raid's pool, not HQ integrity") % [int(data["core"]), int(data.get("core_max", 0))])
 		core.name = "CoreChip"
-		core.position = Vector2(heat.position.x + heat.size.x + UiTheme.SP_S, y)
+		core.position = Vector2(x, board.position.y + UiTheme.SP_S)
 		add_child(core)
-	return tape.position.x + TAPE_W
+		x += core.size.x
+	return x
 
 
 # ---------------------------------------------------------------- the stop banner

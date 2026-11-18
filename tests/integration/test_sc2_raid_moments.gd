@@ -242,7 +242,10 @@ func test_g_review_panels_are_compact() -> void:
 		assert_not_null(row.find_child("Move_evac_%d" % o.id, true, false), "EVACUATE sits on the operative's row")
 	var panel: Control = _node("StepPanel") as Control
 	assert_lte(panel.size.y, v._side_rect().size.y + 0.5, "the panel never exceeds its column")
-	assert_eq(game.get("_status").self_modulate.a, 0.0, "the host's status line is not drawn over the raid's bar")
+	# HUD1: the host's HUD bar is the raid screen's one bar (HQ, credits, Heat once): the raid view draws no tape or chip of its own
+	assert_true(game.hud.visible, "the HUD bar shows over the raid")
+	assert_null(_node("HqTape"), "the raid has no HQ tape of its own")
+	assert_null(_node("HeatChip"), "the raid has no Heat chip of its own")
 
 
 ## SC2b (A-159 item 3): the after-action report is a page that slides in after the map moment, its time from the motion

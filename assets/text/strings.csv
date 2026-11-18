@@ -5,6 +5,7 @@ keys,en
     none today,    none today
 "  %s (%s) Rank %d, HP %d/%d, deck %d, daemons %d","  %s (%s) Rank %d, HP %d/%d, deck %d, daemons %d"
   SPD %d,  SPD %d
+ %d more are unbanked until the run ends., %d more are unbanked until the run ends.
  %s Heat, %s Heat
  (local: REBEL_CELL is built from your profile), (local: REBEL_CELL is built from your profile)
  (run in progress), (run in progress)
@@ -27,7 +28,6 @@ keys,en
 %d Bug card(s) in every fight (INFECTED).,%d Bug card(s) in every fight (INFECTED).
 %d CARDS,%d CARDS
 %d CARDS UPGRADED,%d CARDS UPGRADED
-%d CR,%d CR
 %d CREDITS,%d CREDITS
 %d CREW ALIVE,%d CREW ALIVE
 %d CYCLES,%d CYCLES
@@ -207,6 +207,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s: SKIP,%s: SKIP
 %s: integrity (HP) %s → %s in the raid. %s,%s: integrity (HP) %s → %s in the raid. %s
 %s: no change,%s: no change
+%s: run health %d / %d,%s: run health %d / %d
 %s: same result as HOLD,%s: same result as HOLD
 %s: select a card to %s. %s: details.,%s: select a card to %s. %s: details.
 %s: select the slot to %s. %s: details.,%s: select the slot to %s. %s: details.
@@ -1379,7 +1380,6 @@ CORP SPIN,CORP SPIN
 CORPORATE,CORPORATE
 CORRUPTED,CORRUPTED
 COST %d > %d,COST %d > %d
-CR,CR
 CREDITS,CREDITS
 CREDITS %d,CREDITS %d
 CREDITS KEPT,CREDITS KEPT
@@ -1646,10 +1646,12 @@ Corporations,Corporations
 Costs %d Schematics (you have %d): Heat changes by %d.,Costs %d Schematics (you have %d): Heat changes by %d.
 Costs: %s.,Costs: %s.
 Credits and raid assets are safe.,Credits and raid assets are safe.
+Credits banked: %d.,Credits banked: %d.
 Crew,Crew
 Crew files,Crew files
 Crew:,Crew:
 Crew: %d (Stationed: %d),Crew: %d (Stationed: %d)
+Crew: operatives alive (captured ones count) of the crew places.,Crew: operatives alive (captured ones count) of the crew places.
 Cycle Price,Cycle Price
 Cycle target,Cycle target
 Cycles,Cycles
@@ -2129,8 +2131,6 @@ HEALTH FULL,HEALTH FULL
 HEAT,HEAT
 "HEAT  %s   (operative death, tier %d)","HEAT  %s   (operative death, tier %d)"
 HEAT %d,HEAT %d
-HEAT %d  >  %s,HEAT %d  >  %s
-HEAT %d / %d   HQ %d / %d   CREDITS %d,HEAT %d / %d   HQ %d / %d   CREDITS %d
 HEAT %d > %d,HEAT %d > %d
 HEAT %d CROSSED,HEAT %d CROSSED
 HEAT %d · %s,HEAT %d · %s
@@ -2138,6 +2138,7 @@ HEAT %d · %s (%d+),HEAT %d · %s (%d+)
 HEAT %d → %s,HEAT %d → %s
 HEAT %s,HEAT %s
 HEAT %s -> %d,HEAT %s -> %d
+HEAT %s pending  -  %s,HEAT %s pending  -  %s
 HEAT & BANKING,HEAT & BANKING
 "HEAT (subject's exposure), at closure %d:","HEAT (subject's exposure), at closure %d:"
 HEAT +%d,HEAT +%d
@@ -2215,7 +2216,7 @@ HQ STEP,HQ STEP
 HQ STOP,HQ STOP
 HQ WORKSHOP,HQ WORKSHOP
 HQ crew only,HQ crew only
-HQ integrity %d / %d,HQ integrity %d / %d
+HQ integrity: at 0 the campaign is lost.,HQ integrity: at 0 the campaign is lost.
 HQ is at full integrity.,HQ is at full integrity.
 HQ safe,HQ safe
 "HQ took %d damage, the cell held on","HQ took %d damage, the cell held on"
@@ -2267,7 +2268,6 @@ Heat stops at its limit,Heat stops at its limit
 Heat the run added (campaign Heat is now %d).,Heat the run added (campaign Heat is now %d).
 "Heat the whole raid leaves with this response: the ghost, a clean defense and the response card, all together.","Heat the whole raid leaves with this response: the ghost, a clean defense and the response card, all together."
 Heat thresholds,Heat thresholds
-Heat: the corp raids your sites as it climbs.,Heat: the corp raids your sites as it climbs.
 HeatThresholdData.heat_10.event_text,The next netrun's Mainframe carries one item fewer.
 HeatThresholdData.heat_100.event_text,PURGE: the corporation sends the largest raid of the campaign.
 HeatThresholdData.heat_20.event_text,An extra elite patrols the next netrun.
@@ -3406,7 +3406,6 @@ ROUTER CLEARED,ROUTER CLEARED
 ROUTING  //,ROUTING  //
 RUN,RUN
 RUN ASSETS:,RUN ASSETS:
-RUN HEALTH,RUN HEALTH
 RUN HISTORY  //  last %d,RUN HISTORY  //  last %d
 RUN HP,RUN HP
 RUN PATH: %s > %s (TARGET). Back to ROUTE VIEW to pick the next node.,RUN PATH: %s > %s (TARGET). Back to ROUTE VIEW to pick the next node.
@@ -3595,7 +3594,7 @@ SEALED B,SEALED B
 SEARCH: %d FOUND,SEARCH: %d FOUND
 SECURITY OPERATIONS,SECURITY OPERATIONS
 SEED,SEED
-SEED %d   HEAT %d / %d   HQ %d / %d   CREDITS %d,SEED %d   HEAT %d / %d   HQ %d / %d   CREDITS %d
+SEED %d,SEED %d
 SELECTED,SELECTED
 SELL +%d,SELL +%d
 SEND IT,SEND IT
@@ -4811,6 +4810,7 @@ The raid is over.,The raid is over.
 "The raid was %s, but the INFECTED cards reached the CITY LOST line.","The raid was %s, but the INFECTED cards reached the CITY LOST line."
 "The rest of the work order: the forecast, what it would cost.","The rest of the work order: the forecast, what it would cost."
 The round cannot start.,The round cannot start.
+The runner on this netrun.,The runner on this netrun.
 The safety net is ready.,The safety net is ready.
 The save could not be read.,The save could not be read.
 The save could not be written (%s).,The save could not be written (%s).
@@ -4891,7 +4891,6 @@ Try the next city: the seed goes up by one.,Try the next city: the seed goes up 
 Turn a ring +1 / -1 extra,Turn a ring +1 / -1 extra
 Turn the tower %d,Turn the tower %d
 Tutorial,Tutorial
-UNBANKED,UNBANKED
 UNBANKED CR,UNBANKED CR
 UNCOMMON,UNCOMMON
 UNCOMMON · two pips,UNCOMMON · two pips
@@ -5244,7 +5243,6 @@ patrol,patrol
 pay %d Schematics (next %d),pay %d Schematics (next %d)
 peel 1 of %d,peel 1 of %d
 peel 1 program,peel 1 program
-pending,pending
 perfect aim,perfect aim
 pick 1 of %d,pick 1 of %d
 "pick ONE: a program,

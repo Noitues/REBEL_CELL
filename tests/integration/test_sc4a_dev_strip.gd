@@ -44,8 +44,9 @@ func test_dev_strip_defaults_from_the_config_and_f3_toggles_it() -> void:
 	assert_eq(_hidden_names().size(), 4, "SAVE, LOAD, RESTART FIGHT and LOG hide")
 	assert_true((game.find_child("Menu_MENU", true, false) as Control).visible, "MENU stays")
 	assert_false(status.text.contains("SEED"), "no SEED in the player view")
-	assert_string_contains(status.text, "HEAT")
-	assert_string_contains(status.text, "CREDITS")
+	# HUD1: the Heat / HQ / credits facts are the HUD bar's now; the label only carries the dev SEED words
+	assert_eq(status.text, "", "the status label is empty without the dev strip")
+	assert_true(game.hud.visible and game.hud.stats.items.size() >= 3, "the HUD bar carries HQ, credits and crew")
 	assert_true(status.is_inside_tree(), "the status label still anchors the credit flights")
 	assert_eq(game._reward_targets(), before, "the flights land at the same purse")
 	game._unhandled_key_input(f3)
