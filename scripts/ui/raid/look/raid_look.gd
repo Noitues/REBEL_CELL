@@ -229,6 +229,28 @@ const PATH := "res://content/config/raid_look.tres"
 @export var held_dim_alpha: float = 0.32
 ## RS1b pass 9 (judge raid_ig12): a placed device's token is this share of its cell across.
 @export var device_token_k: float = 0.78
+## RS1b pass 11: a device on a post's cell is drawn this many cell sizes toward the cell's front (clear of the beacon).
+@export var device_on_post_drop: float = 0.42
+## RS1b pass 11 (judge raid_ig14): placement cells as raised lit tiles: inset from their neighbours, lifted on side
+## faces (darkened, alpha), a light bevel on the upper edges, and a per-cell lighten / darken of the ink.
+@export var cell_raised: bool = true
+@export var cell_inset_k: float = 0.86
+@export var cell_depth_px: float = 10.0
+@export var cell_side_dark: float = 0.55
+@export var cell_side_alpha: float = 0.9
+@export var cell_bevel_alpha: float = 0.8
+@export var cell_vary: float = 0.12
+## RS1b pass 11 (judge raid_ig14: "one highlight per drag"): the drag card snaps lifted over the hovered cell (px), its
+## shadow on the cell; false = the pass 9 card on the pointer with the pass 10 silhouette.
+@export var ghost_card_snap: bool = true
+@export var ghost_snap_lift_px: float = 14.0
+@export var ghost_snap_shadow_alpha: float = 0.45
+## RS1b pass 11 (judge raid_ig14: "label the cone"): each post's class beacon carries "<CALLSIGN> POST" (px).
+@export var beacon_label_px: int = 18
+## ... its plate's foot this far over the beacon's foot (beacon art px: over the strip's ring and the HACKER ghost).
+@export var beacon_label_rise: float = 150.0
+## RS1b pass 11 (judge raid_ig14: "let the board breathe"): the corp card and the crew cards at this share of their size.
+@export var hud_card_k: float = 0.8
 ## RS1b pass 9 (judge raid_ig12, HQ stop): the cleared plaza under the HQ board's cells: on, its ink and alpha, how
 ## many cells it reaches past the cells' hull, its drop shadow alpha and its kerb line's alpha.
 ## RS1b pass 10 (judge raid_ig13): the dark ellipse under the board's cells in the plan step (its alpha at the middle,
@@ -238,7 +260,8 @@ const PATH := "res://content/config/raid_look.tres"
 @export var ring_darken_steps: int = 5
 @export var plaza_on: bool = true
 @export var plaza_ink: Color = Palette.NIGHT_SKY
-@export var plaza_alpha: float = 0.7
+## RS1b pass 11 (judge raid_ig14: "the dead dark band inside the ring"): 0.7 -> 0.3, the district shows through.
+@export var plaza_alpha: float = 0.3
 @export var plaza_grow: float = 0.35
 @export var plaza_shadow_alpha: float = 0.5
 @export var plaza_kerb_alpha: float = 0.5

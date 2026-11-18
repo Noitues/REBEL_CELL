@@ -104,7 +104,7 @@ func _draw() -> void:
 	var px: float = _cell_px()
 	var fs: int = UiTheme.font_px(UiTheme.CAPTION)
 	# RS1b pass 10 (judge raid_ig13: "darken the city under the stop ring so the cells pop")
-	if look_on and model.planning() and frame.is_empty() and look.ring_darken_alpha > 0.0:
+	if look_on and model.planning() and frame.is_empty() and look.ring_darken_alpha > 0.0 and not hq_stop():
 		_darken_under_board()
 	# Faint cell grid, the street cells a little stronger.
 	for cl in g.cells:
@@ -239,6 +239,24 @@ func _slot_diamond(c: int, px: float) -> void:
 ## `a` of their alpha.
 func _outlined_cell(poly: PackedVector2Array, centre: Vector2, ink: Color, a: float, tint: bool = true, state: String = CELL_VALID) -> void:
 	draw_colored_polygon(poly, Color(look.slot_decal_ink, look.slot_decal_alpha * a))
+	# RS1b pass 11 (judge raid_ig14: "a raised, lit tile, not flat translucent green"; at the HQ stop "readable
+	# individual cells with depth"): each cell is a tile inset from its neighbours (cell_inset_k), lifted cell_depth_px
+	# on dark side faces, its top a little lighter or darker per cell (cell_vary) with a light bevel on its upper edges
+	if look.cell_raised:
+		var vary: float = look.cell_vary * (fposmod(sin(centre.dot(Vector2(12.9898, 78.233))) * 43758.5453, 1.0) * 2.0 - 1.0)
+		ink = ink.lightened(vary) if vary > 0.0 else ink.darkened(-vary)
+		var top := PackedVector2Array()
+		var lift := Vector2(0.0, -look.cell_depth_px)
+		for q in poly:
+			top.append(centre + (q - centre) * look.cell_inset_k + lift)
+		for i in top.size():
+			var p0: Vector2 = top[i]
+			var p1: Vector2 = top[(i + 1) % top.size()]
+			if (p0.y + p1.y) * 0.5 > centre.y + lift.y:  # a lower edge: its side face drops to the ground
+				draw_colored_polygon(PackedVector2Array([p0, p1, p1 - lift, p0 - lift]),
+					Color(ink.darkened(look.cell_side_dark), minf(1.0, look.cell_side_alpha * a)))
+		poly = top
+		centre = centre + lift
 	# RS1b pass 9 (judge raid_ig12: "a stronger fill, top-face shading and three clear states"): the fill in the cell's
 	# ink, lighter at the top corner and darker at the bottom (a lit top face); hovered = brighter and a thicker rim;
 	# occupied = a darker, quieter fill under its piece
@@ -272,6 +290,12 @@ func _outlined_cell(poly: PackedVector2Array, centre: Vector2, ink: Color, a: fl
 		draw_polyline(ring, Color(ink, minf(1.0, look.slot_halo_alpha * halo_k) * a), rim_px + look.slot_halo_px, true)
 	draw_polyline(ring, Color(Palette.INK, a), rim_px + 2.0, true)
 	draw_polyline(ring, Color(face if state == CELL_HOVER else ink, a * (0.6 if state == CELL_TAKEN else 1.0)), rim_px, true)
+	if look.cell_raised and look.cell_bevel_alpha > 0.0:
+		for i in poly.size():
+			var p0: Vector2 = poly[i]
+			var p1: Vector2 = poly[(i + 1) % poly.size()]
+			if (p0.y + p1.y) * 0.5 < centre.y:  # the upper edges catch the light
+				draw_line(centre + (p0 - centre) * 0.9, centre + (p1 - centre) * 0.9, Color(Palette.WHITE_HOT, look.cell_bevel_alpha * a), 1.5, true)
 
 
 ## RS1b pass 9: the vertex colours of a top-lit face over `poly` (round `centre`): `col` lightened by `shade` at its
@@ -439,7 +463,10 @@ func _draw_pieces(font: Font, px: float, fs: int) -> void:
 				draw_rect(r, Palette.PAPER)
 				_text(font, c, BRaidLook.weapon_tag(gs.RK, String(pc["key"]), int(pc["st"])), fs, Palette.INK)
 			BRaidPlaceModel.DEVICE:
-				if look_on and _device_token(c, px, String(pc["key"])):
+				# RS1b pass 11 (judge raid_ig14 missed the barricade under Ursa's beacon): on a post's cell the token sits
+				# toward the cell's front corner, clear of the beacon's foot
+				var dc: Vector2 = c + (Vector2(0.0, px * look.device_on_post_drop) if post_at.values().has(at) else Vector2.ZERO)
+				if look_on and _device_token(dc, px, String(pc["key"])):
 					continue
 				draw_rect(Rect2(c - Vector2(px, px) * 0.25, Vector2(px, px) * 0.5), Palette.CRT_AMBER)
 				_text(font, c, String(pc["key"]).left(1), fs, Palette.INK)
@@ -488,7 +515,8 @@ func _draw_hover(font: Font, px: float, fs: int) -> void:
 				_ghost(px)
 			else:
 				_reach(model.reach_cells(model.act_of(held, hover)), BRaidLook.PLAN)
-			_brackets(hover, BRaidLook.PLAN, 3.0)
+			if not (look_on and look.ghost_card_snap and ghost_shown()):  # RS1b pass 11: the card is the highlight
+				_brackets(hover, BRaidLook.PLAN, 3.0)
 			if model.replaces_support(held, hover):
 				_pop_back(hover, px)
 		else:
@@ -539,18 +567,33 @@ func _ghost_card(c: Vector2, px: float) -> void:
 	# (held_at), `ghost_card_cursor_gap` px over it; the tether runs from the hovered cell to the card
 	# RS1b pass 10 (judge raid_ig13, B5: "the full card silhouette over the cell, with the REACH hatch"): a see-through
 	# silhouette of the card on the hovered cell (the hatch is drawn under it), the live card riding the pointer
-	var sil := Rect2(c - sz * 0.5, sz)
-	draw_rect(sil, Color(look.drop_ok_ink, look.ghost_silhouette_alpha))
-	draw_rect(sil, Color(look.drop_ok_ink, look.ghost_silhouette_alpha * 2.5), false, 2.0)
-	var sk: float = tag_k() * look.ghost_card_glyph_k
-	RaidCrewLook.draw_gear_tag(self, look, DefaceLook.shared(), c, gear_of(pc), look.ghost_silhouette_alpha * 2.0, sk)
-	var cur: Vector2 = held_at()
-	if cur == Vector2.INF:
-		cur = c - Vector2(0.0, px * look.ghost_lift_k + sz.y * 0.5)
-	var at: Vector2 = cur - Vector2(0.0, look.ghost_card_cursor_gap + sz.y * 0.5)
-	var r := Rect2(at - sz * 0.5, sz)
+	# RS1b pass 11 (judge raid_ig14: "one highlight per drag"): with ghost_card_snap the card is lifted right over the
+	# hovered cell (ghost_snap_lift_px) with its shadow on the cell, solid; no silhouette, tether, ring or brackets
+	var at: Vector2
 	var a: float = look.ghost_alpha
-	draw_line(c, Vector2(clampf(c.x, r.position.x, r.end.x), r.end.y), Color(look.drop_ok_ink, a), 2.0, true)
+	if look.ghost_card_snap:
+		a = 1.0
+		at = c - Vector2(0.0, look.ghost_snap_lift_px + sz.y * 0.5)
+		var sh := PackedVector2Array()
+		for j in 32:
+			var t: float = TAU * float(j) / 32.0
+			sh.append(c + Vector2(cos(t) * sz.x * 0.42, sin(t) * sz.y * 0.28))
+		draw_colored_polygon(sh, Color(Palette.SHADOW, look.ghost_snap_shadow_alpha))
+	else:
+		var sil := Rect2(c - sz * 0.5, sz)
+		draw_rect(sil, Color(look.drop_ok_ink, look.ghost_silhouette_alpha))
+		draw_rect(sil, Color(look.drop_ok_ink, look.ghost_silhouette_alpha * 2.5), false, 2.0)
+		var sk: float = tag_k() * look.ghost_card_glyph_k
+		RaidCrewLook.draw_gear_tag(self, look, DefaceLook.shared(), c, gear_of(pc), look.ghost_silhouette_alpha * 2.0, sk)
+		var cur: Vector2 = held_at()
+		if cur == Vector2.INF:
+			cur = c - Vector2(0.0, px * look.ghost_lift_k + sz.y * 0.5)
+		at = cur - Vector2(0.0, look.ghost_card_cursor_gap + sz.y * 0.5)
+	var r := Rect2(at - sz * 0.5, sz)
+	if look.ghost_card_snap:
+		draw_rect(Rect2(r.position + look.held_shadow, r.size), Color(Palette.SHADOW, 0.6))
+	else:
+		draw_line(c, Vector2(clampf(c.x, r.position.x, r.end.x), r.end.y), Color(look.drop_ok_ink, a), 2.0, true)
 	draw_rect(r.grow(2.0), Color(Palette.INK, a))
 	draw_rect(r, Color(Palette.NIGHT_SKY, 0.92 * a))
 	draw_rect(r, Color(look.drop_ok_ink, a), false, 2.0)
@@ -686,7 +729,7 @@ func _lay_pencil() -> void:
 		_pencil = PencilSet.under(self)
 	_pencil.begin()
 	if held != "" and hover >= 0 and hover < centers.size() and frame.is_empty() and model != null and model.planning() \
-			and model.why(held, hover).is_empty():
+			and model.why(held, hover).is_empty() and not (look.ghost_card_snap and ghost_shown()):
 		var b: Rect2 = PencilShapes.bounds(polys[hover])
 		_pencil.circle("snap", centers[hover], b.size * 0.5 * look.snap_ring_share, GreasePencilMark.Ink.PLAN)
 	_pencil.end()
