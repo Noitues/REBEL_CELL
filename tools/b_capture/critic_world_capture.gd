@@ -883,6 +883,13 @@ func _story() -> void:
 		var fr: Array = v._frames()
 		var tk: Array = _story_ticks(fr)
 		print("CRITICCAP story round stop=%d ticks=%d marks=%s" % [si, fr.size(), str(tk)])
+		# A-196 blend pass 2: how many device triggers (pops) and kills the round really had (seed scans read this)
+		var pops: int = 0
+		var kills: int = 0
+		for f0: Dictionary in fr:
+			pops += (f0.get("pops", []) as Array).size()
+			kills = maxi(kills, (f0.get("kills", []) as Array).size() if f0.get("kills") is Array else int(f0.get("kills", 0)))
+		print("CRITICCAP story devices stop=%d pops=%d kills=%d" % [si, pops, kills])
 		var over: bool = g.c.rs != null and g.c.rs.d.get("result") != null
 		if first_round:
 			v.set_tick(int(tk[0]))
