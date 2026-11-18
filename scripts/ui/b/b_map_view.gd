@@ -222,8 +222,8 @@ func _txt(t: String, px: int, col: Color, mono: bool = false) -> Label:
 	return BHqLook.text(t, Palette.mono() if mono else Palette.display(), px, col)
 
 
-## The top bar: HEAT numeral, the rail with its band names and RAID / PURGE marks (the session's own thresholds), then
-## credits, HQ integrity and crew places.
+## The Heat track under the HUD bar: the rail with its band names and RAID / PURGE marks (the session's own thresholds). The
+## Heat number, credits, HQ integrity and crew places are the HUD bar's (HUD1).
 func _draw_top() -> void:
 	if gs == null or _top == null:
 		return
@@ -237,10 +237,7 @@ func _draw_top() -> void:
 	var band: int = HeatPoster.band_of(c.heat, marks)
 	var bcol: Color = Palette.HEAT_BAND_COLORS[mini(band, Palette.HEAT_BAND_COLORS.size() - 1)]
 	var cap: int = UiTheme.font_px(UiTheme.CAPTION)
-	var m0: float = BMapLook.MARGIN
 	_top.draw_rect(Rect2(Vector2.ZERO, Vector2(_top.size.x, BMapLook.TOP_H)), Color(Palette.INK, 0.55))
-	_top.draw_string(mono, Vector2(m0, 34), tr("HEAT"), HORIZONTAL_ALIGNMENT_LEFT, -1, cap, Palette.TEXT_MID)
-	_top.draw_string(disp, Vector2(m0 + 44.0, 44), str(c.heat), HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.TITLE) + 14, bcol)
 	var x0: float = BMapLook.RAIL_X
 	var x1: float = _top.size.x - BMapLook.RAIL_RIGHT_W
 	var y: float = BMapLook.RAIL_Y
@@ -265,13 +262,6 @@ func _draw_top() -> void:
 		var cx: float = x0 + (x1 - x0) * (lo + float(marks[b])) * 0.5 / float(hmax)
 		var bc: Color = Palette.HEAT_BAND_COLORS[mini(b, Palette.HEAT_BAND_COLORS.size() - 1)] if b == band else Palette.TEXT_LO
 		_top.draw_string(disp, Vector2(cx - 60.0, y + 26.0), tr(HeatPoster.BAND_WORDS[b]).to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 120.0, UiTheme.font_px(UiTheme.BODY), bc)
-	var sx: float = x1 + 56.0
-	var stats: Array = [[tr("CREDITS"), str(c.credits), Palette.CELL_ACID], [tr("HQ"), "%d/%d" % [c.hq_hp, c.hq_max], Palette.CELL_PINK],
-		[tr("CREW"), "%d/%d" % [c.crew.size(), gs.K.lv("crewPlaces")], BHqLook.cyan()]]
-	for s in stats:
-		_top.draw_string(mono, Vector2(sx, 20), String(s[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, cap, Palette.TEXT_MID)
-		_top.draw_string(disp, Vector2(sx, 46), String(s[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.TITLE), s[2])
-		sx += 92.0
 
 
 ## The dock's tabs (CREW / MARKET / DEFENSE) with their sub-counts; they open the HQ screens over the map (SC1).
@@ -283,13 +273,13 @@ func _doors() -> void:
 	add_child(_tabs)
 	var raid_on: bool = not c.rctx.is_empty()
 	var defs: Array = [["DoorCrew", tr("CREW"), "%d / %d" % [c.crew.size(), gs.K.lv("crewPlaces")], BWorkshopScreen.TAB_RECRUIT, BHqLook.cyan()],
-		["DoorMarket", tr("MARKET"), tr("%d CR") % c.credits, BWorkshopScreen.TAB_WEAPONS, Palette.CELL_ACID],
+		["DoorMarket", tr("MARKET"), "", BWorkshopScreen.TAB_WEAPONS, Palette.CELL_ACID],
 		["OpenHq", tr("DEFENSE"), tr("RAID PENDING") if raid_on else tr("NO RAID"), "", Palette.CELL_PINK]]
 	for d in defs:
 		var col: Color = d[4]
 		var b := Button.new()
 		b.name = String(d[0])
-		b.text = "%s   %s" % [String(d[1]), String(d[2])]
+		b.text = ("%s   %s" % [String(d[1]), String(d[2])]) if String(d[2]) != "" else String(d[1])
 		b.custom_minimum_size = Vector2(BMapLook.TABS_W, 32.0)
 		b.add_theme_font_override("font", Palette.display())
 		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))

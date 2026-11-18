@@ -982,19 +982,13 @@ func _build_deface(won: bool) -> void:
 
 # ------------------------------------------------------------------ HUD, desk, fit, motion
 
-## The kit HUD bar: the screen's name, the Heat gauge, HQ, credits and the crew (n of the crew places); only MENU works.
+## The kit HUD bar (the same fill as the host's, BGame.fill_hud): the Heat gauge, HQ, credits and the crew (n of the crew places); only MENU works.
 func _build_hud() -> void:
 	var c: BCampaignState = gs.c
 	hud = HudBar.new()
 	hud.name = "HudBar"
 	hud.set_screen("", tr("CAMPAIGN OVER"))
-	var marks: Array[int] = []
-	for k in ["heatRaid1", "heatRaid2", "heatRaid3"]:
-		marks.append(gs.K.lv(k))
-	hud.set_heat(c.heat, gs.K.lv("heatMax"), marks, false)
-	hud.set_stats([[TextDb.mark("HQ"), str(hq_integrity()), "/%d" % c.hq_max],
-		[TextDb.mark("CREDITS"), str(c.credits), ""],
-		[TextDb.mark("CREW"), str(crew_alive()), "/%d" % gs.K.lv("crewPlaces")]])
+	BGame.fill_hud(hud, gs, false)  # the campaign is over: no run block
 	hud.loadout_button.visible = false
 	hud.daemon_button.visible = false
 	hud.menu_pressed.connect(func() -> void: menu_requested.emit())

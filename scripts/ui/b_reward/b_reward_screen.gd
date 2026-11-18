@@ -520,7 +520,7 @@ func _rebuild() -> void:
 		_right.position = Vector2(0, BNotebookLook.SHIFT)
 		_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_page.add_child(_right)
-		_build_tape()
+		_build_pending_note()
 		_build_crumb(k)
 		if k == K_TERMINAL:
 			_build_terminal()
@@ -564,72 +564,25 @@ func _pending_heat(k: StringName) -> Array:
 	return [int(c.last.get("heat", 0)), tr("elite-strength fight")]
 
 
-func _build_tape() -> void:
-	var c: BCampaignState = gs.c
-	var s: StreetState = c.street
-	var op: BOperativeState = _runner()
-	var k: StringName = kind()
+## HUD1: the run facts (run health, credits, Heat) are the HUD bar's. What stays here is what only this page knows: the Heat
+## the street end will add ("HEAT +n pending - why"), a note under the HUD bar's left edge; nothing when the Heat is not changing.
+func _build_pending_note() -> void:
+	var pend: Array = _pending_heat(kind())
+	var amount: int = int(pend[0])
+	if amount == 0:
+		return
+	var why := BRewardLook.text(tr("HEAT %s pending  -  %s") % [TextDb.signed(amount), String(pend[1])], Palette.mono(),
+		UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI)
+	why.name = "HeatWhy"
 	var tape := Panel.new()
-	tape.name = "HudTape"
+	tape.name = "PendingHeat"
 	tape.position = TAPE.position
-	tape.size = TAPE.size
+	tape.size = Vector2(why.get_minimum_size().x + UiTheme.SP_M * 2.0, TAPE.size.y * 0.5)
 	tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tape.add_theme_stylebox_override("panel", BRewardLook.box(BHqLook.GLASS, BHqLook.cyan(), 2.0, 24))
 	_page.add_child(tape)
-	var bust_size := Vector2(TAPE.size.y - 8.0, TAPE.size.y - 8.0)
-	if op != null:
-		var b: Control = BHqLook.bust(op.cls, op.cs, bust_size)
-		b.position = Vector2(4, 4)
-		tape.add_child(b)
-	var x: float = bust_size.x + UiTheme.SP_S + 4.0
-	var nm := BRewardLook.text(op.cs if op != null else "?", Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI)
-	nm.position = Vector2(x, 10)
-	tape.add_child(nm)
-	x += maxf(70.0, nm.get_minimum_size().x + UiTheme.SP_S)
-	var bar := Control.new()
-	bar.name = "Health"
-	bar.position = Vector2(x, 16)
-	bar.size = Vector2(120, 18)
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var hp: int = s.hp
-	var mx: int = s.max_hp
-	bar.draw.connect(func() -> void: BRewardLook.draw_health(bar, Rect2(Vector2.ZERO, bar.size), hp, 0, mx, HP_BLOCKS))
-	tape.add_child(bar)
-	_anchors["health"] = bar
-	x += bar.size.x + UiTheme.SP_S
-	var hl := BRewardLook.text("%d/%d" % [s.hp, s.max_hp], Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI)
-	hl.position = Vector2(x, 10)
-	tape.add_child(hl)
-	x += hl.get_minimum_size().x + UiTheme.SP_M
-	var banks: bool = k in [K_RACK_MID, K_RACK_FINAL]
-	var cr := BRewardLook.text(tr("%d cr") % s.unb_credits, Palette.display(), UiTheme.font_px(UiTheme.TITLE), BRewardLook.LIME)
-	cr.name = "Credits"
-	cr.position = Vector2(x, 4)
-	tape.add_child(cr)
-	_anchors["credits"] = cr
-	var tag := BRewardLook.text(tr("BANKED") if banks else tr("UNBANKED"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
-		BRewardLook.LIME if banks else BRewardLook.AMBER)
-	tag.position = Vector2(x, 31)
-	tape.add_child(tag)
-	x += maxf(cr.get_minimum_size().x, tag.get_minimum_size().x) + UiTheme.SP_M
-	var pend: Array = _pending_heat(k)
-	var ht_l := BRewardLook.text(tr("HEAT"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
-	ht_l.position = Vector2(x, 16)
-	tape.add_child(ht_l)
-	x += ht_l.get_minimum_size().x + UiTheme.SP_S
-	var amount: int = int(pend[0])
-	var ht := BRewardLook.text(("%d > %d" % [c.heat, c.heat + amount]) if amount != 0 else str(c.heat), Palette.display(),
-		UiTheme.font_px(UiTheme.TITLE), Palette.HEAT_FLAGGED)
-	ht.name = "Heat"
-	ht.position = Vector2(x, 4)
-	tape.add_child(ht)
-	_anchors["heat"] = ht
-	if amount != 0:
-		var why := BRewardLook.text("%s  -  %s" % [tr("pending"), String(pend[1])], Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
-			Palette.TEXT_MID)
-		why.name = "HeatWhy"
-		why.position = Vector2(x, 31)
-		tape.add_child(why)
+	why.position = Vector2(UiTheme.SP_M, (tape.size.y - why.get_minimum_size().y) * 0.5)
+	tape.add_child(why)
 
 
 func _build_crumb(k: StringName) -> void:

@@ -50,6 +50,8 @@ var _view_script: Script = null
 var _body: Control = null
 var _top: HBoxContainer = null
 var _status: Label = null
+## HUD1: the one HUD bar of every Campaign B screen (RUN | Heat | HQ | credits | CREW | MENU), built here from the session.
+var hud: HudBar = null
 ## SC4a: the dev strip (SEED text, SAVE / LOAD / RESTART FIGHT / LOG) is drawn; F3 toggles. Starts from
 ## `CampaignConfigData.b_dev_strip` (the Resource is never written).
 var dev_strip: bool = true
@@ -71,7 +73,8 @@ var jacking: bool = false
 ## Art lane B: the most frames the jack-in waits under its frozen frame for the street's city to be drawn.
 const JACK_WAIT_FRAMES := 900
 ## SC5h: the body starts under the host bar; the raid screens run full-bleed under it (the city fills the empty band; the bar's buttons float over).
-const BODY_TOP := 34.0
+## HUD1: the one HUD bar's height; every screen lays out under it (the body starts here).
+const BODY_TOP := HudBar.BAND_HEIGHT
 const RAID_SCREENS: Array[String] = [BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_RAID, BCampaignState.SCREEN_AFTER]
 const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState.SCREEN_REWARD, BCampaignState.SCREEN_SAFE,
 	BCampaignState.SCREEN_EVENT]
@@ -86,9 +89,8 @@ func _ready() -> void:
 	add_child(bg)
 	_body = Control.new()
 	_body.name = "Body"
-	_body.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_body.offset_top = BODY_TOP
 	add_child(_body)
+	fit_under_bar(_body, true)
 	# art lane B: the bits between the netrun room and its screens (T3 / T4) over the body, and the jack's map side (T1 / T5)
 	fx = BRoomFx.new()
 	add_child(fx)
@@ -106,24 +108,33 @@ func _build_top() -> void:
 	_top = HBoxContainer.new()
 	_top.name = "TopBar"
 	_top.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_top.offset_bottom = 32
+	_top.offset_bottom = BODY_TOP
 	_top.add_theme_constant_override("separation", 10)
 	add_child(_top)
+	hud = HudBar.new()
+	hud.name = "HudBar"
+	hud.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud.custom_minimum_size.y = HudBar.BAND_HEIGHT
+	hud.set_screen("", "")
+	hud.loadout_button.visible = false
+	hud.daemon_button.visible = false
+	hud.menu_button.name = "Menu_MENU"  # the bar's MENU is the host's MENU (tests and captures find it by this name)
+	hud.menu_pressed.connect(open_menu)
+	_top.add_child(hud)
+	# The dev SEED words (the status label stays in the tree; the credit flights anchor on the bar).
 	_status = Label.new()
 	_status.name = "Status"
-	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BASE_SIZE))
 	_top.add_child(_status)
 	for pair in [[tr("SAVE"), save_game], [tr("LOAD"), load_game], [tr("RESTART FIGHT"), restart],
-			[tr("LOG [F2]"), toggle_log], [tr("MENU"), open_menu]]:
+			[tr("LOG [F2]"), toggle_log]]:
 		var b := Button.new()
 		b.text = pair[0]
 		b.name = "Menu_" + String(pair[0]).split(" ")[0]
 		var f: Callable = pair[1]
 		b.pressed.connect(func() -> void: f.call())
 		_top.add_child(b)
-		if pair[1] != open_menu:
-			_dev_nodes.append(b)
+		_dev_nodes.append(b)
 	_msg = Label.new()
 	_msg.name = "Refusal"
 	_msg.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -195,6 +206,8 @@ func show_title() -> void:
 	_set_view(TITLE_VIEW)
 	view.call("setup", self)
 	_status.text = tr("REBEL_CELL: Campaign B")
+	hud.visible = false
+	_top.visible = true
 
 
 ## A new campaign from `seed` (the title shows it; the same seed replays the same city and fights).
@@ -285,20 +298,73 @@ static func status_unbanked(c: BCampaignState) -> String:
 	return "   " + (TranslationServer.translate("+%d UNBANKED") % c.street.unb_credits)
 
 
+## HUD1: gives `c` the room under the HUD bar at one height constant: the frame the screens were laid out for (this root's
+## height) scaled to the height left below the bar (`under`), or the whole root (not `under`). The width grows by the same
+## factor, so a screen laid out to anchors fills it and a fixed 1280 x 720 frame is never clipped by the bar.
+func fit_under_bar(c: Control, under: bool) -> void:
+	c.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	var k: float = 1.0
+	if under and size.y > BODY_TOP:
+		k = (size.y - BODY_TOP) / size.y
+	c.scale = Vector2.ONE * k
+	c.position = Vector2(0.0, BODY_TOP if under else 0.0)
+	c.size = Vector2(size.x / k, size.y)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and _body != null:
+		fit_under_bar(_body, gs == null or gs.c.screen != BCampaignState.SCREEN_END)
+		if overlay != null and is_instance_valid(overlay) and overlay.name != "MenuOverlay":
+			fit_under_bar(overlay, true)
+
+
+## HUD1: fills the one HUD bar from the session: Heat gauge (value, band word), then RUN HP (in a run), HQ n/m, credits
+## (banked, "+n" unbanked in a run) and CREW n/m. The same on every Campaign B screen (the end screen's own bar is filled
+## by this too); the MENU button is the bar's.
+static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true) -> void:
+	var c: BCampaignState = g.c
+	bar.visible = true
+	var marks: Array[int] = []
+	for m in g.cr.heat_marks:
+		marks.append(int(m))
+	bar.set_heat(c.heat, g.K.lv("heatMax"), marks, false)
+	var items: Array = []
+	var caps: Array = []
+	var run: Dictionary = run_health(g) if in_run else {}
+	if not run.is_empty():
+		var op: BOperativeState = g.ss.runner()
+		items.append([TextDb.mark("RUN HP"), str(int(run["hp"])), "/%d" % int(run["max"]),
+			(TranslationServer.translate("%s: run health %d / %d") % [op.cs if op != null else "?", int(run["hp"]), int(run["max"])]), "hp"])
+		caps.append([0, (op.cs if op != null else TranslationServer.translate("RUN")).to_upper(), TranslationServer.translate("The runner on this netrun.")])
+	items.append([TextDb.mark("HQ"), str(c.hq_hp), "/%d" % c.hq_max, TranslationServer.translate("HQ integrity: at 0 the campaign is lost."), "home"])
+	var unb: int = c.street.unb_credits if c.street != null and in_run else 0
+	items.append([TextDb.mark("CREDITS"), str(c.credits), ("+%d" % unb) if unb > 0 else "",
+		(TranslationServer.translate("Credits banked: %d.") % c.credits) + ((TranslationServer.translate(" %d more are unbanked until the run ends.") % unb) if unb > 0 else ""), "banked"])
+	items.append([TextDb.mark("CREW"), str(c.crew.size()), "/%d" % g.K.lv("crewPlaces"),
+		TranslationServer.translate("Crew: operatives alive (captured ones count) of the crew places."), "crew"])
+	bar.set_stats(items, caps)
+
+
+## HUD1: the runner's health in a netrun ({hp, max}; live in a fight), {} outside a run.
+static func run_health(g: BCampaignSession) -> Dictionary:
+	if g.c.street == null:
+		return {}
+	if g.ss != null and g.ss.fs != null and g.ss.fs.s != null:
+		return {"hp": g.ss.fs.s.rhp, "max": g.ss.fs.s.rhp_max}
+	return {"hp": g.c.street.hp, "max": g.c.street.max_hp}
+
+
 ## Redraws the top bar, the log and the screen's view.
 func refresh() -> void:
 	if gs == null:
 		return
 	CityPlan.b_campaign_seed = gs.c.city_seed  # RC1: every view draws this campaign's own city (0 = golden mode: the default city)
 	var c: BCampaignState = gs.c
-	if dev_strip:
-		_status.text = tr("SEED %d   HEAT %d / %d   HQ %d / %d   CREDITS %d") % [c.seed, c.heat, gs.K.lv("heatMax"),
-			c.hq_hp, c.hq_max, c.credits]
-	else:
-		_status.text = tr("HEAT %d / %d   HQ %d / %d   CREDITS %d") % [c.heat, gs.K.lv("heatMax"), c.hq_hp, c.hq_max, c.credits]
-	_status.text += status_unbanked(c)
-	_body.offset_top = 0.0 if c.screen in RAID_SCREENS else BODY_TOP
-	_status.self_modulate.a = 0.0 if (c.screen == BCampaignState.SCREEN_NETRUN and c.street != null) else 1.0
+	_status.text = (tr("SEED %d") % c.seed) if dev_strip else ""
+	fill_hud(hud, gs)
+	hud.visible = c.screen != BCampaignState.SCREEN_END  # the end screen carries its own bar (the same fill)
+	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
+	fit_under_bar(_body, c.screen != BCampaignState.SCREEN_END)
 	if mounts.has(c.screen):
 		_drop_street_bg()
 		_show_mounted(c.screen)
@@ -313,11 +379,6 @@ func refresh() -> void:
 	if view is BRaidView:
 		(view as BRaidView).dev = dev_strip
 	(view as BView).refresh(gs)
-	# SC2b (A-159 item 5): the raid view's HQ tape / Heat / credits chips are the plate's single bar, so the host's
-	# status text is not drawn there (it stays in the tree: it anchors the credit flights).
-	# SC5d: the street view's NETRUN bar carries run health and unbanked credits (once), so the host status is hidden there too.
-	# SC4d: the city map draws its own Heat / HQ / credits rail (C3), so the host status text is hidden there too.
-	_status.self_modulate.a = 0.0 if (view is BRaidView or view.has_method("bottom_margin") or (c.screen == BCampaignState.SCREEN_NETRUN and c.street != null)) else 1.0
 	_refresh_log()
 
 
@@ -405,7 +466,7 @@ func open_menu() -> void:
 	var menu: Control = MENU_SCENE.instantiate()
 	menu.name = "MenuOverlay"
 	menu.set("save_path", save_path)
-	_open_overlay(menu)
+	_open_overlay(menu, false)
 	menu.call("setup", gs)
 	menu.connect("closed", _close_overlay)
 	menu.connect("new_campaign", func(sd: int) -> void:
@@ -420,10 +481,11 @@ func open_menu() -> void:
 	menu.connect("quit_requested", func() -> void: get_tree().quit())
 
 
-func _open_overlay(c: Control) -> void:
+func _open_overlay(c: Control, under_bar: bool = true) -> void:
 	overlay = c
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(c)
+	fit_under_bar(c, under_bar)  # HUD1: the HQ screens lay out under the HUD bar
 	move_child(c, _log_panel.get_index())
 
 
@@ -628,12 +690,13 @@ func _room_px() -> Vector2:
 		var p: Vector2 = mo.room_px(mo.room, bg.size)
 		if p.is_finite():
 			return p + bg.global_position - fx.global_position
-	return _body.global_position - fx.global_position + _body.size * 0.5
+	return _body.global_position - fx.global_position + _body.size * _body.scale * 0.5
 
 
 ## Where the rewards land (v6 W6): the purse in the top bar, the deck at the bottom of the screen (overlay px).
 func _reward_targets() -> Array[Vector2]:
-	var purse: Vector2 = _status.global_position - fx.global_position + Vector2(0.0, _status.size.y * 0.5)
+	var at: Vector2 = hud.stats.icon_point(&"banked")
+	var purse: Vector2 = (at if at != Vector2.INF else hud.global_position) - fx.global_position
 	var deck: Vector2 = Vector2(fx.size.x * 0.5, fx.size.y)
 	return [purse, deck]
 

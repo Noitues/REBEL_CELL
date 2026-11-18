@@ -13,7 +13,6 @@ const MARK_PX := 16
 const LEGEND_AT := Vector2(8, 664)
 ## [callout name in the screen, legend line]
 const CALLOUTS: Array = [
-	["HudTape", "standard run HUD: HQ, credits, Heat"],
 	["PlatterSlot", "/root platter: one wedge per integrity point, lime = next REPAIR"],
 	["IntegrityReadout", "HQ integrity readout"],
 	["Partition_INVENTORY", "partitions: independent buys, now / max, own price"],

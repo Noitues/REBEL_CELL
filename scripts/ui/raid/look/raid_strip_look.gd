@@ -1,8 +1,8 @@
 class_name RaidStripLook
 extends Control
 ## The raid strip in the raid look (set 7, direction C: pictograms and numbers for everything live) on glass: the
-## core tape (heart glyph, one cell per core point, kept / lost, and the number), the rounds as diamonds (the one now
-## lit), credits as the ring and number, leaked units as the drop and number, Heat as the flame and number. Sits in
+## core tape (shield glyph, one cell per core point, kept / lost, and the number), the rounds as diamonds (the one now
+## lit), leaked units as the drop and number (HUD1: credits and Heat are the HUD bar's). Sits in
 ## the `RaidStrip` seam in place of its worded labels (which stay in the tree, hidden). View only.
 
 const NODE_NAME := "RaidStripLook"
@@ -81,20 +81,9 @@ func _layout(draw: bool) -> float:
 				draw_polyline(d, look.round_now if m == RaidLookMarks.ROUND_DONE else look.round_off, 2.0, true)
 		x += look.round_px * 2.0 + 4.0
 	x += look.strip_gap
-	# Credits.
-	if draw:
-		draw_arc(Vector2(x + g * 0.4, cy), g * 0.4, 0.0, TAU, 28, look.credit_ring, 2.5, true)
-		draw_arc(Vector2(x + g * 0.4, cy), g * 0.2, 0.0, TAU, 20, look.credit_ring, 2.0, true)
-	x += g + 2.0
-	x += _num(x, cy, str(credits), draw) + look.strip_gap
 	# Leaked.
 	if draw:
 		RaidGlyphs.draw(self, look, look.glyph_leak, Vector2(x + g * 0.5, cy), g, look.leak_color)
 	x += g + 2.0
-	x += _num(x, cy, str(leaked), draw) + look.strip_gap
-	# Heat.
-	if draw:
-		RaidGlyphs.draw(self, look, look.glyph_heat, Vector2(x + g * 0.5, cy), g, look.heat_color)
-	x += g + 2.0
-	x += _num(x, cy, str(heat), draw) + look.strip_pad
+	x += _num(x, cy, str(leaked), draw) + look.strip_pad
 	return x

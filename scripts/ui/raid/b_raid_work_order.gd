@@ -58,7 +58,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Palette.NOTE_PAPER)
 	draw_rect(Rect2(Vector2.ZERO, size), Palette.INK, false, 1.0)
 	draw_string(font, Vector2(8, 16), tr("WORK ORDER"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.INK)
-	draw_string(font, Vector2(8, 34), tr("HEAT %d  >  %s") % [heat, target], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.HARM_INK)
+	draw_string(font, Vector2(8, 34), target, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.HARM_INK)
 	var y: float = HEAD_H
 	for r in rows:
 		var n: int = int(r["round"])

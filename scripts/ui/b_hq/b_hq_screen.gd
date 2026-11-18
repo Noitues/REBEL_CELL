@@ -12,7 +12,7 @@ extends Control
 ## platter (one wedge per integrity point, art's HqPlatter in "PlatterSlot") with the REPAIR slab; INVENTORY, DEPOT and
 ## VAULT are independent buys (no build order, each checked against the credits now, price form "Need N Credits"); the
 ## WORKSHOP partition holds the device tiles; CREW lists the crew files (the picked file shows its actions), RECRUIT,
-## STASH and TALENTS are the doors to their screens. The standard run HUD (BHqTape) stays on top.
+## STASH and TALENTS are the doors to their screens. The standard HUD bar (BGame's) stays on top.
 ## Contract: docs/handoff/STATE_screens_s8b.md.
 
 ## A move for the session (BCampaignSession.move), e.g. "ws:repair", "recruit:CLASS", "talent:1@0".
@@ -156,7 +156,6 @@ func _build_head(v: VBoxContainer) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", UiTheme.GUTTER)
 	v.add_child(h)
-	h.add_child(BHqTape.make(c))
 	var t := VBoxContainer.new()
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(t)
