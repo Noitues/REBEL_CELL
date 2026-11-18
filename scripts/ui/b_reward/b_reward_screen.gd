@@ -93,15 +93,14 @@ const TERM_NUM := 26.0
 const TERM_CHIP := 96.0
 const TERM_HEART := 84.0
 const HP_BLOCKS := 10
-const STICKER_TILT := -2.0
+## The hand stamp's foot under the page head's top (px), clear of the head's note.
+const STAMP_FOOT := 36.0
 ## SC5e: the flight of a picked sticker (peel / lift, then the carry): its lift scale and turn (radians), the share of its
 ## size left on landing, and how far below the pocket's top the mouth is (px). Timings: NotebookLook's peel / fly motions.
 const FLY_LIFT_SCALE := 1.06
 const FLY_LIFT_TURN := -0.05
 const FLY_LAND_SCALE := 0.25
 const FLY_MOUTH_DROP := 36.0
-## The hand stamp's foot under the page head's top (px), clear of the head's note.
-const STAMP_FOOT := 36.0
 ## The right page ids.
 const P_CARDS := &"cards"
 const P_IMPS := &"imps"
@@ -156,8 +155,9 @@ var _fly_tw: Tween = null
 
 
 func _ready() -> void:
-	MotionSkip.register(self)  # SC5e: a press lands the picked sticker's flight at once
 	pick_selected.connect(_on_pick_selected)
+	pick_flown.connect(_on_pick_flown)
+	MotionSkip.register(self)  # SC5e: a press lands the picked sticker's flight at once
 	visibility_changed.connect(func() -> void:
 		if is_visible_in_tree():
 			_announce.call_deferred())
@@ -377,6 +377,8 @@ func _start_flight(ctls: Array[Control]) -> void:
 	if _confirm != null:
 		_confirm.disabled = true
 	_fly_ctls.clear()
+	if _peel != null and is_instance_valid(_peel):
+		_peel.release()  # art: the held lift and the tether hand over to the flight
 	for ctl in ctls:
 		ctl.pivot_offset = ctl.size * 0.5
 		_fly_ctls[ctl] = [ctl.global_position, ctl.scale, ctl.rotation]
@@ -442,7 +444,7 @@ func _pose_flight() -> void:
 	var pocket: Control = _anchors.get("deck") as Control
 	if pocket == null or not is_instance_valid(pocket):
 		return
-	var mouth: Vector2 = pocket.get_global_rect().position + Vector2(pocket.size.x * 0.5, FLY_MOUTH_DROP)
+	var mouth: Vector2 = _pocket.mouth() if _pocket != null and is_instance_valid(_pocket) else pocket.get_global_rect().position + Vector2(pocket.size.x * 0.5, FLY_MOUTH_DROP)
 	var bend: float = NotebookLook.shared().tether_bend
 	for ctl in _fly_ctls.keys():
 		if not is_instance_valid(ctl):
@@ -908,9 +910,7 @@ func _over_chips(over: int, at: Vector2) -> Control:
 	row.draw.connect(func() -> void:
 		var x: float = 0.0
 		for i in n:
-			var r := Rect2(Vector2(x, 0), OVER_CHIP)
-			row.draw_rect(r, BRewardLook.AMBER)
-			row.draw_rect(r.grow(-OVER_CHIP.y * 0.25), Color(Palette.INK, 0.45), false, 1.5)
+			SegmentToken.paint(row, Rect2(Vector2(x, 0), OVER_CHIP), i)  # r3 art: a crisp die-cut amber token
 			x += OVER_CHIP.x + UiTheme.SP_XS
 		if more != "":
 			row.draw_string(font, Vector2(x, OVER_CHIP.y), more, HORIZONTAL_ALIGNMENT_LEFT, -1, int(OVER_CHIP.y), Palette.INK))
@@ -1027,6 +1027,12 @@ func _on_pick_selected(move: String, _rect: Rect2) -> void:
 		_peel.lift_beat(_peel.sticker, _pocket)
 
 
+## SC5e's flight landed: the kraft pocket swells (art).
+func _on_pick_flown() -> void:
+	if _pocket != null and is_instance_valid(_pocket):
+		_pocket.pulse()
+
+
 func _page_title(id: StringName) -> String:
 	match id:
 		P_IMPS: return tr("IMPLANT")
@@ -1042,7 +1048,8 @@ func _page_head(pg: Control, title: String, sub: String, k: StringName, note: St
 	slot.name = "StampSlot"
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# A2 art: the hand stamp is taller than the oval; its foot stays above the note line (HEAD_Y + 44)
-	slot.position = Vector2(BNotebookLook.RIGHT_X + BNotebookLook.RIGHT_W - st.size.x, BNotebookLook.HEAD_Y + STAMP_FOOT - st.size.y)
+	slot.position = Vector2(BNotebookLook.RIGHT_X + BNotebookLook.RIGHT_W - st.size.x + NotebookLook.shared().stamp_overhang,
+		BNotebookLook.HEAD_Y + STAMP_FOOT - st.size.y)
 	slot.size = st.size
 	slot.set_meta("word", _stamp_word(k))
 	slot.add_child(st)

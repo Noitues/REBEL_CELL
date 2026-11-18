@@ -79,6 +79,19 @@ func _hold(p_sticker: Control, p_pocket: DeckPocket) -> void:
 	sticker.pivot_offset = sticker.size * 0.5
 
 
+## SC5e's flight takes the sticker: back to its rest pose (the flight redoes the lift), the tether no longer drawn.
+func release() -> void:
+	if _beat != null and _beat.is_valid():
+		_beat.kill()
+	_beat = null
+	_done = true
+	if is_instance_valid(sticker):
+		sticker.scale = _rest_scale
+		sticker.rotation = _rest_rot
+	sticker = null
+	queue_redraw()
+
+
 ## Peels `p_sticker` and flies it into `p_pocket` along the tether.
 func start(p_sticker: Control, p_pocket: DeckPocket) -> void:
 	tether(p_sticker, p_pocket)
