@@ -185,6 +185,10 @@ func test_e_the_hq_stop() -> void:
 	var want: String = tr("HQ -%d") % int(b["hq_minus"]) if int(b["reach_hq"]) > 0 else tr("HQ safe")
 	assert_eq(_words(_node("HqForecast")), want, "the rules' HQ forecast")
 	assert_eq(int(v.moments.data["hq_minus"]), int(b["hq_minus"]) if int(b["reach_hq"]) > 0 else 0, "the tape strikes what the forecast takes")
+	# SC5f: the raid outcome forecast is dev-only: with the dev strip off the player's HQ tape strikes nothing in the plan step
+	v.dev = false
+	assert_eq(int(v.moments_data()["hq_minus"]), 0, "dev strip off: no hq_minus reaches the player's HQ tape")
+	v.dev = true
 	assert_true(_press("Primary"), "SEND IT")
 	v = _v()
 	if v.step() == BRaidView.STEP_PLAYBACK:
