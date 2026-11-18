@@ -53,7 +53,7 @@ keys,en
 %d fewer nodes lost,%d fewer nodes lost
 %d fps,%d fps
 %d held,%d held
-"%d held segments over the raid-asset cap, max %d per fight.","%d held segments over the raid-asset cap, max %d per fight."
+"%d held segments over the raid-asset cap, max %d per fight. Your %d cr unbanked already includes the +%d.","%d held segments over the raid-asset cap, max %d per fight. Your %d cr unbanked already includes the +%d."
 "%d held, earned in a campaign.","%d held, earned in a campaign."
 %d known beams will fire after your RESPONSE; they are shown now.,%d known beams will fire after your RESPONSE; they are shown now.
 %d lost,%d lost
@@ -67,6 +67,8 @@ keys,en
 %d talent offers wait for the next raid's aftermath.,%d talent offers wait for the next raid's aftermath.
 %d turns,%d turns
 %d units reach our HQ this round: HQ -%d.,%d units reach our HQ this round: HQ -%d.
+%d way on,%d way on
+%d ways on,%d ways on
 %d x %d cr = +%d cr,%d x %d cr = +%d cr
 "%d-%d Cycles, a card","%d-%d Cycles, a card"
 %d/%d  -  BREACH READY,%d/%d  -  BREACH READY
@@ -1997,13 +1999,12 @@ FIGHT WON,FIGHT WON
 FILED,FILED
 FINAL HEAT,FINAL HEAT
 FINAL RACK: %s danger,FINAL RACK: %s danger
-FINAL TARGET  .  L%d %s,FINAL TARGET  .  L%d %s
+FINAL TARGET  L%d %s,FINAL TARGET  L%d %s
 FIRMWARE,FIRMWARE
 FIRMWARE DROP,FIRMWARE DROP
 FLATLINED,FLATLINED
 "FLATLINED, for good","FLATLINED, for good"
 "FLATLINED: the run ends here, the campaign goes on (CONTINUE).","FLATLINED: the run ends here, the campaign goes on (CONTINUE)."
-FLIP,FLIP
 "FLIP: mirrors the wheel, so each slice swaps with the one opposite.","FLIP: mirrors the wheel, so each slice swaps with the one opposite."
 FORECAST,FORECAST
 FORTIFY  %dc,FORTIFY  %dc
@@ -2084,8 +2085,8 @@ GHOST OFF,GHOST OFF
 GHOST ON HOME (+%d Heat),GHOST ON HOME (+%d Heat)
 GIVES  %s,GIVES  %s
 GO     not possible now,GO     not possible now
-GO  .  %s,GO  .  %s
-GO  .  PICK A ROOM,GO  .  PICK A ROOM
+GO  %s,GO  %s
+GO  PICK A ROOM,GO  PICK A ROOM
 GOOD,GOOD
 GRID // active run,GRID // active run
 GRID VIEW,GRID VIEW
@@ -5021,7 +5022,7 @@ changes no outcome: another guard already covers it,changes no outcome: another 
 changes no outcome: the beams it stops are not the ones that decide this raid,changes no outcome: the beams it stops are not the ones that decide this raid
 chip,chip
 choose 1 of %d,choose 1 of %d
-choosing L%d of %d  .  %d ways on  .  %s at L%d,choosing L%d of %d  .  %d ways on  .  %s at L%d
+"choosing L%d of %d, %s, %s at L%d","choosing L%d of %d, %s, %s at L%d"
 claimed,claimed
 clean defense %+d,clean defense %+d
 cleared,cleared

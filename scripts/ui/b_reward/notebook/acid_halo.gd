@@ -8,12 +8,18 @@ extends ColorRect
 const SHADER := preload("res://shaders/notebook/acid_halo.gdshader")
 
 var look: NotebookLook = NotebookLook.shared()
+## r3: a target that draws the halo on its own outline (a die-cut sticker: `set_halo(on)` / `halo_pulse(p)`): the
+## halo's box stays hidden and its breath drives the target's glow.
+var _shaped: Control = null
 ## The breath (1 at rest; Motion.loop_pulse drives it toward the entry's amplitude).
 var breath: float = 1.0:
 	set(v):
 		breath = v
 		var amp: float = maxf(1.001, Motion.amplitude(look.halo_motion))
-		(material as ShaderMaterial).set_shader_parameter(&"pulse", clampf((v - 1.0) / (amp - 1.0), 0.0, 1.0))
+		var p: float = clampf((v - 1.0) / (amp - 1.0), 0.0, 1.0)
+		(material as ShaderMaterial).set_shader_parameter(&"pulse", p)
+		if _shaped != null and is_instance_valid(_shaped):
+			_shaped.call(&"halo_pulse", p)
 
 
 func _init() -> void:
@@ -34,9 +40,18 @@ func _init() -> void:
 
 ## Frames `target` (its rect in this halo's parent's space, rotation ignored), or hides the halo when null.
 func frame_on(target: Control) -> void:
+	if _shaped != null and is_instance_valid(_shaped):
+		_shaped.call(&"set_halo", false)
+	_shaped = null
 	if target == null or not is_instance_valid(target):
 		visible = false
 		Motion.stop(self)
+		return
+	if target.has_method(&"set_halo"):
+		_shaped = target
+		target.call(&"set_halo", true)
+		visible = false
+		Motion.loop_pulse(self, ^"breath", look.halo_motion)
 		return
 	var r := Rect2(target.position, target.size)
 	position = r.position - Vector2.ONE * look.halo_pad

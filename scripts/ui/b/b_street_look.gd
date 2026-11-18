@@ -30,8 +30,11 @@ const PICTURE_H := 72.0
 ## The run health bar: size (px) and the share of the cells drawn.
 const BAR := Vector2(150.0, 12.0)
 ## The glass of every panel and the thin rule color.
-const GLASS := Color(Palette.NET_BG_INNER, 0.9)
+const GLASS := Color(Palette.NET_BG_INNER, 1.0)
 const RULE_A := 0.5
+## The padding inside a framed panel and at the sides of a key (px).
+const PANEL_PAD := 10.0
+const KEY_PAD := 14.0
 const EDGE_PX := 2.0
 ## The final target note's tint (the street's end, in the threat red).
 const FINAL := Palette.HARM
@@ -54,15 +57,19 @@ static func column_w(vs: Vector2) -> float:
 	return roundf(vs.x * COLUMN_FRAC)
 
 
-## A glass panel style: navy fill, `edge` edge.
-static func panel(edge: Color) -> StyleBoxFlat:
-	var sb: StyleBoxFlat = BHqLook.box(GLASS, edge, EDGE_PX, 3)
-	sb.set_content_margin_all(UiTheme.SP_S)
+## A framed glass panel (BStreetFrame: cut corners, header tab, inner glow): navy fill, `edge` edge.
+static func panel(edge: Color) -> StyleBox:
+	var sb := BStreetFrame.new(GLASS, edge)
+	sb.set_content_margin_all(PANEL_PAD)
 	return sb
 
 
-## A flat-glass control style (no physical-button look): faint fill, `edge` edge.
-static func flat(edge: Color, fill_a: float = 0.14) -> StyleBoxFlat:
-	var sb: StyleBoxFlat = BHqLook.box(Color(edge, fill_a), edge, EDGE_PX, 3)
-	sb.set_content_margin_all(UiTheme.SP_S)
+## A framed key: the glass mixed with the accent `edge`, bevelled (a lit top edge, a dark foot), padded at the sides.
+static func flat(edge: Color, fill_a: float = 0.14) -> StyleBox:
+	# opaque: the edge tint is mixed into the glass, never left see-through (a footprint outline must not show through)
+	var sb := BStreetFrame.new(Color(GLASS.lerp(Color(edge, 1.0), fill_a), 1.0), edge, true, false)
+	sb.set_content_margin(SIDE_LEFT, KEY_PAD)
+	sb.set_content_margin(SIDE_RIGHT, KEY_PAD)
+	sb.set_content_margin(SIDE_TOP, UiTheme.SP_XS)
+	sb.set_content_margin(SIDE_BOTTOM, UiTheme.SP_XS)
 	return sb

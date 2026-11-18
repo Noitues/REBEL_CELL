@@ -14,6 +14,8 @@ var key: String = ""
 var text: String = ""
 var _group: CanvasGroup = null
 var _ink: Control = null
+## The lettering px (the look's, smaller for a long word).
+var px: int = 0
 
 
 func _init(p_key: String = "", p_text: String = "", seed: int = 0) -> void:
@@ -22,9 +24,12 @@ func _init(p_key: String = "", p_text: String = "", seed: int = 0) -> void:
 	name = "Stamp_" + key.replace(" ", "_")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var f: Font = Palette.hand()
-	var px: int = look.stamp_px
+	px = look.stamp_px
 	var ts: Vector2 = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
-	size = Vector2(ts.x, f.get_height(px)) + look.stamp_pad * 2.0
+	while ts.x > look.stamp_max_w and px > look.stamp_min_px:
+		px -= 1
+		ts = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
+	size = Vector2(ts.x, f.get_height(px)) + (look.stamp_pad + Vector2.ONE * look.stamp_inner_px) * 2.0
 	custom_minimum_size = size
 	pivot_offset = size * 0.5
 	rotation = deg_to_rad(look.stamp_tilt)
@@ -49,7 +54,9 @@ func _init(p_key: String = "", p_text: String = "", seed: int = 0) -> void:
 func _draw_ink() -> void:
 	var col: Color = look.stamp_ink(key)
 	var f: Font = Palette.hand()
-	var px: int = look.stamp_px
-	_ink.draw_string(f, Vector2(look.stamp_pad.x, look.stamp_pad.y + f.get_ascent(px)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
-	NotebookInk.hand_box(_ink, Rect2(Vector2.ONE * look.stamp_box_px, size - Vector2.ONE * look.stamp_box_px * 2.0), col,
-		look.stamp_box_px, absi(key.hash()) % 1000, look)
+	var at: Vector2 = look.stamp_pad + Vector2.ONE * look.stamp_inner_px
+	_ink.draw_string(f, Vector2(at.x, at.y + f.get_ascent(px)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
+	var box := Rect2(Vector2.ONE * look.stamp_box_px, size - Vector2.ONE * look.stamp_box_px * 2.0)
+	NotebookInk.hand_box(_ink, box, col, look.stamp_box_px, absi(key.hash()) % 1000, look)
+	if look.stamp_inner_px > 0.0:  # r3: the inner rule, as a rubber stamp's double border
+		NotebookInk.hand_box(_ink, box.grow(-look.stamp_inner_px), col, look.stamp_box_px * 0.45, absi(key.hash()) % 1000 + 7, look)

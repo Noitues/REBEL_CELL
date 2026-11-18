@@ -48,6 +48,16 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var grain_path: String = "res://assets/ui/notebook/paper_grain.png"
 @export var grain_px: float = 256.0
 @export var grain_k: float = 0.35
+## r3: a second, coarser grain octave (the fibres; the same texture turned and scaled) and its strength.
+@export var grain2_px: float = 610.0
+@export var grain2_k: float = 0.18
+## r3: the outer corners (top and foot at the fore-edge) lift in a small curl: the fold's run along each edge (px),
+## the flap's shade, the next page's shade under it, and the soft shadow the flap casts (px, strength).
+@export var curl_px: float = 26.0
+@export var curl_flap_shade: float = 0.07
+@export var curl_under_shade: float = 0.10
+@export var curl_shadow_px: float = 7.0
+@export var curl_shadow_k: float = 0.16
 @export var rule_color: Color = Palette.NO_TINT
 @export var rule_first: float = 64.0
 @export var rule_pitch: float = 21.333
@@ -114,6 +124,14 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var grunge_k: float = 0.55
 @export var pool_k: float = 0.18
 @export var stamp_inks: Dictionary = {}
+## r3: how far the page head's stamp runs past the page's outer edge (px; the stamp was struck over the edge).
+@export var stamp_overhang: float = 22.0
+## r3: a long stamp word (ROUTER CLEARED) is lettered smaller to keep within this width (px of lettering), down to
+## `stamp_min_px`, so the stamp clears the page head's title.
+@export var stamp_max_w: float = 215.0
+@export var stamp_min_px: int = 18
+## r3: the stamp's inner rule (a second, thinner box this far inside the first; 0: none).
+@export var stamp_inner_px: float = 4.0
 
 @export_group("Halo")
 ## The one selection halo: its pad round the target, the core line, the glow's reach and alpha, the corner radius,
@@ -124,6 +142,20 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var halo_glow_a: float = 0.75
 @export var halo_corner_r: float = 10.0
 @export var halo_motion: StringName = &"select_ring_pulse"
+
+@export_group("Sticker")
+## r3 (critic reward_ig2): a program sticker on the page as vinyl: its die-cut white border (a multiple of the hand's),
+## the soft shadow it lays on the paper (ink, offset, blur px, passes), its resting tilt and the deterministic jitter
+## round it (degrees, from the card key), and how far the selected one lifts (px; its shadow grows with it). The
+## selected sticker carries the acid halo on its own die-cut outline (halo core / glow / alpha above), no box.
+@export var sticker_border_k: float = 1.7
+@export var sticker_shadow: Color = Palette.NO_TINT
+@export var sticker_shadow_offset: Vector2 = Vector2(3, 6)
+@export var sticker_shadow_blur: float = 8.0
+@export var sticker_shadow_passes: int = 5
+@export var sticker_tilt: float = -2.0
+@export var sticker_tilt_jitter: float = 3.5
+@export var sticker_lift_px: float = 8.0
 
 @export_group("Deck pocket")
 ## The kraft library pocket glued into the log page: its stock (texture, px, the light and dark kraft), its size, the
@@ -146,6 +178,20 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var pocket_sum_px: int = 24
 @export var pocket_total_px: int = 35
 @export var pocket_tilt: float = -1.0
+## r3: the pocket as a prop: the deck stickers standing in it are die-cut vinyl (their inks in turn, the white border
+## px, the turn jitter in degrees), the pocket's shadow on the page (ink, offset), the stitching down its sides and
+## foot (ink, dash, gap, inset px), and the lip's light and the mouth's dark under it.
+@export var peek_inks: Array[Color] = []
+@export var peek_border_px: float = 3.0
+@export var peek_turn: float = 7.0
+@export var pocket_shadow: Color = Palette.NO_TINT
+@export var pocket_shadow_offset: Vector2 = Vector2(3, 5)
+@export var stitch_ink: Color = Palette.NO_TINT
+@export var stitch_dash: float = 6.0
+@export var stitch_gap: float = 4.0
+@export var stitch_inset: float = 7.0
+@export var lip_light: Color = Palette.NO_TINT
+@export var mouth_dark: Color = Palette.NO_TINT
 
 @export_group("Peel")
 ## The pick: the sticker lifts and its corner folds back (VinylSticker's fold / lift at `peel_fold` / `peel_lift`,
@@ -171,6 +217,15 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var chip_tag_tilt: float = 8.0
 ## The soft paper shadow under a chip (NotebookChip.paint).
 @export var chip_shadow: Color = Palette.NO_TINT
+
+@export_group("Over-cap token")
+## r3: a held segment over the cap, as a small die-cut amber token: its fill, the white border px, the corner radius,
+## the keyline, and the segment wedge marked on it.
+@export var token_fill: Color = Palette.NO_TINT
+@export var token_border_px: float = 2.5
+@export var token_corner_r: float = 4.0
+@export var token_keyline: Color = Palette.NO_TINT
+@export var token_mark: Color = Palette.NO_TINT
 
 static var _shared: NotebookLook = null
 

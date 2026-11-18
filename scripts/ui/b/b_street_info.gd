@@ -29,7 +29,9 @@ static func orient(s: StreetState) -> String:
 	var ways: int = s.next_nodes().size()
 	var fin: StreetNodeState = final_node(s)
 	var end_word: String = BWords.node_word(fin.type) if fin != null else ""
-	return _t(TranslationServer.translate("choosing L%d of %d  .  %d ways on  .  %s at L%d")) % [mini(cur + 2, depth), depth, ways, end_word.to_lower(), depth]
+	var ways_word: String = _t(TranslationServer.translate("%d way on")) if ways == 1 else _t(TranslationServer.translate("%d ways on"))
+	return _t(TranslationServer.translate("choosing L%d of %d, %s, %s at L%d")) % [mini(cur + 2, depth), depth, ways_word % ways,
+		end_word.to_lower(), depth]
 
 
 ## The strength word of a fight node: only regular versus elite shows (boss: its own).
@@ -89,7 +91,7 @@ static func card(gs: BCampaignSession, n: StreetNodeState) -> Dictionary:
 	elif n.type == StreetNodeState.T_EVENT:
 		rows.append(_t(TranslationServer.translate("+%d run health, not over the max, or an implant, or an upgrade.")) % K.lv("termHeal"))
 	var place: String = n.place.to_upper()
-	var sub: String = "L%d  .  %s  .  R-%d" % [n.layer, place, n.id] if place != "" else "L%d  .  R-%d" % [n.layer, n.id]
+	var sub: String = "L%d  %s  R-%d" % [n.layer, place, n.id] if place != "" else "L%d  R-%d" % [n.layer, n.id]
 	return {"title": BWords.node_word(n.type), "sub": sub, "rows": rows, "onward": onward_kinds(s, n)}
 
 
@@ -106,12 +108,10 @@ static func final_note(gs: BCampaignSession) -> Dictionary:
 	rows.append(_t(TranslationServer.translate("Ends the street.")))
 	var site: Dictionary = gs.c.site(s.site_id)
 	var heat: int = gs.clear_heat(site) if not site.is_empty() else -1
-	return {"title": _t(TranslationServer.translate("FINAL TARGET  .  L%d %s")) % [fin.layer, BWords.node_word(fin.type)], "rows": rows,
+	return {"title": _t(TranslationServer.translate("FINAL TARGET  L%d %s")) % [fin.layer, BWords.node_word(fin.type)], "rows": rows,
 		"heat": heat}
 
 
-## The label of the GO key for room `n` ("GO  .  RACK": the room kind's last word), "" when there is none.
+## The room word of the GO key for room `n`: the same word the hover card names (one source, BWords), "" when there is none.
 static func go_word(n: StreetNodeState) -> String:
-	var w: String = BWords.node_word(n.type)
-	var i: int = w.rfind(" ")
-	return w.substr(i + 1) if i >= 0 else w
+	return BWords.node_word(n.type) if n != null else ""

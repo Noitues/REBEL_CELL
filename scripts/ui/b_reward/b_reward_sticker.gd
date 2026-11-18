@@ -12,9 +12,11 @@ var d: BCardData = null
 var selected: bool = false
 var _hot: bool = false
 var _paint: Control = null
-## The sticker body inside its box (share) and its resting tilt (deg).
+## r3: the acid halo drawn on the die-cut outline (AcidHalo.frame_on hands it here) and its breath (0..1).
+var _halo: bool = false
+var _pulse: float = 0.0
+## The sticker body inside its box (share). Its tilt, border, shadow and lift: NotebookLook's Sticker group (r3).
 const BODY_SHARE := 0.8
-const TILT := -3.0
 ## A box narrower than this drops the type plate.
 const COMPACT_W := 110.0
 
@@ -47,6 +49,27 @@ func set_selected(on: bool) -> void:
 		_paint.queue_redraw()
 
 
+## AcidHalo (r3): this sticker carries the page's one halo on its own outline.
+func set_halo(on: bool) -> void:
+	_halo = on
+	if _paint != null:
+		_paint.queue_redraw()
+
+
+## AcidHalo (r3): the halo's breath (0 at rest, 1 at its peak).
+func halo_pulse(p: float) -> void:
+	_pulse = p
+	if _paint != null:
+		_paint.queue_redraw()
+
+
+## The resting tilt (degrees): the look's, turned by a jitter fixed by the card key (deterministic, no RNG).
+func tilt_deg() -> float:
+	var nb: NotebookLook = NotebookLook.shared()
+	var h: int = absi(k.hash()) % 2001
+	return nb.sticker_tilt + nb.sticker_tilt_jitter * (float(h) / 1000.0 - 1.0)
+
+
 func _set_hot(on: bool) -> void:
 	_hot = on
 	if _paint != null:
@@ -75,16 +98,45 @@ func _plate_text() -> String:
 
 func _draw_sticker() -> void:
 	var look: DefaceLook = DefaceLook.shared()
-	var lit: bool = selected or _hot
-	var lift: float = look.held_lift * 0.5 if lit else 0.0
+	var nb: NotebookLook = NotebookLook.shared()
+	var lift: float = nb.sticker_lift_px if selected else (nb.sticker_lift_px * 0.4 if _hot else 0.0)
 	var body: Vector2 = size * BODY_SHARE
 	var shape: PackedVector2Array = DefaceDraw.silhouette(look.kind_shape(d.kind if d != null else ""), body)
 	var ci: Control = _paint
-	ci.draw_set_transform(size * 0.5 + Vector2(0, -lift), deg_to_rad(TILT), Vector2.ONE)
-	var border: float = look.die_cut_for(look.name_px)
+	var scale_k: float = clampf(size.x / 180.0, 0.4, 1.0)  # a mini sticker keeps its border in proportion
+	var border: float = look.die_cut_for(look.name_px) * nb.sticker_border_k * scale_k
+	var outline: Array = Geometry2D.offset_polygon(shape, border, Geometry2D.JOIN_ROUND)
+	# r3: the soft shadow the vinyl lays on the paper (it grows and falls away as the sticker lifts)
+	ci.draw_set_transform(size * 0.5, deg_to_rad(tilt_deg()), Vector2.ONE)
+	var sh_off: Vector2 = nb.sticker_shadow_offset * scale_k + Vector2(0, lift * 0.5)
+	var n_sh: int = maxi(1, nb.sticker_shadow_passes)
+	for i in n_sh:
+		var grow: float = (nb.sticker_shadow_blur * scale_k + lift * 0.4) * float(i + 1) / float(n_sh)
+		var sc: Color = nb.sticker_shadow
+		sc.a *= (1.0 - lift / maxf(1.0, nb.sticker_lift_px) * 0.35) / float(n_sh)
+		for p in Geometry2D.offset_polygon(shape, border + grow, Geometry2D.JOIN_ROUND):
+			var moved := PackedVector2Array()
+			for v in p:
+				moved.append(v + sh_off)
+			ci.draw_colored_polygon(moved, sc)
+	ci.draw_set_transform(size * 0.5 + Vector2(0, -lift), deg_to_rad(tilt_deg()), Vector2.ONE)
+	# r3: the one acid halo on the die-cut outline (a soft glow round it, a crisp core line on it), no box
+	if _halo:
+		var steps: int = 5
+		for i in range(steps, 0, -1):
+			var g: float = nb.halo_glow_px * (1.0 + 0.25 * _pulse) * float(i) / float(steps)
+			var gc: Color = nb.acid
+			gc.a = nb.halo_glow_a * 0.32 * (1.0 - float(i - 1) / float(steps))
+			for p in Geometry2D.offset_polygon(shape, border + g, Geometry2D.JOIN_ROUND):
+				ci.draw_colored_polygon(p, gc)
 	# A2 art: the selected sticker's halo is the page's one AcidHalo (BRewardScreen._dress_notebook), not rings here
 	var kc: Color = look.kind_color(d.kind if d != null else "")
 	DefaceDraw.die_cut(ci, shape, kc, look, border, false, lift)
+	if _halo:
+		for p in outline:
+			var ring := PackedVector2Array(p)
+			ring.append(p[0])
+			ci.draw_polyline(ring, nb.acid, nb.halo_core_px, true)
 	var icons: CardIconLook = CardIconLook.shared()
 	CardIcons.draw(ci, icons, k, body * icons.hand_at, body.y * icons.hand_share, icons.hand_keyline_share, Palette.NO_TINT)
 	var disp: Font = Palette.display()

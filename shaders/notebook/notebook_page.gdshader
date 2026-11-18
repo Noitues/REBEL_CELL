@@ -14,6 +14,14 @@ uniform vec4 paper : source_color = vec4(0.969, 0.965, 0.941, 1.0);
 uniform sampler2D grain : filter_linear, repeat_enable;
 uniform float grain_px = 256.0;
 uniform float grain_k = 0.35;
+// r3: the fibres (a coarser, turned octave of the grain) and the outer corners' curl (see NotebookLook).
+uniform float grain2_px = 610.0;
+uniform float grain2_k = 0.18;
+uniform float curl_px = 26.0;
+uniform float curl_flap_shade = 0.07;
+uniform float curl_under_shade = 0.10;
+uniform float curl_shadow_px = 7.0;
+uniform float curl_shadow_k = 0.16;
 uniform vec4 rule_color : source_color = vec4(0.471, 0.659, 0.863, 0.39);
 uniform float rule_first = 64.0;
 uniform float rule_pitch = 21.0;
@@ -52,6 +60,9 @@ void fragment() {
 	vec3 c = paper.rgb * (1.0 - 0.04 * p.y / max(1.0, page_size.y));
 	float g = texture(grain, p / grain_px).r - 0.5;
 	c *= 1.0 + g * grain_k;
+	vec2 q2 = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p / grain2_px;
+	c *= 1.0 + (texture(grain, q2 * vec2(1.0, 0.35)).r - 0.5) * grain2_k;
+	vec3 bare = c;  // the paper with no rules (the back of a curled corner, the next page under it)
 	// rules (from the first one down, never above it)
 	if (p.y >= rule_first - rule_pitch * 0.5) {
 		float k = round((p.y - rule_first) / rule_pitch);
@@ -72,6 +83,22 @@ void fragment() {
 		float u = clamp(d / max(1.0, page_size.x), 0.0, 1.0);
 		f += bulge_k * sin(u * PI * 0.9);
 		f -= edge_k * pow(clamp((u - 0.86) / 0.14, 0.0, 1.0), 2.0);
+	}
+	// r3: the outer corners curl (the fore-edge is away from the spine): the corner past the fold shows the next page,
+	// the flap (the corner folded over) lies mirrored inside the fold, and casts a soft shadow on the page
+	if (gutter_side != 0.0 && curl_px > 0.0) {
+		float ox = gutter_side > 0.0 ? p.x : page_size.x - p.x;
+		float oy = min(p.y, page_size.y - p.y);
+		float s = ox + oy;
+		if (s < curl_px) {
+			c = bare * (1.0 - curl_under_shade * (1.0 - s / curl_px));
+		} else if (s < curl_px * 2.0 && ox >= s - curl_px && oy >= s - curl_px) {
+			float t = (s - curl_px) / curl_px;  // 0 at the fold, 1 at the flap's tip
+			c = bare * (1.0 + 0.05 * (1.0 - t)) * (1.0 - curl_flap_shade * t);
+		} else if (s < curl_px * 2.0 + curl_shadow_px && ox >= s - curl_px - curl_shadow_px && oy >= s - curl_px - curl_shadow_px) {
+			float t = (s - curl_px * 2.0) / max(1.0, curl_shadow_px);
+			c *= 1.0 - curl_shadow_k * (1.0 - clamp(t, 0.0, 1.0));
+		}
 	}
 	vec2 b = page_origin + p;
 	f += lamp_k * clamp(1.0 - length((b - lamp) / lamp_radius), 0.0, 1.0);

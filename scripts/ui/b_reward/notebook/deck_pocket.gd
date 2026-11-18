@@ -2,17 +2,16 @@ class_name DeckPocket
 extends Control
 ## Reward A2: the deck as a kraft library pocket glued into the loot log page (concept nb_n.lib_pocket): the backs of
 ## the deck's stickers standing up out of its mouth, the kraft pocket (its shoulders cut down from the middle, the baked
-## kraft stock tinted light to dark, a thumb notch at the mouth, the glued side flaps), and the count written ON it in
+## kraft stock tinted light to dark, a thumb notch at the mouth, its stitched sides and foot), and the count written ON it in
 ## marker: DECK underlined, then "13 + 1 = 14" with the new total in red (or "16 cards" when nothing changed). The
 ## pick's tether lands at `mouth()`; `pulse()` swells it as a pick lands (Motion `land_motion`). Look: NotebookLook.
 ## View only.
 
 const PEEK_TOP := 0.55
-## The thumb notch: a half-moon cut down from the mouth (radii as shares of the pocket), the card backs showing in it.
+## The thumb notch: a half-moon cut down from the mouth (radii as shares of the pocket), the pocket's back showing in it.
 const NOTCH_SHARE := Vector2(0.15, 0.14)
 const NOTCH_POINTS := 18
-const NOTCH_BACK_DARKEN := 0.12
-const FLAP_INSET := 5.0
+const NOTCH_BACK_DARKEN := 0.35
 const TEXT_INSET := Vector2(17, 0)
 ## The pocket's two written rows (baselines as shares of its height): DECK, then the sum (SC5b's +1 chip sits under).
 const HEAD_ROW := 0.33
@@ -69,6 +68,18 @@ func pulse() -> void:
 	_pop = Motion.pop(self, look.land_motion)
 
 
+## r3: a run of stitches from `a` to `b` (dashes of the look's length and gap).
+func _stitch(a: Vector2, b: Vector2) -> void:
+	var L := look
+	var run: float = a.distance_to(b)
+	var dir: Vector2 = (b - a) / maxf(1.0, run)
+	var at: float = 0.0
+	while at < run:
+		var e: float = minf(run, at + L.stitch_dash)
+		draw_line(a + dir * at, a + dir * e, L.stitch_ink, 1.6, true)
+		at = e + L.stitch_gap
+
+
 func _top() -> float:
 	return size.y - look.pocket_size.y
 
@@ -77,19 +88,41 @@ func _draw() -> void:
 	var L := look
 	var top: float = _top()
 	var w: float = L.pocket_size.x
-	# the deck stickers' backs standing in the pocket
+	var h: float = L.pocket_size.y
+	# r3: the pocket's shadow on the page
+	var shadow := PackedVector2Array([Vector2(0, top + L.pocket_shoulder), Vector2(w * 0.5, top), Vector2(w, top + L.pocket_shoulder),
+		Vector2(w, top + h), Vector2(0, top + h)])
+	for i in shadow.size():
+		shadow[i] += L.pocket_shadow_offset
+	draw_colored_polygon(shadow, L.pocket_shadow)
+	# the mouth's dark: the inside of the pocket behind the stickers
+	draw_colored_polygon(PackedVector2Array([Vector2(3, top + L.pocket_shoulder), Vector2(w * 0.5, top - 3.0),
+		Vector2(w - 3, top + L.pocket_shoulder), Vector2(w - 3, top + L.pocket_shoulder + 6.0), Vector2(3, top + L.pocket_shoulder + 6.0)]),
+		L.mouth_dark)
+	# r3: the deck's stickers standing in the pocket, die-cut vinyl (white border, keyline, an ink each, a small turn)
 	for k in L.peek_count:
 		var cx: float = L.peek_size.x * 0.5 + k * (w - L.peek_size.x) / maxf(1.0, L.peek_count - 1) + NotebookInk.jitter(k, 1) * 4.0
 		var rise: float = L.peek_rise.x * 0.5 * (1.0 + NotebookInk.jitter(k, 2))
-		var r := Rect2(Vector2(cx - L.peek_size.x * 0.5, top - L.peek_size.y * PEEK_TOP - rise), L.peek_size)
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = L.peek_stock if k % 2 == 1 else L.peek_stock_alt
-		sb.border_color = L.peek_edge
-		sb.set_border_width_all(1)
-		sb.set_corner_radius_all(roundi(L.peek_size.x * 0.22))
-		draw_style_box(sb, r)
+		var r := Rect2(Vector2(-L.peek_size.x * 0.5, -L.peek_size.y * 0.5), L.peek_size)
+		var at := Vector2(cx, top - L.peek_size.y * PEEK_TOP - rise + L.peek_size.y * 0.5)
+		draw_set_transform(at, deg_to_rad(L.peek_turn * NotebookInk.jitter(k, 3)), Vector2.ONE)
+		var body: PackedVector2Array = DefaceDraw.rect_poly(r.grow(-L.peek_border_px), L.peek_size.x * 0.24)
+		var cut: PackedVector2Array = DefaceDraw.rect_poly(r, L.peek_size.x * 0.24 + L.peek_border_px)
+		var back: PackedVector2Array = cut.duplicate()
+		for i in back.size():
+			back[i] += Vector2(1.5, 2.0)
+		draw_colored_polygon(back, Color(L.pocket_shadow, L.pocket_shadow.a * 0.8))
+		draw_colored_polygon(cut, L.peek_stock.lightened(0.5))
+		var ink: Color = L.peek_inks[k % L.peek_inks.size()] if not L.peek_inks.is_empty() else L.peek_stock
+		draw_colored_polygon(body, ink)
+		var ring := PackedVector2Array(cut)
+		ring.append(cut[0])
+		draw_polyline(ring, L.peek_edge, 1.2, true)
+		# the gloss band across the vinyl's top
+		var gl := Rect2(r.position + Vector2(L.peek_border_px * 2.0, L.peek_border_px * 2.0), Vector2(r.size.x - L.peek_border_px * 4.0, 4.0))
+		draw_rect(gl, Color(L.peek_stock.lightened(0.8), 0.35))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# the pocket: shoulders cut down from the middle, kraft stock light at the mouth to dark at the foot
-	var h: float = L.pocket_size.y
 	var pts := PackedVector2Array([Vector2(0, top + L.pocket_shoulder), Vector2(w * 0.5, top), Vector2(w, top + L.pocket_shoulder),
 		Vector2(w, top + h), Vector2(0, top + h)])
 	var cols := PackedColorArray([L.kraft_light, L.kraft_light, L.kraft_light, L.kraft_dark, L.kraft_dark])
@@ -97,17 +130,21 @@ func _draw() -> void:
 	for p in pts:
 		uvs.append(p / L.kraft_px)
 	draw_polygon(pts, cols, uvs, load(L.kraft_path) as Texture2D)
-	# the thumb notch and the glued flaps
+	# the thumb notch
 	var rad: Vector2 = L.pocket_size * NOTCH_SHARE
 	var moon := PackedVector2Array()
 	for i in NOTCH_POINTS + 1:
 		var t: float = PI * float(i) / float(NOTCH_POINTS)
 		moon.append(Vector2(w * 0.5, top) + Vector2(cos(t) * rad.x, sin(t) * rad.y))
-	draw_colored_polygon(moon, L.peek_stock.darkened(NOTCH_BACK_DARKEN))
+	draw_colored_polygon(moon, L.kraft_dark.darkened(NOTCH_BACK_DARKEN))  # r3: the pocket's back through the notch
 	draw_polyline(moon, L.notch_shade, 1.5, true)
-	for x in [FLAP_INSET, w - FLAP_INSET]:
-		NotebookInk.stroke(self, Vector2(x, top + L.pocket_shoulder + FLAP_INSET * 2.0), Vector2(x, top + h - FLAP_INSET), Color(L.kraft_dark.darkened(0.3), 0.55),
-			1.4, roundi(x), L)
+	# r3: the lip's light along the cut shoulders, and the stitching down the sides and across the foot
+	draw_polyline(PackedVector2Array([Vector2(1, top + L.pocket_shoulder + 1.5), Vector2(w * 0.5, top + 1.5),
+		Vector2(w - 1, top + L.pocket_shoulder + 1.5)]), L.lip_light, 2.0, true)
+	var si: float = L.stitch_inset
+	_stitch(Vector2(si, top + L.pocket_shoulder + si), Vector2(si, top + h - si))
+	_stitch(Vector2(si, top + h - si), Vector2(w - si, top + h - si))
+	_stitch(Vector2(w - si, top + h - si), Vector2(w - si, top + L.pocket_shoulder + si))
 	# the count, written on the pocket
 	var f: Font = Palette.hand()
 	var y: float = top + h * HEAD_ROW
