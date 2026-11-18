@@ -597,26 +597,32 @@ func _rs1b() -> void:
 	g.move("deploy")
 	await _rs1b_show()
 	await _shot("b_target_plan")
-	# the target's operative evacuates: the raid moves on to the next stop
-	g.move("evac:%d" % g.c.crew[0].id)
-	await _rs1b_show()
-	await _shot("c_next_brief" if g.c.screen == BCampaignState.SCREEN_BRIEF else "c_next")
+	# the rounds play on (the rules' own moves): each later stop is shot at its plan, before its first round
 	var hq_shot: bool = false
+	var next_shot: bool = false
 	for guard in 24:
 		if g.c.screen == BCampaignState.SCREEN_BRIEF:
 			g.move("deploy")
 		elif g.c.screen == BCampaignState.SCREEN_RAID:
 			var b: Dictionary = g.raid.route_banner()
-			if not hq_shot and int(b.get("stop", 0)) == (b.get("stops", []) as Array).size() and g.c.rs != null and g.c.rs.d.get("result") == null:
+			var n: int = (b.get("stops", []) as Array).size()
+			var fresh: bool = g.c.rs != null and g.c.rs.d.get("result") == null
+			if fresh and not next_shot and n > 2 and int(b.get("stop", 0)) == 2:
+				await _rs1b_show()
+				await _shot("c_next_plan")
+				next_shot = true
+			if fresh and not hq_shot and int(b.get("stop", 0)) == n:
 				await _rs1b_show()
 				await _shot("d_hq_plan")
 				hq_shot = true
-			if g.c.rs != null and g.c.rs.d.get("result") == null:
+			if fresh:
 				g.move("round")
 			else:
 				g.move("continue")
 		else:
 			break
+	if not next_shot:
+		_missing("c_next_plan")
 	if not hq_shot:
 		_missing("d_hq_plan")
 	if g.c.screen == BCampaignState.SCREEN_AFTER:
