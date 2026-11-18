@@ -59,7 +59,9 @@ const NEXT_RING_AT := 0.72
 const NEXT_RING_PX := 3.0
 const NEXT_RING_WOBBLE := 0.08
 const NEXT_RING_STEPS := 36
-## The frames (the cut corner is GlassPanel's): edge width per rank, glow size per rank, the plate's chamfer.
+## The REPAIR card's cut corner; the frames (their cut corner is GlassPanel's): edge width per rank, glow size per
+## rank, the plate's chamfer.
+const CUT := 14
 const EDGE_HERO := 3
 const EDGE_A := 2
 const EDGE_B := 1

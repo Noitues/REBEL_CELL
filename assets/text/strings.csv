@@ -3102,6 +3102,7 @@ OPERATIVE LOST,OPERATIVE LOST
 OPTIONS,OPTIONS
 ORDER,ORDER
 ORDER %d cr,ORDER %d cr
+ORDERED  .  arrives next raid,ORDERED  .  arrives next raid
 ORDERS,ORDERS
 OUR HQ,OUR HQ
 OURS,OURS
@@ -4934,7 +4935,6 @@ VISITOR RECORD,VISITOR RECORD
 VOICE ONLY // NO FEED,VOICE ONLY // NO FEED
 VOICE TRANSCRIPT,VOICE TRANSCRIPT
 Virus,Virus
-WAITING,WAITING
 WANTED,WANTED
 WARD,WARD
 "WARD and BILLING are the two towers. Hover or select a room to read its tower, how you enter it and the exact Bloom gap entering it leaves.","WARD and BILLING are the two towers. Hover or select a room to read its tower, how you enter it and the exact Bloom gap entering it leaves."
