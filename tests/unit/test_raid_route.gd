@@ -396,3 +396,93 @@ func test_the_fixed_grids_survive_a_save_inside_the_route() -> void:
 		assert_eq(_stop_sigs(back), want, "save mid-raid -> load: the same grids for every stop")
 		var i: int = int((back as BCampaignSession).c.rctx["stopIdx"])
 		assert_eq(_gsig((back as BCampaignSession).raid.grid_of((back as BCampaignSession).c.rctx["gspec"])), want[i], "and the stop in play is its fixed grid")
+
+
+# ---------------------------------------------------------------- RR2: every stop's dock sockets are known at raid start
+
+## `stop_sockets` as one comparable string: operative id -> cells, ids ascending.
+func _ssig(g: BCampaignSession, i: int) -> String:
+	var m: Dictionary = g.raid.stop_sockets(i)
+	var out: PackedStringArray = PackedStringArray()
+	for id in m:
+		var cs: PackedStringArray = PackedStringArray()
+		for c in m[id]:
+			cs.append(str(c))
+		out.append("%d:%s" % [int(id), ",".join(cs)])
+	return ";".join(out)
+
+
+## Two sites claimed, crew 0 at the target, crew 1 at the site on the way, the rest at HQ; the raid begun.
+func _docked_raid() -> BCampaignSession:
+	TakeoverContent.shared().levers["routeRule"] = 1
+	var a: Array = _two_sites()
+	var g: BCampaignSession = a[0]
+	g.c.stn_at[g.c.crew[1].id] = String((a[2] as Dictionary)["id"])
+	g.raid.begin_raid(g.K.lv(g.cr.heat_mark_levers[0]))
+	return g
+
+
+func test_stop_sockets_are_the_stationed_operatives_sockets_and_equal_the_raid_at_that_stop() -> void:
+	var g: BCampaignSession = _docked_raid()
+	assert_true(g.raid.dock_active(), "the campaign docks (slot rule on)")
+	var m0: Dictionary = g.raid.stop_sockets(0)
+	assert_eq(m0.keys(), [g.c.crew[0].id], "stop 1: only the operative stationed at the target")
+	assert_false((m0[g.c.crew[0].id] as Array).is_empty(), "it has sockets")
+	assert_eq(g.raid.stop_sockets(1).keys(), [g.c.crew[1].id], "stop 2: the operative stationed there")
+	assert_true(g.raid.stop_sockets(2).is_empty(), "the HQ stop: nobody stationed there")
+	assert_true(g.raid.stop_sockets(3).is_empty(), "outside the route: empty")
+	assert_true(g.raid.stop_sockets(-1).is_empty())
+	# the raid at stop 1: its real state's sockets for the same operatives
+	var s0: BRaidState = g.raid.brief_preview()
+	assert_eq(_compare_sockets(g, s0, m0), 1, "stop 1: the stationed operative's sockets equal the raid's")
+	assert_true(bool(g.move("evac:%d" % g.c.crew[0].id)["ok"]), "the target's operative evacuates")
+	assert_eq(int(g.c.rctx["stopIdx"]), 1)
+	var m1: Dictionary = g.raid.stop_sockets(1)
+	var s1: BRaidState = g.raid.brief_preview()
+	assert_eq(_compare_sockets(g, s1, m1), 1, "stop 2: the stationed operative's sockets equal the raid's")
+
+
+## How many of the accessor's operatives (campaign ids) have, in the raid state `s` (its own operative ids, matched by
+## codename), exactly these sockets. The raid must hold every one of them.
+func _compare_sockets(g: BCampaignSession, s: BRaidState, m: Dictionary) -> int:
+	var n: int = 0
+	for id in m:
+		var cs: String = g.c.op(int(id)).cs
+		for o in s.d["ops"]:
+			if String(o["cs"]) == cs:
+				assert_eq(RaidDock.sockets_of(s, o), m[id], "%s: sockets equal the raid's" % cs)
+				n += 1
+	return n
+
+
+func test_stop_sockets_ignore_plays_and_buys_draw_no_stream_and_change_only_with_stations() -> void:
+	var g: BCampaignSession = _docked_raid()
+	var want: Array = [_ssig(g, 0), _ssig(g, 1), _ssig(g, 2)]
+	var saved: String = BCampaignSave.to_text(BCampaignSave.save(g))
+	assert_eq([_ssig(g, 0), _ssig(g, 1), _ssig(g, 2)], want, "asking twice gives the same")
+	assert_eq(BCampaignSave.to_text(BCampaignSave.save(g)), saved, "the accessor changes nothing (no state, no stream)")
+	g.c.heat += 7
+	g.c.credits += 50
+	assert_true(bool(g.move("deploy")["ok"]), "deploy")
+	assert_true(bool(g.move("round")["ok"]), "a round is played")
+	assert_eq(_ssig(g, 1), want[1], "a round at stop 1 leaves stop 2's sockets")
+	assert_eq(_ssig(g, 2), want[2], "and the HQ stop's")
+	# a station change: the operative at stop 2 falls back to HQ
+	g.c.stn_at[g.c.crew[1].id] = BCampaignState.HQ
+	assert_eq(g.raid.stop_sockets(1).size(), 0, "nobody at stop 2 now: no sockets")
+	assert_eq(_ssig(g, 0), want[0], "stop 1 is untouched")
+	assert_ne(_ssig(g, 2), want[2], "the HQ stop now carries the operative that fell back")
+
+
+func test_stop_sockets_survive_a_save() -> void:
+	TakeoverContent.shared().levers["routeRule"] = 1
+	var ct: Array = _campaign_transition()
+	assert_false(ct.is_empty(), "a campaign golden moves a fallen stop on")
+	if ct.is_empty():
+		return
+	var g: BCampaignSession = Golden.replay(String(ct[0]), [], int(ct[1]) + 1)["session"]
+	var back: Variant = BCampaignSave.load_save(BCampaignSave.from_text(BCampaignSave.to_text(BCampaignSave.save(g))))
+	assert_true(back is BCampaignSession, "the save loads")
+	if back is BCampaignSession:
+		for i in (g.c.rctx["stops"] as Array).size():
+			assert_eq(_ssig(back, i), _ssig(g, i), "stop %d: save -> load gives the same sockets" % (i + 1))
