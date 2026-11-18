@@ -2104,3 +2104,7 @@ From the user directly (art session), after the archive scout and blind judge (a
    close-up) is its close camera.
 4. **Next:** art polishes E as a concept to 8.5, then a Godot feasibility plan (room kit for the six node kinds, link kit,
    seeded layout from street_r2) before any port slice. Netrun e473ee46e (DetMath fix) still merges; its B4 look work stops.
+5. **Clarified by the user (same day):** E must be on the REAL game streets. We adapt the current Godot street view
+   toward E's qualities (side-on read of the street, rooms you can see into in the street's own buildings, physical
+   paths: catwalks / skybridges / lifts / ducts) rather than building E's Blender street and back-tracking. The B4
+   r5 work (nodes pinned to room fronts, lit rooms) carries over.
