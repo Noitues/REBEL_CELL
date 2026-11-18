@@ -779,6 +779,11 @@ func _place() -> void:
 		# RS1b pass 6 (judge raid_ig9, B5's scale): a compact raid's plan closes in on the target board
 		if lk.plan_target_fill > 0.0 and not look_skin().compact_route().is_empty():
 			fill_target(cfg, site_world(cfg, g, at), free.size, cam, lk.plan_target_fill, lk.plan_frame_min_ortho)
+	# A-196 (noir side version, the reference's street scale): every step frames the stop fought's neighbourhood close:
+	# centred on its site and zoomed in until the site fills RaidLook noir_target_fill of the window (never below
+	# noir_min_ortho BU across), so the board stays whole while the blocks round it read at street scale
+	if lk.noir() and lk.noir_target_fill > 0.0:
+		fill_target(cfg, site_world(cfg, g, at), free.size, cam, lk.noir_target_fill, lk.noir_min_ortho)
 	# SC4c: framed in the free window, drawn on the full picture: the same px per world unit, the framed grid kept in the window
 	cam.ortho *= r.size.x / free.size.x
 	cam.viewport = r.size

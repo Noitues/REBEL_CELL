@@ -659,6 +659,11 @@ func plan_quiet(step: String) -> float:
 ## raid view's noir look, behind this switch (false = the shipped look, untouched). View only: RaidNoirLayer draws the
 ## route ribbons, their spill and the holo ring stacks; the 3D buildings and the picture grade take the numbers below.
 @export var noir_on: bool = false
+## Street scale (the reference: a close oblique over a few blocks): every step's camera centred on the stop fought's
+## site, zoomed in until the site fills this share of the free window's area (0 = the shipped framing), never below
+## `noir_min_ortho` BU across. The board must stay whole, so this is as close as the placement allows.
+@export var noir_target_fill: float = 0.62
+@export var noir_min_ortho: float = 40.0
 ## City darkening (city_building.gdshader noir_*): every building off the kept boxes at this value and saturation,
 ## mixed toward the slate ink by `noir_slate_k`; its emission down to `noir_emit`, except a sparse `noir_win_keep`
 ## share of buildings that keep `noir_win_emit` of theirs, warmed toward `noir_warm` by `noir_warm_k`.
@@ -679,7 +684,7 @@ func plan_quiet(step: String) -> float:
 ## the cool wash share and the contrast off the kept spots (a spot of `noir_spot_r` px, falloff px, round each kept
 ## stop); the corridor and route glow of the shipped grade off.
 @export var noir_grade_value: float = 0.68
-@export var noir_grade_sat: float = 0.45
+@export var noir_grade_sat: float = 0.85
 @export var noir_grade_wash_k: float = 0.3
 @export var noir_grade_contrast: float = 1.1
 @export var noir_spot_r: float = 40.0
@@ -695,24 +700,26 @@ func plan_quiet(step: String) -> float:
 ## The route ribbons (RaidNoirLayer): strands across the street (their inks in order across, cyan dominant), the gap
 ## between them and their core width (px), the corner fillet radius (px), a wide soft glow under every strand (width
 ## px, alpha) and the core's alpha. Drawn additive.
-@export var noir_strand_inks: Array[Color] = [Palette.NET_CYAN, Palette.NET_CYAN, Palette.CELL_PINK, Palette.NET_CYAN, Palette.CELL_PINK]
-@export var noir_strand_gap_px: float = 5.0
-@export var noir_strand_px: float = 1.5
-@export var noir_corner_px: float = 26.0
+@export var noir_strand_inks: Array[Color] = [Palette.NET_CYAN, Palette.CELL_PINK, Palette.NET_CYAN, Palette.NET_CYAN, Palette.CELL_PINK, Palette.NET_CYAN]
+@export var noir_strand_gap_px: float = 4.5
+@export var noir_strand_px: float = 2.0
+@export var noir_corner_px: float = 30.0
+## The street walk's one-lot jogs within this many px of a straighter line are dropped before the fillets.
+@export var noir_simplify_px: float = 16.0
 @export var noir_corner_steps: int = 6
-@export var noir_glow_px: float = 7.0
-@export var noir_glow_alpha: float = 0.1
+@export var noir_glow_px: float = 10.0
+@export var noir_glow_alpha: float = 0.13
 @export var noir_core_alpha: float = 0.75
 ## The data traffic along the strands: dashes `noir_dash_px` long every `noir_dash_every_px`, `noir_dash_w_px` wide,
 ## running at `noir_dash_speed` px/s (each strand phase shifted by `noir_dash_shift`), in the white-hot ink.
-@export var noir_dash_px: float = 9.0
-@export var noir_dash_every_px: float = 52.0
+@export var noir_dash_px: float = 8.0
+@export var noir_dash_every_px: float = 75.0
 @export var noir_dash_w_px: float = 1.6
 @export var noir_dash_speed: float = 70.0
 @export var noir_dash_shift: float = 0.37
 @export var noir_dash_ink: Color = Palette.TEXT_HI
 ## The white-hot core's share of the leg's strength.
-@export var noir_dash_hot: float = 0.7
+@export var noir_dash_hot: float = 0.45
 ## A leg's strength by its place on the route (the shipped route language: the walked part dim, the next leg full, the
 ## later legs between, a leg past a hold faint; no new red), and the off-map ends' strength.
 @export var noir_leg_k: Dictionary = {"walked": 0.3, "next": 1.0, "later": 0.55, "off": 0.15}
@@ -723,11 +730,11 @@ func plan_quiet(step: String) -> float:
 ## `noir_spill_px` wide, each at `noir_spill_alpha`), and the faint light on the walls by the route
 ## (city_building.gdshader: its ink, strength, reach and height, in lots).
 @export var noir_spill_ink: Color = Palette.NET_CYAN
-@export var noir_spill_px: float = 46.0
-@export var noir_spill_layers: int = 4
-@export var noir_spill_alpha: float = 0.05
+@export var noir_spill_px: float = 80.0
+@export var noir_spill_layers: int = 5
+@export var noir_spill_alpha: float = 0.06
 @export var noir_wall_ink: Color = Palette.NET_CYAN
-@export var noir_wall_k: float = 1.4
+@export var noir_wall_k: float = 2.0
 @export var noir_wall_r_lots: float = 2.0
 @export var noir_wall_h_lots: float = 1.2
 ## The holo ring stack at each stop (on its ground ellipse): rings at these shares of the stop's ring, their width (px),
@@ -745,12 +752,22 @@ func plan_quiet(step: String) -> float:
 @export var noir_ticks: int = 24
 @export var noir_tick_px: float = 5.0
 @export var noir_glyph_px: float = 9.0
-@export var noir_ring_cur: bool = true
+@export var noir_ring_cur: bool = false
 ## The stop fought's stack: thin holo rings just outside its own ring (shares of it), ticks on the middle one, no glyph.
 @export var noir_ring_cur_shares: Array[float] = [1.05, 1.09]
 ## The off-map ends' glyphs (the corp's HQ, ours) sit in a stack this many px across (radius), squashed to the ground.
 @export var noir_end_ring_px: float = 30.0
 @export var noir_end_ring_squash: float = 0.55
+## Node rings at the route's street corners (the walk's turns; intersections on the road): a stack `noir_node_r_lots`
+## lots in radius on the ground, at most `noir_nodes_max`, each at least `noir_node_gap_lots` from the others and the
+## stops; a small holo chip (glyph and a code) beside each, `noir_chip_px` type, its ink alpha.
+@export var noir_nodes_max: int = 8
+@export var noir_node_r_lots: float = 1.0
+@export var noir_node_gap_lots: float = 3.0
+@export var noir_stop_r_lots: float = 1.6
+@export var noir_chip_px: int = 13
+@export var noir_chip_alpha: float = 0.8
+@export var noir_chip_gap_px: float = 8.0
 @export var noir_rings_replace: bool = true
 
 ## A-196: a capture's or a dev's noir switch over the shipped `noir_on` (-1 = the look's, 0 off, 1 on); a view-side

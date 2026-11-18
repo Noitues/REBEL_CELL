@@ -19,6 +19,10 @@ var legs: Array[Dictionary] = []
 ## The stop layer whose off-map ends' paths (RaidStopMarksLayer.end_paths, as it last drew them) are drawn at
 ## RaidLook noir_end_k.
 var ends_src: RaidStopMarksLayer = null
+## The off-map ends along the real streets (layer px); when any, drawn in place of the stop layer's straight end paths.
+var end_walks: Array[PackedVector2Array] = []
+## The node ring stacks on the road (the route's street corners and its stops): [{c, a, b, code}].
+var nodes: Array[Dictionary] = []
 ## The holo ring stacks: [{c, a, b (the stop's ground ellipse c + a cos t + b sin t, layer px)}].
 var rings: Array[Dictionary] = []
 ## The layer's own clock (s): the strands' traffic and the rings' arc turn with it. Frozen under reduce motion.
@@ -43,10 +47,12 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var paths: Array[Dictionary] = []
 	for lg in legs:
-		paths.append({"pts": rounded(lg["pts"], look.noir_corner_px, look.noir_corner_steps), "k": float(lg["k"])})
-	var ends: Array[PackedVector2Array] = ends_src.end_paths if ends_src != null and is_instance_valid(ends_src) else ([] as Array[PackedVector2Array])
+		paths.append({"pts": rounded(RaidStopMarksLayer.simplify(lg["pts"], look.noir_simplify_px), look.noir_corner_px, look.noir_corner_steps), "k": float(lg["k"])})
+	var ends: Array[PackedVector2Array] = end_walks
+	if ends.is_empty() and ends_src != null and is_instance_valid(ends_src):
+		ends = ends_src.end_paths
 	for e in ends:
-		paths.append({"pts": rounded(e, look.noir_corner_px, look.noir_corner_steps), "k": look.noir_end_k})
+		paths.append({"pts": rounded(RaidStopMarksLayer.simplify(e, look.noir_simplify_px), look.noir_corner_px, look.noir_corner_steps), "k": look.noir_end_k})
 	# the spill first (the road's soft reflection under every ribbon), then the strands over it
 	for p in paths:
 		_spill(p["pts"], float(p["k"]))
@@ -54,6 +60,10 @@ func _draw() -> void:
 		_ribbon(p["pts"], float(p["k"]))
 	for r in rings:
 		_ring_stack(r, look.noir_ring_cur_shares if bool(r.get("cur", false)) else look.noir_ring_shares)
+	if look.noir_rings_on:
+		for nd in nodes:
+			_ring_stack(nd, look.noir_ring_shares)
+			_chip(nd)
 	# the off-map ends' glyphs sit in a small stack too (the reference's node rings at the route's ends)
 	if ends_src != null and is_instance_valid(ends_src) and look.noir_end_ring_px > 0.0:
 		for g: Vector2 in ends_src.end_glyphs:
@@ -119,6 +129,47 @@ func _ring_stack(r: Dictionary, shares: Array[float]) -> void:
 	var dia := PackedVector2Array([c + Vector2(0.0, -g), c + Vector2(g, 0.0), c + Vector2(0.0, g), c + Vector2(-g, 0.0), c + Vector2(0.0, -g)])
 	draw_polyline(dia, ink, look.noir_ring_px * 1.2, true)
 	draw_circle(c, g * 0.3, look.noir_arc_ink)
+
+
+## A node's small holo chip beside its ring (right of it): a diamond glyph and its code, in the ring's ink.
+func _chip(nd: Dictionary) -> void:
+	var code: String = String(nd.get("code", ""))
+	if code == "":
+		return
+	var c: Vector2 = nd["c"]
+	var rx: float = maxf(absf(Vector2(nd["a"]).x), absf(Vector2(nd["b"]).x))
+	var f: Font = get_theme_default_font()
+	var px: int = look.noir_chip_px
+	var ink := Color(look.noir_ring_ink, look.noir_chip_alpha)
+	var tw: float = f.get_string_size(code, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var h: float = float(px) * 1.3
+	var at := Vector2(c.x + rx + look.noir_chip_gap_px, c.y - h * 1.2)
+	var box := Rect2(at, Vector2(tw + h + 8.0, h))
+	draw_rect(box, Color(ink, look.noir_glow_alpha), true)
+	draw_rect(box, ink, false, 1.0, true)
+	var g: Vector2 = at + Vector2(h * 0.55, h * 0.5)
+	var gs: float = h * 0.28
+	draw_colored_polygon(PackedVector2Array([g + Vector2(0, -gs), g + Vector2(gs, 0), g + Vector2(0, gs), g + Vector2(-gs, 0)]), Color(look.noir_arc_ink, look.noir_chip_alpha))
+	draw_string(f, at + Vector2(h + 2.0, h * 0.5 + float(px) * 0.36), code, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
+
+
+## The corners of the walks `walks` (lots; each straightened) as node spots: every inner joint at least `gap` lots from
+## the stops `stops` and from the spots kept before it (walk then point order), at most `cap`. Pure.
+static func corner_lots(walks: Array[PackedVector2Array], stops: Array[Vector2], gap: float, cap: int) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for w in walks:
+		var p: PackedVector2Array = straighten(w)
+		for i in range(1, p.size() - 1):
+			if out.size() >= cap:
+				return out
+			var ok: bool = true
+			for q in stops:
+				ok = ok and p[i].distance_to(q) >= gap
+			for q in out:
+				ok = ok and p[i].distance_to(q) >= gap
+			if ok:
+				out.append(p[i])
+	return out
 
 
 ## Points of the ellipse c + a cos t + b sin t from `t0` to `t1` (radians), `n` steps. Pure.

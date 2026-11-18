@@ -598,12 +598,39 @@ func _layout_noir(st: Array[Dictionary], cells: Array, seam: CityStopSeam) -> vo
 		for i in range(1, w.size()):
 			segs.append(Vector4(w[i - 1].x, w[i - 1].y, w[i].x, w[i].y))
 	noir_layer.ends_src = stop_layer
+	# the off-map ends along the real streets (the corp's HQ door to the target, the HQ stop on to our real door)
+	noir_layer.end_walks = []
+	var walks: Array[PackedVector2Array] = []
+	for lg in stop_layer.legs:
+		walks.append(lg.get("lots", PackedVector2Array()))
+	for ew: PackedVector2Array in noir_end_walks():
+		noir_layer.end_walks.append(seam.route(ew))
+		walks.append(ew)
+		var wl := PackedVector2Array()
+		for lp: Vector2 in RaidNoirLayer.straighten(ew):
+			var wp: Vector3 = CityIsoCamera.lot_to_world(seam.cfg, lp)
+			wl.append(Vector2(wp.x, wp.z))
+		for i in range(1, wl.size()):
+			segs.append(Vector4(wl[i - 1].x, wl[i - 1].y, wl[i].x, wl[i].y))
+	noir_layer.nodes = []
+	var stop_lots: Array[Vector2] = []
+	for cl: Rect2i in cells:
+		if cl.has_area():
+			stop_lots.append(Vector2(cl.position) + Vector2(cl.size) * 0.5)
+	for nl: Vector2 in RaidNoirLayer.corner_lots(walks, stop_lots, look.noir_node_gap_lots, look.noir_nodes_max):
+		var e: Dictionary = _noir_ellipse(seam, nl, look.noir_node_r_lots)
+		if not e.is_empty() and stop_layer.board.has_point(e["c"]):
+			e["code"] = "%03d" % posmod(int(nl.x) * 37 + int(nl.y) * 11, 1000)
+			noir_layer.nodes.append(e)
+	for i in st.size():
+		var cl2: Rect2i = cells[i]
+		if not cl2.has_area() or (String(st[i]["state"]) == RaidStopMarks.CUR and not look.noir_ring_cur):
+			continue
+		var e2: Dictionary = _noir_ellipse(seam, Vector2(cl2.position) + Vector2(cl2.size) * 0.5, look.noir_stop_r_lots)
+		if not e2.is_empty() and stop_layer.board.has_point(e2["c"]):
+			e2["code"] = String(st[i]["id"])
+			noir_layer.nodes.append(e2)
 	noir_layer.rings = []
-	if look.noir_rings_on:
-		for rg in stop_layer.pencil_rings():
-			if bool(rg["cur"]) and not look.noir_ring_cur:
-				continue
-			noir_layer.rings.append({"c": rg["c"], "a": rg["a"], "b": rg["b"], "cur": bool(rg["cur"])})
 	noir_layer.queue_redraw()
 	if city == null:
 		return
@@ -618,6 +645,50 @@ func _layout_noir(st: Array[Dictionary], cells: Array, seam: CityStopSeam) -> vo
 		"slate_k": look.noir_slate_k, "emit": look.noir_emit, "win_keep": look.noir_win_keep, "win_emit": look.noir_win_emit,
 		"warm": _rgb(look.noir_warm), "warm_k": look.noir_warm_k, "wall_col": _rgb(look.noir_wall_ink), "wall_k": look.noir_wall_k,
 		"wall_r": look.noir_wall_r_lots * bu, "wall_h": look.noir_wall_h_lots * bu}, keep, segs)
+
+
+## A-196: the off-map ends' street walks (lots, lot centres) on a compact raid: the corp's HQ door to the target's
+## door (BCityMap.walk) and the rest of the compact walk past the HQ stop to our real HQ's door. [] when not compact.
+func noir_end_walks() -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	var cr: Dictionary = compact_route()
+	var m: BCityMap = view.gs.city
+	if cr.is_empty() or m == null:
+		return out
+	var stops: Array = view.gs.c.rctx.get("stops", [])
+	var w: Array = cr["walk"]
+	var tp: Dictionary = m.site_place(String(stops[0])) if not stops.is_empty() else {}
+	var ck: int = -1
+	var keys: Array = m.places.keys()
+	keys.sort()
+	for k in keys:
+		if String(m.places[k].get("kind", "")) == BCityMap.KIND_CORP:
+			ck = int(k)
+			break
+	if ck >= 0 and not tp.is_empty():
+		var cw := PackedVector2Array()
+		for l: Vector2i in m.walk(ck, int(tp["key"])):
+			cw.append(Vector2(l) + Vector2(0.5, 0.5))
+		if cw.size() > 1:
+			out.append(cw)
+	var hs: int = int((cr["step"] as Dictionary).get(RaidRoute.HQ, -1))
+	if hs >= 0 and hs < w.size() - 1:
+		var hw := PackedVector2Array()
+		for k2 in range(hs, w.size()):
+			hw.append(Vector2(w[k2]) + Vector2(0.5, 0.5))
+		out.append(hw)
+	return out
+
+
+## A-196: the ground ellipse (layer px: {c, a, b}) of a circle `r_lots` round lot point `p`, through `seam`; {} when
+## it does not project.
+func _noir_ellipse(seam: CityStopSeam, p: Vector2, r_lots: float) -> Dictionary:
+	var q: PackedVector2Array = seam.route(PackedVector2Array([p + Vector2(-r_lots, -r_lots), p + Vector2(r_lots, -r_lots),
+		p + Vector2(r_lots, r_lots), p + Vector2(-r_lots, r_lots)]))
+	if q.size() != 4:
+		return {}
+	var ax: Array[Vector2] = RaidStopMarksLayer.ground_axes(q)
+	return {"c": ax[0], "a": ax[1], "b": ax[2]}
 
 
 ## A-196: the strength key (RaidLook noir_leg_k) of stop layer leg `lg` among the stops `st`: "off" past a hold,
