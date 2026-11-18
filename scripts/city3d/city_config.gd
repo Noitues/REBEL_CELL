@@ -2543,3 +2543,81 @@ func tier_for(city_quality: int) -> int:
 @export var zr_mm_stop_line_px: float = 4.0
 @export var zr_mm_stop_halo_px: float = 9.0
 @export var zr_mm_stop_halo_alpha: float = 0.35
+
+## A-186 facade rules (D:/rc_tmp/critic/world/FACADE_RULES.md; FacadeRules, shaders/city/facade_rules.gdshaderinc): the
+## buildings' windows on a real structure (storeys, corner piers, equal bays, storefronts) and lit by occupancy units
+## (flats, office zones, floors, shop units) over the time of night, never per pane. `fr_on` the master switch; per view
+## (CityView3D.band_lock): the city map, the raid city and the netrun street. Off = every view as before.
+@export var fr_on: bool = false
+@export var fr_on_city_map: bool = true
+@export var fr_on_raid: bool = true
+@export var fr_on_street: bool = true
+## Metres per BU (FACADE_RULES A0: zr_floor_bu 1.8 BU per 3.0 m storey, lot_bu 6 BU = 10 m).
+@export var fr_m_per_bu: float = 1.667
+## Types (FacadeRules.TYPE_*): 0 residential, 1 office, 2 industrial, 3 corp tower. Per type (index = type), metres:
+## the typical storey, the ground storey, the least crown / parapet over the top floor, the corner pier, the bay target,
+## a mechanical floor every n floors (0 = none) and its height, the window (width, height), its sill over the floor, the
+## curtain wall's mullion pitch (0 = punched windows).
+@export var fr_storey_m: PackedFloat32Array = PackedFloat32Array([3.0, 3.9, 4.5, 4.2])
+@export var fr_ground_m: PackedFloat32Array = PackedFloat32Array([3.0, 5.0, 6.0, 9.0])
+@export var fr_ground_retail_m: float = 4.5
+@export var fr_crown_m: PackedFloat32Array = PackedFloat32Array([1.0, 3.0, 0.8, 6.0])
+@export var fr_pier_m: PackedFloat32Array = PackedFloat32Array([0.6, 0.9, 0.6, 1.2])
+@export var fr_bay_m: PackedFloat32Array = PackedFloat32Array([3.0, 7.5, 6.0, 9.0])
+@export var fr_mech_every: PackedInt32Array = PackedInt32Array([20, 15, 0, 15])
+@export var fr_mech_m: PackedFloat32Array = PackedFloat32Array([4.5, 6.0, 0.0, 7.0])
+@export var fr_win_m: PackedVector2Array = PackedVector2Array([Vector2(1.3, 1.5), Vector2(1.5, 2.1), Vector2(1.5, 1.4), Vector2(1.5, 3.2)])
+@export var fr_sill_m: PackedFloat32Array = PackedFloat32Array([0.9, 0.8, 0.0, 0.5])
+@export var fr_mullion_m: PackedFloat32Array = PackedFloat32Array([0.0, 1.5, 0.0, 1.5])
+## The floor line (slab edge) thickness (m) and how dark; residential walls show it only with `fr_res_slab_lines`.
+@export var fr_slab_m: float = 0.3
+@export var fr_slab_dark: float = 0.35
+@export var fr_res_slab_lines: bool = false
+## Typology (FACADE_RULES A1): a corp tower is a corp HQ / landmark prism, or a corp-territory building at least this tall
+## (m); industrial is a territory in `fr_ind_terrs` at most `fr_ind_max_h_m` tall, or any building that low on a footprint of at
+## least `fr_ind_min_fp_m2`; an office is at least `fr_office_min_h_m` tall and wins its seeded `fr_office_share`; the rest
+## is residential. A retail ground floor on `fr_retail_share` of the residential and office buildings with a street front.
+@export var fr_corp_min_h_m: float = 60.0
+@export var fr_ind_terrs: PackedStringArray = PackedStringArray(["meridian"])
+@export var fr_ind_max_h_m: float = 14.0
+@export var fr_ind_min_fp_m2: float = 900.0
+@export var fr_office_min_h_m: float = 30.0
+@export var fr_office_share: float = 0.6
+@export var fr_retail_share: float = 0.7
+## Faces (A2): a face is a front when a street lot lies within `fr_front_max_m` of it; a party wall when another building
+## stands within `fr_party_gap_m`.
+@export var fr_front_max_m: float = 12.0
+@export var fr_party_gap_m: float = 1.5
+## Units (A5): a residential flat spans this many bays (seeded per building in the range); an office building lights per
+## half floor on `fr_office_half_share` of buildings, else per floor; a shop unit spans 1..`fr_shop_bays_max` bays.
+@export var fr_flat_bays: Vector2i = Vector2i(2, 4)
+@export var fr_office_half_share: float = 0.5
+@export var fr_shop_bays_max: int = 2
+## Occupancy (A5): the share of units lit per type row (residential, office, industrial, corp, retail) at the hour bands'
+## centres `fr_occ_hours` (h; after midnight counts on, 24.5 = 00:30). Linear between centres, flat outside.
+@export var fr_occ_hours: PackedFloat32Array = PackedFloat32Array([20.0, 22.5, 24.5, 27.5])
+@export var fr_occ: PackedFloat32Array = PackedFloat32Array([
+	0.60, 0.45, 0.25, 0.08,
+	0.45, 0.20, 0.10, 0.05,
+	0.30, 0.30, 0.30, 0.30,
+	0.55, 0.40, 0.30, 0.25,
+	0.95, 0.80, 0.35, 0.15])
+## The time of night (h) per view: the netrun street a fixed hour; the city map and the raid city from night_share
+## (`fr_map_hour` at dusk .. at full night).
+@export var fr_street_hour: float = 23.0
+@export var fr_map_hour: Vector2 = Vector2(19.0, 23.0)
+## A lit unit's colour per type (residential warm, office cool white, industrial sodium, corp pale) and the retail units';
+## a residential unit is a TV-blue room on `fr_tv_share`. Per unit brightness in `fr_dim_min`..1; an unlit window behind
+## curtains keeps `fr_curtain_k` of a lit one's; the stair core (one bay column of residential towers and offices) at
+## `fr_stair_k`.
+@export var fr_unit_cols: PackedColorArray = PackedColorArray([Color(1.0, 0.68, 0.36), Color(0.82, 0.9, 1.0), Color(1.0, 0.62, 0.22), Color(0.9, 0.95, 1.0)])
+@export var fr_retail_col: Color = Color(1.0, 0.85, 0.6)
+@export var fr_tv_col: Color = Color(0.45, 0.6, 1.0)
+@export var fr_tv_share: float = 0.12
+@export var fr_dim_min: float = 0.6
+@export var fr_curtain_k: float = 0.12
+@export var fr_stair_k: float = 0.45
+## The pier / spandrel tone against the wall (1 = the wall), and the storefront's riser, transom and fascia heights (m).
+@export var fr_pier_k: float = 0.86
+@export var fr_spandrel_k: float = 0.7
+@export var fr_shop_m: Vector3 = Vector3(0.4, 3.2, 0.8)
