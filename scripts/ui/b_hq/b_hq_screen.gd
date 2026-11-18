@@ -333,6 +333,11 @@ func refresh() -> void:
 	_build_next_raid(_slots["NEXTRAID"])
 	_build_order(_slots["ORDER"])
 	_build_services(_slots["SERVICES"])
+	# the grade reads the screen: refresh the back buffer here (else it reads the copy the scrim's blur took of the map)
+	var bb := BackBufferCopy.new()
+	bb.name = "GradeBuffer"
+	bb.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	_body.add_child(bb)
 	var grade := Control.new()
 	grade.name = "SideGrade"
 	grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
