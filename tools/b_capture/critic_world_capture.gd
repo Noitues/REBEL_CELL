@@ -14,6 +14,9 @@ extends Node
 ##           lost and held results with their after-action reports.
 ## Saves <out>/<group>_<NN>_<state>.png and <out>/shots_<group>.json ([{file, group, state}]); prints CRITICCAP lines and
 ## CRITICCAP missing <state> for any state not reached. Windowed only:
+##   rs1b    the RS1b compact raid (tests/fixtures/saves/rs1b_compact_raid.json's route: test_raid_compact's city raid,
+##           seed --seed, default 2): the briefing and plan at the target, at the next stop and at the HQ stop, framed on
+##           the compact graph with the off-map HQ ends parked at the window's edge.
 ##   python tools/run_windowed.py --log <log> --timeout 2400 -- --resolution 1920x1080 --fixed-fps 30 \
 ##       res://tools/b_capture/critic_world_capture.tscn -- --out=<dir> --group=<city|netrun|raid>
 
@@ -121,6 +124,8 @@ func _run() -> void:
 			await _netrun()
 		"raid":
 			await _raid()
+		"rs1b":
+			await _rs1b()
 		_:
 			print("CRITICCAP unknown group %s" % _group)
 	var f := FileAccess.open(_out.path_join("shots_%s.json" % _group), FileAccess.WRITE)
@@ -540,3 +545,123 @@ func _raid() -> void:
 	await _open(HELD_FILE, 888)
 	await _result_alone("f_result_held")
 	await _after_report("f_after_action_held")
+
+
+# --- rs1b -------------------------------------------------------------------------------------------------------------
+
+## test_raid_compact's city raid on seed `seed` (tiers 1 and 2 on our row claimed, one operative stationed at tier 2,
+## routeRule 1, the raid begun): the rs1b_compact_raid fixture's route C2 > C1 > HQ on seed 2.
+func _rs1b_session(seed: int) -> BCampaignSession:
+	TakeoverContent.shared().levers["routeRule"] = 1
+	var g: BCampaignSession = BCampaignSession.new_campaign(seed, null, null, BCitySource.maker())
+	g.move("op:%s" % g.cr.op_classes[0])
+	g.move("op:%s" % g.cr.op_classes[1])
+	g.move("start")
+	var t2: Dictionary = {}
+	for x in g.c.sites:
+		if int(x["row"]) == g.c.our_row and (int(x["col"]) == 1 or int(x["col"]) == 2):
+			x["state"] = "claimed"
+			g.c.claim_seq += 1
+			x["claimedAt"] = g.c.claim_seq
+			x["assets"] = {}
+			if int(x["col"]) == 2:
+				t2 = x
+	g.stn()
+	g.c.stn_at[g.c.crew[0].id] = String(t2["id"])
+	g.c.stn_launches[String(t2["id"])] = 1
+	g.raid.begin_raid(g.K.lv(g.cr.heat_mark_levers[0]))
+	return g
+
+
+func _rs1b_show() -> void:
+	game.refresh()
+	for i in CITY_WAIT_CAP:
+		if game.view is BRaidView and _raid_view().city_built():
+			await _frames(30)
+			break
+		await get_tree().process_frame
+	if _raid_view() != null:
+		var cam: Variant = _raid_view().get("_seated")
+		var sk: RaidLookSkin = _raid_view().look_skin()
+		print("CRITICCAP frame rs1b stop=%s step=%s lots=%d ortho=%.0f ends=%d" % [str(game.gs.c.rctx.get("stopIdx")),
+			_raid_view().step(), _raid_view().frame_lots().size(), (cam as CityIsoCamera).ortho if cam != null else -1.0,
+			(sk.stop_layer.get("ends") as Array).size() if sk != null and sk.stop_layer != null and sk.stop_layer.get("ends") is Array else -1])
+
+
+func _rs1b_drag() -> void:
+	var rv: BRaidView = _raid_view()
+	if rv == null or rv.model == null or rv.board == null:
+		_missing("b2_target_drag")
+		return
+	var pid: String = ""
+	var slot: int = -1
+	for pc in rv.model.pieces():
+		if String(pc["kind"]) != BRaidPlaceModel.WEAPON or int(pc["at"]) >= 0:
+			continue
+		for c in rv.model.slots(String(pc["id"])):
+			if rv.model.piece_at(c) == "":
+				pid = String(pc["id"])
+				slot = c
+				break
+		if pid != "":
+			break
+	if pid == "":
+		_missing("b2_target_drag")
+		return
+	# the pointer over the slot (the view's pointer seam), so the held sticker hangs by it as under a real drag
+	rv.pointer_seam = rv.board.position + rv.board.centers[slot]
+	rv.hold(pid)
+	rv.board.set_hover(slot)
+	await _frames(20)
+	await _shot("b2_target_drag")
+	rv.board.set_hover(-1)
+	rv.hold("")
+	rv.pointer_seam = Vector2(INF, INF)
+	await _frames(5)
+
+
+func _rs1b() -> void:
+	var g: BCampaignSession = _rs1b_session(_seed if _seed != 7 else 2)
+	game.gs = g
+	print("CRITICCAP rs1b stops=%s compact=%s ends=%s" % [str(g.c.rctx.get("stops")), str(g.city.compact_lots(g.c.rctx["stops"], g.city.our_row)), str(g.raid.route_ends())])
+	await _rs1b_show()
+	await _shot("a_target_brief")
+	g.move("deploy")
+	await _rs1b_show()
+	await _shot("b_target_plan")
+	# RS1b pass 6 (judge raid_ig9: "show placement in progress"): a weapon held over its first free slot (the ghost and
+	# its reach), staged through the view's own hold / hover seams; dropped again before the rounds
+	await _rs1b_drag()
+	# the rounds play on (the rules' own moves): each later stop is shot at its plan, before its first round
+	var hq_shot: bool = false
+	var next_shot: bool = false
+	for guard in 24:
+		if g.c.screen == BCampaignState.SCREEN_BRIEF:
+			g.move("deploy")
+		elif g.c.screen == BCampaignState.SCREEN_RAID:
+			var b: Dictionary = g.raid.route_banner()
+			var n: int = (b.get("stops", []) as Array).size()
+			var fresh: bool = g.c.rs != null and g.c.rs.d.get("result") == null
+			if fresh and not next_shot and n > 2 and int(b.get("stop", 0)) == 2:
+				await _rs1b_show()
+				await _shot("c_next_plan")
+				next_shot = true
+			if fresh and not hq_shot and int(b.get("stop", 0)) == n:
+				await _rs1b_show()
+				await _shot("d_hq_plan")
+				hq_shot = true
+			if fresh:
+				g.move("round")
+			else:
+				g.move("continue")
+		else:
+			break
+	if not next_shot:
+		_missing("c_next_plan")
+	if not hq_shot:
+		_missing("d_hq_plan")
+	if g.c.screen == BCampaignState.SCREEN_AFTER:
+		await _rs1b_show()
+		await _shot("e_after")
+	else:
+		_missing("e_after")

@@ -19,6 +19,9 @@ const SEED_REPORT := 41
 const SEED_FALLS := 43
 ## Critic r2 raid (B5 / B3): the raid city picture's grade (the map's shader, its spots round the stops).
 const GRADE_SHADER := preload("res://shaders/city/city_map_grade.gdshader")
+## RS1b pass 5: the district tint texture and the camera key it was laid for (_district_tex).
+var _district: ImageTexture = null
+var _district_key: String = ""
 ## Critic r3: the shader's light-pool array size (MAX_POOLS) and the UV that lights nothing (off the picture).
 const GRADE_POOLS := 8
 ## Critic r4: the shader's route array size (MAX_ROUTE).
@@ -45,6 +48,9 @@ var stop_layer: RaidStopMarksLayer = null
 var crew_states: Dictionary = {}
 ## The stop marks' last state (a rebuild that changes nothing lands no stamp again).
 var _stop_sig: String = ""
+## RS1b: the compact route's cache (compact_route) and the key it was made for.
+var _compact: Dictionary = {}
+var _compact_key: String = "?"
 var _dirty: bool = false
 
 
@@ -279,11 +285,26 @@ func layout_stops() -> void:
 		var lots: PackedVector2Array = _leg_lots(String(st[int(lg["from"])]["id"]), String(st[int(lg["to"])]["id"]), ca, cb)
 		stop_layer.legs.append({"pts": seam.route(lots), "off": bool(lg["off"]), "style": String(lg["style"])})
 	stop_layer.stops = st
+	stop_layer.ends = _edge_ends(seam, st, cells, br)
+	stop_layer.compact_rings = not compact_route().is_empty()
+	stop_layer.reserved = reserved_rects()
+	stop_layer.reserved_src = reserved_rects
 	# critic r3: the TARGET's pencil ring rings its slot diamonds, never over them
 	stop_layer.ring_clear = _slot_box() if sp == BRaidView.STEP_PLAN else Rect2()
 	# critic r4 (judge raid_ig3 fix 3, B5): the plan step names its stops and lays the round's lane counts at the board
 	stop_layer.name_stops = sp == BRaidView.STEP_PLAN
 	stop_layer.lanes = _lane_chips() if sp == BRaidView.STEP_PLAN else ([] as Array[Dictionary])
+	# RS1b pass 7 (raid_ig10): the corp routes' entry badges, for the stop layer to draw outside the ring
+	stop_layer.entries = _entries()
+	# RS1b pass 5 (raid_ig8: one clean route, no loops, round the board): on a compact plan the legs keep outside the
+	# stop fought's ring
+	stop_layer.clean_legs()
+	view.board.entry_badges_on = not stop_layer.compact_plan()
+	# RS1b pass 7 (raid_ig10: "the red ring and the cells are the first read"): the corp's intel panels dimmed
+	var dim: Color = Palette.NO_TINT.darkened(look.intel_dim) if stop_layer.compact_plan() else Palette.NO_TINT
+	for n in [view.order, view.corp_card]:
+		if n != null and is_instance_valid(n) and n is CanvasItem:
+			(n as CanvasItem).modulate = dim
 	# critic r2 raid (B5) / r5 (RR1 / RR2): the later stops' lots with their exact slots, faint (never lit, never counted):
 	# the sockets of the crew stationed there now (BCampaignRaid.stop_sockets), cells of the stop's fixed grid
 	# (stop_grid) laid round the stop's lot as the board lays the current one; nobody stationed: no squares
@@ -326,6 +347,20 @@ func layout_stops() -> void:
 ## Critic r4 (B5's lane intel): per lane with units in the round the HUD shows (the corp card's round, else the
 ## order's), the lane's entry cell on the board (stop layer px), the way out from the board's centre, its letter and
 ## the intel's per-kind counts (BRaidWorkOrder rows, kinds in id order). Lane L enters by the grid's path L - 1.
+## RS1b pass 7: each corp route's entry on the board (layer px) with its letter: [{at, letter}].
+func _entries() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var b: BRaidBoard = view.board
+	if b == null or b.rs == null or b.centers.is_empty():
+		return out
+	var to_layer: Transform2D = stop_layer.get_global_transform().affine_inverse() * b.get_global_transform()
+	for pth in b.rs.grid.paths:
+		if pth.cells.is_empty() or int(pth.cells[0]) >= b.centers.size():
+			continue
+		out.append({"at": to_layer * b.centers[pth.cells[0]], "letter": char(65 + pth.id)})
+	return out
+
+
 func _lane_chips() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var b: BRaidBoard = view.board
@@ -379,6 +414,24 @@ func _slot_box() -> Rect2:
 				var p: Vector2 = to_layer * q
 				box = box.expand(p) if any else Rect2(p, Vector2.ZERO)
 				any = true
+	if not any and not compact_route().is_empty():
+		# RS1b pass 5: no slot left on a compact raid's board (a later stop): what the board shows (its corp routes and
+		# entry badges, its sites and core), each cell's half reach round its centre
+		var cells: Array[int] = []
+		for pth in b.rs.grid.paths:
+			cells.append_array(pth.cells)
+		for st in b.rs.grid.sites:
+			cells.append(int(st["cell"]))
+		if b.rs.grid.hq >= 0:
+			cells.append(b.rs.grid.hq)
+		var half := Vector2.ONE * b.cell_px() * 0.5
+		for c in cells:
+			if c < 0 or c >= b.centers.size():
+				continue
+			var p: Vector2 = to_layer * b.centers[c]
+			var cb := Rect2(p - half, half * 2.0)
+			box = box.merge(cb) if any else cb
+			any = true
 	return box
 
 
@@ -453,14 +506,69 @@ func _grade_city(st: Array) -> void:
 	mat.set_shader_parameter("glow_r", look.raid_grade_glow_r)
 	mat.set_shader_parameter("glow_soft", look.raid_grade_glow_soft)
 	mat.set_shader_parameter("glow_k", look.raid_grade_glow_k)
-	mat.set_shader_parameter("vignette_k", look.raid_grade_vignette_k)
-	mat.set_shader_parameter("vignette_r", look.raid_grade_vignette_r)
+	mat.set_shader_parameter("vignette_k", look.plan_grade_vignette_k if plan else look.raid_grade_vignette_k)
+	mat.set_shader_parameter("vignette_r", look.plan_grade_vignette_r if plan else look.raid_grade_vignette_r)
+	# RS1b pass 5 (raid_ig8): on a compact plan the target district is lit with a soft bloom, and every district keeps a
+	# faint corp tint
+	var hl: Dictionary = target_light() if plan else {}
+	mat.set_shader_parameter("hero_c", ((hl["c"] as Vector2) - r.position) / r.size if not hl.is_empty() else NO_LIGHT)
+	mat.set_shader_parameter("hero_r", float(hl.get("r", 0.0)))
+	mat.set_shader_parameter("hero_soft", maxf(1.0, float(hl.get("soft", 1.0))))
+	mat.set_shader_parameter("hero_lift", look.plan_target_lift if not hl.is_empty() else 0.0)
+	mat.set_shader_parameter("bloom_k", look.plan_bloom_k if not hl.is_empty() else 0.0)
+	mat.set_shader_parameter("bloom_px", look.plan_bloom_px)
+	mat.set_shader_parameter("bloom_from", look.plan_bloom_from)
+	var dt: ImageTexture = _district_tex(r.size) if plan and stop_layer.compact_rings else null
+	mat.set_shader_parameter("district_tex", dt)
+	mat.set_shader_parameter("district_k", look.plan_district_k if dt != null else 0.0)
+	mat.set_shader_parameter("district_lit_k", look.plan_district_lit_k)
 	mat.set_shader_parameter("off_hi_from", look.raid_grade_off_hi_from)
 	mat.set_shader_parameter("off_hi_k", look.plan_grade_off_hi_k if plan else look.raid_grade_off_hi_k)
 	mat.set_shader_parameter("off_thin_k", look.plan_grade_off_thin_k if plan else look.raid_grade_off_thin_k)
 	mat.set_shader_parameter("off_thin_px", look.raid_grade_off_thin_px)
 	mat.set_shader_parameter("off_thin_cell", look.raid_grade_off_thin_cell)
 	mat.set_shader_parameter("off_thin_keep", look.raid_grade_off_thin_keep)
+
+
+## RS1b pass 5: the target district's light on a compact plan: {c (layer px), r, soft (px)}: round the stop fought's
+## ring, its outer radius (wax included) x RaidLook `plan_target_r_k`, falloff x `plan_target_soft_k`; {} otherwise.
+func target_light() -> Dictionary:
+	if stop_layer == null or not is_instance_valid(stop_layer) or not stop_layer.compact_plan():
+		return {}
+	for rg in stop_layer.pencil_rings():
+		if bool(rg["cur"]):
+			var rr: float = maxf(Vector2(rg["a"]).length(), Vector2(rg["b"]).length()) + GreasePencilMark.stroke_width(bool(rg["hero"])) * 0.5
+			return {"c": Vector2(rg["c"]), "r": rr * look.plan_target_r_k, "soft": rr * look.plan_target_soft_k}
+	return {}
+
+
+## RS1b pass 5: each district's corp tint over the picture (`size` px) as a small texture (RaidLook
+## `plan_district_res`): per cell, the owner of the lot under its centre on the ground (CityPlan.territory_pair, the
+## view's camera unprojected) in its corp colour, alpha 0 where no corp owns it; cached per camera. null without a
+## camera or a plan.
+func _district_tex(size: Vector2) -> ImageTexture:
+	var seam: CityStopSeam = view.city_stops()
+	if seam == null or seam.cam == null:
+		return null
+	var cam: CityIsoCamera = seam.cam
+	var key: String = "%s/%s/%s/%s" % [str(cam.transform()), str(cam.ortho), str(size), str(look.plan_district_res)]
+	if key == _district_key and _district != null:
+		return _district
+	var plan: CityPlan = CityPlan.for_seed(CityPlan.current_seed())
+	if plan == null:
+		return null
+	var res: Vector2i = Vector2i(maxi(2, look.plan_district_res.x), maxi(2, look.plan_district_res.y))
+	var img: Image = Image.create(res.x, res.y, false, Image.FORMAT_RGBA8)
+	for y in res.y:
+		for x in res.x:
+			var p := Vector2((float(x) + 0.5) / float(res.x) * size.x, (float(y) + 0.5) / float(res.y) * size.y)
+			var lot: Vector2 = CityIsoCamera.world_to_lot(seam.cfg, cam.unproject(p, 0.0))
+			var tp: Array = plan.territory_pair(int(floor(lot.x)), int(floor(lot.y)))
+			var owner: StringName = StringName(tp[0]) if not tp.is_empty() and tp[0] != null else &""
+			img.set_pixel(x, y, Color(Palette.corp_color(owner), 1.0) if owner != &"" else Palette.CLEAR)
+	_district = ImageTexture.create_from_image(img)
+	_district_key = key
+	return _district
 
 
 ## Critic r4: the route still to come as one polyline (layer px) for the grade's corridor: the APPROACH legs' points
@@ -487,6 +595,15 @@ static func route_corridor(legs: Array, cap: int) -> PackedVector2Array:
 func stop_cell(id: String, current: bool) -> Rect2i:
 	var c: BCampaignState = view.gs.c
 	var m: BCityMap = view.gs.city
+	# RS1b: on a compact raid the stop sits at its place on the compact local graph, its board cut round that lot
+	var lots: Dictionary = compact_route().get("lots", {})
+	if lots.has(id):
+		# RS1b pass 2: the stop's own footprint (its site's building, our HQ's lot), so its ring is sized in world units
+		var fp: Dictionary = (m.place_at(0, m.our_row) if id == RaidRoute.HQ else m.site_place(id)) if m != null else {}
+		var sz := Vector2i(maxi(1, look.stop_cell_lots), maxi(1, look.stop_cell_lots))
+		if not fp.is_empty() and (fp["cell"] as Rect2i).has_area():
+			sz = (fp["cell"] as Rect2i).size
+		return Rect2i(Vector2i(lots[id]) - sz / 2, sz)
 	if m != null:
 		var p: Dictionary = m.place_at(0, m.our_row) if id == RaidRoute.HQ else m.site_place(id)
 		if not p.is_empty():
@@ -516,6 +633,21 @@ func stop_lot(id: String) -> Vector2:
 ## The lots a route leg walks: the real street walk on the campaign's city map, else straight from stop to stop.
 func _leg_lots(a: String, b: String, ca: Rect2i, cb: Rect2i) -> PackedVector2Array:
 	var m: BCityMap = view.gs.city
+	# RS1b: a compact leg walks the compact graph's own street walk between the two stops' steps
+	var cr: Dictionary = compact_route()
+	if (cr.get("step", {}) as Dictionary).has(a) and (cr["step"] as Dictionary).has(b):
+		var w: Array = cr["walk"]
+		var i0: int = int(cr["step"][a])
+		var i1: int = int(cr["step"][b])
+		var out := PackedVector2Array()
+		var k: int = i0
+		while true:
+			out.append(Vector2(w[k]) + Vector2(0.5, 0.5))
+			if k == i1:
+				break
+			k += 1 if i1 > i0 else -1
+		if out.size() > 1:
+			return out
 	if m != null:
 		var sa: Array = RaidStopMarks.station(view.gs.c, a)
 		var sb: Array = RaidStopMarks.station(view.gs.c, b)
@@ -529,6 +661,79 @@ func _leg_lots(a: String, b: String, ca: Rect2i, cb: Rect2i) -> PackedVector2Arr
 ## Seam for build's stickers (A-159, agreed name): where stop `i` of the route (route_banner's `stops` order) is on
 ## screen, in BRaidView-local px (BRaidMoments shares that space): its ring's centre on the raid city, or the board's
 ## edge when the stop lies off the board; Vector2.INF when there is no stop `i` (no routed raid, or out of range).
+## RS1b (A-188): the raid's compact local graph, read from the core's seams (BCityMap.compact_lots / compact_steps /
+## route_ends; never written): {lots: id -> Vector2i, step: id -> walk index, walk: Array[Vector2i], ends: {corp, home}};
+## {} when the raid is not compact (golden mode, compact off, no route). Cached per route and city.
+func compact_route() -> Dictionary:
+	var m: BCityMap = view.gs.city if view != null and view.gs != null else null
+	var stops: Variant = view.gs.c.rctx.get("stops") if m != null else null
+	var key: String = "%d|%s" % [m.get_instance_id(), str(stops)] if m != null and stops is Array else ""
+	if key == _compact_key:
+		return _compact
+	_compact_key = key
+	_compact = {}
+	if key == "":
+		return _compact
+	var lots: Dictionary = m.compact_lots(stops, m.our_row)
+	if lots.is_empty():
+		return _compact
+	var tp: Dictionary = m.site_place(String(stops[0]))
+	var home: Dictionary = m.place_at(0, m.our_row)
+	var w: Array[Vector2i] = m.walk(int(tp["key"]), int(home["key"]))
+	var idx: Array[int] = m.compact_steps(stops, w)
+	var step: Dictionary = {}
+	for i in stops.size():
+		step[String(stops[i])] = idx[i]
+	_compact = {"lots": lots, "step": step, "walk": w, "ends": m.route_ends(stops, m.our_row)}
+	return _compact
+
+
+## RS1b (A-188): the two off-map ends for the stop layer: per end with a stop on the board, where its dotted path
+## starts (the TARGET for the corp's end, END . HQ for ours) and its direction on screen (its `dir` projected through a
+## probe `edge_end_probe_lots` along it): [{kind ("corp" / "home"), from (layer px), dir (unit)}]; the layer parks the
+## glyph (RaidStopMarksLayer.end_spots). Empty when the raid is not compact or the look turns the ends off.
+func _edge_ends(seam: CityStopSeam, st: Array[Dictionary], cells: Array, br: Rect2) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var ends: Dictionary = compact_route().get("ends", {})
+	if not look.edge_ends_on or ends.is_empty() or st.is_empty():
+		return out
+	var inner: Rect2 = br.grow(-look.edge_end_inset_px)
+	for kind in ["corp", "home"]:
+		var i: int = 0 if kind == "corp" else st.size() - 1
+		var cell: Rect2i = cells[i]
+		if not cell.has_area():
+			continue
+		var p0: Vector2 = seam.stop_pos(cell)
+		# RS1b pass 6: at the plan's closer zoom an end stop may be off the window: its path starts at its edge pin
+		if not bool(st[i]["on"]) or not inner.has_point(p0):
+			p0 = Vector2(clampf(Vector2(st[i]["anchor"]).x, inner.position.x + 1.0, inner.end.x - 1.0),
+				clampf(Vector2(st[i]["anchor"]).y, inner.position.y + 1.0, inner.end.y - 1.0))
+		var lot: Vector2 = Vector2(cell.position) + Vector2(cell.size) * 0.5
+		var dir: Vector2 = ends[kind]["dir"]
+		var q: PackedVector2Array = seam.route(PackedVector2Array([lot, lot + dir * look.edge_end_probe_lots]))
+		if q.size() != 2 or q[0].distance_to(q[1]) < 1.0 or not inner.has_point(p0):
+			continue
+		out.append({"kind": kind, "from": p0, "dir": (q[1] - q[0]).normalized()})
+	return out
+
+
+## RS1b pass 2: the one list of reserved screen rects (view px = the stop layer's) the stop chips and the parked glyphs
+## keep clear of: each visible view node named in RaidLook `reserved_nodes` and every crew sticker, grown by
+## `reserved_pad_px`.
+func reserved_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var to_view: Transform2D = view.get_global_transform().affine_inverse()
+	for nm in look.reserved_nodes:
+		var n: Control = view.find_child(nm, true, false) as Control
+		if n != null and n.is_visible_in_tree() and n.size.x > 0.0 and n.size.y > 0.0:
+			out.append(((to_view * n.get_global_transform()) * Rect2(Vector2.ZERO, n.size)).grow(look.reserved_pad_px))
+	for o in view.gs.c.crew:
+		var r: Rect2 = crew_rect(o.id)
+		if r.has_area():
+			out.append(r.grow(look.reserved_pad_px))
+	return out
+
+
 func stop_screen_pos(i: int) -> Vector2:
 	if stop_layer == null or not is_instance_valid(stop_layer):
 		return Vector2.INF

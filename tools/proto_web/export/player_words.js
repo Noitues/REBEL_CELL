@@ -12,11 +12,14 @@ const SWAPS=[
   [/\bprograms\b/g,"payloads"],[/\bPrograms\b/g,"Payloads"],[/\bPROGRAMS\b/g,"PAYLOADS"],
   [/\bprogram\b/g,"payload"],[/\bProgram\b/g,"Payload"],[/\bPROGRAM\b/g,"PAYLOAD"],
   [/\brunners\b/g,"operatives"],[/\brunner\b/g,"operative"],[/\bwedges\b/g,"segments"],[/\bwedge\b/g,"segment"]];
-function fixText(s){if(typeof s!=="string"||s.startsWith("$fn:"))return s;let o=s;for(const [re,to] of SWAPS)o=o.replace(re,to);return o}
+/* RN2 (designer 2026-11-18): the VIRUS card PAYLOAD is displayed as RUPTURE ("payloads" is the word for all cards). Applied BEFORE the swaps, so
+   only the source's card-name mentions are renamed, never a PAYLOAD that the card -> payload swap produces. Ids and card keys stay. */
+const CARD_RENAME=[[/\bPAYLOAD\b/g,"RUPTURE"]];
+function fixText(s){if(typeof s!=="string"||s.startsWith("$fn:"))return s;let o=s;for(const [re,to] of CARD_RENAME)o=o.replace(re,to);for(const [re,to] of SWAPS)o=o.replace(re,to);return o}
 function walk(v,key,all){
   if(typeof v==="string")return(all||TEXT_KEYS.has(key))?fixText(v):v;
   if(Array.isArray(v))return v.map(x=>walk(x,key,all));
-  if(v&&typeof v==="object"){const o={};for(const k of Object.keys(v))o[k]=walk(v[k],k,all);return o}
+  if(v&&typeof v==="object"){const o={};for(const k of Object.keys(v))o[k]=walk(v[k],k,all);if(o.id==="PAYLOAD"&&o.name==="PAYLOAD")o.name="RUPTURE";return o}
   return v}
 /* rel = the table's file name (relative to data/) */
 function fixWords(rel,obj){if(rel.startsWith("golden/")||rel==="code_only.json")return obj;return walk(obj,"",VALUE_TABLES.has(rel))}

@@ -125,6 +125,14 @@
 			"seconds": 1.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_underground.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_pg2.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_lamp_plan.gd": {
 			"seconds": 1.0,
 			"tier": "fast"
@@ -255,6 +263,10 @@
 		},
 		"res://tests/integration/test_raid_marks_flow.gd": {
 			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_raid_compact_view.gd": {
+			"seconds": 20.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_raid_marks.gd": {

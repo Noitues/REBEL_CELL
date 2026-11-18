@@ -13,6 +13,8 @@ extends Control
 ## The moment shown (BRaidView.STEP_*).
 const STEP_BRIEF := "brief"
 const STEP_PLAN := "plan"
+## RS1b pass 9 (judge raid_ig12): the breadcrumb's step between stops: U+2192, which the display face (Anton) has.
+const ROUTE_ARROW := "→"
 const STEP_PLAYBACK := "playback"
 const STEP_AFTER := "after"
 ## Glass of the banner and the round bar, the sticker tilts (degrees), the tape's most segments drawn.
@@ -138,11 +140,18 @@ func _build_banner(board: Rect2, tape_end: float) -> Control:
 	head.name = "StopCount"
 	row.add_child(head)
 	var stops: Array = b.get("stops", [])
+	var ribbon: bool = String(data.get("step", "")) == BRaidView.STEP_PLAN and RaidLook.shared().route_ribbon_on
+	var then_named: bool = false
 	for i in stops.size():
 		var id: String = String(stops[i])
 		if i > 0:
-			row.add_child(BRewardLook.text(">", Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_MID))
-		var chip := _stop_chip(id, chip_state(b, id, held))
+			row.add_child(BRewardLook.text(ROUTE_ARROW, Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_MID))
+		var state: String = chip_state(b, id, held)
+		var role: String = ""
+		if ribbon:
+			role = ribbon_role(id, state, then_named)
+			then_named = then_named or role == "THEN"
+		var chip := _stop_chip(id, state, role)
 		row.add_child(chip)
 	add_child(p)
 	p.reset_size()
@@ -151,9 +160,25 @@ func _build_banner(board: Rect2, tape_end: float) -> Control:
 	return p
 
 
-## One stop chip: the plates' legend (cur red fill, next white edge, end pink edge, fell grey struck red, held lime).
-func _stop_chip(id: String, state: String) -> Control:
+## RS1b pass 8 (judge raid_ig11, B5's ribbon): the role word of stop `id` in `state` on the plan's breadcrumb: TARGET
+## for the stop fought, THEN for the first stop still to come that is not an HQ (`then_named`: one is named already),
+## END for our HQ at the route's end; "" otherwise (a fallen or later stop keeps its bare id). Pure.
+static func ribbon_role(id: String, state: String, then_named: bool) -> String:
+	if state == "cur":
+		return "" if id == RaidRoute.HQ else "TARGET"
+	if state == "end":
+		return "END"
+	if state == "next" and not then_named:
+		return "THEN"
+	return ""
+
+
+## One stop chip: the plates' legend (cur red fill, next white edge, end pink edge, fell grey struck red, held lime),
+## its role word (`role`, B5's ribbon) before the id.
+func _stop_chip(id: String, state: String, role: String = "") -> Control:
 	var word: String = tr("HQ") if id == RaidRoute.HQ else id
+	if role != "":
+		word = "%s %s" % [tr(role), word]
 	var fill: Color = GLASS
 	var edge: Color = Palette.TEXT_HI
 	var ink: Color = Palette.TEXT_HI
@@ -194,10 +219,14 @@ func _build_verdicts(board: Rect2, y: float) -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", UiTheme.SP_S)
 	var px: int = UiTheme.font_px(UiTheme.LABEL)
-	if b.has("carry") and int((b["carry"] as Dictionary).get("units", 0)) > 0 and step != STEP_BRIEF:
+	var carried: bool = b.has("carry") and int((b["carry"] as Dictionary).get("units", 0)) > 0 and step != STEP_BRIEF
+	if bool(b.get("hq_stop", false)):
+		# RS1b pass 9 (judge raid_ig12: "merge x16 carried and HQ CREW ONLY into one stop-rules plate"): one glass plate,
+		# the carried count in amber and the crew rule after it
+		row.add_child(_stop_rules(int(b["carry"]["units"]) if carried else 0, px))
+	elif carried:
 		row.add_child(_named(_chip(tr("x%d carried") % int(b["carry"]["units"]), Palette.INK, AMBER, Palette.mono(), px), "Carried"))
 	if bool(b.get("hq_stop", false)):
-		row.add_child(_named(_pencil(tr("HQ crew only"), Palette.TEXT_HI), "HqCrewOnly"))
 		if b.has("reach_hq") and bool(data.get("dev", true)):  # the forecast chips are dev-only in the player view (SC4f)
 			var k: int = int(b["reach_hq"])
 			row.add_child(_named(_pencil(tr("HQ -%d") % int(b["hq_minus"]), CUR) if k > 0 else _pencil(tr("HQ safe"), HELD), "HqForecast"))
@@ -602,6 +631,29 @@ func _corp_stamp(word: String, line: String, ink: Color) -> Control:
 		p.draw_rect(r.grow(-8.0), Color(ink, 0.7), false, 2.0)
 		p.draw_string(font, Vector2((p.size.x - ts.x) * 0.5, UiTheme.SP_M + ts.y), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(ink, 0.9))
 		p.draw_string(Palette.mono(), Vector2((p.size.x - lw) * 0.5, p.size.y - UiTheme.SP_M - 2.0), line, HORIZONTAL_ALIGNMENT_LEFT, -1, spx, Color(ink, 0.85)))
+	return p
+
+
+## RS1b pass 9: the HQ stop's rules on one plate (`StopRules`): "x<carried> carried" (when any) and "HQ crew only".
+func _stop_rules(carried: int, px: int) -> Control:
+	var p := PanelContainer.new()
+	p.name = "StopRules"
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := GlassPanel.new(GLASS, AMBER, false, false)
+	sb.set_content_margin(SIDE_LEFT, CHIP_PAD.x * 2.0)
+	sb.set_content_margin(SIDE_RIGHT, CHIP_PAD.x * 2.0)
+	sb.set_content_margin(SIDE_TOP, CHIP_PAD.y)
+	sb.set_content_margin(SIDE_BOTTOM, CHIP_PAD.y)
+	p.add_theme_stylebox_override("panel", sb)
+	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_theme_constant_override("separation", UiTheme.SP_S)
+	p.add_child(h)
+	if carried > 0:
+		h.add_child(_named(BRewardLook.text(tr("x%d carried") % carried, Palette.mono(), px, AMBER), "Carried"))
+		h.add_child(BRewardLook.text("|", Palette.display(), px, Palette.TEXT_MID))
+	h.add_child(_named(BRewardLook.text(tr("HQ crew only"), Palette.display(), px, Palette.TEXT_HI), "HqCrewOnly"))
+	p.reset_size()
 	return p
 
 

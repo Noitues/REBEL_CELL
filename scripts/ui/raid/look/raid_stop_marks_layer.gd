@@ -50,6 +50,22 @@ var ring_clear: Rect2 = Rect2()
 var name_stops: bool = false
 var lanes: Array[Dictionary] = []
 var corp_id: StringName = &""
+## RS1b (A-188): the off-map ends, [{kind ("corp" / "home"), from, to}] (layer px; RaidLookSkin._edge_ends): a dotted
+## path from the end stop to the window's edge and the HQ's glyph parked at `to` (the corp's hexagon in its ink with the
+## corp's name, or our pink heart badge).
+var ends: Array[Dictionary] = []
+## RS1b pass 2: the reserved screen rects (layer px; RaidLookSkin.reserved_rects) the stop chips and the parked glyphs
+## keep clear of.
+var reserved: Array[Rect2] = []
+## RS1b pass 5: where the reserved rects come from (RaidLookSkin.reserved_rects), read again at every draw so the view's
+## nodes built after the layout (the moments' CORE chip, the carried chip) are kept clear too.
+var reserved_src: Callable = Callable()
+## RS1b pass 2: the stops are on a compact graph: the stop fought keeps its ring, the others are smaller pen circles
+## kept `stop_ring_gap_px` apart (pencil_rings).
+var compact_rings: bool = false
+## RS1b pass 7: the corp routes' entries on the board [{at, letter}] (RaidLookSkin._entries); on a compact plan those
+## without a lane chip get their badge here, outside the stop fought's ring.
+var entries: Array[Dictionary] = []
 ## Falls-back arrows: [{from: Vector2, to: Vector2, cs}].
 var falls: Array[Dictionary] = []
 ## The corp's ink (a lost site's glow).
@@ -94,24 +110,262 @@ func anchor(i: int) -> Vector2:
 
 
 func _draw() -> void:
+	if reserved_src.is_valid():
+		reserved = reserved_src.call()
+		# RS1b pass 6: the lane chips keep clear of the rects read now
+		var he: Dictionary = hero_ellipse()
+		if not he.is_empty():
+			place_lanes(he)
 	for s in stops:
 		if bool(s["on"]) and String(s["state"]) == RaidStopMarks.TAKEN:
 			draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(corp_ink, look.stop_glow_alpha))
 		elif bool(s["on"]) and bool(s["hq"]) and String(s["state"]) == RaidStopMarks.CUR:
-			draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(look.stop_inks.get(RaidStopMarks.CUR, Palette.HARM), look.stop_glow_alpha))
+			var hq_ink: Color = look.stop_inks.get(RaidStopMarks.CUR, Palette.HARM)
+			if look.hq_rim_on:
+				_hq_rim(s, s["c"], float(s["r_px"]), hq_ink)
+			else:
+				draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(hq_ink, look.stop_glow_alpha))
 	for pv in previews:
 		_preview(pv)
 	for lg in legs:
 		_leg(lg["pts"], String(lg.get("style", RaidStopMarks.STYLE_OFF if bool(lg["off"]) else RaidStopMarks.STYLE_APPROACH)))
+	var spots: Array[Dictionary] = end_spots(label_centres())
+	var hero: Dictionary = hero_ellipse()
+	for e in spots:
+		# the corp's path runs in from its HQ to the TARGET; ours runs out from END . HQ home
+		var a: Vector2 = e["to"] if String(e["kind"]) == "corp" else e["from"]
+		var b: Vector2 = e["from"] if String(e["kind"]) == "corp" else e["to"]
+		# RS1b pass 5: an end's path keeps outside the stop fought's ring too
+		_leg(clean_route(PackedVector2Array([a, b]), hero), RaidStopMarks.STYLE_APPROACH,
+			look.edge_corp_path_alpha if compact_plan() and String(e["kind"]) == "corp" else 1.0)
 	_ring_halos()
 	for s in stops:
 		if bool(s["on"]):
 			_ring(s)
 	var at: Array[Vector2] = label_centres()
+	if compact_rings:
+		_leaders(at)
 	for i in stops.size():
-		_label(stops[i], at[i])
+		if chip_shown(stops[i]):
+			_label(stops[i], at[i])
 	for ln in lanes:
 		_lane_chip(ln)
+	_entry_badges()
+	for e in spots:
+		_edge_glyph(e)
+
+
+## RS1b pass 2: a leader line from each stop chip moved off its ring (not touching the ring's box) to the ring.
+func _leaders(at: Array[Vector2]) -> void:
+	var boxes: Dictionary = ring_boxes()
+	for i in stops.size():
+		var s: Dictionary = stops[i]
+		if not bool(s["on"]) or not chip_shown(s):
+			continue
+		var own: Rect2 = boxes.get("ring_%s" % String(s["id"]), Rect2(Vector2(s["anchor"]), Vector2.ZERO))
+		var sz: Vector2 = label_size(s)
+		var chip := Rect2(at[i] - sz * 0.5, sz)
+		if chip.grow(look.stop_chip_gap * 2.0).intersects(own):
+			continue
+		var to: Vector2 = own.get_center()
+		var d: Vector2 = (to - at[i]).normalized()
+		var p0: Vector2 = RaidStopMarksLayer.ray_to_edge(at[i], d, chip)
+		var p1: Vector2 = to - d * minf(own.size.x, own.size.y) * 0.5
+		if p0.distance_to(p1) < 2.0:
+			continue
+		draw_line(p0, p1, Palette.INK, look.stop_chip_leader_w_px + 2.0)
+		draw_line(p0, p1, Palette.TEXT_HI, look.stop_chip_leader_w_px)
+		draw_circle(p1, look.stop_chip_leader_w_px * 1.6, Palette.TEXT_HI)
+
+
+## RS1b pass 2: where each off-map end parks (layer px), given the stop chips' centres `chips` (label_centres):
+## [{kind, from, to, chip: Rect2}]. The first choice is where the end's direction meets the free window's inset edge;
+## otherwise the nearest spot along that inset edge (in `edge_end_slide_px` steps) whose glyph and chip keep clear of
+## the reserved rects, the stop chips, the rings and the other end. None clear: the spot that overlaps them least.
+func end_spots(chips: Array[Vector2]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var inner: Rect2 = board.grow(-look.edge_end_inset_px)
+	if ends.is_empty() or inner.size.x < 2.0 or inner.size.y < 2.0:
+		return out
+	var taken: Array[Rect2] = reserved.duplicate()
+	for i in mini(chips.size(), stops.size()):
+		if not chip_shown(stops[i]):
+			continue
+		var sz: Vector2 = label_size(stops[i])
+		taken.append(Rect2(chips[i] - sz * 0.5, sz))
+	# RS1b pass 5: and the round's lane chips at the board's entries
+	for ln in lanes:
+		taken.append(lane_chip_rect(ln))
+	var boxes: Dictionary = ring_boxes()
+	for kb in boxes:
+		taken.append(boxes[kb])
+	# RS1b pass 3: and every stop's own mark (a parked glyph never sits on a stop's badge)
+	for s in stops:
+		if bool(s["on"]):
+			var rr: Vector2 = Vector2.ONE * maxf(float(s["r_px"]), look.edge_end_glyph_px)
+			taken.append(Rect2(Vector2(s["anchor"]) - rr, rr * 2.0))
+	var perim: Array[Vector2] = _perimeter(inner, look.edge_end_slide_px)
+	var gr: Vector2 = Vector2.ONE * look.edge_end_glyph_px
+	for e in ends:
+		var from: Vector2 = e["from"]
+		var first: Vector2 = RaidStopMarksLayer.ray_to_edge(from, Vector2(e["dir"]), inner)
+		var cands: Array[Vector2] = perim.duplicate()
+		cands.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.distance_squared_to(first) < q.distance_squared_to(first))
+		cands.push_front(first)
+		var pick: Dictionary = {}
+		# RS1b pass 3: none clear: the spot whose glyph and chip overlap the least (first in nearness order on a tie)
+		var best: Dictionary = {}
+		var best_cost: float = INF
+		for c in cands:
+			var spot: Dictionary = {"kind": e["kind"], "from": from, "to": c}
+			# RS1b pass 6: without its word chip a glyph's own box stands in for it
+			var chip: Rect2 = edge_chip_rect(spot, edge_chip_size(spot)) if look.edge_end_chip_on else Rect2(c - gr, gr * 2.0)
+			spot["chip"] = chip
+			if not board.encloses(chip):
+				continue
+			var cost: float = _overlap(Rect2(c - gr, gr * 2.0).grow(look.stop_chip_gap), taken) + _overlap(chip.grow(look.stop_chip_gap), taken)
+			if cost <= 0.0:
+				pick = spot
+				break
+			if cost < best_cost:
+				best_cost = cost
+				best = spot
+		if pick.is_empty():
+			pick = best
+		if pick.is_empty():
+			pick = {"kind": e["kind"], "from": from, "to": first}
+			pick["chip"] = edge_chip_rect(pick, edge_chip_size(pick)) if look.edge_end_chip_on else Rect2(first - gr, gr * 2.0)
+		taken.append(Rect2(Vector2(pick["to"]) - gr, gr * 2.0))
+		taken.append(pick["chip"])
+		out.append(pick)
+	return out
+
+
+## RS1b pass 3: the total area (px^2) where `r` overlaps `rects`. Pure.
+static func _overlap(r: Rect2, rects: Array[Rect2]) -> float:
+	var sum: float = 0.0
+	for q in rects:
+		sum += r.intersection(q).get_area()
+	return sum
+
+
+## Points every `step` px round rect `r`'s edge (clockwise from its top left).
+static func _perimeter(r: Rect2, step: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var corners: Array[Vector2] = [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	for k in 4:
+		var a: Vector2 = corners[k]
+		var b: Vector2 = corners[(k + 1) % 4]
+		var n: int = maxi(1, int(a.distance_to(b) / maxf(step, 1.0)))
+		for i in n:
+			out.append(a.lerp(b, float(i) / float(n)))
+	return out
+
+
+## The words of an end's chip.
+func edge_chip_word(e: Dictionary) -> String:
+	if String(e["kind"]) != "corp":
+		return look.edge_end_home_word
+	return (String(corp_id).to_upper() + " " + look.edge_end_corp_word) if corp_id != &"" else look.edge_end_corp_word
+
+
+## The size of an end's chip (px).
+func edge_chip_size(e: Dictionary) -> Vector2:
+	var f: Font = Palette.display()
+	return Vector2(f.get_string_size(edge_chip_word(e), HORIZONTAL_ALIGNMENT_LEFT, -1, look.stop_chip_px).x, f.get_height(look.stop_chip_px)) + look.stop_chip_pad * 2.0
+
+
+## Where the ray from `p` along unit `d` leaves rect `r` (`p` inside it); `p` when `d` is zero.
+static func ray_to_edge(p: Vector2, d: Vector2, r: Rect2) -> Vector2:
+	var t: float = INF
+	if d.x > 0.0:
+		t = minf(t, (r.end.x - p.x) / d.x)
+	elif d.x < 0.0:
+		t = minf(t, (r.position.x - p.x) / d.x)
+	if d.y > 0.0:
+		t = minf(t, (r.end.y - p.y) / d.y)
+	elif d.y < 0.0:
+		t = minf(t, (r.position.y - p.y) / d.y)
+	return p if t == INF else p + d * maxf(t, 0.0)
+
+
+## RS1b: where an end's chip of size `sz` sits: beside its glyph, square to the path (along the window's edge, clear of
+## the path and the stops it leaves from), on the side that keeps it inside the board and farther from every stop.
+func edge_chip_rect(e: Dictionary, sz: Vector2) -> Rect2:
+	var c: Vector2 = e["to"]
+	var d: Vector2 = (c - Vector2(e["from"])).normalized() if Vector2(e["from"]) != c else Vector2.DOWN
+	var best: Rect2 = Rect2()
+	var best_k: float = -INF
+	for side in [d.orthogonal(), -d.orthogonal()]:
+		var reach: float = look.edge_end_glyph_px + look.stop_chip_lift + absf(side.x) * sz.x * 0.5 + absf(side.y) * sz.y * 0.5
+		var r := Rect2(c + side * reach - sz * 0.5, sz)
+		var k: float = INF
+		for st in stops:
+			if Vector2(st["anchor"]) != Vector2.INF:
+				k = minf(k, r.get_center().distance_to(st["anchor"]))
+		if board.encloses(r):
+			k += 100000.0
+		if k > best_k:
+			best_k = k
+			best = r
+	return best
+
+
+## RS1b: an off-map end's parked glyph at its path's edge end, with its chip on the side away from the edge.
+func _edge_glyph(e: Dictionary) -> void:
+	var c: Vector2 = e["to"]
+	var corp: bool = String(e["kind"]) == "corp"
+	if corp:
+		var r: float = look.edge_end_glyph_px
+		var hexa := PackedVector2Array()
+		for k in BADGE_SIDES:
+			hexa.append(c + Vector2.from_angle(-PI * 0.5 + TAU * float(k) / BADGE_SIDES) * r)
+		for edge in Geometry2D.offset_polygon(hexa, look.stop_line_px * 0.6, Geometry2D.JOIN_ROUND):
+			draw_colored_polygon(edge, Palette.INK)
+		# RS1b pass 7 (raid_ig10): the corp's hex dimmed on a compact plan, so the ring and the cells read first
+		var dk: float = look.intel_dim if compact_plan() else 0.0
+		draw_colored_polygon(hexa, corp_ink.darkened(dk))
+		draw_arc(c, r * 0.45, 0.0, TAU, 24, Palette.TEXT_HI.darkened(dk), look.stop_line_px)
+	else:
+		# RS1b pass 6: our heart badge drawn at the parked glyph's size
+		var k: float = minf(1.0, look.edge_end_glyph_px / maxf(1.0, look.hq_badge_px))
+		draw_set_transform(c, 0.0, Vector2(k, k))
+		_badge(Vector2.ZERO)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if not look.edge_end_chip_on:
+		return
+	var word: String = edge_chip_word(e)
+	var f: Font = Palette.display()
+	var px: int = look.stop_chip_px
+	var rr: Rect2 = e["chip"] if e.has("chip") else edge_chip_rect(e, edge_chip_size(e))
+	draw_rect(rr.grow(2.0), Palette.INK)
+	draw_rect(rr, corp_ink if corp else Palette.CELL_PINK)
+	draw_string(f, Vector2(rr.position.x + look.stop_chip_pad.x, rr.end.y - look.stop_chip_pad.y - f.get_descent(px) * 0.5), word,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.TEXT_HI if not corp else Palette.INK)
+
+
+## RS1b pass 8 (judge raid_ig11): the HQ stop fought's local rim: bands from `hq_rim_in` to `hq_rim_out` of its ring
+## (the pencil ring's ground ellipse when it has one, else a circle of radius `r` round `c`) in `ink`, `hq_rim_alpha` at
+## the ring fading to none outside; the city inside the ring is left unwashed.
+func _hq_rim(s: Dictionary, c: Vector2, r: float, ink: Color) -> void:
+	var a := Vector2(r, 0.0)
+	var b := Vector2(0.0, r)
+	for rg in pencil_rings():
+		if String(rg["key"]) == "ring_%s" % String(s["id"]):
+			c = rg["c"]
+			a = rg["a"]
+			b = rg["b"]
+	var n: int = maxi(1, look.hq_rim_steps)
+	var seg: int = 96
+	var span: float = look.hq_rim_out - look.hq_rim_in
+	var w: float = maxf(a.length(), b.length()) * span / float(n)
+	for i in n:
+		var k: float = look.hq_rim_in + span * (float(i) + 0.5) / float(n)
+		var pts := PackedVector2Array()
+		for j in seg + 1:
+			var t: float = TAU * float(j) / float(seg)
+			pts.append(c + (a * cos(t) + b * sin(t)) * k)
+		draw_polyline(pts, Color(ink, look.hq_rim_alpha * (1.0 - float(i) / float(n))), w * (1.0 + look.hq_rim_overlap), false)
 
 
 ## Critic r3 (judge raid_ig2: "THEN C1 and END . HQ rings are thin"): a dark drop shadow under each grease-pencil
@@ -121,8 +375,9 @@ func _ring_halos() -> void:
 	for rg in pencil_rings():
 		var pts: PackedVector2Array = Transform2D(0.0, look.pencil_ring_halo_offset) * PackedVector2Array(rg["pts"])
 		if pts.size() > 1:
+			var halo: float = look.pencil_ring_cur_halo_px if bool(rg["cur"]) and compact_rings else look.pencil_ring_halo_px
 			draw_polyline(pts, Color(Palette.INK, look.pencil_ring_halo_alpha),
-				GreasePencilMark.stroke_width(bool(rg["hero"])) * float(rg.get("w_k", 1.0)) + look.pencil_ring_halo_px)
+				GreasePencilMark.stroke_width(bool(rg["hero"])) * float(rg.get("w_k", 1.0)) + halo)
 
 
 func _ring(s: Dictionary) -> void:
@@ -130,7 +385,7 @@ func _ring(s: Dictionary) -> void:
 	var ink: Color = look.stop_inks.get(st, Palette.TEXT_HI)
 	# critic r2 raid (B5): a stop still in the corp's plan is ringed in grease pencil (RaidLookSkin lays it, pencil_rings);
 	# its crisp ring is not drawn twice
-	var crisp: bool = not pencil_rings_on or RaidStopMarks.pencil_ink(s) < 0
+	var crisp: bool = not pencil_rings_on or ring_ink(s) < 0
 	for pp: PackedVector2Array in s["parts"]:
 		if crisp and pp.size() > 1:
 			draw_polyline(pp, Color(ink, look.stop_halo_alpha), look.stop_halo_px)
@@ -181,17 +436,22 @@ func kept_out(p: Vector2) -> bool:
 	return false
 
 
-func _leg(pts: PackedVector2Array, style: String) -> void:
+## `alpha` (RS1b pass 6) fades the whole leg (the corp's end path on a compact plan).
+func _leg(pts: PackedVector2Array, style: String, alpha: float = 1.0) -> void:
 	if style != RaidStopMarks.STYLE_APPROACH:
 		# critic r2 raid (B5): a travelled leg dim dashes, a called-off one grey dashes; no head
 		var ink2: Color = look.route_off_ink if style == RaidStopMarks.STYLE_OFF else Color(look.route_dot_ink, look.route_passed_alpha)
 		var dash: Array[PackedVector2Array] = dashes(pts, look.route_dash_px, look.route_gap_px)
 		for d in dash:
 			if board.has_point(d[0]) and not kept_out(d[0]):
-				draw_polyline(d, Color(look.route_dot_edge, ink2.a), look.route_dash_w_px + 2.0)
-				draw_polyline(d, ink2, look.route_dash_w_px)
+				draw_polyline(d, Color(look.route_dot_edge, ink2.a * alpha), look.route_dash_w_px + 2.0)
+				draw_polyline(d, Color(ink2, ink2.a * alpha), look.route_dash_w_px)
 		return
-	var ink: Color = look.route_dot_ink
+	var ink: Color = Color(look.route_dot_ink, look.route_dot_ink.a * alpha)
+	var edge_ink: Color = Color(look.route_dot_edge, look.route_dot_edge.a * alpha)
+	if look.route_dashed:
+		_dashed_leg(pts, ink, edge_ink)
+		return
 	var ds: Array[Dictionary] = RaidStopMarks.dots(pts, look.route_step_px)
 	var big: int = clampi(int(ds.size() * look.route_arrow_at), 0, ds.size() - 1) if ds.size() >= 3 else -1
 	for i in ds.size():
@@ -200,19 +460,42 @@ func _leg(pts: PackedVector2Array, style: String) -> void:
 			continue
 		# critic r7 (judge: the route survives busy backgrounds): every route_chevron_every-th dot a small arrowhead
 		if look.route_chevron_px > 0.0 and look.route_chevron_every > 0 and i % look.route_chevron_every == look.route_chevron_every - 1:
-			_head(d["p"], d["d"], look.route_chevron_px, ink)
+			_head(d["p"], d["d"], look.route_chevron_px, ink, edge_ink)
 			continue
-		draw_circle(d["p"], look.route_dot_px + look.route_dot_edge_px, look.route_dot_edge)
+		draw_circle(d["p"], look.route_dot_px + look.route_dot_edge_px, edge_ink)
 		draw_circle(d["p"], look.route_dot_px, ink)
 	if big >= 0 and board.has_point(ds[big]["p"]) and not kept_out(ds[big]["p"]):
-		_head(ds[big]["p"], ds[big]["d"], look.route_arrow_px, ink)
+		_head(ds[big]["p"], ds[big]["d"], look.route_arrow_px, ink, edge_ink)
+
+
+## RS1b pass 7 (judge raid_ig10: "a thinner dashed path with chevrons, explicit end pins, not the chunky dot chain"):
+## the leg as `route_line_px` dashes over a dark edge, a chevron every `route_chevron_step_px` along it pointing the
+## way, and a pin at its end.
+func _dashed_leg(pts: PackedVector2Array, ink: Color, edge_ink: Color) -> void:
+	if pts.size() < 2:
+		return
+	for d in dashes(pts, look.route_dash_px, look.route_gap_px):
+		if board.has_point(d[0]) and not kept_out(d[0]):
+			draw_polyline(d, edge_ink, look.route_line_px + look.route_dot_edge_px * 2.0)
+			draw_polyline(d, ink, look.route_line_px)
+	var ds: Array[Dictionary] = RaidStopMarks.dots(pts, look.route_chevron_step_px)
+	for i in range(1, ds.size()):
+		if board.has_point(ds[i]["p"]) and not kept_out(ds[i]["p"]):
+			_head(ds[i]["p"], ds[i]["d"], look.route_chevron_px, ink, edge_ink)
+	var end: Vector2 = pts[pts.size() - 1]
+	if board.has_point(end):
+		draw_circle(end, look.route_pin_px + look.route_dot_edge_px, edge_ink)
+		draw_circle(end, look.route_pin_px, ink)
 
 
 ## Critic r7: a route arrowhead at `p` pointing along `dv`, `h` px, in `ink` over the route's dark edge.
-func _head(p: Vector2, dv: Vector2, h: float, ink: Color) -> void:
+## `edge_ink` Palette.CLEAR (the default) = the route's dark edge.
+func _head(p: Vector2, dv: Vector2, h: float, ink: Color, edge_ink: Color = Palette.CLEAR) -> void:
+	if edge_ink == Palette.CLEAR:
+		edge_ink = look.route_dot_edge
 	var tri := PackedVector2Array([p + dv * h, p - dv * h * 0.6 + dv.orthogonal() * h * 0.8, p - dv * h * 0.6 - dv.orthogonal() * h * 0.8])
 	for e in Geometry2D.offset_polygon(tri, look.route_dot_edge_px, Geometry2D.JOIN_ROUND):
-		draw_colored_polygon(e, look.route_dot_edge)
+		draw_colored_polygon(e, edge_ink)
 	draw_colored_polygon(tri, ink)
 
 
@@ -264,7 +547,7 @@ func _preview(pv: Dictionary) -> void:
 func pencil_rings() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for s in stops:
-		var ink: int = RaidStopMarks.pencil_ink(s)
+		var ink: int = ring_ink(s)
 		if not pencil_rings_on or ink < 0 or not bool(s["on"]):
 			continue
 		var c: Vector2 = s["c"]
@@ -288,19 +571,358 @@ func pencil_rings() -> Array[Dictionary]:
 		# critic r5 (judge raid_ig4: "the stop rings float over the noise"): on the stop's ground lot, the loop is the lot's
 		# inscribed ellipse in ground perspective (its two half edges as the axes), at least as wide as the ring was
 		var g: Variant = s.get("ground")
+		var a := Vector2(radii.x, 0.0)
+		var b := Vector2(0.0, radii.y)
+		var small: bool = compact_rings and String(s["state"]) != RaidStopMarks.CUR
 		if look.pencil_ring_on_ground and g is PackedVector2Array and (g as PackedVector2Array).size() == 4:
 			var ax: Array[Vector2] = ground_axes(g)
 			var gc: Vector2 = ax[0]
 			var hw := Vector2(Vector2(ax[1].x, ax[2].x).length(), Vector2(ax[1].y, ax[2].y).length())
-			var k: float = maxf(look.pencil_ring_ground_k, radii.x / maxf(hw.x, 1.0))
-			if String(s["state"]) == RaidStopMarks.CUR and ring_clear.has_area():
-				k = maxf(k, ring_k(gc, ax[1], ax[2], ring_clear, GreasePencilMark.stroke_width(look.pencil_ring_hero) * 0.5 + look.pencil_ring_halo_px))
+			# RS1b pass 2: a stop not fought on a compact graph is a smaller pen circle on its footprint
+			var k: float = look.stop_ring_small_k if small else maxf(look.pencil_ring_ground_k, radii.x / maxf(hw.x, 1.0))
+			var cur: bool = String(s["state"]) == RaidStopMarks.CUR
+			var edge_pad: float = GreasePencilMark.stroke_width(look.pencil_ring_hero) * 0.5 + look.pencil_ring_halo_px
+			if cur and compact_rings and ring_clear.has_area():
+				# RS1b pass 3: the stop fought's ring hugs its placement board, centred on it
+				gc = ring_clear.get_center()
+				k = ring_k(gc, ax[1], ax[2], ring_clear, edge_pad + look.hero_ring_pad_px)
+			elif cur and ring_clear.has_area():
+				k = maxf(k, ring_k(gc, ax[1], ax[2], ring_clear, edge_pad))
+			if cur and compact_rings:
+				# RS1b pass 3: and keeps clear of the reserved rects (the stop banner, CORE, crew stickers ...)
+				k = clear_k(gc, ax[1], ax[2], k, edge_pad)
 			pts = Transform2D(ax[1] * k, ax[2] * k, gc) * PencilShapes.hand_circle(Vector2.ZERO, Vector2.ONE, RING_SEED, look.pencil_ring_turns, 0.0, look.pencil_ring_tail)
 			c = gc
 			radii = hw * k
+			a = ax[1] * k
+			b = ax[2] * k
 		# critic r6 (judge: B5's later stops read at a glance): THEN and END . HQ in a thicker wax (RaidLook pencil_ring_later_w_k)
 		var w_k: float = look.pencil_ring_later_w_k if String(s["state"]) in [RaidStopMarks.NEXT, RaidStopMarks.HQ_END] else 1.0
-		out.append({"key": "ring_%s" % String(s["id"]), "c": c, "radii": radii, "ink": ink, "hero": look.pencil_ring_hero, "pts": pts, "w_k": w_k})
+		# RS1b pass 8 (judge raid_ig11): the stop fought's ring is a thin accent framing its cells
+		if String(s["state"]) == RaidStopMarks.CUR and compact_rings:
+			w_k = look.pencil_ring_cur_w_k
+		out.append({"key": "ring_%s" % String(s["id"]), "c": c, "radii": radii, "ink": ink, "hero": look.pencil_ring_hero, "pts": pts,
+			"w_k": w_k, "a": a, "b": b, "cur": String(s["state"]) == RaidStopMarks.CUR})
+	if compact_rings:
+		_space_rings(out)
+	return out
+
+
+## RS1b pass 2: shrinks every ring but the stop fought's so it keeps `stop_ring_gap_px` clear of that ring and of the
+## rings before it (route order), never below `stop_ring_min_px` across; the shrunk ring is drawn round the same centre.
+func _space_rings(rings: Array[Dictionary]) -> void:
+	if rings.is_empty():
+		return
+	var hero: int = rings.find_custom(func(r: Dictionary) -> bool: return bool(r["cur"]))
+	if hero < 0:
+		hero = 0
+	var order: Array[int] = [hero]
+	for i in rings.size():
+		if i != hero:
+			order.append(i)
+	for oi in range(1, order.size()):
+		var ri: Dictionary = rings[order[oi]]
+		var k: float = 1.0
+		for oj in oi:
+			var rj: Dictionary = rings[order[oj]]
+			var d: Vector2 = Vector2(rj["c"]) - Vector2(ri["c"])
+			if d.length() < 1.0:
+				continue
+			var u: Vector2 = d.normalized()
+			k = minf(k, (d.length() - radial(rj, -u) - look.stop_ring_gap_px) / maxf(radial(ri, u), 1.0))
+		var minor: float = minf(Vector2(ri["a"]).length(), Vector2(ri["b"]).length())
+		k = clampf(k, minf(1.0, look.stop_ring_min_px * 0.5 / maxf(minor, 1.0)), 1.0)
+		if k < 1.0:
+			var c: Vector2 = ri["c"]
+			var src: PackedVector2Array = ri["pts"]
+			var pts := PackedVector2Array()
+			for q in src:
+				pts.append(c + (q - c) * k)
+			ri["pts"] = pts
+			ri["a"] = Vector2(ri["a"]) * k
+			ri["b"] = Vector2(ri["b"]) * k
+			ri["radii"] = Vector2(ri["radii"]) * k
+
+
+## RS1b pass 5 (raid_ig8: "one clean route path, no loops, the ellipse hugs the site"): the stop fought's ring as an
+## ellipse {c, a, b} grown by its wax and `route_ring_clear_px`, the line the route keeps outside; {} off a compact plan.
+func hero_ellipse() -> Dictionary:
+	if not compact_plan():
+		return {}
+	for rg in pencil_rings():
+		if not bool(rg["cur"]):
+			continue
+		var a: Vector2 = rg["a"]
+		var b: Vector2 = rg["b"]
+		if a.length() < 1.0 or b.length() < 1.0:
+			return {}
+		var pad: float = GreasePencilMark.stroke_width(bool(rg["hero"])) * 0.5 * float(rg.get("w_k", 1.0)) + look.pencil_ring_halo_px + look.route_ring_clear_px
+		return {"c": Vector2(rg["c"]), "a": a * ((a.length() + pad) / a.length()), "b": b * ((b.length() + pad) / b.length())}
+	return {}
+
+
+## RS1b pass 5: the route legs cleaned on a compact plan (Call Down from RaidLookSkin.layout_stops, once the rings are
+## known): each leg keeps outside the stop fought's ring (route_round) and has no loops (unloop).
+func clean_legs() -> void:
+	var e: Dictionary = hero_ellipse()
+	if e.is_empty():
+		return
+	for lg in legs:
+		lg["pts"] = clean_route(lg["pts"], e)
+	place_lanes(e)
+
+
+## RS1b pass 6 (raid_ig9: "A/B pins outside the ring"): each lane chip sits just outside the stop fought's ring (`e`),
+## out from the ring's centre toward its entry, or the nearest direction round the ring (in `lane_chip_ring_turn_deg`
+## steps either way) where it also keeps clear of the reserved rects, the window's edge and the chips laid before it;
+## a leader joins it to its entry. None clear: its first place.
+func place_lanes(e: Dictionary) -> void:
+	var c: Vector2 = e["c"]
+	var inv: Transform2D = Transform2D(Vector2(e["a"]), Vector2(e["b"]), Vector2.ZERO).affine_inverse()
+	var taken: Array[Rect2] = reserved.duplicate()
+	for ln in lanes:
+		ln.erase("pos")
+		var sz: Vector2 = lane_chip_size(ln)
+		var d0: Vector2 = Vector2(ln["at"]) - c
+		d0 = d0.normalized() if d0.length() > 0.5 else Vector2(ln["out"])
+		var first: Variant = null
+		var pick: Variant = null
+		var turns: int = maxi(0, int(180.0 / maxf(1.0, look.lane_chip_ring_turn_deg)))
+		for t in turns * 2 + 1:
+			var ang: float = deg_to_rad(look.lane_chip_ring_turn_deg) * float((t + 1) >> 1) * (1.0 if t % 2 == 1 else -1.0)
+			var d: Vector2 = d0.rotated(ang)
+			var at: Vector2 = c + d * radial({"a": e["a"], "b": e["b"]}, d)
+			for k in look.lane_chip_ring_steps:
+				if not rect_in_ellipse(Rect2(at - sz * 0.5, sz).grow(look.stop_chip_gap), c, inv):
+					break
+				at += d * look.lane_chip_ring_step_px
+			var r := Rect2(at - sz * 0.5, sz)
+			if first == null:
+				first = at
+			if board.encloses(r) and not _hits(r.grow(look.stop_chip_gap), taken):
+				pick = at
+				break
+		ln["pos"] = pick if pick != null else first
+		taken.append(lane_chip_rect(ln))
+
+
+## RS1b pass 7 (judge raid_ig10: "A/B badges outside the ring" at the HQ stop): on a compact plan each corp entry with no
+## lane chip of its letter gets its badge just outside the stop fought's ring, out from the ring's centre toward the
+## entry, on a leader to it.
+func _entry_badges() -> void:
+	var e: Dictionary = hero_ellipse()
+	if e.is_empty():
+		return
+	var have: Dictionary = {}
+	for ln in lanes:
+		have[String(ln["letter"])] = true
+	var c: Vector2 = e["c"]
+	var f: Font = Palette.display()
+	var r: float = look.entry_badge_px
+	for en in entries:
+		if have.has(String(en["letter"])):
+			continue
+		var at: Vector2 = en["at"]
+		var d: Vector2 = (at - c).normalized() if at.distance_to(c) > 0.5 else Vector2.UP
+		var p: Vector2 = c + d * (radial({"a": e["a"], "b": e["b"]}, d) + r + look.stop_chip_gap)
+		draw_line(at, p, Palette.INK, look.lane_chip_leader_px + 2.0)
+		draw_line(at, p, BRaidLook.ROUTE, look.lane_chip_leader_px)
+		draw_circle(p, r + 2.0, Palette.INK)
+		draw_circle(p, r, BRaidLook.ROUTE)
+		var t: String = String(en["letter"])
+		var tw: float = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.lane_chip_px).x
+		draw_string(f, p + Vector2(-tw * 0.5, f.get_ascent(look.lane_chip_px) * 0.5 - 1.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.lane_chip_px, Palette.INK)
+
+
+## RS1b pass 6: whether any of rect `r`'s corners, edge middles or centre lies inside the ellipse centred `c` whose
+## basis inverse is `inv`. Pure.
+static func rect_in_ellipse(r: Rect2, c: Vector2, inv: Transform2D) -> bool:
+	for f in [Vector2(0, 0), Vector2(0.5, 0), Vector2(1, 0), Vector2(1, 0.5), Vector2(1, 1), Vector2(0.5, 1), Vector2(0, 1), Vector2(0, 0.5), Vector2(0.5, 0.5)]:
+		if inv.basis_xform(r.position + r.size * Vector2(f) - c).length() < 1.0:
+			return true
+	return false
+
+
+## RS1b pass 5: polyline `pts` resampled every `route_resample_px`, kept outside ellipse `e` and unlooped.
+func clean_route(pts: PackedVector2Array, e: Dictionary) -> PackedVector2Array:
+	if e.is_empty() or pts.size() < 2:
+		return pts
+	var q: PackedVector2Array = resample(pts, look.route_resample_px)
+	var u: PackedVector2Array = unloop(route_round(q, e["c"], e["a"], e["b"], look.route_resample_px))
+	# the street walk's jogs straightened (never back into the ring: a simplified point inside it keeps the dense line)
+	var sm: PackedVector2Array = simplify(u, look.route_simplify_px)
+	var inv: Transform2D = Transform2D(Vector2(e["a"]), Vector2(e["b"]), Vector2.ZERO).affine_inverse()
+	for p in resample(sm, look.route_resample_px):
+		if inv.basis_xform(p - Vector2(e["c"])).length() < 0.98:
+			return u
+	return sm
+
+
+## Polyline `pts` with a point at least every `step` px along it (its own points kept). Pure.
+static func resample(pts: PackedVector2Array, step: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if pts.is_empty():
+		return out
+	out.append(pts[0])
+	for i in range(1, pts.size()):
+		var a: Vector2 = pts[i - 1]
+		var b: Vector2 = pts[i]
+		var n: int = maxi(1, int(ceil(a.distance_to(b) / maxf(step, 1.0))))
+		for k in range(1, n + 1):
+			out.append(a.lerp(b, float(k) / float(n)))
+	return out
+
+
+## Polyline `pts` (dense) kept outside the ellipse c + a cos t + b sin t: a run inside it is replaced by the ellipse's
+## shorter arc from where the line goes in to where it comes out (points every `step` px); a line that starts inside
+## starts where it leaves, one that ends inside ends where it goes in; wholly inside: empty. Pure.
+static func route_round(pts: PackedVector2Array, c: Vector2, a: Vector2, b: Vector2, step: float) -> PackedVector2Array:
+	var basis := Transform2D(a, b, Vector2.ZERO)
+	if absf(basis.determinant()) < 0.0001:
+		return pts
+	var inv: Transform2D = basis.affine_inverse()
+	var inside := func(p: Vector2) -> bool: return inv.basis_xform(p - c).length() < 1.0
+	var cross := func(o: Vector2, i: Vector2) -> Vector2:
+		var lo: Vector2 = o
+		var hi: Vector2 = i
+		for _k in 16:
+			var m: Vector2 = (lo + hi) * 0.5
+			if inside.call(m):
+				hi = m
+			else:
+				lo = m
+		return lo
+	var out := PackedVector2Array()
+	var n: int = pts.size()
+	var i: int = 0
+	if bool(inside.call(pts[0])):
+		while i < n and bool(inside.call(pts[i])):
+			i += 1
+		if i >= n:
+			return out
+		out.append(cross.call(pts[i], pts[i - 1]))
+	while i < n:
+		var p: Vector2 = pts[i]
+		if not bool(inside.call(p)):
+			out.append(p)
+			i += 1
+			continue
+		var entry: Vector2 = cross.call(pts[i - 1], p)
+		var k: int = i
+		while k < n and bool(inside.call(pts[k])):
+			k += 1
+		out.append(entry)
+		if k >= n:
+			return out
+		var exit: Vector2 = cross.call(pts[k], pts[k - 1])
+		var q0: Vector2 = inv.basis_xform(entry - c)
+		var q1: Vector2 = inv.basis_xform(exit - c)
+		var t0: float = atan2(q0.y, q0.x)
+		var dt: float = wrapf(atan2(q1.y, q1.x) - t0, -PI, PI)
+		var m: int = maxi(1, int(ceil(absf(dt) * maxf(a.length(), b.length()) / maxf(step, 1.0))))
+		for j in range(1, m):
+			var t: float = t0 + dt * float(j) / float(m)
+			out.append(c + a * cos(t) + b * sin(t))
+		out.append(exit)
+		i = k
+	return out
+
+
+## Polyline `pts` simplified (Douglas-Peucker): every point dropped that lies within `eps` px of the line kept. Pure.
+static func simplify(pts: PackedVector2Array, eps: float) -> PackedVector2Array:
+	if pts.size() < 3 or eps <= 0.0:
+		return pts
+	var keep: Array[bool] = []
+	keep.resize(pts.size())
+	keep.fill(false)
+	keep[0] = true
+	keep[pts.size() - 1] = true
+	var stack: Array[Vector2i] = [Vector2i(0, pts.size() - 1)]
+	while not stack.is_empty():
+		var se: Vector2i = stack.pop_back()
+		var far: float = 0.0
+		var at: int = -1
+		for i in range(se.x + 1, se.y):
+			var d: float = pts[i].distance_to(Geometry2D.get_closest_point_to_segment(pts[i], pts[se.x], pts[se.y]))
+			if d > far:
+				far = d
+				at = i
+		if at >= 0 and far > eps:
+			keep[at] = true
+			stack.append(Vector2i(se.x, at))
+			stack.append(Vector2i(at, se.y))
+	var out := PackedVector2Array()
+	for i in pts.size():
+		if keep[i]:
+			out.append(pts[i])
+	return out
+
+
+## Polyline `pts` with every loop cut out: where a later segment crosses an earlier one, the points between go and the
+## line runs through the crossing. Pure.
+static func unloop(pts: PackedVector2Array) -> PackedVector2Array:
+	var out: PackedVector2Array = pts.duplicate()
+	var i: int = 0
+	while i < out.size() - 3:
+		var cut: bool = false
+		for j in range(out.size() - 2, i + 1, -1):
+			var x: Variant = Geometry2D.segment_intersects_segment(out[i], out[i + 1], out[j], out[j + 1])
+			if x != null:
+				var nw := PackedVector2Array()
+				for q in i + 1:
+					nw.append(out[q])
+				nw.append(x)
+				for q in range(j + 1, out.size()):
+					nw.append(out[q])
+				out = nw
+				cut = true
+				break
+		if not cut:
+			i += 1
+	return out
+
+
+## RS1b pass 3: scale `k` of the ellipse c + a cos t + b sin t shrunk by `hero_ring_shrink` steps until its stroke
+## (`pad` px either side) keeps clear of every reserved rect, never below `stop_ring_min_px` across its smaller axis.
+func clear_k(c: Vector2, a: Vector2, b: Vector2, k: float, pad: float) -> float:
+	var floor_k: float = minf(k, look.stop_ring_min_px * 0.5 / maxf(1.0, minf(a.length(), b.length())))
+	var step: float = clampf(look.hero_ring_shrink, 0.5, 0.99)
+	var kk: float = k
+	while kk > floor_k and ellipse_hits(c, a * kk, b * kk, pad, reserved):
+		kk *= step
+	return maxf(kk, floor_k)
+
+
+## RS1b pass 3: whether the ellipse c + a cos t + b sin t, its stroke `pad` px either side, touches any of `rects`.
+## Pure.
+static func ellipse_hits(c: Vector2, a: Vector2, b: Vector2, pad: float, rects: Array[Rect2]) -> bool:
+	const N := 64
+	for i in N:
+		var t: float = TAU * float(i) / float(N)
+		var p: Vector2 = c + a * cos(t) + b * sin(t)
+		for r in rects:
+			if r.grow(pad).has_point(p):
+				return true
+	return false
+
+
+## RS1b pass 2: how far ring `r`'s ellipse (c + a cos t + b sin t) reaches from its centre along unit `u` (px).
+static func radial(r: Dictionary, u: Vector2) -> float:
+	var basis := Transform2D(Vector2(r["a"]), Vector2(r["b"]), Vector2.ZERO)
+	if absf(basis.determinant()) < 0.0001:
+		return 0.0
+	var q: Vector2 = basis.affine_inverse().basis_xform(u)
+	return 1.0 / maxf(q.length(), 0.0001)
+
+
+## RS1b pass 2: every ring's box (layer px, its wax and shadow included), by ring key.
+func ring_boxes() -> Dictionary:
+	var out: Dictionary = {}
+	for rg in pencil_rings():
+		var bb := Rect2(Vector2(rg["c"]), Vector2.ZERO)
+		for q: Vector2 in rg["pts"]:
+			bb = bb.expand(q)
+		out[String(rg["key"])] = bb.grow(GreasePencilMark.stroke_width(bool(rg["hero"])) * 0.5 * float(rg.get("w_k", 1.0)) + look.pencil_ring_halo_px)
 	return out
 
 
@@ -385,6 +1007,12 @@ func label_size(s: Dictionary) -> Vector2:
 func label_centres() -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	var taken: Array[Rect2] = chip_avoid.duplicate()
+	# RS1b pass 2: the reserved screen rects (banner, CORE, work order, crew stickers ...) and, on a compact graph, every
+	# stop's ring are kept clear too
+	taken.append_array(reserved)
+	var boxes: Dictionary = ring_boxes() if compact_rings else {}
+	for kb in boxes:
+		taken.append(boxes[kb])
 	# the wax words laid beside the stops ("retake: tier easier", "<CS> falls back") are kept clear too
 	for w in pencil_words():
 		var ws: Vector2 = PencilSet.word_size(String(w["text"]), look.map_pencil_px)
@@ -397,6 +1025,12 @@ func label_centres() -> Array[Vector2]:
 	for ln in lanes:
 		taken.append(lane_chip_rect(ln).grow(look.stop_chip_gap * 0.5))
 	for s in stops:
+		if not chip_shown(s):
+			# RS1b pass 5: a stop without a chip on the compact plan keeps only its mark clear
+			out.append(Vector2(s["anchor"]))
+			if bool(s["on"]):
+				taken.append(Rect2(Vector2(s["anchor"]) - look.stop_mark_keep, look.stop_mark_keep * 2.0))
+			continue
 		var sz: Vector2 = label_size(s)
 		var base: Vector2 = label_centre(s, sz)
 		var pick: Vector2 = base
@@ -412,6 +1046,15 @@ func label_centres() -> Array[Vector2]:
 				cands.append(base + Vector2(dx, 0.0))
 				cands.append(base - Vector2(dx, 0.0))
 			cands.append(at + Vector2(0.0, float(s["r_px"]) + look.stop_chip_lift + sz.y * 0.5))
+			if compact_rings:
+				# RS1b pass 2: round its own ring's box first, then outward rings of 8 spots (a leader line joins them)
+				var own: Rect2 = boxes.get("ring_%s" % String(s["id"]), Rect2(at, Vector2.ZERO))
+				var oc: Vector2 = own.get_center()
+				var reach: Vector2 = own.size * 0.5 + sz * 0.5 + Vector2.ONE * look.stop_chip_gap
+				for step in look.stop_chip_leader_steps + 1:
+					for q in 8:
+						var dv: Vector2 = Vector2.from_angle(-PI * 0.5 + TAU * float(q) / 8.0)
+						cands.append(oc + Vector2(dv.x * reach.x, dv.y * reach.y) + dv * look.stop_chip_leader_step_px * float(step))
 			var g: Rect2 = board.grow_individual(-sz.x * 0.5, -sz.y * 0.5, -sz.x * 0.5, -sz.y * 0.5)
 			for c in cands:
 				var q := Vector2(clampf(c.x, g.position.x, maxf(g.position.x, g.end.x)), clampf(c.y, g.position.y, maxf(g.position.y, g.end.y)))
@@ -449,6 +1092,8 @@ func _cur_ring_box() -> Rect2:
 func lane_chip_rect(ln: Dictionary) -> Rect2:
 	var sz: Vector2 = lane_chip_size(ln)
 	var out: Vector2 = ln["out"]
+	if ln.get("pos") is Vector2:
+		return Rect2(Vector2(ln["pos"]) - sz * 0.5, sz)
 	var c: Vector2 = Vector2(ln["at"]) + out * (look.lane_chip_out_px + (absf(out.x) * sz.x + absf(out.y) * sz.y) * 0.5)
 	return Rect2(c - sz * 0.5, sz)
 
@@ -459,7 +1104,7 @@ func lane_chip_size(ln: Dictionary) -> Vector2:
 	var px: int = look.lane_chip_px
 	var w: float = f.get_string_size(String(ln["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	for u in ln["units"]:
-		w += look.lane_chip_gap + look.lane_chip_icon_r * 2.0 + f.get_string_size("x%d" % int(u["n"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		w += look.lane_chip_gap + look.lane_chip_icon_r * 2.0 * look.lane_chip_icon_ring_k + f.get_string_size("x%d" % int(u["n"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	return Vector2(w, maxf(f.get_ascent(px), look.lane_chip_icon_r * 2.0)) + look.lane_chip_pad * 2.0
 
 
@@ -482,10 +1127,12 @@ func _lane_chip(ln: Dictionary) -> void:
 	draw_string(f, Vector2(x, base), String(ln["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.lane_chip_letter)
 	x += f.get_string_size(String(ln["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	for u in ln["units"]:
+		# RS1b pass 8 (judge raid_ig11: "A / B letters half covered by their icon box"): the icon's ring keeps clear
+		var half: float = look.lane_chip_icon_r * look.lane_chip_icon_ring_k
 		x += look.lane_chip_gap
-		RaidVehicle.draw(self, Vector2(x + look.lane_chip_icon_r, r.get_center().y), look.lane_chip_icon_r,
+		RaidVehicle.draw(self, Vector2(x + half, r.get_center().y), look.lane_chip_icon_r,
 			RaidLookMarks.unit_type(look, String(u["k"])), corp_id)
-		x += look.lane_chip_icon_r * 2.0
+		x += half * 2.0
 		var t: String = "x%d" % int(u["n"])
 		draw_string(f, Vector2(x, base), t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.lane_chip_ink)
 		x += f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
@@ -498,9 +1145,50 @@ static func _hits(r: Rect2, taken: Array[Rect2]) -> bool:
 	return false
 
 
+## RS1b pass 5 (raid_ig8: "cut map labels to TARGET, next stop, HOME"): the plan step of a compact raid.
+func compact_plan() -> bool:
+	return compact_rings and name_stops
+
+
+## RS1b pass 5: whether stop `s` carries a chip. On a compact raid's plan only the stop fought (TARGET) and the next
+## stop still to come that is not our HQ (THEN) do: our HQ's END . HQ chip goes (the parked OUR HQ glyph says it), and
+## so do the fallen stops' and the later stops' chips. Elsewhere every stop does.
+func chip_shown(s: Dictionary) -> bool:
+	if not compact_plan():
+		return true
+	# RS1b pass 8 (judge raid_ig11): the stop banner's ribbon names TARGET / THEN / END HQ; the map carries no second set
+	if look.route_ribbon_on:
+		return false
+	if bool(s["hq"]):
+		return false
+	var st: String = String(s["state"])
+	if st == RaidStopMarks.CUR:
+		return true
+	if st != RaidStopMarks.NEXT:
+		return false
+	for o in stops:
+		if String(o["state"]) == RaidStopMarks.NEXT and not bool(o["hq"]):
+			return int(o["i"]) == int(s["i"])
+	return false
+
+
+## RS1b pass 5: stop `s`'s pencil ink (RaidStopMarks.pencil_ink); on a compact raid's plan the stop fought takes the
+## TARGET's ink whatever its place on the route (at stop 2 the stop fought is the route's THEN).
+func ring_ink(s: Dictionary) -> int:
+	var ink: int = RaidStopMarks.pencil_ink(s)
+	if ink >= 0 and compact_plan() and String(s["state"]) == RaidStopMarks.CUR:
+		return GreasePencilMark.Ink.THREAT
+	return ink
+
+
 ## Stop `s`'s chip word: its role or state word; in the plan step (`name_stops`) the stop fought and the stops still
 ## to come (not our HQ) carry their site id after it, as B5's "TARGET A3" / "THEN C1".
 func label_word(s: Dictionary) -> String:
+	if compact_plan():
+		# RS1b pass 5: the stop fought is the TARGET (named); the next stop is THEN alone (the banner names it)
+		if String(s["state"]) == RaidStopMarks.CUR:
+			return tr(String(WORDS[RaidStopMarks.TARGET])) + " " + String(s["id"])
+		return tr(String(WORDS[RaidStopMarks.THEN]))
 	var id: String = RaidStopMarks.label(s)
 	var word: String = tr(String(WORDS.get(id, id.to_upper())))
 	if name_stops and not bool(s["hq"]) and String(s["state"]) in [RaidStopMarks.CUR, RaidStopMarks.NEXT]:
@@ -509,7 +1197,7 @@ func label_word(s: Dictionary) -> String:
 
 
 func _label(s: Dictionary, top: Vector2) -> void:
-	var id: String = RaidStopMarks.label(s)
+	var id: String = RaidStopMarks.TARGET if compact_plan() and String(s["state"]) == RaidStopMarks.CUR else RaidStopMarks.label(s)
 	var word: String = label_word(s)
 	var f: Font = Palette.display()
 	var px: int = look.stop_chip_px

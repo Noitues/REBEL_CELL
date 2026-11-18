@@ -209,6 +209,14 @@ func test_the_type_guess_follows_its_thresholds() -> void:
 	assert_eq(FacadeRules.building_type(cfg, {"terr": &"", "hq": false}, cfg.fr_office_min_h_m, 400.0, 0.99), FacadeRules.TYPE_RES, "else residential")
 
 
+## Designer 11-18 (Q8): the game stays at night: each role's facade hour is a fixed config value, the same at any time.
+func test_the_facade_hour_is_a_fixed_night_hour_per_role() -> void:
+	assert_eq(cfg.facade_hour(&"street"), cfg.fr_street_hour, "the street reads fr_street_hour")
+	assert_eq(cfg.facade_hour(&"raid"), cfg.fr_map_hour, "the raid city reads fr_map_hour")
+	assert_eq(cfg.facade_hour(&"map"), cfg.fr_map_hour, "the city map reads fr_map_hour")
+	assert_eq(cfg.facade_hour(&"raid"), cfg.facade_hour(&"raid"), "no clock moves it")
+
+
 func test_metres_come_from_one_field() -> void:
 	var a: Dictionary = FacadeRules.floors(cfg, FacadeRules.TYPE_RES, 30.0, false)
 	assert_almost_eq(float(a["storey"]), cfg.fr_storey_m[0] / cfg.fr_m_per_bu, 1e-5, "storey metres through fr_m_per_bu")

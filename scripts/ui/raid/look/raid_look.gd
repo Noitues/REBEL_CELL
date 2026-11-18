@@ -172,6 +172,68 @@ const PATH := "res://content/config/raid_look.tres"
 @export var target_slot_held_alpha: float = 0.35
 @export var target_slot_min_px: float = 6.0
 @export var target_slot_grow_max: float = 1.4
+## RS1b pass 7 (judge raid_ig10: "no flat saturated green squares; outlined cells with an inner glow and a ground decal"):
+## the placement cells are outlined (false = the old filled diamonds): a ground decal (ink, alpha), `slot_glow_steps`
+## inner outlines fading inward over `slot_glow_inset` of the cell (width px, alpha), and the outline (width px).
+@export var slot_outlined: bool = true
+@export var slot_decal_ink: Color = Palette.NIGHT_SKY
+@export var slot_decal_alpha: float = 0.45
+@export var slot_glow_steps: int = 3
+@export var slot_glow_inset: float = 0.3
+@export var slot_glow_px: float = 3.0
+@export var slot_glow_alpha: float = 0.35
+@export var slot_outline_px: float = 2.5
+## RS1b pass 8 (judge raid_ig11: "outline-only cells read worse than the filled ones; a translucent fill tint plus the
+## glowing outline, together"): the cell's fill in its own ink at this alpha (0 = outline only), over the ground decal,
+## and the outline's glow halo (width px, alpha) drawn wider under the outline.
+@export var slot_tint_alpha: float = 0.5
+@export var slot_halo_px: float = 7.0
+@export var slot_halo_alpha: float = 0.4
+## RS1b pass 9 (judge raid_ig12: "the pale glass diamonds wash out; a stronger fill, top-face shading and three clear
+## states"): the fill's top-to-bottom shade (lighten / darken share); a hovered cell's lift, fill alpha and extra rim px;
+## an occupied cell's darkening and fill alpha.
+@export var cell_face_shade: float = 0.28
+@export var cell_hover_lift: float = 0.3
+@export var cell_hover_alpha: float = 0.72
+@export var cell_hover_rim_px: float = 1.5
+@export var cell_taken_dark: float = 0.5
+@export var cell_taken_alpha: float = 0.6
+## RS1b pass 7 (raid_ig10: "a see-through silhouette that snaps to the cell; valid / invalid tint"): the hovered cell's
+## tint (this ink for a legal drop, BRaidLook.BAD otherwise; alpha), and the held weapon's ghost over it at the held
+## sticker's size (on, alpha, lift in cell sizes so the cell stays in view).
+@export var drop_ok_ink: Color = Palette.GAIN
+@export var drop_tint_alpha: float = 0.32
+@export var ghost_on: bool = true
+@export var ghost_alpha: float = 0.7
+## The ghost drawn this many times the held sticker's size (the gear tag alone reads small on the zoomed board).
+@export var ghost_scale: float = 1.8
+@export var ghost_lift_k: float = 0.9
+## RS1b pass 8 (judge raid_ig11: "a full-size item card on the cursor (icon, name, cost) as in B5; dim the invalid
+## cells"): the ghost is an item card (on; size px; glyph scale; name and REACH line px) over the hovered cell; placing
+## is free, so the card shows no price; while a piece is held every board cell it may not take is darkened by
+## `held_dim_alpha`.
+@export var ghost_card_on: bool = true
+@export var ghost_card_size: Vector2 = Vector2(188.0, 74.0)
+@export var ghost_card_glyph_k: float = 1.3
+@export var ghost_card_name_px: int = 20
+@export var ghost_card_line_px: int = 16
+## A weapon with no REACH line (range 0): the card's height is this share of ghost_card_size.y, the name centred.
+@export var ghost_card_one_line_k: float = 0.7
+## RS1b pass 9 (judge raid_ig12): the drag card rides the pointer this many px over it; the n/N counter sits on the
+## hovered cell, this many cell sizes below its centre.
+@export var ghost_card_cursor_gap: float = 18.0
+@export var counter_cell_drop: float = 0.0
+@export var held_dim_alpha: float = 0.32
+## RS1b pass 9 (judge raid_ig12): a placed device's token is this share of its cell across.
+@export var device_token_k: float = 0.78
+## RS1b pass 9 (judge raid_ig12, HQ stop): the cleared plaza under the HQ board's cells: on, its ink and alpha, how
+## many cells it reaches past the cells' hull, its drop shadow alpha and its kerb line's alpha.
+@export var plaza_on: bool = true
+@export var plaza_ink: Color = Palette.NIGHT_SKY
+@export var plaza_alpha: float = 0.7
+@export var plaza_grow: float = 0.35
+@export var plaza_shadow_alpha: float = 0.5
+@export var plaza_kerb_alpha: float = 0.5
 @export var reach_label_gap: float = 6.0
 ## Critic r1 (raid 4): the aftermath dims the board this much under the report (the plate keeps the city readable).
 @export var after_dim_alpha: float = 0.35
@@ -229,6 +291,16 @@ const PATH := "res://content/config/raid_look.tres"
 ## A lost site's glow (the corp's ink, B-107 "the lost sites glow Solace teal"): radius as a share of the ring, alpha.
 @export var stop_glow_share: float = 1.6
 @export var stop_glow_alpha: float = 0.35
+## RS1b pass 8 (judge raid_ig11: "drop the full-screen pink-red wash at the HQ stop; a local rim round the HQ ring"):
+## the HQ stop fought gets a soft rim from `hq_rim_in` to `hq_rim_out` of its ring's radius (alpha at the ring, fading
+## out over `hq_rim_steps` bands) in place of the filled glow; false = the old filled glow.
+@export var hq_rim_on: bool = true
+@export var hq_rim_in: float = 0.92
+@export var hq_rim_out: float = 1.28
+@export var hq_rim_alpha: float = 0.32
+## RS1b pass 9 (judge raid_ig12: "fewer, wider bands"): 8 -> 3, each band overlapping the next by `hq_rim_overlap`.
+@export var hq_rim_steps: int = 3
+@export var hq_rim_overlap: float = 0.25
 ## A stop's building when the campaign has no city map (golden mode: the station's lot on the city plan): its side, lots.
 @export var stop_cell_lots: int = 4
 ## The label chip over a ring (TARGET, THEN, END . HQ, FELL, HELD): fill by label id, its words' ink, Anton px,
@@ -271,6 +343,27 @@ const PATH := "res://content/config/raid_look.tres"
 ## Critic r2 raid (B5 / B3 map marks): a travelled leg (PASSED) and a called-off leg (OFF) as dashes (length, gap, width
 ## px), the travelled one in the dot ink at this alpha.
 @export var route_dash_px: float = 10.0
+## RS1b pass 7 (judge raid_ig10: "thinner dashed path with chevrons and explicit end pins"): the route still to come as
+## dashes `route_line_px` wide (false = the dot chain), a chevron every `route_chevron_step_px` px, an end pin radius px.
+@export var route_dashed: bool = true
+@export var route_line_px: float = 3.0
+@export var route_chevron_step_px: float = 70.0
+@export var route_pin_px: float = 6.0
+## RS1b pass 7 (raid_ig10: "dim the Solace intel panel and the green hex about 25%"): on a compact plan the work order,
+## the corp card and the corp's parked hex are darkened by this share; the entry badges the stop layer draws outside the
+## ring have this radius px.
+@export var intel_dim: float = 0.25
+## RS1b pass 8 (judge raid_ig11: "show the x1 / x7 intel in one place"): in the plan step the round's unit counts are on
+## the map's lane chips only (the corp card folds to its name and ROUND row); false = on both. The lane chip's unit icon
+## is this many radii wide each side of its centre (its dashed ring reaches past the radius), so the lane letter before
+## it and the count after it are never under the icon.
+@export var intel_on_map_only: bool = true
+## RS1b pass 8 (judge raid_ig11: "one route label system: B5's ribbon TARGET > THEN > END HQ, merged with the STOP
+## breadcrumb"): in the plan step the stop banner's chips carry the role words (TARGET <id>, THEN <id>, END HQ) and a
+## compact plan's map drops its TARGET / THEN chips; false = the map chips and a bare breadcrumb.
+@export var route_ribbon_on: bool = true
+@export var lane_chip_icon_ring_k: float = 1.35
+@export var entry_badge_px: float = 12.0
 @export var route_gap_px: float = 8.0
 @export var route_dash_w_px: float = 3.0
 @export var route_passed_alpha: float = 0.45
@@ -282,6 +375,11 @@ const PATH := "res://content/config/raid_look.tres"
 @export var pencil_ring_halo_px: float = 5.0
 @export var pencil_ring_halo_alpha: float = 0.8
 @export var pencil_ring_halo_offset: Vector2 = Vector2(1.5, 2.0)
+## RS1b pass 8 (judge raid_ig11: "the red scribble ring crowds the cells; a thin accent that frames them"): on a compact
+## plan the stop fought's ring (still the THREAT ink, no new red) is this share of the wax width over a thinner shadow
+## (px); hero_ring_pad_px keeps it off the cells.
+@export var pencil_ring_cur_w_k: float = 0.45
+@export var pencil_ring_cur_halo_px: float = 1.5
 ## Critic r4 (judge raid_ig3: "not a hand-drawn scribble"): one confident loop (turns) with a short tail (share of the
 ## radius past the line).
 @export var pencil_ring_turns: float = 1.06
@@ -296,8 +394,15 @@ const PATH := "res://content/config/raid_look.tres"
 @export var pencil_ring_later_w_k: float = 1.6
 ## Critic r4 (B5's lane intel on the map): the plan step's lane chips at the target board's lane entries: type px, unit
 ## icon radius, padding, gap between parts, the chip's distance out from the entry, its fill, edge, letter and count inks.
-@export var lane_chip_px: int = 16
-@export var lane_chip_icon_r: float = 8.0
+## RS1b pass 6 (raid_ig9: "pin counts at least 18 px"): 16 -> 18, icon 8 -> 9.
+@export var lane_chip_px: int = 18
+@export var lane_chip_icon_r: float = 9.0
+## RS1b pass 6 (raid_ig9: "A/B pins clipped by the ring"): on a compact plan a lane chip sits just outside the stop
+## fought's ring, toward its entry or turned round the ring in steps of this many degrees to a clear spot; it is moved
+## out in steps of `lane_chip_ring_step_px` (at most `lane_chip_ring_steps`) until it clears the ring.
+@export var lane_chip_ring_turn_deg: float = 10.0
+@export var lane_chip_ring_step_px: float = 6.0
+@export var lane_chip_ring_steps: int = 60
 @export var lane_chip_pad: Vector2 = Vector2(6.0, 3.0)
 @export var lane_chip_gap: float = 5.0
 ## Critic r7 (judge: anchor the intel chips to their entry roads): 14 -> 30, with a leader line (width px, the entry's
@@ -344,19 +449,47 @@ const PATH := "res://content/config/raid_look.tres"
 ## `plan_quiet_k` is city_building.gdshader's `quiet` (lit window share and emission, signs, trim and edge neon each
 ## scaled by it; 1.0 = untouched).
 ## Critic r6 (judge: "dim harder off the corridor"): 0.5 -> 0.3. Critic r7 (judge: r6 "dead"): back to 0.5.
-@export var plan_quiet_k: float = 0.5
+## RS1b pass 5 (raid_ig8: the target district at full night light; the grade now dims the rest): 0.5 -> 0.6.
+@export var plan_quiet_k: float = 0.6
 ## Critic r7 (judge: r6 "calm but dead", off-route a near-black grainy wash): the plan step's own grade off the route,
 ## in place of raid_grade_*: value and saturation kept (about 30-40% down), the highlight knee and the window thinning
 ## gentler (so water, highway loops and landmarks still read), and a soft halo along the route and round the stops
 ## (corridor radius / falloff px, the stops' spot falloff px).
 @export var plan_grade_on: bool = true
-@export var plan_grade_off_value: float = 0.75
-@export var plan_grade_off_sat: float = 0.65
+## RS1b pass 5 (raid_ig8: "push the rest down 30-40%"): 0.75 -> 0.62 and 0.65 -> 0.58, inside r7's guard band
+## (test_critic_raid_r7: never "dead" again).
+@export var plan_grade_off_value: float = 0.62
+@export var plan_grade_off_sat: float = 0.58
 @export var plan_grade_off_hi_k: float = 0.8
 @export var plan_grade_off_thin_k: float = 0.3
 @export var plan_grade_corridor_r: float = 40.0
-@export var plan_grade_corridor_soft: float = 200.0
-@export var plan_grade_spot_soft: float = 180.0
+## RS1b pass 5 (at the closer zoom the halos lit most of the window): corridor falloff 200 -> 90, spots 180 -> 100.
+@export var plan_grade_corridor_soft: float = 90.0
+@export var plan_grade_spot_soft: float = 100.0
+## RS1b pass 5 (judge raid_ig8: "lift the target district, push the rest down 30-40%, a vignette, a colour identity per
+## district"; A-187: the look re-judged at the closer zoom). On a compact raid's plan the target district round the stop
+## fought's ring is lit: its radius is the ring's outer radius x `plan_target_r_k` (falloff x `plan_target_soft_k`),
+## lifted `plan_target_lift` more than the spots, with a soft local bloom (strength, tap px, the value it starts from).
+@export var plan_target_r_k: float = 1.25
+@export var plan_target_soft_k: float = 0.8
+@export var plan_target_lift: float = 0.3
+@export var plan_bloom_k: float = 0.45
+@export var plan_bloom_px: float = 5.0
+@export var plan_bloom_from: float = 0.5
+## Each district's faint corp tint (CityPlan.territory_pair's owner, Palette.corp_color), sampled on a
+## `plan_district_res` grid over the picture: its share off the lit areas, and on them as a share of that.
+@export var plan_district_k: float = 0.14
+@export var plan_district_lit_k: float = 0.25
+@export var plan_district_res: Vector2i = Vector2i(64, 36)
+## The plan step's vignette (strength at the corners, start as a share of the half diagonal), in place of raid_grade_*.
+@export var plan_grade_vignette_k: float = 0.6
+@export var plan_grade_vignette_r: float = 0.4
+## The route keeps this far (px) outside the stop fought's ring and its wax, and is resampled every
+## `route_resample_px` px to be routed round it.
+@export var route_ring_clear_px: float = 8.0
+@export var route_resample_px: float = 8.0
+## RS1b pass 5: the cleaned route's jogs within this many px of a straighter line are dropped (0 = none).
+@export var route_simplify_px: float = 10.0
 ## Critic r6 (judge: B5's closer zoom): the plan camera fits END . HQ pulled up to this share of the way back to the
 ## stop before it (0 = END fully framed; 1 = the frame closes on TARGET and THEN alone): the largest share, bisected in
 ## `plan_frame_pull_steps` steps, that still lands END . HQ's centre inside the plan frame by `plan_frame_end_inset_px`
@@ -370,6 +503,58 @@ const PATH := "res://content/config/raid_look.tres"
 @export var plan_frame_margin_bu: float = 8.0
 @export var plan_frame_margin_share: float = 0.03
 @export var plan_frame_min_ortho: float = 60.0
+## RS1b pass 6 (judge raid_ig9: "zoom so the site fills about 25-30% of the frame", B5's scale): on a compact raid's
+## plan the camera centres on the target site (the cells lit for placing; BRaidView.site_world) and zooms in until
+## the site's screen box is this share of the plan frame's area (never zooming out; 0 = off).
+@export var plan_target_fill: float = 0.28
+## RS1b pass 6 (raid_ig9: "CORE readout duplicated"): the board's core counter on the site is dropped while the view's
+## CORE chip shows the same count.
+@export var core_count_dedupe: bool = true
+## RS1b art (designer A-188: "handwave the ends"): on a compact raid (BCampaignRaid.route_ends) the corp HQ the raid
+## comes from and our HQ the route ends at are not on the map: each is a dotted path from its end stop toward the real
+## HQ, run out to the free window's edge, with the HQ's glyph parked there (inset from the edge, px). The path's
+## screen direction is taken from a probe this many lots along the end's `dir`. The parked glyph's radius (px) and the
+## words of its chip (the corp's chip leads with the corp's name).
+@export var edge_ends_on: bool = true
+## RS1b pass 6 (judge raid_ig9: "HQ as a small edge symbol"): inset 54 -> 20 px (the true edge, the glyph's box inside
+## the window), glyph 24 -> 16 px.
+@export var edge_end_inset_px: float = 20.0
+@export var edge_end_probe_lots: float = 12.0
+@export var edge_end_glyph_px: float = 16.0
+## RS1b pass 6 (designer ruling: the glyphs stay, their chips go; the glyph's shape says corp or home, the STOP strip
+## names the route): false = no word chip by a parked glyph.
+@export var edge_end_chip_on: bool = false
+## RS1b pass 6 (raid_ig9: two dotted lines side by side near THEN): the corp's end path drawn at this alpha on a
+## compact plan, so the route the raid takes is the one dotted line that reads.
+@export var edge_corp_path_alpha: float = 0.4
+@export var edge_end_corp_word: String = "HQ"
+@export var edge_end_home_word: String = "OUR HQ"
+## RS1b art pass 2 (coordinator, before the judge): one list of reserved screen rects that stop chips and the parked
+## glyphs keep clear of: the view's nodes named here (the stop banner and CORE chip, the intercepted work order, the
+## round's verdicts and HQ chips; pass 4: the briefing's RAID INCOMING / "<site> FELL" sticker and the right-hand step
+## panel) and every crew sticker, each grown by `reserved_pad_px`. A parked glyph slides along the free window's inset
+## edge in `edge_end_slide_px` steps to the nearest spot clear of them.
+@export var reserved_nodes: PackedStringArray = PackedStringArray(["StopBanner", "CoreChip", "WorkOrder", "Verdicts", "Carried",
+	"HqStop", "HqIn", "ResultChips", "RoundBar", "RaidIncoming", "SiteFell", "StepPanel"])
+@export var reserved_pad_px: float = 8.0
+@export var edge_end_slide_px: float = 24.0
+## RS1b art pass 2: stop rings on the compact graph are sized from the site's footprint (world units, so they shrink
+## with the closer camera). The stop fought keeps its full ring round its board; every other stop is a smaller pen
+## circle (`stop_ring_small_k` of the footprint's inscribed ellipse), shrunk further so it keeps `stop_ring_gap_px`
+## clear of the fought stop's ring and of each other, never below `stop_ring_min_px` across its smaller axis.
+@export var stop_ring_small_k: float = 0.75
+@export var stop_ring_gap_px: float = 16.0
+@export var stop_ring_min_px: float = 18.0
+## RS1b pass 3: on a compact graph the stop fought's ring hugs its placement board (the weapon slots' diamonds' bounds,
+## RaidLookSkin._slot_box) with `hero_ring_pad_px` to spare, centred on the board, not the whole site footprint; it
+## shrinks (by `hero_ring_shrink` a step) until it keeps clear of the reserved rects, never below `stop_ring_min_px`.
+@export var hero_ring_pad_px: float = 26.0
+@export var hero_ring_shrink: float = 0.95
+## A stop chip that cannot sit by its ring moves outward in up to `stop_chip_leader_steps` rings of 8 spots, each
+## `stop_chip_leader_step_px` further out, and a leader line (`stop_chip_leader_w_px` wide) joins it to its ring.
+@export var stop_chip_leader_steps: int = 4
+@export var stop_chip_leader_step_px: float = 36.0
+@export var stop_chip_leader_w_px: float = 2.5
 @export var raid_grade_on: bool = true
 @export var raid_grade_r: float = 80.0
 @export var raid_grade_soft: float = 70.0
