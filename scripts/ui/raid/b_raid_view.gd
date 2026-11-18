@@ -74,20 +74,17 @@ const HELD_BADGE_SHARE := 0.55
 ## SC5h: the held sticker hangs below and left of the pointer (its top right corner at the cursor plus this gap, px), so the slot
 ## under the pointer and the TARGET chip beside it stay visible.
 const HELD_CURSOR_GAP := Vector2(-18, 22)
-## SC5h: the upgrades strip over the shelf (1920 reference px): columns, a chip's size, the gap, the head word, the chip's name /
-## effect / price sizes, the class badge / glyph, the strip's inner pad.
-const UPG_COLS := 4
-const UPG_CHIP := Vector2(310, 44)
+## RH2: the UPGRADES tab inside the shelf (1920 reference px): columns, a chip's size, the gap, the chip's name / price sizes,
+## the class badge / glyph, and the shelf width (in offer tiles) the tab asks for.
+const UPG_COLS := 3
+const UPG_CHIP := Vector2(300, 52)
+const UPG_NAME_MIN_W := 150.0
 const UPG_GAP := 8.0
-const UPG_PAD := 10.0
-const UPG_HEAD_PX := 20
-const UPG_NAME_PX := 22
-const UPG_EFFECT_PX := 18
-const UPG_PRICE_PX := 24
+const UPG_NAME_PX := 20
+const UPG_PRICE_PX := 22
 const UPG_ICON_PX := 36.0
 const UPG_REFUSED_ALPHA := 0.5
-## SC5h: the first sentence of a rules text is the effect line (the rest, partners and notes, stays on the tooltip).
-const UPG_SENTENCE_END := ". "
+const UPG_TILES_WIDE := 7
 ## SC2b: the after-action report's value column is at least this wide (a long value wraps inside it).
 const REPORT_VALUE_W := 170.0
 ## Critic r1 (raid 3, r3_aftermath): the report is a sheet centred on the board, tilted this far (deg), sized to its
@@ -144,8 +141,8 @@ var _inv_open: bool = false
 var _held_sticker: Control = null
 ## SC5h: a pointer position (view px) a capture or a test stands the held sticker on; INF = the real pointer.
 var pointer_seam: Vector2 = Vector2(INF, INF)
-## SC5h: the height the upgrades strip keeps over the shelf (0 = none), so the city is framed above it.
-var _strip_h: float = 0.0
+## RH2: which tab of the shelf's supply section is open (BRaidShelf.TAB_OFFERS / TAB_UPGRADES), kept across rebuilds.
+var supply_tab: String = BRaidShelf.TAB_OFFERS
 var _report_key: String = ""
 var _report_tw: Tween = null
 var _report_bg: Control = null
@@ -354,7 +351,6 @@ func _rebuild() -> void:
 		if not _keep(ch):
 			bury(ch)
 	buttons.clear()
-	_strip_h = 0.0
 	var st: BRaidState = shown_state()
 	model = BRaidPlaceModel.make(st, gs.RK)
 	if held != "" and (model.piece(held).is_empty() or step() != STEP_PLAN):
@@ -489,6 +485,9 @@ func _build_shelf(st: BRaidState, u: float) -> void:
 	offers += bought.size()
 	shelf = BRaidShelf.new()
 	shelf.bought = bought
+	shelf.upgrades = _build_upgrades_tab(st, gs.RK)
+	if shelf.upgrades != null:
+		offers = maxi(offers, UPG_TILES_WIDE)
 	add_child(shelf)
 	var sz: Vector2 = shelf.build(self, st, u, offers, resup)
 	shelf.position = Vector2(BRaidShelf.MARGIN * u, _vs().y - (BRaidShelf.MARGIN + BRaidShelf.HEIGHT) * u)
@@ -556,7 +555,7 @@ func _follow_held() -> void:
 ## The right column under the work order (the step panel, the aftermath's report).
 func _side_rect() -> Rect2:
 	var top: float = _card_bottom()
-	return Rect2(_vs().x - RIGHT_W, top, RIGHT_W, _vs().y - top - _foot() + _strip_h)
+	return Rect2(_vs().x - RIGHT_W, top, RIGHT_W, _vs().y - top - _foot())
 
 
 ## SC5c: where the corp card (paper and its INTEL tab) ends: the column's panels start under it, never over the paper.
@@ -567,7 +566,7 @@ func _card_bottom() -> float:
 ## SC5c: what the bottom of the screen keeps for itself: the shelf (planning) or the raid strip.
 func _foot() -> float:
 	if step() == STEP_PLAN and shown_state().d.get("result") == null:
-		return (BRaidShelf.MARGIN + BRaidShelf.HEIGHT + SHELF_GAP) * _u() + _strip_h
+		return (BRaidShelf.MARGIN + BRaidShelf.HEIGHT + SHELF_GAP) * _u()
 	return SIDE_FOOT
 
 
@@ -1264,9 +1263,8 @@ func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 			var tres: Resource = k.talents.get(tk)
 			_mv(v, TextDb.t(tres, "display_name") if tres != null else tk, "talent:%d@%d" % [int(o["id"]), i],
 				RaidPlan.why_talent(s, int(o["id"]), i))
-	# SC5h: the round's upgrades (mods, RARE, FORTIFY, TRAIN) are a compact strip over the shelf, each with its effect line and
-	# price; the right column keeps the talents, the inventory tray and the merges (and is hidden when it has none).
-	_build_upgrades_strip(s, k)
+	# RH2: the round's upgrades (mods, RARE, FORTIFY, TRAIN) are the UPGRADES tab of the shelf (BRaidShelf), not a strip of their
+	# own; the right column keeps the talents, the inventory tray and the merges (and is hidden when it has none).
 	var arm: Array = RaidPlan.armory(s)
 	# SC4c: the inventory and SELL are their own collapsible tray (closed it is one chip with the count), never a long list
 	var inv := VBoxContainer.new()
@@ -1334,10 +1332,9 @@ func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 		_glass(v, Color(BRewardLook.AMBER if RaidRolls.is_resupply(s) else BRewardLook.LIME, UPGRADES_EDGE_ALPHA))
 
 
-## SC5h: the round's upgrades as one compact strip over the shelf (the right third stays free for the target): a head (UPGRADES for
-## stop n/m) over chips in a grid, each chip the upgrade's name and price on one line and its effect on the next (the rules' own
-## words). The strip keeps its height out of the framed map window (`_strip_h`). Nothing to buy = no strip.
-func _build_upgrades_strip(s: BRaidState, k: RaidContent) -> void:
+## RH2: the round's upgrades as the shelf's UPGRADES tab: a scroll holding the chip grid (`ShopCards`), each chip the upgrade's name
+## (it wraps, never cut) and its price, the full effect on the tooltip (the rules' own words). Null = nothing to buy (no tab).
+func _build_upgrades_tab(s: BRaidState, k: RaidContent) -> Control:
 	var u: float = _u()
 	var chips: Array[Button] = []
 	var ms: Array = s.d.get("mshop", []) if s.d.get("mshop") is Array else []
@@ -1349,7 +1346,7 @@ func _build_upgrades_strip(s: BRaidState, k: RaidContent) -> void:
 		var mname: String = String(ms[i])
 		if mres != null:
 			mname = TextDb.t(mres, "display_name")
-			effect = BWords.clean_text(TextDb.t(mres, "text")).get_slice(UPG_SENTENCE_END, 0).trim_suffix(".")
+			effect = BWords.clean_text(TextDb.t(mres, "text"))
 		chips.append(_upgrade_chip(mname, effect, null, RaidPlan.mod_cost(s, k, String(ms[i])), "mbuy:%d" % i, RaidPlan.why_mbuy(s, k, i), TEAL, u))
 	var rare_name: String = ""
 	var auc: Variant = s.d.get("auction")
@@ -1369,50 +1366,23 @@ func _build_upgrades_strip(s: BRaidState, k: RaidContent) -> void:
 		if c != null:
 			shown.append(c)
 	if shown.is_empty():
-		return
-	var strip := PanelContainer.new()
-	strip.name = "UpgradesStrip"
-	var sb := StyleBoxEmpty.new()  # the strip has no backing of its own (its chips carry the look)
-	var pad: float = UPG_PAD * u
-	sb.content_margin_left = pad
-	sb.content_margin_right = pad
-	sb.content_margin_top = pad * 0.6
-	sb.content_margin_bottom = pad
-	strip.add_theme_stylebox_override("panel", sb)
-	add_child(strip)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", roundi(UPG_GAP * u * 0.5))
-	strip.add_child(col)
-	_build_upgrades_head(col, u)
+		return null
+	var sc := ScrollContainer.new()
+	sc.name = "UpgradesTab"
+	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	var grid := GridContainer.new()
 	grid.name = "ShopCards"
 	grid.columns = UPG_COLS
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", roundi(UPG_GAP * u))
 	grid.add_theme_constant_override("v_separation", roundi(UPG_GAP * u))
-	col.add_child(grid)
+	sc.add_child(grid)
 	for c in shown:
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(c)
-	strip.size = strip.get_combined_minimum_size()
-	strip.position = Vector2(BRaidShelf.MARGIN * u, _vs().y - (BRaidShelf.MARGIN + BRaidShelf.HEIGHT + SHELF_GAP) * u - strip.size.y)
-	_strip_h = strip.size.y + SHELF_GAP * u
-
-
-## SC5h: the strip's head: what it is (UPGRADES) and which stop it is bought for (the route banner's STOP n/m).
-func _build_upgrades_head(v: Control, u: float) -> void:
-	var b: Dictionary = gs.raid.route_banner()
-	var row := HBoxContainer.new()
-	row.name = "UpgradesHead"
-	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	row.tooltip_text = tr("Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative.")
-	row.add_theme_constant_override("separation", UiTheme.SP_S)
-	var w: Label = BRewardLook.text(tr("UPGRADES"), Palette.display(), maxi(9, roundi(UPG_HEAD_PX * u)), BHqLook.cyan())
-	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(w)
-	if not b.is_empty():
-		var at: Label = BRewardLook.text(tr("for stop %d/%d") % [int(b["stop"]), int(b["of"])], Palette.mono(), maxi(9, roundi(UPG_HEAD_PX * u * 0.8)), DIM)
-		at.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(at)
-	v.add_child(row)
+	return sc
 
 
 ## SC5h: one upgrade chip (the move's button, meta "move"): its glyph (TRAIN's class badge), the name and the price ("N cr") on
@@ -1430,10 +1400,7 @@ func _upgrade_chip(nm: String, effect: String, icon: Control, cost: int, move: S
 	b.custom_minimum_size = UPG_CHIP * u
 	b.disabled = refused
 	b.tooltip_text = "%s  %s\n%s" % [nm.get_slice("  ", 0), tr("%d cr") % cost, effect] + ("\n" + BWords.why(why) if refused else "")
-	b.add_theme_stylebox_override("normal", BRewardLook.box(BRewardLook.BODY, col, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("hover", BRewardLook.box(BHqLook.bg_hot(), BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("pressed", BRewardLook.box(BHqLook.bg_hot(), BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("disabled", BRewardLook.box(BRewardLook.BODY, Color(col, 0.35), BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
+	GlassPanel.style_chip(b, col)
 	b.pressed.connect(func() -> void: intent.emit(move))
 	var inner := HBoxContainer.new()
 	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1459,13 +1426,13 @@ func _upgrade_chip(nm: String, effect: String, icon: Control, cost: int, move: S
 	var nl: Label = BRewardLook.text(nm.get_slice("  ", 0), Palette.display(), maxi(9, roundi(UPG_NAME_PX * u)), Color(col.lerp(Palette.TEXT_HI, 0.5)))
 	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nl.clip_text = true
-	nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	nl.custom_minimum_size = Vector2(UPG_NAME_MIN_W * u, 0)
 	top.add_child(nl)
 	var pl: Label = BRewardLook.text(tr("%d cr") % cost, Palette.display(), maxi(9, roundi(UPG_PRICE_PX * u)), PENCIL_RED if refused else BHqLook.cyan())
 	pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(pl)
-	# RH1: the effect line lives on the tooltip (set above), so the chip is one compact line
+	# RH1: the effect lives on the tooltip (set above), so the chip is just the name and the price
 	buttons[move] = b
 	return b
 

@@ -290,7 +290,9 @@ func test_j_shelf_and_card() -> void:
 	var tiles: Array = []
 	_collect(tray, "Hold_", tiles)
 	assert_eq(tiles.size(), off, "one tile per piece off the board")
-	assert_eq(_words(_node("CreditsLeft")), tr("%d cr left") % int(s.d.get("credits", 0)), "the shelf's credits are the raid's")
+	assert_eq(_words(_node("CreditsLeft")), tr("RAID BUDGET %d") % int(s.d.get("credits", 0)), "the shelf names the raid's own budget, not cr")
+	assert_not_null(_node("SupplyTabs"), "the upgrades are a tab of the shelf")
+	assert_null(_node("UpgradesStrip"), "no second strip over the shelf")
 	for i in (s.d.get("shop", []) as Array).size():
 		if s.d["shop"][i] != null:
 			assert_true(v.buttons.has("buy:%d" % i), "offer %d is a tile, affordable or not" % i)

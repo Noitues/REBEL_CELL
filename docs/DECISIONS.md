@@ -14285,3 +14285,7 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
 - Red is reserved: the raid INTEL card's INTERCEPTED stamp is inked amber (a warning that has not landed).
 - Dead shop helpers removed: BShopLook.kraft_tag / strike / smiley (SH1 cut their callers) and their constants.
 - tests/unit/test_co1_glass_lint.gd: no corner radius in the Campaign B screen scripts outside a reasoned allow list (art's sticker, page shadow, pick wash, the paper box helper), no glass fill through the rounded box helpers, no bare default Button.
+
+### RH2 (2026-11-18): raid bottom tray, one tray with an UPGRADES tab
+- The shelf "N cr left" was the raid own purse (BRaidState d["credits"]: the credits brought at deploy, taken out of the campaign bank; leftovers come home), not the HUD CREDITS (the bank). Source is right; the shelf now names it "RAID BUDGET n" with its own glyph (StatIcon.RAIDS) and a tooltip saying so. Offer prices keep "N cr".
+- The UPGRADES strip over the shelf is now a tab of the FIELD SUPPLY tray (OFFERS / UPGRADES n, GlassPanel chips; open tab kept on the view). About 120 px of map height returns (no _strip_h). Upgrade chip names wrap (never cut); the tooltip carries the full mod text. Rules unchanged.

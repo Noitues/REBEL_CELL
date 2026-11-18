@@ -52,7 +52,6 @@ keys,en
 %d beams change nothing: %s,%d beams change nothing: %s
 %d cards,%d cards
 %d cr,%d cr
-%d cr left,%d cr left
 %d credits,%d credits
 %d fewer nodes lost,%d fewer nodes lost
 %d fps,%d fps
@@ -3077,6 +3076,7 @@ ODDS if you HOLD (worst to best),ODDS if you HOLD (worst to best)
 ODDS with this response (worst to best),ODDS with this response (worst to best)
 OFF,OFF
 OFF // static edge tint,OFF // static edge tint
+OFFERS,OFFERS
 OK,OK
 OLD SAVE,OLD SAVE
 ON,ON
@@ -3311,6 +3311,7 @@ RAID // %s,RAID // %s
 RAID ASSETS,RAID ASSETS
 RAID AT %d u00b7 %d AWAY,RAID AT %d u00b7 %d AWAY
 RAID AT HEAT %d,RAID AT HEAT %d
+RAID BUDGET %d,RAID BUDGET %d
 RAID FEED // LIVE,RAID FEED // LIVE
 RAID FORECAST,RAID FORECAST
 RAID IN PROGRESS,RAID IN PROGRESS
@@ -4806,12 +4807,14 @@ The operative's Waves deck and tower (refits included).,The operative's Waves de
 The operative's deck and spinner (hub core and inner ring included).,The operative's deck and spinner (hub core and inner ring included).
 "The other page of THREAT INTEL: the threats, or their routes and the scanned strip.","The other page of THREAT INTEL: the threats, or their routes and the scanned strip."
 The payload's own rule refuses it.,The payload's own rule refuses it.
+The raid budget: the credits you brought into this raid. Every purchase here comes out of it; what is left comes home. The CREDITS in the top bar is the campaign bank.,The raid budget: the credits you brought into this raid. Every purchase here comes out of it; what is left comes home. The CREDITS in the top bar is the campaign bank.
 The raid is already running: nobody evacuates at a later stop.,The raid is already running: nobody evacuates at a later stop.
 The raid is not over.,The raid is not over.
 The raid is over.,The raid is over.
 "The raid was %s, but the INFECTED cards reached the CITY LOST line.","The raid was %s, but the INFECTED cards reached the CITY LOST line."
 "The rest of the work order: the forecast, what it would cost.","The rest of the work order: the forecast, what it would cost."
 The round cannot start.,The round cannot start.
+The round's weapon and device offers.,The round's weapon and device offers.
 The runner on this netrun.,The runner on this netrun.
 The safety net is ready.,The safety net is ready.
 The save could not be read.,The save could not be read.
@@ -4916,7 +4919,7 @@ UPGRADE %s: one level up from level %d (%d Schematics).,UPGRADE %s: one level up
 UPGRADE A SLICE // INSTALL %s,UPGRADE A SLICE // INSTALL %s
 UPGRADE A SLICE // INSTALL %s // %d CYCLES,UPGRADE A SLICE // INSTALL %s // %d CYCLES
 UPGRADE YOUR IMPLANTS,UPGRADE YOUR IMPLANTS
-UPGRADES,UPGRADES
+UPGRADES %d,UPGRADES %d
 UPGRADES: %s,UPGRADES: %s
 Undo the last planning move (never past a round).,Undo the last planning move (never past a round).
 Unlocks: %s,Unlocks: %s
@@ -5111,7 +5114,6 @@ first visit . this visit only,first visit . this visit only
 flagged,flagged
 flatlined,flatlined
 for %s,for %s
-for stop %d/%d,for stop %d/%d
 form TA-3,form TA-3
 free,free
 from %s,from %s
