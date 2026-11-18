@@ -158,7 +158,7 @@ func test_back_closes_and_the_layout_fits_at_text_1() -> void:
 	watch_signals(screen)
 	await get_tree().process_frame
 	var view := Rect2(Vector2.ZERO, VIEW)
-	for k in ["close", "ws:repair"]:
+	for k in ["ws:repair", "shop:hq", "ws:slot:%d" % gs.c.crew[0].id]:
 		var b: Button = screen.buttons[k]
 		assert_true(view.encloses(b.get_global_rect()), "%s inside the screen: %s" % [k, str(b.get_global_rect())])
 	# the columns scroll: each column sits inside the screen, its long lists scroll inside it
@@ -169,7 +169,9 @@ func test_back_closes_and_the_layout_fits_at_text_1() -> void:
 	assert_eq(cols, 3, "/root, workshop, crew (SC6b Disk Map; recruit has its own screen, test_sc1_hq_screens)")
 	var pl := screen.platter_slot.get_child(0) as HqPlatter
 	assert_true(pl.integrity == gs.c.hq_hp and pl.max_integrity == gs.c.hq_max, "HQ integrity on the platter")
-	(screen.buttons["close"] as Button).pressed.emit()
+	assert_false(screen.buttons.has("close"), "no second ESC: the HUD bar's MENU [ESC] is the one")
+	assert_null(screen.find_child("Esc", true, false))
+	screen.back()
 	assert_signal_emitted(screen, "closed")
 
 
@@ -206,3 +208,52 @@ func test_a8_repair_card_next_raid_and_polaroids() -> void:
 		assert_not_null(st, "%s: the station chip" % o.cs)
 		if st != null:
 			assert_true((st.get_child(0) as Label).text.contains(String(gs.c.station_of(o.id)).to_upper()), "the real station")
+
+
+## Critic hq_ig3 round 2: WEAPON ORDER is a page of ORDER_COLS x ORDER_ROWS stickers paged by the head's arrows (the
+## picked operative's class first), names never trimmed, the PICKED chip inside its tile; the damaged arc carries the
+## CORRUPTED tapes; REPAIR HQ sits under the REPAIR card; the slot buy is one row; each polaroid's tooltip is its file.
+func test_round2_order_pages_tapes_and_crew_row() -> void:
+	var g := _map_session(2)
+	g.c.hq_hp = maxi(1, g.c.hq_max - 6)
+	g.c.credits = 9999
+	_mount(g)
+	await get_tree().process_frame
+	var keys: Array = screen.orderable_keys()
+	var per: int = BHqScreen.ORDER_COLS * BHqScreen.ORDER_ROWS
+	var chips: GridContainer = screen.find_child("OrderChips", true, false) as GridContainer
+	assert_not_null(chips, "the order page")
+	assert_eq(chips.get_child_count(), mini(per, keys.size()), "one page of stickers")
+	assert_eq(screen.find_children("*", "ScrollContainer", true, false).filter(func(n: Node) -> bool: return chips.is_ancestor_of(n) or n.is_ancestor_of(chips)).size(), 0,
+		"the order pages, it does not scroll")
+	for lb in chips.find_children("Title", "Label", true, false):
+		assert_eq((lb as Label).text_overrun_behavior, TextServer.OVERRUN_NO_TRIMMING, "a name is never trimmed: %s" % (lb as Label).text)
+		assert_false((lb as Label).clip_text, "a name is never clipped: %s" % (lb as Label).text)
+	var sel: BOperativeState = g.c.crew[0]
+	var lean: Array = g.cr.starter_weapon_bias.get(sel.cls, [])
+	var seen_rest: bool = false
+	for k in keys:
+		var carries: bool = lean.has(k) or (g.RK.weapons[k] as BWeaponData).starter_bias_classes.has(sel.cls)
+		if not carries:
+			seen_rest = true
+		assert_false(carries and seen_rest, "the picked operative's class weapons come first (%s)" % k)
+	var page: Label = screen.find_child("OrderPage", true, false) as Label
+	assert_not_null(page, "the page count in the head")
+	if keys.size() > per:
+		(screen.find_child("OrderNext", true, false) as Button).pressed.emit()
+		var chips2: GridContainer = screen.find_child("OrderChips", true, false) as GridContainer
+		assert_not_null(chips2.find_child("OrderWeapon_" + String(keys[per]), false, false), "> shows the next page")
+		assert_true((screen.find_child("OrderPage", true, false) as Label).text.begins_with("2"), "page 2")
+		(screen.find_child("OrderPrev", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
+	var pick: Control = screen.find_child("PickedChip", true, false) as Control
+	if pick != null:
+		var tile: Control = screen.find_child("OrderWeapon_" + screen.order_key, true, false) as Control
+		assert_true(tile.get_global_rect().grow(1.0).encloses(pick.get_global_rect()), "PICKED stands inside its tile")
+	assert_not_null(screen.find_child("CorruptTape_0", true, false), "the damaged arc is taped CORRUPTED")
+	var col: Control = screen.find_child("RepairColumn", true, false) as Control
+	assert_true(col.is_ancestor_of(screen.buttons["shop:hq"]), "REPAIR HQ sits under the REPAIR card")
+	var slot: Button = screen.buttons["ws:slot:%d" % sel.id]
+	assert_eq(slot.name, "SlotBuy")
+	var pol: Button = screen.find_child("Crew_%d" % sel.id, true, false) as Button
+	assert_true(pol.tooltip_text.contains("Weapons:") and pol.tooltip_text.contains("Traits:"), "the crew file is the polaroid's tooltip")
