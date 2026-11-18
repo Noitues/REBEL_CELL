@@ -73,3 +73,11 @@ static func steps_to(s: StreetState, id: int) -> int:
 static func desaturate(col: Color, k: float) -> Color:
 	var l: float = col.get_luminance()
 	return col.lerp(Color(l, l, l, col.a), clampf(k, 0.0, 1.0))
+
+
+## E5: the kit colour `kit` of a room in ring state `ring` (BStreetStage.Ring): the current and walked rooms mixed only
+## zr_e_ours_k toward the Cell's lime (the pen says which room is ours), every other room its own kit colour. Pure.
+static func ours_col(cfg: CityConfig, kit: Color, ring: int) -> Color:
+	if ring == BStreetStage.Ring.YOU or ring == BStreetStage.Ring.WALKED:
+		return kit.lerp(Palette.CELL_ACID, clampf(cfg.zr_e_ours_k, 0.0, 1.0))
+	return kit

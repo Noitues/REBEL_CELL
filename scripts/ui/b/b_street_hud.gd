@@ -1,8 +1,9 @@
 class_name BStreetHud
 extends Control
 ## SC5a (art's netrun street look B4): the HUD of the netrun street over the city: the header strip (top left), the one glass
-## column on the right (hover card, final target note, route key), the controls (bottom right: GO and GRID VIEW) and the
-## collapsible minimap (bottom left). Words and numbers come from BStreetInfo (session and levers), colors from BStreetLook.
+## column on the right (the hover card, its last line the final target), the controls (bottom right: GO and GRID VIEW) and the
+## collapsible minimap with the route-state legend strip (bottom left). Words and numbers come from BStreetInfo (session and
+## levers), colors from BStreetLook.
 ## Signal Up: the two keys emit `go_pressed` / `grid_pressed`, the minimap fold emits `mini_toggled`; the view decides.
 ## Every piece is its own node (separate and movable); the root ignores the mouse, only the buttons take it.
 
@@ -12,13 +13,10 @@ signal mini_toggled(open: bool)
 
 const INK := Palette.TEXT_HI
 const DIM := Palette.TEXT_LO
-## Minimap: node radius (px), link width (px), the layer ticks' font size.
+## Minimap: node radius (px), link width (px).
 const MINI_NODE_R := 3.5
 const MINI_LINK_PX := 1.5
-const MINI_TICK_PX := 10
 const MINI_PAD := 10.0
-## The swatch size of the route key (px) and the room picture's glyph size.
-const SWATCH := Vector2(28.0, 10.0)
 
 var gs: BCampaignSession = null
 ## The room the card shows (-1 = none) and the one GO takes (-1 = none).
@@ -142,7 +140,7 @@ func _build_header(vs: Vector2) -> void:
 	_header = p
 
 
-# ---------------------------------------------------------------- the column: card, final target note, route key
+# ---------------------------------------------------------------- the column: the hover card (E5: the final target is its last line)
 
 func _build_column(vs: Vector2) -> void:
 	var col := VBoxContainer.new()
@@ -157,10 +155,6 @@ func _build_column(vs: Vector2) -> void:
 	_column = col
 	_card = _make_card()
 	col.add_child(_card)
-	var note: Control = _make_final()
-	if note != null:
-		col.add_child(note)
-	col.add_child(_make_key())
 
 
 func _rule() -> Control:
@@ -204,6 +198,7 @@ func _make_card() -> Control:
 	if n == null:
 		v.add_child(BHqLook.text(tr("Click a lit room to go on. Health does not refill on the street."), body, UiTheme.font_px(UiTheme.BODY),
 			DIM, true))
+		_add_target_line(v)
 		return p
 	var info: Dictionary = BStreetInfo.card(gs, n)
 	# the inset room picture: the view's picture of the room when it has one; no picture, no slot (never an empty box)
@@ -220,7 +215,11 @@ func _make_card() -> Control:
 		pic.custom_minimum_size = Vector2(0.0, BStreetLook.PICTURE_H)
 		v.add_child(pic)
 	v.add_child(BHqLook.text(String(info["title"]), disp, UiTheme.font_px(UiTheme.HEADING), INK))
-	v.add_child(BHqLook.text(String(info["sub"]), mono, UiTheme.font_px(UiTheme.CAPTION), DIM))
+	# E5 (A-186, no L numbers and no room ids on screen): the subtitle is the room's place alone (BStreetInfo's "sub" keeps
+	# the layer and the id for build's own uses)
+	var place: String = n.place.to_upper()
+	if place != "":
+		v.add_child(BHqLook.text(place, mono, UiTheme.font_px(UiTheme.CAPTION), DIM))
 	v.add_child(_rule())
 	for row in info["rows"]:
 		v.add_child(BHqLook.text(String(row), body, UiTheme.font_px(UiTheme.BODY), INK, true))
@@ -241,49 +240,44 @@ func _make_card() -> Control:
 		on.add_child(sw)
 		on.add_child(BHqLook.text(BWords.node_word(String(k)), body, UiTheme.font_px(UiTheme.CAPTION), INK))
 	v.add_child(on)
+	_add_target_line(v)
 	return p
 
 
-func _make_final() -> Control:
+## E5 (A-184, no boxy side panels): the final target as one line at the foot of the hover card: "TARGET  SERVER RACK  HEAT +8"
+## (the room word in the target's cyan, the capture's Heat in heat orange; no layer number, A-186).
+func _add_target_line(v: VBoxContainer) -> void:
+	var fin: StreetNodeState = BStreetInfo.final_node(gs.c.street)
+	if fin == null:
+		return
 	var note: Dictionary = BStreetInfo.final_note(gs)
-	if note.is_empty():
-		return null
-	var p: PanelContainer = _panel("FinalTarget", BStreetLook.FINAL)
-	var v: VBoxContainer = _vbox(p)
-	v.add_child(BHqLook.text(String(note["title"]), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), BStreetLook.FINAL))
-	for row in note["rows"]:
-		v.add_child(BHqLook.text(String(row), Palette.body(), UiTheme.font_px(UiTheme.BODY), INK, true))
-	if int(note["heat"]) >= 0:
-		var h := HBoxContainer.new()
-		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		h.add_theme_constant_override("separation", UiTheme.SP_S)
-		h.add_child(BHqLook.text(tr("On capture:"), Palette.body(), UiTheme.font_px(UiTheme.BODY), DIM))
-		h.add_child(BHqLook.text(tr("HEAT +%d") % int(note["heat"]), Palette.display(), UiTheme.font_px(UiTheme.LABEL), BStreetLook.FINAL))
-		v.add_child(h)
-	return p
-
-
-## The route key: walked / next / ahead / hovered / cut off swatches in BStreetLook's colors.
-func _make_key() -> Control:
-	var p: PanelContainer = _panel("RouteKey", BHqLook.cyan())
-	var v: VBoxContainer = _vbox(p)
-	v.add_child(BHqLook.text(tr("ROUTE KEY"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan()))
 	v.add_child(_rule())
-	var grid := GridContainer.new()
-	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", UiTheme.SP_M)
-	grid.add_theme_constant_override("v_separation", UiTheme.SP_XS)
-	v.add_child(grid)
+	var h := HBoxContainer.new()
+	h.name = "TargetLine"
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_theme_constant_override("separation", UiTheme.SP_S)
+	h.add_child(BHqLook.text(tr("TARGET"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), DIM))
+	h.add_child(BHqLook.text(BWords.node_word(fin.type), Palette.display(), UiTheme.font_px(UiTheme.CAPTION), BStreetLook.FINAL))
+	if int(note.get("heat", -1)) >= 0:
+		h.add_child(BHqLook.text(tr("HEAT +%d") % int(note["heat"]), Palette.display(), UiTheme.font_px(UiTheme.CAPTION), BStreetLook.HEAT))
+	v.add_child(h)
+
+
+## E5 (as in alt_E3): the walked / next / ahead / hovered / cut off key as one small strip under the street map (no panel, no
+## room-kind list): a swatch in each state's own mark and its word.
+func _legend_strip() -> Control:
+	var strip := HBoxContainer.new()
+	strip.name = "StateLegend"
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.custom_minimum_size = Vector2(0.0, BStreetLook.LEGEND_H)
+	strip.add_theme_constant_override("separation", UiTheme.SP_XS)
 	var words: Dictionary = {NetrunStreetInk.STATE_WALKED: tr("walked"), NetrunStreetInk.STATE_NEXT: tr("next"),
 		NetrunStreetInk.STATE_AHEAD: tr("ahead"), NetrunStreetInk.STATE_HOVERED: tr("hovered"), NetrunStreetInk.STATE_CUT: tr("cut off")}
 	for state in NetrunStreetInk.KEY_ORDER:
-		var cell := HBoxContainer.new()
-		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cell.add_theme_constant_override("separation", UiTheme.SP_S)
 		var sw := Control.new()
 		sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sw.custom_minimum_size = SWATCH
+		sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		sw.custom_minimum_size = BStreetLook.LEGEND_SWATCH
 		var col: Color = NetrunStreetInk.color_of(state)
 		var dashed: bool = NetrunStreetInk.is_dashed(state)
 		var cut: bool = NetrunStreetInk.is_hatched(state)
@@ -291,42 +285,19 @@ func _make_key() -> Control:
 		sw.draw.connect(func() -> void:
 			var mid: float = sw.size.y * 0.5
 			if hov:
-				sw.draw_rect(Rect2(Vector2.ZERO, sw.size), col, false, 2.0)
+				sw.draw_rect(Rect2(Vector2.ZERO, sw.size), col, false, 1.5)
 			elif cut:
 				var hatch := Color(BStreetLook.CUT_HATCH, BStreetLook.CUT_OFF_ALPHA)
 				sw.draw_rect(Rect2(Vector2.ZERO, sw.size), BStreetLook.CUT_FILL)
 				sw.draw_line(Vector2(0.0, sw.size.y), Vector2(sw.size.x * 0.5, 0.0), hatch, 1.0)
 				sw.draw_line(Vector2(sw.size.x * 0.5, sw.size.y), Vector2(sw.size.x, 0.0), hatch, 1.0)
 			elif dashed:
-				sw.draw_dashed_line(Vector2(0.0, mid), Vector2(sw.size.x, mid), col, 2.0, 6.0)
+				sw.draw_dashed_line(Vector2(0.0, mid), Vector2(sw.size.x, mid), col, 2.0, 4.0)
 			else:
-				sw.draw_line(Vector2(0.0, mid), Vector2(sw.size.x, mid), col, 3.0))
-		cell.add_child(sw)
-		cell.add_child(BHqLook.text(String(words[state]), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), INK))
-		grid.add_child(cell)
-	# the room types: one swatch in the room's own color per kind, with the room word
-	v.add_child(_rule())
-	var types := GridContainer.new()
-	types.name = "TypeKey"
-	types.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	types.columns = 2
-	types.add_theme_constant_override("h_separation", UiTheme.SP_M)
-	types.add_theme_constant_override("v_separation", UiTheme.SP_XS)
-	v.add_child(types)
-	for k in BStreetInfo.KIND_ORDER:
-		var kn := StreetNodeState.new()
-		kn.type = String(k)
-		var tc := HBoxContainer.new()
-		tc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tc.add_theme_constant_override("separation", UiTheme.SP_S)
-		var ts := ColorRect.new()
-		ts.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ts.color = _kind_col(kn)
-		ts.custom_minimum_size = Vector2(UiTheme.SP_S, UiTheme.SP_S)
-		tc.add_child(ts)
-		tc.add_child(BHqLook.text(BWords.node_word(String(k)), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), INK))
-		types.add_child(tc)
-	return p
+				sw.draw_line(Vector2(0.0, mid), Vector2(sw.size.x, mid), col, 2.0))
+		strip.add_child(sw)
+		strip.add_child(BHqLook.text(String(words[state]), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), DIM))
+	return strip
 
 
 # ---------------------------------------------------------------- controls
@@ -405,8 +376,8 @@ func _fill_go() -> void:
 	var n: StreetNodeState = gs.c.street.node(go_id) if go_id >= 0 else null
 	var head: String = tr("GO  %s") % BStreetInfo.go_word(n) if n != null else tr("GO  PICK A ROOM")
 	var disp: Font = Palette.display()
-	# the primary action: the biggest type on the screen's controls, in the accent of the room it takes
-	var accent: Color = _kind_col(n) if n != null else BStreetLook.ROUTE_HOVERED
+	# the primary action: the biggest type on the screen's controls, in the hovered accent
+	var accent: Color = BStreetLook.ROUTE_HOVERED  # E5: never the room kind colour (red is reserved for threat)
 	_style_key(_go, accent)
 	var px: int = _fit_px(head, disp, UiTheme.font_px(UiTheme.HEADING), UiTheme.font_px(UiTheme.CAPTION), _go_text_w)
 	var hl: Label = BHqLook.text(head, disp, px, accent)
@@ -453,21 +424,22 @@ func _build_mini(vs: Vector2) -> void:
 		web.draw.connect(_draw_mini.bind(web))
 		v.add_child(web)
 		_mini_web = web
-	var h: float = BStreetLook.MINI.y + 48.0 if mini_open else 32.0
+		v.add_child(_legend_strip())
+	var h: float = BStreetLook.MINI.y + 48.0 + BStreetLook.LEGEND_H + UiTheme.SP_XS if mini_open else 32.0
 	p.position = Vector2(BStreetLook.MARGIN, vs.y - BStreetLook.MARGIN - h)
 	add_child(p)
 	_mini = p
 
 
-## The whole layered graph L1..Ln, layers left to right and stories bottom to top, in the route key's state colors; the current
-## layer's column is lit, the hovered room is boxed.
+## The whole layered graph, layers left to right and stories bottom to top, in the route states' colors; the current layer's
+## column is lit, the hovered room is boxed. E5 (A-186): no L number ticks.
 func _draw_mini(web: Control) -> void:
 	var s: StreetState = gs.c.street if gs != null else null
 	if s == null or s.layers.is_empty():
 		return
 	var depth: int = s.layers.size()
 	var reach: Dictionary = BStreetStage.reach(s)
-	var area := Rect2(Vector2(MINI_PAD, MINI_PAD), web.size - Vector2(MINI_PAD * 2.0, MINI_PAD * 2.0 + MINI_TICK_PX))
+	var area := Rect2(Vector2(MINI_PAD, MINI_PAD), web.size - Vector2(MINI_PAD * 2.0, MINI_PAD * 2.0))
 	var sx: float = area.size.x / maxf(1.0, depth - 1)
 	var sy: float = area.size.y / 3.0
 	var at := func(li: int, row: int) -> Vector2: return area.position + Vector2(li * sx, area.size.y - row * sy)
@@ -475,11 +447,6 @@ func _draw_mini(web: Control) -> void:
 	if cur >= 0:
 		var band := Rect2(area.position.x + cur * sx - sx * 0.4, 0.0, sx * 0.8, web.size.y)
 		web.draw_rect(band, Color(BStreetLook.ROUTE_WALKED, 0.14))
-	var font: Font = Palette.body()
-	for li in depth:
-		var lit: bool = li == cur
-		web.draw_string(font, Vector2(area.position.x + li * sx - MINI_TICK_PX * 0.8, web.size.y - 2.0), "L%d" % (li + 1),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, MINI_TICK_PX, BStreetLook.ROUTE_WALKED if lit else DIM)
 	for li in depth:
 		for n in s.layers[li]:
 			var node: StreetNodeState = n

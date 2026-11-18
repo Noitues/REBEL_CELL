@@ -2657,10 +2657,11 @@ func tier_for(city_quality: int) -> int:
 ## About 65 mm (36 mm film back): a long lens keeps the section rooms and the frontage rooms near one scale.
 @export var zr_e_fov_h_deg: float = 30.0
 @export var zr_e_fill_k: float = 0.94
-## The close camera: yaw, pitch, 30 mm, the share of the safe width the current room and its options fill.
-@export var zr_e_close_yaw_deg: float = 24.0
-@export var zr_e_close_pitch_deg: float = 9.0
-@export var zr_e_close_fov_h_deg: float = 61.93
+## The close camera: yaw, pitch, the lens (E5: 40 mm, 48.46 deg across a 36 mm frame), the share of the safe width the
+## current room and its options fill. E5: yawed only 10 deg so the frontage row stands face-on.
+@export var zr_e_close_yaw_deg: float = 10.0
+@export var zr_e_close_pitch_deg: float = 6.0
+@export var zr_e_close_fov_h_deg: float = 48.46
 @export var zr_e_close_fill_k: float = 0.7
 ## The camera fit: rounds of fitting the frame width and the slide, and the first frame width (BU) at the aim.
 @export var zr_e_fit_iters: int = 10
@@ -2668,7 +2669,7 @@ func tier_for(city_quality: int) -> int:
 ## Room light by state (NetrunELight.room_light; alts/netrun_E ALTS.md "States"): the lamp, energy and spill scale of the
 ## current / next room, the hovered, the walked (and its desaturation), the rooms ahead within zr_e_ahead_steps steps and
 ## beyond; a cut-off room is unlit and shuttered.
-@export var zr_e_light_cur_k: float = 1.0
+@export var zr_e_light_cur_k: float = 0.7
 @export var zr_e_light_next_k: float = 1.0
 @export var zr_e_light_hover_k: float = 1.12
 @export var zr_e_light_walked_k: float = 0.2
@@ -2797,3 +2798,9 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_fill_tunnel_bore: Vector3 = Vector3(0.08, 0.92, 0.82)
 @export var zr_e_fill_tunnel_lamp_at: PackedFloat32Array = PackedFloat32Array([0.25, 0.75])
 @export var zr_e_fill_tunnel_lamp_box: Vector3 = Vector3(0.03, 0.7, 0.76)
+## E5: the overview frames the frontage row of the layers zr_e_over_layers.x .. .y round the current one (so a room reads at
+## about 120-200 px), the camera panning along the run as the cell walks; the street map shows the rest.
+@export var zr_e_over_layers: Vector2i = Vector2i(-2, 2)
+## E5: the current and walked rooms' kit colour mixed only zr_e_ours_k toward the Cell's lime (the pen circle and arrow say
+## which room is ours, so the room keeps its own light and reads as a lit interior, not a pale block).
+@export var zr_e_ours_k: float = 0.0

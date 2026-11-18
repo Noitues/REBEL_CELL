@@ -4,6 +4,8 @@ extends GutTest
 ## left-to-right rule), the room light by state (NetrunELight), the cut-off room's shutter (CityStreetRooms.shutter_mesh and
 ## show_street), and the pins (in their room, never overlapping, none on a cut-off room, the next rooms numbered). Headless.
 
+const STREET_VIEW := preload("res://scripts/ui/b/b_street_view.gd")
+
 var C: TakeoverContent = null
 var cfg: CityConfig = null
 
@@ -106,7 +108,7 @@ func test_close_view_centres_the_current_room_with_its_options() -> void:
 	var r: Rect2 = BStreetStage.boxes_px(c, fit)["rect"]
 	assert_true(inner.grow(2.0).encloses(r), "its options in frame")
 	var ov: CityIsoCamera = BStreetStage.e_fit(cfg, BStreetStage.e_cam(cfg, mid, Vector2(0, -1), Vector2(1, 0), vs), all, safe)
-	assert_gt(cb.size.x, (BStreetStage.boxes_px(ov, [cur])["rect"] as Rect2).size.x * 1.5, "the close view is closer")
+	assert_gt(cb.size.x, (BStreetStage.boxes_px(ov, [cur])["rect"] as Rect2).size.x * 1.25, "the close view is closer (E5: 40 mm, face-on)")
 
 
 # ---------------------------------------------------------------- E2 room light
@@ -127,7 +129,7 @@ func test_state_to_light() -> void:
 	assert_eq(hov["ring"], NetrunStreetInk.HOVERED, "pink frame")
 	assert_eq(hov["state"], NetrunStreetInk.STATE_HOVERED, "hovered")
 	assert_gt(float(hov["k"]), float(nxt["k"]), "the hovered room is the brightest")
-	assert_almost_eq(float(nxt["k"]), float(cur["k"]), 0.0001, "next and current at full light")
+	assert_lt(float(cur["k"]), float(nxt["k"]), "E5: the current room dimmed (a lit interior), the next ones at full light")
 	assert_lt(float(walked["k"]), float(cur["k"]), "walked rooms dimmed")
 	assert_gt(float(walked["desat"]), 0.0, "and greyed")
 	assert_gt(float(near["k"]), float(far["k"]), "ahead fades after zr_e_ahead_steps")
@@ -429,3 +431,97 @@ func test_under_fill_weights_and_neighbour_rule() -> void:
 	# the neighbour's kind is weighted up: with run_k > 1 it takes a bigger share of u
 	var near_share: float = cfg.zr_e_fill_run_k / (cfg.zr_e_fill_run_k + 1.0)
 	assert_eq(NetrunUnderFill.pick(cfg, {"pipes": 1.0, "strata": 1.0}, ["strata"], 1.0 - near_share + 0.01), "strata", "runs carry on")
+
+
+# ---------------------------------------------------------------- E5: framing, the current room's light, the HUD
+
+## A real campaign session (golden mode) on the first site's street, walked `steps` rooms.
+func _session(steps: int) -> BCampaignSession:
+	var g := BCampaignSession.new_campaign(3)
+	var id: String = String(g.c.sites[0]["id"])
+	var st: StreetState = StreetGenerator.generate(int(g.c.site(id)["seed"]), 2, StreetGenerator.options(0, false), C)
+	st.site_id = id
+	g.c.street = st
+	g.ss = StreetSession.make(g.c, g.K)
+	_walk(st, steps)
+	return g
+
+
+## A colour reads as red: a saturated hue within 0.06 of red (the threat's own hue).
+func _is_red(c: Color) -> bool:
+	return c.s > 0.5 and (c.h < 0.06 or c.h > 0.94)
+
+
+func test_overview_frames_the_layers_round_the_current_one() -> void:
+	var s: StreetState = _street(11)
+	_walk(s, 3)
+	var cur: int = BStreetStage.cur_layer(s)
+	var ids: Array = STREET_VIEW.e_span_ids(s, cfg.zr_e_over_layers)
+	for id in BStreetStage.counted(s):
+		assert_true(ids.has(id), "the current room and its options framed")
+	for li in s.layers.size():
+		var inside: bool = li >= cur + cfg.zr_e_over_layers.x and li <= cur + cfg.zr_e_over_layers.y
+		for n in s.layers[li]:
+			if not BStreetStage.counted(s).has((n as StreetNodeState).id):
+				assert_eq(ids.has((n as StreetNodeState).id), inside, "layer %d %s the overview" % [li, "in" if inside else "out of"])
+	var sorted: Array = ids.duplicate()
+	IdSort.sort_ids(sorted)
+	assert_eq(ids, sorted, "id order")
+	assert_lt(ids.size(), s.nodes().size(), "the overview no longer squeezes the whole run in")
+	assert_eq(STREET_VIEW.e_span_ids(_street(11), cfg.zr_e_over_layers).is_empty(), false, "the street's start framed too")
+
+
+func test_close_camera_is_face_on() -> void:
+	assert_lt(cfg.zr_e_close_yaw_deg, 15.0, "E5: the frontage row face-on, not down a crossing")
+	assert_almost_eq(cfg.zr_e_close_fov_h_deg, rad_to_deg(2.0 * atan(18.0 / 40.0)), 0.05, "a 40 mm lens")
+	assert_lt(cfg.zr_e_light_cur_k, cfg.zr_e_light_next_k, "the current room dimmer than the next ones")
+
+
+func test_current_room_keeps_its_own_light() -> void:
+	var kit := Color(0.22, 0.62, 1.0)
+	assert_eq(NetrunELight.ours_col(cfg, kit, BStreetStage.Ring.YOU), kit.lerp(Palette.CELL_ACID, cfg.zr_e_ours_k), "ours: zr_e_ours_k")
+	assert_eq(NetrunELight.ours_col(cfg, kit, BStreetStage.Ring.NEXT), kit, "the rest: the kit colour")
+	assert_eq(NetrunELight.ours_col(cfg, kit, BStreetStage.Ring.YOU), kit, "shipped: no lime wash (the pen marks ours)")
+
+
+func test_no_room_kind_is_red() -> void:
+	for k in BStreetInfo.KIND_ORDER:
+		var n := StreetNodeState.new()
+		n.type = String(k)
+		assert_false(_is_red(STREET_VIEW.kind_col(n)), "%s is not red" % k)
+	assert_false(_is_red(BStreetLook.FINAL), "the final target is not red")
+	assert_eq(BStreetLook.HEAT, Palette.HEAT_FLAGGED, "Heat in heat orange")
+
+
+func test_hud_has_no_side_panels_and_a_legend_strip() -> void:
+	var g: BCampaignSession = _session(2)
+	var hud := BStreetHud.new()
+	add_child_autofree(hud)
+	hud.build(g, Vector2(1280, 720))
+	for nm in ["RouteKey", "TypeKey", "FinalTarget"]:
+		assert_null(hud.find_child(nm, true, false), "E5: no %s panel" % nm)
+	var legend: Node = hud.find_child("StateLegend", true, false)
+	assert_not_null(legend, "the state key under the street map")
+	if legend != null:
+		assert_true(hud.find_child("Minimap", true, false).is_ancestor_of(legend), "inside the street map panel")
+		assert_eq(legend.get_child_count(), NetrunStreetInk.KEY_ORDER.size() * 2, "a swatch and a word per state")
+	var col: Node = hud.find_child("Column", true, false)
+	assert_eq(col.get_child_count(), 1, "the column is the hover card alone")
+	# hover an elite or rack room if the street has one in reach, else the first option
+	var pick: int = g.c.street.next_nodes()[0].id
+	for nd in g.c.street.nodes():
+		if (nd as StreetNodeState).is_elite():
+			pick = (nd as StreetNodeState).id
+			break
+	hud.set_focus(pick, pick, pick)
+	assert_not_null(hud.find_child("TargetLine", true, false), "the final target is one line of the card")
+	var lpos := RegEx.create_from_string(r"\bL\d|R-\d")
+	var labels: Array = col.find_children("*", "Label", true, false)
+	labels.append_array(hud.find_child("Minimap", true, false).find_children("*", "Label", true, false))
+	for l in labels:
+		var t: String = (l as Label).text
+		assert_null(lpos.search(t), "no layer numbers or room ids on the card or the map: '%s'" % t)
+		assert_false(_is_red((l as Label).get_theme_color("font_color")), "no red words: '%s'" % t)
+	var go: Button = hud.find_child("GoRoom", true, false)
+	var head: Label = go.get_child(0).get_child(0)
+	assert_eq(head.get_theme_color("font_color"), BStreetLook.ROUTE_HOVERED, "GO in the hovered accent, never the room's kind")

@@ -285,11 +285,9 @@ func _place() -> void:
 				return out
 			var fit: Dictionary = {}
 			if cfg.zr_e_on:
-				# art lane A (netrun E): the side-on overview with every room in frame, or the close view on the current room
+				# art lane A (netrun E): the overview on the layers round the current one, or the close view on the current room
 				var cid: int = BStreetStage.zoom_room(s)
-				var ids: Array = []
-				if e_close:
-					ids = e_close_ids(s)
+				var ids: Array = e_close_ids(s) if e_close else e_over_ids(s)  # E5: the overview frames cur +- 2 layers
 				fit = BStreetStage.fit_e_pose(cfg, run, vs, safe, place, ground, ids, cid, e_close)
 			else:
 				var b4: Dictionary = b4_track(s)
@@ -446,12 +444,24 @@ static func e_opening(rec: Dictionary, px: Callable) -> Rect2:
 ## Art lane A (netrun E4): the rooms the close view frames: where the run stands and its options, and every room of the layers
 ## zr_e_close_layers round the current one (the frontage row's neighbours: the row is the subject). Id order.
 func e_close_ids(s: StreetState) -> Array:
-	var cfg: CityConfig = CityView3D.CONFIG
+	return e_span_ids(s, CityView3D.CONFIG.zr_e_close_layers)
+
+
+## Art lane A (netrun E5): the rooms the overview frames: where the run stands and its options, and every room of the layers
+## zr_e_over_layers round the current one (rooms at a readable size; the camera pans along the run, the street map shows the
+## rest). Id order.
+func e_over_ids(s: StreetState) -> Array:
+	return e_span_ids(s, CityView3D.CONFIG.zr_e_over_layers)
+
+
+## Art lane A (netrun E): the current room and its options, then every room of the layers cur + span.x .. cur + span.y (clamped
+## to the street). Id order.
+static func e_span_ids(s: StreetState, span: Vector2i) -> Array:
 	var out: Array = []
 	for id in BStreetStage.counted(s):
 		out.append(id)
 	var cur: int = BStreetStage.cur_layer(s)
-	for li in range(maxi(cur + cfg.zr_e_close_layers.x, 0), mini(cur + cfg.zr_e_close_layers.y, s.layers.size() - 1) + 1):
+	for li in range(maxi(cur + span.x, 0), mini(cur + span.y, s.layers.size() - 1) + 1):
 		for n in s.layers[li]:
 			if not out.has((n as StreetNodeState).id):
 				out.append((n as StreetNodeState).id)
@@ -642,6 +652,8 @@ func _sync_rooms3d() -> void:
 		if en:
 			# art lane A (netrun E): the room lit by its kind, its state in the frame and the light's strength (NetrunELight)
 			lt = NetrunELight.room_light(cfg, rg, id == hover_room, NetrunELight.steps_to(s, id))
+			# E5: ours by the pen, not by a lime wash (the room keeps its kind light: a lit interior, not a pale block)
+			col = NetrunELight.ours_col(cfg, CityStreetRooms.kit_color(kind, node.is_elite()), rg)
 			col = NetrunELight.desaturate(col, float(lt["desat"]))
 			lk = float(lt["lamp"])  # A-186: a walked room stays open, its lights off
 			energy = cfg.zr_room_energy_lit * float(lt["k"])
@@ -1092,14 +1104,20 @@ func click_room(id: int) -> void:
 	intent.emit("go:%d" % id)
 
 
-func _kind_col(node: StreetNodeState) -> Color:
-	if node.type == StreetNodeState.T_BOSS or node.is_elite():
-		return PENCIL_RED
+## The kind colour of room `node` (E5: red is reserved for damage and threat, so no kind is red: the final room takes the
+## target's cool cyan, an elite or a rack the fight violet, its strength said in words).
+static func kind_col(node: StreetNodeState) -> Color:
+	if node.type == StreetNodeState.T_BOSS:
+		return NetrunStreetInk.TARGET_E
 	if node.type == StreetNodeState.T_SHOP:
 		return Palette.RESIST_GOLD
 	if node.type == StreetNodeState.T_EVENT:
 		return TEAL
 	return Palette.NEON_VIOLET
+
+
+func _kind_col(node: StreetNodeState) -> Color:
+	return kind_col(node)
 
 
 func _draw_web() -> void:

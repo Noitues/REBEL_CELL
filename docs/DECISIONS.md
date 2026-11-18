@@ -14276,3 +14276,33 @@ E4 (room scale and framing) with the user's A-186 rulings folded in. All numbers
 - **Atmosphere (A-186 7)**: this slice only softens the rooms' spill and pools (`zr_e_spill_k` 0.6). Rain particles with a
   UI-masked screen layer, the light height fog with scatter, the car light streaks and the wet-road SSR (A-185) are the next
   atmosphere slice. Facade rules (windows, AC units, signage) are the world lane's (A-186).
+
+## Netrun E5 (art lane A, branch art/netrun-e, 2026-11-18)
+
+Review of ig2 (coordinator, A-184 / A-186). What changed:
+- **Close camera [Z].** Yaw 10 deg (was 24), pitch 6 deg (was 9), a 40 mm lens (48.46 deg across a 36 mm frame; was 30 mm).
+  The frontage row now stands face-on instead of looking down a crossing.
+- **The current room.** Its light is `zr_e_light_cur_k` 0.7 (was 1.0). Its kit colour is mixed only `zr_e_ours_k` (0) toward
+  the Cell's lime, through `NetrunELight.ours_col`. The pen circle and arrow say which room is ours, so the room keeps its
+  own light and reads as a lit interior, not a pale block.
+- **Overview span.** The overview frames the current room, its options and every room of the layers cur
+  + `zr_e_over_layers` (-2..2) (`e_span_ids` in b_street_view.gd), so a room reads at a usable size. The camera pans along the run
+  as the cell walks, and the street map shows the rest.
+- **HUD, no boxy side panels.** The ROUTE KEY panel and the room-kind colour list are gone. The five route states are now a
+  small legend strip under the street map ("StateLegend"). The FINAL TARGET panel is now one line at the foot of the hover
+  card: "TARGET  <room>  HEAT +n", with the room in the target's cyan and the Heat in heat orange (`BStreetLook.HEAT` =
+  HEAT_FLAGGED).
+- **No position words.** The minimap's L1..Ln ticks are gone. The card subtitle is the room's place alone: no "L4", no
+  "R-41". BStreetInfo's "sub" is unchanged, so build's own uses keep it.
+- **Red is reserved for damage and threat.**
+  - `kind_col` (b_street_view.gd): the final room takes TARGET_E (cool cyan); elites and racks take the fight violet, and their
+    strength is said in words.
+  - GO is always in the hovered accent, never in the room's kind colour.
+  - `BStreetLook.FINAL` is TARGET_E (was HARM).
+
+Open for build (RN1, their files):
+- "Win: pick 1 of %d cards." should name PAYLOADS. It is in scripts/ui/b/b_street_info.gd:82.
+- The header's orientation line "choosing L%d of %d, ... at L%d" (BStreetInfo.orient, b_street_info.gd:26-33) still carries
+  L numbers, which A-186 rules out.
+- Not changed here: the 3D elite router kit colour, street_route.tres rooms.elite [1.0, 0.35, 0.12], is a hot orange, not a
+  threat red.
