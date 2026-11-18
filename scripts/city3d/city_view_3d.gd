@@ -219,6 +219,8 @@ func set_building_quiet(k: Dictionary) -> void:
 		var v: Variant = _building_mat.get_shader_parameter(u)
 		if v == null:
 			v = shipped.get(String(key))
+		if v == null and _building_mat.shader != null:
+			v = RenderingServer.shader_get_parameter_default(_building_mat.shader.get_rid(), u)
 		if not (v is float or v is int):
 			continue
 		_quiet_base[u] = float(v)

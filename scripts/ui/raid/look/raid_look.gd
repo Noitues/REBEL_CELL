@@ -318,7 +318,10 @@ const PATH := "res://content/config/raid_look.tres"
 ## windows, fewer and dimmer signs, softer edge neon), enough window texture kept that the blocks still read as lived
 ## in; put back at every other step.
 @export var plan_quiet_on: bool = true
-@export var plan_quiet_factors: Dictionary = {"win_share": 0.65, "win_emit": 0.7, "sign_share": 0.5, "sign_emit": 0.6, "edge_emit": 0.6}
+## Both look families are listed: the city's toon look (window_share, window_gain, neon_gain) and the netrun look the
+## shader blends to (win_share, win_emit, sign_share, sign_emit, edge_emit).
+@export var plan_quiet_factors: Dictionary = {"window_share": 0.6, "window_gain": 0.7, "neon_gain": 0.6, "win_share": 0.65,
+	"win_emit": 0.7, "sign_share": 0.5, "sign_emit": 0.6, "edge_emit": 0.6}
 @export var plan_frame_top_px: float = 70.0
 @export var plan_frame_side_px: float = 10.0
 @export var plan_frame_margin_bu: float = 14.0
