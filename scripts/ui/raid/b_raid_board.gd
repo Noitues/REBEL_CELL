@@ -253,7 +253,7 @@ func _draw_noir_tactics(font: Font, px: float) -> void:
 			continue
 		draw_polyline(lp, Color(nl.lane_ink, nl.lane_glow_alpha), nl.lane_glow_px, true)
 		draw_polyline(lp, Color(nl.lane_ink, nl.lane_alpha), nl.lane_px, true)
-		if entry_badges_on:
+		if true:  # the stage always marks the corp's entries (its A / B lanes)
 			draw_circle(lp[0], nl.badge_lane_r, Color(Palette.NOIR_SKY, 0.9))
 			draw_arc(lp[0], nl.badge_lane_r, 0.0, TAU, 28, nl.lane_ink, 2.0, true)
 			var ch: String = char(65 + p.id)
@@ -267,7 +267,7 @@ func _draw_noir_tactics(font: Font, px: float) -> void:
 		draw_arc(hc, cr * 0.55, 0.0, TAU, 24, Color(nl.core_ink, 0.7), 1.5, true)
 		var t: String = "%s %d/%d" % [tr("CORE"), int(rs.d["core"]), rs.lv.core]
 		var tw: float = bf.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.badge_px).x
-		draw_string(bf, hc + Vector2(-tw * 0.5, cr + nl.badge_px * 1.1), t, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.badge_px, nl.core_ink)
+		_noir_plate(bf, hc + Vector2(-tw * 0.5, -cr - nl.badge_px * 0.6), t, nl.badge_px, nl.core_ink)
 	var post_at: Dictionary = {}
 	for po in model.posts():
 		var pc0: int = int(po["cell"])
@@ -279,10 +279,17 @@ func _draw_noir_tactics(font: Font, px: float) -> void:
 		draw_colored_polygon(d.slice(0, 4), Color(Palette.NOIR_SKY, 0.85))
 		draw_polyline(d, nl.post_ink, 2.0, true)
 		var cs: String = String(po.get("cs", "")).to_upper()
-		draw_string(bf, c + Vector2(nl.post_r + 4.0, -nl.post_r), "%s %s" % [cs, tr("POST")], HORIZONTAL_ALIGNMENT_LEFT, -1, nl.post_label_px, nl.post_ink)
+		_noir_plate(bf, c + Vector2(nl.post_r + 4.0, -nl.post_r - nl.post_label_px * 0.6), "%s %s" % [cs, tr("POST")], nl.post_label_px, nl.post_ink)
 	for pc in model.pieces():
 		if String(pc["kind"]) == BRaidPlaceModel.WEAPON and int(pc["at"]) >= 0 and post_at.has(int(pc["owner"])):
 			draw_dashed_line(centers[post_at[int(pc["owner"])]], centers[int(pc["at"])], Color(nl.post_ink, nl.tether_alpha), 1.5, 6.0)
+
+
+## A small label `t` on a dark plate (baseline at `at`), so it reads over the cells and the city.
+func _noir_plate(f: Font, at: Vector2, t: String, px: int, ink: Color) -> void:
+	var w: float = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	draw_rect(Rect2(at + Vector2(-4.0, -px * 0.95), Vector2(w + 8.0, px * 1.3)), Color(Palette.NOIR_SKY, noir_look.tag_fill_alpha))
+	draw_string(f, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
 
 
 func _draw_noir_cells() -> void:

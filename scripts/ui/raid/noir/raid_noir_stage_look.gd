@@ -337,7 +337,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## their A/B badges, the crew posts with their weapons' tethers.
 @export var zone_ink: Color = Palette.NOIR_NODE_CYAN
 @export var zone_line_px: float = 2.0
-@export var zone_line_alpha: float = 0.55
+@export var zone_line_alpha: float = 0.35
 @export var zone_glow_px: float = 10.0
 @export var zone_glow_alpha: float = 0.1
 @export var zone_dim_k: float = 0.45
