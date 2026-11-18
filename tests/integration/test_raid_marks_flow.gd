@@ -308,6 +308,13 @@ func test_plan_frame_keeps_the_target_and_every_remaining_stop_inside_the_safe_r
 			assert_true(bool(s["on"]), "%s@%d: stop %s is on the board" % [key[0], key[1], s["id"]])
 			assert_true(safe.grow(0.5).has_point(Vector2(s["c"])), "%s@%d: stop %s at %s inside the plan frame %s" % [key[0], key[1], s["id"], s["c"], safe])
 		assert_gt(left, 0, "%s@%d: a stop is left in the plan" % key)
+		# critic r6 (B5's later stops): THEN and END . HQ ringed in the thicker wax, TARGET in the kit's
+		var states: Dictionary = {}
+		for s in layer.stops:
+			states["ring_%s" % String(s["id"])] = String(s["state"])
+		for rg in layer.pencil_rings():
+			var later: bool = String(states.get(rg["key"], "")) in [RaidStopMarks.NEXT, RaidStopMarks.HQ_END]
+			assert_eq(float(rg["w_k"]), RaidLook.shared().pencil_ring_later_w_k if later else 1.0, "%s@%d: %s wax width" % [key[0], key[1], rg["key"]])
 		var t: Vector2 = v.board.centers[int(v.board.rs.grid.cells.size() * 0.5)] if not v.board.centers.is_empty() else Vector2.INF
 		assert_true(safe.grow(0.5).has_point(t), "%s@%d: the target lot's board at %s inside the plan frame" % [key[0], key[1], t])
 		# critic r5 (judge raid_ig4): no landmark light beam across the stops while planning
@@ -334,7 +341,12 @@ func test_quiet_facades_only_in_the_plan_step_and_restored_after() -> void:
 	assert_eq(v.step(), BRaidView.STEP_PLAN)
 	assert_eq(v.quiet_now, look.plan_quiet_k, "the plan step: quiet facades")
 	assert_lt(look.plan_quiet_k, 1.0)
-	assert_gt(look.plan_quiet_k, 0.3, "enough window light kept that the blocks read as lived in")
+	# critic r6 (coordinator: dim harder off the corridor, plan_quiet down to about 0.3): the floor was 0.3 at k 0.5
+	assert_gt(look.plan_quiet_k, 0.25, "enough window light kept that the blocks read as lived in")
+	# critic r7 (judge: r6 "calm but dead"): off the route the plan grade keeps the place legible, about 30-40% down
+	assert_between(look.plan_grade_off_value, 0.6, 0.85, "the plan grade keeps most of the value off the route")
+	assert_between(look.plan_grade_off_sat, 0.55, 0.75, "the plan grade keeps most of the colour off the route")
+	assert_gt(look.plan_grade_corridor_soft, look.plan_grade_corridor_r, "a soft halo along the route, not a hard wedge")
 	var city: CityView3D = v.get_node_or_null("RaidCity") as CityView3D
 	if city != null and city.building_material() != null:
 		assert_eq(city.building_quiet(), look.plan_quiet_k, "the buildings' material carries it")

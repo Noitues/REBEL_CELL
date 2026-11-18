@@ -271,7 +271,7 @@
    "cnt": {
     "k": "firebreak"
    },
-   "rule": "FIREBREAK: while any corp FIREWALL stands, every hit your cards deal after the 2nd card you play in a turn is capped at 2. Play the big hit first, let your segments fire (pointers, OVERCLOCK, SALVO), or take the FIREWALLs.",
+   "rule": "FIREBREAK: while any corp FIREWALL stands, every hit your payloads deal after the 2nd payload you play in a turn is capped at 2. Play the big hit first, let your segments fire (pointers, OVERCLOCK, SALVO), or take the FIREWALLs.",
    "how_to_beat": [
     {
      "build": "CHAIN",
@@ -280,7 +280,7 @@
       "LOCKON",
       "CROSSFIRE"
      ],
-     "weak": "Slow starts; FIREBREAK caps a long chain of cards."
+     "weak": "Slow starts; FIREBREAK caps a long chain of payloads."
     }
    ]
   },
@@ -397,7 +397,7 @@
    "hp": -1,
    "nm": "IMMUNE SYSTEM [counters: VIRUS]",
    "counters": "VIRUS",
-   "how": "Use CORRODE, EXPOSED and card damage: a virus tick deals at most 1 here.",
+   "how": "Use CORRODE, EXPOSED and payload damage: a virus tick deals at most 1 here.",
    "wst": [
     "ANTIVIRUS"
    ],
@@ -451,12 +451,12 @@
    "hp": -1,
    "nm": "MIMIC [counters: CHAIN]",
    "counters": "CHAIN",
-   "how": "Mix card, area, fire and virus damage: it resists whichever dealt the most last turn. Its plan also dumps a HANDSHAKE: play it (1 energy, no effect) before any other card; the answers SWEEP, DEFRAG and RECYCLE may go first.",
+   "how": "Mix payload, area, fire and virus damage: it resists whichever dealt the most last turn. Its plan also dumps a HANDSHAKE: play it (1 energy, no effect) before any other payload; the answers SWEEP, DEFRAG and RECYCLE may go first.",
    "wst": [
     "ADAPT"
    ],
    "layout": "NODE:4,ICE:2,TURRET:2,RELAY:2,CACHE:1,FIREWALL:1",
-   "rule": "ADAPT: the wheel resists the damage source that dealt the most last turn (card, area, fire or virus): hits of that source deal 1 less, at least 1. Plan: strike, charge, strike, big strike."
+   "rule": "ADAPT: the wheel resists the damage source that dealt the most last turn (payload, area, fire or virus): hits of that source deal 1 less, at least 1. Plan: strike, charge, strike, big strike."
   },
   {
    "id": "mirror",
@@ -513,7 +513,7 @@
    "how": "Clear STATIC with DEBUG, or lean on area damage and virus (not cut by STATIC); RECYCLE eats the glitches.",
    "wst": [],
    "layout": "CACHE:2,NODE:3,TURRET:3,ICE:2,RELAY:1,FIREWALL:1",
-   "rule": "Plan: STATIC BURST (your card damage -25% for 2 turns), dump 2 GLITCH into your deck, static then hit."
+   "rule": "Plan: STATIC BURST (your payload damage -25% for 2 turns), dump 2 GLITCH into your deck, static then hit."
   },
   {
    "id": "null",
@@ -535,7 +535,7 @@
     "k": "null",
     "type": "ICE"
    },
-   "rule": "NULL FIELD (standing): while a corp ICE stands that is not scrambled or disarmed, your POWERs are switched off (their cards stay in play). Kill the ICE (extra integrity, marked), SCRAMBLE or DISARM them (all of them).",
+   "rule": "NULL FIELD (standing): while a corp ICE stands that is not scrambled or disarmed, your POWERs are switched off (their payloads stay in play). Kill the ICE (extra integrity, marked), SCRAMBLE or DISARM them (all of them).",
    "how_to_beat": [
     {
      "build": "POWER",
@@ -737,7 +737,7 @@
    "cnt": {
     "k": "throttle"
    },
-   "rule": "THROTTLE: while any corp CACHE stands, your cards draw at most 1 cards a turn in total. Take the CACHEs (2 integrity) first.",
+   "rule": "THROTTLE: while any corp CACHE stands, your payloads draw at most 1 payloads a turn in total. Take the CACHEs (2 integrity) first.",
    "how_to_beat": [
     {
      "build": "DRAW",
@@ -846,7 +846,7 @@
    "hp": -1,
    "nm": "WARDEN [counters: DELAY]",
    "counters": "DELAY",
-   "how": "Burst it in one turn; slow plans meet shield, shield, heavy strike. Its plan also dumps a TOLL: while it is in your hand your other cards cost +1 (a second TOLL adds nothing).",
+   "how": "Burst it in one turn; slow plans meet shield, shield, heavy strike. Its plan also dumps a TOLL: while it is in your hand your other payloads cost +1 (a second TOLL adds nothing).",
    "wst": [
     "HARDEN"
    ],

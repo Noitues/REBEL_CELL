@@ -370,7 +370,7 @@ func _build_mini(vs: Vector2) -> void:
 	fold.add_theme_font_override("font", Palette.body())
 	fold.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
 	fold.add_theme_color_override("font_color", BHqLook.cyan())
-	fold.text = tr("STREET MAP  -") if mini_open else tr("STREET MAP  +")
+	fold.text = tr("STREET  -") if mini_open else tr("STREET  +")
 	fold.pressed.connect(func() -> void:
 		mini_open = not mini_open
 		mini_toggled.emit(mini_open)

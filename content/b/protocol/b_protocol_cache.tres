@@ -6,9 +6,9 @@
 script = ExtResource("1_b")
 hp = 2
 glyph = "C"
-fire_text = "Fires for you: draw 2 cards."
+fire_text = "Fires for you: draw 2 payloads."
 protocol_name = "LOCKOUT"
-protocol_text = "You draw 1 fewer card next turn."
+protocol_text = "You draw 1 fewer payload next turn."
 ops = {
 "fire": [{
 "n": 2,

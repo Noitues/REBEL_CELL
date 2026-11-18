@@ -15,6 +15,8 @@ var rounds: int = 0
 var credits: int = 0
 var leaked: int = 0
 var heat: int = 0
+## RH1: the HQ integrity this raid cost (the aftermath record's hqDmg); shown only when above 0, in the raid's own strip.
+var hq_dmg: int = 0
 
 
 func _ready() -> void:
@@ -23,7 +25,7 @@ func _ready() -> void:
 
 
 ## Sets what the strip shows and sizes it (Call Down from the skin).
-func show_values(p_core: int, p_core_max: int, p_round: int, p_rounds: int, p_credits: int, p_leaked: int, p_heat: int) -> void:
+func show_values(p_core: int, p_core_max: int, p_round: int, p_rounds: int, p_credits: int, p_leaked: int, p_heat: int, p_hq_dmg: int = 0) -> void:
 	core = p_core
 	core_max = p_core_max
 	round_now = p_round
@@ -31,6 +33,7 @@ func show_values(p_core: int, p_core_max: int, p_round: int, p_rounds: int, p_cr
 	credits = p_credits
 	leaked = p_leaked
 	heat = p_heat
+	hq_dmg = p_hq_dmg
 	# SC4a: the heart is this raid's CORE pool, not the campaign's HQ integrity (the tape over the board).
 	tooltip_text = TranslationServer.translate("CORE %d / %d: this raid's pool, not HQ integrity") % [core, core_max]
 	custom_minimum_size = Vector2(_layout(false), look.glyph_px + look.strip_pad * 2.0)
@@ -86,4 +89,12 @@ func _layout(draw: bool) -> float:
 		RaidGlyphs.draw(self, look, look.glyph_leak, Vector2(x + g * 0.5, cy), g, look.leak_color)
 	x += g + 2.0
 	x += _num(x, cy, str(leaked), draw) + look.strip_pad
+	# RH1: what the raid cost HQ (only once the rules have the number: the aftermath)
+	if hq_dmg > 0:
+		x += look.strip_gap
+		var word: String = TranslationServer.translate("HQ -%d") % hq_dmg
+		if draw:
+			var f: Font = Palette.display()
+			draw_string(f, Vector2(x, cy + f.get_ascent(look.number_px) * 0.4), word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px, look.leak_color)
+		x += Palette.display().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.number_px).x + look.strip_pad
 	return x

@@ -14393,3 +14393,39 @@ ig3 review: the framing read as a city with tiny boxes. What changed:
 - Wording (b_street_info.gd:82 PAYLOADS, :26-33 L numbers) is left to build's RN1.
 
 - 2026-11-18 EN1 (end screen B7): the survey print has no title block (BEndSurvey.show_title_block, default off, art switch); its pencil is the cell pink (Ink.HOME, the deface pink), not red. The HQ 20/20 after a raid that took 1 damage was not a misread: a held raid repairs (hqRepair) and shop/workshop repairs follow the last raid, so the row (hqAfter) and the figure (hq_hp) differ. The footnote now reads "HQ took N damage, repaired to X/Y, the cell held on" when a repair followed.
+
+## RN1 terminology pass (2026-11-18, designer rulings 2026-11-17)
+- Player text: cards / programs -> PAYLOADS; wedge -> segment; runner (one person) -> operative; ROLLBACK -> UNDO; GRID VIEW -> CITY; STREET MAP -> STREET; "Campaign B" dropped from the title and status line. Code keys, ids and ops are untouched (`card:` moves, `no_such_card`, `src: card`).
+- Generated content: the change is in the exporter, not in content/b. New `tools/proto_web/export/player_words.js` (called from `write()` in export_proto.js) rewrites only whitelisted player-text fields (text_base / text_up1 / text_up2, text, plus, why, how, rule, effect_text, protocol blurbs, ...), never `$fn:` references, dev notes, code_only or goldens. Export re-run with `--no-golden` (rules data identical, text only), then import_b + check_import PASS.
+- Q (designer): the talent CHAIN RUNNER (a name) and the PAYLOAD card (VIRUS build) keep their names; "payload" is now both a word and one card's name. Fight wheel centre text (CORE -> HUB) was not found in hand-written B strings; the CORE segment type id stays (glyph code). CORE stays the raid pool.
+
+## RH1 raid HUD tidy (2026-11-18)
+- Upgrades strip: no backing box, one-line chips (effect line on the tooltip). INTEL corp card drawn in the HUD glass-and-cyan dialect, no paper or tilt. UNDO + Z sit left of SEND IT. All `_mv` / HQ WORKSHOP buttons use the kit glass chip (`_kit_chip`). Hidden worded strip drops CREDITS (HUD bar fact).
+- CORE glyph: art core_glyph_128 imported as `assets/raid/glyphs/raid_core.png`; `glyph_core` points at it (strip and CoreChip, which gained the glyph). `glyph_holds` keeps placeholder_shield.
+- Raid HQ damage: shown in the raid strip as "HQ -n" in the aftermath only (rules' hqDmg), hidden at 0; no forecast (dev-only per ruling).
+
+## DV1 (2026-11-18): dev strip off the player HUD
+`CampaignConfigData.b_dev_strip` now defaults OFF (BGame starts hidden; the strip's buttons follow the flag from the first frame). F2 (and F3, kept) toggles the strip at runtime; the session log moved from F2 to F4 (button reads LOG [F4]) and needs the strip shown. Save / autosave / seeded runs / session log are untouched; only the visible strip goes. The seed stays on the end screen crumb. Capture / critic tools already force it off via set_dev_strip(false). Tests that drive strip controls call set_dev_strip(true) in before_each.
+
+- 2026-11-18 OP1 (operative pick, art's A4): the pick screen (BOpsView) is rebuilt as die-cut operative cards (class chip filled, perks outlined, weapon display name, four signature payload stickers, PAYLOADS n from starter_cards), a tray (shared core said once, two pick slots, START) and a prompt under START (Pick two operatives. / Pick 1 more operative., hidden at 2). Picked = orange frame and glow, 4 percent lift, CREW n tab; the PICKED mark sits on the name plate edge, not the face. Idle PICK = dim yellow, hover lime. Look numbers in content/config/b_ops_look.tres (BOpsLook defaults). HUD CREW chip dimmed while SCREEN_OPS (HudStats.dimmed_icons). Left out: art's per-class motif backdrops, the new bust renders, the safehouse plate and particles, new Suppressed Pistol / Monoblade pictos (existing weapon icons used); portraits reuse BHqLook.bust as the Recruit screen does. The refusal word pick_two now reads Pick two operatives.
+
+## SH1 shop stall (2026-11-18, critic ig5_shop 5.8)
+- Clerk window: the cut face is gone; the window now reads the offer under the cursor large (name, kind, what it does, price, "Need N Credits" when refused; payload sheets, the implant, the patch, the implant UPGRADE rows) and shows the visit offer (1 FREE MOVE / PAY AT THE WINDOW) when nothing is pointed at. Narrative: the clerk shows you the ware; gameplay: the full effect text and the one price are legible before buying.
+- One price encoding per offer: the kraft tags, strikes and per-sheet FREE x1 stamps are cut; the ISSUE button carries the price (FREE on the free move); the deck strip keeps its struck price + FREE per service. The service buttons no longer repeat a "need" note (the dimmed button shows the real price, the reason is on hover). Locked text is "Need N Credits" with N = the price (designer ruling). Sheets grew to use the tag space.
+- Deck counter: header counts "payloads", and the idle action strip holds a hint that REMOVE / UPGRADE act on one copy and rise per use, so the counter is never an empty strip. No WALLET exists (credits are in the HUD bar). Sign stays blue; no new red (the old Need note in KRAFT_RED is gone).
+
+## Facade rules, procgen slice 1 (world lane, A-186 / A-189, build-approved, 2026-11-18)
+- FACADE_RULES B1-B3 on today's prisms (PROCGEN_REDESIGN S6, migration slice 1). `FacadeRules` (scripts/city3d) builds a facade spec per prism: type, face classes, storeys, bays, occupancy units. The building shader's new rules path (`shaders/city/facade_rules.gdshaderinc`) draws from those specs. View data only: no game rule reads it.
+- Metres turn into BU through ONE field, `CityConfig.fr_m_per_bu` (1.667), so slice 0 can move it into CityScaleConfig. Every other facade number is a CityConfig `fr_*` field.
+- Seeds: a new `RngStreams.CITY_FACADE_STREAM` root per city, and one sub-seed per building from (root, prism key) by an integer PCG hash. The shader repeats that hash bit for bit. A building's facade therefore depends on its key, never on the build order. Ties go by key, then prism index. Seed change: the same city seed now shows different window patterns, but no rule or save depends on them.
+- Packing: the specs go into an RGBAF texture with 3 texels per building. The prism index rides in INSTANCE_CUSTOM.y as `trim + 16 * (index + 1)`, because no custom channel was free. The roof trim decodes the low part.
+- Switches: `fr_on` (master). Per view: `fr_on_street` true, `fr_on_raid` true, `fr_on_city_map` false (lit units on the city map stay behind their own switch until the designer rules on question 3). `CityView3D.facade_rules` overrides the switches per view (-1 config, 0 off, 1 on).
+- Stopgaps until the redesign's later slices:
+  - A1, the type guess (corp territory and height, HQ, low big footprint or Meridian, office pick by height), until slice 5 hands typed buildings.
+  - A2, face classes sampled from street lots near each face's middle (party wall within `fr_party_gap_m`, front within `fr_front_max_m`, rear opposite the main front), until slice 3/4 parcels.
+- Art defaults for the designer's open questions (recorded in config now; B4 itself is slice 6):
+  - 3, lit units on the map: behind `fr_on_city_map`, off.
+  - 5, fire escapes: rear and side always; fronts only on 3-7 storey walk-ups, share `fr_fe_front_share` 0.3.
+  - 6, holograms: corp HQs, landmarks and the tallest corp-territory towers, at most `fr_holo_per_district` 3 per district.
+  - 8, time of night: street (netrun) fixed at `fr_street_hour` 23; the map and the raid follow night share across `fr_map_hour` 19-23.
+- Open questions for the designer: (a) the four questions above (3, 5, 6, 8) stay art defaults until ruled; (b) whether residential slab lines (`fr_res_slab_lines`, off) should show.

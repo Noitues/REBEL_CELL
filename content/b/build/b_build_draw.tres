@@ -17,7 +17,7 @@ scaling = PackedStringArray("MOMENTUM", "SLIPSTREAM")
 setup = PackedStringArray("PROBE", "SKIM", "BOOTSTRAP")
 tal = PackedStringArray()
 v18b_cards = PackedStringArray("PROBE", "ARCHIVE", "MINDMELD", "HOTBOOT", "DATASPIKE", "BROADCAST")
-implant_up_text = "draw 1 extra card in the opening hand"
+implant_up_text = "draw 1 extra payload in the opening hand"
 implant_up_ops = {
 "base": [{
 "field": "opening_draw",

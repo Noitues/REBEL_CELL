@@ -14,7 +14,7 @@
    "side": "buff",
    "icon": "ADP",
    "name": "ADAPT",
-   "text": "The wheel resists the damage source that dealt the most last turn (card, area, fire or virus): hits of that source deal 1 less (at least 1). Mix your damage.",
+   "text": "The wheel resists the damage source that dealt the most last turn (payload, area, fire or virus): hits of that source deal 1 less (at least 1). Mix your damage.",
    "text_fn": "$fn:TK.ST.ADAPT.tx",
    "levers": [
     "stAdaptCut"
@@ -176,7 +176,7 @@
    "duration_rule": "decay",
    "icon": "EXP",
    "name": "EXPOSED",
-   "text": "Takes +50% damage from your cards and area damage (rounded up). Stacks = turns left; loses 1 each END TURN.",
+   "text": "Takes +50% damage from your payloads and area damage (rounded up). Stacks = turns left; loses 1 each END TURN.",
    "text_fn": "$fn:TK.ST.EXPOSED.tx",
    "levers": [
     "stExposedPct"
@@ -221,7 +221,7 @@
    "duration_rule": "perm",
    "icon": "FOC",
    "name": "FOCUS",
-   "text": "+1 damage on every card hit per stack, for the rest of the fight.",
+   "text": "+1 damage on every payload hit per stack, for the rest of the fight.",
    "text_fn": "$fn:TK.ST.FOCUS.tx",
    "levers": [],
    "ops": {
@@ -307,7 +307,7 @@
    "duration_rule": "used",
    "icon": "JMD",
    "name": "JAMMED HAND",
-   "text": "You draw 1 fewer card next turn per stack.",
+   "text": "You draw 1 fewer payload next turn per stack.",
    "text_fn": "$fn:TK.ST.JAMMED.tx",
    "levers": [],
    "ops": {
@@ -579,7 +579,7 @@
    "duration_rule": "decay",
    "icon": "STA",
    "name": "STATIC",
-   "text": "Your card damage is 25% lower (rounded up, never below 1). Stacks = turns left.",
+   "text": "Your payload damage is 25% lower (rounded up, never below 1). Stacks = turns left.",
    "text_fn": "$fn:TK.ST.STATIC.tx",
    "levers": [
     "stStaticPct"
@@ -655,7 +655,7 @@
    "duration_rule": "perm",
    "icon": "TMP",
    "name": "TEMPO",
-   "text": "The first card each turn costs 1 less.",
+   "text": "The first payload each turn costs 1 less.",
    "text_fn": "$fn:TK.ST.TEMPO.tx",
    "levers": [],
    "ops": {

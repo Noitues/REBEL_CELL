@@ -22,7 +22,7 @@ ops = {
 "rule": "power_mul"
 }]
 }
-text_base = "UNIQUE POWER (lasts the fight): every POWER's numbers count double (FOOTHOLD, SLIPSTREAM, CONVERGENCE, FUSION, FEEDBACK, OVERFLOW). Partners: every POWER card. COST: your max health is 4 lower on every street while it is in your deck."
-text_up1 = "UNIQUE POWER (lasts the fight): every POWER's numbers count double (FOOTHOLD, SLIPSTREAM, CONVERGENCE, FUSION, FEEDBACK, OVERFLOW). Partners: every POWER card. Costs 1. COST: your max health is 4 lower on every street while it is in your deck."
+text_base = "UNIQUE POWER (lasts the fight): every POWER's numbers count double (FOOTHOLD, SLIPSTREAM, CONVERGENCE, FUSION, FEEDBACK, OVERFLOW). Partners: every POWER payload. COST: your max health is 4 lower on every street while it is in your deck."
+text_up1 = "UNIQUE POWER (lasts the fight): every POWER's numbers count double (FOOTHOLD, SLIPSTREAM, CONVERGENCE, FUSION, FEEDBACK, OVERFLOW). Partners: every POWER payload. Costs 1. COST: your max health is 4 lower on every street while it is in your deck."
 id = &"b_unique_u_echo"
 proto_id = "U_ECHO"

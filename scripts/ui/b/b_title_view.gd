@@ -24,7 +24,7 @@ func setup(g: BGame) -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	var sub := Label.new()
-	sub.text = tr("Campaign B: take the city one site at a time")
+	sub.text = tr("Take the city one site at a time")
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 	var row := HBoxContainer.new()

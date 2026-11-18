@@ -31,10 +31,10 @@ how = ""
 how_to_beat = [{
 "answers": ["SALVO", "LOCKON", "CROSSFIRE"],
 "build": "CHAIN",
-"weak": "Slow starts; FIREBREAK caps a long chain of cards."
+"weak": "Slow starts; FIREBREAK caps a long chain of payloads."
 }]
 wst = PackedStringArray()
-rule = "FIREBREAK: while any corp FIREWALL stands, every hit your cards deal after the 2nd card you play in a turn is capped at 2. Play the big hit first, let your segments fire (pointers, OVERCLOCK, SALVO), or take the FIREWALLs."
+rule = "FIREBREAK: while any corp FIREWALL stands, every hit your payloads deal after the 2nd payload you play in a turn is capped at 2. Play the big hit first, let your segments fire (pointers, OVERCLOCK, SALVO), or take the FIREWALLs."
 cnt = {
 "k": "firebreak"
 }
