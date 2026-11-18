@@ -138,8 +138,7 @@ const PLATTER_SIZE := Vector2(306, 306)
 const STAGE_SIZE := Vector2(320, 320)
 ## The NEXT link socket's rim lift.
 const CARD_RIM_LIFT := 0.6
-## B7 / A-197: the REPAIR card's plum fill (the ink with this share of the cell's pink) and the wrench's size (px).
-const REPAIR_FILL_MIX := 0.24
+## The wrench's size (px; REPAIR's ring scales it).
 const WRENCH_PX := 34.0
 ## The screen's title tab (top-left of the /ROOT frame) and the answer toast (bottom centre, over the panels).
 const TITLE_TAB_CUT := 8
@@ -1382,11 +1381,6 @@ func _repair_card(row: VBoxContainer) -> void:
 	b.set_meta("words", tr("REPAIR"))
 	b.tooltip_text = tr("REPAIR") if why.is_empty() else BHqWhy.text(why)
 	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
-
-
-## B7: the REPAIR card's fill, a dark plum (the ink with a share of the cell's pink).
-static func repair_fill() -> Color:
-	return Palette.INK.lerp(PRIMARY, REPAIR_FILL_MIX)
 
 
 ## The pink wrench under REPAIR (drawn: a handle and an open jaw ring), centred.
