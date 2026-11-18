@@ -2,7 +2,7 @@ extends BView
 ## Campaign map (S8a, placeholder overlays on art's 3D city): the site grid (chains by tier, our HQ left, the Corp
 ## HQ right) with states, claims and the operatives stationed there; the crew list (pick a runner); Heat with its
 ## raid marks and HQ integrity; launch, restation, the advance stickers, the doors and the map shop. Intents:
-## `site:ID@OP`, `station:OP@SITE:cr`, `advance:yes|no`, `shop:heat|net|hq`. Art seam: `SiteLayer` (the overlay
+## `site:ID@OP`, `station:OP@SITE:cr`, `advance:yes|no`. The map sells nothing (HQ2: the shop moves are on the HQ screen). Art seam: `SiteLayer` (the overlay
 ## drawn over `CityBackdrop`), `AdvanceLayer` (the STAY / GO stickers).
 ## RC1b city mode (designer 2026-11-16, "Real city lots"): `CityBackdrop` is the campaign's own 3D city (a CityView3D,
 ## its picture `CityBackdropPicture`) under an iso camera fitted to every station; each site is drawn on its real
@@ -57,7 +57,7 @@ var hover_site: String = ""
 var cam: CityIsoCamera = null
 var _sites: Control = null
 ## SC4d HUD pieces (separate, movable controls; `_place_hud` stands them): the top bar, the dock and its tabs, crew cards and
-## dispatch block, JACK IN with its hint, the safehouse panel, the raid banner and order, the hover card.
+## dispatch block, JACK IN with its hint, the raid banner and order, the hover card.
 var _top: Control = null
 var _dock: PanelContainer = null
 var _tabs: VBoxContainer = null
@@ -65,7 +65,6 @@ var _cards: HBoxContainer = null
 var _dispatch: VBoxContainer = null
 var _jack: Button = null
 var _jack_hint: Label = null
-var _safe: PanelContainer = null
 var _banner: PanelContainer = null
 var _order: PanelContainer = null
 var _hover_card: PanelContainer = null
@@ -202,7 +201,6 @@ func _rebuild() -> void:
 	_crew_cards()
 	_dispatch_block()
 	_jack_in()
-	_safehouse()
 	_raid_pending()
 	_advance_stickers()
 	_hover_card = PanelContainer.new()
@@ -403,83 +401,6 @@ func _jack_in() -> void:
 	add_child(_jack_hint)
 
 
-## The restation prices, in the order the buttons show them.
-const STATION_PAYS: Array[String] = ["free", "heat", "cr"]
-
-
-## A move button: disabled with the refusal as its hover text, never a red sentence.
-func _move_btn(text: String, move: String, why: String) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.name = "Move_" + move.replace(":", "_").replace("@", "_")
-	b.set_meta("move", move)
-	b.disabled = why != ""
-	b.tooltip_text = why
-	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
-	# critic r1 (city, placeholder skin): the safehouse moves as the dock's chips: glass, chrome edge, the display face
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_override("font", Palette.display())
-	b.add_theme_color_override("font_color", Palette.TEXT_HI)
-	b.add_theme_color_override("font_hover_color", BMapLook.SELECT)
-	b.add_theme_color_override("font_disabled_color", Palette.TEXT_LO)
-	for sn in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var edge: Color = BMapLook.SELECT if sn == "hover" else (Palette.TEXT_LO if sn == "disabled" else BMapLook.edge())
-		var sb: StyleBoxFlat = BHqLook.box(Color(BMapLook.edge(), BMapLook.MOVE_FILL_HOT if sn == "hover" else BMapLook.MOVE_FILL), edge, BMapLook.EDGE_PX * 0.5, 3)
-		sb.set_content_margin_all(UiTheme.SP_XS)
-		sb.content_margin_left = UiTheme.SP_S
-		b.add_theme_stylebox_override(sn, sb)
-	b.pressed.connect(func() -> void: intent.emit(move))
-	return b
-
-
-## The safehouse panel over the map's right edge: the picked operative's legal restation moves (page legal
-## `station:OP@DEST:free|heat|cr`, one button each so the Heat price has a control too) and the three shop moves.
-func _safehouse() -> void:
-	var c: BCampaignState = gs.c
-	_safe = PanelContainer.new()
-	_safe.name = "SafehousePanel"
-	_safe.add_theme_stylebox_override("panel", BMapLook.panel())
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", UiTheme.SP_XS)
-	_safe.add_child(v)
-	add_child(_safe)
-	v.add_child(_txt(tr("SAFEHOUSE"), UiTheme.font_px(UiTheme.BODY), BHqLook.cyan(), true))
-	var o: BOperativeState = c.op(sel_op)
-	if o != null and gs.stationing():
-		var dests: Array = [BCampaignState.HQ]
-		dests.append_array(gs.claimed_ids())
-		var row := HFlowContainer.new()
-		row.name = "Restation"
-		for d in dests:
-			for pi in STATION_PAYS.size():
-				var pay: String = STATION_PAYS[pi]
-				if not gs.station_why(o, String(d), pay).is_empty():
-					continue
-				var price: String = tr("free")
-				if pi == 1:
-					price = tr("Heat +%d") % gs.K.lv("restationHeat")
-				elif pi == 2:
-					price = tr("%d credits") % gs.restation_credits()
-				row.add_child(_move_btn(tr("TO %s (%s)") % [String(d), price], "station:%d@%s:%s" % [o.id, String(d), pay], ""))
-		if row.get_child_count() == 0:
-			row.free()
-		else:
-			v.add_child(_txt(tr("RESTATION %s") % o.cs, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true))
-			v.add_child(row)
-	for pair in [["heat", tr("DEFLECT HEAT (Heat -%d)") % gs.K.lv("shopHeatDown"), "shopHeat"],
-			["net", tr("RESTORE SAFETY NET"), "shopNet"], ["hq", tr("REPAIR HQ"), "shopHqCost"]]:
-		var w: Dictionary = gs.shop_why(String(pair[0]), "")
-		var label: String = tr("%s   %d credits") % [String(pair[1]), gs.K.lv(String(pair[2]))]
-		v.add_child(_move_btn(label, "shop:" + String(pair[0]), "" if w.is_empty() else BWords.why(w)))
-	# a waiting talent pick is said on the map (picks are taken at a raid's aftermath, the Talents screen shows them)
-	for op in c.crew:
-		if not op.offers.is_empty():
-			var l: Label = _txt(tr("%s has a talent pick waiting.") % op.cs, UiTheme.font_px(UiTheme.CAPTION), Palette.PENCIL_PLAN, true)
-			l.autowrap_mode = TextServer.AUTOWRAP_WORD
-			l.custom_minimum_size.x = BMapLook.SAFE_W - 20.0
-			v.add_child(l)
-
-
 ## Raid pending: the RAID INCOMING banner on the map and the raid order (the called raid's name and route, as the review
 ## step has them). Forecasts stay dev-only: no outcome words here.
 func _raid_pending() -> void:
@@ -520,7 +441,7 @@ func _raid_pending() -> void:
 
 
 ## Puts the layers and the HUD pieces where they stand (Call Down from `_place`): the site layer between the top bar
-## and the dock, then the bar, the dock and its parts, JACK IN, the safehouse, the raid order.
+## and the dock, then the bar, the dock and its parts, JACK IN, the raid order.
 func _place_hud() -> void:
 	var vs: Vector2 = _vs()
 	var m: float = BMapLook.MARGIN
@@ -544,7 +465,6 @@ func _place_hud() -> void:
 	_jack_hint.position = Vector2(vs.x - BMapLook.JACK_W - m, dy + BMapLook.DOCK_H - 26.0)
 	_jack_hint.custom_minimum_size.x = BMapLook.JACK_W
 	_jack_hint.size.x = BMapLook.JACK_W
-	_safe.position = Vector2(m, BMapLook.TOP_H + m)
 	if _banner != null:
 		_banner.position = Vector2((vs.x - _banner.get_combined_minimum_size().x) * 0.5, BMapLook.TOP_H + m)
 	if _order != null:
@@ -830,7 +750,7 @@ func _place_advance() -> void:
 		var py: float = _vs().y - bottom_margin() - panel.get_combined_minimum_size().y - 34.0
 		# critic r1 (city 03, C3): build's place (bottom right over the dock) unless it covers beacons: then the first spot
 		# covering the fewest of a fixed scan (right column bottom-up in ADVANCE_PANEL_STEP, then the left column bottom-up;
-		# covering a STAY / GO sticker, its site, the dispatch line or the safehouse counts as more than every beacon)
+		# covering a STAY / GO sticker, its site or the dispatch line counts as more than every beacon)
 		var spots: Array[Vector2] = []
 		for x in [_vs().x - ADVANCE_PANEL_W - 14.0, BMapLook.MARGIN]:
 			var y: float = py
@@ -845,8 +765,6 @@ func _place_advance() -> void:
 			for id in _rects:
 				if box.intersects(_rects[id]) or box.intersects(_chip_rects.get(id, Rect2())):
 					n += 1
-			if _safe != null and Rect2(at, box.size).intersects(Rect2(_safe.position, _safe.get_combined_minimum_size())):
-				n += _rects.size() + 1  # never over the safehouse
 			if disp != null and Rect2(at, box.size).intersects(Rect2(disp.position, disp.get_combined_minimum_size())):
 				n += _rects.size() + 1  # never over the dispatch line
 			for t in tips:

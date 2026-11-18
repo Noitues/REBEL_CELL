@@ -4,12 +4,12 @@ extends Control
 ## door's HQ upgrades; recruit, weapons and talents have their own screens (BRecruitScreen, BWeaponsScreen,
 ## BTalentsScreen), so the recruit column left this screen.
 ## Shows HQ integrity (as damage to the place), credits and Heat, the workshop (repair, inventory, depot, Vault, device
-## stars, weapon slots, a weapon order), the map services (deflect heat, safety net, card removal / upgrade), the crew
+## stars, weapon slots, a weapon order), the city services (deflect heat, safety net, repair HQ x3, restation; the map sells nothing; deck removal / upgrade are the shop's), the crew
 ## (class, level, station, traits, talents, weapons, talent offers) and the recruit offers. Every control emits a move
 ## upward (`intent`); the flow applies it to the session and calls `show_result` (Signal Up, Call Down: this view never
-## changes the session). A buy the rules refuse is red with its reason (BHqWhy), before and after it is pressed.
+## changes the session). A buy the rules refuse is greyed with its reason (BHqWhy), before and after it is pressed. No red on this screen.
 ## SC6b (designer pick 2026-11-17): the screen is the DISK MAP (ALTS alt_A2): the HQ is our server's disk. /root is the
-## platter (one wedge per integrity point, BHqDiskPlatter in "PlatterSlot") with the REPAIR slab; INVENTORY, DEPOT and
+## platter (one wedge per integrity point, art's HqPlatter in "PlatterSlot") with the REPAIR slab; INVENTORY, DEPOT and
 ## VAULT are independent buys (no build order, each checked against the credits now, price form "Need N Credits"); the
 ## WORKSHOP partition holds the device tiles; CREW lists the crew files (the picked file shows its actions), RECRUIT,
 ## STASH and TALENTS are the doors to their screens. The standard run HUD (BHqTape) stays on top.
@@ -53,6 +53,8 @@ const SCROLL_W := 6
 const RAIL_ALPHA := 0.15
 const ROW_EDGE_ALPHA := 0.45
 const NEEDS_TILT := -0.05
+## The restation prices, in the order the buttons show them.
+const STATION_PAYS: Array[String] = ["free", "heat", "cr"]
 const ITEM_KEYS: Array[String] = ["repair", "inv", "depot", "vault"]
 
 var gs: BCampaignSession = null
@@ -66,7 +68,6 @@ var platter_slot: Control = null
 var picked_op: int = -1
 var order_pick: OptionButton = null
 var order_star: SpinBox = null
-var deck_picks: Dictionary = {}
 var _body: HBoxContainer = null
 var _head: Label = null
 var _note: Label = null
@@ -98,7 +99,6 @@ func _ready() -> void:
 func refresh() -> void:
 	BView.clear(self)
 	buttons.clear()
-	deck_picks.clear()
 	if gs == null:
 		return
 	# critic UI r1: the map stays behind, dimmed and blurred, as under the other HQ screens
@@ -133,7 +133,7 @@ func refresh() -> void:
 		cc.set_anchors_preset(Control.PRESET_FULL_RECT)
 		cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(cc)
-		var st := RubberStamp.new(tr("CLOSED  //  BETWEEN RAIDS"), Palette.END_STAMP_RED, UiTheme.DISPLAY, CLOSED_TILT)
+		var st := RubberStamp.new(tr("CLOSED  //  BETWEEN RAIDS"), Palette.CELL_PINK, UiTheme.DISPLAY, CLOSED_TILT)
 		st.name = "ClosedStamp"
 		cc.add_child(st)
 
@@ -208,7 +208,7 @@ func _build_root(body: HBoxContainer) -> void:
 	platter_slot.name = "PlatterSlot"
 	platter_slot.custom_minimum_size = PLATTER_SIZE
 	top.add_child(platter_slot)
-	BHqDiskPlatter.mount(platter_slot, c.hq_hp, c.hq_max)
+	_mount_platter(c.hq_hp, c.hq_max)
 	var side := VBoxContainer.new()
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	side.add_theme_constant_override("separation", UiTheme.SP_XS)
@@ -219,7 +219,7 @@ func _build_root(body: HBoxContainer) -> void:
 	side.add_child(readout)
 	if c.hq_hp < c.hq_max:
 		side.add_child(BHqLook.text(tr("corrupted in the last raid"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true))
-	var slab: Button = _item(side, tr("REPAIR"), K.lv("repairCost"), "ws:repair", gs.ws_why("repair", ""), Palette.HARM)
+	var slab: Button = _item(side, tr("REPAIR"), K.lv("repairCost"), "ws:repair", gs.ws_why("repair", ""), Palette.CELL_PINK)
 	slab.custom_minimum_size.y = SLAB_H
 	side.add_child(BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("PATCH +%d"), [K.lv("repairAmt")]), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
 		Palette.CELL_ACID))
@@ -254,10 +254,27 @@ func _partition(col: Control, word: String, now: int, most: int, cost: int, move
 		row.add_child(_slot_square(i < now))
 	row.add_child(BHqLook.text("%d / %d" % [now, most], Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID))
 	var built: bool = now >= most
-	var b: Button = _item(h, tr("BUILT") if built else tr("BUY"), -1 if built else cost, move, {} if built else why, Palette.GAIN, false)
+	# the buy and its reason stack at the right, so the partition is no taller than its name and slots (HQ2: fits 720)
+	var buy := VBoxContainer.new()
+	buy.custom_minimum_size.x = BUY_W
+	buy.add_theme_constant_override("separation", 0)
+	h.add_child(buy)
+	var b: Button = _item(buy, tr("BUILT") if built else tr("BUY"), -1 if built else cost, move, {} if built else why, Palette.GAIN, false)
 	b.custom_minimum_size = Vector2(BUY_W, BUY_H)
 	if not why.is_empty() and not built:
-		_why(v, why)
+		_why(buy, why)
+
+
+## Fills the PlatterSlot with art's HqPlatter (once, sized to the slot) and shows the integrity on it; the next wedge is
+## marked when the HQ is damaged (REPAIR fixes it).
+func _mount_platter(p_integrity: int, p_max: int) -> void:
+	if platter_slot.get_child_count() == 0:
+		var pl := HqPlatter.new()
+		pl.name = "Platter"
+		pl.set_anchors_preset(Control.PRESET_FULL_RECT)
+		pl.custom_minimum_size = Vector2.ZERO
+		platter_slot.add_child(pl)
+	(platter_slot.get_child(0) as HqPlatter).show_integrity(p_integrity, p_max, p_integrity < p_max)
 
 
 ## A volume slot square: filled (built) or an empty outline (not built).
@@ -364,7 +381,7 @@ func _item(col: Control, label: String, cost: int, move: String, why: Dictionary
 ## The reason under a refused row: the grease NEEDS when it is credits, else the rules' words, muted.
 func _why(col: Control, why: Dictionary) -> void:
 	if why.has("need"):
-		var need := PencilNote.new(BWorkshopScreen.needs_words(int(why["need"])), Palette.PENCIL_THREAT, NEEDS_TILT)
+		var need := PencilNote.new(BWorkshopScreen.needs_words(int(why["need"])), Palette.HEAT_FLAGGED, NEEDS_TILT)
 		need.name = "Needs"
 		col.add_child(need)
 		return
@@ -538,9 +555,10 @@ func _build_crew(col: VBoxContainer) -> void:
 	_row_look(rec, Palette.GAIN)
 	rec.pressed.connect(func() -> void: tab_requested.emit(BWorkshopScreen.TAB_RECRUIT))
 	col.add_child(rec)
-	_section(col, tr("City services"), Palette.HARM)
-	_item(col, tr("DEFLECT HEAT (Heat down)"), K.lv("shopHeat"), "shop:heat", gs.shop_why("heat", ""), Palette.HARM)
-	_item(col, tr("RESTORE THE SAFETY NET"), K.lv("shopNet"), "shop:net", gs.shop_why("net", ""), Palette.HARM)
+	_section(col, tr("City services"), Palette.HEAT_FLAGGED)
+	_item(col, BHqWhy.tr_fmt(TextDb.mark("DEFLECT HEAT (Heat -%d)"), [K.lv("shopHeatDown")]), K.lv("shopHeat"), "shop:heat", gs.shop_why("heat", ""), Palette.HEAT_FLAGGED)
+	_item(col, tr("RESTORE THE SAFETY NET"), K.lv("shopNet"), "shop:net", gs.shop_why("net", ""), Palette.HEAT_FLAGGED)
+	_item(col, BHqWhy.tr_fmt(TextDb.mark("REPAIR HQ +%d"), [K.lv("shopHq")]), K.lv("shopHqCost"), "shop:hq", gs.shop_why("hq", ""), Palette.HEAT_FLAGGED)
 	var doors := HBoxContainer.new()
 	doors.add_theme_constant_override("separation", UiTheme.SP_XS)
 	col.add_child(doors)
@@ -570,8 +588,8 @@ func _crew_file(col: VBoxContainer, o: BOperativeState) -> void:
 	_line(col, BHqWhy.tr_fmt(TextDb.mark("Weapons: %s"), [", ".join(ws) if not ws.is_empty() else tr("none")]))
 	var slots: int = int((c.up["slots"] as Dictionary).get(o.id, 0))
 	_item(col, BHqWhy.tr_fmt(TextDb.mark("WEAPON SLOT +1  (bought %d)"), [slots]), gs.ws_slot_cost(), "ws:slot:%d" % o.id, gs.ws_why("slot", str(o.id)), Palette.GAIN)
+	_build_restation(col, o)
 	_build_talents(col, o)
-	_build_deck(col, o)
 
 
 func _build_talents(col: VBoxContainer, o: BOperativeState) -> void:
@@ -587,46 +605,36 @@ func _build_talents(col: VBoxContainer, o: BOperativeState) -> void:
 		_item(col, _talent_name(String(x["k"])), -1, "talent:%d@%d" % [o.id, i], {})
 
 
-func _build_deck(col: VBoxContainer, o: BOperativeState) -> void:
-	var pick := OptionButton.new()
-	pick.clip_text = true
-	_row_look(pick, Palette.GAIN)
-	_popup_look(pick)
-	for cd in o.deck:
-		var d: Resource = gs.K.cards.get(cd.k)
-		var nm: String = TextDb.t(d, "display_name") if d != null else cd.k
-		pick.add_item(nm + "+".repeat(cd.up))
-		pick.set_item_metadata(pick.item_count - 1, cd.id)
-	col.add_child(pick)
-	deck_picks[o.id] = pick
-	var h := HBoxContainer.new()
-	col.add_child(h)
-	for w in ["remove", "upgrade"]:
-		var b := Button.new()
-		b.text = tr("REMOVE CARD") if w == "remove" else tr("UPGRADE CARD")
-		_row_look(b, Palette.GAIN)
-		var oid: int = o.id
-		var ww: String = w
-		b.pressed.connect(func() -> void: intent.emit(card_move(oid, ww)))
-		buttons["shop:%s@%d" % [w, o.id]] = b
-		h.add_child(b)
-	var cid: String = card_move(o.id, "remove").trim_prefix("shop:remove:")
-	for w in ["remove", "upgrade"]:
-		var why: Dictionary = gs.shop_why(w, cid)
-		if not why.is_empty():
-			_why(col, why)
-		elif cid.is_valid_int():
-			var f: Dictionary = gs.c.find_card(int(cid))
-			var p: int = PriceRules.remove_price(o, gs.K) if w == "remove" else PriceRules.upgrade_price(f["c"], o, gs.K)
-			_line(col, BHqWhy.tr_fmt(TextDb.mark("%s costs %d cr"), [tr("Removal") if w == "remove" else tr("Upgrade"), p]), UiTheme.CAPTION)
-
-
-## The removal / upgrade move of the card picked in operative `op_id`'s deck ("shop:remove:CARDID").
-func card_move(op_id: int, w: String) -> String:
-	var pick: OptionButton = deck_picks.get(op_id)
-	if pick == null or pick.selected < 0:
-		return "shop:%s:" % w
-	return "shop:%s:%d" % [w, int(pick.get_item_metadata(pick.selected))]
+## The picked operative's legal restation moves (`station:OP@DEST:free|heat|cr`), one button each so the Heat price has a
+## control too (they sat on the map's safehouse panel; the map only navigates now).
+func _build_restation(col: VBoxContainer, o: BOperativeState) -> void:
+	if not gs.stationing():
+		return
+	var dests: Array = [BCampaignState.HQ]
+	dests.append_array(gs.claimed_ids())
+	var any: bool = false
+	for d in dests:
+		for pi in STATION_PAYS.size():
+			var pay: String = STATION_PAYS[pi]
+			if not gs.station_why(o, String(d), pay).is_empty():
+				continue
+			var price: String = tr("free")
+			if pi == 1:
+				price = BHqWhy.tr_fmt(TextDb.mark("Heat +%d"), [gs.K.lv("restationHeat")])
+			elif pi == 2:
+				price = BHqWhy.tr_fmt(TextDb.mark("%d credits"), [gs.restation_credits()])
+			if not any:
+				any = true
+				_line(col, BHqWhy.tr_fmt(TextDb.mark("RESTATION %s"), [o.cs]), UiTheme.CAPTION, Palette.CELL_ACID)
+			var b := Button.new()
+			b.text = BHqWhy.tr_fmt(TextDb.mark("TO %s (%s)"), [String(d), price])
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.clip_text = true
+			_row_look(b, BHqLook.cyan())
+			var mv: String = "station:%d@%s:%s" % [o.id, String(d), pay]
+			b.pressed.connect(func() -> void: intent.emit(mv))
+			buttons[mv] = b
+			col.add_child(b)
 
 
 func _move_words(move: String) -> String:

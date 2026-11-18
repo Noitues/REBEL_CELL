@@ -27,8 +27,6 @@ const RAIL_RIGHT_W := 330.0
 const DIAMOND := 6.0
 const RAIL_Y := 24.0
 const RAIL_W := 3.0
-## The safehouse panel (restation, the three shop moves): width.
-const SAFE_W := 250.0
 ## The raid order panel and its banner: widths.
 const ORDER_W := 300.0
 const BANNER_H := 34.0
@@ -134,9 +132,6 @@ const GRADE_ON_LIFT := 0.15
 const GRADE_SPOTS := 64
 ## The grade's shader (the city picture's material).
 const GRADE_SHADER := preload("res://shaders/city/city_map_grade.gdshader")
-## The safehouse moves' glass fill (share of the chrome edge colour), at rest and hovered.
-const MOVE_FILL := 0.08
-const MOVE_FILL_HOT := 0.22
 
 ## Critic r1 C3 links and outlines (CityMapMarks, the map's 3D light): ours lime and solid, open orange and solid, locked
 ## dim and dashed; the outlines in the beacons' state inks.
