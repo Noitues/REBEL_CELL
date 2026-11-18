@@ -32,11 +32,10 @@ func test_the_stop_fought_takes_the_warm_pool_and_the_later_stops_the_cool_ones(
 
 
 func test_the_grade_shaders_new_uniforms_leave_the_city_map_untouched() -> void:
-	var rid: RID = GRADE.get_rid()
-	assert_almost_eq(float(RenderingServer.shader_get_parameter_default(rid, &"exposure")), 1.0, 0.0001, "no exposure by default")
-	assert_almost_eq(float(RenderingServer.shader_get_parameter_default(rid, &"focus_k")), 0.0, 0.0001, "no warm pool by default")
-	assert_almost_eq(float(RenderingServer.shader_get_parameter_default(rid, &"pool_k")), 0.0, 0.0001, "no cool pool by default")
-	assert_eq(int(RenderingServer.shader_get_parameter_default(rid, &"pool_count")), 0)
+	# read from the shader's source: the headless renderer keeps no uniform defaults
+	var code: String = GRADE.code
+	for decl in ["uniform float exposure = 1.0;", "uniform float focus_k = 0.0;", "uniform float pool_k = 0.0;", "uniform int pool_count = 0;"]:
+		assert_true(code.contains(decl), "neutral by default: %s" % decl)
 
 
 func test_the_raid_grade_lifts_the_city_into_the_mid_tones_with_lit_pools() -> void:
