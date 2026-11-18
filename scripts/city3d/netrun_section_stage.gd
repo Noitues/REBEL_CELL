@@ -12,6 +12,9 @@ extends SubViewport
 const FACADE_SHADER := preload("res://shaders/city/netrun_stage_facade.gdshader")
 const FLAT_SHADER := preload("res://shaders/city/section_flat.gdshader")
 const GLOW_SHADER := preload("res://shaders/city/street_glow.gdshader")
+const INK_SHADER := preload("res://shaders/city/netrun_stage_ink.gdshader")
+## The ink pass is drawn first among the see-through things (the glows add over it).
+const INK_PRIORITY := -100
 ## The frontage signs' neons (palette; no red).
 const SIGN_COLS: Array[Color] = [Palette.NET_CYAN, Palette.NEON_VIOLET, Palette.CORP_SOLACE, Palette.CRT_AMBER, Palette.CELL_PINK]
 ## A sign blade (w, h) and band (w, h), m; the strokes of its word.
@@ -30,6 +33,14 @@ const Z_EDGE := 0.02
 const Z_LINE := 0.01
 ## Rounds of the camera fit (aim slides, close group pull-back).
 const FIT_PASSES := 3
+## The full-screen ink quad is never culled.
+const INK_CULL_MARGIN := 16384.0
+## E12 round 6, the buildings' structure: a storey slab's tone (the facade's times it), the slab over the top storey (m),
+## the piers at a building's ends (m wide, their tone).
+const SLAB_K := 1.45
+const SLAB_TOP_M := 0.45
+const PIER_M := 0.32
+const PIER_K := 0.72
 ## A stair shaft runs this share of a room's height over the higher floor (the head room).
 ## A figure's rim light: its width (m) and how far toward white; a screen's light toward white.
 const RIM_M := 0.055
@@ -80,6 +91,31 @@ func setup(p_cfg: CityConfig) -> void:
 	camera.far = 600.0
 	camera.current = true
 	add_child(camera)
+	if cfg.zr_e_stage_ink_on:
+		# E12 round 6: the illustrated finish (ink lines, grime) as a full-screen pass on the stage camera
+		var im := ShaderMaterial.new()
+		im.shader = INK_SHADER
+		im.render_priority = INK_PRIORITY
+		var ik: Vector4 = cfg.zr_e_stage_ink
+		im.set_shader_parameter(&"ink_px", ik.x)
+		im.set_shader_parameter(&"edge_lo", ik.y)
+		im.set_shader_parameter(&"edge_hi", ik.z)
+		im.set_shader_parameter(&"ink_alpha", ik.w)
+		im.set_shader_parameter(&"ink_color", Vector3(cfg.zr_e_stage_ink_col.r, cfg.zr_e_stage_ink_col.g, cfg.zr_e_stage_ink_col.b))
+		im.set_shader_parameter(&"depth_edge", cfg.zr_e_stage_ink_depth)
+		im.set_shader_parameter(&"grime", cfg.zr_e_stage_grime.x)
+		im.set_shader_parameter(&"grain", cfg.zr_e_stage_grime.y)
+		im.set_shader_parameter(&"grime_px", cfg.zr_e_stage_grime.z)
+		var qm := QuadMesh.new()
+		qm.size = Vector2(2, 2)
+		var ink := MeshInstance3D.new()
+		ink.name = "StageInk"
+		ink.mesh = qm
+		ink.material_override = im
+		ink.extra_cull_margin = INK_CULL_MARGIN
+		ink.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		camera.add_child(ink)
+		ink.position = Vector3(0, 0, -1)
 	_static = Node3D.new()
 	_static.name = "StageStatic"
 	add_child(_static)
@@ -157,6 +193,8 @@ func frame(p_close: bool, focus_ids: Array = [], vis: Rect2 = Rect2()) -> void:
 	if vs.x < 2.0 or vs.y < 2.0:
 		return
 	var fr: Rect2 = vis if vis.has_area() else Rect2(Vector2.ZERO, vs)
+	if not p_close:
+		fr.size.x *= 1.0 - cfg.zr_e_stage_over_reserve_k  # the whole run left of the docked card (alt_E7)
 	var kw: float = fr.size.x / vs.x
 	var kh: float = fr.size.y / vs.y
 	var basis := Basis.from_euler(Vector3(deg_to_rad(cfg.zr_e_stage_pitch), deg_to_rad(cfg.zr_e_stage_yaw), 0.0))
@@ -367,6 +405,26 @@ func _build_frontage(lay: Dictionary, holes: Array[Rect2], seed: int, stairs: Ar
 			var y1: float = r.end.y
 			_quad(face, [Vector3(x0, y0, 0), Vector3(x1, y0, 0), Vector3(x1, y1, 0), Vector3(x0, y1, 0)], tone,
 				[Vector2(x0 - xa, y0), Vector2(x1 - xa, y0), Vector2(x1 - xa, y1), Vector2(x0 - xa, y1)], u2)
+		# E12 round 6: the building's own structure, through its cut rooms: a slab at every storey line, piers at its ends
+		var parts: Array[Rect2] = [Rect2(xa, 0.0, xb - xa, cfg.zr_e_stage_ground_m)]
+		var up_rows: int = maxi(cfg.zr_e_grid_up_rows, 1)
+		for r in up_rows:
+			var sp: Vector2 = NetrunSectionLayout.row_span(cfg, r)
+			var nb: float = NetrunSectionLayout.row_span(cfg, r + 1).x if r + 1 < up_rows else sp.y + SLAB_TOP_M
+			parts.append(Rect2(xa, sp.y, xb - xa, minf(nb, hgt) - sp.y))
+		var slab_c := Color(tone * SLAB_K, 1.0)
+		var pier_c := Color(tone * PIER_K, 1.0)
+		var zero4: Array = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+		for k in parts.size():
+			for q: Rect2 in CityStreetRooms.sub_rects(parts[k], mine):
+				if q.size.y <= 0.0:
+					continue
+				_quad(flat, [Vector3(q.position.x, q.position.y, Z_LINE), Vector3(q.end.x, q.position.y, Z_LINE),
+					Vector3(q.end.x, q.end.y, Z_LINE), Vector3(q.position.x, q.end.y, Z_LINE)], slab_c, zero4, Vector2.ZERO)
+		for px0: float in [xa, xb - PIER_M]:
+			for q2: Rect2 in CityStreetRooms.sub_rects(Rect2(px0, 0.0, PIER_M, hgt), mine):
+				_quad(flat, [Vector3(q2.position.x, q2.position.y, Z_LINE * 1.5), Vector3(q2.end.x, q2.position.y, Z_LINE * 1.5),
+					Vector3(q2.end.x, q2.end.y, Z_LINE * 1.5), Vector3(q2.position.x, q2.end.y, Z_LINE * 1.5)], pier_c, zero4, Vector2.ZERO)
 		# the roof and the side returns
 		var rc: Color = tone * ROOF_K
 		_quad(flat, [Vector3(xa, hgt, 0), Vector3(xb, hgt, 0), Vector3(xb, hgt, -BLD_DEPTH_M), Vector3(xa, hgt, -BLD_DEPTH_M)],

@@ -32,9 +32,20 @@ const BUILT_SHARE := 0.45
 const OWN_K := 0.4
 ## The share of cavities with ceiling clutter (pipes, a tray, a duct).
 const CLUTTER_SHARE := 0.5
+## E12 round 6 composition: a pocket's width (m; min, max), its least width and the least gap of ground round it (m), the
+## share of stretches left plain ground, the least height share of its band, the share of basements on piles; the sewer
+## main's least length and its length (columns).
+const POCKET_W_M := Vector2(2.6, 8.0)
+const POCKET_MIN_M := 1.8
+const POCKET_GAP_M := 0.5
+const GROUND_SHARE := 0.22
+const POCKET_H_K := 0.6
+const PILE_SHARE := 0.5
+const SEWER_MIN_COLS := 1.6
+const SEWER_COLS := Vector2(2.4, 4.0)
 ## The seeded fillers of a cell no stratum dresses: band -1 (shallow), band -2 (deep).
-const POOL_UP: Array[String] = ["basement", "plant", "galleries", "basement", "pump_room"]
-const POOL_DEEP: Array[String] = ["sewer", "sump", "pump_room", "sewer", "valves"]
+const POOL_UP: Array[String] = ["basement", "plant", "basement", "pump_room"]
+const POOL_DEEP: Array[String] = ["sump", "mains", "valves", "pump_room", "mains", "sump"]
 
 var cfg: CityConfig = null
 var face_z: float = 0.0
@@ -45,12 +56,13 @@ var _voids: Array[Rect2] = []
 var _edge: Color = Color.WHITE
 
 
-## Paints the section of layout `lay` (NetrunSectionLayout.lay) on the face at `p_face_z`: the open rooms under grade
+## Paints the section on the face at `p_face_z` (E12 round 6: composed by `_compose`, seeded by `p_seed`; the layout, the
+## PG8a plan and its mapping are kept in the signature for the stage, unused): the open rooms under grade
 ## `voids` (their face rects) cut through, the cut-off rooms under grade `closed` (face rects) as built walls, `plan`
 ## (PG8a to_dict shape) mapped by `kx` / `kz` from its metres onto the grid (x = gx0 + x_m kx; y = -z_m kz), the stairs of
 ## `stairs` ([{x, y0, y1}]: a shaft at x between two levels). The mesh (null when empty).
-static func paint(p_cfg: CityConfig, lay: Dictionary, p_face_z: float, voids: Array[Rect2], closed: Array[Rect2], plan: Dictionary,
-		gx0: float, kx: float, kz: float, stairs: Array, p_seed: int, x_lo: float, x_hi: float) -> ArrayMesh:
+static func paint(p_cfg: CityConfig, _lay: Dictionary, p_face_z: float, voids: Array[Rect2], closed: Array[Rect2], _plan: Dictionary,
+		_gx0: float, _kx: float, _kz: float, stairs: Array, p_seed: int, x_lo: float, x_hi: float) -> ArrayMesh:
 	var p := NetrunSectionPaint.new()
 	p.cfg = p_cfg
 	p.face_z = p_face_z
@@ -61,7 +73,7 @@ static func paint(p_cfg: CityConfig, lay: Dictionary, p_face_z: float, voids: Ar
 	p._edge = e
 	p._ground(x_lo, x_hi)
 	p._services(x_lo, x_hi)
-	p._cells(lay, plan, gx0, kx, kz, closed)
+	p._compose(closed, x_lo, x_hi)
 	p._conduit(x_lo, x_hi)
 	p._metro2(x_lo, x_hi)
 	for st: Dictionary in stairs:
@@ -419,6 +431,158 @@ func _cells(lay: Dictionary, plan: Dictionary, gx0: float, kx: float, kz: float,
 		if basement_cols.has(li * 10 + 2) or basement_cols.has(li * 10 + 1):
 			var pm: String = basement_cols.get(li * 10 + 2, basement_cols.get(li * 10 + 1, "conc"))
 			_piles(x0, x1, _band(-2).x, -cfg.zr_e_stage_metro2_m.x, pm)
+
+
+# ---------------------------------------------------------------- E12 round 6: a few big continuous features
+
+## The section as alt_E7 composes it (not a cell per column): the rooms under grade as voids in their own concrete or brick
+## shells (a cut-off one a built wall or a dark basement); one pipe gallery band right across between the two room rows;
+## in the deep row ONE sewer main bore along the street (the longest stretch free of rooms), then irregular pockets (pump
+## rooms, sumps, valve chambers, mains) with plain ground between; in the shallow row irregular basements of varied widths
+## and depths, piles under some. Seeded by `seed` (the street): the same street, the same section.
+func _compose(closed: Array[Rect2], x_lo: float, x_hi: float) -> void:
+	var wt: float = cfg.zr_e_stage_cell_wall_m
+	var shells: Array[Rect2] = []
+	for v: Rect2 in _voids:
+		shells.append(v.grow(wt))
+	for r: Rect2 in closed:
+		shells.append(r.grow(wt))
+	var r1: Vector2 = NetrunSectionLayout.row_span(cfg, -1)
+	var r2: Vector2 = NetrunSectionLayout.row_span(cfg, -2)
+	# the pipe gallery band between the two rows, right across
+	var gb := Vector2(r2.y + wt * 0.6, r1.x - wt * 0.6)
+	_gallery_band(x_lo, x_hi, gb.x, gb.y, shells)
+	# the room shells
+	for v: Rect2 in _voids:
+		var mat: String = _mat("", int(v.position.x * 3.0))
+		var g: Rect2 = v.grow(wt)
+		if mat == "brick":
+			_bricks(g.position.x, g.end.x, g.position.y, g.end.y)
+		else:
+			rect_cut(g.position.x, g.end.x, g.position.y, g.end.y, _mat_col(mat), L.WALL)
+	for i in closed.size():
+		var r: Rect2 = closed[i]
+		var g2: Rect2 = r.grow(wt)
+		if h(seed, 121, i) < BUILT_SHARE:
+			_built_wall(g2.position.x, g2.end.x, g2.position.y, g2.end.y)
+		else:
+			_basement(g2.position.x, g2.end.x, g2.position.y, g2.end.y, _mat("", i + 31))
+	# the deep row: one sewer main along the longest free stretch, then pockets
+	var deep := Vector2(r2.x - wt, r2.y + wt)
+	var free2: Array[Vector2] = _free_spans(x_lo, x_hi, deep.x, deep.y, shells, POCKET_GAP_M)
+	var best: int = -1
+	for i in free2.size():
+		if best < 0 or free2[i].y - free2[i].x > free2[best].y - free2[best].x + 0.001:
+			best = i
+	var cw: float = cfg.zr_e_stage_col_m
+	if best >= 0 and free2[best].y - free2[best].x > cw * SEWER_MIN_COLS:
+		var sp: Vector2 = free2[best]
+		var ln: float = minf(sp.y - sp.x, cw * lerpf(SEWER_COLS.x, SEWER_COLS.y, h(seed, 122)))
+		var sx: float = lerpf(sp.x, sp.y - ln, h(seed, 123))
+		_sewer_main(sx, sx + ln, deep.x, deep.y)
+		var rest: Array[Vector2] = []
+		for i in free2.size():
+			if i != best:
+				rest.append(free2[i])
+		if sx - sp.x > POCKET_MIN_M:
+			rest.append(Vector2(sp.x, sx - POCKET_GAP_M))
+		if sp.y - (sx + ln) > POCKET_MIN_M:
+			rest.append(Vector2(sx + ln + POCKET_GAP_M, sp.y))
+		free2 = rest
+	var n: int = 0
+	for sp2: Vector2 in free2:
+		n = _pockets(sp2.x, sp2.y, deep.x, deep.y, POOL_DEEP, n, false)
+	# the shallow row: irregular basements under the buildings
+	var shallow := Vector2(r1.x - wt, -cfg.zr_e_stage_services_m.y)
+	for sp3: Vector2 in _free_spans(x_lo, x_hi, shallow.x, shallow.y, shells, POCKET_GAP_M):
+		n = _pockets(sp3.x, sp3.y, shallow.x, shallow.y, POOL_UP, n, true)
+
+
+## The stretches of x_lo..x_hi at depths y0..y1 clear of `shells` (each kept `gap` off them), left to right.
+func _free_spans(x_lo: float, x_hi: float, y0: float, y1: float, shells: Array[Rect2], gap: float) -> Array[Vector2]:
+	var cuts: Array[Vector2] = []
+	for s: Rect2 in shells:
+		if s.end.y > y0 and s.position.y < y1:
+			cuts.append(Vector2(s.position.x - gap, s.end.x + gap))
+	cuts.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	var out: Array[Vector2] = []
+	var x: float = x_lo
+	for c: Vector2 in cuts:
+		if c.x > x + POCKET_MIN_M:
+			out.append(Vector2(x, c.x))
+		x = maxf(x, c.y)
+	if x_hi > x + POCKET_MIN_M:
+		out.append(Vector2(x, x_hi))
+	return out
+
+
+## Irregular pockets along x0..x1 in a band y0 (bottom) .. y1 (top): seeded widths and gaps, some stretches plain ground;
+## each a dressing of `pool`; `shallow`: hung from the band's top with a seeded depth (and piles under a basement), else
+## standing on its floor with a seeded height. Returns the next seed index.
+func _pockets(x0: float, x1: float, y0: float, y1: float, pool: Array[String], n: int, shallow: bool) -> int:
+	var x: float = x0 + lerpf(0.0, POCKET_GAP_M * 2.0, h(seed, 131, n))
+	while x1 - x > POCKET_MIN_M:
+		var w: float = minf(lerpf(POCKET_W_M.x, POCKET_W_M.y, h(seed, 132, n)), x1 - x)
+		if x1 - (x + w) < POCKET_MIN_M:
+			w = x1 - x  # no sliver left over
+		if h(seed, 133, n) >= GROUND_SHARE:
+			var k: String = pool[int(h(seed, 134, n) * float(pool.size())) % pool.size()]
+			var hh: float = (y1 - y0) * lerpf(POCKET_H_K, 1.0, h(seed, 135, n))
+			var pa: float = y1 - hh if shallow else y0
+			var pb: float = y1 if shallow else y0 + hh
+			_fill(k, x, x + w, pa, pb, _mat("", n + 7), n)
+			if shallow and (k == "basement" or k == "plant") and h(seed, 136, n) < PILE_SHARE:
+				_piles(x, x + w, pa, NetrunSectionLayout.row_span(cfg, -2).y, _mat("", n + 7))
+		x += w + lerpf(POCKET_GAP_M, POCKET_GAP_M * 4.0, h(seed, 137, n))
+		n += 1
+	return n
+
+
+## The pipe gallery band right across (y0..y1): its concrete box cut round the room shells, four pipe runs with their
+## highlights, brackets, the amber marker line.
+func _gallery_band(x0: float, x1: float, y0: float, y1: float, shells: Array[Rect2]) -> void:
+	for sp: Vector2 in _free_spans(x0, x1, y0, y1, shells, 0.0):
+		rect(sp.x, sp.y, y0, y1, col("conc_d"), L.WALL)
+		rect(sp.x, sp.y, y0 + 0.08, y1 - 0.08, col("cav"), L.CAV)
+		var hh: float = y1 - y0
+		var pcs: Array[String] = ["pipe_a", "pipe_b", "pipe_d", "cable_a"]
+		for i in 4:
+			var y: float = y0 + hh * (0.2 + 0.2 * float(i))
+			var r: float = hh * lerpf(0.05, 0.09, h(i, 141))
+			var c: Color = col(pcs[i])
+			rect(sp.x, sp.y, y - r, y + r, c, L.BODY)
+			rect(sp.x, sp.y, y + r * 0.3, y + r * 0.7, adj(c, 1.4), L.DETAIL)
+		var xx: float = sp.x + 0.5
+		while xx < sp.y - 0.2:
+			line(Vector2(xx, y0 + 0.08), Vector2(xx, y1 - 0.08), 0.04, col("bracket"), L.DETAIL)
+			xx += 1.3
+		line(Vector2(sp.x, y0 + 0.12), Vector2(sp.x, y0 + 0.12) + Vector2(sp.y - sp.x, 0.0), 0.04, col("edge_strip"), L.TOP)
+
+
+## THE sewer main along the street (x0..x1, in the band y0..y1): a bored tube, its brick lining top and bottom with rib
+## joints, the dark bore, the water in its invert with a lit line, a walkway ledge, round portals at both ends.
+func _sewer_main(x0: float, x1: float, y0: float, y1: float) -> void:
+	var cy: float = (y0 + y1) * 0.5
+	var r: float = (y1 - y0) * 0.42
+	var lt: float = r * 0.22
+	rect(x0 + r, x1 - r, cy - r - lt, cy + r + lt, col("brick"), L.WALL)
+	for ex: float in [x0 + r, x1 - r]:
+		circle(ex, cy, r + lt, col("brick"), L.WALL, 36)
+	rect(x0 + r, x1 - r, cy - r, cy + r, col("bore"), L.CAV)
+	for ex2: float in [x0 + r, x1 - r]:
+		circle(ex2, cy, r, col("bore"), L.CAV, 36)
+	var xx: float = x0 + r
+	while xx < x1 - r:
+		for yy: float in [cy - r - lt, cy + r]:
+			line(Vector2(xx, yy), Vector2(xx, yy + lt), 0.06, col("rib"), L.DETAIL)
+		xx += 0.8
+	var wl: float = cy - r * 0.45
+	rect(x0 + r * 0.4, x1 - r * 0.4, cy - r * 0.92, wl, col("water"), L.BODY)
+	line(Vector2(x0 + r * 0.4, wl), Vector2(x1 - r * 0.4, wl), 0.05, col("water_l"), L.DETAIL)
+	rect(x0 + r, x1 - r, wl + 0.05, wl + 0.2, col("conc"), L.DETAIL)  # the ledge
+	line(Vector2(x0 + r, cy + r * 0.7), Vector2(x1 - r, cy + r * 0.7), 0.06, adj(col("lamp"), 0.7), L.DETAIL)
+	for ex3: float in [x0 + r, x1 - r]:
+		ring(ex3, cy, r, r + 0.05, col("ring_in"), L.TOP, 36)
 
 
 ## True when room face `r` takes a good part of cell `cell` (a hall or a two-storey room owns each cell it fills).

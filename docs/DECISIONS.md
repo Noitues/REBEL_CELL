@@ -14618,3 +14618,15 @@ Answers to the procgen art questions logged under "Facade rules, procgen slice 1
   - Side and walked rooms stay lit interiors, at least `zr_e_stage_side_floor_k`, tinted warm or cool.
   - The docked card's leader on the stage is a thin dashed line in neutral ink with a short elbow, never in a route colour.
   - The route's stair legs end on the target's floor line, and the arrowheads point into the pin.
+- Round 6 (coordinator, 2026-11-18; structural):
+  - **Framing.** The overview fits the whole run, L1 to Ln, into the frame minus `zr_e_stage_over_reserve_k` on the right, where the card docks.
+  - **Buildings.** Every frontage column is a building with its own structure: storey slabs and end piers run through its cut rooms.
+  - **Section composition.** `NetrunSectionPaint._compose` replaces the per-column cell tiling:
+    - Rooms under grade are voids in their own shells.
+    - One pipe gallery band runs right across, between the two room rows.
+    - One sewer main bore runs along the longest stretch of the deep row that is free of rooms.
+    - Irregular pockets fill the rest, with plain ground between them.
+    - Metro line 2 keeps its continuous band.
+    - There are no repeated portholes.
+    - The PG8a plan no longer dresses the section (it is still passed in, unused). This is a view-only choice.
+  - **Finish.** The stage has a full-screen ink pass, `shaders/city/netrun_stage_ink.gdshader`. It draws a Sobel on the screen's luminance plus depth steps into a line about 1 px wide, with grime and grain on the mid and dark values. Its knobs are `zr_e_stage_ink*` and `zr_e_stage_grime`.

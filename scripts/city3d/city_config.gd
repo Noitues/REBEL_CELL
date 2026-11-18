@@ -3039,9 +3039,18 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_fov: float = 20.0
 @export var zr_e_stage_yaw: float = 10.0
 @export var zr_e_stage_pitch: float = -8.0
-@export var zr_e_stage_grade_y_k: float = 0.53
+@export var zr_e_stage_grade_y_k: float = 0.48
 ## E12 round 5: the overview pulled back this much past the grid's width (alt_E7: the street's skyline band in frame).
-@export var zr_e_stage_over_pull: float = 1.1
+@export var zr_e_stage_over_pull: float = 1.0
+## E12 round 6: the overview fits the whole run (L1 .. Ln) into the frame less this share on the right (the docked card).
+@export var zr_e_stage_over_reserve_k: float = 0.22
+## E12 round 6, the illustrated finish (NetrunSectionStage's ink pass): on / off; the ink (x px wide, y / z the value-step
+## edge's low / high, w its alpha), its colour, the depth step (relative) that inks; grime (x amount, y grain, z scale px).
+@export var zr_e_stage_ink_on: bool = true
+@export var zr_e_stage_ink: Vector4 = Vector4(1.15, 0.035, 0.11, 0.95)
+@export var zr_e_stage_ink_col: Color = Color(0.04, 0.03, 0.07)
+@export var zr_e_stage_ink_depth: float = 0.012
+@export var zr_e_stage_grime: Vector3 = Vector3(0.1, 0.035, 60.0)
 @export var zr_e_stage_close_cols: float = 6.0
 @export var zr_e_stage_close_y_k: float = 0.56
 ## The close view: a room zr_e_stage_close_room_k of the frame height (alt_E7: 25-30 %), pulled back so the current room
@@ -3058,7 +3067,7 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_facade_cols: PackedColorArray = PackedColorArray([Color(0.3, 0.2, 0.34), Color(0.22, 0.2, 0.3),
 	Color(0.36, 0.24, 0.36), Color(0.2, 0.18, 0.26), Color(0.28, 0.23, 0.3)])
 @export var zr_e_stage_front_grade: Vector2 = Vector2(0.6, 0.8)
-@export var zr_e_stage_win_m: Vector4 = Vector4(0.75, 0.95, 1.4, 2.4)
+@export var zr_e_stage_win_m: Vector4 = Vector4(0.75, 0.95, 1.4, 3.5)
 @export var zr_e_stage_win_lit: float = 0.24
 @export var zr_e_stage_win_lit_col: Color = Color(0.95, 0.68, 0.4)
 @export var zr_e_stage_win_dark_col: Color = Color(0.07, 0.07, 0.11)
@@ -3138,10 +3147,10 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_halo_m: float = 0.7
 @export var zr_e_stage_halo_gain: float = 0.5
 ## E12 hierarchy: only YOU and the forks at full light (and their halos); every other room on the stage at zr_e_stage_dim_k.
-@export var zr_e_stage_dim_k: float = 0.55
+@export var zr_e_stage_dim_k: float = 0.42
 ## E12 round 5: every other cut room still a lit interior: its light at least zr_e_stage_side_floor_k of a lit room's, its
 ## colour zr_e_stage_side_tint_k toward warm or cool (seeded by node id).
-@export var zr_e_stage_side_floor_k: float = 0.3
+@export var zr_e_stage_side_floor_k: float = 0.22
 @export var zr_e_stage_side_tint_k: float = 0.75
 @export var zr_e_stage_side_warm: Color = Color(1.0, 0.62, 0.32)
 @export var zr_e_stage_side_cool: Color = Color(0.32, 0.75, 0.9)
@@ -3170,7 +3179,7 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_walked_k: float = 0.55
 @export var zr_e_stage_floor_lift_m: float = 0.12
 ## E12 value: the section painter's colours graded (x brightness, y saturation; alt_E7 is darker and deeper than E6).
-@export var zr_e_stage_sec_grade: Vector2 = Vector2(0.66, 1.3)
+@export var zr_e_stage_sec_grade: Vector2 = Vector2(0.54, 1.3)
 
 ## A-186 facade rules (D:/rc_tmp/critic/world/FACADE_RULES.md; FacadeRules, shaders/city/facade_rules.gdshaderinc): the
 ## buildings' windows on a real structure (storeys, corner piers, equal bays, storefronts) and lit by occupancy units
