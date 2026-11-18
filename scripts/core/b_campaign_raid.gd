@@ -48,6 +48,9 @@ const UNDO_MAX: int = 300
 
 ## The session this raid side belongs to, held weakly (the session holds this object: no reference cycle).
 var _w: WeakRef = null
+## RR1: every stop's layout spec of the running raid by stop id, fixed at raid start (kept here, not in `rctx`, which
+## stays the page's own keys); empty outside a routed raid.
+var _stop_gspecs: Dictionary = {}
 var g: BCampaignSession:
 	get:
 		return _w.get_ref() as BCampaignSession
@@ -116,6 +119,7 @@ func raid_seed() -> int:
 ## Page `beginRaid(C, thr)`: the raid context, the route, the layout spec, the slots, the turret sites; screen brief.
 func begin_raid(thr: int) -> void:
 	var C := _c()
+	_stop_gspecs = {}
 	var idx: int = thr_list().find(thr)
 	# v47 (routeRule 1): Heat 100 is a routed raid like 25 / 50 / 75, no PURGE and no recall
 	var purge: bool = idx == PURGE_IDX and not (lv("routeRule") != 0 and site_raid_on())
@@ -133,6 +137,7 @@ func begin_raid(thr: int) -> void:
 		C.rctx["supUsed"] = []
 		C.rctx["carry"] = null
 		C.rctx["slog"] = []
+		_fix_stop_gspecs(thr)
 	C.offer = null
 	C.screen = BCampaignState.SCREEN_BRIEF
 
@@ -144,6 +149,17 @@ func _set_route(rt: Dictionary) -> void:
 	C.rctx["route"] = rt
 	C.rctx["lanes"] = rt["lanes"]
 	C.rctx["sr"] = rt.get("sr")
+	var fixed: Variant = _fixed_gspec(rt)
+	var gs: Dictionary = (fixed as Dictionary).duplicate(true) if fixed is Dictionary else _gspec_of(rt)
+	C.rctx["lanes"] = int(gs["np"])
+	C.rctx["gspec"] = gs
+	init_slots()
+	C.rctx.merge(route_track(), true)
+
+
+## The layout spec of route `rt` (page beginRaid's gs): its lanes, the layout (the city cut in city mode) and the sites.
+## Pure: the seed is the raid's own (raid_seed), the layout a hash of that seed and the city; no stream is drawn.
+func _gspec_of(rt: Dictionary) -> Dictionary:
 	var gs: Dictionary = {"seed": raid_seed(), "np": rt["lanes"], "names": (rt["streets"] as Array).slice(0, int(rt["lanes"]))}
 	if bool(rt.get("small", false)):
 		gs["layout"] = rt["layout"]
@@ -157,9 +173,51 @@ func _set_route(rt: Dictionary) -> void:
 	for x in rt["sites"]:
 		gsites.append({"id": x["id"], "f": x["f"], "claimed": x["claimed"], "source": x["source"]})
 	gs["sites"] = gsites
-	C.rctx["gspec"] = gs
-	init_slots()
-	C.rctx.merge(route_track(), true)
+	return gs
+
+
+## RR1 (designer 2026-11-17): the layout spec fixed at raid start for route `rt`'s stop, or null (no route, or this
+## stop is being built by the raid start itself).
+func _fixed_gspec(rt: Dictionary) -> Variant:
+	if _stop_gspecs.is_empty() or not rt.get("sr") is Dictionary:
+		return null
+	return _stop_gspecs.get(String(rt["sr"]["target"]))
+
+
+## RR1 (designer 2026-11-17, "build right away"): the layout spec of EVERY stop of the route, built once when the raid
+## starts, in stop order, each as the stop will find the campaign when the raid reaches it (the stops before it fallen,
+## their sites taken). Nothing the player does later (card plays, buys, undo) changes them: `_set_route` reads these.
+## The campaign's site states are set for the build and restored; ids are unique, so the map is keyed by stop id.
+func _fix_stop_gspecs(thr: int) -> void:
+	var C := _c()
+	var stops: Array = C.rctx["stops"]
+	var fixed: Dictionary = {}
+	var first: Dictionary = C.rctx["gspec"]
+	var swapped: Array = []
+	for i in stops.size():
+		var id: String = String(stops[i])
+		if i == 0:
+			fixed[id] = first.duplicate(true)
+		else:
+			var prev: Dictionary = C.site(String(stops[i - 1]))
+			if not prev.is_empty() and String(prev["state"]) == "claimed":
+				swapped.append(prev)
+				prev["state"] = "taken"
+			fixed[id] = _gspec_of(site_route(thr, {"id": id, "why": "route", "n": 0}))
+	for sw in swapped:
+		(sw as Dictionary)["state"] = "claimed"
+	_stop_gspecs = fixed
+
+
+## RR1: the raid grid every stop of the raid will play on, read-only (a new grid per call): `stop_i` 0 = the first stop.
+## Fixed when the raid starts, so the view / art can show a later stop's exact slots before the raid reaches it. Null
+## when the raid has no route or `stop_i` is outside it.
+func stop_grid(stop_i: int) -> RaidGrid:
+	var R: Dictionary = _c().rctx
+	if not R.get("stops") is Array or _stop_gspecs.is_empty() or stop_i < 0 or stop_i >= (R["stops"] as Array).size():
+		return null
+	var gs: Variant = _stop_gspecs.get(String(R["stops"][stop_i]))
+	return grid_of(gs) if gs is Dictionary else null
 
 
 ## The plain campaign snapshot the raid side reads (RaidSiteBuilder; site_raids.json `input`).
