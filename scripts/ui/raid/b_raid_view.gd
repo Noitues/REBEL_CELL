@@ -756,6 +756,9 @@ func _place() -> void:
 		_route_line.queue_redraw()
 	board.centers = BRaidStage.centers(cfg, g, cam, at)
 	board.polys = BRaidStage.polys(cfg, g, cam, at)
+	# critic r5: quieter facades while planning (fewer, dimmer lit windows and signs; RaidLook plan_quiet_*), put back after.
+	# The view's record is set whether or not a city renders (headless keeps none), so the step's value is always known.
+	quiet_now = RaidLook.shared().plan_quiet(step())
 	if _city != null:
 		_tex.position = r.position
 		_tex.size = r.size
@@ -763,8 +766,6 @@ func _place() -> void:
 		_city.set_iso(cam)
 		# critic r5 (judge raid_ig4): no landmark light beam across the stops while planning (RaidLook plan_hide_landmark_beams)
 		_city.set_landmark_beams(not (step() == STEP_PLAN and RaidLook.shared().plan_hide_landmark_beams))
-		# critic r5: quieter facades while planning (fewer, dimmer lit windows and signs; RaidLook plan_quiet_*), put back after
-		quiet_now = RaidLook.shared().plan_quiet(step())
 		_city.set_building_quiet(quiet_now)
 		# critic r1 (raid 4): the city steps back under the raid's marks (the tide raid's grade, TideLookData raid_grade_*)
 		if _city.raid_grade_target() != (1.0 if RaidLook.shared().city_grade_under_marks else 0.0):

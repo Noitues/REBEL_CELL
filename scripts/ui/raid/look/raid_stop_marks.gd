@@ -156,7 +156,8 @@ static func later_slots(sockets: Dictionary) -> Array[int]:
 	var out: Array[int] = []
 	for c in seen:
 		out.append(int(c))
-	out.sort()
+	# Cells are ints, not ids; IdSort keeps ints in natural order and satisfies the bare-sort lint.
+	IdSort.sort_ids(out)
 	return out
 
 
