@@ -2116,3 +2116,23 @@ Relayed by build.
    behind a setting so low-end machines can turn them off.
 3. UI r5 e88fd75ba merges right after batch 4 (one sha for HQ2 + SC5i + r5). Notebook red fallbacks (circled_note,
    stamp inks) go to the cohesion pass.
+
+### A-186 · 2026-11-17 · User rulings on netrun E in game · LOG
+From the user directly (art session).
+1. **Underground:** the cutaway is for peering UNDERGROUND. The street sits at grade, not on a raised embankment with
+   stairs; the section below it is the cut. The current basement cutaway doesn't look good yet.
+2. **Building windows** on the netrun street are chaotic and don't make sense on the buildings. Everything placed follows
+   procedural rules grounded in reality (floor lines, bays, structure).
+3. **No words for position:** drop "JACK IN" and "YOU". The current room is a downward arrow plus the circle. Walked
+   rooms stay open with the light off, the crew's pen line shows the path taken, optionally an X over them. Rooms pruned
+   off the route are closed off (shutter).
+4. **Links between rooms are grease pen** lines (currently missing).
+5. **No L1, L2, L3... labels.**
+6. **Underground fill rule:** where no room is, the section shows a rule-based fill (service corridors, sewers, tunnels,
+   dirt / rock, pipes).
+7. **Node outline follows the camera:** the room outline is the room's projected shape (a parallelogram), not a
+   screen-square.
+8. **Rain** is missing.
+9. **Lights** are too bright: they should dissipate through a very light fog.
+10. **Building detail:** add AC units, signage, ads, holograms and similar, not only windows (also rule-based).
+11. **Street traffic:** car light streaks on the road.
