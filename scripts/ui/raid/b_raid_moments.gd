@@ -219,10 +219,14 @@ func _build_verdicts(board: Rect2, y: float) -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", UiTheme.SP_S)
 	var px: int = UiTheme.font_px(UiTheme.LABEL)
-	if b.has("carry") and int((b["carry"] as Dictionary).get("units", 0)) > 0 and step != STEP_BRIEF:
+	var carried: bool = b.has("carry") and int((b["carry"] as Dictionary).get("units", 0)) > 0 and step != STEP_BRIEF
+	if bool(b.get("hq_stop", false)):
+		# RS1b pass 9 (judge raid_ig12: "merge x16 carried and HQ CREW ONLY into one stop-rules plate"): one glass plate,
+		# the carried count in amber and the crew rule after it
+		row.add_child(_stop_rules(int(b["carry"]["units"]) if carried else 0, px))
+	elif carried:
 		row.add_child(_named(_chip(tr("x%d carried") % int(b["carry"]["units"]), Palette.INK, AMBER, Palette.mono(), px), "Carried"))
 	if bool(b.get("hq_stop", false)):
-		row.add_child(_named(_pencil(tr("HQ crew only"), Palette.TEXT_HI), "HqCrewOnly"))
 		if b.has("reach_hq") and bool(data.get("dev", true)):  # the forecast chips are dev-only in the player view (SC4f)
 			var k: int = int(b["reach_hq"])
 			row.add_child(_named(_pencil(tr("HQ -%d") % int(b["hq_minus"]), CUR) if k > 0 else _pencil(tr("HQ safe"), HELD), "HqForecast"))
@@ -627,6 +631,29 @@ func _corp_stamp(word: String, line: String, ink: Color) -> Control:
 		p.draw_rect(r.grow(-8.0), Color(ink, 0.7), false, 2.0)
 		p.draw_string(font, Vector2((p.size.x - ts.x) * 0.5, UiTheme.SP_M + ts.y), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(ink, 0.9))
 		p.draw_string(Palette.mono(), Vector2((p.size.x - lw) * 0.5, p.size.y - UiTheme.SP_M - 2.0), line, HORIZONTAL_ALIGNMENT_LEFT, -1, spx, Color(ink, 0.85)))
+	return p
+
+
+## RS1b pass 9: the HQ stop's rules on one plate (`StopRules`): "x<carried> carried" (when any) and "HQ crew only".
+func _stop_rules(carried: int, px: int) -> Control:
+	var p := PanelContainer.new()
+	p.name = "StopRules"
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := GlassPanel.new(GLASS, AMBER, false, false)
+	sb.set_content_margin(SIDE_LEFT, CHIP_PAD.x * 2.0)
+	sb.set_content_margin(SIDE_RIGHT, CHIP_PAD.x * 2.0)
+	sb.set_content_margin(SIDE_TOP, CHIP_PAD.y)
+	sb.set_content_margin(SIDE_BOTTOM, CHIP_PAD.y)
+	p.add_theme_stylebox_override("panel", sb)
+	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_theme_constant_override("separation", UiTheme.SP_S)
+	p.add_child(h)
+	if carried > 0:
+		h.add_child(_named(BRewardLook.text(tr("x%d carried") % carried, Palette.mono(), px, AMBER), "Carried"))
+		h.add_child(BRewardLook.text("|", Palette.display(), px, Palette.TEXT_MID))
+	h.add_child(_named(BRewardLook.text(tr("HQ crew only"), Palette.display(), px, Palette.TEXT_HI), "HqCrewOnly"))
+	p.reset_size()
 	return p
 
 

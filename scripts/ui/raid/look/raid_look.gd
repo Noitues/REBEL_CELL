@@ -290,7 +290,9 @@ const PATH := "res://content/config/raid_look.tres"
 @export var hq_rim_in: float = 0.92
 @export var hq_rim_out: float = 1.28
 @export var hq_rim_alpha: float = 0.32
-@export var hq_rim_steps: int = 8
+## RS1b pass 9 (judge raid_ig12: "fewer, wider bands"): 8 -> 3, each band overlapping the next by `hq_rim_overlap`.
+@export var hq_rim_steps: int = 3
+@export var hq_rim_overlap: float = 0.25
 ## A stop's building when the campaign has no city map (golden mode: the station's lot on the city plan): its side, lots.
 @export var stop_cell_lots: int = 4
 ## The label chip over a ring (TARGET, THEN, END . HQ, FELL, HELD): fill by label id, its words' ink, Anton px,

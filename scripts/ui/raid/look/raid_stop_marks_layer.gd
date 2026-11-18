@@ -365,7 +365,7 @@ func _hq_rim(s: Dictionary, c: Vector2, r: float, ink: Color) -> void:
 		for j in seg + 1:
 			var t: float = TAU * float(j) / float(seg)
 			pts.append(c + (a * cos(t) + b * sin(t)) * k)
-		draw_polyline(pts, Color(ink, look.hq_rim_alpha * (1.0 - float(i) / float(n))), w + 0.5, true)
+		draw_polyline(pts, Color(ink, look.hq_rim_alpha * (1.0 - float(i) / float(n))), w * (1.0 + look.hq_rim_overlap), false)
 
 
 ## Critic r3 (judge raid_ig2: "THEN C1 and END . HQ rings are thin"): a dark drop shadow under each grease-pencil
