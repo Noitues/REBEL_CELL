@@ -49,7 +49,10 @@ const TRAY_PAD := 8.0
 const TRAY_MIN_PITCH := 112.0
 const SHORT_MAX := 9
 const GENERIC_LAST: Array[String] = ["RIG", "RIFLE", "GUN", "CANNON"]
-const BACKING := Palette.PAPER
+## RS1b pass 9 (judge raid_ig12: "the flat cream bar looks like a separate app; reskin it in the dark HUD glass,
+## matching CO1"): the shelf is the HUD's glass with its cyan keyline; its captions are light ink on it.
+const BACKING := BRewardLook.GLASS
+const CAPTION_INK := Palette.TEXT_HI
 const HEADER_BG := Palette.DESK_DARK
 const FILL_VALUE := 0.62
 const DIM_SAT := 0.35
@@ -111,13 +114,8 @@ func build(v: BRaidView, s: BRaidState, p_u: float, offers: int, resup: bool) ->
 	for ch in get_children():
 		ch.queue_free()
 	var edge: Color = BRewardLook.AMBER if resup else BRewardLook.LIME
-	var sb: StyleBoxFlat = BRewardLook.box(BACKING, BRewardLook.DIE_CUT, DIE_EDGE * u, 6)
-	sb.content_margin_left = 0.0
-	sb.content_margin_right = 0.0
-	sb.content_margin_top = 0.0
-	sb.content_margin_bottom = 0.0
-	sb.shadow_color = BRewardLook.SHADOW
-	sb.shadow_size = maxi(3, roundi(6.0 * u))
+	var sb := GlassPanel.new(BACKING, BHqLook.cyan(), false, false)
+	sb.set_content_margin_all(0.0)
 	add_theme_stylebox_override("panel", sb)
 	var pcs: Array[Dictionary] = v.model.pieces()
 	var unplaced: Array[Dictionary] = []
@@ -138,7 +136,7 @@ func build(v: BRaidView, s: BRaidState, p_u: float, offers: int, resup: bool) ->
 	col.add_child(body)
 	body.add_child(_not_placed(unplaced))
 	var div := ColorRect.new()
-	div.color = Palette.INK
+	div.color = Color(BHqLook.cyan(), 0.45)
 	div.custom_minimum_size = Vector2(DIVIDER_W * u, 0)
 	body.add_child(div)
 	_offers_tab = _supply(s)
@@ -326,7 +324,7 @@ func _piece_col(pc: Dictionary, cs_of: Dictionary, col_w: float) -> Control:
 		var cut: StyleBoxFlat = BRewardLook.box(Color(Palette.NOTE_YELLOW, 0.18), Palette.NOTE_YELLOW, 3.0 * u, 5)
 		for sn in ["normal", "hover", "pressed", "disabled"]:
 			b.add_theme_stylebox_override(sn, cut)
-		var word: Label = _lbl(tr("IN HAND"), Palette.display(), IN_HAND_PX, Palette.INK)
+		var word: Label = _lbl(tr("IN HAND"), Palette.display(), IN_HAND_PX, Palette.NOTE_YELLOW)
 		word.set_anchors_preset(Control.PRESET_FULL_RECT)
 		word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.add_child(word)
@@ -342,8 +340,8 @@ func _piece_col(pc: Dictionary, cs_of: Dictionary, col_w: float) -> Control:
 	view.buttons["hold:" + pid] = b
 	# Item 6: the weapon on the name line and its owner on the line under it, never "WEAPON . OWN..." on one line.
 	if held:
-		return _col(b, owner_cs, Palette.pencil(), UNDER_PX, Palette.INK, "", Palette.INK, col_w)
-	return _col(b, short_name(full), Palette.pencil(), UNDER_PX, Palette.INK, owner_cs, Palette.TEXT_LO, col_w)
+		return _col(b, owner_cs, Palette.pencil(), UNDER_PX, CAPTION_INK, "", CAPTION_INK, col_w)
+	return _col(b, short_name(full), Palette.pencil(), UNDER_PX, CAPTION_INK, owner_cs, Palette.TEXT_MID, col_w)
 
 
 ## One column: the tile over a name line and an optional cost / sub line. The column is CAPTION_W wide with the tile
@@ -435,8 +433,8 @@ func _offer(row: Control, key: String, is_dev: bool, cost: int, move: String, wh
 	_add_icon(b, key, is_dev, col, refused)
 	b.pressed.connect(func() -> void: view.intent.emit(move))
 	view.buttons[move] = b
-	var cost_col: Color = view.PENCIL_RED if refused else Palette.STICKER_BLUE_LOW
-	row.add_child(_col(b, short_name(full), Palette.display(), NAME_PX, Palette.INK, tr("%d cr") % cost, cost_col))
+	var cost_col: Color = view.PENCIL_RED if refused else BHqLook.cyan()
+	row.add_child(_col(b, short_name(full), Palette.display(), NAME_PX, CAPTION_INK, tr("%d cr") % cost, cost_col))
 
 
 ## A bought offer: a dashed empty cut-out with a ghost pictogram, the BOUGHT stamp over it, the name grey and where the item went.
@@ -461,7 +459,7 @@ func _bought(key: String, is_dev: bool) -> Control:
 	var ic: Control = BHqLook.icon(view.gs.RK, key, is_dev, Vector2(ICON_PX, ICON_PX) * u, Color(Palette.TEXT_LO, 0.6))
 	ic.position = (TILE * u - ic.size) * 0.5
 	tile.add_child(ic)
-	var stamp: Label = BRewardLook.text(tr("BOUGHT"), Palette.display(), _px(17), Palette.STICKER_BLUE_LOW)
+	var stamp: Label = BRewardLook.text(tr("BOUGHT"), Palette.display(), _px(17), BRewardLook.AMBER)
 	stamp.add_theme_color_override("font_outline_color", Color(BACKING, 0.9))
 	stamp.add_theme_constant_override("outline_size", 3)
 	stamp.size = stamp.get_minimum_size()
