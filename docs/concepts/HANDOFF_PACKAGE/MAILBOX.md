@@ -2192,3 +2192,13 @@ simply drops the walls between the room and the camera. The underground is shown
 strata bands with underground rooms as lit boxes, cut faces in poché with a thin bright edge, and stairs, shafts and
 tunnels as the physical links. The street has improved, but the interiors and the underground view are not good yet.
 Art: netrun E10 (section cut, in game) and concept E4 (judge target).
+
+### A-192 · 2026-11-18 · User: netrun section-cut follow-ups · LOG
+1. **Cut-off rooms are no longer drawn as nodes.** They read like ordinary building: normal walls with windows and
+   such, with no shutter, hatch or tag.
+2. **The underground is packed.** It is less restricted than above ground, so lay it out to leave no large blank areas
+   of ground. Pack the underground rooms and fill what remains with infrastructure (utility vaults, pipes, footings,
+   tunnels, metro), and crop the section to the depth that is in use.
+3. **Camera (left to art):** a slight oblique on a long lens, about 8-12° yaw along the street and 6-10° down, instead of
+   flat-on. Interiors then show a floor and one side wall, and cut faces show their thickness. Labels and the UI stay
+   screen-aligned.
