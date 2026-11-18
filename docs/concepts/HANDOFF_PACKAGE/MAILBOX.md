@@ -2090,3 +2090,17 @@ LOSE 8.4, all data reconciles; last step needs the cohesion control panel (PORT_
 2. **HUD crew stat** reads "CREW 3/4" on every screen, no "alive" suffix. The end sheet carries its own living-crew
    field ("3 CREW ALIVE").
 3. **END_STAMP_SOLACE** #167848 is approved; build logs it in DECISIONS with the port.
+
+### A-184 · 2026-11-17 · User picks NETRUN = E, the side-view cutaway street · LOG
+From the user directly (art session), after the archive scout and blind judge (alt_judge/netrun_old).
+1. **Pick:** the netrun route view becomes E, the side-view cutaway street (route_map_graph/side_view/v3_aaa/r3/AAA2r3.png):
+   every room is a lit, dressed room cut into a building, links are real catwalks / skybridges / lifts / ducts, and the
+   whole street reads as a street. The user: "It looks clean, like I am looking at a street still, I can visualize the
+   paths, we can see in the rooms."
+2. **This reverses** the 2026-10-30 ruling that the netrun must be the city's look zoomed in, and replaces the B4
+   floating-disc street look (in game r4, 6.0).
+3. **Blind judge on the old frame:** 6.5 as it stands, idea ceiling 8.5. To reach it: bigger rooms and icons at overview,
+   simpler ahead lines, a hover card, the standard HUD bar, target and walked route always visible; F (dollhouse
+   close-up) is its close camera.
+4. **Next:** art polishes E as a concept to 8.5, then a Godot feasibility plan (room kit for the six node kinds, link kit,
+   seeded layout from street_r2) before any port slice. Netrun e473ee46e (DetMath fix) still merges; its B4 look work stops.
