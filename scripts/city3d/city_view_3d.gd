@@ -330,6 +330,39 @@ func building_quiet() -> float:
 	return quiet_of(_building_mat)
 
 
+## A-196 raid noir side version: city_building.gdshader's noir_* on the buildings' shared material. `p` holds the
+## uniform values by name without the `noir_` prefix (k, value, sat, slate, slate_k, emit, win_keep, win_emit, warm,
+## warm_k, wall_col, wall_k, wall_r, wall_h); `keep` the kept buildings' world xz rects (x min, z min, x max, z max);
+## `segs` the route's world xz segments (a.x, a.z, b.x, b.z). k 0 (an empty `p`) = off. A view call, no rule reads it.
+func set_noir(p: Dictionary, keep: Array[Vector4], segs: Array[Vector4]) -> void:
+	if _building_mat == null:
+		return
+	apply_noir(_building_mat, p, keep, segs)
+
+
+## A-196: the noir uniforms on material `m` (see set_noir). Static, so it is testable on any material.
+static func apply_noir(m: ShaderMaterial, p: Dictionary, keep: Array[Vector4], segs: Array[Vector4]) -> void:
+	m.set_shader_parameter(&"noir_k", float(p.get("k", 0.0)))
+	for key: String in p:
+		if key != "k":
+			m.set_shader_parameter(StringName("noir_" + key), p[key])
+	var kb: Array[Vector4] = keep.slice(0, NOIR_KEEP)
+	var n_keep: int = kb.size()
+	kb.resize(NOIR_KEEP)
+	m.set_shader_parameter(&"noir_keep", kb)
+	m.set_shader_parameter(&"noir_keep_n", n_keep)
+	var sg: Array[Vector4] = segs.slice(0, NOIR_SEGS)
+	var n_seg: int = sg.size()
+	sg.resize(NOIR_SEGS)
+	m.set_shader_parameter(&"noir_seg", sg)
+	m.set_shader_parameter(&"noir_seg_n", n_seg)
+
+
+## A-196: city_building.gdshader's noir array sizes (kept boxes, route segments).
+const NOIR_KEEP := 16
+const NOIR_SEGS := 64
+
+
 ## Critic r5 raid: `quiet` on material `m` (1.0 when unset or none).
 static func quiet_of(m: ShaderMaterial) -> float:
 	var v: Variant = m.get_shader_parameter(&"quiet") if m != null else null

@@ -653,6 +653,116 @@ func plan_quiet(step: String) -> float:
 ## block's height (px).
 @export var salvage_px: int = 20
 @export var salvage_h: float = 44.0
+@export_group("Noir")
+## A-196 (user: "a side version of raid view that mimics the reference: darken the city, glow the paths, have that
+## light reflect a little off the darkened city, keep the node buildings where we can stash people undarkened"): the
+## raid view's noir look, behind this switch (false = the shipped look, untouched). View only: RaidNoirLayer draws the
+## route ribbons, their spill and the holo ring stacks; the 3D buildings and the picture grade take the numbers below.
+@export var noir_on: bool = false
+## City darkening (city_building.gdshader noir_*): every building off the kept boxes at this value and saturation,
+## mixed toward the slate ink by `noir_slate_k`; its emission down to `noir_emit`, except a sparse `noir_win_keep`
+## share of buildings that keep `noir_win_emit` of theirs, warmed toward `noir_warm` by `noir_warm_k`.
+@export var noir_value: float = 0.25
+@export var noir_sat: float = 0.3
+@export var noir_slate: Color = Palette.NIGHT_STREET
+@export var noir_slate_k: float = 0.25
+@export var noir_emit: float = 0.1
+@export var noir_win_keep: float = 0.15
+@export var noir_win_emit: float = 0.8
+@export var noir_warm: Color = Palette.CRT_AMBER
+@export var noir_warm_k: float = 0.6
+## The kept buildings: the route's stops (their site's footprint, BCampaignRaid's route banner) and, when
+## `noir_keep_stations`, every site with crew stationed (BCampaignState.stn_at), each footprint grown by this many lots.
+@export var noir_keep_stations: bool = true
+@export var noir_keep_grow_lots: float = 0.5
+## The picture's grade (the ground, trees, roads, props: what the building shader does not reach): value, saturation,
+## the cool wash share and the contrast off the kept spots (a spot of `noir_spot_r` px, falloff px, round each kept
+## stop); the corridor and route glow of the shipped grade off.
+@export var noir_grade_value: float = 0.68
+@export var noir_grade_sat: float = 0.45
+@export var noir_grade_wash_k: float = 0.3
+@export var noir_grade_contrast: float = 1.1
+@export var noir_spot_r: float = 40.0
+@export var noir_spot_soft: float = 40.0
+## Light fog (city_map_grade fog_*: its ink, strength at the top of the picture, the UV y it is full at and gone by)
+## and the vignette (strength at the corners, start as a share of the half diagonal).
+@export var noir_fog_ink: Color = Palette.NIGHT_BLOCK_LIT
+@export var noir_fog_k: float = 0.3
+@export var noir_fog_far: float = 0.0
+@export var noir_fog_near: float = 0.7
+@export var noir_vignette_k: float = 0.6
+@export var noir_vignette_r: float = 0.35
+## The route ribbons (RaidNoirLayer): strands across the street (their inks in order across, cyan dominant), the gap
+## between them and their core width (px), the corner fillet radius (px), a wide soft glow under every strand (width
+## px, alpha) and the core's alpha. Drawn additive.
+@export var noir_strand_inks: Array[Color] = [Palette.NET_CYAN, Palette.NET_CYAN, Palette.CELL_PINK, Palette.NET_CYAN, Palette.CELL_PINK]
+@export var noir_strand_gap_px: float = 5.0
+@export var noir_strand_px: float = 1.5
+@export var noir_corner_px: float = 26.0
+@export var noir_corner_steps: int = 6
+@export var noir_glow_px: float = 7.0
+@export var noir_glow_alpha: float = 0.1
+@export var noir_core_alpha: float = 0.75
+## The data traffic along the strands: dashes `noir_dash_px` long every `noir_dash_every_px`, `noir_dash_w_px` wide,
+## running at `noir_dash_speed` px/s (each strand phase shifted by `noir_dash_shift`), in the white-hot ink.
+@export var noir_dash_px: float = 9.0
+@export var noir_dash_every_px: float = 52.0
+@export var noir_dash_w_px: float = 1.6
+@export var noir_dash_speed: float = 70.0
+@export var noir_dash_shift: float = 0.37
+@export var noir_dash_ink: Color = Palette.TEXT_HI
+## The white-hot core's share of the leg's strength.
+@export var noir_dash_hot: float = 0.7
+## A leg's strength by its place on the route (the shipped route language: the walked part dim, the next leg full, the
+## later legs between, a leg past a hold faint; no new red), and the off-map ends' strength.
+@export var noir_leg_k: Dictionary = {"walked": 0.3, "next": 1.0, "later": 0.55, "off": 0.15}
+@export var noir_end_k: float = 0.4
+## The shipped dashed route is not drawn under the ribbons.
+@export var noir_hide_dashes: bool = true
+## Light spill: a wide blurred copy of every ribbon on the road (`noir_spill_layers` additive strokes up to
+## `noir_spill_px` wide, each at `noir_spill_alpha`), and the faint light on the walls by the route
+## (city_building.gdshader: its ink, strength, reach and height, in lots).
+@export var noir_spill_ink: Color = Palette.NET_CYAN
+@export var noir_spill_px: float = 46.0
+@export var noir_spill_layers: int = 4
+@export var noir_spill_alpha: float = 0.05
+@export var noir_wall_ink: Color = Palette.NET_CYAN
+@export var noir_wall_k: float = 1.4
+@export var noir_wall_r_lots: float = 2.0
+@export var noir_wall_h_lots: float = 1.2
+## The holo ring stack at each stop (on its ground ellipse): rings at these shares of the stop's ring, their width (px),
+## ink and alpha; a pink arc of `noir_arc_deg` on the outer ring turning at `noir_arc_dps`; `noir_ticks` tick marks
+## `noir_tick_px` long round the middle ring; a centre glyph (a diamond) `noir_glyph_px` across. `noir_ring_cur` = the
+## stop fought gets a stack too; `noir_rings_replace` = the later stops' wax rings are not laid under the stack.
+@export var noir_rings_on: bool = true
+@export var noir_ring_shares: Array[float] = [0.45, 0.72, 1.0]
+@export var noir_ring_px: float = 1.6
+@export var noir_ring_ink: Color = Palette.NET_CYAN
+@export var noir_ring_alpha: float = 0.85
+@export var noir_arc_ink: Color = Palette.CELL_PINK
+@export var noir_arc_deg: float = 70.0
+@export var noir_arc_dps: float = 18.0
+@export var noir_ticks: int = 24
+@export var noir_tick_px: float = 5.0
+@export var noir_glyph_px: float = 9.0
+@export var noir_ring_cur: bool = true
+## The stop fought's stack: thin holo rings just outside its own ring (shares of it), ticks on the middle one, no glyph.
+@export var noir_ring_cur_shares: Array[float] = [1.05, 1.09]
+## The off-map ends' glyphs (the corp's HQ, ours) sit in a stack this many px across (radius), squashed to the ground.
+@export var noir_end_ring_px: float = 30.0
+@export var noir_end_ring_squash: float = 0.55
+@export var noir_rings_replace: bool = true
+
+## A-196: a capture's or a dev's noir switch over the shipped `noir_on` (-1 = the look's, 0 off, 1 on); a view-side
+## static, so the loaded look is never written.
+static var noir_override: int = -1
+
+
+## A-196: the noir side version is on (the override, else `noir_on`).
+func noir() -> bool:
+	return noir_on if noir_override < 0 else noir_override == 1
+
+
 
 
 static var _shared: RaidLook = null

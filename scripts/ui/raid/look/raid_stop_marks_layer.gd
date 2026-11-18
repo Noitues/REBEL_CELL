@@ -76,6 +76,12 @@ var land: float = 1.0:
 		land = v
 		queue_redraw()
 var _tw: Tween = null
+## A-196: the noir side version is on (RaidLook.noir; the skin sets it): the route's dashes are left to RaidNoirLayer.
+var noir: bool = false
+## A-196: the off-map ends' paths as last drawn (layer px), for RaidNoirLayer's ribbons.
+var end_paths: Array[PackedVector2Array] = []
+## A-196: where the off-map ends' glyphs were last parked (layer px), for RaidNoirLayer's ring stacks.
+var end_glyphs: Array[Vector2] = []
 
 
 func _init() -> void:
@@ -127,17 +133,25 @@ func _draw() -> void:
 				draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(hq_ink, look.stop_glow_alpha))
 	for pv in previews:
 		_preview(pv)
-	for lg in legs:
-		_leg(lg["pts"], String(lg.get("style", RaidStopMarks.STYLE_OFF if bool(lg["off"]) else RaidStopMarks.STYLE_APPROACH)))
+	# A-196 (noir): RaidNoirLayer draws the route as ribbons; this layer keeps the stops, chips and glyphs
+	var dashes_on: bool = not (noir and look.noir_hide_dashes)
+	if dashes_on:
+		for lg in legs:
+			_leg(lg["pts"], String(lg.get("style", RaidStopMarks.STYLE_OFF if bool(lg["off"]) else RaidStopMarks.STYLE_APPROACH)))
 	var spots: Array[Dictionary] = end_spots(label_centres())
 	var hero: Dictionary = hero_ellipse()
+	end_paths = []
+	end_glyphs = []
 	for e in spots:
 		# the corp's path runs in from its HQ to the TARGET; ours runs out from END . HQ home
 		var a: Vector2 = e["to"] if String(e["kind"]) == "corp" else e["from"]
 		var b: Vector2 = e["from"] if String(e["kind"]) == "corp" else e["to"]
 		# RS1b pass 5: an end's path keeps outside the stop fought's ring too
-		_leg(clean_route(PackedVector2Array([a, b]), hero), RaidStopMarks.STYLE_APPROACH,
-			look.edge_corp_path_alpha if compact_plan() and String(e["kind"]) == "corp" else 1.0)
+		var ep: PackedVector2Array = clean_route(PackedVector2Array([a, b]), hero)
+		end_paths.append(ep)
+		end_glyphs.append(e["to"])
+		if dashes_on:
+			_leg(ep, RaidStopMarks.STYLE_APPROACH, look.edge_corp_path_alpha if compact_plan() and String(e["kind"]) == "corp" else 1.0)
 	_ring_halos()
 	for s in stops:
 		if bool(s["on"]):

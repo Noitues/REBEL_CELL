@@ -19,6 +19,7 @@ extends Node
 ##           the compact graph with the off-map HQ ends parked at the window's edge.
 ##   python tools/run_windowed.py --log <log> --timeout 2400 -- --resolution 1920x1080 --fixed-fps 30 \
 ##       res://tools/b_capture/critic_world_capture.tscn -- --out=<dir> --group=<city|netrun|raid>
+## `--noir=1` / `--noir=0` (A-196): the raid noir side version on / off over RaidLook noir_on.
 
 const Driver := preload("res://tests/helpers/b_flow_driver.gd")
 const Golden := preload("res://tests/unit/test_campaign_golden.gd")
@@ -64,6 +65,9 @@ func _ready() -> void:
 			_group = a.trim_prefix("--group=")
 		elif a.begins_with("--seed="):
 			_seed = int(a.trim_prefix("--seed="))
+		elif a.begins_with("--noir="):
+			# A-196: the raid noir side version on (1) or off (0) over the look's own switch
+			RaidLook.noir_override = int(a.trim_prefix("--noir="))
 	DirAccess.make_dir_recursive_absolute(_out)
 	Settings.resolution = _size
 	Settings.apply_display()
