@@ -43,6 +43,11 @@ var look_on: bool = false
 var look: RaidLook = RaidLook.shared()
 ## RS1b pass 7 (Call Down from RaidLookSkin): false = the corp routes' entry badges are drawn by the stop layer.
 var entry_badges_on: bool = true
+## A-196 raid noir stage: the board lies on the noir stage (BRaidView.noir_stage_on): no faint grid, no corp pencil
+## routes or darkening; the placement cells are thin holo cells (RaidNoirStageLook cell_*) that brighten on hover and
+## fill when selected or taken. Picking is unchanged (the same polys).
+var noir: bool = false
+var noir_look: RaidNoirStageLook = RaidNoirStageLook.shared()
 var _mouse: Vector2 = Vector2.INF
 var _pencil: PencilSet = null
 
@@ -104,10 +109,10 @@ func _draw() -> void:
 	var px: float = _cell_px()
 	var fs: int = UiTheme.font_px(UiTheme.CAPTION)
 	# RS1b pass 10 (judge raid_ig13: "darken the city under the stop ring so the cells pop")
-	if look_on and model.planning() and frame.is_empty() and look.ring_darken_alpha > 0.0 and not hq_stop():
+	if look_on and model.planning() and frame.is_empty() and look.ring_darken_alpha > 0.0 and not hq_stop() and not noir:
 		_darken_under_board()
 	# Faint cell grid, the street cells a little stronger.
-	for cl in g.cells:
+	for cl in (g.cells if not noir else []):
 		var poly: PackedVector2Array = polys[cl.id]
 		if cl.road:
 			draw_colored_polygon(poly, Color(BRaidLook.GRID, 0.10))
@@ -115,7 +120,7 @@ func _draw() -> void:
 		ring.append(poly[0])
 		draw_polyline(ring, Color(BRaidLook.GRID, 0.16 if cl.road else 0.07), 1.0)
 	# Corp routes (red pencil), entry badge with the route letter.
-	for p in g.paths:
+	for p in (g.paths if not noir else []):
 		var pts := PackedVector2Array()
 		for c in p.cells:
 			pts.append(centers[c])
@@ -163,6 +168,9 @@ func core_count_shown_elsewhere() -> bool:
 
 func _draw_slots(px: float) -> void:
 	if not model.planning() or not frame.is_empty():
+		return
+	if noir:
+		_draw_noir_cells()
 		return
 	var lit: Dictionary = {}
 	if held != "":
@@ -214,6 +222,54 @@ func _draw_slots(px: float) -> void:
 		_brackets(int(c), Color(BRaidLook.GRID, 0.95 if on else 0.45), 2.0 if on else 1.0)
 		if on and model.piece_at(int(c)) != "" and model.piece_at(int(c)) != held and not model.replaces_support(held, int(c)):
 			draw_circle(centers[c] + Vector2(px * 0.4, -px * 0.4), px * 0.1, BRaidLook.BAD)
+
+
+## A-196 raid noir stage: every post's slots (and the held piece's legal cells) as thin holo cells on the stage: an
+## inset outline with a soft glow and corner pips; hovered = a white fill and a thicker line; selected (the held
+## piece's own cell) or taken = filled in the taken ink; while a piece is held, the cells it may not take are dim.
+func _draw_noir_cells() -> void:
+	var nl: RaidNoirStageLook = noir_look
+	var lit: Dictionary = {}
+	if held != "":
+		for c in model.slots(held):
+			lit[c] = true
+	var seen: Dictionary = {}
+	for pc in model.pieces():
+		if String(pc["kind"]) != BRaidPlaceModel.WEAPON:
+			continue
+		for c in model.slots(String(pc["id"])):
+			seen[c] = true
+	for c in lit:
+		seen[c] = true
+	var held_at: int = int(model.piece(held).get("at", -1)) if held != "" else -1
+	var ids: Array = seen.keys()
+	ids.sort()
+	for c in ids:
+		var ci: int = int(c)
+		if ci < 0 or ci >= polys.size():
+			continue
+		var a: float = 1.0 if held == "" or lit.has(ci) else nl.cell_dim_alpha
+		var state: String = cell_state(ci)
+		var poly := PackedVector2Array()
+		for q in polys[ci]:
+			poly.append(centers[ci] + (q - centers[ci]) * nl.cell_inset_k)
+		var ring: PackedVector2Array = poly.duplicate()
+		ring.append(poly[0])
+		var ink: Color = nl.cell_ink
+		var line: float = nl.cell_line_px
+		var fill: float = nl.cell_fill_alpha
+		if state == CELL_TAKEN or ci == held_at:
+			ink = nl.cell_taken_ink
+			fill = nl.cell_taken_alpha
+		elif state == CELL_HOVER and lit.has(ci) or (state == CELL_HOVER and held == ""):
+			ink = nl.cell_hover_ink
+			fill = nl.cell_hover_alpha
+			line = nl.cell_hover_line_px
+		draw_colored_polygon(poly, Color(ink, fill * a))
+		draw_polyline(ring, Color(ink, nl.cell_glow_alpha * a), line + nl.cell_glow_px, true)
+		draw_polyline(ring, Color(ink, nl.cell_line_alpha * a), line, true)
+		for q2 in poly:
+			draw_circle(q2, nl.cell_pip_px, Color(ink, a))
 
 
 ## Critic r3 (B5's diamonds): slot `c` (not lit) as a filled diamond: the cell's iso diamond grown round its centre to

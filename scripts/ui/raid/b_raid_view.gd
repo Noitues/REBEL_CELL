@@ -153,6 +153,10 @@ var _report_bg: Control = null
 var skin: RaidLookSkin = null
 ## SC2: the raid moments over the view (stop banner, stickers, HQ tape, round bar; BRaidMoments), rebuilt with it.
 var moments: BRaidMoments = null
+## A-196 raid noir stage (integration, behind RaidLook.noir): the dedicated 3D stage built from the real raid and city
+## map, and its picture under the board (null when the switch is off or nothing renders).
+var noir_stage: RaidNoirStage = null
+var _noir_tex: TextureRect = null
 
 
 ## The raid look (made on first use).
@@ -162,9 +166,17 @@ func look_skin() -> RaidLookSkin:
 	return skin
 
 
-## Critic r2 raid (B5 / B3): the raid city's picture (the skin grades it; null headless or before the city is made).
+## Critic r2 raid (B5 / B3): the raid city's picture (the skin grades it; null headless or before the city is made,
+## and on the noir stage, which grades itself).
 func city_picture() -> TextureRect:
+	if noir_stage_on():
+		return null
 	return _tex if _tex != null and is_instance_valid(_tex) else null
+
+
+## A-196: true when the raid shows on the noir stage (RaidLook.noir and a renderer).
+func noir_stage_on() -> bool:
+	return noir_stage != null and is_instance_valid(noir_stage)
 
 
 ## B-108 seam (art lane B; morning item 12.2's default: the city provides the stop positions, the view draws them):
@@ -174,6 +186,9 @@ func city_stops() -> CityStopSeam:
 	if _seated == null or board == null or not is_instance_valid(board):
 		return null
 	var r := Rect2(board.position, board.size)
+	# A-196: the noir stage is drawn from the seated camera itself, on flat ground
+	if noir_stage_on():
+		return CityStopSeam.make(CityView3D.CONFIG, _seated, Callable(), r)
 	if _city != null and is_instance_valid(_city) and _city.iso != null:
 		return _city.stop_seam(r)
 	return CityStopSeam.make(CityView3D.CONFIG, _seated, Callable(), r)
@@ -212,6 +227,18 @@ func _ready() -> void:
 		add_child(_tex)
 		move_child(_tex, 0)
 		_city.model_ready.connect(_on_model_ready)
+		if RaidLook.shared().noir():
+			noir_stage = RaidNoirStage.new()
+			add_child(noir_stage)
+			_noir_tex = TextureRect.new()
+			_noir_tex.name = "RaidNoirPicture"
+			_noir_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_noir_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			_noir_tex.stretch_mode = TextureRect.STRETCH_SCALE
+			_noir_tex.texture = noir_stage.get_texture()
+			add_child(_noir_tex)
+			move_child(_noir_tex, 1)
+			_tex.visible = false
 	resized.connect(_place)
 
 
@@ -345,7 +372,7 @@ func _frames() -> Array:
 
 
 func _keep(n: Node) -> bool:
-	return n == _city or n == _tex or look_skin().keeps(n)
+	return n == _city or n == _tex or (n != null and (n == noir_stage or n == _noir_tex)) or look_skin().keeps(n)
 
 
 func _rebuild() -> void:
@@ -368,6 +395,7 @@ func _rebuild() -> void:
 	board.held = held
 	board.dim = sp == STEP_AFTER
 	board.cell_pressed.connect(click_cell)
+	board.noir = noir_stage_on()
 	add_child(board)
 	# RC1b: the briefing shows the raid's whole route on the real city (art seam `RaidRouteLine`).
 	_route_line = Control.new()
@@ -768,6 +796,9 @@ func _place() -> void:
 	var cfg: CityConfig = CityView3D.CONFIG
 	var g: RaidGrid = board.rs.grid
 	var at: Vector2 = target_lot()
+	if noir_stage_on():
+		_place_noir(r)
+		return
 	var route: PackedVector2Array = route_lots()
 	var free: Rect2 = _free_rect()
 	# critic r1 (raid 5): the whole stop route framed, inside SC4c's free window
@@ -781,11 +812,6 @@ func _place() -> void:
 		# RS1b pass 6 (judge raid_ig9, B5's scale): a compact raid's plan closes in on the target board
 		if lk.plan_target_fill > 0.0 and not look_skin().compact_route().is_empty():
 			fill_target(cfg, site_world(cfg, g, at), free.size, cam, lk.plan_target_fill, lk.plan_frame_min_ortho)
-	# A-196 (noir side version, the reference's street scale): every step frames the stop fought's neighbourhood close:
-	# centred on its site and zoomed in until the site fills RaidLook noir_target_fill of the window (never below
-	# noir_min_ortho BU across), so the board stays whole while the blocks round it read at street scale
-	if lk.noir() and lk.noir_target_fill > 0.0:
-		fill_target(cfg, site_world(cfg, g, at), free.size, cam, lk.noir_target_fill, lk.noir_min_ortho)
 	# SC4c: framed in the free window, drawn on the full picture: the same px per world unit, the framed grid kept in the window
 	cam.ortho *= r.size.x / free.size.x
 	cam.viewport = r.size
@@ -824,6 +850,38 @@ func _place() -> void:
 		# critic r1 (raid 4): the city steps back under the raid's marks (the tide raid's grade, TideLookData raid_grade_*)
 		if _city.raid_grade_target() != (1.0 if RaidLook.shared().city_grade_under_marks else 0.0):
 			_city.set_raid_grade(RaidLook.shared().city_grade_under_marks, TideLookData.shipped(), true)
+	board.queue_redraw()
+	look_skin().mark_dirty()
+
+
+## A-196 raid noir stage: the stage camera (RaidNoirSeat.camera: N5's pose on the stop fought's board, perspective)
+## seated for the picture `r`, the board's cells projected through it (so picking is the board's own, unchanged), and
+## the stage built from the real raid once per route state (RaidNoirSpec over the campaign's city map). The live
+## city stays made (its model, `city_built`) but is covered, so it does not render.
+func _place_noir(r: Rect2) -> void:
+	var cfg: CityConfig = CityView3D.CONFIG
+	var g: RaidGrid = board.rs.grid
+	var at: Vector2 = target_lot()
+	var lk: RaidNoirStageLook = RaidNoirStageLook.shared()
+	var rt: Dictionary = RaidNoirSeat.route(self)
+	var cam: CityIsoCamera = RaidNoirSeat.camera(cfg, lk, at, rt["in_dir"], r.size)
+	_seated = cam
+	route_px = PackedVector2Array()
+	if _route_line != null and is_instance_valid(_route_line):
+		_route_line.queue_redraw()
+	board.centers = BRaidStage.centers(cfg, g, cam, at)
+	board.polys = BRaidStage.polys(cfg, g, cam, at)
+	quiet_now = RaidLook.shared().plan_quiet(step())
+	if _city != null:
+		_city.covered = true
+		_tex.visible = false
+	_noir_tex.position = r.position
+	_noir_tex.size = r.size
+	noir_stage.set_camera(cam, Vector2i(r.size.round()))
+	var b: Dictionary = gs.raid.route_banner() if gs.raid != null else {}
+	var key: String = "%s|%s|%s|%s|%s|%s" % [str(b.get("stops")), str(b.get("stop")), str(b.get("fell")), step(), str(at), str(gs.c.rctx.get("seed"))]
+	if gs.city != null and not noir_stage.has_key(key):
+		noir_stage.build(RaidNoirSpec.make(gs.city, cfg, lk, at, rt["legs"], rt["nodes"]), key)
 	board.queue_redraw()
 	look_skin().mark_dirty()
 

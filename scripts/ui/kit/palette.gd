@@ -291,6 +291,24 @@ const HOLO_SCRIM := Color(0.00784314, 0.0117647, 0.0392157, 0.88)
 ## Toon ink lines (3D city and props).
 const TOON_INK := Color("#0C0A16")
 
+## A-196 raid noir stage (the N5 concept's port recipe): the street light strands (warm core, blue mid, blue halo),
+## the raid legs' braids (TARGET gold, THEN pink, END HQ purple), the node crowns' cyan, the dark city's walls,
+## asphalt, sky / fog, the lit windows' warm range, the node walls and the cool rim.
+const NOIR_STRAND_CORE := Color("#FFF0DE")
+const NOIR_STRAND_MID := Color("#6FA4FF")
+const NOIR_STRAND_HALO := Color("#477BFF")
+const NOIR_LEG_TARGET := Color("#FFD98A")
+const NOIR_LEG_THEN := Color("#FF93D3")
+const NOIR_LEG_END := Color("#C78FFF")
+const NOIR_NODE_CYAN := Color("#5CE1FF")
+const NOIR_WALL := Color(0.018, 0.02, 0.026)
+const NOIR_NODE_WALL := Color(0.2, 0.18, 0.16)
+const NOIR_ASPHALT := Color(0.028, 0.030, 0.036)
+const NOIR_SKY := Color(0.008, 0.012, 0.022)
+const NOIR_WIN_WARM_LO := Color(1.0, 0.74, 0.45)
+const NOIR_WIN_WARM_HI := Color(1.0, 0.86, 0.66)
+const NOIR_RIM_COOL := Color(0.55, 0.7, 1.0)
+
 ## §2.9 sticker / display face: Anton (stickers, titles, stamps, bare live numbers).
 const FONT_DISPLAY :="res://assets/fonts/Anton-Regular.ttf"
 ## §2.9 terminal face: Share Tech Mono (the Cell's systems).

@@ -219,7 +219,8 @@ func _dress_stops() -> void:
 	# A-196: the noir side version's ribbons lie on the city's picture, under the board and every mark
 	stop_layer.noir = look.noir()
 	noir_layer = null
-	if look.noir():
+	# A-196 integration: the noir stage draws the legs and rings in 3D; the 2D ribbon layer is for the live city only
+	if look.noir() and not view.noir_stage_on():
 		noir_layer = RaidNoirLayer.new()
 		view.add_child(noir_layer)
 		var pic: TextureRect = view.city_picture()

@@ -1,0 +1,433 @@
+class_name RaidNoirStage
+extends SubViewport
+## A-196 raid noir stage (integration): the dedicated 3D stage the raid view shows behind RaidLook.noir (the netrun
+## lane's pattern: a purpose-built scene, not a recolor of the live city). Built from a RaidNoirSpec (the campaign's
+## real city map round the plan's focus, the real route legs and stop buildings): dark extruded massing with a sparse
+## window shader, the street network as soft blue light strands, the raid legs as brighter braids in their ink, ring
+## sigils on the junctions, the node buildings lit with their own lights, a wet asphalt ground with SSR and a faked
+## streak reflection, fog and glow. Its camera is the view's seated CityIsoCamera (perspective), so every 2D mark the
+## view projects through that camera (the board's cells, the stop marks) sits on this picture. View only: it reads
+## the spec and the camera it is handed (Call Down) and owns no game state.
+
+const STRAND_SHADER := preload("res://shaders/raid_noir/noir_strand.gdshader")
+const TOWER_SHADER := preload("res://shaders/raid_noir/noir_tower.gdshader")
+const GROUND_SHADER := preload("res://shaders/raid_noir/noir_ground.gdshader")
+const SIGIL_SHADER := preload("res://shaders/raid_noir/noir_sigil.gdshader")
+const STREAK_SHADER := preload("res://shaders/raid_noir/noir_streak.gdshader")
+## Route segments the street shader dims next to (its uniform array size).
+const SEGS_MAX := 64
+## The ground plane's size (BU) round the focus.
+const GROUND_BU := 4000.0
+
+var look: RaidNoirStageLook = RaidNoirStageLook.shared()
+var camera: Camera3D = null
+var env: Environment = null
+var _root: Node3D = null
+var _key: String = ""
+var _street_mat: ShaderMaterial = null
+
+
+func _init() -> void:
+	name = "RaidNoirStage"
+	own_world_3d = true
+	transparent_bg = false
+	msaa_3d = Viewport.MSAA_4X
+	render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	camera = Camera3D.new()
+	camera.name = "NoirCamera"
+	camera.keep_aspect = Camera3D.KEEP_WIDTH
+	camera.current = true
+	add_child(camera)
+	var we := WorldEnvironment.new()
+	env = Environment.new()
+	we.environment = env
+	add_child(we)
+	_root = Node3D.new()
+	_root.name = "NoirCity"
+	add_child(_root)
+	_apply_env()
+
+
+## True once a spec is built.
+func built() -> bool:
+	return _key != ""
+
+
+## True when the stage shows the spec built for `key` already.
+func has_key(key: String) -> bool:
+	return key == _key
+
+
+## Builds the stage from spec `spec` (RaidNoirSpec.make) once per `key` (a new key rebuilds it).
+func build(spec: Dictionary, key: String) -> void:
+	if key == _key:
+		return
+	_key = key
+	for ch in _root.get_children():
+		ch.queue_free()
+	var lk: RaidNoirStageLook = look
+	_root.add_child(_ground(spec))
+	_root.add_child(_towers(spec["towers"]))
+	_root.add_child(_streets(spec))
+	for lg: Dictionary in spec["legs"]:
+		_root.add_child(_leg(lg))
+	_root.add_child(_sigils(spec["junctions"]))
+	for tw: Dictionary in spec["towers"]:
+		if bool(tw["node"]):
+			_node_lights(tw)
+	for lg2: Dictionary in spec["legs"]:
+		_leg_lights(lg2)
+	if lk.streak_on:
+		_root.add_child(_streak())
+
+
+## Seats the stage camera on `cam` (the view's seated camera, perspective) for a picture `size` px.
+func set_camera(cam: CityIsoCamera, px: Vector2i) -> void:
+	if px.x > 0 and px.y > 0 and size != px:
+		size = px
+	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+	camera.fov = cam.fov_deg
+	camera.near = look.bu(look.near_m)
+	camera.far = look.bu(look.far_m)
+	camera.global_transform = cam.transform()
+
+
+func _apply_env() -> void:
+	var lk: RaidNoirStageLook = look
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Palette.NOIR_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Palette.NOIR_STRAND_HALO.darkened(0.8)
+	env.ambient_light_energy = 0.35
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = lk.exposure
+	env.glow_enabled = true
+	env.glow_hdr_threshold = lk.glow_threshold
+	env.glow_intensity = lk.glow_intensity
+	env.glow_bloom = lk.glow_bloom
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	for i in mini(7, lk.glow_levels.size()):
+		env.set_glow_level(i, lk.glow_levels[i])
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_light_color = Palette.NOIR_SKY.lightened(0.05)
+	env.fog_density = lk.fog_density_m * lk.m_per_bu * lk.fog_cap
+	env.fog_sky_affect = 0.0
+	env.fog_height = lk.bu(lk.height_fog_m)
+	env.fog_height_density = lk.height_fog_k
+	env.ssr_enabled = lk.ssr_on
+	env.ssr_max_steps = lk.ssr_steps
+	env.ssr_fade_in = 0.05
+	env.ssr_fade_out = 1.5
+	env.ssr_depth_tolerance = 0.4
+
+
+func _ground(spec: Dictionary) -> MeshInstance3D:
+	var lk: RaidNoirStageLook = look
+	var mi := MeshInstance3D.new()
+	mi.name = "WetGround"
+	var pm := PlaneMesh.new()
+	pm.size = Vector2.ONE * GROUND_BU
+	mi.mesh = pm
+	var f: Vector2 = spec["focus"]
+	mi.position = Vector3(f.x, 0.0, f.y)
+	var m := ShaderMaterial.new()
+	m.shader = GROUND_SHADER
+	m.set_shader_parameter(&"asphalt", Palette.NOIR_ASPHALT)
+	m.set_shader_parameter(&"puddle_scale", lk.puddle_scale * lk.m_per_bu)
+	m.set_shader_parameter(&"puddle_share", lk.puddle_share)
+	m.set_shader_parameter(&"puddle_rough", lk.puddle_rough)
+	m.set_shader_parameter(&"wet_rough", lk.wet_rough)
+	m.set_shader_parameter(&"spec", lk.ground_specular)
+	mi.material_override = m
+	return mi
+
+
+func _towers(towers: Array) -> MeshInstance3D:
+	var lk: RaidNoirStageLook = look
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for tw: Dictionary in towers:
+		var node: bool = bool(tw["node"])
+		var r: Rect2 = tw["rect"]
+		var h: float = float(tw["h"])
+		var ink: Color = tw["ink"]
+		var hid: float = fposmod(float(hash(String(tw["id"]))) / 9973.0, 1.0)
+		if node:
+			# a podium, then the tower inset to node_tower_k
+			var ph: float = minf(lk.bu(lk.node_podium_m), h * 0.4)
+			_box(st, r, 0.0, ph, h, Color(ink, hid), 2.0)
+			var inset: Vector2 = r.size * (1.0 - lk.node_tower_k) * 0.5
+			_box(st, Rect2(r.position + inset, r.size - inset * 2.0), ph, h, h, Color(ink, hid), 2.0)
+		else:
+			_box(st, r, 0.0, h, h, Color(ink, hid), 0.0)
+	var mi := MeshInstance3D.new()
+	mi.name = "Towers"
+	mi.mesh = st.commit()
+	var m := ShaderMaterial.new()
+	m.shader = TOWER_SHADER
+	m.set_shader_parameter(&"wall_dark", Palette.NOIR_WALL)
+	m.set_shader_parameter(&"wall_node", Palette.NOIR_NODE_WALL)
+	m.set_shader_parameter(&"win_lo", Palette.NOIR_WIN_WARM_LO)
+	m.set_shader_parameter(&"win_hi", Palette.NOIR_WIN_WARM_HI)
+	m.set_shader_parameter(&"win_w", lk.bu(lk.win_w_m))
+	m.set_shader_parameter(&"win_h", lk.bu(lk.win_h_m))
+	m.set_shader_parameter(&"lit_dark", lk.lit_dark)
+	m.set_shader_parameter(&"lit_node", lk.lit_node)
+	m.set_shader_parameter(&"win_emit", lk.win_emit)
+	m.set_shader_parameter(&"win_emit_dark", lk.win_emit_dark)
+	m.set_shader_parameter(&"slab_every", float(lk.slab_every))
+	m.set_shader_parameter(&"slab_k", lk.slab_k)
+	m.set_shader_parameter(&"lobby_h", lk.bu(lk.node_lobby_m))
+	m.set_shader_parameter(&"lobby_emit", lk.node_lobby_emit)
+	m.set_shader_parameter(&"crown_h", lk.bu(lk.node_crown_m))
+	m.set_shader_parameter(&"crown_emit", lk.node_crown_emit)
+	m.set_shader_parameter(&"strip_emit", lk.node_strip_emit)
+	mi.material_override = m
+	return mi
+
+
+## A box over world rect `r` from `y0` to `y1` (walls and a roof); UV = (along the face, height from the ground),
+## UV2 = (kind x 1000 + face width, building height `bh`), COLOR = `c`.
+static func _box(st: SurfaceTool, r: Rect2, y0: float, y1: float, bh: float, c: Color, kind: float) -> void:
+	var p := [Vector2(r.position.x, r.position.y), Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y), Vector2(r.position.x, r.end.y)]
+	for i in 4:
+		var a: Vector2 = p[i]
+		var b: Vector2 = p[(i + 1) % 4]
+		var w: float = a.distance_to(b)
+		var k2: float = kind * 1000.0 + minf(w, 999.0)
+		var quad := [Vector3(a.x, y0, a.y), Vector3(b.x, y0, b.y), Vector3(b.x, y1, b.y), Vector3(a.x, y1, a.y)]
+		var uvs := [Vector2(0.0, y0), Vector2(w, y0), Vector2(w, y1), Vector2(0.0, y1)]
+		var mid: Vector2 = (a + b) * 0.5 - r.get_center()
+		var nrm := Vector3(mid.x, 0.0, mid.y).normalized()
+		for idx in [0, 2, 1, 0, 3, 2]:
+			st.set_normal(nrm)
+			st.set_color(c)
+			st.set_uv(uvs[idx])
+			st.set_uv2(Vector2(k2, bh))
+			st.add_vertex(quad[idx])
+	var top := [Vector3(p[0].x, y1, p[0].y), Vector3(p[1].x, y1, p[1].y), Vector3(p[2].x, y1, p[2].y), Vector3(p[3].x, y1, p[3].y)]
+	for idx2 in [0, 1, 2, 0, 2, 3]:
+		st.set_normal(Vector3.UP)
+		st.set_color(c)
+		st.set_uv(Vector2(top[idx2].x, top[idx2].z))
+		st.set_uv2(Vector2((kind + 1.0) * 1000.0, bh))
+		st.add_vertex(top[idx2])
+
+
+## A ribbon `hw` BU half wide along world XZ polyline `pts` at height `y`: UV.x = the length along (BU), UV.y = across
+## (BU), COLOR = `c`. Corners are mitred (the miter capped at twice the half width).
+static func ribbon(st: SurfaceTool, pts: PackedVector2Array, hw: float, y: float, c: Color) -> void:
+	if pts.size() < 2:
+		return
+	var along: float = 0.0
+	var prev_l := Vector3.ZERO
+	var prev_r := Vector3.ZERO
+	var prev_a: float = 0.0
+	for i in pts.size():
+		var d_in: Vector2 = (pts[i] - pts[i - 1]).normalized() if i > 0 else (pts[1] - pts[0]).normalized()
+		var d_out: Vector2 = (pts[i + 1] - pts[i]).normalized() if i < pts.size() - 1 else d_in
+		var tdir: Vector2 = (d_in + d_out).normalized()
+		if tdir.length() < 0.001:
+			tdir = d_out
+		var n := Vector2(-tdir.y, tdir.x)
+		var miter: float = clampf(1.0 / maxf(n.dot(Vector2(-d_out.y, d_out.x)), 0.5), 1.0, 2.0)
+		if i > 0:
+			along += pts[i].distance_to(pts[i - 1])
+		var l := Vector3(pts[i].x + n.x * hw * miter, y, pts[i].y + n.y * hw * miter)
+		var r := Vector3(pts[i].x - n.x * hw * miter, y, pts[i].y - n.y * hw * miter)
+		if i > 0:
+			for v in [[prev_l, Vector2(prev_a, hw)], [prev_r, Vector2(prev_a, -hw)], [r, Vector2(along, -hw)],
+					[prev_l, Vector2(prev_a, hw)], [r, Vector2(along, -hw)], [l, Vector2(along, hw)]]:
+				st.set_color(c)
+				st.set_uv(v[1])
+				st.set_normal(Vector3.UP)
+				st.add_vertex(v[0])
+		prev_l = l
+		prev_r = r
+		prev_a = along
+
+
+func _streets(spec: Dictionary) -> MeshInstance3D:
+	var lk: RaidNoirStageLook = look
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var max_off: float = 0.0
+	for o in lk.strand_offsets_m:
+		max_off = maxf(max_off, absf(o))
+	var hw: float = lk.bu((max_off + lk.weave_amp_m.y + lk.halo_w_m * lk.width_k.y) * lk.street_k)
+	var chains: Array = spec["chains"]
+	for i in chains.size():
+		var h: float = fposmod(float(i) * 0.618034, 1.0)
+		ribbon(st, chains[i], hw, lk.bu(lk.strand_lift_m), Color(0.0, 0.0, 0.0, h))
+	var mi := MeshInstance3D.new()
+	mi.name = "StreetStrands"
+	mi.mesh = st.commit()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new()
+	m.shader = STRAND_SHADER
+	var sk: float = lk.street_k
+	var offs: Vector3 = Vector3.ZERO
+	for k in mini(3, lk.strand_offsets_m.size()):
+		offs[k] = lk.bu(lk.strand_offsets_m[k] * sk)
+	m.set_shader_parameter(&"leg_mode", false)
+	m.set_shader_parameter(&"offsets", offs)
+	m.set_shader_parameter(&"amp", Vector2(lk.bu(lk.weave_amp_m.x * sk), lk.bu(lk.weave_amp_m.y * sk)))
+	m.set_shader_parameter(&"wave", Vector2(lk.bu(lk.weave_len_m.x), lk.bu(lk.weave_len_m.y)))
+	m.set_shader_parameter(&"wk", lk.width_k)
+	m.set_shader_parameter(&"core_w", lk.bu(lk.core_w_m * sk))
+	m.set_shader_parameter(&"mid_w", lk.bu(lk.mid_w_m * sk))
+	m.set_shader_parameter(&"halo_w", lk.bu(lk.halo_w_m * sk))
+	m.set_shader_parameter(&"core_col", Palette.NOIR_STRAND_CORE)
+	m.set_shader_parameter(&"mid_col", Palette.NOIR_STRAND_MID)
+	m.set_shader_parameter(&"halo_col", Palette.NOIR_STRAND_HALO)
+	m.set_shader_parameter(&"core_emit", lk.core_emit)
+	m.set_shader_parameter(&"mid_emit", lk.mid_emit)
+	m.set_shader_parameter(&"halo_emit", lk.halo_emit)
+	m.set_shader_parameter(&"focus", spec["focus"])
+	m.set_shader_parameter(&"fade_near", lk.bu(lk.fade_near_m))
+	m.set_shader_parameter(&"fade_far", lk.bu(lk.fade_far_m))
+	m.set_shader_parameter(&"fade_floor", lk.fade_floor)
+	m.set_shader_parameter(&"route_dim", lk.bu(lk.route_dim_m))
+	m.set_shader_parameter(&"route_dim_k", lk.route_dim_k)
+	m.set_shader_parameter(&"min_px", lk.min_px)
+	var segs: Array = spec["segs"]
+	var sg := PackedVector4Array()
+	sg.resize(SEGS_MAX)
+	var step: int = maxi(1, ceili(float(segs.size()) / float(SEGS_MAX)))
+	var n: int = 0
+	for i2 in range(0, segs.size(), step):
+		if n >= SEGS_MAX:
+			break
+		var a: Vector4 = segs[i2]
+		var b: Vector4 = segs[mini(i2 + step - 1, segs.size() - 1)]
+		sg[n] = Vector4(a.x, a.y, b.z, b.w)
+		n += 1
+	m.set_shader_parameter(&"segs", sg)
+	m.set_shader_parameter(&"seg_n", n)
+	mi.material_override = m
+	_street_mat = m
+	return mi
+
+
+func _leg(lg: Dictionary) -> MeshInstance3D:
+	var lk: RaidNoirStageLook = look
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var target: bool = String(lg["kind"]) == "target"
+	var amp: float = lk.bu(lk.leg_amp_target_m if target else lk.leg_amp_m) * lk.street_k
+	var hw: float = maxf(amp + lk.bu(lk.leg_w_m), lk.bu(lk.leg_halo_w_m.y * 0.5 * 1.6))
+	var ink: Color = lg["ink"]
+	ribbon(st, lg["pts"], hw, lk.bu(lk.leg_lift_m), Color(ink, float(lg["k"])))
+	var mi := MeshInstance3D.new()
+	mi.name = "Leg_%s" % String(lg["kind"])
+	mi.mesh = st.commit()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new()
+	m.shader = STRAND_SHADER
+	m.set_shader_parameter(&"leg_mode", true)
+	m.set_shader_parameter(&"leg_w", lk.bu(lk.leg_w_m))
+	m.set_shader_parameter(&"leg_amp", amp)
+	m.set_shader_parameter(&"leg_len", lk.bu(lk.leg_len_m))
+	m.set_shader_parameter(&"leg_emit", lk.leg_emit)
+	m.set_shader_parameter(&"leg_core_w", lk.bu(lk.leg_core_w_m))
+	m.set_shader_parameter(&"leg_core_emit", lk.leg_core_emit)
+	m.set_shader_parameter(&"leg_halo_w", Vector2(lk.bu(lk.leg_halo_w_m.x), lk.bu(lk.leg_halo_w_m.y)))
+	m.set_shader_parameter(&"leg_halo_emit", lk.leg_halo_emit)
+	m.set_shader_parameter(&"flow_speed", lk.bu(lk.leg_flow_mps))
+	m.set_shader_parameter(&"min_px", lk.min_px)
+	mi.material_override = m
+	return mi
+
+
+func _sigils(juncs: Array) -> MeshInstance3D:
+	var lk: RaidNoirStageLook = look
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var r: float = lk.bu(lk.sigil_r_m)
+	var y: float = lk.bu(lk.strand_lift_m) * 0.5
+	for j: Dictionary in juncs:
+		var p: Vector2 = j["p"]
+		var on: bool = bool(j["route"])
+		var c := Color(j["ink"], lk.sigil_route_emit if on else lk.sigil_emit)
+		var q := [Vector3(p.x - r, y, p.y - r), Vector3(p.x + r, y, p.y - r), Vector3(p.x + r, y, p.y + r), Vector3(p.x - r, y, p.y + r)]
+		var uv := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+		for idx in [0, 1, 2, 0, 2, 3]:
+			st.set_color(c)
+			st.set_uv(uv[idx])
+			st.set_normal(Vector3.UP)
+			st.add_vertex(q[idx])
+	var mi := MeshInstance3D.new()
+	mi.name = "Sigils"
+	mi.mesh = st.commit()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new()
+	m.shader = SIGIL_SHADER
+	mi.material_override = m
+	return mi
+
+
+func _node_lights(tw: Dictionary) -> void:
+	var lk: RaidNoirStageLook = look
+	var r: Rect2 = tw["rect"]
+	var c: Vector2 = r.get_center()
+	var hh: float = lk.bu(lk.node_wash_h_m)
+	var reach: float = maxf(r.size.x, r.size.y) * 0.5 + lk.bu(lk.node_wash_h_m)
+	for i in lk.node_wash_n:
+		var a: float = TAU * (float(i) + 0.5) / float(maxi(1, lk.node_wash_n))
+		var o := OmniLight3D.new()
+		o.light_color = Palette.NOIR_WIN_WARM_LO
+		o.light_energy = lk.node_wash_energy
+		o.omni_range = lk.bu(lk.node_wash_range_m)
+		o.omni_attenuation = 1.4
+		o.position = Vector3(c.x + cos(a) * reach, hh, c.y + sin(a) * reach)
+		_root.add_child(o)
+	var ink: Color = tw["ink"]
+	var rim := OmniLight3D.new()
+	rim.light_color = ink.lerp(Palette.NOIR_RIM_COOL, 0.5)
+	rim.light_energy = lk.node_rim_energy
+	rim.omni_range = lk.bu(lk.node_rim_range_m)
+	rim.position = Vector3(c.x, float(tw["h"]) + lk.bu(lk.node_wash_h_m), c.y)
+	_root.add_child(rim)
+
+
+func _leg_lights(lg: Dictionary) -> void:
+	var lk: RaidNoirStageLook = look
+	var pts: PackedVector2Array = lg["pts"]
+	var every: float = lk.bu(lk.leg_light_every_m)
+	var carry: float = every * 0.5
+	var ink: Color = lg["ink"]
+	for i in range(1, pts.size()):
+		var a: Vector2 = pts[i - 1]
+		var b: Vector2 = pts[i]
+		var l: float = a.distance_to(b)
+		var t: float = carry
+		while t < l:
+			var p: Vector2 = a.lerp(b, t / l)
+			var o := OmniLight3D.new()
+			o.light_color = ink
+			o.light_energy = lk.leg_light_energy * float(lg["k"])
+			o.omni_range = lk.bu(lk.leg_light_range_m)
+			o.omni_attenuation = 1.2
+			o.position = Vector3(p.x, lk.bu(lk.leg_light_h_m), p.y)
+			_root.add_child(o)
+			t += every
+		carry = t - l
+
+
+func _streak() -> MeshInstance3D:
+	var lk: RaidNoirStageLook = look
+	var mi := MeshInstance3D.new()
+	mi.name = "WetStreak"
+	var q := QuadMesh.new()
+	mi.mesh = q
+	mi.extra_cull_margin = 16384.0
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new()
+	m.shader = STREAK_SHADER
+	m.set_shader_parameter(&"near_px", lk.streak_near_px)
+	m.set_shader_parameter(&"far_px", lk.streak_far_px)
+	m.set_shader_parameter(&"k", lk.streak_k)
+	m.set_shader_parameter(&"taps", lk.streak_taps)
+	mi.material_override = m
+	return mi

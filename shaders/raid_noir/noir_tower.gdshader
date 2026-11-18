@@ -1,0 +1,80 @@
+// A-196 raid noir stage: the city's massing (RaidNoirStage). UV = (along the face, height) in BU; UV2.x = kind
+// x 1000 + the face's width (kind 0 dark wall, 1 dark roof, 2 node wall, 3 node roof), UV2.y = the building's
+// height; COLOR.rgb = the node's ink, COLOR.a = the building's hash. Dark towers are near-black with very sparse
+// warm windows and faint slab lines; node buildings are lit: dense warm windows, a lobby band, a crown in their ink
+// and corner strips. Lit (shaded), so the leg and node lights fall on the walls. Numbers from RaidNoirStageLook.
+shader_type spatial;
+render_mode cull_disabled;
+
+#include "res://shaders/lib/rc_common.gdshaderinc"
+
+uniform vec3 wall_dark : source_color = vec3(0.018, 0.02, 0.026);
+uniform vec3 wall_node : source_color = vec3(0.2, 0.18, 0.16);
+uniform vec3 win_lo : source_color = vec3(1.0, 0.74, 0.45);
+uniform vec3 win_hi : source_color = vec3(1.0, 0.86, 0.66);
+uniform float win_w = 1.44;
+uniform float win_h = 1.98;
+uniform float lit_dark = 0.025;
+uniform float lit_node = 0.6;
+uniform float win_emit = 3.2;
+uniform float win_emit_dark = 1.6;
+uniform float slab_every = 3.0;
+uniform float slab_k = 0.35;
+uniform float lobby_h = 1.44;
+uniform float lobby_emit = 3.0;
+uniform float crown_h = 0.72;
+uniform float crown_emit = 4.0;
+uniform float strip_emit = 2.4;
+uniform float strip_w = 0.18;
+
+float hash2(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+void fragment() {
+	float kind = floor(UV2.x / 1000.0);
+	float face_w = UV2.x - kind * 1000.0;
+	float bh = UV2.y;
+	float bid = COLOR.a * 977.0;
+	bool node = kind > 1.5;
+	bool roof = kind == 1.0 || kind == 3.0;
+	vec3 base = node ? wall_node : wall_dark;
+	vec3 em = vec3(0.0);
+	float rough = 0.85;
+	float metal = 0.0;
+	if (!roof) {
+		vec2 cell = floor(vec2(UV.x / win_w, UV.y / win_h));
+		vec2 f = fract(vec2(UV.x / win_w, UV.y / win_h));
+		float in_win = step(0.16, f.x) * step(f.x, 0.84) * step(0.22, f.y) * step(f.y, 0.8);
+		float h = hash2(cell + vec2(bid, bid * 0.37));
+		float lit = step(h, node ? lit_node : lit_dark);
+		// the ground floor is the lobby, the windows start above it
+		if (UV.y < (node ? lobby_h : win_h)) {
+			lit = 0.0;
+		}
+		vec3 wc = mix(win_lo, win_hi, hash2(cell * 1.7 + bid));
+		em += wc * (node ? win_emit : win_emit_dark) * lit * in_win * (0.55 + 0.45 * hash2(cell + 3.1));
+		// dark glass in the unlit windows: a little smoother, so the street light catches it
+		rough = mix(rough, 0.35, in_win * (1.0 - lit));
+		metal = 0.2 * in_win;
+		base = mix(base, base * 0.5, in_win * (1.0 - lit));
+		if (!node) {
+			float fl = floor(UV.y / win_h);
+			float slab = step(mod(fl, slab_every), 0.0) * step(fract(UV.y / win_h), 0.06);
+			base = mix(base, base * (1.0 + slab_k * 4.0), slab);
+		} else {
+			vec3 ink = COLOR.rgb;
+			em += mix(win_hi, ink, 0.35) * lobby_emit * step(UV.y, lobby_h) * step(lobby_h * 0.35, UV.y);
+			em += ink * crown_emit * step(bh - crown_h, UV.y);
+			float edge = min(UV.x, face_w - UV.x);
+			em += mix(ink, vec3(1.0), 0.3) * strip_emit * step(edge, strip_w);
+		}
+	} else if (node) {
+		// the node's roof: its crown's ink round the edge
+		em += COLOR.rgb * crown_emit * 0.25;
+	}
+	ALBEDO = base;
+	ROUGHNESS = rough;
+	METALLIC = metal;
+	EMISSION = em;
+}

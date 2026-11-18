@@ -1,0 +1,116 @@
+// A-196 raid noir stage: street light strands and raid leg braids on ribbon meshes (RaidNoirStage). UV.x = the
+// length along the ribbon (BU), UV.y = across it (BU, 0 on its centre line). COLOR.rgb = the leg's ink (legs),
+// COLOR.a = the leg's strength (legs) or the street chain's hash (streets). Additive, unlit, drawn on the wet
+// ground. Streets: three soft strands with a warm core, a blue mid and a wide blue halo, each weaving as a sine,
+// faded with the distance from the plan's focus and dimmed next to the route. Legs: three woven strands, a whitened
+// core and a halo in the leg's ink. Every number comes from RaidNoirStageLook (the stage sets these uniforms).
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;
+
+#include "res://shaders/lib/rc_common.gdshaderinc"
+
+uniform bool leg_mode = false;
+uniform vec3 offsets = vec3(-2.5, 0.0, 2.5);
+uniform vec2 amp = vec2(0.5, 1.2);
+uniform vec2 wave = vec2(27.0, 57.0);
+uniform vec2 wk = vec2(0.7, 1.4);
+uniform float core_w = 0.07;
+uniform float mid_w = 0.9;
+uniform float halo_w = 2.76;
+uniform vec3 core_col : source_color = vec3(1.0, 0.94, 0.87);
+uniform vec3 mid_col : source_color = vec3(0.44, 0.64, 1.0);
+uniform vec3 halo_col : source_color = vec3(0.28, 0.48, 1.0);
+uniform float core_emit = 1.4;
+uniform float mid_emit = 0.75;
+uniform float halo_emit = 0.13;
+uniform vec2 focus = vec2(0.0);
+uniform float fade_near = 48.0;
+uniform float fade_far = 171.0;
+uniform float fade_floor = 0.05;
+uniform float route_dim = 7.8;
+uniform float route_dim_k = 0.4;
+uniform float min_px = 1.0;
+// legs
+uniform float leg_w = 0.25;
+uniform float leg_amp = 1.3;
+uniform float leg_len = 18.0;
+uniform float leg_emit = 10.0;
+uniform float leg_core_w = 0.2;
+uniform float leg_core_emit = 16.0;
+uniform vec2 leg_halo_w = vec2(1.56, 3.0);
+uniform float leg_halo_emit = 0.45;
+uniform float flow_speed = 0.0;
+uniform int seg_n = 0;
+uniform vec4 segs[64];
+
+varying vec3 wpos;
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+float h1(float x) {
+	return fract(sin(x * 127.1 + 311.7) * 43758.5453);
+}
+
+// A line `hw` half wide at distance `d`, kept at least `min_px` px wide (its energy kept as it widens).
+float line_aa(float d, float hw, float fw) {
+	float w = max(hw, fw * min_px * 0.5);
+	return smoothstep(w + fw, max(w - fw, 0.0), d) * (hw / w);
+}
+
+float soft(float d, float hw) {
+	float x = d / max(hw, 0.0001);
+	return exp(-x * x * 2.0);
+}
+
+float seg_dist(vec2 p, vec4 s) {
+	vec2 a = s.xy;
+	vec2 ab = s.zw - s.xy;
+	float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 0.000001), 0.0, 1.0);
+	return length(p - (a + ab * t));
+}
+
+void fragment() {
+	float along = UV.x;
+	float across = UV.y;
+	float fw = max(fwidth(across), 0.00001);
+	vec3 e = vec3(0.0);
+	float t = rc_time(TIME) * flow_speed;
+	if (leg_mode) {
+		vec3 ink = COLOR.rgb;
+		float k = COLOR.a;
+		for (int s = 0; s < 3; s++) {
+			float ph = float(s) * 2.0943951;
+			float c = leg_amp * sin(6.2831853 * (along - t) / leg_len + ph);
+			e += ink * leg_emit * line_aa(abs(across - c), leg_w * 0.5, fw);
+		}
+		vec3 hot = mix(ink, vec3(1.0), 0.6);
+		e += hot * leg_core_emit * line_aa(abs(across), leg_core_w * 0.5, fw);
+		e += ink * leg_halo_emit * soft(abs(across), leg_halo_w.x * 0.5);
+		e += ink * leg_halo_emit * 0.6 * soft(abs(across), leg_halo_w.y * 0.5);
+		e *= k;
+	} else {
+		float hh = COLOR.a * 17.0;
+		for (int s = 0; s < 3; s++) {
+			float h = h1(hh + float(s) * 3.7);
+			float a = mix(amp.x, amp.y, h);
+			float l = mix(wave.x, wave.y, h1(h * 9.1));
+			float w = mix(wk.x, wk.y, h1(h * 4.3));
+			float c = offsets[s] + a * sin(6.2831853 * along / l + h * 6.2831853);
+			float d = abs(across - c);
+			e += core_col * core_emit * line_aa(d, core_w * w * 0.5, fw);
+			e += mid_col * mid_emit * soft(d, mid_w * w * 0.5);
+			e += halo_col * halo_emit * soft(d, halo_w * w * 0.5);
+		}
+		float r = length(wpos.xz - focus);
+		float f = mix(1.0, fade_floor, clamp((r - fade_near) / max(fade_far - fade_near, 0.001), 0.0, 1.0));
+		float rd = 1e9;
+		for (int i = 0; i < seg_n; i++) {
+			rd = min(rd, seg_dist(wpos.xz, segs[i]));
+		}
+		f *= mix(route_dim_k, 1.0, smoothstep(route_dim * 0.6, route_dim, rd));
+		e *= f;
+	}
+	ALBEDO = e;
+}
