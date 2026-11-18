@@ -343,6 +343,10 @@ func test_quiet_facades_only_in_the_plan_step_and_restored_after() -> void:
 	assert_lt(look.plan_quiet_k, 1.0)
 	# critic r6 (coordinator: dim harder off the corridor, plan_quiet down to about 0.3): the floor was 0.3 at k 0.5
 	assert_gt(look.plan_quiet_k, 0.25, "enough window light kept that the blocks read as lived in")
+	# critic r7 (judge: r6 "calm but dead"): off the route the plan grade keeps the place legible, about 30-40% down
+	assert_between(look.plan_grade_off_value, 0.6, 0.85, "the plan grade keeps most of the value off the route")
+	assert_between(look.plan_grade_off_sat, 0.55, 0.75, "the plan grade keeps most of the colour off the route")
+	assert_gt(look.plan_grade_corridor_soft, look.plan_grade_corridor_r, "a soft halo along the route, not a hard wedge")
 	var city: CityView3D = v.get_node_or_null("RaidCity") as CityView3D
 	if city != null and city.building_material() != null:
 		assert_eq(city.building_quiet(), look.plan_quiet_k, "the buildings' material carries it")
