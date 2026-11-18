@@ -264,6 +264,13 @@ func test_b5_marks_follow_the_rules_in_each_phase() -> void:
 			if bool(layer.stops[i]["on"]):
 				on_later += 1
 		assert_true(layer.previews.size() <= on_later, "%s@%d (%s): previews only at later stops on the board (%d of %d)" % [key[0], key[1], v.step(), layer.previews.size(), on_later])
+		# critic r5 (RR1): the drawn squares are the later stop's fixed grid slots (BCampaignRaid.stop_grid, the live rule)
+		for pv in layer.previews:
+			var g: RaidGrid = game.gs.raid.stop_grid(int(pv["stop_i"]))
+			assert_not_null(g, "%s@%d: the later stop %d has its fixed grid" % [key[0], key[1], int(pv["stop_i"])])
+			var want: Array[int] = RaidStopMarks.later_slots(g, v.board.rs.lv.slot_rule)
+			assert_eq(pv["cells"], want, "%s@%d: stop %d's squares are its grid's slots" % [key[0], key[1], int(pv["stop_i"])])
+			assert_eq((pv["slots"] as Array).size(), want.size(), "%s@%d: one faint square per slot" % [key[0], key[1]])
 		for rg in layer.pencil_rings():
 			var sid: String = String(rg["key"]).trim_prefix("ring_")
 			var s: Dictionary = layer.stops[layer.stops.find_custom(func(x: Dictionary) -> bool: return String(x["id"]) == sid)]

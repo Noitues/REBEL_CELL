@@ -70,16 +70,24 @@ func test_slot_previews_only_at_the_later_stops() -> void:
 		"no stop being fought: none")
 
 
-func test_preview_slots_lie_on_their_lot() -> void:
-	var quad := PackedVector2Array([Vector2(100, 50), Vector2(180, 90), Vector2(100, 130), Vector2(20, 90)])
-	var pattern: Array[Vector2] = [Vector2(0.3, 0.3), Vector2(0.7, 0.3), Vector2(0.3, 0.7), Vector2(0.7, 0.7)]
-	var sl: Array[PackedVector2Array] = RaidStopMarks.preview_slots(quad, pattern, 0.12)
-	assert_eq(sl.size(), pattern.size(), "one square per pattern spot")
-	for q in sl:
-		assert_eq(q.size(), 4)
-		for p in q:
-			assert_true(Geometry2D.is_point_in_polygon(p, quad), "every corner on the lot (%s)" % p)
-	assert_eq(RaidStopMarks.preview_slots(PackedVector2Array([Vector2.ZERO]), pattern, 0.1).size(), 0, "no lot: no slots")
+## Critic r5 (RR1): a later stop's faint squares are its grid's slot cells under the live slot rule (Campaign B: rule 1,
+## every street cell but the HQ and the entries); swapping in the stationed crew's sockets (RR2) changes later_slots only.
+func test_later_slots_are_the_rules_cells() -> void:
+	var g := RaidGrid.new()
+	var spec: Array = [[true, false, -1], [true, false, 0], [true, true, -1], [false, false, -1], [true, false, -1]]
+	for i in spec.size():
+		var cl := RaidGrid.Cell.new()
+		cl.id = i
+		cl.x = i
+		cl.road = bool(spec[i][0])
+		cl.hq = bool(spec[i][1])
+		cl.entry = int(spec[i][2])
+		g.cells.append(cl)
+	g.w = spec.size()
+	g.h = 1
+	assert_eq(RaidStopMarks.later_slots(g, 1), [0, 4] as Array[int], "rule 1: every street cell but the entry and the HQ")
+	assert_eq(RaidStopMarks.later_slots(null, 1), [] as Array[int], "no grid: no squares")
+	assert_eq(RaidStopMarks.later_slots(g, 0).size() <= RaidStopMarks.later_slots(g, 1).size(), true, "rule 0 only keeps the crossings")
 
 
 func test_dashes_cut_a_leg_into_pieces_no_longer_than_a_dash() -> void:

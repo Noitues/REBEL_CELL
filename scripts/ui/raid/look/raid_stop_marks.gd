@@ -145,24 +145,23 @@ static func grade_lights(st: Array) -> Dictionary:
 	return {"focus": focus, "pools": pools}
 
 
-## The faint slot squares previewed on a stop's lot: `quad` = the lot's four screen corners (in order round it),
-## `pattern` = slot centres as shares of the lot (0..1 each way), `half` = each slot's half size as a share of the lot.
-## Each slot is the lot's own quad scaled down round its centre (bilinear, so it lies on the lot's projected plane).
-static func preview_slots(quad: PackedVector2Array, pattern: Array, half: float) -> Array[PackedVector2Array]:
-	var out: Array[PackedVector2Array] = []
-	if quad.size() < 4:
+## Critic r5 (RR1, designer A-177: later stops show their exact slots): the slot cells of a later stop's grid `g`
+## (BCampaignRaid.stop_grid) under the live raid's slot rule `slot_rule` (the raid state's lv.slot_rule, the value
+## RaidDock reads): the candidate sockets, every street cell that is not the HQ or an entry (rule 1, v42 route
+## slots), or only the crossings and turns (rule 0, RaidDock.junctions). The beacons that pick a post's sockets
+## inside this set are placed when the raid reaches the stop. Ascending; [] without a grid.
+static func later_slots(g: RaidGrid, slot_rule: int) -> Array[int]:
+	var out: Array[int] = []
+	if g == null:
 		return out
-	for c in pattern:
-		var q := PackedVector2Array()
-		for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-			var u: Vector2 = Vector2(c) + corner * half
-			q.append(_bilerp(quad, u))
-		out.append(q)
+	var jun: Dictionary = RaidDock.junctions(g) if slot_rule == 0 else {}
+	for cl in g.cells:
+		if not cl.road or cl.hq or cl.entry >= 0:
+			continue
+		if slot_rule == 0 and not jun.has(cl.id):
+			continue
+		out.append(cl.id)
 	return out
-
-
-static func _bilerp(quad: PackedVector2Array, u: Vector2) -> Vector2:
-	return quad[0].lerp(quad[1], u.x).lerp(quad[3].lerp(quad[2], u.x), u.y)
 
 
 ## The sticker word id over stop `s` ("" = the role's own label): FELL, HELD, else the role.

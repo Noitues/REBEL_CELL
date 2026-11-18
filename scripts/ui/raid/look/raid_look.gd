@@ -301,8 +301,6 @@ const PATH := "res://content/config/raid_look.tres"
 ## the lot) and their centres (shares of the lot, 0..1 each way): never lit, never counted.
 @export var preview_lot_alpha: float = 0.3
 @export var preview_slot_alpha: float = 0.35
-@export var preview_slot_half: float = 0.12
-@export var preview_slot_pattern: Array[Vector2] = [Vector2(0.3, 0.3), Vector2(0.7, 0.3), Vector2(0.3, 0.7), Vector2(0.7, 0.7)]
 @export var preview_line_px: float = 1.5
 ## B3's city grade on the raid city's picture (shaders/city/city_map_grade.gdshader): a lit spot round each stop on the
 ## board (its radius and falloff, px), the city off the spots dimmed and desaturated (value, saturation, the cool wash
