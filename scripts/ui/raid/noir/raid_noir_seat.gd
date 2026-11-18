@@ -22,6 +22,17 @@ static func role_ink(role: String) -> Color:
 	return Palette.NOIR_LEG_THEN
 
 
+## The role stop `i` plays now, with the stop fought at `cur` among `n` stops (the stop strip's words,
+## BRaidMoments.ribbon_role): the stop fought is the TARGET (our HQ, END), a later stop THEN, the last END; a stop
+## already passed "" (walked). Pure.
+static func live_role(i: int, cur: int, n: int, hq: bool) -> String:
+	if i < cur:
+		return ""
+	if hq or i == n - 1:
+		return RaidStopMarks.END
+	return RaidStopMarks.TARGET if i == cur else RaidStopMarks.THEN
+
+
 ## The route of view `v` for the stage: {legs: [{lots, ink, k, kind}], nodes: [{cell, ink, id}], stops, cur,
 ## in_dir (lot-space unit vector the leg into the stop fought arrives along; ZERO when none)}.
 static func route(v: BRaidView) -> Dictionary:
@@ -34,6 +45,8 @@ static func route(v: BRaidView) -> Dictionary:
 	var sp: String = v.step()
 	var st: Array[Dictionary] = RaidStopMarks.stops(b, sp, false)
 	var cur: int = int(b.get("stop", 1)) - 1
+	for s in st:
+		s["live"] = live_role(int(s["i"]), cur, st.size(), bool(s["hq"]))
 	out["stops"] = st
 	out["cur"] = cur
 	var cells: Array[Rect2i] = []
@@ -44,15 +57,16 @@ static func route(v: BRaidView) -> Dictionary:
 	# streets (RaidLookSkin.noir_end_walks: [corp walk, home walk] on a compact raid)
 	var ends: Array[PackedVector2Array] = sk.noir_end_walks()
 	if not ends.is_empty() and ends[0].size() > 1:
-		legs.append({"lots": ends[0], "ink": role_ink(RaidStopMarks.TARGET), "k": _k(lk, 0, cur), "kind": "target", "to": 0})
+		legs.append({"lots": ends[0], "ink": role_ink(RaidStopMarks.TARGET), "k": _k(lk, 0, cur), "kind": "target" if cur == 0 else "walked", "to": 0})
 	for lg in RaidStopMarks.legs(st):
 		var fi: int = int(lg["from"])
 		var ti: int = int(lg["to"])
 		if not cells[fi].has_area() or not cells[ti].has_area():
 			continue
 		var lots: PackedVector2Array = sk._leg_lots(String(st[fi]["id"]), String(st[ti]["id"]), cells[fi], cells[ti])
-		var role: String = String(st[ti]["role"])
-		legs.append({"lots": lots, "ink": role_ink(role), "k": _k(lk, ti, cur), "kind": "then" if role == RaidStopMarks.THEN else "end", "to": ti})
+		var role: String = String(st[ti]["live"])
+		var kind: String = {RaidStopMarks.TARGET: "target", RaidStopMarks.THEN: "then", RaidStopMarks.END: "end"}.get(role, "walked")
+		legs.append({"lots": lots, "ink": role_ink(role) if role != "" else Palette.NOIR_STRAND_MID, "k": _k(lk, ti, cur), "kind": kind, "to": ti})
 	if ends.size() > 1 and ends[1].size() > 1:
 		legs.append({"lots": ends[1], "ink": role_ink(RaidStopMarks.END), "k": float(lk.leg_k.get("end", 0.6)), "kind": "end", "to": -1})
 	out["legs"] = legs
@@ -73,7 +87,8 @@ static func route(v: BRaidView) -> Dictionary:
 			continue
 		var cell: Rect2i = node_cell(m, String(st[i]["id"]), cells[i])
 		if cell.has_area():
-			nodes.append({"cell": cell, "ink": role_ink(String(st[i]["role"])) if not bool(st[i]["hq"]) else Palette.NOIR_LEG_END,
+			var lr: String = String(st[i]["live"])
+			nodes.append({"cell": cell, "ink": role_ink(lr) if lr != "" else Palette.NOIR_NODE_CYAN,
 				"id": String(st[i]["id"])})
 	out["nodes"] = nodes
 	return out

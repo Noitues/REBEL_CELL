@@ -148,7 +148,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## A leg's lot walk is straightened within this many lots (its one-lot stair jogs smoothed out) before the fillets.
 @export var leg_simplify_lots: float = 1.6
 ## Each leg kind's lane across the street (metres to the left of its walk), so legs sharing a street stay apart.
-@export var leg_lane_m: Dictionary = {"target": -2.2, "then": 2.2, "end": 0.0}
+@export var leg_lane_m: Dictionary = {"target": -2.2, "then": 2.2, "end": 0.0, "walked": -2.2}
 ## Light pools on the wet street along the legs: one omni light every `leg_light_every_m`, at `leg_light_h_m`, its
 ## energy and range (metres).
 @export var leg_light_every_m: float = 36.0

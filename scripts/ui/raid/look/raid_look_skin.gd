@@ -1125,6 +1125,9 @@ func _lay_stops() -> void:
 			continue
 		pen.stroke(String(rg["key"]), strokes, int(rg["ink"]) as GreasePencilMark.Ink, PencilSet.AUTO, 0.0, false,
 			RaidStopMarksLayer.RING_SEED, bool(rg["hero"]), float(rg.get("w_k", 1.0)))
+	# A-196 integration: no pencil on the noir stage (the stop layer is not shown there either)
+	if stop_layer.stage:
+		return
 	for i in stop_layer.falls.size():
 		var strokes: Array[PackedVector2Array] = []
 		for pts in stop_layer.falls_back_strokes(stop_layer.falls[i]):

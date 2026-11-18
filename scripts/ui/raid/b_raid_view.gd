@@ -867,10 +867,6 @@ func _place_noir(r: Rect2) -> void:
 	var at: Vector2 = target_lot()
 	var lk: RaidNoirStageLook = RaidNoirStageLook.shared()
 	var rt: Dictionary = RaidNoirSeat.route(self)
-	for lgp: Dictionary in rt["legs"]:
-		var lp0: PackedVector2Array = lgp["lots"]
-		print("NOIRSTAGE leg %s to=%d k=%.2f n=%d first=%s last=%s" % [lgp["kind"], int(lgp["to"]), float(lgp["k"]), lp0.size(), str(lp0.slice(0, 3)), str(lp0.slice(maxi(0, lp0.size() - 3)))])
-	print("NOIRSTAGE nodes ", (rt["nodes"] as Array).map(func(n: Dictionary) -> String: return "%s@%s" % [n["id"], str(n["cell"])]), " stops ", (rt["stops"] as Array).map(func(s: Dictionary) -> String: return "%s:%s" % [s["id"], str(look_skin().stop_cell(String(s["id"]), false))]))
 	var cam: CityIsoCamera = RaidNoirSeat.camera(cfg, lk, at, rt["in_dir"], r.size)
 	_seated = cam
 	route_px = PackedVector2Array()
@@ -917,12 +913,12 @@ func _noir_tag_list(cam: CityIsoCamera, rt: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var roles: Dictionary = {}
 	for s: Dictionary in rt["stops"]:
-		roles[String(s["id"])] = String(s["role"])
+		roles[String(s["id"])] = String(s["live"]) if String(s["live"]) != "" else "fell"
 	var cap: int = gs.K.lv("stationCap")
 	for nt: Dictionary in noir_stage.node_tops:
 		var id: String = String(nt["id"])
 		var role: String = String(roles.get(id, ""))
-		var word: String = {RaidStopMarks.TARGET: tr("TARGET"), RaidStopMarks.THEN: tr("THEN"), RaidStopMarks.END: tr("END")}.get(role, "")
+		var word: String = {RaidStopMarks.TARGET: tr("TARGET"), RaidStopMarks.THEN: tr("THEN"), RaidStopMarks.END: tr("END"), "fell": tr("FELL")}.get(role, "")
 		var crew := PackedStringArray()
 		var text: String = "%s · %s" % [tr("HQ"), word] if id == RaidRoute.HQ else "%s · %s · %s %d/%d" % [id, word, tr("STASH"), gs.occupants(id).size(), cap]
 		if id != RaidRoute.HQ:
