@@ -95,11 +95,32 @@ func _draw() -> void:
 			continue
 		var fa: Vector2 = board.cell_center(int(p["from"]))
 		var fz: Vector2 = board.cell_center(int(p["cell"]))
+		if board.noir:
+			# A-196 story: on the noir stage a shot is light, a warm core over a glow in the corp leg's ink
+			var nl: RaidNoirStageLook = board.noir_look
+			draw_line(fa, fz, Color(nl.unit_glow_ink, nl.tracer_glow_alpha), nl.tracer_glow_px, true)
+			draw_line(fa, fz, Color(Palette.NOIR_STRAND_CORE, TRACER_ALPHA), look.tracer_px, true)
+			continue
 		draw_line(fa, fz, Color(Palette.INK, TRACER_ALPHA), look.tracer_ink_px, true)
 		draw_line(fa, fz, Color(Palette.WHITE_HOT, TRACER_ALPHA), look.tracer_px, true)
 	var r: float = unit_r()
 	for u in units():
 		var c: Vector2 = board.cell_center(int(u["cell"])) + unit_offset(int(u["id"]))
+		if board.noir:
+			# A-196 story: a dark disc in a soft glow of the leg the corp walks, so the icon reads on the night city
+			var nl2: RaidNoirStageLook = board.noir_look
+			draw_circle(c, r * nl2.unit_glow_k, Color(nl2.unit_glow_ink, nl2.unit_glow_alpha))
+			draw_circle(c, r * nl2.unit_back_k, Color(Palette.NOIR_SKY, nl2.unit_back_alpha))
+			# the noir unit marker: a faint full ring, the health as a lit arc, the unit type's letter in warm light
+			draw_arc(c, r * nl2.unit_ring_k, 0.0, TAU, 32, Color(nl2.unit_glow_ink, nl2.unit_ring_alpha), nl2.unit_ring_px, true)
+			draw_arc(c, r * nl2.unit_ring_k, -PI * 0.5, -PI * 0.5 + TAU * clampf(float(u["hp"]), 0.0, 1.0), 32,
+				nl2.unit_glow_ink, nl2.unit_ring_px * nl2.unit_hp_k, true)
+			var font: Font = get_theme_default_font()
+			var fs: int = maxi(8, int(r * nl2.unit_letter_k))
+			var letter: String = String(u["k"]).left(1).to_upper()
+			var tw: float = font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			draw_string(font, c + Vector2(-tw * 0.5, fs * 0.35), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.NOIR_WIN_WARM_HI)
+			continue
 		RaidVehicle.draw(self, c, r, String(u["type"]), StringName(corp_id()), float(u["hp"]), u["ring"])
 		var pips: Array = u["pips"]
 		for i in pips.size():

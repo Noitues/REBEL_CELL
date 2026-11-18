@@ -319,6 +319,26 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## A placed piece's glyph in its cell (share of the cell's half size).
 @export var cell_glyph_k: float = 0.7
 
+@export_group("Playback")
+## Story round: on the stage the corp units stand on a dark backing disc (`unit_back_k` of their radius, at
+## `unit_back_alpha`) in a soft glow of the leg they walk (`unit_glow_ink`, `unit_glow_k` of the radius, at
+## `unit_glow_alpha`); the tick's shots are a warm core over a glow in that ink (`tracer_glow_px`, its alpha).
+@export var unit_glow_ink: Color = Palette.NOIR_LEG_TARGET
+@export var unit_glow_k: float = 1.45
+@export var unit_glow_alpha: float = 0.16
+@export var unit_back_k: float = 1.05
+@export var unit_back_alpha: float = 0.75
+## The noir unit marker (the baked icons do not read on the night city): a ring `unit_ring_k` of the radius,
+## `unit_ring_px` wide at `unit_ring_alpha`, its health arc `unit_hp_k` wider at full ink, and the unit type's
+## letter at `unit_letter_k` of the radius (px).
+@export var unit_ring_k: float = 0.85
+@export var unit_ring_px: float = 2.0
+@export var unit_ring_alpha: float = 0.35
+@export var unit_hp_k: float = 1.6
+@export var unit_letter_k: float = 1.0
+@export var tracer_glow_px: float = 7.0
+@export var tracer_glow_alpha: float = 0.3
+
 @export_group("Tags")
 ## The node tags (RaidNoirTags): type px, the chip's offset from the roof (px), padding, edge, fill alpha, leader;
 ## the crew badges' radius and caption px.
