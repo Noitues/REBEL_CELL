@@ -113,6 +113,9 @@ func _press(m: String) -> bool:
 	# SC3: a reward / TERMINAL / lost page pick is a press on its card, tile or panel (it selects); CONTINUE sends it
 	if v is BRewardScreen:
 		(v as BRewardScreen).select_move(m)
+		while (v as BRewardScreen).continue_flips():  # SC5g: CONTINUE flips to the page ahead; the last page sends
+			(v as BRewardScreen).flip_next()
+			v = game.view
 	var b: Button = null
 	if game.overlay != null:
 		b = _find_in_overlay(m)
