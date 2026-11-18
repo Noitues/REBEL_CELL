@@ -143,7 +143,7 @@ func _dress_strip(st: BRaidState) -> void:
 	var c: BCampaignState = view.gs.c
 	var credits: int = int(st.d.get("credits", c.credits)) if c.screen != BCampaignState.SCREEN_BRIEF else c.credits
 	strip_look.show_values(int(st.d.get("core", 0)), st.lv.core, _round_shown(st), (st.d.get("waves", []) as Array).size(), credits,
-		int(st.d.get("leak", 0)), int(c.rctx.get("thr", 0)))
+		int(st.d.get("leak", 0)), int(c.rctx.get("thr", 0)), int(c.after.get("hqDmg", 0)) if view.step() == BRaidView.STEP_AFTER else 0)
 
 
 func _dress_crew(st: BRaidState) -> void:

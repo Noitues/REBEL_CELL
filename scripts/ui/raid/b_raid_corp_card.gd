@@ -10,7 +10,7 @@ const NODE_NAME := "CorpCard"
 ## The card and its tab at the 1920 reference (px): paper, tab height, tilt and the row heights inside the paper.
 const PAPER_SIZE := Vector2(340, 150)
 const TAB_SIZE := Vector2(72, 28)
-const TILT_DEG := 2.0
+const TILT_DEG := 0.0
 const PAD := 14.0
 const SEAL_R := 17.0
 const HEAD_PX := 24
@@ -67,25 +67,23 @@ func _draw() -> void:
 	_xf = Transform2D(deg_to_rad(TILT_DEG), c)
 	draw_set_transform_matrix(_xf)
 	var q := Rect2(paper.position - c, paper.size)
-	draw_rect(Rect2(q.position + DefaceDraw.SHADOW_OFFSET, q.size), Color(Palette.CLEAR, DefaceDraw.SHADOW_ALPHA))
-	draw_rect(q, look.paper)
-	draw_rect(q, look.paper_shade, false, 1.0)
+	draw_style_box(BRewardLook.box(BRewardLook.GLASS, BHqLook.cyan(), BRewardLook.EDGE_PX, 4), q)
 	var fd: Font = Palette.display()
 	var pad: float = PAD * u
 	# row 1: the seal and the corp's name, the INTERCEPTED stamp at the right
 	var sc: Vector2 = q.position + Vector2(pad + SEAL_R * u, pad + SEAL_R * u)
-	draw_arc(sc, SEAL_R * u, 0.0, TAU, 32, look.seal, 2.0, true)
-	draw_arc(sc, SEAL_R * u * 0.78, 0.0, TAU, 32, look.seal, 1.0, true)
+	draw_arc(sc, SEAL_R * u, 0.0, TAU, 32, BHqLook.cyan(), 2.0, true)
+	draw_arc(sc, SEAL_R * u * 0.78, 0.0, TAU, 32, BHqLook.cyan(), 1.0, true)
 	var initial: String = tr(_corp_id().to_upper()).left(1)
 	var ipx: int = _px(HEAD_PX)
 	var iw: float = fd.get_string_size(initial, HORIZONTAL_ALIGNMENT_LEFT, -1, ipx).x
-	draw_string(fd, sc + Vector2(-iw * 0.5, fd.get_ascent(ipx) * 0.36), initial, HORIZONTAL_ALIGNMENT_LEFT, -1, ipx, look.seal)
-	var name_w: float = _text(fd, sc + Vector2(SEAL_R * u + 8.0 * u, fd.get_ascent(ipx) * 0.36), tr(_corp_id().to_upper()), ipx, look.seal)
+	draw_string(fd, sc + Vector2(-iw * 0.5, fd.get_ascent(ipx) * 0.36), initial, HORIZONTAL_ALIGNMENT_LEFT, -1, ipx, BHqLook.cyan())
+	var name_w: float = _text(fd, sc + Vector2(SEAL_R * u + 8.0 * u, fd.get_ascent(ipx) * 0.36), tr(_corp_id().to_upper()), ipx, BHqLook.cyan())
 	_stamp(Vector2(q.end.x - pad, sc.y), sc.x + SEAL_R * u + 8.0 * u + name_w + 10.0 * u)
 	# row 2: ROUND r / R
 	var rpx: int = _px(ROUND_PX)
 	var ry: float = sc.y + SEAL_R * u + fd.get_ascent(rpx) + 4.0 * u
-	_text(fd, Vector2(q.position.x + pad, ry), tr("ROUND %d / %d") % [round_now, rounds], rpx, look.paper_ink)
+	_text(fd, Vector2(q.position.x + pad, ry), tr("ROUND %d / %d") % [round_now, rounds], rpx, Palette.TEXT_HI)
 	# row 3: every unit kind of the round with xN (squeezed to fit, never cut)
 	var upx: int = _px(UNIT_PX)
 	var uy: float = q.end.y - pad * 0.7
@@ -101,7 +99,7 @@ func _draw() -> void:
 	for e in units:
 		RaidVehicle.draw(self, Vector2(x + r, uy - upx * 0.35), r * shrink, RaidLookMarks.unit_type(look, String(e["k"])), StringName(_corp_id()))
 		x += r * UNIT_STEP * shrink
-		x += _text(fm, Vector2(x, uy), "x%d" % int(e["n"]), maxi(10, roundi(upx * shrink)), look.paper_ink) + gap * shrink
+		x += _text(fm, Vector2(x, uy), "x%d" % int(e["n"]), maxi(10, roundi(upx * shrink)), Palette.TEXT_HI) + gap * shrink
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_tab(paper)
 
@@ -128,12 +126,12 @@ func _stamp(at: Vector2, min_x: float) -> void:
 ## The INTEL tab under the paper's bottom left edge: the corp's ink with INTEL in the paper's color.
 func _tab(paper: Rect2) -> void:
 	var r := Rect2(Vector2(paper.position.x + 10.0 * u, paper.end.y - 2.0 * u), TAB_SIZE * u)
-	draw_rect(r, look.seal)
+	draw_rect(r, BHqLook.cyan())
 	var f: Font = Palette.display()
 	var px: int = _px(14.0)
 	var word: String = tr("INTEL")
 	var w: float = f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	draw_string(f, Vector2(r.get_center().x - w * 0.5, r.get_center().y + f.get_ascent(px) * 0.36), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.paper)
+	draw_string(f, Vector2(r.get_center().x - w * 0.5, r.get_center().y + f.get_ascent(px) * 0.36), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(BRewardLook.GLASS, 1.0))
 
 
 func _text(f: Font, at: Vector2, t: String, px: int, col: Color) -> float:

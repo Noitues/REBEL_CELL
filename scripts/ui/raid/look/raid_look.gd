@@ -38,7 +38,7 @@ const PATH := "res://content/config/raid_look.tres"
 @export var class_glyph_px: float = 22.0
 @export var gear_glyph_px: float = 22.0
 ## Glyph ids by meaning (file names in `glyph_dir` without .png).
-@export var glyph_core: String = "placeholder_shield"
+@export var glyph_core: String = "raid_core"
 @export var glyph_heat: String = "placeholder_burn"
 @export var glyph_kills: String = "raid_kills"
 @export var glyph_leak: String = "raid_leak"

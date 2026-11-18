@@ -58,6 +58,8 @@ const SHELF_GAP := 8.0
 ## SC5f: the upgrades block (mods / RARE / FORTIFY / TRAIN) is secondary: its keyline alpha, its tile word's size; the Undo
 ## control's size at the 1920 reference (px) and the key caps' edge.
 const UPGRADES_EDGE_ALPHA := 0.4
+## RH1: the upgrades strip itself has no backing box (its chips carry their own plates); fill alpha 0 so the city shows through.
+const UPG_STRIP_FILL_ALPHA := 0.0
 const UPGRADES_WORD_PX := UiTheme.LABEL
 const UNDO_SIZE := Vector2(112, 40)
 const KEYCAP_EDGE_PX := 2.0
@@ -78,7 +80,7 @@ const HELD_CURSOR_GAP := Vector2(-18, 22)
 ## SC5h: the upgrades strip over the shelf (1920 reference px): columns, a chip's size, the gap, the head word, the chip's name /
 ## effect / price sizes, the class badge / glyph, the strip's inner pad.
 const UPG_COLS := 4
-const UPG_CHIP := Vector2(310, 76)
+const UPG_CHIP := Vector2(310, 44)
 const UPG_GAP := 8.0
 const UPG_PAD := 10.0
 const UPG_HEAD_PX := 20
@@ -889,6 +891,7 @@ func _mv(parent: Control, text: String, move: String, why: Dictionary = {}, quie
 	b.disabled = not why.is_empty()
 	b.tooltip_text = BWords.why(why) if not why.is_empty() else ""
 	b.pressed.connect(func() -> void: intent.emit(move))
+	_kit_chip(b)
 	row.add_child(b)
 	if not why.is_empty() and not quiet:
 		row.add_child(make_label(BWords.short(why), UiTheme.font_px(UiTheme.CAPTION), PENCIL_RED))
@@ -966,8 +969,8 @@ func _build_strip(st: BRaidState) -> void:
 	bar.add_theme_constant_override("separation", 22)
 	add_child(bar)
 	var rounds: int = (st.d.get("waves", []) as Array).size()
+	# RH1: rounds, CORE and leaked only (credits are the HUD bar's)
 	var facts: Array = [tr("ROUND %d / %d") % [_round_shown(st), rounds], tr("CORE %d / %d") % [int(st.d.get("core", 0)), st.lv.core],
-		tr("CREDITS %d") % int(st.d.get("credits", gs.c.credits) if gs.c.screen != BCampaignState.SCREEN_BRIEF else gs.c.credits),
 		tr("LEAKED %d") % int(st.d.get("leak", 0))]
 	for f in facts:
 		bar.add_child(make_label(String(f), UiTheme.font_px(UiTheme.LABEL), INK))
@@ -990,6 +993,7 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 		hq.name = "OpenHq"
 		hq.text = tr("HQ WORKSHOP")
 		hq.pressed.connect(func() -> void: hq_requested.emit())
+		_kit_chip(hq)
 		buttons["OpenHq"] = hq
 		box.add_child(hq)
 	match sp:
@@ -1025,7 +1029,8 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 				var zk: Control = _keycap(tr("Z"))  # the key that undoes (SC5c)
 				zk.name = "UndoKey"
 				urow.add_child(zk)
-				chips.add_child(urow)
+				urow.size_flags_vertical = Control.SIZE_SHRINK_BEGIN  # RH1: UNDO + Z sit beside SEND IT, level with its plate
+				box.add_child(urow)
 				_build_inventory_chip(st)
 			if dev:
 				var rs := Button.new()
@@ -1071,7 +1076,7 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 	if sp == STEP_PLAN and st.d.get("result") == null:
 		# SC5c: the column right of the shelf, stacked up from SEND IT: UNDO + Z, then INVENTORY
 		# SC5f: kept on screen (the dev strip's RESTART RAID widens the row)
-		# SC5h: UNDO + Z sit centered right over SEND IT and its SPACE cap as one control cluster; INVENTORY tops it, right aligned
+		# RH1: UNDO + Z sit beside SEND IT (left of it, in its box); the dev chips (RESTART RAID) and INVENTORY stack over it, right aligned
 		var cx: float = box.position.x + (box.size.x - chips.size.x) * 0.5
 		chips.position = Vector2(clampf(cx, UiTheme.SP_S, _vs().x - chips.size.x - EDGE_INSET), box.position.y - chips.size.y - UiTheme.SP_XS)
 		var inv_chip: Control = buttons.get("InventoryToggle")
@@ -1111,16 +1116,26 @@ func _build_inventory_chip(st: BRaidState) -> void:
 func _small_chips(row: Control) -> void:
 	for ch in row.get_children():
 		var bt := ch as Button
-		if bt == null:
-			continue
-		bt.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
-		for sn in ["normal", "hover", "pressed", "disabled"]:
-			var sbx: StyleBoxFlat = BRewardLook.box(Color(BHqLook.GLASS, GLASS_ALPHA), Color(TEAL, 0.6) if sn != "hover" else BRewardLook.LIME, 1.0, 3)
-			sbx.content_margin_left = UiTheme.SP_S
-			sbx.content_margin_right = UiTheme.SP_S
-			sbx.content_margin_top = UiTheme.SP_XS
-			sbx.content_margin_bottom = UiTheme.SP_XS
-			bt.add_theme_stylebox_override(sn, sbx)
+		if bt != null:
+			_kit_chip(bt)
+
+
+## RH1: one button as the kit's small glass chip (caption size, teal keyline, lime on hover): no default Godot button is left on
+## the raid screen.
+func _kit_chip(bt: Button) -> void:
+	bt.add_theme_font_override("font", Palette.display())
+	bt.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
+	bt.add_theme_color_override("font_color", Palette.TEXT_HI)
+	bt.add_theme_color_override("font_hover_color", BRewardLook.LIME)
+	bt.add_theme_color_override("font_disabled_color", Color(Palette.TEXT_HI, UNDO_DISABLED_ALPHA))
+	for sn in ["normal", "hover", "pressed", "disabled"]:
+		var edge: Color = BRewardLook.LIME if sn == "hover" or sn == "pressed" else Color(TEAL, UNDO_DISABLED_ALPHA if sn == "disabled" else 0.6)
+		var sbx: StyleBoxFlat = BRewardLook.box(Color(BHqLook.GLASS, GLASS_ALPHA), edge, 1.0, 3)
+		sbx.content_margin_left = UiTheme.SP_S
+		sbx.content_margin_right = UiTheme.SP_S
+		sbx.content_margin_top = UiTheme.SP_XS
+		sbx.content_margin_bottom = UiTheme.SP_XS
+		bt.add_theme_stylebox_override(sn, sbx)
 
 
 ## SC5f: a key cap (the word of the key in a small glass box with a keyline), the hint under SEND IT and beside UNDO.
@@ -1387,7 +1402,7 @@ func _build_upgrades_strip(s: BRaidState, k: RaidContent) -> void:
 		return
 	var strip := PanelContainer.new()
 	strip.name = "UpgradesStrip"
-	var sb: StyleBoxFlat = BRewardLook.box(Color(BRewardLook.GLASS, GLASS_ALPHA), Color(BRewardLook.LIME, UPGRADES_EDGE_ALPHA), 2.0, 2)
+	var sb: StyleBoxFlat = BRewardLook.box(Color(BRewardLook.GLASS, UPG_STRIP_FILL_ALPHA), Color(BRewardLook.LIME, 0.0), 0.0, 2)
 	var pad: float = UPG_PAD * u
 	sb.content_margin_left = pad
 	sb.content_margin_right = pad
@@ -1471,7 +1486,7 @@ func _upgrade_chip(nm: String, effect: String, icon: Control, cost: int, move: S
 	var top := HBoxContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texts.add_child(top)
-	var nl: Label = BRewardLook.text(nm, Palette.display(), maxi(9, roundi(UPG_NAME_PX * u)), Color(col.lerp(Palette.TEXT_HI, 0.5)))
+	var nl: Label = BRewardLook.text(nm.get_slice("  ", 0), Palette.display(), maxi(9, roundi(UPG_NAME_PX * u)), Color(col.lerp(Palette.TEXT_HI, 0.5)))
 	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nl.clip_text = true
@@ -1480,11 +1495,7 @@ func _upgrade_chip(nm: String, effect: String, icon: Control, cost: int, move: S
 	var pl: Label = BRewardLook.text(tr("%d cr") % cost, Palette.display(), maxi(9, roundi(UPG_PRICE_PX * u)), PENCIL_RED if refused else BHqLook.cyan())
 	pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(pl)
-	var el: Label = BRewardLook.text(effect, Palette.pencil(), maxi(9, roundi(UPG_EFFECT_PX * u)), Palette.TEXT_MID)
-	el.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	el.clip_text = true
-	el.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	texts.add_child(el)
+	# RH1: the effect line lives on the tooltip (set above), so the chip is one compact line
 	buttons[move] = b
 	return b
 
