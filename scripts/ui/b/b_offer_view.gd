@@ -175,6 +175,7 @@ func _shop(o: StreetOfferState, op: BOperativeState) -> void:
 	_clerk(o)
 	_counter(op)
 	_leave()
+	ShopC2Dress.dress(self)  # art r5: the C2 stall's pieces on the seams
 
 
 # ---------------------------------------------------------------- the pegboard
@@ -600,6 +601,7 @@ func _select(key: String) -> void:
 		(cell.get_node("Pick") as Control).visible = ck == _sel
 		(cell.get_node("Sticker") as BRewardSticker).set_selected(ck == _sel)
 	_fill_strip()
+	ShopC2Dress.dress_selection(self)  # art r5
 
 
 ## The action strip of the selected sticker: its picture, name and count, and UPGRADE / REMOVE / TRANSFORM on ONE copy
