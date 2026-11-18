@@ -165,6 +165,57 @@ func test_the_hero_ring_hugs_its_board_clear_of_the_reserved_rects() -> void:
 		assert_false(Rect2(e["chip"]).intersects(box), "the %s end's chip sits outside the hero ring" % String(e["kind"]))
 
 
+## RS1b pass 4 (coordinator, after4 shot 03: "at stop 2 the marks stay on the fallen C2"): the view's raided lot
+## follows the stop being fought (BRaidView.target_lot was cached per raid, not per stop), so at stop 2 the board
+## (its corp routes and entry badges, drawn at board.centers) and the stop fought's ring sit on stop 2's place.
+func test_at_stop_2_the_board_and_hero_ring_sit_on_stop_2() -> void:
+	_open(true)
+	var g: BCampaignSession = game.gs
+	var first_lot: Vector2 = (game.view as BRaidView).target_lot()
+	for guard in 24:
+		if g.c.screen == BCampaignState.SCREEN_BRIEF:
+			g.move("deploy")
+		elif g.c.screen == BCampaignState.SCREEN_RAID:
+			var fresh: bool = g.c.rs != null and g.c.rs.d.get("result") == null
+			if fresh and int(g.raid.route_banner().get("stop", 0)) == 2:
+				break
+			g.move("round" if fresh else "continue")
+		else:
+			break
+	assert_eq(int(g.raid.route_banner().get("stop", 0)), 2, "the raid is at stop 2, its plan")
+	game.refresh()
+	var v: BRaidView = game.view as BRaidView
+	var want: Vector2 = BRaidStage.target_lot(CityView3D.CONFIG, null, g.c, v.board.rs.grid)
+	assert_eq(v.target_lot(), want, "the view's raided lot is stop 2's grid")
+	assert_ne(v.target_lot(), first_lot, "not stop 1's")
+	var ly: RaidStopMarksLayer = v.look_skin().stop_layer
+	var cur: Dictionary = {}
+	var fallen: Dictionary = {}
+	for s in ly.stops:
+		if String(s["state"]) == RaidStopMarks.CUR:
+			cur = s
+		elif int(s["i"]) == 0:
+			fallen = s
+	assert_false(cur.is_empty(), "stop 2 is the stop fought")
+	if cur.is_empty() or fallen.is_empty():
+		return
+	assert_eq(int(cur["i"]), 1, "the stop fought is the second")
+	var mid := Vector2.ZERO
+	for p in v.board.centers:
+		mid += p
+	mid = v.board.position + mid / float(maxi(1, v.board.centers.size()))
+	var at2: Vector2 = cur["anchor"]
+	var at1: Vector2 = fallen["anchor"]
+	assert_lt(mid.distance_to(at2), mid.distance_to(at1), "the board (routes, entry badges) sits at stop 2, not the fallen stop 1 (%s; %s vs %s)" % [mid, at2, at1])
+	var hero: Dictionary = {}
+	for rg in ly.pencil_rings():
+		if bool(rg["cur"]):
+			hero = rg
+	assert_false(hero.is_empty(), "stop 2 has the hero ring")
+	if not hero.is_empty():
+		assert_lt(Vector2(hero["c"]).distance_to(at2), Vector2(hero["c"]).distance_to(at1), "the hero ring is on stop 2's board")
+
+
 func test_compact_off_keeps_the_real_places_and_draws_no_ends() -> void:
 	var v: BRaidView = _open(false)
 	var sk: RaidLookSkin = v.look_skin()

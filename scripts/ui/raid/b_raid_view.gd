@@ -679,7 +679,10 @@ func _free_rect() -> Rect2:
 func target_lot() -> Vector2:
 	if board == null or board.rs == null:
 		return BRaidStage.view_lot(CityView3D.CONFIG)
-	var key: String = "%s/%d/%d/%d" % [str(gs.c.rctx.get("seed")), gs.c.raids.size(), board.rs.grid.w, board.rs.grid.h]
+	# RS1b pass 4: a stop route cuts each stop's grid at its own lots, so the stop and the grid's city origin are keyed
+	# too (without them stops 2 and 3 kept stop 1's lot: the board, its routes and the camera stayed on the first stop)
+	var key: String = "%s/%d/%d/%d/%s/%s" % [str(gs.c.rctx.get("seed")), gs.c.raids.size(), board.rs.grid.w, board.rs.grid.h,
+		str(gs.c.rctx.get("stopIdx")), str(board.rs.grid.city.get("origin"))]
 	if key != _lot_key:
 		var plan: CityPlan = CityPlan.for_seed(_city.city_seed if _city != null else CityPlan.current_seed())
 		_lot = BRaidStage.target_lot(CityView3D.CONFIG, plan, gs.c, board.rs.grid)
