@@ -145,7 +145,7 @@ func _draw() -> void:
 		var pts: Dictionary = unit_points(b, fr, nxt, tick_u, r, look.fan_k)
 		_units(fr, pts, mono, s)
 		_devices(fr, frames, t, mono, s)
-		_tracers(fr, pts, mono, s)
+		_tracers(fr, frames, t, pts, mono, s)
 		_events(fr, frames, t, pts, mono, s)
 	_plates_open = false
 	for bx in _boxes:
@@ -171,10 +171,9 @@ func _hud(mono: Font, s: float, fr: Dictionary) -> void:
 		node = String((st[si - 1] as Dictionary).get("id", "")) if st[si - 1] is Dictionary else str(st[si - 1])
 	var corp: String = String(view.raid_corp()).to_upper()
 	_hud_text(mono, Vector2(50.0, 98.0) * s, "REC   %s // %s   %s" % [corp, tr("DRONE FEED"), node], hp, Color(Palette.TEXT_HI, a))
-	# RB1: the one round counter (round_plan: the round played, of the stop's planned total)
-	var rp: Dictionary = view.gs.raid.round_plan()
-	var rd: int = int(rp.get("round", 1))
-	var rt: String = "%s %d/%d   %s %d/%d   T+%02d" % [tr("STOP"), si, st.size(), tr("RND"), rd, int(rp.get("total", rd)), view.tick]
+	# the one round counter (BRaidView.round_counter: the replayed round of round_plan's total, as the ROUND bar shows)
+	var rc: Vector2i = view.round_counter()
+	var rt: String = "%s %d/%d   %s %d/%d   T+%02d" % [tr("STOP"), si, st.size(), tr("RND"), rc.x, rc.y, view.tick]
 	var rw: float = mono.get_string_size(rt, HORIZONTAL_ALIGNMENT_LEFT, -1, hp).x
 	_hud_text(mono, Vector2(1590.0 * s - rw, 98.0 * s), rt, hp, Color(Palette.TEXT_HI, a))
 	var br: Vector4 = look.feed_bracket
@@ -266,6 +265,9 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 		for un in mem:
 			bb = bb.expand(pts[int(un["id"])])
 		bb = bb.grow(look.box_unit_px * 0.5 * s + look.box_pad_px * s)
+		var mn: float = look.box_min_px * s
+		if bb.size.x < mn or bb.size.y < mn:
+			bb = Rect2(bb.get_center() - Vector2(maxf(bb.size.x, mn), maxf(bb.size.y, mn)) * 0.5, Vector2(maxf(bb.size.x, mn), maxf(bb.size.y, mn)))
 		_corp_box(bb, hk, s)
 		# the per-type tag: counts most first, ties by key
 		var cnt: Dictionary = {}
@@ -341,6 +343,8 @@ func _plate(mono: Font, r: Rect2, t: String, fill: Color, ink: Color, s: float, 
 		var alt_y: float = r.end.y + 3.0 * s + look.box_hp_h_px * s + 4.0 * s if y < r.position.y else r.position.y - 3.0 * s - h
 		var cands: Array[Rect2] = [pr, Rect2(Vector2(r.position.x, alt_y), pr.size), Rect2(Vector2(r.end.x + 6.0 * s, r.position.y), pr.size),
 			Rect2(Vector2(r.position.x - w - 6.0 * s, r.position.y), pr.size)]
+		# then further out round the box (a lone unit's tag keeps looking before it is dropped)
+		cands.append_array(_LabelLayout.around(r.get_center(), pr.size, r.size * 0.5 + Vector2(6.0, 6.0) * s, look.box_tag_rings, 18.0 * s))
 		pr = _lay.place(cands, 3.0 * s)
 		if not pr.has_area():
 			return
@@ -374,28 +378,41 @@ func _devices(fr: Dictionary, frames: Array, t: int, mono: Font, s: float) -> vo
 
 ## This tick's shots: a tracer from the shooter's cell to the unit hit (stopping short, with a flare) and its
 ## damage chip.
-func _tracers(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
+func _tracers(fr: Dictionary, frames: Array, t: int, pts: Dictionary, mono: Font, s: float) -> void:
 	var b: BRaidBoard = view.board
 	var ink: Color = look.exec_tracer.lerp(Palette.CRT_AMBER, feed_k)
-	for pp in fr.get("pops", []):
-		if pp.get("from") == null:
-			continue
-		var fc: int = int(pp["from"])
-		if fc < 0 or fc >= b.centers.size():
-			continue
-		var a: Vector2 = b.position + b.centers[fc]
-		var z: Vector2 = pts.get(int(pp.get("id", -1)), b.position + b.centers[int(pp["cell"])])
-		var d: Vector2 = (z - a).normalized() if a != z else Vector2.RIGHT
-		var e: Vector2 = z - d * 6.0 * s
-		draw_line(a, e, Color(ink, 0.3), look.tracer_glow_w * s, true)
-		draw_line(a, e, Color(ink, 0.92), look.tracer_mid_w * s, true)
-		draw_line(a, e, Color("#FFF0DE"), look.tracer_core_w * s, true)
-		draw_circle(e, 5.0 * s, Color("#FFF0DE"))
-		_chip(mono, z + Vector2(14.0, -10.0) * s, "-%d" % int(pp["d"]), s)
+	# pass 6: every shot hit of this tick and the `chip_hold_ticks` before it (the sim's own pops), newest first: the
+	# tracer on this tick only, the ring on the unit hit and its "-n" chip on each (older ones fading)
+	for back in range(0, look.chip_hold_ticks + 1):
+		var ti: int = t - back
+		if ti < 0 or ti >= frames.size():
+			break
+		var fade: float = 1.0 - float(back) / float(look.chip_hold_ticks + 1)
+		for pp in (frames[ti] as Dictionary).get("pops", []):
+			if pp.get("from") == null:
+				continue
+			var fc: int = int(pp["from"])
+			if fc < 0 or fc >= b.centers.size():
+				continue
+			var cell: int = int(pp.get("cell", -1))
+			var z0: Vector2 = b.position + b.centers[cell] if cell >= 0 and cell < b.centers.size() else Vector2.INF
+			var z: Vector2 = pts.get(int(pp.get("id", -1)), z0)
+			if z == Vector2.INF:
+				continue
+			if back == 0:
+				var a: Vector2 = b.position + b.centers[fc]
+				var d: Vector2 = (z - a).normalized() if a != z else Vector2.RIGHT
+				var e: Vector2 = z - d * 6.0 * s
+				draw_line(a, e, Color(ink, 0.3), look.tracer_glow_w * s, true)
+				draw_line(a, e, Color(ink, 0.92), look.tracer_mid_w * s, true)
+				draw_line(a, e, Color("#FFF0DE"), look.tracer_core_w * s, true)
+				draw_circle(e, 5.0 * s, Color("#FFF0DE"))
+			draw_arc(z, look.foe_r_px * s + look.hit_ring_px * s * (1.0 + back), 0.0, TAU, 24, Color(Palette.HARM, fade), 2.5 * s, true)
+			_chip(mono, z + Vector2(14.0, -10.0) * s, "-%d" % int(pp["d"]), s, fade)
 
 
 ## A bold damage chip "-n" on glass with a HARM border, stepped up clear of the chips laid before it.
-func _chip(mono: Font, at: Vector2, t: String, s: float) -> void:
+func _chip(mono: Font, at: Vector2, t: String, s: float, a: float = 1.0) -> void:
 	var fs: int = int(look.chip_px * s)
 	var w: float = mono.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var r := Rect2(at - Vector2(0, fs * 1.1), Vector2(w + 12.0 * s, fs * 1.15))
@@ -409,10 +426,10 @@ func _chip(mono: Font, at: Vector2, t: String, s: float) -> void:
 			break
 		r.position += Vector2(r.size.x * 0.35, -r.size.y - 3.0 * s)
 	_chips.append(r)
-	draw_rect(r, Color("#050D1C", 0.9))
-	draw_rect(r, Palette.HARM, false, 2.0 * s)
-	draw_string(mono, Vector2(r.position.x + 6.0 * s, r.end.y - fs * 0.22), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.TEXT_HI)
-	draw_string(mono, Vector2(r.position.x + 6.0 * s + 1.0, r.end.y - fs * 0.22), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.TEXT_HI)
+	draw_rect(r, Color("#050D1C", 0.9 * a))
+	draw_rect(r, Color(Palette.HARM, a), false, 2.0 * s)
+	draw_string(mono, Vector2(r.position.x + 6.0 * s, r.end.y - fs * 0.22), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Palette.TEXT_HI, a))
+	draw_string(mono, Vector2(r.position.x + 6.0 * s + 1.0, r.end.y - fs * 0.22), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Palette.TEXT_HI, a))
 
 
 ## The device that sits at `cell` in the round's device record (ev.devs), its kind ("" = none).
@@ -510,10 +527,23 @@ func _pop(mono: Font, at: Vector2, text: String, t: int, hue: Color, s: float) -
 func _zone_core(mono: Font, s: float) -> void:
 	var a: float = feed_k
 	if zone_pts.size() > 2:
+		# the HUD's panels: a dash under one is skipped (no stray line through a readout)
+		var panels: Array[Rect2] = []
+		for ar in view.look_skin().reserved_rects():
+			panels.append(ar.grow(6.0 * s))
 		for i in zone_pts.size():
 			if i % 2 == 0:
 				var p0: Vector2 = zone_pts[i]
 				var p1: Vector2 = zone_pts[(i + 1) % zone_pts.size()]
+				if p0 == Vector2.INF or p1 == Vector2.INF:
+					continue
+				var under: bool = false
+				for pr in panels:
+					if pr.has_point(p0) or pr.has_point(p1) or pr.has_point((p0 + p1) * 0.5):
+						under = true
+						break
+				if under:
+					continue
 				draw_line(p0, p1, Color(Palette.NET_BG_OUTER, 0.7 * a), 6.0 * s)
 				draw_line(p0, p1, Color(look.tac_zone, 0.9 * a), 2.6 * s)
 	var b: BRaidBoard = view.board
@@ -588,16 +618,23 @@ func _verdict(disp: Font, mono: Font, s: float) -> void:
 	cy = maxf(cy, 190.0 * s + bh * 0.5)
 	var band := Rect2(Vector2(0, cy - bh * 0.5), Vector2(size.x, bh))
 	draw_rect(band, Palette.NET_BG_OUTER)
-	draw_rect(Rect2(band.position, Vector2(band.size.x, 3.0 * s)), hue)
-	draw_rect(Rect2(Vector2(0, band.end.y - 3.0 * s), Vector2(band.size.x, 3.0 * s)), hue)
-	var u: float = clampf(verdict_t / 0.14, 0.0, 1.0)
-	var k: float = lerpf(1.6, 1.0, u * u)
+	var rp: float = look.verdict_rule_px * s
+	draw_rect(Rect2(band.position, Vector2(band.size.x, rp)), hue)
+	draw_rect(Rect2(Vector2(0, band.end.y - rp), Vector2(band.size.x, rp)), hue)
+	# the slam: from verdict_slam_k down past 1 to 1 (a small overshoot), the word stamped dark on a slab of the hue
+	var u: float = clampf(verdict_t / maxf(look.verdict_slam_s, 0.001), 0.0, 1.0) if Motion.animating() else 1.0
+	var k: float = lerpf(look.verdict_slam_k, 1.0, u * u) - sin(u * PI) * 0.06
 	var fs: int = int(look.verdict_px * s * k)
 	var w: float = disp.get_string_size(verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var at := Vector2(size.x * 0.5 - w * 0.5, cy + fs * 0.12)
-	for o in [Vector2(-4, 0), Vector2(4, 0), Vector2(0, -4), Vector2(0, 4)]:
-		draw_string(disp, at + o * s, verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.NET_BG_OUTER)
-	draw_string(disp, at, verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, hue)
+	var pad: float = look.verdict_slab_pad_px * s
+	var slab := Rect2(Vector2(size.x * 0.5 - w * 0.5 - pad, band.position.y + rp + 4.0 * s), Vector2(w + pad * 2.0, bh * 0.66 - rp))
+	draw_rect(slab, hue)
+	var at := Vector2(size.x * 0.5 - w * 0.5, slab.get_center().y + fs * 0.36)
+	draw_string(disp, at, verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.NET_BG_OUTER)
+	# the flash over the band, fading out
+	var fu: float = clampf(verdict_t / maxf(look.verdict_flash_s, 0.001), 0.0, 1.0) if Motion.animating() else 1.0
+	if fu < 1.0:
+		draw_rect(band, Color(Palette.TEXT_HI, look.verdict_flash_a * (1.0 - fu)))
 	var ss: int = int(look.verdict_sub_px * s)
 	var sw: float = mono.get_string_size(verdict_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ss).x
 	draw_string(mono, Vector2(size.x * 0.5 - sw * 0.5, band.end.y - ss * 0.7), verdict_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Palette.TEXT_HI)

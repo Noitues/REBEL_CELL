@@ -819,6 +819,12 @@ func _story() -> void:
 		hv0.noir_stage.start_reveal()
 		await _frames(26)
 		await _story_shot("brief", "Briefing on the city view: RAID INCOMING, the corp's route to our HQ dashed in its ink, the legs drawing in from the corp's end", 2)
+		var hvd: BRaidView = _raid_view()
+		if hvd != null:
+			var tl: Array = []
+			for td: Dictionary in hvd._noir_tags.tags:
+				tl.append("%s@%s" % [td.get("id", ""), str(td["at"])])
+			print("CRITICCAP brieftags safe=%s tags=%s placed=%d avoid=%d" % [str(hvd._noir_tags.safe), " ".join(tl), hvd._noir_tags.placed.size(), hvd._noir_tags.avoid.size()])
 	else:
 		await _story_shot("brief", "Briefing: SOLACE intel on the raid, the stops chain TARGET %s > THEN > END HQ" % _story_stop_id())
 	var hv: BRaidView = _raid_view()

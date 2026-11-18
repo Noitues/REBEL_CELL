@@ -785,7 +785,7 @@ func moments_data() -> Dictionary:
 		var leaked: int = 0
 		for p in ev.get("paths", []):
 			leaked += int((p as Dictionary).get("leaked", 0))
-		out["playback"] = {"round": int(ev.get("round", 1)), "rounds": _round_total(st), "tick": tick,
+		out["playback"] = {"round": round_counter().x, "rounds": round_counter().y, "tick": tick,
 			"ticks": _frames().size(), "speed": play_speed, "playing": playing, "leaked": leaked,
 			"hq_hit": gs.raid.hq_hit_for(leaked)}  # RB1: the HQ damage those units cost (capped), for the "HQ -n" chip
 	return out
@@ -1107,7 +1107,10 @@ func _place_noir(r: Rect2) -> void:
 	_noir_tags.size = r.size
 	_noir_tags.tags = _noir_tag_list(cam, rt)
 	var av: Array[Rect2] = []
-	for pq: PackedVector2Array in board.polys:
+	# pass 6: the board's cells only while the board shows (the briefing's city view hides it; its cells there are
+	# not marks the labels must clear)
+	var cells_on: bool = not holo_on() or board.holo_k > 0.0
+	for pq: PackedVector2Array in (board.polys if cells_on else []):
 		var bb := Rect2(pq[0], Vector2.ZERO)
 		for q in pq:
 			bb = bb.expand(q)
@@ -1119,6 +1122,10 @@ func _place_noir(r: Rect2) -> void:
 			_noir_tags.avoid.append(Rect2(rr.position - r.position, rr.size))
 		var sf: Rect2 = _holo_safe(r)
 		_noir_tags.safe = Rect2(Vector2(sf.position.x, maxf(0.0, sf.position.y - 60.0 * _u())), Vector2(sf.size.x, sf.size.y + 60.0 * _u()))
+		if step() == STEP_BRIEF:
+			# pass 6: the briefing's stop labels may use the whole picture below the top bar (the HUD's panels are in
+			# `avoid`); the route has to read in the world
+			_noir_tags.safe = Rect2(Vector2(16.0, 96.0) * _u(), r.size - Vector2(32.0, 112.0) * _u())
 		# the zone's own marks (the core, its pips, the badges, the post labels: the board's last draw) come first
 		for hbk in board.holo_blocked:
 			_noir_tags.avoid.append(Rect2(hbk.position + board.position - _noir_tex.position, hbk.size))
@@ -1157,12 +1164,24 @@ func _noir_tag_list(cam: CityIsoCamera, rt: Dictionary) -> Array[Dictionary]:
 			for o in gs.occupants(id):
 				crew.append(o.cs)
 		var tp: Vector2 = cam.project(nt["top"])
+		# pass 6: a tower whose top leaves the frame (the briefing's low camera) is tagged at its foot, on the route
+		var pic := Rect2(Vector2.ZERO, _noir_tex.size)
+		if not pic.has_point(tp):
+			var top3: Vector3 = nt["top"]
+			var foot: Vector2 = cam.project(Vector3(top3.x, 0.0, top3.z))
+			if foot != Vector2.INF and pic.has_point(foot):
+				tp = foot
 		# int19: only the nodes on screen carry a tag (A-203 holo: every stop carries one, held at the frame's edge)
-		if not Rect2(Vector2.ZERO, _noir_tex.size).has_point(tp):
+		var held_in: bool = false
+		if not pic.has_point(tp):
 			if not holo_on() or tp == Vector2.INF:
 				continue
 			tp = tp.clamp(Vector2(60.0, 150.0), _noir_tex.size - Vector2(420.0, 260.0))
-		out.append({"at": tp, "text": text, "ink": nt["ink"], "crew": crew, "id": id, "prio": 0 if role == RaidStopMarks.TARGET else (2 if id == RaidRoute.HQ else 1)})
+			held_in = true
+		# pass 6: the marker word (the endpoint glyph drawn on the path, never dropped): the stop's role, HQ its heart
+		var mark: String = "hq" if id == RaidRoute.HQ else role
+		out.append({"at": tp, "text": text, "ink": nt["ink"], "crew": crew, "id": id, "mark": mark, "held_in": held_in,
+			"prio": 0 if role == RaidStopMarks.TARGET else (2 if id == RaidRoute.HQ else 1)})
 	return out
 
 
@@ -1257,12 +1276,9 @@ func _holo_seat(cfg: CityConfig, lk: RaidNoirStageLook, base: CityIsoCamera, rt:
 		fit.append(focus + Vector3(cos(TAU * i / 32.0), 0.0, sin(TAU * i / 32.0)) * zr * 1.08)
 	var cell_bu: float = BRaidStage.cell_lots(cfg, g) * cfg.lot_bu
 	for p in g.paths:
-		if p.cells.size() >= 2:
-			var c0: RaidGrid.Cell = g.cells[p.cells[0]]
-			var c1: RaidGrid.Cell = g.cells[p.cells[1]]
-			var w0: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, c0.x, c0.y, at))
-			var w1: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, c1.x, c1.y, at))
-			fit.append(w0 + (w0 - w1).normalized() * cell_bu * (lk.lane_out_cells + 0.5))
+		var lw: PackedVector3Array = _lane_world(cfg, g, at, lk, p)
+		if not lw.is_empty():
+			fit.append(lw[0] + (lw[0] - lw[1]).normalized() * cell_bu * 0.5)
 	for it in 4:
 		var bb := Rect2(ch.project(fit[0]), Vector2.ZERO)
 		for q in fit:
@@ -1445,18 +1461,24 @@ func _holo_dress(r: Rect2) -> void:
 	_holo_lanes.modulate = Color(1, 1, 1, board.holo_k)
 	_holo_lanes.visible = board.holo_k > 0.0
 	for p in g.paths:
-		if p.cells.size() < 2:
+		var lw: PackedVector3Array = _lane_world(cfg, g, at, lk, p)
+		if lw.size() < 2:
 			continue
-		var c0: RaidGrid.Cell = g.cells[p.cells[0]]
-		var c1: RaidGrid.Cell = g.cells[p.cells[1]]
-		var w0: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, c0.x, c0.y, at))
-		var w1: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, c1.x, c1.y, at))
-		var dir: Vector3 = (w0 - w1).normalized()
+		# A-203 pass 6: the lane as one heavy arrowed path, from its spawn badge outside the zone along the real lane
+		# cells to the cell before the core (resampled so the chevrons run evenly round the turns)
 		var pts := PackedVector2Array()
-		var steps: int = 16
-		for i in steps + 1:
-			var q: Vector3 = w0 + dir * cell_bu * (lk.lane_out_cells - (lk.lane_out_cells - 1.35) * float(i) / float(steps))
-			pts.append(cam.project(q))
+		for i in range(1, lw.size()):
+			var sub: int = 6
+			for j in sub:
+				var q: Vector3 = lw[i - 1].lerp(lw[i], float(j) / float(sub))
+				var pp: Vector2 = cam.project(q)
+				if pp != Vector2.INF:
+					pts.append(pp)
+		var pe: Vector2 = cam.project(lw[lw.size() - 1])
+		if pe != Vector2.INF:
+			pts.append(pe)
+		if pts.size() < 2:
+			continue
 		var ln2 := Line2D.new()
 		ln2.points = pts
 		ln2.width = lk.lane_width_px * r.size.y / 1080.0
@@ -1482,13 +1504,13 @@ func _holo_dress(r: Rect2) -> void:
 		# a lit rail under the chevrons so the lane reads as a path on the bright board
 		var rail := Line2D.new()
 		rail.points = pts
-		rail.width = ln2.width * 0.28
+		rail.width = ln2.width * 0.4
 		rail.default_color = Color(lk.lane_badge_ink, 0.75)
 		rail.joint_mode = Line2D.LINE_JOINT_ROUND
 		_holo_lanes.add_child(rail)
 		_holo_lanes.add_child(ln2)
 		var letter: String = char(65 + p.id)
-		board.holo_badges.append({"at": cam.project(w0 + dir * cell_bu * 1.05), "letter": letter, "n": int(counts.get(letter, 0))})
+		board.holo_badges.append({"at": cam.project(lw[0]), "letter": letter, "n": int(counts.get(letter, 0))})
 	# FREE CELLS under the CORE chip
 	board.holo_free_at = Vector2.INF
 	var core_chip: Control = find_child("CoreChip", true, false) as Control
@@ -2474,8 +2496,46 @@ func _place_report(bg: PanelContainer, sc: ScrollContainer, r: Rect2) -> void:
 
 ## The round the strip names: the round played back during playback, else the round being planned.
 ## RB1: the stop's planned rounds (the rules' round_plan total), the one number every round counter divides by.
+## A-203 pass 6: lane `p` in world space for the holoboard: its spawn origin (outside the zone circle by
+## `lane_out_cells`, on the line in from the entry), then the centre of each of its cells from the entry to the one
+## before the core. Empty for a path under two cells.
+func _lane_world(cfg: CityConfig, g: RaidGrid, at: Vector2, lk: RaidNoirStageLook, p: RaidGrid.Path) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if p.cells.size() < 2:
+		return out
+	var cell_bu: float = BRaidStage.cell_lots(cfg, g) * cfg.lot_bu
+	var zr: float = cell_bu * Vector2(g.w, g.h).length() * 0.5
+	var zc: Vector3 = CityIsoCamera.lot_to_world(cfg, at)
+	var ws := PackedVector3Array()
+	for ci in p.cells:
+		var c: RaidGrid.Cell = g.cells[ci]
+		ws.append(CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, c.x, c.y, at)))
+	var dir: Vector3 = (ws[0] - ws[1]).normalized()
+	# out along `dir` until clear of the zone circle, then lane_out_cells further
+	var t0: float = 0.0
+	var rel: Vector3 = ws[0] - zc
+	var bq: float = rel.dot(dir)
+	var cq: float = rel.length_squared() - zr * zr
+	if cq < 0.0:
+		t0 = -bq + sqrt(maxf(0.0, bq * bq - cq))
+	out.append(ws[0] + dir * (t0 + cell_bu * lk.lane_out_cells))
+	for i in maxi(1, ws.size() - 1):
+		out.append(ws[i])
+	return out
+
+
 func _round_total(st: BRaidState) -> int:
 	return maxi(1, st.lv.rounds)
+
+
+## A-203 pass 6: the one round counter every raid readout shows (the ROUND bar, the drone feed's RND): x = the round
+## on screen (the replayed round `ev.round` while playing back, else round_plan's round), y = round_plan's total.
+func round_counter() -> Vector2i:
+	var rp: Dictionary = gs.raid.round_plan() if gs.raid != null else {}
+	var rd: int = int(rp.get("round", 1))
+	if step() == STEP_PLAYBACK and gs.c.rev is Dictionary:
+		rd = int((gs.c.rev as Dictionary).get("round", rd))
+	return Vector2i(rd, maxi(rd, int(rp.get("total", rd))))
 
 
 func _round_shown(st: BRaidState) -> int:

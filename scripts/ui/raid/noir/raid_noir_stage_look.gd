@@ -395,6 +395,10 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var tag_leader_px: float = 1.5
 @export var tag_leader_alpha: float = 0.9
 @export var badge_r: float = 15.0
+## A-203 pass 6: the radius of a stop's endpoint marker on the route (reticle / flag / heart / cross), px.
+@export var marker_r: float = 13.0
+## How many rings out (24 px each) a stop label searches round its marker before it is dropped.
+@export var tag_rings: int = 10
 @export var badge_px: int = 14
 
 @export_group("Holo city view")
@@ -477,10 +481,10 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var tac_core: Color = Color("#FF4FB8")
 @export var tac_tether: Color = Color("#B8FF5A")
 @export var tac_plate: Color = Color("#0A0F1C")
-## The intel lanes (shaders/raid_noir/intel_lane.gdshader, raid_addons lane spec): from `lane_out_cells` cells
-## outside the entry into it, `lane_width_px` wide; the A xN badge at the lane's mouth.
-@export var lane_out_cells: float = 3.0
-@export var lane_width_px: float = 32.0
+## The intel lanes (shaders/raid_noir/intel_lane.gdshader, raid_addons lane spec): pass 6, from a spawn origin
+## `lane_out_cells` cells outside the zone circle along the real lane cells to the cell before the core, `lane_width_px` wide; the A xN badge at the spawn origin.
+@export var lane_out_cells: float = 2.4
+@export var lane_width_px: float = 40.0
 @export var lane_badge_r_px: float = 19.0
 @export var lane_badge_px: int = 24
 @export var lane_badge_ink: Color = Palette.NOIR_NODE_CYAN
@@ -528,6 +532,13 @@ static var hostile_override: int = -1
 @export var tracer_mid_w: float = 6.0
 @export var tracer_core_w: float = 2.5
 @export var chip_px: int = 20
+## A-203 pass 6: every hit shows its damage: a hit's "-n" chip and a ring on the unit hit stay `chip_hold_ticks` ticks
+## after the tick it landed on (fading), so a still or a fast replay shows each unit hit; a lone unit's tracking box is
+## at least `box_min_px` square and its type tag is never dropped (it searches `box_tag_rings` rings round the box).
+@export var chip_hold_ticks: int = 3
+@export var hit_ring_px: float = 4.0
+@export var box_min_px: float = 46.0
+@export var box_tag_rings: int = 4
 @export var pop_tag_px: int = 13
 @export var pop_text_px: int = 22
 @export var pop_offset_px: Vector2 = Vector2(58.0, -64.0)
@@ -541,6 +552,15 @@ static var hostile_override: int = -1
 ## (false = the hostile ink); the band sits `verdict_gap_px` above the zone's top.
 @export var verdict_lost_dim: bool = true
 @export var verdict_gap_px: float = 18.0
+## A-203 pass 6: the beat's weight. The word is stamped dark on a solid slab of the verdict's hue (the hue stays the
+## knob's choice); it slams in from `verdict_slam_k` scale over `verdict_slam_s` s with a `verdict_flash_a` white
+## flash over the band fading in `verdict_flash_s` s; the band's rules are `verdict_rule_px` thick.
+@export var verdict_slam_k: float = 1.8
+@export var verdict_slam_s: float = 0.16
+@export var verdict_flash_a: float = 0.55
+@export var verdict_flash_s: float = 0.3
+@export var verdict_rule_px: float = 6.0
+@export var verdict_slab_pad_px: float = 28.0
 ## Foe vs friend by shape and value: corp units are filled warm-white lettered discs with a dark rim (`foe_r_px`),
 ## our crew cyan rounded shields; the per-type count tags at `box_tag_px`.
 @export var foe_r_px: float = 13.0

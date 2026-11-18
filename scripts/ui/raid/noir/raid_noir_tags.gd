@@ -65,12 +65,29 @@ func _draw() -> void:
 	# others, ids breaking ties) against the zone's marks and the HUD's panels; a tag that cannot be placed is dropped
 	var lay: _LabelLayout = _LabelLayout.new()
 	lay.setup(safe, avoid)
+	if not corp_plate.is_empty():
+		lay.taken.append(_corp_plate_rect().grow(6.0))
 	placed = []
 	var order: Array = tags.duplicate()
 	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var pa: int = int(a.get("prio", 1))
 		var pb: int = int(b.get("prio", 1))
 		return pa < pb if pa != pb else String(a.get("id", "")) < String(b.get("id", "")))
+	# pass 6: the endpoint markers first (a reticle on the target, a flag on THEN, a heart on our HQ, a cross on a fallen
+	# stop) on the path itself; they are never dropped, and the labels lay round them
+	var cen := Vector2.ZERO
+	var nc: int = 0
+	for t: Dictionary in order:
+		var at0: Vector2 = t["at"]
+		if at0 == Vector2.INF:
+			continue
+		cen += at0
+		nc += 1
+		# a stop held at the frame's edge (off screen) keeps its marker there, ringed, pointing the way
+		lay.taken.append(_marker(at0, String(t.get("mark", "")), t["ink"]))
+		if bool(t.get("held_in", false)):
+			draw_arc(at0, look.marker_r + 7.0, 0.0, TAU, 28, Color(t["ink"], 0.6), 1.5, true)
+	cen = cen / float(nc) if nc > 0 else safe.get_center()
 	for t: Dictionary in order:
 		var at: Vector2 = t["at"]
 		if at == Vector2.INF:
@@ -84,14 +101,31 @@ func _draw() -> void:
 		for cs in crew:
 			crew_w = maxf(crew_w, look.badge_r * 2.0 + look.tag_pad * 3.0 + font.get_string_size(tr("%s STASHED") % cs.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, look.badge_px).x)
 		var sz := Vector2(maxf(w, crew_w), fs * 1.6 + crew_h + (look.tag_pad if crew.size() > 0 else 0.0))
-		var box: Rect2 = lay.place(_LabelLayout.around(at, sz, Vector2(absf(look.tag_offset.x) * 0.6, absf(look.tag_offset.y) * 0.6), 5, 24.0), 6.0)
+		# the candidates nearest first, and within a ring the side facing away from the route's centre first, so the
+		# stops' labels spread along the route instead of stacking on one side
+		var cands: Array[Rect2] = _LabelLayout.around(at, sz, Vector2(absf(look.tag_offset.x) * 0.6, absf(look.tag_offset.y) * 0.6), look.tag_rings, 24.0)
+		var away: Vector2 = (at - cen).normalized() if at.distance_to(cen) > 1.0 else Vector2(1.0, -1.0).normalized()
+		var keyed: Array = []
+		for ci in cands.size():
+			keyed.append([ci / 6, -(cands[ci].get_center() - at).normalized().dot(away), ci])
+		keyed.sort_custom(func(x: Array, y: Array) -> bool:
+			if x[0] != y[0]:
+				return x[0] < y[0]
+			if not is_equal_approx(x[1], y[1]):
+				return x[1] < y[1]
+			return x[2] < y[2])
+		var ordered: Array[Rect2] = []
+		for kq in keyed:
+			ordered.append(cands[int(kq[2])])
+		var box: Rect2 = lay.place(ordered, 6.0)
 		if not box.has_area():
 			continue
 		placed.append(box)
 		var r := Rect2(box.position, Vector2(w, fs * 1.6))
 		var lead: Vector2 = Vector2(clampf(at.x, r.position.x, r.end.x), r.end.y if at.y > r.end.y else (r.position.y if at.y < r.position.y else r.get_center().y))
-		draw_line(at, lead, Color(ink, look.tag_leader_alpha), look.tag_leader_px, true)
-		draw_circle(at, look.tag_leader_px * 1.8, ink)
+		var from: Vector2 = at + (lead - at).normalized() * (look.marker_r + 3.0)
+		if at.distance_to(lead) > look.marker_r + 3.0:
+			draw_line(from, lead, Color(ink, look.tag_leader_alpha), look.tag_leader_px, true)
 		draw_rect(r, Color(Palette.NOIR_SKY, 0.92))
 		draw_rect(r, ink, false, look.tag_edge_px)
 		draw_string(font, Vector2(r.position.x + look.tag_pad, r.get_center().y + fs * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
@@ -114,17 +148,54 @@ func _draw() -> void:
 		_corp_plate(font)
 
 
+## Pass 6: a stop's endpoint marker at `at` on the route (`mark`: target = a reticle, then = a flag, hq = a heart,
+## fell = a cross, else a ring), in `ink` on a dark disc; returns the rect it covers.
+func _marker(at: Vector2, mark: String, ink: Color) -> Rect2:
+	var r: float = look.marker_r
+	draw_circle(at, r + 3.0, Palette.NOIR_SKY)
+	draw_arc(at, r + 3.0, 0.0, TAU, 28, ink, 2.0, true)
+	match mark:
+		RaidStopMarks.TARGET:
+			draw_arc(at, r * 0.6, 0.0, TAU, 24, ink, 2.5, true)
+			for d in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+				draw_line(at + d * r * 0.25, at + d * r * 0.95, ink, 2.5, true)
+		RaidStopMarks.THEN:
+			draw_line(at + Vector2(-r * 0.35, r * 0.75), at + Vector2(-r * 0.35, -r * 0.75), ink, 2.5, true)
+			draw_colored_polygon(PackedVector2Array([at + Vector2(-r * 0.35, -r * 0.75), at + Vector2(r * 0.7, -r * 0.4),
+				at + Vector2(-r * 0.35, -r * 0.05)]), ink)
+		"hq":
+			var h: float = r * 0.42
+			draw_circle(at + Vector2(-h, -h * 0.5), h, ink)
+			draw_circle(at + Vector2(h, -h * 0.5), h, ink)
+			draw_colored_polygon(PackedVector2Array([at + Vector2(-h * 1.95, -h * 0.25), at + Vector2(h * 1.95, -h * 0.25),
+				at + Vector2(0.0, h * 1.9)]), ink)
+		"fell":
+			draw_line(at + Vector2(-r, -r) * 0.55, at + Vector2(r, r) * 0.55, ink, 3.0, true)
+			draw_line(at + Vector2(r, -r) * 0.55, at + Vector2(-r, r) * 0.55, ink, 3.0, true)
+		_:
+			draw_arc(at, r * 0.45, 0.0, TAU, 20, ink, 2.5, true)
+	return Rect2(at - Vector2(r + 3.0, r + 3.0), Vector2(r + 3.0, r + 3.0) * 2.0)
+
+
+const CORP_PX: int = 30
+const CORP_SEAL_R: float = 20.0
+
+
+## The rect the briefing's corp billing plate covers.
+func _corp_plate_rect() -> Rect2:
+	var w: float = Palette.display().get_string_size(String(corp_plate["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, CORP_PX).x
+	return Rect2(corp_plate["at"], Vector2(w + CORP_SEAL_R * 2.0 + 30.0, CORP_SEAL_R * 2.0 + 14.0))
+
+
 ## The briefing's corp billing: the raiding corp's seal (its initial in a double ring, the intel card's mark) and its
 ## name on a plate under the RAID INCOMING sticker.
 func _corp_plate(font: Font) -> void:
 	var disp: Font = Palette.display()
-	var at: Vector2 = corp_plate["at"]
 	var ink: Color = corp_plate["ink"]
 	var nm: String = String(corp_plate["name"])
-	var px: int = 30
-	var w: float = disp.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	var sr: float = 20.0
-	var r := Rect2(at, Vector2(w + sr * 2.0 + 30.0, sr * 2.0 + 14.0))
+	var px: int = CORP_PX
+	var sr: float = CORP_SEAL_R
+	var r: Rect2 = _corp_plate_rect()
 	draw_rect(r.grow(2.0), Palette.INK)
 	draw_rect(r, Color(Palette.NOIR_SKY, 0.95))
 	draw_rect(r, ink, false, 2.5)
