@@ -190,7 +190,7 @@ func _draw_slots(px: float) -> void:
 			# critic r1 (raid 1, r8_place): the held piece's slots are lit cyan cells at full value
 			# RS1b pass 7 (judge raid_ig10: "never the flat quads"): an outlined cell with its glow and ground decal
 			if look.slot_outlined:
-				_outlined_cell(polys[c], centers[c], BRaidLook.GRID, 1.0, true, cell_state(int(c)))
+				_outlined_cell(polys[c], centers[c], look.target_slot_ink, 1.0, true, cell_state(int(c)))  # RS1b pass 9: not the pale grid glass
 				continue
 			var ring: PackedVector2Array = polys[c].duplicate()
 			ring.append(polys[c][0])

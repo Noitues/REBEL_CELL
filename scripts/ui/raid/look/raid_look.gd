@@ -230,7 +230,7 @@ const PATH := "res://content/config/raid_look.tres"
 ## many cells it reaches past the cells' hull, its drop shadow alpha and its kerb line's alpha.
 @export var plaza_on: bool = true
 @export var plaza_ink: Color = Palette.NIGHT_SKY
-@export var plaza_alpha: float = 0.82
+@export var plaza_alpha: float = 0.7
 @export var plaza_grow: float = 0.35
 @export var plaza_shadow_alpha: float = 0.5
 @export var plaza_kerb_alpha: float = 0.5
