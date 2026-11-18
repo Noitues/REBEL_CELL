@@ -2,7 +2,7 @@ class_name BStreetHud
 extends Control
 ## SC5a (art's netrun street look B4): the HUD of the netrun street over the city, under the one HudBar (E6: no header strip
 ## of its own): the one glass column on the right (the hover card, its last line the final target), the controls (bottom
-## right: GO and GRID VIEW) and the collapsible minimap with the route-state legend strip (bottom left). Words and numbers
+## right: GO and CITY) and the collapsible minimap with the route-state legend strip (bottom left). Words and numbers
 ## come from BStreetInfo (session and levers), colors from BStreetLook.
 ## Signal Up: the two keys emit `go_pressed` / `grid_pressed`, the minimap fold emits `mini_toggled`; the view decides.
 ## Every piece is its own node (separate and movable); the root ignores the mouse, only the buttons take it.
@@ -178,11 +178,8 @@ func _make_card() -> Control:
 			pic.material = picture_source.call("room_picture_material", n.id) as Material
 		v.add_child(pic)
 	v.add_child(BHqLook.text(String(info["title"]), disp, UiTheme.font_px(UiTheme.HEADING), INK))
-	# E5 (A-186, no L numbers and no room ids on screen): the subtitle is the room's place alone (BStreetInfo's "sub" keeps
-	# the layer and the id for build's own uses)
-	var place: String = n.place.to_upper()
-	if place != "":
-		v.add_child(BHqLook.text(place, mono, UiTheme.font_px(UiTheme.CAPTION), DIM))
+	if String(info["sub"]) != "":
+		v.add_child(BHqLook.text(String(info["sub"]), mono, UiTheme.font_px(UiTheme.CAPTION), DIM))
 	v.add_child(_rule())
 	for row in info["rows"]:
 		v.add_child(BHqLook.text(String(row), body, UiTheme.font_px(UiTheme.BODY), INK, true))
@@ -276,7 +273,7 @@ func _build_controls(vs: Vector2) -> void:
 	row.size = Vector2(w, BStreetLook.CONTROLS_H)
 	add_child(row)
 	_controls = row
-	# the GO key's text width: its share of the row (2 : 1 with GRID VIEW) less its glass margins and edge
+	# the GO key's text width: its share of the row (2 : 1 with CITY) less its glass margins and edge
 	_go_text_w = (w - BStreetLook.GAP) * 2.0 / 3.0 - 2.0 * (BStreetLook.KEY_PAD + BStreetLook.EDGE_PX)
 	_go = _key("GoRoom", BStreetLook.ROUTE_HOVERED, 2.0)
 	_go.pressed.connect(func() -> void: go_pressed.emit())
@@ -286,7 +283,7 @@ func _build_controls(vs: Vector2) -> void:
 	row.add_child(_grid)
 	var gv: VBoxContainer = _grid.get_child(0)
 	var grid_w: float = (w - BStreetLook.GAP) / 3.0 - 2.0 * (BStreetLook.KEY_PAD + BStreetLook.EDGE_PX)
-	var gt: String = tr("GRID VIEW")
+	var gt: String = tr("CITY")
 	var gl: Label = BHqLook.text(gt, Palette.display(), _fit_px(gt, Palette.display(), UiTheme.font_px(UiTheme.LABEL),
 		UiTheme.font_px(UiTheme.CAPTION), grid_w), BHqLook.cyan())
 	var gs2: Label = BHqLook.text(tr("[G]  the city"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), DIM)
