@@ -166,7 +166,13 @@ func _gspec_of(rt: Dictionary) -> Dictionary:
 	if g.city != null:
 		# RC1 city mode: the layout is cut from the campaign's real city (road and site raids alike); the rules read it
 		# like any page-form layout. `city` = where the board lies on the city's lots (the view's).
-		var cut: Dictionary = g.city.raid_layout(rt, int(rt["lanes"]), g.RK.cfg.grid_w, g.RK.cfg.grid_h, g.RK.cfg)
+		var at: Vector2i = BCityMap.NO_LOT
+		if bool(rt.get("small", false)) and rt.get("stops") is Array:
+			# RS1b: a compact raid cuts each stop's board at its place on the local graph, not at its far-away door
+			var cl: Dictionary = g.city.compact_lots(rt["stops"], g.city.our_row)
+			if cl.has(String(rt["sourceId"])):
+				at = cl[String(rt["sourceId"])]
+		var cut: Dictionary = g.city.raid_layout(rt, int(rt["lanes"]), g.RK.cfg.grid_w, g.RK.cfg.grid_h, g.RK.cfg, at)
 		gs["layout"] = cut["layout"]
 		gs["city"] = cut["city"]
 	var gsites: Array = []
@@ -218,6 +224,16 @@ func stop_grid(stop_i: int) -> RaidGrid:
 		return null
 	var gs: Variant = _stop_gspecs.get(String(R["stops"][stop_i]))
 	return grid_of(gs) if gs is Dictionary else null
+
+
+## RS1b: the route's two off-map ends, read-only, for the view / art: {corp: {lot, dir}, home: {lot, dir}} (the compact
+## graph's end lots and the direction each edge path leaves toward the real corporation HQ / our real HQ). {} when the
+## raid has no route, golden mode, or compact is off.
+func route_ends() -> Dictionary:
+	var R: Dictionary = _c().rctx
+	if g.city == null or not R.get("stops") is Array:
+		return {}
+	return g.city.route_ends(R["stops"], g.city.our_row)
 
 
 ## RR2: the dock sockets of route stop `stop_i` (0 = the first stop) as the stop will find them, for the view / art to

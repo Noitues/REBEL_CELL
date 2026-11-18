@@ -39,6 +39,15 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 @export var raid_entry_gap: int = 3
 ## Coarser cells tried (one lot more each) when the validator refuses a cut, before lanes are dropped.
 @export var raid_cut_retries: int = 3
+## RS1b (designer A-187 / A-188, 2026-11-17: "raid stops are far too far apart"): the route's stop boards lie on a
+## compact local graph of real street lots (the first stop at its real door, the rest along the real walk toward our
+## HQ, `raid_stop_spacing_lots` apart) instead of at each site's far-away door. false = the stops' real doors (the
+## geometry before RS1b, bit for bit).
+@export var raid_compact: bool = true
+## RS1b: the most street lots (walk steps) between two consecutive stop boards on the compact graph (a stop keeps its
+## real step along the walk when that is nearer). A board is 9 x 2 lots wide, so 16 lots leaves the boards side by side
+## and a route of target + 2 sites + home spans at most 48 lots, one plan frame at the B5 block scale.
+@export var raid_stop_spacing_lots: int = 16
 
 @export_group("Netrun rooms")
 ## Lots of street per netrun layer (A-127: one layer every 2 lots).
@@ -177,6 +186,8 @@ func validate() -> PackedStringArray:
 		out.append("City config: road_cut must be last_stretch or whole_route.")
 	if route_pass_lots < 0:
 		out.append("City config: route_pass_lots must be at least 0.")
+	if raid_stop_spacing_lots < 1:
+		out.append("City config: raid_stop_spacing_lots must be at least 1.")
 	if raid_cell_lots_min < 1 or site_raid_cell_lots < 1:
 		out.append("City config: raid cells must be at least 1 lot.")
 	if raid_entry_gap < 1 or raid_cut_retries < 0:
