@@ -63,6 +63,7 @@ keys,en
 "%d of %d outcomes of route %s end %s, +%d INFECTED.","%d of %d outcomes of route %s end %s, +%d INFECTED."
 %d powered,%d powered
 "%d raids queued. A raid leaves the queue at its aftermath, when it is dealt with.","%d raids queued. A raid leaves the queue at its aftermath, when it is dealt with."
+%d stickers . %d kinds . pick one to see its moves,%d stickers . %d kinds . pick one to see its moves
 %d still at large.,%d still at large.
 %d talent offers wait for the next raid's aftermath.,%d talent offers wait for the next raid's aftermath.
 %d turns,%d turns
@@ -219,10 +220,12 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 +%d %s,+%d %s
 +%d >,+%d >
 +%d RAM,+%d RAM
++%d RUN HEALTH,+%d RUN HEALTH
 "+%d Schematics banked, assets banked","+%d Schematics banked, assets banked"
 +%d UNBANKED,+%d UNBANKED
 +%d cr,+%d cr
 +%d cr   fast win,+%d cr   fast win
++%d cr each patch,+%d cr each patch
 +%d more routes (lettered on the map),+%d more routes (lettered on the map)
 "+%d run health, not over the max, or an implant, or an upgrade.","+%d run health, not over the max, or an implant, or an upgrade."
 "+%d run health, not over the max.","+%d run health, not over the max."
@@ -234,6 +237,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 -1,-1
 ...,...
 // %s // RANK %d,// %s // RANK %d
+1 FREE MOVE,1 FREE MOVE
 1 NODE,1 NODE
 1 Site DOWN,1 Site DOWN
 1 Site TAKEN,1 Site TAKEN
@@ -2012,6 +2016,7 @@ FREE,FREE
 FREE NUDGE,FREE NUDGE
 "FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it.","FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it."
 FREE NUDGE x%d,FREE NUDGE x%d
+FREE x1,FREE x1
 FREEZE,FREEZE
 FREEZE: the wheel skips its next respin.,FREEZE: the wheel skips its next respin.
 FREIGHT SECURITY  //  YARD OPERATIONS  //  CUSTOMS,FREIGHT SECURITY  //  YARD OPERATIONS  //  CUSTOMS
@@ -2349,7 +2354,6 @@ RUNS NOW:","IF THE RAID
 RUNS NOW:"
 IMPLANT,IMPLANT
 IMPLANT  .  PICK 1 OF %d,IMPLANT  .  PICK 1 OF %d
-IMPLANTS,IMPLANTS
 IN A RUN,IN A RUN
 IN FORCE,IN FORCE
 IN HAND,IN HAND
@@ -2379,6 +2383,7 @@ INTERNAL MEMORANDUM  //  NOT FOR DISTRIBUTION,INTERNAL MEMORANDUM  //  NOT FOR D
 INTERNAL · PAGE 1 OF 1,INTERNAL · PAGE 1 OF 1
 INVENTORY,INVENTORY
 INVENTORY +1  (now %d),INVENTORY +1  (now %d)
+ISSUE,ISSUE
 ITEMS %d,ITEMS %d
 "If the turn ends as planned, the next one starts with %d RAM.","If the turn ends as planned, the next one starts with %d RAM."
 Implant already upgraded.,Implant already upgraded.
@@ -2849,6 +2854,7 @@ MAP KEY,MAP KEY
 MARK,MARK
 MARKET,MARKET
 "MARKET: recruits, the next run's boosts and Profile unlocks, paid in Schematics.","MARKET: recruits, the next run's boosts and Profile unlocks, paid in Schematics."
+MED PATCH,MED PATCH
 MEND,MEND
 MENU,MENU
 MERGE,MERGE
@@ -3143,7 +3149,6 @@ PARKED,PARKED
 PASSED,PASSED
 PATCH,PATCH
 PATCH  +%d HP -> %d/%d,PATCH  +%d HP -> %d/%d
-PATCH +%d run health,PATCH +%d run health
 PATCH HOME,PATCH HOME
 PATCH HOME +%d,PATCH HOME +%d
 PATCH HOME SERVER: +%d integrity (%d Schematics).,PATCH HOME SERVER: +%d integrity (%d Schematics).
@@ -3151,6 +3156,7 @@ PATIENT RECOVERY  //  COLLECTIONS  //  COMPLIANCE,PATIENT RECOVERY  //  COLLECTI
 PATROL IT INSTEAD,PATROL IT INSTEAD
 "PATROL: loot, Heat and Rank, no objective.","PATROL: loot, Heat and Rank, no objective."
 PAUSED,PAUSED
+PAY AT THE WINDOW,PAY AT THE WINDOW
 PAYOUT,PAYOUT
 PEEL TO INSPECT,PEEL TO INSPECT
 PERFECT,PERFECT
@@ -4886,6 +4892,7 @@ UPGRADE %s: one level up from level %d (%d Schematics).,UPGRADE %s: one level up
 UPGRADE A SLICE // INSTALL %s,UPGRADE A SLICE // INSTALL %s
 UPGRADE A SLICE // INSTALL %s // %d CYCLES,UPGRADE A SLICE // INSTALL %s // %d CYCLES
 UPGRADE CARD,UPGRADE CARD
+UPGRADE YOUR IMPLANTS,UPGRADE YOUR IMPLANTS
 UPGRADES,UPGRADES
 UPGRADES: %s,UPGRADES: %s
 Undo the last planning move (never past a round).,Undo the last planning move (never past a round).
@@ -4901,7 +4908,6 @@ VIRUS KEY,VIRUS KEY
 VOICE ONLY // NO FEED,VOICE ONLY // NO FEED
 VOICE TRANSCRIPT,VOICE TRANSCRIPT
 Virus,Virus
-WALLET,WALLET
 WANTED,WANTED
 WARD,WARD
 "WARD and BILLING are the two towers. Hover or select a room to read its tower, how you enter it and the exact Bloom gap entering it leaves.","WARD and BILLING are the two towers. Hover or select a room to read its tower, how you enter it and the exact Bloom gap entering it leaves."
@@ -5070,6 +5076,7 @@ file closed. they will be back.,file closed. they will be back.
 "filed by: %s, AUDIT %d","filed by: %s, AUDIT %d"
 firmware,firmware
 first in path,first in path
+first visit . this visit only,first visit . this visit only
 flagged,flagged
 flatlined,flatlined
 for stop %d/%d,for stop %d/%d
@@ -5140,6 +5147,7 @@ more (%d),more (%d)
 move up,move up
 move up to %s,move up to %s
 need %d,need %d
+need %d cr,need %d cr
 needs %d cr,needs %d cr
 needs a JAM card,needs a JAM card
 needs a SHIFT card,needs a SHIFT card
@@ -5158,6 +5166,7 @@ no change: %s,no change: %s
 no class talents,no class talents
 no fight,no fight
 "no fight: no Heat, no over-cap","no fight: no Heat, no over-cap"
+no free move: later visit,no free move: later visit
 no match,no match
 no merge: into %s's slots or locker,no merge: into %s's slots or locker
 no names. who ran this cell?,no names. who ran this cell?
@@ -5166,6 +5175,7 @@ no power,no power
 no reroll,no reroll
 no saved campaign yet,no saved campaign yet
 no soak,no soak
+no target,no target
 no threat comes this way,no threat comes this way
 none,none
 none (%d needed for the breach),none (%d needed for the breach)
@@ -5183,7 +5193,7 @@ now,now
 off,off
 offered,offered
 on %s,on %s
-one free move on a first visit,one free move on a first visit
+once each,once each
 or,or
 or skip,or skip
 or skip / reroll %d cr,or skip / reroll %d cr
@@ -5192,12 +5202,14 @@ over-cap credits logged,over-cap credits logged
 own node only,own node only
 patrol,patrol
 pay %d Schematics (next %d),pay %d Schematics (next %d)
-pay at the window,pay at the window
 peel 1 of %d,peel 1 of %d
 peel 1 program,peel 1 program
 pending,pending
 perfect aim,perfect aim
 pick 1 of %d,pick 1 of %d
+"pick ONE: a program,
+an upgrade or a removal","pick ONE: a program,
+an upgrade or a removal"
 pick a corporation to bring down,pick a corporation to bring down
 pick one,pick one
 "pick one, or SKIP","pick one, or SKIP"
@@ -5323,10 +5335,12 @@ won,won
 would fall,would fall
 would go DOWN,would go DOWN
 x%d,x%d
+x%d . acts on one copy,x%d . acts on one copy
 x%d carried,x%d carried
 x%d: %d ways to play it end alike; pick one below.,x%d: %d ways to play it end alike; pick one below.
 x1 %s TAKEN // UNPICKED STICKERS FALL OFF,x1 %s TAKEN // UNPICKED STICKERS FALL OFF
 yes,yes
+you %d/%d,you %d/%d
 you have %d cr,you have %d cr
 you were always a copy. the original sends its regards.,you were always a copy. the original sends its regards.
 your network holds every threat,your network holds every threat

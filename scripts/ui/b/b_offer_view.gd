@@ -1,40 +1,92 @@
+class_name BOfferView
 extends BView
-## Street offers: the MAINFRAME shop (buy, upgrade, remove, transform, implant upgrade, patch, leave), laid out as the plate
-## `round33_shop/shop_v3_layout` (SC4b): the offers are card faces on a pegboard with kraft price tags, the implants in the
-## IMPLANTS bay, the deck services in a bounded scrolling DECK panel, the clerk's terminal with the wallet and the patch,
-## the run HUD tape on top and the LEAVE sticker. The room rewards, the TERMINAL and the lost room are BRewardScreen (SC3).
-## A move the session refuses is a disabled tile with its reason (BWords) on hover, never a line of red text per row.
-## Critic shop finish (art): the Campaign A MAINFRAME kit on this layout (BShopLook): the F1b facade with the sign v4 behind
-## it (its warm-up and takeover once per visit), the baked pegboards and tapes, implants as firmware dies in foam, the
-## concept's plates and kraft tags, REMOVE as the recycle bin, the clerk's face and pencil note, the holo LEAVE sticker.
-## Intents: the street session's move ids (`buy:K`, `upgrade:ID`, `leave`, ...). Look tokens: BShopLook.
+## Street offers: the MAINFRAME shop (buy, upgrade, remove, transform, implant upgrade, patch, leave), laid out as the C2
+## street stall (SC6a, designer pick 2026-11-17, `critic/alts/shop/alt_C2.png`): the MAINFRAME sign on the facade at the
+## left (always BLUE: red is reserved while the free move stands), the pegboard with the offer (the program sheets with
+## kraft tags and ISSUE buttons, the implant sample card, the med-patch roll), the clerk's window (this visit's free-move
+## offer on a first tier 1 visit, the implant UPGRADE rows), and the counter: the deck as a two-row sticker roll (one
+## sticker per kind and upgrade level with its cost pip and xN; it scrolls sideways, filter tabs narrow it). Only the
+## SELECTED deck sticker opens the action strip (UPGRADE / REMOVE / TRANSFORM with the price, or the struck price and
+## FREE on the free move); it acts on ONE copy of the kind.
+## A move the session refuses is a dimmed control with its price and the reason (BWords) on hover, never hidden.
+## Rules are unchanged: the same move ids (`buy:K`, `upgrade:ID`, ...) and control names (`Move_<w>_<x>`).
+## Art seams (SC6a): the named containers `SeamSign` (facade, sign), `SeamAwning`, `SeamPegboard`, `SeamClerk` and
+## `SeamCounter` are empty draw hooks in front of / behind their piece; BShopLook.stall_* draw the placeholder fills.
+## Intents: the street session's move ids. Look tokens: BShopLook.
 
-## The frame at 1280 x 720 (the plate scaled by 2/3), under BGame's top bar.
+## The frame at 1280 x 686 (under BGame's top bar).
 const TAPE := Rect2(12, 8, 560, 50)
-const SIGN := Rect2(12, 70, 64, 614)
-const BOARD := Rect2(92, 70, 830, 300)
-const DECK_PANEL := Rect2(92, 384, 830, 300)
-const CLERK := Rect2(938, 70, 330, 420)
-const LEAVE_AT := Vector2(938, 606)
-const LEAVE_SIZE := Vector2(330, 64)
-const FRAME := Vector2(1280, 720)
-## Critic shop finish: the clerk's pencil note under the patch (the room SC4b left empty).
-const NOTE_AT := Vector2(96, 360)
-const CARD_SIZE := Vector2(150, 205)
-const CARD_GAP := 22.0
-const CARD_TOP := 54.0
-const BAY := Rect2(556, 56, 256, 228)
+const FRAME := Vector2(1280, 686)
+const BOARD := Rect2(120, 66, 742, 358)
+const CLERK := Rect2(874, 66, 394, 358)
+const COUNTER := Rect2(0, 432, 1280, 254)
+const ROLL := Rect2(16, 474, 1096, 154)
+const STRIP := Rect2(16, 632, 1096, 52)
+const LEAVE_AT := Vector2(1128, 566)
+const LEAVE_SIZE := Vector2(144, 90)
 const HP_BLOCKS := 10
-## The deck list's box: it scrolls inside the DECK panel (the rows are fixed height; a 150-card deck stays bounded).
-const DECK_W := 798
-const DECK_H := 232
-const ROW_H := 34.0
-const IMP_TILE_H := 52.0
-const SERVICE_W := 116.0
+## The sign's facade: smaller than the frame so the whole plate stands above the counter.
+const FACADE_SIZE := Vector2(950, 535)
+## The program sheets on the board: card size, pitch, the first sheet's x, the card's top, the tag and the ISSUE row.
+const SHEET_SIZE := Vector2(170, 224)
+const SHEET_PITCH := 178.0
+const SHEET_X := 14.0
+const SHEET_TOP := 46.0
+const ISSUE_H := 32.0
+## The implant column: x, width, the sample card's top and height, the patch roll's top.
+const IMP_X := 556.0
+const IMP_W := 172.0
+const IMP_TOP := 44.0
+const IMP_CARD_H := 150.0
+const PATCH_TOP := 250.0
+const DIE_PX := 40.0
+const HEART_PX := 46.0
+## The clerk's window: the face, the free-move block, the implant rows (their top, height, bounded scroll).
+const FACE_X := 12.0
+const FACE_Y := 28.0
+const UP_RULE_Y := 146.0
+const UP_TOP := 170.0
+const UP_ROW_H := 32.0
+const UP_BTN_W := 112.0
+## The deck roll: a cell's size, its sticker's size, the strip's sticker and button gap.
+const CELL := Vector2(104, 72)
+const STICKER_BOX := Vector2(100, 56)
+const STRIP_STICKER := Vector2(88, 48)
+## The sticker's offset in its cell (room for its lift and cost pip), and the strip's name column after the sticker.
+const STICKER_AT := Vector2(2, 10)
+const STRIP_NAME_X := 8.0
+const STRIP_BTN_X := 236.0
+const STRIP_BTN_H := 36.0
+const ROLL_ROWS := 2
+const FILTER_ALL := ""
 
 var _free: bool = false
-## The visit the facade's sign last played for (its warm-up and takeover play once per visit; a rebuild shows it settled).
-static var _signed_visit: String = ""
+## The selected deck sticker (its group key "k|up", "" = none) and the roll's kind filter (FILTER_ALL = every kind).
+var _sel: String = ""
+var _filter: String = FILTER_ALL
+var _groups: Array[Dictionary] = []
+var _strip: Control = null
+var _roll_cells: Dictionary = {}
+
+
+## Selects the deck sticker that move `m` (`upgrade:ID`, `remove:ID`, `transform:ID`) acts on, as a click on it does, so
+## the action strip shows `m`. False when `m` is not a deck move or its card is not carried.
+func select_move(m: String) -> bool:
+	var w: String = m.get_slice(":", 0)
+	if not ["upgrade", "remove", "transform"].has(w) or gs == null or gs.ss == null:
+		return false
+	var op: BOperativeState = gs.ss.runner()
+	var card: TakeoverCardState = op.card(int(m.get_slice(":", 1))) if op != null else null
+	if card == null:
+		return false
+	var key: String = _group_key(card)
+	if _filter != FILTER_ALL:
+		_filter = FILTER_ALL
+		_sel = key
+		_rebuild()
+	elif _sel != key:
+		_select(key)
+	return true
 
 
 func _rebuild() -> void:
@@ -48,15 +100,16 @@ func _rebuild() -> void:
 		_shop(c.offer, op)
 
 
-## The street behind the shop: the facade and its sign (MainframeFacade); the sign plays once per visit.
+## The street behind the shop: the facade and its sign (MainframeFacade). The sign stays BLUE on every visit (red is
+## reserved while the free move stands) and shows its settled, lit end state: no warm-up, no takeover.
 func _facade() -> void:
 	var s: StreetState = gs.c.street
 	var key: String = "%d|%d|%d" % [s.seed, s.street_no, s.depth] if s != null else ""
-	var f: MainframeFacade = BShopLook.facade(key, FRAME, TAPE.end.y)
+	var f: MainframeFacade = BShopLook.facade(key, FACADE_SIZE, TAPE.end.y)
+	f.name = "SeamSign"
 	add_child(f)
-	if key == _signed_visit:
-		f.sign.settle()
-	_signed_visit = key
+	BShopLook.fit_small_facade(f)
+	f.sign.settle()
 
 
 ## The run HUD tape: operative, run health, credits, Heat (the reward pages' tape).
@@ -108,229 +161,521 @@ func _build_tape(op: BOperativeState) -> void:
 
 func _shop(o: StreetOfferState, op: BOperativeState) -> void:
 	_free = o.free_ok and not o.free_used
-	var board: Control = BShopLook.pegboard(BOARD, tr("CARDS"))
+	_groups = _make_groups(op)
+	if _sel != "" and _group(_sel).is_empty():
+		_sel = ""
+	if _filter != FILTER_ALL and not _kinds().has(_filter):
+		_filter = FILTER_ALL
+	var board: Control = BShopLook.pegboard(BOARD, tr("PROGRAMS"))
+	board.name = "SeamPegboard"
 	add_child(board)
-	_offer_cards(board, o)
-	_implant_bay(board, o)
-	_deck_panel(op)
+	_sheets(board, o)
+	_implant_card(board, o)
+	_patch_roll(board, o)
 	_clerk(o)
+	_counter(op)
 	_leave()
 
 
 # ---------------------------------------------------------------- the pegboard
 
-func _offer_cards(board: Control, o: StreetOfferState) -> void:
-	var x: float = UiTheme.SP_L
+## The program sheets: the card face (the sample), its kraft tag (the price struck on the free move, the FREE x1 stamp) and
+## its ISSUE button. A refused sheet is dimmed, with the price, "need N cr" and the reason on hover.
+func _sheets(board: Control, o: StreetOfferState) -> void:
+	var x: float = SHEET_X
 	for k in o.buy:
 		var price: int = PriceRules.card_price(k, gs.K)
 		var why: Dictionary = gs.ss.shop_why("buy", k)
-		var card := BRewardCard.new().setup(k, 0, gs.K.card(k), CARD_SIZE)
-		card.name = "Move_buy_" + k
-		card.position = Vector2(x, CARD_TOP)
-		card.set_meta("move", "buy:" + k)
-		card.pressed.connect(func() -> void: intent.emit("buy:" + k))
-		_refuse(card, why)
+		var card := BRewardCard.new().setup(k, 0, gs.K.card(k), SHEET_SIZE)
+		card.name = "Sheet_" + k
+		card.position = Vector2(x, SHEET_TOP)
+		card.focus_mode = Control.FOCUS_NONE
+		if not why.is_empty():
+			card.modulate.a = BShopLook.DISABLED_ALPHA
+			card.tooltip_text = BWords.why(why)
 		board.add_child(card)
-		var tag: Control = BShopLook.kraft_tag(_price_word(price, true), not why.is_empty())
-		tag.position = Vector2(x + CARD_SIZE.x - tag.size.x - UiTheme.SP_S, CARD_TOP + CARD_SIZE.y + UiTheme.SP_XS)
+		var ty: float = SHEET_TOP + SHEET_SIZE.y + UiTheme.SP_XS
+		var tag: Control = BShopLook.kraft_tag(tr("%d cr") % price, not why.is_empty())
+		tag.position = Vector2(x + UiTheme.SP_S, ty)
 		board.add_child(tag)
-		x += CARD_SIZE.x + CARD_GAP
+		if _free:
+			board.add_child(BShopLook.strike(tag))
+			var st: Control = BShopLook.free_stamp(tr("FREE x1"), UiTheme.font_px(UiTheme.CAPTION) + 2)
+			st.position = Vector2(x + SHEET_SIZE.x - st.size.x, ty - UiTheme.SP_XS)
+			board.add_child(st)
+		else:
+			_need_note(board, why, Vector2(x + tag.size.x + UiTheme.SP_M, ty + UiTheme.SP_XS))
+		var b: Button = _issue_button("buy", k, SHEET_SIZE.x, price, why)
+		b.position = Vector2(x, ty + tag.size.y + UiTheme.SP_S)
+		board.add_child(b)
+		x += SHEET_PITCH
 
 
-## The IMPLANTS bay: the implant for sale and an UPGRADE tile per carried implant (bounded, scrolls).
-func _implant_bay(board: Control, o: StreetOfferState) -> void:
-	var bay: Control = BShopLook.bay(BAY, tr("IMPLANTS"))
-	board.add_child(bay)
-	var sc := ScrollContainer.new()
-	sc.name = "ChipScroll"
-	sc.position = Vector2(UiTheme.SP_S, UiTheme.SP_XL)
-	sc.size = BAY.size - Vector2(UiTheme.SP_M, UiTheme.SP_XL + UiTheme.SP_S)
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	bay.add_child(sc)
-	var col := VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.custom_minimum_size = Vector2(sc.size.x - UiTheme.SP_M, 0)
-	col.add_theme_constant_override("separation", UiTheme.SP_S)
-	sc.add_child(col)
-	if o.imp_sale != "":
-		col.add_child(_chip_tile(implant_name(o.imp_sale), "buyimp", o.imp_sale, PriceRules.implant_price(o.imp_sale, gs.K), "", false))
-	for k in gs.c.imps:
-		col.add_child(_chip_tile(implant_name(k), "impup", k, PriceRules.implant_up_price(gs.c, gs.K), tr("UPGRADE"), false))
-
-
-## One implant tile (a button): the chip, its name (and the service word), the kraft price tag.
-func _chip_tile(nm: String, w: String, x: String, price: int, word: String, can_free: bool) -> Control:
+## The ISSUE button of a ware (`w` buy / buyimp / patch): the verb and the price (FREE on the free move for a program).
+func _issue_button(w: String, x: String, width: float, price: int, why: Dictionary, verb: String = "") -> Button:
 	var b := Button.new()
-	b.name = "Move_%s_%s" % [w, x]
-	b.set_meta("move", "%s:%s" % [w, x])
-	b.custom_minimum_size = Vector2(BAY.size.x - UiTheme.SP_L - UiTheme.SP_M, IMP_TILE_H)
-	b.clip_contents = true
-	BShopLook.bare_button(b, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI, Palette.display())
-	var tile_w: float = BAY.size.x - UiTheme.SP_L - UiTheme.SP_M
-	var chip := Control.new()
-	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chip.position = Vector2(UiTheme.SP_XS, UiTheme.SP_XS)
-	chip.size = Vector2.ONE * (IMP_TILE_H - UiTheme.SP_XS * 2.0)
-	var letter: String = nm.substr(0, 1).to_upper()
-	var why: Dictionary = gs.ss.shop_why(w, x)
-	var shade: Color = Color(Palette.NO_TINT, BShopLook.DISABLED_ALPHA) if not why.is_empty() else Palette.NO_TINT
-	chip.draw.connect(func() -> void: BShopLook.draw_die(chip, Rect2(Vector2.ZERO, chip.size), letter, b.is_hovered(), shade))
-	b.mouse_entered.connect(chip.queue_redraw)
-	b.mouse_exited.connect(chip.queue_redraw)
-	b.add_child(chip)
-	var tag: Control = BShopLook.kraft_tag(_price_word(price, can_free), not why.is_empty())
-	tag.position = Vector2(tile_w - tag.size.x - UiTheme.SP_S, (IMP_TILE_H - tag.size.y) * 0.5)
-	b.add_child(tag)
-	var label := BRewardLook.text(("%s %s" % [word, nm]).strip_edges(), Palette.display(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI, true)
-	label.name = "Name"
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.position = Vector2(IMP_TILE_H + UiTheme.SP_XS, UiTheme.SP_XS)
-	label.size = Vector2(tag.position.x - label.position.x - UiTheme.SP_XS, IMP_TILE_H - UiTheme.SP_XS * 2.0)
-	label.clip_text = true
-	b.add_child(label)
+	b.name = "Move_%s_%s" % [w, x] if x != "" else "Move_" + w
+	b.set_meta("move", "%s:%s" % [w, x] if x != "" else w)
+	b.custom_minimum_size = Vector2(width, ISSUE_H)
+	b.size = b.custom_minimum_size
+	var word: String = verb if verb != "" else tr("ISSUE")
+	b.text = "%s  %s" % [word, tr("FREE") if _free and w == "buy" else tr("%d cr") % price]
+	BShopLook.plate_button(b, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI, Palette.display(), ISSUE_H)
 	_refuse(b, why)
-	b.pressed.connect(func() -> void: intent.emit("%s:%s" % [w, x]))
+	var mv: String = String(b.get_meta("move"))
+	b.pressed.connect(func() -> void: intent.emit(mv))
 	return b
 
 
-# ---------------------------------------------------------------- the deck services
-
-func _deck_panel(op: BOperativeState) -> void:
-	var panel: Control = BShopLook.pegboard(DECK_PANEL, tr("DECK"))
-	panel.name = "DeckPanel"
-	add_child(panel)
-	if op == null:
+## The implant sample card: the firmware die, its name, rarity and build, its effect, and the ISSUE button.
+func _implant_card(board: Control, o: StreetOfferState) -> void:
+	board.add_child(BShopLook.header_tag(tr("IMPLANT"), Vector2(IMP_X, UiTheme.SP_S)))
+	if o.imp_sale == "":
 		return
-	# SH1: a late deck (100+ cards) is a bounded scrolling list of fixed rows; wrapping rows (height-for-width) in an
-	# unbounded column sent Control._update_minimum_size into native recursion.
-	var sc := ScrollContainer.new()
-	sc.name = "DeckScroll"
-	sc.position = Vector2(UiTheme.SP_M, 52.0)
-	sc.custom_minimum_size = Vector2(DECK_W, DECK_H)
-	sc.size = Vector2(DECK_W, DECK_H)
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	panel.add_child(sc)
-	var dl := VBoxContainer.new()
-	dl.name = "DeckList"
-	dl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	dl.add_theme_constant_override("separation", UiTheme.SP_XS)
-	sc.add_child(dl)
-	var up_word: String = tr("UPGRADE")
-	var rm_word: String = tr("REMOVE")
-	var tf_word: String = tr("TRANSFORM")
-	var rm_price: int = PriceRules.remove_price(op, gs.K)
-	var tf_price: int = PriceRules.transform_price(op, gs.K)
-	var px: int = UiTheme.font_px(UiTheme.BASE_SIZE)
-	for card in op.deck:
-		var dr := HBoxContainer.new()
-		dr.custom_minimum_size = Vector2(0, ROW_H)
-		dr.add_theme_constant_override("separation", UiTheme.SP_S)
-		dl.add_child(dr)
-		var nm := make_label("%s%s" % [card_name(card.k), "+".repeat(card.up)], px, INK)
-		nm.custom_minimum_size = Vector2(DECK_W - SERVICE_W * 3.0 - UiTheme.SP_S * 5.0, 0)
-		nm.clip_text = true
-		nm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		dr.add_child(nm)
-		var id: String = str(card.id)
-		dr.add_child(_service("upgrade", id, up_word, PriceRules.upgrade_price(card, op, gs.K), true))
-		dr.add_child(_service("remove", id, rm_word, rm_price, true))
-		dr.add_child(_service("transform", id, tf_word, tf_price, false))
+	var id: String = o.imp_sale
+	var d: BImplantData = gs.K.implants.get(id) as BImplantData
+	var why: Dictionary = gs.ss.shop_why("buyimp", id)
+	var card := Panel.new()
+	card.name = "ImplantSample"
+	card.position = Vector2(IMP_X, IMP_TOP)
+	card.size = Vector2(IMP_W, IMP_CARD_H)
+	card.add_theme_stylebox_override("panel", BRewardLook.box(BRewardLook.PAPER, Palette.PAPER_INK_SOFT, 1.0, 4))
+	if not why.is_empty():
+		card.modulate.a = BShopLook.DISABLED_ALPHA
+		card.tooltip_text = BWords.why(why)
+	board.add_child(card)
+	var die := Control.new()
+	die.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	die.position = Vector2(UiTheme.SP_S, UiTheme.SP_S)
+	die.size = Vector2.ONE * DIE_PX
+	var letter: String = implant_name(id).substr(0, 1).to_upper()
+	die.draw.connect(func() -> void: BShopLook.draw_die(die, Rect2(Vector2.ZERO, die.size), letter, false, Palette.NO_TINT))
+	card.add_child(die)
+	var nm := BRewardLook.text(implant_name(id), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
+	nm.position = Vector2(DIE_PX + UiTheme.SP_M, UiTheme.SP_S)
+	card.add_child(nm)
+	var rar: String = d.rarity if d != null else ""
+	var sub := BRewardLook.text("%s . %s" % [rar, d.build if d != null else ""], Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
+		Palette.PAPER_INK_SOFT)
+	sub.position = Vector2(DIE_PX + UiTheme.SP_M, UiTheme.SP_S + UiTheme.font_px(UiTheme.LABEL) + UiTheme.SP_XS)
+	card.add_child(sub)
+	var rl := BRewardLook.text(TextDb.t(d, "text") if d != null else id, Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK, true)
+	rl.position = Vector2(UiTheme.SP_S, DIE_PX + UiTheme.SP_M)
+	rl.size = Vector2(IMP_W - UiTheme.SP_S * 2.0, IMP_CARD_H - DIE_PX - UiTheme.SP_M - ISSUE_H - UiTheme.SP_S * 2.0)
+	rl.clip_text = true
+	card.add_child(rl)
+	var b: Button = _issue_button("buyimp", id, IMP_W - UiTheme.SP_S * 2.0, PriceRules.implant_price(id, gs.K), why)
+	b.position = Vector2(UiTheme.SP_S, IMP_CARD_H - ISSUE_H - UiTheme.SP_S)
+	card.add_child(b)
 
 
-## One deck service button ("UPGRADE 12 cr"): disabled, with the reason on hover, when the session refuses it.
-func _service(w: String, id: String, word: String, price: int, can_free: bool) -> Button:
-	var b := Button.new()
-	b.name = "Move_%s_%s" % [w, id]
-	b.set_meta("move", "%s:%s" % [w, id])
-	b.custom_minimum_size = Vector2(SERVICE_W, ROW_H)
-	b.text = "%s  %s" % [word, _price_word(price, can_free)]
-	BShopLook.plate_button(b, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI, Palette.display(), ROW_H)
-	if w == "remove":
-		BShopLook.bin_button(b)
-	_refuse(b, gs.ss.shop_why(w, id))
-	b.pressed.connect(func() -> void: intent.emit("%s:%s" % [w, id]))
-	return b
+## The med-patch roll: the heart on its dispenser, +N run health, your health, what the next patches add, PATCH.
+func _patch_roll(board: Control, o: StreetOfferState) -> void:
+	board.add_child(BShopLook.header_tag(tr("MED PATCH"), Vector2(IMP_X, PATCH_TOP - UiTheme.SP_XL)))
+	var s: StreetState = gs.c.street
+	var heart := Control.new()
+	heart.name = "PatchHeart"
+	heart.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heart.position = Vector2(IMP_X, PATCH_TOP + UiTheme.SP_XS)
+	heart.size = Vector2.ONE * HEART_PX
+	heart.draw.connect(func() -> void: BShopLook.draw_heart(heart, Rect2(Vector2.ZERO, heart.size)))
+	board.add_child(heart)
+	var tx: float = IMP_X + HEART_PX + UiTheme.SP_S
+	var head := BRewardLook.text(tr("+%d RUN HEALTH") % gs.K.lv("patchHeal"), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI)
+	head.position = Vector2(tx, PATCH_TOP)
+	board.add_child(head)
+	var step: int = PriceRules.patch_price(o.patches + 1, gs.K) - PriceRules.patch_price(o.patches, gs.K)
+	var info := BRewardLook.text(tr("you %d/%d") % [s.hp, s.max_hp] + "\n" + tr("+%d cr each patch") % step, Palette.mono(),
+		UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
+	info.position = Vector2(tx, PATCH_TOP + UiTheme.font_px(UiTheme.LABEL) + UiTheme.SP_XS)
+	board.add_child(info)
+	var why: Dictionary = gs.ss.shop_why("patch", "")
+	var b: Button = _issue_button("patch", "", IMP_W, PriceRules.patch_price(o.patches, gs.K), why, tr("PATCH"))
+	b.position = Vector2(IMP_X, PATCH_TOP + HEART_PX + UiTheme.SP_L)
+	board.add_child(b)
 
 
-# ---------------------------------------------------------------- the clerk and LEAVE
+## "need N cr" beside a ware the purse cannot pay (nothing for another refusal: its reason is the hover text).
+func _need_note(parent: Control, why: Dictionary, at: Vector2) -> void:
+	var n: String = _need(why)
+	if n == "":
+		return
+	var l := BRewardLook.text(n, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.KRAFT_RED)
+	l.name = "Need"
+	l.position = at
+	parent.add_child(l)
 
-## The clerk's terminal: the face, the wallet (the plate's numbers), the patch.
+
+## "need N cr" for a credits refusal, else "".
+func _need(why: Dictionary) -> String:
+	if String(why.get("why", "")) != StreetSession.WHY_CREDITS:
+		return ""
+	return tr("need %d cr") % maxi(0, int(why.get("price", 0)) - int(why.get("have", 0)))
+
+
+# ---------------------------------------------------------------- the clerk's window
+
+## The clerk's window: the face and this visit's offer (the free move on a first tier 1 visit, else PAY AT THE WINDOW), and
+## the implant UPGRADE rows (once each, bounded scroll).
 func _clerk(o: StreetOfferState) -> void:
 	var p := Panel.new()
-	p.name = "Clerk"
+	p.name = "SeamClerk"
 	p.position = CLERK.position
 	p.size = CLERK.size
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.mouse_filter = Control.MOUSE_FILTER_PASS
 	p.add_theme_stylebox_override("panel", BRewardLook.box(BHqLook.GLASS, BHqLook.cyan(), 2.0, 2))
 	add_child(p)
 	var cy: Color = BHqLook.cyan()
 	var capt: int = UiTheme.font_px(UiTheme.CAPTION)
-	var head := BRewardLook.text("> " + tr("MAINFRAME // CLERK"), Palette.mono(), UiTheme.font_px(UiTheme.BODY), cy)
-	head.position = Vector2(UiTheme.SP_M, UiTheme.SP_S)
+	var head := BRewardLook.text("> " + tr("MAINFRAME // CLERK"), Palette.mono(), capt, cy)
+	head.position = Vector2(FACE_X, UiTheme.SP_S)
 	p.add_child(head)
 	var face: Control = BShopLook.smiley()
-	face.position = Vector2(UiTheme.SP_M, 54)
+	face.position = Vector2(FACE_X, FACE_Y)
 	p.add_child(face)
-	var talk := BRewardLook.text(tr("NO REFUNDS.\nNO NAMES.\nCYCLES ONLY."), Palette.mono(), UiTheme.font_px(UiTheme.BODY), cy)
-	talk.position = Vector2(UiTheme.SP_M * 2.0 + face.size.x + UiTheme.SP_M, 52)
-	p.add_child(talk)
+	var tx: float = FACE_X + face.size.x + UiTheme.SP_M
+	var offer := Control.new()
+	offer.name = "ClerkOffer"
+	offer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	offer.position = Vector2(tx, FACE_Y)
+	offer.size = Vector2(CLERK.size.x - tx - UiTheme.SP_S, UP_RULE_Y - FACE_Y - UiTheme.SP_S)
+	p.add_child(offer)
+	var title_px: int = UiTheme.font_px(UiTheme.TITLE)
+	if _free:
+		var t := BRewardLook.text(tr("1 FREE MOVE"), Palette.display(), title_px + UiTheme.SP_S, BRewardLook.LIME)
+		t.name = "FreeMove"
+		offer.add_child(t)
+		var st: Control = BShopLook.free_stamp(tr("FREE x1"), UiTheme.font_px(UiTheme.CAPTION) + 2)
+		st.position = Vector2(offer.size.x - st.size.x, 0)
+		offer.add_child(st)
+		var when := BRewardLook.text(tr("first visit . this visit only"), Palette.mono(), capt, Palette.TEXT_MID)
+		when.position = Vector2(0, t.get_minimum_size().y + UiTheme.SP_XS)
+		offer.add_child(when)
+		var pick := BRewardLook.text(tr("pick ONE: a program,\nan upgrade or a removal"), Palette.hand(), UiTheme.font_px(UiTheme.BODY),
+			Palette.PENCIL_PLAN)
+		pick.name = "PickOne"
+		pick.position = Vector2(0, when.position.y + when.get_minimum_size().y + UiTheme.SP_S)
+		offer.add_child(pick)
+	else:
+		var t2 := BRewardLook.text(tr("PAY AT THE WINDOW"), Palette.display(), title_px + UiTheme.SP_S, Palette.TEXT_HI, true)
+		t2.name = "PayAtWindow"
+		t2.size = Vector2(offer.size.x, 0)
+		offer.add_child(t2)
+		var later := BRewardLook.text(tr("no free move: later visit"), Palette.mono(), capt, Palette.TEXT_MID)
+		later.position = Vector2(0, offer.size.y - later.get_minimum_size().y)
+		offer.add_child(later)
 	var rule := ColorRect.new()
 	rule.color = Color(cy, 0.5)
-	rule.position = Vector2(UiTheme.SP_M, 170)
-	rule.size = Vector2(CLERK.size.x - UiTheme.SP_M * 2.0, 1)
+	rule.position = Vector2(FACE_X, UP_RULE_Y - UiTheme.SP_XS)
+	rule.size = Vector2(CLERK.size.x - FACE_X * 2.0, 1)
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(rule)
-	var wl := BRewardLook.text(tr("WALLET"), Palette.mono(), UiTheme.font_px(UiTheme.LABEL), cy)
-	wl.position = Vector2(UiTheme.SP_M, 190)
-	p.add_child(wl)
-	var wn := BRewardLook.text(str(gs.c.purse()), Palette.display(), UiTheme.font_px(UiTheme.DISPLAY), BRewardLook.LIME)
-	wn.name = "Wallet"
-	wn.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	wn.position = Vector2(CLERK.size.x * 0.4, 176)
-	wn.size = Vector2(CLERK.size.x * 0.6 - UiTheme.SP_M, UiTheme.font_px(UiTheme.DISPLAY) + UiTheme.SP_S)
-	p.add_child(wn)
-	var hint := BRewardLook.text(tr("one free move on a first visit") if _free else tr("pay at the window"), Palette.mono(), capt,
-		Palette.TEXT_MID)
-	hint.position = Vector2(UiTheme.SP_M, 240)
-	p.add_child(hint)
-	var patch := Button.new()
-	patch.name = "Move_patch"
-	patch.set_meta("move", "patch")
-	patch.position = Vector2(UiTheme.SP_M, 290)
-	patch.custom_minimum_size = Vector2(CLERK.size.x - UiTheme.SP_M * 2.0, 56)
-	patch.size = patch.custom_minimum_size
-	patch.text = "%s  %s" % [tr("PATCH +%d run health") % gs.K.lv("patchHeal"), _price_word(PriceRules.patch_price(o.patches, gs.K), false)]
-	BShopLook.plate_button(patch, UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI, Palette.display(), patch.size.y)
-	_refuse(patch, gs.ss.shop_why("patch", ""))
-	patch.pressed.connect(func() -> void: intent.emit("patch"))
-	p.add_child(patch)
-	var note: PencilNote = BShopLook.clerk_note()
-	note.position = NOTE_AT
-	p.add_child(note)
+	var uh := BRewardLook.text(tr("UPGRADE YOUR IMPLANTS"), Palette.mono(), capt, cy)
+	uh.position = Vector2(FACE_X, UP_RULE_Y + UiTheme.SP_XS)
+	p.add_child(uh)
+	var once := BRewardLook.text(tr("once each"), Palette.mono(), capt, Palette.TEXT_MID)
+	once.position = Vector2(CLERK.size.x - FACE_X - once.get_minimum_size().x, UP_RULE_Y + UiTheme.SP_XS)
+	p.add_child(once)
+	var sc := ScrollContainer.new()
+	sc.name = "ImplantScroll"
+	sc.position = Vector2(FACE_X, UP_TOP)
+	sc.size = Vector2(CLERK.size.x - FACE_X * 2.0, CLERK.size.y - UP_TOP - UiTheme.SP_S)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	p.add_child(sc)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.custom_minimum_size = Vector2(sc.size.x - UiTheme.SP_M, 0)
+	col.add_theme_constant_override("separation", 0)
+	sc.add_child(col)
+	for k in gs.c.imps:
+		col.add_child(_up_row(k, col.custom_minimum_size.x))
 
 
-## The LEAVE sticker (the plate's LEAVE THE MAINFRAME).
+## One carried implant's row: its die, name and upgraded bonus, and the UPGRADE button with the price.
+func _up_row(k: String, w: float) -> Control:
+	var d: BImplantData = gs.K.implants.get(k) as BImplantData
+	var why: Dictionary = gs.ss.shop_why("impup", k)
+	var row := Control.new()
+	row.name = "UpRow_" + k
+	row.custom_minimum_size = Vector2(w, UP_ROW_H)
+	row.tooltip_text = TextDb.t(d, "plus") if d != null else k
+	var shade: Color = Color(Palette.NO_TINT, BShopLook.DISABLED_ALPHA) if not why.is_empty() else Palette.NO_TINT
+	var die := Control.new()
+	die.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	die.size = Vector2.ONE * (UP_ROW_H - UiTheme.SP_XS)
+	var letter: String = implant_name(k).substr(0, 1).to_upper()
+	die.draw.connect(func() -> void: BShopLook.draw_die(die, Rect2(Vector2.ZERO, die.size), letter, false, shade))
+	row.add_child(die)
+	var tx: float = die.size.x + UiTheme.SP_S
+	var nm := BRewardLook.text(implant_name(k), Palette.display(), UiTheme.font_px(UiTheme.CAPTION) + 1, Palette.TEXT_HI)
+	nm.position = Vector2(tx, 0)
+	row.add_child(nm)
+	var bonus := BRewardLook.text(TextDb.t(d, "plus") if d != null else "", Palette.mono(), UiTheme.font_px(UiTheme.CAPTION) - 2, Palette.TEXT_MID)
+	bonus.position = Vector2(tx, UP_ROW_H * 0.5)
+	bonus.size = Vector2(w - tx - UP_BTN_W - UiTheme.SP_S, UP_ROW_H * 0.5)
+	bonus.clip_text = true
+	row.add_child(bonus)
+	var b := Button.new()
+	b.name = "Move_impup_" + k
+	b.set_meta("move", "impup:" + k)
+	b.size = Vector2(UP_BTN_W, UP_ROW_H - UiTheme.SP_XS)
+	b.position = Vector2(w - UP_BTN_W, 0)
+	b.text = "%s  %s" % [tr("UPGRADE"), tr("%d cr") % PriceRules.implant_up_price(gs.c, gs.K)]
+	BShopLook.plate_button(b, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI, Palette.display(), b.size.y)
+	_refuse(b, why)
+	b.pressed.connect(func() -> void: intent.emit("impup:" + k))
+	row.add_child(b)
+	return row
+
+
+# ---------------------------------------------------------------- the counter: the deck roll and the action strip
+
+## The deck's groups: one per (kind, upgrade level), in order of first appearance; `ids` are its copies' card ids.
+func _make_groups(op: BOperativeState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var at: Dictionary = {}
+	if op == null:
+		return out
+	for card in op.deck:
+		var key: String = _group_key(card)
+		if not at.has(key):
+			at[key] = out.size()
+			out.append({"key": key, "k": card.k, "up": card.up, "ids": []})
+		(out[int(at[key])]["ids"] as Array).append(card.id)
+	return out
+
+
+func _group_key(card: TakeoverCardState) -> String:
+	return "%s|%d" % [card.k, card.up]
+
+
+func _group(key: String) -> Dictionary:
+	for g in _groups:
+		if String(g["key"]) == key:
+			return g
+	return {}
+
+
+## The card types present in the deck (sorted), for the filter tabs.
+func _kinds() -> Array[String]:
+	var out: Array[String] = []
+	for g in _groups:
+		var kind: String = gs.K.card(String(g["k"])).kind
+		if not out.has(kind):
+			out.append(kind)
+	IdSort.sort_ids(out)
+	return out
+
+
+func _count_of(kind: String) -> int:
+	var n: int = 0
+	for g in _groups:
+		if kind == FILTER_ALL or gs.K.card(String(g["k"])).kind == kind:
+			n += (g["ids"] as Array).size()
+	return n
+
+
+## The counter: its head (DECK, the counts, the filter tabs), the sticker roll and the action strip.
+func _counter(op: BOperativeState) -> void:
+	var ctr: Control = BShopLook.counter(COUNTER)
+	ctr.name = "SeamCounter"
+	add_child(ctr)
+	var head := BShopLook.header_tag(tr("DECK"), Vector2(UiTheme.SP_M, UiTheme.SP_XS))
+	ctr.add_child(head)
+	var capt: int = UiTheme.font_px(UiTheme.CAPTION)
+	var info := BRewardLook.text(tr("%d stickers . %d kinds . pick one to see its moves") % [_count_of(FILTER_ALL), _groups.size()],
+		Palette.mono(), capt, Palette.TEXT_MID)
+	info.name = "DeckInfo"
+	info.position = Vector2(head.position.x + head.size.x + UiTheme.SP_M, UiTheme.SP_S)
+	ctr.add_child(info)
+	var tx: float = ROLL.end.x
+	var tabs: Array[String] = [FILTER_ALL]
+	tabs.append_array(_kinds())
+	tabs.reverse()
+	for kind in tabs:
+		var word: String = tr("ALL") if kind == FILTER_ALL else kind
+		var tb := Button.new()
+		tb.name = "Tab_" + ("ALL" if kind == FILTER_ALL else kind)
+		tb.toggle_mode = true
+		tb.button_pressed = _filter == kind
+		tb.text = "%s %d" % [word, _count_of(kind)]
+		BShopLook.tab_button(tb, capt, _filter == kind)
+		tb.size = tb.get_combined_minimum_size()
+		tx -= tb.size.x + UiTheme.SP_XS
+		tb.position = Vector2(tx, UiTheme.SP_XS)
+		var fk: String = kind
+		tb.pressed.connect(func() -> void: _set_filter(fk))
+		ctr.add_child(tb)
+	_roll(ctr, op)
+	_strip = Control.new()
+	_strip.name = "ActionStrip"
+	_strip.position = STRIP.position - COUNTER.position
+	_strip.size = STRIP.size
+	ctr.add_child(_strip)
+	_fill_strip()
+
+
+## The sticker roll: a horizontal scroll of a two-row grid on the backing paper, one sticker per kind and upgrade level.
+func _roll(ctr: Control, op: BOperativeState) -> void:
+	var back := Panel.new()
+	back.name = "DeckRoll"
+	back.position = ROLL.position - COUNTER.position
+	back.size = ROLL.size
+	back.add_theme_stylebox_override("panel", BRewardLook.box(Palette.NOTE_PAPER, Palette.KRAFT_FIBRE, 2.0, 4))
+	ctr.add_child(back)
+	if op == null:
+		return
+	var sc := ScrollContainer.new()
+	sc.name = "DeckScroll"
+	sc.position = Vector2(UiTheme.SP_XS, UiTheme.SP_XS)
+	sc.size = ROLL.size - Vector2(UiTheme.SP_S, UiTheme.SP_S)
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	back.add_child(sc)
+	var shown: Array[Dictionary] = []
+	for g in _groups:
+		if _filter == FILTER_ALL or gs.K.card(String(g["k"])).kind == _filter:
+			shown.append(g)
+	var grid := GridContainer.new()
+	grid.name = "DeckList"
+	grid.columns = maxi(1, ceili(float(shown.size()) / float(ROLL_ROWS)))
+	grid.add_theme_constant_override("h_separation", 0)
+	grid.add_theme_constant_override("v_separation", 0)
+	sc.add_child(grid)
+	_roll_cells.clear()
+	for g in shown:
+		var cell: Control = _cell(g, op)
+		_roll_cells[String(g["key"])] = cell
+		grid.add_child(cell)
+
+
+## One roll cell: the sticker (cost pip), xN when more than one copy, and "no target" when TRANSFORM has nowhere to go.
+func _cell(g: Dictionary, op: BOperativeState) -> Control:
+	var key: String = String(g["key"])
+	var ids: Array = g["ids"]
+	var cell := Control.new()
+	cell.name = "Cell_" + key.replace("|", "_")
+	cell.custom_minimum_size = CELL
+	var hl := Panel.new()
+	hl.name = "Pick"
+	hl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hl.size = CELL
+	hl.add_theme_stylebox_override("panel", BRewardLook.box(Color(Palette.PENCIL_PLAN, 0.3), Palette.PENCIL_PLAN, 2.0, 4))
+	hl.visible = key == _sel
+	cell.add_child(hl)
+	var st := BRewardSticker.new().setup(String(g["k"]), int(g["up"]), gs.K.card(String(g["k"])), STICKER_BOX)
+	st.name = "Sticker"
+	st.position = STICKER_AT
+	st.set_selected(key == _sel)
+	st.tooltip_text = "%s%s" % [card_name(String(g["k"])), "+".repeat(int(g["up"]))]
+	st.pressed.connect(func() -> void: _select(key))
+	cell.add_child(st)
+	if ids.size() > 1:
+		var n := BRewardLook.text("x%d" % ids.size(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), BRewardLook.STAMP_RED)
+		n.name = "Count"
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		n.position = Vector2(CELL.x - n.get_minimum_size().x - UiTheme.SP_XS, 0)
+		cell.add_child(n)
+	var why_t: Dictionary = gs.ss.shop_why("transform", str(ids[0]))
+	if String(why_t.get("why", "")) in [StreetSession.WHY_NO_TRANSFORM, StreetSession.WHY_UNIQUE]:
+		var nt := BRewardLook.text(tr("no target"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO)
+		nt.name = "NoTarget"
+		nt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		nt.position = Vector2((CELL.x - nt.get_minimum_size().x) * 0.5, CELL.y - nt.get_minimum_size().y)
+		cell.add_child(nt)
+	return cell
+
+
+func _set_filter(kind: String) -> void:
+	_filter = kind
+	_rebuild()
+
+
+## Selects the sticker of group `key` (a second press on the selected one closes the strip) and opens its action strip.
+func _select(key: String) -> void:
+	_sel = "" if _sel == key else key
+	if _strip == null or not is_instance_valid(_strip):
+		return
+	for ck in _roll_cells:
+		var cell: Control = _roll_cells[ck]
+		(cell.get_node("Pick") as Control).visible = ck == _sel
+		(cell.get_node("Sticker") as BRewardSticker).set_selected(ck == _sel)
+	_fill_strip()
+
+
+## The action strip of the selected sticker: its picture, name and count, and UPGRADE / REMOVE / TRANSFORM on ONE copy
+## (the group's first card); hidden when nothing is selected.
+func _fill_strip() -> void:
+	clear(_strip)
+	var g: Dictionary = _group(_sel)
+	_strip.visible = not g.is_empty()
+	if g.is_empty():
+		return
+	var op: BOperativeState = gs.ss.runner()
+	var ids: Array = g["ids"]
+	var card: TakeoverCardState = op.card(int(ids[0]))
+	var bg := Panel.new()
+	bg.name = "StripBack"
+	bg.size = _strip.size
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.add_theme_stylebox_override("panel", BRewardLook.box(Palette.NOTE_YELLOW, Palette.PENCIL_PLAN, 2.0, 6))
+	_strip.add_child(bg)
+	var st := BRewardSticker.new().setup(String(g["k"]), int(g["up"]), gs.K.card(String(g["k"])), STRIP_STICKER)
+	st.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	st.position = Vector2(UiTheme.SP_XS, (_strip.size.y - STRIP_STICKER.y) * 0.5)
+	_strip.add_child(st)
+	var nm := BRewardLook.text("%s%s" % [card_name(String(g["k"])), "+".repeat(int(g["up"]))], Palette.display(), UiTheme.font_px(UiTheme.TITLE),
+		Palette.INK)
+	nm.name = "StripName"
+	nm.position = Vector2(STRIP_STICKER.x + STRIP_NAME_X, 0)
+	_strip.add_child(nm)
+	var sub := BRewardLook.text(tr("x%d . acts on one copy") % ids.size(), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
+	sub.position = Vector2(nm.position.x, nm.position.y + nm.get_minimum_size().y)
+	_strip.add_child(sub)
+	var x: float = STRIP_BTN_X
+	var bw: float = (_strip.size.x - x - UiTheme.SP_S * 3.0) / 3.0
+	var id: String = str(card.id)
+	var rows: Array = [
+		["upgrade", tr("UPGRADE"), PriceRules.upgrade_price(card, op, gs.K), true, BHqLook.cyan()],
+		["remove", tr("REMOVE"), PriceRules.remove_price(op, gs.K), true, BRewardLook.PINK],
+		["transform", tr("TRANSFORM"), PriceRules.transform_price(op, gs.K), false, Palette.NEON_VIOLET]]
+	for r in rows:
+		var b: Button = _service(String(r[0]), id, String(r[1]), int(r[2]), bool(r[3]), r[4] as Color, bw)
+		b.position = Vector2(x, (_strip.size.y - STRIP_BTN_H) * 0.5)
+		_strip.add_child(b)
+		x += bw + UiTheme.SP_S
+
+
+## One deck service button: the verb, the price (struck, with FREE, on the free move) and, when the purse is short, "need N".
+## Refused = dimmed with the reason on hover.
+func _service(w: String, id: String, word: String, price: int, can_free: bool, ink: Color, width: float) -> Button:
+	var why: Dictionary = gs.ss.shop_why(w, id)
+	var b := Button.new()
+	b.name = "Move_%s_%s" % [w, id]
+	b.set_meta("move", "%s:%s" % [w, id])
+	b.custom_minimum_size = Vector2(width, STRIP_BTN_H)
+	b.size = b.custom_minimum_size
+	BShopLook.service_button(b, ink)
+	var free: bool = _free and can_free
+	var need: String = _need(why)
+	b.add_child(BShopLook.service_label(b.size, word, tr("%d cr") % price, tr("FREE") if free else "", need, ink,
+		not why.is_empty()))
+	_refuse(b, why)
+	b.pressed.connect(func() -> void: intent.emit("%s:%s" % [w, id]))
+	return b
+
+
+## The LEAVE sticker, bottom right of the counter.
 func _leave() -> void:
 	var b: HoloSticker = BShopLook.leave_sticker()
 	b.name = "Move_leave"
 	b.set_meta("move", "leave")
 	b.size = b.get_combined_minimum_size()
-	var arrow: Button = BShopLook.leave_arrow()
-	var w: float = b.size.x + UiTheme.SP_S + arrow.size.x
-	b.position = Vector2(LEAVE_AT.x + (LEAVE_SIZE.x - w) * 0.5, LEAVE_AT.y + (LEAVE_SIZE.y - b.size.y) * 0.5)
+	b.position = Vector2(LEAVE_AT.x + (LEAVE_SIZE.x - b.size.x) * 0.5, LEAVE_AT.y + (LEAVE_SIZE.y - b.size.y) * 0.5)
 	b.pressed.connect(func() -> void: intent.emit("leave"))
 	add_child(b)
-	arrow.position = Vector2(b.position.x + b.size.x + UiTheme.SP_S, LEAVE_AT.y + (LEAVE_SIZE.y - arrow.size.y) * 0.5)
-	arrow.pressed.connect(func() -> void: intent.emit("leave"))
-	add_child(arrow)
 
 
 # ---------------------------------------------------------------- helpers
-
-## "FREE" for the one free move of a first visit (when `can_free`), else the price.
-func _price_word(price: int, can_free: bool) -> String:
-	return tr("FREE") if _free and can_free else tr("%d cr") % price
-
 
 ## A refused move: the control is disabled and dimmed, the reason (BWords) is its hover text.
 func _refuse(b: Control, why: Dictionary) -> void:
@@ -338,5 +683,4 @@ func _refuse(b: Control, why: Dictionary) -> void:
 		return
 	if b is BaseButton:
 		(b as BaseButton).disabled = true
-	b.modulate.a = BShopLook.DISABLED_ALPHA if b is BRewardCard else 1.0
 	b.tooltip_text = BWords.why(why)
