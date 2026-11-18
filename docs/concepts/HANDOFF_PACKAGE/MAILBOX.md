@@ -2108,3 +2108,11 @@ From the user directly (art session), after the archive scout and blind judge (a
    toward E's qualities (side-on read of the street, rooms you can see into in the street's own buildings, physical
    paths: catwalks / skybridges / lifts / ducts) rather than building E's Blender street and back-tracking. The B4
    r5 work (nodes pinned to room fronts, lit rooms) carries over.
+
+### A-185 · 2026-11-17 · Designer: netrun E dispatch lines out; wet road yes behind a setting · LOG
+Relayed by build.
+1. **Crew dispatch lines:** none yet. Leave the crew-bark table out of netrun E (concept E3's runner-strip line is not ported).
+2. **Wet-road reflections:** yes (road material + SSR), provided the target PC (this machine) holds frame rate. They sit
+   behind a setting so low-end machines can turn them off.
+3. UI r5 e88fd75ba merges right after batch 4 (one sha for HQ2 + SC5i + r5). Notebook red fallbacks (circled_note,
+   stamp inks) go to the cohesion pass.
