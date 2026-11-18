@@ -166,7 +166,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## The braid's weave runs along the leg at this speed (metres a second; frozen under reduce effects).
 @export var leg_flow_mps: float = 6.0
 ## How far the leg's hot core is whitened (0 = its ink; the filmic curve whitens bright light on its own).
-@export var leg_core_white: float = 0.5
+@export var leg_core_white: float = 0.4
 ## The braid strands and halos are drawn in the leg's ink saturated by this (the pastel ink itself on the core).
 @export var leg_sat: float = 2.2
 @export var leg_k: Dictionary = {"walked": 0.25, "next": 1.45, "later": 0.6, "end": 0.6}
@@ -176,11 +176,11 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## int14: the leg kinds drawn with chevrons along their walk (every `chev_every_m`, `chev_w_m` wide, swept back by
 ## `chev_slope`, at `chev_emit`) and a core `chev_core_k` brighter, so END reads apart from the blue streets.
 @export var chev_kinds: PackedStringArray = PackedStringArray(["end"])
-@export var chev_every_m: float = 14.0
-@export var chev_w_m: float = 0.7
+@export var chev_every_m: float = 12.0
+@export var chev_w_m: float = 1.1
 @export var chev_slope: float = 0.9
-@export var chev_emit: float = 1.1
-@export var chev_core_k: float = 1.6
+@export var chev_emit: float = 1.4
+@export var chev_core_k: float = 1.25
 ## Corners of a leg are rounded with this radius (metres) in `leg_corner_steps` steps.
 @export var leg_corner_m: float = 9.0
 @export var leg_corner_steps: int = 6
@@ -216,13 +216,15 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## `refl_streak_px` (px at 1080p, `refl_taps` taps) and wobbled by the puddle noise `refl_wobble_px`.
 @export var mirror_on: bool = true
 @export var mirror_scale: float = 0.5
-@export var refl_puddle: float = 2.2
+@export var refl_puddle: float = 2.6
 @export var refl_wet: float = 0.7
-@export var refl_streak_px: float = 70.0
-@export var refl_taps: int = 14
+@export var refl_streak_px: float = 130.0
+@export var refl_taps: int = 20
 @export var refl_wobble_px: float = 3.0
-## The faked streak reflection (a vertical blur of the light above the ground, shifted down onto it, px at 1080p).
-@export var streak_on: bool = true
+## The faked streak reflection (a vertical blur of the light above the ground, shifted down onto it, px at 1080p), with
+## the low mist (below). int16: off, it lifted a gray haze over the whole frame; the long streaks come from the mirror
+## smear (`refl_streak_px`) and the mist from the height fog.
+@export var streak_on: bool = false
 @export var streak_near_px: float = 14.0
 @export var streak_far_px: float = 150.0
 @export var streak_k: float = 0.9
@@ -232,7 +234,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 
 @export_group("Atmosphere")
 ## int14: the low mist (Palette.NOIR_MIST x `mist_k`, thinning over `mist_h_m`, from `mist_near_m` to `mist_far_m`).
-@export var mist_k: float = 0.22
+@export var mist_k: float = 0.12
 @export var mist_h_m: float = 14.0
 @export var mist_near_m: float = 90.0
 @export var mist_far_m: float = 700.0
@@ -240,7 +242,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## the exposure.
 @export var fog_density_m: float = 0.0036
 @export var fog_cap: float = 0.4
-@export var height_fog_k: float = 0.14
+@export var height_fog_k: float = 0.2
 @export var height_fog_m: float = 9.0
 @export var glow_threshold: float = 0.8
 @export var glow_intensity: float = 0.5

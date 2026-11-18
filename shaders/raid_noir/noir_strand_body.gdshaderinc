@@ -100,7 +100,7 @@ void fragment() {
 			float q = (along - t - abs(across) * chev_slope) / chev_every;
 			float dq = abs(fract(q) - 0.5) * chev_every;
 			float cv = smoothstep(chev_w + fa, max(chev_w - fa, 0.0), dq) * step(abs(across), leg_amp + leg_w);
-			e += hot * chev_emit * cv;
+			e += mix(ink, vec3(1.0), 0.2) * chev_emit * cv;
 		}
 		e += ink * leg_halo_emit * soft(abs(across), leg_halo_w.x * 0.5);
 		e += ink * leg_halo_emit * 0.6 * soft(abs(across), leg_halo_w.y * 0.5);
