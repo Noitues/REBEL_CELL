@@ -305,3 +305,94 @@ func test_city_mode_stops_follow_the_real_streets() -> void:
 		assert_gt(n, 3, "seed %d: routes checked" % seed)
 	# ties by id: two sites at the same walk index are listed by id
 	assert_true(IdSort.less("A1", "B1"))
+
+
+# ---------------------------------------------------------------- RR1: every stop's grid is fixed at raid start
+
+## A grid's identity: every cell (id, road) and every site cell, in order.
+func _gsig(grid: RaidGrid) -> String:
+	var out: PackedStringArray = PackedStringArray()
+	for cl in grid.cells:
+		out.append("%d%s" % [cl.id, "r" if cl.road else "."])
+	for q in grid.sites:
+		out.append("%s@%d" % [String(q["id"]), int(q["cell"])])
+	return "|".join(out)
+
+
+## The signatures of every stop's grid as the raid start fixed them.
+func _stop_sigs(g: BCampaignSession) -> Array:
+	var out: Array = []
+	for i in (g.c.rctx["stops"] as Array).size():
+		var grid: RaidGrid = g.raid.stop_grid(i)
+		assert_true(grid != null, "stop %d has its grid at raid start" % i)
+		out.append(_gsig(grid) if grid != null else "")
+	return out
+
+
+func test_every_stop_grid_is_known_at_raid_start_and_matches_the_stop() -> void:
+	TakeoverContent.shared().levers["routeRule"] = 1
+	var g: BCampaignSession = _two_sites()[0]
+	g.raid.begin_raid(g.K.lv(g.cr.heat_mark_levers[0]))
+	var sigs: Array = _stop_sigs(g)
+	assert_eq(sigs.size(), 3, "target, the site on the way, HQ")
+	assert_eq(_gsig(g.raid.grid_of(g.c.rctx["gspec"])), sigs[0], "stop 1 is the grid it plays on")
+	assert_null(g.raid.stop_grid(3), "outside the route: no grid")
+	assert_null(g.raid.stop_grid(-1))
+	# the stop the raid reaches is the grid it was shown (fresh build at that time == the fixed one)
+	assert_true(bool(g.move("evac:%d" % g.c.crew[0].id)["ok"]), "the target's operative evacuates")
+	assert_eq(int(g.c.rctx["stopIdx"]), 1)
+	assert_eq(_gsig(g.raid.grid_of(g.c.rctx["gspec"])), sigs[1], "stop 2 plays on the grid shown at raid start")
+	assert_eq(_stop_sigs(g), sigs, "the fixed grids did not move")
+
+
+func test_later_stop_grids_ignore_what_the_player_does_in_between() -> void:
+	TakeoverContent.shared().levers["routeRule"] = 1
+	var a: BCampaignSession = _two_sites()[0]
+	a.raid.begin_raid(a.K.lv(a.cr.heat_mark_levers[0]))
+	var want: Array = _stop_sigs(a)
+	# run b: another site is claimed on the way, Heat and credits change, a slot is asked for, rounds are played
+	var b: BCampaignSession = _two_sites()[0]
+	b.raid.begin_raid(b.K.lv(b.cr.heat_mark_levers[0]))
+	assert_eq(_stop_sigs(b), want, "same seed, same fixed grids")
+	b.c.heat += 7
+	b.c.credits += 50
+	for x in b.c.sites:
+		if int(x["col"]) == 3 and String(x["state"]) != "claimed":
+			x["state"] = "claimed"
+			b.c.claim_seq += 1
+			x["claimedAt"] = b.c.claim_seq
+			x["assets"] = {}
+	assert_true(bool(b.move("deploy")["ok"]), "deploy")
+	_play(b)
+	assert_eq(_stop_sigs(b), want, "playing the stop does not move the later grids")
+	var guard: int = 0
+	while b.c.screen != BCampaignState.SCREEN_AFTER and guard < 8:
+		guard += 1
+		if b.c.screen == BCampaignState.SCREEN_BRIEF:
+			assert_true(bool(b.move("deploy")["ok"]), "deploy at the next stop")
+			_play(b)
+		elif b.c.screen == BCampaignState.SCREEN_RAID:
+			assert_true(bool(b.move("continue")["ok"]), "continue")
+		else:
+			break
+		if b.c.rctx.get("stops") is Array and b.c.screen == BCampaignState.SCREEN_BRIEF:
+			var i: int = int(b.c.rctx["stopIdx"])
+			assert_eq(_gsig(b.raid.grid_of(b.c.rctx["gspec"])), want[i], "stop %d plays on the grid fixed at raid start" % (i + 1))
+	assert_eq(String(b.c.screen), BCampaignState.SCREEN_AFTER, "the raid ended")
+
+
+func test_the_fixed_grids_survive_a_save_inside_the_route() -> void:
+	TakeoverContent.shared().levers["routeRule"] = 1
+	var ct: Array = _campaign_transition()
+	assert_false(ct.is_empty(), "a campaign golden moves a fallen stop on")
+	if ct.is_empty():
+		return
+	var r: Dictionary = Golden.replay(String(ct[0]), [], int(ct[1]) + 1)
+	var g: BCampaignSession = r["session"]
+	var want: Array = _stop_sigs(g)
+	var back: Variant = BCampaignSave.load_save(BCampaignSave.from_text(BCampaignSave.to_text(BCampaignSave.save(g))))
+	assert_true(back is BCampaignSession, "the save loads")
+	if back is BCampaignSession:
+		assert_eq(_stop_sigs(back), want, "save mid-raid -> load: the same grids for every stop")
+		var i: int = int((back as BCampaignSession).c.rctx["stopIdx"])
+		assert_eq(_gsig((back as BCampaignSession).raid.grid_of((back as BCampaignSession).c.rctx["gspec"])), want[i], "and the stop in play is its fixed grid")
