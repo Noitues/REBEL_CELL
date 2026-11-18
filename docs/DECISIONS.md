@@ -14137,8 +14137,10 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
   next orange, hovered onward pink, ahead white dashes, cut-off links omitted), L1..Ln ticks on the road centre, neutral
   pencil labels YOU / JACK IN / THE VAULT, the vault's red loop and a searchlight beam from the vault into the sky. The
   room word chips (pass 5) are not drawn under B4 (R-codes and words are the hover card's).
-- Open questions for the designer: (a) the camera angle change above (15 / 50 against B4's 21 / 34); (b) the far layers'
-  stickers still overlap where two rooms of one layer stand close in depth (no de-overlap yet): accept, or nudge them apart?
+- Open questions for the designer: (a) the camera angle change above (15 / 50 against B4's 21 / 34). ANSWERED: designer
+  2026-11-17: no preference; keep 15/42 (15 deg down, 42 deg along, from round 2). (b) the far layers' stickers still
+  overlap where two rooms of one layer stand close in depth (no de-overlap yet): accept, or nudge them apart? (Settled by
+  rounds 2-3: no sticker footprints overlap.)
 - **Round 2** (critic netrun_ig1: in game 6.0 vs before 4.0 vs concept 7.0):
   - Far-layer stickers are nudged apart in screen space (`NetrunB4Marks.place_stickers`): placed in a fixed order (hovered,
     next, walked, ahead, cut; then layer, then room id), each one too close to a placed sticker moves out in rings to the
@@ -14182,3 +14184,21 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
   - Type tags (ROUTER / ELITE ROUTER / TERMINAL / MAINFRAME / SERVER RACK, from `BWords.node_word`) go under next and hovered
     stickers only, in the mono face at `zr_b4_tag_px`, in the state colour. They are reserved like stickers, so nothing
     covers them, and the L labels step clear of them.
+
+## Thread-independent city heights (DetMath; art lane A for build's hook, 2026-11-17)
+- **Symptom:** test_city_a2 `test_same_seed_gives_a_byte_identical_city` failed depending on test order (build's
+  pre-commit shard3 after test_netrun_frame_fit, test_city3d_layout_rules, test_city_prewarm and test_anim_r5_netrun). 12
+  building heights differed in the last digit. It predates netrun B4: the same order fails on dfd0ac666 (flaky there; B4's
+  new manifest entry only reshuffled the shards).
+- **Cause:** Godot's `pow` and `exp` return different last bits on a WorkerThreadPool thread than on the main thread
+  (Windows build; in a probe about 1 in 3 pow calls differed by 1-2 ULP, while log, sqrt, sin and Vector2 maths matched).
+  The A2 height curve (`CityA2Builder._curve`) used `pow`, so lots built on a worker (the async city build, the prewarm)
+  filled the shared lots cache with heights a main-thread rebuild of the same seed did not reproduce.
+- **Fix:** `DetMath` (scripts/core/det_math.gd) gives `pow_f`, `exp_f` and `ln_f` from IEEE basic operations only
+  (bit-identical on every thread, within a few ULP of the engine). `_curve` uses `DetMath.pow_f`. A2 building heights
+  move by an ULP or so from the old main-thread values. Test: test_city_thread_determinism checks that DetMath, and seed 1's
+  lots, have the same bits on a worker as on the main thread.
+- **Left as is (open for the world lane / build):** other `pow` / `exp` calls in city generation, notably
+  `CityA2Terrain`'s hills (`exp`) and mountains (`pow`). The terrain cache is not cleared between rebuilds, so it did not
+  show here, but a terrain built on a worker can differ in the same way. Switching them to DetMath is a one-line change
+  each.
