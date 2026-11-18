@@ -2419,6 +2419,7 @@ Key,Key
 "Known beam %d: %s, fires after the RESPONSE","Known beam %d: %s, fires after the RESPONSE"
 Known beam %d: waits for more Heat,Known beam %d: waits for more Heat
 Known intel on this raid. Hold TAB for the full order.,Known intel on this raid. Hold TAB for the full order.
+L%d,L%d
 LASH,LASH
 LAUNCH,LAUNCH
 LAYER %d OF %d,LAYER %d OF %d
@@ -4397,6 +4398,7 @@ THE MAINFRAME,THE MAINFRAME
 THE RAID,THE RAID
 THE RAID IS OVER,THE RAID IS OVER
 THE TAGS,THE TAGS
+THE VAULT,THE VAULT
 THE WHEEL,THE WHEEL
 THEN,THEN
 THIS END,THIS END
@@ -4960,6 +4962,7 @@ WorkshopWindow,WorkshopWindow
 "Worst %s, best %s over the remaining outcomes.","Worst %s, best %s over the remaining outcomes."
 Xbox,Xbox
 YES,YES
+YOU,YOU
 YOU ARE HERE,YOU ARE HERE
 YOU ARE HERE: this room is done. Pick one of the lit rooms ahead (keys %s).,YOU ARE HERE: this room is done. Pick one of the lit rooms ahead (keys %s).
 YOUR CELL HAS BEEN PROCESSED,YOUR CELL HAS BEEN PROCESSED
