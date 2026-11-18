@@ -161,12 +161,10 @@ func test_back_closes_and_the_layout_fits_at_text_1() -> void:
 	for k in ["ws:repair", "shop:hq", "ws:slot:%d" % gs.c.crew[0].id]:
 		var b: Button = screen.buttons[k]
 		assert_true(view.encloses(b.get_global_rect()), "%s inside the screen: %s" % [k, str(b.get_global_rect())])
-	# the columns scroll: each column sits inside the screen, its long lists scroll inside it
-	var cols: int = 0
-	for sc in screen._body.get_children():
-		cols += 1
-		assert_true(view.encloses((sc as Control).get_global_rect()), "a column inside the screen: %s" % str((sc as Control).get_global_rect()))
-	assert_eq(cols, 3, "/root, workshop, crew (SC6b Disk Map; recruit has its own screen, test_sc1_hq_screens)")
+	# B5: every part of the stage sits inside the screen (recruit has its own screen, test_sc1_hq_screens)
+	for nm in BHqScreen.STAGE_RECTS:
+		var sl: Control = screen._slots[nm]
+		assert_true(view.encloses(sl.get_global_rect()), "%s inside the screen: %s" % [nm, str(sl.get_global_rect())])
 	var pl := screen.platter_slot.get_child(0) as HqPlatter
 	assert_true(pl.integrity == gs.c.hq_hp and pl.max_integrity == gs.c.hq_max, "HQ integrity on the platter")
 	assert_false(screen.buttons.has("close"), "no second ESC: the HUD bar's MENU [ESC] is the one")
@@ -226,7 +224,7 @@ func test_round2_order_pages_tapes_and_crew_row() -> void:
 	assert_eq(chips.get_child_count(), mini(per, keys.size()), "one page of stickers")
 	assert_eq(screen.find_children("*", "ScrollContainer", true, false).filter(func(n: Node) -> bool: return chips.is_ancestor_of(n) or n.is_ancestor_of(chips)).size(), 0,
 		"the order pages, it does not scroll")
-	for lb in chips.find_children("Title", "Label", true, false):
+	for lb in chips.find_children("Title2", "Label", true, false):
 		assert_eq((lb as Label).text_overrun_behavior, TextServer.OVERRUN_NO_TRIMMING, "a name is never trimmed: %s" % (lb as Label).text)
 		assert_false((lb as Label).clip_text, "a name is never clipped: %s" % (lb as Label).text)
 	var sel: BOperativeState = g.c.crew[0]
@@ -251,8 +249,9 @@ func test_round2_order_pages_tapes_and_crew_row() -> void:
 		var tile: Control = screen.find_child("OrderWeapon_" + screen.order_key, true, false) as Control
 		assert_true(tile.get_global_rect().grow(1.0).encloses(pick.get_global_rect()), "PICKED stands inside its tile")
 	assert_not_null(screen.find_child("CorruptTape_0", true, false), "the damaged arc is taped CORRUPTED")
-	var col: Control = screen.find_child("RepairColumn", true, false) as Control
-	assert_true(col.is_ancestor_of(screen.buttons["shop:hq"]), "REPAIR HQ sits under the REPAIR card")
+	# B3 / B5: REPAIR HQ heads CITY SERVICES (the card does one thing)
+	var svc: Control = screen.find_child("Panel_SERVICES", true, false) as Control
+	assert_true(svc.is_ancestor_of(screen.buttons["shop:hq"]), "REPAIR HQ is a city service")
 	var slot: Button = screen.buttons["ws:slot:%d" % sel.id]
 	assert_eq(slot.name, "SlotBuy")
 	var pol: Button = screen.find_child("Crew_%d" % sel.id, true, false) as Button
@@ -260,8 +259,8 @@ func test_round2_order_pages_tapes_and_crew_row() -> void:
 	# critic hq_ig4: no title row (the title is a tab on /ROOT), the server room behind, the REPAIR card lit
 	var tab: Control = screen.find_child("TitleTab", true, false) as Control
 	assert_not_null(tab, "the title tab")
-	assert_true((screen.find_child("Panel_ROOT", true, false) as Control).is_ancestor_of(tab), "on the /ROOT frame")
-	assert_not_null(screen.find_child("ServerRoom", false, false), "the server room behind the panels")
+	assert_true((screen._slots["TITLE"] as Control).is_ancestor_of(tab), "over the wheel's corner (B5)")
+	assert_not_null(screen.find_child("CoreStage", false, false), "the data volume behind the stage (B5)")
 	assert_not_null(screen.buttons["ws:repair"].find_child("CardLight", true, false), "the REPAIR card is lit")
 	assert_null(screen.find_child("Toast", false, false), "no answer yet: no toast")
 	_press("ws:repair")
@@ -295,7 +294,9 @@ func test_round4_grid_names_ordered_chip() -> void:
 	for pn in screen.find_children("Panel_*", "PanelContainer", true, false):
 		var psb: StyleBox = (pn as PanelContainer).get_theme_stylebox("panel")
 		assert_false(psb is GlassPanel, "%s is slate, not glass" % pn.name)
-		if pn.name != &"Panel_ROOT":
+		if pn is HqTiltFrame:
+			assert_true(BHqScreen.TILTS.has(String(pn.name).trim_prefix("Panel_")), "%s: a B5 holo-terminal" % pn.name)
+		elif pn.name != &"Panel_ROOT":
 			assert_eq((psb as StyleBoxFlat).border_color, BHqScreen.SLATE_EDGE, "%s: a neutral edge (one hero)" % pn.name)
 	var top: int = UiTheme.font_px(UiTheme.CAPTION)
 	for lb in screen.find_children("Title", "Label", true, false):
@@ -367,6 +368,64 @@ func test_round6_crew_fit_pill_baseline_cream_plates_order_bar() -> void:
 	var bar: Control = screen.find_child("OrderBar", true, false) as Control
 	assert_not_null(bar, "the order footer is one bar")
 	if bar != null:
-		for nm in ["OrderPick", "OrderStarStepper", "OrderTile"]:
+		for nm in ["OrderStarStepper", "OrderTile"]:
 			var n: Control = bar.find_child(nm, true, false) as Control
 			assert_not_null(n, "%s in the bar" % nm)
+		# B5: the picked weapon's name stands on its own plate right over the bar (the terminal is narrow)
+		var pick: Control = screen.find_child("OrderPick", true, false) as Control
+		assert_true(pick != null and pick.get_parent() == bar.get_parent() and pick.get_index() == bar.get_index() - 1, "the pick over the bar")
+
+
+## HQ B5 "Core Stage" (alt_B5, PORT NOTES B5 / B6): the side terminals are tilted frames with flat content (every control
+## inside the flat rect the quad contains), graded down so the wheel and REPAIR lead (REPAIR outside the grade); the
+## NEXT -> REPAIR connector and the traces are drawn; BUILD never overlaps the wheel; the pager's keycaps are the keys
+## that page and [ ] turn it; ROUTE stays hidden while no raid plan exists (the route is drawn at the briefing).
+func test_b5_core_stage_terminals_grade_pager_and_no_guessed_route() -> void:
+	var g := _map_session(2)
+	g.c.credits = 9999
+	g.c.hq_hp = maxi(1, g.c.hq_max - 6)
+	_mount(g)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for nm in BHqScreen.TILTS:
+		var f: HqTiltFrame = screen.find_child("Panel_" + String(nm), true, false) as HqTiltFrame
+		assert_not_null(f, "%s is a holo-terminal" % nm)
+		if f == null:
+			continue
+		var inner: Rect2 = Rect2(f.global_position + f.content_rect().position, f.content_rect().size).grow(1.0)
+		var quad := PackedVector2Array()
+		for v in f.quad():
+			quad.append(f.global_position + v)
+		for corner in [inner.position + Vector2(1, 1), inner.end - Vector2(1, 1)]:
+			assert_true(Geometry2D.is_point_in_polygon(corner, quad), "%s: the flat rect lies inside the tilted quad" % nm)
+		for b in f.find_children("*", "BaseButton", true, false):
+			if (b as Control).is_visible_in_tree():
+				assert_true(inner.encloses((b as Control).get_global_rect()), "%s: %s is flat inside the frame" % [nm, b.name])
+	var grade: Control = screen._body.find_child("SideGrade", false, false) as Control
+	assert_not_null(grade, "the side grade")
+	assert_true((screen._slots["REPAIR"] as Control).get_index() > grade.get_index(), "REPAIR draws over the grade (full contrast)")
+	assert_not_null(screen._body.find_child("NextLink", false, false), "NEXT -> REPAIR")
+	assert_true(screen._disk.has_meta(&"next_at"), "the connector leaves from the NEXT sector")
+	assert_gt(screen._wires.traces().size(), 0, "the core's traces")
+	var stage: Control = screen.find_child("PlatterStage", true, false) as Control
+	var disk_r: Rect2 = Rect2(screen._disk.global_position, BHqScreen.STAGE_SIZE * screen._disk.scale.x)
+	for nm in ["Panel_BUILD", "Panel_BUILD_R"]:
+		var pl: Control = screen.find_child(nm, true, false) as Control
+		assert_false(pl.get_global_rect().intersects(disk_r.grow(-4.0)), "%s clear of the wheel" % nm)
+	assert_not_null(stage)
+	var caps: Array = screen.find_children("Keycap", "PanelContainer", true, false)
+	assert_eq(caps.size(), 2, "two keycaps")
+	if caps.size() == 2:
+		assert_eq(((caps[0] as Control).find_child("Key", true, false) as Label).text, String.chr(BHqScreen.PAGE_PREV_KEY), "the key that pages back")
+		assert_eq(((caps[1] as Control).find_child("Key", true, false) as Label).text, String.chr(BHqScreen.PAGE_NEXT_KEY), "the key that pages on")
+	var keys: Array = screen.orderable_keys()
+	if keys.size() > BHqScreen.ORDER_COLS * BHqScreen.ORDER_ROWS:
+		var p0: int = screen.order_page
+		var e := InputEventKey.new()
+		e.pressed = true
+		e.keycode = BHqScreen.PAGE_NEXT_KEY if p0 == 0 else BHqScreen.PAGE_PREV_KEY
+		screen._unhandled_key_input(e)
+		assert_ne(screen.order_page, p0, "the key turns the page")
+	assert_null(screen.find_child("PlanRoute", true, false), "no raid plan yet: no ROUTE row, never a guess")
+	for lb in screen.find_children("Title2", "Label", true, false):
+		assert_lte((lb as Label).get_line_count(), 2, "a weapon's name takes at most two lines: %s" % (lb as Label).text)

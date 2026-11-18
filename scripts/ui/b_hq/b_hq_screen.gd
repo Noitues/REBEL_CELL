@@ -27,9 +27,60 @@ signal closed()
 ## A door to a sibling screen was pressed (BWorkshopScreen.TAB_RECRUIT / TAB_WEAPONS / TAB_TALENTS): BGame opens it.
 signal tab_requested(tab: String)
 
-## The columns (px at 1280 x 720): /root + BUILD, WORKSHOP + WEAPON ORDER (the rest), CITY SERVICES + CREW.
-const COL_ROOT_W := 496
-const COL_CREW_W := 290
+## HQ B5 "Core Stage" (alt_B5): where each part stands, as shares of the stage (the screen inside its safe margin, laid
+## out at 1280 x 720): the left terminals (CREW over NEXT RAID), the right ones (WEAPON ORDER over CITY SERVICES), the
+## /root wheel and the REPAIR card in the middle, BUILD's two slot plates under the wheel either side of its traces, the
+## WORKSHOP console along the foot, the title over the wheel's corner.
+const STAGE_RECTS := {
+	"CREW": Rect2(0.0, 0.0, 0.235, 0.58),
+	"NEXTRAID": Rect2(0.0, 0.6, 0.235, 0.4),
+	"ORDER": Rect2(0.765, 0.0, 0.235, 0.58),
+	"SERVICES": Rect2(0.765, 0.6, 0.235, 0.4),
+	"CORE": Rect2(0.25, 0.0, 0.34, 0.48),
+	"TITLE": Rect2(0.25, 0.0, 0.2, 0.06),
+	"REPAIR": Rect2(0.6, 0.05, 0.145, 0.42),
+	"BUILD": Rect2(0.245, 0.485, 0.155, 0.24),
+	"BUILD_R": Rect2(0.455, 0.485, 0.29, 0.24),
+	"WORKSHOP": Rect2(0.245, 0.735, 0.51, 0.265),
+}
+## The terminals and how each tilts (the far edge faces the core; the console pitches back), and the core's light on
+## each side's far edge (the cell's pink on the crew's side, cyan on the build side).
+const TILTS := {
+	"CREW": HqTiltFrame.Tilt.FAR_RIGHT,
+	"NEXTRAID": HqTiltFrame.Tilt.FAR_RIGHT,
+	"ORDER": HqTiltFrame.Tilt.FAR_LEFT,
+	"SERVICES": HqTiltFrame.Tilt.FAR_LEFT,
+	"WORKSHOP": HqTiltFrame.Tilt.FAR_TOP,
+}
+## The terminals the grade steps back (the judge: the wheel and REPAIR lead).
+const GRADED: Array[String] = ["CREW", "NEXTRAID", "ORDER", "SERVICES"]
+## The NEXT -> REPAIR connector (B4 / B5): the dash's width, its length and gap (px), its glow (steps, reach px, alpha),
+## the dot on the NEXT wedge and the socket on the card (radius px), the arrowhead's length and half-width (px).
+const LINK_PX := 4.5
+const LINK_DASH := 11.0
+const LINK_GAP := 7.0
+const LINK_GLOW_STEPS := 3
+const LINK_GLOW_PX := 9.0
+const LINK_GLOW_A := 0.18
+const LINK_DOT := 5.0
+const LINK_SOCKET := 6.0
+const LINK_HEAD := 12.0
+const LINK_HEAD_W := 7.0
+## B7: where the WORKSHOP trunk plugs into the console's head (shift from the core's x, share of the console's width).
+const PLUG_WS_SHIFT := 0.12
+## The weapon order's paging keys (the keycaps in its head show these very keys).
+const PAGE_PREV_KEY := KEY_BRACKETLEFT
+const PAGE_NEXT_KEY := KEY_BRACKETRIGHT
+## The pager: a page dot's radius and gap (px), a keycap's size.
+const PAGE_DOT := 3.0
+const PAGE_DOT_GAP := 6.0
+const KEYCAP := Vector2(18, 20)
+## The data motes drifting up through the volume: how many, their life (s), their rise (px/s), size (px), alpha.
+const MOTES := 90
+const MOTE_LIFE := 7.0
+const MOTE_RISE := 26.0
+const MOTE_PX := 2.0
+const MOTE_A := 0.55
 ## /root: the platter, its stage, the REPAIR card beside it (REPAIR HQ +N under the card, the secondary repair).
 const PLATTER_SIZE := Vector2(306, 306)
 const STAGE_SIZE := Vector2(320, 320)
@@ -96,23 +147,25 @@ const PANEL_PAD := 10
 ## Stickers (device, weapon, door): the die-cut edge, the corner, the tile sizes.
 const DIE_PX := 3
 const STICKER_CORNER := 7
-const DEVICE_TILE := Vector2(84, 116)
-const DEVICE_STICKER := Vector2(78, 58)
+## B5: the WORKSHOP console holds the seven devices in one row.
+const DEVICE_TILE := Vector2(76, 112)
+const DEVICE_STICKER := Vector2(68, 52)
 ## round 6: a weapon tile is as tall as its head, sticker and name (no dead band under the name).
-const WEAPON_TILE := Vector2(78, 92)
-const WEAPON_STICKER := Vector2(68, 58)
+## B5: five to a page in the right-hand terminal; a name may take two lines there (the narrow column).
+const WEAPON_TILE := Vector2(46, 92)
+const WEAPON_STICKER := Vector2(44, 40)
 ## Room above a sticker for the chip that stands on its edge (PICKED).
 const TILE_HEAD := 10.0
 ## WEAPON ORDER shows a page of stickers (columns x rows), paged by the arrows in its head (round 5: two rows, not a
 ## spreadsheet).
 const ORDER_COLS := 5
-const ORDER_ROWS := 2
+const ORDER_ROWS := 1
 const PAGE_ARROW := Vector2(26, 22)
 ## A sticker's name never cuts and never wraps (round 5): it steps down in size onto one line, not under this share.
 const NAME_MIN_SCALE := 0.62
 const STICKER_ICON := 30.0
 ## The fewest device stickers a WORKSHOP row holds (the flow takes more when the frame is wider).
-const DEVICE_COLS_MIN := 4
+const DEVICE_COLS_MIN := 7
 ## hq_ig5: the disk grows into the /root panel's room up to this scale of STAGE_SIZE.
 const DISK_GROW_MAX := 1.3
 ## hq_ig5 sticker finish (alt_A8): the drop shadow's offset (px) and alpha, the bevel's width (px) and its light / dark
@@ -129,17 +182,11 @@ const SHEEN_A := 0.17
 const GLOSS_A := 0.07
 const FOIL_PITCH := 7.0
 const FOIL_A := 0.35
-## The server room's rack fill: the panel navy lifted by this share (hq_ig5: the racks read in the gutters).
-const RACK_LIFT := 0.08
-## The vignette's edge darkness as a multiple of the backdrop dim (was 2).
-const VIGNETTE_EDGE := 1.4
 ## A scroll's rail (px) and its alpha.
 const SCROLL_W := 4
 const RAIL_ALPHA := 0.15
 ## Partitions: a rack bay's size and gap, the most bays drawn.
 const BAY := Vector2(32, 38)
-## BUILD's frame height (A8's: the rack bays read as hardware).
-const BUILD_H := 150
 const BAY_GAP := 4
 const BAY_MAX_DRAWN := 6
 ## Pills: height, corner; the service row's height and ring icon.
@@ -153,8 +200,8 @@ const STAR_PX := 11.0
 const STAR_INNER := 0.45
 const STAR_GAP := 3.0
 ## Crew polaroids: the card, the photo window inside it, the lift and tilt of the picked one, the tape.
-const POLAROID := Vector2(116, 162)
-const POLAROID_PHOTO := Vector2(100, 96)
+const POLAROID := Vector2(116, 158)
+const POLAROID_PHOTO := Vector2(100, 92)
 const POLAROID_PAD := 8.0
 ## HQ round 6: the callsign row and the class . trait line inside the print, under the photo (px).
 const POLAROID_NAME_H := 26.0
@@ -168,17 +215,20 @@ const PORTRAIT_RIM := 0.9
 const PORTRAIT_HAZE := 0.35
 const LOADOUT_CHIP := Vector2(40, 24)
 ## The doors (RECRUIT / STASH / TALENTS): A8's chunky stickers, the word under each.
-const DOOR_TILE := Vector2(84, 72)
-const DOOR_STICKER := Vector2(76, 46)
-const DOOR_ICON := 26.0
+## B5 judge: smaller door chips in the crew's corner.
+const DOOR_TILE := Vector2(60, 40)
+const DOOR_STICKER := Vector2(46, 24)
+const DOOR_ICON := 16.0
 ## The restation prices, in the order the buttons show them.
 const STATION_PAYS: Array[String] = ["free", "heat", "cr"]
 ## The look tokens: the hero's pink, the one primary buy's lime, the picked orange, a refused buy's grey, the plates.
 const PRIMARY := Palette.CELL_PINK
-const SERVER_ROOM := preload("res://shaders/b_hq/hq_server_room.gdshader")
+const CORE_STAGE := preload("res://shaders/b_hq/hq_core_stage.gdshader")
+const SIDE_GRADE := preload("res://shaders/b_hq/hq_side_grade.gdshader")
 const PICKED := Palette.CELL_ACID
 const SELECTED := Palette.ROUTE_ELITE
-const REFUSED := Palette.TEXT_LO
+## B7 judge: small grey lettering stays at 65 % value or more (TEXT_LO is 61 %; TEXT_MID is 84 %).
+const REFUSED := Palette.TEXT_MID
 ## HQ round 6: the header stickers in A8's cream (only the REPAIR hero carries saturated colour).
 const PLATE_YELLOW := Palette.PAPER
 const MAX_FOIL := Palette.END_NOTE_YELLOW
@@ -205,7 +255,11 @@ var order_st: int = 1
 var order_star: SpinBox = null
 ## The WEAPON ORDER page shown (-1: the page of the picked weapon, set on the first draw).
 var order_page: int = -1
-var _body: HBoxContainer = null
+## The stage (the screen inside its safe margin) and each part's slot on it (STAGE_RECTS name -> VBoxContainer).
+var _body: Control = null
+var _slots: Dictionary = {}
+var _wires: HqCircuitWires = null
+var _disk: Control = null
 var _note: Label = null
 
 
@@ -243,27 +297,60 @@ func refresh() -> void:
 	scrim.sync()
 	scrim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(scrim)
-	add_child(_server_room())
-	add_child(_vignette())
+	# HQ B5: the data volume our server stands in, the traces from the wheel's foot to the edges, the drifting motes
+	add_child(_core_stage())
+	_wires = HqCircuitWires.new()
+	_wires.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_wires.cyan = BHqLook.cyan()
+	add_child(_wires)
+	add_child(_motes())
 	var m := MarginContainer.new()
 	m.set_anchors_preset(Control.PRESET_FULL_RECT)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side in ["left", "right", "top", "bottom"]:
 		m.add_theme_constant_override("margin_" + side, UiTheme.SAFE_MARGIN)
 	add_child(m)
-	# critic hq_ig4: no title row under the HUD bar (the title is a tab on /ROOT); the panels start at the top
-	_body = HBoxContainer.new()
-	_body.add_theme_constant_override("separation", UiTheme.GUTTER)
+	_body = Control.new()
+	_body.name = "Stage"
+	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	m.add_child(_body)
-	var c1 := _column(COL_ROOT_W, false)
-	_build_root(c1)
-	_build_partitions(c1)
-	var c2 := _column(0, true)
-	_build_workshop(c2)
-	_build_order(c2)
-	var c3 := _column(COL_CREW_W, false)
-	_build_services(c3)
-	_build_next_raid(c3)
-	_build_crew(c3)
+	_slots.clear()
+	for nm in STAGE_RECTS:
+		var slot := VBoxContainer.new()
+		slot.name = "Slot_" + String(nm)
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_theme_constant_override("separation", 0)
+		_slots[nm] = slot
+	# back to front: the core, the title and the BUILD plates, the console, the terminals, the REPAIR card on top
+	for nm in ["CORE", "BUILD", "BUILD_R", "WORKSHOP", "CREW", "NEXTRAID", "ORDER", "SERVICES", "TITLE", "REPAIR"]:
+		_body.add_child(_slots[nm])
+	_build_root(_slots["CORE"])
+	(_slots["TITLE"] as VBoxContainer).add_child(_title_tab())
+	_repair_card(_slots["REPAIR"])
+	_build_partitions(_slots["BUILD"], _slots["BUILD_R"])
+	_build_workshop(_slots["WORKSHOP"])
+	_build_crew(_slots["CREW"])
+	_build_next_raid(_slots["NEXTRAID"])
+	_build_order(_slots["ORDER"])
+	_build_services(_slots["SERVICES"])
+	var grade := Control.new()
+	grade.name = "SideGrade"
+	grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	grade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var gm := ShaderMaterial.new()
+	gm.shader = SIDE_GRADE
+	grade.material = gm
+	grade.draw.connect(func() -> void: _draw_grade(grade))
+	_body.add_child(grade)
+	_body.move_child(_slots["REPAIR"], -1)
+	var link := Control.new()
+	link.name = "NextLink"
+	link.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	link.set_anchors_preset(Control.PRESET_FULL_RECT)
+	link.draw.connect(func() -> void: _draw_link(link))
+	_body.add_child(link)
+	_body.resized.connect(_layout)
+	_layout()
 	if not BCampaignSession.WS_SCREENS.has(gs.c.screen):
 		# critic UI r1: closed between raids: the panels fade under a CLOSED stamp (the rows still answer in words)
 		_body.modulate.a = CLOSED_ALPHA
@@ -290,31 +377,13 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_ESCAPE: back()
 		KEY_S: tab_requested.emit(BWorkshopScreen.TAB_WEAPONS)
 		KEY_T: tab_requested.emit(BWorkshopScreen.TAB_TALENTS)
+		PAGE_PREV_KEY: _turn_page(-1)
+		PAGE_NEXT_KEY: _turn_page(1)
 		_: return
 	accept_event()
 
 
 # ------------------------------------------------------------------ the look kit (frames, plates, stickers, pills)
-
-## The server room's edges: a radial dark over the scrim (the centre clear).
-func _vignette() -> TextureRect:
-	var g := Gradient.new()
-	g.set_color(0, Color(Palette.INK, 0.0))
-	g.set_color(1, Color(Palette.INK, BHqLook.BACKDROP_DIM * VIGNETTE_EDGE))
-	g.set_offset(0, 0.45)
-	var t := GradientTexture2D.new()
-	t.gradient = g
-	t.fill = GradientTexture2D.FILL_RADIAL
-	t.fill_from = Vector2(0.5, 0.5)
-	t.fill_to = Vector2(1.0, 1.0)
-	var r := TextureRect.new()
-	r.name = "Vignette"
-	r.texture = t
-	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	r.stretch_mode = TextureRect.STRETCH_SCALE
-	r.set_anchors_preset(Control.PRESET_FULL_RECT)
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return r
 
 
 ## A vertical scroll that takes the frame's spare height, with a thin cyan rail (never the stock bar).
@@ -334,16 +403,143 @@ func _scroll() -> ScrollContainer:
 	return sc
 
 
-## One column of the body: frames stacked (`w` px wide, or the rest of the row when `fill`).
-func _column(w: int, fill: bool) -> VBoxContainer:
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", UiTheme.SP_S)
-	if fill:
-		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	else:
-		col.custom_minimum_size.x = w
-	_body.add_child(col)
-	return col
+
+## HQ B5: the data volume (floor and ceiling grid converging on the core, the horizon fog, the core's light, the vignette).
+func _core_stage() -> ColorRect:
+	var r := ColorRect.new()
+	r.name = "CoreStage"
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = CORE_STAGE
+	mat.set_shader_parameter("col_void", Palette.INK)
+	mat.set_shader_parameter("col_deep", Palette.NET_BG_INNER)
+	mat.set_shader_parameter("col_grid", BHqLook.cyan())
+	mat.set_shader_parameter("col_core", BHqLook.cyan())
+	mat.set_shader_parameter("col_cell", PRIMARY)
+	r.material = mat
+	r.resized.connect(func() -> void: mat.set_shader_parameter("px_size", r.size))
+	return r
+
+
+## HQ B5: data motes drifting up through the volume (a fixed seed: the same drift every time).
+func _motes() -> GPUParticles2D:
+	var g := GPUParticles2D.new()
+	g.name = "Motes"
+	g.amount = MOTES
+	g.lifetime = MOTE_LIFE
+	g.preprocess = MOTE_LIFE
+	g.use_fixed_seed = true
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.direction = Vector3(0.0, -1.0, 0.0)
+	pm.spread = 12.0
+	pm.gravity = Vector3.ZERO
+	pm.initial_velocity_min = MOTE_RISE * 0.6
+	pm.initial_velocity_max = MOTE_RISE
+	pm.scale_min = MOTE_PX * 0.5
+	pm.scale_max = MOTE_PX
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(BHqLook.cyan(), 0.0))
+	ramp.add_point(0.25, Color(BHqLook.cyan(), MOTE_A))
+	ramp.set_color(ramp.get_point_count() - 1, Color(BHqLook.cyan(), 0.0))
+	var rt := GradientTexture1D.new()
+	rt.gradient = ramp
+	pm.color_ramp = rt
+	g.process_material = pm
+	return g
+
+
+## Places every slot on the stage (STAGE_RECTS), points each terminal's tilt at the core, and redraws the traces, the
+## grade and the NEXT -> REPAIR connector.
+func _layout() -> void:
+	if _body == null or _body.size.x <= 0.0:
+		return
+	var sz: Vector2 = _body.size
+	for nm in _slots:
+		var r: Rect2 = STAGE_RECTS[nm]
+		var slot: VBoxContainer = _slots[nm]
+		slot.position = (r.position * sz).floor()
+		slot.size = (r.size * sz).floor()
+	var core_r: Rect2 = STAGE_RECTS["CORE"]
+	var vp: Vector2 = (core_r.position + core_r.size * 0.5) * sz
+	for nm in TILTS:
+		var slot: VBoxContainer = _slots[nm]
+		for f in slot.get_children():
+			if f is HqTiltFrame:
+				(f as HqTiltFrame).set_vp(vp.y - slot.position.y - (f as Control).position.y)
+	_place_motes(vp, sz)
+	if _wires != null and _disk != null:
+		var k: float = _disk.scale.x
+		var to_w: Transform2D = _wires.get_global_transform().affine_inverse() * _body.get_global_transform()
+		# B7: the trunks plug into INVENTORY's and DEPOT / VAULT's inner edges and WORKSHOP's head
+		var bl: Rect2 = Rect2((_slots["BUILD"] as Control).position, (_slots["BUILD"] as Control).size)
+		var br: Rect2 = Rect2((_slots["BUILD_R"] as Control).position, (_slots["BUILD_R"] as Control).size)
+		var ws: Rect2 = Rect2((_slots["WORKSHOP"] as Control).position, (_slots["WORKSHOP"] as Control).size)
+		var plugs: Array = [
+			[to_w * Vector2(bl.end.x, bl.position.y + bl.size.y * 0.5), Vector2.RIGHT],
+			[to_w * Vector2(br.position.x, br.position.y + br.size.y * 0.5), Vector2.LEFT],
+			[to_w * Vector2(vp.x + ws.size.x * PLUG_WS_SHIFT, ws.position.y), Vector2.UP],
+		]
+		_wires.set_core(to_w * vp, PLATTER_SIZE.x * 0.5 * k, plugs)
+	for c in _body.get_children():
+		if c.name == &"SideGrade" or c.name == &"NextLink":
+			(c as CanvasItem).queue_redraw()
+
+
+func _place_motes(vp: Vector2, sz: Vector2) -> void:
+	var g: GPUParticles2D = find_child("Motes", false, false) as GPUParticles2D
+	if g == null:
+		return
+	var pm := g.process_material as ParticleProcessMaterial
+	g.position = _body.position + Vector2(vp.x, sz.y)
+	pm.emission_box_extents = Vector3(sz.x * 0.5, sz.y * 0.25, 0.0)
+	g.visibility_rect = Rect2(-sz.x * 0.5, -sz.y * 1.2, sz.x, sz.y * 1.4)
+
+
+## The grade over the side terminals: each one's quad, drawn with the dim-and-desaturate shader (it reads what is on
+## screen under it).
+func _draw_grade(c: Control) -> void:
+	for nm in GRADED:
+		var slot: VBoxContainer = _slots.get(nm)
+		if slot == null:
+			continue
+		for f in slot.get_children():
+			if f is HqTiltFrame:
+				var fr := f as HqTiltFrame
+				var pts := PackedVector2Array()
+				for v in fr.outline():
+					pts.append(slot.position + fr.position + v)
+				c.draw_colored_polygon(pts, Palette.NO_TINT)
+
+
+## The NEXT -> REPAIR connector: a thick pink dash with a glow from the dot on the NEXT wedge to the socket on the REPAIR
+## card's edge, with an arrowhead (nothing when no sector waits).
+func _draw_link(c: Control) -> void:
+	var card: Control = buttons.get("ws:repair")
+	if _disk == null or card == null or not _disk.has_meta(&"next_at"):
+		return
+	var to_local: Transform2D = c.get_global_transform().affine_inverse()
+	var a: Vector2 = to_local * (_disk.get_global_transform() * (_disk.get_meta(&"next_at") as Vector2))
+	var cr: Rect2 = card.get_global_rect()
+	var b: Vector2 = to_local * Vector2(cr.position.x, cr.position.y + cr.size.y * 0.62)
+	var d: Vector2 = b - a
+	var n: float = d.length()
+	if n < LINK_HEAD * 2.0:
+		return
+	var u: Vector2 = d / n
+	for i in LINK_GLOW_STEPS:
+		var t: float = float(i + 1) / float(LINK_GLOW_STEPS)
+		c.draw_line(a, b - u * LINK_HEAD, Color(PRIMARY, LINK_GLOW_A * (1.0 - t)), LINK_PX + LINK_GLOW_PX * t, true)
+	var x: float = LINK_DOT * 2.0
+	while x < n - LINK_HEAD:
+		c.draw_line(a + u * x, a + u * minf(x + LINK_DASH, n - LINK_HEAD), PRIMARY, LINK_PX, true)
+		x += LINK_DASH + LINK_GAP
+	c.draw_circle(a, LINK_DOT, PRIMARY)
+	var side := Vector2(-u.y, u.x) * LINK_HEAD_W
+	c.draw_colored_polygon(PackedVector2Array([b, b - u * LINK_HEAD + side, b - u * LINK_HEAD - side]), PRIMARY)
+	c.draw_circle(b, LINK_SOCKET, Color(Palette.INK, 0.8))
+	c.draw_arc(b, LINK_SOCKET, 0.0, TAU, 16, PRIMARY.lightened(CARD_RIM_LIFT), 2.0, true)
 
 
 ## A slate panel (HQ round 5, A8's material: the cell's side is painted, never glass): its drop shadow, the cut corners,
@@ -352,10 +548,12 @@ func _column(w: int, fill: bool) -> VBoxContainer:
 ## it. `rank` "hero" / "a" / "b" (only the hero is lit). Returns its content box.
 func _frame(col: VBoxContainer, nm: String, word: String, plate: Color, sub: String, accent: Color, rank: String,
 		expand: bool = false) -> VBoxContainer:
+	if TILTS.has(nm):
+		return _terminal(col, nm, word, plate, sub)
 	var panel := PanelContainer.new()
 	panel.name = "Panel_" + nm
-	if expand:
-		panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# B5: a part fills its slot on the stage
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var hero: bool = rank == "hero"
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = SLATE
@@ -378,6 +576,28 @@ func _frame(col: VBoxContainer, nm: String, word: String, plate: Color, sub: Str
 				ring.append(ring[0])
 				panel.draw_polyline(ring, Color(accent, GLOW_ALPHA * (1.0 - t) * (1.0 - t)), GLOW_HERO / float(GLOW_STEPS) + 1.0, true)
 		_bevel(panel, r.grow(-float(sb.border_width_top)), PANEL_CUT))
+	col.add_child(panel)
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", UiTheme.SP_XS)
+	panel.add_child(pv)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", UiTheme.SP_S)
+	pv.add_child(head)
+	head.add_child(_plate(word, plate))
+	if sub != "":
+		var s := BHqLook.text(sub, Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
+		s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		head.add_child(s)
+	return pv
+
+
+## HQ B5: a holo-terminal (HqTiltFrame: the tilted glass frame, flat content) filling its slot, headed by its plate and
+## caption like a slate panel. Returns its content box.
+func _terminal(col: VBoxContainer, nm: String, word: String, plate: Color, sub: String) -> VBoxContainer:
+	var left: bool = TILTS[nm] == HqTiltFrame.Tilt.FAR_RIGHT
+	var panel := HqTiltFrame.new(TILTS[nm], Palette.HQ_SLATE, BHqLook.cyan().darkened(0.35), PRIMARY if left else BHqLook.cyan())
+	panel.name = "Panel_" + nm
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(panel)
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", UiTheme.SP_XS)
@@ -657,10 +877,16 @@ func _pill(cost: int, why: Dictionary, hot: bool, done_word: String = "") -> Pan
 		sb.border_color = Color(Palette.TEXT_MID, SECONDARY_EDGE_ALPHA)
 		sb.set_border_width_all(1)
 		ink = Palette.TEXT_HI
+	elif short:
+		# B7 judge (one call to action): a price the cell can't pay yet is a quiet outline, never filled
+		sb.draw_center = false
+		sb.border_color = Color(Palette.TEXT_MID, ROW_EDGE_ALPHA)
+		sb.set_border_width_all(1)
+		ink = Palette.TEXT_MID
 	else:
 		sb.bg_color = Color(Palette.INK, 0.4)
 		sb.border_color = Color(Palette.TEXT_MID, ROW_EDGE_ALPHA)
-		ink = Palette.TEXT_HI if short else REFUSED
+		ink = REFUSED
 	p.add_theme_stylebox_override("panel", sb)
 	var h := HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -724,6 +950,28 @@ func _tile_name(t: String, w: float, col: Color) -> Label:
 	_fit_name(l, w)
 	# hq_ig5: the tile grows with its grid; the name refits to the room it is given (never below the start width)
 	l.resized.connect(func() -> void: _fit_name(l, maxf(w, l.size.x)))
+	return l
+
+
+## B5: a weapon's name in the narrow terminal: at most two lines, broken between words, each word fitted to the width
+## (never trimmed, never under NAME_MIN_SCALE). Named "Title2".
+func _tile_name2(t: String, w: float, col: Color) -> Label:
+	var l := BHqLook.text(t, Palette.display(), UiTheme.font_px(UiTheme.CAPTION), col, true)
+	l.name = "Title2"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD
+	l.max_lines_visible = 2
+	l.custom_minimum_size.x = w
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var font: Font = Palette.display()
+	var px: int = UiTheme.font_px(UiTheme.CAPTION)
+	var low: int = maxi(1, int(px * NAME_MIN_SCALE))
+	var widest: float = 0.0
+	for word in t.split(" ", false):
+		widest = maxf(widest, font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x / float(px))
+	while px > low and widest * float(px) > w:
+		px -= 1
+	l.add_theme_font_size_override(&"font_size", px)
 	return l
 
 
@@ -799,64 +1047,31 @@ func _title_tab() -> PanelContainer:
 	return tab
 
 
-## A8's server room behind the panels: rack columns with LED rows, a cool light pool behind /ROOT (a shader, kept
-## dark: the glass panels stay the read). Every colour a Palette token.
-func _server_room() -> ColorRect:
-	var r := ColorRect.new()
-	r.name = "ServerRoom"
-	r.set_anchors_preset(Control.PRESET_FULL_RECT)
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mat := ShaderMaterial.new()
-	mat.shader = SERVER_ROOM
-	mat.set_shader_parameter("col_room", Palette.INK)
-	mat.set_shader_parameter("col_rack", Palette.NET_BG_INNER.lightened(RACK_LIFT))
-	mat.set_shader_parameter("col_edge", BHqLook.cyan())
-	mat.set_shader_parameter("col_led_a", BHqLook.cyan())
-	mat.set_shader_parameter("col_led_b", Palette.CELL_ACID)
-	mat.set_shader_parameter("col_led_c", Palette.ROUTE_ELITE)
-	r.material = mat
-	r.resized.connect(func() -> void: mat.set_shader_parameter("px_size", r.size))
-	return r
-
 
 # ------------------------------------------------------------------ /root (the hero) and BUILD
 
-## /ROOT: the platter (the first read) with the NEXT sector ringed, the integrity line under it, the REPAIR card beside.
+## /ROOT (B5: the core, floating in the volume with no frame): the platter (the first read) with the NEXT sector ringed
+## and the damaged arc taped. Integrity shows once, as the HUD bar's figure (B3: the sectors are the countable picture).
 func _build_root(col: VBoxContainer) -> void:
 	var c: BCampaignState = gs.c
-	var sub: String = tr("corrupted in the last raid") if c.hq_hp < c.hq_max else tr("every sector intact")
-	var pv := _frame(col, "ROOT", tr("/root"), PRIMARY, sub, PRIMARY, "hero", true)
-	var head := pv.get_child(0) as HBoxContainer
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head.add_child(sp)
-	head.add_child(_title_tab())
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", UiTheme.SP_S)
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	pv.add_child(row)
-	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 0)
-	left.alignment = BoxContainer.ALIGNMENT_CENTER
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(left)
 	var stage := Control.new()
 	stage.name = "PlatterStage"
 	stage.custom_minimum_size = STAGE_SIZE
 	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	left.add_child(stage)
-	# hq_ig5 (the /root panel's blank lower third): the disk, its tapes and its ring scale as one into the stage's room
+	col.add_child(stage)
+	# hq_ig5: the disk, its tapes and its ring scale as one into the stage's room
 	var disk := Control.new()
 	disk.name = "Disk"
 	disk.size = STAGE_SIZE
 	disk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage.add_child(disk)
+	_disk = disk
 	stage.resized.connect(func() -> void:
 		var k: float = clampf(minf(stage.size.x / STAGE_SIZE.x, stage.size.y / STAGE_SIZE.y), 1.0, DISK_GROW_MAX)
 		disk.scale = Vector2(k, k)
-		disk.position = ((stage.size - STAGE_SIZE * k) * 0.5).floor())
+		disk.position = ((stage.size - STAGE_SIZE * k) * 0.5).floor()
+		_layout.call_deferred())
 	platter_slot = Control.new()
 	platter_slot.name = "PlatterSlot"
 	platter_slot.custom_minimum_size = PLATTER_SIZE
@@ -867,18 +1082,6 @@ func _build_root(col: VBoxContainer) -> void:
 	_mount_platter(c.hq_hp, c.hq_max)
 	_corrupt_tapes(disk)
 	_next_ring(disk)
-	var pl := platter_slot.get_child(0) as HqPlatter
-	var readout := _centred(BHqWhy.tr_fmt(TextDb.mark("%d of %d sectors intact"), [pl.intact_count(), pl.wedge_count()]), Palette.body(),
-		UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI)
-	readout.name = "IntegrityReadout"
-	left.add_child(readout)
-	var right := VBoxContainer.new()
-	right.name = "RepairColumn"
-	right.add_theme_constant_override("separation", UiTheme.SP_S)
-	right.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(right)
-	_repair_card(right)
-	_repair_hq(right)
 
 
 ## A8's taped CORRUPTED strips: masking tape across the damaged arc (spread along it; the NEXT sector is not DAMAGED, so
@@ -935,6 +1138,8 @@ func _next_ring(stage: Control) -> void:
 	var r: float = PLATTER_SIZE.x * NEXT_RING_R
 	var ring := Control.new()
 	ring.name = "NextRing"
+	# B5: the connector to the REPAIR card leaves from this sector
+	stage.set_meta(&"next_at", at + dir * r * 1.1)
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ring.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ring.draw.connect(func() -> void:
@@ -961,6 +1166,8 @@ func _repair_card(row: VBoxContainer) -> void:
 	card.name = "RepairCard"
 	card.text = ""
 	card.custom_minimum_size = REPAIR_SIZE
+	# B5: the card fills its slot beside the wheel (flat, full contrast, outside the side grade)
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	card.set_meta("words", tr("REPAIR"))
 	card.tooltip_text = tr("REPAIR")
 	var lit: bool = why.is_empty() or why.has("need")
@@ -1053,47 +1260,6 @@ func _card_light(card: Button) -> Control:
 	return c
 
 
-## REPAIR HQ +N (a city service): the secondary repair under the card (A7), a quiet glass tile with its outlined pill.
-func _repair_hq(col: VBoxContainer) -> void:
-	var K: TakeoverContent = gs.K
-	var why: Dictionary = gs.shop_why("hq", "")
-	var word: String = BHqWhy.tr_fmt(TextDb.mark("REPAIR HQ +%d"), [K.lv("shopHq")])
-	var b := _bare("shop:hq", word, Vector2(REPAIR_SIZE.x, 0))
-	b.name = "Service_hq"
-	b.add_theme_stylebox_override("normal", _slab(false))
-	b.add_theme_stylebox_override("hover", _slab(true))
-	_bevel_on(b)
-	col.add_child(b)
-	var m := MarginContainer.new()
-	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + side, UiTheme.SP_XS)
-	b.add_child(m)
-	var v := VBoxContainer.new()
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_theme_constant_override("separation", 2)
-	m.add_child(v)
-	var h := HBoxContainer.new()
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_theme_constant_override("separation", UiTheme.SP_XS)
-	v.add_child(h)
-	h.add_child(_stat_icon(StatIcon.HOME, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID))
-	var t := BHqLook.text(word, Palette.display(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI)
-	t.name = "Title"
-	h.add_child(t)
-	var line := BHqLook.text(tr("several sectors at once"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true)
-	line.custom_minimum_size.x = REPAIR_SIZE.x - UiTheme.SP_XS * 2
-	v.add_child(line)
-	var pill := _pill(K.lv("shopHqCost"), why, false)
-	_price_only(pill, K.lv("shopHqCost"), why)
-	v.add_child(pill)
-	m.minimum_size_changed.connect(func() -> void: b.custom_minimum_size.y = m.get_combined_minimum_size().y)
-	b.custom_minimum_size.y = m.get_combined_minimum_size().y
-	_grey_if(b, why)
-	if not why.is_empty() and not why.has("need"):
-		b.tooltip_text = BHqWhy.text(why)
-
-
 ## A locked pill in a tight row: the lock and the price ("22 cr"); the shortfall in words is its tooltip.
 func _price_only(pill: PanelContainer, cost: int, why: Dictionary) -> void:
 	var pl: Label = pill.find_child("Price", true, false)
@@ -1102,18 +1268,32 @@ func _price_only(pill: PanelContainer, cost: int, why: Dictionary) -> void:
 		pl.tooltip_text = BWorkshopScreen.needs_words(int(why["need"]))
 
 
-## BUILD: INVENTORY, DEPOT and VAULT as rack bays (built / empty, now / max) with their own price pills.
-func _build_partitions(col: VBoxContainer) -> void:
+## BUILD (B5: two slot plates hung under the wheel, either side of its traces): INVENTORY on the left plate, DEPOT and
+## VAULT on the right, as rack bays (built / empty, now / max) with their own price pills.
+func _build_partitions(left: VBoxContainer, right: VBoxContainer) -> void:
 	var K: TakeoverContent = gs.K
 	var u: Dictionary = gs.c.up
-	var pv := _frame(col, "BUILD", tr("BUILD"), BHqLook.MANILA, tr("partitions"), SLATE_EDGE, "b")
-	(pv.get_parent() as Control).custom_minimum_size.y = BUILD_H
+	var pv := _frame(left, "BUILD", tr("BUILD"), BHqLook.MANILA, tr("slots on our server"), SLATE_EDGE, "b")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", UiTheme.GUTTER)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pv.add_child(row)
 	_partition(row, tr("INVENTORY"), StatIcon.ARMORY, int(u["inv"]), K.lv("buyInvMax"), K.lv("buyInv"), "ws:inv", gs.ws_why("inv", ""))
-	_partition(row, tr("DEPOT"), StatIcon.RACK, int(u["depot"]), K.lv("depotMax"), K.lv("buyDepot"), "ws:depot", gs.ws_why("depot", ""))
-	_partition(row, tr("VAULT"), StatIcon.LOCK, int(u["vault"]), K.lv("vaultMax"), K.lv("buyVault"), "ws:vault", gs.ws_why("vault", ""))
+	var pr := _plate_frame(right, "BUILD_R")
+	var row2 := HBoxContainer.new()
+	row2.add_theme_constant_override("separation", UiTheme.GUTTER)
+	row2.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pr.add_child(row2)
+	_partition(row2, tr("DEPOT"), StatIcon.RACK, int(u["depot"]), K.lv("depotMax"), K.lv("buyDepot"), "ws:depot", gs.ws_why("depot", ""))
+	_partition(row2, tr("VAULT"), StatIcon.LOCK, int(u["vault"]), K.lv("vaultMax"), K.lv("buyVault"), "ws:vault", gs.ws_why("vault", ""))
+
+
+## A headless slate plate (the second BUILD plate: the first one's head names them both). Returns its content box.
+func _plate_frame(col: VBoxContainer, nm: String) -> VBoxContainer:
+	var pv := _frame(col, nm, "", BHqLook.MANILA, "", SLATE_EDGE, "b")
+	var head: Control = pv.get_child(0) as Control
+	head.visible = false
+	return pv
 
 
 ## One partition: its icon, name and now / max, a bay per slot (built: a lit drive; empty: the recess with "+1"), the pill.
@@ -1150,6 +1330,8 @@ func _partition(row: HBoxContainer, word: String, kind: StringName, now: int, mo
 	for i in mini(most, BAY_MAX_DRAWN):
 		bays.add_child(_bay(i < now, kind))
 	var pill := _pill(cost, why if not built else {"rule": "built"}, false, tr("BUILT") if built else "")
+	if not built:
+		_price_only(pill, cost, why)
 	box.add_child(pill)
 	box.resized.connect(func() -> void: b.custom_minimum_size.y = box.get_combined_minimum_size().y)
 	b.custom_minimum_size.y = box.get_combined_minimum_size().y
@@ -1338,7 +1520,8 @@ func _plan_row(box: VBoxContainer, key: String, value: String) -> HBoxContainer:
 ## The weapon order (delivered at the next raid): weapon stickers by class, the star stepper, the picked weapon, ORDER.
 func _build_order(col: VBoxContainer) -> void:
 	var K: TakeoverContent = gs.K
-	var pv := _frame(col, "ORDER", tr("Weapon order"), PLATE_YELLOW, tr("arrives next raid"), SLATE_EDGE, "a", true)
+	# B5: the head carries the pager; "arrives next raid" stands by ORDER in the bar
+	var pv := _frame(col, "ORDER", tr("Weapon order"), PLATE_YELLOW, "", SLATE_EDGE, "a", true)
 	var od: Variant = gs.c.up.get("order")
 	var waiting: bool = od is Dictionary and not (od as Dictionary).is_empty()
 	var keys: Array = _orderable()
@@ -1352,7 +1535,12 @@ func _build_order(col: VBoxContainer) -> void:
 	if order_page < 0:
 		order_page = maxi(0, keys.find(order_key)) / per
 	order_page = clampi(order_page, 0, pages - 1)
-	_page_arrows(pv.get_child(0) as HBoxContainer, pages)
+	# B5: the pager is its own lit row under the head (the narrow terminal's head holds only its plate)
+	var pager := HBoxContainer.new()
+	pager.name = "OrderPager"
+	pager.add_theme_constant_override("separation", UiTheme.SP_XS)
+	pv.add_child(pager)
+	_page_arrows(pager, pages)
 	var chips := GridContainer.new()
 	chips.name = "OrderChips"
 	chips.columns = ORDER_COLS
@@ -1367,6 +1555,7 @@ func _build_order(col: VBoxContainer) -> void:
 	pv.add_child(chips)
 	for i in range(order_page * per, mini(keys.size(), (order_page + 1) * per)):
 		chips.add_child(_weapon_chip(String(keys[i])))
+	pv.add_child(_page_dots(pages))
 	var fill := Control.new()
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1391,16 +1580,25 @@ func _build_order(col: VBoxContainer) -> void:
 	var mv: String = order_move()
 	var ow: Dictionary = gs.ws_why("order", mv.trim_prefix("ws:order:"))
 	var waiting_rule: bool = ow.get("rule", "") == "order_waiting"
-	# hq_ig5: while an order waits, the state chip stands alone (NEXT RAID names the weapon)
+	# B5: the picked weapon's name on its own plate over the bar (the narrow terminal has no room for it in the bar);
+	# hq_ig5: while an order waits, NEXT RAID names the weapon and the bar's state chip stands alone
 	if order_key != "" and not waiting_rule:
-		var plate := _chip(_weapon_name(order_key).to_upper(), Palette.TEXT_HI, UiTheme.CAPTION)
+		var plate := _chip(_weapon_name(order_key).to_upper(), Palette.TEXT_HI, UiTheme.BODY)
 		plate.name = "OrderPick"
-		plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(plate)
-	var sl := BHqLook.text(tr("STAR"), Palette.display(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
+		plate.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		pv.add_child(plate)
+		pv.move_child(plate, bar.get_index())
+	# B5: the narrow bar marks the stepper with a lit star (the value is the star), its word the tooltip
+	var sl := _stars(1, 1)
+	sl.name = "StarMark"
+	sl.tooltip_text = tr("STAR")
 	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(sl)
 	var stepper := ValueStepper.new(order_star, "OrderStar")
+	# B5: the narrow terminal's stepper takes body-size chips (the number stays big)
+	for chip in [stepper.down, stepper.up]:
+		(chip as MenuChip).label_step = UiTheme.CAPTION
+	stepper.refit()
 	row.add_child(stepper)
 	stepper.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	order_star.value_changed.connect(func(v: float) -> void:
@@ -1439,6 +1637,16 @@ func _build_order(col: VBoxContainer) -> void:
 		ob.tooltip_text = BHqWhy.text(ow)
 
 
+## Turns the weapon order's page by `step` (the [ ] keys); nothing past either end.
+func _turn_page(step: int) -> void:
+	var per: int = ORDER_COLS * ORDER_ROWS
+	var pages: int = maxi(1, ceili(_orderable().size() / float(per)))
+	var to: int = clampi(order_page + step, 0, pages - 1)
+	if to != order_page:
+		order_page = to
+		refresh()
+
+
 ## WEAPON ORDER's paging in its head (right): <, the page (n / N), >. An arrow at an end greys and does nothing.
 func _page_arrows(head: HBoxContainer, pages: int) -> void:
 	var sp := Control.new()
@@ -1451,6 +1659,39 @@ func _page_arrows(head: HBoxContainer, pages: int) -> void:
 	n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(n)
 	head.add_child(_page_arrow("OrderNext", ">", 1, order_page < pages - 1))
+	# B5 judge: the keycaps show the keys that page (never an empty [ ])
+	for k in [PAGE_PREV_KEY, PAGE_NEXT_KEY]:
+		head.add_child(_keycap(String.chr(k)))
+
+
+## A keycap: the bound key's glyph in a small outlined box.
+func _keycap(glyph: String) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.name = "Keycap"
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.custom_minimum_size = KEYCAP
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	p.add_theme_stylebox_override("panel", BHqLook.box(Color(Palette.INK, 0.5), Color(Palette.TEXT_MID, SECONDARY_EDGE_ALPHA), 1.0, 3))
+	var l := _centred(glyph, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI)
+	l.name = "Key"
+	p.add_child(l)
+	return p
+
+
+## The page dots under the order's row: the open page lit.
+func _page_dots(pages: int) -> Control:
+	var d := Control.new()
+	d.name = "OrderDots"
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	d.custom_minimum_size = Vector2(0.0, PAGE_DOT * 2.0 + UiTheme.SP_XS)
+	d.draw.connect(func() -> void:
+		var w: float = float(pages) * PAGE_DOT * 2.0 + float(pages - 1) * PAGE_DOT_GAP
+		var x: float = (d.size.x - w) * 0.5 + PAGE_DOT
+		for i in pages:
+			var lit: bool = i == order_page
+			d.draw_circle(Vector2(x, d.size.y * 0.5), PAGE_DOT, BHqLook.cyan() if lit else Color(Palette.TEXT_MID, ROW_EDGE_ALPHA))
+			x += PAGE_DOT * 2.0 + PAGE_DOT_GAP)
+	return d
 
 
 func _page_arrow(nm: String, glyph: String, step: int, live: bool) -> Button:
@@ -1461,7 +1702,8 @@ func _page_arrow(nm: String, glyph: String, step: int, live: bool) -> Button:
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.focus_mode = Control.FOCUS_ALL
 	var edge: Color = Color(Palette.TEXT_MID, SECONDARY_EDGE_ALPHA) if live else Color(Palette.TEXT_LO, ROW_EDGE_ALPHA)
-	b.add_theme_stylebox_override("normal", BHqLook.box(Color(Palette.INK, 0.4), edge, 1.0, 4))
+	# B5: a live arrow is a filled cyan button (the pager reads at a glance)
+	b.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.cyan().darkened(0.35) if live else Color(Palette.INK, 0.4), edge, 1.0, 4))
 	b.add_theme_stylebox_override("hover", BHqLook.box(SLATE.lightened(SLAB_HOT), Palette.TEXT_HI if live else edge, 1.0, 4))
 	b.add_theme_stylebox_override("pressed", BHqLook.box(SLATE.lightened(SLAB_HOT), Palette.TEXT_HI if live else edge, 1.0, 4))
 	b.add_theme_font_override("font", Palette.display())
@@ -1500,7 +1742,7 @@ func _weapon_chip(k: String) -> Button:
 		chip.name = "PickedChip"
 		chip.position = Vector2(WEAPON_STICKER.x - 38.0, -TILE_HEAD)
 		st.add_child(chip)
-	box.add_child(_tile_name(_weapon_name(k).to_upper(), WEAPON_TILE.x, PICKED if on else Palette.TEXT_HI))
+	box.add_child(_tile_name2(_weapon_name(k).to_upper(), WEAPON_TILE.x, PICKED if on else Palette.TEXT_HI))
 	b.pressed.connect(func() -> void:
 		order_key = k
 		refresh())
@@ -1577,6 +1819,9 @@ func _talent_name(k: String) -> String:
 func _build_services(col: VBoxContainer) -> void:
 	var K: TakeoverContent = gs.K
 	var pv := _frame(col, "SERVICES", tr("City services"), BHqLook.MANILA, "", SLATE_EDGE, "b")
+	# B3 / B5: REPAIR HQ +N (the city's bulk patch, bought help) heads the services; REPAIR on the card does one thing
+	_service(pv, BHqWhy.tr_fmt(TextDb.mark("REPAIR HQ +%d"), [K.lv("shopHq")]), tr("several sectors at once"), StatIcon.HOME,
+		K.lv("shopHqCost"), "shop:hq", gs.shop_why("hq", ""))
 	_service(pv, tr("DEFLECT HEAT"), BHqWhy.tr_fmt(TextDb.mark("Heat -%d"), [K.lv("shopHeatDown")]), StatIcon.COOLING, K.lv("shopHeat"),
 		"shop:heat", gs.shop_why("heat", ""))
 	var net_why: Dictionary = gs.shop_why("net", "")
@@ -1693,7 +1938,7 @@ func _door(word: String, tab: String, kind: StringName, tint: Color, key: String
 	st.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(st)
 	var w := word if key == "" else "%s [%s]" % [word, key]
-	v.add_child(_centred(w, Palette.display(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI))
+	v.add_child(_centred(w, Palette.display(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI))
 	return b
 
 
