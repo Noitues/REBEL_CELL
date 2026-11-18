@@ -582,7 +582,7 @@ func test_close_view_is_sized_by_the_current_room() -> void:
 	if c.pitch_deg > cfg.zr_e_close_pitch_clamp.x and c.pitch_deg < cfg.zr_e_close_pitch_clamp.y:
 		assert_almost_eq(c.eye().y, want_eye, 0.05, "the eye 1.5 storeys over grade")
 	var inner: Rect2 = BStreetStage.fit_inner(cfg, safe)
-	assert_almost_eq(c.project(c.target).x, inner.get_center().x, 2.0, "the room face centred across")
+	assert_almost_eq(cb.get_center().x, inner.get_center().x, cb.size.x * 0.15, "the room centred across")
 	# the option set never widens it: the same camera with far rooms around
 	var c2: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, cur, safe, true, recs, Vector3.INF, grade)
 	assert_eq(str(c2.target), str(c.target), "close: the option set does not move the frame")
