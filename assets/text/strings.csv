@@ -140,6 +140,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s Heat on entry,%s Heat on entry
 %s LV%d,%s LV%d
 %s ONLY,%s ONLY
+%s POST,%s POST
 %s R%d,%s R%d
 "%s R%d, %s. Run HP %d, DECK %d, DAEMONS %d.","%s R%d, %s. Run HP %d, DECK %d, DAEMONS %d."
 %s SCHEMATICS,%s SCHEMATICS
@@ -1380,7 +1381,6 @@ CORP SPIN,CORP SPIN
 CORPORATE,CORPORATE
 CORRUPTED,CORRUPTED
 COST %d > %d,COST %d > %d
-CREDITS,CREDITS
 CREDITS KEPT,CREDITS KEPT
 CREDITS TO BRING,CREDITS TO BRING
 CREW,CREW
@@ -2028,6 +2028,7 @@ FLIP TO %s >,FLIP TO %s >
 FORECAST,FORECAST
 FORTIFY  %dc,FORTIFY  %dc
 FREE,FREE
+FREE CELLS %d/%d,FREE CELLS %d/%d
 FREE NUDGE,FREE NUDGE
 "FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it.","FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it."
 FREE NUDGE x%d,FREE NUDGE x%d

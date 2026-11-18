@@ -124,6 +124,8 @@ var _lot_key: String = ""
 var _seated: CityIsoCamera = null
 ## Critic r5: the city's facade quiet the view set last (RaidLook.plan_quiet of the step; 1.0 = untouched).
 var quiet_now: float = 1.0
+## RS1b pass 10: the room round the primary verb's sticker inside its plate (1920 reference px).
+const PRIMARY_PAD := 14.0
 ## Raid op id -> crew id (crew_ids), cached per shown state and round.
 var _crew_ids: Dictionary = {}
 var _crew_key: String = ""
@@ -435,7 +437,7 @@ func _build_hud(sp: String, st: BRaidState) -> void:
 		var holder: int = -1
 		if held != "" and model != null:
 			holder = crew_id_of(int(model.piece(held).get("owner", -1)))
-		roster_row.show_roster(cl.roster, sk.crew_states, holder, u)
+		roster_row.show_roster(cl.roster, sk.crew_states, holder, u * RaidLook.shared().hud_card_k)  # RS1b pass 11
 	var rows: Array = order.rows if order != null else []
 	var rnd: int = clampi(maxi(1, _round_shown(st) if gs.c.screen != BCampaignState.SCREEN_BRIEF else 1), 1, maxi(1, rows.size()))
 	var units: Array[Dictionary] = RaidLookMarks.round_units(rows[rnd - 1]) if rnd - 1 < rows.size() else ([] as Array[Dictionary])
@@ -444,8 +446,10 @@ func _build_hud(sp: String, st: BRaidState) -> void:
 		units = [] as Array[Dictionary]
 	corp_card = BRaidCorpCard.new()
 	add_child(corp_card)
-	corp_card.show_card(String(raid_corp()), rnd, maxi(1, rows.size()), units, u)
-	corp_card.position = Vector2(_vs().x - (CARD_RIGHT + BRaidCorpCard.PAPER_SIZE.x) * u, CARD_TOP)
+	# RS1b pass 11 (judge raid_ig14: "let the board breathe"): the card at RaidLook hud_card_k of its size
+	var ck: float = RaidLook.shared().hud_card_k
+	corp_card.show_card(String(raid_corp()), rnd, maxi(1, rows.size()), units, u * ck)
+	corp_card.position = Vector2(_vs().x - CARD_RIGHT * u - BRaidCorpCard.PAPER_SIZE.x * u * ck, CARD_TOP)
 	shelf = null
 	if sp == STEP_PLAN and st.d.get("result") == null:
 		_build_shelf(st, u)
@@ -1180,7 +1184,16 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 	var wrap := VBoxContainer.new()
 	wrap.name = "PrimaryWrap"
 	wrap.add_theme_constant_override("separation", 0)
-	wrap.add_child(b)
+	# RS1b pass 10 (judge raid_ig13: "SEND IT needs at least 12 px of padding inside its button"): the verb sticker sits
+	# on the HUD's glass plate with PRIMARY_PAD room on every side (the plate passes the mouse to the sticker)
+	var plate := PanelContainer.new()
+	plate.name = "PrimaryPlate"
+	plate.mouse_filter = Control.MOUSE_FILTER_PASS
+	var psb := GlassPanel.new(BRewardLook.GLASS, BHqLook.cyan(), false, false)
+	psb.set_content_margin_all(PRIMARY_PAD * _u())
+	plate.add_theme_stylebox_override("panel", psb)
+	plate.add_child(b)
+	wrap.add_child(plate)
 	var hint: Control = _keycap(tr("SPACE"))
 	hint.name = "PrimaryHint"
 	hint.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

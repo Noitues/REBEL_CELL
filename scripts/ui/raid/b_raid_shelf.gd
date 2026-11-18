@@ -2,7 +2,7 @@ class_name BRaidShelf
 extends PanelContainer
 ## SC5c: the raid's one bottom shelf (designer B5 hybrid, bottom left): a sticker sheet with a dark header strip (NOT PLACED +
 ## ITEMS n; FIELD SUPPLY / RESUPPLY with its note and the OFFERS / UPGRADES tabs; REROLL n cr; RAID BUDGET n) over two sections: the NOT PLACED tray (the pieces
-## off the map, the held one as the empty IN HAND cut-out) and the round's offers as pictogram tiles (short name, "N cr").
+## off the map, the held one as the IN HAND cut-out with its glyph dimmed) and the round's offers as pictogram tiles (short name, "N cr").
 ## An offer bought this round stays as a dashed BOUGHT cut-out; an offer the player cannot buy is dimmed with its cost
 ## marked and the rules' reason on hover, never hidden. Screen-anchored HUD: the tiles carry the rules' moves (meta "move")
 ## and the view registers them in `buttons`; a press is `intent` / `hold` upward (Signal Up). The INVENTORY chip, UNDO and
@@ -34,6 +34,8 @@ const HEADER_PX := 26
 ## SC5h: the header notes (ITEMS n, before round 1) and the line under a tray tile (WEAPON . OWNER), readable at 1080p.
 const CAPTION_PX := 20
 const UNDER_PX := 21
+## RS1b pass 10: the held piece's glyph in its IN HAND cut-out (alpha; the piece is on the cursor).
+const HELD_GLYPH_ALPHA := 0.4
 ## The IN HAND cut-out's word (px at the 1920 reference), larger than the tile captions so it reads at 1080p (SC5f).
 const IN_HAND_PX := 22
 const DIVIDER_W := 3.0
@@ -304,7 +306,7 @@ func _not_placed(pieces: Array[Dictionary]) -> Control:
 
 
 ## A piece of the tray: its tile (the hold button, `Hold_<id>`) and "WEAPON . OWNER" under it; the held one is the empty
-## IN HAND cut-out with a yellow outline and the owner's name.
+## IN HAND cut-out with a yellow outline, the piece's glyph dimmed in it, and the owner's name.
 func _piece_col(pc: Dictionary, cs_of: Dictionary, col_w: float) -> Control:
 	var pid: String = String(pc["id"])
 	var key: String = String(pc["key"])
@@ -324,9 +326,17 @@ func _piece_col(pc: Dictionary, cs_of: Dictionary, col_w: float) -> Control:
 		var cut: StyleBoxFlat = BRewardLook.box(Color(Palette.NOTE_YELLOW, 0.18), Palette.NOTE_YELLOW, 3.0 * u, 5)
 		for sn in ["normal", "hover", "pressed", "disabled"]:
 			b.add_theme_stylebox_override(sn, cut)
+		# RS1b pass 10 (judge raid_ig13 read the cut-out as an empty placeholder; coordinator ruling): the held piece's
+		# glyph sits dimmed in its box (the piece itself rides the cursor), the IN HAND word along the box's foot
+		var gsz := Vector2(ICON_PX, ICON_PX) * u
+		var gl: Control = BHqLook.icon(view.gs.RK, key, is_dev, gsz, Color(Palette.PAPER, HELD_GLYPH_ALPHA))
+		gl.name = "HeldGlyph"
+		gl.position = Vector2((TILE.x * u - gsz.x) * 0.5, 4.0 * u)
+		b.add_child(gl)
 		var word: Label = _lbl(tr("IN HAND"), Palette.display(), IN_HAND_PX, Palette.NOTE_YELLOW)
 		word.set_anchors_preset(Control.PRESET_FULL_RECT)
 		word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		word.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		b.add_child(word)
 	else:
 		_style_tile(b, col, false)
