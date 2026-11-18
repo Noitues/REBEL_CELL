@@ -2144,3 +2144,13 @@ From the user directly (art session), after reviewing in-game raid r6 / r7 again
 2. **Zoom in.** At today's zoom-out no amount of brightness tuning fixes the look. Get the camera close enough for a real
    strategic read, then re-judge from there.
 3. Answers the raid zoom question (a/b/c): closer stops make (a)-style framing possible without losing THEN / END.
+
+### A-188 · 2026-11-18 · User answers on A-187 raid graph · LOG
+From the user directly (art session), answering build's A-187 scoping questions.
+1. **Redo the raid graph rules as a tighter grid,** so the plan camera doesn't need to zoom out so far. The stops sit
+   close together in a compact local grid.
+2. **Handwave the ends.** The start (the corp's HQ) and the end (our HQ) are not placed on the map: each is a path
+   running off to the screen edge, with an HQ symbol parked at that edge.
+3. **Safe house = our home.** It is either the route to our HQ or our player-led mini HQ parked at the edge of the corp
+   zone. Free; it is our home, not a purchase.
+4. **Every raid** uses this.
