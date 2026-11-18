@@ -1134,8 +1134,13 @@ func _place_noir(r: Rect2) -> void:
 func _noir_tag_list(cam: CityIsoCamera, rt: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var roles: Dictionary = {}
+	# RB1: a passed stop's word is its fate (stop_fates: fell / held), not the round's outcome
+	var fates: Dictionary = {}
+	for sf: Dictionary in gs.raid.stop_fates():
+		fates[String(sf["id"])] = String(sf["fate"])
 	for s: Dictionary in rt["stops"]:
-		roles[String(s["id"])] = String(s["live"]) if String(s["live"]) != "" else ("held" if RaidStopMarks.label(s) == RaidStopMarks.HELD else "fell")
+		var fate: String = String(fates.get(String(s["id"]), ""))
+		roles[String(s["id"])] = String(s["live"]) if String(s["live"]) != "" else ("held" if fate == "held" else "fell")
 	var cap: int = gs.K.lv("stationCap")
 	for nt: Dictionary in noir_stage.node_tops:
 		var id: String = String(nt["id"])

@@ -133,8 +133,10 @@ func _hud(mono: Font, s: float, fr: Dictionary) -> void:
 		node = String((st[si - 1] as Dictionary).get("id", "")) if st[si - 1] is Dictionary else str(st[si - 1])
 	var corp: String = String(view.raid_corp()).to_upper()
 	_hud_text(mono, Vector2(50.0, 98.0) * s, "REC   %s // %s   %s" % [corp, tr("DRONE FEED"), node], hp, Color(Palette.TEXT_HI, a))
-	var rd: int = int(view.gs.c.rs.d.get("round", 1)) if view.gs.c.rs != null else 1
-	var rt: String = "%s %d/%d   %s %d   T+%02d" % [tr("STOP"), si, st.size(), tr("RND"), rd, view.tick]
+	# RB1: the one round counter (round_plan: the round played, of the stop's planned total)
+	var rp: Dictionary = view.gs.raid.round_plan()
+	var rd: int = int(rp.get("round", 1))
+	var rt: String = "%s %d/%d   %s %d/%d   T+%02d" % [tr("STOP"), si, st.size(), tr("RND"), rd, int(rp.get("total", rd)), view.tick]
 	var rw: float = mono.get_string_size(rt, HORIZONTAL_ALIGNMENT_LEFT, -1, hp).x
 	_hud_text(mono, Vector2(1590.0 * s - rw, 98.0 * s), rt, hp, Color(Palette.TEXT_HI, a))
 	var br: Vector4 = look.feed_bracket
