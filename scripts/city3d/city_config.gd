@@ -3041,9 +3041,9 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_bld_h_m: Vector2 = Vector2(7.2, 8.6)
 @export var zr_e_stage_facade_cols: PackedColorArray = PackedColorArray([Color(0.3, 0.2, 0.34), Color(0.22, 0.2, 0.3),
 	Color(0.36, 0.24, 0.36), Color(0.2, 0.18, 0.26), Color(0.28, 0.23, 0.3)])
-@export var zr_e_stage_front_grade: Vector2 = Vector2(0.5, 0.7)
+@export var zr_e_stage_front_grade: Vector2 = Vector2(0.6, 0.8)
 @export var zr_e_stage_win_m: Vector4 = Vector4(0.75, 0.95, 1.4, 2.4)
-@export var zr_e_stage_win_lit: float = 0.18
+@export var zr_e_stage_win_lit: float = 0.24
 @export var zr_e_stage_win_lit_col: Color = Color(0.95, 0.68, 0.4)
 @export var zr_e_stage_win_dark_col: Color = Color(0.07, 0.07, 0.11)
 ## The skyline band behind the frontage: zr_e_stage_sky_back_m behind it, heights (min, max), graded zr_e_stage_sky_grade;
@@ -3104,7 +3104,7 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_train_k: float = 0.5
 ## The frontage's dress: the share of buildings with a sign (a blade or a band over the shops, in a neon of the palette,
 ## graded zr_e_stage_front_grade), its glow's gain; roof clutter per building (at most; boxes, tanks, an antenna).
-@export var zr_e_stage_sign_share: float = 0.5
+@export var zr_e_stage_sign_share: float = 0.7
 @export var zr_e_stage_sign_glow: float = 0.3
 @export var zr_e_stage_roof_items: int = 3
 ## The stage's rooms: their light times zr_e_stage_room_gain (alt_E7's lit boxes), a soft halo in the route state's colour
@@ -3113,7 +3113,7 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_halo_m: float = 0.7
 @export var zr_e_stage_halo_gain: float = 0.5
 ## E12 hierarchy: only YOU and the forks at full light (and their halos); every other room on the stage at zr_e_stage_dim_k.
-@export var zr_e_stage_dim_k: float = 0.3
+@export var zr_e_stage_dim_k: float = 0.55
 ## E12 lit dioramas: the stage rooms' interior light (StreetRoomKit interior keys over the E9 dark ones): the back wall
 ## (foot, top), the floor (window, back), the side walls (window, back), the ceiling, the base's tint toward the kind's
 ## colour; the furniture's tone (the kind colour times it: silhouettes against the light).
@@ -3128,9 +3128,14 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_figure_k: float = 0.5
 @export var zr_e_stage_pool_gain: float = 0.6
 @export var zr_e_stage_cone_gain: float = 0.35
+## E12: each room's light spilling onto the wall / section round it (zr_e_stage_spill_m past its opening, its gain).
+@export var zr_e_stage_spill_m: float = 1.5
+@export var zr_e_stage_spill_gain: float = 0.3
 ## E12 route on the stage: link widths px (walked, next, hovered, ahead), the walked line's light (lamp off), the floor
 ## line's lift over a room's floor (m).
-@export var zr_e_stage_link_px: Vector4 = Vector4(2.5, 5.5, 6.5, 2.0)
+@export var zr_e_stage_link_px: Vector4 = Vector4(2.5, 7.5, 8.0, 2.5)
+## The arrowhead into a fork room (px).
+@export var zr_e_stage_arrow_px: float = 17.0
 @export var zr_e_stage_walked_k: float = 0.55
 @export var zr_e_stage_floor_lift_m: float = 0.12
 ## E12 value: the section painter's colours graded (x brightness, y saturation; alt_E7 is darker and deeper than E6).

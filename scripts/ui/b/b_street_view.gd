@@ -944,7 +944,7 @@ func _sync_rooms3d() -> void:
 			var face := Rect2(c3.x - h3.x, float(bx["base"]), h3.x * 2.0, float(bx["top"]) - float(bx["base"]))
 			if lead and ring_c.a > 0.0:
 				halos.append({"rect": face, "z": c3.z + h3.z, "col": Color(ring_c, 1.0)})
-			dress.append({"box": bx, "col": kc, "k": 1.0 if lead else cfg.zr_e_stage_dim_k, "id": int(e["id"])})
+			dress.append({"box": bx, "col": kc, "k": 1.0 if lead else cfg.zr_e_stage_dim_k, "id": int(e["id"]), "kind": String(e["kind"])})
 		stage.rooms.show_street(list, [])
 		stage.set_halos(halos)
 		stage.set_dress(dress)

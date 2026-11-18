@@ -32,6 +32,12 @@ const Z_LINE := 0.01
 const FIT_PASSES := 3
 ## A stair shaft runs this share of a room's height over the higher floor (the head room).
 const STAIR_HEAD_K := 0.75
+## A figure's rim light: its width (m) and how far toward white; a screen's light toward white.
+const RIM_M := 0.035
+const RIM_WHITE_K := 0.45
+const SCREEN_WHITE_K := 0.5
+## The frontage foot line's share of the edge light.
+const STREET_LINE_K := 0.8
 
 var cfg: CityConfig = null
 var camera: Camera3D = null
@@ -503,8 +509,11 @@ func set_dress(items: Array) -> void:
 	_dress.name = "RoomDress"
 	add_child(_dress)
 	var figs := _new_arr()
+	var rims := _new_arr()
+	var props := _new_arr()
 	var pools := _new_arr()
 	var cones := _new_arr()
+	var spills := _new_arr()
 	var uv: Array = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 	var zero: Array = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
 	for it: Dictionary in items:
@@ -535,10 +544,22 @@ func set_dress(items: Array) -> void:
 		var fc := Color(Palette.INK, 1.0)
 		var parts: Array[Rect2] = [Rect2(fx - fh * 0.07, y0, fh * 0.06, fh * 0.45), Rect2(fx + fh * 0.01, y0, fh * 0.06, fh * 0.45),
 			Rect2(fx - fh * 0.11, y0 + fh * 0.43, fh * 0.22, fh * 0.39), Rect2(fx - fh * 0.075, y0 + fh * 0.83, fh * 0.15, fh * 0.16)]
+		var rim_c := Color(lc.lerp(Palette.TEXT_HI, RIM_WHITE_K), 1.0)
 		for r: Rect2 in parts:
+			# the rim light: the silhouette's edge lit by the room, just behind it
+			var rr: Rect2 = r.grow(RIM_M)
+			_quad(rims, [Vector3(rr.position.x, rr.position.y, zfig - Z_LINE), Vector3(rr.end.x, rr.position.y, zfig - Z_LINE),
+				Vector3(rr.end.x, rr.end.y, zfig - Z_LINE), Vector3(rr.position.x, rr.end.y, zfig - Z_LINE)], rim_c, zero, Vector2.ZERO)
 			_quad(figs, [Vector3(r.position.x, r.position.y, zfig), Vector3(r.end.x, r.position.y, zfig), Vector3(r.end.x, r.end.y, zfig),
 				Vector3(r.position.x, r.end.y, zfig)], fc, zero, Vector2.ZERO)
-	for part: Array in [["Figures", figs, null], ["Pools", pools, cfg.zr_e_stage_pool_gain], ["Cones", cones, cfg.zr_e_stage_cone_gain]]:
+		_kind_props(props, String(it.get("kind", "")), c, h, y0, y1, zf, lc, id)
+		# the room's light spilling onto the wall or the section round it
+		var sp: Rect2 = Rect2(c.x - h.x, y0, h.x * 2.0, hh).grow(cfg.zr_e_stage_spill_m)
+		var zsp: float = zf + Z_EDGE * 8.0
+		_quad(spills, [Vector3(sp.position.x, sp.position.y, zsp), Vector3(sp.end.x, sp.position.y, zsp), Vector3(sp.end.x, sp.end.y, zsp),
+			Vector3(sp.position.x, sp.end.y, zsp)], lc, uv, Vector2.ZERO)
+	for part: Array in [["Rims", rims, null], ["Figures", figs, null], ["Props", props, null], ["Pools", pools, cfg.zr_e_stage_pool_gain],
+			["Cones", cones, cfg.zr_e_stage_cone_gain], ["Spills", spills, cfg.zr_e_stage_spill_gain]]:
 		var arr: Array = part[1]
 		if (arr[0] as PackedVector3Array).is_empty():
 			continue
@@ -559,9 +580,52 @@ func set_dress(items: Array) -> void:
 			var gm := ShaderMaterial.new()
 			gm.shader = GLOW_SHADER
 			gm.set_shader_parameter(&"gain", float(part[2]))
-			gm.set_shader_parameter(&"radial", String(part[0]) == "Pools")
+			gm.set_shader_parameter(&"radial", String(part[0]) == "Pools" or String(part[0]) == "Spills")
 			mi.material_override = gm
 		_dress.add_child(mi)
+
+
+## Per-kind props beyond the kit, as flat cut-outs inside a room (centre `c`, half `h`, floor y0, ceiling y1, open face zf, in
+## its light `lc`): the server and office kinds (server rack, mainframe, terminal, router) glowing screens on the back wall
+## and a desk with a terminal; the storage kinds (cache, workshop) stacked crates and a shelf.
+func _kind_props(arr: Array, kind: String, c: Vector3, h: Vector3, y0: float, y1: float, zf: float, lc: Color, id: int) -> void:
+	var zero: Array = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+	var hh: float = y1 - y0
+	var zb: float = zf - h.z * 1.92  # just in front of the back wall
+	var zd: float = zf - h.z * 0.75
+	var dark := Color(Palette.DESK_DARK, 1.0)
+	var rect := func(x0: float, x1: float, ya: float, yb: float, z: float, col: Color) -> void:
+		_quad(arr, [Vector3(x0, ya, z), Vector3(x1, ya, z), Vector3(x1, yb, z), Vector3(x0, yb, z)], col, zero, Vector2.ZERO)
+	match kind:
+		"server_rack", "mainframe", "terminal", "router":
+			var scr := Color(lc.lerp(Palette.TEXT_HI, SCREEN_WHITE_K), 1.0)
+			for k in 2:
+				var sx: float = c.x + h.x * lerpf(-0.75, 0.25, _h(id, k, 81)) + float(k) * h.x * 0.45
+				var sw: float = h.x * 0.38
+				rect.call(sx - 0.04, sx + sw + 0.04, y0 + hh * 0.48, y0 + hh * 0.78, zb, dark)
+				rect.call(sx, sx + sw, y0 + hh * 0.5, y0 + hh * 0.76, zb + Z_LINE, scr)
+			var dx: float = c.x + h.x * lerpf(-0.6, 0.1, _h(id, 3, 82))
+			var dw: float = h.x * 0.9
+			rect.call(dx, dx + dw, y0 + hh * 0.26, y0 + hh * 0.31, zd, dark)  # the desk top
+			rect.call(dx + 0.05, dx + 0.12, y0, y0 + hh * 0.26, zd, dark)
+			rect.call(dx + dw - 0.12, dx + dw - 0.05, y0, y0 + hh * 0.26, zd, dark)
+			rect.call(dx + dw * 0.3, dx + dw * 0.62, y0 + hh * 0.31, y0 + hh * 0.5, zd, dark)  # the terminal
+			rect.call(dx + dw * 0.33, dx + dw * 0.59, y0 + hh * 0.34, y0 + hh * 0.47, zd + Z_LINE, scr)
+		"cache", "workshop":
+			var crate := Color(Palette.DESK_METAL * 0.6, 1.0)
+			var bx: float = c.x - h.x * 0.85
+			for k in 3:
+				var cw: float = h.x * lerpf(0.28, 0.4, _h(id, k, 83))
+				var ch: float = hh * lerpf(0.18, 0.3, _h(id, k, 84))
+				rect.call(bx, bx + cw, y0, y0 + ch, zd, crate)
+				if _h(id, k, 85) < 0.5:
+					rect.call(bx + cw * 0.1, bx + cw * 0.9, y0 + ch, y0 + ch + ch * 0.8, zd, dark)
+				bx += cw + 0.08
+			var shx: float = c.x + h.x * 0.25
+			for k in 3:
+				var sy: float = y0 + hh * (0.2 + 0.25 * float(k))
+				rect.call(shx, c.x + h.x * 0.9, sy, sy + 0.05, zb, dark)
+				rect.call(shx + 0.1, shx + 0.1 + h.x * 0.25, sy + 0.05, sy + hh * 0.13, zb, crate)
 
 
 func _edge_col() -> Color:
@@ -618,7 +682,10 @@ func _build_street(lay: Dictionary) -> void:
 	var ew: float = cfg.zr_e_stage_edge_m
 	var lift: float = Z_LINE
 	_quad(arr, [Vector3(xa, lift, zw - ew), Vector3(xb, lift, zw - ew), Vector3(xb, lift, zw + ew), Vector3(xa, lift, zw + ew)],
-		_edge_col() * 0.6, zero, Vector2.ZERO)
+		_edge_col(), zero, Vector2.ZERO)
+	# the street line: the frontage's foot lit along the sidewalk
+	_quad(arr, [Vector3(xa, 0.0, Z_EDGE), Vector3(xb, 0.0, Z_EDGE), Vector3(xb, ew * 1.5, Z_EDGE), Vector3(xa, ew * 1.5, Z_EDGE)],
+		_edge_col() * STREET_LINE_K, zero, Vector2.ZERO)
 	_add("Street", arr, _flat_mat())
 
 

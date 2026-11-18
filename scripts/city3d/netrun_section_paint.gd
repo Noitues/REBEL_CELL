@@ -24,6 +24,10 @@ const WALL_T := 0.32
 const EDGE_W := 0.035
 const EDGE_MIX := 0.35
 const CIRCLE_N := 24
+## The share of stratum-less cells split into two fillers of different widths.
+const SPLIT_SHARE := 0.6
+## The share of cut-off rooms beside the route drawn as built walls (the rest ordinary cells: no repeated doors).
+const BUILT_SHARE := 0.45
 ## The seeded fillers of a cell no stratum dresses: band -1 (shallow), band -2 (deep).
 const POOL_UP: Array[String] = ["basement", "plant", "galleries", "cable_vault"]
 const POOL_DEEP: Array[String] = ["sump", "pump_room", "cable_vault", "galleries", "valves", "sewer"]
@@ -385,10 +389,19 @@ func _cells(lay: Dictionary, plan: Dictionary, gx0: float, kx: float, kz: float,
 					open = true
 				if absf(v.get_center().x - xc) <= cw * 0.5:
 					near = true
-			if shut and near:
+			if shut and near and h(li, 47, row) < BUILT_SHARE:
 				_built_wall(x0, x1, bd.x, bd.y)
 			elif open:
 				_open_cell(x0, x1, bd.x, bd.y, mat)
+			elif kind == "" and h(li, 44, row) < SPLIT_SHARE:
+				# no stratum here: two fillers of different widths (the section is no regular grid)
+				var xm: float = lerpf(x0 + cw * 0.32, x1 - cw * 0.32, h(li, 45, row))
+				var k1: String = _filler("", row, li)
+				var k2: String = _filler("", row, li + 101)
+				if k2 == k1:
+					k2 = (POOL_UP if row == -1 else POOL_DEEP)[(int(h(li, 46, row) * 7.0) + 1) % (POOL_UP if row == -1 else POOL_DEEP).size()]
+				_fill(k1, x0, xm, bd.x, bd.y, mat, li * 7 + row)
+				_fill(k2, xm, x1, bd.x, bd.y, _mat("", li + 57), li * 7 + row + 3)
 			else:
 				var k: String = _filler(kind, row, li)
 				_fill(k, x0, x1, bd.x, bd.y, mat, li * 7 + row)
@@ -493,20 +506,89 @@ func _mat_col(mat: String) -> Color:
 
 
 ## A shell (the cell's wall, cut round the voids) and its cavity with a thin edge.
-func _shell(x0: float, x1: float, y0: float, y1: float, mat: String) -> void:
+func _shell(x0: float, x1: float, y0: float, y1: float, mat: String, busy: bool = true) -> void:
 	if mat == "brick":
 		_bricks(x0, x1, y0, y1)
 	else:
 		rect_cut(x0, x1, y0, y1, _mat_col(mat), L.WALL)
-	_cav(x0 + WALL_T, x1 - WALL_T, y0 + WALL_T, y1 - WALL_T)
+	_cav(x0 + WALL_T, x1 - WALL_T, y0 + WALL_T, y1 - WALL_T, busy)
 
 
-func _cav(x0: float, x1: float, y0: float, y1: float) -> void:
+func _cav(x0: float, x1: float, y0: float, y1: float, busy: bool = true) -> void:
 	if hits(x0, x1, y0, y1, 0.0):
 		return
 	var e: Color = mixc(col("cav"), col("edge_hi"), EDGE_MIX)
 	rect(x0 - EDGE_W, x1 + EDGE_W, y0 - EDGE_W, y1 + EDGE_W, e, L.WALL_D)
 	rect(x0, x1, y0, y1, col("cav"), L.CAV)
+	if busy:
+		_clutter(x0, x1, y0, y1, int(x0 * 37.0) ^ int(y0 * 53.0))
+
+
+## e7's packed services in a cavity's ceiling zone: pipes of several bores with flanges, a cable tray, a duct, a valve on a
+## drop, small lit panels; a ladder or a riser on one side. Seeded by `s`.
+func _clutter(x0: float, x1: float, y0: float, y1: float, s: int) -> void:
+	var w: float = x1 - x0
+	var hh: float = y1 - y0
+	if w < 1.0 or hh < 1.2:
+		return
+	var pcs: Array[String] = ["pipe_a", "pipe_b", "pipe_c", "pipe_d"]
+	var y: float = y1 - 0.12
+	var n: int = 2 + int(h(s, 81) * 3.0)
+	for i in n:
+		var r: float = lerpf(0.05, 0.17, h(s, 82, i))
+		y -= r + 0.05
+		if y - r < y0 + hh * 0.55:
+			break
+		var c: Color = col(pcs[int(h(s, 83, i) * 4.0) % 4])
+		var p0: float = x0 + w * lerpf(0.0, 0.25, h(s, 84, i))
+		var p1: float = x1 - w * lerpf(0.0, 0.25, h(s, 85, i))
+		rect(p0, p1, y - r, y + r, adj(c, 0.7), L.BODY)
+		rect(p0, p1, y + r * 0.25, y + r * 0.65, adj(c, 1.3), L.DETAIL)
+		var fx: float = p0 + 0.4
+		while fx < p1 - 0.2:
+			rect(fx, fx + 0.07, y - r - 0.03, y + r + 0.03, adj(c, 1.1), L.DETAIL)  # a flange
+			fx += lerpf(0.9, 1.6, h(s, 86, i))
+		y -= r
+	# a cable tray along the ceiling, three cables on it
+	if h(s, 87) < 0.6:
+		var ty: float = y - 0.12
+		if ty > y0 + hh * 0.45:
+			rect(x0 + 0.1, x1 - 0.1, ty, ty + 0.05, col("tray"), L.BODY)
+			for k in 3:
+				line(Vector2(x0 + 0.1, ty + 0.08 + float(k) * 0.04), Vector2(x1 - 0.1, ty + 0.08 + float(k) * 0.04), 0.025,
+					col(["cable_a", "cable_b", "cable_c"][k]), L.DETAIL)
+	# a valve on a drop, or a duct with its grille
+	var vx: float = x0 + w * lerpf(0.25, 0.75, h(s, 88))
+	if h(s, 89) < 0.5:
+		line(Vector2(vx, y1), Vector2(vx, y0 + hh * 0.45), 0.08, col("pipe_c"), L.BODY)
+		circle(vx, y0 + hh * 0.55, 0.2, col("cable_b"), L.DETAIL, 14)
+		circle(vx, y0 + hh * 0.55, 0.14, col("fan"), L.TOP, 14)
+	else:
+		var dw: float = minf(1.4, w * 0.4)
+		rect(vx - dw * 0.5, vx + dw * 0.5, y1 - 0.75, y1 - 0.3, col("duct"), L.BODY)
+		var gx: float = vx - dw * 0.5 + 0.1
+		while gx < vx + dw * 0.5 - 0.05:
+			line(Vector2(gx, y1 - 0.7), Vector2(gx, y1 - 0.35), 0.025, col("duct_l"), L.DETAIL)
+			gx += 0.14
+	# small lit panels (amber / cyan indicators)
+	for k in 1 + int(h(s, 90) * 3.0):
+		var lx: float = x0 + w * lerpf(0.1, 0.85, h(s, 91, k))
+		var ly: float = y0 + hh * lerpf(0.25, 0.5, h(s, 92, k))
+		rect(lx, lx + 0.22, ly, ly + 0.16, col("door_top"), L.BODY)
+		rect(lx + 0.04, lx + 0.18, ly + 0.04, ly + 0.12, col("sign_cyan" if h(s, 93, k) < 0.5 else "edge_strip"), L.DETAIL)
+	# a ladder or a riser on one side
+	var sx: float = x0 + 0.15 if h(s, 94) < 0.5 else x1 - 0.55
+	if h(s, 95) < 0.55:
+		line(Vector2(sx, y0), Vector2(sx, y1), 0.04, col("bracket"), L.BODY)
+		line(Vector2(sx + 0.4, y0), Vector2(sx + 0.4, y1), 0.04, col("bracket"), L.BODY)
+		var ry: float = y0 + 0.25
+		while ry < y1:
+			line(Vector2(sx, ry), Vector2(sx + 0.4, ry), 0.03, col("bracket"), L.DETAIL)
+			ry += 0.3
+	else:
+		for k in 3:
+			line(Vector2(sx + 0.1 + float(k) * 0.12, y0), Vector2(sx + 0.1 + float(k) * 0.12, y1), 0.06,
+				col(["cable_a", "cable_b", "pipe_d"][k]), L.BODY)
 
 
 func _bricks(x0: float, x1: float, y0: float, y1: float) -> void:
@@ -586,7 +668,7 @@ func _piles(x0: float, x1: float, ytop: float, ytip: float, mat: String) -> void
 
 ## e6 gallery: a concrete box, pipes along it with their highlight, brackets, the amber marker line.
 func _gallery(x0: float, x1: float, y0: float, y1: float, n: int, s: int) -> void:
-	_shell(x0, x1, y0, y1, "conc")
+	_shell(x0, x1, y0, y1, "conc", false)
 	var a: float = x0 + WALL_T
 	var b: float = x1 - WALL_T
 	var g0: float = y0 + WALL_T
@@ -610,7 +692,7 @@ func _gallery(x0: float, x1: float, y0: float, y1: float, n: int, s: int) -> voi
 
 ## e6 cable vault: trays every so often, three cables on each.
 func _cable_vault(x0: float, x1: float, y0: float, y1: float) -> void:
-	_shell(x0, x1, y0, y1, "conc")
+	_shell(x0, x1, y0, y1, "conc", false)
 	var a: float = x0 + WALL_T
 	var b: float = x1 - WALL_T
 	if hits(a, b, y0 + WALL_T, y1 - WALL_T, 0.0):
@@ -711,12 +793,22 @@ func _built_wall(x0: float, x1: float, y0: float, y1: float) -> void:
 	var zb: float = y0 + WALL_T
 	var zt: float = y1 - WALL_T
 	rect(a, b, zb, zt, col("wall_panel"), L.CAV)
-	var xx: float = a + 1.1
+	var s: int = int(x0 * 41.0) ^ int(y0 * 29.0)
+	var pitch: float = lerpf(0.8, 1.5, h(s, 101))
+	var xx: float = a + pitch
 	while xx < b:
 		line(Vector2(xx, zb), Vector2(xx, zt), 0.03, col("wall_line"), L.BODY)
-		xx += 1.1
+		xx += pitch
 	line(Vector2(a, zb + 1.9), Vector2(b, zb + 1.9), 0.03, col("wall_line"), L.BODY)
-	var dx: float = a + (b - a) * 0.3
+	var dx: float = a + (b - a - 1.1) * lerpf(0.1, 0.9, h(s, 102))
+	if h(s, 103) < 0.6:
+		# a vent grille
+		var gx0: float = a + (b - a) * (0.75 if dx < a + (b - a) * 0.5 else 0.1)
+		rect(gx0, gx0 + 0.9, zt - 1.6, zt - 1.0, col("door_top"), L.DETAIL)
+		var gy: float = zt - 1.55
+		while gy < zt - 1.05:
+			line(Vector2(gx0 + 0.06, gy), Vector2(gx0 + 0.84, gy), 0.03, col("bracket"), L.TOP)
+			gy += 0.1
 	rect(dx, dx + 1.1, zb, zb + 1.9, col("door_steel"), L.DETAIL)
 	rect(dx, dx + 1.1, zb + 1.82, zb + 1.9, col("door_top"), L.TOP)
 	rect(dx + 0.86, dx + 0.98, zb + 0.85, zb + 1.0, col("knob"), L.TOP)

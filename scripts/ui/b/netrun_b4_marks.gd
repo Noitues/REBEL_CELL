@@ -18,6 +18,9 @@ const LABEL_JACK_IN := "JACK IN" # TR
 const LABEL_VAULT := "THE VAULT" # TR
 ## Bezier steps per link.
 const CURVE_STEPS := 16
+## E12 stage paths: a leg steeper than 1 / STEP_SNAP is a stair (snapped upright); legs shorter than STEP_MIN_PX are not stepped.
+const STEP_SNAP := 0.35
+const STEP_MIN_PX := 0.5
 ## The vault ring's pencil overshoot (radians past a full turn: the hand-drawn loop's overlap) and its start angle.
 const VAULT_OVERSHOOT := 0.45
 const VAULT_START := -2.2
@@ -348,10 +351,20 @@ static func ground_path(cfg: CityConfig, a: Vector2, b: Vector2) -> PackedVector
 ## Netrun E12: the link from pin `a` through the stage's waypoints `mids` (the floor at the stair shaft, the shaft, the next
 ## floor) to pin `b`, sampled every LINK_STEP px. Pure.
 static func stage_path(a: Vector2, mids: PackedVector2Array, b: Vector2) -> PackedVector2Array:
+	# neat 90-degree steps: a near-vertical leg (the stair shaft under perspective) is snapped upright, any other leg goes
+	# across first, then up or down
 	var corners := PackedVector2Array([a])
-	for m in mids:
-		corners.append(m)
-	corners.append(b)
+	var cur: Vector2 = a
+	var goals := PackedVector2Array(mids)
+	goals.append(b)
+	for i in goals.size():
+		var q: Vector2 = goals[i]
+		if i < goals.size() - 1 and absf(q.x - cur.x) < absf(q.y - cur.y) * STEP_SNAP:
+			q = Vector2(cur.x, q.y)
+		if absf(q.x - cur.x) > STEP_MIN_PX and absf(q.y - cur.y) > STEP_MIN_PX:
+			corners.append(Vector2(q.x, cur.y))
+		corners.append(q)
+		cur = q
 	var out := PackedVector2Array([a])
 	for i in range(1, corners.size()):
 		var p: Vector2 = corners[i - 1]
@@ -858,6 +871,18 @@ func _draw() -> void:
 			else:
 				draw_polyline(pts, shadow, lw + cfg.zr_b4_shadow_px, true)
 				draw_polyline(pts, lc, lw, true)
+			if (st == NetrunStreetInk.STATE_NEXT or st == NetrunStreetInk.STATE_HOVERED) and pts.size() >= 3:
+				# an arrowhead into the fork room
+				var tip: Vector2 = pts[pts.size() - 1]
+				var dv: Vector2 = (tip - pts[maxi(pts.size() - 4, 0)]).normalized()
+				var ah: float = cfg.zr_e_stage_arrow_px
+				var head := PackedVector2Array([tip + dv * ah * 0.35, tip - dv * ah + dv.orthogonal() * ah * 0.6,
+					tip - dv * ah - dv.orthogonal() * ah * 0.6])
+				var sh := PackedVector2Array()
+				for hp in head:
+					sh.append(hp + (hp - tip).normalized() * cfg.zr_b4_shadow_px * 0.5)
+				draw_colored_polygon(sh, shadow)
+				draw_colored_polygon(head, lc)
 			continue
 		if en and cfg.zr_e_pen_links:
 			continue  # A-186 (4): the wax pen draws it (_lay_pen)
