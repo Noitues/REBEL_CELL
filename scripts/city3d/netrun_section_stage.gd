@@ -15,8 +15,8 @@ const GLOW_SHADER := preload("res://shaders/city/street_glow.gdshader")
 ## The frontage signs' neons (palette; no red).
 const SIGN_COLS: Array[Color] = [Palette.NET_CYAN, Palette.NEON_VIOLET, Palette.CORP_SOLACE, Palette.CRT_AMBER, Palette.CELL_PINK]
 ## A sign blade (w, h) and band (w, h), m; the strokes of its word.
-const BLADE_M := Vector2(0.7, 2.4)
-const BAND_M := Vector2(3.0, 0.75)
+const BLADE_M := Vector2(1.0, 3.6)
+const BAND_M := Vector2(3.8, 1.1)
 const SIGN_STROKES := 5
 ## Extra frontage / skyline past the grid on each side (in columns), so a yawed frame never shows past the stage's end.
 const PAST_COLS := 3.0
@@ -31,13 +31,17 @@ const Z_LINE := 0.01
 ## Rounds of the camera fit (aim slides, close group pull-back).
 const FIT_PASSES := 3
 ## A stair shaft runs this share of a room's height over the higher floor (the head room).
-const STAIR_HEAD_K := 0.75
 ## A figure's rim light: its width (m) and how far toward white; a screen's light toward white.
-const RIM_M := 0.035
-const RIM_WHITE_K := 0.45
-const SCREEN_WHITE_K := 0.5
+const RIM_M := 0.055
+const RIM_WHITE_K := 0.6
+const SCREEN_WHITE_K := 0.62
+## A screen's dark bezel (m).
+const PROP_BEZEL_M := 0.06
 ## The frontage foot line's share of the edge light.
 const STREET_LINE_K := 0.8
+## A rain streak's width (m) and its slant (across per metre down).
+const RAIN_W_M := 0.025
+const RAIN_SLANT := 0.12
 
 var cfg: CityConfig = null
 var camera: Camera3D = null
@@ -132,7 +136,7 @@ func build(lay: Dictionary, open_ids: Array, plan: Dictionary, seed: int, links:
 		var ya: float = float((boxes[a] as Dictionary)["base"])
 		var yb: float = float((boxes[bb] as Dictionary)["base"])
 		var lo: float = minf(ya, yb)
-		var hi: float = maxf(ya, yb) + cfg.zr_e_stage_room_m.y * STAIR_HEAD_K
+		var hi: float = maxf(ya, yb) + cfg.zr_e_stage_room_m.y * NetrunSectionLayout.SHAFT_HEAD_K
 		if hi > 0.0:
 			st_up.append({"x": x, "y0": maxf(lo, 0.0), "y1": hi})
 		if lo < 0.0:
@@ -161,7 +165,7 @@ func frame(p_close: bool, focus_ids: Array = [], vis: Rect2 = Rect2()) -> void:
 	var x0: float = float(layout.get("x0", -10.0))
 	var x1: float = float(layout.get("x1", 10.0))
 	var target := Vector3((x0 + x1) * 0.5, 0.0, 0.0)
-	var dist: float = (x1 - x0) * 0.5 / maxf(th * kw, 0.001)
+	var dist: float = (x1 - x0) * 0.5 / maxf(th * kw, 0.001) * cfg.zr_e_stage_over_pull
 	var want_y: float = fr.position.y + fr.size.y * cfg.zr_e_stage_grade_y_k
 	var aim := Vector3(target.x, 0.0, 0.0)
 	var pts: Array[Vector3] = []  # close: the group's corners (their picture's middle is the aim)
@@ -354,8 +358,8 @@ func _build_frontage(lay: Dictionary, holes: Array[Rect2], seed: int, stairs: Ar
 		var u2 := Vector2(float(li + 101) * 0.37, xb - xa)
 		var mine: Array[Rect2] = []
 		for r: Rect2 in holes:
-			if r.get_center().x > xa and r.get_center().x < xb:
-				mine.append(r)
+			if r.end.x > xa and r.position.x < xb:
+				mine.append(r)  # a hall's opening runs over two buildings
 		for r: Rect2 in CityStreetRooms.sub_rects(Rect2(xa, 0.0, xb - xa, hgt), mine):
 			var x0: float = r.position.x
 			var x1: float = r.end.x
@@ -423,6 +427,9 @@ func _sign(arr: Array, glow: Array, xa: float, xb: float, hgt: float, holes: Arr
 	var blade: bool = _h(seed, li, 22) < 0.5
 	var sz: Vector2 = BLADE_M if blade else BAND_M
 	var y0: float = cfg.zr_e_stage_ground_m + cfg.zr_e_stage_up_room_h_m + 0.15
+	var over_top: float = NetrunSectionLayout.row_span(cfg, maxi(cfg.zr_e_grid_up_rows, 1) - 1).y + 0.3
+	if not blade and hgt - over_top > sz.y + 0.3:
+		y0 = over_top  # the band over the top storey, clear of the rooms
 	if blade:
 		y0 = lerpf(y0, maxf(y0, hgt - sz.y - 0.3), _h(seed, li, 23))
 	var x0: float = lerpf(xa + 0.4, xb - 0.4 - sz.x, _h(seed, li, 25))
@@ -539,11 +546,11 @@ func set_dress(items: Array) -> void:
 			Vector3(lx - h.x * 0.55, y0, zc)], lc, uv, Vector2.ZERO)
 		# a figure: legs, body, head (a silhouette against the lit back wall)
 		var fx: float = c.x + h.x * lerpf(-0.45, 0.45, _h(id, 2, 72))
-		var fh: float = hh * cfg.zr_e_stage_figure_k
+		var fh: float = minf(hh, cfg.zr_e_stage_room_m.y) * cfg.zr_e_stage_figure_k
 		var zfig: float = zf - h.z * 0.9
 		var fc := Color(Palette.INK, 1.0)
-		var parts: Array[Rect2] = [Rect2(fx - fh * 0.07, y0, fh * 0.06, fh * 0.45), Rect2(fx + fh * 0.01, y0, fh * 0.06, fh * 0.45),
-			Rect2(fx - fh * 0.11, y0 + fh * 0.43, fh * 0.22, fh * 0.39), Rect2(fx - fh * 0.075, y0 + fh * 0.83, fh * 0.15, fh * 0.16)]
+		var parts: Array[Rect2] = [Rect2(fx - fh * 0.1, y0, fh * 0.085, fh * 0.45), Rect2(fx + fh * 0.015, y0, fh * 0.085, fh * 0.45),
+			Rect2(fx - fh * 0.15, y0 + fh * 0.42, fh * 0.3, fh * 0.4), Rect2(fx - fh * 0.09, y0 + fh * 0.82, fh * 0.18, fh * 0.18)]
 		var rim_c := Color(lc.lerp(Palette.TEXT_HI, RIM_WHITE_K), 1.0)
 		for r: Rect2 in parts:
 			# the rim light: the silhouette's edge lit by the room, just behind it
@@ -585,47 +592,70 @@ func set_dress(items: Array) -> void:
 		_dress.add_child(mi)
 
 
-## Per-kind props beyond the kit, as flat cut-outs inside a room (centre `c`, half `h`, floor y0, ceiling y1, open face zf, in
-## its light `lc`): the server and office kinds (server rack, mainframe, terminal, router) glowing screens on the back wall
-## and a desk with a terminal; the storage kinds (cache, workshop) stacked crates and a shelf.
+## Per-kind props beyond the kit, as chunky flat cut-outs inside a room (centre `c`, half `h`, floor y0, ceiling y1, open face
+## zf, in its light `lc`), sized to one storey however tall the room: the mainframe and the terminal glowing screens on the
+## back wall and a desk with a terminal; the server rack tall racks with lit unit rows and a screen; the router (storage)
+## stacked crates and a shelf with a small rack; the bio lab two lit tubes.
 func _kind_props(arr: Array, kind: String, c: Vector3, h: Vector3, y0: float, y1: float, zf: float, lc: Color, id: int) -> void:
 	var zero: Array = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
-	var hh: float = y1 - y0
+	var hh: float = minf(y1 - y0, cfg.zr_e_stage_room_m.y)
 	var zb: float = zf - h.z * 1.92  # just in front of the back wall
 	var zd: float = zf - h.z * 0.75
 	var dark := Color(Palette.DESK_DARK, 1.0)
+	var scr := Color(lc.lerp(Palette.TEXT_HI, SCREEN_WHITE_K), 1.0)
 	var rect := func(x0: float, x1: float, ya: float, yb: float, z: float, col: Color) -> void:
 		_quad(arr, [Vector3(x0, ya, z), Vector3(x1, ya, z), Vector3(x1, yb, z), Vector3(x0, yb, z)], col, zero, Vector2.ZERO)
+	var screen := func(sx: float, sw: float, ya: float, yb: float, z: float) -> void:
+		rect.call(sx - PROP_BEZEL_M, sx + sw + PROP_BEZEL_M, ya - PROP_BEZEL_M, yb + PROP_BEZEL_M, z, dark)
+		rect.call(sx, sx + sw, ya, yb, z + Z_LINE, scr)
+	var desk := func(dx: float, dw: float) -> void:
+		rect.call(dx, dx + dw, y0 + hh * 0.27, y0 + hh * 0.34, zd, dark)  # the desk top
+		rect.call(dx + 0.05, dx + 0.2, y0, y0 + hh * 0.27, zd, dark)
+		rect.call(dx + dw - 0.2, dx + dw - 0.05, y0, y0 + hh * 0.27, zd, dark)
+		rect.call(dx + dw * 0.28, dx + dw * 0.66, y0 + hh * 0.34, y0 + hh * 0.58, zd, dark)  # the terminal
+		rect.call(dx + dw * 0.32, dx + dw * 0.62, y0 + hh * 0.37, y0 + hh * 0.55, zd + Z_LINE, scr)
 	match kind:
-		"server_rack", "mainframe", "terminal", "router":
-			var scr := Color(lc.lerp(Palette.TEXT_HI, SCREEN_WHITE_K), 1.0)
+		"mainframe", "terminal":
 			for k in 2:
-				var sx: float = c.x + h.x * lerpf(-0.75, 0.25, _h(id, k, 81)) + float(k) * h.x * 0.45
-				var sw: float = h.x * 0.38
-				rect.call(sx - 0.04, sx + sw + 0.04, y0 + hh * 0.48, y0 + hh * 0.78, zb, dark)
-				rect.call(sx, sx + sw, y0 + hh * 0.5, y0 + hh * 0.76, zb + Z_LINE, scr)
-			var dx: float = c.x + h.x * lerpf(-0.6, 0.1, _h(id, 3, 82))
-			var dw: float = h.x * 0.9
-			rect.call(dx, dx + dw, y0 + hh * 0.26, y0 + hh * 0.31, zd, dark)  # the desk top
-			rect.call(dx + 0.05, dx + 0.12, y0, y0 + hh * 0.26, zd, dark)
-			rect.call(dx + dw - 0.12, dx + dw - 0.05, y0, y0 + hh * 0.26, zd, dark)
-			rect.call(dx + dw * 0.3, dx + dw * 0.62, y0 + hh * 0.31, y0 + hh * 0.5, zd, dark)  # the terminal
-			rect.call(dx + dw * 0.33, dx + dw * 0.59, y0 + hh * 0.34, y0 + hh * 0.47, zd + Z_LINE, scr)
-		"cache", "workshop":
-			var crate := Color(Palette.DESK_METAL * 0.6, 1.0)
-			var bx: float = c.x - h.x * 0.85
+				var sx: float = c.x + h.x * lerpf(-0.8, 0.2, _h(id, k, 81)) + float(k) * h.x * 0.5
+				screen.call(sx, h.x * 0.46, y0 + hh * 0.5, y0 + hh * 0.8, zb)
+			desk.call(c.x + h.x * lerpf(-0.7, 0.0, _h(id, 3, 82)), h.x * 1.0)
+		"server_rack":
+			var n: int = 2 + int(_h(id, 4, 86) * 2.0)
+			var rw: float = h.x * 0.34
+			var rx: float = c.x - h.x * 0.9
+			for k in n:
+				rect.call(rx, rx + rw, y0, y0 + hh * 0.86, zb, dark)
+				var uy: float = y0 + hh * 0.08
+				while uy < y0 + hh * 0.8:
+					rect.call(rx + rw * 0.12, rx + rw * (0.3 + 0.5 * _h(id, k, int(uy * 10.0))), uy, uy + hh * 0.035, zb + Z_LINE, scr)
+					uy += hh * 0.09
+				rx += rw + h.x * 0.08
+			screen.call(c.x + h.x * 0.35, h.x * 0.45, y0 + hh * 0.45, y0 + hh * 0.72, zb)
+		"router":
+			var crate := Color(Palette.DESK_METAL * 0.75, 1.0)
+			var bx: float = c.x - h.x * 0.88
 			for k in 3:
-				var cw: float = h.x * lerpf(0.28, 0.4, _h(id, k, 83))
-				var ch: float = hh * lerpf(0.18, 0.3, _h(id, k, 84))
+				var cw: float = h.x * lerpf(0.32, 0.46, _h(id, k, 83))
+				var ch: float = hh * lerpf(0.2, 0.34, _h(id, k, 84))
 				rect.call(bx, bx + cw, y0, y0 + ch, zd, crate)
+				rect.call(bx + cw * 0.08, bx + cw * 0.92, y0 + ch * 0.45, y0 + ch * 0.55, zd + Z_LINE, dark)
 				if _h(id, k, 85) < 0.5:
-					rect.call(bx + cw * 0.1, bx + cw * 0.9, y0 + ch, y0 + ch + ch * 0.8, zd, dark)
+					rect.call(bx + cw * 0.1, bx + cw * 0.9, y0 + ch, y0 + ch * 1.8, zd, dark)
 				bx += cw + 0.08
-			var shx: float = c.x + h.x * 0.25
+			var shx: float = c.x + h.x * 0.2
 			for k in 3:
-				var sy: float = y0 + hh * (0.2 + 0.25 * float(k))
-				rect.call(shx, c.x + h.x * 0.9, sy, sy + 0.05, zb, dark)
-				rect.call(shx + 0.1, shx + 0.1 + h.x * 0.25, sy + 0.05, sy + hh * 0.13, zb, crate)
+				var sy: float = y0 + hh * (0.18 + 0.26 * float(k))
+				rect.call(shx, c.x + h.x * 0.92, sy, sy + 0.08, zb, dark)
+				rect.call(shx + 0.1, shx + 0.1 + h.x * 0.3, sy + 0.08, sy + hh * 0.16, zb, crate)
+				rect.call(shx + h.x * 0.45, shx + h.x * 0.55, sy + 0.1, sy + hh * 0.1, zb + Z_LINE, scr)
+		"bio_lab":
+			for k in 2:
+				var tx: float = c.x + h.x * (-0.6 + 0.75 * float(k))
+				var tw: float = h.x * 0.36
+				rect.call(tx - 0.08, tx + tw + 0.08, y0, y0 + hh * 0.12, zd, dark)
+				rect.call(tx, tx + tw, y0 + hh * 0.12, y0 + hh * 0.78, zd, scr)
+				rect.call(tx - 0.08, tx + tw + 0.08, y0 + hh * 0.78, y0 + hh * 0.86, zd, dark)
 
 
 func _edge_col() -> Color:
@@ -664,6 +694,37 @@ func _build_skyline(lay: Dictionary, seed: int) -> void:
 		x += w
 		i += 1
 	_add("Skyline", arr, _facade_mat(cfg.zr_e_stage_sky_grade.x, cfg.zr_e_stage_win_lit * cfg.zr_e_stage_sky_grade.y))
+	# the sky's glow over the skyline, fading up from the horizon
+	var sky := _new_arr()
+	var zg: float = z - Z_EDGE * 50.0
+	var gh: float = cfg.zr_e_stage_sky_glow_h_m
+	_quad(sky, [Vector3(float(lay.get("x0", -10.0)) - span, 0, zg), Vector3(x_end, 0, zg), Vector3(x_end, gh, zg),
+		Vector3(float(lay.get("x0", -10.0)) - span, gh, zg)], cfg.zr_e_stage_sky_glow_col,
+		[Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)], Vector2.ZERO)
+	var gm := ShaderMaterial.new()
+	gm.shader = GLOW_SHADER
+	gm.set_shader_parameter(&"gain", cfg.zr_e_stage_sky_glow_gain)
+	gm.set_shader_parameter(&"radial", false)
+	_add("SkyGlow", sky, gm)
+	# the rain: thin streaks over the street, in front of the frontage (seeded)
+	var rain := _new_arr()
+	var rx0: float = float(lay.get("x0", -10.0)) - span * 0.5
+	var rx1: float = float(lay.get("x1", 10.0)) + span * 0.5
+	var top_y: float = cfg.zr_e_stage_sky_h_m.y
+	for k in cfg.zr_e_stage_rain_n:
+		var rx: float = lerpf(rx0, rx1, _h(seed, k, 91))
+		var ry: float = lerpf(0.0, top_y, _h(seed, k, 92))
+		var rz: float = lerpf(Z_EDGE * 20.0, cfg.zr_e_stage_street_m * 0.9, _h(seed, k, 93))
+		var rl: float = lerpf(cfg.zr_e_stage_rain_len_m.x, cfg.zr_e_stage_rain_len_m.y, _h(seed, k, 94))
+		var slant: float = rl * RAIN_SLANT
+		_quad(rain, [Vector3(rx, ry, rz), Vector3(rx + RAIN_W_M, ry, rz), Vector3(rx + RAIN_W_M + slant, ry + rl, rz),
+			Vector3(rx + slant, ry + rl, rz)], cfg.zr_e_stage_rain_col, [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)],
+			Vector2.ZERO)
+	var rm := ShaderMaterial.new()
+	rm.shader = GLOW_SHADER
+	rm.set_shader_parameter(&"gain", cfg.zr_e_stage_rain_gain)
+	rm.set_shader_parameter(&"radial", false)
+	_add("Rain", rain, rm)
 
 
 ## The street between the frontage and the kerb: the sidewalk, the road, the kerb's lit line.

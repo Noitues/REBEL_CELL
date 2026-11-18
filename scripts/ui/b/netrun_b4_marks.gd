@@ -266,6 +266,8 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 			var hr: Rect2 = opens[hover]
 			if bounds.intersects(hr) or not bounds.has_area():
 				out["leader"] = leader(card, hr)  # E9: the hover card's line to its room
+				if bool(eo.get("stage", false)):
+					out["leader"] = stage_leader(card, hr, cfg.zr_e_stage_leader_elbow_px, float(eo.get("grade_px", NAN)))
 	if vault_id >= 0 and at.has(vault_id):
 		out["vault"] = rects[vault_id]
 		out["vault_at"] = at[vault_id]
@@ -356,6 +358,9 @@ static func stage_path(a: Vector2, mids: PackedVector2Array, b: Vector2) -> Pack
 	var corners := PackedVector2Array([a])
 	var cur: Vector2 = a
 	var goals := PackedVector2Array(mids)
+	if goals.size() >= 1:
+		goals[0] = Vector2(goals[0].x, a.y)
+		goals[goals.size() - 1] = Vector2(goals[goals.size() - 1].x, b.y)
 	goals.append(b)
 	for i in goals.size():
 		var q: Vector2 = goals[i]
@@ -373,6 +378,21 @@ static func stage_path(a: Vector2, mids: PackedVector2Array, b: Vector2) -> Pack
 		for k in range(1, n + 1):
 			out.append(p.lerp(q, float(k) / float(n)))
 	return out
+
+
+## Netrun E12 round 5: the docked card's leader on the stage: up from the room's top a short `elbow`, then across to the
+## card's facing edge at that height; a room under grade (`grade_y` px; NAN unknown) runs up to just over the grade first,
+## so the line crosses the street, never the section. Kept within the card's height. Pure.
+static func stage_leader(card: Rect2, room: Rect2, elbow: float, grade_y: float = NAN) -> PackedVector2Array:
+	var ex: float = card.position.x if room.get_center().x < card.position.x else card.end.x
+	var tx: float = clampf(room.get_center().x, room.position.x, room.end.x)
+	var y: float = room.position.y - elbow
+	if not is_nan(grade_y):
+		y = minf(y, grade_y - elbow)
+	y = clampf(y, card.position.y + elbow, card.end.y - elbow)
+	if y > room.position.y:
+		y = room.position.y - elbow
+	return PackedVector2Array([Vector2(tx, room.position.y), Vector2(tx, y), Vector2(ex, y)])
 
 
 ## Netrun E9: the hover card's leader to its room: [from (on the card's edge facing the room), to (the room opening's
@@ -875,6 +895,9 @@ func _draw() -> void:
 				# an arrowhead into the fork room
 				var tip: Vector2 = pts[pts.size() - 1]
 				var dv: Vector2 = (tip - pts[maxi(pts.size() - 4, 0)]).normalized()
+				var tb: Vector2 = e.get("b", tip)
+				if tb.distance_to(tip) > 1.0:
+					dv = (tb - tip).normalized()  # into the target's pin
 				var ah: float = cfg.zr_e_stage_arrow_px
 				var head := PackedVector2Array([tip + dv * ah * 0.35, tip - dv * ah + dv.orthogonal() * ah * 0.6,
 					tip - dv * ah - dv.orthogonal() * ah * 0.6])
@@ -955,8 +978,15 @@ func _draw() -> void:
 	if data.has("leader"):
 		var ld: PackedVector2Array = data["leader"]
 		var lw: float = CityView3D.CONFIG.zr_e_leader_px
-		draw_polyline(ld, shadow, lw + cfg.zr_b4_shadow_px, true)
-		draw_polyline(ld, NetrunStreetInk.HOVERED, lw, true)
+		if bool(data.get("stage", false)):
+			# E12: a thin dashed line in the card's neutral ink (no route colour), a dot on the room
+			var sl: Vector2 = cfg.zr_e_stage_leader_px
+			_dashed(ld, shadow, sl.x + cfg.zr_b4_shadow_px, Vector2(sl.y, sl.y))
+			_dashed(ld, Palette.TEXT_MID, sl.x, Vector2(sl.y, sl.y))
+			draw_circle(ld[0], sl.x * 2.0, Palette.TEXT_MID)
+		else:
+			draw_polyline(ld, shadow, lw + cfg.zr_b4_shadow_px, true)
+			draw_polyline(ld, NetrunStreetInk.HOVERED, lw, true)
 	# the type tags under the next and hovered stickers, in the state's colour
 	var mono_tag: Font = Palette.mono()
 	var tfs: int = roundi(cfg.zr_b4_tag_px.x)

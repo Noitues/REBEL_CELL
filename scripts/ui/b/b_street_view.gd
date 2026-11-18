@@ -35,6 +35,8 @@ const PICTURE_TINT := preload("res://shaders/picture_tint.gdshader")
 const RING_COL: Array[Color] = [Palette.CELL_ACID, Palette.CELL_ACID, Palette.CRT_AMBER, Palette.TEXT_HI, Palette.TEXT_LO]
 ## Dimmed rooms (not counted toward the 6): alpha of their fill and edge (art NOTES call 3: x0.6).
 const DIM_K := 0.6
+## The salt of a side room's warm / cool tone (E12 round 5).
+const SIDE_TONE_SALT := 7193
 ## Size of the view before it has one (the body under the top bar at 1280 x 720).
 const REF_SIZE := Vector2(1280, 680)
 ## The top bar (title, health, hint), the legend strip and the frame's padding (px).
@@ -98,6 +100,7 @@ var _quads: Dictionary = {}
 var stage: NetrunSectionStage = null
 var _stage_tex: TextureRect = null
 var stage_lay: Dictionary = {}
+var _card_seen := Rect2()
 
 
 func _ready() -> void:
@@ -493,6 +496,11 @@ func _place_stage(s: StreetState) -> void:
 		for l in outs:
 			if open_ids.has(int(l)):
 				links.append([nd.id, int(l)])
+	# E12 round 5: the boxes hand-placed (sizes by kind, halls, two-storey rooms), the shafts kept clear
+	var kinds: Dictionary = {}
+	for nd in s.nodes():
+		kinds[nd.id] = BStreetRooms.kit_kind(nd.type)
+	NetrunSectionLayout.shape(cfg, stage_lay, links, kinds)
 	stage.build(stage_lay, open_ids, plan, key.hash(), links)
 	var focus: Array = [cid]
 	focus.append_array(forks)
@@ -574,6 +582,22 @@ func _stage_paths(s: StreetState) -> Dictionary:
 			if not sp.is_empty():
 				out["%d-%d" % [nd.id, int(l)]] = sp
 	return out
+
+
+## Art lane A (netrun E12): the docked hover card's rect in this view's px (the HUD's rect moved by the HUD's offset from
+## the view); empty without a card.
+func _card_in_view() -> Rect2:
+	if hud == null:
+		return Rect2()
+	var r: Rect2 = hud.card_rect()
+	if r.has_area():
+		r = Rect2(r.position + hud.global_position - global_position, r.size)
+	if r != _card_seen:
+		# a new card is laid out by its container a frame later: draw the marks again then (the leader meets the card)
+		_card_seen = r
+		if is_inside_tree() and not get_tree().process_frame.is_connected(queue_redraw):
+			get_tree().process_frame.connect(queue_redraw, CONNECT_ONE_SHOT)
+	return r
 
 
 ## Art lane A (netrun E, A-184): true when the E street drives the view (zr_e_on on build's straight street run).
@@ -669,10 +693,14 @@ func _b4_marks(s: StreetState) -> Dictionary:
 	var e_opts: Dictionary = {}
 	if e_on():
 		e_opts = {"open": _open, "quad": _quads, "close": e_close, "walks": _walk_keys(s, BStreetStage.reach(s)),
-			"keep_out": keep_out(), "card": hud.card_rect() if hud != null else Rect2()}
+			"keep_out": keep_out(), "card": _card_in_view()}
 		if stage_on() and stage != null:
 			e_opts["walks"] = {}
 			e_opts["stage"] = true
+			var gk := Vector2(_view_size().x / maxf(float(stage.size.x), 1.0), _view_size().y / maxf(float(stage.size.y), 1.0))
+			var gp: Vector2 = stage.project(Vector3(0.0, 0.0, CityView3D.CONFIG.zr_e_stage_street_m))
+			if gp != Vector2.INF:
+				e_opts["grade_px"] = gp.y * gk.y
 			e_opts["paths"] = _stage_paths(s)
 	var d: Dictionary = NetrunB4Marks.marks_of(CityView3D.CONFIG, s, _rects, hover_room, safe_rect(), e_opts)
 	var ticks: Array[Dictionary] = []
@@ -931,9 +959,17 @@ func _sync_rooms3d() -> void:
 			# E12 hierarchy: YOU and the forks at full light, every other room a step down
 			var lead: bool = rg2 == BStreetStage.Ring.YOU or rg2 == BStreetStage.Ring.NEXT
 			e["energy"] = float(e["energy"]) * cfg.zr_e_stage_room_gain * (1.0 if lead else cfg.zr_e_stage_dim_k)
+			var kc0: Color = CityStreetRooms.kit_color(String(e["kind"]), bool(e["elite"]))
+			if not lead:
+				# E12 round 5: a side or walked room still a lit interior, warm or cool by its id
+				var lit_e: float = cfg.zr_e_in_energy * cfg.zr_e_stage_room_gain * cfg.zr_e_stage_side_floor_k
+				e["energy"] = maxf(float(e["energy"]), lit_e)
+				var tone: Color = cfg.zr_e_stage_side_warm if hash([int(e["id"]), SIDE_TONE_SALT]) % 2 == 0 else cfg.zr_e_stage_side_cool
+				e["col"] = (e["col"] as Color).lerp(tone, cfg.zr_e_stage_side_tint_k)
+				kc0 = kc0.lerp(tone, cfg.zr_e_stage_side_tint_k)
 			# E12 lit dioramas: a bright interior, the furniture as silhouettes against it
 			var ov: Dictionary = over.duplicate()
-			var kc: Color = CityStreetRooms.kit_color(String(e["kind"]), bool(e["elite"]))
+			var kc: Color = kc0
 			var pc: Color = kc * cfg.zr_e_stage_in_prop_k
 			ov["prop"] = [pc.r, pc.g, pc.b]
 			e["in_over"] = ov
@@ -944,7 +980,7 @@ func _sync_rooms3d() -> void:
 			var face := Rect2(c3.x - h3.x, float(bx["base"]), h3.x * 2.0, float(bx["top"]) - float(bx["base"]))
 			if lead and ring_c.a > 0.0:
 				halos.append({"rect": face, "z": c3.z + h3.z, "col": Color(ring_c, 1.0)})
-			dress.append({"box": bx, "col": kc, "k": 1.0 if lead else cfg.zr_e_stage_dim_k, "id": int(e["id"]), "kind": String(e["kind"])})
+			dress.append({"box": bx, "col": kc, "k": 1.0 if lead else maxf(cfg.zr_e_stage_dim_k, cfg.zr_e_stage_side_floor_k), "id": int(e["id"]), "kind": String(e["kind"])})
 		stage.rooms.show_street(list, [])
 		stage.set_halos(halos)
 		stage.set_dress(dress)

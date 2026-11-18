@@ -9,6 +9,14 @@ extends RefCounted
 ## street and records give the same grid.
 
 const ROW_MIN := -2
+## A stair shaft rises this share of a room's height over the upper floor (the stage draws it so).
+const SHAFT_HEAD_K := 0.75
+## A shaft passes a room when their spans overlap by more than this (m).
+const SHAFT_EPS_M := 0.05
+## The salt of the room shapes' seed.
+const SHAPE_SALT := 5051
+## A double-width hall fills at least this share of its two cells' reach.
+const HALL_FILL_K := 0.85
 
 
 ## The grid of street `s` (records `recs`: node id -> gs.room_lot record; place, storey, tier, slot), the room `cur` first
@@ -133,6 +141,104 @@ static func cell_box(cfg: CityConfig, cols: int, li: int, row: int) -> Dictionar
 	var c := Vector3(col_x(cfg, cols, li), (ys.x + ys.y) * 0.5, zf - rm.z * 0.5)
 	return {"centre": c, "half": Vector3(rm.x * 0.5, (ys.y - ys.x) * 0.5, rm.z * 0.5), "s": Vector2(1, 0), "t": Vector2(0, -1),
 		"base": ys.x, "top": ys.y, "underground": false, "door": Vector2(c.x, zf)}
+
+
+## E12 round 5 (alt_E7's hand-placed rooms): reshapes `lay`'s boxes in place, per node id (id order; seeded by the id
+## alone): a width zr_e_stage_room_w_k of zr_e_stage_room_m.x, a height by kind (`kinds`: id -> kit kind;
+## zr_e_stage_room_h_kinds of the row, the floor kept), a seeded offset in its column; some rooms (zr_e_stage_tall_share)
+## take the free row over theirs too, some (zr_e_stage_hall_share) the free cell beside theirs (a double-width hall). A side
+## where a stair shaft of `links` ([[a, b]]: between neighbouring columns, floor to floor) passes the room keeps its edge at
+## the column's room width, against the shaft. The floor (base) and the cells never change: the route reads as before. Pure.
+static func shape(cfg: CityConfig, lay: Dictionary, links: Array, kinds: Dictionary) -> void:
+	var cells: Dictionary = lay.get("cells", {})
+	var boxes: Dictionary = lay.get("boxes", {})
+	var cols: int = int(lay.get("cols", 1))
+	var cw: float = cfg.zr_e_stage_col_m
+	var rm: Vector3 = cfg.zr_e_stage_room_m
+	var up_rows: int = maxi(cfg.zr_e_grid_up_rows, 1)
+	# the shafts by column line (line li: between columns li and li + 1), each its floor-to-head span
+	var shafts: Dictionary = {}
+	for ln: Array in links:
+		var a: int = int(ln[0])
+		var b: int = int(ln[1])
+		if not cells.has(a) or not cells.has(b):
+			continue
+		var ca: Vector2i = cells[a]
+		var cb: Vector2i = cells[b]
+		if absi(ca.x - cb.x) != 1:
+			continue
+		var ya: float = float((boxes[a] as Dictionary)["base"])
+		var yb: float = float((boxes[b] as Dictionary)["base"])
+		var line: int = mini(ca.x, cb.x)
+		if not shafts.has(line):
+			shafts[line] = []
+		(shafts[line] as Array).append(Vector2(minf(ya, yb), maxf(ya, yb) + rm.y * SHAFT_HEAD_K))
+	var taken: Dictionary = {}
+	for id in cells.keys():
+		var c: Vector2i = cells[id]
+		taken[_key(c.x, c.y)] = true
+	var ids: Array = cells.keys()
+	IdSort.sort_ids(ids)
+	var wk: Vector2 = cfg.zr_e_stage_room_w_k
+	var gap: float = cfg.zr_e_stage_room_gap_m
+	for id in ids:
+		var cell: Vector2i = cells[id]
+		var li: int = cell.x
+		var row: int = cell.y
+		var box: Dictionary = boxes[id]
+		var base: float = float(box["base"])
+		var span: Vector2 = row_span(cfg, row)
+		var top: float = base + (span.y - span.x) * float(cfg.zr_e_stage_room_h_kinds.get(String(kinds.get(id, "")), 1.0))
+		# two storeys: the row over this one, when free and on this side of grade
+		var over: int = row + 1
+		var over_ok: bool = (row >= 0 and over < up_rows) or (row < 0 and over < 0)
+		if over_ok and not taken.has(_key(li, over)) and _u(id, 1) < cfg.zr_e_stage_tall_share:
+			taken[_key(li, over)] = true
+			top = row_span(cfg, over).y
+		var xc: float = col_x(cfg, cols, li)
+		var lim := Vector2(cw * 0.5 - gap, cw * 0.5 - gap)  # left, right reach from the column's centre
+		var pinned := Vector2(0, 0)  # 1: that side stands against a shaft or runs into the next cell
+		var hall := false
+		for side: int in [-1, 1]:
+			var line: int = li if side > 0 else li - 1
+			var hit := false
+			for sp: Vector2 in shafts.get(line, []):
+				if sp.x < top - SHAFT_EPS_M and sp.y > base + SHAFT_EPS_M:
+					hit = true
+			var k: int = 0 if side < 0 else 1
+			if hit:
+				lim[k] = rm.x * 0.5
+				pinned[k] = 1.0
+				continue
+			var nb: int = li + side
+			if nb >= 0 and nb < cols and not taken.has(_key(nb, row)) and _u(id, 2 + k) < cfg.zr_e_stage_hall_share:
+				taken[_key(nb, row)] = true
+				lim[k] = cw * 0.5 + rm.x * 0.5 * wk.x
+				pinned[k] = 1.0
+				hall = true
+		var w: float = minf(rm.x * lerpf(wk.x, wk.y, _u(id, 4)), lim.x + lim.y)
+		if hall:
+			w = (lim.x + lim.y) * lerpf(HALL_FILL_K, 1.0, _u(id, 6))
+		var x0: float = xc - lim.x
+		var x1: float = xc + lim.y
+		if pinned.y > 0.0 and pinned.x <= 0.0:
+			x0 = x1 - w
+		elif pinned.x > 0.0 and pinned.y <= 0.0:
+			x1 = x0 + w
+		elif pinned.x <= 0.0 and pinned.y <= 0.0:
+			x0 = lerpf(xc - lim.x, xc + lim.y - w, _u(id, 5))
+			x1 = x0 + w
+		var zf: float = float((box["door"] as Vector2).y)
+		var cx: float = (x0 + x1) * 0.5
+		box["centre"] = Vector3(cx, (base + top) * 0.5, zf - rm.z * 0.5)
+		box["half"] = Vector3((x1 - x0) * 0.5, (top - base) * 0.5, rm.z * 0.5)
+		box["top"] = top
+		box["door"] = Vector2(cx, zf)
+
+
+## A seeded 0..1 of node id `id` and salt `k` (hash arithmetic; no global RNG). Pure.
+static func _u(id: int, k: int) -> float:
+	return float(hash([id, k, SHAPE_SALT]) & 0xffff) / 65535.0
 
 
 static func _key(li: int, row: int) -> String:

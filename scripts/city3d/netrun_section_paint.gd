@@ -28,9 +28,11 @@ const CIRCLE_N := 24
 const SPLIT_SHARE := 0.6
 ## The share of cut-off rooms beside the route drawn as built walls (the rest ordinary cells: no repeated doors).
 const BUILT_SHARE := 0.45
+## A room owns a cell it covers this share of (across, and up of the smaller height).
+const OWN_K := 0.4
 ## The seeded fillers of a cell no stratum dresses: band -1 (shallow), band -2 (deep).
-const POOL_UP: Array[String] = ["basement", "plant", "galleries", "cable_vault"]
-const POOL_DEEP: Array[String] = ["sump", "pump_room", "cable_vault", "galleries", "valves", "sewer"]
+const POOL_UP: Array[String] = ["basement", "plant", "galleries", "basement", "pump_room"]
+const POOL_DEEP: Array[String] = ["sewer", "sump", "pump_room", "sewer", "valves"]
 
 var cfg: CityConfig = null
 var face_z: float = 0.0
@@ -380,12 +382,12 @@ func _cells(lay: Dictionary, plan: Dictionary, gx0: float, kx: float, kz: float,
 			var cell := Rect2(x0, bd.x, cw, bd.y - bd.x)
 			var shut := false
 			for r: Rect2 in closed:
-				if cell.has_point(r.get_center()):
+				if _owns(cell, r):
 					shut = true
 			var open := false
 			var near := false  # e7: only a cut-off room beside the route is a built wall; the rest are ordinary cells
 			for v: Rect2 in _voids:
-				if cell.has_point(v.get_center()):
+				if _owns(cell, v):
 					open = true
 				if absf(v.get_center().x - xc) <= cw * 0.5:
 					near = true
@@ -393,7 +395,7 @@ func _cells(lay: Dictionary, plan: Dictionary, gx0: float, kx: float, kz: float,
 				_built_wall(x0, x1, bd.x, bd.y)
 			elif open:
 				_open_cell(x0, x1, bd.x, bd.y, mat)
-			elif kind == "" and h(li, 44, row) < SPLIT_SHARE:
+			elif kind == "" and row == -1 and h(li, 44, row) < SPLIT_SHARE:
 				# no stratum here: two fillers of different widths (the section is no regular grid)
 				var xm: float = lerpf(x0 + cw * 0.32, x1 - cw * 0.32, h(li, 45, row))
 				var k1: String = _filler("", row, li)
@@ -415,6 +417,14 @@ func _cells(lay: Dictionary, plan: Dictionary, gx0: float, kx: float, kz: float,
 		if basement_cols.has(li * 10 + 2) or basement_cols.has(li * 10 + 1):
 			var pm: String = basement_cols.get(li * 10 + 2, basement_cols.get(li * 10 + 1, "conc"))
 			_piles(x0, x1, _band(-2).x, -cfg.zr_e_stage_metro2_m.x, pm)
+
+
+## True when room face `r` takes a good part of cell `cell` (a hall or a two-storey room owns each cell it fills).
+static func _owns(cell: Rect2, r: Rect2) -> bool:
+	if not cell.intersects(r):
+		return false
+	var i: Rect2 = cell.intersection(r)
+	return i.size.x >= cell.size.x * OWN_K and i.size.y >= minf(cell.size.y, r.size.y) * OWN_K
 
 
 ## The PG8a stratum (not a band) over planner x `xm` most overlapping depths z0..z1 (m); ties by id. {} none.
@@ -447,6 +457,8 @@ func _mat(m: String, li: int) -> String:
 
 ## The dressing of a cell holding PG8a kind `kind` in band `row` (else a seeded filler: no bare ground).
 func _filler(kind: String, row: int, li: int) -> String:
+	if row <= -2 and (kind == "utility" or kind == "service_corridor" or kind == "data_vault"):
+		return "mains"  # the deep row: one big readable feature, not a stack of thin stripes
 	match kind:
 		"basement":
 			return "basement" if h(li, 42, row) < 0.7 else "plant"
@@ -481,6 +493,8 @@ func _fill(k: String, x0: float, x1: float, y0: float, y1: float, mat: String, s
 			_gallery(x0, x1, ym, y1, 3, s + 1)
 		"cable_vault":
 			_cable_vault(x0, x1, y0, y1)
+		"mains":
+			_mains(x0, x1, y0, y1, s)
 		"sump":
 			_shell(x0, x1, y0, y1, "conc")
 			var w: float = (x1 - x0 - WALL_T * 2.0) * 0.4
@@ -690,6 +704,37 @@ func _gallery(x0: float, x1: float, y0: float, y1: float, n: int, s: int) -> voi
 	line(Vector2(a, g0 + 0.18), Vector2(b, g0 + 0.18), 0.04, col("cable_b"), L.TOP)
 
 
+## The deep row's mains: a lit service hall with two big pipes on brackets (flanged), a catwalk with its lit edge and a
+## worker on it, a lamp line under the slab. Seeded by `s`.
+func _mains(x0: float, x1: float, y0: float, y1: float, s: int) -> void:
+	_shell(x0, x1, y0, y1, "conc", false)
+	var a: float = x0 + WALL_T
+	var b: float = x1 - WALL_T
+	var g0: float = y0 + WALL_T
+	var g1: float = y1 - WALL_T
+	if hits(a, b, g0, g1, 0.0):
+		return
+	var hh: float = g1 - g0
+	rect(a, b, g1 - 0.5, g1, adj(col("lamp"), 0.3), L.BODY)  # the lit soffit
+	line(Vector2(a + 0.2, g1 - 0.35), Vector2(b - 0.2, g1 - 0.35), 0.1, col("lamp"), L.DETAIL)
+	var pcs: Array[String] = ["pipe_a", "pipe_b", "pipe_d"]
+	for i in 2:
+		var r: float = lerpf(0.32, 0.48, h(s, 111, i))
+		var y: float = g0 + hh * (0.62 - 0.32 * float(i))
+		var c: Color = col(pcs[int(h(s, 112, i) * 3.0) % 3])
+		rect(a, b, y - r, y + r, adj(c, 0.8), L.BODY)
+		rect(a, b, y + r * 0.3, y + r * 0.62, adj(c, 1.45), L.DETAIL)
+		var fx: float = a + 0.5
+		while fx < b - 0.3:
+			rect(fx, fx + 0.12, y - r - 0.05, y + r + 0.05, adj(c, 1.15), L.DETAIL)
+			fx += lerpf(1.2, 1.8, h(s, 113, i))
+	var cw_y: float = g0 + hh * 0.12
+	rect(a, b, cw_y, cw_y + 0.1, col("tray"), L.DETAIL)
+	line(Vector2(a, cw_y + 0.12), Vector2(b, cw_y + 0.12), 0.04, col("edge_strip"), L.TOP)
+	if h(s, 114) < 0.6:
+		_figure(lerpf(a + 0.6, b - 0.6, h(s, 115)), cw_y + 0.1, 1.5, adj(col("figure"), 0.7), L.TOP)
+
+
 ## e6 cable vault: trays every so often, three cables on each.
 func _cable_vault(x0: float, x1: float, y0: float, y1: float) -> void:
 	_shell(x0, x1, y0, y1, "conc", false)
@@ -823,7 +868,7 @@ func _built_wall(x0: float, x1: float, y0: float, y1: float) -> void:
 ## with e7's ribbed segmental lining; a gallery stack beside it in the cell's rest.
 func _bore_ring(x0: float, x1: float, y0: float, y1: float, mat: String, water: bool, train: bool) -> void:
 	var hh: float = y1 - y0
-	var r: float = hh * 0.36
+	var r: float = minf(hh * 0.43, (x1 - x0) * 0.36)
 	var cx: float = x0 + r + 0.45
 	var cy: float = (y0 + y1) * 0.5
 	if hits(cx - r - 0.5, cx + r + 0.5, cy - r - 0.5, cy + r + 0.5, 0.0):
