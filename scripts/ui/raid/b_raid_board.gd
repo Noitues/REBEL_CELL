@@ -37,6 +37,8 @@ var look_on: bool = false
 ## Critic r1 (raid 1): the raid look's numbers for the plate-scale planning marks, and the last mouse point over the
 ## board (the held sticker rides it; INF = the mouse is off the board, the sticker sits on the hovered cell).
 var look: RaidLook = RaidLook.shared()
+## RS1b pass 7 (Call Down from RaidLookSkin): false = the corp routes' entry badges are drawn by the stop layer.
+var entry_badges_on: bool = true
 var _mouse: Vector2 = Vector2.INF
 var _pencil: PencilSet = null
 
@@ -111,7 +113,8 @@ func _draw() -> void:
 		for c in p.cells:
 			pts.append(centers[c])
 		draw_polyline(pts, Color(BRaidLook.ROUTE, 0.85), maxf(2.0, px * 0.12), true)
-		if not pts.is_empty():
+		# RS1b pass 7: on a compact plan the stop layer draws the entry badges outside the stop fought's ring
+		if not pts.is_empty() and entry_badges_on:
 			draw_circle(pts[0], px * 0.32, BRaidLook.ROUTE)
 			_text(font, pts[0], char(65 + p.id), fs, Palette.INK)
 	# Sites and the HQ / core.
@@ -174,6 +177,10 @@ func _draw_slots(px: float) -> void:
 			continue
 		if on and look_on:
 			# critic r1 (raid 1, r8_place): the held piece's slots are lit cyan cells at full value
+			# RS1b pass 7 (judge raid_ig10: "never the flat quads"): an outlined cell with its glow and ground decal
+			if look.slot_outlined:
+				_outlined_cell(polys[c], centers[c], BRaidLook.GRID, 1.0)
+				continue
 			var ring: PackedVector2Array = polys[c].duplicate()
 			ring.append(polys[c][0])
 			draw_colored_polygon(polys[c], Color(BRaidLook.GRID, look.slot_fill_alpha))
@@ -198,10 +205,34 @@ func _draw_slots(px: float) -> void:
 func _slot_diamond(c: int, px: float) -> void:
 	var d: PackedVector2Array = slot_poly(polys[c], centers[c], px, look.target_slot_min_px, look.target_slot_grow_max)
 	var a: float = look.target_slot_alpha if held == "" else look.target_slot_held_alpha
+	if look.slot_outlined:
+		# RS1b pass 7 (judge raid_ig10: "flat saturated green quads are the brightest thing on screen"): the slot is an
+		# outlined diamond with a faint inner glow over a dark ground decal, the green only in its outline and glow
+		_outlined_cell(d, centers[c], look.target_slot_ink, a)
+		return
 	draw_colored_polygon(d, Color(look.target_slot_ink, a))
 	var ring: PackedVector2Array = d.duplicate()
 	ring.append(d[0])
 	draw_polyline(ring, Color(Palette.INK, a), look.slot_edge_px)
+
+
+## RS1b pass 7: cell `poly` (round `centre`) as a world decal: a dark ground decal under it (RaidLook slot_decal_*),
+## `slot_glow_steps` inner outlines in `ink` fading inward (the glow), and its outline in `ink` over an ink edge; all at
+## `a` of their alpha.
+func _outlined_cell(poly: PackedVector2Array, centre: Vector2, ink: Color, a: float) -> void:
+	draw_colored_polygon(poly, Color(look.slot_decal_ink, look.slot_decal_alpha * a))
+	var n: int = maxi(0, look.slot_glow_steps)
+	for i in n:
+		var k: float = 1.0 - look.slot_glow_inset * float(i + 1) / float(maxi(1, n))
+		var g := PackedVector2Array()
+		for q in poly:
+			g.append(centre + (q - centre) * k)
+		g.append(g[0])
+		draw_polyline(g, Color(ink, look.slot_glow_alpha * a * (1.0 - float(i) / float(maxi(1, n)))), look.slot_glow_px, true)
+	var ring: PackedVector2Array = poly.duplicate()
+	ring.append(poly[0])
+	draw_polyline(ring, Color(Palette.INK, a), look.slot_outline_px + 2.0, true)
+	draw_polyline(ring, Color(ink, a), look.slot_outline_px, true)
 
 
 ## Cell polygon `poly` grown round `centre` so its half size `px` reaches `min_px`, at most `grow_max` times. Pure.
@@ -315,12 +346,16 @@ func _draw_hover(font: Font, px: float, fs: int) -> void:
 		return
 	if held != "":
 		var why: Dictionary = model.why(held, hover)
+		# RS1b pass 7 (judge raid_ig10: "valid / invalid tint; the ghost must not hide its cell"): the target cell tinted
+		if look_on and look.drop_tint_alpha > 0.0:
+			draw_colored_polygon(polys[hover], Color(look.drop_ok_ink if why.is_empty() else BRaidLook.BAD, look.drop_tint_alpha))
 		if why.is_empty():
 			if look_on:
 				var act: Dictionary = model.act_of(held, hover)
 				var rc: Array[int] = model.reach_cells(act)
 				_hatch(rc, look.reach_ink)
 				_reach_label(font, rc, int(act.get("rng", 0)), fs)
+				_ghost(px)
 			else:
 				_reach(model.reach_cells(model.act_of(held, hover)), BRaidLook.PLAN)
 			_brackets(hover, BRaidLook.PLAN, 3.0)
@@ -344,6 +379,29 @@ func _draw_hover(font: Font, px: float, fs: int) -> void:
 			for pc in model.pieces():
 				if int(pc["owner"]) == int(po["oid"]):
 					_reach(model.reach_cells(model.act_of(String(pc["id"]))), BRaidLook.class_color(gs.cr.op_classes, String(po["cls"])))
+
+
+## RS1b pass 7: the held weapon as a see-through silhouette snapped over the hovered cell (lifted RaidLook
+## `ghost_lift_k` cell sizes so the cell stays in view) on a thin tether to its centre.
+func _ghost(px: float) -> void:
+	if not ghost_shown():
+		return
+	var k: float = tag_k() * look.held_grow * look.ghost_scale
+	var h: Vector2 = look.gear_size * 0.5 * k
+	var c: Vector2 = centers[hover]
+	var at: Vector2 = c - Vector2(0.0, px * look.ghost_lift_k + h.y)
+	draw_line(c, at + Vector2(0.0, h.y), Color(look.drop_ok_ink, look.ghost_alpha), 2.0, true)
+	RaidCrewLook.draw_gear_tag(self, look, DefaceLook.shared(), at, gear_of(model.piece(held)), look.ghost_alpha, k)
+
+
+## RS1b pass 7: whether the board draws the held weapon's ghost now (a weapon held over a cell it may take, the look
+## on); the view then hides its pointer sticker.
+func ghost_shown() -> bool:
+	if not look_on or not look.ghost_on or held == "" or model == null or not model.planning():
+		return false
+	if hover < 0 or hover >= centers.size():
+		return false
+	return String(model.piece(held).get("kind", "")) == BRaidPlaceModel.WEAPON and model.why(held, hover).is_empty()
 
 
 func _on_mouse_exited() -> void:

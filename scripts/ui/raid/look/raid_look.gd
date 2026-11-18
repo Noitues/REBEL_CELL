@@ -172,6 +172,27 @@ const PATH := "res://content/config/raid_look.tres"
 @export var target_slot_held_alpha: float = 0.35
 @export var target_slot_min_px: float = 6.0
 @export var target_slot_grow_max: float = 1.4
+## RS1b pass 7 (judge raid_ig10: "no flat saturated green squares; outlined cells with an inner glow and a ground decal"):
+## the placement cells are outlined (false = the old filled diamonds): a ground decal (ink, alpha), `slot_glow_steps`
+## inner outlines fading inward over `slot_glow_inset` of the cell (width px, alpha), and the outline (width px).
+@export var slot_outlined: bool = true
+@export var slot_decal_ink: Color = Palette.NIGHT_SKY
+@export var slot_decal_alpha: float = 0.45
+@export var slot_glow_steps: int = 3
+@export var slot_glow_inset: float = 0.3
+@export var slot_glow_px: float = 3.0
+@export var slot_glow_alpha: float = 0.35
+@export var slot_outline_px: float = 2.5
+## RS1b pass 7 (raid_ig10: "a see-through silhouette that snaps to the cell; valid / invalid tint"): the hovered cell's
+## tint (this ink for a legal drop, BRaidLook.BAD otherwise; alpha), and the held weapon's ghost over it at the held
+## sticker's size (on, alpha, lift in cell sizes so the cell stays in view).
+@export var drop_ok_ink: Color = Palette.GAIN
+@export var drop_tint_alpha: float = 0.32
+@export var ghost_on: bool = true
+@export var ghost_alpha: float = 0.7
+## The ghost drawn this many times the held sticker's size (the gear tag alone reads small on the zoomed board).
+@export var ghost_scale: float = 1.8
+@export var ghost_lift_k: float = 0.9
 @export var reach_label_gap: float = 6.0
 ## Critic r1 (raid 4): the aftermath dims the board this much under the report (the plate keeps the city readable).
 @export var after_dim_alpha: float = 0.35
@@ -271,6 +292,17 @@ const PATH := "res://content/config/raid_look.tres"
 ## Critic r2 raid (B5 / B3 map marks): a travelled leg (PASSED) and a called-off leg (OFF) as dashes (length, gap, width
 ## px), the travelled one in the dot ink at this alpha.
 @export var route_dash_px: float = 10.0
+## RS1b pass 7 (judge raid_ig10: "thinner dashed path with chevrons and explicit end pins"): the route still to come as
+## dashes `route_line_px` wide (false = the dot chain), a chevron every `route_chevron_step_px` px, an end pin radius px.
+@export var route_dashed: bool = true
+@export var route_line_px: float = 3.0
+@export var route_chevron_step_px: float = 70.0
+@export var route_pin_px: float = 6.0
+## RS1b pass 7 (raid_ig10: "dim the Solace intel panel and the green hex about 25%"): on a compact plan the work order,
+## the corp card and the corp's parked hex are darkened by this share; the entry badges the stop layer draws outside the
+## ring have this radius px.
+@export var intel_dim: float = 0.25
+@export var entry_badge_px: float = 12.0
 @export var route_gap_px: float = 8.0
 @export var route_dash_w_px: float = 3.0
 @export var route_passed_alpha: float = 0.45

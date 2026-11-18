@@ -325,6 +325,51 @@ func test_the_compact_plan_pins_glyphs_and_core_count() -> void:
 	assert_true(v.board.core_count_shown_elsewhere(), "the CORE chip shows the core count, the site's counter goes")
 
 
+## RS1b pass 7 (judge raid_ig10): on a compact plan the placement cells are outlined (no flat quads), the route is
+## dashed, the corp's intel is dimmed, and the entry badges are the stop layer's (outside the ring), not the board's.
+func test_the_compact_plan_cells_route_intel_and_badges() -> void:
+	var v: BRaidView = _plan()
+	var look: RaidLook = RaidLook.shared()
+	var ly: RaidStopMarksLayer = v.look_skin().stop_layer
+	assert_true(look.slot_outlined, "outlined placement cells")
+	assert_true(look.route_dashed, "a dashed route")
+	assert_false(v.board.entry_badges_on, "the board leaves its entry badges to the stop layer")
+	assert_eq(ly.entries.size(), v.board.rs.grid.paths.size(), "an entry per corp route")
+	if v.order != null:
+		assert_eq(v.order.modulate, Palette.NO_TINT.darkened(look.intel_dim), "the work order dimmed")
+
+
+## RS1b pass 7 (raid_ig10: "a see-through silhouette that snaps to the cell; it must not cover the cell"): a weapon held
+## over a cell it may take is drawn by the board as its ghost, and the view's opaque sticker hides.
+func test_the_held_weapon_is_a_ghost_over_a_legal_cell() -> void:
+	var v: BRaidView = _plan()
+	var pid: String = ""
+	var slot: int = -1
+	for pc in v.model.pieces():
+		if String(pc["kind"]) != BRaidPlaceModel.WEAPON or int(pc["at"]) >= 0:
+			continue
+		for c in v.model.slots(String(pc["id"])):
+			if v.model.piece_at(c) == "" and v.model.why(String(pc["id"]), c).is_empty():
+				pid = String(pc["id"])
+				slot = c
+				break
+		if pid != "":
+			break
+	assert_ne(pid, "", "a weapon to place")
+	if pid == "":
+		return
+	v.pointer_seam = v.board.position + v.board.centers[slot]
+	v.hold(pid)
+	v.board.set_hover(slot)
+	v._follow_held()
+	assert_true(v.board.ghost_shown(), "the board draws the ghost over the legal cell")
+	var st: Variant = v.get("_held_sticker")
+	if st != null and is_instance_valid(st):
+		assert_false((st as Control).visible, "the opaque sticker hides while the ghost shows")
+	v.board.set_hover(-1)
+	assert_false(v.board.ghost_shown(), "no ghost off the cells")
+
+
 func test_route_round_and_unloop() -> void:
 	# a line through a unit circle at the origin goes round it; one starting inside starts on its edge
 	var line := RaidStopMarksLayer.resample(PackedVector2Array([Vector2(-3, 0), Vector2(3, 0)]), 0.25)

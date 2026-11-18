@@ -551,6 +551,8 @@ func _follow_held() -> void:
 		return
 	var at: Vector2 = get_local_mouse_position() if is_inf(pointer_seam.x) else pointer_seam
 	_held_sticker.position = at + Vector2(-_held_sticker.size.x, 0.0) + HELD_CURSOR_GAP
+	# RS1b pass 7 (judge raid_ig10): over a cell it may take, the board's see-through ghost stands in for the sticker
+	_held_sticker.visible = not (board != null and is_instance_valid(board) and board.ghost_shown())
 
 
 ## The right column under the work order (the step panel, the aftermath's report).

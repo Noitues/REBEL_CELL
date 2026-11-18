@@ -63,6 +63,9 @@ var reserved_src: Callable = Callable()
 ## RS1b pass 2: the stops are on a compact graph: the stop fought keeps its ring, the others are smaller pen circles
 ## kept `stop_ring_gap_px` apart (pencil_rings).
 var compact_rings: bool = false
+## RS1b pass 7: the corp routes' entries on the board [{at, letter}] (RaidLookSkin._entries); on a compact plan those
+## without a lane chip get their badge here, outside the stop fought's ring.
+var entries: Array[Dictionary] = []
 ## Falls-back arrows: [{from: Vector2, to: Vector2, cs}].
 var falls: Array[Dictionary] = []
 ## The corp's ink (a lost site's glow).
@@ -143,6 +146,7 @@ func _draw() -> void:
 			_label(stops[i], at[i])
 	for ln in lanes:
 		_lane_chip(ln)
+	_entry_badges()
 	for e in spots:
 		_edge_glyph(e)
 
@@ -314,8 +318,10 @@ func _edge_glyph(e: Dictionary) -> void:
 			hexa.append(c + Vector2.from_angle(-PI * 0.5 + TAU * float(k) / BADGE_SIDES) * r)
 		for edge in Geometry2D.offset_polygon(hexa, look.stop_line_px * 0.6, Geometry2D.JOIN_ROUND):
 			draw_colored_polygon(edge, Palette.INK)
-		draw_colored_polygon(hexa, corp_ink)
-		draw_arc(c, r * 0.45, 0.0, TAU, 24, Palette.TEXT_HI, look.stop_line_px)
+		# RS1b pass 7 (raid_ig10): the corp's hex dimmed on a compact plan, so the ring and the cells read first
+		var dk: float = look.intel_dim if compact_plan() else 0.0
+		draw_colored_polygon(hexa, corp_ink.darkened(dk))
+		draw_arc(c, r * 0.45, 0.0, TAU, 24, Palette.TEXT_HI.darkened(dk), look.stop_line_px)
 	else:
 		# RS1b pass 6: our heart badge drawn at the parked glyph's size
 		var k: float = minf(1.0, look.edge_end_glyph_px / maxf(1.0, look.hq_badge_px))
@@ -414,6 +420,9 @@ func _leg(pts: PackedVector2Array, style: String, alpha: float = 1.0) -> void:
 		return
 	var ink: Color = Color(look.route_dot_ink, look.route_dot_ink.a * alpha)
 	var edge_ink: Color = Color(look.route_dot_edge, look.route_dot_edge.a * alpha)
+	if look.route_dashed:
+		_dashed_leg(pts, ink, edge_ink)
+		return
 	var ds: Array[Dictionary] = RaidStopMarks.dots(pts, look.route_step_px)
 	var big: int = clampi(int(ds.size() * look.route_arrow_at), 0, ds.size() - 1) if ds.size() >= 3 else -1
 	for i in ds.size():
@@ -428,6 +437,26 @@ func _leg(pts: PackedVector2Array, style: String, alpha: float = 1.0) -> void:
 		draw_circle(d["p"], look.route_dot_px, ink)
 	if big >= 0 and board.has_point(ds[big]["p"]) and not kept_out(ds[big]["p"]):
 		_head(ds[big]["p"], ds[big]["d"], look.route_arrow_px, ink, edge_ink)
+
+
+## RS1b pass 7 (judge raid_ig10: "a thinner dashed path with chevrons, explicit end pins, not the chunky dot chain"):
+## the leg as `route_line_px` dashes over a dark edge, a chevron every `route_chevron_step_px` along it pointing the
+## way, and a pin at its end.
+func _dashed_leg(pts: PackedVector2Array, ink: Color, edge_ink: Color) -> void:
+	if pts.size() < 2:
+		return
+	for d in dashes(pts, look.route_dash_px, look.route_gap_px):
+		if board.has_point(d[0]) and not kept_out(d[0]):
+			draw_polyline(d, edge_ink, look.route_line_px + look.route_dot_edge_px * 2.0)
+			draw_polyline(d, ink, look.route_line_px)
+	var ds: Array[Dictionary] = RaidStopMarks.dots(pts, look.route_chevron_step_px)
+	for i in range(1, ds.size()):
+		if board.has_point(ds[i]["p"]) and not kept_out(ds[i]["p"]):
+			_head(ds[i]["p"], ds[i]["d"], look.route_chevron_px, ink, edge_ink)
+	var end: Vector2 = pts[pts.size() - 1]
+	if board.has_point(end):
+		draw_circle(end, look.route_pin_px + look.route_dot_edge_px, edge_ink)
+		draw_circle(end, look.route_pin_px, ink)
 
 
 ## Critic r7: a route arrowhead at `p` pointing along `dv`, `h` px, in `ink` over the route's dark edge.
@@ -643,6 +672,34 @@ func place_lanes(e: Dictionary) -> void:
 				break
 		ln["pos"] = pick if pick != null else first
 		taken.append(lane_chip_rect(ln))
+
+
+## RS1b pass 7 (judge raid_ig10: "A/B badges outside the ring" at the HQ stop): on a compact plan each corp entry with no
+## lane chip of its letter gets its badge just outside the stop fought's ring, out from the ring's centre toward the
+## entry, on a leader to it.
+func _entry_badges() -> void:
+	var e: Dictionary = hero_ellipse()
+	if e.is_empty():
+		return
+	var have: Dictionary = {}
+	for ln in lanes:
+		have[String(ln["letter"])] = true
+	var c: Vector2 = e["c"]
+	var f: Font = Palette.display()
+	var r: float = look.entry_badge_px
+	for en in entries:
+		if have.has(String(en["letter"])):
+			continue
+		var at: Vector2 = en["at"]
+		var d: Vector2 = (at - c).normalized() if at.distance_to(c) > 0.5 else Vector2.UP
+		var p: Vector2 = c + d * (radial({"a": e["a"], "b": e["b"]}, d) + r + look.stop_chip_gap)
+		draw_line(at, p, Palette.INK, look.lane_chip_leader_px + 2.0)
+		draw_line(at, p, BRaidLook.ROUTE, look.lane_chip_leader_px)
+		draw_circle(p, r + 2.0, Palette.INK)
+		draw_circle(p, r, BRaidLook.ROUTE)
+		var t: String = String(en["letter"])
+		var tw: float = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.lane_chip_px).x
+		draw_string(f, p + Vector2(-tw * 0.5, f.get_ascent(look.lane_chip_px) * 0.5 - 1.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, look.lane_chip_px, Palette.INK)
 
 
 ## RS1b pass 6: whether any of rect `r`'s corners, edge middles or centre lies inside the ellipse centred `c` whose
