@@ -158,6 +158,11 @@ func _draw_slots(px: float) -> void:
 	if held != "":
 		for c in model.slots(held):
 			lit[c] = true
+		# RS1b pass 8 (judge raid_ig11: "dim the invalid cells"): every cell the held piece may not take goes darker
+		if look_on and look.held_dim_alpha > 0.0:
+			for cl in rs.grid.cells:
+				if not lit.has(cl.id):
+					draw_colored_polygon(polys[cl.id], Color(Palette.NIGHT_SKY, look.held_dim_alpha))
 		var rad: Dictionary = model.radius(held)
 		if not rad.is_empty() and model.radius_limits(held):
 			_dash_square(int(rad["center"]), int(rad["r"]), BRaidLook.class_color(gs.cr.op_classes, _held_cls()))
@@ -391,12 +396,55 @@ func _draw_hover(font: Font, px: float, fs: int) -> void:
 func _ghost(px: float) -> void:
 	if not ghost_shown():
 		return
+	var c: Vector2 = centers[hover]
+	if look.ghost_card_on:
+		_ghost_card(c, px)
+		return
 	var k: float = tag_k() * look.held_grow * look.ghost_scale
 	var h: Vector2 = look.gear_size * 0.5 * k
-	var c: Vector2 = centers[hover]
 	var at: Vector2 = c - Vector2(0.0, px * look.ghost_lift_k + h.y)
 	draw_line(c, at + Vector2(0.0, h.y), Color(look.drop_ok_ink, look.ghost_alpha), 2.0, true)
 	RaidCrewLook.draw_gear_tag(self, look, DefaceLook.shared(), at, gear_of(model.piece(held)), look.ghost_alpha, k)
+
+
+## RS1b pass 8 (judge raid_ig11, B5's drag card): the held weapon as an item card lifted over cell centre `c` on a
+## tether: its glyph, its name, and the drop's price with the RAID BUDGET before and after it (ghost_card_*).
+func _ghost_card(c: Vector2, px: float) -> void:
+	var pc: Dictionary = model.piece(held)
+	var sz: Vector2 = look.ghost_card_size
+	var at: Vector2 = c - Vector2(0.0, px * look.ghost_lift_k + sz.y * 0.5)
+	var r := Rect2(at - sz * 0.5, sz)
+	var a: float = look.ghost_alpha
+	draw_line(c, Vector2(c.x, r.end.y), Color(look.drop_ok_ink, a), 2.0, true)
+	draw_rect(r.grow(2.0), Color(Palette.INK, a))
+	draw_rect(r, Color(Palette.NIGHT_SKY, 0.92 * a))
+	draw_rect(r, Color(look.drop_ok_ink, a), false, 2.0)
+	var k: float = tag_k() * look.ghost_card_glyph_k
+	var gh: Vector2 = look.gear_size * 0.5 * k
+	RaidCrewLook.draw_gear_tag(self, look, DefaceLook.shared(), r.position + Vector2(8.0 + gh.x, sz.y * 0.5), gear_of(pc), a, k)
+	var f: Font = Palette.display()
+	var x0: float = r.position.x + 16.0 + gh.x * 2.0
+	var room: float = r.end.x - 8.0 - x0
+	var nm: String = ghost_name(pc)
+	var npx: int = BRaidShelf.fit_px(nm, f, look.ghost_card_name_px, room)
+	draw_string(f, Vector2(x0, r.position.y + sz.y * 0.42), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, npx, Color(Palette.TEXT_HI, a))
+	var line: String = ghost_budget_line()
+	var lpx: int = BRaidShelf.fit_px(line, Palette.mono(), look.ghost_card_line_px, room)
+	draw_string(Palette.mono(), Vector2(x0, r.position.y + sz.y * 0.78), line, HORIZONTAL_ALIGNMENT_LEFT, -1, lpx, Color(look.drop_ok_ink, a))
+
+
+## The drag card's name: the held weapon's display name, upper case.
+func ghost_name(pc: Dictionary) -> String:
+	var res: Resource = gs.RK.weapons.get(String(pc.get("key", "")))
+	return (TextDb.t(res, "display_name") if res != null else String(pc.get("key", ""))).to_upper()
+
+
+## The drag card's price line: what the drop costs and the RAID BUDGET before and after it ("0 cr  BUDGET 7 > 7": a
+## placement is free under the raid rules; the budget is spent on the shelf's offers).
+func ghost_budget_line() -> String:
+	var have: int = int(rs.d.get("credits", 0))
+	var cost: int = 0
+	return tr("%d cr  BUDGET %d > %d") % [cost, have, have - cost]
 
 
 ## RS1b pass 7: whether the board draws the held weapon's ghost now (a weapon held over a cell it may take, the look

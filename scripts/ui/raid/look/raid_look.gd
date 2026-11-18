@@ -199,6 +199,16 @@ const PATH := "res://content/config/raid_look.tres"
 ## The ghost drawn this many times the held sticker's size (the gear tag alone reads small on the zoomed board).
 @export var ghost_scale: float = 1.8
 @export var ghost_lift_k: float = 0.9
+## RS1b pass 8 (judge raid_ig11: "a full-size item card on the cursor (icon, name, cost) as in B5; dim the invalid
+## cells; the budget delta while dragging"): the ghost is an item card (on; size px; glyph scale; name and line px) over
+## the hovered cell with the RAID BUDGET before and after the drop; while a piece is held every board cell it may not
+## take is darkened by `held_dim_alpha`.
+@export var ghost_card_on: bool = true
+@export var ghost_card_size: Vector2 = Vector2(188.0, 74.0)
+@export var ghost_card_glyph_k: float = 1.3
+@export var ghost_card_name_px: int = 20
+@export var ghost_card_line_px: int = 16
+@export var held_dim_alpha: float = 0.32
 @export var reach_label_gap: float = 6.0
 ## Critic r1 (raid 4): the aftermath dims the board this much under the report (the plate keeps the city readable).
 @export var after_dim_alpha: float = 0.35
