@@ -87,10 +87,10 @@ vec4 fr_texel(int t) {
 
 // One wall fragment of building `fb` (spec index): `world` the fragment, `corner` / `edge` the wall's start and edge,
 // `ctr` the building's centre, `z` the height over its base, `h` its height; `gain` the lit window gain (the view's window
-// gain with the look and quiet in it) and `quiet` the plan step's occupancy scale. Writes the wall's base and emission
+// gain with the look and quiet in it) and `fr_quiet` the plan step's occupancy scale. Writes the wall's base and emission
 // (FacadeRules.sample's kinds); always true (the caller then skips the old window paths).
 bool fr_facade(inout vec3 base, inout vec3 em, int fb, vec3 world, vec3 corner, vec3 edge, vec3 ctr, float z, float h,
-		float gain, float quiet) {
+		float gain, float fr_quiet) {
 	vec4 s0 = fr_texel(fb * FR_TEXELS);
 	vec4 s2 = fr_texel(fb * FR_TEXELS + 2);
 	int tr = int(s0.x + 0.5);
@@ -149,7 +149,7 @@ bool fr_facade(inout vec3 base, inout vec3 em, int fb, vec3 world, vec3 corner, 
 			return true;
 		}
 		glass = true;
-		lit = fr_u(seed, 0, 0, 0, 0) < fr_occupancy(2, fr_hour) * quiet;
+		lit = fr_u(seed, 0, 0, 0, 0) < fr_occupancy(2, fr_hour) * fr_quiet;
 		s = mix(fr_dim_min, 1.0, fr_u(seed, 0, 0, 0, 4));
 	} else {
 		if (z >= top) {
@@ -189,7 +189,7 @@ bool fr_facade(inout vec3 base, inout vec3 em, int fb, vec3 world, vec3 corner, 
 				}
 				int su = bi / shop_bays;
 				glass = true;
-				lit = fr_u(seed, dir, -1, su, 0) < fr_occupancy(4, fr_hour) * quiet;
+				lit = fr_u(seed, dir, -1, su, 0) < fr_occupancy(4, fr_hour) * fr_quiet;
 				col = fr_retail_col.rgb;
 				s = mix(fr_dim_min, 1.0, fr_u(seed, dir, -1, su, 4));
 			} else if (type == 1 || type == 3) {
@@ -248,7 +248,7 @@ bool fr_facade(inout vec3 base, inout vec3 em, int fb, vec3 world, vec3 corner, 
 				s = fr_stair_k;
 				col = fr_unit_col[1].rgb;
 			} else {
-				bool on = fr_u(seed, dir, fi, unit, 0) < fr_occupancy(type, fr_hour) * quiet;
+				bool on = fr_u(seed, dir, fi, unit, 0) < fr_occupancy(type, fr_hour) * fr_quiet;
 				s = mix(fr_dim_min, 1.0, fr_u(seed, dir, fi, unit, 4));
 				if (type == 0) {
 					if (fr_u(seed, dir, fi, unit, 3) < fr_tv_share) {
