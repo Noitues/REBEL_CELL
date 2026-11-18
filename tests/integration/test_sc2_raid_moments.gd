@@ -183,6 +183,10 @@ func test_e_the_hq_stop() -> void:
 	assert_true(bool(b["hq_stop"]), "the HQ stop")
 	assert_eq(_chip("HQ"), "cur", "our HQ is fought")
 	assert_not_null(_node("HqCrewOnly"), "HQ crew only")
+	# RS1b pass 9 (judge raid_ig12): the HQ stop's rules share one plate; the board knows the stop is our HQ
+	assert_not_null(_node("StopRules"), "one stop-rules plate")
+	assert_true(_node("StopRules").is_ancestor_of(_node("HqCrewOnly")), "HQ crew only is on the plate")
+	assert_true(game.gs.raid.at_hq_stop(), "at_hq_stop agrees with the banner")
 	var want: String = tr("HQ -%d") % int(b["hq_minus"]) if int(b["reach_hq"]) > 0 else tr("HQ safe")
 	assert_eq(_words(_node("HqForecast")), want, "the rules' HQ forecast")
 	assert_eq(int(v.moments.data["hq_minus"]), int(b["hq_minus"]) if int(b["reach_hq"]) > 0 else 0, "the tape strikes what the forecast takes")
