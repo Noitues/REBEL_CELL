@@ -34,6 +34,7 @@ var _rest_scale: Vector2 = Vector2.ONE
 var _rest_rot: float = 0.0
 var _beat: Tween = null
 var _done: bool = true
+var _lift_only: bool = false
 
 
 func _init() -> void:
@@ -50,6 +51,34 @@ func tether(p_sticker: Control, p_pocket: DeckPocket) -> void:
 	queue_redraw()
 
 
+## The pick made, the page still open (SC5b `pick_selected`): the peel beat only. The sticker's corner comes up and it
+## stays lifted on the page, tethered to the pocket (a press settles it lifted; nothing lands).
+func lift_beat(p_sticker: Control, p_pocket: DeckPocket) -> void:
+	_hold(p_sticker, p_pocket)
+	lift = 0.0
+	_lift_only = true
+	_done = false
+	_beat = Motion.run(look.peel_motion, self, ^"lift", 1.0)
+	if _beat == null:
+		_done = true
+
+
+## The pick already made when the page is (re)built: tethered and lifted at once, no motion.
+func show_lifted(p_sticker: Control, p_pocket: DeckPocket) -> void:
+	_hold(p_sticker, p_pocket)
+	lift = 1.0
+
+
+func _hold(p_sticker: Control, p_pocket: DeckPocket) -> void:
+	if p_sticker == sticker:
+		pocket = p_pocket
+		return  # already held: its rest pose is read
+	tether(p_sticker, p_pocket)
+	_rest_scale = sticker.scale
+	_rest_rot = sticker.rotation
+	sticker.pivot_offset = sticker.size * 0.5
+
+
 ## Peels `p_sticker` and flies it into `p_pocket` along the tether.
 func start(p_sticker: Control, p_pocket: DeckPocket) -> void:
 	tether(p_sticker, p_pocket)
@@ -58,6 +87,7 @@ func start(p_sticker: Control, p_pocket: DeckPocket) -> void:
 	_rest_rot = sticker.rotation
 	sticker.pivot_offset = sticker.size * 0.5
 	_done = false
+	_lift_only = false
 	if not Motion.live(look.peel_motion):
 		_land()
 		return
@@ -83,8 +113,11 @@ func complete_motion() -> void:
 	if _done or sticker == null:
 		return
 	Motion.settle(self, ^"lift")
-	Motion.settle(self, ^"travel")
 	_beat = null
+	if _lift_only:
+		_done = true
+		return
+	Motion.settle(self, ^"travel")
 	_land()
 
 
@@ -97,10 +130,11 @@ func _land() -> void:
 	landed.emit()
 
 
-## The tether's ends (this control's local px): the sticker's centre and the pocket's mouth.
+## The tether's ends (this control's local px): the sticker's top (its centre once it flies) and the pocket's mouth.
 func _ends() -> Array[Vector2]:
 	var inv: Transform2D = get_global_transform().affine_inverse()
-	var a: Vector2 = inv * (sticker.get_global_rect().get_center() if travel <= 0.0 else _from + sticker.size * 0.5)
+	var g: Rect2 = sticker.get_global_rect()
+	var a: Vector2 = inv * (Vector2(g.get_center().x, g.position.y) if travel <= 0.0 else _from + sticker.size * 0.5)
 	var b: Vector2 = inv * pocket.mouth()
 	return [a, b]
 
