@@ -2270,3 +2270,9 @@ The hologram is used only as a hover or selected state: tint, scanlines and an e
 pointer or selection. It is not the base panel fill, because full-panel hologram cut text contrast in the B9b2 test.
 Small emitter pads stay where the wires enter each panel. The hand-drawn NEXT oval on the wheel is replaced by a
 segment highlight that matches the panel frames.
+
+### A-201 · 2026-11-18 · User: netrun moves to a 2D E7 kit · LOG
+The in-game netrun street view is assembled in 2D from sprites rendered with the same code that painted the locked
+concept E7. It no longer comes from a procedural 3D section stage. The 3D stage stays behind zr_e_stage_on, off by
+default. The kit contract is in D:/rc_tmp/critic/alts/netrun_E/kit/KIT_SPEC.md. The layout work carries over from the
+3D stage: columns, row by room kind, continuous section features, stair cores and route marks. No labels (A-195).
