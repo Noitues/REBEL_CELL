@@ -205,6 +205,10 @@
 			"seconds": 10.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_co1_glass_lint.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_codex_terms.gd": {
 			"seconds": 1.0,
 			"tier": "fast"

@@ -106,8 +106,8 @@ func _crew_tabs(p: Control, o: BOperativeState) -> void:
 		b.add_theme_font_override("font", Palette.display())
 		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
 		var on: bool = q.id == o.id
-		b.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.ACTIVE if on else BHqLook.GLASS, BHqLook.class_color(q.cls), 1.0, 3))
-		b.add_theme_color_override("font_color", Palette.INK if on else Palette.TEXT_HI)
+		GlassPanel.style_chip(b, BHqLook.class_color(q.cls), Palette.TEXT_HI, on)
+		b.add_theme_font_override("font", Palette.display())
 		var qid: int = q.id
 		b.pressed.connect(func() -> void:
 			shown = qid

@@ -84,6 +84,12 @@ static func box(fill: Color, edge: Color, border: float, corner: int = CORNER_PX
 	return sb
 
 
+## CO1: the one glass (GlassPanel: cut corners, edge, inner glow) of `edge` over `fill`, padded `pad` px. Every glass panel,
+## pill and rail on the Campaign B screens is this; `box` stays for paper, cards and tiles.
+static func glass(edge: Color, fill: Color = GLASS, pad: float = 6.0) -> GlassPanel:
+	return GlassPanel.make(edge, fill, pad)
+
+
 ## Stars as text (the raid screens' asterisk stars: one per star).
 static func stars(st: int) -> String:
 	return "*".repeat(maxi(1, st))

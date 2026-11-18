@@ -237,7 +237,8 @@ func _draw_top() -> void:
 	var band: int = HeatPoster.band_of(c.heat, marks)
 	var bcol: Color = Palette.HEAT_BAND_COLORS[mini(band, Palette.HEAT_BAND_COLORS.size() - 1)]
 	var cap: int = UiTheme.font_px(UiTheme.CAPTION)
-	_top.draw_rect(Rect2(Vector2.ZERO, Vector2(_top.size.x, BMapLook.TOP_H)), Color(Palette.INK, 0.55))
+	# CO1: the heat rail's strip is the one glass, not a flat dark bar
+	_top.draw_style_box(GlassPanel.new(BMapLook.GLASS, BMapLook.edge(), false, false), Rect2(Vector2.ZERO, Vector2(_top.size.x, BMapLook.TOP_H)))
 	var x0: float = BMapLook.RAIL_X
 	var x1: float = _top.size.x - BMapLook.RAIL_RIGHT_W
 	var y: float = BMapLook.RAIL_Y
@@ -281,12 +282,9 @@ func _doors() -> void:
 		b.name = String(d[0])
 		b.text = ("%s   %s" % [String(d[1]), String(d[2])]) if String(d[2]) != "" else String(d[1])
 		b.custom_minimum_size = Vector2(BMapLook.TABS_W, 32.0)
+		GlassPanel.style_chip(b, col, col)
 		b.add_theme_font_override("font", Palette.display())
 		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
-		b.add_theme_color_override("font_color", col)
-		b.add_theme_color_override("font_hover_color", Palette.TEXT_HI)
-		for st in ["normal", "hover", "pressed", "focus"]:
-			b.add_theme_stylebox_override(st, BHqLook.box(Color(col, 0.28 if st == "hover" else 0.12), col, 2.0, 3))
 		var t: String = d[3]
 		if t == "":
 			b.pressed.connect(func() -> void: hq_requested.emit())
@@ -314,7 +312,7 @@ func _crew_cards() -> void:
 		var picked: bool = o.id == sel_op
 		var col: Color = BMapLook.SELECT if picked else BMapLook.edge()
 		for sn in ["normal", "hover", "pressed", "focus"]:
-			b.add_theme_stylebox_override(sn, BHqLook.box(Color(BMapLook.GLASS, 1.0), col, 3.0 if picked else 1.0, 3))
+			b.add_theme_stylebox_override(sn, GlassPanel.new(Color(BMapLook.GLASS, 1.0), col, picked, false))
 		var bust: Control = BHqLook.bust(o.cls, o.cs, Vector2.ONE * BMapLook.BUST)
 		bust.position = Vector2(6, 6)
 		b.add_child(bust)
@@ -347,7 +345,7 @@ func _crew_cards() -> void:
 		var p := PanelContainer.new()
 		p.name = "FreePlaces"
 		p.custom_minimum_size = BMapLook.CARD
-		p.add_theme_stylebox_override("panel", BHqLook.box(Color(BMapLook.GLASS, 0.5), Palette.TEXT_LO, 1.0, 3))
+		p.add_theme_stylebox_override("panel", BHqLook.glass(Palette.TEXT_LO, Color(BMapLook.GLASS, 0.5)))
 		var v := VBoxContainer.new()
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		var l1: Label = _txt(tr("%d SLOTS") % free, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
@@ -371,18 +369,9 @@ func _dispatch_block() -> void:
 ## JACK IN, right of the dock: launches the picked operative at the site last hovered (clicking a site still launches
 ## at once). Disabled with the refusal as its hover text.
 func _jack_in() -> void:
-	_jack = Button.new()
+	# CO1: the primary verb is a die-cut vinyl sticker (the kit's one primary), never a plain button
+	_jack = VinylButton.new(tr("JACK IN"), VinylSticker.Fill.YELLOW, UiTheme.TITLE)
 	_jack.name = "JackIn"
-	_jack.text = tr("JACK IN")
-	_jack.add_theme_font_override("font", Palette.display())
-	_jack.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.TITLE) + 10)
-	_jack.add_theme_color_override("font_color", Palette.INK)
-	_jack.add_theme_color_override("font_hover_color", Palette.INK)
-	_jack.add_theme_color_override("font_disabled_color", Color(Palette.INK, 0.6))
-	for sn in ["normal", "hover", "pressed", "focus"]:
-		var fill: Color = Palette.CELL_ACID.lightened(0.2) if sn == "hover" else Palette.CELL_ACID
-		_jack.add_theme_stylebox_override(sn, BHqLook.box(fill, Palette.PAPER, 4.0, 8))
-	_jack.add_theme_stylebox_override("disabled", BHqLook.box(Color(Palette.CELL_ACID, BMapLook.DISABLED_ALPHA), Palette.PAPER, 4.0, 8))
 	_jack.pressed.connect(func() -> void: click_site(focus_site))
 	add_child(_jack)
 	_jack_hint = _txt(tr("SPACE  launch"), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID, true)
@@ -400,7 +389,7 @@ func _raid_pending() -> void:
 	_banner = PanelContainer.new()
 	_banner.name = "RaidIncomingBanner"
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_banner.add_theme_stylebox_override("panel", BHqLook.box(Color(Palette.HARM, 0.88), Palette.PAPER, 2.0, 3))
+	_banner.add_theme_stylebox_override("panel", BHqLook.glass(Palette.PAPER, Color(Palette.HARM, 0.88)))
 	_banner.add_child(_txt(tr("RAID INCOMING"), UiTheme.font_px(UiTheme.TITLE), Palette.INK))
 	add_child(_banner)
 	_order = PanelContainer.new()
