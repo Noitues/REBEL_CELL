@@ -290,6 +290,18 @@ func test_j_shelf_and_card() -> void:
 	var tiles: Array = []
 	_collect(tray, "Hold_", tiles)
 	assert_eq(tiles.size(), off, "one tile per piece off the board")
+	# Judge raid_ig10 item 6: every tray and offer caption fits its column whole; none is cut with an ellipsis.
+	for host in [tray, _node("SupplyTiles")]:
+		for l in _labels(host):
+			var lb: Label = l as Label
+			if lb.text == "":
+				continue
+			assert_false(lb.text.contains("…") or lb.text.ends_with("..."), "no ellipsis: %s" % lb.text)
+			assert_ne(lb.text_overrun_behavior, TextServer.OVERRUN_TRIM_ELLIPSIS, "never trimmed: %s" % lb.text)
+			var f: Font = lb.get_theme_font("font")
+			var px: int = lb.get_theme_font_size("font_size")
+			assert_true(f.get_string_size(lb.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= lb.size.x + 1.0 or lb.size.x == 0.0,
+				"%s fits its column (%d px)" % [lb.text, px])
 	assert_eq(_words(_node("CreditsLeft")), tr("RAID BUDGET %d") % int(s.d.get("credits", 0)), "the shelf names the raid's own budget, not cr")
 	assert_not_null(_node("SupplyTabs"), "the upgrades are a tab of the shelf")
 	assert_null(_node("UpgradesStrip"), "no second strip over the shelf")
@@ -315,6 +327,17 @@ func _collect(n: Node, nm: String, out: Array) -> void:
 		out.append(n)
 	for ch in n.get_children():
 		_collect(ch, nm, out)
+
+
+func _labels(n: Node) -> Array:
+	var out: Array = []
+	if n == null:
+		return out
+	if n is Label:
+		out.append(n)
+	for ch in n.get_children():
+		out.append_array(_labels(ch))
+	return out
 
 
 func _buttons(n: Node) -> Array:

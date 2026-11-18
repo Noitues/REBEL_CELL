@@ -37,6 +37,12 @@ const UNDER_PX := 21
 ## The IN HAND cut-out's word (px at the 1920 reference), larger than the tile captions so it reads at 1080p (SC5f).
 const IN_HAND_PX := 22
 const DIVIDER_W := 3.0
+## Judge raid_ig10 item 6: the gap between the header strip and a tile's top (px at the 1920 reference), and a column's
+## width for its caption lines (the tile's pitch less a hair, so a name may run wider than its tile but never into the next).
+const TILE_TOP := 12.0
+const CAPTION_W := PITCH - 6.0
+## A caption that is too wide steps its size down 1 px at a time to this share of its base size (never an ellipsis).
+const FIT_MIN_SHARE := 0.8
 const SHORT_MAX := 9
 const GENERIC_LAST: Array[String] = ["RIG", "RIFLE", "GUN", "CANNON"]
 const BACKING := Palette.PAPER
@@ -263,7 +269,7 @@ func _not_placed(pieces: Array[Dictionary]) -> Control:
 	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", roundi((PITCH - TILE.x) * u))
+	row.add_theme_constant_override("separation", roundi((PITCH - CAPTION_W) * u))
 	row.alignment = BoxContainer.ALIGNMENT_BEGIN
 	sc.add_child(row)
 	var pad := Control.new()
@@ -317,29 +323,47 @@ func _piece_col(pc: Dictionary, cs_of: Dictionary) -> Control:
 			b.add_child(sl)
 	b.pressed.connect(func() -> void: view.hold("" if view.held == pid else pid))
 	view.buttons["hold:" + pid] = b
-	var under: String = owner_cs if held else (("%s . %s" % [short_name(full), owner_cs]) if owner_cs != "" else short_name(full))
-	return _col(b, under, Palette.pencil(), UNDER_PX, Palette.INK, "", Palette.INK)
+	# Item 6: the weapon on the name line and its owner on the line under it, never "WEAPON . OWN..." on one line.
+	if held:
+		return _col(b, owner_cs, Palette.pencil(), UNDER_PX, Palette.INK, "", Palette.INK)
+	return _col(b, short_name(full), Palette.pencil(), UNDER_PX, Palette.INK, owner_cs, Palette.TEXT_LO)
 
 
-## One column: the tile over a name line and an optional cost / sub line.
+## One column: the tile over a name line and an optional cost / sub line. The column is CAPTION_W wide with the tile
+## centred; each caption is sized to fit that width (`fit_px`), never trimmed with an ellipsis.
 func _col(tile: Control, name_text: String, name_font: Font, name_px: float, name_col: Color, sub: String, sub_col: Color) -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
-	v.custom_minimum_size = Vector2(TILE.x * u, 0)
+	v.custom_minimum_size = Vector2(CAPTION_W * u, 0)
+	var top := Control.new()
+	top.name = "TileTop"
+	top.custom_minimum_size = Vector2(0, TILE_TOP * u)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(top)
+	tile.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(tile)
-	var nl: Label = _lbl(name_text, name_font, name_px, name_col)
-	nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nl.clip_text = true
-	nl.custom_minimum_size = Vector2(TILE.x * u, 0)
-	nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	v.add_child(nl)
+	v.add_child(_caption(name_text, name_font, name_px, name_col))
 	if sub != "":
-		var sl: Label = _lbl(sub, Palette.pencil(), COST_PX, sub_col)
-		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		sl.clip_text = true
-		sl.custom_minimum_size = Vector2(TILE.x * u, 0)
-		v.add_child(sl)
+		v.add_child(_caption(sub, Palette.pencil(), COST_PX, sub_col))
 	return v
+
+
+func _caption(t: String, f: Font, base_px: float, col: Color) -> Label:
+	var l: Label = BRewardLook.text(t, f, fit_px(t, f, _px(base_px), CAPTION_W * u), col)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	l.custom_minimum_size = Vector2(CAPTION_W * u, 0)
+	return l
+
+
+## The largest size from `px` down to FIT_MIN_SHARE of it at which `t` in font `f` fits `width`; the floor if none does.
+static func fit_px(t: String, f: Font, px: int, width: float) -> int:
+	var floor_px: int = maxi(1, ceili(px * FIT_MIN_SHARE))
+	var p: int = px
+	while p > floor_px and f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, p).x > width:
+		p -= 1
+	return p
 
 
 func _full_name(key: String, is_dev: bool) -> String:
@@ -356,7 +380,7 @@ func _supply(s: BRaidState) -> Control:
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	var row := HBoxContainer.new()
 	row.name = "SupplyTiles"
-	row.add_theme_constant_override("separation", roundi((PITCH - TILE.x) * u))
+	row.add_theme_constant_override("separation", roundi((PITCH - CAPTION_W) * u))
 	sc.add_child(row)
 	var pad := Control.new()
 	pad.custom_minimum_size = Vector2(12.0 * u, 0)
