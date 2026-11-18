@@ -14349,6 +14349,24 @@ stay) and follows the user's A-192 (3) camera. All numbers are CityConfig `zr_e_
   view is to derive one, the proposal is: deterministically, from the node kind, its layer depth and its id (sorted by id),
   behind config. No new rules data.
 
+### Netrun E11b: the section on a slots_along-style underground, section framing, no room labels (A-195, coordinator, 2026-11-18)
+- **Underground plan.** `NetrunUnderStub.slots_along(cfg, edge)` stands in for build's PG8a `Underground.slots_along(edge)`.
+  It has the same shape: {strata: [{kind, box (m along, m under grade), material}], slots: host boxes}. Until PG8a lands, it
+  lays continuous bands under the run street: paving, utility / duct bank runs, basements per lot with footings between
+  them, the sewer main, the metro over a seeded stretch with a station (the undercity tunnel for the rest of that band),
+  then rock. The bands are `zr_e_ug_*`, and the edge has its own named stream. It is a view stand-in, not rules data. It is
+  replaced by PG8a, which also does the BCityMap side (rooms placed into volumes there).
+- **Rooms into volumes** (`BStreetStage.e_layout_under`, `zr_e_ug_on`). In node-id order, each section room goes to a host
+  of its tier: tier 0 to a basement or service corridor, tier 1 to the metro, station or tunnel. It takes the free stretch
+  nearest its own place along the street. All rooms stand on one plane: the frontage's front line, just behind the cut.
+- **Drawing.** `CityStreetRooms.show_under` / `under_mesh`: each stratum is a flat block in its kind's colour
+  (`zr_e_ug_cols`). A thin bright outline goes round each stratum and each reachable room void, plus the grade line at the cut.
+- **Framing.** The cut span reaches `zr_e_cut_side_bu` 40 past the rooms, so the section fills the width, and the ground block
+  is at least 36 BU deep. A room is at least `zr_e_over_room_h_min` 0.10 (overview) or `zr_e_close_room_h_min` 0.15 (close)
+  of the height. An overview that cannot hold the whole run at that size frames the current room and its forks, and
+  scrolls with the run. The grade sits `zr_e_grade_y_k` 0.42 down the view.
+- **No room labels** (A-195 (1), `zr_e_room_tags` false): no name tags and no in-street vault label. The badges and YOU stay.
+
 ### Netrun E9: room scale, dark interiors with accents, hovered fork in frame, ground links (coordinator, 2026-11-18)
 Judge on ig6: the close view was worse than ig5 (rooms half the screen, blown-out peach slabs). All numbers are CityConfig
 `zr_e_*`, E only.

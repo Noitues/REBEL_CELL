@@ -604,6 +604,19 @@ func _plate_boxed(id: int, rec: Dictionary, ground: Callable, rp: Dictionary) ->
 ## links between them as lines on the road (CityStreetRooms). Cleared while the zoom from the city plays (the rooms show when
 ## it lands), headless and in golden mode. The current room, its options and the walked rooms are open (the walked dim and
 ## turned toward our colour), the hovered option pick B (pink ring, brighter), the rooms ahead closed with a faint ring.
+## Netrun E11b: the section rooms' boxes (the voids the section's outline goes round): the reachable ones laid open.
+func _under_voids() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var s: StreetState = gs.c.street if gs != null else null
+	if s == null:
+		return out
+	for id in BStreetStage.e_cut_set(s):
+		var rec: Dictionary = _recs.get(id, {})
+		if not rec.is_empty() and BStreetStage.plate_level(rec) != "frontage" and not (rec.get("box", {}) as Dictionary).is_empty():
+			out.append(rec["box"])
+	return out
+
+
 func _sync_rooms3d() -> void:
 	if rooms3d == null:
 		return
@@ -737,6 +750,7 @@ func _sync_rooms3d() -> void:
 	if e_on() and cfg.zr_e_cut_on and not run.is_empty() and frontage.has("look"):
 		pl = BStreetStage.e_cut_plane(cfg, _recs, BStreetStage.e_cut_set(s), frontage["look"], float(frontage.get("grade", NAN)))
 	rooms3d.set_plane(pl)
+	rooms3d.show_under(frontage.get("under", {}) if e_on() and cfg.zr_e_cut_on else {}, _under_voids())
 	_sync_plate(list)
 	if motion != null:
 		motion.walls_shown()  # art lane B: the move's walls on the rooms just shown

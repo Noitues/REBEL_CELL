@@ -2779,14 +2779,14 @@ func tier_for(city_quality: int) -> int:
 ## zr_e_cut_earth_min_bu each way). Off = the E9 per-room face cuts alone.
 @export var zr_e_cut_on: bool = true
 @export var zr_e_cut_kerb_bu: float = 0.4
-@export var zr_e_cut_side_bu: float = 1.5
+@export var zr_e_cut_side_bu: float = 40.0
 @export var zr_e_cut_head_bu: float = 1.8
 @export var zr_e_cut_edge_bu: float = 0.16
 @export var zr_e_cut_edge_gain: float = 1.6
 @export var zr_e_cut_earth_on: bool = true
 @export var zr_e_cut_earth_back_bu: float = 1.5
 @export var zr_e_cut_earth_foot_bu: float = 8.0
-@export var zr_e_cut_earth_min_bu: float = 14.0
+@export var zr_e_cut_earth_min_bu: float = 36.0
 @export var zr_e_cut_strata_bu: float = 1.4
 ## E11: the ground block's poche and the strata contrast (each second band zr_e_cut_strata_k brighter).
 @export var zr_e_cut_poche_col: Color = Color(0.11, 0.105, 0.16)
@@ -2899,6 +2899,40 @@ func tier_for(city_quality: int) -> int:
 ## e_cam angle (zr_e_yaw_deg / zr_e_pitch_deg; no pitch from an eye height, no tilt) and both fit by e_level_fit (close: the
 ## current room's level group, at most zr_e_close_group_max_k wide).
 @export var zr_e_one_angle: bool = true
+## E11b section framing (coordinator): a room stands at least zr_e_over_room_h_min (overview) / zr_e_close_room_h_min
+## (close) of the view height (the frame never pulls back further; a room still out keeps its edge pointer, and an overview
+## that cannot hold the whole run frames the current room and its forks: it scrolls with the run), and the grade sits
+## zr_e_grade_y_k down the view (the section the lower part, the frontage above).
+@export var zr_e_over_room_h_min: float = 0.1
+@export var zr_e_close_room_h_min: float = 0.15
+@export var zr_e_grade_y_k: float = 0.42
+## A-195 (1, the user): no room labels (name tags, the vault's label) on the E street; the hover card and the street map
+## carry the names. The 1 / 2 badges and YOU stay.
+@export var zr_e_room_tags: bool = false
+## E11b (A-195 (2)): the underground section on a slots_along-style plan (NetrunUnderStub until build's PG8a Underground
+## lands): zr_e_ug_on lays every reachable section room into the plan's host volumes in node-id order (BStreetStage.
+## e_layout_under: tier 0 into basements / service corridors, tier 1 into the metro / station / tunnel band, each nearest its
+## own place along the street, never two in one stretch), all on one plane behind the cut, and draws the strata.
+## The bands' bottoms (m under grade): paving, utilities, basements, sewer, the deep band; the utility band's runs (m),
+## a stand-in lot (m) when the edge has none, the footing wall (m), the metro's share of the edge, the station (m), the
+## rock drawn under the deep band (m); the gap between two rooms in one volume (BU) and a room's inset under a volume's top.
+@export var zr_e_ug_on: bool = true
+@export var zr_e_ug_bands_m: PackedFloat32Array = PackedFloat32Array([0.6, 2.4, 12.9, 15.9, 26.5])
+@export var zr_e_ug_run_m: Vector2 = Vector2(12.0, 30.0)
+@export var zr_e_ug_lot_m: float = 20.0
+@export var zr_e_ug_footing_m: float = 0.8
+@export var zr_e_ug_metro_share: float = 0.55
+@export var zr_e_ug_station_m: float = 34.0
+@export var zr_e_ug_rock_m: float = 40.0
+@export var zr_e_ug_gap_bu: float = 0.6
+@export var zr_e_ug_inset_bu: float = 0.25
+## The strata colours by kind (unlit, the section's poche) and their outline (a thin bright edge round every volume and room
+## void, Palette.TEXT_MID times zr_e_cut_edge_gain), the outline zr_e_ug_edge_bu wide.
+@export var zr_e_ug_cols: Dictionary = {"fill": Color(0.30, 0.24, 0.15), "utility": Color(0.17, 0.19, 0.23),
+	"duct_bank": Color(0.21, 0.21, 0.24), "basement": Color(0.13, 0.13, 0.16), "footing": Color(0.27, 0.27, 0.3),
+	"service_corridor": Color(0.15, 0.16, 0.2), "sewer": Color(0.22, 0.15, 0.12), "metro": Color(0.12, 0.13, 0.17),
+	"station": Color(0.16, 0.17, 0.21), "tunnel": Color(0.14, 0.13, 0.15), "rock": Color(0.17, 0.18, 0.22)}
+@export var zr_e_ug_edge_bu: float = 0.05
 ## E5: the current and walked rooms' kit colour mixed only zr_e_ours_k toward the Cell's lime (the pen circle and arrow say
 ## which room is ours, so the room keeps its own light and reads as a lit interior, not a pale block).
 @export var zr_e_ours_k: float = 0.0

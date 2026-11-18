@@ -963,3 +963,128 @@ func test_cut_off_rooms_are_plain_facade() -> void:
 			for rm: Dictionary in m["rooms"]:
 				assert_ne(int(rm["id"]), n.id, "no pin or tag on cut-off room %d" % n.id)
 	assert_true(any_cut, "the street has a cut-off room to check")
+
+
+# ---------------------------------------------------------------- E11b: the underground plan, section framing, no labels
+
+func _overlap(p: Dictionary, q: Dictionary) -> bool:
+	return float(p["a0"]) < float(q["a1"]) - 0.0001 and float(q["a0"]) < float(p["a1"]) - 0.0001 \
+		and float(p["d0"]) < float(q["d1"]) - 0.0001 and float(q["d0"]) < float(p["d1"]) - 0.0001
+
+
+func test_under_stub_is_banded_continuous_and_deterministic() -> void:
+	var edge := {"length_m": 180.0, "seed": 7, "key": "run_a"}
+	var a: Dictionary = NetrunUnderStub.slots_along(cfg, edge)
+	assert_eq(str(a), str(NetrunUnderStub.slots_along(cfg, edge)), "the same edge, the same plan")
+	assert_ne(str(a), str(NetrunUnderStub.slots_along(cfg, {"length_m": 180.0, "seed": 8, "key": "run_a"})), "another seed")
+	var st: Array = a["strata"]
+	for i in st.size():
+		for j in range(i + 1, st.size()):
+			assert_false(_overlap(st[i]["box"], st[j]["box"]), "no two strata overlap (%d, %d)" % [i, j])
+	var b: PackedFloat32Array = cfg.zr_e_ug_bands_m
+	for band in b.size():
+		var d: float = (b[band] + (b[band - 1] if band > 0 else 0.0)) * 0.5
+		var at := 0.0
+		while at < 180.0:
+			var hit := false
+			for s: Dictionary in st:
+				var bx: Dictionary = s["box"]
+				if at >= float(bx["a0"]) - 0.001 and at <= float(bx["a1"]) + 0.001 and d >= float(bx["d0"]) and d <= float(bx["d1"]):
+					hit = true
+			assert_true(hit, "band %d is continuous: something at %.0f m" % [band, at])
+			at += 7.5
+	var kinds: Dictionary = {}
+	for s: Dictionary in st:
+		kinds[String(s["kind"])] = true
+	for k: String in ["utility", "basement", "footing", "sewer", "rock"]:
+		assert_true(kinds.has(k), "a %s band" % k)
+	assert_true(kinds.has("metro") or kinds.has("station"), "the metro")
+	for sl: Dictionary in a["slots"]:
+		assert_true(NetrunUnderStub.HOSTS.has(String(sl["kind"])), "slots are host volumes only")
+	assert_eq((NetrunUnderStub.slots_along(cfg, {"length_m": 0.5})["strata"] as Array).size(), 0, "too short: nothing")
+
+
+func test_section_rooms_are_laid_into_host_volumes() -> void:
+	var mid := Vector2(10, 20)
+	var rooms: Dictionary = {}
+	for i in 4:
+		rooms[10 + i] = {"box": _box(mid + Vector2(i - 2, -1), 1), "place": BStreetRun.PLACE_FRONTAGE}
+	var grade: float = float((rooms[10]["box"] as Dictionary)["base"]) - cfg.zr_floor_bu
+	for i in 5:
+		rooms[20 + i] = {"box": _box(mid + Vector2(i - 2, 2), -2), "slot": {"tier": i % 2}}  # build's two tiers, spread in depth
+	var got: Dictionary = BStreetStage.e_layout_under(cfg, rooms, Vector2(0, -1), grade, 11, "k")
+	assert_false(got.is_empty())
+	var out: Dictionary = got["rooms"]
+	var plan: Dictionary = got["plan"]
+	var n: Vector2 = plan["n"]
+	var ax: Vector2 = plan["ax"]
+	for i in 4:
+		assert_eq(str(out[10 + i]), str(rooms[10 + i]), "a frontage room is untouched")
+	var fronts: Array[float] = []
+	var spans: Array[Vector4] = []
+	for i in 5:
+		var rec: Dictionary = out[20 + i]
+		assert_true(rec.has("host"), "section room %d has a host volume" % (20 + i))
+		var lo := INF
+		var hi := -INF
+		var f := -INF
+		for w: Vector3 in BStreetRooms.corners(rec["box"]):
+			lo = minf(lo, ax.dot(Vector2(w.x, w.z)))
+			hi = maxf(hi, ax.dot(Vector2(w.x, w.z)))
+			f = maxf(f, n.dot(Vector2(w.x, w.z)))
+		fronts.append(f)
+		var inside := false
+		for st: Dictionary in plan["strata"]:
+			if String(st["kind"]) == String(rec["host"]) and lo >= float(st["a0"]) - 0.001 and hi <= float(st["a1"]) + 0.001 \
+					and float((rec["box"] as Dictionary)["base"]) >= float(st["y0"]) - 0.001 and float((rec["box"] as Dictionary)["top"]) <= float(st["y1"]) + 0.001:
+				inside = true
+		assert_true(inside, "room %d lies inside a %s volume" % [20 + i, rec["host"]])
+		spans.append(Vector4(lo, hi, float((rec["box"] as Dictionary)["base"]), float((rec["box"] as Dictionary)["top"])))
+	for i in 5:
+		assert_almost_eq(fronts[i], float(plan["front"]), 0.001, "one plane: the frontage's front line")
+		for j in range(i + 1, 5):
+			var p: Vector4 = spans[i]
+			var q: Vector4 = spans[j]
+			assert_false(p.x < q.y - 0.001 and q.x < p.y - 0.001 and p.z < q.w - 0.001 and q.z < p.w - 0.001, "no two rooms overlap")
+	assert_eq(str(BStreetStage.e_layout_under(cfg, rooms, Vector2(0, -1), grade, 11, "k")), str(got), "pure")
+	var none: Dictionary = {10: rooms[10]}
+	assert_true(BStreetStage.e_layout_under(cfg, none, Vector2(0, -1), grade, 11, "k").is_empty(), "no section room: {}")
+
+
+func test_section_frame_keeps_rooms_readable() -> void:
+	var vs := Vector2(1920, 1080)
+	var recs: Array = _run_recs(9, Vector2(10, 20))
+	var c: CityIsoCamera = BStreetStage.e_cam(cfg, Vector2(10, 20), Vector2(0, -1), Vector2(1, 0), vs)
+	var cap: float = BStreetStage.e_h_cap(c, recs, cfg.zr_e_over_room_h_min)
+	var h: float = float((recs[0]["box"] as Dictionary)["top"]) - float((recs[0]["box"] as Dictionary)["base"])
+	assert_almost_eq(h / (cap * vs.y / vs.x), cfg.zr_e_over_room_h_min, 0.0001, "at the cap a room is the minimum share")
+	assert_eq(BStreetStage.e_h_cap(c, [{}], 0.1), INF, "no box: no cap")
+	var base: Vector3 = (recs[4]["box"] as Dictionary)["centre"]
+	var safe := Rect2(16, 100, 1500, 740)
+	var g: CityIsoCamera = BStreetStage.e_grade_at(cfg, c, base, safe)
+	var inner: Rect2 = BStreetStage.fit_inner(cfg, safe)
+	assert_almost_eq(g.project(base).y, inner.position.y + inner.size.y * cfg.zr_e_grade_y_k, 1.0, "the grade at zr_e_grade_y_k")
+	assert_eq(g.pitch_deg, c.pitch_deg, "never tilted")
+	assert_between(cfg.zr_e_close_room_h_min, 0.15, 0.25, "close rooms 15-25 % of the height")
+
+
+func test_no_room_labels_on_the_e_street() -> void:
+	var s: StreetState = _street(3)
+	_walk(s, 1)
+	var o: Dictionary = _opens(s)
+	assert_false(cfg.zr_e_room_tags, "A-195 (1)")
+	for close: bool in [false, true]:
+		var m: Dictionary = NetrunB4Marks.marks_of(cfg, s, o, -1, Rect2(), {"open": o, "close": close, "walks": {}})
+		assert_eq((m.get("tags", []) as Array).size(), 0, "no name tags (close %s)" % str(close))
+
+
+func test_under_mesh_draws_strata_and_outlines() -> void:
+	var plan := {"strata": [{"kind": "basement", "a0": 0.0, "a1": 10.0, "y0": -6.0, "y1": -1.0},
+		{"kind": "rock", "a0": 0.0, "a1": 10.0, "y0": -20.0, "y1": -6.0}], "n": Vector2(0, 1), "ax": Vector2(-1, 0), "grade": 0.0}
+	var voids: Array[Dictionary] = [_box(Vector2(2, 2), -2)]
+	var m: ArrayMesh = CityStreetRooms.under_mesh(cfg, plan, voids, -5.0, 0.0)
+	assert_not_null(m)
+	var v: PackedVector3Array = m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	assert_eq(v.size(), 6 * (2 * 5 + 4 + 1), "two strata and their outlines, a void's outline, the grade line")
+	assert_eq(m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX], CityStreetRooms.under_mesh(cfg, plan, voids, -5.0, 0.0).surface_get_arrays(0)[Mesh.ARRAY_VERTEX], "pure")
+	assert_null(CityStreetRooms.under_mesh(cfg, {}, voids, 0.0, 0.0), "no plan: nothing")

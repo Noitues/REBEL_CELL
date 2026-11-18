@@ -42,6 +42,8 @@ var _sec_boxes: Array[Dictionary] = []
 var _plane: Dictionary = {}
 ## Netrun E11: the ground block the cut lays open (_show_earth).
 var _earth: MeshInstance3D = null
+## Netrun E11b: the underground plan's strata and the voids' outlines (show_under).
+var _under: MeshInstance3D = null
 ## The rooms and links of the last show_street (tests, captures): id -> its room record as shown; the link count.
 var shown: Dictionary = {}
 var link_count: int = 0
@@ -412,7 +414,7 @@ func _process(_d: float) -> void:
 
 func _free_children() -> void:
 	for ch in get_children():
-		if ch == _apron or ch == _shops or ch == _section or ch == _roofs or ch == _park or ch == _earth:  # pass 5: the park dress too (pass 4 lost it on every room rebuild)
+		if ch == _apron or ch == _shops or ch == _section or ch == _roofs or ch == _park or ch == _earth or ch == _under:  # pass 5: the park dress too (pass 4 lost it on every room rebuild)
 			continue
 		remove_child(ch)
 		ch.queue_free()
@@ -604,6 +606,89 @@ func _show_earth() -> void:
 	_show_earth_mesh()
 	if _view != null and _view.water != null:
 		_view.water.visible = _section == null and not _earth_on()  # the sea plane at y 0 would lid the earth
+
+
+## Netrun E11b: the underground plan `plan` (BStreetStage.e_layout_under's: strata in world terms, the frame n / ax / front /
+## grade) drawn on the section: each stratum a flat block in its kind's colour (zr_e_ug_cols) just in front of the ground
+## block's back, a thin bright outline round each, and round every void of `voids` (the reachable section rooms' boxes) and
+## along the grade at the cut. {} removes it.
+func show_under(plan: Dictionary, voids: Array[Dictionary]) -> void:
+	if _under != null and is_instance_valid(_under):
+		_under.queue_free()
+	_under = null
+	if plan.is_empty() or _cfg == null or _plane.is_empty():
+		return
+	var m: ArrayMesh = under_mesh(_cfg, plan, voids, float((_plane.get("earth", Vector4.ZERO) as Vector4).z), float(_plane["off"]))
+	if m == null:
+		return
+	_under = MeshInstance3D.new()
+	_under.name = "SectionUnder"
+	_under.mesh = m
+	_under.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = FLAT_SHADER
+	_under.material_override = mat
+	add_child(_under)
+
+
+## Netrun E11b (pure): the section's strata and outlines as one vertex-coloured mesh: each stratum of `plan` a quad facing
+## the camera at the ground block's back `back` (n . w.xz) nudged toward the camera, its outline and every void's front outline
+## (`voids`: boxes) and the grade line at the cut `off`, zr_e_ug_edge_bu wide. null with nothing to draw.
+static func under_mesh(cfg: CityConfig, plan: Dictionary, voids: Array[Dictionary], back: float, off: float) -> ArrayMesh:
+	var n: Vector2 = plan.get("n", Vector2.ZERO)
+	var ax: Vector2 = plan.get("ax", Vector2.ZERO)
+	if n == Vector2.ZERO:
+		return null
+	var v := PackedVector3Array()
+	var c := PackedColorArray()
+	var edge: Color = Palette.TEXT_MID * cfg.zr_e_cut_edge_gain
+	edge.a = 1.0
+	var ew: float = cfg.zr_e_ug_edge_bu
+	var bp: float = back + 0.04
+	var quad := func(a0: float, a1: float, y0: float, y1: float, np: float, col: Color) -> void:
+		var p00 := ax * a0 + n * np
+		var p10 := ax * a1 + n * np
+		var q := [Vector3(p00.x, y0, p00.y), Vector3(p10.x, y0, p10.y), Vector3(p10.x, y1, p10.y), Vector3(p00.x, y1, p00.y)]
+		var lc: Color = col.srgb_to_linear()  # FLAT_SHADER writes the vertex colour as linear albedo
+		for i: int in [0, 1, 2, 0, 2, 3]:
+			v.append(q[i])
+			c.append(lc)
+	var frame := func(a0: float, a1: float, y0: float, y1: float, np: float) -> void:
+		quad.call(a0, a1, y0, y0 + ew, np, edge)
+		quad.call(a0, a1, y1 - ew, y1, np, edge)
+		quad.call(a0, a0 + ew, y0, y1, np, edge)
+		quad.call(a1 - ew, a1, y0, y1, np, edge)
+	for st: Dictionary in plan.get("strata", []):
+		var col: Color = cfg.zr_e_ug_cols.get(String(st["kind"]), Color(0.15, 0.15, 0.18))
+		quad.call(float(st["a0"]), float(st["a1"]), float(st["y0"]), float(st["y1"]), bp, col)
+		frame.call(float(st["a0"]), float(st["a1"]), float(st["y0"]), float(st["y1"]), bp + 0.02)
+	for box: Dictionary in voids:
+		var a_lo: float = INF
+		var a_hi: float = -INF
+		var f: float = -INF
+		for w: Vector3 in BStreetRooms.corners(box):
+			var a: float = ax.dot(Vector2(w.x, w.z))
+			a_lo = minf(a_lo, a)
+			a_hi = maxf(a_hi, a)
+			f = maxf(f, n.dot(Vector2(w.x, w.z)))
+		frame.call(a_lo - ew, a_hi + ew, float(box["base"]) - ew, float(box["top"]) + ew, f + 0.03)
+	var g: float = float(plan.get("grade", 0.0))
+	var all_a0: float = INF
+	var all_a1: float = -INF
+	for st: Dictionary in plan.get("strata", []):
+		all_a0 = minf(all_a0, float(st["a0"]))
+		all_a1 = maxf(all_a1, float(st["a1"]))
+	if all_a0 < all_a1:
+		quad.call(all_a0, all_a1, g - ew, g + ew * 0.5, off - 0.02, edge)
+	if v.is_empty():
+		return null
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_COLOR] = c
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
 
 
 func _earth_on() -> bool:

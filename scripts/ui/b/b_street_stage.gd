@@ -727,7 +727,12 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 	rp["close"] = close
 	var g: float = float(rp["grade"])
 	var base: Vector3 = CityIsoCamera.lot_to_world(cfg, (rp["mid"] as Vector2) + (rp["look"] as Vector2) * 0.5, g if not is_nan(g) else 0.0)
+	var ukey: String = String(run.get("run_id", ""))
+	var useed: int = ukey.hash()
 	var rooms: Dictionary = e_share_faces(cfg, place.call(rp))
+	var ug: Dictionary = e_layout_under(cfg, rooms, rp["look"], g, useed, ukey)
+	if not ug.is_empty():
+		rooms = ug["rooms"]
 	for i in maxi(cfg.zr_net_fit_passes, 1):
 		var ids: Array = fit_ids.duplicate()
 		if close and centre_id >= 0 and not ids.has(centre_id):
@@ -750,8 +755,16 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 			if close:
 				cam = e_cap_height(cfg, cam, anc)  # E9: the room at most zr_e_close_room_h_max of the view height
 			if not close and cfg.zr_e_over_whole:
-				# E11: the whole run side-on, near level (the section below grade shows through the ground cut)
-				cam = e_level_fit(cfg, cam, _fit_recs(rooms, ids), safe, cfg.zr_e_group_y_k, cfg.zr_e_over_max_k)
+				# E11: the whole run (the section below grade shows through the ground cut); E11b: never so far that a room
+				# drops under zr_e_over_room_h_min: then the current room and its forks, the overview scrolling with the run
+				var top_k: float = minf(cfg.zr_e_over_max_k, e_h_cap(cam, _fit_recs(rooms, ids), cfg.zr_e_over_room_h_min) / cam.ortho)
+				var whole: CityIsoCamera = e_level_fit(cfg, cam, _fit_recs(rooms, ids), safe, cfg.zr_e_group_y_k, top_k)
+				if not e_fits(cfg, whole, _fit_recs(rooms, ids), safe) and not group_ids.is_empty():
+					# the widest readable frame, centred on the current room and its forks (it scrolls with the run)
+					var wide: CityIsoCamera = cam.copy()
+					wide.ortho = cam.ortho * top_k
+					whole = e_level_fit(cfg, wide, _fit_recs(rooms, group_ids), safe, cfg.zr_e_group_y_k, 1.0)
+				cam = e_grade_at(cfg, whole, base, safe)
 			elif cfg.zr_e_fit_group and not group_ids.is_empty():
 				# E8: the current room and its forks in full; close: only those on the anchor's level (E11: the close view
 				# never tilts to chase a deep fork; A-192 one angle: no tilt at all, so every fork is fitted by pulling back,
@@ -761,13 +774,16 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 					if not close or cfg.zr_e_one_angle or plate_level(rec) == plate_level(anc):
 						grp.append(rec)
 				if cfg.zr_e_one_angle:
-					cam = e_level_fit(cfg, cam, grp, safe, cfg.zr_e_close_group_y_k if close else cfg.zr_e_group_y_k,
-						cfg.zr_e_close_group_max_k if close else cfg.zr_e_group_max_k)
+					var hmin: float = cfg.zr_e_close_room_h_min if close else cfg.zr_e_over_room_h_min
+					var mk: float = minf(cfg.zr_e_close_group_max_k if close else cfg.zr_e_group_max_k, e_h_cap(cam, grp, hmin) / cam.ortho)
+					cam = e_level_fit(cfg, cam, grp, safe, cfg.zr_e_close_group_y_k if close else cfg.zr_e_group_y_k, mk)
 				else:
 					cam = e_group_fit(cfg, cam, grp, safe, close)
 		else:
 			cam = e_fit(cfg, rp["cam"], subject, safe, rooms.get(centre_id, {}) if close else {}, close,
 				keep if (not close or cfg.zr_e_close_keep_section) else subject, base)
+		if not ug.is_empty():
+			rp["under"] = ug["plan"]
 		if cam.target.is_equal_approx((rp["cam"] as CityIsoCamera).target) and is_equal_approx(cam.ortho, (rp["cam"] as CityIsoCamera).ortho):
 			break
 		var nx: Dictionary = rp.duplicate()
@@ -775,7 +791,164 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 		nx["section"] = section_of(cfg, cam, rp["mid"], rp["head"], rp["look"], ground, float(rp["grade"]))
 		rp = nx
 		rooms = e_share_faces(cfg, place.call(rp))
+		ug = e_layout_under(cfg, rooms, rp["look"], g, useed, ukey)
+		if not ug.is_empty():
+			rooms = ug["rooms"]
+			rp["under"] = ug["plan"]
 	return {"pose": rp, "rooms": rooms}
+
+
+## Art lane A (netrun E11b): the widest frame (`cam.ortho`, BU at its aim) at which the shortest box of `recs` still stands
+## `frac` of the view height (at the aim's depth); INF with no box. Pure.
+static func e_h_cap(cam: CityIsoCamera, recs: Array, frac: float) -> float:
+	var h: float = INF
+	for rec in recs:
+		var b: Dictionary = (rec as Dictionary).get("box", {}) if rec is Dictionary else {}
+		if not b.is_empty():
+			h = minf(h, float(b["top"]) - float(b["base"]))
+	if h == INF or frac <= 0.0:
+		return INF
+	return h * cam.viewport.x / (cam.viewport.y * frac)
+
+
+## True when every box of `recs` lies inside fit_inner(safe) under `cam`. Pure.
+static func e_fits(cfg: CityConfig, cam: CityIsoCamera, recs: Array, safe: Rect2) -> bool:
+	var b: Dictionary = boxes_px(cam, recs)
+	return bool(b["ok"]) and fit_inner(cfg, safe).grow(0.5).encloses(b["rect"])
+
+
+## Art lane A (netrun E11b): `cam` slid straight up or down (the eye with it, the angle kept) so the world point `base` (the
+## frontage foot at grade) stands zr_e_grade_y_k down fit_inner(safe): the section the lower part of the view. Unchanged for
+## an INF base. Pure.
+static func e_grade_at(cfg: CityConfig, cam: CityIsoCamera, base: Vector3, safe: Rect2) -> CityIsoCamera:
+	var c: CityIsoCamera = cam.copy()
+	if base == Vector3.INF:
+		return c
+	var inner: Rect2 = fit_inner(cfg, safe)
+	for k in 3:
+		var p: Vector2 = c.project(base)
+		if p == Vector2.INF:
+			break
+		c.target.y -= (p.y - (inner.position.y + inner.size.y * cfg.zr_e_grade_y_k)) * c.ortho / c.viewport.x
+	return c
+
+
+## Art lane A (netrun E11b, A-195 (2)): the section rooms of placed `rooms` (id -> record; the frontage storeys untouched)
+## laid into an underground plan's host volumes (NetrunUnderStub.slots_along: build's PG8a Underground stands in its place
+## when it lands), the run street seen along `look` (lot space) at grade `grade` (world y), the plan seeded by `seed` / `key`.
+## The edge runs along the street axis over every room's span, zr_e_cut_side_bu more each side. In node-id order each section
+## room (a slot record: tier 0 a basement / service corridor, tier 1 the metro / station / tunnel band; another host when its
+## tier has none) takes the free stretch nearest its own place along the street, zr_e_ug_gap_bu from a room already there,
+## its top zr_e_ug_inset_bu under the volume's; its front face on the frontage's front line (one plane behind the cut).
+## {rooms (a copy), plan: {strata: the plan's strata in world terms [{kind, a0, a1, y0, y1}], n, ax, front, grade, a_org}};
+## {} with zr_e_ug_on off, no section room or no frontage line. Pure.
+static func e_layout_under(cfg: CityConfig, rooms: Dictionary, look: Vector2, grade: float, seed: int, key: String) -> Dictionary:
+	if not cfg.zr_e_ug_on or is_nan(grade):
+		return {}
+	var lw: Vector3 = CityIsoCamera.lot_to_world(cfg, look) - CityIsoCamera.lot_to_world(cfg, Vector2.ZERO)
+	var n: Vector2 = -Vector2(lw.x, lw.z).normalized()
+	if n == Vector2.ZERO:
+		return {}
+	var ax := Vector2(-n.y, n.x)
+	var ids: Array = rooms.keys()
+	IdSort.sort_ids(ids)
+	var front: float = -INF
+	var a0: float = INF
+	var a1: float = -INF
+	var under: Array = []
+	for id in ids:
+		var rec: Dictionary = rooms[id]
+		var box: Dictionary = rec.get("box", {}) if not rec.is_empty() else {}
+		if box.is_empty():
+			continue
+		for w: Vector3 in BStreetRooms.corners(box):
+			var a: float = ax.dot(Vector2(w.x, w.z))
+			a0 = minf(a0, a)
+			a1 = maxf(a1, a)
+			if plate_level(rec) == "frontage":
+				front = maxf(front, n.dot(Vector2(w.x, w.z)))
+		if plate_level(rec) != "frontage":
+			under.append(id)
+	if under.is_empty() or front == -INF:
+		return {}
+	var mpb: float = maxf(cfg.fr_m_per_bu, 0.001)
+	var org: float = a0 - cfg.zr_e_cut_side_bu
+	var length_bu: float = (a1 - a0) + cfg.zr_e_cut_side_bu * 2.0
+	var plan: Dictionary = NetrunUnderStub.slots_along(cfg, {"length_m": length_bu * mpb, "seed": seed, "key": key})
+	var used: Dictionary = {}  # host index -> [[a0, a1] BU along, from org]
+	var out: Dictionary = rooms.duplicate()
+	var hosts: Array = plan["slots"]
+	for id in under:
+		var rec: Dictionary = (rooms[id] as Dictionary).duplicate()
+		var box: Dictionary = (rec["box"] as Dictionary).duplicate()
+		var h: Vector3 = box["half"]
+		var s: Vector2 = box["s"]
+		var t: Vector2 = box["t"]
+		var wide: float = 2.0 * (absf(s.dot(ax)) * h.x + absf(t.dot(ax)) * h.z)
+		var dn: float = absf(s.dot(n)) * h.x + absf(t.dot(n)) * h.z
+		var hh: float = h.y * 2.0
+		var ctr: Vector3 = box["centre"]
+		var want: float = ax.dot(Vector2(ctr.x, ctr.z)) - org
+		var tier: int = int((rec.get("slot", {}) as Dictionary).get("tier", 0))
+		var best: Array = []  # [cost, host index, pos]
+		for pass_i in 2:
+			for hi in hosts.size():
+				var hb: Dictionary = (hosts[hi] as Dictionary)["box"]
+				var kind: String = String((hosts[hi] as Dictionary)["kind"])
+				var deep: bool = kind == "metro" or kind == "station" or kind == "tunnel"
+				if pass_i == 0 and deep != (tier >= 1):
+					continue
+				if (float(hb["d1"]) - float(hb["d0"])) / mpb < hh + cfg.zr_e_ug_inset_bu:
+					continue
+				for iv in _free_runs(float(hb["a0"]) / mpb, float(hb["a1"]) / mpb, used.get(hi, []), cfg.zr_e_ug_gap_bu):
+					if iv.y - iv.x < wide:
+						continue
+					var pos: float = clampf(want, iv.x + wide * 0.5, iv.y - wide * 0.5)
+					var cost: float = absf(pos - want)
+					if best.is_empty() or cost < float(best[0]) - 0.0001:
+						best = [cost, hi, pos]
+			if not best.is_empty():
+				break
+		if best.is_empty():
+			continue  # no room left in the plan: it stays where build put it
+		var hb2: Dictionary = (hosts[int(best[1])] as Dictionary)["box"]
+		var runs: Array = used.get(int(best[1]), [])
+		runs.append([float(best[2]) - wide * 0.5, float(best[2]) + wide * 0.5])
+		used[int(best[1])] = runs
+		var top: float = grade - float(hb2["d0"]) / mpb - cfg.zr_e_ug_inset_bu
+		var cxz: Vector2 = ax * (org + float(best[2])) + n * (front - dn)
+		var nc := Vector3(cxz.x, top - h.y, cxz.y)
+		var dlt: Vector3 = nc - ctr
+		box["centre"] = nc
+		box["base"] = nc.y - h.y
+		box["top"] = nc.y + h.y
+		if box.has("door"):
+			box["door"] = (box["door"] as Vector2) + Vector2(dlt.x, dlt.z)
+		rec["box"] = box
+		rec["host"] = String((hosts[int(best[1])] as Dictionary)["kind"])
+		out[id] = rec
+	var strata: Array[Dictionary] = []
+	for st: Dictionary in plan["strata"]:
+		var b: Dictionary = st["box"]
+		strata.append({"kind": st["kind"], "a0": org + float(b["a0"]) / mpb, "a1": org + float(b["a1"]) / mpb,
+			"y0": grade - float(b["d1"]) / mpb, "y1": grade - float(b["d0"]) / mpb})
+	return {"rooms": out, "plan": {"strata": strata, "n": n, "ax": ax, "front": front, "grade": grade, "a_org": org}}
+
+
+## The free stretches of [h0, h1] round the taken runs `taken` ([[a0, a1]]), each kept `gap` clear. Sorted. Pure.
+static func _free_runs(h0: float, h1: float, taken: Array, gap: float) -> Array[Vector2]:
+	var ts: Array = taken.duplicate()
+	ts.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) < float(q[0]))
+	var out: Array[Vector2] = []
+	var a: float = h0
+	for r: Array in ts:
+		var e0: float = float(r[0]) - gap
+		if e0 > a:
+			out.append(Vector2(a, minf(e0, h1)))
+		a = maxf(a, float(r[1]) + gap)
+	if a < h1:
+		out.append(Vector2(a, h1))
+	return out
 
 
 ## Art lane A (netrun E10): the rooms the section cut lays open: every room still reachable (reach: the options and what

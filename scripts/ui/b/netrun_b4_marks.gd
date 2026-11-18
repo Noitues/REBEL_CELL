@@ -497,7 +497,7 @@ static func place_pins(cfg: CityConfig, rooms: Array, nums: Dictionary, close: b
 		return int(a["id"]) < int(b["id"]))
 	var placed: Array[Rect2] = []
 	var out: Dictionary = {}
-	var tags_on: bool = close or not cfg.zr_e_tags_close_only
+	var tags_on: bool = (close or not cfg.zr_e_tags_close_only) and cfg.zr_e_room_tags  # A-195 (1): none by default
 	for rm: Dictionary in order:
 		var r: Rect2 = rm["rect"]
 		var st: StringName = rm["state"]
@@ -542,7 +542,7 @@ static func place_pins(cfg: CityConfig, rooms: Array, nums: Dictionary, close: b
 				var tags: Array = reserved.get("tags", [])
 				tags.append({"id": int(rm["id"]), "state": st, "word": word, "rect": tr_})
 				reserved["tags"] = tags
-		if bool(rm.get("vault", false)):
+		if bool(rm.get("vault", false)) and cfg.zr_e_room_tags:
 			var lr: Rect2 = vault_label_slot(cfg, c, f, placed, Rect2(), vault_chip_size(cfg))
 			placed.append(lr)
 			reserved["vault_label"] = lr
