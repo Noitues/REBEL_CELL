@@ -49,6 +49,7 @@ func make_move_button(text: String, move: String, why: String = "") -> Control:
 	b.name = "Move_" + move.replace(":", "_").replace("@", "_")
 	b.set_meta("move", move)
 	b.disabled = why != ""
+	GlassPanel.style_chip(b)  # CO1: a move button is a glass chip, never the stock Godot button
 	b.pressed.connect(func() -> void: intent.emit(move))
 	box.add_child(b)
 	if why != "":

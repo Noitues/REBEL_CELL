@@ -74,10 +74,7 @@ func _card(o: BOperativeState, slot: int) -> Control:
 		card.rotation = deg_to_rad(look.picked_tilt_deg)
 		card.z_index = 1
 	var w: float = look.card_size.x
-	var sb: StyleBoxFlat = BHqLook.box(look.body, look.picked_edge if on else look.edge, look.edge_px + (0.0 if not on else 1.0), look.card_radius)
-	if on:
-		sb.shadow_color = Color(look.picked_edge, 0.55)
-		sb.shadow_size = look.picked_glow_px
+	var sb := GlassPanel.new(look.body, look.picked_edge if on else look.edge, on, false)  # CO1: the one glass, bevelled when picked
 	var panel := Panel.new()
 	panel.add_theme_stylebox_override("panel", sb)
 	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -178,11 +175,11 @@ func _card(o: BOperativeState, slot: int) -> Control:
 
 func _chip(t: String, fill: Color, edge: Color, ink: Color, px: int, filled: bool) -> Control:
 	var p := PanelContainer.new()
-	var sb: StyleBoxFlat = BHqLook.box(fill, edge if not filled else fill, look.chip_outline_px if not filled else 0.0, look.chip_corner)
-	sb.content_margin_left = 7.0
-	sb.content_margin_right = 7.0
-	sb.content_margin_top = 1.0
-	sb.content_margin_bottom = 1.0
+	var sb := GlassPanel.new(fill, edge if not filled else fill, false, false)
+	sb.set_content_margin(SIDE_LEFT, 7.0)
+	sb.set_content_margin(SIDE_RIGHT, 7.0)
+	sb.set_content_margin(SIDE_TOP, 1.0)
+	sb.set_content_margin(SIDE_BOTTOM, 1.0)
 	p.add_theme_stylebox_override("panel", sb)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(BHqLook.text(t, Palette.display(), px, ink))
@@ -225,7 +222,8 @@ func _sticker(card_key: String, px: float, col: Color) -> Control:
 	return s
 
 
-## PICK (idle: dim yellow, hovered: bright lime) or DROP (grey outline); a move button as `make_move_button` builds it.
+## PICK or DROP: a glass chip (the secondary button; PICK in the lime of a go, DROP in the grey outline of a take-back); a move
+## button as `make_move_button` builds it.
 func _pick_button(text: String, move: String, drop: bool) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -233,28 +231,12 @@ func _pick_button(text: String, move: String, drop: bool) -> Button:
 	b.set_meta("move", move)
 	b.custom_minimum_size = look.button_size
 	b.size = look.button_size
+	if drop:
+		GlassPanel.style_chip(b, look.drop_edge, Palette.TEXT_HI)
+	else:
+		GlassPanel.style_chip(b, look.edge, look.pick_idle_ink)
 	b.add_theme_font_override("font", Palette.display())
 	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.TITLE))
-	var corner: int = look.chip_corner + 2
-	if drop:
-		var d: StyleBoxFlat = BHqLook.box(look.drop_fill, look.drop_edge, look.chip_outline_px, corner)
-		b.add_theme_stylebox_override("normal", d)
-		b.add_theme_stylebox_override("hover", BHqLook.box(look.drop_fill.lightened(0.15), look.edge, look.chip_outline_px, corner))
-		b.add_theme_stylebox_override("pressed", d)
-		for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-			b.add_theme_color_override(key, Palette.TEXT_HI)
-	else:
-		var idle: StyleBoxFlat = BHqLook.box(look.pick_idle_fill, look.pick_idle_fill, 0.0, corner)
-		var hot: StyleBoxFlat = BHqLook.box(look.pick_hot_fill, look.edge, look.chip_outline_px, corner)
-		hot.shadow_color = Color(look.pick_hot_fill, 0.5)
-		hot.shadow_size = 8
-		b.add_theme_stylebox_override("normal", idle)
-		b.add_theme_stylebox_override("hover", hot)
-		b.add_theme_stylebox_override("pressed", hot)
-		b.add_theme_color_override("font_color", look.pick_idle_ink)
-		b.add_theme_color_override("font_focus_color", look.pick_idle_ink)
-		b.add_theme_color_override("font_hover_color", look.pick_hot_ink)
-		b.add_theme_color_override("font_pressed_color", look.pick_hot_ink)
 	b.pressed.connect(func() -> void: intent.emit(move))
 	return b
 
@@ -282,11 +264,11 @@ func _crew_tab(n: int, card_w: float) -> Control:
 func _tray(c: BCampaignState) -> Control:
 	var p := PanelContainer.new()
 	p.name = "Tray"
-	var sb: StyleBoxFlat = BHqLook.box(look.tray_fill, look.tray_edge, 2.0, look.chip_corner + 2)
-	sb.content_margin_left = 18.0
-	sb.content_margin_right = 14.0
-	sb.content_margin_top = 8.0
-	sb.content_margin_bottom = 8.0
+	var sb := GlassPanel.new(look.tray_fill, look.tray_edge, false, false)
+	sb.set_content_margin(SIDE_LEFT, 18.0)
+	sb.set_content_margin(SIDE_RIGHT, 14.0)
+	sb.set_content_margin(SIDE_TOP, 8.0)
+	sb.set_content_margin(SIDE_BOTTOM, 8.0)
 	p.add_theme_stylebox_override("panel", sb)
 	p.custom_minimum_size.y = TRAY_MIN_H
 	var h := HBoxContainer.new()
@@ -354,27 +336,13 @@ func _slot(c: BCampaignState, i: int) -> Control:
 	return s
 
 
-## START: locked (glass) until two are picked, then lime.
+
+## START: the primary verb, a die-cut vinyl sticker (disabled, greyed, until two are picked).
 func _start_button(armed: bool) -> Button:
-	var b := Button.new()
-	b.text = tr("START")
+	var b: VinylButton = VinylButton.new(tr("START"), VinylSticker.Fill.YELLOW, UiTheme.TITLE)
 	b.name = "Move_start"
 	b.set_meta("move", "start")
 	b.disabled = not armed
-	b.custom_minimum_size = look.start_size
-	b.add_theme_font_override("font", Palette.display())
-	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.TITLE) + 4)
-	var corner: int = look.chip_corner + 2
-	var lock: StyleBoxFlat = BHqLook.box(look.start_locked_fill, look.drop_edge, look.chip_outline_px, corner)
-	var hot: StyleBoxFlat = BHqLook.box(look.pick_hot_fill, look.pick_hot_fill, 0.0, corner)
-	b.add_theme_stylebox_override("normal", hot if armed else lock)
-	b.add_theme_stylebox_override("disabled", lock)
-	b.add_theme_stylebox_override("hover", BHqLook.box(look.pick_hot_fill.lightened(0.15), look.edge, look.chip_outline_px, corner))
-	b.add_theme_stylebox_override("pressed", hot)
-	b.add_theme_color_override("font_color", look.pick_hot_ink)
-	b.add_theme_color_override("font_hover_color", look.pick_hot_ink)
-	b.add_theme_color_override("font_pressed_color", look.pick_hot_ink)
-	b.add_theme_color_override("font_disabled_color", look.start_locked_ink)
 	b.pressed.connect(func() -> void: intent.emit("start"))
 	return b
 
