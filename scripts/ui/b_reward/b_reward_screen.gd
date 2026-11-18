@@ -841,9 +841,7 @@ func _over_chips(over: int, at: Vector2) -> Control:
 	row.draw.connect(func() -> void:
 		var x: float = 0.0
 		for i in n:
-			var r := Rect2(Vector2(x, 0), OVER_CHIP)
-			row.draw_rect(r, BRewardLook.AMBER)
-			row.draw_rect(r.grow(-OVER_CHIP.y * 0.25), Color(Palette.INK, 0.45), false, 1.5)
+			SegmentToken.paint(row, Rect2(Vector2(x, 0), OVER_CHIP), i)  # r3 art: a crisp die-cut amber token
 			x += OVER_CHIP.x + UiTheme.SP_XS
 		if more != "":
 			row.draw_string(font, Vector2(x, OVER_CHIP.y), more, HORIZONTAL_ALIGNMENT_LEFT, -1, int(OVER_CHIP.y), Palette.INK))
@@ -981,7 +979,8 @@ func _page_head(pg: Control, title: String, sub: String, k: StringName, note: St
 	slot.name = "StampSlot"
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# A2 art: the hand stamp is taller than the oval; its foot stays above the note line (HEAD_Y + 44)
-	slot.position = Vector2(BNotebookLook.RIGHT_X + BNotebookLook.RIGHT_W - st.size.x, BNotebookLook.HEAD_Y + STAMP_FOOT - st.size.y)
+	slot.position = Vector2(BNotebookLook.RIGHT_X + BNotebookLook.RIGHT_W - st.size.x + NotebookLook.shared().stamp_overhang,
+		BNotebookLook.HEAD_Y + STAMP_FOOT - st.size.y)
 	slot.size = st.size
 	slot.set_meta("word", _stamp_word(k))
 	slot.add_child(st)

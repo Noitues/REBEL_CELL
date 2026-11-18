@@ -78,7 +78,9 @@ func _page(nm: String, r: Rect2, gutter_side: float, margin_x: float) -> Control
 	m.shader = PAGE_SHADER
 	var L := look
 	for kv in [[&"page_size", r.size], [&"page_origin", r.position], [&"paper", L.paper], [&"grain", load(L.grain_path)],
-			[&"grain_px", L.grain_px], [&"grain_k", L.grain_k], [&"rule_color", L.rule_color], [&"rule_first", L.rule_first],
+			[&"grain_px", L.grain_px], [&"grain_k", L.grain_k], [&"grain2_px", L.grain2_px], [&"grain2_k", L.grain2_k],
+			[&"curl_px", L.curl_px], [&"curl_flap_shade", L.curl_flap_shade], [&"curl_under_shade", L.curl_under_shade],
+			[&"curl_shadow_px", L.curl_shadow_px], [&"curl_shadow_k", L.curl_shadow_k], [&"rule_color", L.rule_color], [&"rule_first", L.rule_first],
 			[&"rule_pitch", L.rule_pitch], [&"rule_px", L.rule_px], [&"margin_color", L.margin_color], [&"margin_x", margin_x],
 			[&"margin_gap", L.margin_gap], [&"margin_px", L.margin_px], [&"gutter_side", gutter_side],
 			[&"gutter_shade", L.gutter_shade], [&"gutter_reach", L.gutter_reach], [&"gutter_far", L.gutter_far],
