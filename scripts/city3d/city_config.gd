@@ -3005,7 +3005,7 @@ func tier_for(city_quality: int) -> int:
 ## Netrun E12 (section stage, coordinator 2026-11-18): the street view drawn on a purpose-built stage (NetrunSectionStage, its
 ## own SubViewport and world) instead of the live city cut into a section; the live city stays as it is for every other
 ## view. Off: the E11 path on the live city. Sizes in stage metres (m).
-@export var zr_e_stage_on: bool = true
+@export var zr_e_stage_on: bool = false
 ## The grid: a column per run level zr_e_stage_col_m apart; a room zr_e_stage_room_m (w, h, d); storey rows above grade from
 ## zr_e_stage_ground_m over grade zr_e_stage_up_pitch_m apart (zr_e_grid_up_rows of them); band rows under grade with their
 ## tops zr_e_stage_under_tops_m under grade; zr_e_stage_side_m of frontage and section past the first and last column.
@@ -3018,6 +3018,15 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_up_pitch_m: float = 3.5
 @export var zr_e_stage_under_tops_m: PackedFloat32Array = PackedFloat32Array([1.8, 6.9])
 @export var zr_e_stage_side_m: float = 1.2
+## E12 round 7 (coordinator ruling, alt_E7): which side of grade a room is drawn on, by its kind (view only; the rules'
+## rooms and route are untouched): its kit kind's zone ("up" in a building, "under" below grade), else its place's, else
+## its record's. Ties in a full zone go by node id (NetrunSectionLayout.lay).
+@export var zr_e_stage_zone_on: bool = true
+@export var zr_e_stage_zone_kinds: Dictionary = {"router": "under", "terminal": "under", "server_rack": "up", "mainframe": "up",
+	"bio_lab": "up"}
+@export var zr_e_stage_zone_places: Dictionary = {"parking deck": "under", "loading dock": "under", "maintenance shaft": "under",
+	"sublevel archive": "under", "lobby": "up", "3rd floor offices": "up", "atrium": "up", "skybridge": "up", "server floor": "up",
+	"courier hall": "up", "cafeteria": "up", "security desk": "up", "street level": "up", "roof relay": "up"}
 ## E12 round 5 (alt_E7's hand-placed rooms, NetrunSectionLayout.shape): a room's width zr_e_stage_room_w_k (min, max) of
 ## zr_e_stage_room_m.x (within its column, zr_e_stage_room_gap_m short of the column line; against a stair shaft at the
 ## column's room width), its height by kind (share of its row), the share of rooms that take the free row over theirs and the
@@ -3044,10 +3053,13 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_over_pull: float = 1.0
 ## E12 round 6: the overview fits the whole run (L1 .. Ln) into the frame less this share on the right (the docked card).
 @export var zr_e_stage_over_reserve_k: float = 0.22
+## E12 round 7: the overview frames this many columns (in the frame less the reserve), centred on the current room and its
+## forks (0: the whole run).
+@export var zr_e_stage_over_cols: float = 4.8
 ## E12 round 6, the illustrated finish (NetrunSectionStage's ink pass): on / off; the ink (x px wide, y / z the value-step
 ## edge's low / high, w its alpha), its colour, the depth step (relative) that inks; grime (x amount, y grain, z scale px).
 @export var zr_e_stage_ink_on: bool = true
-@export var zr_e_stage_ink: Vector4 = Vector4(1.15, 0.035, 0.11, 0.95)
+@export var zr_e_stage_ink: Vector4 = Vector4(1.6, 0.035, 0.11, 1.0)
 @export var zr_e_stage_ink_col: Color = Color(0.04, 0.03, 0.07)
 @export var zr_e_stage_ink_depth: float = 0.012
 @export var zr_e_stage_grime: Vector3 = Vector3(0.1, 0.035, 60.0)
@@ -3066,7 +3078,7 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_bld_h_m: Vector2 = Vector2(7.6, 9.8)
 @export var zr_e_stage_facade_cols: PackedColorArray = PackedColorArray([Color(0.3, 0.2, 0.34), Color(0.22, 0.2, 0.3),
 	Color(0.36, 0.24, 0.36), Color(0.2, 0.18, 0.26), Color(0.28, 0.23, 0.3)])
-@export var zr_e_stage_front_grade: Vector2 = Vector2(0.6, 0.8)
+@export var zr_e_stage_front_grade: Vector2 = Vector2(0.74, 0.85)
 @export var zr_e_stage_win_m: Vector4 = Vector4(0.75, 0.95, 1.4, 3.5)
 @export var zr_e_stage_win_lit: float = 0.24
 @export var zr_e_stage_win_lit_col: Color = Color(0.95, 0.68, 0.4)
@@ -3080,8 +3092,10 @@ func tier_for(city_quality: int) -> int:
 ## E12 round 5: the sky's glow over the skyline (its colour, gain, height m) and the rain in front of the frontage (streaks,
 ## their length m (min, max), colour and gain).
 @export var zr_e_stage_sky_glow_col: Color = Color(0.42, 0.16, 0.5)
-@export var zr_e_stage_sky_glow_gain: float = 0.7
+@export var zr_e_stage_sky_glow_gain: float = 0.32
 @export var zr_e_stage_sky_glow_h_m: float = 30.0
+## E12 round 7: the skyline's lit window share (its own, not the frontage's).
+@export var zr_e_stage_sky_win_lit: float = 0.42
 @export var zr_e_stage_rain_n: int = 420
 @export var zr_e_stage_rain_len_m: Vector2 = Vector2(0.5, 1.4)
 @export var zr_e_stage_rain_col: Color = Color(0.45, 0.6, 0.85)
@@ -3147,7 +3161,11 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_halo_m: float = 0.7
 @export var zr_e_stage_halo_gain: float = 0.5
 ## E12 hierarchy: only YOU and the forks at full light (and their halos); every other room on the stage at zr_e_stage_dim_k.
-@export var zr_e_stage_dim_k: float = 0.42
+@export var zr_e_stage_dim_k: float = 0.35
+## E12 round 7: the current room a step under the forks (they hold the brightest light), and the forks' warm glow (their
+## colour toward zr_e_stage_side_warm).
+@export var zr_e_stage_you_k: float = 0.8
+@export var zr_e_stage_fork_warm_k: float = 0.3
 ## E12 round 5: every other cut room still a lit interior: its light at least zr_e_stage_side_floor_k of a lit room's, its
 ## colour zr_e_stage_side_tint_k toward warm or cool (seeded by node id).
 @export var zr_e_stage_side_floor_k: float = 0.22

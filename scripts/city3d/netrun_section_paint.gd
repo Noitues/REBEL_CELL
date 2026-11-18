@@ -30,6 +30,13 @@ const SPLIT_SHARE := 0.6
 const BUILT_SHARE := 0.45
 ## A room owns a cell it covers this share of (across, and up of the smaller height).
 const OWN_K := 0.4
+## E12 round 7, a stair core in its building: the core's width (share of the shaft gap), the slot onto the flights, the
+## core's reach past the flights (m), its landing slabs (m thick, their tone).
+const CORE_K := 1.35
+const CORE_SLOT_K := 0.62
+const CORE_PAD_M := 0.25
+const CORE_SLAB_M := 0.18
+const CORE_SLAB_K := 1.4
 ## The share of cavities with ceiling clutter (pipes, a tray, a duct).
 const CLUTTER_SHARE := 0.5
 ## E12 round 6 composition: a pocket's width (m; min, max), its least width and the least gap of ground round it (m), the
@@ -43,6 +50,8 @@ const POCKET_H_K := 0.6
 const PILE_SHARE := 0.5
 const SEWER_MIN_COLS := 1.6
 const SEWER_COLS := Vector2(2.4, 4.0)
+## The rib joints on each of the sewer main's end caps.
+const PORTAL_RIBS := 7
 ## The seeded fillers of a cell no stratum dresses: band -1 (shallow), band -2 (deep).
 const POOL_UP: Array[String] = ["basement", "plant", "basement", "pump_room"]
 const POOL_DEEP: Array[String] = ["sump", "mains", "valves", "pump_room", "mains", "sump"]
@@ -77,14 +86,14 @@ static func paint(p_cfg: CityConfig, _lay: Dictionary, p_face_z: float, voids: A
 	p._conduit(x_lo, x_hi)
 	p._metro2(x_lo, x_hi)
 	for st: Dictionary in stairs:
-		p._stair(float(st["x"]), float(st["y0"]), float(st["y1"]))
+		p._stair(float(st["x"]), float(st["y0"]), float(st["y1"]), p.col("conc"))
 	p._void_edges()
 	p._grade_line(x_lo, x_hi)
 	return p.mesh()
 
 
 ## The stair shafts `stairs` ([{x, y0, y1}]) alone on a face at `p_face_z` (the frontage's); null with none.
-static func paint_stairs(p_cfg: CityConfig, p_face_z: float, stairs: Array) -> ArrayMesh:
+static func paint_stairs(p_cfg: CityConfig, p_face_z: float, stairs: Array, wall: Color = Color(0, 0, 0, 0)) -> ArrayMesh:
 	var p := NetrunSectionPaint.new()
 	p.cfg = p_cfg
 	p.face_z = p_face_z
@@ -92,7 +101,7 @@ static func paint_stairs(p_cfg: CityConfig, p_face_z: float, stairs: Array) -> A
 	e.a = 1.0
 	p._edge = e
 	for st: Dictionary in stairs:
-		p._stair(float(st["x"]), float(st["y0"]), float(st["y1"]))
+		p._stair(float(st["x"]), float(st["y0"]), float(st["y1"]), wall)
 	return p.mesh()
 
 
@@ -566,11 +575,8 @@ func _sewer_main(x0: float, x1: float, y0: float, y1: float) -> void:
 	var r: float = (y1 - y0) * 0.42
 	var lt: float = r * 0.22
 	rect(x0 + r, x1 - r, cy - r - lt, cy + r + lt, col("brick"), L.WALL)
-	for ex: float in [x0 + r, x1 - r]:
-		circle(ex, cy, r + lt, col("brick"), L.WALL, 36)
-	rect(x0 + r, x1 - r, cy - r, cy + r, col("bore"), L.CAV)
-	for ex2: float in [x0 + r, x1 - r]:
-		circle(ex2, cy, r, col("bore"), L.CAV, 36)
+	poly(_stadium(x0 + r, x1 - r, cy, r + lt), col("brick"), L.WALL)
+	poly(_stadium(x0 + r, x1 - r, cy, r), col("bore"), L.CAV)
 	var xx: float = x0 + r
 	while xx < x1 - r:
 		for yy: float in [cy - r - lt, cy + r]:
@@ -581,8 +587,28 @@ func _sewer_main(x0: float, x1: float, y0: float, y1: float) -> void:
 	line(Vector2(x0 + r * 0.4, wl), Vector2(x1 - r * 0.4, wl), 0.05, col("water_l"), L.DETAIL)
 	rect(x0 + r, x1 - r, wl + 0.05, wl + 0.2, col("conc"), L.DETAIL)  # the ledge
 	line(Vector2(x0 + r, cy + r * 0.7), Vector2(x1 - r, cy + r * 0.7), 0.06, adj(col("lamp"), 0.7), L.DETAIL)
-	for ex3: float in [x0 + r, x1 - r]:
-		ring(ex3, cy, r, r + 0.05, col("ring_in"), L.TOP, 36)
+	var outline: PackedVector2Array = _stadium(x0 + r, x1 - r, cy, r)
+	outline.append(outline[0])
+	polyline(outline, 0.05, col("ring_in"), L.TOP)
+	# the portals: where the main turns away at each end, its lining's joints as rings on the caps
+	for side: float in [-1.0, 1.0]:
+		var ex3: float = x0 + r if side < 0.0 else x1 - r
+		for k in PORTAL_RIBS:
+			var t: float = PI * 0.5 + PI * (float(k) + 0.5) / float(PORTAL_RIBS)
+			var dx: float = cos(t) * -side
+			line(Vector2(ex3 + dx * r, cy + sin(t) * r), Vector2(ex3 + dx * (r + lt), cy + sin(t) * (r + lt)), 0.06, col("rib"), L.DETAIL)
+
+
+## A stadium (a band x0..x1 at cy, half-height r, round ends) as a convex outline, counter-clockwise.
+func _stadium(x0: float, x1: float, cy: float, r: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for k in CIRCLE_N + 1:
+		var t: float = -PI * 0.5 + PI * float(k) / float(CIRCLE_N)
+		pts.append(Vector2(x1 + cos(t) * r, cy + sin(t) * r))
+	for k in CIRCLE_N + 1:
+		var t2: float = PI * 0.5 + PI * float(k) / float(CIRCLE_N)
+		pts.append(Vector2(x0 + cos(t2) * r, cy + sin(t2) * r))
+	return pts
 
 
 ## True when room face `r` takes a good part of cell `cell` (a hall or a two-storey room owns each cell it fills).
@@ -1176,12 +1202,25 @@ func _figure(x: float, y: float, hgt: float, c: Color, layer: int = L.DETAIL) ->
 
 
 ## A stair shaft at x between levels y0 and y1 (the links run along floors and stairs): a dark shaft with flights.
-func _stair(x: float, y0: float, y1: float) -> void:
+func _stair(x: float, y0: float, y1: float, wall: Color = Color(0, 0, 0, 0)) -> void:
 	var lo: float = minf(y0, y1)
 	var hi: float = maxf(y0, y1)
 	var w: float = cfg.zr_e_stage_col_m - cfg.zr_e_stage_room_m.x - 0.2
-	rect(x - w * 0.5 - EDGE_W, x + w * 0.5 + EDGE_W, lo - EDGE_W, hi + EDGE_W, _edge, L.DETAIL)
-	rect(x - w * 0.5, x + w * 0.5, lo, hi, col("stair"), L.TOP)
+	if wall.a > 0.0:
+		# E12 round 7: the building's stair core (not scaffolding): its wall in the building's tone round the shaft, the
+		# flights seen through a slot, a landing slab at every storey
+		var cw2: float = w * CORE_K
+		rect(x - cw2 * 0.5, x + cw2 * 0.5, lo - CORE_PAD_M, hi + CORE_PAD_M, wall, L.DETAIL)
+		var sw: float = w * CORE_SLOT_K
+		rect(x - sw * 0.5, x + sw * 0.5, lo, hi, col("stair"), L.TOP)
+		var ly: float = lo
+		while ly < hi:
+			rect(x - cw2 * 0.5, x + cw2 * 0.5, ly - CORE_SLAB_M, ly, adj(wall, CORE_SLAB_K), L.EDGE)
+			ly += cfg.zr_e_stage_up_pitch_m
+		w = sw
+	else:
+		rect(x - w * 0.5 - EDGE_W, x + w * 0.5 + EDGE_W, lo - EDGE_W, hi + EDGE_W, _edge, L.DETAIL)
+		rect(x - w * 0.5, x + w * 0.5, lo, hi, col("stair"), L.TOP)
 	var fl: float = 0.9
 	var y: float = lo
 	var left := true

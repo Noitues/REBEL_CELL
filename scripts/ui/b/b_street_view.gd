@@ -960,8 +960,14 @@ func _sync_rooms3d() -> void:
 			var rg2: int = BStreetStage.ring(s, int(e["id"]), reach)
 			# E12 hierarchy: YOU and the forks at full light, every other room a step down
 			var lead: bool = rg2 == BStreetStage.Ring.YOU or rg2 == BStreetStage.Ring.NEXT
-			e["energy"] = float(e["energy"]) * cfg.zr_e_stage_room_gain * (1.0 if lead else cfg.zr_e_stage_dim_k)
+			# E12 round 7: the live forks hold the brightest, warm light; YOU a step under; the rest further down
+			var fork: bool = rg2 == BStreetStage.Ring.NEXT
+			var lk2: float = 1.0 if fork else (cfg.zr_e_stage_you_k if lead else cfg.zr_e_stage_dim_k)
+			e["energy"] = float(e["energy"]) * cfg.zr_e_stage_room_gain * lk2
 			var kc0: Color = CityStreetRooms.kit_color(String(e["kind"]), bool(e["elite"]))
+			if fork:
+				e["col"] = (e["col"] as Color).lerp(cfg.zr_e_stage_side_warm, cfg.zr_e_stage_fork_warm_k)
+				kc0 = kc0.lerp(cfg.zr_e_stage_side_warm, cfg.zr_e_stage_fork_warm_k)
 			if not lead:
 				# E12 round 5: a side or walked room still a lit interior, warm or cool by its id
 				var lit_e: float = cfg.zr_e_in_energy * cfg.zr_e_stage_room_gain * cfg.zr_e_stage_side_floor_k
@@ -982,7 +988,7 @@ func _sync_rooms3d() -> void:
 			var face := Rect2(c3.x - h3.x, float(bx["base"]), h3.x * 2.0, float(bx["top"]) - float(bx["base"]))
 			if lead and ring_c.a > 0.0:
 				halos.append({"rect": face, "z": c3.z + h3.z, "col": Color(ring_c, 1.0)})
-			dress.append({"box": bx, "col": kc, "k": 1.0 if lead else maxf(cfg.zr_e_stage_dim_k, cfg.zr_e_stage_side_floor_k), "id": int(e["id"]), "kind": String(e["kind"])})
+			dress.append({"box": bx, "col": kc, "k": lk2 if lead else maxf(cfg.zr_e_stage_dim_k, cfg.zr_e_stage_side_floor_k), "id": int(e["id"]), "kind": String(e["kind"])})
 		stage.rooms.show_street(list, [])
 		stage.set_halos(halos)
 		stage.set_dress(dress)

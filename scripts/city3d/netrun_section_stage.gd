@@ -204,6 +204,20 @@ func frame(p_close: bool, focus_ids: Array = [], vis: Rect2 = Rect2()) -> void:
 	var x1: float = float(layout.get("x1", 10.0))
 	var target := Vector3((x0 + x1) * 0.5, 0.0, 0.0)
 	var dist: float = (x1 - x0) * 0.5 / maxf(th * kw, 0.001) * cfg.zr_e_stage_over_pull
+	if not p_close and cfg.zr_e_stage_over_cols > 0.0 and not focus_ids.is_empty():
+		# E12 round 7: st14's scale (the minimap shows the whole run): the current room and its forks in the middle
+		var ob: Dictionary = layout.get("boxes", {})
+		var sx: float = 0.0
+		var nf: int = 0
+		for id in focus_ids:
+			if ob.has(id):
+				sx += ((ob[id] as Dictionary)["centre"] as Vector3).x
+				nf += 1
+		var half_w: float = cfg.zr_e_stage_over_cols * cfg.zr_e_stage_col_m * 0.5
+		if nf > 0:
+			var cx: float = sx / float(nf)
+			target.x = clampf(cx, minf(x0 + half_w, (x0 + x1) * 0.5), maxf(x1 - half_w, (x0 + x1) * 0.5))
+		dist = half_w / maxf(th * kw, 0.001)
 	var want_y: float = fr.position.y + fr.size.y * cfg.zr_e_stage_grade_y_k
 	var aim := Vector3(target.x, 0.0, 0.0)
 	var pts: Array[Vector3] = []  # close: the group's corners (their picture's middle is the aim)
@@ -448,7 +462,8 @@ func _build_frontage(lay: Dictionary, holes: Array[Rect2], seed: int, stairs: Ar
 	gm.set_shader_parameter(&"gain", cfg.zr_e_stage_sign_glow)
 	gm.set_shader_parameter(&"radial", true)
 	_add("FrontageGlow", glow, gm)
-	var sm: ArrayMesh = NetrunSectionPaint.paint_stairs(cfg, Z_EDGE * 2.0, stairs)
+	var sm: ArrayMesh = NetrunSectionPaint.paint_stairs(cfg, Z_EDGE * 2.0, stairs, _graded(tones[0] if not tones.is_empty()
+		else Palette.NIGHT_BLOCK, cfg.zr_e_stage_front_grade))
 	if sm != null:
 		var mi := MeshInstance3D.new()
 		mi.name = "FrontageStairs"
@@ -751,7 +766,7 @@ func _build_skyline(lay: Dictionary, seed: int) -> void:
 			[Vector2(0, 0), Vector2(w, 0), Vector2(w, hgt), Vector2(0, hgt)], Vector2(float(i) * 0.71 + 3.0, w))
 		x += w
 		i += 1
-	_add("Skyline", arr, _facade_mat(cfg.zr_e_stage_sky_grade.x, cfg.zr_e_stage_win_lit * cfg.zr_e_stage_sky_grade.y))
+	_add("Skyline", arr, _facade_mat(cfg.zr_e_stage_sky_grade.x, cfg.zr_e_stage_sky_win_lit))
 	# the sky's glow over the skyline, fading up from the horizon
 	var sky := _new_arr()
 	var zg: float = z - Z_EDGE * 50.0

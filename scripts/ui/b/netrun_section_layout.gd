@@ -9,6 +9,9 @@ extends RefCounted
 ## street and records give the same grid.
 
 const ROW_MIN := -2
+## The zones of zr_e_stage_zone_kinds / zr_e_stage_zone_places.
+const ZONE_UP := "up"
+const ZONE_UNDER := "under"
 ## A stair shaft rises this share of a room's height over the upper floor (the stage draws it so).
 const SHAFT_HEAD_K := 0.75
 ## A shaft passes a room when their spans overlap by more than this (m).
@@ -29,9 +32,11 @@ static func lay(cfg: CityConfig, s: StreetState, recs: Dictionary, cur: int = -1
 	var out := {"cols": cols, "x0": -half_w - cfg.zr_e_stage_side_m, "x1": half_w + cfg.zr_e_stage_side_m, "cells": {}, "boxes": {},
 		"up": {}}
 	var lvl: Dictionary = {}
+	var nodes: Dictionary = {}
 	for li in cols:
 		for nd in s.layers[li]:
 			lvl[(nd as StreetNodeState).id] = li
+			nodes[(nd as StreetNodeState).id] = nd
 	var ids: Array = lvl.keys()
 	IdSort.sort_ids(ids)
 	var order: Array = []
@@ -52,7 +57,7 @@ static func lay(cfg: CityConfig, s: StreetState, recs: Dictionary, cur: int = -1
 	for id in order:
 		var rec: Dictionary = recs.get(id, {})
 		var li: int = int(lvl[id])
-		var up: bool = is_up(rec)
+		var up: bool = zone_up(cfg, nodes[id], rec)
 		var row: int = 0
 		if up:
 			row = clampi(int(rec.get("storey", 0)), 0, up_rows - 1)
@@ -67,8 +72,8 @@ static func lay(cfg: CityConfig, s: StreetState, recs: Dictionary, cur: int = -1
 				if r < ROW_MIN or r >= up_rows or taken.has(_key(li, r)):
 					continue
 				var cross: bool = (r >= 0) != up
-				if cross and not cfg.zr_e_grid_fork_cross:
-					continue
+				if cross and (not cfg.zr_e_grid_fork_cross or cfg.zr_e_stage_zone_on):
+					continue  # E12 zones: a fork keeps its kind's side of grade (the stair shaft carries the route across)
 				var cost: int = absi(r - row) + (100 if cross else 0)
 				if cost < best_cost:
 					best_cost = cost
@@ -95,6 +100,21 @@ static func lay(cfg: CityConfig, s: StreetState, recs: Dictionary, cur: int = -1
 		(out["up"] as Dictionary)[id] = row >= 0
 		(out["boxes"] as Dictionary)[id] = cell_box(cfg, cols, li, row)
 	return out
+
+
+## E12 round 7 (alt_E7, coordinator ruling): the side of grade node `nd` is drawn on, by its room kind (its kit kind in
+## zr_e_stage_zone_kinds, else its place in zr_e_stage_zone_places: ZONE_UP above, ZONE_UNDER below); a kind or place in
+## neither (or zones off): its record's (is_up). View only: the rules' rooms and route are untouched. Pure.
+static func zone_up(cfg: CityConfig, nd: StreetNodeState, rec: Dictionary) -> bool:
+	if cfg.zr_e_stage_zone_on and nd != null:
+		var z: String = String(cfg.zr_e_stage_zone_kinds.get(BStreetRooms.kit_kind(nd.type), ""))
+		if z == "":
+			z = String(cfg.zr_e_stage_zone_places.get(nd.place, ""))
+		if z == ZONE_UP:
+			return true
+		if z == ZONE_UNDER:
+			return false
+	return is_up(rec)
 
 
 ## True when room record `rec` stands above grade (a frontage room; no record: above). Pure.
