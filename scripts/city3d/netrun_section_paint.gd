@@ -30,6 +30,8 @@ const SPLIT_SHARE := 0.6
 const BUILT_SHARE := 0.45
 ## A room owns a cell it covers this share of (across, and up of the smaller height).
 const OWN_K := 0.4
+## The share of cavities with ceiling clutter (pipes, a tray, a duct).
+const CLUTTER_SHARE := 0.5
 ## The seeded fillers of a cell no stratum dresses: band -1 (shallow), band -2 (deep).
 const POOL_UP: Array[String] = ["basement", "plant", "galleries", "basement", "pump_room"]
 const POOL_DEEP: Array[String] = ["sewer", "sump", "pump_room", "sewer", "valves"]
@@ -534,8 +536,9 @@ func _cav(x0: float, x1: float, y0: float, y1: float, busy: bool = true) -> void
 	var e: Color = mixc(col("cav"), col("edge_hi"), EDGE_MIX)
 	rect(x0 - EDGE_W, x1 + EDGE_W, y0 - EDGE_W, y1 + EDGE_W, e, L.WALL_D)
 	rect(x0, x1, y0, y1, col("cav"), L.CAV)
-	if busy:
-		_clutter(x0, x1, y0, y1, int(x0 * 37.0) ^ int(y0 * 53.0))
+	var cs: int = int(x0 * 37.0) ^ int(y0 * 53.0)
+	if busy and h(cs, 80) < CLUTTER_SHARE:
+		_clutter(x0, x1, y0, y1, cs)
 
 
 ## e7's packed services in a cavity's ceiling zone: pipes of several bores with flanges, a cable tray, a duct, a valve on a
@@ -547,7 +550,7 @@ func _clutter(x0: float, x1: float, y0: float, y1: float, s: int) -> void:
 		return
 	var pcs: Array[String] = ["pipe_a", "pipe_b", "pipe_c", "pipe_d"]
 	var y: float = y1 - 0.12
-	var n: int = 2 + int(h(s, 81) * 3.0)
+	var n: int = 1 + int(h(s, 81) * 2.0)
 	for i in n:
 		var r: float = lerpf(0.05, 0.17, h(s, 82, i))
 		y -= r + 0.05

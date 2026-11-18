@@ -591,7 +591,9 @@ func _card_in_view() -> Rect2:
 		return Rect2()
 	var r: Rect2 = hud.card_rect()
 	if r.has_area():
-		r = Rect2(r.position + hud.global_position - global_position, r.size)
+		var to_me: Transform2D = get_global_transform().affine_inverse() * hud.get_global_transform()  # the view can be scaled to the window
+		var p0: Vector2 = to_me * r.position
+		r = Rect2(p0, to_me * r.end - p0)
 	if r != _card_seen:
 		# a new card is laid out by its container a frame later: draw the marks again then (the leader meets the card)
 		_card_seen = r

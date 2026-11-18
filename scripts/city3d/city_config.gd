@@ -3042,12 +3042,12 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_stage_grade_y_k: float = 0.53
 ## E12 round 5: the overview pulled back this much past the grid's width (alt_E7: the street's skyline band in frame).
 @export var zr_e_stage_over_pull: float = 1.1
-@export var zr_e_stage_close_cols: float = 5.0
+@export var zr_e_stage_close_cols: float = 6.0
 @export var zr_e_stage_close_y_k: float = 0.56
 ## The close view: a room zr_e_stage_close_room_k of the frame height (alt_E7: 25-30 %), pulled back so the current room
 ## and its forks span at most 1 / zr_e_stage_close_pad of it. The section lines on the stage: their width (m) and the edge
 ## gain (Palette.TEXT_MID times it).
-@export var zr_e_stage_close_room_k: float = 0.22
+@export var zr_e_stage_close_room_k: float = 0.19
 @export var zr_e_stage_close_pad: float = 1.35
 @export var zr_e_stage_line_m: float = 0.035
 @export var zr_e_stage_line_gain: float = 0.7
@@ -3065,13 +3065,13 @@ func tier_for(city_quality: int) -> int:
 ## The skyline band behind the frontage: zr_e_stage_sky_back_m behind it, heights (min, max), graded zr_e_stage_sky_grade;
 ## the sky's colour.
 @export var zr_e_stage_sky_back_m: float = 34.0
-@export var zr_e_stage_sky_h_m: Vector2 = Vector2(15.0, 34.0)
-@export var zr_e_stage_sky_grade: Vector2 = Vector2(0.62, 0.58)
+@export var zr_e_stage_sky_h_m: Vector2 = Vector2(8.0, 21.0)
+@export var zr_e_stage_sky_grade: Vector2 = Vector2(0.42, 0.5)
 @export var zr_e_stage_sky_col: Color = Color(0.05, 0.045, 0.08)
 ## E12 round 5: the sky's glow over the skyline (its colour, gain, height m) and the rain in front of the frontage (streaks,
 ## their length m (min, max), colour and gain).
 @export var zr_e_stage_sky_glow_col: Color = Color(0.42, 0.16, 0.5)
-@export var zr_e_stage_sky_glow_gain: float = 0.55
+@export var zr_e_stage_sky_glow_gain: float = 0.7
 @export var zr_e_stage_sky_glow_h_m: float = 30.0
 @export var zr_e_stage_rain_n: int = 420
 @export var zr_e_stage_rain_len_m: Vector2 = Vector2(0.5, 1.4)
@@ -3142,7 +3142,7 @@ func tier_for(city_quality: int) -> int:
 ## E12 round 5: every other cut room still a lit interior: its light at least zr_e_stage_side_floor_k of a lit room's, its
 ## colour zr_e_stage_side_tint_k toward warm or cool (seeded by node id).
 @export var zr_e_stage_side_floor_k: float = 0.3
-@export var zr_e_stage_side_tint_k: float = 0.55
+@export var zr_e_stage_side_tint_k: float = 0.75
 @export var zr_e_stage_side_warm: Color = Color(1.0, 0.62, 0.32)
 @export var zr_e_stage_side_cool: Color = Color(0.32, 0.75, 0.9)
 ## E12 lit dioramas: the stage rooms' interior light (StreetRoomKit interior keys over the E9 dark ones): the back wall
