@@ -810,7 +810,14 @@ func _story() -> void:
 	game.gs = g
 	print("CRITICCAP story stops=%s" % str(g.c.rctx.get("stops")))
 	await _rs1b_show()
-	await _story_shot("brief", "Briefing: SOLACE intel on the raid, the stops chain TARGET %s > THEN > END HQ" % _story_stop_id())
+	var hv0: BRaidView = _raid_view()
+	if hv0 != null and hv0.holo_on():
+		# A-203 pass 4: the briefing frame mid-reveal, the incoming legs drawing in from the corp's end
+		hv0.noir_stage.start_reveal()
+		await _frames(26)
+		await _story_shot("brief", "Briefing on the city view: RAID INCOMING, the corp's route to our HQ dashed in its ink, the legs drawing in from the corp's end", 2)
+	else:
+		await _story_shot("brief", "Briefing: SOLACE intel on the raid, the stops chain TARGET %s > THEN > END HQ" % _story_stop_id())
 	var hv: BRaidView = _raid_view()
 	if hv != null and hv.holo_on():
 		# A-203: the player pans the city view (the view's own pan, as a mouse drag would)

@@ -445,7 +445,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var holo_w_node_px: float = 2.0
 @export var holo_grid_m: float = 10.0
 @export var holo_line_emit: float = 1.6
-@export var holo_node_fill_emit: float = 0.55
+@export var holo_node_fill_emit: float = 1.1
 @export var holo_node_floor_m: float = 3.0
 @export var holo_falloff_floor: float = 0.16
 @export var holo_falloff_m: float = 147.0
@@ -479,7 +479,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var tac_plate: Color = Color("#0A0F1C")
 ## The intel lanes (shaders/raid_noir/intel_lane.gdshader, raid_addons lane spec): from `lane_out_cells` cells
 ## outside the entry into it, `lane_width_px` wide; the A xN badge at the lane's mouth.
-@export var lane_out_cells: float = 2.8
+@export var lane_out_cells: float = 4.2
 @export var lane_width_px: float = 32.0
 @export var lane_badge_r_px: float = 19.0
 @export var lane_badge_px: int = 24
@@ -517,8 +517,8 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var box_line_px: float = 2.0
 @export var box_arm_px: float = 11.0
 @export var box_group_px: float = 34.0
-@export var box_label_px: int = 15
-@export var box_plate_h_px: float = 19.0
+@export var box_label_px: int = 22
+@export var box_plate_h_px: float = 28.0
 @export var box_hp_h_px: float = 5.0
 @export var box_hp_gap_px: float = 1.5
 @export var box_device_px: float = 46.0
@@ -535,6 +535,19 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var verdict_band_alpha: float = 0.82
 @export var verdict_sub_px: int = 18
 @export var verdict_feed_dim: float = 0.25
+## A-203 pass 4: LOST reads dim, never a success color: `verdict_lost_dim` true = the word in TEXT_MID on a grey rule
+## (false = the hostile ink); the band sits `verdict_gap_px` above the zone's top.
+@export var verdict_lost_dim: bool = true
+@export var verdict_gap_px: float = 18.0
+## Foe vs friend by shape and value: corp units are filled warm-white lettered discs with a dark rim (`foe_r_px`),
+## our crew cyan rounded shields; the per-type count tags at `box_tag_px`.
+@export var foe_r_px: float = 13.0
+@export var box_tag_px: int = 24
+## The city view while executing pulls back `exec_city_zoom` of its briefing framing.
+@export var exec_city_zoom: float = 1.45
+## The holoboard's stop buildings: their columns `holo_beam_k` x beam_k; relief shading on the lot wire.
+@export var holo_beam_k: float = 2.6
+@export var holo_relief_shade: float = 0.4
 
 static var _shared: RaidNoirStageLook = null
 

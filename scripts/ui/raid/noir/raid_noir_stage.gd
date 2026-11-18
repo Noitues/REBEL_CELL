@@ -268,6 +268,10 @@ func set_holo(h: float, sink: float) -> void:
 			m.set_shader_parameter(&"holo", h)
 		if n == "Towers":
 			m.set_shader_parameter(&"holo_sink", sink)
+			m.set_shader_parameter(&"relief_shade", lk.holo_relief_shade)
+		elif n.begins_with("Beam_"):
+			# the stop buildings' light columns grow on the holoboard (raid_table T3 landmark columns)
+			m.set_shader_parameter(&"k", lk.beam_k * lerpf(1.0, lk.holo_beam_k, h))
 		elif n == "WetStreak":
 			mi.visible = h < 0.5
 	env.fog_density = lk.fog_density_m * lk.m_per_bu * lk.fog_cap * (1.0 - h)

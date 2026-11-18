@@ -19,6 +19,10 @@ var verdict_held: bool = false
 var verdict_t: float = 0.0
 ## Sub-tick progress between this frame and the next (0..1), so units move along their paths while playing.
 var tick_u: float = 0.0
+## The verdict band's centre y (this layer's px; INF = the default height): over the zone, clear of the core and post.
+var verdict_y: float = INF
+## The damage chips laid this draw (staggered so they never pile up).
+var _chips: Array[Rect2] = []
 
 
 func _init() -> void:
@@ -98,7 +102,9 @@ func _draw() -> void:
 		mono = get_theme_default_font()
 	if feed_k > 0.0 and not fr.is_empty():
 		_hud(mono, s, fr)
+	_chips = []
 	if not fr.is_empty():
+		_crew(mono, s)
 		var frames: Array = view._frames()
 		var t: int = view.tick
 		var nxt: Dictionary = frames[t + 1] if view.playing and t + 1 < frames.size() else {}
@@ -182,16 +188,18 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 	for un in fr.get("units", []):
 		if pts.has(int(un["id"])):
 			units.append(un)
-	# the markers: warm-white diamonds with a dark rim (raid_table T3 execution)
+	# foes: filled warm-white lettered discs with a dark rim and a thin hostile ring (shape and value, not hue alone)
+	var fr_r: float = look.foe_r_px * s
+	var disp: Font = Palette.display()
 	for un in units:
 		var p: Vector2 = pts[int(un["id"])]
-		var d := PackedVector2Array([p + Vector2(0, -r), p + Vector2(r * 0.8, 0), p + Vector2(0, r), p + Vector2(-r * 0.8, 0)])
-		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -r - 2.5), p + Vector2(r * 0.8 + 2.5, 0), p + Vector2(0, r + 2.5), p + Vector2(-r * 0.8 - 2.5, 0)]), look.tac_plate)
-		draw_colored_polygon(d, look.exec_unit)
+		draw_circle(p, fr_r + 3.0 * s, look.tac_plate)
+		draw_circle(p, fr_r, look.exec_unit)
+		draw_arc(p, fr_r + 1.5 * s, 0.0, TAU, 24, hk, 1.5 * s, true)
 		var letter: String = String(un["k"]).left(1).to_upper()
-		var fs: int = maxi(9, int(r * 1.05))
-		var lw: float = mono.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(mono, p + Vector2(-lw * 0.5, fs * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, look.tac_plate)
+		var fs: int = maxi(10, int(fr_r * 1.5))
+		var lw: float = disp.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_string(disp, p + Vector2(-lw * 0.5, fs * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, look.tac_plate)
 	# the tracking boxes: markers within box_group_px share one box (single link)
 	var gp: float = look.box_group_px * s
 	var group: Dictionary = {}
@@ -229,7 +237,7 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 		var parts: PackedStringArray = []
 		for l in ls:
 			parts.append(l if int(cnt[l]) == 1 else "%s x%d" % [l, int(cnt[l])])
-		_plate(mono, bb, "  ".join(parts), hk, Palette.TEXT_HI, s)
+		_plate(disp, bb, "  ".join(parts), look.tac_plate, look.exec_unit, s, false, hk, look.box_tag_px)
 		# one HP segment per member, weakest first
 		var hs: Array = []
 		for un in mem:
@@ -274,16 +282,18 @@ func _ours_box(r: Rect2, s: float) -> void:
 	draw_rect(Rect2(r.position, Vector2(5.0, 5.0) * s), ink)
 
 
-## A label plate over box `r` (under it when it would cross the HUD band).
-func _plate(mono: Font, r: Rect2, t: String, fill: Color, ink: Color, s: float, below: bool = false) -> void:
-	var fs: int = int(look.box_label_px * s)
-	var h: float = look.box_plate_h_px * s
+## A label plate over box `r` (under it when it would cross the HUD band); an `edge` ink frames it.
+func _plate(mono: Font, r: Rect2, t: String, fill: Color, ink: Color, s: float, below: bool = false, edge: Color = Color(0, 0, 0, 0), px: int = 0) -> void:
+	var fs: int = int((px if px > 0 else look.box_label_px) * s)
+	var h: float = fs * 1.3
 	var w: float = mono.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 10.0 * s
 	var y: float = r.position.y - 3.0 * s - h
 	if below or y < 90.0 * s:
 		y = r.end.y + 3.0 * s + look.box_hp_h_px * s + 4.0 * s
 	var pr := Rect2(Vector2(r.position.x, y), Vector2(w, h))
 	draw_rect(pr, fill)
+	if edge.a > 0.0:
+		draw_rect(pr, edge, false, 2.0 * s)
 	draw_string(mono, Vector2(pr.position.x + 5.0 * s, pr.end.y - h * 0.24), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 
 
@@ -331,11 +341,21 @@ func _tracers(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 		_chip(mono, z + Vector2(14.0, -10.0) * s, "-%d" % int(pp["d"]), s)
 
 
-## A bold damage chip "-n" on glass with a HARM border.
+## A bold damage chip "-n" on glass with a HARM border, stepped up clear of the chips laid before it.
 func _chip(mono: Font, at: Vector2, t: String, s: float) -> void:
 	var fs: int = int(look.chip_px * s)
 	var w: float = mono.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var r := Rect2(at - Vector2(0, fs * 1.1), Vector2(w + 12.0 * s, fs * 1.15))
+	for k in 12:
+		var hit: bool = false
+		for c in _chips:
+			if c.intersects(r.grow(2.0)):
+				hit = true
+				break
+		if not hit:
+			break
+		r.position += Vector2(r.size.x * 0.35, -r.size.y - 3.0 * s)
+	_chips.append(r)
 	draw_rect(r, Color("#050D1C", 0.9))
 	draw_rect(r, Palette.HARM, false, 2.0 * s)
 	draw_string(mono, Vector2(r.position.x + 6.0 * s, r.end.y - fs * 0.22), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.TEXT_HI)
@@ -433,11 +453,32 @@ func _pop(mono: Font, at: Vector2, text: String, t: int, hue: Color, s: float) -
 	draw_string(mono, Vector2(r.position.x + 10.0 * s, r.end.y - fs * 0.3), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.TEXT_HI)
 
 
-## The HELD / LOST beat: Anton on a band over the upper frame, slammed in (1.6 to 1 over 0.14 s), the subline under.
+## Our crew in execution: a cyan rounded shield on each post, its callsign under it (friend by shape, not hue).
+func _crew(mono: Font, s: float) -> void:
+	var b: BRaidBoard = view.board
+	for po in b.model.posts():
+		var pc: int = int(po["cell"])
+		if pc < 0 or pc >= b.centers.size():
+			continue
+		var c: Vector2 = b.position + b.centers[pc]
+		var r: float = look.foe_r_px * 1.2 * s
+		var sh := PackedVector2Array([c + Vector2(-r, -r), c + Vector2(r, -r), c + Vector2(r, r * 0.3), c + Vector2(0, r * 1.3), c + Vector2(-r, r * 0.3)])
+		draw_colored_polygon(sh, Palette.NOIR_NODE_CYAN)
+		var shl: PackedVector2Array = sh.duplicate()
+		shl.append(sh[0])
+		draw_polyline(shl, Palette.NET_BG_OUTER, 2.0 * s, true)
+		draw_circle(c + Vector2(0, -r * 0.3), r * 0.3, Palette.NET_BG_OUTER)
+		var cs: String = String(po.get("cs", "")).to_upper()
+		_plate(mono, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), cs, Palette.NOIR_NODE_CYAN, Palette.INK, s, true)
+
+
+## The HELD / LOST beat: Anton on a band above the zone (clear of the core and post), slammed in (1.6 to 1 over
+## 0.14 s), the subline inside the band. LOST is dim (verdict_lost_dim), never a success color.
 func _verdict(disp: Font, mono: Font, s: float) -> void:
-	var hue: Color = Palette.NOIR_NODE_CYAN if verdict_held else hostile()
-	var bh: float = look.verdict_band_h_px * s
-	var cy: float = size.y * 0.42
+	var hue: Color = Palette.NOIR_NODE_CYAN if verdict_held else (Palette.TEXT_MID if look.verdict_lost_dim else hostile())
+	var bh: float = look.verdict_band_h_px * s * 1.3
+	var cy: float = verdict_y - bh * 0.5 if verdict_y != INF else size.y * 0.42
+	cy = maxf(cy, 190.0 * s + bh * 0.5)
 	var band := Rect2(Vector2(0, cy - bh * 0.5), Vector2(size.x, bh))
 	draw_rect(band, Color(Palette.NET_BG_OUTER, look.verdict_band_alpha))
 	draw_rect(Rect2(band.position, Vector2(band.size.x, 3.0 * s)), hue)
@@ -446,10 +487,10 @@ func _verdict(disp: Font, mono: Font, s: float) -> void:
 	var k: float = lerpf(1.6, 1.0, u * u)
 	var fs: int = int(look.verdict_px * s * k)
 	var w: float = disp.get_string_size(verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var at := Vector2(size.x * 0.5 - w * 0.5, cy + fs * 0.32)
+	var at := Vector2(size.x * 0.5 - w * 0.5, cy + fs * 0.12)
 	for o in [Vector2(-4, 0), Vector2(4, 0), Vector2(0, -4), Vector2(0, 4)]:
 		draw_string(disp, at + o * s, verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.NET_BG_OUTER)
 	draw_string(disp, at, verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, hue)
 	var ss: int = int(look.verdict_sub_px * s)
 	var sw: float = mono.get_string_size(verdict_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ss).x
-	draw_string(mono, Vector2(size.x * 0.5 - sw * 0.5, band.end.y + ss * 1.4), verdict_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Palette.TEXT_HI)
+	draw_string(mono, Vector2(size.x * 0.5 - sw * 0.5, band.end.y - ss * 0.7), verdict_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Palette.TEXT_HI)

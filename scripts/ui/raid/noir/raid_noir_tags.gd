@@ -10,6 +10,11 @@ extends Control
 var tags: Array[Dictionary] = []
 ## A-196 blend: the placement cells' bounds (picture px) the tags keep clear of.
 var avoid: Array[Rect2] = []
+## A-203 pass 4: the rect the chips stay inside (picture px; no area = the whole picture), and the briefing's threat:
+## the corp's route from its end to our HQ (picture px), drawn dashed with arrowheads in `threat_ink`.
+var safe: Rect2 = Rect2()
+var threat: PackedVector2Array = PackedVector2Array()
+var threat_ink: Color = Color.WHITE
 var look: RaidNoirStageLook = RaidNoirStageLook.shared()
 
 
@@ -18,12 +23,37 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+## The corp's route to our HQ: dashes over a dark edge, an arrowhead every so often pointing the way.
+func _threat() -> void:
+	var acc: float = 0.0
+	for i in range(1, threat.size()):
+		var a: Vector2 = threat[i - 1]
+		var b: Vector2 = threat[i]
+		if a == Vector2.INF or b == Vector2.INF:
+			continue
+		var L: float = a.distance_to(b)
+		var d: Vector2 = (b - a) / maxf(L, 0.001)
+		var t: float = 0.0
+		while t < L:
+			var e: float = minf(t + 14.0, L)
+			draw_line(a + d * t, a + d * e, Color(Palette.NET_BG_OUTER, 0.8), 6.0)
+			draw_line(a + d * t, a + d * e, threat_ink, 3.0)
+			t = e + 9.0
+		acc += L
+		if L > 60.0:
+			var m: Vector2 = a + d * L * 0.5
+			var o: Vector2 = d.orthogonal()
+			draw_colored_polygon(PackedVector2Array([m + d * 12.0, m - d * 8.0 + o * 10.0, m - d * 8.0 - o * 10.0]), threat_ink)
+
+
 func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
 	var mono: Font = load(Palette.FONT_MONO) as Font
 	if mono != null:
 		font = mono
 	var fs: int = look.tag_px
+	if threat.size() > 1:
+		_threat()
 	var laid: Array[Rect2] = []
 	for t: Dictionary in tags:
 		var at: Vector2 = t["at"]
@@ -46,6 +76,9 @@ func _draw() -> void:
 			if not hit:
 				break
 			chip_at.y -= look.tag_avoid_step
+		if safe.has_area():
+			chip_at.x = clampf(chip_at.x, safe.position.x, maxf(safe.position.x, safe.end.x - tw0))
+			chip_at.y = clampf(chip_at.y, safe.position.y + fs * 0.8, maxf(safe.position.y + fs * 0.8, safe.end.y - fs * 0.8))
 		var text: String = String(t["text"])
 		var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var r := Rect2(chip_at - Vector2(0.0, fs * 0.8), Vector2(w + look.tag_pad * 2.0, fs * 1.6))

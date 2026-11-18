@@ -182,6 +182,8 @@ var exec_city: bool = false
 var _drag_from: Vector2 = Vector2.INF
 var _dragging: bool = false
 var _verdict_key: String = ""
+## The intel lane counts per stop (kept while a held piece hides the lane chips).
+var _lane_counts: Dictionary = {}
 var _reveal_key: String = ""
 var _holo_lanes: Control = null
 var feed: RaidFeedLayer = null
@@ -1110,6 +1112,12 @@ func _place_noir(r: Rect2) -> void:
 			bb = bb.expand(q)
 		av.append(Rect2(bb.position + board.position - _noir_tex.position, bb.size))
 	_noir_tags.avoid = av
+	if holo_on():
+		# A-203 pass 4: the tags stay inside the safe rect and clear of the HUD's panels
+		for rr in look_skin().reserved_rects():
+			_noir_tags.avoid.append(Rect2(rr.position - r.position, rr.size))
+		var sf: Rect2 = _holo_safe(r)
+		_noir_tags.safe = Rect2(Vector2(sf.position.x, maxf(0.0, sf.position.y - 60.0 * _u())), Vector2(sf.size.x, sf.size.y + 60.0 * _u()))
 	_noir_tags.queue_redraw()
 	if holo_on():
 		if step() == STEP_BRIEF and _reveal_key != key and Motion.animating():
@@ -1212,7 +1220,7 @@ func _holo_seat(cfg: CityConfig, lk: RaidNoirStageLook, base: CityIsoCamera, rt:
 	var at: Vector2 = target_lot()
 	_holo_rt = rt
 	var cc: CityIsoCamera = base.copy()
-	cc.ortho *= lk.city_zoom_k
+	cc.ortho *= lk.city_zoom_k * (lk.exec_city_zoom if step() == STEP_PLAYBACK else 1.0)
 	_cam_c = cc
 	var focus: Vector3 = CityIsoCamera.lot_to_world(cfg, at)
 	var zr: float = BRaidStage.cell_lots(cfg, g) * cfg.lot_bu * Vector2(g.w, g.h).length() * 0.5
@@ -1234,7 +1242,7 @@ func _holo_seat(cfg: CityConfig, lk: RaidNoirStageLook, base: CityIsoCamera, rt:
 			var c1: RaidGrid.Cell = g.cells[p.cells[1]]
 			var w0: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, c0.x, c0.y, at))
 			var w1: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, c1.x, c1.y, at))
-			fit.append(w0 + (w0 - w1).normalized() * cell_bu * (lk.lane_out_cells + 0.4))
+			fit.append(w0 + (w0 - w1).normalized() * cell_bu * 1.6)
 	for it in 4:
 		var bb := Rect2(ch.project(fit[0]), Vector2.ZERO)
 		for q in fit:
@@ -1402,6 +1410,12 @@ func _holo_dress(r: Rect2) -> void:
 			for un in ln.get("units", []):
 				n += int(un.get("n", 0))
 			counts[String(ln["letter"])] = n
+	# the counts stay while a held piece hides the lane chips (the same stop's intel)
+	var lkey: String = "%s/%s" % [str(gs.c.rctx.get("seed")), str(gs.c.rctx.get("stopIdx"))]
+	if not counts.is_empty():
+		_lane_counts[lkey] = counts
+	elif step() == STEP_PLAN:
+		counts = _lane_counts.get(lkey, {})
 	board.holo_badges = []
 	for ch in _holo_lanes.get_children():
 		ch.queue_free()
@@ -1440,14 +1454,16 @@ func _holo_dress(r: Rect2) -> void:
 		lm.set_shader_parameter(&"width_px", ln2.width)
 		lm.set_shader_parameter(&"reduce_motion", not Motion.animating())
 		lm.set_shader_parameter(&"core_alpha", 1.0)
-		lm.set_shader_parameter(&"ghost_alpha", 0.45)
-		lm.set_shader_parameter(&"halo_alpha", 0.5)
+		lm.set_shader_parameter(&"ghost_alpha", 0.5)
+		lm.set_shader_parameter(&"halo_alpha", 0.6)
+		lm.set_shader_parameter(&"chev_thick_px", 5.5)
+		lm.set_shader_parameter(&"chev_half_px", 14.0)
 		ln2.material = lm
 		# a lit rail under the chevrons so the lane reads as a path on the bright board
 		var rail := Line2D.new()
 		rail.points = pts
-		rail.width = ln2.width * 0.22
-		rail.default_color = Color(lk.lane_badge_ink, 0.55)
+		rail.width = ln2.width * 0.28
+		rail.default_color = Color(lk.lane_badge_ink, 0.75)
 		rail.joint_mode = Line2D.LINE_JOINT_ROUND
 		_holo_lanes.add_child(rail)
 		_holo_lanes.add_child(ln2)
@@ -1458,9 +1474,22 @@ func _holo_dress(r: Rect2) -> void:
 	var core_chip: Control = find_child("CoreChip", true, false) as Control
 	if core_chip != null and core_chip.is_visible_in_tree():
 		var cr: Rect2 = (get_global_transform().affine_inverse() * core_chip.get_global_transform()) * Rect2(Vector2.ZERO, core_chip.size)
-		board.holo_free_at = Vector2(cr.position.x, cr.end.y + 10.0) - board.position
+		board.holo_free_at = Vector2(cr.position.x, cr.end.y + 18.0 * _u()) - board.position
+	# the briefing's threat: the corp's route from its end to our HQ, dashed with arrowheads
+	_noir_tags.threat = PackedVector2Array()
+	if sp == STEP_BRIEF and _holo < 0.5 and not _holo_rt.is_empty():
+		for lg: Dictionary in _holo_rt["legs"]:
+			for lp: Vector2 in lg["lots"]:
+				_noir_tags.threat.append(cam.project(CityIsoCamera.lot_to_world(cfg, lp)))
+		_noir_tags.threat_ink = feed.hostile() if feed != null else Palette.NOIR_LEG_TARGET
 	# the execution overlay over the board and its marks
 	if feed != null and is_instance_valid(feed):
+		var zr: float = BRaidStage.cell_lots(cfg, g) * cfg.lot_bu * Vector2(g.w, g.h).length() * 0.5
+		var zc: Vector3 = CityIsoCamera.lot_to_world(cfg, at)
+		var ztop: float = INF
+		for i in 24:
+			ztop = minf(ztop, cam.project(zc + Vector3(cos(TAU * i / 24.0), 0.0, sin(TAU * i / 24.0)) * zr).y)
+		feed.verdict_y = ztop + r.position.y - lk.verdict_gap_px * _u() if ztop != INF else INF
 		feed.position = Vector2.ZERO
 		feed.size = size
 		move_child(feed, -1)

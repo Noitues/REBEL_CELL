@@ -207,7 +207,7 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 	if b.holo_free_at != Vector2.INF and b.model.planning() and b.frame.is_empty():
 		var fc: Vector2i = free_cells(b)
 		var ft: String = "%s  %d/%d" % [b.tr("FREE CELLS"), fc.x, fc.y]
-		var fs2: int = 26
+		var fs2: int = 22
 		var fw: float = bf.get_string_size(ft, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x + 24.0
 		var fr := Rect2(b.holo_free_at, Vector2(fw, fs2 * 1.55))
 		b.draw_rect(fr.grow(2.0), Palette.INK)
