@@ -308,6 +308,10 @@ const NOIR_SKY := Color(0.008, 0.012, 0.022)
 const NOIR_WIN_WARM_LO := Color(1.0, 0.74, 0.45)
 const NOIR_WIN_WARM_HI := Color(1.0, 0.86, 0.66)
 const NOIR_RIM_COOL := Color(0.55, 0.7, 1.0)
+## A-196 int14: the far streets fade toward this cool blue-gray (the legs and nodes own the colour).
+const NOIR_STRAND_FAR := Color("#7F8DA6")
+## A-196 int14: the low mist over the wet streets.
+const NOIR_MIST := Color(0.07, 0.09, 0.14)
 
 ## §2.9 sticker / display face: Anton (stickers, titles, stamps, bare live numbers).
 const FONT_DISPLAY :="res://assets/fonts/Anton-Regular.ttf"

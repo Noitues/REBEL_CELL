@@ -16,9 +16,23 @@ uniform int taps = 12;
 uniform float ground_eps = 0.25;
 uniform float above_eps = 0.8;
 uniform float threshold = 0.25;
+// a faint low mist: `mist_col` x `mist_k`, thinning with the height (`mist_h` BU) and growing with the distance
+// from `mist_near` to `mist_far` (BU)
+uniform vec3 mist_col : source_color = vec3(0.07, 0.09, 0.14);
+uniform float mist_k = 0.0;
+uniform float mist_h = 20.0;
+uniform float mist_near = 60.0;
+uniform float mist_far = 400.0;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0);
+}
+
+vec3 world_at(vec2 uv, mat4 inv_proj, mat4 inv_view) {
+	float d = texture(depth_tex, uv).x;
+	vec4 v = inv_proj * vec4(uv * 2.0 - 1.0, d, 1.0);
+	v.xyz /= v.w;
+	return (inv_view * vec4(v.xyz, 1.0)).xyz;
 }
 
 float world_y(vec2 uv, mat4 inv_proj, mat4 inv_view) {
@@ -50,5 +64,9 @@ void fragment() {
 		}
 		acc /= max(wsum, 0.001);
 	}
-	ALBEDO = acc * k;
+	vec3 wp = world_at(uv, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
+	vec3 eye = (INV_VIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	float dist = length(wp - eye);
+	float mist = mist_k * exp(-max(wp.y, 0.0) / max(mist_h, 0.001)) * smoothstep(mist_near, mist_far, dist);
+	ALBEDO = acc * k + mist_col * mist;
 }

@@ -14,6 +14,7 @@ const TOWER_SHADER := preload("res://shaders/raid_noir/noir_tower.gdshader")
 const GROUND_SHADER := preload("res://shaders/raid_noir/noir_ground.gdshader")
 const SIGIL_SHADER := preload("res://shaders/raid_noir/noir_sigil.gdshader")
 const STREAK_SHADER := preload("res://shaders/raid_noir/noir_streak.gdshader")
+const STRAND_XRAY_SHADER := preload("res://shaders/raid_noir/noir_strand_xray.gdshader")
 ## Route segments the street shader dims next to (its uniform array size).
 const SEGS_MAX := 64
 ## The ground plane's size (BU) round the focus.
@@ -94,10 +95,12 @@ func build(spec: Dictionary, key: String) -> void:
 		ch.queue_free()
 	var lk: RaidNoirStageLook = look
 	_root.add_child(_ground(spec))
-	_root.add_child(_towers(spec["towers"]))
+	_root.add_child(_towers(spec["towers"], spec.get("props", []), spec["focus"]))
 	_root.add_child(_streets(spec))
 	for lg: Dictionary in spec["legs"]:
 		_root.add_child(_leg(lg))
+		if String(lg["kind"]) == "target" and lk.leg_xray_k > 0.0:
+			_root.add_child(_leg(lg, true))
 	_root.add_child(_sigils(spec["junctions"]))
 	var moon := DirectionalLight3D.new()
 	moon.name = "Moon"
@@ -209,7 +212,7 @@ func _ground(spec: Dictionary) -> MeshInstance3D:
 	return mi
 
 
-func _towers(towers: Array) -> MeshInstance3D:
+func _towers(towers: Array, props: Array, focus: Vector2) -> MeshInstance3D:
 	var lk: RaidNoirStageLook = look
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -227,6 +230,9 @@ func _towers(towers: Array) -> MeshInstance3D:
 			_box(st, Rect2(r.position + inset, r.size - inset * 2.0), ph, h, h, Color(ink, hid), 2.0)
 		else:
 			_box(st, r, 0.0, h, h, Color(ink, hid), 0.0)
+	for pr: Dictionary in props:
+		var py1: float = float(pr["y1"])
+		_box(st, pr["rect"], float(pr["y0"]), py1, py1, Color(pr["ink"], 0.0), float(pr["kind"]))
 	var mi := MeshInstance3D.new()
 	mi.name = "Towers"
 	mi.mesh = st.commit()
@@ -254,6 +260,11 @@ func _towers(towers: Array) -> MeshInstance3D:
 	m.set_shader_parameter(&"bounce_k", lk.bounce_k)
 	m.set_shader_parameter(&"bounce_h", lk.bu(lk.bounce_h_m))
 	m.set_shader_parameter(&"roof_k", lk.roof_k)
+	m.set_shader_parameter(&"focus", focus)
+	m.set_shader_parameter(&"lit_near", lk.lit_near)
+	m.set_shader_parameter(&"near_r", lk.bu(lk.lit_near_m))
+	m.set_shader_parameter(&"sign_emit", lk.sign_emit)
+	m.set_shader_parameter(&"sign_band", lk.bu(lk.sign_band_m))
 	mi.material_override = m
 	return mi
 
@@ -360,6 +371,8 @@ func _streets(spec: Dictionary) -> MeshInstance3D:
 	m.set_shader_parameter(&"fade_near", lk.bu(lk.fade_near_m))
 	m.set_shader_parameter(&"fade_far", lk.bu(lk.fade_far_m))
 	m.set_shader_parameter(&"fade_floor", lk.fade_floor)
+	m.set_shader_parameter(&"far_col", Palette.NOIR_STRAND_FAR)
+	m.set_shader_parameter(&"far_mix", lk.far_mix)
 	m.set_shader_parameter(&"route_dim", lk.bu(lk.route_dim_m))
 	m.set_shader_parameter(&"route_dim_k", lk.route_dim_k)
 	m.set_shader_parameter(&"min_px", lk.min_px)
@@ -382,7 +395,7 @@ func _streets(spec: Dictionary) -> MeshInstance3D:
 	return mi
 
 
-func _leg(lg: Dictionary) -> MeshInstance3D:
+func _leg(lg: Dictionary, xray: bool = false) -> MeshInstance3D:
 	var lk: RaidNoirStageLook = look
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -392,13 +405,21 @@ func _leg(lg: Dictionary) -> MeshInstance3D:
 	var ink: Color = lg["ink"]
 	ribbon(st, lg["pts"], hw, lk.bu(lk.leg_lift_m), Color(ink, float(lg["k"])))
 	var mi := MeshInstance3D.new()
-	mi.name = "Leg_%s" % String(lg["kind"])
+	mi.name = "Leg_%s%s" % [String(lg["kind"]), "_xray" if xray else ""]
 	mi.mesh = st.commit()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.layers = 1 << (LIGHT_LAYER - 1)
 	var m := ShaderMaterial.new()
-	m.shader = STRAND_SHADER
+	m.shader = STRAND_XRAY_SHADER if xray else STRAND_SHADER
 	m.set_shader_parameter(&"leg_mode", true)
+	m.set_shader_parameter(&"leg_gain", lk.leg_xray_k if xray else 1.0)
+	var chev: bool = lk.chev_kinds.has(String(lg["kind"]))
+	m.set_shader_parameter(&"chev_on", chev)
+	m.set_shader_parameter(&"chev_every", lk.bu(lk.chev_every_m))
+	m.set_shader_parameter(&"chev_w", lk.bu(lk.chev_w_m))
+	m.set_shader_parameter(&"chev_slope", lk.chev_slope)
+	m.set_shader_parameter(&"chev_emit", lk.chev_emit)
+	m.set_shader_parameter(&"core_k", lk.chev_core_k if chev else 1.0)
 	m.set_shader_parameter(&"leg_w", lk.bu(lk.leg_w_m))
 	m.set_shader_parameter(&"leg_amp", amp)
 	m.set_shader_parameter(&"leg_len", lk.bu(lk.leg_len_m))
@@ -507,5 +528,11 @@ func _streak() -> MeshInstance3D:
 	m.set_shader_parameter(&"far_px", lk.streak_far_px)
 	m.set_shader_parameter(&"k", lk.streak_k)
 	m.set_shader_parameter(&"taps", lk.streak_taps)
+	m.set_shader_parameter(&"threshold", lk.streak_threshold)
+	m.set_shader_parameter(&"mist_col", Palette.NOIR_MIST)
+	m.set_shader_parameter(&"mist_k", lk.mist_k)
+	m.set_shader_parameter(&"mist_h", lk.bu(lk.mist_h_m))
+	m.set_shader_parameter(&"mist_near", lk.bu(lk.mist_near_m))
+	m.set_shader_parameter(&"mist_far", lk.bu(lk.mist_far_m))
 	mi.material_override = m
 	return mi

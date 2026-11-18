@@ -33,6 +33,19 @@ uniform vec3 bounce_col : source_color = vec3(0.28, 0.48, 1.0);
 uniform float bounce_k = 0.05;
 uniform float bounce_h = 6.0;
 uniform float roof_k = 0.012;
+// the dark towers near the plan's focus (world XZ) keep more warm windows: `lit_near` more inside `near_r`
+uniform vec2 focus = vec2(0.0);
+uniform float lit_near = 0.0;
+uniform float near_r = 100.0;
+// signs (kind 4 / 5): a blade in its ink (COLOR.rgb) at `sign_emit`, banded every `sign_band`
+uniform float sign_emit = 1.0;
+uniform float sign_band = 1.0;
+
+varying vec3 wpos;
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
 
 float hash2(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -43,8 +56,15 @@ void fragment() {
 	float face_w = UV2.x - kind * 1000.0;
 	float bh = UV2.y;
 	float bid = COLOR.a * 977.0;
-	bool node = kind > 1.5;
-	bool roof = kind == 1.0 || kind == 3.0;
+	bool sign = kind > 3.5;
+	bool node = kind > 1.5 && !sign;
+	bool roof = kind == 1.0 || kind == 3.0 || kind == 5.0;
+	if (sign) {
+		float band = step(0.25, fract(UV.y / max(sign_band, 0.001)));
+		ALBEDO = vec3(0.0);
+		ROUGHNESS = 0.5;
+		EMISSION = COLOR.rgb * sign_emit * (roof ? 0.3 : mix(0.35, 1.0, band));
+	} else {
 	vec3 base = node ? wall_node : wall_dark;
 	vec3 em = vec3(0.0);
 	float rough = 0.85;
@@ -54,7 +74,8 @@ void fragment() {
 		vec2 f = fract(vec2(UV.x / win_w, UV.y / win_h));
 		float in_win = step(0.16, f.x) * step(f.x, 0.84) * step(0.22, f.y) * step(f.y, 0.8);
 		float h = hash2(cell + vec2(bid, bid * 0.37));
-		float lit = step(h, node ? lit_node : lit_dark);
+		float near = 1.0 - smoothstep(near_r * 0.5, near_r, length(wpos.xz - focus));
+		float lit = step(h, node ? lit_node : lit_dark + lit_near * near);
 		// the ground floor is the lobby, the windows start above it
 		if (UV.y < (node ? lobby_h : win_h)) {
 			lit = 0.0;
@@ -89,4 +110,5 @@ void fragment() {
 	ROUGHNESS = rough;
 	METALLIC = metal;
 	EMISSION = em;
+	}
 }

@@ -883,6 +883,15 @@ func _place_noir(r: Rect2) -> void:
 	noir_stage.set_camera(cam, Vector2i(r.size.round()))
 	var b: Dictionary = gs.raid.route_banner() if gs.raid != null else {}
 	var key: String = "%s|%s|%s|%s|%s|%s" % [str(b.get("stops")), str(b.get("stop")), str(b.get("fell")), step(), str(at), str(gs.c.rctx.get("seed"))]
+	# int14: the cells whose centre lot is open street (the others are drawn only while held, view-only)
+	var on_street: Dictionary = {}
+	if gs.city != null:
+		for ci in g.cells.size():
+			var cl0: RaidGrid.Cell = g.cells[ci]
+			var lot: Vector2 = BRaidStage.cell_lot(cfg, g, cl0.x, cl0.y, at)
+			if not lk.cell_street_only or RaidNoirSpec.is_street(gs.city, Vector2i(lot.floor())):
+				on_street[ci] = true
+	board.noir_street = on_street
 	if gs.city != null and not noir_stage.has_key(key):
 		var keep := PackedVector2Array()
 		for cl in g.cells:
@@ -894,6 +903,8 @@ func _place_noir(r: Rect2) -> void:
 			for sc in model.slots(String(pc["id"])):
 				slots[int(sc)] = true
 		for sc2 in slots:
+			if not on_street.has(int(sc2)):
+				continue
 			var cl2: RaidGrid.Cell = g.cells[int(sc2)]
 			var a0: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, cl2.x - 0.5, cl2.y - 0.5, at))
 			var a1: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, cl2.x + 0.5, cl2.y + 0.5, at))

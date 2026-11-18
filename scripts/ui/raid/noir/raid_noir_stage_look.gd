@@ -54,7 +54,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var win_w_m: float = 2.4
 @export var win_h_m: float = 3.3
 @export var lit_dark: float = 0.025
-@export var lit_node: float = 0.6
+@export var lit_node: float = 0.75
 @export var win_emit: float = 1.8
 @export var win_emit_dark: float = 1.6
 ## The dark towers' slab lines (a faint lighter floor line every few floors) and their wall value.
@@ -77,7 +77,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var node_strip_emit: float = 1.2
 ## Node buildings are at least this many lots across (grown into their block, never onto a street) and this tall.
 @export var node_min_lots: int = 2
-@export var node_min_h_m: float = 34.0
+@export var node_min_h_m: float = 48.0
 ## The node lights: a warm wash round the base (count, energy, range m, height m) and a cool rim from above behind.
 @export var node_wash_n: int = 4
 @export var node_wash_energy: float = 0.25
@@ -85,6 +85,32 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var node_wash_h_m: float = 6.5
 @export var node_rim_energy: float = 1.0
 @export var node_rim_range_m: float = 60.0
+
+## int14: the dark towers within `lit_near_m` of the plan keep `lit_near` more warm windows (fading out from half
+## that distance).
+@export var lit_near: float = 0.09
+@export var lit_near_m: float = 120.0
+## int14: filler heights vary by +- `height_jit` (by the cell); a `spire_share` of the blocks past `bowl_near_m`
+## rise `spire_k` taller.
+@export var height_jit: float = 0.35
+@export var spire_share: float = 0.12
+@export var spire_k: float = 1.6
+## int14: a `roof_unit_share` of the uncapped fillers carry a rooftop unit (`roof_unit_k` of the footprint, a
+## height in `roof_unit_m`).
+@export var roof_unit_share: float = 0.55
+@export var roof_unit_k: float = 0.35
+@export var roof_unit_m: Vector2 = Vector2(2.0, 4.5)
+## int14: a `sign_share` of the fillers within `sign_near_m` of the plan carry a blade sign (`sign_out_m` out of
+## the wall, `sign_thick_m` thick, a height in `sign_h_m`) in one of `sign_inks`, at `sign_emit`, banded every
+## `sign_band_m`.
+@export var sign_share: float = 0.35
+@export var sign_near_m: float = 150.0
+@export var sign_out_m: float = 2.4
+@export var sign_thick_m: float = 0.5
+@export var sign_h_m: Vector2 = Vector2(6.0, 12.0)
+@export var sign_inks: Array[Color] = [Palette.NOIR_NODE_CYAN, Palette.NOIR_WIN_WARM_HI, Palette.NOIR_STRAND_MID]
+@export var sign_emit: float = 1.3
+@export var sign_band_m: float = 1.4
 
 @export_group("Streets")
 ## Three soft strands per street: offsets across (metres), a sine weave (amplitude and wavelength ranges, metres),
@@ -96,12 +122,14 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var weave_amp_m: Vector2 = Vector2(0.8, 2.0)
 @export var weave_len_m: Vector2 = Vector2(45.0, 95.0)
 @export var width_k: Vector2 = Vector2(0.7, 1.4)
-@export var core_w_m: float = 0.12
-@export var mid_w_m: float = 1.5
-@export var halo_w_m: float = 4.6
-@export var core_emit: float = 1.0
-@export var mid_emit: float = 0.75
-@export var halo_emit: float = 0.28
+@export var core_w_m: float = 0.09
+@export var mid_w_m: float = 1.1
+@export var halo_w_m: float = 3.6
+@export var core_emit: float = 0.55
+@export var mid_emit: float = 0.41
+@export var halo_emit: float = 0.15
+## int14: the strands lean to Palette.NOIR_STRAND_FAR by this share as they fade (fully by half the fade).
+@export var far_mix: float = 0.75
 ## The fade from the plan's focus (metres: full inside, `fade_floor` of it past the far edge) and the dimming next to
 ## the route (within metres, to its share).
 @export var fade_near_m: float = 80.0
@@ -127,28 +155,39 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## Each leg: three woven strands `leg_w_m` wide (amplitude for the TARGET leg / the others, wavelength), a whitened
 ## core and a halo (width range, emission), at `leg_emit`; a leg's strength by its place on the route.
 @export var leg_w_m: float = 0.8
-@export var leg_amp_target_m: float = 3.0
-@export var leg_amp_m: float = 3.4
+@export var leg_amp_target_m: float = 2.4
+@export var leg_amp_m: float = 2.6
 @export var leg_len_m: float = 30.0
-@export var leg_emit: float = 0.9
+@export var leg_emit: float = 1.0
 @export var leg_core_w_m: float = 0.5
-@export var leg_core_emit: float = 1.3
+@export var leg_core_emit: float = 1.6
 @export var leg_halo_w_m: Vector2 = Vector2(3.6, 8.0)
 @export var leg_halo_emit: float = 0.3
 ## The braid's weave runs along the leg at this speed (metres a second; frozen under reduce effects).
 @export var leg_flow_mps: float = 6.0
 ## How far the leg's hot core is whitened (0 = its ink; the filmic curve whitens bright light on its own).
-@export var leg_core_white: float = 0.2
+@export var leg_core_white: float = 0.5
 ## The braid strands and halos are drawn in the leg's ink saturated by this (the pastel ink itself on the core).
 @export var leg_sat: float = 2.2
-@export var leg_k: Dictionary = {"walked": 0.25, "next": 1.35, "later": 0.75, "end": 0.55}
+@export var leg_k: Dictionary = {"walked": 0.25, "next": 1.45, "later": 0.6, "end": 0.6}
+## int14: the TARGET leg also draws through the towers (no depth test) at this share, so the gold reads behind
+## the node it runs past.
+@export var leg_xray_k: float = 0.4
+## int14: the leg kinds drawn with chevrons along their walk (every `chev_every_m`, `chev_w_m` wide, swept back by
+## `chev_slope`, at `chev_emit`) and a core `chev_core_k` brighter, so END reads apart from the blue streets.
+@export var chev_kinds: PackedStringArray = PackedStringArray(["end"])
+@export var chev_every_m: float = 14.0
+@export var chev_w_m: float = 0.7
+@export var chev_slope: float = 0.9
+@export var chev_emit: float = 1.1
+@export var chev_core_k: float = 1.6
 ## Corners of a leg are rounded with this radius (metres) in `leg_corner_steps` steps.
 @export var leg_corner_m: float = 9.0
 @export var leg_corner_steps: int = 6
 ## A leg's lot walk is straightened within this many lots (its one-lot stair jogs smoothed out) before the fillets.
 @export var leg_simplify_lots: float = 1.6
 ## Each leg kind's lane across the street (metres to the left of its walk), so legs sharing a street stay apart.
-@export var leg_lane_m: Dictionary = {"target": -2.2, "then": 2.2, "end": 0.0, "walked": -2.2}
+@export var leg_lane_m: Dictionary = {"target": -3.4, "then": 3.4, "end": 0.0, "walked": -3.4}
 ## Light pools on the wet street along the legs: one omni light every `leg_light_every_m`, at `leg_light_h_m`, its
 ## energy and range (metres).
 @export var leg_light_every_m: float = 36.0
@@ -168,7 +207,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export_group("Ground")
 ## The wet asphalt: a noise puddle mask at `puddle_scale` per metre (share of puddles), puddle and wet roughness.
 @export var puddle_scale: float = 0.022
-@export var puddle_share: float = 0.45
+@export var puddle_share: float = 0.62
 @export var puddle_rough: float = 0.0
 @export var wet_rough: float = 0.09
 @export var ground_specular: float = 0.8
@@ -183,13 +222,20 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var refl_taps: int = 14
 @export var refl_wobble_px: float = 3.0
 ## The faked streak reflection (a vertical blur of the light above the ground, shifted down onto it, px at 1080p).
-@export var streak_on: bool = false
-@export var streak_near_px: float = 26.0
-@export var streak_far_px: float = 60.0
-@export var streak_k: float = 1.3
-@export var streak_taps: int = 12
+@export var streak_on: bool = true
+@export var streak_near_px: float = 14.0
+@export var streak_far_px: float = 150.0
+@export var streak_k: float = 0.9
+@export var streak_taps: int = 18
+## int14: only light brighter than this streaks.
+@export var streak_threshold: float = 0.3
 
 @export_group("Atmosphere")
+## int14: the low mist (Palette.NOIR_MIST x `mist_k`, thinning over `mist_h_m`, from `mist_near_m` to `mist_far_m`).
+@export var mist_k: float = 0.22
+@export var mist_h_m: float = 14.0
+@export var mist_near_m: float = 90.0
+@export var mist_far_m: float = 700.0
 ## Distance fog (per metre, its cap), ground fog (strength, height m), glow (HDR threshold, intensity, bloom) and
 ## the exposure.
 @export var fog_density_m: float = 0.0036
@@ -210,15 +256,18 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var ssr_steps: int = 96
 
 @export_group("Cells")
+## int14: a cell whose centre lot is not street is drawn only while a piece it takes is held (or it is hovered or
+## taken), and the building under it keeps its height.
+@export var cell_street_only: bool = true
 ## The placement cells on the stage (thin holo cells): line px and ink, alpha empty / hovered / filled (selected or
 ## taken), the hover lift and glow.
-@export var cell_line_px: float = 1.6
+@export var cell_line_px: float = 2.2
 @export var cell_inset_k: float = 0.86
 @export var cell_ink: Color = Palette.NOIR_NODE_CYAN
-@export var cell_line_alpha: float = 0.75
+@export var cell_line_alpha: float = 0.6
 @export var cell_fill_alpha: float = 0.06
-@export var cell_hover_alpha: float = 0.32
-@export var cell_hover_line_px: float = 2.6
+@export var cell_hover_alpha: float = 0.3
+@export var cell_hover_line_px: float = 3.2
 @export var cell_hover_ink: Color = Palette.WHITE_HOT
 @export var cell_taken_ink: Color = Palette.NOIR_LEG_TARGET
 @export var cell_taken_alpha: float = 0.42

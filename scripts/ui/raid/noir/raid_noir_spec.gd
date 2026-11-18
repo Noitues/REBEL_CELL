@@ -88,7 +88,47 @@ static func make(m: BCityMap, cfg: CityConfig, lk: RaidNoirStageLook, focus: Vec
 			juncs.append({"p": p, "ink": ink, "route": on_route})
 	var fw: Vector3 = CityIsoCamera.lot_to_world(cfg, focus)
 	return {"towers": towers, "chains": chains_w, "junctions": juncs, "legs": out_legs, "segs": segs,
-		"focus": Vector2(fw.x, fw.z), "window": win}
+		"focus": Vector2(fw.x, fw.z), "window": win, "props": props(towers, lk, Vector2(fw.x, fw.z))}
+
+
+## A deterministic share in [0, 1) for id `id` and salt `salt`. Pure.
+static func h01(id: String, salt: String) -> float:
+	return float(hash(id + ":" + salt) & 0xFFFF) / 65536.0
+
+
+## The fillers' rooftop units and blade signs (world): [{rect, y0, y1, ink, kind (0 wall, 4 sign)}]. A unit sits on a
+## filler the caps left whole; a sign hangs off a face of a filler near `focus` (world XZ) tall enough for it. Pure.
+static func props(towers: Array, lk: RaidNoirStageLook, focus: Vector2) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for tw: Dictionary in towers:
+		if bool(tw["node"]):
+			continue
+		var id: String = String(tw["id"])
+		var r: Rect2 = tw["rect"]
+		var h: float = float(tw["h"])
+		var whole: bool = h >= float(tw.get("h0", h)) - 0.001
+		if whole and h >= lk.bu(lk.min_h_m) and h01(id, "r") < lk.roof_unit_share:
+			var us: Vector2 = r.size * lk.roof_unit_k
+			var up: Vector2 = r.position + (r.size - us) * Vector2(h01(id, "x"), h01(id, "y"))
+			out.append({"rect": Rect2(up, us), "y0": h, "y1": h + lk.bu(lerpf(lk.roof_unit_m.x, lk.roof_unit_m.y, h01(id, "h"))),
+				"ink": Palette.NOIR_WALL, "kind": 0.0})
+		var sh: float = lk.bu(lerpf(lk.sign_h_m.x, lk.sign_h_m.y, h01(id, "gh")))
+		if lk.sign_inks.is_empty() or r.get_center().distance_to(focus) > lk.bu(lk.sign_near_m):
+			continue
+		if h < sh * 2.0 or h01(id, "g") >= lk.sign_share:
+			continue
+		var f: int = int(h01(id, "f") * 4.0) % 4
+		var o: float = lk.bu(lk.sign_out_m)
+		var th: float = lk.bu(lk.sign_thick_m)
+		var u: float = lerpf(0.2, 0.8, h01(id, "u"))
+		var cx: float = lerpf(r.position.x, r.end.x, u)
+		var cz: float = lerpf(r.position.y, r.end.y, u)
+		var sr: Rect2 = [Rect2(cx - th * 0.5, r.position.y - o, th, o), Rect2(r.end.x, cz - th * 0.5, o, th),
+			Rect2(cx - th * 0.5, r.end.y, th, o), Rect2(r.position.x - o, cz - th * 0.5, o, th)][f]
+		var y0: float = lerpf(h * 0.25, h - sh * 1.2, h01(id, "gy"))
+		out.append({"rect": sr, "y0": y0, "y1": y0 + sh,
+			"ink": lk.sign_inks[int(h01(id, "gi") * lk.sign_inks.size()) % lk.sign_inks.size()], "kind": 4.0})
+	return out
 
 
 ## The building cells of `m` inside `win` as towers: {rect (world XZ), h (BU), node, ink, id}; a node's cell is grown
@@ -122,7 +162,11 @@ static func _towers(m: BCityMap, cfg: CityConfig, lk: RaidNoirStageLook, win: Re
 		# rises to its full height past `bowl_far_m`
 		var dm: float = (Vector2(c.position) + Vector2(c.size) * 0.5).distance_to(focus) * cfg.lot_bu * lk.m_per_bu
 		var bowl: float = lerpf(lk.bowl_k, 1.0, smoothstep(lk.bowl_near_m, lk.bowl_far_m, dm))
-		out.append({"rect": _world_rect(cfg, Rect2(c), lk.inset_k), "h": maxf(lk.bu(lk.min_h_m), top2 * lk.height_k) * bowl,
+		var jit: float = 1.0 + lk.height_jit * (h01(str(k), "j") * 2.0 - 1.0)
+		if dm > lk.bowl_near_m and h01(str(k), "s") < lk.spire_share:
+			jit *= lk.spire_k
+		var h2: float = maxf(lk.bu(lk.min_h_m), top2 * lk.height_k) * bowl * jit
+		out.append({"rect": _world_rect(cfg, Rect2(c), lk.inset_k), "h": h2, "h0": h2,
 			"node": false, "ink": Palette.NOIR_WALL, "id": str(k)})
 	return out
 

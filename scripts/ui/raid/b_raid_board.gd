@@ -48,6 +48,8 @@ var entry_badges_on: bool = true
 ## fill when selected or taken. Picking is unchanged (the same polys).
 var noir: bool = false
 var noir_look: RaidNoirStageLook = RaidNoirStageLook.shared()
+## A-196 int14: the cells (index -> true) the noir stage draws at rest (open street); set by the view.
+var noir_street: Dictionary = {}
 var _mouse: Vector2 = Vector2.INF
 var _pencil: PencilSet = null
 
@@ -250,6 +252,8 @@ func _draw_noir_cells() -> void:
 			continue
 		var a: float = 1.0 if held == "" or lit.has(ci) else nl.cell_dim_alpha
 		var state: String = cell_state(ci)
+		if not noir_street.has(ci) and not lit.has(ci) and state != CELL_TAKEN and state != CELL_HOVER and ci != held_at:
+			continue
 		var poly := PackedVector2Array()
 		for q in polys[ci]:
 			poly.append(centers[ci] + (q - centers[ci]) * nl.cell_inset_k)
