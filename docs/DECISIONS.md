@@ -14121,3 +14121,8 @@ netrun deferred.
 - No RNG stream is drawn: the grid is a pure function of the raid seed (`raid_seed`, campaign seed + raid number) and the city / street data; the old risk was the campaign state read at the later stop (site states, claims), not a draw. Fixing at start removes it. Rule 2 is untouched.
 - Save: a save replays its inputs from the seed, so a mid-raid save regenerates the same fixed grids on load (tested); the format stays 6; a save from before this change replays under the new rule (the digest check refuses a real drift).
 - Deviates from prototype parity (G2): the page builds a later stop's grid when the raid reaches it. The golden replays still match; no fixture was changed.
+
+### SC8a (2026-11-17): end-screen data fixes before the B7 port
+- Ledger rows are one caption + one value in an HBox (monospace leader padded to a fixed column): on the folder's -2 degree tilt the old two-column grid put the value about a row above its caption.
+- "Fights" is now "Street fights fought" (it counts every street fight of every visit, not the sites). HQ integrity shows 0 for a loss at the HQ whatever is stored. The operatives log lists a callsign once. The footer shows "SEED n (NEXT n+1)"; SAME SEED AGAIN and the seed field are gone (designer 11-17).
+- Verdict words per end kind already differ in the build (boss REPELLED, cell TERMINATED, HQ OVERRUN, win AT LARGE); the headlines name the cause. No new words; the B7 port renames them per PORT_NOTE.

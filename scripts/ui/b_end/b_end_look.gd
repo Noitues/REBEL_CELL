@@ -74,7 +74,7 @@ const PATH := "res://content/config/b_end_look.tres"
 @export var note_tilt: float = 0.0
 @export var stamp_at: Vector2 = Vector2.ZERO
 @export var stamp_tilt: float = 0.0
-## The verbs' row (seed, NEW CAMPAIGN, SAME SEED AGAIN, MAIN MENU), right-aligned in this rect.
+## The verbs' row (the seed line, NEW CAMPAIGN, MAIN MENU), right-aligned in this rect.
 @export var verbs_rect: Rect2 = Rect2()
 ## Critic end r1: the verbs' type step (plate-sized stickers), the seed field's width and the memo paper's speckle (a
 ## share of the corp paper's toner speckle).

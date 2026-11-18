@@ -24,16 +24,16 @@ signal closed()
 @warning_ignore("unused_signal")
 signal intent(move: String)
 
-const SEED_MAX := 999999999
-## The leader dots after a memo caption (clipped to the caption's column).
-const LEADERS := 60
+## The fewest leader dots between a ledger caption and its value.
+const LEADER_MIN := 2
 ## The folder's drop: eased out on a cubic (D1 arrival; durations and offsets are BEndLook's).
 const DROP_EASE := Tween.EASE_OUT
 const DROP_TRANS := Tween.TRANS_CUBIC
 
 var gs: BCampaignSession = null
 var look: BEndLook = BEndLook.shared()
-var seed_box: SpinBox = null
+## SC8a: the footer's seed line (the run's seed and the next).
+var seed_text: Label = null
 var buttons: Dictionary = {}
 ## The facts the folder shows, as [caption, value] rows (the flow test reads them).
 var facts: Array = []
@@ -107,6 +107,15 @@ func stamp_word() -> String:
 	return tr("CASE CLOSED")
 
 
+## SC8a: the HQ integrity the screen shows: after the last raid, so 0 when the campaign was lost at our HQ (the rules set
+## that end at integrity 0; a stale stored value never shows full).
+func hq_integrity() -> int:
+	var c: BCampaignState = gs.c
+	if c.result == "lost" and c.end_kind == "hq":
+		return 0
+	return c.hq_hp
+
+
 ## SC3b: the T11 campaign-loss dossier shows when the campaign was lost at our HQ (HQ integrity 0).
 static func is_dossier(c: BCampaignState) -> bool:
 	return c.result == "lost" and c.end_kind == "hq"
@@ -138,7 +147,7 @@ func dossier_facts() -> Array:
 		[tr("RAIDS HELD"), str(held), false],
 		[tr("RAIDS LOST"), str(lost_raids), lost_raids > 0],
 		[tr("FINAL HEAT"), str(c.heat), false],
-		[tr("HQ INTEGRITY"), "%d / %d" % [c.hq_hp, c.hq_max], c.hq_hp < c.hq_max]]
+		[tr("HQ INTEGRITY"), "%d / %d" % [hq_integrity(), c.hq_max], hq_integrity() < c.hq_max]]
 
 
 ## The campaign facts (session log summary, sites, HQ integrity, raids, operatives lost), read from the session.
@@ -168,9 +177,9 @@ func campaign_facts() -> Array:
 	var none: String = tr("none")
 	# critic end r1: the memo shows the campaign, not the log (no seed / moves / refused / restarts: the seed is the
 	# footer's), and the claimed sites as a count, not a wall of street names
-	return [[tr("Corp"), c.corp], [tr("Fights"), str(c.fights.size())],
+	return [[tr("Corp"), c.corp], [tr("Street fights fought"), str(c.fights.size())],
 		[tr("Sites claimed"), "%d / %d" % [claimed.size(), total]],
-		[tr("Hacks"), "%d" % c.hacks.size()], [tr("HQ integrity"), "%d / %d" % [c.hq_hp, c.hq_max]],
+		[tr("Hacks"), "%d" % c.hacks.size()], [tr("HQ integrity"), "%d / %d" % [hq_integrity(), c.hq_max]],
 		[tr("Raids"), "%d  (%s)" % [c.raids.size(), ", ".join(gl) if not gl.is_empty() else none]], [tr("HQ damage from raids"), str(hq_dmg)],
 		[tr("Heat at the end"), str(c.heat)], [tr("Operatives lost"), ", ".join(c.lost_ops) if not c.lost_ops.is_empty() else none],
 		[tr("Crew at the end"), ", ".join(crew) if not crew.is_empty() else none]]
@@ -255,7 +264,9 @@ func _build_log() -> void:
 	var c: BCampaignState = gs.c
 	op_log = BEndLog.new(tr("SAMPLE LOG  //  IDENTIFIED OPERATIVES") if dossier else tr("IDENTIFIED OPERATIVES"))
 	op_log.name = "Log"
+	var listed: Dictionary = {}
 	for o in c.crew:
+		listed[o.cs] = true
 		var d: Resource = gs.K.classes.get(o.cls)
 		var cls: String = TextDb.t(d, "display_name") if d != null else o.cls
 		var status: String = tr("ACTIVE")
@@ -264,6 +275,9 @@ func _build_log() -> void:
 			status = tr("ON SITE (%s)") % (tr("HQ") if at == BCampaignState.HQ else at)
 		op_log.rows.append({"name": o.cs, "sub": tr("%s  lv %d") % [cls, o.lv], "status": status, "lost": false})
 	for cs in c.lost_ops:
+		if listed.has(cs):
+			continue  # SC8a: one row per operative (a callsign in both lists is listed once, with the crew)
+		listed[cs] = true
 		op_log.rows.append({"name": cs, "sub": "", "status": tr("DECEASED") if dossier else tr("LOST"), "lost": true})
 	if dossier:
 		_place(op_log, look.dossier_log_rect, look.dossier_log_tilt)
@@ -322,27 +336,13 @@ func _build_dossier_memo(house: CorpHouseStyle) -> void:
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD
 	status_label.custom_minimum_size.x = L.memo_caption_w + L.memo_value_w
 	_typed(v, tr("CAMPAIGN SUMMARY"), UiTheme.CAPTION, L.ink, true)
-	var grid := GridContainer.new()
+	var grid := VBoxContainer.new()
 	grid.name = "Summary"
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 0)
-	grid.add_theme_constant_override("v_separation", 0)
+	grid.add_theme_constant_override("separation", 0)
 	v.add_child(grid)
 	var i: int = 0
 	for row in facts:
-		var red: bool = bool(row[2])
-		var cap := _typed(grid, "%s %s" % [String(row[0]), ".".repeat(LEADERS)], UiTheme.BODY, L.ink, false)
-		cap.clip_text = true
-		cap.custom_minimum_size.x = L.memo_caption_w
-		var val := _typed(grid, String(row[1]), UiTheme.BODY, L.red if red else L.ink, true)
-		val.custom_minimum_size.x = L.memo_value_w
-		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		if i % 2 == 0:
-			for l: Label in [cap, val]:
-				var sb := StyleBoxFlat.new()
-				sb.bg_color = L.dossier_stripe
-				l.add_theme_stylebox_override("normal", sb)
-		memo_values[String(row[0])] = val
+		memo_values[String(row[0])] = _fact_row(grid, String(row[0]), String(row[1]), bool(row[2]), i % 2 == 0)
 		i += 1
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -370,7 +370,7 @@ func _build_dossier_verbs() -> void:
 	h.size = L.verbs_rect.size
 	h.add_theme_constant_override("separation", UiTheme.SP_S)
 	_board.add_child(h)
-	seed_box = null
+	_seed_label(h)
 	_button(h, "close", TextDb.mark("MAIN MENU"), VinylSticker.Fill.WHITE, func() -> void: closed.emit())
 	_button(h, "new", TextDb.mark("NEW CAMPAIGN"), VinylSticker.Fill.PINK, func() -> void: new_campaign.emit(gs.c.seed + 1))
 
@@ -414,27 +414,13 @@ func _build_memo(won: bool, house: CorpHouseStyle) -> void:
 	status_label = _typed(v, headline(), UiTheme.CAPTION, L.ink if won else L.red, true)
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD
 	status_label.custom_minimum_size.x = L.memo_caption_w + L.memo_value_w
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 0)
-	grid.add_theme_constant_override("v_separation", 0)
+	var grid := VBoxContainer.new()
+	grid.add_theme_constant_override("separation", 0)
 	v.add_child(grid)
-	# critic end r1: the plate's typewriter size, the values in a right-aligned column on their caption's line, every
-	# other row banded (as the dossier's summary) so a value reads with its caption across the tilted page
+	# critic end r1: the plate's typewriter size, every other row banded so a value reads with its caption
 	var i: int = 0
 	for row in facts:
-		var cap := _typed(grid, "%s %s" % [String(row[0]), ".".repeat(LEADERS)], UiTheme.BODY, L.ink, false)
-		cap.clip_text = true
-		cap.custom_minimum_size.x = L.memo_caption_w
-		var val := _typed(grid, String(row[1]), UiTheme.BODY, L.ink, true)
-		val.custom_minimum_size.x = L.memo_value_w
-		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		if i % 2 == 0:
-			for l: Label in [cap, val]:
-				var sb := StyleBoxFlat.new()
-				sb.bg_color = L.dossier_stripe
-				l.add_theme_stylebox_override("normal", sb)
-		memo_values[String(row[0])] = val
+		memo_values[String(row[0])] = _fact_row(grid, String(row[0]), String(row[1]), false, i % 2 == 0)
 		i += 1
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -451,6 +437,29 @@ func _build_memo(won: bool, house: CorpHouseStyle) -> void:
 	note.name = "Note"
 	folder.add_child(note)
 	note.position = L.note_at
+
+
+## SC8a: one ledger row, the caption with its dot leader and the value as two labels side by side in one line (the
+## typewriter face is monospace, so the leader is padded to a fixed character count and the value ends every row at the
+## same column). The old two-column grid put the value 290 px from its caption: on the folder's tilt the value rode
+## about a row above its caption. Returns the value label.
+func _fact_row(parent: Control, caption: String, value: String, red: bool, banded: bool) -> Label:
+	var L := look
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 0)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(row)
+	var adv: float = maxf(1.0, EndFaces.typed().get_string_size("0", HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.BODY)).x)
+	var chars: int = floori((L.memo_caption_w + L.memo_value_w) / adv)
+	var dots: int = maxi(LEADER_MIN, chars - caption.length() - value.length() - 1)
+	var cap := _typed(row, "%s %s" % [caption, ".".repeat(dots)], UiTheme.BODY, L.ink, false)
+	var val := _typed(row, value, UiTheme.BODY, L.red if red else L.ink, true)
+	if banded:
+		for l: Label in [cap, val]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = L.dossier_stripe
+			l.add_theme_stylebox_override("normal", sb)
+	return val
 
 
 func _typed(parent: Control, text: String, step: int, color: Color, bold: bool) -> Label:
@@ -484,23 +493,21 @@ func _build_verbs() -> void:
 	h.size = L.verbs_rect.size
 	h.add_theme_constant_override("separation", UiTheme.SP_S)
 	_board.add_child(h)
-	var sl := Label.new()
-	sl.text = tr("SEED")
-	sl.add_theme_font_override("font", EndFaces.typed_bold())
-	sl.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
-	sl.add_theme_color_override("font_color", Palette.TEXT_HI)
-	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(sl)
-	seed_box = SpinBox.new()
-	seed_box.min_value = 1
-	seed_box.max_value = SEED_MAX
-	seed_box.value = gs.c.seed + 1
-	seed_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_skin_seed(seed_box)
-	h.add_child(seed_box)
-	_button(h, "new", TextDb.mark("NEW CAMPAIGN"), VinylSticker.Fill.PINK, func() -> void: new_campaign.emit(int(seed_box.value)))
-	_button(h, "replay", TextDb.mark("SAME SEED AGAIN"), VinylSticker.Fill.YELLOW, func() -> void: new_campaign.emit(gs.c.seed))
+	_seed_label(h)
+	_button(h, "new", TextDb.mark("NEW CAMPAIGN"), VinylSticker.Fill.PINK, func() -> void: new_campaign.emit(gs.c.seed + 1))
 	_button(h, "close", TextDb.mark("MAIN MENU"), VinylSticker.Fill.WHITE, func() -> void: closed.emit())
+
+
+## SC8a (designer 11-17): the run's seed in the footer (no SAME SEED AGAIN, no seed field); NEW CAMPAIGN starts the next.
+func _seed_label(parent: Control) -> void:
+	seed_text = Label.new()
+	seed_text.name = "Seed"
+	seed_text.text = tr("SEED %d  (NEXT %d)") % [gs.c.seed, gs.c.seed + 1]
+	seed_text.add_theme_font_override("font", EndFaces.typed_bold())
+	seed_text.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
+	seed_text.add_theme_color_override("font_color", Palette.TEXT_HI)
+	seed_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	parent.add_child(seed_text)
 
 
 func _button(parent: Control, id: String, text: String, fill: VinylSticker.Fill, f: Callable) -> void:
@@ -540,25 +547,6 @@ func _desk(L: BEndLook) -> void:
 		if t == nt:
 			r.modulate = Color(Palette.NO_TINT, L.desk_grain)
 		add_child(r)
-
-
-## Critic end r1: the seed field as a typed paper label (no stock navy box).
-func _skin_seed(b: SpinBox) -> void:
-	var le: LineEdit = b.get_line_edit()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Palette.END_REPORT
-	sb.border_color = look.ink
-	sb.set_border_width_all(1)
-	sb.set_content_margin_all(UiTheme.SP_XS)
-	for st in ["normal", "focus", "read_only"]:
-		le.add_theme_stylebox_override(st, sb)
-	le.add_theme_font_override("font", EndFaces.typed_bold())
-	le.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
-	le.add_theme_color_override("font_color", look.ink)
-	le.add_theme_color_override("font_uneditable_color", look.ink_soft)
-	le.add_theme_color_override("caret_color", look.ink)
-	b.custom_minimum_size.x = look.seed_w
-	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 ## The memo's Heat line: the caption and the trace (the thresholds crossed, red dots the raids).
@@ -651,5 +639,3 @@ func _set_armed(on: bool) -> void:
 	armed = on
 	for b in buttons.values():
 		(b as Button).disabled = not on
-	if seed_box != null:
-		seed_box.editable = on

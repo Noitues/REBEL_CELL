@@ -72,7 +72,7 @@ func test_a_won_campaign_memo_shows_every_fact() -> void:
 	assert_eq(int(k.get("loop", 0)), claimed, "every claimed site is looped")
 	assert_eq(s.op_log.rows.size(), g.c.crew.size() + g.c.lost_ops.size(), "the log lists the crew and the lost")
 	var view := Rect2(Vector2.ZERO, VIEW)
-	for key in ["new", "replay", "close"]:
+	for key in ["new", "close"]:
 		assert_true(view.encloses((s.buttons[key] as Button).get_global_rect()), "%s inside the screen" % key)
 	assert_true(view.encloses(s.survey.get_global_rect()), "the survey print inside the screen")
 	assert_true(s.armed, "headless: the verbs are armed at once")
