@@ -139,39 +139,9 @@ func _door() -> String:
 
 
 func _build_tape() -> void:
-	var c: BCampaignState = gs.c
-	var tape := Panel.new()
-	tape.name = "HudTape"
+	var tape: Panel = BHqTape.make(gs.c)
 	tape.position = TAPE.position
-	tape.size = TAPE.size
-	tape.add_theme_stylebox_override("panel", BHqLook.box(BHqLook.GLASS, BHqLook.cyan(), 2.0, 2))
-	tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(tape)
-	var h := HBoxContainer.new()
-	h.position = Vector2(10, 6)
-	h.size = TAPE.size - Vector2(20, 12)
-	h.add_theme_constant_override("separation", 10)
-	tape.add_child(h)
-	h.add_child(BHqLook.text(tr("HQ"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID))
-	var bar := Control.new()
-	bar.custom_minimum_size = Vector2(120, 34)
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var hp: int = c.hq_hp
-	var hmax: int = maxi(1, c.hq_max)
-	bar.draw.connect(func() -> void:
-		var n: int = mini(hmax, 20)
-		var w: float = (bar.size.x - (n - 1) * 2.0) / n
-		for i in n:
-			var lit: bool = float(i + 1) <= float(hp) * n / hmax + 0.001
-			bar.draw_rect(Rect2(i * (w + 2.0), 9, w, 16), Palette.GAIN if lit else Palette.DESK_METAL))
-	h.add_child(bar)
-	h.add_child(BHqLook.text("%d/%d" % [c.hq_hp, c.hq_max], Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI))
-	h.add_child(BHqLook.text(tr("CR"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID))
-	var cr := BHqLook.text(str(c.credits), Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.CELL_ACID)
-	cr.name = "Credits"
-	h.add_child(cr)
-	h.add_child(BHqLook.text(tr("HEAT"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID))
-	h.add_child(BHqLook.text(str(c.heat), Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.HEAT_FLAGGED))
 
 
 func _build_head() -> void:
@@ -288,9 +258,9 @@ func move_sticker(parent: Control, label: String, move: String, why: Dictionary,
 	return s
 
 
-## The grease-pencil words of a price the cell cannot pay ("NEEDS 14 CR").
+## The grease-pencil words of a price the cell cannot pay ("Need 14 Credits": the real price).
 static func needs_words(need: int) -> String:
-	return TranslationServer.translate("needs %d cr") % need
+	return TranslationServer.translate("Need %d Credits") % need
 
 
 ## A small text button that sends `move` (a row's +SLOT, MERGE), disabled with its reason as the tooltip and a red line.
