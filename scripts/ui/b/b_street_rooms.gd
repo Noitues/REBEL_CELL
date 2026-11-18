@@ -81,6 +81,35 @@ static func storey_box(cfg: CityConfig, rec: Dictionary, ground_y: float, prisms
 	return with_box(cfg, r, ground_y, foot, y)
 
 
+## Art lane A (netrun E4: rooms as full storefronts): storey_box's record with its box widened to the whole street face of
+## the room's frontage lot (`rec.lot`) less zr_e_room_side_bu a side, its front on that lot face, same storey, height and
+## depth. The building's own face may be narrower (a setback tower): the box then stands proud of it and the kit's walls close
+## it. `face_out` (world x/z, netrun E7): when set, the front is the lot face whose outward normal is nearest that direction
+## (the run street's, toward the camera), not the face toward the record's own street lot (a corner lot's cross street). Pure.
+static func storefront_box(cfg: CityConfig, rec: Dictionary, ground_y: float, prisms: Array[Dictionary], storey: int,
+		face_out: Vector2 = Vector2.ZERO) -> Dictionary:
+	var r: Dictionary = storey_box(cfg, rec, ground_y, prisms, storey)
+	var b: Dictionary = r.get("box", {}) if not r.is_empty() else {}
+	if b.is_empty():
+		return r
+	var lot: Vector2i = rec.get("lot", Vector2i.ZERO)
+	var street_w: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(rec.get("street", lot)) + Vector2(0.5, 0.5))
+	var lp: PackedVector2Array = cell_poly(cfg, Rect2i(lot, Vector2i.ONE))
+	var face: Array = facing_edge(lp, face_out) if face_out != Vector2.ZERO else front_edge(lp, Vector2(street_w.x, street_w.z))
+	var fa: Vector2 = face[0]
+	var fb: Vector2 = face[1]
+	var s: Vector2 = (fb - fa).normalized()
+	var t: Vector2 = -(face[2] as Vector2)
+	var h: Vector3 = b["half"]
+	var hx: float = maxf(fa.distance_to(fb) * 0.5 - cfg.zr_e_room_side_bu, h.x)
+	var mid: Vector2 = (fa + fb) * 0.5
+	var c: Vector2 = mid + t * (cfg.zr_room_inset_bu + h.z)
+	var out: Dictionary = r.duplicate()
+	out["box"] = {"centre": Vector3(c.x, (b["centre"] as Vector3).y, c.y), "half": Vector3(hx, h.y, h.z), "s": s, "t": t, "door": mid,
+		"base": b["base"], "top": b["top"], "underground": false}
+	return out
+
+
 ## Record `rec` with its box (`room_box`) under "box" (a copy; the rules' record is never changed).
 static func with_box(cfg: CityConfig, rec: Dictionary, ground_y: float, foot: PackedVector2Array = PackedVector2Array(),
 		base_y: float = INF) -> Dictionary:
@@ -127,10 +156,35 @@ static func front_edge(poly: PackedVector2Array, sp: Vector2) -> Array:
 			if dd < best_d - 0.0001:
 				best_d = dd
 				best = i
-	var e: int = best if best >= 0 else most
+	return _edge_out(poly, best if best >= 0 else most, c)
+
+
+## Netrun E7: the edge of polygon `poly` (world x/z) whose outward normal is nearest direction `out` (ties: the first edge),
+## in front_edge's form: [a, b, outward normal], a on the left of someone looking at it. Pure.
+static func facing_edge(poly: PackedVector2Array, out: Vector2) -> Array:
+	var c := Vector2.ZERO
+	for p in poly:
+		c += p
+	c /= float(maxi(poly.size(), 1))
+	var o: Vector2 = out.normalized()
+	var best: int = 0
+	var best_k: float = -INF
+	for i in poly.size():
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % poly.size()]
+		if a.distance_squared_to(b) < 0.0001:
+			continue
+		var k: float = _outward(a, b, c).dot(o)
+		if k > best_k + 0.0001:
+			best_k = k
+			best = i
+	return _edge_out(poly, best, c)
+
+
+## Edge `e` of `poly` (centroid `c`) as [a, b, outward normal]: the face reads left to right from outside (a on the left).
+static func _edge_out(poly: PackedVector2Array, e: int, c: Vector2) -> Array:
 	var ea: Vector2 = poly[e]
 	var eb: Vector2 = poly[(e + 1) % poly.size()]
-	# the face reads left to right from the street: a is on the left of someone looking at it
 	var no: Vector2 = _outward(ea, eb, c)
 	if (eb - ea).cross(no) > 0.0:
 		var tmp: Vector2 = ea

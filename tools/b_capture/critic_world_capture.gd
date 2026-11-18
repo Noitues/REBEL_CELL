@@ -592,11 +592,11 @@ func _rs1b_show() -> void:
 			(sk.stop_layer.get("ends") as Array).size() if sk != null and sk.stop_layer != null and sk.stop_layer.get("ends") is Array else -1])
 
 
-func _rs1b_drag() -> void:
+func _rs1b_drag() -> Array:
 	var rv: BRaidView = _raid_view()
 	if rv == null or rv.model == null or rv.board == null:
 		_missing("b2_target_drag")
-		return
+		return []
 	var pid: String = ""
 	var slot: int = -1
 	for pc in rv.model.pieces():
@@ -611,7 +611,7 @@ func _rs1b_drag() -> void:
 			break
 	if pid == "":
 		_missing("b2_target_drag")
-		return
+		return []
 	# the pointer over the slot (the view's pointer seam), so the held sticker hangs by it as under a real drag
 	rv.pointer_seam = rv.board.position + rv.board.centers[slot]
 	rv.hold(pid)
@@ -622,6 +622,7 @@ func _rs1b_drag() -> void:
 	rv.hold("")
 	rv.pointer_seam = Vector2(INF, INF)
 	await _frames(5)
+	return [pid, slot]
 
 
 func _rs1b() -> void:
@@ -632,10 +633,18 @@ func _rs1b() -> void:
 	await _shot("a_target_brief")
 	g.move("deploy")
 	await _rs1b_show()
-	await _shot("b_target_plan")
 	# RS1b pass 6 (judge raid_ig9: "show placement in progress"): a weapon held over its first free slot (the ghost and
-	# its reach), staged through the view's own hold / hover seams; dropped again before the rounds
-	await _rs1b_drag()
+	# its reach), staged through the view's own hold / hover seams
+	# RS1b pass 11 (judge raid_ig14: "after the drop nothing shows placed"): the drag comes first and is then dropped
+	# for real on that cell (the view's click_cell, the rules' own move), and the plan is shot with it placed
+	var drop: Array = await _rs1b_drag()
+	if not drop.is_empty():
+		var rv: BRaidView = _raid_view()
+		rv.hold(String(drop[0]))
+		rv.click_cell(int(drop[1]))
+		await _rs1b_show()
+		print("CRITICCAP rs1b dropped %s on %d: at=%d" % [String(drop[0]), int(drop[1]), int(_raid_view().model.piece(String(drop[0])).get("at", -1))])
+	await _shot("b_target_plan")
 	# the rounds play on (the rules' own moves): each later stop is shot at its plan, before its first round
 	var hq_shot: bool = false
 	var next_shot: bool = false

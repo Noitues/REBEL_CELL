@@ -308,6 +308,12 @@ func layout_stops() -> void:
 	stop_layer.lanes = _lane_chips() if sp == BRaidView.STEP_PLAN else ([] as Array[Dictionary])
 	# RS1b pass 7 (raid_ig10): the corp routes' entry badges, for the stop layer to draw outside the ring
 	stop_layer.entries = _entries()
+	stop_layer.drag_on = view.held != ""
+	stop_layer.hq_anchor = Vector2.INF
+	if view.board != null and view.board.hq_stop() and view.board.rs != null and view.board.rs.grid.hq >= 0 \
+			and view.board.rs.grid.hq < view.board.centers.size():
+		stop_layer.hq_anchor = stop_layer.get_global_transform().affine_inverse() \
+			* (view.board.get_global_transform() * view.board.centers[view.board.rs.grid.hq])
 	# RS1b pass 5 (raid_ig8: one clean route, no loops, round the board): on a compact plan the legs keep outside the
 	# stop fought's ring
 	stop_layer.clean_legs()

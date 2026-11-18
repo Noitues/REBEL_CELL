@@ -15,10 +15,17 @@ const FOOTER_H := 48.0
 const MARGIN_X := 40
 const TRAY_MIN_H := 64.0
 const SLOT_GAP := 8
-const PICKED_MARK_TILT := -0.09
-## The PICKED mark rides the portrait's lower edge at the card's right corner, on the plate's baseline, clear of the face.
-const PICKED_MARK_INSET_X := 84.0
-const PICKED_MARK_RISE := 20.0
+## The PICKED mark sits on the name plate's right edge (OP2), level with it, clear of the face.
+const PICKED_MARK_GAP := 4.0
+const PLATE_PAD_X := 18.0
+const PLATE_PAD_Y := 5.0
+const PICKED_MARK_H := 28.0
+const PICKED_MARK_PX := 17
+const CELL_LABEL_H := 28.0
+const PAYLOAD_RULE_W := 2.0
+const HEX_SIDES := 6
+const STICKER_DARKEN := 0.35
+const HEX_BORDER := 3.0
 
 var look: BOpsLook = BOpsLook.shared()
 
@@ -26,6 +33,15 @@ var look: BOpsLook = BOpsLook.shared()
 func _rebuild() -> void:
 	clear(self)
 	var c: BCampaignState = gs.c
+	if look.backdrop_texture != null:
+		var bg := TextureRect.new()  # OP2: the blurred, vignetted safehouse plate (art's A4), not flat navy
+		bg.name = "Backdrop"
+		bg.texture = look.backdrop_texture
+		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(bg)
 	var dim := ColorRect.new()
 	dim.name = "Dim"
 	dim.color = look.backdrop_dim
@@ -70,7 +86,7 @@ func _card(o: BOperativeState, slot: int) -> Control:
 		card.rotation = deg_to_rad(look.picked_tilt_deg)
 		card.z_index = 1
 	var w: float = look.card_size.x
-	var sb := GlassPanel.new(look.body, look.picked_edge if on else look.edge, on, false)  # CO1: the one glass, bevelled when picked
+	var sb := GlassPanel.new(look.body.lerp(col, look.body_tint), look.picked_edge if on else look.edge, on, false)  # CO1: the one glass, bevelled when picked
 	var panel := Panel.new()
 	panel.add_theme_stylebox_override("panel", sb)
 	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -102,11 +118,17 @@ func _card(o: BOperativeState, slot: int) -> Control:
 	if on:
 		var mark := PanelContainer.new()
 		mark.name = "PickedMark"
-		mark.add_theme_stylebox_override("panel", BHqLook.box(look.picked_edge, look.picked_edge, 0.0, look.chip_corner))
-		mark.position = Vector2(w - inset - PICKED_MARK_INSET_X, inset + look.bust_height - PICKED_MARK_RISE)
-		mark.rotation = PICKED_MARK_TILT
+		var msb: StyleBoxFlat = BHqLook.box(look.picked_edge, look.picked_edge, 0.0, look.chip_corner)
+		msb.content_margin_left = 8.0
+		msb.content_margin_right = 8.0
+		mark.add_theme_stylebox_override("panel", msb)
+		var pf: Font = Palette.display()
+		var plate_w: float = pf.get_string_size(o.cs.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, PLATE_PX).x + PLATE_PAD_X
+		var plate_h: float = pf.get_height(PLATE_PX) + PLATE_PAD_Y
+		mark.position = Vector2(plate.position.x + plate_w + PICKED_MARK_GAP, plate.position.y + (plate_h - PICKED_MARK_H) * 0.5)
+		mark.custom_minimum_size.y = PICKED_MARK_H
 		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		mark.add_child(BHqLook.text(tr("PICKED"), Palette.display(), look.picked_mark_px, look.chip_ink))
+		mark.add_child(BHqLook.text(tr("PICKED"), Palette.display(), PICKED_MARK_PX, look.chip_ink))
 		card.add_child(mark)
 	# class chip (filled in the class color) and perk chips (outlined)
 	var chips := HBoxContainer.new()
@@ -129,21 +151,28 @@ func _card(o: BOperativeState, slot: int) -> Control:
 		wy += 30.0
 	# payloads: the signature stickers, a count from the data
 	var sig: PackedStringArray = (gs.K.classes[o.cls] as BClassData).class_starter_deck
-	var py: float = inset + look.bust_height + 46.0 + 30.0 * maxi(1, o.starters.size()) + 6.0
-	var sec := BHqLook.text("%s %d" % [tr("PAYLOADS"), gs.starter_cards(o.cls).size()], Palette.display(), SECTION_PX + 2, Palette.TEXT_MID)
+	var py: float = inset + look.bust_height + 46.0 + 30.0 * maxi(1, o.starters.size()) + 8.0
+	var sec := BHqLook.text("%s · %d" % [tr("PAYLOADS"), gs.starter_cards(o.cls).size()], Palette.display(), SECTION_PX + 4, Palette.TEXT_HI)
 	sec.name = "PayloadsLabel"
 	sec.position = Vector2(inset + 4.0, py)
 	card.add_child(sec)
+	var rule := ColorRect.new()
+	rule.color = Color(col, 0.6)
+	rule.position = Vector2(inset + 4.0 + sec.get_combined_minimum_size().x + 8.0, py + (sec.get_combined_minimum_size().y - PAYLOAD_RULE_W) * 0.5)
+	rule.size = Vector2(maxf(0.0, w - inset - 4.0 - rule.position.x), PAYLOAD_RULE_W)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(rule)
 	var cell: float = (w - inset * 2.0 - 8.0) / maxf(1.0, float(sig.size()))
 	for i in sig.size():
-		var st := _sticker(String(sig[i]), look.sticker_px, col)
-		st.position = Vector2(inset + 4.0 + cell * i + (cell - look.sticker_px) * 0.5, py + 20.0)
+		var key: String = String(sig[i])
+		var st := _sticker(key, look.sticker_px, _kind_col(key))
+		st.position = Vector2(inset + 4.0 + cell * i + (cell - look.sticker_px) * 0.5, py + 26.0)
 		card.add_child(st)
-		var nl := BHqLook.text(card_name(String(sig[i])).to_upper(), Palette.display(), STICKER_LABEL_PX, Palette.TEXT_HI)
-		nl.position = Vector2(inset + 4.0 + cell * i, py + 20.0 + look.sticker_px + 2.0)
-		nl.size = Vector2(cell, 16)
+		var nl := BHqLook.text(card_name(key).to_upper(), Palette.display(), STICKER_LABEL_PX, Palette.TEXT_HI)  # fixed-width cell, wraps at spaces
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD
+		nl.position = Vector2(inset + 4.0 + cell * i + 1.0, py + 26.0 + look.sticker_px + 3.0)
+		nl.size = Vector2(cell - 2.0, CELL_LABEL_H)
 		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		nl.clip_text = true
 		card.add_child(nl)
 	# the footer strip with PICK / DROP
 	var foot := Panel.new()
@@ -157,9 +186,9 @@ func _card(o: BOperativeState, slot: int) -> Control:
 	b.position = Vector2((w - look.button_size.x) * 0.5, look.card_size.y - inset - FOOTER_H + (FOOTER_H - look.button_size.y) * 0.5)
 	card.add_child(b)
 	# the class badge, and the CREW n tab on the picked card
-	var badge: Control = BHqLook.class_badge(o.cls, look.badge_px)
+	var badge: Control = _hex_badge(o.cls, look.badge_px)
 	badge.name = "Badge_" + o.cls
-	badge.position = Vector2(-10, -14)
+	badge.position = Vector2(-12, -16)
 	card.add_child(badge)
 	if on:
 		card.add_child(_crew_tab(slot + 1, w))
@@ -210,7 +239,7 @@ func _sticker(card_key: String, px: float, col: Color) -> Control:
 	s.draw.connect(func() -> void:
 		var c: Vector2 = Vector2(px, px) * 0.5
 		s.draw_circle(c, px * 0.5, look.edge)
-		s.draw_circle(c, px * 0.5 - ring, col.darkened(0.45))
+		s.draw_circle(c, px * 0.5 - ring, col.darkened(STICKER_DARKEN))
 		CardIcons.draw(s, icons, card_key, c, px * look.sticker_icon_share))
 	return s
 
@@ -227,7 +256,19 @@ func _pick_button(text: String, move: String, drop: bool) -> Button:
 	if drop:
 		GlassPanel.style_chip(b, look.drop_edge, Palette.TEXT_HI)
 	else:
-		GlassPanel.style_chip(b, look.edge, look.pick_idle_ink)
+		# idle: a dim yellow fill with dark ink (reads enabled); hovered: the bright lime
+		var states: Dictionary = {"normal": [look.pick_idle_fill, look.pick_idle_edge], "hover": [look.pick_hot_fill, look.edge],
+			"pressed": [look.pick_hot_fill.darkened(GlassPanel.HOT_LIFT), look.edge], "disabled": [look.pick_idle_fill, look.pick_idle_edge],
+			"focus": [Color(look.pick_idle_fill, 0.0), Palette.FOCUS]}
+		for st: String in states.keys():
+			var g := GlassPanel.new(states[st][0], states[st][1], st == "pressed", st == "hover")
+			g.set_content_margin(SIDE_LEFT, UiTheme.SP_M)
+			g.set_content_margin(SIDE_RIGHT, UiTheme.SP_M)
+			b.add_theme_stylebox_override(st, g)
+		b.add_theme_color_override("font_color", look.pick_idle_ink)
+		b.add_theme_color_override("font_hover_color", look.pick_hot_ink)
+		b.add_theme_color_override("font_pressed_color", look.pick_hot_ink)
+		b.add_theme_color_override("font_focus_color", look.pick_idle_ink)
 	b.add_theme_font_override("font", Palette.display())
 	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.TITLE))
 	b.pressed.connect(func() -> void: intent.emit(move))
@@ -270,7 +311,7 @@ func _tray(c: BCampaignState) -> Control:
 	h.add_child(BHqLook.text(tr("EVERY OPERATIVE BRINGS"), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_MID))
 	for e in _core_counts(c):
 		var key: String = String(e[0])
-		var s := _sticker(key, look.tray_sticker_px, Palette.CELL_PINK)
+		var s := _sticker(key, look.tray_sticker_px, _kind_col(key))
 		h.add_child(s)
 		var n: int = int(e[1])
 		h.add_child(BHqLook.text(card_name(key).to_upper() + ((" x%d" % n) if n > 1 else ""), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI))
@@ -349,6 +390,35 @@ func _start_button(armed: bool) -> Button:
 	b.disabled = not armed
 	b.pressed.connect(func() -> void: intent.emit("start"))
 	return b
+
+
+## The payload card's kind color (the fight's program sticker colors, DefaceLook), so each payload reads as its own.
+func _kind_col(card_key: String) -> Color:
+	var d: BCardData = gs.K.card(card_key)
+	return DefaceLook.shared().kind_color(d.kind if d != null else "")
+
+
+## OP2: the class badge as a large hexagon in the class color with a paper border and the class glyph.
+func _hex_badge(cls: String, px: float) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(px, px)
+	c.size = Vector2(px, px)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var col: Color = BHqLook.class_color(cls)
+	var rl: RaidLook = RaidLook.shared()
+	var gid: String = String(rl.class_glyphs.get(cls.to_upper(), ""))
+	c.draw.connect(func() -> void:
+		var ctr: Vector2 = Vector2(px, px) * 0.5
+		var outer := PackedVector2Array()
+		var inner := PackedVector2Array()
+		for k in HEX_SIDES:
+			var a: float = TAU * float(k) / float(HEX_SIDES) + TAU / float(HEX_SIDES * 2)
+			outer.append(ctr + Vector2(cos(a), sin(a)) * px * 0.5)
+			inner.append(ctr + Vector2(cos(a), sin(a)) * (px * 0.5 - HEX_BORDER))
+		c.draw_colored_polygon(outer, look.edge)
+		c.draw_colored_polygon(inner, col)
+		RaidGlyphs.draw(c, rl, gid, ctr, px * 0.5, Palette.PAPER))
+	return c
 
 
 func _class_word(k: String) -> String:

@@ -441,7 +441,7 @@ static func room_ok(m: BCityMap, k: int) -> bool:
 ## storey, bottom floors when tall; "own" set), the Solace HQ (a frontage room on the HQ's lot, storey 0: the HQ landmark
 ## is art's, so no height), an adjacent building, or an underground room (basement or plaza, tier 1) under the slot's
 ## frontage lot for a park site. Carries "end": the class name (END_NAMES).
-static func _end_room(m: BCityMap, run: Dictionary, end: Dictionary, l: int, depth: int) -> Dictionary:
+static func _end_room(m: BCityMap, run: Dictionary, end: Dictionary, l: int, depth: int, ug: Underground = null) -> Dictionary:
 	var i: int = int(end["i"])
 	var k: int = int(end["k"])
 	var f: Vector2i = run["frontage"][i]["lot"]
@@ -458,6 +458,7 @@ static func _end_room(m: BCityMap, run: Dictionary, end: Dictionary, l: int, dep
 			"under_kind": "", "tier": TIER_NONE, "run_i": i, "front_lot": f, "hq": true, "frame_bu": 0.0}
 	else:
 		rec = _above(m, run, i, k, storey_of(m, l, depth, int(run["frontage"][i]["floors"]), is_tall(m, k)))
+	_seat_rec(m, ug, rec)
 	rec["own"] = int(end["cls"]) == END_AT
 	rec["end"] = END_NAMES[int(end["cls"])]
 	return rec
@@ -494,13 +495,14 @@ static func place_rooms(m: BCityMap, run: Dictionary, layers: Array, bound: bool
 	var stack_under: bool = bool(run.get("stack_under", m.cfg.run_stack_under))
 	var under_n: int = 0
 	var seen_n: int = 0
+	var ug: Underground = m.underground_for(run)  # PG8a: the underground planner of this run (null = off)
 	var bu: float = m.lot_bu if m.lot_bu > 0.0 else 1.0
 	var walk_n: int = mini(int(run.get("walk_n", n)), n)
 	# RC4: the last room's slot (end_slot) is reserved before any other room is laid
 	var end: Dictionary = run.get("end", {})
 	var end_rec: Dictionary = {}
 	if not end.is_empty() and depth > 0:
-		end_rec = _end_room(m, run, end, depth - 1, depth)
+		end_rec = _end_room(m, run, end, depth - 1, depth, ug)
 		if bool(end["under"]):
 			used_under["f/%d" % int(end["i"])] = true
 		elif int(end["k"]) >= 0:
@@ -541,7 +543,7 @@ static func place_rooms(m: BCityMap, run: Dictionary, layers: Array, bound: bool
 					var r: float = reach * float(stp)
 					var order: Array[int] = _window(t, r, n)
 					for kind in ([true, false] if want_under else [false, true]):
-						rec = _take_under(m, run, order, used_under) if kind else _take_above(m, run, order, l, depth, used_above, lot_rooms)
+						rec = _take_under(m, run, order, used_under, false, ug) if kind else _take_above(m, run, order, l, depth, used_above, lot_rooms)
 						if not rec.is_empty():
 							break
 					if rec.is_empty() and stp == 1 and stack > 0:
@@ -549,7 +551,7 @@ static func place_rooms(m: BCityMap, run: Dictionary, layers: Array, bound: bool
 						rec = _take_above(m, run, order, l, depth, used_above, lot_rooms, stack)
 					if rec.is_empty() and stp == 1 and stack_under:
 						# RC4b stacked floors below grade: the lower level under a taken road-level room
-						rec = _take_under(m, run, order, used_under, true)
+						rec = _take_under(m, run, order, used_under, true, ug)
 					if not rec.is_empty() and rec.has("stacked"):
 						stacked += 1
 					if not rec.is_empty():
@@ -572,7 +574,7 @@ static func place_rooms(m: BCityMap, run: Dictionary, layers: Array, bound: bool
 			rec["slot_x_bu"] = null  # reserved: a later slot within an underground tier (art), not laid yet
 			recs[id] = rec
 	if bound:
-		_bound_frames(m, layers, recs)
+		_bound_frames(m, layers, recs, ug)
 	return {"recs": recs, "widened": widened, "street": street, "under": under_n, "stacked": stacked}
 
 
@@ -668,7 +670,7 @@ static func _take_above(m: BCityMap, run: Dictionary, order: Array[int], l: int,
 ## RC4b `stack` (stacked floors below grade, `run_stack_under`): instead the lower level under a street lot whose road-level
 ## room is taken (the lower drop, tier 1, `underground_depth_bu`, clamped by the frame rule; same subway / utility kind),
 ## nearest first; the record carries "stacked" -1.
-static func _take_under(m: BCityMap, run: Dictionary, order: Array[int], used: Dictionary, stack: bool = false) -> Dictionary:
+static func _take_under_plain(m: BCityMap, run: Dictionary, order: Array[int], used: Dictionary, stack: bool = false) -> Dictionary:
 	var cells: Array[Vector2i] = run["cells"]
 	if stack:
 		for i in order:
@@ -697,11 +699,43 @@ static func _take_under(m: BCityMap, run: Dictionary, order: Array[int], used: D
 	return {}
 
 
+## An underground room (see _take_under_plain), seated in the underground planner's volumes when `ug` is given.
+static func _take_under(m: BCityMap, run: Dictionary, order: Array[int], used: Dictionary, stack: bool = false, ug: Underground = null) -> Dictionary:
+	var rec: Dictionary = _take_under_plain(m, run, order, used, stack)
+	_seat_rec(m, ug, rec)
+	return rec
+
+
+## PG8a (designer A-195): seats underground room `rec` in a legal room box of the planner `ug` (Underground.slots_at) on its
+## run lot: a basement under its building's footprint, a plaza's undercroft, under the street the metro box (a station,
+## a rail tunnel) or the utility gallery, the lower drop under the street the undercity tunnel or the deep service corridor.
+## The room's depth_bu becomes the box's bottom (metres through Underground.bu_of); rec["slot"] is the box. Nothing else
+## of the record changes (kinds, tiers, lots: the rules outcome is the planner's own to not touch). No `ug`, no room
+## volume there: the record keeps its configured depth and has no "slot".
+static func _seat_rec(m: BCityMap, ug: Underground, rec: Dictionary) -> void:
+	if ug == null or rec.is_empty() or not bool(rec.get("underground", false)):
+		return
+	var kinds: Array[StringName] = []
+	var zone: StringName = Underground.ZONE_CARRIAGEWAY
+	if int(rec["tier"]) == TIER_STREET:
+		kinds = [Underground.K_METRO, Underground.K_UTILITY]
+	elif rec.has("stacked"):
+		kinds = [Underground.K_TUNNEL, Underground.K_SERVICE]
+	else:
+		zone = Underground.ZONE_FRONTAGE
+		kinds = [Underground.K_BASEMENT, Underground.K_SERVICE]
+	var c: Array[Dictionary] = ug.slots_at(int(rec["run_i"]), zone, kinds)
+	if c.is_empty():
+		return
+	rec["slot"] = (c[0] as Dictionary).duplicate()
+	rec["depth_bu"] = Underground.bu_of(float(c[0]["z1"]), m.m_per_bu)
+
+
 ## The frame rule on the run (RC2's, reduced to the frame windows along the run): per street frame (BCityMap.frames), the
 ## tallest frontage room (its frame_bu: the roof, or a tall building's room storey, RC4) plus the deepest underground room
 ## stays within `frame_span_max_bu`: the frame's tier 2 rooms are clamped (never shallower than under_street_depth_bu, the
 ## tier 1 depth, nor underground_min_bu). The frontage is the street's own, so nothing moves.
-static func _bound_frames(m: BCityMap, layers: Array, recs: Dictionary) -> void:
+static func _bound_frames(m: BCityMap, layers: Array, recs: Dictionary, ug: Underground = null) -> void:
 	var floor_bu: float = maxf(m.cfg.underground_min_bu, m.cfg.under_street_depth_bu)
 	for w in m.frames(layers.size()):
 		var above: float = 0.0
@@ -713,5 +747,32 @@ static func _bound_frames(m: BCityMap, layers: Array, recs: Dictionary) -> void:
 		for li in w:
 			for nd in layers[li]:
 				var r: Dictionary = recs[int(nd[0])]
-				if bool(r["underground"]) and int(r["tier"]) == TIER_LOWER and above + float(r["depth_bu"]) > m.cfg.frame_span_max_bu:
+				if r.has("slot"):
+					_clamp_slot(m, ug, r, above, floor_bu)
+				elif bool(r["underground"]) and int(r["tier"]) == TIER_LOWER and above + float(r["depth_bu"]) > m.cfg.frame_span_max_bu:
 					r["depth_bu"] = maxf(floor_bu, minf(float(r["depth_bu"]), m.cfg.frame_span_max_bu - above))
+
+
+## PG8a: the frame rule for a seated room: its depth stays within what the frame leaves (cap - above, never under the tier
+## floor), its box cut to that depth. A box no longer holding a room of `underground_planner room_min_m` at that depth is
+## re-seated in the shallowest room box of its lot (still a legal volume), else the room loses its slot and keeps the
+## depth (reported by the planner's test, never silent).
+static func _clamp_slot(m: BCityMap, ug: Underground, r: Dictionary, above: float, floor_bu: float) -> void:
+	var allowed_bu: float = maxf(floor_bu, m.cfg.frame_span_max_bu - above)
+	if float(r["depth_bu"]) <= allowed_bu + 0.0001:
+		return
+	var allowed_m: float = allowed_bu * m.m_per_bu
+	var s: Dictionary = r["slot"]
+	if float(s["z0"]) + ug.cfg.room_min_m > allowed_m:
+		s = {}
+		for c in ug.slots_at(int(r["run_i"]), StringName(s["zone"])):
+			if float(c["z0"]) + ug.cfg.room_min_m <= allowed_m and (s.is_empty() or float(c["z0"]) < float(s["z0"])):
+				s = (c as Dictionary).duplicate()
+		if s.is_empty():
+			r.erase("slot")
+			r["depth_bu"] = allowed_bu
+			return
+	s = s.duplicate()
+	s["z1"] = minf(float(s["z1"]), allowed_m)
+	r["slot"] = s
+	r["depth_bu"] = Underground.bu_of(float(s["z1"]), m.m_per_bu)

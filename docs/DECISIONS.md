@@ -14219,6 +14219,118 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
   `shaders/b_hq/hq_platter.gdshader`, its marks seeded by wedge index, its glitch clock a TIME ambient loop stopped under reduce
   effects (no tween). Seam for build's SC6b layout: `show_integrity(integrity, max_integrity, next_repair)`.
 
+## Netrun E in game, ig1 (art lane A, branch art/netrun-e, 2026-11-17)
+
+A-184 as clarified: E's cutaway street adapted onto the real game street (look targets `alts/netrun_E/alt_E3_overview`,
+`alt_E3_close`), slices E1-E3 of `critic/netrun_E/ADAPT_PLAN.md`. B4's camera and marks stay as the fallback (`zr_e_on` off).
+- **E1 camera** (`BStreetStage.e_cam` / `e_fit` / `fit_e_pose`): the overview is side-on to the frontage, turned
+  `zr_e_yaw_deg` 7 toward the run's heading, pitch `zr_e_pitch_deg` 3, a long lens (`zr_e_fov_h_deg` 30, about 65 mm, so
+  the section's rooms and the frontage rooms read near one scale), every room fitted across the safe rect at
+  `zr_e_fill_k` with the band `zr_e_band_y_k` down. The close camera ([Z], `set_close`): yaw 24, pitch 9, 30 mm, the
+  current room centred with its options at `zr_e_close_fill_k`. This replaces "keep 15/42" (that answer was for B4).
+- **Left to right**: the camera stands on the street looking at the frontage, so screen right runs along the run's heading
+  exactly when `frontage_side` is -1 (`BStreetStage.route_ltr`). Nothing is mirrored. A run whose frontage is +1 reads right
+  to left; "show it from the other side of the street" means putting the rooms on the other row of buildings, which is
+  build's run pick (`BStreetRun._candidates`' side choice). Open question for build: prefer side -1 when it holds the rooms.
+- **E2 room light** (`NetrunELight.room_light`): a room keeps its kind's light (the lamp `zr_e_lamp_kind_k` toward the kit
+  colour), its state is the frame (the cut ring in NetrunStreetInk's colour) and the light's strength: current / next 1.0,
+  hovered 1.12, walked 0.62 and half grey, ahead 0.64 within `zr_e_ahead_steps` (2) and 0.46 beyond, cut off 0. Cut-off
+  rooms are shut: wall closed, no lamp, a roll shutter with a cold diagonal hatch (`CityStreetRooms.shutter_mesh`), no pin.
+- **E3 pins** (`NetrunB4Marks.place_pins`): stickers sit inside their room's opening (its box's street face, projected)
+  at the top-left, sized by the opening and state, never moved out (no stalks, no nudging); an overlap shrinks the pin,
+  then hides an ahead one. The next rooms carry their number tags (`pick_numbers`: by row, then id; build's PICK keys should
+  read the same numbers). Type tags on the close view only. The links run as the 3D walkways where `walk_path` has one
+  (state-lit, ahead fading by steps, cut off unlit); the rest are thin 2D cables (no dashed air curves); ahead links past
+  two steps are not drawn.
+- **Not in ig1** (later slices): link kit v2 (skybridges, lift risers), the HUD bar, hover card and route key (build NE0),
+  wet-road reflections (A-185: road material + SSR behind a setting, measured with the profiling path). No dispatch lines
+  (A-185).
+
+## Netrun E4 + A-186 (art lane A, branch art/netrun-e, 2026-11-17)
+
+E4 (room scale and framing) with the user's A-186 rulings folded in. All numbers are CityConfig `zr_e_*`.
+- **Framing**: the building row is the subject (`BStreetStage.e_fit`): the frontage rooms fill the width and the frontage
+  foot sits `zr_e_base_y_k` 0.80 down (close `zr_e_close_base_y_k` 0.82), so the road is a strip at the bottom. The overview
+  keeps every other room (a section room) in frame by sliding up, else widening (`zr_e_fit_grow_k` 1.15, at most 8 rounds).
+  The close view frames the frontage rooms of the layers `zr_e_close_layers` (-1..+1) round the current one and fills 0.70 of
+  the width; with `zr_e_close_keep_section` off it does not widen for a section option (that reads on the overview and the
+  street map). Camera angles are unchanged from ig1 (overview yaw 7 / pitch 3 / fov 30; close yaw 24 / pitch 9 / fov 61.9).
+- **Storefronts** (`BStreetRooms.storefront_box`, view side): a frontage route room spans its lot's whole street face less
+  `zr_e_room_side_bu` 0.15 a side, at its storey, 3 x zr_floor_bu tall as before (5.4 BU = three of build's 1.8 BU storeys,
+  already taller than the two asked for). The building's face may be narrower; the kit's walls close the box. No core change.
+- **Section (A-186 1, 2)**: always shown, at grade, no stairs (`zr_e_section_stairs` off), no rails across the view
+  (`zr_e_section_rails` off). Cut-off section rooms stay shut in the wall. Free cells take the rule fill (`NetrunUnderFill`):
+  per lot-long cell and tier a kind from the tier's weights (`zr_e_fill_w_t0` / `_t1`), the left neighbour's and the cell
+  above's kinds weighted up by `zr_e_fill_run_k`, drawn from the run's named stream `netrun_under_fill/<run_id>` via
+  `RngStreams.make_stream` on the city seed, kinds walked in name order. The street grade is build's RC3 curb grade
+  (`section.grade_bu`); nothing in core raises it, so no ask for build.
+- **Position (A-186 3, 5)**: no YOU / JACK IN, no L1..Ln ticks. The current room: a pen circle round its pin and a downward
+  pen arrow over its opening. Walked rooms stay open with their lights off (`NetrunELight` lamp 0, the kit at
+  `zr_e_light_walked_k` 0.2); `zr_e_walked_x` (off) adds a pen X over each. Pins sit on the opening's lower front edge and
+  never outgrow it (`zr_e_pin_open_k`).
+- **Links (A-186 4)**: the wax pen (PencilSet / GreasePencilMark) between the pins in the state inks: a new ink
+  `ROUTE_WALKED` (Palette.CELL_ACID) for the walked line; next PLAN_NETRUN (orange), hovered HOME (pink), ahead NOTE (white,
+  dashed). The 3D walkways are off in E (`zr_e_walkways`).
+- **Outlines (A-186 6)**: the next / hovered frames are the opening's projected quad, not a screen square.
+- **Vault**: a cyan ring and chip (`NetrunStreetInk.TARGET_E` = Palette.NIGHT_LIGHT_COOL) and a cyan beam; no red.
+- **Atmosphere (A-186 7)**: this slice only softens the rooms' spill and pools (`zr_e_spill_k` 0.6). Rain particles with a
+  UI-masked screen layer, the light height fog with scatter, the car light streaks and the wet-road SSR (A-185) are the next
+  atmosphere slice. Facade rules (windows, AC units, signage) are the world lane's (A-186).
+
+## Netrun E5 (art lane A, branch art/netrun-e, 2026-11-18)
+
+Review of ig2 (coordinator, A-184 / A-186). What changed:
+- **Close camera [Z].** Yaw 10 deg (was 24), pitch 6 deg (was 9), a 40 mm lens (48.46 deg across a 36 mm frame; was 30 mm).
+  The frontage row now stands face-on instead of looking down a crossing.
+- **The current room.** Its light is `zr_e_light_cur_k` 0.7 (was 1.0). Its kit colour is mixed only `zr_e_ours_k` (0) toward
+  the Cell's lime, through `NetrunELight.ours_col`. The pen circle and arrow say which room is ours, so the room keeps its
+  own light and reads as a lit interior, not a pale block.
+- **Overview span.** The overview frames the current room, its options and every room of the layers cur
+  + `zr_e_over_layers` (-2..2) (`e_span_ids` in b_street_view.gd), so a room reads at a usable size. The camera pans along the run
+  as the cell walks, and the street map shows the rest.
+- **HUD, no boxy side panels.** The ROUTE KEY panel and the room-kind colour list are gone. The five route states are now a
+  small legend strip under the street map ("StateLegend"). The FINAL TARGET panel is now one line at the foot of the hover
+  card: "TARGET  <room>  HEAT +n", with the room in the target's cyan and the Heat in heat orange (`BStreetLook.HEAT` =
+  HEAT_FLAGGED).
+- **No position words.** The minimap's L1..Ln ticks are gone. The card subtitle is the room's place alone: no "L4", no
+  "R-41". BStreetInfo's "sub" is unchanged, so build's own uses keep it.
+- **Red is reserved for damage and threat.**
+  - `kind_col` (b_street_view.gd): the final room takes TARGET_E (cool cyan); elites and racks take the fight violet, and their
+    strength is said in words.
+  - GO is always in the hovered accent, never in the room's kind colour.
+  - `BStreetLook.FINAL` is TARGET_E (was HARM).
+
+Open for build (RN1, their files):
+- "Win: pick 1 of %d cards." should name PAYLOADS. It is in scripts/ui/b/b_street_info.gd:82.
+- The header's orientation line "choosing L%d of %d, ... at L%d" (BStreetInfo.orient, b_street_info.gd:26-33) still carries
+  L numbers, which A-186 rules out.
+- Not changed here: the 3D elite router kit colour, street_route.tres rooms.elite [1.0, 0.35, 0.12], is a hot orange, not a
+  threat red.
+
+### Netrun E7: cutaway rooms face the camera (coordinator, 2026-11-18)
+The ig4 close view showed the current room as a blank grey slab: on both test runs the current room stood on a corner lot,
+and its storefront box was built on the lot face toward the record's own street lot, the cross street. The street camera
+looks across the run street, so it saw that box's side wall face-on and its cut-open, lit front edge-on, as a sliver
+(seed 7: rooms 12, 31, 32, 63, 72 faced +x and 62 faced -x, with the camera looking along -z).
+- **Run face.** With `zr_e_face_run` (on), a frontage room's storefront opens on its lot's face toward the camera (-look:
+  `BStreetRooms.storefront_box(..., face_out)`, `facing_edge`). The cut (the face test), the kit interior (back wall,
+  floor, ceiling, side walls, kind props, lit by the room's NetrunELight state), the pins and the outline quad all follow
+  the box, so they now trace the opening as seen. View side only: the rules, stations and records are unchanged.
+- **Shared faces.** A corner lot can hold two rooms one storey apart, one on each face. Turned to the same face they would
+  overlap, so `BStreetStage.e_share_faces` splits that face into equal bays in node id order along it, with
+  `zr_e_room_side_bu` * 2 between them, each room at its own storey. A room alone on its face keeps the whole face.
+- The state looks are unchanged (NetrunELight, E4): ahead rooms dim but legible, walked rooms open with their lamp off,
+  cut-off rooms shuttered.
+
+### NS1 (b): +1 runs read right to left (coordinator, 2026-11-18)
+Build's NS1 (83cf36a5d) prefers frontage side -1, but 46 of 96 runs still land on side +1. The ruling is (b): no mirroring.
+- **Cameras.** On a +1 run, both netrun cameras, the overview and the close [Z], face the run's own frontage, across the
+  street from it, and the run reads right to left. BStreetStage.e_cam already looks along `look` = the run's perpendicular ×
+  `frontage_side`. `test_camera_side_follows_the_run_side` now pins this for every heading, both sides and both cameras.
+- **Street map.** The street map strip mirrors to match: `BStreetHud.mini_col` and `set_mini_rtl`. The view sets the mirror
+  from `BStreetStage.route_ltr` on each placement, so the map's layer order runs right to left too.
+- **Direction cues.** The pen route and the current room's down arrow stay as they are, so the direction is clear either way.
+
 ## Critic r5 raid: a `quiet` uniform on the shared building shader (world lane, coordinator-approved, 2026-11-17)
 - `shaders/city/city_building.gdshader` gains `uniform float quiet = 1.0`: it scales the lit windows' share and emission, the signs' share and emission, the trim neon and the edge glow. 1.0 is the default, so every scene that never sets it renders as before.
 - Why a new uniform: the raid's plan step calms the city's pinpoint window glitter (blind judge raid_ig4: "dark, noisy, low-contrast"). Scaling `window_gain` / `window_share` / `neon_gain` did nothing on screen, because `CityView3D.set_night_share` (the day / night sync) re-sets those uniforms on every update; `quiet` is never touched by the sync.
@@ -14255,6 +14367,30 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
 - Where it acts (`BStreetRun._candidates` and `_better`): a candidate's side choice keeps RC4's order (end class, usable building count, open lots) and a full tie goes to the preferred side; the ranking puts runs of the preferred side first only after the building count and the site's own building, before the door distance. A poorer frontage or a worse end for the side is never taken (the frontage still follows the site, RC4).
 - Measured (seeds 1, 2, 3, 5, 8, 11; every site and the Solace HQ, 96 netruns): runs facing -1: 44 (pref 0, the base pick) -> 50 (pref -1); pref +1 gives 40. The other 46 stay +1 because the site end (end class) or the building count pins the side. Reversing a run's walk order would flip the side value over the same physical frontage, but the last room is the site's own building: reversing moves the site to the first layer, so it changes the rules' order and is NOT done. Options for the designer / art: a quality-last preference (a run faces -1 even over open lots; not built), the side camera reading a +1 run right to left, or re-siting stations so the site ends on the -1 side.
 - Rules guard (test_b_street_run_side): the pick moves a run's lots and side, never the rules: the stations (places, site keys), every node's room and the campaign state are identical with the preference on and off; pref 0 is frozen to the base sha's run digest. No core rule reads the run (kinds, pays, Heat and rewards come from the web).
+
+## Netrun E6 (art lane A, branch art/netrun-e, 2026-11-18)
+
+ig3 review: the framing read as a city with tiny boxes. What changed:
+- **Rebase.** Merged port-campaign-b b03ddba79 (HUD1). The street HUD drops its own header strip; the one HudBar carries the
+  run's facts.
+- **Fit by room size, not by the option set** (`BStreetStage.e_room_fit`, `zr_e_room_fit`). The current room is the anchor:
+  the frame width at its front face is the room's width over a fraction of the view width.
+  - Close [Z]: the room's face spans `zr_e_close_room_frac` (0.28) of the width. The aim is the room's face at mid-height;
+    the eye stands `zr_e_close_eye_storeys` (1.5) floors above the run's grade, so the pitch follows (clamped to
+    `zr_e_close_pitch_clamp`). There is no slide up, only a level slide to centre the room across.
+  - Overview: the room's face spans `zr_e_over_room_frac` (0.09), so a room is about 170 px at 1920. The pitch is kept, the
+    span's frontage rooms are centred (the camera pans along the run as the cell walks), and the frontage foot sits at
+    `zr_e_base_y_k`.
+  - Nothing else is held in frame, so a below-grade section option never makes the frame taller.
+- **Edge pointers** (`NetrunB4Marks.edge_pointers`). A next room the frame leaves out gets a pen arrow at the frame edge,
+  inset `zr_e_edge_inset_px`, pointing at it, with its number beside it.
+- **Room outlines** (A-186 7, `NetrunB4Marks.frame_of`). Every room's projected opening is drawn in its state colour:
+  walked lime, next orange, hovered pink, ahead the white ink at `zr_e_frame_ahead_a`, cut off grey with an X.
+- **Card picture.** The hover card still is drawn as a duotone in the room's kind colour (`shaders/picture_tint.gdshader`,
+  via the view's `room_picture_material`; `zr_e_pic_tint_gain` / `zr_e_pic_tint_keep`), so a red-lit still no longer reads
+  as threat.
+- The E4 option-set fit (`e_fit`) stays behind `zr_e_room_fit` false.
+- Wording (b_street_info.gd:82 PAYLOADS, :26-33 L numbers) is left to build's RN1.
 
 - 2026-11-18 EN1 (end screen B7): the survey print has no title block (BEndSurvey.show_title_block, default off, art switch); its pencil is the cell pink (Ink.HOME, the deface pink), not red. The HQ 20/20 after a raid that took 1 damage was not a misread: a held raid repairs (hqRepair) and shop/workshop repairs follow the last raid, so the row (hqAfter) and the figure (hq_hp) differ. The footnote now reads "HQ took N damage, repaired to X/Y, the cell held on" when a repair followed.
 
@@ -14306,6 +14442,8 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
 - Dead shop helpers removed: BShopLook.kraft_tag / strike / smiley (SH1 cut their callers) and their constants.
 - tests/unit/test_co1_glass_lint.gd: no corner radius in the Campaign B screen scripts outside a reasoned allow list (art's sticker, page shadow, pick wash, the paper box helper), no glass fill through the rounded box helpers, no bare default Button.
 
+- 2026-11-18 RS1b art pass 12 (coordinator, after judge raid_ig15: HQ 7.3, drag 6.8, plan 6.4, B5 7.9; kept small while art/raid-noir may change the base look): (1) the post plates hide while a piece is held and sit lower (beacon_label_rise 150 -> 112; beacon_label_rise_cls HACKER 150 for its taller ghost), off the ring's edge; (2) the drag card ends in a pointer whose tip is on the target cell's centre (ghost_snap_lift_px 16), its shadow on that cell, and the lane chips' leaders hide while a piece is held (RaidStopMarksLayer.drag_on); (3) the target cell is drawn over the reach hatch with a solid lit fill and a white-hot outline (cell_hover_* 0.45 / 0.92 / 3, cell_hover_line_px 3); (4) placed weapons and devices are standing tokens: a shadow, a stand (token_stand_k 0.32 cells) and a framed plate (token_plate_k 0.58 x 0.44 cells) rimmed in their ink with their glyph; an occupied cell's rim is amber (cell_taken_rim); (5) at the HQ stop hq_rim_alpha 0.32 -> 0.22, entry badges entry_badge_px 12 -> 18 with an inward arrow (entry_arrow_px 14), and our heart sits on the board's core cell at the post column's foot (RaidStopMarksLayer.hq_anchor).
+- 2026-11-18 RS1b art pass 11 (coordinator, after judge raid_ig14: drag 7.4, plan 7.1, HQ 6.6, B5 7.6): (1) not a placement bug: the old plan shot came before the drag and nothing was ever dropped; the barricade already on Ursa's post cell was drawn, under her class beacon's foot. The rs1b capture now drags first, drops the weapon for real on that cell (BRaidView.click_cell, the rules' own move), then shoots the plan (02 b2_target_drag, 03 b_target_plan); a device on a post's cell sits device_on_post_drop 0.42 cells toward the cell's front; (2) one highlight per drag (ghost_card_snap): the solid card lifted ghost_snap_lift_px 14 over the hovered cell with its shadow on the cell, plus the REACH hatch and the drop tint; the pass 10 silhouette, the tether, the yellow snap ring and the brackets go while it shows; (3) placement cells are raised lit tiles (cell_raised: cell_inset_k 0.86, cell_depth_px 10 on side faces, cell_bevel_alpha 0.8 on the upper edges, cell_vary 0.12 per cell), which also splits the HQ strip into separate cells; (4) at the HQ stop plaza_alpha 0.7 -> 0.3 and no pass 10 darkening, so the district shows inside the ring; the heart is our HQ's own glyph (the route's end pin) and the cyan ghost is Kestrel's HACKER class beacon, now labelled; (5) the orange cone is the operative's R3 class beacon on their post: each beacon carries "<CALLSIGN> POST" (strings table; beacon_label_px 18, beacon_label_rise 150); (6) the corp card and the plan's crew cards at hud_card_k 0.8.
 - 2026-11-18 RS1b art pass 10 (coordinator, after judge raid_ig13): (1) the drag card leaves a see-through silhouette with its glyph on the hovered cell (ghost_silhouette_alpha 0.2) over the REACH hatch, the live card on the pointer; (2) the drag counter names itself, "FREE CELLS n/N" (the held piece's free cells of its legal ones; strings table), just below its cell (counter_cell_drop 0.95); (3) on the plan the city under the board sits back under a soft dark ellipse (ring_darken_alpha 0.62, ring_darken_k 1.45, ring_darken_steps 5); (4) the stop fought's ring's far half (above its centre on screen) is a thinner wax (ring_back_w_k 0.5, RaidLookSkin.split_by_y) so it reads as passing behind the blocks; a true depth mask is left to the 3D layer; (5) SEND IT's art is baked, so it sits on the HUD's glass plate with BRaidView.PRIMARY_PAD 14 px round it; (6) coordinator ruling: IN HAND keeps showing only while a piece is held, now with the held piece's glyph dimmed in it (BRaidShelf.HELD_GLYPH_ALPHA 0.4) so it no longer reads as an empty placeholder; (7) in a raid the HUD bar's credits chip reads BANKED (the campaign bank), beside the shelf's RAID BUDGET (the raid's purse); (8) lane chips lane_chip_px 18 -> 22, icon 9 -> 11, lane_chip_icon_ring_k 1.35 -> 1.6; (9) the site's pink core blob is labelled CORE (not at the HQ stop, where the HQ heart marks it).
 - 2026-11-18 RS1b art pass 9 (coordinator, after judge raid_ig12: drag 7.2, HQ 6.8, B5 8.3): (1) placement cells are a top-lit fill (slot_tint_alpha 0.5, cell_face_shade) in three states, empty-valid / hovered (cell_hover_*) / occupied (cell_taken_*), and the held piece's legal cells use the slot ink, not the grid glass; (2) placed devices are amber glyph tokens at cell scale (device_token_k); (3) the drag card rides the pointer (ghost_card_cursor_gap; over the cell when there is none, as in the captures), tethered to the hovered cell, and the n/N counter sits on that cell; (4) the tray is the HUD's dark glass with the cyan keyline (CO1), light captions, cyan prices, an amber BOUGHT stamp; (5) the INTERCEPTED badge is the word's ink box plus STAMP_PAD; (6) at the HQ stop the cells sit on a dark cleared plaza (plaza_*, BCampaignRaid.at_hq_stop), "x16 carried" and "HQ crew only" share one StopRules plate, and the HQ rim is 3 overlapping bands; (7) the breadcrumb steps with U+2192 (Anton has it).
 - 2026-11-18 RS1b art pass 8 (coordinator, after judge raid_ig11: plan 6.0, drag 6.5, HQ 5.0, B5 8.0; the outline-only cells read worse than the filled ones): (1) cells are a translucent fill in their ink (RaidLook slot_tint_alpha 0.34) over the ground decal plus the outline with a glow halo (slot_halo_px / slot_halo_alpha); (2) on a compact plan the stop fought's ring is a thin accent (pencil_ring_cur_w_k 0.45 of the wax, pencil_ring_cur_halo_px 1.5), still the THREAT ink, and hero_ring_pad_px 14 -> 26 keeps it off the cells; (3) the drag ghost is B5's item card on a tether (ghost_card_*: glyph, name, REACH n; placing is free, so no price or budget line), the REACH hatch, cell tint and n/N counter stay, and every cell the held piece may not take is darkened (held_dim_alpha 0.32); (4) one route label system: in the plan step the STOP breadcrumb reads TARGET <id> > THEN <id> > END HQ (BRaidMoments.ribbon_role, route_ribbon_on) and a compact plan's map drops its TARGET / THEN chips; (5) the plan's unit counts are on the map's lane chips only (intel_on_map_only) and the corp card folds to its name and ROUND rows (BRaidCorpCard.paper_size, PAPER_FOLDED_H 96); the lane chip's icon keeps lane_chip_icon_ring_k 1.35 radii clear of the A / B letter; (6) the HQ stop fought gets a local rim on its ring's ground ellipse (hq_rim_*) in place of the filled glow wash; (7) the NOT PLACED tray closes its pitch to TRAY_MIN_PITCH 112 then widens (BRaidShelf.tray_width), so ITEMS n shows n tiles; (8) tray captions put the weapon and its owner on two lines, each sized down to fit a pitch-wide column (BRaidShelf.fit_px, floor 0.8), never an ellipsis; tiles sit TILE_TOP 12 under the header.
@@ -14321,3 +14459,25 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
 - Pieces: `city_building.gdshader` noir_* uniforms (dark slate off kept world boxes, sparse warm windows, route-distance wall light; k 0 = off, set through `CityView3D.set_noir`); `city_map_grade.gdshader` fog_* uniforms (k 0 = off); `RaidNoirLayer` (additive multi-strand ribbons with filleted corners and moving dashes, a wide spill copy, holo ring stacks with ticks and glyph, holo chips); RaidLook "Noir" group holds every number.
 - Status (2026-11-18): stopped at capture ig7 by the user's ruling: porting the reference into the existing raid view (placement squares, compact framing) is the wrong approach; a concept-first lane takes over. The code stays as reusable parts, off by default.
 - Open questions for the designer: whether the noir look should become its own raid presentation (concept first), and how the placement board reads at the reference's street scale.
+- 2026-11-18 OP2 (operative pick toward A4): cards 288x544 (about 80% of the body), backdrop = assets/b_ops/op_pick_bg.jpg (round-42 safehouse, blur + vignette baked by make_bg.py), card body tinted 30% toward the class color, payload stickers colored by card kind (DefaceLook.kind_color), wrapped label cells, "PAYLOADS . n" with a class rule, hex class badges, PICKED on the name plate edge, idle PICK dim yellow with dark ink, hovered lime.
+
+## PG2 procgen slice 2: S1 zones + S3 density field (build core, A-189, 2026-11-18)
+Source: PROCGEN_REDESIGN.md 2.1, 2.3, 2.9, 6.2 row 2; designer answers A-189 (option B 60 m blocks, campus only in each HQ precinct). New pure stages under `scripts/core/city/`: `CityZoneMap` (land use per block cell, HQ precinct / campus, `d_centre`, `d_hq`, `transit`, use mix) and `CityDensityField` (FAR, coverage, mean / max height in metres, `p_tower`, `retail_front`, `night_k`, coarse grid), configs `content/config/city/city_zones.tres` and `city_density.tres` (schemas `CityZonesConfigData`, `CityDensityConfigData`, smoke-checked). Streams `CITY_ZONES_STREAM` / `CITY_DENSITY_STREAM` are ArtSeed names (per-corp precinct width, per-lattice-corner noise); nothing advances `CITY_LAYOUT_STREAM` / `CITY_BLOCKS_STREAM`, so HQ spots and Site headings are unchanged. `CityPlanA2` now also reads the template's industry / informal / plaza / cemetery / airport polygons and markets (data only).
+Rulings made here (flag for the designer): (1) the raster cell is still the block candidate and distance rules read A2 plan metres x `plan_distance_k` (1.0); slice 0 sets it to the plan scale. (2) Render seam: `CampaignConfigData.pg_heights_from_field` (default FALSE = today's city bit for bit, pinned by golden digests of seeds 1-3 taken on a7aa545eb). On, `_extrusions` takes the building height from the field (`CityDensityField.building_h_bu`, mean x lerp(h_low_k, peak, u^h_pow)), skipping the multiplier chain; heights in metres turn into BU only through `height_bu_per_m` (0.0989 = 1/1.667 x today's 6 BU lot / the 36.4 BU block): slice 2 keeps today's 6 BU lots, slice 0 sets it to 0.6. Solace's district layout (sol) and the drowned quarter's sunk blocks keep their own rules. (3) HQ rect = coverage 0 (plaza, authored landmark); the Cell's HQ has no precinct (it sits in the old core, cbd by distance). (4) `retail_front` is per cell from the land-use table until S2 gives faces. (5) Seed change: with the switch on a seed's building heights move (saves keep the seed, so old saves load a different city once it ships on). Tool: `tools/city/pg2_heatmap.tscn` (land use, FAR, height PNGs per seed). Tests: `tests/unit/test_city_pg2.gd`.
+
+## RN2 card rename PAYLOAD -> RUPTURE (2026-11-18, designer: "You find it a new name")
+- The VIRUS card b_card_payload (every corp segment with [VIRUS] takes 2 damage, ignores shields) collided with "payloads", the player word for all cards since RN1. Display name is now RUPTURE. Display text only: id b_card_payload, proto key PAYLOAD, deck lists, builds and rules stay.
+- Done at the exporter (tools/proto_web/export/player_words.js: CARD_RENAME runs before the RN1 swaps, so only the source's card-name mentions change, never a PAYLOAD the card -> payload swap makes; the card's own name field is set where id and name are both PAYLOAD). content/b regenerated by import_b, no hand edits.
+
+## Facade: designer rulings 11-18 (world lane, A-190 0841e8ce, relayed by build, 2026-11-18)
+Answers to the procgen art questions logged under "Facade rules, procgen slice 1"; config now matches.
+- Q3, lit units on the city map: the city map's lit sparkle stays for now; `fr_on_city_map` is the art lane's call and stays false (the sparkle kept).
+- Q5, fire escapes: on front faces too, not only rear and side. `fr_fe_front_share` no longer caps fronts by ruling; set to 0.5, the share that reads. The fire-escape geometry waits for its slice.
+- Q6, holograms: above roofs, or projected off building sides like a cantilevered sign, not only on corp HQs and landmarks. Noted for slice 6/9; nothing built now (`fr_holo_per_district` stays as the interim cap).
+- Q8, time of night: the game stays at night. `fr_street_hour` 23 and `fr_map_hour` 23 are fixed night hours (`fr_map_hour` is now one float, no longer a dusk..night range over night_share); no cycle. `CityConfig.facade_hour(role)` is the single seam a later clock would replace; CityView3D reads the hour only through it.
+
+## PG8a: the underground planner (procgen S8) on today's streets (designer A-195, 2026-11-18)
+- `Underground` (scripts/core/city/underground.gd, pure) lays one street edge's ground as strata in metres: bands (fill, water table, rock) and continuous volumes (sewer main on the carriageway centre, utility gallery, duct banks, storm drain under the kerb, basements per building, service corridors under CBD / corp sidewalks and open land, metro box and station box, undercity tunnel, a deep service level, the data vault under a corp HQ lot), each with a material id; `slots_along(edge)` returns the legal room boxes. Config `content/config/city_underground.tres`; stream `CITY_UNDERGROUND_STREAM` with a per-edge sub-seed (ArtSeed.derive, keyed by the run id and the building id). Slice 4 / 7 re-base the edge on parcels without changing the interface.
+- Metres to BU through `Underground.bu_of(m, m_per_bu)` only; `BCityMap.m_per_bu` is read by BCitySource from the facade's single metre field (`CityConfig.fr_m_per_bu`): PG0 repoints that one read to CityScaleConfig. 0 = planner off, rooms keep `underground_depth_bu`.
+- BCityMap seats every shipped-mode (straight run) underground netrun room in a box (`rec["slot"]`, `depth_bu` = the box's bottom); the legacy RC2 path (`straight_run` off, not shipped) keeps the config depth. The frame rule clamps a seated room's box, re-seating it in the shallowest box of its lot when the cut would be thinner than `room_min_m`. Rules guard: same nodes, places, kinds, tiers, lots, storeys; only the box differs (test_city_underground).
+- Decisions: metro boxes come from the A2 plan's metro rails and rail tunnels (a station on such a lot is a station box), undercity tunnels from `undercity.tunnels`; "cbd" is read as a frontage roof above `cbd_top_bu` (PG2's zone map is not asked); the vault is laid under every frontage lot in the corp HQ precinct but no node is seated in it yet (A-189 makes it a netrun target). No room labels (none drawn). Per-element polish comes later.

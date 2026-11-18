@@ -44,6 +44,16 @@ var cells: Array[Rect2i] = []
 var tops: PackedFloat32Array = PackedFloat32Array()
 ## RC2b: BU per lot (BCitySource "lot_bu"; 0 = not known: the step span rule is off).
 var lot_bu: float = 0.0
+## PG8a: metres in one BU (the one metre seam of the underground planner; BCitySource reads it from the facade's single metre
+## field, CityConfig.fr_m_per_bu, and PG0's CityScaleConfig repoints that read); 0 = not known: the planner is off and rooms
+## keep `underground_depth_bu`.
+var m_per_bu: float = 0.0
+## PG8a: per lot (row order over `rect`) what runs under it: metro (0 none, 1 line, 2 station) and an undercity tunnel (1).
+var metro_lots: PackedByteArray = PackedByteArray()
+var tunnel_lots: PackedByteArray = PackedByteArray()
+## PG8a: the underground planner's config (CityUndergroundConfigData; null = the shipped one, loaded on first use).
+var underground_cfg: CityUndergroundConfigData = null
+var _undergrounds: Dictionary = {}
 ## RC2b: rooms the step span rule could place on no building or open lot (a street lot, the last resort); read by the tests.
 var step_fallbacks: int = 0
 ## RC2: 1 = open land (BCitySource "open": park, lawn, plaza, bare or plain ground), row order over rect; empty = none.
@@ -100,6 +110,9 @@ static func make(city: Dictionary, graph: Dictionary, p_cfg: BCityConfigData) ->
 	m.tops = city.get("tops", PackedFloat32Array())
 	m.open = city.get("open", PackedByteArray())
 	m.lot_bu = float(city.get("lot_bu", 0.0))
+	m.m_per_bu = float(city.get("m_per_bu", 0.0))
+	m.metro_lots = city.get("metro", PackedByteArray())
+	m.tunnel_lots = city.get("tunnel", PackedByteArray())
 	m.open_kinds = city.get("open_kind", PackedByteArray())
 	m.ground = city.get("ground", PackedFloat32Array())
 	m.cell_ground = city.get("cell_ground", PackedFloat32Array())
@@ -821,7 +834,9 @@ func _run_rooms(id: String, s: StreetState, ck: String) -> Dictionary:
 ## - "section": {"grade_bu": per run lot the grade at the near curb (mean of the run lot's and its near-side neighbor's
 ##   ground), "near_lots": the flattened near-side lots}; the view derives the cut extents;
 ## - "run_id": "i:j/dx:dy/side" (first lot, dir, frontage side: stable while roofs change); "center_lot": the run's middle
-##   lot (the frame center).
+##   lot (the frame center);
+## - "junction": PackedByteArray per run lot, 1 where the street lot meets a cross street (what underground_edge reads, so
+##   `underground_for(street_run(id, s))` equals `underground_of(id, s)`).
 func street_run(id: String, s: StreetState) -> Dictionary:
 	if not cfg.straight_run or s == null:
 		return {}
@@ -839,7 +854,7 @@ func street_run(id: String, s: StreetState) -> Dictionary:
 		var r: Dictionary = recs[nid]
 		rooms_out.append({"node": int(nid), "lot": r.get("front_lot", r["lot"]) if String(r["place"]) == BStreetRun.PLACE_FRONTAGE else r["lot"],
 			"x_along_bu": r["x_along_bu"], "place": r["place"], "storey": r["storey"], "under_kind": r["under_kind"], "depth_bu": r["depth_bu"],
-			"tier": r["tier"], "cell": r["run_cell"], "slot_x_bu": null})
+			"tier": r["tier"], "cell": r["run_cell"], "slot_x_bu": null, "slot": r.get("slot", {})})
 	var links: Array = []
 	for n in s.nodes():
 		var opts: Array[int] = []
@@ -852,9 +867,51 @@ func street_run(id: String, s: StreetState) -> Dictionary:
 	links.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]) or (int(a[0]) == int(b[0]) and int(a[1]) < int(b[1])))
 	var out: Dictionary = {"cells": run["cells"], "dir": run["dir"], "frontage_side": run["frontage_side"], "frontage": run["frontage"],
 		"rooms": rooms_out, "links": links, "near_side": run["near_side"], "section": run["section"], "run_id": run["run_id"],
-		"center_lot": run["center_lot"]}
+		"center_lot": run["center_lot"], "junction": run["junction"]}
 	_street_runs[ck] = out
 	return out
+
+
+## PG8a: the underground planner's edge (Underground's contract) for street run `run`: per run lot the frontage building, its
+## roof and floors, open land, a cross street, the corp precinct, and the metro / undercity tunnel under it.
+func underground_edge(run: Dictionary) -> Dictionary:
+	var cells: Array[Vector2i] = run["cells"]
+	var lots: Array = []
+	for i in cells.size():
+		var fr: Dictionary = run["frontage"][i]
+		lots.append({"bid": String(fr["bid"]), "top_bu": float(fr["top_bu"]), "floors": int(fr["floors"]), "open": String(fr["open_kind"]) != "",
+			"junction": int(run["junction"][i]) == 1, "corp": corp_rect.has_point(fr["lot"]), "metro": _lot_byte(metro_lots, cells[i]),
+			"tunnel": _lot_byte(tunnel_lots, cells[i]) == 1})
+	return {"key": "%s/%d" % [run["run_id"], cells.size()], "lot_m": lot_bu * m_per_bu, "lots": lots}
+
+
+func _lot_byte(raster: PackedByteArray, l: Vector2i) -> int:
+	if raster.size() != street.size() or not rect.has_point(l):
+		return 0
+	return raster[(l.y - rect.position.y) * rect.size.x + (l.x - rect.position.x)]
+
+
+## PG8a: the underground planner of street run `run` (cached), or null when it is off (metre scale or lot size unknown, or
+## `enabled` false in city_underground.tres).
+func underground_for(run: Dictionary) -> Underground:
+	if m_per_bu <= 0.0 or lot_bu <= 0.0 or run.is_empty():
+		return null
+	var c: CityUndergroundConfigData = underground_cfg if underground_cfg != null else load(CityUndergroundConfigData.CONFIG_PATH)
+	if not c.enabled:
+		return null
+	var edge: Dictionary = underground_edge(run)
+	var key: String = "%s/%d" % [edge["key"], c.get_instance_id()]
+	if not _undergrounds.has(key):
+		_undergrounds[key] = Underground.make(edge, c, city_seed)
+	return _undergrounds[key]
+
+
+## PG8a, for art's section view (read-only): the strata and room boxes (Underground) under street `s` of netrun `id`;
+## null in golden mode, with no run, or with the planner off. `to_dict()` gives them as plain data.
+func underground_of(id: String, s: StreetState) -> Underground:
+	if not cfg.straight_run or s == null:
+		return null
+	return underground_for(run_of(id, s.layers.size(), web_of(s)))
 
 
 ## RC2: the street frames of a `depth`-layer street, each the layer indices (0-based, ascending) one frame shows: the
