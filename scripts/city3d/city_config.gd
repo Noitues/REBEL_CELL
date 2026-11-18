@@ -2547,16 +2547,17 @@ func tier_for(city_quality: int) -> int:
 ## A-186 facade rules (D:/rc_tmp/critic/world/FACADE_RULES.md; FacadeRules, shaders/city/facade_rules.gdshaderinc): the
 ## buildings' windows on a real structure (storeys, corner piers, equal bays, storefronts) and lit by occupancy units
 ## (flats, office zones, floors, shop units) over the time of night, never per pane. `fr_on` the master switch; per view
-## (CityView3D.band_lock): the city map, the raid city and the netrun street. Off = every view as before.
-@export var fr_on: bool = false
-@export var fr_on_city_map: bool = true
+## (CityView3D.band_lock): the city map (off until the designer rules on the lit carpet, PROCGEN question 3), the raid city
+## and the netrun street. Off = every view as before.
+@export var fr_on: bool = true
+@export var fr_on_city_map: bool = false
 @export var fr_on_raid: bool = true
 @export var fr_on_street: bool = true
 ## Metres per BU (FACADE_RULES A0: zr_floor_bu 1.8 BU per 3.0 m storey, lot_bu 6 BU = 10 m).
 @export var fr_m_per_bu: float = 1.667
 ## Types (FacadeRules.TYPE_*): 0 residential, 1 office, 2 industrial, 3 corp tower. Per type (index = type), metres:
 ## the typical storey, the ground storey, the least crown / parapet over the top floor, the corner pier, the bay target,
-## a mechanical floor every n floors (0 = none) and its height, the window (width, height), its sill over the floor, the
+## a mechanical floor every n floors (0 = none; an office seeds its own in fr_mech_office; it takes one typical storey), the window (width, height), its sill over the floor, the
 ## curtain wall's mullion pitch (0 = punched windows).
 @export var fr_storey_m: PackedFloat32Array = PackedFloat32Array([3.0, 3.9, 4.5, 4.2])
 @export var fr_ground_m: PackedFloat32Array = PackedFloat32Array([3.0, 5.0, 6.0, 9.0])
@@ -2565,10 +2566,30 @@ func tier_for(city_quality: int) -> int:
 @export var fr_pier_m: PackedFloat32Array = PackedFloat32Array([0.6, 0.9, 0.6, 1.2])
 @export var fr_bay_m: PackedFloat32Array = PackedFloat32Array([3.0, 7.5, 6.0, 9.0])
 @export var fr_mech_every: PackedInt32Array = PackedInt32Array([20, 15, 0, 15])
-@export var fr_mech_m: PackedFloat32Array = PackedFloat32Array([4.5, 6.0, 0.0, 7.0])
-@export var fr_win_m: PackedVector2Array = PackedVector2Array([Vector2(1.3, 1.5), Vector2(1.5, 2.1), Vector2(1.5, 1.4), Vector2(1.5, 3.2)])
-@export var fr_sill_m: PackedFloat32Array = PackedFloat32Array([0.9, 0.8, 0.0, 0.5])
+@export var fr_win_m: PackedVector2Array = PackedVector2Array([Vector2(1.5, 1.6), Vector2(1.5, 2.1), Vector2(1.5, 1.4), Vector2(1.5, 3.5)])
+@export var fr_sill_m: PackedFloat32Array = PackedFloat32Array([0.9, 0.8, 0.0, 0.35])
 @export var fr_mullion_m: PackedFloat32Array = PackedFloat32Array([0.0, 1.5, 0.0, 1.5])
+## A curtain wall's glazing stops this far (m) short of each bay's columns; its mullions are this wide (m).
+@export var fr_col_m: float = 0.15
+@export var fr_mullion_w_m: float = 0.06
+## An office building's mechanical floor every n floors, seeded once per building in this range (FACADE_RULES A3).
+@export var fr_mech_office: Vector2i = Vector2i(12, 18)
+## Punched windows: one per bay at most `fr_one_win_k` of the bay wide; two (each at most `fr_two_win_k` of its half bay) on
+## `fr_two_win_share` of the buildings, and only on bays of at least `fr_two_win_min_bay_m`. A residential rear face's
+## windows are `fr_rear_win_k` (width, height) of the front's.
+@export var fr_one_win_k: float = 0.8
+@export var fr_two_win_k: float = 0.6
+@export var fr_two_win_share: float = 0.5
+@export var fr_two_win_min_bay_m: float = 3.3
+@export var fr_rear_win_k: Vector2 = Vector2(0.8, 0.85)
+## The ground storey: the shop units' posts (m) at each bay side, an office / corp lobby's glazing up to this share of
+## the ground storey, a residential entrance door (width, height m), an industrial front's roller doors up to this height (m).
+@export var fr_shop_post_m: float = 0.1
+@export var fr_lobby_k: float = 0.85
+@export var fr_door_m: Vector2 = Vector2(1.2, 2.4)
+@export var fr_roller_h_m: float = 4.5
+## The lit stair core: residential buildings over this many floors (and every office).
+@export var fr_stair_min_floors: int = 7
 ## The floor line (slab edge) thickness (m) and how dark; residential walls show it only with `fr_res_slab_lines`.
 @export var fr_slab_m: float = 0.3
 @export var fr_slab_dark: float = 0.35
@@ -2621,3 +2642,11 @@ func tier_for(city_quality: int) -> int:
 @export var fr_pier_k: float = 0.86
 @export var fr_spandrel_k: float = 0.7
 @export var fr_shop_m: Vector3 = Vector3(0.4, 3.2, 0.8)
+## Window-to-wall ratio bands per type (residential, office, industrial max, corp curtain wall), FACADE_RULES / PROCGEN S6.
+@export var fr_wwr_bands: PackedVector2Array = PackedVector2Array([Vector2(0.2, 0.35), Vector2(0.4, 0.7), Vector2(0.0, 0.1), Vector2(0.7, 0.9)])
+## B4 details (procgen slice 6; recorded now, art defaults until the designer rules, DECISIONS "Facade rules, procgen slice 1"): fire escapes on rear
+## and side faces of 3-7 storey residential walk-ups, and on their fronts on `fr_fe_front_share`; holograms only on corp HQs,
+## landmarks and the tallest corp-territory towers, at most `fr_holo_per_district` such towers per district.
+@export var fr_fe_floors: Vector2i = Vector2i(3, 7)
+@export var fr_fe_front_share: float = 0.3
+@export var fr_holo_per_district: int = 3

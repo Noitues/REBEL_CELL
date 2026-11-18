@@ -282,6 +282,8 @@ varying flat vec4 v_c0;
 varying float v_rim;
 varying flat float v_iid;
 varying flat float v_half;
+// A-186 facade rules: the building's centre (the faces' outward side).
+varying flat vec3 v_ctr;
 
 float hash1(vec3 p) {
 	p = fract(p * 0.1031);
@@ -302,6 +304,7 @@ vec3 id_lin(vec3 c) {
 }
 
 #include "res://shaders/city/zr_facade.gdshaderinc"
+#include "res://shaders/city/facade_rules.gdshaderinc"
 
 void vertex() {
 	float taper = INSTANCE_CUSTOM.x;
@@ -325,6 +328,7 @@ void vertex() {
 	v_rim = CUSTOM0.z;
 	v_iid = float(INSTANCE_ID);
 	v_half = 0.5 * length(MODEL_MATRIX[0].xyz);
+	v_ctr = MODEL_MATRIX[3].xyz;
 }
 
 // NA-25b r5: how deep inside a 0 / 1 stroke the point `q` (px from the glyph's centre, up positive) is; <= 0 is outside. `hb` the half box.
@@ -463,6 +467,10 @@ void fragment() {
 	// cut that is not ghosted (the section, a cut at full opacity). A ghost easing in or out was a solid black windowless prism.
 	bool poche_face = !FRONT_FACING && was_cut && !ghosted;
 	float seed = v_inst.z;
+	// A-186: INSTANCE_CUSTOM.y = trim ink (0..15) + 16 * (facade spec index + 1) (FacadeRules.pack_index; 0 = no spec).
+	float fr_idx_f = floor(v_inst.y / 16.0 + 0.0001);
+	float trim_i = v_inst.y - 16.0 * fr_idx_f;
+	int fr_b = int(fr_idx_f + 0.5) - 1;
 	// AAA-2: the per-triangle tone jitter is Eevee-only in the plates (Cycles ignores it): the facets show by their own light.
 	float zl_ppb = max(abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y * 0.5 / (persp ? view_d : 1.0), 0.001);
 	float zk = zl_on * smoothstep(zl_win_ppb.x, zl_win_ppb.y, zl_ppb);
@@ -544,8 +552,11 @@ void fragment() {
 			float ed = min(min(ea, eL - ea), min(v_h, cut_h) - z);
 			edge_px = ed < edge_band;
 		}
+		// A-186 facade rules (procgen slice 1): a building with a spec draws its windows on its structure instead of the
+		// lattice below; its ledges, painted signs, grime floor lines and transit shop band are the rules' own then.
+		bool fr_done = fr_on > 0.5 && fr_b >= 0 && kit == 0 && v_crest < 0.5 && v_h > 2.4 && length(v_edge) > 1.2;
 		// Ledges every ledge_every BU (the concept's beams at 3.9, 9.9, ...).
-		if (detail >= 1 && v_h > 7.0) {
+		if (!fr_done && detail >= 1 && v_h > 7.0) {
 			float lz = mod(z - (ledge_every * 0.5 + 0.9), ledge_every);
 			if (lz < ledge_bu * 2.0 && z < v_h - 1.0) {
 				base *= 0.8;
@@ -560,14 +571,17 @@ void fragment() {
 				base = art_tint[art_i].rgb * 0.3;
 			}
 		}
-		bool zr_win = zr_street && (v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2 && kit == 0;
+		if (fr_done) {
+			fr_facade(base, em, fr_b, v_world, v_corner, v_edge, v_ctr, z, v_h, window_gain * mix(1.0, win_emit, look_blend) * quiet, quiet);
+		}
+		bool zr_win = !fr_done && zr_street && (v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2 && kit == 0;
 		if (zr_win) {
 			// ART zoom rules: the street-scale facade (subdivided cells, panel kinds, tone steps, floor lines, mechanical bands) and the corner neon.
 			float zal = dot(v_world - v_corner, v_edge / L);
 			zr_facade(base, em, zal, z, L, v_h, seed, v_corner, window_pitch, window_first, mix(window_share, win_share, look_blend) * quiet, zrf, window_gain * quiet, neon_px);
 			em += zr_edge_neon(zal, L, z, v_h, seed, neon_px, zrf);
 		}
-		if (!zr_win && (v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2) {
+		if (!fr_done && !zr_win && (v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2) {
 			vec3 t = v_edge / L;
 			float along = dot(v_world - v_corner, t);
 			float nx = floor((L - 0.6) / window_pitch.x);
@@ -667,7 +681,7 @@ void fragment() {
 				}
 			}
 		}
-		if (zk > 0.0 || zcalm > 0.0) {
+		if (!fr_done && (zk > 0.0 || zcalm > 0.0)) {
 			// Fine panel grime and floor lines (the plates' painted breakup) in place of the big facets.
 			float gz = floor(z * 0.5);
 			float gx = floor(dot(v_world.xz, vec2(1.0, 1.0)) * 1.4);
@@ -676,7 +690,7 @@ void fragment() {
 			float fl = abs(fract(z / window_pitch.y) - 0.04);
 			base *= 1.0 - 0.35 * zk * (1.0 - smoothstep(0.0, 0.04, fl));
 		}
-		if (sign_share > 0.0 && look_blend > 0.0 && terr_i == 0 && L > sign_w + 0.4 && v_h > 3.0) {
+		if (!fr_done && sign_share > 0.0 && look_blend > 0.0 && terr_i == 0 && L > sign_w + 0.4 && v_h > 3.0) {
 			float hs = hash1(vec3(floor(v_corner.x * 3.0), floor(v_corner.z * 3.0), seed * 53.0));
 			if (hs < sign_share * quiet) {
 				float sa = dot(v_world - v_corner, v_edge / L);
@@ -689,7 +703,7 @@ void fragment() {
 			}
 		}
 		// Transit detail: a lit shopfront band at street level on some faces.
-		if (detail >= 2 && v_h0 < 0.5 && z > 0.15 && z < 1.05 && L > 2.5) {
+		if (!fr_done && detail >= 2 && v_h0 < 0.5 && z > 0.15 && z < 1.05 && L > 2.5) {
 			float r = hash1(vec3(floor(v_corner.x * 5.0), floor(v_corner.z * 5.0), seed * 31.0));
 			if (r < 0.55) {
 				float along = dot(v_world - v_corner, v_edge / L);
@@ -700,13 +714,13 @@ void fragment() {
 				}
 			}
 		}
-	} else if (v_inst.y > 0.5) {
+	} else if (trim_i > 0.5) {
 		// Neon roof trim in the building's ink: the rim of the roof fan.
 		float dist = (1.0 - v_rim) * v_half * v_inst.x;
 		float px = fwidth(v_rim) * v_half * v_inst.x;
 		float tw = max(trim_bu * mix(0.5, 1.5, hash1(vec3(v_inst.z * 17.0, 4.0, 9.0))), px * trim_px_min);
 		if (dist < tw) {
-			int ii = clamp(int(v_inst.y) - 1, 0, 15);
+			int ii = clamp(int(trim_i + 0.5) - 1, 0, 15);
 			em = rcl_neon_hot(ink_colors[ii], abs(dist - tw * 0.5), tw * 0.5, neon_px, neon_hot, neon_core_share, neon_core_min_px, neon_core_col, neon_core_tint, neon_core_thin_px, neon_core_thin_hot) * neon_gain * trim_dim * mix(1.0, trim_emit, look_blend) * quiet;
 			em = mix(em, em * (COLOR.rgb / max(max(COLOR.r, max(COLOR.g, COLOR.b)), 0.05)), trim_tint);
 			base = ink_colors[ii] * 0.3;

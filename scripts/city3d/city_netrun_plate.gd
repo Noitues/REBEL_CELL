@@ -50,6 +50,7 @@ func show(bm: BCityMap, run: Dictionary, pose: Dictionary, slots: Array[Dictiona
 	var sec: Dictionary = pose["section"]
 	rooms3d.show_section(sec, slots)
 	city.show_outer_ground(false)  # the plane round the city would lid the cut (B2: the street close-up hides it)
+	city.facade_view = &"street"  # A-186: the street's facade role (CityConfig fr_on_street, the fixed fr_street_hour)
 	var shop_in: Array[Dictionary] = shop_inputs(cfg, m, bm, run)
 	var shops: Array[Dictionary] = BStreetRooms.shop_fronts(cfg, shop_in)
 	rooms3d.show_shops(shops, room_boxes)
@@ -103,6 +104,7 @@ func _clear_dress() -> void:
 		rooms3d.show_roofs([])
 	if shown and city != null and is_instance_valid(city):
 		city.show_outer_ground(true)
+		city.facade_view = &""
 	_set_haze(1.0, 0.0)
 	if finish != null and is_instance_valid(finish):
 		for k: StringName in _finish_base:

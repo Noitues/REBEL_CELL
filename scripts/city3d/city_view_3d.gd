@@ -83,6 +83,7 @@ var band_lock: int = -1:
 		if v != band_lock:
 			band_lock = v
 			_sync_map_mode()
+			_apply_facade()
 			if iso != null and camera != null:
 				set_iso(iso)
 ## S-MAPVIEW (designer ruling 2026-10-05): the city drawn as a map, greyed and its opacity
@@ -208,6 +209,110 @@ func set_building_quiet(q: float) -> void:
 		var m := (n as GeometryInstance3D).material_override as ShaderMaterial
 		if m != null and m.shader != null and QUIET_SHADERS.has(m.shader.resource_path):
 			apply_quiet(m, q)
+
+
+## A-186 facade rules (procgen slice 1; FacadeRules, shaders/city/facade_rules.gdshaderinc): -1 = CityConfig's switch for
+## this view's role (`facade_role`), 0 = off, 1 = on (captures' before / after). A view switch, no rule reads it.
+var facade_rules: int = -1:
+	set(v):
+		facade_rules = v
+		_apply_facade()
+## The host's facade role: &"street" (CityNetrunPlate sets it while the netrun street is shown), else by the band.
+var facade_view: StringName = &"":
+	set(v):
+		facade_view = v
+		_apply_facade()
+var _facade_tex: ImageTexture = null
+## Packed facade specs per city (city seed and prism count): one CPU pass shared by every view of that city.
+static var _facade_cache: Dictionary = {}
+
+
+## The view's facade role: &"street", &"raid" or &"map".
+func facade_role() -> StringName:
+	if facade_view != &"":
+		return facade_view
+	return &"raid" if band_lock == CityLod.Band.RAID else &"map"
+
+
+## Whether the rules path draws this view's facades (CityConfig fr_on and the role's switch, or `facade_rules`).
+func facade_on() -> bool:
+	if facade_rules >= 0:
+		return facade_rules == 1
+	if not cfg.fr_on:
+		return false
+	match facade_role():
+		&"street":
+			return cfg.fr_on_street
+		&"raid":
+			return cfg.fr_on_raid
+	return cfg.fr_on_city_map
+
+
+## The facade hour of this view: the netrun street's fixed fr_street_hour, else from night_share over fr_map_hour.
+func facade_hour() -> float:
+	if facade_role() == &"street":
+		return cfg.fr_street_hour
+	return lerpf(cfg.fr_map_hour.x, cfg.fr_map_hour.y, night_share)
+
+
+## The packed facade specs of the model's city (FacadeRules.specs + pack), built once per city and shared.
+static func facade_image(p_cfg: CityConfig, m: CityModel) -> Image:
+	var key: String = "%d|%d" % [m.city_seed, m.prisms.size()]
+	if not _facade_cache.has(key):
+		_facade_cache[key] = FacadeRules.pack(FacadeRules.specs(p_cfg, m))
+	return _facade_cache[key]
+
+
+## Builds the spec texture for the model (rendering views only) and applies the switch.
+func _build_facade() -> void:
+	_facade_tex = null
+	if model != null and can_render() and (cfg.fr_on or facade_rules == 1):
+		_facade_tex = ImageTexture.create_from_image(facade_image(cfg, model))
+	_apply_facade()
+
+
+## Sets the building material's rules-path uniforms (on only with a spec texture for this model).
+func _apply_facade() -> void:
+	if _building_mat == null:
+		return
+	var on: bool = _facade_tex != null and facade_on()
+	_building_mat.set_shader_parameter(&"fr_on", 1.0 if on else 0.0)
+	if not on:
+		return
+	var m: ShaderMaterial = _building_mat
+	m.set_shader_parameter(&"fr_tex", _facade_tex)
+	m.set_shader_parameter(&"fr_bu_per_m", 1.0 / cfg.fr_m_per_bu)
+	for k: String in ["storey", "ground", "crown", "pier", "bay", "sill", "mullion"]:
+		m.set_shader_parameter(StringName("fr_" + k), cfg.get("fr_%s_m" % k))
+	m.set_shader_parameter(&"fr_win", cfg.fr_win_m)
+	m.set_shader_parameter(&"fr_ground_retail", cfg.fr_ground_retail_m)
+	m.set_shader_parameter(&"fr_col", cfg.fr_col_m)
+	m.set_shader_parameter(&"fr_mullion_w", cfg.fr_mullion_w_m)
+	m.set_shader_parameter(&"fr_one_win_k", cfg.fr_one_win_k)
+	m.set_shader_parameter(&"fr_two_win_k", cfg.fr_two_win_k)
+	m.set_shader_parameter(&"fr_two_win_min_bay", cfg.fr_two_win_min_bay_m)
+	m.set_shader_parameter(&"fr_rear_win_k", cfg.fr_rear_win_k)
+	m.set_shader_parameter(&"fr_shop_post", cfg.fr_shop_post_m)
+	m.set_shader_parameter(&"fr_lobby_k", cfg.fr_lobby_k)
+	m.set_shader_parameter(&"fr_door", cfg.fr_door_m)
+	m.set_shader_parameter(&"fr_roller_h", cfg.fr_roller_h_m)
+	m.set_shader_parameter(&"fr_slab", cfg.fr_slab_m)
+	m.set_shader_parameter(&"fr_slab_dark", cfg.fr_slab_dark)
+	m.set_shader_parameter(&"fr_res_slab", 1.0 if cfg.fr_res_slab_lines else 0.0)
+	m.set_shader_parameter(&"fr_occ", cfg.fr_occ)
+	var hs: PackedFloat32Array = cfg.fr_occ_hours
+	m.set_shader_parameter(&"fr_occ_hours", Vector4(hs[0], hs[1], hs[2], hs[3]))
+	m.set_shader_parameter(&"fr_hour", facade_hour())
+	m.set_shader_parameter(&"fr_unit_col", cfg.fr_unit_cols)
+	m.set_shader_parameter(&"fr_retail_col", cfg.fr_retail_col)
+	m.set_shader_parameter(&"fr_tv_col", cfg.fr_tv_col)
+	m.set_shader_parameter(&"fr_tv_share", cfg.fr_tv_share)
+	m.set_shader_parameter(&"fr_dim_min", cfg.fr_dim_min)
+	m.set_shader_parameter(&"fr_curtain_k", cfg.fr_curtain_k)
+	m.set_shader_parameter(&"fr_stair_k", cfg.fr_stair_k)
+	m.set_shader_parameter(&"fr_pier_k", cfg.fr_pier_k)
+	m.set_shader_parameter(&"fr_spandrel_k", cfg.fr_spandrel_k)
+	m.set_shader_parameter(&"fr_shop", cfg.fr_shop_m)
 
 
 ## Critic r5 raid: the emissive quad shaders that take `quiet` too (signs, storefronts, lamps, roof boards).
@@ -394,6 +499,8 @@ func set_night_share(n: float, day: Dictionary) -> void:
 	if not _aaa_staging:  # only the staged HQ page sees the aaa2 state: any other caller (the combat backdrop) takes the view back
 		_aaa_page_off()
 	night_share = clampf(n, 0.0, 1.0)
+	if _facade_tex != null and _building_mat != null and facade_on():
+		_building_mat.set_shader_parameter(&"fr_hour", facade_hour())
 	_solace_park_look()
 	if water != null:
 		water.set_night(night_share)
@@ -1680,6 +1787,7 @@ func _on_model(m: CityModel) -> void:
 		if not is_equal_approx(da, db):
 			return da < db
 		return a.y < b.y if a.y != b.y else a.x < b.x)
+	_build_facade()
 	if not can_render():
 		# Headless: the model answers picking; nothing is drawn.
 		_pending.clear()
@@ -2561,7 +2669,7 @@ func _add_grit(node: Node3D, n: int, out: Array) -> void:
 	mm.use_custom_data = true
 	mm.mesh = _grit_meshes[mk]
 	mm.instance_count = 1
-	mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, PackedInt32Array([n]), _inks, model.city_seed, art_look)
+	mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, PackedInt32Array([n]), _inks, model.city_seed, art_look, true)
 	mm.custom_aabb = model.chunk_aabb(pr["chunk"])
 	_inst_of[n] = [mm, 0]
 	if _w_over.has(n):
@@ -2594,7 +2702,7 @@ func _add_families(key: Vector2i, node: Node3D, ids_all: PackedInt32Array, out: 
 		mm.use_custom_data = true
 		mm.mesh = CityMeshKit.family_mesh(cfg, fk, lod)
 		mm.instance_count = ids.size()
-		mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, ids, _inks, model.city_seed, art_look)
+		mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, ids, _inks, model.city_seed, art_look, true)
 		# A buffer written whole does not refresh the MultiMesh's bounds: the chunk's box
 		# (its prisms) is the cull box.
 		mm.custom_aabb = model.chunk_aabb(key)
