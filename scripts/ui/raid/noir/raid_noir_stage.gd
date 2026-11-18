@@ -43,6 +43,12 @@ var mirror_cam: Camera3D = null
 var _ground_mat: ShaderMaterial = null
 ## A-196 blend: the planning zone's radius (BU, 0 = none), set by the view before a build; the streets dim inside it.
 var zone_r: float = 0.0
+## A-203 holo: the holoboard share shown (0 = the noir city, 1 = the holoboard), the towers' sink, and the incoming
+## legs' reveal clock (s since it started; < 0 = drawn whole).
+var holo: float = 0.0
+var holo_sink: float = 0.0
+var _reveal_t: float = -1.0
+var _tower_mat: ShaderMaterial = null
 
 
 func _init() -> void:
@@ -102,10 +108,23 @@ func build(spec: Dictionary, key: String) -> void:
 	_root.add_child(_ground(spec))
 	_root.add_child(_towers(spec["towers"], spec.get("props", []), spec["focus"]))
 	_root.add_child(_streets(spec))
+	# A-203: each leg's start along the incoming reveal (the legs in route order, the corp's end first)
+	var start_bu: float = 0.0
 	for lg: Dictionary in spec["legs"]:
-		_root.add_child(_leg(lg))
+		var ln: float = 0.0
+		var lp: PackedVector2Array = lg["pts"]
+		for i in range(1, lp.size()):
+			ln += lp[i - 1].distance_to(lp[i])
+		var lm: MeshInstance3D = _leg(lg)
+		lm.set_meta(&"start_bu", start_bu)
+		lm.set_meta(&"len_bu", ln)
+		_root.add_child(lm)
 		if String(lg["kind"]) == "target" and lk.leg_xray_k > 0.0:
-			_root.add_child(_leg(lg, true))
+			var lx: MeshInstance3D = _leg(lg, true)
+			lx.set_meta(&"start_bu", start_bu)
+			lx.set_meta(&"len_bu", ln)
+			_root.add_child(lx)
+		start_bu += ln
 	_root.add_child(_sigils(spec["junctions"]))
 	var moon := DirectionalLight3D.new()
 	moon.name = "Moon"
@@ -130,6 +149,57 @@ func build(spec: Dictionary, key: String) -> void:
 		_leg_lights(lg2)
 	if lk.streak_on:
 		_root.add_child(_streak())
+	_holo_params(spec)
+	set_holo(holo, holo_sink)
+	if _reveal_t >= 0.0:
+		_apply_reveal()
+
+
+## A-203: the holoboard's numbers on the towers, ground and street strands (RaidNoirStageLook Holoboard).
+func _holo_params(spec: Dictionary) -> void:
+	var lk: RaidNoirStageLook = look
+	var fall: float = lk.bu(lk.holo_falloff_m)
+	for ch in _root.get_children():
+		var mi := ch as MeshInstance3D
+		if mi == null or not (mi.material_override is ShaderMaterial):
+			continue
+		var m: ShaderMaterial = mi.material_override
+		match String(mi.name):
+			"Towers":
+				m.set_shader_parameter(&"holo_relief", lk.holo_relief)
+				m.set_shader_parameter(&"dissolve_bu", lk.bu(lk.holo_dissolve_m))
+				m.set_shader_parameter(&"bldg_line", lk.holo_bldg_line)
+				m.set_shader_parameter(&"bldg_gain", lk.holo_bldg_gain)
+				m.set_shader_parameter(&"bldg_fill", lk.holo_bldg_fill)
+				m.set_shader_parameter(&"bldg_fill_a", lk.holo_bldg_fill_alpha)
+				m.set_shader_parameter(&"w_bldg_px", lk.holo_w_bldg_px)
+				m.set_shader_parameter(&"w_node_px", lk.holo_w_node_px)
+				m.set_shader_parameter(&"line_emit", lk.holo_line_emit)
+				m.set_shader_parameter(&"node_fill_emit", lk.holo_node_fill_emit)
+				m.set_shader_parameter(&"node_floor", lk.bu(lk.holo_node_floor_m))
+				m.set_shader_parameter(&"fall_floor", lk.holo_falloff_floor)
+				m.set_shader_parameter(&"fall_bu", fall)
+			"WetGround":
+				m.set_shader_parameter(&"plate", lk.holo_plate)
+				m.set_shader_parameter(&"grid_col", lk.holo_grid_line)
+				m.set_shader_parameter(&"grid_gain", lk.holo_grid_gain)
+				m.set_shader_parameter(&"grid_bu", lk.bu(lk.holo_grid_m))
+				m.set_shader_parameter(&"w_grid_px", lk.holo_w_grid_px)
+				m.set_shader_parameter(&"line_emit", lk.holo_line_emit)
+				m.set_shader_parameter(&"fall_floor", lk.holo_falloff_floor)
+				m.set_shader_parameter(&"fall_bu", fall)
+				m.set_shader_parameter(&"zone_c", spec["focus"])
+				m.set_shader_parameter(&"zone_r", zone_r)
+				m.set_shader_parameter(&"zone_col", lk.tac_zone)
+				m.set_shader_parameter(&"zone_glow", Palette.NOIR_NODE_CYAN)
+				m.set_shader_parameter(&"zone_dash", Vector2(lk.bu(lk.tac_zone_dash_m.x), lk.bu(lk.tac_zone_dash_m.y)))
+				m.set_shader_parameter(&"zone_w", lk.bu(lk.tac_zone_w_m))
+				m.set_shader_parameter(&"zone_fill", lk.tac_zone_fill)
+			"StreetStrands":
+				m.set_shader_parameter(&"holo_ink", lk.strand_holo_ink)
+				m.set_shader_parameter(&"holo_hot", lk.strand_holo_hot)
+				m.set_shader_parameter(&"strand_e", lk.strand_e)
+				m.set_shader_parameter(&"strand_route_bu", lk.bu(lk.strand_route_m))
 
 
 ## Seats the stage camera on `cam` (the view's seated camera, perspective) for a picture `size` px.
@@ -176,6 +246,65 @@ func set_blend(street_g: float) -> void:
 			m.set_shader_parameter(&"blend_gain", street_g)
 		elif n.begins_with("Beam_"):
 			m.set_shader_parameter(&"k", look.beam_k * street_g)
+
+
+## A-203: the holoboard share `h` (city dissolved, the glass plate, grid, zone boundary and holo strands up) and
+## the towers' sink `sink` (0 = full height).
+func set_holo(h: float, sink: float) -> void:
+	holo = h
+	holo_sink = sink
+	if _root == null:
+		return
+	var lk: RaidNoirStageLook = look
+	for ch in _root.get_children():
+		var mi := ch as MeshInstance3D
+		if mi == null or not (mi.material_override is ShaderMaterial):
+			continue
+		var m: ShaderMaterial = mi.material_override
+		var n: String = String(mi.name)
+		if n == "Towers" or n == "WetGround" or n == "StreetStrands":
+			m.set_shader_parameter(&"holo", h)
+		if n == "Towers":
+			m.set_shader_parameter(&"holo_sink", sink)
+		elif n == "WetStreak":
+			mi.visible = h < 0.5
+	env.fog_density = lk.fog_density_m * lk.m_per_bu * lk.fog_cap * (1.0 - h)
+	env.fog_height_density = lk.height_fog_k * (1.0 - h)
+	env.background_color = Palette.NOIR_SKY.lerp(lk.holo_plate * 0.4, h)
+	env.ssr_enabled = lk.ssr_on and h < 0.5
+
+
+## A-203: the incoming raid's legs draw in from their start (the corp's end first), one after another.
+func start_reveal() -> void:
+	_reveal_t = 0.0
+	_apply_reveal()
+
+
+func _process(delta: float) -> void:
+	if _reveal_t >= 0.0:
+		_reveal_t += delta * Motion.speed
+		_apply_reveal()
+
+
+func _apply_reveal() -> void:
+	if _root == null:
+		return
+	var at: float = _reveal_t * look.reveal_bu_s
+	var done: bool = true
+	for ch in _root.get_children():
+		var mi := ch as MeshInstance3D
+		if mi == null or not String(mi.name).begins_with("Leg_") or not (mi.material_override is ShaderMaterial):
+			continue
+		var r: float = at - float(mi.get_meta(&"start_bu", 0.0))
+		(mi.material_override as ShaderMaterial).set_shader_parameter(&"reveal", r)
+		(mi.material_override as ShaderMaterial).set_shader_parameter(&"reveal_head", look.reveal_head_bu)
+		if r < float(mi.get_meta(&"len_bu", 0.0)) + look.reveal_head_bu:
+			done = false
+	if done:
+		_reveal_t = -1.0
+		for ch in _root.get_children():
+			if String(ch.name).begins_with("Leg_") and (ch as MeshInstance3D).material_override is ShaderMaterial:
+				((ch as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter(&"reveal", 1e9)
 
 
 func _apply_env() -> void:

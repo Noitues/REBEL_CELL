@@ -1,0 +1,455 @@
+class_name RaidFeedLayer
+extends Control
+## A-203 execution overlay (raid_drone feed_spec, RaidNoirStageLook "Drone feed"), on the city view (the full feed:
+## REC HUD, frame brackets, track key; the picture graded by raid_feed.gdshader) and adapted on the holoboard (the
+## boxes, tracers, event pops and verdict without the feed HUD). Everything it shows comes from the round's real
+## record (BRaidView frames and the round's `ev`): units boxed per group (corp brackets in the hostile ink, a per-type
+## tag "T x7  R", one HP segment per member), tracers with their damage chips, device events only where the sim
+## logged them (a pop with no shooter at a device's cell, a barricade's hp reaching 0), and the HELD / LOST beat once
+## at the stop's end. View only.
+
+var view: BRaidView = null
+## The city feed's share (0 = the holoboard, 1 = the city view's feed).
+var feed_k: float = 0.0
+var look: RaidNoirStageLook = RaidNoirStageLook.shared()
+## The verdict beat: its words ("" = none), the subline, held (true) or lost, and its clock (s since it slammed).
+var verdict: String = ""
+var verdict_sub: String = ""
+var verdict_held: bool = false
+var verdict_t: float = 0.0
+## Sub-tick progress between this frame and the next (0..1), so units move along their paths while playing.
+var tick_u: float = 0.0
+
+
+func _init() -> void:
+	name = "RaidFeedLayer"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _process(delta: float) -> void:
+	if verdict != "":
+		verdict_t += delta * Motion.speed
+	if is_visible_in_tree():
+		queue_redraw()
+
+
+func _s() -> float:
+	return size.y / 1080.0 if size.y > 0.0 else 1.0
+
+
+## The hostile ink: the raiding corp's palette color, or the fixed one (RaidNoirStageLook hostile_corp_color).
+func hostile() -> Color:
+	if look.hostile_corp_color and view != null and view.raid_corp() != &"":
+		return Palette.corp_color(view.raid_corp())
+	return look.hostile_fixed
+
+
+## Every unit's screen point (this layer's px = the view's): units sharing a cell fan out on a ring (`fan_k` unit
+## radii), ids in order; with a next frame, moved `u` of the way to their next cell. {id: Vector2}.
+static func unit_points(b: BRaidBoard, frame: Dictionary, next: Dictionary, u: float, r: float, fan_k: float) -> Dictionary:
+	var out: Dictionary = {}
+	var cur: Dictionary = _fan(b, frame, r, fan_k)
+	if next.is_empty() or u <= 0.0:
+		return cur
+	var nx: Dictionary = _fan(b, next, r, fan_k)
+	for id in cur:
+		out[id] = (cur[id] as Vector2).lerp(nx.get(id, cur[id]), clampf(u, 0.0, 1.0))
+	return out
+
+
+static func _fan(b: BRaidBoard, frame: Dictionary, r: float, fan_k: float) -> Dictionary:
+	var by_cell: Dictionary = {}
+	for un in frame.get("units", []):
+		var c: int = int(un.get("cell", -1))
+		if c < 0 or c >= b.centers.size():
+			continue
+		if not by_cell.has(c):
+			by_cell[c] = []
+		(by_cell[c] as Array).append(int(un["id"]))
+	var out: Dictionary = {}
+	var cells: Array = by_cell.keys()
+	cells.sort()
+	for c in cells:
+		var ids: Array = by_cell[c]
+		ids.sort()
+		var n: int = ids.size()
+		for i in n:
+			var p: Vector2 = b.position + b.centers[c]
+			if n > 1:
+				var rad: float = r * fan_k * (1.0 + float(n) / 9.0)
+				p += Vector2.from_angle(TAU * float(i) / float(n) - PI * 0.5) * rad * Vector2(1.0, 0.7)
+			out[ids[i]] = p
+	return out
+
+
+func _frame() -> Dictionary:
+	return view.board.frame if view != null and view.board != null else {}
+
+
+func _draw() -> void:
+	if view == null or view.board == null or not is_instance_valid(view.board):
+		return
+	var b: BRaidBoard = view.board
+	var fr: Dictionary = _frame()
+	var s: float = _s()
+	var mono: Font = load(Palette.FONT_MONO) as Font
+	var disp: Font = Palette.display()
+	if mono == null:
+		mono = get_theme_default_font()
+	if feed_k > 0.0 and not fr.is_empty():
+		_hud(mono, s, fr)
+	if not fr.is_empty():
+		var frames: Array = view._frames()
+		var t: int = view.tick
+		var nxt: Dictionary = frames[t + 1] if view.playing and t + 1 < frames.size() else {}
+		var r: float = look.exec_unit_px * 0.5 * s
+		var pts: Dictionary = unit_points(b, fr, nxt, tick_u, r, look.fan_k)
+		_units(fr, pts, mono, s)
+		_devices(fr, frames, t, mono, s)
+		_tracers(fr, pts, mono, s)
+		_events(fr, frames, t, pts, mono, s)
+	if verdict != "" and (verdict_t < 2.1 or not Motion.animating()):
+		_verdict(disp, mono, s)
+
+
+## The feed's HUD: the REC line, STOP / RND / T+, the frame brackets and the track key (each unit letter on screen once).
+func _hud(mono: Font, s: float, fr: Dictionary) -> void:
+	var a: float = feed_k
+	var hp: int = int(look.feed_hud_px * s)
+	var on: bool = int(Time.get_ticks_msec() / 1000) % 2 == 0 or not Motion.animating()
+	if on:
+		draw_circle(Vector2(36.0, 92.0) * s, 6.0 * s, Color(Palette.HARM, a))
+	var b: Dictionary = view.gs.raid.route_banner() if view.gs.raid != null else {}
+	var st: Array = b.get("stops", [])
+	var si: int = int(b.get("stop", 1))
+	var node: String = ""
+	if si - 1 >= 0 and si - 1 < st.size():
+		node = String((st[si - 1] as Dictionary).get("id", "")) if st[si - 1] is Dictionary else str(st[si - 1])
+	var corp: String = String(view.raid_corp()).to_upper()
+	_hud_text(mono, Vector2(50.0, 98.0) * s, "REC   %s // %s   %s" % [corp, tr("DRONE FEED"), node], hp, Color(Palette.TEXT_HI, a))
+	var rd: int = int(view.gs.c.rs.d.get("round", 1)) if view.gs.c.rs != null else 1
+	var rt: String = "%s %d/%d   %s %d   T+%02d" % [tr("STOP"), si, st.size(), tr("RND"), rd, view.tick]
+	var rw: float = mono.get_string_size(rt, HORIZONTAL_ALIGNMENT_LEFT, -1, hp).x
+	_hud_text(mono, Vector2(1590.0 * s - rw, 98.0 * s), rt, hp, Color(Palette.TEXT_HI, a))
+	var br: Vector4 = look.feed_bracket
+	var ink := Color(Palette.TEXT_HI, 0.55 * a)
+	var x0: float = br.x * s
+	var x1: float = size.x - br.x * s
+	var y0: float = br.y * s
+	var y1: float = br.z * s
+	var arm: float = br.w * s
+	for c in [Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(x0, y1)]:
+		var sx: float = 1.0 if c.x == x0 else -1.0
+		var sy: float = 1.0 if c.y == y0 else -1.0
+		draw_line(c, c + Vector2(arm * sx, 0), ink, 2.0)
+		draw_line(c, c + Vector2(0, arm * sy), ink, 2.0)
+	# the track key: every unit letter on screen, once, with its name
+	var seen: Dictionary = {}
+	var names: Array = []
+	for un in fr.get("units", []):
+		var l: String = String(un["k"]).left(1).to_upper()
+		if not seen.has(l):
+			seen[l] = true
+			names.append([l, String(un["k"]).to_upper()])
+	names.sort()
+	var kp: int = int(look.feed_key_px * s)
+	var x: float = 30.0 * s
+	var y: float = 128.0 * s
+	var kt: String = tr("TRACK KEY")
+	var kw: float = mono.get_string_size(kt, HORIZONTAL_ALIGNMENT_LEFT, -1, kp).x
+	draw_rect(Rect2(Vector2(x, y - kp), Vector2(kw + 10.0 * s, kp * 1.35)), Color(hostile(), a), false, 1.5)
+	_hud_text(mono, Vector2(x + 5.0 * s, y), kt, kp, Color(Palette.TEXT_HI, a))
+	x += kw + 22.0 * s
+	for nm in names:
+		draw_rect(Rect2(Vector2(x, y - kp), Vector2(kp * 0.95, kp * 1.35)), Color(hostile(), a))
+		_hud_text(mono, Vector2(x + 3.0 * s, y), String(nm[0]), kp, Color(Palette.TEXT_HI, a))
+		x += kp + 6.0 * s
+		_hud_text(mono, Vector2(x, y), String(nm[1]), kp, Color(Palette.TEXT_HI, a))
+		x += mono.get_string_size(String(nm[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, kp).x + 16.0 * s
+
+
+func _hud_text(mono: Font, at: Vector2, t: String, px: int, ink: Color) -> void:
+	draw_string(mono, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
+
+
+func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
+	var b: BRaidBoard = view.board
+	var k: RaidContent = view.gs.RK
+	var lv: BRaidConfigData = b.rs.lv if b.rs != null else null
+	var hk: Color = hostile()
+	var r: float = look.exec_unit_px * 0.5 * s
+	var units: Array = []
+	for un in fr.get("units", []):
+		if pts.has(int(un["id"])):
+			units.append(un)
+	# the markers: warm-white diamonds with a dark rim (raid_table T3 execution)
+	for un in units:
+		var p: Vector2 = pts[int(un["id"])]
+		var d := PackedVector2Array([p + Vector2(0, -r), p + Vector2(r * 0.8, 0), p + Vector2(0, r), p + Vector2(-r * 0.8, 0)])
+		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -r - 2.5), p + Vector2(r * 0.8 + 2.5, 0), p + Vector2(0, r + 2.5), p + Vector2(-r * 0.8 - 2.5, 0)]), look.tac_plate)
+		draw_colored_polygon(d, look.exec_unit)
+		var letter: String = String(un["k"]).left(1).to_upper()
+		var fs: int = maxi(9, int(r * 1.05))
+		var lw: float = mono.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_string(mono, p + Vector2(-lw * 0.5, fs * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, look.tac_plate)
+	# the tracking boxes: markers within box_group_px share one box (single link)
+	var gp: float = look.box_group_px * s
+	var group: Dictionary = {}
+	for i in units.size():
+		group[i] = i
+	for i in units.size():
+		for j in range(i + 1, units.size()):
+			if (pts[int(units[i]["id"])] as Vector2).distance_to(pts[int(units[j]["id"])]) <= gp:
+				var gi: int = _root(group, i)
+				var gj: int = _root(group, j)
+				if gi != gj:
+					group[maxi(gi, gj)] = mini(gi, gj)
+	var groups: Dictionary = {}
+	for i in units.size():
+		var g: int = _root(group, i)
+		if not groups.has(g):
+			groups[g] = []
+		(groups[g] as Array).append(units[i])
+	var keys: Array = groups.keys()
+	keys.sort()
+	for g in keys:
+		var mem: Array = groups[g]
+		var bb := Rect2(pts[int(mem[0]["id"])], Vector2.ZERO)
+		for un in mem:
+			bb = bb.expand(pts[int(un["id"])])
+		bb = bb.grow(look.box_unit_px * 0.5 * s + look.box_pad_px * s)
+		_corp_box(bb, hk, s)
+		# the per-type tag: counts most first, ties by key
+		var cnt: Dictionary = {}
+		for un in mem:
+			var l: String = String(un["k"]).left(1).to_upper()
+			cnt[l] = int(cnt.get(l, 0)) + 1
+		var ls: Array = cnt.keys()
+		ls.sort_custom(func(a: String, c: String) -> bool: return int(cnt[a]) > int(cnt[c]) or (int(cnt[a]) == int(cnt[c]) and a < c))
+		var parts: PackedStringArray = []
+		for l in ls:
+			parts.append(l if int(cnt[l]) == 1 else "%s x%d" % [l, int(cnt[l])])
+		_plate(mono, bb, "  ".join(parts), hk, Palette.TEXT_HI, s)
+		# one HP segment per member, weakest first
+		var hs: Array = []
+		for un in mem:
+			hs.append([RaidLookMarks.unit_hp(k, lv, String(un["k"]), int(un.get("hp", 0))), int(un["id"])])
+		hs.sort()
+		var hb := Rect2(bb.position + Vector2(0, bb.size.y + 3.0 * s), Vector2(bb.size.x, look.box_hp_h_px * s))
+		draw_rect(hb, Color("#1A0A0E"))
+		var gap: float = look.box_hp_gap_px * s
+		var sw: float = (hb.size.x - gap * (hs.size() - 1)) / maxf(1.0, float(hs.size()))
+		for i in hs.size():
+			var f: float = float(hs[i][0])
+			draw_rect(Rect2(hb.position + Vector2(i * (sw + gap), 0), Vector2(sw * maxf(f, 0.0), hb.size.y)), Palette.hp_color(f))
+
+
+static func _root(g: Dictionary, i: int) -> int:
+	while int(g[i]) != i:
+		i = int(g[i])
+	return i
+
+
+## Corner brackets in the hostile ink over a dark outline, with the scan-glitch slivers on the right edge.
+func _corp_box(r: Rect2, ink: Color, s: float) -> void:
+	var a: float = look.box_arm_px * s
+	var w: float = look.box_line_px * s
+	for pass_i in 2:
+		var col: Color = Palette.NET_BG_OUTER if pass_i == 0 else ink
+		var ww: float = w + (2.0 if pass_i == 0 else 0.0)
+		for c in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+			var sx: float = 1.0 if c.x == r.position.x else -1.0
+			var sy: float = 1.0 if c.y == r.position.y else -1.0
+			draw_line(c, c + Vector2(a * sx, 0), col, ww)
+			draw_line(c, c + Vector2(0, a * sy), col, ww)
+	draw_rect(Rect2(Vector2(r.end.x + 4.0 * s, r.position.y + r.size.y * 0.3), Vector2(3.0, 7.0) * s), ink)
+	draw_rect(Rect2(Vector2(r.end.x + 4.0 * s, r.position.y + r.size.y * 0.55), Vector2(3.0, 7.0) * s), ink)
+
+
+## Ours: a full rounded rectangle with a filled corner square.
+func _ours_box(r: Rect2, s: float) -> void:
+	var ink: Color = Palette.NOIR_NODE_CYAN
+	draw_rect(r.grow(1.0), Palette.NET_BG_OUTER, false, look.box_line_px * s + 2.0)
+	draw_rect(r, ink, false, look.box_line_px * s)
+	draw_rect(Rect2(r.position, Vector2(5.0, 5.0) * s), ink)
+
+
+## A label plate over box `r` (under it when it would cross the HUD band).
+func _plate(mono: Font, r: Rect2, t: String, fill: Color, ink: Color, s: float, below: bool = false) -> void:
+	var fs: int = int(look.box_label_px * s)
+	var h: float = look.box_plate_h_px * s
+	var w: float = mono.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 10.0 * s
+	var y: float = r.position.y - 3.0 * s - h
+	if below or y < 90.0 * s:
+		y = r.end.y + 3.0 * s + look.box_hp_h_px * s + 4.0 * s
+	var pr := Rect2(Vector2(r.position.x, y), Vector2(w, h))
+	draw_rect(pr, fill)
+	draw_string(mono, Vector2(pr.position.x + 5.0 * s, pr.end.y - h * 0.24), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+
+
+## Our placed devices in the city feed: an ours box with "{DEVICE} . ARMED" until the device's event fired.
+func _devices(fr: Dictionary, frames: Array, t: int, mono: Font, s: float) -> void:
+	if feed_k <= 0.0:
+		return
+	var b: BRaidBoard = view.board
+	var fired: Dictionary = {}
+	for i in range(0, mini(t + 1, frames.size())):
+		for pp in (frames[i] as Dictionary).get("pops", []):
+			if pp.get("from") == null:
+				fired[int(pp["cell"])] = true
+	for pc in b.model.pieces():
+		if String(pc["kind"]) != BRaidPlaceModel.DEVICE or int(pc["at"]) < 0 or int(pc["at"]) >= b.centers.size():
+			continue
+		if fired.has(int(pc["at"])):
+			continue
+		var c: Vector2 = b.position + b.centers[int(pc["at"])]
+		var bs: float = look.box_device_px * s
+		var r := Rect2(c - Vector2(bs, bs) * 0.5, Vector2(bs, bs))
+		_ours_box(r, s)
+		_plate(mono, r, "%s · %s" % [String(pc["key"]).to_upper(), tr("ARMED")], Palette.NOIR_NODE_CYAN, Palette.INK, s, true)
+
+
+## This tick's shots: a tracer from the shooter's cell to the unit hit (stopping short, with a flare) and its
+## damage chip.
+func _tracers(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
+	var b: BRaidBoard = view.board
+	var ink: Color = look.exec_tracer.lerp(Palette.CRT_AMBER, feed_k)
+	for pp in fr.get("pops", []):
+		if pp.get("from") == null:
+			continue
+		var fc: int = int(pp["from"])
+		if fc < 0 or fc >= b.centers.size():
+			continue
+		var a: Vector2 = b.position + b.centers[fc]
+		var z: Vector2 = pts.get(int(pp.get("id", -1)), b.position + b.centers[int(pp["cell"])])
+		var d: Vector2 = (z - a).normalized() if a != z else Vector2.RIGHT
+		var e: Vector2 = z - d * 6.0 * s
+		draw_line(a, e, Color(ink, 0.3), look.tracer_glow_w * s, true)
+		draw_line(a, e, Color(ink, 0.92), look.tracer_mid_w * s, true)
+		draw_line(a, e, Color("#FFF0DE"), look.tracer_core_w * s, true)
+		draw_circle(e, 5.0 * s, Color("#FFF0DE"))
+		_chip(mono, z + Vector2(14.0, -10.0) * s, "-%d" % int(pp["d"]), s)
+
+
+## A bold damage chip "-n" on glass with a HARM border.
+func _chip(mono: Font, at: Vector2, t: String, s: float) -> void:
+	var fs: int = int(look.chip_px * s)
+	var w: float = mono.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var r := Rect2(at - Vector2(0, fs * 1.1), Vector2(w + 12.0 * s, fs * 1.15))
+	draw_rect(r, Color("#050D1C", 0.9))
+	draw_rect(r, Palette.HARM, false, 2.0 * s)
+	draw_string(mono, Vector2(r.position.x + 6.0 * s, r.end.y - fs * 0.22), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.TEXT_HI)
+	draw_string(mono, Vector2(r.position.x + 6.0 * s + 1.0, r.end.y - fs * 0.22), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.TEXT_HI)
+
+
+## The device that sits at `cell` in the round's device record (ev.devs), its kind ("" = none).
+func _device_at(cell: int) -> String:
+	var ev: Variant = view.gs.c.rev
+	if not (ev is Dictionary):
+		return ""
+	for dv in (ev as Dictionary).get("devs", []):
+		if int(dv.get("cell", -1)) == cell:
+			return String(dv["k"])
+	return ""
+
+
+## The verb the device rule that fired names (the sim's own record: the rule of the device at the pop's cell).
+func _verb(k: String) -> String:
+	var rk: RaidContent = view.gs.RK
+	if rk.device_has(k, "r_dev_mine"):
+		return tr("TRIGGERED")
+	if rk.device_has(k, "r_dev_shock"):
+		return tr("DISCHARGED")
+	if rk.device_has(k, "r_dev_tar"):
+		return tr("SLOWED")
+	return tr("FIRED")
+
+
+## This tick's device events, only where the sim logged them: a hit with no shooter at a device's cell (the device's
+## rule fired: a pulse ring, the event pop and each hit's damage chip), a barricade's hp reaching 0 (BROKEN).
+func _events(fr: Dictionary, frames: Array, t: int, pts: Dictionary, mono: Font, s: float) -> void:
+	var b: BRaidBoard = view.board
+	var by_cell: Dictionary = {}
+	for pp in fr.get("pops", []):
+		if pp.get("from") != null:
+			continue
+		var c: int = int(pp["cell"])
+		if not by_cell.has(c):
+			by_cell[c] = []
+		(by_cell[c] as Array).append(pp)
+	var ev_cells: Array = []
+	for c in by_cell:
+		var dk: String = _device_at(int(c))
+		if dk != "":
+			ev_cells.append([int(c), dk])
+	# a splash hit lands on a neighbour cell: the event sits on the device's own cell
+	if ev_cells.is_empty() and not by_cell.is_empty():
+		var ev: Variant = view.gs.c.rev
+		for dv in ((ev as Dictionary).get("devs", []) if ev is Dictionary else []):
+			if (dv.get("fx", []) as Array).has("bursts") or (dv.get("fx", []) as Array).has("shocks"):
+				ev_cells.append([int(dv["cell"]), String(dv["k"])])
+				break
+	for e in ev_cells:
+		var cell: int = int(e[0])
+		if cell < 0 or cell >= b.centers.size():
+			continue
+		var c: Vector2 = b.position + b.centers[cell]
+		var cpx: float = maxf(12.0, b._cell_px())
+		var ph: float = fmod(Time.get_ticks_msec() / 1000.0, 0.9) / 0.9 if Motion.animating() else 0.5
+		for i in 3:
+			var rr: float = cpx * [0.55, 0.85, 1.2][i] * (0.85 + 0.3 * ph)
+			draw_arc(c, rr, 0.0, TAU, 40, Color(look.exec_pulse, 0.9 - 0.25 * i), (3.5 - i) * s, true)
+		draw_circle(c, cpx * 0.35, Color(look.exec_pulse, 0.35))
+		_pop(mono, c, "%s · %s" % [String(e[1]).to_upper(), _verb(String(e[1]))], t, Palette.NOIR_NODE_CYAN, s)
+	for c2 in by_cell:
+		for pp in by_cell[c2]:
+			var z: Vector2 = pts.get(int(pp.get("id", -1)), b.position + b.centers[int(c2)])
+			_chip(mono, z + Vector2(12.0, -12.0) * s, "-%d" % int(pp["d"]), s)
+	# a barricade broken this tick
+	if t > 0 and t < frames.size():
+		var was: Dictionary = {}
+		for w in (frames[t - 1] as Dictionary).get("walls", []):
+			was[int(w["cell"])] = int(w["hp"])
+		for w in fr.get("walls", []):
+			if int(w["hp"]) <= 0 and int(was.get(int(w["cell"]), 0)) > 0 and int(w["cell"]) < b.centers.size():
+				_pop(mono, b.position + b.centers[int(w["cell"])], "%s · %s" % [tr("BARRICADE"), tr("BROKEN")], t, Palette.NOIR_NODE_CYAN, s)
+
+
+## An event pop: two reticle squares on the event, a leader to a glass box with its "EVENT T+tt" tag strip and
+## "{DEVICE} . {VERB}".
+func _pop(mono: Font, at: Vector2, text: String, t: int, hue: Color, s: float) -> void:
+	for q in [look.pop_reticle_px.x, look.pop_reticle_px.y]:
+		draw_rect(Rect2(at - Vector2(q, q) * 0.5 * s, Vector2(q, q) * s), hue, false, 2.0 * s)
+	var o: Vector2 = at + look.pop_offset_px * s
+	var fs: int = int(look.pop_text_px * s)
+	var ts: int = int(look.pop_tag_px * s)
+	var w: float = mono.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 20.0 * s
+	var r := Rect2(o, Vector2(w, fs * 1.2 + ts * 1.5))
+	draw_line(at + Vector2(look.pop_reticle_px.y, -look.pop_reticle_px.y) * 0.5 * s, Vector2(r.position.x, r.end.y), hue, 2.0 * s)
+	draw_rect(r, Color("#050D1C", 0.92))
+	draw_rect(r, hue, false, 2.0 * s)
+	draw_rect(Rect2(r.position, Vector2(r.size.x, ts * 1.4)), hue)
+	draw_string(mono, r.position + Vector2(8.0 * s, ts * 1.1), "%s  T+%02d" % [tr("EVENT"), t], HORIZONTAL_ALIGNMENT_LEFT, -1, ts, Palette.INK)
+	draw_string(mono, Vector2(r.position.x + 10.0 * s, r.end.y - fs * 0.3), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.TEXT_HI)
+
+
+## The HELD / LOST beat: Anton on a band over the upper frame, slammed in (1.6 to 1 over 0.14 s), the subline under.
+func _verdict(disp: Font, mono: Font, s: float) -> void:
+	var hue: Color = Palette.NOIR_NODE_CYAN if verdict_held else hostile()
+	var bh: float = look.verdict_band_h_px * s
+	var cy: float = size.y * 0.3
+	var band := Rect2(Vector2(0, cy - bh * 0.5), Vector2(size.x, bh))
+	draw_rect(band, Color(Palette.NET_BG_OUTER, look.verdict_band_alpha))
+	draw_rect(Rect2(band.position, Vector2(band.size.x, 3.0 * s)), hue)
+	draw_rect(Rect2(Vector2(0, band.end.y - 3.0 * s), Vector2(band.size.x, 3.0 * s)), hue)
+	var u: float = clampf(verdict_t / 0.14, 0.0, 1.0)
+	var k: float = lerpf(1.6, 1.0, u * u)
+	var fs: int = int(look.verdict_px * s * k)
+	var w: float = disp.get_string_size(verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var at := Vector2(size.x * 0.5 - w * 0.5, cy + fs * 0.32)
+	for o in [Vector2(-4, 0), Vector2(4, 0), Vector2(0, -4), Vector2(0, 4)]:
+		draw_string(disp, at + o * s, verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.NET_BG_OUTER)
+	draw_string(disp, at, verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, hue)
+	var ss: int = int(look.verdict_sub_px * s)
+	var sw: float = mono.get_string_size(verdict_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ss).x
+	draw_string(mono, Vector2(size.x * 0.5 - sw * 0.5, band.end.y + ss * 1.4), verdict_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Palette.TEXT_HI)

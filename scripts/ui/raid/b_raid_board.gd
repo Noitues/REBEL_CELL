@@ -50,6 +50,14 @@ var noir: bool = false
 var noir_look: RaidNoirStageLook = RaidNoirStageLook.shared()
 ## A-196 int14: the cells (index -> true) the noir stage draws at rest (open street); set by the view.
 var noir_street: Dictionary = {}
+## A-203 holoboard (RaidHoloDraw; set by the view): on the holoboard, its tactical layer's share shown (0..1), the
+## core's projected hex prism {base, top, inner}, the lane mouths' badges [{at, letter, n}] and the FREE CELLS chip's
+## corner (INF = none).
+var holo: bool = false
+var holo_k: float = 0.0
+var holo_core: Dictionary = {}
+var holo_badges: Array[Dictionary] = []
+var holo_free_at: Vector2 = Vector2.INF
 var _mouse: Vector2 = Vector2.INF
 var _pencil: PencilSet = null
 
@@ -145,11 +153,13 @@ func _draw() -> void:
 		# RS1b pass 6 (judge raid_ig9: "CORE readout duplicated"): the count goes while the view's CORE chip shows it
 		if not core_count_shown_elsewhere():
 			_text(font, hc, "%d/%d" % [int(s.d["core"]), s.lv.core], fs, Palette.INK)
-	if noir:
+	if noir and not holo:
 		_draw_noir_tactics(font, px)
 	_draw_slots(px)
 	_draw_pieces(font, px, fs)
 	_draw_replace(font, px, fs)
+	if noir and holo:
+		RaidHoloDraw.tactics(self, font)
 	if not frame.is_empty():
 		if not look_on:
 			_draw_frame(font, px, fs)
@@ -174,7 +184,10 @@ func _draw_slots(px: float) -> void:
 	if not model.planning() or not frame.is_empty():
 		return
 	if noir:
-		_draw_noir_cells()
+		if holo:
+			RaidHoloDraw.cells(self)
+		else:
+			_draw_noir_cells()
 		return
 	var lit: Dictionary = {}
 	if held != "":

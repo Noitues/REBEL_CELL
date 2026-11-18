@@ -397,6 +397,145 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var badge_r: float = 15.0
 @export var badge_px: int = 14
 
+@export_group("Holo city view")
+## A-203 holo mode (RaidLook noir_mode "holo"): the briefing's city view frames the stop fought and its
+## surroundings at `city_zoom_k` of the stage's own framing; the player pans it (mouse drag, WASD / arrows at
+## `pan_key_px_s` px/s), the target kept `pan_margin_lots` inside the city's lots. The incoming raid's legs draw
+## in from the corp's end at `reveal_bu_s` BU/s, one after another.
+@export var city_zoom_k: float = 0.62
+@export var pan_key_px_s: float = 620.0
+@export var pan_margin_lots: float = 2.0
+@export var pan_drag_min_px: float = 6.0
+@export var reveal_bu_s: float = 140.0
+@export var reveal_head_bu: float = 6.0
+
+@export_group("Holo transition")
+## The city view to the holoboard (and back), `holo_s` eased: the camera pitches to `holo_pitch_deg` over the stop
+## (horizontal lens `holo_fov_deg`, the zone's diameter times `holo_fit_k` across, `holo_lift_k` of the frame
+## height lower), the city dissolves over `holo_city_span` of the move (towers sink to `holo_relief`, the fog lifts,
+## block dissolve in `holo_dissolve_m` blocks), the holoboard comes up over `holo_board_span`, its tactical layer
+## over `holo_tac_span`. raid_table T3_transition is 0.9 s, 48 to 60 degrees; A-203 asks about 1.5 s.
+@export var holo_s: float = 1.5
+@export var holo_pitch_deg: float = 60.0
+@export var holo_fov_deg: float = 60.0
+@export var holo_fit_k: float = 1.7
+@export var holo_lift_k: float = 0.08
+@export var holo_relief: float = 0.3
+@export var holo_dissolve_m: float = 6.0
+@export var holo_city_span: Vector2 = Vector2(0.15, 0.7)
+@export var holo_board_span: Vector2 = Vector2(0.35, 0.9)
+@export var holo_tac_span: Vector2 = Vector2(0.7, 1.0)
+
+@export_group("Holoboard (raid_table T1 / T3)")
+## A-203: raid_table T3 board (holo_params.json board / strand_on_grid / relief_falloff): the dark glass plate,
+## the grid, curbs and lot wire in falloff from the zone (w = floor + (1 - floor) exp(-(d / reach)^2)), the stop
+## buildings solid in their leg colors with floor lines, the street strands as three braided noir-blue strands
+## per street, lit `strand_e` (off route, on route) with a `strand_route_m` falloff.
+@export var holo_plate: Color = Color("#04101F")
+@export var holo_grid_line: Color = Color("#163E70")
+@export var holo_grid_gain: float = 0.4
+@export var holo_curb_line: Color = Color("#2E6FC0")
+@export var holo_curb_gain: float = 0.55
+@export var holo_bldg_line: Color = Color("#5FA8E8")
+@export var holo_bldg_gain: float = 0.62
+@export var holo_bldg_fill: Color = Color("#0C2E55")
+@export var holo_bldg_fill_alpha: float = 0.22
+@export var holo_w_grid_px: float = 0.7
+@export var holo_w_bldg_px: float = 1.1
+@export var holo_w_node_px: float = 2.0
+@export var holo_grid_m: float = 10.0
+@export var holo_line_emit: float = 1.6
+@export var holo_node_fill_emit: float = 0.55
+@export var holo_node_floor_m: float = 3.0
+@export var holo_falloff_floor: float = 0.16
+@export var holo_falloff_m: float = 147.0
+@export var strand_holo_ink: Color = Color("#3D7DFF")
+@export var strand_holo_hot: Color = Color("#9CC2FF")
+@export var strand_e: Vector2 = Vector2(0.15, 0.75)
+@export var strand_route_m: float = 70.0
+@export var holo_scan_period_px: float = 3.0
+@export var holo_scan_strength: float = 0.18
+@export var holo_flicker_hz: float = 7.0
+@export var holo_flicker_amp: float = 0.05
+@export var holo_band_speed: float = 0.18
+@export var holo_band_height: float = 0.06
+@export var holo_band_gain: float = 0.25
+## raid_table tactical colors and weights: the zone (dashed, fill 0.08), the legal cells, brightest on the board
+## (fill 0.62, used 0.34, self-lit 0.42, rim 2.6 px x1.35, pips 2.8 px), the core hex, the crew tether, the plates.
+@export var tac_zone: Color = Color("#EAF6FF")
+@export var tac_zone_dash_m: Vector2 = Vector2(6.0, 2.8)
+@export var tac_zone_w_m: float = 0.9
+@export var tac_zone_fill: float = 0.08
+@export var tac_cell_fill: Color = Color("#29E6FF")
+@export var tac_cell_line: Color = Color("#A6F8FF")
+@export var tac_cell_used: Color = Color("#FFE6A8")
+@export var tac_cell_fill_alpha: float = 0.62
+@export var tac_cell_used_alpha: float = 0.34
+@export var tac_cell_self_lit: float = 0.42
+@export var tac_cell_rim_px: float = 2.6
+@export var tac_cell_pip_px: float = 2.8
+@export var tac_core: Color = Color("#FF4FB8")
+@export var tac_tether: Color = Color("#B8FF5A")
+@export var tac_plate: Color = Color("#0A0F1C")
+## The intel lanes (shaders/raid_noir/intel_lane.gdshader, raid_addons lane spec): from `lane_out_cells` cells
+## outside the entry into it, `lane_width_px` wide; the A xN badge at the lane's mouth.
+@export var lane_out_cells: float = 3.2
+@export var lane_width_px: float = 32.0
+@export var lane_badge_r_px: float = 19.0
+@export var lane_badge_px: int = 24
+@export var lane_badge_ink: Color = Palette.NOIR_NODE_CYAN
+## Holo execution (T3): corp units warm-white diamonds with a dark rim, fanned out `fan_k` radii when they share a
+## cell; crew tracers; device pulses as rings at `pulse_rings_m`.
+@export var exec_unit: Color = Color("#F4EFE4")
+@export var exec_unit_px: float = 19.0
+@export var exec_tracer: Color = Color("#7FF6FF")
+@export var exec_pulse: Color = Color("#FFE6A8")
+@export var pulse_rings_m: Vector3 = Vector3(10.0, 15.0, 21.0)
+@export var fan_k: float = 1.25
+
+@export_group("Drone feed (raid_drone feed_spec)")
+## A-203 execution overlay (raid_drone feed_spec.json, px at 1080p). Hostile color: `hostile_corp_color` true =
+## the raiding corp's palette color (Palette.corp_color), false = `hostile_fixed`; an open question for the user.
+@export var hostile_corp_color: bool = true
+@export var hostile_fixed: Color = Palette.CORP_REBEL_CELL
+@export var feed_tilt_deg: float = 1.2
+@export var feed_scan_pitch_px: float = 3.0
+@export var feed_scan_strength: float = 0.16
+@export var feed_vignette: Vector3 = Vector3(0.55, 1.08, 0.58)
+@export var feed_chroma_px: float = 2.0
+@export var feed_desat: float = 0.12
+@export var feed_tint: Color = Color("#CFF6FF")
+@export var feed_tint_k: float = 0.05
+@export var feed_roll_px: float = 70.0
+@export var feed_roll_gain: float = 0.035
+@export var feed_grain: float = 0.022
+@export var feed_hud_px: int = 17
+@export var feed_key_px: int = 15
+@export var feed_bracket: Vector4 = Vector4(18.0, 92.0, 1062.0, 46.0)
+@export var box_unit_px: float = 40.0
+@export var box_pad_px: float = 6.0
+@export var box_line_px: float = 2.0
+@export var box_arm_px: float = 11.0
+@export var box_group_px: float = 34.0
+@export var box_label_px: int = 15
+@export var box_plate_h_px: float = 19.0
+@export var box_hp_h_px: float = 5.0
+@export var box_hp_gap_px: float = 1.5
+@export var box_device_px: float = 46.0
+@export var tracer_glow_w: float = 14.0
+@export var tracer_mid_w: float = 6.0
+@export var tracer_core_w: float = 2.5
+@export var chip_px: int = 20
+@export var pop_tag_px: int = 13
+@export var pop_text_px: int = 22
+@export var pop_offset_px: Vector2 = Vector2(58.0, -64.0)
+@export var pop_reticle_px: Vector2 = Vector2(26.0, 44.0)
+@export var verdict_px: int = 92
+@export var verdict_band_h_px: float = 112.0
+@export var verdict_band_alpha: float = 0.82
+@export var verdict_sub_px: int = 18
+@export var verdict_feed_dim: float = 0.25
+
 static var _shared: RaidNoirStageLook = null
 
 

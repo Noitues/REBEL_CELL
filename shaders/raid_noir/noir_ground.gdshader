@@ -29,6 +29,25 @@ uniform float quiet_r = 100.0;
 uniform int spot_n = 0;
 uniform vec3 spots[8];
 
+// A-203 holo: the dark glass plate, the grid every `grid_bu` (in falloff from the zone), and the zone's crafted
+// boundary: a bright dashed rim, an inner thin ring, tick marks and a soft inner glow
+uniform float holo = 0.0;
+uniform vec3 plate : source_color = vec3(0.016, 0.063, 0.122);
+uniform vec3 grid_col : source_color = vec3(0.086, 0.243, 0.439);
+uniform float grid_gain = 0.4;
+uniform float grid_bu = 4.0;
+uniform float w_grid_px = 0.7;
+uniform float line_emit = 1.6;
+uniform float fall_floor = 0.16;
+uniform float fall_bu = 60.0;
+uniform vec2 zone_c = vec2(0.0);
+uniform float zone_r = 0.0;
+uniform vec3 zone_col : source_color = vec3(0.92, 0.96, 1.0);
+uniform vec3 zone_glow : source_color = vec3(0.36, 0.88, 1.0);
+uniform vec2 zone_dash = vec2(2.5, 1.2);
+uniform float zone_w = 0.4;
+uniform float zone_fill = 0.08;
+
 varying vec3 wpos;
 
 void vertex() {
@@ -82,5 +101,29 @@ void fragment() {
 		wide /= float(max(refl_wide_taps, 1));
 		float quiet = mix(quiet_k, 1.0, smoothstep(quiet_r * 0.6, quiet_r, length(wpos.xz - focus)));
 		EMISSION = (acc / max(ws, 0.001) + wide * refl_wide_k) * mix(refl_wet, refl_puddle, puddle) * quiet;
+	}
+	if (holo > 0.0) {
+		vec2 fw = max(fwidth(wpos.xz), vec2(0.00001));
+		float fall = fall_floor + (1.0 - fall_floor) * exp(-pow(length(wpos.xz - zone_c) / max(fall_bu, 0.01), 2.0));
+		vec2 gd = abs(fract(wpos.xz / grid_bu + 0.5) - 0.5) * grid_bu / fw;
+		float gl = 1.0 - smoothstep(w_grid_px * 0.5, w_grid_px * 0.5 + 1.0, min(gd.x, gd.y));
+		vec3 hc = grid_col * grid_gain * gl * line_emit * fall;
+		if (zone_r > 0.0) {
+			vec2 dv = wpos.xz - zone_c;
+			float d = length(dv);
+			float fd = max(fwidth(d), 0.00001);
+			float s = atan(dv.y, dv.x) * zone_r;
+			float per = zone_dash.x + zone_dash.y;
+			float dash = step(fract(s / per), zone_dash.x / per);
+			float rim = 1.0 - smoothstep(zone_w * 0.5, zone_w * 0.5 + fd, abs(d - zone_r));
+			float inner = 1.0 - smoothstep(zone_w * 0.2, zone_w * 0.2 + fd, abs(d - zone_r * 0.93));
+			float tick = step(fract(atan(dv.y, dv.x) / 6.2831853 * 48.0), 0.12) * step(zone_r * 0.93, d) * step(d, zone_r * 0.985);
+			float glow = exp(-pow((d - zone_r) / max(zone_r * 0.05, 0.01), 2.0));
+			float inside = 1.0 - smoothstep(zone_r - fd, zone_r + fd, d);
+			hc += zone_col * (rim * dash * 2.2 + inner * 0.7 + tick * 0.9) + zone_glow * (glow * 0.55 + inside * zone_fill * 2.0);
+		}
+		ALBEDO = mix(ALBEDO, plate, holo);
+		ROUGHNESS = mix(ROUGHNESS, 0.12, holo);
+		EMISSION = mix(EMISSION, hc, holo);
 	}
 }

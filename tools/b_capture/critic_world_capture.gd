@@ -811,7 +811,21 @@ func _story() -> void:
 	print("CRITICCAP story stops=%s" % str(g.c.rctx.get("stops")))
 	await _rs1b_show()
 	await _story_shot("brief", "Briefing: SOLACE intel on the raid, the stops chain TARGET %s > THEN > END HQ" % _story_stop_id())
+	var hv: BRaidView = _raid_view()
+	if hv != null and hv.holo_on():
+		# A-203: the player pans the city view (the view's own pan, as a mouse drag would)
+		for i in 12:
+			hv.pan_city(Vector2(-34.0, 22.0))
+			await get_tree().process_frame
+		await _story_shot("brief_panned", "City view panned by the player (mouse drag / WASD), the rest of the route in view")
 	_press("Primary")
+	hv = _raid_view()
+	if hv != null and hv.holo_on() and hv.holo_moving():
+		var words: Array = ["start: the camera pitches toward top-down over the stop", "middle: the city dissolves block by block, the fog lifts to black glass",
+			"end: the holoboard comes up, its tactical layer last"]
+		var at: Array = [4, 18, 18]
+		for i in 3:
+			await _story_shot("to_holo_%d" % (i + 1), "Transition to the holoboard, %s" % words[i], int(at[i]))
 	await _rs1b_show()
 	await _story_shot("plan_rest", "Planning, stop 1 (%s): the plan at rest, street cells lit cyan, FIELD SUPPLY tray below" % _story_stop_id())
 	var fp: Array = _story_free([])
@@ -834,6 +848,14 @@ func _story() -> void:
 		await _story_shot("place_second", "Placing: %s placed too, the plan loaded" % k2)
 	else:
 		_missing("place_second")
+	var rv2: BRaidView = _raid_view()
+	if rv2 != null and rv2.model != null:
+		var placed: PackedStringArray = []
+		for pc in rv2.model.pieces():
+			if int(pc["at"]) >= 0:
+				placed.append("%s@%d" % [String(pc["key"]), int(pc["at"])])
+		print("CRITICCAP story placed=%s" % ",".join(placed))
+	var dev_shot: bool = false
 	var stop_seen: Dictionary = {_story_stop_id(): true}
 	var first_round: bool = true
 	var blend_back_shot: bool = false
@@ -891,7 +913,30 @@ func _story() -> void:
 			kills = maxi(kills, (f0.get("kills", []) as Array).size() if f0.get("kills") is Array else int(f0.get("kills", 0)))
 		print("CRITICCAP story devices stop=%d pops=%d kills=%d" % [si, pops, kills])
 		var over: bool = g.c.rs != null and g.c.rs.d.get("result") != null
-		if first_round:
+		var holo: bool = v.holo_on()
+		# A-203: the tick a device's rule fired (a hit with no shooter: the sim's own record)
+		var dev_tick: int = -1
+		for i in fr.size():
+			for pp in (fr[i] as Dictionary).get("pops", []):
+				if pp.get("from") == null and dev_tick < 0:
+					dev_tick = i
+		if holo and first_round:
+			v.set_tick(int(tk[0]))
+			await _story_shot("exec_enter", "Holoboard execution, round %d at %s, tick %d: the corp enters, %s" % [rd, sid, int(tk[0]), _story_tick_words(fr[int(tk[0])])])
+			v.set_tick(int(tk[2]))
+			await _story_shot("exec_fight", "Holoboard execution, tick %d: crew tracers and damage, %s" % [int(tk[2]), _story_tick_words(fr[int(tk[2])])])
+			v.toggle_exec_view()
+			await _story_shot("exec_city", "The VIEW toggle: the same tick on the city view as a drone feed (tracking boxes, tracers, REC HUD)", 60)
+			v.toggle_exec_view()
+			await _frames(60)
+			first_round = false
+		if holo and dev_tick >= 0 and not dev_shot:
+			dev_shot = true
+			v.set_tick(dev_tick)
+			await _story_shot("exec_device", "Holoboard execution, round %d tick %d: a device fires (the sim's log), its pulse ring, event pop and damage, %s" % [rd, dev_tick, _story_tick_words(fr[dev_tick])])
+		if holo:
+			pass
+		elif first_round:
 			v.set_tick(int(tk[0]))
 			await _story_shot("exec_enter", "Execution, round %d at %s, tick %d: the corp enters, %s" % [rd, sid, int(tk[0]), _story_tick_words(fr[int(tk[0])])])
 			v.set_tick(int(tk[1]))

@@ -703,7 +703,9 @@ func plan_quiet(step: String) -> float:
 ## A-196 blend (user 2026-11-18): with noir on, "full" shows every raid step on the noir stage; "plan_only" shows
 ## the briefing and planning on it and blends into the live raid view for execution (and back for the next
 ## planning); the after-action report stays on the live view.
-@export_enum("full", "plan_only") var noir_mode: String = "full"
+## A-203 (user): "holo" = the briefing on the city view (panned by the player), planning on the holoboard
+## (the camera pitches down, the city dissolves), execution on the holoboard or the city view (a toggle).
+@export_enum("full", "plan_only", "holo") var noir_mode: String = "full"
 ## Street scale (the reference: a close oblique over a few blocks): every step's camera centred on the stop fought's
 ## site, zoomed in until the site fills this share of the free window's area (0 = the shipped framing), never below
 ## `noir_min_ortho` BU across. The board must stay whole, so this is as close as the placement allows.
@@ -830,6 +832,11 @@ func noir() -> bool:
 
 
 ## A-196 blend: true when noir shows only the briefing and planning (the mode, or its override).
+## A-203: true in the holo mode (the mode, or its override).
+func noir_holo() -> bool:
+	return (noir_mode if noir_mode_override == "" else noir_mode_override) == "holo"
+
+
 func noir_plan_only() -> bool:
 	return (noir_mode if noir_mode_override == "" else noir_mode_override) == "plan_only"
 

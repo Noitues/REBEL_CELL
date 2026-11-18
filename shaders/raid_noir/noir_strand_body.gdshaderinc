@@ -55,6 +55,17 @@ uniform vec2 zone_c = vec2(0.0);
 uniform float zone_r = 0.0;
 uniform float zone_k = 1.0;
 uniform float route_far_floor = 1.0;
+// A-203: the holoboard's street strands (raid_table T3 strand_on_grid): noir blue `holo_ink`, lit `strand_e` (off
+// route, on route) with a `strand_route_bu` falloff, a hot core `holo_hot` where lit over 0.6; the legs drawn in
+// from their start to `reveal` BU (the incoming raid), a `reveal_head` BU soft head
+uniform float holo = 0.0;
+uniform vec3 holo_ink : source_color = vec3(0.24, 0.49, 1.0);
+uniform vec3 holo_hot : source_color = vec3(0.61, 0.76, 1.0);
+uniform vec2 strand_e = vec2(0.15, 0.75);
+uniform float strand_route_bu = 28.0;
+uniform float holo_gain = 1.6;
+uniform float reveal = 1e9;
+uniform float reveal_head = 2.0;
 // a pulse along the active leg: every `pulse_every` BU, `pulse_len` long, at `pulse_speed` BU/s
 uniform bool pulse_on = false;
 uniform float pulse_every = 54.0;
@@ -124,6 +135,7 @@ void fragment() {
 		e += ink * leg_halo_emit * soft(abs(across), leg_halo_w.x * 0.5);
 		e += ink * leg_halo_emit * 0.6 * soft(abs(across), leg_halo_w.y * 0.5);
 		e *= k * leg_gain;
+		e *= 1.0 - smoothstep(reveal - reveal_head, reveal, along);
 	} else {
 		float hh = COLOR.a * 17.0;
 		for (int s = 0; s < 3; s++) {
@@ -153,7 +165,14 @@ void fragment() {
 		if (seg_n > 0) {
 			f *= mix(1.0, route_far_floor, smoothstep(route_far * 0.3, route_far, rd));
 		}
-		e *= f;
+		if (holo > 0.0) {
+			float ln = dot(e, vec3(0.299, 0.587, 0.114));
+			float er = mix(strand_e.x, strand_e.y, exp(-rd / max(strand_route_bu, 0.01)));
+			vec3 eh = holo_ink * ln * er * holo_gain + holo_hot * step(0.6, er) * line_aa(abs(across - offsets.y), core_w * 0.3, fw) * er;
+			e = mix(e * f, eh, holo);
+		} else {
+			e *= f;
+		}
 	}
 	ALBEDO = e * blend_gain;
 }

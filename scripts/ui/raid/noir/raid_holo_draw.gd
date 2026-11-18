@@ -1,0 +1,216 @@
+class_name RaidHoloDraw
+extends RefCounted
+## A-203 holoboard: the planning layer the board draws on the holoboard (RaidLook noir_mode "holo"), from the
+## board's own data (cells, model, raid state) and the view's projections (`BRaidBoard.holo_*`): the legal cells in a
+## strong self-lit fill, the core as a lit holo hex prism with its CORE pips, the lane mouths' A xN badges, the crew
+## posts (a shield marker, not a dot) with labels kept clear of the pieces, their tethers, and the FREE CELLS chip.
+## Numbers from RaidNoirStageLook (Holoboard). View only: draws, never changes state.
+
+
+## The legal cells: every piece's slots (and the held piece's), the full set; while a piece is held its own legal
+## cells lit and the others dim.
+static func legal_cells(b: BRaidBoard) -> Dictionary:
+	var out: Dictionary = {}
+	for pc in b.model.pieces():
+		for c in b.model.slots(String(pc["id"])):
+			out[int(c)] = true
+	if b.held != "":
+		for c in b.model.slots(b.held):
+			out[int(c)] = true
+	return out
+
+
+## FREE CELLS n/N: the legal cells less the cells a piece or a post takes.
+static func free_cells(b: BRaidBoard) -> Vector2i:
+	var legal: Dictionary = legal_cells(b)
+	var taken: Dictionary = {}
+	for pc in b.model.pieces():
+		if int(pc["at"]) >= 0:
+			taken[int(pc["at"])] = true
+	for po in b.model.posts():
+		if int(po["cell"]) >= 0:
+			taken[int(po["cell"])] = true
+	var n: int = 0
+	for c in legal:
+		if not taken.has(c):
+			n += 1
+	return Vector2i(n, legal.size())
+
+
+static func _k(c: Color, k: float) -> Color:
+	return Color(c, c.a * k)
+
+
+static func cells(b: BRaidBoard) -> void:
+	var nl: RaidNoirStageLook = b.noir_look
+	var k: float = b.holo_k
+	if k <= 0.0:
+		return
+	var lit: Dictionary = {}
+	if b.held != "":
+		for c in b.model.slots(b.held):
+			lit[int(c)] = true
+	var held_at: int = int(b.model.piece(b.held).get("at", -1)) if b.held != "" else -1
+	var ids: Array = legal_cells(b).keys()
+	ids.sort()
+	for c in ids:
+		var ci: int = int(c)
+		if ci < 0 or ci >= b.polys.size():
+			continue
+		var a: float = k * (1.0 if b.held == "" or lit.has(ci) else 0.3)
+		var state: String = b.cell_state(ci)
+		var used: bool = state == BRaidBoard.CELL_TAKEN or ci == held_at
+		var poly := PackedVector2Array()
+		for q in b.polys[ci]:
+			poly.append(b.centers[ci] + (q - b.centers[ci]) * 0.86)
+		var ring: PackedVector2Array = poly.duplicate()
+		ring.append(poly[0])
+		var fill: Color = nl.tac_cell_used if used else nl.tac_cell_fill
+		var rim: Color = nl.tac_cell_used if used else nl.tac_cell_line
+		var hot: bool = state == BRaidBoard.CELL_HOVER and (lit.has(ci) or b.held == "")
+		b.draw_colored_polygon(poly, Color(Palette.NOIR_SKY, 0.55 * a))
+		b.draw_colored_polygon(poly, Color(fill, (nl.tac_cell_used_alpha if used else nl.tac_cell_fill_alpha) * a))
+		b.draw_colored_polygon(poly, Color(Color.WHITE, (0.5 if hot else 0.0) * a))
+		b.draw_polyline(ring, Color(rim, 0.3 * a), nl.tac_cell_rim_px + 7.0, true)
+		var rh: Color = rim.lightened(0.35)
+		b.draw_polyline(ring, Color(rh, a), nl.tac_cell_rim_px * (1.8 if hot else 1.0), true)
+		for q2 in poly:
+			b.draw_circle(q2, nl.tac_cell_pip_px, Color(Color.WHITE, a))
+		# self-lit: the cell's own light, a soft inner glow
+		var inner := PackedVector2Array()
+		for q3 in poly:
+			inner.append(b.centers[ci] + (q3 - b.centers[ci]) * 0.55)
+		b.draw_colored_polygon(inner, Color(rh, nl.tac_cell_self_lit * 0.35 * a))
+
+
+static func tactics(b: BRaidBoard, font: Font) -> void:
+	var nl: RaidNoirStageLook = b.noir_look
+	var k: float = b.holo_k
+	if k <= 0.0:
+		return
+	var bf: Font = Palette.display()
+	var mono: Font = load(Palette.FONT_MONO) as Font
+	if mono == null:
+		mono = font
+	# the core: a lit holo hex prism on the zone, its CORE pips over it
+	var ch: Dictionary = b.holo_core
+	var avoid: Array[Rect2] = []
+	if not ch.is_empty():
+		var base: PackedVector2Array = ch["base"]
+		var top: PackedVector2Array = ch["top"]
+		var inner: PackedVector2Array = ch["inner"]
+		var cc: Color = nl.tac_core
+		b.draw_colored_polygon(base, _k(Color(cc, 0.22), k))
+		var bl: PackedVector2Array = base.duplicate()
+		bl.append(base[0])
+		b.draw_polyline(bl, _k(Color(cc, 0.3), k), 10.0, true)
+		b.draw_polyline(bl, _k(cc, k), 2.0, true)
+		for i in base.size():
+			b.draw_line(base[i], top[i], _k(Color(cc.lightened(0.3), 0.85), k), 1.6, true)
+		b.draw_colored_polygon(top, _k(Color(cc, 0.42), k))
+		var tl: PackedVector2Array = top.duplicate()
+		tl.append(top[0])
+		b.draw_polyline(tl, _k(Color(cc, 0.35), k), 8.0, true)
+		b.draw_polyline(tl, _k(cc.lightened(0.45), k), 2.6, true)
+		var il: PackedVector2Array = inner.duplicate()
+		il.append(inner[0])
+		b.draw_polyline(il, _k(Color(Color.WHITE, 0.8), k), 1.4, true)
+		var bb := Rect2(base[0], Vector2.ZERO)
+		for q in base + top:
+			bb = bb.expand(q)
+		avoid.append(bb.grow(4.0))
+		# the pips: core_max cells over the prism, lit = the core left
+		var cmax: int = b.rs.lv.core
+		var cnow: int = int(b.rs.d["core"])
+		var pw := Vector2(12.0, 8.0)
+		var gap: float = 3.0
+		var row: float = cmax * pw.x + (cmax - 1) * gap
+		var p0: Vector2 = Vector2(bb.get_center().x - row * 0.5, bb.position.y - 16.0)
+		var plate := Rect2(p0 - Vector2(8.0, 6.0), Vector2(row + 16.0, pw.y + 12.0))
+		var tag: String = "%s %d/%d" % [b.tr("CORE"), cnow, cmax]
+		var tw: float = mono.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		var tag_r := Rect2(Vector2(plate.end.x + 6.0, plate.position.y - 2.0), Vector2(tw + 12.0, 22.0))
+		b.draw_rect(plate, _k(Color(nl.tac_plate, 0.85), k))
+		b.draw_rect(plate, _k(cc, k), false, 1.5)
+		for i in cmax:
+			var r := Rect2(p0 + Vector2(i * (pw.x + gap), 0.0), pw)
+			if i < cnow:
+				b.draw_rect(r, _k(Palette.hp_color(float(cnow) / float(maxi(1, cmax))), k))
+			else:
+				b.draw_rect(r, _k(cc, k), false, 1.0)
+		b.draw_rect(tag_r, _k(Color(nl.tac_plate, 0.85), k))
+		b.draw_rect(tag_r, _k(cc, k), false, 1.5)
+		b.draw_string(mono, tag_r.position + Vector2(6.0, 16.0), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, _k(cc.lightened(0.4), k))
+		avoid.append(plate)
+		avoid.append(tag_r)
+	# pieces take their cells: labels keep clear of them
+	for pc in b.model.pieces():
+		var at: int = int(pc["at"])
+		if at >= 0 and at < b.polys.size():
+			var pr := Rect2(b.polys[at][0], Vector2.ZERO)
+			for q in b.polys[at]:
+				pr = pr.expand(q)
+			avoid.append(pr)
+	# the lane mouths: A xN on a plate where the lane meets the zone
+	for lb: Dictionary in b.holo_badges:
+		var at2: Vector2 = lb["at"]
+		var txt: String = String(lb["letter"]) + ("  x%d" % int(lb["n"]) if int(lb.get("n", 0)) > 0 else "")
+		var fs: int = nl.lane_badge_px
+		var w: float = bf.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 22.0
+		var r2 := Rect2(at2 - Vector2(w * 0.5, fs * 0.75), Vector2(w, fs * 1.5))
+		b.draw_rect(r2.grow(3.0), _k(Color(nl.tac_plate, 0.92), k))
+		b.draw_rect(r2, _k(nl.lane_badge_ink, k), false, 2.5)
+		b.draw_string(bf, Vector2(r2.position.x + 11.0, r2.end.y - fs * 0.32), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _k(nl.lane_badge_ink.lightened(0.3), k))
+		avoid.append(r2.grow(3.0))
+	# the crew posts: a shield (crew) marker, the label on the first side clear of the pieces, the core and badges
+	var post_at: Dictionary = {}
+	for po in b.model.posts():
+		var pc0: int = int(po["cell"])
+		if pc0 < 0 or pc0 >= b.centers.size():
+			continue
+		post_at[int(po["oid"])] = pc0
+		var c: Vector2 = b.centers[pc0]
+		var r: float = nl.post_r * 1.5
+		var sh := PackedVector2Array([c + Vector2(-r, -r), c + Vector2(r, -r), c + Vector2(r, r * 0.25), c + Vector2(0.0, r * 1.25), c + Vector2(-r, r * 0.25)])
+		var shl: PackedVector2Array = sh.duplicate()
+		shl.append(sh[0])
+		b.draw_colored_polygon(sh, _k(Color(nl.tac_plate, 0.92), k))
+		b.draw_polyline(shl, _k(Color(nl.post_ink, 0.35), k), 8.0, true)
+		b.draw_polyline(shl, _k(nl.post_ink, k), 2.4, true)
+		b.draw_circle(c + Vector2(0.0, -r * 0.35), r * 0.28, _k(nl.post_ink, k))
+		b.draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.5, r * 0.45), c + Vector2(r * 0.5, r * 0.45), c + Vector2(r * 0.3, 0.0), c + Vector2(-r * 0.3, 0.0)]), _k(nl.post_ink, k))
+		var cs: String = String(po.get("cs", "")).to_upper()
+		var t: String = "%s %s" % [cs, b.tr("POST")]
+		var lw: float = bf.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.post_label_px).x + 12.0
+		var lh: float = nl.post_label_px * 1.4
+		var picks: Array[Vector2] = [Vector2(r + 6.0, -r - lh), Vector2(-r - 6.0 - lw, -r - lh), Vector2(r + 6.0, r), Vector2(-r - 6.0 - lw, r),
+			Vector2(-lw * 0.5, -r * 2.0 - lh - 6.0), Vector2(-lw * 0.5, r * 1.6 + 6.0)]
+		var lr := Rect2(c + picks[0], Vector2(lw, lh))
+		for p in picks:
+			var cand := Rect2(c + p, Vector2(lw, lh))
+			var hit: bool = false
+			for a in avoid:
+				if a.intersects(cand):
+					hit = true
+					break
+			if not hit:
+				lr = cand
+				break
+		b.draw_rect(lr, _k(Color(nl.tac_plate, 0.92), k))
+		b.draw_rect(lr, _k(nl.post_ink, k), false, 1.5)
+		b.draw_string(bf, Vector2(lr.position.x + 6.0, lr.end.y - lh * 0.25), t, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.post_label_px, _k(nl.post_ink.lightened(0.3), k))
+		avoid.append(lr)
+	for pc in b.model.pieces():
+		if String(pc["kind"]) == BRaidPlaceModel.WEAPON and int(pc["at"]) >= 0 and post_at.has(int(pc["owner"])):
+			b.draw_dashed_line(b.centers[post_at[int(pc["owner"])]], b.centers[int(pc["at"])], _k(nl.tac_tether, k), 2.0, 7.0)
+	# FREE CELLS n/N, under the view's CORE chip (planning)
+	if b.holo_free_at != Vector2.INF and b.model.planning() and b.frame.is_empty():
+		var fc: Vector2i = free_cells(b)
+		var ft: String = "%s  %d/%d" % [b.tr("FREE CELLS"), fc.x, fc.y]
+		var fs2: int = 26
+		var fw: float = bf.get_string_size(ft, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x + 24.0
+		var fr := Rect2(b.holo_free_at, Vector2(fw, fs2 * 1.55))
+		b.draw_rect(fr.grow(2.0), Palette.INK)
+		b.draw_rect(fr, Color(nl.tac_plate, 0.95))
+		b.draw_rect(fr, Palette.CELL_ACID, false, 2.5)
+		b.draw_string(bf, Vector2(fr.position.x + 12.0, fr.end.y - fs2 * 0.38), ft, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Palette.TEXT_HI)

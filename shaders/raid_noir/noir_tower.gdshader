@@ -45,9 +45,34 @@ uniform float near_r = 100.0;
 uniform float sign_emit = 1.0;
 uniform float sign_band = 1.0;
 
+// A-203 holo: `holo` 0 = the noir city, 1 = the holoboard (per `dissolve_bu` block, so the city dissolves block by
+// block); the towers but the stop buildings sink to `holo_relief` x `holo_sink`; the holo look is wire edges in
+// `bldg_line` and a faint `bldg_fill`, lit in falloff from `focus` (floor + (1 - floor) exp(-(d / falloff)^2)); the
+// stop buildings solid in their ink with floor lines every `node_floor`
+uniform float holo = 0.0;
+uniform float holo_sink = 0.0;
+uniform float holo_relief = 0.3;
+uniform float dissolve_bu = 3.0;
+uniform vec3 bldg_line : source_color = vec3(0.37, 0.66, 0.91);
+uniform float bldg_gain = 0.62;
+uniform vec3 bldg_fill : source_color = vec3(0.05, 0.18, 0.33);
+uniform float bldg_fill_a = 0.22;
+uniform float w_bldg_px = 1.1;
+uniform float w_node_px = 2.0;
+uniform float line_emit = 1.6;
+uniform float node_fill_emit = 0.55;
+uniform float node_floor = 1.2;
+uniform float fall_floor = 0.16;
+uniform float fall_bu = 60.0;
+
 varying vec3 wpos;
 
 void vertex() {
+	float kv = floor(UV2.x / 1000.0);
+	bool nv = kv > 1.5 && kv < 3.5;
+	if (!nv) {
+		VERTEX.y *= mix(1.0, holo_relief, holo_sink);
+	}
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -112,6 +137,33 @@ void fragment() {
 		em += bounce_col * bounce_k * exp(-UV.y / max(bounce_h, 0.01));
 	} else {
 		em += bounce_col * roof_k;
+	}
+	if (holo > 0.0) {
+		float bk = hash2(floor(wpos.xz / max(dissolve_bu, 0.01)) + vec2(7.3, 1.1));
+		float hm = node ? smoothstep(0.2, 0.8, holo) : smoothstep(bk * 0.75, bk * 0.75 + 0.25, holo);
+		float fall = fall_floor + (1.0 - fall_floor) * exp(-pow(length(wpos.xz - focus) / max(fall_bu, 0.01), 2.0));
+		float wire = 0.0;
+		if (!roof) {
+			float ex = min(UV.x, face_w - UV.x) / max(fwidth(UV.x), 0.00001);
+			float ey = min(UV.y, bh - UV.y) / max(fwidth(UV.y), 0.00001);
+			float wpx = node ? w_node_px : w_bldg_px;
+			wire = 1.0 - smoothstep(wpx * 0.5, wpx * 0.5 + 1.0, min(ex, ey));
+		}
+		vec3 hc;
+		if (node) {
+			vec3 nk = max(mix(vec3(dot(COLOR.rgb, vec3(0.299, 0.587, 0.114))), COLOR.rgb, ink_sat), vec3(0.0));
+			float fl = 0.0;
+			if (!roof) {
+				float fy = abs(fract(UV.y / max(node_floor, 0.01)) - 0.5) * node_floor / max(fwidth(UV.y), 0.00001);
+				fl = 1.0 - smoothstep(0.5, 1.5, fy);
+			}
+			hc = nk * node_fill_emit * (roof ? 1.6 : 1.0) + mix(nk, vec3(1.0), 0.35) * line_emit * max(wire, fl * 0.6);
+		} else {
+			hc = (bldg_fill * bldg_fill_a + bldg_line * bldg_gain * wire * line_emit) * fall;
+		}
+		base = mix(base, vec3(0.0), hm);
+		em = mix(em, hc, hm);
+		rough = mix(rough, 0.3, hm);
 	}
 	ALBEDO = base;
 	ROUGHNESS = rough;

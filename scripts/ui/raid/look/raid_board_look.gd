@@ -90,6 +90,9 @@ func _draw() -> void:
 		_beacon(b, a)
 	if board.frame.is_empty():
 		return
+	# A-203: on the holoboard and its city view the execution overlay (RaidFeedLayer) draws the units, shots and events
+	if board.noir and board.holo:
+		return
 	for p in board.frame.get("pops", []):
 		if p.get("from") == null:
 			continue
