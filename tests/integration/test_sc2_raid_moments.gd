@@ -206,7 +206,7 @@ func test_e_the_hq_stop() -> void:
 		var tiles: int = mini(leaked, BRaidMoments.HQ_IN_TILES) + (1 if leaked > BRaidMoments.HQ_IN_TILES else 0)
 		assert_eq(box.get_child_count() if box != null else 0, tiles, "a -1 per unit in, capped, the rest as HQ -n")
 		if leaked > BRaidMoments.HQ_IN_TILES:
-			assert_eq(_words(box.get_node("HqInSum")), tr("HQ -%d") % leaked, "the roll-up names every unit in")
+			assert_eq(_words(box.get_node("HqInSum")), tr("HQ -%d") % game.gs.raid.hq_hit_for(leaked), "the roll-up names the HQ damage those units cost (RB1: capped, not the unit count)")
 
 
 func test_f_result_lost_and_held() -> void:

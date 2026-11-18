@@ -51,6 +51,10 @@ var _w: WeakRef = null
 ## RR1: every stop's layout spec of the running raid by stop id, fixed at raid start (kept here, not in `rctx`, which
 ## stays the page's own keys); empty outside a routed raid.
 var _stop_gspecs: Dictionary = {}
+## RB1: the home credits when the raid's first stop deployed (-1 = not deployed yet); see aftermath's `credKeptRaid`.
+var _home0: int = -1
+## RB1: each fallen stop's core pool when it fell, {stop id: [core, coreMax]} (a member for the same reason as `_home0`).
+var _core_log: Dictionary = {}
 var g: BCampaignSession:
 	get:
 		return _w.get_ref() as BCampaignSession
@@ -118,6 +122,8 @@ func raid_seed() -> int:
 
 ## Page `beginRaid(C, thr)`: the raid context, the route, the layout spec, the slots, the turret sites; screen brief.
 func begin_raid(thr: int) -> void:
+	_home0 = -1
+	_core_log = {}
 	var C := _c()
 	_stop_gspecs = {}
 	var idx: int = thr_list().find(thr)
@@ -1083,6 +1089,10 @@ func deploy(bring: int) -> Dictionary:
 	C.credits -= bring
 	s.d["credits"] = int(s.d["credits"]) + bring
 	C.bring = bring
+	if _home0 < 0:
+		# RB1: the credits left at home when the raid's first stop deploys; every cash settle after it comes home above this
+		# (a plain member, not in rctx: the goldens and saves hold rctx; a save inside a later stop falls back to the last stop's cash)
+		_home0 = C.credits
 	var locker: bool = lv("lockerRule") != 0
 	if (C.kit.has(g.cr.carry_relic) or locker) and not C.carry.is_empty():
 		for w in C.carry:
@@ -1285,6 +1295,7 @@ func route_next() -> bool:
 	if not ts.is_empty() and String(ts["state"]) == "claimed":
 		_take(ts, true)
 	(R["fell"] as Array).append(sr["target"])
+	_core_log[String(sr["target"])] = [int(r["core"]), int(r["coreMax"])]
 	for o in C.crew:
 		var w: Variant = (roster_now["where"] as Dictionary).get(str(o.id))
 		if w is Dictionary and String(w["kind"]) == KIND_SUPPORT:
@@ -1316,6 +1327,59 @@ func at_hq_stop() -> bool:
 	if not route_on() or R.is_empty() or not R.get("sr") is Dictionary:
 		return false
 	return String(R["sr"]["kind"]) == KIND_HQ
+
+
+## RB1: the one round counter of the raid screen: `round` (the round being planned or played, 1-based), `total` (the
+## rounds this stop plans: the lever ROUNDS, which at a later stop is what the raid has not played yet), `waves_left`
+## (the waves still holding units; may be fewer than `total` after a carry-over), `played` (rounds the result recorded,
+## 0 while no result). A stop ends early when its target falls, so `played` can be below `total`. {} without a raid.
+func round_plan() -> Dictionary:
+	var s: BRaidState = _c().rs
+	if s == null:
+		return {}
+	var rd: int = int(s.d.get("round", 1))
+	var played: int = int((s.d["result"] as Dictionary).get("rounds", 0)) if s.d.get("result") is Dictionary else 0
+	var left: int = 0
+	for w in s.d.get("waves", []):
+		if not (w as Array).is_empty():
+			left += 1
+	return {"round": mini(rd, maxi(1, s.lv.rounds)), "total": s.lv.rounds, "waves_left": left, "played": played}
+
+
+## RB1: the HQ damage `n` units reaching our HQ would cost at the HQ stop (the per-unit rule, then the per-raid cap), so a
+## "HQ -n" chip can show the damage and not the raw unit count (`leaked` x per-unit damage can pass the cap).
+func hq_hit_for(n: int) -> int:
+	if n <= 0:
+		return 0
+	var C := _c()
+	return mini(RaidSiteBuilder.hq_hit_raw({"core": 0, "coreMax": 1, "leaked": n}, KIND_HQ, "easy" if C.rs == null else String(C.rs.d["fight"]), g.cc, route_hq()),
+		RaidSiteBuilder.hq_cap(C.hq_max, g.cc))
+
+
+## RB1: each stop of the route with its fate for the breadcrumb: {id, fate} where fate is "fell" (the corp took the
+## site, also a site whose last round was won but the front stood on it unguarded), "held" (the stop was fought and
+## stands: only the raid's last stop can be), "cur" (being fought) or "next". With the aftermath record `after` the
+## last stop reads its own record. [] without a route.
+func stop_fates(after: Dictionary = {}) -> Array:
+	var R: Dictionary = _c().rctx
+	var stops: Variant = after.get("stops") if not after.is_empty() and after.get("stops") is Array else null
+	if stops != null:
+		var out: Array = []
+		for x in stops:
+			out.append({"id": String(x["id"]) if x["id"] != null else RaidRoute.HQ, "fate": "fell" if int(x["lost"]) != 0 else "held"})
+		return out
+	if not route_on() or not R.get("stops") is Array:
+		return []
+	var out2: Array = []
+	for i in (R["stops"] as Array).size():
+		var id: String = String(R["stops"][i])
+		var fate: String = "next"
+		if (R["fell"] as Array).has(id):
+			fate = "fell"
+		elif i == int(R["stopIdx"]):
+			fate = "cur"
+		out2.append({"id": id, "fate": fate})
+	return out2
 
 
 ## Page `routeBannerHtml` / `routeFallTx` as facts for the view's banner (BWords.route_banner words them): the stop,
@@ -1603,11 +1667,25 @@ func _aftermath_tail(s: BRaidState, r: Dictionary, sr: Variant, s_site: bool, s_
 	# v47 routes: the sites that fell on the way (rec.fell) and one record per stop (rec.stops; the last is this stop)
 	var fell: Array = (C.rctx.get("fell", []) as Array) if route_on() else []
 	rec["fell"] = fell.duplicate()
+	# RB1: every site the raid cost us (stops that fell on the way, the final stop, the take-back, the retake), one id once
+	var lost_ids: Array = fell.duplicate()
+	for x in [rec["taken"], rec["retaken"]]:
+		if x != null and not lost_ids.has(x):
+			lost_ids.append(x)
+	rec["sitesLost"] = lost_ids
+	# RB1: the credits the whole raid brought home (all its stops' settles), not only the last stop's `credKept`
+	rec["credKeptRaid"] = C.credits - _home0 if _home0 >= 0 else kp
+	rec["credBefore"] = _home0 if _home0 >= 0 else C.credits - kp
+	_home0 = -1
 	rec["stops"] = null
 	if route_on() and C.rctx.get("stops") is Array:
 		var st: Array = (C.rctx.get("slog", []) as Array).duplicate(true)
 		st.append({"id": sr["target"] if sr != null else null, "kind": sr["kind"] if sr != null else null, "ops": (s.d["ops"] as Array).size(), "lost": 1 if s_lost else 0,
 			"round": r.get("rounds", 0), "killed": r.get("killed", 0), "leaked": r.get("leaked", 0), "units": r.get("units", 0), "hq": hq_dmg})
+		for x in st:
+			var cl: Array = _core_log.get(String(x["id"]), [int(r.get("core", 0)), int(r.get("coreMax", 0))])
+			x["core"] = cl[0]
+			x["coreMax"] = cl[1]
 		rec["stops"] = st
 	if held and lv("relicOffer") > 0:
 		var pool: Array = []

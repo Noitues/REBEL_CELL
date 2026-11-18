@@ -813,6 +813,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_rb1_raid_books.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_merge.gd": {
 			"seconds": 90.0,
 			"tier": "fast"
