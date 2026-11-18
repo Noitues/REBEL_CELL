@@ -267,9 +267,11 @@ func _towers(towers: Array, props: Array, focus: Vector2) -> MeshInstance3D:
 		if node:
 			# a podium, then the tower inset to node_tower_k
 			var ph: float = minf(lk.bu(lk.node_podium_m), h * 0.4)
-			_box(st, r, 0.0, ph, h, Color(ink, hid), 2.0)
+			# A-196 blend: a stop the corp took is drawn as dark massing (its windows out), not a lit node
+			var nk: float = 0.0 if bool(tw.get("lost", false)) else 2.0
+			_box(st, r, 0.0, ph, h, Color(ink, hid), nk)
 			var inset: Vector2 = r.size * (1.0 - lk.node_tower_k) * 0.5
-			_box(st, Rect2(r.position + inset, r.size - inset * 2.0), ph, h, h, Color(ink, hid), 2.0)
+			_box(st, Rect2(r.position + inset, r.size - inset * 2.0), ph, h, h, Color(ink, hid), nk)
 		else:
 			_box(st, r, 0.0, h, h, Color(ink, hid), 0.0)
 	for pr: Dictionary in props:
