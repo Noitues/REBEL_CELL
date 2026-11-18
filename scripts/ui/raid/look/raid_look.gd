@@ -320,6 +320,11 @@ const PATH := "res://content/config/raid_look.tres"
 @export var pencil_ring_halo_px: float = 5.0
 @export var pencil_ring_halo_alpha: float = 0.8
 @export var pencil_ring_halo_offset: Vector2 = Vector2(1.5, 2.0)
+## RS1b pass 8 (judge raid_ig11: "the red scribble ring crowds the cells; a thin accent that frames them"): on a compact
+## plan the stop fought's ring (still the THREAT ink, no new red) is this share of the wax width over a thinner shadow
+## (px); hero_ring_pad_px keeps it off the cells.
+@export var pencil_ring_cur_w_k: float = 0.45
+@export var pencil_ring_cur_halo_px: float = 1.5
 ## Critic r4 (judge raid_ig3: "not a hand-drawn scribble"): one confident loop (turns) with a short tail (share of the
 ## radius past the line).
 @export var pencil_ring_turns: float = 1.06
@@ -488,7 +493,7 @@ const PATH := "res://content/config/raid_look.tres"
 ## RS1b pass 3: on a compact graph the stop fought's ring hugs its placement board (the weapon slots' diamonds' bounds,
 ## RaidLookSkin._slot_box) with `hero_ring_pad_px` to spare, centred on the board, not the whole site footprint; it
 ## shrinks (by `hero_ring_shrink` a step) until it keeps clear of the reserved rects, never below `stop_ring_min_px`.
-@export var hero_ring_pad_px: float = 14.0
+@export var hero_ring_pad_px: float = 26.0
 @export var hero_ring_shrink: float = 0.95
 ## A stop chip that cannot sit by its ring moves outward in up to `stop_chip_leader_steps` rings of 8 spots, each
 ## `stop_chip_leader_step_px` further out, and a leader line (`stop_chip_leader_w_px` wide) joins it to its ring.

@@ -347,8 +347,9 @@ func _ring_halos() -> void:
 	for rg in pencil_rings():
 		var pts: PackedVector2Array = Transform2D(0.0, look.pencil_ring_halo_offset) * PackedVector2Array(rg["pts"])
 		if pts.size() > 1:
+			var halo: float = look.pencil_ring_cur_halo_px if bool(rg["cur"]) and compact_rings else look.pencil_ring_halo_px
 			draw_polyline(pts, Color(Palette.INK, look.pencil_ring_halo_alpha),
-				GreasePencilMark.stroke_width(bool(rg["hero"])) * float(rg.get("w_k", 1.0)) + look.pencil_ring_halo_px)
+				GreasePencilMark.stroke_width(bool(rg["hero"])) * float(rg.get("w_k", 1.0)) + halo)
 
 
 func _ring(s: Dictionary) -> void:
@@ -569,6 +570,9 @@ func pencil_rings() -> Array[Dictionary]:
 			b = ax[2] * k
 		# critic r6 (judge: B5's later stops read at a glance): THEN and END . HQ in a thicker wax (RaidLook pencil_ring_later_w_k)
 		var w_k: float = look.pencil_ring_later_w_k if String(s["state"]) in [RaidStopMarks.NEXT, RaidStopMarks.HQ_END] else 1.0
+		# RS1b pass 8 (judge raid_ig11): the stop fought's ring is a thin accent framing its cells
+		if String(s["state"]) == RaidStopMarks.CUR and compact_rings:
+			w_k = look.pencil_ring_cur_w_k
 		out.append({"key": "ring_%s" % String(s["id"]), "c": c, "radii": radii, "ink": ink, "hero": look.pencil_ring_hero, "pts": pts,
 			"w_k": w_k, "a": a, "b": b, "cur": String(s["state"]) == RaidStopMarks.CUR})
 	if compact_rings:
