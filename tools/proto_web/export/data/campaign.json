@@ -53,12 +53,12 @@
    {
     "id": "VOLT",
     "name": "Overvolt",
-    "text": "+8 runner health on the HQ street"
+    "text": "+8 operative health on the HQ street"
    },
    {
     "id": "POWER",
     "name": "Black market",
-    "text": "the HQ runner starts with 1 free POWER card"
+    "text": "the HQ operative starts with 1 free POWER payload"
    },
    {
     "id": "PLANS",

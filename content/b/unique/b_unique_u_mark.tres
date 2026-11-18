@@ -11,7 +11,7 @@ cost_kind = "start"
 cost_n = 1
 cost_status = "STATIC"
 cost_card = ""
-cost_text = "you start every fight STATIC 1 (your card damage is lower on the first turn)"
+cost_text = "you start every fight STATIC 1 (your payload damage is lower on the first turn)"
 effect_text = ""
 ops = {
 "power": [{
@@ -26,7 +26,7 @@ ops = {
 }]
 }]
 }
-text_base = "UNIQUE POWER (lasts the fight): marks are never used up by your cards, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. COST: you start every fight STATIC 1 (your card damage is lower on the first turn)."
-text_up1 = "UNIQUE POWER (lasts the fight): marks are never used up by your cards, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. Costs 1. COST: you start every fight STATIC 1 (your card damage is lower on the first turn)."
+text_base = "UNIQUE POWER (lasts the fight): marks are never used up by your payloads, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. COST: you start every fight STATIC 1 (your payload damage is lower on the first turn)."
+text_up1 = "UNIQUE POWER (lasts the fight): marks are never used up by your payloads, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. Costs 1. COST: you start every fight STATIC 1 (your payload damage is lower on the first turn)."
 id = &"b_unique_u_mark"
 proto_id = "U_MARK"

@@ -30,14 +30,15 @@ func _hidden_names() -> Array[String]:
 func test_dev_strip_defaults_from_the_config_and_f3_toggles_it() -> void:
 	var cc: CampaignConfigData = load("res://content/config/campaign_config.tres")
 	assert_eq(game.dev_strip, cc.b_dev_strip, "starts from the config")
-	assert_true(game.dev_strip, "shown by default")
+	assert_false(game.dev_strip, "hidden by default")
+	game.set_dev_strip(true)
 	game.new_campaign(SEED)
 	var status: Label = game.get_node("TopBar/Status") as Label
 	assert_string_contains(status.text, "SEED %d" % SEED)
 	assert_eq(_hidden_names().size(), 0)
 	var before: Array[Vector2] = game._reward_targets()
 	var f3 := InputEventKey.new()
-	f3.keycode = KEY_F3
+	f3.keycode = KEY_F2
 	f3.pressed = true
 	game._unhandled_key_input(f3)
 	assert_false(game.dev_strip)
@@ -82,3 +83,29 @@ func test_worm_prompt_uses_the_wheels_pick_numbers() -> void:
 		if found:
 			break
 	assert_true(found, "a multi-pick program (WORM) was checked")
+
+
+## DV1: flag off (the shipped default) = no dev strip node visible on any screen; F2 shows it, F2 hides it again.
+func test_flag_off_hides_every_dev_node_on_each_screen_and_f2_shows_it() -> void:
+	assert_false(game.dev_strip)
+	var f2 := InputEventKey.new()
+	f2.keycode = KEY_F2
+	f2.pressed = true
+	var shot: Dictionary = {}
+	game.new_campaign(SEED)
+	for n in 600:
+		var screen: String = game.gs.c.screen
+		if not shot.has(screen):
+			shot[screen] = true
+			assert_eq(_hidden_names().size(), 4, "%s: no dev buttons in player view" % screen)
+			assert_false((game.get_node("LogPanel") as Control).visible, "%s: no log panel" % screen)
+			assert_eq((game.get_node("TopBar/Status") as Label).text, "", "%s: no SEED text" % screen)
+		var m: String = preload("res://tests/helpers/b_flow_driver.gd").next_move(game.gs)
+		if m == "" or not bool(game.apply_intent(m).get("ok", false)):
+			break
+	assert_gt(shot.size(), 1, "more than one screen was checked")
+	game._unhandled_key_input(f2)
+	assert_true(game.dev_strip)
+	assert_eq(_hidden_names().size(), 0, "F2 shows the strip")
+	game._unhandled_key_input(f2)
+	assert_false(game.dev_strip)

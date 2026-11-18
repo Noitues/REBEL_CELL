@@ -30,6 +30,7 @@ func before_all() -> void:
 
 func before_each() -> void:
 	game = add_child_autofree(load(SCENE).instantiate())
+	game.set_dev_strip(true)  # DV1: dev-only views (the plan-step HQ forecast) are off by default; this test pins them
 
 
 func after_each() -> void:

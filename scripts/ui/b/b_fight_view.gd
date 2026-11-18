@@ -567,7 +567,7 @@ func _build_rig(s: TakeoverState) -> void:
 	_build_undo()
 
 
-## SC7a (A4): UNDO over its ROLLBACK [Z] in the bottom-left corner, either side of the page from SEND IT. Same move
+## SC7a (A4): UNDO over its UNDO [Z] in the bottom-left corner, either side of the page from SEND IT. Same move
 ## (`undo`) and button name (`Move_undo`) as before; the plate is no bigger than its one button.
 func _build_undo() -> void:
 	var plate := PanelContainer.new()
@@ -576,7 +576,7 @@ func _build_undo() -> void:
 	plate.custom_minimum_size = UNDO_SIZE
 	plate.add_theme_stylebox_override("panel", _glass_box(TEAL))
 	add_child(plate)
-	var rb := make_move_button(tr("ROLLBACK [Z]"), "undo")
+	var rb := make_move_button(tr("UNDO [Z]"), "undo")
 	rb.alignment = BoxContainer.ALIGNMENT_CENTER
 	for b in rb.find_children("*", "Button", true, false):
 		var bb := b as Button
@@ -588,7 +588,7 @@ func _build_undo() -> void:
 		bb.add_theme_color_override("font_disabled_color", Color(look.die_cut, DISABLED_TEXT_ALPHA))
 		# critic fight r1 (G1): nothing to roll back greys the sticker; the words are its tooltip
 		bb.disabled = fs.history.is_empty()
-		bb.tooltip_text = tr("Nothing to roll back.") if bb.disabled else tr("ROLLBACK [Z]")
+		bb.tooltip_text = tr("Nothing to undo.") if bb.disabled else tr("UNDO [Z]")
 		bb.add_theme_stylebox_override("normal", _undo_box(Palette.STICKER_BLUE))
 		bb.add_theme_stylebox_override("hover", _undo_box(Palette.STICKER_BLUE.lightened(0.15)))
 		bb.add_theme_stylebox_override("pressed", _undo_box(Palette.STICKER_BLUE.darkened(0.15)))
@@ -596,7 +596,7 @@ func _build_undo() -> void:
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(rb)
-	col.add_child(_mono(make_label(tr("ROLLBACK [Z]"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
+	col.add_child(_mono(make_label(tr("UNDO [Z]"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
 	plate.add_child(col)
 
 
@@ -986,7 +986,7 @@ func _result_card(h: VBoxContainer, s: TakeoverState) -> void:
 	w.name = "ResultWord"
 	w.add_theme_font_override("font", Palette.display())
 	h.add_child(w)
-	h.add_child(_mono(make_label(tr("the room is yours") if won else tr("the runner is out"), UiTheme.font_px(UiTheme.LABEL), INK)))
+	h.add_child(_mono(make_label(tr("the room is yours") if won else tr("the operative is out"), UiTheme.font_px(UiTheme.LABEL), INK)))
 	h.add_child(_mono(make_label(tr("health %d / %d kept for the street") % [s.rhp, s.cfg.rhp_max] if won else tr("health %d") % s.rhp,
 		UiTheme.font_px(UiTheme.CAPTION), TEAL)))
 
@@ -1049,7 +1049,7 @@ func _update_hud() -> void:
 		return
 	if held >= 0:
 		var c: TakeoverCardState = s.deck.hand[held]
-		var keys: String = tr("click a looped wedge or press its number again  [Esc] put it back")
+		var keys: String = tr("click a looped segment or press its number again  [Esc] put it back")
 		if hover >= 0:
 			var a: Dictionary = DefaceMarks.aim(fs, c, hover)
 			if (a["why"] as Dictionary).is_empty():

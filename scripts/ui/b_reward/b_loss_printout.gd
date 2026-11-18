@@ -1,9 +1,9 @@
 class_name BLossPrintout
 extends Control
 ## SC3 (B-107 `loss_printout.png`, the variant panel; T4 lost, DECISIONS 2026-11-16 "transitions v5 rulings" 6): the corp's
-## intrusion-trace printout after a lost netrun room, on tractor-feed paper. RUNNER LOST (the runner flatlined, gone for
+## intrusion-trace printout after a lost netrun room, on tractor-feed paper. OPERATIVE LOST (the runner flatlined, gone for
 ## good: the deck, the unbanked credits and raid assets lost with them, the Heat, banked things safe at HQ, TRACE BURNED) or,
-## when the safety net caught the runner, RUNNER EXTRACTED (the deck back as at the last bank, the unbanked things lost,
+## when the safety net caught the runner, OPERATIVE EXTRACTED (the deck back as at the last bank, the unbanked things lost,
 ## SAFETY NET used once). Every value is the session's (StreetSession.street_death's record). View only; the page's
 ## GRID VIEW sends `continue`.
 ## Art seam (T4 lost: "bits rising from the bottom of the screen, typewritering into the page"): `set_reveal(k)` types the
@@ -13,7 +13,7 @@ const PAPER_SIZE := Vector2(520, 560)
 const ROW_H := 26.0
 const COL_X := 160.0
 
-## True when the safety net caught the runner (RUNNER EXTRACTED).
+## True when the safety net caught the runner (OPERATIVE EXTRACTED).
 var saved: bool = false
 ## The typed lines in order (the reveal walks them).
 var lines: Array[Label] = []
@@ -38,13 +38,13 @@ func setup(gs: BCampaignSession) -> BLossPrintout:
 	_line(tr("%s  //  SECURITY OPS  //  INTRUSION TRACE") % c.corp.to_upper(), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
 		ink, Vector2(x0, y))
 	y += UiTheme.SP_L
-	var title: String = tr("RUNNER EXTRACTED") if saved else tr("RUNNER LOST")
+	var title: String = tr("OPERATIVE EXTRACTED") if saved else tr("OPERATIVE LOST")
 	_line(title, Palette.display(), UiTheme.font_px(UiTheme.DISPLAY), ink, Vector2(x0, y)).name = "Title"
 	y += UiTheme.font_px(UiTheme.DISPLAY) + UiTheme.SP_M
 	var op: BOperativeState = c.op(s.op) if s != null else null
 	var cs: String = op.cs if op != null else (c.lost_ops[c.lost_ops.size() - 1] if not c.lost_ops.is_empty() else "?")
 	var px: int = UiTheme.font_px(UiTheme.BODY)
-	var rows: Array = [[tr("RUNNER"), cs, ink]]
+	var rows: Array = [[tr("OPERATIVE"), cs, ink]]
 	if saved:
 		rows.append([tr("STATUS"), tr("lives (back to HQ)"), green])
 	else:
@@ -55,7 +55,7 @@ func setup(gs: BCampaignSession) -> BLossPrintout:
 		_row(String(r[0]), String(r[1]), r[2], mono, px, x0, y)
 		y += ROW_H
 	y += UiTheme.SP_S
-	_line(tr("LOST WITH THE RUN") if saved else tr("LOST WITH THE RUNNER"), Palette.mono(), px, ink, Vector2(x0, y))
+	_line(tr("LOST WITH THE RUN") if saved else tr("LOST WITH THE OPERATIVE"), Palette.mono(), px, ink, Vector2(x0, y))
 	y += ROW_H + 2.0
 	var lost: Array = []
 	lost.append([tr("DECK"), tr("as at the last bank") if saved else tr("the whole deck"), red if not saved else ink])

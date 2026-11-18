@@ -1,6 +1,6 @@
 extends BView
 ## Stand-in for the screens of slice S8b (raid briefing, raid, aftermath, recruit, HQ, end): the screen's name, the
-## campaign result at the end, and a pointer to the dev move line (LOG [F2]) so a playtest can go on until S8b lands.
+## campaign result at the end, and a pointer to the dev move line (LOG [F4]) so a playtest can go on until S8b lands.
 
 
 func _rebuild() -> void:
