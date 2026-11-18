@@ -14154,3 +14154,19 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
   - Scene: B4 exposure 1.55, more lit upper windows (`zr_b4_win_top_keep` 0.65), deep towers barely dimmed
     (`zr_b4_deep_dim`), the screens and holograms kept as signage (`zr_b4_neon_drop`), the haze lighter (clamp 0.38 at 220
     BU) so the lit skyline the critic liked stays.
+- **Round 3** (critic netrun_ig2: r2 5.5 vs r1 5.0 vs before 3.0; the L5-L8 / vault pile-up was the main gap):
+  - Sticker size by state: ahead and cut-off stickers at `zr_b4_small_k` 0.65 of the full size; walked, next and hovered
+    (YOU among them) keep it.
+  - No two sticker footprints overlap (`NetrunB4Marks.footprint`: sticker, state ring, the hovered pink ring, the shadow,
+    the vault's red ring). A crowded sticker steps out in rings (up first), then straight up or down the facade
+    (`zr_b4_sticker_climb`), inside the safe rect, with `zr_b4_sticker_gap_px` clear between footprints. Tested on the
+    captured seed-7 mid-run state (`test_netrun_b4_street`).
+  - The vault: the red loop (which cut through neighbours) is replaced by one tight red ring round the vault sticker, under
+    the beam. THE VAULT goes to the nearest free slot (16 directions, rings half a label height apart) inside the safe rect,
+    clear of every sticker and link. In the captured state the vault sits in the safe rect's top-right corner (HUD column
+    right, top bar above, dashed links below), so the label lands about 180 px to its left.
+  - The L1..Ln labels step down the road, or to the side, until clear of stickers, links, THE VAULT and each other; a moved
+    label hangs on a line from the tick.
+  - Cut-off rooms: the facade fill, hatch and outline are gone (they read as scene geometry); the room is a dim grey
+    `past` sticker, small, in a thin `NetrunStreetInk.CUT` ring at `zr_b4_cut_sticker_a` 0.55.
+  - The hovered room's frame is a plain pink outline (no fill), as the ROUTE KEY swatch.
