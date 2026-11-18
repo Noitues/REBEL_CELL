@@ -283,6 +283,8 @@ func layout_stops() -> void:
 		stop_layer.legs.append({"pts": seam.route(lots), "off": bool(lg["off"]), "style": String(lg["style"])})
 	stop_layer.stops = st
 	stop_layer.ends = _edge_ends(seam, st, cells, br)
+	stop_layer.compact_rings = not compact_route().is_empty()
+	stop_layer.reserved = reserved_rects()
 	# critic r3: the TARGET's pencil ring rings its slot diamonds, never over them
 	stop_layer.ring_clear = _slot_box() if sp == BRaidView.STEP_PLAN else Rect2()
 	# critic r4 (judge raid_ig3 fix 3, B5): the plan step names its stops and lays the round's lane counts at the board
@@ -492,8 +494,12 @@ func stop_cell(id: String, current: bool) -> Rect2i:
 	# RS1b: on a compact raid the stop sits at its place on the compact local graph, its board cut round that lot
 	var lots: Dictionary = compact_route().get("lots", {})
 	if lots.has(id):
-		var n: int = maxi(1, look.stop_cell_lots)
-		return Rect2i(Vector2i(lots[id]) - Vector2i(n / 2, n / 2), Vector2i(n, n))
+		# RS1b pass 2: the stop's own footprint (its site's building, our HQ's lot), so its ring is sized in world units
+		var fp: Dictionary = (m.place_at(0, m.our_row) if id == RaidRoute.HQ else m.site_place(id)) if m != null else {}
+		var sz := Vector2i(maxi(1, look.stop_cell_lots), maxi(1, look.stop_cell_lots))
+		if not fp.is_empty() and (fp["cell"] as Rect2i).has_area():
+			sz = (fp["cell"] as Rect2i).size
+		return Rect2i(Vector2i(lots[id]) - sz / 2, sz)
 	if m != null:
 		var p: Dictionary = m.place_at(0, m.our_row) if id == RaidRoute.HQ else m.site_place(id)
 		if not p.is_empty():
@@ -578,10 +584,10 @@ func compact_route() -> Dictionary:
 	return _compact
 
 
-## RS1b (A-188): the two off-map ends for the stop layer: per end with a stop on the board, the dotted path from that
-## stop (the TARGET for the corp's end, END . HQ for ours) out along its `dir` (projected through a probe
-## `edge_end_probe_lots` along it) to the free window's edge, inset `edge_end_inset_px`: [{kind ("corp" / "home"),
-## from, to (layer px)}]. Empty when the raid is not compact or the look turns the ends off.
+## RS1b (A-188): the two off-map ends for the stop layer: per end with a stop on the board, where its dotted path
+## starts (the TARGET for the corp's end, END . HQ for ours) and its direction on screen (its `dir` projected through a
+## probe `edge_end_probe_lots` along it): [{kind ("corp" / "home"), from (layer px), dir (unit)}]; the layer parks the
+## glyph (RaidStopMarksLayer.end_spots). Empty when the raid is not compact or the look turns the ends off.
 func _edge_ends(seam: CityStopSeam, st: Array[Dictionary], cells: Array, br: Rect2) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var ends: Dictionary = compact_route().get("ends", {})
@@ -599,8 +605,24 @@ func _edge_ends(seam: CityStopSeam, st: Array[Dictionary], cells: Array, br: Rec
 		var q: PackedVector2Array = seam.route(PackedVector2Array([lot, lot + dir * look.edge_end_probe_lots]))
 		if q.size() != 2 or q[0].distance_to(q[1]) < 1.0 or not inner.has_point(p0):
 			continue
-		var to: Vector2 = RaidStopMarksLayer.ray_to_edge(p0, (q[1] - q[0]).normalized(), inner)
-		out.append({"kind": kind, "from": p0, "to": to})
+		out.append({"kind": kind, "from": p0, "dir": (q[1] - q[0]).normalized()})
+	return out
+
+
+## RS1b pass 2: the one list of reserved screen rects (view px = the stop layer's) the stop chips and the parked glyphs
+## keep clear of: each visible view node named in RaidLook `reserved_nodes` and every crew sticker, grown by
+## `reserved_pad_px`.
+func reserved_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var to_view: Transform2D = view.get_global_transform().affine_inverse()
+	for nm in look.reserved_nodes:
+		var n: Control = view.find_child(nm, true, false) as Control
+		if n != null and n.is_visible_in_tree() and n.size.x > 0.0 and n.size.y > 0.0:
+			out.append(((to_view * n.get_global_transform()) * Rect2(Vector2.ZERO, n.size)).grow(look.reserved_pad_px))
+	for o in view.gs.c.crew:
+		var r: Rect2 = crew_rect(o.id)
+		if r.has_area():
+			out.append(r.grow(look.reserved_pad_px))
 	return out
 
 

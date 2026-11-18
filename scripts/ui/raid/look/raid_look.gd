@@ -336,6 +336,26 @@ const PATH := "res://content/config/raid_look.tres"
 @export var edge_end_glyph_px: float = 24.0
 @export var edge_end_corp_word: String = "HQ"
 @export var edge_end_home_word: String = "OUR HQ"
+## RS1b art pass 2 (coordinator, before the judge): one list of reserved screen rects that stop chips and the parked
+## glyphs keep clear of: the view's nodes named here (the stop banner and CORE chip, the intercepted work order, the
+## round's verdicts and HQ chips) and every crew sticker, each grown by `reserved_pad_px`. A parked glyph slides along
+## the free window's inset edge in `edge_end_slide_px` steps to the nearest spot clear of them.
+@export var reserved_nodes: PackedStringArray = PackedStringArray(["StopBanner", "CoreChip", "WorkOrder", "Verdicts", "Carried",
+	"HqStop", "HqIn", "ResultChips", "RoundBar", "UpgradesStrip"])
+@export var reserved_pad_px: float = 8.0
+@export var edge_end_slide_px: float = 24.0
+## RS1b art pass 2: stop rings on the compact graph are sized from the site's footprint (world units, so they shrink
+## with the closer camera). The stop fought keeps its full ring round its board; every other stop is a smaller pen
+## circle (`stop_ring_small_k` of the footprint's inscribed ellipse), shrunk further so it keeps `stop_ring_gap_px`
+## clear of the fought stop's ring and of each other, never below `stop_ring_min_px` across its smaller axis.
+@export var stop_ring_small_k: float = 0.75
+@export var stop_ring_gap_px: float = 16.0
+@export var stop_ring_min_px: float = 18.0
+## A stop chip that cannot sit by its ring moves outward in up to `stop_chip_leader_steps` rings of 8 spots, each
+## `stop_chip_leader_step_px` further out, and a leader line (`stop_chip_leader_w_px` wide) joins it to its ring.
+@export var stop_chip_leader_steps: int = 4
+@export var stop_chip_leader_step_px: float = 36.0
+@export var stop_chip_leader_w_px: float = 2.5
 @export var raid_grade_on: bool = true
 @export var raid_grade_r: float = 80.0
 @export var raid_grade_soft: float = 70.0

@@ -79,27 +79,54 @@ func test_the_stops_and_legs_lie_on_the_compact_graph() -> void:
 			assert_true(w.has(Vector2i((p - Vector2(0.5, 0.5)).round())), "leg %d keeps to the compact walk" % li)
 
 
-func test_the_hq_ends_run_out_to_the_window_edge() -> void:
+func test_the_hq_ends_park_on_the_window_edge_clear_of_the_reserved_rects() -> void:
 	var v: BRaidView = _open(true)
 	var sk: RaidLookSkin = v.look_skin()
+	var ly: RaidStopMarksLayer = sk.stop_layer
 	var look: RaidLook = RaidLook.shared()
-	var inner: Rect2 = v.free_rect().grow(-look.edge_end_inset_px)
-	var ends: Array[Dictionary] = sk.stop_layer.ends
+	var inner: Rect2 = ly.board.grow(-look.edge_end_inset_px)
 	var on: int = 0
-	for s in sk.stop_layer.stops:
+	for s in ly.stops:
 		on += 1 if bool(s["on"]) and (int(s["i"]) == 0 or bool(s["hq"])) else 0
-	assert_eq(ends.size(), on, "an end per end stop on the board")
-	var seam: CityStopSeam = v.city_stops()
-	var want: Dictionary = v.gs.raid.route_ends()
-	for e in ends:
+	assert_eq(ly.ends.size(), on, "an end per end stop on the board")
+	assert_gt(ly.reserved.size(), 0, "the reserved rects are laid (banner, crew stickers ...)")
+	var chips: Array[Vector2] = ly.label_centres()
+	var spots: Array[Dictionary] = ly.end_spots(chips)
+	assert_eq(spots.size(), ly.ends.size(), "every end parks")
+	for e in spots:
 		var to: Vector2 = e["to"]
 		var on_edge: bool = absf(to.x - inner.position.x) < 1.0 or absf(to.x - inner.end.x) < 1.0 \
 			or absf(to.y - inner.position.y) < 1.0 or absf(to.y - inner.end.y) < 1.0
 		assert_true(on_edge, "the %s glyph is parked on the window's inset edge (%s in %s)" % [e["kind"], to, inner])
-		var lot: Vector2 = Vector2(want[e["kind"]]["lot"])
-		var q: PackedVector2Array = seam.route(PackedVector2Array([lot, lot + Vector2(want[e["kind"]]["dir"]) * look.edge_end_probe_lots]))
-		var d: Vector2 = (to - Vector2(e["from"])).normalized()
-		assert_gt(d.dot((q[1] - q[0]).normalized()), 0.99, "the %s path leaves toward the real HQ" % e["kind"])
+		assert_true(ly.board.encloses(e["chip"]), "the %s chip is inside the window" % e["kind"])
+		for r in ly.reserved:
+			assert_false(r.intersects(e["chip"]), "the %s chip keeps clear of reserved %s" % [e["kind"], r])
+
+
+func test_the_rings_keep_their_gap_and_the_chips_their_place() -> void:
+	var v: BRaidView = _open(true)
+	var ly: RaidStopMarksLayer = v.look_skin().stop_layer
+	var look: RaidLook = RaidLook.shared()
+	assert_true(ly.compact_rings, "a compact raid's rings")
+	var rings: Array[Dictionary] = ly.pencil_rings()
+	for i in rings.size():
+		for j in range(i + 1, rings.size()):
+			var d: Vector2 = Vector2(rings[j]["c"]) - Vector2(rings[i]["c"])
+			if d.length() < 1.0:
+				continue
+			var u: Vector2 = d.normalized()
+			var gap: float = d.length() - RaidStopMarksLayer.radial(rings[i], u) - RaidStopMarksLayer.radial(rings[j], -u)
+			var at_min: bool = minf(Vector2(rings[j]["a"]).length(), Vector2(rings[j]["b"]).length()) <= look.stop_ring_min_px * 0.5 + 0.5 \
+				or minf(Vector2(rings[i]["a"]).length(), Vector2(rings[i]["b"]).length()) <= look.stop_ring_min_px * 0.5 + 0.5
+			assert_true(gap >= look.stop_ring_gap_px - 1.0 or at_min, "%s and %s keep the gap (%.1f px)" % [rings[i]["key"], rings[j]["key"], gap])
+	var chips: Array[Vector2] = ly.label_centres()
+	var rects: Array[Rect2] = []
+	for i in ly.stops.size():
+		var sz: Vector2 = ly.label_size(ly.stops[i])
+		rects.append(Rect2(chips[i] - sz * 0.5, sz))
+	for i in rects.size():
+		for j in range(i + 1, rects.size()):
+			assert_false(rects[i].intersects(rects[j]), "stop chips %d and %d do not overlap" % [i, j])
 
 
 func test_compact_off_keeps_the_real_places_and_draws_no_ends() -> void:
