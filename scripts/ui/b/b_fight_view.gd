@@ -45,8 +45,13 @@ const UNDO_DISABLED_DARKEN := 0.55
 const DISABLED_TEXT_ALPHA := 0.75
 ## The RAM row's height: the pips on the first line, the runner's status stickers on the second.
 const RAM_H := 64.0
-const TITLE_POS := Vector2(740, 4)
-const TITLE_W := 530.0
+## FX1: the title block stands right of the wheel's upper-right wedge marks (they sit outside the rim).
+const TITLE_POS := Vector2(860, 4)
+const TITLE_W := 410.0
+## FX1: a forecast mark outside the rim keeps this gap from the rim band (px), clear of the segment labels and glyphs.
+const MARK_RIM_GAP := 16.0
+## The segment's type label sits this far below its integrity numeral (px; clear of the armed tick at the rim).
+const LABEL_DROP := 24.0
 const FORECAST_POS := Vector2(980, 150)
 ## A drop on the wheel counts this far outside its rim (untargeted payloads play anywhere on it).
 const DROP_PAD := 24.0
@@ -304,9 +309,11 @@ func _build_page(s: TakeoverState) -> void:
 	page.refresh_ink()
 
 
-## The page's rect in the view (its visible part: the board runs off the screen's foot).
+## The part of the page the flip peels, in the view (the page's visible part below its header strip: the board runs off the
+## screen's foot, and the title and counters stay put).
 func _flip_rect() -> Rect2:
-	return Rect2(PAGE_POS, Vector2(HandPage.BOARD_SIZE.x, minf(HandPage.BOARD_SIZE.y, size.y - PAGE_POS.y)))
+	var h: float = HandPage.FLIP_HEADER_H
+	return Rect2(PAGE_POS + Vector2(0.0, h), Vector2(HandPage.BOARD_SIZE.x, maxf(0.0, minf(HandPage.BOARD_SIZE.y, size.y - PAGE_POS.y) - h)))
 
 
 ## The old page's pixels when a new hand was just drawn and the flip plays (live motion, a real display); null otherwise
@@ -612,9 +619,8 @@ func _schedule_plate(s: TakeoverState) -> Control:
 	var part: String = _plan_part_word(s)
 	box.add_child(_mono(make_label(part if part != "" else tr("SCHEDULE"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
 	for k in 3:
-		var nm: String = TakeoverRules.plan_step_name(s, s.turn + k, fs.C)
 		var tag: String = tr("NOW") if k == 0 else "T+%d" % k
-		box.add_child(_ticket("%s  %s" % [tag, nm.to_upper() if nm != "" else "-"], k))
+		box.add_child(_ticket("%s  %s" % [tag, _schedule_name(s, s.turn + k)], k))
 	var armed: PackedStringArray = []
 	for t in TakeoverRules.armed_types(s.copy(), fs.C):
 		armed.append(String(t))
@@ -622,6 +628,21 @@ func _schedule_plate(s: TakeoverState) -> Control:
 	if not s.cs.is_empty():
 		box.add_child(_mono(make_label(_status_line(s.cs), UiTheme.font_px(UiTheme.CAPTION), TEAL)))
 	return _plaque(box)
+
+
+## FX1: what the corp does on turn `t`: its plan step, else (a turn with no plan step) the spin the rules will give the
+## wheel that turn (the state's own intent: the first spin and the spin back when there is one), "-" when neither is known.
+func _schedule_name(s: TakeoverState, t: int) -> String:
+	var nm: String = TakeoverRules.plan_step_name(s, t, fs.C)
+	if nm != "":
+		return nm.to_upper()
+	if t < 1 or t > s.intent.size():
+		return "-"
+	var a: int = s.intent[t - 1]
+	var b: int = s.intent2[t - 1] if t <= s.intent2.size() else 0
+	if b != 0:
+		return tr("SPIN %s THEN %s") % [TextDb.signed(a), TextDb.signed(b)]
+	return tr("SPIN %s") % TextDb.signed(a)
 
 
 ## Critic fight r1 (G5, v3_board): run health on the record, the name line in the display face and a strip of one
@@ -854,6 +875,14 @@ func _build_title(s: TakeoverState) -> void:
 	title.add_theme_font_override("font", Palette.display())
 	box.add_child(title)
 	box.add_child(_mono(make_label(tr("TURN %d    ESCALATION from turn %d") % [s.turn, s.cfg.esc_from], UiTheme.font_px(UiTheme.CAPTION), INK)))
+	# FX1: the corp's strength on the session's own wheel: its segments and their integrity
+	var segs: int = 0
+	var integrity: int = 0
+	for g in s.segs:
+		if not g.is_ours():
+			segs += 1
+			integrity += g.hp
+	box.add_child(_mono(make_label(tr("CORP  %d segments  integrity %d") % [segs, integrity], UiTheme.font_px(UiTheme.LABEL), TEAL)))
 	var plate := _plaque(box)
 	plate.name = "Title"
 	plate.position = TITLE_POS
@@ -893,6 +922,9 @@ func _build_corp(s: TakeoverState) -> void:
 	var totals := _mono(make_label(tr("+%d taken  -%d lost\nhealth %d → %d") % [int(fc["taken"]),
 		int(fc["lost"]), int(fc["hp_before"]), int(fc["hp_after"])], UiTheme.font_px(UiTheme.CAPTION), PENCIL_YELLOW))
 	totals.name = "Totals"
+	# FX1: the exact second read in the display face at a readable size (UiTheme)
+	totals.add_theme_font_override("font", Palette.display())
+	totals.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.TITLE))
 	totals.autowrap_mode = TextServer.AUTOWRAP_WORD
 	totals.custom_minimum_size = Vector2(290, 0)
 	h.add_child(totals)
@@ -1283,7 +1315,7 @@ func _draw_wheel() -> void:
 				_wheel.draw_polyline(_wedge_outline(i, R_IN + 3, R_OUT - 3), look.enamel_bevel, 2.0, true)
 		_wheel.draw_string(disp, mid + Vector2(-20, 8), str(int(sh["hp"])), HORIZONTAL_ALIGNMENT_CENTER, 40,
 			UiTheme.font_px(UiTheme.HEADING), num_col)
-		_wheel.draw_string(mono, mid + Vector2(-40, 28), g.type, HORIZONTAL_ALIGNMENT_CENTER, 80, UiTheme.font_px(UiTheme.CAPTION), num_col)
+		_wheel.draw_string(mono, mid + Vector2(-40, LABEL_DROP), g.type, HORIZONTAL_ALIGNMENT_CENTER, 80, UiTheme.font_px(UiTheme.CAPTION), num_col)
 		# critic fight r1 (G4): the type pictogram on the inner band; armed types get a red tick inside the rim
 		DefaceSegGlyph.draw(_wheel, g.type, seg_point(i, R_IN + look.glyph_in), look.glyph_px, num_col)
 		if armed.has(g.type):
@@ -1428,12 +1460,19 @@ func _lay_values(s: TakeoverState) -> void:
 func _lay_forecast(s: TakeoverState) -> void:
 	for m in DefaceMarks.forecast_marks(s, fc["state"]):
 		var i: int = int(m["seg"])
-		var p: Vector2 = seg_point(i, look.mark_radius)
+		if i == hover:
+			continue  # the hovered wedge shows its numbered steps instead
 		var ink: GreasePencilMark.Ink = _ink(String(m["ink"]))
 		var w: Vector2 = PencilSet.word_size(String(m["text"]), look.pencil_step)
+		# FX1: the mark stands outside the rim on the wedge's radius (its word's box clears the rim band), so it never
+		# lies over the wedge's number, type label or glyph; an HP change's arrow points in at the wedge
+		var dir: Vector2 = Vector2.from_angle(slot_angle(slot_of(i)))
+		var ext: float = absf(dir.x) * w.x * 0.5 + absf(dir.y) * w.y * 0.5
+		var lead: float = look.mark_arrow_px + 4.0 if bool(m["arrow"]) else 0.0
+		var p: Vector2 = CENTER + dir * (R_OUT + MARK_RIM_GAP + lead + ext)
 		if bool(m["arrow"]):
-			var x0: Vector2 = p + Vector2(-w.x * 0.5 - look.mark_arrow_px - 4.0, 0)
-			_pen.stroke("fa_%d" % i, PencilShapes.arrow(PackedVector2Array([x0, x0 + Vector2(look.mark_arrow_px, 0)]),
+			var x0: Vector2 = p - dir * (ext + 2.0)
+			_pen.stroke("fa_%d" % i, PencilShapes.arrow(PackedVector2Array([x0, x0 - dir * look.mark_arrow_px]),
 				look.mark_arrow_px * 0.4, SEED_ARROW + i), ink, _pa())
 		_pen.word("fm_%d" % i, String(m["text"]), p, look.pencil_step, ink, 1.0, _pa())
 	_lay_steps(DefaceMarks.hover_steps(fc["trace"], s, hover), "hv")

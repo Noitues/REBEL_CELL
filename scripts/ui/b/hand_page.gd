@@ -21,6 +21,9 @@ const MIN_SLOTS := 5
 const SLOT_ROW_Y := 84.0
 const HEAD_BASELINE := 28.0
 const COUNT_BASELINE := 26.0
+## FX1: the header strip (PAYLOADS and the counters, px from the page's top edge) the page flip leaves alone: it peels the
+## page below it, so the title and counters stay readable throughout.
+const FLIP_HEADER_H := 44.0
 ## The lamp over the page: cool-lit, falling off down the page (shares of the page's size).
 const LAMP_AT := Vector2(0.5, 0.0)
 const LAMP_RADIUS := Vector2(0.8, 1.1)

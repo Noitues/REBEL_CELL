@@ -14,9 +14,11 @@ extends Control
 signal finished
 
 const ID := &"page_flip"
-## Where the dragged corner ends, as shares of the page's size: a page's width to the left of it, so the fold has swept
-## the whole page off (the old page is gone at 1).
-const END_AT := Vector2(-1.0, 0.6)
+## FX1: the corner is dragged along this diagonal (degrees below the page's leftward edge) so the fold runs across the
+## corner (a corner peel), not up and down the page; END_OVER is how far past the far corner the fold ends (a share), so
+## the whole old page has been swept off at progress 1.
+const PEEL_DEG := 38.0
+const END_OVER := 1.05
 ## The back of the paper: the page paper's colour (NotebookLook) darkened this much (its edge line); the back itself is
 ## NotebookLook.flip_back, shaded from `flip_fold_shade` at the fold up to full light over the curl (art r5, alt_A4_flip).
 const BACK_DARKEN := 0.06
@@ -97,13 +99,15 @@ func complete_motion() -> void:
 	queue_free()
 
 
-## Where the dragged corner is at progress `p` (0..1) on a page of `size`: it leaves the top-right corner, rises by the
-## entry's amplitude (a share of the page's height) and ends left of the page near its foot.
+## Where the dragged corner is at progress `p` (0..1) on a page of `size`: it leaves the top-right corner and is drawn
+## down and left along the peel diagonal until the fold has passed the far corner; the entry's amplitude (a share of
+## the page's height) is how far the corner lifts above that line.
 static func corner_at(size: Vector2, p: float, lift: float) -> Vector2:
 	var e: float = smoothstep(0.0, 1.0, clampf(p, 0.0, 1.0))
-	var start := Vector2(size.x, 0.0)
-	var end: Vector2 = size * END_AT
-	return start.lerp(end, e) + Vector2(0.0, -sin(e * PI) * lift * size.y)
+	var ang: float = deg_to_rad(PEEL_DEG)
+	var dir := Vector2(-cos(ang), sin(ang))
+	var reach: float = 2.0 * (size.x * cos(ang) + size.y * sin(ang)) * END_OVER
+	return Vector2(size.x, 0.0) + dir * reach * e + Vector2(0.0, -sin(e * PI) * lift * size.y)
 
 
 ## The fold of a page of `size` at progress `p`: {stay, flap, flap_src, m, n}. `m` is the fold's midpoint and `n` its
