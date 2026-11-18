@@ -27,7 +27,7 @@ signal closed()
 signal tab_requested(tab: String)
 
 ## The columns (px at 1280 x 720): /root + BUILD, WORKSHOP + WEAPON ORDER (the rest), CITY SERVICES + CREW.
-const COL_ROOT_W := 480
+const COL_ROOT_W := 520
 const COL_CREW_W := 290
 ## /root: the platter, its stage, the REPAIR card beside it (REPAIR HQ +N under the card, the secondary repair).
 const PLATTER_SIZE := Vector2(306, 306)
@@ -73,10 +73,10 @@ const PANEL_PAD := 10
 ## Stickers (device, weapon, door): the die-cut edge, the corner, the tile sizes.
 const DIE_PX := 3
 const STICKER_CORNER := 7
-const DEVICE_TILE := Vector2(66, 104)
-const DEVICE_STICKER := Vector2(60, 48)
+const DEVICE_TILE := Vector2(84, 116)
+const DEVICE_STICKER := Vector2(78, 58)
 const WEAPON_TILE := Vector2(76, 88)
-const WEAPON_STICKER := Vector2(56, 42)
+const WEAPON_STICKER := Vector2(62, 46)
 ## Room above a sticker for the chip that stands on its edge (PICKED).
 const TILE_HEAD := 10.0
 ## WEAPON ORDER shows a page of stickers (columns x rows), paged by the arrows in its head.
@@ -85,11 +85,33 @@ const ORDER_ROWS := 3
 const PAGE_ARROW := Vector2(26, 22)
 ## A sticker's name never cuts: it wraps to two lines, and a word too long for the tile shrinks (not under this share).
 const NAME_LINES := 2
+## hq_ig5: a name takes two lines only when it has this many words or more (else it shrinks onto one).
+const NAME_WRAP_WORDS := 3
 const NAME_MIN_SCALE := 0.7
 const STICKER_ICON := 30.0
 const CHECKLIST_W := 112
 ## The fewest device stickers a WORKSHOP row holds (the flow takes more when the frame is wider).
 const DEVICE_COLS_MIN := 4
+## hq_ig5: the disk grows into the /root panel's room up to this scale of STAGE_SIZE.
+const DISK_GROW_MAX := 1.3
+## hq_ig5 sticker finish (alt_A8): the drop shadow's offset (px) and alpha, the bevel's width (px) and its light / dark
+## shares, the rim light's alpha, the sheen band's width (share of the face) and alpha, the gloss alpha, the foil's
+## stripe pitch (px) and alpha.
+const STICKER_DROP := Vector2(0, 3)
+const STICKER_DROP_A := 0.45
+const BEVEL_PX := 3.0
+const BEVEL_LIGHT := 0.22
+const BEVEL_DARK := 0.3
+const RIM_A := 0.85
+const SHEEN_W := 0.22
+const SHEEN_A := 0.17
+const GLOSS_A := 0.07
+const FOIL_PITCH := 7.0
+const FOIL_A := 0.35
+## The server room's rack fill: the panel navy lifted by this share (hq_ig5: the racks read in the gutters).
+const RACK_LIFT := 0.08
+## The vignette's edge darkness as a multiple of the backdrop dim (was 2).
+const VIGNETTE_EDGE := 1.4
 ## A scroll's rail (px) and its alpha.
 const SCROLL_W := 4
 const RAIL_ALPHA := 0.15
@@ -252,7 +274,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 func _vignette() -> TextureRect:
 	var g := Gradient.new()
 	g.set_color(0, Color(Palette.INK, 0.0))
-	g.set_color(1, Color(Palette.INK, BHqLook.BACKDROP_DIM * 2.0))
+	g.set_color(1, Color(Palette.INK, BHqLook.BACKDROP_DIM * VIGNETTE_EDGE))
 	g.set_offset(0, 0.45)
 	var t := GradientTexture2D.new()
 	t.gradient = g
@@ -385,6 +407,11 @@ func _sticker(size: Vector2, tint: Color, icon: Control, foil: bool = false, pic
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.draw.connect(func() -> void:
 		var r := Rect2(Vector2.ZERO, c.size)
+		# hq_ig5 (alt_A8's recipe): a drop shadow lifts it off the glass
+		var sh := StyleBoxFlat.new()
+		sh.bg_color = Color(Palette.INK, STICKER_DROP_A)
+		sh.set_corner_radius_all(STICKER_CORNER)
+		c.draw_style_box(sh, Rect2(r.position + STICKER_DROP, r.size))
 		var e := StyleBoxFlat.new()
 		e.bg_color = MAX_FOIL if foil else Palette.STICKER_DIE_CUT
 		e.set_corner_radius_all(STICKER_CORNER)
@@ -392,19 +419,49 @@ func _sticker(size: Vector2, tint: Color, icon: Control, foil: bool = false, pic
 			e.shadow_color = Color(PICKED, GLOW_ALPHA * 1.5)
 			e.shadow_size = GLOW_A
 		c.draw_style_box(e, r)
+		if foil:
+			# the MAX foil's diagonal stripes (the keyline and face cover the inside)
+			var edge := PackedVector2Array([Vector2.ZERO, Vector2(r.size.x, 0.0), r.size, Vector2(0.0, r.size.y)])
+			var fx: float = -r.size.y
+			while fx < r.size.x:
+				var stripe := PackedVector2Array([Vector2(fx, r.size.y), Vector2(fx + r.size.y, 0.0), Vector2(fx + r.size.y + 1.5, 0.0),
+					Vector2(fx + 1.5, r.size.y)])
+				for poly in Geometry2D.intersect_polygons(stripe, edge):
+					c.draw_colored_polygon(poly, Color(Palette.PAPER, FOIL_A))
+				fx += FOIL_PITCH
 		var k := StyleBoxFlat.new()
 		k.bg_color = Palette.INK
 		k.set_corner_radius_all(STICKER_CORNER - 1)
 		c.draw_style_box(k, r.grow(-DIE_PX))
+		# the bevel: the field's rim dark at the foot, light at the head and left, the face inset inside it
+		var fr: Rect2 = r.grow(-DIE_PX - 1.0)
+		var bv := StyleBoxFlat.new()
+		bv.bg_color = tint.darkened(BEVEL_DARK)
+		bv.border_color = tint.lightened(BEVEL_LIGHT)
+		bv.border_width_top = int(BEVEL_PX)
+		bv.border_width_left = int(BEVEL_PX) - 1
+		bv.set_corner_radius_all(STICKER_CORNER - 2)
+		c.draw_style_box(bv, fr)
+		var face := Rect2(fr.position + Vector2(BEVEL_PX - 1.0, BEVEL_PX), fr.size - Vector2(BEVEL_PX * 2.0 - 1.0, BEVEL_PX * 2.0))
 		var fld := StyleBoxFlat.new()
 		fld.bg_color = tint
-		fld.border_color = tint.lightened(0.3)
-		fld.border_width_top = 2
-		fld.border_width_bottom = 0
-		fld.set_corner_radius_all(STICKER_CORNER - 2)
-		c.draw_style_box(fld, r.grow(-DIE_PX - 1.0))
-		c.draw_rect(Rect2(r.position + Vector2(DIE_PX + 1.0, r.size.y * 0.62), Vector2(r.size.x - 2.0 * (DIE_PX + 1.0), r.size.y * 0.38 - DIE_PX - 1.0)),
-			Color(Palette.INK, 0.18))
+		fld.set_corner_radius_all(maxi(1, STICKER_CORNER - 3))
+		c.draw_style_box(fld, face)
+		# the face's foot in shade, its head a touch lighter (gloss)
+		c.draw_rect(Rect2(face.position + Vector2(0.0, face.size.y * 0.62), Vector2(face.size.x, face.size.y * 0.38)), Color(Palette.INK, 0.18))
+		c.draw_rect(Rect2(face.position + Vector2(1.0, 1.0), Vector2(face.size.x - 2.0, face.size.y * 0.4)), Color(Palette.PAPER, GLOSS_A))
+		# the sheen band: one diagonal light stripe across the face, clipped to it
+		var sw: float = face.size.x * SHEEN_W
+		var x0: float = face.position.x + face.size.x * 0.55
+		var lean: float = face.size.y * 0.6
+		var band := PackedVector2Array([Vector2(x0, face.position.y), Vector2(x0 + sw, face.position.y),
+			Vector2(x0 + sw - lean, face.end.y), Vector2(x0 - lean, face.end.y)])
+		var box := PackedVector2Array([face.position, Vector2(face.end.x, face.position.y), face.end, Vector2(face.position.x, face.end.y)])
+		for poly in Geometry2D.intersect_polygons(band, box):
+			c.draw_colored_polygon(poly, Color(Palette.PAPER, SHEEN_A))
+		# the rim light along the face's head
+		c.draw_line(face.position + Vector2(STICKER_CORNER - 3.0, 0.5), Vector2(face.end.x - STICKER_CORNER + 3.0, face.position.y + 0.5),
+			Color(tint.lightened(0.6), RIM_A), 1.0, true)
 		if picked:
 			var p := StyleBoxFlat.new()
 			p.draw_center = false
@@ -527,22 +584,38 @@ func _stars(lit: int, total: int, px: float = STAR_PX) -> Control:
 ## A sticker's name under it, `w` px wide: centred, wrapped on words to NAME_LINES lines, and shrunk (not under
 ## NAME_MIN_SCALE) while a word is wider than the tile or the words need more lines. Never trimmed.
 func _tile_name(t: String, w: float, col: Color) -> Label:
-	var font: Font = Palette.display()
-	var px: int = UiTheme.font_px(UiTheme.CAPTION)
-	var low: int = maxi(1, int(px * NAME_MIN_SCALE))
-	while px > low and not _name_fits(t, font, px, w):
-		px -= 1
-	var l := BHqLook.text(t, font, px, col, true)
+	var l := BHqLook.text(t, Palette.display(), UiTheme.font_px(UiTheme.CAPTION), col, true)
 	l.name = "Title"
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.max_lines_visible = NAME_LINES
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.custom_minimum_size.x = w
+	_fit_name(l, w)
+	# hq_ig5: the tile grows with its grid; the name refits to the room it is given (never below the start width)
+	l.resized.connect(func() -> void: _fit_name(l, maxf(w, l.size.x)))
 	return l
 
 
-## True when every word of `t` fits `w` at `px` and the words wrap to NAME_LINES lines or fewer.
-func _name_fits(t: String, font: Font, px: int, w: float) -> bool:
+## Sizes a tile's name: CAPTION, stepped down (to NAME_MIN_SCALE) until it sits on one line; a name of NAME_WRAP_WORDS
+## or more words may take NAME_LINES lines (hq_ig5: "GRENADE LAUNCHER" fits on one). A shorter name that does not fit
+## one line even at the floor wraps rather than clips.
+func _fit_name(l: Label, w: float) -> void:
+	var font: Font = Palette.display()
+	var top: int = UiTheme.font_px(UiTheme.CAPTION)
+	var low: int = maxi(1, int(top * NAME_MIN_SCALE))
+	var lines: int = NAME_LINES if l.text.split(" ", false).size() >= NAME_WRAP_WORDS else 1
+	var px: int = top
+	while px > low and not _name_fits(l.text, font, px, w, lines):
+		px -= 1
+	if not _name_fits(l.text, font, px, w, lines):
+		lines = NAME_LINES
+	if l.get_theme_font_size(&"font_size") != px:
+		l.add_theme_font_size_override(&"font_size", px)
+	l.max_lines_visible = lines
+
+
+## True when every word of `t` fits `w` at `px` and the words wrap to `lines_max` lines or fewer.
+func _name_fits(t: String, font: Font, px: int, w: float, lines_max: int = NAME_LINES) -> bool:
 	var lines: int = 1
 	var run: float = 0.0
 	var space: float = font.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
@@ -555,7 +628,7 @@ func _name_fits(t: String, font: Font, px: int, w: float) -> bool:
 			run = ww
 		else:
 			run += (space if run > 0.0 else 0.0) + ww
-	return lines <= NAME_LINES
+	return lines <= lines_max
 
 
 func _centred(t: String, font: Font, px: int, col: Color) -> Label:
@@ -626,7 +699,7 @@ func _server_room() -> ColorRect:
 	var mat := ShaderMaterial.new()
 	mat.shader = SERVER_ROOM
 	mat.set_shader_parameter("col_room", Palette.INK)
-	mat.set_shader_parameter("col_rack", Palette.NET_BG_INNER)
+	mat.set_shader_parameter("col_rack", Palette.NET_BG_INNER.lightened(RACK_LIFT))
 	mat.set_shader_parameter("col_edge", BHqLook.cyan())
 	mat.set_shader_parameter("col_led_a", BHqLook.cyan())
 	mat.set_shader_parameter("col_led_b", Palette.CELL_ACID)
@@ -656,22 +729,34 @@ func _build_root(col: VBoxContainer) -> void:
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override("separation", 0)
 	left.alignment = BoxContainer.ALIGNMENT_CENTER
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(left)
 	var stage := Control.new()
 	stage.name = "PlatterStage"
 	stage.custom_minimum_size = STAGE_SIZE
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left.add_child(stage)
+	# hq_ig5 (the /root panel's blank lower third): the disk, its tapes and its ring scale as one into the stage's room
+	var disk := Control.new()
+	disk.name = "Disk"
+	disk.size = STAGE_SIZE
+	disk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.add_child(disk)
+	stage.resized.connect(func() -> void:
+		var k: float = clampf(minf(stage.size.x / STAGE_SIZE.x, stage.size.y / STAGE_SIZE.y), 1.0, DISK_GROW_MAX)
+		disk.scale = Vector2(k, k)
+		disk.position = ((stage.size - STAGE_SIZE * k) * 0.5).floor())
 	platter_slot = Control.new()
 	platter_slot.name = "PlatterSlot"
 	platter_slot.custom_minimum_size = PLATTER_SIZE
 	platter_slot.size = PLATTER_SIZE
 	platter_slot.position = (STAGE_SIZE - PLATTER_SIZE) * 0.5
 	platter_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stage.add_child(platter_slot)
+	disk.add_child(platter_slot)
 	_mount_platter(c.hq_hp, c.hq_max)
-	_corrupt_tapes(stage)
-	_next_ring(stage)
+	_corrupt_tapes(disk)
+	_next_ring(disk)
 	var pl := platter_slot.get_child(0) as HqPlatter
 	var readout := _centred(BHqWhy.tr_fmt(TextDb.mark("%d of %d sectors intact"), [pl.intact_count(), pl.wedge_count()]), Palette.body(),
 		UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI)
@@ -989,33 +1074,37 @@ func _mount_platter(p_integrity: int, p_max: int) -> void:
 func _build_workshop(col: VBoxContainer) -> void:
 	var pv := _frame(col, "WORKSHOP", tr("WORKSHOP"), PLATE_YELLOW, BHqWhy.tr_fmt(TextDb.mark("+1 star . %d cr"), [gs.K.lv("buyDevStar")]),
 		BHqLook.cyan(), "a")
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", UiTheme.SP_S)
-	pv.add_child(row)
-	var grid := HFlowContainer.new()
+	# hq_ig5 (the workshop's empty right half): one grid of DEVICE_COLS_MIN columns that fill the panel, NEXT RAID its
+	# last cell (alt_A8)
+	var grid := GridContainer.new()
+	grid.name = "DeviceGrid"
+	grid.columns = DEVICE_COLS_MIN
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.custom_minimum_size.x = (DEVICE_TILE.x + UiTheme.SP_XS) * DEVICE_COLS_MIN
 	grid.add_theme_constant_override("h_separation", UiTheme.SP_XS)
 	grid.add_theme_constant_override("v_separation", UiTheme.SP_XS)
-	row.add_child(grid)
+	pv.add_child(grid)
 	for k in gs.cr.workshop_devices:
 		_device_tile(grid, String(k))
-	row.add_child(_next_raid())
+	var plan := _next_raid()
+	plan.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	plan.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.add_child(plan)
 
 
 ## One device sticker: its own tint, its pictogram, the name, its stars (MAX in gold foil when starred), the price.
-func _device_tile(grid: HFlowContainer, k: String) -> void:
+func _device_tile(grid: GridContainer, k: String) -> void:
 	var d: BDeviceData = gs.RK.devices.get(k)
 	var nm: String = TextDb.t(d, "display_name") if d != null else k
 	var why: Dictionary = gs.ws_why("dev", k)
 	var done: bool = (gs.c.up["dev"] as Dictionary).has(k)
 	var b := _bare("ws:dev:" + k, nm, DEVICE_TILE)
 	b.name = "Device_" + k
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_child(b)
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", 1)
-	box.size = DEVICE_TILE
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	b.add_child(box)
 	var ic: Control = BHqLook.icon(gs.RK, k, true, Vector2(STICKER_ICON, STICKER_ICON), Palette.PAPER)
 	var st := _sticker(DEVICE_STICKER, _device_tint(d), ic, done)
@@ -1060,6 +1149,7 @@ func _next_raid() -> PanelContainer:
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_theme_constant_override("separation", UiTheme.SP_XS)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	p.add_child(v)
 	v.add_child(BHqLook.text(tr("NEXT RAID"), Palette.hand(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI))
 	var od: Variant = gs.c.up.get("order")
@@ -1102,7 +1192,7 @@ func _build_order(col: VBoxContainer) -> void:
 	var chips := GridContainer.new()
 	chips.name = "OrderChips"
 	chips.columns = ORDER_COLS
-	chips.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chips.add_theme_constant_override("h_separation", UiTheme.SP_XS)
 	chips.add_theme_constant_override("v_separation", UiTheme.SP_XS)
 	pv.add_child(chips)
@@ -1144,12 +1234,21 @@ func _build_order(col: VBoxContainer) -> void:
 	oh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	oh.add_theme_constant_override("separation", UiTheme.SP_XS)
 	ob.add_child(oh)
-	if order_key != "":
+	var waiting_rule: bool = ow.get("rule", "") == "order_waiting"
+	# hq_ig5: while an order waits, the state chip stands alone (NEXT RAID names the weapon; the row keeps its width)
+	if order_key != "" and not waiting_rule:
 		var plate := _chip(_weapon_name(order_key).to_upper(), Palette.TEXT_HI, UiTheme.CAPTION)
 		plate.name = "OrderPick"
 		plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		oh.add_child(plate)
-	var pill := _pill(gs.ws_order_cost(order_st), ow, false, tr("WAITING") if ow.get("rule", "") == "order_waiting" else "")
+	var pill := _pill(gs.ws_order_cost(order_st), ow, false, tr("ORDERED  .  arrives next raid") if waiting_rule else "")
+	if waiting_rule:
+		# hq_ig5 (a tiny WAITING undersold the order): the state at body size, ticked, in the HQ cyan
+		pill.name = "OrderedChip"
+		var wl: Label = pill.find_child("Price", true, false)
+		if wl != null:
+			wl.add_theme_font_override(&"font", Palette.body_medium())
+			wl.add_theme_font_size_override(&"font_size", UiTheme.font_px(UiTheme.BODY))
 	var pl: Label = pill.find_child("Price", true, false)
 	if pl != null and ow.is_empty():
 		pl.text = BHqWhy.tr_fmt(TextDb.mark("ORDER %d cr"), [gs.ws_order_cost(order_st)])
@@ -1201,11 +1300,12 @@ func _page_arrow(nm: String, glyph: String, step: int, live: bool) -> Button:
 func _weapon_chip(k: String) -> Button:
 	var b := _bare("", _weapon_name(k), WEAPON_TILE)
 	b.name = "OrderWeapon_" + k
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var on: bool = k == order_key
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", 0)
-	box.size = WEAPON_TILE
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	b.add_child(box)
 	# room above the sticker for the PICKED chip that stands on its edge (inside the tile: never clipped)
 	var head := Control.new()

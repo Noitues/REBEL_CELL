@@ -266,3 +266,39 @@ func test_round2_order_pages_tapes_and_crew_row() -> void:
 	assert_null(screen.find_child("Toast", false, false), "no answer yet: no toast")
 	_press("ws:repair")
 	assert_not_null(screen.find_child("Toast", false, false), "the answer shows as a toast")
+
+
+## Critic hq_ig5 round 4: the workshop is one grid with NEXT RAID its last cell; a tile name of fewer than
+## NAME_WRAP_WORDS words sits on one line (shrunk, never under NAME_MIN_SCALE); a waiting order shows the ORDERED chip;
+## the disk scales into its stage; every panel stays on screen.
+func test_round4_grid_names_ordered_chip() -> void:
+	var g := _map_session(2)
+	g.c.hq_hp = maxi(1, g.c.hq_max - 6)
+	g.c.credits = 9999
+	_mount(g)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var grid: GridContainer = screen.find_child("DeviceGrid", true, false) as GridContainer
+	assert_not_null(grid, "the workshop grid")
+	assert_eq(grid.get_child(grid.get_child_count() - 1).name, &"NextRaid", "NEXT RAID is the grid's last cell")
+	var top: int = UiTheme.font_px(UiTheme.CAPTION)
+	for lb in screen.find_children("Title", "Label", true, false):
+		var l := lb as Label
+		if l.text.split(" ", false).size() < BHqScreen.NAME_WRAP_WORDS:
+			assert_eq(l.get_line_count(), 1, "one line: %s" % l.text)
+		assert_gte(l.get_theme_font_size(&"font_size"), int(top * BHqScreen.NAME_MIN_SCALE), "not under the floor: %s" % l.text)
+	var disk: Control = screen.find_child("Disk", true, false) as Control
+	assert_not_null(disk, "the disk")
+	assert_gte(disk.scale.x, 1.0, "the disk never shrinks under its stage size")
+	var view: Rect2 = screen.get_viewport_rect()
+	for p in screen.find_children("Panel_*", "PanelContainer", true, false):
+		assert_true(view.grow(1.0).encloses((p as Control).get_global_rect()), "%s stays on screen" % p.name)
+	assert_null(screen.find_child("OrderedChip", true, false), "nothing ordered: no ORDERED chip")
+	var r: Dictionary = _press("ws:order")
+	assert_true(bool(r["ok"]), "an order goes through: %s" % str(r))
+	var chip: Control = screen.find_child("OrderedChip", true, false) as Control
+	assert_not_null(chip, "the waiting order shows the ORDERED chip")
+	if chip != null:
+		var t: Label = chip.find_child("Price", true, false) as Label
+		assert_true(t.text.begins_with("ORDERED"), t.text)
+		assert_eq(t.get_theme_font_size(&"font_size"), UiTheme.font_px(UiTheme.BODY), "at body size")

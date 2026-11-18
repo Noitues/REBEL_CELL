@@ -21,18 +21,20 @@ uniform float room_a = 0.82;
 uniform float rack_pitch = 92.0;
 uniform float rack_w = 70.0;
 uniform float rack_top = 0.06;
-uniform float rack_a = 0.7;
-uniform float edge_a = 0.12;
+uniform float rack_a = 0.85;
+uniform float edge_a = 0.3;
+// Rack units: the seam between units (alpha of the edge colour, every led_pitch px).
+uniform float seam_a = 0.1;
 // LEDs: the row pitch (px), their size (px), how many are lit, their alpha, the blink rate (steps a second).
 uniform float led_pitch = 15.0;
-uniform float led_px = 2.0;
+uniform float led_px = 2.6;
 uniform float led_fill = 0.45;
-uniform float led_a = 0.6;
+uniform float led_a = 0.9;
 uniform float blink_rate = 1.5;
 // The light pool behind /root (centre in shares of the rect, radius in shares of the height) and its alpha.
 uniform vec2 pool_at = vec2(0.2, 0.45);
 uniform float pool_r = 0.6;
-uniform float pool_a = 0.16;
+uniform float pool_a = 0.2;
 // Ceiling light strips: their alpha and height (px).
 uniform float strip_a = 0.25;
 uniform float strip_h = 3.0;
@@ -50,6 +52,9 @@ void fragment() {
 	float in_rack = step(0.0, lx) * step(lx, rack_w) * step(rack_top * px_size.y, px.y);
 	c = mix(c, col_rack.rgb, rack_a * in_rack);
 	c = mix(c, col_edge.rgb, edge_a * in_rack * (1.0 - step(3.0, lx)));
+	c = mix(c, col_edge.rgb, edge_a * 0.5 * in_rack * step(rack_w - 2.0, lx));
+	// hq_ig5: the rack's units read (a faint seam per LED row)
+	c = mix(c, col_edge.rgb, seam_a * in_rack * (1.0 - step(1.0, mod(px.y, led_pitch))));
 	// LEDs: one row per pitch, a few per row, seeded by rack and row
 	float row = floor(px.y / led_pitch);
 	float t = floor(rc_time(TIME) * blink_rate);
