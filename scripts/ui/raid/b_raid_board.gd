@@ -133,7 +133,7 @@ func _draw() -> void:
 		var hc: Vector2 = centers[g.hq]
 		draw_circle(hc, px * 0.42, Color(Palette.CELL_PINK, 0.85))
 		# RS1b pass 10 (judge raid_ig13: "label the pink blob"): it is the site's core, where the corp's units go
-		if look_on:
+		if look_on and not hq_stop():  # at our HQ the core is the HQ heart, already marked
 			_badge(font, hc + Vector2(0, px * 0.42 + fs * 0.9), tr("CORE"), fs, Palette.CELL_PINK)
 		# RS1b pass 6 (judge raid_ig9: "CORE readout duplicated"): the count goes while the view's CORE chip shows it
 		if not core_count_shown_elsewhere():
