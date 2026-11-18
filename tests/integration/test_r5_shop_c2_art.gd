@@ -23,6 +23,11 @@ func _shop_view() -> BOfferView:
 	c.street.op = op.id
 	c.offer = StreetOfferState.new()
 	c.offer.kind = StreetOfferState.K_SHOP
+	# a real stall: three programs and an implant on the board (as a shop node rolls them), the free move on
+	c.offer.buy = RewardRules.roll_offer(c, PackedStringArray([op.cls]), 3, true, gs.K.lv("rewardClass"), gs.K)
+	c.offer.free_ok = true
+	var sale: PackedStringArray = RewardRules.roll_imps(c, 1, gs.K)
+	c.offer.imp_sale = sale[0] if not sale.is_empty() else ""
 	c.screen = BCampaignState.SCREEN_SAFE
 	gs.ss = StreetSession.make(c, gs.K)
 	var game: BGame = add_child_autofree(load("res://scenes/b/b_game.tscn").instantiate())
@@ -51,6 +56,7 @@ func test_pieces_sit_on_the_seams() -> void:
 		if ch is ShopC2Hanger:
 			hangers += 1
 			assert_eq((ch as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	assert_gt(cards, 1, "the board holds sample cards")
 	assert_eq(hangers, cards, "one hanger per sample card")
 	# no peg or string over a label tape's lettering (PROGRAMS over the first sheet, IMPLANT over the sample)
 	for ch in board.get_children():
