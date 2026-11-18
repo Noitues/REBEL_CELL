@@ -2207,3 +2207,8 @@ Art: netrun E10 (section cut, in game) and concept E4 (judge target).
 On the HQ "Core Stage" concept (B5) the stand under the /root wheel (pillar, plinth, light pool) is out. In its place, a
 set of circuitry wires runs from the bottom of the wheel down and then haphazardly out to the screen edges across the
 lower half of the screen, behind the menus. Concept B6, then the B5/B6 port.
+
+### A-194 · 2026-11-18 · User: HQ circuitry style = MAINFRAME sign, plus flowing bits · LOG
+The HQ wiring (A-193) takes its effect from the round 32 MAINFRAME sign: thin neon tubes (dark core, bright glowing
+outline), PCB traces with right-angle and 45° bends, stub branches, and hollow round terminal pads. Animated bits flow
+along the traces in both directions, out from the core and back in, so the wiring reads as live. Concept B7.
