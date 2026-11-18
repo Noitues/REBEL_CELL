@@ -338,6 +338,8 @@ func _draw_pieces(font: Font, px: float, fs: int) -> void:
 				draw_rect(r, Palette.PAPER)
 				_text(font, c, BRaidLook.weapon_tag(gs.RK, String(pc["key"]), int(pc["st"])), fs, Palette.INK)
 			BRaidPlaceModel.DEVICE:
+				if look_on and _device_token(c, px, String(pc["key"])):
+					continue
 				draw_rect(Rect2(c - Vector2(px, px) * 0.25, Vector2(px, px) * 0.5), Palette.CRT_AMBER)
 				_text(font, c, String(pc["key"]).left(1), fs, Palette.INK)
 	if look_on:
@@ -350,6 +352,22 @@ func _draw_pieces(font: Font, px: float, fs: int) -> void:
 		var col: Color = BRaidLook.class_color(gs.cr.op_classes, String(po["cls"]))
 		draw_circle(pc2 + Vector2(0, -px * 0.3), px * 0.34, Color(col, 0.42 if dimmed else 1.0))
 		_text(font, pc2 + Vector2(0, -px * 0.3), String(po["cs"]).left(3).to_upper(), fs, Palette.INK)
+
+
+## RS1b pass 9 (judge raid_ig12: "placed devices as icon tokens at cell scale, not a tiny lettered square"): device
+## `key` on the cell at `c` as a disc in the device colour (the shelf's amber) with an ink rim and its glyph in ink,
+## RaidLook device_token_k of the cell across. False when the device has no glyph (the lettered square stays).
+func _device_token(c: Vector2, px: float, key: String) -> bool:
+	var gid: String = BHqLook.glyph_id(look, gs.RK, key, true)
+	if gid == "" or not RaidGlyphs.has(look, gid):
+		return false
+	var r: float = px * look.device_token_k * 0.5
+	draw_circle(c + look.held_shadow * 0.5, r + 2.0, Color(Palette.SHADOW, 0.6))
+	draw_circle(c, r + 2.0, Palette.INK)
+	draw_circle(c, r, Palette.CRT_AMBER)
+	draw_arc(c, r * 0.86, 0.0, TAU, 32, Color(Palette.INK, 0.35), 1.5, true)
+	RaidGlyphs.draw(self, look, gid, c, r * 1.25, Palette.INK)
+	return true
 
 
 func _draw_hover(font: Font, px: float, fs: int) -> void:

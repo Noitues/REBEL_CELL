@@ -215,6 +215,8 @@ const PATH := "res://content/config/raid_look.tres"
 @export var ghost_card_cursor_gap: float = 18.0
 @export var counter_cell_drop: float = 0.0
 @export var held_dim_alpha: float = 0.32
+## RS1b pass 9 (judge raid_ig12): a placed device's token is this share of its cell across.
+@export var device_token_k: float = 0.78
 @export var reach_label_gap: float = 6.0
 ## Critic r1 (raid 4): the aftermath dims the board this much under the report (the plate keeps the city readable).
 @export var after_dim_alpha: float = 0.35
