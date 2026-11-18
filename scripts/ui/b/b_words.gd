@@ -214,7 +214,7 @@ static func code_word(code: String) -> String:
 		"crew_full": return _t(TranslationServer.translate("The crew is full."))
 		"not_offered": return _t(TranslationServer.translate("Not on offer."))
 		"station_refused": return _t(TranslationServer.translate("Cannot station there."))
-		"pick_two": return _t(TranslationServer.translate("Pick two classes."))
+		"pick_two": return _t(TranslationServer.translate("Pick two operatives."))
 		"workshop_refused": return _t(TranslationServer.translate("The workshop refuses that."))
 		"not_next_node": return _t(TranslationServer.translate("Only a room linked to where you stand."))
 		"fight_not_over": return _t(TranslationServer.translate("The fight is not over."))

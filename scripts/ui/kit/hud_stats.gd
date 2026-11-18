@@ -52,6 +52,11 @@ const NO_VALUE := "—"
 ## only cue: the name and icon say what each is).
 const EDGES: Array[Color] = [HudSkin.TERMINAL_EDGE, HudSkin.TERMINAL_EDGE, HudSkin.TERMINAL_EDGE, HudSkin.TERMINAL_EDGE]
 
+## OP1: the tags with these icon kinds are dimmed (the CREW chip while the operative pick is open: the crew joins at
+## START), by DIM_ALPHA of the tag's own glass laid over it.
+var dimmed_icons: Array[StringName] = []
+const DIM_ALPHA := 0.65
+
 ## [[name, value, suffix, tooltip, icon kind], ...] (tooltip and icon optional: the icon
 ## defaults to StatIcon.kind_for(name)).
 var items: Array = []:
@@ -687,4 +692,6 @@ func _draw() -> void:
 				var at := Vector2(r.get_center().x - tw * 0.5, r.end.y + rfs * (li + 1))
 				draw_string_outline(Palette.display(), at, lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, rfs, REFUSAL_OUTLINE_W, Palette.NIGHT_SKY)
 				HighContrast.draw_text(self, Palette.display(), at, lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, rfs, red)
+		if dimmed_icons.has(icon_of(i)):
+			draw_rect(r, Color(Palette.NIGHT_SKY, DIM_ALPHA), true)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
