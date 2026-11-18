@@ -157,7 +157,7 @@ func test_the_hero_ring_hugs_its_board_clear_of_the_reserved_rects() -> void:
 	var chips: Array[Vector2] = ly.label_centres()
 	for i in ly.stops.size():
 		var s: Dictionary = ly.stops[i]
-		if String(s["state"]) == RaidStopMarks.CUR or not bool(s["on"]):
+		if String(s["state"]) == RaidStopMarks.CUR or not bool(s["on"]) or not ly.chip_shown(s):
 			continue
 		var sz: Vector2 = ly.label_size(s)
 		assert_false(Rect2(chips[i] - sz * 0.5, sz).intersects(box), "the %s chip sits outside the hero ring" % String(s["id"]))
@@ -214,6 +214,90 @@ func test_at_stop_2_the_board_and_hero_ring_sit_on_stop_2() -> void:
 	assert_false(hero.is_empty(), "stop 2 has the hero ring")
 	if not hero.is_empty():
 		assert_lt(Vector2(hero["c"]).distance_to(at2), Vector2(hero["c"]).distance_to(at1), "the hero ring is on stop 2's board")
+
+
+## The raid opened at stop 1's plan step.
+func _plan() -> BRaidView:
+	_open(true)
+	game.gs.move("deploy")
+	game.refresh()
+	return game.view as BRaidView
+
+
+## RS1b pass 5 (judge raid_ig8: "cut map labels to TARGET, next stop, HOME"): on a compact plan only the stop fought
+## ("TARGET <id>") and the next stop ("THEN", no id: the banner names it) carry chips; our HQ's END . HQ chip goes (the
+## parked OUR HQ glyph says it); the stop fought takes the TARGET's ink.
+func test_the_compact_plan_names_only_target_and_then() -> void:
+	var ly: RaidStopMarksLayer = _plan().look_skin().stop_layer
+	assert_true(ly.compact_plan(), "a compact raid's plan")
+	var words: Array[String] = []
+	for s in ly.stops:
+		if ly.chip_shown(s):
+			words.append(ly.label_word(s))
+		if bool(s["hq"]):
+			assert_false(ly.chip_shown(s), "no END . HQ chip")
+		if String(s["state"]) == RaidStopMarks.CUR:
+			assert_eq(ly.ring_ink(s), GreasePencilMark.Ink.THREAT, "the stop fought is in the TARGET's ink")
+	assert_eq(words.size(), 2, "two chips (%s)" % [words])
+	assert_true(words[0].begins_with("TARGET "), "the TARGET is named (%s)" % [words])
+	assert_eq(words[1], "THEN", "THEN alone, not repeating the banner")
+
+
+## RS1b pass 5 (raid_ig8: "one clean route path from target to C1 to HQ, no loops"): on a compact plan every leg keeps
+## outside the stop fought's ring and never crosses itself.
+func test_the_compact_plan_route_keeps_round_the_ring_without_loops() -> void:
+	var ly: RaidStopMarksLayer = _plan().look_skin().stop_layer
+	var e: Dictionary = ly.hero_ellipse()
+	assert_false(e.is_empty(), "the stop fought's ring")
+	if e.is_empty():
+		return
+	var inv: Transform2D = Transform2D(Vector2(e["a"]), Vector2(e["b"]), Vector2.ZERO).affine_inverse()
+	assert_gt(ly.legs.size(), 0, "legs")
+	for li in ly.legs.size():
+		var pts: PackedVector2Array = ly.legs[li]["pts"]
+		var inside: int = 0
+		for p in pts:
+			if inv.basis_xform(p - Vector2(e["c"])).length() < 0.98:
+				inside += 1
+		assert_eq(inside, 0, "leg %d keeps outside the ring" % li)
+		var crossings: int = 0
+		for i in range(0, pts.size() - 1):
+			for j in range(i + 2, pts.size() - 1):
+				if Geometry2D.segment_intersects_segment(pts[i], pts[i + 1], pts[j], pts[j + 1]) != null:
+					crossings += 1
+		assert_eq(crossings, 0, "leg %d has no loop" % li)
+
+
+## RS1b pass 5 (raid_ig8: "lift the target district"): the target light sits on the stop fought's ring, wider than it.
+func test_the_target_light_is_round_the_stop_fought() -> void:
+	var sk: RaidLookSkin = _plan().look_skin()
+	var hl: Dictionary = sk.target_light()
+	assert_false(hl.is_empty(), "a target light on the compact plan")
+	var hero: Dictionary = {}
+	for rg in sk.stop_layer.pencil_rings():
+		if bool(rg["cur"]):
+			hero = rg
+	if hl.is_empty() or hero.is_empty():
+		return
+	assert_eq(Vector2(hl["c"]), Vector2(hero["c"]), "centred on the ring")
+	assert_gt(float(hl["r"]), maxf(Vector2(hero["a"]).length(), Vector2(hero["b"]).length()), "wider than the ring")
+
+
+func test_route_round_and_unloop() -> void:
+	# a line through a unit circle at the origin goes round it; one starting inside starts on its edge
+	var line := RaidStopMarksLayer.resample(PackedVector2Array([Vector2(-3, 0), Vector2(3, 0)]), 0.25)
+	var r: PackedVector2Array = RaidStopMarksLayer.route_round(line, Vector2.ZERO, Vector2(1, 0), Vector2(0, 1), 0.1)
+	for p in r:
+		assert_gte(p.length(), 0.999, "outside the circle (%s)" % p)
+	assert_eq(r[0], Vector2(-3, 0), "from its start")
+	assert_eq(r[r.size() - 1], Vector2(3, 0), "to its end")
+	var out: PackedVector2Array = RaidStopMarksLayer.route_round(PackedVector2Array([Vector2.ZERO, Vector2(0.5, 0), Vector2(2, 0)]),
+		Vector2.ZERO, Vector2(1, 0), Vector2(0, 1), 0.1)
+	assert_almost_eq(out[0].length(), 1.0, 0.01, "starts where it leaves the circle")
+	# a loop: right, up, back left across the first segment, then on
+	var loop := PackedVector2Array([Vector2(0, 0), Vector2(4, 0), Vector2(4, 2), Vector2(2, 2), Vector2(2, -2), Vector2(6, -2)])
+	var u: PackedVector2Array = RaidStopMarksLayer.unloop(loop)
+	assert_eq(u, PackedVector2Array([Vector2(0, 0), Vector2(2, 0), Vector2(2, -2), Vector2(6, -2)]), "the loop is cut out")
 
 
 func test_compact_off_keeps_the_real_places_and_draws_no_ends() -> void:

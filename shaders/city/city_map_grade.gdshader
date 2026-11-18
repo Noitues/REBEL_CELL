@@ -73,6 +73,23 @@ uniform float off_thin_px = 3.0;
 uniform float off_thin_cell = 8.0;
 uniform float off_thin_keep = 0.2;
 
+// RS1b pass 5 raid (judge raid_ig8: "lift the target district, push the rest down, a colour identity per district"):
+// the target district (`hero_c` UV, lit radius `hero_r` px, falloff `hero_soft` px) is kept lit like a spot and lifted
+// a further `hero_lift`; a soft local bloom there (the bright parts over `bloom_from`, sampled `bloom_px` and twice
+// that round each pixel, added by `bloom_k`); and each district's faint corp tint (`district_tex`: the owner's colour
+// per screen cell, alpha 0 = none), mixed in by `district_k` off the lit areas and `district_lit_k` of that on them.
+// Radius 0 / k 0 = none (the city map's default).
+uniform vec2 hero_c = vec2(-10.0, -10.0);
+uniform float hero_r = 0.0;
+uniform float hero_soft = 1.0;
+uniform float hero_lift = 0.0;
+uniform float bloom_k = 0.0;
+uniform float bloom_px = 6.0;
+uniform float bloom_from = 0.55;
+uniform sampler2D district_tex : source_color, filter_linear, hint_default_transparent;
+uniform float district_k = 0.0;
+uniform float district_lit_k = 0.3;
+
 vec3 graded(vec3 rgb) {
 	return clamp((pow(rgb * exposure, vec3(gamma)) - 0.5) * contrast + 0.5, 0.0, 1.0);
 }
@@ -106,6 +123,8 @@ void fragment() {
 		dr = min(dr, distance(p, a + ab * t));
 	}
 	m = max(m, 1.0 - smoothstep(corridor_r, corridor_r + corridor_soft, dr));
+	float mh = hero_r > 0.0 ? 1.0 - smoothstep(hero_r, hero_r + hero_soft, distance(p, hero_c * px_size)) : 0.0;
+	m = max(m, mh);
 	float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
 	vec3 src = c.rgb;
 	if (off_thin_k > 0.0 && m < 1.0) {
@@ -123,8 +142,25 @@ void fragment() {
 	off = mix(off, off_wash.rgb, off_wash_k);
 	float lo = dot(off, vec3(0.299, 0.587, 0.114));
 	off *= 1.0 / (1.0 + off_hi_k * max(lo - off_hi_from, 0.0) / max(lo, 0.001));
-	vec3 on = c.rgb * (1.0 + on_lift);
+	vec3 on = c.rgb * (1.0 + on_lift + hero_lift * mh);
 	vec3 o = mix(off, on, m);
+	if (bloom_k > 0.0 && mh > 0.0) {
+		vec3 acc = vec3(0.0);
+		for (int k = 0; k < 12; k++) {
+			float a = 6.2831853 * float(k) / 12.0;
+			vec2 d = vec2(cos(a), sin(a)) * TEXTURE_PIXEL_SIZE * bloom_px * (k < 6 ? 1.0 : 2.0);
+			vec3 t = graded(texture(TEXTURE, UV + d).rgb * COLOR.rgb);
+			float lt = dot(t, vec3(0.299, 0.587, 0.114));
+			acc += t * max(lt - bloom_from, 0.0) / max(lt, 0.001);
+		}
+		o += acc / 12.0 * bloom_k * mh;
+	}
+	if (district_k > 0.0) {
+		vec4 dc = texture(district_tex, UV);
+		float ld = max(dot(dc.rgb, vec3(0.299, 0.587, 0.114)), 0.001);
+		vec3 tinted = dot(o, vec3(0.299, 0.587, 0.114)) * dc.rgb / ld;
+		o = mix(o, tinted, district_k * dc.a * mix(1.0, district_lit_k, m));
+	}
 	float lit = light_base + l;
 	float mf = 1.0 - smoothstep(focus_r, focus_r + focus_soft, distance(p, focus * px_size));
 	o += focus_tint.rgb * focus_k * mf * lit;

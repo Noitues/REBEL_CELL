@@ -19,6 +19,9 @@ const SEED_REPORT := 41
 const SEED_FALLS := 43
 ## Critic r2 raid (B5 / B3): the raid city picture's grade (the map's shader, its spots round the stops).
 const GRADE_SHADER := preload("res://shaders/city/city_map_grade.gdshader")
+## RS1b pass 5: the district tint texture and the camera key it was laid for (_district_tex).
+var _district: ImageTexture = null
+var _district_key: String = ""
 ## Critic r3: the shader's light-pool array size (MAX_POOLS) and the UV that lights nothing (off the picture).
 const GRADE_POOLS := 8
 ## Critic r4: the shader's route array size (MAX_ROUTE).
@@ -285,11 +288,15 @@ func layout_stops() -> void:
 	stop_layer.ends = _edge_ends(seam, st, cells, br)
 	stop_layer.compact_rings = not compact_route().is_empty()
 	stop_layer.reserved = reserved_rects()
+	stop_layer.reserved_src = reserved_rects
 	# critic r3: the TARGET's pencil ring rings its slot diamonds, never over them
 	stop_layer.ring_clear = _slot_box() if sp == BRaidView.STEP_PLAN else Rect2()
 	# critic r4 (judge raid_ig3 fix 3, B5): the plan step names its stops and lays the round's lane counts at the board
 	stop_layer.name_stops = sp == BRaidView.STEP_PLAN
 	stop_layer.lanes = _lane_chips() if sp == BRaidView.STEP_PLAN else ([] as Array[Dictionary])
+	# RS1b pass 5 (raid_ig8: one clean route, no loops, round the board): on a compact plan the legs keep outside the
+	# stop fought's ring
+	stop_layer.clean_legs()
 	# critic r2 raid (B5) / r5 (RR1 / RR2): the later stops' lots with their exact slots, faint (never lit, never counted):
 	# the sockets of the crew stationed there now (BCampaignRaid.stop_sockets), cells of the stop's fixed grid
 	# (stop_grid) laid round the stop's lot as the board lays the current one; nobody stationed: no squares
@@ -385,6 +392,24 @@ func _slot_box() -> Rect2:
 				var p: Vector2 = to_layer * q
 				box = box.expand(p) if any else Rect2(p, Vector2.ZERO)
 				any = true
+	if not any and not compact_route().is_empty():
+		# RS1b pass 5: no slot left on a compact raid's board (a later stop): what the board shows (its corp routes and
+		# entry badges, its sites and core), each cell's half reach round its centre
+		var cells: Array[int] = []
+		for pth in b.rs.grid.paths:
+			cells.append_array(pth.cells)
+		for st in b.rs.grid.sites:
+			cells.append(int(st["cell"]))
+		if b.rs.grid.hq >= 0:
+			cells.append(b.rs.grid.hq)
+		var half := Vector2.ONE * b.cell_px() * 0.5
+		for c in cells:
+			if c < 0 or c >= b.centers.size():
+				continue
+			var p: Vector2 = to_layer * b.centers[c]
+			var cb := Rect2(p - half, half * 2.0)
+			box = box.merge(cb) if any else cb
+			any = true
 	return box
 
 
@@ -459,14 +484,69 @@ func _grade_city(st: Array) -> void:
 	mat.set_shader_parameter("glow_r", look.raid_grade_glow_r)
 	mat.set_shader_parameter("glow_soft", look.raid_grade_glow_soft)
 	mat.set_shader_parameter("glow_k", look.raid_grade_glow_k)
-	mat.set_shader_parameter("vignette_k", look.raid_grade_vignette_k)
-	mat.set_shader_parameter("vignette_r", look.raid_grade_vignette_r)
+	mat.set_shader_parameter("vignette_k", look.plan_grade_vignette_k if plan else look.raid_grade_vignette_k)
+	mat.set_shader_parameter("vignette_r", look.plan_grade_vignette_r if plan else look.raid_grade_vignette_r)
+	# RS1b pass 5 (raid_ig8): on a compact plan the target district is lit with a soft bloom, and every district keeps a
+	# faint corp tint
+	var hl: Dictionary = target_light() if plan else {}
+	mat.set_shader_parameter("hero_c", ((hl["c"] as Vector2) - r.position) / r.size if not hl.is_empty() else NO_LIGHT)
+	mat.set_shader_parameter("hero_r", float(hl.get("r", 0.0)))
+	mat.set_shader_parameter("hero_soft", maxf(1.0, float(hl.get("soft", 1.0))))
+	mat.set_shader_parameter("hero_lift", look.plan_target_lift if not hl.is_empty() else 0.0)
+	mat.set_shader_parameter("bloom_k", look.plan_bloom_k if not hl.is_empty() else 0.0)
+	mat.set_shader_parameter("bloom_px", look.plan_bloom_px)
+	mat.set_shader_parameter("bloom_from", look.plan_bloom_from)
+	var dt: ImageTexture = _district_tex(r.size) if plan and stop_layer.compact_rings else null
+	mat.set_shader_parameter("district_tex", dt)
+	mat.set_shader_parameter("district_k", look.plan_district_k if dt != null else 0.0)
+	mat.set_shader_parameter("district_lit_k", look.plan_district_lit_k)
 	mat.set_shader_parameter("off_hi_from", look.raid_grade_off_hi_from)
 	mat.set_shader_parameter("off_hi_k", look.plan_grade_off_hi_k if plan else look.raid_grade_off_hi_k)
 	mat.set_shader_parameter("off_thin_k", look.plan_grade_off_thin_k if plan else look.raid_grade_off_thin_k)
 	mat.set_shader_parameter("off_thin_px", look.raid_grade_off_thin_px)
 	mat.set_shader_parameter("off_thin_cell", look.raid_grade_off_thin_cell)
 	mat.set_shader_parameter("off_thin_keep", look.raid_grade_off_thin_keep)
+
+
+## RS1b pass 5: the target district's light on a compact plan: {c (layer px), r, soft (px)}: round the stop fought's
+## ring, its outer radius (wax included) x RaidLook `plan_target_r_k`, falloff x `plan_target_soft_k`; {} otherwise.
+func target_light() -> Dictionary:
+	if stop_layer == null or not is_instance_valid(stop_layer) or not stop_layer.compact_plan():
+		return {}
+	for rg in stop_layer.pencil_rings():
+		if bool(rg["cur"]):
+			var rr: float = maxf(Vector2(rg["a"]).length(), Vector2(rg["b"]).length()) + GreasePencilMark.stroke_width(bool(rg["hero"])) * 0.5
+			return {"c": Vector2(rg["c"]), "r": rr * look.plan_target_r_k, "soft": rr * look.plan_target_soft_k}
+	return {}
+
+
+## RS1b pass 5: each district's corp tint over the picture (`size` px) as a small texture (RaidLook
+## `plan_district_res`): per cell, the owner of the lot under its centre on the ground (CityPlan.territory_pair, the
+## view's camera unprojected) in its corp colour, alpha 0 where no corp owns it; cached per camera. null without a
+## camera or a plan.
+func _district_tex(size: Vector2) -> ImageTexture:
+	var seam: CityStopSeam = view.city_stops()
+	if seam == null or seam.cam == null:
+		return null
+	var cam: CityIsoCamera = seam.cam
+	var key: String = "%s/%s/%s/%s" % [str(cam.transform()), str(cam.ortho), str(size), str(look.plan_district_res)]
+	if key == _district_key and _district != null:
+		return _district
+	var plan: CityPlan = CityPlan.for_seed(CityPlan.current_seed())
+	if plan == null:
+		return null
+	var res: Vector2i = Vector2i(maxi(2, look.plan_district_res.x), maxi(2, look.plan_district_res.y))
+	var img: Image = Image.create(res.x, res.y, false, Image.FORMAT_RGBA8)
+	for y in res.y:
+		for x in res.x:
+			var p := Vector2((float(x) + 0.5) / float(res.x) * size.x, (float(y) + 0.5) / float(res.y) * size.y)
+			var lot: Vector2 = CityIsoCamera.world_to_lot(seam.cfg, cam.unproject(p, 0.0))
+			var tp: Array = plan.territory_pair(int(floor(lot.x)), int(floor(lot.y)))
+			var owner: StringName = StringName(tp[0]) if not tp.is_empty() and tp[0] != null else &""
+			img.set_pixel(x, y, Color(Palette.corp_color(owner), 1.0) if owner != &"" else Color(0, 0, 0, 0))
+	_district = ImageTexture.create_from_image(img)
+	_district_key = key
+	return _district
 
 
 ## Critic r4: the route still to come as one polyline (layer px) for the grade's corridor: the APPROACH legs' points

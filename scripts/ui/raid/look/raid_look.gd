@@ -344,19 +344,47 @@ const PATH := "res://content/config/raid_look.tres"
 ## `plan_quiet_k` is city_building.gdshader's `quiet` (lit window share and emission, signs, trim and edge neon each
 ## scaled by it; 1.0 = untouched).
 ## Critic r6 (judge: "dim harder off the corridor"): 0.5 -> 0.3. Critic r7 (judge: r6 "dead"): back to 0.5.
-@export var plan_quiet_k: float = 0.5
+## RS1b pass 5 (raid_ig8: the target district at full night light; the grade now dims the rest): 0.5 -> 0.6.
+@export var plan_quiet_k: float = 0.6
 ## Critic r7 (judge: r6 "calm but dead", off-route a near-black grainy wash): the plan step's own grade off the route,
 ## in place of raid_grade_*: value and saturation kept (about 30-40% down), the highlight knee and the window thinning
 ## gentler (so water, highway loops and landmarks still read), and a soft halo along the route and round the stops
 ## (corridor radius / falloff px, the stops' spot falloff px).
 @export var plan_grade_on: bool = true
-@export var plan_grade_off_value: float = 0.75
-@export var plan_grade_off_sat: float = 0.65
+## RS1b pass 5 (raid_ig8: "push the rest down 30-40%"): 0.75 -> 0.62 and 0.65 -> 0.58, inside r7's guard band
+## (test_critic_raid_r7: never "dead" again).
+@export var plan_grade_off_value: float = 0.62
+@export var plan_grade_off_sat: float = 0.58
 @export var plan_grade_off_hi_k: float = 0.8
 @export var plan_grade_off_thin_k: float = 0.3
 @export var plan_grade_corridor_r: float = 40.0
-@export var plan_grade_corridor_soft: float = 200.0
-@export var plan_grade_spot_soft: float = 180.0
+## RS1b pass 5 (at the closer zoom the halos lit most of the window): corridor falloff 200 -> 90, spots 180 -> 100.
+@export var plan_grade_corridor_soft: float = 90.0
+@export var plan_grade_spot_soft: float = 100.0
+## RS1b pass 5 (judge raid_ig8: "lift the target district, push the rest down 30-40%, a vignette, a colour identity per
+## district"; A-187: the look re-judged at the closer zoom). On a compact raid's plan the target district round the stop
+## fought's ring is lit: its radius is the ring's outer radius x `plan_target_r_k` (falloff x `plan_target_soft_k`),
+## lifted `plan_target_lift` more than the spots, with a soft local bloom (strength, tap px, the value it starts from).
+@export var plan_target_r_k: float = 1.25
+@export var plan_target_soft_k: float = 0.8
+@export var plan_target_lift: float = 0.3
+@export var plan_bloom_k: float = 0.45
+@export var plan_bloom_px: float = 5.0
+@export var plan_bloom_from: float = 0.5
+## Each district's faint corp tint (CityPlan.territory_pair's owner, Palette.corp_color), sampled on a
+## `plan_district_res` grid over the picture: its share off the lit areas, and on them as a share of that.
+@export var plan_district_k: float = 0.14
+@export var plan_district_lit_k: float = 0.25
+@export var plan_district_res: Vector2i = Vector2i(64, 36)
+## The plan step's vignette (strength at the corners, start as a share of the half diagonal), in place of raid_grade_*.
+@export var plan_grade_vignette_k: float = 0.6
+@export var plan_grade_vignette_r: float = 0.4
+## The route keeps this far (px) outside the stop fought's ring and its wax, and is resampled every
+## `route_resample_px` px to be routed round it.
+@export var route_ring_clear_px: float = 8.0
+@export var route_resample_px: float = 8.0
+## RS1b pass 5: the cleaned route's jogs within this many px of a straighter line are dropped (0 = none).
+@export var route_simplify_px: float = 10.0
 ## Critic r6 (judge: B5's closer zoom): the plan camera fits END . HQ pulled up to this share of the way back to the
 ## stop before it (0 = END fully framed; 1 = the frame closes on TARGET and THEN alone): the largest share, bisected in
 ## `plan_frame_pull_steps` steps, that still lands END . HQ's centre inside the plan frame by `plan_frame_end_inset_px`
