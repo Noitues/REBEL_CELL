@@ -2228,3 +2228,8 @@ For when the in-game netrun reaches E7:
 3. **A polish pass per element, later.** Every underground element, and in general every procedurally generated
    element, needs its own focused polish pass so it reads at a distance. This can wait until the planner and the E7
    port land.
+
+### A-196 · 2026-11-18 · User: raid "noir" side version · LOG
+The user wants a side version of the raid view modelled on a reference image: a night aerial with the city darkened,
+the paths glowing, and that light reflecting a little off the dark city, while the node buildings (where crew can be
+stashed) stay undarkened. It is built behind a switch on art/raid-noir, so the current look stays the default.
