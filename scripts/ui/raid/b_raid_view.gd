@@ -1421,7 +1421,7 @@ func _holo_dress(r: Rect2) -> void:
 		var pts := PackedVector2Array()
 		var steps: int = 16
 		for i in steps + 1:
-			var q: Vector3 = w0 + dir * cell_bu * (lk.lane_out_cells - (lk.lane_out_cells - 0.95) * float(i) / float(steps))
+			var q: Vector3 = w0 + dir * cell_bu * (lk.lane_out_cells - (lk.lane_out_cells - 1.35) * float(i) / float(steps))
 			pts.append(cam.project(q))
 		var ln2 := Line2D.new()
 		ln2.points = pts

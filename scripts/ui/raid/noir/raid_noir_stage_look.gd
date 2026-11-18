@@ -479,7 +479,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var tac_plate: Color = Color("#0A0F1C")
 ## The intel lanes (shaders/raid_noir/intel_lane.gdshader, raid_addons lane spec): from `lane_out_cells` cells
 ## outside the entry into it, `lane_width_px` wide; the A xN badge at the lane's mouth.
-@export var lane_out_cells: float = 1.9
+@export var lane_out_cells: float = 2.8
 @export var lane_width_px: float = 32.0
 @export var lane_badge_r_px: float = 19.0
 @export var lane_badge_px: int = 24
