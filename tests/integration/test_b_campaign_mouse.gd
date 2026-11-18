@@ -111,6 +111,8 @@ func _press(m: String) -> bool:
 			return false
 		bring.value = int(m.substr(7))
 	# SC3: a reward / TERMINAL / lost page pick is a press on its card, tile or panel (it selects); CONTINUE sends it
+	if v is BOfferView:
+		(v as BOfferView).select_move(m)  # SC6a: only the selected deck sticker shows its UPGRADE / REMOVE / TRANSFORM
 	if v is BRewardScreen:
 		(v as BRewardScreen).select_move(m)
 		while (v as BRewardScreen).continue_flips():  # SC5g: CONTINUE flips to the page ahead; the last page sends

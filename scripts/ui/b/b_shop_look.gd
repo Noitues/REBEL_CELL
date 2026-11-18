@@ -9,7 +9,7 @@ extends RefCounted
 
 ## The facade behind the shop: moved left so the sign's plate stands in SC4b's sign column (the board starts right of it),
 ## and the sign's top kept this far under the run HUD tape.
-const FACADE_SHIFT := Vector2(-50, 0)
+const FACADE_SHIFT := Vector2(-10, 0)
 const FACADE_SIGN_GAP := 6.0
 ## A refused move's tile is dimmed to this alpha (the reason is its hover text).
 const DISABLED_ALPHA := 0.5
@@ -54,6 +54,13 @@ static func facade(key: String, frame: Vector2, top: float) -> MainframeFacade:
 	f.top_clear = top + FACADE_SIGN_GAP
 	f.sign.sequence_index = absi(key.hash()) % MainframeSign.SEQUENCE_ORDER.size()
 	return f
+
+
+## Fits the sign to a facade smaller than the bake (the stall's counter covers the street's foot): the sign's own minimum
+## size (its plate scale) would hold it at full size, so it is lifted and the sign re-fitted. Call once the facade is a child.
+static func fit_small_facade(f: MainframeFacade) -> void:
+	f.sign.custom_minimum_size = Vector2.ZERO
+	f.sign.fit_plate(f.plate_rect())
 
 
 ## A kraft price tag with `word` (a price, "FREE") as the concept's tag (MainframeArt "tag", its middle stretched to the
@@ -235,3 +242,144 @@ static func leave_arrow() -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	return b
+
+
+# ---------------------------------------------------------------- the stall (SC6a, plate alt_C2)
+
+## The tilt of the FREE x1 stamp (degrees).
+const STAMP_TILT := -6.0
+## The counter's top edge (px) and its lighter top band (share of its height).
+const COUNTER_EDGE := 3.0
+const COUNTER_BAND := 0.05
+## A struck price: the share of the tag's height the strike rises over the word, and its width (px).
+const STRIKE_RISE := 0.3
+const STRIKE_PX := 2.0
+## The heart of the patch roll: the die-cut border (px) and the curve's sample count.
+const HEART_BORDER := 3.0
+const HEART_STEPS := 40
+## A deck service button: its corner (px), its fill's lift on hover, its refused edge alpha, the lettering sizes (px).
+const SERVICE_CORNER := 3
+const SERVICE_HOVER_LIFT := 0.12
+const SERVICE_EDGE_OFF := 0.4
+const SERVICE_WORD_PX := 13
+const SERVICE_PRICE_PX := 18
+
+
+## The counter (art seam `SeamCounter`): a dark slab over the street, a lighter band along its top edge. `r` in the
+## view's frame. Placeholder fill from Palette tokens; art replaces `draw` with the counter's material.
+static func counter(r: Rect2) -> Control:
+	var p := Control.new()
+	p.position = r.position
+	p.size = r.size
+	p.mouse_filter = Control.MOUSE_FILTER_PASS
+	p.draw.connect(func() -> void:
+		p.draw_rect(Rect2(Vector2.ZERO, r.size), Palette.DESK_DARK)
+		p.draw_rect(Rect2(0, 0, r.size.x, r.size.y * COUNTER_BAND), Color(Palette.DESK_METAL, 0.6))
+		p.draw_rect(Rect2(0, 0, r.size.x, COUNTER_EDGE), Palette.DESK_METAL))
+	return p
+
+
+## The grease-pencil FREE x1 stamp (the clerk's offer, written over the tag): an oval, tilted. Its size is set.
+static func free_stamp(word: String, px: int) -> Control:
+	var s: Control = BNotebookLook.stamp_oval(word, BRewardLook.STAMP_RED, px, STAMP_TILT)
+	s.name = "FreeStamp"
+	return s
+
+
+## The strike over the price on a kraft `tag` (the free move pays it): same place, size and tilt as the tag.
+static func strike(tag: Control) -> Control:
+	var s := Control.new()
+	s.name = "Strike"
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.position = tag.position
+	s.size = tag.size
+	s.pivot_offset = tag.pivot_offset
+	s.rotation = tag.rotation
+	var left: float = TAG_H * BuyButton.TAG_LEFT_K
+	s.draw.connect(func() -> void:
+		s.draw_line(Vector2(left, s.size.y * (0.5 + STRIKE_RISE)), Vector2(s.size.x - TAG_PAD * 0.5, s.size.y * (0.5 - STRIKE_RISE)),
+			Palette.KRAFT_RED, STRIKE_PX, true))
+	return s
+
+
+## A filter tab on the DECK head: a mono caption in a small box, lit (cyan edge) when it is the active filter.
+static func tab_button(b: Button, px: int, on: bool) -> void:
+	b.add_theme_font_override("font", Palette.mono())
+	b.add_theme_font_size_override("font_size", px)
+	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(key, Palette.TEXT_HI if on else Palette.TEXT_MID)
+	b.focus_mode = Control.FOCUS_ALL
+	var edge: Color = BHqLook.cyan() if on else Color(Palette.TEXT_LO, 0.6)
+	var fill: Color = Color(BHqLook.cyan(), 0.2) if on else Palette.DESK_DARK
+	for key in ["normal", "hover", "pressed", "hover_pressed"]:
+		var sb: StyleBoxFlat = BRewardLook.box(fill, edge, 1.0, 2)
+		sb.content_margin_left = UiTheme.SP_S
+		sb.content_margin_right = UiTheme.SP_S
+		sb.content_margin_top = 2.0
+		sb.content_margin_bottom = 2.0
+		b.add_theme_stylebox_override(key, sb)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+
+
+## A deck service button on the action strip: a dark plate with its service's `ink` edge (cyan UPGRADE, pink REMOVE,
+## violet TRANSFORM); its lettering is `service_label`'s.
+static func service_button(b: Button, ink: Color) -> void:
+	var fill: Color = Palette.DESK_DARK
+	b.add_theme_stylebox_override("normal", BRewardLook.box(fill, ink, 2.0, SERVICE_CORNER))
+	var hot: StyleBoxFlat = BRewardLook.box(fill.lightened(SERVICE_HOVER_LIFT), ink.lightened(SERVICE_HOVER_LIFT), 2.0, SERVICE_CORNER)
+	b.add_theme_stylebox_override("hover", hot)
+	b.add_theme_stylebox_override("pressed", hot)
+	b.add_theme_stylebox_override("hover_pressed", hot)
+	b.add_theme_stylebox_override("disabled", BRewardLook.box(fill, Color(ink, SERVICE_EDGE_OFF), 2.0, SERVICE_CORNER))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.focus_mode = Control.FOCUS_ALL
+
+
+## The lettering of a service button, centered: `word`, then the price (struck, then `free`, on the free move; plain
+## otherwise) and `need` ("need 3 cr") when the purse is short; `off` dims it all.
+static func service_label(size: Vector2, word: String, price: String, free: String, need: String, ink: Color, off: bool) -> Control:
+	var c := Control.new()
+	c.name = "Label"
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.size = size
+	if off:
+		c.modulate.a = DISABLED_ALPHA + SERVICE_EDGE_OFF * 0.5
+	var mono: Font = Palette.mono()
+	var disp: Font = Palette.display()
+	c.draw.connect(func() -> void:
+		var gap: float = UiTheme.SP_S
+		var ww: float = mono.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, SERVICE_WORD_PX).x
+		var pw: float = disp.get_string_size(price, HORIZONTAL_ALIGNMENT_LEFT, -1, SERVICE_PRICE_PX).x
+		var fw: float = disp.get_string_size(free, HORIZONTAL_ALIGNMENT_LEFT, -1, SERVICE_PRICE_PX).x if free != "" else 0.0
+		var nw: float = mono.get_string_size(need, HORIZONTAL_ALIGNMENT_LEFT, -1, SERVICE_WORD_PX).x if need != "" else 0.0
+		var total: float = ww + gap + pw + (gap + fw if free != "" else 0.0) + (gap + nw if need != "" else 0.0)
+		var x: float = (size.x - total) * 0.5
+		var base_m: float = (size.y + mono.get_ascent(SERVICE_WORD_PX) - mono.get_descent(SERVICE_WORD_PX)) * 0.5
+		var base_d: float = (size.y + disp.get_ascent(SERVICE_PRICE_PX) - disp.get_descent(SERVICE_PRICE_PX)) * 0.5
+		c.draw_string(mono, Vector2(x, base_m), word, HORIZONTAL_ALIGNMENT_LEFT, -1, SERVICE_WORD_PX, ink)
+		x += ww + gap
+		c.draw_string(disp, Vector2(x, base_d), price, HORIZONTAL_ALIGNMENT_LEFT, -1, SERVICE_PRICE_PX,
+			Palette.TEXT_LO if free != "" else Palette.TEXT_HI)
+		if free != "":
+			c.draw_line(Vector2(x, size.y * 0.5), Vector2(x + pw, size.y * 0.5), Palette.KRAFT_RED, STRIKE_PX, true)
+			x += pw + gap
+			c.draw_string(disp, Vector2(x, base_d), free, HORIZONTAL_ALIGNMENT_LEFT, -1, SERVICE_PRICE_PX, BRewardLook.LIME)
+			x += fw
+		else:
+			x += pw
+		if need != "":
+			c.draw_string(mono, Vector2(x + gap, base_m), need, HORIZONTAL_ALIGNMENT_LEFT, -1, SERVICE_WORD_PX, Palette.TEXT_MID))
+	return c
+
+
+## The med-patch heart in `r`: a pink heart with the die-cut white border (a sticker on the roll).
+static func draw_heart(ci: CanvasItem, r: Rect2) -> void:
+	var poly := PackedVector2Array()
+	var k: float = minf(r.size.x, r.size.y) / 36.0
+	for i in HEART_STEPS:
+		var t: float = TAU * float(i) / float(HEART_STEPS)
+		var p := Vector2(16.0 * pow(sin(t), 3.0), -(13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t)))
+		poly.append(r.get_center() + p * k + Vector2(0, k))
+	for o in Geometry2D.offset_polygon(poly, HEART_BORDER, Geometry2D.JOIN_ROUND):
+		ci.draw_colored_polygon(o, Palette.STICKER_DIE_CUT)
+	ci.draw_colored_polygon(poly, Palette.CELL_PINK)

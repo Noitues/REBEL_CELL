@@ -54,6 +54,8 @@ func _through_view(m: String) -> Dictionary:
 		if screen == BCampaignState.SCREEN_FIGHT and m.begins_with("play:"):
 			v.call("press_card", int(m.substr(5).get_slice("@", 0)))
 			v = game.view
+		if v is BOfferView:
+			(v as BOfferView).select_move(m)  # SC6a: only the selected deck sticker shows its deck moves
 		if v is BRewardScreen:
 			(v as BRewardScreen).select_move(m)  # SC3: the pick selects, CONTINUE / TAKE IT sends it
 			while (v as BRewardScreen).continue_flips():  # SC5g: CONTINUE flips to the page ahead; the last page sends
