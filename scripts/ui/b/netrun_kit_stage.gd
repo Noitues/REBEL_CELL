@@ -6,11 +6,8 @@ extends NetrunStageBase
 ## res://art/netrun_kit/; a piece without its sprite is drawn as its placeholder rect, zr_e_kit_ph_cols). The same camera
 ## API as NetrunSectionStage (frame, project), so the view lays, picks and marks the rooms the same way. View only.
 
-## A placeholder piece's edge (px) and the cut frame's bright inner edge (px).
+## A placeholder piece's edge (px).
 const PH_EDGE_PX := 1.5
-const EDGE_PX := 2.0
-## Glow rings in a placeholder glow's soft falloff.
-const GLOW_RINGS := 5
 
 var cfg: CityConfig = null
 var kit: NetrunKitDef = null
@@ -21,6 +18,7 @@ var _canvas: Node2D = null
 var _glow: Node2D = null
 var _pl: Array[Dictionary] = []
 var _tex: Dictionary = {}
+var _boxes: Dictionary = {}
 var _zoom: float = 1.0
 
 
@@ -133,48 +131,87 @@ func _ph(id: String) -> Color:
 
 func _draw_canvas() -> void:
 	for p: Dictionary in _pl:
-		if String(p["piece_id"]) == "glow":
+		if String(p.get("blend", "")) == "add":
 			continue
 		var r := Rect2(float(p["x"]), float(p["y"]), float(p["w"]), float(p["h"]))
 		var id: String = String(p["piece_id"])
 		var col: Color = p.get("col", Color.WHITE)
+		if id == NetrunKitPlan.SKY_FILL:
+			_canvas.draw_rect(r, col)
+			continue
 		var pc: NetrunKitPiece = kit.piece(id)
 		var t: Texture2D = _texture(pc.file) if pc != null else null
-		if t != null:
-			_canvas.draw_texture_rect(t, r, bool(p.get("tile", false)), col if int(p["layer"]) == NetrunKitPlan.Layer.ROOM else Color.WHITE)
+		if t == null:
+			_canvas.draw_rect(r, _ph(id))
+			_canvas.draw_rect(r, _ph(id).darkened(0.45), false, PH_EDGE_PX)
 			continue
-		if id == "cut_frame":
-			_canvas.draw_rect(r, _ph("cut_frame"))
-			_canvas.draw_rect(r.grow(-NetrunKitPlan.CUT_PX + EDGE_PX), _ph("cut_edge"), false, EDGE_PX)
+		if pc.slice != Vector4.ZERO:
+			_sliced(pc, t, r, col)
 			continue
-		if int(p["layer"]) == NetrunKitPlan.Layer.ROOM and String(p.get("light_state", "")) != NetrunKitPlan.LIGHT_OFF:
-			_ph_room(r, col)
-			continue
-		var c: Color = col if id == "sky_fill" else _ph(id)
-		_canvas.draw_rect(r, c)
-		if int(p["layer"]) > NetrunKitPlan.Layer.SKYLINE and int(p["layer"]) != NetrunKitPlan.Layer.STRATA:
-			_canvas.draw_rect(r, c.darkened(0.45), false, PH_EDGE_PX)
+		_tiled(_canvas, t, pc.size, String(p.get("tile", "none")), r, col, 0.0)
 
 
-## A room's placeholder: its lit back wall in its light (brighter up top), a darker floor band, a figure's silhouette.
-func _ph_room(r: Rect2, col: Color) -> void:
-	_canvas.draw_rect(r, col.darkened(0.25))
-	_canvas.draw_rect(Rect2(r.position.x, r.position.y, r.size.x, r.size.y * 0.55), col)
-	_canvas.draw_rect(Rect2(r.position.x, r.end.y - r.size.y * 0.16, r.size.x, r.size.y * 0.16), col.darkened(0.55))
-	var fh: float = minf(r.size.y, kit.storey_h) * cfg.zr_e_stage_figure_k
-	var fx: float = r.position.x + r.size.x * 0.4
-	_canvas.draw_rect(Rect2(fx - fh * 0.12, r.end.y - fh * 0.82, fh * 0.24, fh * 0.82), Palette.INK)
-	_canvas.draw_circle(Vector2(fx, r.end.y - fh * 0.9), fh * 0.1, Palette.INK)
+## Texture `t` (a piece `size` px) over `r` by tile mode `tile`: none stretched; h tiled along at the rect's height (its
+## height scaled to it), v tiled down at its width, hv tiled 1:1; `pad` (px) round each tile (a glow layer's pad).
+func _tiled(ci: CanvasItem, t: Texture2D, sz: Vector2, tile: String, r: Rect2, col: Color, pad: float) -> void:
+	var ts := Vector2(t.get_size())
+	var cell: Vector2 = r.size
+	if tile == "h" or tile == "hv":
+		cell.x = sz.x * (r.size.y / maxf(sz.y, 1.0) if tile == "h" else 1.0)
+	if tile == "v" or tile == "hv":
+		cell.y = sz.y * (r.size.x / maxf(sz.x, 1.0) if tile == "v" else 1.0)
+	if pad <= 0.0 and (tile == "h" or tile == "v" or tile == "hv"):
+		# one draw: the region runs past the texture and the canvas repeats it
+		var reg := Rect2(Vector2.ZERO, Vector2(r.size.x / cell.x * ts.x, r.size.y / cell.y * ts.y))
+		ci.draw_texture_rect_region(t, r, reg, col)
+		return
+	var k := Vector2(cell.x / maxf(sz.x, 1.0), cell.y / maxf(sz.y, 1.0))
+	var y: float = r.position.y
+	while y < r.end.y - 0.5:
+		var hh: float = minf(cell.y, r.end.y - y)
+		var x: float = r.position.x
+		while x < r.end.x - 0.5:
+			var ww: float = minf(cell.x, r.end.x - x)
+			var part := Rect2(x - pad * k.x, y - pad * k.y, ww + pad * k.x * 2.0, hh + pad * k.y * 2.0)
+			var reg2 := Rect2(Vector2.ZERO, Vector2(ts.x * (ww + pad * k.x * 2.0) / (cell.x + pad * k.x * 2.0),
+				ts.y * (hh + pad * k.y * 2.0) / (cell.y + pad * k.y * 2.0)))
+			ci.draw_texture_rect_region(t, part, reg2, col)
+			x += cell.x
+		y += cell.y
 
 
+## A 9-slice piece (its slice margins [l, t, r, b] px) over `r`.
+func _sliced(pc: NetrunKitPiece, t: Texture2D, r: Rect2, col: Color) -> void:
+	var sb: StyleBoxTexture = _boxes.get(pc.piece_id, null)
+	if sb == null:
+		sb = StyleBoxTexture.new()
+		sb.texture = t
+		sb.texture_margin_left = pc.slice.x
+		sb.texture_margin_top = pc.slice.y
+		sb.texture_margin_right = pc.slice.z
+		sb.texture_margin_bottom = pc.slice.w
+		_boxes[pc.piece_id] = sb
+	sb.modulate_color = col
+	_canvas.draw_style_box(sb, r)
+
+
+## The glow layer (additive): every placement's glow sprite (its pad round it, tiled as its piece) at its gain, tinted
+## (a white route-state glow by its route colour), and the additive pieces (blend add).
 func _draw_glow() -> void:
-	var gain: float = cfg.zr_e_kit_glow_gain
 	for p: Dictionary in _pl:
-		if String(p["piece_id"]) != "glow":
-			continue
 		var r := Rect2(float(p["x"]), float(p["y"]), float(p["w"]), float(p["h"]))
-		var c: Color = p.get("col", Color.WHITE)
-		for i in GLOW_RINGS:
-			var k: float = float(i + 1) / float(GLOW_RINGS)
-			var rr: Rect2 = r.grow(-minf(r.size.x, r.size.y) * 0.5 * (1.0 - k))
-			_glow.draw_rect(rr, Color(c * (gain / float(GLOW_RINGS)), 1.0))
+		var pc: NetrunKitPiece = kit.piece(String(p["piece_id"]))
+		if pc == null:
+			continue
+		if String(p.get("blend", "")) == "add":
+			var t0: Texture2D = _texture(pc.file)
+			if t0 != null:
+				_tiled(_glow, t0, pc.size, String(p.get("tile", "none")), r, p.get("col", Color.WHITE), 0.0)
+		var gk: float = float(p.get("glow_k", 0.0))
+		if gk <= 0.0 or String(p.get("glow", "")) == "":
+			continue
+		var gt: Texture2D = _texture(String(p["glow"]))
+		if gt == null:
+			continue
+		var gc: Color = p.get("glow_col", Color.WHITE)
+		_tiled(_glow, gt, pc.size, String(p.get("tile", "none")), r, Color(gc.r * gk, gc.g * gk, gc.b * gk, 1.0), pc.glow_pad)

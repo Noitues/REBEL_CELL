@@ -14643,3 +14643,39 @@ Answers to the procgen art questions logged under "Facade rules, procgen slice 1
 - Open question for the kit lane: the stub's piece-id and tag conventions:
   - Families: `feature_<name>_l/_m/_r` runs, `room_<kind>_<w1|w13|w2|tall>`, `facade_wall_<material>`, `stratum_<band>`.
   - Tags: PG8a kinds on features and strata, material plus S5 types on walls.
+
+### Netrun E13 k5: the kit lane's kit (passes 1 and 2) imported; pieces picked by fields (coordinator, 2026-11-18)
+- The kit lane's kit.json (pass 2 complete, make_kit 1.2: 340 pieces, digest a78fb13a) is imported by `tools/netrun_kit_import.py`. The importer also copies the sprites and glow layers into `art/netrun_kit/`. The stub is no longer shipped; its generator json stays in `art/netrun_kit/` for reference. The kit lane's ids are canonical.
+- Schema change (minimal, smoke-checked): `NetrunKitPiece` gains `family`, `part` (l/m/r/""), `glow_pad`, `slice` (a Vector4 of 9-slice margins) and `nominal_h`. `tags` now holds kit.json's flat `tag_list` ("key=value"). `NetrunKitDef` gains `px_per_au`. `validate()` refuses an unknown part and negative pads or slices.
+- ONE lookup table, `NetrunKitIndex` (core), is built from the kit's own fields:
+  - It queries by kind, zone, room_kind, part, family (or a family stem) and any tag. The age tag matches by range.
+  - `NetrunKitPlan` names fields, never ids. A test renames every id and expects the same picture.
+  - Variants: a family is drawn by `ArtSeed.derive`, then a variant within it by `ArtSeed.derive`.
+  - The only ids in config are the family stems no field tells apart, in `zr_e_kit_elements`: facade wall, pier, slab and coping, and the metro platform, column and sign.
+- Selection rules:
+  - Walls: by S5 type and age (the material falls out of the kit's per-material lists). Piers, slabs and crown follow the wall's material; a parapet (role roof_crown) is used where the kit has one, else the coping.
+  - Ground floor: by type and retail_ground. Lit elements: by type, so the kit decides bay windows, ribbons or clerestories.
+  - Shade, street, grade line, strata and rooms: by role or field.
+    - Strata: the plan band's pg8a_kind. Scaled to nominal_h, ragged top per slots.top; deeper bands drawn over shallower ones (a placement `order` key ahead of the piece id).
+    - Rooms: by node type (tags.node_types), else room_kind, with the width class relaxed when missing. The host variant (tags.host) is the PG8a volume the room overlaps most, or "above"; otherwise variant 0.
+  - Features: the plan volume's pg8a_kind and pg8a_form, with cross-section pieces left out.
+    - A family with l, m and r parts is a capped run: the building's age over it, then the nearest height, drawn at its own height and centred in the volume.
+    - Otherwise width-tagged pieces are placed by span.
+    - Cross sections of the plan's kinds go into the empty room-row stretches.
+  - Pass 2 details: signs and boards by `tags.detail`, type and age, at a seat in `zr_e_kit_detail_seats` (fascia, blade or high) with shares in `zr_e_kit_detail_share`. Roof clutter (role roof_clutter) on the base slot, up to `zr_e_kit_clutter_max`.
+- Glow: each piece's glow layer, padded by glow_pad and added, at:
+  - `zr_e_kit_glow_k` by light state: lead/you 1.0, side 0.5, off 0;
+  - `zr_e_kit_glow_win_k` for windows, ground floors and signs;
+  - `zr_e_kit_glow_piece_k` for other pieces.
+  - White route-state glows (stairs) are tinted by `zr_e_kit_route_cols`. A walked or cut-off room is dimmed by `zr_e_kit_off_k`.
+  - The light state now follows the route ring: NEXT is lead, YOU is you, AHEAD is side, WALKED and CUT are off.
+- k5 also fixed a value-semantics bug in the index (a PackedStringArray appended through a cast is a copy), which made every tag query empty.
+- Root cause of the missing sewer and gallery in k4: the plan matched `tags.has(kind)` against the kit's "pg8a_kind=sewer" tags, so nothing matched.
+- Capped runs: the kit's families group one part's variants (`feature_sewer_l` is l only), so a run is the l, m and r pieces of one finish, pg8a_form and height. A run the room rows would hide (under `zr_e_kit_run_seen_k` 0.5 of it clear) drops to its own course under the rooms, deeper runs stacked in plan order (E7's metro under the rooms).
+- Cut frames: the arch frames (`tags.arch` sewer or undercity) are used when a room's host volume has that kind or form; otherwise frames without an arch.
+- Framing: overview storey 0.19 of the frame (`zr_e_kit_over_room_k`), grade 0.5 down, frontage storeys 2 to 3. The far city band stands `zr_e_kit_sky_base_storeys` (1) over grade, so it shows over low roofs and open lots.
+- The duplicate fork badge: a next room mostly on screen (`zr_e_edge_seen_k` = 0.5 of its rect) no longer also gets an edge pointer.
+- Adapter: `NetrunKitBuildings` no longer maps a material (`zr_e_kit_type_material` removed); the kit picks it by type and age.
+- Open questions for the designer:
+  - Kit layer 90 rain is drawn at `zr_e_kit_rain_k` 0.5 over the whole street.
+  - Doors (`cut_door`) and ladders are not placed yet; pass 2's props and figures (prop_figure_*, crates, lamps, puddles) are not seated yet.

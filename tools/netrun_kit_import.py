@@ -3,10 +3,11 @@
 usage: python tools/netrun_kit_import.py <kit.json> [out.tres]
        (default out: content/netrun_kit/netrun_kit.tres; deterministic: the pieces in id order, fixed formatting)
 
-The sprites the kit names are copied by hand (or by the kit lane's pass) into res://art/netrun_kit/.
+The sprites and glow layers the kit names are copied from the kit.json's folder into res://art/netrun_kit/.
 """
 import json
 import os
+import shutil
 import sys
 
 VERSION = 1
@@ -30,6 +31,27 @@ def gd_value(v):
     raise ValueError(v)
 
 
+def tag_list(p):
+    """The piece's flat "key=value" tags: kit.json's tag_list (pass 1 on), else a stub's plain list."""
+    if "tag_list" in p:
+        return list(p["tag_list"])
+    t = p.get("tags", [])
+    return list(t) if isinstance(t, list) else ["%s=%s" % (k, t[k]) for k in sorted(t)]
+
+
+def copy_art(src, kit):
+    """Copies the sprites (and glow layers) kit.json names from its folder into res://art/netrun_kit/ (a copy)."""
+    art = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "art", "netrun_kit")
+    os.makedirs(art, exist_ok=True)
+    n = 0
+    for p in kit.get("pieces", []):
+        for f in (p.get("file", ""), p.get("glow", "")):
+            if f and os.path.exists(os.path.join(os.path.dirname(src), f)):
+                shutil.copyfile(os.path.join(os.path.dirname(src), f), os.path.join(art, f))
+                n += 1
+    return n
+
+
 def main():
     src = sys.argv[1]
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), "..", "content", "netrun_kit",
@@ -49,17 +71,22 @@ def main():
                   "anchor = Vector2(%s, %s)" % (float(a[0]), float(a[1])), "tile = %s" % q(p.get("tile", "none")),
                   "layer = %d" % int(p.get("layer", 0)), "slots = %s" % gd_value(p.get("slots", {})),
                   "variant = %d" % int(p.get("variant", 0)),
-                  "tags = PackedStringArray(%s)" % ", ".join(q(t) for t in p.get("tags", [])), ""]
+                  "tags = PackedStringArray(%s)" % ", ".join(q(t) for t in tag_list(p)),
+                  "family = %s" % q(p.get("family", "") or p["id"]), "part = %s" % q(p.get("part", "")),
+                  "glow_pad = %s" % float(p.get("glow_pad", 0)),
+                  "slice = Vector4(%s)" % ", ".join(str(float(x)) for x in (p.get("slice") or [0, 0, 0, 0])),
+                  "nominal_h = %s" % float(p.get("nominal_h", 0)), ""]
     refs = ", ".join('SubResource("p_%d")' % i for i in range(len(pieces)))
     lines += ["[resource]", 'script = ExtResource("1_def")', "version = %d" % int(kit.get("version", VERSION)),
               "col_w = %s" % float(kit["col_w"]), "storey_h = %s" % float(kit["storey_h"]),
               "band_h = %s" % float(kit["band_h"]), "px_per_m = %s" % float(kit["px_per_m"]),
+              "px_per_au = %s" % float(kit.get("px_per_au", 0)),
               "stub = %s" % ("true" if kit.get("stub", False) else "false"),
               'pieces = Array[ExtResource("2_piece")]([%s])' % refs, ""]
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))
-    print("wrote", out, len(pieces))
+    print("wrote", out, len(pieces), "pieces;", copy_art(src, kit), "sprites copied")
 
 
 if __name__ == "__main__":

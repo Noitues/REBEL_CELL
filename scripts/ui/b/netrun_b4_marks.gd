@@ -475,7 +475,7 @@ static func pick_numbers(s: StreetState) -> Dictionary:
 
 
 ## Netrun E6 (fit by room size): the edge pointers of the next rooms the frame leaves out: for each next room (pick_numbers order)
-## whose screen rect `rects[id]` is not inside `bounds`, a pen arrow at `bounds` shrunk by zr_e_edge_inset_px, at the point
+## whose screen rect `rects[id]` is not inside `bounds` (nor zr_e_edge_seen_k of it on screen), a pen arrow at `bounds` shrunk by zr_e_edge_inset_px, at the point
 ## nearest the room, pointing at it: [{id, n (its number), at, dir (unit), state}]. A room with no rect (behind the eye) gets
 ## none; nothing when `bounds` has no area. Pure.
 static func edge_pointers(cfg: CityConfig, s: StreetState, rects: Dictionary, bounds: Rect2, hover: int = -1) -> Array[Dictionary]:
@@ -490,6 +490,9 @@ static func edge_pointers(cfg: CityConfig, s: StreetState, rects: Dictionary, bo
 		var r: Rect2 = rects.get(id, Rect2())
 		if not r.has_area() or bounds.encloses(r):
 			continue
+		var seen: Rect2 = bounds.intersection(r)
+		if seen.has_area() and seen.get_area() >= r.get_area() * cfg.zr_e_edge_seen_k:
+			continue  # E13 k5: mostly on screen, its own number tag shows (no second badge at the edge)
 		var c: Vector2 = r.get_center()
 		var at := Vector2(clampf(c.x, inner.position.x, inner.end.x), clampf(c.y, inner.position.y, inner.end.y))
 		var d: Vector2 = c - at

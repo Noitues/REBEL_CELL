@@ -2991,6 +2991,8 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_over_fit_iters: int = 3
 ## E6 edge pointers: an off-frame next room's pen arrow at the frame edge (inset zr_e_edge_inset_px), length and head (px).
 @export var zr_e_edge_inset_px: float = 46.0
+## E13 k5: a next room with this share of its rect on screen shows its own number tag and takes no edge pointer.
+@export var zr_e_edge_seen_k: float = 0.5
 @export var zr_e_edge_arrow_px: Vector2 = Vector2(38.0, 12.0)
 ## E6 room outlines (A-186 7): every room's projected opening in its state colour: line width (px), the ahead rooms' alpha,
 ## the cut-off rooms' X alpha.
@@ -3012,26 +3014,45 @@ func tier_for(city_quality: int) -> int:
 ## The kit camera: the overview a storey zr_e_kit_over_room_k of the frame's height (alt_E7 at st14's scale: 5-6 columns),
 ## centred on the current room and its forks, the grade zr_e_kit_grade_y_k down the frame; the close view a storey
 ## zr_e_kit_close_room_k of it, the current room and its forks within 1 / zr_e_kit_close_pad.
-@export var zr_e_kit_over_room_k: float = 0.17
-@export var zr_e_kit_grade_y_k: float = 0.46
+@export var zr_e_kit_over_room_k: float = 0.19
+@export var zr_e_kit_grade_y_k: float = 0.5
 @export var zr_e_kit_close_room_k: float = 0.3
 @export var zr_e_kit_close_pad: float = 1.3
-## The kit frontage: a building's storeys drawn (min, max; its real storeys clamped), the share of fill pockets left plain
-## ground, the share of the metro's car slots with a car, a room's glow (share of its light), the glow layer's gain, the
-## signs' and the cars' glow.
-@export var zr_e_kit_storeys: Vector2i = Vector2i(3, 4)
+## The kit frontage: a building's storeys drawn (min, max; its real storeys clamped; the far city band stands on the low
+## roofs, so the sky shows over them), the share of fill pockets left plain ground, the share of the metro's car slots
+## with a car and of a station's figure slots with a figure, the rain layer's opacity.
+@export var zr_e_kit_storeys: Vector2i = Vector2i(2, 3)
+## The storeys over grade the far city band stands on (it shows over the low roofs and in open lots).
+@export var zr_e_kit_sky_base_storeys: float = 1.0
+## A PG8a run with less than this share of its length clear of the rooms takes its own course under the room rows.
+@export var zr_e_kit_run_seen_k: float = 0.5
 @export var zr_e_kit_ground_share: float = 0.25
 @export var zr_e_kit_car_share: float = 0.7
-@export var zr_e_kit_room_glow: float = 0.6
-@export var zr_e_kit_glow_gain: float = 0.5
-@export var zr_e_kit_sign_glow_col: Color = Color(0.36, 0.88, 1.0)
-@export var zr_e_kit_car_glow_col: Color = Color(0.85, 0.8, 0.62)
-## NetrunKitBuildings (the one adapter to S5's building fields; slice-1 stopgap until S5 merges): a frontage building's
-## material by its S5 type; the corp tower's least storeys (in a corp precinct), the industrial class's most storeys and its
-## share, the office class's least storeys, the storeys per step up a class's types.
-@export var zr_e_kit_type_material: Dictionary = {"rowhouse": "brick", "walkup": "brick", "shed": "brick", "res_slab": "concrete",
-	"office_slab": "concrete", "warehouse": "concrete", "factory": "concrete", "civic": "concrete", "retail_box": "concrete",
-	"res_tower": "panel", "office_tower": "panel", "corp_tower": "panel"}
+@export var zr_e_kit_figure_share: float = 0.5
+@export var zr_e_kit_rain_k: float = 0.5
+## The kit's glow layers (kit pass 1: sprite + 1.0 x glow is E7's next / current room, + 0.5 the ahead look): the gain of a
+## room's or stair's glow by its light state, a lit window's or ground floor's, any other glowing piece's; a walked or
+## cut-off room's brightness; the route colours a white glow (tags.glow_tint route_state: stairs, doors) is tinted by.
+@export var zr_e_kit_glow_k: Dictionary = {"lead": 1.0, "you": 1.0, "side": 0.5, "off": 0.0}
+@export var zr_e_kit_glow_win_k: float = 0.8
+@export var zr_e_kit_glow_piece_k: float = 0.8
+@export var zr_e_kit_off_k: float = 0.55
+@export var zr_e_kit_route_cols: Dictionary = {"lead": Color(1.0, 0.62, 0.2), "you": Color(0.45, 0.9, 1.0),
+	"side": Color(0.55, 0.62, 0.8), "off": Color(0.2, 0.2, 0.25)}
+## The kit elements no kit field tells apart, as family stems (a family that begins with one is that element; every
+## other piece is picked by its fields): the facade wall, pier, floor slab and coping; the metro station's platform,
+## columns and sign.
+@export var zr_e_kit_elements: Dictionary = {"wall": "facade_wall", "pier": "facade_pier", "slab": "facade_slab",
+	"coping": "facade_coping", "platform": "feature_metro_platform", "column": "feature_metro_column",
+	"metro_sign": "feature_metro_sign"}
+## The kit's facade details (pass 2): the seat of each tags.detail (fascia over the ground floor, blade at a side from
+## the first floor, high on the top storey) and each seat's share of buildings; the most roof clutter pieces a roof takes.
+@export var zr_e_kit_detail_seats: Dictionary = {"fascia_sign": "fascia", "blade_sign": "blade", "billboard_wall": "high"}
+@export var zr_e_kit_detail_share: Dictionary = {"fascia": 0.55, "blade": 0.35, "high": 0.25}
+@export var zr_e_kit_clutter_max: int = 3
+## NetrunKitBuildings (the one adapter to S5's building fields; slice-1 stopgap until S5 merges): the corp tower's
+## least storeys (in a corp precinct), the industrial class's most storeys and its share, the office class's least
+## storeys, the storeys per step up a class's types.
 @export var zr_e_kit_corp_min_floors: int = 10
 @export var zr_e_kit_ind_max_floors: int = 3
 @export var zr_e_kit_ind_share: float = 0.2

@@ -495,8 +495,10 @@ func _place_stage(s: StreetState) -> void:
 	for nid in next_ids():
 		forks.append(nid)
 	var kinds: Dictionary = {}
+	var types: Dictionary = {}
 	for nd in s.nodes():
 		kinds[nd.id] = BStreetRooms.kit_kind(nd.type)
+		types[nd.id] = nd.type
 	stage_lay = NetrunSectionLayout.lay(cfg, s, recs, cid, forks, kinds)
 	var plan: Dictionary = {}
 	if cfg.zr_e_ug_real and gs.city != null:
@@ -524,7 +526,7 @@ func _place_stage(s: StreetState) -> void:
 		# E13: the pure placements (NetrunKitPlan) of the real run: its frontage buildings, its PG8a section, the rooms' light
 		var cseed: int = gs.city.city_seed if gs.city != null else 0
 		_kit_ctx = {"site_id": String(s.site_id), "street_id": key, "open_ids": open_ids, "links": links, "plan": plan,
-			"buildings": NetrunKitBuildings.of_run(cfg, run, cseed), "light": _kit_ctx.get("light", {}), "kinds": kinds, "seed": cseed}
+			"buildings": NetrunKitBuildings.of_run(cfg, run, cseed), "light": _kit_ctx.get("light", {}), "kinds": kinds, "types": types, "seed": cseed}
 		(stage as NetrunKitStage).show_plan(stage_lay, NetrunKitPlan.make(stage_lay, _kit_ctx, (stage as NetrunKitStage).kit, cfg, cseed))
 	else:
 		(stage as NetrunSectionStage).build(stage_lay, open_ids, plan, key.hash(), links)
@@ -1017,12 +1019,18 @@ func _sync_rooms3d() -> void:
 				halos.append({"rect": face, "z": c3.z + h3.z, "col": Color(ring_c, 1.0)})
 			dress.append({"box": bx, "col": kc, "k": lk2 if lead else maxf(cfg.zr_e_stage_dim_k, cfg.zr_e_stage_side_floor_k), "id": int(e["id"]), "kind": String(e["kind"])})
 		if stage is NetrunKitStage:
-			# E13: the light per room into the kit placements (lead rooms full, YOU a step under, side rooms dimmer)
+			# E13: the light per room into the kit placements by its route ring (NEXT lead, YOU, AHEAD side, walked / cut off)
 			var light: Dictionary = {}
 			for d: Dictionary in dress:
 				var rg3: int = BStreetStage.ring(s, int(d["id"]), reach)
-				var st3: String = NetrunKitPlan.LIGHT_LEAD if rg3 == BStreetStage.Ring.NEXT else (NetrunKitPlan.LIGHT_YOU
-					if rg3 == BStreetStage.Ring.YOU else NetrunKitPlan.LIGHT_SIDE)
+				var st3: String = NetrunKitPlan.LIGHT_SIDE
+				match rg3:
+					BStreetStage.Ring.NEXT:
+						st3 = NetrunKitPlan.LIGHT_LEAD
+					BStreetStage.Ring.YOU:
+						st3 = NetrunKitPlan.LIGHT_YOU
+					BStreetStage.Ring.WALKED, BStreetStage.Ring.CUT:
+						st3 = NetrunKitPlan.LIGHT_OFF
 				light[int(d["id"])] = {"state": st3, "col": d["col"], "k": float(d["k"])}
 			_kit_ctx["light"] = light
 			if not _kit_ctx.is_empty() and _kit_ctx.has("open_ids"):

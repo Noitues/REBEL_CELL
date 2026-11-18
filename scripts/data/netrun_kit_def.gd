@@ -13,6 +13,8 @@ const ART_DIR := "res://art/netrun_kit/"
 @export var storey_h: float = 240.0
 @export var band_h: float = 260.0
 @export var px_per_m: float = 80.0
+## The kit lane's px per art unit (its sources' unit; kit pass 1: 50).
+@export var px_per_au: float = 0.0
 @export var stub: bool = true
 @export var pieces: Array[NetrunKitPiece] = []
 

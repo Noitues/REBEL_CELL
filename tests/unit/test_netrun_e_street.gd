@@ -679,6 +679,9 @@ func test_off_frame_options_get_edge_pointers() -> void:
 	assert_almost_eq(at.y, bounds.end.y - cfg.zr_e_edge_inset_px, 0.01, "at the bottom edge")
 	assert_gt((e[0]["dir"] as Vector2).y, 0.9, "pointing down at the room")
 	assert_eq(NetrunB4Marks.edge_pointers(cfg, s, rects, Rect2()).size(), 0, "no bounds, no pointers")
+	if nx.size() > 1:
+		rects[nx[1]] = Rect2(400, -20, 100, 80)  # mostly in frame: its own tag shows, no second badge
+		assert_eq(NetrunB4Marks.edge_pointers(cfg, s, rects, bounds).size(), 1, "a mostly seen room takes no pointer")
 
 
 func test_room_outlines_by_state() -> void:

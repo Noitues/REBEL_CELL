@@ -2173,8 +2173,26 @@ func _e13_netrun_kit() -> int:
 		if k.family(fam).is_empty():
 			print("E13 netrun kit: no family ", fam)
 			fails += 1
+	# kit pass 1's fields: family, part, glow pad, 9-slice, nominal height; flat "key=value" tags
+	var fam_n := 0
+	var sliced := 0
+	var flat := true
+	for p in k.pieces:
+		fam_n += 1 if p.family != "" else 0
+		sliced += 1 if p.slice != Vector4.ZERO else 0
+		for t in p.tags:
+			flat = flat and t.contains("=")
+	print("E13 netrun kit fields (expect all families, some sliced, flat tags): ", fam_n, "/", k.pieces.size(), " ", sliced, " ", flat)
+	if fam_n != k.pieces.size() or sliced == 0 or not flat:
+		fails += 1
 	var bad := NetrunKitPiece.new()
 	bad.piece_id = "x"
 	bad.kind = "nope"
 	if bad.validate().is_empty(): fails += 1
+	var bad2 := NetrunKitPiece.new()
+	bad2.piece_id = "y"
+	bad2.kind = "room"
+	bad2.size = Vector2.ONE
+	bad2.part = "q"
+	if bad2.validate().is_empty(): fails += 1
 	return fails
