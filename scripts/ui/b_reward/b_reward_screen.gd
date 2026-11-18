@@ -75,6 +75,8 @@ const TERM_NUM := 26.0
 const TERM_CHIP := 96.0
 const TERM_HEART := 84.0
 const HP_BLOCKS := 10
+## The hand stamp's foot under the page head's top (px), clear of the head's note.
+const STAMP_FOOT := 36.0
 ## The right page ids.
 const P_CARDS := &"cards"
 const P_IMPS := &"imps"
@@ -840,7 +842,8 @@ func _page_head(pg: Control, title: String, sub: String, k: StringName, note: St
 	var slot := Control.new()
 	slot.name = "StampSlot"
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slot.position = Vector2(BNotebookLook.RIGHT_X + BNotebookLook.RIGHT_W - st.size.x, BNotebookLook.HEAD_Y + 6.0)
+	# A2 art: the hand stamp is taller than the oval; its foot stays above the note line (HEAD_Y + 44)
+	slot.position = Vector2(BNotebookLook.RIGHT_X + BNotebookLook.RIGHT_W - st.size.x, BNotebookLook.HEAD_Y + STAMP_FOOT - st.size.y)
 	slot.size = st.size
 	slot.set_meta("word", _stamp_word(k))
 	slot.add_child(st)

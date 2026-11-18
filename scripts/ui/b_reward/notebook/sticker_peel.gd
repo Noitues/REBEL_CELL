@@ -130,10 +130,11 @@ func _land() -> void:
 	landed.emit()
 
 
-## The tether's ends (this control's local px): the sticker's centre and the pocket's mouth.
+## The tether's ends (this control's local px): the sticker's top (its centre once it flies) and the pocket's mouth.
 func _ends() -> Array[Vector2]:
 	var inv: Transform2D = get_global_transform().affine_inverse()
-	var a: Vector2 = inv * (sticker.get_global_rect().get_center() if travel <= 0.0 else _from + sticker.size * 0.5)
+	var g: Rect2 = sticker.get_global_rect()
+	var a: Vector2 = inv * (Vector2(g.get_center().x, g.position.y) if travel <= 0.0 else _from + sticker.size * 0.5)
 	var b: Vector2 = inv * pocket.mouth()
 	return [a, b]
 

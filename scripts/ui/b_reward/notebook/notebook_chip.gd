@@ -10,9 +10,9 @@ const RING_GROW := 1.18
 const LIFT_PX := 5.0
 const NAME_GAP := 4.0
 ## paint(): the die's paper shadow (offset, size and rounding as shares of the die) and the rarity tick's span.
-const SHADOW_OFFSET := Vector2(0.06, 0.1)
-const SHADOW_SHARE := Vector2(0.96, 0.92)
-const SHADOW_ROUND := 0.12
+const SHADOW_OFFSET := Vector2(0.1, 0.12)
+const SHADOW_SHARE := Vector2(0.84, 0.84)
+const SHADOW_ROUND := 0.22
 const TICK_FROM := 0.22
 const TICK_TO := 0.78
 

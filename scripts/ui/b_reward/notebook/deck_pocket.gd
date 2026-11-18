@@ -8,12 +8,15 @@ extends Control
 ## View only.
 
 const PEEK_TOP := 0.55
-const NOTCH_SHARE := Vector2(0.6, 0.38)
+## The thumb notch: a half-moon cut down from the mouth (radii as shares of the pocket), the card backs showing in it.
+const NOTCH_SHARE := Vector2(0.15, 0.14)
+const NOTCH_POINTS := 18
+const NOTCH_BACK_DARKEN := 0.12
 const FLAP_INSET := 5.0
 const TEXT_INSET := Vector2(17, 0)
-## The pocket's two written rows (baselines as shares of its height): DECK, then the sum (SC5b's +1 chip sits between).
-const HEAD_ROW := 0.36
-const SUM_ROW := 0.93
+## The pocket's two written rows (baselines as shares of its height): DECK, then the sum (SC5b's +1 chip sits under).
+const HEAD_ROW := 0.33
+const SUM_ROW := 0.6
 
 var look: NotebookLook = NotebookLook.shared()
 var from_n: int = 0
@@ -95,10 +98,13 @@ func _draw() -> void:
 		uvs.append(p / L.kraft_px)
 	draw_polygon(pts, cols, uvs, load(L.kraft_path) as Texture2D)
 	# the thumb notch and the glued flaps
-	var notch := Rect2(Vector2(w * 0.5, top) - L.pocket_size * NOTCH_SHARE * Vector2(0.5, 0.45), L.pocket_size * NOTCH_SHARE * Vector2(1.0, 0.5))
-	draw_set_transform(notch.get_center(), 0.0, Vector2(1.0, notch.size.y / notch.size.x))
-	draw_circle(Vector2.ZERO, notch.size.x * 0.5, L.notch_shade)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var rad: Vector2 = L.pocket_size * NOTCH_SHARE
+	var moon := PackedVector2Array()
+	for i in NOTCH_POINTS + 1:
+		var t: float = PI * float(i) / float(NOTCH_POINTS)
+		moon.append(Vector2(w * 0.5, top) + Vector2(cos(t) * rad.x, sin(t) * rad.y))
+	draw_colored_polygon(moon, L.peek_stock.darkened(NOTCH_BACK_DARKEN))
+	draw_polyline(moon, L.notch_shade, 1.5, true)
 	for x in [FLAP_INSET, w - FLAP_INSET]:
 		NotebookInk.stroke(self, Vector2(x, top + L.pocket_shoulder + FLAP_INSET * 2.0), Vector2(x, top + h - FLAP_INSET), Color(L.kraft_dark.darkened(0.3), 0.55),
 			1.4, roundi(x), L)
