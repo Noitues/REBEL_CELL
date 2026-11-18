@@ -185,7 +185,9 @@ func test_a8_repair_card_next_raid_and_polaroids() -> void:
 	var card: Button = screen.buttons["ws:repair"]
 	var sb := card.get_theme_stylebox("normal") as StyleBoxFlat
 	assert_not_null(sb, "REPAIR is a flat card")
-	assert_eq(sb.bg_color, BHqScreen.PRIMARY, "filled in the hero pink while it can be bought")
+	# A-197 (B7): a dark plum card in the hero pink's lit frame
+	assert_eq(sb.bg_color, BHqScreen.repair_fill(), "the plum fill while it can be bought")
+	assert_eq(sb.border_color, BHqScreen.PRIMARY, "framed in the hero pink")
 	assert_gt(sb.shadow_size, 0, "lit (it glows)")
 	assert_not_null(screen.find_child("NextRing", true, false), "the NEXT sector is ringed")
 	assert_not_null(screen.find_child("PlanEmpty", true, false), "no order waiting: NEXT RAID invents nothing")
@@ -195,7 +197,7 @@ func test_a8_repair_card_next_raid_and_polaroids() -> void:
 	var plan: Label = screen.find_child("PlanOrder", true, false) as Label
 	assert_not_null(plan, "the waiting order is on NEXT RAID")
 	if plan != null:
-		assert_eq(plan.text, screen._weapon_name(String((gs.c.up["order"] as Dictionary)["k"])).to_lower())
+		assert_eq(plan.text, screen._weapon_name(String((gs.c.up["order"] as Dictionary)["k"])).to_upper())
 	for o in gs.c.crew:
 		var pol: Control = screen.find_child("Crew_%d" % o.id, true, false) as Control
 		assert_not_null(pol, "%s has a polaroid" % o.cs)

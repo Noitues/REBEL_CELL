@@ -1,6 +1,6 @@
 extends GutTest
-## HQ B7 wire layer (HqCircuitWires; user rulings 2026-11-18 and A-194, PORT NOTES B7): every trace leaves the
-## circuit-pad socket under the /root wheel (no stand); the back traces reach the screen's left, right and bottom edges
+## HQ B7 wire layer (HqCircuitWires; user rulings 2026-11-18, A-194 and A-197, PORT NOTES B7): every trace leaves the
+## /root wheel's rim in its lower third (no stand, no socket); the back traces reach the screen's left, right and bottom edges
 ## at about 30 % brightness, bend PCB-style (no corner sharper than 45 deg) and draw the same board every time; the bright
 ## trunks end at the BUILD / WORKSHOP plugs, carry bits both ways (out from the core and back in) that stand still when
 ## the clock does, and a plug flashes as a bit enters it.
@@ -19,18 +19,19 @@ func _board() -> HqCircuitWires:
 	return w
 
 
-func test_back_traces_leave_the_socket_and_reach_every_edge() -> void:
+func _on_low_rim(p: Vector2) -> bool:
+	return absf(p.distance_to(CORE) - R) < 1.0 and p.y >= CORE.y + R * cos(HqCircuitWires.FOOT_SPREAD) - 1.0
+
+
+func test_back_traces_leave_the_rim_and_reach_every_edge() -> void:
 	var w := _board()
-	var sock: Rect2 = w.socket_rect()
-	assert_gt(sock.position.y, CORE.y + R - 1.0, "the socket sits under the drum")
-	assert_lt(sock.size.y, R * 0.2, "a pad, never a stand")
 	var all: Array = w.traces()
 	assert_eq(all.size(), HqCircuitWires.TRACES, "every back trace is drawn")
 	assert_lt(HqCircuitWires.DIM_A, 0.4, "the back traces sit dim")
 	var edges := {"left": false, "right": false, "bottom": false}
 	for t in all:
 		var pts: PackedVector2Array = t
-		assert_true(sock.grow(1.0).has_point(pts[0]), "a trace leaves the socket's foot")
+		assert_true(_on_low_rim(pts[0]), "a trace leaves the rim's lower third: %s" % str(pts[0]))
 		var end: Vector2 = pts[pts.size() - 1]
 		if end.x <= 0.5:
 			edges["left"] = true
@@ -65,7 +66,7 @@ func test_trunks_plug_in_and_bits_flow_both_ways() -> void:
 	assert_eq(tr.size(), 3, "a trunk to each plug")
 	for j in tr.size():
 		var pts: PackedVector2Array = tr[j]
-		assert_true(w.socket_rect().grow(1.0).has_point(pts[0]), "trunk %d leaves the socket" % j)
+		assert_true(_on_low_rim(pts[0]), "trunk %d leaves the rim's lower third" % j)
 		assert_eq(pts[pts.size() - 1], w.plugs[j][0], "trunk %d ends in its plug" % j)
 	var out0: Array = w.heads(0, 0)
 	var in0: Array = w.heads(0, 1)

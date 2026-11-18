@@ -1,30 +1,34 @@
 class_name HqCircuitWires
 extends Control
 ## HQ B7 wire layer (critic alts/hq_cyber alt_B7, PORT NOTES B7; user rulings 2026-11-18: no pillar, plinth or light
-## pool under /root; A-194: the MAINFRAME sign's circuit style, bits flowing both ways). Every wire is a sign trace: a
-## thin neon tube (a soft glow, a bright outline, a dark core) with right-angle and 45 deg bends, short stub branches
-## ending in hollow pads (a small pad where they branch), a hollow pad on every on-screen end, and tiny sparkle dots
-## along it. They leave /root through a circuit-pad socket under the drum (a chip footprint, never a stand).
+## pool under /root; A-194: the MAINFRAME sign's circuit style, bits flowing both ways; A-197: no socket under the wheel,
+## brighter and more saturated, the traces leave from all over the lower third of the rim, and a trunk runs to every
+## panel). Every wire is a sign trace: a thin neon tube (a soft glow, a bright outline, a dark core) with right-angle and
+## 45 deg bends, short stub branches ending in hollow pads (a small pad where they branch), a hollow pad on every on-screen
+## end, and tiny sparkle dots along it. Each one leaves the drum's rim (a pad on the rim) in the lower third.
 ##
-## Two tiers (B7 judge): the trunks, a few bright traces from the socket to the BUILD plates' and WORKSHOP's plug
-## sockets, carry the bits both ways (out from the core and back in, each stream its own speed and spacing, a white head
-## on a coloured glow with a tail behind it) and flash where a bit enters a plug; every other trace runs haphazardly down
-## and out to the screen's left, right and bottom edges at about DIM_A brightness, behind every panel.
+## Two tiers (B7 judge): the trunks, one bright trace from the rim to each panel's terminal (a plug on the panel's edge),
+## run along given lanes through the gaps between the panels, carry the bits both ways (out from the core and back in,
+## each stream its own speed and spacing, a white head on a coloured glow with a tail behind it) and flash where a bit
+## enters a plug; the back traces run haphazardly down and out to the screen's left, right and bottom edges behind every
+## panel (they read at about DIM_A under the panels' glass).
 ##
 ## Pure decor (`mouse_filter` IGNORE). The board is fixed: a hash of the trace's index, never an RNG stream (no game rule
 ## reads it, and the same screen draws the same board every time). The bits run on this control's own clock, which stands
 ## still under reduce effects / reduce motion (`moving`), so a still frame is the same every time.
 
-## The back traces: how many, every how many one is in the cell's pink (the rest cyan), their brightness (share), the
-## arc of the drum's foot they leave from (radians either side of straight down), the lowest a target on a side edge
-## sits (share of the height), the share of targets on the bottom edge.
+## The back traces: how many, every how many one is in the cell's pink (the rest cyan), their brightness under a panel's
+## glass (share), the lowest a target on a side edge sits (share of the height), the share of targets on the bottom edge.
 const TRACES := 14
 const PINK_EVERY := 4
 const DIM_A := 0.3
-## The back traces are drawn at BACK_A: in the gaps they read as live wiring, and under a panel's glass (HqTiltFrame
-## FILL_A) they fall to about DIM_A.
-const BACK_A := 0.8
-const FOOT_SPREAD := 0.24
+## A-197 (brighter, more saturated): the back traces are drawn at BACK_A (under a panel's glass, HqTiltFrame FILL_A, they
+## fall to about DIM_A); the trunks at full strength.
+const BACK_A := 1.0
+## The arc of the rim the traces leave from: radians either side of straight down (A-197: the lower third of the rim).
+const FOOT_SPREAD := 1.05
+## How far a trace runs out along the rim's normal before it bends (px).
+const RIM_STUB := 14.0
 const SIDE_TOP := 0.5
 const BOTTOM_SHARE := 0.35
 ## A leg's length range (px), the legs a trace takes at most before it runs home, the 45 deg cut at every bend (px).
@@ -37,11 +41,16 @@ const STUBS := 10
 const STUBS_PER := 2
 const STUB_LEN := 16.0
 const STUB_LEG_MIN := 40.0
-## The tube (the sign's double stroke): the outline's width, the dark core's width, the glow's width and alpha.
+## The tube (the sign's double stroke): the outline's width, the dark core's width, the inner glow's width and alpha,
+## the outer haze's width and alpha.
 const TUBE_PX := 4.4
 const CORE_PX := 2.0
-const GLOW_PX := 11.0
-const GLOW_A := 0.16
+const GLOW_PX := 10.0
+const GLOW_A := 0.28
+const HAZE_PX := 22.0
+const HAZE_A := 0.08
+## A-197: the trace colours are lifted toward white by this share at the outline (the neon's hot edge).
+const HOT_LIFT := 0.15
 ## Pads: a terminal's and a stub's ring radius, the branch point's dot, the ring's width (px). Sparkle dots: one every
 ## SPARKLE_EVERY px, their radius.
 const PAD_R := 5.0
@@ -50,10 +59,6 @@ const BRANCH_R := 2.2
 const PAD_LINE := 1.8
 const SPARKLE_EVERY := 70.0
 const SPARKLE_R := 1.4
-## The socket under the drum: its size (px), its pins' length, how far under the rim it sits (px).
-const SOCKET := Vector2(64, 14)
-const PIN_LEN := 5.0
-const SOCKET_DROP := 2.0
 ## A plug on a panel's edge: its size (px); the flash where a bit enters it (reach along the trace px, ring px, alpha).
 const PLUG := Vector2(14, 22)
 const FLASH_REACH := 48.0
@@ -67,12 +72,14 @@ const HEAD_R := 2.4
 const TAIL := 54.0
 const TAIL_STEPS := 6
 const HEAD_GLOW_R := 6.0
-const HEAD_GLOW_A := 0.35
+const HEAD_GLOW_A := 0.45
 
 ## The wheel's centre and radius in this control's coordinates (set by the stage's layout).
 var core: Vector2 = Vector2.ZERO
 var core_r: float = 0.0
-## The plugs the trunks run to (this control's coordinates; each [where, the panel edge's outward normal]).
+## The plugs the trunks run to (this control's coordinates), left to right round the rim. Each is [where, the panel
+## edge's outward normal] plus, optionally, the lane's height (the y of the trunk's long run, in a gap between panels)
+## and the x of its drop (a column in the gap under the wheel; NAN: it drops where it leaves the rim).
 var plugs: Array = []
 var cyan: Color = Palette.NET_CYAN
 var pink: Color = Palette.CELL_PINK
@@ -103,17 +110,17 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-## The socket under the drum (this control's coordinates).
-func socket_rect() -> Rect2:
-	return Rect2(Vector2(core.x - SOCKET.x * 0.5, core.y + core_r + SOCKET_DROP), SOCKET)
+## The point on the rim at `a` radians from straight down (positive: toward the right).
+func rim_point(a: float) -> Vector2:
+	return core + Vector2(sin(a), cos(a)) * core_r
 
 
-## The back traces (point lists from the socket's pins to an edge, with PCB bends). Read by the tests.
+## The back traces (point lists from the rim to an edge, with PCB bends). Read by the tests.
 func traces() -> Array:
 	return _board()["back"]
 
 
-## The trunks (point lists from the socket's pins to each plug). Read by the tests.
+## The trunks (point lists from the rim to each plug). Read by the tests.
 func trunks() -> Array:
 	return _board()["trunks"]
 
@@ -126,15 +133,13 @@ func _board() -> Dictionary:
 	_cache = {"back": [], "trunks": [], "stubs": []}
 	if core_r <= 0.0 or size.x <= 0.0:
 		return _cache
-	var sr: Rect2 = socket_rect()
 	for i in TRACES:
 		var u: float = (float(i) + 0.5) / float(TRACES) * 2.0 - 1.0
-		var pin := Vector2(core.x + u * sr.size.x * 0.5 * cos(FOOT_SPREAD), sr.end.y)
-		(_cache["back"] as Array).append(_bend(_route(i, u, pin)))
+		(_cache["back"] as Array).append(_bend(_route(i, u, u * FOOT_SPREAD)))
 	for j in plugs.size():
-		var t: float = (float(j) + 0.5) / float(plugs.size()) - 0.5
-		var pin := Vector2(core.x + t * sr.size.x * 0.4, sr.end.y)
-		(_cache["trunks"] as Array).append(_bend(_trunk(pin, plugs[j])))
+		# the trunks sit a little inside the back traces' arc, so the two tiers interleave along the rim
+		var u: float = (float(j) + 0.5) / float(plugs.size()) * 2.0 - 1.0
+		(_cache["trunks"] as Array).append(_bend(_trunk(u * FOOT_SPREAD * 0.92, plugs[j])))
 	var n: int = 0
 	for i in TRACES:
 		var pts: PackedVector2Array = _cache["back"][i]
@@ -170,7 +175,9 @@ func _draw() -> void:
 	for j in tr.size():
 		_trace(tr[j], cyan, 1.0, false)
 		_plug(j)
-	_socket()
+	# a pad where every trace leaves the rim
+	for pts in back + tr:
+		_pad((pts as PackedVector2Array)[0], BRANCH_R + 1.2, cyan, 1.0)
 	for j in tr.size():
 		_streams(j, tr[j])
 
@@ -179,8 +186,9 @@ func _col(i: int) -> Color:
 	return pink if i % PINK_EVERY == 0 else cyan
 
 
-## A trace at brightness `a`: the glow, the tube, the sparkle dots, a hollow pad on its end (`end_pad`).
+## A trace at brightness `a`: the haze and glow, the tube, the sparkle dots, a hollow pad on its end (`end_pad`).
 func _trace(pts: PackedVector2Array, col: Color, a: float, end_pad: bool) -> void:
+	draw_polyline(pts, Color(col, HAZE_A * a), HAZE_PX, true)
 	draw_polyline(pts, Color(col, GLOW_A * a), GLOW_PX, true)
 	_tube(pts, col, a)
 	var lens: PackedFloat32Array = _lens(pts)
@@ -194,26 +202,14 @@ func _trace(pts: PackedVector2Array, col: Color, a: float, end_pad: bool) -> voi
 
 ## The sign's tube: a bright outline round a dark core.
 func _tube(pts: PackedVector2Array, col: Color, a: float) -> void:
-	draw_polyline(pts, Color(col, a), TUBE_PX, true)
+	draw_polyline(pts, Color(col.lerp(Palette.PAPER, HOT_LIFT), a), TUBE_PX, true)
 	draw_polyline(pts, Color(Palette.NET_BG_INNER.darkened(0.4), maxf(a, 0.85)), CORE_PX, true)
 
 
 ## A hollow pad: the dark well, its bright ring.
 func _pad(at: Vector2, r: float, col: Color, a: float) -> void:
 	draw_circle(at, r, Color(Palette.INK, maxf(a, 0.8)))
-	draw_arc(at, r, 0.0, TAU, 18, Color(col, a), PAD_LINE, true)
-
-
-## The circuit-pad socket under the drum: a chip footprint (dark body, bright rim, a pin under every trace).
-func _socket() -> void:
-	var r: Rect2 = socket_rect()
-	for pts in traces() + trunks():
-		var p: Vector2 = (pts as PackedVector2Array)[0]
-		draw_line(Vector2(p.x, r.end.y - 1.0), Vector2(p.x, r.end.y + PIN_LEN), Color(cyan, 0.9), 2.0)
-	draw_rect(r, Palette.HQ_SLATE)
-	draw_rect(r, Color(cyan, 0.9), false, 1.5)
-	draw_line(r.position + Vector2(4.0, r.size.y * 0.5), Vector2(r.end.x - 4.0, r.position.y + r.size.y * 0.5), Color(cyan, 0.35), 1.0)
-	_pad(r.position + Vector2(6.0, r.size.y * 0.5), BRANCH_R + 0.6, cyan, 1.0)
+	draw_arc(at, r, 0.0, TAU, 18, Color(col.lerp(Palette.PAPER, HOT_LIFT), a), PAD_LINE, true)
 
 
 ## A plug on a panel's edge where trunk `j` ends: a dark plug with a cyan rim and a hollow pad, and the flash when a
@@ -245,7 +241,7 @@ func flash(j: int) -> float:
 	return best
 
 
-## The heads of trunk `j`'s stream `s` now, as distances from the socket (stream 0 flows out, stream 1 back in). Read by
+## The heads of trunk `j`'s stream `s` now, as distances from the rim (stream 0 flows out, stream 1 back in). Read by
 ## the tests.
 func heads(j: int, s: int) -> Array:
 	var lens: PackedFloat32Array = _lens(trunks()[j])
@@ -270,7 +266,7 @@ func _streams(j: int, pts: PackedVector2Array) -> void:
 			for k in TAIL_STEPS:
 				var t0: float = clampf(d + back * TAIL * float(k) / float(TAIL_STEPS), 0.0, total)
 				var t1: float = clampf(d + back * TAIL * float(k + 1) / float(TAIL_STEPS), 0.0, total)
-				var a: float = 0.55 * (1.0 - float(k) / float(TAIL_STEPS))
+				var a: float = 0.7 * (1.0 - float(k) / float(TAIL_STEPS))
 				draw_line(_at(pts, lens, t0), _at(pts, lens, t1), Color(col, a), CORE_PX, true)
 			var p: Vector2 = _at(pts, lens, d)
 			draw_circle(p, HEAD_GLOW_R, Color(col, HEAD_GLOW_A))
@@ -293,28 +289,22 @@ static func _at(pts: PackedVector2Array, lens: PackedFloat32Array, d: float) -> 
 	return pts[pts.size() - 1]
 
 
-## A trunk: down from its pin, a 45 deg run toward the plug, then straight in along the plug's normal.
-func _trunk(pin: Vector2, plug: Array) -> PackedVector2Array:
+## A trunk: out from the rim at `a`, a 45 deg run to its drop column (if it has one), down or up to its lane, along the
+## lane to the plug's lead, then straight into the plug along its normal.
+func _trunk(a: float, plug: Array) -> PackedVector2Array:
 	var at: Vector2 = plug[0]
 	var nrm: Vector2 = plug[1]
 	var lead: Vector2 = at + nrm * PLUG.y
-	var pts := PackedVector2Array([pin])
-	if absf(nrm.x) > 0.5:
-		# a side plug: down, then diagonal, then across into it
-		var dx: float = lead.x - pin.x
-		var dy: float = maxf(0.0, lead.y - pin.y - PIN_LEN)
-		var diag: float = minf(absf(dx), dy)
-		pts.append(Vector2(pin.x, lead.y - diag))
-		pts.append(Vector2(pin.x + signf(dx) * diag, lead.y))
-	else:
-		# a plug on a head: down, diagonal across, down into it
-		var dx2: float = lead.x - pin.x
-		var room: float = maxf(0.0, lead.y - pin.y - PIN_LEN * 2.0)
-		var diag2: float = minf(absf(dx2), room)
-		var y0: float = pin.y + (room - diag2) * 0.5
-		pts.append(Vector2(pin.x, y0))
-		pts.append(Vector2(pin.x + signf(dx2) * diag2, y0 + diag2))
-		pts.append(Vector2(lead.x, y0 + diag2))
+	var lane: float = float(plug[2]) if plug.size() > 2 else lead.y
+	var via: float = float(plug[3]) if plug.size() > 3 else NAN
+	var s: Vector2 = rim_point(a)
+	var p: Vector2 = s + Vector2(sin(a), cos(a)) * RIM_STUB
+	var pts := PackedVector2Array([s, p])
+	if not is_nan(via):
+		p = Vector2(via, p.y + absf(via - p.x))
+		pts.append(p)
+	pts.append(Vector2(p.x, lane))
+	pts.append(Vector2(lead.x, lane))
 	pts.append(lead)
 	pts.append(at)
 	var out := PackedVector2Array([pts[0]])
@@ -324,11 +314,12 @@ func _trunk(pin: Vector2, plug: Array) -> PackedVector2Array:
 	return out
 
 
-## One back trace's corners: it drops from its pin, then walks toward its edge target in legs (vertical, 45 deg,
-## horizontal), and runs home.
-func _route(i: int, u: float, pin: Vector2) -> PackedVector2Array:
-	var p: Vector2 = pin
-	var pts := PackedVector2Array([p])
+## One back trace's corners: it leaves the rim at `a`, drops, then walks toward its edge target in legs (vertical, 45
+## deg, horizontal), and runs home.
+func _route(i: int, u: float, a: float) -> PackedVector2Array:
+	var s: Vector2 = rim_point(a)
+	var p: Vector2 = s + Vector2(sin(a), cos(a)) * RIM_STUB
+	var pts := PackedVector2Array([s, p])
 	p = Vector2(p.x, p.y + LEG_MIN * (0.5 + _h(i, 1)))
 	pts.append(p)
 	var goal: Vector2 = _target(i, u)
@@ -341,8 +332,8 @@ func _route(i: int, u: float, pin: Vector2) -> PackedVector2Array:
 			0:
 				p += Vector2(0.0, signf(d.y) * minf(absf(d.y), step))
 			1:
-				var s: float = minf(minf(absf(d.x), absf(d.y)), step)
-				p += Vector2(signf(d.x) * s, signf(d.y) * s)
+				var st: float = minf(minf(absf(d.x), absf(d.y)), step)
+				p += Vector2(signf(d.x) * st, signf(d.y) * st)
 			_:
 				p += Vector2(signf(d.x) * minf(absf(d.x), step), 0.0)
 		if pts[pts.size() - 1] != p:
@@ -374,9 +365,9 @@ static func _bend(pts: PackedVector2Array) -> PackedVector2Array:
 	return out
 
 
-## Where back trace `i` ends: the left or the right edge low on the screen (the side its pin leans to), or the bottom
-## edge; the outermost trace on each side always takes its side edge and the middle one the bottom (an exit on every
-## edge).
+## Where back trace `i` ends: the left or the right edge low on the screen (the side its rim point leans to), or the
+## bottom edge; the outermost trace on each side always takes its side edge and the middle one the bottom (an exit on
+## every edge).
 func _target(i: int, u: float) -> Vector2:
 	var bottom: bool = _h(i, 2) < BOTTOM_SHARE
 	if i == 0 or i == TRACES - 1:
