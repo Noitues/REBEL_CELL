@@ -7,9 +7,9 @@ extends RefCounted
 ## over the view's own seams (RaidLookSkin.stop_cell / leg lots / compact route, BRaidView.target_lot).
 
 ## Lots looked back along a leg for its incoming direction.
-const IN_BACK_LOTS := 4
+const IN_BACK_LOTS := 14
 ## Rings of lots searched round a stop's lot for its building.
-const NODE_SEARCH := 3
+const NODE_SEARCH := 6
 
 
 ## The ink of a route role (RaidStopMarks.TARGET / THEN / END).
@@ -94,14 +94,15 @@ static func node_cell(m: BCityMap, id: String, at: Rect2i) -> Rect2i:
 	var own: Dictionary = m.place_at(0, m.our_row) if id == RaidRoute.HQ else m.site_place(id)
 	if not own.is_empty() and (own["cell"] as Rect2i).has_area() and (own["cell"] as Rect2i).grow(1).intersects(at):
 		return own["cell"]
+	var mid := Rect2i(at.position + at.size / 2, Vector2i.ONE)
 	for r in range(1, NODE_SEARCH + 1):
 		var best: int = -1
 		var top: float = -1.0
-		var g: Rect2i = at.grow(r)
+		var g: Rect2i = mid.grow(r)
 		for j in range(g.position.y, g.end.y):
 			for i in range(g.position.x, g.end.x):
 				var k: int = m.cell_index_at(Vector2i(i, j))
-				if k < 0 or not m.drawn_building(k):
+				if k < 0 or (k < m.tops.size() and m.tops[k] <= 0.0):
 					continue
 				var t: float = m.tops[k] if k < m.tops.size() else 0.0
 				if t > top or (t == top and k < best):

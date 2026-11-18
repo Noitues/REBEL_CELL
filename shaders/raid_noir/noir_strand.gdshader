@@ -39,6 +39,8 @@ uniform float leg_core_w = 0.2;
 uniform float leg_core_emit = 16.0;
 uniform vec2 leg_halo_w = vec2(1.56, 3.0);
 uniform float leg_halo_emit = 0.45;
+uniform float leg_core_white = 0.2;
+uniform float leg_sat = 2.2;
 uniform float flow_speed = 0.0;
 uniform int seg_n = 0;
 uniform vec4 segs[64];
@@ -78,14 +80,15 @@ void fragment() {
 	vec3 e = vec3(0.0);
 	float t = rc_time(TIME) * flow_speed;
 	if (leg_mode) {
-		vec3 ink = COLOR.rgb;
+		vec3 pastel = COLOR.rgb;
+		vec3 ink = max(mix(vec3(dot(pastel, vec3(0.299, 0.587, 0.114))), pastel, leg_sat), vec3(0.0));
 		float k = COLOR.a;
 		for (int s = 0; s < 3; s++) {
 			float ph = float(s) * 2.0943951;
 			float c = leg_amp * sin(6.2831853 * (along - t) / leg_len + ph);
 			e += ink * leg_emit * line_aa(abs(across - c), leg_w * 0.5, fw);
 		}
-		vec3 hot = mix(ink, vec3(1.0), 0.6);
+		vec3 hot = mix(pastel, vec3(1.0), leg_core_white);
 		e += hot * leg_core_emit * line_aa(abs(across), leg_core_w * 0.5, fw);
 		e += ink * leg_halo_emit * soft(abs(across), leg_halo_w.x * 0.5);
 		e += ink * leg_halo_emit * 0.6 * soft(abs(across), leg_halo_w.y * 0.5);

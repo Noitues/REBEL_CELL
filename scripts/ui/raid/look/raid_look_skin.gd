@@ -218,6 +218,10 @@ func _dress_stops() -> void:
 		view.move_child(stop_layer, view.board.get_index() + 1)  # over the city and the board, under the panels
 	# A-196: the noir side version's ribbons lie on the city's picture, under the board and every mark
 	stop_layer.noir = look.noir()
+	stop_layer.stage = view.noir_stage_on()
+	# A-196 integration: on the stage only the noir planning layer draws (tags, holo cells); the stop marks are laid
+	# (the moments read their anchors) but not shown
+	stop_layer.visible = not stop_layer.stage
 	noir_layer = null
 	# A-196 integration: the noir stage draws the legs and rings in 3D; the 2D ribbon layer is for the live city only
 	if look.noir() and not view.noir_stage_on():

@@ -129,12 +129,12 @@ func _draw() -> void:
 		if not pts.is_empty() and entry_badges_on:
 			draw_circle(pts[0], px * 0.32, BRaidLook.ROUTE)
 			_text(font, pts[0], char(65 + p.id), fs, Palette.INK)
-	# Sites and the HQ / core.
-	for st in g.sites:
+	# Sites and the HQ / core (not on the noir stage: its node buildings and tags carry them).
+	for st in (g.sites if not noir else []):
 		var sc: Vector2 = centers[int(st["cell"])]
 		draw_rect(Rect2(sc - Vector2(px, px) * 0.45, Vector2(px, px) * 0.9), Palette.NOTE_PAPER, false, 2.0)
 		_text(font, sc + Vector2(0, -px * 0.6), String(st["id"]), fs, Palette.NOTE_PAPER)
-	if g.hq >= 0 and g.hq < centers.size():
+	if g.hq >= 0 and g.hq < centers.size() and not noir:
 		var hc: Vector2 = centers[g.hq]
 		draw_circle(hc, px * 0.42, Color(Palette.CELL_PINK, 0.85))
 		# RS1b pass 10 (judge raid_ig13: "label the pink blob"): it is the site's core, where the corp's units go
@@ -506,6 +506,13 @@ func _draw_pieces(font: Font, px: float, fs: int) -> void:
 		if at < 0:
 			continue
 		var c: Vector2 = centers[at]
+		# A-196 integration: on the noir stage a placed piece is its glyph in its filled holo cell
+		if noir:
+			if String(pc["id"]) != held:
+				var gid: String = BHqLook.glyph_id(look, gs.RK, String(pc["key"]), String(pc["kind"]) == BRaidPlaceModel.DEVICE)
+				if gid != "" and RaidGlyphs.has(look, gid):
+					RaidGlyphs.draw(self, look, gid, c, px * noir_look.cell_glyph_k, noir_look.cell_taken_ink)
+			continue
 		match String(pc["kind"]):
 			BRaidPlaceModel.WEAPON:
 				if post_at.has(int(pc["owner"])):

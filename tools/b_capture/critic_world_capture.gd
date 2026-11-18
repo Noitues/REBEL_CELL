@@ -55,6 +55,8 @@ var game: BGame = null
 var _n := 0
 var _shots: Array = []
 var _saves: Dictionary = {}
+## `--quick=1` (A-196 iteration): rs1b stops after the plan shot.
+var _quick: bool = false
 
 
 func _ready() -> void:
@@ -68,6 +70,8 @@ func _ready() -> void:
 		elif a.begins_with("--noir="):
 			# A-196: the raid noir side version on (1) or off (0) over the look's own switch
 			RaidLook.noir_override = int(a.trim_prefix("--noir="))
+		elif a.begins_with("--quick="):
+			_quick = a.trim_prefix("--quick=") == "1"
 	DirAccess.make_dir_recursive_absolute(_out)
 	Settings.resolution = _size
 	Settings.apply_display()
@@ -645,6 +649,8 @@ func _rs1b() -> void:
 		await _rs1b_show()
 		print("CRITICCAP rs1b dropped %s on %d: at=%d" % [String(drop[0]), int(drop[1]), int(_raid_view().model.piece(String(drop[0])).get("at", -1))])
 	await _shot("b_target_plan")
+	if _quick:
+		return
 	# the rounds play on (the rules' own moves): each later stop is shot at its plan, before its first round
 	var hq_shot: bool = false
 	var next_shot: bool = false

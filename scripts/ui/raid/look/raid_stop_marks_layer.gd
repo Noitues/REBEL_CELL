@@ -87,6 +87,10 @@ var noir: bool = false
 var end_paths: Array[PackedVector2Array] = []
 ## A-196: where the off-map ends' glyphs were last parked (layer px), for RaidNoirLayer's ring stacks.
 var end_glyphs: Array[Vector2] = []
+## A-196 integration: the stops lie on the noir stage (BRaidView.noir_stage_on; the skin sets it), whose lit node
+## buildings, sigils and legs mark them in 3D: no pencil rings, halos, glows or later-stop previews here; the chips,
+## lane chips, entry badges and edge glyphs stay.
+var stage: bool = false
 
 
 func _init() -> void:
@@ -127,7 +131,7 @@ func _draw() -> void:
 		var he: Dictionary = hero_ellipse()
 		if not he.is_empty():
 			place_lanes(he)
-	for s in stops:
+	for s in (stops if not stage else []):
 		if bool(s["on"]) and String(s["state"]) == RaidStopMarks.TAKEN:
 			draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(corp_ink, look.stop_glow_alpha))
 		elif bool(s["on"]) and bool(s["hq"]) and String(s["state"]) == RaidStopMarks.CUR:
@@ -136,7 +140,7 @@ func _draw() -> void:
 				_hq_rim(s, s["c"], float(s["r_px"]), hq_ink)
 			else:
 				draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(hq_ink, look.stop_glow_alpha))
-	for pv in previews:
+	for pv in (previews if not stage else []):
 		_preview(pv)
 	# A-196 (noir): RaidNoirLayer draws the route as ribbons; this layer keeps the stops, chips and glyphs
 	var dashes_on: bool = not (noir and look.noir_hide_dashes)
@@ -157,10 +161,11 @@ func _draw() -> void:
 		end_glyphs.append(e["to"])
 		if dashes_on:
 			_leg(ep, RaidStopMarks.STYLE_APPROACH, look.edge_corp_path_alpha if compact_plan() and String(e["kind"]) == "corp" else 1.0)
-	_ring_halos()
-	for s in stops:
-		if bool(s["on"]):
-			_ring(s)
+	if not stage:
+		_ring_halos()
+		for s in stops:
+			if bool(s["on"]):
+				_ring(s)
 	var at: Array[Vector2] = label_centres()
 	if compact_rings:
 		_leaders(at)
@@ -568,7 +573,7 @@ func pencil_rings() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for s in stops:
 		var ink: int = ring_ink(s)
-		if not pencil_rings_on or ink < 0 or not bool(s["on"]):
+		if not pencil_rings_on or stage or ink < 0 or not bool(s["on"]):
 			continue
 		var c: Vector2 = s["c"]
 		var half := Vector2(float(s["r_px"]), float(s["r_px"]))

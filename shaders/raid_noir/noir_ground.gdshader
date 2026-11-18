@@ -12,6 +12,13 @@ uniform float puddle_share = 0.45;
 uniform float puddle_rough = 0.0;
 uniform float wet_rough = 0.09;
 uniform float spec = 0.8;
+uniform bool mirror_on = false;
+uniform sampler2D mirror_tex : source_color, filter_linear, repeat_disable;
+uniform float refl_puddle = 0.9;
+uniform float refl_wet = 0.35;
+uniform float refl_streak_px = 34.0;
+uniform int refl_taps = 9;
+uniform float refl_wobble_px = 3.0;
 
 varying vec3 wpos;
 
@@ -39,4 +46,20 @@ void fragment() {
 	ROUGHNESS = mix(wet_rough * mix(0.7, 1.4, grit), puddle_rough, puddle);
 	METALLIC = 0.0;
 	SPECULAR = spec;
+	if (mirror_on) {
+		// the planar mirror: the camera mirrored in the ground sees the world flipped left to right; streaked down
+		// the screen like light on a wet street, wobbled by the puddles' noise
+		float px = 1.0 / 1080.0;
+		vec2 wob = (vec2(vnoise(p * 5.0), vnoise(p * 5.0 + 9.7)) - 0.5) * refl_wobble_px * px * mix(1.0, 0.3, puddle);
+		vec2 uv = vec2(1.0 - SCREEN_UV.x, SCREEN_UV.y) + wob;
+		vec3 acc = vec3(0.0);
+		float ws = 0.0;
+		for (int i = 0; i < refl_taps; i++) {
+			float t = float(i) / float(max(refl_taps - 1, 1));
+			float w = 1.0 - t * 0.7;
+			acc += texture(mirror_tex, uv - vec2(0.0, t * refl_streak_px * px * mix(1.0, 0.4, puddle))).rgb * w;
+			ws += w;
+		}
+		EMISSION = acc / max(ws, 0.001) * mix(refl_wet, refl_puddle, puddle);
+	}
 }

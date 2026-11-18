@@ -18,6 +18,11 @@ const STREAK_SHADER := preload("res://shaders/raid_noir/noir_streak.gdshader")
 const SEGS_MAX := 64
 ## The ground plane's size (BU) round the focus.
 const GROUND_BU := 4000.0
+## The render layer the mirror camera leaves out (the wet ground itself and the streak pass).
+const GROUND_LAYER := 2
+## The render layer of the light on the ground (strands, legs, sigils): left out of the mirror too (it lies on the
+## mirror plane, so its reflection would only double it).
+const LIGHT_LAYER := 3
 
 var look: RaidNoirStageLook = RaidNoirStageLook.shared()
 var camera: Camera3D = null
@@ -25,6 +30,13 @@ var env: Environment = null
 var _root: Node3D = null
 var _key: String = ""
 var _street_mat: ShaderMaterial = null
+## The node buildings' roof centres (world) with their id and ink, for the view's tags: [{id, ink, top}].
+var node_tops: Array[Dictionary] = []
+## The planar mirror (the N6 plan): the same world seen from the camera mirrored in the ground, at a share of the
+## picture's size; the wet ground samples it (streaked, through its puddle mask).
+var mirror: SubViewport = null
+var mirror_cam: Camera3D = null
+var _ground_mat: ShaderMaterial = null
 
 
 func _init() -> void:
@@ -46,6 +58,21 @@ func _init() -> void:
 	_root.name = "NoirCity"
 	add_child(_root)
 	_apply_env()
+	if look.mirror_on:
+		mirror = SubViewport.new()
+		mirror.name = "NoirMirror"
+		mirror.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		mirror_cam = Camera3D.new()
+		mirror_cam.keep_aspect = Camera3D.KEEP_WIDTH
+		mirror_cam.cull_mask = 0xFFFFF & ~(1 << (GROUND_LAYER - 1)) & ~(1 << (LIGHT_LAYER - 1))
+		mirror_cam.current = true
+		mirror.add_child(mirror_cam)
+		add_child(mirror)
+
+
+func _ready() -> void:
+	if mirror != null:
+		mirror.world_3d = find_world_3d()
 
 
 ## True once a spec is built.
@@ -72,9 +99,23 @@ func build(spec: Dictionary, key: String) -> void:
 	for lg: Dictionary in spec["legs"]:
 		_root.add_child(_leg(lg))
 	_root.add_child(_sigils(spec["junctions"]))
+	var moon := DirectionalLight3D.new()
+	moon.name = "Moon"
+	moon.light_color = Palette.NOIR_RIM_COOL
+	moon.light_energy = lk.moon_energy
+	moon.rotation_degrees = lk.moon_rot_deg
+	_root.add_child(moon)
+	var nn: int = 0
+	for tw0: Dictionary in spec["towers"]:
+		nn += 1 if bool(tw0["node"]) else 0
+	print("NOIRSTAGE build towers=%d nodes=%d chains=%d junctions=%d legs=%d segs=%d" % [(spec["towers"] as Array).size(), nn,
+		(spec["chains"] as Array).size(), (spec["junctions"] as Array).size(), (spec["legs"] as Array).size(), (spec["segs"] as Array).size()])
+	node_tops = []
 	for tw: Dictionary in spec["towers"]:
 		if bool(tw["node"]):
 			_node_lights(tw)
+			var rc: Vector2 = (tw["rect"] as Rect2).get_center()
+			node_tops.append({"id": String(tw["id"]), "ink": tw["ink"], "top": Vector3(rc.x, float(tw["h"]), rc.y)})
 	for lg2: Dictionary in spec["legs"]:
 		_leg_lights(lg2)
 	if lk.streak_on:
@@ -90,6 +131,21 @@ func set_camera(cam: CityIsoCamera, px: Vector2i) -> void:
 	camera.near = look.bu(look.near_m)
 	camera.far = look.bu(look.far_m)
 	camera.global_transform = cam.transform()
+	if mirror != null:
+		var ms := Vector2i((Vector2(size) * look.mirror_scale).round())
+		if mirror.size != ms:
+			mirror.size = ms
+		mirror_cam.fov = camera.fov
+		mirror_cam.near = camera.near
+		mirror_cam.far = camera.far
+		var t: Transform3D = camera.global_transform
+		var f: Vector3 = -t.basis.z
+		var u: Vector3 = t.basis.y
+		var fm := Vector3(f.x, -f.y, f.z)
+		var um := Vector3(u.x, -u.y, u.z)
+		mirror_cam.global_transform = Transform3D(Basis.looking_at(fm, um), Vector3(t.origin.x, -t.origin.y, t.origin.z))
+		if _ground_mat != null:
+			_ground_mat.set_shader_parameter(&"mirror_tex", mirror.get_texture())
 
 
 func _apply_env() -> void:
@@ -97,8 +153,8 @@ func _apply_env() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Palette.NOIR_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Palette.NOIR_STRAND_HALO.darkened(0.8)
-	env.ambient_light_energy = 0.35
+	env.ambient_light_color = Palette.NOIR_STRAND_HALO
+	env.ambient_light_energy = lk.ambient_energy
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = lk.exposure
 	env.glow_enabled = true
@@ -139,7 +195,17 @@ func _ground(spec: Dictionary) -> MeshInstance3D:
 	m.set_shader_parameter(&"puddle_rough", lk.puddle_rough)
 	m.set_shader_parameter(&"wet_rough", lk.wet_rough)
 	m.set_shader_parameter(&"spec", lk.ground_specular)
+	m.set_shader_parameter(&"mirror_on", mirror != null)
+	m.set_shader_parameter(&"refl_puddle", lk.refl_puddle)
+	m.set_shader_parameter(&"refl_wet", lk.refl_wet)
+	m.set_shader_parameter(&"refl_streak_px", lk.refl_streak_px)
+	m.set_shader_parameter(&"refl_taps", lk.refl_taps)
+	m.set_shader_parameter(&"refl_wobble_px", lk.refl_wobble_px)
+	if mirror != null:
+		m.set_shader_parameter(&"mirror_tex", mirror.get_texture())
 	mi.material_override = m
+	mi.layers = 1 << (GROUND_LAYER - 1)
+	_ground_mat = m
 	return mi
 
 
@@ -183,6 +249,11 @@ func _towers(towers: Array) -> MeshInstance3D:
 	m.set_shader_parameter(&"crown_h", lk.bu(lk.node_crown_m))
 	m.set_shader_parameter(&"crown_emit", lk.node_crown_emit)
 	m.set_shader_parameter(&"strip_emit", lk.node_strip_emit)
+	m.set_shader_parameter(&"ink_sat", lk.node_ink_sat)
+	m.set_shader_parameter(&"bounce_col", Palette.NOIR_STRAND_HALO)
+	m.set_shader_parameter(&"bounce_k", lk.bounce_k)
+	m.set_shader_parameter(&"bounce_h", lk.bu(lk.bounce_h_m))
+	m.set_shader_parameter(&"roof_k", lk.roof_k)
 	mi.material_override = m
 	return mi
 
@@ -264,6 +335,7 @@ func _streets(spec: Dictionary) -> MeshInstance3D:
 	mi.name = "StreetStrands"
 	mi.mesh = st.commit()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.layers = 1 << (LIGHT_LAYER - 1)
 	var m := ShaderMaterial.new()
 	m.shader = STRAND_SHADER
 	var sk: float = lk.street_k
@@ -323,6 +395,7 @@ func _leg(lg: Dictionary) -> MeshInstance3D:
 	mi.name = "Leg_%s" % String(lg["kind"])
 	mi.mesh = st.commit()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.layers = 1 << (LIGHT_LAYER - 1)
 	var m := ShaderMaterial.new()
 	m.shader = STRAND_SHADER
 	m.set_shader_parameter(&"leg_mode", true)
@@ -334,6 +407,8 @@ func _leg(lg: Dictionary) -> MeshInstance3D:
 	m.set_shader_parameter(&"leg_core_emit", lk.leg_core_emit)
 	m.set_shader_parameter(&"leg_halo_w", Vector2(lk.bu(lk.leg_halo_w_m.x), lk.bu(lk.leg_halo_w_m.y)))
 	m.set_shader_parameter(&"leg_halo_emit", lk.leg_halo_emit)
+	m.set_shader_parameter(&"leg_core_white", lk.leg_core_white)
+	m.set_shader_parameter(&"leg_sat", lk.leg_sat)
 	m.set_shader_parameter(&"flow_speed", lk.bu(lk.leg_flow_mps))
 	m.set_shader_parameter(&"min_px", lk.min_px)
 	mi.material_override = m
@@ -361,8 +436,10 @@ func _sigils(juncs: Array) -> MeshInstance3D:
 	mi.name = "Sigils"
 	mi.mesh = st.commit()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.layers = 1 << (LIGHT_LAYER - 1)
 	var m := ShaderMaterial.new()
 	m.shader = SIGIL_SHADER
+	m.set_shader_parameter(&"ink_sat", lk.leg_sat)
 	mi.material_override = m
 	return mi
 
@@ -425,6 +502,7 @@ func _streak() -> MeshInstance3D:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var m := ShaderMaterial.new()
 	m.shader = STREAK_SHADER
+	mi.layers = 1 << (GROUND_LAYER - 1)
 	m.set_shader_parameter(&"near_px", lk.streak_near_px)
 	m.set_shader_parameter(&"far_px", lk.streak_far_px)
 	m.set_shader_parameter(&"k", lk.streak_k)

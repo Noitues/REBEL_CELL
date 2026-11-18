@@ -85,7 +85,8 @@ func _draw() -> void:
 	if board == null or board.centers.is_empty():
 		return
 	var a: float = look.beacon_held_alpha if board.held != "" else 1.0
-	for b in beacons():
+	# A-196 integration: no post beacons on the noir stage (its planning layer only)
+	for b in (beacons() if not board.noir else []):
 		_beacon(b, a)
 	if board.frame.is_empty():
 		return

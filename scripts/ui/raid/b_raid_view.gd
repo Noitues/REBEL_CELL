@@ -157,6 +157,7 @@ var moments: BRaidMoments = null
 ## map, and its picture under the board (null when the switch is off or nothing renders).
 var noir_stage: RaidNoirStage = null
 var _noir_tex: TextureRect = null
+var _noir_tags: RaidNoirTags = null
 
 
 ## The raid look (made on first use).
@@ -238,6 +239,8 @@ func _ready() -> void:
 			_noir_tex.texture = noir_stage.get_texture()
 			add_child(_noir_tex)
 			move_child(_noir_tex, 1)
+			_noir_tags = RaidNoirTags.new()
+			_noir_tex.add_child(_noir_tags)
 			_tex.visible = false
 	resized.connect(_place)
 
@@ -864,6 +867,10 @@ func _place_noir(r: Rect2) -> void:
 	var at: Vector2 = target_lot()
 	var lk: RaidNoirStageLook = RaidNoirStageLook.shared()
 	var rt: Dictionary = RaidNoirSeat.route(self)
+	for lgp: Dictionary in rt["legs"]:
+		var lp0: PackedVector2Array = lgp["lots"]
+		print("NOIRSTAGE leg %s to=%d k=%.2f n=%d first=%s last=%s" % [lgp["kind"], int(lgp["to"]), float(lgp["k"]), lp0.size(), str(lp0.slice(0, 3)), str(lp0.slice(maxi(0, lp0.size() - 3)))])
+	print("NOIRSTAGE nodes ", (rt["nodes"] as Array).map(func(n: Dictionary) -> String: return "%s@%s" % [n["id"], str(n["cell"])]), " stops ", (rt["stops"] as Array).map(func(s: Dictionary) -> String: return "%s:%s" % [s["id"], str(look_skin().stop_cell(String(s["id"]), false))]))
 	var cam: CityIsoCamera = RaidNoirSeat.camera(cfg, lk, at, rt["in_dir"], r.size)
 	_seated = cam
 	route_px = PackedVector2Array()
@@ -881,9 +888,48 @@ func _place_noir(r: Rect2) -> void:
 	var b: Dictionary = gs.raid.route_banner() if gs.raid != null else {}
 	var key: String = "%s|%s|%s|%s|%s|%s" % [str(b.get("stops")), str(b.get("stop")), str(b.get("fell")), step(), str(at), str(gs.c.rctx.get("seed"))]
 	if gs.city != null and not noir_stage.has_key(key):
-		noir_stage.build(RaidNoirSpec.make(gs.city, cfg, lk, at, rt["legs"], rt["nodes"]), key)
+		var keep := PackedVector2Array()
+		for cl in g.cells:
+			var cw: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, cl.x, cl.y, at))
+			keep.append(Vector2(cw.x, cw.z))
+		var flat: Array[Rect2] = []
+		var slots: Dictionary = {}
+		for pc in model.pieces():
+			for sc in model.slots(String(pc["id"])):
+				slots[int(sc)] = true
+		for sc2 in slots:
+			var cl2: RaidGrid.Cell = g.cells[int(sc2)]
+			var a0: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, cl2.x - 0.5, cl2.y - 0.5, at))
+			var a1: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, cl2.x + 0.5, cl2.y + 0.5, at))
+			flat.append(Rect2(Vector2(minf(a0.x, a1.x), minf(a0.z, a1.z)), Vector2(absf(a1.x - a0.x), absf(a1.z - a0.z))).grow(-0.01))
+		noir_stage.build(RaidNoirSpec.make(gs.city, cfg, lk, at, rt["legs"], rt["nodes"], cam.eye(), keep, flat), key)
+	_noir_tags.position = Vector2.ZERO
+	_noir_tags.size = r.size
+	_noir_tags.tags = _noir_tag_list(cam, rt)
+	_noir_tags.queue_redraw()
 	board.queue_redraw()
 	look_skin().mark_dirty()
+
+
+## A-196: the node tags for the stage's node buildings under `cam`: "<id> . <role> . STASH n/cap" in the role's
+## ink, with the crew stashed (stationed) there; HQ reads "HQ . END".
+func _noir_tag_list(cam: CityIsoCamera, rt: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var roles: Dictionary = {}
+	for s: Dictionary in rt["stops"]:
+		roles[String(s["id"])] = String(s["role"])
+	var cap: int = gs.K.lv("stationCap")
+	for nt: Dictionary in noir_stage.node_tops:
+		var id: String = String(nt["id"])
+		var role: String = String(roles.get(id, ""))
+		var word: String = {RaidStopMarks.TARGET: tr("TARGET"), RaidStopMarks.THEN: tr("THEN"), RaidStopMarks.END: tr("END")}.get(role, "")
+		var crew := PackedStringArray()
+		var text: String = "%s · %s" % [tr("HQ"), word] if id == RaidRoute.HQ else "%s · %s · %s %d/%d" % [id, word, tr("STASH"), gs.occupants(id).size(), cap]
+		if id != RaidRoute.HQ:
+			for o in gs.occupants(id):
+				crew.append(o.cs)
+		out.append({"at": cam.project(nt["top"]), "text": text, "ink": nt["ink"], "crew": crew})
+	return out
 
 
 # ---------------------------------------------------------------- input (Signal Up)

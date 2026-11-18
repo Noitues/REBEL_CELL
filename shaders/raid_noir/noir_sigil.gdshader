@@ -9,6 +9,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;
 uniform float ring_w = 0.035;
 uniform float ticks = 24.0;
 uniform float turn = 0.15;
+uniform float ink_sat = 2.2;
 
 float ring(float r, float at, float w, float fw) {
 	return smoothstep(w + fw, max(w - fw, 0.0), abs(r - at));
@@ -24,5 +25,6 @@ void fragment() {
 	e += tk * 0.6;
 	float arc = fract((a / 6.2831853) + rc_time(TIME) * turn);
 	e += ring(r, 0.95, ring_w * 1.4, fw) * step(arc, 0.18) * 1.2;
-	ALBEDO = COLOR.rgb * COLOR.a * e;
+	vec3 ink = max(mix(vec3(dot(COLOR.rgb, vec3(0.299, 0.587, 0.114))), COLOR.rgb, ink_sat), vec3(0.0));
+	ALBEDO = ink * COLOR.a * e;
 }
