@@ -14272,7 +14272,7 @@ E4 (room scale and framing) with the user's A-186 rulings folded in. All numbers
   `ROUTE_WALKED` (Palette.CELL_ACID) for the walked line; next PLAN_NETRUN (orange), hovered HOME (pink), ahead NOTE (white,
   dashed). The 3D walkways are off in E (`zr_e_walkways`).
 - **Outlines (A-186 6)**: the next / hovered frames are the opening's projected quad, not a screen square.
-- **Vault**: a cyan ring and chip (`NetrunStreetInk.TARGET_E` = Palette.NET_CYAN) and a cyan beam; no red.
+- **Vault**: a cyan ring and chip (`NetrunStreetInk.TARGET_E` = Palette.NIGHT_LIGHT_COOL) and a cyan beam; no red.
 - **Atmosphere (A-186 7)**: this slice only softens the rooms' spill and pools (`zr_e_spill_k` 0.6). Rain particles with a
   UI-masked screen layer, the light height fog with scatter, the car light streaks and the wet-road SSR (A-185) are the next
   atmosphere slice. Facade rules (windows, AC units, signage) are the world lane's (A-186).

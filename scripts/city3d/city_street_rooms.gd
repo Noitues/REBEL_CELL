@@ -1149,28 +1149,34 @@ func _fill_cell(flat: Array, lit: Array, p0: Vector2, p1: Vector2, y0: float, y1
 	match kind:
 		"strata":
 			var sc: Array[Color] = _cfg.zr_e_fill_strata
-			for k in 3:
-				band.call(flat, float(k) / 3.0, float(k + 1) / 3.0, sc[(k + salt) % sc.size()])
+			var sn: int = maxi(_cfg.zr_e_fill_strata_n, 1)
+			for k in sn:
+				band.call(flat, float(k) / float(sn), float(k + 1) / float(sn), sc[(k + salt) % sc.size()])
 		"pipes":
 			band.call(flat, 0.0, 1.0, Color(_cfg.zr_e_fill_corridor, 1.0))
-			for f: float in [0.28, 0.58]:
-				band.call(flat, f, f + 0.16, _cfg.zr_e_fill_pipe)
-				band.call(flat, f + 0.13, f + 0.16, _cfg.zr_e_fill_pipe_hi)
+			var ph: Vector2 = _cfg.zr_e_fill_pipe_h
+			for f: float in _cfg.zr_e_fill_pipe_at:
+				band.call(flat, f, f + ph.x, _cfg.zr_e_fill_pipe)
+				band.call(flat, f + ph.x - ph.y, f + ph.x, _cfg.zr_e_fill_pipe_hi)
 		"cables":
 			band.call(flat, 0.0, 1.0, Color(_cfg.zr_e_fill_corridor, 1.0))
 			var cc: Array[Color] = _cfg.zr_e_fill_cable_cols
-			for k in 4:
-				var f: float = 0.62 + 0.06 * float(k)
-				band.call(flat, f, f + 0.025, cc[(k + salt) % cc.size()])
+			var ca: Vector3 = _cfg.zr_e_fill_cable_at
+			for k in maxi(_cfg.zr_e_fill_cable_n, 0):
+				var f: float = ca.x + ca.y * float(k)
+				band.call(flat, f, f + ca.z, cc[(k + salt) % cc.size()])
 		"corridor":
 			band.call(flat, 0.0, 1.0, _cfg.zr_e_fill_corridor)
-			band.call(lit, 0.88, 0.93, _cfg.zr_e_fill_corridor_lamp)
-			mid.call(flat, 0.4, 0.6, 0.0, 0.7, Color(_cfg.zr_e_fill_tunnel, 1.0))
+			band.call(lit, _cfg.zr_e_fill_corridor_lamp_y.x, _cfg.zr_e_fill_corridor_lamp_y.y, _cfg.zr_e_fill_corridor_lamp)
+			var dr: Vector3 = _cfg.zr_e_fill_door
+			mid.call(flat, dr.x, dr.y, 0.0, dr.z, Color(_cfg.zr_e_fill_tunnel, 1.0))
 		"tunnel":
 			band.call(flat, 0.0, 1.0, Color(_cfg.zr_e_fill_strata[salt % _cfg.zr_e_fill_strata.size()], 1.0))
-			mid.call(flat, 0.08, 0.92, 0.0, 0.82, _cfg.zr_e_fill_tunnel)
-			for u: float in [0.25, 0.75]:
-				mid.call(lit, u - 0.03, u + 0.03, 0.7, 0.76, _cfg.zr_e_fill_tunnel_lamp)
+			var bo: Vector3 = _cfg.zr_e_fill_tunnel_bore
+			mid.call(flat, bo.x, bo.y, 0.0, bo.z, _cfg.zr_e_fill_tunnel)
+			var lb: Vector3 = _cfg.zr_e_fill_tunnel_lamp_box
+			for u: float in _cfg.zr_e_fill_tunnel_lamp_at:
+				mid.call(lit, u - lb.x, u + lb.x, lb.y, lb.z, _cfg.zr_e_fill_tunnel_lamp)
 
 
 ## Art lane A (netrun E, alt_E3: cut-off rooms are shut): the pulled-down roll shutter over room `box`'s opening (its street

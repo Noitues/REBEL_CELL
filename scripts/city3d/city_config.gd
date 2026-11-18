@@ -2782,3 +2782,18 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_close_layers: Vector2i = Vector2i(-1, 1)
 ## A-186 (7, the part in this slice): softer lights: the rooms' spill and glow pools scaled by zr_e_spill_k.
 @export var zr_e_spill_k: float = 0.6
+## The fill cells' shapes (CityStreetRooms._fill_cell), as shares of the cell (u across, f up): strata in zr_e_fill_strata_n
+## bands; pipes at zr_e_fill_pipe_at, each zr_e_fill_pipe_h.x tall with a .y highlight on top; zr_e_fill_cable_n cables from
+## zr_e_fill_cable_at.x up by .y, each .z tall; the corridor's lamp strip zr_e_fill_corridor_lamp_y and its door
+## zr_e_fill_door (u0, u1, top); the tunnel's bore zr_e_fill_tunnel_bore (u0, u1, top) and lamps at zr_e_fill_tunnel_lamp_at,
+## zr_e_fill_tunnel_lamp_box (half width, f0, f1).
+@export var zr_e_fill_strata_n: int = 3
+@export var zr_e_fill_pipe_at: PackedFloat32Array = PackedFloat32Array([0.28, 0.58])
+@export var zr_e_fill_pipe_h: Vector2 = Vector2(0.16, 0.03)
+@export var zr_e_fill_cable_n: int = 4
+@export var zr_e_fill_cable_at: Vector3 = Vector3(0.62, 0.06, 0.025)
+@export var zr_e_fill_corridor_lamp_y: Vector2 = Vector2(0.88, 0.93)
+@export var zr_e_fill_door: Vector3 = Vector3(0.4, 0.6, 0.7)
+@export var zr_e_fill_tunnel_bore: Vector3 = Vector3(0.08, 0.92, 0.82)
+@export var zr_e_fill_tunnel_lamp_at: PackedFloat32Array = PackedFloat32Array([0.25, 0.75])
+@export var zr_e_fill_tunnel_lamp_box: Vector3 = Vector3(0.03, 0.7, 0.76)

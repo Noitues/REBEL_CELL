@@ -322,7 +322,7 @@ func test_overview_keeps_a_section_room_in_frame() -> void:
 
 
 func test_vault_chip_is_cyan_not_red() -> void:
-	assert_eq(NetrunStreetInk.TARGET_E, Palette.NET_CYAN, "the vault's E mark is the net cyan")
+	assert_eq(NetrunStreetInk.TARGET_E, Palette.NIGHT_LIGHT_COOL, "the vault's E mark is the cool night cyan (not the v2 chrome NET_CYAN)")
 	assert_ne(NetrunStreetInk.TARGET_E, Palette.PENCIL_THREAT, "no red")
 	var s: StreetState = _street(5)
 	_walk(s, 1)
