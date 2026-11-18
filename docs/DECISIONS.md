@@ -14376,3 +14376,5 @@ ig3 review: the framing read as a city with tiny boxes. What changed:
   as threat.
 - The E4 option-set fit (`e_fit`) stays behind `zr_e_room_fit` false.
 - Wording (b_street_info.gd:82 PAYLOADS, :26-33 L numbers) is left to build's RN1.
+
+- 2026-11-18 EN1 (end screen B7): the survey print has no title block (BEndSurvey.show_title_block, default off, art switch); its pencil is the cell pink (Ink.HOME, the deface pink), not red. The HQ 20/20 after a raid that took 1 damage was not a misread: a held raid repairs (hqRepair) and shop/workshop repairs follow the last raid, so the row (hqAfter) and the figure (hq_hp) differ. The footnote now reads "HQ took N damage, repaired to X/Y, the cell held on" when a repair followed.
