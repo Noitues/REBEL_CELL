@@ -2,10 +2,12 @@
 // takes what is already on screen there and dims and desaturates it (about 30 %). Every number is a uniform here.
 shader_type canvas_item;
 
+#include "res://shaders/lib/rc_common.gdshaderinc"
+
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 // The share of the colour taken out (0 = none) and the light taken off (0 = none).
 uniform float desat = 0.3;
-uniform float dim = 0.22;
+uniform float dim = 0.2;
 
 void fragment() {
 	vec3 c = textureLod(screen_tex, SCREEN_UV, 0.0).rgb;

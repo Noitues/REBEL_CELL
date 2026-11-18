@@ -39,8 +39,8 @@ const STAGE_RECTS := {
 	"CORE": Rect2(0.25, 0.0, 0.34, 0.48),
 	"TITLE": Rect2(0.25, 0.0, 0.2, 0.06),
 	"REPAIR": Rect2(0.6, 0.05, 0.145, 0.42),
-	"BUILD": Rect2(0.245, 0.485, 0.155, 0.24),
-	"BUILD_R": Rect2(0.455, 0.485, 0.29, 0.24),
+	"BUILD": Rect2(0.245, 0.485, 0.14, 0.24),
+	"BUILD_R": Rect2(0.455, 0.485, 0.2, 0.24),
 	"WORKSHOP": Rect2(0.245, 0.735, 0.51, 0.265),
 }
 ## The terminals and how each tilts (the far edge faces the core; the console pitches back), and the core's light on
@@ -142,7 +142,10 @@ const PLATE_CORNER := 4
 const PLATE_TILT := -2.0
 const TAPE_TILT := -1.5
 ## NEXT RAID's key column (px).
-const PLAN_KEY_W := 52
+const PLAN_KEY_W := 60
+## The Heat bar on the STARTS row: its least width and its height (px).
+const PLAN_BAR_W := 40.0
+const PLAN_BAR_H := 8.0
 const PANEL_PAD := 10
 ## Stickers (device, weapon, door): the die-cut edge, the corner, the tile sizes.
 const DIE_PX := 3
@@ -163,6 +166,9 @@ const ORDER_ROWS := 1
 const PAGE_ARROW := Vector2(26, 22)
 ## A sticker's name never cuts and never wraps (round 5): it steps down in size onto one line, not under this share.
 const NAME_MIN_SCALE := 0.62
+## B7 judge: WEAPON ORDER's names start at BODY and never step under this share of it (19 px of the 1080 frame).
+const ORDER_NAME_STEP := UiTheme.BODY
+const ORDER_NAME_MIN_SCALE := 0.85
 const STICKER_ICON := 30.0
 ## The fewest device stickers a WORKSHOP row holds (the flow takes more when the frame is wider).
 const DEVICE_COLS_MIN := 7
@@ -192,10 +198,13 @@ const BAY_MAX_DRAWN := 6
 ## Pills: height, corner; the service row's height and ring icon.
 const PILL_H := 26.0
 const PILL_CORNER := 13
-const SVC_ROW_H := 48.0
+const SVC_ROW_H := 58.0
+## B7 judge: CITY SERVICES' titles at 27 px and reasons at 22 px of the 1080 frame (LABEL and BODY here).
+const SVC_TITLE_STEP := UiTheme.LABEL
+const SVC_LINE_STEP := UiTheme.BODY
 ## The crew's weapon-slot row (one line: the slot, whose, the price).
 const SLOT_ROW_H := 36.0
-const SVC_RING := 34.0
+const SVC_RING := 40.0
 const STAR_PX := 11.0
 const STAR_INNER := 0.45
 const STAR_GAP := 3.0
@@ -961,7 +970,7 @@ func _tile_name(t: String, w: float, col: Color) -> Label:
 ## B5: a weapon's name in the narrow terminal: at most two lines, broken between words, each word fitted to the width
 ## (never trimmed, never under NAME_MIN_SCALE). Named "Title2".
 func _tile_name2(t: String, w: float, col: Color) -> Label:
-	var l := BHqLook.text(t, Palette.display(), UiTheme.font_px(UiTheme.CAPTION), col, true)
+	var l := BHqLook.text(t, Palette.display(), UiTheme.font_px(ORDER_NAME_STEP), col, true)
 	l.name = "Title2"
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -969,8 +978,9 @@ func _tile_name2(t: String, w: float, col: Color) -> Label:
 	l.custom_minimum_size.x = w
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var font: Font = Palette.display()
-	var px: int = UiTheme.font_px(UiTheme.CAPTION)
-	var low: int = maxi(1, int(px * NAME_MIN_SCALE))
+	var px: int = UiTheme.font_px(ORDER_NAME_STEP)
+	# B7 judge: a weapon name never under 19 px of the 1080 frame (a long word stands a little past its tile)
+	var low: int = maxi(1, roundi(UiTheme.font_px(ORDER_NAME_STEP) * ORDER_NAME_MIN_SCALE))
 	var widest: float = 0.0
 	for word in t.split(" ", false):
 		widest = maxf(widest, font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x / float(px))
@@ -1477,49 +1487,94 @@ func _build_next_raid(col: VBoxContainer) -> void:
 	var box := VBoxContainer.new()
 	box.name = "NextRaid"
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override("separation", 1)
+	# B5 / B7: the rows stand well apart (64 px of the 1080 frame) in big type
+	box.add_theme_constant_override("separation", UiTheme.SP_M)
 	pv.add_child(box)
-	_plan_row(box, tr("TARGET"), tr("/root . our HQ"))
+	var tg := _plan_row(box, tr("TARGET"), tr("/root"))
+	tg.add_child(_plan_note(tr("our HQ")))
 	var at: int = -1
 	for lever in gs.cr.heat_mark_levers:
 		var t: int = gs.K.lv(lever)
 		if not c.fired.has(t) and (at < 0 or t < at):
 			at = t
-	var when: String = tr("no Heat mark left")
+	# B7: the Heat mark it starts at (big), the way there as a bar, the Heat now (real state, no forecast)
+	var hr := _plan_row(box, tr("STARTS"), "")
+	hr.name = "PlanHeat"
 	if not c.raid_q.is_empty():
-		when = BHqWhy.tr_fmt(TextDb.mark("queued . Heat %d now"), [c.heat])
+		hr.add_child(_plan_value(tr("QUEUED"), SELECTED))
 	elif at >= 0:
-		when = BHqWhy.tr_fmt(TextDb.mark("at Heat %d . %d now"), [at, c.heat])
-	_plan_row(box, tr("STARTS"), when).name = "PlanHeat"
-	var od: Variant = c.up.get("order")
-	if od is Dictionary and not (od as Dictionary).is_empty():
-		var h := _plan_row(box, tr("ORDER"), "")
-		h.add_child(_stat_icon(StatIcon.CHECK, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI))
-		var w := BHqLook.text(_weapon_name(String(od["k"])).to_lower(), Palette.body_medium(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI)
-		w.name = "PlanOrder"
-		h.add_child(w)
-		h.add_child(_stars(int(od["st"]), int(od["st"]), STAR_PX * 0.8))
+		hr.add_child(_plan_value(BHqWhy.tr_fmt(TextDb.mark("HEAT %d"), [at]), SELECTED))
+		hr.add_child(_heat_bar(float(c.heat) / float(maxi(1, at))))
 	else:
-		var h := _plan_row(box, tr("ORDER"), "")
-		var none := BHqLook.text(tr("nothing ordered yet"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
+		hr.add_child(_plan_value(tr("no mark left"), Palette.TEXT_HI))
+	var now := _plan_note(BHqWhy.tr_fmt(TextDb.mark("now %d"), [c.heat]))
+	now.name = "Value"
+	hr.add_child(now)
+	var od: Variant = c.up.get("order")
+	var h := _plan_row(box, tr("ORDER"), "")
+	if od is Dictionary and not (od as Dictionary).is_empty():
+		var v := VBoxContainer.new()
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_theme_constant_override("separation", 0)
+		h.add_child(v)
+		var top := HBoxContainer.new()
+		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		top.add_theme_constant_override("separation", UiTheme.SP_XS)
+		v.add_child(top)
+		var w := _plan_value(_weapon_name(String(od["k"])).to_lower(), Palette.TEXT_HI)
+		w.name = "PlanOrder"
+		top.add_child(w)
+		var stars := _stars(int(od["st"]), int(od["st"]))
+		stars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		top.add_child(stars)
+		v.add_child(_plan_note(tr("paid . arrives next raid")))
+	else:
+		var none := _plan_note(tr("nothing ordered yet"))
 		none.name = "PlanEmpty"
 		h.add_child(none)
 
 
-## One NEXT RAID line: the key in small display type, its value in body type (empty: the caller fills the row).
+## One NEXT RAID line: the key in small display type, its value in big display type (empty: the caller fills the row).
 func _plan_row(box: VBoxContainer, key: String, value: String) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_theme_constant_override("separation", UiTheme.SP_XS)
+	h.add_theme_constant_override("separation", UiTheme.SP_S)
 	box.add_child(h)
-	var k := BHqLook.text(key, Palette.display(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
+	var k := BHqLook.text(key, Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
 	k.custom_minimum_size.x = PLAN_KEY_W
+	k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(k)
 	if value != "":
-		var v := BHqLook.text(value, Palette.body_medium(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI)
-		v.name = "Value"
-		h.add_child(v)
+		h.add_child(_plan_value(value, Palette.TEXT_HI))
 	return h
+
+
+func _plan_value(t: String, col: Color) -> Label:
+	var v := BHqLook.text(t, Palette.display(), UiTheme.font_px(UiTheme.TITLE), col)
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return v
+
+
+func _plan_note(t: String) -> Label:
+	var n := BHqLook.text(t, Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
+	n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return n
+
+
+## The Heat on its way to the mark (`share` 0..1): a thin track with the filled part in the picked orange.
+func _heat_bar(share: float) -> Control:
+	var c := Control.new()
+	c.name = "HeatBar"
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.custom_minimum_size = Vector2(PLAN_BAR_W, PLAN_BAR_H)
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.draw.connect(func() -> void:
+		var r := Rect2(Vector2.ZERO, c.size)
+		c.draw_rect(r, Color(Palette.INK, WELL_A))
+		c.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(share, 0.0, 1.0), r.size.y)), SELECTED)
+		c.draw_rect(r, Color(Palette.TEXT_MID, ROW_EDGE_ALPHA), false, 1.0))
+	return c
 
 
 ## The weapon order (delivered at the next raid): weapon stickers by class, the star stepper, the picked weapon, ORDER.
@@ -1552,11 +1607,7 @@ func _build_order(col: VBoxContainer) -> void:
 	chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chips.add_theme_constant_override("h_separation", UiTheme.SP_XS)
 	chips.add_theme_constant_override("v_separation", UiTheme.SP_S)
-	# round 6: the frame's spare height splits above and below the two rows (never a gap between them)
-	var lead := Control.new()
-	lead.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	lead.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pv.add_child(lead)
+	# B7: the page sits right under the pager; the frame's spare height goes between the dots and the detail
 	pv.add_child(chips)
 	for i in range(order_page * per, mini(keys.size(), (order_page + 1) * per)):
 		chips.add_child(_weapon_chip(String(keys[i])))
@@ -1578,10 +1629,17 @@ func _build_order(col: VBoxContainer) -> void:
 	bsb.content_margin_right = UiTheme.SP_XS
 	bar.add_theme_stylebox_override("panel", bsb)
 	pv.add_child(bar)
+	# B7: the bar holds two lines: STAR - n + with the per-star prices, then "arrives next raid" and ORDER N cr
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", UiTheme.SP_XS)
+	bar.add_child(lines)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", UiTheme.SP_XS)
 	row.alignment = BoxContainer.ALIGNMENT_BEGIN
-	bar.add_child(row)
+	lines.add_child(row)
+	var row2 := HBoxContainer.new()
+	row2.add_theme_constant_override("separation", UiTheme.SP_XS)
+	lines.add_child(row2)
 	var mv: String = order_move()
 	var ow: Dictionary = gs.ws_why("order", mv.trim_prefix("ws:order:"))
 	var waiting_rule: bool = ow.get("rule", "") == "order_waiting"
@@ -1593,14 +1651,13 @@ func _build_order(col: VBoxContainer) -> void:
 		plate.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		pv.add_child(plate)
 		pv.move_child(plate, bar.get_index())
-	# B5: the narrow bar marks the stepper with a lit star (the value is the star), its word the tooltip
-	var sl := _stars(1, 1)
+	# B7: STAR, the stepper, the star's price; the next star's price beside it (real prices: ws_order_cost)
+	var sl := BHqLook.text(tr("STAR"), Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI)
 	sl.name = "StarMark"
-	sl.tooltip_text = tr("STAR")
 	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(sl)
 	var stepper := ValueStepper.new(order_star, "OrderStar")
-	# B5: the narrow terminal's stepper takes body-size chips (the number stays big)
+	# B5: the narrow terminal's stepper takes small chips (the number stays big)
 	for chip in [stepper.down, stepper.up]:
 		(chip as MenuChip).label_step = UiTheme.CAPTION
 	stepper.refit()
@@ -1609,21 +1666,35 @@ func _build_order(col: VBoxContainer) -> void:
 	order_star.value_changed.connect(func(v: float) -> void:
 		order_st = int(v)
 		refresh())
+	var costs := VBoxContainer.new()
+	costs.name = "StarCosts"
+	costs.add_theme_constant_override("separation", 0)
+	costs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(costs)
+	costs.add_child(BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("%d cr"), [gs.ws_order_cost(order_st)]), Palette.body(),
+		UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI))
+	if order_st < int(order_star.max_value):
+		costs.add_child(BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("star %d . %d cr"), [order_st + 1, gs.ws_order_cost(order_st + 1)]),
+			Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID))
+	var arrives := BHqLook.text(tr("arrives next raid"), Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
+	arrives.name = "Arrives"
+	arrives.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row2.add_child(arrives)
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(sp)
+	row2.add_child(sp)
 	var ob := _bare("", tr("ORDER"), Vector2(0, 0))
 	ob.name = "OrderTile"
 	ob.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ob.pressed.connect(func() -> void: intent.emit(mv))
 	buttons["ws:order"] = ob
-	row.add_child(ob)
+	row2.add_child(ob)
 	var oh := HBoxContainer.new()
 	oh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	oh.add_theme_constant_override("separation", UiTheme.SP_XS)
 	ob.add_child(oh)
-	var pill := _pill(gs.ws_order_cost(order_st), ow, false, tr("ORDERED  .  arrives next raid") if waiting_rule else "")
+	var pill := _pill(gs.ws_order_cost(order_st), ow, false, tr("ORDERED") if waiting_rule else "")
 	if waiting_rule:
 		# hq_ig5 (a tiny WAITING undersold the order): the state at body size, ticked
 		pill.name = "OrderedChip"
@@ -1634,6 +1705,8 @@ func _build_order(col: VBoxContainer) -> void:
 	var pl: Label = pill.find_child("Price", true, false)
 	if pl != null and ow.is_empty():
 		pl.text = BHqWhy.tr_fmt(TextDb.mark("ORDER %d cr"), [gs.ws_order_cost(order_st)])
+		# B7: ORDER N cr at 27 px of the 1080 frame (LABEL here)
+		pl.add_theme_font_size_override(&"font_size", UiTheme.font_px(UiTheme.LABEL))
 	oh.add_child(pill)
 	ob.custom_minimum_size = oh.get_combined_minimum_size()
 	oh.resized.connect(func() -> void: ob.custom_minimum_size = oh.get_combined_minimum_size())
@@ -1825,7 +1898,7 @@ func _build_services(col: VBoxContainer) -> void:
 	var K: TakeoverContent = gs.K
 	var pv := _frame(col, "SERVICES", tr("City services"), BHqLook.MANILA, "", SLATE_EDGE, "b")
 	# B3 / B5: REPAIR HQ +N (the city's bulk patch, bought help) heads the services; REPAIR on the card does one thing
-	_service(pv, BHqWhy.tr_fmt(TextDb.mark("REPAIR HQ +%d"), [K.lv("shopHq")]), tr("several sectors at once"), StatIcon.HOME,
+	_service(pv, BHqWhy.tr_fmt(TextDb.mark("REPAIR HQ +%d"), [K.lv("shopHq")]), BHqWhy.tr_fmt(TextDb.mark("%d sectors at once"), [K.lv("shopHq")]), StatIcon.HOME,
 		K.lv("shopHqCost"), "shop:hq", gs.shop_why("hq", ""))
 	_service(pv, tr("DEFLECT HEAT"), BHqWhy.tr_fmt(TextDb.mark("Heat -%d"), [K.lv("shopHeatDown")]), StatIcon.COOLING, K.lv("shopHeat"),
 		"shop:heat", gs.shop_why("heat", ""))
@@ -1836,7 +1909,7 @@ func _build_services(col: VBoxContainer) -> void:
 
 ## One service row: the ringed icon, the name and its line, the price pill (or READY).
 func _service(pv: VBoxContainer, word: String, line: String, kind: StringName, cost: int, move: String, why: Dictionary, done_word: String = "",
-		row_h: float = SVC_ROW_H) -> Button:
+		row_h: float = SVC_ROW_H, title_step: int = SVC_TITLE_STEP, line_step: int = SVC_LINE_STEP) -> Button:
 	var b := _bare(move, word, Vector2(0, row_h))
 	b.name = "Service_" + move.trim_prefix("shop:")
 	b.add_theme_stylebox_override("normal", _slab(false))
@@ -1870,11 +1943,11 @@ func _service(pv: VBoxContainer, word: String, line: String, kind: StringName, c
 	tv.alignment = BoxContainer.ALIGNMENT_CENTER
 	tv.add_theme_constant_override("separation", 0)
 	h.add_child(tv)
-	var t := BHqLook.text(word, Palette.display(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI)
+	var t := BHqLook.text(word, Palette.display(), UiTheme.font_px(title_step), Palette.TEXT_HI)
 	t.name = "Title"
 	t.clip_text = true
 	tv.add_child(t)
-	var ln := BHqLook.text(line, Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
+	var ln := BHqLook.text(line, Palette.body(), UiTheme.font_px(line_step), Palette.TEXT_MID)
 	ln.name = "Line"
 	ln.clip_text = true
 	tv.add_child(ln)
@@ -2094,7 +2167,7 @@ func _loadout(o: BOperativeState) -> HFlowContainer:
 func _slot_row(pv: VBoxContainer, o: BOperativeState) -> void:
 	var slots: int = int((gs.c.up["slots"] as Dictionary).get(o.id, 0))
 	var b := _service(pv, tr("WEAPON SLOT +1"), BHqWhy.tr_fmt(TextDb.mark("for %s . %d bought"), [o.cs.to_upper(), slots]), StatIcon.SLOTS,
-		gs.ws_slot_cost(), "ws:slot:%d" % o.id, gs.ws_why("slot", str(o.id)), "", SLOT_ROW_H)
+		gs.ws_slot_cost(), "ws:slot:%d" % o.id, gs.ws_why("slot", str(o.id)), "", SLOT_ROW_H, UiTheme.BODY, UiTheme.CAPTION)
 	b.name = "SlotBuy"
 	b.set_meta("words", BHqWhy.tr_fmt(TextDb.mark("WEAPON SLOT +1  (bought %d)"), [slots]))
 

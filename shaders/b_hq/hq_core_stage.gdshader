@@ -21,14 +21,14 @@ uniform float horizon = 0.36;
 uniform float depth_k = 0.18;
 uniform float cell = 0.6;
 uniform float line_px = 1.1;
-uniform float grid_a = 0.42;
-uniform float depth_fade = 0.55;
+uniform float grid_a = 0.7;
+uniform float depth_fade = 0.3;
 uniform float drift = 0.05;
 uniform float ceil_share = 0.35;
 // The fog band at the horizon (its reach in uv and alpha), the light behind the core (radius in uv, alpha, the cell's
 // share in its rim), the vignette's strength and its start (share of the half-diagonal).
 uniform float fog_reach = 0.12;
-uniform float fog_a = 0.5;
+uniform float fog_a = 0.8;
 uniform float core_r = 0.32;
 uniform float core_a = 0.28;
 uniform float cell_share = 0.35;

@@ -18,9 +18,12 @@ extends Control
 ## The back traces: how many, every how many one is in the cell's pink (the rest cyan), their brightness (share), the
 ## arc of the drum's foot they leave from (radians either side of straight down), the lowest a target on a side edge
 ## sits (share of the height), the share of targets on the bottom edge.
-const TRACES := 12
+const TRACES := 14
 const PINK_EVERY := 4
 const DIM_A := 0.3
+## The back traces are drawn at BACK_A: in the gaps they read as live wiring, and under a panel's glass (HqTiltFrame
+## FILL_A) they fall to about DIM_A.
+const BACK_A := 0.8
 const FOOT_SPREAD := 0.24
 const SIDE_TOP := 0.5
 const BOTTOM_SHARE := 0.35
@@ -35,10 +38,10 @@ const STUBS_PER := 2
 const STUB_LEN := 16.0
 const STUB_LEG_MIN := 40.0
 ## The tube (the sign's double stroke): the outline's width, the dark core's width, the glow's width and alpha.
-const TUBE_PX := 6.6
-const CORE_PX := 3.0
-const GLOW_PX := 14.0
-const GLOW_A := 0.12
+const TUBE_PX := 4.4
+const CORE_PX := 2.0
+const GLOW_PX := 11.0
+const GLOW_A := 0.16
 ## Pads: a terminal's and a stub's ring radius, the branch point's dot, the ring's width (px). Sparkle dots: one every
 ## SPARKLE_EVERY px, their radius.
 const PAD_R := 5.0
@@ -157,12 +160,12 @@ func _draw() -> void:
 		return
 	var back: Array = b["back"]
 	for i in back.size():
-		_trace(back[i], _col(i), DIM_A, true)
+		_trace(back[i], _col(i), BACK_A, true)
 	for st in b["stubs"]:
 		var col: Color = _col(int(st[0]))
-		_tube(PackedVector2Array([st[1], st[2]]), col, DIM_A)
-		_pad(st[2], STUB_PAD_R, col, DIM_A)
-		draw_circle(st[1], BRANCH_R, Color(col, DIM_A))
+		_tube(PackedVector2Array([st[1], st[2]]), col, BACK_A)
+		_pad(st[2], STUB_PAD_R, col, BACK_A)
+		draw_circle(st[1], BRANCH_R, Color(col, BACK_A))
 	var tr: Array = b["trunks"]
 	for j in tr.size():
 		_trace(tr[j], cyan, 1.0, false)
