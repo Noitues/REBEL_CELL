@@ -2233,3 +2233,16 @@ For when the in-game netrun reaches E7:
 The user wants a side version of the raid view modelled on a reference image: a night aerial with the city darkened,
 the paths glowing, and that light reflecting a little off the dark city, while the node buildings (where crew can be
 stashed) stay undarkened. It is built behind a switch on art/raid-noir, so the current look stays the default.
+
+### A-197 · 2026-11-18 · User: HQ in game vs alt B7 · LOG
+Alt B7 is great; the in-game build of it is a step backward. Fixes:
+1. Drop the port or socket at the bottom of the wheel.
+2. Brighten and saturate the circuitry.
+3. The circuitry leaves the wheel at more points around its lower third, not only from a small section at the bottom,
+   and still funnels through the gaps between the panels.
+4. Circuit lines connect into every panel, as they already do for the two center panels.
+5. Use B7's larger icons on the crew portraits.
+6. Use B7's larger stickers on the crew panel.
+7. The same on the weapon panel.
+8. City Services panels are colored as in B7, not gray.
+9. The two center panels get colored title banners as in B7.
