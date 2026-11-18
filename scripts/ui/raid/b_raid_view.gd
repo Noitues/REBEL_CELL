@@ -1492,8 +1492,8 @@ func _holo_verdict() -> void:
 	var node: String = ""
 	if si >= 0 and si < st.size():
 		node = String((st[si] as Dictionary).get("id", "")) if st[si] is Dictionary else str(st[si])
-	var out: String = String((res as Dictionary).get("outcome", ""))
-	var held_: bool = out in ["won", "held", "win"]
+	# the stop's fate, not the round's outcome: a won round whose target was contested still FELL (site_lost_now)
+	var held_: bool = not gs.raid.site_lost_now()
 	feed.verdict = "%s %s" % [node, tr("HELD") if held_ else tr("LOST")]
 	feed.verdict_held = held_
 	feed.verdict_t = 0.0
