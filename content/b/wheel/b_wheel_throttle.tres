@@ -34,7 +34,7 @@ how_to_beat = [{
 "weak": "Cycling does no damage by itself; THROTTLE limits draws."
 }]
 wst = PackedStringArray()
-rule = "THROTTLE: while any corp CACHE stands, your cards draw at most 1 cards a turn in total. Take the CACHEs (2 integrity) first."
+rule = "THROTTLE: while any corp CACHE stands, your payloads draw at most 1 payloads a turn in total. Take the CACHEs (2 integrity) first."
 cnt = {
 "k": "throttle"
 }

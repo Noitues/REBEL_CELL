@@ -12,7 +12,7 @@ cost_n = 1
 cost_status = "TRACED"
 cost_card = ""
 cost_text = "you start every fight TRACED (the first segment the corp takes costs double health)"
-effect_text = "hand size 4; the first 3 cards a turn that cost 1 or more happen twice (the second time free)."
+effect_text = "hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free)."
 ops = {
 "power": [{
 "n": {
@@ -30,7 +30,7 @@ ops = {
 "skip_kinds": ["POWER"]
 }]
 }
-text_base = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 cards a turn that cost 1 or more happen twice (the second time free). COST: you start every fight TRACED (the first segment the corp takes costs double health)."
-text_up1 = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 cards a turn that cost 1 or more happen twice (the second time free). Costs 0. COST: you start every fight TRACED (the first segment the corp takes costs double health)."
+text_base = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free). COST: you start every fight TRACED (the first segment the corp takes costs double health)."
+text_up1 = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free). Costs 0. COST: you start every fight TRACED (the first segment the corp takes costs double health)."
 id = &"b_unique_u_twice"
 proto_id = "U_TWICE"

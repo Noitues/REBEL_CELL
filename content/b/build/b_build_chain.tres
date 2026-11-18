@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_b")
 class_id = "GUNNER"
-plan = "Take a segment, then everything gets stronger: every takeover this turn feeds the next card."
-weak = "Slow starts; FIREBREAK caps a long chain of cards."
+plan = "Take a segment, then everything gets stronger: every takeover this turn feeds the next payload."
+weak = "Slow starts; FIREBREAK caps a long chain of payloads."
 counter = "firebreak"
 capstone = "RAMPAGE"
 answers = PackedStringArray("SALVO", "LOCKON", "CROSSFIRE")

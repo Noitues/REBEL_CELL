@@ -628,7 +628,7 @@ func _build_confirm(k: StringName) -> void:
 		word = tr("TAKE IT")
 		ink = BRewardLook.LIME
 	elif k == K_LOST:
-		word = tr("GRID VIEW")
+		word = tr("CITY")
 	var font_step: int = UiTheme.HEADING
 	var flip: String = _flip_word(k)
 	if flip != "":  # SC5i: a page follows: the primary says it turns the page
@@ -761,7 +761,7 @@ func _build_pocket(k: StringName) -> void:
 	var hpx: int = UiTheme.font_px(UiTheme.HEADING)
 	if k == K_TERMINAL or adds == 0:
 		line.name = "DeckCount"
-		line.add_child(BNotebookLook.word(tr("%d CARDS") % n, hpx, ink))
+		line.add_child(BNotebookLook.word(tr("%d PAYLOADS") % n, hpx, ink))
 	else:
 		var eq := HBoxContainer.new()
 		eq.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -777,7 +777,7 @@ func _build_pocket(k: StringName) -> void:
 	p.add_child(line)
 	var chip_text: String = ""
 	if k == K_TERMINAL and sel_term == "upgrade2" and o != null:
-		chip_text = tr("%d CARDS UPGRADED") % o.ups.size()
+		chip_text = tr("%d PAYLOADS UPGRADED") % o.ups.size()
 	elif not names.is_empty():
 		chip_text = "  ".join(names)
 	if chip_text != "":
@@ -827,7 +827,7 @@ func _build_checklist(k: StringName, y0: float) -> float:
 	if k == K_TERMINAL:
 		var imp_name: String = implant_name(o.imp) if o.imp != "" else tr("none")
 		rows.append([tr("implant: %s") % imp_name, "", sel_term == "implant"])
-		rows.append([tr("upgrade %d cards") % o.ups.size(), tr("<- selected") if sel_term == "upgrade2" else "", sel_term == "upgrade2"])
+		rows.append([tr("upgrade %d payloads") % o.ups.size(), tr("<- selected") if sel_term == "upgrade2" else "", sel_term == "upgrade2"])
 		if s.hp < s.max_hp:
 			rows.append([tr("restore: +%d run health") % gs.K.lv("termHeal"), "", sel_term == "heal"])
 		rows.append([tr("no fight: no Heat, no over-cap"), "", true])
@@ -837,11 +837,11 @@ func _build_checklist(k: StringName, y0: float) -> float:
 			sfx = tr("or skip / reroll %d cr") % PriceRules.reroll_price(o.rerolls, gs.K)
 		elif not o.card_taken:
 			sfx = tr("or skip")
-		rows.append([tr("peel 1 program"), sfx, _card_inked(o)])
+		rows.append([tr("peel 1 payload"), sfx, _card_inked(o)])
 		if not o.imps.is_empty() and not o.imp_taken:
 			rows.append([tr("take 1 implant"), tr("next page"), _imp_inked(o)])
 		if not o.uq.is_empty() and not bool(o.uq["done"]):
-			rows.append([tr("take 1 unique card"), tr("next page"), _uq_inked(o)])
+			rows.append([tr("take 1 unique payload"), tr("next page"), _uq_inked(o)])
 		if k == K_ROUTER or k == K_ELITE:
 			var rec: Dictionary = gs.c.last
 			if int(rec.get("over", 0)) > 0 or int(rec.get("credFast", 0)) > 0:
@@ -1067,7 +1067,7 @@ func _page_title(id: StringName) -> String:
 	match id:
 		P_IMPS: return tr("IMPLANT")
 		P_UNIQ: return tr("UNIQUE")
-	return tr("PROGRAMS")
+	return tr("PAYLOADS")
 
 
 ## A right page's head: the marker title, its print-hand sub-line, the stamp and its note at the right.
@@ -1127,7 +1127,7 @@ func _build_reward(k: StringName) -> void:
 		var pg0 := Control.new()
 		pg0.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_right.add_child(pg0)
-		_page_head(pg0, tr("PROGRAMS"), tr("card pick settled"), k, "")
+		_page_head(pg0, tr("PAYLOADS"), tr("payload pick settled"), k, "")
 		return
 	for i in pages.size():
 		var id: StringName = pages[i]
@@ -1188,12 +1188,12 @@ func _program_col(pg: Control, key: String, idx: int, x: float, w: float, rarity
 func _build_cards_page(pg: Control, o: StreetOfferState, k: StringName) -> void:
 	var note: String = ""
 	if o.power_pick:
-		note = tr("POWER cards")
+		note = tr("POWER payloads")
 	elif o.rich:
-		note = "%s  -  %s" % [tr("elite pool"), tr("a POWER card can appear")]
+		note = "%s  -  %s" % [tr("elite pool"), tr("a POWER payload can appear")]
 	else:
 		note = tr("skip = keep the deck as it is")
-	_page_head(pg, tr("PROGRAMS"), tr("peel 1 of %d") % o.cards.size(), k, note)
+	_page_head(pg, tr("PAYLOADS"), tr("peel 1 of %d") % o.cards.size(), k, note)
 	var n: int = o.cards.size()
 	var w: float = minf(COL_W, BNotebookLook.RIGHT_W / float(maxi(1, n)))
 	var x: float = BNotebookLook.RIGHT_X

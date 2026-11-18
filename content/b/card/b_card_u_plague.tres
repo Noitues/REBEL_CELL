@@ -26,9 +26,9 @@ in_pool = false
 builds = PackedStringArray()
 builds_v18 = PackedStringArray()
 price_credits = 8
-text_base = "UNIQUE POWER (lasts the fight): your virus ticks count as card hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. COST: adds 1 GLITCH junk card to your deck when you take it."
-text_up1 = "UNIQUE POWER (lasts the fight): your virus ticks count as card hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. Costs 1. COST: adds 1 GLITCH junk card to your deck when you take it."
-text_up2 = "UNIQUE POWER (lasts the fight): your virus ticks count as card hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. Costs 1. COST: adds 1 GLITCH junk card to your deck when you take it. ++: costs 0."
+text_base = "UNIQUE POWER (lasts the fight): your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. COST: adds 1 GLITCH junk payload to your deck when you take it."
+text_up1 = "UNIQUE POWER (lasts the fight): your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. Costs 1. COST: adds 1 GLITCH junk payload to your deck when you take it."
+text_up2 = "UNIQUE POWER (lasts the fight): your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. Costs 1. COST: adds 1 GLITCH junk payload to your deck when you take it. ++: costs 0."
 has_ok_rule = true
 has_why = false
 nm = "PLAGUE HEART"
@@ -59,7 +59,7 @@ unique_def = {
 "card": "GLITCH",
 "k": "junk",
 "n": 1,
-"tx": "adds 1 GLITCH junk card to your deck when you take it"
+"tx": "adds 1 GLITCH junk payload to your deck when you take it"
 }
 }
 id = &"b_card_u_plague"

@@ -205,7 +205,7 @@ func show_title() -> void:
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
 	view.call("setup", self)
-	_status.text = tr("REBEL_CELL: Campaign B")
+	_status.text = tr("REBEL_CELL")
 	hud.visible = false
 	_top.visible = true
 

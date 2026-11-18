@@ -76,7 +76,7 @@
   },
   "DRAW": {
    "fn": "$fn:TK.IUPB.DRAW.fn",
-   "tx": "draw 1 extra card in the opening hand",
+   "tx": "draw 1 extra payload in the opening hand",
    "ops": {
     "base": [
      {
@@ -136,7 +136,7 @@
   },
   "POINTER": {
    "fn": "$fn:TK.IUPB.POINTER.fn",
-   "tx": "start with TEMPO (the first card each turn costs 1 less)",
+   "tx": "start with TEMPO (the first payload each turn costs 1 less)",
    "ops": {
     "base": [
      {
@@ -258,7 +258,7 @@
    "name": "ACID TIP",
    "rarity": "uncommon",
    "price_credits": 16,
-   "text": "Acid tip: the first card each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS).",
+   "text": "Acid tip: the first payload each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS).",
    "spike": false,
    "build": "VIRUS",
    "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
@@ -292,7 +292,7 @@
    "text": "Antibody: THROTTLED and JAMMED HAND never land on you.",
    "spike": false,
    "build": "DRAW",
-   "plus": "draw 1 extra card in the opening hand (DRAW bonus)",
+   "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
    "ops": {
     "base": [
      {
@@ -336,7 +336,7 @@
    "name": "AUTOLOADER",
    "rarity": "uncommon",
    "price_credits": 18,
-   "text": "Autoloader: TURRETs and NODEs that fire from a card (not a pointer) deal 1 more. Build: FIRE.",
+   "text": "Autoloader: TURRETs and NODEs that fire from a payload (not a pointer) deal 1 more. Build: FIRE.",
    "spike": false,
    "build": "FIRE",
    "plus": "start with THORNS 1 (FIRE bonus)",
@@ -402,10 +402,10 @@
    "name": "BUFFERED CACHE",
    "rarity": "uncommon",
    "price_credits": 15,
-   "text": "Buffered cache: the 4th card you play each turn draws 1 (DRAW).",
+   "text": "Buffered cache: the 4th payload you play each turn draws 1 (DRAW).",
    "spike": false,
    "build": "DRAW",
-   "plus": "draw 1 extra card in the opening hand (DRAW bonus)",
+   "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
    "ops": {
     "base": [
      {
@@ -474,7 +474,7 @@
    "name": "CLUSTER PACK",
    "rarity": "uncommon",
    "price_credits": 16,
-   "text": "Cluster pack: the first area card you play each turn also leaves EXPOSED 1 on every corp segment (SPLASH).",
+   "text": "Cluster pack: the first area payload you play each turn also leaves EXPOSED 1 on every corp segment (SPLASH).",
    "spike": false,
    "build": "SPLASH",
    "plus": "every corp segment starts EXPOSED 1 (SPLASH bonus)",
@@ -686,10 +686,10 @@
    "name": "TRASH FILTER",
    "rarity": "common",
    "price_credits": 12,
-   "text": "Trash filter: the first junk card you draw each fight is exhausted instead of joining your hand (and you draw another card).",
+   "text": "Trash filter: the first junk payload you draw each fight is exhausted instead of joining your hand (and you draw another payload).",
    "spike": false,
    "build": "DRAW",
-   "plus": "draw 1 extra card in the opening hand (DRAW bonus)",
+   "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
    "ops": {
     "base": [
      {
@@ -752,10 +752,10 @@
    "name": "GYRO STABILIZER",
    "rarity": "common",
    "price_credits": 10,
-   "text": "Gyro stabilizer: NUDGE draws 1 more card (POINTER).",
+   "text": "Gyro stabilizer: NUDGE draws 1 more payload (POINTER).",
    "spike": false,
    "build": "POINTER",
-   "plus": "start with TEMPO (the first card each turn costs 1 less) (POINTER bonus)",
+   "plus": "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)",
    "ops": {
     "base": [
      {
@@ -828,7 +828,7 @@
    "name": "HOLLOW POINT",
    "rarity": "common",
    "price_credits": 10,
-   "text": "Hollow point: card hits deal +1 on a segment with 3 or less integrity (CHAIN, SPLASH).",
+   "text": "Hollow point: payload hits deal +1 on a segment with 3 or less integrity (CHAIN, SPLASH).",
    "spike": false,
    "build": "CHAIN",
    "plus": "start with FOCUS 1 (CHAIN bonus)",
@@ -896,7 +896,7 @@
    "name": "IRON HIDE",
    "rarity": "rare",
    "price_credits": 22,
-   "text": "Iron hide: start every fight with PLATING 3, but your hand is 1 card smaller (BLOCK).",
+   "text": "Iron hide: start every fight with PLATING 3, but your hand is 1 payload smaller (BLOCK).",
    "spike": false,
    "build": "BLOCK",
    "plus": "start with PLATING 1 (BLOCK bonus)",
@@ -1012,7 +1012,7 @@
    "text": "Long nudge: NUDGE shifts the corp spin by 2 instead of 1.",
    "spike": true,
    "build": "POINTER",
-   "plus": "start with TEMPO (the first card each turn costs 1 less) (POINTER bonus)",
+   "plus": "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)",
    "ops": {
     "base": [
      {
@@ -1030,7 +1030,7 @@
    "name": "MARKSMAN CHIP",
    "rarity": "common",
    "price_credits": 10,
-   "text": "Marksman chip: card hits deal +1 on MARKED segments (MARK).",
+   "text": "Marksman chip: payload hits deal +1 on MARKED segments (MARK).",
    "spike": false,
    "build": "MARK",
    "plus": "the weakest corp segment starts MARKED too (MARK bonus)",
@@ -1088,7 +1088,7 @@
    "text": "Neural cache: hand size +1. Build: DRAW.",
    "spike": false,
    "build": "DRAW",
-   "plus": "draw 1 extra card in the opening hand (DRAW bonus)",
+   "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
    "ops": {
     "base": [
      {
@@ -1201,7 +1201,7 @@
    "text": "Parallax: a pointer that lands on one of your segments gives it +1 integrity before it fires. Build: POINTER.",
    "spike": false,
    "build": "POINTER",
-   "plus": "start with TEMPO (the first card each turn costs 1 less) (POINTER bonus)",
+   "plus": "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)",
    "ops": {
     "base": [
      {
@@ -1271,7 +1271,7 @@
    "name": "POWER CELL",
    "rarity": "rare",
    "price_credits": 26,
-   "text": "Power cell: POWER cards cost 1 less (never below 0). Build: POWER.",
+   "text": "Power cell: POWER payloads cost 1 less (never below 0). Build: POWER.",
    "spike": false,
    "build": "POWER",
    "plus": "start with SHROUD 1 (POWER bonus)",
@@ -1295,10 +1295,10 @@
    "name": "PRIMED",
    "rarity": "common",
    "price_credits": 9,
-   "text": "Primed: the first card you play each fight that takes a segment draws 2 cards.",
+   "text": "Primed: the first payload you play each fight that takes a segment draws 2 payloads.",
    "spike": true,
    "build": "DRAW",
-   "plus": "draw 1 extra card in the opening hand (DRAW bonus)",
+   "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
    "ops": {
     "base": [
      {
@@ -1353,7 +1353,7 @@
    "name": "REGULATOR",
    "rarity": "uncommon",
    "price_credits": 15,
-   "text": "Regulator: the free-card limit is gone (zero-cost cards stay free). Build: ENERGY.",
+   "text": "Regulator: the free-payload limit is gone (zero-cost payloads stay free). Build: ENERGY.",
    "spike": false,
    "build": "ENERGY",
    "plus": "+1 energy on the first turn (ENERGY bonus)",
@@ -1446,7 +1446,7 @@
    "text": "Snap nudge: NUDGE moves the spin to the next stop in that direction that arms a corp type no pointer arms now (no such stop: a normal nudge). The preview names the type.",
    "spike": true,
    "build": "POINTER",
-   "plus": "start with TEMPO (the first card each turn costs 1 less) (POINTER bonus)",
+   "plus": "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)",
    "ops": {
     "base": [
      {
@@ -1570,7 +1570,7 @@
    "name": "ZERO DAY",
    "rarity": "rare",
    "price_credits": 30,
-   "text": "Zero day: the first card you play each turn costs 1 less.",
+   "text": "Zero day: the first payload you play each turn costs 1 less.",
    "spike": false,
    "build": "ENERGY",
    "plus": "+1 energy on the first turn (ENERGY bonus)",

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 class_id = "FIXER"
-plan = "Ramp energy, then spend all of it in one SURGE or a stack of cards."
+plan = "Ramp energy, then spend all of it in one SURGE or a stack of payloads."
 weak = "Energy does nothing without a payoff; DRAIN caps it."
 counter = "drain"
 capstone = "FUSION"

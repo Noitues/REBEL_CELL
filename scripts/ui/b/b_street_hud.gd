@@ -336,7 +336,7 @@ func _build_controls(vs: Vector2) -> void:
 	row.add_child(_grid)
 	var gv: VBoxContainer = _grid.get_child(0)
 	var grid_w: float = (w - BStreetLook.GAP) / 3.0 - 2.0 * (BStreetLook.KEY_PAD + BStreetLook.EDGE_PX)
-	var gt: String = tr("GRID VIEW")
+	var gt: String = tr("CITY")
 	var gl: Label = BHqLook.text(gt, Palette.display(), _fit_px(gt, Palette.display(), UiTheme.font_px(UiTheme.LABEL),
 		UiTheme.font_px(UiTheme.CAPTION), grid_w), BHqLook.cyan())
 	var gs2: Label = BHqLook.text(tr("[G]  the city"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), DIM)
@@ -423,7 +423,7 @@ func _build_mini(vs: Vector2) -> void:
 	fold.add_theme_font_override("font", Palette.body())
 	fold.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
 	fold.add_theme_color_override("font_color", BHqLook.cyan())
-	fold.text = tr("STREET MAP  -") if mini_open else tr("STREET MAP  +")
+	fold.text = tr("STREET  -") if mini_open else tr("STREET  +")
 	fold.pressed.connect(func() -> void:
 		mini_open = not mini_open
 		mini_toggled.emit(mini_open)

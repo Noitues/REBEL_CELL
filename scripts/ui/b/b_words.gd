@@ -22,7 +22,7 @@ static func why(r: Dictionary) -> String:
 			return _t(TranslationServer.translate("Only a segment at %d integrity or less.")) % [int(r.get("cap", 0))]
 		"rule", "junk":
 			var t: String = clean_text(String(r.get("text", "")))
-			return t if t != "" else _t(TranslationServer.translate("The program's own rule refuses it."))
+			return t if t != "" else _t(TranslationServer.translate("The payload's own rule refuses it."))
 		"workshop_refused":
 			match String(r.get("rule", "")):
 				"heat_zero": return _t(TranslationServer.translate("Heat is already 0."))
@@ -40,7 +40,7 @@ static func why(r: Dictionary) -> String:
 					return _t(TranslationServer.translate("Orders go up to %d stars.")) % [int(r.get("most", 0))]
 			return code_word(code)
 		"play_lock":
-			return _t(TranslationServer.translate("A locked program in your hand blocks it."))
+			return _t(TranslationServer.translate("A locked payload in your hand blocks it."))
 		"slot_refused":
 			match String(r.get("rule", "")):
 				"no_slot": return _t(TranslationServer.translate("No defense slot there."))
@@ -62,7 +62,7 @@ static func why(r: Dictionary) -> String:
 		"armory_refused":
 			match String(r.get("rule", "")):
 				"off": return _t(TranslationServer.translate("The city armory is closed."))
-				"closed": return _t(TranslationServer.translate("The armory opens on the city map, between raids."))
+				"closed": return _t(TranslationServer.translate("The armory opens in the CITY view, between raids."))
 				"no_station": return _t(TranslationServer.translate("No armory there: station an operative there first."))
 				"sold": return _t(TranslationServer.translate("Sold: the offer comes back after the next raid."))
 				"no_op": return _t(TranslationServer.translate("Pick an operative stationed there."))
@@ -77,7 +77,7 @@ static func why(r: Dictionary) -> String:
 			# v46 mergeAnytime (designer 2026-11-16): weapon merges on the city map
 			match String(r.get("rule", "")):
 				"off": return _t(TranslationServer.translate("Merging in the city is off."))
-				"closed": return _t(TranslationServer.translate("Merges are open on the city map, between raids."))
+				"closed": return _t(TranslationServer.translate("Merges are open in the CITY view, between raids."))
 				"top_star": return _t(TranslationServer.translate("Already at the top star."))
 				"no_match":
 					return _t(TranslationServer.translate("Not enough copies: %d of %d at this star (a starter counts and stays).")) % [int(r.get("have", 0)), int(r.get("need", 0))]
@@ -218,15 +218,15 @@ static func code_word(code: String) -> String:
 		"workshop_refused": return _t(TranslationServer.translate("The workshop refuses that."))
 		"not_next_node": return _t(TranslationServer.translate("Only a room linked to where you stand."))
 		"fight_not_over": return _t(TranslationServer.translate("The fight is not over."))
-		"play_refused": return _t(TranslationServer.translate("That program cannot run now."))
+		"play_refused": return _t(TranslationServer.translate("That payload cannot run now."))
 		"already_taken": return _t(TranslationServer.translate("Already taken."))
-		"no_such_card": return _t(TranslationServer.translate("No such program."))
+		"no_such_card": return _t(TranslationServer.translate("No such payload."))
 		"upgraded_already": return _t(TranslationServer.translate("Already upgraded."))
 		"deck_minimum": return _t(TranslationServer.translate("The deck is at its minimum."))
 		"implant_carried": return _t(TranslationServer.translate("Already carried."))
 		"implant_not_carried": return _t(TranslationServer.translate("Not carried."))
 		"implant_upgraded_already": return _t(TranslationServer.translate("Implant already upgraded."))
-		"unique_card": return _t(TranslationServer.translate("A unique program cannot do that."))
+		"unique_card": return _t(TranslationServer.translate("A unique payload cannot do that."))
 		"no_transform_target": return _t(TranslationServer.translate("Nothing to transform it into."))
 		"health_full": return _t(TranslationServer.translate("Health is full."))
 		"power_pick_no_reroll": return _t(TranslationServer.translate("A power pick cannot be rerolled."))
@@ -238,7 +238,7 @@ static func code_word(code: String) -> String:
 		"sealed": return _t(TranslationServer.translate("Sealed: nothing touches it."))
 		"not_adjacent": return _t(TranslationServer.translate("Only next to a segment you own."))
 		"no_virus": return _t(TranslationServer.translate("Only a corp segment with a virus."))
-		"untargeted": return _t(TranslationServer.translate("This program takes no target."))
+		"untargeted": return _t(TranslationServer.translate("This payload takes no target."))
 		"raid_not_ported": return _t(TranslationServer.translate("Raids open in the next build."))
 		"talent_refused": return _t(TranslationServer.translate("That talent cannot be picked now."))
 		"relic_refused": return _t(TranslationServer.translate("No relic to take now."))
