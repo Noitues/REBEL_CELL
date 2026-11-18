@@ -325,6 +325,17 @@ const PATH := "res://content/config/raid_look.tres"
 @export var plan_frame_margin_bu: float = 14.0
 @export var plan_frame_margin_share: float = 0.03
 @export var plan_frame_min_ortho: float = 60.0
+## RS1b art (designer A-188: "handwave the ends"): on a compact raid (BCampaignRaid.route_ends) the corp HQ the raid
+## comes from and our HQ the route ends at are not on the map: each is a dotted path from its end stop toward the real
+## HQ, run out to the free window's edge, with the HQ's glyph parked there (inset from the edge, px). The path's
+## screen direction is taken from a probe this many lots along the end's `dir`. The parked glyph's radius (px) and the
+## words of its chip (the corp's chip leads with the corp's name).
+@export var edge_ends_on: bool = true
+@export var edge_end_inset_px: float = 54.0
+@export var edge_end_probe_lots: float = 12.0
+@export var edge_end_glyph_px: float = 24.0
+@export var edge_end_corp_word: String = "HQ"
+@export var edge_end_home_word: String = "OUR HQ"
 @export var raid_grade_on: bool = true
 @export var raid_grade_r: float = 80.0
 @export var raid_grade_soft: float = 70.0

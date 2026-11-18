@@ -45,6 +45,9 @@ var stop_layer: RaidStopMarksLayer = null
 var crew_states: Dictionary = {}
 ## The stop marks' last state (a rebuild that changes nothing lands no stamp again).
 var _stop_sig: String = ""
+## RS1b: the compact route's cache (compact_route) and the key it was made for.
+var _compact: Dictionary = {}
+var _compact_key: String = "?"
 var _dirty: bool = false
 
 
@@ -279,6 +282,7 @@ func layout_stops() -> void:
 		var lots: PackedVector2Array = _leg_lots(String(st[int(lg["from"])]["id"]), String(st[int(lg["to"])]["id"]), ca, cb)
 		stop_layer.legs.append({"pts": seam.route(lots), "off": bool(lg["off"]), "style": String(lg["style"])})
 	stop_layer.stops = st
+	stop_layer.ends = _edge_ends(seam, st, cells, br)
 	# critic r3: the TARGET's pencil ring rings its slot diamonds, never over them
 	stop_layer.ring_clear = _slot_box() if sp == BRaidView.STEP_PLAN else Rect2()
 	# critic r4 (judge raid_ig3 fix 3, B5): the plan step names its stops and lays the round's lane counts at the board
@@ -485,6 +489,11 @@ static func route_corridor(legs: Array, cap: int) -> PackedVector2Array:
 func stop_cell(id: String, current: bool) -> Rect2i:
 	var c: BCampaignState = view.gs.c
 	var m: BCityMap = view.gs.city
+	# RS1b: on a compact raid the stop sits at its place on the compact local graph, its board cut round that lot
+	var lots: Dictionary = compact_route().get("lots", {})
+	if lots.has(id):
+		var n: int = maxi(1, look.stop_cell_lots)
+		return Rect2i(Vector2i(lots[id]) - Vector2i(n / 2, n / 2), Vector2i(n, n))
 	if m != null:
 		var p: Dictionary = m.place_at(0, m.our_row) if id == RaidRoute.HQ else m.site_place(id)
 		if not p.is_empty():
@@ -514,6 +523,21 @@ func stop_lot(id: String) -> Vector2:
 ## The lots a route leg walks: the real street walk on the campaign's city map, else straight from stop to stop.
 func _leg_lots(a: String, b: String, ca: Rect2i, cb: Rect2i) -> PackedVector2Array:
 	var m: BCityMap = view.gs.city
+	# RS1b: a compact leg walks the compact graph's own street walk between the two stops' steps
+	var cr: Dictionary = compact_route()
+	if (cr.get("step", {}) as Dictionary).has(a) and (cr["step"] as Dictionary).has(b):
+		var w: Array = cr["walk"]
+		var i0: int = int(cr["step"][a])
+		var i1: int = int(cr["step"][b])
+		var out := PackedVector2Array()
+		var k: int = i0
+		while true:
+			out.append(Vector2(w[k]) + Vector2(0.5, 0.5))
+			if k == i1:
+				break
+			k += 1 if i1 > i0 else -1
+		if out.size() > 1:
+			return out
 	if m != null:
 		var sa: Array = RaidStopMarks.station(view.gs.c, a)
 		var sb: Array = RaidStopMarks.station(view.gs.c, b)
@@ -527,6 +551,59 @@ func _leg_lots(a: String, b: String, ca: Rect2i, cb: Rect2i) -> PackedVector2Arr
 ## Seam for build's stickers (A-159, agreed name): where stop `i` of the route (route_banner's `stops` order) is on
 ## screen, in BRaidView-local px (BRaidMoments shares that space): its ring's centre on the raid city, or the board's
 ## edge when the stop lies off the board; Vector2.INF when there is no stop `i` (no routed raid, or out of range).
+## RS1b (A-188): the raid's compact local graph, read from the core's seams (BCityMap.compact_lots / compact_steps /
+## route_ends; never written): {lots: id -> Vector2i, step: id -> walk index, walk: Array[Vector2i], ends: {corp, home}};
+## {} when the raid is not compact (golden mode, compact off, no route). Cached per route and city.
+func compact_route() -> Dictionary:
+	var m: BCityMap = view.gs.city if view != null and view.gs != null else null
+	var stops: Variant = view.gs.c.rctx.get("stops") if m != null else null
+	var key: String = "%d|%s" % [m.get_instance_id(), str(stops)] if m != null and stops is Array else ""
+	if key == _compact_key:
+		return _compact
+	_compact_key = key
+	_compact = {}
+	if key == "":
+		return _compact
+	var lots: Dictionary = m.compact_lots(stops, m.our_row)
+	if lots.is_empty():
+		return _compact
+	var tp: Dictionary = m.site_place(String(stops[0]))
+	var home: Dictionary = m.place_at(0, m.our_row)
+	var w: Array[Vector2i] = m.walk(int(tp["key"]), int(home["key"]))
+	var idx: Array[int] = m.compact_steps(stops, w)
+	var step: Dictionary = {}
+	for i in stops.size():
+		step[String(stops[i])] = idx[i]
+	_compact = {"lots": lots, "step": step, "walk": w, "ends": m.route_ends(stops, m.our_row)}
+	return _compact
+
+
+## RS1b (A-188): the two off-map ends for the stop layer: per end with a stop on the board, the dotted path from that
+## stop (the TARGET for the corp's end, END . HQ for ours) out along its `dir` (projected through a probe
+## `edge_end_probe_lots` along it) to the free window's edge, inset `edge_end_inset_px`: [{kind ("corp" / "home"),
+## from, to (layer px)}]. Empty when the raid is not compact or the look turns the ends off.
+func _edge_ends(seam: CityStopSeam, st: Array[Dictionary], cells: Array, br: Rect2) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var ends: Dictionary = compact_route().get("ends", {})
+	if not look.edge_ends_on or ends.is_empty() or st.is_empty():
+		return out
+	var inner: Rect2 = br.grow(-look.edge_end_inset_px)
+	for kind in ["corp", "home"]:
+		var i: int = 0 if kind == "corp" else st.size() - 1
+		var cell: Rect2i = cells[i]
+		if not cell.has_area() or not bool(st[i]["on"]):
+			continue
+		var p0: Vector2 = seam.stop_pos(cell)
+		var lot: Vector2 = Vector2(cell.position) + Vector2(cell.size) * 0.5
+		var dir: Vector2 = ends[kind]["dir"]
+		var q: PackedVector2Array = seam.route(PackedVector2Array([lot, lot + dir * look.edge_end_probe_lots]))
+		if q.size() != 2 or q[0].distance_to(q[1]) < 1.0 or not inner.has_point(p0):
+			continue
+		var to: Vector2 = RaidStopMarksLayer.ray_to_edge(p0, (q[1] - q[0]).normalized(), inner)
+		out.append({"kind": kind, "from": p0, "to": to})
+	return out
+
+
 func stop_screen_pos(i: int) -> Vector2:
 	if stop_layer == null or not is_instance_valid(stop_layer):
 		return Vector2.INF

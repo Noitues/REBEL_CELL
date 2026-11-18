@@ -50,6 +50,10 @@ var ring_clear: Rect2 = Rect2()
 var name_stops: bool = false
 var lanes: Array[Dictionary] = []
 var corp_id: StringName = &""
+## RS1b (A-188): the off-map ends, [{kind ("corp" / "home"), from, to}] (layer px; RaidLookSkin._edge_ends): a dotted
+## path from the end stop to the window's edge and the HQ's glyph parked at `to` (the corp's hexagon in its ink with the
+## corp's name, or our pink heart badge).
+var ends: Array[Dictionary] = []
 ## Falls-back arrows: [{from: Vector2, to: Vector2, cs}].
 var falls: Array[Dictionary] = []
 ## The corp's ink (a lost site's glow).
@@ -103,6 +107,11 @@ func _draw() -> void:
 		_preview(pv)
 	for lg in legs:
 		_leg(lg["pts"], String(lg.get("style", RaidStopMarks.STYLE_OFF if bool(lg["off"]) else RaidStopMarks.STYLE_APPROACH)))
+	for e in ends:
+		# the corp's path runs in from its HQ to the TARGET; ours runs out from END . HQ home
+		var a: Vector2 = e["to"] if String(e["kind"]) == "corp" else e["from"]
+		var b: Vector2 = e["from"] if String(e["kind"]) == "corp" else e["to"]
+		_leg(PackedVector2Array([a, b]), RaidStopMarks.STYLE_APPROACH)
 	_ring_halos()
 	for s in stops:
 		if bool(s["on"]):
@@ -112,6 +121,50 @@ func _draw() -> void:
 		_label(stops[i], at[i])
 	for ln in lanes:
 		_lane_chip(ln)
+	for e in ends:
+		_edge_glyph(e)
+
+
+## Where the ray from `p` along unit `d` leaves rect `r` (`p` inside it); `p` when `d` is zero.
+static func ray_to_edge(p: Vector2, d: Vector2, r: Rect2) -> Vector2:
+	var t: float = INF
+	if d.x > 0.0:
+		t = minf(t, (r.end.x - p.x) / d.x)
+	elif d.x < 0.0:
+		t = minf(t, (r.position.x - p.x) / d.x)
+	if d.y > 0.0:
+		t = minf(t, (r.end.y - p.y) / d.y)
+	elif d.y < 0.0:
+		t = minf(t, (r.position.y - p.y) / d.y)
+	return p if t == INF else p + d * maxf(t, 0.0)
+
+
+## RS1b: an off-map end's parked glyph at its path's edge end, with its chip on the side away from the edge.
+func _edge_glyph(e: Dictionary) -> void:
+	var c: Vector2 = e["to"]
+	var corp: bool = String(e["kind"]) == "corp"
+	if corp:
+		var r: float = look.edge_end_glyph_px
+		var hexa := PackedVector2Array()
+		for k in BADGE_SIDES:
+			hexa.append(c + Vector2.from_angle(-PI * 0.5 + TAU * float(k) / BADGE_SIDES) * r)
+		for edge in Geometry2D.offset_polygon(hexa, look.stop_line_px * 0.6, Geometry2D.JOIN_ROUND):
+			draw_colored_polygon(edge, Palette.INK)
+		draw_colored_polygon(hexa, corp_ink)
+		draw_arc(c, r * 0.45, 0.0, TAU, 24, Palette.TEXT_HI, look.stop_line_px)
+	else:
+		_badge(c)
+	var word: String = ((String(corp_id).to_upper() + " " + look.edge_end_corp_word) if corp_id != &"" else look.edge_end_corp_word) if corp else look.edge_end_home_word
+	var f: Font = Palette.display()
+	var px: int = look.stop_chip_px
+	var sz := Vector2(f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, f.get_height(px)) + look.stop_chip_pad * 2.0
+	var back: Vector2 = (Vector2(e["from"]) - c).normalized() if Vector2(e["from"]) != c else Vector2.UP
+	var top: Vector2 = c + back * (look.edge_end_glyph_px + look.stop_chip_lift + sz.length() * 0.5)
+	var rr := Rect2(top - sz * 0.5, sz)
+	draw_rect(rr.grow(2.0), Palette.INK)
+	draw_rect(rr, corp_ink if corp else Palette.CELL_PINK)
+	draw_string(f, Vector2(rr.position.x + look.stop_chip_pad.x, rr.end.y - look.stop_chip_pad.y - f.get_descent(px) * 0.5), word,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.TEXT_HI if not corp else Palette.INK)
 
 
 ## Critic r3 (judge raid_ig2: "THEN C1 and END . HQ rings are thin"): a dark drop shadow under each grease-pencil
