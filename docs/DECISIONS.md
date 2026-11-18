@@ -14121,3 +14121,8 @@ netrun deferred.
 - No RNG stream is drawn: the grid is a pure function of the raid seed (`raid_seed`, campaign seed + raid number) and the city / street data; the old risk was the campaign state read at the later stop (site states, claims), not a draw. Fixing at start removes it. Rule 2 is untouched.
 - Save: a save replays its inputs from the seed, so a mid-raid save regenerates the same fixed grids on load (tested); the format stays 6; a save from before this change replays under the new rule (the digest check refuses a real drift).
 - Deviates from prototype parity (G2): the page builds a later stop's grid when the raid reaches it. The golden replays still match; no fixture was changed.
+
+## Critic r5 raid: a `quiet` uniform on the shared building shader (world lane, coordinator-approved, 2026-11-17)
+- `shaders/city/city_building.gdshader` gains `uniform float quiet = 1.0`: it scales the lit windows' share and emission, the signs' share and emission, the trim neon and the edge glow. 1.0 is the default, so every scene that never sets it renders as before.
+- Why a new uniform: the raid's plan step calms the city's pinpoint window glitter (blind judge raid_ig4: "dark, noisy, low-contrast"). Scaling `window_gain` / `window_share` / `neon_gain` did nothing on screen, because `CityView3D.set_night_share` (the day / night sync) re-sets those uniforms on every update; `quiet` is never touched by the sync.
+- Set by `BRaidView._place` through `CityView3D.set_building_quiet(RaidLook.plan_quiet(step))`: `RaidLook.plan_quiet_k` (0.5) in the plan step, 1.0 at every other step. The raid picture's 2D grade also compresses off-route highlights (`city_map_grade.gdshader` `off_hi_k`, 0 by default; RaidLook `raid_grade_off_hi_*`).

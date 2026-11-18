@@ -197,44 +197,29 @@ func layer(layer_name: StringName) -> Node3D:
 	return _layers.get(layer_name)
 
 
-## Critic r5 raid (quiet facades in the raid's plan step): the building uniforms scaled now ({uniform: the value
-## before}); empty = none.
-var _quiet_base: Dictionary = {}
+## Critic r5 raid (quiet facades in the raid's plan step): sets city_building.gdshader's `quiet` on the buildings'
+## shared material (1.0 = untouched; RaidLook.plan_quiet gives the value). A dedicated uniform: the day / night sync
+## (set_night_share) re-sets window_gain / window_share / neon_gain each update, never `quiet`. A view call, no rule
+## reads it.
+func set_building_quiet(q: float) -> void:
+	apply_quiet(_building_mat, q)
 
 
-## Critic r5 raid: scales the building material's uniforms by `k` ({uniform name: factor}, e.g. fewer and dimmer lit
-## windows and signs) from what they were; {} puts them back. Each call first restores, so it never compounds. A view
-## call, no rule reads it.
-func set_building_quiet(k: Dictionary) -> void:
-	if _building_mat == null:
-		return
-	for u: StringName in _quiet_base:
-		_building_mat.set_shader_parameter(u, _quiet_base[u])
-	_quiet_base.clear()
-	var shipped: Dictionary = CityShaderConfigData.shipped().building
-	var keys: Array = k.keys()
-	IdSort.sort_ids(keys)
-	for key: Variant in keys:
-		var u := StringName(String(key))
-		var v: Variant = _building_mat.get_shader_parameter(u)
-		if v == null:
-			v = shipped.get(String(key))
-		if v == null and _building_mat.shader != null:
-			v = RenderingServer.shader_get_parameter_default(_building_mat.shader.get_rid(), u)
-		if not (v is float or v is int):
-			continue
-		_quiet_base[u] = float(v)
-		_building_mat.set_shader_parameter(u, float(v) * float(k[key]))
+## Critic r5 raid: `quiet` `q` on building material `m` (none: nothing). Static, so it is testable on any material.
+static func apply_quiet(m: ShaderMaterial, q: float) -> void:
+	if m != null:
+		m.set_shader_parameter(&"quiet", q)
 
 
-## Critic r5 raid: whether the building uniforms are quieted now (set_building_quiet with factors).
-func building_quiet() -> bool:
-	return not _quiet_base.is_empty()
+## Critic r5 raid: the buildings' `quiet` now (1.0 when unset or without the material).
+func building_quiet() -> float:
+	return quiet_of(_building_mat)
 
 
-## The value building uniform `u` has now (null when unset).
-func building_uniform(u: StringName) -> Variant:
-	return _building_mat.get_shader_parameter(u) if _building_mat != null else null
+## Critic r5 raid: `quiet` on material `m` (1.0 when unset or none).
+static func quiet_of(m: ShaderMaterial) -> float:
+	var v: Variant = m.get_shader_parameter(&"quiet") if m != null else null
+	return float(v) if v != null else 1.0
 
 
 ## Critic r5 raid (judge raid_ig4: "a yellow eye spotlight beam ... cuts across the target"): shows or hides every

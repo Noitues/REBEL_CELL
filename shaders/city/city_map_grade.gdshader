@@ -59,6 +59,11 @@ uniform float glow_soft = 40.0;
 uniform float glow_k = 0.0;
 uniform float vignette_k = 0.0;
 uniform float vignette_r = 0.55;
+// Critic r5 raid (the off-route window glitter): off the spots and the corridor, values over `off_hi_from` are
+// compressed by `off_hi_k` (a soft knee: the lit windows far from the route fade to the blocks' tone, the masses stay).
+// k 0 = none (the city map's default).
+uniform float off_hi_from = 0.35;
+uniform float off_hi_k = 0.0;
 
 void fragment() {
 	vec4 c = texture(TEXTURE, UV) * COLOR;
@@ -87,6 +92,8 @@ void fragment() {
 	float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
 	vec3 off = mix(vec3(l), c.rgb, off_sat) * off_value;
 	off = mix(off, off_wash.rgb, off_wash_k);
+	float lo = dot(off, vec3(0.299, 0.587, 0.114));
+	off *= 1.0 / (1.0 + off_hi_k * max(lo - off_hi_from, 0.0) / max(lo, 0.001));
 	vec3 on = c.rgb * (1.0 + on_lift);
 	vec3 o = mix(off, on, m);
 	float lit = light_base + l;

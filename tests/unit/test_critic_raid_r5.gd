@@ -66,3 +66,32 @@ func test_pencil_rings_lie_on_the_ground_lot_and_the_heart_sits_inside() -> void
 			bb = bb.expand(q)
 		assert_gt(bb.size.x / bb.size.y, 1.6, "%s squashed by the camera pitch like its lot" % rings[i]["key"])
 	assert_eq(RaidStopMarksLayer.ground_centre(l.stops[2]), Vector2(600, 310), "the HQ heart at the lot's centre, inside its ring")
+
+
+func test_plan_quiet_is_on_only_in_the_plan_step() -> void:
+	var look: RaidLook = RaidLook.shared()
+	assert_true(look.plan_quiet_on)
+	assert_eq(look.plan_quiet(BRaidView.STEP_PLAN), look.plan_quiet_k, "plan: quiet")
+	for st in [BRaidView.STEP_BRIEF, BRaidView.STEP_PLAYBACK, BRaidView.STEP_AFTER]:
+		assert_eq(look.plan_quiet(st), 1.0, "%s: untouched" % st)
+
+
+func test_quiet_is_set_on_the_building_material_and_put_back() -> void:
+	# a stub of the buildings' shared material: the real shader, no GPU
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/city/city_building.gdshader")
+	assert_true(m.shader.code.contains("uniform float quiet = 1.0;"), "the shader's quiet is neutral by default")
+	assert_eq(CityView3D.quiet_of(m), 1.0, "unset: untouched")
+	var look: RaidLook = RaidLook.shared()
+	CityView3D.apply_quiet(m, look.plan_quiet(BRaidView.STEP_PLAN))
+	assert_eq(CityView3D.quiet_of(m), look.plan_quiet_k, "the plan step sets it")
+	CityView3D.apply_quiet(m, look.plan_quiet(BRaidView.STEP_PLAYBACK))
+	assert_eq(CityView3D.quiet_of(m), 1.0, "the next step puts it back")
+	CityView3D.apply_quiet(null, 0.5)
+	assert_eq(CityView3D.quiet_of(null), 1.0, "no material: nothing")
+
+
+func test_the_off_route_glitter_knee_is_neutral_on_the_city_map() -> void:
+	var code: String = (load("res://shaders/city/city_map_grade.gdshader") as Shader).code
+	assert_true(code.contains("uniform float off_hi_k = 0.0;"), "no knee by default")
+	assert_gt(RaidLook.shared().raid_grade_off_hi_k, 0.0, "the raid compresses the far lit windows")

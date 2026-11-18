@@ -312,27 +312,25 @@ func test_plan_frame_keeps_the_target_and_every_remaining_stop_inside_the_safe_r
 	assert_gt(plans, 0, "at least one moment is in the plan step")
 
 
-## Critic r5 (quiet facades): the raid city's building uniforms are scaled by RaidLook plan_quiet_factors only in the
-## plan step, and put back as the raid leaves it (the briefing before, the round played after).
+## Critic r5 (quiet facades): the raid view sets the city's facade quiet to RaidLook.plan_quiet_k only in the plan
+## step, and 1.0 again as the raid leaves it (the briefing before, the round played after); the buildings' material
+## carries the value when the city has one (no GPU needed: the view's own record is checked either way).
 func test_quiet_facades_only_in_the_plan_step_and_restored_after() -> void:
+	var look: RaidLook = RaidLook.shared()
 	var v: BRaidView = _open(LOST_FILE, AT_REVIEW)
 	await get_tree().process_frame
-	var city: CityView3D = v.get_node_or_null("RaidCity") as CityView3D
-	if city == null or city.building_uniform(&"win_emit") == null:
-		pending("no raid city building material in this run")
-		return
 	assert_eq(v.step(), BRaidView.STEP_BRIEF)
-	assert_false(city.building_quiet(), "the briefing: facades as shipped")
-	var base: float = float(city.building_uniform(&"win_emit"))
+	assert_eq(v.quiet_now, 1.0, "the briefing: facades as shipped")
 	(v.buttons["Primary"] as Button).pressed.emit()
 	v = game.view as BRaidView
 	await get_tree().process_frame
 	assert_eq(v.step(), BRaidView.STEP_PLAN)
-	city = v.get_node_or_null("RaidCity") as CityView3D
-	assert_true(city.building_quiet(), "the plan step: quiet facades")
-	var k: float = float(RaidLook.shared().plan_quiet_factors.get("win_emit", 1.0))
-	assert_almost_eq(float(city.building_uniform(&"win_emit")), base * k, 0.0001, "lit windows dimmed by the factor")
-	assert_gt(k, 0.3, "enough window light kept that the blocks read as lived in")
+	assert_eq(v.quiet_now, look.plan_quiet_k, "the plan step: quiet facades")
+	assert_lt(look.plan_quiet_k, 1.0)
+	assert_gt(look.plan_quiet_k, 0.3, "enough window light kept that the blocks read as lived in")
+	var city: CityView3D = v.get_node_or_null("RaidCity") as CityView3D
+	if city != null and city.building_material() != null:
+		assert_eq(city.building_quiet(), look.plan_quiet_k, "the buildings' material carries it")
 	for o in game.gs.c.rs.d["ops"]:
 		while not (o.get("offers", []) as Array).is_empty():
 			var tb: Variant = v.buttons.get("talent:%d@0" % int(o["id"]))
@@ -344,6 +342,7 @@ func test_quiet_facades_only_in_the_plan_step_and_restored_after() -> void:
 	v = game.view as BRaidView
 	await get_tree().process_frame
 	assert_ne(v.step(), BRaidView.STEP_PLAN, "the round is sent")
+	assert_eq(v.quiet_now, 1.0, "after the plan step: facades put back")
 	city = v.get_node_or_null("RaidCity") as CityView3D
-	assert_false(city.building_quiet(), "after the plan step: facades put back")
-	assert_almost_eq(float(city.building_uniform(&"win_emit")), base, 0.0001, "the shipped window light again")
+	if city != null and city.building_material() != null:
+		assert_eq(city.building_quiet(), 1.0, "the buildings' material back to 1.0")

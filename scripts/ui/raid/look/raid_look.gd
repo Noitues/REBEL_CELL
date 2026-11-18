@@ -314,14 +314,12 @@ const PATH := "res://content/config/raid_look.tres"
 ## landmark's searchlight, no rule's mark, that cut across the TARGET.
 @export var plan_hide_landmark_beams: bool = true
 ## Critic r5 (judge raid_ig4: "dark, noisy, low-contrast"; the noise is the city's pinpoint windows and signs): in the
-## plan step the raid city's facades are quieter: each building uniform here scaled by its factor (fewer and dimmer lit
-## windows, fewer and dimmer signs, softer edge neon), enough window texture kept that the blocks still read as lived
-## in; put back at every other step.
+## plan step the raid city's facades are quieter (fewer and dimmer lit windows, fewer and dimmer signs, softer trim and
+## edge neon), enough window texture kept that the blocks still read as lived in; 1.0 again at every other step.
 @export var plan_quiet_on: bool = true
-## Both look families are listed: the city's toon look (window_share, window_gain, neon_gain) and the netrun look the
-## shader blends to (win_share, win_emit, sign_share, sign_emit, edge_emit).
-@export var plan_quiet_factors: Dictionary = {"window_share": 0.6, "window_gain": 0.7, "neon_gain": 0.6, "win_share": 0.65,
-	"win_emit": 0.7, "sign_share": 0.5, "sign_emit": 0.6, "edge_emit": 0.6}
+## `plan_quiet_k` is city_building.gdshader's `quiet` (lit window share and emission, signs, trim and edge neon each
+## scaled by it; 1.0 = untouched).
+@export var plan_quiet_k: float = 0.5
 @export var plan_frame_top_px: float = 70.0
 @export var plan_frame_side_px: float = 10.0
 @export var plan_frame_margin_bu: float = 14.0
@@ -366,6 +364,15 @@ const PATH := "res://content/config/raid_look.tres"
 @export var raid_grade_glow_k: float = 0.14
 @export var raid_grade_vignette_k: float = 0.28
 @export var raid_grade_vignette_r: float = 0.55
+## Critic r5 (the off-route window glitter): off the route and the stops, values over `from` are softly compressed
+## by `k` (far lit windows fade toward the blocks' tone; 0 = none).
+@export var raid_grade_off_hi_from: float = 0.3
+@export var raid_grade_off_hi_k: float = 2.5
+## Critic r5: the facade quiet for raid view step `step`: plan_quiet_k in the plan step (when on), else 1.0.
+func plan_quiet(step: String) -> float:
+	return plan_quiet_k if plan_quiet_on and step == BRaidView.STEP_PLAN else 1.0
+
+
 ## An off-board stop pins its label to the board's edge (inset px) with a pointer toward it (px).
 @export var stop_edge_inset: float = 34.0
 @export var stop_pointer_px: float = 10.0

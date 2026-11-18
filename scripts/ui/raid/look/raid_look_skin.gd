@@ -454,6 +454,8 @@ func _grade_city(st: Array) -> void:
 	mat.set_shader_parameter("glow_k", look.raid_grade_glow_k)
 	mat.set_shader_parameter("vignette_k", look.raid_grade_vignette_k)
 	mat.set_shader_parameter("vignette_r", look.raid_grade_vignette_r)
+	mat.set_shader_parameter("off_hi_from", look.raid_grade_off_hi_from)
+	mat.set_shader_parameter("off_hi_k", look.raid_grade_off_hi_k)
 
 
 ## Critic r4: the route still to come as one polyline (layer px) for the grade's corridor: the APPROACH legs' points
