@@ -317,3 +317,56 @@ func test_round4_grid_names_ordered_chip() -> void:
 		var t: Label = chip.find_child("Price", true, false) as Label
 		assert_true(t.text.begins_with("ORDERED"), t.text)
 		assert_eq(t.get_theme_font_size(&"font_size"), UiTheme.font_px(UiTheme.BODY), "at body size")
+
+
+## HQ round 6: the crew prints never overlap and carry their class . trait line inside their own edge, the crew scroll
+## has nothing to scroll (no rail), a row's BUY pills share one baseline, the workshop has no empty slot, the header
+## stickers are cream (only REPAIR is saturated), and the order footer is one bar.
+func test_round6_crew_fit_pill_baseline_cream_plates_order_bar() -> void:
+	var g := _map_session(2)
+	g.c.credits = 9999
+	_mount(g)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var crew: Control = screen.find_child("Panel_CREW", true, false) as Control
+	for sc in crew.find_children("*", "ScrollContainer", true, false):
+		var s := sc as ScrollContainer
+		assert_lte((s.get_child(0) as Control).get_combined_minimum_size().y, s.size.y, "the crew fits: no scroll rail")
+	var cards: Array = screen.find_children("Crew_*", "Button", true, false)
+	assert_gte(cards.size(), 2, "two prints")
+	for i in cards.size():
+		var b := cards[i] as Control
+		var role: Label = b.find_child("Role", false, false) as Label
+		assert_not_null(role, "%s: the role line is on the card" % b.name)
+		if role != null:
+			assert_eq(role.get_line_count(), 1, "one line: %s" % role.text)
+			assert_lte(role.size.x, BHqScreen.POLAROID_PHOTO.x + 0.5, "the line is no wider than the print's photo: %s" % role.text)
+			assert_lte(role.position.y + role.size.y, BHqScreen.POLAROID.y - BHqScreen.POLAROID_PAD * 0.5, "inside the card's edge")
+			var font: Font = role.get_theme_font(&"font")
+			assert_lte(font.get_string_size(role.text, HORIZONTAL_ALIGNMENT_LEFT, -1, role.get_theme_font_size(&"font_size")).x,
+				role.size.x + 0.5, "never cut: %s" % role.text)
+		for j in range(i + 1, cards.size()):
+			assert_false(b.get_global_rect().intersects((cards[j] as Control).get_global_rect()), "%s and %s never overlap" % [b.name, (cards[j] as Control).name])
+	var feet: Dictionary = {}
+	for t in screen.find_children("Device_*", "Button", true, false):
+		var pr: Control = (t as Control).find_child("Price", true, false) as Control
+		if pr == null:
+			continue
+		var row_y: int = roundi((t as Control).global_position.y)
+		var foot: float = pr.get_global_rect().end.y
+		if feet.has(row_y):
+			assert_almost_eq(foot, float(feet[row_y]), 0.5, "the row's BUY pills on one baseline")
+		feet[row_y] = foot
+	var grid: GridContainer = screen.find_child("DeviceGrid", true, false) as GridContainer
+	assert_eq(grid.get_child_count() % grid.columns, 0, "the grid has no empty slot (a short row stands centred under it)")
+	for pl in screen.find_children("Plate", "PanelContainer", true, false):
+		var tag: PanelContainer = (pl as PanelContainer).get_child(0) as PanelContainer
+		if tag != null:
+			var c: Color = (tag.get_theme_stylebox("panel") as StyleBoxFlat).bg_color
+			assert_lt(c.s, 0.25, "a header sticker is cream, not saturated: %s" % pl.get_parent().get_parent().name)
+	var bar: Control = screen.find_child("OrderBar", true, false) as Control
+	assert_not_null(bar, "the order footer is one bar")
+	if bar != null:
+		for nm in ["OrderPick", "OrderStarStepper", "OrderTile"]:
+			var n: Control = bar.find_child(nm, true, false) as Control
+			assert_not_null(n, "%s in the bar" % nm)

@@ -98,7 +98,8 @@ const DIE_PX := 3
 const STICKER_CORNER := 7
 const DEVICE_TILE := Vector2(84, 116)
 const DEVICE_STICKER := Vector2(78, 58)
-const WEAPON_TILE := Vector2(78, 110)
+## round 6: a weapon tile is as tall as its head, sticker and name (no dead band under the name).
+const WEAPON_TILE := Vector2(78, 92)
 const WEAPON_STICKER := Vector2(68, 58)
 ## Room above a sticker for the chip that stands on its edge (PICKED).
 const TILE_HEAD := 10.0
@@ -152,9 +153,12 @@ const STAR_PX := 11.0
 const STAR_INNER := 0.45
 const STAR_GAP := 3.0
 ## Crew polaroids: the card, the photo window inside it, the lift and tilt of the picked one, the tape.
-const POLAROID := Vector2(116, 172)
-const POLAROID_PHOTO := Vector2(100, 122)
+const POLAROID := Vector2(116, 162)
+const POLAROID_PHOTO := Vector2(100, 96)
 const POLAROID_PAD := 8.0
+## HQ round 6: the callsign row and the class . trait line inside the print, under the photo (px).
+const POLAROID_NAME_H := 26.0
+const POLAROID_ROLE_H := 16.0
 const PICKED_LIFT := 1.04
 const PICKED_TILT := -2.5
 const REST_TILT := 2.0
@@ -175,7 +179,8 @@ const SERVER_ROOM := preload("res://shaders/b_hq/hq_server_room.gdshader")
 const PICKED := Palette.CELL_ACID
 const SELECTED := Palette.ROUTE_ELITE
 const REFUSED := Palette.TEXT_LO
-const PLATE_YELLOW := Palette.END_NOTE_YELLOW
+## HQ round 6: the header stickers in A8's cream (only the REPAIR hero carries saturated colour).
+const PLATE_YELLOW := Palette.PAPER
 const MAX_FOIL := Palette.END_NOTE_YELLOW
 const ROW_EDGE_ALPHA := 0.45
 ## An affordable secondary buy's outline alpha (neutral: the REPAIR card's pill is the one filled lime).
@@ -1199,12 +1204,34 @@ func _build_workshop(col: VBoxContainer) -> void:
 	grid.add_theme_constant_override("h_separation", UiTheme.SP_XS)
 	grid.add_theme_constant_override("v_separation", UiTheme.SP_XS)
 	pv.add_child(grid)
-	for k in gs.cr.workshop_devices:
-		_device_tile(grid, String(k))
+	# round 6: the full rows fill the grid; a short last row stands centred under them (no empty slot)
+	var ks: Array = gs.cr.workshop_devices
+	var full: int = ks.size() - ks.size() % DEVICE_COLS_MIN
+	for i in full:
+		_device_tile(grid, String(ks[i]))
+	if full < ks.size():
+		var last := HBoxContainer.new()
+		last.name = "DeviceRowLast"
+		last.add_theme_constant_override("separation", UiTheme.SP_XS)
+		pv.add_child(last)
+		var side: float = (DEVICE_COLS_MIN - (ks.size() - full)) * 0.5
+		last.add_child(_side_gap(side))
+		for i in range(full, ks.size()):
+			_device_tile(last, String(ks[i]))
+		last.add_child(_side_gap(side))
+
+
+## A blank that takes `ratio` of a tile's width in a centred row.
+func _side_gap(ratio: float) -> Control:
+	var g := Control.new()
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.size_flags_stretch_ratio = ratio
+	return g
 
 
 ## One device sticker: its own tint, its pictogram, the name, its stars (MAX in gold foil when starred), the price.
-func _device_tile(grid: GridContainer, k: String) -> void:
+func _device_tile(grid: Container, k: String) -> void:
 	var d: BDeviceData = gs.RK.devices.get(k)
 	var nm: String = TextDb.t(d, "display_name") if d != null else k
 	var why: Dictionary = gs.ws_why("dev", k)
@@ -1230,6 +1257,11 @@ func _device_tile(grid: GridContainer, k: String) -> void:
 	var stars := _stars(2 if done else 1, 2)
 	stars.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(stars)
+	# round 6: the price sits on the tile's foot, so every BUY pill of a row shares one baseline
+	var foot := Control.new()
+	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	foot.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(foot)
 	if not done:
 		var pill := _pill(gs.K.lv("buyDevStar"), why, false)
 		pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -1326,7 +1358,12 @@ func _build_order(col: VBoxContainer) -> void:
 	chips.columns = ORDER_COLS
 	chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chips.add_theme_constant_override("h_separation", UiTheme.SP_XS)
-	chips.add_theme_constant_override("v_separation", UiTheme.SP_M)
+	chips.add_theme_constant_override("v_separation", UiTheme.SP_S)
+	# round 6: the frame's spare height splits above and below the two rows (never a gap between them)
+	var lead := Control.new()
+	lead.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lead.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pv.add_child(lead)
 	pv.add_child(chips)
 	for i in range(order_page * per, mini(keys.size(), (order_page + 1) * per)):
 		chips.add_child(_weapon_chip(String(keys[i])))
@@ -1339,14 +1376,33 @@ func _build_order(col: VBoxContainer) -> void:
 	order_star.max_value = maxi(1, K.lv("orderStarMax"))
 	order_st = clampi(order_st, 1, int(order_star.max_value))
 	order_star.value = order_st
+	# round 6: the footer is one bar in a slab: the picked weapon, the STAR stepper, the ORDER price, centred on one line
+	var bar := PanelContainer.new()
+	bar.name = "OrderBar"
+	var bsb := _slab(false)
+	bsb.content_margin_left = UiTheme.SP_XS
+	bsb.content_margin_right = UiTheme.SP_XS
+	bar.add_theme_stylebox_override("panel", bsb)
+	pv.add_child(bar)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", UiTheme.SP_S)
-	pv.add_child(row)
+	row.add_theme_constant_override("separation", UiTheme.SP_XS)
+	row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	bar.add_child(row)
+	var mv: String = order_move()
+	var ow: Dictionary = gs.ws_why("order", mv.trim_prefix("ws:order:"))
+	var waiting_rule: bool = ow.get("rule", "") == "order_waiting"
+	# hq_ig5: while an order waits, the state chip stands alone (NEXT RAID names the weapon)
+	if order_key != "" and not waiting_rule:
+		var plate := _chip(_weapon_name(order_key).to_upper(), Palette.TEXT_HI, UiTheme.CAPTION)
+		plate.name = "OrderPick"
+		plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(plate)
 	var sl := BHqLook.text(tr("STAR"), Palette.display(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
 	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(sl)
 	var stepper := ValueStepper.new(order_star, "OrderStar")
 	row.add_child(stepper)
+	stepper.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	order_star.value_changed.connect(func(v: float) -> void:
 		order_st = int(v)
 		refresh())
@@ -1354,8 +1410,6 @@ func _build_order(col: VBoxContainer) -> void:
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(sp)
-	var mv: String = order_move()
-	var ow: Dictionary = gs.ws_why("order", mv.trim_prefix("ws:order:"))
 	var ob := _bare("", tr("ORDER"), Vector2(0, 0))
 	ob.name = "OrderTile"
 	ob.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1366,13 +1420,6 @@ func _build_order(col: VBoxContainer) -> void:
 	oh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	oh.add_theme_constant_override("separation", UiTheme.SP_XS)
 	ob.add_child(oh)
-	var waiting_rule: bool = ow.get("rule", "") == "order_waiting"
-	# hq_ig5: while an order waits, the state chip stands alone (NEXT RAID names the weapon; the row keeps its width)
-	if order_key != "" and not waiting_rule:
-		var plate := _chip(_weapon_name(order_key).to_upper(), Palette.TEXT_HI, UiTheme.CAPTION)
-		plate.name = "OrderPick"
-		plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		oh.add_child(plate)
 	var pill := _pill(gs.ws_order_cost(order_st), ow, false, tr("ORDERED  .  arrives next raid") if waiting_rule else "")
 	if waiting_rule:
 		# hq_ig5 (a tiny WAITING undersold the order): the state at body size, ticked
@@ -1612,8 +1659,9 @@ func _build_crew(col: VBoxContainer) -> void:
 	var sel: BOperativeState = _selected_op()
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", UiTheme.SP_S)
-	grid.add_theme_constant_override("v_separation", UiTheme.SP_S)
+	# round 6: room for the tilt and lift between prints (they never overlap)
+	grid.add_theme_constant_override("h_separation", UiTheme.SP_M)
+	grid.add_theme_constant_override("v_separation", UiTheme.SP_M)
 	inner.add_child(grid)
 	for o in c.crew:
 		grid.add_child(_polaroid(o, o == sel))
@@ -1729,7 +1777,7 @@ func _polaroid(o: BOperativeState, picked: bool) -> Control:
 	var name_row := HBoxContainer.new()
 	name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_row.position = Vector2(POLAROID_PAD, POLAROID_PAD + POLAROID_PHOTO.y + 2.0)
-	name_row.size = Vector2(POLAROID_PHOTO.x, POLAROID.y - POLAROID_PHOTO.y - POLAROID_PAD * 2.0)
+	name_row.size = Vector2(POLAROID_PHOTO.x, POLAROID_NAME_H)
 	b.add_child(name_row)
 	var nm := BHqLook.text(o.cs.to_upper(), Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.INK)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1752,12 +1800,17 @@ func _polaroid(o: BOperativeState, picked: bool) -> Control:
 		tape.add_child(tl)
 	var trait_word: String = _talent_name(o.traits[0]) if not o.traits.is_empty() else ""
 	var cls_line: String = _class_name(o.cls).to_upper() + ((" . " + trait_word.to_upper()) if trait_word != "" else "")
-	var cl := _centred(cls_line, Palette.display(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI)
-	cl.custom_minimum_size.x = POLAROID.x
-	holder.add_child(cl)
-	var state := _centred(("• " + tr("selected")) if picked else ("• " + tr("ready")), Palette.body(), UiTheme.font_px(UiTheme.CAPTION),
-		SELECTED if picked else Palette.TEXT_MID)
-	holder.add_child(state)
+	# round 6: the class . trait line is printed on the card (inside its edge), fitted onto one line
+	# (fitted once to the photo's width: a free label grows to its text, so it never refits to its own size)
+	var cl := BHqLook.text(cls_line, Palette.display(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
+	cl.name = "Role"
+	cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	cl.clip_text = true
+	_fit_name(cl, POLAROID_PHOTO.x)
+	cl.position = Vector2(POLAROID_PAD, POLAROID_PAD + POLAROID_PHOTO.y + 2.0 + POLAROID_NAME_H)
+	cl.size = Vector2(POLAROID_PHOTO.x, POLAROID_ROLE_H)
+	b.add_child(cl)
 	holder.add_child(_loadout(o))
 	return holder
 

@@ -5276,7 +5276,6 @@ raid %d,raid %d
 raid incoming mid-run,raid incoming mid-run
 raids,raids
 "raw move id, Enter applies (dev)","raw move id, Enter applies (dev)"
-ready,ready
 recalled to HQ,recalled to HQ
 reclaim,reclaim
 recovered after raid %d,recovered after raid %d
@@ -5310,7 +5309,6 @@ sector,sector
 security ops,security ops
 select,select
 selectable,selectable
-selected,selected
 several sectors at once,several sectors at once
 shield gone,shield gone
 short of the crew places: the hire is free,short of the crew places: the hire is free
