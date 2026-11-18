@@ -262,6 +262,8 @@ const PATH := "res://content/config/raid_look.tres"
 ## RS1b pass 12 (judge raid_ig15: the plate crossed the ring's edge): per class where its strip stands taller (HACKER's
 ## ghost), else beacon_label_rise.
 @export var beacon_label_rise_cls: Dictionary = {"HACKER": 150.0}
+## RS1b pass 12: the plate this far right of the beacon (px), clear of a token on the cell behind it.
+@export var beacon_label_dx: float = 22.0
 ## RS1b pass 11 (judge raid_ig14: "let the board breathe"): the corp card and the crew cards at this share of their size.
 @export var hud_card_k: float = 0.8
 ## RS1b pass 9 (judge raid_ig12, HQ stop): the cleared plaza under the HQ board's cells: on, its ink and alpha, how
