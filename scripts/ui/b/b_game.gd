@@ -339,6 +339,8 @@ func _show_mounted(screen: String) -> void:
 			view.connect("closed", show_title if screen == BCampaignState.SCREEN_END else refresh)
 		if view.has_signal("new_campaign"):
 			view.connect("new_campaign", new_campaign)
+		if view.has_signal("menu_requested"):
+			view.connect("menu_requested", open_menu)
 	if view.has_method("setup"):
 		view.call("setup", gs)
 
