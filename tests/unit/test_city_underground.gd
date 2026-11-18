@@ -224,6 +224,19 @@ func test_plan_is_deterministic() -> void:
 		assert_eq(a.underground_of(id, st).digest(), b.underground_of(id, st).digest(), "seed %d: the same strata from two maps" % seed)
 
 
+## The street_run() contract carries what the planner reads: underground_for(street_run) is the plan underground_of gives.
+func test_street_run_contract_feeds_the_planner() -> void:
+	for seed in SEEDS:
+		var m := _map(seed)
+		var id: String = _ids(_state(seed))[0]
+		var st := _street(_state(seed), id)
+		var run: Dictionary = m.street_run(id, st)
+		assert_true(run.has("junction"), "seed %d: the run carries junction" % seed)
+		var u: Underground = m.underground_for(run)
+		assert_not_null(u, "seed %d: underground_for(street_run) is not null" % seed)
+		assert_eq(u.digest(), m.underground_of(id, st).digest(), "seed %d: same digest as underground_of" % seed)
+
+
 ## Art's section view data (PG8a): with PG8A_DUMP set to a file path, writes the strata dump of the first netrun street of
 ## campaign seed 3 (Underground.to_dict plus the rooms' slots) as JSON; otherwise nothing is written.
 func test_dump_strata_for_art() -> void:
