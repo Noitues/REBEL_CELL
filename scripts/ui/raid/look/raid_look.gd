@@ -200,9 +200,9 @@ const PATH := "res://content/config/raid_look.tres"
 @export var ghost_scale: float = 1.8
 @export var ghost_lift_k: float = 0.9
 ## RS1b pass 8 (judge raid_ig11: "a full-size item card on the cursor (icon, name, cost) as in B5; dim the invalid
-## cells; the budget delta while dragging"): the ghost is an item card (on; size px; glyph scale; name and line px) over
-## the hovered cell with the RAID BUDGET before and after the drop; while a piece is held every board cell it may not
-## take is darkened by `held_dim_alpha`.
+## cells"): the ghost is an item card (on; size px; glyph scale; name and REACH line px) over the hovered cell; placing
+## is free, so the card shows no price; while a piece is held every board cell it may not take is darkened by
+## `held_dim_alpha`.
 @export var ghost_card_on: bool = true
 @export var ghost_card_size: Vector2 = Vector2(188.0, 74.0)
 @export var ghost_card_glyph_k: float = 1.3

@@ -408,7 +408,7 @@ func _ghost(px: float) -> void:
 
 
 ## RS1b pass 8 (judge raid_ig11, B5's drag card): the held weapon as an item card lifted over cell centre `c` on a
-## tether: its glyph, its name, and the drop's price with the RAID BUDGET before and after it (ghost_card_*).
+## tether: its glyph, its name and its REACH from that cell (ghost_card_*; placing is free, so no price).
 func _ghost_card(c: Vector2, px: float) -> void:
 	var pc: Dictionary = model.piece(held)
 	var sz: Vector2 = look.ghost_card_size
@@ -428,7 +428,7 @@ func _ghost_card(c: Vector2, px: float) -> void:
 	var nm: String = ghost_name(pc)
 	var npx: int = BRaidShelf.fit_px(nm, f, look.ghost_card_name_px, room)
 	draw_string(f, Vector2(x0, r.position.y + sz.y * 0.42), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, npx, Color(Palette.TEXT_HI, a))
-	var line: String = ghost_budget_line()
+	var line: String = ghost_reach_line()
 	var lpx: int = BRaidShelf.fit_px(line, Palette.mono(), look.ghost_card_line_px, room)
 	draw_string(Palette.mono(), Vector2(x0, r.position.y + sz.y * 0.78), line, HORIZONTAL_ALIGNMENT_LEFT, -1, lpx, Color(look.drop_ok_ink, a))
 
@@ -439,12 +439,10 @@ func ghost_name(pc: Dictionary) -> String:
 	return (TextDb.t(res, "display_name") if res != null else String(pc.get("key", ""))).to_upper()
 
 
-## The drag card's price line: what the drop costs and the RAID BUDGET before and after it ("0 cr  BUDGET 7 > 7": a
-## placement is free under the raid rules; the budget is spent on the shelf's offers).
-func ghost_budget_line() -> String:
-	var have: int = int(rs.d.get("credits", 0))
-	var cost: int = 0
-	return tr("%d cr  BUDGET %d > %d") % [cost, have, have - cost]
+## The drag card's second line: the held weapon's REACH from the hovered cell ("" when it has none).
+func ghost_reach_line() -> String:
+	var rng: int = int(model.act_of(held, hover).get("rng", 0))
+	return "%s %d" % [tr("REACH"), rng] if rng > 0 else ""
 
 
 ## RS1b pass 7: whether the board draws the held weapon's ghost now (a weapon held over a cell it may take, the look
