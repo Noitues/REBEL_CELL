@@ -286,6 +286,9 @@ const PATH := "res://content/config/raid_look.tres"
 @export var pencil_ring_on_ground: bool = true
 @export var pencil_ring_ground_k: float = 1.15
 @export var pencil_ring_tail: float = 0.03
+## Critic r6 (judge: B5's later stops): the THEN and END . HQ rings' wax as a multiple of the ring width (and their
+## dark under-ring by the same).
+@export var pencil_ring_later_w_k: float = 1.6
 ## Critic r4 (B5's lane intel on the map): the plan step's lane chips at the target board's lane entries: type px, unit
 ## icon radius, padding, gap between parts, the chip's distance out from the entry, its fill, edge, letter and count inks.
 @export var lane_chip_px: int = 16
@@ -313,16 +316,38 @@ const PATH := "res://content/config/raid_look.tres"
 ## Critic r5 (judge raid_ig4): the landmarks' light beams (Halcyon HQ's eye beam) are hidden in the plan step: a city
 ## landmark's searchlight, no rule's mark, that cut across the TARGET.
 @export var plan_hide_landmark_beams: bool = true
+## Critic r6 (judge: "searchlights and bright off-target masses"): in the plan step the city's drawn nodes named with
+## one of these words (the highway / road / sea-wall light strips, the shore's reflection smear, the landmarks' neon, lit windows and signs, beams)
+## are hidden unless their centre is within `plan_damp_keep_bu` BU of a stop or the target.
+@export var plan_damp_on: bool = true
+@export var plan_damp_words: PackedStringArray = PackedStringArray(["beam", "hwylight", "roadglow", "seawalllight", "walllight", "pierlamps", "shorereflections", "__neon", "__lit", "__win", "__sign"])
+@export var plan_damp_keep_bu: float = 40.0
+## Critic r6: the water's white shore foam in the plan step, as a share of its set gain (the bright jagged lines along
+## the canals; 1 = untouched).
+@export var plan_foam_k: float = 0.15
 ## Critic r5 (judge raid_ig4: "dark, noisy, low-contrast"; the noise is the city's pinpoint windows and signs): in the
 ## plan step the raid city's facades are quieter (fewer and dimmer lit windows, fewer and dimmer signs, softer trim and
 ## edge neon), enough window texture kept that the blocks still read as lived in; 1.0 again at every other step.
 @export var plan_quiet_on: bool = true
 ## `plan_quiet_k` is city_building.gdshader's `quiet` (lit window share and emission, signs, trim and edge neon each
 ## scaled by it; 1.0 = untouched).
-@export var plan_quiet_k: float = 0.5
+## Critic r6 (judge: "dim harder off the corridor"): 0.5 -> 0.3.
+@export var plan_quiet_k: float = 0.3
+## Critic r6: in the plan step the grade's off-corridor value and saturation (raid_grade_off_value / _sat) are scaled by
+## these (1 = as every other step).
+@export var plan_grade_off_value_k: float = 0.7
+@export var plan_grade_off_sat_k: float = 0.5
+## Critic r6 (judge: B5's closer zoom): the plan camera fits END . HQ pulled up to this share of the way back to the
+## stop before it (0 = END fully framed; 1 = the frame closes on TARGET and THEN alone): the largest share, bisected in
+## `plan_frame_pull_steps` steps, that still lands END . HQ's centre inside the plan frame by `plan_frame_end_inset_px`
+## (its ring may sit at the edge).
+@export var plan_frame_last_pull: float = 1.0
+@export var plan_frame_pull_steps: int = 6
+@export var plan_frame_end_inset_px: float = 6.0
 @export var plan_frame_top_px: float = 70.0
 @export var plan_frame_side_px: float = 10.0
-@export var plan_frame_margin_bu: float = 14.0
+## Critic r6 (B5's closer zoom): 14 -> 8.
+@export var plan_frame_margin_bu: float = 8.0
 @export var plan_frame_margin_share: float = 0.03
 @export var plan_frame_min_ortho: float = 60.0
 @export var raid_grade_on: bool = true

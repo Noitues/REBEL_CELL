@@ -407,8 +407,10 @@ func _grade_city(st: Array) -> void:
 	mat.set_shader_parameter("px_size", r.size)
 	mat.set_shader_parameter("spot_r", look.raid_grade_r)
 	mat.set_shader_parameter("spot_soft", look.raid_grade_soft)
-	mat.set_shader_parameter("off_value", look.raid_grade_off_value)
-	mat.set_shader_parameter("off_sat", look.raid_grade_off_sat)
+	# critic r6 (judge: only the corridor, the stops and TARGET at full light): the plan step pulls the city off them down harder
+	var plan: bool = view != null and view.step() == BRaidView.STEP_PLAN
+	mat.set_shader_parameter("off_value", look.raid_grade_off_value * (look.plan_grade_off_value_k if plan else 1.0))
+	mat.set_shader_parameter("off_sat", look.raid_grade_off_sat * (look.plan_grade_off_sat_k if plan else 1.0))
 	mat.set_shader_parameter("off_wash", look.raid_grade_wash)
 	mat.set_shader_parameter("off_wash_k", look.raid_grade_wash_k)
 	mat.set_shader_parameter("on_lift", look.raid_grade_on_lift)
@@ -664,7 +666,7 @@ func _lay_stops() -> void:
 			loop.append(_at(stop_layer, q))
 		var strokes: Array[PackedVector2Array] = [loop]
 		pen.stroke(String(rg["key"]), strokes, int(rg["ink"]) as GreasePencilMark.Ink, PencilSet.AUTO, 0.0, false,
-			RaidStopMarksLayer.RING_SEED, bool(rg["hero"]))
+			RaidStopMarksLayer.RING_SEED, bool(rg["hero"]), float(rg.get("w_k", 1.0)))
 	for i in stop_layer.falls.size():
 		var strokes: Array[PackedVector2Array] = []
 		for pts in stop_layer.falls_back_strokes(stop_layer.falls[i]):

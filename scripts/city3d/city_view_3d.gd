@@ -246,6 +246,59 @@ func set_landmark_beams(on: bool) -> void:
 				break
 
 
+## Critic r6 raid (the plan step's bright off-target masses): hides every drawn node whose name holds one of `words`
+## (case-insensitive) and whose bounds' centre lies farther than `keep_r` BU (ground plane) from all of `keep` (world
+## points), and shows again the ones it hid before (`words` empty: only shows them again). A view call, no rule reads it.
+func set_plan_damp(words: PackedStringArray, keep: Array[Vector3], keep_r: float) -> void:
+	for n: GeometryInstance3D in _plan_damped:
+		if is_instance_valid(n):
+			n.visible = true
+	_plan_damped.clear()
+	if words.is_empty():
+		return
+	for node: Node in find_children("*", "GeometryInstance3D", true, false):
+		var g := node as GeometryInstance3D
+		if not g.visible:
+			continue
+		var nm: String = String(g.name).to_lower()
+		var hit: bool = false
+		for w: String in words:
+			if nm.contains(w.to_lower()):
+				hit = true
+				break
+		if not hit:
+			continue
+		var c: Vector3 = g.global_transform * g.get_aabb().get_center()
+		var near: bool = false
+		for k: Vector3 in keep:
+			if Vector2(c.x - k.x, c.z - k.z).length() <= keep_r:
+				near = true
+				break
+		if not near:
+			g.visible = false
+			_plan_damped.append(g)
+
+
+## Critic r6 raid (the plan step's white shore lines): scales city_water.gdshader's `foam_gain` on every water surface
+## by `k` (1 = as set; the set value is kept on the material's meta, so any k is relative to it). A view call.
+func set_water_foam(k: float) -> void:
+	for node: Node in find_children("*", "GeometryInstance3D", true, false):
+		var m := (node as GeometryInstance3D).material_override as ShaderMaterial
+		if m == null or m.shader == null or m.shader.resource_path != WATER_SHADER_PATH:
+			continue
+		if not m.has_meta(&"foam_base"):
+			var v: Variant = m.get_shader_parameter(&"foam_gain")
+			m.set_meta(&"foam_base", float(v) if v != null else 0.3)
+		m.set_shader_parameter(&"foam_gain", float(m.get_meta(&"foam_base")) * k)
+
+
+const WATER_SHADER_PATH := "res://shaders/city/city_water.gdshader"
+
+
+## Critic r6 raid: the nodes set_plan_damp hid (shown again on the next call).
+var _plan_damped: Array[GeometryInstance3D] = []
+
+
 ## Parents `node` under layer `layer_name`; `ground_pass`: its visual instances also draw
 ## in the ground-only pass (seen under see-through buildings).
 func add_to_layer(layer_name: StringName, node: Node3D, ground_pass: bool = false) -> void:

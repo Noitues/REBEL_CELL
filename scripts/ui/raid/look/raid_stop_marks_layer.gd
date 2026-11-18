@@ -122,7 +122,7 @@ func _ring_halos() -> void:
 		var pts: PackedVector2Array = Transform2D(0.0, look.pencil_ring_halo_offset) * PackedVector2Array(rg["pts"])
 		if pts.size() > 1:
 			draw_polyline(pts, Color(Palette.INK, look.pencil_ring_halo_alpha),
-				GreasePencilMark.stroke_width(bool(rg["hero"])) + look.pencil_ring_halo_px)
+				GreasePencilMark.stroke_width(bool(rg["hero"])) * float(rg.get("w_k", 1.0)) + look.pencil_ring_halo_px)
 
 
 func _ring(s: Dictionary) -> void:
@@ -292,7 +292,9 @@ func pencil_rings() -> Array[Dictionary]:
 			pts = Transform2D(ax[1] * k, ax[2] * k, gc) * PencilShapes.hand_circle(Vector2.ZERO, Vector2.ONE, RING_SEED, look.pencil_ring_turns, 0.0, look.pencil_ring_tail)
 			c = gc
 			radii = hw * k
-		out.append({"key": "ring_%s" % String(s["id"]), "c": c, "radii": radii, "ink": ink, "hero": look.pencil_ring_hero, "pts": pts})
+		# critic r6 (judge: B5's later stops read at a glance): THEN and END . HQ in a thicker wax (RaidLook pencil_ring_later_w_k)
+		var w_k: float = look.pencil_ring_later_w_k if String(s["state"]) in [RaidStopMarks.NEXT, RaidStopMarks.HQ_END] else 1.0
+		out.append({"key": "ring_%s" % String(s["id"]), "c": c, "radii": radii, "ink": ink, "hero": look.pencil_ring_hero, "pts": pts, "w_k": w_k})
 	return out
 
 

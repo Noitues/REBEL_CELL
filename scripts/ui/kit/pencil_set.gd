@@ -84,9 +84,10 @@ func begin() -> void:
 ## A mark `key` of `strokes` (local px, in writing order) in `ink`, dashed for a what-if. With
 ## `progress` AUTO it writes itself on; else it is written to `progress` and wiped from
 ## `wiped` (shares of its length) as its owner drives them. `hero`: the hero weight (the aim,
-## a TARGET ring; GreasePencilMark.hero).
+## a TARGET ring; GreasePencilMark.hero). `width_share`: GreasePencilMark.width_share (1 = the kit's width); a change
+## re-lays the mark's lines.
 func stroke(key: String, strokes: Array[PackedVector2Array], ink: GreasePencilMark.Ink, progress: float = AUTO,
-		wiped: float = 0.0, dashed: bool = false, seed: int = 1, hero: bool = false) -> GreasePencilMark:
+		wiped: float = 0.0, dashed: bool = false, seed: int = 1, hero: bool = false, width_share: float = 1.0) -> GreasePencilMark:
 	_used[key] = true
 	var m: GreasePencilMark = _marks.get(key)
 	var driven := progress >= 0.0
@@ -100,7 +101,8 @@ func stroke(key: String, strokes: Array[PackedVector2Array], ink: GreasePencilMa
 	m.dashed = dashed
 	m.seed = seed
 	m.hero = hero
-	var h := 0
+	m.width_share = width_share
+	var h := 0 if width_share == 1.0 else hash(width_share)
 	for s in strokes:
 		if s.size() > 0:
 			h = hash([h, s.size(), Vector2i(s[0]), Vector2i(s[s.size() - 1]), Vector2i(s[s.size() / 2])])
