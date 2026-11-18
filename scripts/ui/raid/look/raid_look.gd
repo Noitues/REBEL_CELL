@@ -287,6 +287,16 @@ const PATH := "res://content/config/raid_look.tres"
 ## B3's city grade on the raid city's picture (shaders/city/city_map_grade.gdshader): a lit spot round each stop on the
 ## board (its radius and falloff, px), the city off the spots dimmed and desaturated (value, saturation, the cool wash
 ## and its share) and the spots lifted; our marks are drawn over it and stay bright.
+## Critic r3 (judge raid_ig2: the target's slots unreadable at the whole-route frame; B5 frames the stops close): the
+## plan step frames the stops in the free window under the top banner (px) and inside its sides (px), with this margin
+## (BU, a stop ring's reach) and share of the extent each side, down to this ortho (BU across the window). Other steps
+## keep CityConfig raid_fit_route_*.
+@export var plan_frame_on: bool = true
+@export var plan_frame_top_px: float = 70.0
+@export var plan_frame_side_px: float = 10.0
+@export var plan_frame_margin_bu: float = 14.0
+@export var plan_frame_margin_share: float = 0.03
+@export var plan_frame_min_ortho: float = 60.0
 @export var raid_grade_on: bool = true
 @export var raid_grade_r: float = 130.0
 @export var raid_grade_soft: float = 220.0

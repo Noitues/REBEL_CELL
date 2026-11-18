@@ -77,3 +77,12 @@ func test_pencil_rings_are_hero_width_over_a_drop_shadow() -> void:
 	assert_eq(rings.size(), 3)
 	for rg in rings:
 		assert_true(bool(rg["hero"]), "%s in the hero width" % String(rg["key"]))
+
+
+func test_the_plan_step_frames_tighter_than_the_other_steps() -> void:
+	var look: RaidLook = RaidLook.shared()
+	var cfg: CityConfig = CityView3D.CONFIG
+	assert_true(look.plan_frame_on)
+	assert_lt(look.plan_frame_margin_bu, cfg.raid_fit_margin, "a smaller margin than the whole-route frame")
+	assert_lt(look.plan_frame_margin_share, cfg.raid_fit_margin_share, "a smaller safe share than the whole-route frame")
+	assert_lt(look.plan_frame_min_ortho, cfg.raid_fit_min, "and it may zoom past the whole-route clamp")
