@@ -127,6 +127,24 @@ static func previews(st: Array, step: String) -> Array[int]:
 	return out
 
 
+## Critic r3 raid (judge raid_ig2, B5's lit city): the city grade's light pools: `focus` = the index of the stop being
+## fought (CUR) when its mark is on the board, else -1 (its landmark takes the warm pool); `pools` = the other stops
+## still in the corp's plan (NEXT, the HQ end) on the board, in route order (cool pools). A fallen, held or taken stop
+## is not lit. Indices into `st` (each with "state" and "on").
+static func grade_lights(st: Array) -> Dictionary:
+	var focus: int = -1
+	var pools: Array[int] = []
+	for i in st.size():
+		if not bool(st[i].get("on", false)):
+			continue
+		var state: String = String(st[i]["state"])
+		if state == CUR and focus < 0:
+			focus = i
+		elif state in [NEXT, HQ_END]:
+			pools.append(i)
+	return {"focus": focus, "pools": pools}
+
+
 ## The faint slot squares previewed on a stop's lot: `quad` = the lot's four screen corners (in order round it),
 ## `pattern` = slot centres as shares of the lot (0..1 each way), `half` = each slot's half size as a share of the lot.
 ## Each slot is the lot's own quad scaled down round its centre (bilinear, so it lies on the lot's projected plane).

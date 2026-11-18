@@ -637,6 +637,15 @@ func free_rect() -> Rect2:
 	return _free_rect()
 
 
+## Critic r3 (judge raid_ig2, B5): the window the plan step frames its stops in: the free window under the top banner
+## (RaidLook plan_frame_top_px) and inside its sides (plan_frame_side_px).
+func plan_frame_rect() -> Rect2:
+	var lk: RaidLook = RaidLook.shared()
+	var f: Rect2 = _free_rect()
+	return Rect2(f.position + Vector2(lk.plan_frame_side_px, lk.plan_frame_top_px),
+		f.size - Vector2(lk.plan_frame_side_px * 2.0, lk.plan_frame_top_px))
+
+
 ## SC4c: the window the panels leave free (the raid is framed in it, the moments are laid in it).
 func _free_rect() -> Rect2:
 	var v: Vector2 = _vs()
@@ -724,6 +733,13 @@ func _place() -> void:
 	var free: Rect2 = _free_rect()
 	# critic r1 (raid 5): the whole stop route framed, inside SC4c's free window
 	var cam: CityIsoCamera = BRaidStage.camera(cfg, g, free.size, at, frame_lots() if cfg.raid_fit_route_always else route)
+	# critic r3 (judge raid_ig2, B5): planning frames the stops tighter (RaidLook plan_frame_*), under the top banner
+	var lk: RaidLook = RaidLook.shared()
+	var fl: PackedVector2Array = frame_lots()
+	if lk.plan_frame_on and step() == STEP_PLAN and fl.size() > 1:
+		free = plan_frame_rect()
+		cam = BRaidStage.camera_fit(cfg, g, free.size, at, fl, lk.plan_frame_margin_bu, lk.plan_frame_margin_share,
+			lk.plan_frame_min_ortho, cfg.raid_fit_route_max)
 	# SC4c: framed in the free window, drawn on the full picture: the same px per world unit, the framed grid kept in the window
 	cam.ortho *= r.size.x / free.size.x
 	cam.viewport = r.size

@@ -121,6 +121,23 @@ static func camera(cfg: CityConfig, g: RaidGrid, size: Vector2, origin: Vector2,
 	return cam
 
 
+## Critic r3 (judge raid_ig2, B5's plan framing): the camera that frames grid `g` laid round `origin` and the lots
+## `extra` in a view of `size` px with `margin` BU and a `share` of the framed extent each side, its ortho clamped to
+## `lo`..`hi` (the plan step's tighter frame; camera() keeps the config's route numbers for the other steps).
+static func camera_fit(cfg: CityConfig, g: RaidGrid, size: Vector2, origin: Vector2, extra: PackedVector2Array,
+		margin: float, share: float, lo: float, hi: float) -> CityIsoCamera:
+	var cam := CityIsoCamera.for_view(cfg, VIEW, size)
+	var pts: Array[Vector3] = []
+	for c in [Vector2(-0.5, -0.5), Vector2(g.w - 0.5, -0.5), Vector2(-0.5, g.h - 0.5), Vector2(g.w - 0.5, g.h - 0.5)]:
+		pts.append(CityIsoCamera.lot_to_world(cfg, cell_lot(cfg, g, c.x, c.y, origin)))
+	cam.target = (pts[0] + pts[3]) * 0.5
+	for lp in extra:
+		pts.append(CityIsoCamera.lot_to_world(cfg, lp))
+	cam.fit(pts, margin, lo, hi)
+	cam.ortho = clampf(cam.ortho * (1.0 + share * 2.0), lo, hi)
+	return cam
+
+
 ## Screen centers of every cell (index = cell id) under `cam`, the grid laid round `origin`.
 static func centers(cfg: CityConfig, g: RaidGrid, cam: CityIsoCamera, origin: Vector2) -> PackedVector2Array:
 	var out := PackedVector2Array()
