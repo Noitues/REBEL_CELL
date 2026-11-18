@@ -50,15 +50,15 @@ const OVER_CHIP := Vector2(22, 18)
 const OVER_CHIPS_MAX := 6
 ## The right page's program stickers: the box (the fight hand's is 152 x 92), the column width, the stickers' top, the
 ## column height and where the hover-only Partners line sits in a column.
-const STICKER_SIZE := Vector2(168, 124)
+const STICKER_SIZE := Vector2(168, 148)
 const COL_W := 170.0
 const STICKER_Y := 190.0
-const COL_H := 330.0
-const PARTNERS_Y := 292.0
+const COL_H := 372.0
+const PARTNERS_Y := 316.0
 const MINI_SIZE := Vector2(76, 60)
 ## The implant page: the chip box and its top; the fore-edge tab's chip and row step.
 const IMP_Y := 180.0
-const IMP_CHIP := 150.0
+const IMP_CHIP := 210.0
 ## SC5g: the next-page index card taped to the book edge (names and rarity only), its tilt and tape.
 const CARD_POS := Vector2(1022, 206)
 const CARD_W := 224.0
@@ -72,7 +72,7 @@ const CARD_TAPE := Vector2(72, 20)
 const CARD_TAPE_TILT := -5.0
 const CARD_SHADOW_PX := 4
 ## SC5g: the controls bar (SKIP / REROLL / BACK) sits up under the stickers' rules, next to what it acts on.
-const UP_RULE_Y := 548.0
+const UP_RULE_Y := 584.0
 const UP_CONTROLS_DY := 7.0
 ## SC5g: the location strip behind the crumb.
 const CRUMB_PAD := 10.0
@@ -133,6 +133,8 @@ var _printout: BLossPrintout = null
 var _offer: StreetOfferState = null
 var _announced: StreetOfferState = null
 var _confirm: Button = null
+## SC5i: CONFIRM was pressed (the picks are on their way): every pick on the page reads as ink, not pencil.
+var _sent: bool = false
 ## The reward flights CONTINUE has sent for this offer (`reward_flights`).
 var _flights: Array[Dictionary] = []
 ## SC5e: the picked stickers' flight is running (the moves wait for it), the moves it holds, the flying controls
@@ -358,7 +360,9 @@ func confirm() -> void:
 	if ctls.is_empty() or not Motion.live(NotebookLook.shared().peel_motion):
 		_send_held()
 		return
-	_start_flight(ctls)
+	_sent = true  # SC5i: the sum inks, the box ticks, SKIP / REROLL strike through while the sticker flies
+	_rebuild()
+	_start_flight(_flight_controls(moves))
 
 
 ## SC5e: the sticker controls of the picked programs (`card:` / `uniq:` moves that are not a skip) that fly to the deck.
@@ -422,6 +426,7 @@ func _send_held() -> void:
 		if gs.c.offer != _fly_offer or gs.c.screen != _fly_screen:
 			break
 		intent.emit(m)
+	_sent = false
 
 
 ## MotionSkip: the flight runs (the peel or the carry).
@@ -480,6 +485,7 @@ func _rebuild() -> void:
 	if c.offer != _offer:
 		_offer = c.offer
 		_flights.clear()
+		_sent = false
 		sel_card = ""
 		sel_imp = ""
 		sel_uq = ""
@@ -649,6 +655,18 @@ func _build_crumb(k: StringName) -> void:
 	strip.add_child(l)
 
 
+## SC5i: the primary's word while a right page follows the one shown and a pick is selected ("FLIP TO IMPLANT >"), else "".
+func _flip_word(k: StringName) -> String:
+	var o: StreetOfferState = gs.c.offer
+	if o == null or k in [K_TERMINAL, K_LOST] or pending_moves().is_empty():
+		return ""
+	var pages: Array[StringName] = _pages_now(o)
+	var at: int = pages.find(_pix)
+	if at < 0 or at + 1 >= pages.size():
+		return ""
+	return tr("FLIP TO %s >") % _page_title(pages[at + 1])
+
+
 ## The big plate button (CONTINUE / TAKE IT / GRID VIEW) with its [SPACE] key hint.
 func _build_confirm(k: StringName) -> void:
 	var word: String = tr("CONTINUE")
@@ -658,6 +676,11 @@ func _build_confirm(k: StringName) -> void:
 		ink = BRewardLook.LIME
 	elif k == K_LOST:
 		word = tr("GRID VIEW")
+	var font_step: int = UiTheme.HEADING
+	var flip: String = _flip_word(k)
+	if flip != "":  # SC5i: a page follows: the primary says it turns the page
+		word = flip
+		font_step = UiTheme.TITLE
 	var b := Button.new()
 	b.name = "Confirm"
 	b.text = word
@@ -667,7 +690,7 @@ func _build_confirm(k: StringName) -> void:
 		b.position = Vector2(_printout.position.x + (_printout.size.x - CONFIRM_SIZE.x) * 0.5, _printout.position.y +
 			_printout.size.y + UiTheme.SP_M)
 	b.add_theme_font_override("font", Palette.display())
-	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.HEADING))
+	b.add_theme_font_size_override("font_size", UiTheme.font_px(font_step))
 	b.add_theme_color_override("font_color", ink)
 	b.add_theme_color_override("font_hover_color", ink.lightened(0.2))
 	b.add_theme_color_override("font_disabled_color", Color(ink, 0.35))
@@ -762,10 +785,23 @@ func _build_pocket(k: StringName) -> void:
 	p.add_child(under)
 	var names := PackedStringArray()
 	var adds: int = 0
+	var pencil: int = 0  # SC5i: the picks still open (selected, not final)
+	var taken_in: int = 0  # the picks already in the deck count (n includes them)
+	if o != null and k != K_TERMINAL:
+		if o.card_taken and sel_card != "" and sel_card != "skip":
+			taken_in += 1
+			names.append(tr("+%d %s") % [1, _card_word(sel_card)])
+		if not o.uq.is_empty() and bool(o.uq["done"]) and sel_uq != "" and sel_uq != "skip":
+			taken_in += 1
+			names.append(tr("+%d %s") % [1, _card_word(sel_uq)])
 	for m in pending_moves():
 		if (m.begins_with("card:") or m.begins_with("uniq:")) and not m.ends_with(":skip"):
 			adds += 1
+			if not _move_inked(o, m):
+				pencil += 1
 			names.append(tr("+%d %s") % [1, _card_word(m.get_slice(":", 1))])
+	adds += taken_in
+	var base: int = n - taken_in
 	var line := Control.new()
 	line.position = Vector2(UiTheme.SP_M, 56)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -774,12 +810,16 @@ func _build_pocket(k: StringName) -> void:
 		line.name = "DeckCount"
 		line.add_child(BNotebookLook.word(tr("%d CARDS") % n, hpx, ink))
 	else:
-		line.name = "DeckPencil"
 		var eq := HBoxContainer.new()
 		eq.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		eq.add_theme_constant_override("separation", 0)
-		eq.add_child(BNotebookLook.word("%d + %d = " % [n, adds], hpx, ink))
-		eq.add_child(BNotebookLook.word(str(n + adds), hpx, Palette.KRAFT_RED))
+		if pencil > 0:  # SC5i: still a selection: pencil, with a question mark
+			line.name = "DeckPencil"
+			eq.add_child(BNotebookLook.word(tr("%d + %d ?") % [base, adds], hpx, Color(ink, DeckPocket.PENCIL_ALPHA)))
+		else:  # final: ink, the total in red
+			line.name = "DeckInked"
+			eq.add_child(BNotebookLook.word("%d + %d = " % [base, adds], hpx, ink))
+			eq.add_child(BNotebookLook.word(str(base + adds), hpx, Palette.KRAFT_RED))
 		line.add_child(eq)
 	p.add_child(line)
 	var chip_text: String = ""
@@ -802,7 +842,8 @@ func _build_pocket(k: StringName) -> void:
 	p.self_modulate.a = 0.0
 	for ch: Control in [cap, under, line]:
 		ch.visible = false
-	_pocket = DeckPocket.new(n, n if k == K_TERMINAL else n + adds)
+	_pocket = DeckPocket.new(n if k == K_TERMINAL else base, n if k == K_TERMINAL else base + adds)
+	_pocket.provisional = pencil > 0
 	if op != null:  # art r4: the deck's own cards stand in the pocket (front of the deck first)
 		var keys := PackedStringArray()
 		var kinds := PackedStringArray()
@@ -843,11 +884,11 @@ func _build_checklist(k: StringName, y0: float) -> float:
 			sfx = tr("or skip / reroll %d cr") % PriceRules.reroll_price(o.rerolls, gs.K)
 		elif not o.card_taken:
 			sfx = tr("or skip")
-		rows.append([tr("peel 1 program"), sfx, o.card_taken or sel_card != ""])
+		rows.append([tr("peel 1 program"), sfx, _card_inked(o)])
 		if not o.imps.is_empty() and not o.imp_taken:
-			rows.append([tr("take 1 implant"), tr("next page"), sel_imp != ""])
+			rows.append([tr("take 1 implant"), tr("next page"), _imp_inked(o)])
 		if not o.uq.is_empty() and not bool(o.uq["done"]):
-			rows.append([tr("take 1 unique card"), tr("next page"), sel_uq != ""])
+			rows.append([tr("take 1 unique card"), tr("next page"), _uq_inked(o)])
 		if k == K_ROUTER or k == K_ELITE:
 			var rec: Dictionary = gs.c.last
 			if int(rec.get("over", 0)) > 0 or int(rec.get("credFast", 0)) > 0:
@@ -984,6 +1025,29 @@ func _pages_now(o: StreetOfferState) -> Array[StringName]:
 	return out
 
 
+## SC5i: a pick reads as ink (not pencil) once it is final: sent, taken, or its page was flipped past (BACK takes it back to
+## pencil, the pick is open again).
+func _card_inked(o: StreetOfferState) -> bool:
+	return sel_card != "" and (o.card_taken or _sent or _pix != P_CARDS)
+
+
+func _imp_inked(o: StreetOfferState) -> bool:
+	return sel_imp != "" and (o.imp_taken or _sent or _pix == P_UNIQ)
+
+
+func _uq_inked(o: StreetOfferState) -> bool:
+	return sel_uq != "" and (_sent or (not o.uq.is_empty() and bool(o.uq["done"])))
+
+
+## Whether the pending move `m` reads as ink.
+func _move_inked(o: StreetOfferState, m: String) -> bool:
+	if m.begins_with("card:"):
+		return _card_inked(o)
+	if m.begins_with("imp:"):
+		return _imp_inked(o)
+	return _uq_inked(o)
+
+
 func _stamp_word(k: StringName) -> String:
 	match k:
 		K_ELITE: return tr("ELITE DOWN")
@@ -1102,16 +1166,16 @@ func _or_label(pg: Control, y: float = BNotebookLook.CONTROLS_Y) -> void:
 
 func _build_reward(k: StringName) -> void:
 	var o: StreetOfferState = gs.c.offer
-	_build_left(k)
 	var pages: Array[StringName] = _pages_now(o)
+	if not pages.is_empty() and not pages.has(_pix):
+		_pix = pages[0]  # SC5i: before the left page reads the shown page's pick state
+	_build_left(k)
 	if pages.is_empty():
 		var pg0 := Control.new()
 		pg0.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_right.add_child(pg0)
 		_page_head(pg0, tr("PROGRAMS"), tr("card pick settled"), k, "")
 		return
-	if not pages.has(_pix):
-		_pix = pages[0]
 	for i in pages.size():
 		var id: StringName = pages[i]
 		var pg := Control.new()
@@ -1162,7 +1226,7 @@ func _program_col(pg: Control, key: String, idx: int, x: float, w: float, rarity
 	if partners != "":
 		var pl: Label = BNotebookLook.label(partners.to_lower(), Palette.hand(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK, true)
 		pl.name = "Partners"
-		pl.position = Vector2(UiTheme.SP_XS, PARTNERS_Y)
+		pl.position = Vector2(UiTheme.SP_XS, maxf(PARTNERS_Y, rl.position.y + rl.get_minimum_size().y + UiTheme.SP_S))
 		pl.size = Vector2(w - UiTheme.SP_S, 0)
 		col.add_child(pl)
 	return st
@@ -1197,6 +1261,9 @@ func _build_cards_page(pg: Control, o: StreetOfferState, k: StringName) -> void:
 	skip.pressed.connect(func() -> void: select_move("card:skip"))
 	pg.add_child(skip)
 	items["card:skip"] = skip
+	var inked: bool = _card_inked(o)  # SC5i: a final pick closes SKIP / REROLL (struck through)
+	if inked:
+		_strike(skip)
 	var after: float = skip.position.x + skip.size.x + UiTheme.SP_L
 	if not o.power_pick:
 		var pr: int = PriceRules.reroll_price(o.rerolls, gs.K)
@@ -1206,16 +1273,31 @@ func _build_cards_page(pg: Control, o: StreetOfferState, k: StringName) -> void:
 		rr.name = "Move_reroll"
 		rr.set_meta("move", "reroll")
 		rr.position = Vector2(after, UP_RULE_Y + UP_CONTROLS_DY)
-		rr.disabled = why != ""
+		rr.disabled = why != "" or inked
 		rr.tooltip_text = why
 		rr.pressed.connect(func() -> void: intent.emit("reroll"))
 		pg.add_child(rr)
 		buttons["reroll"] = rr
+		if inked:
+			_strike(rr)
 		after += rr.size.x + UiTheme.SP_M
 	var have: Label = BNotebookLook.small(tr("you have %d cr") % gs.c.purse(), UiTheme.font_px(UiTheme.BODY), Palette.INK)
 	have.name = "YouHave"
 	have.position = Vector2(after, UP_RULE_Y + UP_CONTROLS_DY + 6.0)
 	pg.add_child(have)
+
+
+## SC5i: `b` closed for good: its word struck through in ink and the button off.
+func _strike(b: Button) -> void:
+	b.disabled = true
+	b.set_meta("struck", true)
+	var line := ColorRect.new()
+	line.name = "Strike"
+	line.color = Palette.INK
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.position = Vector2(UiTheme.SP_XS, b.size.y * 0.5)
+	line.size = Vector2(b.size.x - UiTheme.SP_XS * 2.0, 2.0)
+	b.add_child(line)
 
 
 ## An implant chip button (the chip tile on paper; a single halo when picked) of `px` square, with its rarity color.
@@ -1279,7 +1361,7 @@ func _build_imps_page(pg: Control, o: StreetOfferState, k: StringName, back: Str
 		chip.pressed.connect(func() -> void: toggle_move("imp:" + id))
 		col.add_child(chip)
 		items["imp:" + id] = chip
-		_implant_text(col, id, i, IMP_CHIP + UiTheme.SP_S, w, UiTheme.BODY)
+		_implant_text(col, id, i, IMP_CHIP + UiTheme.SP_S, w, UiTheme.LABEL)  # SC5i: the page's lower third carries the rules large
 	_controls_bar(pg, back, UP_RULE_Y)
 	_or_label(pg, UP_RULE_Y + UP_CONTROLS_DY)
 	var skip: Button = BNotebookLook.plain_button(tr("SKIP IMPLANT"), UiTheme.font_px(UiTheme.TITLE), Palette.PAPER, sel_imp == "skip")
