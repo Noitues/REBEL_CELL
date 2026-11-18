@@ -58,11 +58,8 @@ const SHELF_GAP := 8.0
 ## SC5f: the upgrades block (mods / RARE / FORTIFY / TRAIN) is secondary: its keyline alpha, its tile word's size; the Undo
 ## control's size at the 1920 reference (px) and the key caps' edge.
 const UPGRADES_EDGE_ALPHA := 0.4
-## RH1: the upgrades strip itself has no backing box (its chips carry their own plates); fill alpha 0 so the city shows through.
-const UPG_STRIP_FILL_ALPHA := 0.0
 const UPGRADES_WORD_PX := UiTheme.LABEL
 const UNDO_SIZE := Vector2(112, 40)
-const KEYCAP_EDGE_PX := 2.0
 const UNDO_DISABLED_ALPHA := 0.55
 const TEXT_KEY := Palette.TEXT_MID
 const UNDO_KEY := KEY_Z
@@ -980,9 +977,7 @@ func _panel(nm: String, r: Rect2) -> VBoxContainer:
 	bg.name = nm
 	bg.position = r.position
 	bg.size = r.size
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(PANEL, GLASS_ALPHA)
-	bg.add_theme_stylebox_override("panel", sb)
+	bg.add_theme_stylebox_override("panel", BHqLook.glass(Color(TEAL, 0.6), Color(PANEL, GLASS_ALPHA), UiTheme.SP_XS))
 	add_child(bg)
 	var sc := ScrollContainer.new()
 	sc.name = "S"
@@ -1152,6 +1147,7 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 				var rs := Button.new()
 				rs.name = "RestartRaid"
 				rs.text = tr("RESTART RAID")
+				_kit_chip(rs)
 				rs.pressed.connect(func() -> void: restart_requested.emit())
 				buttons["RestartRaid"] = rs
 				chips.add_child(rs)
@@ -1160,11 +1156,11 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 		STEP_AFTER:
 			text = tr("CONTINUE")
 			move = "continue"
-	var b := Button.new()
+	# CO1: the primary verb is a die-cut vinyl sticker (TO FIELD SUPPLY yellow, SEND IT pink, CONTINUE white)
+	var fill: VinylSticker.Fill = VinylSticker.Fill.YELLOW if sp == STEP_BRIEF else (VinylSticker.Fill.PINK if move == "round" else VinylSticker.Fill.WHITE)
+	var b: VinylButton = VinylButton.new(text, fill, UiTheme.HEADING)
 	b.name = "Primary"
-	b.text = text
 	b.tooltip_text = (tr("bring %d credits") % bring + "  .  " if sp == STEP_BRIEF else "") + tr("SPACE")
-	_sticker_button(b, Palette.CELL_ACID if sp == STEP_BRIEF else (Palette.CELL_PINK if move == "round" else Palette.TEXT_HI))
 	if move != "":
 		b.set_meta("move", move)
 		b.pressed.connect(func() -> void: intent.emit(move))
@@ -1218,9 +1214,8 @@ func _build_inventory_chip(st: BRaidState) -> void:
 	tg.size = Vector2(COL_W, INV_H) * u
 	tg.add_theme_font_override("font", Palette.display())
 	tg.add_theme_font_size_override("font_size", maxi(UiTheme.font_px(UiTheme.CAPTION), roundi(UiTheme.font_px(UiTheme.LABEL) * 0.9)))
-	tg.add_theme_color_override("font_color", TEAL)
-	for sn in ["normal", "hover", "pressed"]:
-		tg.add_theme_stylebox_override(sn, BRewardLook.box(Color(BHqLook.GLASS, GLASS_ALPHA), Color(TEAL, 0.9) if sn != "hover" else BRewardLook.LIME, 2.0, 4))
+	GlassPanel.style_chip(tg, TEAL, TEAL)
+	tg.add_theme_font_override("font", Palette.display())
 	tg.pressed.connect(func() -> void:
 		_inv_open = not _inv_open
 		_rebuild())
@@ -1239,47 +1234,34 @@ func _small_chips(row: Control) -> void:
 ## RH1: one button as the kit's small glass chip (caption size, teal keyline, lime on hover): no default Godot button is left on
 ## the raid screen.
 func _kit_chip(bt: Button) -> void:
+	GlassPanel.style_chip(bt, TEAL, Palette.TEXT_HI)
 	bt.add_theme_font_override("font", Palette.display())
 	bt.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
-	bt.add_theme_color_override("font_color", Palette.TEXT_HI)
 	bt.add_theme_color_override("font_hover_color", BRewardLook.LIME)
-	bt.add_theme_color_override("font_disabled_color", Color(Palette.TEXT_HI, UNDO_DISABLED_ALPHA))
-	for sn in ["normal", "hover", "pressed", "disabled"]:
-		var edge: Color = BRewardLook.LIME if sn == "hover" or sn == "pressed" else Color(TEAL, UNDO_DISABLED_ALPHA if sn == "disabled" else 0.6)
-		var sbx: StyleBoxFlat = BRewardLook.box(Color(BHqLook.GLASS, GLASS_ALPHA), edge, 1.0, 3)
-		sbx.content_margin_left = UiTheme.SP_S
-		sbx.content_margin_right = UiTheme.SP_S
-		sbx.content_margin_top = UiTheme.SP_XS
-		sbx.content_margin_bottom = UiTheme.SP_XS
-		bt.add_theme_stylebox_override(sn, sbx)
 
 
 ## SC5f: a key cap (the word of the key in a small glass box with a keyline), the hint under SEND IT and beside UNDO.
 func _keycap(word: String) -> Control:
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sb: StyleBoxFlat = BRewardLook.box(Color(BHqLook.GLASS, GLASS_ALPHA), Color(TEAL, 0.9), KEYCAP_EDGE_PX, 3)
-	sb.content_margin_left = UiTheme.SP_S
-	sb.content_margin_right = UiTheme.SP_S
-	sb.content_margin_top = 1.0
-	sb.content_margin_bottom = 1.0
+	var sb := GlassPanel.new(Color(BHqLook.GLASS, GLASS_ALPHA), Color(TEAL, 0.9), false, false)
+	sb.set_content_margin(SIDE_LEFT, UiTheme.SP_S)
+	sb.set_content_margin(SIDE_RIGHT, UiTheme.SP_S)
+	sb.set_content_margin(SIDE_TOP, 1.0)
+	sb.set_content_margin(SIDE_BOTTOM, 1.0)
 	p.add_theme_stylebox_override("panel", sb)
 	var l: Label = BRewardLook.text(word, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), TEXT_KEY)
 	p.add_child(l)
 	return p
 
 
-## SC5f: UNDO's plate: SEND IT's display face on a die-cut plate in the teal of the shelf's chips; dimmed (never a ghost) when disabled.
+## SC5f / CO1: UNDO is a real control, a glass chip in the teal of the shelf's chips at SEND IT's lettering size; dimmed (never a
+## ghost) when disabled.
 func _undo_style(b: Button) -> void:
+	GlassPanel.style_chip(b, TEAL, Palette.TEXT_HI)
 	b.add_theme_font_override("font", Palette.display())
 	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
-	b.add_theme_color_override("font_color", Palette.TEXT_HI)
 	b.add_theme_color_override("font_hover_color", BRewardLook.LIME)
-	b.add_theme_color_override("font_disabled_color", Color(Palette.TEXT_HI, UNDO_DISABLED_ALPHA))
-	b.add_theme_stylebox_override("normal", BRewardLook.box(BRewardLook.BODY, TEAL, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("hover", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("pressed", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("disabled", BRewardLook.box(BRewardLook.BODY, Color(TEAL, UNDO_DISABLED_ALPHA), BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
 
 
 ## The brief's primary word: round 1 of a raid with the Field Supply goes TO FIELD SUPPLY, a later stop goes TO THE STOP (the
@@ -1290,29 +1272,15 @@ func _deploy_text() -> String:
 	return tr("TO FIELD SUPPLY") if first else tr("TO THE STOP")
 
 
-## The plates' sticker button (TO FIELD SUPPLY lime, SEND IT pink, CONTINUE white): display face on a dark vinyl plate
-## with the die-cut edge, the lime edge on hover.
-func _sticker_button(b: Button, ink: Color) -> void:
-	b.add_theme_font_override("font", Palette.display())
-	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.HEADING))
-	b.add_theme_color_override("font_color", ink)
-	b.add_theme_color_override("font_hover_color", ink.lightened(0.2))
-	b.add_theme_color_override("font_disabled_color", Color(ink, 0.35))
-	b.add_theme_stylebox_override("normal", BRewardLook.box(BRewardLook.BODY, BRewardLook.DIE_CUT, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("hover", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("pressed", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("disabled", BRewardLook.box(BRewardLook.BODY, Color(BRewardLook.DIE_CUT, 0.4), BRewardLook.EDGE_PX,
-		BRewardLook.CORNER_PX))
-
-
 ## Restyles a step panel's backing (`_panel`) as the plates' terminal glass with an `edge` keyline.
 func _glass(v: VBoxContainer, edge: Color) -> void:
 	var bg: PanelContainer = v.get_parent().get_parent() as PanelContainer
 	if bg != null:
-		var sb: StyleBoxFlat = BRewardLook.box(Color(BRewardLook.GLASS, GLASS_ALPHA), edge, 2.0, 2)
-		sb.content_margin_left = UiTheme.SP_S
-		sb.content_margin_right = UiTheme.SP_S
-		sb.content_margin_top = UiTheme.SP_S
+		var sb := GlassPanel.new(Color(BRewardLook.GLASS, GLASS_ALPHA), edge, false, false)
+		sb.set_content_margin(SIDE_LEFT, UiTheme.SP_S)
+		sb.set_content_margin(SIDE_RIGHT, UiTheme.SP_S)
+		sb.set_content_margin(SIDE_TOP, UiTheme.SP_S)
+		sb.set_content_margin(SIDE_BOTTOM, UiTheme.SP_S)
 		bg.add_theme_stylebox_override("panel", sb)
 
 
@@ -1331,7 +1299,7 @@ func _build_brief(v: VBoxContainer) -> void:
 	for sl in rc.get("slots", []):
 		var card := PanelContainer.new()
 		card.name = "SlotCard_%s" % String(sl["id"])
-		card.add_theme_stylebox_override("panel", BRewardLook.box(BHqLook.GLASS, Color(TEAL, 0.6), 1.0, 3))
+		card.add_theme_stylebox_override("panel", BHqLook.glass(Color(TEAL, 0.6), BHqLook.GLASS, UiTheme.SP_XS))
 		v.add_child(card)
 		var cv := VBoxContainer.new()
 		cv.add_theme_constant_override("separation", 0)
@@ -1369,13 +1337,15 @@ func _build_brief(v: VBoxContainer) -> void:
 		if p != null:
 			var m: String = "deploy:%d" % bring
 			p.text = _deploy_text()
+			if p is VinylButton:
+				(p as VinylButton).sticker.text = p.text.to_upper()
 			p.set_meta("move", m)
 			for cn in p.pressed.get_connections():
 				p.pressed.disconnect(cn["callable"])
 			p.pressed.connect(func() -> void: intent.emit(m)))
 	buttons["Bring"] = spin
 	var le: LineEdit = spin.get_line_edit()
-	le.add_theme_stylebox_override("normal", BRewardLook.box(Color(BHqLook.GLASS, GLASS_ALPHA), Color(TEAL, 0.6), 1.0, 3))
+	le.add_theme_stylebox_override("normal", GlassPanel.new(Color(BHqLook.GLASS, GLASS_ALPHA), Color(TEAL, 0.6), false, false))
 	le.add_theme_color_override("font_color", BRewardLook.LIME)
 	le.add_theme_font_override("font", Palette.display())
 	v.add_child(spin)
@@ -1518,7 +1488,7 @@ func _build_upgrades_strip(s: BRaidState, k: RaidContent) -> void:
 		return
 	var strip := PanelContainer.new()
 	strip.name = "UpgradesStrip"
-	var sb: StyleBoxFlat = BRewardLook.box(Color(BRewardLook.GLASS, UPG_STRIP_FILL_ALPHA), Color(BRewardLook.LIME, 0.0), 0.0, 2)
+	var sb := StyleBoxEmpty.new()  # the strip has no backing of its own (its chips carry the look)
 	var pad: float = UPG_PAD * u
 	sb.content_margin_left = pad
 	sb.content_margin_right = pad

@@ -67,7 +67,7 @@ func _draw() -> void:
 	_xf = Transform2D(deg_to_rad(TILT_DEG), c)
 	draw_set_transform_matrix(_xf)
 	var q := Rect2(paper.position - c, paper.size)
-	draw_style_box(BRewardLook.box(BRewardLook.GLASS, BHqLook.cyan(), BRewardLook.EDGE_PX, 4), q)
+	draw_style_box(GlassPanel.new(BRewardLook.GLASS, BHqLook.cyan(), false, false), q)
 	var fd: Font = Palette.display()
 	var pad: float = PAD * u
 	# row 1: the seal and the corp's name, the INTERCEPTED stamp at the right
@@ -118,8 +118,9 @@ func _stamp(at: Vector2, min_x: float) -> void:
 	var h: float = fd.get_ascent(px)
 	var origin := Vector2(at.x - w - 6.0 * u, at.y + h * 0.5)
 	draw_set_transform_matrix(_xf * Transform2D(deg_to_rad(look.stamp_tilt_deg), origin))
-	draw_rect(Rect2(Vector2(-4.0 * u, -h * 1.1), Vector2(w + 8.0 * u, h * 1.4)), look.stamp_red, false, 2.0)
-	draw_string(fd, Vector2.ZERO, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.stamp_red)
+	# CO1: red is reserved (harm); the intercept stamp is inked amber, the color of a warning that has not landed
+	draw_rect(Rect2(Vector2(-4.0 * u, -h * 1.1), Vector2(w + 8.0 * u, h * 1.4)), BRewardLook.AMBER, false, 2.0)
+	draw_string(fd, Vector2.ZERO, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, BRewardLook.AMBER)
 	draw_set_transform_matrix(_xf)
 
 

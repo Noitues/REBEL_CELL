@@ -40,9 +40,6 @@ const LEFT_W := 290.0
 const DIE_CUT_ALPHA := 0.55
 ## The dropped sticker's end scale as it dissolves into its target.
 const DISSOLVE_SCALE := 0.4
-## The UNDO sticker when there is nothing to roll back: its vinyl darkened this much, its word this opaque.
-const UNDO_DISABLED_DARKEN := 0.55
-const DISABLED_TEXT_ALPHA := 0.75
 ## The RAM row's height: the pips on the first line, the runner's status stickers on the second.
 const RAM_H := 64.0
 ## FX1: the title block stands right of the wheel's upper-right wedge marks (they sit outside the rim).
@@ -581,34 +578,17 @@ func _build_undo() -> void:
 	for b in rb.find_children("*", "Button", true, false):
 		var bb := b as Button
 		bb.text = tr("UNDO")
+		GlassPanel.style_chip(bb, TEAL, look.keyline)  # CO1: UNDO is a secondary verb, a glass chip (SEND IT is the sticker)
 		bb.add_theme_font_override("font", Palette.display())
 		bb.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.DISPLAY))
-		bb.add_theme_color_override("font_color", look.keyline)
-		bb.add_theme_color_override("font_hover_color", look.keyline)
-		bb.add_theme_color_override("font_disabled_color", Color(look.die_cut, DISABLED_TEXT_ALPHA))
 		# critic fight r1 (G1): nothing to roll back greys the sticker; the words are its tooltip
 		bb.disabled = fs.history.is_empty()
 		bb.tooltip_text = tr("Nothing to undo.") if bb.disabled else tr("UNDO [Z]")
-		bb.add_theme_stylebox_override("normal", _undo_box(Palette.STICKER_BLUE))
-		bb.add_theme_stylebox_override("hover", _undo_box(Palette.STICKER_BLUE.lightened(0.15)))
-		bb.add_theme_stylebox_override("pressed", _undo_box(Palette.STICKER_BLUE.darkened(0.15)))
-		bb.add_theme_stylebox_override("disabled", _undo_box(Palette.STICKER_BLUE.darkened(UNDO_DISABLED_DARKEN)))
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(rb)
 	col.add_child(_mono(make_label(tr("UNDO [Z]"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
 	plate.add_child(col)
-
-
-## The UNDO sticker's vinyl: a die-cut white edge round `fill`.
-func _undo_box(fill: Color) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = fill
-	sb.border_color = look.die_cut
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(6)
-	sb.set_content_margin_all(8)
-	return sb
 
 
 ## The corp SCHEDULE plate: the plan part (or SCHEDULE), NOW / T+1 / T+2 tickets, the armed types and the corp's statuses.
@@ -968,13 +948,8 @@ func _after_hud(v: VBoxContainer, s: TakeoverState) -> void:
 
 
 ## The navy terminal glass of the Hud card and the rig's plaques (opaque enough that the street never reads through).
-func _glass_box(edge: Color) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(PANEL, look.glass_alpha)
-	sb.border_color = edge
-	sb.set_border_width_all(2)
-	sb.set_content_margin_all(8)
-	return sb
+func _glass_box(edge: Color) -> GlassPanel:
+	return GlassPanel.make(edge, Color(PANEL, look.glass_alpha), 8.0)
 
 
 ## Critic fight r1 (fight_06 #1, v3_win): the Hud card's RESULT once the fight is over: the result word, what it means,

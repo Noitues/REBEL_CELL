@@ -98,7 +98,7 @@ func refresh() -> void:
 	add_child(center)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = PANEL_W
-	panel.add_theme_stylebox_override("panel", UiTheme.terminal_box())
+	panel.add_theme_stylebox_override("panel", GlassPanel.make(Palette.CLEAR, GlassPanel.FILL, UiTheme.SP_M))
 	center.add_child(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", UiTheme.SP_S)
@@ -144,6 +144,7 @@ func refresh() -> void:
 func _button(parent: Control, id: String, text: String, f: Callable) -> void:
 	var b := Button.new()
 	b.text = text
+	GlassPanel.style_chip(b)  # CO1: the one secondary button
 	b.pressed.connect(f)
 	buttons[id] = b
 	parent.add_child(b)

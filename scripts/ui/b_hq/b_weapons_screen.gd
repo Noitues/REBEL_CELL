@@ -136,8 +136,8 @@ func _chips(p: Control) -> void:
 		b.add_theme_font_override("font", Palette.display())
 		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
 		var on: bool = st == station
-		b.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.ACTIVE if on else BHqLook.GLASS, BHqLook.cyan(), 1.0, 3))
-		b.add_theme_color_override("font_color", Palette.INK if on else BHqLook.cyan())
+		GlassPanel.style_chip(b, BHqLook.cyan(), BHqLook.cyan(), on)
+		b.add_theme_font_override("font", Palette.display())
 		b.pressed.connect(func() -> void:
 			station = st
 			index = -1
@@ -195,8 +195,8 @@ func _filters(p: Control) -> void:
 		b.add_theme_font_override("font", Palette.display())
 		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
 		var on: bool = String(f) == family_filter
-		b.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.ACTIVE if on else BHqLook.GLASS, _family_color(String(f)), 1.0, 3))
-		b.add_theme_color_override("font_color", Palette.INK if on else Palette.TEXT_HI)
+		GlassPanel.style_chip(b, _family_color(String(f)), Palette.TEXT_HI, on)
+		b.add_theme_font_override("font", Palette.display())
 		var ff: String = String(f)
 		b.pressed.connect(func() -> void:
 			family_filter = ff
@@ -324,7 +324,7 @@ func _roster(p: Control, S: Dictionary) -> void:
 	glass.name = "Roster"
 	glass.position = ROSTER.position
 	glass.size = ROSTER.size
-	glass.add_theme_stylebox_override("panel", BHqLook.box(BHqLook.GLASS, BHqLook.cyan(), 2.0, 2))
+	glass.add_theme_stylebox_override("panel", BHqLook.glass(BHqLook.cyan()))
 	glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(glass)
 	var head := BHqLook.text(tr("ROSTER  .  the buyer gets the weapon  .  2 alike merge"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan())
