@@ -717,7 +717,7 @@ static func _slide(c: CityIsoCamera, d: Vector2, z: float) -> void:
 ## the run's grade through the pose's mid. {pose, rooms}; {} for an empty run. Pure for a pure `place`.
 ## E8: `group_ids` (the current room and its forks) are then brought into the frame in full (e_group_fit, zr_e_fit_group).
 static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe: Rect2, place: Callable, ground: Callable = Callable(),
-		fit_ids: Array = [], centre_id: int = -1, close: bool = false, group_ids: Array = []) -> Dictionary:
+		fit_ids: Array = [], centre_id: int = -1, close: bool = false, group_ids: Array = [], layers: Dictionary = {}) -> Dictionary:
 	var rp: Dictionary = run_pose(cfg, run, viewport, ground)
 	if rp.is_empty():
 		return {}
@@ -730,7 +730,7 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 	var ukey: String = String(run.get("run_id", ""))
 	var useed: int = ukey.hash()
 	var rooms: Dictionary = e_share_faces(cfg, place.call(rp))
-	var ug: Dictionary = e_layout_under(cfg, rooms, rp["look"], g, useed, ukey)
+	var ug: Dictionary = e_layout(cfg, rooms, layers, rp["look"], g, useed, ukey)
 	if not ug.is_empty():
 		rooms = ug["rooms"]
 	for i in maxi(cfg.zr_net_fit_passes, 1):
@@ -791,11 +791,137 @@ static func fit_e_pose(cfg: CityConfig, run: Dictionary, viewport: Vector2, safe
 		nx["section"] = section_of(cfg, cam, rp["mid"], rp["head"], rp["look"], ground, float(rp["grade"]))
 		rp = nx
 		rooms = e_share_faces(cfg, place.call(rp))
-		ug = e_layout_under(cfg, rooms, rp["look"], g, useed, ukey)
+		ug = e_layout(cfg, rooms, layers, rp["look"], g, useed, ukey)
 		if not ug.is_empty():
 			rooms = ug["rooms"]
 			rp["under"] = ug["plan"]
 	return {"pose": rp, "rooms": rooms}
+
+
+## Art lane A (netrun E11c): the E rooms laid out: the run grid (e_layout_grid) with zr_e_grid_on and the rooms' run levels
+## `layers` (id -> level index), else the section rooms into the plan's volumes (e_layout_under). Pure.
+static func e_layout(cfg: CityConfig, rooms: Dictionary, layers: Dictionary, look: Vector2, grade: float, seed: int, key: String) -> Dictionary:
+	if cfg.zr_e_grid_on and not layers.is_empty():
+		return e_layout_grid(cfg, rooms, layers, look, grade, seed, key)
+	return e_layout_under(cfg, rooms, look, grade, seed, key)
+
+
+## Art lane A (netrun E11c, coordinator on alt_E7): the run as one even grid on the cut. Each run level is a column
+## zr_e_grid_col_bu wide along the street (the columns in the run's own direction, the grid centred on the rooms' span);
+## each room a row by its tier: a frontage room its storey row above grade (from its storey in build's place: rows
+## zr_e_grid_row_bu apart from zr_e_grid_ground_bu over grade, at most zr_e_grid_up_rows), a section room a band row under
+## grade (tier 0 the basement band, tier 1 the deep band of the plan). Two rooms of one column in one row: the higher id
+## moves to the next free row away from grade (above) or deeper (below), within the rows there are. Every room stands
+## centred in its cell, its front face on the frontage's front line. The underground plan's lots are the columns (a basement
+## under each). {rooms (a copy; each moved room carries its cell), plan (as e_layout_under's)}; {} with no frontage line. Pure.
+static func e_layout_grid(cfg: CityConfig, rooms: Dictionary, layers: Dictionary, look: Vector2, grade: float, seed: int, key: String) -> Dictionary:
+	if is_nan(grade):
+		return {}
+	var lw: Vector3 = CityIsoCamera.lot_to_world(cfg, look) - CityIsoCamera.lot_to_world(cfg, Vector2.ZERO)
+	var n: Vector2 = -Vector2(lw.x, lw.z).normalized()
+	if n == Vector2.ZERO:
+		return {}
+	var ax := Vector2(-n.y, n.x)
+	var ids: Array = rooms.keys()
+	IdSort.sort_ids(ids)
+	var front: float = -INF
+	var lv_sum: Dictionary = {}
+	var a_lo: float = INF
+	var a_hi: float = -INF
+	var lmax: int = 0
+	for id in ids:
+		var rec: Dictionary = rooms[id]
+		var box: Dictionary = rec.get("box", {}) if not rec.is_empty() else {}
+		if box.is_empty():
+			continue
+		var c: Vector3 = box["centre"]
+		var a: float = ax.dot(Vector2(c.x, c.z))
+		a_lo = minf(a_lo, a)
+		a_hi = maxf(a_hi, a)
+		if plate_level(rec) == "frontage":
+			for w: Vector3 in BStreetRooms.corners(box):
+				front = maxf(front, n.dot(Vector2(w.x, w.z)))
+		if layers.has(id):
+			var li: int = int(layers[id])
+			lmax = maxi(lmax, li)
+			var acc: Array = lv_sum.get(li, [0.0, 0])
+			lv_sum[li] = [float(acc[0]) + a, int(acc[1]) + 1]
+	if front == -INF:
+		return {}
+	var dir: float = 1.0  # the run's direction along the cut: its first level's mean against its last's
+	if lv_sum.has(0) and lv_sum.has(lmax) and lmax > 0:
+		var m0: float = float(lv_sum[0][0]) / float(lv_sum[0][1])
+		var m1: float = float(lv_sum[lmax][0]) / float(lv_sum[lmax][1])
+		dir = 1.0 if m1 >= m0 else -1.0
+	var cw: float = cfg.zr_e_grid_col_bu
+	var cols: int = lmax + 1
+	var mid: float = (a_lo + a_hi) * 0.5
+	var mpb: float = maxf(cfg.fr_m_per_bu, 0.001)
+	var org: float = mid - float(cols) * 0.5 * cw - cfg.zr_e_cut_side_bu
+	var lots: Array = []
+	for li in cols:
+		var c0: float = _col_a(mid, dir, li, cols, cw) - cw * 0.5 - org
+		lots.append([c0 * mpb, (c0 + cw) * mpb])
+	lots.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) < float(q[0]))
+	var length_bu: float = float(cols) * cw + cfg.zr_e_cut_side_bu * 2.0
+	var plan: Dictionary = NetrunUnderStub.slots_along(cfg, {"length_m": length_bu * mpb, "lots": lots, "seed": seed, "key": key})
+	var b: PackedFloat32Array = cfg.zr_e_ug_bands_m
+	var taken: Dictionary = {}
+	var out: Dictionary = rooms.duplicate()
+	for id in ids:
+		var rec: Dictionary = (rooms[id] as Dictionary).duplicate()
+		var box: Dictionary = rec.get("box", {})
+		if box.is_empty() or not layers.has(id):
+			continue
+		box = box.duplicate()
+		var h: Vector3 = box["half"]
+		var s2: Vector2 = box["s"]
+		var t2: Vector2 = box["t"]
+		var dn: float = absf(s2.dot(n)) * h.x + absf(t2.dot(n)) * h.z
+		var li: int = int(layers[id])
+		var up: bool = plate_level(rec) == "frontage"
+		var row: int = 0
+		if up:
+			row = clampi(roundi((float(box["base"]) - grade - cfg.zr_e_grid_ground_bu) / maxf(cfg.zr_e_grid_row_bu, 0.01)), 0,
+				maxi(cfg.zr_e_grid_up_rows - 1, 0))
+		else:
+			row = -1 - clampi(int((rec.get("slot", {}) as Dictionary).get("tier", 0)), 0, 1)
+		var tries: int = 0
+		while taken.has("%d/%d" % [li, row]) and tries < 8:
+			if up:
+				row = row + 1 if row + 1 < cfg.zr_e_grid_up_rows else 0
+			else:
+				row = row - 1 if row - 1 >= -2 else -1
+			tries += 1
+		taken["%d/%d" % [li, row]] = true
+		var y_top: float = 0.0
+		if row >= 0:
+			y_top = grade + cfg.zr_e_grid_ground_bu + float(row) * cfg.zr_e_grid_row_bu + h.y * 2.0
+		else:
+			y_top = grade - (b[1] if row == -1 else b[3]) / mpb - cfg.zr_e_ug_inset_bu
+		var cxz: Vector2 = ax * _col_a(mid, dir, li, cols, cw) + n * (front - dn)
+		var ctr: Vector3 = box["centre"]
+		var nc := Vector3(cxz.x, y_top - h.y, cxz.y)
+		var dlt: Vector3 = nc - ctr
+		box["centre"] = nc
+		box["base"] = nc.y - h.y
+		box["top"] = nc.y + h.y
+		if box.has("door"):
+			box["door"] = (box["door"] as Vector2) + Vector2(dlt.x, dlt.z)
+		rec["box"] = box
+		rec["grid_cell"] = Vector2i(li, row)
+		out[id] = rec
+	var strata: Array[Dictionary] = []
+	for st: Dictionary in plan["strata"]:
+		var sb: Dictionary = st["box"]
+		strata.append({"kind": st["kind"], "a0": org + float(sb["a0"]) / mpb, "a1": org + float(sb["a1"]) / mpb,
+			"y0": grade - float(sb["d1"]) / mpb, "y1": grade - float(sb["d0"]) / mpb})
+	return {"rooms": out, "plan": {"strata": strata, "n": n, "ax": ax, "front": front, "grade": grade, "a_org": org}}
+
+
+## The grid column `li`'s centre along the cut (of `cols` columns `cw` wide round `mid`, in direction `dir`). Pure.
+static func _col_a(mid: float, dir: float, li: int, cols: int, cw: float) -> float:
+	return mid + dir * (float(li) - float(cols - 1) * 0.5) * cw
 
 
 ## Art lane A (netrun E11b): the widest frame (`cam.ortho`, BU at its aim) at which the shortest box of `recs` still stands

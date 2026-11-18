@@ -2917,6 +2917,14 @@ func tier_for(city_quality: int) -> int:
 ## a stand-in lot (m) when the edge has none, the footing wall (m), the metro's share of the edge, the station (m), the
 ## rock drawn under the deep band (m); the gap between two rooms in one volume (BU) and a room's inset under a volume's top.
 @export var zr_e_ug_on: bool = true
+## E11c (coordinator on alt_E7): the run as one even grid on the cut (BStreetStage.e_layout_grid): a column per run level
+## zr_e_grid_col_bu wide, the storey rows above grade zr_e_grid_row_bu apart from zr_e_grid_ground_bu over it (at most
+## zr_e_grid_up_rows), the band rows under grade from the plan's basement and deep bands.
+@export var zr_e_grid_on: bool = true
+@export var zr_e_grid_col_bu: float = 8.0
+@export var zr_e_grid_row_bu: float = 6.2
+@export var zr_e_grid_ground_bu: float = 0.3
+@export var zr_e_grid_up_rows: int = 2
 @export var zr_e_ug_bands_m: PackedFloat32Array = PackedFloat32Array([0.6, 2.4, 12.9, 15.9, 26.5])
 @export var zr_e_ug_run_m: Vector2 = Vector2(12.0, 30.0)
 @export var zr_e_ug_lot_m: float = 20.0

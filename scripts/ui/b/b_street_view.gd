@@ -298,7 +298,11 @@ func _place() -> void:
 				for nid in next_ids():
 					if not group.has(nid):
 						group.append(nid)
-				fit = BStreetStage.fit_e_pose(cfg, run, vs, e_fit_safe(safe), place, ground, ids, cid, e_close, group)
+				var lvl: Dictionary = {}  # E11c: each room's run level (the grid's columns)
+				for li in s.layers.size():
+					for nd in s.layers[li]:
+						lvl[(nd as StreetNodeState).id] = li
+				fit = BStreetStage.fit_e_pose(cfg, run, vs, e_fit_safe(safe), place, ground, ids, cid, e_close, group, lvl)
 			else:
 				var b4: Dictionary = b4_track(s)
 				fit = BStreetStage.fit_run_pose(cfg, run, vs, safe, place, ground, b4.get("track", Vector2.INF),
