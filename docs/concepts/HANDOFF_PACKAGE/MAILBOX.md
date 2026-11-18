@@ -2054,3 +2054,13 @@ Relayed by build.
    mechanical rename pass after SC5h / SC6a / SC6b land. All new frames and look text use "payload(s)" from now on (end
    screens, fight A4, shop C2 pieces, reward "peel 1 payload").
 3. **Shared panel kit:** it waits for the full-game cohesion pass. No single-screen kit work before then.
+
+### A-180 · 2026-11-17 · Designer picks END = B, Threat Assessment · LOG
+Relayed by build.
+1. **End screen:** B, the Threat Assessment sheet (pristine corp filing on LOSE, the same sheet defaced by the crew on
+   WIN). Blind judge: LOSE 8.0, WIN 7.5; ceiling reaches 8.5 with the six polish items (headline verdict + cause,
+   hand-drawn defacement, form no. / copies / signature / stamp, "next seed N" label, clipped "HOLD THE DOOR" exhibit,
+   one WIN headline).
+2. **HUD:** the normal HUD bar stays on the end screen (the HUD shows the same things on every screen).
+3. **Order:** art finishes B2 (frame, ALTS notes, port note with seams on scripts/ui/b_end/). Build ports it after SC8a
+   (end-screen data bugs) so the layout lands on correct data.
