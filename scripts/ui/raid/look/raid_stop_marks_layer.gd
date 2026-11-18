@@ -18,6 +18,8 @@ const WORDS: Dictionary = {"target": "TARGET", "then": "THEN", "end": "END . HQ"
 const BADGE_SIDES := 6
 const HEART_POINTS := 20
 const HEART_UNITS := 16.0
+## Critic r3: the seed of every grease-pencil stop ring's hand loop (the skin's wax and this layer's drop shadow share it).
+const RING_SEED := 1
 ## The HELD tick's points as shares of the ring's radius.
 const TICK: Array[Vector2] = [Vector2(-0.45, 0.0), Vector2(-0.1, 0.4), Vector2(0.55, -0.45)]
 
@@ -91,12 +93,24 @@ func _draw() -> void:
 		_preview(pv)
 	for lg in legs:
 		_leg(lg["pts"], String(lg.get("style", RaidStopMarks.STYLE_OFF if bool(lg["off"]) else RaidStopMarks.STYLE_APPROACH)))
+	_ring_halos()
 	for s in stops:
 		if bool(s["on"]):
 			_ring(s)
 	var at: Array[Vector2] = label_centres()
 	for i in stops.size():
 		_label(stops[i], at[i])
+
+
+## Critic r3 (judge raid_ig2: "THEN C1 and END . HQ rings are thin"): a dark drop shadow under each grease-pencil
+## ring, the same hand loop (RING_SEED) wider than the wax by `pencil_ring_halo_px` and moved by its offset, so the
+## rings hold over the busy city.
+func _ring_halos() -> void:
+	for rg in pencil_rings():
+		var pts: PackedVector2Array = PencilShapes.hand_circle(Vector2(rg["c"]) + look.pencil_ring_halo_offset, rg["radii"], RING_SEED)
+		if pts.size() > 1:
+			draw_polyline(pts, Color(Palette.PENCIL_SHADOW, look.pencil_ring_halo_alpha),
+				GreasePencilMark.stroke_width(bool(rg["hero"])) + look.pencil_ring_halo_px)
 
 
 func _ring(s: Dictionary) -> void:
@@ -240,7 +254,7 @@ func pencil_rings() -> Array[Dictionary]:
 			# every part (a dashed ring is many dashes; the TARGET's hairs reach a little out)
 			half = bb.size * 0.5
 			c = bb.get_center()
-		out.append({"key": "ring_%s" % String(s["id"]), "c": c, "radii": half * look.pencil_ring_k, "ink": ink})
+		out.append({"key": "ring_%s" % String(s["id"]), "c": c, "radii": half * look.pencil_ring_k, "ink": ink, "hero": look.pencil_ring_hero})
 	return out
 
 

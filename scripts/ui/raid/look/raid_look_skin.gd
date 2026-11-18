@@ -19,6 +19,9 @@ const SEED_REPORT := 41
 const SEED_FALLS := 43
 ## Critic r2 raid (B5 / B3): the raid city picture's grade (the map's shader, its spots round the stops).
 const GRADE_SHADER := preload("res://shaders/city/city_map_grade.gdshader")
+## Critic r3: the shader's light-pool array size (MAX_POOLS) and the UV that lights nothing (off the picture).
+const GRADE_POOLS := 8
+const NO_LIGHT := Vector2(-10.0, -10.0)
 ## The pencil heart: points round its outline and the classic heart curve's half width (its units).
 const HEART_POINTS := 20
 const HEART_UNITS := 16.0
@@ -323,6 +326,28 @@ func _grade_city(st: Array) -> void:
 	mat.set_shader_parameter("on_lift", look.raid_grade_on_lift)
 	mat.set_shader_parameter("contrast", look.raid_grade_contrast)
 	mat.set_shader_parameter("gamma", look.raid_grade_gamma)
+	# critic r3 (judge raid_ig2): the exposure and B5's light pools (warm on the stop fought, cool on the later stops)
+	mat.set_shader_parameter("exposure", look.raid_grade_exposure)
+	var lights: Dictionary = RaidStopMarks.grade_lights(st)
+	var fi: int = int(lights["focus"])
+	mat.set_shader_parameter("focus", ((st[fi]["anchor"] as Vector2) - r.position) / r.size if fi >= 0 else NO_LIGHT)
+	mat.set_shader_parameter("focus_tint", look.raid_grade_focus_tint)
+	mat.set_shader_parameter("focus_k", look.raid_grade_focus_k)
+	mat.set_shader_parameter("focus_r", look.raid_grade_focus_r)
+	mat.set_shader_parameter("focus_soft", look.raid_grade_focus_soft)
+	var pools := PackedVector2Array()
+	for i: int in lights["pools"]:
+		if pools.size() < GRADE_POOLS:
+			pools.append(((st[i]["anchor"] as Vector2) - r.position) / r.size)
+	var pn: int = pools.size()
+	pools.resize(GRADE_POOLS)
+	mat.set_shader_parameter("pools", pools)
+	mat.set_shader_parameter("pool_count", pn)
+	mat.set_shader_parameter("pool_tint", look.raid_grade_pool_tint)
+	mat.set_shader_parameter("pool_k", look.raid_grade_pool_k)
+	mat.set_shader_parameter("pool_r", look.raid_grade_pool_r)
+	mat.set_shader_parameter("pool_soft", look.raid_grade_pool_soft)
+	mat.set_shader_parameter("light_base", look.raid_grade_light_base)
 
 
 ## The building of stop `id` on the raid city (lots): its real building on the campaign's city map; without one
@@ -505,7 +530,8 @@ func _lay_roster() -> void:
 func _lay_stops() -> void:
 	# critic r2 raid (B5): the stops still in the corp's plan ringed in grease pencil (red TARGET, white THEN, pink HQ)
 	for rg in stop_layer.pencil_rings():
-		pen.circle(String(rg["key"]), _at(stop_layer, rg["c"]), rg["radii"], int(rg["ink"]) as GreasePencilMark.Ink)
+		pen.circle(String(rg["key"]), _at(stop_layer, rg["c"]), rg["radii"], int(rg["ink"]) as GreasePencilMark.Ink,
+			RaidStopMarksLayer.RING_SEED, PencilSet.AUTO, bool(rg["hero"]))
 	for i in stop_layer.falls.size():
 		var strokes: Array[PackedVector2Array] = []
 		for pts in stop_layer.falls_back_strokes(stop_layer.falls[i]):

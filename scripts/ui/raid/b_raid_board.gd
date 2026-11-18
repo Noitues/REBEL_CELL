@@ -153,6 +153,9 @@ func _draw_slots(px: float) -> void:
 		seen[c] = true
 	for c in seen:
 		var on: bool = lit.has(c)
+		if look_on and not on:
+			_slot_diamond(int(c), px)
+			continue
 		if on and look_on:
 			# critic r1 (raid 1, r8_place): the held piece's slots are lit cyan cells at full value
 			var ring: PackedVector2Array = polys[c].duplicate()
@@ -171,6 +174,42 @@ func _draw_slots(px: float) -> void:
 		_brackets(int(c), Color(BRaidLook.GRID, 0.95 if on else 0.45), 2.0 if on else 1.0)
 		if on and model.piece_at(int(c)) != "" and model.piece_at(int(c)) != held and not model.replaces_support(held, int(c)):
 			draw_circle(centers[c] + Vector2(px * 0.4, -px * 0.4), px * 0.1, BRaidLook.BAD)
+
+
+## Critic r3 (B5's diamonds): slot `c` (not lit) as a filled diamond: the cell's iso diamond grown round its centre to
+## RaidLook target_slot_min_px half size (capped at target_slot_grow_max), the slot ink with an ink edge; faint while a
+## piece is held (that piece may not go there).
+func _slot_diamond(c: int, px: float) -> void:
+	var d: PackedVector2Array = slot_poly(polys[c], centers[c], px, look.target_slot_min_px, look.target_slot_grow_max)
+	var a: float = look.target_slot_alpha if held == "" else look.target_slot_held_alpha
+	draw_colored_polygon(d, Color(look.target_slot_ink, a))
+	var ring: PackedVector2Array = d.duplicate()
+	ring.append(d[0])
+	draw_polyline(ring, Color(Palette.INK, a), look.slot_edge_px)
+
+
+## Cell polygon `poly` grown round `centre` so its half size `px` reaches `min_px`, at most `grow_max` times. Pure.
+static func slot_poly(poly: PackedVector2Array, centre: Vector2, px: float, min_px: float, grow_max: float) -> PackedVector2Array:
+	var k: float = clampf(min_px / maxf(px, 0.001), 1.0, maxf(1.0, grow_max))
+	var out := PackedVector2Array()
+	for q in poly:
+		out.append(centre + (q - centre) * k)
+	return out
+
+
+## Critic r3 (B5's "REACH 2"): the held weapon's range `rng` beside its hatched reach `cells`: a chip in the reach ink
+## just right of the reach's right edge, vertically centred on it.
+func _reach_label(font: Font, cells: Array[int], rng: int, fs: int) -> void:
+	if cells.is_empty() or rng <= 0:
+		return
+	var bb := Rect2(centers[cells[0]], Vector2.ZERO)
+	for c in cells:
+		for q in polys[c]:
+			bb = bb.expand(q)
+	var t: String = "%s %d" % [tr("REACH"), rng]
+	var w: float = font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var at := Vector2(bb.end.x + look.reach_label_gap + w * 0.5 + 4.0, bb.get_center().y)
+	_badge(font, at, t, fs, look.reach_ink)
 
 
 ## SC2 (raid rule v50, art `raid_marks.png` REPLACE SUPPORT tile): while a defender's weapon is held, every slot a
@@ -263,7 +302,10 @@ func _draw_hover(font: Font, px: float, fs: int) -> void:
 		var why: Dictionary = model.why(held, hover)
 		if why.is_empty():
 			if look_on:
-				_hatch(model.reach_cells(model.act_of(held, hover)), look.reach_ink)
+				var act: Dictionary = model.act_of(held, hover)
+				var rc: Array[int] = model.reach_cells(act)
+				_hatch(rc, look.reach_ink)
+				_reach_label(font, rc, int(act.get("rng", 0)), fs)
 			else:
 				_reach(model.reach_cells(model.act_of(held, hover)), BRaidLook.PLAN)
 			_brackets(hover, BRaidLook.PLAN, 3.0)

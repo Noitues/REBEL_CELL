@@ -162,6 +162,17 @@ const PATH := "res://content/config/raid_look.tres"
 ## SC4c: the view's HeldSticker is the held piece's sticker; the board draws its own only when this is on.
 @export var board_held_sticker: bool = false
 @export var reach_ink: Color = Palette.PENCIL_PLAN_NETRUN
+## Critic r3 (judge raid_ig2: "the target stop is just a red ring with no placement slots"; B5's diamonds): in planning
+## every weapon's slot on the stop fought is a filled diamond (the cell's own iso diamond, grown to at least
+## `target_slot_min_px` half size but never past `target_slot_grow_max` times the cell), in this ink with an ink edge;
+## while a piece is held, the slots it may not take stay at `target_slot_held_alpha`. The held weapon's legal hover
+## reads "REACH n" (its range) beside its hatched reach, `reach_label_gap` px past the reach's right edge.
+@export var target_slot_ink: Color = Palette.GAIN
+@export var target_slot_alpha: float = 0.9
+@export var target_slot_held_alpha: float = 0.35
+@export var target_slot_min_px: float = 6.0
+@export var target_slot_grow_max: float = 1.4
+@export var reach_label_gap: float = 6.0
 ## Critic r1 (raid 4): the aftermath dims the board this much under the report (the plate keeps the city readable).
 @export var after_dim_alpha: float = 0.35
 ## Critic r1 (raid 4): the 3D city takes the raid grade (lower value and contrast) under the marks at every raid step.
@@ -261,6 +272,11 @@ const PATH := "res://content/config/raid_look.tres"
 ## The grease-pencil stop rings (the kit's wax, its dark under-stroke): radii as a share of the projected ring's own
 ## half size (a hand ring a little wider than the crisp one), and a little squash on the ground.
 @export var pencil_ring_k: float = 1.1
+## Critic r3 (judge raid_ig2): the rings in the kit's hero width, over a dark drop shadow (extra width px, alpha, offset px).
+@export var pencil_ring_hero: bool = true
+@export var pencil_ring_halo_px: float = 5.0
+@export var pencil_ring_halo_alpha: float = 0.8
+@export var pencil_ring_halo_offset: Vector2 = Vector2(1.5, 2.0)
 ## Faint slot previews on the later stops' lots: the lot outline's and the slots' alpha, the slots' half size (share of
 ## the lot) and their centres (shares of the lot, 0..1 each way): never lit, never counted.
 @export var preview_lot_alpha: float = 0.3
@@ -272,16 +288,29 @@ const PATH := "res://content/config/raid_look.tres"
 ## board (its radius and falloff, px), the city off the spots dimmed and desaturated (value, saturation, the cool wash
 ## and its share) and the spots lifted; our marks are drawn over it and stay bright.
 @export var raid_grade_on: bool = true
-@export var raid_grade_r: float = 110.0
-@export var raid_grade_soft: float = 170.0
-@export var raid_grade_off_value: float = 0.9
-@export var raid_grade_off_sat: float = 0.8
-@export var raid_grade_wash: Color = Palette.NET_BG_INNER
-@export var raid_grade_wash_k: float = 0.15
-@export var raid_grade_on_lift: float = 0.35
+@export var raid_grade_r: float = 130.0
+@export var raid_grade_soft: float = 220.0
+@export var raid_grade_off_value: float = 0.75
+@export var raid_grade_off_sat: float = 0.65
+@export var raid_grade_wash: Color = Palette.NIGHT_BLOCK_LIT
+@export var raid_grade_wash_k: float = 0.12
+@export var raid_grade_on_lift: float = 0.3
 ## B3: contrast and gamma over the whole raid city picture (gamma under 1 lifts the night city's darks so it reads brighter).
-@export var raid_grade_contrast: float = 1.1
-@export var raid_grade_gamma: float = 0.8
+## Critic r3 (judge raid_ig2: "murky, near-black purple mush"): an exposure first, so the city sits in the mid tones.
+@export var raid_grade_contrast: float = 1.05
+@export var raid_grade_gamma: float = 0.7
+@export var raid_grade_exposure: float = 1.8
+## Critic r3 (B5's light pools): a warm pool on the stop being fought (its landmark lit) and cool pools on the later
+## stops, added as light (tint, strength, lit radius and falloff px); `light_base` is the light a black surface takes.
+@export var raid_grade_focus_tint: Color = Palette.CRT_AMBER
+@export var raid_grade_focus_k: float = 0.7
+@export var raid_grade_focus_r: float = 80.0
+@export var raid_grade_focus_soft: float = 200.0
+@export var raid_grade_pool_tint: Color = Palette.NET_CYAN
+@export var raid_grade_pool_k: float = 0.35
+@export var raid_grade_pool_r: float = 40.0
+@export var raid_grade_pool_soft: float = 180.0
+@export var raid_grade_light_base: float = 0.15
 ## An off-board stop pins its label to the board's edge (inset px) with a pointer toward it (px).
 @export var stop_edge_inset: float = 34.0
 @export var stop_pointer_px: float = 10.0

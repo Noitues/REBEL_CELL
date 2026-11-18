@@ -25,10 +25,28 @@ uniform float on_lift : hint_range(0.0, 1.0) = 0.15;
 // whole picture before the spots (1.0 / 1.0 = untouched, the city map's default).
 uniform float contrast = 1.0;
 uniform float gamma = 1.0;
+// Critic r3 raid (judge raid_ig2, B5's lit city): an exposure before the gamma (1.0 = untouched), a warm light pool at
+// the stop being fought (`focus`, UV) and cool pools at the later stops (`pools`, UV), added as light: the tint times
+// `k`, times (`light_base` + the surface's value) so it lights the blocks rather than fogging them. k 0 = no pool (the
+// city map's default).
+uniform float exposure = 1.0;
+uniform vec2 focus = vec2(-10.0, -10.0);
+uniform float focus_r = 80.0;
+uniform float focus_soft = 200.0;
+uniform vec4 focus_tint : source_color = vec4(1.0, 0.69, 0.0, 1.0);
+uniform float focus_k = 0.0;
+const int MAX_POOLS = 8;
+uniform vec2 pools[8];
+uniform int pool_count = 0;
+uniform float pool_r = 40.0;
+uniform float pool_soft = 180.0;
+uniform vec4 pool_tint : source_color = vec4(0.36, 0.88, 1.0, 1.0);
+uniform float pool_k = 0.0;
+uniform float light_base = 0.15;
 
 void fragment() {
 	vec4 c = texture(TEXTURE, UV) * COLOR;
-	c.rgb = clamp((pow(c.rgb, vec3(gamma)) - 0.5) * contrast + 0.5, 0.0, 1.0);
+	c.rgb = clamp((pow(c.rgb * exposure, vec3(gamma)) - 0.5) * contrast + 0.5, 0.0, 1.0);
 	vec2 p = UV * px_size;
 	float m = 0.0;
 	for (int i = 0; i < MAX_SPOTS; i++) {
@@ -42,5 +60,17 @@ void fragment() {
 	vec3 off = mix(vec3(l), c.rgb, off_sat) * off_value;
 	off = mix(off, off_wash.rgb, off_wash_k);
 	vec3 on = c.rgb * (1.0 + on_lift);
-	COLOR = vec4(mix(off, on, m), c.a);
+	vec3 o = mix(off, on, m);
+	float lit = light_base + l;
+	float mf = 1.0 - smoothstep(focus_r, focus_r + focus_soft, distance(p, focus * px_size));
+	o += focus_tint.rgb * focus_k * mf * lit;
+	float mp = 0.0;
+	for (int i = 0; i < MAX_POOLS; i++) {
+		if (i >= pool_count) {
+			break;
+		}
+		mp = max(mp, 1.0 - smoothstep(pool_r, pool_r + pool_soft, distance(p, pools[i] * px_size)));
+	}
+	o += pool_tint.rgb * pool_k * mp * lit;
+	COLOR = vec4(o, c.a);
 }

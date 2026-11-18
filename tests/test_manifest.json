@@ -1205,6 +1205,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_critic_raid_r3.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/integration/test_critic_city_advance_chips.gd": {
 			"seconds": 20.0,
 			"tier": "full"
