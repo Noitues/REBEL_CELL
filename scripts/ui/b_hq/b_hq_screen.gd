@@ -27,7 +27,7 @@ signal closed()
 signal tab_requested(tab: String)
 
 ## The columns (px at 1280 x 720): /root + BUILD, WORKSHOP + WEAPON ORDER (the rest), CITY SERVICES + CREW.
-const COL_ROOT_W := 520
+const COL_ROOT_W := 496
 const COL_CREW_W := 290
 ## /root: the platter, its stage, the REPAIR card beside it (REPAIR HQ +N under the card, the secondary repair).
 const PLATTER_SIZE := Vector2(306, 306)
@@ -75,7 +75,7 @@ const DIE_PX := 3
 const STICKER_CORNER := 7
 const DEVICE_TILE := Vector2(84, 116)
 const DEVICE_STICKER := Vector2(78, 58)
-const WEAPON_TILE := Vector2(76, 88)
+const WEAPON_TILE := Vector2(70, 88)
 const WEAPON_STICKER := Vector2(62, 46)
 ## Room above a sticker for the chip that stands on its edge (PICKED).
 const TILE_HEAD := 10.0
