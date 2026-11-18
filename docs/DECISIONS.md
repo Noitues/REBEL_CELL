@@ -14228,3 +14228,18 @@ state light, overlay marks and finish; build (SC5a) owns the HUD / hover card / 
 - New off-route thin pass in `city_map_grade.gdshader` (`off_thin_k`, 0 by default, so the city map is unchanged). Off the route, a pixel brighter than the mean of its `off_thin_px` neighbourhood is pulled down to that mean, except in a fixed hashed `off_thin_keep` share of `off_thin_cell` px cells. The result is dark masses with sparse windows, like B5. RaidLook `raid_grade_off_thin_*`: k 0.9, px 3, cell 8, keep 0.2.
 - Measured at 1920x1080 (lum2). Whole frame: p50 0.289 -> 0.242, hf 0.103 -> 0.078 (B5: 0.240 / 0.100). Off-route crop: p50 0.231 -> 0.170, hf 0.039 -> 0.022. The route / TARGET crop stays bright: p50 0.421.
 - The camera distance in the plan step is RaidLook `plan_frame_*`; the other steps use CityConfig `raid_fit_*`. Not changed in r5.
+
+
+### SC8a (2026-11-17): end-screen data fixes before the B7 port
+- Ledger rows are one caption + one value in an HBox (monospace leader padded to a fixed column): on the folder's -2 degree tilt the old two-column grid put the value about a row above its caption.
+- "Fights" is now "Street fights fought" (it counts every street fight of every visit, not the sites). HQ integrity shows 0 for a loss at the HQ whatever is stored. The operatives log lists a callsign once. The footer shows "SEED n (NEXT n+1)"; SAME SEED AGAIN and the seed field are gone (designer 11-17).
+- Verdict words per end kind already differ in the build (boss REPELLED, cell TERMINATED, HQ OVERRUN, win AT LARGE); the headlines name the cause. No new words; the B7 port renames them per PORT_NOTE.
+
+### SC8b (2026-11-17): the end screens are the B7 "Threat Assessment" (designer pick)
+- `BEndScreen` is rebuilt as the corporation's document on a 1920 x 1080 board below the kit HUD bar: one `_build_*` per form field, anchors for the deface, a `Deface` overlay visible on a win only (placeholders from Palette tokens; art supplies the look). `BEndFolder`, `BEndLog` and `BEndSlip` are gone; `BEndSurvey` / `BEndCityPhoto` stay (the exhibit photo).
+- New token `Palette.END_STAMP_SOLACE` #167848 (designer-approved, A-183): banner, seal, stamps, FILED, fate words, overrun rows. No red on the end screens.
+- Fates: won = AT LARGE; lost and in the crew = CAPTURED when stationed at our HQ, else AT LARGE with "last seen <site>"; in `lost_ops` = DECEASED. Raid words come from the record's `grade` and the HQ after the raid: HELD / HQ BREACHED, HELD / OVERRUN, CELL SURVIVED / OVERRUN, HQ LOST (PURGE: prefix at heat >= heatMax).
+- PORT_NOTE's `hq_after` already exists in the raid record as `hqAfter` (`BCampaignRaid.aftermath`: the HQ integrity after the raid's damage and repair): no core change; the screen reads it (a record without it falls back to HQ max less the damage so far) and a test pins it. The last raid of an HQ loss shows 0.
+- HUD crew stat reads "CREW n/m" (n = crew incl. the captured, m = crewPlaces), no "alive" suffix; the sheet's personnel attachment carries "<n> CREW ALIVE". The form number is a fixed series plus the seed.
+- Left for later: PORT_NOTE section 10 (NEW CAMPAIGN / MAIN MENU anchored panel waits for the cohesion pass; the coffee ring is dropped, the `Grime` seam is empty; the exhibit photo is the existing live map capture in both states; the corp HQ street capture and the textures are art's).
+
