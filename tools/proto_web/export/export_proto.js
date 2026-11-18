@@ -8,6 +8,7 @@
 "use strict";
 const fs=require("fs"),vm=require("vm"),path=require("path");
 const HERE=__dirname;
+const {fixWords}=require("./player_words.js");
 const HTML=process.env.HTML||path.join(HERE,"..","campaign_auto.html");
 const OUT=path.join(HERE,"data");
 const NO_GOLDEN=process.argv.includes("--no-golden");
@@ -45,7 +46,7 @@ function srcOf(name){
   const a=m.index+m[0].indexOf("const ");const e=code.indexOf("\n",a);return code.slice(a,e<0?code.length:e)}
 const sortById=a=>a.slice().sort((x,y)=>String(x.id).localeCompare(String(y.id)));
 const OUTS={};           /* rel -> the object written (the ops merge rewrites some) */
-function write(rel,obj,count){OUTS[rel]=obj;const f=path.join(OUT,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,JSON.stringify(obj,null,1)+"\n");if(count!=null)COUNTS[rel]=count}
+function write(rel,obj,count){OUTS[rel]=obj;const f=path.join(OUT,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,JSON.stringify(fixWords(rel,obj),null,1)+"\n");if(count!=null)COUNTS[rel]=count}
 const tryTx=(f,...a)=>{try{const r=f(...a);return typeof r==="string"?r:null}catch(e){return null}};
 const grp=d=>{const m=/^([^:]{2,40}):/.exec(d||"");return m?m[1]:null};
 

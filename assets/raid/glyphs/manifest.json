@@ -18,6 +18,7 @@
   "raid_place.png": "new: if placed here",
   "raid_evacuate.png": "new: EVACUATE",
   "raid_tab.png": "new: the Tab key (unfold the work order)",
+  "raid_core.png": "new: CORE, the raid pool (cell core, hex casing)",
   "picto_hp.png": "reused: core / Safehouse health (heart)",
   "placeholder_shield.png": "reused: a route held at a wall",
   "picto_again.png": "reused: reroll",

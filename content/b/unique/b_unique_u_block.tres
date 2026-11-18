@@ -11,7 +11,7 @@ cost_kind = "junk"
 cost_n = 1
 cost_status = ""
 cost_card = "GLITCH"
-cost_text = "adds 1 GLITCH junk card to your deck when you take it"
+cost_text = "adds 1 GLITCH junk payload to your deck when you take it"
 effect_text = "GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it."
 ops = {
 "power": [{
@@ -37,7 +37,7 @@ ops = {
 }]
 }]
 }
-text_base = "UNIQUE POWER (lasts the fight): GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it. COST: adds 1 GLITCH junk card to your deck when you take it."
-text_up1 = "UNIQUE POWER (lasts the fight): GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it. Costs 1. COST: adds 1 GLITCH junk card to your deck when you take it."
+text_base = "UNIQUE POWER (lasts the fight): GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it. COST: adds 1 GLITCH junk payload to your deck when you take it."
+text_up1 = "UNIQUE POWER (lasts the fight): GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it. Costs 1. COST: adds 1 GLITCH junk payload to your deck when you take it."
 id = &"b_unique_u_block"
 proto_id = "U_BLOCK"

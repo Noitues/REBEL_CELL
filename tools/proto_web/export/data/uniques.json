@@ -10,12 +10,12 @@
     "card": "GLITCH",
     "k": "junk",
     "n": 1,
-    "tx": "adds 1 GLITCH junk card to your deck when you take it"
+    "tx": "adds 1 GLITCH junk payload to your deck when you take it"
    },
    "effect_text": "GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it.",
    "effect_fn": "$fn:TK.UQTX.U_BLOCK",
-   "text_base": "UNIQUE POWER (lasts the fight): GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it. COST: adds 1 GLITCH junk card to your deck when you take it.",
-   "text_up1": "UNIQUE POWER (lasts the fight): GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it. Costs 1. COST: adds 1 GLITCH junk card to your deck when you take it.",
+   "text_base": "UNIQUE POWER (lasts the fight): GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it. COST: adds 1 GLITCH junk payload to your deck when you take it.",
+   "text_up1": "UNIQUE POWER (lasts the fight): GUARD carries over (up to 4 on a segment); each blocked protocol hit deals 6 to the segment that ran it. Costs 1. COST: adds 1 GLITCH junk payload to your deck when you take it.",
    "ops": {
     "power": [
      {
@@ -181,8 +181,8 @@
    },
    "effect_text": null,
    "effect_fn": "$fn:TK.UQTX.U_ECHO",
-   "text_base": "UNIQUE POWER (lasts the fight): every POWER's numbers count double (FOOTHOLD, SLIPSTREAM, CONVERGENCE, FUSION, FEEDBACK, OVERFLOW). Partners: every POWER card. COST: your max health is 4 lower on every street while it is in your deck.",
-   "text_up1": "UNIQUE POWER (lasts the fight): every POWER's numbers count double (FOOTHOLD, SLIPSTREAM, CONVERGENCE, FUSION, FEEDBACK, OVERFLOW). Partners: every POWER card. Costs 1. COST: your max health is 4 lower on every street while it is in your deck.",
+   "text_base": "UNIQUE POWER (lasts the fight): every POWER's numbers count double (FOOTHOLD, SLIPSTREAM, CONVERGENCE, FUSION, FEEDBACK, OVERFLOW). Partners: every POWER payload. COST: your max health is 4 lower on every street while it is in your deck.",
+   "text_up1": "UNIQUE POWER (lasts the fight): every POWER's numbers count double (FOOTHOLD, SLIPSTREAM, CONVERGENCE, FUSION, FEEDBACK, OVERFLOW). Partners: every POWER payload. Costs 1. COST: your max health is 4 lower on every street while it is in your deck.",
    "ops": {
     "power": [
      {
@@ -320,12 +320,12 @@
     "k": "start",
     "n": 1,
     "st": "STATIC",
-    "tx": "you start every fight STATIC 1 (your card damage is lower on the first turn)"
+    "tx": "you start every fight STATIC 1 (your payload damage is lower on the first turn)"
    },
    "effect_text": null,
    "effect_fn": "$fn:TK.UQTX.U_MARK",
-   "text_base": "UNIQUE POWER (lasts the fight): marks are never used up by your cards, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. COST: you start every fight STATIC 1 (your card damage is lower on the first turn).",
-   "text_up1": "UNIQUE POWER (lasts the fight): marks are never used up by your cards, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. Costs 1. COST: you start every fight STATIC 1 (your card damage is lower on the first turn).",
+   "text_base": "UNIQUE POWER (lasts the fight): marks are never used up by your payloads, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. COST: you start every fight STATIC 1 (your payload damage is lower on the first turn).",
+   "text_up1": "UNIQUE POWER (lasts the fight): marks are never used up by your payloads, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. Costs 1. COST: you start every fight STATIC 1 (your payload damage is lower on the first turn).",
    "ops": {
     "power": [
      {
@@ -354,12 +354,12 @@
     "card": "GLITCH",
     "k": "junk",
     "n": 1,
-    "tx": "adds 1 GLITCH junk card to your deck when you take it"
+    "tx": "adds 1 GLITCH junk payload to your deck when you take it"
    },
-   "effect_text": "your virus ticks count as card hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%.",
+   "effect_text": "your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%.",
    "effect_fn": "$fn:TK.UQTX.U_PLAGUE",
-   "text_base": "UNIQUE POWER (lasts the fight): your virus ticks count as card hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. COST: adds 1 GLITCH junk card to your deck when you take it.",
-   "text_up1": "UNIQUE POWER (lasts the fight): your virus ticks count as card hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. Costs 1. COST: adds 1 GLITCH junk card to your deck when you take it.",
+   "text_base": "UNIQUE POWER (lasts the fight): your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. COST: adds 1 GLITCH junk payload to your deck when you take it.",
+   "text_up1": "UNIQUE POWER (lasts the fight): your virus ticks count as payload hits: your FOCUS stacks add to each tick (1 per stack) and EXPOSED adds +50%. Costs 1. COST: adds 1 GLITCH junk payload to your deck when you take it.",
    "ops": {
     "power": [
      {
@@ -482,10 +482,10 @@
     "st": "TRACED",
     "tx": "you start every fight TRACED (the first segment the corp takes costs double health)"
    },
-   "effect_text": "hand size 4; the first 3 cards a turn that cost 1 or more happen twice (the second time free).",
+   "effect_text": "hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free).",
    "effect_fn": "$fn:TK.UQTX.U_TWICE",
-   "text_base": "UNIQUE POWER (lasts the fight): hand size 4; the first 3 cards a turn that cost 1 or more happen twice (the second time free). COST: you start every fight TRACED (the first segment the corp takes costs double health).",
-   "text_up1": "UNIQUE POWER (lasts the fight): hand size 4; the first 3 cards a turn that cost 1 or more happen twice (the second time free). Costs 0. COST: you start every fight TRACED (the first segment the corp takes costs double health).",
+   "text_base": "UNIQUE POWER (lasts the fight): hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free). COST: you start every fight TRACED (the first segment the corp takes costs double health).",
+   "text_up1": "UNIQUE POWER (lasts the fight): hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free). Costs 0. COST: you start every fight TRACED (the first segment the corp takes costs double health).",
    "ops": {
     "power": [
      {

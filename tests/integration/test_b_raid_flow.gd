@@ -21,6 +21,7 @@ var seen: Dictionary = {}
 func before_each() -> void:
 	game = add_child_autofree(load(SCENE).instantiate())
 	game.save_path = SAVE
+	game.set_dev_strip(true)  # DV1: the dev strip is off by default; this test drives its controls
 	seen.clear()
 
 

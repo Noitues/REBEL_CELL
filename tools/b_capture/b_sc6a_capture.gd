@@ -111,3 +111,9 @@ func _shots(gs: BCampaignSession) -> void:
 	if game.view.has_method("select_move") and pick != null:
 		game.view.call("select_move", "upgrade:%d" % pick.id)
 		await _shot("selected")
+	# SH1: the clerk's window reads the offer under the cursor (a payload sheet, then an implant upgrade row)
+	if game.view.has_method("_show_read") and not gs.c.offer.buy.is_empty():
+		game.view.call("_show_read", "buy", String(gs.c.offer.buy[0]))
+		await _shot("read_payload")
+		game.view.call("_show_read", "impup", String(gs.c.imps[0]))
+		await _shot("read_upgrade")

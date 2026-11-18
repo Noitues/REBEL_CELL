@@ -672,7 +672,7 @@ const TERR_CORPS: Array[StringName] = [&"solace", &"meridian", &"halcyon", &"orb
 ## The MultiMesh buffer of prisms `idx` (TRANSFORM_3D + colours + custom data):
 ## transform rows, COLOR = base colour, INSTANCE_CUSTOM = (taper, trim ink slot or 0,
 ## seed, crest).
-static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: PackedInt32Array, inks: Array[Color], city_seed: int = -1, art_look: bool = true) -> PackedFloat32Array:
+static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: PackedInt32Array, inks: Array[Color], city_seed: int = -1, art_look: bool = true, facade_index: bool = false) -> PackedFloat32Array:
 	var buf := PackedFloat32Array()
 	buf.resize(idx.size() * INSTANCE_FLOATS)
 	var o := 0
@@ -722,7 +722,9 @@ static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: Pac
 		if float(pr["taper"]) > 0.05 and hash01(key_i, 42, 1) < cfg.roof_trim_share:
 			trim = float(ink_slot(inks, pr["ink"]))
 		buf[o] = float(pr["taper"])
-		buf[o + 1] = trim
+		# A-186: with `facade_index` (prisms = the city model's own, so `n` indexes FacadeRules.specs) the facade spec index
+		# rides over the trim ink (FacadeRules.pack_index); other prism lists (infill, labs) keep the trim alone.
+		buf[o + 1] = FacadeRules.pack_index(trim, n) if facade_index else trim
 		buf[o + 2] = hash01(key_i, 43, 2)
 		buf[o + 3] = 0.0
 		o += 4

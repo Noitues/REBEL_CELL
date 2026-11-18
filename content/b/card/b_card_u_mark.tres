@@ -26,9 +26,9 @@ in_pool = false
 builds = PackedStringArray()
 builds_v18 = PackedStringArray()
 price_credits = 8
-text_base = "UNIQUE POWER (lasts the fight): marks are never used up by your cards, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. COST: you start every fight STATIC 1 (your card damage is lower on the first turn)."
-text_up1 = "UNIQUE POWER (lasts the fight): marks are never used up by your cards, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. Costs 1. COST: you start every fight STATIC 1 (your card damage is lower on the first turn)."
-text_up2 = "UNIQUE POWER (lasts the fight): marks are never used up by your cards, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. Costs 1. COST: you start every fight STATIC 1 (your card damage is lower on the first turn). ++: costs 0."
+text_base = "UNIQUE POWER (lasts the fight): marks are never used up by your payloads, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. COST: you start every fight STATIC 1 (your payload damage is lower on the first turn)."
+text_up1 = "UNIQUE POWER (lasts the fight): marks are never used up by your payloads, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. Costs 1. COST: you start every fight STATIC 1 (your payload damage is lower on the first turn)."
+text_up2 = "UNIQUE POWER (lasts the fight): marks are never used up by your payloads, and every END TURN each mark spreads to the corp neighbors. Partners: DETONATE, COLLECTOR, EXECUTE. Costs 1. COST: you start every fight STATIC 1 (your payload damage is lower on the first turn). ++: costs 0."
 has_ok_rule = true
 has_why = false
 nm = "SPREADING BRAND"
@@ -59,7 +59,7 @@ unique_def = {
 "k": "start",
 "n": 1,
 "st": "STATIC",
-"tx": "you start every fight STATIC 1 (your card damage is lower on the first turn)"
+"tx": "you start every fight STATIC 1 (your payload damage is lower on the first turn)"
 }
 }
 id = &"b_card_u_mark"

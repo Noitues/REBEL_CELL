@@ -34,7 +34,7 @@ how_to_beat = [{
 "weak": "Weak opening turns; a NULL FIELD turns powers off."
 }]
 wst = PackedStringArray()
-rule = "NULL FIELD (standing): while a corp ICE stands that is not scrambled or disarmed, your POWERs are switched off (their cards stay in play). Kill the ICE (extra integrity, marked), SCRAMBLE or DISARM them (all of them)."
+rule = "NULL FIELD (standing): while a corp ICE stands that is not scrambled or disarmed, your POWERs are switched off (their payloads stay in play). Kill the ICE (extra integrity, marked), SCRAMBLE or DISARM them (all of them)."
 cnt = {
 "k": "null",
 "type": "ICE"

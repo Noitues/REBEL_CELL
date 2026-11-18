@@ -58,6 +58,8 @@ const SHELF_GAP := 8.0
 ## SC5f: the upgrades block (mods / RARE / FORTIFY / TRAIN) is secondary: its keyline alpha, its tile word's size; the Undo
 ## control's size at the 1920 reference (px) and the key caps' edge.
 const UPGRADES_EDGE_ALPHA := 0.4
+## RH1: the upgrades strip itself has no backing box (its chips carry their own plates); fill alpha 0 so the city shows through.
+const UPG_STRIP_FILL_ALPHA := 0.0
 const UPGRADES_WORD_PX := UiTheme.LABEL
 const UNDO_SIZE := Vector2(112, 40)
 const KEYCAP_EDGE_PX := 2.0
@@ -78,7 +80,7 @@ const HELD_CURSOR_GAP := Vector2(-18, 22)
 ## SC5h: the upgrades strip over the shelf (1920 reference px): columns, a chip's size, the gap, the head word, the chip's name /
 ## effect / price sizes, the class badge / glyph, the strip's inner pad.
 const UPG_COLS := 4
-const UPG_CHIP := Vector2(310, 76)
+const UPG_CHIP := Vector2(310, 44)
 const UPG_GAP := 8.0
 const UPG_PAD := 10.0
 const UPG_HEAD_PX := 20
@@ -764,8 +766,7 @@ func _place() -> void:
 	var fl: PackedVector2Array = frame_lots()
 	if lk.plan_frame_on and step() == STEP_PLAN and fl.size() > 1:
 		free = plan_frame_rect()
-		cam = BRaidStage.camera_fit(cfg, g, free.size, at, fl, lk.plan_frame_margin_bu, lk.plan_frame_margin_share,
-			lk.plan_frame_min_ortho, cfg.raid_fit_route_max)
+		cam = _plan_camera(cfg, g, r, free, at, fl)
 	# SC4c: framed in the free window, drawn on the full picture: the same px per world unit, the framed grid kept in the window
 	cam.ortho *= r.size.x / free.size.x
 	cam.viewport = r.size
@@ -791,6 +792,16 @@ func _place() -> void:
 		# critic r5 (judge raid_ig4): no landmark light beam across the stops while planning (RaidLook plan_hide_landmark_beams)
 		_city.set_landmark_beams(not (step() == STEP_PLAN and RaidLook.shared().plan_hide_landmark_beams))
 		_city.set_building_quiet(quiet_now)
+		# critic r6 (judge: bright off-target masses): the city's light strips and the landmarks' lit tops off the route are
+		# hidden while planning (RaidLook plan_damp_*), shown again after
+		var lkd: RaidLook = RaidLook.shared()
+		var keep: Array[Vector3] = []
+		for lp in fl:
+			keep.append(CityIsoCamera.lot_to_world(cfg, lp))
+		keep.append(CityIsoCamera.lot_to_world(cfg, at))
+		_city.set_plan_damp(lkd.plan_damp_words if lkd.plan_damp_on and step() == STEP_PLAN else PackedStringArray(), keep,
+			lkd.plan_damp_keep_bu)
+		_city.set_water_foam(lkd.plan_foam_k if lkd.plan_damp_on and step() == STEP_PLAN else 1.0)
 		# critic r1 (raid 4): the city steps back under the raid's marks (the tide raid's grade, TideLookData raid_grade_*)
 		if _city.raid_grade_target() != (1.0 if RaidLook.shared().city_grade_under_marks else 0.0):
 			_city.set_raid_grade(RaidLook.shared().city_grade_under_marks, TideLookData.shipped(), true)
@@ -799,6 +810,57 @@ func _place() -> void:
 
 
 # ---------------------------------------------------------------- input (Signal Up)
+
+## Critic r3 / r6: the plan step's camera, fitted in `free` (inside the picture `r`) round the target grid and the
+## stops `fl` (END . HQ last). Critic r6 (B5's closer zoom): END is fitted pulled back toward the stop before it, by the
+## largest share up to RaidLook plan_frame_last_pull (bisected) that still lands END inside `free` by plan_frame_end_inset_px.
+func _plan_camera(cfg: CityConfig, g: RaidGrid, r: Rect2, free: Rect2, at: Vector2, fl: PackedVector2Array) -> CityIsoCamera:
+	var lk: RaidLook = RaidLook.shared()
+	var n: int = fl.size() - 1
+	# END . HQ where the stop marks project it (the ground plus the rings' float), kept where they keep a stop on the board
+	# (the free window inset by stop_edge_inset) and inside the plan frame
+	var gy: float = _city.ground_world(fl[n]).y if _city != null else 0.0
+	var end_w: Vector3 = CityIsoCamera.lot_to_world(cfg, fl[n], gy + CityStopSeam.stop_lift(cfg))
+	var inside: Rect2 = free.grow(-lk.plan_frame_end_inset_px).intersection(_free_rect().grow(-lk.stop_edge_inset - lk.plan_frame_end_inset_px))
+	var fit := func(pull: float) -> CityIsoCamera:
+		var pts: PackedVector2Array = fl.duplicate()
+		pts[n] = fl[n].lerp(fl[n - 1], pull)
+		return BRaidStage.camera_fit(cfg, g, free.size, at, pts, lk.plan_frame_margin_bu, lk.plan_frame_margin_share,
+			lk.plan_frame_min_ortho, cfg.raid_fit_route_max)
+	var best: CityIsoCamera = fit.call(0.0)
+	if n < 2 or lk.plan_frame_last_pull <= 0.0:
+		return best
+	var top: CityIsoCamera = fit.call(lk.plan_frame_last_pull)
+	if inside.has_point(_seat_project(top, r.size.x / free.size.x, r, free, end_w)):
+		return top
+	var lo: float = 0.0
+	var hi: float = lk.plan_frame_last_pull
+	for i in lk.plan_frame_pull_steps:
+		var mid: float = (lo + hi) * 0.5
+		var cam: CityIsoCamera = fit.call(mid)
+		if inside.has_point(_seat_project(cam, r.size.x / free.size.x, r, free, end_w)):
+			lo = mid
+			best = cam
+		else:
+			hi = mid
+	return best
+
+
+## `w` projected (picture px) by `cam` once seated as _place seats it (ortho times `k`, viewport `r`, panned so `free`'s
+## centre is the picture's), without changing `cam`.
+static func _seat_project(cam: CityIsoCamera, k: float, r: Rect2, free: Rect2, w: Vector3) -> Vector2:
+	var o: float = cam.ortho
+	var vp: Vector2 = cam.viewport
+	var tg: Vector3 = cam.target
+	cam.ortho *= k
+	cam.viewport = r.size
+	cam.pan_px(r.size * 0.5 - (free.position + free.size * 0.5))
+	var p: Vector2 = cam.project(w) + r.position
+	cam.ortho = o
+	cam.viewport = vp
+	cam.target = tg
+	return p
+
 
 ## Picks up piece `pid` ("" drops the held one); its slots light on the board.
 func hold(pid: String) -> void:
@@ -892,6 +954,7 @@ func _mv(parent: Control, text: String, move: String, why: Dictionary = {}, quie
 	b.disabled = not why.is_empty()
 	b.tooltip_text = BWords.why(why) if not why.is_empty() else ""
 	b.pressed.connect(func() -> void: intent.emit(move))
+	_kit_chip(b)
 	row.add_child(b)
 	if not why.is_empty() and not quiet:
 		row.add_child(make_label(BWords.short(why), UiTheme.font_px(UiTheme.CAPTION), PENCIL_RED))
@@ -969,8 +1032,8 @@ func _build_strip(st: BRaidState) -> void:
 	bar.add_theme_constant_override("separation", 22)
 	add_child(bar)
 	var rounds: int = (st.d.get("waves", []) as Array).size()
+	# RH1: rounds, CORE and leaked only (credits are the HUD bar's)
 	var facts: Array = [tr("ROUND %d / %d") % [_round_shown(st), rounds], tr("CORE %d / %d") % [int(st.d.get("core", 0)), st.lv.core],
-		tr("CREDITS %d") % int(st.d.get("credits", gs.c.credits) if gs.c.screen != BCampaignState.SCREEN_BRIEF else gs.c.credits),
 		tr("LEAKED %d") % int(st.d.get("leak", 0))]
 	for f in facts:
 		bar.add_child(make_label(String(f), UiTheme.font_px(UiTheme.LABEL), INK))
@@ -993,6 +1056,7 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 		hq.name = "OpenHq"
 		hq.text = tr("HQ WORKSHOP")
 		hq.pressed.connect(func() -> void: hq_requested.emit())
+		_kit_chip(hq)
 		buttons["OpenHq"] = hq
 		box.add_child(hq)
 	match sp:
@@ -1028,7 +1092,8 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 				var zk: Control = _keycap(tr("Z"))  # the key that undoes (SC5c)
 				zk.name = "UndoKey"
 				urow.add_child(zk)
-				chips.add_child(urow)
+				urow.size_flags_vertical = Control.SIZE_SHRINK_BEGIN  # RH1: UNDO + Z sit beside SEND IT, level with its plate
+				box.add_child(urow)
 				_build_inventory_chip(st)
 			if dev:
 				var rs := Button.new()
@@ -1074,7 +1139,7 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 	if sp == STEP_PLAN and st.d.get("result") == null:
 		# SC5c: the column right of the shelf, stacked up from SEND IT: UNDO + Z, then INVENTORY
 		# SC5f: kept on screen (the dev strip's RESTART RAID widens the row)
-		# SC5h: UNDO + Z sit centered right over SEND IT and its SPACE cap as one control cluster; INVENTORY tops it, right aligned
+		# RH1: UNDO + Z sit beside SEND IT (left of it, in its box); the dev chips (RESTART RAID) and INVENTORY stack over it, right aligned
 		var cx: float = box.position.x + (box.size.x - chips.size.x) * 0.5
 		chips.position = Vector2(clampf(cx, UiTheme.SP_S, _vs().x - chips.size.x - EDGE_INSET), box.position.y - chips.size.y - UiTheme.SP_XS)
 		var inv_chip: Control = buttons.get("InventoryToggle")
@@ -1114,16 +1179,26 @@ func _build_inventory_chip(st: BRaidState) -> void:
 func _small_chips(row: Control) -> void:
 	for ch in row.get_children():
 		var bt := ch as Button
-		if bt == null:
-			continue
-		bt.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
-		for sn in ["normal", "hover", "pressed", "disabled"]:
-			var sbx: StyleBoxFlat = BRewardLook.box(Color(BHqLook.GLASS, GLASS_ALPHA), Color(TEAL, 0.6) if sn != "hover" else BRewardLook.LIME, 1.0, 3)
-			sbx.content_margin_left = UiTheme.SP_S
-			sbx.content_margin_right = UiTheme.SP_S
-			sbx.content_margin_top = UiTheme.SP_XS
-			sbx.content_margin_bottom = UiTheme.SP_XS
-			bt.add_theme_stylebox_override(sn, sbx)
+		if bt != null:
+			_kit_chip(bt)
+
+
+## RH1: one button as the kit's small glass chip (caption size, teal keyline, lime on hover): no default Godot button is left on
+## the raid screen.
+func _kit_chip(bt: Button) -> void:
+	bt.add_theme_font_override("font", Palette.display())
+	bt.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
+	bt.add_theme_color_override("font_color", Palette.TEXT_HI)
+	bt.add_theme_color_override("font_hover_color", BRewardLook.LIME)
+	bt.add_theme_color_override("font_disabled_color", Color(Palette.TEXT_HI, UNDO_DISABLED_ALPHA))
+	for sn in ["normal", "hover", "pressed", "disabled"]:
+		var edge: Color = BRewardLook.LIME if sn == "hover" or sn == "pressed" else Color(TEAL, UNDO_DISABLED_ALPHA if sn == "disabled" else 0.6)
+		var sbx: StyleBoxFlat = BRewardLook.box(Color(BHqLook.GLASS, GLASS_ALPHA), edge, 1.0, 3)
+		sbx.content_margin_left = UiTheme.SP_S
+		sbx.content_margin_right = UiTheme.SP_S
+		sbx.content_margin_top = UiTheme.SP_XS
+		sbx.content_margin_bottom = UiTheme.SP_XS
+		bt.add_theme_stylebox_override(sn, sbx)
 
 
 ## SC5f: a key cap (the word of the key in a small glass box with a keyline), the hint under SEND IT and beside UNDO.
@@ -1390,7 +1465,7 @@ func _build_upgrades_strip(s: BRaidState, k: RaidContent) -> void:
 		return
 	var strip := PanelContainer.new()
 	strip.name = "UpgradesStrip"
-	var sb: StyleBoxFlat = BRewardLook.box(Color(BRewardLook.GLASS, GLASS_ALPHA), Color(BRewardLook.LIME, UPGRADES_EDGE_ALPHA), 2.0, 2)
+	var sb: StyleBoxFlat = BRewardLook.box(Color(BRewardLook.GLASS, UPG_STRIP_FILL_ALPHA), Color(BRewardLook.LIME, 0.0), 0.0, 2)
 	var pad: float = UPG_PAD * u
 	sb.content_margin_left = pad
 	sb.content_margin_right = pad
@@ -1474,7 +1549,7 @@ func _upgrade_chip(nm: String, effect: String, icon: Control, cost: int, move: S
 	var top := HBoxContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texts.add_child(top)
-	var nl: Label = BRewardLook.text(nm, Palette.display(), maxi(9, roundi(UPG_NAME_PX * u)), Color(col.lerp(Palette.TEXT_HI, 0.5)))
+	var nl: Label = BRewardLook.text(nm.get_slice("  ", 0), Palette.display(), maxi(9, roundi(UPG_NAME_PX * u)), Color(col.lerp(Palette.TEXT_HI, 0.5)))
 	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nl.clip_text = true
@@ -1483,11 +1558,7 @@ func _upgrade_chip(nm: String, effect: String, icon: Control, cost: int, move: S
 	var pl: Label = BRewardLook.text(tr("%d cr") % cost, Palette.display(), maxi(9, roundi(UPG_PRICE_PX * u)), PENCIL_RED if refused else BHqLook.cyan())
 	pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(pl)
-	var el: Label = BRewardLook.text(effect, Palette.pencil(), maxi(9, roundi(UPG_EFFECT_PX * u)), Palette.TEXT_MID)
-	el.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	el.clip_text = true
-	el.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	texts.add_child(el)
+	# RH1: the effect line lives on the tooltip (set above), so the chip is one compact line
 	buttons[move] = b
 	return b
 

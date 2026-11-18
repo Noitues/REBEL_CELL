@@ -52,9 +52,9 @@ var _top: HBoxContainer = null
 var _status: Label = null
 ## HUD1: the one HUD bar of every Campaign B screen (RUN | Heat | HQ | credits | CREW | MENU), built here from the session.
 var hud: HudBar = null
-## SC4a: the dev strip (SEED text, SAVE / LOAD / RESTART FIGHT / LOG) is drawn; F3 toggles. Starts from
+## SC4a: the dev strip (SEED text, SAVE / LOAD / RESTART FIGHT / LOG) is drawn; F2 (or F3) toggles, F4 opens the session log while it is shown. Starts from
 ## `CampaignConfigData.b_dev_strip` (the Resource is never written).
-var dev_strip: bool = true
+var dev_strip: bool = false
 var _dev_nodes: Array[Control] = []
 var _msg: Label = null
 var _log_panel: PanelContainer = null
@@ -98,9 +98,11 @@ func _ready() -> void:
 	add_child(jack)
 	mounts[BCampaignState.SCREEN_END] = END_SCENE
 	var cc: CampaignConfigData = load("res://content/config/campaign_config.tres") as CampaignConfigData
-	dev_strip = cc == null or cc.b_dev_strip
+	dev_strip = cc != null and cc.b_dev_strip
 	_build_top()
 	_build_log()
+	for n in _dev_nodes:  # DV1: the flag decides the strip from the first frame
+		n.visible = dev_strip
 	show_title()
 
 
@@ -127,7 +129,7 @@ func _build_top() -> void:
 	_status.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BASE_SIZE))
 	_top.add_child(_status)
 	for pair in [[tr("SAVE"), save_game], [tr("LOAD"), load_game], [tr("RESTART FIGHT"), restart],
-			[tr("LOG [F2]"), toggle_log]]:
+			[tr("LOG [F4]"), toggle_log]]:
 		var b := Button.new()
 		b.text = pair[0]
 		b.name = "Menu_" + String(pair[0]).split(" ")[0]
@@ -192,10 +194,10 @@ func _exit_tree() -> void:
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	var k := e as InputEventKey
-	if k != null and k.pressed and not k.echo and k.keycode == KEY_F2 and dev_strip:
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_F4 and dev_strip:
 		toggle_log()
 		accept_event()
-	elif k != null and k.pressed and not k.echo and k.keycode == KEY_F3:
+	elif k != null and k.pressed and not k.echo and (k.keycode == KEY_F2 or k.keycode == KEY_F3):
 		set_dev_strip(not dev_strip)
 		accept_event()
 
@@ -205,7 +207,7 @@ func show_title() -> void:
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
 	view.call("setup", self)
-	_status.text = tr("REBEL_CELL: Campaign B")
+	_status.text = tr("REBEL_CELL")
 	hud.visible = false
 	_top.visible = true
 
@@ -342,6 +344,10 @@ static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true) -> v
 		(TranslationServer.translate("Credits banked: %d.") % c.credits) + ((TranslationServer.translate(" %d more are unbanked until the run ends.") % unb) if unb > 0 else ""), "banked"])
 	items.append([TextDb.mark("CREW"), str(c.crew.size()), "/%d" % g.K.lv("crewPlaces"),
 		TranslationServer.translate("Crew: operatives alive (captured ones count) of the crew places."), "crew"])
+	var dim: Array[StringName] = []
+	if c.screen == BCampaignState.SCREEN_OPS:
+		dim.append(StatIcon.CREW)  # OP1: the crew joins at START
+	bar.stats.dimmed_icons = dim
 	bar.set_stats(items, caps)
 
 

@@ -5,9 +5,9 @@
    "id": "CACHE",
    "hp": 2,
    "glyph": "C",
-   "fire_text": "Fires for you: draw 2 cards.",
+   "fire_text": "Fires for you: draw 2 payloads.",
    "protocol_name": "LOCKOUT",
-   "protocol_text": "You draw 1 fewer card next turn.",
+   "protocol_text": "You draw 1 fewer payload next turn.",
    "protocol_fn": "$fn:TK.PRO.CACHE.tx",
    "raid_role": "+1 starting energy or a trap",
    "ops": {
@@ -288,7 +288,7 @@
   ],
   "DRAW": [
    "draw",
-   "Take the top card of your draw pile. Cards drawn during your turn never reshuffle the discard."
+   "Take the top payload of your draw pile. Payloads drawn during your turn never reshuffle the discard."
   ],
   "ESCALATION": [
    "escalation",
@@ -296,7 +296,7 @@
   ],
   "EXHAUST": [
    "exhaust",
-   "After you play it, the card is gone for the rest of this fight."
+   "After you play it, the payload is gone for the rest of this fight."
   ],
   "FIRES": [
    "fires",
@@ -304,7 +304,7 @@
   ],
   "HQ": [
    "HQ integrity",
-   "The cell's one life bar. Raids damage it for good (one raid takes at most 60% of it); only a safehouse repair heals it; 0 ends the campaign. A lost netrun fight loses the runner instead (the first time, the safety net saves them)."
+   "The cell's one life bar. Raids damage it for good (one raid takes at most 60% of it); only a safehouse repair heals it; 0 ends the campaign. A lost netrun fight loses the operative instead (the first time, the safety net saves them)."
   ],
   "NEXT": [
    "next to yours",
@@ -332,7 +332,7 @@
   ],
   "X": [
    "X",
-   "An X card spends all your energy; X is that amount."
+   "An X payload spends all your energy; X is that amount."
   ]
  },
  "pointer_levers": [],

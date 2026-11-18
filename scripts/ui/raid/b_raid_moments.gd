@@ -110,7 +110,7 @@ func _build_core_chip(board: Rect2) -> float:
 	var x: float = board.position.x + UiTheme.SP_S
 	if String(data.get("step", "")) == BRaidView.STEP_PLAN and data.has("core"):
 		var core: Control = _stat_chip(tr("CORE"), "%d / %d" % [int(data["core"]), int(data.get("core_max", 0))], HELD,
-			tr("CORE %d / %d: this raid's pool, not HQ integrity") % [int(data["core"]), int(data.get("core_max", 0))])
+			tr("CORE %d / %d: this raid's pool, not HQ integrity") % [int(data["core"]), int(data.get("core_max", 0))], RaidLook.shared().glyph_core)
 		core.name = "CoreChip"
 		core.position = Vector2(x, board.position.y + UiTheme.SP_S)
 		add_child(core)
@@ -481,7 +481,7 @@ func _chip(word: String, ink: Color, fill: Color, font: Font, px: int, edge: Col
 
 ## SC5f: a stat chip of the HUD (HEAT, CORE): the word small in the glass's ink, the value large in `col`, on the banner's
 ## glass with a `col` keyline (the HQ bar's family). Hover says what it is.
-func _stat_chip(word: String, value: String, col: Color, tip: String) -> PanelContainer:
+func _stat_chip(word: String, value: String, col: Color, tip: String, glyph: String = "") -> PanelContainer:
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
 	p.tooltip_text = tip
@@ -495,6 +495,17 @@ func _stat_chip(word: String, value: String, col: Color, tip: String) -> PanelCo
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", UiTheme.SP_S)
 	p.add_child(row)
+	var gtex: Texture2D = RaidGlyphs.texture(RaidLook.shared(), glyph)
+	if gtex != null:
+		var gr := TextureRect.new()
+		gr.name = "Glyph"
+		gr.texture = gtex
+		gr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		gr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		gr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		gr.custom_minimum_size = Vector2.ONE * float(UiTheme.font_px(UiTheme.TITLE))
+		gr.modulate = col
+		row.add_child(gr)
 	var w := BRewardLook.text(word, Palette.display(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
 	w.name = "Word"
 	row.add_child(w)
