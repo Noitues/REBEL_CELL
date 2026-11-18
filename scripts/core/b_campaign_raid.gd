@@ -220,6 +220,56 @@ func stop_grid(stop_i: int) -> RaidGrid:
 	return grid_of(gs) if gs is Dictionary else null
 
 
+## RR2: the dock sockets of route stop `stop_i` (0 = the first stop) as the stop will find them, for the view / art to
+## draw a later stop's slots before the raid reaches it: operative id -> its socket cells (Array[int], ascending), the
+## operative ids ascending. Pure: a throwaway raid state on the stop's fixed grid (stop_grid) with the operatives
+## stationed at that stop's site NOW (HQ for the HQ stop; the crew member away excluded), beacons placed and sockets
+## read by RaidDock, the same rules the raid uses. Nothing is mutated and no stream is drawn. Empty when the dock is
+## off, nobody is stationed there, or `stop_i` is outside the route. Supporters (stationed beside the stop) are not
+## counted: they depend on the stops that fall before this one.
+func stop_sockets(stop_i: int) -> Dictionary:
+	var C := _c()
+	var out: Dictionary = {}
+	var grid: RaidGrid = stop_grid(stop_i)
+	if grid == null or not g.stationing() or lv("dockRule") == 0:
+		return out
+	var id: String = String((C.rctx["stops"] as Array)[stop_i])
+	var away: Variant = C.rctx.get("awayCs")
+	var crew: Array = C.crew.duplicate()
+	crew.sort_custom(func(a: BOperativeState, b: BOperativeState) -> bool: return a.id < b.id)
+	var ops: Array = []
+	for o in crew:
+		if away != null and o.cs == String(away):
+			continue
+		if C.station_of(o.id) != id:
+			continue
+		var r: Dictionary = op_record(o)
+		r["spot"] = null
+		r["stn"] = {"kind": "hq"} if id == BCampaignState.HQ else {"kind": KIND_SITE, "site": id}
+		ops.append(r)
+	if ops.is_empty():
+		return out
+	var s := BRaidState.new()
+	s.lv = g.RK.cfg.duplicate()
+	var levers: Dictionary = {"dockRule": 1}
+	for l in DOCK_LEVERS:
+		levers[l] = lv(l)
+	levers["dockHq"] = 1 if id == BCampaignState.HQ else 0
+	BRaidState.apply_levers(s.lv, levers)
+	s.grid = grid
+	var lf: Array = []
+	lf.resize(grid.np)
+	lf.fill(0)
+	s.d = {"ops": ops, "wpns": [], "walls": [], "dev": [], "turrets": [], "corp": [], "slots": [], "round": 1, "front": 0, "lf": lf}
+	RaidDock.beacons(s, g.RK)
+	for o in ops:
+		var cells: Array[int] = []
+		for c in RaidDock.sockets_of(s, o):
+			cells.append(int(c))
+		out[int(o["id"])] = cells
+	return out
+
+
 ## The plain campaign snapshot the raid side reads (RaidSiteBuilder; site_raids.json `input`).
 func snapshot() -> Dictionary:
 	var C := _c()
