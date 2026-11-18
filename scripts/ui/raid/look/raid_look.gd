@@ -338,10 +338,11 @@ const PATH := "res://content/config/raid_look.tres"
 @export var edge_end_home_word: String = "OUR HQ"
 ## RS1b art pass 2 (coordinator, before the judge): one list of reserved screen rects that stop chips and the parked
 ## glyphs keep clear of: the view's nodes named here (the stop banner and CORE chip, the intercepted work order, the
-## round's verdicts and HQ chips) and every crew sticker, each grown by `reserved_pad_px`. A parked glyph slides along
-## the free window's inset edge in `edge_end_slide_px` steps to the nearest spot clear of them.
+## round's verdicts and HQ chips; pass 4: the briefing's RAID INCOMING / "<site> FELL" sticker and the right-hand step
+## panel) and every crew sticker, each grown by `reserved_pad_px`. A parked glyph slides along the free window's inset
+## edge in `edge_end_slide_px` steps to the nearest spot clear of them.
 @export var reserved_nodes: PackedStringArray = PackedStringArray(["StopBanner", "CoreChip", "WorkOrder", "Verdicts", "Carried",
-	"HqStop", "HqIn", "ResultChips", "RoundBar", "UpgradesStrip"])
+	"HqStop", "HqIn", "ResultChips", "RoundBar", "UpgradesStrip", "RaidIncoming", "SiteFell", "StepPanel"])
 @export var reserved_pad_px: float = 8.0
 @export var edge_end_slide_px: float = 24.0
 ## RS1b art pass 2: stop rings on the compact graph are sized from the site's footprint (world units, so they shrink
