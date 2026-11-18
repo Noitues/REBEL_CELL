@@ -20,7 +20,7 @@ const PITCH := 116.0
 const LEFT := 82.0
 const CENTER_Y := 222.0
 const NAME_PX := 17
-const CHIP_PX := 14
+const CHIP_PX := 17
 const MAX_TAGS := 2
 const CREAM := Palette.PAPER
 const OFF_GREY := 0.1
@@ -124,8 +124,8 @@ func _polaroid(i: int, e: Dictionary, st: String, holder: bool) -> Control:
 
 func _chip_box(fill: Color) -> StyleBoxFlat:
 	var sb: StyleBoxFlat = BRewardLook.box(fill, Palette.INK, 1.0, 2)
-	sb.content_margin_left = 9.0 * u
-	sb.content_margin_right = 9.0 * u
+	sb.content_margin_left = 6.0 * u
+	sb.content_margin_right = 6.0 * u
 	sb.content_margin_top = 0.0
 	sb.content_margin_bottom = 0.0
 	return sb

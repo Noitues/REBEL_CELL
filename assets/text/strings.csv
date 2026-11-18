@@ -2251,6 +2251,7 @@ Heat stops at its limit,Heat stops at its limit
 Heat the run added (campaign Heat is now %d).,Heat the run added (campaign Heat is now %d).
 "Heat the whole raid leaves with this response: the ghost, a clean defense and the response card, all together.","Heat the whole raid leaves with this response: the ghost, a clean defense and the response card, all together."
 Heat thresholds,Heat thresholds
+Heat: the corp raids your sites as it climbs.,Heat: the corp raids your sites as it climbs.
 HeatThresholdData.heat_10.event_text,The next netrun's Mainframe carries one item fewer.
 HeatThresholdData.heat_100.event_text,PURGE: the corporation sends the largest raid of the campaign.
 HeatThresholdData.heat_20.event_text,An extra elite patrols the next netrun.
@@ -4884,10 +4885,12 @@ UPGRADE %s: one level up from level %d (%d Schematics).,UPGRADE %s: one level up
 UPGRADE A SLICE // INSTALL %s,UPGRADE A SLICE // INSTALL %s
 UPGRADE A SLICE // INSTALL %s // %d CYCLES,UPGRADE A SLICE // INSTALL %s // %d CYCLES
 UPGRADE CARD,UPGRADE CARD
+UPGRADES,UPGRADES
 UPGRADES: %s,UPGRADES: %s
 Undo the last planning move (never past a round).,Undo the last planning move (never past a round).
 Unlocks: %s,Unlocks: %s
 Upgrade,Upgrade
+"Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative.","Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative."
 V-sync,V-sync
 VAULT BUILT,VAULT BUILT
 VICTORY,VICTORY
@@ -5068,6 +5071,7 @@ firmware,firmware
 first in path,first in path
 flagged,flagged
 flatlined,flatlined
+for stop %d/%d,for stop %d/%d
 free,free
 from %s,from %s
 full,full
