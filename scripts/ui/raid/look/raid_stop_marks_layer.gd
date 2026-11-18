@@ -1156,6 +1156,9 @@ func compact_plan() -> bool:
 func chip_shown(s: Dictionary) -> bool:
 	if not compact_plan():
 		return true
+	# RS1b pass 8 (judge raid_ig11): the stop banner's ribbon names TARGET / THEN / END HQ; the map carries no second set
+	if look.route_ribbon_on:
+		return false
 	if bool(s["hq"]):
 		return false
 	var st: String = String(s["state"])

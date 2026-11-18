@@ -138,11 +138,18 @@ func _build_banner(board: Rect2, tape_end: float) -> Control:
 	head.name = "StopCount"
 	row.add_child(head)
 	var stops: Array = b.get("stops", [])
+	var ribbon: bool = String(data.get("step", "")) == BRaidView.STEP_PLAN and RaidLook.shared().route_ribbon_on
+	var then_named: bool = false
 	for i in stops.size():
 		var id: String = String(stops[i])
 		if i > 0:
 			row.add_child(BRewardLook.text(">", Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_MID))
-		var chip := _stop_chip(id, chip_state(b, id, held))
+		var state: String = chip_state(b, id, held)
+		var role: String = ""
+		if ribbon:
+			role = ribbon_role(id, state, then_named)
+			then_named = then_named or role == "THEN"
+		var chip := _stop_chip(id, state, role)
 		row.add_child(chip)
 	add_child(p)
 	p.reset_size()
@@ -151,9 +158,25 @@ func _build_banner(board: Rect2, tape_end: float) -> Control:
 	return p
 
 
-## One stop chip: the plates' legend (cur red fill, next white edge, end pink edge, fell grey struck red, held lime).
-func _stop_chip(id: String, state: String) -> Control:
+## RS1b pass 8 (judge raid_ig11, B5's ribbon): the role word of stop `id` in `state` on the plan's breadcrumb: TARGET
+## for the stop fought, THEN for the first stop still to come that is not an HQ (`then_named`: one is named already),
+## END for our HQ at the route's end; "" otherwise (a fallen or later stop keeps its bare id). Pure.
+static func ribbon_role(id: String, state: String, then_named: bool) -> String:
+	if state == "cur":
+		return "" if id == RaidRoute.HQ else "TARGET"
+	if state == "end":
+		return "END"
+	if state == "next" and not then_named:
+		return "THEN"
+	return ""
+
+
+## One stop chip: the plates' legend (cur red fill, next white edge, end pink edge, fell grey struck red, held lime),
+## its role word (`role`, B5's ribbon) before the id.
+func _stop_chip(id: String, state: String, role: String = "") -> Control:
 	var word: String = tr("HQ") if id == RaidRoute.HQ else id
+	if role != "":
+		word = "%s %s" % [tr(role), word]
 	var fill: Color = GLASS
 	var edge: Color = Palette.TEXT_HI
 	var ink: Color = Palette.TEXT_HI

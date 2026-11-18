@@ -321,6 +321,10 @@ const PATH := "res://content/config/raid_look.tres"
 ## is this many radii wide each side of its centre (its dashed ring reaches past the radius), so the lane letter before
 ## it and the count after it are never under the icon.
 @export var intel_on_map_only: bool = true
+## RS1b pass 8 (judge raid_ig11: "one route label system: B5's ribbon TARGET > THEN > END HQ, merged with the STOP
+## breadcrumb"): in the plan step the stop banner's chips carry the role words (TARGET <id>, THEN <id>, END HQ) and a
+## compact plan's map drops its TARGET / THEN chips; false = the map chips and a bare breadcrumb.
+@export var route_ribbon_on: bool = true
 @export var lane_chip_icon_ring_k: float = 1.35
 @export var entry_badge_px: float = 12.0
 @export var route_gap_px: float = 8.0

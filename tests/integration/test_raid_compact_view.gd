@@ -238,9 +238,17 @@ func test_the_compact_plan_names_only_target_and_then() -> void:
 			assert_false(ly.chip_shown(s), "no END . HQ chip")
 		if String(s["state"]) == RaidStopMarks.CUR:
 			assert_eq(ly.ring_ink(s), GreasePencilMark.Ink.THREAT, "the stop fought is in the TARGET's ink")
-	assert_eq(words.size(), 2, "two chips (%s)" % [words])
-	assert_true(words[0].begins_with("TARGET "), "the TARGET is named (%s)" % [words])
-	assert_eq(words[1], "THEN", "THEN alone, not repeating the banner")
+	# RS1b pass 8 (judge raid_ig11: one route label system): the banner's ribbon names TARGET / THEN / END HQ; the map
+	# carries none of them
+	assert_eq(words.size(), 0, "no map chips under the ribbon (%s)" % [words])
+	var banner: Node = game.view.find_child("StopBanner", true, false)
+	assert_not_null(banner, "the stop banner")
+	var said: PackedStringArray = []
+	for ch in banner.find_children("Word", "Label", true, false):
+		said.append((ch as Label).text)
+	var joined: String = " ".join(said)
+	assert_true(joined.contains("TARGET "), "the ribbon names the TARGET (%s)" % joined)
+	assert_true(joined.contains("END HQ"), "the ribbon ends at END HQ (%s)" % joined)
 
 
 ## RS1b pass 5 (raid_ig8: "one clean route path from target to C1 to HQ, no loops"): on a compact plan every leg keeps
