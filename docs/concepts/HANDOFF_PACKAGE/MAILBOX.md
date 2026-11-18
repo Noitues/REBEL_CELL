@@ -2282,3 +2282,13 @@ If a visual is generated outside Godot (Python/PIL scripts, Blender renders), it
 Godot build reproduce it: an exported asset kit, a shared deterministic generator, or a parameter recipe that a Godot
 shader or stage consumes. A picture alone is not a hand-off. The tools follow the procgen rules: seeded by stream and
 entity id, with a digest. Before a concept is locked, its look is rebuilt from the tools as a proof.
+
+### A-203 · 2026-11-18 · User: raid vision, city view to holoboard · LOG
+The raid has two views of the same district.
+1. **City view.** The full noir city, zoomed in so it doesn't show the whole raid set. The player can pan the map to
+   see all of it. This view carries the incoming raid's effect and the city's flavor (briefing).
+2. **Holoboard.** At planning, the camera angle changes, the city fades away, and a holoboard comes up. It has no
+   people standing around the table: the cyan holo-table look of raid_table T1. On the holoboard, the noir street
+   paths show the connections along the grid.
+3. **Execution** can play on either the holoboard or the city view.
+This supersedes the plan_only blend into the legacy execution view (A-196 note).
