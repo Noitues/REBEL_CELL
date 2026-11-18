@@ -68,9 +68,9 @@ keys,en
 %d of %d held,%d of %d held
 "%d of %d outcomes of route %s end %s, +%d INFECTED.","%d of %d outcomes of route %s end %s, +%d INFECTED."
 %d payloads,%d payloads
+"%d payloads . %d kinds . pick one to UPGRADE, REMOVE or TRANSFORM it","%d payloads . %d kinds . pick one to UPGRADE, REMOVE or TRANSFORM it"
 %d powered,%d powered
 "%d raids queued. A raid leaves the queue at its aftermath, when it is dealt with.","%d raids queued. A raid leaves the queue at its aftermath, when it is dealt with."
-%d stickers . %d kinds . pick one to see its moves,%d stickers . %d kinds . pick one to see its moves
 %d still at large.,%d still at large.
 %d talent offers wait for the next raid's aftermath.,%d talent offers wait for the next raid's aftermath.
 %d turns,%d turns
@@ -3356,6 +3356,7 @@ REF HC-7718/CELL,REF HC-7718/CELL
 REFIT,REFIT
 RELICS,RELICS
 REMOVE,REMOVE
+REMOVE and UPGRADE work on ONE copy: each use costs more than the last,REMOVE and UPGRADE work on ONE copy: each use costs more than the last
 REPAIR,REPAIR
 REPAIR %s,REPAIR %s
 REPAIR %s: bring the DOWN node back online (%d Schematics).,REPAIR %s: bring the DOWN node back online (%d Schematics).
@@ -5182,7 +5183,6 @@ more (%d),more (%d)
 move up,move up
 move up to %s,move up to %s
 need %d,need %d
-need %d cr,need %d cr
 needs a JAM card,needs a JAM card
 needs a SHIFT card,needs a SHIFT card
 netrun,netrun
@@ -5243,9 +5243,7 @@ peel 1 of %d,peel 1 of %d
 peel 1 payload,peel 1 payload
 perfect aim,perfect aim
 pick 1 of %d,pick 1 of %d
-"pick ONE: a payload,
-an upgrade or a removal","pick ONE: a payload,
-an upgrade or a removal"
+"pick ONE: payload, upgrade or removal","pick ONE: payload, upgrade or removal"
 pick a corporation to bring down,pick a corporation to bring down
 pick one,pick one
 "pick one, or SKIP","pick one, or SKIP"
@@ -5360,6 +5358,7 @@ unbanked until a rack,unbanked until a rack
 undock_handler,undock_handler
 unique,unique
 unlock %d,unlock %d
+upgrade,upgrade
 upgrade %d payloads,upgrade %d payloads
 used (once),used (once)
 voice only // transcript,voice only // transcript
