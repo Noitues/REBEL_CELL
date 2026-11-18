@@ -92,7 +92,6 @@ Press to deploy it to %s (the target: pick another node on the map or in YOUR NE
 "%s
 ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on your nodes) of the %d it holds.","%s
 ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on your nodes) of the %d it holds."
-%s   %d credits,%s   %d credits
 %s   PICK 1 OF %d   >,%s   PICK 1 OF %d   >
 %s   SKIPPED,%s   SKIPPED
 %s   TAKEN: %s,%s   TAKEN: %s
@@ -147,7 +146,6 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s a card for details.,%s a card for details.
 %s a slice for details.,%s a slice for details.
 %s card does not stop %s,%s card does not stop %s
-%s costs %d cr,%s costs %d cr
 %s cuts a new route: %s - %s.,%s cuts a new route: %s - %s.
 %s devices: %s (%d/%d),%s devices: %s (%d/%d)
 %s doesn't fit %s. It fits Slot %s: pick it on the spinner.,%s doesn't fit %s. It fits Slot %s: pick it on the spinner.
@@ -158,7 +156,6 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 "%s fits no slot. Pick another, or Skip.","%s fits no slot. Pick another, or Skip."
 %s freezes the link %s - %s for this raid.,%s freezes the link %s - %s for this raid.
 %s guards %s (%s): the class's station bonus helps it hold in raids.,%s guards %s (%s): the class's station bonus helps it hold in raids.
-%s has a talent pick waiting.,%s has a talent pick waiting.
 %s held,%s held
 %s is DOWN.,%s is DOWN.
 %s is TAKEN.,%s is TAKEN.
@@ -1670,7 +1667,6 @@ DEFENSE,DEFENSE
 "DEFENSE: the Armory's defense cards; with a raid pending, the raid setup.","DEFENSE: the Armory's defense cards; with a raid pending, the raid setup."
 DEFENSES,DEFENSES
 DEFLECT HEAT (Heat -%d),DEFLECT HEAT (Heat -%d)
-DEFLECT HEAT (Heat down),DEFLECT HEAT (Heat down)
 DELETE,DELETE
 DELETE SLOT,DELETE SLOT
 DEPOT,DEPOT
@@ -3344,11 +3340,10 @@ REF HC-7718/CELL,REF HC-7718/CELL
 REFIT,REFIT
 RELICS,RELICS
 REMOVE,REMOVE
-REMOVE CARD,REMOVE CARD
 REPAIR,REPAIR
 REPAIR %s,REPAIR %s
 REPAIR %s: bring the DOWN node back online (%d Schematics).,REPAIR %s: bring the DOWN node back online (%d Schematics).
-REPAIR HQ,REPAIR HQ
+REPAIR HQ +%d,REPAIR HQ +%d
 REPAIR a DOWN district or CLEAN an INFECTED card to pull back from the line.,REPAIR a DOWN district or CLEAN an INFECTED card to pull back from the line.
 REPAIR a district,REPAIR a district
 REPAIR: mends the tower,REPAIR: mends the tower
@@ -3370,7 +3365,6 @@ RESTART THIS FIGHT / RAID,RESTART THIS FIGHT / RAID
 RESTATION %s,RESTATION %s
 RESTORE %d,RESTORE %d
 RESTORE HEALTH,RESTORE HEALTH
-RESTORE SAFETY NET,RESTORE SAFETY NET
 RESTORE THE SAFETY NET,RESTORE THE SAFETY NET
 RESULT,RESULT
 RESUME,RESUME
@@ -3511,7 +3505,6 @@ Recall %s,Recall %s
 "Reduce effects (no scanlines, flicker, chromatic or distortion)","Reduce effects (no scanlines, flicker, chromatic or distortion)"
 Reduce motion (no camera moves or parallax; pages cross-fade),Reduce motion (no camera moves or parallax; pages cross-fade)
 Refused.,Refused.
-Removal,Removal
 Remove a card from your deck: %d Cycles (you have %d).,Remove a card from your deck: %d Cycles (you have %d).
 Repair Cost,Repair Cost
 Reset all tabs,Reset all tabs
@@ -3564,7 +3557,6 @@ Runs,Runs
 Runs completed,Runs completed
 S  STAY,S  STAY
 S  STAY   hold %s,S  STAY   hold %s
-SAFEHOUSE,SAFEHOUSE
 SAFETY NET,SAFETY NET
 SAFETY NET USED,SAFETY NET USED
 SAME SEED AGAIN,SAME SEED AGAIN
@@ -4901,13 +4893,11 @@ UPGRADE %d,UPGRADE %d
 UPGRADE %s: one level up from level %d (%d Schematics).,UPGRADE %s: one level up from level %d (%d Schematics).
 UPGRADE A SLICE // INSTALL %s,UPGRADE A SLICE // INSTALL %s
 UPGRADE A SLICE // INSTALL %s // %d CYCLES,UPGRADE A SLICE // INSTALL %s // %d CYCLES
-UPGRADE CARD,UPGRADE CARD
 UPGRADE YOUR IMPLANTS,UPGRADE YOUR IMPLANTS
 UPGRADES,UPGRADES
 UPGRADES: %s,UPGRADES: %s
 Undo the last planning move (never past a round).,Undo the last planning move (never past a round).
 Unlocks: %s,Unlocks: %s
-Upgrade,Upgrade
 "Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative.","Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative."
 V-sync,V-sync
 VAULT,VAULT
