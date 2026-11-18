@@ -344,6 +344,10 @@ static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true) -> v
 		(TranslationServer.translate("Credits banked: %d.") % c.credits) + ((TranslationServer.translate(" %d more are unbanked until the run ends.") % unb) if unb > 0 else ""), "banked"])
 	items.append([TextDb.mark("CREW"), str(c.crew.size()), "/%d" % g.K.lv("crewPlaces"),
 		TranslationServer.translate("Crew: operatives alive (captured ones count) of the crew places."), "crew"])
+	var dim: Array[StringName] = []
+	if c.screen == BCampaignState.SCREEN_OPS:
+		dim.append(StatIcon.CREW)  # OP1: the crew joins at START
+	bar.stats.dimmed_icons = dim
 	bar.set_stats(items, caps)
 
 
