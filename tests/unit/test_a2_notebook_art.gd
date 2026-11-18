@@ -178,3 +178,11 @@ func test_sticker_tilt_is_deterministic() -> void:
 	assert_true(absf(a.tilt_deg() - L.sticker_tilt) <= L.sticker_tilt_jitter + 0.001)
 	a.free()
 	b.free()
+
+
+## Red audit (red is reserved): the deck pocket's inked total is the notebook's pen, never the red pen, and the pen is no red.
+func test_deck_total_is_not_red() -> void:
+	var src: String = FileAccess.get_file_as_string("res://scripts/ui/b_reward/notebook/deck_pocket.gd")
+	assert_false(src.contains("red_pen"), "the deck pocket draws nothing in the red pen")
+	var pen: Color = NotebookLook.shared().pen
+	assert_false(pen.s > 0.4 and pen.v > 0.4 and (pen.h < 0.05 or pen.h > 0.95), "the notebook pen is not red")

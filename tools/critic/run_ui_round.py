@@ -58,6 +58,10 @@ def a2(name: str) -> str:
     return str(A2 / name).replace("\\", "/")
 
 
+# Shop C2 (designer pick, 2026-11-17): the street stall alternative
+C2 = "D:/rc_tmp/critic/alts/shop/alt_C2.png"
+
+
 
 # (group, state, tool, stage file stem (or several: the first that exists), refs)
 SHOTS: list[tuple[str, str, str, list[str], list[str]]] = [
@@ -66,6 +70,7 @@ SHOTS: list[tuple[str, str, str, list[str], list[str]]] = [
     ("fight", "worm_held_picks", "fight", ["fight_held_picks"], [ref(*V3, "v3_worm.png"), ref(*V3, "v3_play.png")]),
     ("fight", "cannot_stick", "fight", ["fight_cannot_stick"], [ref(*DF3, "df3_invalid.png"), ref(*V3, "v3_play.png")]),
     ("fight", "resolve_mid_step", "fight", ["fight_resolve_mid"], [ref(*V3, "v3_resolve.png")]),
+    ("fight", "page_flip", "fight", ["fight_page_flip"], ["D:/rc_tmp/critic/alts/fight_clash/alt_A4_flip.png"]),
     ("fight", "win", "fight", ["fight_win"], [ref(*V3, "v3_win.png")]),
     ("reward", "router_first_fight", "fight", ["reward_page"],
      [ref(*B107, "netrun_reward_a.png"), ref("card_icons", "reward_router_before_after.png")]),
@@ -88,6 +93,7 @@ SHOTS: list[tuple[str, str, str, list[str], list[str]]] = [
      [ref(*B107, "raid", "raid_b_setup_armory.png"), ref("raid_v3", "r3_shop.png")]),
     ("reward", "field_supply_resupply", "sc2", ["d_resupply"],
      [ref(*B107, "raid", "raid_b_setup_armory.png"), ref(*B107, "raid", "raid_d_site_falls.png")]),
+    ("reward", "mainframe_shop_c2", "fight", ["shop_c2"], [C2]),
     ("reward", "mainframe_shop", "g3", ["00_shop"], [ref("round33_shop", "shop_v3_layout.png"), ref("round34_firmware_daemons", "shop_v5.png")]),
     # SC5b: a page with an implant offer is shot on its programs page first (then the implant page under the old stem)
     ("reward", "router_programs", "sc3", ["01_router_programs"], [a2("alt_A2.png")]),

@@ -629,6 +629,9 @@ const END_TYPE_SOFT := Color("#5A565A")
 ## The auditor's blue ballpoint and the rubber stamp's red.
 const END_BALLPOINT := Color("#1C286E")
 const END_STAMP_RED := Color("#C41E28")
+## SC8b (designer 11-17): the corporation's stamp green (the Threat Assessment's banner, seal, stamps, FILED, fate words);
+## the end screens use no red.
+const END_STAMP_SOLACE := Color("#167848")
 ## The auditor's post-its.
 const END_NOTE_PINK := Color("#FF78AA")
 const END_NOTE_YELLOW := Color("#FFE85A")

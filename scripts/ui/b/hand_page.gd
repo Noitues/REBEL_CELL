@@ -21,6 +21,9 @@ const MIN_SLOTS := 5
 const SLOT_ROW_Y := 84.0
 const HEAD_BASELINE := 28.0
 const COUNT_BASELINE := 26.0
+## FX1: the header strip (PAYLOADS and the counters, px from the page's top edge) the page flip leaves alone: it peels the
+## page below it, so the title and counters stay readable throughout.
+const FLIP_HEADER_H := 44.0
 ## The lamp over the page: cool-lit, falling off down the page (shares of the page's size).
 const LAMP_AT := Vector2(0.5, 0.0)
 const LAMP_RADIUS := Vector2(0.8, 1.1)
@@ -36,6 +39,18 @@ var piles_text: String = ""
 ## Where the slot Buttons go.
 var slots: Control = null
 var _ink: Control = null
+
+
+func _draw() -> void:
+	# art r5: the notebook's soft drop shadow on the desk (round the board; its foot runs off the screen)
+	var L := look
+	var n: int = maxi(1, L.hand_shadow_passes)
+	for i in n:
+		var grow: float = L.hand_shadow_px * float(i + 1) / float(n)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(L.hand_shadow, L.hand_shadow.a / float(n))
+		sb.set_corner_radius_all(roundi(L.corner_r + grow))
+		draw_style_box(sb, Rect2(-Vector2.ONE * grow, size + Vector2.ONE * grow * 2.0))
 
 
 func _init() -> void:
@@ -128,14 +143,25 @@ func refresh_ink() -> void:
 
 func _draw_ink() -> void:
 	var r: Rect2 = page_rect()
+	var L := look
+	# art r5: the cool room light, bright at the binding and falling off down the page (under the ink and stickers)
+	var lit := Color(L.hand_light, 0.0)
+	var dim := Color(L.hand_light, L.hand_light_k)
+	_ink.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
+		PackedColorArray([lit, lit, dim, dim]))
 	var f: Font = Palette.hand()
-	var px: int = UiTheme.font_px(UiTheme.HEADING)
-	var small: int = UiTheme.font_px(UiTheme.CAPTION)
+	var px: int = UiTheme.font_px(UiTheme.TITLE)
+	var small: int = UiTheme.font_px(UiTheme.BODY)
 	var x0: float = r.position.x + SLOTS_INSET - 30.0
-	_ink.draw_string(f, Vector2(x0, r.position.y + HEAD_BASELINE), heading, HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.pen)
+	# the heading and the loaded count, written a little downhill; the piles a little uphill (the concept's hand)
+	var at := Vector2(x0, r.position.y + HEAD_BASELINE)
+	_ink.draw_set_transform(at, deg_to_rad(L.hand_ink_tilt), Vector2.ONE)
+	_ink.draw_string(f, Vector2.ZERO, heading, HORIZONTAL_ALIGNMENT_LEFT, -1, px, L.pen)
 	var hw: float = f.get_string_size(heading, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	NotebookInk.underline(_ink, x0, x0 + hw, r.position.y + HEAD_BASELINE + 5.0, look.pen, 1.6, heading.hash(), look)
-	_ink.draw_string(f, Vector2(x0 + hw + 28.0, r.position.y + COUNT_BASELINE), loaded_text, HORIZONTAL_ALIGNMENT_LEFT, -1, small, look.pen)
+	NotebookInk.underline(_ink, 0.0, hw, 5.0, L.pen, 1.6, heading.hash(), L)
+	_ink.draw_string(f, Vector2(hw + 28.0, COUNT_BASELINE - HEAD_BASELINE), loaded_text, HORIZONTAL_ALIGNMENT_LEFT, -1, small, L.pen)
 	var pw: float = f.get_string_size(piles_text, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x
-	_ink.draw_string(f, Vector2(r.end.x - SLOTS_RIGHT_INSET - pw, r.position.y + COUNT_BASELINE), piles_text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-		small, look.pen)
+	_ink.draw_set_transform(Vector2(r.end.x - SLOTS_RIGHT_INSET - pw, r.position.y + COUNT_BASELINE), deg_to_rad(L.hand_piles_tilt),
+		Vector2.ONE)
+	_ink.draw_string(f, Vector2.ZERO, piles_text, HORIZONTAL_ALIGNMENT_LEFT, -1, small, L.pen)
+	_ink.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

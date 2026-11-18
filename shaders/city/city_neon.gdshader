@@ -9,6 +9,8 @@ render_mode cull_disabled, specular_disabled, shadows_disabled;
 
 uniform float neon_tag = 0.42;
 uniform float emit = 1.0;
+// Critic r5 raid: the raid plan step's facade quiet (CityView3D.set_building_quiet; 1.0 = untouched, every other scene).
+uniform float quiet = 1.0;
 uniform float scroll_speed = 0.35;
 uniform float screen_gain = 1.2;
 uniform vec2 blocks = vec2(3.0, 2.0);
@@ -92,5 +94,5 @@ void fragment() {
 		c = mix(body * scan, mix(c, vec3(1.0), 0.35) * 1.1, frame);
 		k = screen_gain;
 	}
-	EMISSION = c * emit * k * fl;
+	EMISSION = c * emit * k * fl * quiet;
 }

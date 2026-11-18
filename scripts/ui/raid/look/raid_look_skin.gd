@@ -265,6 +265,12 @@ func layout_stops() -> void:
 			r_px = float(m["r_px"]) * seam.px_scale().x
 		var cl: Dictionary = RaidStopMarks.clamp_in(p, br, look.stop_edge_inset)
 		s.merge({"c": p, "parts": parts, "r_px": r_px, "on": not bool(cl["moved"]), "anchor": p if not bool(cl["moved"]) else Vector2(cl["p"])})
+		# critic r5: the stop's lot on the ground (layer px, corners in order), for its pencil ring as a ground decal
+		if cell.has_area():
+			var gq: PackedVector2Array = seam.route(PackedVector2Array([Vector2(cell.position), Vector2(cell.end.x, cell.position.y),
+				Vector2(cell.end), Vector2(cell.position.x, cell.end.y)]))
+			if gq.size() == 4:
+				s["ground"] = gq
 	for lg in RaidStopMarks.legs(st):
 		var ca: Rect2i = cells[int(lg["from"])]
 		var cb: Rect2i = cells[int(lg["to"])]
@@ -278,15 +284,30 @@ func layout_stops() -> void:
 	# critic r4 (judge raid_ig3 fix 3, B5): the plan step names its stops and lays the round's lane counts at the board
 	stop_layer.name_stops = sp == BRaidView.STEP_PLAN
 	stop_layer.lanes = _lane_chips() if sp == BRaidView.STEP_PLAN else ([] as Array[Dictionary])
-	# critic r2 raid (B5): the later stops' lots with faint slot previews (never lit, never counted)
+	# critic r2 raid (B5) / r5 (RR1 / RR2): the later stops' lots with their exact slots, faint (never lit, never counted):
+	# the sockets of the crew stationed there now (BCampaignRaid.stop_sockets), cells of the stop's fixed grid
+	# (stop_grid) laid round the stop's lot as the board lays the current one; nobody stationed: no squares
 	for i in RaidStopMarks.previews(st, sp):
 		var cell: Rect2i = cells[i]
 		if not cell.has_area() or not bool(st[i]["on"]):
 			continue
 		var quad: PackedVector2Array = seam.route(PackedVector2Array([Vector2(cell.position), Vector2(cell.end.x, cell.position.y),
 			Vector2(cell.end), Vector2(cell.position.x, cell.end.y)]))
-		if quad.size() == 4:
-			stop_layer.previews.append({"lot": quad, "slots": RaidStopMarks.preview_slots(quad, look.preview_slot_pattern, look.preview_slot_half)})
+		var g: RaidGrid = view.gs.raid.stop_grid(int(st[i]["i"]))
+		if quad.size() != 4 or g == null:
+			continue
+		var origin: Vector2 = Vector2(cell.position) + Vector2(cell.size) * 0.5
+		var ids: Array[int] = RaidStopMarks.later_slots(view.gs.raid.stop_sockets(int(st[i]["i"])))
+		var sq: Array[PackedVector2Array] = []
+		for sc in ids:
+			var cl: RaidGrid.Cell = g.cells[sc]
+			var lots := PackedVector2Array()
+			for d in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
+				lots.append(BRaidStage.cell_lot(seam.cfg, g, cl.x + d.x, cl.y + d.y, origin))
+			var q: PackedVector2Array = seam.route(lots)
+			if q.size() == 4:
+				sq.append(q)
+		stop_layer.previews.append({"lot": quad, "slots": sq, "stop_i": int(st[i]["i"]), "cells": ids})
 	_grade_city(st)
 	if sp != BRaidView.STEP_AFTER and b.get("carry") is Dictionary:
 		var from: String = String((b["carry"] as Dictionary).get("from", ""))
@@ -432,6 +453,12 @@ func _grade_city(st: Array) -> void:
 	mat.set_shader_parameter("glow_k", look.raid_grade_glow_k)
 	mat.set_shader_parameter("vignette_k", look.raid_grade_vignette_k)
 	mat.set_shader_parameter("vignette_r", look.raid_grade_vignette_r)
+	mat.set_shader_parameter("off_hi_from", look.raid_grade_off_hi_from)
+	mat.set_shader_parameter("off_hi_k", look.raid_grade_off_hi_k)
+	mat.set_shader_parameter("off_thin_k", look.raid_grade_off_thin_k)
+	mat.set_shader_parameter("off_thin_px", look.raid_grade_off_thin_px)
+	mat.set_shader_parameter("off_thin_cell", look.raid_grade_off_thin_cell)
+	mat.set_shader_parameter("off_thin_keep", look.raid_grade_off_thin_keep)
 
 
 ## Critic r4: the route still to come as one polyline (layer px) for the grade's corridor: the APPROACH legs' points

@@ -14,11 +14,22 @@ extends Control
 signal finished
 
 const ID := &"page_flip"
-## Where the dragged corner ends, as shares of the page's size: a page's width to the left of it, so the fold has swept
-## the whole page off (the old page is gone at 1).
-const END_AT := Vector2(-1.0, 0.6)
-## The back of the paper: the page paper's colour (NotebookLook) darkened this much.
+## FX1: the corner is dragged along this diagonal (degrees below the page's leftward edge) so the fold runs across the
+## corner (a corner peel), not up and down the page; END_OVER is how far past the far corner the fold ends (a share), so
+## the whole old page has been swept off at progress 1.
+const PEEL_DEG := 38.0
+const END_OVER := 1.05
+## The back of the paper: the page paper's colour (NotebookLook) darkened this much (its edge line); the back itself is
+## NotebookLook.flip_back, shaded from `flip_fold_shade` at the fold up to full light over the curl (art r5, alt_A4_flip).
 const BACK_DARKEN := 0.06
+## The curl's light: steps across `flip_curl_px`, and the share of it where the light peaks.
+const CURL_STEPS := 16
+const CURL_PEAK := 0.7
+## The lifted flap's soft shadow on the page under it: its passes (each a little wider).
+const FLAP_SHADOW_PASSES := 4
+const FLAP_SHADOW_GROW := 5.0
+## The cut edges' light (the paper's edge catching the lamp, px).
+const EDGE_LIGHT_PX := 1.5
 ## The fold's soft shadow on the page under it: the bands (each wider and fainter) and the band width (px).
 const SHADOW_BANDS := 5
 const SHADOW_BAND_PX := 9.0
@@ -88,13 +99,15 @@ func complete_motion() -> void:
 	queue_free()
 
 
-## Where the dragged corner is at progress `p` (0..1) on a page of `size`: it leaves the top-right corner, rises by the
-## entry's amplitude (a share of the page's height) and ends left of the page near its foot.
+## Where the dragged corner is at progress `p` (0..1) on a page of `size`: it leaves the top-right corner and is drawn
+## down and left along the peel diagonal until the fold has passed the far corner; the entry's amplitude (a share of
+## the page's height) is how far the corner lifts above that line.
 static func corner_at(size: Vector2, p: float, lift: float) -> Vector2:
 	var e: float = smoothstep(0.0, 1.0, clampf(p, 0.0, 1.0))
-	var start := Vector2(size.x, 0.0)
-	var end: Vector2 = size * END_AT
-	return start.lerp(end, e) + Vector2(0.0, -sin(e * PI) * lift * size.y)
+	var ang: float = deg_to_rad(PEEL_DEG)
+	var dir := Vector2(-cos(ang), sin(ang))
+	var reach: float = 2.0 * (size.x * cos(ang) + size.y * sin(ang)) * END_OVER
+	return Vector2(size.x, 0.0) + dir * reach * e + Vector2(0.0, -sin(e * PI) * lift * size.y)
 
 
 ## The fold of a page of `size` at progress `p`: {stay, flap, flap_src, m, n}. `m` is the fold's midpoint and `n` its
@@ -158,14 +171,33 @@ func _draw() -> void:
 			uvs.append(q / page.size)
 		draw_set_transform(page.position, 0.0, Vector2.ONE)
 		draw_colored_polygon(stay, Palette.NO_TINT, uvs, texture)
-		# the flap's soft shadow on the page under it (the bands: fainter further from the fold)
+		# the fold's soft shadow on the page under it (the bands: fainter further from the fold)
 		for k in SHADOW_BANDS:
 			var band: PackedVector2Array = _band(stay, m, n, 1.0, SHADOW_BAND_PX * float(SHADOW_BANDS - k))
 			if band.size() >= 3 and flap.size() >= 3:
-				draw_colored_polygon(band, Color(Palette.NIGHT_STREET, SHADOW_ALPHA))
+				draw_colored_polygon(band, Color(Palette.NIGHT_STREET, look.flip_fold_shadow_a / float(SHADOW_BANDS)))
 	if flap.size() >= 3:
-		draw_colored_polygon(flap, look.paper.darkened(BACK_DARKEN))
-		# darker toward the fold, a light band where the paper curls
+		# art r5: the lifted flap's soft shadow, wide and offset (it is lifted off the page)
+		for k in FLAP_SHADOW_PASSES:
+			var sh := PackedVector2Array()
+			for q in flap:
+				sh.append(q + look.flip_flap_shadow_offset * float(k + 1) / float(FLAP_SHADOW_PASSES))
+			for g in Geometry2D.offset_polygon(sh, FLAP_SHADOW_GROW * float(k), Geometry2D.JOIN_ROUND):
+				draw_colored_polygon(g, Color(Palette.NIGHT_STREET, look.flip_flap_shadow_a / float(FLAP_SHADOW_PASSES)))
+		# the paper's back: cool, shaded at the fold, rising to full light over the curl, a little down past it
+		# smooth: each band between two steps is drawn with its corners' own shade (no visible steps)
+		for k in CURL_STEPS:
+			var w0: float = look.flip_curl_px * float(k) / float(CURL_STEPS)
+			var band: PackedVector2Array = clip(flap, m + n * w0, n, 1.0)
+			if k < CURL_STEPS - 1:
+				band = clip(band, m + n * (look.flip_curl_px * float(k + 1) / float(CURL_STEPS)), n, -1.0)
+			if band.size() < 3:
+				continue
+			var cols := PackedColorArray()
+			for q in band:
+				cols.append(_back_at((q - m).dot(n)))
+			draw_polygon(band, cols)
+		# darker right at the fold
 		for k in FLAP_BANDS:
 			var shade: PackedVector2Array = _band(flap, m, n, 1.0, FLAP_BAND_PX * float(FLAP_BANDS - k))
 			if shade.size() >= 3:
@@ -173,10 +205,19 @@ func _draw() -> void:
 		var hi: PackedVector2Array = _band(flap, m, n, 1.0, HIGHLIGHT_PX)
 		if hi.size() >= 3:
 			draw_colored_polygon(hi, Color(look.paper, HIGHLIGHT_ALPHA))
+		# the cut edges catch the lamp
 		var edge := PackedVector2Array(flap)
 		edge.append(flap[0])
-		draw_polyline(edge, look.paper.darkened(BACK_DARKEN * 3.0), 1.0, true)
+		draw_polyline(edge, look.paper.lightened(0.6), EDGE_LIGHT_PX, true)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The paper back's ink `d` px from the fold: `flip_fold_shade` at the fold, full light at CURL_PEAK of the curl's reach,
+## held past it.
+func _back_at(d: float) -> Color:
+	var t: float = clampf(d / maxf(1.0, look.flip_curl_px), 0.0, 1.0)
+	var light: float = sin(clampf(t / CURL_PEAK, 0.0, 1.0) * PI * 0.5)
+	return Color(look.flip_back * lerpf(look.flip_fold_shade, 1.0, light), 1.0)
 
 
 ## The part of `poly` within `width` px of the fold on the corner's side (the side the flap lies on: `n`'s).

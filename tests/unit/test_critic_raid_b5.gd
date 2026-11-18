@@ -70,16 +70,12 @@ func test_slot_previews_only_at_the_later_stops() -> void:
 		"no stop being fought: none")
 
 
-func test_preview_slots_lie_on_their_lot() -> void:
-	var quad := PackedVector2Array([Vector2(100, 50), Vector2(180, 90), Vector2(100, 130), Vector2(20, 90)])
-	var pattern: Array[Vector2] = [Vector2(0.3, 0.3), Vector2(0.7, 0.3), Vector2(0.3, 0.7), Vector2(0.7, 0.7)]
-	var sl: Array[PackedVector2Array] = RaidStopMarks.preview_slots(quad, pattern, 0.12)
-	assert_eq(sl.size(), pattern.size(), "one square per pattern spot")
-	for q in sl:
-		assert_eq(q.size(), 4)
-		for p in q:
-			assert_true(Geometry2D.is_point_in_polygon(p, quad), "every corner on the lot (%s)" % p)
-	assert_eq(RaidStopMarks.preview_slots(PackedVector2Array([Vector2.ZERO]), pattern, 0.1).size(), 0, "no lot: no slots")
+## Critic r5 (RR2): a later stop's faint squares are the union of its stationed crew's sockets
+## (BCampaignRaid.stop_sockets); nobody stationed: none.
+func test_later_slots_are_the_stationed_crews_sockets() -> void:
+	assert_eq(RaidStopMarks.later_slots({3: [12, 14], 1: [9, 12]}), [9, 12, 14] as Array[int], "the union, ascending")
+	assert_eq(RaidStopMarks.later_slots({}), [] as Array[int], "nobody stationed: no squares")
+	assert_eq(RaidStopMarks.later_slots({2: []}), [] as Array[int], "no sockets: no squares")
 
 
 func test_dashes_cut_a_leg_into_pieces_no_longer_than_a_dash() -> void:

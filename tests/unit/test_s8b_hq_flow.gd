@@ -61,13 +61,13 @@ func test_workshop_buys_refuse_in_words_and_match_the_preview() -> void:
 	var r: Dictionary = _press("ws:repair")
 	assert_false(bool(r["ok"]), "HQ is at full integrity: no repair")
 	assert_true(screen.note_refused and screen.note.contains("full"), "the reason is in words: %s" % screen.note)
-	for m in ["ws:inv", "ws:depot", "ws:vault", "ws:slot:%d" % gs.c.crew[0].id, "ws:dev:" + gs.cr.workshop_devices[0], "shop:heat", "shop:net"]:
+	for m in ["ws:inv", "ws:depot", "ws:vault", "ws:slot:%d" % gs.c.crew[0].id, "ws:dev:" + gs.cr.workshop_devices[0], "shop:heat", "shop:net", "shop:hq"]:
 		var p: PackedStringArray = String(m).split(":")
 		var w: String = p[1]
 		var x: String = ":".join(p.slice(2))
 		var why: Dictionary = gs.shop_why(w, x) if p[0] == "shop" else gs.ws_why(w, x)
-		var red: bool = (screen.buttons[m] as Button).has_theme_color_override("font_color")
-		assert_eq(red, not why.is_empty(), "%s is red exactly when the rules refuse it" % m)
+		var greyed: bool = (screen.buttons[m] as Button).has_theme_color_override("font_color")
+		assert_eq(greyed, not why.is_empty(), "%s is greyed exactly when the rules refuse it" % m)
 		var credits0: int = gs.c.credits
 		var rr: Dictionary = _press(m)
 		assert_eq(bool(rr["ok"]), why.is_empty(), "%s: preview == result (%s)" % [m, str(rr)])
@@ -78,11 +78,45 @@ func test_workshop_buys_refuse_in_words_and_match_the_preview() -> void:
 	assert_true(gs.log.size() >= answers.size(), "every pressed move is in the session log")
 
 
+## HQ2 (designer 2026-11-17): the map sells nothing; the HQ offers REPAIR x3 (shop:hq) and REPAIR x1 (ws:repair) as the
+## same moves with the same rules; the deck REMOVE / UPGRADE are the shop's, not the HQ crew file's.
+func test_hq_offers_both_repairs_and_no_deck_removal() -> void:
+	var g := _map_session(2)
+	g.c.credits = 9999
+	g.c.hq_hp = maxi(1, g.c.hq_max - 6)
+	_mount(g)
+	assert_true(screen.buttons.has("shop:hq") and screen.buttons.has("ws:repair"), "both repairs are on the HQ screen")
+	var hp0: int = gs.c.hq_hp
+	var r3: Dictionary = _press("shop:hq")
+	assert_true(bool(r3["ok"]), "REPAIR x3 goes through: %s" % str(r3))
+	assert_eq(gs.c.hq_hp, mini(gs.c.hq_max, hp0 + gs.K.lv("shopHq")), "REPAIR x3 restores shopHq integrity")
+	var r1: Dictionary = _press("ws:repair")
+	assert_true(bool(r1["ok"]), "REPAIR x1 goes through: %s" % str(r1))
+	for k in screen.buttons:
+		assert_false(String(k).begins_with("shop:remove") or String(k).begins_with("shop:upgrade"), "no deck removal / upgrade on the HQ: %s" % k)
+
+
+## HQ3: a buy the credits cannot cover reads "Need N Credits" with N the price (never the shortfall); the screen holds
+## no stock OptionButton (the order picker is weapon chips).
+func test_locked_buys_read_the_price_and_no_stock_pickers() -> void:
+	var g := _map_session(4)
+	g.c.credits = 0
+	_mount(g)
+	var b: Button = screen.buttons["ws:inv"]
+	var price: Label = b.find_child("Price", true, false) as Label
+	assert_not_null(price, "the partition tile has a price line")
+	assert_eq(price.text, BWorkshopScreen.needs_words(g.K.lv("buyInv")), "locked: the price, not the shortfall")
+	assert_true(price.text.begins_with("Need "), "reads Need N Credits: %s" % price.text)
+	assert_eq(screen.find_children("*", "OptionButton", true, false).size(), 0, "no stock OptionButton")
+
+
 func test_order_then_a_second_order_is_refused() -> void:
 	var g := _map_session(3)
 	g.c.credits = 9999
 	_mount(g)
-	assert_true(screen.order_pick.item_count > 0, "the workshop lists orderable weapons")
+	# HQ3: the order picker is weapon chips (OrderWeapon_*) and a star stepper, not an OptionButton / SpinBox
+	assert_true(screen.orderable_keys().size() > 0, "the workshop lists orderable weapons")
+	assert_not_null(screen.find_child("OrderWeapon_" + String(screen.orderable_keys()[0]), true, false), "a chip per orderable weapon")
 	var r: Dictionary = _press("ws:order")
 	assert_true(bool(r["ok"]), "an order with credits goes through: %s" % str(r))
 	assert_false((gs.c.up["order"] as Dictionary).is_empty(), "the order waits for the next raid")
@@ -133,7 +167,7 @@ func test_back_closes_and_the_layout_fits_at_text_1() -> void:
 		cols += 1
 		assert_true(view.encloses((sc as Control).get_global_rect()), "a column inside the screen: %s" % str((sc as Control).get_global_rect()))
 	assert_eq(cols, 3, "/root, workshop, crew (SC6b Disk Map; recruit has its own screen, test_sc1_hq_screens)")
-	var pl := screen.platter_slot.get_child(0) as BHqDiskPlatter
+	var pl := screen.platter_slot.get_child(0) as HqPlatter
 	assert_true(pl.integrity == gs.c.hq_hp and pl.max_integrity == gs.c.hq_max, "HQ integrity on the platter")
 	(screen.buttons["close"] as Button).pressed.emit()
 	assert_signal_emitted(screen, "closed")

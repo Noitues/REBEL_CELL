@@ -39,6 +39,15 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 @export var raid_entry_gap: int = 3
 ## Coarser cells tried (one lot more each) when the validator refuses a cut, before lanes are dropped.
 @export var raid_cut_retries: int = 3
+## RS1b (designer A-187 / A-188, 2026-11-17: "raid stops are far too far apart"): the route's stop boards lie on a
+## compact local graph of real street lots (the first stop at its real door, the rest along the real walk toward our
+## HQ, `raid_stop_spacing_lots` apart) instead of at each site's far-away door. false = the stops' real doors (the
+## geometry before RS1b, bit for bit).
+@export var raid_compact: bool = true
+## RS1b: the most street lots (walk steps) between two consecutive stop boards on the compact graph (a stop keeps its
+## real step along the walk when that is nearer). A board is 9 x 2 lots wide, so 16 lots leaves the boards side by side
+## and a route of target + 2 sites + home spans at most 48 lots, one plan frame at the B5 block scale.
+@export var raid_stop_spacing_lots: int = 16
 
 @export_group("Netrun rooms")
 ## Lots of street per netrun layer (A-127: one layer every 2 lots).
@@ -128,6 +137,12 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 ## The run may continue past the walk's end by up to this many straight street lots (the site is the end of the walk,
 ## not of the street); 0 = the run is exactly the walk.
 @export var run_end_extend_lots: int = 0
+## NS1 look rule (art A-184 / A-186: the netrun E side camera reads a run left to right only when its frontage side is -1;
+## the camera never swaps sides and the view never mirrors): the frontage side the pick prefers, 0 = off (the RC4 pick bit
+## for bit), -1 / +1 = prefer that side. It only breaks ties the frontage quality leaves (building count, open lots, the end
+## class) and then ranks runs of that side first among equal quality: never a poorer frontage or a worse end for the side.
+## No rule reads the run (kinds, pays, Heat, rewards come from the web), so it is a look rule (test_b_street_run_side.gd).
+@export var run_prefer_side: int = 0
 ## RC4 lever, on since RC4b (designer 2026-11-16: "make that change, and do the extra floors to reach the last few."): a
 ## site only takes a building that stands beside a straight street long enough for a netrun of `site_run_layers` layers
 ## to end at it (BCityMap.fronts_run); moves the stations, so the raid cuts change. false = RC1's nearest building.
@@ -177,6 +192,8 @@ func validate() -> PackedStringArray:
 		out.append("City config: road_cut must be last_stretch or whole_route.")
 	if route_pass_lots < 0:
 		out.append("City config: route_pass_lots must be at least 0.")
+	if raid_stop_spacing_lots < 1:
+		out.append("City config: raid_stop_spacing_lots must be at least 1.")
 	if raid_cell_lots_min < 1 or site_raid_cell_lots < 1:
 		out.append("City config: raid cells must be at least 1 lot.")
 	if raid_entry_gap < 1 or raid_cut_retries < 0:
@@ -199,6 +216,8 @@ func validate() -> PackedStringArray:
 		out.append("City config: storey_bu must be above 0 and storey_max at least 0.")
 	if tall_room_max_storey < 0 or site_run_layers < 1 or run_end_hq_lots < 0:
 		out.append("City config: tall_room_max_storey and run_end_hq_lots must be at least 0, site_run_layers at least 1.")
+	if run_prefer_side < -1 or run_prefer_side > 1:
+		out.append("City config: run_prefer_side must be -1, 0 or 1.")
 	if run_stack_storeys < 0:
 		out.append("City config: run_stack_storeys must not be negative (0 = off).")
 	if run_end_adjacent_lots < 1 or run_end_across_lots < 1 or run_end_extend_lots < 0:

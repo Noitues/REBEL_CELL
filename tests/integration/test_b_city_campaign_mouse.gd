@@ -159,6 +159,11 @@ func _through_doors(v: Control, m: String) -> Button:
 	if open != null:
 		open.pressed.emit()
 		if game.overlay != null:
+			if m.begins_with("station:"):
+				# HQ2: the restation buttons moved from the map to the picked crew file of the HQ screen
+				var cf: Button = game.overlay.find_child("Crew_%d" % int(m.substr(8).get_slice("@", 0)), true, false) as Button
+				if cf != null:
+					cf.pressed.emit()
 			return _find(game.overlay, m)
 	return null
 

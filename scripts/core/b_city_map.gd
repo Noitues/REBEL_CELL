@@ -386,6 +386,74 @@ func route_walk(path: Array) -> Array[Vector2i]:
 	return out
 
 
+## RS1b (compact raids): the lot each stop of route `stops` (ids, "HQ" last) is raided at on the compact local graph:
+## the real street walk from the first stop's door to our HQ's door, stop i at walk step i x `raid_stop_spacing_lots`
+## (the first stop at its real door; a walk shorter than the route puts the last stops on its end). Pure and
+## deterministic (the walk is cached, ties break lowest neighbor first). id -> Vector2i; {} when compact is off, the
+## route is only the HQ, or either end has no place (the stops then keep their real doors).
+func compact_lots(stops: Array, our_row: int) -> Dictionary:
+	var out: Dictionary = {}
+	if not cfg.raid_compact or stops.size() < 2:
+		return out
+	var tp: Dictionary = site_place(String(stops[0]))
+	var home: Dictionary = place_at(0, our_row)
+	if tp.is_empty() or home.is_empty():
+		return out
+	var w: Array[Vector2i] = walk(int(tp["key"]), int(home["key"]))
+	if w.is_empty():
+		return out
+	var idx: Array[int] = compact_steps(stops, w)
+	for i in stops.size():
+		out[String(stops[i])] = w[idx[i]]
+	return out
+
+
+## RS1b: the walk step of each stop on the compact graph: stop i's real step along `w` (the first walk lot within
+## `route_pass_lots` of its door; our HQ = the walk's end), pulled in so it lies at most `raid_stop_spacing_lots` and at
+## least 1 step after the stop before it (the first stop at step 0), never past the walk's end. A compact leg is never
+## longer than the real one. Pure.
+func compact_steps(stops: Array, w: Array[Vector2i]) -> Array[int]:
+	var out: Array[int] = []
+	var last: int = w.size() - 1
+	for i in stops.size():
+		if i == 0:
+			out.append(0)
+			continue
+		var real: int = last
+		if i < stops.size() - 1:
+			var pl: Dictionary = site_place(String(stops[i]))
+			real = last
+			if not pl.is_empty():
+				var door: Vector2i = pl["door"]
+				for k in w.size():
+					if maxi(absi(w[k].x - door.x), absi(w[k].y - door.y)) <= cfg.route_pass_lots:
+						real = k
+						break
+		out.append(mini(last, maxi(out[i - 1] + 1, mini(real, out[i - 1] + cfg.raid_stop_spacing_lots))))
+	return out
+
+
+## RS1b: the route's two off-map ends as seams for the view / art: {corp: {lot, dir}, home: {lot, dir}}. `lot` is the
+## compact graph's end lot on that side (the first stop's lot, the last stop's lot), `dir` the unit vector from it
+## toward the real corporation HQ / our real HQ (the way the edge path leaves the map). {} when the stops are not on a
+## compact graph (`compact_lots` empty).
+func route_ends(stops: Array, our_row: int) -> Dictionary:
+	var lots: Dictionary = compact_lots(stops, our_row)
+	if lots.is_empty():
+		return {}
+	var a: Vector2i = lots[String(stops[0])]
+	var b: Vector2i = lots[String(stops[-1])]
+	return {
+		"corp": {"lot": a, "dir": _toward(a, corp_rect)},
+		"home": {"lot": b, "dir": _toward(b, home_rect)},
+	}
+
+
+func _toward(from: Vector2i, r: Rect2i) -> Vector2:
+	var d: Vector2 = Vector2(r.position) + Vector2(r.size) * 0.5 - (Vector2(from) + Vector2(0.5, 0.5))
+	return d.normalized() if d.length() > 0.0 else Vector2.ZERO
+
+
 func _lot_walk(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if not _is_street(from) or not _is_street(to):
@@ -422,9 +490,10 @@ func _lot_walk(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 ## cuts the window holding the route's real walk (cells grow from `raid_cell_lots_min` until it fits) with path A through
 ## the route's stations; a site raid cuts the window of `site_raid_cell_lots` round the target's building. Refused cuts
 ## are retried coarser (`raid_cut_retries` lots more), then with fewer lanes, then as a plain farthest-entry cut; the
-## result is always real city. Returns {"layout": page form, "city": {"origin": [i, j], "cell_lots": int}, "errors":
+## result is always real city. `at_lot` (RS1b, compact raids): a real street lot the board is cut round instead of the
+## target's own door (NO_LOT = the door). Returns {"layout": page form, "city": {"origin": [i, j], "cell_lots": int}, "errors":
 ## the validator's refusals of the returned layout ([] = legal), "tries": [reason per refused try]}.
-func raid_layout(rt: Dictionary, lanes: int, w: int, h: int, rcfg: BRaidConfigData) -> Dictionary:
+func raid_layout(rt: Dictionary, lanes: int, w: int, h: int, rcfg: BRaidConfigData, at_lot: Vector2i = NO_LOT) -> Dictionary:
 	var path: Array = rt.get("path", [])
 	var small: bool = bool(rt.get("small", false))
 	var stops: Array = []
@@ -433,6 +502,8 @@ func raid_layout(rt: Dictionary, lanes: int, w: int, h: int, rcfg: BRaidConfigDa
 		stops.append(pl["door"] if not pl.is_empty() else NO_LOT)
 	var target: Dictionary = place_at(int(path[-1][0]), int(path[-1][1])) if not path.is_empty() else {}
 	var hq_lot: Vector2i = target["door"] if not target.is_empty() else NO_LOT
+	if at_lot != NO_LOT:
+		hq_lot = at_lot  # RS1b: the board is cut at its compact position
 	var lots: Array[Vector2i] = []
 	if not small:
 		lots = route_walk(path)

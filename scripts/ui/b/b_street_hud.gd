@@ -103,7 +103,6 @@ func set_enabled(on: bool) -> void:
 
 func _build_header(vs: Vector2) -> void:
 	var s: StreetState = gs.c.street
-	var op: BOperativeState = gs.ss.runner()
 	var p := PanelContainer.new()
 	p.name = "Header"
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -120,23 +119,8 @@ func _build_header(vs: Vector2) -> void:
 	box.add_child(line)
 	var disp: Font = Palette.display()
 	var mono: Font = Palette.body()
-	line.add_child(BHqLook.text(tr("NETRUN"), disp, UiTheme.font_px(UiTheme.LABEL), BStreetLook.ROUTE_HOVERED))
+	# HUD1: run health and unbanked credits are the HUD bar's; the header keeps the street's name and orientation.
 	line.add_child(BHqLook.text(s.name, disp, UiTheme.font_px(UiTheme.LABEL), INK))
-	line.add_child(BHqLook.text(op.cs if op != null else "?", mono, UiTheme.font_px(UiTheme.BODY), DIM))
-	line.add_child(BHqLook.text(tr("RUN HEALTH"), mono, UiTheme.font_px(UiTheme.CAPTION), DIM))
-	var bar := Control.new()
-	bar.name = "HealthBar"
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.custom_minimum_size = BStreetLook.BAR
-	bar.draw.connect(func() -> void:
-		var frac: float = clampf(float(s.hp) / maxf(1.0, float(s.max_hp)), 0.0, 1.0)
-		var r := Rect2(Vector2(0.0, (bar.size.y - BStreetLook.BAR.y) * 0.5), BStreetLook.BAR)
-		bar.draw_rect(r, Color(DIM, 0.3))
-		bar.draw_rect(Rect2(r.position, Vector2(r.size.x * frac, r.size.y)), BStreetLook.ROUTE_WALKED))
-	line.add_child(bar)
-	line.add_child(BHqLook.text("%d/%d" % [s.hp, s.max_hp], disp, UiTheme.font_px(UiTheme.LABEL), INK))
-	line.add_child(BHqLook.text(tr("UNBANKED CR"), mono, UiTheme.font_px(UiTheme.CAPTION), DIM))
-	line.add_child(BHqLook.text(str(s.unb_credits), disp, UiTheme.font_px(UiTheme.LABEL), BStreetLook.ROUTE_WALKED))
 	box.add_child(BHqLook.text(BStreetInfo.orient(s), mono, UiTheme.font_px(UiTheme.BODY), BHqLook.cyan()))
 	add_child(p)
 	_header = p

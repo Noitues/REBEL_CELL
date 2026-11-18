@@ -145,24 +145,20 @@ static func grade_lights(st: Array) -> Dictionary:
 	return {"focus": focus, "pools": pools}
 
 
-## The faint slot squares previewed on a stop's lot: `quad` = the lot's four screen corners (in order round it),
-## `pattern` = slot centres as shares of the lot (0..1 each way), `half` = each slot's half size as a share of the lot.
-## Each slot is the lot's own quad scaled down round its centre (bilinear, so it lies on the lot's projected plane).
-static func preview_slots(quad: PackedVector2Array, pattern: Array, half: float) -> Array[PackedVector2Array]:
-	var out: Array[PackedVector2Array] = []
-	if quad.size() < 4:
-		return out
-	for c in pattern:
-		var q := PackedVector2Array()
-		for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-			var u: Vector2 = Vector2(c) + corner * half
-			q.append(_bilerp(quad, u))
-		out.append(q)
+## Critic r5 (RR1 / RR2, designer A-177: later stops show their exact slots): the cells a later stop's faint squares
+## show: the union of the sockets of the crew stationed there now (`sockets` = BCampaignRaid.stop_sockets: operative
+## id -> socket cells). Nobody stationed (or the dock off): no squares. Ascending.
+static func later_slots(sockets: Dictionary) -> Array[int]:
+	var seen: Dictionary = {}
+	for k in sockets:
+		for c in sockets[k]:
+			seen[int(c)] = true
+	var out: Array[int] = []
+	for c in seen:
+		out.append(int(c))
+	# Cells are ints, not ids; IdSort keeps ints in natural order and satisfies the bare-sort lint.
+	IdSort.sort_ids(out)
 	return out
-
-
-static func _bilerp(quad: PackedVector2Array, u: Vector2) -> Vector2:
-	return quad[0].lerp(quad[1], u.x).lerp(quad[3].lerp(quad[2], u.x), u.y)
 
 
 ## The sticker word id over stop `s` ("" = the role's own label): FELL, HELD, else the role.

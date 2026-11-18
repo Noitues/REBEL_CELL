@@ -196,6 +196,11 @@ uniform float edge_share = 0.34;
 uniform vec3 edge_a = vec3(0.16, 0.8, 1.0);
 uniform vec3 edge_b = vec3(1.0, 0.16, 0.6);
 uniform float edge_emit = 0.0;
+// Critic r5 raid (world lane, coordinator-approved shared change): `quiet` scales the lit windows (their share and
+// their emission), the signs (share and emission), the trim neon and the edge glow, for the raid's plan step (RaidLook
+// plan_quiet_*: calm dark blocks with sparse windows). 1.0 = untouched, every other scene's default. A dedicated
+// uniform: the city's day / night sync re-sets window_gain / window_share / neon_gain, never this.
+uniform float quiet = 1.0;
 uniform float edge_bu = 0.16;
 // NA-22d: the trims fade in over smoothstep(edge_blend.x, edge_blend.y, look_blend), so frames below x stay clean.
 uniform vec2 edge_blend = vec2(0.3, 0.8);
@@ -559,7 +564,7 @@ void fragment() {
 		if (zr_win) {
 			// ART zoom rules: the street-scale facade (subdivided cells, panel kinds, tone steps, floor lines, mechanical bands) and the corner neon.
 			float zal = dot(v_world - v_corner, v_edge / L);
-			zr_facade(base, em, zal, z, L, v_h, seed, v_corner, window_pitch, window_first, mix(window_share, win_share, look_blend), zrf, window_gain, neon_px);
+			zr_facade(base, em, zal, z, L, v_h, seed, v_corner, window_pitch, window_first, mix(window_share, win_share, look_blend) * quiet, zrf, window_gain * quiet, neon_px);
 			em += zr_edge_neon(zal, L, z, v_h, seed, neon_px, zrf);
 		}
 		if (!zr_win && (v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2) {
@@ -614,6 +619,7 @@ void fragment() {
 						share = max(share, win_hot_lit);
 					}
 				}
+				share *= quiet;
 				vec3 zl_wall = base;
 				share = min(share + zk * (zl_win_lit.x + zl_win_lit.y * (1.0 - smoothstep(zl_win_low.x, zl_win_low.y, z))), 1.0);
 				// Art (the netrun street fixture: the plate reads as a band): above win_top_fade.x window rows the lit share and the
@@ -639,7 +645,7 @@ void fragment() {
 					if (hot) {
 						em = mix(em, mix(wc, vec3(1.0), win_hot_white) * window_gain * win_emit * win_hot_k, look_blend);
 					}
-					em *= top_k;
+					em *= top_k * quiet;
 					base = wc * s * 0.25;
 				}
 				if (zk > 0.0) {
@@ -672,12 +678,12 @@ void fragment() {
 		}
 		if (sign_share > 0.0 && look_blend > 0.0 && terr_i == 0 && L > sign_w + 0.4 && v_h > 3.0) {
 			float hs = hash1(vec3(floor(v_corner.x * 3.0), floor(v_corner.z * 3.0), seed * 53.0));
-			if (hs < sign_share) {
+			if (hs < sign_share * quiet) {
 				float sa = dot(v_world - v_corner, v_edge / L);
 				float a0 = 0.2 + hash1(vec3(hs * 71.0, seed, 2.0)) * (L - sign_w - 0.4);
 				if (sa > a0 && sa < a0 + sign_w && z > sign_z0 * v_h && z < sign_z1 * v_h) {
 					vec3 sgc = sign_colors[int(hash1(vec3(hs * 13.0, seed * 7.0, 9.0)) * 4.0) % 4];
-					em = rcl_neon_hot(sgc, abs(sa - (a0 + sign_w * 0.5)), sign_w * 0.5, neon_px, neon_hot, neon_core_share, neon_core_min_px, neon_core_col, neon_core_tint, neon_core_thin_px, neon_core_thin_hot) * sign_emit * look_blend;
+					em = rcl_neon_hot(sgc, abs(sa - (a0 + sign_w * 0.5)), sign_w * 0.5, neon_px, neon_hot, neon_core_share, neon_core_min_px, neon_core_col, neon_core_tint, neon_core_thin_px, neon_core_thin_hot) * sign_emit * look_blend * quiet;
 					base = sgc * 0.2;
 				}
 			}
@@ -701,7 +707,7 @@ void fragment() {
 		float tw = max(trim_bu * mix(0.5, 1.5, hash1(vec3(v_inst.z * 17.0, 4.0, 9.0))), px * trim_px_min);
 		if (dist < tw) {
 			int ii = clamp(int(v_inst.y) - 1, 0, 15);
-			em = rcl_neon_hot(ink_colors[ii], abs(dist - tw * 0.5), tw * 0.5, neon_px, neon_hot, neon_core_share, neon_core_min_px, neon_core_col, neon_core_tint, neon_core_thin_px, neon_core_thin_hot) * neon_gain * trim_dim * mix(1.0, trim_emit, look_blend);
+			em = rcl_neon_hot(ink_colors[ii], abs(dist - tw * 0.5), tw * 0.5, neon_px, neon_hot, neon_core_share, neon_core_min_px, neon_core_col, neon_core_tint, neon_core_thin_px, neon_core_thin_hot) * neon_gain * trim_dim * mix(1.0, trim_emit, look_blend) * quiet;
 			em = mix(em, em * (COLOR.rgb / max(max(COLOR.r, max(COLOR.g, COLOR.b)), 0.05)), trim_tint);
 			base = ink_colors[ii] * 0.3;
 		}
@@ -745,7 +751,7 @@ void fragment() {
 			}
 			if (on_edge) {
 				float eb = smoothstep(edge_blend.x, edge_blend.y, look_blend);
-				em += rcl_neon_hot(ec, ed, eh, neon_px, neon_hot, neon_core_share, neon_core_min_px, neon_core_col, neon_core_tint, neon_core_thin_px, neon_core_thin_hot) * edge_emit * eb;
+				em += rcl_neon_hot(ec, ed, eh, neon_px, neon_hot, neon_core_share, neon_core_min_px, neon_core_col, neon_core_tint, neon_core_thin_px, neon_core_thin_hot) * edge_emit * eb * quiet;
 				base = mix(base, ec * 0.3, eb);
 			}
 		}

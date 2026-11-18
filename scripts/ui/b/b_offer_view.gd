@@ -95,7 +95,6 @@ func _rebuild() -> void:
 	var op: BOperativeState = gs.ss.runner()
 	if c.screen == BCampaignState.SCREEN_SAFE:
 		_facade()
-	_build_tape(op)
 	if c.screen == BCampaignState.SCREEN_SAFE:
 		_shop(c.offer, op)
 
@@ -110,53 +109,6 @@ func _facade() -> void:
 	add_child(f)
 	BShopLook.fit_small_facade(f)
 	f.sign.settle()
-
-
-## The run HUD tape: operative, run health, credits, Heat (the reward pages' tape).
-func _build_tape(op: BOperativeState) -> void:
-	var c: BCampaignState = gs.c
-	var s: StreetState = c.street
-	var tape := Panel.new()
-	tape.name = "HudTape"
-	tape.position = TAPE.position
-	tape.size = TAPE.size
-	tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tape.add_theme_stylebox_override("panel", BRewardLook.box(BHqLook.GLASS, BHqLook.cyan(), 2.0, 2))
-	add_child(tape)
-	var bust_size := Vector2(TAPE.size.y - 8.0, TAPE.size.y - 8.0)
-	if op != null:
-		var b: Control = BHqLook.bust(op.cls, op.cs, bust_size)
-		b.position = Vector2(4, 4)
-		tape.add_child(b)
-	var x: float = bust_size.x + UiTheme.SP_S + 4.0
-	var tpx: int = UiTheme.font_px(UiTheme.TITLE)
-	var nm := BRewardLook.text(op.cs if op != null else "?", Palette.display(), tpx, Palette.TEXT_HI)
-	nm.position = Vector2(x, 10)
-	tape.add_child(nm)
-	x += maxf(70.0, nm.get_minimum_size().x + UiTheme.SP_S)
-	var bar := Control.new()
-	bar.name = "Health"
-	bar.position = Vector2(x, 16)
-	bar.size = Vector2(120, 18)
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var hp: int = s.hp
-	var mx: int = s.max_hp
-	bar.draw.connect(func() -> void: BRewardLook.draw_health(bar, Rect2(Vector2.ZERO, bar.size), hp, 0, mx, HP_BLOCKS))
-	tape.add_child(bar)
-	x += bar.size.x + UiTheme.SP_S
-	var hl := BRewardLook.text("%d/%d" % [s.hp, s.max_hp], Palette.display(), tpx, Palette.TEXT_HI)
-	hl.position = Vector2(x, 10)
-	tape.add_child(hl)
-	x += hl.get_minimum_size().x + UiTheme.SP_M
-	var cr := BRewardLook.text(tr("%d cr") % c.purse(), Palette.display(), tpx, BRewardLook.LIME)
-	cr.name = "Credits"
-	cr.position = Vector2(x, 10)
-	tape.add_child(cr)
-	x += cr.get_minimum_size().x + UiTheme.SP_M
-	var ht := BRewardLook.text(tr("HEAT %d") % c.heat, Palette.display(), tpx, Palette.HEAT_FLAGGED)
-	ht.name = "Heat"
-	ht.position = Vector2(x, 10)
-	tape.add_child(ht)
 
 
 func _shop(o: StreetOfferState, op: BOperativeState) -> void:
@@ -175,6 +127,7 @@ func _shop(o: StreetOfferState, op: BOperativeState) -> void:
 	_clerk(o)
 	_counter(op)
 	_leave()
+	ShopC2Dress.dress(self)  # art r5: the C2 stall's pieces on the seams
 
 
 # ---------------------------------------------------------------- the pegboard
@@ -600,6 +553,7 @@ func _select(key: String) -> void:
 		(cell.get_node("Pick") as Control).visible = ck == _sel
 		(cell.get_node("Sticker") as BRewardSticker).set_selected(ck == _sel)
 	_fill_strip()
+	ShopC2Dress.dress_selection(self)  # art r5
 
 
 ## The action strip of the selected sticker: its picture, name and count, and UPGRADE / REMOVE / TRANSFORM on ONE copy

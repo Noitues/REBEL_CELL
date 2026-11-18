@@ -59,10 +59,32 @@ uniform float glow_soft = 40.0;
 uniform float glow_k = 0.0;
 uniform float vignette_k = 0.0;
 uniform float vignette_r = 0.55;
+// Critic r5 raid (the off-route window glitter): off the spots and the corridor, values over `off_hi_from` are
+// compressed by `off_hi_k` (a soft knee: the lit windows far from the route fade to the blocks' tone, the masses stay).
+// k 0 = none (the city map's default).
+uniform float off_hi_from = 0.35;
+uniform float off_hi_k = 0.0;
+// Critic r5 raid (the off-route window density): off the spots and the corridor, a pixel brighter than its
+// neighbourhood (`off_thin_px` px round it) is pulled down to that mean by `off_thin_k`, except in a sparse,
+// fixed share (`off_thin_keep`) of `off_thin_cell` px cells: the blocks read as dark masses with sparse windows.
+// k 0 = none (the city map's default).
+uniform float off_thin_k = 0.0;
+uniform float off_thin_px = 3.0;
+uniform float off_thin_cell = 8.0;
+uniform float off_thin_keep = 0.2;
+
+vec3 graded(vec3 rgb) {
+	return clamp((pow(rgb * exposure, vec3(gamma)) - 0.5) * contrast + 0.5, 0.0, 1.0);
+}
+
+// a fixed hash of a cell (no randomness: the same cell keeps or thins every frame)
+float cell_hash(vec2 cell) {
+	return fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+}
 
 void fragment() {
 	vec4 c = texture(TEXTURE, UV) * COLOR;
-	c.rgb = clamp((pow(c.rgb * exposure, vec3(gamma)) - 0.5) * contrast + 0.5, 0.0, 1.0);
+	c.rgb = graded(c.rgb);
 	vec2 p = UV * px_size;
 	float m = 0.0;
 	for (int i = 0; i < MAX_SPOTS; i++) {
@@ -85,8 +107,22 @@ void fragment() {
 	}
 	m = max(m, 1.0 - smoothstep(corridor_r, corridor_r + corridor_soft, dr));
 	float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
-	vec3 off = mix(vec3(l), c.rgb, off_sat) * off_value;
+	vec3 src = c.rgb;
+	if (off_thin_k > 0.0 && m < 1.0) {
+		vec2 tp = TEXTURE_PIXEL_SIZE * off_thin_px;
+		vec3 mean = (texture(TEXTURE, UV + vec2(tp.x, 0.0)).rgb + texture(TEXTURE, UV - vec2(tp.x, 0.0)).rgb
+				+ texture(TEXTURE, UV + vec2(0.0, tp.y)).rgb + texture(TEXTURE, UV - vec2(0.0, tp.y)).rgb
+				+ texture(TEXTURE, UV + tp).rgb + texture(TEXTURE, UV - tp).rgb
+				+ texture(TEXTURE, UV + vec2(tp.x, -tp.y)).rgb + texture(TEXTURE, UV + vec2(-tp.x, tp.y)).rgb) * 0.125;
+		vec3 calm = min(src, graded(mean * COLOR.rgb));
+		float keep = step(cell_hash(floor(p / off_thin_cell)), off_thin_keep);
+		src = mix(src, calm, off_thin_k * (1.0 - keep));
+	}
+	float lsrc = dot(src, vec3(0.299, 0.587, 0.114));
+	vec3 off = mix(vec3(lsrc), src, off_sat) * off_value;
 	off = mix(off, off_wash.rgb, off_wash_k);
+	float lo = dot(off, vec3(0.299, 0.587, 0.114));
+	off *= 1.0 / (1.0 + off_hi_k * max(lo - off_hi_from, 0.0) / max(lo, 0.001));
 	vec3 on = c.rgb * (1.0 + on_lift);
 	vec3 o = mix(off, on, m);
 	float lit = light_base + l;

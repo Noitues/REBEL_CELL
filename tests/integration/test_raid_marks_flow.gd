@@ -264,6 +264,20 @@ func test_b5_marks_follow_the_rules_in_each_phase() -> void:
 			if bool(layer.stops[i]["on"]):
 				on_later += 1
 		assert_true(layer.previews.size() <= on_later, "%s@%d (%s): previews only at later stops on the board (%d of %d)" % [key[0], key[1], v.step(), layer.previews.size(), on_later])
+		# critic r5 (RR2): the drawn squares are the union of the later stop's stationed crew's sockets (stop_sockets)
+		for pv in layer.previews:
+			var g: RaidGrid = game.gs.raid.stop_grid(int(pv["stop_i"]))
+			assert_not_null(g, "%s@%d: the later stop %d has its fixed grid" % [key[0], key[1], int(pv["stop_i"])])
+			var union: Dictionary = {}
+			for k in game.gs.raid.stop_sockets(int(pv["stop_i"])):
+				for c in game.gs.raid.stop_sockets(int(pv["stop_i"]))[k]:
+					union[int(c)] = true
+			var slots_want: Array[int] = []
+			for c in union:
+				slots_want.append(int(c))
+			slots_want.sort()
+			assert_eq(pv["cells"], slots_want, "%s@%d: stop %d's squares are its grid's slots" % [key[0], key[1], int(pv["stop_i"])])
+			assert_eq((pv["slots"] as Array).size(), slots_want.size(), "%s@%d: one faint square per slot" % [key[0], key[1]])
 		for rg in layer.pencil_rings():
 			var sid: String = String(rg["key"]).trim_prefix("ring_")
 			var s: Dictionary = layer.stops[layer.stops.find_custom(func(x: Dictionary) -> bool: return String(x["id"]) == sid)]
@@ -296,4 +310,46 @@ func test_plan_frame_keeps_the_target_and_every_remaining_stop_inside_the_safe_r
 		assert_gt(left, 0, "%s@%d: a stop is left in the plan" % key)
 		var t: Vector2 = v.board.centers[int(v.board.rs.grid.cells.size() * 0.5)] if not v.board.centers.is_empty() else Vector2.INF
 		assert_true(safe.grow(0.5).has_point(t), "%s@%d: the target lot's board at %s inside the plan frame" % [key[0], key[1], t])
+		# critic r5 (judge raid_ig4): no landmark light beam across the stops while planning
+		var city: CityView3D = v.get_node_or_null("RaidCity") as CityView3D
+		var lm: Node3D = city.layer(&"landmarks") if city != null else null
+		if lm != null:
+			for n: Node in lm.find_children("*beam*", "GeometryInstance3D", true, false):
+				assert_false((n as GeometryInstance3D).visible, "%s@%d: landmark beam %s hidden in the plan step" % [key[0], key[1], n.name])
 	assert_gt(plans, 0, "at least one moment is in the plan step")
+
+
+## Critic r5 (quiet facades): the raid view sets the city's facade quiet to RaidLook.plan_quiet_k only in the plan
+## step, and 1.0 again as the raid leaves it (the briefing before, the round played after); the buildings' material
+## carries the value when the city has one (no GPU needed: the view's own record is checked either way).
+func test_quiet_facades_only_in_the_plan_step_and_restored_after() -> void:
+	var look: RaidLook = RaidLook.shared()
+	var v: BRaidView = _open(LOST_FILE, AT_REVIEW)
+	await get_tree().process_frame
+	assert_eq(v.step(), BRaidView.STEP_BRIEF)
+	assert_eq(v.quiet_now, 1.0, "the briefing: facades as shipped")
+	(v.buttons["Primary"] as Button).pressed.emit()
+	v = game.view as BRaidView
+	await get_tree().process_frame
+	assert_eq(v.step(), BRaidView.STEP_PLAN)
+	assert_eq(v.quiet_now, look.plan_quiet_k, "the plan step: quiet facades")
+	assert_lt(look.plan_quiet_k, 1.0)
+	assert_gt(look.plan_quiet_k, 0.3, "enough window light kept that the blocks read as lived in")
+	var city: CityView3D = v.get_node_or_null("RaidCity") as CityView3D
+	if city != null and city.building_material() != null:
+		assert_eq(city.building_quiet(), look.plan_quiet_k, "the buildings' material carries it")
+	for o in game.gs.c.rs.d["ops"]:
+		while not (o.get("offers", []) as Array).is_empty():
+			var tb: Variant = v.buttons.get("talent:%d@0" % int(o["id"]))
+			if not (tb is Button):
+				break
+			(tb as Button).pressed.emit()
+			v = game.view as BRaidView
+	(v.buttons["Primary"] as Button).pressed.emit()
+	v = game.view as BRaidView
+	await get_tree().process_frame
+	assert_ne(v.step(), BRaidView.STEP_PLAN, "the round is sent")
+	assert_eq(v.quiet_now, 1.0, "after the plan step: facades put back")
+	city = v.get_node_or_null("RaidCity") as CityView3D
+	if city != null and city.building_material() != null:
+		assert_eq(city.building_quiet(), 1.0, "the buildings' material back to 1.0")
