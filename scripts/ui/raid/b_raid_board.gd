@@ -221,6 +221,9 @@ func _slot_diamond(c: int, px: float) -> void:
 ## `a` of their alpha.
 func _outlined_cell(poly: PackedVector2Array, centre: Vector2, ink: Color, a: float) -> void:
 	draw_colored_polygon(poly, Color(look.slot_decal_ink, look.slot_decal_alpha * a))
+	# RS1b pass 8 (judge raid_ig11): the valid cells are the first read: a translucent fill in the cell's ink
+	if look.slot_tint_alpha > 0.0:
+		draw_colored_polygon(poly, Color(ink, look.slot_tint_alpha * a))
 	var n: int = maxi(0, look.slot_glow_steps)
 	for i in n:
 		var k: float = 1.0 - look.slot_glow_inset * float(i + 1) / float(maxi(1, n))
@@ -231,6 +234,8 @@ func _outlined_cell(poly: PackedVector2Array, centre: Vector2, ink: Color, a: fl
 		draw_polyline(g, Color(ink, look.slot_glow_alpha * a * (1.0 - float(i) / float(maxi(1, n)))), look.slot_glow_px, true)
 	var ring: PackedVector2Array = poly.duplicate()
 	ring.append(poly[0])
+	if look.slot_halo_px > 0.0:
+		draw_polyline(ring, Color(ink, look.slot_halo_alpha * a), look.slot_outline_px + look.slot_halo_px, true)
 	draw_polyline(ring, Color(Palette.INK, a), look.slot_outline_px + 2.0, true)
 	draw_polyline(ring, Color(ink, a), look.slot_outline_px, true)
 

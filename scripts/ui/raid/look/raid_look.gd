@@ -183,6 +183,12 @@ const PATH := "res://content/config/raid_look.tres"
 @export var slot_glow_px: float = 3.0
 @export var slot_glow_alpha: float = 0.35
 @export var slot_outline_px: float = 2.5
+## RS1b pass 8 (judge raid_ig11: "outline-only cells read worse than the filled ones; a translucent fill tint plus the
+## glowing outline, together"): the cell's fill in its own ink at this alpha (0 = outline only), over the ground decal,
+## and the outline's glow halo (width px, alpha) drawn wider under the outline.
+@export var slot_tint_alpha: float = 0.34
+@export var slot_halo_px: float = 7.0
+@export var slot_halo_alpha: float = 0.4
 ## RS1b pass 7 (raid_ig10: "a see-through silhouette that snaps to the cell; valid / invalid tint"): the hovered cell's
 ## tint (this ink for a legal drop, BRaidLook.BAD otherwise; alpha), and the held weapon's ghost over it at the held
 ## sticker's size (on, alpha, lift in cell sizes so the cell stays in view).
