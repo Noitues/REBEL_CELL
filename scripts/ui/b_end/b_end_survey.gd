@@ -14,6 +14,10 @@ var cols: int = 1
 var rows: int = 1
 var caption: String = ""
 var title: String = ""
+## The survey's title block (art's switch; B7 has none, so off by default).
+var show_title_block: bool = false
+## The pencil: the cell's own pink grease pencil (red is reserved; the deface uses the same pink).
+const INK := GreasePencilMark.Ink.HOME
 var pencil: PencilSet = null
 var _picture: Texture2D = null
 var _stock: Texture2D = null
@@ -93,7 +97,7 @@ func lay_pencil() -> void:
 	if look == null or size == Vector2.ZERO or not is_inside_tree():
 		return
 	pencil.begin()
-	var ink := GreasePencilMark.Ink.THREAT
+	var ink := INK
 	for m in marks():
 		var key: String = m["key"]
 		var seed: int = absi(key.hash()) % 997
@@ -141,14 +145,15 @@ func _draw() -> void:
 	while y < p.end.y:
 		draw_line(Vector2(p.position.x, y), Vector2(p.end.x, y), look.grid_ink, 1.0)
 		y += look.grid_step
-	# the survey's title block (bottom right of the picture)
-	var tb := Rect2(p.end - look.title_block - Vector2.ONE * UiTheme.SP_S, look.title_block)
-	draw_rect(tb, Palette.END_REPORT)
-	draw_rect(tb, look.ink, false, 1.0)
-	var font := EndFaces.typed_bold()
-	var fs := UiTheme.font_px(UiTheme.CAPTION)
-	HighContrast.draw_text(self, font, tb.position + Vector2(UiTheme.SP_XS, tb.size.y * 0.5 + font.get_ascent(fs) * 0.4), title,
-		HORIZONTAL_ALIGNMENT_LEFT, tb.size.x - UiTheme.SP_S, fs, look.ink)
+	# B7 has no title block: the print is bare under the grid; a look can switch it on
+	if show_title_block:
+		var tb := Rect2(p.end - look.title_block - Vector2.ONE * UiTheme.SP_S, look.title_block)
+		draw_rect(tb, Palette.END_REPORT)
+		draw_rect(tb, look.ink, false, 1.0)
+		var font := EndFaces.typed_bold()
+		var fs := UiTheme.font_px(UiTheme.CAPTION)
+		HighContrast.draw_text(self, font, tb.position + Vector2(UiTheme.SP_XS, tb.size.y * 0.5 + font.get_ascent(fs) * 0.4), title,
+			HORIZONTAL_ALIGNMENT_LEFT, tb.size.x - UiTheme.SP_S, fs, look.ink)
 	# the caption under the picture, in the auditor's ballpoint
 	var hand := EndFaces.ballpoint()
 	var hs := UiTheme.font_px(UiTheme.LABEL)

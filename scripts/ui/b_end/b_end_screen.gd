@@ -293,10 +293,13 @@ func raid_rows() -> Array:
 		var dmg: int = int(r.get("hqDmg", 0))
 		run = maxi(0, run - dmg)
 		var after: int = int(r["hqAfter"]) if r.has("hqAfter") else run
+		# a held raid is followed by a repair, so hqAfter can sit above the HQ less the damage
+		var repaired: int = maxi(0, after - (int(r["hq0"]) - dmg)) if r.has("hq0") and r.has("hqAfter") else 0
+		run = after
 		if c.result == "lost" and c.end_kind == "hq" and i == c.raids.size():
 			after = 0
 		var word: String = raid_word(r, after)
-		out.append({"n": i, "heat": int(r.get("heat", 0)), "word": word, "dmg": dmg, "hq_after": after,
+		out.append({"n": i, "heat": int(r.get("heat", 0)), "word": word, "dmg": dmg, "hq_after": after, "repaired": repaired,
 			"survived": String(r["grade"]) == BCampaignRaid.GRADE_OVERRUN and after > 0})
 	return out
 
@@ -696,7 +699,7 @@ func _build_raids_hq(won: bool) -> void:
 		y += step
 		if won and bool(r["survived"]) and int(r["dmg"]) > 0 and notes > 0:
 			notes -= 1
-			raid_notes.append(_lbl(box, tr("HQ took %d damage, the cell held on") % int(r["dmg"]), Vector2(xs[2], y - 3), 15, Palette.body(), Palette.END_TYPE_SOFT))
+			raid_notes.append(_lbl(box, (tr("HQ took %d damage, repaired to %d/%d, the cell held on") % [int(r["dmg"]), int(r["hq_after"]), c.hq_max]) if int(r["repaired"]) > 0 else (tr("HQ took %d damage, the cell held on") % int(r["dmg"])), Vector2(xs[2], y - 3), 15, Palette.body(), Palette.END_TYPE_SOFT))
 			y += RAID_FOOT_H
 	_lbl(box, tr("held %d") % int(counts.get(BCampaignRaid.GRADE_HELD, 0)), Vector2(xs[0], F_RAIDS.size.y - 28), 20, Palette.paper_bold(), Palette.END_TYPE_INK)
 	_lbl(box, tr("breached %d") % int(counts.get(BCampaignRaid.GRADE_REACHED, 0)), Vector2(xs[2] - 20, F_RAIDS.size.y - 28), 20, Palette.paper_bold(), Palette.END_TYPE_INK)
