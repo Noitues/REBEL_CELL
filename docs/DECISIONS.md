@@ -14147,3 +14147,10 @@ netrun deferred.
   - 6, holograms: corp HQs, landmarks and the tallest corp-territory towers, at most `fr_holo_per_district` 3 per district.
   - 8, time of night: street (netrun) fixed at `fr_street_hour` 23; the map and the raid follow night share across `fr_map_hour` 19-23.
 - Open questions for the designer: (a) the four questions above (3, 5, 6, 8) stay art defaults until ruled; (b) whether residential slab lines (`fr_res_slab_lines`, off) should show.
+
+## Facade: designer rulings 11-18 (world lane, A-190 0841e8ce, relayed by build, 2026-11-18)
+Answers to the procgen art questions logged under "Facade rules, procgen slice 1"; config now matches.
+- Q3, lit units on the city map: the city map's lit sparkle stays for now; `fr_on_city_map` is the art lane's call and stays false (the sparkle kept).
+- Q5, fire escapes: on front faces too, not only rear and side. `fr_fe_front_share` no longer caps fronts by ruling; set to 0.5, the share that reads. The fire-escape geometry waits for its slice.
+- Q6, holograms: above roofs, or projected off building sides like a cantilevered sign, not only on corp HQs and landmarks. Noted for slice 6/9; nothing built now (`fr_holo_per_district` stays as the interim cap).
+- Q8, time of night: the game stays at night. `fr_street_hour` 23 and `fr_map_hour` 23 are fixed night hours (`fr_map_hour` is now one float, no longer a dusk..night range over night_share); no cycle. `CityConfig.facade_hour(role)` is the single seam a later clock would replace; CityView3D reads the hour only through it.
