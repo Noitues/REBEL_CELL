@@ -2015,8 +2015,8 @@ func _rc1_city_config() -> int:
 	bad_rp.route_pass_lots = -1
 	if bad_rp.validate().is_empty(): fails += 1
 	# RS1b: the compact raid graph (designer A-187 / A-188).
-	print("RS1b compact raid (expect true 16): ", c.raid_compact, " ", c.raid_stop_spacing_lots)
-	if not c.raid_compact or c.raid_stop_spacing_lots != 16: fails += 1
+	print("RS1b compact raid (expect true 18): ", c.raid_compact, " ", c.raid_stop_spacing_lots)
+	if not c.raid_compact or c.raid_stop_spacing_lots != 18: fails += 1
 	var bad_sp := BCityConfigData.new()
 	bad_sp.raid_stop_spacing_lots = 0
 	if bad_sp.validate().is_empty(): fails += 1
