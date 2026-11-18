@@ -54,7 +54,7 @@ func test_bends_are_pcb_cuts_and_the_board_is_fixed() -> void:
 		for k in range(1, pts.size() - 1):
 			var a: Vector2 = (pts[k] - pts[k - 1]).normalized()
 			var b: Vector2 = (pts[k + 1] - pts[k]).normalized()
-			assert_gte(a.dot(b), cos(deg_to_rad(45.0)) - 0.01, "no corner sharper than 45 deg")
+			assert_gte(a.dot(b), cos(deg_to_rad(45.0)) - 0.01, "no corner sharper than 45 deg: corner %d of %s" % [k, str(pts)])
 	var again := _board()
 	assert_eq(str(again.traces()), str(w.traces()), "the same board every time (a hash, no RNG stream)")
 	assert_eq(str(again.trunks()), str(w.trunks()), "the same trunks every time")
@@ -112,3 +112,28 @@ func test_b9a2_back_bits_trunk_colour_and_repair_route() -> void:
 	assert_lt(rep[rep.size() - 2].y, rep[rep.size() - 3].y, "climbing into it from under")
 	for i in w.traces().size():
 		assert_false(w.back_heads(i, 0).is_empty() and w.back_heads(i, 1).is_empty(), "back trace %d carries bits" % i)
+
+
+## A-202: the panel board is the concept's own router (HqBoard, from b8_parts `_board`): seeded by the panel's id (the
+## same panel draws the same board; another panel another), inside its box and inset, on the grid, every turn a 45 deg
+## jump between straight runs, at least MIN_CELLS cells long, the traces never sharing a cell.
+func test_a202_board_is_the_concepts_router() -> void:
+	var box := Rect2(0, 0, 300, 380)
+	var a: Array = HqBoard.paths(box, "CREW")
+	assert_gt(a.size(), 20, "a full board")
+	assert_eq(str(HqBoard.paths(box, "CREW")), str(a), "the same panel draws the same board")
+	assert_ne(str(HqBoard.paths(box, "ORDER")), str(a), "another panel another")
+	var g: float = HqBoard.GRID * HqBoard.KIT_SCALE
+	var inset: float = HqBoard.INSET * HqBoard.KIT_SCALE
+	var cells: Dictionary = {}
+	for pl in a:
+		var pts: PackedVector2Array = pl[0]
+		for p in pts:
+			assert_true(box.grow(-inset + 0.01).has_point(p), "inside the box's inset: %s" % str(p))
+			var c := Vector2((p.x - inset) / g - 0.5, (p.y - inset) / g - 0.5)
+			assert_almost_eq(c, c.round(), Vector2(0.01, 0.01), "on the grid")
+		for k in range(1, pts.size()):
+			var d: Vector2 = pts[k] - pts[k - 1]
+			var diag: bool = absf(absf(d.x) - absf(d.y)) < 0.01
+			assert_true(diag or absf(d.x) < 0.01 or absf(d.y) < 0.01, "straight runs and 45 deg jumps only")
+		assert_true(pl[1] is bool, "a pad or a via on its end")

@@ -11,9 +11,11 @@ extends PanelContainer
 ## corners cut; a right-hand panel's mirrored), the same edge and inner rail (the MAINFRAME sign's double stroke) in the
 ## panel's colour at one intensity (a bright colour's edge is matched to the cyan's luminance), the BUILD plates and
 ## REPAIR flat (Tilt.FLAT / FLAT_MIRROR). Two children sit under the content (`mouse_filter` IGNORE, never above it):
-## - Circuit: the B8b board (hq_panel_board.gdshader), dim at rest, brightest near the wires' entries (`set_entries`),
-##   cut out from under every line of content with a soft dark band in its place (`refresh_mask`, from the content's
-##   own rects; no plates);
+## - Halo, Glow, Circuit, Bits: the B8b board (A-202: the concept's own generator, HqBoard, at the panel's real size,
+##   seeded by its id): the traces, pads and vias, their glow near the wires' entries (`set_entries`) and the bits on
+##   the traces nearest the entries, lit by hq_panel_board.gdshader as the concept composes them; none of it inside the
+##   row bands grown from the real laid-out content (`refresh_mask`), with a soft dark halo under the content (no
+##   plates);
 ## - Holo: the B9b2 hologram (hq_holo.gdshader), only while the panel is hot: under the pointer or holding the
 ##   keyboard's focus (mouse and keyboard only; the content stays crisp on top). View only: it changes no state.
 
@@ -66,15 +68,34 @@ const EMIT_A := 0.18
 const EMIT_RINGS := 4
 const EMIT_STEPS := 28
 const EMIT_HOT := 2.2
-## The board: its alpha at rest and at an entry (B9a2: dim, up to about 60 % near the wires), how far an entry lights
-## it (px), a content band's growth across and up / down (px; B9a2: 72 x 22 of the 1080 frame), its soft edge (px), the
-## dark band's alpha, the most bands and entries.
-const BOARD_REST_A := 0.11
-const BOARD_PEAK_A := 0.72
-const BOARD_ENTRY_R := 113.0
-const BAND_GROW := Vector2(24.0, 7.0)
-const BAND_SOFT := 6.0
-const BAND_HALO_A := 0.4
+## The board, with the concept's numbers (b8_parts draw_panel8, B9 r2; px of its 1920 frame, scaled by
+## HqBoard.KIT_SCALE): a trace's width, an end pad's radius and ring, a via's and a start dot's radius; the glow's width;
+## the entries' reach; the row bands' growth (72 x 22) and soft edge (8); the halo's growth (14 x 8) and soft edge (10);
+## how far a trace's start may sit from an entry to carry bits (120) and its least length (40), the most bit streams
+## (7), their speeds and gaps (ACT_BITS), the bit's tail and head (30, 9) and their widths; the most bands and entries.
+const B_TRACE_PX := 1.5
+const B_PAD_R := 2.4
+const B_PAD_W := 1.1
+const B_VIA_R := 1.5
+const B_DOT_R := 1.4
+const B_GLOW_PX := 6.0
+const B_ENTRY_R := 170.0
+const B_BAND_GROW := Vector2(72.0, 22.0)
+const B_BAND_SOFT := 8.0
+const B_HALO_GROW := Vector2(14.0, 8.0)
+const B_HALO_SOFT := 10.0
+const B_LIVE_REACH := 120.0
+const B_LIVE_LEN := 40.0
+const B_STREAMS := 7
+const B_BITS: Array[Vector2] = [Vector2(120, 80), Vector2(135, 90), Vector2(150, 100), Vector2(180, 120)]
+const B_TAIL := 30.0
+const B_HEAD := 9.0
+const B_TAIL_GLOW_PX := 7.0
+const B_TAIL_PX := 2.6
+const B_HEAD_GLOW_PX := 11.0
+const B_HEAD_PX := 4.2
+const B_TAIL_GLOW_A := 0.51
+const B_TAIL_A := 0.67
 const MAX_BANDS := 64
 const MAX_ENTRIES := 6
 ## The hologram's fade in and out (s); reduce motion snaps it. While hot the halo burns this much brighter.
@@ -93,11 +114,25 @@ var glow_k: float = 1.0
 var hot: float = 0.0
 var hovered: bool = false
 var focused: bool = false
+## The panel's id (its board's seed: HqBoard.SEEDS).
+var panel_id: String = ""
+## The bits' clock (s) and whether it runs (false under reduce effects / reduce motion).
+var clock: float = 0.0
+var moving: bool = true
 var _box := StyleBoxEmpty.new()
+var _halo: Control = null
+var _glow: Control = null
 var _circuit: Control = null
+var _bits: Control = null
 var _holo: Control = null
+var _halo_mat := ShaderMaterial.new()
+var _glow_mat := ShaderMaterial.new()
 var _board_mat := ShaderMaterial.new()
+var _bits_mat := ShaderMaterial.new()
 var _holo_mat := ShaderMaterial.new()
+var _paths: Array = []
+var _paths_key: String = ""
+var _live: Array = []
 var _tween: Tween = null
 var _entries := PackedVector2Array()
 var _bands := PackedVector4Array()
@@ -111,28 +146,150 @@ func _init(p_tilt: Tilt = Tilt.FAR_RIGHT, p_fill: Color = Palette.HQ_SLATE, p_ed
 	rim = p_rim
 	add_theme_stylebox_override("panel", _box)
 	resized.connect(_refit)
-	_board_mat.shader = BOARD
+	for m in [_halo_mat, _glow_mat, _board_mat, _bits_mat]:
+		(m as ShaderMaterial).shader = BOARD
 	_holo_mat.shader = HOLO
-	_circuit = _layer("Circuit", _board_mat)
-	_holo = _layer("Holo", _holo_mat)
+	_halo = _layer("Halo", _halo_mat, _draw_ground)
+	_glow = _layer("Glow", _glow_mat, _draw_glow)
+	_circuit = _layer("Circuit", _board_mat, _draw_board)
+	_bits = _layer("Bits", _bits_mat, _draw_bits)
+	_holo = _layer("Holo", _holo_mat, _draw_ground)
 	_holo.visible = false
+	moving = not (Settings.reduce_effects or Settings.reduce_motion)
 	set_colours(p_edge)
 	sort_children.connect(func() -> void: refresh_mask.call_deferred())
 
 
-func _layer(nm: String, mat: ShaderMaterial) -> Control:
+func _layer(nm: String, mat: ShaderMaterial, drawer: Callable) -> Control:
 	var c := Control.new()
 	c.name = nm
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.material = mat
-	c.draw.connect(func() -> void:
-		var pts := PackedVector2Array()
-		for v in outline():
-			pts.append(v - c.position)
-		if pts.size() >= 3:
-			c.draw_colored_polygon(pts, Palette.NO_TINT))
+	c.draw.connect(drawer.bind(c))
 	add_child(c)
 	return c
+
+
+## The frame's ground (the halo's and the hologram's polygon).
+func _draw_ground(c: Control) -> void:
+	var pts := PackedVector2Array()
+	for v in outline():
+		pts.append(v - c.position)
+	if pts.size() >= 3:
+		c.draw_colored_polygon(pts, Palette.NO_TINT)
+
+
+## The board's traces, inside the frame's inner rail (HqBoard: the concept's router at this panel's size).
+func board_paths() -> Array:
+	var key: String = "%s|%s|%s" % [panel_id, str(size), str(int(tilt))]
+	if key == _paths_key:
+		return _paths
+	_paths_key = key
+	_paths = []
+	var inner: Array = Geometry2D.offset_polygon(outline(), -RAIL_IN)
+	if inner.is_empty() or size.x <= 0.0:
+		return _paths
+	for pl in HqBoard.paths(Rect2(Vector2.ZERO, size), panel_id):
+		var ok: bool = true
+		for v in pl[0] as PackedVector2Array:
+			ok = ok and Geometry2D.is_point_in_polygon(v, inner[0])
+		if ok:
+			_paths.append(pl)
+	_pick_live()
+	return _paths
+
+
+func _draw_board(c: Control) -> void:
+	var k: float = HqBoard.KIT_SCALE
+	for pl in board_paths():
+		var pts := PackedVector2Array()
+		for v in pl[0] as PackedVector2Array:
+			pts.append(v - c.position)
+		c.draw_polyline(pts, edge, B_TRACE_PX * k, true)
+		var e: Vector2 = pts[pts.size() - 1]
+		if bool(pl[1]):
+			c.draw_arc(e, B_PAD_R * k, 0.0, TAU, 12, edge, B_PAD_W * k, true)
+		else:
+			c.draw_circle(e, B_VIA_R * k, edge)
+		c.draw_circle(pts[0], B_DOT_R * k, edge)
+
+
+func _draw_glow(c: Control) -> void:
+	for pl in board_paths():
+		var pts := PackedVector2Array()
+		for v in pl[0] as PackedVector2Array:
+			pts.append(v - c.position)
+		c.draw_polyline(pts, edge, B_GLOW_PX * HqBoard.KIT_SCALE, true)
+
+
+## The concept's live traces: the B_STREAMS nearest the entries (their start within B_LIVE_REACH, at least B_LIVE_LEN
+## long), each with a stream, alternating out and in.
+func _pick_live() -> void:
+	_live = []
+	var k: float = HqBoard.KIT_SCALE
+	var near: Array = []
+	for pl in _paths:
+		var pts: PackedVector2Array = pl[0]
+		var dj: float = INF
+		for e in _entries:
+			dj = minf(dj, pts[0].distance_to(e))
+		if dj < B_LIVE_REACH * k and _len(pts) > B_LIVE_LEN * k:
+			near.append([dj, pts])
+	near.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	for i in mini(B_STREAMS, near.size()):
+		var sp: Vector2 = B_BITS[i % B_BITS.size()] * k
+		# the concept's phase: a fixed draw per stream (a hash here, never an RNG stream)
+		var ph: float = fposmod(sin(float(i * 7 + 3) * 12.9898) * 43758.5453, 1.0) * sp.y
+		_live.append({"pts": near[i][1], "dir": 1.0 if i % 2 == 0 else -1.0, "spd": sp.x, "gap": sp.y, "ph": ph})
+
+
+func _draw_bits(c: Control) -> void:
+	var k: float = HqBoard.KIT_SCALE
+	for st in _live:
+		var pts := PackedVector2Array()
+		for v in st["pts"] as PackedVector2Array:
+			pts.append(v - c.position)
+		var tot: float = _len(pts)
+		var sp: float = fposmod(float(st["ph"]) + float(st["spd"]) * clock, float(st["gap"]))
+		while sp < tot:
+			var at: float = sp if float(st["dir"]) > 0.0 else tot - sp
+			var back: float = -float(st["dir"])
+			var tail := PackedVector2Array([_point(pts, at), _point(pts, clampf(at + back * B_TAIL * k, 0.0, tot))])
+			var head := PackedVector2Array([_point(pts, at), _point(pts, clampf(at + back * B_HEAD * k, 0.0, tot))])
+			c.draw_polyline(tail, Color(edge, B_TAIL_GLOW_A), B_TAIL_GLOW_PX * k, true)
+			c.draw_polyline(tail, Color(edge, B_TAIL_A), B_TAIL_PX * k, true)
+			c.draw_polyline(head, edge, B_HEAD_GLOW_PX * k, true)
+			c.draw_polyline(head, Palette.PAPER, B_HEAD_PX * k, true)
+			sp += float(st["gap"])
+
+
+static func _len(pts: PackedVector2Array) -> float:
+	var t: float = 0.0
+	for i in range(1, pts.size()):
+		t += pts[i - 1].distance_to(pts[i])
+	return t
+
+
+static func _point(pts: PackedVector2Array, d: float) -> Vector2:
+	var t: float = 0.0
+	for i in range(1, pts.size()):
+		var seg: float = pts[i - 1].distance_to(pts[i])
+		if d <= t + seg:
+			return pts[i - 1].lerp(pts[i], 0.0 if seg <= 0.0 else (d - t) / seg)
+		t += seg
+	return pts[pts.size() - 1]
+
+
+func _process(delta: float) -> void:
+	if moving and not _live.is_empty() and is_visible_in_tree():
+		clock += delta
+		_bits.queue_redraw()
+	# a focus that left without a new owner (released) lets the panel go
+	if focused:
+		var fo: Control = get_viewport().gui_get_focus_owner() if get_viewport() != null else null
+		if fo == null or not is_ancestor_of(fo):
+			focused = false
+			_apply_hot()
 
 
 func _enter_tree() -> void:
@@ -150,14 +307,19 @@ func _exit_tree() -> void:
 ## Call Down: the panel's colour (its edge, rail, board and hologram beam); the hologram's tint stays cyan to magenta.
 func set_colours(p_edge: Color) -> void:
 	edge = p_edge
-	_board_mat.set_shader_parameter(&"col_board", p_edge)
-	_board_mat.set_shader_parameter(&"col_halo", Palette.NET_BG_OUTER)
-	_board_mat.set_shader_parameter(&"rest_a", BOARD_REST_A)
-	_board_mat.set_shader_parameter(&"peak_a", BOARD_PEAK_A)
-	_board_mat.set_shader_parameter(&"entry_r", BOARD_ENTRY_R)
-	_board_mat.set_shader_parameter(&"soft", BAND_SOFT)
-	_board_mat.set_shader_parameter(&"halo_a", BAND_HALO_A)
-	_board_mat.set_shader_parameter(&"board_seed", float(int(tilt)) + p_edge.h)
+	var k: float = HqBoard.KIT_SCALE
+	var modes: Array = [[_halo_mat, 0], [_board_mat, 1], [_glow_mat, 2], [_bits_mat, 3]]
+	for mm in modes:
+		var m: ShaderMaterial = mm[0]
+		m.set_shader_parameter(&"mode", int(mm[1]))
+		m.set_shader_parameter(&"col_halo", Palette.NET_BG_OUTER)
+		m.set_shader_parameter(&"entry_r", B_ENTRY_R * k)
+		m.set_shader_parameter(&"band_grow", B_BAND_GROW * k)
+		m.set_shader_parameter(&"band_soft", B_BAND_SOFT * k)
+		m.set_shader_parameter(&"halo_grow", B_HALO_GROW * k)
+		m.set_shader_parameter(&"halo_soft", B_HALO_SOFT * k)
+	for c in [_glow, _circuit, _bits]:
+		(c as Control).queue_redraw()
 	_holo_mat.set_shader_parameter(&"tint_top", Palette.NET_CYAN)
 	_holo_mat.set_shader_parameter(&"tint_bottom", Palette.CELL_PINK)
 	_holo_mat.set_shader_parameter(&"col_beam", p_edge.lerp(Palette.PAPER, 0.3))
@@ -175,11 +337,24 @@ func set_entries(points: PackedVector2Array) -> void:
 	var pts := PackedVector2Array()
 	for i in mini(points.size(), MAX_ENTRIES):
 		pts.append(points[i])
-	_board_mat.set_shader_parameter(&"entry_n", pts.size())
+	_entries = pts.duplicate()
+	var n: int = pts.size()
 	while pts.size() < MAX_ENTRIES:
 		pts.append(Vector2.ZERO)
-	_board_mat.set_shader_parameter(&"entries", pts)
-	_entries = pts.slice(0, mini(points.size(), MAX_ENTRIES))
+	for m in [_halo_mat, _glow_mat, _board_mat, _bits_mat]:
+		(m as ShaderMaterial).set_shader_parameter(&"entry_n", n)
+		(m as ShaderMaterial).set_shader_parameter(&"entries", pts)
+	_paths_key = ""
+	for c in [_glow, _circuit, _bits]:
+		(c as Control).queue_redraw()
+
+
+## Call Down: the panel's id (its board's seed); the board redraws.
+func set_board(p_id: String) -> void:
+	panel_id = p_id
+	_paths_key = ""
+	for c in [_glow, _circuit, _bits]:
+		(c as Control).queue_redraw()
 
 
 
@@ -258,36 +433,42 @@ func _refit() -> void:
 	_box.content_margin_bottom = maxf(0.0, size.y - r.end.y) + PAD
 	_holo_mat.set_shader_parameter(&"box_size", size)
 	queue_redraw()
-	for c in [_circuit, _holo]:
+	for c in _layers():
 		(c as Control).queue_redraw()
 	refresh_mask.call_deferred()
 
 
-## Re-reads the content's rects into the board's bands (every label, button, plate, sticker and tile; a row's items
-## join into one band through the growth). Called after a layout.
+func _layers() -> Array:
+	return [_halo, _glow, _circuit, _bits, _holo]
+
+
+## Re-reads the real laid-out content's rects (every label, button, plate, sticker and tile) into the board's masks;
+## the shader grows them into the concept's row bands and halo (a row's items join into one band). After a layout.
 func refresh_mask() -> void:
 	if not is_inside_tree():
 		return
 	var to_me: Transform2D = get_global_transform().affine_inverse()
 	var bands: Array[Rect2] = []
 	for c in get_children():
-		if c == _circuit or c == _holo:
+		if c in _layers():
 			continue
 		_collect(c, to_me, bands)
 	var arr := PackedVector4Array()
 	for r in bands:
 		if arr.size() >= MAX_BANDS:
 			break
-		var g: Rect2 = r.grow_individual(BAND_GROW.x, BAND_GROW.y, BAND_GROW.x, BAND_GROW.y)
-		arr.append(Vector4(g.position.x, g.position.y, g.end.x, g.end.y))
+		arr.append(Vector4(r.position.x, r.position.y, r.end.x, r.end.y))
 	_bands = arr.duplicate()
 	var n: int = arr.size()
 	while arr.size() < MAX_BANDS:
 		arr.append(Vector4.ZERO)
-	_board_mat.set_shader_parameter(&"rects", arr)
-	_board_mat.set_shader_parameter(&"rect_n", n)
-	_board_mat.set_shader_parameter(&"origin", _circuit.position)
-	_holo_mat.set_shader_parameter(&"origin", _holo.position)
+	var mats: Array = [[_halo_mat, _halo], [_glow_mat, _glow], [_board_mat, _circuit], [_bits_mat, _bits], [_holo_mat, _holo]]
+	for mc in mats:
+		var m: ShaderMaterial = mc[0]
+		m.set_shader_parameter(&"origin", (mc[1] as Control).position)
+		if m != _holo_mat:
+			m.set_shader_parameter(&"rects", arr)
+			m.set_shader_parameter(&"rect_n", n)
 
 
 

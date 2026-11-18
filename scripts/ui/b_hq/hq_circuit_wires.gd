@@ -67,12 +67,13 @@ const SPARKLE_R := 1.4
 ## A plug on a panel's edge: its size (px; B9a2: no plug is drawn, the trunk's lead into the edge keeps this length);
 ## the flash where a bit enters it (reach along the trace px, ring px, alpha).
 const PLUG := Vector2(14, 22)
-## B9a2's emitter pad where a trunk enters a panel: the dark well's and the ring's radius, the hot core's radius, the
-## glow's reach and alpha (px).
-const EMIT_R := 4.2
-const EMIT_CORE := 1.8
-const EMIT_GLOW_R := 11.0
-const EMIT_GLOW_A := 0.35
+## B9a2's emitter pad where a trunk enters a panel (A-202: the concept's own `pad8`, b8_parts, px of its 1920 frame
+## scaled by HqBoard.KIT_SCALE): the dark well's and the ring's radius, the ring's width, the glow's extra reach and
+## alpha.
+const EMIT_R := 3.4
+const EMIT_RING_PX := 1.6
+const EMIT_GLOW_REACH := 3.0
+const EMIT_GLOW_A := 110.0 / 255.0
 ## Bits on a back trace (B9a2: bits on every wire): one stream each way, its speed (px / s) and spacing (px), and their
 ## brightness against a trunk's.
 const BACK_SPEED: Array[float] = [70.0, 55.0]
@@ -247,11 +248,10 @@ func _pad(at: Vector2, r: float, col: Color, a: float) -> void:
 func _plug(j: int) -> void:
 	var at: Vector2 = plugs[j][0]
 	var col: Color = trunk_colour(j)
-	draw_circle(at, EMIT_GLOW_R, Color(col, EMIT_GLOW_A * 0.5))
-	draw_circle(at, EMIT_GLOW_R * 0.6, Color(col, EMIT_GLOW_A))
-	draw_circle(at, EMIT_R, Color(Palette.INK, 0.9))
-	draw_arc(at, EMIT_R, 0.0, TAU, 18, col.lerp(Palette.PAPER, HOT_LIFT * 2.0), PAD_LINE, true)
-	draw_circle(at, EMIT_CORE, col.lerp(Palette.PAPER, 0.6))
+	var k: float = HqBoard.KIT_SCALE
+	draw_circle(at, (EMIT_R + EMIT_GLOW_REACH) * k, Color(col, EMIT_GLOW_A))
+	draw_circle(at, EMIT_R * k, Palette.NET_BG_OUTER)
+	draw_arc(at, EMIT_R * k, 0.0, TAU, 18, col, EMIT_RING_PX * k, true)
 	var f: float = flash(j)
 	if f > 0.0:
 		draw_circle(at, FLASH_R * f, Color(Palette.PAPER, FLASH_A * f * 0.5))
@@ -364,8 +364,17 @@ func _trunk(a: float, plug: Array) -> PackedVector2Array:
 	pts.append(at)
 	var out := PackedVector2Array([pts[0]])
 	for k in range(1, pts.size()):
-		if pts[k].distance_to(out[out.size() - 1]) > 0.5:
-			out.append(pts[k])
+		if pts[k].distance_to(out[out.size() - 1]) <= 0.5:
+			continue
+		# a run that overshoots and doubles back (a lead past its plug) goes straight to the next point instead
+		if out.size() >= 2:
+			var a: Vector2 = out[out.size() - 2]
+			var b: Vector2 = out[out.size() - 1]
+			if (b - a).normalized().dot((pts[k] - b).normalized()) < -0.99:
+				out.remove_at(out.size() - 1)
+				if pts[k].distance_to(out[out.size() - 1]) <= 0.5:
+					continue
+		out.append(pts[k])
 	return out
 
 

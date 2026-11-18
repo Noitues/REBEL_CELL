@@ -18,7 +18,7 @@ var integrity: int = 0
 var max_integrity: int = 0
 var next_repair: bool = false
 var look: HqPlatterLook = HqPlatterLook.shared()
-## HQ B9a2 (A-198: the corrupted sectors sit on the side facing REPAIR): when set, the damaged arc is drawn centred on
+## HQ B9a2 (A-198: the damaged sectors sit on the side facing REPAIR): when set, the damaged arc is drawn centred on
 ## this compass angle (degrees clockwise from the top) with the next wedge marked in its middle, pointing that way. A
 ## view-only rotation of the sector layout (the counts are the state's; which damaged wedge is drawn as the next one is
 ## not a rule). NAN: the look's own start, the next wedge the first damaged one.

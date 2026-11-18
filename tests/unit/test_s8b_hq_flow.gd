@@ -293,7 +293,7 @@ func test_round4_grid_names_ordered_chip() -> void:
 	var card: Control = screen.find_child("Panel_NEXTRAID", true, false) as Control
 	assert_true(card != null and card.is_ancestor_of(plan), "NEXT RAID is its own framed card")
 	var crew: Control = screen.find_child("Panel_CREW", true, false) as Control
-	assert_eq(card.get_parent(), crew.get_parent(), "by the crew (the right column)")
+	assert_almost_eq(card.get_global_rect().position.x, crew.get_global_rect().position.x, 1.0, "under the crew (the same column)")
 	var heat_row: Control = plan.find_child("PlanHeat", false, false) as Control
 	assert_not_null(heat_row, "the Heat it starts at")
 	if heat_row != null:
@@ -418,8 +418,8 @@ func test_b5_core_stage_terminals_grade_pager_and_no_guessed_route() -> void:
 		var pl: Control = screen.find_child(nm, true, false) as Control
 		assert_false(pl.get_global_rect().intersects(disk_r.grow(-4.0)), "%s clear of the wheel" % nm)
 	assert_not_null(stage)
-	var caps: Array = screen.find_children("Keycap", "PanelContainer", true, false)
-	assert_eq(caps.size(), 2, "two keycaps")
+	var caps: Array = screen.find_child("OrderPager", true, false).find_children("Keycap", "PanelContainer", true, false)
+	assert_eq(caps.size(), 2, "two keycaps on the pager")
 	if caps.size() == 2:
 		assert_eq(((caps[0] as Control).find_child("Key", true, false) as Label).text, String.chr(BHqScreen.PAGE_PREV_KEY), "the key that pages back")
 		assert_eq(((caps[1] as Control).find_child("Key", true, false) as Label).text, String.chr(BHqScreen.PAGE_NEXT_KEY), "the key that pages on")

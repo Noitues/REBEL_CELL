@@ -578,10 +578,10 @@ func _layout() -> void:
 		var ins: Dictionary = {}
 		for pl in plugs:
 			var nm: String = String(pl[6])
-			var g: Vector2 = _wires.get_global_transform() * (pl[0] as Vector2)
+			# an Array (a packed array is a value: appending to the dictionary's copy would be lost)
 			if not ins.has(nm):
-				ins[nm] = PackedVector2Array()
-			(ins[nm] as PackedVector2Array).append(g)
+				ins[nm] = []
+			(ins[nm] as Array).append(_wires.get_global_transform() * (pl[0] as Vector2))
 		for nm in ins:
 			var f: HqTiltFrame = _frame_of(nm)
 			if f != null:
@@ -738,6 +738,8 @@ func _terminal(col: VBoxContainer, nm: String, word: String, plate: Color, sub: 
 	var pc: Color = panel_colour(nm)
 	var panel := HqTiltFrame.new(TILTS[nm], Palette.NET_BG_INNER if svc else Palette.HQ_SLATE, pc, pc)
 	panel.name = "Panel_" + nm
+	# A-202: its board is the concept's router, seeded by the panel's id
+	panel.set_board(nm)
 	if nm == "REPAIR":
 		panel.glow_k = REPAIR_GLOW
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -2171,6 +2173,10 @@ func _service(pv: VBoxContainer, word: String, line: String, kind: StringName, c
 		tv.add_theme_constant_override("separation", UiTheme.SP_XS)
 		pill.size_flags_horizontal = Control.SIZE_SHRINK_END
 		tv.add_child(pill)
+		# the row holds its words and its pill (the wrapped reason sets the height)
+		var fit := func() -> void: b.custom_minimum_size.y = maxf(row_h, h.get_combined_minimum_size().y)
+		h.resized.connect(fit)
+		h.minimum_size_changed.connect(fit)
 	else:
 		h.add_child(pill)
 	_grey_if(b, why)
