@@ -89,6 +89,40 @@ static func stars(st: int) -> String:
 	return "*".repeat(maxi(1, st))
 
 
+## HQ3: the star glyph (a drawn five-point star) as a path: `from` lit stars, a chevron, `to` lit stars (from 0 = only
+## the `to` stars). Replaces the "* > **" text stand-in; Palette tokens only.
+const STAR_POINTS := 5
+const STAR_INNER := 0.45
+const STAR_GAP := 3.0
+
+
+static func star_path(from: int, to: int, px: float, lit: Color = Palette.CELL_ACID, dim: Color = Palette.TEXT_LO) -> Control:
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var arrow: float = px * 0.6 if from > 0 else 0.0
+	var w: float = (from + to) * (px + STAR_GAP) + arrow
+	c.custom_minimum_size = Vector2(w, px)
+	c.draw.connect(func() -> void:
+		var x: float = 0.0
+		var one := func(at: Vector2) -> void:
+			var pts := PackedVector2Array()
+			for i in STAR_POINTS * 2:
+				var r: float = px * 0.5 * (1.0 if i % 2 == 0 else STAR_INNER)
+				pts.append(at + Vector2.from_angle(-PI * 0.5 + PI * i / STAR_POINTS) * r)
+			c.draw_colored_polygon(pts, lit)
+		for i in from:
+			one.call(Vector2(x + px * 0.5, px * 0.5))
+			x += px + STAR_GAP
+		if from > 0:
+			var m: float = px * 0.5
+			c.draw_polyline(PackedVector2Array([Vector2(x + 1.0, m - px * 0.22), Vector2(x + arrow * 0.7, m), Vector2(x + 1.0, m + px * 0.22)]), dim, 1.5)
+			x += arrow
+		for i in to:
+			one.call(Vector2(x + px * 0.5, px * 0.5))
+			x += px + STAR_GAP)
+	return c
+
+
 ## HQ chrome cyan, re-valued by the active skin.
 static func cyan() -> Color:
 	return PaletteSkins.chrome(Palette.NET_CYAN)
