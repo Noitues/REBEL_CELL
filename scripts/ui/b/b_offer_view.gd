@@ -341,7 +341,7 @@ func _clerk(o: StreetOfferState) -> void:
 	p.position = CLERK.position
 	p.size = CLERK.size
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
-	p.add_theme_stylebox_override("panel", BRewardLook.box(BHqLook.GLASS, BHqLook.cyan(), 2.0, 2))
+	p.add_theme_stylebox_override("panel", BHqLook.glass(BHqLook.cyan()))
 	add_child(p)
 	var cy: Color = BHqLook.cyan()
 	var capt: int = UiTheme.font_px(UiTheme.CAPTION)

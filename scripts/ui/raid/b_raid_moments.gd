@@ -129,7 +129,7 @@ func _build_banner(board: Rect2, tape_end: float) -> Control:
 	p.name = "StopBanner"
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
 	p.tooltip_text = String(data.get("banner_words", ""))
-	p.add_theme_stylebox_override("panel", BRewardLook.box(GLASS, BHqLook.cyan(), EDGE_PX, 4))
+	p.add_theme_stylebox_override("panel", BHqLook.glass(BHqLook.cyan(), GLASS))
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", UiTheme.SP_S)
@@ -407,7 +407,7 @@ func _build_round_bar(board: Rect2) -> void:
 	var pb: Dictionary = data.get("playback", {})
 	var p := PanelContainer.new()
 	p.name = "RoundBar"
-	p.add_theme_stylebox_override("panel", BRewardLook.box(GLASS, BHqLook.cyan(), EDGE_PX, 2))
+	p.add_theme_stylebox_override("panel", BHqLook.glass(BHqLook.cyan(), GLASS))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", UiTheme.SP_XS)
 	p.add_child(v)
@@ -439,9 +439,8 @@ func _build_round_bar(board: Rect2) -> void:
 		b.button_pressed = bool(spec[2])
 		b.add_theme_font_override("font", Palette.display())
 		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
-		b.add_theme_stylebox_override("normal", BRewardLook.box(GLASS, Color(BHqLook.cyan(), 0.6), 1.0, 2))
-		b.add_theme_stylebox_override("pressed", BRewardLook.box(BHqLook.cyan(), Palette.STICKER_DIE_CUT, 1.0, 2))
-		b.add_theme_color_override("font_pressed_color", Palette.INK)
+		GlassPanel.style_chip(b, Color(BHqLook.cyan(), 0.6), Palette.TEXT_HI, bool(spec[2]))
+		b.add_theme_font_override("font", Palette.display())
 		b.custom_minimum_size = Vector2(44, 0)
 		var id: String = String(spec[1])
 		b.pressed.connect(func() -> void:
@@ -466,11 +465,11 @@ func _build_round_bar(board: Rect2) -> void:
 func _chip(word: String, ink: Color, fill: Color, font: Font, px: int, edge: Color = Palette.INK) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sb: StyleBoxFlat = BRewardLook.box(fill, edge, EDGE_PX, 3)
-	sb.content_margin_left = CHIP_PAD.x
-	sb.content_margin_right = CHIP_PAD.x
-	sb.content_margin_top = CHIP_PAD.y
-	sb.content_margin_bottom = CHIP_PAD.y
+	var sb := GlassPanel.new(fill, edge, false, false)
+	sb.set_content_margin(SIDE_LEFT, CHIP_PAD.x)
+	sb.set_content_margin(SIDE_RIGHT, CHIP_PAD.x)
+	sb.set_content_margin(SIDE_TOP, CHIP_PAD.y)
+	sb.set_content_margin(SIDE_BOTTOM, CHIP_PAD.y)
 	p.add_theme_stylebox_override("panel", sb)
 	var l := BRewardLook.text(word, font, px, ink)
 	l.name = "Word"
@@ -485,11 +484,11 @@ func _stat_chip(word: String, value: String, col: Color, tip: String, glyph: Str
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
 	p.tooltip_text = tip
-	var sb: StyleBoxFlat = BRewardLook.box(GLASS, col, EDGE_PX, 4)
-	sb.content_margin_left = CHIP_PAD.x
-	sb.content_margin_right = CHIP_PAD.x
-	sb.content_margin_top = 1.0
-	sb.content_margin_bottom = 1.0
+	var sb := GlassPanel.new(GLASS, col, false, false)
+	sb.set_content_margin(SIDE_LEFT, CHIP_PAD.x)
+	sb.set_content_margin(SIDE_RIGHT, CHIP_PAD.x)
+	sb.set_content_margin(SIDE_TOP, 1.0)
+	sb.set_content_margin(SIDE_BOTTOM, 1.0)
 	p.add_theme_stylebox_override("panel", sb)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE

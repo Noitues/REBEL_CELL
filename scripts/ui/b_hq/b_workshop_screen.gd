@@ -181,10 +181,8 @@ func _build_head() -> void:
 		b.add_theme_font_override("font", Palette.display())
 		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
 		var on: bool = id == tab()
-		b.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.ACTIVE if on else BHqLook.GLASS, Palette.TEXT_LO, 1.0, 4))
-		b.add_theme_stylebox_override("hover", BHqLook.box(BHqLook.ACTIVE if on else BHqLook.bg_hot(), Palette.CELL_ACID, 1.0, 4))
-		b.add_theme_color_override("font_color", Palette.INK if on else Palette.TEXT_MID)
-		b.add_theme_color_override("font_hover_color", Palette.INK if on else Palette.TEXT_HI)
+		GlassPanel.style_chip(b, Palette.TEXT_LO, Palette.TEXT_MID, on)
+		b.add_theme_font_override("font", Palette.display())
 		var tid: String = id
 		b.pressed.connect(func() -> void: tab_requested.emit(tid))
 		_frame.add_child(b)
@@ -194,8 +192,7 @@ func _build_head() -> void:
 	esc.text = tr("ESC")
 	esc.position = Vector2(REF.x - 16.0 - ESC_W - 8.0, 16)
 	esc.size = Vector2(ESC_W + 8.0, 32)
-	esc.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.GLASS, BHqLook.cyan(), 2.0, 2))
-	esc.add_theme_color_override("font_color", BHqLook.cyan())
+	GlassPanel.style_chip(esc, BHqLook.cyan(), BHqLook.cyan())
 	esc.pressed.connect(func() -> void: closed.emit())
 	buttons["close"] = esc
 	_frame.add_child(esc)
@@ -228,9 +225,8 @@ func _build_doors() -> void:
 		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
 		var on: bool = id == _door()
 		var edge: Color = BHqLook.ACTIVE if on else Color(row[3])
-		b.add_theme_stylebox_override("normal", BHqLook.box(Color(BHqLook.cyan(), 0.85) if on else BHqLook.GLASS, edge, 3.0 if on else 1.0, 2))
-		b.add_theme_stylebox_override("hover", BHqLook.box(BHqLook.bg_hot(), BHqLook.ACTIVE, 2.0, 2))
-		b.add_theme_color_override("font_color", Palette.INK if on else Palette.TEXT_HI)
+		GlassPanel.style_chip(b, edge, Palette.TEXT_HI, on)
+		b.add_theme_font_override("font", Palette.mono())
 		match id:
 			"crew": b.pressed.connect(func() -> void: tab_requested.emit(TAB_RECRUIT))
 			"market": b.pressed.connect(func() -> void: tab_requested.emit(TAB_WEAPONS))
@@ -286,7 +282,7 @@ func move_chip(parent: Control, label: String, move: String, why: Dictionary) ->
 	b.set_meta("move", move)
 	b.disabled = not why.is_empty()
 	b.tooltip_text = BWords.why(why) if not why.is_empty() else ""
-	b.add_theme_font_override("font", Palette.mono())
+	GlassPanel.style_chip(b, BHqLook.cyan(), Palette.TEXT_HI)  # CO1: the one secondary button
 	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
 	b.pressed.connect(func() -> void: intent.emit(move))
 	buttons[move] = b

@@ -132,6 +132,7 @@ func _build_top() -> void:
 			[tr("LOG [F4]"), toggle_log]]:
 		var b := Button.new()
 		b.text = pair[0]
+		GlassPanel.style_chip(b)
 		b.name = "Menu_" + String(pair[0]).split(" ")[0]
 		var f: Callable = pair[1]
 		b.pressed.connect(func() -> void: f.call())

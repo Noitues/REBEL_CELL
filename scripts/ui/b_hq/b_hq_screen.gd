@@ -188,10 +188,7 @@ func _build_head(v: VBoxContainer) -> void:
 	back.text = tr("ESC")
 	back.custom_minimum_size = ESC_SIZE
 	back.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	back.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.GLASS, BHqLook.cyan(), 2.0, 2))
-	back.add_theme_stylebox_override("hover", BHqLook.box(BHqLook.bg_hot(), BHqLook.ACTIVE, 2.0, 2))
-	back.add_theme_color_override("font_color", BHqLook.cyan())
-	back.add_theme_font_override("font", Palette.mono())
+	GlassPanel.style_chip(back, BHqLook.cyan(), BHqLook.cyan())
 	back.pressed.connect(func() -> void: closed.emit())
 	buttons["close"] = back
 	h.add_child(back)
@@ -206,8 +203,7 @@ func _build_root(body: HBoxContainer) -> void:
 	var panel := PanelContainer.new()
 	panel.name = "Panel_ROOT"
 	panel.custom_minimum_size.x = COL_ROOT_W
-	var pb: StyleBoxFlat = BHqLook.box(BHqLook.GLASS, BHqLook.cyan(), BHqLook.EDGE_PX, 2)
-	pb.set_content_margin_all(PANEL_PAD)
+	var pb: GlassPanel = BHqLook.glass(BHqLook.cyan(), BHqLook.GLASS, PANEL_PAD)
 	panel.add_theme_stylebox_override("panel", pb)
 	body.add_child(panel)
 	var sc := ScrollContainer.new()
@@ -443,8 +439,7 @@ func _column(caption: String, accent: Color) -> VBoxContainer:
 	panel.name = "Panel_" + caption
 	panel.custom_minimum_size.x = COL_W
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var pb: StyleBoxFlat = BHqLook.box(BHqLook.GLASS, accent, BHqLook.EDGE_PX, 2)
-	pb.set_content_margin_all(PANEL_PAD)
+	var pb: GlassPanel = BHqLook.glass(accent, BHqLook.GLASS, PANEL_PAD)
 	panel.add_theme_stylebox_override("panel", pb)
 	_body.add_child(panel)
 	var pv := VBoxContainer.new()
