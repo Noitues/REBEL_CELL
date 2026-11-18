@@ -667,7 +667,7 @@ func plan_quiet(step: String) -> float:
 ## City darkening (city_building.gdshader noir_*): every building off the kept boxes at this value and saturation,
 ## mixed toward the slate ink by `noir_slate_k`; its emission down to `noir_emit`, except a sparse `noir_win_keep`
 ## share of buildings that keep `noir_win_emit` of theirs, warmed toward `noir_warm` by `noir_warm_k`.
-@export var noir_value: float = 0.25
+@export var noir_value: float = 0.2
 @export var noir_sat: float = 0.3
 @export var noir_slate: Color = Palette.NIGHT_STREET
 @export var noir_slate_k: float = 0.25
@@ -683,7 +683,7 @@ func plan_quiet(step: String) -> float:
 ## The picture's grade (the ground, trees, roads, props: what the building shader does not reach): value, saturation,
 ## the cool wash share and the contrast off the kept spots (a spot of `noir_spot_r` px, falloff px, round each kept
 ## stop); the corridor and route glow of the shipped grade off.
-@export var noir_grade_value: float = 0.68
+@export var noir_grade_value: float = 0.85
 @export var noir_grade_sat: float = 0.85
 @export var noir_grade_wash_k: float = 0.3
 @export var noir_grade_contrast: float = 1.1
@@ -763,7 +763,9 @@ func plan_quiet(step: String) -> float:
 ## stops; a small holo chip (glyph and a code) beside each, `noir_chip_px` type, its ink alpha.
 @export var noir_nodes_max: int = 8
 @export var noir_node_r_lots: float = 1.0
-@export var noir_node_gap_lots: float = 3.0
+@export var noir_node_gap_lots: float = 4.0
+## The street walk's jogs within this many lots of a straighter line are not corners.
+@export var noir_node_jog_lots: float = 1.5
 @export var noir_stop_r_lots: float = 1.6
 @export var noir_chip_px: int = 13
 @export var noir_chip_alpha: float = 0.8

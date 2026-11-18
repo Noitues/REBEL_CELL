@@ -617,9 +617,9 @@ func _layout_noir(st: Array[Dictionary], cells: Array, seam: CityStopSeam) -> vo
 	for cl: Rect2i in cells:
 		if cl.has_area():
 			stop_lots.append(Vector2(cl.position) + Vector2(cl.size) * 0.5)
-	for nl: Vector2 in RaidNoirLayer.corner_lots(walks, stop_lots, look.noir_node_gap_lots, look.noir_nodes_max):
+	for nl: Vector2 in RaidNoirLayer.corner_lots(walks, stop_lots, look.noir_node_gap_lots, RaidNoirLayer.CORNERS_CAP, look.noir_node_jog_lots):
 		var e: Dictionary = _noir_ellipse(seam, nl, look.noir_node_r_lots)
-		if not e.is_empty() and stop_layer.board.has_point(e["c"]):
+		if noir_layer.nodes.size() < look.noir_nodes_max and not e.is_empty() and stop_layer.board.has_point(e["c"]):
 			e["code"] = "%03d" % posmod(int(nl.x) * 37 + int(nl.y) * 11, 1000)
 			noir_layer.nodes.append(e)
 	for i in st.size():

@@ -12,6 +12,8 @@ const NODE_NAME := "RaidNoir"
 const RING_POINTS := 72
 ## Corners straighter than this (radians) are not filleted.
 const STRAIGHT := 0.05
+## The most street corners looked at for node spots (the look's noir_nodes_max of them on screen are kept).
+const CORNERS_CAP := 64
 
 var look: RaidLook = RaidLook.shared()
 ## The route legs: [{pts: PackedVector2Array (layer px), k: float (strength 0-1)}].
@@ -153,12 +155,13 @@ func _chip(nd: Dictionary) -> void:
 	draw_string(f, at + Vector2(h + 2.0, h * 0.5 + float(px) * 0.36), code, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
 
 
-## The corners of the walks `walks` (lots; each straightened) as node spots: every inner joint at least `gap` lots from
-## the stops `stops` and from the spots kept before it (walk then point order), at most `cap`. Pure.
-static func corner_lots(walks: Array[PackedVector2Array], stops: Array[Vector2], gap: float, cap: int) -> Array[Vector2]:
+## The corners of the walks `walks` (lots; their jogs within `jog` lots of a straighter line dropped) as node spots:
+## every inner joint at least `gap` lots from the stops `stops` and from the spots kept before it (walk then point
+## order), at most `cap`. Pure.
+static func corner_lots(walks: Array[PackedVector2Array], stops: Array[Vector2], gap: float, cap: int, jog: float = 0.0) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for w in walks:
-		var p: PackedVector2Array = straighten(w)
+		var p: PackedVector2Array = straighten(RaidStopMarksLayer.simplify(w, jog) if jog > 0.0 else w)
 		for i in range(1, p.size() - 1):
 			if out.size() >= cap:
 				return out
