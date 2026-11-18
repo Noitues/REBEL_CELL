@@ -1,7 +1,7 @@
 class_name BRaidShelf
 extends PanelContainer
 ## SC5c: the raid's one bottom shelf (designer B5 hybrid, bottom left): a sticker sheet with a dark header strip (NOT PLACED +
-## ITEMS n; FIELD SUPPLY / RESUPPLY with its note; REROLL n cr; "N cr left") over two sections: the NOT PLACED tray (the pieces
+## ITEMS n; FIELD SUPPLY / RESUPPLY with its note and the OFFERS / UPGRADES tabs; REROLL n cr; RAID BUDGET n) over two sections: the NOT PLACED tray (the pieces
 ## off the map, the held one as the empty IN HAND cut-out) and the round's offers as pictogram tiles (short name, "N cr").
 ## An offer bought this round stays as a dashed BOUGHT cut-out; an offer the player cannot buy is dimmed with its cost
 ## marked and the rules' reason on hover, never hidden. Screen-anchored HUD: the tiles carry the rules' moves (meta "move")
@@ -9,6 +9,12 @@ extends PanelContainer
 ## SEND IT sit in their own column, outside the shelf (BRaidView).
 
 const NODE_NAME := "Shelf"
+## RH2: the supply section's tabs (the round's weapon and device offers, the round's upgrades), kept on the view.
+const TAB_OFFERS := "offers"
+const TAB_UPGRADES := "upgrades"
+## The RAID BUDGET glyph (the raid's own purse, brought from the campaign credits; never "cr") and its size at the 1920 reference.
+const BUDGET_ICON := StatIcon.RAIDS
+const BUDGET_ICON_PX := 30.0
 ## The shelf at the 1920 reference (px): height, header strip, margin to the screen, the NOT PLACED section, a tile and its pitch.
 const HEIGHT := 190.0
 const HEADER_H := 44.0
@@ -45,6 +51,10 @@ var view: BRaidView = null
 var u: float = 1.0
 ## The offers bought this round, kept for the dashed cut-outs: "<kind>:<slot>" -> the offer's key (BRaidView keeps the memo).
 var bought: Dictionary = {}
+## RH2: the UPGRADES tab's content (BRaidView builds it; null = nothing to buy, no tab).
+var upgrades: Control = null
+var _offers_tab: Control = null
+var _tab_buttons: Dictionary = {}
 
 
 func _px(base: float) -> int:
@@ -74,6 +84,7 @@ func build(v: BRaidView, s: BRaidState, p_u: float, offers: int, resup: bool) ->
 	view = v
 	u = p_u
 	name = NODE_NAME
+	_tab_buttons.clear()
 	for ch in get_children():
 		ch.queue_free()
 	var edge: Color = BRewardLook.AMBER if resup else BRewardLook.LIME
@@ -107,7 +118,11 @@ func build(v: BRaidView, s: BRaidState, p_u: float, offers: int, resup: bool) ->
 	div.color = Palette.INK
 	div.custom_minimum_size = Vector2(DIVIDER_W * u, 0)
 	body.add_child(div)
-	body.add_child(_supply(s))
+	_offers_tab = _supply(s)
+	body.add_child(_offers_tab)
+	if upgrades != null:
+		body.add_child(upgrades)
+	_show_tab(view.supply_tab if upgrades != null else TAB_OFFERS)
 	_seam(pcs)
 	return size
 
@@ -141,15 +156,77 @@ func _header(s: BRaidState, items: int, edge: Color, resup: bool) -> Control:
 	if rule != 0:
 		var note: String = tr("round %d . no reroll") % int(s.d["round"]) if resup else tr("before round 1")
 		row.add_child(_lbl(note, Palette.pencil(), CAPTION_PX, Palette.PAPER))
+	if upgrades != null:
+		row.add_child(_tabs())
 	var fill := Control.new()
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(fill)
 	if not resup:
 		row.add_child(_reroll(s))
-	var left_cr := _lbl(tr("%d cr left") % int(s.d.get("credits", 0)), Palette.display(), CREDITS_PX, BRewardLook.LIME)
-	left_cr.name = "CreditsLeft"
-	row.add_child(left_cr)
+	row.add_child(_budget(int(s.d.get("credits", 0))))
 	return hd
+
+
+## RH2: the raid's own purse (the credits brought into the raid; the HUD's CREDITS is the campaign's bank): the budget glyph and
+## "RAID BUDGET n" in one box, so the two numbers never read as one.
+func _budget(n: int) -> Control:
+	var box := HBoxContainer.new()
+	box.name = "RaidBudget"
+	box.mouse_filter = Control.MOUSE_FILTER_PASS
+	box.tooltip_text = tr("The raid budget: the credits you brought into this raid. Every purchase here comes out of it; what is left comes home. The CREDITS in the top bar is the campaign bank.")
+	box.add_theme_constant_override("separation", roundi(8.0 * u))
+	var gl := Control.new()
+	gl.name = "BudgetGlyph"
+	gl.custom_minimum_size = Vector2(BUDGET_ICON_PX, BUDGET_ICON_PX) * u
+	gl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gl.draw.connect(func() -> void: StatIcon.draw(gl, gl.size * 0.5, gl.size.x * 0.5, BUDGET_ICON, BRewardLook.LIME))
+	box.add_child(gl)
+	var word: Label = _lbl(tr("RAID BUDGET %d") % n, Palette.display(), CREDITS_PX, BRewardLook.LIME)
+	word.name = "CreditsLeft"
+	word.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(word)
+	return box
+
+
+## RH2: the OFFERS / UPGRADES tabs of the supply section (glass chips; the open one lit).
+func _tabs() -> Control:
+	var tabs := HBoxContainer.new()
+	tabs.name = "SupplyTabs"
+	tabs.add_theme_constant_override("separation", roundi(8.0 * u))
+	var upg_n: int = _chip_count()
+	for pair in [[TAB_OFFERS, tr("OFFERS")], [TAB_UPGRADES, tr("UPGRADES %d") % upg_n]]:
+		var b := Button.new()
+		b.name = "Tab_" + String(pair[0])
+		b.text = String(pair[1])
+		b.toggle_mode = false
+		b.add_theme_font_size_override("font_size", _px(CAPTION_PX))
+		b.tooltip_text = tr("Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative.") if pair[0] == TAB_UPGRADES \
+			else tr("The round's weapon and device offers.")
+		var which: String = String(pair[0])
+		b.pressed.connect(func() -> void: _pick_tab(which))
+		_tab_buttons[which] = b
+		tabs.add_child(b)
+	return tabs
+
+
+func _chip_count() -> int:
+	var grid: Node = upgrades.find_child("ShopCards", true, false) if upgrades != null else null
+	return grid.get_child_count() if grid != null else 0
+
+
+func _pick_tab(which: String) -> void:
+	view.supply_tab = which
+	_show_tab(which)
+
+
+## Shows the open tab's content and lights its chip (the hidden tab's buttons stay registered in the view).
+func _show_tab(which: String) -> void:
+	if _offers_tab != null:
+		_offers_tab.visible = which != TAB_UPGRADES
+	if upgrades != null:
+		upgrades.visible = which == TAB_UPGRADES
+	for t in _tab_buttons.keys():
+		GlassPanel.style_chip(_tab_buttons[t] as Button, BHqLook.cyan(), Palette.TEXT_HI, String(t) == which)
 
 
 func _lbl(t: String, f: Font, base_px: float, col: Color) -> Label:

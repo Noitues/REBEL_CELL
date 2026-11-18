@@ -117,6 +117,12 @@ func _run() -> void:
 	await _open(LOST_FILE, 2128)
 	_talents()
 	await _shot("b_field_supply")
+	# RH2: the UPGRADES tab of the shelf
+	var tab: Node = _view().find_child("Tab_upgrades", true, false)
+	if tab is Button:
+		(tab as Button).pressed.emit()
+		await _shot("b_upgrades_tab")
+		(_view().find_child("Tab_offers", true, false) as Button).pressed.emit()
 	var rep: bool = _hold_some()
 	await _shot("b_held" + ("_replace_support" if rep else ""))
 	_view().hold("")
