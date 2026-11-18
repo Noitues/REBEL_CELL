@@ -14121,3 +14121,12 @@ netrun deferred.
 - No RNG stream is drawn: the grid is a pure function of the raid seed (`raid_seed`, campaign seed + raid number) and the city / street data; the old risk was the campaign state read at the later stop (site states, claims), not a draw. Fixing at start removes it. Rule 2 is untouched.
 - Save: a save replays its inputs from the seed, so a mid-raid save regenerates the same fixed grids on load (tested); the format stays 6; a save from before this change replays under the new rule (the digest check refuses a real drift).
 - Deviates from prototype parity (G2): the page builds a later stop's grid when the raid reaches it. The golden replays still match; no fixture was changed.
+## Art: HQ integrity platter (2026-11-17)
+- Decision (designer 2026-11-17, HQ "Disk Map", concept alt_A2_int_c): HQ integrity on the HQ screen is a platter, `HqPlatter`
+  (`scripts/ui/b_hq/hq_platter.gd`), one wedge per point of max integrity round the /root hub, in the fight wheel's language (slice
+  screens split by gaps, a rim tick per wedge like the HP arc, the hub disc and ring). Intact wedges are cyan glass; damaged ones show
+  bit-rot only (dead sectors in `DISABLED`, `CELL_PINK` glitch flecks and scan tears with a `NEON_VIOLET` split ghost), with no word
+  and no tape; no red (reserved). The next REPAIR wedge (the first damaged one) is edged in `CELL_ACID` when the caller marks it and
+  integrity < max. The HUD bar keeps its integrity readout. Numbers: `content/config/hq_platter_look.tres` (HqPlatterLook); shader
+  `shaders/b_hq/hq_platter.gdshader`, its marks seeded by wedge index, its glitch clock a TIME ambient loop stopped under reduce
+  effects (no tween). Seam for build's SC6b layout: `show_integrity(integrity, max_integrity, next_repair)`.
