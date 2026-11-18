@@ -15,6 +15,7 @@ const GROUND_SHADER := preload("res://shaders/raid_noir/noir_ground.gdshader")
 const SIGIL_SHADER := preload("res://shaders/raid_noir/noir_sigil.gdshader")
 const STREAK_SHADER := preload("res://shaders/raid_noir/noir_streak.gdshader")
 const STRAND_XRAY_SHADER := preload("res://shaders/raid_noir/noir_strand_xray.gdshader")
+const BEAM_SHADER := preload("res://shaders/raid_noir/noir_beam.gdshader")
 ## Route segments the street shader dims next to (its uniform array size).
 const SEGS_MAX := 64
 ## The ground plane's size (BU) round the focus.
@@ -119,6 +120,7 @@ func build(spec: Dictionary, key: String) -> void:
 	for tw: Dictionary in spec["towers"]:
 		if bool(tw["node"]):
 			_node_lights(tw)
+			_root.add_child(_beam(tw))
 			var rc: Vector2 = (tw["rect"] as Rect2).get_center()
 			node_tops.append({"id": String(tw["id"]), "ink": tw["ink"], "top": Vector3(rc.x, float(tw["h"]), rc.y)})
 	for lg2: Dictionary in spec["legs"]:
@@ -217,6 +219,9 @@ func _ground(spec: Dictionary) -> MeshInstance3D:
 	var sn: int = spots.size()
 	spots.resize(8)
 	m.set_shader_parameter(&"spot_n", sn)
+	m.set_shader_parameter(&"focus", spec["focus"])
+	m.set_shader_parameter(&"quiet_k", lk.quiet_k)
+	m.set_shader_parameter(&"quiet_r", lk.bu(lk.quiet_m))
 	m.set_shader_parameter(&"spots", spots)
 	if mirror != null:
 		m.set_shader_parameter(&"mirror_tex", mirror.get_texture())
@@ -512,6 +517,38 @@ func _node_lights(tw: Dictionary) -> void:
 	rim.omni_range = lk.bu(lk.node_rim_range_m)
 	rim.position = Vector3(c.x, float(tw["h"]) + lk.bu(lk.node_wash_h_m), c.y)
 	_root.add_child(rim)
+
+
+## int22: the soft light column over node tower `tw`: two crossed quads in its ink (noir_beam.gdshader).
+func _beam(tw: Dictionary) -> MeshInstance3D:
+	var lk: RaidNoirStageLook = look
+	var r: Rect2 = tw["rect"]
+	var c: Vector2 = r.get_center()
+	var y0: float = float(tw["h"])
+	var y1: float = y0 + lk.bu(lk.beam_h_m)
+	var hw: float = minf(r.size.x, r.size.y) * lk.node_tower_k * lk.beam_w_k * 0.5
+	var ink: Color = tw["ink"]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for d: Vector2 in [Vector2(hw, 0.0), Vector2(0.0, hw)]:
+		var q := [Vector3(c.x - d.x, y0, c.y - d.y), Vector3(c.x + d.x, y0, c.y + d.y), Vector3(c.x + d.x, y1, c.y + d.y), Vector3(c.x - d.x, y1, c.y - d.y)]
+		var uv := [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)]
+		for idx in [0, 1, 2, 0, 2, 3]:
+			st.set_color(ink)
+			st.set_uv(uv[idx])
+			st.add_vertex(q[idx])
+	var mi := MeshInstance3D.new()
+	mi.name = "Beam_%s" % String(tw["id"])
+	mi.mesh = st.commit()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.layers = 1 << (LIGHT_LAYER - 1)
+	var m := ShaderMaterial.new()
+	m.shader = BEAM_SHADER
+	m.set_shader_parameter(&"k", lk.beam_k)
+	m.set_shader_parameter(&"ink_sat", lk.node_ink_sat)
+	m.set_shader_parameter(&"fall", lk.beam_fall)
+	mi.material_override = m
+	return mi
 
 
 func _leg_lights(lg: Dictionary) -> void:

@@ -116,7 +116,7 @@ static func props(towers: Array, lk: RaidNoirStageLook, focus: Vector2) -> Array
 		var sh: float = lk.bu(lerpf(lk.sign_h_m.x, lk.sign_h_m.y, h01(id, "gh")))
 		if lk.sign_inks.is_empty() or r.get_center().distance_to(focus) > lk.bu(lk.sign_near_m):
 			continue
-		if h < sh * 2.0 or h01(id, "g") >= lk.sign_share:
+		if h < sh * 1.4 or h01(id, "g") >= lk.sign_share:
 			continue
 		var f: int = int(h01(id, "f") * 4.0) % 4
 		var o: float = lk.bu(lk.sign_out_m)

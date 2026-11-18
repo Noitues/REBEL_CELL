@@ -23,6 +23,9 @@ uniform float refl_wide_px = 46.0;
 uniform int refl_wide_taps = 16;
 uniform float refl_wide_k = 0.5;
 // mirror puddles round the node bases: world XZ centre and radius (BU)
+uniform vec2 focus = vec2(0.0);
+uniform float quiet_k = 1.0;
+uniform float quiet_r = 100.0;
 uniform int spot_n = 0;
 uniform vec3 spots[8];
 
@@ -77,6 +80,7 @@ void fragment() {
 			wide += texture(mirror_tex, uv + vec2(cos(a), sin(a) * 1.6) * rr * refl_wide_px * px).rgb;
 		}
 		wide /= float(max(refl_wide_taps, 1));
-		EMISSION = (acc / max(ws, 0.001) + wide * refl_wide_k) * mix(refl_wet, refl_puddle, puddle);
+		float quiet = mix(quiet_k, 1.0, smoothstep(quiet_r * 0.6, quiet_r, length(wpos.xz - focus)));
+		EMISSION = (acc / max(ws, 0.001) + wide * refl_wide_k) * mix(refl_wet, refl_puddle, puddle) * quiet;
 	}
 }

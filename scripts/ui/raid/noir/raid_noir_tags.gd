@@ -28,6 +28,9 @@ func _draw() -> void:
 			continue
 		var ink: Color = t["ink"]
 		var chip_at: Vector2 = at + look.tag_offset
+		# int22: a tag that would sit under the top HUD band drops below its anchor instead
+		if chip_at.y < look.tag_top_min_px:
+			chip_at.y = at.y - look.tag_offset.y
 		var text: String = String(t["text"])
 		var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var r := Rect2(chip_at - Vector2(0.0, fs * 0.8), Vector2(w + look.tag_pad * 2.0, fs * 1.6))

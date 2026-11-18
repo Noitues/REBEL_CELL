@@ -34,8 +34,8 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export_group("Camera")
 ## The concept's lens (30 mm on 36 mm: about 62 degrees across), its pitch and distance (metres to the ground focus).
 @export var fov_deg: float = 62.0
-@export var pitch_deg: float = 44.0
-@export var dist_m: float = 300.0
+@export var pitch_deg: float = 39.0
+@export var dist_m: float = 240.0
 ## The yaw when `auto_yaw` is off; on, the yaw that lays the leg into the stop fought across the frame from
 ## `in_from_deg` (screen angle the leg comes in from: 180 = from the left, counter-clockwise), searched in
 ## `yaw_step_deg` steps.
@@ -55,7 +55,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var win_h_m: float = 3.3
 @export var lit_dark: float = 0.025
 @export var lit_node: float = 0.62
-@export var win_emit: float = 1.8
+@export var win_emit: float = 2.4
 @export var win_emit_dark: float = 1.6
 ## The dark towers' slab lines (a faint lighter floor line every few floors) and their wall value.
 @export var slab_every: int = 3
@@ -91,12 +91,18 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var node_wash_range_m: float = 34.0
 @export var node_wash_h_m: float = 6.5
 @export var node_rim_energy: float = 0.55
+## int22: a soft light column over each node roof in its ink (`beam_h_m` tall, `beam_w_k` of the roof wide, at
+## `beam_k`, fading up by the power `beam_fall`).
+@export var beam_h_m: float = 60.0
+@export var beam_w_k: float = 0.8
+@export var beam_k: float = 0.35
+@export var beam_fall: float = 2.2
 @export var node_rim_range_m: float = 60.0
 
 ## int14: the dark towers within `lit_near_m` of the plan keep `lit_near` more warm windows (fading out from half
 ## that distance).
-@export var lit_near: float = 0.09
-@export var lit_near_m: float = 120.0
+@export var lit_near: float = 0.17
+@export var lit_near_m: float = 160.0
 ## int14: filler heights vary by +- `height_jit` (by the cell); a `spire_share` of the blocks past `bowl_near_m`
 ## rise `spire_k` taller.
 @export var height_jit: float = 0.35
@@ -110,11 +116,11 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## int14: a `sign_share` of the fillers within `sign_near_m` of the plan carry a blade sign (`sign_out_m` out of
 ## the wall, `sign_thick_m` thick, a height in `sign_h_m`) in one of `sign_inks`, at `sign_emit`, banded every
 ## `sign_band_m`.
-@export var sign_share: float = 0.35
+@export var sign_share: float = 0.6
 @export var sign_near_m: float = 150.0
 @export var sign_out_m: float = 2.4
 @export var sign_thick_m: float = 0.5
-@export var sign_h_m: Vector2 = Vector2(6.0, 12.0)
+@export var sign_h_m: Vector2 = Vector2(4.0, 9.0)
 @export var sign_inks: Array[Color] = [Palette.NOIR_NODE_CYAN, Palette.NOIR_WIN_WARM_HI, Palette.NOIR_STRAND_MID]
 @export var sign_emit: float = 1.3
 @export var sign_band_m: float = 1.4
@@ -180,7 +186,8 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var leg_core_white: float = 0.4
 ## The braid strands and halos are drawn in the leg's ink saturated by this (the pastel ink itself on the core).
 @export var leg_sat: float = 2.2
-@export var leg_k: Dictionary = {"walked": 0.25, "next": 1.45, "later": 0.6, "end": 0.6}
+## int22: TARGET (next) at the same strength as THEN and END; the pulse marks the active leg.
+@export var leg_k: Dictionary = {"walked": 0.25, "next": 0.62, "later": 0.7, "end": 0.7}
 ## int14: the TARGET leg also draws through the towers (no depth test) at this share, so the gold reads behind
 ## the node it runs past.
 @export var leg_xray_k: float = 0.4
@@ -247,6 +254,10 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var refl_wide_k: float = 0.18
 ## int19: mirror puddles round the node bases (`node_puddle_m` past the footprint).
 @export var node_puddle_m: float = 14.0
+## int22: the ground's reflections are `quiet_k` as strong within `quiet_m` of the plan's focus (from 60% of it),
+## so the plan sits on a quieter ground.
+@export var quiet_k: float = 0.75
+@export var quiet_m: float = 130.0
 ## The faked streak reflection (a vertical blur of the light above the ground, shifted down onto it, px at 1080p), with
 ## the low mist (below). int16: off, it lifted a gray haze over the whole frame; the long streaks come from the mirror
 ## smear (`refl_streak_px`) and the mist from the height fog.
@@ -289,20 +300,20 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var cell_street_only: bool = true
 ## The placement cells on the stage (thin holo cells): line px and ink, alpha empty / hovered / filled (selected or
 ## taken), the hover lift and glow.
-@export var cell_line_px: float = 1.6
+@export var cell_line_px: float = 2.2
 @export var cell_inset_k: float = 0.8
 @export var cell_ink: Color = Palette.NOIR_NODE_CYAN
-@export var cell_line_alpha: float = 0.42
+@export var cell_line_alpha: float = 0.72
 @export var cell_fill_alpha: float = 0.05
 ## int19: the cell's ground contact, a dark film under it (Palette.NOIR_SKY at this alpha).
-@export var cell_contact_alpha: float = 0.4
+@export var cell_contact_alpha: float = 0.6
 @export var cell_hover_alpha: float = 0.3
 @export var cell_hover_line_px: float = 3.2
 @export var cell_hover_ink: Color = Palette.WHITE_HOT
 @export var cell_taken_ink: Color = Palette.NOIR_LEG_TARGET
 @export var cell_taken_alpha: float = 0.42
 @export var cell_glow_px: float = 6.0
-@export var cell_glow_alpha: float = 0.07
+@export var cell_glow_alpha: float = 0.05
 @export var cell_pip_px: float = 2.2
 @export var cell_dim_alpha: float = 0.25
 ## A placed piece's glyph in its cell (share of the cell's half size).
@@ -313,6 +324,8 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## the crew badges' radius and caption px.
 @export var tag_px: int = 18
 @export var tag_offset: Vector2 = Vector2(34.0, -46.0)
+## int22: a tag above this (px from the picture top, the stop banner band) drops below its anchor.
+@export var tag_top_min_px: float = 110.0
 @export var tag_pad: float = 7.0
 @export var tag_edge_px: float = 1.5
 @export var tag_fill_alpha: float = 0.82
