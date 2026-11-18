@@ -33,7 +33,7 @@ how_to_beat = [{
 "weak": "Slow; QUARANTINE clears the virus."
 }]
 wst = PackedStringArray()
-rule = "QUARANTINE (standing): while a corp FIREWALL stands that is not scrambled or disarmed, the virus on EVERY corp segment is cleared at END TURN (after its tick). PAYLOAD and NECROSIS cash virus in at once; kill the FIREWALLs (extra integrity, marked), SCRAMBLE or DISARM them."
+rule = "QUARANTINE (standing): while a corp FIREWALL stands that is not scrambled or disarmed, the virus on EVERY corp segment is cleared at END TURN (after its tick). RUPTURE and NECROSIS cash virus in at once; kill the FIREWALLs (extra integrity, marked), SCRAMBLE or DISARM them."
 cnt = {
 "k": "quar",
 "type": "FIREWALL",

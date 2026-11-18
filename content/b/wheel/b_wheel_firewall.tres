@@ -34,7 +34,7 @@ how_to_beat = [{
 "weak": "Needs TURRETs and NODEs; a FIREWALL wheel shields everything."
 }]
 wst = PackedStringArray()
-rule = "[SHIELD|Shield]: a segment next to a FIREWALL of its own side takes 1 less from every single-target hit. Viruses, PAYLOAD and area damage (OVERLOAD, DETONATE, SALVO, TIME BOMB) ignore shields; take a FIREWALL and it shields your side. RETAKE: a corp FIREWALL that runs its protocol also takes back the weakest neighbor of yours with 2 or less integrity (off in your first fight of a campaign)."
+rule = "[SHIELD|Shield]: a segment next to a FIREWALL of its own side takes 1 less from every single-target hit. Viruses, RUPTURE and area damage (OVERLOAD, DETONATE, SALVO, TIME BOMB) ignore shields; take a FIREWALL and it shields your side. RETAKE: a corp FIREWALL that runs its protocol also takes back the weakest neighbor of yours with 2 or less integrity (off in your first fight of a campaign)."
 cnt = {}
 retake = "FIREWALL"
 reboot_type = ""

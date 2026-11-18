@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_b")
-display_name = "PAYLOAD"
+display_name = "RUPTURE"
 cost = 1
 cost_up1 = 1
 cost_up2 = -1
