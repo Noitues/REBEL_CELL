@@ -1320,6 +1320,7 @@ CENTRAL SERVER // EXPLOITS %d/%d,CENTRAL SERVER // EXPLOITS %d/%d
 CHAIN %s,CHAIN %s
 CHALLENGES,CHALLENGES
 CHOSEN,CHOSEN
+CITY,CITY
 CITY FALLS AT RAID END,CITY FALLS AT RAID END
 CITY GRID,CITY GRID
 CITY LOST,CITY LOST
@@ -2017,7 +2018,7 @@ FIGHT LOST,FIGHT LOST
 FIGHT WON,FIGHT WON
 FILED,FILED
 FINAL RACK: %s danger,FINAL RACK: %s danger
-FINAL TARGET  L%d %s,FINAL TARGET  L%d %s
+FINAL TARGET  %s,FINAL TARGET  %s
 FIRMWARE,FIRMWARE
 FIRMWARE DROP,FIRMWARE DROP
 FLAGGED,FLAGGED
@@ -3926,7 +3927,7 @@ Slot %d: %s%s,Slot %d: %s%s
 Socket %s into slot %d?,Socket %s into slot %d?
 Sold: the offer comes back after the next raid.,Sold: the offer comes back after the next raid.
 Something opens at ICE %d everywhere (%d/%d).,Something opens at ICE %d everywhere (%d/%d).
-"Spend credits on cards, implants and upgrades.","Spend credits on cards, implants and upgrades."
+"Spend credits on payloads, implants and upgrades.","Spend credits on payloads, implants and upgrades."
 Spread: the Tide moves on,Spread: the Tide moves on
 Standing guard is free; playing it at the RESPONSE adds %d Heat.,Standing guard is free; playing it at the RESPONSE adds %d Heat.
 Start a netrun at the first open Site,Start a netrun at the first open Site
@@ -4959,7 +4960,7 @@ What you do not take is lost.,What you do not take is lost.
 "White bolt: DOWN, your node hit 0 integrity. No bonus and no power to its links until you repair it.","White bolt: DOWN, your node hit 0 integrity. No bonus and no power to its links until you repair it."
 White ring: not reachable yet. Clear a linked Site first.,White ring: not reachable yet. Clear a linked Site first.
 Win: BANK %d credits and %d raid assets.,Win: BANK %d credits and %d raid assets.
-Win: pick 1 of %d cards.,Win: pick 1 of %d cards.
+Win: pick 1 of %d payloads.,Win: pick 1 of %d payloads.
 Window mode,Window mode
 Windowed,Windowed
 Withdraw %s,Withdraw %s
@@ -5055,7 +5056,6 @@ changes no outcome: another guard already covers it,changes no outcome: another 
 changes no outcome: the beams it stops are not the ones that decide this raid,changes no outcome: the beams it stops are not the ones that decide this raid
 chip,chip
 choose 1 of %d,choose 1 of %d
-"choosing L%d of %d, %s, %s at L%d","choosing L%d of %d, %s, %s at L%d"
 claimed,claimed
 clean defense %+d,clean defense %+d
 cleared,cleared
@@ -5323,6 +5323,7 @@ take 1 of %d,take 1 of %d
 take 1 unique card,take 1 unique card
 taken,taken
 target,target
+target %s,target %s
 the %s Exploit,the %s Exploit
 the Adjuster runs it,the Adjuster runs it
 the Bloom front goes back %s layers,the Bloom front goes back %s layers
