@@ -2246,3 +2246,20 @@ Alt B7 is great; the in-game build of it is a step backward. Fixes:
 7. The same on the weapon panel.
 8. City Services panels are colored as in B7, not gray.
 9. The two center panels get colored title banners as in B7.
+
+### A-198 · 2026-11-18 · User: HQ B8 circuitry panels and B9 rulings · LOG
+Panels take on the MAINFRAME-sign circuitry: traces from the wheel's bus run into each panel's board (alt B8b line,
+masked off all text, no plates or sub-panels). For B9:
+1. The screen's purpose is to see all of the rebel cell's assets. REPAIR is one aspect, not the headline: its panel is
+   the weakest part of the screen and too big. Redesign it smaller, at the size of the other panels.
+2. Shift the corrupted sectors radially so they sit on the same side of the wheel as the REPAIR panel.
+3. Remove the CORRUPTED tape strips from the wheel. The pink glitch effect already shows corruption.
+4. Do not disable panels. Panels, contents and wires stay active, because they are still useful information. Only an
+   unaffordable purchase button is disabled.
+5. Every panel uses the same shape: the right-side panels match the square left-side ones.
+6. Under study (alt B9b): no panel border lines. The circuitry alone defines each panel's edges, and the panel gets a
+   hologram effect, with text kept crisp.
+
+### A-199 · 2026-11-18 · User: raid noir direction and colors · LOG
+The noir raid is built as concept art first, not by recoloring the live city. Blue is the color of ordinary city
+street paths. The raid legs are pink, gold and purple, braided in with some of the blue paths.
