@@ -36,6 +36,17 @@ static func play(id: StringName, host: Control) -> float:
 			g.setup(&"meridian", "Meridian", "THE MASTER MANIFEST", 4, all_kinds, all_kinds.size())
 			host.add_child(g)
 			return Motion.seconds(CentralServerGate.STAGGER) * all_kinds.size() + Motion.seconds(CentralServerGate.SLAP) 				+ Motion.seconds(CentralServerGate.RING) + Motion.seconds(CentralServerGate.READY)
+		&"page_flip":
+			# SC7a: the fight's hand page (HandPage) flips; its still is a plain paper image here.
+			var page := HandPage.new()
+			page.position = DEMO_ANCHOR - HandPage.BOARD_SIZE * 0.5
+			page.heading = "PAYLOADS"
+			host.add_child(page)
+			var still := Image.create(int(HandPage.BOARD_SIZE.x), int(HandPage.BOARD_SIZE.y), false, Image.FORMAT_RGBA8)
+			still.fill(NotebookLook.shared().paper)
+			var flip := PageFlip.new()
+			flip.start(host, Rect2(page.position, HandPage.BOARD_SIZE), still)
+			return Motion.seconds(PageFlip.ID)
 		&"crt_type_on", &"crt_caret_blink", &"crt_hex_scroll":
 			var p := CrtTerminalPanel.new()
 			p.position = DEMO_ANCHOR - CRT_OFFSET

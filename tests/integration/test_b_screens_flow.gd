@@ -165,7 +165,8 @@ func test_fight_screen_forecast_hold_and_cannot_stick() -> void:
 		v.call("press_card", hi)
 		assert_eq(int(v.get("held")), hi, "the program is held")
 		v.call("set_hover", bad)
-		assert_ne((v.find_child("AimLine", true, false) as Label).text, "", "the aim line words the refusal")
+		# SC7a: the held aim words (the refusal here) are the drop readout beside the carried sticker
+		assert_ne((v.find_child("Readout", true, false) as Label).text, "", "the drop readout words the refusal")
 		v.call("click_wedge", bad)
 		assert_eq(game.gs.inputs.size(), n0, "an illegal wedge plays nothing")
 		assert_eq(game.refusal_text(), BWords.why(fs.target_why(c, bad)))
