@@ -54,7 +54,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var win_w_m: float = 2.4
 @export var win_h_m: float = 3.3
 @export var lit_dark: float = 0.025
-@export var lit_node: float = 0.75
+@export var lit_node: float = 0.62
 @export var win_emit: float = 1.8
 @export var win_emit_dark: float = 1.6
 ## The dark towers' slab lines (a faint lighter floor line every few floors) and their wall value.
@@ -70,8 +70,15 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var node_tower_k: float = 0.82
 @export var node_lobby_m: float = 2.4
 @export var node_lobby_emit: float = 1.5
-@export var node_crown_m: float = 3.0
-@export var node_crown_emit: float = 1.8
+@export var node_crown_m: float = 6.0
+@export var node_crown_emit: float = 2.6
+## int19: the node's lobby band leans this far to its ink (0 = warm window light); its walls carry a warm wash in
+## their ink (`node_wall_wash_ink` of the way from the warm window light) at `node_wall_wash`, strongest at the
+## foot and falling off over `node_wall_wash_h_m`.
+@export var node_lobby_ink: float = 0.85
+@export var node_wall_wash: float = 0.1
+@export var node_wall_wash_ink: float = 0.5
+@export var node_wall_wash_h_m: float = 20.0
 ## The crown and strips are drawn in the node's ink saturated by this (the pastel role inks read as white otherwise).
 @export var node_ink_sat: float = 2.2
 @export var node_strip_emit: float = 1.2
@@ -83,7 +90,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var node_wash_energy: float = 0.25
 @export var node_wash_range_m: float = 34.0
 @export var node_wash_h_m: float = 6.5
-@export var node_rim_energy: float = 1.0
+@export var node_rim_energy: float = 0.55
 @export var node_rim_range_m: float = 60.0
 
 ## int14: the dark towers within `lit_near_m` of the plan keep `lit_near` more warm windows (fading out from half
@@ -125,14 +132,18 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var core_w_m: float = 0.09
 @export var mid_w_m: float = 1.1
 @export var halo_w_m: float = 3.6
-@export var core_emit: float = 0.55
-@export var mid_emit: float = 0.41
-@export var halo_emit: float = 0.15
+@export var core_emit: float = 0.38
+@export var mid_emit: float = 0.29
+@export var halo_emit: float = 0.105
 ## int14: the strands lean to Palette.NOIR_STRAND_FAR by this share as they fade (fully by half the fade).
-@export var far_mix: float = 0.75
+@export var far_mix: float = 0.9
+## int19: away from the route the strands fade further: to `route_far_floor` at `route_far_m` from the nearest leg
+## (starting at 30% of it).
+@export var route_far_m: float = 150.0
+@export var route_far_floor: float = 0.3
 ## The fade from the plan's focus (metres: full inside, `fade_floor` of it past the far edge) and the dimming next to
 ## the route (within metres, to its share).
-@export var fade_near_m: float = 80.0
+@export var fade_near_m: float = 60.0
 @export var fade_far_m: float = 285.0
 @export var fade_floor: float = 0.05
 @export var route_dim_m: float = 13.0
@@ -176,11 +187,19 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## int14: the leg kinds drawn with chevrons along their walk (every `chev_every_m`, `chev_w_m` wide, swept back by
 ## `chev_slope`, at `chev_emit`) and a core `chev_core_k` brighter, so END reads apart from the blue streets.
 @export var chev_kinds: PackedStringArray = PackedStringArray(["end"])
-@export var chev_every_m: float = 12.0
-@export var chev_w_m: float = 1.1
-@export var chev_slope: float = 0.9
-@export var chev_emit: float = 1.4
-@export var chev_core_k: float = 1.25
+@export var chev_every_m: float = 22.0
+@export var chev_w_m: float = 2.2
+@export var chev_slope: float = 0.7
+@export var chev_emit: float = 2.0
+@export var chev_core_k: float = 1.7
+## int19: the chevron legs' core is whitened only this far (saturated, not lavender).
+@export var chev_core_white: float = 0.15
+## int19: a pulse runs along the active leg (the one into the stop fought): every `pulse_every_m`, `pulse_len_m`
+## long, at `pulse_mps`, at `pulse_emit`.
+@export var pulse_every_m: float = 90.0
+@export var pulse_len_m: float = 6.0
+@export var pulse_mps: float = 30.0
+@export var pulse_emit: float = 1.6
 ## Corners of a leg are rounded with this radius (metres) in `leg_corner_steps` steps.
 @export var leg_corner_m: float = 9.0
 @export var leg_corner_steps: int = 6
@@ -221,6 +240,13 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var refl_streak_px: float = 130.0
 @export var refl_taps: int = 20
 @export var refl_wobble_px: float = 3.0
+## int19: a broad soft reflection on top of the streaks (the street glow and windows, a disk blur `refl_wide_px`
+## wide in `refl_wide_taps` taps, at `refl_wide_k` of the wet / puddle strength).
+@export var refl_wide_px: float = 46.0
+@export var refl_wide_taps: int = 16
+@export var refl_wide_k: float = 0.18
+## int19: mirror puddles round the node bases (`node_puddle_m` past the footprint).
+@export var node_puddle_m: float = 14.0
 ## The faked streak reflection (a vertical blur of the light above the ground, shifted down onto it, px at 1080p), with
 ## the low mist (below). int16: off, it lifted a gray haze over the whole frame; the long streaks come from the mirror
 ## smear (`refl_streak_px`) and the mist from the height fog.
@@ -263,18 +289,20 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var cell_street_only: bool = true
 ## The placement cells on the stage (thin holo cells): line px and ink, alpha empty / hovered / filled (selected or
 ## taken), the hover lift and glow.
-@export var cell_line_px: float = 2.2
-@export var cell_inset_k: float = 0.86
+@export var cell_line_px: float = 1.6
+@export var cell_inset_k: float = 0.8
 @export var cell_ink: Color = Palette.NOIR_NODE_CYAN
-@export var cell_line_alpha: float = 0.6
-@export var cell_fill_alpha: float = 0.06
+@export var cell_line_alpha: float = 0.42
+@export var cell_fill_alpha: float = 0.05
+## int19: the cell's ground contact, a dark film under it (Palette.NOIR_SKY at this alpha).
+@export var cell_contact_alpha: float = 0.4
 @export var cell_hover_alpha: float = 0.3
 @export var cell_hover_line_px: float = 3.2
 @export var cell_hover_ink: Color = Palette.WHITE_HOT
 @export var cell_taken_ink: Color = Palette.NOIR_LEG_TARGET
 @export var cell_taken_alpha: float = 0.42
 @export var cell_glow_px: float = 6.0
-@export var cell_glow_alpha: float = 0.18
+@export var cell_glow_alpha: float = 0.07
 @export var cell_pip_px: float = 2.2
 @export var cell_dim_alpha: float = 0.25
 ## A placed piece's glyph in its cell (share of the cell's half size).

@@ -35,7 +35,8 @@ static func make(m: BCityMap, cfg: CityConfig, lk: RaidNoirStageLook, focus: Vec
 		w = fillet(w, lk.bu(lk.leg_corner_m), lk.leg_corner_steps)
 		if w.size() < 2:
 			continue
-		out_legs.append({"pts": w, "ink": lg["ink"], "k": float(lg["k"]), "kind": String(lg.get("kind", ""))})
+		out_legs.append({"pts": w, "ink": lg["ink"], "k": float(lg["k"]), "kind": String(lg.get("kind", "")),
+			"active": bool(lg.get("active", false))})
 		for i in range(1, w.size()):
 			segs.append(Vector4(w[i - 1].x, w[i - 1].y, w[i].x, w[i].y))
 	var towers: Array[Dictionary] = _towers(m, cfg, lk, win, nodes, focus)

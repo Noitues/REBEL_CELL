@@ -19,6 +19,12 @@ uniform float refl_wet = 0.35;
 uniform float refl_streak_px = 34.0;
 uniform int refl_taps = 9;
 uniform float refl_wobble_px = 3.0;
+uniform float refl_wide_px = 46.0;
+uniform int refl_wide_taps = 16;
+uniform float refl_wide_k = 0.5;
+// mirror puddles round the node bases: world XZ centre and radius (BU)
+uniform int spot_n = 0;
+uniform vec3 spots[8];
 
 varying vec3 wpos;
 
@@ -41,6 +47,10 @@ void fragment() {
 	vec2 p = wpos.xz * puddle_scale;
 	float n = vnoise(p) * 0.6 + vnoise(p * 2.3 + 7.1) * 0.3 + vnoise(p * 6.1 + 3.3) * 0.1;
 	float puddle = smoothstep(1.0 - puddle_share - 0.04, 1.0 - puddle_share + 0.04, n);
+	for (int s = 0; s < spot_n; s++) {
+		float sd = length(wpos.xz - spots[s].xy) / max(spots[s].z, 0.001);
+		puddle = max(puddle, smoothstep(1.0, 0.55, sd + (n - 0.5) * 0.5));
+	}
 	float grit = vnoise(wpos.xz * 3.0) * 0.5 + 0.5;
 	ALBEDO = asphalt * mix(1.0, 0.55, puddle) * mix(0.85, 1.1, grit);
 	ROUGHNESS = mix(wet_rough * mix(0.7, 1.4, grit), puddle_rough, puddle);
@@ -60,6 +70,13 @@ void fragment() {
 			acc += texture(mirror_tex, uv - vec2(0.0, t * refl_streak_px * px * mix(1.0, 0.4, puddle))).rgb * w;
 			ws += w;
 		}
-		EMISSION = acc / max(ws, 0.001) * mix(refl_wet, refl_puddle, puddle);
+		vec3 wide = vec3(0.0);
+		for (int j = 0; j < refl_wide_taps; j++) {
+			float a = float(j) * 2.39996;
+			float rr = sqrt((float(j) + 0.5) / float(max(refl_wide_taps, 1)));
+			wide += texture(mirror_tex, uv + vec2(cos(a), sin(a) * 1.6) * rr * refl_wide_px * px).rgb;
+		}
+		wide /= float(max(refl_wide_taps, 1));
+		EMISSION = (acc / max(ws, 0.001) + wide * refl_wide_k) * mix(refl_wet, refl_puddle, puddle);
 	}
 }

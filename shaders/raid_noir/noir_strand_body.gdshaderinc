@@ -47,6 +47,14 @@ uniform float core_k = 1.0;
 // streets: the far strands lean to this cool gray (share of the fade)
 uniform vec3 far_col : source_color = vec3(0.5, 0.55, 0.65);
 uniform float far_mix = 0.0;
+uniform float route_far = 1e6;
+uniform float route_far_floor = 1.0;
+// a pulse along the active leg: every `pulse_every` BU, `pulse_len` long, at `pulse_speed` BU/s
+uniform bool pulse_on = false;
+uniform float pulse_every = 54.0;
+uniform float pulse_len = 3.6;
+uniform float pulse_speed = 18.0;
+uniform float pulse_emit = 1.0;
 uniform int seg_n = 0;
 uniform vec4 segs[64];
 
@@ -95,6 +103,11 @@ void fragment() {
 		}
 		vec3 hot = mix(ink, vec3(1.0), leg_core_white);
 		e += hot * leg_core_emit * core_k * line_aa(abs(across), leg_core_w * 0.5, fw);
+		if (pulse_on) {
+			float pp = (along - rc_time(TIME) * pulse_speed) / pulse_every;
+			float pd = (fract(pp) - 0.5) * pulse_every / max(pulse_len, 0.001);
+			e += hot * pulse_emit * exp(-pd * pd * 4.0) * soft(abs(across), leg_amp + leg_w);
+		}
 		if (chev_on) {
 			float fa = max(fwidth(along), 0.00001);
 			float q = (along - t - abs(across) * chev_slope) / chev_every;
@@ -128,6 +141,9 @@ void fragment() {
 			rd = min(rd, seg_dist(wpos.xz, segs[i]));
 		}
 		f *= mix(route_dim_k, 1.0, smoothstep(route_dim * 0.6, route_dim, rd));
+		if (seg_n > 0) {
+			f *= mix(1.0, route_far_floor, smoothstep(route_far * 0.3, route_far, rd));
+		}
 		e *= f;
 	}
 	ALBEDO = e;

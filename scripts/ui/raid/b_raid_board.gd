@@ -252,7 +252,7 @@ func _draw_noir_cells() -> void:
 			continue
 		var a: float = 1.0 if held == "" or lit.has(ci) else nl.cell_dim_alpha
 		var state: String = cell_state(ci)
-		if not noir_street.has(ci) and not lit.has(ci) and state != CELL_TAKEN and state != CELL_HOVER and ci != held_at:
+		if not noir_street.has(ci) and not lit.has(ci) and state != CELL_TAKEN and ci != held_at:
 			continue
 		var poly := PackedVector2Array()
 		for q in polys[ci]:
@@ -269,6 +269,7 @@ func _draw_noir_cells() -> void:
 			ink = nl.cell_hover_ink
 			fill = nl.cell_hover_alpha
 			line = nl.cell_hover_line_px
+		draw_colored_polygon(poly, Color(Palette.NOIR_SKY, nl.cell_contact_alpha * a))
 		draw_colored_polygon(poly, Color(ink, fill * a))
 		draw_polyline(ring, Color(ink, nl.cell_glow_alpha * a), line + nl.cell_glow_px, true)
 		draw_polyline(ring, Color(ink, nl.cell_line_alpha * a), line, true)

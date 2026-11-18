@@ -932,10 +932,16 @@ func _noir_tag_list(cam: CityIsoCamera, rt: Dictionary) -> Array[Dictionary]:
 		var word: String = {RaidStopMarks.TARGET: tr("TARGET"), RaidStopMarks.THEN: tr("THEN"), RaidStopMarks.END: tr("END"), "fell": tr("FELL")}.get(role, "")
 		var crew := PackedStringArray()
 		var text: String = "%s · %s" % [tr("HQ"), word] if id == RaidRoute.HQ else "%s · %s · %s %d/%d" % [id, word, tr("STASH"), gs.occupants(id).size(), cap]
+		if word == "" and id != RaidRoute.HQ:
+			text = "%s · %s %d/%d" % [id, tr("STASH"), gs.occupants(id).size(), cap]
 		if id != RaidRoute.HQ:
 			for o in gs.occupants(id):
 				crew.append(o.cs)
-		out.append({"at": cam.project(nt["top"]), "text": text, "ink": nt["ink"], "crew": crew})
+		var tp: Vector2 = cam.project(nt["top"])
+		# int19: only the nodes on screen carry a tag
+		if not Rect2(Vector2.ZERO, _noir_tex.size).has_point(tp):
+			continue
+		out.append({"at": tp, "text": text, "ink": nt["ink"], "crew": crew})
 	return out
 
 

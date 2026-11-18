@@ -27,6 +27,10 @@ uniform float crown_emit = 4.0;
 uniform float strip_emit = 2.4;
 uniform float strip_w = 0.18;
 uniform float ink_sat = 2.2;
+uniform float lobby_ink = 0.85;
+uniform float wall_wash = 0.1;
+uniform float wall_wash_ink = 0.5;
+uniform float wall_wash_h = 12.0;
 // the street light bouncing up the walls (its ink, strength at the foot, fall-off height in BU) and the roofs' faint
 // sky value, so the dark massing reads against the asphalt
 uniform vec3 bounce_col : source_color = vec3(0.28, 0.48, 1.0);
@@ -92,14 +96,17 @@ void fragment() {
 			base = mix(base, base * (1.0 + slab_k * 4.0), slab);
 		} else {
 			vec3 ink = max(mix(vec3(dot(COLOR.rgb, vec3(0.299, 0.587, 0.114))), COLOR.rgb, ink_sat), vec3(0.0));
-			em += mix(win_hi, ink, 0.35) * lobby_emit * step(UV.y, lobby_h) * step(lobby_h * 0.35, UV.y);
+			em += mix(win_hi, ink, lobby_ink) * lobby_emit * step(UV.y, lobby_h) * step(lobby_h * 0.35, UV.y);
+			em += mix(win_lo, ink, wall_wash_ink) * wall_wash * (0.35 + 0.65 * exp(-UV.y / max(wall_wash_h, 0.01))) * (1.0 - in_win * lit);
 			em += ink * crown_emit * step(bh - crown_h, UV.y);
 			float edge = min(UV.x, face_w - UV.x);
 			em += mix(ink, vec3(1.0), 0.3) * strip_emit * step(edge, strip_w);
 		}
 	} else if (node) {
 		// the node's roof: its crown's ink round the edge
-		em += COLOR.rgb * crown_emit * 0.25;
+		vec3 rink = max(mix(vec3(dot(COLOR.rgb, vec3(0.299, 0.587, 0.114))), COLOR.rgb, ink_sat), vec3(0.0));
+		em += rink * crown_emit * 0.3;
+		base = wall_dark;
 	}
 	if (!roof) {
 		em += bounce_col * bounce_k * exp(-UV.y / max(bounce_h, 0.01));

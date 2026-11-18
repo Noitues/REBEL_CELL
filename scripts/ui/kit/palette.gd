@@ -302,14 +302,14 @@ const NOIR_LEG_THEN := Color("#FF93D3")
 const NOIR_LEG_END := Color("#C78FFF")
 const NOIR_NODE_CYAN := Color("#5CE1FF")
 const NOIR_WALL := Color(0.034, 0.038, 0.05)
-const NOIR_NODE_WALL := Color(0.2, 0.18, 0.16)
+const NOIR_NODE_WALL := Color(0.09, 0.075, 0.062)
 const NOIR_ASPHALT := Color(0.028, 0.030, 0.036)
 const NOIR_SKY := Color(0.008, 0.012, 0.022)
 const NOIR_WIN_WARM_LO := Color(1.0, 0.74, 0.45)
 const NOIR_WIN_WARM_HI := Color(1.0, 0.86, 0.66)
 const NOIR_RIM_COOL := Color(0.55, 0.7, 1.0)
 ## A-196 int14: the far streets fade toward this cool blue-gray (the legs and nodes own the colour).
-const NOIR_STRAND_FAR := Color("#7F8DA6")
+const NOIR_STRAND_FAR := Color("#3A5F9A")
 ## A-196 int14: the low mist over the wet streets.
 const NOIR_MIST := Color(0.07, 0.09, 0.14)
 

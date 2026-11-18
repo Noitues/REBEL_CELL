@@ -24,6 +24,8 @@ const GROUND_LAYER := 2
 ## The render layer of the light on the ground (strands, legs, sigils): left out of the mirror too (it lies on the
 ## mirror plane, so its reflection would only double it).
 const LIGHT_LAYER := 3
+## int19: the street strands' layer, which the mirror keeps (its wide blur is the street glow on the wet asphalt).
+const STREET_LAYER := 4
 
 var look: RaidNoirStageLook = RaidNoirStageLook.shared()
 var camera: Camera3D = null
@@ -204,6 +206,18 @@ func _ground(spec: Dictionary) -> MeshInstance3D:
 	m.set_shader_parameter(&"refl_streak_px", lk.refl_streak_px)
 	m.set_shader_parameter(&"refl_taps", lk.refl_taps)
 	m.set_shader_parameter(&"refl_wobble_px", lk.refl_wobble_px)
+	m.set_shader_parameter(&"refl_wide_px", lk.refl_wide_px)
+	m.set_shader_parameter(&"refl_wide_taps", lk.refl_wide_taps)
+	m.set_shader_parameter(&"refl_wide_k", lk.refl_wide_k)
+	var spots := PackedVector3Array()
+	for tw: Dictionary in spec["towers"]:
+		if bool(tw["node"]) and spots.size() < 8:
+			var nr: Rect2 = tw["rect"]
+			spots.append(Vector3(nr.get_center().x, nr.get_center().y, nr.size.length() * 0.5 + lk.bu(lk.node_puddle_m)))
+	var sn: int = spots.size()
+	spots.resize(8)
+	m.set_shader_parameter(&"spot_n", sn)
+	m.set_shader_parameter(&"spots", spots)
 	if mirror != null:
 		m.set_shader_parameter(&"mirror_tex", mirror.get_texture())
 	mi.material_override = m
@@ -256,6 +270,10 @@ func _towers(towers: Array, props: Array, focus: Vector2) -> MeshInstance3D:
 	m.set_shader_parameter(&"crown_emit", lk.node_crown_emit)
 	m.set_shader_parameter(&"strip_emit", lk.node_strip_emit)
 	m.set_shader_parameter(&"ink_sat", lk.node_ink_sat)
+	m.set_shader_parameter(&"lobby_ink", lk.node_lobby_ink)
+	m.set_shader_parameter(&"wall_wash", lk.node_wall_wash)
+	m.set_shader_parameter(&"wall_wash_ink", lk.node_wall_wash_ink)
+	m.set_shader_parameter(&"wall_wash_h", lk.bu(lk.node_wall_wash_h_m))
 	m.set_shader_parameter(&"bounce_col", Palette.NOIR_STRAND_HALO)
 	m.set_shader_parameter(&"bounce_k", lk.bounce_k)
 	m.set_shader_parameter(&"bounce_h", lk.bu(lk.bounce_h_m))
@@ -346,7 +364,7 @@ func _streets(spec: Dictionary) -> MeshInstance3D:
 	mi.name = "StreetStrands"
 	mi.mesh = st.commit()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.layers = 1 << (LIGHT_LAYER - 1)
+	mi.layers = 1 << (STREET_LAYER - 1)
 	var m := ShaderMaterial.new()
 	m.shader = STRAND_SHADER
 	var sk: float = lk.street_k
@@ -373,6 +391,8 @@ func _streets(spec: Dictionary) -> MeshInstance3D:
 	m.set_shader_parameter(&"fade_floor", lk.fade_floor)
 	m.set_shader_parameter(&"far_col", Palette.NOIR_STRAND_FAR)
 	m.set_shader_parameter(&"far_mix", lk.far_mix)
+	m.set_shader_parameter(&"route_far", lk.bu(lk.route_far_m))
+	m.set_shader_parameter(&"route_far_floor", lk.route_far_floor)
 	m.set_shader_parameter(&"route_dim", lk.bu(lk.route_dim_m))
 	m.set_shader_parameter(&"route_dim_k", lk.route_dim_k)
 	m.set_shader_parameter(&"min_px", lk.min_px)
@@ -420,6 +440,11 @@ func _leg(lg: Dictionary, xray: bool = false) -> MeshInstance3D:
 	m.set_shader_parameter(&"chev_slope", lk.chev_slope)
 	m.set_shader_parameter(&"chev_emit", lk.chev_emit)
 	m.set_shader_parameter(&"core_k", lk.chev_core_k if chev else 1.0)
+	m.set_shader_parameter(&"pulse_on", bool(lg.get("active", false)) and not xray)
+	m.set_shader_parameter(&"pulse_every", lk.bu(lk.pulse_every_m))
+	m.set_shader_parameter(&"pulse_len", lk.bu(lk.pulse_len_m))
+	m.set_shader_parameter(&"pulse_speed", lk.bu(lk.pulse_mps))
+	m.set_shader_parameter(&"pulse_emit", lk.pulse_emit)
 	m.set_shader_parameter(&"leg_w", lk.bu(lk.leg_w_m))
 	m.set_shader_parameter(&"leg_amp", amp)
 	m.set_shader_parameter(&"leg_len", lk.bu(lk.leg_len_m))
@@ -428,7 +453,7 @@ func _leg(lg: Dictionary, xray: bool = false) -> MeshInstance3D:
 	m.set_shader_parameter(&"leg_core_emit", lk.leg_core_emit)
 	m.set_shader_parameter(&"leg_halo_w", Vector2(lk.bu(lk.leg_halo_w_m.x), lk.bu(lk.leg_halo_w_m.y)))
 	m.set_shader_parameter(&"leg_halo_emit", lk.leg_halo_emit)
-	m.set_shader_parameter(&"leg_core_white", lk.leg_core_white)
+	m.set_shader_parameter(&"leg_core_white", lk.chev_core_white if chev else lk.leg_core_white)
 	m.set_shader_parameter(&"leg_sat", lk.leg_sat)
 	m.set_shader_parameter(&"flow_speed", lk.bu(lk.leg_flow_mps))
 	m.set_shader_parameter(&"min_px", lk.min_px)
@@ -482,7 +507,7 @@ func _node_lights(tw: Dictionary) -> void:
 		_root.add_child(o)
 	var ink: Color = tw["ink"]
 	var rim := OmniLight3D.new()
-	rim.light_color = ink.lerp(Palette.NOIR_RIM_COOL, 0.5)
+	rim.light_color = ink
 	rim.light_energy = lk.node_rim_energy
 	rim.omni_range = lk.bu(lk.node_rim_range_m)
 	rim.position = Vector3(c.x, float(tw["h"]) + lk.bu(lk.node_wash_h_m), c.y)

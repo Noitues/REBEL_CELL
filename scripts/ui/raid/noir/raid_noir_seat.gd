@@ -69,6 +69,8 @@ static func route(v: BRaidView) -> Dictionary:
 		legs.append({"lots": lots, "ink": role_ink(role) if role != "" else Palette.NOIR_STRAND_MID, "k": _k(lk, ti, cur), "kind": kind, "to": ti})
 	if ends.size() > 1 and ends[1].size() > 1:
 		legs.append({"lots": ends[1], "ink": role_ink(RaidStopMarks.END), "k": float(lk.leg_k.get("end", 0.6)), "kind": "end", "to": -1})
+	for lg1: Dictionary in legs:
+		lg1["active"] = int(lg1["to"]) == cur
 	out["legs"] = legs
 	# the leg into the stop fought, for the camera's yaw
 	var into: PackedVector2Array = PackedVector2Array()
@@ -90,6 +92,25 @@ static func route(v: BRaidView) -> Dictionary:
 			var lr: String = String(st[i]["live"])
 			nodes.append({"cell": cell, "ink": role_ink(lr) if lr != "" else Palette.NOIR_NODE_CYAN,
 				"id": String(st[i]["id"])})
+	# int19: our other stash sites (not on the route) stand lit too, so every site on screen carries its tag
+	if m != null:
+		var on_route: Dictionary = {}
+		for s2 in st:
+			on_route[String(s2["id"])] = true
+		var lots: Dictionary = sk.compact_route().get("lots", {})
+		for site: Dictionary in v.gs.c.sites:
+			var sid: String = String(site.get("id", ""))
+			# only a site the compact raid seats near the route (the map elsewhere is not the raid's ground)
+			if sid == "" or on_route.has(sid) or not lots.has(sid):
+				continue
+			var sp2: Dictionary = m.site_place(sid)
+			if sp2.is_empty():
+				continue
+			var sz2: Vector2i = (sp2["cell"] as Rect2i).size
+			var at2 := Rect2i(Vector2i(lots[sid]) - sz2 / 2, sz2)
+			var cell2: Rect2i = node_cell(m, sid, at2)
+			if cell2.has_area():
+				nodes.append({"cell": cell2, "ink": Palette.NOIR_NODE_CYAN, "id": sid})
 	out["nodes"] = nodes
 	return out
 
