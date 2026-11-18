@@ -160,7 +160,7 @@ func _leaders(at: Array[Vector2]) -> void:
 ## RS1b pass 2: where each off-map end parks (layer px), given the stop chips' centres `chips` (label_centres):
 ## [{kind, from, to, chip: Rect2}]. The first choice is where the end's direction meets the free window's inset edge;
 ## otherwise the nearest spot along that inset edge (in `edge_end_slide_px` steps) whose glyph and chip keep clear of
-## the reserved rects, the stop chips, the rings and the other end. None clear: the first choice.
+## the reserved rects, the stop chips, the rings and the other end. None clear: the spot that overlaps them least.
 func end_spots(chips: Array[Vector2]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var inner: Rect2 = board.grow(-look.edge_end_inset_px)
@@ -173,6 +173,11 @@ func end_spots(chips: Array[Vector2]) -> Array[Dictionary]:
 	var boxes: Dictionary = ring_boxes()
 	for kb in boxes:
 		taken.append(boxes[kb])
+	# RS1b pass 3: and every stop's own mark (a parked glyph never sits on a stop's badge)
+	for s in stops:
+		if bool(s["on"]):
+			var rr: Vector2 = Vector2.ONE * maxf(float(s["r_px"]), look.edge_end_glyph_px)
+			taken.append(Rect2(Vector2(s["anchor"]) - rr, rr * 2.0))
 	var perim: Array[Vector2] = _perimeter(inner, look.edge_end_slide_px)
 	var gr: Vector2 = Vector2.ONE * look.edge_end_glyph_px
 	for e in ends:
@@ -182,14 +187,24 @@ func end_spots(chips: Array[Vector2]) -> Array[Dictionary]:
 		cands.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.distance_squared_to(first) < q.distance_squared_to(first))
 		cands.push_front(first)
 		var pick: Dictionary = {}
+		# RS1b pass 3: none clear: the spot whose glyph and chip overlap the least (first in nearness order on a tie)
+		var best: Dictionary = {}
+		var best_cost: float = INF
 		for c in cands:
 			var spot: Dictionary = {"kind": e["kind"], "from": from, "to": c}
 			var chip: Rect2 = edge_chip_rect(spot, edge_chip_size(spot))
 			spot["chip"] = chip
-			if not board.encloses(chip) or _hits(Rect2(c - gr, gr * 2.0).grow(look.stop_chip_gap), taken) or _hits(chip.grow(look.stop_chip_gap), taken):
+			if not board.encloses(chip):
 				continue
-			pick = spot
-			break
+			var cost: float = _overlap(Rect2(c - gr, gr * 2.0).grow(look.stop_chip_gap), taken) + _overlap(chip.grow(look.stop_chip_gap), taken)
+			if cost <= 0.0:
+				pick = spot
+				break
+			if cost < best_cost:
+				best_cost = cost
+				best = spot
+		if pick.is_empty():
+			pick = best
 		if pick.is_empty():
 			pick = {"kind": e["kind"], "from": from, "to": first}
 			pick["chip"] = edge_chip_rect(pick, edge_chip_size(pick))
@@ -197,6 +212,14 @@ func end_spots(chips: Array[Vector2]) -> Array[Dictionary]:
 		taken.append(pick["chip"])
 		out.append(pick)
 	return out
+
+
+## RS1b pass 3: the total area (px^2) where `r` overlaps `rects`. Pure.
+static func _overlap(r: Rect2, rects: Array[Rect2]) -> float:
+	var sum: float = 0.0
+	for q in rects:
+		sum += r.intersection(q).get_area()
+	return sum
 
 
 ## Points every `step` px round rect `r`'s edge (clockwise from its top left).
@@ -463,8 +486,17 @@ func pencil_rings() -> Array[Dictionary]:
 			var hw := Vector2(Vector2(ax[1].x, ax[2].x).length(), Vector2(ax[1].y, ax[2].y).length())
 			# RS1b pass 2: a stop not fought on a compact graph is a smaller pen circle on its footprint
 			var k: float = look.stop_ring_small_k if small else maxf(look.pencil_ring_ground_k, radii.x / maxf(hw.x, 1.0))
-			if String(s["state"]) == RaidStopMarks.CUR and ring_clear.has_area():
-				k = maxf(k, ring_k(gc, ax[1], ax[2], ring_clear, GreasePencilMark.stroke_width(look.pencil_ring_hero) * 0.5 + look.pencil_ring_halo_px))
+			var cur: bool = String(s["state"]) == RaidStopMarks.CUR
+			var edge_pad: float = GreasePencilMark.stroke_width(look.pencil_ring_hero) * 0.5 + look.pencil_ring_halo_px
+			if cur and compact_rings and ring_clear.has_area():
+				# RS1b pass 3: the stop fought's ring hugs its placement board, centred on it
+				gc = ring_clear.get_center()
+				k = ring_k(gc, ax[1], ax[2], ring_clear, edge_pad + look.hero_ring_pad_px)
+			elif cur and ring_clear.has_area():
+				k = maxf(k, ring_k(gc, ax[1], ax[2], ring_clear, edge_pad))
+			if cur and compact_rings:
+				# RS1b pass 3: and keeps clear of the reserved rects (the stop banner, CORE, crew stickers ...)
+				k = clear_k(gc, ax[1], ax[2], k, edge_pad)
 			pts = Transform2D(ax[1] * k, ax[2] * k, gc) * PencilShapes.hand_circle(Vector2.ZERO, Vector2.ONE, RING_SEED, look.pencil_ring_turns, 0.0, look.pencil_ring_tail)
 			c = gc
 			radii = hw * k
@@ -511,6 +543,30 @@ func _space_rings(rings: Array[Dictionary]) -> void:
 			ri["a"] = Vector2(ri["a"]) * k
 			ri["b"] = Vector2(ri["b"]) * k
 			ri["radii"] = Vector2(ri["radii"]) * k
+
+
+## RS1b pass 3: scale `k` of the ellipse c + a cos t + b sin t shrunk by `hero_ring_shrink` steps until its stroke
+## (`pad` px either side) keeps clear of every reserved rect, never below `stop_ring_min_px` across its smaller axis.
+func clear_k(c: Vector2, a: Vector2, b: Vector2, k: float, pad: float) -> float:
+	var floor_k: float = minf(k, look.stop_ring_min_px * 0.5 / maxf(1.0, minf(a.length(), b.length())))
+	var step: float = clampf(look.hero_ring_shrink, 0.5, 0.99)
+	var kk: float = k
+	while kk > floor_k and ellipse_hits(c, a * kk, b * kk, pad, reserved):
+		kk *= step
+	return maxf(kk, floor_k)
+
+
+## RS1b pass 3: whether the ellipse c + a cos t + b sin t, its stroke `pad` px either side, touches any of `rects`.
+## Pure.
+static func ellipse_hits(c: Vector2, a: Vector2, b: Vector2, pad: float, rects: Array[Rect2]) -> bool:
+	const N := 64
+	for i in N:
+		var t: float = TAU * float(i) / float(N)
+		var p: Vector2 = c + a * cos(t) + b * sin(t)
+		for r in rects:
+			if r.grow(pad).has_point(p):
+				return true
+	return false
 
 
 ## RS1b pass 2: how far ring `r`'s ellipse (c + a cos t + b sin t) reaches from its centre along unit `u` (px).

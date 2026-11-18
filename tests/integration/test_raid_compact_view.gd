@@ -129,6 +129,42 @@ func test_the_rings_keep_their_gap_and_the_chips_their_place() -> void:
 			assert_false(rects[i].intersects(rects[j]), "stop chips %d and %d do not overlap" % [i, j])
 
 
+## RS1b pass 3 (coordinator, after3 shot 02: "the hero ring is far too big"): at the plan step the stop fought's ring
+## hugs its placement board (centred on the slot diamonds' box, holding it with the pad), keeps clear of the reserved
+## rects, and the other stops' chips sit outside it.
+func test_the_hero_ring_hugs_its_board_clear_of_the_reserved_rects() -> void:
+	_open(true)
+	game.gs.move("deploy")
+	game.refresh()
+	assert_true(game.view is BRaidView, "the raid view at the plan")
+	var ly: RaidStopMarksLayer = (game.view as BRaidView).look_skin().stop_layer
+	var look: RaidLook = RaidLook.shared()
+	assert_true(ly.ring_clear.has_area(), "the board's slot box is laid")
+	var hero: Dictionary = {}
+	for rg in ly.pencil_rings():
+		if bool(rg["cur"]):
+			hero = rg
+	assert_false(hero.is_empty(), "the stop fought has a ring")
+	if hero.is_empty():
+		return
+	var c: Vector2 = hero["c"]
+	assert_lt(c.distance_to(ly.ring_clear.get_center()), 1.0, "the ring is centred on the board")
+	var edge_pad: float = GreasePencilMark.stroke_width(look.pencil_ring_hero) * 0.5 + look.pencil_ring_halo_px
+	assert_false(RaidStopMarksLayer.ellipse_hits(c, hero["a"], hero["b"], edge_pad, ly.reserved), "the ring keeps clear of the reserved rects")
+	var box: Rect2 = ly.ring_boxes()[String(hero["key"])]
+	var cap: Rect2 = ly.ring_clear.grow(look.hero_ring_pad_px + edge_pad)
+	assert_lt(box.get_area(), cap.get_area() * 4.0, "the ring hugs the board (%s round %s)" % [box, ly.ring_clear])
+	var chips: Array[Vector2] = ly.label_centres()
+	for i in ly.stops.size():
+		var s: Dictionary = ly.stops[i]
+		if String(s["state"]) == RaidStopMarks.CUR or not bool(s["on"]):
+			continue
+		var sz: Vector2 = ly.label_size(s)
+		assert_false(Rect2(chips[i] - sz * 0.5, sz).intersects(box), "the %s chip sits outside the hero ring" % String(s["id"]))
+	for e in ly.end_spots(chips):
+		assert_false(Rect2(e["chip"]).intersects(box), "the %s end's chip sits outside the hero ring" % String(e["kind"]))
+
+
 func test_compact_off_keeps_the_real_places_and_draws_no_ends() -> void:
 	var v: BRaidView = _open(false)
 	var sk: RaidLookSkin = v.look_skin()

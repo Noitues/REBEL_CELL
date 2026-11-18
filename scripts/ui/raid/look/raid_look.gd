@@ -351,6 +351,11 @@ const PATH := "res://content/config/raid_look.tres"
 @export var stop_ring_small_k: float = 0.75
 @export var stop_ring_gap_px: float = 16.0
 @export var stop_ring_min_px: float = 18.0
+## RS1b pass 3: on a compact graph the stop fought's ring hugs its placement board (the weapon slots' diamonds' bounds,
+## RaidLookSkin._slot_box) with `hero_ring_pad_px` to spare, centred on the board, not the whole site footprint; it
+## shrinks (by `hero_ring_shrink` a step) until it keeps clear of the reserved rects, never below `stop_ring_min_px`.
+@export var hero_ring_pad_px: float = 14.0
+@export var hero_ring_shrink: float = 0.95
 ## A stop chip that cannot sit by its ring moves outward in up to `stop_chip_leader_steps` rings of 8 spots, each
 ## `stop_chip_leader_step_px` further out, and a leader line (`stop_chip_leader_w_px` wide) joins it to its ring.
 @export var stop_chip_leader_steps: int = 4
