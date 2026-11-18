@@ -139,6 +139,28 @@ static func ray_to_edge(p: Vector2, d: Vector2, r: Rect2) -> Vector2:
 	return p if t == INF else p + d * maxf(t, 0.0)
 
 
+## RS1b: where an end's chip of size `sz` sits: beside its glyph, square to the path (along the window's edge, clear of
+## the path and the stops it leaves from), on the side that keeps it inside the board and farther from every stop.
+func edge_chip_rect(e: Dictionary, sz: Vector2) -> Rect2:
+	var c: Vector2 = e["to"]
+	var d: Vector2 = (c - Vector2(e["from"])).normalized() if Vector2(e["from"]) != c else Vector2.DOWN
+	var best: Rect2 = Rect2()
+	var best_k: float = -INF
+	for side in [d.orthogonal(), -d.orthogonal()]:
+		var reach: float = look.edge_end_glyph_px + look.stop_chip_lift + absf(side.x) * sz.x * 0.5 + absf(side.y) * sz.y * 0.5
+		var r := Rect2(c + side * reach - sz * 0.5, sz)
+		var k: float = INF
+		for st in stops:
+			if Vector2(st["anchor"]) != Vector2.INF:
+				k = minf(k, r.get_center().distance_to(st["anchor"]))
+		if board.encloses(r):
+			k += 100000.0
+		if k > best_k:
+			best_k = k
+			best = r
+	return best
+
+
 ## RS1b: an off-map end's parked glyph at its path's edge end, with its chip on the side away from the edge.
 func _edge_glyph(e: Dictionary) -> void:
 	var c: Vector2 = e["to"]
@@ -158,9 +180,7 @@ func _edge_glyph(e: Dictionary) -> void:
 	var f: Font = Palette.display()
 	var px: int = look.stop_chip_px
 	var sz := Vector2(f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, f.get_height(px)) + look.stop_chip_pad * 2.0
-	var back: Vector2 = (Vector2(e["from"]) - c).normalized() if Vector2(e["from"]) != c else Vector2.UP
-	var top: Vector2 = c + back * (look.edge_end_glyph_px + look.stop_chip_lift + sz.length() * 0.5)
-	var rr := Rect2(top - sz * 0.5, sz)
+	var rr: Rect2 = edge_chip_rect(e, sz)
 	draw_rect(rr.grow(2.0), Palette.INK)
 	draw_rect(rr, corp_ink if corp else Palette.CELL_PINK)
 	draw_string(f, Vector2(rr.position.x + look.stop_chip_pad.x, rr.end.y - look.stop_chip_pad.y - f.get_descent(px) * 0.5), word,

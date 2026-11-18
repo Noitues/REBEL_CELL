@@ -585,7 +585,7 @@ func _rs1b_show() -> void:
 		var sk: RaidLookSkin = _raid_view().look_skin()
 		print("CRITICCAP frame rs1b stop=%s step=%s lots=%d ortho=%.0f ends=%d" % [str(game.gs.c.rctx.get("stopIdx")),
 			_raid_view().step(), _raid_view().frame_lots().size(), (cam as CityIsoCamera).ortho if cam != null else -1.0,
-			sk.stop_layer.ends.size() if sk != null and sk.stop_layer != null else -1])
+			(sk.stop_layer.get("ends") as Array).size() if sk != null and sk.stop_layer != null and sk.stop_layer.get("ends") is Array else -1])
 
 
 func _rs1b() -> void:
