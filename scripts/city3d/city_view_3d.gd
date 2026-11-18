@@ -197,6 +197,21 @@ func layer(layer_name: StringName) -> Node3D:
 	return _layers.get(layer_name)
 
 
+## Critic r5 raid (judge raid_ig4: "a yellow eye spotlight beam ... cuts across the target"): shows or hides every
+## landmark light beam (a mesh on the landmarks layer named with a word of cfg.landmark_footprint_skip, e.g. Halcyon
+## HQ's eye beam); the landmarks themselves stay. A view call, no rule reads it.
+func set_landmark_beams(on: bool) -> void:
+	var lm: Node3D = layer(&"landmarks")
+	if lm == null:
+		return
+	for n: Node in lm.find_children("*", "GeometryInstance3D", true, false):
+		var nm: String = String(n.name).to_lower()
+		for w: String in cfg.landmark_footprint_skip:
+			if nm.contains(w):
+				(n as GeometryInstance3D).visible = on
+				break
+
+
 ## Parents `node` under layer `layer_name`; `ground_pass`: its visual instances also draw
 ## in the ground-only pass (seen under see-through buildings).
 func add_to_layer(layer_name: StringName, node: Node3D, ground_pass: bool = false) -> void:

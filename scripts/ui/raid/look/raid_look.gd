@@ -280,6 +280,11 @@ const PATH := "res://content/config/raid_look.tres"
 ## Critic r4 (judge raid_ig3: "not a hand-drawn scribble"): one confident loop (turns) with a short tail (share of the
 ## radius past the line).
 @export var pencil_ring_turns: float = 1.06
+## Critic r5 (judge raid_ig4: "the stop rings float over the noise"): the rings lie on the stop's ground lot as decals
+## (its inscribed ellipse in the camera's perspective, at least this share of it and never narrower than before), the
+## HQ heart at the lot's centre inside its ring.
+@export var pencil_ring_on_ground: bool = true
+@export var pencil_ring_ground_k: float = 1.15
 @export var pencil_ring_tail: float = 0.03
 ## Critic r4 (B5's lane intel on the map): the plan step's lane chips at the target board's lane entries: type px, unit
 ## icon radius, padding, gap between parts, the chip's distance out from the entry, its fill, edge, letter and count inks.
@@ -307,6 +312,9 @@ const PATH := "res://content/config/raid_look.tres"
 ## (BU, a stop ring's reach) and share of the extent each side, down to this ortho (BU across the window). Other steps
 ## keep CityConfig raid_fit_route_*.
 @export var plan_frame_on: bool = true
+## Critic r5 (judge raid_ig4): the landmarks' light beams (Halcyon HQ's eye beam) are hidden in the plan step: a city
+## landmark's searchlight, no rule's mark, that cut across the TARGET.
+@export var plan_hide_landmark_beams: bool = true
 @export var plan_frame_top_px: float = 70.0
 @export var plan_frame_side_px: float = 10.0
 @export var plan_frame_margin_bu: float = 14.0
@@ -317,16 +325,18 @@ const PATH := "res://content/config/raid_look.tres"
 @export var raid_grade_soft: float = 150.0
 ## Critic r4 (judge raid_ig3: "busy and similar in value all over"): off the route corridor and the stops the city is
 ## pulled down further (value, saturation, a deeper cool wash).
-@export var raid_grade_off_value: float = 0.55
-@export var raid_grade_off_sat: float = 0.4
+## Critic r5 (judge raid_ig4: the r4 calm "read as murk"): lift, don't only darken: the city off the route keeps most of
+## its value and loses its colour instead (desaturated, a light wash); the mid-tones are lifted over the whole picture.
+@export var raid_grade_off_value: float = 0.72
+@export var raid_grade_off_sat: float = 0.22
 @export var raid_grade_wash: Color = Palette.NIGHT_BLOCK_LIT
-@export var raid_grade_wash_k: float = 0.2
+@export var raid_grade_wash_k: float = 0.1
 @export var raid_grade_on_lift: float = 0.3
 ## B3: contrast and gamma over the whole raid city picture (gamma under 1 lifts the night city's darks so it reads brighter).
 ## Critic r3 (judge raid_ig2: "murky, near-black purple mush"): an exposure first, so the city sits in the mid tones.
-@export var raid_grade_contrast: float = 1.05
-@export var raid_grade_gamma: float = 0.7
-@export var raid_grade_exposure: float = 1.8
+@export var raid_grade_contrast: float = 1.0
+@export var raid_grade_gamma: float = 0.64
+@export var raid_grade_exposure: float = 2.0
 ## Critic r3 (B5's light pools): a warm pool on the stop being fought (its landmark lit) and cool pools on the later
 ## stops, added as light (tint, strength, lit radius and falloff px); `light_base` is the light a black surface takes.
 @export var raid_grade_focus_tint: Color = Palette.CRT_AMBER
@@ -347,8 +357,8 @@ const PATH := "res://content/config/raid_look.tres"
 @export var raid_grade_glow_r: float = 4.0
 @export var raid_grade_glow_soft: float = 26.0
 @export var raid_grade_glow_k: float = 0.14
-@export var raid_grade_vignette_k: float = 0.5
-@export var raid_grade_vignette_r: float = 0.45
+@export var raid_grade_vignette_k: float = 0.28
+@export var raid_grade_vignette_r: float = 0.55
 ## An off-board stop pins its label to the board's edge (inset px) with a pointer toward it (px).
 @export var stop_edge_inset: float = 34.0
 @export var stop_pointer_px: float = 10.0

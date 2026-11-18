@@ -296,4 +296,10 @@ func test_plan_frame_keeps_the_target_and_every_remaining_stop_inside_the_safe_r
 		assert_gt(left, 0, "%s@%d: a stop is left in the plan" % key)
 		var t: Vector2 = v.board.centers[int(v.board.rs.grid.cells.size() * 0.5)] if not v.board.centers.is_empty() else Vector2.INF
 		assert_true(safe.grow(0.5).has_point(t), "%s@%d: the target lot's board at %s inside the plan frame" % [key[0], key[1], t])
+		# critic r5 (judge raid_ig4): no landmark light beam across the stops while planning
+		var city: CityView3D = v.get_node_or_null("RaidCity") as CityView3D
+		var lm: Node3D = city.layer(&"landmarks") if city != null else null
+		if lm != null:
+			for n: Node in lm.find_children("*beam*", "GeometryInstance3D", true, false):
+				assert_false((n as GeometryInstance3D).visible, "%s@%d: landmark beam %s hidden in the plan step" % [key[0], key[1], n.name])
 	assert_gt(plans, 0, "at least one moment is in the plan step")

@@ -265,6 +265,12 @@ func layout_stops() -> void:
 			r_px = float(m["r_px"]) * seam.px_scale().x
 		var cl: Dictionary = RaidStopMarks.clamp_in(p, br, look.stop_edge_inset)
 		s.merge({"c": p, "parts": parts, "r_px": r_px, "on": not bool(cl["moved"]), "anchor": p if not bool(cl["moved"]) else Vector2(cl["p"])})
+		# critic r5: the stop's lot on the ground (layer px, corners in order), for its pencil ring as a ground decal
+		if cell.has_area():
+			var gq: PackedVector2Array = seam.route(PackedVector2Array([Vector2(cell.position), Vector2(cell.end.x, cell.position.y),
+				Vector2(cell.end), Vector2(cell.position.x, cell.end.y)]))
+			if gq.size() == 4:
+				s["ground"] = gq
 	for lg in RaidStopMarks.legs(st):
 		var ca: Rect2i = cells[int(lg["from"])]
 		var cb: Rect2i = cells[int(lg["to"])]
