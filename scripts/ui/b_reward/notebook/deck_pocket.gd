@@ -3,7 +3,7 @@ extends Control
 ## Reward A2: the deck as a kraft library pocket glued into the loot log page (concept nb_n.lib_pocket): the backs of
 ## the deck's stickers standing up out of its mouth, the kraft pocket (its shoulders cut down from the middle, the baked
 ## kraft stock tinted light to dark, a thumb notch at the mouth, its stitched sides and foot), and the count written ON it in
-## marker: DECK underlined, then "13 + 1 = 14" with the new total in red (or "16 payloads" when nothing changed). The
+## marker: DECK underlined, then "13 + 1 = 14" with the new total inked bigger (or "16 payloads" when nothing changed). The
 ## pick's tether lands at `mouth()`; `pulse()` swells it as a pick lands (Motion `land_motion`). Look: NotebookLook.
 ## View only.
 
@@ -177,7 +177,7 @@ func _draw() -> void:
 		var sum: String = "%d + %d = " % [from_n, to_n - from_n]
 		draw_string(f, Vector2(TEXT_INSET.x, y2), sum, HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_sum_px, L.pen)
 		var sx: float = TEXT_INSET.x + f.get_string_size(sum, HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_sum_px).x
-		draw_string(f, Vector2(sx, y2 + 2.0), str(to_n), HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_total_px, L.red_pen)
+		draw_string(f, Vector2(sx, y2 + 2.0), str(to_n), HORIZONTAL_ALIGNMENT_LEFT, -1, L.pocket_total_px, L.pen)
 	else:
 		draw_string(f, Vector2(TEXT_INSET.x, y2), TranslationServer.translate("%d payloads") % to_n, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			L.pocket_sum_px, L.pen)
