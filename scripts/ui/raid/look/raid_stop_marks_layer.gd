@@ -40,6 +40,9 @@ var previews: Array[Dictionary] = []
 ## True when the host lays the planned stops' grease-pencil rings (`pencil_rings`; the raid skin): their crisp rings are
 ## then not drawn. The city map's raid preview lays no pencil and keeps its crisp rings.
 var pencil_rings_on: bool = false
+## Critic r3 (no geometry over information): the box (layer px) the stop fought's pencil ring must enclose, its slot
+## diamonds on the board in the plan step (no area = none); the ring grows round it, clear of its wax and shadow.
+var ring_clear: Rect2 = Rect2()
 ## Falls-back arrows: [{from: Vector2, to: Vector2, cs}].
 var falls: Array[Dictionary] = []
 ## The corp's ink (a lost site's glow).
@@ -109,7 +112,7 @@ func _ring_halos() -> void:
 	for rg in pencil_rings():
 		var pts: PackedVector2Array = PencilShapes.hand_circle(Vector2(rg["c"]) + look.pencil_ring_halo_offset, rg["radii"], RING_SEED)
 		if pts.size() > 1:
-			draw_polyline(pts, Color(Palette.PENCIL_SHADOW, look.pencil_ring_halo_alpha),
+			draw_polyline(pts, Color(Palette.INK, look.pencil_ring_halo_alpha),
 				GreasePencilMark.stroke_width(bool(rg["hero"])) + look.pencil_ring_halo_px)
 
 
@@ -254,8 +257,22 @@ func pencil_rings() -> Array[Dictionary]:
 			# every part (a dashed ring is many dashes; the TARGET's hairs reach a little out)
 			half = bb.size * 0.5
 			c = bb.get_center()
-		out.append({"key": "ring_%s" % String(s["id"]), "c": c, "radii": half * look.pencil_ring_k, "ink": ink, "hero": look.pencil_ring_hero})
+		var radii: Vector2 = half * look.pencil_ring_k
+		if String(s["state"]) == RaidStopMarks.CUR and ring_clear.has_area():
+			radii = enclose(c, radii, ring_clear, GreasePencilMark.stroke_width(look.pencil_ring_hero) * 0.5 + look.pencil_ring_halo_px)
+		out.append({"key": "ring_%s" % String(s["id"]), "c": c, "radii": radii, "ink": ink, "hero": look.pencil_ring_hero})
 	return out
+
+
+## Critic r3: radii `radii` round `c` grown (same shape) so the ellipse holds every corner of `box` with `pad` px to
+## spare inside its stroke. Pure.
+static func enclose(c: Vector2, radii: Vector2, box: Rect2, pad: float) -> Vector2:
+	var k: float = 1.0
+	var r := Vector2(maxf(radii.x - pad, 1.0), maxf(radii.y - pad, 1.0))
+	for q in [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]:
+		var d: Vector2 = (Vector2(q) - c) / r
+		k = maxf(k, d.length())
+	return radii if k <= 1.0 else r * k + Vector2(pad, pad)
 
 
 ## The falls-back arrow of `falls` entry `f` (layer px, in writing order): the shaft from the fallen stop to our HQ,

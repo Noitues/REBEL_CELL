@@ -270,6 +270,8 @@ func layout_stops() -> void:
 		var lots: PackedVector2Array = _leg_lots(String(st[int(lg["from"])]["id"]), String(st[int(lg["to"])]["id"]), ca, cb)
 		stop_layer.legs.append({"pts": seam.route(lots), "off": bool(lg["off"]), "style": String(lg["style"])})
 	stop_layer.stops = st
+	# critic r3: the TARGET's pencil ring rings its slot diamonds, never over them
+	stop_layer.ring_clear = _slot_box() if sp == BRaidView.STEP_PLAN else Rect2()
 	# critic r2 raid (B5): the later stops' lots with faint slot previews (never lit, never counted)
 	for i in RaidStopMarks.previews(st, sp):
 		var cell: Rect2i = cells[i]
@@ -292,6 +294,28 @@ func layout_stops() -> void:
 				if op != null and String(crew_states[id]) == RaidCrewStates.FELL_BACK and c.station_of(op.id) == from:
 					stop_layer.falls.append({"from": st[fi]["anchor"], "to": st[hi]["anchor"], "cs": op.cs})
 	stop_layer.queue_redraw()
+
+
+## Critic r3: the box (stop layer px) of every weapon slot's diamond on the board (BRaidBoard._slot_diamond); no area
+## when the board shows none.
+func _slot_box() -> Rect2:
+	var b: BRaidBoard = view.board
+	if b == null or b.model == null or not b.model.planning() or b.polys.is_empty():
+		return Rect2()
+	var to_layer: Transform2D = stop_layer.get_global_transform().affine_inverse() * b.get_global_transform()
+	var box := Rect2()
+	var any: bool = false
+	for pc in b.model.pieces():
+		if String(pc["kind"]) != BRaidPlaceModel.WEAPON:
+			continue
+		for c in b.model.slots(String(pc["id"])):
+			if c < 0 or c >= b.polys.size():
+				continue
+			for q in BRaidBoard.slot_poly(b.polys[c], b.centers[c], b.cell_px(), look.target_slot_min_px, look.target_slot_grow_max):
+				var p: Vector2 = to_layer * q
+				box = box.expand(p) if any else Rect2(p, Vector2.ZERO)
+				any = true
+	return box
 
 
 ## Critic r2 raid (B5 / B3): the raid city's picture graded: a lit spot round each stop on the board, the rest dimmed

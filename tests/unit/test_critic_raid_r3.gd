@@ -85,3 +85,14 @@ func test_the_plan_step_frames_tighter_than_the_other_steps() -> void:
 	assert_lt(look.plan_frame_margin_bu, cfg.raid_fit_margin, "a smaller margin than the whole-route frame")
 	assert_lt(look.plan_frame_margin_share, cfg.raid_fit_margin_share, "a smaller safe share than the whole-route frame")
 	assert_lt(look.plan_frame_min_ortho, cfg.raid_fit_min, "and it may zoom past the whole-route clamp")
+
+
+func test_the_target_ring_grows_round_its_slot_diamonds() -> void:
+	var c := Vector2(100, 100)
+	var box := Rect2(70, 85, 60, 30)
+	var r: Vector2 = RaidStopMarksLayer.enclose(c, Vector2(20, 10), box, 4.0)
+	for q in [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]:
+		var d: Vector2 = (Vector2(q) - c) / (r - Vector2(4, 4))
+		assert_true(d.length() <= 1.0001, "corner %s inside the ring's inner edge" % q)
+	assert_almost_eq((r.x - 4.0) / (r.y - 4.0), 16.0 / 6.0, 0.001, "the ring keeps its shape")
+	assert_eq(RaidStopMarksLayer.enclose(c, Vector2(80, 80), box, 4.0), Vector2(80, 80), "a ring already round the box keeps its size")

@@ -77,6 +77,11 @@ func cell_center(c: int) -> Vector2:
 	return centers[c] if c >= 0 and c < centers.size() else Vector2.ZERO
 
 
+## The cells' mean half size (px; the slot diamonds and the look read it).
+func cell_px() -> float:
+	return _cell_px()
+
+
 func _cell_px() -> float:
 	if polys.is_empty():
 		return 24.0

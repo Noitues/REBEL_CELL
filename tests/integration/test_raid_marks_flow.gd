@@ -271,13 +271,17 @@ func test_b5_marks_follow_the_rules_in_each_phase() -> void:
 
 
 ## Critic r3 (judge raid_ig2, B5's plan framing): in the plan step the camera frames the stops tighter, and still the
-## target lot (the stop fought) and every stop left in the corp's plan sit inside the plan frame, on the board.
+## target lot (the stop fought) and every stop left in the corp's plan sit inside the plan frame, on the board. Each
+## briefing is pressed on into its Field Supply (the plan step).
 func test_plan_frame_keeps_the_target_and_every_remaining_stop_inside_the_safe_rect() -> void:
 	var plans: int = 0
 	for key in [[LOST_FILE, AT_REVIEW], [LOST_FILE, AT_SITE_FELL], [LOST_FILE, AT_HQ_PLAN], [HELD_FILE, AT_HELD]]:
 		var v: BRaidView = _open(String(key[0]), int(key[1]))
+		if v.step() == BRaidView.STEP_BRIEF and v.buttons.get("Primary") is Button and not (v.buttons["Primary"] as Button).disabled:
+			(v.buttons["Primary"] as Button).pressed.emit()
+			v = game.view as BRaidView
 		await get_tree().process_frame
-		if v.step() != BRaidView.STEP_PLAN:
+		if v == null or v.step() != BRaidView.STEP_PLAN:
 			continue
 		plans += 1
 		var safe: Rect2 = v.plan_frame_rect()
