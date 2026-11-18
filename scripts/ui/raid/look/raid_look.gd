@@ -469,7 +469,7 @@ const PATH := "res://content/config/raid_look.tres"
 ## panel) and every crew sticker, each grown by `reserved_pad_px`. A parked glyph slides along the free window's inset
 ## edge in `edge_end_slide_px` steps to the nearest spot clear of them.
 @export var reserved_nodes: PackedStringArray = PackedStringArray(["StopBanner", "CoreChip", "WorkOrder", "Verdicts", "Carried",
-	"HqStop", "HqIn", "ResultChips", "RoundBar", "UpgradesStrip", "RaidIncoming", "SiteFell", "StepPanel"])
+	"HqStop", "HqIn", "ResultChips", "RoundBar", "RaidIncoming", "SiteFell", "StepPanel"])
 @export var reserved_pad_px: float = 8.0
 @export var edge_end_slide_px: float = 24.0
 ## RS1b art pass 2: stop rings on the compact graph are sized from the site's footprint (world units, so they shrink
