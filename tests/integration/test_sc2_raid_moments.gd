@@ -290,6 +290,14 @@ func test_j_shelf_and_card() -> void:
 	var tiles: Array = []
 	_collect(tray, "Hold_", tiles)
 	assert_eq(tiles.size(), off, "one tile per piece off the board")
+	# Judge raid_ig11 item 7: ITEMS n shows n tiles, none scrolled out of the tray.
+	var tr_rect: Rect2 = (tray as Control).get_global_rect()
+	for t in tiles:
+		var tc: Control = t as Control
+		assert_true(tc.get_global_rect().end.x <= tr_rect.end.x + 1.0, "%s shows inside the tray" % tc.name)
+	for n in range(1, 8):
+		assert_true(BRaidShelf.TRAY_PAD + n * BRaidShelf.tray_pitch(n) <= BRaidShelf.tray_width(n) + 0.01, "%d pieces fit the tray" % n)
+		assert_true(BRaidShelf.tray_pitch(n) >= BRaidShelf.TILE.x, "%d pieces never overlap" % n)
 	# Judge raid_ig10 item 6: every tray and offer caption fits its column whole; none is cut with an ellipsis.
 	for host in [tray, _node("SupplyTiles")]:
 		for l in _labels(host):
