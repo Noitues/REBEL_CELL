@@ -144,7 +144,15 @@ func _ring(s: Dictionary) -> void:
 		draw_polyline(pts, Palette.INK, look.stop_halo_px)
 		draw_polyline(pts, ink, look.stop_line_px * 1.5)
 	if bool(s["hq"]):
-		_badge(c)
+		_badge(ground_centre(s) if look.pencil_ring_on_ground else c)
+
+
+## Critic r5: stop `s`'s ground lot centre (its mark's centre when it has no ground lot).
+static func ground_centre(s: Dictionary) -> Vector2:
+	var g: Variant = s.get("ground")
+	if g is PackedVector2Array and (g as PackedVector2Array).size() == 4:
+		return ground_axes(g)[0]
+	return s["c"]
 
 
 ## Our HQ's badge: a pink hexagon with a white heart (the plates' END . HQ).
@@ -271,8 +279,38 @@ func pencil_rings() -> Array[Dictionary]:
 			radii = enclose(c, radii, ring_clear, GreasePencilMark.stroke_width(look.pencil_ring_hero) * 0.5 + look.pencil_ring_halo_px)
 		# critic r4 (judge raid_ig3: "a cleaner ring, not a hand-drawn scribble"): one confident loop, a short tail
 		var pts: PackedVector2Array = PencilShapes.hand_circle(c, radii, RING_SEED, look.pencil_ring_turns, 0.0, look.pencil_ring_tail)
+		# critic r5 (judge raid_ig4: "the stop rings float over the noise"): on the stop's ground lot, the loop is the lot's
+		# inscribed ellipse in ground perspective (its two half edges as the axes), at least as wide as the ring was
+		var g: Variant = s.get("ground")
+		if look.pencil_ring_on_ground and g is PackedVector2Array and (g as PackedVector2Array).size() == 4:
+			var ax: Array[Vector2] = ground_axes(g)
+			var gc: Vector2 = ax[0]
+			var hw := Vector2(Vector2(ax[1].x, ax[2].x).length(), Vector2(ax[1].y, ax[2].y).length())
+			var k: float = maxf(look.pencil_ring_ground_k, radii.x / maxf(hw.x, 1.0))
+			if String(s["state"]) == RaidStopMarks.CUR and ring_clear.has_area():
+				k = maxf(k, ring_k(gc, ax[1], ax[2], ring_clear, GreasePencilMark.stroke_width(look.pencil_ring_hero) * 0.5 + look.pencil_ring_halo_px))
+			pts = Transform2D(ax[1] * k, ax[2] * k, gc) * PencilShapes.hand_circle(Vector2.ZERO, Vector2.ONE, RING_SEED, look.pencil_ring_turns, 0.0, look.pencil_ring_tail)
+			c = gc
+			radii = hw * k
 		out.append({"key": "ring_%s" % String(s["id"]), "c": c, "radii": radii, "ink": ink, "hero": look.pencil_ring_hero, "pts": pts})
 	return out
+
+
+## Critic r5: ground lot quad `g` (four corners in order round it) as [centre, half edge a, half edge b]: the axes of
+## its inscribed ellipse in the camera's perspective. Pure.
+static func ground_axes(g: PackedVector2Array) -> Array[Vector2]:
+	var c: Vector2 = (g[0] + g[1] + g[2] + g[3]) * 0.25
+	return [c, (g[1] - g[0] + g[2] - g[3]) * 0.25, (g[3] - g[0] + g[2] - g[1]) * 0.25]
+
+
+## Critic r5: the scale of the ellipse c + a cos t + b sin t that holds every corner of `box` with `pad` px to spare
+## (1 = the inscribed ellipse). Pure.
+static func ring_k(c: Vector2, a: Vector2, b: Vector2, box: Rect2, pad: float) -> float:
+	var inv: Transform2D = Transform2D(a, b, c).affine_inverse()
+	var k: float = 0.0
+	for q in [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]:
+		k = maxf(k, (inv * Vector2(q)).length())
+	return k + pad / maxf(1.0, minf(a.length(), b.length()))
 
 
 ## Critic r3: radii `radii` round `c` grown (same shape) so the ellipse holds every corner of `box` with `pad` px to
@@ -391,8 +429,10 @@ func _cur_ring_box() -> Rect2:
 			continue
 		for rg in pencil_rings():
 			if String(rg["key"]) == "ring_%s" % String(s["id"]):
-				var r: Vector2 = rg["radii"]
-				return Rect2(Vector2(rg["c"]) - r, r * 2.0).grow(GreasePencilMark.stroke_width(bool(rg["hero"])) * 0.5 + look.pencil_ring_halo_px)
+				var bb := Rect2(Vector2(rg["c"]), Vector2.ZERO)
+				for q: Vector2 in rg["pts"]:
+					bb = bb.expand(q)
+				return bb.grow(GreasePencilMark.stroke_width(bool(rg["hero"])) * 0.5 + look.pencil_ring_halo_px)
 	return Rect2()
 
 

@@ -197,6 +197,55 @@ func layer(layer_name: StringName) -> Node3D:
 	return _layers.get(layer_name)
 
 
+## Critic r5 raid (quiet facades in the raid's plan step): sets city_building.gdshader's `quiet` on the buildings'
+## shared material (1.0 = untouched; RaidLook.plan_quiet gives the value). A dedicated uniform: the day / night sync
+## (set_night_share) re-sets window_gain / window_share / neon_gain each update, never `quiet`. A view call, no rule
+## reads it.
+func set_building_quiet(q: float) -> void:
+	apply_quiet(_building_mat, q)
+	# the signs, storefront bays, lamps and roof boards (city_neon / city_zoom_layer quads) are the pinpoint glitter too
+	for n: Node in find_children("*", "GeometryInstance3D", true, false):
+		var m := (n as GeometryInstance3D).material_override as ShaderMaterial
+		if m != null and m.shader != null and QUIET_SHADERS.has(m.shader.resource_path):
+			apply_quiet(m, q)
+
+
+## Critic r5 raid: the emissive quad shaders that take `quiet` too (signs, storefronts, lamps, roof boards).
+const QUIET_SHADERS: Array[String] = ["res://shaders/city/city_neon.gdshader", "res://shaders/city/city_zoom_layer.gdshader"]
+
+
+## Critic r5 raid: `quiet` `q` on building material `m` (none: nothing). Static, so it is testable on any material.
+static func apply_quiet(m: ShaderMaterial, q: float) -> void:
+	if m != null:
+		m.set_shader_parameter(&"quiet", q)
+
+
+## Critic r5 raid: the buildings' `quiet` now (1.0 when unset or without the material).
+func building_quiet() -> float:
+	return quiet_of(_building_mat)
+
+
+## Critic r5 raid: `quiet` on material `m` (1.0 when unset or none).
+static func quiet_of(m: ShaderMaterial) -> float:
+	var v: Variant = m.get_shader_parameter(&"quiet") if m != null else null
+	return float(v) if v != null else 1.0
+
+
+## Critic r5 raid (judge raid_ig4: "a yellow eye spotlight beam ... cuts across the target"): shows or hides every
+## landmark light beam (a mesh on the landmarks layer named with a word of cfg.landmark_footprint_skip, e.g. Halcyon
+## HQ's eye beam); the landmarks themselves stay. A view call, no rule reads it.
+func set_landmark_beams(on: bool) -> void:
+	var lm: Node3D = layer(&"landmarks")
+	if lm == null:
+		return
+	for n: Node in lm.find_children("*", "GeometryInstance3D", true, false):
+		var nm: String = String(n.name).to_lower()
+		for w: String in cfg.landmark_footprint_skip:
+			if nm.contains(w):
+				(n as GeometryInstance3D).visible = on
+				break
+
+
 ## Parents `node` under layer `layer_name`; `ground_pass`: its visual instances also draw
 ## in the ground-only pass (seen under see-through buildings).
 func add_to_layer(layer_name: StringName, node: Node3D, ground_pass: bool = false) -> void:

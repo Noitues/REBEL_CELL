@@ -10,6 +10,8 @@ render_mode cull_disabled, specular_disabled, shadows_disabled;
 const int CLASSES = 8;
 uniform float neon_tag = 0.42;
 uniform float emit = 1.0;
+// Critic r5 raid: the raid plan step's facade quiet (CityView3D.set_building_quiet; 1.0 = untouched, every other scene).
+uniform float quiet = 1.0;
 uniform vec4 fades[8];
 
 void fragment() {
@@ -38,5 +40,5 @@ void fragment() {
 		int code = int(floor(UV2.y + 0.5)) - 1;
 		fl = zr_flick(uint(code & 1023), (code >> 10) - 1);
 	}
-	EMISSION = COLOR.rgb * emit * k * fl;
+	EMISSION = COLOR.rgb * emit * k * fl * quiet;
 }
