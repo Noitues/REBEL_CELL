@@ -14113,3 +14113,14 @@ netrun deferred.
 ## SC4a: dev strip behind a flag (2026-11-17)
 - Decision: `CampaignConfigData.b_dev_strip` (default true, campaign_config.tres) sets whether the B game host draws its dev strip (SEED in the status text, SAVE / LOAD / RESTART FIGHT / LOG buttons, the F2 log) at start. F3 toggles it at runtime (`BGame.dev_strip`, `set_dev_strip`); the player view keeps MENU and HEAT / HQ / CREDITS. The status label stays in the tree (it anchors the credit flights). Default is SHOWN because the designer plays with seeded saves, restart and the log; captures turn it off with F3 / `set_dev_strip(false)`.
 - SC4a findings: end_05 (a lost campaign showing the won memo) is a capture-harness artifact (it sets only `c.result = "lost"`). The reward_10 HEAT +8 sticker is the pending clear Heat (`clear_heat`, applied by `_after_street` when the street ends), so the HUD is not stale: a wording / timing question for the designer. The worm prompt printed segment indices, now the wheel's pick numbers (`DefaceMarks.pick_words`).
+
+
+## Art: HQ integrity platter (2026-11-17)
+- Decision (designer 2026-11-17, HQ "Disk Map", concept alt_A2_int_c): HQ integrity on the HQ screen is a platter, `HqPlatter`
+  (`scripts/ui/b_hq/hq_platter.gd`), one wedge per point of max integrity round the /root hub, in the fight wheel's language (slice
+  screens split by gaps, a rim tick per wedge like the HP arc, the hub disc and ring). Intact wedges are cyan glass; damaged ones show
+  bit-rot only (dead sectors in `DISABLED`, `CELL_PINK` glitch flecks and scan tears with a `NEON_VIOLET` split ghost), with no word
+  and no tape; no red (reserved). The next REPAIR wedge (the first damaged one) is edged in `CELL_ACID` when the caller marks it and
+  integrity < max. The HUD bar keeps its integrity readout. Numbers: `content/config/hq_platter_look.tres` (HqPlatterLook); shader
+  `shaders/b_hq/hq_platter.gdshader`, its marks seeded by wedge index, its glitch clock a TIME ambient loop stopped under reduce
+  effects (no tween). Seam for build's SC6b layout: `show_integrity(integrity, max_integrity, next_repair)`.
