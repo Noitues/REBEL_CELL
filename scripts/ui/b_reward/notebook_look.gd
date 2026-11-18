@@ -238,6 +238,25 @@ const PATH := "res://content/config/notebook_look.tres"
 ## The soft paper shadow under a chip (NotebookChip.paint).
 @export var chip_shadow: Color = Palette.NO_TINT
 
+@export_group("Hand page")
+## r5 (fight A4, alt_A4.png): the fight's half page: the notebook's drop shadow on the desk (ink, reach px, passes),
+## the cool room light falling off down the page (its ink, the strength at the page's foot), the ink's tilts
+## (degrees: the heading and count, the pile counters), and the flip's paper back (its ink, the shade at the fold,
+## the curl's reach px), the shadow the fold lays on the new page and the lifted flap's shadow (offset px, alpha).
+@export var hand_shadow: Color = Palette.NO_TINT
+@export var hand_shadow_px: float = 16.0
+@export var hand_shadow_passes: int = 6
+@export var hand_light: Color = Palette.NO_TINT
+@export var hand_light_k: float = 0.3
+@export var hand_ink_tilt: float = -1.0
+@export var hand_piles_tilt: float = 1.0
+@export var flip_back: Color = Palette.NO_TINT
+@export var flip_fold_shade: float = 0.74
+@export var flip_curl_px: float = 220.0
+@export var flip_fold_shadow_a: float = 0.16
+@export var flip_flap_shadow_offset: Vector2 = Vector2(-9, 12)
+@export var flip_flap_shadow_a: float = 0.22
+
 @export_group("Over-cap token")
 ## r3: a held segment over the cap, as a small die-cut amber token: its fill, the white border px, the corner radius,
 ## the keyline, and the segment wedge marked on it.
