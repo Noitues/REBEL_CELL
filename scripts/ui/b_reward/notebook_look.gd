@@ -87,6 +87,7 @@ const PATH := "res://content/config/notebook_look.tres"
 ## The pen (marker black-blue), the red pen, the green pen, the grey pen (print-hand labels), the yellow highlighter,
 ## the acid selection, the cyan control (FLIP), and the rarity inks (common / uncommon / rare).
 @export var pen: Color = Palette.NO_TINT
+## CO2 batch 2: the red pen is for HARM marks only (a threat, an enemy); notes, stamps and the deck total use `pen`.
 @export var red_pen: Color = Palette.NO_TINT
 @export var green_pen: Color = Palette.NO_TINT
 @export var grey_pen: Color = Palette.NO_TINT
