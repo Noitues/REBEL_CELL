@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="NetrunKitDef" load_steps=519 format=3]
+[gd_resource type="Resource" script_class="NetrunKitDef" load_steps=524 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/netrun_kit_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://scripts/data/netrun_kit_piece.gd" id="2_piece"]
@@ -5439,6 +5439,28 @@ glow_scale = 2
 
 [sub_resource type="Resource" id="p_247"]
 script = ExtResource("2_piece")
+piece_id = "room_mainframe_w1"
+kind = "room"
+room_kind = "mainframe"
+zone = "any"
+file = "room_mainframe_w1.png"
+glow = "room_mainframe_w1_glow.png"
+size = Vector2(360.0, 240.0)
+anchor = Vector2(0.0, 240.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 220], "door_r": [360, 220], "figure": [213, 213], "pin": [180, 200]}
+variant = 0
+tags = PackedStringArray("e7_kind=shop", "e7_place=metro", "figure=True", "figure_pose=stand", "finish=plain", "host=metro", "node_types=shop", "room_kind=mainframe", "width=w1")
+family = "room_mainframe_w1"
+part = ""
+glow_pad = 60.0
+slice = Vector4(0.0, 0.0, 0.0, 0.0)
+nominal_h = 0.0
+glow_scale = 2
+
+[sub_resource type="Resource" id="p_248"]
+script = ExtResource("2_piece")
 piece_id = "room_mainframe_w13_basement_brick_nofig"
 kind = "room"
 room_kind = "mainframe"
@@ -5459,7 +5481,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_248"]
+[sub_resource type="Resource" id="p_249"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w13_basement_nofig"
 kind = "room"
@@ -5481,7 +5503,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_249"]
+[sub_resource type="Resource" id="p_250"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w13_metro_tile_nofig"
 kind = "room"
@@ -5503,7 +5525,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_250"]
+[sub_resource type="Resource" id="p_251"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w13_nofig"
 kind = "room"
@@ -5525,7 +5547,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_251"]
+[sub_resource type="Resource" id="p_252"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w13_office_nofig"
 kind = "room"
@@ -5547,7 +5569,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_252"]
+[sub_resource type="Resource" id="p_253"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w13_office_panel_nofig"
 kind = "room"
@@ -5569,7 +5591,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_253"]
+[sub_resource type="Resource" id="p_254"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w13_service_nofig"
 kind = "room"
@@ -5591,7 +5613,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_254"]
+[sub_resource type="Resource" id="p_255"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w13_service_panel_nofig"
 kind = "room"
@@ -5613,7 +5635,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_255"]
+[sub_resource type="Resource" id="p_256"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w13_sewer_brick_nofig"
 kind = "room"
@@ -5635,7 +5657,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_256"]
+[sub_resource type="Resource" id="p_257"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w13_sewer_nofig"
 kind = "room"
@@ -5657,7 +5679,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_257"]
+[sub_resource type="Resource" id="p_258"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w13_undercity_brick_nofig"
 kind = "room"
@@ -5679,7 +5701,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_258"]
+[sub_resource type="Resource" id="p_259"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w13_undercity_nofig"
 kind = "room"
@@ -5701,7 +5723,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_259"]
+[sub_resource type="Resource" id="p_260"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w13_utilities_nofig"
 kind = "room"
@@ -5723,7 +5745,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_260"]
+[sub_resource type="Resource" id="p_261"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w13_utilities_panel_nofig"
 kind = "room"
@@ -5745,7 +5767,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_261"]
+[sub_resource type="Resource" id="p_262"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w1_basement_brick_nofig"
 kind = "room"
@@ -5767,7 +5789,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_262"]
+[sub_resource type="Resource" id="p_263"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w1_basement_nofig"
 kind = "room"
@@ -5789,7 +5811,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_263"]
+[sub_resource type="Resource" id="p_264"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w1_metro_tile_nofig"
 kind = "room"
@@ -5811,7 +5833,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_264"]
+[sub_resource type="Resource" id="p_265"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w1_nofig"
 kind = "room"
@@ -5833,7 +5855,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_265"]
+[sub_resource type="Resource" id="p_266"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w1_office_nofig"
 kind = "room"
@@ -5855,7 +5877,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_266"]
+[sub_resource type="Resource" id="p_267"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w1_office_panel_nofig"
 kind = "room"
@@ -5877,7 +5899,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_267"]
+[sub_resource type="Resource" id="p_268"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w1_service_nofig"
 kind = "room"
@@ -5899,7 +5921,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_268"]
+[sub_resource type="Resource" id="p_269"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w1_service_panel_nofig"
 kind = "room"
@@ -5921,7 +5943,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_269"]
+[sub_resource type="Resource" id="p_270"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w1_sewer_brick_nofig"
 kind = "room"
@@ -5943,7 +5965,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_270"]
+[sub_resource type="Resource" id="p_271"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w1_sewer_nofig"
 kind = "room"
@@ -5965,7 +5987,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_271"]
+[sub_resource type="Resource" id="p_272"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w1_undercity_brick_nofig"
 kind = "room"
@@ -5987,7 +6009,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_272"]
+[sub_resource type="Resource" id="p_273"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w1_undercity_nofig"
 kind = "room"
@@ -6009,7 +6031,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_273"]
+[sub_resource type="Resource" id="p_274"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w1_utilities_nofig"
 kind = "room"
@@ -6031,7 +6053,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_274"]
+[sub_resource type="Resource" id="p_275"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w1_utilities_panel_nofig"
 kind = "room"
@@ -6053,7 +6075,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_275"]
+[sub_resource type="Resource" id="p_276"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w2_basement_brick_nofig"
 kind = "room"
@@ -6075,7 +6097,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_276"]
+[sub_resource type="Resource" id="p_277"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w2_basement_nofig"
 kind = "room"
@@ -6097,7 +6119,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_277"]
+[sub_resource type="Resource" id="p_278"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w2_metro_tile_nofig"
 kind = "room"
@@ -6119,7 +6141,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_278"]
+[sub_resource type="Resource" id="p_279"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w2_nofig"
 kind = "room"
@@ -6141,7 +6163,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_279"]
+[sub_resource type="Resource" id="p_280"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w2_office_nofig"
 kind = "room"
@@ -6163,7 +6185,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_280"]
+[sub_resource type="Resource" id="p_281"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w2_office_panel_nofig"
 kind = "room"
@@ -6185,7 +6207,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_281"]
+[sub_resource type="Resource" id="p_282"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w2_service_nofig"
 kind = "room"
@@ -6207,7 +6229,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_282"]
+[sub_resource type="Resource" id="p_283"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w2_service_panel_nofig"
 kind = "room"
@@ -6229,7 +6251,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_283"]
+[sub_resource type="Resource" id="p_284"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w2_sewer_brick_nofig"
 kind = "room"
@@ -6251,7 +6273,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_284"]
+[sub_resource type="Resource" id="p_285"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w2_sewer_nofig"
 kind = "room"
@@ -6273,7 +6295,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_285"]
+[sub_resource type="Resource" id="p_286"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w2_undercity_brick_nofig"
 kind = "room"
@@ -6295,7 +6317,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_286"]
+[sub_resource type="Resource" id="p_287"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w2_undercity_nofig"
 kind = "room"
@@ -6317,7 +6339,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_287"]
+[sub_resource type="Resource" id="p_288"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w2_utilities_nofig"
 kind = "room"
@@ -6339,7 +6361,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_288"]
+[sub_resource type="Resource" id="p_289"]
 script = ExtResource("2_piece")
 piece_id = "room_mainframe_w2_utilities_panel_nofig"
 kind = "room"
@@ -6361,7 +6383,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_289"]
+[sub_resource type="Resource" id="p_290"]
 script = ExtResource("2_piece")
 piece_id = "room_office_tall_jackin_nofig"
 kind = "room"
@@ -6383,7 +6405,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_290"]
+[sub_resource type="Resource" id="p_291"]
 script = ExtResource("2_piece")
 piece_id = "room_office_tall_nofig"
 kind = "room"
@@ -6405,7 +6427,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_291"]
+[sub_resource type="Resource" id="p_292"]
 script = ExtResource("2_piece")
 piece_id = "room_office_w13_jackin_nofig"
 kind = "room"
@@ -6427,7 +6449,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_292"]
+[sub_resource type="Resource" id="p_293"]
 script = ExtResource("2_piece")
 piece_id = "room_office_w13_nofig"
 kind = "room"
@@ -6449,7 +6471,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_293"]
+[sub_resource type="Resource" id="p_294"]
 script = ExtResource("2_piece")
 piece_id = "room_office_w1_jackin_nofig"
 kind = "room"
@@ -6471,7 +6493,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_294"]
+[sub_resource type="Resource" id="p_295"]
 script = ExtResource("2_piece")
 piece_id = "room_office_w1_nofig"
 kind = "room"
@@ -6493,7 +6515,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_295"]
+[sub_resource type="Resource" id="p_296"]
 script = ExtResource("2_piece")
 piece_id = "room_office_w2_jackin_nofig"
 kind = "room"
@@ -6515,7 +6537,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_296"]
+[sub_resource type="Resource" id="p_297"]
 script = ExtResource("2_piece")
 piece_id = "room_office_w2_nofig"
 kind = "room"
@@ -6537,7 +6559,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_297"]
+[sub_resource type="Resource" id="p_298"]
 script = ExtResource("2_piece")
 piece_id = "room_router_tall_basement_brick_nofig"
 kind = "room"
@@ -6559,7 +6581,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_298"]
+[sub_resource type="Resource" id="p_299"]
 script = ExtResource("2_piece")
 piece_id = "room_router_tall_basement_nofig"
 kind = "room"
@@ -6581,7 +6603,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_299"]
+[sub_resource type="Resource" id="p_300"]
 script = ExtResource("2_piece")
 piece_id = "room_router_tall_metro_nofig"
 kind = "room"
@@ -6603,7 +6625,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_300"]
+[sub_resource type="Resource" id="p_301"]
 script = ExtResource("2_piece")
 piece_id = "room_router_tall_metro_tile_nofig"
 kind = "room"
@@ -6625,7 +6647,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_301"]
+[sub_resource type="Resource" id="p_302"]
 script = ExtResource("2_piece")
 piece_id = "room_router_tall_nofig"
 kind = "room"
@@ -6647,7 +6669,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_302"]
+[sub_resource type="Resource" id="p_303"]
 script = ExtResource("2_piece")
 piece_id = "room_router_tall_office_nofig"
 kind = "room"
@@ -6669,7 +6691,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_303"]
+[sub_resource type="Resource" id="p_304"]
 script = ExtResource("2_piece")
 piece_id = "room_router_tall_office_panel_nofig"
 kind = "room"
@@ -6691,7 +6713,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_304"]
+[sub_resource type="Resource" id="p_305"]
 script = ExtResource("2_piece")
 piece_id = "room_router_tall_service_nofig"
 kind = "room"
@@ -6713,7 +6735,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_305"]
+[sub_resource type="Resource" id="p_306"]
 script = ExtResource("2_piece")
 piece_id = "room_router_tall_service_panel_nofig"
 kind = "room"
@@ -6735,7 +6757,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_306"]
+[sub_resource type="Resource" id="p_307"]
 script = ExtResource("2_piece")
 piece_id = "room_router_tall_sewer_brick_nofig"
 kind = "room"
@@ -6757,7 +6779,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_307"]
+[sub_resource type="Resource" id="p_308"]
 script = ExtResource("2_piece")
 piece_id = "room_router_tall_sewer_nofig"
 kind = "room"
@@ -6779,7 +6801,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_308"]
+[sub_resource type="Resource" id="p_309"]
 script = ExtResource("2_piece")
 piece_id = "room_router_tall_undercity_brick_nofig"
 kind = "room"
@@ -6801,7 +6823,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_309"]
+[sub_resource type="Resource" id="p_310"]
 script = ExtResource("2_piece")
 piece_id = "room_router_tall_utilities_nofig"
 kind = "room"
@@ -6823,7 +6845,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_310"]
+[sub_resource type="Resource" id="p_311"]
 script = ExtResource("2_piece")
 piece_id = "room_router_tall_utilities_panel_nofig"
 kind = "room"
@@ -6845,7 +6867,29 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_311"]
+[sub_resource type="Resource" id="p_312"]
+script = ExtResource("2_piece")
+piece_id = "room_router_w1"
+kind = "room"
+room_kind = "router"
+zone = "any"
+file = "room_router_w1.png"
+glow = "room_router_w1_glow.png"
+size = Vector2(360.0, 240.0)
+anchor = Vector2(0.0, 240.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 220], "door_r": [360, 220], "figure": [100, 210], "pin": [180, 200]}
+variant = 0
+tags = PackedStringArray("e7_kind=router", "e7_place=undercity", "figure=True", "figure_pose=sit", "finish=plain", "host=tunnel", "node_types=fight", "node_types=elite", "room_kind=router", "width=w1")
+family = "room_router_w1"
+part = ""
+glow_pad = 60.0
+slice = Vector4(0.0, 0.0, 0.0, 0.0)
+nominal_h = 0.0
+glow_scale = 2
+
+[sub_resource type="Resource" id="p_313"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w13_basement_brick_nofig"
 kind = "room"
@@ -6867,7 +6911,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_312"]
+[sub_resource type="Resource" id="p_314"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w13_basement_nofig"
 kind = "room"
@@ -6889,7 +6933,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_313"]
+[sub_resource type="Resource" id="p_315"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w13_metro_nofig"
 kind = "room"
@@ -6911,7 +6955,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_314"]
+[sub_resource type="Resource" id="p_316"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w13_metro_tile_nofig"
 kind = "room"
@@ -6933,7 +6977,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_315"]
+[sub_resource type="Resource" id="p_317"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w13_nofig"
 kind = "room"
@@ -6955,7 +6999,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_316"]
+[sub_resource type="Resource" id="p_318"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w13_office_nofig"
 kind = "room"
@@ -6977,7 +7021,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_317"]
+[sub_resource type="Resource" id="p_319"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w13_office_panel_nofig"
 kind = "room"
@@ -6999,7 +7043,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_318"]
+[sub_resource type="Resource" id="p_320"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w13_service_nofig"
 kind = "room"
@@ -7021,7 +7065,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_319"]
+[sub_resource type="Resource" id="p_321"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w13_service_panel_nofig"
 kind = "room"
@@ -7043,7 +7087,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_320"]
+[sub_resource type="Resource" id="p_322"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w13_sewer_brick_nofig"
 kind = "room"
@@ -7065,7 +7109,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_321"]
+[sub_resource type="Resource" id="p_323"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w13_sewer_nofig"
 kind = "room"
@@ -7087,7 +7131,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_322"]
+[sub_resource type="Resource" id="p_324"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w13_undercity_brick_nofig"
 kind = "room"
@@ -7109,7 +7153,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_323"]
+[sub_resource type="Resource" id="p_325"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w13_utilities_nofig"
 kind = "room"
@@ -7131,7 +7175,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_324"]
+[sub_resource type="Resource" id="p_326"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w13_utilities_panel_nofig"
 kind = "room"
@@ -7153,7 +7197,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_325"]
+[sub_resource type="Resource" id="p_327"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w1_basement_brick_nofig"
 kind = "room"
@@ -7175,7 +7219,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_326"]
+[sub_resource type="Resource" id="p_328"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w1_basement_nofig"
 kind = "room"
@@ -7197,7 +7241,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_327"]
+[sub_resource type="Resource" id="p_329"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w1_metro_nofig"
 kind = "room"
@@ -7219,7 +7263,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_328"]
+[sub_resource type="Resource" id="p_330"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w1_metro_tile_nofig"
 kind = "room"
@@ -7241,7 +7285,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_329"]
+[sub_resource type="Resource" id="p_331"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w1_nofig"
 kind = "room"
@@ -7263,7 +7307,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_330"]
+[sub_resource type="Resource" id="p_332"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w1_office_nofig"
 kind = "room"
@@ -7285,7 +7329,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_331"]
+[sub_resource type="Resource" id="p_333"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w1_office_panel_nofig"
 kind = "room"
@@ -7307,7 +7351,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_332"]
+[sub_resource type="Resource" id="p_334"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w1_service_nofig"
 kind = "room"
@@ -7329,7 +7373,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_333"]
+[sub_resource type="Resource" id="p_335"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w1_service_panel_nofig"
 kind = "room"
@@ -7351,7 +7395,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_334"]
+[sub_resource type="Resource" id="p_336"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w1_sewer_brick_nofig"
 kind = "room"
@@ -7373,7 +7417,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_335"]
+[sub_resource type="Resource" id="p_337"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w1_sewer_nofig"
 kind = "room"
@@ -7395,7 +7439,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_336"]
+[sub_resource type="Resource" id="p_338"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w1_undercity_brick_nofig"
 kind = "room"
@@ -7417,7 +7461,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_337"]
+[sub_resource type="Resource" id="p_339"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w1_utilities_nofig"
 kind = "room"
@@ -7439,7 +7483,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_338"]
+[sub_resource type="Resource" id="p_340"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w1_utilities_panel_nofig"
 kind = "room"
@@ -7461,7 +7505,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_339"]
+[sub_resource type="Resource" id="p_341"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w2_basement_brick_nofig"
 kind = "room"
@@ -7483,7 +7527,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_340"]
+[sub_resource type="Resource" id="p_342"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w2_basement_nofig"
 kind = "room"
@@ -7505,7 +7549,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_341"]
+[sub_resource type="Resource" id="p_343"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w2_metro_nofig"
 kind = "room"
@@ -7527,7 +7571,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_342"]
+[sub_resource type="Resource" id="p_344"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w2_metro_tile_nofig"
 kind = "room"
@@ -7549,7 +7593,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_343"]
+[sub_resource type="Resource" id="p_345"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w2_nofig"
 kind = "room"
@@ -7571,7 +7615,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_344"]
+[sub_resource type="Resource" id="p_346"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w2_office_nofig"
 kind = "room"
@@ -7593,7 +7637,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_345"]
+[sub_resource type="Resource" id="p_347"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w2_office_panel_nofig"
 kind = "room"
@@ -7615,7 +7659,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_346"]
+[sub_resource type="Resource" id="p_348"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w2_service_nofig"
 kind = "room"
@@ -7637,7 +7681,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_347"]
+[sub_resource type="Resource" id="p_349"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w2_service_panel_nofig"
 kind = "room"
@@ -7659,7 +7703,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_348"]
+[sub_resource type="Resource" id="p_350"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w2_sewer_brick_nofig"
 kind = "room"
@@ -7681,7 +7725,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_349"]
+[sub_resource type="Resource" id="p_351"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w2_sewer_nofig"
 kind = "room"
@@ -7703,7 +7747,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_350"]
+[sub_resource type="Resource" id="p_352"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w2_undercity_brick_nofig"
 kind = "room"
@@ -7725,7 +7769,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_351"]
+[sub_resource type="Resource" id="p_353"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w2_utilities_nofig"
 kind = "room"
@@ -7747,7 +7791,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_352"]
+[sub_resource type="Resource" id="p_354"]
 script = ExtResource("2_piece")
 piece_id = "room_router_w2_utilities_panel_nofig"
 kind = "room"
@@ -7769,7 +7813,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_353"]
+[sub_resource type="Resource" id="p_355"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_tall_basement_brick_nofig"
 kind = "room"
@@ -7791,7 +7835,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_354"]
+[sub_resource type="Resource" id="p_356"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_tall_basement_nofig"
 kind = "room"
@@ -7813,7 +7857,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_355"]
+[sub_resource type="Resource" id="p_357"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_tall_metro_nofig"
 kind = "room"
@@ -7835,7 +7879,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_356"]
+[sub_resource type="Resource" id="p_358"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_tall_metro_tile_nofig"
 kind = "room"
@@ -7857,7 +7901,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_357"]
+[sub_resource type="Resource" id="p_359"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_tall_nofig"
 kind = "room"
@@ -7879,7 +7923,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_358"]
+[sub_resource type="Resource" id="p_360"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_tall_office_nofig"
 kind = "room"
@@ -7901,7 +7945,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_359"]
+[sub_resource type="Resource" id="p_361"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_tall_office_panel_nofig"
 kind = "room"
@@ -7923,7 +7967,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_360"]
+[sub_resource type="Resource" id="p_362"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_tall_service_panel_nofig"
 kind = "room"
@@ -7945,7 +7989,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_361"]
+[sub_resource type="Resource" id="p_363"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_tall_sewer_brick_nofig"
 kind = "room"
@@ -7967,7 +8011,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_362"]
+[sub_resource type="Resource" id="p_364"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_tall_sewer_nofig"
 kind = "room"
@@ -7989,7 +8033,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_363"]
+[sub_resource type="Resource" id="p_365"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_tall_undercity_brick_nofig"
 kind = "room"
@@ -8011,7 +8055,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_364"]
+[sub_resource type="Resource" id="p_366"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_tall_undercity_nofig"
 kind = "room"
@@ -8033,7 +8077,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_365"]
+[sub_resource type="Resource" id="p_367"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_tall_utilities_nofig"
 kind = "room"
@@ -8055,7 +8099,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_366"]
+[sub_resource type="Resource" id="p_368"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_tall_utilities_panel_nofig"
 kind = "room"
@@ -8077,7 +8121,29 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_367"]
+[sub_resource type="Resource" id="p_369"]
+script = ExtResource("2_piece")
+piece_id = "room_server_rack_w1"
+kind = "room"
+room_kind = "server_rack"
+zone = "any"
+file = "room_server_rack_w1.png"
+glow = "room_server_rack_w1_glow.png"
+size = Vector2(360.0, 240.0)
+anchor = Vector2(0.0, 240.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 220], "door_r": [360, 220], "figure": [165, 216], "pin": [180, 200]}
+variant = 0
+tags = PackedStringArray("e7_kind=rack", "e7_place=service", "figure=True", "figure_pose=stand", "finish=plain", "host=service_corridor", "node_types=rack", "room_kind=server_rack", "width=w1")
+family = "room_server_rack_w1"
+part = ""
+glow_pad = 60.0
+slice = Vector4(0.0, 0.0, 0.0, 0.0)
+nominal_h = 0.0
+glow_scale = 2
+
+[sub_resource type="Resource" id="p_370"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w13_basement_brick_nofig"
 kind = "room"
@@ -8099,7 +8165,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_368"]
+[sub_resource type="Resource" id="p_371"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w13_basement_nofig"
 kind = "room"
@@ -8121,7 +8187,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_369"]
+[sub_resource type="Resource" id="p_372"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w13_metro_nofig"
 kind = "room"
@@ -8143,7 +8209,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_370"]
+[sub_resource type="Resource" id="p_373"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w13_metro_tile_nofig"
 kind = "room"
@@ -8165,7 +8231,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_371"]
+[sub_resource type="Resource" id="p_374"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w13_nofig"
 kind = "room"
@@ -8187,7 +8253,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_372"]
+[sub_resource type="Resource" id="p_375"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w13_office_nofig"
 kind = "room"
@@ -8209,7 +8275,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_373"]
+[sub_resource type="Resource" id="p_376"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w13_office_panel_nofig"
 kind = "room"
@@ -8231,7 +8297,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_374"]
+[sub_resource type="Resource" id="p_377"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w13_service_panel_nofig"
 kind = "room"
@@ -8253,7 +8319,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_375"]
+[sub_resource type="Resource" id="p_378"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w13_sewer_brick_nofig"
 kind = "room"
@@ -8275,7 +8341,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_376"]
+[sub_resource type="Resource" id="p_379"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w13_sewer_nofig"
 kind = "room"
@@ -8297,7 +8363,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_377"]
+[sub_resource type="Resource" id="p_380"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w13_undercity_brick_nofig"
 kind = "room"
@@ -8319,7 +8385,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_378"]
+[sub_resource type="Resource" id="p_381"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w13_undercity_nofig"
 kind = "room"
@@ -8341,7 +8407,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_379"]
+[sub_resource type="Resource" id="p_382"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w13_utilities_nofig"
 kind = "room"
@@ -8363,7 +8429,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_380"]
+[sub_resource type="Resource" id="p_383"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w13_utilities_panel_nofig"
 kind = "room"
@@ -8385,7 +8451,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_381"]
+[sub_resource type="Resource" id="p_384"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w1_basement_brick_nofig"
 kind = "room"
@@ -8407,7 +8473,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_382"]
+[sub_resource type="Resource" id="p_385"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w1_basement_nofig"
 kind = "room"
@@ -8429,7 +8495,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_383"]
+[sub_resource type="Resource" id="p_386"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w1_metro_nofig"
 kind = "room"
@@ -8451,7 +8517,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_384"]
+[sub_resource type="Resource" id="p_387"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w1_metro_tile_nofig"
 kind = "room"
@@ -8473,7 +8539,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_385"]
+[sub_resource type="Resource" id="p_388"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w1_nofig"
 kind = "room"
@@ -8495,7 +8561,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_386"]
+[sub_resource type="Resource" id="p_389"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w1_office_nofig"
 kind = "room"
@@ -8517,7 +8583,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_387"]
+[sub_resource type="Resource" id="p_390"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w1_office_panel_nofig"
 kind = "room"
@@ -8539,7 +8605,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_388"]
+[sub_resource type="Resource" id="p_391"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w1_service_panel_nofig"
 kind = "room"
@@ -8561,7 +8627,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_389"]
+[sub_resource type="Resource" id="p_392"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w1_sewer_brick_nofig"
 kind = "room"
@@ -8583,7 +8649,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_390"]
+[sub_resource type="Resource" id="p_393"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w1_sewer_nofig"
 kind = "room"
@@ -8605,7 +8671,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_391"]
+[sub_resource type="Resource" id="p_394"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w1_undercity_brick_nofig"
 kind = "room"
@@ -8627,7 +8693,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_392"]
+[sub_resource type="Resource" id="p_395"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w1_undercity_nofig"
 kind = "room"
@@ -8649,7 +8715,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_393"]
+[sub_resource type="Resource" id="p_396"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w1_utilities_nofig"
 kind = "room"
@@ -8671,7 +8737,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_394"]
+[sub_resource type="Resource" id="p_397"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w1_utilities_panel_nofig"
 kind = "room"
@@ -8693,7 +8759,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_395"]
+[sub_resource type="Resource" id="p_398"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w2_basement_brick_nofig"
 kind = "room"
@@ -8715,7 +8781,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_396"]
+[sub_resource type="Resource" id="p_399"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w2_basement_nofig"
 kind = "room"
@@ -8737,7 +8803,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_397"]
+[sub_resource type="Resource" id="p_400"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w2_metro_nofig"
 kind = "room"
@@ -8759,7 +8825,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_398"]
+[sub_resource type="Resource" id="p_401"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w2_metro_tile_nofig"
 kind = "room"
@@ -8781,7 +8847,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_399"]
+[sub_resource type="Resource" id="p_402"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w2_nofig"
 kind = "room"
@@ -8803,7 +8869,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_400"]
+[sub_resource type="Resource" id="p_403"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w2_office_nofig"
 kind = "room"
@@ -8825,7 +8891,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_401"]
+[sub_resource type="Resource" id="p_404"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w2_office_panel_nofig"
 kind = "room"
@@ -8847,7 +8913,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_402"]
+[sub_resource type="Resource" id="p_405"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w2_service_panel_nofig"
 kind = "room"
@@ -8869,7 +8935,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_403"]
+[sub_resource type="Resource" id="p_406"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w2_sewer_brick_nofig"
 kind = "room"
@@ -8891,7 +8957,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_404"]
+[sub_resource type="Resource" id="p_407"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w2_sewer_nofig"
 kind = "room"
@@ -8913,7 +8979,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_405"]
+[sub_resource type="Resource" id="p_408"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w2_undercity_brick_nofig"
 kind = "room"
@@ -8935,7 +9001,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_406"]
+[sub_resource type="Resource" id="p_409"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w2_undercity_nofig"
 kind = "room"
@@ -8957,7 +9023,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_407"]
+[sub_resource type="Resource" id="p_410"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w2_utilities_nofig"
 kind = "room"
@@ -8979,7 +9045,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_408"]
+[sub_resource type="Resource" id="p_411"]
 script = ExtResource("2_piece")
 piece_id = "room_server_rack_w2_utilities_panel_nofig"
 kind = "room"
@@ -9001,7 +9067,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_409"]
+[sub_resource type="Resource" id="p_412"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_tall_basement_brick_nofig"
 kind = "room"
@@ -9023,7 +9089,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_410"]
+[sub_resource type="Resource" id="p_413"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_tall_basement_nofig"
 kind = "room"
@@ -9045,7 +9111,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_411"]
+[sub_resource type="Resource" id="p_414"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_tall_metro_nofig"
 kind = "room"
@@ -9067,7 +9133,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_412"]
+[sub_resource type="Resource" id="p_415"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_tall_metro_tile_nofig"
 kind = "room"
@@ -9089,7 +9155,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_413"]
+[sub_resource type="Resource" id="p_416"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_tall_nofig"
 kind = "room"
@@ -9111,7 +9177,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_414"]
+[sub_resource type="Resource" id="p_417"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_tall_office_nofig"
 kind = "room"
@@ -9133,7 +9199,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_415"]
+[sub_resource type="Resource" id="p_418"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_tall_office_panel_nofig"
 kind = "room"
@@ -9155,7 +9221,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_416"]
+[sub_resource type="Resource" id="p_419"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_tall_service_nofig"
 kind = "room"
@@ -9177,7 +9243,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_417"]
+[sub_resource type="Resource" id="p_420"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_tall_service_panel_nofig"
 kind = "room"
@@ -9199,7 +9265,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_418"]
+[sub_resource type="Resource" id="p_421"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_tall_sewer_brick_nofig"
 kind = "room"
@@ -9221,7 +9287,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_419"]
+[sub_resource type="Resource" id="p_422"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_tall_sewer_nofig"
 kind = "room"
@@ -9243,7 +9309,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_420"]
+[sub_resource type="Resource" id="p_423"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_tall_undercity_brick_nofig"
 kind = "room"
@@ -9265,7 +9331,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_421"]
+[sub_resource type="Resource" id="p_424"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_tall_undercity_nofig"
 kind = "room"
@@ -9287,7 +9353,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_422"]
+[sub_resource type="Resource" id="p_425"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_tall_utilities_panel_nofig"
 kind = "room"
@@ -9309,7 +9375,29 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_423"]
+[sub_resource type="Resource" id="p_426"]
+script = ExtResource("2_piece")
+piece_id = "room_terminal_w1"
+kind = "room"
+room_kind = "terminal"
+zone = "any"
+file = "room_terminal_w1.png"
+glow = "room_terminal_w1_glow.png"
+size = Vector2(360.0, 240.0)
+anchor = Vector2(0.0, 240.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 220], "door_r": [360, 220], "figure": [228, 210], "pin": [180, 200]}
+variant = 0
+tags = PackedStringArray("e7_kind=terminal", "e7_place=utilities", "figure=True", "figure_pose=stand", "finish=plain", "host=utility", "node_types=event", "room_kind=terminal", "width=w1")
+family = "room_terminal_w1"
+part = ""
+glow_pad = 60.0
+slice = Vector4(0.0, 0.0, 0.0, 0.0)
+nominal_h = 0.0
+glow_scale = 2
+
+[sub_resource type="Resource" id="p_427"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w13_basement_brick_nofig"
 kind = "room"
@@ -9331,7 +9419,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_424"]
+[sub_resource type="Resource" id="p_428"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w13_basement_nofig"
 kind = "room"
@@ -9353,7 +9441,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_425"]
+[sub_resource type="Resource" id="p_429"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w13_metro_nofig"
 kind = "room"
@@ -9375,7 +9463,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_426"]
+[sub_resource type="Resource" id="p_430"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w13_metro_tile_nofig"
 kind = "room"
@@ -9397,7 +9485,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_427"]
+[sub_resource type="Resource" id="p_431"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w13_nofig"
 kind = "room"
@@ -9419,7 +9507,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_428"]
+[sub_resource type="Resource" id="p_432"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w13_office_nofig"
 kind = "room"
@@ -9441,7 +9529,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_429"]
+[sub_resource type="Resource" id="p_433"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w13_office_panel_nofig"
 kind = "room"
@@ -9463,7 +9551,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_430"]
+[sub_resource type="Resource" id="p_434"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w13_service_nofig"
 kind = "room"
@@ -9485,7 +9573,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_431"]
+[sub_resource type="Resource" id="p_435"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w13_service_panel_nofig"
 kind = "room"
@@ -9507,7 +9595,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_432"]
+[sub_resource type="Resource" id="p_436"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w13_sewer_brick_nofig"
 kind = "room"
@@ -9529,7 +9617,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_433"]
+[sub_resource type="Resource" id="p_437"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w13_sewer_nofig"
 kind = "room"
@@ -9551,7 +9639,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_434"]
+[sub_resource type="Resource" id="p_438"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w13_undercity_brick_nofig"
 kind = "room"
@@ -9573,7 +9661,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_435"]
+[sub_resource type="Resource" id="p_439"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w13_undercity_nofig"
 kind = "room"
@@ -9595,7 +9683,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_436"]
+[sub_resource type="Resource" id="p_440"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w13_utilities_panel_nofig"
 kind = "room"
@@ -9617,7 +9705,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_437"]
+[sub_resource type="Resource" id="p_441"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w1_basement_brick_nofig"
 kind = "room"
@@ -9639,7 +9727,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_438"]
+[sub_resource type="Resource" id="p_442"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w1_basement_nofig"
 kind = "room"
@@ -9661,7 +9749,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_439"]
+[sub_resource type="Resource" id="p_443"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w1_metro_nofig"
 kind = "room"
@@ -9683,7 +9771,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_440"]
+[sub_resource type="Resource" id="p_444"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w1_metro_tile_nofig"
 kind = "room"
@@ -9705,7 +9793,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_441"]
+[sub_resource type="Resource" id="p_445"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w1_nofig"
 kind = "room"
@@ -9727,7 +9815,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_442"]
+[sub_resource type="Resource" id="p_446"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w1_office_nofig"
 kind = "room"
@@ -9749,7 +9837,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_443"]
+[sub_resource type="Resource" id="p_447"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w1_office_panel_nofig"
 kind = "room"
@@ -9771,7 +9859,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_444"]
+[sub_resource type="Resource" id="p_448"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w1_service_nofig"
 kind = "room"
@@ -9793,7 +9881,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_445"]
+[sub_resource type="Resource" id="p_449"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w1_service_panel_nofig"
 kind = "room"
@@ -9815,7 +9903,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_446"]
+[sub_resource type="Resource" id="p_450"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w1_sewer_brick_nofig"
 kind = "room"
@@ -9837,7 +9925,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_447"]
+[sub_resource type="Resource" id="p_451"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w1_sewer_nofig"
 kind = "room"
@@ -9859,7 +9947,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_448"]
+[sub_resource type="Resource" id="p_452"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w1_undercity_brick_nofig"
 kind = "room"
@@ -9881,7 +9969,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_449"]
+[sub_resource type="Resource" id="p_453"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w1_undercity_nofig"
 kind = "room"
@@ -9903,7 +9991,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_450"]
+[sub_resource type="Resource" id="p_454"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w1_utilities_panel_nofig"
 kind = "room"
@@ -9925,7 +10013,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_451"]
+[sub_resource type="Resource" id="p_455"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w2_basement_brick_nofig"
 kind = "room"
@@ -9947,7 +10035,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_452"]
+[sub_resource type="Resource" id="p_456"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w2_basement_nofig"
 kind = "room"
@@ -9969,7 +10057,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_453"]
+[sub_resource type="Resource" id="p_457"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w2_metro_nofig"
 kind = "room"
@@ -9991,7 +10079,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_454"]
+[sub_resource type="Resource" id="p_458"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w2_metro_tile_nofig"
 kind = "room"
@@ -10013,7 +10101,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_455"]
+[sub_resource type="Resource" id="p_459"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w2_nofig"
 kind = "room"
@@ -10035,7 +10123,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_456"]
+[sub_resource type="Resource" id="p_460"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w2_office_nofig"
 kind = "room"
@@ -10057,7 +10145,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_457"]
+[sub_resource type="Resource" id="p_461"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w2_office_panel_nofig"
 kind = "room"
@@ -10079,7 +10167,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_458"]
+[sub_resource type="Resource" id="p_462"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w2_service_nofig"
 kind = "room"
@@ -10101,7 +10189,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_459"]
+[sub_resource type="Resource" id="p_463"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w2_service_panel_nofig"
 kind = "room"
@@ -10123,7 +10211,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_460"]
+[sub_resource type="Resource" id="p_464"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w2_sewer_brick_nofig"
 kind = "room"
@@ -10145,7 +10233,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_461"]
+[sub_resource type="Resource" id="p_465"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w2_sewer_nofig"
 kind = "room"
@@ -10167,7 +10255,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_462"]
+[sub_resource type="Resource" id="p_466"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w2_undercity_brick_nofig"
 kind = "room"
@@ -10189,7 +10277,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_463"]
+[sub_resource type="Resource" id="p_467"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w2_undercity_nofig"
 kind = "room"
@@ -10211,7 +10299,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_464"]
+[sub_resource type="Resource" id="p_468"]
 script = ExtResource("2_piece")
 piece_id = "room_terminal_w2_utilities_panel_nofig"
 kind = "room"
@@ -10233,7 +10321,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_465"]
+[sub_resource type="Resource" id="p_469"]
 script = ExtResource("2_piece")
 piece_id = "room_tunnel_room_tall_nofig"
 kind = "room"
@@ -10255,7 +10343,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_466"]
+[sub_resource type="Resource" id="p_470"]
 script = ExtResource("2_piece")
 piece_id = "room_tunnel_room_tall_sewer_nofig"
 kind = "room"
@@ -10277,7 +10365,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_467"]
+[sub_resource type="Resource" id="p_471"]
 script = ExtResource("2_piece")
 piece_id = "room_tunnel_room_w13_nofig"
 kind = "room"
@@ -10299,7 +10387,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_468"]
+[sub_resource type="Resource" id="p_472"]
 script = ExtResource("2_piece")
 piece_id = "room_tunnel_room_w13_sewer_nofig"
 kind = "room"
@@ -10321,7 +10409,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_469"]
+[sub_resource type="Resource" id="p_473"]
 script = ExtResource("2_piece")
 piece_id = "room_tunnel_room_w1_nofig"
 kind = "room"
@@ -10343,7 +10431,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_470"]
+[sub_resource type="Resource" id="p_474"]
 script = ExtResource("2_piece")
 piece_id = "room_tunnel_room_w1_sewer_nofig"
 kind = "room"
@@ -10365,7 +10453,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_471"]
+[sub_resource type="Resource" id="p_475"]
 script = ExtResource("2_piece")
 piece_id = "room_tunnel_room_w2_nofig"
 kind = "room"
@@ -10387,7 +10475,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_472"]
+[sub_resource type="Resource" id="p_476"]
 script = ExtResource("2_piece")
 piece_id = "room_tunnel_room_w2_sewer_nofig"
 kind = "room"
@@ -10409,7 +10497,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_473"]
+[sub_resource type="Resource" id="p_477"]
 script = ExtResource("2_piece")
 piece_id = "room_vault_tall_basement_nofig"
 kind = "room"
@@ -10431,7 +10519,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_474"]
+[sub_resource type="Resource" id="p_478"]
 script = ExtResource("2_piece")
 piece_id = "room_vault_tall_nofig"
 kind = "room"
@@ -10453,7 +10541,29 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_475"]
+[sub_resource type="Resource" id="p_479"]
+script = ExtResource("2_piece")
+piece_id = "room_vault_w1"
+kind = "room"
+room_kind = "vault"
+zone = "any"
+file = "room_vault_w1.png"
+glow = "room_vault_w1_glow.png"
+size = Vector2(360.0, 240.0)
+anchor = Vector2(0.0, 240.0)
+tile = "none"
+layer = 40
+slots = {"door_l": [0, 220], "door_r": [360, 220], "figure": [154, 206], "pin": [180, 200]}
+variant = 0
+tags = PackedStringArray("e7_kind=target", "e7_place=vault", "figure=True", "figure_pose=stand", "finish=plain", "host=data_vault", "node_types=boss", "room_kind=vault", "width=w1")
+family = "room_vault_w1"
+part = ""
+glow_pad = 60.0
+slice = Vector4(0.0, 0.0, 0.0, 0.0)
+nominal_h = 0.0
+glow_scale = 2
+
+[sub_resource type="Resource" id="p_480"]
 script = ExtResource("2_piece")
 piece_id = "room_vault_w13_basement_nofig"
 kind = "room"
@@ -10475,7 +10585,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_476"]
+[sub_resource type="Resource" id="p_481"]
 script = ExtResource("2_piece")
 piece_id = "room_vault_w13_nofig"
 kind = "room"
@@ -10497,7 +10607,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_477"]
+[sub_resource type="Resource" id="p_482"]
 script = ExtResource("2_piece")
 piece_id = "room_vault_w1_basement_nofig"
 kind = "room"
@@ -10519,7 +10629,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_478"]
+[sub_resource type="Resource" id="p_483"]
 script = ExtResource("2_piece")
 piece_id = "room_vault_w1_nofig"
 kind = "room"
@@ -10541,7 +10651,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_479"]
+[sub_resource type="Resource" id="p_484"]
 script = ExtResource("2_piece")
 piece_id = "room_vault_w2_basement_nofig"
 kind = "room"
@@ -10563,7 +10673,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_480"]
+[sub_resource type="Resource" id="p_485"]
 script = ExtResource("2_piece")
 piece_id = "room_vault_w2_nofig"
 kind = "room"
@@ -10585,7 +10695,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_481"]
+[sub_resource type="Resource" id="p_486"]
 script = ExtResource("2_piece")
 piece_id = "room_workshop_tall_nofig"
 kind = "room"
@@ -10607,7 +10717,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_482"]
+[sub_resource type="Resource" id="p_487"]
 script = ExtResource("2_piece")
 piece_id = "room_workshop_tall_office_nofig"
 kind = "room"
@@ -10629,7 +10739,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_483"]
+[sub_resource type="Resource" id="p_488"]
 script = ExtResource("2_piece")
 piece_id = "room_workshop_tall_utilities_nofig"
 kind = "room"
@@ -10651,7 +10761,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_484"]
+[sub_resource type="Resource" id="p_489"]
 script = ExtResource("2_piece")
 piece_id = "room_workshop_w13_nofig"
 kind = "room"
@@ -10673,7 +10783,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_485"]
+[sub_resource type="Resource" id="p_490"]
 script = ExtResource("2_piece")
 piece_id = "room_workshop_w13_office_nofig"
 kind = "room"
@@ -10695,7 +10805,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_486"]
+[sub_resource type="Resource" id="p_491"]
 script = ExtResource("2_piece")
 piece_id = "room_workshop_w13_utilities_nofig"
 kind = "room"
@@ -10717,7 +10827,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_487"]
+[sub_resource type="Resource" id="p_492"]
 script = ExtResource("2_piece")
 piece_id = "room_workshop_w1_nofig"
 kind = "room"
@@ -10739,7 +10849,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_488"]
+[sub_resource type="Resource" id="p_493"]
 script = ExtResource("2_piece")
 piece_id = "room_workshop_w1_office_nofig"
 kind = "room"
@@ -10761,7 +10871,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_489"]
+[sub_resource type="Resource" id="p_494"]
 script = ExtResource("2_piece")
 piece_id = "room_workshop_w1_utilities_nofig"
 kind = "room"
@@ -10783,7 +10893,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_490"]
+[sub_resource type="Resource" id="p_495"]
 script = ExtResource("2_piece")
 piece_id = "room_workshop_w2_nofig"
 kind = "room"
@@ -10805,7 +10915,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_491"]
+[sub_resource type="Resource" id="p_496"]
 script = ExtResource("2_piece")
 piece_id = "room_workshop_w2_office_nofig"
 kind = "room"
@@ -10827,7 +10937,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_492"]
+[sub_resource type="Resource" id="p_497"]
 script = ExtResource("2_piece")
 piece_id = "room_workshop_w2_utilities_nofig"
 kind = "room"
@@ -10849,7 +10959,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 2
 
-[sub_resource type="Resource" id="p_493"]
+[sub_resource type="Resource" id="p_498"]
 script = ExtResource("2_piece")
 piece_id = "sky_band"
 kind = "sky"
@@ -10871,7 +10981,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_494"]
+[sub_resource type="Resource" id="p_499"]
 script = ExtResource("2_piece")
 piece_id = "sky_glow"
 kind = "sky"
@@ -10893,7 +11003,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_495"]
+[sub_resource type="Resource" id="p_500"]
 script = ExtResource("2_piece")
 piece_id = "sky_rain"
 kind = "sky"
@@ -10915,7 +11025,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_496"]
+[sub_resource type="Resource" id="p_501"]
 script = ExtResource("2_piece")
 piece_id = "stair_core"
 kind = "stair"
@@ -10937,7 +11047,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_497"]
+[sub_resource type="Resource" id="p_502"]
 script = ExtResource("2_piece")
 piece_id = "stair_core_up"
 kind = "stair"
@@ -10959,7 +11069,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_498"]
+[sub_resource type="Resource" id="p_503"]
 script = ExtResource("2_piece")
 piece_id = "stair_ladder"
 kind = "stair"
@@ -10981,7 +11091,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_499"]
+[sub_resource type="Resource" id="p_504"]
 script = ExtResource("2_piece")
 piece_id = "stair_lift"
 kind = "stair"
@@ -11003,7 +11113,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_500"]
+[sub_resource type="Resource" id="p_505"]
 script = ExtResource("2_piece")
 piece_id = "stair_lift_cab"
 kind = "stair"
@@ -11025,7 +11135,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 0.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_501"]
+[sub_resource type="Resource" id="p_506"]
 script = ExtResource("2_piece")
 piece_id = "stratum_clay_0"
 kind = "stratum"
@@ -11047,7 +11157,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 360.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_502"]
+[sub_resource type="Resource" id="p_507"]
 script = ExtResource("2_piece")
 piece_id = "stratum_clay_1"
 kind = "stratum"
@@ -11069,7 +11179,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 360.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_503"]
+[sub_resource type="Resource" id="p_508"]
 script = ExtResource("2_piece")
 piece_id = "stratum_clay_2"
 kind = "stratum"
@@ -11091,7 +11201,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 360.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_504"]
+[sub_resource type="Resource" id="p_509"]
 script = ExtResource("2_piece")
 piece_id = "stratum_deep_0"
 kind = "stratum"
@@ -11113,7 +11223,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 260.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_505"]
+[sub_resource type="Resource" id="p_510"]
 script = ExtResource("2_piece")
 piece_id = "stratum_deep_1"
 kind = "stratum"
@@ -11135,7 +11245,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 260.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_506"]
+[sub_resource type="Resource" id="p_511"]
 script = ExtResource("2_piece")
 piece_id = "stratum_fill_0"
 kind = "stratum"
@@ -11157,7 +11267,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 112.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_507"]
+[sub_resource type="Resource" id="p_512"]
 script = ExtResource("2_piece")
 piece_id = "stratum_fill_1"
 kind = "stratum"
@@ -11179,7 +11289,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 112.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_508"]
+[sub_resource type="Resource" id="p_513"]
 script = ExtResource("2_piece")
 piece_id = "stratum_fill_2"
 kind = "stratum"
@@ -11201,7 +11311,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 112.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_509"]
+[sub_resource type="Resource" id="p_514"]
 script = ExtResource("2_piece")
 piece_id = "stratum_paving_0"
 kind = "stratum"
@@ -11223,7 +11333,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 48.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_510"]
+[sub_resource type="Resource" id="p_515"]
 script = ExtResource("2_piece")
 piece_id = "stratum_paving_1"
 kind = "stratum"
@@ -11245,7 +11355,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 48.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_511"]
+[sub_resource type="Resource" id="p_516"]
 script = ExtResource("2_piece")
 piece_id = "stratum_rock_0"
 kind = "stratum"
@@ -11267,7 +11377,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 430.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_512"]
+[sub_resource type="Resource" id="p_517"]
 script = ExtResource("2_piece")
 piece_id = "stratum_rock_1"
 kind = "stratum"
@@ -11289,7 +11399,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 430.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_513"]
+[sub_resource type="Resource" id="p_518"]
 script = ExtResource("2_piece")
 piece_id = "stratum_rock_2"
 kind = "stratum"
@@ -11311,7 +11421,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 430.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_514"]
+[sub_resource type="Resource" id="p_519"]
 script = ExtResource("2_piece")
 piece_id = "stratum_water_table_0"
 kind = "stratum"
@@ -11333,7 +11443,7 @@ slice = Vector4(0.0, 0.0, 0.0, 0.0)
 nominal_h = 40.0
 glow_scale = 1
 
-[sub_resource type="Resource" id="p_515"]
+[sub_resource type="Resource" id="p_520"]
 script = ExtResource("2_piece")
 piece_id = "stratum_water_table_1"
 kind = "stratum"
@@ -11364,4 +11474,4 @@ band_h = 260.0
 px_per_m = 80.0
 px_per_au = 50.0
 stub = false
-pieces = Array[ExtResource("2_piece")]([SubResource("p_0"), SubResource("p_1"), SubResource("p_2"), SubResource("p_3"), SubResource("p_4"), SubResource("p_5"), SubResource("p_6"), SubResource("p_7"), SubResource("p_8"), SubResource("p_9"), SubResource("p_10"), SubResource("p_11"), SubResource("p_12"), SubResource("p_13"), SubResource("p_14"), SubResource("p_15"), SubResource("p_16"), SubResource("p_17"), SubResource("p_18"), SubResource("p_19"), SubResource("p_20"), SubResource("p_21"), SubResource("p_22"), SubResource("p_23"), SubResource("p_24"), SubResource("p_25"), SubResource("p_26"), SubResource("p_27"), SubResource("p_28"), SubResource("p_29"), SubResource("p_30"), SubResource("p_31"), SubResource("p_32"), SubResource("p_33"), SubResource("p_34"), SubResource("p_35"), SubResource("p_36"), SubResource("p_37"), SubResource("p_38"), SubResource("p_39"), SubResource("p_40"), SubResource("p_41"), SubResource("p_42"), SubResource("p_43"), SubResource("p_44"), SubResource("p_45"), SubResource("p_46"), SubResource("p_47"), SubResource("p_48"), SubResource("p_49"), SubResource("p_50"), SubResource("p_51"), SubResource("p_52"), SubResource("p_53"), SubResource("p_54"), SubResource("p_55"), SubResource("p_56"), SubResource("p_57"), SubResource("p_58"), SubResource("p_59"), SubResource("p_60"), SubResource("p_61"), SubResource("p_62"), SubResource("p_63"), SubResource("p_64"), SubResource("p_65"), SubResource("p_66"), SubResource("p_67"), SubResource("p_68"), SubResource("p_69"), SubResource("p_70"), SubResource("p_71"), SubResource("p_72"), SubResource("p_73"), SubResource("p_74"), SubResource("p_75"), SubResource("p_76"), SubResource("p_77"), SubResource("p_78"), SubResource("p_79"), SubResource("p_80"), SubResource("p_81"), SubResource("p_82"), SubResource("p_83"), SubResource("p_84"), SubResource("p_85"), SubResource("p_86"), SubResource("p_87"), SubResource("p_88"), SubResource("p_89"), SubResource("p_90"), SubResource("p_91"), SubResource("p_92"), SubResource("p_93"), SubResource("p_94"), SubResource("p_95"), SubResource("p_96"), SubResource("p_97"), SubResource("p_98"), SubResource("p_99"), SubResource("p_100"), SubResource("p_101"), SubResource("p_102"), SubResource("p_103"), SubResource("p_104"), SubResource("p_105"), SubResource("p_106"), SubResource("p_107"), SubResource("p_108"), SubResource("p_109"), SubResource("p_110"), SubResource("p_111"), SubResource("p_112"), SubResource("p_113"), SubResource("p_114"), SubResource("p_115"), SubResource("p_116"), SubResource("p_117"), SubResource("p_118"), SubResource("p_119"), SubResource("p_120"), SubResource("p_121"), SubResource("p_122"), SubResource("p_123"), SubResource("p_124"), SubResource("p_125"), SubResource("p_126"), SubResource("p_127"), SubResource("p_128"), SubResource("p_129"), SubResource("p_130"), SubResource("p_131"), SubResource("p_132"), SubResource("p_133"), SubResource("p_134"), SubResource("p_135"), SubResource("p_136"), SubResource("p_137"), SubResource("p_138"), SubResource("p_139"), SubResource("p_140"), SubResource("p_141"), SubResource("p_142"), SubResource("p_143"), SubResource("p_144"), SubResource("p_145"), SubResource("p_146"), SubResource("p_147"), SubResource("p_148"), SubResource("p_149"), SubResource("p_150"), SubResource("p_151"), SubResource("p_152"), SubResource("p_153"), SubResource("p_154"), SubResource("p_155"), SubResource("p_156"), SubResource("p_157"), SubResource("p_158"), SubResource("p_159"), SubResource("p_160"), SubResource("p_161"), SubResource("p_162"), SubResource("p_163"), SubResource("p_164"), SubResource("p_165"), SubResource("p_166"), SubResource("p_167"), SubResource("p_168"), SubResource("p_169"), SubResource("p_170"), SubResource("p_171"), SubResource("p_172"), SubResource("p_173"), SubResource("p_174"), SubResource("p_175"), SubResource("p_176"), SubResource("p_177"), SubResource("p_178"), SubResource("p_179"), SubResource("p_180"), SubResource("p_181"), SubResource("p_182"), SubResource("p_183"), SubResource("p_184"), SubResource("p_185"), SubResource("p_186"), SubResource("p_187"), SubResource("p_188"), SubResource("p_189"), SubResource("p_190"), SubResource("p_191"), SubResource("p_192"), SubResource("p_193"), SubResource("p_194"), SubResource("p_195"), SubResource("p_196"), SubResource("p_197"), SubResource("p_198"), SubResource("p_199"), SubResource("p_200"), SubResource("p_201"), SubResource("p_202"), SubResource("p_203"), SubResource("p_204"), SubResource("p_205"), SubResource("p_206"), SubResource("p_207"), SubResource("p_208"), SubResource("p_209"), SubResource("p_210"), SubResource("p_211"), SubResource("p_212"), SubResource("p_213"), SubResource("p_214"), SubResource("p_215"), SubResource("p_216"), SubResource("p_217"), SubResource("p_218"), SubResource("p_219"), SubResource("p_220"), SubResource("p_221"), SubResource("p_222"), SubResource("p_223"), SubResource("p_224"), SubResource("p_225"), SubResource("p_226"), SubResource("p_227"), SubResource("p_228"), SubResource("p_229"), SubResource("p_230"), SubResource("p_231"), SubResource("p_232"), SubResource("p_233"), SubResource("p_234"), SubResource("p_235"), SubResource("p_236"), SubResource("p_237"), SubResource("p_238"), SubResource("p_239"), SubResource("p_240"), SubResource("p_241"), SubResource("p_242"), SubResource("p_243"), SubResource("p_244"), SubResource("p_245"), SubResource("p_246"), SubResource("p_247"), SubResource("p_248"), SubResource("p_249"), SubResource("p_250"), SubResource("p_251"), SubResource("p_252"), SubResource("p_253"), SubResource("p_254"), SubResource("p_255"), SubResource("p_256"), SubResource("p_257"), SubResource("p_258"), SubResource("p_259"), SubResource("p_260"), SubResource("p_261"), SubResource("p_262"), SubResource("p_263"), SubResource("p_264"), SubResource("p_265"), SubResource("p_266"), SubResource("p_267"), SubResource("p_268"), SubResource("p_269"), SubResource("p_270"), SubResource("p_271"), SubResource("p_272"), SubResource("p_273"), SubResource("p_274"), SubResource("p_275"), SubResource("p_276"), SubResource("p_277"), SubResource("p_278"), SubResource("p_279"), SubResource("p_280"), SubResource("p_281"), SubResource("p_282"), SubResource("p_283"), SubResource("p_284"), SubResource("p_285"), SubResource("p_286"), SubResource("p_287"), SubResource("p_288"), SubResource("p_289"), SubResource("p_290"), SubResource("p_291"), SubResource("p_292"), SubResource("p_293"), SubResource("p_294"), SubResource("p_295"), SubResource("p_296"), SubResource("p_297"), SubResource("p_298"), SubResource("p_299"), SubResource("p_300"), SubResource("p_301"), SubResource("p_302"), SubResource("p_303"), SubResource("p_304"), SubResource("p_305"), SubResource("p_306"), SubResource("p_307"), SubResource("p_308"), SubResource("p_309"), SubResource("p_310"), SubResource("p_311"), SubResource("p_312"), SubResource("p_313"), SubResource("p_314"), SubResource("p_315"), SubResource("p_316"), SubResource("p_317"), SubResource("p_318"), SubResource("p_319"), SubResource("p_320"), SubResource("p_321"), SubResource("p_322"), SubResource("p_323"), SubResource("p_324"), SubResource("p_325"), SubResource("p_326"), SubResource("p_327"), SubResource("p_328"), SubResource("p_329"), SubResource("p_330"), SubResource("p_331"), SubResource("p_332"), SubResource("p_333"), SubResource("p_334"), SubResource("p_335"), SubResource("p_336"), SubResource("p_337"), SubResource("p_338"), SubResource("p_339"), SubResource("p_340"), SubResource("p_341"), SubResource("p_342"), SubResource("p_343"), SubResource("p_344"), SubResource("p_345"), SubResource("p_346"), SubResource("p_347"), SubResource("p_348"), SubResource("p_349"), SubResource("p_350"), SubResource("p_351"), SubResource("p_352"), SubResource("p_353"), SubResource("p_354"), SubResource("p_355"), SubResource("p_356"), SubResource("p_357"), SubResource("p_358"), SubResource("p_359"), SubResource("p_360"), SubResource("p_361"), SubResource("p_362"), SubResource("p_363"), SubResource("p_364"), SubResource("p_365"), SubResource("p_366"), SubResource("p_367"), SubResource("p_368"), SubResource("p_369"), SubResource("p_370"), SubResource("p_371"), SubResource("p_372"), SubResource("p_373"), SubResource("p_374"), SubResource("p_375"), SubResource("p_376"), SubResource("p_377"), SubResource("p_378"), SubResource("p_379"), SubResource("p_380"), SubResource("p_381"), SubResource("p_382"), SubResource("p_383"), SubResource("p_384"), SubResource("p_385"), SubResource("p_386"), SubResource("p_387"), SubResource("p_388"), SubResource("p_389"), SubResource("p_390"), SubResource("p_391"), SubResource("p_392"), SubResource("p_393"), SubResource("p_394"), SubResource("p_395"), SubResource("p_396"), SubResource("p_397"), SubResource("p_398"), SubResource("p_399"), SubResource("p_400"), SubResource("p_401"), SubResource("p_402"), SubResource("p_403"), SubResource("p_404"), SubResource("p_405"), SubResource("p_406"), SubResource("p_407"), SubResource("p_408"), SubResource("p_409"), SubResource("p_410"), SubResource("p_411"), SubResource("p_412"), SubResource("p_413"), SubResource("p_414"), SubResource("p_415"), SubResource("p_416"), SubResource("p_417"), SubResource("p_418"), SubResource("p_419"), SubResource("p_420"), SubResource("p_421"), SubResource("p_422"), SubResource("p_423"), SubResource("p_424"), SubResource("p_425"), SubResource("p_426"), SubResource("p_427"), SubResource("p_428"), SubResource("p_429"), SubResource("p_430"), SubResource("p_431"), SubResource("p_432"), SubResource("p_433"), SubResource("p_434"), SubResource("p_435"), SubResource("p_436"), SubResource("p_437"), SubResource("p_438"), SubResource("p_439"), SubResource("p_440"), SubResource("p_441"), SubResource("p_442"), SubResource("p_443"), SubResource("p_444"), SubResource("p_445"), SubResource("p_446"), SubResource("p_447"), SubResource("p_448"), SubResource("p_449"), SubResource("p_450"), SubResource("p_451"), SubResource("p_452"), SubResource("p_453"), SubResource("p_454"), SubResource("p_455"), SubResource("p_456"), SubResource("p_457"), SubResource("p_458"), SubResource("p_459"), SubResource("p_460"), SubResource("p_461"), SubResource("p_462"), SubResource("p_463"), SubResource("p_464"), SubResource("p_465"), SubResource("p_466"), SubResource("p_467"), SubResource("p_468"), SubResource("p_469"), SubResource("p_470"), SubResource("p_471"), SubResource("p_472"), SubResource("p_473"), SubResource("p_474"), SubResource("p_475"), SubResource("p_476"), SubResource("p_477"), SubResource("p_478"), SubResource("p_479"), SubResource("p_480"), SubResource("p_481"), SubResource("p_482"), SubResource("p_483"), SubResource("p_484"), SubResource("p_485"), SubResource("p_486"), SubResource("p_487"), SubResource("p_488"), SubResource("p_489"), SubResource("p_490"), SubResource("p_491"), SubResource("p_492"), SubResource("p_493"), SubResource("p_494"), SubResource("p_495"), SubResource("p_496"), SubResource("p_497"), SubResource("p_498"), SubResource("p_499"), SubResource("p_500"), SubResource("p_501"), SubResource("p_502"), SubResource("p_503"), SubResource("p_504"), SubResource("p_505"), SubResource("p_506"), SubResource("p_507"), SubResource("p_508"), SubResource("p_509"), SubResource("p_510"), SubResource("p_511"), SubResource("p_512"), SubResource("p_513"), SubResource("p_514"), SubResource("p_515")])
+pieces = Array[ExtResource("2_piece")]([SubResource("p_0"), SubResource("p_1"), SubResource("p_2"), SubResource("p_3"), SubResource("p_4"), SubResource("p_5"), SubResource("p_6"), SubResource("p_7"), SubResource("p_8"), SubResource("p_9"), SubResource("p_10"), SubResource("p_11"), SubResource("p_12"), SubResource("p_13"), SubResource("p_14"), SubResource("p_15"), SubResource("p_16"), SubResource("p_17"), SubResource("p_18"), SubResource("p_19"), SubResource("p_20"), SubResource("p_21"), SubResource("p_22"), SubResource("p_23"), SubResource("p_24"), SubResource("p_25"), SubResource("p_26"), SubResource("p_27"), SubResource("p_28"), SubResource("p_29"), SubResource("p_30"), SubResource("p_31"), SubResource("p_32"), SubResource("p_33"), SubResource("p_34"), SubResource("p_35"), SubResource("p_36"), SubResource("p_37"), SubResource("p_38"), SubResource("p_39"), SubResource("p_40"), SubResource("p_41"), SubResource("p_42"), SubResource("p_43"), SubResource("p_44"), SubResource("p_45"), SubResource("p_46"), SubResource("p_47"), SubResource("p_48"), SubResource("p_49"), SubResource("p_50"), SubResource("p_51"), SubResource("p_52"), SubResource("p_53"), SubResource("p_54"), SubResource("p_55"), SubResource("p_56"), SubResource("p_57"), SubResource("p_58"), SubResource("p_59"), SubResource("p_60"), SubResource("p_61"), SubResource("p_62"), SubResource("p_63"), SubResource("p_64"), SubResource("p_65"), SubResource("p_66"), SubResource("p_67"), SubResource("p_68"), SubResource("p_69"), SubResource("p_70"), SubResource("p_71"), SubResource("p_72"), SubResource("p_73"), SubResource("p_74"), SubResource("p_75"), SubResource("p_76"), SubResource("p_77"), SubResource("p_78"), SubResource("p_79"), SubResource("p_80"), SubResource("p_81"), SubResource("p_82"), SubResource("p_83"), SubResource("p_84"), SubResource("p_85"), SubResource("p_86"), SubResource("p_87"), SubResource("p_88"), SubResource("p_89"), SubResource("p_90"), SubResource("p_91"), SubResource("p_92"), SubResource("p_93"), SubResource("p_94"), SubResource("p_95"), SubResource("p_96"), SubResource("p_97"), SubResource("p_98"), SubResource("p_99"), SubResource("p_100"), SubResource("p_101"), SubResource("p_102"), SubResource("p_103"), SubResource("p_104"), SubResource("p_105"), SubResource("p_106"), SubResource("p_107"), SubResource("p_108"), SubResource("p_109"), SubResource("p_110"), SubResource("p_111"), SubResource("p_112"), SubResource("p_113"), SubResource("p_114"), SubResource("p_115"), SubResource("p_116"), SubResource("p_117"), SubResource("p_118"), SubResource("p_119"), SubResource("p_120"), SubResource("p_121"), SubResource("p_122"), SubResource("p_123"), SubResource("p_124"), SubResource("p_125"), SubResource("p_126"), SubResource("p_127"), SubResource("p_128"), SubResource("p_129"), SubResource("p_130"), SubResource("p_131"), SubResource("p_132"), SubResource("p_133"), SubResource("p_134"), SubResource("p_135"), SubResource("p_136"), SubResource("p_137"), SubResource("p_138"), SubResource("p_139"), SubResource("p_140"), SubResource("p_141"), SubResource("p_142"), SubResource("p_143"), SubResource("p_144"), SubResource("p_145"), SubResource("p_146"), SubResource("p_147"), SubResource("p_148"), SubResource("p_149"), SubResource("p_150"), SubResource("p_151"), SubResource("p_152"), SubResource("p_153"), SubResource("p_154"), SubResource("p_155"), SubResource("p_156"), SubResource("p_157"), SubResource("p_158"), SubResource("p_159"), SubResource("p_160"), SubResource("p_161"), SubResource("p_162"), SubResource("p_163"), SubResource("p_164"), SubResource("p_165"), SubResource("p_166"), SubResource("p_167"), SubResource("p_168"), SubResource("p_169"), SubResource("p_170"), SubResource("p_171"), SubResource("p_172"), SubResource("p_173"), SubResource("p_174"), SubResource("p_175"), SubResource("p_176"), SubResource("p_177"), SubResource("p_178"), SubResource("p_179"), SubResource("p_180"), SubResource("p_181"), SubResource("p_182"), SubResource("p_183"), SubResource("p_184"), SubResource("p_185"), SubResource("p_186"), SubResource("p_187"), SubResource("p_188"), SubResource("p_189"), SubResource("p_190"), SubResource("p_191"), SubResource("p_192"), SubResource("p_193"), SubResource("p_194"), SubResource("p_195"), SubResource("p_196"), SubResource("p_197"), SubResource("p_198"), SubResource("p_199"), SubResource("p_200"), SubResource("p_201"), SubResource("p_202"), SubResource("p_203"), SubResource("p_204"), SubResource("p_205"), SubResource("p_206"), SubResource("p_207"), SubResource("p_208"), SubResource("p_209"), SubResource("p_210"), SubResource("p_211"), SubResource("p_212"), SubResource("p_213"), SubResource("p_214"), SubResource("p_215"), SubResource("p_216"), SubResource("p_217"), SubResource("p_218"), SubResource("p_219"), SubResource("p_220"), SubResource("p_221"), SubResource("p_222"), SubResource("p_223"), SubResource("p_224"), SubResource("p_225"), SubResource("p_226"), SubResource("p_227"), SubResource("p_228"), SubResource("p_229"), SubResource("p_230"), SubResource("p_231"), SubResource("p_232"), SubResource("p_233"), SubResource("p_234"), SubResource("p_235"), SubResource("p_236"), SubResource("p_237"), SubResource("p_238"), SubResource("p_239"), SubResource("p_240"), SubResource("p_241"), SubResource("p_242"), SubResource("p_243"), SubResource("p_244"), SubResource("p_245"), SubResource("p_246"), SubResource("p_247"), SubResource("p_248"), SubResource("p_249"), SubResource("p_250"), SubResource("p_251"), SubResource("p_252"), SubResource("p_253"), SubResource("p_254"), SubResource("p_255"), SubResource("p_256"), SubResource("p_257"), SubResource("p_258"), SubResource("p_259"), SubResource("p_260"), SubResource("p_261"), SubResource("p_262"), SubResource("p_263"), SubResource("p_264"), SubResource("p_265"), SubResource("p_266"), SubResource("p_267"), SubResource("p_268"), SubResource("p_269"), SubResource("p_270"), SubResource("p_271"), SubResource("p_272"), SubResource("p_273"), SubResource("p_274"), SubResource("p_275"), SubResource("p_276"), SubResource("p_277"), SubResource("p_278"), SubResource("p_279"), SubResource("p_280"), SubResource("p_281"), SubResource("p_282"), SubResource("p_283"), SubResource("p_284"), SubResource("p_285"), SubResource("p_286"), SubResource("p_287"), SubResource("p_288"), SubResource("p_289"), SubResource("p_290"), SubResource("p_291"), SubResource("p_292"), SubResource("p_293"), SubResource("p_294"), SubResource("p_295"), SubResource("p_296"), SubResource("p_297"), SubResource("p_298"), SubResource("p_299"), SubResource("p_300"), SubResource("p_301"), SubResource("p_302"), SubResource("p_303"), SubResource("p_304"), SubResource("p_305"), SubResource("p_306"), SubResource("p_307"), SubResource("p_308"), SubResource("p_309"), SubResource("p_310"), SubResource("p_311"), SubResource("p_312"), SubResource("p_313"), SubResource("p_314"), SubResource("p_315"), SubResource("p_316"), SubResource("p_317"), SubResource("p_318"), SubResource("p_319"), SubResource("p_320"), SubResource("p_321"), SubResource("p_322"), SubResource("p_323"), SubResource("p_324"), SubResource("p_325"), SubResource("p_326"), SubResource("p_327"), SubResource("p_328"), SubResource("p_329"), SubResource("p_330"), SubResource("p_331"), SubResource("p_332"), SubResource("p_333"), SubResource("p_334"), SubResource("p_335"), SubResource("p_336"), SubResource("p_337"), SubResource("p_338"), SubResource("p_339"), SubResource("p_340"), SubResource("p_341"), SubResource("p_342"), SubResource("p_343"), SubResource("p_344"), SubResource("p_345"), SubResource("p_346"), SubResource("p_347"), SubResource("p_348"), SubResource("p_349"), SubResource("p_350"), SubResource("p_351"), SubResource("p_352"), SubResource("p_353"), SubResource("p_354"), SubResource("p_355"), SubResource("p_356"), SubResource("p_357"), SubResource("p_358"), SubResource("p_359"), SubResource("p_360"), SubResource("p_361"), SubResource("p_362"), SubResource("p_363"), SubResource("p_364"), SubResource("p_365"), SubResource("p_366"), SubResource("p_367"), SubResource("p_368"), SubResource("p_369"), SubResource("p_370"), SubResource("p_371"), SubResource("p_372"), SubResource("p_373"), SubResource("p_374"), SubResource("p_375"), SubResource("p_376"), SubResource("p_377"), SubResource("p_378"), SubResource("p_379"), SubResource("p_380"), SubResource("p_381"), SubResource("p_382"), SubResource("p_383"), SubResource("p_384"), SubResource("p_385"), SubResource("p_386"), SubResource("p_387"), SubResource("p_388"), SubResource("p_389"), SubResource("p_390"), SubResource("p_391"), SubResource("p_392"), SubResource("p_393"), SubResource("p_394"), SubResource("p_395"), SubResource("p_396"), SubResource("p_397"), SubResource("p_398"), SubResource("p_399"), SubResource("p_400"), SubResource("p_401"), SubResource("p_402"), SubResource("p_403"), SubResource("p_404"), SubResource("p_405"), SubResource("p_406"), SubResource("p_407"), SubResource("p_408"), SubResource("p_409"), SubResource("p_410"), SubResource("p_411"), SubResource("p_412"), SubResource("p_413"), SubResource("p_414"), SubResource("p_415"), SubResource("p_416"), SubResource("p_417"), SubResource("p_418"), SubResource("p_419"), SubResource("p_420"), SubResource("p_421"), SubResource("p_422"), SubResource("p_423"), SubResource("p_424"), SubResource("p_425"), SubResource("p_426"), SubResource("p_427"), SubResource("p_428"), SubResource("p_429"), SubResource("p_430"), SubResource("p_431"), SubResource("p_432"), SubResource("p_433"), SubResource("p_434"), SubResource("p_435"), SubResource("p_436"), SubResource("p_437"), SubResource("p_438"), SubResource("p_439"), SubResource("p_440"), SubResource("p_441"), SubResource("p_442"), SubResource("p_443"), SubResource("p_444"), SubResource("p_445"), SubResource("p_446"), SubResource("p_447"), SubResource("p_448"), SubResource("p_449"), SubResource("p_450"), SubResource("p_451"), SubResource("p_452"), SubResource("p_453"), SubResource("p_454"), SubResource("p_455"), SubResource("p_456"), SubResource("p_457"), SubResource("p_458"), SubResource("p_459"), SubResource("p_460"), SubResource("p_461"), SubResource("p_462"), SubResource("p_463"), SubResource("p_464"), SubResource("p_465"), SubResource("p_466"), SubResource("p_467"), SubResource("p_468"), SubResource("p_469"), SubResource("p_470"), SubResource("p_471"), SubResource("p_472"), SubResource("p_473"), SubResource("p_474"), SubResource("p_475"), SubResource("p_476"), SubResource("p_477"), SubResource("p_478"), SubResource("p_479"), SubResource("p_480"), SubResource("p_481"), SubResource("p_482"), SubResource("p_483"), SubResource("p_484"), SubResource("p_485"), SubResource("p_486"), SubResource("p_487"), SubResource("p_488"), SubResource("p_489"), SubResource("p_490"), SubResource("p_491"), SubResource("p_492"), SubResource("p_493"), SubResource("p_494"), SubResource("p_495"), SubResource("p_496"), SubResource("p_497"), SubResource("p_498"), SubResource("p_499"), SubResource("p_500"), SubResource("p_501"), SubResource("p_502"), SubResource("p_503"), SubResource("p_504"), SubResource("p_505"), SubResource("p_506"), SubResource("p_507"), SubResource("p_508"), SubResource("p_509"), SubResource("p_510"), SubResource("p_511"), SubResource("p_512"), SubResource("p_513"), SubResource("p_514"), SubResource("p_515"), SubResource("p_516"), SubResource("p_517"), SubResource("p_518"), SubResource("p_519"), SubResource("p_520")])

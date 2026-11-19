@@ -98,7 +98,7 @@ var _quads: Dictionary = {}
 ## Art lane A (netrun E12): the section stage (NetrunSectionStage, its own world; CityConfig zr_e_stage_on) and its picture,
 ## the last stage layout (NetrunSectionLayout.lay).
 var stage: NetrunStageBase = null
-## Netrun E13: the kit stage's placement inputs (NetrunKitPlan.make's ctx; its light refreshed by _sync_rooms3d).
+## Netrun E13 / FASTPATH R2: the kit stage's composer inputs (NetrunKitInput.make's; recomposed by _sync_rooms3d).
 var _kit_ctx: Dictionary = {}
 var _stage_tex: TextureRect = null
 var stage_lay: Dictionary = {}
@@ -523,15 +523,12 @@ func _place_stage(s: StreetState) -> void:
 	# E12 round 5: the boxes hand-placed (sizes by kind, halls, two-storey rooms), the shafts kept clear
 	NetrunSectionLayout.shape(cfg, stage_lay, links, kinds)
 	if stage is NetrunKitStage:
-		# E13: the pure placements (NetrunKitPlan) of the real run: its frontage buildings, its PG8a section, the rooms' light
+		# FASTPATH R2: the pure composer (NetrunKitCompose, the kit proof's rules) on the real run (NetrunKitInput: its
+		# rooms and route, its frontage buildings, its PG8a plan); the rooms' boxes move onto the composed rooms
 		var cseed: int = gs.city.city_seed if gs.city != null else 0
 		_kit_ctx = {"site_id": String(s.site_id), "street_id": key, "open_ids": open_ids, "links": links, "plan": plan,
-			"buildings": NetrunKitBuildings.of_run(cfg, run, cseed), "light": _kit_ctx.get("light", {}), "kinds": kinds, "types": types, "seed": cseed}
-		(stage as NetrunKitStage).show_plan(stage_lay, NetrunKitPlan.make(stage_lay, _kit_ctx, (stage as NetrunKitStage).kit, cfg, cseed))
-		if cfg.zr_e_kit_log_misses:
-			# k6: every kit lookup that found no piece (nothing is drawn for it), once per placed street
-			for ms: String in NetrunKitPlan.misses(stage_lay, _kit_ctx, (stage as NetrunKitStage).kit, cfg, cseed):
-				print("NetrunKit miss: ", ms)
+			"buildings": NetrunKitBuildings.of_run(cfg, run, cseed), "kinds": kinds, "types": types, "seed": cseed}
+		_kit_compose(s, true)
 	else:
 		(stage as NetrunSectionStage).build(stage_lay, open_ids, plan, key.hash(), links)
 	var focus: Array = [cid]
@@ -539,6 +536,11 @@ func _place_stage(s: StreetState) -> void:
 	# the window in the view's terms (the view can run past it): the stage frames into the window, as alt_E7 frames the screen
 	var win: Rect2 = get_viewport_rect()
 	var vis := Rect2(win.position - global_position, win.size)
+	if stage is NetrunKitStage:
+		# the view can be scaled to the window: the window in the view's own px (its inverse transform)
+		var to_me: Transform2D = get_global_transform().affine_inverse()
+		var p0: Vector2 = to_me * win.position
+		vis = Rect2(p0, to_me * win.end - p0)
 	stage.frame(e_close, focus, Rect2(vis.position * Vector2(stage.size) / vs, vis.size * Vector2(stage.size) / vs))
 	if hud != null:
 		hud.set_mini_rtl(false)  # the stage runs L1 at the left
@@ -568,6 +570,43 @@ func _place_stage(s: StreetState) -> void:
 	_stage_tex.visible = true
 
 
+## FASTPATH R2: composes the street (NetrunKitInput of the run in _kit_ctx, the rooms' route states from their rings) and
+## shows it on the kit stage; every room's layout box moves onto its composed room (NetrunKitStage.box_on), so the rects,
+## picks, pins, route and card follow the picture. `log`: print the lookups that found no piece (once per placed street).
+func _kit_compose(s: StreetState, log: bool) -> void:
+	var cfg: CityConfig = CityView3D.CONFIG
+	var kst: NetrunKitStage = stage as NetrunKitStage
+	var reach: Dictionary = BStreetStage.reach(s)
+	var open_ids: Array = _kit_ctx["open_ids"]
+	var types: Dictionary = _kit_ctx["types"]
+	var kinds: Dictionary = _kit_ctx["kinds"]
+	var rooms: Array = []
+	for nd in s.nodes():
+		var st: String = "ahead"
+		match BStreetStage.ring(s, nd.id, reach):
+			BStreetStage.Ring.YOU:
+				st = "current"
+			BStreetStage.Ring.NEXT:
+				st = "next"
+			BStreetStage.Ring.WALKED, BStreetStage.Ring.CUT:
+				st = "walked"
+		rooms.append({"id": nd.id, "type": String(types.get(nd.id, "")), "kind": String(kinds.get(nd.id, "")), "state": st,
+			"open": open_ids.has(nd.id), "crew": st == "current" or cfg.zr_e_kit_crew_types.has(String(types.get(nd.id, "")))})
+	var inp: Dictionary = NetrunKitInput.make(cfg, kst.kit, stage_lay, rooms, _kit_ctx["links"], _kit_ctx["buildings"],
+		_kit_ctx["plan"], String(_kit_ctx["site_id"]), String(_kit_ctx["street_id"]), int(_kit_ctx["seed"]))
+	var res: Dictionary = NetrunKitCompose.make(inp, kst.kit, cfg, int(_kit_ctx["seed"]))
+	var ents: Array[Dictionary] = res["entries"]
+	kst.show_entries(ents, cfg.zr_e_kit_c_grid["bg"], Rect2(res["origin"], res["size"]), res["rooms"])
+	var boxes: Dictionary = stage_lay.get("boxes", {})
+	var rr: Dictionary = res["rooms"]
+	for id in rr.keys():
+		if boxes.has(id):
+			boxes[id] = NetrunKitStage.box_on(kst.kit, boxes[id], rr[id])
+	if log and cfg.zr_e_kit_log_misses:
+		for ms: String in res["missed"]:
+			print("NetrunKit miss: ", ms)
+
+
 ## Art lane A (netrun E12): the route's screen waypoints on the stage ("a-b" -> PackedVector2Array): for each link between
 ## rooms of neighbouring columns, the floor of `a` at the column line, down / up the stair shaft (through the street at
 ## grade when it crosses), the floor of `b` at the column line. The marks join the pins through them.
@@ -595,6 +634,10 @@ func _stage_paths(s: StreetState) -> Dictionary:
 			var ba: Dictionary = boxes[nd.id]
 			var bb: Dictionary = boxes[int(l)]
 			var xs: float = NetrunSectionLayout.col_x(cfg, int(stage_lay.get("cols", 1)), mini(ca.x, cb.x)) + cfg.zr_e_stage_col_m * 0.5
+			if stage is NetrunKitStage:
+				var bl: Dictionary = ba if ca.x < cb.x else bb
+				var br: Dictionary = bb if ca.x < cb.x else ba
+				xs = ((bl["centre"] as Vector3).x + (bl["half"] as Vector3).x + (br["centre"] as Vector3).x - (br["half"] as Vector3).x) * 0.5
 			var za: float = (ba["centre"] as Vector3).z + (ba["half"] as Vector3).z
 			var zb: float = (bb["centre"] as Vector3).z + (bb["half"] as Vector3).z
 			var ya: float = float(ba["base"]) + lift
@@ -1025,23 +1068,9 @@ func _sync_rooms3d() -> void:
 				halos.append({"rect": face, "z": c3.z + h3.z, "col": Color(ring_c, 1.0)})
 			dress.append({"box": bx, "col": kc, "k": lk2 if lead else maxf(cfg.zr_e_stage_dim_k, cfg.zr_e_stage_side_floor_k), "id": int(e["id"]), "kind": String(e["kind"])})
 		if stage is NetrunKitStage:
-			# E13: the light per room into the kit placements by its route ring (NEXT lead, YOU, AHEAD side, walked / cut off)
-			var light: Dictionary = {}
-			for d: Dictionary in dress:
-				var rg3: int = BStreetStage.ring(s, int(d["id"]), reach)
-				var st3: String = NetrunKitPlan.LIGHT_SIDE
-				match rg3:
-					BStreetStage.Ring.NEXT:
-						st3 = NetrunKitPlan.LIGHT_LEAD
-					BStreetStage.Ring.YOU:
-						st3 = NetrunKitPlan.LIGHT_YOU
-					BStreetStage.Ring.WALKED, BStreetStage.Ring.CUT:
-						st3 = NetrunKitPlan.LIGHT_OFF
-				light[int(d["id"])] = {"state": st3, "col": d["col"], "k": float(d["k"])}
-			_kit_ctx["light"] = light
+			# the rooms' route states (their rings) recomposed into the picture
 			if not _kit_ctx.is_empty() and _kit_ctx.has("open_ids"):
-				var kst: NetrunKitStage = stage as NetrunKitStage
-				kst.show_plan(stage_lay, NetrunKitPlan.make(stage_lay, _kit_ctx, kst.kit, cfg, int(_kit_ctx.get("seed", 0))))
+				_kit_compose(s, false)
 		else:
 			var sst: NetrunSectionStage = stage as NetrunSectionStage
 			sst.rooms.show_street(list, [])

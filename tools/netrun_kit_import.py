@@ -13,6 +13,9 @@ import struct
 import sys
 
 VERSION = 1
+## FASTPATH rev 2 R2 (coordinator): the figured plain w1 rooms of these kinds are kept beside their figure-free twins (the
+## kit proof's E7 rooms bake the figure into the room and its glow; a crewed room draws them).
+FIGURED_W1 = ("terminal", "router", "mainframe", "server_rack", "vault", "cache")
 
 
 def q(s):
@@ -49,7 +52,12 @@ def selectable(pieces):
         return (p.get("room_kind", ""), str(t.get("width", "")), str(t.get("host", "")), str(t.get("finish", "")),
                 int(p.get("variant", 0)))
     twins = {key(p) for p in pieces if p.get("kind") == "room" and p.get("tags", {}).get("figure") is False}
-    return [p for p in pieces if not (p.get("kind") == "room" and p.get("tags", {}).get("figure") is True and key(p) in twins)]
+
+    def kept(p):
+        t = p.get("tags", {})
+        return p.get("room_kind", "") in FIGURED_W1 and str(t.get("width", "")) == "w1" and int(p.get("variant", 0)) == 0
+    return [p for p in pieces if not (p.get("kind") == "room" and p.get("tags", {}).get("figure") is True and key(p) in twins
+                                       and not kept(p))]
 
 
 def png_info(path):

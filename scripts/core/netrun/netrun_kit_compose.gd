@@ -24,6 +24,12 @@ const TAG_ROOM := "room"
 const TAG_UI := "ui"
 ## A link's state by rank: the colour of a gap's shaft is its brightest link's.
 const LINK_RANK: Dictionary = {"ahead": 0, "walked": 1, "next": 2}
+## The kit's width classes (tags.width) by the columns they span.
+const WIDTHS: Dictionary = {"w1": 1.0, "w13": 1.3, "w2": 2.0}
+## The strata a PG8a ground band draws (its kind -> the kit's stratum queries, top down; "deep" tiles to the floor).
+const BAND_STACK: Dictionary = {"fill": [{"kind": "stratum", "role": "grade"}, {"kind": "stratum", "material": "fill"},
+	{"kind": "stratum", "role": "soil"}], "water_table": [{"kind": "stratum", "pg8a_kind": "water_table"}],
+	"rock": [{"kind": "stratum", "material": "rock", "depth": ""}]}
 
 var inp: Dictionary
 var kit: NetrunKitDef
@@ -67,6 +73,23 @@ static func make(p_inp: Dictionary, p_kit: NetrunKitDef, p_cfg: CityConfig, p_se
 	var top: float = float(c.g["frame_top"])
 	return {"calls": c.calls, "entries": c.entries, "size": Vector2(c.width, float(c.g["depth"]) - top),
 		"origin": Vector2(0.0, top), "rooms": rr, "missed": c.missed}
+
+
+## A composer for its grid only (xc, row_bottom, feat_bottom, room_rect; nothing composed): the adapter's geometry.
+static func grid(p_kit: NetrunKitDef, p_cfg: CityConfig) -> NetrunKitCompose:
+	var c := NetrunKitCompose.new()
+	c.kit = p_kit
+	c.cfg = p_cfg
+	c.g = p_cfg.zr_e_kit_c_grid
+	c.fc = p_cfg.zr_e_kit_c_facade
+	c.mt = p_cfg.zr_e_kit_c_metro
+	c.lk = p_cfg.zr_e_kit_c_links
+	return c
+
+
+## The street's width (px) for `cols` columns.
+func width_of(cols: int) -> float:
+	return xc(cols) + f(g, "margin_r")
 
 
 ## A digest of a `make` result (determinism tests).
@@ -256,7 +279,7 @@ func post(pc: NetrunKitPiece, r: Rect2) -> void:
 
 func build() -> void:
 	var cols: int = int(inp.get("cols", 1))
-	width = xc(cols) + f(g, "margin_r")
+	width = width_of(cols)
 	for r: Dictionary in rooms_in():
 		_rooms_by_id[int(r["id"])] = r
 	_sky()
@@ -459,14 +482,16 @@ func _clutter() -> void:
 			put(pc, float(int(x)), top + f(fc, "clutter_dy"))
 
 
-## The ground: the kit's stratum stack under grade at the strata's nominal heights (grade paving, fill, soil, rock), the
-## deep rock tiled to the section's floor.
+## The ground: every PG8a ground band in order (`bands`: fill, water_table, rock; the fixture's default fill, rock) as the
+## kit's strata at their nominal heights (fill: grade paving, fill, soil), the deep rock tiled to the section's floor.
 func _strata() -> void:
 	mark(TAG_BACKDROP, "strata")
 	var y: float = 0.0
-	var stack: Array[Dictionary] = [{"kind": "stratum", "role": "grade"}, {"kind": "stratum", "material": "fill"},
-		{"kind": "stratum", "role": "soil"}, {"kind": "stratum", "material": "rock", "depth": ""}]
-	for q: Dictionary in stack:
+	var stack: Array = []
+	for bk: Variant in inp.get("bands", ["fill", "rock"]):
+		stack.append_array(BAND_STACK.get(String(bk), []))
+	for qv: Variant in stack:
+		var q: Dictionary = qv as Dictionary
 		var pc: NetrunKitPiece = one(q, "strata/%s" % str(q.values()), "variant")
 		if pc == null:
 			continue
@@ -512,7 +537,7 @@ func _volume(v: Dictionary) -> void:
 			put(pc, x0, y1)
 		return
 	if kd == "basement":
-		var wc: String = NetrunKitPlan.width_for((x1 - x0) / kit.col_w)
+		var wc: String = width_for((x1 - x0) / kit.col_w)
 		var bp: NetrunKitPiece = one({"kind": "feature", "pg8a_kind": "basement", "material": mat, "width": wc, "role": ""}, ent, "piece")
 		if bp == null:
 			return
@@ -652,11 +677,24 @@ func _rooms() -> void:
 		var kd: String = String(r["kind"])
 		mark(TAG_ROOM, "room", {"key": String(r.get("key", "")), "col": int(r["col"]), "row": int(r["row"]), "up": bool(r["up"]),
 			"kind": kd, "state": String(r["state"]), "id": int(r["id"])})
-		var cands: Array[NetrunKitPiece] = idx.find_loose({"kind": "room", "room_kind": kd, "width": "w1", "figure": "False"},
-			["figure"])
+		if not bool(r.get("open", true)):
+			continue  # a cut-off room: the earth and its dressing show (its rect still lays the route's marks)
+		var crew: bool = bool(r.get("crew", false))
+		var q: Dictionary = {"kind": "room", "width": "w1", "figure": "True" if crew else "False"}
+		var typ: String = String(r.get("type", ""))
+		if typ != "":
+			q["node_types"] = typ
+		else:
+			q["room_kind"] = kd
+		var cands: Array[NetrunKitPiece] = idx.find_loose(q, ["figure", "node_types"])
+		if typ != "" and q.has("node_types") and cands.is_empty():
+			cands = idx.find_loose({"kind": "room", "width": "w1", "room_kind": kd, "figure": q["figure"]}, ["figure"])
 		var pc: NetrunKitPiece = null
 		for p: NetrunKitPiece in cands:
-			if pc == null or p.variant < pc.variant:
+			var better: bool = pc == null or p.variant < pc.variant
+			if pc != null and p.variant == pc.variant and p.room_kind == kd and pc.room_kind != kd:
+				better = true  # the node's own kit kind among the pieces its node type takes
+			if better:
 				pc = p
 		if pc == null:
 			missed.append("room %s" % kd)
@@ -664,7 +702,7 @@ func _rooms() -> void:
 		var rr: Rect2 = room_rect(r)
 		var gk: float = float(rg.get(String(r["state"]), 0.0))
 		put(pc, rr.position.x, rr.end.y, gk)
-		if bool(r.get("crew", false)) and idx.tag(pc, "figure") == "False":
+		if crew and idx.tag(pc, "figure") == "False":
 			var ent: String = "node/%d" % int(r["id"])
 			var fp: NetrunKitPiece = pick(idx.find_loose({"kind": "prop", "role": "figure", "pose": idx.tag(pc, "figure_pose")},
 				["pose"], {"pg8a_kind": "metro"}), ent, "figure")
@@ -674,6 +712,25 @@ func _rooms() -> void:
 				# the figure into the room and its glow)
 				put(fp, float(int(rr.position.x + float(slot[0]) - fp.size.x * 0.5)), rr.position.y + float(slot[1]), gk, null,
 					0.0, 0.0, "over")
+
+
+## Whether room `r` is the street's secure target (a vault kind or a boss node): its link is a lift.
+func _secure(r: Dictionary) -> bool:
+	return String(r["kind"]) == "vault" or String(r.get("type", "")) == StreetNodeState.T_BOSS
+
+
+## The widest kit width class (WIDTHS) that fits `cols_free` columns (w1 at least). Pure.
+static func width_for(cols_free: float) -> String:
+	var best: String = "w1"
+	var bw: float = 0.0
+	var keys: Array = WIDTHS.keys()
+	keys.sort()
+	for k: String in keys:
+		var w: float = float(WIDTHS[k])
+		if w <= cols_free + 0.01 and w > bw:
+			best = k
+			bw = w
+	return best
 
 
 ## The one of `pieces` a band row tall (a shaft tiles down the band rows), by the draw (ent, slot).
@@ -751,7 +808,7 @@ func _links() -> void:
 			if not shaft and not bool(a["up"]) and not bool(b["up"]) and int(a["row"]) == int(b["row"]):
 				passages.append({"gap": gi, "row": int(a["row"])})
 				continue
-			var which: String = "lift" if String(b["kind"]) == "vault" or String(a["kind"]) == "vault" else "core"
+			var which: String = "lift" if _secure(a) or _secure(b) else "core"
 			var sp: Array = span[which]
 			for e: Dictionary in [a, b]:
 				if bool(e["up"]):

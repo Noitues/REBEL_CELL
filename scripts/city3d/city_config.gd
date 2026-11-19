@@ -3009,7 +3009,7 @@ func tier_for(city_quality: int) -> int:
 ## view. Off: the E11 path on the live city. Sizes in stage metres (m).
 @export var zr_e_stage_on: bool = false
 ## Netrun E13 (user ruling, option A: the 2D E7 kit; KIT_SPEC.md): the netrun street drawn by NetrunKitStage from the pure
-## placements of NetrunKitPlan (the kit: content/netrun_kit/netrun_kit.tres). Wins over zr_e_stage_on.
+## placements of NetrunKitCompose (the kit: content/netrun_kit/netrun_kit.tres). Wins over zr_e_stage_on.
 @export var zr_e_kit_on: bool = true
 ## The kit camera: the overview a storey zr_e_kit_over_room_k of the frame's height (alt_E7 at st14's scale: 5-6 columns),
 ## centred on the current room and its forks, the grade zr_e_kit_grade_y_k down the frame; the close view a storey
@@ -3091,10 +3091,10 @@ func tier_for(city_quality: int) -> int:
 ## between columns, the street's right margin past the last column, the frontage base over grade, band row 0's top under
 ## grade, a band room's floor and a band feature's floor in its row, an above-grade room's lift off the frontage base;
 ## the far city band's and the haze's bottoms (off the frontage base), the frame's top over grade (the rain's top), the
-## section's depth under grade, the utility pipes' bottom and the grade line's.
+## section's depth under grade, the utility pipes' bottom and the grade line's, the picture's ground colour.
 @export var zr_e_kit_c_grid: Dictionary = {"col_x0": 150.0, "gap": 120.0, "margin_r": 90.0, "frontage_y": -96.0,
 	"band0_y": 90.0, "room_floor": 250.0, "feature_floor": 255.0, "up_lift": 10.0, "sky_band_dy": 10.0, "haze_dy": -60.0,
-	"frame_top": -920.0, "depth": 1375.0, "pipes_y": 160.0, "grade_dy": 12.0}
+	"frame_top": -920.0, "depth": 1375.0, "pipes_y": 160.0, "grade_dy": 12.0, "bg": Color(0.0549, 0.0392, 0.0941)}
 ## facade: the window rows a storey (their bottoms over the storey's base), the bays' first inset, last margin and pitch,
 ## the clearance under the roof, the lit share and the lit glow (base + span in steps), the clearance round an
 ## above-grade room, the parapet's drop under the roof; the signs (one per sign_pitch px of frontage, their bottoms
@@ -3113,6 +3113,21 @@ func tier_for(city_quality: int) -> int:
 	"sign_x": 420.0, "sign_dy": 208.0}
 ## The links: a lift's and its cab's inset in the gap, a same-row passage's floor drop and height; the light by link
 ## state (route colour 0..255 and glow) and a room's glow by its state.
+## R2 (NetrunKitInput, the real run's adapter; coordinator ruling (b): the utility rooms are below-grade DRESSING): a
+## building's storeys (clamped, less a seeded share of a storey off the roof in roof_step steps), the storeys over an
+## above-grade room's row a building keeps; the under-grade rows (their count); the volumes' bottoms in a band row (off
+## its feature floor: a tall gallery, the two gallery tiers, the two duct tiers, a cross section) and their heights; a
+## cross section's inset in its cell and the run beside it (from run_dx to the next column); the left margin's risers;
+## the metro band's top and floor under grade (a street without a metro: its PG8a deep level there, deep_dy over the
+## floor, deep_h tall); a basement two rows deep from this PG8a depth (m); the PG8a kinds a row-2
+## cell shows as a cross section (the kit has a section piece for); the share of free
+## gaps with a valve chamber; the dressing table (role -> weight) when the street's PG8a names no infrastructure role.
+@export var zr_e_kit_c_under: Dictionary = {"storeys": [2.0, 6.0], "roof_step": 0.25, "roof_cut": 0.5, "up_room_storeys": 1.5,
+	"rows": 3, "gallery_tall_dy": 10.0, "gallery_tall_h": 240.0, "tier_dy": [130.0, 5.0], "tier_h": 120.0, "duct_dy": [140.0, 60.0],
+	"duct_h": 60.0, "section_dy": 20.0, "section_dx": 40.0, "section_w": 200.0, "run_dx": 250.0, "risers_w": 150.0,
+	"risers_top_dy": 10.0, "metro_top": 900.0, "metro_floor": 1200.0, "basement_deep_m": 10.0, "deep_kinds": ["service_corridor/deep", "tunnel/undercity"], "deep_dy": 40.0, "deep_h": 220.0, "section_kinds": ["sewer", "metro"], "valve_share": 0.5,
+	"valve_w": 130.0, "valve_floor": 400.0, "valve_dx": -5.0,
+	"dressing": {"cable_vault": 1.0, "pump_room": 1.0, "sump": 1.0}}
 @export var zr_e_kit_c_links: Dictionary = {"lift_dx": 10.0, "cab_dx": 25.0, "tunnel_dy": 5.0, "tunnel_h": 190.0,
 	"cols": {"walked": [212, 255, 0], "next": [255, 150, 40], "ahead": [246, 246, 250]},
 	"glow": {"walked": 1.0, "next": 1.0, "ahead": 0.5}, "room_glow": {"walked": 0.0, "current": 1.0, "next": 1.0, "ahead": 0.5}}

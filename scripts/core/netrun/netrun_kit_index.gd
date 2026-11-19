@@ -1,7 +1,7 @@
 class_name NetrunKitIndex
 extends RefCounted
 ## Netrun E13 (KIT_SPEC "Procgen compatibility"; coordinator: the kit lane's ids are canonical, never hard-coded): THE one
-## lookup table NetrunKitPlan picks pieces through, built from the kit's own fields: kind, zone, room_kind, part, family and
+## lookup table NetrunKitCompose picks pieces through, built from the kit's own fields: kind, zone, room_kind, part, family and
 ## the flat tags ("key=value": material, type, age range, pg8a_kind / form, role, width, lit, view, node_types ...). A
 ## renamed or added piece needs no code change; a query names fields, never ids. Pure and read-only (the kit is content);
 ## every list comes back in piece id order, so a seeded draw over it (`choose`) is reproducible.

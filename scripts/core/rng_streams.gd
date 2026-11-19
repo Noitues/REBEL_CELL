@@ -32,7 +32,7 @@ const CITY_DENSITY_STREAM: StringName = &"city_density"
 const CITY_UNDERGROUND_STREAM: StringName = &"city_underground"
 ## Netrun E13 (the 2D E7 kit, KIT_SPEC "Procgen compatibility"): the netrun kit stage's per-entity choices (a piece's variant,
 ## material, prop, sign, filler): ArtSeed.derive(city_seed, <name>, [site_id, street_id, node or building id, slot]) per
-## entity (NetrunKitPlan); never advances another stream.
+## entity (NetrunKitCompose); never advances another stream.
 const NETRUN_KIT_STREAM: StringName = &"netrun_kit"
 ## R3 (GDD 7.2): the type of the n-th GUARD card an Elite win adds to the defense deck, made on demand from the campaign seed
 ## as `elite_guard_<n>` (n = cards added so far; never saved, never advances another stream).

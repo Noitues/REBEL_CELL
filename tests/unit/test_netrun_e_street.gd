@@ -15,6 +15,15 @@ func before_all() -> void:
 	cfg = CityView3D.CONFIG
 
 
+## FASTPATH R2 (coordinator): the shelved 3D E street's checks (its camera, frame fit, under mesh and pre-kit marks) run
+## only with the 3D section stage on (zr_e_stage_on); the 2D kit stage (NetrunKitCompose) replaced it.
+func _shelved() -> bool:
+	if cfg.zr_e_stage_on:
+		return false
+	pass_test("shelved with the 3D E street (zr_e_stage_on off)")
+	return true
+
+
 func _street(seed: int) -> StreetState:
 	return StreetGenerator.generate(seed, 2, StreetGenerator.options(0, false), C)
 
@@ -269,6 +278,8 @@ func test_pins_sit_in_their_rooms_and_never_overlap() -> void:
 
 
 func test_next_rooms_are_numbered_and_tags_only_close() -> void:
+	if _shelved():
+		return
 	var s: StreetState = _street(3)
 	_walk(s, 1)
 	var o: Dictionary = _opens(s)
@@ -324,6 +335,8 @@ func test_overview_keeps_a_section_room_in_frame() -> void:
 
 
 func test_vault_chip_is_cyan_not_red() -> void:
+	if _shelved():
+		return
 	assert_eq(NetrunStreetInk.TARGET_E, Palette.NIGHT_LIGHT_COOL, "the vault's E mark is the cool night cyan (not the v2 chrome NET_CYAN)")
 	assert_ne(NetrunStreetInk.TARGET_E, Palette.PENCIL_THREAT, "no red")
 	var s: StreetState = _street(5)
@@ -519,6 +532,8 @@ func test_overview_frames_the_layers_round_the_current_one() -> void:
 
 
 func test_close_camera_is_face_on() -> void:
+	if _shelved():
+		return
 	assert_lt(cfg.zr_e_close_yaw_deg, 15.0, "E5: the frontage row face-on, not down a crossing")
 	assert_almost_eq(cfg.zr_e_close_fov_h_deg, rad_to_deg(2.0 * atan(18.0 / 40.0)), 0.05, "a 40 mm lens")
 	assert_lt(cfg.zr_e_light_cur_k, cfg.zr_e_light_next_k, "the current room dimmer than the next ones")
@@ -754,6 +769,8 @@ func test_links_stay_out_of_the_foreground() -> void:
 
 
 func test_group_fit_shows_the_current_room_and_its_forks() -> void:
+	if _shelved():
+		return
 	var vs := Vector2(1920, 1080)
 	var safe := Rect2(16, 100, 1500, 740)
 	var mid := Vector2(10, 20)
@@ -847,6 +864,8 @@ func test_links_run_along_the_ground() -> void:
 
 
 func test_hover_card_leader_reaches_its_room() -> void:
+	if _shelved():
+		return
 	var card := Rect2(1400, 100, 500, 420)
 	var room := Rect2(600, 300, 200, 120)
 	var l: PackedVector2Array = NetrunB4Marks.leader(card, room)
@@ -1060,6 +1079,8 @@ func test_section_rooms_are_laid_into_host_volumes() -> void:
 
 
 func test_section_frame_keeps_rooms_readable() -> void:
+	if _shelved():
+		return
 	var vs := Vector2(1920, 1080)
 	var recs: Array = _run_recs(9, Vector2(10, 20))
 	var c: CityIsoCamera = BStreetStage.e_cam(cfg, Vector2(10, 20), Vector2(0, -1), Vector2(1, 0), vs)
@@ -1087,6 +1108,8 @@ func test_no_room_labels_on_the_e_street() -> void:
 
 
 func test_under_mesh_draws_strata_and_outlines() -> void:
+	if _shelved():
+		return
 	var plan := {"strata": [{"kind": "basement", "a0": 0.0, "a1": 10.0, "y0": -6.0, "y1": -1.0},
 		{"kind": "rock", "a0": 0.0, "a1": 10.0, "y0": -20.0, "y1": -6.0}], "n": Vector2(0, 1), "ax": Vector2(-1, 0), "grade": 0.0}
 	var voids: Array[Dictionary] = [_box(Vector2(2, 2), -2)]
