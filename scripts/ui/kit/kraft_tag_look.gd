@@ -40,7 +40,7 @@ enum Face { STAMP, HAND }
 ## The string: its length above the tag (px), width and colour (waxed cotton).
 @export var string_len: float = 16.0
 @export var string_w: float = 1.5
-@export var string_color: Color = Color("#E8DCC4")
+@export var string_color: Color = Palette.PAPER
 
 @export_group("Price")
 @export var face: Face = Face.STAMP
