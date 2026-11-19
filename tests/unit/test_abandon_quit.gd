@@ -450,11 +450,11 @@ func test_the_quit_confirm_keeps_its_key_hints_at_big_text() -> void:
 		Settings.text_scale = scale
 		var d: ConfirmDialog = add_child_autofree(ExitDialogs.quit(false))
 		await _frames(1)
-		assert_eq((d.no_button as SendItSticker)._line_words().right(3), "[B]", "KEEP GOING says [B] at %.1f" % scale)
+		assert_eq((d.no_button as SendItSticker)._line_words().right(5), "[ESC]", "KEEP GOING says [ESC] at %.1f" % scale)
 		# B5 (review section c): quitting is a cyan terminal button with its key, not a second sticker.
 		assert_false(d.yes_button is SendItSticker, "SAVE & QUIT is a terminal button at %.1f" % scale)
 		assert_eq(d.yes_button.theme_type_variation, UiTheme.TERMINAL_BUTTON)
-		assert_eq(d.yes_button.text.right(3), "[A]", "SAVE & QUIT says [A] at %.1f" % scale)
+		assert_eq(d.yes_button.text.right(7), "[ENTER]", "SAVE & QUIT says [ENTER] at %.1f" % scale)
 		assert_eq(String((d.no_button as SendItSticker).shown_lettering()[0]), tr("KEEP GOING"), "the safe sticker reads KEEP GOING")
 		d.queue_free()
 		await _frames(1)

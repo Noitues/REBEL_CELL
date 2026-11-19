@@ -54,11 +54,10 @@ static var _shared: BOpsLook = null
 @export var drop_fill: Color = Palette.CLEAR
 @export var drop_edge: Color = Palette.CLEAR
 @export var button_size: Vector2 = Vector2(150, 34)
-## START: armed (lime), locked (glass) and the prompt's ink.
+## START: armed (lime) and locked (glass).
 @export var start_size: Vector2 = Vector2(300, 44)
 @export var start_locked_fill: Color = Palette.CLEAR
 @export var start_locked_ink: Color = Palette.CLEAR
-@export var prompt_ink: Color = Palette.CLEAR
 ## The tray and its pick slots.
 @export var tray_fill: Color = Palette.CLEAR
 @export var tray_edge: Color = Palette.CLEAR

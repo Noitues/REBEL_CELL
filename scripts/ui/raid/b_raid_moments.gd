@@ -20,14 +20,13 @@ const STEP_AFTER := "after"
 ## Glass of the banner and the round bar, the sticker tilts (degrees), the tape's most segments drawn.
 const GLASS := Color(Palette.NET_BG_INNER, 0.9)
 const TILT_INCOMING := -4.0
-const TILT_RESULT := -5.0
 const TILT_STAMP := -9.0
 const TAPE_W := 196.0
 const TAPE_H := 30.0
 const CHIP_PAD := Vector2(8, 3)
 const EDGE_PX := 2.0
 ## The plates' chip colors per stop state, and the moment inks.
-const CUR := Palette.PENCIL_THREAT
+const CUR := Palette.PENCIL_PLAN
 const END_HQ := Palette.CELL_PINK
 const HELD := Palette.CELL_ACID
 const FELL := Palette.TEXT_LO
@@ -186,6 +185,7 @@ func _stop_chip(id: String, state: String, role: String = "") -> Control:
 		"cur":
 			fill = CUR
 			edge = Palette.STICKER_DIE_CUT
+			ink = Palette.INK
 		"end":
 			edge = END_HQ
 			ink = END_HQ
@@ -296,7 +296,7 @@ func _build_hq_in(board: Rect2) -> void:
 		x += s.size.x * HQ_IN_STEP
 		tall = maxf(tall, s.size.y)
 	if n > HQ_IN_TILES:
-		var sum: Control = _named(BRewardLook.result_sticker(tr("HQ -%d") % n, CUR, UiTheme.font_px(UiTheme.TITLE), TILT_INCOMING), "HqInSum")
+		var sum: Control = _named(BRewardLook.result_sticker(tr("HQ -%d") % int(pb.get("hq_hit", n)), CUR, UiTheme.font_px(UiTheme.TITLE), TILT_INCOMING), "HqInSum")
 		sum.position = Vector2(x + UiTheme.SP_M + (box.get_child(0) as Control).size.x * (1.0 - HQ_IN_STEP), 0)
 		box.add_child(sum)
 		tall = maxf(tall, sum.size.y)
@@ -314,17 +314,14 @@ func _build_result(board: Rect2) -> void:
 		return
 	var center := Vector2(board.position.x + board.size.x * 0.5, board.position.y + board.size.y * 0.42)
 	if bool(data.get("held", false)):
-		var st: Control = BRewardLook.result_sticker(tr("HELD"), HELD, UiTheme.font_px(UiTheme.DISPLAY), TILT_RESULT)
-		st.name = "ResultHeld"
-		st.position = center - st.size * 0.5
-		add_child(st)
+		# CO2-b6 (A-210): HELD is said once, by the after-action report (its row and stamp); the map keeps only what the
+		# report cannot say, the route called off, as a chip where the verdict sticker was.
 		var off := _pencil(tr("route called off"), Palette.TEXT_HI)
 		off.name = "RouteCalledOff"
 		add_child(off)
 		off.reset_size()
-		off.position = _clear_spot(board, off.size, [st.position + Vector2(0, st.size.y + UiTheme.SP_M),
-			st.position + Vector2(0, -off.size.y - UiTheme.SP_M), st.position + Vector2(st.size.x + UiTheme.SP_M, (st.size.y - off.size.y) * 0.5),
-			st.position + Vector2(-off.size.x - UiTheme.SP_M, (st.size.y - off.size.y) * 0.5)])
+		off.position = _clear_spot(board, off.size, [center - off.size * 0.5, center + Vector2(-off.size.x * 0.5, UiTheme.SP_XL),
+			center + Vector2(-off.size.x * 0.5, -UiTheme.SP_XL - off.size.y)])
 	else:
 		var corp: String = String(data.get("corp", "")).to_upper()
 		var ink: Color = Palette.corp_color(StringName(String(data.get("corp", "")).to_lower()))
@@ -376,7 +373,7 @@ func _build_result(board: Rect2) -> void:
 	var hq_dmg: int = int(a.get("hqDmg", 0))
 	if hq_dmg > 0:
 		row.add_child(_named(BRewardLook.result_sticker(tr("HQ -%d") % hq_dmg, CUR, UiTheme.font_px(UiTheme.TITLE), TILT_INCOMING), "HqMinus"))
-	var kept: int = int(a.get("credKept", 0))
+	var kept: int = BRaidFacts.credits_kept(a)
 	if kept > 0:
 		row.add_child(_named(BRewardLook.result_sticker(tr("+%d cr") % kept, HELD, UiTheme.font_px(UiTheme.TITLE), -TILT_INCOMING), "CreditsKept"))
 	if int(a.get("heatAfter", 0)) != int(a.get("heat", 0)):
@@ -550,12 +547,11 @@ func _pencil(word: String, ink: Color) -> Label:
 	l.add_theme_color_override("font_outline_color", Palette.PENCIL_SHADOW)
 	l.add_theme_constant_override("outline_size", 6)
 	# critic r1 (raid 2): a wax note sits on a dark backing plate so it reads over the route's marks
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = GLASS
-	sb.content_margin_left = NOTE_PAD.x
-	sb.content_margin_right = NOTE_PAD.x
-	sb.content_margin_top = NOTE_PAD.y
-	sb.content_margin_bottom = NOTE_PAD.y
+	var sb: GlassPanel = BHqLook.glass(BHqLook.cyan(), GLASS, 0.0)  # CO2-b6: the kit chip glass, not a plain rect
+	sb.set_content_margin(SIDE_LEFT, NOTE_PAD.x)
+	sb.set_content_margin(SIDE_RIGHT, NOTE_PAD.x)
+	sb.set_content_margin(SIDE_TOP, NOTE_PAD.y)
+	sb.set_content_margin(SIDE_BOTTOM, NOTE_PAD.y)
 	l.add_theme_stylebox_override("normal", sb)
 	return l
 

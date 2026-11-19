@@ -136,6 +136,12 @@ func test_every_netrun_seats_on_a_straight_run() -> void:
 	# RC4b: the sites on straight runs and the end at the site put the walk's end where the site is, often beside frontage
 	# without buildings: 53.7 % on the sample, and run_underground_share barely moves it (0.25: 50.4 %; REAL_CITY.md RC4b)
 	assert_between(share, 0.3, 0.55, "about 40-55 % underground")
+	# PG4 (coordinator option a): the frontage seats on the S5 parcels of the street-graph blocks. Measured on SEEDS: 54.1 % underground
+	# (RC4b's old raster: 53.7 %), frontage buildings min 2 mean 6.2 (the old lot raster: 9.1, shipped RC3 10.8): the street graph's road area
+	# is wider than a lot, so a street lot's side lot seats on the nearest parcel record. Band: every run has a visible frontage, the mean
+	# stays over 5 (measured 6.2; a seating regression shows first here).
+	assert_gt(int(tot["front_min"]), 0, "a visible frontage on every run (PG4: seats on parcels)")
+	assert_gte(float(tot["front_sum"]) / maxf(float(tot["runs"]), 1.0), 5.0, "mean frontage buildings per run (PG4 measured 6.2)")
 
 
 ## The preference: no seating candidate near the door has more usable frontage buildings than the picked run; a park

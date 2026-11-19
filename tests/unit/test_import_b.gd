@@ -25,7 +25,8 @@ const PORT_SCRIPT_ENUM_LITERALS: Dictionary = {"takeover_fight_config.gd": ["sig
 	"b_raid_view.gd": ["thr"],  # S8c: the raid screen's work order reads rctx `thr` (the Heat mark), not the step
 	"b_end_screen.gd": ["ARCHIVE"],  # A-136: the D1 memo's department label (tr), not the card
 	"b_raid_board.gd": ["REACH"],  # art world r3: the held weapon's REACH chip caption (tr), not the mod
-	"b_weapons_screen.gd": ["DMG", "REACH"]}  # SC1b: the weapon card's stat-bar captions (tr), not the talent / mod
+	"b_weapons_screen.gd": ["DMG", "REACH"],  # SC1b: the weapon card's stat-bar captions (tr), not the talent / mod
+	"b_hq_screen.gd": ["STAR"]}  # HQ A8: the work order's STAR stepper caption (tr), not the talent
 
 var _lib: RefCounted = null
 

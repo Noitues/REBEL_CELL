@@ -305,6 +305,10 @@ func test_plan_frame_keeps_the_target_and_every_remaining_stop_inside_the_safe_r
 			if not String(s["state"]) in [RaidStopMarks.CUR, RaidStopMarks.NEXT, RaidStopMarks.HQ_END]:
 				continue
 			left += 1
+			# RV5 (A-211, the v5 board): the plan frames RaidHoloLook.frame_lots round the stop fought; the later stops may
+			# lie past it (the route strip names them)
+			if v.rv5_on() and String(s["state"]) != RaidStopMarks.CUR:
+				continue
 			assert_true(bool(s["on"]), "%s@%d: stop %s is on the board" % [key[0], key[1], s["id"]])
 			assert_true(safe.grow(0.5).has_point(Vector2(s["c"])), "%s@%d: stop %s at %s inside the plan frame %s" % [key[0], key[1], s["id"], s["c"], safe])
 		assert_gt(left, 0, "%s@%d: a stop is left in the plan" % key)

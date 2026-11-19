@@ -81,6 +81,16 @@ var land: float = 1.0:
 		land = v
 		queue_redraw()
 var _tw: Tween = null
+## A-196: the noir side version is on (RaidLook.noir; the skin sets it): the route's dashes are left to RaidNoirLayer.
+var noir: bool = false
+## A-196: the off-map ends' paths as last drawn (layer px), for RaidNoirLayer's ribbons.
+var end_paths: Array[PackedVector2Array] = []
+## A-196: where the off-map ends' glyphs were last parked (layer px), for RaidNoirLayer's ring stacks.
+var end_glyphs: Array[Vector2] = []
+## A-196 integration: the stops lie on the noir stage (BRaidView.noir_stage_on; the skin sets it), whose lit node
+## buildings, sigils and legs mark them in 3D: no pencil rings, halos, glows or later-stop previews here; the chips,
+## lane chips, entry badges and edge glyphs stay.
+var stage: bool = false
 
 
 func _init() -> void:
@@ -121,7 +131,7 @@ func _draw() -> void:
 		var he: Dictionary = hero_ellipse()
 		if not he.is_empty():
 			place_lanes(he)
-	for s in stops:
+	for s in (stops if not stage else []):
 		if bool(s["on"]) and String(s["state"]) == RaidStopMarks.TAKEN:
 			draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(corp_ink, look.stop_glow_alpha))
 		elif bool(s["on"]) and bool(s["hq"]) and String(s["state"]) == RaidStopMarks.CUR:
@@ -130,23 +140,32 @@ func _draw() -> void:
 				_hq_rim(s, s["c"], float(s["r_px"]), hq_ink)
 			else:
 				draw_circle(s["c"], float(s["r_px"]) * look.stop_glow_share, Color(hq_ink, look.stop_glow_alpha))
-	for pv in previews:
+	for pv in (previews if not stage else []):
 		_preview(pv)
-	for lg in legs:
-		_leg(lg["pts"], String(lg.get("style", RaidStopMarks.STYLE_OFF if bool(lg["off"]) else RaidStopMarks.STYLE_APPROACH)))
+	# A-196 (noir): RaidNoirLayer draws the route as ribbons; this layer keeps the stops, chips and glyphs
+	var dashes_on: bool = not (noir and look.noir_hide_dashes)
+	if dashes_on:
+		for lg in legs:
+			_leg(lg["pts"], String(lg.get("style", RaidStopMarks.STYLE_OFF if bool(lg["off"]) else RaidStopMarks.STYLE_APPROACH)))
 	var spots: Array[Dictionary] = end_spots(label_centres())
 	var hero: Dictionary = hero_ellipse()
+	end_paths = []
+	end_glyphs = []
 	for e in spots:
 		# the corp's path runs in from its HQ to the TARGET; ours runs out from END . HQ home
 		var a: Vector2 = e["to"] if String(e["kind"]) == "corp" else e["from"]
 		var b: Vector2 = e["from"] if String(e["kind"]) == "corp" else e["to"]
 		# RS1b pass 5: an end's path keeps outside the stop fought's ring too
-		_leg(clean_route(PackedVector2Array([a, b]), hero), RaidStopMarks.STYLE_APPROACH,
-			look.edge_corp_path_alpha if compact_plan() and String(e["kind"]) == "corp" else 1.0)
-	_ring_halos()
-	for s in stops:
-		if bool(s["on"]):
-			_ring(s)
+		var ep: PackedVector2Array = clean_route(PackedVector2Array([a, b]), hero)
+		end_paths.append(ep)
+		end_glyphs.append(e["to"])
+		if dashes_on:
+			_leg(ep, RaidStopMarks.STYLE_APPROACH, look.edge_corp_path_alpha if compact_plan() and String(e["kind"]) == "corp" else 1.0)
+	if not stage:
+		_ring_halos()
+		for s in stops:
+			if bool(s["on"]):
+				_ring(s)
 	var at: Array[Vector2] = label_centres()
 	if compact_rings:
 		_leaders(at)
@@ -554,7 +573,7 @@ func pencil_rings() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for s in stops:
 		var ink: int = ring_ink(s)
-		if not pencil_rings_on or ink < 0 or not bool(s["on"]):
+		if not pencil_rings_on or stage or ink < 0 or not bool(s["on"]):
 			continue
 		var c: Vector2 = s["c"]
 		var half := Vector2(float(s["r_px"]), float(s["r_px"]))
@@ -1129,14 +1148,14 @@ func _lane_chip(ln: Dictionary) -> void:
 	var to: Vector2 = Vector2(clampf(at.x, r.position.x, r.end.x), clampf(at.y, r.position.y, r.end.y))
 	if look.lane_chip_leader_px > 0.0 and at.distance_to(to) > 1.0 and not drag_on:
 		draw_line(at, to, Palette.INK, look.lane_chip_leader_px + 2.0)
-		draw_line(at, to, look.lane_chip_edge, look.lane_chip_leader_px)
+		draw_line(at, to, Palette.HARM, look.lane_chip_leader_px)
 		draw_circle(at, look.lane_chip_entry_r + 1.5, Palette.INK)
-		draw_circle(at, look.lane_chip_entry_r, look.lane_chip_edge)
-	draw_rect(r.grow(1.5), look.lane_chip_edge)
+		draw_circle(at, look.lane_chip_entry_r, Palette.HARM)
+	draw_rect(r.grow(1.5), Palette.HARM)
 	draw_rect(r, look.lane_chip_fill)
 	var base: float = r.get_center().y + f.get_ascent(px) * 0.5 - f.get_descent(px) * 0.5
 	var x: float = r.position.x + look.lane_chip_pad.x
-	draw_string(f, Vector2(x, base), String(ln["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.lane_chip_letter)
+	draw_string(f, Vector2(x, base), String(ln["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.HARM)
 	x += f.get_string_size(String(ln["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	for u in ln["units"]:
 		# RS1b pass 8 (judge raid_ig11: "A / B letters half covered by their icon box"): the icon's ring keeps clear
@@ -1167,6 +1186,10 @@ func compact_plan() -> bool:
 ## so do the fallen stops' and the later stops' chips. Elsewhere every stop does.
 func chip_shown(s: Dictionary) -> bool:
 	if not compact_plan():
+		# CO2 (A-210, no duplicate labels): in the plan step the stop banner's ribbon names TARGET / THEN / END HQ, so a
+		# non-compact plan's map drops its role chips too (as the compact case below); the stamped FELL / HELD stay
+		if name_stops and look.route_ribbon_on:
+			return RaidStopMarks.label(s) in [RaidStopMarks.FELL, RaidStopMarks.HELD]
 		return true
 	# RS1b pass 8 (judge raid_ig11): the stop banner's ribbon names TARGET / THEN / END HQ; the map carries no second set
 	if look.route_ribbon_on:

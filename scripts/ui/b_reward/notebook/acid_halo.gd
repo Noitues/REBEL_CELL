@@ -1,61 +1,47 @@
 class_name AcidHalo
 extends ColorRect
-## Reward A2: the ONE selection treatment on a notebook page (acid_halo.gdshader): a crisp acid core line on the picked
-## thing's outline and a soft acid glow round it, breathing with the look's Motion entry (`halo_motion`; still under
-## reduce effects). A page has one; `frame_on(target)` moves it onto the target (any Control on the same parent) or hides
-## it (null). It never takes the mouse. Look: NotebookLook. View only.
-
-const SHADER := preload("res://shaders/notebook/acid_halo.gdshader")
+## Reward A2: the ONE selection treatment on a notebook page. CO2 batch 1 (pencil: one wax pencil for state outlines,
+## STYLE_GUIDE 5.6): it is a grease pencil hand loop round the picked thing (SelectionLoop), no longer the acid glow
+## (acid_halo.gdshader, a glow plate). A page has one; `frame_on(target)` moves it onto the target (any Control on the
+## same parent) or hides it (null). A die-cut sticker (`set_halo(on)`) draws the loop round its own body. The wax
+## writes on once and stays still (no breathing). It never takes the mouse. Look: NotebookLook. View only.
 
 var look: NotebookLook = NotebookLook.shared()
-## r3: a target that draws the halo on its own outline (a die-cut sticker: `set_halo(on)` / `halo_pulse(p)`): the
-## halo's box stays hidden and its breath drives the target's glow.
+## r3: a target that draws the mark itself (a die-cut sticker: `set_halo(on)`): this rect stays hidden.
 var _shaped: Control = null
-## The breath (1 at rest; Motion.loop_pulse drives it toward the entry's amplitude).
-var breath: float = 1.0:
-	set(v):
-		breath = v
-		var amp: float = maxf(1.001, Motion.amplitude(look.halo_motion))
-		var p: float = clampf((v - 1.0) / (amp - 1.0), 0.0, 1.0)
-		(material as ShaderMaterial).set_shader_parameter(&"pulse", p)
-		if _shaped != null and is_instance_valid(_shaped):
-			_shaped.call(&"halo_pulse", p)
+## Kept for callers of the r3 API (the old glow's breath); the wax does not breathe.
+var breath: float = 1.0
 
 
 func _init() -> void:
 	name = "AcidHalo"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	color = Palette.NO_TINT
-	var m := ShaderMaterial.new()
-	m.shader = SHADER
-	m.set_shader_parameter(&"pad", look.halo_pad)
-	m.set_shader_parameter(&"corner_r", look.halo_corner_r)
-	m.set_shader_parameter(&"acid", look.acid)
-	m.set_shader_parameter(&"core_px", look.halo_core_px)
-	m.set_shader_parameter(&"glow_px", look.halo_glow_px)
-	m.set_shader_parameter(&"glow_a", look.halo_glow_a)
-	material = m
+	color = Palette.CLEAR
 	visible = false
 
 
-## Frames `target` (its rect in this halo's parent's space, rotation ignored), or hides the halo when null.
+## Frames `target` (its rect in this halo's parent's space, rotation ignored), or hides the mark when null.
 func frame_on(target: Control) -> void:
 	if _shaped != null and is_instance_valid(_shaped):
 		_shaped.call(&"set_halo", false)
 	_shaped = null
 	if target == null or not is_instance_valid(target):
 		visible = false
-		Motion.stop(self)
+		SelectionLoop.show(self, Rect2(), 0, false)
 		return
 	if target.has_method(&"set_halo"):
 		_shaped = target
 		target.call(&"set_halo", true)
 		visible = false
-		Motion.loop_pulse(self, ^"breath", look.halo_motion)
+		SelectionLoop.show(self, Rect2(), 0, false)
 		return
 	var r := Rect2(target.position, target.size)
 	position = r.position - Vector2.ONE * look.halo_pad
 	size = r.size + Vector2.ONE * look.halo_pad * 2.0
-	(material as ShaderMaterial).set_shader_parameter(&"rect_size", r.size)
 	visible = true
-	Motion.loop_pulse(self, ^"breath", look.halo_motion)
+	var seed: int = absi(String(target.name).hash())
+	var box: Rect2 = SelectionLoop.title_box(target)
+	if box.has_area():  # CO2 batch 2: a choice column (the terminal page): the loop rings its title line, not the column
+		SelectionLoop.show_strokes(self, SelectionLoop.text_strokes(Rect2(box.position + Vector2.ONE * look.halo_pad, box.size), seed), seed)
+	else:
+		SelectionLoop.show(self, Rect2(Vector2.ONE * look.halo_pad, r.size), seed, true)

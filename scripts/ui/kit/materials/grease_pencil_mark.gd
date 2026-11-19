@@ -34,7 +34,8 @@ signal wiped
 
 ## PLAN_NETRUN: the netrun plan (the HQ page's plan pencil), orange through
 ## Palette.PENCIL_PLAN_NETRUN (art-pass ruling d, 2026-10-21); PLAN is yellow everywhere else.
-enum Ink { PLAN, THREAT, PLAN_NETRUN, THREAT_ROUTE, THREAT_CORE, THREAT_EDGE, NOTE, HOME, ROUTE_WALKED }
+## PEN (CO2 batch 2): the dossier pen, dark (Palette.END_TYPE_INK), for marks in dense paper tables (a tick, an underline).
+enum Ink { PLAN, THREAT, PLAN_NETRUN, THREAT_ROUTE, THREAT_CORE, THREAT_EDGE, NOTE, HOME, ROUTE_WALKED, PEN }
 
 const SHADER := preload("res://shaders/kit/marker_stroke.gdshader")
 ## Every mark on screen (PencilLint).
@@ -89,6 +90,14 @@ const WIPE_DRAG := Vector2(-0.6, 0.8)
 		if v == ink:
 			return
 		ink = v
+		_sync()
+## RV5 pencil (A-211 v6gP): a colour in place of `ink`'s (alpha 0 = the ink's own). Same wax, same width rules: the
+## raid board's route legs keep their stop colours (TARGET gold, THEN pink, END violet) in pencil.
+var ink_override: Color = Palette.CLEAR:
+	set(v):
+		if v == ink_override:
+			return
+		ink_override = v
 		_sync()
 ## RAID-FIX C2: the share of the kit's one width this stroke keeps (1 = the kit's; the white-hot core of a
 ## threat route is a third, laid over the cobalt stroke, with no under-shadow of its own).
@@ -336,6 +345,8 @@ static func ink_color(i: Ink) -> Color:
 			return Palette.CELL_PINK  # critic r2 raid (B5): our HQ's pink ring
 		Ink.ROUTE_WALKED:
 			return Palette.CELL_ACID  # art lane A (netrun E, A-186): the walked route's lime pen line
+		Ink.PEN:
+			return Palette.END_TYPE_INK  # CO2 batch 2: the dossier pen (a table tick or underline)
 	return Palette.PENCIL_PLAN
 
 
@@ -510,7 +521,7 @@ func _set_param(shadow: bool, param: StringName, value: Variant) -> void:
 func _sync() -> void:
 	if _mat == null:
 		return
-	_set_param(false, &"ink", ink_color(ink))
+	_set_param(false, &"ink", ink_override if ink_override.a > 0.0 else ink_color(ink))
 	_set_param(false, &"seed", shader_seed(seed))
 	_set_param(false, &"dashed", dashed)
 	_set_param(false, &"smear", smear)

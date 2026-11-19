@@ -80,6 +80,9 @@ const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState
 	BCampaignState.SCREEN_EVENT]
 
 
+var _quit_dialog: ConfirmDialog = null
+
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
@@ -207,8 +210,9 @@ func _unhandled_key_input(e: InputEvent) -> void:
 func show_title() -> void:
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
+	fit_under_bar(_body, false)  # TITLE1: the title runs full bleed (no HUD bar over it)
 	view.call("setup", self)
-	_status.text = tr("REBEL_CELL")
+	_status.text = ""  # TITLE1: the sign is the title; no status words over it
 	hud.visible = false
 	_top.visible = true
 
@@ -316,7 +320,7 @@ func fit_under_bar(c: Control, under: bool) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and _body != null:
-		fit_under_bar(_body, gs == null or gs.c.screen != BCampaignState.SCREEN_END)
+		fit_under_bar(_body, _view_script != TITLE_VIEW and (gs == null or gs.c.screen != BCampaignState.SCREEN_END))
 		if overlay != null and is_instance_valid(overlay) and overlay.name != "MenuOverlay":
 			fit_under_bar(overlay, true)
 
@@ -488,7 +492,19 @@ func open_menu() -> void:
 		_drop_street_bg()
 		_msg.text = ""
 		refresh())
-	menu.connect("quit_requested", func() -> void: get_tree().quit())
+	menu.connect("quit_requested", _confirm_quit)  # CO2-b5: quitting asks first, as the title's does
+
+
+## Quit asks first (the dialog's keys are [ENTER] / [ESC]); a second press while it shows does nothing.
+func _confirm_quit() -> void:
+	if _quit_dialog != null and is_instance_valid(_quit_dialog):
+		return
+	var d := ConfirmDialog.new(tr("Quit REBEL_CELL?"), "QUIT", "KEEP GOING", "QUIT", "", false, "", "")  # TR
+	d.resized.connect(func() -> void: d.position = ((size - d.size) * 0.5).floor())
+	d.position = ((size - d.custom_minimum_size) * 0.5).floor()
+	d.confirmed.connect(func() -> void: get_tree().quit())
+	_quit_dialog = d
+	add_child(d)
 
 
 func _open_overlay(c: Control, under_bar: bool = true) -> void:

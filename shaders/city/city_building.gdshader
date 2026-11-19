@@ -201,6 +201,31 @@ uniform float edge_emit = 0.0;
 // plan_quiet_*: calm dark blocks with sparse windows). 1.0 = untouched, every other scene's default. A dedicated
 // uniform: the city's day / night sync re-sets window_gain / window_share / neon_gain, never this.
 uniform float quiet = 1.0;
+// A-196 raid noir side version (RaidLook noir_*; BRaidView's RaidLookSkin sets these, every other scene keeps k 0):
+// every building off the kept boxes (`noir_keep`: world xz rects min x, min z, max x, max z; the route's stop and stash
+// buildings) goes to dark slate (value `noir_value`, saturation `noir_sat`, mixed toward `noir_slate` by
+// `noir_slate_k`), its emission down to `noir_emit` except a sparse `noir_win_keep` share of buildings (hashed by
+// centre) that keep `noir_win_emit` of it, warmed toward `noir_warm` by `noir_warm_k`. Every wall within `noir_wall_r`
+// BU of a route segment (`noir_seg`: world xz a, b) takes a faint `noir_wall_col` light (k `noir_wall_k`) fading out
+// over `noir_wall_h` BU of height. k 0 = none.
+uniform float noir_k = 0.0;
+uniform float noir_value = 0.25;
+uniform float noir_sat = 0.3;
+uniform vec3 noir_slate = vec3(0.05, 0.06, 0.08);
+uniform float noir_slate_k = 0.3;
+uniform float noir_emit = 0.15;
+uniform float noir_win_keep = 0.2;
+uniform float noir_win_emit = 0.8;
+uniform vec3 noir_warm = vec3(1.0, 0.69, 0.0);
+uniform float noir_warm_k = 0.5;
+uniform int noir_keep_n = 0;
+uniform vec4 noir_keep[16];
+uniform int noir_seg_n = 0;
+uniform vec4 noir_seg[64];
+uniform vec3 noir_wall_col = vec3(0.36, 0.88, 1.0);
+uniform float noir_wall_k = 0.0;
+uniform float noir_wall_r = 6.0;
+uniform float noir_wall_h = 6.0;
 uniform float edge_bu = 0.16;
 // NA-22d: the trims fade in over smoothstep(edge_blend.x, edge_blend.y, look_blend), so frames below x stay clean.
 uniform vec2 edge_blend = vec2(0.3, 0.8);
@@ -271,6 +296,11 @@ uniform vec4 hq_pool = vec4(0.0);      // LOOK Solace HQ (aaa2 page): the helix'
 uniform vec3 hq_pool_col = vec3(0.0);   // its colour times gain (0 = off)
 uniform float kit_band_k = 1.0;  // aaa2 page: the kit bands' emission factor
 uniform float kit_dark = 1.0;  // LOOK Solace HQ (aaa2 page only): the kits' albedo factor, so dark bodies carry their lit stripes
+
+// PG4q: per-prism building fields (CityBFieldImage: 4 RGBAF texels per prism, 1024 prisms a row; texel 3 = the party fractions per
+// world direction +x, -x, +z, -z). A wall a neighbour hides is a party wall: no windows below its covered share of the height.
+uniform float bf_on = 0.0;
+uniform sampler2D bf_tex : filter_nearest;
 
 varying flat vec3 v_corner;
 varying flat vec3 v_edge;
@@ -579,14 +609,25 @@ void fragment() {
 		if (fr_done) {
 			fr_facade(base, em, fr_b, v_world, v_corner, v_edge, v_ctr, z, v_h, window_gain * mix(1.0, win_emit, look_blend) * quiet, quiet);
 		}
-		bool zr_win = !fr_done && zr_street && (v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2 && kit == 0;
+		bool party = false;
+		if (bf_on > 0.5 && fr_b >= 0 && !fr_done) {
+			vec2 pn = normalize(vec2(-v_edge.z, v_edge.x));
+			vec2 pc = v_corner.xz + 0.5 * v_edge.xz - v_ctr.xz;
+			if (dot(pn, pc) < 0.0) {
+				pn = -pn;
+			}
+			int pd = abs(pn.x) >= abs(pn.y) ? (pn.x > 0.0 ? 0 : 1) : (pn.y > 0.0 ? 2 : 3);
+			vec4 pf = texelFetch(bf_tex, ivec2((fr_b % 1024) * 4 + 3, fr_b / 1024), 0);
+			party = z < pf[pd] * v_h;
+		}
+		bool zr_win = !fr_done && !party && zr_street && (v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2 && kit == 0;
 		if (zr_win) {
 			// ART zoom rules: the street-scale facade (subdivided cells, panel kinds, tone steps, floor lines, mechanical bands) and the corner neon.
 			float zal = dot(v_world - v_corner, v_edge / L);
 			zr_facade(base, em, zal, z, L, v_h, seed, v_corner, window_pitch, window_first, mix(window_share, win_share, look_blend) * quiet, zrf, window_gain * quiet, neon_px);
 			em += zr_edge_neon(zal, L, z, v_h, seed, neon_px, zrf);
 		}
-		if (!fr_done && !zr_win && (v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2) {
+		if (!fr_done && !zr_win && !party && (v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2) {
 			vec3 t = v_edge / L;
 			float along = dot(v_world - v_corner, t);
 			float nx = floor((L - 0.6) / window_pitch.x);
@@ -838,6 +879,44 @@ void fragment() {
 	vec3 nw = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	vec3 spill = toon_spill(v_world, nw, ramp_edges.x, ramp_edges.y, spill_mid, spill_low);
 	EMISSION = (em + base * spill * spill_gain * 1.0 + terr_c * terr_wall_emit) * emission_multiplier;
+	if (noir_k > 0.0 && !id_mode) {
+		// A-196 raid noir: the dark slate city, the kept stop buildings untouched, the route's light on the lower walls
+		bool kept = false;
+		for (int i = 0; i < 16; i++) {
+			if (i >= noir_keep_n) {
+				break;
+			}
+			vec4 kb = noir_keep[i];
+			if (v_ctr.x >= kb.x && v_ctr.x <= kb.z && v_ctr.z >= kb.y && v_ctr.z <= kb.w) {
+				kept = true;
+			}
+		}
+		if (!kept) {
+			float la = dot(ALBEDO, vec3(0.299, 0.587, 0.114));
+			vec3 dk = mix(mix(vec3(la), ALBEDO, noir_sat) * noir_value, noir_slate, noir_slate_k);
+			ALBEDO = mix(ALBEDO, dk, noir_k);
+			float hk = fract(sin(dot(floor(v_ctr.xz * 0.5), vec2(12.9898, 78.233))) * 43758.5453);
+			float le = dot(EMISSION, vec3(0.299, 0.587, 0.114));
+			vec3 warm = mix(EMISSION, noir_warm * le, noir_warm_k);
+			vec3 ne = hk < noir_win_keep ? warm * noir_win_emit : EMISSION * noir_emit;
+			EMISSION = mix(EMISSION, ne, noir_k);
+		}
+		if (noir_wall_k > 0.0 && !roof) {
+			float dmin = 1.0e6;
+			for (int i = 0; i < 64; i++) {
+				if (i >= noir_seg_n) {
+					break;
+				}
+				vec2 a = noir_seg[i].xy;
+				vec2 ab = noir_seg[i].zw - a;
+				float t = clamp(dot(v_world.xz - a, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
+				dmin = min(dmin, distance(v_world.xz, a + ab * t));
+			}
+			float fall = 1.0 - smoothstep(0.0, noir_wall_r, dmin);
+			float hf = 1.0 - smoothstep(0.0, noir_wall_h, zl);
+			EMISSION += noir_wall_col * noir_wall_k * noir_k * fall * fall * hf;
+		}
+	}
 	if (poche_face) {
 		// The open top of a cut building: its back faces show the near-black poche.
 		ALBEDO = poche;

@@ -129,8 +129,40 @@
 			"seconds": 40.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_underground_seat.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_pg2.gd": {
 			"seconds": 40.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_building_fields.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_plate_parity.gd": {
+			"seconds": 120.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_parallel.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_parcels.gd": {
+			"seconds": 90.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_streets.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_scale_pg0.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_scale_pg5.gd": {
+			"seconds": 30.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_city_lamp_plan.gd": {
@@ -745,6 +777,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_b_title1.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_b_campaign_rules.gd": {
 			"seconds": 60.0,
 			"tier": "fast"
@@ -805,6 +841,10 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_hq_circuit_wires.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_b_hq_integrity_art.gd": {
 			"seconds": 10.0,
 			"tier": "fast"
@@ -831,6 +871,14 @@
 		},
 		"res://tests/unit/test_raid_compact.gd": {
 			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_raid_holo_look.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_rb1_raid_books.gd": {
+			"seconds": 40.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_city_merge.gd": {
@@ -1215,6 +1263,14 @@
 		},
 		"res://tests/integration/test_r5_shop_c2_art.gd": {
 			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_co2_cohesion.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_title_stickers.gd": {
+			"seconds": 6.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_a2_notebook_art.gd": {

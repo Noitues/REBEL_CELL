@@ -89,6 +89,12 @@ uniform float bloom_from = 0.55;
 uniform sampler2D district_tex : source_color, filter_linear, hint_default_transparent;
 uniform float district_k = 0.0;
 uniform float district_lit_k = 0.3;
+// A-196 raid noir side version (RaidLook noir_fog_*): a light fog toward `fog_tint`, `fog_k` at the picture's top (UV y
+// `fog_far`, the far city) fading to none at UV y `fog_near`. k 0 = none (every other view's default).
+uniform vec4 fog_tint : source_color = vec4(0.06, 0.09, 0.16, 1.0);
+uniform float fog_k = 0.0;
+uniform float fog_far = 0.0;
+uniform float fog_near = 0.8;
 
 vec3 graded(vec3 rgb) {
 	return clamp((pow(rgb * exposure, vec3(gamma)) - 0.5) * contrast + 0.5, 0.0, 1.0);
@@ -173,6 +179,7 @@ void fragment() {
 	}
 	o += pool_tint.rgb * pool_k * mp * lit;
 	o += glow_tint.rgb * glow_k * (1.0 - smoothstep(glow_r, glow_r + glow_soft, dr));
+	o = mix(o, fog_tint.rgb, fog_k * (1.0 - smoothstep(fog_far, fog_near, UV.y)));
 	float vd = length((UV - vec2(0.5)) * 2.0) / sqrt(2.0);
 	o *= 1.0 - vignette_k * smoothstep(vignette_r, 1.0, vd);
 	COLOR = vec4(o, c.a);

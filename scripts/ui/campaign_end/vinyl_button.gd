@@ -10,9 +10,6 @@ extends Button
 var sticker: VinylSticker = null
 var _hot: bool = false
 
-## The halo round a focused or hovered sticker's body (px at 1.0) and its corner radius share.
-const HALO := 4.0
-const HALO_RADIUS_SHARE := 0.42
 
 
 func _init(p_text: String = "", p_fill: VinylSticker.Fill = VinylSticker.Fill.PINK, p_step: int = UiTheme.TITLE) -> void:
@@ -74,11 +71,7 @@ func _sync_state() -> void:
 
 
 func _draw() -> void:
-	if _hot and not disabled:
-		var box := StyleBoxFlat.new()
-		box.bg_color = Palette.FOCUS
-		box.set_corner_radius_all(roundi(size.y * HALO_RADIUS_SHARE))
-		draw_style_box(box, Rect2(Vector2.ZERO, size).grow(HALO * Settings.text_scale))
+	# A-217: no lime halo on hover / focus: the sticker's peel-back curl (State.HOVER) is the feedback.
 	if lockless and disabled:
 		return  # critic end r1: a gated verb shows dimmed (the sticker's DISABLED), no padlock badge
 	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), KitState.of(self), false)

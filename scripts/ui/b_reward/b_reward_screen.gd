@@ -86,6 +86,8 @@ const CHECK_STEP := 28.0
 ## The confirm control at the book's foot right (with its [SPACE] hint under it).
 const CONFIRM_AT := Vector2(1046, 640)
 const CONFIRM_SIZE := Vector2(212, 56)
+## CO2-b5: the confirm sticker's lettering is the old plate word's size plus this (px), the sticker being the page's verb.
+const CONFIRM_STICKER_PLUS := 6.0
 ## TERMINAL: the choices' top and height, the number circle, the implant chip and the heart (px).
 const TERM_Y := 180.0
 const TERM_H := 400.0
@@ -593,12 +595,12 @@ func _build_crumb(k: StringName) -> void:
 		t += "  //  " + BWords.node_word(n.type) + "  " + (tr("LAYER %d OF %d") % [n.layer, s.depth])
 	elif n != null:
 		t += "  //  " + (tr("%s  LAYER %d OF %d") % [BWords.node_word(n.type), n.layer, s.depth])
-	var l := BRewardLook.text(t, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
+	var l := BRewardLook.text(t, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), HudSkin.TERMINAL_TEXT)
 	l.name = "Crumb"
-	var strip := Panel.new()
+	var strip := Control.new()  # CO2-b6: the kit's terminal plate (cyan edge, chamfer) in place of the plain tab rect
 	strip.name = "CrumbStrip"
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	strip.add_theme_stylebox_override("panel", BNotebookLook.tab_style())
+	strip.draw.connect(func() -> void: HudSkin.draw_terminal_panel(strip, Rect2(Vector2.ZERO, strip.size)))
 	var w: float = minf(CRUMB.size.x, l.get_minimum_size().x + CRUMB_PAD * 2.0)
 	strip.position = Vector2(CRUMB.end.x - w, CRUMB.position.y)
 	strip.size = Vector2(w, CRUMB.size.y)
@@ -623,10 +625,8 @@ func _flip_word(k: StringName) -> String:
 ## The big plate button (CONTINUE / TAKE IT / GRID VIEW) with its [SPACE] key hint.
 func _build_confirm(k: StringName) -> void:
 	var word: String = tr("CONTINUE")
-	var ink: Color = BRewardLook.PINK
 	if k == K_TERMINAL:
 		word = tr("TAKE IT")
-		ink = BRewardLook.LIME
 	elif k == K_LOST:
 		word = tr("CITY")
 	var font_step: int = UiTheme.HEADING
@@ -634,25 +634,17 @@ func _build_confirm(k: StringName) -> void:
 	if flip != "":  # SC5i: a page follows: the primary says it turns the page
 		word = flip
 		font_step = UiTheme.TITLE
-	var b := Button.new()
+	var fill: int = VerbSticker.Fill.YELLOW if k == K_TERMINAL else VerbSticker.Fill.PINK
+	var b := VerbSticker.new(word, fill, float(UiTheme.font_px(font_step)) / maxf(Settings.text_scale, 1.0) + CONFIRM_STICKER_PLUS,
+		BNotebookLook.VERB_TILT)  # CO2-b5: the kit verb sticker, not a plain rect
+	b.pre_translated = true
+	b.refit()
 	b.name = "Confirm"
-	b.text = word
-	b.position = CONFIRM_AT + Vector2(0, BNotebookLook.SHIFT)
-	b.size = CONFIRM_SIZE
+	var home: Vector2 = CONFIRM_AT + Vector2(0, BNotebookLook.SHIFT)
 	if k == K_LOST and _printout != null:
-		b.position = Vector2(_printout.position.x + (_printout.size.x - CONFIRM_SIZE.x) * 0.5, _printout.position.y +
+		home = Vector2(_printout.position.x + (_printout.size.x - CONFIRM_SIZE.x) * 0.5, _printout.position.y +
 			_printout.size.y + UiTheme.SP_M)
-	b.add_theme_font_override("font", Palette.display())
-	b.add_theme_font_size_override("font_size", UiTheme.font_px(font_step))
-	b.add_theme_color_override("font_color", ink)
-	b.add_theme_color_override("font_hover_color", ink.lightened(0.2))
-	b.add_theme_color_override("font_disabled_color", Color(ink, 0.35))
-	b.add_theme_stylebox_override("normal", BRewardLook.box(BRewardLook.BODY, BRewardLook.DIE_CUT, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("hover", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("pressed", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("disabled", BRewardLook.box(BRewardLook.BODY, Color(BRewardLook.DIE_CUT, 0.4), BRewardLook.EDGE_PX,
-		BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.position = home + (CONFIRM_SIZE - b.size) * 0.5
 	var moves: PackedStringArray = pending_moves()
 	b.disabled = moves.is_empty()
 	b.set_meta("move", moves[0] if moves.size() == 1 else "confirm")
@@ -665,12 +657,6 @@ func _build_confirm(k: StringName) -> void:
 	key.name = "SpaceHint"
 	key.position = b.position + Vector2((b.size.x - key.get_minimum_size().x) * 0.5, b.size.y + 2.0)
 	_page.add_child(key)
-	if b.disabled and k != K_LOST:
-		var hint := BRewardLook.text(tr("pick one, or SKIP") if k != K_TERMINAL else tr("pick one"), Palette.mono(),
-			UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
-		hint.name = "ConfirmHint"
-		hint.position = b.position + Vector2(0, -UiTheme.font_px(UiTheme.CAPTION) - UiTheme.SP_S)
-		_page.add_child(hint)
 
 
 # ---------------------------------------------------------------- the left page: the loot log
@@ -827,7 +813,7 @@ func _build_checklist(k: StringName, y0: float) -> float:
 	if k == K_TERMINAL:
 		var imp_name: String = implant_name(o.imp) if o.imp != "" else tr("none")
 		rows.append([tr("implant: %s") % imp_name, "", sel_term == "implant"])
-		rows.append([tr("upgrade %d payloads") % o.ups.size(), tr("<- selected") if sel_term == "upgrade2" else "", sel_term == "upgrade2"])
+		rows.append([tr("upgrade %d payloads") % o.ups.size(), "", sel_term == "upgrade2"])
 		if s.hp < s.max_hp:
 			rows.append([tr("restore: +%d run health") % gs.K.lv("termHeal"), "", sel_term == "heal"])
 		rows.append([tr("no fight: no Heat, no over-cap"), "", true])
@@ -882,19 +868,12 @@ func _build_over_cap(y: float) -> float:
 		eq.position = Vector2(chips.size.x + UiTheme.SP_M, yy - 2.0)
 		p.add_child(eq)
 		yy += 30.0
-		var t: Label = BNotebookLook.label(tr("%d held segments over the raid-asset cap, max %d per fight. Your %d cr unbanked already includes the +%d.") % [over,
-			gs.K.lv("creditsOverCap"), gs.c.street.unb_credits, cred + fast],
-			BNotebookLook.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK, true)
-		t.position = Vector2(0, yy)
-		t.size = Vector2(BNotebookLook.LEFT_W, 0)
-		p.add_child(t)
-		yy += 44.0
 	if fast > 0:
 		var f: Label = BNotebookLook.label(tr("+%d cr   fast win") % fast, BNotebookLook.body(), UiTheme.font_px(UiTheme.BODY), Palette.INK)
 		f.position = Vector2(0, yy)
 		p.add_child(f)
 		yy += 22.0
-	var stamp: Control = CircledNote.new(tr("unbanked until a rack"))  # A2 art: red marker, circled
+	var stamp: Control = CircledNote.new(tr("unbanked until a rack"))  # A2 art: the pen, circled
 	stamp.position = Vector2(0, yy + UiTheme.SP_XS)
 	p.add_child(stamp)
 	return y + yy + stamp.size.y + UiTheme.SP_M
@@ -939,10 +918,6 @@ func _build_bank(y: float) -> float:
 	var st: Control = HandStamp.new("BANKED", tr("BANKED"))  # A2 art: the green hand stamp
 	st.position = Vector2(amt.get_minimum_size().x + UiTheme.SP_L, 30)
 	p.add_child(st)
-	var safe: Label = BNotebookLook.label(tr("Credits and raid assets are safe."), BNotebookLook.body(), UiTheme.font_px(UiTheme.BODY),
-		Palette.INK)
-	safe.position = Vector2(0, 80)
-	p.add_child(safe)
 	return y + p.size.y + UiTheme.SP_M
 
 
@@ -1191,8 +1166,6 @@ func _build_cards_page(pg: Control, o: StreetOfferState, k: StringName) -> void:
 		note = tr("POWER payloads")
 	elif o.rich:
 		note = "%s  -  %s" % [tr("elite pool"), tr("a POWER payload can appear")]
-	else:
-		note = tr("skip = keep the deck as it is")
 	_page_head(pg, tr("PAYLOADS"), tr("peel 1 of %d") % o.cards.size(), k, note)
 	var n: int = o.cards.size()
 	var w: float = minf(COL_W, BNotebookLook.RIGHT_W / float(maxi(1, n)))
@@ -1222,7 +1195,7 @@ func _build_cards_page(pg: Control, o: StreetOfferState, k: StringName) -> void:
 		var pr: int = PriceRules.reroll_price(o.rerolls, gs.K)
 		var why: String = "" if gs.c.purse() >= pr else BWords.why({"ok": false, "why": StreetSession.WHY_CREDITS, "price": pr,
 			"have": gs.c.purse()})
-		var rr: Button = BNotebookLook.plain_button(tr("REROLL  %d cr") % pr, UiTheme.font_px(UiTheme.TITLE), BHqLook.cyan().lerp(Palette.PAPER, 0.6))
+		var rr: Button = BNotebookLook.plain_button(tr("REROLL  %d cr") % pr, UiTheme.font_px(UiTheme.TITLE), Palette.PAPER)
 		rr.name = "Move_reroll"
 		rr.set_meta("move", "reroll")
 		rr.position = Vector2(after, UP_RULE_Y + UP_CONTROLS_DY)
@@ -1425,16 +1398,13 @@ func _build_terminal() -> void:
 	var opts: Array[String] = ["implant", "upgrade2"]
 	if s.hp < s.max_hp:
 		opts.append("heal")  # offered only when hurt (the rules refuse it at full health)
-	_page_head(pg, tr("TERMINAL"), tr("choose 1 of %d") % opts.size(), K_TERMINAL, tr("the others close"))
+	_page_head(pg, tr("TERMINAL"), tr("choose 1 of %d") % opts.size(), K_TERMINAL, "")
 	var w: float = BNotebookLook.RIGHT_W / float(opts.size())
 	var i: int = 1
 	for id in opts:
 		_term_col(pg, id, i, Rect2(BNotebookLook.RIGHT_X + (i - 1) * w, TERM_Y, w - UiTheme.SP_XS, TERM_H), o, s)
 		i += 1
 	_controls_bar(pg, &"")
-	var nl: Label = BNotebookLook.small(tr("pick one, then TAKE IT. a terminal has no skip."), UiTheme.font_px(UiTheme.BODY), Palette.PAPER_INK_SOFT)
-	nl.position = Vector2(BNotebookLook.RIGHT_X, BNotebookLook.CONTROLS_Y + 6.0)
-	pg.add_child(nl)
 
 
 func _term_col(pg: Control, id: String, num: int, r: Rect2, o: StreetOfferState, s: StreetState) -> void:
@@ -1549,7 +1519,7 @@ func _term_col(pg: Control, id: String, num: int, r: Rect2, o: StreetOfferState,
 				heart.draw_colored_polygon(PackedVector2Array([Vector2(hs.x * 0.04, hs.y * 0.4), Vector2(hs.x * 0.96, hs.y * 0.4),
 					Vector2(hs.x * 0.5, hs.y * 0.98)]), BRewardLook.PINK))
 			b.add_child(heart)
-			var big: Label = BNotebookLook.word("+%d" % gs.K.lv("termHeal"), UiTheme.font_px(UiTheme.HEADING), Palette.END_STAMP_RED)
+			var big: Label = BNotebookLook.word("+%d" % gs.K.lv("termHeal"), UiTheme.font_px(UiTheme.HEADING), Palette.GAIN_INK)
 			big.position = Vector2(UiTheme.SP_S + TERM_HEART + UiTheme.SP_XS, top + TERM_HEART * 0.3)
 			b.add_child(big)
 			var rh: Label = BNotebookLook.word(tr("run health").to_upper(), UiTheme.font_px(UiTheme.BODY))

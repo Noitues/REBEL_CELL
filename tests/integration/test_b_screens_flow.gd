@@ -29,8 +29,9 @@ func after_each() -> void:
 
 func _new() -> void:
 	var title: Control = game.view
-	(title.get("seed_edit") as LineEdit).text = str(SEED)
 	title.call("press_new")
+	(title.get("seed_edit") as LineEdit).text = str(SEED)
+	title.call("confirm_new")
 
 
 ## Plays move `m` through the shown view the way a player would; returns the session's answer.
@@ -166,11 +167,11 @@ func test_fight_screen_forecast_hold_and_cannot_stick() -> void:
 		v.call("press_card", hi)
 		assert_eq(int(v.get("held")), hi, "the program is held")
 		v.call("set_hover", bad)
-		# SC7a: the held aim words (the refusal here) are the drop readout beside the carried sticker
-		assert_ne((v.find_child("Readout", true, false) as Label).text, "", "the drop readout words the refusal")
+		# CO2-b1 (A-210): the refusal is the pencil circle-and-slash alone: no readout box, no red line
+		assert_false((v.find_child("Readout", true, false) as Label).visible, "no second box words the refusal")
 		v.call("click_wedge", bad)
 		assert_eq(game.gs.inputs.size(), n0, "an illegal wedge plays nothing")
-		assert_eq(game.refusal_text(), BWords.why(fs.target_why(c, bad)))
+		assert_eq(game.refusal_text(), "", "the pencil is the one statement of the refusal")
 		return
 	pass_test("no aimed program with an illegal wedge in this hand")
 
@@ -249,7 +250,7 @@ func test_hq_opens_from_the_map_and_its_moves_answer_on_it() -> void:
 		shop.pressed.emit()
 	assert_eq(game.gs.inputs.size(), n0 + 1, "the HQ move went through the session")
 	assert_ne(String(hq.get("note")), "", "the HQ shows the answer")
-	((hq as BHqScreen).buttons["close"] as Button).pressed.emit()
+	(hq as BHqScreen).back()
 	assert_null(game.overlay, "BACK closes the HQ")
 	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_MAP)
 

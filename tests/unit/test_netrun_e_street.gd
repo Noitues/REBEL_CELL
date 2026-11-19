@@ -552,14 +552,14 @@ func test_no_room_kind_is_red() -> void:
 	assert_eq(BStreetLook.HEAT, Palette.HEAT_FLAGGED, "Heat in heat orange")
 
 
-func test_hud_has_no_side_panels_and_a_legend_strip() -> void:
+func test_hud_has_no_side_panels_and_no_legend_strip() -> void:
 	var g: BCampaignSession = _session(2)
 	var hud := BStreetHud.new()
 	add_child(hud)
 	hud.build(g, Vector2(1280, 720))
 	for nm in ["RouteKey", "TypeKey", "FinalTarget"]:
 		assert_null(hud.find_child(nm, true, false), "E5: no %s panel" % nm)
-	assert_null(hud.find_child("StateLegend", true, false), "A-210: no route-state legend strip")
+	assert_null(hud.find_child("StateLegend", true, false), "CO2-b1 (A-210): no state key under the street map")
 	var col: Node = hud.find_child("Column", true, false)
 	assert_eq(col.get_child_count(), 1, "the column is the hover card alone")
 	# hover an elite or rack room if the street has one in reach, else the first option

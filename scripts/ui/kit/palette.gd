@@ -43,6 +43,8 @@ const CRT_AMBER := Color("#FFB000")
 const RESIST_GOLD := Color("#FFD24D")
 const DESK_DARK := Color("#1B1D21")
 const DESK_METAL := Color("#34383E")
+## HQ round 5: the cell's painted panels (the desk dark toward the server navy; the corp's side is glass).
+const HQ_SLATE := Color("#171A2A")
 const TAPE := Color(0.95, 0.9, 0.6, 0.55)
 ## Neon-night look (STYLE_GUIDE 2, "Neon city" row): the isometric city backdrop, the
 ## terminal panels laid over it and the taped paper notes.
@@ -290,6 +292,52 @@ const PAPER_TYPE_INK := Color("#1E1A16")
 const HOLO_SCRIM := Color(0.00784314, 0.0117647, 0.0392157, 0.88)
 ## Toon ink lines (3D city and props).
 const TOON_INK := Color("#0C0A16")
+
+## A-196 raid noir stage (the N5 concept's port recipe): the street light strands (warm core, blue mid, blue halo),
+## the raid legs' braids (TARGET gold, THEN pink, END HQ purple), the node crowns' cyan, the dark city's walls,
+## asphalt, sky / fog, the lit windows' warm range, the node walls and the cool rim.
+const NOIR_STRAND_CORE := Color("#FFF0DE")
+const NOIR_STRAND_MID := Color("#6FA4FF")
+const NOIR_STRAND_HALO := Color("#477BFF")
+const NOIR_LEG_TARGET := Color("#FFD98A")
+const NOIR_LEG_THEN := Color("#FF93D3")
+const NOIR_LEG_END := Color("#C78FFF")
+const NOIR_NODE_CYAN := Color("#5CE1FF")
+const NOIR_WALL := Color(0.034, 0.038, 0.05)
+const NOIR_NODE_WALL := Color(0.09, 0.075, 0.062)
+const NOIR_ASPHALT := Color(0.028, 0.030, 0.036)
+const NOIR_SKY := Color(0.008, 0.012, 0.022)
+const NOIR_WIN_WARM_LO := Color(1.0, 0.74, 0.45)
+const NOIR_WIN_WARM_HI := Color(1.0, 0.86, 0.66)
+const NOIR_RIM_COOL := Color(0.55, 0.7, 1.0)
+## The raid feed (RaidFeedLayer): an enemy HP bar's back and the dark plate under its chips and pop tags.
+const NOIR_HP_BACK := Color("#1A0A0E")
+const NOIR_PLATE_BG := Color("#050D1C")
+## A-205 raid noir look defaults (RaidNoirStageLook): the holo plate, its grid, curbs and buildings, the holo strands,
+## the tactics marks (zone, cell line, used cell, core, tether, plate) and the execution's unit, tracer, pulse and feed tint.
+const NOIR_HOLO_PLATE := Color("#04101F")
+const NOIR_HOLO_GRID_LINE := Color("#163E70")
+const NOIR_HOLO_CURB_LINE := Color("#2E6FC0")
+const NOIR_HOLO_BLDG_LINE := Color("#5FA8E8")
+const NOIR_HOLO_BLDG_FILL := Color("#0C2E55")
+const NOIR_STRAND_HOLO_INK := Color("#3D7DFF")
+const NOIR_STRAND_HOLO_HOT := Color("#9CC2FF")
+const NOIR_TAC_ZONE := Color("#EAF6FF")
+const NOIR_TAC_CELL_LINE := Color("#C2F5C2")
+const NOIR_TAC_CELL_USED := Color("#FFE6A8")
+const NOIR_TAC_CORE := Color("#FF4FB8")
+const NOIR_TAC_TETHER := Color("#B8FF5A")
+const NOIR_TAC_PLATE := Color("#0A0F1C")
+const NOIR_EXEC_UNIT := Color("#F4EFE4")
+const NOIR_EXEC_TRACER := Color("#7FF6FF")
+const NOIR_EXEC_PULSE := Color("#FFE6A8")
+const NOIR_FEED_TINT := Color("#CFF6FF")
+## A-196 int14: the far streets fade toward this cool blue-gray (the legs and nodes own the colour).
+const NOIR_STRAND_FAR := Color("#3A5F9A")
+## A-196 int14: the low mist over the wet streets.
+const NOIR_MIST := Color(0.07, 0.09, 0.14)
+## A-196 blend: a stop the corp took stands dark and burnt on the stage (not lit).
+const NOIR_NODE_LOST := Color(0.3, 0.24, 0.22)
 
 ## §2.9 sticker / display face: Anton (stickers, titles, stamps, bare live numbers).
 const FONT_DISPLAY :="res://assets/fonts/Anton-Regular.ttf"

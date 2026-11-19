@@ -81,7 +81,7 @@ func test_smears_hang_down_within_reach_and_are_deterministic() -> void:
 			var foot := v[q * 6]
 			var far := v[q * 6 + 5]
 			var rel := Vector2(far.x - foot.x, far.z - foot.z)
-			assert_lte(rel.length(), reach + 0.01, "seed %d: within the reach" % s)
+			assert_lte(rel.length(), reach * 1.001, "seed %d: within the reach" % s)  # PG0: relative (the reach is 6x longer)
 			assert_gt(rel.dot(down), 0.0, "seed %d: runs down the screen" % s)
 			assert_lt(absf(rel.cross(down)), 0.01, "seed %d: straight down" % s)
 			assert_gte(uv[q * 6 + 5].x, 0.0)

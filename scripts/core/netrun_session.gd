@@ -78,7 +78,7 @@ static func start(p_resolver: GameContext, p_campaign: CampaignState, operative_
 	p_campaign.pending_complications.clear()
 	if building != &"":
 		var bsite := CampaignRules.site_data(corp, site_id) if corp != null else null
-		var exploit: String = KeyLots.NAMES.get(bsite.exploit_type, "") if bsite != null else ""
+		var exploit: String = ExploitNames.NAMES.get(bsite.exploit_type, "") if bsite != null else ""
 		s.run.exploit_building = building
 		s.run.map = ExploitBuildingGraph.generate(s.config, RngStreams.make_stream(run_seed, RngStreams.EXPLOIT_GRAPH_STREAM), exploit, tier)
 	else:

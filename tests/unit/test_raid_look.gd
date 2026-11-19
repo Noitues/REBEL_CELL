@@ -268,3 +268,32 @@ func test_the_skin_dresses_the_raid_screen() -> void:
 			assert_eq(String(u["type"]), RaidLookMarks.unit_type(sk.look, String(u["k"])))
 		sk.flush()
 	assert_eq(sk.tally(), RaidLookMarks.kill_tally(gs.c.rev, int(frames[frames.size() - 1]["t"])), "the roster's tallies at the last tick")
+
+
+## A-219: the execute tokens carry the right meaning by default (nothing leans on an override): the foe's lane chip and
+## badge in HARM, our device plates and device event pops neutral (never the foe's HARM nor the net's cyan), a broken
+## barricade a loss in HARM, and no spot grade (warm pool) on execute. RaidLook names the plan step itself (so a `-s`
+## tool loading it never compiles the view and the autoloads it names) and it is the view's.
+func test_execute_tokens_default_to_their_meaning() -> void:
+	var look: RaidLook = RaidLook.shared()
+	var nl: RaidNoirStageLook = RaidNoirStageLook.shared()
+	assert_eq(look.lane_chip_edge, Palette.HARM, "the foe's lane chip edge")
+	assert_eq(look.lane_chip_letter, Palette.HARM, "the foe's lane chip letter")
+	assert_eq(nl.lane_badge_ink, Palette.HARM, "the foe's lane badge")
+	for c: Color in [nl.device_tag_ink, nl.event_pop_ink]:
+		assert_ne(c, Palette.HARM, "ours is never the foe's ink")
+		assert_ne(c, Palette.NOIR_NODE_CYAN, "ours is a neutral chip, not the net's cyan")
+	assert_eq(nl.event_pop_loss_ink, Palette.HARM, "a broken barricade is a loss")
+	assert_false(look.raid_grade_execute_on, "no spot grade (warm pool) on execute")
+	assert_eq(RaidLook.STEP_PLAN, BRaidView.STEP_PLAN, "RaidLook's plan step is the view's")
+
+
+## A-220: our crew posts (shield and plate) and the HELD verdict default to PROTECT, and the feed draws none of its own
+## marks in the noir stage's node cyan.
+func test_posts_and_held_verdict_are_protect() -> void:
+	var nl: RaidNoirStageLook = RaidNoirStageLook.shared()
+	assert_eq(nl.feed_post_ink, Palette.PROTECT, "the crew post shield / plate")
+	assert_eq(nl.verdict_held_ink, Palette.PROTECT, "the HELD verdict")
+	assert_eq(nl.post_ink, Palette.PROTECT, "the crew post on the planning board (A-220b)")
+	var src: String = FileAccess.get_file_as_string("res://scripts/ui/raid/noir/raid_feed_layer.gd")
+	assert_false(src.contains("NOIR_NODE_CYAN"), "raid_feed_layer names no noir node cyan (its inks are look tokens)")

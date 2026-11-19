@@ -19,7 +19,10 @@ signal intent(move: String)
 
 const SEED_MAX := 999999999
 const DEFAULT_SAVE := "user://campaign_b.save"
-const PANEL_W := 520.0
+const PANEL_W := 420.0
+## The title MORE list's row spacing, and the RESUME sticker's lettering (px at 1280 x 720).
+const MORE_ROW_SEP := 4
+const RESUME_PX := 36.0
 
 var gs: BCampaignSession = null
 ## Where save / load write and read (one slot; tests point it elsewhere).
@@ -28,6 +31,7 @@ var note: String = ""
 var note_refused: bool = false
 var seed_box: SpinBox = null
 var buttons: Dictionary = {}
+var _options: Control = null
 
 
 ## Call Down: the running campaign, or null at the title (no resume, no save, no restart).
@@ -85,7 +89,7 @@ func _say(text: String, refused: bool) -> bool:
 	return false
 
 
-## Rebuilds the menu.
+## Rebuilds the menu (CO2-b5: on the title's kit, as its MORE panel: a CRT window of MenuItem rows and a RESUME verb sticker).
 func refresh() -> void:
 	BView.clear(self)
 	buttons.clear()
@@ -94,30 +98,32 @@ func refresh() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var center := CenterContainer.new()
+	center.name = "Center"
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = PANEL_W
-	panel.add_theme_stylebox_override("panel", GlassPanel.make(Palette.CLEAR, GlassPanel.FILL, UiTheme.SP_M))
-	center.add_child(panel)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", UiTheme.SP_S)
-	panel.add_child(v)
-	var title := Label.new()
-	title.text = tr("REBEL_CELL")
-	title.add_theme_font_size_override("font_size", UiTheme.DISPLAY)
-	title.add_theme_color_override("font_color", Palette.CELL_PINK)
-	v.add_child(title)
+	var panel := CrtWindow.new(tr("MENU"))
+	panel.name = "MenuWindow"
 	if gs != null:
-		var cur := Label.new()
-		cur.text = BHqWhy.tr_fmt(TextDb.mark("Campaign seed %d, move %d"), [gs.c.seed, gs.c.moves])
-		v.add_child(cur)
-		_button(v, "resume", tr("RESUME"), func() -> void: closed.emit())
+		panel.tag_label.text = BHqWhy.tr_fmt(TextDb.mark("SEED %d"), [gs.c.seed])
+		panel.tag_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	panel.custom_minimum_size.x = PANEL_W
+	center.add_child(panel)
+	var v := panel.body
+	v.name = "MenuList"
+	v.add_theme_constant_override("separation", MORE_ROW_SEP)
+	if gs != null:
+		var res := BVerb.sticker(tr("RESUME"), VerbSticker.Fill.PINK, RESUME_PX)
+		res.name = "Resume"
+		res.pressed.connect(func() -> void: closed.emit())
+		buttons["resume"] = res
+		var slot := CenterContainer.new()
+		slot.add_child(res)
+		slot.custom_minimum_size = res.size + Vector2(0, UiTheme.SP_S)
+		v.add_child(slot)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", UiTheme.SP_S)
 	v.add_child(h)
-	var sl := Label.new()
-	sl.text = tr("Seed")
+	var sl := Chrome.caps_label(tr("NEW SEED"), UiTheme.BODY, Palette.TEXT_MID)  # CO2-b6: the header chip is the running seed, this is the next one
 	h.add_child(sl)
 	seed_box = SpinBox.new()
 	seed_box.min_value = 1
@@ -125,26 +131,62 @@ func refresh() -> void:
 	seed_box.value = gs.c.seed + 1 if gs != null else 1
 	seed_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(seed_box)
-	_button(v, "new", tr("NEW CAMPAIGN"), func() -> void: new_campaign.emit(int(seed_box.value)))
+	_row(v, "new", tr("NEW CAMPAIGN"), func() -> void: new_campaign.emit(int(seed_box.value)))
 	if gs != null:
-		_button(v, "replay", tr("RESTART THE CAMPAIGN (SAME SEED)"), func() -> void: new_campaign.emit(gs.c.seed))
+		_row(v, "replay", tr("RESTART THE CAMPAIGN (SAME SEED)"), func() -> void: new_campaign.emit(gs.c.seed))
 		if gs.restart_at >= 0:
-			_button(v, "restart", tr("RESTART THIS FIGHT / RAID"), func() -> void: restart_fight())
-		_button(v, "save", tr("SAVE"), func() -> void: save_game())
-	_button(v, "load", tr("LOAD"), func() -> void: load_game())
-	_button(v, "quit", tr("QUIT"), func() -> void: quit_requested.emit())
-	var nl := Label.new()
-	nl.text = note
-	nl.autowrap_mode = TextServer.AUTOWRAP_WORD
-	nl.custom_minimum_size.x = PANEL_W - UiTheme.SP_XL
-	nl.add_theme_color_override("font_color", Palette.CORP_REBEL_CELL if note_refused else Palette.CELL_ACID)
-	v.add_child(nl)
+			_row(v, "restart", tr("RESTART THIS FIGHT / RAID"), func() -> void: restart_fight())
+		_row(v, "save", tr("SAVE"), func() -> void: save_game())
+	_row(v, "load", tr("LOAD"), func() -> void: load_game())
+	_row(v, "options", tr("OPTIONS"), show_options)
+	_row(v, "quit", tr("QUIT"), func() -> void: quit_requested.emit())
+	if note != "":
+		var nl := Chrome.caps_label(note, UiTheme.CAPTION, Palette.TEXT_MID if note_refused else Palette.GAIN)
+		nl.name = "Note"
+		nl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD
+		nl.custom_minimum_size.x = PANEL_W - UiTheme.SP_XL
+		v.add_child(nl)
 
 
-func _button(parent: Control, id: String, text: String, f: Callable) -> void:
-	var b := Button.new()
-	b.text = text
-	GlassPanel.style_chip(b)  # CO1: the one secondary button
+## CO2-b6: one kit row, a MenuChip (the terminal button: navy glass, the `>` caret on hover, the peel focus of the kit),
+## full width; a chevron text list before.
+func _row(parent: Control, id: String, text: String, f: Callable) -> void:
+	var b := MenuChip.new(text)
+	b.pre_translated = true
+	b.name = id.capitalize()
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.refit()
 	b.pressed.connect(f)
 	buttons[id] = b
 	parent.add_child(b)
+
+
+## Options over the menu (the kit's settings panel, as the title's); closing it brings the menu back.
+func show_options() -> void:
+	if _options != null:
+		return
+	var box := MarginContainer.new()
+	box.name = "OptionsPage"
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var centre := CenterContainer.new()
+	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(centre)
+	var sp := SettingsPanel.new()
+	sp.context = tr("MENU")
+	box.add_theme_constant_override("margin_top", ceili(sp.sticker_rise()))
+	sp.max_height = size.y - sp.sticker_rise() - UiTheme.SP_XL * 2.0
+	sp.max_width = size.x - UiTheme.SP_XL * 2.0
+	sp.show_section(sp.section)
+	sp.closed.connect(close_options)
+	centre.add_child(sp)
+	_options = box
+	add_child(box)
+
+
+func close_options() -> void:
+	if _options == null:
+		return
+	_options.queue_free()
+	_options = null

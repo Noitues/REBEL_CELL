@@ -12,6 +12,9 @@ extends BWorkshopScreen
 ## as a second row when a station stocks more than FILTER_OVER weapons.
 
 const CHIP_Y := 82.0
+## CO2-b6: the station tabs and the family filters are kit stickers (lettering px at 1280 x 720).
+const TAB_PX := 17.0
+const FILTER_PX := 13.0
 const CARDS := Rect2(160, 118, 630, 520)
 const CARD := Vector2(196, 250)
 const CARD_GAP := Vector2(14, 16)
@@ -21,6 +24,8 @@ const ROW_BUST := Vector2(70, 96)
 const BAR_STEPS := 6
 ## A sold offer stays on the board, faded to this alpha.
 const SOLD_ALPHA := 0.45
+## The card's foot the text keeps clear for the price tag and the need note (px).
+const TAG_CLEAR := 44.0
 ## The SOLD slip in place of a sold offer's BUY: its tilt (rad) and its text width (px).
 const SLIP_TILT := -0.03
 const SLIP_W := 260.0
@@ -51,10 +56,6 @@ func _door() -> String:
 
 func _title() -> String:
 	return tr("WEAPONS")
-
-
-func _subtitle() -> String:
-	return tr("the armory, and who carries what")
 
 
 func select_move(m: String) -> bool:
@@ -129,24 +130,16 @@ func _chips(p: Control) -> void:
 	var x: float = CARDS.position.x
 	for S in stations():
 		var st: String = S["id"]
-		var b := Button.new()
-		b.name = "Station_" + st
-		b.text = station_word(st)
-		b.position = Vector2(x, CHIP_Y)
-		b.add_theme_font_override("font", Palette.display())
-		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
 		var on: bool = st == station
-		GlassPanel.style_chip(b, BHqLook.cyan(), BHqLook.cyan(), on)
-		b.add_theme_font_override("font", Palette.display())
+		var b: VerbSticker = BVerb.sticker(station_word(st), VerbSticker.Fill.YELLOW if on else VerbSticker.Fill.WHITE, TAB_PX, 0.0)  # CO2-b6
+		b.name = "Station_" + st
+		b.position = Vector2(x, CHIP_Y)
 		b.pressed.connect(func() -> void:
 			station = st
 			index = -1
 			refresh())
 		p.add_child(b)
-		x += b.get_minimum_size().x + 8.0
-	var note_l := BHqLook.text(tr("stock turns over after every raid"), Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
-	note_l.position = Vector2(x + 10.0, CHIP_Y + 4.0)
-	p.add_child(note_l)
+		x += b.get_combined_minimum_size().x + 8.0
 
 
 func _cards(p: Control, S: Dictionary) -> void:
@@ -188,22 +181,17 @@ func _passes(it: Array) -> bool:
 func _filters(p: Control) -> void:
 	var x: float = CARDS.position.x
 	for f in [""] + FAMILIES:
-		var b := Button.new()
-		b.name = "Filter_" + (String(f) if String(f) != "" else "ALL")
-		b.text = tr("ALL") if String(f) == "" else String(f)
-		b.position = Vector2(x, CHIP_Y + 30.0)
-		b.add_theme_font_override("font", Palette.display())
-		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
 		var on: bool = String(f) == family_filter
-		GlassPanel.style_chip(b, _family_color(String(f)), Palette.TEXT_HI, on)
-		b.add_theme_font_override("font", Palette.display())
+		var b: VerbSticker = BVerb.sticker(tr("ALL") if String(f) == "" else String(f), VerbSticker.Fill.YELLOW if on else VerbSticker.Fill.WHITE, FILTER_PX, 0.0)  # CO2-b6
+		b.name = "Filter_" + (String(f) if String(f) != "" else "ALL")
+		b.position = Vector2(x, CHIP_Y + 32.0)
 		var ff: String = String(f)
 		b.pressed.connect(func() -> void:
 			family_filter = ff
 			index = -1
 			refresh())
 		p.add_child(b)
-		x += b.get_minimum_size().x + 6.0
+		x += b.get_combined_minimum_size().x + 6.0
 
 
 func _card(p: Control, it: Array, at: Vector2) -> void:
@@ -263,13 +251,15 @@ func _card(p: Control, it: Array, at: Vector2) -> void:
 			_bar(b, Vector2(10, y), String(row[0]), int(row[1]), band_col)
 			y += 16.0
 	var d: Resource = (w as Resource) if w != null else gs.RK.devices.get(k)
-	var txt := BHqLook.text(TextDb.t(d, "text") if d != null else "", Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true)
+	var full: String = TextDb.t(d, "text") if d != null else ""
+	var cpx: int = UiTheme.font_px(UiTheme.CAPTION)
+	var room: float = CARD.y - y - TAG_CLEAR - 2.0
+	var txt := BHqLook.text(FitText.whole_sentences(full, Palette.body(), cpx, CARD.x - 20.0,
+		maxi(1, int(room / maxf(Palette.body().get_height(cpx), 1.0)))), Palette.body(), cpx, Palette.TEXT_MID, true)
+	b.tooltip_text = full
 	txt.position = Vector2(10, y + 2.0)
-	txt.size = Vector2(CARD.x - 20.0, CARD.y - y - 46.0)
-	txt.clip_text = true
-	txt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	txt.size = Vector2(CARD.x - 20.0, CARD.y - y - 46.0)
-	txt.max_lines_visible = 3
+	# CO2-b2: the whole text, wrapped (no "..."); it ends above the price tag
+	txt.size = Vector2(CARD.x - 20.0, CARD.y - y - TAG_CLEAR)
 	b.add_child(txt)
 	var price: int = it[3]
 	var tag := PanelContainer.new()
@@ -281,13 +271,18 @@ func _card(p: Control, it: Array, at: Vector2) -> void:
 	tag.add_child(BHqLook.text(tr("%d cr") % price, Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.INK))
 	p.add_child(tag)
 	if sold:
-		var stamp := BHqLook.text(tr("SOLD"), Palette.display(), UiTheme.font_px(UiTheme.HEADING), Palette.HARM)
+		var stamp := BHqLook.text(tr("SOLD"), Palette.display(), UiTheme.font_px(UiTheme.HEADING), Palette.PENCIL_PLAN)
 		stamp.position = at + Vector2(40, 120)
 		stamp.rotation = -0.2
 		p.add_child(stamp)
 	elif gs.c.credits < price:
 		var strike := PencilNote.new(needs_words(price), Palette.PENCIL_THREAT, -0.08)
 		strike.position = at + Vector2(8, CARD.y - 30.0)
+		# CO2-b1 (A-210): the shortfall shows on the hovered or picked card only (the price tag is the standing state)
+		strike.visible = on
+		strike.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.mouse_entered.connect(func() -> void: strike.visible = true)
+		b.mouse_exited.connect(func() -> void: strike.visible = on)
 		p.add_child(strike)
 
 
@@ -327,7 +322,7 @@ func _roster(p: Control, S: Dictionary) -> void:
 	glass.add_theme_stylebox_override("panel", BHqLook.glass(BHqLook.cyan()))
 	glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(glass)
-	var head := BHqLook.text(tr("ROSTER  .  the buyer gets the weapon  .  2 alike merge"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan())
+	var head := BHqLook.text(tr("ROSTER"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan())
 	head.position = Vector2(12, 8)
 	glass.add_child(head)
 	var by: BOperativeState = buyer_op(S)
@@ -465,7 +460,7 @@ func _buy(p: Control, S: Dictionary) -> void:
 
 ## Critic UI r1 (HQ): the picked offer is sold: its BUY sticker stays in the tree (greyed, with the rules' reason, for
 ## the flow and the tests) but is not drawn; a paper slip with the SOLD stamp and the reason sits in its place.
-func _sold_slip(p: Control, s: StickerButton, sold: bool) -> void:
+func _sold_slip(p: Control, s: Button, sold: bool) -> void:
 	if not sold:
 		return
 	s.visible = false
@@ -486,7 +481,7 @@ func _sold_slip(p: Control, s: StickerButton, sold: bool) -> void:
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slip.add_child(v)
-	v.add_child(BHqLook.text(tr("SOLD"), Palette.display(), UiTheme.font_px(UiTheme.HEADING), Palette.HARM))
+	v.add_child(BHqLook.text(tr("SOLD"), Palette.display(), UiTheme.font_px(UiTheme.HEADING), Palette.PENCIL_PLAN))
 	var l := BHqLook.text(words, Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK, true)
 	l.custom_minimum_size = Vector2(SLIP_W, 0)
 	v.add_child(l)

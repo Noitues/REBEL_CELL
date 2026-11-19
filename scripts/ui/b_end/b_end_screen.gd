@@ -38,9 +38,8 @@ const PHOTO := Rect2(1640, 470, 272, 318)
 const NEW_BTN := Rect2(1655, 812, 250, 74)
 const MENU_BTN := Rect2(1675, 945, 210, 56)
 const NEW_STEP := 34
-const MENU_STEP := 26
-const CLIP_AT := Vector2(1170, 520)
-const CLIP_SIZE := Vector2(60, 70)
+## CO2-b6: the MAIN MENU sticker lettering (px on the 1920 x 1080 board).
+const MENU_PX := 34.0
 ## Field boxes, sheet-local.
 const F_STRIP_Y := 88.0
 const F_STRIP_H := 61.0
@@ -64,7 +63,6 @@ const RULER_PX := 14
 ## The papers' drop: eased out on a cubic (durations and offsets are BEndLook's).
 const DROP_EASE := Tween.EASE_OUT
 const DROP_TRANS := Tween.TRANS_CUBIC
-const NOT_AT := Vector2(760, 975)
 const SIGN_RECT := Rect2(430, 905, 220, 40)
 const MUG_CELL := Vector2(200, 360)
 const MUG_PHOTO := Vector2(156, 214)
@@ -83,7 +81,15 @@ const PURGE_PREFIX := "PURGE: "
 const CREW_MARK := Rect2(1300, 1000, 286, 70)
 const CLEAR_COLUMN := 40.0
 const HAND_RING_W := 4.0
-const ACID_ALPHA := 0.45
+## CO2 batch 2 (art, build-ceded look call): dense table rows (the TERRITORY cells, the HACKS list) are marked with one
+## short pencil underline or tick in the dossier pen (GreasePencilMark.Ink.PEN, dark), never a closed loop and never
+## white: a loop round a word 26 px from the next row stacked into blobs. The underline runs this far past the word
+## (px, per side) and this far under its baseline (px); the table pencil is this share of the kit's wax width.
+const UNDERLINE_PAD := 3.0
+const UNDERLINE_GAP := 2.0
+const TABLE_PEN_SHARE := 0.5
+## A got hack's tick (row-local px, in writing order).
+const HACK_TICK: Array[Vector2] = [Vector2(4, 13), Vector2(9, 18), Vector2(18, 5)]
 
 ## The fate words of the personnel attachment.
 const FATE_FREE := "AT LARGE"
@@ -360,7 +366,6 @@ func refresh() -> void:
 	_build_carbons()
 	_build_attachment()
 	_build_sheet(won)
-	_build_clip()
 	column = Control.new()
 	column.name = "Column"
 	column.size = BOARD
@@ -581,7 +586,7 @@ func _build_case_closed() -> void:
 	_lbl(blk, tr("CASE CLOSED"), Vector2(0, 0), 28, Palette.body_medium(), Palette.END_STAMP_SOLACE)
 	_lbl(blk, tr("No. %s, closed after raid %d") % [form_no(), gs.c.raids.size()], Vector2(0, 34), 17, Palette.body(), Palette.END_TYPE_SOFT)
 	_lbl(blk, tr("case officer: %s, security ops") % house.auditor, Vector2(0, 56), 17, Palette.body(), Palette.END_TYPE_SOFT)
-	filed_stamp = RubberStamp.new(tr("FILED"), Palette.END_STAMP_SOLACE, 44, -4.0)
+	filed_stamp = RubberStamp.new(tr("FILED"), Palette.END_STAMP_SOLACE if gs.c.result == "won" else Palette.END_TYPE_INK, 44, -4.0)
 	filed_stamp.name = "FiledStamp"
 	filed_stamp.position = FILED_AT - filed_stamp.size * 0.5
 	c.add_child(filed_stamp)
@@ -617,8 +622,24 @@ func _build_territory() -> void:
 				continue
 			var x: float = col_x[int(s["tier"])]
 			var word: String = String(terr[String(s["id"])])
-			var cell := _frame(box, Rect2(x, y - 2, 140, 23), Palette.END_TYPE_SOFT,
-				Color(Palette.END_STAMP_SOLACE, 0.14) if word == tr("RETAKEN") else Color(Palette.END_TYPE_SOFT, 0.05), 1, "cell_" + String(s["id"]))
+			# CO2-b1 (A-214): a held or retaken cell is a kit grease-pencil loop round its word, not a flat rect
+			var cell := Control.new()
+			cell.name = "cell_" + String(s["id"])
+			cell.position = Vector2(x, y - 2)
+			cell.size = Vector2(140, 23)
+			cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			box.add_child(cell)
+			if word == tr("RETAKEN") or word == tr("CELL"):
+				var cps := PencilSet.under(cell)
+				cps.begin()
+				# CO2 batch 2: one short pen underline under the word (rows are one line apart: no loop)
+				var ww: float = Palette.paper_bold().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+				var uy: float = -5.0 + Palette.paper_bold().get_ascent(20) + UNDERLINE_GAP
+				var sd: int = absi(String(s["id"]).hash()) % 97 + 1
+				var line: Array[PackedVector2Array] = [PencilShapes.hand_line(Vector2((cell.size.x - ww) * 0.5 - UNDERLINE_PAD, uy),
+					Vector2((cell.size.x + ww) * 0.5 + UNDERLINE_PAD, uy), sd, GreasePencilMark.stroke_width() * TABLE_PEN_SHARE)]
+				cps.stroke("underline", line, GreasePencilMark.Ink.PEN, PencilSet.AUTO, 0.0, false, sd, false, TABLE_PEN_SHARE)
+				cps.end()
 			var l := _lbl(cell, word, Vector2(0, -5), 20, Palette.paper_bold(), Palette.END_STAMP_SOLACE if word == tr("RETAKEN") else Palette.END_TYPE_INK, 140, HORIZONTAL_ALIGNMENT_CENTER)
 			cells[String(s["id"])] = l
 			anchors["cell_" + String(s["id"])] = cell
@@ -655,9 +676,13 @@ func _build_hacks() -> void:
 		row.size = Vector2(240, 26)
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(row)
-		_frame(row, Rect2(0, 3, 18, 18), Palette.END_TYPE_INK, Color(Palette.END_TYPE_SOFT, 0.05), 2)
+		# CO2 batch 2: a got hack is one pen tick (no loop, no white: rows are one line apart); a missing one is its soft text
+		var hps := PencilSet.under(row)
+		hps.begin()
 		if got:
-			_lbl(row, "X", Vector2(3, -1), 18, Palette.paper_bold(), Palette.END_TYPE_INK)
+			var tick: Array[PackedVector2Array] = [PackedVector2Array(HACK_TICK)]
+			hps.stroke("tick", tick, GreasePencilMark.Ink.PEN, PencilSet.AUTO, 0.0, false, i + 1, false, TABLE_PEN_SHARE)
+		hps.end()
 		_lbl(row, String((list[i] as Dictionary)["name"]).to_upper(), Vector2(28, 0), 20, Palette.paper_bold() if got else Palette.paper(), Palette.END_TYPE_INK if got else Palette.END_TYPE_SOFT)
 		anchors["hack_%d" % i] = row
 	hacks_head = _lbl(box, "%d/%d" % [c.hacks.size(), list.size()], Vector2(F_HACKS.size.x - 140, 52), 48, Palette.paper_bold(), Palette.END_TYPE_INK, 130, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -815,7 +840,7 @@ func _build_mug(mug: Control, p: Dictionary, idx: int, k: float) -> void:
 		anchors["redacted_" + cs] = bar
 	var fate: Dictionary = fate_of(p)
 	var fy: float = ph.y + 70.0 * k
-	var fl := _lbl(mug, String(fate["word"]), Vector2(0, fy), 22, Palette.paper_bold(), Palette.END_STAMP_SOLACE if not alive or String(fate["word"]) == tr(FATE_CAPTURED) else Palette.END_TYPE_INK, ph.x, HORIZONTAL_ALIGNMENT_CENTER)
+	var fl := _lbl(mug, String(fate["word"]), Vector2(0, fy), 22, Palette.paper_bold(), Palette.END_TYPE_INK, ph.x, HORIZONTAL_ALIGNMENT_CENTER)
 	fl.name = "Fate"
 	fate_labels[cs] = fl
 	if String(fate["detail"]) != "":
@@ -823,18 +848,6 @@ func _build_mug(mug: Control, p: Dictionary, idx: int, k: float) -> void:
 
 
 const CARD_GREY := preload("res://shaders/card_grey.gdshader")
-
-
-func _build_clip() -> void:
-	var clip := Control.new()
-	clip.name = "BinderClip"
-	clip.position = Vector2(SHEET.position.x, SHEET.position.y) + CLIP_AT
-	clip.size = CLIP_SIZE
-	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	clip.draw.connect(func() -> void:
-		clip.draw_rect(Rect2(Vector2(0, 14), Vector2(CLIP_SIZE.x, CLIP_SIZE.y - 14.0)), Palette.END_TYPE_INK)
-		clip.draw_rect(Rect2(Vector2(8, 0), Vector2(CLIP_SIZE.x - 16.0, 22)), Palette.END_TYPE_SOFT, false, 3.0))
-	papers.add_child(clip)
 
 
 func _build_column(won: bool) -> void:
@@ -911,12 +924,9 @@ func _build_verbs() -> void:
 	column.add_child(nb)
 	seed_text = _lbl(column, tr("next seed %d") % (gs.c.seed + 1), NEW_BTN.position + Vector2(40, NEW_BTN.size.y - 6), 18, Palette.mono(), Palette.TEXT_HI, 190, HORIZONTAL_ALIGNMENT_CENTER)
 	seed_text.name = "NextSeed"
-	var mb := VinylButton.new(TextDb.mark("MAIN MENU"), VinylSticker.Fill.WHITE, MENU_STEP)
+	var mb: VerbSticker = BVerb.sticker(tr("MAIN MENU"), VerbSticker.Fill.YELLOW, MENU_PX)  # CO2-b6: a kit sticker, the safe choice beside the pink verb
 	mb.name = "MainMenu"
-	mb.lockless = true
-	mb.position = MENU_BTN.position
-	mb.custom_minimum_size = MENU_BTN.size
-	mb.size = MENU_BTN.size
+	BVerb.seat(mb, MENU_BTN.position, MENU_BTN.size)
 	mb.pressed.connect(func() -> void: closed.emit())
 	buttons["close"] = mb
 	column.add_child(mb)
@@ -951,29 +961,16 @@ func _build_deface(won: bool) -> void:
 	var strike := _fill(deface, Rect2(_at(v, Vector2(0, v.size.y * 0.55)), Vector2(vw, 8)), pink, "Strike")
 	strike.rotation_degrees = -1.0
 	_mark(tr("THE CITY IS OURS."), _at(anchors["marker_line"] as Control), 104, pink, Palette.hand(), -2.0, "CityIsOurs")
-	for id in cells:
-		var cl: Label = cells[id]
-		if cl.text == tr("CELL"):
-			var cr_ := _fill(deface, Rect2(_at(cl.get_parent() as Control), Vector2(140, 23)), Color(Palette.CELL_ACID, ACID_ALPHA), "Fill_" + String(id))
-			cr_.rotation_degrees = _tilt_of(cl.get_parent() as Control)
-	var list: Array = gs.cr.hacks
-	for i in list.size():
-		if gs.c.hacks.has(String((list[i] as Dictionary)["id"])):
-			var row: Control = anchors["hack_%d" % i]
-			var ring := _frame(deface, Rect2(_at(row, Vector2(-6, -2)), Vector2(250, 30)), pink, Color(pink, 0.0), int(HAND_RING_W), "Ring_%d" % i)
-			ring.rotation_degrees = _tilt_of(row)
-	_mark(tr("still standing"), _at(anchors["hq_bar"] as Control, Vector2(160, -66)), 24, pink, Palette.pencil(), _tilt_of(anchors["hq_bar"] as Control), "StillStanding")
-	_mark(tr("NOT"), NOT_AT, 52, Palette.END_TYPE_INK, Palette.display(), -6.0, "NotSticker")
+	# CO2-b4 (A-210): the verdict, THE CITY IS OURS and WE GOT OUT say the win once; the per-operative FREE x4, STILL STANDING, NOT
+	# and TOO LATE scrawls repeated what the AT LARGE fate lines, the HQ bar and the exhibit already state, so they are gone.
+	# Kept: the verdict strike, THE CITY IS OURS, WE GOT OUT, the exhibit's OURS ring, and the dead operatives' heart + "for <cs>".
 	for p in personnel():
 		var mug: Control = anchors["mug_" + String(p["cs"])]
-		if bool(p["alive"]):
-			_mark(tr("FREE"), _at(mug, Vector2(6, 120)), 56, pink, Palette.hand(), _tilt_of(mug) - 4.0, "Free_" + String(p["cs"]))
-		else:
+		if not bool(p["alive"]):
 			var bar: Control = anchors["redacted_" + String(p["cs"])]
 			var heart := _fill(deface, Rect2(_at(mug, Vector2(MUG_PHOTO.x - 36.0, -22.0)), Vector2(44, 40)), Palette.STICKER_PINK, "Heart_" + String(p["cs"]))
 			heart.rotation_degrees = _tilt_of(mug)
 			_mark(tr("for %s") % String(p["cs"]), _at(bar, Vector2(0, 30)), 26, pink, Palette.hand(), _tilt_of(mug), "For_" + String(p["cs"]))
-	_mark(tr("TOO LATE"), _at(anchors["sticky_foot"] as Control), 40, pink, Palette.pencil(), -2.0, "TooLate")
 	var wgo := _fill(deface, CREW_MARK, Palette.CORP_SOLACE, "CrewMark")
 	wgo.rotation_degrees = -3.0
 	_lbl(wgo, tr("WE GOT OUT."), Vector2(10, 6), 48, Palette.display(), Palette.END_TYPE_INK, CREW_MARK.size.x - 20.0)

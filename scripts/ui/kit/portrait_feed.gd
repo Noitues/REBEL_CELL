@@ -31,6 +31,8 @@ const LOOKS := {
 	Mode.STATIONED: [1.0, 0.0, 0.05], Mode.DEAD: [2.0, 0.04, 0.45], Mode.RECRUIT: [1.0, 0.0, 0.05],
 	Mode.PRINT: [0.0, 0.0, 0.0], Mode.VOICE: [0.0, 0.0, 0.0],
 }
+## The class haze behind the head by default (the feed's look before the finish).
+const HAZE_DEFAULT := 0.10
 ## Share of the feed's width the bust fills (bottom-aligned, centred).
 const BUST_FILL := 0.96
 ## The feed's glass over the night sky (lightened share).
@@ -91,6 +93,9 @@ var dimmed: bool = false
 var chrome: bool = true
 ## The rookie variant (PortraitBust.variant_for unless set).
 var variant: int = 0
+## Art (round 39 finish, set_finish): the rim light's strength (0 = off), the class haze behind the head.
+var rim: float = 0.0
+var haze: float = HAZE_DEFAULT
 
 var _screen: ColorRect
 var _overlay: Control
@@ -163,6 +168,14 @@ func set_hp(p_hp: int, p_max: int) -> void:
 		set_mode(Mode.IDLE)
 	else:
 		_overlay.queue_redraw()
+
+
+## The round 39 portrait finish (art): a rim light round the bust of `p_rim` strength and the class haze `p_haze`
+## behind the head; on the corp print (Mode.PRINT) the rim is grey and the CRT scan lines show too. 0 = the plain feed.
+func set_finish(p_rim: float, p_haze: float = HAZE_DEFAULT) -> void:
+	rim = p_rim
+	haze = p_haze
+	_apply()
 
 
 ## The listener's dim on or off.
@@ -275,6 +288,9 @@ func _apply() -> void:
 	_mat.set_shader_parameter(&"noise", float(look[2]))
 	_mat.set_shader_parameter(&"fps_hold", Motion.amplitude(MOTION_FEED) if mode == Mode.STATIONED else 0.0)
 	_mat.set_shader_parameter(&"dim", DIM_SHARE if dimmed else 0.0)
+	_mat.set_shader_parameter(&"rim", rim)
+	_mat.set_shader_parameter(&"haze", haze)
+	_mat.set_shader_parameter(&"print_finish", rim > 0.0 and mode == Mode.PRINT)
 	if not animating():
 		_mat.set_shader_parameter(&"feed_time", 0.0)
 	if bust:

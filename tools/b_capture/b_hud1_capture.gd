@@ -3,11 +3,13 @@ extends Node
 ## the game root) and saves one PNG per screen state for the contact sheet. Windowed only, through
 ## `python tools/run_windowed.py --log <log> -- res://tools/b_capture/b_capture.tscn -- --out=<dir> [--seed=N]`.
 
+## CO2-b6: where the held card is carried in the held shots (shares of the fight view).
+const HELD_CARRY_AT := Vector2(0.5, 0.64)
 const Driver := preload("res://tests/helpers/b_flow_driver.gd")
 const MAX_STEPS := 2000
 const SETTLE := 30
 ## Cap (frames) on the wait for the room bits and the jack-in motion to end before a shot.
-const MOTION_WAIT_CAP := 900
+const MOTION_WAIT_CAP := 2400
 const CITY_SETTLE := 90
 ## Cap (frames) on the wait for a 3D city to be built before its shot (the first map shot was taken before it appeared).
 const CITY_WAIT_CAP := 1800
@@ -37,7 +39,7 @@ func _frames(n: int) -> void:
 
 func _shot(name: String, settle: int = SETTLE) -> void:
 	for i in MOTION_WAIT_CAP:
-		if not (game.jacking or game.fx.motion_running() or game.jack.motion_running()):
+		if not (game.jacking or game.fx.motion_running() or game.jack.motion_running() or _room_settling()):
 			break
 		await get_tree().process_frame
 	await _frames(settle)
@@ -45,6 +47,19 @@ func _shot(name: String, settle: int = SETTLE) -> void:
 	img.save_png(out_dir.path_join(name + ".png"))
 	shots[name] = true
 	print("b_capture: ", name)
+
+
+## CO2-b4: true while a street room's screen (the shop's MAINFRAME sign, a terminal) is still hidden behind the street camera's
+## move into the room (BGame._street_flow shows it when the move lands); the 09 shot was taken on the bare street before that.
+func _room_settling() -> bool:
+	if not BGame.ROOM_SCREENS.has(game.gs.c.screen) or game.gs.c.street == null:
+		return false
+	if game.street_bg == null or game.view == null or game.view == game.street_bg:
+		return true  # the street is still the shown view (the jack-in has not docked it into the room yet)
+	var mo: Object = game.street_bg.get("motion")
+	if mo != null and bool(mo.call("motion_running")):
+		return true
+	return not game.view.visible
 
 
 ## Waits (capped) until `ready` returns true: the 3D city of the shown view is built.
@@ -92,6 +107,13 @@ func _run() -> void:
 		elif sc == BCampaignState.SCREEN_REWARD and not shots.has("08_reward") and c.offer.kind != StreetOfferState.K_LOST:
 			await _shot("08_reward")
 		elif sc == BCampaignState.SCREEN_SAFE and not shots.has("09_mainframe"):
+			# CO2-b4: the driver's moves outrun the jack-in, so the shop's state is set while the jack still holds the street;
+			# let the jack finish and rebuild the screen (as the player's click after the jack-in would) before the shot
+			for i in MOTION_WAIT_CAP:
+				if not (game.jacking or game.jack.motion_running() or game.fx.motion_running()):
+					break
+				await get_tree().process_frame
+			game.refresh()
 			await _shot("09_mainframe")
 		elif sc == BCampaignState.SCREEN_EVENT and not shots.has("10_terminal"):
 			await _shot("10_terminal")
@@ -154,6 +176,8 @@ func _fight_shots() -> void:
 		v.call("set_hover", -1)
 		v.call("press_card", hi)
 		v = game.view
+		# CO2-b6: the pointer was off the frame, so the carried card drew below it; it is carried to a spot on the board
+		v.call("carry_to", (v as Control).size * HELD_CARRY_AT)
 		for i in fs.s.segs.size():
 			if fs.can_target(card, i):
 				v.call("set_hover", i)

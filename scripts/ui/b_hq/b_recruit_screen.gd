@@ -16,8 +16,8 @@ const FILE_RECT := Rect2(920, 74, 344, 600)
 const STRIP_Y := 590.0
 const BUST_H := 190.0
 const STRIP_BUST := Vector2(62, 70)
-## A trait's effect on a card is clamped to this many lines (A-152); the cell file holds the full text.
-const TRAIT_LINES := 2
+## A trait's effect on a card keeps whole sentences up to this many lines (its first sentence always whole).
+const TRAIT_LINES := 3
 const SLOT_W := 64.0
 const SLOT_H := 34.0
 ## The empty board's card: its fill alpha, dash length, inner pad (px) and stamp tilt (deg).
@@ -36,12 +36,6 @@ func tab() -> String:
 
 func _title() -> String:
 	return tr("RECRUIT")
-
-
-func _subtitle() -> String:
-	if gs != null and offers().is_empty():
-		return tr("no one on the block wants in right now")
-	return tr("someone on the block saw you hold: hire them")
 
 
 func select_move(m: String) -> bool:
@@ -167,10 +161,10 @@ func _card(p: Control, o: BOperativeState, at: Vector2, on: bool) -> void:
 	for k in o.traits:
 		var tw: Array = talent_words(k)
 		v.add_child(BHqLook.text("+ " + String(tw[0]).to_upper(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI))
-		var ef := BHqLook.text(String(tw[1]), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true)
+		# CO2-b2: whole sentences up to TRAIT_LINES lines (no "..."); the cell file holds the full text
+		var etxt: String = FitText.whole_sentences(String(tw[1]), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), CARD_W - 28.0, TRAIT_LINES)
+		var ef := BHqLook.text(etxt, Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true)
 		ef.custom_minimum_size.x = CARD_W - 28.0
-		ef.max_lines_visible = TRAIT_LINES
-		ef.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		v.add_child(ef)
 	var wy: float = CARD_H - 48.0
 	var wx: float = 12.0
@@ -253,7 +247,6 @@ func _file(p: Control, o: BOperativeState) -> void:
 	f.add_child(v)
 	var ink := BHqLook.MANILA_INK
 	var small: int = UiTheme.font_px(UiTheme.CAPTION)
-	v.add_child(BHqLook.text(tr("CELL FILE  .  RECRUIT"), Palette.paper(), small, ink))
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 12)
 	head.add_child(BHqLook.text(o.cs.to_upper(), Palette.display(), UiTheme.font_px(UiTheme.DISPLAY), ink))
@@ -263,7 +256,7 @@ func _file(p: Control, o: BOperativeState) -> void:
 	if cd != null:
 		v.add_child(_wrapped(TextDb.t(cd, "raid_role_text"), Palette.paper(), small, ink))
 	v.add_child(HSeparator.new())
-	v.add_child(BHqLook.text(tr("TRAITS (rolled)"), Palette.paper(), small, ink))
+	v.add_child(BHqLook.text(tr("TRAITS"), Palette.paper(), small, ink))
 	for k in o.traits:
 		var tw: Array = talent_words(k)
 		v.add_child(BHqLook.text(String(tw[0]).to_upper(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), ink))
@@ -276,7 +269,7 @@ func _file(p: Control, o: BOperativeState) -> void:
 		if w != null:
 			v.add_child(_wrapped(tr("DMG %s . %s shots . reach %s") % [_num(w.damage), _num(w.shots), _num(w.reach)], Palette.paper(), small, ink))
 	v.add_child(HSeparator.new())
-	v.add_child(BHqLook.text(tr("CAN LEARN (see TALENTS)"), Palette.paper(), small, ink))
+	v.add_child(BHqLook.text(tr("CAN LEARN"), Palette.paper(), small, ink))
 	var own: PackedStringArray = PackedStringArray()
 	var any_n: int = 0
 	var keys: Array = gs.RK.talents.keys()
@@ -299,8 +292,6 @@ func _file(p: Control, o: BOperativeState) -> void:
 	after.add_child(al)
 	after.add_child(BHqLook.text("%d / %d" % [c.crew.size() + 1, places], Palette.display(), UiTheme.font_px(UiTheme.HEADING), ink))
 	v.add_child(after)
-	v.add_child(_wrapped(tr("short of the crew places: the hire is free") if gs.recruit_cost() == 0
-		else tr("at the crew places: the recruit cost applies"), Palette.paper(), small, ink))
 	var cost: int = gs.recruit_cost()
 	var label: String = tr("HIRE  FREE") if cost == 0 else tr("HIRE  %d cr") % cost
 	move_sticker(p, label, "recruit:" + o.cls, hire_why(o), FILE_RECT.position + Vector2(70, FILE_RECT.size.y - 70.0))
@@ -308,10 +299,6 @@ func _file(p: Control, o: BOperativeState) -> void:
 
 func _strip(p: Control, sel: BOperativeState) -> void:
 	var c: BCampaignState = gs.c
-	var cap := BHqLook.text(tr("CREW  %d / %d places") % [c.crew.size(), gs.K.lv("crewPlaces")], Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
-		PaletteSkins.chrome(Palette.NET_CYAN))
-	cap.position = Vector2(CARD_X, STRIP_Y - 22.0)
-	p.add_child(cap)
 	var x: float = CARD_X
 	for o in c.crew:
 		var face := BHqLook.bust(o.cls, o.cs, STRIP_BUST)
@@ -343,9 +330,6 @@ func _strip(p: Control, sel: BOperativeState) -> void:
 		var plus := BHqLook.text("+", Palette.display(), UiTheme.font_px(UiTheme.HEADING), BHqLook.ACTIVE)
 		plus.position = Vector2(x + 24.0, STRIP_Y + 14.0)
 		p.add_child(plus)
-		var nn := BHqLook.text(sel.cs.to_upper(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), BHqLook.ACTIVE)
-		nn.position = Vector2(x + STRIP_BUST.x + 6.0, STRIP_Y + 24.0)
-		p.add_child(nn)
 
 
 static func _ring(col: Color) -> StyleBoxFlat:

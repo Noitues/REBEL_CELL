@@ -113,7 +113,7 @@ static func bed_z(cfg: CityConfig, terrain: CityA2Terrain, at: Vector2, dc: floa
 		z = maxf(z, -cfg.island_shoal_bu - maxf(0.0, (rq - cfg.island_shoal_k) * r) * cfg.lot_bu * cfg.island_shoal_slope)
 		var rho := rq / cfg.island_spread
 		if rho < 1.0:
-			z = lerpf(z, cfg.island_h_bu, pow(1.0 - rho * rho, 1.5))
+			z = lerpf(z, cfg.island_h_bu, DetMath.pow_f(1.0 - rho * rho, 1.5))
 	return z
 
 

@@ -149,6 +149,7 @@ func test_forecast_marks_and_hover_steps_are_the_forecast() -> void:
 		var taken: int = 0
 		for m in DefaceMarks.forecast_marks(fs.s, t):
 			marks[int(m["seg"])] = m
+			assert_false(bool(m["arrow"]), "CO2 batch 2 (A-210): a forecast mark has no pointing arrow")
 			if m["kind"] == DefaceMarks.MARK_TAKEN:
 				taken += 1
 		assert_eq(taken, int(fc["taken"]), "TAKEN marks = the forecast's taken")
@@ -156,7 +157,7 @@ func test_forecast_marks_and_hover_steps_are_the_forecast() -> void:
 			var changed: bool = fs.s.segs[i].owner != t.segs[i].owner or fs.s.segs[i].hp != t.segs[i].hp
 			assert_eq(marks.has(i), changed, "wedge %d carries a mark exactly when COMMIT changes it" % i)
 			if marks.has(i) and marks[i]["kind"] == DefaceMarks.MARK_HP:
-				assert_eq(marks[i]["text"], str(t.segs[i].hp), "the arrow's number is the integrity after COMMIT")
+				assert_eq(marks[i]["text"], str(t.segs[i].hp), "the pencilled number is the integrity after COMMIT")
 			var want: Array = []
 			for e in fc["trace"]:
 				if int(e["target"]) == i:
@@ -243,7 +244,7 @@ func test_fight_view_lays_the_look_through_its_seams() -> void:
 	v.call("refresh", gs)
 	v.call("flush_pencil")
 	pen = v.get_node("PencilLayer").get_node("Pencil") as PencilSet
-	assert_eq(pen.word_of("win_word").text, "OURS NOW")
+	assert_eq(pen.word_of("win_word").text, "", "CO2 batch 1 (A-210): WHEEL TAKEN is the one statement, no OURS NOW beside it")
 	assert_not_null(pen.mark("win_ring"))
 	assert_not_null(v.find_child("Move_continue", true, false), "CONTINUE sticker")
 	assert_null(v.find_child("Loaded", true, false), "the hand is not shown on the win")

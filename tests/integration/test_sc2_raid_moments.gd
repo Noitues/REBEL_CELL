@@ -206,7 +206,7 @@ func test_e_the_hq_stop() -> void:
 		var tiles: int = mini(leaked, BRaidMoments.HQ_IN_TILES) + (1 if leaked > BRaidMoments.HQ_IN_TILES else 0)
 		assert_eq(box.get_child_count() if box != null else 0, tiles, "a -1 per unit in, capped, the rest as HQ -n")
 		if leaked > BRaidMoments.HQ_IN_TILES:
-			assert_eq(_words(box.get_node("HqInSum")), tr("HQ -%d") % leaked, "the roll-up names every unit in")
+			assert_eq(_words(box.get_node("HqInSum")), tr("HQ -%d") % game.gs.raid.hq_hit_for(leaked), "the roll-up names the HQ damage those units cost (RB1: capped, not the unit count)")
 
 
 func test_f_result_lost_and_held() -> void:
@@ -222,7 +222,7 @@ func test_f_result_lost_and_held() -> void:
 	v = _open(HELD_FILE, AT_HELD)
 	assert_eq(v.step(), BRaidView.STEP_AFTER)
 	assert_eq(String(game.gs.c.after["grade"]), BCampaignRaid.GRADE_HELD)
-	assert_not_null(_node("ResultHeld"), "HELD")
+	assert_null(_node("ResultHeld"), "CO2-b6: HELD is said once, by the report")
 	assert_not_null(_node("RouteCalledOff"), "the rest of the route is called off")
 	assert_null(_node("TargetAcquired"))
 	var b: Dictionary = game.gs.raid.route_banner()

@@ -6,8 +6,8 @@ extends RefCounted
 ## mark); hover lifts it by `lift` and glows by `glow`. Tests (and a lab) force a state with
 ## `force`. Theme-styled native Buttons get hover / pressed / focus from UiTheme; their
 ## refused flash is `RefusalMark.flash`. View only; no game state.
-## ART-0 F: ported from art-pass (W2) onto main's kit; the stickers keep their own lime halo
-## for focus (v2 §2.10), the other components draw the brackets.
+## ART-0 F: ported from art-pass (W2) onto main's kit; the stickers show focus by their own
+## peel-back curl (A-217), the other components draw the brackets.
 
 const IDLE := &"idle"
 const HOVER := &"hover"
@@ -195,7 +195,7 @@ static func edge_color(state: StringName, edge: Color = Palette.TERMINAL_EDGE) -
 
 
 ## Draws the state marks over a component's face `rect` (local): focus brackets (unless
-## `brackets` is off: a sticker shows focus by its own halo, v2 §2.10), the disabled lock
+## `brackets` is off: a sticker shows focus by its own peel-back curl, A-217), the disabled lock
 ## badge, the refused HARM outline and no-entry mark. The component draws its own face
 ## first (lifted by `lift(state)`).
 static func draw_frame(c: Control, rect: Rect2, state: StringName, brackets: bool = true) -> void:

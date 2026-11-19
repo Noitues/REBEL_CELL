@@ -87,11 +87,15 @@ const PATH := "res://content/config/notebook_look.tres"
 ## The pen (marker black-blue), the red pen, the green pen, the grey pen (print-hand labels), the yellow highlighter,
 ## the acid selection, the cyan control (FLIP), and the rarity inks (common / uncommon / rare).
 @export var pen: Color = Palette.NO_TINT
+## CO2 batch 2: the red pen is for HARM marks only (a threat, an enemy); notes, stamps and the deck total use `pen`.
 @export var red_pen: Color = Palette.NO_TINT
 @export var green_pen: Color = Palette.NO_TINT
 @export var grey_pen: Color = Palette.NO_TINT
 @export var highlight: Color = Palette.NO_TINT
 @export var acid: Color = Palette.NO_TINT
+## CO2 (red is reserved; the claim is cell_turf): the paper ink of the Cell's turf, Palette.CELL_TURF at a lower value
+## (same hue) so a stamp on cream paper reads (cell_turf itself is ~1:1 on the paper).
+@export var turf_paper_ink: Color = Palette.NO_TINT
 @export var cyan: Color = Palette.NO_TINT
 @export var rarity_inks: Dictionary = {}
 
@@ -120,7 +124,8 @@ const PATH := "res://content/config/notebook_look.tres"
 
 @export_group("Stamps")
 ## Hand-lettered stamps: px, tilt (degrees), the box stroke, the ink breakup (grunge texture, px, strength, pooling),
-## and each stamp word's ink ("red" / "green").
+## and each stamp word's ink ("ink" = the pen, "green", "turf" = turf_paper_ink, the Cell's claimed mark in cell_turf's hue; "red" only
+## for HARM. CO2 batch 1: red is reserved, so no stamp word is red).
 @export var stamp_px: int = 20
 @export var stamp_tilt: float = -6.0
 @export var stamp_box_px: float = 2.4
@@ -216,17 +221,14 @@ const PATH := "res://content/config/notebook_look.tres"
 @export_group("Peel")
 ## The pick: the sticker lifts and its corner folds back (VinylSticker's fold / lift at `peel_fold` / `peel_lift`,
 ## Motion `peel_motion`), then flies along the tether into the pocket (Motion `fly_motion`); the pocket pulses
-## (`land_motion`). The tether: the marker arrow from the sticker to the pocket's mouth (ink, px, its bend as a share of
-## the run, the arrowhead px).
+## (`land_motion`). The tether: the wax pencil path from the sticker to the pocket's mouth (StickerPeel; CO2 batch 3:
+## no felt-tip arrow), its bend as a share of the run.
 @export var peel_fold: float = 0.34
 @export var peel_lift: float = 1.0
 @export var peel_motion: StringName = &"loot_peel"
 @export var fly_motion: StringName = &"bits_flight"
 @export var land_motion: StringName = &"flight_land_pulse"
-@export var tether_ink: Color = Palette.NO_TINT
-@export var tether_px: float = 3.0
 @export var tether_bend: float = 0.18
-@export var tether_head_px: float = 11.0
 
 @export_group("Implant chip")
 ## The implant on its tab / page: the die (MainframeArt firmware die part, lit when selected), its px, the rarity tag
@@ -293,9 +295,17 @@ static func shared() -> NotebookLook:
 	return _shared
 
 
-## The ink of stamp word `word` (its key, e.g. "BANKED"): green or red (red when the look names none).
+## The ink of stamp word `word` (its key, e.g. "BANKED"): the look's named ink (`stamp_inks`), the pen when it names
+## none (CO2 batch 1: red is reserved, so an unnamed stamp is never red).
 func stamp_ink(word: String) -> Color:
-	return green_pen if String(stamp_inks.get(word, "red")) == "green" else red_pen
+	match String(stamp_inks.get(word, "ink")):
+		"green":
+			return green_pen
+		"turf":
+			return turf_paper_ink
+		"red":
+			return red_pen
+	return pen
 
 
 ## The rarity ink of `rarity` ("common" / "uncommon" / "rare"; the common ink when unknown).

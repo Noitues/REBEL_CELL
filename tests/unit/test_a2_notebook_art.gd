@@ -33,11 +33,22 @@ func test_look_loads_from_config() -> void:
 	assert_gt(L.chip_px, 0.0)
 
 
+## CO2 batch 1 (red is reserved): result stamps in the pen, the claim in cell_turf, the bank in green; none red.
 func test_stamp_inks() -> void:
 	var L: NotebookLook = NotebookLook.shared()
-	for w: String in ["ELITE DOWN", "ROUTER CLEARED", "SITE CLAIMED"]:
-		assert_eq(L.stamp_ink(w), L.red_pen, w)
+	for w: String in ["ELITE DOWN", "ROUTER CLEARED", "RACK TAKEN", "NO FIGHT"]:
+		assert_eq(L.stamp_ink(w), L.pen, w)
+	var turf: Color = L.stamp_ink("SITE CLAIMED")
+	assert_eq(turf, L.turf_paper_ink)
+	assert_almost_eq(turf.h, Palette.CELL_TURF.h, 0.01, "the claim keeps cell_turf's hue (a darker value, not a new colour)")
+	# CO2: readable on the page after the stamp's mute (WCAG contrast 4.5:1 on the notebook paper)
+	var muted: Color = turf
+	muted.s *= 1.0 - L.stamp_mute
+	assert_gte(_contrast(muted, L.paper), 4.5, "SITE CLAIMED reads on cream")
 	assert_eq(L.stamp_ink("BANKED"), L.green_pen)
+	assert_eq(L.stamp_ink("AN UNNAMED WORD"), L.pen, "an unnamed stamp is the pen, never red")
+	for w: String in L.stamp_inks.keys():
+		assert_ne(L.stamp_ink(w), L.red_pen, "%s is not red" % w)
 
 
 func test_assets_exist() -> void:
@@ -186,3 +197,56 @@ func test_deck_total_is_not_red() -> void:
 	assert_false(src.contains("red_pen"), "the deck pocket draws nothing in the red pen")
 	var pen: Color = NotebookLook.shared().pen
 	assert_false(pen.s > 0.4 and pen.v > 0.4 and (pen.h < 0.05 or pen.h > 0.95), "the notebook pen is not red")
+
+
+## CO2 batch 1 (one wax pencil for state outlines): the selection is a grease pencil loop, lifted over the page, on a
+## plain target and on a die-cut sticker alike; no glow shader is left on the halo; hiding the halo wipes the loop.
+func test_selection_is_a_pencil_loop() -> void:
+	var host := Control.new()
+	add_child_autofree(host)
+	var halo := AcidHalo.new()
+	var a := Control.new()
+	a.name = "Implant"
+	a.position = Vector2(10, 20)
+	a.size = Vector2(100, 50)
+	host.add_child(halo)
+	host.add_child(a)
+	halo.frame_on(a)
+	assert_null(halo.material, "no acid glow shader")
+	var m: GreasePencilMark = SelectionLoop.of(halo)
+	assert_not_null(m, "the loop is a grease pencil mark on the halo")
+	assert_eq(m.z_index, PencilSet.LIFT_Z, "lifted over the page")
+	assert_eq(m.strokes().size(), 1, "one loop")
+	assert_true(m.is_in_group(GreasePencilMark.GROUP), "PencilLint sees it")
+	var st := BRewardSticker.new().setup("EXPOSE", 0, null, Vector2(180, 150))
+	host.add_child(st)
+	halo.frame_on(st)
+	assert_null(SelectionLoop.of(halo), "the halo's own loop is gone when a sticker carries it")
+	assert_not_null(SelectionLoop.of(st), "the sticker draws its own loop")
+	halo.frame_on(null)
+	assert_null(SelectionLoop.of(st), "hiding the halo removes the loop")
+	assert_eq(SelectionLoop.strokes(Rect2(0, 0, 100, 50), 7), SelectionLoop.strokes(Rect2(0, 0, 100, 50), 7), "seeded: the same pick draws the same loop")
+
+
+## WCAG contrast ratio of `a` on `b` (sRGB relative luminance).
+static func _contrast(a: Color, b: Color) -> float:
+	var la: float = _lum(a)
+	var lb: float = _lum(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+static func _lum(c: Color) -> float:
+	var ch := func(v: float) -> float: return v / 12.92 if v <= 0.03928 else pow((v + 0.055) / 1.055, 2.4)
+	return 0.2126 * float(ch.call(c.r)) + 0.7152 * float(ch.call(c.g)) + 0.0722 * float(ch.call(c.b))
+
+
+## CO2 batch 2 (red is reserved for HARM): a circled note ("unbanked until a rack") is in the notebook pen, and no notebook
+## piece takes the red pen by default.
+func test_circled_note_is_in_the_pen() -> void:
+	var n := CircledNote.new("unbanked until a rack")
+	assert_eq(n.ink, NotebookLook.shared().pen)
+	assert_ne(n.ink, NotebookLook.shared().red_pen)
+	n.free()
+	for f: String in ["circled_note.gd", "deck_pocket.gd", "hand_stamp.gd", "notebook_chip.gd"]:
+		var src: String = FileAccess.get_file_as_string("res://scripts/ui/b_reward/notebook/" + f)
+		assert_false(src.contains("red_pen"), "%s takes no red pen" % f)

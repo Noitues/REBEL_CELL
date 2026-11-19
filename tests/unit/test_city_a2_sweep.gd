@@ -52,7 +52,7 @@ func test_two_hundred_seeds() -> void:
 					if p.is_water(i, j) or p.a2.district_id(i, j) != a2_id:
 						problems.append("seed %d: %s HQ lot %d,%d off its district" % [s, id, i, j])
 		for l: Vector2i in p.a2_sites:
-			if not _building_near(lots, l, CITY_CONFIG.art_site_bid_reach_lots):
+			if not CityGenFixture.site_has_building(lots, l, CITY_CONFIG.art_site_bid_reach_lots):
 				problems.append("seed %d: Site lot %s has no building" % [s, l])
 	assert_eq(problems, PackedStringArray(), "%d seeds clean" % SEEDS)
 	# The budget holds for the 95th percentile seed: the gate runs four shards beside other agents' Godot processes, so the
@@ -73,14 +73,5 @@ func test_full_cities() -> void:
 		var m := CityModel.build(CITY_CONFIG, s)
 		assert_eq(CityPlan.for_seed(s).source(), "a2", "seed %d is A2" % s)
 		assert_eq(CityGenFixture.full_city_problems(m, corps), PackedStringArray(), "seed %d full city" % s)
-
-
-func _building_near(lots: Dictionary, l: Vector2i, reach: int) -> bool:
-	var R: Rect2i = lots["rect"]
-	var kind: PackedByteArray = lots["kind"]
-	for dj in range(-reach, reach + 1):
-		for di in range(-reach, reach + 1):
-			var q := l + Vector2i(di, dj)
-			if R.has_point(q) and kind[(q.y - R.position.y) * R.size.x + (q.x - R.position.x)] == CityA2Builder.K_BUILDING:
-				return true
-	return false
+		var net := CityLayoutRuler.fixed_net(s, CITY_CONFIG, corps, func(c: CorporationData) -> Dictionary: return CityLayout.site_points_in(c, CityPlan.for_seed(s)))
+		gut.p("seed %d: %d HQ-approach links counted as a stub (CityConfig.hq_stub)" % [s, CityGenFixture.hq_stub_links(net["links"], corps).size()])

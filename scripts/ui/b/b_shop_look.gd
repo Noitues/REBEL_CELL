@@ -203,8 +203,6 @@ static func leave_arrow() -> Button:
 
 # ---------------------------------------------------------------- the stall (SC6a, plate alt_C2)
 
-## The tilt of the FREE x1 stamp (degrees).
-const STAMP_TILT := -6.0
 ## The counter's top edge (px) and its lighter top band (share of its height).
 const COUNTER_EDGE := 3.0
 const COUNTER_BAND := 0.05
@@ -232,13 +230,6 @@ static func counter(r: Rect2) -> Control:
 		p.draw_rect(Rect2(0, 0, r.size.x, r.size.y * COUNTER_BAND), Color(Palette.DESK_METAL, 0.6))
 		p.draw_rect(Rect2(0, 0, r.size.x, COUNTER_EDGE), Palette.DESK_METAL))
 	return p
-
-
-## The grease-pencil FREE x1 stamp (the clerk's offer, written over the tag): an oval, tilted. Its size is set.
-static func free_stamp(word: String, px: int) -> Control:
-	var s: Control = BNotebookLook.stamp_oval(word, BRewardLook.STAMP_RED, px, STAMP_TILT)
-	s.name = "FreeStamp"
-	return s
 
 
 ## A filter tab on the DECK head: a mono caption in a small box, lit (cyan edge) when it is the active filter.

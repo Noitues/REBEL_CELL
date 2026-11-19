@@ -8,7 +8,7 @@ extends RefCounted
 ##    with a lawn gap of at least `city_sol_gap_lots` lots between two blocks. A Site lot keeps a one-lot building and a lawn
 ##    ring of one lot round it.
 ##  - Heights are `city_sol_height_k` of the A2 Solace heights, never under `city_sol_min_floors` storeys.
-##  - The HQ plinth circle (`city_sol_plinth_r_bu` round the HQ centre) holds no block.
+##  - The HQ plinth circle (`city_sol_plinth_r_m` (metres) round the HQ centre) holds no block.
 ## Nothing outside the Solace territory changes: the A2 pass has drawn every random number first (this pass draws from
 ## its own seeded generator), and it only edits lots whose territory is Solace.
 ## The result gains `"solace"`: the park (CitySolacePark.build), or {} when the territory has none.
@@ -33,7 +33,7 @@ static func apply(lots: Dictionary, plan: CityPlan, cfg: CampaignConfigData, hq_
 	var rects := plan.hq_rects(hq_lots)
 	var hq: Rect2i = rects.get(TERR, Rect2i())
 	var centre := Vector2(hq.position) + Vector2(hq.size) * 0.5
-	var r_l := cfg.city_sol_plinth_r_bu / lot_bu
+	var r_l := cfg.bu(cfg.city_sol_plinth_r_m) / lot_bu
 	var removed := {}  # lot -> true: the Solace street and building lots this pass re-lays
 	var bare := {}
 	for k in kind.size():

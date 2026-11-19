@@ -11,6 +11,8 @@ extends RefCounted
 const BLADE_HALF := 1.4
 const BLADE_MIN_WALL := 4.4
 const SALT := 9300
+## PG4q: the least height (BU) of the part a screen hangs on (a podium under a tall tower may carry one; a low part may not).
+const SCREEN_MIN_PART_H := 10.0
 ## The neon palette: cyan, magenta, green, orange, cream (linear-ish display values; the neon shader writes them as emission).
 const PALETTE: Array[Color] = [Color(0.10, 0.90, 1.0), Color(1.0, 0.14, 0.62), Color(0.25, 1.0, 0.40), Color(1.0, 0.52, 0.08), Color(1.0, 0.88, 0.62), Color(0.18, 0.42, 1.0)]
 const PALETTE_W: Array[float] = [0.30, 0.30, 0.14, 0.16, 0.10]
@@ -18,8 +20,12 @@ const WARM := Color(1.0, 0.60, 0.22)
 const COOL := Color(0.55, 0.88, 1.0)
 ## How far a wall's normal may point away from +x / +z and still count as seen.
 const FACING := 0.5
+## PG5c: how far outside a wall (BU) the plan looks for a neighbouring building: the audit probes 0.3 past the quad, which stands 0.16 off the wall (0.08 + its lift).
+const WALL_PROBE_BU := 0.46
 ## The body tint of every building inside a hotspot (prism key -> Color, alpha = strength), refreshed by `plan`; CityMeshKit.instance_buffer lerps the base colour toward it.
 static var body_tints: Dictionary = {}
+## PG4q: the hotspots of the last `plan` (the census reads them).
+static var last_hotspots: Array[Dictionary] = []
 ## The background signage colours (palette indices, cyan / magenta heavy: the neon pair, with acid green, orange and electric blue accents).
 ## The region size (lots) the hotspots are chosen in: each region of a territory gets up to `per_terr`.
 const REGION := 30
@@ -69,6 +75,12 @@ static func hotspots(prisms: Array[Dictionary], streets: Array, per_terr: int, m
 		if not cands.has(rk):
 			cands[rk] = []
 		cands[rk].append({"lot": l, "tr": tr, "score": float(n) + 6.0 * CityMeshKit.hash01(l.x, l.y, SALT + city_seed % 97)})
+	return _choose(cands, per_terr, min_traffic, sep_lots)
+
+
+## PG4q: the chosen hotspots of the candidate crossings `cands` (region key -> [{"lot", "tr", "score"}]): per region the busiest, then per
+## territory the best `per_terr` at least `sep_lots` apart.
+static func _choose(cands: Dictionary, per_terr: int, min_traffic: float, sep_lots: float) -> Array[Dictionary]:
 	# Per region the busiest crossings only (traffic relative to the region's own busiest), so quiet districts get hotspots too.
 	for rk2: String in cands.keys():
 		var rmax := 0.001
@@ -106,6 +118,48 @@ static func hotspots(prisms: Array[Dictionary], streets: Array, per_terr: int, m
 			var m2 := (m1 + 1 + int(CityMeshKit.hash01(l.x, l.y, SALT + 2) * 3.0) % 3) % 4
 			out.append({"lot": l, "terr": t.split("|")[0], "colours": [m1, m2, (m2 + 1) % 5, 4]})
 	return out
+
+
+## PG4q: hotspots from the street graph's crossings (S2 nodes of degree 3 or more: `crossings` = [{"lot": Vector2i, "class": street class index}], the busiest class of the node) instead of nine built lots round a crossing of the old lot raster (the road area of the graph is wider than a lot). A crossing needs `min_built` buildings (prisms) in the (2 radius + 1) lot square round it; its traffic is the class's (`class_tr`).
+static func hotspots_graph(prisms: Array[Dictionary], crossings: Array, per_terr: int, min_traffic: float, min_built: int, sep_lots: float, city_seed: int, class_tr: PackedFloat32Array, radius: int) -> Array[Dictionary]:
+	var terr_at := {}
+	var built := {}
+	for pr in prisms:
+		var cell: Rect2i = pr["cell"]
+		for yy in range(cell.position.y, cell.end.y):
+			for xx in range(cell.position.x, cell.end.x):
+				terr_at[Vector2i(xx, yy)] = String(pr["terr"])
+				built[Vector2i(xx, yy)] = int(built.get(Vector2i(xx, yy), 0)) + 1
+	var max_tr := 0.001
+	for c: Dictionary in crossings:
+		max_tr = maxf(max_tr, _class_tr_of(class_tr, int(c["class"])))
+	var cands := {}
+	for c: Dictionary in crossings:
+		var l: Vector2i = c["lot"]
+		var tr := _class_tr_of(class_tr, int(c["class"]))
+		if tr < 0.1 * max_tr:
+			continue
+		var n := 0
+		var t := ""
+		for dj in range(-radius, radius + 1):
+			for di in range(-radius, radius + 1):
+				var q := l + Vector2i(di, dj)
+				if built.has(q):
+					n += int(built[q])
+					if t == "":
+						t = terr_at[q]
+		if n < min_built or t == "" or t == "solace":
+			continue
+		var rk := t + "|" + str(floori(float(l.x) / float(REGION))) + "," + str(floori(float(l.y) / float(REGION)))
+		if not cands.has(rk):
+			cands[rk] = []
+		cands[rk].append({"lot": l, "tr": tr, "score": float(n) + 6.0 * CityMeshKit.hash01(l.x, l.y, SALT + city_seed % 97)})
+	return _choose(cands, per_terr, min_traffic, sep_lots)
+
+
+## The traffic of street class `cls` (`class_tr`), -1 for none (CityParcels.NONE or out of range).
+static func _class_tr_of(class_tr: PackedFloat32Array, cls: int) -> float:
+	return class_tr[cls] if cls >= 0 and cls < class_tr.size() else -1.0
 
 
 ## One full neon avenue strip: the longest straight avenue line (traffic at least 0.8 of the busiest) whose lots lie farthest north (lowest j) among lines of at least `min_lots` lots; a hotspot-like entry every `every` lots along it ("strip": true).
@@ -153,6 +207,19 @@ static func avenue_strip(streets: Array, every: int, min_lots: int, city_seed: i
 	return out
 
 
+## PG4q: S5 building id -> the whole building's top above its ground (BU), the highest of its parts (the layout rules may move a part's height after S5).
+static func building_tops(prisms: Array[Dictionary]) -> Dictionary:
+	var out := {}
+	for pr: Dictionary in prisms:
+		var bid := int(pr.get("bid", -1))
+		if bid < 0:
+			continue
+		var top := float(pr["y0"]) - float(pr.get("ground", 0.0)) + float(pr["h"])
+		if top > float(out.get(bid, 0.0)):
+			out[bid] = top
+	return out
+
+
 ## The hotspot (within `radius` lots) closest to lot point `l`, or -1.
 static func hotspot_at(spots: Array[Dictionary], l: Vector2, radius: float) -> int:
 	var best := -1
@@ -177,11 +244,19 @@ static func _pick(h: float, spot: Dictionary, u: float) -> Color:
 
 
 ## The quads of the whole city. `cfg` supplies lot_bu and the tuning (`neon_*`); `ground(lot) -> float` is the terrain height.
-static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, ground: Callable, city_seed: int, plazas: Array = []) -> Array[Dictionary]:
+static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, ground: Callable, city_seed: int, plazas: Array = [], crossings: Array = [],
+		fields: CityBuildingFields = null) -> Array[Dictionary]:
 	var quads: Array[Dictionary] = []
-	var spots := hotspots(prisms, streets, cfg.neon_hotspots_per_terr, cfg.neon_hotspot_min_traffic, cfg.neon_hotspot_min_built, cfg.neon_hotspot_sep_lots, city_seed)
+	var spots: Array[Dictionary]
+	if not crossings.is_empty():
+		spots = hotspots_graph(prisms, crossings, cfg.neon_hotspots_per_terr, cfg.neon_hotspot_min_traffic, cfg.neon_hotspot_min_built, cfg.neon_hotspot_sep_lots, city_seed,
+			cfg.neon_class_tr, cfg.neon_hotspot_graph_radius)
+	else:
+		spots = hotspots(prisms, streets, cfg.neon_hotspots_per_terr, cfg.neon_hotspot_min_traffic, cfg.neon_hotspot_min_built, cfg.neon_hotspot_sep_lots, city_seed)
 	if cfg.neon_hotspots_per_terr > 0:
 		spots.append_array(avenue_strip(streets, cfg.neon_strip_every_lots, cfg.neon_strip_min_lots, city_seed))
+	last_hotspots = spots
+	var tops := building_tops(prisms) if fields != null else {}
 	var street_at := {}
 	var max_tr := 0.001
 	for s: Dictionary in streets:
@@ -210,6 +285,7 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 		for yy in range(c0.position.y, c0.end.y):
 			for xx in range(c0.position.x, c0.end.x):
 				occupied[Vector2i(xx, yy)] = true
+	var lot_prisms := _prisms_by_lot(prisms)
 	for n in prisms.size():
 		var pr: Dictionary = prisms[n]
 		var poly: PackedVector2Array = pr["poly"]
@@ -221,6 +297,17 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 		var h := float(pr["h"])
 		var y0 := float(pr["y0"])
 		var taper := float(pr["taper"])
+		# PG4q (RECIPE 9.1): an S5 building is gated on its whole height and takes crowns, roof logos and holos on its top part only.
+		var bid := int(pr.get("bid", -1))
+		var s5 := fields != null and bid >= 0
+		var h_gate := float(tops[bid]) if s5 else h
+		var top_part := (not s5) or int(pr["part"]) == int(pr["parts_n"]) - 1
+		# A crown is the building's, not a wall's: an S5 tower with any street face (front or the open side of a corner) wears it on its seen walls.
+		var on_street := false
+		if s5:
+			for fe in 4:
+				if int(fields.face_class[bid * CityBuildingFields.FACES + fe]) != CityParcels.NONE:
+					on_street = true
 		var shape := CityShapeKit.pick(cfg, pr)
 		var kind := -1 if shape.is_empty() else int(shape["kind"])
 		var roof := 0 if shape.is_empty() else int(shape["roof"])
@@ -232,7 +319,7 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 		var g0 := float(ground.call(cl))
 		var rpoly := _rotated(poly, shape)
 		# Background signage outside the hotspots (a sparse layer everywhere): blade signs on avenue-facing walls, glowing roof logos, floating holo ads over the tallest towers.
-		if spot < 0 and h >= cfg.neon_bg_min_h and kind in [-1, CityShapeKit.Kind.PLAIN, CityShapeKit.Kind.CHAMFER, CityShapeKit.Kind.ROUND, CityShapeKit.Kind.SLANT]:
+		if spot < 0 and h_gate >= cfg.neon_bg_min_h and top_part and kind in [-1, CityShapeKit.Kind.PLAIN, CityShapeKit.Kind.CHAMFER, CityShapeKit.Kind.ROUND, CityShapeKit.Kind.SLANT]:
 			var bgc: Color = PALETTE[BG_COLOURS[int(CityMeshKit.hash01(key, SALT + 50, 0) * 9.0) % 9]]
 			if CityMeshKit.hash01(key, SALT + 51, 0) < cfg.neon_roof_logo_share:
 				var rl := minf(absf(poly[1].x - poly[0].x) + absf(poly[1].y - poly[0].y), absf(poly[3].x - poly[0].x) + absf(poly[3].y - poly[0].y)) * 0.9 * taper
@@ -241,7 +328,7 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				var ry := y0 + h + 0.15
 				quads.append({"pts": [Vector3(c.x - rl * 0.5, ry, c.y - rl * 0.5), Vector3(c.x + rl * 0.5, ry, c.y - rl * 0.5), Vector3(c.x + rl * 0.5, ry, c.y + rl * 0.5), Vector3(c.x - rl * 0.5, ry, c.y + rl * 0.5)],
 					"cols": [rb, rb, rb, rb], "phase": CityMeshKit.hash01(key, SALT + 52, 0), "mode": 1, "cat": "roof_logo", "own": n, "sid": CityZoomFlicker.sign_id(key, 9, 0)})
-			if h >= cfg.neon_holo_min_h and String(pr["terr"]) != "solace" and CityMeshKit.hash01(key, SALT + 53, 0) < cfg.neon_holo_share:
+			if h_gate >= cfg.neon_holo_min_h and String(pr["terr"]) != "solace" and CityMeshKit.hash01(key, SALT + 53, 0) < cfg.neon_holo_share:
 				quads.append_array(_holo_quads(cfg, pr, n))
 		# Solace campus buildings (the non-HQ Solace blocks): a green roof garden and a lit teal roof edge, so the pavilions read as a campus.
 		if String(pr["terr"]) == "solace" and not pr.get("hq", false) and poly.size() == 4:
@@ -274,9 +361,21 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				continue
 			var mid := (a + b) * 0.5
 			var lw := a.distance_to(b)
+			# PG5c: at plate density a neighbour can stand right against a wall; a screen, blade or crown there would sit inside it (the audit's
+			# inside_other_building). The wall's quads are skipped where the point just outside it (at any taper) lies in another building that
+			# reaches the quad's height (screens and blades: a quarter up the wall; the crown: its own top).
+			var mt0 := c + (mid - c) * taper
+			var wall_mid_blocked := _inside_other(cfg, prisms, lot_prisms, mid + nrm * WALL_PROBE_BU, n, y0 + h * 0.25) \
+				or _inside_other(cfg, prisms, lot_prisms, mt0 + nrm * WALL_PROBE_BU, n, y0 + h * 0.25) \
+				or _inside_other(cfg, prisms, lot_prisms, (mid + mt0) * 0.5 + nrm * WALL_PROBE_BU, n, y0 + h * 0.25)
+			var wall_top_blocked := _inside_other(cfg, prisms, lot_prisms, mt0 + nrm * WALL_PROBE_BU, n, y0 + h - cfg.neon_crown_h_bu)
 			var out_lot := _lot_of(cfg, mid + nrm * cfg.lot_bu * 0.55)
 			var across := Vector2i(floori(out_lot.x), floori(out_lot.y))
 			var tr: float = float(street_at[across]) / max_tr if street_at.has(across) else -1.0
+			if s5:
+				# PG4q: the street exposure of an S5 wall is its parcel's: the front face takes the front class, the open side of a corner parcel the
+				# class of the block side it looks onto (CityBuildingFields.face_class); no lot is sampled outside the wall.
+				tr = _class_tr_of(cfg.neon_class_tr, int(fields.face_class[bid * CityBuildingFields.FACES + e]))
 			var u := CityMeshKit.hash01(key, SALT + 5, e)
 			var g := float(ground.call(Vector2(across) + Vector2(0.5, 0.5)))
 			# Storefront glow at the foot of a wall on a busy street (a dithered gradient up the wall: colour stays, coverage fades).
@@ -290,16 +389,19 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				var sh := minf(cfg.neon_store_h_bu * (1.6 if spot >= 0 else 1.0), h * 0.22)
 				var k := cfg.neon_store_gain * (0.55 + 0.45 * tr) * (1.0 + (0.6 if spot >= 0 else 0.0))
 				var q := _wall_quad(a, b, nrm, y0 + 0.2, y0 + 0.2 + sh, Color(col.r, col.g, col.b, clampf(k, 0.0, 1.0)), Color(col.r, col.g, col.b, 0.0), 0.0, u, 2)
+				q["kind"] = "store"
+				q["own"] = n
 				quads.append(q)
 			# Hotspot screens: emissive content in the shader (frame, scanlines, animated blocks), a halo on the wall, spill and a long streak on the street.
-			var faced := occupied.has(across) and not cell.has_point(across)
-			if spot >= 0 and tr >= 0.0 and wall_ok and not faced and h >= cfg.neon_screen_min_h and u2(key, e) < cfg.neon_screen_share:
+			var faced := occupied.has(across) and not cell.has_point(across) and not s5
+			if spot >= 0 and tr >= 0.0 and wall_ok and not faced and not wall_mid_blocked and h_gate >= cfg.neon_screen_min_h and h >= minf(cfg.neon_screen_min_h, SCREEN_MIN_PART_H) and u2(key, e) < cfg.neon_screen_share:
 				var f := lerpf(0.34, 0.70, CityMeshKit.hash01(key, SALT + 8, e))
 				var sh2 := minf(clampf(h * lerpf(0.26, 0.50, CityMeshKit.hash01(key, SALT + 9, e)), 7.0, 28.0), h * 0.55)
 				var sw := lw * lerpf(0.9, 1.0, CityMeshKit.hash01(key, SALT + 10, e))
 				if CityMeshKit.hash01(key, SALT + 18, e) < cfg.neon_strip_share:
 					sw = lw * 0.16
-					sh2 = clampf(h * lerpf(0.35, 0.55, CityMeshKit.hash01(key, SALT + 19, e)), 8.0, minf(36.0, h * 0.6))
+					var strip_max := minf(36.0, h * 0.6)
+					sh2 = clampf(h * lerpf(0.35, 0.55, CityMeshKit.hash01(key, SALT + 19, e)), minf(8.0, strip_max), strip_max)
 				var yc := clampf(y0 + h * f, y0 + sh2 * 0.5 + 0.8, y0 + h - sh2 * 0.5 - 0.8)
 				if kind == CityShapeKit.Kind.SETBACK:
 					yc = y0 + minf(yc - y0, h * 0.5)
@@ -336,19 +438,20 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 					var k0 := Color(col2.r, col2.g, col2.b, cfg.neon_streak_alpha)
 					quads.append({"pts": [base - side3 * wk, base + side3 * wk, base + nrm3 * lenb + side3 * wk * 0.5, base + nrm3 * lenb - side3 * wk * 0.5], "cols": [k0, k0, s1, s1], "phase": 0.0, "mode": 2})
 			# Blade signs along the avenues, outside the hotspots.
-			if spot < 0 and tr >= 0.4 and wall_ok and not faced and lw >= BLADE_MIN_WALL and h >= cfg.neon_bg_min_h and CityMeshKit.hash01(key, SALT + 56, e) < cfg.neon_blade_share:
+			if spot < 0 and tr >= 0.4 and wall_ok and not faced and not wall_mid_blocked and lw >= BLADE_MIN_WALL and h_gate >= cfg.neon_bg_min_h and CityMeshKit.hash01(key, SALT + 56, e) < cfg.neon_blade_share:
 				var bcol: Color = CityCorpColor.sign_color(cfg, key, CityMeshKit.hash01(key, SALT + 62, e), PALETTE[BG_COLOURS[int(CityMeshKit.hash01(key, SALT + 57, e) * 9.0) % 9]]) * cfg.neon_screen_gain
 				bcol.a = 1.0
 				var bdir := (b - a).normalized()
 				var bshr := lerpf(1.0, taper, 0.4)
 				var boff := clampf(lw * (CityMeshKit.hash01(key, SALT + 58, e) - 0.5) * 0.5, -(lw * 0.5 - BLADE_HALF), lw * 0.5 - BLADE_HALF)  # the blade stays on the wall
 				var bm := c + (mid - c) * bshr + bdir * boff
-				var bh := clampf(h * lerpf(0.3, 0.55, CityMeshKit.hash01(key, SALT + 59, e)), 8.0, minf(34.0, h * 0.6))
+				var bh_max := minf(34.0, h * 0.6)
+				var bh := clampf(h * lerpf(0.3, 0.55, CityMeshKit.hash01(key, SALT + 59, e)), minf(8.0, bh_max), bh_max)
 				var bq := _tag(_wall_quad(bm - bdir * 1.4, bm + bdir * 1.4, nrm, y0 + h * 0.2, y0 + h * 0.2 + bh, bcol, bcol, 0.1, CityMeshKit.hash01(key, SALT + 60, e), 1), "blade", n, nrm)
 				bq["sid"] = CityZoomFlicker.sign_id(key, e, 8)  # round 7: the blade signs flicker, slowly (CityZoomFlicker)
 				quads.append(bq)
 			# A cyan or white LED crown on the tallest towers.
-			if tr >= 0.0 and h >= cfg.neon_crown_min_h and wall_ok and kind != CityShapeKit.Kind.SETBACK and CityMeshKit.hash01(key, SALT + 16, 0) < cfg.neon_crown_share:
+			if (tr >= 0.0 or on_street) and top_part and h_gate >= cfg.neon_crown_min_h and wall_ok and not wall_top_blocked and not (s5 and int(pr["part"]) == 0 and fields.party_h[bid * CityBuildingFields.FACES + e] > 0.0) and kind != CityShapeKit.Kind.SETBACK and CityMeshKit.hash01(key, SALT + 16, 0) < cfg.neon_crown_share:
 				var col4 := CityCorpColor.sign_color(cfg, key, 1.0, Color(0.45, 0.95, 1.0) if CityMeshKit.hash01(key, SALT + 17, 0) < 0.6 else Color(1.0, 0.97, 0.9))
 				var top := y0 + h
 				var mt := c + (mid - c) * taper
@@ -367,9 +470,13 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 		for n4 in prisms.size():
 			var p4: Dictionary = prisms[n4]
 			var k4 := int(p4["key"])
-			if have.has(n4) or (p4["poly"] as PackedVector2Array).size() != 4 or String(p4["terr"]) == "solace" or float(p4["h"]) < cfg.neon_holo_floor_h or (k4 >= 7919 and k4 < 7919 + 64):
+			var s5c := fields != null and int(p4.get("bid", -1)) >= 0
+			var hc := float(tops[int(p4["bid"])]) if s5c else float(p4["h"])
+			if s5c and int(p4["part"]) != int(p4["parts_n"]) - 1:
 				continue
-			cand.append(Vector2i(int(float(p4["h"]) * 100.0), n4))
+			if have.has(n4) or (p4["poly"] as PackedVector2Array).size() != 4 or String(p4["terr"]) == "solace" or hc < cfg.neon_holo_floor_h or (k4 >= 7919 and k4 < 7919 + 64):
+				continue
+			cand.append(Vector2i(int(hc * 100.0), n4))
 		cand.sort_custom(func(x: Vector2i, y: Vector2i) -> bool: return x.x > y.x or (x.x == y.x and x.y < y.y))
 		for cd in cand:
 			if have.size() >= cfg.neon_holo_min_count:
@@ -386,7 +493,11 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 		var cell2: Rect2i = pr2["cell"]
 		var sp2 := hotspot_at(spots, Vector2(cell2.position) + Vector2(cell2.size) * 0.5, cfg.neon_hotspot_radius_lots)
 		var h2 := float(pr2["h"])
-		if sp2 < 0 or h2 < cfg.neon_screen_min_h or key2 >= 7919 and key2 < 7919 + 64:
+		var s5r := fields != null and int(pr2.get("bid", -1)) >= 0
+		if s5r and int(pr2["part"]) != int(pr2["parts_n"]) - 1:
+			continue
+		var h2g := float(tops[int(pr2["bid"])]) if s5r else h2
+		if sp2 < 0 or h2g < cfg.neon_screen_min_h or key2 >= 7919 and key2 < 7919 + 64:
 			continue
 		var sh2k := CityShapeKit.pick(cfg, pr2)
 		var kind2 := -1 if sh2k.is_empty() else int(sh2k["kind"])
@@ -571,9 +682,16 @@ static func masts(cfg: CityConfig, prisms: Array[Dictionary]) -> Array[Dictionar
 	var out: Array[Dictionary] = []
 	if cfg.r6_mast_share <= 0.0:
 		return out
-	for pr: Dictionary in prisms:
+	var tops := building_tops(prisms)
+	for n in prisms.size():
+		var pr: Dictionary = prisms[n]
 		var key := int(pr["key"])
-		if (key >= 7919 and key < 7919 + 64) or float(pr["h"]) < 9.0 or CityMeshKit.hash01(key, SALT + 71, 0) >= cfg.r6_mast_share:
+		# PG4q: one mast decision per S5 building: the top part, gated on the whole building's height.
+		var s5 := int(pr.get("bid", -1)) >= 0
+		if s5 and int(pr["part"]) != int(pr["parts_n"]) - 1:
+			continue
+		var hm := float(tops[int(pr["bid"])]) if s5 else float(pr["h"])
+		if (key >= 7919 and key < 7919 + 64) or hm < 9.0 or CityMeshKit.hash01(key, SALT + 71, 0) >= cfg.r6_mast_share:
 			continue
 		var poly: PackedVector2Array = pr["poly"]
 		var c := Vector2.ZERO
@@ -590,9 +708,9 @@ static func masts(cfg: CityConfig, prisms: Array[Dictionary]) -> Array[Dictionar
 		for ax in 2:
 			var ex := Vector3(1, 0, 0) if ax == 0 else Vector3(0, 0, 1)
 			var b := Vector3(c.x, top, c.y)
-			out.append({"pts": [b - ex * w, b + ex * w, b + ex * w + Vector3(0, mh, 0), b - ex * w + Vector3(0, mh, 0)], "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "mast": true})
+			out.append({"pts": [b - ex * w, b + ex * w, b + ex * w + Vector3(0, mh, 0), b - ex * w + Vector3(0, mh, 0)], "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "mast": true, "own": n})
 			var t := Vector3(c.x, ty, c.y)
-			out.append({"pts": [t - ex * d, t + Vector3(0, d * 1.5, 0), t + ex * d, t - Vector3(0, d * 1.5, 0)], "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "mast": true})
+			out.append({"pts": [t - ex * d, t + Vector3(0, d * 1.5, 0), t + ex * d, t - Vector3(0, d * 1.5, 0)], "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "mast": true, "own": n})
 	return out
 
 
@@ -889,7 +1007,38 @@ static func _tag(q: Dictionary, cat: String, own: int, face: Vector2) -> Diction
 ## PLACEMENT AUDIT. Checks every tagged quad of `plan(...)` against its building and the street set; returns {"counts": category -> violations, "total": int, "list": Array of strings}.
 ## Wall quads (screen, blade sign, crown): all points inside the owner's footprint box (0.3 BU slack), y between the owner's base and roof, the wall faces a street lot (not a building, not open ground), and the quad is not inside another
 ## building. Roof quads (logo, screen): y at or over the owner's roof and inside the footprint box. Holos: over a building of at least `neon_holo_min_h`, not Solace, floating at or over the roof. Avenue traffic: on a street lot.
-static func audit(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, quads: Array[Dictionary], plazas: Array = []) -> Dictionary:
+## PG4q: with `fields` an S5 wall's street exposure is its parcel's (the plan's rule, `CityBuildingFields.face_class`), not a lot of the raster: the raster check and the
+## neighbour check against the building's own parts are skipped for S5 owners.
+## PG5c: lot cell -> the indices of the prisms covering it (prism order).
+static func _prisms_by_lot(prisms: Array[Dictionary]) -> Dictionary:
+	var by_lot := {}
+	for n in prisms.size():
+		var cell: Rect2i = prisms[n]["cell"]
+		for yy in range(cell.position.y, cell.end.y):
+			for xx in range(cell.position.x, cell.end.x):
+				var k := Vector2i(xx, yy)
+				if not by_lot.has(k):
+					by_lot[k] = []
+				by_lot[k].append(n)
+	return by_lot
+
+
+## PG5c: whether world point `p` (x, z) lies inside a building other than prism `own` (or another part of its S5 building) that rises above `min_top`.
+static func _inside_other(cfg: CityConfig, prisms: Array[Dictionary], by_lot: Dictionary, p: Vector2, own: int, min_top: float) -> bool:
+	var lot := _lot_of(cfg, p)
+	var own_bid := int(prisms[own].get("bid", -1))
+	for o in by_lot.get(Vector2i(floori(lot.x), floori(lot.y)), []):
+		if int(o) == own:
+			continue
+		var po: Dictionary = prisms[int(o)]
+		if own_bid >= 0 and int(po.get("bid", -1)) == own_bid:
+			continue
+		if float(po["y0"]) + float(po["h"]) > min_top and Geometry2D.is_point_in_polygon(p, po["poly"]):
+			return true
+	return false
+
+
+static func audit(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, quads: Array[Dictionary], plazas: Array = [], fields: CityBuildingFields = null) -> Dictionary:
 	var street_lots := {}
 	for s: Dictionary in streets:
 		street_lots[s["lot"]] = true
@@ -964,9 +1113,10 @@ static func audit(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, qu
 		if ymin < y0 - 0.01 or ymax > top + 0.5:
 			bad.call(cat, "outside_height")
 		var face: Vector2 = q["face"]
+		var s5 := fields != null and int(pr.get("bid", -1)) >= 0
 		var out_lot := _lot_of(cfg, Vector2(cx, cz) + face * cfg.lot_bu * 0.6)
 		var out_cell := Vector2i(floori(out_lot.x), floori(out_lot.y))
-		if not street_lots.has(out_cell) and not plaza_lots.has(out_cell):
+		if not s5 and not street_lots.has(out_cell) and not plaza_lots.has(out_cell):
 			bad.call(cat, "faces_non_street")
 		var here := _lot_of(cfg, Vector2(cx, cz) + face * 0.3)
 		var hc := Vector2i(floori(here.x), floori(here.y))
@@ -974,6 +1124,8 @@ static func audit(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, qu
 			if int(o) == int(q["own"]):
 				continue
 			var po: Dictionary = prisms[int(o)]
+			if s5 and int(po.get("bid", -1)) == int(pr["bid"]):
+				continue  # another part of the same building
 			if Geometry2D.is_point_in_polygon(Vector2(cx, cz) + face * 0.3, po["poly"]) and (ymin + ymax) * 0.5 < float(po["y0"]) + float(po["h"]):
 				bad.call(cat, "inside_other_building")
 				break

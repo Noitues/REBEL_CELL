@@ -234,7 +234,7 @@ static func code_word(code: String) -> String:
 		"fight_over": return _t(TranslationServer.translate("The fight is over."))
 		"no_target": return _t(TranslationServer.translate("No segment it can target."))
 		"not_corp": return _t(TranslationServer.translate("Only a corp segment."))
-		"not_ours": return _t(TranslationServer.translate("Only one of your segments."))
+		"not_ours": return ""  # CO2-b6 (A-210): no hint; the slashed loop already says no to a segment that is not yours
 		"sealed": return _t(TranslationServer.translate("Sealed: nothing touches it."))
 		"not_adjacent": return _t(TranslationServer.translate("Only next to a segment you own."))
 		"no_virus": return _t(TranslationServer.translate("Only a corp segment with a virus."))

@@ -13,9 +13,8 @@ signal mini_toggled(open: bool)
 
 const INK := Palette.TEXT_HI
 const DIM := Palette.TEXT_LO
-## Minimap: node radius (px), link width (px).
+## Minimap: node radius (px).
 const MINI_NODE_R := 3.5
-const MINI_LINK_PX := 1.5
 const MINI_PAD := 10.0
 
 var gs: BCampaignSession = null
@@ -152,7 +151,6 @@ func _make_card() -> Control:
 	var edge: Color = BStreetLook.ROUTE_NEXT
 	var p: PanelContainer = _panel("HoverCard", edge)
 	var v: VBoxContainer = _vbox(p)
-	var disp: Font = Palette.display()
 	var mono: Font = Palette.body()
 	var body: Font = Palette.body()
 	if n == null:
@@ -176,7 +174,6 @@ func _make_card() -> Control:
 		if picture_source.has_method("room_picture_material"):
 			pic.material = picture_source.call("room_picture_material", n.id) as Material
 		v.add_child(pic)
-	v.add_child(BHqLook.text(String(info["title"]), disp, UiTheme.font_px(UiTheme.HEADING), INK))
 	if String(info["sub"]) != "":
 		v.add_child(BHqLook.text(String(info["sub"]), mono, UiTheme.font_px(UiTheme.CAPTION), DIM))
 	v.add_child(_rule())
@@ -248,7 +245,7 @@ func _build_controls(vs: Vector2) -> void:
 	var gt: String = tr("CITY")
 	var gl: Label = BHqLook.text(gt, Palette.display(), _fit_px(gt, Palette.display(), UiTheme.font_px(UiTheme.LABEL),
 		UiTheme.font_px(UiTheme.CAPTION), grid_w), BHqLook.cyan())
-	var gs2: Label = BHqLook.text(tr("[G]  the city"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), DIM)
+	var gs2: Label = BHqLook.text(tr("[G]"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), DIM)
 	for l in [gl, gs2]:
 		(l as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		(l as Label).clip_text = true
@@ -288,7 +285,7 @@ func _key(nm: String, edge: Color, stretch: float) -> Button:
 	return b
 
 
-## The GO key's words: "GO  .  RACK" over "[ENTER]  or click the room" (the room kind of the target).
+## The GO key: "GO" over its key "[ENTER]".
 func _fill_go() -> void:
 	if _go == null:
 		return
@@ -412,7 +409,7 @@ func keep_out_rects() -> Array[Rect2]:
 	return out
 
 
-## The whole layered graph, layers left to right and stories bottom to top, in the route states' colors; the current layer's
+## The whole layered graph as room dots (the street scene draws the route, no links here), layers left to right and stories bottom to top; the current layer's
 ## column is lit, the hovered room is boxed. E5 (A-186): no L number ticks.
 func _draw_mini(web: Control) -> void:
 	var s: StreetState = gs.c.street if gs != null else null
@@ -430,25 +427,6 @@ func _draw_mini(web: Control) -> void:
 	if cur >= 0:
 		var band := Rect2(area.position.x + mini_col(cur, depth, mini_rtl) * sx - sx * 0.4, 0.0, sx * 0.8, web.size.y)
 		web.draw_rect(band, Color(BStreetLook.ROUTE_WALKED, 0.14))
-	for li in depth:
-		for n in s.layers[li]:
-			var node: StreetNodeState = n
-			for l in node.links:
-				var o: StreetNodeState = s.node(l)
-				if o == null:
-					continue
-				var col: Color
-				var wide: float = MINI_LINK_PX
-				if s.path.has(node.id) and s.path.has(l):
-					col = BStreetLook.ROUTE_WALKED
-					wide *= 2.0
-				elif node.id == s.pos:
-					col = BStreetLook.ROUTE_HOVERED if l == hover_id else BStreetLook.ROUTE_NEXT
-				elif reach.has(node.id) and reach.has(l):
-					col = BStreetLook.ROUTE_AHEAD
-				else:
-					continue  # a cut-off room's links are never drawn (NetrunStreetInk.is_hatched)
-				web.draw_line(at.call(li, node.row), at.call(li + 1, o.row), col, wide)
 	for li in depth:
 		for n in s.layers[li]:
 			var node: StreetNodeState = n

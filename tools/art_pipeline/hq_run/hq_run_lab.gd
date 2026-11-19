@@ -18,7 +18,7 @@ extends Control
 ##       concept's overview, floor 9 of 27, CATCHING; 1.75 = the decision's, CLOSE, lifted by the config's decision lift),
 ##       --bloom-pov / --bloom-pod override it per state, --bloom-op=<layer> (default 3) the operative's layer, --bloom-strength=<0..1>]
 ##     [--try=spill,air (LOOK-TOOLBOX lab only, pov / pod: the helix as a toon spill source, Solace green, at
-##     --spill-y=<BU over the plinth> with radius --spill-r=<x city_sol_plinth_r_bu> and --spill-i=<intensity>; the
+##     --spill-y=<BU over the plinth> with radius --spill-r=<x city_sol_plinth_r_m> and --spill-i=<intensity>; the
 ##     rc_look air pass, night preset, with --air-density / -start / -height / -high / -extinct overrides)]
 ## Prints "HQRUN <state> gpu_ms=<city viewport GPU ms> frame_ms=<frame ms>" per state.
 
@@ -213,7 +213,7 @@ func _try_look(c: CityView3D, at: Vector3) -> void:
 	var tries := String(_args.get("try", "")).split(",", false)
 	if tries.has("spill"):
 		var camp := load("res://content/config/campaign_config.tres") as CampaignConfigData
-		var r := camp.city_sol_plinth_r_bu * float(_args.get("spill-r", "1.0"))
+		var r := camp.bu(camp.city_sol_plinth_r_m) * float(_args.get("spill-r", "1.0"))
 		_try_spill = [{"position": at + Vector3(0.0, float(_args.get("spill-y", "20.0")), 0.0), "radius": r,
 			"color": Palette.CORP_SOLACE, "intensity": float(_args.get("spill-i", "1.0"))}]
 	if tries.has("air"):

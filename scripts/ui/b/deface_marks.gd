@@ -111,8 +111,8 @@ static func wall_text() -> String:
 
 
 ## The forecast at rest (B-088): each wedge COMMIT changes carries one mark, in segment order: {seg, kind, text,
-## ink, arrow (drawn as a pencil arrow before the number: the font has no arrow glyph)}. Unchanged wedges carry
-## nothing. `s` is the fight now, `t` the forecast's state after COMMIT.
+## ink, arrow}. Unchanged wedges carry nothing. `s` is the fight now, `t` the forecast's state after COMMIT. CO2 batch 2
+## (A-210, no pointing arrows): `arrow` is always false; an HP change is its pencilled number at the wedge, no arrow in.
 static func forecast_marks(s: TakeoverState, t: TakeoverState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for i in s.segs.size():
@@ -126,7 +126,21 @@ static func forecast_marks(s: TakeoverState, t: TakeoverState) -> Array[Dictiona
 			out.append({"seg": i, "kind": MARK_TAKEN, "ink": INK_PLAN, "arrow": false, "text": TranslationServer.translate("TAKEN")})
 		elif a.hp != b.hp:
 			var good: bool = (b.hp < a.hp) != a.is_ours()
-			out.append({"seg": i, "kind": MARK_HP, "ink": INK_PLAN if good else INK_THREAT, "arrow": true, "text": str(b.hp)})
+			out.append({"seg": i, "kind": MARK_HP, "ink": INK_PLAN if good else INK_THREAT, "arrow": false, "text": str(b.hp)})
+	return out
+
+
+## CO2 batch 1 (tag clutter rule, TagRule.FOCUS): the forecast marks a view lays given the wedge under the mouse
+## (`hover`, -1 = none). At rest (no hover) the plan's marks stay (the COMMIT queue is the plan); while a wedge is hovered
+## the other wedges' marks step back, so the only pencil tags are the hovered wedge's own steps. `marks` is
+## forecast_marks' result.
+static func focus_marks(marks: Array[Dictionary], hover: int) -> Array[Dictionary]:
+	if hover < 0:
+		return marks
+	var out: Array[Dictionary] = []
+	for m in marks:
+		if int(m["seg"]) == hover:
+			out.append(m)
 	return out
 
 
@@ -210,10 +224,11 @@ static func reason(why: Dictionary) -> String:
 
 
 ## The result stamp of a finished fight: {stamp (the sticker on the hub), pencil (the yellow / red pencil word),
-## won}; {} while it runs.
+## won}; {} while it runs. CO2 batch 1 (A-210, no duplicate labels): the stamp is the one statement of the result, so the
+## pencil word is empty while the stamp shows (OURS NOW said the same thing as WHEEL TAKEN); the win's pencil ring stays.
 static func outcome_stamp(s: TakeoverState) -> Dictionary:
 	if s.outcome == "":
 		return {}
 	var won: bool = s.outcome == "won"
 	return {"won": won, "stamp": TranslationServer.translate("WHEEL TAKEN") if won else TranslationServer.translate("FIGHT LOST"),
-		"pencil": TranslationServer.translate("OURS NOW") if won else ""}
+		"pencil": ""}
