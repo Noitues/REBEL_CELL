@@ -2310,3 +2310,9 @@ The final raid flow:
 3. **Plan, place and execute** all happen on the existing overhead raid view (the pre-noir board), with the overlay pieces that judged well: group tags, tracers, event pops, a HELD/LOST plate, lanes with counts, FREE CELLS, and foes in HARM.
 4. **No holoboard and no noir stage.** Both stay in code behind knobs, off.
 Scope is frozen: one implementation pass, one capture, one judge, then the test gate and READY. Everything else goes to a backlog.
+
+### A-206 · 2026-11-18 · User: raise the building height cap · LOG
+"Yes raise the building height cap." S5's slenderness and floor-depth cap holds most towers to about 105–120 m, where the
+old range was 101–424 m plus a spike. Raise it so the skyline gets tall runs back (towers, corp towers, landmarks).
+The S5 contract is build's; the numbers go in config. Art's recipe (city_look RECIPE.md) keys landmark emphasis on the
+building's full height.
