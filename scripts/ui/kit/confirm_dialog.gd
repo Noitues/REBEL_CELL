@@ -21,6 +21,7 @@ var no_button: Button
 var panel: HudDialogPanel
 var _box: VBoxContainer
 var _room: MarginContainer
+var _field: LineEdit = null
 
 ## The dialog's width and the question's width at text scale 1.0 (px).
 const DIALOG_W := 560.0
@@ -128,6 +129,18 @@ func _sticker(row: Container, word: String, note: String, paint: Color) -> Butto
 	b._fit_size()
 	row.add_child(b)
 	return b
+
+
+## TITLE1b: a text field under the question (the new-campaign dialog's seed): `field` is the caller's LineEdit, shown in
+## the terminal's mono; Enter in it answers yes, and it takes the dialog's first focus.
+func add_field(field: LineEdit) -> void:
+	var s := Settings.text_scale
+	field.add_theme_font_override("font", HudSkin.body())
+	field.add_theme_font_size_override("font_size", roundi(QUESTION_FONT * s))
+	field.text_submitted.connect(func(_t: String) -> void: accept())
+	_field = field
+	_box.add_child(field)
+	_box.move_child(field, 1)
 
 
 ## W0 SCREENSFIX (art review G14): a row of two chips under the question, `to_name` going in and `from_name` struck
@@ -324,7 +337,9 @@ func _ready() -> void:
 	PageTransition.enter(panel, PageTransition.Look.GLASS)
 	UiFocus.trap.call_deferred(self)  # Yes <-> No, and never out to the screen behind
 	# Pad / keyboard: the safe answer takes focus.
-	if no_button != null:
+	if _field != null:
+		_field.grab_focus.call_deferred()
+	elif no_button != null:
 		no_button.grab_focus.call_deferred()
 	# A-077: the focused (grown, tilted, haloed) stickers stay inside the inner frame: measured once the layout is in.
 	for i in FIT_PASSES:
