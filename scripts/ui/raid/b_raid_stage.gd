@@ -1,16 +1,15 @@
 class_name BRaidStage
 extends RefCounted
 ## Raid screen stage (S8c, pure maths, presentation only): lays a raid grid on the 3D city at raid zoom. Each raid
-## cell covers CELL_LOTS x CELL_LOTS city lots round the raid's origin lot; the iso camera is fitted to the grid inside
+## cell covers `raid_cell_lots_min` x `raid_cell_lots_min` city lots round the raid's origin lot; the iso camera is fitted to the grid inside
 ## the board's rect and clamped to the raid zoom range (raid_fit_min / max). S8d: the origin is the raided place on
 ## the city (`target_lot`): the campaign's street grid (the rules' [col, row] stations: our HQ at col 0, the Corp HQ
 ## at col TIERS + 1) laid from our HQ's lot to the Corp HQ's lot on the city plan, the raid on the last station of
 ## its route (the site raided, or our HQ for a road raid). The board draws every cell at its projected corners; art's
 ## raid look replaces the placeholder marks, not this.
 
-## City lots per raid cell side at least (a raid cell is a street block's frontage at raid zoom); a small grid grows
+## City lots per raid cell side at least (`BCityConfigData.raid_cell_lots_min`; a raid cell is one lot, RC1); a small grid grows
 ## its cells until it fills FILL of the closest raid zoom's frame (raid_fit_min), so the board is never a postage stamp.
-const CELL_LOTS: float = 2.0
 const FILL: float = 0.85
 ## The raid zoom view (CityConfig.views): its zoom frames the grid; its target is the origin when the campaign's
 ## city has no lot for the raided place.
@@ -94,12 +93,12 @@ static func cell_lot(cfg: CityConfig, g: RaidGrid, x: float, y: float, origin: V
 	return origin + Vector2(x - (g.w - 1) * 0.5, y - (g.h - 1) * 0.5) * cell_lots(cfg, g)
 
 
-## Lots per cell side of grid `g`: CELL_LOTS, or more for a grid too small to fill the closest raid frame (the iso
+## Lots per cell side of grid `g`: `raid_cell_lots_min`, or more for a grid too small to fill the closest raid frame (the iso
 ## view shows a square grid's width + height along its diagonal).
 static func cell_lots(cfg: CityConfig, g: RaidGrid) -> float:
 	if g.city.has("cell_lots"):
 		return float(g.city["cell_lots"])  # RC1 city mode: the cut's own cells, on exactly its lots
-	return maxf(CELL_LOTS, cfg.raid_fit_min * FILL / (cfg.lot_bu * float(g.w + g.h) * sqrt(0.5)))
+	return maxf(float(BCityConfigData.shipped().raid_cell_lots_min), cfg.raid_fit_min * FILL / (cfg.lot_bu * float(g.w + g.h) * sqrt(0.5)))
 
 
 ## The camera that frames grid `g` laid round `origin` (lots) in a view of `size` px (raid zoom, clamped to the
