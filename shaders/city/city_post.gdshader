@@ -78,6 +78,26 @@ uniform float map_contrast = 1.0;
 uniform float map_mid = 0.22;
 uniform float map_bloom = 1.0;
 
+// RV5 (A-211): the raid planning board's holo ghost city. `holo_k` (0 = the city as above, 1 = the board) is the one
+// uniform the transition tweens. Every building becomes outline-only: the body a thin fill over the dark table plate,
+// with the 10 m street grid seen through it (the view ray carried to the ground), cyan wire on silhouettes and
+// corners whose value falls off with distance from the active stop (facet lines faster), and the sonar ping: a wide,
+// soft wave from the stop that lights the grid and the wire as it passes. Numbers: RaidHoloLook (content/raid/raid_holo_look.tres).
+uniform float holo_k = 0.0;
+uniform vec3 holo_plate = vec3(0.016, 0.040, 0.075);
+uniform vec3 holo_grid_col = vec3(0.11, 0.306, 0.541);
+uniform vec4 holo_grid = vec4(5.0, 0.9, 1.1, 0.0);      // step BU, line width px, gain, unused
+uniform vec2 holo_grid_fall = vec2(54.0, 0.2);          // r BU, floor
+uniform vec4 holo_fill = vec4(0.055, 0.227, 0.40, 0.16);
+uniform vec3 holo_wire = vec3(0.486, 0.80, 1.0);
+uniform vec4 holo_wire_k = vec4(0.85, 0.42, 1.2, 0.0);  // gain, normal edge, depth edge, unused
+uniform vec2 holo_glow = vec2(3.0, 0.40);               // glow ring px, glow gain
+uniform vec3 holo_centre = vec3(0.0);
+uniform vec4 holo_fall = vec4(42.0, 0.32, 0.8, 2.0);    // r BU, floor, facet k, facet power
+uniform float holo_ground_y = 0.0;
+uniform float holo_above = 1.5;                         // BU over the stop's ground that count as a building
+uniform vec4 holo_ping = vec4(0.0, 18.0, 0.0, 0.0);     // radius BU, half width BU, amplitude (0 = no ping), wire gain
+
 void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
 }
@@ -398,6 +418,67 @@ vec3 aaa_fragment(vec2 uv, vec2 vps, float tt, mat4 ip, mat4 iv) {
 
 #include "res://shaders/city/city_grade.gdshaderinc"
 
+// RV5: the edge tests at `r` px round `uv`: x = silhouettes, depth steps and material changes (form), y = facet
+// normal changes (density).
+vec2 holo_edges(vec2 uv, vec2 px, float r, mat4 inv_proj, float dthr) {
+	vec4 c0 = nr(uv);
+	float zc = -view_pos(uv, inv_proj).z;
+	vec2 e = vec2(0.0);
+	for (int k = 0; k < 8; k++) {
+		float ang = float(k) * 0.785398;
+		vec2 uo = uv + vec2(cos(ang), sin(ang)) * r * px;
+		vec4 cn = nr(uo);
+		float zn = -view_pos(uo, inv_proj).z;
+		e.x = max(e.x, max(step(dthr, abs(zn - zc)), step(0.25, abs(cn.w - c0.w))));
+		// facet lines one-sided (the +x / +y / diagonal taps): 1 px, so a facade's rows stay lines, not a fill
+		if (k < 3) {
+			e.y = max(e.y, step(holo_wire_k.y, length(cn.xyz - c0.xyz) * 0.5));
+		}
+	}
+	return e;
+}
+
+// RV5: the planning board's picture (display values) at `uv`: the plate and street grid (a building's pixels carry the
+// view ray to the ground, so the grid shows through), the ghost body, the cyan wire with its falloff and the ping.
+vec3 holo_board(vec2 uv, vec2 vps, vec3 vp, vec4 here, mat4 inv_proj, mat4 inv_view) {
+	vec2 px = 1.0 / vps;
+	vec3 wp = (inv_view * vec4(vp, 1.0)).xyz;
+	bool sky = texture(depth_tex, uv).r < 0.000001;
+	bool mass = !sky && (here.w >= 0.5 || wp.y - holo_ground_y > holo_above);
+	vec3 gp = wp;
+	if (mass || sky) {
+		vec3 vd = normalize((inv_view * vec4(0.0, 0.0, -1.0, 0.0)).xyz);
+		vec3 o = sky ? (inv_view * vec4(vp.xy, 0.0, 1.0)).xyz : wp;
+		float t = (o.y - holo_ground_y) / max(-vd.y, 0.001);
+		gp = o + vd * t;
+	}
+	// one pixel in ground BU (along the steeper screen axis), for a crisp line of `holo_grid.y` px
+	vec2 g = gp.xz / holo_grid.x;
+	vec2 fw = max(fwidth(g), vec2(0.0001));
+	fw = min(fw, vec2(0.5));
+	vec2 gd = abs(fract(g + 0.5) - 0.5) / fw;
+	float line = max(1.0 - smoothstep(holo_grid.y * 0.5, holo_grid.y * 0.5 + 1.0, gd.x), 1.0 - smoothstep(holo_grid.y * 0.5, holo_grid.y * 0.5 + 1.0, gd.y));
+	float dg = length(gp.xz - holo_centre.xz);
+	float gfall = holo_grid_fall.y + (1.0 - holo_grid_fall.y) * exp(-pow(dg / max(holo_grid_fall.x, 0.001), 2.0));
+	// the ping: a soft band at holo_ping.x BU from the stop (amplitude holo_ping.z, 0 = none)
+	float band = holo_ping.z * exp(-pow((dg - holo_ping.x) / max(holo_ping.y, 0.001), 2.0));
+	vec3 col = holo_plate + holo_grid_col * line * holo_grid.z * (gfall + band * 4.0) + holo_wire * band * 0.1;
+	if (mass) {
+		col = mix(col, holo_fill.rgb, holo_fill.a);
+	}
+	// the wire: form edges x w, facet edges x k w^p; a glow ring further out; brighter where the ping passes
+	float dthr = holo_wire_k.z * (ortho / 300.0);
+	vec2 e1 = holo_edges(uv, px, 1.0, inv_proj, dthr);
+	vec2 e3 = holo_edges(uv, px, holo_glow.x, inv_proj, dthr);
+	float dw = length(wp.xz - holo_centre.xz);
+	float w = holo_fall.y + (1.0 - holo_fall.y) * exp(-pow(dw / max(holo_fall.x, 0.001), 2.0));
+	float bw = holo_ping.z * exp(-pow((dw - holo_ping.x) / max(holo_ping.y, 0.001), 2.0));
+	float wire = max(e1.x * w, e1.y * holo_fall.z * pow(w, holo_fall.w)) * holo_wire_k.x * (1.0 + holo_ping.w * bw / max(holo_ping.z, 0.001));
+	float glow = e3.x * w * holo_glow.y;
+	col = mix(col, holo_wire, clamp(wire, 0.0, 1.0)) + holo_wire * glow * 0.35;
+	return clamp(col, 0.0, 1.0);
+}
+
 void fragment() {
 	vec2 uv = SCREEN_UV;
 	if (aaa_on) {
@@ -408,7 +489,7 @@ void fragment() {
 		vec3 lin = textureLod(screen_tex, uv, 0.0).rgb;
 		vec3 vp = view_pos(uv, INV_PROJECTION_MATRIX);
 		vec4 here = nr(uv);
-		if (g1_level > 0) {
+		if (g1_level > 0 && holo_k < 0.999) {
 			lin = g1_smooth(lin, uv, VIEWPORT_SIZE, here, VIEWPORT_SIZE.y / g1_ref_height, INV_PROJECTION_MATRIX);
 		}
 		float bld = step(0.5, here.w) * step(-vp.z, cam_distance * 2.0);
@@ -430,7 +511,7 @@ void fragment() {
 			vec2 kd = max(max(ink_keep.xy - kp, kp - ink_keep.zw), vec2(0.0));
 			ink_k = 1.0 - smoothstep(0.0, max(ink_keep_feather, 0.001), length(kd));
 		}
-		if (ink_on && ink_k > 0.0) {
+		if (ink_on && ink_k > 0.0 && holo_k < 0.999) {
 			vec2 sp = SCREEN_UV * VIEWPORT_SIZE;
 			vec2 wob = (vec2(vnoise(sp / 7.0), vnoise(sp / 7.0 + 19.0)) - 0.5) * 2.0 * ink_wobble_px * (g1_level > 0 ? g1_ink.y : 1.0) * px;
 			vec2 u2 = uv + wob;
@@ -528,6 +609,10 @@ void fragment() {
 			ALBEDO = g1_finish(img, uv, VIEWPORT_SIZE, here, wp, dep, t, ortho, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 		} else {
 			ALBEDO = to_lin(img);
+		}
+		// RV5: the planning board over the city picture, by the one uniform the transition tweens
+		if (holo_k > 0.0) {
+			ALBEDO = mix(ALBEDO, to_lin(holo_board(uv, VIEWPORT_SIZE, vp, here, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX)), holo_k);
 		}
 	}
 }
