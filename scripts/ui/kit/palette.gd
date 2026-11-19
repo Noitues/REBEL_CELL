@@ -310,6 +310,28 @@ const NOIR_SKY := Color(0.008, 0.012, 0.022)
 const NOIR_WIN_WARM_LO := Color(1.0, 0.74, 0.45)
 const NOIR_WIN_WARM_HI := Color(1.0, 0.86, 0.66)
 const NOIR_RIM_COOL := Color(0.55, 0.7, 1.0)
+## The raid feed (RaidFeedLayer): an enemy HP bar's back and the dark plate under its chips and pop tags.
+const NOIR_HP_BACK := Color("#1A0A0E")
+const NOIR_PLATE_BG := Color("#050D1C")
+## A-205 raid noir look defaults (RaidNoirStageLook): the holo plate, its grid, curbs and buildings, the holo strands,
+## the tactics marks (zone, cell line, used cell, core, tether, plate) and the execution's unit, tracer, pulse and feed tint.
+const NOIR_HOLO_PLATE := Color("#04101F")
+const NOIR_HOLO_GRID_LINE := Color("#163E70")
+const NOIR_HOLO_CURB_LINE := Color("#2E6FC0")
+const NOIR_HOLO_BLDG_LINE := Color("#5FA8E8")
+const NOIR_HOLO_BLDG_FILL := Color("#0C2E55")
+const NOIR_STRAND_HOLO_INK := Color("#3D7DFF")
+const NOIR_STRAND_HOLO_HOT := Color("#9CC2FF")
+const NOIR_TAC_ZONE := Color("#EAF6FF")
+const NOIR_TAC_CELL_LINE := Color("#C2F5C2")
+const NOIR_TAC_CELL_USED := Color("#FFE6A8")
+const NOIR_TAC_CORE := Color("#FF4FB8")
+const NOIR_TAC_TETHER := Color("#B8FF5A")
+const NOIR_TAC_PLATE := Color("#0A0F1C")
+const NOIR_EXEC_UNIT := Color("#F4EFE4")
+const NOIR_EXEC_TRACER := Color("#7FF6FF")
+const NOIR_EXEC_PULSE := Color("#FFE6A8")
+const NOIR_FEED_TINT := Color("#CFF6FF")
 ## A-196 int14: the far streets fade toward this cool blue-gray (the legs and nodes own the colour).
 const NOIR_STRAND_FAR := Color("#3A5F9A")
 ## A-196 int14: the low mist over the wet streets.

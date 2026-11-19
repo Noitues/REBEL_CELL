@@ -108,16 +108,20 @@ func export_view(v: BRaidView) -> Dictionary:
 	# the PG3 street graph when the city stack is in this build (read by name: a build without the stack has no
 	# StreetGraph / CityStreets / CityScaleConfigData; then the graph is empty and the notes say so)
 	var sg: Variant = null
+	var sg_streets: Variant = null
 	var pg: Variant = (load("res://scripts/city3d/city_a2_builder.gd") as GDScript).get("_pg_streets")
 	if pg is Dictionary:
 		for cs: Variant in (pg as Dictionary).values():
 			if cs != null and cs.get("graph") != null:
 				sg = cs.get("graph")
+				sg_streets = cs
 	var plan_m: float = 1.0
 	if ResourceLoader.exists("res://scripts/data/city_scale_config_data.gd"):
 		var scale_cfg: Resource = load(String((load("res://scripts/data/city_scale_config_data.gd") as GDScript).get("CONFIG_PATH")))
 		if scale_cfg != null:
 			plan_m = float(scale_cfg.get("plan_m_per_lot"))
+	# PG5: the graph is in its own metres per cell (CityStreets.mpc); before PG5 it is plan metres (plan_m_per_lot)
+	var graph_m: float = graph_m_per_lot(sg_streets, plan_m)
 	if sg != null:
 		var deg: PackedInt32Array = PackedInt32Array()
 		deg.resize(sg.nodes.size())
@@ -125,8 +129,8 @@ func export_view(v: BRaidView) -> Dictionary:
 			deg[sg.edge_a[e]] += 1
 			deg[sg.edge_b[e]] += 1
 		for i in sg.nodes.size():
-			# graph metres are plan metres (lot x plan_m_per_lot): to the game's world through its lots
-			var wl: Vector3 = CityIsoCamera.lot_to_world(cfg, sg.nodes[i] / plan_m)
+			# graph metres to lots (graph_m_per_lot), then to the game's world through its lots
+			var wl: Vector3 = CityIsoCamera.lot_to_world(cfg, sg.nodes[i] / graph_m)
 			var p: Array = [snappedf(wl.x * m, 0.001), snappedf(wl.z * m, 0.001)]
 			graph["nodes_m"].append(p)
 			if deg[i] >= 3:
@@ -214,7 +218,7 @@ func export_view(v: BRaidView) -> Dictionary:
 			"axes": "Godot: Y up; the ground is X/Z; footprints are [x, z] in metres; heights along +Y. Blender (Z up): blender = (x, -z, y).",
 			"camera": "CityIsoCamera: orthographic, `ortho_m` = the picture's width; yaw about +Y and pitch down from the horizon; `transform` is the camera's world transform (basis columns x, y, z; origin) in metres, looking down -Z of its basis. `ortho_window_m` = the width across a 1920 px window (RaidHoloLook frame_lots x lot).",
 			"source": "the game's procgen city (pg4-parcels stack) for seed %d, the rs1b compact raid (story8 seed-2 state), planning stop 1, the v5 board (RaidHoloLook)" % model.city_seed,
-			"street_graph": "PG3 graph nodes converted from plan metres (lot x %s) to world metres; junctions = nodes of degree >= 3" % plan_m,
+			"street_graph": "PG3 graph nodes converted from graph metres (lot x %s) to world metres; junctions = nodes of degree >= 3" % graph_m,
 		},
 		"city_seed": model.city_seed,
 		"buildings": bl,
@@ -227,3 +231,13 @@ func export_view(v: BRaidView) -> Dictionary:
 			"origin_m": _v3m(t.origin, m)}, "ortho_window_m": hl.frame_lots * cfg.lot_bu * m},
 		"holo_look": {"frame_lots": hl.frame_lots, "fall_lots": hl.fall_lots, "fall_floor": hl.fall_floor, "keep_stop_lots": hl.keep_stop_lots},
 	}
+
+
+## Metres of the street graph per city lot: the graph's own `mpc` (CityStreets, PG5: metres per cell) when `streets`
+## carries one above 0, else `plan_m` (CityScaleConfigData.plan_m_per_lot, the PG3 graph's plan metres per lot).
+static func graph_m_per_lot(streets: Variant, plan_m: float) -> float:
+	if streets is Object and (streets as Object) != null:
+		var mpc: Variant = (streets as Object).get("mpc")
+		if (mpc is float or mpc is int) and float(mpc) > 0.0:
+			return float(mpc)
+	return plan_m

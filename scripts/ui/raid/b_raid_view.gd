@@ -1059,7 +1059,7 @@ func _place_live(r: Rect2) -> void:
 	if _city != null:
 		_city.covered = false
 		_tex.visible = true
-		_tex.modulate = Color.WHITE
+		_tex.modulate = Palette.WHITE_HOT
 	var route: PackedVector2Array = route_lots()
 	var fl: PackedVector2Array = frame_lots()
 	var cam: CityIsoCamera = _live_camera(r)
@@ -1208,7 +1208,7 @@ func _place_noir(r: Rect2) -> void:
 	if holo_on():
 		cam = _holo_seat(cfg, lk, cam, rt, r)
 	_noir_tex.visible = true
-	_noir_tex.modulate = Color.WHITE
+	_noir_tex.modulate = Palette.WHITE_HOT
 	noir_stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	noir_stage.set_blend(1.0)
 	_seated = cam
@@ -1385,9 +1385,9 @@ func _blend_apply() -> void:
 	var u: float = clampf(_blend_t / maxf(lk.blend_s, 0.001), 0.0, 1.0)
 	if u >= 1.0:
 		_blend_t = -1.0
-		_noir_tex.modulate = Color.WHITE
+		_noir_tex.modulate = Palette.WHITE_HOT
 		if _tex != null:
-			_tex.modulate = Color.WHITE
+			_tex.modulate = Palette.WHITE_HOT
 		noir_stage.set_blend(1.0)
 		_rebuild()
 		return
@@ -1404,10 +1404,10 @@ func _blend_apply() -> void:
 	var live: float = u if not _blend_to_noir else 1.0 - u
 	noir_stage.set_blend(1.0 - smoothstep(0.0, lk.blend_street_end, live))
 	var a: float = 1.0 - smoothstep(lk.blend_fade.x, lk.blend_fade.y, live)
-	_noir_tex.modulate = Color(1.0, 1.0, 1.0, a)
+	_noir_tex.modulate = Color(Palette.WHITE_HOT, a)
 	if _tex != null:
 		var night: Color = Palette.NOIR_RIM_COOL * lk.blend_night_k
-		_tex.modulate = Color(night.r, night.g, night.b, 1.0).lerp(Color.WHITE, smoothstep(lk.blend_fade.x, 1.0, live))
+		_tex.modulate = Color(night.r, night.g, night.b, 1.0).lerp(Palette.WHITE_HOT, smoothstep(lk.blend_fade.x, 1.0, live))
 	board.queue_redraw()
 	look_skin().mark_dirty()
 
@@ -1743,7 +1743,7 @@ func _holo_dress(r: Rect2) -> void:
 	var cell_bu: float = BRaidStage.cell_lots(cfg, g) * cfg.lot_bu
 	_holo_lanes.position = r.position
 	_holo_lanes.size = r.size
-	_holo_lanes.modulate = Color(1, 1, 1, board.holo_k)
+	_holo_lanes.modulate = Color(Palette.WHITE_HOT, board.holo_k)
 	_holo_lanes.visible = board.holo_k > 0.0
 	for p in g.paths:
 		var lw: PackedVector3Array = _lane_world(cfg, g, at, lk, p)
@@ -1785,7 +1785,7 @@ func _holo_dress(r: Rect2) -> void:
 		ln2.texture_mode = Line2D.LINE_TEXTURE_STRETCH
 		ln2.joint_mode = Line2D.LINE_JOINT_ROUND
 		var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
-		img.fill(Color.WHITE)
+		img.fill(Palette.WHITE_HOT)
 		ln2.texture = ImageTexture.create_from_image(img)
 		var lm := ShaderMaterial.new()
 		lm.shader = LANE_SHADER
@@ -2158,7 +2158,7 @@ func _rv5_pencil(hl: RaidHoloLook, cam: CityIsoCamera, s: float) -> void:
 		add_child(_rv5_pen)
 	_rv5_pen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	move_child(_rv5_pen, -1)
-	_rv5_pen.modulate = Color(1, 1, 1, board.holo_k)
+	_rv5_pen.modulate = Color(Palette.WHITE_HOT, board.holo_k)
 	var o: Vector2 = _noir_tags.position
 	var bo: Vector2 = board.position
 	var legs: Array = []

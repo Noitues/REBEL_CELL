@@ -93,7 +93,7 @@ const WIPE_DRAG := Vector2(-0.6, 0.8)
 		_sync()
 ## RV5 pencil (A-211 v6gP): a colour in place of `ink`'s (alpha 0 = the ink's own). Same wax, same width rules: the
 ## raid board's route legs keep their stop colours (TARGET gold, THEN pink, END violet) in pencil.
-var ink_override: Color = Color(0, 0, 0, 0):
+var ink_override: Color = Palette.CLEAR:
 	set(v):
 		if v == ink_override:
 			return

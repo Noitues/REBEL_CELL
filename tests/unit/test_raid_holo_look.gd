@@ -104,3 +104,24 @@ func test_poly_dist_inside_is_zero() -> void:
 	var sq := PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(10, 10), Vector2(0, 10)])
 	assert_eq(RaidHoloKeep.poly_dist(sq, Vector2(5, 5)), 0.0)
 	assert_almost_eq(RaidHoloKeep.poly_dist(sq, Vector2(13, 5)), 3.0, 0.0001)
+
+
+## The city exporter (tools/raid/export_city_geo_node.gd) reads graph metres per lot from the street graph's own `mpc`
+## (PG5) when it has one, and the plan metres per lot otherwise (before PG5).
+func test_exporter_graph_metres_per_lot_prefers_mpc_and_falls_back_to_plan_metres() -> void:
+	var tool: GDScript = load("res://tools/raid/export_city_geo_node.gd") as GDScript
+	assert_not_null(tool, "the exporter loads")
+	var with_mpc := RefCounted.new()
+	with_mpc.set_script(_streets_stub(true))
+	var without := RefCounted.new()
+	without.set_script(_streets_stub(false))
+	assert_almost_eq(float(tool.call("graph_m_per_lot", with_mpc, 4.0)), 7.5, 0.0001, "PG5: the graph's mpc")
+	assert_almost_eq(float(tool.call("graph_m_per_lot", without, 4.0)), 4.0, 0.0001, "no mpc: plan metres per lot")
+	assert_almost_eq(float(tool.call("graph_m_per_lot", null, 4.0)), 4.0, 0.0001, "no street graph: plan metres per lot")
+
+
+func _streets_stub(has_mpc: bool) -> GDScript:
+	var s := GDScript.new()
+	s.source_code = "extends RefCounted\nvar mpc: float = 7.5\n" if has_mpc else "extends RefCounted\nvar graph = null\n"
+	s.reload()
+	return s

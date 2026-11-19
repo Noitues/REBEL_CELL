@@ -73,12 +73,12 @@ static func cells(b: BRaidBoard) -> void:
 		var hot: bool = state == BRaidBoard.CELL_HOVER and (lit.has(ci) or b.held == "")
 		b.draw_colored_polygon(poly, Color(Palette.NOIR_SKY, 0.55 * a))
 		b.draw_colored_polygon(poly, Color(fill, (nl.tac_cell_used_alpha if used else nl.tac_cell_fill_alpha) * a))
-		b.draw_colored_polygon(poly, Color(Color.WHITE, (0.5 if hot else 0.0) * a))
+		b.draw_colored_polygon(poly, Color(Palette.WHITE_HOT, (0.5 if hot else 0.0) * a))
 		b.draw_polyline(ring, Color(rim, 0.3 * a), nl.tac_cell_rim_px + 7.0, true)
 		var rh: Color = rim.lightened(0.35)
 		b.draw_polyline(ring, Color(rh, a), nl.tac_cell_rim_px * (1.8 if hot else 1.0), true)
 		for q2 in poly:
-			b.draw_circle(q2, nl.tac_cell_pip_px, Color(Color.WHITE, a))
+			b.draw_circle(q2, nl.tac_cell_pip_px, Color(Palette.WHITE_HOT, a))
 		# self-lit: the cell's own light, a soft inner glow
 		var inner := PackedVector2Array()
 		for q3 in poly:
@@ -142,7 +142,7 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 			b.draw_polyline(tl, _k(cc.lightened(0.45), k), 2.6, true)
 			var il: PackedVector2Array = inner.duplicate()
 			il.append(inner[0])
-			b.draw_polyline(il, _k(Color(Color.WHITE, 0.8), k), 1.4, true)
+			b.draw_polyline(il, _k(Color(Palette.WHITE_HOT, 0.8), k), 1.4, true)
 		var bb := Rect2(base[0], Vector2.ZERO)
 		for q in base + top:
 			bb = bb.expand(q)
