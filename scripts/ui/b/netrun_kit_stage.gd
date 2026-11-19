@@ -25,6 +25,17 @@ var _pl: Array[Dictionary] = []
 var _tex: Dictionary = {}
 var _boxes: Dictionary = {}
 var _zoom: float = 1.0
+## R0 (FASTPATH rev 2): entry placements in the kit proof's recorded form (kit_proof.py --record: op put / stretch / post,
+## a source crop of the sprite at 1:1, a glow dest rect and its source in the glow file's px), drawn as the proof composes
+## them: every put and stretch in order, then every glow added once over them all, then the post entries (rain) over that.
+var _ents: Array[Dictionary] = []
+var _ent_bg: Color = Color(0, 0, 0, 0)
+var _ent_bg_rect: Rect2 = Rect2()
+var _post: Node2D = null
+var _plan_mat: Material = null
+## Debug only (the replay tool): an absolute folder to load sprite files the game's kit leaves out (the proof's figured
+## rooms); "" in the game.
+var art_fallback: String = ""
 
 
 ## Makes the stage's 2D world (camera, the picture and its glow) for config `p_cfg`, with the kit content.
@@ -78,12 +89,99 @@ func setup(p_cfg: CityConfig) -> void:
 	_glow.material = gm
 	_glow.draw.connect(_draw_glow)
 	add_child(_glow)
+	_post = Node2D.new()
+	_post.name = "KitPost"
+	_post.draw.connect(_draw_post)
+	add_child(_post)
+	_plan_mat = sm
+
+
+## Shows entry placements `ents` (the proof's recorded form; see _ents) over background `bg` filling `bg_rect` (stage
+## px), instead of a plan; drawn plain (no scene dim or haze: only what the entries hold).
+func show_entries(ents: Array[Dictionary], bg: Color, bg_rect: Rect2) -> void:
+	_ents = ents
+	_ent_bg = bg
+	_ent_bg_rect = bg_rect
+	_pl = []
+	_haze_layer = -1
+	_back.material = null
+	_canvas.material = null
+	for ci: Node2D in [_back, _haze, _canvas, _focus, _glow, _post]:
+		ci.queue_redraw()
+
+
+## Stage px rect of entry `e`'s sprite.
+static func entry_rect(e: Dictionary) -> Rect2:
+	return Rect2(float(e["x"]), float(e["y"]), float(e["w"]), float(e["h"]))
+
+
+static func _rect_of(a: Variant) -> Rect2:
+	var v: Array = a as Array
+	return Rect2(float(v[0]), float(v[1]), float(v[2]), float(v[3]))
+
+
+## Entry `e`'s glow modulate: its gain times its tint (0..255 per channel; none: white).
+static func entry_glow_col(e: Dictionary) -> Color:
+	var k: float = float(e.get("glow", 0.0))
+	var t: Variant = e.get("tint", null)
+	if t is Array and (t as Array).size() >= 3:
+		var ta: Array = t as Array
+		return Color(k * float(ta[0]) / 255.0, k * float(ta[1]) / 255.0, k * float(ta[2]) / 255.0, 1.0)
+	return Color(k, k, k, 1.0)
+
+
+func _ent_texture(file: String) -> Texture2D:
+	var t: Texture2D = _texture(file)
+	if t != null or art_fallback == "":
+		return t
+	var img: Image = Image.load_from_file(art_fallback.path_join(file))
+	if img == null or img.is_empty():
+		return null
+	t = ImageTexture.create_from_image(img)
+	_tex[file] = t
+	return t
+
+
+## The entries' sprites (op put and stretch, in order) on `ci`, over the background.
+func _draw_entries(ci: CanvasItem) -> void:
+	if _ent_bg.a > 0.0:
+		ci.draw_rect(_ent_bg_rect, _ent_bg)
+	for e: Dictionary in _ents:
+		var op: String = String(e.get("op", "put"))
+		if op == "post":
+			continue
+		var t: Texture2D = _ent_texture(String(e["file"]))
+		if t != null:
+			ci.draw_texture_rect_region(t, entry_rect(e), _rect_of(e["src"]))
+
+
+## The entries' glows (additive; the glow layer filters linear for a glow_scale over 1).
+func _draw_entry_glows() -> void:
+	for e: Dictionary in _ents:
+		if e.get("glow_rect", null) == null or float(e.get("glow", 0.0)) <= 0.0:
+			continue
+		var gt: Texture2D = _ent_texture(String(e["glow_file"]))
+		if gt != null:
+			_glow.draw_texture_rect_region(gt, _rect_of(e["glow_rect"]), _rect_of(e["glow_src"]), entry_glow_col(e))
+
+
+## The post entries (rain), over the light.
+func _draw_post() -> void:
+	for e: Dictionary in _ents:
+		if String(e.get("op", "")) != "post":
+			continue
+		var t: Texture2D = _ent_texture(String(e["file"]))
+		if t != null:
+			_post.draw_texture_rect_region(t, entry_rect(e), _rect_of(e["src"]))
 
 
 ## Shows placements `pl` (NetrunKitPlan.make) of layout `lay`.
 func show_plan(lay: Dictionary, pl: Array[Dictionary]) -> void:
 	layout = lay
 	_pl = pl
+	_ents = []
+	_back.material = _plan_mat
+	_canvas.material = _plan_mat
 	_haze_layer = -1
 	for p: Dictionary in pl:
 		if String(p.get("blend", "")) == "add":
@@ -178,6 +276,10 @@ func _draw_focus() -> void:
 ## else all but those), additive pieces left out.
 func _draw_part(back: bool, focus: bool = false) -> void:
 	var ci: Node2D = _back if back else (_focus if focus else _canvas)
+	if not _ents.is_empty():
+		if ci == _canvas:
+			_draw_entries(_canvas)
+		return
 	for p: Dictionary in _pl:
 		if String(p.get("blend", "")) == "add" or (int(p["layer"]) <= _haze_layer) != back:
 			continue
@@ -265,6 +367,9 @@ func _sliced(ci: CanvasItem, pc: NetrunKitPiece, t: Texture2D, r: Rect2, col: Co
 ## file is the ceil of glow size / glow_scale); glow_scale 1 draws the whole file. An RGB glow (no alpha, black = no
 ## light) adds the same light as a straight RGBA one under the additive blend.
 func _draw_glow() -> void:
+	if not _ents.is_empty():
+		_draw_entry_glows()
+		return
 	for p: Dictionary in _pl:
 		var r := Rect2(float(p["x"]), float(p["y"]), float(p["w"]), float(p["h"]))
 		var pc: NetrunKitPiece = kit.piece(String(p["piece_id"]))
