@@ -29,6 +29,8 @@ const CONTROLS_Y := 608.0
 const RARITY_DARKEN := 0.35
 ## The marker highlight behind a number in rules text.
 const HILITE := Palette.NOTE_YELLOW
+## The verb stickers are slapped on at a slight tilt (degrees).
+const VERB_TILT := -1.5
 ## The fore-edge tab (a pale blue sticky at the right page's edge).
 const TAB := Rect2(1000, 190, 252, 372)
 const TAB_FILL_MIX := 0.78
@@ -126,24 +128,15 @@ static func rules(t: String, w: float, px: int = UiTheme.BODY) -> RichTextLabel:
 	return r
 
 
-## A ruled-paper line control: a flat button with a marker word on an ink border (SKIP, REROLL, FLIP); `fill` behind it.
-static func plain_button(word_text: String, px: int, fill: Color, on: bool = false) -> Button:
-	var b := Button.new()
-	b.text = word_text
-	b.add_theme_font_override("font", marker())
-	b.add_theme_font_size_override("font_size", px)
-	var ink_c: Color = Palette.INK
-	for st in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		b.add_theme_color_override(st, ink_c)
-	b.add_theme_color_override("font_disabled_color", Color(ink_c, 0.4))
-	var f: Color = HILITE if on else fill
-	b.add_theme_stylebox_override("normal", BRewardLook.box(f, ink_c, 2.0, 2))
-	b.add_theme_stylebox_override("hover", BRewardLook.box(f.lightened(0.25), ink_c, 3.0, 2))
-	b.add_theme_stylebox_override("pressed", BRewardLook.box(f.darkened(0.1), ink_c, 3.0, 2))
-	b.add_theme_stylebox_override("disabled", BRewardLook.box(Color(f, 0.35), Color(ink_c, 0.4), 2.0, 2))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.size = b.get_combined_minimum_size() + Vector2(UiTheme.SP_S, UiTheme.SP_XS)
-	return b
+## A page control as a kit verb sticker (CO2-b5, round 33 rule 2: no plain rects): SKIP, REROLL, < PAYLOADS, SKIP IMPLANT.
+## White vinyl, yellow while it is the selected pick; the callers' `size`, `disabled`, `tooltip_text` and `pressed` still
+## work (it is a Button). `fill` is kept for the callers' signature; the sticker's own vinyl is the page's color.
+static func plain_button(word_text: String, px: int, _fill: Color, on: bool = false) -> Button:
+	var s := VerbSticker.new(word_text, VerbSticker.Fill.YELLOW if on else VerbSticker.Fill.WHITE, float(px) / maxf(Settings.text_scale, 1.0),
+		VERB_TILT)
+	s.pre_translated = true
+	s.refit()
+	return s
 
 
 ## An oval ink stamp (ELITE DOWN, SITE CLAIMED, NO FIGHT): the word in the marker hand inside a double-ruled oval, tilted.

@@ -1318,7 +1318,10 @@ func _noir_tag_list(cam: CityIsoCamera, rt: Dictionary) -> Array[Dictionary]:
 	var fates: Dictionary = {}
 	for sf: Dictionary in gs.raid.stop_fates():
 		fates[String(sf["id"])] = String(sf["fate"])
+	var live_id: String = ""  # CO2-b5: the stop being fought
 	for s: Dictionary in rt["stops"]:
+		if int(s["i"]) == int(rt.get("cur", -1)):
+			live_id = String(s["id"])
 		var fate: String = String(fates.get(String(s["id"]), ""))
 		roles[String(s["id"])] = String(s["live"]) if String(s["live"]) != "" else ("held" if fate == "held" else "fell")
 	var cap: int = gs.K.lv("stationCap")
@@ -1353,7 +1356,7 @@ func _noir_tag_list(cam: CityIsoCamera, rt: Dictionary) -> Array[Dictionary]:
 		# pass 6: the marker word (the endpoint glyph drawn on the path, never dropped): the stop's role, HQ its heart
 		var mark: String = "hq" if id == RaidRoute.HQ else role
 		out.append({"at": tp, "text": text, "ink": nt["ink"], "crew": crew, "id": id, "mark": mark, "held_in": held_in,
-			"prio": 0 if role == RaidStopMarks.TARGET else (2 if id == RaidRoute.HQ else 1)})
+			"prio": 0 if role == RaidStopMarks.TARGET else (2 if id == RaidRoute.HQ else 1), "active": id == live_id})
 	return out
 
 
@@ -1800,16 +1803,15 @@ func _holo_dress(r: Rect2) -> void:
 		lm.set_shader_parameter(&"halo_alpha", 0.6)
 		lm.set_shader_parameter(&"chev_thick_px", 5.5)
 		lm.set_shader_parameter(&"chev_half_px", 14.0)
-		if board.rv5:
-			# RV5: the corp's lane in HARM (no new red), its own rail in HARM too
-			lm.set_shader_parameter(&"core_color", Palette.HARM.lightened(0.35))
-			lm.set_shader_parameter(&"glow_color", Palette.HARM)
+		# RV5 and the execution: the corp's lane in HARM (CO2-b5: the foe's lanes were noir cyan on execute), its rail too
+		lm.set_shader_parameter(&"core_color", Palette.HARM.lightened(0.35))
+		lm.set_shader_parameter(&"glow_color", Palette.HARM)
 		ln2.material = lm
 		# a lit rail under the chevrons so the lane reads as a path on the bright board
 		var rail := Line2D.new()
 		rail.points = pts
 		rail.width = ln2.width * 0.4
-		rail.default_color = Color(Palette.HARM if board.rv5 else lk.lane_badge_ink, 0.75)
+		rail.default_color = Color(Palette.HARM, 0.75)
 		rail.joint_mode = Line2D.LINE_JOINT_ROUND
 		_holo_lanes.add_child(rail)
 		_holo_lanes.add_child(ln2)
@@ -1830,6 +1832,7 @@ func _holo_dress(r: Rect2) -> void:
 		board.holo_free_at = Vector2(cr.position.x, cr.end.y + 18.0 * _u()) - board.position
 	# the briefing's threat: the corp's route from its end to our HQ, dashed with arrowheads
 	_noir_tags.threat = PackedVector2Array()
+	_noir_tags.focus_only = sp == STEP_PLAYBACK  # CO2-b5: on the execution only the stop fought (and a hovered one) carries words
 	if sp == STEP_BRIEF and _holo < 0.5 and not _holo_rt.is_empty():
 		for lg: Dictionary in _holo_rt["legs"]:
 			for lp: Vector2 in lg["lots"]:

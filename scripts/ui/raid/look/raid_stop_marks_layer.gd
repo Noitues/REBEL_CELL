@@ -1148,14 +1148,14 @@ func _lane_chip(ln: Dictionary) -> void:
 	var to: Vector2 = Vector2(clampf(at.x, r.position.x, r.end.x), clampf(at.y, r.position.y, r.end.y))
 	if look.lane_chip_leader_px > 0.0 and at.distance_to(to) > 1.0 and not drag_on:
 		draw_line(at, to, Palette.INK, look.lane_chip_leader_px + 2.0)
-		draw_line(at, to, look.lane_chip_edge, look.lane_chip_leader_px)
+		draw_line(at, to, Palette.HARM, look.lane_chip_leader_px)
 		draw_circle(at, look.lane_chip_entry_r + 1.5, Palette.INK)
-		draw_circle(at, look.lane_chip_entry_r, look.lane_chip_edge)
-	draw_rect(r.grow(1.5), look.lane_chip_edge)
+		draw_circle(at, look.lane_chip_entry_r, Palette.HARM)
+	draw_rect(r.grow(1.5), Palette.HARM)
 	draw_rect(r, look.lane_chip_fill)
 	var base: float = r.get_center().y + f.get_ascent(px) * 0.5 - f.get_descent(px) * 0.5
 	var x: float = r.position.x + look.lane_chip_pad.x
-	draw_string(f, Vector2(x, base), String(ln["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.lane_chip_letter)
+	draw_string(f, Vector2(x, base), String(ln["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.HARM)
 	x += f.get_string_size(String(ln["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	for u in ln["units"]:
 		# RS1b pass 8 (judge raid_ig11: "A / B letters half covered by their icon box"): the icon's ring keeps clear
