@@ -372,7 +372,7 @@ func _corp_box(r: Rect2, ink: Color, s: float) -> void:
 
 ## Ours: a full rounded rectangle with a filled corner square.
 func _ours_box(r: Rect2, s: float) -> void:
-	var ink: Color = Palette.NOIR_NODE_CYAN
+	var ink: Color = look.device_tag_ink
 	draw_rect(r.grow(1.0), Palette.NET_BG_OUTER, false, look.box_line_px * s + 2.0)
 	draw_rect(r, ink, false, look.box_line_px * s)
 	draw_rect(Rect2(r.position, Vector2(5.0, 5.0) * s), ink)
@@ -442,7 +442,7 @@ func _devices(fr: Dictionary, frames: Array, t: int, mono: Font, s: float) -> vo
 		var r := Rect2(c - Vector2(bs, bs) * 0.5, Vector2(bs, bs))
 		_ours_box(r, s)
 		# pass 8: a small HUD plate, laid after the units' tags
-		_plate(mono, r, "%s · %s" % [String(pc["key"]).to_upper(), tr("ARMED")], Palette.NOIR_NODE_CYAN, Palette.NOIR_NODE_CYAN.lightened(0.35), s, true, Palette.CLEAR, look.device_tag_px, true)
+		_plate(mono, r, "%s · %s" % [String(pc["key"]).to_upper(), tr("ARMED")], look.device_tag_ink, look.device_tag_ink, s, true, Palette.CLEAR, look.device_tag_px, true)
 
 
 ## This tick's shots: a tracer from the shooter's cell to the unit hit (stopping short, with a flare) and its
@@ -576,7 +576,7 @@ func _events(fr: Dictionary, frames: Array, t: int, pts: Dictionary, mono: Font,
 			var rr: float = cpx * [0.55, 0.85, 1.2][i] * (0.85 + 0.3 * ph)
 			draw_arc(c, rr, 0.0, TAU, 40, Color(look.exec_pulse, 0.9 - 0.25 * i), (3.5 - i) * s, true)
 		draw_circle(c, cpx * 0.35, Color(look.exec_pulse, 0.35))
-		_pop(mono, c, "%s · %s" % [String(e[1]).to_upper(), _verb(String(e[1]))], t, Palette.NOIR_NODE_CYAN, s)
+		_pop(mono, c, "%s · %s" % [String(e[1]).to_upper(), _verb(String(e[1]))], t, look.event_pop_ink, s)
 	for c2 in by_cell:
 		for pp in by_cell[c2]:
 			var z: Vector2 = pts.get(int(pp.get("id", -1)), b.position + b.centers[int(c2)])
@@ -588,7 +588,7 @@ func _events(fr: Dictionary, frames: Array, t: int, pts: Dictionary, mono: Font,
 			was[int(w["cell"])] = int(w["hp"])
 		for w in fr.get("walls", []):
 			if int(w["hp"]) <= 0 and int(was.get(int(w["cell"]), 0)) > 0 and int(w["cell"]) < b.centers.size():
-				_pop(mono, b.position + b.centers[int(w["cell"])], "%s · %s" % [tr("BARRICADE"), tr("BROKEN")], t, Palette.NOIR_NODE_CYAN, s)
+				_pop(mono, b.position + b.centers[int(w["cell"])], "%s · %s" % [tr("BARRICADE"), tr("BROKEN")], t, look.event_pop_loss_ink, s)
 
 
 ## An event pop: two reticle squares on the event, a leader to a glass box with its "EVENT T+tt" tag strip and

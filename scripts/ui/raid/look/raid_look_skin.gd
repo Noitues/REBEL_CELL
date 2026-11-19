@@ -466,7 +466,9 @@ func _grade_city(st: Array) -> void:
 	if pic == null or not is_instance_valid(pic):
 		return
 	# RV5: the v5 planning board is the city's own holo pass: no spot grade (warm pools) over it
-	if not look.raid_grade_on or (view.has_method("rv5_marks") and view.rv5_marks()):
+	# A-219: and none on execute (the playback step) unless raid_grade_execute_on: no warm pool over the round
+	var exec: bool = view.has_method("step") and view.step() == BRaidView.STEP_PLAYBACK and not look.raid_grade_execute_on
+	if not look.raid_grade_on or exec or (view.has_method("rv5_marks") and view.rv5_marks()):
 		pic.material = null
 		return
 	if not (pic.material is ShaderMaterial) or (pic.material as ShaderMaterial).shader != GRADE_SHADER:

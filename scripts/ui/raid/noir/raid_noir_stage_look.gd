@@ -409,6 +409,9 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var tac_cell_unlit_alpha: float = 0.6
 ## Pass 8: the device plates on the feed ("MINE . ARMED"): small HUD glass plates at this px.
 @export var device_tag_px: int = 17
+## Pass 8 / A-219: our device plates and boxes ("MINE . ARMED") as neutral HUD chips, never the foe's HARM or the net's
+## cyan: the edge and the type in TEXT_HI on the dark glass.
+@export var device_tag_ink: Color = Palette.TEXT_HI
 @export var badge_px: int = 14
 
 @export_group("Holo city view")
@@ -537,13 +540,17 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var lane_width_px: float = 40.0
 @export var lane_badge_r_px: float = 19.0
 @export var lane_badge_px: int = 24
-@export var lane_badge_ink: Color = Palette.NOIR_NODE_CYAN
+@export var lane_badge_ink: Color = Palette.HARM
 ## Holo execution (T3): corp units warm-white diamonds with a dark rim, fanned out `fan_k` radii when they share a
 ## cell; crew tracers; device pulses as rings at `pulse_rings_m`.
 @export var exec_unit: Color = Palette.NOIR_EXEC_UNIT
 @export var exec_unit_px: float = 19.0
 @export var exec_tracer: Color = Palette.NOIR_EXEC_TRACER
 @export var exec_pulse: Color = Palette.NOIR_EXEC_PULSE
+## A-219: the feed's event pops by meaning: our device firing ("MINE . BURSTS") a neutral TEXT_HI chip, our barricade
+## broken ("BARRICADE . BROKEN") a loss in HARM (paired with the word).
+@export var event_pop_ink: Color = Palette.TEXT_HI
+@export var event_pop_loss_ink: Color = Palette.HARM
 @export var pulse_rings_m: Vector3 = Vector3(10.0, 15.0, 21.0)
 @export var fan_k: float = 1.25
 
