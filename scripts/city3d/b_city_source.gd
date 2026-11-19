@@ -21,8 +21,9 @@ static var _cache: Dictionary = {}
 ## CityModel and its world y0, BU; -1 / the cell's ground when the model has none, prism_bases)}.
 ## `tops` feeds the drawn-building predicate (BCityMap.drawn_building, RC1b / A-142).
 static func city(city_seed: int) -> Dictionary:
-	if _cache.has(city_seed):
-		return _cache[city_seed]
+	var ckey := "%d%s" % [city_seed, CityA2Builder.switches_key(CityPlan.plan_config())]
+	if _cache.has(ckey):
+		return _cache[ckey]
 	var plan := CityPlan.for_seed(city_seed)
 	var lots := CityA2Builder.lots_for(plan, CityPlan.plan_config(), NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0 / CityView3D.CONFIG.height_px_bu)
 	var kind: PackedByteArray = lots["kind"]
@@ -77,7 +78,7 @@ static func city(city_seed: int) -> Dictionary:
 	var out: Dictionary = {"frontage_alias": lots.get("frontage_alias", {}), "seed": city_seed, "rect": lots["rect"], "street": street, "cells": cells, "tops": tops, "hqs": hqs, "open": open,
 		"lot_bu": CityView3D.CONFIG.lot_bu, "open_kind": open_kind, "ground": ground, "cell_ground": cell_ground,
 		"prism_key": prism_key, "base_y": base_y, "cell_basements": cell_basements, "m_per_bu": CityView3D.CONFIG.fr_m_per_bu, "metro": ug["metro"], "tunnel": ug["tunnel"]}
-	_cache[city_seed] = out
+	_cache[ckey] = out
 	return out
 
 

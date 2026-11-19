@@ -54,6 +54,10 @@ var _zones: CityZoneMap = null
 var _density: CityDensityField = null
 var _graph: StreetGraph = null
 var _core: StringName = &""
+## Per use class: the storey height and the ground storey height (m), read once from the config.
+var _storey_u: Array[float] = []
+var _ground_u: Array[float] = []
+var _lit_head: int = 0  # the lit-seed key prefix of the block in hand
 
 
 ## The buildings of `p_parcels`. `core_territory` is the old core's territory id (its age band).
@@ -68,6 +72,9 @@ static func make(p_parcels: CityParcels, p_blocks: CityBlocks, p_graph: StreetGr
 	out._zones = p_zones
 	out._density = p_density
 	out._core = core_territory
+	for u in CityBuildingsConfigData.USES.size():
+		out._storey_u.append(float(p_cfg.storey_m[CityBuildingsConfigData.USES[u]]))
+		out._ground_u.append(float(p_cfg.ground_m[CityBuildingsConfigData.USES[u]]))
 	var n := p_parcels.count()
 	out.type.resize(n)
 	out.type.fill(NONE)
@@ -173,11 +180,11 @@ func _tower_h(i: int) -> float:
 
 
 func _storey_of(u: int) -> float:
-	return float(cfg.storey_m[CityBuildingsConfigData.USES[u]])
+	return _storey_u[u]
 
 
 func _ground_of(u: int) -> float:
-	return float(cfg.ground_m[CityBuildingsConfigData.USES[u]])
+	return _ground_u[u]
 
 
 ## Whole storeys of a height `h` (m) for use class `u`: at least one.
@@ -207,57 +214,79 @@ func _block(bi: int) -> void:
 	var sigma: float = cfg.height_sigma[land]
 	var target := float(fld["far"]) * _blocks.area_m2[bi]
 	target_m2[bi] = target
-	# Draw: storeys per parcel (log-normal around the block mean; towers from the top of the range).
-	var s: Dictionary = {}
-	var fixed: Dictionary = {}
-	var fp0: Dictionary = {}
-	var fpt: Dictionary = {}
-	var smax: Dictionary = {}
-	for i in ids:
-		var dr := CityDraw.make(city_seed, RngStreams.CITY_BUILDINGS_STREAM, ["parcel", bi, parcels.pid[i]])
+	var coverage: float = fld["coverage"]
+	var pre_parcel := ArtSeed.head_state(city_seed, String(RngStreams.CITY_BUILDINGS_STREAM), ["parcel", bi])
+	_lit_head = ArtSeed.head_state(city_seed, String(RngStreams.CITY_BUILDINGS_STREAM), ["lit", bi])
+	# Draw: storeys per parcel (log-normal around the block mean; towers from the top of the range). The per-parcel scratch is held in arrays
+	# parallel to `ids` (position j), not dictionaries.
+	var n := ids.size()
+	var s := PackedInt32Array()
+	s.resize(n)
+	var smax := PackedInt32Array()
+	smax.resize(n)
+	var fixed := PackedByteArray()
+	fixed.resize(n)
+	var fp0: Array[PackedVector2Array] = []
+	var fpt: Array[PackedVector2Array] = []
+	fp0.resize(n)
+	fpt.resize(n)
+	var area0 := PackedFloat64Array()
+	area0.resize(n)
+	var fpt_ok := PackedByteArray()  # the tower footprint is made when a parcel first needs it
+	fpt_ok.resize(n)
+	var areat := PackedFloat64Array()
+	areat.resize(n)
+	for j in n:
+		var i := ids[j]
+		var dr := CityDraw.from_state(ArtSeed.state_int(pre_parcel, parcels.pid[i]))
 		var u: int = parcels.use[i]
 		var h: float
 		if parcels.assembled[i] == 1 or parcels.campus[i] == 1:
 			h = max_h * lerpf(cfg.tower_lo, 1.0, dr.u())
-			fixed[i] = true
+			fixed[j] = 1
 		else:
 			h = mean_h * exp(sigma * dr.normal())
-		h = clampf(h, _ground_of(u) + cfg.crown_m, max_h)
-		s[i] = _storeys_for(h, u)
-		smax[i] = _storeys_for(max_h, u)
-		fp0[i] = _footprint(i, land, float(fld["coverage"]), false)
-		fpt[i] = _footprint(i, land, float(fld["coverage"]), true)
+		h = clampf(h, _ground_u[u] + cfg.crown_m, max_h)
+		s[j] = _storeys_for(h, u)
+		smax[j] = _storeys_for(max_h, u)
+		fp0[j] = _footprint(i, land, coverage, false)
+		area0[j] = absf(CityParcels._area(fp0[j])) if not fp0[j].is_empty() else 0.0
 	for _pass in cfg.budget_passes:
 		var sum := 0.0
 		var free := 0.0
-		for i in ids:
+		for j in n:
+			var i := ids[j]
 			# A tower takes the tower floorplate: the area that counts is the one its tentative height would build.
-			var tw := _height_of(int(s[i]), parcels.use[i]) >= _tower_h(i)
-			var fq: PackedVector2Array = fpt[i] if tw else fp0[i]
-			var fa := CityParcels._area(fq) if not fq.is_empty() else 0.0
-			var a := absf(fa) * float(s[i])
+			var tw := _height_of(s[j], parcels.use[i]) >= _tower_h(i)
+			if tw and fpt_ok[j] == 0:
+				fpt[j] = _footprint(i, land, coverage, true)
+				areat[j] = absf(CityParcels._area(fpt[j])) if not fpt[j].is_empty() else 0.0
+				fpt_ok[j] = 1
+			var a := (areat[j] if tw else area0[j]) * float(s[j])
 			sum += a
-			if not fixed.has(i):
+			if fixed[j] == 0:
 				free += a
 		if free <= 0.0:
 			break
 		var k := clampf((target - (sum - free)) / free, 0.25, 4.0)
-		for i in ids:
-			if fixed.has(i):
+		for j in n:
+			if fixed[j] == 1:
 				continue
-			s[i] = clampi(roundi(float(s[i]) * k), 1, int(smax[i]))
+			s[j] = clampi(roundi(float(s[j]) * k), 1, smax[j])
 	# Finish each parcel.
 	var floor_sum := 0.0
-	for i in ids:
-		var dr := CityDraw.make(city_seed, RngStreams.CITY_BUILDINGS_STREAM, ["parcel", bi, parcels.pid[i], "fin"])
-		_finish(i, bi, land, int(s[i]), int(smax[i]), fld, dr)
+	for j in n:
+		var i := ids[j]
+		var dr := CityDraw.from_state(ArtSeed.state_str(ArtSeed.state_int(pre_parcel, parcels.pid[i]), "fin"))
+		_finish(i, bi, land, s[j], smax[j], fld, dr, fp0[j], fpt[j] if fpt_ok[j] == 1 else null)
 		floor_sum += footprint_area(i) * float(storeys[i])
-		if int(s[i]) >= int(smax[i]) and not fixed.has(i):
+		if s[j] >= smax[j] and fixed[j] == 0:
 			capped[bi] = 1
 	floor_m2[bi] = floor_sum
 
 
-func _finish(i: int, bi: int, land: StringName, s: int, smax: int, fld: Dictionary, dr: CityDraw) -> void:
+func _finish(i: int, bi: int, land: StringName, s: int, smax: int, fld: Dictionary, dr: CityDraw, fp_plain: PackedVector2Array,
+		fp_tower_known: Variant) -> void:
 	var u: int = parcels.use[i]
 	var fr := parcels.frontage_m[i]
 	var h := _height_of(s, u)
@@ -265,7 +294,9 @@ func _finish(i: int, bi: int, land: StringName, s: int, smax: int, fld: Dictiona
 	var storey := _storey_of(u)
 	var ground := _ground_of(u)
 	var tower := t == T_CORP_TOWER or t == T_OFFICE_TOWER or t == T_RES_TOWER
-	var fp := _footprint(i, land, float(fld["coverage"]), tower)
+	var fp := fp_plain
+	if tower:
+		fp = fp_tower_known if fp_tower_known != null else _footprint(i, land, float(fld["coverage"]), true)
 	# Retail ground floor.
 	var rg := false
 	if t != T_CORP_TOWER and t != T_WAREHOUSE and t != T_FACTORY and t != T_SHED and parcels.campus[i] == 0:
@@ -306,7 +337,7 @@ func _finish(i: int, bi: int, land: StringName, s: int, smax: int, fld: Dictiona
 	elif _core != &"" and _territory(i) == _core:
 		band = cfg.core_age
 	age[i] = lerpf(band.x, band.y, dr.u())
-	lit_seed[i] = ArtSeed.derive(city_seed, String(RngStreams.CITY_BUILDINGS_STREAM), ["lit", bi, parcels.pid[i]]) & 0x7fffffff
+	lit_seed[i] = ArtSeed.state_close(ArtSeed.state_int(_lit_head, parcels.pid[i])) & 0x7fffffff
 	corp[i] = _territory(i)
 	parts[i] = _massing(i, t, h, s, storey, fp, dr)
 

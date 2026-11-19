@@ -38,6 +38,11 @@ var terrain: CityA2Terrain = null
 static var _shared: Dictionary = {}
 
 
+## The shared-model key: config, seed and the procgen switch state (a model built with the stack off is not the stack-on city).
+static func _key(cfg_path: String, p_seed: int) -> String:
+	return "%s|%d%s" % [cfg_path, p_seed, CityA2Builder.switches_key(CityPlan.plan_config())]
+
+
 ## The chunk keys covering `rect` (lots), row by row.
 static func chunk_keys(p_cfg: CityConfig, rect: Rect2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
@@ -83,7 +88,7 @@ static func build(p_cfg: CityConfig, p_seed: int, rect: Rect2i = Rect2i()) -> Ci
 
 ## The game's city for `p_seed`, built once and shared (every scene reads the same one).
 static func shared(p_cfg: CityConfig, p_seed: int) -> CityModel:
-	var k := "%s|%d" % [p_cfg.resource_path, p_seed]
+	var k := _key(p_cfg.resource_path, p_seed)
 	if not _shared.has(k):
 		_shared[k] = build(p_cfg, p_seed)
 	return _shared[k]
@@ -91,12 +96,12 @@ static func shared(p_cfg: CityConfig, p_seed: int) -> CityModel:
 
 ## The shared model when it is built already, else null.
 static func shared_if_built(p_cfg: CityConfig, p_seed: int) -> CityModel:
-	return _shared.get("%s|%d" % [p_cfg.resource_path, p_seed])
+	return _shared.get(_key(p_cfg.resource_path, p_seed))
 
 
 ## Keeps `m` as the shared model of its config and seed (an async build landing).
 static func keep_shared(m: CityModel) -> void:
-	_shared["%s|%d" % [m.cfg.resource_path, m.city_seed]] = m
+	_shared[_key(m.cfg.resource_path, m.city_seed)] = m
 
 
 ## Adds chunk `key` (lots `r`) from a finished recording. Call in chunk order.

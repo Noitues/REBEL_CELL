@@ -89,8 +89,61 @@ func height_at(x: float, y: float) -> float:
 	return lerpf(c, f, _smooth(e, 0.0, _blend))
 
 
+var _slope_rect: Rect2i = Rect2i()
+var _slope_memo: PackedFloat64Array = PackedFloat64Array()
+var _slope_mutex: Mutex = Mutex.new()
+
+
+## PG4p: `slope_at(i + 0.5, j + 0.5)` of every lot (i, j) of `r`, row by row (the value is the same call's result). The cell-centre
+## slope is the central difference of ground heights on the half-lattice, so each of those heights is evaluated once and shared by the
+## two cells it borders; the field is kept for the last rect asked (PG2's density field and PG3's streets read the same one).
+func lot_slopes(r: Rect2i) -> PackedFloat64Array:
+	_slope_mutex.lock()
+	if _slope_rect == r and not _slope_memo.is_empty():
+		var kept := _slope_memo
+		_slope_mutex.unlock()
+		return kept
+	var w := r.size.x
+	var h := r.size.y
+	var hx := PackedFloat64Array()  # height_at(r.x + i, r.y + j + 0.5), i in 0..w, j in 0..h-1
+	hx.resize((w + 1) * h)
+	for j in h:
+		var y := float(r.position.y + j) + 0.5
+		for i in w + 1:
+			hx[j * (w + 1) + i] = height_at(float(r.position.x + i), y)
+	var hy := PackedFloat64Array()  # height_at(r.x + i + 0.5, r.y + j), i in 0..w-1, j in 0..h
+	hy.resize(w * (h + 1))
+	for j in h + 1:
+		var yy := float(r.position.y + j)
+		for i in w:
+			hy[j * w + i] = height_at(float(r.position.x + i) + 0.5, yy)
+	var out := PackedFloat64Array()
+	out.resize(w * h)
+	for j in h:
+		for i in w:
+			var gx := hx[j * (w + 1) + i + 1] - hx[j * (w + 1) + i]
+			var gy := hy[(j + 1) * w + i] - hy[j * w + i]
+			out[j * w + i] = Vector2(gx, gy).length() / _lot_bu
+	_slope_rect = r
+	_slope_memo = out
+	_slope_mutex.unlock()
+	return out
+
+
 ## The ground's slope (BU per BU) at lot point (x, y): central differences half a lot apart.
 func slope_at(x: float, y: float) -> float:
+	# PG4p: a lot-centre query reads the field `lot_slopes` made (the same value) when there is one.
+	var fx := x - 0.5
+	var fy := y - 0.5
+	var li := floori(fx)
+	var lj := floori(fy)
+	if fx == float(li) and fy == float(lj):
+		_slope_mutex.lock()
+		if not _slope_memo.is_empty() and _slope_rect.has_point(Vector2i(li, lj)):
+			var sv := _slope_memo[(lj - _slope_rect.position.y) * _slope_rect.size.x + (li - _slope_rect.position.x)]
+			_slope_mutex.unlock()
+			return sv
+		_slope_mutex.unlock()
 	var gx := height_at(x + 0.5, y) - height_at(x - 0.5, y)
 	var gy := height_at(x, y + 0.5) - height_at(x, y - 0.5)
 	return Vector2(gx, gy).length() / _lot_bu

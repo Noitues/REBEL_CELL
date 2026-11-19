@@ -57,6 +57,7 @@ var _row_cell: PackedFloat32Array = PackedFloat32Array()
 var _warp_w: PackedFloat32Array = PackedFloat32Array()
 var _comp_of: PackedInt32Array = PackedInt32Array()
 var _comps: Array = []
+var _hc: PackedFloat64Array = PackedFloat64Array()
 
 
 ## The streets and blocks of `p_zones`' city. `p_terrain` may be null (flat); `sites`: Vector2i lot -> true (a street reaches each).
@@ -119,15 +120,21 @@ func _cells() -> void:
 	open.resize(n)
 	_key.resize(n)
 	_road.resize(n)
+	var slopes := _terrain.lot_slopes(rect) if _terrain != null else PackedFloat64Array()
+	var open_slope := cfg.open_slope
+	var x0 := rect.position.x
+	var y0 := rect.position.y
 	for k in n:
-		var c := zones.cell_at(k)
+		var cx := x0 + k % _w
+		var cy := y0 + k / _w
+		var ri := ras.index(cx, cy)
 		var lu := int(zones.land_use[k])
-		var rr := ras.road_rank(c.x, c.y)
+		var rr := int(ras.road[ri])
 		_road[k] = rr
-		slope[k] = _terrain.slope_at(c.x + 0.5, c.y + 0.5) if _terrain != null else 0.0
-		open[k] = 1 if (lu != CityZoneMap.WATER and lu != CityZoneMap.PARK and slope[k] <= cfg.open_slope and rr == 0) else 0
-		var core := 1 if (ras.territory(c.x, c.y) == _cell_id and lu == CityZoneMap.CBD) else 0
-		_key[k] = (lu << 16) | (int(ras.district[ras.index(c.x, c.y)]) << 1) | core
+		slope[k] = slopes[k] if _terrain != null else 0.0
+		open[k] = 1 if (lu != CityZoneMap.WATER and lu != CityZoneMap.PARK and slope[k] <= open_slope and rr == 0) else 0
+		var core := 1 if (lu == CityZoneMap.CBD and ras.terr_ids[ras.terr[ri]] == _cell_id) else 0
+		_key[k] = (lu << 16) | (int(ras.district[ri]) << 1) | core
 
 
 ## A draw in [0, 1) from the street stream: (sub-seed keys..., draw index).
@@ -398,7 +405,7 @@ func _add_street_edge(a: int, b: int, vertical: bool) -> int:
 	if _terrain != null:
 		var ca := zones.cell_at(a)
 		var cb := zones.cell_at(b)
-		grade = absf(_terrain.height_at(ca.x + 0.5, ca.y + 0.5) - _terrain.height_at(cb.x + 0.5, cb.y + 0.5)) / (mpc * bu_per_m)
+		grade = absf(_centre_height(a, ca) - _centre_height(b, cb)) / (mpc * bu_per_m)
 		if cl == LOCAL and grade > cfg.local_slope_max:
 			cl = STAIR
 			stairs += 1
@@ -407,7 +414,18 @@ func _add_street_edge(a: int, b: int, vertical: bool) -> int:
 	return graph.add_edge(_node_of[a], _node_of[b], cl, _row_of(cl, u), float(cfg.sidewalk_m[cname]), cfg.median_classes.has(String(cname)), elev, false, grade)
 
 
+## The ground height at the centre of cell `k` (`c` its lot), made once per cell (NaN = not made yet).
+func _centre_height(k: int, c: Vector2i) -> float:
+	var v := _hc[k]
+	if is_nan(v):
+		v = _terrain.height_at(c.x + 0.5, c.y + 0.5)
+		_hc[k] = v
+	return v
+
+
 func _graph() -> void:
+	_hc.resize(_w * _h)
+	_hc.fill(NAN)
 	var n := _w * _h
 	graph = StreetGraph.new()
 	_node_of.resize(n)
@@ -773,30 +791,33 @@ func _warp() -> void:
 	# components of region keys, and the distance of each cell to its component's edge (chamfer, cells)
 	var dist := PackedFloat32Array()
 	dist.resize(n)
+	var w := _w
+	var h := _h
 	for k in n:
-		var c := zones.cell_at(k)
-		var edge := false
-		for d in DIRS:
-			if not _in(c.x + d.x, c.y + d.y) or _key[_at(c.x + d.x, c.y + d.y)] != _key[k]:
-				edge = true
-				break
+		var x := k % w
+		var y := k / w
+		var key := _key[k]
+		var edge := x + 1 >= w or _key[k + 1] != key or x == 0 or _key[k - 1] != key or y + 1 >= h or _key[k + w] != key or y == 0 or _key[k - w] != key
 		dist[k] = 0.0 if edge else 1.0e6
 	for _pass in 2:
 		for k in n:
-			var c := zones.cell_at(k)
-			if c.x > rect.position.x:
+			var x := k % w
+			if x > 0:
 				dist[k] = minf(dist[k], dist[k - 1] + 1.0)
-			if c.y > rect.position.y:
-				dist[k] = minf(dist[k], dist[k - _w] + 1.0)
+			if k >= w:
+				dist[k] = minf(dist[k], dist[k - w] + 1.0)
 		for k in range(n - 1, -1, -1):
-			var c := zones.cell_at(k)
-			if c.x + 1 < rect.end.x:
+			var x := k % w
+			if x + 1 < w:
 				dist[k] = minf(dist[k], dist[k + 1] + 1.0)
-			if c.y + 1 < rect.end.y:
-				dist[k] = minf(dist[k], dist[k + _w] + 1.0)
+			if k + w < n:
+				dist[k] = minf(dist[k], dist[k + w] + 1.0)
+	var ramp_cells := cfg.warp_ramp_cells
 	for k in n:
-		_warp_w[k] = clampf(dist[k] / cfg.warp_ramp_cells, 0.0, 1.0)
+		_warp_w[k] = clampf(dist[k] / ramp_cells, 0.0, 1.0)
 	_comps = []
+	var x0 := rect.position.x
+	var y0 := rect.position.y
 	for k0 in n:
 		if _comp_of[k0] >= 0:
 			continue
@@ -805,21 +826,38 @@ func _warp() -> void:
 		_comp_of[k0] = ci
 		var qi := 0
 		var sum := Vector2.ZERO
+		var key0 := _key[k0]
 		while qi < cells.size():
 			var kk := cells[qi]
 			qi += 1
-			var c := zones.cell_at(kk)
-			sum += Vector2(c) + Vector2(0.5, 0.5)
-			for d in DIRS:
-				if _in(c.x + d.x, c.y + d.y):
-					var q := _at(c.x + d.x, c.y + d.y)
-					if _comp_of[q] < 0 and _key[q] == _key[k0]:
-						_comp_of[q] = ci
-						cells.append(q)
+			var x := kk % w
+			var y := kk / w
+			sum += Vector2(x0 + x, y0 + y) + Vector2(0.5, 0.5)
+			# neighbours in DIRS order: east, west, south, north
+			if x + 1 < w:
+				var q := kk + 1
+				if _comp_of[q] < 0 and _key[q] == key0:
+					_comp_of[q] = ci
+					cells.append(q)
+			if x > 0:
+				var q := kk - 1
+				if _comp_of[q] < 0 and _key[q] == key0:
+					_comp_of[q] = ci
+					cells.append(q)
+			if y + 1 < h:
+				var q := kk + w
+				if _comp_of[q] < 0 and _key[q] == key0:
+					_comp_of[q] = ci
+					cells.append(q)
+			if y > 0:
+				var q := kk - w
+				if _comp_of[q] < 0 and _key[q] == key0:
+					_comp_of[q] = ci
+					cells.append(q)
 		var centre := sum / float(cells.size())
 		var rmax := 1.0
 		for kk in cells:
-			rmax = maxf(rmax, (Vector2(zones.cell_at(kk)) + Vector2(0.5, 0.5)).distance_to(centre))
+			rmax = maxf(rmax, (Vector2(x0 + kk % w, y0 + kk / w) + Vector2(0.5, 0.5)).distance_to(centre))
 		var theta := deg_to_rad(float(_region(_key[k0])["theta"]))
 		var cap := cfg.warp_max_gradient * cfg.warp_ramp_cells / rmax
 		theta = clampf(theta, -cap, cap)

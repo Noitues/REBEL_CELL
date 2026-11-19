@@ -138,15 +138,22 @@ static func make_plan(p_seed: int, cfg: CampaignConfigData, city_rect: Rect2i, c
 	return p
 
 
+## The cache-key suffix of the PG switches (the procgen stack changes the city: a cache of lots, tops or prisms is per switch state).
+static func switches_key(cfg: CampaignConfigData) -> String:
+	var k := ""
+	if cfg.pg_heights_from_field:
+		k += "|pg_field"
+	if cfg.pg_streets_graph:
+		k += "|pg_streets"
+	if cfg.pg_parcels:
+		k += "|pg_parcels"
+	return k
+
+
 ## The lots of `plan`'s city (cached per seed and px_per_bu: the recorder's and the key placement's heights differ): `px_per_bu` turns BU heights into the recorder's height px.
 static func lots_for(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, cell_id: StringName, px_per_bu: float) -> Dictionary:
 	var key := "%d|%s|%s|%s" % [plan.city_seed, cfg.resource_path, plan.rect, px_per_bu]
-	if cfg.pg_heights_from_field:
-		key += "|pg_field"
-	if cfg.pg_streets_graph:
-		key += "|pg_streets"
-	if cfg.pg_parcels:
-		key += "|pg_parcels"
+	key += switches_key(cfg)
 	_mutex.lock()
 	var out: Dictionary = _lots.get(key, {})
 	if out.is_empty():
@@ -384,6 +391,8 @@ static func _sea_side(ras: CityA2Raster, r: Rect2i) -> int:
 static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, cell_id: StringName, px_per_bu: float) -> Dictionary:
 	var ras: CityA2Raster = plan.a2
 	var R := plan.rect
+	if plan.terrain != null:
+		plan.terrain.lot_slopes(R)  # PG4p: the lot-centre slopes, made once (slope_at reads them)
 	var w := R.size.x
 	var n := w * R.size.y
 	var kind := PackedByteArray()
@@ -416,8 +425,7 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 			kind[k] = K_WATER
 		elif ras.is_park(l.x, l.y):
 			kind[k] = K_PARK
-		elif plan.terrain != null and ras.territory(l.x, l.y) == &"" and _bare(plan.terrain, cfg, l, zone) and not _near_site(plan, l) \
-				and plan.terrain.outside_ring(l.x + 0.5, l.y + 0.5) > cfg.city_a2_sprawl_streets:
+		elif plan.terrain != null and ras.territory(l.x, l.y) == &"" and plan.terrain.outside_ring(l.x + 0.5, l.y + 0.5) > cfg.city_a2_sprawl_streets and _bare(plan.terrain, cfg, l, zone) and not _near_site(plan, l):
 			# CITY-A2 r2: open Sprawl land past the suburbs gets no local streets either (no street grid to the rect's edge;
 			# within `city_a2_sprawl_streets` lots of the ring the streets stay, the Sites' routes run on them).
 			kind[k] = K_BARE

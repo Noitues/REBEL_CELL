@@ -131,6 +131,7 @@ func _far_pass(terrain: CityA2Terrain) -> void:
 	var ras := zones.raster
 	var mpc := zones.raster.metres_per_lot * zones.cfg.plan_k()
 	# Distance (m) from each cell to each corp's HQ rect, for the per-corp pulls.
+	var slopes := terrain.lot_slopes(zones.rect) if terrain != null else PackedFloat64Array()
 	var hq_km := {}
 	for id: StringName in zones.precinct_ids:
 		var r: Rect2i = zones.precincts[id]["hq"]
@@ -171,7 +172,7 @@ func _far_pass(terrain: CityA2Terrain) -> void:
 		if rb > 0 and rb <= cfg.river_reach_blocks and sb == 0:
 			f *= cfg.river_far_k
 		if terrain != null:
-			var slope := terrain.slope_at(float(c.x) + 0.5, float(c.y) + 0.5)
+			var slope: float = slopes[k]
 			f *= 1.0 - smoothstep(cfg.slope_from, cfg.slope_to, slope)
 		if campus_id != &"":
 			cov = cfg.campus_coverage
