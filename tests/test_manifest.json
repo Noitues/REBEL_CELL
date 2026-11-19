@@ -745,6 +745,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_b_title1.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_b_campaign_rules.gd": {
 			"seconds": 60.0,
 			"tier": "fast"
