@@ -36,6 +36,9 @@ var _boxes: Array[Rect2] = []
 var _quiet: bool = false
 ## Pass 9: the lanes' mouths on screen ({at, dir, letter}), drawn as small chevrons on the city feed.
 var lane_marks: Array = []
+## A-204: the drone feed's HUD (REC line, brackets, track key) shows (off on the live color city unless
+## RaidNoirStageLook live_feed_grade).
+var hud_on: bool = true
 ## The zone's boundary (this layer's px) for the city feed.
 var zone_pts: PackedVector2Array = PackedVector2Array()
 
@@ -50,7 +53,7 @@ func _process(delta: float) -> void:
 		verdict_t += delta * Motion.speed
 	# the stop tags hide under the beat (no stale label ghosts through it)
 	if view != null and is_instance_valid(view) and view._noir_tags != null and is_instance_valid(view._noir_tags):
-		view._noir_tags.visible = not beat_on()
+		view._noir_tags.visible = not beat_on() and view.tags_wanted()
 	if is_visible_in_tree():
 		queue_redraw()
 
@@ -152,7 +155,7 @@ func _draw() -> void:
 	var disp: Font = Palette.display()
 	if mono == null:
 		mono = get_theme_default_font()
-	if feed_k > 0.0 and not fr.is_empty():
+	if feed_k > 0.0 and not fr.is_empty() and hud_on:
 		_hud(mono, s, fr)
 	_chips = []
 	var blocked: Array[Rect2] = []

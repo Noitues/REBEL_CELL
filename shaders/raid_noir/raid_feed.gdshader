@@ -7,6 +7,11 @@ shader_type canvas_item;
 uniform float holo_k = 0.0;
 uniform float feed_k = 0.0;
 uniform float dim = 0.0;
+// A-204: the picture's own opacity (the canvas modulate does not reach a COLOR this shader writes) and the luma key
+// that lets the ghost city show through the holoboard's dark glass (key_k 0 = opaque, 1 = keyed on the max channel)
+uniform float pic_a = 1.0;
+uniform float key_k = 0.0;
+uniform vec2 key_lum = vec2(0.05, 0.32);
 uniform vec2 px_size = vec2(1920.0, 1080.0);
 uniform float scale = 1.0;
 uniform float h_scan_period = 3.0;
@@ -63,5 +68,6 @@ void fragment() {
 		col = mix(col, col * s * fl * band, holo_k);
 	}
 	col *= 1.0 - dim;
-	COLOR = vec4(col, 1.0);
+	float mx = max(col.r, max(col.g, col.b));
+	COLOR = vec4(col, pic_a * mix(1.0, smoothstep(key_lum.x, key_lum.y, mx), key_k));
 }

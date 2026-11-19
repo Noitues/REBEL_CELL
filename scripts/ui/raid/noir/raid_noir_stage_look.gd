@@ -423,6 +423,26 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var reveal_bu_s: float = 140.0
 @export var reveal_head_bu: float = 6.0
 
+@export_group("A-204 live city")
+## A-204 (user: "ditch the noir city. Go from color city to planning table outline and back ... a ghost city. Just
+## fade to the ghost opacity instead of transparent"): with `holo_city_live` the city view (briefing, result, city
+## execution) is the live color raid city, and the transition pitches its camera into the holoboard pose (the
+## narrow lens `live_fov_min` standing in for the ortho pose), dims it to `holo_ghost_city_a` over `live_city_span`
+## of the move, and brings the holoboard up over it over `live_board_span`: the stage's picture held at full holo,
+## its dark glass luma-keyed (`holo_key_lum`, max channel) so the ghost city shows through. Off = the A-203 noir
+## city view (the stage at holo 0), kept behind this switch.
+@export var holo_city_live: bool = true
+@export var holo_ghost_city_a: float = 0.22
+@export var holo_key_lum: Vector2 = Vector2(0.05, 0.32)
+@export var live_fov_min: float = 8.0
+@export var live_city_span: Vector2 = Vector2(0.1, 0.5)
+@export var live_board_span: Vector2 = Vector2(0.45, 0.95)
+## The live city execution's framing: `exec_live_zoom` of the briefing's live framing on the zone (pulled back only
+## until the core and the lanes' mouths are in frame).
+@export var exec_live_zoom: float = 0.5
+## The drone feed's grade on the live color city (scanlines, vignette, REC HUD, roll): off, it does not read on color.
+@export var live_feed_grade: bool = false
+
 @export_group("Holo transition")
 ## The city view to the holoboard (and back), `holo_s` eased: the camera pitches to `holo_pitch_deg` over the stop
 ## (horizontal lens `holo_fov_deg`, the zone's diameter times `holo_fit_k` across, `holo_lift_k` of the frame
@@ -510,9 +530,10 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 
 @export_group("Drone feed (raid_drone feed_spec)")
 ## A-203 execution overlay (raid_drone feed_spec.json, px at 1080p). Hostile color: `hostile_corp_color` true =
-## the raiding corp's palette color (Palette.corp_color), false = `hostile_fixed`; an open question for the user.
-@export var hostile_corp_color: bool = true
-@export var hostile_fixed: Color = Palette.CORP_REBEL_CELL
+## the raiding corp's palette color (Palette.corp_color), false = `hostile_fixed`. A-204 (user: "do what fits the
+## palette"): false, the foes in Palette.HARM, the hue the damage chips already use (no new red).
+@export var hostile_corp_color: bool = false
+@export var hostile_fixed: Color = Palette.HARM
 ## Pass 9: the baked unit-icon set in `hostile_fixed`'s ink (assets/raid/icons/<set>_*), for the corp card's icons.
 @export var hostile_fixed_icons: StringName = &"rebel_cell"
 ## The capture's `--hostile=` override (-1 = the knob, 1 = the corp's color, 0 = the fixed one).

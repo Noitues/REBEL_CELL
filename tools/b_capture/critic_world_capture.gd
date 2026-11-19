@@ -837,11 +837,15 @@ func _story() -> void:
 	_press("Primary")
 	hv = _raid_view()
 	if hv != null and hv.holo_on() and hv.holo_moving():
-		var words: Array = ["start: the camera pitches toward top-down over the stop", "middle: the city dissolves block by block, the fog lifts to black glass",
-			"end: the holoboard comes up, its tactical layer last"]
-		var at: Array = [4, 18, 18]
-		for i in 3:
-			await _story_shot("to_holo_%d" % (i + 1), "Transition to the holoboard, %s" % words[i], int(at[i]))
+		# A-204: the color city pitches and fades to its ghost, the holoboard comes up over it
+		var names: Array = ["to_holo_1", "to_holo_2", "to_holo_ghost", "to_holo_3"]
+		var words: Array = ["start: the color city's camera pitches toward the holoboard pose over the stop",
+			"middle: the city dims toward its ghost opacity as the camera comes down",
+			"the ghost city: the city held at its ghost opacity, the holoboard's outline starting over it",
+			"end: the holoboard up over the ghost city, its tactical layer last"]
+		var at: Array = [4, 10, 7, 25]
+		for i in 4:
+			await _story_shot(String(names[i]), "Transition to the holoboard, %s" % words[i], int(at[i]))
 	await _rs1b_show()
 	await _story_shot("plan_rest", "Planning, stop 1 (%s): the plan at rest, street cells lit cyan, FIELD SUPPLY tray below" % _story_stop_id())
 	var hvp: BRaidView = _raid_view()
