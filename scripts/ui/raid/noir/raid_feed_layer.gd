@@ -345,7 +345,7 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 		var sw: float = (hb.size.x - gap * (hs.size() - 1)) / maxf(1.0, float(hs.size()))
 		for i in hs.size():
 			var f: float = float(hs[i][0])
-			draw_rect(Rect2(hb.position + Vector2(i * (sw + gap), 0), Vector2(sw * maxf(f, 0.0), hb.size.y)), Palette.hp_color(f))
+			draw_rect(Rect2(hb.position + Vector2(i * (sw + gap), 0), Vector2(sw * maxf(f, 0.0), hb.size.y)), Palette.HARM)  # CO2-b5: the foe's bars are HARM, never the GAIN green
 
 
 static func _root(g: Dictionary, i: int) -> int:

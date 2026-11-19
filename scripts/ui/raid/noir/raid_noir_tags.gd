@@ -39,11 +39,37 @@ var rv5_pins: Array = []
 var rv5_pin_px: float = 30.0
 var rv5_lift_px: float = 20.0
 var rv5_leg_px: float = 3.0
+## CO2-b5 (the execution): a stop's words show only on the stop being fought (its tag's `active`) and on the stop the
+## pointer is over (within `hover_px` of its marker); the markers stay for every stop.
+var focus_only: bool = false
+var hover_px: float = 34.0
+var _hover_id: String = ""
 
 
 func _init() -> void:
 	name = "RaidNoirTags"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _input(event: InputEvent) -> void:
+	if focus_only and event is InputEventMouseMotion and is_visible_in_tree():
+		var h: String = _hovered_id()
+		if h != _hover_id:
+			_hover_id = h
+			queue_redraw()
+
+
+## The id of the stop whose marker the pointer is within `hover_px` of ("" = none).
+func _hovered_id() -> String:
+	var m: Vector2 = get_local_mouse_position()
+	var best: String = ""
+	var bd: float = hover_px
+	for t: Dictionary in tags:
+		var a: Vector2 = t["at"]
+		if a != Vector2.INF and a.distance_to(m) < bd:
+			bd = a.distance_to(m)
+			best = String(t.get("id", ""))
+	return best
 
 
 ## The corp's route to our HQ: dashes over a dark edge, an arrowhead every so often pointing the way.
@@ -132,6 +158,8 @@ func _draw() -> void:
 	for t: Dictionary in order:
 		var at: Vector2 = t["at"]
 		if at == Vector2.INF:
+			continue
+		if focus_only and not bool(t.get("active", false)) and String(t.get("id", "")) != _hover_id:
 			continue
 		var ink: Color = t["ink"]
 		var text: String = String(t["text"])

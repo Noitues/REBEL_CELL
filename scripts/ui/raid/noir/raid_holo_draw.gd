@@ -268,8 +268,8 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 		if b.rv5:
 			continue  # RV5 round 2: the chip is a vinyl sticker in both styles (RaidHoloPencil)
 		b.draw_rect(r2.grow(3.0), _k(Color(nl.tac_plate, 0.92), k))
-		b.draw_rect(r2, _k(nl.lane_badge_ink, k), false, 2.5)
-		b.draw_string(bf, Vector2(r2.position.x + 11.0, r2.end.y - fs * 0.32), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _k(nl.lane_badge_ink.lightened(0.3), k))
+		b.draw_rect(r2, _k(Palette.HARM, k), false, 2.5)  # CO2-b5: a foe lane's mouth is HARM
+		b.draw_string(bf, Vector2(r2.position.x + 11.0, r2.end.y - fs * 0.32), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _k(Palette.HARM.lightened(0.3), k))
 	# the crew posts: a shield marker (a diamond inside, A-213), the label on the first side clear of the pieces, the core and badges
 	var post_at: Dictionary = {}
 	# pass 7: a post label ranks below the core pips and the lit cells: it keeps clear of the cells too, and with no
