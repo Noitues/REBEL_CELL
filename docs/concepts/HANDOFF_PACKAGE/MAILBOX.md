@@ -2301,3 +2301,12 @@ This supersedes the plan_only blend into the legacy execution view (A-196 note).
    use, so a foe and the hurt it does share one hue. It adds no new red and stays behind `hostile_corp_color`.
 3. **Ghost city:** the transition fades the city to a ghost opacity under the holoboard, not to fully transparent.
 4. **Netrun kit:** half-resolution room glows (glow_scale 2) are approved by the designer. The kit stays at 23.5 MB.
+
+### A-205 · 2026-11-18 · User: raid scope reset; the planning board is our overhead view · RULE
+The user's words: "Ghosting of the city only comes on the transition to the planning board. And planning board can just be our overhead view."
+The final raid flow:
+1. **Brief:** the color live city (as built in A-204).
+2. **Into planning:** the camera moves from the city pose to the existing overhead raid view. The city ghosts out during that move only.
+3. **Plan, place and execute** all happen on the existing overhead raid view (the pre-noir board), with the overlay pieces that judged well: group tags, tracers, event pops, a HELD/LOST plate, lanes with counts, FREE CELLS, and foes in HARM.
+4. **No holoboard and no noir stage.** Both stay in code behind knobs, off.
+Scope is frozen: one implementation pass, one capture, one judge, then the test gate and READY. Everything else goes to a backlog.
