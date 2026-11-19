@@ -79,6 +79,9 @@ var _reduce: bool = false
 var _typing: bool = true
 
 
+## A-219.2 (no UI focus): the focus-only motion entries, no longer played by any piece.
+const DROPPED_FOCUS_DEMOS: Array[StringName] = [&"focus_scale"]
+
 func before_each() -> void:
 	RaidModelFixture.use_resolver()  # Phase 2b: Solace is the resolver's carrier here (raid views of the tide are Phase 3)
 
@@ -164,6 +167,8 @@ func test_every_lab_demo_exercises_its_own_entry() -> void:
 	for id in cfg.ids():
 		if DroppedWheelDemos.IDS.has(id):
 			continue  # S10: its demo drove the wheel fight
+		if DROPPED_FOCUS_DEMOS.has(id):
+			continue  # A-219.2: no UI focus, so nothing scales on focus (the entry stays until the table drops it)
 		var demo: Array = demos.get(id, ["pop", "sticker"])
 		var kind := String(demo[0])
 		var stand_in := STAND_IN_HELPERS.has(kind)

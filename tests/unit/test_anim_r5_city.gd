@@ -725,11 +725,9 @@ func test_the_playout_follows_the_one_press_rule_and_speed_presses_skip_nothing(
 	get_viewport().push_input(_key(KEY_RIGHT))
 	assert_eq(panel._clock, 0.0, "a focus move skips no step")
 	assert_eq(counter.got, got + 1, "and passes on")
-	# A press on 2x: speeds up, skips nothing.
-	two.grab_focus()
-	await _frames(1)
+	# A press on 2x: speeds up, skips nothing (A-219.2: no UI focus, so the press is a click on it).
 	panel._clock = 0.0
-	assert_true(panel.drives_playout(_action(&"ui_accept")), "accept on 2x drives the playout")
+	assert_true(panel.drives_playout(_click(two.get_global_rect().get_center())), "a click on 2x drives the playout")
 	# A click on a button of the screen: the step ends and the click goes through (PASS).
 	var next := panel._next_at
 	panel._clock = 0.0

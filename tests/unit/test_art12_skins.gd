@@ -141,9 +141,9 @@ func test_every_skin_theme_text_reads_on_its_own_boxes() -> void:
 		var tb := UiTheme.terminal_box()
 		assert_eq(Color(tb.border_color, 1.0), Color(PaletteSkins.resolve(skin, &"TERMINAL_EDGE"), 1.0), "%s terminal edge" % skin)
 		assert_eq(UiTheme.terminal_box(Palette.CORP_MERIDIAN).border_color, Palette.CORP_MERIDIAN, "%s keeps a corp edge" % skin)
-		# Focus, the stickers and disabled vinyl keep their v2 look.
+		# The stickers and disabled vinyl keep their v2 look; focus looks like rest (A-219.2).
 		assert_eq((t.get_stylebox(&"normal", &"HotButton") as StyleBoxFlat).bg_color, Palette.STICKER_COMMIT, "%s pink verb" % skin)
-		assert_eq(t.get_color(&"font_focus_color", &"Button"), Palette.FOCUS, "%s lime focus" % skin)
+		assert_eq(t.get_color(&"font_focus_color", &"Button"), t.get_color(&"font_color", &"Button"), "%s: focus looks like rest (A-219.2)" % skin)
 
 
 func test_heat_harm_gain_and_corps_stay_apart_from_every_skin() -> void:

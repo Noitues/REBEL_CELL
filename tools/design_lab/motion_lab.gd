@@ -120,7 +120,7 @@ const DEMOS := {
 	&"holo_bands": ["kit", "holo_bands"], &"light_spill_breathe": ["kit", "light_spill_breathe"], &"bits_flight": ["kit", "bits_flight"],
 	# ART-0 F (ported from art-pass W2 / W8a): kit behaviour on the real pieces (a native
 	# button's pad focus, a refused sticker, a confirm opened and closed as a modal).
-	&"focus_scale": ["screen", "kit_focus"], &"button_refused": ["screen", "kit_refused"],
+	&"button_refused": ["screen", "kit_refused"],
 	&"modal_in": ["screen", "modal_open"], &"modal_out": ["screen", "modal_close"],
 	# ART-10 4C (round 33 ui_chrome): the title's SIMULATE
 	# glitch and REBEL_CELL neon sign loops, the ON AIR ticker.
@@ -710,7 +710,7 @@ func _play_screen(what: String) -> void:
 				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				win.body.add_child(b)
 			MenuMotion.attach(win.body)
-			(win.body.get_child(0) as Button).grab_focus()
+			(win.body.get_child(0) as Button).mouse_entered.emit()  # A-219.2: the menu follows the mouse
 			# ANIM-R5: the window held weakly (the next demo may free it before a step).
 			var win_ref: WeakRef = weakref(win)
 			for k in 3:
@@ -718,7 +718,8 @@ func _play_screen(what: String) -> void:
 				get_tree().create_timer(at).timeout.connect(func() -> void:
 					var w := win_ref.get_ref() as TerminalWindow
 					if w != null:
-						(w.body.get_child(k + 1) as Button).grab_focus())
+						(w.body.get_child(k) as Button).mouse_exited.emit()
+						(w.body.get_child(k + 1) as Button).mouse_entered.emit())
 			length = MENU_STEP * 4.0
 		"rows":
 			# Plan 1 M10: a menu's plain lines dip when pressed and come in one after another.
@@ -953,21 +954,6 @@ func _play_screen(what: String) -> void:
 		"drop_land", "drop_buy", "drop_shred", "drop_refuse", "drop_carry", "market":
 			await _play_drop(what)
 			length = 1.5
-		"kit_focus":
-			# ART-0 F: a pad player's focus on a native button grows it about its centre
-			# (UiFocus, `focus_scale`); the pad is in use for this focus move only.
-			var b := Button.new()
-			b.text = "JACK IN"
-			b.position = Vector2(260, 300)
-			_screen_host.add_child(b)
-			UiFocus.install_on(b)
-			await get_tree().process_frame
-			if not is_instance_valid(b):
-				return
-			var pad_was := Settings.pad_active
-			Settings.pad_active = true
-			b.grab_focus()
-			Settings.pad_active = pad_was
 		"kit_refused":
 			# ART-0 F: a refused sticker (KitState: HARM outline flash, no-entry mark).
 			var s := StickerButton.new("RESPIN")
