@@ -56,7 +56,7 @@ func test_title_without_a_save() -> void:
 	var t: Control = game.view
 	assert_eq(t.get_script().resource_path, "res://scripts/ui/b/b_title_view.gd")
 	assert_true((t.get("verbs")[&"breach"] as Button).disabled, "BREACH needs a save")
-	assert_true((t.get("verbs")[&"simulate"] as Button).disabled, "SIMULATE: no tutorial in the slice")
+	assert_eq((t.get("verbs") as Dictionary).keys(), [&"breach", &"overthrow"], "two verbs: the tutorial is dropped")
 	assert_false((t.get("verbs")[&"overthrow"] as Button).disabled)
 	assert_eq(t.call("live_more_rows"), PackedStringArray(["options", "quit"]), "only the rows with a screen are live")
 	for id in ["slots", "codex", "stats"]:
@@ -64,6 +64,8 @@ func test_title_without_a_save() -> void:
 		assert_true(row.disabled, "%s has no screen in Campaign B" % id)
 		assert_null(row.get_node_or_null("KeyHint"), "%s shows no hint" % id)
 	assert_null(t.find_child("ProfileTags", true, false), "no save, no profile")
+	assert_null(t.find_child("SaveLine", true, false), "no save, no line under BREACH")
+	assert_null(t.find_child("NewCampaign", true, false), "stickers alone: no CRT chip beside OVERTHROW")
 	assert_false(t.call("press_continue"), "no save to continue")
 
 
@@ -75,6 +77,13 @@ func test_title_with_a_save_continues_it() -> void:
 	var t: Control = game.view
 	assert_false((t.get("verbs")[&"breach"] as Button).disabled)
 	assert_not_null(t.find_child("ProfileTags", true, false), "the profile of the save")
+	assert_not_null(t.find_child("SaveLine", true, false), "the save's one small line under BREACH")
+	assert_null(t.find_child("Continue", true, false), "stickers alone: no CRT chip beside BREACH")
+	t.call("confirm_quit")
+	var q := t.get("_confirm") as ConfirmDialog
+	assert_true(q.yes_button is SendItSticker and q.no_button is SendItSticker, "the quit dialog is two stickers")
+	q.queue_free()
+	t.set("_confirm", null)
 	assert_true(t.call("press_continue"))
 	assert_eq(game.gs.c.seed, SEED)
 
