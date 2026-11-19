@@ -351,8 +351,9 @@ static func draw(card: ZineCard) -> void:
 		card.draw_rect(kr, HighContrast.plate(Color(Palette.INK, KEY_CHIP_ALPHA)))
 		HighContrast.draw_text(card, Palette.marker(), Vector2(kr.position.x + KEY_PAD * s, kr.position.y + (kr.size.y + Palette.marker().get_ascent(kfs) - Palette.marker().get_descent(kfs)) * 0.5),
 			key_text(card), HORIZONTAL_ALIGNMENT_LEFT, -1, kfs, Palette.TEXT_HI)
-	# B2 (art director, bible 2.10): focus is the kit's lime corner brackets round the die-cut and
-	# the hover lift (`card_hover`, 18 px at 1080p), never a lime fill behind the card.
+	# B2 (bible 2.10): a hovered or focused card (`_lifted`) lifts (`card_hover`) and wears the kit's focus
+	# brackets (StyleBoxBrackets, Palette.FOCUS) on its die-cut; never a fill or a halo behind it. A-217's peel
+	# curl is the sticker family's focus; a card is not a sticker and keeps its brackets.
 	if card._lifted:
 		# B2 b: drawn under the face's own draw transform, so they move with the lift (and the hover
 		# growth) and sit on the die-cut's edge (the brackets' own OFFSET taken back): the card as drawn.

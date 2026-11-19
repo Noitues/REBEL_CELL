@@ -506,3 +506,60 @@ func test_dialog_key_hints_stay_off_the_stickers() -> void:
 			assert_true(st.key_hint in [ConfirmDialog.YES_HINT, ConfirmDialog.NO_HINT], "%s: its key on its own line" % st.name)
 			assert_ne(KeyBind.hint_of(st), "", "%s: still bound to its key" % st.name)
 	assert_eq(quit.yes_button.text.right(7), ConfirmDialog.YES_HINT, "the terminal answer keeps [ENTER] in its text")
+
+
+## CO2 batch 4 (white stickers read dark on the glass tabs and rows): a lettered kit sticker's ink keyline and extrude
+## scale with its white die-cut edge (the round 44 ratio, the full KEYLINE_PX / EXTRUDE_PX at the full edge), so the
+## white edge is never buried under a fixed 5 px keyline and 8 px extrude; the edge has a floor (EDGE_MIN_PX).
+func test_small_stickers_keep_their_white_edge_over_the_ink() -> void:
+	var was := Settings.text_scale
+	for scale: float in [1.0, 2.0]:
+		Settings.set_text_scale(scale)
+		for px: float in [9.0, 13.0, 20.0, 28.0, 36.0, 57.0, 80.0]:
+			var e := VinylSticker.edge_for(px)
+			assert_gte(e, VinylSticker.EDGE_MIN_PX, "%.0f px at %.1f: the white edge has its floor" % [px, scale])
+			assert_lte(VinylSticker.keyline_for(e), e, "%.0f px at %.1f: the keyline is no wider than the white edge" % [px, scale])
+			assert_lte(VinylSticker.extrude_for(e), e, "%.0f px at %.1f: the extrude is no deeper than the white edge" % [px, scale])
+	Settings.set_text_scale(was)
+	# at the full edge the look is round 44's, unchanged
+	assert_eq(VinylSticker.keyline_for(VinylSticker.EDGE_MAX_PX), VinylSticker.KEYLINE_PX, "full edge: the 5 px keyline")
+	assert_eq(VinylSticker.extrude_for(VinylSticker.EDGE_MAX_PX), VinylSticker.EXTRUDE_PX, "full edge: the 8 px extrude")
+
+
+## The same on a real glass row: a small BVerb sticker (the shop's ISSUE, the HQ rows) and the menu's RESUME seated on a
+## GlassPanel draw their ink no wider than their white edge.
+func test_kit_stickers_on_glass_read_white() -> void:
+	var glass := PanelContainer.new()
+	glass.add_theme_stylebox_override(&"panel", GlassPanel.make(GlassPanel.info()))
+	glass.size = Vector2(400, 200)
+	add_child_autofree(glass)
+	var small := BVerb.sticker("ISSUE", VerbSticker.Fill.YELLOW)
+	var big := BVerb.sticker("RESUME", VerbSticker.Fill.PINK, 36.0)
+	glass.add_child(small)
+	glass.add_child(big)
+	await wait_physics_frames(2)
+	for v: VerbSticker in [small, big]:
+		assert_not_null(v.vinyl, "%s: a kit vinyl sticker" % v.text)
+		var vin: VinylSticker = v.vinyl
+		assert_lte(vin.keyline(), vin.edge(), "%s: keyline under the white edge" % v.text)
+		assert_lte(vin.extrude(), vin.edge(), "%s: extrude under the white edge" % v.text)
+
+
+## A-217 on the HQ-run gate: BREACH's pad / keyboard focus is the kit's peel curl on its vinyl's corner, never the
+## lime frame round it; the fold stays in the corner past the lettering.
+func test_gate_breach_focus_is_the_curl_not_a_frame() -> void:
+	var src := FileAccess.get_file_as_string("res://scripts/ui/hq_run/central_server_gate.gd")
+	var body_at := src.find("func _draw_breach_focus")
+	var fn := src.substr(body_at, src.find("\nfunc ", body_at + 1) - body_at)
+	assert_false(fn.contains("draw_rect"), "no frame drawn round BREACH")
+	assert_false(fn.contains("CELL_ACID") or fn.contains("Palette.FOCUS"), "no lime on BREACH's focus")
+	assert_true(fn.contains("VerbSticker.draw_corner_curl"), "the kit's peel curl")
+	var g := CentralServerGate.new()
+	var all: Array[int] = [RC.ExploitType.INTEL, RC.ExploitType.BREACH, RC.ExploitType.VIRUS]
+	g.setup(&"meridian", "Meridian Freight Systems", "THE MASTER MANIFEST", 1, all, all.size())
+	add_child_autofree(g)
+	await wait_physics_frames(2)
+	var body := g.breach_body()
+	assert_true(Rect2(Vector2.ZERO, g.breach_button.size).encloses(body.grow(-0.5)), "the vinyl as drawn sits in its button")
+	assert_lte(body.size.y * CentralServerGate.FOCUS_CURL_MAX_SHARE, body.size.y * CentralServerGate.FOCUS_CORNER_SHARE,
+		"the fold's leg stays inside the die-cut's corner")
