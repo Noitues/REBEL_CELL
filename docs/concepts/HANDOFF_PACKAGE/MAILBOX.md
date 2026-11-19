@@ -2366,3 +2366,16 @@ This drives the city view (A-207 item 1), the raid frames built on it, and the p
   - modules built by a Godot NetrunModuleKit, with A-208 city materials.
 - The spike is one street slice: a facade with the YOU room, the street, strata, room "1", a sewer and a shaft. Brief: D:/rc_tmp/port_b/briefs/N3D_netrun_3d_spike.md. The user judges it before any scale-up.
 - The 2D art polish is on hold. The R2c layout rules landed: routes cross grade only in shafts, plates only on YOU / next / vault, plates read the node's name, and the close view frames above GO / CITY.
+
+### A-213 · 2026-11-18 · User: no people anywhere; operative portraits under reconsideration · RULE
+- The user: "No people in the netrun or city views. Not in windows, rooms, on the street, nothing. I don't think I want people anywhere, and reconsidering operative portraits too."
+- **RULE for all art:** no human figures or silhouettes, and no pedestrian or crowd light specks standing in for people. This covers:
+  - netrun rooms;
+  - the street;
+  - metro cars and platforms;
+  - city windows (curtains are fine, silhouettes are not);
+  - city streets;
+  - raid views.
+- **Still allowed:** vehicles, drones, traffic light streaks, and signs of life without bodies (lit windows, laundry, clutter, steam, open shops).
+- **Operative portraits:** OPEN. The user is reconsidering them. No change yet; this needs a ruling (build owns the portraits).
+- **Critic:** the WORLD lens's "lived-in" now means signs of life without people, and the panel penalizes any human figure.
