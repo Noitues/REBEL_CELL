@@ -105,11 +105,19 @@ func export_view(v: BRaidView) -> Dictionary:
 		sl.append({"lot": [lot.x, lot.y], "centre_m": [snappedf(c.x * m, 0.001), snappedf(c.z * m, 0.001)], "along_i": _plain(st.get("along_i", 0)),
 			"along_j": _plain(st.get("along_j", 0)), "traffic": _plain(st.get("traffic", 0.0))})
 	var graph: Dictionary = {"nodes_m": [], "edges": [], "junctions_m": []}
-	var sg: StreetGraph = null
-	for cs: Variant in CityA2Builder._pg_streets.values():
-		if cs != null and (cs as CityStreets).graph != null:
-			sg = (cs as CityStreets).graph
-	var plan_m: float = (load(CityScaleConfigData.CONFIG_PATH) as CityScaleConfigData).plan_m_per_lot
+	# the PG3 street graph when the city stack is in this build (read by name: a build without the stack has no
+	# StreetGraph / CityStreets / CityScaleConfigData; then the graph is empty and the notes say so)
+	var sg: Variant = null
+	var pg: Variant = (load("res://scripts/city3d/city_a2_builder.gd") as GDScript).get("_pg_streets")
+	if pg is Dictionary:
+		for cs: Variant in (pg as Dictionary).values():
+			if cs != null and cs.get("graph") != null:
+				sg = cs.get("graph")
+	var plan_m: float = 1.0
+	if ResourceLoader.exists("res://scripts/data/city_scale_config_data.gd"):
+		var scale_cfg: Resource = load(String((load("res://scripts/data/city_scale_config_data.gd") as GDScript).get("CONFIG_PATH")))
+		if scale_cfg != null:
+			plan_m = float(scale_cfg.get("plan_m_per_lot"))
 	if sg != null:
 		var deg: PackedInt32Array = PackedInt32Array()
 		deg.resize(sg.nodes.size())
