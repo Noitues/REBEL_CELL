@@ -38,7 +38,13 @@ func test_stamp_inks() -> void:
 	var L: NotebookLook = NotebookLook.shared()
 	for w: String in ["ELITE DOWN", "ROUTER CLEARED", "RACK TAKEN", "NO FIGHT"]:
 		assert_eq(L.stamp_ink(w), L.pen, w)
-	assert_eq(L.stamp_ink("SITE CLAIMED"), Palette.CELL_TURF)
+	var turf: Color = L.stamp_ink("SITE CLAIMED")
+	assert_eq(turf, L.turf_paper_ink)
+	assert_almost_eq(turf.h, Palette.CELL_TURF.h, 0.01, "the claim keeps cell_turf's hue (a darker value, not a new colour)")
+	# CO2: readable on the page after the stamp's mute (WCAG contrast 4.5:1 on the notebook paper)
+	var muted: Color = turf
+	muted.s *= 1.0 - L.stamp_mute
+	assert_gte(_contrast(muted, L.paper), 4.5, "SITE CLAIMED reads on cream")
 	assert_eq(L.stamp_ink("BANKED"), L.green_pen)
 	assert_eq(L.stamp_ink("AN UNNAMED WORD"), L.pen, "an unnamed stamp is the pen, never red")
 	for w: String in L.stamp_inks.keys():
@@ -220,3 +226,15 @@ func test_selection_is_a_pencil_loop() -> void:
 	halo.frame_on(null)
 	assert_null(SelectionLoop.of(st), "hiding the halo removes the loop")
 	assert_eq(SelectionLoop.strokes(Rect2(0, 0, 100, 50), 7), SelectionLoop.strokes(Rect2(0, 0, 100, 50), 7), "seeded: the same pick draws the same loop")
+
+
+## WCAG contrast ratio of `a` on `b` (sRGB relative luminance).
+static func _contrast(a: Color, b: Color) -> float:
+	var la: float = _lum(a)
+	var lb: float = _lum(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+static func _lum(c: Color) -> float:
+	var ch := func(v: float) -> float: return v / 12.92 if v <= 0.03928 else pow((v + 0.055) / 1.055, 2.4)
+	return 0.2126 * float(ch.call(c.r)) + 0.7152 * float(ch.call(c.g)) + 0.0722 * float(ch.call(c.b))

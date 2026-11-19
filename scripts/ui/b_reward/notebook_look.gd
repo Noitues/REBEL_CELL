@@ -92,6 +92,9 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var grey_pen: Color = Palette.NO_TINT
 @export var highlight: Color = Palette.NO_TINT
 @export var acid: Color = Palette.NO_TINT
+## CO2 (red is reserved; the claim is cell_turf): the paper ink of the Cell's turf, Palette.CELL_TURF at a lower value
+## (same hue) so a stamp on cream paper reads (cell_turf itself is ~1:1 on the paper).
+@export var turf_paper_ink: Color = Palette.NO_TINT
 @export var cyan: Color = Palette.NO_TINT
 @export var rarity_inks: Dictionary = {}
 
@@ -120,7 +123,7 @@ const PATH := "res://content/config/notebook_look.tres"
 
 @export_group("Stamps")
 ## Hand-lettered stamps: px, tilt (degrees), the box stroke, the ink breakup (grunge texture, px, strength, pooling),
-## and each stamp word's ink ("ink" = the pen, "green", "turf" = Palette.CELL_TURF, the Cell's claimed mark; "red" only
+## and each stamp word's ink ("ink" = the pen, "green", "turf" = turf_paper_ink, the Cell's claimed mark in cell_turf's hue; "red" only
 ## for HARM. CO2 batch 1: red is reserved, so no stamp word is red).
 @export var stamp_px: int = 20
 @export var stamp_tilt: float = -6.0
@@ -301,7 +304,7 @@ func stamp_ink(word: String) -> Color:
 		"green":
 			return green_pen
 		"turf":
-			return Palette.CELL_TURF
+			return turf_paper_ink
 		"red":
 			return red_pen
 	return pen
