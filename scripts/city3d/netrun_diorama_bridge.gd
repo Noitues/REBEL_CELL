@@ -178,9 +178,11 @@ static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3
 			out["sewers"].append({"x": vr.get_center().x, "y": vr.get_center().y, "hw": hw, "r": hw * 0.72, "len": 14.0})
 		else:
 			out["galleries"].append({"x0": vr.position.x, "x1": vr.end.x, "y0": vr.position.y, "y1": vr.end.y,
-				"depth": float(bd.get("gallery_depth_m", 4.5))})
+				"depth": float(bd.get("gallery_depth_m", 4.5)), "kind": kind2, "form": form,
+				"id": String(v.get("id", "g%d" % (out["galleries"] as Array).size()))})
 	# ---- the street's dressing (seeded on the kit stream)
 	_dress_street(out, bd, def3d, seed, street, room_m, ups)
+	_dress_wear(out, bd, def3d, seed, street, room_m, ups)
 	_dress_under(out, bd, seed, street, room_m, ups)
 	return out
 
@@ -217,13 +219,46 @@ static func _room_looks(out: Dictionary, inp: Dictionary, res: Dictionary, bd: D
 			if not clash:
 				break
 			v = (v + 1) % nv
-		cells[Vector2i(col, row)] = {"kind": String(r["kind"]), "variant": v}
+		# spike 5 (rooms at overview: silhouette and value): the back wall's structure, the hard key's side and how dark the
+		# room is, so no two adjacent rooms (any kind) share a value pattern: differ from every placed neighbour in two of
+		# the three
+		var nb_: int = int(bd.get("backs", 4))
+		var nf: int = nb_ * 9
+		var f: int = int(u(seed, street, ["room", id, "frame"]) * float(nf))
+		for i2 in nf:
+			var bad: bool = false
+			for nb2: Vector2i in [Vector2i(col - 1, row), Vector2i(col + 1, row), Vector2i(col, row + 1), Vector2i(col, row - 1)]:
+				var c2: Dictionary = cells.get(nb2, {})
+				if not c2.is_empty() and same_value_pattern(int(c2["frame"]), f):
+					bad = true
+			if not bad:
+				break
+			f = (f + int(bd.get("frame_step", 7))) % nf
+		cells[Vector2i(col, row)] = {"kind": String(r["kind"]), "variant": v, "frame": f}
+		r["back"] = f / 9
+		r["key_side"] = (f / 3) % 3
+		r["dim"] = f % 3
+		r["soffit"] = int(u(seed, street, ["room", id, "soffit"]) * 3.0)
+		r["ladder"] = u(seed, street, ["room", id, "ladder"]) < float(bd.get("ladder_share", 0.3))
 		var tu: float = u(seed, street, ["room", id, "temp"])
 		r["host"] = host
 		r["variant"] = v
 		r["mirror"] = v % 2 == 1
 		r["wear"] = (v / 2) % 4
 		r["temp"] = (-0.45 - 0.4 * tu) if host == "corp" else (0.1 + 0.55 * tu)
+
+
+## Spike 5: two room frames (back * 9 + key_side * 3 + dim) read as the same value pattern at overview when they
+## differ in fewer than two of back wall, key side and darkness. Pure.
+static func same_value_pattern(fa: int, fb: int) -> bool:
+	var n: int = 0
+	if fa / 9 != fb / 9:
+		n += 1
+	if (fa / 3) % 3 != (fb / 3) % 3:
+		n += 1
+	if fa % 3 != fb % 3:
+		n += 1
+	return n < 2
 
 
 ## Spike 4 (spatial truth): the route's segments that cross solid ground or a solid facade: every sample along a leg must
@@ -247,7 +282,8 @@ static func leg_violations(s: Dictionary, step_m: float = 0.25) -> Array[Diction
 			var n: int = maxi(1, int(ceil(Vector2(b.x - a.x, b.y - a.y).length() / step_m)))
 			for k in n + 1:
 				var q: Vector3 = a.lerp(b, float(k) / float(n))
-				var ok: bool = absf(q.y) <= 0.35  # the street's band at grade
+				# the street's band at grade, walked along only (spike 5: a climb across it must be in a shaft / stairwell)
+				var ok: bool = absf(q.y) <= 0.35 and absf(b.y - a.y) < 0.05
 				for o: Rect2 in open:
 					if o.has_point(Vector2(q.x, q.y)):
 						ok = true
@@ -431,8 +467,14 @@ static func _dress_street(out: Dictionary, bd: Dictionary, def3d: NetrunKit3dDef
 			best = sp3
 	out["lamp_x"] = lerpf(best.x + 0.5, best.y - 0.5, u(seed, street, ["lamp"])) if best.y - best.x > 1.0 else best.x
 	var nv: int = maxi(1, int(x1 / float(bd.get("car_every_m", 16.0))))
+	var car_half: float = float(bd.get("car_half_m", 2.6))
 	for k in nv:
-		out["vehicles"].append({"id": "c%d" % k, "x": (float(k) + 0.2 + 0.6 * u(seed, street, ["car", k])) * x1 / float(nv),
+		var vx: float = (float(k) + 0.2 + 0.6 * u(seed, street, ["car", k])) * x1 / float(nv)
+		# spike 5: never parked over a shaft's stair cut (it runs across the street to the kerb)
+		for sh4: Dictionary in out["shafts"]:
+			if vx + car_half > float(sh4["x0"]) and vx - car_half < float(sh4["x1"]):
+				vx = float(sh4["x1"]) + car_half + 0.3
+		out["vehicles"].append({"id": "c%d" % k, "x": vx,
 			"z": lerpf(5.6, 7.4, u(seed, street, ["car", k, "z"])), "right": u(seed, street, ["car", k, "r"]) < 0.5})
 	out["drones"].append({"id": "d1", "at": Vector3(lerpf(x1 * 0.3, x1 * 0.7, u(seed, street, ["drone"])), gf + 3.0, 6.0),
 		"col": cols[1 % cols.size()]})
@@ -443,6 +485,94 @@ static func _dress_street(out: Dictionary, bd: Dictionary, def3d: NetrunKit3dDef
 
 
 ## Rubble (few, big), cable runs with a live line and old foundations, all on the cut face clear of the voids.
+## Spike 5 (turmoil and exploitation, `bridge.wear_street`): on the working buildings only (the corp tower stays clean,
+## the contrast), boarded facade panels clear of the rooms and stairwells, at least one shutter with its scrawl, puddles
+## on the street holding a sign's colour, and a cable mess at every seam between a corp and a working building.
+static func _dress_wear(out: Dictionary, bd: Dictionary, def3d: NetrunKit3dDef, seed: int, street: String, room_m: Dictionary,
+		ups: Dictionary) -> void:
+	var ws: Dictionary = bd.get("wear_street", {})
+	if ws.is_empty():
+		return
+	var tm: Dictionary = out["turmoil"]
+	for key: String in ["boards", "puddles", "cable_mess"]:
+		if not tm.has(key):
+			tm[key] = []
+	var corp_types: Array = bd.get("corp_types", [])
+	var gf: float = float(def3d.dims.get("ground_floor_m", 3.8))
+	var storey: float = float(def3d.dims.get("storey_m", 3.25))
+	var solid: Array = []
+	for id: Variant in room_m.keys():
+		if bool(ups[id]):
+			solid.append((room_m[id] as Rect2).grow(0.4))
+	for us: Dictionary in out.get("up_shafts", []):
+		solid.append(Rect2(float(us["x0"]), float(us["y0"]), float(us["x1"]) - float(us["x0"]), float(us["y1"]) - float(us["y0"])).grow(0.4))
+	var bl: Array = out["buildings"]
+	var work_bs: Array = []
+	for bi in bl.size():
+		var b: Dictionary = bl[bi]
+		var corp: bool = corp_types.has(String(b["type"]))
+		if not corp:
+			work_bs.append(b)
+			var top: float = gf + float(int(b["storeys"]) - 1) * storey
+			for k in int(ws.get("boards_per", 2)):
+				var w: float = lerpf(1.1, 2.0, u(seed, street, ["board", String(b["id"]), k, "w"]))
+				var h: float = lerpf(0.9, 1.6, u(seed, street, ["board", String(b["id"]), k, "h"]))
+				var x: float = lerpf(float(b["x0"]) + w, float(b["x1"]) - w, u(seed, street, ["board", String(b["id"]), k, "x"]))
+				var y: float = lerpf(gf + h, maxf(top - h * 0.5, gf + h), u(seed, street, ["board", String(b["id"]), k, "y"]))
+				if not _meets(Rect2(x - w * 0.5, y - h * 0.5, w, h), solid):
+					tm["boards"].append({"id": "bd_%s_%d" % [String(b["id"]), k], "x": x, "y": y, "w": w, "h": h})
+		if bi > 0 and corp != corp_types.has(String((bl[bi - 1] as Dictionary)["type"])):
+			# the seam's first clear storey, from the ground floor up
+			var sx: float = float(b["x0"])
+			var lo_n: int = mini(int(b["storeys"]), int((bl[bi - 1] as Dictionary)["storeys"]))
+			for st in range(-1, lo_n):
+				var my: float = gf + float(ws.get("mess_y_m", 1.4)) + float(st) * storey
+				if not _meets(Rect2(sx - 1.0, my - 1.4, 2.0, 1.8), solid):
+					tm["cable_mess"].append({"id": "cm%d" % bi, "x": sx, "y": my, "span": float(ws.get("mess_span_m", 2.6))})
+					break
+	# at least one shutter, on a working building: its last shop pulls the shutter down
+	if (tm["shutters"] as Array).is_empty():
+		for si in range((out["shops"] as Array).size() - 1, -1, -1):
+			var sh: Dictionary = out["shops"][si]
+			var on_work: bool = false
+			for wb: Dictionary in work_bs:
+				if float(sh["x0"]) >= float(wb["x0"]) and float(sh["x1"]) <= float(wb["x1"]):
+					on_work = true
+			if on_work:
+				(out["shops"] as Array).remove_at(si)
+				tm["shutters"].append({"id": String(sh["id"]), "x0": float(sh["x0"]), "x1": float(sh["x1"])})
+				break
+	if (tm["shutters"] as Array).is_empty():
+		# no shop to pull down: a shuttered bay in the first clear ground-floor span of a working building
+		var ground: Array = []
+		for id2: Variant in room_m.keys():
+			if bool(ups[id2]):
+				ground.append(room_m[id2])
+		for sh3: Dictionary in out["shafts"]:
+			ground.append(Rect2(float(sh3["x0"]), -1.0, float(sh3["x1"]) - float(sh3["x0"]), 2.0))
+		for wb2: Dictionary in work_bs:
+			var done: bool = false
+			for sp: Vector2 in free_spans(float(wb2["x0"]) + 0.4, float(wb2["x1"]) - 0.4, 0.0, gf, ground, 0.35):
+				var w2: float = minf(sp.y - sp.x, float(ws.get("shutter_max_m", 3.2)))
+				if w2 >= float(ws.get("shutter_min_m", 1.6)):
+					tm["shutters"].append({"id": "sw0", "x0": sp.x, "x1": sp.x + w2})
+					done = true
+					break
+			if done:
+				break
+	var walk: float = float(def3d.dims.get("walk_m", 4.0))
+	var zc: float = float(def3d.dims.get("cut_z", 10.0))
+	var cols: PackedColorArray = def3d.sign_cols
+	for k2 in int(ws.get("puddles", 3)):
+		var px: float = lerpf(1.5, float(out["x1"]) - 1.5, u(seed, street, ["puddle", k2, "x"]))
+		var c: Color = cols[int(u(seed, street, ["puddle", k2, "c"]) * 97.0) % cols.size()]
+		for sh2: Dictionary in out["shops"]:
+			if absf((float(sh2["x0"]) + float(sh2["x1"])) * 0.5 - px) < 4.0:
+				c = sh2["col"]
+		tm["puddles"].append({"id": "pd%d" % k2, "x": px, "z": lerpf(walk + 0.6, zc - 1.2, u(seed, street, ["puddle", k2, "z"])),
+			"w": lerpf(1.2, 2.4, u(seed, street, ["puddle", k2, "w"])), "col": c})
+
+
 static func _dress_under(out: Dictionary, bd: Dictionary, seed: int, street: String, room_m: Dictionary, ups: Dictionary) -> void:
 	var x1: float = float(out["x1"])
 	var voids: Array = []

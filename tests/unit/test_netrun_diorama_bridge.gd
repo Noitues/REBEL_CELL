@@ -167,3 +167,99 @@ func test_rooms_vary() -> void:
 		by[int(r2["id"])] = int(r2["variant"])
 	for i in 7:
 		assert_ne(int(by[100 + i]), int(by[101 + i]), "neighbours %d and %d differ" % [100 + i, 101 + i])
+
+
+## Spike 5 (rooms at overview, the 25 % thumbnail rule): two rows of eight rooms of one kind under grade: no two adjacent
+## rooms (left / right / above / below) share a value pattern (back wall, key side, darkness: they differ in two of three).
+func test_adjacent_rooms_differ_in_value() -> void:
+	var st: Array = _street()
+	var res: Dictionary = st[0]
+	var inp: Dictionary = st[1]
+	var rooms: Dictionary = {}
+	var rin: Array = []
+	for row in 2:
+		for i in 8:
+			var id: int = 100 + row * 10 + i
+			rooms[id] = Rect2(150 + 480 * i, 100 + 300 * row, 360, 240)
+			rin.append({"id": id, "up": false, "state": "ahead", "name": "Router", "col": i, "row": row})
+	res["rooms"] = rooms
+	res["picks"] = {}
+	inp["rooms"] = rin
+	inp["links"] = []
+	var s: Dictionary = NetrunDioramaBridge.slice_from(res, inp, kit, def, {}, -1, 6)
+	var fr: Dictionary = {}
+	for r: Dictionary in s["rooms"]:
+		assert_true(r.has("back") and r.has("key_side") and r.has("dim"), "room %d has a frame" % int(r["id"]))
+		fr[int(r["id"])] = int(r["back"]) * 9 + int(r["key_side"]) * 3 + int(r["dim"])
+	for row in 2:
+		for i in 8:
+			var id: int = 100 + row * 10 + i
+			if i < 7:
+				assert_false(NetrunDioramaBridge.same_value_pattern(fr[id], fr[id + 1]), "rooms %d and %d differ in value" % [id, id + 1])
+			if row == 0:
+				assert_false(NetrunDioramaBridge.same_value_pattern(fr[id], fr[id + 10]), "rooms %d and %d differ in value" % [id, id + 10])
+
+
+## Spike 5 (seed 7 clarity): the street band is walked along only; a climb across grade outside a shaft or stairwell is
+## a violation.
+func test_climb_across_street_needs_a_stairwell() -> void:
+	var s: Dictionary = {"rooms": [], "shafts": [], "up_shafts": [],
+		"route": [{"pts": [Vector3(5.0, 0.0, 0.0), Vector3(9.0, 0.0, 0.0)]}]}
+	assert_eq(NetrunDioramaBridge.leg_violations(s).size(), 0, "walking along the street is fine")
+	s["route"] = [{"pts": [Vector3(5.0, -0.3, 0.0), Vector3(5.0, 0.3, 0.0)]}]
+	assert_gt(NetrunDioramaBridge.leg_violations(s).size(), 0, "a climb across the street band outside a shaft is caught")
+	s["shafts"] = [{"x0": 4.5, "x1": 5.5, "y_bot": -2.0}]
+	assert_eq(NetrunDioramaBridge.leg_violations(s).size(), 0, "the same climb inside a shaft is fine")
+
+
+## Spike 5 (bottom third): the metro volume becomes a modeled rail tunnel (ribs, rails, lamps) with no train and no figure
+## (A-213); galleries get spaced lamps, not one long strip.
+func test_rail_tunnel_is_modeled_and_empty() -> void:
+	var d2: NetrunKit3dDef = def.duplicate(true) as NetrunKit3dDef
+	d2.dims = def.dims.duplicate(true)
+	var st: Array = _street()
+	st[1]["under"] = [{"id": "v_metro", "form": "box", "kind": "metro", "x0": 100.0, "x1": 2000.0, "y0": 600.0, "y1": 820.0}]
+	d2.slice = NetrunDioramaBridge.slice_from(st[0], st[1], kit, def, {3: 1}, 4, 6)
+	var dio := NetrunDiorama.new()
+	add_child_autofree(dio)
+	dio.build(d2, "under")
+	var tunnels: Array[Node] = []
+	var todo: Array[Node] = [dio]
+	while not todo.is_empty():
+		var n: Node = todo.pop_back()
+		todo.append_array(n.get_children())
+		if String(n.name).begins_with("RailTunnel"):
+			tunnels.append(n)
+		var low: String = String(n.name).to_lower()
+		assert_false(low.contains("train") or low.contains("person") or low.contains("figure") or low.contains("crew"), "no train or figure: %s" % n.name)
+	assert_eq(tunnels.size(), 1, "the metro is a rail tunnel")
+	if tunnels.is_empty():
+		return
+	var ribs: int = 0
+	var lights: int = 0
+	for c: Node in tunnels[0].get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh is TorusMesh:
+			ribs += 1
+		elif c is OmniLight3D:
+			lights += 1
+	assert_gt(ribs, 4, "the tunnel has ribs")
+	assert_gt(lights, 2, "lamps along it")
+	assert_not_null(tunnels[0].get_node_or_null("Rail"), "a track")
+
+
+## Spike 5 (turmoil): wear accents land on the working buildings only (the corp tower stays clean), a cable mess sits
+## at the corp / working seam, at least one shutter, puddles on the street; the same input gives the same wear.
+func test_street_wear_on_working_buildings_only() -> void:
+	var st: Array = _street()
+	st[1]["buildings"] = [{"bid": "a", "x0": 0.0, "x1": 1050.0, "storeys": 3.0, "type": "walkup", "age": 0.3},
+		{"bid": "b", "x0": 1050.0, "x1": 1500.0, "storeys": 5.0, "type": "corp_tower", "age": 0.8},
+		{"bid": "c", "x0": 1500.0, "x1": 2100.0, "storeys": 3.0, "type": "walkup", "age": 0.6}]
+	var s: Dictionary = NetrunDioramaBridge.slice_from(st[0], st[1], kit, def, {3: 1}, 4, 6)
+	var tm: Dictionary = s["turmoil"]
+	for b: Dictionary in tm.get("boards", []):
+		var x: float = float(b["x"]) * kit.px_per_m
+		assert_true(x < 1050.0 or x > 1500.0, "boards only on the walk-ups, never the corp tower")
+	assert_gt((tm.get("cable_mess", []) as Array).size(), 0, "a cable mess at the corp / working seam")
+	assert_gt((tm.get("shutters", []) as Array).size(), 0, "at least one shutter")
+	assert_gt((tm.get("puddles", []) as Array).size(), 0, "puddles on the street")
+	assert_eq(str(NetrunDioramaBridge.slice_from(st[0], st[1], kit, def, {3: 1}, 4, 6)["turmoil"]), str(tm), "same input, same wear")

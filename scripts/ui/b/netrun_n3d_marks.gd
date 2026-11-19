@@ -49,6 +49,7 @@ func lay(routes: Array, outlines: Array, tags: Array, screen: Rect2, _rooms: Arr
 	var safe: Rect2 = Fx.sticker_safe_rect(screen)
 	for t: Dictionary in tags:
 		var c: Control = _sticker(t)
+		c.set_meta(&"min_k", float(t.get("min_k", 0.6)))
 		add_child(c)
 		stickers.append(c)
 		_place.call_deferred(c, t["at"] as Vector2, String(t.get("side", "above")), safe, float(t.get("pad", 8.0)),
@@ -116,6 +117,13 @@ func _place(c: Control, at: Vector2, side: String, safe: Rect2, pad: float = 8.0
 		bo = (c as VinylSticker).body_rect.position
 		sz = (c as VinylSticker).body_rect.size
 	var p: Vector2 = at - Vector2(sz.x * 0.5, sz.y)
+	# spike 5 (seed 7 clarity): an inside tag stays inside its own room's rect; wider than the room, it shrinks to fit
+	# (never below `min_k`), never moving onto the room above
+	var k: float = 1.0
+	if side == "inside" and room.has_area():
+		var fit: float = minf((room.size.x - pad * 2.0) / maxf(sz.x, 1.0), (room.size.y - pad * 2.0) / maxf(sz.y, 1.0))
+		k = clampf(fit, float(c.get_meta(&"min_k", 0.6)), 1.0)
+		sz *= k
 	match side:
 		"left":
 			p = at - Vector2(sz.x, sz.y * 0.5)
@@ -123,14 +131,16 @@ func _place(c: Control, at: Vector2, side: String, safe: Rect2, pad: float = 8.0
 			p = at - Vector2(0.0, sz.y * 0.5)
 		"inside":
 			p = at + Vector2(pad, pad)  # spike 3: on its room (the anchor is the room's top-left), not floating by it
-			if room.has_area() and sz.x > room.size.x - pad * 2.0:
-				# wider than its room (the overview): just above it, clear of the hovered room's pencil box
-				p = Vector2(room.get_center().x - sz.x * 0.5, room.position.y - sz.y - pad)
+			if room.has_area():
+				p.x = clampf(p.x, room.position.x + pad, maxf(room.end.x - pad - sz.x, room.position.x + pad))
+				p.y = clampf(p.y, room.position.y + pad, maxf(room.end.y - pad - sz.y, room.position.y + pad))
 		"edge":
 			p = at + Vector2(pad, -sz.y * 0.5)  # spike 3: stuck across its room's top edge
 	p.x = clampf(p.x, safe.position.x, safe.end.x - sz.x)
 	p.y = clampf(p.y, safe.position.y, safe.end.y - sz.y)
-	c.position = p - bo
+	# the control scales about its pivot: offset so the scaled body's top-left lands on p
+	c.scale = Vector2(k, k)
+	c.position = p - bo * k - c.pivot_offset * (1.0 - k)
 
 
 ## Sizes a pick sticker's holder round its button with the cut edge, the tilt pivot at its centre.

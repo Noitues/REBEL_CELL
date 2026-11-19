@@ -103,7 +103,33 @@ func _shot(state: String, settle: int = SETTLE) -> void:
 	img.save_png(_out.path_join(file))
 	_shots.append({"file": file, "state": state})
 	print("B4CAP shot %s" % file)
+	_dump_room_px(state, img.get_size(), get_viewport().get_texture().get_size())
 	await _time_n3d(state)
+
+
+## Spike 5 (the 25 % thumbnail check): with --dump, each slice room's rect in the shot's px (<out>/rooms_<tag>_<state>.json:
+## [{id, up, x, y, w, h}]), for tools/netrun3d/n3d5_thumb.py.
+func _dump_room_px(state: String, img_px: Vector2i, tex_px: Vector2i) -> void:
+	if not _dump or game == null or game.view == null or not (game.view.get("stage") is NetrunN3dStage):
+		return
+	var n3: NetrunN3dStage = game.view.get("stage") as NetrunN3dStage
+	# the stage is a SubViewport shown by the view's _stage_tex: stage px -> that rect (visible coords) -> the shot's px
+	var stx: Variant = game.view.get("_stage_tex")
+	if not (stx is Control):
+		return
+	var gr: Rect2 = (stx as Control).get_global_rect()
+	var sk: Vector2 = gr.size / Vector2(maxi(n3.size.x, 1), maxi(n3.size.y, 1))
+	var k := Vector2(img_px) / get_viewport().get_visible_rect().size
+	var _tex: Vector2i = tex_px
+	var out: Array = []
+	for r: Dictionary in (n3.last_run().get("slice", {}) as Dictionary).get("rooms", []):
+		var a: Vector2 = (gr.position + n3.project(Vector3(float(r["x0"]), float(r["y1"]), 0.0)) * sk) * k
+		var b: Vector2 = (gr.position + n3.project(Vector3(float(r["x1"]), float(r["y0"]), 0.0)) * sk) * k
+		var rr := Rect2(a, Vector2.ZERO).expand(b)
+		out.append({"id": int(r["id"]), "up": bool(r.get("up", false)), "x": rr.position.x, "y": rr.position.y, "w": rr.size.x, "h": rr.size.y})
+	var f := FileAccess.open(_out.path_join("rooms_%s_%s.json" % [_tag, state]), FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(out, "  "))
 
 
 ## N3D spike 3: the 3D stage's render time (each layer's SubViewport and the stage's own, CPU and GPU summed) over
@@ -135,8 +161,9 @@ func _time_n3d(state: String) -> void:
 	for layer: String in n3.stack.vps:
 		sizes[layer] = [(n3.stack.vps[layer] as SubViewport).size.x, (n3.stack.vps[layer] as SubViewport).size.y]
 	_times[state] = {"cpu_ms": cpu / float(_timing), "gpu_ms": gpu / float(_timing), "layer_px": sizes,
-		"stage_px": [n3.size.x, n3.size.y]}
-	print("B4CAP n3d timing %s cpu %.2f gpu %.2f" % [state, cpu / float(_timing), gpu / float(_timing)])
+		"stage_px": [n3.size.x, n3.size.y], "view_m": n3.stack.view_m}
+	print("B4CAP n3d timing %s cpu %.2f gpu %.2f view_m %.1f rooms_px %s" % [state, cpu / float(_timing), gpu / float(_timing),
+		n3.stack.view_m, str(sizes.get("rooms", []))])
 
 
 func _run() -> void:

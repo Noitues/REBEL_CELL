@@ -23,6 +23,11 @@ uniform float wet = 0.0;
 uniform float ramp_y0 = 0.0;
 uniform float ramp_y1 = -16.0;
 uniform float ramp_k = 0.0;
+// spike 5 (the bottom third as material): the pattern's value contrast round the swatch, and seep stains (dark mineral
+// drips down the face, tinted toward `stain_col`)
+uniform float contrast = 1.0;
+uniform float stain = 0.0;
+uniform vec3 stain_col : source_color = vec3(0.12, 0.14, 0.3);
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -111,6 +116,11 @@ void fragment() {
 		// clay: horizontal bedding, soft
 		float bed = sin(uv.y * 9.0 + n1 * 5.0) * 0.5 + 0.5;
 		col *= mix(0.82, 1.08, bed) * mix(0.9, 1.1, n2);
+		// spike 5: darker lenses of wet clay and pale silt partings, long and flat
+		float lens = smoothstep(0.55, 0.68, fbm(uv * vec2(0.35, 1.6) + 7.0));
+		col = mix(col, col * 0.62, lens);
+		float part = smoothstep(0.035, 0.0, abs(fract(uv.y * 0.9 + n1 * 0.4) - 0.5));
+		col = mix(col, col * 1.3 + vec3(0.03), part * 0.6);
 	} else if (pattern == 6) {
 		// water-bearing gravel / water table: dark, wet, glints
 		// soft wet bands and seep streaks (no per-cell hash: that was the noise patch at the right edge)
@@ -149,6 +159,17 @@ void fragment() {
 		float seam = step(f.x, 0.06) + step(f.y, 0.06);
 		col *= mix(0.92, 1.06, h21(floor(p)));
 		col *= 1.0 - clamp(seam, 0.0, 1.0) * 0.35;
+	}
+	// spike 5: the pattern's contrast round the swatch (strata read as beds, not a flat slab at overview)
+	col = albedo * pow(max(col / max(albedo, vec3(0.001)), vec3(0.0)), vec3(contrast));
+	if (stain > 0.0) {
+		float sx2 = face_uv().x * 0.8;
+		float sid2 = h21(vec2(floor(sx2), 21.0));
+		float dw = smoothstep(0.45, 0.05, abs(fract(sx2) - 0.5));
+		float dl = smoothstep(0.35, 0.75, vnoise(vec2(sx2 * 2.0, wpos.y * 0.35 + sid2 * 9.0)));
+		float s = stain * step(0.55, sid2) * dw * dl;
+		col = mix(col, col * 0.55 + stain_col * 0.2, s);
+		r = mix(r, 0.25, s);
 	}
 	// broad tone variation
 	col *= mix(1.0 - var_k, 1.0 + var_k, n1);

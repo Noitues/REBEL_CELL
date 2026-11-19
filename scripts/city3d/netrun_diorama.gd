@@ -305,6 +305,9 @@ func _build_street() -> void:
 	for sf: Dictionary in shafts(s):
 		holes.append(Rect2(float(sf["x0"]), float(sf["z0"]), float(sf["x1"]) - float(sf["x0"]), float(sf["open_z1"]) - float(sf["z0"])))
 	_content.add_child(kit.street(x0, x1, zc, holes))
+	# spike 5: each shaft's cut runs on across the street to the kerb (the leg crosses grade inside it)
+	for sf2: Dictionary in shafts(s):
+		_content.add_child(kit.stair_cut(float(sf2["x0"]), float(sf2["x1"]), float(sf2["open_z1"]), zc))
 	if s.has("lamp_x"):
 		_content.add_child(kit.lamp(float(s["lamp_x"]), walk - 0.4))
 	for v: Dictionary in s.get("vehicles", []):
@@ -324,6 +327,13 @@ func _build_street() -> void:
 		kit.shutter_front(_content, float(sz["x0"]), float(sz["x1"]), gf, String(sz["id"]))
 	for pt: Dictionary in tm.get("patches", []):
 		kit.patch(_content, float(pt["x"]), float(pt["y"]), float(pt["w"]), float(pt["h"]), 0.0, String(pt["id"]))
+	# spike 5 (turmoil): boarded panels, street puddles with the neon in them, the cable mess at a corp / working seam
+	for bd2: Dictionary in tm.get("boards", []):
+		kit.boards(_content, float(bd2["x"]), float(bd2["y"]), float(bd2["w"]), float(bd2["h"]), String(bd2["id"]))
+	for pd: Dictionary in tm.get("puddles", []):
+		kit.street_puddle(_content, Vector3(float(pd["x"]), 0.0, float(pd["z"])), float(pd["w"]), pd.get("col", Color(1, 0.3, 0.65)), String(pd["id"]))
+	for cm: Dictionary in tm.get("cable_mess", []):
+		kit.cable_mess(_content, float(cm["x"]), float(cm["y"]), float(cm.get("span", 3.0)), String(cm["id"]))
 	for ns: Dictionary in s.get("neon_spill", []):
 		kit.neon_spill(_content, ns["at"], ns["col"], float(ns.get("e", 2.0)), float(ns.get("r", 6.0)))
 	if def.rain_n > 0:
@@ -363,7 +373,12 @@ func _build_under() -> void:
 		var v3 := Rect2(float(ga["x0"]) - 0.25, float(ga["y0"]) - 0.25, float(ga["x1"]) - float(ga["x0"]) + 0.5, float(ga["y1"]) - float(ga["y0"]) + 0.5)
 		voids.append(v3)
 		kit.cut_rim(_content, v3, zc, rim_c, rim_k * 0.6)
-		_content.add_child(kit.gallery(float(ga["x0"]), float(ga["x1"]), float(ga["y0"]), float(ga["y1"]), zc, float(ga.get("depth", 4.0))))
+		# spike 5: the metro / tunnel volume is a modeled rail tunnel (ribs, track, lamps; never a train); the rest galleries
+		if (def.dims.get("rail", {}).get("kinds", ["metro", "tunnel"]) as Array).has(String(ga.get("kind", ""))):
+			_content.add_child(kit.rail_tunnel(float(ga["x0"]), float(ga["x1"]), float(ga["y0"]), float(ga["y1"]), zc,
+				float(ga.get("depth", 4.0)), String(ga.get("id", "rail"))))
+		else:
+			_content.add_child(kit.gallery(float(ga["x0"]), float(ga["x1"]), float(ga["y0"]), float(ga["y1"]), zc, float(ga.get("depth", 4.0))))
 	_content.add_child(kit.strata(s.get("strata", []), x0, x1, zc, float(def.dims.get("strata_back_m", 24.0)), voids))
 	var ug: Dictionary = s.get("under_dress", {})
 	for rb: Dictionary in ug.get("rubble", []):
@@ -377,6 +392,20 @@ func _build_under() -> void:
 	# L2's own cheat light: a cool front fill so the cut faces read
 	NetrunModuleKit.omni(_content, "CutFill", Vector3((x0 + x1) * 0.5, -3.0, zc + 6.0), lv("fill_col", Color(0.55, 0.6, 0.9)),
 		float(lv("fill_e", 0.0)), 40.0)
+	# spike 5 (E7 inner light): each opening spills its own light onto the cut face round it (the strata get pools and
+	# falloff instead of one flat fill); along a long opening, one pool every `spill_every_m`
+	var se: float = float(lv("spill_e", 0.0))
+	if se > 0.0:
+		var sr: float = float(lv("spill_r", 4.0))
+		var every: float = float(lv("spill_every_m", 8.0))
+		var pal: Array = lv("spill_cols", [Color(1.0, 0.75, 0.45)])
+		var k: int = 0
+		for v: Rect2 in voids:
+			var n: int = maxi(1, int(v.size.x / every))
+			for i in n:
+				var at := Vector3(lerpf(v.position.x, v.end.x, (float(i) + 0.5) / float(n)), v.position.y + v.size.y * 0.3, zc + 0.7)
+				NetrunModuleKit.omni(_content, "CutSpill", at, pal[k % pal.size()], se, sr)
+				k += 1
 
 
 ## L3: the cut-open rooms (their own exposure, so they pop without blowing out), a puddle on each floor under grade.

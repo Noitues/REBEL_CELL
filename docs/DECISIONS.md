@@ -14886,3 +14886,39 @@ Answers to the procgen art questions logged under "Facade rules, procgen slice 1
   - Room logo panels are plain light, not glyphs.
 - **Hover card.** On the 3D stage the vault room counts as a key room for the card's docking, so the card docks clear of
   it.
+
+### N3D spike 5: craft as the floor (coordinator, panel round on spike 4, 2026-11-19)
+- **The bottom third.**
+  - The strata swatches carry a `contrast` (the pattern's value spread round the swatch) and a `stain` (dark mineral
+    seep drips down the face). Clay gets wet lenses and pale silt partings.
+  - The metro / tunnel volume is a modeled rail tunnel (`NetrunModuleKit.rail_tunnel`, `dims.rail`): an arched lining
+    with ribs, a ballast bed, two rails on sleepers, a walkway, a cable tray, wall lamps each with its own pool, and a
+    signal head. It is always empty: no train, no figure (A-213; a test checks).
+  - Galleries light with caged bulkheads at `gallery_lamp_m`, each with its own pool. The one long strip is gone; it was
+    the "smeared rail glow".
+- **Rooms at overview: silhouette and value, not more props.**
+  - Each room gets a frame from the bridge: a back wall (plain, high windows, a shelving wall, or exposed brick), the
+    side its hard key comes from (left, right or centre), and a darkness (`room_look.dim_k`).
+  - It may also get a dropped soffit over one side, which cuts the opening's outline, and a ladder to a hatch.
+  - Adjacent rooms of any kind differ in at least two of back wall, key side and darkness
+    (`NetrunDioramaBridge.same_value_pattern`; unit test). `tools/netrun3d/n3d5_thumb.py` checks the 25 % thumbnail of a
+    capture.
+  - The composer's rect sizes are used as given. Double-height rooms are not done: the composer stacks one room per cell
+    and each room is its own node (open question below).
+- **Close softness.** A layer may name `close_m` and `res_k_close`. The rooms layer renders at full res once the view's
+  ortho height is under `close_m`.
+- **Seed 7 clarity.**
+  - An "inside" sticker stays inside its own room's rect. When it is wider than the room it shrinks to fit (never below
+    `min_k`), instead of moving onto the room above.
+  - `leg_violations` now counts the street band only for legs that walk along it; a climb across grade must be in a
+    shaft or stairwell.
+- **Turmoil and exploitation** (`bridge.wear_street`). These go on the working buildings only; the corp tower stays
+  clean, for contrast:
+  - boarded facade panels;
+  - at least one shutter with its scrawl;
+  - street puddles holding a sign colour;
+  - a cable mess at every corp / working seam.
+
+#### Open questions for the designer
+- Double-height rooms: should the composer offer a two-cell room (one node spanning two rows) for some hosts? The 3D
+  renderer can draw it; the layout rule is the composer's.

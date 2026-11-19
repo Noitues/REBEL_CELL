@@ -28,6 +28,8 @@ var hover: int = -1
 ## Spike 3: stage px per game-canvas px (the stage renders at the window's resolution; the overlay's pencil and stickers
 ## keep their game-canvas size).
 var ui_k: float = 1.0
+## Spike 5: the current view's ortho height (m) (the close threshold reads it).
+var view_m: float = 0.0
 
 
 ## Builds every layer and the overlay for `p_def` (a duplicate; the loaded content is never changed).
@@ -115,6 +117,16 @@ func set_pose(p: String) -> void:
 func set_view(c: Vector2, size_m: float) -> void:
 	pose = "wide"
 	def.pose_wide = {"centre": c, "size": size_m}
+	view_m = size_m
+	# spike 5 (close softness): a layer renders at `res_k_close` once the view is closer than its `close_m`
+	for layer: String in vps:
+		var lc: Dictionary = def.layers.get(layer, {})
+		var rk: float = float(lc.get("res_k", 1.0))
+		if lc.has("close_m") and size_m < float(lc["close_m"]):
+			rk = float(lc.get("res_k_close", rk))
+		var want := Vector2i((Vector2(render_size) * rk).round())
+		if (vps[layer] as SubViewport).size != want:
+			(vps[layer] as SubViewport).size = want
 	for layer: String in dioramas:
 		(dioramas[layer] as NetrunDiorama).set_pose("wide")
 	_lay_marks.call_deferred()

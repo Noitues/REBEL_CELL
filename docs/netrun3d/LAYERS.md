@@ -65,6 +65,20 @@ overlay.
   through run_windowed. It writes the three r2c shots, `timing_n3d3.json` (the stage's layers and the root, CPU and GPU
   summed), `slice_n3d3.txt` and each layer alone.
 
+## Spike 5
+- **Under (L2).**
+  - Each opening (room, shaft, sewer, gallery, tunnel) spills its own light onto the cut face round it (`layers.under`
+    `spill_*`), so the strata get pools and falloff.
+  - Strata swatches carry `contrast` and `stain`.
+  - The metro / tunnel volume is `rail_tunnel()`: ribs, track and lamps, always empty.
+- **Street (L1).**
+  - A shaft's stair cut runs across the street to the kerb (`stair_cut()`); cars keep clear of it.
+  - Turmoil comes from `bridge.wear_street`: boards, shutter, puddles, cable mess. It goes on working buildings only.
+- **Rooms (L3).**
+  - Each room has a frame (back wall, key side, darkness, soffit, ladder) so neighbours differ in value. The 25 %
+    thumbnail check is `tools/netrun3d/n3d5_thumb.py`, run on the capture's `rooms_<tag>_<state>.json`.
+  - The layer renders at `res_k_close` once the view is under `close_m`.
+
 ## Spike 4
 - **Rooms.** Each room's look comes from the bridge (`host`, `variant`, `mirror`, `temp`, `wear`); the lab's rooms fall
   back to a hash of their id. See `NetrunModuleKit.room_look` and `dims.room_look`.
