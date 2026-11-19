@@ -3,6 +3,8 @@ extends Node
 ## the game root) and saves one PNG per screen state for the contact sheet. Windowed only, through
 ## `python tools/run_windowed.py --log <log> -- res://tools/b_capture/b_capture.tscn -- --out=<dir> [--seed=N]`.
 
+## CO2-b6: where the held card is carried in the held shots (shares of the fight view).
+const HELD_CARRY_AT := Vector2(0.5, 0.64)
 const Driver := preload("res://tests/helpers/b_flow_driver.gd")
 const MAX_STEPS := 2000
 const SETTLE := 30
@@ -174,6 +176,8 @@ func _fight_shots() -> void:
 		v.call("set_hover", -1)
 		v.call("press_card", hi)
 		v = game.view
+		# CO2-b6: the pointer was off the frame, so the carried card drew below it; it is carried to a spot on the board
+		v.call("carry_to", (v as Control).size * HELD_CARRY_AT)
 		for i in fs.s.segs.size():
 			if fs.can_target(card, i):
 				v.call("set_hover", i)

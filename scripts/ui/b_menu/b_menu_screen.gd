@@ -21,7 +21,7 @@ const SEED_MAX := 999999999
 const DEFAULT_SAVE := "user://campaign_b.save"
 const PANEL_W := 420.0
 ## The title MORE list's row spacing, and the RESUME sticker's lettering (px at 1280 x 720).
-const MORE_ROW_SEP := -4
+const MORE_ROW_SEP := 4
 const RESUME_PX := 36.0
 
 var gs: BCampaignSession = null
@@ -123,7 +123,7 @@ func refresh() -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", UiTheme.SP_S)
 	v.add_child(h)
-	var sl := Chrome.caps_label(tr("SEED"), UiTheme.BODY, Palette.TEXT_MID)
+	var sl := Chrome.caps_label(tr("NEW SEED"), UiTheme.BODY, Palette.TEXT_MID)  # CO2-b6: the header chip is the running seed, this is the next one
 	h.add_child(sl)
 	seed_box = SpinBox.new()
 	seed_box.min_value = 1
@@ -149,20 +149,14 @@ func refresh() -> void:
 		v.add_child(nl)
 
 
-## One MenuItem row (the title's MORE look): CAPS words, left aligned; the focus is the peel curl only (A-217).
+## CO2-b6: one kit row, a MenuChip (the terminal button: navy glass, the `>` caret on hover, the peel focus of the kit),
+## full width; a chevron text list before.
 func _row(parent: Control, id: String, text: String, f: Callable) -> void:
-	var b := Button.new()
+	var b := MenuChip.new(text)
+	b.pre_translated = true
 	b.name = id.capitalize()
-	b.text = text
-	b.theme_type_variation = &"MenuItem"
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
-	b.add_theme_font_override(&"font", Chrome.caps_font(UiTheme.BODY))
-	b.add_theme_font_size_override(&"font_size", Chrome.px(UiTheme.BODY))
-	b.add_theme_color_override(&"font_color", Palette.TEXT_HI)
-	b.add_theme_color_override(&"font_hover_color", Palette.TEXT_HI)
-	b.add_theme_color_override(&"font_focus_color", Palette.TEXT_HI)
-	b.set_meta(UiFocus.META_NO_SCALE, true)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.refit()
 	b.pressed.connect(f)
 	buttons[id] = b
 	parent.add_child(b)

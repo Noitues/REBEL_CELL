@@ -8,6 +8,9 @@ extends BWorkshopScreen
 ## effect, the owned ticked, today's offers circled. Move: `talent:OP@I`, taken at a raid's aftermath (elsewhere the
 ## sticker greys with the reason). States: no pick waiting (the LEVEL UP row hidden), a pick waiting.
 
+## CO2-b6: the crew and dossier tabs are kit stickers (lettering px at 1280 x 720).
+const CREW_PX := 17.0
+const DOSSIER_TAB_PX := 14.0
 const CARD := Rect2(160, 70, 226, 420)
 const BUST_H := 200.0
 const HEAD_Y := 86.0
@@ -96,14 +99,9 @@ func _crew_tabs(p: Control, o: BOperativeState) -> void:
 	h.add_theme_constant_override("separation", 4)
 	p.add_child(h)
 	for q in gs.c.crew:
-		var b := Button.new()
-		b.name = "Op_%d" % q.id
-		b.text = q.cs.to_upper() + ("  !" if not q.offers.is_empty() else "")
-		b.add_theme_font_override("font", Palette.display())
-		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
 		var on: bool = q.id == o.id
-		GlassPanel.style_chip(b, BHqLook.class_color(q.cls), Palette.TEXT_HI, on)
-		b.add_theme_font_override("font", Palette.display())
+		var b: VerbSticker = BVerb.sticker(q.cs.to_upper() + ("  !" if not q.offers.is_empty() else ""), VerbSticker.Fill.YELLOW if on else VerbSticker.Fill.WHITE, CREW_PX, 0.0)  # CO2-b6
+		b.name = "Op_%d" % q.id
 		var qid: int = q.id
 		b.pressed.connect(func() -> void:
 			shown = qid
@@ -152,12 +150,6 @@ func _card(p: Control, o: BOperativeState) -> void:
 	for k in o.starters:
 		ws.append(weapon_name(k))
 	v.add_child(BHqLook.text(", ".join(ws), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true))
-	var waiting: int = o.offers.size()
-	var lvl := BHqLook.text(tr("LEVEL %d . %d pick waiting") % [o.lv, waiting] if waiting > 0 else tr("LEVEL %d . no pick waiting") % o.lv,
-		Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.PENCIL_PLAN if waiting > 0 else Palette.TEXT_MID)
-	lvl.name = "PickState"
-	lvl.position = Vector2(CARD.position.x, CARD.end.y + 40.0)
-	p.add_child(lvl)
 
 
 func _has(p: Control, o: BOperativeState) -> void:
@@ -261,15 +253,10 @@ func _level_up(p: Control, o: BOperativeState) -> void:
 func _dossier(p: Control, o: BOperativeState) -> void:
 	var x: float = DOSSIER.position.x + 16.0
 	for q in gs.c.crew:
-		var t := Button.new()
-		t.name = "Dossier_%d" % q.id
-		t.text = q.cs.to_upper()
-		t.position = Vector2(x, DOSSIER.position.y - TAB.y + 2.0)
-		t.size = TAB
 		var on: bool = q.id == o.id
-		t.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.MANILA if on else BHqLook.MANILA.darkened(0.25), BHqLook.MANILA.darkened(0.3), 1.0, 4))
-		t.add_theme_color_override("font_color", Palette.INK)
-		t.add_theme_font_override("font", Palette.display())
+		var t: VerbSticker = BVerb.sticker(q.cs.to_upper(), VerbSticker.Fill.YELLOW if on else VerbSticker.Fill.WHITE, DOSSIER_TAB_PX, 0.0)  # CO2-b6
+		t.name = "Dossier_%d" % q.id
+		BVerb.seat(t, Vector2(x, DOSSIER.position.y - TAB.y + 2.0), TAB)
 		var qid: int = q.id
 		t.pressed.connect(func() -> void:
 			dossier = qid

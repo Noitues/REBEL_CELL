@@ -12,6 +12,9 @@ extends BWorkshopScreen
 ## as a second row when a station stocks more than FILTER_OVER weapons.
 
 const CHIP_Y := 82.0
+## CO2-b6: the station tabs and the family filters are kit stickers (lettering px at 1280 x 720).
+const TAB_PX := 17.0
+const FILTER_PX := 13.0
 const CARDS := Rect2(160, 118, 630, 520)
 const CARD := Vector2(196, 250)
 const CARD_GAP := Vector2(14, 16)
@@ -127,21 +130,16 @@ func _chips(p: Control) -> void:
 	var x: float = CARDS.position.x
 	for S in stations():
 		var st: String = S["id"]
-		var b := Button.new()
-		b.name = "Station_" + st
-		b.text = station_word(st)
-		b.position = Vector2(x, CHIP_Y)
-		b.add_theme_font_override("font", Palette.display())
-		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
 		var on: bool = st == station
-		GlassPanel.style_chip(b, BHqLook.cyan(), BHqLook.cyan(), on)
-		b.add_theme_font_override("font", Palette.display())
+		var b: VerbSticker = BVerb.sticker(station_word(st), VerbSticker.Fill.YELLOW if on else VerbSticker.Fill.WHITE, TAB_PX, 0.0)  # CO2-b6
+		b.name = "Station_" + st
+		b.position = Vector2(x, CHIP_Y)
 		b.pressed.connect(func() -> void:
 			station = st
 			index = -1
 			refresh())
 		p.add_child(b)
-		x += b.get_minimum_size().x + 8.0
+		x += b.get_combined_minimum_size().x + 8.0
 
 
 func _cards(p: Control, S: Dictionary) -> void:
@@ -183,22 +181,17 @@ func _passes(it: Array) -> bool:
 func _filters(p: Control) -> void:
 	var x: float = CARDS.position.x
 	for f in [""] + FAMILIES:
-		var b := Button.new()
-		b.name = "Filter_" + (String(f) if String(f) != "" else "ALL")
-		b.text = tr("ALL") if String(f) == "" else String(f)
-		b.position = Vector2(x, CHIP_Y + 30.0)
-		b.add_theme_font_override("font", Palette.display())
-		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
 		var on: bool = String(f) == family_filter
-		GlassPanel.style_chip(b, _family_color(String(f)), Palette.TEXT_HI, on)
-		b.add_theme_font_override("font", Palette.display())
+		var b: VerbSticker = BVerb.sticker(tr("ALL") if String(f) == "" else String(f), VerbSticker.Fill.YELLOW if on else VerbSticker.Fill.WHITE, FILTER_PX, 0.0)  # CO2-b6
+		b.name = "Filter_" + (String(f) if String(f) != "" else "ALL")
+		b.position = Vector2(x, CHIP_Y + 32.0)
 		var ff: String = String(f)
 		b.pressed.connect(func() -> void:
 			family_filter = ff
 			index = -1
 			refresh())
 		p.add_child(b)
-		x += b.get_minimum_size().x + 6.0
+		x += b.get_combined_minimum_size().x + 6.0
 
 
 func _card(p: Control, it: Array, at: Vector2) -> void:
@@ -467,7 +460,7 @@ func _buy(p: Control, S: Dictionary) -> void:
 
 ## Critic UI r1 (HQ): the picked offer is sold: its BUY sticker stays in the tree (greyed, with the rules' reason, for
 ## the flow and the tests) but is not drawn; a paper slip with the SOLD stamp and the reason sits in its place.
-func _sold_slip(p: Control, s: StickerButton, sold: bool) -> void:
+func _sold_slip(p: Control, s: Button, sold: bool) -> void:
 	if not sold:
 		return
 	s.visible = false

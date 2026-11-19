@@ -222,7 +222,7 @@ func test_f_result_lost_and_held() -> void:
 	v = _open(HELD_FILE, AT_HELD)
 	assert_eq(v.step(), BRaidView.STEP_AFTER)
 	assert_eq(String(game.gs.c.after["grade"]), BCampaignRaid.GRADE_HELD)
-	assert_not_null(_node("ResultHeld"), "HELD")
+	assert_null(_node("ResultHeld"), "CO2-b6: HELD is said once, by the report")
 	assert_not_null(_node("RouteCalledOff"), "the rest of the route is called off")
 	assert_null(_node("TargetAcquired"))
 	var b: Dictionary = game.gs.raid.route_banner()

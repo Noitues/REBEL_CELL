@@ -30,8 +30,10 @@ const DOOR_GAP := 4.0
 const ESC_W := 40.0
 const TAB_W := 92.0
 const NOTE_H := 22.0
-## The primary stickers (HIRE / BUY / TAKE) read as the plates' big plate stickers: the kit sticker scaled up.
-const PRIMARY_SCALE := 1.4
+## The primary stickers (HIRE / BUY / TAKE) read as the plates big plate stickers: their lettering (px at 1280 x 720);
+## CO2-b6: kit stickers, and the small one (+SLOT, MERGE).
+const PRIMARY_PX := 26.0
+const CHIP_PX := 14.0
 ## A paper price tag's smallest size (px).
 const TAG_MIN := Vector2(66, 32)
 ## The grease-pencil answer's tilt (rad).
@@ -232,24 +234,18 @@ func _build_doors() -> void:
 
 ## A sticker button that sends `move` (meta `move`, in `buttons`), greyed with the reason when `why` is set (the reason
 ## goes under it in red; a refused sticker still shows what it would do).
-func move_sticker(parent: Control, label: String, move: String, why: Dictionary, at: Vector2, paper: Color = Palette.CELL_ACID) -> StickerButton:
-	var s := StickerButton.new(label, paper)
-	s.pre_translated = true
-	s.set_label(label)
+func move_sticker(parent: Control, label: String, move: String, why: Dictionary, at: Vector2) -> VerbSticker:
+	var s: VerbSticker = BVerb.sticker(label, VerbSticker.Fill.YELLOW, PRIMARY_PX)  # CO2-b6: a kit sticker, no plain rect
 	s.name = "Move_" + move.replace(":", "_").replace("@", "_")
 	s.set_meta("move", move)
 	s.position = at
-	s.scale = Vector2.ONE * PRIMARY_SCALE
 	s.disabled = not why.is_empty()
-	s.taped = false
-	s.lock_inside = true
-	s.refit()
 	s.pressed.connect(func() -> void: intent.emit(move))
 	buttons[move] = s
 	parent.add_child(s)
 	if not why.is_empty():
 		# critic UI r1 (HQ): the reason in muted words (never a red sentence); short of credits it is the grease NEEDS
-		var under := at + Vector2(0, s.size.y * PRIMARY_SCALE + NEEDS_GAP)
+		var under := at + Vector2(0, s.size.y + NEEDS_GAP)
 		var w := BHqLook.text(BWords.why(why), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true)
 		w.name = "Why_" + s.name
 		w.position = under
@@ -275,14 +271,11 @@ static func needs_words(need: int) -> String:
 
 ## A small text button that sends `move` (a row's +SLOT, MERGE), disabled with its reason as the tooltip and a red line.
 func move_chip(parent: Control, label: String, move: String, why: Dictionary) -> Button:
-	var b := Button.new()
-	b.text = label
+	var b: VerbSticker = BVerb.sticker(label, VerbSticker.Fill.WHITE, CHIP_PX, 0.0)  # CO2-b6: a small kit sticker
 	b.name = "Move_" + move.replace(":", "_").replace("@", "_")
 	b.set_meta("move", move)
 	b.disabled = not why.is_empty()
 	b.tooltip_text = BWords.why(why) if not why.is_empty() else ""
-	GlassPanel.style_chip(b, BHqLook.cyan(), Palette.TEXT_HI)  # CO1: the one secondary button
-	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
 	b.pressed.connect(func() -> void: intent.emit(move))
 	buttons[move] = b
 	parent.add_child(b)
@@ -317,8 +310,6 @@ func talent_words(k: String) -> Array:
 
 func _done_words(move: String) -> String:
 	var b: Variant = buttons.get(move)
-	if b is StickerButton:
-		return (b as StickerButton).text
 	if b is Button:
 		return (b as Button).text
 	return move

@@ -1,7 +1,7 @@
 class_name BEndDial
 extends Control
 ## SC8b (B7 field 6, "HEAT AT CLOSURE"): the frozen Heat dial of the Threat Assessment. A half circle from 0 (left) to the
-## Heat maximum (right) in the corporation's stamp green: the bands between the raid marks (their names set along the arc),
+## Heat maximum (right) in the Heat band colors (STYLE_GUIDE: Heat always shows the Heat bands, never the corp's stamp green): the bands between the raid marks (their names set along the arc),
 ## minor ticks every `minor` Heat, the needle at 180 degrees x heat / heat_max exactly, and the value big on the side away
 ## from the needle. Look only: the screen hands it the numbers.
 
@@ -18,7 +18,8 @@ const BAND_PX := 15
 const TICK_PX := 18
 const TICK_LEN := 8.0
 const ARC_POINTS := 24
-const BAND_LIGHT := [0.62, 0.42, 0.22, 0.0]
+## How far each Heat band color is lightened toward the paper so the band names stay legible (share).
+const BAND_PAPER_MIX := 0.3
 
 var heat: int = 0
 var heat_max: int = 100
@@ -48,14 +49,13 @@ func _deg_of(h: float) -> float:
 
 func _draw() -> void:
 	var c := _centre()
-	var green := Palette.END_STAMP_SOLACE
 	var edges: Array[int] = marks.duplicate()
 	if edges.is_empty() or edges[edges.size() - 1] < heat_max:
 		edges.append(heat_max)
 	var lo: int = 0
 	for i in edges.size():
 		var hi: int = edges[i]
-		var col: Color = green.lerp(Palette.END_REPORT, BAND_LIGHT[mini(i, BAND_LIGHT.size() - 1)])
+		var col: Color = Palette.HEAT_BAND_COLORS[mini(i, Palette.HEAT_BAND_COLORS.size() - 1)].lerp(Palette.END_REPORT, BAND_PAPER_MIX)  # CO2-b6: Heat always shows the Heat bands
 		var pts := PackedVector2Array()
 		for k in ARC_POINTS + 1:
 			pts.append(_pt(_deg_of(lo + (hi - lo) * float(k) / ARC_POINTS), RADIUS - BAND_W * 0.5))

@@ -1456,11 +1456,8 @@ func _lay_steps(steps: Array, prefix: String) -> void:
 		var k: int = int(per.get(t, 0))
 		per[t] = k + 1
 		var c: Vector2
-		var tan: Vector2 = Vector2.RIGHT
 		if t >= 0:
-			var a: float = slot_angle(slot_of(t))
 			c = rim_tag(t, k)
-			tan = Vector2.from_angle(a + PI * 0.5)
 			var top: float = look.step_circle_px * TAG_TOP_SHARE
 			if c.y < top:
 				var row: int = floori(k / float(TAGS_ABREAST))
@@ -1472,9 +1469,7 @@ func _lay_steps(steps: Array, prefix: String) -> void:
 		var key: String = "%s_%s" % [prefix, st["n"]]
 		_pen.circle(key + "_c", c, Vector2.ONE * look.step_circle_px, ink, SEED_LOOP + k, _pa())
 		_pen.word(key + "_n", String(st["n"]), c, look.pencil_num_step, ink, 1.0, _pa())
-		var ww: Vector2 = PencilSet.word_size(String(st["word"]), look.pencil_num_step)
-		var side: Vector2 = tan if tan.x >= 0.0 else -tan
-		_pen.word(key + "_w", String(st["word"]), c + side * (look.step_circle_px + 4.0 + ww.x * 0.5), look.pencil_num_step, ink, 1.0, _pa())
+		# CO2-b6 (A-210): the effect word beside the ring (RETARG / TAKEN / 16.2) is the COMMIT FORECAST list's line; the numbered ring stays
 
 
 ## The aim while a program is held: legal loops, the WORM picks numbered in the session's order with one line through
