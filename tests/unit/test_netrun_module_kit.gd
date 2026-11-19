@@ -96,3 +96,26 @@ func test_no_route_or_tag_geometry_a214() -> void:
 	assert_false(kit.has_method("tag"), "A-214: tags are the overlay's stickers, never 3D geometry")
 	for layer: String in NetrunDiorama.LAYERS:
 		assert_true(def.layers.has(layer), "the kit has a look for layer %s" % layer)
+
+
+## Spike 6 (no flat wall at overview): for every building type, with no openings and with a cut room, on several seeds,
+## the facade's plain share stays under facade_fill.max_flat_share, and the cells that are not windows or openings get
+## structure on the kit stream (same seed, same plan).
+func test_facade_flat_share_under_knob() -> void:
+	var mx: float = float((def.dims.get("facade_fill", {}) as Dictionary).get("max_flat_share", -1.0))
+	assert_gt(mx, 0.0, "the knob is in the .tres")
+	for seed in [1, 6, 7, 11]:
+		var kit := NetrunModuleKit.new(def, seed)
+		for t: String in ["walkup", "rowhouse", "corp_tower", "office_slab"]:
+			var b: Dictionary = {"id": "t_%s" % t, "x0": 0.0, "x1": 26.0, "storeys": 4, "type": t, "wealth": 0.5, "age": 0.5}
+			for open: Array[Rect2] in [[] as Array[Rect2], [Rect2(6.0, 4.6, 4.5, 3.0)] as Array[Rect2]]:
+				var fs: float = kit.flat_share(b, open)
+				assert_true(fs <= mx + 0.001, "%s seed %d: flat share %.2f <= %.2f" % [t, seed, fs, mx])
+			assert_eq(str(kit.cell_plan(b)), str(NetrunModuleKit.new(def, seed).cell_plan(b)), "same seed, same plan")
+		var root: Node3D = kit.facade({"id": "tw", "x0": 0.0, "x1": 26.0, "storeys": 4, "type": "walkup", "wealth": 0.3, "age": 0.6})
+		var dressed: int = 0
+		for c in root.get_children():
+			if String(c.name).begins_with("Bay") or String(c.name).begins_with("Bricked") or String(c.name).begins_with("Sign") or String(c.name).begins_with("Cell"):
+				dressed += 1
+		assert_gt(dressed, 0, "the ground floor gets structure (seed %d)" % seed)
+		root.free()

@@ -14922,3 +14922,24 @@ Answers to the procgen art questions logged under "Facade rules, procgen slice 1
 #### Open questions for the designer
 - Double-height rooms: should the composer offer a two-cell room (one node spanning two rows) for some hosts? The 3D
   renderer can draw it; the layout rule is the composer's.
+
+### N3D spike 6: what craft judges see at screen size (coordinator, panel round on spike 5, 2026-11-19)
+- **Softness.**
+  - The rooms layer renders at full res at every view (`res_k` 1.0).
+  - The street and rooms layers' glow, bloom and volumetric haze are halved, and so are the wall halos (`halo_k`).
+  - The geometry ink's width follows the view's ortho height (`ink3d.px_by_view`, 2.6 px at the 26.5 m overview).
+- **The dark smudge.** It was the delivery drone's soft cast shadow on the facade. The drone no longer casts.
+- **Facade structure.**
+  - Each facade is split into bay x storey cells (`NetrunModuleKit.cell_plan`). A cell with no window, room, stairwell
+    or shop gets a structure drawn on the kit stream:
+    - corp: lobby glass with mullions and a canopy, or louvres;
+    - working: a shutter bay (sometimes scrawled), a bricked-up window, a lit sign on a bracket, or an AC unit with a
+      drain pipe.
+  - The plain share stays under `facade_fill.max_flat_share` (0.15); a unit test checks it.
+- **Bottom band.**
+  - The tunnel's ribs are at 4 m in the light cut-edge swatch against a dark lining.
+  - The lamps are big housings with tight bright pools (`rail.lamp_size`, `pool_k`).
+  - The rock and shale bed stripes are coarser.
+- **Stickers.**
+  - `min_k` is 0.8.
+  - A sticker still too big for its room overhangs that room's top edge, centred on it.

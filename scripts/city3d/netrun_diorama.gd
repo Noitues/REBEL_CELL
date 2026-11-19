@@ -19,6 +19,8 @@ var env: Environment
 var key_light: DirectionalLight3D
 var _content: Node3D
 var pose: String = "wide"
+## Spike 6: this layer's ink material (its width follows the view).
+var _ink_mat: ShaderMaterial = null
 
 
 ## Builds layer `p_layer` for `p_def` (a duplicate the caller may edit; the loaded resource is never changed).
@@ -68,8 +70,9 @@ func _add_ink() -> void:
 		if k == "col":
 			var c: Color = ik[k]
 			m.set_shader_parameter(&"ink_color", Vector3(c.r, c.g, c.b))
-		else:
+		elif k != "px_by_view":
 			m.set_shader_parameter(StringName({"alpha": "ink_alpha", "px": "ink_px"}.get(k, k)), float(ik[k]))
+	_ink_mat = m
 	var q := QuadMesh.new()
 	q.size = Vector2(2.0, 2.0)
 	var mi := MeshInstance3D.new()
@@ -143,6 +146,26 @@ func set_pose(p: String) -> void:
 		return
 	camera.transform = pose_transform(def, p)
 	camera.size = float((def.pose_close if p == "close" else def.pose_wide).get("size", 20.0))
+	_ink_by_view(camera.size)
+
+
+## Spike 6 (crisp at overview): the ink's line width by the view's ortho height, from ink3d.px_by_view [Vector2(view
+## m, px)] (linear between, clamped at the ends); without it the ink keeps its px.
+func _ink_by_view(size_m: float) -> void:
+	if _ink_mat == null:
+		return
+	var tab: Array = (lv("ink3d", def.dims.get("ink3d", {})) as Dictionary).get("px_by_view", [])
+	if tab.is_empty():
+		return
+	var px: float = (tab[0] as Vector2).y
+	for i in tab.size():
+		var a: Vector2 = tab[i]
+		if size_m >= a.x:
+			px = a.y
+			if i + 1 < tab.size():
+				var b: Vector2 = tab[i + 1]
+				px = lerpf(a.y, b.y, clampf((size_m - a.x) / maxf(b.x - a.x, 0.001), 0.0, 1.0))
+	_ink_mat.set_shader_parameter(&"ink_px", px)
 
 
 ## Spike 3 (the game's framing): points the camera at stage centre `c` (m) with an ortho height `size_m`, as pose "view"

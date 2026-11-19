@@ -335,7 +335,109 @@ func facade(b: Dictionary, open: Array[Rect2] = []) -> Node3D:
 	_clutter(root, b, top, grime)
 	if corp:
 		corp_dress(root, x0, x1, top + d("parapet_m"), bay, open, bid)
+	# spike 6 (no flat wall at overview): every bay x storey cell with no window, room, stairwell or shop gets structure
+	for c: Dictionary in cell_plan(b, open):
+		if String(c["kind"]) != "flat":
+			_dress_cell(root, c, bid, corp, trim, grime)
 	return root
+
+
+## Spike 6: the facade's bay x storey cells (ground floor included) and what each holds: "window" (a pane or ribbon is
+## there), "open" (a cut room, stairwell or shop), else a structure drawn on the kit stream from `facade_fill` (corp:
+## lobby glass, louvres; working: a shutter bay, a bricked-up window, a sign bracket, AC and pipes), "flat" only while
+## the flat share stays under `facade_fill.max_flat_share`. Pure.
+func cell_plan(b: Dictionary, open: Array[Rect2] = []) -> Array[Dictionary]:
+	var ff: Dictionary = def.dims.get("facade_fill", {})
+	var bid: String = String(b.get("id", "b"))
+	var x0: float = float(b["x0"])
+	var x1: float = float(b["x1"])
+	var n: int = int(b.get("storeys", 3))
+	var gf: float = d("ground_floor_m")
+	var sm: float = d("storey_m")
+	var corp: bool = String(b.get("type", "")) in ["corp_tower", "office_tower", "office_slab"]
+	var bay: float = d("bay_corp_m") if corp else d("bay_m")
+	var nb: int = maxi(1, int(floor((x1 - x0 - 0.6) / bay)))
+	var bw: float = (x1 - x0) / float(nb)
+	var kinds: Array = ff.get("corp_kinds" if corp else "work_kinds", ["flat"])
+	var max_flat: float = float(ff.get("max_flat_share", 0.15))
+	var cells: Array[Dictionary] = []
+	var tot: float = 0.0
+	var flat_a: float = 0.0
+	for s in range(0, n):
+		var y0: float = 0.0 if s == 0 else gf + sm * float(s - 1)
+		var y1: float = gf if s == 0 else y0 + sm
+		for i in nb:
+			var r := Rect2(x0 + bw * float(i) + 0.15, y0 + 0.2, bw - 0.3, y1 - y0 - 0.4)
+			tot += r.get_area()
+			var kind: String = ""
+			if _hits(r.grow(-0.2), open):
+				kind = "open"
+			elif s > 0:
+				kind = "window"  # every upper cell holds a pane (walk-ups) or the ribbon (corp)
+			else:
+				var pick: float = u([bid, "cell", s, i])
+				kind = String(kinds[int(pick * float(kinds.size())) % kinds.size()]) if not kinds.is_empty() else "flat"
+				if kind == "flat" and (flat_a + r.get_area()) / maxf(tot, 0.001) > max_flat:
+					kind = String(kinds[(int(pick * float(kinds.size())) + 1) % kinds.size()])
+				if kind == "flat":
+					flat_a += r.get_area()
+			cells.append({"r": r, "kind": kind, "s": s, "i": i})
+	return cells
+
+
+## Spike 6: the flat share of building `b`'s facade (the cells left plain, by area) under `cell_plan`. Pure.
+func flat_share(b: Dictionary, open: Array[Rect2] = []) -> float:
+	var tot: float = 0.0
+	var flat: float = 0.0
+	for c: Dictionary in cell_plan(b, open):
+		var a: float = (c["r"] as Rect2).get_area()
+		tot += a
+		if String(c["kind"]) == "flat":
+			flat += a
+	return flat / maxf(tot, 0.001)
+
+
+## Spike 6: one cell's structure (readable at overview: big shapes, strong value steps).
+func _dress_cell(root: Node3D, c: Dictionary, bid: String, corp: bool, trim: ShaderMaterial, grime: float) -> void:
+	var r: Rect2 = c["r"]
+	var key: Array = [bid, "cell", int(c["s"]), int(c["i"])]
+	var cx: float = r.get_center().x
+	match String(c["kind"]):
+		"lobby":
+			box_ab(root, "LobbyGlass", Vector3(r.position.x, r.position.y, -0.12), Vector3(r.end.x, r.end.y - 0.4, -0.08), surface("corp_glass"), false)
+			var lc: Color = def.light_presets.get("corp", {}).get("key", Color(0.55, 0.48, 1.0))
+			box_ab(root, "LobbyGlow", Vector3(r.position.x + 0.3, r.position.y, -0.6), Vector3(r.end.x - 0.3, r.end.y - 0.6, -0.55), emit(lc, 0.5), false)
+			var mx: float = r.position.x
+			while mx <= r.end.x + 0.01:
+				box_ab(root, "LobbyMullion", Vector3(mx - 0.05, r.position.y, -0.1), Vector3(mx + 0.05, r.end.y - 0.4, 0.04), surface("metal_fin"), false)
+				mx += r.size.x / 3.0
+			box_ab(root, "LobbyCanopy", Vector3(r.position.x - 0.15, r.end.y - 0.45, 0.0), Vector3(r.end.x + 0.15, r.end.y - 0.3, 1.2), surface("metal_fin"))
+		"louvre":
+			var ly: float = r.position.y + 0.4
+			while ly < r.end.y - 0.3:
+				box_ab(root, "Louvre", Vector3(r.position.x, ly, -0.05), Vector3(r.end.x, ly + 0.12, 0.12), surface("metal_fin"), false)
+				ly += 0.32
+		"shutter":
+			box_ab(root, "BayShutter", Vector3(r.position.x, r.position.y - 0.2, 0.02), Vector3(r.end.x, r.end.y - 0.6, 0.1), surface("shutter", 0.7, r.position.y, r.end.y, 7.0))
+			box_ab(root, "BayShutterBox", Vector3(r.position.x - 0.1, r.end.y - 0.6, 0.0), Vector3(r.end.x + 0.1, r.end.y - 0.25, 0.3), surface("metal_dirty", 0.6))
+			if u(key + ["g"]) < 0.5:
+				graffiti(root, cx, r.position.y + 1.0, 0.11, "cg%s%d" % [bid, int(c["i"])])
+		"bricked":
+			var w: float = minf(r.size.x * 0.6, d("win_w") * 1.2)
+			box_ab(root, "BrickedWin", Vector3(cx - w * 0.5, r.position.y + 0.9, -0.08), Vector3(cx + w * 0.5, r.end.y - 0.5, 0.0), surface("brick", 0.8, r.position.y, r.end.y, 5.0), false)
+			box_ab(root, "BrickedLintel", Vector3(cx - w * 0.5 - 0.1, r.end.y - 0.5, -0.05), Vector3(cx + w * 0.5 + 0.1, r.end.y - 0.32, 0.08), trim)
+		"sign":
+			var sc: Color = def.sign_cols[int(u(key + ["c"]) * 97.0) % def.sign_cols.size()]
+			box(root, "SignBracket", Vector3(cx, r.end.y - 0.7, 0.45), Vector3(0.08, 0.08, 0.9), surface("metal_dark"), false)
+			box(root, "SignBox", Vector3(cx, r.end.y - 1.2, 0.85), Vector3(0.14, 0.8, 0.6), surface("sign_box"))
+			box(root, "SignFace", Vector3(cx + 0.08, r.end.y - 1.2, 0.85), Vector3(0.02, 0.62, 0.46), emit(sc, 2.4), false)
+			box_ab(root, "SignWall", Vector3(r.position.x + 0.2, r.position.y + 0.6, -0.04), Vector3(r.end.x - 0.2, r.end.y - 1.9, 0.02), surface("plank", grime), false)
+		"ac":
+			var ay: float = r.position.y + r.size.y * 0.55
+			box(root, "CellAC", Vector3(cx, ay, 0.35), Vector3(0.9, 0.6, 0.6), surface("metal_dirty", grime))
+			box(root, "CellACGrille", Vector3(cx, ay, 0.66), Vector3(0.7, 0.44, 0.02), surface("metal_dark"), false)
+			cyl(root, "DrainPipe", Vector3(r.end.x - 0.25, (r.position.y + r.end.y) * 0.5, 0.12), 0.07, r.size.y + 0.4, surface("pipe_water"), Vector3.ZERO, 8)
+			box_ab(root, "WallPanel", Vector3(r.position.x + 0.2, r.position.y, -0.03), Vector3(cx - 0.6, r.end.y - 0.6, 0.02), surface("panel", grime), false)
 
 
 func _pick_col(fams: Dictionary, x: float) -> Color:
@@ -807,8 +909,8 @@ func drone(parent: Node3D, at: Vector3, col: Color, key: String) -> Node3D:
 	root.position = at
 	parent.add_child(root)
 	var dark: ShaderMaterial = surface("metal_dark")
-	box(root, "Body", Vector3.ZERO, Vector3(0.7, 0.22, 0.5), dark)
-	box(root, "Parcel", Vector3(0.0, -0.3, 0.0), Vector3(0.4, 0.3, 0.35), surface("box_a"))
+	box(root, "Body", Vector3.ZERO, Vector3(0.7, 0.22, 0.5), dark, false)  # spike 6: no cast shadow (its soft shadow was the dark smudge on the facade)
+	box(root, "Parcel", Vector3(0.0, -0.3, 0.0), Vector3(0.4, 0.3, 0.35), surface("box_a"), false)
 	for k in 4:
 		var p := Vector3(-0.5 + 1.0 * float(k % 2), 0.1, -0.35 + 0.7 * float(k >> 1))
 		box(root, "Arm", p * 0.5, Vector3(absf(p.x) + 0.05, 0.04, 0.05), dark, false)
@@ -1031,8 +1133,10 @@ func rail_tunnel(x0: float, x1: float, y0: float, y1: float, zc: float, depth: f
 	var lx: float = x0 + lm * 0.5
 	var i: int = 0
 	while lx < x1:
-		box(root, "WallLamp", Vector3(lx, cy + r * 0.55, cz - r * 0.75), Vector3(0.5, 0.12, 0.12), emit(lc, float(rd.get("lamp_k", 3.0))), false)
-		omni(root, "TunnelLight", Vector3(lx, cy + r * 0.3, cz - r * 0.2), lc, float(rd.get("light_e", 1.2)) * def.room_light_k, lm * 0.75, i == 0)
+		# spike 6 (readable at 26.5 m): a big lamp housing and a tight bright pool, so each reads as a distinct spot
+		var ls: Vector2 = rd.get("lamp_size", Vector2(0.5, 0.12))
+		box(root, "WallLamp", Vector3(lx, cy + r * 0.55, cz - r * 0.75), Vector3(ls.x, ls.y, 0.12), emit(lc, float(rd.get("lamp_k", 3.0))), false)
+		omni(root, "TunnelLight", Vector3(lx, cy + r * 0.3, cz - r * 0.2), lc, float(rd.get("light_e", 1.2)) * def.room_light_k, lm * float(rd.get("pool_k", 0.75)), i == 0)
 		lx += lm
 		i += 1
 	var sig: Color = Color(1.0, 0.15, 0.2) if u([key, "sig"]) < 0.5 else Color(0.2, 1.0, 0.45)

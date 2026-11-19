@@ -134,6 +134,10 @@ func _place(c: Control, at: Vector2, side: String, safe: Rect2, pad: float = 8.0
 			if room.has_area():
 				p.x = clampf(p.x, room.position.x + pad, maxf(room.end.x - pad - sz.x, room.position.x + pad))
 				p.y = clampf(p.y, room.position.y + pad, maxf(room.end.y - pad - sz.y, room.position.y + pad))
+				if sz.x > room.size.x - pad * 2.0 or sz.y > room.size.y - pad * 2.0:
+					# spike 6: still too big at min_k: it overhangs its own room's top edge (centred on the room), never
+					# moving onto another room
+					p = Vector2(room.get_center().x - sz.x * 0.5, room.position.y - sz.y * 0.5)
 		"edge":
 			p = at + Vector2(pad, -sz.y * 0.5)  # spike 3: stuck across its room's top edge
 	p.x = clampf(p.x, safe.position.x, safe.end.x - sz.x)
