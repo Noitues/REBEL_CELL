@@ -665,12 +665,6 @@ func _build_confirm(k: StringName) -> void:
 	key.name = "SpaceHint"
 	key.position = b.position + Vector2((b.size.x - key.get_minimum_size().x) * 0.5, b.size.y + 2.0)
 	_page.add_child(key)
-	if b.disabled and k != K_LOST:
-		var hint := BRewardLook.text(tr("pick one, or SKIP") if k != K_TERMINAL else tr("pick one"), Palette.mono(),
-			UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
-		hint.name = "ConfirmHint"
-		hint.position = b.position + Vector2(0, -UiTheme.font_px(UiTheme.CAPTION) - UiTheme.SP_S)
-		_page.add_child(hint)
 
 
 # ---------------------------------------------------------------- the left page: the loot log
@@ -882,8 +876,8 @@ func _build_over_cap(y: float) -> float:
 		eq.position = Vector2(chips.size.x + UiTheme.SP_M, yy - 2.0)
 		p.add_child(eq)
 		yy += 30.0
-		var t: Label = BNotebookLook.label(tr("%d held segments over the raid-asset cap, max %d per fight. Your %d cr unbanked already includes the +%d.") % [over,
-			gs.K.lv("creditsOverCap"), gs.c.street.unb_credits, cred + fast],
+		var t: Label = BNotebookLook.label(tr("%d held segments over the raid-asset cap, max %d per fight.") % [over,
+			gs.K.lv("creditsOverCap")],
 			BNotebookLook.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK, true)
 		t.position = Vector2(0, yy)
 		t.size = Vector2(BNotebookLook.LEFT_W, 0)
@@ -939,10 +933,6 @@ func _build_bank(y: float) -> float:
 	var st: Control = HandStamp.new("BANKED", tr("BANKED"))  # A2 art: the green hand stamp
 	st.position = Vector2(amt.get_minimum_size().x + UiTheme.SP_L, 30)
 	p.add_child(st)
-	var safe: Label = BNotebookLook.label(tr("Credits and raid assets are safe."), BNotebookLook.body(), UiTheme.font_px(UiTheme.BODY),
-		Palette.INK)
-	safe.position = Vector2(0, 80)
-	p.add_child(safe)
 	return y + p.size.y + UiTheme.SP_M
 
 
@@ -1191,8 +1181,6 @@ func _build_cards_page(pg: Control, o: StreetOfferState, k: StringName) -> void:
 		note = tr("POWER payloads")
 	elif o.rich:
 		note = "%s  -  %s" % [tr("elite pool"), tr("a POWER payload can appear")]
-	else:
-		note = tr("skip = keep the deck as it is")
 	_page_head(pg, tr("PAYLOADS"), tr("peel 1 of %d") % o.cards.size(), k, note)
 	var n: int = o.cards.size()
 	var w: float = minf(COL_W, BNotebookLook.RIGHT_W / float(maxi(1, n)))
@@ -1425,16 +1413,13 @@ func _build_terminal() -> void:
 	var opts: Array[String] = ["implant", "upgrade2"]
 	if s.hp < s.max_hp:
 		opts.append("heal")  # offered only when hurt (the rules refuse it at full health)
-	_page_head(pg, tr("TERMINAL"), tr("choose 1 of %d") % opts.size(), K_TERMINAL, tr("the others close"))
+	_page_head(pg, tr("TERMINAL"), tr("choose 1 of %d") % opts.size(), K_TERMINAL, "")
 	var w: float = BNotebookLook.RIGHT_W / float(opts.size())
 	var i: int = 1
 	for id in opts:
 		_term_col(pg, id, i, Rect2(BNotebookLook.RIGHT_X + (i - 1) * w, TERM_Y, w - UiTheme.SP_XS, TERM_H), o, s)
 		i += 1
 	_controls_bar(pg, &"")
-	var nl: Label = BNotebookLook.small(tr("pick one, then TAKE IT. a terminal has no skip."), UiTheme.font_px(UiTheme.BODY), Palette.PAPER_INK_SOFT)
-	nl.position = Vector2(BNotebookLook.RIGHT_X, BNotebookLook.CONTROLS_Y + 6.0)
-	pg.add_child(nl)
 
 
 func _term_col(pg: Control, id: String, num: int, r: Rect2, o: StreetOfferState, s: StreetState) -> void:
@@ -1549,7 +1534,7 @@ func _term_col(pg: Control, id: String, num: int, r: Rect2, o: StreetOfferState,
 				heart.draw_colored_polygon(PackedVector2Array([Vector2(hs.x * 0.04, hs.y * 0.4), Vector2(hs.x * 0.96, hs.y * 0.4),
 					Vector2(hs.x * 0.5, hs.y * 0.98)]), BRewardLook.PINK))
 			b.add_child(heart)
-			var big: Label = BNotebookLook.word("+%d" % gs.K.lv("termHeal"), UiTheme.font_px(UiTheme.HEADING), Palette.END_STAMP_RED)
+			var big: Label = BNotebookLook.word("+%d" % gs.K.lv("termHeal"), UiTheme.font_px(UiTheme.HEADING), Palette.GAIN_INK)
 			big.position = Vector2(UiTheme.SP_S + TERM_HEART + UiTheme.SP_XS, top + TERM_HEART * 0.3)
 			b.add_child(big)
 			var rh: Label = BNotebookLook.word(tr("run health").to_upper(), UiTheme.font_px(UiTheme.BODY))

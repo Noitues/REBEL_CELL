@@ -15,9 +15,6 @@ extends BView
 ## 11-01), Tab / Shift+Tab cycle the legal wedges and Enter plays there; Space = COMMIT, Z = ROLLBACK, Esc / right-click = put it back; during the replay any key or click skips it.
 ## Intents: `play:HI[@SEG|@+1|@-1]`, `end`, `undo`, `continue`.
 
-## A view-found refusal (a wedge the held program cannot target): the game shows it on the refusal line.
-signal refused(text: String)
-
 ## SC7a (A4): the wheel sits high so the half-page hand can lie under it; the plates stand either side.
 const CENTER := Vector2(640, 280)
 const R_OUT := 222.0
@@ -630,7 +627,7 @@ func _schedule_name(s: TakeoverState, t: int) -> String:
 func _health_plaque(s: TakeoverState, line: String) -> Control:
 	var box := VBoxContainer.new()
 	box.name = "Health"
-	var l := make_label(line, UiTheme.font_px(UiTheme.TITLE), PENCIL_RED if int(fc["hp_after"]) < s.rhp else INK)
+	var l := make_label(line, UiTheme.font_px(UiTheme.TITLE), INK)  # CO2-b1: red is reserved; the loss is the ticks' pencil yellow below
 	l.add_theme_font_override("font", Palette.display())
 	box.add_child(l)
 	var strip := Control.new()
@@ -643,7 +640,7 @@ func _health_plaque(s: TakeoverState, line: String) -> Control:
 		var n: int = maxi(1, top)
 		var w: float = (strip.size.x - (n - 1) * HEALTH_GAP) / n
 		for k in n:
-			var col: Color = Palette.GAIN if k < after else (PENCIL_RED if k < now else Palette.DESK_METAL)
+			var col: Color = Palette.GAIN if k < after else (PENCIL_YELLOW if k < now else Palette.DESK_METAL)
 			strip.draw_rect(Rect2(k * (w + HEALTH_GAP), 0, w, HEALTH_TICK_H), col))
 	box.add_child(strip)
 	return box
@@ -953,7 +950,7 @@ func _glass_box(edge: Color) -> GlassPanel:
 
 
 ## Critic fight r1 (fight_06 #1, v3_win): the Hud card's RESULT once the fight is over: the result word, what it means,
-## run health kept.
+## run health kept (CO2-b1: the result word says it; no second sentence).
 func _result_card(h: VBoxContainer, s: TakeoverState) -> void:
 	var won: bool = s.outcome == "won"
 	h.add_child(_mono(make_label(tr("RESULT"), UiTheme.font_px(UiTheme.CAPTION), DIM)))
@@ -961,7 +958,6 @@ func _result_card(h: VBoxContainer, s: TakeoverState) -> void:
 	w.name = "ResultWord"
 	w.add_theme_font_override("font", Palette.display())
 	h.add_child(w)
-	h.add_child(_mono(make_label(tr("the room is yours") if won else tr("the operative is out"), UiTheme.font_px(UiTheme.LABEL), INK)))
 	h.add_child(_mono(make_label(tr("health %d / %d kept for the street") % [s.rhp, s.cfg.rhp_max] if won else tr("health %d") % s.rhp,
 		UiTheme.font_px(UiTheme.CAPTION), TEAL)))
 
@@ -1024,19 +1020,18 @@ func _update_hud() -> void:
 		return
 	if held >= 0:
 		var c: TakeoverCardState = s.deck.hand[held]
-		var keys: String = tr("click a looped segment or press its number again  [Esc] put it back")
+		# CO2-b1 (A-210): no instruction line; a refusal is the pencil's circle-and-slash alone (never a second box)
 		if hover >= 0:
 			var a: Dictionary = DefaceMarks.aim(fs, c, hover)
 			if (a["why"] as Dictionary).is_empty():
 				var seq: PackedStringArray = DefaceMarks.pick_words(a, s.segs)
-				_hud_aim.text = tr("%s on %s") % [card_name(c.k), " > ".join(seq)] + "\n" + keys
-			else:
-				_hud_aim.text = String(a["reason"])
+				_hud_aim.text = tr("%s on %s") % [card_name(c.k), " > ".join(seq)]
 		else:
-			_hud_aim.text = tr("%s held") % card_name(c.k) + "\n" + keys
+			_hud_aim.text = tr("%s held") % card_name(c.k)
 		if _readout != null:
 			# the corp's drop readout follows the cursor in the gutter (the forecast plate keeps the hover steps)
 			_readout.text = _hud_aim.text
+			_readout.visible = _readout.text != ""
 			_hud_aim.text = ""
 		return
 	if hover >= 0:
@@ -1061,7 +1056,6 @@ func press_card(hi: int) -> void:
 	var c: TakeoverCardState = s.deck.hand[hi]
 	var w: Dictionary = fs.why_not(c)
 	if not w.is_empty():
-		refused.emit(BWords.why(w))
 		return
 	var d: BCardData = fs.C.card(c.k)
 	if TakeoverSession.TARGETED.has(d.target):
@@ -1091,7 +1085,6 @@ func click_wedge(i: int) -> void:
 	var c: TakeoverCardState = fs.s.deck.hand[held]
 	var w: Dictionary = fs.target_why(c, i)
 	if not w.is_empty():
-		refused.emit(BWords.why(w))
 		return
 	var hi: int = held
 	held = -1
@@ -1518,13 +1511,17 @@ func _lay_aim() -> void:
 		var sg: int = int(p["seg"])
 		var q: Vector2 = content_point(sg)
 		var tag: Vector2 = rim_tag(sg, 0)
-		var bend: Vector2 = CENTER + (prev.lerp(tag, 0.5) - CENTER).normalized() * (R_OUT + look.step_stagger * 2.5)
-		var leg: PackedVector2Array = PencilShapes.bezier(prev, bend, tag - (tag - bend).normalized() * look.step_circle_px, 24)
-		# the first leg (from the held sticker) keeps the aim line's key
-		var leg_key: String = "aim" if first else "aim_%d" % sg
-		first = false
-		_pen.stroke(leg_key, PencilShapes.arrow(leg, look.mark_arrow_px * 0.6, SEED_ARROW + int(p["n"])), GreasePencilMark.Ink.PLAN, _pa())
 		var rr: float = look.pick_radius
+		if first:
+			# CO2-b1 (A-214): the first leg is the kit's bowed grease line from the held sticker into the target loop (the aim
+			# line the A4 path draws), not a straight ray to the rim tag
+			var aim: Dictionary = AimLinePencil.shapes({"from": prev, "to": q, "stop": rr})
+			_pen.stroke("aim", aim["arrow"], GreasePencilMark.Ink.PLAN, _pa())
+		else:
+			var bend: Vector2 = CENTER + (prev.lerp(tag, 0.5) - CENTER).normalized() * (R_OUT + look.step_stagger * 2.5)
+			var leg: PackedVector2Array = PencilShapes.bezier(prev, bend, tag - (tag - bend).normalized() * look.step_circle_px, 24)
+			_pen.stroke("aim_%d" % sg, PencilShapes.arrow(leg, look.mark_arrow_px * 0.6, SEED_ARROW + int(p["n"])), GreasePencilMark.Ink.PLAN, _pa())
+		first = false
 		_pen.circle("pick_%d" % sg, q, Vector2(rr, rr * 0.9), GreasePencilMark.Ink.PLAN, SEED_LOOP + int(p["n"]), _pa(), int(p["n"]) == 1)
 		_pen.circle("pick_c_%d" % sg, tag, Vector2.ONE * look.step_circle_px, GreasePencilMark.Ink.PLAN, SEED_RING + int(p["n"]), _pa())
 		_pen.word("pick_n_%d" % sg, str(int(p["n"])), tag, look.pencil_step, GreasePencilMark.Ink.PLAN, 1.0, _pa())

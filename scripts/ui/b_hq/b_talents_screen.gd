@@ -45,11 +45,6 @@ func _title() -> String:
 	return tr("TALENTS")
 
 
-func _subtitle() -> String:
-	var o: BOperativeState = shown_op()
-	return tr("what %s has, and everything %s could get") % [o.cs.to_upper(), o.cs.to_upper()] if o != null else ""
-
-
 func select_move(m: String) -> bool:
 	if not m.begins_with("talent:"):
 		return false
@@ -162,11 +157,6 @@ func _card(p: Control, o: BOperativeState) -> void:
 	lvl.name = "PickState"
 	lvl.position = Vector2(CARD.position.x, CARD.end.y + 40.0)
 	p.add_child(lvl)
-	var sub := BHqLook.text(tr("a pick at every level up; picks are drawn from the dossier"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION),
-		Palette.TEXT_MID, true)
-	sub.position = Vector2(CARD.position.x, CARD.end.y + 68.0)
-	sub.size = Vector2(CARD.size.x + 10.0, 0)
-	p.add_child(sub)
 
 
 func _has(p: Control, o: BOperativeState) -> void:
@@ -310,7 +300,7 @@ func _dossier(p: Control, o: BOperativeState) -> void:
 			anyk.append(String(k))
 		elif td.class_id.to_upper() == o.cls.to_upper():
 			own.append(String(k))
-	var sub := BHqLook.text(tr("every talent %s could get: %d %s + %d any class . planning only") % [o.cs.to_upper(), own.size(),
+	var sub := BHqLook.text(tr("every talent %s could get: %d %s + %d any class") % [o.cs.to_upper(), own.size(),
 		class_word(o.cls), anyk.size()], Palette.paper(), UiTheme.font_px(UiTheme.CAPTION), ink)
 	sub.position = Vector2(DOSSIER.size.x - sub.get_minimum_size().x - 14.0, 14)
 	f.add_child(sub)

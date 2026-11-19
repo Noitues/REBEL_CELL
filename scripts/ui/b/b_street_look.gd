@@ -38,9 +38,6 @@ const EDGE_PX := 2.0
 ## E5 (red reserved): the final target line's tint (the target's cool cyan) and its Heat (heat orange).
 const FINAL := NetrunStreetInk.TARGET_E
 const HEAT := Palette.HEAT_FLAGGED
-## E5: the state legend strip under the street map: swatch size (px) and the strip height.
-const LEGEND_SWATCH := Vector2(16.0, 8.0)
-const LEGEND_H := 18.0
 
 
 ## The color of ring state `ring` (BStreetStage.Ring: YOU / WALKED lime, NEXT, AHEAD, CUT).

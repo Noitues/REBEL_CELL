@@ -1086,8 +1086,8 @@ func _pill(cost: int, why: Dictionary, hot: bool, done_word: String = "") -> Pan
 	var t: String = BHqWhy.tr_fmt(TextDb.mark("BUY %d cr"), [cost])
 	if short:
 		t = BWorkshopScreen.needs_words(int(why["need"]))
-	elif other:
-		t = done_word if done_word != "" else BHqWhy.text(why)
+	elif other and done_word != "":  # CO2-b1: a refusal is the row's hover (tooltip), never a chip beside the status it repeats
+		t = done_word
 	var l := BHqLook.text(t, Palette.display(), UiTheme.font_px(UiTheme.LABEL if hot else UiTheme.BODY), ink)
 	l.name = "Price"
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -2186,7 +2186,7 @@ func _service(pv: VBoxContainer, word: String, line: String, kind: StringName, c
 ## loadout chips, the picked file's own buys (the slot, restation, a talent pick), the RECRUIT / STASH / TALENTS doors.
 func _build_crew(col: VBoxContainer) -> void:
 	var c: BCampaignState = gs.c
-	var pv := _frame(col, "CREW", tr("Crew"), PLATE_YELLOW, tr("click to open"), SLATE_EDGE, "a", true)
+	var pv := _frame(col, "CREW", tr("Crew"), PLATE_YELLOW, "", SLATE_EDGE, "a", true)
 	var sc := _scroll()
 	pv.add_child(sc)
 	var inner := VBoxContainer.new()
