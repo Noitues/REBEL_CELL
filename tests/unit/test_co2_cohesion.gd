@@ -11,6 +11,8 @@ const Gen := preload("res://tests/unit/test_street_generator.gd")
 const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
 const SCENE := "res://scenes/b/b_game.tscn"
 const DECK_SIZE := 12
+## A word's caps as a share of its font's ascent (the dossier faces), for the table-mark test's word bands.
+const CAP_OF_ASCENT := 0.72
 
 
 func after_each() -> void:
@@ -258,3 +260,56 @@ func test_fit_text_keeps_whole_sentences() -> void:
 	assert_eq(FitText.whole_sentences("One very long first sentence that wraps over several lines in a narrow box", f, 12, 80.0, 1),
 		"One very long first sentence that wraps over several lines in a narrow box", "the first sentence stays whole")
 	assert_false(FitText.whole_sentences(t, f, 12, 150.0, 1).contains("..."))
+
+
+## CO2 batch 2 (end screen won: the TERRITORY loops stacked into white blobs): in the dossier's dense tables every mark is
+## one dark pen underline or tick (Ink.PEN, never white, never a loop), no two marks in a table overlap, and no mark
+## reaches another row's word.
+func test_end_table_marks_never_overlap() -> void:
+	var s := (load("res://scenes/b/b_end.tscn") as PackedScene).instantiate() as BEndScreen
+	var holder := Control.new()
+	holder.size = Vector2(1280, 720)
+	add_child_autofree(holder)
+	holder.add_child(s)
+	s.setup(Golden.replay("01_seed2_won.json")["session"])
+	await wait_process_frames(3)
+	for table: String in ["cell_", "hack_"]:
+		var marks: Array[Rect2] = []
+		var words: Array[Rect2] = []
+		for k: String in s.anchors:
+			if not k.begins_with(table):
+				continue
+			var host: Control = s.anchors[k]
+			for l in host.get_children():
+				if l is Label:
+					# the word's ink: its caps band (baseline up by the caps), not the Label's padded box
+					var lb := l as Label
+					var f: Font = lb.get_theme_font(&"font")
+					var px: int = lb.get_theme_font_size(&"font_size")
+					var k_s: float = lb.get_global_transform().get_scale().y
+					var base_y: float = lb.global_position.y + f.get_ascent(px) * k_s
+					var cap: float = f.get_ascent(px) * CAP_OF_ASCENT * k_s
+					words.append(Rect2(lb.global_position.x, base_y - cap, lb.size.x * k_s, cap))
+			for m in host.find_children("*", "GreasePencilMark", true, false):
+				var gm := m as GreasePencilMark
+				assert_eq(gm.ink, GreasePencilMark.Ink.PEN, "%s: the dossier pen" % k)
+				assert_ne(GreasePencilMark.ink_color(gm.ink), Palette.STICKER_DIE_CUT, "never white")
+				var pts := PackedVector2Array()
+				for st in gm.strokes():
+					assert_false(st.size() > 2 and st[0].distance_to(st[st.size() - 1]) < 2.0, "%s: no closed loop" % k)
+					for p in st:
+						pts.append(gm.get_global_transform() * p)
+				var half: float = gm.width() * 0.5 * gm.get_global_transform().get_scale().y
+				marks.append(PencilShapes.bounds(pts).grow(half))
+		assert_gt(marks.size(), 0, "%s: the won dossier marks its table" % table)
+		for i in marks.size():
+			for j in range(i + 1, marks.size()):
+				assert_false(marks[i].intersects(marks[j]), "%s: marks %d and %d overlap" % [table, i, j])
+		if table == "cell_":
+			# an underline sits under its own word, clear of the words of the row below
+			for mr in marks:
+				var below := 0
+				for w in words:
+					if w.position.y > mr.position.y and mr.intersects(w):
+						below += 1
+				assert_eq(below, 0, "an underline reaches the next row's word")
