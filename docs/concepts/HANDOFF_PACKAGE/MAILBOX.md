@@ -2325,3 +2325,13 @@ building's full height.
    paths and nodes go on top.
 4. **Placement:** a blend of the round 18 and holo war table approaches.
 Process: render one frame, the user reviews it, then the user authorizes more frames.
+
+### A-208 · 2026-11-18 · User: city look direction · LOG
+**References for style:** round 36 (city_unified), round 34 (route_d_city, without the dimming) and round 26 (city motion).
+Round 36 is good, but its building color is bland and needs variation. Our version must surpass past visual quality.
+**Target:**
+- the vibrancy of a neon cyberpunk city;
+- some grunge, as a city in turmoil;
+- wealthy corporations exploiting the working class;
+- a city that looks lived in wherever you look.
+This drives the city view (A-207 item 1), the raid frames built on it, and the procgen city look recipe (slices 6 and 9).
