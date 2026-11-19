@@ -551,6 +551,10 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## broken ("BARRICADE . BROKEN") a loss in HARM (paired with the word).
 @export var event_pop_ink: Color = Palette.TEXT_HI
 @export var event_pop_loss_ink: Color = Palette.HARM
+## A-220: our crew posts (the shield and its callsign plate) and the HELD verdict in PROTECT (paired with the shield glyph
+## and the word HELD), not the noir stage's node cyan.
+@export var feed_post_ink: Color = Palette.PROTECT
+@export var verdict_held_ink: Color = Palette.PROTECT
 @export var pulse_rings_m: Vector3 = Vector3(10.0, 15.0, 21.0)
 @export var fan_k: float = 1.25
 

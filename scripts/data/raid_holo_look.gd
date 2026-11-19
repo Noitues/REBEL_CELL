@@ -13,6 +13,9 @@ extends Resource
 const CONFIG_PATH := "res://content/raid/raid_holo_look.tres"
 ## A-218: the cells are edges on the ground, never bright squares: the fill alpha stays at or under this.
 const CELL_FILL_A_MAX := 0.15
+## UiTheme.STEPS, named here so this content schema never compiles the UI kit (which names the Settings autoload) when
+## a `-s` tool (validate_content's ContentRegistry scan) loads it; test_raid_holo_look keeps the two equal.
+const TYPE_STEPS: Array[int] = [12, 15, 18, 22, 30, 44, 64]
 
 ## Off = the A-205 overhead planning, untouched.
 @export var on: bool = true
@@ -236,7 +239,7 @@ func validate() -> PackedStringArray:
 		out.append("cell edge / tick widths must be > 0, node >= 0, cell_tick_k in 0..0.5")
 	if cell_held_edge_k < 1.0 or pencil_value_lift < 0.0 or pencil_lighten < 0.0 or pencil_lighten > 1.0:
 		out.append("cell_held_edge_k >= 1 (held lifts the edges), pencil_value_lift >= 0, pencil_lighten in 0..1")
-	if not UiTheme.STEPS.has(sticker_step) or loop_grow_px < 0.0:
+	if not TYPE_STEPS.has(sticker_step) or loop_grow_px < 0.0:
 		out.append("sticker_step must be a UiTheme step, loop_grow_px >= 0")
 	return out
 
