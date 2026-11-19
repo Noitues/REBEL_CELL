@@ -40,9 +40,13 @@ func _shot(name: String) -> void:
 	print("b_sc6a_capture: ", name)
 
 
+## Waits until every pencil write-on under the game is complete: words, marks AND the kit's wax-plate arts
+## (GreasePencilArt, which the PencilPlan / PencilWords boards draw on; the Word / Mark test missed them). Two idle
+## passes in a row, because completing one can start another on the next frame.
 func _wait_pencil() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
+	var idle: int = 0
 	for i in PENCIL_WAIT_CAP:
 		var busy: bool = false
 		for n in game.find_children("*", "Node2D", true, false):
@@ -52,7 +56,11 @@ func _wait_pencil() -> void:
 			elif n is GreasePencilMark:
 				(n as GreasePencilMark).complete_motion()
 				busy = busy or (n as GreasePencilMark).motion_running()
-		if not busy:
+			elif n is GreasePencilArt:
+				(n as GreasePencilArt).complete_motion()
+				busy = busy or (n as GreasePencilArt).motion_running()
+		idle = 0 if busy else idle + 1
+		if idle >= 2:
 			return
 		await get_tree().process_frame
 

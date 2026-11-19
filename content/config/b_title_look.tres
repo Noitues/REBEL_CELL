@@ -10,6 +10,11 @@ verb_art = {
 &"overthrow": "overthrow",
 &"simulate": "simulate"
 }
+verb_words = {
+&"breach": {"chip": "Continue", "word": "BREACH"},
+&"overthrow": {"chip": "New campaign", "word": "OVERTHROW"},
+&"simulate": {"chip": "Tutorial", "word": "SIMULATE"}
+}
 city_look = ExtResource("2_city")
 city_corp = &"solace"
 ticker_tag = "PIRATE RADIO 88.1"

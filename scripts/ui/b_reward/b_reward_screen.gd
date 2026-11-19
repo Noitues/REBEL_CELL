@@ -888,7 +888,7 @@ func _build_over_cap(y: float) -> float:
 		f.position = Vector2(0, yy)
 		p.add_child(f)
 		yy += 22.0
-	var stamp: Control = CircledNote.new(tr("unbanked until a rack"))  # A2 art: red marker, circled
+	var stamp: Control = CircledNote.new(tr("unbanked until a rack"))  # A2 art: the pen, circled
 	stamp.position = Vector2(0, yy + UiTheme.SP_XS)
 	p.add_child(stamp)
 	return y + yy + stamp.size.y + UiTheme.SP_M
@@ -1210,7 +1210,7 @@ func _build_cards_page(pg: Control, o: StreetOfferState, k: StringName) -> void:
 		var pr: int = PriceRules.reroll_price(o.rerolls, gs.K)
 		var why: String = "" if gs.c.purse() >= pr else BWords.why({"ok": false, "why": StreetSession.WHY_CREDITS, "price": pr,
 			"have": gs.c.purse()})
-		var rr: Button = BNotebookLook.plain_button(tr("REROLL  %d cr") % pr, UiTheme.font_px(UiTheme.TITLE), BHqLook.cyan().lerp(Palette.PAPER, 0.6))
+		var rr: Button = BNotebookLook.plain_button(tr("REROLL  %d cr") % pr, UiTheme.font_px(UiTheme.TITLE), Palette.PAPER)
 		rr.name = "Move_reroll"
 		rr.set_meta("move", "reroll")
 		rr.position = Vector2(after, UP_RULE_Y + UP_CONTROLS_DY)
