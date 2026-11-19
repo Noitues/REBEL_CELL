@@ -821,7 +821,7 @@ func _build_checklist(k: StringName, y0: float) -> float:
 	if k == K_TERMINAL:
 		var imp_name: String = implant_name(o.imp) if o.imp != "" else tr("none")
 		rows.append([tr("implant: %s") % imp_name, "", sel_term == "implant"])
-		rows.append([tr("upgrade %d payloads") % o.ups.size(), tr("<- selected") if sel_term == "upgrade2" else "", sel_term == "upgrade2"])
+		rows.append([tr("upgrade %d payloads") % o.ups.size(), "", sel_term == "upgrade2"])
 		if s.hp < s.max_hp:
 			rows.append([tr("restore: +%d run health") % gs.K.lv("termHeal"), "", sel_term == "heal"])
 		rows.append([tr("no fight: no Heat, no over-cap"), "", true])

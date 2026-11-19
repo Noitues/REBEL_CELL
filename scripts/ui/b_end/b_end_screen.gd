@@ -64,7 +64,6 @@ const RULER_PX := 14
 ## The papers' drop: eased out on a cubic (durations and offsets are BEndLook's).
 const DROP_EASE := Tween.EASE_OUT
 const DROP_TRANS := Tween.TRANS_CUBIC
-const NOT_AT := Vector2(760, 975)
 const SIGN_RECT := Rect2(430, 905, 220, 40)
 const MUG_CELL := Vector2(200, 360)
 const MUG_PHOTO := Vector2(156, 214)
@@ -589,7 +588,7 @@ func _build_case_closed() -> void:
 	_lbl(blk, tr("CASE CLOSED"), Vector2(0, 0), 28, Palette.body_medium(), Palette.END_STAMP_SOLACE)
 	_lbl(blk, tr("No. %s, closed after raid %d") % [form_no(), gs.c.raids.size()], Vector2(0, 34), 17, Palette.body(), Palette.END_TYPE_SOFT)
 	_lbl(blk, tr("case officer: %s, security ops") % house.auditor, Vector2(0, 56), 17, Palette.body(), Palette.END_TYPE_SOFT)
-	filed_stamp = RubberStamp.new(tr("FILED"), Palette.END_STAMP_SOLACE, 44, -4.0)
+	filed_stamp = RubberStamp.new(tr("FILED"), Palette.END_STAMP_SOLACE if gs.c.result == "won" else Palette.END_TYPE_INK, 44, -4.0)
 	filed_stamp.name = "FiledStamp"
 	filed_stamp.position = FILED_AT - filed_stamp.size * 0.5
 	c.add_child(filed_stamp)
@@ -843,7 +842,7 @@ func _build_mug(mug: Control, p: Dictionary, idx: int, k: float) -> void:
 		anchors["redacted_" + cs] = bar
 	var fate: Dictionary = fate_of(p)
 	var fy: float = ph.y + 70.0 * k
-	var fl := _lbl(mug, String(fate["word"]), Vector2(0, fy), 22, Palette.paper_bold(), Palette.END_STAMP_SOLACE if not alive or String(fate["word"]) == tr(FATE_CAPTURED) else Palette.END_TYPE_INK, ph.x, HORIZONTAL_ALIGNMENT_CENTER)
+	var fl := _lbl(mug, String(fate["word"]), Vector2(0, fy), 22, Palette.paper_bold(), Palette.END_TYPE_INK, ph.x, HORIZONTAL_ALIGNMENT_CENTER)
 	fl.name = "Fate"
 	fate_labels[cs] = fl
 	if String(fate["detail"]) != "":
@@ -979,18 +978,16 @@ func _build_deface(won: bool) -> void:
 	var strike := _fill(deface, Rect2(_at(v, Vector2(0, v.size.y * 0.55)), Vector2(vw, 8)), pink, "Strike")
 	strike.rotation_degrees = -1.0
 	_mark(tr("THE CITY IS OURS."), _at(anchors["marker_line"] as Control), 104, pink, Palette.hand(), -2.0, "CityIsOurs")
-	_mark(tr("still standing"), _at(anchors["hq_bar"] as Control, Vector2(160, -66)), 24, pink, Palette.pencil(), _tilt_of(anchors["hq_bar"] as Control), "StillStanding")
-	_mark(tr("NOT"), NOT_AT, 52, Palette.END_TYPE_INK, Palette.display(), -6.0, "NotSticker")
+	# CO2-b4 (A-210): the verdict, THE CITY IS OURS and WE GOT OUT say the win once; the per-operative FREE x4, STILL STANDING, NOT
+	# and TOO LATE scrawls repeated what the AT LARGE fate lines, the HQ bar and the exhibit already state, so they are gone.
+	# Kept: the verdict strike, THE CITY IS OURS, WE GOT OUT, the exhibit's OURS ring, and the dead operatives' heart + "for <cs>".
 	for p in personnel():
 		var mug: Control = anchors["mug_" + String(p["cs"])]
-		if bool(p["alive"]):
-			_mark(tr("FREE"), _at(mug, Vector2(6, 120)), 56, pink, Palette.hand(), _tilt_of(mug) - 4.0, "Free_" + String(p["cs"]))
-		else:
+		if not bool(p["alive"]):
 			var bar: Control = anchors["redacted_" + String(p["cs"])]
 			var heart := _fill(deface, Rect2(_at(mug, Vector2(MUG_PHOTO.x - 36.0, -22.0)), Vector2(44, 40)), Palette.STICKER_PINK, "Heart_" + String(p["cs"]))
 			heart.rotation_degrees = _tilt_of(mug)
 			_mark(tr("for %s") % String(p["cs"]), _at(bar, Vector2(0, 30)), 26, pink, Palette.hand(), _tilt_of(mug), "For_" + String(p["cs"]))
-	_mark(tr("TOO LATE"), _at(anchors["sticky_foot"] as Control), 40, pink, Palette.pencil(), -2.0, "TooLate")
 	var wgo := _fill(deface, CREW_MARK, Palette.CORP_SOLACE, "CrewMark")
 	wgo.rotation_degrees = -3.0
 	_lbl(wgo, tr("WE GOT OUT."), Vector2(10, 6), 48, Palette.display(), Palette.END_TYPE_INK, CREW_MARK.size.x - 20.0)
