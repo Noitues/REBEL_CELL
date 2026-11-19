@@ -938,6 +938,13 @@ func _init() -> void:
 ## NA-02 ruling O7: a Site whose lot holds no building takes the nearest building within
 ## this many lots (Chebyshev) in the netrun-art contract; past it the export fails.
 @export var art_site_bid_reach_lots: int = 4
+## PG4s (designer 2026-11-18): corporation id -> true while that corporation's HQ fight and design are stubbed. Every corp is stubbed,
+## Solace included; its HQ gets the first dedicated HQ pass, the others later. While the flag is on, the street-route checks skip the
+## links that end on the corporation's HQ approach (the boss site and the sites of tier `hq_stub_min_tier` or above) and count them as a
+## stub (`CityGenFixture.hq_stub_links`); the HQ fight itself runs as it did (no content added, none deleted).
+@export var hq_stub: Dictionary = {&"halcyon": true, &"meridian": true, &"orbital": true, &"solace": true}
+@export var hq_stub_reason: String = "All corp HQ fights and designs stubbed; Solace is the only playable campaign and gets the first dedicated HQ design pass, the others later (designer 2026-11-18)."
+@export var hq_stub_min_tier: int = 3
 ## NA-11: the layout rules (frontage floors, border street width, street r2 height passes) shape the full city at build time.
 @export var layout_rules_on: bool = true
 ## Roof props (the concept's AC units, water tanks, antennas, roof billboards; bible 4.1:

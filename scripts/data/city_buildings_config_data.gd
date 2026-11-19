@@ -117,6 +117,14 @@ const TYPES: Array[StringName] = [&"rowhouse", &"walkup", &"res_slab", &"res_tow
 ## Ground-floor retail: lanes and local faces take this share of the density field's retail_front (arterial / collector faces take all of it).
 @export var local_retail_k: float = 0.5
 
+@export_group("Underground building (PG4s)")
+## A Site whose lot has no surface building within the bid reach gets an underground building: no storeys above ground, this many
+## basement levels (least, most; levels are `CityUndergroundConfigData.level_m`) and a surface entrance (a hatch / stair kiosk) of this
+## footprint (m: width, depth) and height (m) on the Site's lot, so the Site still reads on the map.
+@export var underground_levels: Vector2i = Vector2i(2, 4)
+@export var underground_entrance_m: Vector2 = Vector2(4.0, 3.0)
+@export var underground_entrance_h_m: float = 3.0
+
 
 ## The problems of this config (empty = valid).
 func validate() -> PackedStringArray:
@@ -157,4 +165,7 @@ func validate() -> PackedStringArray:
 			out.append("City buildings: slender_by_type %s must be at least slender_max." % t)
 	if corp_tower_h_m < office_tower_h_m or shed_h_m <= 0.0 or warehouse_h_m <= shed_h_m or rowhouse_storeys < 1 or walkup_storeys < rowhouse_storeys:
 		out.append("City buildings: the type thresholds are out of order.")
+	if underground_levels.x < 1 or underground_levels.y < underground_levels.x or underground_entrance_m.x <= 0.0 or underground_entrance_m.y <= 0.0 \
+			or underground_entrance_h_m <= 0.0:
+		out.append("City buildings: the underground building numbers are out of range.")
 	return out

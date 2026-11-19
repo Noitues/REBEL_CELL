@@ -2218,6 +2218,20 @@ func _pg4q_city_look_config() -> int:
 	bb.slender_by_type = {&"corp_tower": 1.0, &"office_tower": 1.0, &"res_tower": 1.0}
 	if bb.validate().is_empty():
 		fails += 1
+	# PG4s: the underground building numbers (a Site's lot with no surface building) and the per-corp HQ stub flag.
+	print("PG4s underground (expect 2 4 3.0): ", b.underground_levels.x, " ", b.underground_levels.y, " ", b.underground_entrance_h_m)
+	if b.underground_levels != Vector2i(2, 4) or not is_equal_approx(b.underground_entrance_h_m, 3.0):
+		fails += 1
+	var ub := CityBuildingsConfigData.new()
+	ub.underground_levels = Vector2i(0, 1)
+	if ub.validate().is_empty():
+		fails += 1
+	var cc: CityConfig = load("res://content/config/city_config.tres")
+	for corp_id: StringName in [&"halcyon", &"meridian", &"orbital", &"solace"]:
+		if not bool(cc.hq_stub.get(corp_id, false)):
+			fails += 1
+	if cc.hq_stub_reason.is_empty():
+		fails += 1
 	return fails
 
 

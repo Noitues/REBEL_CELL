@@ -69,6 +69,10 @@ static func city(city_seed: int) -> Dictionary:
 	var made: Dictionary = CityA2Builder.pg_buildings(plan)
 	if not made.is_empty():
 		var by_lot: Dictionary = (made["buildings"] as CityBuildings).basements_by_lot()
+		# PG4s: an underground building (a Site's lot with no surface building) carries its own basement levels.
+		for rec: Dictionary in lots["cells"]:
+			if rec.has("underground"):
+				by_lot[(rec["cell"] as Rect2i).position] = int(rec["underground"])
 		for c in cells:
 			cell_basements.append(int(by_lot.get(c.position, -1)))
 	var hqs: Dictionary = {}

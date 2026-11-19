@@ -329,13 +329,8 @@ func test_open_land_corridors_and_sprawl() -> void:
 				in_corridor += 1
 	assert_eq(in_corridor, 0, "the ring's deck runs over open ground")
 	for l: Vector2i in p.a2_sites:
-		var built := false
-		var reach: int = CITY_CONFIG.art_site_bid_reach_lots
-		for dj in range(-reach, reach + 1):
-			for di in range(-reach, reach + 1):
-				var q := l + Vector2i(di, dj)
-				built = built or (R.has_point(q) and kind[(q.y - R.position.y) * R.size.x + (q.x - R.position.x)] == CityA2Builder.K_BUILDING)
-		assert_true(built, "Site %s keeps a building" % l)
+		var built := CityGenFixture.site_has_building(CityA2Builder.lots_for(p, _cfg, NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0), l, CITY_CONFIG.art_site_bid_reach_lots)
+		assert_true(built, "Site %s keeps a building (surface or underground)" % l)
 	CityA2Builder.forget()
 	var again := CityA2Builder.lots_for(p, _cfg, NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0)
 	assert_eq(again["kind"], kind, "the same lots again")

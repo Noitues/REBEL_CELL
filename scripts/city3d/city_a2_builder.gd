@@ -834,7 +834,80 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 	if cfg.city_a2_low_target.y > 0.0 and not use_parcels:
 		_steer_low_rise(res, plan, cfg, hq_centres)
 	CitySolaceDistrict.apply(res, plan, cfg, hq_lots, cell_id, px_per_bu)
+	if use_parcels:
+		seat_site_undergrounds(res, plan, cfg, pg_cs.mpc, pg_field.cfg.bu_per_m() * px_per_bu, cell_id)
 	return res
+
+
+## PG4s: every Site with no surface building within `art_site_bid_reach_lots` (the bid reach of `NetrunArtExport.site_bid`: a building
+## record of `res["cells"]` or an HQ plaza lot) gets an underground building on its own lot (`seat_underground`). With the procgen stack
+## a Site's lot can be a lot of the street graph's network (a street lot, no block lot), so S4 / S5 give it no parcel: the Site keeps
+## its place on the map through the entrance and its basements, and the street raster stays as it is. Returns the seated lots.
+static func seat_site_undergrounds(res: Dictionary, plan: CityPlan, cfg: CampaignConfigData, mpc: float, kb: float, cell_id: StringName) -> Array[Vector2i]:
+	var R: Rect2i = res["rect"]
+	var kind: PackedByteArray = res["kind"]
+	# The lots the model will hold a building on: what `CityLayoutRecorder` records (a lot of the front map that is no plaza or street).
+	var held := {}
+	var cells: Array = res["cells"]
+	var streets_in: Dictionary = res["streets"]
+	var plazas_in: Dictionary = res["plazas"]
+	var front: Dictionary = res["front"]
+	for k: int in front:
+		if plazas_in.has(k) or streets_in.has(k):
+			continue
+		for e: Dictionary in cells[front[k]]["extrusions"]:
+			var cell: Rect2i = e["cell"]
+			for j in range(cell.position.y, cell.end.y):
+				for i in range(cell.position.x, cell.end.x):
+					held[Vector2i(i, j)] = true
+	var reach: int = CityView3D.CONFIG.art_site_bid_reach_lots
+	var site_list: Array = plan.a2_sites.keys()
+	site_list.sort_custom(func(p: Vector2i, q: Vector2i) -> bool: return p.y < q.y if p.y != q.y else p.x < q.x)
+	var seated: Array[Vector2i] = []
+	for sl: Vector2i in site_list:
+		if not R.has_point(sl):
+			continue
+		var served := false
+		for dj in range(-reach, reach + 1):
+			for di in range(-reach, reach + 1):
+				var q := sl + Vector2i(di, dj)
+				if held.has(q) or (R.has_point(q) and kind[(q.y - R.position.y) * R.size.x + (q.x - R.position.x)] == K_PLAZA):
+					served = true
+					break
+			if served:
+				break
+		if served:
+			continue
+		if seat_underground(res, plan, cfg, sl, mpc, kb, cell_id) >= 0:
+			held[sl] = true
+			seated.append(sl)
+	return seated
+
+
+## PG4s, the hook for S8: seats an underground building (`CityUndergroundSeat`) on lot `lot`: a lot record (`res["cells"]`) with the
+## surface entrance as its one extrusion and the key "underground" (the basement levels), the lot's kind unchanged. Returns the record
+## index, or -1 when the lot already holds a record or lies outside the raster. `kb`: height px per metre.
+static func seat_underground(res: Dictionary, plan: CityPlan, cfg: CampaignConfigData, lot: Vector2i, mpc: float, kb: float, cell_id: StringName) -> int:
+	var R: Rect2i = res["rect"]
+	var cells: Array = res["cells"]
+	var front: Dictionary = res["front"]
+	if not R.has_point(lot):
+		return -1
+	var kk := (lot.y - R.position.y) * R.size.x + (lot.x - R.position.x)
+	if front.has(kk) or (res["plazas"] as Dictionary).has(kk):
+		return -1
+	var rec := CityUndergroundSeat.make(plan.city_seed, lot, mpc, load(CityBuildingsConfigData.CONFIG_PATH) as CityBuildingsConfigData)
+	var base := PackedVector2Array()
+	for p: Vector2 in rec["entrance"]:
+		base.append(p / mpc)
+	var terr: StringName = plan.a2.territory(lot.x, lot.y) if plan.a2 != null else &""
+	var seed_i: int = ArtSeed.derive(plan.city_seed, "underground_ink", [lot.x, lot.y]) & 0x7fffffff
+	var cell_r := Rect2i(lot, Vector2i.ONE)
+	cells.append({"cell": cell_r, "underground": int(rec["levels"]), "extrusions": [{"base": base, "z0": 0.0,
+		"h": float(rec["entrance_h_m"]) * kb, "taper": 1.0, "ink": _parcel_ink(cfg, seed_i, terr, cell_id), "terr": terr,
+		"key": seed_i, "cell": cell_r}]})
+	front[kk] = cells.size() - 1
+	return cells.size() - 1
 
 
 static var _pg_build: Dictionary = {}
