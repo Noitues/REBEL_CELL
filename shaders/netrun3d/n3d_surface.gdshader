@@ -19,6 +19,10 @@ uniform float top_y = 10.0;
 uniform float splash_m = 1.6;
 uniform float streak_per_m = 0.9;
 uniform float wet = 0.0;
+// N3D2 (L2 cheat): a value ramp with depth (darker going down) and a rim toward the cut face
+uniform float ramp_y0 = 0.0;
+uniform float ramp_y1 = -16.0;
+uniform float ramp_k = 0.0;
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -97,29 +101,37 @@ void fragment() {
 		col *= mix(0.8, 1.12, h21(floor(p)));
 		col *= 1.0 - clamp(seam, 0.0, 1.0) * 0.5;
 	} else if (pattern == 4) {
-		// fill: gravel speckle
-		float g = h21(floor(uv * 26.0));
-		float g2 = h21(floor(uv * 9.0) + 7.0);
-		col *= mix(0.65, 1.25, g) * mix(0.85, 1.1, g2);
+		// fill: rammed rubble and gravel as soft stones (no per-pixel speckle: it reads as noise at the close pose)
+		vec2 sq = uv * 2.2 + vec2(n1, n2) * 0.6;
+		float stone = smoothstep(0.46, 0.30, length(fract(sq) - 0.5));
+		float sv = h21(floor(sq));
+		col *= mix(0.85, 1.05, n2) * mix(1.0, mix(0.7, 1.25, sv), stone * step(0.35, sv));
+		col *= mix(0.92, 1.0, smoothstep(0.3, 0.7, n1));
 	} else if (pattern == 5) {
 		// clay: horizontal bedding, soft
 		float bed = sin(uv.y * 9.0 + n1 * 5.0) * 0.5 + 0.5;
 		col *= mix(0.82, 1.08, bed) * mix(0.9, 1.1, n2);
 	} else if (pattern == 6) {
 		// water-bearing gravel / water table: dark, wet, glints
-		float g = h21(floor(uv * 18.0));
-		col *= mix(0.7, 1.2, g);
+		// soft wet bands and seep streaks (no per-cell hash: that was the noise patch at the right edge)
+		float band = sin(uv.y * 5.0 + n1 * 3.0) * 0.5 + 0.5;
+		col *= mix(0.78, 1.1, band) * mix(0.85, 1.1, n2);
 		r = 0.18;
-		float glint = step(0.985, h21(floor(uv * 40.0) + 3.0));
-		col += vec3(0.25, 0.55, 0.8) * glint * 0.6;
+		float seep = smoothstep(0.62, 0.75, vnoise(vec2(uv.x * 3.0, uv.y * 0.4) + 5.0));
+		col += vec3(0.12, 0.3, 0.45) * seep * 0.35;
 	} else if (pattern == 7) {
-		// rock: blocky fractures
-		vec2 p = uv * vec2(0.9, 1.4);
-		vec2 i = floor(p + n1 * 0.6);
-		col *= mix(0.72, 1.18, h21(i));
-		vec2 f = fract(p + n1 * 0.6);
-		float crack = step(f.x, 0.03) + step(f.y, 0.035);
-		col *= 1.0 - clamp(crack, 0.0, 1.0) * 0.6;
+		// rock: bedded sandstone / shale, layered with irregular joints (no tiled crack grid), embedded cobbles
+		float bed = floor(uv.y * 1.6 + n1 * 1.2);
+		float bv = h21(vec2(bed, 3.0));
+		col *= mix(0.7, 1.15, bv) * mix(0.88, 1.08, n2);
+		float lam = smoothstep(0.0, 0.06, abs(fract(uv.y * 1.6 + n1 * 1.2) - 0.02));
+		col *= mix(0.55, 1.0, lam);
+		float jx = uv.x * 0.5 + h21(vec2(bed, 9.0)) * 7.0;
+		float joint = step(fract(jx), 0.012) * step(0.55, h21(vec2(bed, floor(jx))));
+		col *= 1.0 - joint * 0.5;
+		vec2 cq = uv * 0.7 + n2 * 0.3;
+		float cob = smoothstep(0.42, 0.36, length(fract(cq) - 0.5)) * step(0.82, h21(floor(cq)));
+		col = mix(col, col * 1.35 + vec3(0.03), cob);
 	} else if (pattern == 8) {
 		// asphalt with puddles (wet, mirror-smooth where the puddle mask is up)
 		float pud = smoothstep(0.52, 0.6, fbm(uv * 0.35 + 11.0));
@@ -157,6 +169,7 @@ void fragment() {
 		col = mix(col, col * vec3(0.95, 0.9, 0.78), grime * 0.4);
 		r = mix(r, 1.0, grime * 0.3 * (1.0 - wet));
 	}
+	col *= 1.0 - ramp_k * smoothstep(ramp_y0, ramp_y1, wpos.y);
 	ALBEDO = col * shade;
 	ROUGHNESS = clamp(r - wet * 0.5, 0.02, 1.0);
 	METALLIC = m;

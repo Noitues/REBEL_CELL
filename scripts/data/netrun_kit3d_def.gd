@@ -61,6 +61,9 @@ const CONTENT_PATH := "res://content/netrun/netrun_3d_kit.tres"
 ## Rain.
 @export var rain_n: int = 900
 @export var rain_color: Color = Color(0.55, 0.65, 0.95, 0.35)
+## N3D2 (A-214): per-layer looks (NetrunDiorama.LAYERS: sky, street, under, rooms): exposure, sat, contrast, ambient, key,
+## glow, fog, the under layer's depth ramp and cut rims, the layer's ink; a missing key falls back to the global numbers.
+@export var layers: Dictionary = {}
 ## The spike's slice (stage metres, x along the street, y up from grade, z toward the camera; the facades' fronts at
 ## z 0): buildings [{id, x0, x1, storeys, type, family, wealth, age}], rooms [{id, kind, up, x0, x1, y0, y1, state,
 ## crew}], the shaft {x0, x1, y_bot}, the sewer {x, y, r}, the gallery {x0, x1, y0, y1}, the strata [{name, y0, y1,
@@ -81,6 +84,9 @@ func validate() -> PackedStringArray:
 	for c: Color in sign_cols:
 		if c.r > 0.85 and c.g < 0.35 and c.b < 0.35:
 			e.append("NetrunKit3dDef: sign colour %s reads red (foes own red)." % c.to_html())
+	for l: String in layers:
+		if not (l in ["sky", "street", "under", "rooms"]):
+			e.append("NetrunKit3dDef: unknown layer %s." % l)
 	if tilt_deg < 0.0 or tilt_deg > 15.0:
 		e.append("NetrunKit3dDef: tilt_deg out of 0..15.")
 	if float(pose_wide.get("size", 0.0)) <= 0.0 or float(pose_close.get("size", 0.0)) <= 0.0:

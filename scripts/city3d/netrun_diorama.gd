@@ -1,13 +1,18 @@
 class_name NetrunDiorama
 extends Node3D
-## N3D spike: one slice of the netrun street as a lit 3D section-cut diorama, assembled from NetrunModuleKit modules and
-## the def's `slice` (content/netrun/netrun_3d_kit.tres): the frontage above grade (the YOU room cut open), the wet street,
-## the section under grade (strata, the next room "1", the sewer main, the pipe gallery, the stair shaft), the route, rain
-## and the backdrop; the night environment (AgX, glow, SSAO, SSR, depth + volumetric fog) and an orthographic camera with
-## a slight tilt, posed wide or close. View only.
+## N3D spike 2 (A-214, "it's not 1 layer does all"): ONE LAYER of the netrun slice as a lit 3D diorama, built from
+## NetrunModuleKit modules and the def's `slice` (content/netrun/netrun_3d_kit.tres), in its own world with its own
+## environment and light (`def.layers[layer]`): "sky" the backdrop and far city, "street" the frontage facades, shop
+## fronts, signs, the wet street and its life and turmoil, "under" the section under grade (strata with their depth ramp,
+## the shaft, sewer, gallery, dressing, the cut rims), "rooms" the cut-open room interiors. NetrunLayerStack composites
+## them with the 2D UI overlay (no route or tag geometry here: A-214). Every layer uses the same orthographic camera.
+## View only.
+
+const LAYERS: Array[String] = ["sky", "street", "under", "rooms"]
 
 var def: NetrunKit3dDef
 var kit: NetrunModuleKit
+var layer: String = "street"
 var camera: Camera3D
 var env: Environment
 var key_light: DirectionalLight3D
@@ -15,18 +20,29 @@ var _content: Node3D
 var pose: String = "wide"
 
 
-## Builds everything for `p_def` (a duplicate the caller may edit; the loaded resource is never changed).
-func build(p_def: NetrunKit3dDef) -> void:
+## Builds layer `p_layer` for `p_def` (a duplicate the caller may edit; the loaded resource is never changed).
+func build(p_def: NetrunKit3dDef, p_layer: String) -> void:
 	def = p_def
+	layer = p_layer
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
 	kit = NetrunModuleKit.new(def, def.seed)
+	if layer == "under":
+		kit.ramp = lv("ramp", Vector3(0.0, -16.0, 0.0))
 	_content = Node3D.new()
-	_content.name = "Slice"
+	_content.name = "Layer_" + layer
 	add_child(_content)
 	_build_env()
-	_build_slice()
+	match layer:
+		"sky":
+			_build_sky()
+		"street":
+			_build_street()
+		"under":
+			_build_under()
+		"rooms":
+			_build_rooms()
 	camera = Camera3D.new()
 	camera.name = "N3DCamera"
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -38,28 +54,38 @@ func build(p_def: NetrunKit3dDef) -> void:
 	set_pose(pose)
 
 
-## Re-applies the environment and light numbers of `def` (the lab's live sliders; no rebuild).
+## The layer's look value `k` (def.layers[layer][k]), else `fallback`.
+func lv(k: String, fallback: Variant) -> Variant:
+	return (def.layers.get(layer, {}) as Dictionary).get(k, fallback)
+
+
+## Re-applies this layer's environment and light numbers (the lab's live sliders; no rebuild).
 func apply_look() -> void:
 	if env == null:
 		return
 	env.tonemap_mode = def.tonemap as Environment.ToneMapper
-	env.tonemap_exposure = def.exposure
-	env.ambient_light_color = def.ambient_color
-	env.ambient_light_energy = def.ambient_energy
-	env.glow_intensity = def.glow_intensity
-	env.glow_bloom = def.glow_bloom
-	env.glow_hdr_threshold = def.glow_threshold
-	env.ssao_intensity = def.ssao_intensity
-	env.ssr_enabled = def.ssr_on
-	env.fog_density = def.fog_density
-	env.fog_light_color = def.fog_color
-	env.volumetric_fog_density = def.vol_fog_density
+	env.tonemap_exposure = float(lv("exposure", def.exposure))
+	env.ambient_light_color = lv("ambient_color", def.ambient_color)
+	env.ambient_light_energy = float(lv("ambient_energy", def.ambient_energy))
+	env.glow_intensity = float(lv("glow_intensity", def.glow_intensity))
+	env.glow_bloom = float(lv("glow_bloom", def.glow_bloom))
+	env.glow_hdr_threshold = float(lv("glow_threshold", def.glow_threshold))
+	env.ssao_intensity = float(lv("ssao", def.ssao_intensity))
+	env.ssr_enabled = false
+	env.fog_enabled = float(lv("fog_density", 0.0)) > 0.0
+	env.fog_density = float(lv("fog_density", 0.0))
+	env.fog_light_color = lv("fog_color", def.fog_color)
+	env.fog_depth_begin = float(lv("fog_begin", 45.0))
+	env.fog_depth_end = float(lv("fog_end", 160.0))
+	env.volumetric_fog_enabled = float(lv("vol_fog", 0.0)) > 0.0
+	env.volumetric_fog_density = float(lv("vol_fog", 0.0))
 	env.volumetric_fog_albedo = def.vol_fog_albedo
-	env.adjustment_saturation = def.adjust_sat
-	env.adjustment_contrast = def.adjust_contrast
-	key_light.light_color = def.key_color
-	key_light.light_energy = def.key_energy
-	key_light.rotation_degrees = Vector3(def.key_angle.x, def.key_angle.y, 0.0)
+	env.adjustment_saturation = float(lv("sat", def.adjust_sat))
+	env.adjustment_contrast = float(lv("contrast", def.adjust_contrast))
+	key_light.light_color = lv("key_color", def.key_color)
+	key_light.light_energy = float(lv("key_energy", def.key_energy))
+	var ka: Vector2 = lv("key_angle", def.key_angle)
+	key_light.rotation_degrees = Vector3(ka.x, ka.y, 0.0)
 	_light_k(_content, def.room_light_k)
 	set_pose(pose)
 
@@ -80,69 +106,96 @@ func set_pose(p: String) -> void:
 	pose = p
 	if camera == null:
 		return
-	var pd: Dictionary = def.pose_close if p == "close" else def.pose_wide
+	camera.transform = pose_transform(def, p)
+	camera.size = float((def.pose_close if p == "close" else def.pose_wide).get("size", 20.0))
+
+
+## The camera transform of pose `p` (every layer's camera stands here). Pure.
+static func pose_transform(d: NetrunKit3dDef, p: String) -> Transform3D:
+	var pd: Dictionary = d.pose_close if p == "close" else d.pose_wide
 	var c: Vector2 = pd.get("centre", Vector2.ZERO)
-	camera.size = float(pd.get("size", 20.0))
-	var tilt: float = deg_to_rad(def.tilt_deg)
-	var basis := Basis.from_euler(Vector3(-tilt, 0.0, 0.0))
-	var target := Vector3(c.x, c.y, float(def.dims.get("aim_z", 4.0)))
-	camera.transform = Transform3D(basis, target + basis.z * float(def.dims.get("cam_dist_m", 80.0)))
+	var basis := Basis.from_euler(Vector3(-deg_to_rad(d.tilt_deg), 0.0, 0.0))
+	var target := Vector3(c.x, c.y, float(d.dims.get("aim_z", 4.0)))
+	return Transform3D(basis, target + basis.z * float(d.dims.get("cam_dist_m", 30.0)))
 
 
 func _build_env() -> void:
 	var we := WorldEnvironment.new()
-	we.name = "N3DEnv"
+	we.name = "N3DEnv_" + layer
 	env = Environment.new()
-	env.background_mode = Environment.BG_COLOR
+	env.background_mode = Environment.BG_COLOR if layer == "sky" else Environment.BG_CLEAR_COLOR
 	env.background_color = def.sky_top
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.glow_enabled = true
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	env.glow_strength = 1.0
-	for i in 7:
-		env.set_glow_level(i, [0.0, 0.6, 0.8, 1.0, 0.8, 0.5, 0.3][i])
-	env.ssao_enabled = true
+	var levels: Array = [0.0, 0.6, 0.8, 1.0, 0.8, 0.5, 0.3]
+	for i in levels.size():
+		env.set_glow_level(i, float(levels[i]))
+	env.ssao_enabled = layer != "sky"
 	env.ssao_radius = 1.2
 	env.ssao_power = 1.4
-	env.ssil_enabled = true
+	env.ssil_enabled = layer != "sky"
 	env.ssil_radius = 3.0
 	env.ssil_intensity = 0.8
-	env.ssr_max_steps = 96
-	env.ssr_fade_in = 0.1
-	env.ssr_fade_out = 2.0
-	env.ssr_depth_tolerance = 0.4
-	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_depth_begin = float(def.dims.get("fog_begin_m", 70.0))
-	env.fog_depth_end = float(def.dims.get("fog_end_m", 200.0))
 	env.fog_depth_curve = 1.2
 	env.fog_sky_affect = 0.0
-	env.volumetric_fog_enabled = true
 	env.volumetric_fog_length = float(def.dims.get("vol_fog_len_m", 140.0))
-	env.volumetric_fog_detail_spread = 1.5
-	env.volumetric_fog_gi_inject = 0.0
 	env.volumetric_fog_anisotropy = 0.4
 	env.adjustment_enabled = true
 	we.environment = env
 	add_child(we)
 	key_light = DirectionalLight3D.new()
-	key_light.name = "NightKey"
-	key_light.shadow_enabled = true
+	key_light.name = "Key_" + layer
+	key_light.shadow_enabled = layer != "sky"
 	key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	key_light.directional_shadow_max_distance = 200.0
+	key_light.directional_shadow_max_distance = 120.0
 	key_light.light_volumetric_fog_energy = 0.4
 	add_child(key_light)
 	apply_look()
 
 
-func _build_slice() -> void:
-	var s: Dictionary = def.slice
-	var x0: float = float(s.get("x0", -24.0))
-	var x1: float = float(s.get("x1", 24.0))
-	var zc: float = float(def.dims.get("cut_z", 10.0))
+func _s() -> Dictionary:
+	return def.slice
+
+
+func _zc() -> float:
+	return float(def.dims.get("cut_z", 10.0))
+
+
+## L0: the sky card, two skyline layers and the A-208 neon in the far city (holo boards, sky lanes).
+func _build_sky() -> void:
+	var s := _s()
+	var x0: float = float(s.get("x0", -30.0))
+	var x1: float = float(s.get("x1", 30.0))
+	var sky := NetrunModuleKit.quad(_content, "SkyCard", Vector3(0.0, 20.0, -150.0), Vector2(400.0, 80.0),
+		kit.emit(def.sky_horizon, float(lv("sky_k", 1.0)), 5, def.sky_top))
+	sky.name = "SkyCard"
+	_content.add_child(kit.skyline(x0 - 40.0, x1 + 40.0, -40.0, 14.0, 34.0, 0))
+	_content.add_child(kit.skyline(x0 - 60.0, x1 + 60.0, -85.0, 20.0, 60.0, 1))
+	for i in int(lv("far_neon_n", 10)):
+		var c: Color = def.sign_cols[int(kit.u(["farneon", i, "c"]) * 97.0) % def.sign_cols.size()]
+		var p := Vector3(lerpf(x0 - 20.0, x1 + 20.0, kit.u(["farneon", i, "x"])), lerpf(10.0, 30.0, kit.u(["farneon", i, "y"])), -38.0)
+		var w: float = lerpf(2.0, 6.0, kit.u(["farneon", i, "w"]))
+		NetrunModuleKit.quad(_content, "FarHolo", p, Vector2(w, w * 0.55), kit.emit(c, float(lv("far_neon_k", 3.0)), 3, c, Vector2(4, 1), float(i)))
+		NetrunModuleKit.quad(_content, "FarHalo", p + Vector3(0, 0, -0.1), Vector2(w * 2.4, w * 1.6), kit.glow_mat(c, 0.35, 1))
+	for i in int(lv("lanes_n", 3)):
+		var c2: Color = def.sign_cols[(i * 3 + 1) % def.sign_cols.size()]
+		var y: float = lerpf(16.0, 28.0, kit.u(["lane", i]))
+		NetrunModuleKit.box_ab(_content, "SkyLane", Vector3(x0 - 60.0, y, -60.0 - 6.0 * float(i)),
+			Vector3(x1 + 60.0, y + 0.08, -59.9 - 6.0 * float(i)), kit.emit(c2, 2.5), false)
+
+
+## L1: the facades (rooms and shops cut open), shop fronts, signs, the street, its life and turmoil, the wet light, rain.
+func _build_street() -> void:
+	var s := _s()
+	var x0: float = float(s.get("x0", -30.0))
+	var x1: float = float(s.get("x1", 30.0))
+	var zc: float = _zc()
 	var rooms: Array = s.get("rooms", [])
-	# above grade: the frontage, each building holed by its rooms over grade (cut open toward the camera)
+	var gf: float = float(def.dims.get("ground_floor_m", 3.8))
 	for b: Dictionary in s.get("buildings", []):
 		var open: Array[Rect2] = []
 		for r: Dictionary in rooms:
@@ -150,28 +203,22 @@ func _build_slice() -> void:
 				open.append(Rect2(float(r["x0"]), float(r["y0"]), float(r["x1"]) - float(r["x0"]), float(r["y1"]) - float(r["y0"])))
 		for sh: Dictionary in s.get("shops", []):
 			if float(sh["x0"]) >= float(b["x0"]) and float(sh["x1"]) <= float(b["x1"]):
-				open.append(Rect2(float(sh["x0"]), 0.0, float(sh["x1"]) - float(sh["x0"]), float(def.dims.get("ground_floor_m", 3.6)) - 0.05))
+				open.append(Rect2(float(sh["x0"]), 0.0, float(sh["x1"]) - float(sh["x0"]), gf - 0.05))
 		_content.add_child(kit.facade(b, open))
-	for r: Dictionary in rooms:
-		if bool(r.get("up", false)):
-			_content.add_child(kit.room(r, 0.0, float(def.dims.get("room_depth_m", 6.0)), bool(r.get("lived", true))))
-		else:
-			_content.add_child(kit.room(r, zc, float(def.dims.get("ug_room_depth_m", 7.0)), bool(r.get("lived", true))))
 	var walk: float = float(def.dims.get("walk_m", 4.0))
 	var wet := Node3D.new()
 	wet.name = "WetStreaks"
 	_content.add_child(wet)
 	for sh: Dictionary in s.get("shops", []):
 		var sc: Color = sh.get("col", Color(1, 0.3, 0.65))
-		_content.add_child(kit.shop_front(float(sh["x0"]), float(sh["x1"]), float(def.dims.get("ground_floor_m", 3.6)),
-			sc, String(sh.get("id", "shop")), String(sh.get("text", "NOODLES"))))
+		_content.add_child(kit.shop_front(float(sh["x0"]), float(sh["x1"]), gf, sc, String(sh.get("id", "shop")), String(sh.get("text", "NOODLES"))))
 		var cx: float = (float(sh["x0"]) + float(sh["x1"])) * 0.5
 		kit.wet_streak(wet, cx, float(sh["x1"]) - float(sh["x0"]), 0.05, walk - 0.3, sc, 1.0, String(sh.get("id", "shop")) + "w")
 		kit.wet_streak(wet, cx, (float(sh["x1"]) - float(sh["x0"])) * 0.6, walk, zc, sc, 0.8, String(sh.get("id", "shop")) + "r")
 	for bs: Dictionary in s.get("blades", []):
 		var bc: Color = bs.get("col", Color(0.3, 0.85, 1.0))
-		_content.add_child(kit.blade_sign(float(bs["x"]), float(bs["y0"]), float(bs["h"]), bc,
-			String(bs.get("id", "blade")), float(bs.get("yaw", 30.0)), String(bs.get("text", "TEA"))))
+		_content.add_child(kit.blade_sign(float(bs["x"]), float(bs["y0"]), float(bs["h"]), bc, String(bs.get("id", "blade")),
+			float(bs.get("yaw", 30.0)), String(bs.get("text", "TEA"))))
 		kit.wet_streak(wet, float(bs["x"]) + 0.4, 0.9, 0.05, walk - 0.3, bc, 0.9, String(bs.get("id", "blade")) + "w")
 		kit.wet_streak(wet, float(bs["x"]) + 0.4, 0.7, walk, zc, bc, 0.9, String(bs.get("id", "blade")) + "r")
 	for r: Dictionary in rooms:
@@ -179,79 +226,100 @@ func _build_slice() -> void:
 			var lp: Dictionary = def.light_presets.get(String(r.get("kind", "terminal")), {})
 			var rc: Color = lp.get("screen", Color(0.4, 0.85, 1.0))
 			kit.wet_streak(wet, (float(r["x0"]) + float(r["x1"])) * 0.5, float(r["x1"]) - float(r["x0"]), 0.05, walk - 0.3, rc, 0.7, "room%s" % str(r["id"]))
+			# the room's light on the street in front of it (the room itself is the rooms layer)
+			NetrunModuleKit.omni(_content, "RoomSpill", Vector3((float(r["x0"]) + float(r["x1"])) * 0.5, 1.6, 1.2), rc, 1.4, 5.0)
 	if s.has("lamp_x"):
 		kit.wet_streak(wet, float(s["lamp_x"]), 2.2, walk + 0.3, zc, def.lamp_color, 1.2, "lamp")
-	for ws: Dictionary in s.get("wet_extra", []):
-		kit.wet_streak(wet, float(ws["x"]), float(ws["w"]), walk, zc, ws.get("col", Color.WHITE), float(ws.get("k", 0.6)), String(ws.get("id", "x")))
-	# the street and the shaft's hatch through the sidewalk
 	var sf: Dictionary = s.get("shaft", {})
 	var holes: Array[Rect2] = []
 	if not sf.is_empty():
 		holes.append(Rect2(float(sf["x0"]), float(sf["z0"]), float(sf["x1"]) - float(sf["x0"]), float(sf["open_z1"]) - float(sf["z0"])))
 	_content.add_child(kit.street(x0, x1, zc, holes))
 	if s.has("lamp_x"):
-		_content.add_child(kit.lamp(float(s["lamp_x"]), float(def.dims.get("walk_m", 4.0)) - 0.4))
-	# under grade: the voids, the strata round them, the shaft, sewer, gallery
-	var voids: Array[Rect2] = []
-	var wt: float = float(def.dims.get("wall_m", 0.3))
-	var sl: float = float(def.dims.get("slab_m", 0.3))
-	for r: Dictionary in rooms:
-		if not bool(r.get("up", false)):
-			voids.append(Rect2(float(r["x0"]) - wt, float(r["y0"]) - sl, float(r["x1"]) - float(r["x0"]) + wt * 2.0,
-				float(r["y1"]) - float(r["y0"]) + sl * 2.0))
-	if not sf.is_empty():
-		voids.append(Rect2(float(sf["x0"]) - 0.3, float(sf["y_bot"]) - 0.3, float(sf["x1"]) - float(sf["x0"]) + 0.6, -float(sf["y_bot"]) + 0.3))
-		_content.add_child(kit.stair_shaft(float(sf["x0"]), float(sf["x1"]), float(sf["y_bot"]), float(sf["z0"]), zc, float(sf["open_z1"])))
-	var sw: Dictionary = s.get("sewer", {})
-	if not sw.is_empty():
-		var hw: float = float(sw["hw"])
-		voids.append(Rect2(float(sw["x"]) - hw, float(sw["y"]) - hw, hw * 2.0, hw * 2.0))
-		_content.add_child(kit.sewer(float(sw["x"]), float(sw["y"]), float(sw["r"]), hw, zc, float(sw.get("len", 14.0))))
-	var ga: Dictionary = s.get("gallery", {})
-	if not ga.is_empty():
-		voids.append(Rect2(float(ga["x0"]) - 0.25, float(ga["y0"]) - 0.25, float(ga["x1"]) - float(ga["x0"]) + 0.5,
-			float(ga["y1"]) - float(ga["y0"]) + 0.5))
-		_content.add_child(kit.gallery(float(ga["x0"]), float(ga["x1"]), float(ga["y0"]), float(ga["y1"]), zc, float(ga.get("depth", 4.0))))
-	_content.add_child(kit.strata(s.get("strata", []), x0, x1, zc, float(def.dims.get("strata_back_m", 24.0)), voids))
-	# the backdrop: a sky gradient card and two skyline layers, hazed by the depth fog
-	var sky := NetrunModuleKit.quad(_content, "SkyCard", Vector3(0.0, 20.0, -150.0), Vector2(400.0, 80.0),
-		kit.emit(def.sky_horizon, 1.0, 5, def.sky_top))
-	sky.name = "SkyCard"
-	_content.add_child(kit.skyline(x0 - 40.0, x1 + 40.0, -40.0, 14.0, 34.0, 0))
-	_content.add_child(kit.skyline(x0 - 60.0, x1 + 60.0, -85.0, 20.0, 60.0, 1))
-	# life without people (A-213): parked cars, a drone, steam from a vent
+		_content.add_child(kit.lamp(float(s["lamp_x"]), walk - 0.4))
 	for v: Dictionary in s.get("vehicles", []):
 		kit.vehicle(_content, float(v["x"]), float(v["z"]), String(v.get("id", "car")), bool(v.get("right", true)))
 	for dr: Dictionary in s.get("drones", []):
 		kit.drone(_content, dr["at"], dr.get("col", Color(0.3, 0.85, 1.0)), String(dr.get("id", "drone")))
 	for sv: Dictionary in s.get("steam", []):
 		kit.steam(_content, sv["at"], String(sv.get("id", "vent")), float(sv.get("h", 3.0)))
-	# the route: walked and next legs, the tags
-	var cols: Dictionary = s.get("route_cols", {})
-	for leg: Dictionary in s.get("route", []):
-		var st: String = String(leg.get("state", "next"))
-		var pts: Array = (leg.get("pts", []) as Array).duplicate()
-		if bool(leg.get("via_shaft", false)) and not sf.is_empty():
-			pts.append_array(kit.shaft_path(float(sf["x0"]), float(sf["x1"]), float(sf["y_bot"]), float(sf["z0"]), zc,
-				float(def.dims.get("route_lift_m", 0.25))))
-			pts.append_array(leg.get("post", []))
-		_content.add_child(kit.route(pts, cols.get(st, Color(1, 0.55, 0.1)), st, st == "next"))
-	for t: Dictionary in s.get("tags", []):
-		_content.add_child(kit.tag(String(t["text"]), t["at"], t.get("col", Color.WHITE), int(t.get("px", 96)),
-			t.get("plate", Color(0, 0, 0, 0)), t.get("plate_size", Vector2.ZERO)))
-	# rain over the street, in front of the frontage
-	var rn: int = def.rain_n
-	if rn > 0:
-		_content.add_child(kit.rain(rn, Vector3(x0, -1.0, 0.5), Vector3(x1, 16.0, zc + 1.0)))
-	# the wet street's reflections: a box-projected probe over the street (SSR's fallback under the ortho camera)
-	var probe := ReflectionProbe.new()
-	probe.name = "StreetProbe"
-	probe.box_projection = true
-	probe.size = Vector3(x1 - x0, 16.0, zc + 2.0)
-	probe.position = Vector3((x0 + x1) * 0.5, 7.0, zc * 0.5)
-	probe.origin_offset = Vector3(0.0, -6.0, 0.0)
-	probe.update_mode = ReflectionProbe.UPDATE_ONCE
-	probe.intensity = 1.0
-	probe.interior = false
-	probe.max_distance = 120.0
-	_content.add_child(probe)
+	var tm: Dictionary = s.get("turmoil", {})
+	for g: Dictionary in tm.get("graffiti", []):
+		kit.graffiti(_content, float(g["x"]), float(g["y"]), float(g.get("z", 0.0)), String(g["id"]))
+	for pz: Dictionary in tm.get("posters", []):
+		kit.poster(_content, float(pz["x"]), float(pz["y"]), float(pz.get("z", 0.0)), String(pz["id"]))
+	for bz: Dictionary in tm.get("barricades", []):
+		kit.barricade(_content, float(bz["x0"]), float(bz["x1"]), float(bz["z"]), String(bz["id"]))
+	for sz: Dictionary in tm.get("shutters", []):
+		kit.shutter_front(_content, float(sz["x0"]), float(sz["x1"]), gf, String(sz["id"]))
+	for pt: Dictionary in tm.get("patches", []):
+		kit.patch(_content, float(pt["x"]), float(pt["y"]), float(pt["w"]), float(pt["h"]), 0.0, String(pt["id"]))
+	for ns: Dictionary in s.get("neon_spill", []):
+		kit.neon_spill(_content, ns["at"], ns["col"], float(ns.get("e", 2.0)), float(ns.get("r", 6.0)))
+	if def.rain_n > 0:
+		_content.add_child(kit.rain(def.rain_n, Vector3(x0, -0.2, 0.5), Vector3(x1, 16.0, zc + 1.0)))
+
+
+## L2: the section under grade: the strata round the voids (rooms, shaft, sewer, gallery), the shaft, sewer and gallery,
+## the dressing (rubble, foundations, cable runs, utility boxes), the cut rims, L2's own fill light.
+func _build_under() -> void:
+	var s := _s()
+	var x0: float = float(s.get("x0", -30.0))
+	var x1: float = float(s.get("x1", 30.0))
+	var zc: float = _zc()
+	var voids: Array[Rect2] = []
+	var wt: float = float(def.dims.get("wall_m", 0.3))
+	var sl: float = float(def.dims.get("slab_m", 0.3))
+	var rim_c: Color = lv("rim_col", Color(0.6, 0.75, 1.0))
+	var rim_k: float = float(lv("rim_k", 1.2))
+	for r: Dictionary in s.get("rooms", []):
+		if not bool(r.get("up", false)):
+			var v := Rect2(float(r["x0"]) - wt, float(r["y0"]) - sl, float(r["x1"]) - float(r["x0"]) + wt * 2.0,
+				float(r["y1"]) - float(r["y0"]) + sl * 2.0)
+			voids.append(v)
+			kit.cut_rim(_content, v, zc, rim_c, rim_k)
+	var sf: Dictionary = s.get("shaft", {})
+	if not sf.is_empty():
+		var v2 := Rect2(float(sf["x0"]) - 0.3, float(sf["y_bot"]) - 0.3, float(sf["x1"]) - float(sf["x0"]) + 0.6, -float(sf["y_bot"]) + 0.3)
+		voids.append(v2)
+		kit.cut_rim(_content, v2, zc, rim_c, rim_k)
+		_content.add_child(kit.stair_shaft(float(sf["x0"]), float(sf["x1"]), float(sf["y_bot"]), float(sf["z0"]), zc, float(sf["open_z1"])))
+	var sw: Dictionary = s.get("sewer", {})
+	if not sw.is_empty():
+		var hw: float = float(sw["hw"])
+		var v4 := Rect2(float(sw["x"]) - hw, float(sw["y"]) - hw, hw * 2.0, hw * 2.0)
+		voids.append(v4)
+		kit.cut_rim(_content, v4, zc, rim_c, rim_k * 0.6)
+		_content.add_child(kit.sewer(float(sw["x"]), float(sw["y"]), float(sw["r"]), hw, zc, float(sw.get("len", 14.0))))
+	var ga: Dictionary = s.get("gallery", {})
+	if not ga.is_empty():
+		var v3 := Rect2(float(ga["x0"]) - 0.25, float(ga["y0"]) - 0.25, float(ga["x1"]) - float(ga["x0"]) + 0.5, float(ga["y1"]) - float(ga["y0"]) + 0.5)
+		voids.append(v3)
+		kit.cut_rim(_content, v3, zc, rim_c, rim_k * 0.6)
+		_content.add_child(kit.gallery(float(ga["x0"]), float(ga["x1"]), float(ga["y0"]), float(ga["y1"]), zc, float(ga.get("depth", 4.0))))
+	_content.add_child(kit.strata(s.get("strata", []), x0, x1, zc, float(def.dims.get("strata_back_m", 24.0)), voids))
+	var ug: Dictionary = s.get("under_dress", {})
+	for rb: Dictionary in ug.get("rubble", []):
+		kit.rubble(_content, float(rb["x0"]), float(rb["x1"]), float(rb["y0"]), float(rb["y1"]), zc, int(rb.get("n", 20)), String(rb["id"]))
+	for fd: Dictionary in ug.get("foundations", []):
+		kit.foundation(_content, float(fd["x"]), float(fd.get("y", -0.7)), zc, String(fd["id"]))
+	for cr: Dictionary in ug.get("cables", []):
+		kit.cable_run(_content, float(cr["x0"]), float(cr["x1"]), float(cr["y"]), zc, int(cr.get("n", 3)), String(cr["id"]))
+	for ub: Dictionary in ug.get("boxes", []):
+		kit.utility_box(_content, ub["at"], int(ub.get("kind", 0)), String(ub["id"]))
+	# L2's own cheat light: a cool front fill so the cut faces read
+	NetrunModuleKit.omni(_content, "CutFill", Vector3((x0 + x1) * 0.5, -3.0, zc + 6.0), lv("fill_col", Color(0.55, 0.6, 0.9)),
+		float(lv("fill_e", 0.0)), 40.0)
+
+
+## L3: the cut-open rooms (their own exposure, so they pop without blowing out), a puddle on each floor under grade.
+func _build_rooms() -> void:
+	var s := _s()
+	var zc: float = _zc()
+	for r: Dictionary in s.get("rooms", []):
+		if bool(r.get("up", false)):
+			_content.add_child(kit.room(r, 0.0, float(def.dims.get("room_depth_m", 6.0)), bool(r.get("lived", true))))
+		else:
+			var rn := kit.room(r, zc, float(def.dims.get("ug_room_depth_m", 7.0)), bool(r.get("lived", true)))
+			_content.add_child(rn)
+			kit.puddle(rn, Vector3((float(r["x0"]) + float(r["x1"])) * 0.5 - 1.2, float(r["y0"]), zc - 1.5), 1.6, "p%s" % str(r["id"]))

@@ -37,7 +37,11 @@ func _build_all(seed: int) -> Node3D:
 	kit.drone(root, Vector3(8.0, 7.0, 6.0), Color(0.3, 0.85, 1.0), "d")
 	kit.steam(root, Vector3(-6.0, 0.0, 7.0), "v", 3.0)
 	root.add_child(kit.rain(64, Vector3(-10, -1, 0), Vector3(10, 10, 10)))
-	root.add_child(kit.route([Vector3(0, 0, 0), Vector3(4, 0, 0)] + kit.shaft_path(0.6, 4.3, -10.0, 1.0, 10.0, 0.25), Color(1, 0.55, 0.1), "next", true))
+	kit.graffiti(root, -5.0, 1.5, 0.0, "g")
+	kit.barricade(root, 2.0, 6.0, 3.2, "b")
+	kit.rubble(root, -10.0, 10.0, -1.0, -3.0, 10.0, 12, "r")
+	kit.cable_run(root, -10.0, 10.0, -1.5, 10.0, 3, "c")
+	kit.foundation(root, 0.0, -0.7, 10.0, "f")
 	return root
 
 
@@ -84,3 +88,11 @@ func _names(n: Node, out: Array[String]) -> void:
 	out.append(String(n.name))
 	for c in n.get_children():
 		_names(c, out)
+
+
+func test_no_route_or_tag_geometry_a214() -> void:
+	var kit := NetrunModuleKit.new(def, 1)
+	assert_false(kit.has_method("route"), "A-214: routes are the overlay's pencil, never 3D geometry")
+	assert_false(kit.has_method("tag"), "A-214: tags are the overlay's stickers, never 3D geometry")
+	for layer: String in NetrunDiorama.LAYERS:
+		assert_true(def.layers.has(layer), "the kit has a look for layer %s" % layer)

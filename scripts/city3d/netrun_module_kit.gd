@@ -1,7 +1,7 @@
 class_name NetrunModuleKit
 extends RefCounted
 ## N3D spike (2026-11-18): the lit 3D netrun diorama's module builder. Every module (room shell by kind, facade segment,
-## strata slab stack, sewer bore, pipe gallery, stair shaft, street strip, lamp, signs, vehicles, drones, steam, rain, route, backdrop; A-213: no people) is
+## strata slab stack, sewer bore, pipe gallery, stair shaft, street strip, lamp, signs, vehicles, drones, steam, rain, turmoil, underground dressing, backdrop; A-213: no people; A-214: no route or tag geometry, the overlay draws those in pencil and stickers) is
 ## built from parameters and NetrunKit3dDef (content/netrun/netrun_3d_kit.tres) as plain low-poly meshes under one
 ## Node3D, lit by the scene. Deterministic: every choice is a draw ArtSeed.derive(seed, NETRUN_KIT_STREAM, ["n3d", ...]),
 ## so the same def, seed and parameters give the same nodes (`digest`). View only; it never reads or writes game state.
@@ -19,6 +19,8 @@ var def: NetrunKit3dDef
 var seed: int
 var _mats: Dictionary = {}
 var _win_mat: ShaderMaterial = null
+## N3D2 (L2's cheat): every surface this kit makes darkens with depth: (y0, y1, k) (k 0 = off).
+var ramp: Vector3 = Vector3(0.0, -16.0, 0.0)
 
 
 func _init(p_def: NetrunKit3dDef, p_seed: int) -> void:
@@ -63,6 +65,9 @@ func surface(name: String, grime: float = 0.0, foot: float = 0.0, top: float = 1
 	m.set_shader_parameter(&"top_y", top)
 	m.set_shader_parameter(&"splash_m", d("splash_m"))
 	m.set_shader_parameter(&"streak_per_m", d("streak_per_m"))
+	m.set_shader_parameter(&"ramp_y0", ramp.x)
+	m.set_shader_parameter(&"ramp_y1", ramp.y)
+	m.set_shader_parameter(&"ramp_k", ramp.z)
 	_mats[key] = m
 	return m
 
@@ -245,7 +250,8 @@ func facade(b: Dictionary, open: Array[Rect2] = []) -> Node3D:
 	# the depth: side returns and the back, the roof slab (so the cut rooms read as inside a building)
 	box_ab(root, "SideL", Vector3(x0, 0.0, -depth), Vector3(x0 + wt, top + d("parapet_m"), -wt), wall)
 	box_ab(root, "SideR", Vector3(x1 - wt, 0.0, -depth), Vector3(x1, top + d("parapet_m"), -wt), wall)
-	box_ab(root, "Back", Vector3(x0, 0.0, -depth), Vector3(x1, top, -depth + wt), wall)
+	for rb: Rect2 in cut(Rect2(x0, 0.0, x1 - x0, top), gholes):  # holed behind the cut rooms: L3 shows through, not a dark back
+		box_ab(root, "Back", Vector3(rb.position.x, rb.position.y, -depth), Vector3(rb.end.x, rb.end.y, -depth + wt), wall)
 	box_ab(root, "Roof", Vector3(x0, top - d("slab_m"), -depth), Vector3(x1, top, -wt), trim)
 	# storey slabs (cornice bands proud of the wall) and the parapet cap
 	for s in range(1, n):
@@ -725,7 +731,7 @@ func stair_shaft(x0: float, x1: float, y_bot: float, z0: float, zc: float, open_
 		box_ab(root, "Landing", Vector3(lx0, yb - 0.22, z0 + 0.2), Vector3(lx0 + land, yb, zc - 0.05), step_m)
 		# the rail along the flight (a thin box at 0.9 m over the nosings)
 		var rail_mi := box(root, "Rail", Vector3((xa + xb) * 0.5, (ya + yb) * 0.5 + 0.9, sz1 - 0.1),
-			Vector3(Vector2(xb - xa, yb - ya).length(), 0.05, 0.05), rail, false)
+			Vector3(Vector2(xb - xa, yb - ya).length(), d("rail_m"), d("rail_m")), rail, false)
 		rail_mi.rotation.z = atan2(yb - ya, xb - xa) if right else atan2(ya - yb, xa - xb)
 		# a caged bulkhead light per landing
 		var lamp_x: float = lx0 + land * 0.5
@@ -955,71 +961,6 @@ func rain(n: int, lo: Vector3, hi: Vector3) -> MultiMeshInstance3D:
 	return mi
 
 
-## A route leg through `pts` (stage points): an emissive bar `route_w_m` thick per segment in `col`, joints, and an arrow
-## head at the end when `arrow`.
-func route(pts: Array, col: Color, nm: String, arrow: bool = false) -> Node3D:
-	var root := Node3D.new()
-	root.name = "Route_" + nm
-	var w: float = d("route_w_m")
-	var m: ShaderMaterial = emit(col, def.route_emit)
-	for i in pts.size() - 1:
-		var a: Vector3 = pts[i]
-		var b: Vector3 = pts[i + 1]
-		var seg := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(w, w, a.distance_to(b) + w)
-		seg.mesh = bm
-		seg.name = "Seg"
-		seg.material_override = m
-		seg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(seg)
-		seg.position = (a + b) * 0.5
-		if a.distance_to(b) > 0.001:
-			var up := Vector3.UP if absf((b - a).normalized().dot(Vector3.UP)) < 0.99 else Vector3.RIGHT
-			seg.basis = Basis.looking_at(b - a, up)
-	if arrow and pts.size() >= 2:
-		var a2: Vector3 = pts[pts.size() - 2]
-		var b2: Vector3 = pts[pts.size() - 1]
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.0
-		cone.bottom_radius = w * 2.6
-		cone.height = w * 5.0
-		cone.radial_segments = 4
-		var head := MeshInstance3D.new()
-		head.name = "Arrow"
-		head.mesh = cone
-		head.material_override = m
-		root.add_child(head)
-		head.position = b2
-		var dir: Vector3 = (b2 - a2).normalized()
-		var side: Vector3 = dir.cross(Vector3.FORWARD if absf(dir.dot(Vector3.FORWARD)) < 0.99 else Vector3.RIGHT).normalized()
-		head.basis = Basis(side, dir, side.cross(dir))
-	return root
-
-
-## A tag in the world (YOU / the next room's number): display lettering in `col`, unshaded, facing the camera, with an
-## optional dark plate behind it.
-func tag(text: String, at: Vector3, col: Color, px: int, plate: Color = Color(0, 0, 0, 0), plate_size: Vector2 = Vector2.ZERO) -> Node3D:
-	var root := Node3D.new()
-	root.name = "Tag_" + text
-	root.position = at
-	if plate.a > 0.0:
-		box(root, "Plate", Vector3(0.0, 0.0, -0.04), Vector3(plate_size.x, plate_size.y, 0.06), emit(plate, 3.0), false)
-	var l := Label3D.new()
-	l.name = "Text"
-	l.text = text
-	l.font = Palette.display()
-	l.font_size = px
-	l.pixel_size = d("tag_pixel_m")
-	l.modulate = col
-	l.outline_size = 0
-	l.shaded = false
-	l.double_sided = false
-	l.no_depth_test = false
-	root.add_child(l)
-	return root
-
-
 ## A backdrop of towers far behind the frontage (seeded widths, heights, window cells), from x0 to x1 at z `z`.
 func skyline(x0: float, x1: float, z: float, h_lo: float, h_hi: float, layer: int) -> Node3D:
 	var root := Node3D.new()
@@ -1043,6 +984,162 @@ func skyline(x0: float, x1: float, z: float, h_lo: float, h_hi: float, layer: in
 		x += w
 		i += 1
 	return root
+
+
+# ------------------------------------------------------------------------------------------------- N3D2: turmoil
+
+## Graffiti on a wall at (x, y) on the plane z: a spray tag in the marker face, lit by the scene (paint, not neon), turned a
+## little, colour from the def's graffiti swatches; `key` seeds it.
+func graffiti(parent: Node3D, x: float, y: float, z: float, key: String) -> void:
+	var words: PackedStringArray = def.dims.get("graffiti_words", PackedStringArray(["CELL"]))
+	var cols: PackedColorArray = def.dims.get("graffiti_cols", PackedColorArray([Color(1, 0.3, 0.65)]))
+	var l := Label3D.new()
+	l.name = "Graffiti_" + key
+	l.text = words[int(u([key, "w"]) * 97.0) % words.size()]
+	l.font = Palette.display()
+	l.font_size = 96
+	l.pixel_size = lerpf(0.006, 0.011, u([key, "s"]))
+	var c: Color = cols[int(u([key, "c"]) * 97.0) % cols.size()]
+	l.modulate = c
+	l.outline_size = 18
+	l.outline_modulate = Color(0.05, 0.04, 0.08, 0.9)
+	l.shaded = true
+	l.double_sided = false
+	l.position = Vector3(x, y, z + EPS * 2.0)
+	l.rotation.z = lerpf(-0.12, 0.12, u([key, "r"]))
+	parent.add_child(l)
+
+
+## A torn poster pasted on a wall (paper, lit), `key` seeds its colour and size.
+func poster(parent: Node3D, x: float, y: float, z: float, key: String) -> void:
+	var cols: PackedColorArray = def.dims.get("poster_cols", PackedColorArray([Color(0.9, 0.85, 0.7)]))
+	var m: ShaderMaterial = surface("paper").duplicate() as ShaderMaterial
+	var c: Color = cols[int(u([key, "c"]) * 97.0) % cols.size()]
+	m.set_shader_parameter(&"albedo", Vector3(c.r, c.g, c.b))
+	var w: float = lerpf(0.6, 1.0, u([key, "w"]))
+	var q := quad(parent, "Poster_" + key, Vector3(x, y, z + EPS * 1.5), Vector2(w, w * 1.4), m)
+	q.rotation.z = lerpf(-0.06, 0.06, u([key, "r"]))
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## A barricade at the kerb from x0 to x1 at z: jersey blocks, crossed planks, a tyre and a cone (amber, never red).
+func barricade(parent: Node3D, x0: float, x1: float, z: float, key: String) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Barricade_" + key
+	parent.add_child(root)
+	var conc: ShaderMaterial = surface("concrete", 0.7, 0.0, 1.0, 5.0)
+	var wood: ShaderMaterial = surface("plank")
+	var x: float = x0
+	var i: int = 0
+	while x < x1 - 1.0:
+		var blk := box(root, "Jersey", Vector3(x + 0.9, 0.45, z), Vector3(1.8, 0.9, 0.6), conc)
+		blk.rotation.y = lerpf(-0.12, 0.12, u([key, "j", i]))
+		x += 2.0
+		i += 1
+	for k in 3:
+		var pl := box(root, "Plank", Vector3(lerpf(x0, x1, 0.25 + 0.25 * float(k)), 1.05, z + 0.1), Vector3(2.4, 0.18, 0.06), wood)
+		pl.rotation.z = (0.35 if k % 2 == 0 else -0.3) + lerpf(-0.1, 0.1, u([key, "p", k]))
+	cyl(root, "Tyre", Vector3(x1 + 0.2, 0.3, z + 0.3), 0.36, 0.25, surface("rubber"), Vector3(0.3, 0.0, 1.3), 12)
+	var cone_m := surface("cone_paint")
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.04
+	cm.bottom_radius = 0.2
+	cm.height = 0.6
+	cm.radial_segments = 8
+	var cn := MeshInstance3D.new()
+	cn.name = "Cone"
+	cn.mesh = cm
+	cn.material_override = cone_m
+	cn.position = Vector3(x0 - 0.5, 0.45, z + 0.4)
+	root.add_child(cn)
+	var tape: Color = def.dims.get("tape_col", Color(1.0, 0.8, 0.1))
+	box_ab(root, "Tape", Vector3(x0 - 0.5, 0.95, z + 0.38), Vector3(x1 + 0.2, 1.0, z + 0.4), emit(tape, 1.2), false)
+	return root
+
+
+## A shuttered ground-floor front (x0..x1, 0..h) at the facade: a rolled-down metal shutter with grime and a patch,
+## graffiti over it.
+func shutter_front(parent: Node3D, x0: float, x1: float, h: float, key: String) -> void:
+	box_ab(parent, "ShutterDown_" + key, Vector3(x0, 0.15, 0.02), Vector3(x1, h - 0.5, 0.1), surface("shutter", 0.75, 0.15, h, 6.0))
+	box_ab(parent, "ShutterBox_" + key, Vector3(x0 - 0.1, h - 0.5, 0.0), Vector3(x1 + 0.1, h - 0.15, 0.3), surface("metal_dirty", 0.6))
+	graffiti(parent, (x0 + x1) * 0.5 + lerpf(-0.8, 0.8, u([key, "gx"])), 1.4, 0.1, key + "g")
+
+
+## A mismatched repair patch on a wall (a panel swatch, A-208 patch_panels).
+func patch(parent: Node3D, x: float, y: float, w: float, h: float, z: float, key: String) -> void:
+	var names: Array = ["panel", "metal_rust", "concrete", "plank"]
+	box(parent, "Patch_" + key, Vector3(x, y, z + 0.03), Vector3(w, h, 0.05), surface(String(names[int(u([key, "m"]) * 97.0) % names.size()]), 0.5, y - h, y + h, 9.0))
+
+
+## Neon spill: a coloured light washing a stretch of facade (the A-208 / HQ magenta and cyan), with a soft halo card.
+func neon_spill(parent: Node3D, at: Vector3, col: Color, e: float, r: float) -> void:
+	var l := omni(parent, "NeonSpill", at, col, e, r)
+	l.light_specular = 0.6
+	var q := quad(parent, "SpillHalo", Vector3(at.x, at.y, EPS * 4.0), Vector2(r * 1.2, r * 0.9), glow_mat(col, d("halo_k") * 0.35, 1))
+	q.name = "SpillHalo"
+
+
+# ------------------------------------------------------------------------------------------ N3D2: underground dressing
+
+## Rubble scattered along y (a band from x0 to x1 just behind the cut zc): broken blocks and bricks in the fill.
+func rubble(parent: Node3D, x0: float, x1: float, y0: float, y1: float, zc: float, n: int, key: String) -> void:
+	var names: Array = ["concrete_cut", "brick", "stratum_rock", "concrete"]
+	for i in n:
+		var w: float = lerpf(0.15, 0.7, pow(u([key, i, "w"]), 2.0))
+		var h: float = w * lerpf(0.4, 0.9, u([key, i, "h"]))
+		var c := Vector3(lerpf(x0, x1, u([key, i, "x"])), lerpf(y0, y1, u([key, i, "y"])), zc + 0.02)
+		var b := box(parent, "Rubble", c, Vector3(w, h, 0.12), surface(String(names[int(u([key, i, "m"]) * 97.0) % names.size()]), 0.3, y1, y0, float(i)), false)
+		b.rotation.z = lerpf(-0.7, 0.7, u([key, i, "r"]))
+
+
+## A cable run / conduit bundle along x at height y, proud of the cut face: `n` lines in the service colours, with clips.
+func cable_run(parent: Node3D, x0: float, x1: float, y: float, zc: float, n: int, key: String) -> void:
+	var cols: Array = ["cable", "pipe_gas", "conduit", "cable", "pipe_water"]
+	for i in n:
+		var r: float = lerpf(0.035, 0.09, u([key, i, "r"]))
+		cyl(parent, "Conduit", Vector3((x0 + x1) * 0.5, y + 0.16 * float(i), zc + 0.08), r, x1 - x0, surface(String(cols[(i + int(u([key, "c"]) * 5.0)) % cols.size()])), Vector3(0, 0, PI * 0.5), 8)
+	var cx: float = x0 + 0.8
+	while cx < x1:
+		box(parent, "Clip", Vector3(cx, y + 0.08 * float(n), zc + 0.1), Vector3(0.06, 0.16 * float(n) + 0.1, 0.08), surface("metal_dark"), false)
+		cx += 1.7
+
+
+## An old foundation under a building: a stepped footing and a stub of brick wall in the fill (x centre, top y).
+func foundation(parent: Node3D, x: float, y_top: float, zc: float, key: String) -> void:
+	var w: float = lerpf(1.6, 2.6, u([key, "w"]))
+	box_ab(parent, "FootWall", Vector3(x - 0.3, y_top - 1.6, zc - 3.0), Vector3(x + 0.3, y_top, zc + 0.01), surface("brick", 0.8, y_top - 1.6, y_top, 3.0), false)
+	box_ab(parent, "Footing", Vector3(x - w * 0.5, y_top - 2.1, zc - 3.0), Vector3(x + w * 0.5, y_top - 1.6, zc + 0.01), surface("concrete_cut", 0.6), false)
+	box_ab(parent, "Footing2", Vector3(x - w * 0.7, y_top - 2.45, zc - 3.0), Vector3(x + w * 0.7, y_top - 2.1, zc + 0.01), surface("concrete_cut", 0.7), false)
+
+
+## A utility box on a wall (a junction box, a meter, a valve wheel), with a status lamp.
+func utility_box(parent: Node3D, at: Vector3, kind: int, key: String) -> void:
+	var lamp: Color = def.dims.get("status_col", Color(0.3, 1.0, 0.6))
+	match kind % 3:
+		0:
+			box(parent, "JunctionBox", at, Vector3(0.6, 0.8, 0.25), surface("metal_dirty", 0.5))
+			box(parent, "Status", at + Vector3(0.18, 0.28, 0.13), Vector3(0.06, 0.06, 0.02), emit(lamp, 6.0), false)
+		1:
+			box(parent, "Meter", at, Vector3(0.45, 0.45, 0.2), surface("metal_dark"))
+			cyl(parent, "Dial", at + Vector3(0, 0, 0.11), 0.14, 0.02, emit(Color(0.9, 0.85, 0.6), 1.0), Vector3(PI * 0.5, 0, 0), 12)
+		_:
+			cyl(parent, "ValveStem", at + Vector3(0, 0, 0.1), 0.05, 0.3, surface("metal_dark"), Vector3(PI * 0.5, 0, 0), 8)
+			cyl(parent, "ValveWheel", at + Vector3(0, 0, 0.26), 0.22, 0.04, surface("pipe_gas"), Vector3(PI * 0.5, 0, 0), 10)
+
+
+## A puddle on a floor (x, y, z): a thin mirror-smooth film.
+func puddle(parent: Node3D, at: Vector3, w: float, key: String) -> void:
+	var p := box(parent, "Puddle_" + key, at + Vector3(0, 0.005, 0), Vector3(w, 0.01, w * lerpf(0.4, 0.8, u([key, "d"]))), surface("puddle"), false)
+	p.rotation.y = lerpf(-0.3, 0.3, u([key, "r"]))
+
+
+## A rim on a cut opening (L2's cheat): a thin lit line round rect `r` (x, y) on the cut plane zc.
+func cut_rim(parent: Node3D, r: Rect2, zc: float, col: Color, k: float) -> void:
+	var w: float = d("rim_m")
+	var m: ShaderMaterial = emit(col, k)
+	for b: Rect2 in [Rect2(r.position.x - w, r.end.y, r.size.x + 2.0 * w, w), Rect2(r.position.x - w, r.position.y - w, r.size.x + 2.0 * w, w),
+			Rect2(r.position.x - w, r.position.y, w, r.size.y), Rect2(r.end.x, r.position.y, w, r.size.y)]:
+		box_ab(parent, "CutRim", Vector3(b.position.x, b.position.y, zc + EPS), Vector3(b.end.x, b.end.y, zc + EPS * 3.0), m, false)
 
 
 ## A stable text digest of `n`'s subtree (names, transforms rounded to mm, mesh sizes, light colours / energies,
