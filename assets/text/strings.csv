@@ -70,6 +70,7 @@ keys,en
 "%d payloads . %d kinds . pick one to UPGRADE, REMOVE or TRANSFORM it","%d payloads . %d kinds . pick one to UPGRADE, REMOVE or TRANSFORM it"
 %d powered,%d powered
 "%d raids queued. A raid leaves the queue at its aftermath, when it is dealt with.","%d raids queued. A raid leaves the queue at its aftermath, when it is dealt with."
+%d sectors at once,%d sectors at once
 %d still at large.,%d still at large.
 %d talent offers wait for the next raid's aftermath.,%d talent offers wait for the next raid's aftermath.
 %d turns,%d turns
@@ -244,7 +245,6 @@ health %d → %d"
 ...,...
 // %s // RANK %d,// %s // RANK %d
 /root,/root
-/root . our HQ,/root . our HQ
 1 FREE MOVE,1 FREE MOVE
 1 NODE,1 NODE
 1 Site DOWN,1 Site DOWN
@@ -1682,6 +1682,7 @@ DEFLECT HEAT,DEFLECT HEAT
 DELETE,DELETE
 DELETE SLOT,DELETE SLOT
 DEPOT,DEPOT
+DEPOT / VAULT,DEPOT / VAULT
 DEVICE,DEVICE
 DISCARD,DISCARD
 DISPATCH,DISPATCH
@@ -3103,7 +3104,7 @@ OPERATIVE LOST,OPERATIVE LOST
 OPTIONS,OPTIONS
 ORDER,ORDER
 ORDER %d cr,ORDER %d cr
-ORDERED  .  arrives next raid,ORDERED  .  arrives next raid
+ORDERED,ORDERED
 ORDERS,ORDERS
 OUR HQ,OUR HQ
 OURS,OURS
@@ -3295,6 +3296,7 @@ Pull a unit one ring in,Pull a unit one ring in
 Purge Threshold,Purge Threshold
 Puts every setting on every tab back to its default.,Puts every setting on every tab back to its default.
 QUEUE %d   SPENT %d   DELETED %d,QUEUE %d   SPENT %d   DELETED %d
+QUEUED,QUEUED
 QUIT,QUIT
 Quit,Quit
 Quit REBEL_CELL?,Quit REBEL_CELL?
@@ -3642,6 +3644,7 @@ SLICE %d DETAIL,SLICE %d DETAIL
 SLICES (on the wheels),SLICES (on the wheels)
 SLOT %s,SLOT %s
 SLOT %s // CELL-%02d,SLOT %s // CELL-%02d
+SLOT +1  %d cr,SLOT +1  %d cr
 SNAP,SNAP
 "SNAP: the ring moves to the nearest slice center, a PERFECT aim.","SNAP: the ring moves to the nearest slice center, a PERFECT aim."
 SOCKET,SOCKET
@@ -4944,7 +4947,6 @@ WARD,WARD
 WAVES LEFT,WAVES LEFT
 WE GOT OUT.,WE GOT OUT.
 WEAK,WEAK
-WEAPON SLOT +1,WEAPON SLOT +1
 WEAPON SLOT +1  (bought %d),WEAPON SLOT +1  (bought %d)
 WEAPONS,WEAPONS
 WEAPONS KEPT,WEAPONS KEPT
@@ -5044,7 +5046,6 @@ back room","ask about the
 back room"
 asset,asset
 at HQ,at HQ
-at Heat %d . %d now,at Heat %d . %d now
 at the crew places: the recruit cost applies,at the crew places: the recruit cost applies
 away,away
 back,back
@@ -5079,7 +5080,6 @@ copy %d of %d,copy %d of %d
 core,core
 "corp HQ street, at closure","corp HQ street, at closure"
 corporate,corporate
-corrupted in the last raid,corrupted in the last raid
 credits + raid assets banked,credits + raid assets banked
 crew after hire,crew after hire
 cut off,cut off
@@ -5103,7 +5103,6 @@ ends the fight,ends the fight
 erase slot %s [A],erase slot %s [A]
 events can heal; the run's end heals fully,events can heal; the run's end heals fully
 every one,every one
-every sector intact,every sector intact
 every tab back to its defaults,every tab back to its defaults
 every talent %s could get: %d %s + %d any class . planning only,every talent %s could get: %d %s + %d any class . planning only
 everything unlocked,everything unlocked
@@ -5121,8 +5120,6 @@ first visit . this visit only,first visit . this visit only
 flagged,flagged
 flatlined,flatlined
 for %s,for %s
-for %s . %d bought,for %s . %d bought
-for stop %d/%d,for stop %d/%d
 form TA-3,form TA-3
 free,free
 from %s,from %s
@@ -5207,7 +5204,6 @@ next turn,next turn
 next: pick one (numbered),next: pick one (numbered)
 no,no
 no HP lost,no HP lost
-no Heat mark left,no Heat mark left
 no beam reaches this district,no beam reaches this district
 no change,no change
 no change: %s,no change: %s
@@ -5215,6 +5211,7 @@ no class talents,no class talents
 no fight,no fight
 "no fight: no Heat, no over-cap","no fight: no Heat, no over-cap"
 no free move: later visit,no free move: later visit
+no mark left,no mark left
 no match,no match
 no merge: into %s's slots or locker,no merge: into %s's slots or locker
 no names. who ran this cell?,no names. who ran this cell?
@@ -5239,6 +5236,7 @@ nothing yet,nothing yet
 noticed,noticed
 notyet,notyet
 now,now
+now %d,now %d
 off,off
 offered,offered
 on %s,on %s
@@ -5251,7 +5249,7 @@ over-cap credits logged,over-cap credits logged
 overrun %d,overrun %d
 own node only,own node only
 page 2 of 2,page 2 of 2
-partitions,partitions
+paid . arrives next raid,paid . arrives next raid
 patrol,patrol
 pay %d Schematics (next %d),pay %d Schematics (next %d)
 payload pick settled,payload pick settled
@@ -5270,7 +5268,6 @@ previous page,previous page
 price,price
 printed,printed
 purge,purge
-queued . Heat %d now,queued . Heat %d now
 queued: %s,queued: %s
 raid,raid
 raid %d,raid %d
@@ -5310,7 +5307,6 @@ sector,sector
 security ops,security ops
 select,select
 selectable,selectable
-several sectors at once,several sectors at once
 shield gone,shield gone
 short of the crew places: the hire is free,short of the crew places: the hire is free
 shot dead,shot dead
@@ -5321,6 +5317,7 @@ slices,slices
 slot %s,slot %s
 slot cost %d   supply %d,slot cost %d   supply %d
 slots,slots
+slots on our server,slots on our server
 soak,soak
 socket,socket
 sold,sold
@@ -5329,10 +5326,12 @@ some,some
 someone on the block saw you hold: hire them,someone on the block saw you hold: hire them
 "spend Cycles: cards, Firmware, slices","spend Cycles: cards, Firmware, slices"
 spinner,spinner
+star %d . %d cr,star %d . %d cr
 stats,stats
 steady_hand_handler,steady_hand_handler
 still standing,still standing
 stock full,stock full
+stock on our server,stock on our server
 stock turns over after every raid,stock turns over after every raid
 "subject's record: %d campaigns won, %d lost, best ICE %s.","subject's record: %d campaigns won, %d lost, best ICE %s."
 supports,supports
@@ -5393,6 +5392,7 @@ wallet %d -> %d,wallet %d -> %d
 warded,warded
 weakest node,weakest node
 weakest threat,weakest threat
+weapon slot +1 for %s . %d bought,weapon slot +1 for %s . %d bought
 "what %s has, and everything %s could get","what %s has, and everything %s could get"
 wheel,wheel
 withdraw,withdraw
