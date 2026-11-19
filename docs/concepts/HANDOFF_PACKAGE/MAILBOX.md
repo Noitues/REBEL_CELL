@@ -2335,3 +2335,13 @@ Round 36 is good, but its building color is bland and needs variation. Our versi
 - wealthy corporations exploiting the working class;
 - a city that looks lived in wherever you look.
 This drives the city view (A-207 item 1), the raid frames built on it, and the procgen city look recipe (slices 6 and 9).
+
+### A-209 · 2026-11-18 · User: city keyframe approved, raid frames, netrun procedural goal · LOG
+- The user approved the A-208 city keyframe (alts/raid_a207/city_keyframe.png): "City is on the right track again! Proceed to the raid frames". The A-207 raid frames 2-4 are being made on that plate.
+- Netrun: the end goal is the procedural street generator matching the plates in ALL seeds and cases, with no hand-made layout in the final product. Order:
+  1. one seed correct;
+  2. then a second and a third;
+  3. then an audit of a sample of seeds.
+- Method:
+  - port the kit proof's rules into NetrunKitPlan, with a golden test of the placements on the E7 fixture;
+  - blind judge each seed against E7, accepting at 7.0 or better.
