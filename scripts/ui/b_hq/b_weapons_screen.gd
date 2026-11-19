@@ -21,6 +21,8 @@ const ROW_BUST := Vector2(70, 96)
 const BAR_STEPS := 6
 ## A sold offer stays on the board, faded to this alpha.
 const SOLD_ALPHA := 0.45
+## The card's foot the text keeps clear for the price tag and the need note (px).
+const TAG_CLEAR := 44.0
 ## The SOLD slip in place of a sold offer's BUY: its tilt (rad) and its text width (px).
 const SLIP_TILT := -0.03
 const SLIP_W := 260.0
@@ -256,13 +258,15 @@ func _card(p: Control, it: Array, at: Vector2) -> void:
 			_bar(b, Vector2(10, y), String(row[0]), int(row[1]), band_col)
 			y += 16.0
 	var d: Resource = (w as Resource) if w != null else gs.RK.devices.get(k)
-	var txt := BHqLook.text(TextDb.t(d, "text") if d != null else "", Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true)
+	var full: String = TextDb.t(d, "text") if d != null else ""
+	var cpx: int = UiTheme.font_px(UiTheme.CAPTION)
+	var room: float = CARD.y - y - TAG_CLEAR - 2.0
+	var txt := BHqLook.text(FitText.whole_sentences(full, Palette.body(), cpx, CARD.x - 20.0,
+		maxi(1, int(room / maxf(Palette.body().get_height(cpx), 1.0)))), Palette.body(), cpx, Palette.TEXT_MID, true)
+	b.tooltip_text = full
 	txt.position = Vector2(10, y + 2.0)
-	txt.size = Vector2(CARD.x - 20.0, CARD.y - y - 46.0)
-	txt.clip_text = true
-	txt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	txt.size = Vector2(CARD.x - 20.0, CARD.y - y - 46.0)
-	txt.max_lines_visible = 3
+	# CO2-b2: the whole text, wrapped (no "..."); it ends above the price tag
+	txt.size = Vector2(CARD.x - 20.0, CARD.y - y - TAG_CLEAR)
 	b.add_child(txt)
 	var price: int = it[3]
 	var tag := PanelContainer.new()

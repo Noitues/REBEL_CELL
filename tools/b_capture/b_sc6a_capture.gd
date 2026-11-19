@@ -49,6 +49,9 @@ func _wait_pencil() -> void:
 			if n is GreasePencilWord:
 				(n as GreasePencilWord).complete_motion()
 				busy = busy or (n as GreasePencilWord).motion_running()
+			elif n is GreasePencilMark:
+				(n as GreasePencilMark).complete_motion()
+				busy = busy or (n as GreasePencilMark).motion_running()
 		if not busy:
 			return
 		await get_tree().process_frame

@@ -82,6 +82,12 @@ var _number: String = ""
 var _title: String = ""
 
 
+## CO2-b2: the bar's buttons wear the kit's display face (they showed the engine's default font).
+static func _bar_font(b: Button) -> void:
+	b.add_theme_font_override("font", Palette.display())
+	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
+
+
 func _init() -> void:
 	name = "HudBar"
 	var band := StyleBoxFlat.new()
@@ -103,6 +109,7 @@ func _init() -> void:
 	menu_button.name = "MenuButton"
 	menu_button.text = tr("MENU")
 	menu_button.tooltip_text = UiTip.fold(tr("Pause: options, codex, save and quit."))
+	_bar_font(menu_button)
 	menu_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	menu_button.pressed.connect(func() -> void: menu_pressed.emit())
 	row.add_child(menu_button)
@@ -128,6 +135,7 @@ func _init() -> void:
 	loadout_button.name = "ViewLoadout"
 	loadout_button.text = tr("VIEW LOADOUT")
 	loadout_button.tooltip_text = UiTip.fold(tr("The operative's deck and spinner (hub core and inner ring included)."))
+	_bar_font(loadout_button)
 	loadout_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	loadout_button.pressed.connect(func() -> void: loadout_pressed.emit())
 	loadout_button.visible = false

@@ -424,9 +424,14 @@ func _up_row(k: String, w: float) -> Control:
 	nm.position = Vector2(tx, 0)
 	row.add_child(nm)
 	var bonus := BRewardLook.text(TextDb.t(d, "plus") if d != null else "", Palette.mono(), UiTheme.font_px(UiTheme.CAPTION) - 2, Palette.TEXT_MID)
+	# CO2-b2: the bonus wraps whole in the room left of the button (it ran under the price tag); the row grows to fit
+	var bw: float = w - tx - UP_BTN_W - UiTheme.SP_S
+	var bpx: int = UiTheme.font_px(UiTheme.CAPTION) - 2
+	var bh: float = Palette.mono().get_multiline_string_size(bonus.text, HORIZONTAL_ALIGNMENT_LEFT, bw, bpx).y
+	bonus.autowrap_mode = TextServer.AUTOWRAP_WORD
 	bonus.position = Vector2(tx, UP_ROW_H * 0.5)
-	bonus.size = Vector2(w - tx - UP_BTN_W - UiTheme.SP_S, UP_ROW_H * 0.5)
-	bonus.clip_text = true
+	bonus.size = Vector2(bw, bh)
+	row.custom_minimum_size.y = maxf(UP_ROW_H, UP_ROW_H * 0.5 + bh + UiTheme.SP_XS)
 	row.add_child(bonus)
 	var b := Button.new()
 	b.name = "Move_impup_" + k
@@ -580,7 +585,7 @@ func _cell(g: Dictionary, op: BOperativeState) -> Control:
 	st.pressed.connect(func() -> void: _select(key))
 	cell.add_child(st)
 	if ids.size() > 1:
-		var n := BRewardLook.text("x%d" % ids.size(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), BRewardLook.STAMP_RED)
+		var n := BRewardLook.text("x%d" % ids.size(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), NotebookLook.shared().pen)
 		n.name = "Count"
 		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		n.position = Vector2(CELL.x - n.get_minimum_size().x - UiTheme.SP_XS, 0)

@@ -197,3 +197,14 @@ func test_shop_facade_bake_has_no_people() -> void:
 	var src: String = FileAccess.get_file_as_string("res://tools/art_bake/mainframe_facade_bake.py")
 	assert_true(src.contains("scene_without_people(gen), '--'"), "Blender runs the scene with figure() taken out")
 	assert_false(src.contains("os.path.join(gen, 'scene.py'), '--'"), "never the raw round 33 scene")
+
+
+## CO2-b2: FitText keeps whole sentences (never an ellipsis or a cut word), the first sentence always.
+func test_fit_text_keeps_whole_sentences() -> void:
+	var f: Font = Palette.body()
+	var t: String = "Its hits ignore armor. Partners: BRAWLER and a long list of other things that wraps."
+	assert_eq(FitText.whole_sentences(t, f, 12, 400.0, 2), t, "room for all: all of it")
+	assert_eq(FitText.whole_sentences(t, f, 12, 150.0, 1), "Its hits ignore armor.", "no room for the second: the first alone")
+	assert_eq(FitText.whole_sentences("One very long first sentence that wraps over several lines in a narrow box", f, 12, 80.0, 1),
+		"One very long first sentence that wraps over several lines in a narrow box", "the first sentence stays whole")
+	assert_false(FitText.whole_sentences(t, f, 12, 150.0, 1).contains("..."))

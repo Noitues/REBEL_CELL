@@ -83,7 +83,8 @@ const PURGE_PREFIX := "PURGE: "
 const CREW_MARK := Rect2(1300, 1000, 286, 70)
 const CLEAR_COLUMN := 40.0
 const HAND_RING_W := 4.0
-const ACID_ALPHA := 0.45
+## How far a territory loop stands off its word (px, per side).
+const LOOP_PAD := Vector2(8.0, 1.0)
 
 ## The fate words of the personnel attachment.
 const FATE_FREE := "AT LARGE"
@@ -627,7 +628,11 @@ func _build_territory() -> void:
 			if word == tr("RETAKEN") or word == tr("CELL"):
 				var cps := PencilSet.under(cell)
 				cps.begin()
-				cps.circle("loop", cell.size * 0.5, cell.size * Vector2(0.5, 0.62), GreasePencilMark.Ink.NOTE, absi(String(s["id"]).hash()) % 97 + 1)
+				# CO2-b2: the loop rounds the word only (its size plus a small pad: rows are one line apart), not the whole cell
+				var wsz: Vector2 = Vector2(Palette.paper_bold().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x,
+					Palette.paper_bold().get_ascent(20))
+				cps.circle("loop", cell.size * 0.5, wsz * 0.5 + LOOP_PAD,
+					GreasePencilMark.Ink.NOTE, absi(String(s["id"]).hash()) % 97 + 1)
 				cps.end()
 			var l := _lbl(cell, word, Vector2(0, -5), 20, Palette.paper_bold(), Palette.END_STAMP_SOLACE if word == tr("RETAKEN") else Palette.END_TYPE_INK, 140, HORIZONTAL_ALIGNMENT_CENTER)
 			cells[String(s["id"])] = l
@@ -966,17 +971,6 @@ func _build_deface(won: bool) -> void:
 	var strike := _fill(deface, Rect2(_at(v, Vector2(0, v.size.y * 0.55)), Vector2(vw, 8)), pink, "Strike")
 	strike.rotation_degrees = -1.0
 	_mark(tr("THE CITY IS OURS."), _at(anchors["marker_line"] as Control), 104, pink, Palette.hand(), -2.0, "CityIsOurs")
-	for id in cells:
-		var cl: Label = cells[id]
-		if cl.text == tr("CELL"):
-			var cr_ := _fill(deface, Rect2(_at(cl.get_parent() as Control), Vector2(140, 23)), Color(Palette.CELL_ACID, ACID_ALPHA), "Fill_" + String(id))
-			cr_.rotation_degrees = _tilt_of(cl.get_parent() as Control)
-	var list: Array = gs.cr.hacks
-	for i in list.size():
-		if gs.c.hacks.has(String((list[i] as Dictionary)["id"])):
-			var row: Control = anchors["hack_%d" % i]
-			var ring := _frame(deface, Rect2(_at(row, Vector2(-6, -2)), Vector2(250, 30)), pink, Color(pink, 0.0), int(HAND_RING_W), "Ring_%d" % i)
-			ring.rotation_degrees = _tilt_of(row)
 	_mark(tr("still standing"), _at(anchors["hq_bar"] as Control, Vector2(160, -66)), 24, pink, Palette.pencil(), _tilt_of(anchors["hq_bar"] as Control), "StillStanding")
 	_mark(tr("NOT"), NOT_AT, 52, Palette.END_TYPE_INK, Palette.display(), -6.0, "NotSticker")
 	for p in personnel():
