@@ -167,10 +167,11 @@ func _build_head() -> void:
 	t.name = "Title"
 	t.position = Vector2(HEAD_X, 26)
 	_frame.add_child(t)
-	var sub := BHqLook.text(_subtitle(), Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
-	sub.name = "Subtitle"
-	sub.position = Vector2(HEAD_X + t.get_minimum_size().x + 18.0, 42)
-	_frame.add_child(sub)
+	if _subtitle() != "":  # CO2-b1 (A-210): the workshop pages carry no subtitle line
+		var sub := BHqLook.text(_subtitle(), Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
+		sub.name = "Subtitle"
+		sub.position = Vector2(HEAD_X + t.get_minimum_size().x + 18.0, 42)
+		_frame.add_child(sub)
 	var x: float = REF.x - 16.0 - ESC_W - 16.0 - TABS.size() * (TAB_W + 6.0)
 	for id in TABS:
 		var b := Button.new()
@@ -212,7 +213,7 @@ func _build_doors() -> void:
 	var rows: Array = [
 		["crew", tr("CREW"), "%d / %d" % [c.crew.size(), gs.K.lv("crewPlaces")], BHqLook.cyan()],
 		["market", tr("MARKET"), tr("%d CREDITS") % c.credits, BHqLook.cyan()],
-		["defense", tr("DEFENSE"), tr("RAID PENDING") if raid_on else tr("HQ %d / %d") % [c.hq_hp, c.hq_max], Palette.HARM]]
+		["defense", tr("DEFENSE"), tr("RAID PENDING") if raid_on else tr("HQ %d / %d") % [c.hq_hp, c.hq_max], BHqLook.cyan()]]
 	var y: float = REF.y - NOTE_H - 10.0 - rows.size() * (DOOR_H + DOOR_GAP)
 	for row in rows:
 		var id: String = row[0]

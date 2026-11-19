@@ -367,25 +367,16 @@ func _clerk(o: StreetOfferState) -> void:
 		var t := BRewardLook.text(tr("1 FREE MOVE"), Palette.display(), title_px + UiTheme.SP_S, BRewardLook.LIME)
 		t.name = "FreeMove"
 		offer.add_child(t)
-		var st: Control = BShopLook.free_stamp(tr("FREE x1"), UiTheme.font_px(UiTheme.CAPTION) + 2)
-		st.position = Vector2(offer.size.x - st.size.x, 0)
-		offer.add_child(st)
+		# CO2-b1 (A-210): the one "1 FREE MOVE" header; its FREE x1 stamp and the pick-one line repeated it. "this visit only"
+		# stays: no other carrier on screen says the free move is not there next time.
 		var when := BRewardLook.text(tr("first visit . this visit only"), Palette.mono(), capt, Palette.TEXT_MID)
 		when.position = Vector2(0, t.get_minimum_size().y + UiTheme.SP_XS)
 		offer.add_child(when)
-		var pick := BRewardLook.text(tr("pick ONE: payload, upgrade or removal"), Palette.hand(), UiTheme.font_px(UiTheme.BODY),
-			Palette.PENCIL_PLAN)
-		pick.name = "PickOne"
-		pick.position = Vector2(0, when.position.y + when.get_minimum_size().y + UiTheme.SP_S)
-		offer.add_child(pick)
 	else:
 		var t2 := BRewardLook.text(tr("PAY AT THE WINDOW"), Palette.display(), title_px + UiTheme.SP_S, Palette.TEXT_HI, true)
 		t2.name = "PayAtWindow"
 		t2.size = Vector2(offer.size.x, 0)
 		offer.add_child(t2)
-		var later := BRewardLook.text(tr("no free move: later visit"), Palette.mono(), capt, Palette.TEXT_MID)
-		later.position = Vector2(0, offer.size.y - later.get_minimum_size().y)
-		offer.add_child(later)
 	var rule := ColorRect.new()
 	rule.color = Color(cy, 0.5)
 	rule.position = Vector2(FACE_X, UP_RULE_Y - UiTheme.SP_XS)
@@ -507,11 +498,6 @@ func _counter(op: BOperativeState) -> void:
 	var head := BShopLook.header_tag(tr("DECK"), Vector2(UiTheme.SP_M, UiTheme.SP_XS))
 	ctr.add_child(head)
 	var capt: int = UiTheme.font_px(UiTheme.CAPTION)
-	var info := BRewardLook.text(tr("%d payloads . %d kinds . pick one to UPGRADE, REMOVE or TRANSFORM it") % [_count_of(FILTER_ALL), _groups.size()],
-		Palette.mono(), capt, Palette.TEXT_MID)
-	info.name = "DeckInfo"
-	info.position = Vector2(head.position.x + head.size.x + UiTheme.SP_M, UiTheme.SP_S)
-	ctr.add_child(info)
 	var tx: float = ROLL.end.x
 	var tabs: Array[String] = [FILTER_ALL]
 	tabs.append_array(_kinds())
@@ -634,12 +620,7 @@ func _fill_strip() -> void:
 	var g: Dictionary = _group(_sel)
 	_strip.visible = true
 	if g.is_empty():
-		var hint := BRewardLook.text(tr("REMOVE and UPGRADE work on ONE copy: each use costs more than the last"), Palette.mono(),
-			UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
-		hint.name = "StripHint"
-		hint.position = Vector2(UiTheme.SP_S, (_strip.size.y - hint.get_minimum_size().y) * 0.5)
-		_strip.add_child(hint)
-		return
+		return  # CO2-b1 (A-210): nothing selected, nothing said (the price on each action says what it costs)
 	var op: BOperativeState = gs.ss.runner()
 	var ids: Array = g["ids"]
 	var card: TakeoverCardState = op.card(int(ids[0]))

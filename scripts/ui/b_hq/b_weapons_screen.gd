@@ -53,10 +53,6 @@ func _title() -> String:
 	return tr("WEAPONS")
 
 
-func _subtitle() -> String:
-	return tr("the armory, and who carries what")
-
-
 func select_move(m: String) -> bool:
 	if m.begins_with("arm:"):
 		var a: Dictionary = BCampaignArmory.parse(m.trim_prefix("arm:"))
@@ -144,9 +140,6 @@ func _chips(p: Control) -> void:
 			refresh())
 		p.add_child(b)
 		x += b.get_minimum_size().x + 8.0
-	var note_l := BHqLook.text(tr("stock turns over after every raid"), Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
-	note_l.position = Vector2(x + 10.0, CHIP_Y + 4.0)
-	p.add_child(note_l)
 
 
 func _cards(p: Control, S: Dictionary) -> void:
@@ -288,6 +281,11 @@ func _card(p: Control, it: Array, at: Vector2) -> void:
 	elif gs.c.credits < price:
 		var strike := PencilNote.new(needs_words(price), Palette.PENCIL_THREAT, -0.08)
 		strike.position = at + Vector2(8, CARD.y - 30.0)
+		# CO2-b1 (A-210): the shortfall shows on the hovered or picked card only (the price tag is the standing state)
+		strike.visible = on
+		strike.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.mouse_entered.connect(func() -> void: strike.visible = true)
+		b.mouse_exited.connect(func() -> void: strike.visible = on)
 		p.add_child(strike)
 
 
@@ -327,7 +325,7 @@ func _roster(p: Control, S: Dictionary) -> void:
 	glass.add_theme_stylebox_override("panel", BHqLook.glass(BHqLook.cyan()))
 	glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(glass)
-	var head := BHqLook.text(tr("ROSTER  .  the buyer gets the weapon  .  2 alike merge"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan())
+	var head := BHqLook.text(tr("ROSTER"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), BHqLook.cyan())
 	head.position = Vector2(12, 8)
 	glass.add_child(head)
 	var by: BOperativeState = buyer_op(S)

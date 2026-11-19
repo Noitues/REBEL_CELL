@@ -15,12 +15,6 @@ const FOOTER_H := 48.0
 const MARGIN_X := 40
 const TRAY_MIN_H := 64.0
 const SLOT_GAP := 8
-## The PICKED mark sits on the name plate's right edge (OP2), level with it, clear of the face.
-const PICKED_MARK_GAP := 4.0
-const PLATE_PAD_X := 18.0
-const PLATE_PAD_Y := 5.0
-const PICKED_MARK_H := 28.0
-const PICKED_MARK_PX := 17
 const CELL_LABEL_H := 28.0
 const PAYLOAD_RULE_W := 2.0
 const HEX_SIDES := 6
@@ -92,7 +86,7 @@ func _card(o: BOperativeState, slot: int) -> Control:
 	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(panel)
-	# the portrait, its class band, the name plate and (picked) the PICKED mark on the plate's edge
+	# the portrait, its class band, the name plate and (picked: the CREW n tab on the card top)
 	var inset: float = look.edge_px + 5.0
 	var face := BHqLook.bust(o.cls, o.cs, Vector2(w - inset * 2.0, look.bust_height))
 	face.position = Vector2(inset, inset)
@@ -115,21 +109,6 @@ func _card(o: BOperativeState, slot: int) -> Control:
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.add_child(BHqLook.text(o.cs.to_upper(), Palette.display(), PLATE_PX, Palette.INK))
 	card.add_child(plate)
-	if on:
-		var mark := PanelContainer.new()
-		mark.name = "PickedMark"
-		var msb: StyleBoxFlat = BHqLook.box(look.picked_edge, look.picked_edge, 0.0, look.chip_corner)
-		msb.content_margin_left = 8.0
-		msb.content_margin_right = 8.0
-		mark.add_theme_stylebox_override("panel", msb)
-		var pf: Font = Palette.display()
-		var plate_w: float = pf.get_string_size(o.cs.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, PLATE_PX).x + PLATE_PAD_X
-		var plate_h: float = pf.get_height(PLATE_PX) + PLATE_PAD_Y
-		mark.position = Vector2(plate.position.x + plate_w + PICKED_MARK_GAP, plate.position.y + (plate_h - PICKED_MARK_H) * 0.5)
-		mark.custom_minimum_size.y = PICKED_MARK_H
-		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		mark.add_child(BHqLook.text(tr("PICKED"), Palette.display(), PICKED_MARK_PX, look.chip_ink))
-		card.add_child(mark)
 	# class chip (filled in the class color) and perk chips (outlined)
 	var chips := HBoxContainer.new()
 	chips.name = "ClassLine"
@@ -324,14 +303,6 @@ func _tray(c: BCampaignState) -> Control:
 	var sv := VBoxContainer.new()
 	sv.add_theme_constant_override("separation", 2)
 	sv.add_child(start)
-	if c.pick.size() < BCampaignSession.PICK_N:
-		# the state prompt sits directly under START, body size, bright type; gone once two are picked
-		var left: int = BCampaignSession.PICK_N - c.pick.size()
-		var prompt: String = tr("Pick two operatives.") if c.pick.is_empty() else (tr("Pick %d more operative.") % left)
-		var pl := BHqLook.text(prompt, Palette.body_medium(), UiTheme.font_px(UiTheme.BASE_SIZE), look.prompt_ink)
-		pl.name = "Prompt"
-		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		sv.add_child(pl)
 	h.add_child(sv)
 	return p
 

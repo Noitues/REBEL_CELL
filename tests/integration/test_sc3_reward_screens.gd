@@ -156,7 +156,7 @@ func test_page_seams_and_words() -> void:
 	await wait_physics_frames(2)
 	assert_eq(seen.size(), 1, "page_shown once for the offer")
 	var hint: Node = v.find_child("ConfirmHint", true, false)
-	assert_not_null(hint, "CONTINUE says what it waits for while nothing is picked")
+	assert_null(hint, "CO2-b1 (A-210): no 'pick one' hint line; CONTINUE is just disabled")
 	v.confirm()
 	assert_ne(game.refusal_text(), "", "CONTINUE with nothing picked is refused in words")
 	var key: String = gs.c.offer.cards[0]
