@@ -2357,3 +2357,12 @@ This drives the city view (A-207 item 1), the raid frames built on it, and the p
 - Fiction for the planning board, in the user's words: "we hacked the corporate signal or just composited the data together onto a tron like view of the city and are observing."
 - Motion: "We can have sonar like pings."
 - Critic note from the user: "not everything needs to match my thinking." The panel is advisory, and the user decides.
+
+### A-212 · 2026-11-18 · User: netrun look restart as a lit 3D diorama, spike first · LOG
+- The user on the 2D kit look: "I don't understand how it continues to look like a 2d flat kindergarten picture". The user chose a 3D spike first.
+- The netrun LAYOUT is kept: NetrunKitCompose and NetrunKitInput, their rules and tests (art/netrun-e 64563f4b3). The RENDERER restarts as a lit 3D section-cut diorama in Godot:
+  - orthographic side camera;
+  - real lights, bloom, fog and wet surfaces;
+  - modules built by a Godot NetrunModuleKit, with A-208 city materials.
+- The spike is one street slice: a facade with the YOU room, the street, strata, room "1", a sewer and a shaft. Brief: D:/rc_tmp/port_b/briefs/N3D_netrun_3d_spike.md. The user judges it before any scale-up.
+- The 2D art polish is on hold. The R2c layout rules landed: routes cross grade only in shafts, plates only on YOU / next / vault, plates read the node's name, and the close view frames above GO / CITY.
