@@ -2394,3 +2394,14 @@ This drives the city view (A-207 item 1), the raid frames built on it, and the p
   - user and state tags (YOU, 1/2, vault) are stickers;
   - no emissive route geometry or glowing arrows in a scene.
 - Brief: D:/rc_tmp/port_b/briefs/N3D2_netrun_layers_ui.md.
+
+### A-215 · 2026-11-18 · User: when netrun levels off, go straight to the cohesion pass · LOG
+- The user: "When netrun levels off, just proceed to cohesion pass. I think we will have a lot of inconsistencies across the game, and will need to iterate lots."
+- **Levels off** means two netrun panel rounds in a row under +0.3, or a user ruling on netrun 3D. Netrun keeps iterating automatically until then.
+- **The cohesion pass (CO2):**
+  - capture every screen in one repeatable sweep;
+  - audit each with the HOUSE lens (STYLE_GUIDE plus the A-rules) and the STYLE lens;
+  - rank the inconsistencies by system;
+  - fix in batches by system, art-owned on art branches and build-owned sent to build with crops;
+  - re-sweep after each batch.
+- Brief: D:/rc_tmp/port_b/briefs/CO2_cohesion_pass.md.
