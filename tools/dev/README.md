@@ -15,6 +15,38 @@ logs (Sept–Nov 2026, ~355k sub-agent turns):
 | manual `du`, "running low on storage" | `python tools/dev/disk_doctor.py` (dry run; `--apply <what>`) | stale worktrees blocking the agent cap; 7 GB git garbage |
 | hand-written conflict scripts for DECISIONS / manifest / strings | `python tools/git/merge_drivers.py install` (once per clone) | merge-wave conflict hours |
 | — | `python tools/dev/session_miner.py --match rebel-cell --out r.json` | the data behind this table; re-run monthly |
+| a cold `run_windowed.py` launch per lab capture | `python tools/dev/lab_server.py capture --scene <tscn> --pose <p>` | engine start + scene build on every frame grab |
 
 Logs from `check.py` go to `D:/rc_tmp/checks/<worktree folder>/` (override with `RC_SCRATCH`). On this machine plain
 `bash` in PowerShell is WSL's; `check.py` finds Git for Windows' bash next to git.
+
+## Lab capture server (`lab_server.py` + `lab_server.gd`)
+
+One quiet windowed Godot per worktree that keeps a lab scene loaded, so a capture costs frames instead of a cold
+launch. Same quiet-window mechanics as `tools/run_windowed.py` (shared code: no focus, Dummy audio, off screen,
+override.cfg only while Godot starts) and the same main-checkout refusal.
+
+    python tools/dev/lab_server.py capture --scene res://tools/city/city_lab.tscn --pose solace:grid --size 1280x720 --frames 40
+    #  -> LAB_CAPTURE <png> 1280x720 reused_scene=True queue_ms= load_ms= render_ms= total_ms= start_ms=
+    python tools/dev/lab_server.py status
+    python tools/dev/lab_server.py stop          # always, before hand-back
+
+- `capture` starts the server if none is live (`start` alone is idempotent), blocks (`--timeout`, default 300 s) and
+  prints the PNG path and timings. Options: `--seed`, `--size WxH`, `--frames`, `--out <png>`, `--arg=--k=v` (repeat; a
+  lab user arg), camera `--pose`, `--zoom`, `--at X,Y`, `--position X,Y,Z`, `--rotation X,Y,Z`, `--look-at X,Y,Z`,
+  `--fov`, or `--camera-json '{...}'`. Exit 0 ok, 1 error reply, 2 refused / bad request, 124 timeout.
+  PNGs default to `D:/rc_tmp/lab_server/<key>/out/<id>.png`; delete them when done.
+- The scene is reused while scene + seed + args stay the same; a camera, size or frames change does not reload it.
+- IPC: a request-file folder `D:/rc_tmp/lab_server/<worktree key>/req` (`<id>.req.json` / `<id>.resp.json`, tmp +
+  rename). No port to clash between worktrees, no firewall prompt, either side can restart, inspectable by hand.
+- State: `D:/rc_tmp/lab_server/<key>/state.json` (pid, process creation time, folders); Godot's log is `godot.log`
+  there. `stop` asks the server to quit and only then kills the recorded PID, after checking (on the same process
+  handle) that it is still a godot executable with the recorded creation time. No other Godot is touched. The server
+  quits by itself after `--idle` seconds without a request (default 600, or `RC_LAB_IDLE_S`).
+- A lab opts in with optional methods on its root (see `tools/city/city_lab.gd`): `lab_is_ready() -> bool`,
+  `lab_set_camera(cam) -> String` (error or ""), `lab_capture() -> Image`, and reading its args from
+  `get_meta("lab_args")` when `has_meta("lab_server")` (and then neither quitting nor walking a state list). Without
+  them the root viewport is captured and the camera fields go to the active Camera3D / Camera2D. A lab that calls
+  `get_tree().quit()` ends the server (the next capture starts a new one).
+- Request rules: `lab_request.gd` and `validate_request` in `lab_server.py`, checked against one shared case table
+  (`lab_request_cases.json`) by `test_dev_tools.py` (LabServer) and `tests/unit/test_lab_server_request.gd`.
