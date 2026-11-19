@@ -9,6 +9,8 @@ extends Node
 ## screen (BStreetView) and the art fixture (tools/b_capture/netrun_plate_fixture). View-side only: never touches state.
 ## `clear()` takes it all off again.
 
+## The least depth of a frontage shop strip beyond its inset (BU).
+const STRIP_MIN_BU := 0.3
 ## How far past each end of the run (lots) the shop band goes on (the frontage fills the frame's width).
 const SHOP_EXT := 8
 ## Lots behind the frontage the band fade's block depth is counted to at most.
@@ -254,7 +256,8 @@ static func _setback(cfg: CityConfig, poly: PackedVector2Array, street: Vector2,
 ## along `dir`, `depth` BU deep from the edge.
 static func strip_poly(cfg: CityConfig, lot: Vector2i, dir: Vector2i, sd: Vector2i, depth: float) -> PackedVector2Array:
 	var i: float = cfg.zr_sb_infill_inset_bu / cfg.lot_bu
-	var dv: float = clampf(depth / cfg.lot_bu, i + 0.05, 1.0)
+	# PG0: the least strip depth is metric (0.3 BU, the old 0.05 of a 6 BU lot), not a share of the lot.
+	var dv: float = clampf(depth / cfg.lot_bu, i + STRIP_MIN_BU / cfg.lot_bu, 1.0)
 	var c0: Vector2 = Vector2(lot) + Vector2(0.5, 0.5)
 	var out := PackedVector2Array()
 	for uv in [Vector2(i, 0.02), Vector2(1.0 - i, 0.02), Vector2(1.0 - i, dv), Vector2(i, dv)]:

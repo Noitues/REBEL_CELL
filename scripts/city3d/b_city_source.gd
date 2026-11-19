@@ -21,8 +21,9 @@ static var _cache: Dictionary = {}
 ## CityModel and its world y0, BU; -1 / the cell's ground when the model has none, prism_bases)}.
 ## `tops` feeds the drawn-building predicate (BCityMap.drawn_building, RC1b / A-142).
 static func city(city_seed: int) -> Dictionary:
-	if _cache.has(city_seed):
-		return _cache[city_seed]
+	var ckey := "%d%s" % [city_seed, CityA2Builder.switches_key(CityPlan.plan_config())]
+	if _cache.has(ckey):
+		return _cache[ckey]
 	var plan := CityPlan.for_seed(city_seed)
 	var lots := CityA2Builder.lots_for(plan, CityPlan.plan_config(), NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0 / CityView3D.CONFIG.height_px_bu)
 	var kind: PackedByteArray = lots["kind"]
@@ -63,14 +64,25 @@ static func city(city_seed: int) -> Dictionary:
 		var b: Array = base.get(r[0], [-1, plan.cell_ground(r[0])])
 		prism_key.append(int(b[0]))
 		base_y.append(float(b[1]))
+	# PG4: the deepest S5 basement of each building cell (empty when the parcel stack is off: the underground planner guesses).
+	var cell_basements := PackedInt32Array()
+	var made: Dictionary = CityA2Builder.pg_buildings(plan)
+	if not made.is_empty():
+		var by_lot: Dictionary = (made["buildings"] as CityBuildings).basements_by_lot()
+		# PG4s: an underground building (a Site's lot with no surface building) carries its own basement levels.
+		for rec: Dictionary in lots["cells"]:
+			if rec.has("underground"):
+				by_lot[(rec["cell"] as Rect2i).position] = int(rec["underground"])
+		for c in cells:
+			cell_basements.append(int(by_lot.get(c.position, -1)))
 	var hqs: Dictionary = {}
 	var rects: Dictionary = plan.hq_rects(NeonCity.HQ_LOTS)
 	for id in rects:
 		hqs[String(id)] = rects[id]
-	var out: Dictionary = {"seed": city_seed, "rect": lots["rect"], "street": street, "cells": cells, "tops": tops, "hqs": hqs, "open": open,
+	var out: Dictionary = {"frontage_alias": lots.get("frontage_alias", {}), "seed": city_seed, "rect": lots["rect"], "street": street, "cells": cells, "tops": tops, "hqs": hqs, "open": open,
 		"lot_bu": CityView3D.CONFIG.lot_bu, "open_kind": open_kind, "ground": ground, "cell_ground": cell_ground,
-		"prism_key": prism_key, "base_y": base_y, "m_per_bu": CityView3D.CONFIG.fr_m_per_bu, "metro": ug["metro"], "tunnel": ug["tunnel"]}
-	_cache[city_seed] = out
+		"prism_key": prism_key, "base_y": base_y, "cell_basements": cell_basements, "m_per_bu": CityView3D.CONFIG.fr_m_per_bu, "metro": ug["metro"], "tunnel": ug["tunnel"]}
+	_cache[ckey] = out
 	return out
 
 

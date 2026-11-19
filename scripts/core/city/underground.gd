@@ -185,8 +185,12 @@ func _lay(lots: Array) -> void:
 			var bid: String = String(lot["bid"])
 			var extra: int = 1 if _pick("basement", bid) >= 0.5 else 0
 			var levels: int = clampi(cfg.basement_min_levels + int(lot.get("floors", 0)) / cfg.floors_per_level + extra, cfg.basement_min_levels, cfg.basement_max_levels)
-			boxes.append(_box(K_BASEMENT, "slab", "reinforced_concrete", ZONE_FRONTAGE, true, half, half + lot_m, cfg.basement_top_m,
-				cfg.basement_top_m + float(levels) * cfg.level_m, false, bid))
+			# PG4: the lot's building has its own S5 basement count (0 = none under it): it replaces the per-lot guess.
+			if int(lot.get("basements", -1)) >= 0:
+				levels = clampi(int(lot["basements"]), cfg.basement_min_levels, cfg.basement_max_levels)
+			if levels > 0:
+				boxes.append(_box(K_BASEMENT, "slab", "reinforced_concrete", ZONE_FRONTAGE, true, half, half + lot_m, cfg.basement_top_m,
+					cfg.basement_top_m + float(levels) * cfg.level_m, false, bid))
 		elif bool(lot.get("open", false)):
 			boxes.append(_box(K_SERVICE, "undercroft", "concrete", ZONE_FRONTAGE, true, half, half + lot_m, cfg.basement_top_m,
 				cfg.basement_top_m + float(cfg.undercroft_levels) * cfg.level_m, false))

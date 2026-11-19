@@ -1,326 +1,103 @@
-# STATE — rules (Campaign B port, slice SY6d: v50 + city-mode mouse test, then the one precommit) — 2026-11-16
+# STATE rules: PG4 parcels + buildings (HANDOFF)
 
-| | |
-|---|---|
-| Session | SY6d fix-rules agent, Opus |
-| Branch / commit | port-b/sy6 (not pushed): "SY6d v50" commit on top of e7ca7612 |
-| Reason | DONE: v50, the city-mode mouse test and the one precommit |
+Branch port-b/pg4-parcels (base 6f25d7bdc + merge of port-campaign-b c6d96f9cb, clean, imported twice).
 
-## Done
-- v50 (merge export 0dfaafed6, page `v50-2`): `RaidDock.is_sup_op / sup_over_cands / dock_disp`, why_dock + dock
-  displacement, `supOverride` in `BCampaignRaid.DOCK_LEVERS`; golden `raids/41_dock_sup_override_50.json`; BWords
-  `replace_support` + raid board badge; NAME_MAP row; tests `test_raid_sup_override` (new, fast, 33 s); stale counts in
-  test_import_b (862 levers) and test_raid_golden (41 raids). Hook proof / replay 107 files 14811 steps 0; export twice /
-  import twice identical; check_import PASS; campaigns unchanged (3258 / 4278 / 3262); fixtures re-run.
-- `test_b_city_campaign_mouse` (new, full, 186 s): seed 5, city mode, title to coverage by mouse.
+## Done (uncommitted work is committed in the WIP commit below)
+- Core: CityDraw, CityParcels (S4), CityBuildings (S5) in scripts/core/city; configs city_parcels.tres / city_buildings.tres + schemas; streams; smoke check `_pg4_city_parcels_config`; manifest entry; DECISIONS entry "PG4" (data contracts for art's raid-noir lane).
+- Builder: `pg_parcels` switch; `_subdivide` skips block lots (Sites and Solace keep the whole-lot path), `_parcel_cells` emits one lot record per home lot with one prism per massing part; `CityA2Builder.pg_buildings(plan)`.
+- Defaults pg_streets_graph / pg_heights_from_field / pg_parcels now TRUE; test_city_pg2 / test_city_streets / test_city_scale_pg0 adapted (switches-off baseline).
+- Basements: BCitySource "cell_basements" -> BCityMap.cell_basements -> underground_edge lot "basements" -> Underground uses it (0 = no slab).
 
-- The one `JOBS=2 bash tools/precommit.sh --base port-campaign-b` (2704 s): parse / smoke / import_b / check_import /
-  validate / rules 0; tests = the fast tier (hub change), 3076 tests, 1 red: test_raid_setup's golden count 40 -> 41
-  (staleness, fixed; green alone 42 s; its page-equality assertion passed on all 41). Not re-run in full.
-
-## Next
-1. Merge port-b/sy6 into port-campaign-b (coordinator).
-
-## Notes
-- Machine: one stray `python -` filler slipped once in SY6d (own task stopped; no PID killed).
-- The city chooser gets stuck on the map on some seeds (3, 12: the flow driver finds no legal site late in a campaign);
-  seed 5 reaches coverage first. A driver gap, not a game dead end (unverified).
-
----
-
-# STATE — rules (Campaign B port, slice SY6c: v48 + v49 done, v50 and the precommit next) — 2026-11-16
-
-| | |
-|---|---|
-| Session | SY6c fix-rules agent, Sonnet |
-| Branch / commit | port-b/sy6: v48 commit 10e1d739c, v49 commit 18154e391 (not pushed) |
-| Reason | HANDOFF at the context limit after v49: v50 and the one precommit not started |
-
-## Done
-- v48 (merge 3a873d2a6, page `v48-2`): importer `enrage.then_once_the_caps_lift` + `enrage_turn_by_turn` key; test_fight_plans (tail record, 6 x 40 table, n = 21 jump); campaigns re-recorded 3258 / 4278 / 3262 moves, seed 4 wins (`03_seed4_won.json`); hook proof 106 / 14794 0 diffs; export twice identical; replay 0; import twice identical + check PASS.
-- SY6b reds fixed: test_raid_setup (40 goldens; generated layout floor 20, was 30, unverified reason), test_s8b_hq_flow (skip records without `after`), test_b_campaign_mouse (golden-mode session: city route stops differ from the page path; picks the move's operative before a `station:` press). test_sol_layout_sweep green (206 s).
-- v49 (merge d803b83bd, page `v49-2`): hq_raid_cap_pct 20; 22 golden raid files re-exported; same checks green; DECISIONS "port synced to prototype v48 / v49".
+## Known state of tests (run t4, log D:/rc_tmp/port_b/pg4/t4.log)
+Green: test_b_city_map, test_raid_compact, test_raid_layout_validator, test_art3_6w_raid_city, test_city_pg2, test_city_streets, test_city_scale_pg0.
+RED (not known-art ones; need work):
+- test_b_street_run: seats 70 % underground (wants 30-55 %), C3 frame span 48.6 > cap 44, and "Invalid access to key 'zone'" (Underground box lookups; probably my `levels > 0` skip removing basement slabs rooms expect: check test_city_underground volume lookup by bid; either keep a 1-level slab when a room is seated or keep levels >= 1).
+- test_b_street_run_side: BASE_RUNS_SHA moved (expected with a new city; re-pin AFTER the rules outcome guard is understood), rules_outcome_unchanged hits the same 'zone' error.
+- test_city_underground: room-in-volume ('zone'), frame rule C3 48.6 > 44 (the street runs differ; rules-outcome guard).
+- test_raid_compact_view: target fills 0.393 of the plan frame (wants 0.28 +- 0.04): the compact raid window framing differs on the new city (art/view-owned?).
+- test_city_parcels: BUILDING_DIGESTS is empty; run once, pin the printed digests (parcels digests are pinned from the probe: re-check), also unverified: every other assert in it has NOT been run yet (only the probe version ran).
+Not run: schema smoke, validate_content, determinism of lots_for.
 
 ## Next
-1. v50 (coordinator add-on): `D:/rc_tmp/port_b/briefs/SY6_v50_change_list.md`; merge export 0dfaafed6 (page 1f21ebefa; c52cc5f0b balance NOT port scope), new golden under the next number, supOverride rule with tests for 0 and 1, bot change, "replace support" hint in BWords. Scripts in D:/rc_tmp/port_b/sy6: export49.sh (record, export twice, hook proof with plain_v49.html: make plain_v50 via `git show <page sha>:tools/proto_web/campaign_auto.html`), import49.sh, fixtures47.sh, tests48.sh <test names>.
-2. ONE `JOBS=2 bash tools/precommit.sh --base port-campaign-b` (log D:/rc_tmp/port_b/sy6/precommit_full.log, cap 3000 s).
-
-## Notes
-- Machine: one stray `python -` filler slipped once (own task stopped; no process left).
-- Foreground waits over 170 s move to the background: use loops of <= 160 s.
-
----
-
-# STATE — rules (Campaign B port, slice SY6b: sync to prototype v47, then v48, v49) — 2026-11-16
-
-| | |
-|---|---|
-| Session | SY6b fix-rules agent, Opus (previous: SY6) |
-| Branch / commit | port-b/sy6 (not pushed); v47 commit after a5b85a69 (merge of port-campaign-b 2325bef2) |
-| Reason | HANDOFF at the context limit after the v47 commit: v48, v49 and the one precommit not started |
-
-## Goal
-Brief `D:/rc_tmp/port_b/briefs/SY6b_v47_v48.md` (procedure: `SY6_sync_v46_v47.md`), change lists `SY7_v47_change_list.md`,
-`SY6_v48_change_list.md`, and the coordinator's add-on `SY6_v49_change_list.md` (lever default hqRaidCapPct 60 -> 20; after
-v48, before the precommit).
-
-## Done (SY6b)
-- Step 0: merge of port-campaign-b 2325bef2 (a5b85a69; DECISIONS kept both; no strings conflict; hook green, 104 tests).
-- v47 (commit "SY6b v47"): merge of game-v2 9b608a64, page `v47-2`; selection = the port's + 4 route goldens + dock-purge-4
-  `levers {routeRule 0}`; export tools carry lever overrides (startRun 3rd arg, golden `levers`; hook_proof.js and
-  raid_fixture.js pass them) and the multi-stop driver (setupStop); the after digest gains `route_fell` / `route_stops`.
-  Campaigns re-recorded (3098 / 4803 / 2927 moves; seed 4 still stuck on the map, lost: the v48 bot fixes it); export twice
-  byte-identical; hook proof 106 files / 14824 steps 0 diffs; replay 106 / 14824 0 mismatches; import twice identical,
-  check_import PASS (860 levers). Every fixture exporter re-run + new `route_fixture.js` (20 begins, 15 transitions, 15
-  later stops -> tests/fixtures/b_raid/routes.json).
-- Rules: `RaidRoute` (new), BCampaignRaid (route_on, route_stops, _set_route, route_next, _route_fall_check, later_stop,
-  route_hq, route_banner, _settle_cash / _settle_crew, stn_fallback, rec.fell / rec.stops), RaidSiteBuilder (target
-  override, small_tier incl. Heat 100, levers / hq_hit_raw with the campaign's routeRule, supUsed), save VERSION 6
-  (route_rule + route), BCityConfigData.route_pass_lots (4; schema check), BWords.route_banner + evac `later_stop`, raid view
-  banner (`RouteBanner` label). IdSort fix x3 in b_campaign_merge.gd (coordinator FYI).
-- Tests green alone (one Godot): test_raid_route (new, fast, 9 tests ~40 s), test_raid_golden (40 goldens, later stops
-  replayed), test_raid_site_builder (15 fixtures), test_campaign_golden, test_b_campaign_mouse (4 later stops by mouse),
-  test_b_campaign_save, test_b_raid_flow (raids re-pointed: seed 2 briefing 3 / 2), test_raid_locker,
-  test_b_campaign_raid_rules (v46 rules: routeRule 0 in before_each), test_import_b (572 / 860), test_raid_sy5c_parity (the
-  seed-3 SENTRY pair is gone from the v47 goldens: the test now searches and is PENDING when none), test_raid_armory,
-  test_city_merge, test_raid_plan, test_raid_brief_api, test_raid_dock(_sup), test_raid_slots.
-
-## Next
-1. v48: `git merge 3a873d2a6` (brings 981876d9 / balance commits: not port scope, only tools/proto_web/balance), page build
-   `v48-2`; importer: `enrage.then_once_the_caps_lift` replaces `then_per_extra_turn_once_the_caps_lift`
-   (`tools/import_b/b_import_lib.gd` ~line 831) and `sequence_check.json` key `enrage_turn_by_turn` (allow-list ~line 145);
-   port test of the 6 plans x 40 turns incl. the n = 21 jump (TakeoverPlan / enrage rows); re-record the campaigns with
-   `D:/rc_tmp/port_b/sy6/export47.sh` (record, export twice, hook proof vs `git show 3a873d2a6:tools/proto_web/campaign_auto.html`,
-   replay), then `fixtures47.sh`; seed 4 should win: rename `03_seed4_lost.json` and update FILES in test_campaign_golden,
-   test_b_campaign_save, find_raid / test_b_raid_flow indexes if they shift (probe: `D:/rc_tmp/port_b/sy6/find_raid.js`).
-2. v49: merge export d803b83bd (hqRaidCapPct 60 -> 20), re-import, re-record the campaigns if they change, fixtures again.
-3. The ONE `JOBS=2 bash tools/precommit.sh --base port-campaign-b` (log D:/rc_tmp/port_b/sy6/precommit_full.log, cap 3000 s).
-
-## Notes
-- Machine: a stray `python -` filler slipped once in SY6b (own task stopped; a python.exe PID 11720 may remain: not killed,
-  not certain it is ours).
-- Follow-ups: art draws the stop banner / route line (B-107); the map's dotted route line with THEN / END not ported.
-
----
-
-# STATE — rules (Campaign B port, slice SY6: sync to prototype v46 / v47 / v48) — 2026-11-16
-
-| | |
-|---|---|
-| Session | SY6 fix-rules agent, Opus (previous: SY5) |
-| Branch / commit | port-b/sy6 from port-campaign-b 23851ae5 (not pushed) |
-| Reason | HANDOFF after part 1 (v46 committed): v47 and v48 not started (context) |
-
-## Goal
-Brief `D:/rc_tmp/port_b/briefs/SY6_sync_v46_v47.md` + `SY6_v46_change_list.md`, `SY7_v47_change_list.md`,
-`SY6_v48_change_list.md`: v46 (commit), then v47 (commit), then v48 (commit) in one branch.
-
-## Done (part 1: v46, weapon merges at any time)
-- Merge of game-v2 53d7ec44 (page build `v46-2` = v46-1 + hooks). Conflicts: BUILD_ID, export_info build id,
-  ENGINE_ORDER title (port lettering: the prototype's H = the port's section I), export_proto.js (kept only the new
-  `merge_anytime` block: the port exports `stationing` from its own function), campaign.json (re-exported).
-- Hook proof 0 (102 files, 12388 steps); campaigns re-recorded (2867 / 2614 / 3011 moves: unchanged, the bot finds no
-  locker set); export twice byte-identical; import twice byte-identical; check_import PASS. Importer: campaign key
-  `merge_anytime` allowed (`b_import_lib.gd`). `content/config/b_campaign_config.tres` gains `merge_anytime = 1` (the
-  schema field already existed).
-- Rules: `BCampaignMerge` (`scripts/core/b_campaign_merge.gd`: stand_in, plan, why, apply, move, moves, wkey, fee);
-  session field `merge` and the `lmerge` map dispatch; `BCampaignArmory.parse` `mg` flag, `why(..., mg)`, `_why_merge`,
-  buy-and-merge in `move`. BWords `merge_refused` + armory `no_merge` (why / short). Map view: "+MERGE" buy and MERGE
-  buttons in the armory panel (`_merges`).
-- Probes: `tools/proto_web/export/merge_fixture.js` -> `tests/fixtures/b_campaign/merge.json`; test `test_city_merge`
-  (fast; manifest entry added).
-
-## Next
-1. v47 (routeRule; game-v2 6e63e9d2 page + 9b608a64 export; 981876d9 balance NOT port scope): merge 9b608a64; selection:
-   keep the port's `golden/selection.json` and append route-hold-25, route-second-25, route-hq-75, route-heat100 and the
-   lever overrides (selection levers); hook proof against `git show 9b608a64:tools/proto_web/campaign_auto.html`; the
-   raid driver follows a route (`setupStop`); BCampaignRaid: rctx stops / stopIdx / fell / supUsed / carry / slog,
-   routeNext after `continue`, the HQ stop, Heat 100 routed (no PURGE: purgePct / purgeRecall dead under routeRule 1),
-   rec.fell / rec.stops; save VERSION 6 with the rctx stop fields (older refused with a reason); city mode: the stops from
-   `g.city` route between the target site and our HQ (claimed sites on it, routeMaxStops, ties by id); view: stop
-   banner words via BWords; drop any PURGE recall view. Tests for routeRule 0 (= v46 exactly) and 1.
-2. v48: merge 3a873d2a6 (page 20b74679 bot + 27119e56 enrage tail); importer for the new `enrage.then_once_the_caps_lift`
-   record and `sequence_check.json` `enrage_turn_by_turn` (port test: 6 plans x 40 turns incl. the n = 21 jump);
-   re-record campaigns (seed 4 should win: rename `03_seed4_lost.json` and update FILES in test_campaign_golden /
-   test_b_campaign_save).
-3. Re-run every fixture exporter after each merge (street, raid, raid_crafted, campaign, raid_plan, armory, merge,
-   golden_fight_inputs), then the ONE `JOBS=2 bash tools/precommit.sh --base port-campaign-b` (cap 3000 s).
-
----
-
-# STATE — rules (Campaign B port, slice SY5: sync to prototype v45, fixed fight plans, remote reach c) — 2026-11-16
-
-| | |
-|---|---|
-| Session | SY5 + SY5b + SY5c fix-rules agents, Opus (previous: RC1) |
-| Branch / commit | port-b/sy5 from port-campaign-b 0da4d5ab (sha in the RESULT; not pushed) |
-| Reason | see the RESULT block |
-
-## Done (SY5)
-- Merge of game-v2 2bdedd70 (page v45-2 = v45-1 + hooks); hook proof 0; export twice; replay; campaigns re-recorded
-  (seed 4 is now `03_seed4_lost.json`: the prototype bot sticks on the map under remoteReach 1 after 3011 moves).
-- `BFightPlanData` + importer kind `fight_plan` (337); `TakeoverSetup.plan_of / plan_key_of / _attach_plan`;
-  `TakeoverPlan.step_at` / `plan_part`; `TakeoverOpJunkIn` fixed depths; `TakeoverOpening` both planRule settings
-  (`open_check` / `open_check_v44`); `BCampaignSave.VERSION` 5 + `plan_rule`; BWords remote_reach refusal; fight view
-  plan-part line. DECISIONS "port synced to prototype v45"; ENGINE_ORDER section H (the prototype's G).
-- Tests: `test_fight_plans` (new), `test_takeover_golden_fights` (planRule 0 over `tests/fixtures/b_golden_fights_v44`),
-  `test_takeover_opening` (both settings).
-
-## Done (SY5b, Opus: finish)
-- The 3 fight goldens: 63 / 63. 04 / 46: the CORE's fire is a flat 1 (hit param `no_fire_out`, AUTOLOADER's fire_out
-  is NODE / TURRET only); 21: U_ECHO on FOOTHOLD / SLIPSTREAM (take hook) and CONVERGENCE (hitmods_card)
-  (`TakeoverHooks.ECHO_HOOKS` / `ECHO_STAGES`, context `pmul`). Re-export + re-import (2 files changed each), check PASS.
-  Test `test_takeover_sy5b_parity` (fast). GEN_REFUSED probe (`D:/rc_tmp/port_b/sy5/genref.js`) = the fixture list.
-- Single tests (one Godot, 455 s for 20 scripts): green: test_takeover_* (golden fights 63 / 63, sy5b parity),
-  test_import_b, test_raid_locker, test_raid_slots, test_raid_dock_sup, test_s8b_menu_flow, test_fight_plans. Schema
-  smoke / validate_content: see the RESULT.
-
-## Done (SY5c, Opus: the raid-side campaign gaps)
-- Seed 3 move 1097 (`dt.SENTRY.act`): the port gave a SENTRY no round-end record; the page's "fired: N hits" counts as
-  acted (`RaidRoundResolver.FX_SENTRY_FIRED` / `FX_SENTRY_HELD`). Latent (pre-v45), first reached by the v45 goldens.
-- Seed 2 move 1929 (doctrine SWARM vs SIEGE): `BCampaignRaid.build_of` aliased `Array(o.starters)` and appended the
-  kept weapons once per build row, so TALL outscored BRAWLER. Latent since S7b. Also the digest sorts a copy of
-  `stn_regroup`.
-- Mouse flow: move 1049 `station:1@B1:heat` had no control (the map's right-click paid credits only). Map view: the
-  picked operative's legal restation moves as buttons (free / Heat / credits). Not a remoteReach cause.
-- Stale floors for the shorter v45 goldens: test_campaign_golden compares every checkpoint in the files (400);
-  test_street_golden floor 8000 (8203 moves).
-- Test `test_raid_sy5c_parity` (fast). DECISIONS SY5 entry: SY5c bullet.
-
-## Next (HANDOFF: the precommit against port-campaign-b)
-0. Merge committed 4ccca7cb (hook green: parse / smoke / import_b / check_import / validate / tests 0). The ONE
-   `JOBS=2 bash tools/precommit.sh --base port-campaign-b` hit its 2400 s cap in the fast tier (hub change: the whole
-   fast tier; parse..rules all 0; log D:/rc_tmp/port_b/sy5/precommit_full.log, shards under
-   D:/rc_tmp/tmp/precommit_agent-a3d7ae6d45a5a1ed5/tests; another session's Godot runs shared the machine). Reds seen
-   before the cap, all v45-golden / v45-rule fallout in tests no earlier SY5 brief listed (not SY5c code):
-   - test_raid_brief_api, test_raid_plan: hard-coded v44 golden move indexes (1012 / 1016). Re-indexed to the v45
-     seed-2 golden (963 / 967) after the precommit: both green alone (88 s).
-   - test_b_raid_flow: test_v42_route_slots_for_devices_and_weapons (raid 2 of the v45 seed-2 golden has no street
-     device on the map / no weapon slot the test needs: pick another raid or golden point) and the readability
-     checklist (refusal_worded, ranges_per_piece: same cause, the replayed raids changed).
-   - test_b_campaign_rules test_reach_local_remote_and_refused: "from HQ through a claimed neighbor: remote" expects
-     the v44 reach; v45 remoteReach 1 (option c) says HQ reaches adjacent sites only: update the test to the v45 rule.
-   - Shards 2 / 3 had not finished: rerun the fast tier (or the precommit) once after these, on a quiet machine.
-1. RC1b (map view): the red "not next to HQ" label on sites an HQ operative cannot run (page stnMarks); restyle the
-   SY5c restation buttons as RC1b sees fit.
-2. The prototype bot under remoteReach 1 (seed 4 stuck): a prototype-side fix, then re-record.
-
-## Re-export recipe
-As SY4d. The scripted fights (`golden_sources/scripted_fights.json`) must still play under the plans
-(`--probe-scripted`): sf-cordon was re-scripted in SY5.
-
----
-
-# (RC1, previous slice)
-# STATE — rules (Campaign B port, slice RC1: the real city, Solace only, a city per seed) — 2026-11-16
-
-| | |
-|---|---|
-| Session | RC1 fix-rules agent, Opus (previous: SY4b) |
-| Branch / commit | port-b/rc1 from port-campaign-b d44936b3 (sha in the RESULT; not pushed) |
-| Reason | HANDOFF at the context limit: port-b/sy4d merged, city mode wired in the rules and the raid view; street view rooms, map route line and the "pinned" text left (see Next) |
-
-## Goal
-Brief `D:/rc_tmp/port_b/briefs/RC1_real_city.md`: designer rulings 2026-11-16 ("Always solace."; "every city should be
-slightly different based on seed"; "Real city lots. Raid graph should be built from the real city lots between our HQ
-and corp HQ."; "No staged streets ... Nothing faked."). Rules stay bit-exact on the prototype's layouts (golden mode).
-
-## Done (RC1, part 1: no shared file touched)
-- Design note `docs/design/campaign_b/REAL_CITY.md`; DECISIONS 2026-11-16 "the real city, golden mode and city mode".
-- `scripts/data/b_city_config_data.gd` (BCityConfigData, new schema) + `content/config/b_city_config.tres`: city_mode,
-  corp "Solace", the territories, station / raid / room lot numbers. Schema check `_rc1_city_config`.
-- `scripts/core/b_city_map.gd` (BCityMap, pure on plain data): stations on real buildings, street walks, raid layouts
-  (`raid_layout(rt, lanes, w, h, rcfg)`), netrun streets and rooms (`netrun_street`, `street_polyline`, `rooms`,
-  `room_lot`). `scripts/city3d/b_city_source.gd` (BCitySource): the plain city of a seed from `CityA2Builder.lots_for`,
-  `map_for(c, city_seed, tiers)`.
-- `RaidCityCut.cut_lots` (successor of `cut`, which is unchanged): a cut on the street-lot graph.
-- Test `test_b_city_map` (fast): seeds 1-4, every road raid (each source x 1-3 lanes) and every site raid (1-2 lanes)
-  legal with every path cell on a real street; every room of an 8-layer site street and of the 10-layer HQ street its
-  own building; the last room is the site's building; pure and seeded. ~60 s (city builds).
-- Docs: TECH_SPEC 5.12, PORT_SPEC section 7 note, NAME_MAP "pinned".
-
-## Done (RC1, part 2: after merging port-campaign-b 7459cf30 = SY4d)
-- `BCampaignState.city_mode` / `city_seed`; `BCampaignSession.new_campaign(seed, K, RK, city_maker)`: with a valid
-  maker and `city_mode` on, Solace, `CampaignRules.city_seed_for(seed)`, `g.city` (BCityMap); `room_lot(node)`,
-  `street_polyline()`; restart keeps the maker. Golden mode (no maker) unchanged.
-- `BCampaignRaid.begin_raid`: with `g.city`, `gspec.layout` = the city cut and `gspec.city` = {origin, cell_lots}
-  (road and site raids). `RaidGrid.city` carries it (derived).
-- Designer (b) via the coordinator: `b_city_config.tres` `road_cut` = `last_stretch` (default: 2-lot cells, only the
-  last stretch before our HQ, lanes B / C enter at the board edge on a real street; `route_polyline(path)` gives the
-  whole route for the map's line) or `whole_route` (cells grow, 2-12 lots, median 7). Both legal on seeds 1-4.
-- Save format 4 (`city_mode`, `city_seed`); a city save loads only with a city maker (`BCitySource.maker()`).
-- Views: BGame / menu pass `BCitySource.maker()`; `CityPlan.b_campaign_seed` (set in BGame.refresh, cleared on exit) so
-  every view draws the campaign's own city; BRaidStage lays the board on `gspec.city` (cell_lots, target_lot).
-- Test `test_b_city_map` 8/8 (adds last_stretch / whole_route sweeps and `test_city_mode_campaign`: briefing layout,
-  save round trip, golden mode unchanged).
-
-## Next
-1. Street view (`b_street_view.gd` / `BStreetStage`): drop `picked_target` (the staged run, withdrawn); frame
-   `gs.street_polyline()` and put each room at `gs.room_lot(node).cell` (project the cell instead of
-   `BStreetStage.room_rect`'s segment slot). Map view: draw sites at `g.city.site_place(id)` and the raid's whole route
-   (`g.city.route_polyline(rctx.route.path)`) as a line (the map is a NeonCity backdrop with screen-space boxes today).
-2. Player text "post" -> "pinned": "ON POST", "the operative's post", "post them elsewhere" (assets/text/strings.csv +
-   the tr() sources; re-export with tools/export_text.gd).
-3. Flow tests that build BGame now run in city mode (a city build per new campaign); if one keyed on a generated layout,
-   point it at golden mode (`BCampaignSession.new_campaign(seed)`) or update it.
-4. ONE `JOBS=2 bash tools/precommit.sh --base port-campaign-b` (log D:/rc_tmp/port_b/rc1/, cap 2400 s).
+1. Run test_city_parcels, fix asserts / pin digests.
+2. Diagnose the 'zone' error and the C3 frame span (street-run straightness: block polygons vs K_STREET cells; compare with PG3 on: those tests were green with only pg_streets_graph on, so the parcels path moved Sites' neighbours / tops: cell tops now the max over many prisms, `floors` of a lot = tallest building).
+3. Smoke + validate to log files; instance budget at the map pose; windowed captures via tools/run_windowed.py into D:/rc_tmp/port_b/pg4/ (before = port-campaign-b c6d96f9cb, after = this branch): city map pose, district, netrun street close + overview, raid plan; note how the old live-city street reads (coordinator: judge it via frontage parcels, art's E stage lands later).
+4. Known-red from PG0 (9 zoom-to-street dolly tests, test_city3d_layout_rules spikes): not re-run; report which the new city fixes.
 
 
-## Re-export recipe (unchanged from SY4b)
-`node tools/proto_web/export/export_proto.js` (after a page change that moves the bot: `--record-campaigns 2,3,4`
-first), `hook_proof.js <plain page>`, `replay_golden.js`, then street_fixture, raid_fixture, raid_crafted,
-campaign_fixture, raid_plan_fixture, `tools/import_b/golden_fight_inputs.js`; then `import_b.gd`, `check_import.gd`, and
-re-probe GEN_REFUSED with `D:/rc_tmp/port_b/sy4b/genref.js`.
+## Update (agent 2, same worktree, still uncommitted/staged; status: HANDOFF, hook not run)
+Done: test_city_parcels GREEN (15/15; PARCEL + BUILDING digests pinned). Fixes: ring parcels no longer overlap on skewed blocks
+(`_side_span`, `_inner_quad`, opposite-strip room cap, `ring_gap_m` in city_parcels config), building height recomputed after the retail
+ground storey, test bug (`_special` used seed 1's blocks for every seed), assembled-frontage assert and parts-count assert matched to the rule.
+'zone' crash fixed (b_street_run._clamp_slot read s["zone"] after `s = {}`: latent PG8a bug). Underground: S5 basements clamp to
+[basement_min_levels, basement_max_levels] (a seated room always keeps its slab): test_city_underground GREEN (C3 frame cap holds now).
+STILL RED: test_b_street_run (underground share 70.3 % vs 30-55 %; frontage buildings per run mean 4.1 vs 7.65 shipped / 10.8 RC3,
+min 0, park fallbacks 2) and test_b_street_run_side (BASE_RUNS_SHA moved: not re-pinned, the runs moved with the city).
+Cause (probe, seed 1): the lot grid is 60.6 m; blocks cover only 2417 lots, 1340 of them homed K_BUILDING; 3753 lots stay K_GROUND
+(not inside any block: they are the road area of the real street graph, kind0 inside blocks only 86). The netrun run's frontage lots
+(lot raster) are therefore often bare. This is not a data tweak: seating on frontage PARCELS (or a lot raster that follows the graph) is a rule change.
+Not done: raid_compact_view re-run (0.393 vs 0.28 reported at handoff 1), schema smoke, validate, captures, known-red list.
 
-## Open items carried
-- Designer: (a) answered (other corps' HQ districts stay, unreachable, no design work); (b) open with the designer, built as
-  the config value `road_cut` (default last_stretch, the coordinator's recommendation).
-- Prototype: `slotShare` has no description group (levers.json group null; imported under "(no group)").
 
----
+## Update (agent 3, option a built; status: DONE pending captures)
+Coordinator option a: the netrun street seats on S5 frontage parcels (`CityA2Builder._frontage_alias`, `frontage_reach_m` 90 in city_parcels.tres, `BCityMap._alias_at` read by `cell_index_at` only). Rules-only hash identical with parcels off / on / all three switches off (test_b_street_run_side RULES_SHA, BASE_RUNS_SHA re-pinned c66ead00; the old 23503b4a holds with all switches off). Underground share 54.1 % (band 30-55 kept), frontage buildings min 2 mean 6.2 (new asserts min > 0, mean >= 5). Green: test_b_street_run(+_side), test_city_underground, test_city_parcels, test_b_city_map, test_raid_compact, test_raid_layout_validator, test_art3_6w_raid_city, test_city_pg2, test_city_streets, test_city_scale_pg0; smoke PASS. RED: test_raid_compact_view target fill 0.393 vs 0.28 +- 0.04 (framing is art's, not retuned). Budget: prisms x4, lots_for 1.4 -> 7 s (over city_a2_budget_s 2.0). Captures: see the hand-back. Stale own process: godot PID 8428 (rules_probe.gd, started 14:38, kill denied).
 
-# (SY4d, previous slice, kept for its API notes)
-# STATE — rules (Campaign B port, slice SY4d: integration + sync to prototype v44, armory and resupply) — 2026-11-16
 
-| | |
-|---|---|
-| Session | SY4d fix-rules agent, Opus (previous: SY4c) |
-| Branch / commit | port-b/sy4d (the integration branch until the designer fast-forwards port-campaign-b; sha in the RESULT; not pushed) |
-| Reason | see the RESULT block |
+## PG4p (agent, 2026-11-18): generation cost cut, frame work and captures NOT done (status: HANDOFF)
+Done: output-identical speedups (ArtSeed cached derive + head_state chain, CityDraw.u inline, S5 packed scratch + lazy tower footprint, CityA2Terrain.lot_slopes memo, street-graph height memo, warp index loops), BCitySource / CityModel cache keys carry the pg switches, DECISIONS "PG4p". lots_for cold 5.9-6.8 s -> 3.6-4.2 s (loaded machine), all digests identical on seeds 1 / 7 / 11 (probe: D:/rc_tmp/port_b/pg4p/probe_full.gd: copy to tests/unit/test_zz_pg4p_probe.gd, needs the temporary PgProf class removed or stub; baseline digests in baseline_prof.log).
+Left: (1) 2.0 s median still owed: S4+S5 per block on WorkerThreadPool, density field beside streets, tidy / _assign / kind raster index loops (see DECISIONS). (2) test_city_a2_sweep to completion on a quiet machine. (3) Frame ms at city map / district / street poses (tools/run_windowed.py, perf method of docs/TEST_SUITE.md) and merged-massing / MultiMesh LOD if over 16.7 ms; captures before/after into D:/rc_tmp/port_b/pg4p/. Note: never run gut_cmdln without `-gconfig=` (it runs the whole suite).
 
-## Goal
-Brief `D:/rc_tmp/port_b/briefs/SY4d_sync_v44.md` + `SY4d_v44_change_list.md`: (1) integrate the v43 rules line (SY4c)
-with the screens line (port-campaign-b 0bf86795), then port-b/s8f and art/street-plate-match; (2) carry page v44 (the
-round-1 Armory, the Resupply from round 2, a city armory per station, site stock, raid-end spares to the defender's
-locker), every harness re-proven, page probes for what the digest does not carry. Raids PROVISIONAL.
+## PG4p2 (agent, 2026-11-18): threads refused, frame time + chunk contract done (status: HANDOFF)
+Threaded S4 / S5 / field built and reverted: `exp` / `pow` differ in the last bit on any non-main thread (see DECISIONS "PG4p2"), which changed seed 2's parcels. Sweep median with threads 1.862 s (not shippable); unthreaded median 2.185 s (p95 2.50, slowest 2.67) vs 2.0 s. Frame ms at city / district / street all under 16.7 ms with the stack on; chunk contract in DECISIONS. Left: the 2.0 s budget needs a decision (main-thread-only generation, or one deterministic exp / pow for core city code), plus index loops in CityA2Streets.tidy / CityZoneMap._assign / the kind raster (about 0.3 s). Lab: `tools/city/city_lab.tscn -- --stack=0` for stack-off frame times.
 
-## Done (SY4d)
-- Integration: merge of port-campaign-b (strings.csv re-exported; `b_end_screen.gd` ARCHIVE allowed in test_import_b;
-  test_no_bare_id_sort skips game-v2's frozen `tools/proto_{combat,hybrid,lanewheel,slice}`), merge of port-b/s8f.
-- v44: merge of game-v2 41767f00, page `v44-2`; hook proof 102 files / 15624 steps 0 diffs; export twice
-  byte-identical (843 levers); replay 0 mismatches; campaigns re-recorded (2515 / 4161 / 4822 moves, all won);
-  `raids/36_raid50_armory.json`; `rng_audit.js` names `armoryRoll`.
-- Rules: `RaidRolls.roll_resupply` / `is_resupply` / `roll_device_shop` / `roll_mod_shop`; the round advance in
-  `RaidRoundResolver`; `RaidPlan.why_reroll` (`resupply_no_reroll`); `BCampaignArmory` (new: stations, offers, why,
-  move, stock in / out / back, keep_after); hooks in `BCampaignRaid` (raid_cfg armoryRule, make_raid, deploy,
-  aftermath) and `BCampaignSession` (`arm:` map move, to_city prune); `BCampaignState.site_stock` / `arm_sold`;
-  `BCampaignSave.VERSION` 3.
-- Probes: `tools/proto_web/export/armory_fixture.js` -> `tests/fixtures/b_campaign/armory.json`; `test_raid_armory`
-  (new, fast tier) compares them over the three campaign goldens (the replay helper in test_campaign_golden gained an
-  `on_move` hook) plus unit cases for both armoryRule settings, resupplyReroll, resupplyAuction, the locker / stock caps,
-  the stock round trip, the defender's spares, the save format.
-- Views (minimum): `b_map_view.gd` (armory per station), `b_raid_view.gd` (ARMORY / RESUPPLY heading), `b_words.gd`.
 
-## Re-export recipe
-As SY4c, plus `node tools/proto_web/export/armory_fixture.js` after the other fixture exporters.
-**Selection:** never take game-v2's `golden/selection.json` in a merge; keep the port's and append the new ids.
+## PG4q (agent, 2026-11-18): S5 fields to drawing, whole-building neon, wealth, taller towers, plate-parity gate
+Done: see DECISIONS "PG4q" (census, neon on whole buildings, parcel street exposure + graph hotspots, `CityBuildingFields` + `bf_tex` + party walls, INSTANCE_CUSTOM table, `CityLookConfigData` + wealth, A-206 towers, `test_city_plate_parity`, 12 documented floors below 0.9 = designer questions). Probe / census helpers live in D:/rc_tmp/port_b/pg4q (census_probe.gd as a test, census_table.py). Left for art: slices 6 / 9 fill `city_look.tres` and key on the fields (RV5 overlay from `CityView3D.building_instances`).
 
-## Next
-- Art: the armory panel's look on the map / HQ and the raid shop heading.
-- The bot never buys at the city armory: a bot that does would let a golden carry armory buys across raids.
+## PG4s HANDOFF (2026-11-19)
+Branch port-b/pg4-parcels, worktree agent-aa35f3350469e4296. Done: items 1, 2, 3 (sweep pass), 4, 8, B3 bisect (DECISIONS PG4s). Left:
+- Item 6: census rows `buildings`, `built_cover` and the `rail_lots` probe (it reads `lots["corridor_kept"]`, not the A2 rails; use the rail polylines or `CityA2Corridors.lot_set`) in `scripts/city3d/city_plate_census.gd`; floor 0.9; report grain loss.
+- Item 5: the 10 street-pose floors in `content/config/city/city_look.tres` (neon gates in config; mast / roof-screen eligibility on tower-class parts; street census square by equal built-lot count). Raise floors that pass; report the rest with the cause.
+- test_b3_raid_map_route: a seating fix for the stack's frontage is the coordinator's call.
+The QUICK commit hook runs the whole test_city_a2_sweep (about 17 min).
 
-## Open items carried
-- Designer: "Armory" also names the mainline asset store and the raid lever ARMORY (NAME_MAP SY4d); the word for a
-  supporter's reduced share; "post"; "street slot"; "locker" / "shared inventory".
-- Prototype: `slotShare` has no description group; raid records' `cBefore` / `wHeld` / `wStars` not ported; GEN_REFUSED
-  re-probe (`D:/rc_tmp/port_b/sy4b/genref.js`) not re-run in SY4d.
+## PG5b HANDOFF (2026-11-19, worktree agent-aaca5340a15054877, branch port-b/pg5; status: HANDOFF at 60 % context)
+Branch cut from port-campaign-b 92a917a4c; `git merge --no-ff 21f7b9a71` (port-b/pg4-parcels) resolved (DECISIONS and
+schema_smoke_checks keep both sides; no raid .uid files were untracked after import) + PG5's WIP patch + PG5b tuning, all in ONE
+commit (the merge alone cannot pass the hook: test_sol_layout_sweep "frontage runs out" and test_city_a2_sweep 2.10 s are red on
+the bare merge). Config generator: D:/rc_tmp/port_b/pg5b/gen_cfg.py (final args in gen_final.log; rerun it to move a knob, it
+rewrites city_parcels / city_buildings / density / streets block grain / scale). Probes (uncommitted, delete before commit):
+tools/pg5b_probe/test_zz_pg5_{census,parity}.gd, runner D:/rc_tmp/port_b/pg5b/probe.sh <tag> census|parity <args>.
+Plate census: D:/rc_tmp/port_b/pg5b/plate_probe.py + D:/rc_tmp/port_b/pg5/plate_census.log. Parity logs p6.log (1/7/11: map and
+district pass every row; street pose misses only), grain logs c1..c3.
+Tests run (t1.sh, logs t_<name>.log): street_run_side (rules hash GREEN; BASE_RUNS_SHA re-pinned), city_parallel GREEN,
+b3_raid_map_route GREEN, parcels (digests re-pinned, grain asserts green), streets (digests re-pinned, residential_low band
+x 2000 m2), building_fields (hard cap: tower_h_max 150 -> 180, rerun), scale_pg5 (footprint band FP50_OVER, rerun).
+Left:
+1. Rerun t1.sh for: test_city_scale_pg, test_city_building_fields, test_city_streets, test_city_underground_seat, test_b_city_map,
+   test_city_pg2 (re-pin pg2 density digests with reason "PG5b plate grain"); schema smoke.
+2. Budgets: 24-seed sweep vs 2.0 s (test_city_a2_sweep was 2.10 on the bare merge under load); city_lab --perf at the map pose
+   via run_windowed (prisms ~18.3k vs 4.3k off).
+3. Captures map / district / close, off vs on, Solace; sheet D:/rc_tmp/port_b/pg5/sheet_map.png (plate | off | on).
+4. Raid geometry list item (export_city_geo_node.gd:120-129, plan_m_per_lot vs street mpc 50 m).
+5. NOTHING COMMITTED: the merge is staged (MERGE_HEAD 21f7b9a71), PG5 + PG5b edits on top; tests/unit/test_city_scale_pg5.gd untracked
+   (add it). Still red at hand-off (t1 run, before tower_h_max 180): test_city_underground_seat (seed 665498 seats 0 underground
+   buildings, both tests), test_b_city_map test_rc4b (seed 8 site B3 no_paths) and test_drawn_building_predicate ("the floor keeps
+   some cells out": 0), test_city_pg2 digests (re-pin). Restate each at the plate grain (keep the rule), then commit with
+   `python D:/Godot/rebel_cell/tools/dev/check.py commit --pre -F <msg> <files>`.
+
+## PG5b HANDOFF 2 (2026-11-19, same worktree, near 85 % context; NOTHING COMMITTED)
+Done since handoff 1: budgets (city_lab --perf map 12.50 ms avg / 19.82 max, draws 6402, stack off 4.46; grid 3.99, close 2.90;
+test_city_a2_sweep GREEN, 200 seeds median 1.871 s, p95 2.554); corp tower storey rounding capped at tower_h_max
+(city_buildings.gd); building_fields thresholds x tk (GREEN); pg2 density re-pinned; underground_seat restated (rule both ways + the
+hook; rerun needed after the a2_sites.keys() fix); drawn_building_predicate restated (raised floor; GREEN).
+Left:
+1. test_b_city_map rc4b (RC4 variant, site_on_straight_run=false) seed 8 B3 no_paths. Cause (probe tools/pg5b_probe/test_zz_pg5_rc4.gd,
+   log D:/rc_tmp/port_b/pg5b/rc4b.log): the door (-21,-39) is on a straight N-S street (x=-20, j -46..-34) with no crossing in the
+   9x5-cell window; entries must be >= raid_entry_gap 3 cells (Chebyshev) from the HQ cell, which sits in row 2 of 5, so vertical-only
+   streets can never give an entry, at any cell size of the ladder. Fix candidates: a site cut that also tries the HQ off-centre
+   (rows 0 / 4), or shorter uncut runs in the stack (block_cells / collector_cells). This blocks the QUICK hook (b_city_map is selected).
+2. Rerun test_city_underground_seat, then test_b_street_run_side / test_city_scale_pg5 once more (tower cap change moves heights:
+   BASE_RUNS_SHA may move again).
+3. Captures: bash D:/rc_tmp/port_b/pg5b/shots.sh, then python D:/rc_tmp/port_b/pg5b/sheet.py -> D:/rc_tmp/port_b/pg5/sheet_map.png.
+4. Delete tools/pg5b_probe/, then commit (merge + PG5 + PG5b; the bare merge is red on its own).

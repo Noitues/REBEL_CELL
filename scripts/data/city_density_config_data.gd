@@ -97,10 +97,16 @@ const CONFIG_PATH := "res://content/config/city/city_density.tres"
 }
 
 @export_group("Render seam (switch pg_heights_from_field)")
-## BU per metre of field height when the field drives the drawn buildings. 1 / m_per_bu (1.667 m per BU) x the lot ratio
-## (today's 6 BU lot / the block's 36.4 BU = 0.165): slice 2 keeps today's 6 BU lots, so heights are scaled down with the block.
-## Slice 0 (one metre, lot_bu = block_m / m_per_bu) sets it to 1 / m_per_bu = 0.6.
+## PG0: the city's one scale (`city_scale.tres`): field heights (metres) turn into BU through `scale.bu_per_m()` (0.6). With no
+## scale set the legacy `height_bu_per_m` is read.
+@export var scale: CityScaleConfigData = null
 @export var height_bu_per_m: float = 0.0989
+
+
+## BU per metre of field height: the stack's metre (PG5 `CityScaleConfigData.stack_bu_per_m`: field heights are the stack's buildings'
+## heights; PG5b: times the plate's vertical scale, `CityScaleConfigData.stack_height_bu_per_m`), else `height_bu_per_m`.
+func bu_per_m() -> float:
+	return scale.stack_height_bu_per_m() if scale != null else height_bu_per_m
 ## A building's height is mean x lerp(`h_low_k`, peak_k, u ^ `h_pow`) for its draw u: most stand near the mean, a few reach the peak.
 @export var h_low_k: float = 0.6
 @export var h_pow: float = 3.0
@@ -137,6 +143,6 @@ func validate() -> PackedStringArray:
 		out.append("City density: smoothing numbers are out of range.")
 	if campus_coverage <= 0.0 or campus_coverage > 1.0:
 		out.append("City density: campus_coverage must be in (0, 1].")
-	if height_bu_per_m <= 0.0 or h_low_k <= 0.0 or h_pow <= 0.0 or min_h_bu <= 0.0:
+	if bu_per_m() <= 0.0 or h_low_k <= 0.0 or h_pow <= 0.0 or min_h_bu <= 0.0:
 		out.append("City density: the render seam numbers must be above 0.")
 	return out

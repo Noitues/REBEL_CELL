@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CityBuildingsConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/city_buildings_config_data.gd" id="1_pg4b"]
+
+[resource]
+script = ExtResource("1_pg4b")
+corp_tower_range_m = Vector2(30.3, 127.2)
+corp_ranges_m = {
+&"halcyon": Vector2(30.303, 84.848),
+&"meridian": Vector2(15.152, 42.424),
+&"orbital": Vector2(48.485, 127.273),
+&"solace": Vector2(36.364, 103.03)
+}
+tower_cap_m = {
+&"office": 75,
+&"retail": 75,
+&"residential": 60
+}
+tower_h_max_m = 180
+habitable_depth_m = 23
+hq_rise_k = 1.2

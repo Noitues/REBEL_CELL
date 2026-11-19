@@ -3,7 +3,7 @@ extends RefCounted
 ## PG2 (procgen S1, PROCGEN_REDESIGN 2.1, designer answers A-189): the zone map of a city seed. Per raster cell of the plan's
 ## rect (a block candidate: one lot of CityA2Raster today): the land use (CityZonesConfigData.LAND_USES), the HQ precinct
 ## (campus) it belongs to, the walk to the nearest station (`transit`), the distance to the old-city centre (`d_centre`) and to
-## the nearest corp HQ (`d_hq`), all in plan metres x `plan_distance_k`; the use mix is a pure lookup of the land use.
+## the nearest corp HQ (`d_hq`), all in plan metres x `plan_k()`; the use mix is a pure lookup of the land use.
 ## Pure data: no Node, no scene, no global RNG. The only seeded choice is each corporation's precinct width
 ## (`ArtSeed.derive(city_seed, "city_zones", ["precinct", corp id])`); everything else is a function of the A2 template.
 ## Cells are row-major over `rect`; ties go by corp id (a cell two precincts reach belongs to the lower id).
@@ -114,7 +114,7 @@ func digest() -> String:
 
 
 func _m_per_cell() -> float:
-	return raster.metres_per_lot * cfg.plan_distance_k
+	return raster.metres_per_lot * cfg.plan_k()
 
 
 ## Each corp's precinct: its HQ rect grown by a seeded 2..3 blocks (ArtSeed: pure, never a shared stream).

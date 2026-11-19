@@ -1,0 +1,194 @@
+extends GutTest
+## PG3 (procgen slice 3, A-189): the S2 street graph and blocks (CityStreets) as pure data, and the switch `pg_streets_graph`
+## (default off = PG0's city bit for bit). Three seeds: determinism digests, every block closed and simple, every face on
+## exactly one edge, block areas per land use in the config band for 90 %, no local street over the slope limit, one connected
+## network, the switch (off = PG0 golden, on = the derived raster), and the "no bare randi" scan.
+
+const SEEDS: Array[int] = [1, 2, 3]
+## Pinned 12-hex prefixes of the digests of the streets (a rule change moves them on purpose: re-pin with the DECISIONS entry).
+## PG5b (2026-11-19): re-pinned at the plate grain (50 m plot, block_cells x2, collector_cells 8-10).
+const STREET_DIGESTS: Dictionary = {1: "a387ceb480a8", 2: "1f357782fc76", 3: "207221c14fb5"}
+
+var _cfg: CampaignConfigData
+var _shipped: CampaignConfigData
+var _data: Dictionary = {}
+var _plans: Dictionary = {}
+
+
+func before_all() -> void:
+	_shipped = load(CityPlan.FIXED_CONFIG_PATH)
+	_cfg = _shipped.duplicate()
+	_cfg.pg_heights_from_field = false
+	_cfg.pg_streets_graph = false
+	_cfg.pg_parcels = false
+	for s in SEEDS:
+		_plans[s] = CityPlan.for_seed(s)
+		_data[s] = CityA2Builder.pg_streets(_plans[s], NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY)
+
+
+func _st(s: int) -> CityStreets:
+	return _data[s]
+
+
+func test_config_validates() -> void:
+	assert_eq(load(CityStreetsConfigData.CONFIG_PATH).validate(), PackedStringArray(), "city_streets.tres is valid")
+	var bad := CityStreetsConfigData.new()
+	assert_false(bad.validate().is_empty(), "a config with no scale is refused")
+
+
+func test_digests_are_deterministic_and_pinned() -> void:
+	for s in SEEDS:
+		var again := CityA2Builder.pg_streets(CityPlan.for_seed(s), NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, true)
+		assert_eq(again.digest(), _st(s).digest(), "seed %d streets digest repeats" % s)
+	var got := {}
+	for s in SEEDS:
+		got[s] = _st(s).digest().substr(0, 12)
+	assert_eq(got, STREET_DIGESTS, "the street digests are the pinned ones")
+	assert_ne(_st(1).digest(), _st(2).digest(), "two seeds, two street networks")
+
+
+func test_every_block_is_closed_and_simple() -> void:
+	for s in SEEDS:
+		var b := _st(s).blocks
+		assert_gt(b.count(), 500, "seed %d has blocks" % s)
+		var bad := 0
+		for i in b.count():
+			var p := b.polys[i]
+			if p.size() < 4 or p[0] == p[p.size() - 1] or b.area_m2[i] <= 0.0 or Geometry2D.triangulate_polygon(p).is_empty():
+				bad += 1
+		assert_eq(bad, 0, "seed %d: every block polygon is closed (no repeated vertex), has area and is simple" % s)
+
+
+func test_block_ids_are_row_major_by_centroid() -> void:
+	for s in SEEDS:
+		var b := _st(s).blocks
+		var bad := 0
+		for i in range(1, b.count()):
+			var a := b.centroid[i - 1]
+			var c := b.centroid[i]
+			# warped centroids can move a little; the id order is the un-warped one, so allow the warp's slack
+			if c.y + _st(s).mpc * 6.0 < a.y:
+				bad += 1
+		assert_eq(bad, 0, "seed %d: block ids run row-major" % s)
+
+
+func test_every_face_touches_exactly_one_edge() -> void:
+	for s in SEEDS:
+		var st := _st(s)
+		var g := st.graph
+		var bad := 0
+		var sides_missing := 0
+		for i in st.blocks.count():
+			var seen := {}
+			var p := st.blocks.polys[i]
+			for f: Dictionary in st.blocks.faces[i]:
+				var e: int = f["edge"]
+				seen[int(f["side"])] = true
+				if e < 0 or e >= g.edge_count() or f["class"] != g.class_of(e):
+					bad += 1
+					continue
+				var side: int = f["side"]
+				var mid := p[side].lerp(p[(side + 1) % 4], (float(f["f0"]) + float(f["f1"])) * 0.5)
+				var q := Geometry2D.get_closest_point_to_segment(mid, g.nodes[g.edge_a[e]], g.nodes[g.edge_b[e]])
+				# lattice streets sit half a cell off the block side at most; lanes and shore bands inside the cell
+				if mid.distance_to(q) > st.mpc * 1.1 and g.edge_class[e] >= CityStreets.LANE:
+					bad += 1
+			for side in 4:
+				if not seen.has(side):
+					sides_missing += 1
+		assert_eq(bad, 0, "seed %d: every face names one valid edge of its class next to its side" % s)
+		assert_eq(sides_missing, 0, "seed %d: every side of every block has a face" % s)
+
+
+func test_block_areas_per_land_use_in_band() -> void:
+	for s in SEEDS:
+		var st := _st(s)
+		var b := st.blocks
+		var counts := {}
+		var ins := {}
+		for i in b.count():
+			var u := b.use_of(i)
+			var band: Vector2 = st.cfg.area_band_m2[u]
+			counts[u] = int(counts.get(u, 0)) + 1
+			if b.area_m2[i] >= band.x and b.area_m2[i] <= band.y:
+				ins[u] = int(ins.get(u, 0)) + 1
+		var all_n := 0
+		var all_in := 0
+		for u: StringName in counts:
+			all_n += counts[u]
+			all_in += int(ins.get(u, 0))
+			if int(counts[u]) >= 20:
+				assert_gte(float(ins.get(u, 0)) / float(counts[u]), 0.9, "seed %d: %s blocks in band (%d of %d)" % [s, u, int(ins.get(u, 0)), counts[u]])
+		assert_gte(float(all_in) / float(all_n), 0.9, "seed %d: all blocks in band" % s)
+
+
+func test_no_local_street_over_the_slope_limit() -> void:
+	for s in SEEDS:
+		var st := _st(s)
+		var g := st.graph
+		var worst := 0.0
+		var n_local := 0
+		for e in g.edge_count():
+			if g.edge_class[e] == CityStreets.LOCAL:
+				n_local += 1
+				worst = maxf(worst, g.edge_slope[e])
+		assert_gt(n_local, 100, "seed %d has local streets" % s)
+		assert_lte(worst, st.cfg.local_slope_max, "seed %d: no local street over %.0f %%" % [s, st.cfg.local_slope_max * 100.0])
+
+
+func test_one_connected_network() -> void:
+	for s in SEEDS:
+		var st := _st(s)
+		assert_eq(st.graph.components(CityStreets.LOCAL), 1, "seed %d: the streets are one network (islands 0)" % s)
+
+
+func test_classes_and_right_of_way() -> void:
+	for s in SEEDS:
+		var g := _st(s).graph
+		var by_class := {}
+		for e in g.edge_count():
+			by_class[g.class_of(e)] = int(by_class.get(g.class_of(e), 0)) + 1
+			var r: Vector2 = _st(s).cfg.row_m[g.class_of(e)]
+			assert_true(g.row_m[e] >= r.x - 0.001 and g.row_m[e] <= r.y + 0.001, "row in its class range")
+			assert_almost_eq(g.carriage_m[e] + 2.0 * g.sidewalk_m[e], maxf(g.row_m[e], 2.0 * g.sidewalk_m[e]), 0.01, "carriage + sidewalks = row")
+		for c: StringName in [&"arterial", &"collector", &"local", &"lane", &"service"]:
+			assert_gt(int(by_class.get(c, 0)), 0, "seed %d has %s edges" % [s, c])
+
+
+func test_switch_off_is_pg0_and_on_is_the_derived_raster() -> void:
+	assert_true(_shipped.pg_streets_graph, "the shipped switch is on (PG4 lands 0 + 3 + 4 together); _cfg is the switches-off PG0 baseline")
+	for s in SEEDS:
+		assert_eq(_digest_lots(s, _cfg), _digest_lots(s, _cfg), "seed %d: switch off repeats" % s)
+	var on: CampaignConfigData = _cfg.duplicate()
+	on.pg_streets_graph = true
+	var d_on := _digest_lots(1, on)
+	assert_ne(d_on, _digest_lots(1, _cfg), "the switch on changes the street raster")
+	assert_eq(_digest_lots(1, on), d_on, "and is deterministic")
+	var st := _st(1)
+	var lots := CityA2Builder.lots_for(CityPlan.for_seed(1), on, NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0 / CityView3D.CONFIG.height_px_bu)
+	var kind: PackedByteArray = lots["kind"]
+	var net := st.network_cells()
+	var graph_streets := 0
+	var raster_streets := 0
+	for k in net.size():
+		if net[k] == 1:
+			graph_streets += 1
+			if kind[k] == CityA2Builder.K_STREET:
+				raster_streets += 1
+	assert_gt(graph_streets, 0, "the graph has network cells")
+	assert_gte(float(raster_streets) / float(graph_streets), 0.8, "the derived raster keeps the graph's network cells as K_STREET")
+
+
+func _digest_lots(s: int, cfg: CampaignConfigData) -> String:
+	var lots := CityA2Builder.lots_for(CityPlan.for_seed(s), cfg, NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0 / CityView3D.CONFIG.height_px_bu)
+	return str(lots["kind"].hex_encode()).sha256_text()
+
+
+func test_no_bare_global_random_in_the_street_core() -> void:
+	var re := RegEx.new()
+	re.compile("(^|[^.\\w])(randi|randf|randomize|randi_range|randf_range|rand_from_seed|shuffle)\\s*\\(")
+	for f in ["city_streets.gd", "street_graph.gd", "city_blocks.gd"]:
+		for line in FileAccess.get_file_as_string("res://scripts/core/city/" + f).split("\n"):
+			if line.strip_edges().begins_with("#"):
+				continue
+			assert_null(re.search(line), "%s: no global random: %s" % [f, line])

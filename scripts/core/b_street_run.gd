@@ -764,8 +764,9 @@ static func _clamp_slot(m: BCityMap, ug: Underground, r: Dictionary, above: floa
 	var allowed_m: float = allowed_bu * m.m_per_bu
 	var s: Dictionary = r["slot"]
 	if float(s["z0"]) + ug.cfg.room_min_m > allowed_m:
+		var zone := StringName(s["zone"])
 		s = {}
-		for c in ug.slots_at(int(r["run_i"]), StringName(s["zone"])):
+		for c in ug.slots_at(int(r["run_i"]), zone):
 			if float(c["z0"]) + ug.cfg.room_min_m <= allowed_m and (s.is_empty() or float(c["z0"]) < float(s["z0"])):
 				s = (c as Dictionary).duplicate()
 		if s.is_empty():

@@ -12,6 +12,9 @@ extends RefCounted
 ## which the shader repeats bit for bit. Metres turn into BU through ONE field, CityConfig.fr_m_per_bu (procgen slice 0
 ## moves it into CityScaleConfig). Every other number is a CityConfig fr_* value.
 
+## The street probe of a face steps this share of fr_front_max_m (5/12: 3 BU at the 7.2 BU reach, as the 6 BU lot probed).
+const FRONT_PROBE_SHARE := 0.41667
+
 const TYPE_RES := 0
 const TYPE_OFFICE := 1
 const TYPE_IND := 2
@@ -174,7 +177,8 @@ static func face_classes(cfg: CityConfig, prisms: Array[Dictionary], n: int, gri
 	var cls := PackedInt32Array([FACE_SIDE, FACE_SIDE, FACE_SIDE, FACE_SIDE])
 	var tops := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 	var front_len: Array[float] = [-1.0, -1.0, -1.0, -1.0]
-	var step: float = cfg.lot_bu * 0.5
+	# PG0: the street probe steps by metres (a share of the reach), not only by lots: a 36 BU lot is wider than the 7 BU reach.
+	var step: float = minf(cfg.lot_bu * 0.5, reach * FRONT_PROBE_SHARE)
 	for d in DIRS.size():
 		var dv: Vector2 = DIRS[d]
 		var mid: Vector2 = c + dv * (absf(dv.x) * half.x + absf(dv.y) * half.y)

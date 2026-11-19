@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CityLookConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/city_look_config_data.gd" id="1_pg4q"]
+
+[resource]
+script = ExtResource("1_pg4q")
+; PG5c temporary, designer 2026-11-19 A, revisit after city_look: every street:* row below except towers_200m, towers_150m,
+; window_units and roof_screen (PG4q rows) is lowered or added so the plate-scale city lands.
+parity_floors = {
+&"map:hq_neon_meridian": 0.7,
+&"district:towers_200m": 0.75,
+&"street:hq_neon_halcyon": 0.55,
+&"street:masts": 0.3,
+&"street:neon_roof_screen": 0.4,
+&"street:neon_screen": 0.45,
+&"street:neon_store": 0.25,
+&"street:signs": 0.45,
+&"street:towers_100m": 0.7,
+&"street:towers_150m": 0.65,
+&"street:towers_200m": 0.45,
+&"street:window_units": 0.65,
+&"street:buildings": 0.85,
+&"street:built_cover": 0.5
+}

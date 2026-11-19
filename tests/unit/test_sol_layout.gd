@@ -200,7 +200,7 @@ func test_plinth_circle_is_clear_and_stairs_land_on_paths() -> void:
 		var hq: Rect2i = plan.hq_rects(NeonCity.HQ_LOTS)[TERR]
 		var centre := Vector2(hq.position) + Vector2(hq.size) * 0.5
 		var pl: Dictionary = (a["solace"] as Dictionary)["plinth"]
-		assert_almost_eq(float(pl["radius_bu"]), _on.city_sol_plinth_r_bu, 0.001)
+		assert_almost_eq(float(pl["radius_bu"]), _on.bu(_on.city_sol_plinth_r_m), 0.001)
 		var r_l := float(pl["radius_bu"]) / lot_bu
 		# the circle fits the HQ rect grown by the NA-11c zone (2 lots)
 		assert_lte(r_l, float(hq.size.x) * 0.5 + 2.0, "the plinth fits the HQ zone")
@@ -233,7 +233,7 @@ func test_section_is_deterministic_and_plan_bu() -> void:
 	assert_eq(JSON.stringify(a), JSON.stringify(b), "same seed, same section")
 	for k in ["outline", "paths", "ponds", "lots", "plinth"]:
 		assert_true(a.has(k), k)
-	assert_eq(float(a["plinth"]["radius"]), _on.city_sol_plinth_r_bu)
+	assert_almost_eq(float(a["plinth"]["radius"]), _on.bu(_on.city_sol_plinth_r_m), 0.001)
 	assert_eq(plan.city_sections(6.0, CityView3D.CONFIG.district_centre).has("solace_park"), true)
 
 

@@ -11,12 +11,15 @@ const LAND_USES: Array[StringName] = [&"water", &"park", &"cbd", &"commercial", 
 		&"informal", &"industrial", &"port", &"civic", &"transport"]
 
 @export_group("Scale")
-## A block's world size (metres; option B: the plan at 1:2, A2 lot 121.2 m x 0.5). Informational in slice 2 (the raster cell
-## stays the block candidate); slice 0 derives `lot_bu` from it.
-@export var block_m: float = 60.6
-## Plan metres per metre of distance rule: 1.0 reads the thresholds below in A2 plan metres (slice 2). Slice 0 sets it to
-## the plan scale when the rules are written in world metres.
+## PG0: the city's one scale (`city_scale.tres`): the plan scale is the metres of distance rule per A2 plan metre, so the
+## thresholds below are world metres (a block is 60.6 m). With no scale set the legacy `plan_distance_k` is read.
+@export var scale: CityScaleConfigData = null
 @export var plan_distance_k: float = 1.0
+
+
+## Plan metres per metre of distance rule: `scale.plan_scale` (PG0), else `plan_distance_k`.
+func plan_k() -> float:
+	return scale.plan_scale if scale != null else plan_distance_k
 
 @export_group("Land use by distance")
 ## Within this many metres of the old-city centre a land cell is `cbd`.
@@ -66,8 +69,8 @@ const LAND_USES: Array[StringName] = [&"water", &"park", &"cbd", &"commercial", 
 ## The problems of this config (empty = valid).
 func validate() -> PackedStringArray:
 	var out := PackedStringArray()
-	if block_m <= 0.0 or plan_distance_k <= 0.0:
-		out.append("City zones: block_m and plan_distance_k must be above 0.")
+	if plan_k() <= 0.0:
+		out.append("City zones: the plan scale must be above 0.")
 	if cbd_r_m <= 0.0 or cbd_hq_r_m <= 0.0 or station_r_m <= 0.0 or low_from_m <= 0.0:
 		out.append("City zones: the distance thresholds must be above 0.")
 	if arterial_depth_blocks < 0:
