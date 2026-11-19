@@ -54,6 +54,7 @@ const HUD_BOTTOM := 0.8
 
 var _plates: String = PLATES
 var _set: String = ""
+var _own_look: bool = false
 
 
 func _plate_set() -> String:
@@ -84,6 +85,10 @@ func _run() -> void:
 			var wl: RaidHoloLook = (load(RaidHoloLook.CONFIG_PATH) as RaidHoloLook).duplicate()
 			wl.marks_style = a.trim_prefix("--marks=")
 			RaidHoloLook.use_for_tools(wl)
+			_own_look = true
+	# a working copy of the look always (the shipped resource is read-only; the falloff check flips `body_lit`)
+	if not _own_look:
+		RaidHoloLook.use_for_tools((load(RaidHoloLook.CONFIG_PATH) as RaidHoloLook).duplicate())
 	await _frames(3)
 	await _settle_size()
 	DirAccess.make_dir_recursive_absolute(_out.path_join("ping"))
@@ -223,10 +228,22 @@ func _checks(v: BRaidView, shot: String) -> Dictionary:
 		if ci is CanvasItem and ci != pic0 and (ci as CanvasItem).visible:
 			(ci as CanvasItem).visible = false
 			hid.append(ci)
+	# the wire's falloff is read with the lit body off (`body_lit`, round 2): the body's own fill and speckle rise toward
+	# the stop too and would read as wire; every other check sees the frame as shipped
+	var wire_img: Image = null
+	if hl.body_lit:
+		hl.body_lit = false
+		await _frames(3)
+		await RenderingServer.frame_post_draw
+		wire_img = get_viewport().get_texture().get_image()
+		wire_img.save_png(_out.path_join(shot + "_bare_wire.png"))
+		hl.body_lit = true
 	await _frames(3)
 	await RenderingServer.frame_post_draw
 	var bare: Image = get_viewport().get_texture().get_image()
 	bare.save_png(_out.path_join(shot + "_bare.png"))
+	if wire_img == null:
+		wire_img = bare
 	for ci2 in hid:
 		ci2.visible = true
 	await _frames(3)
@@ -234,11 +251,11 @@ func _checks(v: BRaidView, shot: String) -> Dictionary:
 	var pic: TextureRect = v.city_picture()
 	# the camera's px are the board's local px (BRaidStage.centers projects through it): board -> canvas -> frame image
 	var to_img: Transform2D = _to_image(v.board, bare)
-	out["wire_falloff"] = _falloff(bare, to_img, cam, focus, cfg.lot_bu, hl)
+	out["wire_falloff"] = _falloff(wire_img, to_img, cam, focus, cfg.lot_bu, hl)
 	# pencil: the outlines are the kit's wax inks (not the plates' stop colours): not checked against the plates
 	out["outline_colours"] = _outline_de(bare, hl) if not hl.pencil() else {"marks_style": "pencil (wax inks, not checked)"}
 	out["outline_instances"] = v._city.holo_outline_count()
-	out["cell_colours"] = await _cell_de(v, hl)
+	out["cell_colours"] = await _cell_de(v, hl, bare)
 	out["marks_on_roofs"] = _marks_on_roofs(v, cfg)
 	out["labels"] = _labels(v)
 	return out
@@ -434,7 +451,7 @@ func _outline_de(img: Image, hl: RaidHoloLook) -> Dictionary:
 ## Each legal cell's median colour over its inner square (the full frame) against its state's fill over the table plate
 ## (CIE76): warm white free, gold for the held item's legal cells, warm white x cell_other_k for the rest; an occupied
 ## cell is skipped (no fill).
-func _cell_de(v: BRaidView, hl: RaidHoloLook) -> Dictionary:
+func _cell_de(v: BRaidView, hl: RaidHoloLook, under: Image = null) -> Dictionary:
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
 	var b: BRaidBoard = v.board
@@ -454,9 +471,14 @@ func _cell_de(v: BRaidView, hl: RaidHoloLook) -> Dictionary:
 		var fill: Color = hl.cell_free
 		var state: String = "free"
 		if b.held != "":
-			fill = hl.cell_held if lit.has(ci) else Color(hl.cell_free, hl.cell_free.a * hl.cell_other_k)
+			fill = hl.held_fill() if lit.has(ci) else Color(hl.cell_free, hl.cell_free.a * hl.cell_other_k)
 			state = "held_legal" if lit.has(ci) else "dim"
 		var want: Color = hl.plate.lerp(Color(fill.r, fill.g, fill.b), fill.a)
+		# round 2: the cell is a 2D fill over the board, so the expected colour is the fill over what is under it in the
+		# bare frame (the lit body raises the board; the cell's own colour is what is checked)
+		var wr: Array = []
+		var wg: Array = []
+		var wb: Array = []
 		var rs: Array = []
 		var gs2: Array = []
 		var bs: Array = []
@@ -473,12 +495,22 @@ func _cell_de(v: BRaidView, hl: RaidHoloLook) -> Dictionary:
 					rs.append(px.r)
 					gs2.append(px.g)
 					bs.append(px.b)
+					if under != null and Rect2(Vector2.ZERO, Vector2(under.get_size())).has_point(pp):
+						var ex: Color = under.get_pixelv(Vector2i(pp)).lerp(Color(fill.r, fill.g, fill.b), fill.a)
+						wr.append(ex.r)
+						wg.append(ex.g)
+						wb.append(ex.b)
 		if rs.is_empty():
 			continue
 		rs.sort()
 		gs2.sort()
 		bs.sort()
 		var med := Color(rs[rs.size() / 2], gs2[gs2.size() / 2], bs[bs.size() / 2])
+		if not wr.is_empty():
+			wr.sort()
+			wg.sort()
+			wb.sort()
+			want = Color(wr[wr.size() / 2], wg[wg.size() / 2], wb[wb.size() / 2])
 		var de: float = _de(med, want)
 		errs.append(de)
 		rows.append({"cell": ci, "state": state, "median_rgb": med.to_html(false), "want_rgb": want.to_html(false), "delta_e": snappedf(de, 0.1)})

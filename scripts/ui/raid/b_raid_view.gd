@@ -1818,7 +1818,7 @@ func _holo_dress(r: Rect2) -> void:
 			chip_at = _rv5_chip_at(r, lk, pts, chip_at)
 		board.holo_badges.append({"at": chip_at, "letter": letter, "n": int(counts.get(letter, 0))})
 	# RV5 pencil: the marks laid in wax and stickers once the lanes and their chips are known (glow: none)
-	if board.rv5_pencil and rv5_marks() and not _holo_rt.is_empty():
+	if board.rv5 and rv5_marks() and not _holo_rt.is_empty():
 		_rv5_pencil(RaidHoloLook.shared(), cam, _board_rect().size.y / 1080.0)
 	elif _rv5_pen != null and is_instance_valid(_rv5_pen):
 		_rv5_pen.clear()
@@ -1919,6 +1919,10 @@ var rv5_k_override: float = -1.0
 var _rv5_pen: RaidHoloPencil = null
 var _rv5_lane_pts: Array = []
 var _rv5_groups: Array[Dictionary] = []
+var _rv5_cur_groups: Array[Dictionary] = []
+## This pass's legs and pins in picture px (glow: RaidNoirTags draws them; pencil: RaidHoloPencil).
+var _rv5_legs_px: Array = []
+var _rv5_pins_px: Array = []
 
 
 func rv5_on() -> bool:
@@ -2006,7 +2010,10 @@ static func rv5_params(hl: RaidHoloLook, grid_bu: float, lot: float, focus: Vect
 		"fill": Vector4(hl.fill.r, hl.fill.g, hl.fill.b, hl.fill.a), "wire": _v3(hl.wire),
 		"wire_k": Vector4(hl.wire_gain, hl.normal_edge, hl.depth_edge, 0.0), "glow": Vector2(hl.glow_px * s, hl.glow_k),
 		"centre": focus, "fall": Vector4(hl.fall_lots * lot, hl.fall_floor, hl.facet_k, hl.facet_pow), "ground_y": focus.y,
-		"above": hl.above_bu, "ping": Vector4(rad, half, amp, hl.ping_wire)}
+		"above": hl.above_bu, "ping": Vector4(rad, half, amp, hl.ping_wire),
+		"body": Vector4(1.0 if hl.body_lit else 0.0, hl.body_h_ref_lots * lot, hl.body_h_k, hl.body_near_k),
+		"win": Vector4(hl.win_cell_bu, hl.win_lit, hl.win_gain, hl.win_roof_k), "win_col": _v3(hl.win_col),
+		"bloom": Vector2(hl.bloom_px * s, hl.bloom_k)}
 
 
 static func _v3(c: Color) -> Vector3:
@@ -2095,6 +2102,9 @@ func _rv5_outlines(cfg: CityConfig, hl: RaidHoloLook) -> void:
 		sl.append({"at": Vector2(a.x, a.z), "color": s0["color"]})
 	var grs: Array[Dictionary] = RaidHoloKeep.groups(_city.model.prisms, sl, cells, hl.target, cfg.lot_bu, hl)
 	_rv5_groups = grs
+	# pencil: the current stop's own buildings (the active stop is passed last), no cell buildings
+	_rv5_cur_groups = RaidHoloKeep.groups(_city.model.prisms, [sl[sl.size() - 1]] as Array[Dictionary], PackedVector2Array(),
+		hl.target, cfg.lot_bu, hl)
 	# pencil: the outlines are wax loops (RaidHoloPencil), not the 3D overlay
 	_city.set_holo_outlines([] as Array[Dictionary] if hl.pencil() else grs)
 
@@ -2128,6 +2138,12 @@ func _rv5_marks(cfg: CityConfig, cam: CityIsoCamera) -> void:
 		var sp: Vector2 = cam.project(s0["at"])
 		if sp != Vector2.INF:
 			_noir_tags.rv5_pins.append({"at": sp, "mark": s0["mark"], "ink": s0["color"]})
+	# round 2 (house rule 1: a path is wax): in pencil the legs and pins go to RaidHoloPencil only, never drawn as lines
+	_rv5_legs_px = _noir_tags.rv5_legs
+	_rv5_pins_px = _noir_tags.rv5_pins
+	if hl.pencil():
+		_noir_tags.rv5_legs = []
+		_noir_tags.rv5_pins = []
 	_noir_tags.rv5_pin_px = hl.pin_px * s
 	_noir_tags.rv5_lift_px = hl.pin_lift_px * s
 	_noir_tags.rv5_leg_px = hl.leg_px * s
@@ -2144,23 +2160,27 @@ func _rv5_pencil(hl: RaidHoloLook, cam: CityIsoCamera, s: float) -> void:
 	move_child(_rv5_pen, -1)
 	_rv5_pen.modulate = Color(1, 1, 1, board.holo_k)
 	var o: Vector2 = _noir_tags.position
-	var legs: Array = []
-	for lg: Dictionary in _noir_tags.rv5_legs:
-		legs.append({"pts": _shift(lg["pts"], o), "ink": lg["ink"]})
-	var pins: Array = []
-	for pn: Dictionary in _noir_tags.rv5_pins:
-		pins.append({"at": pn["at"] + o, "mark": pn["mark"], "ink": pn["ink"]})
-	_noir_tags.rv5_legs = []
-	_noir_tags.rv5_pins = []
 	var bo: Vector2 = board.position
+	var legs: Array = []
+	var pins: Array = []
 	var lanes: Array = []
-	for ln: PackedVector2Array in _rv5_lane_pts:
-		lanes.append(_shift(ln, bo))
 	var loops: Array = []
-	if _city != null and _city.model != null:
-		for g: Dictionary in _rv5_groups:
-			for lp: Dictionary in RaidHoloPencil.building_loops(_city.model.prisms, g["prisms"], cam, g["color"], hl.loop_grow_px * s):
-				loops.append({"pts": _shift(lp["pts"], bo), "ink": lp["ink"]})
+	var core := PackedVector2Array()
+	# round 2 (house rule 2): the lane chips and the crew post are stickers in BOTH styles; the wax only in pencil
+	if hl.pencil():
+		for lg: Dictionary in _rv5_legs_px:
+			legs.append({"pts": _shift(lg["pts"], o), "ink": lg["ink"]})
+		for pn: Dictionary in _rv5_pins_px:
+			pins.append({"at": pn["at"] + o, "mark": pn["mark"], "ink": pn["ink"]})
+		for ln: PackedVector2Array in _rv5_lane_pts:
+			lanes.append(_shift(ln, bo))
+		core = _shift(board.holo_core.get("base", PackedVector2Array()), bo)
+		# round 2 (panel: ten loops read as hand-holding): one loop per building of the CURRENT stop only, none on cells
+		if _city != null and _city.model != null:
+			for g: Dictionary in _rv5_cur_groups:
+				for lp: Dictionary in RaidHoloPencil.building_loops(_city.model.prisms, g["prisms"], cam, g["color"],
+						hl.loop_grow_px * s, true):
+					loops.append({"pts": _shift(lp["pts"], bo), "ink": lp["ink"]})
 	var chips: Array = []
 	for lb: Dictionary in board.holo_badges:
 		var txt: String = String(lb["letter"]) + (" x%d" % int(lb["n"]) if int(lb.get("n", 0)) > 0 else "")
@@ -2178,7 +2198,7 @@ func _rv5_pencil(hl: RaidHoloLook, cam: CityIsoCamera, s: float) -> void:
 		top = ((get_global_transform().affine_inverse() * bar.get_global_transform()) * Rect2(Vector2.ZERO, bar.size)).end.y
 	var safe := Rect2(0.0, top, _vs().x, maxf(1.0, free.end.y - top))
 	_rv5_pen.lay(hl, legs, lanes, loops, pins, chips, hl.pin_px * s, hl.pin_lift_px * s, hl.sticker_step, safe,
-		look_skin().reserved_rects(), _shift(board.holo_core.get("base", PackedVector2Array()), bo))
+		look_skin().reserved_rects(), core)
 
 
 static func _shift(pts: PackedVector2Array, o: Vector2) -> PackedVector2Array:

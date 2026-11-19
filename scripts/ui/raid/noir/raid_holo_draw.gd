@@ -102,7 +102,7 @@ static func _cells_v5(b: BRaidBoard, ids: Array, lit: Dictionary, held_at: int, 
 			continue
 		var col: Color = hl.cell_free
 		if b.held != "":
-			col = hl.cell_held if lit.has(ci) else Color(hl.cell_free, hl.cell_free.a * hl.cell_other_k)
+			col = hl.held_fill() if lit.has(ci) else Color(hl.cell_free, hl.cell_free.a * hl.cell_other_k)
 		var poly := PackedVector2Array()
 		for q in b.polys[ci]:
 			poly.append(b.centers[ci] + (q - b.centers[ci]) * hl.cell_inset)
@@ -205,8 +205,8 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 		var w: float = bf.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 22.0
 		var r2 := Rect2(at2 - Vector2(w * 0.5, fs * 0.75), Vector2(w, fs * 1.5))
 		avoid.append(r2.grow(3.0))
-		if b.rv5_pencil:
-			continue  # RV5 pencil: the chip is a vinyl sticker (RaidHoloPencil)
+		if b.rv5:
+			continue  # RV5 round 2: the chip is a vinyl sticker in both styles (RaidHoloPencil)
 		b.draw_rect(r2.grow(3.0), _k(Color(nl.tac_plate, 0.92), k))
 		b.draw_rect(r2, _k(nl.lane_badge_ink, k), false, 2.5)
 		b.draw_string(bf, Vector2(r2.position.x + 11.0, r2.end.y - fs * 0.32), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _k(nl.lane_badge_ink.lightened(0.3), k))
@@ -227,8 +227,8 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 		if pc0 < 0 or pc0 >= b.centers.size():
 			continue
 		post_at[int(po["oid"])] = pc0
-		if b.rv5_pencil:
-			continue  # RV5 pencil: the post is a vinyl sticker on its cell (RaidHoloPencil)
+		if b.rv5:
+			continue  # RV5 round 2: the post is a sticker on its cell in both styles (RaidHoloPencil)
 		var c: Vector2 = b.centers[pc0]
 		var r: float = nl.post_r * 1.5
 		var sh := PackedVector2Array([c + Vector2(-r, -r), c + Vector2(r, -r), c + Vector2(r, r * 0.25), c + Vector2(0.0, r * 1.25), c + Vector2(-r, r * 0.25)])

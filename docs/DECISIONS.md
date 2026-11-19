@@ -14574,3 +14574,10 @@ Brief: D:/rc_tmp/port_b/briefs/RV5_raid_plan_port.md (targets raid_03_view_v5 / 
 ### Open questions for the designer (RV5, from v6g)
 - The game's legal cells are 2 lots square (121 m), against the v5 plate's 0.72 lot. At that size the cells dominate the board (the inset `cell_inset` 0.62 softens it). This is a game-data or design question, not an art one.
 - Glow or pencil for the raid marks: `marks_style` is the one switch.
+
+### RV5 panel round 2 (raid art lane, 2026-11-19)
+- Lit-holo body (`RaidHoloLook` group Body, `body_lit` toggle): the body's fill alpha rises with height (`body_h_ref_lots`, `body_h_k`) and toward the stop (`body_near_k`, on the value fade). Window speckle comes from a world-grid hash (walls, plus roofs at `win_roof_k`). There is a soft bloom of the body only; the cells and lanes are 2D over it and are never bloomed. Guess: the hash is of the window's world cell, not the building id, because the post pass has no building id. Switch to bf_tex lit_seed / night_k when the PG4q stack lands (TODO in the schema).
+- Parity tool: the wire falloff is read with `body_lit` off on a working copy of the look. The cell colour is checked as the fill over what the bare frame shows under it, because the lit body raises the board under the 2D cells.
+- Pencil: the legs and pins go only to RaidHoloPencil, never as vector lines (house rule 1). Loops go on the current stop's buildings only (touching parts merged into one loop), never on cell buildings. The held item's legal cells take `pencil_cell_held` (the Cell's acid), not gold, so they no longer read as the gold stop loops.
+- Lane chips and the crew post are VinylSticker stickers in both styles (house rule 2).
+- Not RV5: `test_raid_compact_view` "zooms onto the target site" and `test_raid_marks_flow` "plan frame keeps every remaining stop" fail headless at ed3541ece too (before RV5; the v5 board needs the live city, which is off headless). The v5-branch asserts added to them apply only on the v5 board.

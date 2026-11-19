@@ -85,6 +85,9 @@ func test_marks_style_ships_glow_and_pencil_maps_to_the_kit() -> void:
 	var p: RaidHoloLook = l.duplicate()
 	p.marks_style = "pencil"
 	assert_true(p.pencil())
+	assert_eq(p.held_fill(), p.pencil_cell_held, "pencil: the held cells are not the gold of the stop loops")
+	assert_eq(l.held_fill(), l.cell_held, "glow: the v5 gold")
+	assert_ne(Color(p.pencil_cell_held, 1.0), Color(p.target, 1.0), "held cells differ from the TARGET loop colour")
 	assert_eq(p.validate().size(), 0, "pencil is valid")
 	p.marks_style = "chalk"
 	assert_gt(p.validate().size(), 0, "an unknown style is not")

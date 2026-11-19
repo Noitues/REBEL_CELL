@@ -30,6 +30,34 @@ const CONFIG_PATH := "res://content/raid/raid_holo_look.tres"
 ## Pencil: the core as a wax hexagon over the core's base, in the core pink, at `pencil_core_k` of the width.
 @export var pencil_core: Color = Color(1.0, 0.31, 0.72)
 @export var pencil_core_k: float = 0.8
+## Pencil round 2 (panel clarity: the gold held cells under the gold stop loops read as one thing): the held item's legal
+## cells in pencil take the Cell's acid (Palette.CELL_ACID) at the held alpha; glow keeps `cell_held`.
+@export var pencil_cell_held: Color = Color(0.83, 1.0, 0.0, 0.55)
+
+
+## The held item's legal-cell fill in the current marks style.
+func held_fill() -> Color:
+	return pencil_cell_held if pencil() else cell_held
+
+@export_group("Body")
+## Round 2 (panel: the body read as a flat blueprint against the v6g plates' volumetric holo city): the lit-holo body.
+## `body_lit` off = the round 1 body (the parity tool compares). The fill's alpha rises x (1 + `body_h_k`) at
+## `body_h_ref_lots` of height and x (1 + `body_near_k`) at the stop (the value fade); window speckle on the walls
+## (`win_cell_bu` cells, `win_lit` of them lit, `win_gain` in `win_col`, faded with the value); a soft bloom of the body
+## only (`bloom_px` at 1080p, `bloom_k`). The cells and lanes are never bloomed (they are 2D over it).
+## TODO(stack): switch the window hash to the building's bf_tex lit_seed / night_k when PG4q lands on this branch.
+@export var body_lit: bool = true
+@export var body_h_ref_lots: float = 0.5
+@export var body_h_k: float = 2.5
+@export var body_near_k: float = 1.8
+@export var win_cell_bu: float = 4.0
+@export var win_lit: float = 0.22
+## Roofs carry this share of the walls' lit share (the board looks down at 60 degrees: mostly roofs).
+@export var win_roof_k: float = 0.5
+@export var win_gain: float = 1.1
+@export var win_col: Color = Color(0.75, 0.95, 1.0)
+@export var bloom_px: float = 6.0
+@export var bloom_k: float = 0.35
 
 @export_group("Camera")
 ## The planning pose: pitch, yaw, orthographic, `frame_lots` across a 1920 px wide picture (round 36: ortho 188 BU / 6 BU

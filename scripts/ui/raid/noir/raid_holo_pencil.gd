@@ -212,7 +212,8 @@ static func glyph(ci: CanvasItem, at: Vector2, mark: String, ink: Color, r: floa
 ## The screen outlines of the buildings `prisms` (indices into `all`, the city model's prisms: poly in world X/Z, y0 and
 ## h in BU) through `cam`: each building's screen hull grown `grow` px, neighbours that touch merged, one closed loop per
 ## cluster (the hand circles the block, not each massing part), in `ink`. Ordered by building key (rule 7).
-static func building_loops(all: Array[Dictionary], prisms: PackedInt32Array, cam: CityIsoCamera, ink: Color, grow: float) -> Array:
+static func building_loops(all: Array[Dictionary], prisms: PackedInt32Array, cam: CityIsoCamera, ink: Color, grow: float,
+		merge: bool = true) -> Array:
 	var by_key: Dictionary = {}
 	for n in prisms:
 		var pr: Dictionary = all[n]
@@ -236,7 +237,7 @@ static func building_loops(all: Array[Dictionary], prisms: PackedInt32Array, cam
 		var grown: Array[PackedVector2Array] = Geometry2D.offset_polygon(hull, grow, Geometry2D.JOIN_ROUND)
 		var blob: PackedVector2Array = grown[0] if not grown.is_empty() else hull
 		# merge with every blob it touches (repeat until it touches none)
-		var merged: bool = true
+		var merged: bool = merge
 		while merged:
 			merged = false
 			for i in blobs.size():

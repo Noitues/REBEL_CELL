@@ -97,6 +97,13 @@ uniform vec4 holo_fall = vec4(42.0, 0.32, 0.8, 2.0);    // r BU, floor, facet k,
 uniform float holo_ground_y = 0.0;
 uniform float holo_above = 1.5;                         // BU over the stop's ground that count as a building
 uniform vec4 holo_ping = vec4(0.0, 18.0, 0.0, 0.0);     // radius BU, half width BU, amplitude (0 = no ping), wire gain
+// RV5 round 2 (panel: "flat navy blueprint"): the lit-holo body. x = on, y = height reference BU, z = fill gain at that
+// height, w = fill gain at the stop (both on the fill's alpha); windows: x = cell BU, y = lit share, z = gain; bloom on the
+// body only (the cells and lanes are 2D over it): x = reach px, y = gain.
+uniform vec4 holo_body = vec4(0.0, 18.0, 1.5, 1.5);
+uniform vec4 holo_win = vec4(4.0, 0.18, 0.9, 0.5);    // cell BU, wall lit share, gain, roof share of it
+uniform vec3 holo_win_col = vec3(0.75, 0.95, 1.0);
+uniform vec2 holo_bloom = vec2(6.0, 0.35);
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
@@ -463,8 +470,41 @@ vec3 holo_board(vec2 uv, vec2 vps, vec3 vp, vec4 here, mat4 inv_proj, mat4 inv_v
 	// the ping: a soft band at holo_ping.x BU from the stop (amplitude holo_ping.z, 0 = none)
 	float band = holo_ping.z * exp(-pow((dg - holo_ping.x) / max(holo_ping.y, 0.001), 2.0));
 	vec3 col = holo_plate + holo_grid_col * line * holo_grid.z * (gfall + band * 4.0) + holo_wire * band * 0.1;
+	float dw0 = length(wp.xz - holo_centre.xz);
+	float w0 = holo_fall.y + (1.0 - holo_fall.y) * exp(-pow(dw0 / max(holo_fall.x, 0.001), 2.0));
+	bool lit = holo_body.x > 0.5;
 	if (mass) {
-		col = mix(col, holo_fill.rgb, holo_fill.a);
+		float a = holo_fill.a;
+		if (lit) {
+			// the body: denser with height and toward the stop (the value fade's own curve)
+			float hh = clamp((wp.y - holo_ground_y) / max(holo_body.y, 0.001), 0.0, 1.0);
+			float near = (w0 - holo_fall.y) / max(1.0 - holo_fall.y, 0.001);
+			a = clamp(a * (1.0 + holo_body.z * hh) * (1.0 + holo_body.w * near), 0.0, 1.0);
+		}
+		col = mix(col, holo_fill.rgb, a);
+		if (lit && holo_win.z > 0.0 && here.w >= 0.5) {
+			// window speckle on the walls: a lit share of a world grid of `holo_win.x` BU cells, by a hash of the cell
+			// walls: a grid along the wall and up it; roofs (seen from the board's pitch, most of a body): a grid over the
+			// roof at `holo_win.w` of the walls' lit share (roof lights, the plate's speckle)
+			vec3 wn = (inv_view * vec4(here.xyz, 0.0)).xyz;
+			bool wall = abs(wn.y) < 0.5;
+			vec2 side = normalize(vec2(-wn.z, wn.x) + vec2(0.0001));
+			vec2 fc = (wall ? vec2(dot(wp.xz, side), wp.y) : wp.xz) / max(holo_win.x, 0.001);
+			vec2 f = fract(fc);
+			float pane = step(0.2, f.x) * step(f.x, 0.75) * step(0.3, f.y) * step(f.y, 0.75);
+			float share = holo_win.y * (wall ? 1.0 : holo_win.w);
+			float on = step(1.0 - share, hash12(floor(fc) + floor(wn.xz * 2.0 + 2.0) * 37.0 + (wall ? 0.0 : 101.0)));
+			col += holo_win_col * pane * on * holo_win.z * w0;
+		}
+	}
+	if (lit && holo_bloom.y > 0.0) {
+		// a soft bloom of the body: the share of building pixels on a ring round this one, in the wire's colour
+		float m = 0.0;
+		for (int i = 0; i < 8; i++) {
+			float ang = float(i) * 0.7853982;
+			m += step(0.5, texture(nr_tex, uv + vec2(cos(ang), sin(ang)) * holo_bloom.x * px).w);
+		}
+		col += holo_wire * holo_bloom.y * (m / 8.0) * w0 * 0.5;
 	}
 	// the wire: form edges x w, facet edges x k w^p; a glow ring further out; brighter where the ping passes
 	float dthr = holo_wire_k.z * (ortho / 300.0);
