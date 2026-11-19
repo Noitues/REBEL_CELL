@@ -33,6 +33,8 @@ const SHEET_PITCH := 178.0
 const SHEET_X := 14.0
 const SHEET_TOP := 46.0
 const ISSUE_H := 32.0
+## CO2-b5: the meta a verb sticker carries: the slot (px) it sits centered in.
+const SLOT_META := &"slot"
 ## The implant column: x, width, the sample card's top and height, the patch roll's top.
 const IMP_X := 556.0
 const IMP_W := 172.0
@@ -153,7 +155,7 @@ func _sheets(board: Control, o: StreetOfferState) -> void:
 			card.tooltip_text = BWords.why(why)
 		board.add_child(card)
 		var b: Button = _issue_button("buy", k, SHEET_SIZE.x, price, why)
-		b.position = Vector2(x, SHEET_TOP + SHEET_SIZE.y + UiTheme.SP_S)
+		_seat(b, Vector2(x, SHEET_TOP + SHEET_SIZE.y + UiTheme.SP_S))
 		_hover_read(card, "buy", k)
 		_hover_read(b, "buy", k)
 		board.add_child(b)
@@ -162,18 +164,20 @@ func _sheets(board: Control, o: StreetOfferState) -> void:
 
 ## The ISSUE button of a ware (`w` buy / buyimp / patch): the verb and the price (FREE on the free move for a program).
 func _issue_button(w: String, x: String, width: float, price: int, why: Dictionary, verb: String = "") -> Button:
-	var b := Button.new()
+	var word: String = verb if verb != "" else tr("ISSUE")
+	var b: VerbSticker = BVerb.sticker("%s  %s" % [word, tr("FREE") if _free and w == "buy" else tr("%d cr") % price], VerbSticker.Fill.YELLOW)
 	b.name = "Move_%s_%s" % [w, x] if x != "" else "Move_" + w
 	b.set_meta("move", "%s:%s" % [w, x] if x != "" else w)
-	b.custom_minimum_size = Vector2(width, ISSUE_H)
-	b.size = b.custom_minimum_size
-	var word: String = verb if verb != "" else tr("ISSUE")
-	b.text = "%s  %s" % [word, tr("FREE") if _free and w == "buy" else tr("%d cr") % price]
-	BShopLook.plate_button(b, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI, Palette.display(), ISSUE_H)
+	b.set_meta(SLOT_META, Vector2(width, ISSUE_H))
 	_refuse(b, why)
 	var mv: String = String(b.get_meta("move"))
 	b.pressed.connect(func() -> void: intent.emit(mv))
 	return b
+
+
+## CO2-b5: `b` (a verb sticker) seated at `at` in the slot its builder named (the old plate's rect).
+func _seat(b: Control, at: Vector2) -> void:
+	BVerb.seat(b, at, b.get_meta(SLOT_META) as Vector2)
 
 
 ## The implant sample card: the firmware die, its name, rarity and build, its effect, and the ISSUE button.
@@ -214,7 +218,7 @@ func _implant_card(board: Control, o: StreetOfferState) -> void:
 	rl.clip_text = true
 	card.add_child(rl)
 	var b: Button = _issue_button("buyimp", id, IMP_W - UiTheme.SP_S * 2.0, PriceRules.implant_price(id, gs.K), why)
-	b.position = Vector2(UiTheme.SP_S, IMP_CARD_H - ISSUE_H - UiTheme.SP_S)
+	_seat(b, Vector2(UiTheme.SP_S, IMP_CARD_H - ISSUE_H - UiTheme.SP_S))
 	card.add_child(b)
 	_hover_read(card, "buyimp", id)
 	_hover_read(b, "buyimp", id)
@@ -242,7 +246,7 @@ func _patch_roll(board: Control, o: StreetOfferState) -> void:
 	board.add_child(info)
 	var why: Dictionary = gs.ss.shop_why("patch", "")
 	var b: Button = _issue_button("patch", "", IMP_W, PriceRules.patch_price(o.patches, gs.K), why, tr("PATCH"))
-	b.position = Vector2(IMP_X, PATCH_TOP + HEART_PX + UiTheme.SP_L)
+	_seat(b, Vector2(IMP_X, PATCH_TOP + HEART_PX + UiTheme.SP_L))
 	board.add_child(b)
 	_hover_read(b, "patch", "")
 
@@ -427,13 +431,10 @@ func _up_row(k: String, w: float) -> Control:
 	bonus.size = Vector2(bw, bh)
 	row.custom_minimum_size.y = maxf(UP_ROW_H, UP_ROW_H * 0.5 + bh + UiTheme.SP_XS)
 	row.add_child(bonus)
-	var b := Button.new()
+	var b: VerbSticker = BVerb.sticker("%s  %s" % [tr("UPGRADE"), tr("%d cr") % PriceRules.implant_up_price(gs.c, gs.K)], VerbSticker.Fill.YELLOW)
 	b.name = "Move_impup_" + k
 	b.set_meta("move", "impup:" + k)
-	b.size = Vector2(UP_BTN_W, UP_ROW_H - UiTheme.SP_XS)
-	b.position = Vector2(w - UP_BTN_W, 0)
-	b.text = "%s  %s" % [tr("UPGRADE"), tr("%d cr") % PriceRules.implant_up_price(gs.c, gs.K)]
-	BShopLook.plate_button(b, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI, Palette.display(), b.size.y)
+	BVerb.seat(b, Vector2(w - UP_BTN_W, 0), Vector2(UP_BTN_W, UP_ROW_H - UiTheme.SP_XS))
 	_refuse(b, why)
 	b.pressed.connect(func() -> void: intent.emit("impup:" + k))
 	row.add_child(b)
@@ -650,24 +651,21 @@ func _fill_strip() -> void:
 		["transform", tr("TRANSFORM"), PriceRules.transform_price(op, gs.K), false, Palette.NEON_VIOLET]]
 	for r in rows:
 		var b: Button = _service(String(r[0]), id, String(r[1]), int(r[2]), bool(r[3]), r[4] as Color, bw)
-		b.position = Vector2(x, (_strip.size.y - STRIP_BTN_H) * 0.5)
+		_seat(b, Vector2(x, (_strip.size.y - STRIP_BTN_H) * 0.5))
 		_strip.add_child(b)
 		x += bw + UiTheme.SP_S
 
 
 ## One deck service button: the verb, the price (struck, with FREE, on the free move) and, when the purse is short, "need N".
 ## Refused = dimmed with the reason on hover.
-func _service(w: String, id: String, word: String, price: int, can_free: bool, ink: Color, width: float) -> Button:
+func _service(w: String, id: String, word: String, price: int, can_free: bool, _ink: Color, width: float) -> Button:
 	var why: Dictionary = gs.ss.shop_why(w, id)
-	var b := Button.new()
+	var free: bool = _free and can_free
+	var fill: int = VerbSticker.Fill.BLUE if w == "upgrade" else (VerbSticker.Fill.PINK if w == "remove" else VerbSticker.Fill.YELLOW)
+	var b: VerbSticker = BVerb.sticker("%s  %s" % [word, tr("FREE") if free else tr("%d cr") % price], fill)
 	b.name = "Move_%s_%s" % [w, id]
 	b.set_meta("move", "%s:%s" % [w, id])
-	b.custom_minimum_size = Vector2(width, STRIP_BTN_H)
-	b.size = b.custom_minimum_size
-	BShopLook.service_button(b, ink)
-	var free: bool = _free and can_free
-	b.add_child(BShopLook.service_label(b.size, word, tr("%d cr") % price, tr("FREE") if free else "", "", ink,
-		not why.is_empty()))
+	b.set_meta(SLOT_META, Vector2(width, STRIP_BTN_H))
 	_refuse(b, why)
 	b.pressed.connect(func() -> void: intent.emit("%s:%s" % [w, id]))
 	return b

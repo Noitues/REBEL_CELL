@@ -86,6 +86,8 @@ const CHECK_STEP := 28.0
 ## The confirm control at the book's foot right (with its [SPACE] hint under it).
 const CONFIRM_AT := Vector2(1046, 640)
 const CONFIRM_SIZE := Vector2(212, 56)
+## CO2-b5: the confirm sticker's lettering is the old plate word's size plus this (px), the sticker being the page's verb.
+const CONFIRM_STICKER_PLUS := 6.0
 ## TERMINAL: the choices' top and height, the number circle, the implant chip and the heart (px).
 const TERM_Y := 180.0
 const TERM_H := 400.0
@@ -623,10 +625,8 @@ func _flip_word(k: StringName) -> String:
 ## The big plate button (CONTINUE / TAKE IT / GRID VIEW) with its [SPACE] key hint.
 func _build_confirm(k: StringName) -> void:
 	var word: String = tr("CONTINUE")
-	var ink: Color = BRewardLook.PINK
 	if k == K_TERMINAL:
 		word = tr("TAKE IT")
-		ink = BRewardLook.LIME
 	elif k == K_LOST:
 		word = tr("CITY")
 	var font_step: int = UiTheme.HEADING
@@ -634,25 +634,17 @@ func _build_confirm(k: StringName) -> void:
 	if flip != "":  # SC5i: a page follows: the primary says it turns the page
 		word = flip
 		font_step = UiTheme.TITLE
-	var b := Button.new()
+	var fill: int = VerbSticker.Fill.YELLOW if k == K_TERMINAL else VerbSticker.Fill.PINK
+	var b := VerbSticker.new(word, fill, float(UiTheme.font_px(font_step)) / maxf(Settings.text_scale, 1.0) + CONFIRM_STICKER_PLUS,
+		BNotebookLook.VERB_TILT)  # CO2-b5: the kit verb sticker, not a plain rect
+	b.pre_translated = true
+	b.refit()
 	b.name = "Confirm"
-	b.text = word
-	b.position = CONFIRM_AT + Vector2(0, BNotebookLook.SHIFT)
-	b.size = CONFIRM_SIZE
+	var home: Vector2 = CONFIRM_AT + Vector2(0, BNotebookLook.SHIFT)
 	if k == K_LOST and _printout != null:
-		b.position = Vector2(_printout.position.x + (_printout.size.x - CONFIRM_SIZE.x) * 0.5, _printout.position.y +
+		home = Vector2(_printout.position.x + (_printout.size.x - CONFIRM_SIZE.x) * 0.5, _printout.position.y +
 			_printout.size.y + UiTheme.SP_M)
-	b.add_theme_font_override("font", Palette.display())
-	b.add_theme_font_size_override("font_size", UiTheme.font_px(font_step))
-	b.add_theme_color_override("font_color", ink)
-	b.add_theme_color_override("font_hover_color", ink.lightened(0.2))
-	b.add_theme_color_override("font_disabled_color", Color(ink, 0.35))
-	b.add_theme_stylebox_override("normal", BRewardLook.box(BRewardLook.BODY, BRewardLook.DIE_CUT, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("hover", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("pressed", BRewardLook.box(BRewardLook.BODY, BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("disabled", BRewardLook.box(BRewardLook.BODY, Color(BRewardLook.DIE_CUT, 0.4), BRewardLook.EDGE_PX,
-		BRewardLook.CORNER_PX))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.position = home + (CONFIRM_SIZE - b.size) * 0.5
 	var moves: PackedStringArray = pending_moves()
 	b.disabled = moves.is_empty()
 	b.set_meta("move", moves[0] if moves.size() == 1 else "confirm")

@@ -11,6 +11,8 @@ const PERK_PX := 14
 const WEAPON_PX := 15
 const SECTION_PX := 12
 const STICKER_LABEL_PX := 12
+## CO2-b5: the PICK / DROP sticker lettering (px at 1280 x 720).
+const PICK_PX := 18.0
 const FOOTER_H := 48.0
 const MARGIN_X := 40
 const TRAY_MIN_H := 64.0
@@ -162,7 +164,7 @@ func _card(o: BOperativeState, slot: int) -> Control:
 	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(foot)
 	var b := _pick_button(tr("DROP") if on else tr("PICK"), "op:" + o.cls, on)
-	b.position = Vector2((w - look.button_size.x) * 0.5, look.card_size.y - inset - FOOTER_H + (FOOTER_H - look.button_size.y) * 0.5)
+	BVerb.seat(b, Vector2((w - look.button_size.x) * 0.5, look.card_size.y - inset - FOOTER_H + (FOOTER_H - look.button_size.y) * 0.5), look.button_size)
 	card.add_child(b)
 	# the class badge, and the CREW n tab on the picked card
 	var badge: Control = _hex_badge(o.cls, look.badge_px)
@@ -226,30 +228,9 @@ func _sticker(card_key: String, px: float, col: Color) -> Control:
 ## PICK or DROP: a glass chip (the secondary button; PICK in the lime of a go, DROP in the grey outline of a take-back); a move
 ## button as `make_move_button` builds it.
 func _pick_button(text: String, move: String, drop: bool) -> Button:
-	var b := Button.new()
-	b.text = text
+	var b: VerbSticker = BVerb.sticker(text, VerbSticker.Fill.WHITE if drop else VerbSticker.Fill.YELLOW, PICK_PX)  # CO2-b5
 	b.name = "Move_" + move.replace(":", "_")
 	b.set_meta("move", move)
-	b.custom_minimum_size = look.button_size
-	b.size = look.button_size
-	if drop:
-		GlassPanel.style_chip(b, look.drop_edge, Palette.TEXT_HI)
-	else:
-		# idle: a dim yellow fill with dark ink (reads enabled); hovered: the bright lime
-		var states: Dictionary = {"normal": [look.pick_idle_fill, look.pick_idle_edge], "hover": [look.pick_hot_fill, look.edge],
-			"pressed": [look.pick_hot_fill.darkened(GlassPanel.HOT_LIFT), look.edge], "disabled": [look.pick_idle_fill, look.pick_idle_edge]}
-		for st: String in states.keys():
-			var g := GlassPanel.new(states[st][0], states[st][1], st == "pressed", st == "hover")
-			g.set_content_margin(SIDE_LEFT, UiTheme.SP_M)
-			g.set_content_margin(SIDE_RIGHT, UiTheme.SP_M)
-			b.add_theme_stylebox_override(st, g)
-		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())  # A-217: focus is the peel curl only, no lime halo
-		b.add_theme_color_override("font_color", look.pick_idle_ink)
-		b.add_theme_color_override("font_hover_color", look.pick_hot_ink)
-		b.add_theme_color_override("font_pressed_color", look.pick_hot_ink)
-		b.add_theme_color_override("font_focus_color", look.pick_idle_ink)
-	b.add_theme_font_override("font", Palette.display())
-	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.TITLE))
 	b.pressed.connect(func() -> void: intent.emit(move))
 	return b
 

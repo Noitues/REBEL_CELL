@@ -174,16 +174,10 @@ func _build_head() -> void:
 		_frame.add_child(sub)
 	var x: float = REF.x - 16.0 - ESC_W - 16.0 - TABS.size() * (TAB_W + 6.0)
 	for id in TABS:
-		var b := Button.new()
-		b.name = "Tab_" + id.to_upper()
-		b.text = _tab_word(id)
-		b.position = Vector2(x, 16)
-		b.size = Vector2(TAB_W, 32)
-		b.add_theme_font_override("font", Palette.display())
-		b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
 		var on: bool = id == tab()
-		GlassPanel.style_chip(b, Palette.TEXT_LO, Palette.TEXT_MID, on)
-		b.add_theme_font_override("font", Palette.display())
+		var b: VerbSticker = BVerb.sticker(_tab_word(id), VerbSticker.Fill.YELLOW if on else VerbSticker.Fill.WHITE)  # CO2-b5
+		b.name = "Tab_" + id.to_upper()
+		BVerb.seat(b, Vector2(x, 16), Vector2(TAB_W, 32))
 		var tid: String = id
 		b.pressed.connect(func() -> void: tab_requested.emit(tid))
 		_frame.add_child(b)
