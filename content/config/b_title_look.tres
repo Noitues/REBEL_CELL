@@ -7,13 +7,11 @@
 script = ExtResource("1_look")
 verb_art = {
 &"breach": "breach",
-&"overthrow": "overthrow",
-&"simulate": "simulate"
+&"overthrow": "overthrow"
 }
 verb_words = {
-&"breach": {"chip": "Continue", "word": "BREACH"},
-&"overthrow": {"chip": "New campaign", "word": "OVERTHROW"},
-&"simulate": {"chip": "Tutorial", "word": "SIMULATE"}
+&"breach": {"word": "BREACH"},
+&"overthrow": {"word": "OVERTHROW"}
 }
 city_look = ExtResource("2_city")
 city_corp = &"solace"

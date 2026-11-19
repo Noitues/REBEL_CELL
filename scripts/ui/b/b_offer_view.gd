@@ -367,11 +367,8 @@ func _clerk(o: StreetOfferState) -> void:
 		var t := BRewardLook.text(tr("1 FREE MOVE"), Palette.display(), title_px + UiTheme.SP_S, BRewardLook.LIME)
 		t.name = "FreeMove"
 		offer.add_child(t)
-		# CO2-b1 (A-210): the one "1 FREE MOVE" header; its FREE x1 stamp and the pick-one line repeated it. "this visit only"
-		# stays: no other carrier on screen says the free move is not there next time.
-		var when := BRewardLook.text(tr("first visit . this visit only"), Palette.mono(), capt, Palette.TEXT_MID)
-		when.position = Vector2(0, t.get_minimum_size().y + UiTheme.SP_XS)
-		offer.add_child(when)
+		# CO2-b1 (A-210): the one "1 FREE MOVE" header; its FREE x1 stamp, the pick-one line and (R19, designer 11-19) the
+		# "first visit . this visit only" line are gone. The rule stays.
 	else:
 		var t2 := BRewardLook.text(tr("PAY AT THE WINDOW"), Palette.display(), title_px + UiTheme.SP_S, Palette.TEXT_HI, true)
 		t2.name = "PayAtWindow"
@@ -386,9 +383,6 @@ func _clerk(o: StreetOfferState) -> void:
 	var uh := BRewardLook.text(tr("UPGRADE YOUR IMPLANTS"), Palette.mono(), capt, cy)
 	uh.position = Vector2(FACE_X, UP_RULE_Y + UiTheme.SP_XS)
 	p.add_child(uh)
-	var once := BRewardLook.text(tr("once each"), Palette.mono(), capt, Palette.TEXT_MID)
-	once.position = Vector2(CLERK.size.x - FACE_X - once.get_minimum_size().x, UP_RULE_Y + UiTheme.SP_XS)
-	p.add_child(once)
 	var sc := ScrollContainer.new()
 	sc.name = "ImplantScroll"
 	sc.position = Vector2(FACE_X, UP_TOP)

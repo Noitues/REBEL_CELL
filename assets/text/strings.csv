@@ -55,7 +55,6 @@ keys,en
 %d fewer nodes lost,%d fewer nodes lost
 %d fps,%d fps
 %d held,%d held
-"%d held segments over the raid-asset cap, max %d per fight.","%d held segments over the raid-asset cap, max %d per fight."
 "%d held, earned in a campaign.","%d held, earned in a campaign."
 %d known beams will fire after your RESPONSE; they are shown now.,%d known beams will fire after your RESPONSE; they are shown now.
 %d lost,%d lost
@@ -158,7 +157,6 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 "%s fits no slot. Pick another, or Skip.","%s fits no slot. Pick another, or Skip."
 %s freezes the link %s - %s for this raid.,%s freezes the link %s - %s for this raid.
 %s guards %s (%s): the class's station bonus helps it hold in raids.,%s guards %s (%s): the class's station bonus helps it hold in raids.
-%s held,%s held
 %s is DOWN.,%s is DOWN.
 %s is TAKEN.,%s is TAKEN.
 %s is at HQ already.,%s is at HQ already.
@@ -176,7 +174,6 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s layers after entering,%s layers after entering
 %s layers: the Bloom has you,%s layers: the Bloom has you
 %s moves from %s to %s.,%s moves from %s to %s.
-%s on %s,%s on %s
 %s on %s hits %s for %d.,%s on %s hits %s for %d.
 "%s reaches %s: %d damage, HP %d → %d.","%s reaches %s: %d damage, HP %d → %d."
 %s returns to the reserves.,%s returns to the reserves.
@@ -263,7 +260,6 @@ health %d → %d"
 4x,4x
 ": %d for most slots, %d for a pricier one such as the NULL slot; you pick the slot next",": %d for most slots, %d for a pricier one such as the NULL slot; you pick the slot next"
 < +%d,< +%d
-<- selected,<- selected
 > %s  %s,> %s  %s
 > %s x%d,> %s x%d
 > CHOOSE,> CHOOSE
@@ -2237,7 +2233,6 @@ HUNTER REVEAL: street %d,HUNTER REVEAL: street %d
 HUNTER: both streets are lit.,HUNTER: both streets are lit.
 "HUNTER: one of %d streets, revealed last","HUNTER: one of %d streets, revealed last"
 Heal %d%% of max HP. One mode per visit.,Heal %d%% of max HP. One mode per visit.
-Health does not refill on the street.,Health does not refill on the street.
 Health is full.,Health is full.
 Heart: your HOME SERVER. If its integrity reaches 0 you lose the campaign.,Heart: your HOME SERVER. If its integrity reaches 0 you lose the campaign.
 Heat,Heat
@@ -2947,7 +2942,6 @@ NO SLOT,NO SLOT
 NODE BUILT,NODE BUILT
 NODES AT THE END,NODES AT THE END
 NODES DOWN (REPAIR),NODES DOWN (REPAIR)
-NOT,NOT
 NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s).,NOT LINKED FROM HERE: a room opens only from the room you stand in. Pick one of the lit rooms (keys %s).
 NOT PLACED,NOT PLACED
 NOTE + CLOSE,NOTE + CLOSE
@@ -3045,7 +3039,6 @@ No segment it can target.,No segment it can target.
 No such payload.,No such payload.
 No such site.,No such site.
 No threats can reach your network.,No threats can reach your network.
-No tutorial in this build.,No tutorial in this build.
 No unit reaches our HQ this round.,No unit reaches our HQ this round.
 No. %s,No. %s
 "No. %s, closed after raid %d","No. %s, closed after raid %d"
@@ -4448,7 +4441,6 @@ TO THE STOP,TO THE STOP
 TO: ALL TIER LEADS    FROM: %s    REF: INTERNAL,TO: ALL TIER LEADS    FROM: %s    REF: INTERNAL
 TO: CELL OPERATIVE    FROM: DISPATCH    REF: VOICE LOG,TO: CELL OPERATIVE    FROM: DISPATCH    REF: VOICE LOG
 TODAY'S RUN,TODAY'S RUN
-TOO LATE,TOO LATE
 TOP %d ONLY,TOP %d ONLY
 TOWER,TOWER
 TOWER SHEET  //  %d SLICES,TOWER SHEET  //  %d SLICES
@@ -5031,9 +5023,7 @@ a T%d %s,a T%d %s
 "a choice, and its price","a choice, and its price"
 a defense card to pick,a defense card to pick
 "a full run, no objective","a full run, no objective"
-a new campaign on a seed,a new campaign on a seed
 a new street,a new street
-a practice run in a simulated net,a practice run in a simulated net
 a street to hold,a street to hold
 a threat,a threat
 abandon the campaign [hold ENTER],abandon the campaign [hold ENTER]
@@ -5125,7 +5115,6 @@ fights %d,fights %d
 filed by: security ops,filed by: security ops
 firmware,firmware
 first in path,first in path
-first visit . this visit only,first visit . this visit only
 flagged,flagged
 flatlined,flatlined
 for %s,for %s
@@ -5247,7 +5236,6 @@ now %d,now %d
 off,off
 offered,offered
 on %s,on %s
-once each,once each
 or,or
 or skip,or skip
 or skip / reroll %d cr,or skip / reroll %d cr
@@ -5329,7 +5317,6 @@ spinner,spinner
 star %d . %d cr,star %d . %d cr
 stats,stats
 steady_hand_handler,steady_hand_handler
-still standing,still standing
 stock full,stock full
 stock on our server,stock on our server
 "subject's record: %d campaigns won, %d lost, best ICE %s.","subject's record: %d campaigns won, %d lost, best ICE %s."

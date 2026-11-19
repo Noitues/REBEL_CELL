@@ -1,20 +1,17 @@
 extends Control
 ## Campaign B title (S8a; TITLE1: the locked round 33 option A): the neon REBEL_CELL sign with its NEVER SLEEP tag, three
-## numbered verb stickers on the pencil rail (BREACH = continue the save, SIMULATE = the tutorial, disabled: none in the
-## slice; OVERTHROW = a new campaign, with its seed), each on its CRT chip; the MORE list with key hints, the PROFILE of
+## numbered verb stickers on the pencil rail (BREACH = continue the save; OVERTHROW = a new campaign, with its seed;
+## the tutorial verb is dropped, designer 2026-11-19), each a sticker alone (the save line under BREACH); the MORE list with key hints, the PROFILE of
 ## the saved campaign, the ON AIR ticker, all over the blurred lit 3D city. Calls the game root's menu functions; never
 ## touches a session itself. Solace only; mouse and keyboard.
 
 const LOOK := preload("res://content/config/b_title_look.tres")
 const DEFAULT_SEED := 1
 const VERB_BREACH := &"breach"
-const VERB_SIMULATE := &"simulate"
 const VERB_OVERTHROW := &"overthrow"
 ## Layout, px at 1280 x 720 (the kit's title scene numbers).
 const PAGE_MARGIN := Vector2(40, 22)
 const GAP_SIGN := 4
-const GAP_CHIP := 22
-const CHIP_MIN_W := 300.0
 const MORE_W := 300.0
 const PROFILE_W := 290.0
 const MORE_STEP := UiTheme.BODY
@@ -26,7 +23,7 @@ const PROFILE_H_GAP := 28
 const PROFILE_V_GAP := 4
 const PLAN_SEPARATION := 8
 const VERB_PX := 36.0
-const VERB_TILTS: Array[float] = [-2.0, 1.5, -1.0]
+const VERB_TILTS: Array[float] = [-2.0, -1.0]
 const MOTTO_TILT := 3.0
 ## How dark the page lies over the city when the 3D city cannot be drawn (headless, no renderer).
 const CITY_DIM := 0.58
@@ -163,7 +160,9 @@ func _build_page() -> Control:
 	var rows := VBoxContainer.new()
 	rows.name = "Verbs"
 	rows.add_theme_constant_override("separation", 0)  # the concept's row pitch (PencilPlan.row_pitch)
-	plan.add_child(PencilPlan.new(rows))
+	var numbers := PencilPlan.new(rows)
+	numbers.clip_contents = true  # the plate's art numbers three rows; two verbs show 1. and 2. only
+	plan.add_child(numbers)
 	plan.add_child(rows)
 	left.add_child(plan)
 	_build_verbs(rows)
@@ -184,19 +183,15 @@ func _build_page() -> Control:
 
 func _build_verbs(rows: Control) -> void:
 	var has_save: bool = not summary.is_empty()
-	var cont_line: String = _continue_line() if has_save else tr("no saved campaign yet")
+	var cont_line: String = _continue_line() if has_save else ""
 	var breach := _verb(rows, VERB_BREACH, VerbSticker.Fill.PINK, -1, cont_line,
 		(func() -> void: press_continue()) if has_save else Callable(),
 		tr("Pick up the saved campaign.") if has_save else tr("No campaign is saved yet: OVERTHROW starts one."))
 	breach.name = "Breach"
-	# SIMULATE (Tutorial): a grey vinyl sticker, no glitch burst: the slice has no tutorial (designer 2026-10-30).
-	var sim := _verb(rows, VERB_SIMULATE, VerbSticker.Fill.GREY, -1, tr("a practice run in a simulated net"),
-		Callable(), tr("No tutorial in this build."))
-	sim.name = "Simulate"
 	var over := _verb(rows, VERB_OVERTHROW, VerbSticker.Fill.BLUE, LOOK.verb_word(VERB_OVERTHROW).length() - 2,
-		tr("a new campaign on a seed"), press_new, tr("Start a new campaign: the seed is asked first."))
+		"", press_new, tr("Start a new campaign: the seed is asked first."))
 	over.name = "Overthrow"
-	# Every sticker slot takes the widest sticker's size, so the chips line up; rows keep the concept's pitch.
+	# Every sticker slot takes the widest sticker's size, so the rows line up; rows keep the concept's pitch.
 	var w := 0.0
 	var h := PencilPlan.row_pitch()
 	for id in verbs:
@@ -206,52 +201,49 @@ func _build_verbs(rows: Control) -> void:
 		var slot := v.get_parent() as Control
 		slot.custom_minimum_size = Vector2(w, h)
 		v.position = Vector2(0, (h - v.size.y) * 0.5)
+		var sl := slot.get_node_or_null("SaveLine") as Label
+		if sl != null:
+			# beside the sticker, centered on its row: the rows keep the plate's pitch, so a line under it would sit on OVERTHROW
+			sl.position = Vector2(w + UiTheme.SP_M, (h - sl.get_combined_minimum_size().y) * 0.5)
 
 
-## The Continue chip's line: "slot 1 // Solace // 3 fights // Heat 40" (the save's own digest; one save file = slot 1).
+## The save line under BREACH: "slot 1 // Solace // 3 fights // Heat 40" (the save's own digest; one save file = slot 1).
 func _continue_line() -> String:
 	var corp := String((load("res://content/config/b_city_config.tres") as BCityConfigData).corp)
 	return " // ".join(PackedStringArray([tr("slot 1"), corp, tr("fights %d") % int(summary["fights"]), tr("Heat %d") % int(summary["heat"])]))
 
 
-## One numbered verb row: the sticker (it takes focus) and its terminal chip (a click on it does the same).
+## One numbered verb row: the sticker alone (it takes focus). `line` is the small save line under it ("" = none).
 func _verb(rows: Control, id: StringName, fill: int, fist: int, line: String, on_pressed: Callable, tip: String) -> VerbSticker:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", GAP_CHIP)
 	row.alignment = BoxContainer.ALIGNMENT_BEGIN
 	var live: bool = on_pressed.is_valid()
 	# A disabled verb is the kit's grey vinyl (no baked art, so no glitch burst); a live one takes its configured baked art.
 	var word: String = LOOK.verb_word(id)
-	var label: String = LOOK.verb_chip(id)
 	var art: String = String(LOOK.verb_art.get(id, "")) if live else ""
 	var s := VerbSticker.new(tr(word), fill, VERB_PX, VERB_TILTS[verbs.size()], art)
 	s.pre_translated = true
 	s.fist_at = fist if live else -1
 	s.tooltip_text = UiTip.fold(tip)
-	var chip := MenuChip.new(tr(label), line)
-	chip.pre_translated = true
-	chip.name = label.replace(" ", "")
-	chip.focus_mode = Control.FOCUS_NONE
-	chip.min_width = CHIP_MIN_W
-	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	chip.tooltip_text = s.tooltip_text
 	if live:
 		s.pressed.connect(on_pressed)
-		chip.pressed.connect(on_pressed)
 	else:
 		s.disabled = true
-		chip.disabled = true
-	# The chip lights with its sticker (one control for the keyboard: the sticker).
-	s.focus_entered.connect(func() -> void: KitState.force(chip, KitState.HOVER))
-	s.focus_exited.connect(func() -> void: KitState.clear_force(chip))
-	s.mouse_entered.connect(func() -> void: KitState.force(chip, KitState.HOVER))
-	s.mouse_exited.connect(func() -> void: if not s.has_focus(): KitState.clear_force(chip))
 	var slot := Control.new()
 	slot.name = "StickerSlot"
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.add_child(s)
+	if line != "":
+		var l := Label.new()
+		l.name = "SaveLine"
+		l.text = line
+		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.add_theme_font_override("font", Palette.body())
+		l.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
+		l.add_theme_color_override("font_color", Palette.TEXT_MID)
+		slot.add_child(l)
 	row.add_child(slot)
-	row.add_child(chip)
 	rows.add_child(row)
 	verbs[id] = s
 	return s
@@ -283,6 +275,7 @@ func _row(box: Control, id: StringName, text: String, on_pressed: Callable, hint
 	b.text = text.to_upper()
 	b.custom_minimum_size = Vector2(MORE_W * 0.5, 0)
 	b.theme_type_variation = &"MenuItem"
+	b.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())  # A-217: focus is the peel curl only, no lime box
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.add_theme_font_override(&"font", Chrome.caps_font(MORE_STEP))
 	b.add_theme_font_size_override(&"font_size", Chrome.px(MORE_STEP))
@@ -417,7 +410,6 @@ func confirm_quit() -> void:
 	if _overlay != null or confirm_visible():
 		return
 	var d := ConfirmDialog.new(tr("Quit REBEL_CELL?"), "QUIT", "KEEP GOING", "QUIT", "", false, "", "")  # TR
-	d.use_terminal_yes("QUIT", "")
 	d.resized.connect(func() -> void: d.position = ((size - d.size) * 0.5).floor())
 	d.position = ((size - d.custom_minimum_size) * 0.5).floor()
 	d.confirmed.connect(func() -> void: get_tree().quit())
