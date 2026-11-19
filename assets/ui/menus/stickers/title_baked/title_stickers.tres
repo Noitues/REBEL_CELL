@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="TitleStickerIndex" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/materials/title_sticker_index.gd" id="1_lws36"]
+
+[resource]
+script = ExtResource("1_lws36")
+entries = {
+"BREACH": {
+"bursts": [],
+"lettering_px": 120.0,
+"rest": "res://assets/ui/menus/stickers/title_baked/breach.png",
+"seed": 50
+},
+"OVERTHROW": {
+"bursts": [],
+"lettering_px": 120.0,
+"rest": "res://assets/ui/menus/stickers/title_baked/overthrow.png",
+"seed": 52
+},
+"SIMULATE": {
+"bursts": ["res://assets/ui/menus/stickers/title_baked/simulate_burst_0.png", "res://assets/ui/menus/stickers/title_baked/simulate_burst_1.png"],
+"lettering_px": 120.0,
+"rest": "res://assets/ui/menus/stickers/title_baked/simulate.png",
+"seed": 51
+}
+}
