@@ -189,3 +189,11 @@ func test_raid_plan_map_role_chips_go_when_the_ribbon_names_them() -> void:
 	l.name_stops = false
 	for s in st:
 		assert_true(l.chip_shown(s), "outside the plan step every chip shows")
+
+
+## CO2 round 4 (A-213, no people anywhere in art): the shop facade's bake recipe renders round 33's scene without its
+## foyer silhouette, so a rebake cannot bring the figure back.
+func test_shop_facade_bake_has_no_people() -> void:
+	var src: String = FileAccess.get_file_as_string("res://tools/art_bake/mainframe_facade_bake.py")
+	assert_true(src.contains("scene_without_people(gen), '--'"), "Blender runs the scene with figure() taken out")
+	assert_false(src.contains("os.path.join(gen, 'scene.py'), '--'"), "never the raw round 33 scene")
