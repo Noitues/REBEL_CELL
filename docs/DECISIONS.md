@@ -14763,3 +14763,8 @@ Answers to the procgen art questions logged under "Facade rules, procgen slice 1
 - Metro pieces (tags.pg8a_kind metro: boxes, platforms, cars, metro figures) are placed only for the PG8a plan's metro volumes. PG8a makes those only on lots with `metro` > 0 (`BCityMap.metro_lots`); elsewhere under the road it makes the utility gallery.
 - A room's host variant follows the volumes it stands in. When no host matches, it no longer falls back to variant 0, which was the metro variant for mainframe. It falls back to the family's utility variant, else to its lowest non-metro variant. A metro-hosted room appears only over a metro volume.
 - `test_no_metro_without_a_rail_line` (`tests/unit/test_netrun_kit_plan.gd`) covers both cases. On a rail street the metro is drawn (9 placements). With the metro boxes turned into galleries, no metro piece is drawn and every room is still drawn.
+
+### Netrun E13 k8: backlog (coordinator finish line, 2026-11-18)
+- Props in the rooms' own spare corners: not done, because room sprites carry their own furniture.
+- `test_no_metro_without_a_rail_line` rewrites the PG8a plan's strata. A test from a city with `metro_lots` 0 through Underground is left for build's S8 change.
+- `test_netrun_kit_plan.gd` takes about 80 s per case on a loaded machine (the manifest says 20 s for the script). Re-measure it at the READY gate.
