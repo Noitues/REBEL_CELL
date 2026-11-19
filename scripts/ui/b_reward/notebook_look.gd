@@ -221,17 +221,14 @@ const PATH := "res://content/config/notebook_look.tres"
 @export_group("Peel")
 ## The pick: the sticker lifts and its corner folds back (VinylSticker's fold / lift at `peel_fold` / `peel_lift`,
 ## Motion `peel_motion`), then flies along the tether into the pocket (Motion `fly_motion`); the pocket pulses
-## (`land_motion`). The tether: the marker arrow from the sticker to the pocket's mouth (ink, px, its bend as a share of
-## the run, the arrowhead px).
+## (`land_motion`). The tether: the wax pencil path from the sticker to the pocket's mouth (StickerPeel; CO2 batch 3:
+## no felt-tip arrow), its bend as a share of the run.
 @export var peel_fold: float = 0.34
 @export var peel_lift: float = 1.0
 @export var peel_motion: StringName = &"loot_peel"
 @export var fly_motion: StringName = &"bits_flight"
 @export var land_motion: StringName = &"flight_land_pulse"
-@export var tether_ink: Color = Palette.NO_TINT
-@export var tether_px: float = 3.0
 @export var tether_bend: float = 0.18
-@export var tether_head_px: float = 11.0
 
 @export_group("Implant chip")
 ## The implant on its tab / page: the die (MainframeArt firmware die part, lit when selected), its px, the rarity tag

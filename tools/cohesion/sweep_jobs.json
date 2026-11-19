@@ -24,6 +24,16 @@
  {"id": "op1", "project": "{ROOT}", "timeout": 600,
   "args": ["res://tools/b_capture/b_op1_capture.tscn", "--", "--out={RAW}", "--seed=7"],
   "shots": [{"glob": "*.png", "area": "title_menus", "screen": "operative_pick"}]},
+ {"id": "title1", "project": "{ROOT}", "timeout": 600,
+  "args": ["res://tools/b_capture/title1_capture.tscn", "--", "--out={RAW}"],
+  "shots": [
+   {"glob": "title_nosave_1920.png", "area": "title_menus", "screen": "title", "state": "no_save"},
+   {"glob": "title_save_1920.png", "area": "title_menus", "screen": "title", "state": "save"},
+   {"glob": "title_new_dialog_1920.png", "area": "title_menus", "screen": "title_new_confirm", "state": "open"},
+   {"glob": "title_quit_1280.png", "area": "title_menus", "screen": "title_quit_confirm", "state": "open"},
+   {"glob": "title_options_1280.png", "area": "title_menus", "screen": "options", "state": "title"},
+   {"glob": "*_1280.png", "area": "title_menus", "screen": "title", "state": "720p"}
+  ]},
  {"id": "g3", "project": "{ROOT}", "timeout": 600,
   "args": ["res://tools/b_capture/b_g3_capture.tscn", "--", "--out={RAW}"],
   "shots": [

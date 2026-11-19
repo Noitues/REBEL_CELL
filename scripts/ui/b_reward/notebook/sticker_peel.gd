@@ -5,8 +5,9 @@ extends Control
 ## 1. peel (`peel_motion`): the sticker lifts (scale and a small turn) as its corner comes up;
 ## 2. fly (`fly_motion`): it travels the tether's curve into the pocket's mouth, shrinking as it goes in; the pocket
 ##    swells (`DeckPocket.pulse`) and `landed` is emitted.
-## The tether (this control's own drawing) is the marker arrow from the sticker to the mouth, drawn from the moment
-## the pick is made and kept while the page shows. Under reduce effects (Motion not live) the sticker lands at once.
+## The tether is the pick's path from the sticker to the mouth, drawn from the moment the pick is made and kept while
+## the page shows. CO2 batch 3 (house rules 1 and 6: one wax pencil for paths, no pointing arrows): it is a wax pencil
+## path (PencilSet, the selection loop's PLAN ink), with no arrowhead, not the felt-tip marker arrow. Under reduce effects (Motion not live) the sticker lands at once.
 ## Place this control over the page (full rect, mouse ignored); `start(sticker, pocket)` runs it. View only: it moves
 ## the sticker's look, never game state (the choice is already the session's).
 
@@ -15,6 +16,9 @@ signal landed
 const LIFT_SCALE := 1.06
 const LIFT_TURN := -0.05
 const LAND_SCALE := 0.25
+## The tether's wax: the selection loop's ink (SelectionLoop), one fixed seed (the path is the same each time it shows).
+const TETHER_INK := GreasePencilMark.Ink.PLAN
+const TETHER_SEED := 7
 
 var look: NotebookLook = NotebookLook.shared()
 var sticker: Control = null
@@ -166,7 +170,16 @@ func _pose() -> void:
 
 
 func _draw() -> void:
+	PencilSet.show_on(self, tether_strokes(), TETHER_INK, TETHER_SEED)
+
+
+## The tether's wax strokes (this control's local px): one path along the flight's curve; none when nothing is tethered
+## or the sticker is in the pocket.
+func tether_strokes() -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
 	if not is_instance_valid(sticker) or not is_instance_valid(pocket) or travel >= 1.0:
-		return
+		return out
 	var e: Array[Vector2] = _ends()
-	NotebookInk.arrow(self, e[0], e[1], look.tether_bend, look.tether_ink, look.tether_px, look.tether_head_px)
+	var mid: Vector2 = e[0].lerp(e[1], 0.5) + (e[1] - e[0]).orthogonal() * look.tether_bend
+	out.append(PencilShapes.bezier(e[0], mid, e[1]))
+	return out
