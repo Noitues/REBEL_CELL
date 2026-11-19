@@ -3086,6 +3086,36 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_kit_ind_share: float = 0.2
 @export var zr_e_kit_office_min_floors: int = 6
 @export var zr_e_kit_floors_per_type: float = 4.0
+## Netrun FASTPATH rev 2 (R1): the kit proof's composition rules (kit_proof.py build()) as NetrunKitCompose's numbers, kit
+## px in the composer's frame (x from the street's left edge, y down, grade at 0). grid: column 0's room x, the stair gap
+## between columns, the street's right margin past the last column, the frontage base over grade, band row 0's top under
+## grade, a band room's floor and a band feature's floor in its row, an above-grade room's lift off the frontage base;
+## the far city band's and the haze's bottoms (off the frontage base), the frame's top over grade (the rain's top), the
+## section's depth under grade, the utility pipes' bottom and the grade line's.
+@export var zr_e_kit_c_grid: Dictionary = {"col_x0": 150.0, "gap": 120.0, "margin_r": 90.0, "frontage_y": -96.0,
+	"band0_y": 90.0, "room_floor": 250.0, "feature_floor": 255.0, "up_lift": 10.0, "sky_band_dy": 10.0, "haze_dy": -60.0,
+	"frame_top": -920.0, "depth": 1375.0, "pipes_y": 160.0, "grade_dy": 12.0}
+## facade: the window rows a storey (their bottoms over the storey's base), the bays' first inset, last margin and pitch,
+## the clearance under the roof, the lit share and the lit glow (base + span in steps), the clearance round an
+## above-grade room, the parapet's drop under the roof; the signs (one per sign_pitch px of frontage, their bottoms
+## between sign_y over the frontage base, the kinds' weights, the tries to find a free spot, the margin); the roof
+## clutter (one per clutter_pitch px, standing clutter_dy into the roof).
+@export var zr_e_kit_c_facade: Dictionary = {"win_rows": [150.0, 30.0], "win_x0": 30.0, "win_x_end": 60.0, "win_pitch": 90.0,
+	"win_top": 20.0, "lit_share": 0.34, "lit_glow": 0.5, "lit_glow_span": 0.5, "lit_glow_steps": 50, "room_pad": 30.0,
+	"parapet_dy": 16.0, "sign_pitch": 300.0, "sign_y": [250.0, 720.0], "sign_kinds": {"fascia_sign": 0.45,
+	"blade_sign": 0.3, "billboard_wall": 0.25}, "sign_tries": 32, "sign_margin": 20.0, "clutter_pitch": 250.0,
+	"clutter_dy": 2.0}
+## The metro: a station's platform floor over the line's floor, its columns' first inset and pitch, a bench every other
+## bay bench_dx in, a platform figure every figure_pitch px (seeded jitter within figure_jit), the figures' drop into the
+## platform, the first car past the platform, the car pitch, the cars' and the sign's lift.
+@export var zr_e_kit_c_metro: Dictionary = {"platform_dy": 22.0, "column_x0": 120.0, "column_pitch": 320.0, "bench_dx": 140.0,
+	"figure_pitch": 210.0, "figure_jit": 60.0, "figure_dy": 3.0, "car_lead": 60.0, "car_pitch": 640.0, "car_dy": 52.0,
+	"sign_x": 420.0, "sign_dy": 208.0}
+## The links: a lift's and its cab's inset in the gap, a same-row passage's floor drop and height; the light by link
+## state (route colour 0..255 and glow) and a room's glow by its state.
+@export var zr_e_kit_c_links: Dictionary = {"lift_dx": 10.0, "cab_dx": 25.0, "tunnel_dy": 5.0, "tunnel_h": 190.0,
+	"cols": {"walked": [212, 255, 0], "next": [255, 150, 40], "ahead": [246, 246, 250]},
+	"glow": {"walked": 1.0, "next": 1.0, "ahead": 0.5}, "room_glow": {"walked": 0.0, "current": 1.0, "next": 1.0, "ahead": 0.5}}
 ## The grid: a column per run level zr_e_stage_col_m apart; a room zr_e_stage_room_m (w, h, d); storey rows above grade from
 ## zr_e_stage_ground_m over grade zr_e_stage_up_pitch_m apart (zr_e_grid_up_rows of them); band rows under grade with their
 ## tops zr_e_stage_under_tops_m under grade; zr_e_stage_side_m of frontage and section past the first and last column.

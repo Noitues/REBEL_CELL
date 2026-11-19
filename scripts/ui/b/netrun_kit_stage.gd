@@ -148,7 +148,7 @@ func _draw_entries(ci: CanvasItem) -> void:
 		ci.draw_rect(_ent_bg_rect, _ent_bg)
 	for e: Dictionary in _ents:
 		var op: String = String(e.get("op", "put"))
-		if op == "post":
+		if op == "post" or op == "over":
 			continue
 		var t: Texture2D = _ent_texture(String(e["file"]))
 		if t != null:
@@ -165,14 +165,15 @@ func _draw_entry_glows() -> void:
 			_glow.draw_texture_rect_region(gt, _rect_of(e["glow_rect"]), _rect_of(e["glow_src"]), entry_glow_col(e))
 
 
-## The post entries (rain), over the light.
+## The over entries (op over: sprites over the light, e.g. a crewed room's figure), then the post entries (rain).
 func _draw_post() -> void:
-	for e: Dictionary in _ents:
-		if String(e.get("op", "")) != "post":
-			continue
-		var t: Texture2D = _ent_texture(String(e["file"]))
-		if t != null:
-			_post.draw_texture_rect_region(t, entry_rect(e), _rect_of(e["src"]))
+	for op: String in ["over", "post"]:
+		for e: Dictionary in _ents:
+			if String(e.get("op", "")) != op:
+				continue
+			var t: Texture2D = _ent_texture(String(e["file"]))
+			if t != null:
+				_post.draw_texture_rect_region(t, entry_rect(e), _rect_of(e["src"]))
 
 
 ## Shows placements `pl` (NetrunKitPlan.make) of layout `lay`.
