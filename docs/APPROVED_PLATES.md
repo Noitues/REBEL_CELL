@@ -1,0 +1,20 @@
+# APPROVED PLATES — the reference image per screen (designer-owned)
+
+One row per screen: the image the designer approved as the look target. A session matches this plate; deviating needs
+the designer's approval. The 2026-11-18 review counted 14 prompts asking a session to go back to an approved plate
+("I want the original approved color city plates. Nothing you have made", 2026-11-19), and the designer "had to fish
+for it in the raid topic". Rows marked TO CONFIRM are candidates found in the logs; the designer confirms or replaces them.
+
+Rules: a plate is rendered from Godot's own city export (same seed, same camera; `docs/process/PORT_CONTRACT.md` §1),
+so a side-by-side compares the same shot. Mood frames that Godot cannot reach are marked `mood only` and are never
+a parity target.
+
+| Screen | Plate (path in the art-pass clone unless noted) | Approved | Kind | Notes |
+|---|---|---|---|---|
+| HQ (Rebel cell) | `docs/concepts/.../hq_rebel_cell_decision.png` | TO CONFIRM (cited 2026-11-16) | parity | |
+| City map (day / night) | the "original approved color city plates" | TO CONFIRM (2026-11-19) | parity | |
+| Golden plate set | `docs/concepts/golden_plates/INDEX.md` (18 plates, 2026-10-18) | TO CONFIRM which rows still stand | parity | Cycles renders: list the unreachable features per plate |
+| Netrun street | | | | restarted as a lit 3D diorama (A-212) |
+| Raid planning | raid v5 holo planning board | TO CONFIRM (A-211) | | |
+| Combat | | | | |
+| Title / menus | | | | |
