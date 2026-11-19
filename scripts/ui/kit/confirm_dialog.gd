@@ -33,11 +33,14 @@ const TEXT_INSET := 60.0
 const BUTTON_GAP := 48
 ## A-077: the dialog's words sit in from the frame by the title line's inset (`HudDialogPanel.PAD` x 0.5, px at text 1.0).
 const TEXT_PAD := HudDialogPanel.PAD * 0.5
-## A-077: room kept each side of the sticker row for a focused sticker's grow, tilt and lime halo (px at text 1.0),
-## so the focused stickers stay inside the dialog's inner frame.
+## A-077: room kept each side of the sticker row for a focused sticker's grow, tilt and peel (px at text 1.0),
+## so the focused stickers stay inside the dialog's inner frame (A-217: no halo; the room is kept as laid out).
 const FOCUS_ROOM := 14.0
-## A-077: room kept between a sticker and its caption for a focused sticker's grow, tilt and halo (px at text 1.0).
-const CAPTION_ROOM := VinylSticker.FOCUS_HALO_PX + 8.0
+## The focused sticker's reach past its body (px at text 1.0): the grow and tilt (A-077's room, kept as laid out when
+## the halo went, A-217).
+const STICKER_REACH_PX := 14.0
+## A-077: room kept between a sticker and its caption for a focused sticker's grow and tilt (px at text 1.0).
+const CAPTION_ROOM := STICKER_REACH_PX + 8.0
 ## Layout frames waited before the sticker room is measured (each re-measures), and the slack past the halo (px).
 const FIT_PASSES := 3
 const FIT_SLACK := 2.0
@@ -94,7 +97,7 @@ func _init(question: String, yes_text: String = "YES", no_text: String = "CANCEL
 	var room := MarginContainer.new()
 	room.name = "StickerRoom"
 	_room = room
-	var room_px := roundi((VinylSticker.FOCUS_HALO_PX + FOCUS_ROOM) * s)
+	var room_px := roundi((STICKER_REACH_PX + FOCUS_ROOM) * s)
 	room.add_theme_constant_override("margin_left", room_px)
 	room.add_theme_constant_override("margin_right", room_px)
 	box.add_child(room)
@@ -403,7 +406,7 @@ func _fit_room() -> void:
 			continue
 		var t := sticker.art.get_global_transform()
 		var r := sticker.art.body_rect
-		var grow := r.size * maxf(amp - sticker.art.scale.x, 0.0) * 0.5 + Vector2.ONE * (VinylSticker.FOCUS_HALO_PX + FIT_SLACK)
+		var grow := r.size * maxf(amp - sticker.art.scale.x, 0.0) * 0.5 + Vector2.ONE * (STICKER_REACH_PX + FIT_SLACK)
 		for c in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
 			var g: Vector2 = t * c
 			lo = minf(lo, g.x - grow.x)

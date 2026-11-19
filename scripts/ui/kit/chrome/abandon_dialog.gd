@@ -83,7 +83,7 @@ func _init(question: String, yes_text: String, title: String, body: String = "",
 
 
 ## The answers are abandon.py's own stickers (baked by tools/art/bake_menus_r33.py: `dialog_cancel`,
-## `dialog_delete`, `dialog_burn_it`, each with its lime focus halo), tilted as abandon.py places
+## `dialog_delete`, `dialog_burn_it`, focus is the curl, A-217), tilted as abandon.py places
 ## them, with the terminal caption under each. A word with no baked art (or a translated one) is
 ## the kit's vinyl sticker in the same fill.
 func _sticker(row: Container, word: String, note: String, paint: Color) -> Button:

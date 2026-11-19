@@ -177,3 +177,14 @@ func test_cells_are_one_faint_grid_with_shared_edges() -> void:
 	var g2: Dictionary = RaidHoloDraw.grid_of(rev)
 	for n in (g["nodes"] as Array).size():
 		assert_eq(Vector2(g["nodes"][n]["at"]), Vector2(g2["nodes"][n]["at"]), "corner %d in the same place" % n)
+
+
+## A-218b (the user: resting cells "Brighten a bit"): the rest edges are brighter than before, and a held item's legal
+## cells still read clearly above them (their edges, ticks and nodes lifted, capped at 1).
+func test_held_cells_stay_clearly_brighter_than_the_brighter_rest() -> void:
+	var l: RaidHoloLook = _look()
+	var rest: float = l.cell_edge_a
+	var held: float = minf(1.0, l.cell_edge_a * l.cell_held_edge_k)
+	assert_gte(rest, 0.5, "rest edges brightened (A-218b)")
+	assert_gte(held - rest, 0.25, "held edges clearly over the rest (%s vs %s)" % [held, rest])
+	assert_gt(minf(1.0, l.cell_node_a * l.cell_held_edge_k), l.cell_node_a, "held lifts the corner nodes too")

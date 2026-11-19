@@ -172,14 +172,16 @@ func held_fill() -> Color:
 ## `cell_tick_px` wide at `cell_tick_a`; a node `cell_node_px` in radius at `cell_node_a` on every corner (the
 ## crossings). Widths are px at 1080p and the ticks a share of the edge, so the grid holds at any lots per cell. A held
 ## item lifts its legal cells' edges, ticks and nodes by `cell_held_edge_k`, never the fill. Alphas are x the ink's.
+## A-218b (the user: resting cells "Brighten a bit"): rest edges 0.6 at 1.8 px, ticks and nodes wider; the tick alpha
+## is near 1 already, so the node drops to 0.9 to leave the held lift room (held edges 0.96 over 0.6 at rest).
 @export var cell_fill_a: float = 0.06
-@export var cell_edge_px: float = 1.4
-@export var cell_edge_a: float = 0.4
+@export var cell_edge_px: float = 1.8
+@export var cell_edge_a: float = 0.6
 @export var cell_tick_k: float = 0.22
-@export var cell_tick_px: float = 2.4
+@export var cell_tick_px: float = 3.0
 @export var cell_tick_a: float = 0.9
-@export var cell_node_px: float = 2.0
-@export var cell_node_a: float = 1.0
+@export var cell_node_px: float = 2.5
+@export var cell_node_a: float = 0.9
 @export var cell_held_edge_k: float = 1.6
 ## Lanes: one HARM trace with flow chevrons from the board edge to the target (`lane_px` wide at 1080p); the count chip at
 ## the lane mouth. The pointer carries a `drag_px` item chip.
