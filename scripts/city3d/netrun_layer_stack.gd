@@ -127,6 +127,12 @@ func set_view(c: Vector2, size_m: float) -> void:
 		var want := Vector2i((Vector2(render_size) * rk).round())
 		if (vps[layer] as SubViewport).size != want:
 			(vps[layer] as SubViewport).size = want
+	# spike 8 (fewer, bigger silhouettes at overview): the interiors' clutter shows only closer than interior.lod_close_m
+	var near: bool = size_m < float((def.dims.get("interior", {}) as Dictionary).get("lod_close_m", 1.0e9))
+	if is_inside_tree():
+		for n: Node in get_tree().get_nodes_in_group(NetrunModuleKit.LOD_CLOSE_GROUP):
+			if is_ancestor_of(n):
+				(n as Node3D).visible = near
 	for layer: String in dioramas:
 		(dioramas[layer] as NetrunDiorama).set_pose("wide")
 	_lay_marks.call_deferred()

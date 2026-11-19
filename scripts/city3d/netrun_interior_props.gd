@@ -13,6 +13,7 @@ const CAT: Dictionary = {
 	"op_desk": [3, 1, 1.5], "server_tower": [1, 1, 2.0], "wall_screens": [3, 1, 2.3],
 	"bin_shelf": [3, 1, 2.2], "parts_bin": [1, 1, 0.9],
 	"pump": [2, 1, 1.3], "manifold": [3, 1, 2.2], "breaker_panel": [2, 1, 2.0], "pressure_tank": [1, 1, 2.2],
+	"foliage_pot": [2, 1, 0.9],
 }
 
 
@@ -51,6 +52,8 @@ static func build(c: NetrunCutawayCtx, name: String) -> bool:
 			p_breaker_panel(c)
 		"pressure_tank":
 			p_pressure_tank(c)
+		"foliage_pot":
+			p_foliage_pot(c)
 		_:
 			return false
 	return true
@@ -133,7 +136,8 @@ static func p_drum_rack(c: NetrunCutawayCtx) -> void:
 		c.led(0.35 + float(k % 2), 0.15, 0.4 + float(k / 2) * 0.78, 0.3, 0.02, 0.05, "lime")
 
 
-## The terminal ops desk: a long desk, three screens on arms, a keyboard strip, a chair (empty).
+## The terminal ops desk: a long desk, three screens on arms, a keyboard strip, a backless stool tucked under it
+## (spike 8b, A-213: a chair back above the desk top read as a seated figure).
 static func p_op_desk(c: NetrunCutawayCtx) -> void:
 	c.box(0.0, 0.35, 0.0, 3.0, 0.65, 0.76, "metal_d")
 	c.box(-0.05, 0.3, 0.76, 3.1, 0.75, 0.07, "metal")
@@ -141,9 +145,8 @@ static func p_op_desk(c: NetrunCutawayCtx) -> void:
 		c.box(0.2 + i * 0.95, 0.75, 0.83, 0.85, 0.07, 0.55, "metal_dd")
 		c.screen(0.25 + i * 0.95, 0.75, 0.9, 0.75, 0.42, ["cyan", "lime", "pink"][i])
 	c.led(0.3, 0.4, 0.83, 2.4, 0.15, 0.02, "cyan")
-	c.box(1.25, -0.25, 0.0, 0.5, 0.45, 0.48, "pink_d")
-	c.box(1.25, -0.25, 0.48, 0.5, 0.45, 0.08, "pink")
-	c.box(1.25, -0.27, 0.56, 0.5, 0.08, 0.6, "pink_d")
+	c.box(1.3, 0.05, 0.0, 0.4, 0.4, 0.42, "pink_d")
+	c.box(1.25, 0.0, 0.42, 0.5, 0.5, 0.06, "pink")
 
 
 ## A tower case with a lit front.
@@ -218,3 +221,18 @@ static func p_pressure_tank(c: NetrunCutawayCtx) -> void:
 	c.cyl(0.5, 0.5, 0.4, 0.4, 1.6, "teal_d", 12, false, true, 1.0, -1.0)
 	c.cyl(0.5, 0.5, 2.0, 0.25, 0.15, "metal", 10, false, true, 1.0, -1.0)
 	c.cyl(0.5, 0.08, 1.2, 0.1, 0.04, "white", 8, true, true, 0.8, -1.0)
+
+
+## The lobby's greenery (spike 8b, A-213): a long low planter bed with one trimmed hedge, wider than it is tall,
+## so no read as a seated or hunched figure (spike 8's single pot of stacked blobs did, behind a desk).
+static func p_foliage_pot(c: NetrunCutawayCtx) -> void:
+	c.box(0.1, 0.25, 0.0, 1.8, 0.6, 0.4, "slab")
+	c.box(0.06, 0.21, 0.4, 1.88, 0.68, 0.05, "slab_d")
+	c.box(0.14, 0.29, 0.44, 1.72, 0.52, 0.02, "soil")
+	# one trimmed hedge: a low mass, then wide flat-topped caps that overlap into one top line (separate round mounds
+	# read as a row of heads); the tops stay between 0.8 and 0.9 m
+	c.box(0.16, 0.3, 0.46, 1.68, 0.5, 0.26, "lime_dd")
+	var caps: Array = [[0.42, 0.55, 0.3, 0.16, "lime_dd"], [0.86, 0.5, 0.32, 0.2, "teal"], [1.22, 0.56, 0.3, 0.14, "lime_dd"],
+		[1.56, 0.52, 0.28, 0.18, "teal"]]
+	for m: Array in caps:
+		c.cyl(float(m[0]), float(m[1]), 0.68, float(m[2]), float(m[3]), String(m[4]), 7, false, true, 1.0, float(m[2]) * 0.75)

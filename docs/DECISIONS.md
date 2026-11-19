@@ -14982,3 +14982,42 @@ Answers to the procgen art questions logged under "Facade rules, procgen slice 1
 - **Adjacent rooms differ in set.** The bridge's variant pick now also avoids a neighbour's interior set (left, right,
   above, below), wherever the kind has a choice. Kinds with one set (vault, shop) can still repeat. The set is on the
   slice as `room.interior`.
+
+### N3D spike 8: the interiors take the diorama's finish (spike 7 panel: "flat saturated colour blocks, toy kit")
+- **Materials.** The props' lit mesh uses the walls' surface shader (`n3d_surface`, new `vcol` mode): value noise,
+  grime from the room's floor to its ceiling, the depth ramp, and the layer's ink. There are no flat unlit fills.
+- **Body tones** (`dims.interior.body`). `NetrunCutawayCtx.body` remaps every lit colour the kit drew:
+  - it keeps `sat_k` of its own saturation;
+  - it takes `tone_mix` of the room's tone, which is the house neutral moved `tone_rig_k` toward the set's rig hue;
+  - its value lands in `val_lo`..`val_hi` (linear, with `val_gamma`).
+  The result is desaturated mid-value bodies in 2-3 related tones, and the rainbow shelf grids go.
+- **Emitters.** Saturated colour stays only in small emitters (LEDs, glyphs, strips):
+  - camera-facing emitter area is capped at `emit_cap` (2.5 %) of the room's opening;
+  - an emitter past the cap, or bigger than `big_emit_m2`, is drawn as body instead.
+- **No toy cones.** The greenhouse is off the street mapping (its set stays in the def, unused). The lobby's cone
+  planter is now `foliage_pot`: a pot, a forked stem and faceted leaf blobs. The event room's hero is the scanner arch
+  instead of the holo-table, whose violet cone read as a tree, and the shop drops the crate display (cone goods).
+- **No seated figures (spike 8b, A-213).** The panel saw a hunched figure behind a lobby reception desk: the foliage
+  pot's stacked leaf blobs. `foliage_pot` is now a low planter bed (2 m wide, 0.9 m high) with one trimmed hedge
+  (separate round mounds read as a row of heads). The ops desk's chair loses its back and tucks under the desk as a
+  stool, since a back above the desk top read the same way. `test_no_seated_figure_silhouettes` pins both: the
+  greenery is wider than tall and under 1 m, and nothing in front of any street set's desk or counter rises past
+  0.65 m.
+- **Fewer, bigger silhouettes.**
+  - Every street set has a hero, placed first when it fits.
+  - Then come 2-3 supporting props (`support_n`).
+  - The clutter is its own `InteriorClutter` node in group `n3d_lod_close`. `NetrunLayerStack.set_view` shows it only
+    closer than `lod_close_m` (22 m; the overview is about 26 m and the close view about 18 m).
+- **Warmth.**
+  - The back-wall wash is stronger (`wash_e`) and mixes `wash_temp_mix` of the room's key, so warm working rooms
+    stand against cool corp rooms.
+  - A front light (`front_e`, reaching the room's diagonal × `front_reach_k`) lights the furniture fronts.
+  - The check is overview brightness: mean luminance of the rooms layer (`tools/netrun3d/n3d8_lum.py`) at least
+    spike 6's.
+- **No clones.**
+  - Every kind now has two or more sets. vault → vault / `vault_b`, shop → shop / `shop_b`, and utility → utility /
+    `utility_b`.
+  - plain and cache take terminal ops and utility in place of the greenhouse.
+- **Open question for the designer:** emitters bigger than `big_emit_m2` (screen walls, the lobby info wall) are now
+  unlit body, so the rooms' glow comes from the lights rather than from panels. Should a desaturated screen glow
+  return at a low gain?

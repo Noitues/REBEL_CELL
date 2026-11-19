@@ -29,6 +29,9 @@ uniform float ramp_k = 0.0;
 uniform float contrast = 1.0;
 uniform float stain = 0.0;
 uniform vec3 stain_col : source_color = vec3(0.12, 0.14, 0.3);
+// spike 8 (interior props): the base colour is albedo times the vertex colour (linear), so a merged prop mesh takes the
+// walls' finish (noise, grime, ink) with its own body tones
+uniform bool vcol = false;
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -76,7 +79,8 @@ vec2 face_uv() {
 
 void fragment() {
 	vec2 uv = face_uv() / scale;
-	vec3 col = albedo;
+	vec3 base = vcol ? albedo * COLOR.rgb : albedo;
+	vec3 col = base;
 	float r = rough;
 	float m = metal;
 	float shade = 1.0;
@@ -162,7 +166,7 @@ void fragment() {
 		col *= 1.0 - clamp(seam, 0.0, 1.0) * 0.35;
 	}
 	// spike 5: the pattern's contrast round the swatch (strata read as beds, not a flat slab at overview)
-	col = albedo * pow(max(col / max(albedo, vec3(0.001)), vec3(0.0)), vec3(contrast));
+	col = base * pow(max(col / max(base, vec3(0.001)), vec3(0.0)), vec3(contrast));
 	if (stain > 0.0) {
 		float sx2 = face_uv().x * 0.8;
 		float sid2 = h21(vec2(floor(sx2), 21.0));

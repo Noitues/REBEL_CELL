@@ -236,7 +236,23 @@ dims = {
 },
 "interior": {
 "back_gap_m": 0.5,
-"big_emit_k": 0.22,
+"big_emit_k": 0.0,
+"emit_cap": 0.025,
+"support_n": [2, 3],
+"lod_close_m": 22.0,
+"body": {
+"sat_k": 0.22,
+"tone_mix": 0.55,
+"tone_rig_k": 0.45,
+"neutral": Color(0.36, 0.37, 0.42, 1),
+"val_lo": 0.09,
+"val_hi": 0.36,
+"val_ref": 0.6,
+"val_gamma": 0.5,
+"grime": 0.35,
+"var_k": 0.22,
+"rough": 0.75
+},
 "glow_row_m": 0.09,
 "glow_row_dark": 0.45,
 "big_emit_m2": 0.3,
@@ -248,15 +264,17 @@ dims = {
 "front_gap_m": 0.4,
 "gap_m": 0.15,
 "head_m": 0.3,
-"hero_share": 0.5,
+"hero_share": 1.0,
 "rig": {
-"wash_e": 2.4,
+"wash_e": 6.5,
+"wash_temp_mix": 0.3,
 "wash_y_k": 0.55,
 "wash_z_m": 1.1,
 "wash_reach_k": 0.75,
-"front_e": 1.1,
+"front_e": 1.9,
+"front_reach_k": 1.1,
 "front_z_m": 0.9,
-"front_mix": 0.35,
+"front_mix": 0.2,
 "cols": {
 "server_room": Color(1.0, 0.68, 0.32, 1),
 "records_office": Color(1.0, 0.78, 0.5, 1),
@@ -277,13 +295,13 @@ dims = {
 "mainframe": ["server_room", "bio_lab", "terminal_ops"],
 "router": ["server_room", "records_office", "event_room", "utility"],
 "terminal": ["terminal_ops", "records_office", "event_room"],
-"cache": ["cache", "greenhouse", "loot_store"],
-"vault": ["vault"],
+"cache": ["cache", "loot_store", "utility"],
+"vault": ["vault", "vault_b"],
 "elite": ["bio_lab", "server_room"],
 "loot": ["loot_store", "shop"],
-"shop": ["shop"],
-"plain": ["records_office", "utility", "greenhouse"],
-"utility": ["utility"],
+"shop": ["shop", "shop_b"],
+"plain": ["records_office", "utility", "terminal_ops"],
+"utility": ["utility", "utility_b"],
 "_": ["records_office", "utility"]
 },
 "open_gap_m": 0.5,
@@ -338,8 +356,8 @@ dims = {
 "lobby": {
 "clutter": ["box_small"],
 "hero": "emblem_sculpture",
-"open": ["reception", "seats", "turnstile", "planter_lobby"],
-"wall": ["info_wall", "kiosk", "planter_lobby", "seats"]
+"open": ["reception", "seats", "turnstile", "foliage_pot"],
+"wall": ["info_wall", "kiosk", "foliage_pot", "seats"]
 },
 "bio_lab": {
 "clutter": ["cable_run", "box_small"],
@@ -355,45 +373,63 @@ dims = {
 },
 "event_room": {
 "clutter": ["cable_run", "box_small"],
-"hero": "holo_table",
+"hero": "scanner_arch",
 "open": ["exam_bed", "folding_chairs", "trestle", "iv_stand"],
-"wall": ["privacy_screen", "med_cabinet", "scanner_arch"]
+"wall": ["privacy_screen", "med_cabinet", "privacy_screen"]
 },
 "shop": {
 "clutter": ["crate", "crate_stack"],
 "hero": "display_island",
-"open": ["gondola", "counter", "checkout", "crate_display", "basket_rack"],
+"open": ["gondola", "counter", "checkout", "basket_rack"],
 "wall": ["shelf_unit", "cooler", "vending"]
+},
+"shop_b": {
+"clutter": ["crate", "basket_rack"],
+"hero": "shelf_unit",
+"open": ["counter", "gondola", "checkout"],
+"wall": ["cooler", "vending", "cooler"]
 },
 "vault": {
 "clutter": ["box_small", "crate"],
-"hero": "",
+"hero": "vault_door",
 "open": ["cash_cart", "strongbox"],
-"wall": ["vault_door", "deposit_wall", "strongbox"]
+"wall": ["deposit_wall", "strongbox"]
+},
+"vault_b": {
+"clutter": ["box_small", "cash_cart"],
+"hero": "deposit_wall",
+"open": ["strongbox", "cash_cart"],
+"wall": ["cage_locker", "strongbox"]
 },
 "cache": {
 "clutter": ["barrel", "crate_stack"],
-"hero": "",
+"hero": "cage_locker",
 "open": ["pallet_stack", "parts_bin"],
-"wall": ["cage_locker", "drum_rack", "cage_locker", "pallet_stack"]
+"wall": ["drum_rack", "pallet_stack"]
 },
 "terminal_ops": {
 "clutter": ["cable_run", "box_small"],
-"hero": "",
+"hero": "wall_screens",
 "open": ["op_desk", "kvm_cart"],
-"wall": ["wall_screens", "server_tower", "cabinet"]
+"wall": ["server_tower", "cabinet"]
 },
 "loot_store": {
 "clutter": ["crate", "barrel"],
-"hero": "",
-"open": ["parts_bin", "crate_display", "pallet_stack"],
-"wall": ["bin_shelf", "pallet_stack", "bin_shelf"]
+"hero": "bin_shelf",
+"open": ["parts_bin", "pallet_stack"],
+"wall": ["pallet_stack", "drum_rack"]
 },
 "utility": {
 "clutter": ["barrel", "cable_run"],
-"hero": "",
+"hero": "manifold",
 "open": ["pump", "pressure_tank"],
-"wall": ["manifold", "breaker_panel", "pressure_tank"]
+"wall": ["breaker_panel", "pressure_tank"]
+},
+"utility_b": {
+"clutter": ["barrel", "crate"],
+"hero": "breaker_panel",
+"open": ["pump"],
+"wall": ["pressure_tank", "drum_rack", "pressure_tank"]
 }
 }
 },

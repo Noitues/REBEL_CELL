@@ -175,3 +175,134 @@ func test_interiors_have_no_figures() -> void:
 		for nm: Variant in (st.get("wall", []) as Array) + (st.get("open", []) as Array) + (st.get("clutter", []) as Array) + [st.get("hero", "")]:
 			for bad: String in ["mannequin", "figure", "person", "body", "crew", "guard"]:
 				assert_false(String(nm).contains(bad), "set %s: %s is not a figure" % [sn, nm])
+
+
+## The sets a street can show (every kind's kind_sets, plus the corp sets).
+func _street_sets() -> Array:
+	var it: Dictionary = def.dims.get("interior", {})
+	var out: Array = (it.get("corp_sets", []) as Array).duplicate()
+	for k: String in (it.get("kind_sets", {}) as Dictionary).keys():
+		for sn: Variant in it["kind_sets"][k]:
+			if not out.has(sn):
+				out.append(sn)
+	return out
+
+
+## Spike 8 (the diorama's finish): saturated colour only in small emitters, at most interior.emit_cap of the room's
+## opening (camera-facing emitter area); every room of every street set, at two sizes and two variants.
+func test_emitters_capped_per_room() -> void:
+	var it: Dictionary = def.dims.get("interior", {})
+	var cap: float = float(it.get("emit_cap", 1.0))
+	assert_lt(cap, 0.1, "the cap is small (a share of the room's pixels)")
+	var kit := NetrunModuleKit.new(def, 6)
+	for sn: String in _street_sets():
+		for dims: Vector3 in [Vector3(4.5, 3.0, 6.0), Vector3(7.0, 3.4, 6.0)]:
+			for v in 2:
+				var rid: String = "cap_%s_%d" % [sn, v]
+				var ctx: NetrunCutawayCtx = kit.interior_ctx(rid, sn, Color(1.0, 0.8, 0.5), dims.x * dims.y)
+				for p: Dictionary in kit.interior_plan(rid, sn, dims.x, dims.y, dims.z, v):
+					var cat: Array = NetrunModuleKit.prop_cat(String(p["name"]))
+					ctx.origin = Vector3(float(p["u"]), 0.0, float(p["v_back"]) + float(cat[1]))
+					if not NetrunCutawayProps.build(ctx, String(p["name"])):
+						NetrunInteriorProps.build(ctx, String(p["name"]))
+				assert_true(ctx.emit_share() <= cap + 1e-6, "%s %s v%d: emitters %.4f of the room (cap %.3f)" % [sn, str(dims), v, ctx.emit_share(), cap])
+
+
+## Spike 8: a prop body is a desaturated mid value whatever the kit drew (a pure red, green or blue box, or white).
+func test_bodies_are_desaturated_mid_values() -> void:
+	var kit := NetrunModuleKit.new(def, 6)
+	var bd: Dictionary = def.dims["interior"]["body"]
+	for sn: String in _street_sets():
+		var ctx: NetrunCutawayCtx = kit.interior_ctx("b_" + sn, sn, Color(1.0, 0.6, 0.3), 12.0)
+		for c: Color in [Color(1, 0, 0), Color(0, 1, 0), Color(0, 0, 1), Color(1, 1, 1), Color(0.6, 1.0, 0.27)]:
+			var o: Color = ctx.body(c.srgb_to_linear()).linear_to_srgb()
+			assert_lt(o.s, 0.55, "%s: %s is desaturated (s %.2f)" % [sn, str(c), o.s])
+			var l: float = ctx.body(c.srgb_to_linear()).get_luminance()
+			assert_true(l <= float(bd["val_hi"]) * 1.3 + 1e-4, "%s: %s stays a mid value (%.3f)" % [sn, str(c), l])
+
+
+## Spike 8 (fewer, bigger silhouettes): a room shows its hero (when it fits) and 2-3 supporting props; the clutter is
+## built apart, in a node only the close view shows.
+func test_one_hero_and_few_supports() -> void:
+	var it: Dictionary = def.dims.get("interior", {})
+	var sn_n: Array = it.get("support_n", [2, 3])
+	var kit := NetrunModuleKit.new(def, 6)
+	for sn: String in _street_sets():
+		var st: Dictionary = it["sets"][sn]
+		for v in 3:
+			var plan: Array[Dictionary] = kit.interior_plan("h_%s_%d" % [sn, v], sn, 6.0, 3.4, 6.0, v)
+			var main: Array = plan.filter(func(p: Dictionary) -> bool: return String(p["row"]) != "clutter")
+			assert_true(main.size() >= 2 and main.size() <= int(sn_n[sn_n.size() - 1]) + 1, "%s v%d: %d props at overview" % [sn, v, main.size()])
+			var hc: Array = NetrunModuleKit.prop_cat(String(st.get("hero", "")))
+			if not hc.is_empty() and float(hc[2]) <= 3.4 - float(it.get("head_m", 0.3)):
+				assert_eq(String(main[0]["name"]), String(st["hero"]), "%s v%d: the hero leads" % [sn, v])
+	var r: Dictionary = {"id": "lod_t", "kind": "cache", "x0": 0.0, "x1": 6.0, "y0": -4.0, "y1": -0.6, "variant": 1}
+	var room: Node3D = kit.room(r, 10.0, 6.0, true)
+	var clutter: Node = room.get_node_or_null("Props/InteriorClutter")
+	assert_not_null(clutter, "the clutter has its own node")
+	if clutter != null:
+		assert_true(clutter.is_in_group(NetrunModuleKit.LOD_CLOSE_GROUP), "and only the close view shows it")
+	room.free()
+
+
+## Spike 8: no single-set kind (a vault or shop next to another reads as a clone), and no street set uses the toy cone
+## plants (the greenhouse is off the street; the lobby has the foliage pot).
+func test_no_clones_no_toy_cones() -> void:
+	var it: Dictionary = def.dims.get("interior", {})
+	for k: String in (it.get("kind_sets", {}) as Dictionary).keys():
+		var lst: Array = it["kind_sets"][k]
+		var uniq: Dictionary = {}
+		for sn: Variant in lst:
+			uniq[sn] = true
+		assert_gt(uniq.size(), 1, "kind %s has more than one set" % k)
+	for sn: String in _street_sets():
+		var st: Dictionary = it["sets"][sn]
+		for nm: Variant in (st.get("wall", []) as Array) + (st.get("open", []) as Array) + (st.get("clutter", []) as Array) + [st.get("hero", "")]:
+			assert_false(["seed_tree", "planter", "plant_tank", "planter_lobby", "potting_bench", "holo_table", "crate_display"].has(String(nm)), "set %s: %s is not a toy cone plant" % [sn, nm])
+
+
+## A prop's vertices in its own frame as (u, v, z) (built at the origin, both merged meshes).
+func _prop_points(nm: String) -> Array[Vector3]:
+	var c := NetrunCutawayCtx.new(def.dims.get("interior", {}).get("pal", {}), 1.0)
+	if not NetrunCutawayProps.build(c, nm):
+		NetrunInteriorProps.build(c, nm)
+	var holder := Node3D.new()
+	c.commit(holder, null, null, "P_")
+	var out: Array[Vector3] = []
+	for ch in holder.get_children():
+		var mesh: ArrayMesh = (ch as MeshInstance3D).mesh
+		for s in mesh.get_surface_count():
+			for p: Vector3 in mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+				out.append(Vector3(p.x, -p.z, p.y))
+	holder.free()
+	return out
+
+
+## Spike 8b (A-213): no prop reads as a seated or hunched figure. The panel saw one in the lobby: the old foliage pot's
+## stacked leaf blobs behind the reception desk. The greenery is now a planter bed wider than it is tall, and no desk
+## or counter on a street set has anything in front of its worktop taller than a stool (the ops desk's chair back,
+## above the desk top, made the same read).
+func test_no_seated_figure_silhouettes() -> void:
+	var fp: Array[Vector3] = _prop_points("foliage_pot")
+	var lo := Vector3(INF, INF, INF)
+	var hi := Vector3(-INF, -INF, -INF)
+	for p: Vector3 in fp:
+		lo = lo.min(p)
+		hi = hi.max(p)
+	assert_lte(hi.z, 1.0, "foliage_pot stays low (%.2f m)" % hi.z)
+	assert_gte(hi.x - lo.x, 1.5 * hi.z, "foliage_pot is wider than tall (%.2f x %.2f m)" % [hi.x - lo.x, hi.z])
+	assert_lte(float(NetrunModuleKit.prop_cat("foliage_pot")[2]), 1.0, "its footprint height says so")
+	var desks: Array = ["op_desk", "desk", "reception", "counter", "checkout", "console"]
+	var seen: int = 0
+	for sn: String in _street_sets():
+		var st: Dictionary = def.dims["interior"]["sets"][sn]
+		for nm: Variant in (st.get("wall", []) as Array) + (st.get("open", []) as Array) + [st.get("hero", "")]:
+			if not desks.has(String(nm)):
+				continue
+			seen += 1
+			var front_top: float = 0.0
+			for p: Vector3 in _prop_points(String(nm)):
+				if p.y < 0.14:
+					front_top = maxf(front_top, p.z)
+			assert_lte(front_top, 0.65, "set %s: nothing in front of %s's worktop rises past a stool (%.2f m)" % [sn, nm, front_top])
+	assert_gt(seen, 0, "the street sets have desks to check")

@@ -16,6 +16,24 @@ var big_emit_k: float = 1.0
 var big_m2: float = 1000.0
 ## A 0..1 draw for the pyramids' turn (the kit stream, from the room's key), set by the builder.
 var draw: Callable
+## Spike 8 (the diorama's finish): the lit faces' remap to the room's body tones. `tone` (linear) is the set's hue,
+## derived from its light rig and the house neutral; a face keeps `sat_k` of its own saturation, takes `tone_mix` of the
+## tone's hue, and its value lands between `val_lo` and `val_hi` (linear), so bodies are desaturated mid values.
+## A `tone` with alpha 0 leaves the colours as drawn (spike 7).
+var tone := Color(0.0, 0.0, 0.0, 0.0)
+var sat_k: float = 1.0
+var tone_mix: float = 0.0
+var val_lo: float = 0.0
+var val_hi: float = 1.0
+## The source value (linear) that lands on `val_hi`.
+var val_ref: float = 0.6
+## The value curve (1 linear; under 1 lifts the kit's many near-black parts toward the mid values).
+var val_gamma: float = 1.0
+## Spike 8: saturated colour only in small emitters, capped at `emit_cap` of `room_m2` (the room's opening, m2) of
+## camera-facing emitter area; an emitter past the cap, or one bigger than `big_m2`, is drawn as body instead.
+var emit_cap: float = 1.0
+var room_m2: float = 1.0
+var emit_front: float = 0.0
 var _lit := SurfaceTool.new()
 var _emit := SurfaceTool.new()
 var _n_lit: int = 0
@@ -90,6 +108,25 @@ func counts() -> Vector2i:
 	return Vector2i(_n_lit, _n_emit)
 
 
+## Spike 8: the camera-facing emitter area so far, as a share of the room's opening.
+func emit_share() -> float:
+	return emit_front / maxf(room_m2, 0.001)
+
+
+## Spike 8: a lit colour (linear) remapped to the room's body tones (see `tone`).
+func body(c: Color) -> Color:
+	if tone.a <= 0.0:
+		return c * lit_gain
+	var l: float = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722
+	var d: Color = Color(l, l, l).lerp(c, sat_k)
+	var tl: float = maxf(tone.r * 0.2126 + tone.g * 0.7152 + tone.b * 0.0722, 0.001)
+	var tinted: Color = d.lerp(tone * (l / tl), tone_mix)
+	var l2: float = lerpf(val_lo, val_hi, pow(clampf(l / maxf(val_ref, 0.001), 0.0, 1.0), val_gamma))
+	var out: Color = tinted * (l2 / maxf(l, 0.0001))
+	out.a = 1.0
+	return out
+
+
 ## The merged meshes under `parent`: lit with `lit_mat`, emissive with `emit_mat` (either skipped when empty).
 func commit(parent: Node3D, lit_mat: Material, emit_mat: Material, nm: String) -> void:
 	if _n_lit > 0:
@@ -123,21 +160,31 @@ func _face(pts: Array, col: Color, emit: bool, k: float) -> void:
 	if n.length_squared() < 1e-12:
 		return
 	n = n.normalized()
-	var st: SurfaceTool = _emit if emit else _lit
 	var cc: Color = col.srgb_to_linear()
+	var big: bool = false
 	if emit:
-		# a big glowing face (a tank, a panel) glows softly; the small ones (LEDs, screens) at full gain
 		var area: float = 0.0
 		for i2 in range(1, w.size() - 1):
 			area += (w[i2] - w[0]).cross(w[i2 + 1] - w[0]).length() * 0.5
-		var big: bool = area > big_m2
+		big = area > big_m2
+		if tone.a > 0.0:
+			# spike 8: a big glowing face is body (no flat unlit fills); a small one glows while the room's emitter
+			# share is under the cap
+			var front: float = area * maxf(n.z, 0.0)
+			if big or (emit_front + front) / maxf(room_m2, 0.001) > emit_cap:
+				emit = false
+			else:
+				emit_front += front
+	var st: SurfaceTool = _emit if emit else _lit
+	if emit:
+		# a big glowing face (a tank, a panel) glows softly; the small ones (LEDs, screens) at full gain
 		cc = cc * (k * emit_k * (big_emit_k if big else 1.0))
 		# alpha 0 tells the emit shader this is a big face (it draws scan rows on it)
 		cc.a = 0.0 if big else 1.0
 		_n_emit += 1
 	else:
-		# the kit's palette was graded for its own baked light: lifted for the netrun room lights
-		cc = cc * lit_gain
+		# the body tones (spike 8), or the kit's palette lifted for the netrun room lights (spike 7)
+		cc = body(cc)
 		cc.a = 1.0
 		_n_lit += 1
 	for i in range(1, w.size() - 1):
