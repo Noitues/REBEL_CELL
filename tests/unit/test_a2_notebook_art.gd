@@ -186,3 +186,32 @@ func test_deck_total_is_not_red() -> void:
 	assert_false(src.contains("red_pen"), "the deck pocket draws nothing in the red pen")
 	var pen: Color = NotebookLook.shared().pen
 	assert_false(pen.s > 0.4 and pen.v > 0.4 and (pen.h < 0.05 or pen.h > 0.95), "the notebook pen is not red")
+
+
+## CO2 batch 1 (one wax pencil for state outlines): the selection is a grease pencil loop, lifted over the page, on a
+## plain target and on a die-cut sticker alike; no glow shader is left on the halo; hiding the halo wipes the loop.
+func test_selection_is_a_pencil_loop() -> void:
+	var host := Control.new()
+	add_child_autofree(host)
+	var halo := AcidHalo.new()
+	var a := Control.new()
+	a.name = "Implant"
+	a.position = Vector2(10, 20)
+	a.size = Vector2(100, 50)
+	host.add_child(halo)
+	host.add_child(a)
+	halo.frame_on(a)
+	assert_null(halo.material, "no acid glow shader")
+	var m: GreasePencilMark = SelectionLoop.of(halo)
+	assert_not_null(m, "the loop is a grease pencil mark on the halo")
+	assert_eq(m.z_index, PencilSet.LIFT_Z, "lifted over the page")
+	assert_eq(m.strokes().size(), 1, "one loop")
+	assert_true(m.is_in_group(GreasePencilMark.GROUP), "PencilLint sees it")
+	var st := BRewardSticker.new().setup("EXPOSE", 0, null, Vector2(180, 150))
+	host.add_child(st)
+	halo.frame_on(st)
+	assert_null(SelectionLoop.of(halo), "the halo's own loop is gone when a sticker carries it")
+	assert_not_null(SelectionLoop.of(st), "the sticker draws its own loop")
+	halo.frame_on(null)
+	assert_null(SelectionLoop.of(st), "hiding the halo removes the loop")
+	assert_eq(SelectionLoop.strokes(Rect2(0, 0, 100, 50), 7), SelectionLoop.strokes(Rect2(0, 0, 100, 50), 7), "seeded: the same pick draws the same loop")
