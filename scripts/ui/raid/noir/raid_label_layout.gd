@@ -7,6 +7,9 @@ extends RefCounted
 
 var safe: Rect2 = Rect2()
 var taken: Array[Rect2] = []
+## Pass 7: an area no label may enter (the zone ring on the holoboard: its interior belongs to the cells, the core and
+## the posts); empty = none.
+var keep_out: PackedVector2Array = PackedVector2Array()
 
 
 ## Sets the safe rect and the rects already taken (copied); returns nothing so callers hold the instance they made.
@@ -21,6 +24,10 @@ func place(cands: Array[Rect2], gap: float = 4.0) -> Rect2:
 		if safe.has_area() and not safe.encloses(c):
 			continue
 		var hit: bool = false
+		if keep_out.size() > 2:
+			var poly := PackedVector2Array([c.position, Vector2(c.end.x, c.position.y), c.end, Vector2(c.position.x, c.end.y)])
+			if not Geometry2D.intersect_polygons(poly, keep_out).is_empty():
+				continue
 		for t in taken:
 			if t.intersects(c):
 				hit = true

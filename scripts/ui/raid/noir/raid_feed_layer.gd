@@ -51,6 +51,11 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## The corp units' size factor: `exec_city_unit_k` on the city feed, 1 on the holoboard (eased with the feed).
+func _unit_k() -> float:
+	return lerpf(1.0, look.exec_city_unit_k, feed_k)
+
+
 func _s() -> float:
 	return size.y / 1080.0 if size.y > 0.0 else 1.0
 
@@ -141,7 +146,7 @@ func _draw() -> void:
 		var frames: Array = view._frames()
 		var t: int = view.tick
 		var nxt: Dictionary = frames[t + 1] if view.playing and t + 1 < frames.size() else {}
-		var r: float = look.exec_unit_px * 0.5 * s
+		var r: float = look.exec_unit_px * 0.5 * s * _unit_k()
 		var pts: Dictionary = unit_points(b, fr, nxt, tick_u, r, look.fan_k)
 		_units(fr, pts, mono, s)
 		_devices(fr, frames, t, mono, s)
@@ -150,6 +155,14 @@ func _draw() -> void:
 	_plates_open = false
 	for bx in _boxes:
 		_lay.taken.append(bx)
+	# pass 7: hand the boxes to the stop tags (they lay before this layer; one frame behind is fine for labels)
+	if view._noir_tags != null and is_instance_valid(view._noir_tags):
+		var la: Array[Rect2] = []
+		for bx2 in _boxes:
+			la.append(Rect2(bx2.position - view._noir_tex.position, bx2.size).grow(4.0))
+		if la != view._noir_tags.live_avoid:
+			view._noir_tags.live_avoid = la
+			view._noir_tags.queue_redraw()
 	for pl in _plates:
 		_plate(pl[0], pl[1], pl[2], pl[3], pl[4], pl[5], pl[6], pl[7], pl[8])
 	if beat_on():
@@ -228,7 +241,7 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 		if pts.has(int(un["id"])):
 			units.append(un)
 	# foes: filled warm-white lettered discs with a dark rim and a thin hostile ring (shape and value, not hue alone)
-	var fr_r: float = look.foe_r_px * s
+	var fr_r: float = look.foe_r_px * s * _unit_k()
 	var disp: Font = Palette.display()
 	for un in units:
 		var p: Vector2 = pts[int(un["id"])]
@@ -264,7 +277,7 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 		var bb := Rect2(pts[int(mem[0]["id"])], Vector2.ZERO)
 		for un in mem:
 			bb = bb.expand(pts[int(un["id"])])
-		bb = bb.grow(look.box_unit_px * 0.5 * s + look.box_pad_px * s)
+		bb = bb.grow(look.box_unit_px * 0.5 * s * _unit_k() + look.box_pad_px * s)
 		var mn: float = look.box_min_px * s
 		if bb.size.x < mn or bb.size.y < mn:
 			bb = Rect2(bb.get_center() - Vector2(maxf(bb.size.x, mn), maxf(bb.size.y, mn)) * 0.5, Vector2(maxf(bb.size.x, mn), maxf(bb.size.y, mn)))
@@ -407,7 +420,7 @@ func _tracers(fr: Dictionary, frames: Array, t: int, pts: Dictionary, mono: Font
 				draw_line(a, e, Color(ink, 0.92), look.tracer_mid_w * s, true)
 				draw_line(a, e, Color("#FFF0DE"), look.tracer_core_w * s, true)
 				draw_circle(e, 5.0 * s, Color("#FFF0DE"))
-			draw_arc(z, look.foe_r_px * s + look.hit_ring_px * s * (1.0 + back), 0.0, TAU, 24, Color(Palette.HARM, fade), 2.5 * s, true)
+			draw_arc(z, look.foe_r_px * s * _unit_k() + look.hit_ring_px * s * (1.0 + back), 0.0, TAU, 24, Color(Palette.HARM, fade), 2.5 * s, true)
 			_chip(mono, z + Vector2(14.0, -10.0) * s, "-%d" % int(pp["d"]), s, fade)
 
 
@@ -612,29 +625,58 @@ func _crew(mono: Font, s: float) -> void:
 ## The HELD / LOST beat: Anton on a band above the zone (clear of the core and post), slammed in (1.6 to 1 over
 ## 0.14 s), the subline inside the band. LOST is dim (verdict_lost_dim), never a success color.
 func _verdict(disp: Font, mono: Font, s: float) -> void:
-	var hue: Color = Palette.NOIR_NODE_CYAN if verdict_held else (Palette.TEXT_MID if look.verdict_lost_dim else hostile())
-	var bh: float = look.verdict_band_h_px * s * 1.3
-	var cy: float = verdict_y - bh * 0.5 if verdict_y != INF else size.y * 0.42
-	cy = maxf(cy, 190.0 * s + bh * 0.5)
-	var band := Rect2(Vector2(0, cy - bh * 0.5), Vector2(size.x, bh))
-	draw_rect(band, Palette.NET_BG_OUTER)
-	var rp: float = look.verdict_rule_px * s
-	draw_rect(Rect2(band.position, Vector2(band.size.x, rp)), hue)
-	draw_rect(Rect2(Vector2(0, band.end.y - rp), Vector2(band.size.x, rp)), hue)
-	# the slam: from verdict_slam_k down past 1 to 1 (a small overshoot), the word stamped dark on a slab of the hue
+	# pass 7: the HUD's plate language (the ROUND panel's glass, opaque), sized to the verdict, centred over the zone and
+	# moved clear of the HUD's panels and the corp's roster card. A loss reads by value and weight: the word in heavy
+	# TEXT_HI on the dark plate with a HARM rule (verdict_lost_dim) or all in the hostile ink (off); a hold in cyan.
+	var lost_dim: bool = not verdict_held and look.verdict_lost_dim
+	var hue: Color = Palette.NOIR_NODE_CYAN if verdict_held else (Palette.HARM if lost_dim else hostile())
+	var word_ink: Color = Palette.TEXT_HI if verdict_held or lost_dim else hostile()
 	var u: float = clampf(verdict_t / maxf(look.verdict_slam_s, 0.001), 0.0, 1.0) if Motion.animating() else 1.0
 	var k: float = lerpf(look.verdict_slam_k, 1.0, u * u) - sin(u * PI) * 0.06
 	var fs: int = int(look.verdict_px * s * k)
-	var w: float = disp.get_string_size(verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var fs0: int = int(look.verdict_px * s)
+	var ss: int = int(look.verdict_sub_px * s)
+	var w0: float = disp.get_string_size(verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, fs0).x
+	var sw: float = mono.get_string_size(verdict_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ss).x
 	var pad: float = look.verdict_slab_pad_px * s
-	var slab := Rect2(Vector2(size.x * 0.5 - w * 0.5 - pad, band.position.y + rp + 4.0 * s), Vector2(w + pad * 2.0, bh * 0.66 - rp))
-	draw_rect(slab, hue)
-	var at := Vector2(size.x * 0.5 - w * 0.5, slab.get_center().y + fs * 0.36)
-	draw_string(disp, at, verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.NET_BG_OUTER)
-	# the flash over the band, fading out
+	var sz := Vector2(maxf(w0, sw) + pad * 2.0, fs0 * 1.05 + ss * 1.6 + pad)
+	var cx: float = size.x * 0.5
+	var zs := Vector2.ZERO
+	var zn: int = 0
+	for zp in zone_pts:
+		if zp != Vector2.INF:
+			zs += zp
+			zn += 1
+	if zn > 0:
+		cx = zs.x / float(zn)
+	cx = clampf(cx, sz.x * 0.5 + 16.0 * s, size.x - sz.x * 0.5 - 16.0 * s)
+	var y0: float = (verdict_y - sz.y) if verdict_y != INF else size.y * 0.42 - sz.y * 0.5
+	var panels: Array[Rect2] = view.look_skin().reserved_rects()
+	if view.corp_card != null and is_instance_valid(view.corp_card) and view.corp_card.is_visible_in_tree():
+		panels.append((view.get_global_transform().affine_inverse() * view.corp_card.get_global_transform()) * Rect2(Vector2.ZERO, view.corp_card.size))
+	var plate := Rect2(Vector2(cx - sz.x * 0.5, y0), sz)
+	var best := plate
+	for i in 40:
+		# 0, +1, -1, +2, -2 ... steps of 16 px round the wanted spot
+		var dy: float = 16.0 * s * float((i + 1) / 2) * (1.0 if i % 2 == 1 else -1.0)
+		var cand := Rect2(Vector2(plate.position.x, clampf(y0 + dy, 96.0 * s, size.y - sz.y - 120.0 * s)), sz)
+		var hit: bool = false
+		for pr in panels:
+			if pr.grow(8.0 * s).intersects(cand):
+				hit = true
+				break
+		if not hit:
+			best = cand
+			break
+	plate = best
+	draw_style_box(GlassPanel.make(hue, Color(Palette.NET_BG_OUTER, 1.0)), plate)
+	var rp: float = look.verdict_rule_px * s
+	draw_rect(Rect2(Vector2(plate.position.x + pad * 0.5, plate.position.y + fs0 * 1.08 + pad * 0.5), Vector2(plate.size.x - pad, rp)), hue)
+	var w: float = disp.get_string_size(verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var at := Vector2(plate.get_center().x - w * 0.5, plate.position.y + pad * 0.5 + fs0 * 0.86 + (fs - fs0) * 0.4)
+	draw_string_outline(disp, at, verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(8.0 * s), Palette.NET_BG_OUTER)
+	draw_string(disp, at, verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, word_ink)
+	draw_string(mono, Vector2(plate.get_center().x - sw * 0.5, plate.end.y - ss * 0.75), verdict_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Palette.TEXT_HI)
 	var fu: float = clampf(verdict_t / maxf(look.verdict_flash_s, 0.001), 0.0, 1.0) if Motion.animating() else 1.0
 	if fu < 1.0:
-		draw_rect(band, Color(Palette.TEXT_HI, look.verdict_flash_a * (1.0 - fu)))
-	var ss: int = int(look.verdict_sub_px * s)
-	var sw: float = mono.get_string_size(verdict_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ss).x
-	draw_string(mono, Vector2(size.x * 0.5 - sw * 0.5, band.end.y - ss * 0.7), verdict_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Palette.TEXT_HI)
+		draw_rect(plate, Color(Palette.TEXT_HI, look.verdict_flash_a * (1.0 - fu)))

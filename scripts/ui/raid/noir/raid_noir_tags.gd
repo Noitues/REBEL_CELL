@@ -22,6 +22,11 @@ var threat_ink: Color = Color.WHITE
 ## plate {at, name, ink} (empty = none).
 var placed: Array[Rect2] = []
 var corp_plate: Dictionary = {}
+## Pass 7: the zone ring on screen (holoboard only): the stop labels lay outside it.
+var zone: PackedVector2Array = PackedVector2Array()
+## Pass 7: the execution overlay's unit and device boxes (its last draw, in this layer's px): the stop labels keep
+## clear of them (the boxes are the fight; a label never covers one).
+var live_avoid: Array[Rect2] = []
 var look: RaidNoirStageLook = RaidNoirStageLook.shared()
 
 
@@ -40,12 +45,15 @@ func _threat() -> void:
 			continue
 		var L: float = a.distance_to(b)
 		var d: Vector2 = (b - a) / maxf(L, 0.001)
-		var t: float = 0.0
+		# pass 7: one continuous dash pattern along the whole path (the phase carries across the joints)
+		var t: float = -fmod(acc, 23.0)
 		while t < L:
+			var t0: float = maxf(t, 0.0)
 			var e: float = minf(t + 14.0, L)
-			draw_line(a + d * t, a + d * e, Color(Palette.NET_BG_OUTER, 0.8), 6.0)
-			draw_line(a + d * t, a + d * e, threat_ink, 3.0)
-			t = e + 9.0
+			if e > t0:
+				draw_line(a + d * t0, a + d * e, Color(Palette.NET_BG_OUTER, 0.8), 6.0)
+				draw_line(a + d * t0, a + d * e, threat_ink, 3.0)
+			t += 23.0
 		acc += L
 		if L > 60.0:
 			var m: Vector2 = a + d * L * 0.5
@@ -65,10 +73,27 @@ func _draw() -> void:
 	# others, ids breaking ties) against the zone's marks and the HUD's panels; a tag that cannot be placed is dropped
 	var lay: _LabelLayout = _LabelLayout.new()
 	lay.setup(safe, avoid)
+	lay.keep_out = zone
+	lay.taken.append_array(live_avoid)
 	if not corp_plate.is_empty():
 		lay.taken.append(_corp_plate_rect().grow(6.0))
 	placed = []
-	var order: Array = tags.duplicate()
+	var order: Array = []
+	for t0: Dictionary in tags:
+		var tc: Dictionary = t0.duplicate()
+		# pass 7: on the briefing the stop markers sit on the dashed raid path itself (the nearest point of it within
+		# `marker_snap_px`), so the path and its stops read as one line
+		var a0: Vector2 = tc["at"]
+		if threat.size() > 1 and a0 != Vector2.INF and not bool(tc.get("held_in", false)):
+			var best: Vector2 = a0
+			var bd: float = look.marker_snap_px
+			for i in range(1, threat.size()):
+				var q: Vector2 = Geometry2D.get_closest_point_to_segment(a0, threat[i - 1], threat[i])
+				if q.distance_to(a0) < bd:
+					bd = q.distance_to(a0)
+					best = q
+			tc["at"] = best
+		order.append(tc)
 	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var pa: int = int(a.get("prio", 1))
 		var pb: int = int(b.get("prio", 1))

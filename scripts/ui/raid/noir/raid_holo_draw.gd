@@ -157,6 +157,15 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 		avoid.append(r2.grow(3.0))
 	# the crew posts: a shield (crew) marker, the label on the first side clear of the pieces, the core and badges
 	var post_at: Dictionary = {}
+	# pass 7: a post label ranks below the core pips and the lit cells: it keeps clear of the cells too, and with no
+	# clear side it is dropped (the shield marker stays)
+	var cell_av: Array[Rect2] = []
+	for lc in legal_cells(b).keys():
+		if int(lc) >= 0 and int(lc) < b.polys.size():
+			var cr := Rect2(b.polys[int(lc)][0], Vector2.ZERO)
+			for q in b.polys[int(lc)]:
+				cr = cr.expand(q)
+			cell_av.append(cr.grow(-2.0))
 	for po in b.model.posts():
 		var pc0: int = int(po["cell"])
 		if pc0 < 0 or pc0 >= b.centers.size():
@@ -178,17 +187,19 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 		var lh: float = nl.post_label_px * 1.4
 		var picks: Array[Vector2] = [Vector2(r + 6.0, -r - lh), Vector2(-r - 6.0 - lw, -r - lh), Vector2(r + 6.0, r), Vector2(-r - 6.0 - lw, r),
 			Vector2(-lw * 0.5, -r * 2.0 - lh - 6.0), Vector2(-lw * 0.5, r * 1.6 + 6.0)]
-		var lr := Rect2(c + picks[0], Vector2(lw, lh))
+		var lr := Rect2()
 		for p in picks:
 			var cand := Rect2(c + p, Vector2(lw, lh))
 			var hit: bool = false
-			for a in avoid:
+			for a in avoid + cell_av:
 				if a.intersects(cand):
 					hit = true
 					break
 			if not hit:
 				lr = cand
 				break
+		if not lr.has_area():
+			continue
 		b.draw_rect(lr, _k(Color(nl.tac_plate, 1.0), k))
 		b.draw_rect(lr, _k(nl.post_ink, k), false, 1.5)
 		b.draw_string(bf, Vector2(lr.position.x + 6.0, lr.end.y - lh * 0.25), t, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.post_label_px, _k(nl.post_ink.lightened(0.3), k))

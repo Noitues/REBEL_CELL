@@ -1120,6 +1120,11 @@ func _place_noir(r: Rect2) -> void:
 		# A-203 pass 4: the tags stay inside the safe rect and clear of the HUD's panels
 		for rr in look_skin().reserved_rects():
 			_noir_tags.avoid.append(Rect2(rr.position - r.position, rr.size))
+		# pass 7: the crew roster's polaroids (build's row) too
+		if roster_row != null and is_instance_valid(roster_row) and roster_row.is_visible_in_tree():
+			for pc in roster_row.find_children("Polaroid_*", "Control", true, false):
+				var pr: Rect2 = (get_global_transform().affine_inverse() * (pc as Control).get_global_transform()) * Rect2(Vector2.ZERO, (pc as Control).size)
+				_noir_tags.avoid.append(Rect2(pr.position - r.position, pr.size).grow(8.0))
 		var sf: Rect2 = _holo_safe(r)
 		_noir_tags.safe = Rect2(Vector2(sf.position.x, maxf(0.0, sf.position.y - 60.0 * _u())), Vector2(sf.size.x, sf.size.y + 60.0 * _u()))
 		if step() == STEP_BRIEF:
@@ -1260,6 +1265,24 @@ func _holo_seat(cfg: CityConfig, lk: RaidNoirStageLook, base: CityIsoCamera, rt:
 				nm += 1
 		var zc: Vector3 = CityIsoCamera.lot_to_world(cfg, at)
 		cc.target = zc.lerp(mouth / float(nm), 0.3) if nm > 0 else zc
+		# pass 7: in close (exec_city_zoom), but the core (with its HP pips above it) and the lanes' mouths stay in the
+		# frame's safe rect: pulled back in small steps until they do
+		var keep := PackedVector3Array([zc, zc + Vector3(0.0, BRaidStage.cell_lots(cfg, g) * cfg.lot_bu * 1.5, 0.0)])
+		for p2 in g.paths:
+			if not p2.cells.is_empty():
+				var cm2: RaidGrid.Cell = g.cells[p2.cells[0]]
+				keep.append(CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, cm2.x, cm2.y, at)))
+		var sf: Rect2 = _holo_safe(r)
+		for it in 16:
+			var inside: bool = true
+			for kq in keep:
+				var kp: Vector2 = cc.project(kq)
+				if kp == Vector2.INF or not sf.has_point(kp):
+					inside = false
+					break
+			if inside:
+				break
+			cc.ortho *= 1.07
 	_cam_c = cc
 	var focus: Vector3 = CityIsoCamera.lot_to_world(cfg, at)
 	var zr: float = BRaidStage.cell_lots(cfg, g) * cfg.lot_bu * Vector2(g.w, g.h).length() * 0.5
@@ -1533,9 +1556,18 @@ func _holo_dress(r: Rect2) -> void:
 			ztop = minf(ztop, cam.project(zc + Vector3(cos(TAU * i / 24.0), 0.0, sin(TAU * i / 24.0)) * zr).y)
 		feed.verdict_y = ztop + r.position.y - lk.verdict_gap_px * _u() if ztop != INF else INF
 		feed.zone_pts = PackedVector2Array()
+		var ring := PackedVector2Array()
 		for i in 48:
 			var zp: Vector2 = cam.project(zc + Vector3(cos(TAU * i / 48.0), 0.0, sin(TAU * i / 48.0)) * zr)
 			feed.zone_pts.append(zp + r.position if zp != Vector2.INF else zp)
+			if zp != Vector2.INF:
+				ring.append(zp)
+		# pass 7: on the holoboard the stop labels stay outside the zone ring (its interior is the cells', the core's
+		# and the posts')
+		var zone_k: PackedVector2Array = ring if board.holo_k > 0.5 and ring.size() > 2 else PackedVector2Array()
+		if _noir_tags.zone != zone_k:
+			_noir_tags.zone = zone_k
+			_noir_tags.queue_redraw()
 		feed.position = Vector2.ZERO
 		feed.size = size
 		move_child(feed, -1)

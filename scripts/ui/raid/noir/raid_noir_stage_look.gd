@@ -399,6 +399,8 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var marker_r: float = 13.0
 ## How many rings out (24 px each) a stop label searches round its marker before it is dropped.
 @export var tag_rings: int = 10
+## Pass 7: on the briefing a stop's marker snaps onto the dashed raid path when it lies within this many px of it.
+@export var marker_snap_px: float = 220.0
 @export var badge_px: int = 14
 
 @export_group("Holo city view")
@@ -424,7 +426,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var holo_fov_deg: float = 60.0
 @export var holo_fit_k: float = 1.7
 @export var holo_lift_k: float = 0.08
-@export var holo_relief: float = 0.3
+@export var holo_relief: float = 0.42
 @export var holo_dissolve_m: float = 6.0
 @export var holo_city_span: Vector2 = Vector2(0.15, 0.7)
 @export var holo_board_span: Vector2 = Vector2(0.35, 0.9)
@@ -441,7 +443,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var holo_curb_line: Color = Color("#2E6FC0")
 @export var holo_curb_gain: float = 0.55
 @export var holo_bldg_line: Color = Color("#5FA8E8")
-@export var holo_bldg_gain: float = 0.62
+@export var holo_bldg_gain: float = 0.8
 @export var holo_bldg_fill: Color = Color("#0C2E55")
 @export var holo_bldg_fill_alpha: float = 0.22
 @export var holo_w_grid_px: float = 0.7
@@ -449,9 +451,9 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var holo_w_node_px: float = 2.0
 @export var holo_grid_m: float = 10.0
 @export var holo_line_emit: float = 1.6
-@export var holo_node_fill_emit: float = 1.1
+@export var holo_node_fill_emit: float = 1.8
 @export var holo_node_floor_m: float = 3.0
-@export var holo_falloff_floor: float = 0.16
+@export var holo_falloff_floor: float = 0.22
 @export var holo_falloff_m: float = 147.0
 @export var strand_holo_ink: Color = Color("#3D7DFF")
 @export var strand_holo_hot: Color = Color("#9CC2FF")
@@ -548,8 +550,10 @@ static var hostile_override: int = -1
 @export var verdict_band_alpha: float = 0.82
 @export var verdict_sub_px: int = 18
 @export var verdict_feed_dim: float = 0.25
-## A-203 pass 4: LOST reads dim, never a success color: `verdict_lost_dim` true = the word in TEXT_MID on a grey rule
-## (false = the hostile ink); the band sits `verdict_gap_px` above the zone's top.
+## A-203 pass 4 / 7: LOST never reads as a success color. `verdict_lost_dim` true (default) = a loss by value and
+## weight: the word in heavy TEXT_HI on the opaque HUD plate with HARM rules (the damage chips' palette color, no new
+## red); false = word and rules in the hostile ink. The plate sits `verdict_gap_px` above the zone's top, clear of the
+## HUD's panels and the corp card.
 @export var verdict_lost_dim: bool = true
 @export var verdict_gap_px: float = 18.0
 ## A-203 pass 6: the beat's weight. The word is stamped dark on a solid slab of the verdict's hue (the hue stays the
@@ -565,11 +569,15 @@ static var hostile_override: int = -1
 ## our crew cyan rounded shields; the per-type count tags at `box_tag_px`.
 @export var foe_r_px: float = 13.0
 @export var box_tag_px: int = 24
-## The city view while executing pulls back `exec_city_zoom` of its briefing framing.
-@export var exec_city_zoom: float = 1.45
-## The holoboard's stop buildings: their columns `holo_beam_k` x beam_k; relief shading on the lot wire.
-@export var holo_beam_k: float = 2.6
-@export var holo_relief_shade: float = 0.4
+## The city view while executing frames `exec_city_zoom` of its briefing framing (pass 7: in close, toward the D1
+## drone framing; the zone's core and the lane mouths stay in frame).
+@export var exec_city_zoom: float = 0.95
+## Pass 7: the corp units' discs on the city feed at this many times `foe_r_px` (D1's big stacked mass).
+@export var exec_city_unit_k: float = 1.6
+## The holoboard's stop buildings: their columns `holo_beam_k` x beam_k; relief shading on the lot wire. Pass 7 raised
+## the lit stop towers, columns, relief and falloff floor (the board read sterile).
+@export var holo_beam_k: float = 4.0
+@export var holo_relief_shade: float = 0.7
 
 static var _shared: RaidNoirStageLook = null
 
