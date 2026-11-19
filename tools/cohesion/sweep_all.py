@@ -3,7 +3,7 @@
 Runs the existing capture scenes (tools/b_capture/*, plus the art branches' own capture tools for the screens
 those branches own) one after another through each checkout's own `tools/run_windowed.py`, so every
 iteration repeats the same shots. Each windowed run holds the slot-3 lock (D:/rc_tmp/critic/godot_slot3.lock)
-and waits (capped) while two Godot processes are already up. Then it writes:
+and waits (capped) while two windowed Godot processes are already up. Then it writes:
   <out>/raw/<job>/...                 the capture packs' own PNGs
   <out>/manifest.json, manifest.md    area | screen | state | source branch@sha | file | status
   <out>/sheet_<area>.png              one contact sheet per area (in-scope shots only)
@@ -49,10 +49,13 @@ def git_info(project: Path) -> dict:
 
 
 def godot_count() -> int:
+    """Windowed Godot processes up (headless test shards, e.g. build's, do not take a window slot)."""
     if os.name != "nt":
         return 0
-    out = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True, text=True).stdout
-    return sum(1 for line in out.splitlines() if line.lower().startswith('"godot'))
+    ps = ("Get-CimInstance Win32_Process -Filter \"Name='godot.exe'\" | "
+          "Where-Object { $_.CommandLine -notmatch '--headless' } | Measure-Object | ForEach-Object { $_.Count }")
+    out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True).stdout.strip()
+    return int(out) if out.isdigit() else 0
 
 
 def take_lock(job: str) -> bool:
