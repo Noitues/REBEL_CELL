@@ -2170,8 +2170,8 @@ func _rv5_raid_holo_look() -> int:
 	var b := RaidHoloLook.new()
 	b.ping_period_s = 0.0
 	if b.validate().is_empty(): fails += 1
-	# marks_style ships glow (the v5 plates) until the user rules; anything but glow / pencil is invalid
-	if h.marks_style != "glow" or h.pencil(): fails += 1
+	# marks_style ships pencil (A-218, the user rules); anything but glow / pencil is invalid; the cells are faint
+	if h.marks_style != "pencil" or not h.pencil() or h.cell_fill_a > RaidHoloLook.CELL_FILL_A_MAX or h.cell_inset < 1.0: fails += 1
 	var c := RaidHoloLook.new()
 	c.marks_style = "chalk"
 	if c.validate().is_empty(): fails += 1

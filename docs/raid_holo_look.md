@@ -54,17 +54,17 @@ Round 36 scale: 1 lot = 6 BU = 12 m; plates render at 2880 x 1620, output 1080p.
 | Stop / cell building outlines | `CityView3D` `HoloOutlines` node: one outline MultiMeshInstance3D per source chunk-family MultiMesh and stop colour (`set_holo_outlines`, adapter `holo_instance_of`); keep rule `RaidHoloKeep.groups` | `raid_holo_outline.gdshader` `holo_k`, `width_px`, `glow_px`, `glow_k`, `gain`, `normal_edge`, instance uniform `stop_col` | `target`, `then`, `end`, `outline_*`, `keep_*` |
 | Route legs in stop colours | `RaidNoirTags._draw_rv5` (`rv5_legs`) | (2D) | `leg_px`, stop colours |
 | Stop pins (reticle / flag / heart) on the road | `RaidNoirTags._draw_rv5` (`rv5_pins`, `_marker` without rings) | (2D) | `pin_px`, `pin_lift_px` |
-| Cells (free / held legal / others / occupied) | `RaidHoloDraw._cells_v5` on `BRaidBoard` (`rv5`) | (2D) | `cell_free`, `cell_held`, `cell_other_k`, `cell_inset` |
+| Cells (free / held legal / others / occupied) | `RaidHoloDraw._cells_v5` on `BRaidBoard` (`rv5`): one grid on the ground (A-218, XCOM-like): each edge and corner once (`RaidHoloDraw.grid_of`), thin edges, brighter corner ticks and corner nodes, a very faint fill; a held item lifts its legal cells' edges, never the fill | (2D, no bloom) | `cell_free`, `cell_held` / `pencil_cell_held` (`held_fill`), `cell_other_k`, `cell_inset` (1 = shared edges), `cell_fill_a` (<= `CELL_FILL_A_MAX`), `cell_edge_px` / `_a`, `cell_tick_k` / `_px` / `_a`, `cell_node_px` / `_a`, `cell_held_edge_k` |
 | Lanes (HARM trace + chevrons from the board edge) and count chips at the mouth | `BRaidView._holo_dress` lanes (`intel_lane.gdshader` `core_color` / `glow_color` = Palette.HARM), `RaidHoloDraw.tactics` badges | `intel_lane` uniforms | `lane_px` |
 | Pointer item chip (40 px), tray IN HAND | `BRaidView._build_held_chip`, `_follow_held` | (2D) | `drag_px`, `drag_off_px` |
 | Removed: map stop tags, core pips bar, pencil snap ring, big drag ghost, hover hatch | `RaidNoirTags` (rv5), `RaidHoloDraw.tactics` (pips skipped), `BRaidBoard` (`rv5` gates `_lay_pencil`, `_draw_hover`, `_draw_held`) | | |
 
 ## Marks style: glow or pencil (`marks_style`)
-One switch in `raid_holo_look.tres`. To flip, add `marks_style = "pencil"` (or set it in the holo lab). Both modes show the same facts in the same places; only the material changes. Plates: glow = `raid_03_view_v6g.png` / `raid_04_place_v6g.png`, pencil = `raid_03_view_v6gP.png` / `raid_04_place_v6gP.png` (RECIPE.md v6g / v6gP, `src/pencil207.json`). The parity tool picks the set by style (`--marks=glow|pencil`, `--plate_set=` overrides).
+One switch in `raid_holo_look.tres`. A-218: the user ships **pencil** (`marks_style = "pencil"`); set `"glow"` to get the lit marks back (or flip it in the holo lab). Both modes show the same facts in the same places; only the material changes. Plates: glow = `raid_03_view_v6g.png` / `raid_04_place_v6g.png`, pencil = `raid_03_view_v6gP.png` / `raid_04_place_v6gP.png` (RECIPE.md v6g / v6gP, `src/pencil207.json`). The parity tool picks the set by style (`--marks=glow|pencil`, `--plate_set=` overrides).
 
 | element | glow (v6g) | pencil (v6gP) | fields |
 |---|---|---|---|
-| Route legs | `RaidNoirTags._draw_rv5` lit lines | `RaidHoloPencil` wax (PencilSet, the kit's wax material), in the stop colours via `GreasePencilMark.ink_override` | `pencil_width_px` |
+| Route legs | `RaidNoirTags._draw_rv5` lit lines | `RaidHoloPencil` wax (PencilSet, the kit's wax material), in the stop colours brightened for the dark city (`RaidHoloLook.pencil_ink`, A-218) via `GreasePencilMark.ink_override` | `pencil_width_px`, `pencil_value_lift`, `pencil_lighten` |
 | Lanes | `intel_lane` HARM trace + chevrons | wax in HARM with a two-tick head (`PencilShapes.arrow`) | `pencil_lane_k` |
 | Stop / cell buildings | 3D outline MultiMesh (`raid_holo_outline.gdshader`) | one wax loop per cluster of touching buildings, round the screen hull of footprint and roof (`RaidHoloPencil.building_loops`), grown `loop_grow_px` | `pencil_loop_k`, `loop_grow_px` |
 | Core | lit holo hex prism | wax hexagon over the core's base | `pencil_core`, `pencil_core_k` |
