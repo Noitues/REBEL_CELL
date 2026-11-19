@@ -1406,11 +1406,15 @@ func _wrench(col: Color) -> Control:
 
 
 ## A locked pill: the lock and the price ("BUY 22 cr", B9a2); the shortfall in words is its tooltip.
-func _price_only(pill: PanelContainer, cost: int, why: Dictionary) -> void:
+func _price_only(pill: PanelContainer, cost: int, why: Dictionary, any_refusal: bool = false) -> void:
 	var pl: Label = pill.find_child("Price", true, false)
 	if pl != null and why.has("need"):
 		pl.text = BHqWhy.tr_fmt(TextDb.mark("BUY %d cr"), [cost])
 		pl.tooltip_text = BWorkshopScreen.needs_words(int(why["need"]))
+	elif pl != null and any_refusal and not why.is_empty():
+		# CO2-b2: a refused buy keeps its greyed price (the row's own tooltip says why), so the chip never outgrows the
+		# row and clips the service's name
+		pl.text = BHqWhy.tr_fmt(TextDb.mark("BUY %d cr"), [cost])
 
 
 ## BUILD (B5: two slot plates hung under the wheel, either side of its traces): INVENTORY on the left plate, DEPOT and
@@ -2160,7 +2164,7 @@ func _service(pv: VBoxContainer, word: String, line: String, kind: StringName, c
 	tv.add_child(ln)
 	var pill := _pill(cost, why, repair, done_word)
 	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_price_only(pill, cost, why)
+	_price_only(pill, cost, why, not repair and done_word == "")
 	if city and done_word != "":
 		# B7: READY in the city's cyan
 		var psb := (pill.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat

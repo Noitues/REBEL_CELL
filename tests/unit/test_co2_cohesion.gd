@@ -247,3 +247,14 @@ func test_terminal_choice_loop_rings_its_title() -> void:
 	plain.size = Vector2(100, 50)
 	assert_eq(SelectionLoop.title_box(plain), Rect2(), "a plain target keeps the whole-target loop")
 	plain.free()
+
+
+## CO2-b2: FitText keeps whole sentences (never an ellipsis or a cut word), the first sentence always.
+func test_fit_text_keeps_whole_sentences() -> void:
+	var f: Font = Palette.body()
+	var t: String = "Its hits ignore armor. Partners: BRAWLER and a long list of other things that wraps."
+	assert_eq(FitText.whole_sentences(t, f, 12, 400.0, 2), t, "room for all: all of it")
+	assert_eq(FitText.whole_sentences(t, f, 12, 150.0, 1), "Its hits ignore armor.", "no room for the second: the first alone")
+	assert_eq(FitText.whole_sentences("One very long first sentence that wraps over several lines in a narrow box", f, 12, 80.0, 1),
+		"One very long first sentence that wraps over several lines in a narrow box", "the first sentence stays whole")
+	assert_false(FitText.whole_sentences(t, f, 12, 150.0, 1).contains("..."))

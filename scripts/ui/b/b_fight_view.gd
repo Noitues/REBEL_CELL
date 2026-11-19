@@ -1426,7 +1426,7 @@ func _lay_values(s: TakeoverState) -> void:
 
 ## The forecast at rest (wedge marks) and, on hover, the numbered arrows feeding the wedge.
 func _lay_forecast(s: TakeoverState) -> void:
-	for m in DefaceMarks.forecast_marks(s, fc["state"]):
+	for m in DefaceMarks.focus_marks(DefaceMarks.forecast_marks(s, fc["state"]), hover):
 		var i: int = int(m["seg"])
 		if i == hover:
 			continue  # the hovered wedge shows its numbered steps instead
