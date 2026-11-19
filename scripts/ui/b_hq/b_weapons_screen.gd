@@ -274,7 +274,7 @@ func _card(p: Control, it: Array, at: Vector2) -> void:
 	tag.add_child(BHqLook.text(tr("%d cr") % price, Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.INK))
 	p.add_child(tag)
 	if sold:
-		var stamp := BHqLook.text(tr("SOLD"), Palette.display(), UiTheme.font_px(UiTheme.HEADING), Palette.HARM)
+		var stamp := BHqLook.text(tr("SOLD"), Palette.display(), UiTheme.font_px(UiTheme.HEADING), Palette.PENCIL_PLAN)
 		stamp.position = at + Vector2(40, 120)
 		stamp.rotation = -0.2
 		p.add_child(stamp)
@@ -484,7 +484,7 @@ func _sold_slip(p: Control, s: StickerButton, sold: bool) -> void:
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slip.add_child(v)
-	v.add_child(BHqLook.text(tr("SOLD"), Palette.display(), UiTheme.font_px(UiTheme.HEADING), Palette.HARM))
+	v.add_child(BHqLook.text(tr("SOLD"), Palette.display(), UiTheme.font_px(UiTheme.HEADING), Palette.PENCIL_PLAN))
 	var l := BHqLook.text(words, Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK, true)
 	l.custom_minimum_size = Vector2(SLIP_W, 0)
 	v.add_child(l)

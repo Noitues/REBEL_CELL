@@ -263,9 +263,13 @@ func move_sticker(parent: Control, label: String, move: String, why: Dictionary,
 		parent.add_child(w)
 		if why.has("need"):
 			w.visible = false
-			var nd := PencilNote.new(needs_words(int(why["need"])), Palette.PENCIL_THREAT, NEEDS_TILT)
+			var nd := PencilNote.new(needs_words(int(why["need"])), Palette.PENCIL_PLAN, NEEDS_TILT)
 			nd.name = "Needs_" + s.name
 			nd.position = under
+			nd.visible = false  # CO2-b1: the shortfall shows on hover only
+			nd.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			s.mouse_entered.connect(func() -> void: nd.visible = true)
+			s.mouse_exited.connect(func() -> void: nd.visible = false)
 			parent.add_child(nd)
 	return s
 

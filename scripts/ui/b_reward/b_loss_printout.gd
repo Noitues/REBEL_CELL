@@ -30,7 +30,6 @@ func setup(gs: BCampaignSession) -> BLossPrintout:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	draw.connect(_paint)
 	var ink: Color = BRewardLook.TYPE_INK
-	var red: Color = BRewardLook.STAMP_RED
 	var green: Color = BRewardLook.STAMP_GREEN
 	var mono: Font = Palette.paper() if Palette.paper() != null else Palette.mono()
 	var x0: float = BRewardLook.HOLE_INSET * 2.0 + UiTheme.SP_S
@@ -48,7 +47,7 @@ func setup(gs: BCampaignSession) -> BLossPrintout:
 	if saved:
 		rows.append([tr("STATUS"), tr("lives (back to HQ)"), green])
 	else:
-		rows.append([tr("STATUS"), tr("FLATLINED, for good"), red])
+		rows.append([tr("STATUS"), tr("FLATLINED, for good"), ink])
 	if s != null:
 		rows.append([tr("SITE"), "%s  T%d" % [s.name, s.d_st], ink])
 	for r in rows:
@@ -71,7 +70,7 @@ func setup(gs: BCampaignSession) -> BLossPrintout:
 		y += ROW_H
 	y += UiTheme.SP_S
 	_line(tr("banked credits and assets: safe at HQ"), mono, UiTheme.font_px(UiTheme.CAPTION), ink, Vector2(x0, y))
-	_stamp = BRewardLook.stamp(tr("SAFETY NET USED") if saved else tr("TRACE BURNED"), green if saved else red,
+	_stamp = BRewardLook.stamp(tr("SAFETY NET USED") if saved else tr("TRACE BURNED"), green if saved else ink,
 		UiTheme.font_px(UiTheme.HEADING), -6.0 if not saved else -4.0)
 	y += UiTheme.SP_L + UiTheme.SP_S
 	size = Vector2(PAPER_SIZE.x, minf(PAPER_SIZE.y, y + _stamp.size.y + UiTheme.SP_L * 2.0))
