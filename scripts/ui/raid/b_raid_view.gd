@@ -1363,11 +1363,7 @@ func _build_brief(v: VBoxContainer) -> void:
 				p.pressed.disconnect(cn["callable"])
 			p.pressed.connect(func() -> void: intent.emit(m)))
 	buttons["Bring"] = spin
-	var le: LineEdit = spin.get_line_edit()
-	le.add_theme_stylebox_override("normal", GlassPanel.new(Color(BHqLook.GLASS, GLASS_ALPHA), Color(TEAL, 0.6), false, false))
-	le.add_theme_color_override("font_color", BRewardLook.LIME)
-	le.add_theme_font_override("font", Palette.display())
-	v.add_child(spin)
+	v.add_child(ValueStepper.new(spin, "Bring"))
 
 
 func _where_word(kind: String) -> String:
