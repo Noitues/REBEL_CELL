@@ -2316,3 +2316,12 @@ Scope is frozen: one implementation pass, one capture, one judge, then the test 
 old range was 101–424 m plus a spike. Raise it so the skyline gets tall runs back (towers, corp towers, landmarks).
 The S5 contract is build's; the numbers go in config. Art's recipe (city_look RECIPE.md) keys landmark emphasis on the
 building's full height.
+
+### A-207 · 2026-11-18 · User: city/raid plan, replaces A-203 to A-205 · LOG
+1. **The normal city view** is the round 36 look (`round36_city_unified`).
+2. **Raid incoming and info:** the round 36 city with the round 18 paths and nodes (`round18_raid_grid`).
+3. **The raid view:** a slight fade toward the cyan of the holo war table (raid_table T1). The existing city buildings are drawn the way
+   the A-203 in-game holoboard drew them, standing for the actual buildings of the city we just left. The round 18
+   paths and nodes go on top.
+4. **Placement:** a blend of the round 18 and holo war table approaches.
+Process: render one frame, the user reviews it, then the user authorizes more frames.
