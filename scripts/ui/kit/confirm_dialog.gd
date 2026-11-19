@@ -132,7 +132,7 @@ func _sticker(row: Container, word: String, note: String, paint: Color) -> Butto
 
 
 ## TITLE1b: a text field under the question (the new-campaign dialog's seed): `field` is the caller's LineEdit, shown in
-## the terminal's mono; Enter in it answers yes, and it takes the dialog's first focus.
+## the terminal's mono; Enter in it answers yes. CANCEL keeps the dialog's default focus (the two-sticker rule).
 func add_field(field: LineEdit) -> void:
 	var s := Settings.text_scale
 	field.add_theme_font_override("font", HudSkin.body())
@@ -337,9 +337,7 @@ func _ready() -> void:
 	PageTransition.enter(panel, PageTransition.Look.GLASS)
 	UiFocus.trap.call_deferred(self)  # Yes <-> No, and never out to the screen behind
 	# Pad / keyboard: the safe answer takes focus.
-	if _field != null:
-		_field.grab_focus.call_deferred()
-	elif no_button != null:
+	if no_button != null:
 		no_button.grab_focus.call_deferred()
 	# A-077: the focused (grown, tilted, haloed) stickers stay inside the inner frame: measured once the layout is in.
 	for i in FIT_PASSES:
