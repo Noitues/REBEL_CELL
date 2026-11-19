@@ -73,12 +73,12 @@ static func cells(b: BRaidBoard) -> void:
 		var hot: bool = state == BRaidBoard.CELL_HOVER and (lit.has(ci) or b.held == "")
 		b.draw_colored_polygon(poly, Color(Palette.NOIR_SKY, 0.55 * a))
 		b.draw_colored_polygon(poly, Color(fill, (nl.tac_cell_used_alpha if used else nl.tac_cell_fill_alpha) * a))
-		b.draw_colored_polygon(poly, Color(Color.WHITE, (0.5 if hot else 0.0) * a))
+		b.draw_colored_polygon(poly, Color(Palette.WHITE_HOT, (0.5 if hot else 0.0) * a))
 		b.draw_polyline(ring, Color(rim, 0.3 * a), nl.tac_cell_rim_px + 7.0, true)
 		var rh: Color = rim.lightened(0.35)
 		b.draw_polyline(ring, Color(rh, a), nl.tac_cell_rim_px * (1.8 if hot else 1.0), true)
 		for q2 in poly:
-			b.draw_circle(q2, nl.tac_cell_pip_px, Color(Color.WHITE, a))
+			b.draw_circle(q2, nl.tac_cell_pip_px, Color(Palette.WHITE_HOT, a))
 		# self-lit: the cell's own light, a soft inner glow
 		var inner := PackedVector2Array()
 		for q3 in poly:
@@ -89,24 +89,84 @@ static func cells(b: BRaidBoard) -> void:
 			b.draw_polyline(ring, Color(Palette.NOTE_YELLOW, 0.9 * k), nl.tac_cell_rim_px * 1.6, true)
 
 
-## RV5 (A-211): the v5 board's cells: flat fills, no rims, pips or rings. Free: warm white; with an item held its legal
-## cells gold and the other cells warm white x cell_other_k; an occupied cell has no fill (RaidHoloLook).
+## RV5 (A-211) board cells. Free: warm white; with an item held its legal cells the held ink (RaidHoloLook.held_fill: the
+## Cell acid in pencil, the v5 gold in glow) and the other cells warm white x cell_other_k; an occupied cell is not drawn.
+## A-218 (the user: "no bright glow squares, something more like XCOM"): the legal cells as one grid laid on the
+## ground. Each edge is drawn once (cells next to each other share it) as a thin line in the cell colour, brighter
+## ticks run in from every corner (`cell_tick_k` of the edge) and a node sits on every corner, so the crossings read
+## brightest; the fill is very faint. A held item lifts its legal cells' edges (`cell_held_edge_k`), never the fill.
+## Sizes are px at 1080p or shares of an edge, so the grid holds at any cell size (lots per cell). No bloom: plain 2D.
 static func _cells_v5(b: BRaidBoard, ids: Array, lit: Dictionary, held_at: int, k: float) -> void:
 	var hl: RaidHoloLook = RaidHoloLook.shared()
+	var s: float = maxf(b.size.y, 1.0) / 1080.0
+	var cells: Array[Dictionary] = []
 	for c in ids:
 		var ci: int = int(c)
 		if ci < 0 or ci >= b.polys.size():
 			continue
-		var state: String = b.cell_state(ci)
-		if state == BRaidBoard.CELL_TAKEN or ci == held_at:
+		if b.cell_state(ci) == BRaidBoard.CELL_TAKEN or ci == held_at:
 			continue
-		var col: Color = hl.cell_free
-		if b.held != "":
-			col = hl.held_fill() if lit.has(ci) else Color(hl.cell_free, hl.cell_free.a * hl.cell_other_k)
 		var poly := PackedVector2Array()
 		for q in b.polys[ci]:
 			poly.append(b.centers[ci] + (q - b.centers[ci]) * hl.cell_inset)
-		b.draw_colored_polygon(poly, Color(col, col.a * k))
+		# rank on a shared edge: the held item's legal cells over the free ones over the dimmed others
+		cells.append({"poly": poly, "ink": hl.cell_ink(b.held != "", lit.has(ci)), "rank": 0 if b.held == "" else (2 if lit.has(ci) else 1)})
+	for cl in cells:
+		var ink: Color = cl["ink"]
+		b.draw_colored_polygon(cl["poly"], Color(ink, hl.cell_fill_a * ink.a * k))
+	var g: Dictionary = grid_of(cells)
+	for e: Dictionary in g["edges"]:
+		var a: Vector2 = e["a"]
+		var bb: Vector2 = e["b"]
+		var ink2: Color = e["ink"]
+		var lift: float = hl.cell_held_edge_k if int(e["rank"]) == 2 else 1.0
+		b.draw_line(a, bb, Color(ink2, minf(1.0, hl.cell_edge_a * ink2.a * lift) * k), hl.cell_edge_px * s, true)
+		var tick: Color = Color(ink2, minf(1.0, hl.cell_tick_a * ink2.a * lift) * k)
+		b.draw_line(a, a.lerp(bb, hl.cell_tick_k), tick, hl.cell_tick_px * s, true)
+		b.draw_line(bb, bb.lerp(a, hl.cell_tick_k), tick, hl.cell_tick_px * s, true)
+	for n: Dictionary in g["nodes"]:
+		var ink3: Color = n["ink"]
+		var lift2: float = hl.cell_held_edge_k if int(n["rank"]) == 2 else 1.0
+		b.draw_circle(n["at"], hl.cell_node_px * s, Color(ink3, minf(1.0, hl.cell_node_a * ink3.a * lift2) * k))
+
+
+## The cells' grid (A-218): `cells` [{poly, ink, rank}] -> {"edges": [{a, b, ink, rank}], "nodes": [{at, ink, rank}]},
+## each edge and corner once (cells next to each other share them; corners meet within half a pixel), taking the ink
+## of its highest-ranked cell (the first on a tie). Ordered by corner position (rule 7: never by dictionary order).
+static func grid_of(cells: Array[Dictionary]) -> Dictionary:
+	var edges: Dictionary = {}
+	var nodes: Dictionary = {}
+	for cl in cells:
+		var poly: PackedVector2Array = cl["poly"]
+		var rank: int = int(cl["rank"])
+		for i in poly.size():
+			var pa: Vector2 = poly[i]
+			var pb: Vector2 = poly[(i + 1) % poly.size()]
+			var ka: Vector2i = _corner_key(pa)
+			var kb: Vector2i = _corner_key(pb)
+			var lo: Vector2i = ka if (ka.x < kb.x or (ka.x == kb.x and ka.y <= kb.y)) else kb
+			var hi: Vector2i = kb if lo == ka else ka
+			var ek := Vector4i(lo.x, lo.y, hi.x, hi.y)
+			if not edges.has(ek) or rank > int(edges[ek]["rank"]):
+				edges[ek] = {"a": pa, "b": pb, "ink": cl["ink"], "rank": rank}
+			if not nodes.has(ka) or rank > int(nodes[ka]["rank"]):
+				nodes[ka] = {"at": pa, "ink": cl["ink"], "rank": rank}
+	var ek_sorted: Array = edges.keys()
+	ek_sorted.sort()
+	var nk_sorted: Array = nodes.keys()
+	nk_sorted.sort()
+	var out_e: Array[Dictionary] = []
+	for ek2 in ek_sorted:
+		out_e.append(edges[ek2])
+	var out_n: Array[Dictionary] = []
+	for nk2 in nk_sorted:
+		out_n.append(nodes[nk2])
+	return {"edges": out_e, "nodes": out_n}
+
+
+## A corner's key: its position snapped to the half pixel (neighbouring cells' shared corners meet in one key).
+static func _corner_key(q: Vector2) -> Vector2i:
+	return Vector2i(roundi(q.x * 2.0), roundi(q.y * 2.0))
 
 
 static func tactics(b: BRaidBoard, font: Font) -> void:
@@ -142,7 +202,7 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 			b.draw_polyline(tl, _k(cc.lightened(0.45), k), 2.6, true)
 			var il: PackedVector2Array = inner.duplicate()
 			il.append(inner[0])
-			b.draw_polyline(il, _k(Color(Color.WHITE, 0.8), k), 1.4, true)
+			b.draw_polyline(il, _k(Color(Palette.WHITE_HOT, 0.8), k), 1.4, true)
 		var bb := Rect2(base[0], Vector2.ZERO)
 		for q in base + top:
 			bb = bb.expand(q)

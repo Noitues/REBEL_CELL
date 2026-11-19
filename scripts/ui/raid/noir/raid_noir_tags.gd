@@ -17,7 +17,7 @@ var avoid: Array[Rect2] = []
 ## the corp's route from its end to our HQ (picture px), drawn dashed with arrowheads in `threat_ink`.
 var safe: Rect2 = Rect2()
 var threat: PackedVector2Array = PackedVector2Array()
-var threat_ink: Color = Color.WHITE
+var threat_ink: Color = Palette.WHITE_HOT
 ## The tags' rects laid this draw (picture px; the execution overlay keeps clear of them), and the briefing's corp
 ## plate {at, name, ink} (empty = none).
 var placed: Array[Rect2] = []
@@ -269,6 +269,8 @@ func _marker(at: Vector2, mark: String, ink: Color, radius: float = -1.0, rings:
 
 
 const CORP_PX: int = 30
+## The corp seal's initial (type px).
+const CORP_SEAL_PX: int = 24
 const CORP_SEAL_R: float = 20.0
 
 
@@ -294,6 +296,6 @@ func _corp_plate(font: Font) -> void:
 	draw_arc(sc, sr, 0.0, TAU, 32, ink, 2.5, true)
 	draw_arc(sc, sr * 0.78, 0.0, TAU, 32, ink, 1.2, true)
 	var ini: String = nm.left(1)
-	var iw: float = disp.get_string_size(ini, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-	draw_string(disp, sc + Vector2(-iw * 0.5, 9.0), ini, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, ink)
+	var iw: float = disp.get_string_size(ini, HORIZONTAL_ALIGNMENT_LEFT, -1, CORP_SEAL_PX).x
+	draw_string(disp, sc + Vector2(-iw * 0.5, 9.0), ini, HORIZONTAL_ALIGNMENT_LEFT, -1, CORP_SEAL_PX, ink)
 	draw_string(disp, Vector2(sc.x + sr + 10.0, r.get_center().y + px * 0.36), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)

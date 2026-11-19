@@ -14,7 +14,7 @@ const SLIDERS: Array = [
 	["Grid / body", [["grid_gain", 0.0, 3.0, 0.05], ["grid_fall_lots", 1.0, 30.0, 0.5], ["grid_floor", 0.0, 1.0, 0.01], ["frame_lots", 10.0, 60.0, 0.01]]],
 	["Outline", [["outline_px", 0.5, 6.0, 0.25], ["outline_gain", 0.0, 3.0, 0.05], ["outline_glow_px", 0.0, 12.0, 0.01], ["outline_glow_k", 0.0, 1.0, 0.05]]],
 	["Ping", [["ping_period_s", 1.0, 15.0, 0.25], ["ping_lots_s", 1.0, 20.0, 0.25], ["ping_width_lots", 0.2, 8.0, 0.1], ["ping_amp", 0.0, 1.5, 0.05], ["ping_wire", 0.0, 2.0, 0.05], ["ping_reach_lots", 2.0, 40.0, 0.5]]],
-	["Cells", [["cell_other_k", 0.0, 1.0, 0.05], ["cell_inset", 0.4, 1.0, 0.02], ["pin_px", 10.0, 60.0, 1.0], ["lane_px", 6.0, 40.0, 1.0]]],
+	["Cells", [["cell_other_k", 0.0, 1.0, 0.05], ["cell_inset", 0.4, 1.0, 0.02], ["cell_fill_a", 0.0, 0.15, 0.01], ["cell_edge_a", 0.0, 1.0, 0.05], ["cell_edge_px", 0.5, 4.0, 0.1], ["cell_tick_k", 0.0, 0.5, 0.02], ["cell_tick_a", 0.0, 1.0, 0.05], ["cell_node_px", 0.0, 5.0, 0.1], ["cell_held_edge_k", 1.0, 3.0, 0.1], ["pencil_value_lift", 0.0, 0.5, 0.02], ["pencil_lighten", 0.0, 0.5, 0.02], ["pin_px", 10.0, 60.0, 1.0], ["lane_px", 6.0, 40.0, 1.0]]],
 ]
 const PANEL_W := 360.0
 const PREVIEW_STEP := 0.2

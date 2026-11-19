@@ -449,8 +449,8 @@ func _outline_de(img: Image, hl: RaidHoloLook) -> Dictionary:
 
 
 ## Each legal cell's median colour over its inner square (the full frame) against its state's fill over the table plate
-## (CIE76): warm white free, gold for the held item's legal cells, warm white x cell_other_k for the rest; an occupied
-## cell is skipped (no fill).
+## (CIE76, at cell_fill_a since A-218): warm white free, held_fill() for the held item's legal cells, warm white x
+## cell_other_k for the rest; an occupied cell is skipped (no fill).
 func _cell_de(v: BRaidView, hl: RaidHoloLook, under: Image = null) -> Dictionary:
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
@@ -468,10 +468,11 @@ func _cell_de(v: BRaidView, hl: RaidHoloLook, under: Image = null) -> Dictionary
 		var ci: int = int(c2)
 		if ci < 0 or ci >= b.centers.size() or b.cell_state(ci) == BRaidBoard.CELL_TAKEN:
 			continue
-		var fill: Color = hl.cell_free
+		var ink: Color = hl.cell_ink(b.held != "", lit.has(ci))
+		# A-218: the cell is a faint fill inside its edges (cell_fill_a x the ink's strength)
+		var fill: Color = Color(ink, hl.cell_fill_a * ink.a)
 		var state: String = "free"
 		if b.held != "":
-			fill = hl.held_fill() if lit.has(ci) else Color(hl.cell_free, hl.cell_free.a * hl.cell_other_k)
 			state = "held_legal" if lit.has(ci) else "dim"
 		var want: Color = hl.plate.lerp(Color(fill.r, fill.g, fill.b), fill.a)
 		# round 2: the cell is a 2D fill over the board, so the expected colour is the fill over what is under it in the

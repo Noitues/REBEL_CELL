@@ -286,7 +286,7 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 		draw_circle(p, fr_r + 3.5 * s, look.tac_plate)
 		draw_arc(p, fr_r + 1.0 * s, 0.0, TAU, 28, hk, 3.0 * s, true)
 		draw_circle(p, fr_r - 1.0 * s, look.exec_unit)
-		draw_arc(p, fr_r - 2.5 * s, PI * 1.15, PI * 1.85, 12, Color(Color.WHITE, 0.6), 1.6 * s, true)
+		draw_arc(p, fr_r - 2.5 * s, PI * 1.15, PI * 1.85, 12, Color(Palette.WHITE_HOT, 0.6), 1.6 * s, true)
 		var letter: String = String(un["k"]).left(1).to_upper()
 		var fs: int = maxi(10, int(fr_r * 1.15))
 		var lw: float = disp.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -340,7 +340,7 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 			hs.append([RaidLookMarks.unit_hp(k, lv, String(un["k"]), int(un.get("hp", 0))), int(un["id"])])
 		hs.sort()
 		var hb := Rect2(bb.position + Vector2(0, bb.size.y + 3.0 * s), Vector2(bb.size.x, look.box_hp_h_px * s))
-		draw_rect(hb, Color("#1A0A0E"))
+		draw_rect(hb, Palette.NOIR_HP_BACK)
 		var gap: float = look.box_hp_gap_px * s
 		var sw: float = (hb.size.x - gap * (hs.size() - 1)) / maxf(1.0, float(hs.size()))
 		for i in hs.size():
@@ -379,7 +379,7 @@ func _ours_box(r: Rect2, s: float) -> void:
 
 
 ## A label plate over box `r` (under it when it would cross the HUD band); an `edge` ink frames it.
-func _plate(mono: Font, r: Rect2, t: String, fill: Color, ink: Color, s: float, below: bool = false, edge: Color = Color(0, 0, 0, 0), px: int = 0, hud: bool = false) -> void:
+func _plate(mono: Font, r: Rect2, t: String, fill: Color, ink: Color, s: float, below: bool = false, edge: Color = Palette.CLEAR, px: int = 0, hud: bool = false) -> void:
 	if _quiet:
 		return
 	if _plates_open:
@@ -442,7 +442,7 @@ func _devices(fr: Dictionary, frames: Array, t: int, mono: Font, s: float) -> vo
 		var r := Rect2(c - Vector2(bs, bs) * 0.5, Vector2(bs, bs))
 		_ours_box(r, s)
 		# pass 8: a small HUD plate, laid after the units' tags
-		_plate(mono, r, "%s · %s" % [String(pc["key"]).to_upper(), tr("ARMED")], Palette.NOIR_NODE_CYAN, Palette.NOIR_NODE_CYAN.lightened(0.35), s, true, Color(0, 0, 0, 0), look.device_tag_px, true)
+		_plate(mono, r, "%s · %s" % [String(pc["key"]).to_upper(), tr("ARMED")], Palette.NOIR_NODE_CYAN, Palette.NOIR_NODE_CYAN.lightened(0.35), s, true, Palette.CLEAR, look.device_tag_px, true)
 
 
 ## This tick's shots: a tracer from the shooter's cell to the unit hit (stopping short, with a flare) and its
@@ -476,8 +476,8 @@ func _tracers(fr: Dictionary, frames: Array, t: int, pts: Dictionary, mono: Font
 				var e: Vector2 = z - d * 6.0 * s
 				draw_line(a, e, Color(ink, 0.3), look.tracer_glow_w * s, true)
 				draw_line(a, e, Color(ink, 0.92), look.tracer_mid_w * s, true)
-				draw_line(a, e, Color("#FFF0DE"), look.tracer_core_w * s, true)
-				draw_circle(e, 5.0 * s, Color("#FFF0DE"))
+				draw_line(a, e, Palette.NOIR_STRAND_CORE, look.tracer_core_w * s, true)
+				draw_circle(e, 5.0 * s, Palette.NOIR_STRAND_CORE)
 			draw_arc(z, look.foe_r_px * s * _unit_k() + look.hit_ring_px * s * (1.0 + back), 0.0, TAU, 24, Color(Palette.HARM, fade), 2.5 * s, true)
 			_chip(mono, z + Vector2(14.0, -10.0) * s, "-%d" % int(pp["d"]), s, fade)
 
@@ -512,7 +512,7 @@ func _chip(mono: Font, at: Vector2, t: String, s: float, a: float = 1.0) -> void
 
 
 func _chip_draw(mono: Font, r: Rect2, t: String, fs: int, s: float, a: float) -> void:
-	draw_rect(r, Color("#050D1C", 0.9 * a))
+	draw_rect(r, Color(Palette.NOIR_PLATE_BG, 0.9 * a))
 	draw_rect(r, Color(Palette.HARM, a), false, 2.0 * s)
 	draw_string(mono, Vector2(r.position.x + 6.0 * s, r.end.y - fs * 0.22), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Palette.TEXT_HI, a))
 	draw_string(mono, Vector2(r.position.x + 6.0 * s + 1.0, r.end.y - fs * 0.22), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Palette.TEXT_HI, a))
@@ -604,7 +604,7 @@ func _pop(mono: Font, at: Vector2, text: String, t: int, hue: Color, s: float) -
 	var w: float = mono.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 20.0 * s
 	var r := Rect2(o, Vector2(w, fs * 1.2 + ts * 1.5))
 	draw_line(at + Vector2(look.pop_reticle_px.y, -look.pop_reticle_px.y) * 0.5 * s, Vector2(r.position.x, r.end.y), hue, 2.0 * s)
-	draw_rect(r, Color("#050D1C", 0.92))
+	draw_rect(r, Color(Palette.NOIR_PLATE_BG, 0.92))
 	draw_rect(r, hue, false, 2.0 * s)
 	draw_rect(Rect2(r.position, Vector2(r.size.x, ts * 1.4)), hue)
 	draw_string(mono, r.position + Vector2(8.0 * s, ts * 1.1), "%s  T+%02d" % [tr("EVENT"), t], HORIZONTAL_ALIGNMENT_LEFT, -1, ts, Palette.INK)

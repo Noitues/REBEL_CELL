@@ -11,14 +11,17 @@ extends Resource
 ## framing and every radius read the same share of the frame as on the plates (DECISIONS RV5).
 
 const CONFIG_PATH := "res://content/raid/raid_holo_look.tres"
+## A-218: the cells are edges on the ground, never bright squares: the fill alpha stays at or under this.
+const CELL_FILL_A_MAX := 0.15
 
 ## Off = the A-205 overhead planning, untouched.
 @export var on: bool = true
 ## How the marks are drawn (STYLE_GUIDE 5.6 "routes and marks are grease pencil"; the user rules between the two):
 ## "glow" = the v5 plates' lit marks (legs, pins, lane traces, chips, post, 3D stop outlines); "pencil" = the kit's wax
 ## for the legs, lanes and building outlines and vinyl stickers for the pins, lane chips and the crew post
-## (RaidHoloPencil). Same facts, same places; only the material changes.
-@export_enum("glow", "pencil") var marks_style: String = "glow"
+## (RaidHoloPencil). Same facts, same places; only the material changes. A-218: the user ships pencil; glow stays
+## behind the switch.
+@export_enum("glow", "pencil") var marks_style: String = "pencil"
 ## Pencil: the stickers' type step (UiTheme) and how far a building's wax outline sits out from it (px at 1080p).
 @export var sticker_step: int = 18
 @export var loop_grow_px: float = 7.0
@@ -30,9 +33,31 @@ const CONFIG_PATH := "res://content/raid/raid_holo_look.tres"
 ## Pencil: the core as a wax hexagon over the core's base, in the core pink, at `pencil_core_k` of the width.
 @export var pencil_core: Color = Color(1.0, 0.31, 0.72)
 @export var pencil_core_k: float = 0.8
+## A-218 (the user: the wax "a little bit brighter", so it reads on the dark holo city): every wax ink's HSV value is
+## raised by `pencil_value_lift` (to at most 1), then lightened by `pencil_lighten`. The wax's colour only: no glow,
+## no emission.
+@export var pencil_value_lift: float = 0.12
+@export var pencil_lighten: float = 0.15
 ## Pencil round 2 (panel clarity: the gold held cells under the gold stop loops read as one thing): the held item's legal
 ## cells in pencil take the Cell's acid (Palette.CELL_ACID) at the held alpha; glow keeps `cell_held`.
 @export var pencil_cell_held: Color = Color(0.83, 1.0, 0.0, 0.55)
+
+
+## A cell's ink (rgb; alpha = its strength): `holding` = an item is in hand, `legal` = this cell is one of its legal
+## cells. Free warm white; the held item's legal cells `held_fill()`; the others warm white x `cell_other_k`.
+func cell_ink(holding: bool, legal: bool) -> Color:
+	if not holding:
+		return Color(cell_free, 1.0)
+	if legal:
+		return Color(held_fill(), 1.0)
+	return Color(cell_free, cell_other_k)
+
+
+## Wax ink `c` brightened for the dark holo city (A-218): HSV value + `pencil_value_lift` (at most 1), then lightened by
+## `pencil_lighten`; alpha kept.
+func pencil_ink(c: Color) -> Color:
+	var v: Color = Color.from_hsv(c.h, c.s, minf(1.0, c.v + pencil_value_lift), c.a)
+	return v.lightened(pencil_lighten)
 
 
 ## The held item's legal-cell fill in the current marks style.
@@ -136,12 +161,26 @@ func held_fill() -> Color:
 @export var leg_px: float = 3.0
 @export var pin_px: float = 30.0
 @export var pin_lift_px: float = 20.0
-## Cells: flat fills, no rims, pips or rings. Free warm white; with an item held its legal cells gold, the others warm
-## white x `cell_other_k`; an occupied cell has no fill. Inset to `cell_inset` of the cell.
+## Cells: the colours. Free warm white; with an item held its legal cells `held_fill()`, the others warm white x
+## `cell_other_k`; an occupied cell is not drawn. Inset to `cell_inset` of the cell (1 = neighbours share an edge).
 @export var cell_free: Color = Color(1.0, 0.93, 0.80, 0.5)
 @export var cell_held: Color = Color(1.0, 0.82, 0.35, 0.8)
 @export var cell_other_k: float = 0.6
-@export var cell_inset: float = 0.62
+@export var cell_inset: float = 1.0
+## A-218 cell treatment (XCOM-like: one grid on the ground, no bright squares): the fill's alpha (very faint); every
+## edge drawn once, `cell_edge_px` wide at `cell_edge_a`; brighter ticks `cell_tick_k` of the edge in from each corner,
+## `cell_tick_px` wide at `cell_tick_a`; a node `cell_node_px` in radius at `cell_node_a` on every corner (the
+## crossings). Widths are px at 1080p and the ticks a share of the edge, so the grid holds at any lots per cell. A held
+## item lifts its legal cells' edges, ticks and nodes by `cell_held_edge_k`, never the fill. Alphas are x the ink's.
+@export var cell_fill_a: float = 0.06
+@export var cell_edge_px: float = 1.4
+@export var cell_edge_a: float = 0.4
+@export var cell_tick_k: float = 0.22
+@export var cell_tick_px: float = 2.4
+@export var cell_tick_a: float = 0.9
+@export var cell_node_px: float = 2.0
+@export var cell_node_a: float = 1.0
+@export var cell_held_edge_k: float = 1.6
 ## Lanes: one HARM trace with flow chevrons from the board edge to the target (`lane_px` wide at 1080p); the count chip at
 ## the lane mouth. The pointer carries a `drag_px` item chip.
 @export var lane_px: float = 22.0
@@ -189,6 +228,12 @@ func validate() -> PackedStringArray:
 		out.append("pin_px, drag_px and outline_px must be > 0")
 	if not marks_style in ["glow", "pencil"]:
 		out.append("marks_style must be glow or pencil")
+	if cell_fill_a < 0.0 or cell_fill_a > CELL_FILL_A_MAX:
+		out.append("cell_fill_a must be in 0..%s (the cells are edges, not bright squares)" % CELL_FILL_A_MAX)
+	if cell_edge_px <= 0.0 or cell_tick_px <= 0.0 or cell_node_px < 0.0 or cell_tick_k < 0.0 or cell_tick_k > 0.5:
+		out.append("cell edge / tick widths must be > 0, node >= 0, cell_tick_k in 0..0.5")
+	if cell_held_edge_k < 1.0 or pencil_value_lift < 0.0 or pencil_lighten < 0.0 or pencil_lighten > 1.0:
+		out.append("cell_held_edge_k >= 1 (held lifts the edges), pencil_value_lift >= 0, pencil_lighten in 0..1")
 	if not UiTheme.STEPS.has(sticker_step) or loop_grow_px < 0.0:
 		out.append("sticker_step must be a UiTheme step, loop_grow_px >= 0")
 	return out

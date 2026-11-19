@@ -81,8 +81,9 @@ func _run() -> void:
 	game.view.call("show_options")
 	await _shot("title_options_1280")
 	game.view.call("close_options")
+	await _size(SIZES[0])
 	game.view.call("confirm_quit")
-	await _shot("title_quit_1280")
+	await _shot("title_quit_1920")
 	if FileAccess.file_exists(SAVE):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	get_tree().quit()

@@ -78,15 +78,16 @@ func test_keep_rule_is_deterministic_and_order_free() -> void:
 			assert_eq(kept[int(pr[n]["key"])], (g["color"] as Color).to_html(), "parts of one building share a colour")
 
 
-func test_marks_style_ships_glow_and_pencil_maps_to_the_kit() -> void:
+func test_marks_style_ships_pencil_and_pencil_maps_to_the_kit() -> void:
 	var l: RaidHoloLook = _look()
-	assert_eq(l.marks_style, "glow", "glow until the user rules")
-	assert_false(l.pencil())
+	assert_eq(l.marks_style, "pencil", "A-218: the user ships pencil")
+	assert_true(l.pencil())
 	var p: RaidHoloLook = l.duplicate()
-	p.marks_style = "pencil"
-	assert_true(p.pencil())
+	var g: RaidHoloLook = l.duplicate()
+	g.marks_style = "glow"
+	assert_false(g.pencil(), "glow stays behind the switch")
 	assert_eq(p.held_fill(), p.pencil_cell_held, "pencil: the held cells are not the gold of the stop loops")
-	assert_eq(l.held_fill(), l.cell_held, "glow: the v5 gold")
+	assert_eq(g.held_fill(), g.cell_held, "glow: the v5 gold")
 	assert_ne(Color(p.pencil_cell_held, 1.0), Color(p.target, 1.0), "held cells differ from the TARGET loop colour")
 	assert_eq(p.validate().size(), 0, "pencil is valid")
 	p.marks_style = "chalk"
@@ -104,3 +105,75 @@ func test_poly_dist_inside_is_zero() -> void:
 	var sq := PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(10, 10), Vector2(0, 10)])
 	assert_eq(RaidHoloKeep.poly_dist(sq, Vector2(5, 5)), 0.0)
 	assert_almost_eq(RaidHoloKeep.poly_dist(sq, Vector2(13, 5)), 3.0, 0.0001)
+
+
+## The city exporter (tools/raid/export_city_geo_node.gd) reads graph metres per lot from the street graph's own `mpc`
+## (PG5) when it has one, and the plan metres per lot otherwise (before PG5).
+func test_exporter_graph_metres_per_lot_prefers_mpc_and_falls_back_to_plan_metres() -> void:
+	var tool: GDScript = load("res://tools/raid/export_city_geo_node.gd") as GDScript
+	assert_not_null(tool, "the exporter loads")
+	var with_mpc := RefCounted.new()
+	with_mpc.set_script(_streets_stub(true))
+	var without := RefCounted.new()
+	without.set_script(_streets_stub(false))
+	assert_almost_eq(float(tool.call("graph_m_per_lot", with_mpc, 4.0)), 7.5, 0.0001, "PG5: the graph's mpc")
+	assert_almost_eq(float(tool.call("graph_m_per_lot", without, 4.0)), 4.0, 0.0001, "no mpc: plan metres per lot")
+	assert_almost_eq(float(tool.call("graph_m_per_lot", null, 4.0)), 4.0, 0.0001, "no street graph: plan metres per lot")
+
+
+func _streets_stub(has_mpc: bool) -> GDScript:
+	var s := GDScript.new()
+	s.source_code = "extends RefCounted\nvar mpc: float = 7.5\n" if has_mpc else "extends RefCounted\nvar graph = null\n"
+	s.reload()
+	return s
+
+
+## A-218: the wax is "a little bit brighter" on the dark holo city: every stop ink comes out lighter (higher value), same
+## hue family; the brightening is colour only and comes from the look's numbers.
+func test_pencil_ink_is_brighter_than_the_stop_colour() -> void:
+	var l: RaidHoloLook = _look()
+	assert_gt(l.pencil_value_lift + l.pencil_lighten, 0.0, "the shipped look brightens the wax")
+	for c: Color in [l.target, l.then, l.end, l.pencil_core]:
+		var w: Color = l.pencil_ink(c)
+		assert_gt(w.get_luminance(), c.get_luminance(), "%s brighter in wax (%s)" % [c.to_html(false), w.to_html(false)])
+		assert_almost_eq(w.a, c.a, 0.0001, "alpha kept")
+	var flat: RaidHoloLook = l.duplicate()
+	flat.pencil_value_lift = 0.0
+	flat.pencil_lighten = 0.0
+	assert_true(flat.pencil_ink(l.target).is_equal_approx(l.target), "no lift: the stop colour itself")
+
+
+## A-218 cell treatment: faint fills, edges shared by neighbours, a held item lifting edges and never the fill.
+func test_cells_are_one_faint_grid_with_shared_edges() -> void:
+	var l: RaidHoloLook = _look()
+	assert_lte(l.cell_fill_a, RaidHoloLook.CELL_FILL_A_MAX, "no bright squares: a very faint fill")
+	assert_almost_eq(l.cell_inset, 1.0, 0.0001, "neighbours share an edge (no gaps between slabs)")
+	assert_gt(l.cell_tick_a, l.cell_edge_a, "corners brighter than the edge runs")
+	assert_gt(l.cell_held_edge_k, 1.0, "a held item lifts the edges")
+	var bright: RaidHoloLook = l.duplicate()
+	bright.cell_fill_a = RaidHoloLook.CELL_FILL_A_MAX + 0.1
+	assert_gt(bright.validate().size(), 0, "a bright fill is invalid")
+	# the inks: free warm white; held legal = held_fill (pencil: the Cell acid, not the TARGET gold); others dimmed
+	assert_true(Color(l.cell_ink(false, true), 1.0).is_equal_approx(Color(l.cell_free, 1.0)), "free: warm white")
+	assert_true(Color(l.cell_ink(true, true), 1.0).is_equal_approx(Color(l.held_fill(), 1.0)), "held legal: held_fill")
+	assert_almost_eq(l.cell_ink(true, false).a, l.cell_other_k, 0.0001, "the others dimmed")
+	# 2 x 2 unit cells: 12 edges and 9 corners once each, not 16 and 16
+	var cells: Array[Dictionary] = []
+	for j in 2:
+		for i in 2:
+			var o := Vector2(i * 40.0, j * 40.0)
+			var poly := PackedVector2Array([o, o + Vector2(40, 0), o + Vector2(40, 40), o + Vector2(0, 40)])
+			cells.append({"poly": poly, "ink": Color(1, 1, 1, 1), "rank": 2 if i == 1 and j == 0 else 1})
+	var g: Dictionary = RaidHoloDraw.grid_of(cells)
+	assert_eq((g["edges"] as Array).size(), 12, "shared edges drawn once")
+	assert_eq((g["nodes"] as Array).size(), 9, "shared corners drawn once")
+	var lifted: int = 0
+	for e: Dictionary in g["edges"]:
+		lifted += 1 if int(e["rank"]) == 2 else 0
+	assert_eq(lifted, 4, "a held cell's 4 edges carry its rank (the shared ones too)")
+	# deterministic: the same grid whatever the cells' order
+	var rev: Array[Dictionary] = cells.duplicate()
+	rev.reverse()
+	var g2: Dictionary = RaidHoloDraw.grid_of(rev)
+	for n in (g["nodes"] as Array).size():
+		assert_eq(Vector2(g["nodes"][n]["at"]), Vector2(g2["nodes"][n]["at"]), "corner %d in the same place" % n)

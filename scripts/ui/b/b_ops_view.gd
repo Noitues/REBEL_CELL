@@ -237,13 +237,13 @@ func _pick_button(text: String, move: String, drop: bool) -> Button:
 	else:
 		# idle: a dim yellow fill with dark ink (reads enabled); hovered: the bright lime
 		var states: Dictionary = {"normal": [look.pick_idle_fill, look.pick_idle_edge], "hover": [look.pick_hot_fill, look.edge],
-			"pressed": [look.pick_hot_fill.darkened(GlassPanel.HOT_LIFT), look.edge], "disabled": [look.pick_idle_fill, look.pick_idle_edge],
-			"focus": [Color(look.pick_idle_fill, 0.0), Palette.FOCUS]}
+			"pressed": [look.pick_hot_fill.darkened(GlassPanel.HOT_LIFT), look.edge], "disabled": [look.pick_idle_fill, look.pick_idle_edge]}
 		for st: String in states.keys():
 			var g := GlassPanel.new(states[st][0], states[st][1], st == "pressed", st == "hover")
 			g.set_content_margin(SIDE_LEFT, UiTheme.SP_M)
 			g.set_content_margin(SIDE_RIGHT, UiTheme.SP_M)
 			b.add_theme_stylebox_override(st, g)
+		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())  # A-217: focus is the peel curl only, no lime halo
 		b.add_theme_color_override("font_color", look.pick_idle_ink)
 		b.add_theme_color_override("font_hover_color", look.pick_hot_ink)
 		b.add_theme_color_override("font_pressed_color", look.pick_hot_ink)

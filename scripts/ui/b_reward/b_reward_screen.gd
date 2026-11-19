@@ -821,7 +821,7 @@ func _build_checklist(k: StringName, y0: float) -> float:
 	if k == K_TERMINAL:
 		var imp_name: String = implant_name(o.imp) if o.imp != "" else tr("none")
 		rows.append([tr("implant: %s") % imp_name, "", sel_term == "implant"])
-		rows.append([tr("upgrade %d payloads") % o.ups.size(), tr("<- selected") if sel_term == "upgrade2" else "", sel_term == "upgrade2"])
+		rows.append([tr("upgrade %d payloads") % o.ups.size(), "", sel_term == "upgrade2"])
 		if s.hp < s.max_hp:
 			rows.append([tr("restore: +%d run health") % gs.K.lv("termHeal"), "", sel_term == "heal"])
 		rows.append([tr("no fight: no Heat, no over-cap"), "", true])
@@ -876,13 +876,6 @@ func _build_over_cap(y: float) -> float:
 		eq.position = Vector2(chips.size.x + UiTheme.SP_M, yy - 2.0)
 		p.add_child(eq)
 		yy += 30.0
-		var t: Label = BNotebookLook.label(tr("%d held segments over the raid-asset cap, max %d per fight.") % [over,
-			gs.K.lv("creditsOverCap")],
-			BNotebookLook.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK, true)
-		t.position = Vector2(0, yy)
-		t.size = Vector2(BNotebookLook.LEFT_W, 0)
-		p.add_child(t)
-		yy += 44.0
 	if fast > 0:
 		var f: Label = BNotebookLook.label(tr("+%d cr   fast win") % fast, BNotebookLook.body(), UiTheme.font_px(UiTheme.BODY), Palette.INK)
 		f.position = Vector2(0, yy)

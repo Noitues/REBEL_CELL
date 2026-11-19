@@ -57,6 +57,7 @@ var game: BGame = null
 var _n := 0
 var _shots: Array = []
 var _saves: Dictionary = {}
+## `--marks=glow|pencil` (A-218): the v5 board's marks style over the shipped look (a working copy).
 ## `--quick=1` (A-196 iteration): rs1b stops after the plan shot.
 var _quick: bool = false
 
@@ -78,6 +79,11 @@ func _ready() -> void:
 		elif a.begins_with("--noir_mode="):
 			# A-196 blend: the noir mode (full / plan_only) over the look's own
 			RaidLook.noir_mode_override = a.trim_prefix("--noir_mode=")
+		elif a.begins_with("--marks="):
+			# A-218: the v5 board's marks style (glow | pencil) on a working copy of the look (the shipped .tres untouched)
+			var wl: RaidHoloLook = RaidHoloLook.shared().duplicate() as RaidHoloLook
+			wl.marks_style = a.trim_prefix("--marks=")
+			RaidHoloLook.use_for_tools(wl)
 		elif a.begins_with("--quick="):
 			_quick = a.trim_prefix("--quick=") == "1"
 	DirAccess.make_dir_recursive_absolute(_out)

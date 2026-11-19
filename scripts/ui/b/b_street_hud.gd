@@ -154,8 +154,6 @@ func _make_card() -> Control:
 	var mono: Font = Palette.body()
 	var body: Font = Palette.body()
 	if n == null:
-		v.add_child(BHqLook.text(tr("Health does not refill on the street."), body, UiTheme.font_px(UiTheme.BODY),
-			DIM, true))
 		_add_target_line(v)
 		return p
 	var info: Dictionary = BStreetInfo.card(gs, n)

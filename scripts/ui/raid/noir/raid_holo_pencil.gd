@@ -20,6 +20,8 @@ var _stickers: Control = null
 var _host: Control = null
 ## key -> VinylSticker (made once; moved each lay).
 var _made: Dictionary = {}
+## The look of the last `lay` (its wax brightening, A-218).
+var _look: RaidHoloLook = null
 
 
 func _init() -> void:
@@ -53,6 +55,7 @@ static func ink_of(look: RaidHoloLook, c: Color) -> GreasePencilMark.Ink:
 ## word is never struck through).
 func lay(look: RaidHoloLook, legs: Array, lanes: Array, loops: Array, pins: Array, chips: Array, pin_px: float,
 		lift_px: float, step: int, clip: Rect2 = Rect2(), keep_out: Array[Rect2] = [], core: PackedVector2Array = PackedVector2Array()) -> void:
+	_look = look
 	var used: Dictionary = {}
 	var outs: Array[Rect2] = keep_out.duplicate()
 	var tops: Array[Vector2] = []
@@ -113,7 +116,7 @@ func _lay(key: String, strokes: Array[PackedVector2Array], ink: GreasePencilMark
 	var cut: Array[PackedVector2Array] = clip_strokes(strokes, clip, outs)
 	if not cut.is_empty():
 		var m: GreasePencilMark = pen.stroke(key, cut, ink, PencilSet.AUTO, 0.0, false, seed, false, width_share)
-		m.ink_override = Color(col, 1.0)
+		m.ink_override = Color(_look.pencil_ink(col), 1.0) if _look != null else Color(col, 1.0)
 
 
 ## `strokes` kept inside `clip` (no clip when it has no area) and outside each rect of `outs`; pieces under 2 points go.
