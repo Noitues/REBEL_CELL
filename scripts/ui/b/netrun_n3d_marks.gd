@@ -24,6 +24,27 @@ func _init() -> void:
 ## hovered room's only), `tags` [{kind: "you" / "pick" / "vault", text, number, at: Vector2 (px, the anchor), side
 ## (above / left / right / inside / edge), pad}] on a `screen` of this size; `_rooms` the rooms' px rects (reserved).
 func lay(routes: Array, outlines: Array, tags: Array, screen: Rect2, _rooms: Array[Rect2] = []) -> void:
+	for s in stickers:
+		s.queue_free()
+	stickers.clear()
+	var safe: Rect2 = Fx.sticker_safe_rect(screen)
+	for t: Dictionary in tags:
+		var c: Control = _sticker(t)
+		c.set_meta(&"min_k", float(t.get("min_k", 0.6)))
+		add_child(c)
+		stickers.append(c)
+		_place.call_deferred(c, t["at"] as Vector2, String(t.get("side", "above")), safe, float(t.get("pad", 8.0)),
+			t.get("room", Rect2()) as Rect2)
+	move_child(pen, -1)  # the pencil draws above every sticker (ART_BIBLE §1.2: no UI covers grease pencil)
+	# spike 8b (cohesion sweep 4): the pencil is laid after the stickers are placed, so the hovered room's outline can
+	# break where a sticker sits on it (an overhanging pick sticker's text was struck through by the outline drawn over
+	# it, which read as garbled, doubled text while hovering)
+	_lay_pen.call_deferred(routes, outlines)
+
+
+## The pencil pass (after the stickers' placement): the routes, then the hovered room's outline with a gap under every
+## sticker it would cross.
+func _lay_pen(routes: Array, outlines: Array) -> void:
 	pen.begin()
 	var w: float = GreasePencilMark.stroke_width()
 	for i in routes.size():
@@ -40,21 +61,57 @@ func lay(routes: Array, outlines: Array, tags: Array, screen: Rect2, _rooms: Arr
 		# a hand box: round the opening once and run on past the first corner (the overrun)
 		var loop := PackedVector2Array([rr.position, Vector2(rr.end.x, rr.position.y), rr.end, Vector2(rr.position.x, rr.end.y),
 			rr.position, rr.position + Vector2(rr.size.x * 0.18, -w * 0.4)])
-		pen.stroke("outline_%d" % i, [PencilShapes.hand_route(loop, 41 + i * 13, w)] as Array[PackedVector2Array],
-			NetrunB4Marks.pen_ink(StringName(String(o["state"]))), PencilSet.AUTO, 0.0, false, 41 + i * 13)
+		var pieces: Array[PackedVector2Array] = clip_out(PencilShapes.hand_route(loop, 41 + i * 13, w), sticker_rects(w))
+		if pieces.is_empty():
+			continue
+		pen.stroke("outline_%d" % i, pieces, NetrunB4Marks.pen_ink(StringName(String(o["state"]))), PencilSet.AUTO, 0.0,
+			false, 41 + i * 13)
 	pen.end()
-	for s in stickers:
-		s.queue_free()
-	stickers.clear()
-	var safe: Rect2 = Fx.sticker_safe_rect(screen)
-	for t: Dictionary in tags:
-		var c: Control = _sticker(t)
-		c.set_meta(&"min_k", float(t.get("min_k", 0.6)))
-		add_child(c)
-		stickers.append(c)
-		_place.call_deferred(c, t["at"] as Vector2, String(t.get("side", "above")), safe, float(t.get("pad", 8.0)),
-			t.get("room", Rect2()) as Rect2)
-	move_child(pen, -1)  # the pencil draws above every sticker (ART_BIBLE §1.2: no UI covers grease pencil)
+
+
+## The placed stickers' rects in this overlay's px (their turned and scaled corners' bounds), grown `grow` px.
+func sticker_rects(grow: float = 0.0) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for c in stickers:
+		if not is_instance_valid(c) or c.is_queued_for_deletion():
+			continue
+		var xf: Transform2D = c.get_transform()
+		var body := Rect2(Vector2.ZERO, c.get_combined_minimum_size().max(c.size))
+		if c is VinylSticker and (c as VinylSticker).body_rect.has_area():
+			body = (c as VinylSticker).body_rect  # a vinyl's margin round its body is see-through
+		var r := Rect2(xf * body.position, Vector2.ZERO)
+		for q: Vector2 in [Vector2(body.end.x, body.position.y), body.end, Vector2(body.position.x, body.end.y)]:
+			r = r.expand(xf * q)
+		out.append(r.grow(grow))
+	return out
+
+
+## Polyline `pts` cut where it runs inside any of `holes`: the runs outside them (each 2+ points), in order. The line is
+## walked in steps of at most `step` px so a cut lands near the hole's edge. Pure.
+static func clip_out(pts: PackedVector2Array, holes: Array[Rect2], step: float = 3.0) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	var run := PackedVector2Array()
+	for i in pts.size():
+		var a: Vector2 = pts[i]
+		var n: int = 1
+		if i > 0:
+			n = maxi(int(ceil(pts[i - 1].distance_to(a) / step)), 1)
+		for k in n:
+			var q: Vector2 = a if i == 0 else pts[i - 1].lerp(a, float(k + 1) / float(n))
+			var inside: bool = false
+			for h: Rect2 in holes:
+				if h.has_point(q):
+					inside = true
+					break
+			if inside:
+				if run.size() >= 2:
+					out.append(run)
+				run = PackedVector2Array()
+			else:
+				run.append(q)
+	if run.size() >= 2:
+		out.append(run)
+	return out
 
 
 func _sticker(t: Dictionary) -> Control:

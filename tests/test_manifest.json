@@ -769,6 +769,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_netrun_n3d_marks.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_netrun_kit_compose.gd": {
 			"seconds": 5.0,
 			"tier": "fast"

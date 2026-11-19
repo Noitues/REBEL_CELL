@@ -15003,6 +15003,15 @@ Answers to the procgen art questions logged under "Facade rules, procgen slice 1
   stool, since a back above the desk top read the same way. `test_no_seated_figure_silhouettes` pins both: the
   greenery is wider than tall and under 1 m, and nothing in front of any street set's desk or counter rises past
   0.65 m.
+- **Hover outline breaks under stickers (spike 8b, cohesion sweep 4).** All six judges saw the ELITE ROUTER sticker
+  garbled while hovering. It was not a doubled sticker: in the overview the pick sticker overhangs its small room's
+  top edge, and the hovered room's pencil outline (drawn above every sticker, ART_BIBLE §1.2) ran through its text.
+  `NetrunN3dMarks` now lays the pencil after the stickers are placed and cuts the outline where it would cross a
+  sticker (`clip_out`, `sticker_rects`), so the pencil reads as passing under it. `test_netrun_n3d_marks.gd` checks
+  that no outline segment crosses the sticker and that re-lays leave one sticker per tag.
+  The seed 11 close view also lists room openings at y -229 px: those are upper-floor rooms above the frame (and past
+  its right edge), unlit and unmarked. A tag anchored on one is already clamped into `Fx.sticker_safe_rect`; the same
+  test file pins it (`test_stickers_for_rooms_above_the_frame_stay_on_screen`).
 - **Fewer, bigger silhouettes.**
   - Every street set has a hero, placed first when it fits.
   - Then come 2-3 supporting props (`support_n`).
