@@ -294,5 +294,6 @@ func test_posts_and_held_verdict_are_protect() -> void:
 	var nl: RaidNoirStageLook = RaidNoirStageLook.shared()
 	assert_eq(nl.feed_post_ink, Palette.PROTECT, "the crew post shield / plate")
 	assert_eq(nl.verdict_held_ink, Palette.PROTECT, "the HELD verdict")
+	assert_eq(nl.post_ink, Palette.PROTECT, "the crew post on the planning board (A-220b)")
 	var src: String = FileAccess.get_file_as_string("res://scripts/ui/raid/noir/raid_feed_layer.gd")
 	assert_false(src.contains("NOIR_NODE_CYAN"), "raid_feed_layer names no noir node cyan (its inks are look tokens)")
