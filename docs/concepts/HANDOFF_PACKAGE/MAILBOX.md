@@ -2345,3 +2345,8 @@ This drives the city view (A-207 item 1), the raid frames built on it, and the p
 - Method:
   - port the kit proof's rules into NetrunKitPlan, with a golden test of the placements on the E7 fixture;
   - blind judge each seed against E7, accepting at 7.0 or better.
+
+### A-210 · 2026-11-18 · User: no hand-holding; critic panel rebuilt · LOG
+- The user, on the critic praising rings that frame the action area: "if I need a game to circle where I am supposed to look, I likely will laugh at it and uninstall. We do NOT need to hand hold our players, it will insult them."
+- Rule for every screen: no attention markers (circles, rings, spotlights or pointing arrows whose only job is "look here"), no instruction hints, no redundant labels or legends. Markers that show real game state stay (legal cells while an item is held, enemy lanes), shown once.
+- Critic: the single holistic judge is retired because it rewarded hand-holding and "graft" clutter. It is replaced by five single-focus blind lenses: craft 0.25, style fidelity to user-approved refs 0.25, world pillars 0.20, restraint 0.15, clarity for an experienced player 0.15. The per-lens table is reported along with the combined score. Spec: D:/rc_tmp/critic/panel/PANEL.md.
