@@ -126,7 +126,10 @@ func export_view(v: BRaidView) -> Dictionary:
 		for e2 in sg.edge_count():
 			graph["edges"].append({"a": sg.edge_a[e2], "b": sg.edge_b[e2], "class": String(sg.class_of(e2)), "row_m": sg.row_m[e2],
 				"carriage_m": sg.carriage_m[e2], "sidewalk_m": sg.sidewalk_m[e2], "median": sg.median[e2], "elevated": sg.elevated[e2],
-				"one_way": sg.one_way[e2]})
+				"one_way": sg.one_way[e2],
+				# the deck's lift (m) for an elevated edge: CityConfig.a2_road_lift by class (a motorway's first value: the
+				# A2 roads alternate two lifts road by road, and the graph edge does not say which road it is)
+				"deck_lift_m": snappedf(CityA2Features._lift_of(cfg.a2_road_lift, sg.class_of(e2), 0) * m, 0.001) if sg.elevated[e2] else 0.0})
 	# the raid state
 	var b: BRaidBoard = v.board
 	var rg: RaidGrid = b.rs.grid
@@ -159,7 +162,15 @@ func export_view(v: BRaidView) -> Dictionary:
 			pts.append(_v3m(q2, m))
 		var dir: Vector3 = (lw[0] - lw[1]).normalized()
 		lanes.append({"letter": char(65 + p2.id), "path_m": pts, "mouth_m": _v3m(lw[0] - dir * cl_bu * lk.lane_out_cells, m)})
-	var counts: Dictionary = v.get("_lane_counts")
+	# the lane counts as the view reads them (RaidStopMarksLayer lanes: units per lane letter)
+	var counts: Dictionary = {}
+	var sml: RaidStopMarksLayer = v.look_skin().stop_layer
+	if sml != null:
+		for ln in sml.lanes:
+			var nu: int = 0
+			for un in ln.get("units", []):
+				nu += int(un.get("n", 0))
+			counts[String(ln["letter"])] = nu
 	var stops: Array = []
 	for s: Dictionary in v.rv5_stops():
 		stops.append({"id": s["id"], "role": s["role"], "junction_m": _v3m(s["at"], m)})
@@ -201,7 +212,7 @@ func export_view(v: BRaidView) -> Dictionary:
 		"buildings": bl,
 		"street_lots": sl,
 		"street_graph": graph,
-		"raid": {"stops": stops, "legs": legs, "legal_cells": cells, "mine_piece": mine, "lanes": lanes, "lane_counts": _plain(counts),
+		"raid": {"zone_r_m": snappedf(v.zone_r_bu(cfg, rg, at) * m, 0.001), "stops": stops, "legs": legs, "legal_cells": cells, "mine_piece": mine, "lanes": lanes, "lane_counts": _plain(counts),
 			"core_m": core, "posts": posts, "outlined_buildings": kept, "active_stop": "C2"},
 		"camera": {"pitch_deg": cam.pitch_deg, "yaw_deg": cam.yaw_deg, "ortho_m": cam.ortho * m, "viewport_px": [cam.viewport.x, cam.viewport.y],
 			"target_m": _v3m(cam.target, m), "transform": {"x": _v3m(t.basis.x, 1.0), "y": _v3m(t.basis.y, 1.0), "z": _v3m(t.basis.z, 1.0),

@@ -14563,3 +14563,14 @@ Brief: D:/rc_tmp/port_b/briefs/RV5_raid_plan_port.md (targets raid_03_view_v5 / 
 - Ping timing and strength (invented): period 6 s, 6 lots/s, amplitude 0.35.
 - Recipe grid gain: the JSON has 0.55, the recipe text 1.1. The JSON value is used.
 - Should a lane with no units be drawn at all? It is hidden now.
+
+### RV5 addendum: marks_style glow | pencil, v6g plates, test updates (raid art lane, 2026-11-19)
+- The coordinator's heads-up (STYLE_GUIDE 5.6 "routes and marks are grease pencil"; the user is choosing between the two): `RaidHoloLook.marks_style` = glow | pencil, shipped **glow** (the v5 plates) until the user rules. Pencil (`RaidHoloPencil`) lays the legs, the lanes (HARM, two-tick head), one loop per cluster of touching stop / cell buildings (instead of the 3D outline overlay) and the core (a hexagon) in the kit's wax (PencilSet). The pins (white vinyl discs carrying the stop glyph), the lane chips (white vinyl) and URSA POST (kraft) are VinylSticker stickers. The wax is cut off the HUD's reserved rects and off the stickers, and kept inside the board's safe rect (PencilLint: no UI covers pencil). Numbers: `pencil_width_px` 5, `pencil_lane_k` 1.1, `pencil_loop_k` 0.75, `loop_grow_px` 7, `pencil_core`, `pencil_core_k` 0.8, `sticker_step` (src/pencil207.json / RECIPE v6gP).
+- Kit change (minimal, backward compatible): `GreasePencilMark.ink_override` (alpha 0 = the ink's own colour), so the raid's wax keeps the stop colours the way the v6gP plate does. Every other mark is unchanged.
+- Parity targets are now the v6g / v6gP plates (the v5 board rendered from the game's exported city, 2082 x 1080). The parity tool picks the set by style (`--marks=`, `--plate_set=`). In pencil mode, the outline-colour check is "not checked" (wax inks).
+- Tests updated for the v5 rule (the brief's framing, not a regression): `test_raid_compact_view` "zooms onto the target site" and `test_raid_marks_flow` "plan frame keeps every remaining stop" now assert the v5 frame on the v5 board: `frame_lots` across the window, pitch / yaw, ortho, the target inside the frame. The later stops may lie outside it, because the route strip names them. The A-205 assertions stay for the non-v5 board.
+- Export (tools/raid/export_city_geo.gd) gained `lane_counts` from the stop layer, `zone_r_m`, and `deck_lift_m` on elevated edges (CityConfig.a2_road_lift by class, first value; guess).
+
+### Open questions for the designer (RV5, from v6g)
+- The game's legal cells are 2 lots square (121 m), against the v5 plate's 0.72 lot. At that size the cells dominate the board (the inset `cell_inset` 0.62 softens it). This is a game-data or design question, not an art one.
+- Glow or pencil for the raid marks: `marks_style` is the one switch.

@@ -14,6 +14,22 @@ const CONFIG_PATH := "res://content/raid/raid_holo_look.tres"
 
 ## Off = the A-205 overhead planning, untouched.
 @export var on: bool = true
+## How the marks are drawn (STYLE_GUIDE 5.6 "routes and marks are grease pencil"; the user rules between the two):
+## "glow" = the v5 plates' lit marks (legs, pins, lane traces, chips, post, 3D stop outlines); "pencil" = the kit's wax
+## for the legs, lanes and building outlines and vinyl stickers for the pins, lane chips and the crew post
+## (RaidHoloPencil). Same facts, same places; only the material changes.
+@export_enum("glow", "pencil") var marks_style: String = "glow"
+## Pencil: the stickers' type step (UiTheme) and how far a building's wax outline sits out from it (px at 1080p).
+@export var sticker_step: int = 18
+@export var loop_grow_px: float = 7.0
+## Pencil (v6gP, src/pencil207.json): the wax's width (px at 1080p; the kit's own is RcPencilLook.mark_width_1080) and the
+## share of it the lanes and the building loops take. The legs and loops keep the stop colours; lanes are HARM.
+@export var pencil_width_px: float = 5.0
+@export var pencil_lane_k: float = 1.1
+@export var pencil_loop_k: float = 0.75
+## Pencil: the core as a wax hexagon over the core's base, in the core pink, at `pencil_core_k` of the width.
+@export var pencil_core: Color = Color(1.0, 0.31, 0.72)
+@export var pencil_core_k: float = 0.8
 
 @export_group("Camera")
 ## The planning pose: pitch, yaw, orthographic, `frame_lots` across a 1920 px wide picture (round 36: ortho 188 BU / 6 BU
@@ -143,7 +159,16 @@ func validate() -> PackedStringArray:
 		out.append("ping period, speed and width must be > 0, amplitude >= 0")
 	if pin_px <= 0.0 or drag_px <= 0.0 or outline_px <= 0.0:
 		out.append("pin_px, drag_px and outline_px must be > 0")
+	if not marks_style in ["glow", "pencil"]:
+		out.append("marks_style must be glow or pencil")
+	if not UiTheme.STEPS.has(sticker_step) or loop_grow_px < 0.0:
+		out.append("sticker_step must be a UiTheme step, loop_grow_px >= 0")
 	return out
+
+
+## True when the marks are grease pencil and stickers (marks_style "pencil").
+func pencil() -> bool:
+	return marks_style == "pencil"
 
 
 ## The stop colour of route role `role` (RaidStopMarks TARGET / THEN / END; anything else = the wire).

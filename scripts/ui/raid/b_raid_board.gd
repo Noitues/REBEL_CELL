@@ -61,6 +61,8 @@ var holo_free_at: Vector2 = Vector2.INF
 ## RV5 (A-211, set by the view): the v5 planning board's marks: flat cells, no hover hatch, ghost, snap ring or held
 ## counter (the held item's legal cells carry placement; the tray shows IN HAND).
 var rv5: bool = false
+## RV5 marks_style "pencil": the lane chips and the crew post are stickers (RaidHoloPencil), not drawn here.
+var rv5_pencil: bool = false
 ## The holo layer's own marks this draw (board px: the core, its pips, the pieces, the badges, the post labels).
 var holo_blocked: Array[Rect2] = []
 var _mouse: Vector2 = Vector2.INF

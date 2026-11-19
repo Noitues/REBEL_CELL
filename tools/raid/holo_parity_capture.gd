@@ -18,8 +18,10 @@ extends "res://tools/b_capture/critic_world_capture.gd"
 ##       res://tools/raid/holo_parity_capture.tscn -- --out=<dir> [--plates=<dir of the v5 plates>]
 
 const PLATES := "D:/rc_tmp/critic/alts/raid_a207"
-const PLATE_REST := "raid_03_view_v5.png"
-const PLATE_PLACE := "raid_04_place_v5.png"
+## The plates per marks style (v6g / v6gP: the v5 board rendered from the game's own exported city, 2082 x 1080 = the
+## game's 1.93 picture at the 1080 scale; capture at --resolution 2082x1080 so the diff lines up). `--plate_set=v5` etc.
+## picks another set.
+const PLATE_SETS := {"glow": "v6g", "pencil": "v6gP"}
 ## The transition shot: frames into the move (30 fps; RaidNoirStageLook holo_s 1.5 s = 45 frames).
 const TRANSITION_AT := 22
 ## The ping sequence: seconds into the cycle, from, to, step (one ping out to RaidHoloLook ping_reach_lots).
@@ -51,6 +53,11 @@ const HUD_TOP := 0.16
 const HUD_BOTTOM := 0.8
 
 var _plates: String = PLATES
+var _set: String = ""
+
+
+func _plate_set() -> String:
+	return _set if _set != "" else String(PLATE_SETS.get(RaidHoloLook.shared().marks_style, "v6g"))
 var _report: Dictionary = {}
 
 
@@ -58,6 +65,13 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--plates="):
 			_plates = a.trim_prefix("--plates=")
+		elif a.begins_with("--plate_set="):
+			_set = a.trim_prefix("--plate_set=")
+		elif a.begins_with("--marks="):
+			# glow | pencil: the run's marks style (a working copy of the look; the shipped .tres is not touched)
+			var wl: RaidHoloLook = (load(RaidHoloLook.CONFIG_PATH) as RaidHoloLook).duplicate()
+			wl.marks_style = a.trim_prefix("--marks=")
+			RaidHoloLook.use_for_tools(wl)
 	await _frames(3)
 	await _settle_size()
 	DirAccess.make_dir_recursive_absolute(_out.path_join("ping"))
@@ -81,7 +95,7 @@ func _run() -> void:
 	await _frames(10)
 	await _save("plan_rest")
 	_report["rest"] = await _checks(v, "plan_rest")
-	_side_by_side("plan_rest", PLATE_REST, "rest")
+	_side_by_side("plan_rest", "raid_03_view_%s.png" % _plate_set(), "rest")
 	# MINE in hand over one of its free legal cells (the view's own hold / hover seams, as a drag)
 	var mine: String = ""
 	var slot: int = -1
@@ -100,7 +114,7 @@ func _run() -> void:
 		await _frames(20)
 		await _save("plan_place")
 		_report["place"] = await _checks(v, "plan_place")
-		_side_by_side("plan_place", PLATE_PLACE, "place")
+		_side_by_side("plan_place", "raid_04_place_%s.png" % _plate_set(), "place")
 		v.board.set_hover(-1)
 		v.hold("")
 		v.pointer_seam = Vector2(INF, INF)
@@ -203,7 +217,8 @@ func _checks(v: BRaidView, shot: String) -> Dictionary:
 	# the camera's px are the board's local px (BRaidStage.centers projects through it): board -> canvas -> frame image
 	var to_img: Transform2D = _to_image(v.board, bare)
 	out["wire_falloff"] = _falloff(bare, to_img, cam, focus, cfg.lot_bu, hl)
-	out["outline_colours"] = _outline_de(bare, hl)
+	# pencil: the outlines are the kit's wax inks (not the plates' stop colours): not checked against the plates
+	out["outline_colours"] = _outline_de(bare, hl) if not hl.pencil() else {"marks_style": "pencil (wax inks, not checked)"}
 	out["outline_instances"] = v._city.holo_outline_count()
 	out["cell_colours"] = await _cell_de(v, hl)
 	out["marks_on_roofs"] = _marks_on_roofs(v, cfg)
@@ -460,7 +475,7 @@ static func _hue_d(a: float, b: float) -> float:
 
 
 func _markdown() -> String:
-	var s: String = "# RV5 holo parity (%s)\n\n" % Time.get_datetime_string_from_system()
+	var s: String = "# RV5 holo parity (%s, marks %s)\n\n" % [Time.get_datetime_string_from_system(), RaidHoloLook.shared().marks_style]
 	for k in ["rest", "place"]:
 		if not _report.has(k):
 			continue

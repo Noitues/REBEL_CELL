@@ -574,7 +574,7 @@ func _frames() -> Array:
 
 
 func _keep(n: Node) -> bool:
-	return n == _city or n == _tex or (n != null and (n == noir_stage or n == _noir_tex or n == _holo_lanes or n == feed or n == _noir_tags or n == _ghost_lights)) or look_skin().keeps(n)
+	return n == _city or n == _tex or (n != null and (n == noir_stage or n == _noir_tex or n == _holo_lanes or n == feed or n == _noir_tags or n == _ghost_lights or n == _rv5_pen)) or look_skin().keeps(n)
 
 
 func _rebuild() -> void:
@@ -1736,6 +1736,8 @@ func _holo_dress(r: Rect2) -> void:
 	elif step() == STEP_PLAN:
 		counts = _lane_counts.get(lkey, {})
 	board.holo_badges = []
+	_rv5_lane_pts = []
+	board.rv5_pencil = board.rv5 and RaidHoloLook.shared().pencil()
 	for ch in _holo_lanes.get_children():
 		ch.queue_free()
 	var cell_bu: float = BRaidStage.cell_lots(cfg, g) * cfg.lot_bu
@@ -1771,6 +1773,12 @@ func _holo_dress(r: Rect2) -> void:
 			pts.append(pe)
 		if pts.size() < 2:
 			continue
+		var letter: String = char(65 + p.id)
+		if board.rv5_pencil:
+			# RV5 pencil: the lane is wax (RaidHoloPencil), laid with the other marks; no lit trace
+			_rv5_lane_pts.append(pts)
+			board.holo_badges.append({"at": _rv5_chip_at(r, lk, pts, cam.project(rv5_mouth)), "letter": letter, "n": int(counts.get(letter, 0))})
+			continue
 		var ln2 := Line2D.new()
 		ln2.points = pts
 		ln2.width = (RaidHoloLook.shared().lane_px if board.rv5 else lk.lane_width_px) * r.size.y / 1080.0
@@ -1805,17 +1813,15 @@ func _holo_dress(r: Rect2) -> void:
 		rail.joint_mode = Line2D.LINE_JOINT_ROUND
 		_holo_lanes.add_child(rail)
 		_holo_lanes.add_child(ln2)
-		var letter: String = char(65 + p.id)
 		var chip_at: Vector2 = cam.project(rv5_mouth if board.rv5 else lw[0])
 		if board.rv5:
-			# RV5: the mouth as seen: where the lane comes into the board's safe frame (the zone edge when that is in it)
-			var sf: Rect2 = _holo_safe(r).grow(-lk.lane_badge_px * 2.0)
-			if not sf.has_point(chip_at):
-				for q2 in pts:
-					if sf.has_point(q2):
-						chip_at = q2
-						break
+			chip_at = _rv5_chip_at(r, lk, pts, chip_at)
 		board.holo_badges.append({"at": chip_at, "letter": letter, "n": int(counts.get(letter, 0))})
+	# RV5 pencil: the marks laid in wax and stickers once the lanes and their chips are known (glow: none)
+	if board.rv5_pencil and rv5_marks() and not _holo_rt.is_empty():
+		_rv5_pencil(RaidHoloLook.shared(), cam, _board_rect().size.y / 1080.0)
+	elif _rv5_pen != null and is_instance_valid(_rv5_pen):
+		_rv5_pen.clear()
 	# FREE CELLS under the CORE chip
 	board.holo_free_at = Vector2.INF
 	var core_chip: Control = find_child("CoreChip", true, false) as Control
@@ -1908,6 +1914,13 @@ var rv5_k_override: float = -1.0
 
 ## RV5 (A-211, the user's v5 pick): true when planning shows the v5 holo board on the live city (RaidHoloLook on, over
 ## the A-205 overhead planning).
+## RV5 pencil marks (RaidHoloPencil; null until the pencil style first lays), the lanes' picture px this pass, the kept
+## outline groups (RaidHoloKeep).
+var _rv5_pen: RaidHoloPencil = null
+var _rv5_lane_pts: Array = []
+var _rv5_groups: Array[Dictionary] = []
+
+
 func rv5_on() -> bool:
 	return board_off() and RaidHoloLook.shared().on
 
@@ -2081,7 +2094,9 @@ func _rv5_outlines(cfg: CityConfig, hl: RaidHoloLook) -> void:
 		var a: Vector3 = s0["at"]
 		sl.append({"at": Vector2(a.x, a.z), "color": s0["color"]})
 	var grs: Array[Dictionary] = RaidHoloKeep.groups(_city.model.prisms, sl, cells, hl.target, cfg.lot_bu, hl)
-	_city.set_holo_outlines(grs)
+	_rv5_groups = grs
+	# pencil: the outlines are wax loops (RaidHoloPencil), not the 3D overlay
+	_city.set_holo_outlines([] as Array[Dictionary] if hl.pencil() else grs)
 
 
 ## RV5: the planning board's marks through `cam`: the route legs in the stop colours along the streets and the stop pins
@@ -2117,6 +2132,66 @@ func _rv5_marks(cfg: CityConfig, cam: CityIsoCamera) -> void:
 	_noir_tags.rv5_lift_px = hl.pin_lift_px * s
 	_noir_tags.rv5_leg_px = hl.leg_px * s
 	_noir_tags.queue_redraw()
+
+
+## RV5 marks_style "pencil": the legs, pins, lanes, building outlines, lane chips and crew posts handed to RaidHoloPencil
+## (view px: the picture's rect origin + the camera's px); the glow marks are left empty.
+func _rv5_pencil(hl: RaidHoloLook, cam: CityIsoCamera, s: float) -> void:
+	if _rv5_pen == null or not is_instance_valid(_rv5_pen):
+		_rv5_pen = RaidHoloPencil.new()
+		add_child(_rv5_pen)
+	_rv5_pen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	move_child(_rv5_pen, -1)
+	_rv5_pen.modulate = Color(1, 1, 1, board.holo_k)
+	var o: Vector2 = _noir_tags.position
+	var legs: Array = []
+	for lg: Dictionary in _noir_tags.rv5_legs:
+		legs.append({"pts": _shift(lg["pts"], o), "ink": lg["ink"]})
+	var pins: Array = []
+	for pn: Dictionary in _noir_tags.rv5_pins:
+		pins.append({"at": pn["at"] + o, "mark": pn["mark"], "ink": pn["ink"]})
+	_noir_tags.rv5_legs = []
+	_noir_tags.rv5_pins = []
+	var bo: Vector2 = board.position
+	var lanes: Array = []
+	for ln: PackedVector2Array in _rv5_lane_pts:
+		lanes.append(_shift(ln, bo))
+	var loops: Array = []
+	if _city != null and _city.model != null:
+		for g: Dictionary in _rv5_groups:
+			for lp: Dictionary in RaidHoloPencil.building_loops(_city.model.prisms, g["prisms"], cam, g["color"], hl.loop_grow_px * s):
+				loops.append({"pts": _shift(lp["pts"], bo), "ink": lp["ink"]})
+	var chips: Array = []
+	for lb: Dictionary in board.holo_badges:
+		var txt: String = String(lb["letter"]) + (" x%d" % int(lb["n"]) if int(lb.get("n", 0)) > 0 else "")
+		chips.append({"key": "lane_%s" % String(lb["letter"]), "text": txt, "at": (lb["at"] as Vector2) + bo, "fill": VinylSticker.Fill.WHITE})
+	for po in board.model.posts():
+		var pc: int = int(po["cell"])
+		if pc >= 0 and pc < board.centers.size():
+			chips.append({"key": "post_%d" % int(po["oid"]), "text": "%s %s" % [String(po.get("cs", "")).to_upper(), tr("POST")],
+				"at": board.centers[pc] + bo, "fill": VinylSticker.Fill.WHITE, "stock": VinylSticker.Stock.KRAFT})
+	var safe: Rect2 = _holo_safe(Rect2(board.position, board.size))
+	safe.position += bo
+	_rv5_pen.lay(hl, legs, lanes, loops, pins, chips, hl.pin_px * s, hl.pin_lift_px * s, hl.sticker_step, safe,
+		look_skin().reserved_rects(), _shift(board.holo_core.get("base", PackedVector2Array()), bo))
+
+
+static func _shift(pts: PackedVector2Array, o: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for q in pts:
+		out.append(q + o)
+	return out
+
+
+## RV5: a lane chip's place as seen: where the lane comes into the board's safe frame (the zone edge when that is in it).
+func _rv5_chip_at(r: Rect2, lk: RaidNoirStageLook, pts: PackedVector2Array, at: Vector2) -> Vector2:
+	var sf: Rect2 = _holo_safe(r).grow(-lk.lane_badge_px * 2.0)
+	if sf.has_point(at):
+		return at
+	for q2 in pts:
+		if sf.has_point(q2):
+			return q2
+	return at
 
 
 ## The HELD / LOST beat, once, when the stop's last round has played to its last tick.

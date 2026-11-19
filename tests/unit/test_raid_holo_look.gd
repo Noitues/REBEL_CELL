@@ -78,6 +78,25 @@ func test_keep_rule_is_deterministic_and_order_free() -> void:
 			assert_eq(kept[int(pr[n]["key"])], (g["color"] as Color).to_html(), "parts of one building share a colour")
 
 
+func test_marks_style_ships_glow_and_pencil_maps_to_the_kit() -> void:
+	var l: RaidHoloLook = _look()
+	assert_eq(l.marks_style, "glow", "glow until the user rules")
+	assert_false(l.pencil())
+	var p: RaidHoloLook = l.duplicate()
+	p.marks_style = "pencil"
+	assert_true(p.pencil())
+	assert_eq(p.validate().size(), 0, "pencil is valid")
+	p.marks_style = "chalk"
+	assert_gt(p.validate().size(), 0, "an unknown style is not")
+	assert_eq(RaidHoloPencil.ink_of(l, l.target), GreasePencilMark.Ink.THREAT, "TARGET in the threat wax")
+	assert_eq(RaidHoloPencil.ink_of(l, l.then), GreasePencilMark.Ink.NOTE, "THEN in the note wax")
+	assert_eq(RaidHoloPencil.ink_of(l, l.end), GreasePencilMark.Ink.HOME, "END in the home wax")
+	# the wax is cut off the HUD and the stickers: a stroke across a keep-out rect comes back as two pieces
+	var cut: Array[PackedVector2Array] = RaidHoloPencil.clip_strokes([PackedVector2Array([Vector2(0, 50), Vector2(100, 50)])],
+		Rect2(), [Rect2(40, 40, 20, 20)] as Array[Rect2])
+	assert_eq(cut.size(), 2, "cut round the sticker")
+
+
 func test_poly_dist_inside_is_zero() -> void:
 	var sq := PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(10, 10), Vector2(0, 10)])
 	assert_eq(RaidHoloKeep.poly_dist(sq, Vector2(5, 5)), 0.0)

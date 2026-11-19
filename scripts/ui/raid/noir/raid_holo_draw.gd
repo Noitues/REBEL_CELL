@@ -126,21 +126,23 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 		var top: PackedVector2Array = ch["top"]
 		var inner: PackedVector2Array = ch["inner"]
 		var cc: Color = nl.tac_core
-		b.draw_colored_polygon(base, _k(Color(cc, 0.22), k))
-		var bl: PackedVector2Array = base.duplicate()
-		bl.append(base[0])
-		b.draw_polyline(bl, _k(Color(cc, 0.3), k), 10.0, true)
-		b.draw_polyline(bl, _k(cc, k), 2.0, true)
-		for i in base.size():
-			b.draw_line(base[i], top[i], _k(Color(cc.lightened(0.3), 0.85), k), 1.6, true)
-		b.draw_colored_polygon(top, _k(Color(cc, 0.42), k))
-		var tl: PackedVector2Array = top.duplicate()
-		tl.append(top[0])
-		b.draw_polyline(tl, _k(Color(cc, 0.35), k), 8.0, true)
-		b.draw_polyline(tl, _k(cc.lightened(0.45), k), 2.6, true)
-		var il: PackedVector2Array = inner.duplicate()
-		il.append(inner[0])
-		b.draw_polyline(il, _k(Color(Color.WHITE, 0.8), k), 1.4, true)
+		# RV5 pencil: the core is a wax hexagon (RaidHoloPencil), not the lit prism
+		if not b.rv5_pencil:
+			b.draw_colored_polygon(base, _k(Color(cc, 0.22), k))
+			var bl: PackedVector2Array = base.duplicate()
+			bl.append(base[0])
+			b.draw_polyline(bl, _k(Color(cc, 0.3), k), 10.0, true)
+			b.draw_polyline(bl, _k(cc, k), 2.0, true)
+			for i in base.size():
+				b.draw_line(base[i], top[i], _k(Color(cc.lightened(0.3), 0.85), k), 1.6, true)
+			b.draw_colored_polygon(top, _k(Color(cc, 0.42), k))
+			var tl: PackedVector2Array = top.duplicate()
+			tl.append(top[0])
+			b.draw_polyline(tl, _k(Color(cc, 0.35), k), 8.0, true)
+			b.draw_polyline(tl, _k(cc.lightened(0.45), k), 2.6, true)
+			var il: PackedVector2Array = inner.duplicate()
+			il.append(inner[0])
+			b.draw_polyline(il, _k(Color(Color.WHITE, 0.8), k), 1.4, true)
 		var bb := Rect2(base[0], Vector2.ZERO)
 		for q in base + top:
 			bb = bb.expand(q)
@@ -202,10 +204,12 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 		var fs: int = nl.lane_badge_px
 		var w: float = bf.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 22.0
 		var r2 := Rect2(at2 - Vector2(w * 0.5, fs * 0.75), Vector2(w, fs * 1.5))
+		avoid.append(r2.grow(3.0))
+		if b.rv5_pencil:
+			continue  # RV5 pencil: the chip is a vinyl sticker (RaidHoloPencil)
 		b.draw_rect(r2.grow(3.0), _k(Color(nl.tac_plate, 0.92), k))
 		b.draw_rect(r2, _k(nl.lane_badge_ink, k), false, 2.5)
 		b.draw_string(bf, Vector2(r2.position.x + 11.0, r2.end.y - fs * 0.32), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _k(nl.lane_badge_ink.lightened(0.3), k))
-		avoid.append(r2.grow(3.0))
 	# the crew posts: a shield marker (a diamond inside, A-213), the label on the first side clear of the pieces, the core and badges
 	var post_at: Dictionary = {}
 	# pass 7: a post label ranks below the core pips and the lit cells: it keeps clear of the cells too, and with no
@@ -223,6 +227,8 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 		if pc0 < 0 or pc0 >= b.centers.size():
 			continue
 		post_at[int(po["oid"])] = pc0
+		if b.rv5_pencil:
+			continue  # RV5 pencil: the post is a vinyl sticker on its cell (RaidHoloPencil)
 		var c: Vector2 = b.centers[pc0]
 		var r: float = nl.post_r * 1.5
 		var sh := PackedVector2Array([c + Vector2(-r, -r), c + Vector2(r, -r), c + Vector2(r, r * 0.25), c + Vector2(0.0, r * 1.25), c + Vector2(-r, r * 0.25)])
