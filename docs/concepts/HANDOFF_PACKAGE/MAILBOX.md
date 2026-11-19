@@ -2405,3 +2405,14 @@ This drives the city view (A-207 item 1), the raid frames built on it, and the p
   - fix in batches by system, art-owned on art branches and build-owned sent to build with crops;
   - re-sweep after each batch.
 - Brief: D:/rc_tmp/port_b/briefs/CO2_cohesion_pass.md.
+
+## A-216 (2026-11-19): designer rulings, relayed by build
+Relayed by the build session (R19 logs them in DECISIONS). The art lane follows them:
+1. City at PLATE scale: "I like my original plate still, so would like your procgen to end up looking like that." The stack is re-based on the stylized lot scale with city_a2_night as the target (build: PG5). The city hold is lifted.
+2. The Rebel Cell district is rescaled with the city ("It shouldn't be treated special"). The HQ cell is no longer only an HQ-pass item.
+3. Tutorial dropped: SIMULATE comes off the title. The simulate*.png title stickers are unused.
+4. Fight step tags: hover only.
+5. Enter accepts in dialogs (as built).
+6. The four kept rule lines are dropped (street health, shop first visit, implant once each, held-over-cap count).
+7. Operative portraits stay, with no rework now (A-213 exception for portraits). The close-street neon is accepted.
+Panel: LENS_common and LENS_house now exempt the portraits.
