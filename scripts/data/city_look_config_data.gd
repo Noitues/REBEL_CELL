@@ -18,9 +18,13 @@ const CONFIG_PATH := "res://content/config/city/city_look.tres"
 @export var d_hq_max_m: float = 1200.0
 @export var corp_floor: float = 0.9
 @export var informal_cap: float = 0.2
-## A building counts as corp (for the floor) when its territory is a corp with a precinct and it lies within this many metres of that
-## corp's HQ rect (art's keyframe: the precinct, not the whole district).
-@export var corp_reach_m: float = 270.0
+## The corp / campus flag (art RECIPE 1, PG4s): a building in a corp's territory whose nearest HQ is that corp's, within this many metres
+## of it and of at least `corp_flag_min_storeys` storeys. The wealth corp floor applies through the flag.
+@export var corp_flag_reach_m: float = 210.0
+@export var corp_flag_min_storeys: int = 8
+## The look-side land use (`CityBuildingFields.look_land_use`; PG2's `land_use` stays as it is): corp territory within this many metres
+## of an HQ is `cbd`, the rest of a corp's territory is `commercial`.
+@export var cbd_reach_m: float = 270.0
 ## Land use -> rank 0-1 (water and park share one value).
 @export var land_rank: Dictionary = {
 	&"cbd": 1.0, &"commercial": 0.75, &"civic": 0.6, &"mixed": 0.5, &"residential_mid": 0.4, &"transport": 0.35, &"residential_low": 0.3,
@@ -45,6 +49,8 @@ func validate() -> PackedStringArray:
 		out.append("City look: wealth weights must be >= 0 and d_hq_max_m above 0.")
 	if corp_floor < 0.0 or corp_floor > 1.0 or informal_cap < 0.0 or informal_cap > 1.0:
 		out.append("City look: corp_floor and informal_cap must be in 0..1.")
+	if corp_flag_reach_m <= 0.0 or corp_flag_min_storeys < 1 or cbd_reach_m <= 0.0:
+		out.append("City look: the corp flag and cbd reaches must be above 0.")
 	if parity_floor < 0.0 or parity_floor > 1.0:
 		out.append("City look: parity_floor must be in 0..1.")
 	for k: Variant in parity_floors:

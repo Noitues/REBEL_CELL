@@ -53,3 +53,10 @@ Threaded S4 / S5 / field built and reverted: `exp` / `pow` differ in the last bi
 
 ## PG4q (agent, 2026-11-18): S5 fields to drawing, whole-building neon, wealth, taller towers, plate-parity gate
 Done: see DECISIONS "PG4q" (census, neon on whole buildings, parcel street exposure + graph hotspots, `CityBuildingFields` + `bf_tex` + party walls, INSTANCE_CUSTOM table, `CityLookConfigData` + wealth, A-206 towers, `test_city_plate_parity`, 12 documented floors below 0.9 = designer questions). Probe / census helpers live in D:/rc_tmp/port_b/pg4q (census_probe.gd as a test, census_table.py). Left for art: slices 6 / 9 fill `city_look.tres` and key on the fields (RV5 overlay from `CityView3D.building_instances`).
+
+## PG4s HANDOFF (2026-11-19)
+Branch port-b/pg4-parcels, worktree agent-aa35f3350469e4296. Done: items 1, 2, 3 (sweep pass), 4, 8, B3 bisect (DECISIONS PG4s). Left:
+- Item 6: census rows `buildings`, `built_cover` and the `rail_lots` probe (it reads `lots["corridor_kept"]`, not the A2 rails; use the rail polylines or `CityA2Corridors.lot_set`) in `scripts/city3d/city_plate_census.gd`; floor 0.9; report grain loss.
+- Item 5: the 10 street-pose floors in `content/config/city/city_look.tres` (neon gates in config; mast / roof-screen eligibility on tower-class parts; street census square by equal built-lot count). Raise floors that pass; report the rest with the cause.
+- test_b3_raid_map_route: a seating fix for the stack's frontage is the coordinator's call.
+The QUICK commit hook runs the whole test_city_a2_sweep (about 17 min).

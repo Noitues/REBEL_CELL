@@ -64,9 +64,42 @@ func test_fields_are_deterministic_and_complete() -> void:
 				rich += 1
 			if f.corp[i] != &"":
 				corp_n += 1
-				assert_true(f.wealth[i] >= _look.corp_floor - 0.0001 or f.land_use[i] == CityZoneMap.INFORMAL, "a corp building is rich")
+				assert_true(f.wealth[i] >= _look.corp_floor - 0.0001, "a corp building is rich (the floor applies through the corp flag)")
 		assert_gt(corp_n, 0, "seed %d: some buildings are corp" % sd)
 		assert_gt(rich, 0, "seed %d: some buildings are rich" % sd)
+
+
+## PG4s (art RECIPE 1): the corp flag = corp territory, that corp's HQ the nearest, within `corp_flag_reach_m`, at least
+## `corp_flag_min_storeys` storeys; the look land use is cbd inside `cbd_reach_m` of an HQ in corp territory, commercial in the rest of it.
+func test_the_corp_flag_and_the_look_land_use() -> void:
+	for sd in SEEDS:
+		var pg: Dictionary = _data[sd]
+		var f: CityBuildingFields = pg["fields"]
+		var bl: CityBuildings = pg["buildings"]
+		var z: CityZoneMap = bl._zones
+		var per_corp := {}
+		var differs := 0
+		for i in bl.count():
+			if bl.type[i] == CityBuildings.NONE:
+				continue
+			var k: int = bl.parcels.home[i]
+			var terr: StringName = bl.corp[i]
+			if f.corp[i] != &"":
+				per_corp[f.corp[i]] = int(per_corp.get(f.corp[i], 0)) + 1
+				assert_eq(f.corp[i], terr, "the flag is the building's own territory")
+				assert_eq(CityBuildingFields.nearest_hq(z, k), terr, "its own corp's HQ is the nearest")
+				assert_lte(z.d_hq[k], _look.corp_flag_reach_m, "within the flag reach")
+				assert_gte(int(bl.storeys[i]), _look.corp_flag_min_storeys, "tall enough")
+			elif z.precincts.has(terr) and CityBuildingFields.nearest_hq(z, k) == terr and z.d_hq[k] <= _look.corp_flag_reach_m:
+				assert_lt(int(bl.storeys[i]), _look.corp_flag_min_storeys, "an unflagged building inside the reach is a low one")
+			if z.precincts.has(terr):
+				var want := CityZoneMap.CBD if z.d_hq[k] <= _look.cbd_reach_m else CityZoneMap.COMMERCIAL
+				assert_eq(int(f.look_land_use[i]), want, "corp territory takes the look land use by the cbd reach")
+			else:
+				assert_eq(int(f.look_land_use[i]), int(f.land_use[i]), "elsewhere the look land use is PG2's")
+			if f.look_land_use[i] != f.land_use[i]:
+				differs += 1
+		gut.p("seed %d: corp flags per corp %s; look land use differs from PG2's on %d of %d" % [sd, str(per_corp), differs, bl.count()])
 
 
 func test_party_walls_are_mutual_and_exposure_is_a_class() -> void:

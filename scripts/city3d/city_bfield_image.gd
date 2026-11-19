@@ -4,7 +4,7 @@ extends RefCounted
 ## INSTANCE_CUSTOM.y (`FacadeRules.pack_index`), so the shader finds a prism's texels without another instance channel. Four RGBAF texels
 ## per prism, `PER_ROW` prisms per row (width = PER_ROW x TEXELS):
 ##   texel 0: type (CityBuildingsConfigData.TYPES index, 255 = none), age, storeys, retail_ground (0 / 1)
-##   texel 1: wealth, land_use (CityZoneMap byte), lit_seed's low 24 bits (exact in a float), flags (1 corp, 2 campus, 4 top part, 8 has a podium below)
+##   texel 1: wealth, look land use (CityZoneMap byte, PG4s: cbd / commercial in corp territory), lit_seed's low 24 bits (exact in a float), flags (1 corp, 2 campus, 4 top part, 8 has a podium below)
 ##   texel 2: d_hq (m), p_tower, retail_front, night_k
 ##   texel 3: party fractions per world direction (+x, -x, +z, -z): the share of the wall a neighbour hides (no windows there)
 ## A prism of a non-S5 building (the stack off, the HQ stand-ins) is all zero with type 255.
@@ -36,14 +36,14 @@ static func of(m: CityModel) -> Image:
 		var flags := 0
 		if f.corp[bid] != &"":
 			flags |= FLAG_CORP
-		if bl.parcels.campus[bid] == 1:
+		if bl.parcels.campus[bid] == 1 and f.corp[bid] != &"":
 			flags |= FLAG_CAMPUS
 		if int(pr["part"]) == int(pr["parts_n"]) - 1:
 			flags |= FLAG_TOP
 		if int(pr["part"]) > 0:
 			flags |= FLAG_PODIUM
 		img.set_pixel(x, y, Color(float(bl.type[bid]), bl.age[bid], float(bl.storeys[bid]), float(bl.retail_ground[bid])))
-		img.set_pixel(x + 1, y, Color(f.wealth[bid], float(f.land_use[bid]), float(bl.lit_seed[bid] & 0xFFFFFF), float(flags)))
+		img.set_pixel(x + 1, y, Color(f.wealth[bid], float(f.look_land_use[bid]), float(bl.lit_seed[bid] & 0xFFFFFF), float(flags)))
 		img.set_pixel(x + 2, y, Color(f.d_hq[bid], f.p_tower[bid], f.retail_front[bid], f.night_k[bid]))
 		var pf := PackedFloat32Array([m.prism_party_fraction(n, 0), m.prism_party_fraction(n, 1), m.prism_party_fraction(n, 2), m.prism_party_fraction(n, 3)])
 		img.set_pixel(x + 3, y, Color(pf[0], pf[1], pf[2], pf[3]))
