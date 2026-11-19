@@ -19,15 +19,16 @@ const PICK_W := 510.0
 ## A paper card at its widest (the plates' cards, about 1.6 x the first pass); narrower when a row holds more of them.
 const SMALL := Vector2(166, 176)
 const CARD_MIN_W := 104.0
-const EFFECT_LINES := 3
 const DOSSIER := Rect2(404, 368, 866, 322)
 const TAB := Vector2(96, 26)
 const COLS := 4
 ## A dossier entry's clip box height (name + one effect line, px).
-const ENTRY_H := 43.0
-## A dossier effect shows this many lines in the small text (A-152; critic UI r1: one line, so every row keeps a clear
-## gap under it; the full effect is the entry's tooltip).
-const ENTRY_LINES := 1
+const ENTRY_GAP := 4.0
+## A dossier effect keeps whole sentences up to this many lines (its first sentence always whole); the full text is the tooltip.
+const ENTRY_LINES := 2
+## The own-class column's width and where the any-class columns start (CO2-b2: effects wrap whole, never "...").
+const OWN_W := 150.0
+const ANY_X := 178.0
 ## The effect line's top in its entry (px under the name).
 const ENTRY_EFFECT_Y := 18.0
 
@@ -229,10 +230,6 @@ func _paper(p: Control, k: String, kind_word: String, at: Vector2, sz: Vector2, 
 	var ef := BHqLook.text(String(tw[1]), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK, true)
 	ef.position = Vector2(8, 58)
 	ef.size = Vector2(sz.x - 16.0, sz.y - 100.0)
-	ef.clip_text = true
-	ef.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	ef.max_lines_visible = EFFECT_LINES
-	ef.size = Vector2(sz.x - 16.0, sz.y - 100.0)
 	c.add_child(ef)
 	return c
 
@@ -313,20 +310,26 @@ func _dossier(p: Control, o: BOperativeState) -> void:
 	f.add_child(left)
 	var y: float = 54.0
 	for k in own:
-		_entry(f, k, Vector2(14, y), 200.0, o, offered)
-		y += ENTRY_H
+		y += _entry(f, k, Vector2(14, y), OWN_W, o, offered) + ENTRY_GAP
 	var right := BHqLook.text(tr("ANY CLASS"), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.THREAT_ROUTE)
-	right.position = Vector2(234, 40)
+	right.position = Vector2(ANY_X, 40)
 	f.add_child(right)
-	var col_w: float = (DOSSIER.size.x - 248.0) / COLS
-	var rows: int = ceili(anyk.size() / float(COLS))
-	var row_h: float = minf(ENTRY_H, (DOSSIER.size.y - 62.0) / maxf(1.0, rows))
+	# CO2-b2: every effect shows whole (wrapped to its column, no "..."); each entry goes to the shortest column, in
+	# order, so the columns stay level (deterministic: the first of equal columns)
+	var col_w: float = (DOSSIER.size.x - ANY_X - 14.0) / COLS
+	var col_y: Array[float] = []
+	for _c in COLS:
+		col_y.append(54.0)
 	for n in anyk.size():
-		var at := Vector2(234 + (n % COLS) * col_w, 54.0 + floori(n / float(COLS)) * row_h)
-		_entry(f, String(anyk[n]), at, col_w - 8.0, o, offered)
+		var c: int = 0
+		for i in COLS:
+			if col_y[i] < col_y[c] - 0.5:
+				c = i
+		col_y[c] += _entry(f, String(anyk[n]), Vector2(ANY_X + c * col_w, col_y[c]), col_w - 8.0, o, offered) + ENTRY_GAP
 
 
-func _entry(f: Control, k: String, at: Vector2, w: float, o: BOperativeState, offered: Array) -> void:
+## One dossier entry at `at`, `w` wide; returns its height (the name and the whole effect wrapped to `w`).
+func _entry(f: Control, k: String, at: Vector2, w: float, o: BOperativeState, offered: Array) -> float:
 	var tw: Array = talent_words(k)
 	var has: bool = o.tal.has(k)
 	var nm := BHqLook.text(String(tw[0]).to_upper(), Palette.display(), UiTheme.font_px(UiTheme.BODY),
@@ -336,20 +339,17 @@ func _entry(f: Control, k: String, at: Vector2, w: float, o: BOperativeState, of
 	var cell := Control.new()
 	cell.name = "Entry_" + k
 	cell.position = at
-	cell.size = Vector2(w, ENTRY_H)
-	cell.clip_contents = true
+	var epx: int = maxi(9, int(UiTheme.font_px(UiTheme.CAPTION) * 0.85))
+	var etxt: String = FitText.whole_sentences(String(tw[1]), Palette.body(), epx, w, ENTRY_LINES)
+	var eh: float = Palette.body().get_multiline_string_size(etxt, HORIZONTAL_ALIGNMENT_LEFT, w, epx).y
+	cell.size = Vector2(w, ENTRY_EFFECT_Y + eh)
 	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	f.add_child(cell)
 	cell.add_child(nm)
-	var ef := BHqLook.text(String(tw[1]), Palette.body(), maxi(9, int(UiTheme.font_px(UiTheme.CAPTION) * 0.85)), BHqLook.MANILA_INK, true)
+	var ef := BHqLook.text(etxt, Palette.body(), epx, BHqLook.MANILA_INK, true)
 	ef.name = "Effect"
 	ef.position = Vector2(0, ENTRY_EFFECT_Y)
-	ef.size = Vector2(w, 0)
-	ef.max_lines_visible = ENTRY_LINES
-	ef.autowrap_mode = TextServer.AUTOWRAP_OFF
-	ef.clip_text = true
-	ef.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	ef.size = Vector2(w, 0)
+	ef.size = Vector2(w, eh)
 	cell.add_child(ef)
 	cell.tooltip_text = String(tw[1])
 	cell.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -370,3 +370,4 @@ func _entry(f: Control, k: String, at: Vector2, w: float, o: BOperativeState, of
 		ring.size = Vector2(minf(w, nm.get_minimum_size().x + 12.0), 24)
 		ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		f.add_child(ring)
+	return cell.size.y

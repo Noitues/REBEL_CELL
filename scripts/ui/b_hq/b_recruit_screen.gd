@@ -16,8 +16,8 @@ const FILE_RECT := Rect2(920, 74, 344, 600)
 const STRIP_Y := 590.0
 const BUST_H := 190.0
 const STRIP_BUST := Vector2(62, 70)
-## A trait's effect on a card is clamped to this many lines (A-152); the cell file holds the full text.
-const TRAIT_LINES := 2
+## A trait's effect on a card keeps whole sentences up to this many lines (its first sentence always whole).
+const TRAIT_LINES := 3
 const SLOT_W := 64.0
 const SLOT_H := 34.0
 ## The empty board's card: its fill alpha, dash length, inner pad (px) and stamp tilt (deg).
@@ -161,10 +161,10 @@ func _card(p: Control, o: BOperativeState, at: Vector2, on: bool) -> void:
 	for k in o.traits:
 		var tw: Array = talent_words(k)
 		v.add_child(BHqLook.text("+ " + String(tw[0]).to_upper(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.TEXT_HI))
-		var ef := BHqLook.text(String(tw[1]), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true)
+		# CO2-b2: whole sentences up to TRAIT_LINES lines (no "..."); the cell file holds the full text
+		var etxt: String = FitText.whole_sentences(String(tw[1]), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), CARD_W - 28.0, TRAIT_LINES)
+		var ef := BHqLook.text(etxt, Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true)
 		ef.custom_minimum_size.x = CARD_W - 28.0
-		ef.max_lines_visible = TRAIT_LINES
-		ef.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		v.add_child(ef)
 	var wy: float = CARD_H - 48.0
 	var wx: float = 12.0

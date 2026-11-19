@@ -83,6 +83,8 @@ const PURGE_PREFIX := "PURGE: "
 const CREW_MARK := Rect2(1300, 1000, 286, 70)
 const CLEAR_COLUMN := 40.0
 const HAND_RING_W := 4.0
+## How far a territory loop stands off its word (px, per side).
+const LOOP_PAD := Vector2(8.0, 1.0)
 
 ## The fate words of the personnel attachment.
 const FATE_FREE := "AT LARGE"
@@ -626,10 +628,10 @@ func _build_territory() -> void:
 			if word == tr("RETAKEN") or word == tr("CELL"):
 				var cps := PencilSet.under(cell)
 				cps.begin()
-				# CO2-b2: the loop rounds the word only (its size plus the look's halo_pad), not the whole cell
+				# CO2-b2: the loop rounds the word only (its size plus a small pad: rows are one line apart), not the whole cell
 				var wsz: Vector2 = Vector2(Palette.paper_bold().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x,
-					Palette.paper_bold().get_height(20))
-				cps.circle("loop", cell.size * 0.5, wsz * 0.5 + Vector2.ONE * NotebookLook.shared().halo_pad,
+					Palette.paper_bold().get_ascent(20))
+				cps.circle("loop", cell.size * 0.5, wsz * 0.5 + LOOP_PAD,
 					GreasePencilMark.Ink.NOTE, absi(String(s["id"]).hash()) % 97 + 1)
 				cps.end()
 			var l := _lbl(cell, word, Vector2(0, -5), 20, Palette.paper_bold(), Palette.END_STAMP_SOLACE if word == tr("RETAKEN") else Palette.END_TYPE_INK, 140, HORIZONTAL_ALIGNMENT_CENTER)
