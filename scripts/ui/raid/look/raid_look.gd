@@ -8,6 +8,9 @@ extends Resource
 ## own numbers.
 
 const PATH := "res://content/config/raid_look.tres"
+## The raid view's plan step id (BRaidView.STEP_PLAN), named here so this Resource never compiles the view (and the
+## autoloads its tree names) in a `-s` tool run.
+const STEP_PLAN := "plan"
 
 @export_group("Type")
 ## Every line of text the look draws is at least `min_cap_1080` px cap height on a 1080 p screen (set 7). The game
@@ -465,8 +468,9 @@ const PATH := "res://content/config/raid_look.tres"
 @export var lane_chip_leader_px: float = 2.5
 @export var lane_chip_entry_r: float = 4.0
 @export var lane_chip_fill: Color = Color(Palette.NIGHT_SKY, 0.88)
-@export var lane_chip_edge: Color = Palette.GAIN
-@export var lane_chip_letter: Color = Palette.GAIN
+## A-219: the intel chips mark the foe's lanes, so their edge and letter default to HARM (no GAIN / cyan leaning on overrides).
+@export var lane_chip_edge: Color = Palette.HARM
+@export var lane_chip_letter: Color = Palette.HARM
 @export var lane_chip_ink: Color = Palette.TEXT_HI
 ## Faint slot previews on the later stops' lots: the lot outline's and the slots' alpha, the slots' half size (share of
 ## the lot) and their centres (shares of the lot, 0..1 each way): never lit, never counted.
@@ -610,6 +614,9 @@ const PATH := "res://content/config/raid_look.tres"
 @export var stop_chip_leader_step_px: float = 36.0
 @export var stop_chip_leader_w_px: float = 2.5
 @export var raid_grade_on: bool = true
+## A-219 (no yellow pool on execute): the spot grade (its warm focus pool, the dim off the stops) is off while the
+## raid view plays a stop back; true brings the critic r2 grade back on execute.
+@export var raid_grade_execute_on: bool = false
 @export var raid_grade_r: float = 80.0
 @export var raid_grade_soft: float = 70.0
 ## Critic r4 (judge raid_ig3: "busy and similar in value all over"): off the route corridor and the stops the city is
@@ -661,7 +668,7 @@ const PATH := "res://content/config/raid_look.tres"
 @export var raid_grade_off_thin_keep: float = 0.2
 ## Critic r5: the facade quiet for raid view step `step`: plan_quiet_k in the plan step (when on), else 1.0.
 func plan_quiet(step: String) -> float:
-	return plan_quiet_k if plan_quiet_on and step == BRaidView.STEP_PLAN else 1.0
+	return plan_quiet_k if plan_quiet_on and step == STEP_PLAN else 1.0
 
 
 ## An off-board stop pins its label to the board's edge (inset px) with a pointer toward it (px).
