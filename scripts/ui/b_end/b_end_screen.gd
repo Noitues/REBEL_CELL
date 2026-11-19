@@ -617,8 +617,18 @@ func _build_territory() -> void:
 				continue
 			var x: float = col_x[int(s["tier"])]
 			var word: String = String(terr[String(s["id"])])
-			var cell := _frame(box, Rect2(x, y - 2, 140, 23), Palette.END_TYPE_SOFT,
-				Color(Palette.END_STAMP_SOLACE, 0.14) if word == tr("RETAKEN") else Color(Palette.END_TYPE_SOFT, 0.05), 1, "cell_" + String(s["id"]))
+			# CO2-b1 (A-214): a held or retaken cell is a kit grease-pencil loop round its word, not a flat rect
+			var cell := Control.new()
+			cell.name = "cell_" + String(s["id"])
+			cell.position = Vector2(x, y - 2)
+			cell.size = Vector2(140, 23)
+			cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			box.add_child(cell)
+			if word == tr("RETAKEN") or word == tr("CELL"):
+				var cps := PencilSet.under(cell)
+				cps.begin()
+				cps.circle("loop", cell.size * 0.5, cell.size * Vector2(0.5, 0.62), GreasePencilMark.Ink.NOTE, absi(String(s["id"]).hash()) % 97 + 1)
+				cps.end()
 			var l := _lbl(cell, word, Vector2(0, -5), 20, Palette.paper_bold(), Palette.END_STAMP_SOLACE if word == tr("RETAKEN") else Palette.END_TYPE_INK, 140, HORIZONTAL_ALIGNMENT_CENTER)
 			cells[String(s["id"])] = l
 			anchors["cell_" + String(s["id"])] = cell
@@ -655,9 +665,14 @@ func _build_hacks() -> void:
 		row.size = Vector2(240, 26)
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(row)
-		_frame(row, Rect2(0, 3, 18, 18), Palette.END_TYPE_INK, Color(Palette.END_TYPE_SOFT, 0.05), 2)
+		# CO2-b1 (A-214): the box is a pencil loop, a got hack ticked in the kit wax
+		var hps := PencilSet.under(row)
+		hps.begin()
+		hps.circle("box", Vector2(9, 12), Vector2(11, 11), GreasePencilMark.Ink.NOTE, i + 1)
 		if got:
-			_lbl(row, "X", Vector2(3, -1), 18, Palette.paper_bold(), Palette.END_TYPE_INK)
+			var tick: Array[PackedVector2Array] = [PackedVector2Array([Vector2(3, 12), Vector2(8, 18), Vector2(17, 4)])]
+			hps.stroke("tick", tick, GreasePencilMark.Ink.NOTE)
+		hps.end()
 		_lbl(row, String((list[i] as Dictionary)["name"]).to_upper(), Vector2(28, 0), 20, Palette.paper_bold() if got else Palette.paper(), Palette.END_TYPE_INK if got else Palette.END_TYPE_SOFT)
 		anchors["hack_%d" % i] = row
 	hacks_head = _lbl(box, "%d/%d" % [c.hacks.size(), list.size()], Vector2(F_HACKS.size.x - 140, 52), 48, Palette.paper_bold(), Palette.END_TYPE_INK, 130, HORIZONTAL_ALIGNMENT_RIGHT)
