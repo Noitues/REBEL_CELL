@@ -1155,7 +1155,7 @@ func confirm_delete(slot: String) -> void:
 			[TextDb.mark("Heat"), int(summary.get("heat", 0))], [TextDb.mark("ICE"), int(summary.get("ice", 0))]]
 	var d := AbandonDialog.new(tr("Delete the campaign in slot %s?") % slot, TextDb.mark("DELETE"), TextDb.mark("DELETE SLOT"),
 		tr("The campaign in slot %s is lost for good, with everything in it:") % slot, costs, "",
-		tr("Your stats and achievements stay."), tr("erase slot %s [A]") % slot, TextDb.mark("keep going [B]"))
+		tr("Your stats and achievements stay."), tr("erase slot %s [ENTER]") % slot, TextDb.mark("keep going [ESC]"))
 	_open_confirm(d, func() -> void:
 		RunManager.delete_slot(slot)
 		show_slots())
@@ -1164,7 +1164,7 @@ func confirm_delete(slot: String) -> void:
 func confirm_quit() -> void:
 	# B5 (review section c): the yellow KEEP GOING sticker and a cyan terminal QUIT (never two stickers).
 	var d := ConfirmDialog.new(tr("Quit REBEL_CELL?"), "QUIT", "KEEP GOING", "QUIT", tr("Your campaign is autosaved."), false, "", "") # TR
-	d.use_terminal_yes("QUIT", "[A]")
+	d.use_terminal_yes("QUIT", ConfirmDialog.YES_HINT)
 	_open_confirm(d, RunManager.quit_game)
 
 
@@ -1180,7 +1180,7 @@ func start_tutorial() -> void:
 ## `detail` come translated.
 func _ask(question: String, on_yes: Callable, verb: String = "Yes", detail: String = "", what: String = "", destructive: bool = false) -> void:
 	# 2D's ConfirmDialog (the round 33 abandon dialog): `what` is its title, `detail` its body.
-	_open_confirm(ConfirmDialog.new(question, verb, "CANCEL", what if what != "" else "ARE YOU SURE?", detail, destructive, "", "keep going [B]"), on_yes)
+	_open_confirm(ConfirmDialog.new(question, verb, "CANCEL", what if what != "" else "ARE YOU SURE?", detail, destructive, "", "keep going [ESC]"), on_yes)
 
 
 ## Shows `d` centred on the page (it re-centres as its panel takes its size) with `on_yes` on

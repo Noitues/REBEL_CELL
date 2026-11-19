@@ -233,6 +233,13 @@ func use_terminal_yes(word: String, key_hint: String = "") -> Button:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouse and is_inside_tree() and not panel.get_global_rect().has_point((event as InputEventMouse).global_position):
 		get_viewport().set_input_as_handled()
+		return
+	# CO2 batch 3 (keyboard reads [ENTER] / [ESC], never pad letters): Enter is the commit, wherever the focus is (Space
+	# still presses the focused answer); a held confirm (AbandonDialog) holds it. Taken before the focused control.
+	var k := event as InputEventKey
+	if k != null and not k.echo and (k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER) and is_inside_tree() 			and not is_queued_for_deletion():
+		get_viewport().set_input_as_handled()
+		_yes_key(k.pressed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -241,7 +248,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_close()
 		return
-	# F5 (PB-V2-005 B8): the printed [A] / [B] work from the keyboard too: A answers yes, B answers no.
+	# F5 (PB-V2-005 B8): the A and B keys still answer yes / no (CO2 batch 3: no longer printed; the hints are [ENTER] /
+	# [ESC]).
 	var k := event as InputEventKey
 	if k == null or k.echo or k.ctrl_pressed or k.alt_pressed or k.meta_pressed or is_queued_for_deletion():
 		return
@@ -253,12 +261,32 @@ func _unhandled_input(event: InputEvent) -> void:
 		no_button.pressed.emit()
 
 
-## F5: an answer whose caption does not print its key ("[A]" / "[B]") gets the key hint printed on it.
+## F5 / CO2 batch 3: an answer whose caption does not print its key gets it printed on it: [ENTER] on the commit,
+## [ESC] on the safe answer (the keyboard's own keys, never pad letters).
 func _print_answer_keys() -> void:
-	if yes_button != null and not _prints(self, "A]"):
-		KeyBind.print_hint(yes_button, KEY_A)
-	if no_button != null and not _prints(self, "B]"):
-		KeyBind.print_hint(no_button, KEY_B)
+	if yes_button != null and not _prints(self, YES_HINT):
+		KeyBind.print_hint(yes_button, KEY_ENTER)
+		_caps_hint(yes_button)
+	if no_button != null and not _prints(self, NO_HINT):
+		KeyBind.print_hint(no_button, KEY_ESCAPE)
+		_caps_hint(no_button)
+
+
+## The key hints the answers print (KeyBind.key_name's "Enter" / "Esc" in the terminal's caps).
+const YES_HINT := "[ENTER]"
+const NO_HINT := "[ESC]"
+
+
+## KeyBind.print_hint's "[Enter]" / "[Esc]" on `b` (its text or its KeyHint label) in caps.
+static func _caps_hint(b: Control) -> void:
+	var l := b.get_node_or_null(KeyBind.HINT_NAME) as Label
+	if l != null:
+		l.text = l.text.to_upper()
+	elif b is Button:
+		var t := (b as Button).text
+		var at := t.rfind("[")
+		if at >= 0:
+			(b as Button).text = t.substr(0, at) + t.substr(at).to_upper()
 
 
 static func _prints(n: Node, needle: String) -> bool:
@@ -269,7 +297,7 @@ static func _prints(n: Node, needle: String) -> bool:
 		t = (n as Label).text
 	elif n.has_method("_line_words"):
 		t = String(n.call("_line_words"))
-	if t.contains(needle):
+	if t.to_upper().contains(needle):
 		return true
 	for k in n.get_children():
 		if _prints(k, needle):
