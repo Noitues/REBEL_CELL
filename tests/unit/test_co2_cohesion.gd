@@ -462,9 +462,9 @@ func test_title_backdrop_blur_is_uniform() -> void:
 		assert_eq(sharp, 0, "no sharper rows at %d" % h)
 
 
-## CO2 batch 3 pencil: the loot pick's tether is one wax pencil path (PencilSet in PLAN ink) from the lifted sticker to
-## the deck pocket's mouth, with no arrowhead; it goes when the pick is released.
-func test_pick_tether_is_one_wax_path() -> void:
+## A-219.1 (user: no grease pen at all): the loot pick draws no stroke between the sticker and the deck pocket (no
+## wax pencil set, no drawn path); the sticker still flies into the pocket's mouth and lands.
+func test_pick_draws_no_stroke_and_the_sticker_still_flies_to_the_deck() -> void:
 	var host := Control.new()
 	host.size = Vector2(1280, 720)
 	add_child_autofree(host)
@@ -479,15 +479,20 @@ func test_pick_tether_is_one_wax_path() -> void:
 	host.add_child(peel)
 	peel.show_lifted(sticker, pocket)
 	await wait_physics_frames(3)
-	var strokes: Array[PackedVector2Array] = peel.tether_strokes()
-	assert_eq(strokes.size(), 1, "one path, no arrowhead strokes")
-	var set_node: PencilSet = peel.get_meta(PencilSet.META, null)
-	assert_not_null(set_node, "the tether is laid in the wax pencil set")
-	assert_eq(StickerPeel.TETHER_INK, GreasePencilMark.Ink.PLAN, "the selection loop's ink")
-	assert_false(FileAccess.get_file_as_string("res://scripts/ui/b_reward/notebook/sticker_peel.gd").contains("NotebookInk.arrow"),
-		"no felt-tip arrow")
+	assert_false(peel.has_meta(PencilSet.META), "no wax pencil set on the pick")
+	assert_eq(peel.get_child_count(), 0, "nothing drawn under the pick")
+	var src := FileAccess.get_file_as_string("res://scripts/ui/b_reward/notebook/sticker_peel.gd")
+	for word in ["func _draw", "PencilSet", "NotebookInk", "draw_line", "draw_polyline"]:
+		assert_false(src.contains(word), "the peel draws no stroke (%s)" % word)
 	peel.release()
-	assert_eq(peel.tether_strokes().size(), 0, "released: no tether")
+	watch_signals(peel)
+	peel.start(sticker, pocket)
+	assert_signal_emitted(peel, "landed", "the pick lands in the deck")
+	# The flight's curve ends in the pocket's mouth.
+	peel.travel = 1.0
+	assert_almost_eq(sticker.get_global_transform() * (sticker.size * 0.5), pocket.mouth(), Vector2(0.5, 0.5), "the sticker flies into the pocket's mouth")
+	await wait_physics_frames(1)
+	assert_false(peel.has_meta(PencilSet.META), "and no stroke after the flight")
 
 
 ## CO2 batch 3 stickers: a dialog's key hints never sit over a sticker's cut edge: a sticker answer has no KeyHint label
