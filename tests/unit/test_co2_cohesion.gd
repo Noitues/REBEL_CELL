@@ -197,3 +197,53 @@ func test_shop_facade_bake_has_no_people() -> void:
 	var src: String = FileAccess.get_file_as_string("res://tools/art_bake/mainframe_facade_bake.py")
 	assert_true(src.contains("scene_without_people(gen), '--'"), "Blender runs the scene with figure() taken out")
 	assert_false(src.contains("os.path.join(gen, 'scene.py'), '--'"), "never the raw round 33 scene")
+
+
+## CO2 batch 2 (the terminal page's selection oval ran over its text): a choice column's loop rings its title line (the
+## number circle and the title words) plus padding, with the title's corners inside, and stays off the column's body.
+func test_terminal_choice_loop_rings_its_title() -> void:
+	var host := Control.new()
+	host.size = Vector2(1200, 800)
+	add_child_autofree(host)
+	var col := Button.new()
+	col.name = "Choice_upgrade2"
+	col.flat = true
+	col.position = Vector2(300, 180)
+	col.size = Vector2(240, 400)
+	var circle := Panel.new()
+	circle.position = Vector2(8, 8)
+	circle.size = Vector2(26, 26)
+	col.add_child(circle)
+	var title := Label.new()
+	title.text = "UPGRADE 2"
+	title.position = Vector2(38, 10)
+	col.add_child(title)
+	var body := Label.new()
+	body.text = "both, as listed"
+	body.position = Vector2(8, 200)
+	col.add_child(body)
+	var halo := AcidHalo.new()
+	host.add_child(halo)
+	host.add_child(col)
+	var box: Rect2 = SelectionLoop.title_box(col)
+	assert_true(box.encloses(Rect2(circle.position, circle.size)), "the number circle is in the title box")
+	assert_true(box.encloses(Rect2(title.position, title.get_minimum_size())), "the title words are in the title box")
+	assert_lt(box.end.y, body.position.y, "the body is not")
+	var rr: Vector2 = SelectionLoop.text_radii(box.size, NotebookLook.shared().halo_pad)
+	var h: Vector2 = box.size * 0.5
+	assert_lte(pow(h.x / rr.x, 2.0) + pow(h.y / rr.y, 2.0), 1.0 + 1e-4, "the title's corners sit inside the loop")
+	assert_almost_eq(rr.x, h.x + NotebookLook.shared().halo_pad, 0.01, "the long axis is the text plus padding")
+	halo.frame_on(col)
+	var m: GreasePencilMark = SelectionLoop.of(halo)
+	assert_not_null(m, "the loop is on the halo")
+	var pad: float = NotebookLook.shared().halo_pad
+	var lowest: float = -INF
+	for st in m.strokes():
+		for p in st:
+			lowest = maxf(lowest, p.y)
+	# halo-local y: the halo sits pad above the column, so the column's y is halo y - pad
+	assert_lt(lowest - pad, body.position.y, "no stroke reaches the column's body text")
+	var plain := Control.new()
+	plain.size = Vector2(100, 50)
+	assert_eq(SelectionLoop.title_box(plain), Rect2(), "a plain target keeps the whole-target loop")
+	plain.free()
