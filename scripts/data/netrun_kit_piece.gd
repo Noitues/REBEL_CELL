@@ -11,7 +11,10 @@ extends Resource
 @export var room_kind: String = ""
 ## above, below or any.
 @export var zone: String = "any"
-## The sprite and its glow layer (file names in the kit's folder; "" = none: a placeholder rect is drawn).
+## The sprite and its glow layer (file names in the kit's folder, a relative .png path; "" = none: a placeholder rect is
+## drawn). The glow may be a shared sprite (kit pass 4): many pieces name one glow file, each draws it over its own
+## (w + 2 glow_pad) x (h + 2 glow_pad); NetrunKitDef checks the sharers agree on that size. A glow file is RGB light
+## (kit pass 4: black = no light, no alpha) or straight RGBA; both draw additively (rgb * a), so they give the same light.
 @export var file: String = ""
 @export var glow: String = ""
 ## Size (w, h) and anchor (the bottom-left, px).
@@ -34,6 +37,9 @@ extends Resource
 @export var glow_pad: float = 0.0
 @export var slice: Vector4 = Vector4.ZERO
 @export var nominal_h: float = 0.0
+## The glow sprite's downscale (kit pass 5: room glows stored at half size, glow_scale 2): the file is glow_size() /
+## glow_scale px and the stage draws it scaled up by glow_scale over glow_size(). 1 = full size.
+@export var glow_scale: int = 1
 
 const KINDS: Array[String] = ["stratum", "feature", "room", "facade", "cut", "stair", "sky", "prop"]
 const TILES: Array[String] = ["none", "h", "v", "hv"]
@@ -55,4 +61,36 @@ func validate() -> PackedStringArray:
 		e.append("NetrunKitPiece %s: negative glow pad or slice." % piece_id)
 	if size.x <= 0.0 or size.y <= 0.0:
 		e.append("NetrunKitPiece %s: no size." % piece_id)
+	for f: String in [file, glow]:
+		if f != "" and not is_kit_path(f):
+			e.append("NetrunKitPiece %s: bad sprite path '%s'." % [piece_id, f])
+	if glow_scale < 1:
+		e.append("NetrunKitPiece %s: glow_scale under 1." % piece_id)
+	if tag_true("glow_shared") and glow == "":
+		e.append("NetrunKitPiece %s: tagged glow_shared without a glow." % piece_id)
+	if glow != "" and glow == file:
+		e.append("NetrunKitPiece %s: its glow is its own sprite." % piece_id)
 	return e
+
+
+## Whether flat tag `key` reads true ("key=True" or "key=true"; kit pass 4's glow_shared and palette_png).
+func tag_true(key: String) -> bool:
+	return tags.has(key + "=True") or tags.has(key + "=true")
+
+
+## The value of flat tag `key` ("" when absent; kit pass 4's glow_from: the piece id whose glow this one shares).
+func tag_value(key: String) -> String:
+	for t in tags:
+		if t.begins_with(key + "="):
+			return t.substr(key.length() + 1)
+	return ""
+
+
+## The glow's drawn size (px): the piece's size plus its glow pad each side (the file is this / glow_scale).
+func glow_size() -> Vector2:
+	return size + Vector2(glow_pad, glow_pad) * 2.0
+
+
+## Whether `f` is a sprite path in the kit's folder: relative, a .png, no ".." or backslash.
+static func is_kit_path(f: String) -> bool:
+	return f.ends_with(".png") and not f.begins_with("/") and not f.contains(":") and not f.contains("\\") and not f.split("/").has("..")

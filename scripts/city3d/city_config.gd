@@ -3032,9 +3032,29 @@ func tier_for(city_quality: int) -> int:
 ## k7: the infrastructure roles (tags.role) seated in the room rows' free cells with the cross sections, of the run's PG8a
 ## kinds only (KIT_SPEC rule 5).
 @export var zr_e_kit_fill_roles: Array[String] = ["cable_vault", "risers", "pump_room", "sump", "valve_chamber"]
+## k8: the share of fill pockets with a second row over them; the PG8a kinds whose runs are dressed (props by role: a pipe
+## at zr_e_kit_course_crown_k of its height, a lamp string under it, floor props of zr_e_kit_floor_props on
+## zr_e_kit_prop_share of the slots, on a floor zr_e_kit_course_floor_k up, a water line zr_e_kit_water_px high in sewers
+## and drains); the node types whose rooms have someone in them (a figure prop; no figure at an empty post); the rooms
+## ahead's brightness; the scenery's desaturation and brightness (the lit route drawn plain over it); the close view's
+## grade at least zr_e_kit_close_band_k down the frame (a thin street band over rooms under grade).
+@export var zr_e_kit_fill_row2_k: float = 0.8
+@export var zr_e_kit_dress_kinds: Array[String] = ["service_corridor", "sewer", "storm", "tunnel", "utility"]
+@export var zr_e_kit_course_crown_k: float = 0.12
+@export var zr_e_kit_course_floor_k: float = 0.1
+@export var zr_e_kit_floor_props: Array[String] = ["puddle", "crate", "drum", "lamp"]
+@export var zr_e_kit_prop_share: float = 0.6
+@export var zr_e_kit_water_px: float = 22.0
+@export var zr_e_kit_crew_types: Array[String] = ["fight", "elite", "boss", "event", "shop"]
+@export var zr_e_kit_side_k: float = 0.7
+@export var zr_e_kit_scene_desat: float = 0.4
+@export var zr_e_kit_scene_dim: float = 0.92
+@export var zr_e_kit_close_band_k: float = 0.18
+## The glow of a PG8a run's own light pool (scenery; the kit proof draws it off).
+@export var zr_e_kit_run_glow_k: float = 0.15
 ## A PG8a run with less than this share of its length clear of the rooms takes its own course under the room rows.
 @export var zr_e_kit_run_seen_k: float = 0.5
-@export var zr_e_kit_ground_share: float = 0.25
+@export var zr_e_kit_ground_share: float = 0.0
 @export var zr_e_kit_car_share: float = 0.7
 @export var zr_e_kit_figure_share: float = 0.5
 @export var zr_e_kit_rain_k: float = 0.5

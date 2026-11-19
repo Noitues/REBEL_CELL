@@ -14706,3 +14706,60 @@ Answers to the procgen art questions logged under "Facade rules, procgen slice 1
   - The room rows' free cells take the kit's cross sections and the infrastructure roles in `zr_e_kit_fill_roles` (cable vault, risers, pump room, sump, valve chamber), of this run's PG8a kinds only (KIT_SPEC rule 5; no fallback to other kinds), seated on the cell floor by the derive rule.
   - Each plan band is drawn at its own thickness, with the kit's soil (role soil) between bands.
 - Doors (role link_door) sit at each linked room's end toward its shaft, tinted by the route state. A link between rooms of one column gets a lift (role lift_shaft) with its cab (role lift_cab) on the lower floor.
+
+### Netrun E13 k8: kit pass 3, the k7 judge notes (coordinator, 2026-11-18)
+- Kit pass 3 (make_kit 1.3, 820 pieces, digest 38d1f8ea) is imported. The importer keeps only the pieces the stage can select: a room with a figure-free twin (tags.figure false, same room kind, width, host, finish and variant) is dropped. The result is 516 pieces, about 50 MB of PNG under art/netrun_kit, and stale sprites are removed.
+- Rooms:
+  - The figure-free twin is preferred. The finish (plain, panel, brick, tile) of the host-matched variants is drawn by the derive rule.
+  - A figure prop (role figure, the room's tags.figure_pose) stands on the room's figure slot only where someone is there: the runner in YOU, and the node types in `zr_e_kit_crew_types`. A walked or cut-off room has nobody (real game state only).
+  - The figure's glow is tinted by the room's light, and it is mirrored when it stands in the room's right half.
+- Earth: a second row of fill over the first where the cell has the height (`zr_e_kit_fill_row2_k`). Every free cell is filled (`zr_e_kit_ground_share` 0), with this run's PG8a kinds only.
+- Deep courses: the runs of `zr_e_kit_dress_kinds` are dressed with the kit's props by role:
+  - a pipe and a lamp string under the crown;
+  - puddles, crates, drums and lamps on the floor (`zr_e_kit_floor_props`, `zr_e_kit_prop_share`);
+  - a water line (the kit's water stratum, `zr_e_kit_water_px`) in sewers and storm drains.
+  - A run's own light pool is scenery (`zr_e_kit_run_glow_k` 0.15).
+- Close view: the grade is at least `zr_e_kit_close_band_k` (0.18) down the frame, so a thin street band (skyline, signs, rain) shows over rooms under grade.
+- Hierarchy: the scenery (sky, facades, earth, runs, and the rooms off the lit route) is drawn through `shaders/city/netrun_kit_scene.gdshader`, at `zr_e_kit_scene_desat` 0.4 and `zr_e_kit_scene_dim` 0.92. Rooms ahead are at `zr_e_kit_side_k` 0.7. YOU, the next rooms, their frames, doors, stairs and figures are drawn plain over it.
+- Not done: props in the rooms' own spare corners. Room sprites carry their own furniture, so props go in the corridors and runs.
+
+### Netrun E13 k8: shared glow layers and the kit's size (build ruling, 2026-11-18)
+- Build ruled that `res://art/netrun_kit` stays under about 25 MB, and that glow layers are shared to get there.
+- Schema (rule 8): `NetrunKitPiece.glow` may name a shared sprite, so many pieces can name one glow file, which may sit in a subfolder of the kit.
+  - Each piece draws the shared glow over its own (w + 2 glow_pad) x (h + 2 glow_pad) (`NetrunKitPiece.glow_size()`).
+  - `NetrunKitDef.validate` refuses sharers that differ in that size.
+  - `NetrunKitPiece.validate` refuses a sprite path that leaves the kit's folder (absolute, `..`, a backslash, not a .png) and a glow that is the piece's own sprite.
+  - `_e13_netrun_kit` in `tools/schema_smoke_checks.gd` checks a valid share, a size mismatch and both bad paths. It also prints how many of the shipped kit's glow files are shared.
+- Importer: `tools/netrun_kit_import.py` still imports only the pieces the plan can select. It now follows shared glow references so each file is copied once, and it removes stale PNGs and empty subfolders recursively.
+- Kit pass 3 has no shared glows (0 of 373 glow files), so the size is unchanged. 516 pieces come to 49.5 MB of PNG, and about 50 MB with the .import files. Room glows (316 files, 480x620 RGBA) are 39.9 MB of that.
+- The 25 MB target waits on kit pass 4, which brings shared glows and compression, and is re-imported when its digest comes in. The PNGs are not recompressed here: the kit's art is reproduced by the kit lane's tools.
+
+### Netrun E13 k8: glow_scale, the pass-4 tags, RGB glows and palette sprites (build approval, 2026-11-18)
+- Schema (rule 8): `NetrunKitPiece.glow_scale` (int, default 1). Pass-5 room glows are stored at half size with glow_scale 2: the file is `glow_size() / glow_scale` px.
+  - The stage draws every glow over the piece's glow rect, whatever the file's size, so a glow_scale-2 file is scaled up by 2.
+  - The importer writes `glow_scale` and warns when a glow file is not glow_size / glow_scale (1 px slack).
+- New flat tags, read with `tag_true` / `tag_value`:
+  - `glow_shared`: needs a glow.
+  - `glow_from`: names the piece whose glow this one shares. The named piece, when the import kept it, must name the same glow file.
+  - `palette_png`
+- Sharers of one glow file must agree on both glow size and glow_scale (`NetrunKitDef.validate`).
+- The importer copies each file once however many pieces name it (the k8 shared-glow change).
+- Pass-4 glows are RGB light (black = no light, no alpha). The glow layer is additive (`CanvasItemMaterial` BLEND_MODE_ADD: dst + rgb * a), so an opaque RGB glow adds the same light as the old straight RGBA one. The stage is unchanged.
+- Palette (P) sprites with a tRNS chunk import as RGBA8 under the kit's import settings (lossless, alpha remap). This was probed with Godot's import pipeline: the alpha 0/1 pixels come through.
+  - The importer reports the PNG colour types it saw.
+  - It warns about a sprite tagged palette_png that has no tRNS, which would load opaque.
+- `_e13_netrun_kit` in `tools/schema_smoke_checks.gd` checks the glow_scale default and the refusal of 0, sharers at different scales, a glow_from mismatch and glow_shared without a glow.
+- The final kit is imported: make_kit 1.5 (pass 4 + half-size room glows), digest 9b51c917 (`kit_digest.txt`, all file hashes check). 516 of 820 pieces are selectable.
+  - Room glows are glow_scale 2 (316 of them) and the rest are 1.
+  - 59 of the 314 glow files are shared. The importer copied 830 files for 889 references.
+  - The PNG colour types are: glows palette 359 and RGB 14; sprites palette+tRNS 184 and RGBA 332.
+  - No size warnings.
+- The drawer follows the kit's notes.glow_scale. A glow file is ceil(glow size / glow_scale). It is scaled up bilinearly (the glow layer's texture_filter is linear) and cropped to the glow size from its top-left: `NetrunKitStage.glow_src` gives the source region, glow size / glow_scale.
+  - At glow_scale 1 the whole file is drawn as before, so if the softer glow edges are vetoed, a glow_scale-1 regeneration needs no code change.
+- `res://art/netrun_kit` is now 13.35 MB: 12.48 MB of PNG in 830 files, plus .import files. That is under the 25 MB ruling, down from 50.4 MB on pass 3.
+- A-204: the user approved the half-resolution room glows. The 23.46 MB kit (digest 9b51c917) is final for k8, with glow_scale 2 kept on room glows.
+
+### Netrun E13 k8: metro only under real rail (build note, S8)
+- Metro pieces (tags.pg8a_kind metro: boxes, platforms, cars, metro figures) are placed only for the PG8a plan's metro volumes. PG8a makes those only on lots with `metro` > 0 (`BCityMap.metro_lots`); elsewhere under the road it makes the utility gallery.
+- A room's host variant follows the volumes it stands in. When no host matches, it no longer falls back to variant 0, which was the metro variant for mainframe. It falls back to the family's utility variant, else to its lowest non-metro variant. A metro-hosted room appears only over a metro volume.
+- `test_no_metro_without_a_rail_line` (`tests/unit/test_netrun_kit_plan.gd`) covers both cases. On a rail street the metro is drawn (9 placements). With the metro boxes turned into galleries, no metro piece is drawn and every room is still drawn.

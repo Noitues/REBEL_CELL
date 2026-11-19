@@ -43,6 +43,7 @@ func validate() -> PackedStringArray:
 	if col_w <= 0.0 or storey_h <= 0.0 or band_h <= 0.0 or px_per_m <= 0.0:
 		e.append("NetrunKitDef: grid numbers must be positive.")
 	var seen: Dictionary = {}
+	var glows: Dictionary = {}  # a glow file -> the first piece naming it (a shared glow's sharers agree on its size)
 	for p in pieces:
 		if p == null:
 			e.append("NetrunKitDef: a null piece.")
@@ -50,5 +51,19 @@ func validate() -> PackedStringArray:
 		e.append_array(p.validate())
 		if seen.has(p.piece_id):
 			e.append("NetrunKitDef: duplicate piece '%s'." % p.piece_id)
-		seen[p.piece_id] = true
+		seen[p.piece_id] = p
+		if p.glow == "":
+			continue
+		if not glows.has(p.glow):
+			glows[p.glow] = p
+		elif (glows[p.glow] as NetrunKitPiece).glow_size() != p.glow_size() 				or (glows[p.glow] as NetrunKitPiece).glow_scale != p.glow_scale:
+			e.append("NetrunKitDef: shared glow '%s': %s and %s differ in glow size or scale." % [p.glow,
+				(glows[p.glow] as NetrunKitPiece).piece_id, p.piece_id])
+	# kit pass 4's tags.glow_from: the piece it names, when this import kept it, has the same glow file
+	for p in pieces:
+		if p == null or p.tag_value("glow_from") == "":
+			continue
+		var src: NetrunKitPiece = seen.get(p.tag_value("glow_from"), null)
+		if src != null and src.glow != p.glow:
+			e.append("NetrunKitDef: %s glow_from %s but their glow files differ." % [p.piece_id, src.piece_id])
 	return e

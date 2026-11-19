@@ -7,6 +7,9 @@ extends NetrunStageBase
 ## API as NetrunSectionStage (frame, project), so the view lays, picks and marks the rooms the same way. View only.
 
 
+## The scenery's dim-and-desaturate shader (k8 hierarchy).
+const SCENE_SHADER := "res://shaders/city/netrun_kit_scene.gdshader"
+
 var cfg: CityConfig = null
 var kit: NetrunKitDef = null
 var camera: Camera2D = null
@@ -15,6 +18,7 @@ var layout: Dictionary = {}
 var _back: Node2D = null
 var _haze: Node2D = null
 var _canvas: Node2D = null
+var _focus: Node2D = null
 var _haze_layer: int = -1
 var _glow: Node2D = null
 var _pl: Array[Dictionary] = []
@@ -50,14 +54,27 @@ func setup(p_cfg: CityConfig) -> void:
 	_haze.material = gm
 	_haze.draw.connect(_draw_haze)
 	add_child(_haze)
+	# k8: the scenery (and the back) dimmed and desaturated; the route's lit rooms (YOU, the next ones) drawn plain over it
+	var sm := ShaderMaterial.new()
+	sm.shader = load(SCENE_SHADER) as Shader
+	sm.set_shader_parameter("desat", cfg.zr_e_kit_scene_desat)
+	sm.set_shader_parameter("dim", cfg.zr_e_kit_scene_dim)
+	_back.material = sm
 	_canvas = Node2D.new()
 	_canvas.name = "KitPicture"
 	_canvas.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_canvas.material = sm
 	_canvas.draw.connect(_draw_part.bind(false))
 	add_child(_canvas)
+	_focus = Node2D.new()
+	_focus.name = "KitFocus"
+	_focus.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_focus.draw.connect(_draw_focus)
+	add_child(_focus)
 	_glow = Node2D.new()
 	_glow.name = "KitGlow"
 	_glow.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_glow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # glow_scale's bilinear upscale
 	_glow.material = gm
 	_glow.draw.connect(_draw_glow)
 	add_child(_glow)
@@ -71,7 +88,7 @@ func show_plan(lay: Dictionary, pl: Array[Dictionary]) -> void:
 	for p: Dictionary in pl:
 		if String(p.get("blend", "")) == "add":
 			_haze_layer = maxi(_haze_layer, int(p["layer"]))
-	for ci: Node2D in [_back, _haze, _canvas, _glow]:
+	for ci: Node2D in [_back, _haze, _canvas, _focus, _glow]:
 		ci.queue_redraw()
 
 
@@ -108,6 +125,12 @@ func frame(p_close: bool, focus_ids: Array = [], vis: Rect2 = Rect2()) -> void:
 			_zoom = minf(_zoom, fr.size.y / bh)
 		centre.y = (lo.y + hi.y) * 0.5
 		want_y = fr.size.y * 0.5
+		# k8: the grade (y 0) at least zr_e_kit_close_band_k of the frame down, so a thin street band (skyline, signs, rain)
+		# shows over a close view of rooms under grade
+		var gy: float = want_y + (0.0 - centre.y) * _zoom
+		var min_gy: float = fr.size.y * cfg.zr_e_kit_close_band_k
+		if gy < min_gy:
+			centre.y -= (min_gy - gy) / _zoom
 	else:
 		_zoom = fr.size.y * cfg.zr_e_kit_over_room_k / kit.storey_h
 	var at := Vector2(fr.position.x + fr.size.x * 0.5, fr.position.y + want_y)
@@ -133,11 +156,32 @@ func _texture(file: String) -> Texture2D:
 	return t
 
 
-## The pieces of the back (`back`: layers up to the haze's) or of the picture (the rest), additive pieces left out.
-func _draw_part(back: bool) -> void:
-	var ci: Node2D = _back if back else _canvas
+## The part of piece `pc`'s glow file the stage draws (px, from the top-left): at glow_scale over 1 the glow size /
+## glow_scale, so the file scaled up by glow_scale and cropped to the glow size from its top-left (kit notes.glow_scale);
+## ZERO at glow_scale 1 (the whole file, which is the glow size).
+static func glow_src(pc: NetrunKitPiece) -> Vector2:
+	return pc.glow_size() / float(pc.glow_scale) if pc.glow_scale > 1 else Vector2.ZERO
+
+
+## Whether placement `p` is on the lit route (YOU or a next room: its room, frame, doors, stairs and figure), drawn plain.
+static func is_focus(p: Dictionary) -> bool:
+	var st: String = String(p.get("light_state", ""))
+	return st == NetrunKitPlan.LIGHT_LEAD or st == NetrunKitPlan.LIGHT_YOU
+
+
+## The lit route's pieces (is_focus), over the dimmed scenery.
+func _draw_focus() -> void:
+	_draw_part(false, true)
+
+
+## The pieces of the back (`back`: layers up to the haze's) or of the picture (the rest; `focus`: only the lit route's,
+## else all but those), additive pieces left out.
+func _draw_part(back: bool, focus: bool = false) -> void:
+	var ci: Node2D = _back if back else (_focus if focus else _canvas)
 	for p: Dictionary in _pl:
 		if String(p.get("blend", "")) == "add" or (int(p["layer"]) <= _haze_layer) != back:
+			continue
+		if not back and is_focus(p) != focus:
 			continue
 		var r := Rect2(float(p["x"]), float(p["y"]), float(p["w"]), float(p["h"]))
 		var id: String = String(p["piece_id"])
@@ -152,6 +196,8 @@ func _draw_part(back: bool) -> void:
 		if pc.slice != Vector4.ZERO:
 			_sliced(ci, pc, t, r, col)
 			continue
+		if bool(p.get("flip", false)):
+			r = Rect2(r.end.x, r.position.y, -r.size.x, r.size.y)  # mirrored (a figure turned to its light)
 		_tiled(ci, t, pc.size, String(p.get("tile", "none")), r, col, 0.0)
 
 
@@ -169,8 +215,10 @@ func _draw_haze() -> void:
 
 ## Texture `t` (a piece `size` px) over `r` by tile mode `tile`: none stretched; h tiled along at the rect's height (its
 ## height scaled to it), v tiled down at its width, hv tiled 1:1; `pad` (px) round each tile (a glow layer's pad).
-func _tiled(ci: CanvasItem, t: Texture2D, sz: Vector2, tile: String, r: Rect2, col: Color, pad: float) -> void:
-	var ts := Vector2(t.get_size())
+func _tiled(ci: CanvasItem, t: Texture2D, sz: Vector2, tile: String, r: Rect2, col: Color, pad: float,
+		src: Vector2 = Vector2.ZERO) -> void:
+	# the texture's used part, from its top-left (a downscaled glow: its glow size / glow_scale; else the whole file)
+	var ts: Vector2 = Vector2(t.get_size()) if src == Vector2.ZERO else src
 	var cell: Vector2 = r.size
 	if tile == "h" or tile == "hv":
 		cell.x = sz.x * (r.size.y / maxf(sz.y, 1.0) if tile == "h" else 1.0)
@@ -212,7 +260,10 @@ func _sliced(ci: CanvasItem, pc: NetrunKitPiece, t: Texture2D, r: Rect2, col: Co
 
 
 ## The glow layer (additive): every placement's glow sprite (its pad round it, tiled as its piece) at its gain, tinted
-## (a white route-state glow by its route colour).
+## (a white route-state glow by its route colour). A downscaled glow (NetrunKitPiece.glow_scale, kit notes.glow_scale) is
+## scaled up by glow_scale (bilinear: the glow layer filters linear) and cropped to the glow size from its top-left (the
+## file is the ceil of glow size / glow_scale); glow_scale 1 draws the whole file. An RGB glow (no alpha, black = no
+## light) adds the same light as a straight RGBA one under the additive blend.
 func _draw_glow() -> void:
 	for p: Dictionary in _pl:
 		var r := Rect2(float(p["x"]), float(p["y"]), float(p["w"]), float(p["h"]))
@@ -226,4 +277,5 @@ func _draw_glow() -> void:
 		if gt == null:
 			continue
 		var gc: Color = p.get("glow_col", Color.WHITE)
-		_tiled(_glow, gt, pc.size, String(p.get("tile", "none")), r, Color(gc.r * gk, gc.g * gk, gc.b * gk, 1.0), pc.glow_pad)
+		_tiled(_glow, gt, pc.size, String(p.get("tile", "none")), r, Color(gc.r * gk, gc.g * gk, gc.b * gk, 1.0), pc.glow_pad,
+			glow_src(pc))

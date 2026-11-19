@@ -627,8 +627,39 @@ class _Builder:
 			var pe: String = "%s/%d" % [ent, int(round(part.position.x))]
 			_run(fam, part, pe)
 			hold(NetrunKitPlan.G_FEATURE, part)
+			if cfg.zr_e_kit_dress_kinds.has(vk):
+				_course_dress(vk, part, pe)
 			if vk == String(Underground.K_METRO):
 				_metro_dress(form, part, pe)
+
+	## A run `r` of kind `vk` dressed with the kit's props (by role): a pipe along its crown, a lamp string under it,
+	## puddles, crates and drums on its floor (seeded per slot), and a sewer's or storm drain's water line (the kit's water
+	## stratum as a thin strip, zr_e_kit_water_px) along its floor.
+	func _course_dress(vk: String, r: Rect2, ent: String) -> void:
+		var g: String = NetrunKitPlan.G_DRESS
+		var floor_y: float = r.end.y - r.size.y * cfg.zr_e_kit_course_floor_k
+		var pipe: NetrunKitPiece = pick(idx.find({"kind": "prop", "role": "pipe", "part": "m"}), ent, "pipe")
+		if pipe != null:
+			put(pipe, Rect2(r.position.x, r.position.y + r.size.y * cfg.zr_e_kit_course_crown_k, r.size.x, pipe.size.y), g, ent + "/pipe")
+		var ls: NetrunKitPiece = pick(idx.find({"kind": "prop", "role": "lamp", "part": "m"}), ent, "lamps")
+		if ls != null:
+			put(ls, Rect2(r.position.x, r.position.y + r.size.y * cfg.zr_e_kit_course_crown_k * 2.0 + ls.size.y, r.size.x, ls.size.y), g,
+				ent + "/lamps")
+		if vk == String(Underground.K_SEWER) or vk == String(Underground.K_STORM):
+			var wl: NetrunKitPiece = pick(idx.find({"kind": "stratum", "material": "water"}), ent, "water")
+			if wl != null:
+				put(wl, Rect2(r.position.x, floor_y - cfg.zr_e_kit_water_px, r.size.x, cfg.zr_e_kit_water_px), g, ent + "/water")
+		var props: Array[NetrunKitPiece] = []
+		for role: String in cfg.zr_e_kit_floor_props:
+			props.append_array(idx.find({"kind": "prop", "role": role}, {"part": "m"}))
+		var x: float = r.position.x + kit.col_w * 0.2
+		while x < r.end.x - kit.col_w * 0.2 and not props.is_empty():
+			var pe: String = "%s/prop/%d" % [ent, int(round(x))]
+			if u(pe, "on") < cfg.zr_e_kit_prop_share:
+				var pr: NetrunKitPiece = pick(props, pe, "piece")
+				if x + pr.size.x < r.end.x:
+					put(pr, Rect2(x, floor_y - pr.size.y, pr.size.x, pr.size.y), g, pe)
+			x += kit.col_w * lerpf(0.25, 0.7, u(pe, "gap"))
 
 	## The piece of `fam` with run part `part` (its variant by the draw `ent`/`slot`; the first without one; null none).
 	func _part(fam: Array[NetrunKitPiece], part: String, ent: String = "", slot: String = "") -> NetrunKitPiece:
@@ -646,12 +677,13 @@ class _Builder:
 		var m: NetrunKitPiece = _part(fam, "m", ent, "m")
 		var rr: NetrunKitPiece = _part(fam, "r", ent, "r")
 		var g: String = NetrunKitPlan.G_FEATURE
+		var ex: Dictionary = {"glow_k": cfg.zr_e_kit_run_glow_k}  # k8: a run's light pool is scenery (the kit proof: off)
 		if r.size.x > l.size.x + rr.size.x:
-			put(l, Rect2(r.position.x, r.position.y, l.size.x, r.size.y), g, ent + "/l")
-			put(m, Rect2(r.position.x + l.size.x, r.position.y, r.size.x - l.size.x - rr.size.x, r.size.y), g, ent + "/m")
-			put(rr, Rect2(r.end.x - rr.size.x, r.position.y, rr.size.x, r.size.y), g, ent + "/r")
+			put(l, Rect2(r.position.x, r.position.y, l.size.x, r.size.y), g, ent + "/l", ex)
+			put(m, Rect2(r.position.x + l.size.x, r.position.y, r.size.x - l.size.x - rr.size.x, r.size.y), g, ent + "/m", ex)
+			put(rr, Rect2(r.end.x - rr.size.x, r.position.y, rr.size.x, r.size.y), g, ent + "/r", ex)
 		else:
-			put(m, r, g, ent + "/m")
+			put(m, r, g, ent + "/m", ex)
 
 	## The plan's metro run `r` dressed by its form: a station's platform along its floor, its columns, its sign and figures
 	## on the platform (zr_e_kit_figure_share of the slots); lit cars on the floor (zr_e_kit_car_share of the car slots);
@@ -730,6 +762,17 @@ class _Builder:
 						break
 					if u(ent, "ground") >= cfg.zr_e_kit_ground_share:
 						var fy: float = part.end.y - hh  # on the cell's floor
+						# k8 (the kit proof): a second row over it where the cell has the height
+						var room_up: float = fy - part.position.y
+						if u(ent, "row2") < cfg.zr_e_kit_fill_row2_k:
+							var over: Array[NetrunKitPiece] = []
+							for q in fill:
+								if q.size.y <= room_up and q.size.x <= w:
+									over.append(q)
+							var q2: NetrunKitPiece = pick(over, ent + "/row2", "piece")
+							if q2 != null:
+								put(q2, Rect2(x + (w - q2.size.x) * u(ent, "row2/x"), fy - q2.size.y, q2.size.x, q2.size.y),
+									NetrunKitPlan.G_FILL, ent + "/row2")
 						put(p2, Rect2(x, fy, w, hh), NetrunKitPlan.G_FILL, ent)
 					x += w + kit.col_w * lerpf(0.05, 0.5, u(ent, "gap"))
 
@@ -860,7 +903,8 @@ class _Builder:
 		return idx.find(w, avoid)
 
 	## A room piece of `cands`: its family (a room kind and width) by the draw, then the family's variant whose tags.host is
-	## the first of `hosts` it has (the PG8a kinds it stands in, most overlap first, or above), else the family's variant 0.
+	## the first of `hosts` it has (the PG8a kinds it stands in, most overlap first, or above), else the family's utility
+	## variant, else its lowest variant not hosted in the metro (a metro room only where PG8a has a metro volume).
 	func _hosted(cands: Array[NetrunKitPiece], ent: String, hosts: Array[String]) -> NetrunKitPiece:
 		if cands.is_empty():
 			return null
@@ -868,14 +912,56 @@ class _Builder:
 		var names: Array[String] = NetrunKitIndex.names(fams)
 		var fam: Array[NetrunKitPiece] = fams[names[clampi(int(u(ent, "room/family") * float(names.size())), 0, names.size() - 1)]]
 		for h in hosts:
+			var hits: Array[NetrunKitPiece] = []
 			for p in fam:
 				if idx.tag(p, "host") == h:
-					return p
-		var v0: NetrunKitPiece = fam[0]
+					hits.append(p)
+			if not hits.is_empty():
+				return NetrunKitIndex.choose(hits, u(ent, "room/finish"))  # its finish (plain, panel, brick, tile) by the draw
+		# no host matched: the family's utility variant (S8: under the road is utility where no rail runs), else its lowest
+		# variant not hosted in the metro (a metro look only over a real metro volume: PG8a's, from metro_lots > 0)
+		var v0: NetrunKitPiece = null  # the lowest non-metro variant
+		var vu: NetrunKitPiece = null  # the lowest utility variant
 		for p2 in fam:
-			if p2.variant < v0.variant:
+			var h2: String = idx.tag(p2, "host")
+			if h2 == String(Underground.K_METRO):
+				continue
+			if v0 == null or p2.variant < v0.variant:
 				v0 = p2
+			if h2 == String(Underground.K_UTILITY) and (vu == null or p2.variant < vu.variant):
+				vu = p2
+		if vu != null:
+			return vu
+		if v0 == null:
+			return null  # a family hosted only in the metro, with no metro here: not drawn (never a made-up metro)
 		return v0
+
+	## Whether room `id` (node type `typ`, light state `state`) has someone in it: the runner in YOU; nobody in a walked or
+	## cut-off room; else a node type of zr_e_kit_crew_types (real game state only: no figure at an empty post).
+	func _crewed(id: int, typ: String, state: String) -> bool:
+		if state == NetrunKitPlan.LIGHT_YOU:
+			return true
+		if state == NetrunKitPlan.LIGHT_OFF:
+			return false
+		return cfg.zr_e_kit_crew_types.has(typ)
+
+	## The figure (kind prop, role figure, the room's tags.figure_pose when the kit has it) on the room piece's figure slot,
+	## scaled with the room, its glow tinted by the room's light, mirrored when the slot lies in the room's right half (the
+	## figures' rim light comes from the right).
+	func _figure(room: NetrunKitPiece, r: Rect2, ent: String, state: String, gk: float, dim: float) -> void:
+		var figs: Array[NetrunKitPiece] = idx.find_loose({"kind": "prop", "role": "figure", "pose": idx.tag(room, "figure_pose")},
+			["pose"], {"pg8a_kind": "metro"})
+		var f: NetrunKitPiece = pick(figs, ent + "/figure", "piece")
+		if f == null:
+			return
+		var k := Vector2(r.size.x / maxf(room.size.x, 1.0), r.size.y / maxf(room.size.y, 1.0))
+		var slot: Array = room.slots.get("figure", [room.size.x * 0.4, room.size.y * 0.9])
+		var foot := Vector2(r.position.x + float(slot[0]) * k.x, r.position.y + float(slot[1]) * k.y)
+		var fs: Vector2 = f.size * k.y
+		var lt: Dictionary = (ctx.get("light", {}) as Dictionary).get(int(ent.trim_prefix("node/")), {})
+		put(f, Rect2(foot.x - fs.x * 0.5, foot.y - fs.y, fs.x, fs.y), NetrunKitPlan.G_ROOM, ent + "/figure",
+			{"light_state": state, "col": Color(dim, dim, dim, 1.0), "glow_k": gk, "glow_col": lt.get("col", Color.WHITE),
+			"flip": float(slot[0]) > room.size.x * 0.5})
 
 	## The rooms: an open room's piece (kind room with its node type in tags.node_types, else its room kind; its width
 	## class when the kit has it, else stretched; its host variant by the stratum it stands in) in its light state, its glow by the state (zr_e_kit_glow_k), a walked or
@@ -895,7 +981,7 @@ class _Builder:
 				continue  # k6: a cut-off room is not drawn (the street's earth, strata and runs show through)
 			var wc: String = "tall" if bool(rm["tall"]) else NetrunKitPlan.width_for(r.size.x / kit.col_w)
 			var cands: Array[NetrunKitPiece] = idx.find_loose({"kind": "room", "node_types": String(types.get(id, "")),
-				"width": wc}, ["width"])
+				"width": wc, "figure": "False"}, ["figure", "width"])
 			if cands.is_empty():
 				cands = idx.find_loose({"kind": "room", "room_kind": String(kinds.get(id, "")), "width": wc}, ["width", "room_kind"])
 			var hosts: Array[String] = _hosts(r)
@@ -915,6 +1001,10 @@ class _Builder:
 			var dim: float = cfg.zr_e_kit_off_k if state == NetrunKitPlan.LIGHT_OFF else 1.0
 			var cut: NetrunKitPiece = pick(_cuts({"in": "facade" if up else "earth"}, {"role": "closed"}, r, up), ent, "cut")
 			if cut != null:
-				put(cut, r.grow(NetrunKitPlan.CUT_PX), NetrunKitPlan.G_CUT, ent)
-			put(p, r, NetrunKitPlan.G_ROOM, ent, {"light_state": state, "col": Color(dim, dim, dim, 1.0),
-				"glow_k": float(cfg.zr_e_kit_glow_k.get(state, 0.0)), "k": dim})
+				put(cut, r.grow(NetrunKitPlan.CUT_PX), NetrunKitPlan.G_CUT, ent, {"light_state": state})
+			if state == NetrunKitPlan.LIGHT_SIDE:
+				dim = cfg.zr_e_kit_side_k  # k8 hierarchy: the rooms ahead step back
+			var gk: float = float(cfg.zr_e_kit_glow_k.get(state, 0.0))
+			put(p, r, NetrunKitPlan.G_ROOM, ent, {"light_state": state, "col": Color(dim, dim, dim, 1.0), "glow_k": gk, "k": dim})
+			if p != null and idx.tag(p, "figure") == "False" and _crewed(int(id), String(types.get(id, "")), state):
+				_figure(p, r, ent, state, gk, dim)

@@ -17,7 +17,9 @@ func before_all() -> void:
 	kit = load(NetrunKitDef.CONTENT_PATH)
 
 
-func _case(city_seed: int, k: NetrunKitDef = null) -> Array:
+## `rail`: 0 the run's PG8a plan as it is; -1 its metro boxes as the utility gallery a street without rail has
+## (metro_lots 0); 1 its carriageway utility galleries as a metro line (a rail street, metro_lots > 0).
+func _case(city_seed: int, k: NetrunKitDef = null, rail: int = 0) -> Array:
 	var st: BCampaignState = BCampaignSession.new_campaign(SEED).c
 	var m: BCityMap = BCitySource.map_for(st, CampaignRules.city_seed_for(SEED), BCampaignSession.TIERS)
 	var s: StreetState = StreetGenerator.generate(7, 2, StreetGenerator.options(0, false), C)
@@ -44,7 +46,16 @@ func _case(city_seed: int, k: NetrunKitDef = null) -> Array:
 	NetrunSectionLayout.shape(cfg, lay, links, kinds)
 	var ug: Underground = m.underground_of("A1", s)
 	var run: Dictionary = m.street_run("A1", s)
-	var ctx := {"site_id": "A1", "street_id": "test", "open_ids": open_ids, "links": links, "plan": ug.to_dict() if ug != null else {},
+	var plan: Dictionary = ug.to_dict() if ug != null else {}
+	if rail != 0:
+		plan = plan.duplicate(true)
+		var from_k: String = String(Underground.K_METRO if rail < 0 else Underground.K_UTILITY)
+		for st2: Dictionary in plan.get("strata", []):
+			if String(st2.get("kind", "")) == from_k and (rail < 0 or String(st2.get("form", "")) == "gallery"):
+				st2["kind"] = String(Underground.K_UTILITY if rail < 0 else Underground.K_METRO)
+				st2["form"] = "gallery" if rail < 0 else "line"
+				st2["material"] = "concrete" if rail < 0 else "tunnel_lining"
+	var ctx := {"site_id": "A1", "street_id": "test", "open_ids": open_ids, "links": links, "plan": plan,
 		"buildings": NetrunKitBuildings.of_run(cfg, run, city_seed), "light": {}, "kinds": kinds, "types": types}
 	return [NetrunKitPlan.make(lay, ctx, k if k != null else kit, cfg, city_seed), open_ids, lay]
 
@@ -130,3 +141,34 @@ func test_index_queries_by_tags() -> void:
 		assert_true(idx.age_ok(p, 0.1), "%s's age range holds 0.1" % p.piece_id)
 	assert_eq(idx.find({"kind": "feature", "view": "cross_section"}).filter(
 		func(p: NetrunKitPiece) -> bool: return idx.tag(p, "view") != "cross_section").size(), 0, "a tag query matches the tag")
+
+
+## Whether placement `p`'s piece is a metro one (tags.pg8a_kind metro, or a room hosted in the metro).
+func _is_metro(p: Dictionary) -> bool:
+	var pc: NetrunKitPiece = kit.piece(String(p["piece_id"]))
+	return pc != null and (pc.tags.has("pg8a_kind=metro") or pc.tags.has("host=metro"))
+
+
+## Build note (S8): a metro box, platform or metro-hosted room only where the run's PG8a plan has a metro volume (the
+## street's metro_lots > 0); with none, nothing metro is drawn, and the rooms that drew a metro variant take another.
+func test_no_metro_without_a_rail_line() -> void:
+	var with_rail: Array[Dictionary] = _case(11, null, 1)[0]
+	var none: Array[Dictionary] = _case(11, null, -1)[0]
+	assert_gt(none.size(), 0)
+	var metro_here := 0
+	for p in with_rail:
+		metro_here += 1 if _is_metro(p) else 0
+	var invented := PackedStringArray()
+	for p in none:
+		if _is_metro(p):
+			invented.append("%s %s" % [p["piece_id"], p["ent"]])
+	assert_eq(invented.size(), 0, "no metro piece without a metro volume: %s" % ", ".join(invented))
+	var rooms_a := 0
+	var rooms_b := 0
+	for p in with_rail:
+		rooms_a += 1 if String(p["group"]) == NetrunKitPlan.G_ROOM and not String(p["ent"]).ends_with("/figure") else 0
+	for p in none:
+		rooms_b += 1 if String(p["group"]) == NetrunKitPlan.G_ROOM and not String(p["ent"]).ends_with("/figure") else 0
+	assert_gt(metro_here, 0, "a rail street draws its metro")
+	assert_eq(rooms_b, rooms_a, "every room is still drawn without the metro")
+	gut.p("metro placements with the rail line: %d, without: 0" % metro_here)

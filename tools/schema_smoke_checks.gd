@@ -2195,4 +2195,72 @@ func _e13_netrun_kit() -> int:
 	bad2.size = Vector2.ONE
 	bad2.part = "q"
 	if bad2.validate().is_empty(): fails += 1
+	# kit pass 4: a glow may be a shared sprite; its sharers agree on the glow size, and a path leaving the kit is refused
+	var g1 := NetrunKitPiece.new()
+	g1.piece_id = "g1"
+	g1.kind = "room"
+	g1.size = Vector2(480, 600)
+	g1.glow_pad = 10.0
+	g1.file = "g1.png"
+	g1.glow = "glow/shared_room.png"
+	var g2: NetrunKitPiece = g1.duplicate()
+	g2.piece_id = "g2"
+	g2.file = "g2.png"
+	var sk := NetrunKitDef.new()
+	sk.col_w = 1.0
+	sk.storey_h = 1.0
+	sk.band_h = 1.0
+	sk.px_per_m = 1.0
+	sk.pieces = [g1, g2]
+	var share_ok: bool = sk.validate().is_empty()
+	var g3: NetrunKitPiece = g1.duplicate()
+	g3.piece_id = "g3"
+	g3.file = "g3.png"
+	g3.size = Vector2(240, 600)
+	sk.pieces = [g1, g3]
+	var size_caught: bool = ",".join(sk.validate()).contains("shared glow")
+	var g4: NetrunKitPiece = g1.duplicate()
+	g4.glow = "../elsewhere.png"
+	var g5: NetrunKitPiece = g1.duplicate()
+	g5.glow = g5.file
+	var shared := 0
+	var named: Dictionary = {}
+	for p in k.pieces:
+		if p.glow != "":
+			named[p.glow] = int(named.get(p.glow, 0)) + 1
+	for f: String in named:
+		shared += 1 if int(named[f]) > 1 else 0
+	print("E13 netrun kit shared glows (expect true true 2 2; the kit's shared glow files): ", share_ok, " ", size_caught, " ",
+		g4.validate().size() + 1, " ", g5.validate().size() + 1, "; ", shared, " of ", named.size())
+	if not share_ok or not size_caught or g4.validate().is_empty() or g5.validate().is_empty():
+		fails += 1
+	# kit passes 4-5: glow_scale (an int, default 1; half-size room glows are 2), the glow_shared / glow_from / palette_png
+	# tags; sharers agree on the scale, a glow_from names a piece with the same glow, glow_shared needs a glow
+	var h1: NetrunKitPiece = g1.duplicate()
+	h1.glow_scale = 2
+	h1.tags = PackedStringArray(["glow_shared=True", "palette_png=True"])
+	var h2: NetrunKitPiece = h1.duplicate()
+	h2.piece_id = "h2"
+	h2.file = "h2.png"
+	h2.tags = PackedStringArray(["glow_shared=True", "glow_from=g1"])
+	sk.pieces = [h1, h2]
+	var scale_ok: bool = sk.validate().is_empty() and h1.tag_true("palette_png") and h2.tag_value("glow_from") == "g1"
+	sk.pieces = [h1, g2]  # g2 shares the glow at scale 1
+	var scale_caught: bool = ",".join(sk.validate()).contains("shared glow")
+	var h3: NetrunKitPiece = h2.duplicate()
+	h3.glow = "glow/other.png"
+	sk.pieces = [h1, h3]
+	var from_caught: bool = ",".join(sk.validate()).contains("glow_from")
+	var h4: NetrunKitPiece = h1.duplicate()
+	h4.glow_scale = 0
+	var h5: NetrunKitPiece = h1.duplicate()
+	h5.glow = ""
+	var scales: Dictionary = {}
+	for p in k.pieces:
+		scales[p.glow_scale] = int(scales.get(p.glow_scale, 0)) + 1
+	print("E13 netrun kit glow_scale and pass-4 tags (expect true true true 2 2; the kit's scales): ", scale_ok, " ",
+		scale_caught, " ", from_caught, " ", h4.validate().size() + 1, " ", h5.validate().size() + 1, "; ", scales,
+		" default ", NetrunKitPiece.new().glow_scale)
+	if not scale_ok or not scale_caught or not from_caught or h4.validate().is_empty() or h5.validate().is_empty() 			or NetrunKitPiece.new().glow_scale != 1:
+		fails += 1
 	return fails
