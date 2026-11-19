@@ -2440,3 +2440,4 @@ Panel: LENS_common and LENS_house now exempt the portraits.
 ## A-219 (2026-11-19): user rulings on cohesion sweep 4
 1. Loot pick: no grease pencil tether at all. Hovering the sticker peels it back; clicking it takes the action, and the sticker lifts and travels to the deck. That flight replaces the tether (supersedes the tether part of Reward A2).
 2. Focus on options rows: user asked to be shown (crop D:/rc_tmp/critic/final/showme/q2_focus_brackets_options.png). Open. There are no fight cards: fight payloads are stickers, and card_face is not used by any campaign B screen.
+2b. (ruling) Focus: "Ditch focus altogether. Keyboard triggers keybind shortcuts, and mouse is most if not all the interaction otherwise. No need for UI focus." No focus visuals anywhere (no brackets, chevrons, halos, frames, or a focus-only peel curl). Controls do not take keyboard focus; keys act only through keybind shortcuts. The peel curl stays as the sticker hover state.
