@@ -58,9 +58,9 @@ func setup(gs: BCampaignSession) -> BLossPrintout:
 	_line(tr("LOST WITH THE RUN") if saved else tr("LOST WITH THE OPERATIVE"), Palette.mono(), px, ink, Vector2(x0, y))
 	y += ROW_H + 2.0
 	var lost: Array = []
-	lost.append([tr("DECK"), tr("as at the last bank") if saved else tr("the whole deck"), red if not saved else ink])
-	lost.append([tr("UNBANKED CR"), tr("%d lost") % (s.lost_cr if s != null else 0), red])
-	lost.append([tr("RAID ASSETS"), tr("unbanked lost"), red])
+	lost.append([tr("DECK"), tr("as at the last bank") if saved else tr("the whole deck"), ink])
+	lost.append([tr("UNBANKED CR"), tr("%d lost") % (s.lost_cr if s != null else 0), ink])
+	lost.append([tr("RAID ASSETS"), tr("unbanked lost"), ink])
 	var heat: int = int(c.last.get("heat", 0))
 	if heat > 0:
 		lost.append([tr("HEAT"), "+%d" % heat, Palette.HEAT_FLAGGED])
