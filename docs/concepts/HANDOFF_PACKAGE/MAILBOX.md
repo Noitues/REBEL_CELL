@@ -2379,3 +2379,18 @@ This drives the city view (A-207 item 1), the raid frames built on it, and the p
 - **Still allowed:** vehicles, drones, traffic light streaks, and signs of life without bodies (lit windows, laundry, clutter, steam, open shops).
 - **Operative portraits:** OPEN. The user is reconsidering them. No change yet; this needs a ruling (build owns the portraits).
 - **Critic:** the WORLD lens's "lived-in" now means signs of life without people, and the panel penalizes any human figure.
+
+### A-214 · 2026-11-18 · User: netrun built from layers; house UI (pencil and stickers), no glowing route in the scene · RULE
+- The user: "for the netrun its not 1 layer does all. We can cheat and make multiple layers. Also you are not following the UI principals. Grease pencil drawn on for paths and outlines. Stickers for user designated tagging, etc. there should be no glowy arrow route in the scene."
+- **Netrun is a stack of layers** composited in Godot:
+  - sky and far city;
+  - lit 3D street and facades;
+  - the underground section in its own viewport;
+  - rooms;
+  - a 2D UI overlay.
+  Each layer is lit and tuned for its job.
+- **House UI rule, restated:**
+  - routes and state outlines are drawn in the one wax-pencil material (STYLE_GUIDE "Pencil");
+  - user and state tags (YOU, 1/2, vault) are stickers;
+  - no emissive route geometry or glowing arrows in a scene.
+- Brief: D:/rc_tmp/port_b/briefs/N3D2_netrun_layers_ui.md.
