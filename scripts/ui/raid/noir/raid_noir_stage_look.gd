@@ -350,7 +350,9 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var lane_glow_px: float = 7.0
 @export var lane_glow_alpha: float = 0.14
 @export var badge_lane_r: float = 13.0
-@export var post_ink: Color = Palette.NOIR_NODE_CYAN
+## A-220b: our crew posts on the planning board (shield, plate, tether) are crew state: PROTECT (with the shield glyph), as
+## on the feed (feed_post_ink).
+@export var post_ink: Color = Palette.PROTECT
 @export var post_r: float = 9.0
 @export var post_label_px: int = 14
 @export var tether_alpha: float = 0.55
