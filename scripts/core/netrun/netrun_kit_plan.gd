@@ -638,7 +638,11 @@ class _Builder:
 	func _course_dress(vk: String, r: Rect2, ent: String) -> void:
 		var g: String = NetrunKitPlan.G_DRESS
 		var floor_y: float = r.end.y - r.size.y * cfg.zr_e_kit_course_floor_k
-		var pipe: NetrunKitPiece = pick(idx.find({"kind": "prop", "role": "pipe", "part": "m"}), ent, "pipe")
+		# k9: only a pipe that runs along (tile h): a riser (tile v) stretched along the crown was the teal block over the
+		# courses (the k8 judge's "haze" with hard edges)
+		var pipes: Array[NetrunKitPiece] = idx.find({"kind": "prop", "role": "pipe", "part": "m"})
+		pipes.assign(pipes.filter(func(q: NetrunKitPiece) -> bool: return q.tile == "h"))
+		var pipe: NetrunKitPiece = pick(pipes, ent, "pipe")
 		if pipe != null:
 			put(pipe, Rect2(r.position.x, r.position.y + r.size.y * cfg.zr_e_kit_course_crown_k, r.size.x, pipe.size.y), g, ent + "/pipe")
 		var ls: NetrunKitPiece = pick(idx.find({"kind": "prop", "role": "lamp", "part": "m"}), ent, "lamps")

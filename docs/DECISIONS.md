@@ -14768,3 +14768,7 @@ Answers to the procgen art questions logged under "Facade rules, procgen slice 1
 - Props in the rooms' own spare corners: not done, because room sprites carry their own furniture.
 - `test_no_metro_without_a_rail_line` rewrites the PG8a plan's strata. A test from a city with `metro_lots` 0 through Underground is left for build's S8 change.
 - `test_netrun_kit_plan.gd` takes about 80 s per case on a loaded machine (the manifest says 20 s for the script). Re-measure it at the READY gate.
+
+### Netrun E13 k9: the teal block over the courses (k8 judge, one fix)
+- The k8 judge saw a teal haze with hard rectangular edges over the underground. It was a bug, not a haze layer. The course dress picked any kit pipe (role pipe), including the riser `prop_pipe_v` (tile v, 30x240), and stretched it along the crown. That made a 240 px tall teal smear across the course and the soil.
+- The crown pipe is now picked only from pipes that run along (tile h), so the block is gone. There are no other art changes.
