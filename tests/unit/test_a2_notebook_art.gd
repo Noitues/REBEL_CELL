@@ -33,11 +33,16 @@ func test_look_loads_from_config() -> void:
 	assert_gt(L.chip_px, 0.0)
 
 
+## CO2 batch 1 (red is reserved): result stamps in the pen, the claim in cell_turf, the bank in green; none red.
 func test_stamp_inks() -> void:
 	var L: NotebookLook = NotebookLook.shared()
-	for w: String in ["ELITE DOWN", "ROUTER CLEARED", "SITE CLAIMED"]:
-		assert_eq(L.stamp_ink(w), L.red_pen, w)
+	for w: String in ["ELITE DOWN", "ROUTER CLEARED", "RACK TAKEN", "NO FIGHT"]:
+		assert_eq(L.stamp_ink(w), L.pen, w)
+	assert_eq(L.stamp_ink("SITE CLAIMED"), Palette.CELL_TURF)
 	assert_eq(L.stamp_ink("BANKED"), L.green_pen)
+	assert_eq(L.stamp_ink("AN UNNAMED WORD"), L.pen, "an unnamed stamp is the pen, never red")
+	for w: String in L.stamp_inks.keys():
+		assert_ne(L.stamp_ink(w), L.red_pen, "%s is not red" % w)
 
 
 func test_assets_exist() -> void:

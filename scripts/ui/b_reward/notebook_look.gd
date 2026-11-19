@@ -120,7 +120,8 @@ const PATH := "res://content/config/notebook_look.tres"
 
 @export_group("Stamps")
 ## Hand-lettered stamps: px, tilt (degrees), the box stroke, the ink breakup (grunge texture, px, strength, pooling),
-## and each stamp word's ink ("red" / "green").
+## and each stamp word's ink ("ink" = the pen, "green", "turf" = Palette.CELL_TURF, the Cell's claimed mark; "red" only
+## for HARM. CO2 batch 1: red is reserved, so no stamp word is red).
 @export var stamp_px: int = 20
 @export var stamp_tilt: float = -6.0
 @export var stamp_box_px: float = 2.4
@@ -293,9 +294,17 @@ static func shared() -> NotebookLook:
 	return _shared
 
 
-## The ink of stamp word `word` (its key, e.g. "BANKED"): green or red (red when the look names none).
+## The ink of stamp word `word` (its key, e.g. "BANKED"): the look's named ink (`stamp_inks`), the pen when it names
+## none (CO2 batch 1: red is reserved, so an unnamed stamp is never red).
 func stamp_ink(word: String) -> Color:
-	return green_pen if String(stamp_inks.get(word, "red")) == "green" else red_pen
+	match String(stamp_inks.get(word, "ink")):
+		"green":
+			return green_pen
+		"turf":
+			return Palette.CELL_TURF
+		"red":
+			return red_pen
+	return pen
 
 
 ## The rarity ink of `rarity` ("common" / "uncommon" / "rare"; the common ink when unknown).

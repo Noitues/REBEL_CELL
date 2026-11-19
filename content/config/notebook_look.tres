@@ -96,11 +96,11 @@ stamp_inner_px = 4.0
 pool_k = 0.18
 stamp_inks = {
 "BANKED": "green",
-"ELITE DOWN": "red",
-"NO FIGHT": "red",
-"RACK TAKEN": "red",
-"ROUTER CLEARED": "red",
-"SITE CLAIMED": "red"
+"ELITE DOWN": "ink",
+"NO FIGHT": "ink",
+"RACK TAKEN": "ink",
+"ROUTER CLEARED": "ink",
+"SITE CLAIMED": "turf"
 }
 halo_pad = 14.0
 halo_core_px = 2.5
