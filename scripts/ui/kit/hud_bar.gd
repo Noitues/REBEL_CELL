@@ -106,6 +106,7 @@ func _init() -> void:
 	row.add_theme_constant_override("separation", ROW_SEPARATION_PX)
 	add_child(row)
 	menu_button = Button.new()
+	menu_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	menu_button.name = "MenuButton"
 	menu_button.text = tr("MENU")
 	menu_button.tooltip_text = UiTip.fold(tr("Pause: options, codex, save and quit."))
@@ -132,6 +133,7 @@ func _init() -> void:
 	# H24 S4: the bar shows its words as given, translated once here.
 	TextDb.shown_as_given(self)
 	loadout_button = Button.new()
+	loadout_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	loadout_button.name = "ViewLoadout"
 	loadout_button.text = tr("VIEW LOADOUT")
 	loadout_button.tooltip_text = UiTip.fold(tr("The operative's deck and spinner (hub core and inner ring included)."))
@@ -141,6 +143,7 @@ func _init() -> void:
 	loadout_button.visible = false
 	row.add_child(loadout_button)
 	daemon_button = Button.new()
+	daemon_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	daemon_button.name = "Daemons"
 	daemon_button.flat = true
 	daemon_button.tooltip_text = UiTip.fold(tr("The installed Daemons. Opens the tray: each sigil shows what its Daemon does."))
@@ -287,7 +290,7 @@ func set_daemons(ids: Array[StringName]) -> void:
 
 func _draw_daemon_icon() -> void:
 	var c := daemon_button.size * 0.5 + Vector2(DAEMON_ICON_SHIFT_X, 0)
-	var hot := daemon_button.is_hovered() or daemon_button.has_focus()
+	var hot := daemon_button.is_hovered()
 	if daemon_ids.size() > 1:
 		DaemonSigil.draw_sigil(daemon_button, c + DAEMON_SIGIL2_OFFSET, DAEMON_SIGIL2_SIZE, daemon_ids[1])
 	if daemon_ids.is_empty():

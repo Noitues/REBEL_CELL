@@ -200,9 +200,6 @@ func _init(p_slot: String = "", p_summary: Dictionary = {}, p_crew: Array = [], 
 	delete_button = del
 	delete_button.name = "Delete"
 	delete_button.pressed.connect(func() -> void: delete_pressed.emit(slot))
-	for b in [load_button, delete_button]:
-		(b as Control).focus_entered.connect(_hold.bind(true))
-		(b as Control).focus_exited.connect(_hold.bind(false))
 
 
 func _ready() -> void:
@@ -226,13 +223,7 @@ func _lay() -> void:
 	folder.queue_redraw()
 
 
-## The slot takes / gives back the focus: it lies straight and lifted while it holds it (round 44).
-func _hold(_on: bool) -> void:
-	_held = load_button.has_focus() or delete_button.has_focus()
-	_lay()
-
-
-## True while one of the slot's actions holds the focus (the folder lies straight).
+## True while the slot lies straight (round 44 straightened a focused slot; A-219: no UI focus, so it keeps its tilt).
 func held() -> bool:
 	return _held
 

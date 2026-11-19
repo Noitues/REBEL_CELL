@@ -45,7 +45,7 @@ var raid_next: Dictionary = {}:
 var interactive: bool = false:
 	set(v):
 		interactive = v
-		focus_mode = Control.FOCUS_ALL if v else Control.FOCUS_NONE
+		focus_mode = Control.FOCUS_NONE if v else Control.FOCUS_NONE
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if v else Control.CURSOR_ARROW
 		queue_redraw()
 var look: HeatGaugeLook = LOOK
@@ -58,8 +58,6 @@ func _init() -> void:
 	custom_minimum_size = gauge_size()
 	mouse_entered.connect(_set_hot.bind(true))
 	mouse_exited.connect(_set_hot.bind(false))
-	focus_entered.connect(queue_redraw)
-	focus_exited.connect(queue_redraw)
 
 
 func _ready() -> void:
@@ -97,7 +95,7 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	var click := event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
 		and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
-	if click or (has_focus() and event.is_action_pressed(&"ui_accept") and not event.is_echo()):
+	if click:
 		pressed.emit()
 		accept_event()
 
@@ -212,7 +210,7 @@ func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	var col := band_color()
 	HudSkin.draw_terminal_panel(self, r, col, HudSkin.TERMINAL_BG)
-	if interactive and (_hot or has_focus()):
+	if interactive and _hot:
 		draw_rect(r.grow(-2.0), Color(col, look.hover_alpha))
 	var mono := HudSkin.mono()
 	var disp := Palette.display()

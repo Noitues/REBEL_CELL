@@ -51,8 +51,6 @@ var resume_button: HoloSticker
 var abandon_run_button: Button = null
 var abandon_campaign_button: Button = null
 var exit_dialog: ConfirmDialog = null
-## Who had focus before the menu opened (the combat hand); it gets it back on close.
-var _return_focus: Control = null
 
 
 ## Menu size: wide enough for the Controls grid and Accessibility switches at text scale
@@ -342,16 +340,6 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED or what == NOTIFICATION_READY:
 		if is_visible_in_tree():
 			_cover_screen.call_deferred()
-			var owner := UiFocus.owner_of(self)
-			if owner != null and not is_ancestor_of(owner):
-				_return_focus = owner
-			UiFocus.trap.call_deferred(self)
-			UiFocus.focus_first(_menu)
-		elif _return_focus != null and is_instance_valid(_return_focus) and _return_focus.is_visible_in_tree():
-			_return_focus.grab_focus.call_deferred()
-	elif what == NOTIFICATION_PREDELETE or what == NOTIFICATION_EXIT_TREE:
-		if _return_focus != null and is_instance_valid(_return_focus) and _return_focus.is_inside_tree():
-			_return_focus.grab_focus.call_deferred()
 
 
 ## Stretches the backdrop over the whole viewport, wherever the menu sits.
@@ -562,7 +550,6 @@ func show_options() -> void:
 	_close_sub(false)
 	settings_panel = SettingsPanel.new()
 	settings_panel.closed.connect(_close_sub)
-	settings_panel.trap_focus = true
 	settings_panel.context = tr("PAUSED")
 	settings_panel.max_height = sub_room().y - settings_panel.sticker_rise()
 	settings_panel.max_width = sub_room().x
@@ -580,15 +567,14 @@ func show_codex() -> void:
 	codex_note.name = "Codex"
 	box.add_child(codex_note)
 	var back := Button.new()
+	back.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	back.text = tr("Back")
 	back.name = "CodexBack"
 	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	back.pressed.connect(_close_sub)
 	box.add_child(back)
 	codex_note.max_height = room.y - back.get_combined_minimum_size().y - UiTheme.SP_S
-	codex_note.section_shown.connect(func(_n: String) -> void: UiFocus.trap(box))
 	_open_sub(box)
-	back.grab_focus.call_deferred()
 
 
 ## Shows `page` centred over the scrim, the sticker menu hidden, focus held inside it.
@@ -608,8 +594,6 @@ func _open_sub(page: Control) -> void:
 	_panel.visible = false
 	PageTransition.enter(page, PageTransition.Look.GLASS)
 	UiWrap.fit(page)
-	UiFocus.trap.call_deferred(page)
-	UiFocus.focus_first(page)
 
 
 ## While a page is open its room follows the screen's subtitles' band (a screen docks it a frame
@@ -670,8 +654,6 @@ func _close_sub(back_to_menu: bool = true) -> void:
 		_sub_host.visible = false
 	if _panel != null:
 		_panel.visible = true
-	UiFocus.trap.call_deferred(self)
-	UiFocus.focus_first(_menu)
 
 
 func _unhandled_input(event: InputEvent) -> void:

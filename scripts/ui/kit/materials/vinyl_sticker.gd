@@ -39,8 +39,8 @@ const BORDER_PX := 18.0
 ## verbs) to 0.27 (CANCEL at 28 px); `EDGE_SHARE` of the lettering keeps menu stickers at about 0.2.
 const EDGE_SHARE := 0.14
 const EDGE_MAX_PX := 8.0
-## Designer 2026-10-06 (B1d): focus and hover are the PEEL-BACK only (the lift, the grow and the corner curl,
-## HOVER_CURL); the holo-foil (`rainbow`) gloss belongs to the ONE scheduled sweep (StickerSweepQueue), never to focus.
+## Designer 2026-10-06 (B1d): hover is the PEEL-BACK only (A-219.2: no UI focus) (the lift, the grow and the corner curl,
+## HOVER_CURL); the holo-foil (`rainbow`) gloss belongs to the ONE scheduled sweep (StickerSweepQueue), never to hover.
 const KEYLINE_PX := 5.0
 ## draw_string_outline's size is the outline's whole width (both sides of the contour):
 ## a reach of r px out from the glyph takes an outline of r x this.
@@ -84,7 +84,7 @@ const PEEL_FADE_SHARE := 0.35
 const FLUTTER_LOW := 0.08
 const HOVER_LIFT := 0.6
 const HOVER_CURL := 0.12
-## The focus / hover peel-back's entry (round 44 B_menus: a fixed 45 degree fold at the top-right corner) and the
+## The hover peel-back's entry (round 44 B_menus: a fixed 45 degree fold at the top-right corner) and the
 ## game's reference height its px are measured at (the 1080p concept board).
 const PEEL_BACK := &"sticker_peel_back"
 const PEEL_BACK_BOARD_H := 1080.0
@@ -196,7 +196,7 @@ var rainbow: float = 0.0:
 		rainbow = v
 		_sync()
 
-## 0..1: the peel-back of the focus / hover (the fold's leg grows to `peel_px()`).
+## 0..1: the peel-back of the hover (the fold's leg grows to `peel_px()`).
 var peel_back: float = 0.0:
 	set(v):
 		peel_back = v
@@ -575,7 +575,7 @@ func _draw_word_base() -> void:
 	_base.draw_set_transform(Vector2.ZERO, 0.0)
 	var room := fold_room_rect()
 	if room.has_area():
-		# 1B-STICKER F1: the fold room is a drawn tab of the die-cut (white edge), so the focus fold has a corner to cut
+		# 1B-STICKER F1: the fold room is a drawn tab of the die-cut (white edge), so the hover fold has a corner to cut
 		_draw_tab(room.grow(edge()), Palette.STICKER_DIE_CUT, reach)
 	var cap := float(_px) * CAP_SHARE
 	for y in _lines_y:

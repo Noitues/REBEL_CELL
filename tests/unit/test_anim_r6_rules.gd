@@ -92,14 +92,18 @@ func test_a_speed_press_seen_first_by_another_helper_skips_no_step() -> void:
 	var d2 := _playout_with_typing()
 	var panel2: RaidPlayoutPanel = d2["panel"]
 	var label2: Label = d2["label"]
-	var two := panel2.find_child("Speed2x", true, false) as Button
-	two.grab_focus()
 	await _a_step_plays(panel2)
 	panel2._clock = 0.0
-	var accept := _key(KEY_ENTER)
-	assert_true(panel2.motion_passes(accept), "accept on 2x drives the playout")
+	# A-219.2: no UI focus, so the press is the mouse's click on 2x.
+	var two := panel2.find_child("Speed2x", true, false) as Button
+	var accept := InputEventMouseButton.new()
+	accept.button_index = MOUSE_BUTTON_LEFT
+	accept.pressed = true
+	accept.global_position = two.get_global_rect().get_center()
+	accept.position = accept.global_position
+	assert_true(panel2.motion_passes(accept), "a click on 2x drives the playout")
 	(label2.get_node(NodePath(Typing.NODE_NAME)) as Typing)._input(accept)
-	assert_eq(panel2._clock, 0.0, "accept on 2x seen first by Typing skips no step")
+	assert_eq(panel2._clock, 0.0, "a click on 2x seen first by Typing skips no step")
 	assert_false(Typing.typing(label2), "the typing completes")
 
 
@@ -290,12 +294,11 @@ const NOT_SKIPPABLE := {
 	"res://scripts/ui/kit/city_map_overlay.gd": "selection, outline and route pulses answer the pointer; the drop and the raid are DropLayer's and the playout's (both registered)",
 	"res://scripts/ui/kit/combat_fx_layer.gd": "plays under the SEND IT replay, whose skip ends the layer",
 	"res://scripts/ui/kit/crew_card.gd": "the Polaroid's tilt is a hover state",
-	"res://scripts/ui/kit/focus_tip.gd": "a tip fades in on focus: the answer to the focus move itself",
+	"res://scripts/ui/kit/focus_tip.gd": "a tip fades in on its show: the answer to the move itself",
 	"res://scripts/ui/kit/forecast_stamp.gd": "the forecast stamp resolves inside the raid playout's step (registered)",
 	"res://scripts/ui/kit/grid_map_view.gd": "the selection ring and the minimap pulse answer the pointer",
 	"res://scripts/ui/kit/kit_state.gd": "ART-0 F: the refused flash answers the refused press itself",
 	"res://scripts/ui/kit/refusal_mark.gd": "ART-0 F: the refused flash answers the refused press itself",
-	"res://scripts/ui/kit/ui_focus.gd": "ART-0 F: the pad focus scale is a focus state (it holds while focused)",
 	"res://scripts/ui/kit/map_legend.gd": "the key folds on its own press: the answer to that press",
 	"res://scripts/ui/kit/motion.gd": "the kit itself (its callers register)",
 	"res://scripts/ui/kit/motion_values.gd": "the kit itself (its callers register)",

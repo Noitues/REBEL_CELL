@@ -34,7 +34,7 @@ func _init(p_data: Dictionary = {}) -> void:
 	name = "RouteOverview"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 
 
 func _ready() -> void:
@@ -67,6 +67,7 @@ func _ready() -> void:
 	note.add_theme_color_override("font_color", Palette.TEXT_MID)
 	window.body.add_child(note)
 	close_button = Button.new()
+	close_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	close_button.name = "CloseOverview"
 	close_button.text = tr("CLOSE [Z]")
 	close_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -74,7 +75,6 @@ func _ready() -> void:
 	window.body.add_child(close_button)
 	window.reset_size()
 	window.position = ((get_viewport_rect().size - window.size) * 0.5).floor()
-	close_button.grab_focus.call_deferred()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

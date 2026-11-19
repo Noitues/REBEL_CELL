@@ -60,8 +60,6 @@ static func attach(p_menu: Control) -> MenuMotion:
 	p_menu.set_meta(&"menu_motion", m)
 	for b in p_menu.get_children():
 		if b is Button:
-			(b as Button).focus_entered.connect(m._on_focus.bind(b))
-			(b as Button).focus_exited.connect(m._on_blur.bind(b))
 			if m.get_parent() == null:
 				# Lives on the first line until a line takes focus (freed with the menu).
 				b.add_child(m)
@@ -351,5 +349,3 @@ func _draw() -> void:
 		if outline > 0 and _type_outline.a > 0.0:
 			draw_string_outline(font, base, part, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, outline, _type_outline)
 		HighContrast.draw_text(self, font, base, part, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _type_color)
-	if _line.has_focus() and _caret_on() and _line.text != "" and _line.alignment == HORIZONTAL_ALIGNMENT_LEFT:
-		draw_rect(caret_rect(), Color(_line.get_theme_color(&"font_focus_color"), 0.85))

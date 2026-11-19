@@ -2,15 +2,15 @@ class_name ConfirmDialog
 extends Control
 ## A confirm: a terminal panel (`> CONFIRM // <TITLE>`, ART_BIBLE v2 §4.13, round 33
 ## `abandon_dialog`) with the question and its body, a yellow vinyl sticker for the safe
-## answer (CANCEL, default focus) and a pink one for the committing verb (§2.10: two-sticker
+## answer (CANCEL) and a pink one for the committing verb (§2.10: two-sticker
 ## choice), each with its small terminal caption. Emits confirmed or cancelled and frees
 ## itself. Used for quitting, deleting saves and abandoning campaigns.
 ## ART-0 F (ported from art-pass W8a, ART_BIBLE v1 §10 / v2 SCRIM): it is a modal: a
 ## GlassScrim backdrop behind it takes the clicks meant for the page, it opens and closes
 ## with PageTransition's modal motion (`open_modal` / `close_modal`), and a page change
 ## waits for it to close (`PageTransition.after_modals`).
-## ART-2 2D: restyled on F's behaviour (the scrim, the modal motion, the focus trap and the
-## safe answer's default focus are F's, unchanged).
+## ART-2 2D: restyled on F's behaviour (the scrim and the modal motion are F's, unchanged).
+## A-219.2: no UI focus; Enter / Esc (and the unprinted A / B) answer, the mouse clicks.
 
 signal confirmed
 signal cancelled
@@ -33,13 +33,13 @@ const TEXT_INSET := 60.0
 const BUTTON_GAP := 48
 ## A-077: the dialog's words sit in from the frame by the title line's inset (`HudDialogPanel.PAD` x 0.5, px at text 1.0).
 const TEXT_PAD := HudDialogPanel.PAD * 0.5
-## A-077: room kept each side of the sticker row for a focused sticker's grow, tilt and peel (px at text 1.0),
-## so the focused stickers stay inside the dialog's inner frame (A-217: no halo; the room is kept as laid out).
+## A-077: room kept each side of the sticker row for a hovered sticker's grow, tilt and peel (px at text 1.0),
+## so the hovered stickers stay inside the dialog's inner frame (A-217: no halo; the room is kept as laid out).
 const FOCUS_ROOM := 14.0
-## The focused sticker's reach past its body (px at text 1.0): the grow and tilt (A-077's room, kept as laid out when
+## The hovered sticker's reach past its body (px at text 1.0): the grow and tilt (A-077's room, kept as laid out when
 ## the halo went, A-217).
 const STICKER_REACH_PX := 14.0
-## A-077: room kept between a sticker and its caption for a focused sticker's grow and tilt (px at text 1.0).
+## A-077: room kept between a sticker and its caption for a hovered sticker's grow and tilt (px at text 1.0).
 const CAPTION_ROOM := STICKER_REACH_PX + 8.0
 ## Layout frames waited before the sticker room is measured (each re-measures), and the slack past the halo (px).
 const FIT_PASSES := 3
@@ -135,7 +135,7 @@ func _sticker(row: Container, word: String, note: String, paint: Color) -> Butto
 
 
 ## TITLE1b: a text field under the question (the new-campaign dialog's seed): `field` is the caller's LineEdit, shown in
-## the terminal's mono; Enter in it answers yes. CANCEL keeps the dialog's default focus (the two-sticker rule).
+## the terminal's mono; Enter in it answers yes (the field takes a click to type in; A-219.2).
 func add_field(field: LineEdit) -> void:
 	var s := Settings.text_scale
 	field.add_theme_font_override("font", HudSkin.body())
@@ -217,6 +217,7 @@ func use_terminal_yes(word: String, key_hint: String = "") -> Button:
 	row.remove_child(old)
 	old.queue_free()
 	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	b.name = "Yes"
 	b.text = ("%s  %s" % [tr(word), key_hint]).strip_edges()
 	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -237,8 +238,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouse and is_inside_tree() and not panel.get_global_rect().has_point((event as InputEventMouse).global_position):
 		get_viewport().set_input_as_handled()
 		return
-	# CO2 batch 3 (keyboard reads [ENTER] / [ESC], never pad letters): Enter is the commit, wherever the focus is (Space
-	# still presses the focused answer); a held confirm (AbandonDialog) holds it. Taken before the focused control.
+	# CO2 batch 3 (keyboard reads [ENTER] / [ESC], never pad letters): Enter is the commit (A-219.2: no
+	# UI focus); a held confirm (AbandonDialog) holds it. Taken before the seed field.
 	var k := event as InputEventKey
 	if k != null and not k.echo and (k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER) and is_inside_tree() 			and not is_queued_for_deletion():
 		get_viewport().set_input_as_handled()
@@ -355,10 +356,6 @@ func _close() -> void:
 		queue_free()
 
 
-## Who had focus before the dialog opened; it gets focus back when the dialog closes.
-var _return_focus: Control = null
-
-
 func _enter_tree() -> void:
 	StickerSweepQueue.calm_enter(self)  # no scheduled sweep on any sticker while a confirm is open (B1d)
 
@@ -369,7 +366,6 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	_print_answer_keys()
-	_return_focus = UiFocus.owner_of(self)
 	# ART-0 F: a modal over a SCRIM (the page behind blurred and dimmed; it takes the clicks
 	# meant for the page), opened with the modal motion.
 	var scrim := GlassScrim.backdrop_for(self, get_viewport_rect().size, Palette.SCRIM_DIALOG_ALPHA)
@@ -378,11 +374,7 @@ func _ready() -> void:
 	PageTransition.open_modal(self)
 	# The panel drops in (Animation pass ANIM-6); a press during the drop completes it.
 	PageTransition.enter(panel, PageTransition.Look.GLASS)
-	UiFocus.trap.call_deferred(self)  # Yes <-> No, and never out to the screen behind
-	# Pad / keyboard: the safe answer takes focus.
-	if no_button != null:
-		no_button.grab_focus.call_deferred()
-	# A-077: the focused (grown, tilted, haloed) stickers stay inside the inner frame: measured once the layout is in.
+	# A-077: the hovered (grown, tilted) stickers stay inside the inner frame: measured once the layout is in.
 	for i in FIT_PASSES:
 		await get_tree().process_frame
 		if not is_inside_tree():
@@ -390,7 +382,7 @@ func _ready() -> void:
 		_fit_room()
 
 
-## A-077: widens the sticker row's side room by however far a focused sticker (its die-cut grown to the hover
+## A-077: widens the sticker row's side room by however far a hovered sticker (its die-cut grown to the hover
 ## amplitude, tilted, plus the lime halo) would reach past the panel body's frame, on the side it reaches furthest
 ## (the row is centred, so both sides take it). Every two-sticker dialog goes through here.
 func _fit_room() -> void:
@@ -418,7 +410,3 @@ func _fit_room() -> void:
 	_room.add_theme_constant_override("margin_left", _room.get_theme_constant("margin_left") + more)
 	_room.add_theme_constant_override("margin_right", _room.get_theme_constant("margin_right") + more)
 
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_EXIT_TREE and _return_focus != null and is_instance_valid(_return_focus) 			and _return_focus.is_inside_tree() and not _return_focus.is_queued_for_deletion():
-		_return_focus.grab_focus.call_deferred()

@@ -329,13 +329,10 @@ func test_slots_fit_and_focus_reaches_every_action_at_every_text_scale() -> void
 			# A whole case file (tab to actions) shows in the panel's view at every scale (M14 12Q-MENUS: at 2.0
 			# the actions stand beside the folder, so the card is as tall as its folder).
 			var view := win.fit.scroll.get_global_rect()
-			var focused := get_viewport().gui_get_focus_owner()
-			for c in cards:
-				if focused != null and c.is_ancestor_of(focused):  # G2R2-3: the brief folder at 1.6+ shows the whole case file at 2.0 too
-					assert_true(view.grow(1.0).encloses(c.get_global_rect()), "%d used, %.1f: the focused case file %s whole in the view %s" % [used, scale, c.get_global_rect(), view])
-			assert_not_null(focused, "%d used, %.1f: an action holds the focus" % [used, scale])
-			if focused != null:
-				assert_true(view.grow(1.0).encloses(focused.get_global_rect()), "%d used, %.1f: the focused %s %s in the view %s" % [used, scale, focused.name, focused.get_global_rect(), view])
+			# A-219.2: nothing holds focus; the first case file shows whole in the view (G2R2-3: the brief folder at 1.6+).
+			assert_null(get_viewport().gui_get_focus_owner(), "%d used, %.1f: nothing holds focus" % [used, scale])
+			if not cards.is_empty():
+				assert_true(view.grow(1.0).encloses(cards[0].get_global_rect()), "%d used, %.1f: the first case file %s whole in the view %s" % [used, scale, cards[0].get_global_rect(), view])
 			for c in cards:
 				var f := c.folder.get_global_rect()
 				assert_lte(f.size.x, SCREEN.size.x, "a card fits the width at %.1f" % scale)
@@ -419,14 +416,14 @@ func test_the_confirm_is_yellow_cancel_by_default_and_a_pink_verb() -> void:
 	var d: ConfirmDialog = t._confirm
 	# The round 33 abandon dialog on 2D's ConfirmDialog: abandon.py's own stickers (yellow
 	# CANCEL, the pink verb, baked with their focus halo), the delete is destructive (CANNOT
-	# UNDO) and names its verb; CANCEL keeps the focus.
+	# UNDO) and names its verb; nothing takes focus (A-219.2).
 	assert_true(d.no_button is VerbSticker and d.yes_button is VerbSticker, "two vinyl stickers")
 	assert_true((d.no_button as VerbSticker).uses_art() and (d.yes_button as VerbSticker).uses_art(), "the concept's baked stickers")
 	assert_eq((d.no_button as VerbSticker).fill, VerbSticker.Fill.YELLOW, "the safe answer is yellow")
 	assert_eq((d.yes_button as VerbSticker).fill, VerbSticker.Fill.PINK, "the verb is pink")
 	assert_eq(d.yes_button.text, "DELETE", "the committing verb")
 	assert_true(d.panel.destructive, "a delete says it cannot be undone")
-	assert_eq(get_viewport().gui_get_focus_owner(), d.no_button, "CANCEL holds the default focus")
+	assert_null(get_viewport().gui_get_focus_owner(), "nothing holds focus (A-219.2)")
 	var esc := InputEventAction.new()
 	esc.action = &"ui_cancel"
 	esc.pressed = true
@@ -463,18 +460,15 @@ func test_the_codex_and_stats_pages_fit_over_the_ticker_at_every_text_scale() ->
 		await _frames(1)
 
 
-func test_a_page_entering_late_leaves_the_focus_on_the_open_confirm() -> void:
+## A-219.2: no UI focus under an open confirm either.
+func test_an_open_confirm_holds_no_focus_and_its_header_has_its_own_canvas_item() -> void:
 	_saved_campaign()
 	var t := _title()
 	await _frames(2)
 	t.confirm_delete("gut_art10")
 	await _frames(2)
 	var d: ConfirmDialog = t._confirm
-	assert_eq(get_viewport().gui_get_focus_owner(), d.no_button, "CANCEL holds the focus")
-	# The main page's enter finishing after the confirm opened (windowed, its motion runs).
-	t._page_focus(t._panel, t.verbs[0])
-	await _frames(1)
-	assert_eq(get_viewport().gui_get_focus_owner(), d.no_button, "the page behind never takes the focus")
+	assert_null(get_viewport().gui_get_focus_owner(), "nothing holds focus")
 	# The header's words are not under the CRT material (it samples the MSDF atlas raw).
 	var internal := d.panel.get_children(true).filter(func(c: Node) -> bool: return c.name == "HeaderWords")
 	assert_eq(internal.size(), 1, "the header's words have their own canvas item")
@@ -532,7 +526,7 @@ func test_sticker_motions_show_their_end_state_headless() -> void:
 		s._press(false)
 		s._hot(false)
 		assert_almost_eq(shown.scale.x, 1.0, 0.001, "rest")
-		assert_true(UiFocus.META_NO_SCALE in s.get_meta_list(), "a sticker grows itself: no pad focus scale")
+		assert_eq(s.focus_mode, Control.FOCUS_NONE, "a sticker takes no focus (A-219.2)")
 	pink.disabled = true
 	assert_eq(pink.state(), KitState.DISABLED)
 	assert_gt(pink.get_combined_minimum_size().x, 0.0, "it takes the kit sticker's size")
@@ -583,7 +577,7 @@ func test_options_rows_are_switches_tiles_and_drive_settings() -> void:
 	await _frames(1)
 	assert_true(panel.reduce_check is CrtSwitch, "a switch row")
 	assert_eq((panel.reduce_check as CrtSwitch).parts()[0], "REDUCE EFFECTS", "the name in CAPS")
-	assert_true(UiFocus.META_NO_SCALE in panel.reduce_check.get_meta_list(), "full-width rows never scale on pad focus (ART-0 carry-over)")
+	assert_eq(panel.reduce_check.focus_mode, Control.FOCUS_NONE, "a row takes no focus (A-219.2)")
 	var was := Settings.reduce_motion
 	panel.reduce_motion_check.button_pressed = not was
 	assert_eq(Settings.reduce_motion, not was, "the switch drives Settings")

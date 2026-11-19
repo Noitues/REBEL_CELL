@@ -325,7 +325,7 @@ func test_the_abandon_run_dialog_shows_the_preview_as_its_costs() -> void:
 	assert_true(d.heat_label.text.contains(TextDb.signed(int(p["heat"]))), "the Heat line is the preview's Heat (%s)" % d.heat_label.text)
 	assert_eq(d.heat_label.get_theme_color(&"font_color"), Palette.HARM)
 	assert_eq(d.kept_label.get_theme_color(&"font_color"), Palette.GAIN, "what stays reads in GAIN")
-	assert_eq(get_viewport().gui_get_focus_owner(), d.no_button, "CANCEL has the default focus")
+	assert_null(get_viewport().gui_get_focus_owner(), "nothing holds focus (A-219.2)")
 	assert_true(d.hold_to_confirm, "BURN IT is held on the pad")
 
 
@@ -333,7 +333,6 @@ func test_burn_it_needs_the_hold_on_the_pad_and_a_click_on_the_mouse() -> void:
 	var d: AbandonDialog = add_child_autofree(ExitDialogs.abandon_run(_start().abandon_preview()))
 	await _frames(2)
 	watch_signals(d)
-	d.yes_button.grab_focus()
 	d._on_verb_input(_accept(true))
 	assert_true(d.holding, "A down starts the hold")
 	assert_signal_not_emitted(d, "confirmed", "a press alone never confirms")
@@ -366,7 +365,7 @@ func test_the_abandon_campaign_dialog_shows_its_costs() -> void:
 	assert_true(d.panel.destructive)
 	assert_true(d.cost_words().has("37"), "the campaign's Heat")
 	assert_true(d.hold_to_confirm)
-	assert_eq(get_viewport().gui_get_focus_owner(), d.no_button)
+	assert_null(get_viewport().gui_get_focus_owner(), "nothing holds focus (A-219.2)")
 
 
 func test_the_quit_confirm_is_not_destructive_and_says_its_keys() -> void:
@@ -376,7 +375,7 @@ func test_the_quit_confirm_is_not_destructive_and_says_its_keys() -> void:
 		assert_true(d.panel.header_text().contains("QUIT"), d.panel.header_text())
 		assert_false(d.panel.destructive, "quitting loses nothing")
 		assert_false(d is AbandonDialog)
-		assert_eq(get_viewport().gui_get_focus_owner(), d.no_button, "CANCEL has the default focus")
+		assert_null(get_viewport().gui_get_focus_owner(), "nothing holds focus (A-219.2)")
 		d.queue_free()
 		await _frames(1)
 

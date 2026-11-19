@@ -60,14 +60,12 @@ func _init(p_text: String = "", p_paper: Color = Palette.NOTE_YELLOW, p_tilt: fl
 	tilt = p_tilt
 	flat = true
 	clip_text = true  # the sticker measures and draws its own lettering (_fit)
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
 		add_theme_color_override(key, Color(0, 0, 0, 0))  # the sticker draws its own text
 	mouse_entered.connect(func() -> void: _hot = true; queue_redraw())
 	mouse_exited.connect(func() -> void: _hot = false; queue_redraw())
-	focus_entered.connect(func() -> void: _hot = true; queue_redraw())
-	focus_exited.connect(func() -> void: _hot = false; queue_redraw())
 	KitState.track(self)  # ART-0 F (art pass W2, §6): the six states
 	_fit()
 
@@ -174,6 +172,6 @@ func _draw() -> void:
 	# ART-0 F (§6): the disabled lock and the refused mark on the sticker's face; its focus is
 	# the lime halo above (a sticker's focus, v2 §2.10), never brackets.
 	if not (lock_inside and st == KitState.DISABLED):
-		KitState.draw_frame(self, rr, st, false)
+		KitState.draw_frame(self, rr, st)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	r = r

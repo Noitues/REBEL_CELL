@@ -86,7 +86,8 @@ static func style_chip(b: Button, p_edge: Color = Palette.CLEAR, ink: Color = Pa
 		ink = Palette.INK
 	var states: Dictionary = {"normal": [base, p_edge], "hover": [base.lightened(HOT_LIFT), Palette.TEXT_HI],
 		"pressed": [base.darkened(HOT_LIFT), p_edge], "disabled": [Color(base, OFF_A), Color(p_edge, OFF_A)],
-		"focus": [Color(FILL, 0.0), Palette.FOCUS]}
+		}
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())  # A-219: no focus look
 	for st in states.keys():
 		var g := GlassPanel.new(states[st][0], states[st][1], st == "pressed", false)
 		g.set_content_margin(SIDE_LEFT, UiTheme.SP_M)
@@ -94,7 +95,7 @@ static func style_chip(b: Button, p_edge: Color = Palette.CLEAR, ink: Color = Pa
 		g.set_content_margin(SIDE_TOP, UiTheme.SP_XS)
 		g.set_content_margin(SIDE_BOTTOM, UiTheme.SP_XS)
 		b.add_theme_stylebox_override(st, g)
-	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:  # focus as rest (A-219)
 		b.add_theme_color_override(k, ink)
 	b.add_theme_color_override("font_disabled_color", Color(ink, OFF_A))
 	b.add_theme_font_override("font", Palette.mono())
