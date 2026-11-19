@@ -36,6 +36,15 @@ const PATH := "res://content/config/title_sticker_look.tres"
 @export var line_k: float = 2.0
 @export var line_h: Vector2 = Vector2(1.0, 2.0)
 @export var line_grow_px: float = 2.0
+## TITLE1 (b_title_look.tres `verb_art`): the file key each word bakes to under VerbSticker.ART_DIR (`<key>.png`,
+## `<key>_burst_N.png`); "" = not baked (OVERTHROW keeps the concept's fist art; set a key to bake the kit fist).
+@export var bake_keys: Dictionary = {"BREACH": "breach", "SIMULATE": "simulate", "OVERTHROW": ""}
+## The baked drop shadow (VerbSticker shows concept art with its own shadow): its offset as a share of the lettering
+## size (VerbSticker.SHADOW_SHARE's slant), its alpha (under 0.5, so the die-cut body stays the opaque rect) and the
+## blur (two box-blur passes of this radius, px).
+@export var shadow_offset_k: Vector2 = Vector2(0.05, 0.1)
+@export var shadow_alpha: float = 0.45
+@export var shadow_blur_px: int = 4
 ## The split ghosts' alpha (the concept's 0.95).
 @export var ghost_alpha: float = 0.95
 

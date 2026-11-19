@@ -27,3 +27,11 @@ line_k = 2.0
 line_h = Vector2(1, 2)
 line_grow_px = 2.0
 ghost_alpha = 0.95
+bake_keys = {
+"BREACH": "breach",
+"OVERTHROW": "",
+"SIMULATE": "simulate"
+}
+shadow_offset_k = Vector2(0.05, 0.1)
+shadow_alpha = 0.45
+shadow_blur_px = 4

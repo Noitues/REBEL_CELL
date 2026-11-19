@@ -4,11 +4,12 @@ extends Resource
 ## with the fist), written by tools/art/title_sticker_baker.tscn next to the images. Per word: {rest: the image at rest
 ## (SIMULATE: its calm frame), bursts: the burst frames (same size and die-cut as rest; empty for the others),
 ## lettering_px: the lettering size in the image (StickerArt's convention: show it at px / lettering_px), seed}.
-## The images are the die-cut body only (no shadow); the kit's vinyl shader adds the rim, gloss and shadow.
+## The images are named as VerbSticker loads them (`<key>.png`, `<key>_burst_N.png`, TITLE1's b_title_look `verb_art`),
+## with their own drop shadow, as the concept art they replace.
 ## Read-only at runtime; the scene layout that shows them is build's.
 
-const PATH := "res://assets/ui/menus/stickers/title_baked/title_stickers.tres"
-const DIR := "res://assets/ui/menus/stickers/title_baked/"
+const DIR := VerbSticker.ART_DIR
+const PATH := DIR + "title_stickers.tres"
 
 @export var entries: Dictionary = {}
 

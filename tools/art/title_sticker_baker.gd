@@ -1,10 +1,11 @@
 extends Node
-## A-202 title option A (round 33 ui_chrome, designer-locked): bakes the title's three plan sticker words with the kit's
-## sticker build (TitleStickerCanvas) and writes them, with their index (TitleStickerIndex), under
-## res://assets/ui/menus/stickers/title_baked/:
-##   breach.png, overthrow.png (its last O the rebel fist), simulate.png (the calm frame) and simulate_burst_<n>.png
-##   (the burst frames: the glitch only inside the lettering, the die-cut of the clean word on every frame),
-##   title_stickers.tres.
+## A-202 title option A (round 33 ui_chrome, designer-locked): bakes the title's plan sticker words with the kit's
+## sticker build (TitleStickerCanvas) and writes them where VerbSticker loads title art (TITLE1: b_title_look.tres
+## `verb_art` maps the verb to a key under VerbSticker.ART_DIR, res://assets/ui/menus/stickers/):
+##   breach.png, simulate.png (the calm frame) and simulate_burst_<n>.png (the burst frames: the glitch only inside the
+##   lettering, the die-cut of the clean word on every frame), each with its own drop shadow (TitleStickerShadow), and
+##   the index title_stickers.tres (TitleStickerIndex). The keys are the look's `bake_keys`; a word keyed "" is not
+##   baked (OVERTHROW: the concept's fist art stays; key it to bake the kit's fist, FistPictogram).
 ## The look is content/config/title_sticker_look.tres. Needs the real renderer, so run it windowed, from a worktree:
 ##   python tools/run_windowed.py --log <log> --timeout 600 -- res://tools/art/title_sticker_baker.tscn
 ## Rebuilding = running it again (the same look gives the same images: KitNoise decoration, no game RNG).
@@ -26,21 +27,28 @@ func _bake() -> void:
 	var pink: Array[Color] = [Palette.STICKER_FILL_PINK[0], Palette.STICKER_FILL_PINK[1]]
 	var blue: Array[Color] = [Palette.STICKER_BLUE, Palette.STICKER_BLUE_LOW]
 	var white: Array[Color] = [Palette.STICKER_DIE_CUT, Palette.VINYL_WHITE_LO]
-	idx.entries["BREACH"] = await _plain("BREACH", pink, false, "breach")
-	idx.entries["OVERTHROW"] = await _plain("OVERTHROW", blue, true, "overthrow")
-	idx.entries["SIMULATE"] = await _glitch("SIMULATE", white, "simulate")
+	if _key("BREACH") != "":
+		idx.entries["BREACH"] = await _plain("BREACH", pink, false, _key("BREACH"))
+	if _key("OVERTHROW") != "":
+		idx.entries["OVERTHROW"] = await _plain("OVERTHROW", blue, true, _key("OVERTHROW"))
+	if _key("SIMULATE") != "":
+		idx.entries["SIMULATE"] = await _glitch("SIMULATE", white, _key("SIMULATE"))
 	var err: int = ResourceSaver.save(idx, TitleStickerIndex.PATH)
 	print(DONE if err == OK else "TITLE_STICKER_BAKER save failed %d" % err)
 	get_tree().quit(0 if err == OK else 1)
+
+
+func _key(word: String) -> String:
+	return String(look.bake_keys.get(word, ""))
 
 
 func _plain(word: String, fill: Array[Color], fist: bool, file: String) -> Dictionary:
 	var c := TitleStickerCanvas.new().setup(word, fill, int(look.seeds[word]), fist)
 	var vp := _viewport(c)
 	var art: Image = await _render(vp, c, TitleStickerCanvas.Mode.ART, 0.0)
-	var r: Rect2i = art.get_used_rect()
+	var cut: Image = art.get_region(art.get_used_rect())
 	var path: String = TitleStickerIndex.DIR + file + ".png"
-	art.get_region(r).save_png(ProjectSettings.globalize_path(path))
+	TitleStickerShadow.apply(cut, cut, look).save_png(ProjectSettings.globalize_path(path))
 	vp.queue_free()
 	return {"rest": path, "bursts": [], "lettering_px": float(look.lettering_px), "seed": int(look.seeds[word])}
 
@@ -54,14 +62,15 @@ func _glitch(word: String, fill: Array[Color], file: String) -> Dictionary:
 	var burst_art: Image = await _render(vp, c, TitleStickerCanvas.Mode.ART, look.burst_strength)
 	var calm: Image = TitleStickerGlitch.apply(calm_art, letters, fill_m, 0, look.calm_strength, look)
 	var r: Rect2i = calm.get_used_rect()
+	var cut: Image = calm.get_region(r)  # the one die-cut (and so the one shadow) of every frame
 	var rest: String = TitleStickerIndex.DIR + file + ".png"
-	calm.get_region(r).save_png(ProjectSettings.globalize_path(rest))
+	TitleStickerShadow.apply(cut, cut, look).save_png(ProjectSettings.globalize_path(rest))
 	var bursts: Array = []
 	for ph in look.burst_frames:
 		var b: Image = TitleStickerGlitch.apply(burst_art, letters, fill_m, ph, look.burst_strength, look)
 		TitleStickerGlitch.keep_alpha(b, calm)  # one die-cut: the clean word's
 		var p: String = TitleStickerIndex.DIR + "%s_burst_%d.png" % [file, ph]
-		b.get_region(r).save_png(ProjectSettings.globalize_path(p))
+		TitleStickerShadow.apply(b.get_region(r), cut, look).save_png(ProjectSettings.globalize_path(p))
 		bursts.append(p)
 	vp.queue_free()
 	return {"rest": rest, "bursts": bursts, "lettering_px": float(look.lettering_px), "seed": int(look.seeds[word])}

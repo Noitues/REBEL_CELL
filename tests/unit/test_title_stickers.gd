@@ -1,10 +1,12 @@
 extends GutTest
 ## A-202 title option A (round 33, designer-locked): the baked title plan stickers (tools/art/title_sticker_baker.tscn).
-## - the index lists BREACH, SIMULATE (rest = calm + the look's burst frames) and OVERTHROW, and every image exists;
+## - the index lists every word the look bakes (BREACH, SIMULATE: rest = calm + the look's burst frames), each image
+##   named as VerbSticker loads it (TITLE1 b_title_look `verb_art`: <key>.png, <key>_burst_N.png) and existing;
 ## - SIMULATE's calm and burst frames share ONE die-cut: the same size and the same alpha, pixel for pixel (the
 ##   burst still differs from the calm);
 ## - the glitch never changes alpha and never touches pixels outside the lettering (synthetic image);
-## - OVERTHROW carries the REBEL_CELL red fist; the bake uses no game RNG.
+## - every baked word carries its own soft drop shadow (under 0.5 alpha, so VerbSticker finds the die-cut body) on its
+##   far side; the bake uses no game RNG.
 
 
 func _img(path: String) -> Image:
@@ -14,16 +16,26 @@ func _img(path: String) -> Image:
 	return img
 
 
-func test_index_lists_the_three_words() -> void:
+func test_index_lists_the_baked_words() -> void:
 	var idx: TitleStickerIndex = load(TitleStickerIndex.PATH) as TitleStickerIndex
 	assert_not_null(idx, "the baker wrote the index")
-	for w: String in ["BREACH", "SIMULATE", "OVERTHROW"]:
-		assert_true(idx.entries.has(w), w)
+	var look := TitleStickerLook.shared()
+	for w: String in look.bake_keys:
+		var key := String(look.bake_keys[w])
+		assert_eq(idx.entries.has(w), key != "", w)
+		if key == "":
+			continue
 		var e: Dictionary = idx.entries[w]
+		assert_eq(String(e["rest"]), VerbSticker.ART_DIR + key + ".png", "%s: VerbSticker's name" % w)
 		assert_not_null(_img(String(e["rest"])), "%s at rest exists" % w)
+		for n in (e["bursts"] as Array).size():
+			assert_eq(String(e["bursts"][n]), VerbSticker.ART_DIR + "%s_burst_%d.png" % [key, n])
 		assert_gt(float(e["lettering_px"]), 0.0)
-	assert_eq((idx.entries["SIMULATE"]["bursts"] as Array).size(), TitleStickerLook.shared().burst_frames)
+	assert_eq((idx.entries["SIMULATE"]["bursts"] as Array).size(), look.burst_frames)
 	assert_true((idx.entries["BREACH"]["bursts"] as Array).is_empty())
+	var verb_art: Dictionary = load("res://content/config/b_title_look.tres").get("verb_art")
+	assert_true(verb_art.values().has(String(look.bake_keys["BREACH"])), "the title's verb_art reads the BREACH key")
+	assert_true(verb_art.values().has(String(look.bake_keys["SIMULATE"])), "the title's verb_art reads the SIMULATE key")
 
 
 func test_simulate_frames_share_one_die_cut() -> void:
@@ -78,22 +90,29 @@ func test_glitch_keeps_alpha_and_stays_inside_the_letters() -> void:
 	assert_eq(TitleStickerGlitch.apply(art, letters, fill, 0, 0.0, look).get_data(), art.get_data(), "strength 0: unchanged")
 
 
-func test_overthrow_carries_the_red_fist() -> void:
+func test_baked_words_carry_their_own_shadow() -> void:
 	var idx: TitleStickerIndex = load(TitleStickerIndex.PATH) as TitleStickerIndex
-	var img: Image = _img(String(idx.entries["OVERTHROW"]["rest"]))
-	var red: int = 0
-	var want: Color = Palette.CORP_REBEL_CELL
-	for y in range(0, img.get_height(), 2):
-		for x in range(0, img.get_width(), 2):
-			var c: Color = img.get_pixel(x, y)
-			if c.a > 0.9 and absf(c.h - want.h) < 0.03 and c.s > 0.6 and c.v > 0.5:
-				red += 1
-	assert_gt(red, 100, "the fist's REBEL_CELL red is on the sticker")
+	for w: String in idx.entries:
+		var img: Image = _img(String(idx.entries[w]["rest"]))
+		var body: Rect2 = VerbSticker._opaque_rect(img)
+		var shade: int = 0
+		for y in range(int(body.end.y), img.get_height()):
+			for x in range(int(body.position.x), int(body.end.x)):
+				var a: float = img.get_pixel(x, y).a
+				assert_true(a <= 0.5, "%s: the shadow stays under the body's alpha cut" % w)
+				if a > 0.05:
+					shade += 1
+		assert_gt(shade, 0, "%s: a shadow falls below the die-cut" % w)
+		var mid := int(body.get_center().y)
+		var right: float = img.get_pixel(int(body.end.x) + 2, mid).a
+		var left: float = img.get_pixel(int(body.position.x) - 3, mid).a
+		assert_gt(right, left, "%s: the shadow falls to the right" % w)
 
 
 func test_bake_uses_no_game_rng() -> void:
 	for p: String in ["res://tools/art/title_sticker_baker.gd", "res://scripts/ui/kit/materials/title_sticker_canvas.gd",
-			"res://scripts/ui/kit/materials/title_sticker_glitch.gd", "res://scripts/ui/kit/materials/fist_pictogram.gd"]:
+			"res://scripts/ui/kit/materials/title_sticker_glitch.gd", "res://scripts/ui/kit/materials/fist_pictogram.gd",
+			"res://scripts/ui/kit/materials/title_sticker_shadow.gd"]:
 		var src: String = FileAccess.get_file_as_string(p)
 		for bad: String in ["randf(", "randi(", "randomize(", "RandomNumberGenerator"]:
 			assert_false(src.contains(bad), "%s uses %s" % [p, bad])
