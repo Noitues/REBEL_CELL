@@ -1,0 +1,155 @@
+extends GutTest
+## CO2 cohesion pass, batch 1 (art-owned): the selection mark is the wax pencil loop (no glow), the fight's result is
+## said once (the stamp, no OURS NOW pencil word beside it), forecast marks step back to the hovered wedge (FOCUS), and
+## the scene lint (tools/cohesion/cohesion_lint.gd: duplicate labels, non-kit lines, emissive route geometry, pencil
+## cover) reads right on synthetic trees and on two capture fixtures (the reward page of golden seed 2's first card
+## pick, the shop with a deck sticker selected).
+
+const CohesionLint := preload("res://tools/cohesion/cohesion_lint.gd")
+const Golden := preload("res://tests/unit/test_campaign_golden.gd")
+const Gen := preload("res://tests/unit/test_street_generator.gd")
+const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
+const SCENE := "res://scenes/b/b_game.tscn"
+const DECK_SIZE := 12
+
+
+func after_each() -> void:
+	BView.free_buried()
+
+
+## A-210: the won fight says it once (WHEEL TAKEN); the pencil word is empty; a lost fight's stamp is unchanged.
+func test_fight_result_is_said_once() -> void:
+	var s := TakeoverState.new()
+	assert_eq(DefaceMarks.outcome_stamp(s), {}, "nothing while the fight runs")
+	s.outcome = "won"
+	var st: Dictionary = DefaceMarks.outcome_stamp(s)
+	assert_eq(String(st["stamp"]), TranslationServer.translate("WHEEL TAKEN"))
+	assert_eq(String(st["pencil"]), "", "no OURS NOW beside the stamp")
+	s.outcome = "lost"
+	assert_eq(String(DefaceMarks.outcome_stamp(s)["stamp"]), TranslationServer.translate("FIGHT LOST"))
+
+
+## Tag clutter rule: at rest every plan mark stays; on hover only the hovered wedge's marks.
+func test_forecast_marks_focus() -> void:
+	var marks: Array[Dictionary] = [{"seg": 0, "text": "8"}, {"seg": 3, "text": "TAKEN"}, {"seg": 5, "text": "4"}]
+	assert_eq(DefaceMarks.focus_marks(marks, -1).size(), 3, "at rest: the plan's marks")
+	var f: Array[Dictionary] = DefaceMarks.focus_marks(marks, 3)
+	assert_eq(f.size(), 1)
+	assert_eq(int(f[0]["seg"]), 3)
+	assert_true(DefaceMarks.focus_marks(marks, 7).is_empty(), "a hovered wedge with no mark: none")
+
+
+## The lint on synthetic trees: duplicates counted, kit strokes allowed, a bare Line2D and an emissive route flagged.
+func test_lint_reads_synthetic_trees() -> void:
+	var root := Control.new()
+	add_child_autofree(root)
+	for t in ["ELITE ROUTER", "Elite Router ", "GO", "12", "SERVER RACK"]:
+		var l := Label.new()
+		l.text = t
+		root.add_child(l)
+	var hidden := Label.new()
+	hidden.text = "SERVER RACK"
+	hidden.visible = false
+	root.add_child(hidden)
+	assert_eq(CohesionLint.duplicate_labels(root), {"ELITE ROUTER": 2}, "case and spaces folded; short words, numbers and hidden labels skipped")
+	assert_true(CohesionLint.shows(root, "server rack"))
+	var bare := Line2D.new()
+	bare.name = "RouteLine"
+	bare.points = PackedVector2Array([Vector2.ZERO, Vector2(50, 0)])
+	root.add_child(bare)
+	var mark := GreasePencilMark.new()
+	root.add_child(mark)
+	mark.add_stroke(PackedVector2Array([Vector2.ZERO, Vector2(40, 10), Vector2(80, 0)]))
+	assert_eq(CohesionLint.non_kit_lines(root), PackedStringArray(["RouteLine"]), "only the bare line")
+	var world := Node3D.new()
+	world.name = "World"
+	root.add_child(world)
+	var lane := MeshInstance3D.new()
+	lane.name = "LaneA"
+	lane.mesh = BoxMesh.new()
+	var glow := StandardMaterial3D.new()
+	glow.emission_enabled = true
+	lane.material_override = glow
+	world.add_child(lane)
+	var roof := MeshInstance3D.new()
+	roof.name = "Roof"
+	roof.mesh = BoxMesh.new()
+	roof.material_override = glow
+	world.add_child(roof)
+	assert_eq(CohesionLint.emissive_routes(root), PackedStringArray(["World/LaneA"]), "an emissive lane, not a roof")
+
+
+## Fixture: golden seed 2's first card pick page with a card picked: the pick is a pencil loop, no glow shader, no
+## non-kit lines, no pencil cover, and no stamp word in red.
+func test_reward_fixture() -> void:
+	var game: BGame = add_child_autofree(load(SCENE).instantiate())
+	var g: Dictionary = Gen.read_json(GOLDEN.path_join("01_seed2_won.json"))
+	var at: int = -1
+	for i in (g["moves"] as Array).size():
+		if String(g["moves"][i]).begins_with("card:"):
+			at = i
+			break
+	var gs: BCampaignSession = Golden.replay("01_seed2_won.json", [], at)["session"]
+	game.gs = gs
+	game.refresh()
+	var v := game.view as BRewardScreen
+	assert_not_null(v, "the reward page is shown")
+	var key: String = gs.c.offer.cards[0]
+	(v.items["card:" + key] as BaseButton).pressed.emit()
+	v = game.view as BRewardScreen
+	await wait_physics_frames(3)
+	var st := v.items["card:" + key] as BRewardSticker
+	assert_true(st.selected)
+	assert_not_null(SelectionLoop.of(st), "the pick carries the pencil loop")
+	for h in v.find_children("AcidHalo*", "AcidHalo", true, false):
+		assert_null((h as CanvasItem).material, "no glow shader on the halo")
+	var rep: Dictionary = CohesionLint.report(v)
+	gut.p("reward fixture lint: %s" % str(rep))
+	assert_eq(rep["non_kit_lines"], PackedStringArray(), "every line on the page is kit pencil")
+	assert_eq(rep["emissive_routes"], PackedStringArray())
+	assert_eq(rep["pencil_cover"], 0, "no UI over the pencil")
+
+
+## Fixture: the MAINFRAME stall with one deck sticker selected: one pencil loop, the cell's wash is clear, no non-kit
+## lines.
+func test_shop_fixture() -> void:
+	var gs: BCampaignSession = BCampaignSession.new_campaign(3)
+	var c: BCampaignState = gs.c
+	var op: BOperativeState = BOperativeState.new()
+	op.id = 91
+	var cls: Array = gs.K.classes.keys()
+	cls.sort()
+	op.cls = String(cls[0])
+	c.crew.append(op)
+	var ks: Array = gs.K.cards.keys()
+	ks.sort()
+	for i in DECK_SIZE:
+		op.deck.append(TakeoverCardState.make(2000 + i, String(ks[i % ks.size()]), 0))
+	c.street = StreetState.new()
+	c.street.op = op.id
+	c.offer = StreetOfferState.new()
+	c.offer.kind = StreetOfferState.K_SHOP
+	c.offer.buy = RewardRules.roll_offer(c, PackedStringArray([op.cls]), 3, true, gs.K.lv("rewardClass"), gs.K)
+	c.offer.free_ok = true
+	c.screen = BCampaignState.SCREEN_SAFE
+	gs.ss = StreetSession.make(c, gs.K)
+	var game: BGame = add_child_autofree(load(SCENE).instantiate())
+	game.gs = gs
+	game.refresh()
+	var view := game.view as BOfferView
+	assert_not_null(view)
+	await get_tree().process_frame
+	assert_true(view.select_move("upgrade:%d" % op.deck[0].id))
+	await wait_physics_frames(3)
+	var loops: int = 0
+	for cell in view.find_child("DeckList", true, false).get_children():
+		var st: BRewardSticker = cell.get_node(^"Sticker") as BRewardSticker
+		if st.selected:
+			assert_not_null(SelectionLoop.of(st), "the selected sticker carries the loop")
+			loops += 1
+	assert_eq(loops, 1)
+	assert_eq(ShopC2Look.shared().pick_wash.a, 0.0, "no wash plate under the pick")
+	var rep: Dictionary = CohesionLint.report(view)
+	gut.p("shop fixture lint: %s" % str(rep))
+	assert_eq(rep["non_kit_lines"], PackedStringArray())
+	assert_eq(rep["pencil_cover"], 0)
