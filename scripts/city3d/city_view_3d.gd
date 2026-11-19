@@ -143,7 +143,12 @@ static var _jobs: Dictionary = {}
 
 ## True where a 3D city can be drawn (not the headless test runner).
 static func can_render() -> bool:
-	return DisplayServer.get_name() != "headless"
+	return headless_build or DisplayServer.get_name() != "headless"
+
+
+## Tools only (tools/raid/export_city_geo.gd): build the views' cities headless (the dummy renderer draws nothing; the
+## models, cameras and seams are the game's), so a headless tool reads the same city and raid state a capture shows.
+static var headless_build: bool = false
 
 
 func _init() -> void:
@@ -326,6 +331,39 @@ static func apply_quiet(m: ShaderMaterial, q: float) -> void:
 ## Critic r5 raid: the buildings' `quiet` now (1.0 when unset or without the material).
 func building_quiet() -> float:
 	return quiet_of(_building_mat)
+
+
+## A-196 raid noir side version: city_building.gdshader's noir_* on the buildings' shared material. `p` holds the
+## uniform values by name without the `noir_` prefix (k, value, sat, slate, slate_k, emit, win_keep, win_emit, warm,
+## warm_k, wall_col, wall_k, wall_r, wall_h); `keep` the kept buildings' world xz rects (x min, z min, x max, z max);
+## `segs` the route's world xz segments (a.x, a.z, b.x, b.z). k 0 (an empty `p`) = off. A view call, no rule reads it.
+func set_noir(p: Dictionary, keep: Array[Vector4], segs: Array[Vector4]) -> void:
+	if _building_mat == null:
+		return
+	apply_noir(_building_mat, p, keep, segs)
+
+
+## A-196: the noir uniforms on material `m` (see set_noir). Static, so it is testable on any material.
+static func apply_noir(m: ShaderMaterial, p: Dictionary, keep: Array[Vector4], segs: Array[Vector4]) -> void:
+	m.set_shader_parameter(&"noir_k", float(p.get("k", 0.0)))
+	for key: String in p:
+		if key != "k":
+			m.set_shader_parameter(StringName("noir_" + key), p[key])
+	var kb: Array[Vector4] = keep.slice(0, NOIR_KEEP)
+	var n_keep: int = kb.size()
+	kb.resize(NOIR_KEEP)
+	m.set_shader_parameter(&"noir_keep", kb)
+	m.set_shader_parameter(&"noir_keep_n", n_keep)
+	var sg: Array[Vector4] = segs.slice(0, NOIR_SEGS)
+	var n_seg: int = sg.size()
+	sg.resize(NOIR_SEGS)
+	m.set_shader_parameter(&"noir_seg", sg)
+	m.set_shader_parameter(&"noir_seg_n", n_seg)
+
+
+## A-196: city_building.gdshader's noir array sizes (kept boxes, route segments).
+const NOIR_KEEP := 16
+const NOIR_SEGS := 64
 
 
 ## Critic r5 raid: `quiet` on material `m` (1.0 when unset or none).
@@ -1676,6 +1714,9 @@ func _process(_delta: float) -> void:
 			break  # the workers have not built any waiting chunk's geometry yet: a frame without a hitch
 		_build_chunk(_pending.pop_at(next))
 		n += 1
+	# RV5: outlines asked for before their chunks were built are made as the chunks arrive
+	if n > 0 and _holo_outline_short:
+		_rebuild_holo_outlines()
 	if _pending.is_empty() and _sea_wait == null and _land_wait == null:
 		set_process(false)
 		model_ready.emit()
@@ -2639,6 +2680,174 @@ func _write_prism_w(prism: int, w: float) -> void:
 	mm.set_instance_custom_data(i, c)
 
 
+
+# --- RV5 holo planning board (A-211) ------------------------------------------------------------------------------------
+
+const HOLO_OUTLINE_SHADER := preload("res://shaders/raid_noir/raid_holo_outline.gdshader")
+## Over the city's post (render_priority -100) and its transparent layers.
+const HOLO_OUTLINE_PRIORITY := 60
+## The board's share now (0 = the city as it is, 1 = the planning board): city_post.gdshader's `holo_k`.
+var holo_k: float = 0.0
+var _holo_hidden: Array[Node3D] = []
+var _holo_outline_mat: ShaderMaterial = null
+var _holo_outline_node: Node3D = null
+var _holo_outline_req: Array[Dictionary] = []
+var _holo_outline_key: String = ""
+var _holo_outline_short: bool = false
+
+
+## RV5: the raid planning board's look on the city (Call Down from the raid view): `k` the board's share (the one uniform
+## the transition tweens), `p` its numbers (BRaidView.holo_params: RaidHoloLook in BU, the active stop's world point, the
+## ping now). Above half the board, the city's transparent dressing (traffic, props, network decals, sky, heat, fx, the map
+## veil, the facade windows, signs, water, beams and park dress) hides: the board is the buildings' wire over the
+## table. View state only.
+func set_holo(k: float, p: Dictionary) -> void:
+	holo_k = clampf(k, 0.0, 1.0)
+	if _post != null:
+		_post.set_shader_parameter(&"holo_k", holo_k)
+		for key: String in p:
+			_post.set_shader_parameter(StringName("holo_" + key), p[key])
+	if _holo_outline_mat != null:
+		_holo_outline_mat.set_shader_parameter(&"holo_k", holo_k)
+		if iso != null:
+			_holo_outline_mat.set_shader_parameter(&"ortho", iso.ortho)
+	if _holo_outline_node != null:
+		_holo_outline_node.visible = holo_k > 0.0
+	var hide: bool = holo_k >= 0.5
+	if hide and _holo_hidden.is_empty():
+		var nodes: Array[Node3D] = []
+		for ln: StringName in [&"network", &"props", &"traffic", &"sky", &"heat", &"fx"]:
+			if layer(ln) != null:
+				nodes.append(layer(ln))
+		if _veil_mi != null:
+			nodes.append(_veil_mi)
+		# the lit dressing drawn over the post (facade windows, signs, beams, water, park dress, pockets, zoom layers)
+		for nd0: Node3D in [facades, neon, water, pocket_node, zoom_layers, _uplinks]:
+			if nd0 != null and is_instance_valid(nd0):
+				nodes.append(nd0)
+		for nd1: Node3D in park_dress_nodes:
+			if nd1 != null and is_instance_valid(nd1):
+				nodes.append(nd1)
+		for nd2b: MeshInstance3D in _hq_beams:
+			if nd2b != null and is_instance_valid(nd2b):
+				nodes.append(nd2b)
+		for nd: Node3D in nodes:
+			if nd.visible:
+				nd.visible = false
+				_holo_hidden.append(nd)
+	elif not hide and not _holo_hidden.is_empty():
+		for nd2: Node3D in _holo_hidden:
+			if is_instance_valid(nd2):
+				nd2.visible = true
+		_holo_hidden.clear()
+
+
+## RV5: the outline overlay's look (RaidHoloLook stop outlines; px at 1080p).
+func set_holo_outline_look(width_px: float, glow_px: float, glow_k: float, gain: float, normal_edge: float, depth_edge: float) -> void:
+	_holo_outline_material()
+	_holo_outline_mat.set_shader_parameter(&"width_px", width_px)
+	_holo_outline_mat.set_shader_parameter(&"glow_px", glow_px)
+	_holo_outline_mat.set_shader_parameter(&"glow_k", glow_k)
+	_holo_outline_mat.set_shader_parameter(&"gain", gain)
+	_holo_outline_mat.set_shader_parameter(&"normal_edge", normal_edge)
+	_holo_outline_mat.set_shader_parameter(&"depth_edge", depth_edge)
+
+
+## RV5: the stop and cell buildings outlined in their stop's colour: `groups` = [{prisms: PackedInt32Array (indices into
+## model.prisms), color: Color}] (RaidHoloKeep.groups). Drawn by a SEPARATE per-chunk outline MultiMesh per source family
+## MultiMesh (a copy of each kept instance: transform and INSTANCE_CUSTOM as the city wrote them, so the copy lies on its
+## building; the stop colour as the outline instance's `stop_col` instance uniform). The city's MultiMeshes and their INSTANCE_CUSTOM (PG4q's
+## look fields) are never written. Rebuilt when the set changes or a chunk the set needs arrives.
+func set_holo_outlines(groups: Array[Dictionary]) -> void:
+	var key: String = str(groups)
+	if key == _holo_outline_key and not _holo_outline_short:
+		return
+	_holo_outline_key = key
+	_holo_outline_req = groups
+	_rebuild_holo_outlines()
+
+
+## RV5 adapter (one function, so it can switch to PG4q's building id -> (chunk, index) lookup when that lands): the
+## [MultiMesh, instance index] drawing prism `prism` now, or [] when its chunk is not built.
+func holo_instance_of(prism: int) -> Array:
+	var at: Array = _inst_of.get(prism, [])
+	if at.is_empty() or not is_instance_valid(at[0]) or int(at[1]) >= (at[0] as MultiMesh).instance_count:
+		return []
+	return at
+
+
+## RV5: how many outline instances are drawn now (tests and the parity tool read it).
+func holo_outline_count() -> int:
+	var n: int = 0
+	if _holo_outline_node != null:
+		for mi: MultiMeshInstance3D in _holo_outline_node.get_children():
+			n += mi.multimesh.instance_count
+	return n
+
+
+func _holo_outline_material() -> ShaderMaterial:
+	if _holo_outline_mat == null:
+		_holo_outline_mat = ShaderMaterial.new()
+		_holo_outline_mat.shader = HOLO_OUTLINE_SHADER
+		_holo_outline_mat.render_priority = HOLO_OUTLINE_PRIORITY
+		_holo_outline_mat.set_shader_parameter(&"holo_k", holo_k)
+	return _holo_outline_mat
+
+
+func _rebuild_holo_outlines() -> void:
+	if _holo_outline_node != null and is_instance_valid(_holo_outline_node):
+		_holo_outline_node.queue_free()
+	_holo_outline_node = null
+	_holo_outline_short = false
+	if _holo_outline_req.is_empty() or model == null:
+		return
+	_holo_outline_material()
+	# per source MultiMesh (one per chunk and family), the kept instances in the request's order
+	var by_src: Dictionary = {}
+	var order: Array[MultiMesh] = []
+	var keys: Array[String] = []
+	for gr: Dictionary in _holo_outline_req:
+		for n: int in gr["prisms"]:
+			var at: Array = holo_instance_of(n)
+			if at.is_empty():
+				_holo_outline_short = true
+				continue
+			var src: MultiMesh = at[0]
+			var gk: String = "%d|%s" % [order.find(src) if order.has(src) else order.size(), (gr["color"] as Color).to_html()]
+			if not order.has(src):
+				order.append(src)
+			if not by_src.has(gk):
+				by_src[gk] = [src, gr["color"], []]
+				keys.append(gk)
+			(by_src[gk][2] as Array).append(int(at[1]))
+	var root := Node3D.new()
+	root.name = "HoloOutlines"
+	root.visible = holo_k > 0.0
+	for gk2: String in keys:
+		var src2: MultiMesh = by_src[gk2][0]
+		var rows: Array = by_src[gk2][2]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = false
+		mm.use_custom_data = true
+		mm.mesh = src2.mesh
+		mm.instance_count = rows.size()
+		mm.custom_aabb = src2.custom_aabb
+		for i in rows.size():
+			var si: int = rows[i]
+			mm.set_instance_transform(i, src2.get_instance_transform(si))
+			mm.set_instance_custom_data(i, src2.get_instance_custom_data(si))
+		var mi := MultiMeshInstance3D.new()
+		mi.name = "Outline_%d" % root.get_child_count()
+		mi.multimesh = mm
+		mi.material_override = _holo_outline_mat
+		mi.set_instance_shader_parameter(&"stop_col", by_src[gk2][1])
+		mi.layers = 1 << (WORLD_LAYER - 1)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)
+	layer(&"buildings").add_child(root)
+	_holo_outline_node = root
+
 func _free_chunk(key: Vector2i) -> void:
 	var e: Dictionary = _chunks.get(key, {})
 	if e.is_empty():
@@ -2726,6 +2935,8 @@ func _apply_building_lod() -> void:
 		var far: Dictionary = _chunks[key].get("far_families", {})
 		for fk: int in far:
 			(far[fk] as MultiMeshInstance3D).multimesh.mesh = CityMeshKit.family_mesh(cfg, fk, CityLod.far_level(cfg, building_lod))
+	if not _holo_outline_req.is_empty():
+		_rebuild_holo_outlines()  # RV5: the outline copies take the new level's meshes
 
 
 # --- Far LOD (M14 perf slice) ------------------------------------------------------------------

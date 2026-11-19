@@ -21,6 +21,9 @@ var fov_deg: float = 0.0
 ## ART zoom rules: the vertical lens shift of a perspective view (share of the frame height the frustum is raised, so the horizon sits at 0.5 + shift) and its near plane (BU; 0 = the view default). 0 = the camera as before.
 var shift_y: float = 0.0
 var near_bu: float = 0.0
+## A-203 drone feed: the camera's roll about its view direction (degrees; 0 = level, every view but the raid
+## feed). Projection, picking and the Camera3D transform all roll with it.
+var roll_deg: float = 0.0
 
 
 ## A camera from the config for view `view_name` ("grid", "raid", "netrun", "close").
@@ -56,7 +59,12 @@ func forward() -> Vector3:
 ## Screen right in world space.
 func right() -> Vector3:
 	var yw := deg_to_rad(yaw_deg)
-	return Vector3(sin(yw), 0.0, cos(yw))
+	var r0 := Vector3(sin(yw), 0.0, cos(yw))
+	if roll_deg == 0.0:
+		return r0
+	var u0: Vector3 = r0.cross(forward())
+	var a := deg_to_rad(roll_deg)
+	return r0 * cos(a) + u0 * sin(a)
 
 
 ## Screen up in world space.
@@ -172,6 +180,8 @@ func copy() -> CityIsoCamera:
 	c.fov_deg = fov_deg
 	c.shift_y = shift_y
 	c.near_bu = near_bu
+	c.roll_deg = roll_deg
+	c.roll_deg = roll_deg
 	return c
 
 

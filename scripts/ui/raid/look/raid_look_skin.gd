@@ -44,6 +44,8 @@ var board_look: RaidBoardLook = null
 var facts_look: RaidFactsLook = null
 ## Art lane B batch 4 (A-159 a): the route's stop marks over the raid city, laid under the view's panels.
 var stop_layer: RaidStopMarksLayer = null
+## A-196: the noir side version's ribbons and ring stacks (null while RaidLook.noir is off).
+var noir_layer: RaidNoirLayer = null
 ## Art lane B batch 4 (A-159 b): crew id -> RaidCrewStates state of the moment shown ({} = no routed raid).
 var crew_states: Dictionary = {}
 ## The stop marks' last state (a rebuild that changes nothing lands no stamp again).
@@ -214,6 +216,20 @@ func _dress_stops() -> void:
 	view.add_child(stop_layer)
 	if view.board != null and is_instance_valid(view.board) and view.board.get_parent() == view:
 		view.move_child(stop_layer, view.board.get_index() + 1)  # over the city and the board, under the panels
+	# A-196: the noir side version's ribbons lie on the city's picture, under the board and every mark
+	stop_layer.noir = view.noir_2d()
+	stop_layer.stage = view.noir_stage_on()
+	# A-196 integration: on the stage only the noir planning layer draws (tags, holo cells); the stop marks are laid
+	# (the moments read their anchors) but not shown
+	stop_layer.visible = not stop_layer.stage
+	noir_layer = null
+	# A-196 integration: the noir stage draws the legs and rings in 3D; the 2D ribbon layer is for the live city only
+	if view.noir_2d():
+		noir_layer = RaidNoirLayer.new()
+		view.add_child(noir_layer)
+		var pic: TextureRect = view.city_picture()
+		if pic != null:
+			view.move_child(noir_layer, pic.get_index() + 1)
 	layout_stops()
 	var sig: String = view.step()
 	var stamped: bool = false
@@ -283,7 +299,8 @@ func layout_stops() -> void:
 		if not ca.has_area() or not cb.has_area():
 			continue
 		var lots: PackedVector2Array = _leg_lots(String(st[int(lg["from"])]["id"]), String(st[int(lg["to"])]["id"]), ca, cb)
-		stop_layer.legs.append({"pts": seam.route(lots), "off": bool(lg["off"]), "style": String(lg["style"])})
+		stop_layer.legs.append({"pts": seam.route(lots), "off": bool(lg["off"]), "style": String(lg["style"]), "from": int(lg["from"]),
+			"lots": lots})
 	stop_layer.stops = st
 	stop_layer.ends = _edge_ends(seam, st, cells, br)
 	stop_layer.compact_rings = not compact_route().is_empty()
@@ -336,6 +353,7 @@ func layout_stops() -> void:
 				sq.append(q)
 		stop_layer.previews.append({"lot": quad, "slots": sq, "stop_i": int(st[i]["i"]), "cells": ids})
 	_grade_city(st)
+	_layout_noir(st, cells, seam)
 	if sp != BRaidView.STEP_AFTER and b.get("carry") is Dictionary:
 		var from: String = String((b["carry"] as Dictionary).get("from", ""))
 		var fi: int = st.find_custom(func(s: Dictionary) -> bool: return String(s["id"]) == from)
@@ -447,7 +465,8 @@ func _grade_city(st: Array) -> void:
 	var pic: TextureRect = view.city_picture() if view.has_method("city_picture") else null
 	if pic == null or not is_instance_valid(pic):
 		return
-	if not look.raid_grade_on:
+	# RV5: the v5 planning board is the city's own holo pass: no spot grade (warm pools) over it
+	if not look.raid_grade_on or (view.has_method("rv5_marks") and view.rv5_marks()):
 		pic.material = null
 		return
 	if not (pic.material is ShaderMaterial) or (pic.material as ShaderMaterial).shader != GRADE_SHADER:
@@ -534,6 +553,196 @@ func _grade_city(st: Array) -> void:
 	mat.set_shader_parameter("off_thin_px", look.raid_grade_off_thin_px)
 	mat.set_shader_parameter("off_thin_cell", look.raid_grade_off_thin_cell)
 	mat.set_shader_parameter("off_thin_keep", look.raid_grade_off_thin_keep)
+	mat.set_shader_parameter("fog_k", 0.0)
+	if view.noir_2d():
+		_grade_noir(mat)
+
+
+## A-196: the noir side version's picture grade (RaidLook noir_*): the ground, trees and roads dark and desaturated off
+## the stops' spots (the kept buildings), no corridor, glow, pools or district tints (the ribbons light the route), a
+## light fog toward the far city and a stronger vignette.
+func _grade_noir(mat: ShaderMaterial) -> void:
+	mat.set_shader_parameter("spot_r", look.noir_spot_r)
+	mat.set_shader_parameter("spot_soft", look.noir_spot_soft)
+	mat.set_shader_parameter("off_value", look.noir_grade_value)
+	mat.set_shader_parameter("off_sat", look.noir_grade_sat)
+	mat.set_shader_parameter("off_wash", look.noir_slate)
+	mat.set_shader_parameter("off_wash_k", look.noir_grade_wash_k)
+	mat.set_shader_parameter("contrast", look.noir_grade_contrast)
+	mat.set_shader_parameter("on_lift", 0.0)
+	mat.set_shader_parameter("corridor_r", 0.0)
+	mat.set_shader_parameter("corridor_soft", 1.0)
+	mat.set_shader_parameter("glow_k", 0.0)
+	mat.set_shader_parameter("focus_k", 0.0)
+	mat.set_shader_parameter("pool_k", 0.0)
+	mat.set_shader_parameter("hero_r", 0.0)
+	mat.set_shader_parameter("hero_lift", 0.0)
+	mat.set_shader_parameter("bloom_k", 0.0)
+	mat.set_shader_parameter("district_k", 0.0)
+	mat.set_shader_parameter("vignette_k", look.noir_vignette_k)
+	mat.set_shader_parameter("vignette_r", look.noir_vignette_r)
+	mat.set_shader_parameter("fog_tint", look.noir_fog_ink)
+	mat.set_shader_parameter("fog_k", look.noir_fog_k)
+	mat.set_shader_parameter("fog_far", look.noir_fog_far)
+	mat.set_shader_parameter("fog_near", look.noir_fog_near)
+
+
+## A-196: the noir side version laid for the stops `st` (their lot `cells`) through `seam`: the ribbons per leg at its
+## strength (walked, next, later, off: RaidLook noir_leg_k), the off-map ends, the holo ring stacks on the stops'
+## ground ellipses, and the 3D city's dark slate with the kept stop (and stash) buildings and the route's wall light.
+## Off: the city's noir is cleared.
+func _layout_noir(st: Array[Dictionary], cells: Array, seam: CityStopSeam) -> void:
+	var city: CityView3D = view.get_node_or_null("RaidCity") as CityView3D
+	if not view.noir_2d() or noir_layer == null or not is_instance_valid(noir_layer):
+		if city != null:
+			city.set_noir({}, [] as Array[Vector4], [] as Array[Vector4])
+		return
+	noir_layer.position = Vector2.ZERO
+	noir_layer.size = view.size
+	noir_layer.legs = []
+	var segs: Array[Vector4] = []
+	for lg in stop_layer.legs:
+		noir_layer.legs.append({"pts": lg["pts"], "k": float(look.noir_leg_k.get(noir_leg_kind(lg, st), 0.0))})
+		var w := PackedVector2Array()
+		for lp: Vector2 in RaidNoirLayer.straighten(lg.get("lots", PackedVector2Array())):
+			var wp: Vector3 = CityIsoCamera.lot_to_world(seam.cfg, lp)
+			w.append(Vector2(wp.x, wp.z))
+		for i in range(1, w.size()):
+			segs.append(Vector4(w[i - 1].x, w[i - 1].y, w[i].x, w[i].y))
+	noir_layer.ends_src = stop_layer
+	# the off-map ends along the real streets (the corp's HQ door to the target, the HQ stop on to our real door)
+	noir_layer.end_walks = []
+	var walks: Array[PackedVector2Array] = []
+	for lg in stop_layer.legs:
+		walks.append(lg.get("lots", PackedVector2Array()))
+	for ew: PackedVector2Array in noir_end_walks():
+		noir_layer.end_walks.append(seam.route(ew))
+		walks.append(ew)
+		var wl := PackedVector2Array()
+		for lp: Vector2 in RaidNoirLayer.straighten(ew):
+			var wp: Vector3 = CityIsoCamera.lot_to_world(seam.cfg, lp)
+			wl.append(Vector2(wp.x, wp.z))
+		for i in range(1, wl.size()):
+			segs.append(Vector4(wl[i - 1].x, wl[i - 1].y, wl[i].x, wl[i].y))
+	noir_layer.nodes = []
+	var stop_lots: Array[Vector2] = []
+	for cl: Rect2i in cells:
+		if cl.has_area():
+			stop_lots.append(Vector2(cl.position) + Vector2(cl.size) * 0.5)
+	for nl: Vector2 in RaidNoirLayer.corner_lots(walks, stop_lots, look.noir_node_gap_lots, RaidNoirLayer.CORNERS_CAP, look.noir_node_jog_lots):
+		var e: Dictionary = _noir_ellipse(seam, nl, look.noir_node_r_lots)
+		if noir_layer.nodes.size() < look.noir_nodes_max and not e.is_empty() and stop_layer.board.has_point(e["c"]):
+			e["code"] = "%03d" % posmod(int(nl.x) * 37 + int(nl.y) * 11, 1000)
+			noir_layer.nodes.append(e)
+	for i in st.size():
+		var cl2: Rect2i = cells[i]
+		if not cl2.has_area() or (String(st[i]["state"]) == RaidStopMarks.CUR and not look.noir_ring_cur):
+			continue
+		var e2: Dictionary = _noir_ellipse(seam, Vector2(cl2.position) + Vector2(cl2.size) * 0.5, look.noir_stop_r_lots)
+		if not e2.is_empty() and stop_layer.board.has_point(e2["c"]):
+			e2["code"] = String(st[i]["id"])
+			noir_layer.nodes.append(e2)
+	noir_layer.rings = []
+	noir_layer.queue_redraw()
+	if city == null:
+		return
+	var keep: Array[Vector4] = []
+	var grow: float = look.noir_keep_grow_lots
+	for cell: Rect2i in noir_keep_cells(cells):
+		var a: Vector3 = CityIsoCamera.lot_to_world(seam.cfg, Vector2(cell.position) - Vector2.ONE * grow)
+		var z: Vector3 = CityIsoCamera.lot_to_world(seam.cfg, Vector2(cell.end) + Vector2.ONE * grow)
+		keep.append(Vector4(minf(a.x, z.x), minf(a.z, z.z), maxf(a.x, z.x), maxf(a.z, z.z)))
+	var bu: float = seam.cfg.lot_bu
+	city.set_noir({"k": 1.0, "value": look.noir_value, "sat": look.noir_sat, "slate": _rgb(look.noir_slate),
+		"slate_k": look.noir_slate_k, "emit": look.noir_emit, "win_keep": look.noir_win_keep, "win_emit": look.noir_win_emit,
+		"warm": _rgb(look.noir_warm), "warm_k": look.noir_warm_k, "wall_col": _rgb(look.noir_wall_ink), "wall_k": look.noir_wall_k,
+		"wall_r": look.noir_wall_r_lots * bu, "wall_h": look.noir_wall_h_lots * bu}, keep, segs)
+
+
+## A-196: the off-map ends' street walks (lots, lot centres) on a compact raid: the corp's HQ door to the target's
+## door (BCityMap.walk) and the rest of the compact walk past the HQ stop to our real HQ's door. [] when not compact.
+func noir_end_walks() -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	var cr: Dictionary = compact_route()
+	var m: BCityMap = view.gs.city
+	if cr.is_empty() or m == null:
+		return out
+	var stops: Array = view.gs.c.rctx.get("stops", [])
+	var w: Array = cr["walk"]
+	var tp: Dictionary = m.site_place(String(stops[0])) if not stops.is_empty() else {}
+	var ck: int = -1
+	var keys: Array = m.places.keys()
+	keys.sort()
+	for k in keys:
+		if String(m.places[k].get("kind", "")) == BCityMap.KIND_CORP:
+			ck = int(k)
+			break
+	if ck >= 0 and not tp.is_empty():
+		var cw := PackedVector2Array()
+		for l: Vector2i in m.walk(ck, int(tp["key"])):
+			cw.append(Vector2(l) + Vector2(0.5, 0.5))
+		if cw.size() > 1:
+			out.append(cw)
+	var hs: int = int((cr["step"] as Dictionary).get(RaidRoute.HQ, -1))
+	if hs >= 0 and hs < w.size() - 1:
+		var hw := PackedVector2Array()
+		for k2 in range(hs, w.size()):
+			hw.append(Vector2(w[k2]) + Vector2(0.5, 0.5))
+		out.append(hw)
+	return out
+
+
+## A-196: the ground ellipse (layer px: {c, a, b}) of a circle `r_lots` round lot point `p`, through `seam`; {} when
+## it does not project.
+func _noir_ellipse(seam: CityStopSeam, p: Vector2, r_lots: float) -> Dictionary:
+	var q: PackedVector2Array = seam.route(PackedVector2Array([p + Vector2(-r_lots, -r_lots), p + Vector2(r_lots, -r_lots),
+		p + Vector2(r_lots, r_lots), p + Vector2(-r_lots, r_lots)]))
+	if q.size() != 4:
+		return {}
+	var ax: Array[Vector2] = RaidStopMarksLayer.ground_axes(q)
+	return {"c": ax[0], "a": ax[1], "b": ax[2]}
+
+
+## A-196: the strength key (RaidLook noir_leg_k) of stop layer leg `lg` among the stops `st`: "off" past a hold,
+## "walked" out of a fallen or taken stop, "next" out of the stop being fought, else "later". Pure.
+static func noir_leg_kind(lg: Dictionary, st: Array) -> String:
+	var style: String = String(lg.get("style", RaidStopMarks.STYLE_APPROACH))
+	if style == RaidStopMarks.STYLE_OFF:
+		return "off"
+	if style == RaidStopMarks.STYLE_PASSED:
+		return "walked"
+	var fi: int = int(lg.get("from", -1))
+	if fi >= 0 and fi < st.size() and String(st[fi]["state"]) == RaidStopMarks.CUR:
+		return "next"
+	return "later"
+
+
+## A-196: the lot rects of the buildings the noir keeps lit: every stop's cell (`cells`, the route's stop buildings)
+## and, on a raid that is not compact and with RaidLook noir_keep_stations, every site with crew stationed (the stash
+## sites) by its place on the city map; each once, in route then id order.
+func noir_keep_cells(cells: Array) -> Array[Rect2i]:
+	var out: Array[Rect2i] = []
+	for cl: Rect2i in cells:
+		if cl.has_area() and not out.has(cl):
+			out.append(cl)
+	var m: BCityMap = view.gs.city
+	if not look.noir_keep_stations or m == null or not compact_route().is_empty():
+		return out
+	var ids: Array = []
+	for op in view.gs.c.stn_at:
+		var sid: String = String(view.gs.c.stn_at[op])
+		if sid != "" and not ids.has(sid):
+			ids.append(sid)
+	IdSort.sort_ids(ids)
+	for sid in ids:
+		var pl: Dictionary = m.site_place(String(sid))
+		if not pl.is_empty() and (pl["cell"] as Rect2i).has_area() and not out.has(pl["cell"]):
+			out.append(pl["cell"])
+	return out
+
+
+static func _rgb(c: Color) -> Vector3:
+	return Vector3(c.r, c.g, c.b)
 
 
 ## RS1b pass 5: the target district's light on a compact plan: {c (layer px), r, soft (px)}: round the stop fought's
@@ -897,6 +1106,9 @@ static func split_by_y(pts: PackedVector2Array, y: float) -> Array:
 func _lay_stops() -> void:
 	# critic r2 raid (B5): the stops still in the corp's plan ringed in grease pencil (red TARGET, white THEN, pink HQ)
 	for rg in stop_layer.pencil_rings():
+		# A-196: in the noir side version the later stops wear the holo ring stack in place of the wax
+		if look.noir() and look.noir_rings_replace and not bool(rg["cur"]):
+			continue
 		var loop := PackedVector2Array()
 		for q: Vector2 in rg["pts"]:
 			loop.append(_at(stop_layer, q))
@@ -914,6 +1126,9 @@ func _lay_stops() -> void:
 			continue
 		pen.stroke(String(rg["key"]), strokes, int(rg["ink"]) as GreasePencilMark.Ink, PencilSet.AUTO, 0.0, false,
 			RaidStopMarksLayer.RING_SEED, bool(rg["hero"]), float(rg.get("w_k", 1.0)))
+	# A-196 integration: no pencil on the noir stage (the stop layer is not shown there either)
+	if stop_layer.stage:
+		return
 	for i in stop_layer.falls.size():
 		var strokes: Array[PackedVector2Array] = []
 		for pts in stop_layer.falls_back_strokes(stop_layer.falls[i]):

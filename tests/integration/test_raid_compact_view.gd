@@ -307,6 +307,18 @@ func test_the_compact_plan_zooms_onto_the_target_site() -> void:
 		box = box.expand(q) if any else Rect2(q, Vector2.ZERO)
 		any = true
 	var fr: Rect2 = v.plan_frame_rect()
+	if v.rv5_on():
+		# RV5 (A-211, the v5 board): the plan is RaidHoloLook.frame_lots across the window at pitch / yaw, ortho, the
+		# target site inside the frame
+		var hl: RaidHoloLook = RaidHoloLook.shared()
+		var c: CityIsoCamera = cam
+		var across: float = c.ortho / CityView3D.CONFIG.lot_bu * v._vs().x / maxf(c.viewport.x, 1.0)
+		assert_almost_eq(across, hl.frame_lots, 0.05, "the v5 frame is frame_lots across the window (%.2f)" % across)
+		assert_eq(c.pitch_deg, hl.pitch_deg, "v5 pitch")
+		assert_eq(c.yaw_deg, hl.yaw_deg, "v5 yaw")
+		assert_eq(c.fov_deg, 0.0, "v5 is orthographic")
+		assert_true(fr.grow(0.5).has_point(box.get_center()), "the target site at %s inside the plan frame %s" % [box.get_center(), fr])
+		return
 	var share: float = box.get_area() / (fr.size.x * fr.size.y)
 	assert_almost_eq(share, look.plan_target_fill, 0.04, "the target site fills its share of the plan frame (%.3f)" % share)
 

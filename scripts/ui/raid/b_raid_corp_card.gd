@@ -30,6 +30,9 @@ const UNIT_GAP := 18.0
 var look: RaidLook = RaidLook.shared()
 ## The raid's corp id as the look's icon sets name it ("" = the look's default).
 var corp: String = ""
+## A-203 pass 9: the unit icons' set when the raid view shows foes in another ink than the corp's (the noir holo
+## mode's `hostile_corp_color` off = the fixed red: the baked `rebel_cell` set); "" = the corp's own set.
+var icon_corp: StringName = &""
 var round_now: int = 1
 var rounds: int = 1
 ## The round's units [{k, n}] in content id order (RaidLookMarks.round_units).
@@ -107,7 +110,7 @@ func _draw() -> void:
 		need += r * UNIT_STEP + fm.get_string_size("x%d" % int(e["n"]), HORIZONTAL_ALIGNMENT_LEFT, -1, upx).x + gap
 	var shrink: float = minf(1.0, avail / maxf(1.0, need))
 	for e in units:
-		RaidVehicle.draw(self, Vector2(x + r, uy - upx * 0.35), r * shrink, RaidLookMarks.unit_type(look, String(e["k"])), StringName(_corp_id()))
+		RaidVehicle.draw(self, Vector2(x + r, uy - upx * 0.35), r * shrink, RaidLookMarks.unit_type(look, String(e["k"])), icon_corp if icon_corp != &"" else StringName(_corp_id()))
 		x += r * UNIT_STEP * shrink
 		x += _text(fm, Vector2(x, uy), "x%d" % int(e["n"]), maxi(10, roundi(upx * shrink)), Palette.TEXT_HI) + gap * shrink
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

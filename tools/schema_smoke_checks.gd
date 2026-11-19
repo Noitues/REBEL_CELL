@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg8a_underground_config() +_sy5_fight_plans()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg8a_underground_config() +_sy5_fight_plans() + _rv5_raid_holo_look()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -2156,3 +2156,23 @@ func _sy5_fight_plans() -> int:
 		fails += 1
 	return fails
 
+## RV5 (A-211): the raid planning board's look (RaidHoloLook): the shipped values load and validate, the recipe's v5
+## numbers are in (stop colours, ortho 188 / 6 lots, the falloff curve), and a bad one is refused.
+func _rv5_raid_holo_look() -> int:
+	var fails := 0
+	var h: RaidHoloLook = load(RaidHoloLook.CONFIG_PATH)
+	if h == null:
+		print("RV5 raid holo look: missing")
+		return 1
+	print("RV5 raid holo look (expect 0 true 31.33 0.82 7 0.32 1.3 5): ", h.validate().size(), " ", h.on, " ", snappedf(h.frame_lots, 0.01), " ",
+		h.target.g, " ", h.fall_lots, " ", h.fall_floor, " ", h.keep_stop_lots, " ", h.keep_max_n)
+	if not h.validate().is_empty() or absf(h.frame_lots - 31.33) > 0.01 or not h.target.is_equal_approx(Color(1.0, 0.82, 0.35)) 			or absf(h.fade_at(0.0) - 1.0) > 0.0001 or absf(h.fade_at(1000.0) - h.fall_floor) > 0.0001: fails += 1
+	var b := RaidHoloLook.new()
+	b.ping_period_s = 0.0
+	if b.validate().is_empty(): fails += 1
+	# marks_style ships glow (the v5 plates) until the user rules; anything but glow / pencil is invalid
+	if h.marks_style != "glow" or h.pencil(): fails += 1
+	var c := RaidHoloLook.new()
+	c.marks_style = "chalk"
+	if c.validate().is_empty(): fails += 1
+	return fails
