@@ -568,3 +568,27 @@ func test_gate_breach_focus_is_the_curl_not_a_frame() -> void:
 	assert_true(Rect2(Vector2.ZERO, g.breach_button.size).encloses(body.grow(-0.5)), "the vinyl as drawn sits in its button")
 	assert_lte(body.size.y * CentralServerGate.FOCUS_CURL_MAX_SHARE, body.size.y * CentralServerGate.FOCUS_CORNER_SHARE,
 		"the fold's leg stays inside the die-cut's corner")
+
+
+## CO2-b6 item 3: a disabled VerbSticker's lock badge sits on its die-cut (it floated off the image's corner): the
+## badge's whole ring lies inside the sticker's body, in from the cut on every row it covers.
+func test_disabled_sticker_lock_badge_sits_on_the_die_cut() -> void:
+	var body := Rect2(Vector2(9, 9), Vector2(160, 54))
+	var corner := 16.0
+	var edge := func(y_rel: float) -> float: return VerbSticker.rounded_right_edge(body, corner, y_rel)
+	var at := VerbSticker.lock_badge_at(body, edge)
+	var ring := KitState.BADGE_R + 1.0
+	for i in 16:
+		var p: Vector2 = at + Vector2.from_angle(TAU * i / 16.0) * ring
+		assert_true(body.has_point(p), "ring point %s inside the body %s" % [p, body])
+		assert_lte(p.x, float(edge.call(p.y - body.position.y)) + 0.01, "ring point %s inside the rounded cut" % p)
+	assert_gt(at.x, body.get_center().x, "in the top right corner")
+	assert_lt(at.y, body.get_center().y, "in the top right corner")
+	var v := VerbSticker.new("RESUME", VerbSticker.Fill.PINK, 34.0)
+	v.disabled = true
+	add_child_autofree(v)
+	await wait_physics_frames(2)
+	var kb := v.kit_body()
+	var kat := VerbSticker.lock_badge_at(kb, func(y_rel: float) -> float: return VerbSticker.rounded_right_edge(kb, v.vinyl.corner_radius, y_rel))
+	assert_true(kb.grow(-ring).has_point(kat), "a kit sticker's badge %s on its vinyl %s" % [kat, kb])
+	assert_true(Rect2(Vector2.ZERO, v.size).has_point(kat + Vector2(ring, -ring)), "and inside the button, never off its corner")
