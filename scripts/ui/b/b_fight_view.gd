@@ -69,6 +69,9 @@ const TAG_STEP_SHARE := 1.6
 ## Tags sit this many abreast along the rim (a share of a wedge's arc apart) before the next ring out.
 const TAGS_ABREAST := 3
 const TAG_SPREAD_SHARE := 0.6
+## CO2-b4: a step tag's circle never rises above this many step circles from the view's top edge (the HUD bar's underside), so a
+## tag on a wedge near the top is never clipped by the bar; a ring pushed down by it steps sideways instead.
+const TAG_TOP_SHARE := 1.3
 
 ## Hand index of the held program (-1 = none) and the wedge under the mouse (-1 = none): view state only.
 var held: int = -1
@@ -884,7 +887,12 @@ func _build_corp(s: TakeoverState) -> void:
 	var h := VBoxContainer.new()
 	hud.add_child(h)
 	if s.outcome != "" and replay == null:
-		_result_card(h, s)
+		if s.outcome == "won":
+			# CO2-b4: the WHEEL TAKEN stamp says the win and the visitor record keeps the health: no FIGHT WON box beside them
+			v.remove_child(hud)
+			hud.queue_free()
+		else:
+			_result_card(h, s)
 		_hud_aim = null
 		_hud_steps = null
 		_after_hud(v, s)
@@ -1019,20 +1027,12 @@ func _update_hud() -> void:
 		_hud_steps.text = tr("done %s") % " ".join(done)
 		return
 	if held >= 0:
-		var c: TakeoverCardState = s.deck.hand[held]
-		# CO2-b1 (A-210): no instruction line; a refusal is the pencil's circle-and-slash alone (never a second box)
-		if hover >= 0:
-			var a: Dictionary = DefaceMarks.aim(fs, c, hover)
-			if (a["why"] as Dictionary).is_empty():
-				var seq: PackedStringArray = DefaceMarks.pick_words(a, s.segs)
-				_hud_aim.text = tr("%s on %s") % [card_name(c.k), " > ".join(seq)]
-		else:
-			_hud_aim.text = tr("%s held") % card_name(c.k)
+		# CO2-b1 (A-210): no instruction line; a refusal is the pencil's circle-and-slash alone (never a second box).
+		# CO2-b4: no "<PROGRAM> on <WEDGE>" statement either: the held sticker is the program and the pencil loop with its number
+		# is the wedge, so the words said it a second time ("TIME LOCK on NODE 1"); the gutter readout stays empty.
 		if _readout != null:
-			# the corp's drop readout follows the cursor in the gutter (the forecast plate keeps the hover steps)
-			_readout.text = _hud_aim.text
-			_readout.visible = _readout.text != ""
-			_hud_aim.text = ""
+			_readout.text = ""
+			_readout.visible = false
 		return
 	if hover >= 0:
 		var lines: PackedStringArray = []
@@ -1461,6 +1461,11 @@ func _lay_steps(steps: Array, prefix: String) -> void:
 			var a: float = slot_angle(slot_of(t))
 			c = rim_tag(t, k)
 			tan = Vector2.from_angle(a + PI * 0.5)
+			var top: float = look.step_circle_px * TAG_TOP_SHARE
+			if c.y < top:
+				var row: int = floori(k / float(TAGS_ABREAST))
+				c.y = top
+				c.x += signf(c.x - CENTER.x if c.x != CENTER.x else 1.0) * row * look.step_circle_px * 2.4
 		else:
 			c = CENTER + Vector2(-R_IN * 0.5, R_IN + look.step_circle_px + k * look.step_stagger * 1.6)
 		var ink: GreasePencilMark.Ink = _ink(String(st["ink"]))
@@ -1494,7 +1499,7 @@ func _lay_aim() -> void:
 		_pen.circle("slash_c", hp, Vector2(r, r), GreasePencilMark.Ink.PEN, SEED_SLASH, _pa())
 		_pen.stroke("slash_l", _one(PackedVector2Array([hp + Vector2(-r, r) * 0.7, hp + Vector2(r, -r) * 0.7])), GreasePencilMark.Ink.PEN, _pa())
 		_pen.word("slash_w", String(a["reason"]), seg_point(hover, R_OUT + look.step_stagger * 2.0), look.pencil_step,
-			GreasePencilMark.Ink.THREAT, 1.0, _pa())
+			GreasePencilMark.Ink.PEN, 1.0, _pa())  # CO2-b4: the refusal's words in the pen, like its circle (red is HARM only)
 		return
 	# critic fight r1: the route runs outside the rim (smooth curves from tag to tag, an arrow into each), the order
 	# numbers sit in their own circles on the rim, the rings frame each pick's content
