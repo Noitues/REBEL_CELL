@@ -36,6 +36,29 @@
 						"statusMessage": "Checking the agent routing"
 					}
 				]
+			},
+			{
+				"matcher": "Bash|PowerShell|Monitor",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "python \"$CLAUDE_PROJECT_DIR/tools/hooks/guard_shell.py\"",
+						"timeout": 10,
+						"statusMessage": "Checking the shell rules"
+					}
+				]
+			}
+		],
+		"SessionStart": [
+			{
+				"matcher": "startup|resume|clear|compact",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "python \"$CLAUDE_PROJECT_DIR/tools/hooks/session_start.py\"",
+						"timeout": 15
+					}
+				]
 			}
 		]
 	}
