@@ -2350,3 +2350,10 @@ This drives the city view (A-207 item 1), the raid frames built on it, and the p
 - The user, on the critic praising rings that frame the action area: "if I need a game to circle where I am supposed to look, I likely will laugh at it and uninstall. We do NOT need to hand hold our players, it will insult them."
 - Rule for every screen: no attention markers (circles, rings, spotlights or pointing arrows whose only job is "look here"), no instruction hints, no redundant labels or legends. Markers that show real game state stay (legal cells while an item is held, enemy lanes), shown once.
 - Critic: the single holistic judge is retired because it rewarded hand-holding and "graft" clutter. It is replaced by five single-focus blind lenses: craft 0.25, style fidelity to user-approved refs 0.25, world pillars 0.20, restraint 0.15, clarity for an experienced player 0.15. The per-lens table is reported along with the combined score. Spec: D:/rc_tmp/critic/panel/PANEL.md.
+
+### A-211 · 2026-11-18 · User: raid planning = v5 holo; design B dropped; the fiction · LOG
+- The user keeps v5 (alts/raid_a207/raid_03_view_v5.png and raid_04_place_v5.png) over design B, the full-color city plan, even though the panel scored B higher.
+  - The user's reason: in B "half of your routes [are] blocked by buildings and look like nodes are on the roofs of those blocking buildings instead of the road... the animations and narrative of v5 work better."
+- Fiction for the planning board, in the user's words: "we hacked the corporate signal or just composited the data together onto a tron like view of the city and are observing."
+- Motion: "We can have sonar like pings."
+- Critic note from the user: "not everything needs to match my thinking." The panel is advisory, and the user decides.
