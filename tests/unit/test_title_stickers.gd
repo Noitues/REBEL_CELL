@@ -1,9 +1,10 @@
 extends GutTest
 ## A-202 title option A (round 33, designer-locked): the baked title plan stickers (tools/art/title_sticker_baker.tscn).
-## - the index lists every word the look bakes (BREACH, SIMULATE: rest = calm + the look's burst frames), each image
-##   named as VerbSticker loads it (TITLE1 b_title_look `verb_art`: <key>.png, <key>_burst_N.png) and existing;
-## - SIMULATE's calm and burst frames share ONE die-cut: the same size and the same alpha, pixel for pixel (the
-##   burst still differs from the calm);
+## - the index lists every word the look bakes (A-217: BREACH only; SIMULATE is off the title, its key "" so it is not
+##   baked, the baker rebuilds it when keyed), each image named as VerbSticker loads it (TITLE1 b_title_look
+##   `verb_art`: <key>.png, <key>_burst_N.png) and existing;
+## - a glitch set's calm and burst frames share ONE die-cut: every baked burst has the calm frame's size and alpha, pixel
+##   for pixel (and differs in colour); the baker's keep_alpha gives that on any image (synthetic);
 ## - the glitch never changes alpha and never touches pixels outside the lettering (synthetic image);
 ## - every baked word carries its own soft drop shadow (under 0.5 alpha, so VerbSticker finds the die-cut body) on its
 ##   far side; the bake uses no game RNG.
@@ -31,18 +32,40 @@ func test_index_lists_the_baked_words() -> void:
 		for n in (e["bursts"] as Array).size():
 			assert_eq(String(e["bursts"][n]), VerbSticker.ART_DIR + "%s_burst_%d.png" % [key, n])
 		assert_gt(float(e["lettering_px"]), 0.0)
-	assert_eq((idx.entries["SIMULATE"]["bursts"] as Array).size(), look.burst_frames)
 	assert_true((idx.entries["BREACH"]["bursts"] as Array).is_empty())
+	assert_false(idx.entries.has("SIMULATE"), "A-217: SIMULATE is not baked")
+	assert_false(ResourceLoader.exists(VerbSticker.ART_DIR + "simulate.png"), "A-217: no SIMULATE art left")
 	var verb_art: Dictionary = load("res://content/config/b_title_look.tres").get("verb_art")
-	assert_true(verb_art.values().has(String(look.bake_keys["BREACH"])), "the title's verb_art reads the BREACH key")
-	assert_true(verb_art.values().has(String(look.bake_keys["SIMULATE"])), "the title's verb_art reads the SIMULATE key")
+	for w: String in idx.entries:
+		var b: Array = idx.entries[w]["bursts"]
+		assert_true(b.is_empty() or b.size() == look.burst_frames, "%s: the look's burst frames" % w)
+		assert_true(verb_art.values().has(String(look.bake_keys[w])), "the title's verb_art reads the %s key" % w)
 
 
-func test_simulate_frames_share_one_die_cut() -> void:
+func test_glitch_frames_share_one_die_cut() -> void:
 	var idx: TitleStickerIndex = load(TitleStickerIndex.PATH) as TitleStickerIndex
-	var calm: Image = _img(String(idx.entries["SIMULATE"]["rest"]))
+	for w: String in idx.entries:
+		_same_die_cut(String(idx.entries[w]["rest"]), idx.entries[w]["bursts"] as Array)
+	# The baker's rule on any image: keep_alpha gives a burst the calm frame's alpha, pixel for pixel.
+	var calm := Image.create(40, 20, false, Image.FORMAT_RGBA8)
+	var burst := Image.create(40, 20, false, Image.FORMAT_RGBA8)
+	for y in 20:
+		for x in 40:
+			calm.set_pixel(x, y, Color(1, 1, 1, 1.0 if x > 4 and x < 35 else 0.0))
+			burst.set_pixel(x, y, Color(0.9, 0.2, 0.5, 1.0 if x > 2 and x < 37 else 0.0))
+	TitleStickerGlitch.keep_alpha(burst, calm)
+	var off := 0
+	for y in 20:
+		for x in 40:
+			if burst.get_pixel(x, y).a != calm.get_pixel(x, y).a:
+				off += 1
+	assert_eq(off, 0, "keep_alpha: the burst's die-cut is the calm frame's")
+
+
+func _same_die_cut(rest: String, bursts: Array) -> void:
+	var calm: Image = _img(rest)
 	var a: PackedByteArray = calm.get_data()
-	for p in (idx.entries["SIMULATE"]["bursts"] as Array):
+	for p in bursts:
 		var b: Image = _img(String(p))
 		assert_eq(b.get_size(), calm.get_size(), "%s: same size as the calm frame" % p)
 		var d: PackedByteArray = b.get_data()

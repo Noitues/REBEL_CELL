@@ -4,16 +4,15 @@ extends DripButton
 ## sticker slapped over a washed-out system word in the terminal font: SEND IT over
 ## `EXECUTE`, with `> turn_resolve.exe [Space]` under it. Anton lettering in the sticker's
 ## colour (light top, keyline, extrude, white die-cut, rest gloss); hover lifts it (x1.05)
-## and sweeps the gloss, a press squashes it, disabled greys it, focus gives it a lime
-## die-cut halo. It keeps DripButton's API and motion entries (`send_it_press`, `drip_halo`,
+## and sweeps the gloss, a press squashes it, disabled greys it, focus peels its corner
+## back (A-217: no halo). It keeps DripButton's API and motion entries (`send_it_press`, `drip_halo`,
 ## `drip_grow` = the slap as it first shows, `send_it_drips` = the shadow snapping in,
 ## `send_it_ready`): art restyles motion, never drops it. View only; the scene decides what
 ## a press means.
 ## ART-1 1B landed: the sticker's art is 1B's VinylSticker (`art`, Anton jitter, keyline,
 ## extrude, die-cut, rim, gloss, its own slap / hover / press / sweep entries) over the
 ## system word, with this button's states mapped onto it; the drawn sticker below stays only as
-## the fallback when `use_kit_art` is off. The terminal line and the focus halo stay this
-## button's.
+## the fallback when `use_kit_art` is off. The terminal line stays this button's.
 
 ## The system word under the sticker and the terminal line beside its key.
 var system_word: String = "EXECUTE"
@@ -49,9 +48,6 @@ const HERO_FROM := 80
 ## (above: TITLE).
 const ART_SCALE_SMALL := 1.3
 const ART_SCALE_MID := 1.7
-## The focus halo round the kit sticker (px) and its stroke.
-const HALO_PAD := 6.0
-const HALO_PX := 3.0
 ## The kit sticker sits right of and below the drawn lettering's place (shares of the system
 ## word's width and of the font size), so EXECUTE reads above-left of it (round 22).
 const ART_SHIFT := Vector2(0.22, 0.18)
@@ -104,7 +100,7 @@ var fold_room: bool = false:
 	set(v):
 		fold_room = v
 		_sync_art_words()
-## A-077: extra height (px) between the sticker and its caption / hint line, so a focused sticker's halo never covers it.
+## A-077: extra height (px) between the sticker and its caption / hint line, so a focused (grown) sticker never covers it.
 var caption_room: float = 0.0
 ## 1B's vinyl sticker drawing this button's lettering (null = the drawn fallback).
 var art: VinylSticker = null
@@ -429,7 +425,7 @@ const PLATE_ALPHA := 0.72
 
 
 ## With 1B's sticker: the system word and the terminal line here, the sticker is `art`; focus
-## is the kit sticker curl plus its lime die-cut halo (A-075; VinylSticker watches this button's focus).
+## is the kit sticker's curl (the HOVER state; A-217: no halo).
 func _draw_with_art() -> void:
 	_sync_art_words()
 	_sync_art_state()

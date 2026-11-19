@@ -3,7 +3,7 @@ extends GutTest
 ## proportional to its lettering and inside the concept's range (round 33 ui31.sticker: border 12 px on
 ## the 1920 board; edge / body height 0.08 for the title's hero verbs up to 0.27 for CANCEL at 28 px);
 ## (2) focus on EVERY sticker kind is the PEEL-BACK only (lift and corner curl), the sticker keeping its
-## fill, no brackets and NO rainbow (A-075: the lime die-cut halo of a FOCUSED sticker is test_a075_focus_halo) (designer 2026-10-06, B1d: the rainbow sweep is the one
+## fill, no brackets and NO rainbow (A-217: a FOCUSED sticker shows its peel-back curl, no halo: test_a075_focus_halo) (designer 2026-10-06, B1d: the rainbow sweep is the one
 ## scheduled sweep, see test_sticker_sweep_scheduler); under reduce effects the curl is the end state.
 
 ## The concept's edge / body-height range for lettered stickers.
@@ -103,7 +103,7 @@ func test_the_baked_stickers_have_the_thin_proportional_edge() -> void:
 					break
 		var edge := minf(roundf(VinylSticker.EDGE_SHARE * size), BAKED_BORDER)
 		assert_almost_eq(float(bottom - top + 1), base_h + 4.0 * edge, 8.0, "%s: the body is the thin bake's height (edge %.0f)" % [key, edge])
-	for key in ["overthrow", "simulate", "title_options", "title_paused", "title_campaign_slots", "dialog_delete"]:
+	for key in ["overthrow", "title_options", "title_paused", "title_campaign_slots", "dialog_delete"]:
 		assert_true(ResourceLoader.exists(VerbSticker.ART_DIR + key + ".png"), "%s is baked" % key)
 
 

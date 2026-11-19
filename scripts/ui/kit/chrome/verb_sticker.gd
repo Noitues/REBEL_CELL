@@ -5,14 +5,14 @@ extends Button
 ## Anton lettering with an ink keyline and extrude, a white die-cut border, a vertical fill
 ## gradient with the rest gloss (0.22), one gloss sweep on hover. States: hover grows it
 ## (`sticker_hover`, 1.05) and sweeps the gloss, a press squashes it (`sticker_press`), focus
-## is a lime die-cut halo (never brackets, §2.10), disabled is 80 % grey. Fills: PINK (the
+## is the peel-back curl (A-217: no halo, never brackets), disabled is 80 % grey. Fills: PINK (the
 ## committing verb), YELLOW (the safe choice, screen titles), BLUE (OVERTHROW, with a red
 ## rebel fist for one letter), GLITCH (SIMULATE: the CORRUPTED glitch inside the letters,
 ## bursting twice a loop, `title_glitch_burst`). A sticker is a word that never changes; the
 ## scene decides what a press means. View only.
 ## PINK and YELLOW are drawn by Group 1B's VinylSticker (`vinyl`, the kit material: die-cut,
 ## keyline, extrude, rim, gloss, its own hover / press / disabled states and motions); this
-## Button gives it focus, presses and the lime focus halo. BLUE (the pictogram letter) and
+## Button gives it focus (the curl) and presses. BLUE (the pictogram letter) and
 ## GLITCH have no kit fill yet, so they are drawn here with the kit's raster Anton.
 
 ## WHITE (B5, round 44 `b44.FILL_WHITE`): white vinyl lettering with the ink keyline, for a sticker that is not
@@ -36,7 +36,7 @@ const CAP_SHARE := 0.74
 ## The shadow under the die-cut (offset as a share of the size) and its alpha.
 const SHADOW_SHARE := 0.07
 const SHADOW_ALPHA := 0.55
-## The die-cut's ink rim (px beyond the white) and the focus halo's ink rim.
+## The die-cut's ink rim (px beyond the white).
 const RIM_PX := 2.0
 ## Stickers scale as whole objects with the text (§5.6), up to this share.
 const SCALE_MAX := 1.5
@@ -76,12 +76,10 @@ var _scale_to: Vector2 = Vector2.ONE
 const SWEEP_OFF := -10000.0
 ## Group 1B's sticker drawing a PINK / YELLOW word (null for BLUE / GLITCH).
 var vinyl: VinylSticker = null
-## Room round the kit sticker's body for the focus halo (px), the halo's stroke and corner.
+## Room round the kit sticker's body (px) for its focus grow and peel (laid out for the old halo; A-217 kept it).
 const HALO_ROOM := 9.0
 ## The kit sticker's die-cut border as a share of the lettering size.
 const KIT_DIE_CUT := 0.2
-const HALO_STROKE := 4.0
-const HALO_RADIUS := 16
 
 
 ## The concept art baked by tools/art/bake_menus_r33.py (round 33 title.py / menu33.py /
@@ -562,8 +560,8 @@ func _draw() -> void:
 	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), state(), false)
 
 
-## The concept art: its disabled state follows the Button's, the lime halo round
-## its body on focus (designer 2026-10-05: no halo, no brackets: the kit sticker's own rainbow sheen and curl).
+## The concept art: its disabled state follows the Button's; focus is the kit sticker's own curl (A-217: no halo, no
+## brackets).
 func _draw_kit_frame() -> void:
 	var want := VinylSticker.State.DISABLED if disabled else vinyl.state
 	if vinyl.state != want or (vinyl.state == VinylSticker.State.DISABLED and not disabled):
@@ -571,7 +569,7 @@ func _draw_kit_frame() -> void:
 	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), state(), false)
 
 
-## The concept art: rest, focus (lime halo), the sweep's frame, the glitch's burst frame; centred.
+## The concept art: rest, focus (the curl), the sweep's frame, the glitch's burst frame; centred.
 func _draw_art() -> void:
 	var tex := _art_rest  # focus is not baked: the rainbow sheen and the curl are drawn over it
 	var ph := burst_phase()
