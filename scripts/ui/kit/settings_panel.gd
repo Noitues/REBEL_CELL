@@ -9,7 +9,8 @@ extends Control
 ## switch them); Accessibility in two columns: EFFECTS & MOTION switches on the left (name in
 ## CAPS, what it does in Plex, ON / OFF pills; HEAT GLITCH with its LIMITED chip), and on
 ## the right the text-scale slider with its live sample, the colour-blind and resolve-speed
-## tiles and the Heat glitch preview; the close button and pad prompts at the foot. C's
+## tiles and the Heat glitch preview; the close button and the toggle key hint at the foot (no pad
+## prompts: mouse and keyboard only). C's
 ## behaviour is unchanged: the same widgets (CheckButton, OptionButton, HSlider) drive the
 ## same Settings setters, built once, moved between sections.
 
@@ -42,12 +43,11 @@ const SUBTITLES_WORDS := "Subtitles (every spoken line, with the speaker's name)
 const ASSIST_WORDS := "Assist mode (new campaigns: %s free nudge a turn, %s%% HP. No ICE records or achievements.)" # TR
 ## Parity OPT-01 (round 31's foot) and the designer's ruling (Q12, 2026-10-06, round 44 `options.png`): RESET ALL TABS puts
 ## every setting of every tab back to its default (a terminal button, never a sticker); the pad's Y
-## does the same (the prompt row says so).
+## does the same (no prompt says so: mouse and keyboard only).
 const RESET_WORDS := "Reset all tabs" # TR
 const RESET_TIP := "Puts every setting on every tab back to its default." # TR
 ## The line beside the button (round 44: "every tab back to its defaults").
 const RESET_LINE := "every tab back to its defaults" # TR
-const RESET_PROMPT := "reset all" # TR
 ## The settings each tab's RESET TO DEFAULTS puts back ([Settings property, its setter]); the
 ## Controls tab also resets the key binds (Settings.reset_keybinds).
 const RESETS := {
@@ -164,7 +164,7 @@ var max_height: float = 0.0:
 		_queue_fit()
 ## The widest the panel may be (px; 0 = no cap): the host's room.
 var max_width: float = 0.0
-## The header's and foot's hints (`[LB] [RB] switch tab`, the pad prompts, "saved to profile"):
+## The foot's hints (the reset line, the `toggle [ENTER]` key hint, "saved to profile"):
 ## shown below STACK_FROM; at big text they give their rows to the section (the keys still work).
 var _hints: Array[Control] = []
 var _tabs: HFlowContainer
@@ -204,10 +204,7 @@ func _init() -> void:
 		b.pressed.connect(func() -> void: show_section(n))
 		_tabs.add_child(b)
 		_tab_buttons[name] = b
-	var switch_hint := Chrome.caps_label("[LB] [RB] %s" % tr("switch tab"), UiTheme.CAPTION, Palette.TEXT_LO)
-	switch_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tab_row.add_child(switch_hint)
-	_hints.append(switch_hint)
+	# CO2 batch 2 kit 2 (mouse and keyboard only): no "[LB] [RB] switch tab" pad hint; the tabs are clicked.
 	_body = VBoxContainer.new()
 	_body.name = "Body"
 	_body.add_theme_constant_override("separation", 4)
@@ -273,7 +270,8 @@ func _init() -> void:
 			language_option.select(i)
 	language_option.item_selected.connect(func(i: int) -> void: Settings.set_language(langs[i]))
 	# The foot (round 31): RESET TO DEFAULTS, Close (the pointer's way out; B / Esc close too),
-	# the pad prompts (A toggle, B close, Y reset), "saved to profile".
+	# the key hint for toggling (CO2 batch 2 kit 2, mouse and keyboard only: no pad prompts; Close carries its Esc chip
+	# and RESET ALL TABS is its own button), "saved to profile".
 	var foot := HFlowContainer.new()
 	foot.name = "Foot"
 	foot.add_theme_constant_override("h_separation", 18)
@@ -300,10 +298,12 @@ func _init() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	foot.add_child(spacer)
-	for p in [[JOY_BUTTON_A, tr("toggle")], [JOY_BUTTON_B, tr("close")], [JOY_BUTTON_Y, tr(RESET_PROMPT)]]:
-		var pair := PadPrompts.make_pair(int(p[0]), String(p[1]))
-		foot.add_child(pair)
-		_hints.append(pair)
+	var toggle := InputPrompt.make_pair(&"ui_accept", tr("toggle"))
+	toggle.name = "ToggleHint"
+	toggle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toggle.set_meta(Fx.META_SAVED_AVOID, true)  # M14 12Q-MENUS: the SAVED stamp keeps off a prompt
+	foot.add_child(toggle)
+	_hints.append(toggle)
 	var saved := Chrome.caps_label(tr("saved to profile"), UiTheme.CAPTION, Palette.TEXT_LO)
 	saved.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	foot.add_child(saved)

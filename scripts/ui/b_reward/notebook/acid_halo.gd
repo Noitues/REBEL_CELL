@@ -39,4 +39,9 @@ func frame_on(target: Control) -> void:
 	position = r.position - Vector2.ONE * look.halo_pad
 	size = r.size + Vector2.ONE * look.halo_pad * 2.0
 	visible = true
-	SelectionLoop.show(self, Rect2(Vector2.ONE * look.halo_pad, r.size), absi(String(target.name).hash()), true)
+	var seed: int = absi(String(target.name).hash())
+	var box: Rect2 = SelectionLoop.title_box(target)
+	if box.has_area():  # CO2 batch 2: a choice column (the terminal page): the loop rings its title line, not the column
+		SelectionLoop.show_strokes(self, SelectionLoop.text_strokes(Rect2(box.position + Vector2.ONE * look.halo_pad, box.size), seed), seed)
+	else:
+		SelectionLoop.show(self, Rect2(Vector2.ONE * look.halo_pad, r.size), seed, true)

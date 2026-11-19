@@ -83,8 +83,15 @@ const PURGE_PREFIX := "PURGE: "
 const CREW_MARK := Rect2(1300, 1000, 286, 70)
 const CLEAR_COLUMN := 40.0
 const HAND_RING_W := 4.0
-## How far a territory loop stands off its word (px, per side).
-const LOOP_PAD := Vector2(8.0, 1.0)
+## CO2 batch 2 (art, build-ceded look call): dense table rows (the TERRITORY cells, the HACKS list) are marked with one
+## short pencil underline or tick in the dossier pen (GreasePencilMark.Ink.PEN, dark), never a closed loop and never
+## white: a loop round a word 26 px from the next row stacked into blobs. The underline runs this far past the word
+## (px, per side) and this far under its baseline (px); the table pencil is this share of the kit's wax width.
+const UNDERLINE_PAD := 3.0
+const UNDERLINE_GAP := 2.0
+const TABLE_PEN_SHARE := 0.5
+## A got hack's tick (row-local px, in writing order).
+const HACK_TICK: Array[Vector2] = [Vector2(4, 13), Vector2(9, 18), Vector2(18, 5)]
 
 ## The fate words of the personnel attachment.
 const FATE_FREE := "AT LARGE"
@@ -628,11 +635,13 @@ func _build_territory() -> void:
 			if word == tr("RETAKEN") or word == tr("CELL"):
 				var cps := PencilSet.under(cell)
 				cps.begin()
-				# CO2-b2: the loop rounds the word only (its size plus a small pad: rows are one line apart), not the whole cell
-				var wsz: Vector2 = Vector2(Palette.paper_bold().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x,
-					Palette.paper_bold().get_ascent(20))
-				cps.circle("loop", cell.size * 0.5, wsz * 0.5 + LOOP_PAD,
-					GreasePencilMark.Ink.NOTE, absi(String(s["id"]).hash()) % 97 + 1)
+				# CO2 batch 2: one short pen underline under the word (rows are one line apart: no loop)
+				var ww: float = Palette.paper_bold().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+				var uy: float = -5.0 + Palette.paper_bold().get_ascent(20) + UNDERLINE_GAP
+				var sd: int = absi(String(s["id"]).hash()) % 97 + 1
+				var line: Array[PackedVector2Array] = [PencilShapes.hand_line(Vector2((cell.size.x - ww) * 0.5 - UNDERLINE_PAD, uy),
+					Vector2((cell.size.x + ww) * 0.5 + UNDERLINE_PAD, uy), sd, GreasePencilMark.stroke_width() * TABLE_PEN_SHARE)]
+				cps.stroke("underline", line, GreasePencilMark.Ink.PEN, PencilSet.AUTO, 0.0, false, sd, false, TABLE_PEN_SHARE)
 				cps.end()
 			var l := _lbl(cell, word, Vector2(0, -5), 20, Palette.paper_bold(), Palette.END_STAMP_SOLACE if word == tr("RETAKEN") else Palette.END_TYPE_INK, 140, HORIZONTAL_ALIGNMENT_CENTER)
 			cells[String(s["id"])] = l
@@ -670,13 +679,12 @@ func _build_hacks() -> void:
 		row.size = Vector2(240, 26)
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(row)
-		# CO2-b1 (A-214): the box is a pencil loop, a got hack ticked in the kit wax
+		# CO2 batch 2: a got hack is one pen tick (no loop, no white: rows are one line apart); a missing one is its soft text
 		var hps := PencilSet.under(row)
 		hps.begin()
-		hps.circle("box", Vector2(9, 12), Vector2(11, 11), GreasePencilMark.Ink.NOTE, i + 1)
 		if got:
-			var tick: Array[PackedVector2Array] = [PackedVector2Array([Vector2(3, 12), Vector2(8, 18), Vector2(17, 4)])]
-			hps.stroke("tick", tick, GreasePencilMark.Ink.NOTE)
+			var tick: Array[PackedVector2Array] = [PackedVector2Array(HACK_TICK)]
+			hps.stroke("tick", tick, GreasePencilMark.Ink.PEN, PencilSet.AUTO, 0.0, false, i + 1, false, TABLE_PEN_SHARE)
 		hps.end()
 		_lbl(row, String((list[i] as Dictionary)["name"]).to_upper(), Vector2(28, 0), 20, Palette.paper_bold() if got else Palette.paper(), Palette.END_TYPE_INK if got else Palette.END_TYPE_SOFT)
 		anchors["hack_%d" % i] = row

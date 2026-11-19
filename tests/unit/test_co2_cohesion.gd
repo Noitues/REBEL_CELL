@@ -11,6 +11,8 @@ const Gen := preload("res://tests/unit/test_street_generator.gd")
 const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
 const SCENE := "res://scenes/b/b_game.tscn"
 const DECK_SIZE := 12
+## A word's caps as a share of its font's ascent (the dossier faces), for the table-mark test's word bands.
+const CAP_OF_ASCENT := 0.72
 
 
 func after_each() -> void:
@@ -199,6 +201,56 @@ func test_shop_facade_bake_has_no_people() -> void:
 	assert_false(src.contains("os.path.join(gen, 'scene.py'), '--'"), "never the raw round 33 scene")
 
 
+## CO2 batch 2 (the terminal page's selection oval ran over its text): a choice column's loop rings its title line (the
+## number circle and the title words) plus padding, with the title's corners inside, and stays off the column's body.
+func test_terminal_choice_loop_rings_its_title() -> void:
+	var host := Control.new()
+	host.size = Vector2(1200, 800)
+	add_child_autofree(host)
+	var col := Button.new()
+	col.name = "Choice_upgrade2"
+	col.flat = true
+	col.position = Vector2(300, 180)
+	col.size = Vector2(240, 400)
+	var circle := Panel.new()
+	circle.position = Vector2(8, 8)
+	circle.size = Vector2(26, 26)
+	col.add_child(circle)
+	var title := Label.new()
+	title.text = "UPGRADE 2"
+	title.position = Vector2(38, 10)
+	col.add_child(title)
+	var body := Label.new()
+	body.text = "both, as listed"
+	body.position = Vector2(8, 200)
+	col.add_child(body)
+	var halo := AcidHalo.new()
+	host.add_child(halo)
+	host.add_child(col)
+	var box: Rect2 = SelectionLoop.title_box(col)
+	assert_true(box.encloses(Rect2(circle.position, circle.size)), "the number circle is in the title box")
+	assert_true(box.encloses(Rect2(title.position, title.get_minimum_size())), "the title words are in the title box")
+	assert_lt(box.end.y, body.position.y, "the body is not")
+	var rr: Vector2 = SelectionLoop.text_radii(box.size, NotebookLook.shared().halo_pad)
+	var h: Vector2 = box.size * 0.5
+	assert_lte(pow(h.x / rr.x, 2.0) + pow(h.y / rr.y, 2.0), 1.0 + 1e-4, "the title's corners sit inside the loop")
+	assert_almost_eq(rr.x, h.x + NotebookLook.shared().halo_pad, 0.01, "the long axis is the text plus padding")
+	halo.frame_on(col)
+	var m: GreasePencilMark = SelectionLoop.of(halo)
+	assert_not_null(m, "the loop is on the halo")
+	var pad: float = NotebookLook.shared().halo_pad
+	var lowest: float = -INF
+	for st in m.strokes():
+		for p in st:
+			lowest = maxf(lowest, p.y)
+	# halo-local y: the halo sits pad above the column, so the column's y is halo y - pad
+	assert_lt(lowest - pad, body.position.y, "no stroke reaches the column's body text")
+	var plain := Control.new()
+	plain.size = Vector2(100, 50)
+	assert_eq(SelectionLoop.title_box(plain), Rect2(), "a plain target keeps the whole-target loop")
+	plain.free()
+
+
 ## CO2-b2: FitText keeps whole sentences (never an ellipsis or a cut word), the first sentence always.
 func test_fit_text_keeps_whole_sentences() -> void:
 	var f: Font = Palette.body()
@@ -208,3 +260,130 @@ func test_fit_text_keeps_whole_sentences() -> void:
 	assert_eq(FitText.whole_sentences("One very long first sentence that wraps over several lines in a narrow box", f, 12, 80.0, 1),
 		"One very long first sentence that wraps over several lines in a narrow box", "the first sentence stays whole")
 	assert_false(FitText.whole_sentences(t, f, 12, 150.0, 1).contains("..."))
+
+
+## CO2 batch 2 (end screen won: the TERRITORY loops stacked into white blobs): in the dossier's dense tables every mark is
+## one dark pen underline or tick (Ink.PEN, never white, never a loop), no two marks in a table overlap, and no mark
+## reaches another row's word.
+func test_end_table_marks_never_overlap() -> void:
+	var s := (load("res://scenes/b/b_end.tscn") as PackedScene).instantiate() as BEndScreen
+	var holder := Control.new()
+	holder.size = Vector2(1280, 720)
+	add_child_autofree(holder)
+	holder.add_child(s)
+	s.setup(Golden.replay("01_seed2_won.json")["session"])
+	await wait_process_frames(3)
+	for table: String in ["cell_", "hack_"]:
+		var marks: Array[Rect2] = []
+		var words: Array[Rect2] = []
+		for k: String in s.anchors:
+			if not k.begins_with(table):
+				continue
+			var host: Control = s.anchors[k]
+			for l in host.get_children():
+				if l is Label:
+					# the word's ink: its caps band (baseline up by the caps), not the Label's padded box
+					var lb := l as Label
+					var f: Font = lb.get_theme_font(&"font")
+					var px: int = lb.get_theme_font_size(&"font_size")
+					var k_s: float = lb.get_global_transform().get_scale().y
+					var base_y: float = lb.global_position.y + f.get_ascent(px) * k_s
+					var cap: float = f.get_ascent(px) * CAP_OF_ASCENT * k_s
+					words.append(Rect2(lb.global_position.x, base_y - cap, lb.size.x * k_s, cap))
+			for m in host.find_children("*", "GreasePencilMark", true, false):
+				var gm := m as GreasePencilMark
+				assert_eq(gm.ink, GreasePencilMark.Ink.PEN, "%s: the dossier pen" % k)
+				assert_ne(GreasePencilMark.ink_color(gm.ink), Palette.STICKER_DIE_CUT, "never white")
+				var pts := PackedVector2Array()
+				for st in gm.strokes():
+					assert_false(st.size() > 2 and st[0].distance_to(st[st.size() - 1]) < 2.0, "%s: no closed loop" % k)
+					for p in st:
+						pts.append(gm.get_global_transform() * p)
+				var half: float = gm.width() * 0.5 * gm.get_global_transform().get_scale().y
+				marks.append(PencilShapes.bounds(pts).grow(half))
+		assert_gt(marks.size(), 0, "%s: the won dossier marks its table" % table)
+		for i in marks.size():
+			for j in range(i + 1, marks.size()):
+				assert_false(marks[i].intersects(marks[j]), "%s: marks %d and %d overlap" % [table, i, j])
+		if table == "cell_":
+			# an underline sits under its own word, clear of the words of the row below
+			for mr in marks:
+				var below := 0
+				for w in words:
+					if w.position.y > mr.position.y and mr.intersects(w):
+						below += 1
+				assert_eq(below, 0, "an underline reaches the next row's word")
+
+
+## CO2 batch 2 kit item 1: BREACH's focus curl (VinylSticker.peel_px on a VerbSticker's baked art) never folds over
+## its lettering: the fold's c x c corner square holds no lettering pixel (opaque and not the white die-cut, after the
+## row has crossed the die-cut's white from the corner side), at text 1.0 and 2.0.
+func test_breach_focus_curl_clears_its_letters() -> void:
+	var was := Settings.text_scale
+	for scale: float in [1.0, 2.0]:
+		Settings.set_text_scale(scale)
+		var v := VerbSticker.new("BREACH", VerbSticker.Fill.PINK, 40.0, 0.0, "breach")
+		add_child_autofree(v)
+		await wait_physics_frames(2)
+		assert_true(v.uses_art(), "BREACH draws its baked art")
+		var vinyl: VinylSticker = v.vinyl
+		vinyl.lifted_corner = VinylSticker.Lift.TOP_RIGHT
+		var k := _art_k(v)
+		var img: Image = v._art_img
+		var body: Rect2 = VerbSticker._opaque_rect(img)
+		var c := vinyl.peel_px() / k  # the fold's leg in texture px
+		assert_gt(c, 0.0, "the curl still shows at text %.1f" % scale)
+		assert_eq(_letters_in_corner(img, body, c), 0, "no lettering under the fold at text %.1f (leg %.1f tx)" % [scale, c])
+	Settings.set_text_scale(was)
+
+
+## A synthetic die-cut with a letter close to its top right corner: the glyph room is that letter's Chebyshev distance
+## and the fold stops GLYPH_CLEAR_PX short of it; a drawn sticker (no art) is unclamped.
+func test_glyph_room_reads_the_nearest_letter() -> void:
+	var img := Image.create(60, 40, false, Image.FORMAT_RGBA8)
+	img.fill(Color.WHITE)
+	for y in 40:
+		img.set_pixel(59, y, Color(0.1, 0.1, 0.1))  # the rim: outside the die-cut, not lettering
+	img.set_pixel(50, 6, Color(0.9, 0.2, 0.5))  # a letter 9 px in from the corner column, 6 down
+	var room := VinylSticker.art_glyph_room(img, Rect2(0, 0, 60, 40), VinylSticker.Lift.TOP_RIGHT)
+	assert_almost_eq(room, 10.0, 0.01, "nearest letter at Chebyshev max(60-50, 6)")
+	var drawn := VinylSticker.new()
+	add_child_autofree(drawn)
+	assert_eq(drawn._glyph_room, INF, "a drawn sticker's fold room is its die-cut tab")
+
+
+func _art_k(v: VerbSticker) -> float:
+	return VerbSticker.ART_TO_GAME * v.art_scale * clampf(Settings.text_scale, 1.0, VerbSticker.SCALE_MAX)
+
+
+## Lettering pixels inside the c x c square at the top right corner of `body`, per VinylSticker.art_glyph_room's rule.
+func _letters_in_corner(img: Image, body: Rect2, c: float) -> int:
+	var n := 0
+	for y in range(int(body.position.y), mini(int(body.position.y + c), int(body.end.y))):
+		var seen_white := false
+		for t in int(body.size.x):
+			var x := int(body.end.x) - 1 - t
+			if float(int(body.end.x) - x) > c:
+				break
+			var px: Color = img.get_pixel(x, y)
+			var white := px.a > 0.5 and px.get_luminance() >= VinylSticker.LETTER_LUM and px.s <= VinylSticker.LETTER_SAT
+			if white:
+				seen_white = true
+			elif seen_white and px.a > 0.5:
+				n += 1
+	return n
+
+
+## CO2 batch 2 kit 2 (mouse and keyboard only): the options panel shows no pad prompt (no PadGlyph, no "[LB]" / "[RB]"
+## letters); its toggle hint is the keyboard's key chip.
+func test_settings_panel_shows_no_pad_prompts() -> void:
+	var panel: SettingsPanel = add_child_autofree(SettingsPanel.new())
+	await wait_physics_frames(2)
+	assert_eq(panel.find_children("*", "PadGlyph", true, false).size(), 0, "no pad glyphs")
+	for n in panel.find_children("*", "Label", true, false):
+		var t := (n as Label).text
+		assert_false(t.contains("[LB]") or t.contains("[RB]"), "no shoulder-button hint: %s" % t)
+	var toggle := panel.find_child("ToggleHint", true, false) as Control
+	assert_not_null(toggle, "the toggle hint is there")
+	var chip := toggle.get_child(1) as Control
+	assert_eq(InputPrompt.chip_label(chip).text, InputPrompt.chip_text(&"ui_accept"), "its key is the keyboard's")

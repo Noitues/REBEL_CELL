@@ -1,7 +1,7 @@
 class_name CircledNote
 extends Control
-## Reward A2: words written on the page in the red pen and circled (concept alt_d3: "unbanked until a rack" ringed by
-## hand): Permanent Marker caps at the look's label size x `scale_k`, the ring one felt-tip circle running a little past
+## Reward A2: words written on the page in the notebook pen and circled (concept alt_d3: "unbanked until a rack" ringed by
+## hand; CO2 batch 2: the pen, not the red pen: red is reserved for HARM, and a note is not a threat): Permanent Marker caps at the look's label size x `scale_k`, the ring one felt-tip circle running a little past
 ## its start (NotebookInk.circle). Its size holds the ring. Look: NotebookLook. View only.
 
 var look: NotebookLook = NotebookLook.shared()
@@ -12,7 +12,7 @@ var _px: int = 0
 
 func _init(p_text: String = "", p_ink: Color = Palette.NO_TINT, scale_k: float = 1.4) -> void:
 	text = p_text.to_upper()
-	ink = p_ink if p_ink != Palette.NO_TINT else look.red_pen
+	ink = p_ink if p_ink != Palette.NO_TINT else look.pen
 	name = "CircledNote"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_px = roundi(look.label_px * scale_k)

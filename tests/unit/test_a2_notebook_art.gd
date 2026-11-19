@@ -238,3 +238,15 @@ static func _contrast(a: Color, b: Color) -> float:
 static func _lum(c: Color) -> float:
 	var ch := func(v: float) -> float: return v / 12.92 if v <= 0.03928 else pow((v + 0.055) / 1.055, 2.4)
 	return 0.2126 * float(ch.call(c.r)) + 0.7152 * float(ch.call(c.g)) + 0.0722 * float(ch.call(c.b))
+
+
+## CO2 batch 2 (red is reserved for HARM): a circled note ("unbanked until a rack") is in the notebook pen, and no notebook
+## piece takes the red pen by default.
+func test_circled_note_is_in_the_pen() -> void:
+	var n := CircledNote.new("unbanked until a rack")
+	assert_eq(n.ink, NotebookLook.shared().pen)
+	assert_ne(n.ink, NotebookLook.shared().red_pen)
+	n.free()
+	for f: String in ["circled_note.gd", "deck_pocket.gd", "hand_stamp.gd", "notebook_chip.gd"]:
+		var src: String = FileAccess.get_file_as_string("res://scripts/ui/b_reward/notebook/" + f)
+		assert_false(src.contains("red_pen"), "%s takes no red pen" % f)

@@ -34,7 +34,8 @@ signal wiped
 
 ## PLAN_NETRUN: the netrun plan (the HQ page's plan pencil), orange through
 ## Palette.PENCIL_PLAN_NETRUN (art-pass ruling d, 2026-10-21); PLAN is yellow everywhere else.
-enum Ink { PLAN, THREAT, PLAN_NETRUN, THREAT_ROUTE, THREAT_CORE, THREAT_EDGE, NOTE, HOME, ROUTE_WALKED }
+## PEN (CO2 batch 2): the dossier pen, dark (Palette.END_TYPE_INK), for marks in dense paper tables (a tick, an underline).
+enum Ink { PLAN, THREAT, PLAN_NETRUN, THREAT_ROUTE, THREAT_CORE, THREAT_EDGE, NOTE, HOME, ROUTE_WALKED, PEN }
 
 const SHADER := preload("res://shaders/kit/marker_stroke.gdshader")
 ## Every mark on screen (PencilLint).
@@ -336,6 +337,8 @@ static func ink_color(i: Ink) -> Color:
 			return Palette.CELL_PINK  # critic r2 raid (B5): our HQ's pink ring
 		Ink.ROUTE_WALKED:
 			return Palette.CELL_ACID  # art lane A (netrun E, A-186): the walked route's lime pen line
+		Ink.PEN:
+			return Palette.END_TYPE_INK  # CO2 batch 2: the dossier pen (a table tick or underline)
 	return Palette.PENCIL_PLAN
 
 
