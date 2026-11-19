@@ -1167,6 +1167,10 @@ func compact_plan() -> bool:
 ## so do the fallen stops' and the later stops' chips. Elsewhere every stop does.
 func chip_shown(s: Dictionary) -> bool:
 	if not compact_plan():
+		# CO2 (A-210, no duplicate labels): in the plan step the stop banner's ribbon names TARGET / THEN / END HQ, so a
+		# non-compact plan's map drops its role chips too (as the compact case below); the stamped FELL / HELD stay
+		if name_stops and look.route_ribbon_on:
+			return RaidStopMarks.label(s) in [RaidStopMarks.FELL, RaidStopMarks.HELD]
 		return true
 	# RS1b pass 8 (judge raid_ig11): the stop banner's ribbon names TARGET / THEN / END HQ; the map carries no second set
 	if look.route_ribbon_on:

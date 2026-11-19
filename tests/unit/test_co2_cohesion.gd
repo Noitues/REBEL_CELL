@@ -168,3 +168,24 @@ func test_selection_loop_fits_its_clip() -> void:
 	for st in SelectionLoop.fit(loop, tight, w):
 		all.append_array(st)
 	assert_true(tight.grow(0.01).encloses(PencilShapes.bounds(all, w)), "pulled inside the roll")
+
+
+## CO2 (A-210): on a non-compact raid's plan step the stop banner's ribbon names TARGET / THEN / END HQ, so the map
+## drops its role chips; a fallen stop's FELL stamp stays; outside the plan step every chip shows.
+func test_raid_plan_map_role_chips_go_when_the_ribbon_names_them() -> void:
+	var l: RaidStopMarksLayer = autofree(RaidStopMarksLayer.new())
+	var states: Array = [RaidStopMarks.FELL, RaidStopMarks.CUR, RaidStopMarks.NEXT, RaidStopMarks.HQ_END]
+	var roles: Array = [RaidStopMarks.TARGET, RaidStopMarks.TARGET, RaidStopMarks.THEN, RaidStopMarks.END]
+	var st: Array[Dictionary] = []
+	for i in states.size():
+		st.append({"i": i, "id": ["A1", "A3", "C1", RaidRoute.HQ][i], "role": roles[i], "state": states[i],
+			"hq": i == states.size() - 1, "on": true})
+	l.compact_rings = false
+	l.name_stops = true
+	assert_true(RaidLook.shared().route_ribbon_on, "the ribbon is on (the shipped look)")
+	assert_true(l.chip_shown(st[0]), "FELL stays on the map")
+	for i in [1, 2, 3]:
+		assert_false(l.chip_shown(st[i]), "%s: the banner names it" % st[i]["id"])
+	l.name_stops = false
+	for s in st:
+		assert_true(l.chip_shown(s), "outside the plan step every chip shows")
