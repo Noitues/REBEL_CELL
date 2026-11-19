@@ -56,12 +56,12 @@ enum Face { STAMP, HAND }
 @export var scale_max: float = 1.3
 
 @export_group("States")
-## Out of reach (the Cell can't pay): the whole tag at this alpha. Sold: the stamp word over the price, its box line
-## and its turn.
+## Out of reach (the Cell can't pay): the whole tag at this alpha. Sold: the stamp word in the price's place, its box
+## line and its turn.
 @export var short_alpha: float = 0.45
 @export var sold_word: String = "SOLD"
 @export var sold_box_px: float = 2.0
-@export var sold_turn_deg: float = -8.0
+@export var sold_turn_deg: float = -5.0
 
 static var _shared: KraftTagLook = null
 

@@ -3,7 +3,7 @@ extends GutTest
 ## house spec's kraft tags for the shop). The look loads from its file; the tag is kraft stock with its hole end's
 ## corners clipped, the hole and its ring inside the stock and straight under the knot, the price inside the stock
 ## past the hole, the knot on the control's own rect; it takes no mouse and no focus; SHORT fades it (no red), SOLD
-## stamps a box over it; a seed always hangs it the same way; the drawn object stops growing at the look's cap while
+## stamps a box in the price's place (the stock grows to hold it); a seed always hangs it the same way; the drawn object stops growing at the look's cap while
 ## the price keeps growing.
 
 const SCALES: Array[float] = [1.0, 1.6, 2.0]
@@ -78,6 +78,8 @@ func test_the_states_fade_or_stamp_and_never_go_red() -> void:
 		assert_false(src.contains(red), "no red on the tag (%s)" % red)
 	var sc := t.sold_center()
 	assert_true(t.body_rect().has_point(sc), "the SOLD stamp on the stock")
+	var room := t.body_rect().end.x - (t.body_rect().position.x + t.look.hole_room * t.object_scale())
+	assert_gte(room, t.sold_width(), "the stock holds the stamp's box")
 
 
 func test_the_object_stops_growing_but_the_price_grows() -> void:

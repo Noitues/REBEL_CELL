@@ -4,7 +4,7 @@ extends Control
 ## tag hangs from its foot). A shipping tag of kraft stock (fibres and blotches from KitNoise, as VinylSticker's kraft),
 ## its hole end's corners clipped, a punched hole with a paler reinforcing ring, a string from the hole up to its knot,
 ## and the price stamped in kraft ink (KraftTagLook.face: stamp or hand). It hangs from the knot, turned a little by
-## its seed. States: OK, SHORT (the Cell can't pay: the tag fades, no red) and SOLD (a stamp box over the price).
+## its seed. States: OK, SHORT (the Cell can't pay: the tag fades, no red) and SOLD (the stamp box in the price's place).
 ## Bible 1.2: a value that changes is never on a sticker, so the item's verb sticker keeps its word and the price
 ## hangs here. View only: mouse ignored, no focus; `text` is what it reads (the caller's price words, e.g. "30 CR").
 ## Place it with its knot on the item's foot: `tag.position = foot - tag.tie_point()`.
@@ -19,7 +19,7 @@ var text: String = "":
 var state: State = State.OK:
 	set(v):
 		state = v
-		queue_redraw()
+		_refit()
 ## The tag's seed: its fibres and its hang (the same tag always looks the same).
 var tag_seed: int = 0:
 	set(v):
@@ -98,6 +98,12 @@ func price_rect() -> Rect2:
 	return Rect2(Vector2(x, _body.get_center().y - h * 0.5), Vector2(price_width(), h))
 
 
+## The SOLD stamp's width with its box (px).
+func sold_width() -> float:
+	var w := look.font().get_string_size(tr(look.sold_word), HORIZONTAL_ALIGNMENT_LEFT, -1, price_px()).x
+	return w + look.sold_box_px * 4.0
+
+
 ## The stock's outline in the tag frame: a rect with the hole end's two corners clipped.
 func body_polygon() -> PackedVector2Array:
 	var r := _body
@@ -116,7 +122,8 @@ func _refit() -> void:
 		return
 	var k := object_scale()
 	var h := look.font().get_height(price_px()) + look.pad.y * 2.0 * k
-	var w := look.hole_room * k + look.pad.x * 2.0 * k + price_width()
+	var words := sold_width() if state == State.SOLD else price_width()
+	var w := look.hole_room * k + look.pad.x * 2.0 * k + words
 	var hole_x := look.hole_room * k * 0.5
 	_body = Rect2(Vector2(-hole_x, look.string_len * k), Vector2(w, h))
 	_turn = deg_to_rad(look.tilt_deg) * (KitNoise.h01(tag_seed, 1, 0) * 2.0 - 1.0)
@@ -158,6 +165,10 @@ func _draw() -> void:
 	var sw := look.string_w * k
 	draw_line(top - Vector2(sw, 0.0), Vector2(-sw * 0.5, 0.0), sc, sw, true)
 	draw_line(top + Vector2(sw, 0.0), Vector2(sw * 0.5, 0.0), sc, sw, true)
+	if state == State.SOLD:
+		_draw_sold()
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+		return
 	# the price, stamped
 	var f := look.font()
 	var px := price_px()
@@ -168,8 +179,6 @@ func _draw() -> void:
 	for ch in text:
 		draw_string(f, Vector2(x, base), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
 		x += f.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + look.letter_spacing
-	if state == State.SOLD:
-		_draw_sold()
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
@@ -199,7 +208,7 @@ func sold_center() -> Vector2:
 	return Vector2(_body.position.x + room + (_body.size.x - room) * 0.5, _body.get_center().y)
 
 
-## SOLD: the stamp word in a ruled box over the price, turned.
+## SOLD: the stamp word in a ruled box in the price's place, turned.
 func _draw_sold() -> void:
 	var f := look.font()
 	var px := price_px()
