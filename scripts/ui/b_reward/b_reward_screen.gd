@@ -595,12 +595,12 @@ func _build_crumb(k: StringName) -> void:
 		t += "  //  " + BWords.node_word(n.type) + "  " + (tr("LAYER %d OF %d") % [n.layer, s.depth])
 	elif n != null:
 		t += "  //  " + (tr("%s  LAYER %d OF %d") % [BWords.node_word(n.type), n.layer, s.depth])
-	var l := BRewardLook.text(t, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
+	var l := BRewardLook.text(t, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), HudSkin.TERMINAL_TEXT)
 	l.name = "Crumb"
-	var strip := Panel.new()
+	var strip := Control.new()  # CO2-b6: the kit's terminal plate (cyan edge, chamfer) in place of the plain tab rect
 	strip.name = "CrumbStrip"
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	strip.add_theme_stylebox_override("panel", BNotebookLook.tab_style())
+	strip.draw.connect(func() -> void: HudSkin.draw_terminal_panel(strip, Rect2(Vector2.ZERO, strip.size)))
 	var w: float = minf(CRUMB.size.x, l.get_minimum_size().x + CRUMB_PAD * 2.0)
 	strip.position = Vector2(CRUMB.end.x - w, CRUMB.position.y)
 	strip.size = Vector2(w, CRUMB.size.y)

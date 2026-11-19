@@ -5,6 +5,8 @@ extends Control
 ## the saved campaign, the ON AIR ticker, all over the blurred lit 3D city. Calls the game root's menu functions; never
 ## touches a session itself. Solace only; mouse and keyboard.
 
+## CO2-b6: the save line chip's padding (px).
+const LINE_PAD := 5.0
 const LOOK := preload("res://content/config/b_title_look.tres")
 const DEFAULT_SEED := 1
 const VERB_BREACH := &"breach"
@@ -241,7 +243,9 @@ func _verb(rows: Control, id: StringName, fill: int, fist: int, line: String, on
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.add_theme_font_override("font", Palette.body())
 		l.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
-		l.add_theme_color_override("font_color", Palette.TEXT_MID)
+		l.add_theme_color_override("font_color", Palette.TEXT_HI)
+		var plate: GlassPanel = BHqLook.glass(BHqLook.cyan(), GlassPanel.FILL, LINE_PAD)  # CO2-b6: a kit chip, not a floating plain line
+		l.add_theme_stylebox_override("normal", plate)
 		slot.add_child(l)
 	row.add_child(slot)
 	rows.add_child(row)
