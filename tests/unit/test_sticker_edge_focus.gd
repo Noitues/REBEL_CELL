@@ -103,7 +103,7 @@ func test_the_baked_stickers_have_the_thin_proportional_edge() -> void:
 					break
 		var edge := minf(roundf(VinylSticker.EDGE_SHARE * size), BAKED_BORDER)
 		assert_almost_eq(float(bottom - top + 1), base_h + 4.0 * edge, 8.0, "%s: the body is the thin bake's height (edge %.0f)" % [key, edge])
-	for key in ["overthrow", "simulate", "title_options", "title_paused", "title_campaign_slots", "dialog_delete"]:
+	for key in ["overthrow", "title_options", "title_paused", "title_campaign_slots", "dialog_delete"]:
 		assert_true(ResourceLoader.exists(VerbSticker.ART_DIR + key + ".png"), "%s is baked" % key)
 
 

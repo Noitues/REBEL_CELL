@@ -78,22 +78,21 @@ func test_a_baked_verb_sticker_is_a_kit_sticker_whose_fold_cuts_its_corner_away(
 	assert_eq(float(mat.get_shader_parameter(&"gloss_k")), 0.0, "and its own gloss")
 
 
-func test_the_glitch_sticker_swaps_its_burst_frames_on_the_kit_sticker() -> void:
+## A-217: SIMULATE is off the title and its glitch set is no longer baked (tools/art/title_sticker_baker.tscn rebuilds
+## it). A baked sticker with no `<key>_burst_N` frames keeps its rest art through a burst phase.
+func test_a_baked_sticker_without_burst_frames_keeps_its_rest_art() -> void:
 	var h: Control = add_child_autofree(Control.new())
-	var s := VerbSticker.new("SIMULATE", VerbSticker.Fill.GLITCH, 36.0, 0.0, "simulate")
+	var s := VerbSticker.new("BREACH", VerbSticker.Fill.GLITCH, 36.0, 0.0, "breach")
 	h.add_child(s)
 	await _frames(1)
 	assert_not_null(s.vinyl)
-	assert_gt(s._art_bursts.size(), 0, "the concept's burst frames")
+	assert_eq(s._art_bursts.size(), 0, "no burst frames baked")
 	Motion.force_live = true
 	s._clock = Motion.seconds(VerbSticker.GLITCH_MOTION) * 9.5 / VerbSticker.LOOP_FRAMES
-	assert_gte(s.burst_phase(), 0, "in a burst")
 	s._show_burst()
-	assert_eq(s.vinyl._baked["tex"], s._art_bursts[s.burst_phase()], "the burst frame shows")
+	assert_eq(s.vinyl._baked["tex"], s._art_rest, "the rest art shows")
 	Motion.force_live = false
 	s._clock = 0.0
-	s._show_burst()
-	assert_eq(s.vinyl._baked["tex"], s._art_rest, "at rest: the rest art")
 
 
 func test_the_white_fill_is_the_kit_white_vinyl() -> void:
