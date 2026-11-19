@@ -80,6 +80,9 @@ const ROOM_SCREENS: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState
 	BCampaignState.SCREEN_EVENT]
 
 
+var _quit_dialog: ConfirmDialog = null
+
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
@@ -489,7 +492,19 @@ func open_menu() -> void:
 		_drop_street_bg()
 		_msg.text = ""
 		refresh())
-	menu.connect("quit_requested", func() -> void: get_tree().quit())
+	menu.connect("quit_requested", _confirm_quit)  # CO2-b5: quitting asks first, as the title's does
+
+
+## Quit asks first (the dialog's keys are [ENTER] / [ESC]); a second press while it shows does nothing.
+func _confirm_quit() -> void:
+	if _quit_dialog != null and is_instance_valid(_quit_dialog):
+		return
+	var d := ConfirmDialog.new(tr("Quit REBEL_CELL?"), "QUIT", "KEEP GOING", "QUIT", "", false, "", "")  # TR
+	d.resized.connect(func() -> void: d.position = ((size - d.size) * 0.5).floor())
+	d.position = ((size - d.custom_minimum_size) * 0.5).floor()
+	d.confirmed.connect(func() -> void: get_tree().quit())
+	_quit_dialog = d
+	add_child(d)
 
 
 func _open_overlay(c: Control, under_bar: bool = true) -> void:
