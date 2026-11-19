@@ -14759,3 +14759,15 @@ cover about 0.104 of the land (2114 lot2).
 - test_b_city_map: the rc4b skip for the non-shipped RC4 variant (seed 8 site B3, PG5c) is removed: at 1-lot cells that case cuts a legal raid, so RC4_KNOWN_LIMIT_SEED / _SITE are gone.
 - Capture: tools/b_capture/rc1_raid_capture.tscn (Solace seeds 1 and 2, plan view at stop 1), before / after in D:/rc_tmp/port_b/rc1/.
 - Questions for the designer: (1) window size, 9 x 5 lots is now half a street block wide; (2) free cells per site raid on a built-up lot (can fall to 1 or 2); (3) entry spacing 3 cells is now 3 lots (was 6); (4) raid_stop_spacing_lots 9 (was 18).
+
+- PG5c raid board (art/raid-v5, 2026-11-19, on the plate-scale city 660d7678f). (1) HQ framing: on the new city the plan camera's full fit (no
+  END pull) could still leave END . HQ inside RaidLook.stop_edge_inset of the free window, so the stop was clamped (test_raid_marks_flow
+  01_seed2_won@2125, kept strict). BRaidView._plan_camera now ends in `_end_inside`: if END . HQ (seated) is outside that window the camera widens
+  by RaidLook.plan_frame_end_zoom_k (1.06) a step, up to plan_frame_end_zoom_steps (12); an orthographic widening pulls every point toward the frame's
+  centre, so it holds at any cell size. (2) Schema (scripts/data/raid_holo_look.gd): the lit body's windows come from the city's own render under the
+  board (`win_from_city`, default true; the building shader lights them per building from bf_tex lit_seed / night_k on the new grain), a pixel lit
+  as its scene luminance runs `win_city_lo`..`win_city_hi` (0.12..0.34, read off the board pose's render: body ~0.05-0.1, lit windows ~0.15-0.5);
+  off = the round 2 world-grid hash. city_post.gdshader `holo_win_src`; schema smoke checks the default and refuses an empty ramp. (3) Wire falloff
+  re-measured on the new city (holo_parity_capture): 0.09 at rest and in place (bar 0.10; was 0.106-0.118). The place frame had read 0.131 because
+  the held chip (re-shown every frame by BRaidView._follow_held on the v5 board) stayed in the probe's bare frame; the probe now hides the overlays
+  by alpha. No rule changed.

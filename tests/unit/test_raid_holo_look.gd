@@ -194,3 +194,15 @@ func test_held_cells_stay_clearly_brighter_than_the_brighter_rest() -> void:
 ## kit); they are UiTheme's.
 func test_type_steps_are_ui_themes() -> void:
 	assert_eq(RaidHoloLook.TYPE_STEPS, UiTheme.STEPS, "RaidHoloLook.TYPE_STEPS == UiTheme.STEPS")
+
+
+## PG5c: the lit body's windows ride the city's own render (bf_tex lit_seed / night_k) by default, the luminance ramp
+## reaches the shader as holo_win_src, and an empty ramp is refused.
+func test_lit_windows_come_from_the_city() -> void:
+	var l: RaidHoloLook = _look()
+	assert_true(l.win_from_city, "windows from the city's own lit windows")
+	var p: Dictionary = BRaidView.rv5_params(l, 5.0, 6.0, Vector3.ZERO, 1.0, 0.0, false)
+	assert_eq(p["win_src"], Vector3(1.0, l.win_city_lo, l.win_city_hi), "holo_win_src carries the switch and the ramp")
+	var bad: RaidHoloLook = l.duplicate()
+	bad.win_city_hi = bad.win_city_lo
+	assert_false(bad.validate().is_empty(), "an empty luminance ramp is refused")
