@@ -55,7 +55,7 @@ keys,en
 %d fewer nodes lost,%d fewer nodes lost
 %d fps,%d fps
 %d held,%d held
-"%d held segments over the raid-asset cap, max %d per fight. Your %d cr unbanked already includes the +%d.","%d held segments over the raid-asset cap, max %d per fight. Your %d cr unbanked already includes the +%d."
+"%d held segments over the raid-asset cap, max %d per fight.","%d held segments over the raid-asset cap, max %d per fight."
 "%d held, earned in a campaign.","%d held, earned in a campaign."
 %d known beams will fire after your RESPONSE; they are shown now.,%d known beams will fire after your RESPONSE; they are shown now.
 %d lost,%d lost
@@ -67,7 +67,6 @@ keys,en
 "%d of %d outcomes of route %s end %s, +%d INFECTED.","%d of %d outcomes of route %s end %s, +%d INFECTED."
 %d of %d sectors intact,%d of %d sectors intact
 %d payloads,%d payloads
-"%d payloads . %d kinds . pick one to UPGRADE, REMOVE or TRANSFORM it","%d payloads . %d kinds . pick one to UPGRADE, REMOVE or TRANSFORM it"
 %d powered,%d powered
 "%d raids queued. A raid leaves the queue at its aftermath, when it is dealt with.","%d raids queued. A raid leaves the queue at its aftermath, when it is dealt with."
 %d sectors at once,%d sectors at once
@@ -1297,7 +1296,7 @@ CAMPAIGN OVER: %s,CAMPAIGN OVER: %s
 CAMPAIGN SLOTS,CAMPAIGN SLOTS
 CAMPAIGNS,CAMPAIGNS
 CAN BE YOUR NODE,CAN BE YOUR NODE
-CAN LEARN (see TALENTS),CAN LEARN (see TALENTS)
+CAN LEARN,CAN LEARN
 CANCEL,CANCEL
 CANNOT UNDO,CANNOT UNDO
 CARD DETAIL,CARD DETAIL
@@ -1311,7 +1310,6 @@ CELL,CELL
 CELL %02d  //  %d RUNS,CELL %02d  //  %d RUNS
 CELL %d    RETAKEN %d    - %d    (%d sites),CELL %d    RETAKEN %d    - %d    (%d sites)
 CELL DEFENSE,CELL DEFENSE
-CELL FILE  .  RECRUIT,CELL FILE  .  RECRUIT
 CELL HOLDS,CELL HOLDS
 CELL HQ INTEGRITY,CELL HQ INTEGRITY
 CELL TERMINATED,CELL TERMINATED
@@ -1386,7 +1384,6 @@ COST %d > %d,COST %d > %d
 CREDITS KEPT,CREDITS KEPT
 CREDITS TO BRING,CREDITS TO BRING
 CREW,CREW
-CREW  %d / %d places,CREW  %d / %d places
 CREW  %s  holds %s,CREW  %s  holds %s
 CREW %d,CREW %d
 CREW HERE  %s,CREW HERE  %s
@@ -1611,7 +1608,6 @@ Clearing it wins the campaign.,Clearing it wins the campaign.
 Clearing this Site changes Heat by %d.,Clearing this Site changes Heat by %d.
 Click,Click
 "Click a key, then press the new one. Cards stay on 1-9.","Click a key, then press the new one. Cards stay on 1-9."
-Click a lit room to go on. Health does not refill on the street.,Click a lit room to go on. Health does not refill on the street.
 "Click a numbered node to see its file, then confirm with the button or Enter. Keys 1-3 go straight there. The shape in each sticker's corner is its type: circle fight, star elite, square event, tag shop, tower rack. The red TARGET circle is the Site this run ends at; walked links are lime, the next choices orange.","Click a numbered node to see its file, then confirm with the button or Enter. Keys 1-3 go straight there. The shape in each sticker's corner is its type: circle fight, star elite, square event, tag shop, tower rack. The red TARGET circle is the Site this run ends at; walked links are lime, the next choices orange."
 Click the lit row again to show every route.,Click the lit row again to show every route.
 Click the lit tile again to let go.,Click the lit tile again to let go.
@@ -1646,7 +1642,6 @@ CorporationData.solace.letterhead_name,SOLACE BIO
 Corporations,Corporations
 Costs %d Schematics (you have %d): Heat changes by %d.,Costs %d Schematics (you have %d): Heat changes by %d.
 Costs: %s.,Costs: %s.
-Credits and raid assets are safe.,Credits and raid assets are safe.
 Credits banked: %d.,Credits banked: %d.
 Crew,Crew
 Crew:,Crew:
@@ -2034,7 +2029,6 @@ FREE CELLS %d/%d,FREE CELLS %d/%d
 FREE NUDGE,FREE NUDGE
 "FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it.","FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it."
 FREE NUDGE x%d,FREE NUDGE x%d
-FREE x1,FREE x1
 FREEZE,FREEZE
 FREEZE: the wheel skips its next respin.,FREEZE: the wheel skips its next respin.
 FREIGHT SECURITY  //  YARD OPERATIONS  //  CUSTOMS,FREIGHT SECURITY  //  YARD OPERATIONS  //  CUSTOMS
@@ -2105,9 +2099,8 @@ GAP %s CAUGHT,GAP %s CAUGHT
 GHOST OFF,GHOST OFF
 GHOST ON HOME (+%d Heat),GHOST ON HOME (+%d Heat)
 GIVES  %s,GIVES  %s
+GO,GO
 GO     not possible now,GO     not possible now
-GO  %s,GO  %s
-GO  PICK A ROOM,GO  PICK A ROOM
 GOOD,GOOD
 GRID // active run,GRID // active run
 GRID VIEW,GRID VIEW
@@ -2233,6 +2226,7 @@ HUNTER REVEAL: street %d,HUNTER REVEAL: street %d
 HUNTER: both streets are lit.,HUNTER: both streets are lit.
 "HUNTER: one of %d streets, revealed last","HUNTER: one of %d streets, revealed last"
 Heal %d%% of max HP. One mode per visit.,Heal %d%% of max HP. One mode per visit.
+Health does not refill on the street.,Health does not refill on the street.
 Health is full.,Health is full.
 Heart: your HOME SERVER. If its integrity reaches 0 you lose the campaign.,Heart: your HOME SERVER. If its integrity reaches 0 you lose the campaign.
 Heat,Heat
@@ -3217,7 +3211,6 @@ Patterns and glyphs stay the main cue.,Patterns and glyphs stay the main cue.
 Pause / options,Pause / options
 "Pause: options, codex, save and quit.","Pause: options, codex, save and quit."
 Pays %d-%d Cycles.,Pays %d-%d Cycles.
-Pick %d more operative.,Pick %d more operative.
 Pick a card first.,Pick a card first.
 Pick a card from your deck to remove.,Pick a card from your deck to remove.
 Pick a card up and move it here to shred it (or select it and press REMOVE).,Pick a card up and move it here to shred it (or select it and press REMOVE).
@@ -3366,7 +3359,6 @@ REF HC-7718/CELL,REF HC-7718/CELL
 REFIT,REFIT
 RELICS,RELICS
 REMOVE,REMOVE
-REMOVE and UPGRADE work on ONE copy: each use costs more than the last,REMOVE and UPGRADE work on ONE copy: each use costs more than the last
 REPAIR,REPAIR
 REPAIR %s,REPAIR %s
 REPAIR %s: bring the DOWN node back online (%d Schematics).,REPAIR %s: bring the DOWN node back online (%d Schematics).
@@ -3402,7 +3394,7 @@ REWIND [Shift+Z],REWIND [Shift+Z]
 "REWIRE: pick a wheel slot, then the slot to swap its Firmware with.","REWIRE: pick a wheel slot, then the slot to swap its Firmware with."
 RIGHT STICK,RIGHT STICK
 RING LOCK,RING LOCK
-ROSTER  .  the buyer gets the weapon  .  2 alike merge,ROSTER  .  the buyer gets the weapon  .  2 alike merge
+ROSTER,ROSTER
 ROUND %d / %d,ROUND %d / %d
 ROUND %d · %d,ROUND %d · %d
 ROUND %d/%d,ROUND %d/%d
@@ -4445,7 +4437,7 @@ TRACE BURNED,TRACE BURNED
 TRAFFIC CONTROL,TRAFFIC CONTROL
 TRAIN %s,TRAIN %s
 TRAIT,TRAIT
-TRAITS (rolled),TRAITS (rolled)
+TRAITS,TRAITS
 TRANSCRIPT // DISPATCH // VOICE LOG,TRANSCRIPT // DISPATCH // VOICE LOG
 TRANSFORM,TRANSFORM
 TREATED,TREATED
@@ -5008,8 +5000,8 @@ Z,Z
 Z flips between OVERVIEW and DECISION.,Z flips between OVERVIEW and DECISION.
 Zoom out to the whole City Grid.,Zoom out to the whole City Grid.
 [ADJUSTER],[ADJUSTER]
-[ENTER]  or click the room,[ENTER]  or click the room
-[G]  the city,[G]  the city
+[ENTER],[ENTER]
+[G],[G]
 a Daemon to pick,a Daemon to pick
 a Firmware chip to pick,a Firmware chip to pick
 a POWER payload can appear,a POWER payload can appear
@@ -5020,7 +5012,6 @@ a T%d %s,a T%d %s
 a defense card to pick,a defense card to pick
 "a full run, no objective","a full run, no objective"
 a new street,a new street
-a pick at every level up; picks are drawn from the dossier,a pick at every level up; picks are drawn from the dossier
 a street to hold,a street to hold
 a threat,a threat
 abandon the campaign [hold A],abandon the campaign [hold A]
@@ -5028,7 +5019,6 @@ abandon the campaign [hold A],abandon the campaign [hold A]
 abandoned,abandoned
 action:,action:
 active,active
-ahead,ahead
 all placed,all placed
 an Elite fight,an Elite fight
 an Event,an Event
@@ -5046,7 +5036,6 @@ back room","ask about the
 back room"
 asset,asset
 at HQ,at HQ
-at the crew places: the recruit cost applies,at the crew places: the recruit cost applies
 away,away
 back,back
 banked credits and assets: safe at HQ,banked credits and assets: safe at HQ
@@ -5069,8 +5058,6 @@ choose 1 of %d,choose 1 of %d
 claimed,claimed
 clean defense %+d,clean defense %+d
 cleared,cleared
-click a looped segment or press its number again  [Esc] put it back,click a looped segment or press its number again  [Esc] put it back
-click to open,click to open
 close,close
 closed,closed
 codex,codex
@@ -5104,7 +5091,7 @@ erase slot %s [A],erase slot %s [A]
 events can heal; the run's end heals fully,events can heal; the run's end heals fully
 every one,every one
 every tab back to its defaults,every tab back to its defaults
-every talent %s could get: %d %s + %d any class . planning only,every talent %s could get: %d %s + %d any class . planning only
+every talent %s could get: %d %s + %d any class,every talent %s could get: %d %s + %d any class
 everything unlocked,everything unlocked
 exact,exact
 exploit,exploit
@@ -5149,7 +5136,6 @@ hold %s,hold %s
 hold the door if they get through,hold the door if they get through
 holds the site,holds the site
 home server  %d / %d,home server  %d / %d
-hovered,hovered
 hp_after,hp_after
 hunted,hunted
 implant: %s,implant: %s
@@ -5210,12 +5196,10 @@ no change: %s,no change: %s
 no class talents,no class talents
 no fight,no fight
 "no fight: no Heat, no over-cap","no fight: no Heat, no over-cap"
-no free move: later visit,no free move: later visit
 no mark left,no mark left
 no match,no match
 no merge: into %s's slots or locker,no merge: into %s's slots or locker
 no names. who ran this cell?,no names. who ran this cell?
-no one on the block wants in right now,no one on the block wants in right now
 no power,no power
 no reroll,no reroll
 no saved campaign yet,no saved campaign yet
@@ -5257,11 +5241,7 @@ peel 1 of %d,peel 1 of %d
 peel 1 payload,peel 1 payload
 perfect aim,perfect aim
 pick 1 of %d,pick 1 of %d
-"pick ONE: payload, upgrade or removal","pick ONE: payload, upgrade or removal"
 pick a corporation to bring down,pick a corporation to bring down
-pick one,pick one
-"pick one, or SKIP","pick one, or SKIP"
-"pick one, then TAKE IT. a terminal has no skip.","pick one, then TAKE IT. a terminal has no skip."
 pips,pips
 press a key...,press a key...
 previous page,previous page
@@ -5308,10 +5288,8 @@ security ops,security ops
 select,select
 selectable,selectable
 shield gone,shield gone
-short of the crew places: the hire is free,short of the crew places: the hire is free
 shot dead,shot dead
 "site survey, cell HQ, after raid %d","site survey, cell HQ, after raid %d"
-skip = keep the deck as it is,skip = keep the deck as it is
 slice,slice
 slices,slices
 slot %s,slot %s
@@ -5323,7 +5301,6 @@ socket,socket
 sold,sold
 sold out,sold out
 some,some
-someone on the block saw you hold: hire them,someone on the block saw you hold: hire them
 "spend Cycles: cards, Firmware, slices","spend Cycles: cards, Firmware, slices"
 spinner,spinner
 star %d . %d cr,star %d . %d cr
@@ -5332,7 +5309,6 @@ steady_hand_handler,steady_hand_handler
 still standing,still standing
 stock full,stock full
 stock on our server,stock on our server
-stock turns over after every raid,stock turns over after every raid
 "subject's record: %d campaigns won, %d lost, best ICE %s.","subject's record: %d campaigns won, %d lost, best ICE %s."
 supports,supports
 switch tab,switch tab
@@ -5348,16 +5324,12 @@ the Adjuster runs it,the Adjuster runs it
 the Bloom front goes back %s layers,the Bloom front goes back %s layers
 the INFECTED cards reach the CITY LOST line,the INFECTED cards reach the CITY LOST line
 the Site's objective,the Site's objective
-"the armory, and who carries what","the armory, and who carries what"
 the claim's Heat,the claim's Heat
 the corp HQ unlocks at %d hacks,the corp HQ unlocks at %d hacks
 the crew's last note,the crew's last note
 the home server falls and the campaign is lost,the home server falls and the campaign is lost
 the net,the net
 the next %s campaign may start up to ICE %d.,the next %s campaign may start up to ICE %d.
-the operative is out,the operative is out
-the others close,the others close
-the room is yours,the room is yours
 the threat is out of reach,the threat is out of reach
 the threat is too strong,the threat is too strong
 the top of the scale,the top of the scale
@@ -5393,7 +5365,6 @@ warded,warded
 weakest node,weakest node
 weakest threat,weakest threat
 weapon slot +1 for %s . %d bought,weapon slot +1 for %s . %d bought
-"what %s has, and everything %s could get","what %s has, and everything %s could get"
 wheel,wheel
 withdraw,withdraw
 won,won

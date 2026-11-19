@@ -27,7 +27,7 @@ const TAPE_H := 30.0
 const CHIP_PAD := Vector2(8, 3)
 const EDGE_PX := 2.0
 ## The plates' chip colors per stop state, and the moment inks.
-const CUR := Palette.PENCIL_THREAT
+const CUR := Palette.PENCIL_PLAN
 const END_HQ := Palette.CELL_PINK
 const HELD := Palette.CELL_ACID
 const FELL := Palette.TEXT_LO
@@ -186,6 +186,7 @@ func _stop_chip(id: String, state: String, role: String = "") -> Control:
 		"cur":
 			fill = CUR
 			edge = Palette.STICKER_DIE_CUT
+			ink = Palette.INK
 		"end":
 			edge = END_HQ
 			ink = END_HQ
