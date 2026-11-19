@@ -38,9 +38,8 @@ const PHOTO := Rect2(1640, 470, 272, 318)
 const NEW_BTN := Rect2(1655, 812, 250, 74)
 const MENU_BTN := Rect2(1675, 945, 210, 56)
 const NEW_STEP := 34
-const MENU_STEP := 26
-const CLIP_AT := Vector2(1170, 520)
-const CLIP_SIZE := Vector2(60, 70)
+## CO2-b6: the MAIN MENU sticker lettering (px on the 1920 x 1080 board).
+const MENU_PX := 34.0
 ## Field boxes, sheet-local.
 const F_STRIP_Y := 88.0
 const F_STRIP_H := 61.0
@@ -367,7 +366,6 @@ func refresh() -> void:
 	_build_carbons()
 	_build_attachment()
 	_build_sheet(won)
-	_build_clip()
 	column = Control.new()
 	column.name = "Column"
 	column.size = BOARD
@@ -852,18 +850,6 @@ func _build_mug(mug: Control, p: Dictionary, idx: int, k: float) -> void:
 const CARD_GREY := preload("res://shaders/card_grey.gdshader")
 
 
-func _build_clip() -> void:
-	var clip := Control.new()
-	clip.name = "BinderClip"
-	clip.position = Vector2(SHEET.position.x, SHEET.position.y) + CLIP_AT
-	clip.size = CLIP_SIZE
-	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	clip.draw.connect(func() -> void:
-		clip.draw_rect(Rect2(Vector2(0, 14), Vector2(CLIP_SIZE.x, CLIP_SIZE.y - 14.0)), Palette.END_TYPE_INK)
-		clip.draw_rect(Rect2(Vector2(8, 0), Vector2(CLIP_SIZE.x - 16.0, 22)), Palette.END_TYPE_SOFT, false, 3.0))
-	papers.add_child(clip)
-
-
 func _build_column(won: bool) -> void:
 	_build_sticky(won)
 	_build_photo(won)
@@ -938,12 +924,9 @@ func _build_verbs() -> void:
 	column.add_child(nb)
 	seed_text = _lbl(column, tr("next seed %d") % (gs.c.seed + 1), NEW_BTN.position + Vector2(40, NEW_BTN.size.y - 6), 18, Palette.mono(), Palette.TEXT_HI, 190, HORIZONTAL_ALIGNMENT_CENTER)
 	seed_text.name = "NextSeed"
-	var mb := VinylButton.new(TextDb.mark("MAIN MENU"), VinylSticker.Fill.WHITE, MENU_STEP)
+	var mb: VerbSticker = BVerb.sticker(tr("MAIN MENU"), VerbSticker.Fill.YELLOW, MENU_PX)  # CO2-b6: a kit sticker, the safe choice beside the pink verb
 	mb.name = "MainMenu"
-	mb.lockless = true
-	mb.position = MENU_BTN.position
-	mb.custom_minimum_size = MENU_BTN.size
-	mb.size = MENU_BTN.size
+	BVerb.seat(mb, MENU_BTN.position, MENU_BTN.size)
 	mb.pressed.connect(func() -> void: closed.emit())
 	buttons["close"] = mb
 	column.add_child(mb)

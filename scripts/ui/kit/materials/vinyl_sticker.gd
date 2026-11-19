@@ -46,6 +46,11 @@ const KEYLINE_PX := 5.0
 ## a reach of r px out from the glyph takes an outline of r x this.
 const OUTLINE_PER_REACH := 4.0
 const EXTRUDE_PX := 8.0
+## CO2 batch 4 (white stickers read dark on glass): KEYLINE_PX and EXTRUDE_PX are the ink at the full die-cut edge
+## (EDGE_MAX_PX). A smaller lettered sticker scales its ink with its edge (the round 44 ratio), or the fixed 5 px
+## keyline and 8 px extrude bury a 2-4 px white edge and the sticker reads as a dark blob on the navy glass.
+## The white edge never goes below EDGE_MIN_PX.
+const EDGE_MIN_PX := 2.5
 const JITTER_DEG := 4.0
 const TRACK_PX := 1.0
 const LINE_GAP := 0.98
@@ -326,7 +331,18 @@ static func art_font() -> FontFile:
 
 ## The die-cut edge (px) of a lettered sticker whose lettering is `px` (see EDGE_SHARE).
 static func edge_for(px: float) -> float:
-	return minf(px * EDGE_SHARE, EDGE_MAX_PX * maxf(1.0, Settings.text_scale))
+	return maxf(EDGE_MIN_PX, minf(px * EDGE_SHARE, EDGE_MAX_PX * maxf(1.0, Settings.text_scale)))
+
+
+## The ink keyline (px) round a lettered sticker's glyphs whose white edge is `edge_px` (CO2 batch 4: at the round
+## 44 ratio to the edge, KEYLINE_PX at the full edge).
+static func keyline_for(edge_px: float) -> float:
+	return minf(KEYLINE_PX, edge_px * KEYLINE_PX / EDGE_MAX_PX)
+
+
+## The extrude's depth (px) under a lettered sticker whose white edge is `edge_px` (EXTRUDE_PX at the full edge).
+static func extrude_for(edge_px: float) -> float:
+	return minf(EXTRUDE_PX, edge_px * EXTRUDE_PX / EDGE_MAX_PX)
 
 
 ## This sticker's die-cut border (px) as drawn.
@@ -334,6 +350,16 @@ func edge() -> float:
 	if border_px >= 0.0:
 		return border_px
 	return edge_for(float(_px)) if shape == Shape.WORD else BORDER_PX
+
+
+## This sticker's ink keyline (px) as drawn.
+func keyline() -> float:
+	return keyline_for(edge()) if shape == Shape.WORD else KEYLINE_PX
+
+
+## This sticker's extrude depth (px) as drawn.
+func extrude() -> float:
+	return extrude_for(edge()) if shape == Shape.WORD else EXTRUDE_PX
 
 
 func _holo() -> bool:
@@ -345,7 +371,7 @@ func _rebuild() -> void:
 		return
 	_font = art_font()
 	_px = UiTheme.font_px(font_step)
-	var key := KEYLINE_PX
+	var key := keyline()
 	var reach := edge() + key
 	var art := Vector2.ZERO
 	var body_pos := Vector2.ZERO
@@ -388,7 +414,7 @@ func _rebuild() -> void:
 			widest = maxf(widest, widths[-1])
 		var block_h := cap + line_h * float(lines.size() - 1)
 		body_sz = Vector2(widest + reach * 2.0, block_h + reach * 2.0)
-		art = body_sz + Vector2(EXTRUDE_PX * EXTRUDE_SLANT, EXTRUDE_PX)
+		art = body_sz + Vector2(extrude() * EXTRUDE_SLANT, extrude())
 		body_pos = Vector2(SHADOW_PAD, SHADOW_PAD)
 		var gi := 0
 		for li in lines.size():
@@ -541,7 +567,7 @@ const KRAFT_BLOTCH_SHARE := 6
 
 
 func _draw_word_base() -> void:
-	var reach := edge() + KEYLINE_PX
+	var reach := edge() + keyline()
 	# 1. the die-cut body: every glyph grown by the border and the keyline, plus a band
 	# through each line's middle that closes the notches between letters.
 	for g in _glyphs:
@@ -564,20 +590,20 @@ func _draw_word_base() -> void:
 			_base.draw_style_box(sb, band)
 	# 2. the extrude: the keyline shape stepped down-right.
 	var step := 1.0
-	while step <= EXTRUDE_PX:
+	while step <= extrude():
 		for g in _glyphs:
-			_glyph(_base, g, Vector2(step * EXTRUDE_SLANT, step), KEYLINE_PX * OUTLINE_PER_REACH, Palette.VINYL_EXTRUDE)
+			_glyph(_base, g, Vector2(step * EXTRUDE_SLANT, step), keyline() * OUTLINE_PER_REACH, Palette.VINYL_EXTRUDE)
 		step += 1.0
 	if room.has_area():
 		var ex := 1.0
-		while ex <= EXTRUDE_PX:
-			_draw_tab(Rect2(room.position + Vector2(ex * EXTRUDE_SLANT, ex), room.size), Palette.VINYL_EXTRUDE, KEYLINE_PX)
+		while ex <= extrude():
+			_draw_tab(Rect2(room.position + Vector2(ex * EXTRUDE_SLANT, ex), room.size), Palette.VINYL_EXTRUDE, keyline())
 			ex += 1.0
 	# 3. the keyline.
 	for g in _glyphs:
-		_glyph(_base, g, Vector2.ZERO, KEYLINE_PX * OUTLINE_PER_REACH, Palette.VINYL_INK)
+		_glyph(_base, g, Vector2.ZERO, keyline() * OUTLINE_PER_REACH, Palette.VINYL_INK)
 	if room.has_area():
-		_draw_tab(room, Palette.VINYL_INK, KEYLINE_PX)
+		_draw_tab(room, Palette.VINYL_INK, keyline())
 	_base.draw_set_transform(Vector2.ZERO, 0.0)
 
 
@@ -590,14 +616,14 @@ func fold_room_rect() -> Rect2:
 	var last_end := 0.0
 	for g in _glyphs:
 		last_end = maxf(last_end, (g[1] as Vector2).x + f.get_string_size(g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, _px).x)
-	var reach := edge() + KEYLINE_PX
+	var reach := edge() + keyline()
 	var cap := float(_px) * CAP_SHARE
-	var x0 := last_end - KEYLINE_PX
+	var x0 := last_end - keyline()
 	var x1 := body_rect.end.x - reach
-	var y0 := body_rect.position.y + reach - KEYLINE_PX
-	if x1 - x0 < KEYLINE_PX * 2.0:
+	var y0 := body_rect.position.y + reach - keyline()
+	if x1 - x0 < keyline() * 2.0:
 		return Rect2()
-	return Rect2(Vector2(x0, y0), Vector2(x1 - x0, cap + KEYLINE_PX * 2.0))
+	return Rect2(Vector2(x0, y0), Vector2(x1 - x0, cap + keyline() * 2.0))
 
 
 func _draw_tab(r: Rect2, col: Color, radius: float) -> void:

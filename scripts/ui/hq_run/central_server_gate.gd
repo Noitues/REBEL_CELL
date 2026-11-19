@@ -115,9 +115,11 @@ const SHADOW_SEGMENTS := 48
 ## Dashed outlines: line width, the extra socket's plus sign (share of its short side).
 const DASH_WIDTH := 2.0
 const PLUS_SHARE := 0.08
-## The focus frame round BREACH (px out, width).
-const FOCUS_GROW := 3.0
-const FOCUS_WIDTH := 3.0
+## A-217 (focus is the peel curl only): BREACH's focus curl. The die-cut's corner radius as a share of the drawn
+## vinyl's height, and the fold leg's cap as a share of it (the corner past the H's top right, so the fold never
+## takes a letter).
+const FOCUS_CORNER_SHARE := 0.3
+const FOCUS_CURL_MAX_SHARE := 0.22
 
 var corp: StringName = &""
 var held: Array[int] = []
@@ -577,7 +579,21 @@ func layout_rects() -> Dictionary:
 	return out
 
 
-## The pad / keyboard focus on BREACH: a lime frame round the vinyl (§2.10).
+## The pad / keyboard focus on BREACH: the kit's peel-back curl on the vinyl's top right corner (A-217: focus is
+## the peel curl only, never a lime frame).
 func _draw_breach_focus() -> void:
 	if breach_button.has_focus():
-		breach_button.draw_rect(Rect2(Vector2.ZERO, breach_button.size).grow(FOCUS_GROW), Palette.CELL_ACID, false, FOCUS_WIDTH)
+		var body := breach_body()
+		var c := minf(VinylSticker.peel_leg(body.size.x, breach_button.get_viewport_rect().size.y), body.size.y * FOCUS_CURL_MAX_SHARE)
+		var r := body.size.y * FOCUS_CORNER_SHARE
+		VerbSticker.draw_corner_curl(breach_button, body, c, func(y_rel: float) -> float: return VerbSticker.rounded_right_edge(body, r, y_rel), Palette.STICKER_DIE_CUT)
+
+
+## Where BREACH's vinyl is drawn in its button (keep-aspect, centered; local px).
+func breach_body() -> Rect2:
+	var tex := breach_button.texture_normal
+	if tex == null or tex.get_width() <= 0 or tex.get_height() <= 0:
+		return Rect2(Vector2.ZERO, breach_button.size)
+	var k := minf(breach_button.size.x / float(tex.get_width()), breach_button.size.y / float(tex.get_height()))
+	var sz := Vector2(tex.get_size()) * k
+	return Rect2((breach_button.size - sz) * 0.5, sz)

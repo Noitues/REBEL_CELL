@@ -13,6 +13,8 @@ const SECTION_PX := 12
 const STICKER_LABEL_PX := 12
 ## CO2-b5: the PICK / DROP sticker lettering (px at 1280 x 720).
 const PICK_PX := 18.0
+## CO2-b6: the CREW n sticker lettering (px at 1280 x 720).
+const CREW_PX := 13.0
 const FOOTER_H := 48.0
 const MARGIN_X := 40
 const TRAY_MIN_H := 64.0
@@ -235,22 +237,13 @@ func _pick_button(text: String, move: String, drop: bool) -> Button:
 	return b
 
 
-## The cut-corner orange CREW n tab on the picked card's top edge.
+## CO2-b6: CREW n, a kit sticker on the picked card's top edge (a plain cut-corner plate before).
 func _crew_tab(n: int, card_w: float) -> Control:
-	var t := Control.new()
+	var t: VerbSticker = BVerb.sticker(tr("CREW %d") % n, VerbSticker.Fill.PINK, CREW_PX)
 	t.name = "CrewTab"
-	t.size = look.tab_size
-	t.position = Vector2(card_w - look.tab_size.x - 14.0, -look.tab_size.y + 6.0)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sz: Vector2 = look.tab_size
-	var cut: float = look.tab_cut
-	var word: String = tr("CREW %d") % n
-	t.draw.connect(func() -> void:
-		t.draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(sz.x - cut, 0), Vector2(sz.x, cut), Vector2(sz.x, sz.y), Vector2(0, sz.y)]), look.picked_edge)
-		var f: Font = Palette.display()
-		var px: int = UiTheme.font_px(UiTheme.LABEL)
-		var ws: Vector2 = f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
-		t.draw_string(f, Vector2((sz.x - ws.x) * 0.5, sz.y * 0.5 + ws.y * 0.3), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.chip_ink))
+	t.focus_mode = Control.FOCUS_NONE
+	BVerb.seat(t, Vector2(card_w - look.tab_size.x - 14.0, -look.tab_size.y + 6.0), look.tab_size)
 	return t
 
 
