@@ -113,7 +113,6 @@ const STICKER_EXTRUDE_PX := 4
 const STICKER_PAD_H := 18
 const STICKER_PAD_V := 8
 const STICKER_GLOW_PX := 12
-const STICKER_HALO_PX := 3
 ## Decrypted holo (§1.2): the corp tint share of the plate and the plate's alpha.
 const HOLO_TINT := 0.22
 const HOLO_PLATE_ALPHA := 0.88
@@ -374,13 +373,7 @@ static func _buttons(t: Theme, text_scale: float) -> void:
 	hot_h.shadow_offset = Vector2.ZERO
 	var hot_p := shifted(sticker_box(Palette.STICKER_COMMIT.darkened(FILL_SHIFT)), PRESS_DROP)
 	hot_p.shadow_offset = Vector2(0, STICKER_EXTRUDE_PX - PRESS_DROP)
-	var hot_f := sticker_box(Palette.CLEAR)
-	hot_f.draw_center = false
-	hot_f.border_color = Palette.FOCUS
-	hot_f.set_border_width_all(STICKER_HALO_PX)
-	hot_f.set_expand_margin_all(STICKER_HALO_PX)
-	hot_f.shadow_size = 0
-	hot_f.shadow_offset = Vector2.ZERO
+	var hot_f := StyleBoxEmpty.new()  # A-217: no lime focus halo (focus is the peel-back curl of a kit sticker)
 	var hot_d := sticker_box(Palette.DISABLED)
 	t.set_stylebox("normal", hv, hot_n)
 	t.set_stylebox("hover", hv, hot_h)
