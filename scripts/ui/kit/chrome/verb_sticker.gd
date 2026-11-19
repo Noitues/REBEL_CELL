@@ -116,9 +116,10 @@ var _focused: bool = false
 const CURL_BACK_LIGHTEN := 0.35
 ## The flap's soft shadow below the fold (px).
 const CURL_SHADOW_PX := 3.0
-## The disabled lock badge's inset from the die-cut's top right edges, past its own ring (px; it sits on the vinyl,
-## never off the image's corner).
-const LOCK_INSET_PX := 3.0
+## The disabled lock badge's seat on the die-cut's top right corner: its centre this share of its ring in from the cut
+## (the rest of the ring over the cut's edge: it sits on the sticker's corner, clear of the lettering, never off the
+## image's corner) and its ring's own radius down from the die-cut's top.
+const LOCK_SEAT_SHARE := 0.45
 
 
 ## The baked art key for a screen-title word ("OPTIONS" -> "title_options"), or "" when the
@@ -608,26 +609,14 @@ func _draw_state(body: Rect2, right_edge: Callable) -> void:
 
 
 ## Where the disabled lock badge (radius `r`, its ring 1 px past) centres on a sticker whose die-cut is `body`
-## (`right_edge(y_rel)`: the die-cut's right edge, x px, on the row y_rel px below the body's top): in the top right
-## corner, LOCK_INSET_PX in from the top and from the cut on every row the badge covers, so the whole badge lies on
-## the vinyl (it floated off the image's corner). Moves in until it fits or reaches the body's middle.
+## (`right_edge(y_rel)`: the die-cut's right edge, x px, on the row y_rel px below the body's top): seated on the
+## die-cut's top right corner, its centre on the vinyl LOCK_SEAT_SHARE of its ring in from the cut on the row a ring
+## below the top (the badge rides the white edge, clear of the letters; it hung off the button rect's corner).
 static func lock_badge_at(body: Rect2, right_edge: Callable, r: float = KitState.BADGE_R) -> Vector2:
 	var ring := r + 1.0
-	var cy := body.position.y + ring + LOCK_INSET_PX
-	var cx := body.end.x - ring - LOCK_INSET_PX
-	var mid_x := body.get_center().x
-	while cx > mid_x:
-		var fits := true
-		for i in 5:
-			var dy := ring * (float(i) / 2.0 - 1.0)
-			var reach := sqrt(maxf(0.0, ring * ring - dy * dy))
-			if float(right_edge.call(cy + dy - body.position.y)) < cx + reach + LOCK_INSET_PX:
-				fits = false
-				break
-		if fits:
-			break
-		cx -= 1.0
-	return Vector2(maxf(cx, mid_x), cy)
+	var cy := body.position.y + ring
+	var cut := minf(float(right_edge.call(ring)), body.end.x)
+	return Vector2(maxf(cut - ring * LOCK_SEAT_SHARE, body.get_center().x), cy)
 
 
 ## The focus curl for the drawn and baked stickers: the top right corner peels back (a paper-backed

@@ -570,25 +570,64 @@ func test_gate_breach_focus_is_the_curl_not_a_frame() -> void:
 		"the fold's leg stays inside the die-cut's corner")
 
 
-## CO2-b6 item 3: a disabled VerbSticker's lock badge sits on its die-cut (it floated off the image's corner): the
-## badge's whole ring lies inside the sticker's body, in from the cut on every row it covers.
+## CO2-b6 item 3: a disabled VerbSticker's lock badge sits on its die-cut's top right corner (it hung off the button
+## rect's corner): its centre on the vinyl, its ring over the cut's edge (the white border, clear of the letters), and
+## the whole badge inside the button.
 func test_disabled_sticker_lock_badge_sits_on_the_die_cut() -> void:
 	var body := Rect2(Vector2(9, 9), Vector2(160, 54))
 	var corner := 16.0
 	var edge := func(y_rel: float) -> float: return VerbSticker.rounded_right_edge(body, corner, y_rel)
 	var at := VerbSticker.lock_badge_at(body, edge)
 	var ring := KitState.BADGE_R + 1.0
-	for i in 16:
-		var p: Vector2 = at + Vector2.from_angle(TAU * i / 16.0) * ring
-		assert_true(body.has_point(p), "ring point %s inside the body %s" % [p, body])
-		assert_lte(p.x, float(edge.call(p.y - body.position.y)) + 0.01, "ring point %s inside the rounded cut" % p)
-	assert_gt(at.x, body.get_center().x, "in the top right corner")
-	assert_lt(at.y, body.get_center().y, "in the top right corner")
+	var cut: float = edge.call(at.y - body.position.y)
+	assert_true(body.has_point(at), "the centre %s on the body %s" % [at, body])
+	assert_lt(at.x, cut, "the centre inside the cut")
+	assert_gt(at.x + ring, cut, "the ring rides over the cut's edge")
+	assert_almost_eq(at.y, body.position.y + ring, 0.001, "a ring down from the top")
+	var straight := Rect2(Vector2.ZERO, Vector2(200, 60))
+	var at2 := VerbSticker.lock_badge_at(straight, func(_y: float) -> float: return straight.end.x)
+	assert_almost_eq(at2.x, straight.end.x - ring * VerbSticker.LOCK_SEAT_SHARE, 0.001, "seated by its share on a square cut")
 	var v := VerbSticker.new("RESUME", VerbSticker.Fill.PINK, 34.0)
 	v.disabled = true
 	add_child_autofree(v)
 	await wait_physics_frames(2)
 	var kb := v.kit_body()
 	var kat := VerbSticker.lock_badge_at(kb, func(y_rel: float) -> float: return VerbSticker.rounded_right_edge(kb, v.vinyl.corner_radius, y_rel))
-	assert_true(kb.grow(-ring).has_point(kat), "a kit sticker's badge %s on its vinyl %s" % [kat, kb])
-	assert_true(Rect2(Vector2.ZERO, v.size).has_point(kat + Vector2(ring, -ring)), "and inside the button, never off its corner")
+	assert_true(kb.has_point(kat), "a kit sticker's badge %s on its vinyl %s" % [kat, kb])
+	assert_true(Rect2(Vector2.ZERO, v.size).encloses(Rect2(kat - Vector2(ring, ring), Vector2(ring, ring) * 2.0)),
+		"and the whole badge inside the button, never off its corner")
+
+
+## CO2-b6 item 4: the raid report's HELD sticker sits in the paper's footer band, clear of the lines and the relic
+## chips above it (it sat half under them), and on the paper.
+func test_raid_report_held_stamp_clears_the_relic_chips() -> void:
+	var p := PanelContainer.new()
+	p.position = Vector2(200, 100)
+	add_child_autofree(p)
+	var look := RaidLook.shared()
+	p.add_theme_stylebox_override("panel", RaidFactsLook.panel_style(look))
+	var facts := RaidFactsLook.new()
+	facts.held = true
+	p.add_child(facts)
+	var v := VBoxContainer.new()
+	p.add_child(v)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	v.add_child(grid)
+	for i in 6:
+		var l := Label.new()
+		l.text = "LINE %d" % i
+		grid.add_child(l)
+	var chips := HFlowContainer.new()
+	v.add_child(chips)
+	for w in ["SIGNAL JAMMER", "BLACK ICE", "SKIP"]:
+		var b := Button.new()
+		b.text = w
+		chips.add_child(b)
+	await wait_physics_frames(3)
+	var held := facts.held_rect()
+	var held_g := Rect2(facts.get_global_transform() * held.position, held.size)
+	for b in chips.get_children():
+		assert_false(held_g.intersects((b as Control).get_global_rect()), "HELD %s clear of the chip %s" % [held_g, (b as Control).get_global_rect()])
+	assert_false(held_g.intersects(grid.get_global_rect()), "and of the report's lines")
+	assert_true(facts.paper_rect().encloses(held), "on the paper")
