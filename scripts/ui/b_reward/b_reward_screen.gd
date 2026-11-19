@@ -876,13 +876,6 @@ func _build_over_cap(y: float) -> float:
 		eq.position = Vector2(chips.size.x + UiTheme.SP_M, yy - 2.0)
 		p.add_child(eq)
 		yy += 30.0
-		var t: Label = BNotebookLook.label(tr("%d held segments over the raid-asset cap, max %d per fight.") % [over,
-			gs.K.lv("creditsOverCap")],
-			BNotebookLook.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK, true)
-		t.position = Vector2(0, yy)
-		t.size = Vector2(BNotebookLook.LEFT_W, 0)
-		p.add_child(t)
-		yy += 44.0
 	if fast > 0:
 		var f: Label = BNotebookLook.label(tr("+%d cr   fast win") % fast, BNotebookLook.body(), UiTheme.font_px(UiTheme.BODY), Palette.INK)
 		f.position = Vector2(0, yy)
