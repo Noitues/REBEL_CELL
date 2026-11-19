@@ -26,7 +26,6 @@ const RING_PX := 4.0
 ## The loss printout's paper and inks.
 const PAPER := Palette.PAPER
 const TYPE_INK := Palette.PAPER_TYPE_INK
-const STAMP_RED := Palette.END_STAMP_RED
 const STAMP_GREEN := Palette.GAIN_INK
 ## Tractor-feed holes of the printout (radius, spacing, inset; px).
 const HOLE_R := 5.0
