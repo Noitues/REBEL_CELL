@@ -23,6 +23,7 @@ const ALLOWED := {
 	"scripts/ui/b/hand_page.gd": "ART: the fight page's soft drop shadow on the desk",
 	"scripts/ui/b/shop_c2_dress.gd": "ART: the shop's pick wash on a deck sticker",
 	"scripts/ui/b_hq/b_hq_look.gd": "ART: the paper / card / tile box helper (glass goes through BHqLook.glass)",
+	"scripts/ui/b_hq/b_hq_screen.gd": "ART (HQ A8): the slate panels' cut corners, die-cut stickers, price pills, chips, plates and focus ring (the cell's side is never glass)",
 }
 
 

@@ -43,6 +43,8 @@ const CRT_AMBER := Color("#FFB000")
 const RESIST_GOLD := Color("#FFD24D")
 const DESK_DARK := Color("#1B1D21")
 const DESK_METAL := Color("#34383E")
+## HQ round 5: the cell's painted panels (the desk dark toward the server navy; the corp's side is glass).
+const HQ_SLATE := Color("#171A2A")
 const TAPE := Color(0.95, 0.9, 0.6, 0.55)
 ## Neon-night look (STYLE_GUIDE 2, "Neon city" row): the isometric city backdrop, the
 ## terminal panels laid over it and the taped paper notes.

@@ -29,7 +29,6 @@ keys,en
 %d CREDITS,%d CREDITS
 %d CREW ALIVE,%d CREW ALIVE
 %d CYCLES,%d CYCLES
-%d Credits,%d Credits
 %d DOWN,%d DOWN
 %d ENTRIES,%d ENTRIES
 %d IN %d WAVE,%d IN %d WAVE
@@ -66,6 +65,7 @@ keys,en
 %d of %d hacks extracted. The corp HQ street was breached at Heat %d.,%d of %d hacks extracted. The corp HQ street was breached at Heat %d.
 %d of %d held,%d of %d held
 "%d of %d outcomes of route %s end %s, +%d INFECTED.","%d of %d outcomes of route %s end %s, +%d INFECTED."
+%d of %d sectors intact,%d of %d sectors intact
 %d payloads,%d payloads
 "%d payloads . %d kinds . pick one to UPGRADE, REMOVE or TRANSFORM it","%d payloads . %d kinds . pick one to UPGRADE, REMOVE or TRANSFORM it"
 %d powered,%d powered
@@ -100,9 +100,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s   PICK 1 OF %d   >,%s   PICK 1 OF %d   >
 %s   SKIPPED,%s   SKIPPED
 %s   TAKEN: %s,%s   TAKEN: %s
-%s  %s  lv %d  (%d xp),%s  %s  lv %d  (%d xp)
 %s  %s  lv %d  deck %d  @ %s,%s  %s  lv %d  deck %d  @ %s
-%s  (%d cr),%s  (%d cr)
 %s  (home server BREACHED),%s  (home server BREACHED)
 %s  //  AUDIT %d,%s  //  AUDIT %d
 %s  //  INTERNAL  //  DO NOT FORWARD,%s  //  INTERNAL  //  DO NOT FORWARD
@@ -113,7 +111,6 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 %s  HP %s → %s  %s,%s  HP %s → %s  %s
 %s  LAYER %d OF %d,%s  LAYER %d OF %d
 %s  RUN HEALTH  %d,%s  RUN HEALTH  %d
-%s %s (kept),%s %s (kept)
 %s (%d HP),%s (%d HP)
 %s (%d SCHEMATICS),%s (%d SCHEMATICS)
 %s (%s): integrity (HP) now and after the raid.,%s (%s): integrity (HP) now and after the raid.
@@ -238,6 +235,7 @@ ARMORY %d/%d: %d assets waiting in the Armory (not counting those deployed on yo
 health %d → %d","+%d taken  -%d lost
 health %d → %d"
 +1 = %d,+1 = %d
++1 star . %d cr,+1 star . %d cr
 +SLOT %d cr,+SLOT %d cr
 ", a run in progress",", a run in progress"
 "- node %d, %s","- node %d, %s"
@@ -246,6 +244,7 @@ health %d → %d"
 ...,...
 // %s // RANK %d,// %s // RANK %d
 /root,/root
+/root . our HQ,/root . our HQ
 1 FREE MOVE,1 FREE MOVE
 1 NODE,1 NODE
 1 Site DOWN,1 Site DOWN
@@ -336,6 +335,7 @@ ARMORY %d/%d,ARMORY %d/%d
 ARMORY %s,ARMORY %s
 ARMORY:,ARMORY:
 ASSAULT REPELLED,ASSAULT REPELLED
+AT %s,AT %s
 AT HQ,AT HQ
 AT LARGE,AT LARGE
 AT LARGE  (%s offline),AT LARGE  (%s offline)
@@ -1133,11 +1133,13 @@ BTraitSynergyData.b_trait_synergy_phantom.text,"SILENT ×2 becomes ×3, and it m
 BTraitSynergyData.b_trait_synergy_scrapper.text,Kills with its AUTO weapon pay 2 credits instead of 1.
 BTraitSynergyData.b_trait_synergy_uplink.text,"Every fielded operator gets +1 reach, not just its neighbors."
 BTraitSynergyData.b_trait_synergy_volley.text,Its AUTO weapon and the AUTO weapons of the operators on the spots next to it fire +1 shot.
+BUILD,BUILD
 BUILT,BUILT
 BURN IT,BURN IT
 BUY,BUY
 BUY  %d Cycles (%d left),BUY  %d Cycles (%d left)
 BUY  %d cr,BUY  %d cr
+BUY %d cr,BUY %d cr
 BUY + MERGE  %d cr,BUY + MERGE  %d cr
 BUniqueData.b_unique_u_block.display_name,KINETIC WALL
 BUniqueData.b_unique_u_chain.display_name,UNBROKEN LINE
@@ -1647,7 +1649,6 @@ Costs: %s.,Costs: %s.
 Credits and raid assets are safe.,Credits and raid assets are safe.
 Credits banked: %d.,Credits banked: %d.
 Crew,Crew
-Crew files,Crew files
 Crew:,Crew:
 Crew: %d (Stationed: %d),Crew: %d (Stationed: %d)
 Crew: operatives alive (captured ones count) of the crew places.,Crew: operatives alive (captured ones count) of the crew places.
@@ -1677,7 +1678,7 @@ DEFENDS,DEFENDS
 DEFENSE,DEFENSE
 "DEFENSE: the Armory's defense cards; with a raid pending, the raid setup.","DEFENSE: the Armory's defense cards; with a raid pending, the raid setup."
 DEFENSES,DEFENSES
-DEFLECT HEAT (Heat -%d),DEFLECT HEAT (Heat -%d)
+DEFLECT HEAT,DEFLECT HEAT
 DELETE,DELETE
 DELETE SLOT,DELETE SLOT
 DEPOT,DEPOT
@@ -2202,15 +2203,14 @@ HP %d/%d,HP %d/%d
 HP %s → %s %s,HP %s → %s %s
 HP is full,HP is full
 HQ,HQ
-HQ  /  DEFENSE,HQ  /  DEFENSE
 HQ  /  WORKSHOP,HQ  /  WORKSHOP
+HQ  //  OUR SERVER,HQ  //  OUR SERVER
 HQ %d / %d,HQ %d / %d
 HQ -%d,HQ -%d
 HQ BOSS,HQ BOSS
 "HQ BREACHED, HELD","HQ BREACHED, HELD"
 HQ DAMAGE,HQ DAMAGE
 HQ EVENT,HQ EVENT
-HQ INTEGRITY %d / %d,HQ INTEGRITY %d / %d
 HQ MECHANIC,HQ MECHANIC
 HQ STEP,HQ STEP
 HQ STOP,HQ STOP
@@ -2249,6 +2249,7 @@ Heat %s: from the route's nodes and events.,Heat %s: from the route's nodes and 
 Heat +%d,Heat +%d
 Heat +%d.,Heat +%d.
 Heat +0: this run added no Heat.,Heat +0: this run added no Heat.
+Heat -%d,Heat -%d
 Heat Gain,Heat Gain
 Heat Objective Sites,Heat Objective Sites
 Heat Sink,Heat Sink
@@ -2471,6 +2472,7 @@ LOST WITH THE RUN,LOST WITH THE RUN
 LOW,LOW
 "LURES, PULL %d","LURES, PULL %d"
 LV %d,LV %d
+LV%d,LV%d
 Language,Language
 Language (translations from assets/text/strings.csv),Language (translations from assets/text/strings.csv)
 Last played,Last played
@@ -2863,6 +2865,7 @@ MAP KEY,MAP KEY
 MARK,MARK
 MARKET,MARKET
 "MARKET: recruits, the next run's boosts and Profile unlocks, paid in Schematics.","MARKET: recruits, the next run's boosts and Profile unlocks, paid in Schematics."
+MAX,MAX
 MED PATCH,MED PATCH
 MEND,MEND
 MENU,MENU
@@ -2918,6 +2921,7 @@ NEW RAID ENTRY POINTS,NEW RAID ENTRY POINTS
 NEXT,NEXT
 NEXT DECAY ENDS THE CITY,NEXT DECAY ENDS THE CITY
 NEXT OPERATIVE >,NEXT OPERATIVE >
+NEXT RAID,NEXT RAID
 NEXT RUN'S BOOSTS,NEXT RUN'S BOOSTS
 NEXT TURN %d,NEXT TURN %d
 NO CREW,NO CREW
@@ -3098,6 +3102,8 @@ OPERATIVE EXTRACTED,OPERATIVE EXTRACTED
 OPERATIVE LOST,OPERATIVE LOST
 OPTIONS,OPTIONS
 ORDER,ORDER
+ORDER %d cr,ORDER %d cr
+ORDERED  .  arrives next raid,ORDERED  .  arrives next raid
 ORDERS,ORDERS
 OUR HQ,OUR HQ
 OURS,OURS
@@ -3384,7 +3390,6 @@ RESTART THIS FIGHT / RAID,RESTART THIS FIGHT / RAID
 RESTATION %s,RESTATION %s
 RESTORE %d,RESTORE %d
 RESTORE HEALTH,RESTORE HEALTH
-RESTORE THE SAFETY NET,RESTORE THE SAFETY NET
 RESULT,RESULT
 RESUME,RESUME
 RESUPPLY,RESUPPLY
@@ -3655,9 +3660,11 @@ SPINNER,SPINNER
 SPOTTED,SPOTTED
 SPOTTED %d/2,SPOTTED %d/2
 STAGED,STAGED
+STAR,STAR
 START,START
 START DEFENSE,START DEFENSE
 STARTER WEAPON,STARTER WEAPON
+STARTS,STARTS
 STASH,STASH
 STATION: %s,STATION: %s
 STATIONED,STATIONED
@@ -3939,7 +3946,6 @@ Start the defense: the raid plays out on the map; the result matches the forecas
 Starting Bug Card,Starting Bug Card
 Station %s,Station %s
 Station %s on %s: the class's station bonus helps it hold in raids. Pick another node on the map to pin them elsewhere.,Station %s on %s: the class's station bonus helps it hold in raids. Pick another node on the map to pin them elsewhere.
-Station: %s,Station: %s
 Stationed on %s.,Stationed on %s.
 Stationing %s on %s would change: %s.,Stationing %s on %s would change: %s.
 Stats & achievements,Stats & achievements
@@ -4938,6 +4944,7 @@ WARD,WARD
 WAVES LEFT,WAVES LEFT
 WE GOT OUT.,WE GOT OUT.
 WEAK,WEAK
+WEAPON SLOT +1,WEAPON SLOT +1
 WEAPON SLOT +1  (bought %d),WEAPON SLOT +1  (bought %d)
 WEAPONS,WEAPONS
 WEAPONS KEPT,WEAPONS KEPT
@@ -4952,7 +4959,6 @@ WON,WON
 WORK ORDER,WORK ORDER
 WORKSHOP,WORKSHOP
 WOUNDED,WOUNDED
-"Waiting: %s, %d stars","Waiting: %s, %d stars"
 Walk the compound layer by layer to the Central Server (%d layers). Its gate takes %d Exploits.,Walk the compound layer by layer to the Central Server (%d layers). Its gate takes %d Exploits.
 Weapon order,Weapon order
 Weapons: %s,Weapons: %s
@@ -5031,12 +5037,14 @@ any class,any class
 any key: skip the replay,any key: skip the replay
 archive,archive
 armory: %s,armory: %s
+arrives next raid,arrives next raid
 as at the last bank,as at the last bank
 "ask about the
 back room","ask about the
 back room"
 asset,asset
 at HQ,at HQ
+at Heat %d . %d now,at Heat %d . %d now
 at the crew places: the recruit cost applies,at the crew places: the recruit cost applies
 away,away
 back,back
@@ -5061,6 +5069,7 @@ claimed,claimed
 clean defense %+d,clean defense %+d
 cleared,cleared
 click a looped segment or press its number again  [Esc] put it back,click a looped segment or press its number again  [Esc] put it back
+click to open,click to open
 close,close
 closed,closed
 codex,codex
@@ -5080,7 +5089,6 @@ dealt,dealt
 decryption is not offered.  your station is no longer yours.,decryption is not offered.  your station is no longer yours.
 defense card,defense card
 delete,delete
-delivered at the next raid,delivered at the next raid
 deployed on %s,deployed on %s
 depowered,depowered
 difficulty %d of %d,difficulty %d of %d
@@ -5095,6 +5103,7 @@ ends the fight,ends the fight
 erase slot %s [A],erase slot %s [A]
 events can heal; the run's end heals fully,events can heal; the run's end heals fully
 every one,every one
+every sector intact,every sector intact
 every tab back to its defaults,every tab back to its defaults
 every talent %s could get: %d %s + %d any class . planning only,every talent %s could get: %d %s + %d any class . planning only
 everything unlocked,everything unlocked
@@ -5112,6 +5121,8 @@ first visit . this visit only,first visit . this visit only
 flagged,flagged
 flatlined,flatlined
 for %s,for %s
+for %s . %d bought,for %s . %d bought
+for stop %d/%d,for stop %d/%d
 form TA-3,form TA-3
 free,free
 from %s,from %s
@@ -5196,6 +5207,7 @@ next turn,next turn
 next: pick one (numbered),next: pick one (numbered)
 no,no
 no HP lost,no HP lost
+no Heat mark left,no Heat mark left
 no beam reaches this district,no beam reaches this district
 no change,no change
 no change: %s,no change: %s
@@ -5222,6 +5234,7 @@ not in this fight,not in this fight
 not now,not now
 not yet,not yet
 nothing lands in 2 turns,nothing lands in 2 turns
+nothing ordered yet,nothing ordered yet
 nothing yet,nothing yet
 noticed,noticed
 notyet,notyet
@@ -5238,6 +5251,7 @@ over-cap credits logged,over-cap credits logged
 overrun %d,overrun %d
 own node only,own node only
 page 2 of 2,page 2 of 2
+partitions,partitions
 patrol,patrol
 pay %d Schematics (next %d),pay %d Schematics (next %d)
 payload pick settled,payload pick settled
@@ -5252,11 +5266,14 @@ pick one,pick one
 "pick one, then TAKE IT. a terminal has no skip.","pick one, then TAKE IT. a terminal has no skip."
 pips,pips
 press a key...,press a key...
+previous page,previous page
 price,price
 printed,printed
 purge,purge
+queued . Heat %d now,queued . Heat %d now
 queued: %s,queued: %s
 raid,raid
+raid %d,raid %d
 raid incoming mid-run,raid incoming mid-run
 raids,raids
 "raw move id, Enter applies (dev)","raw move id, Enter applies (dev)"
@@ -5265,10 +5282,14 @@ reclaim,reclaim
 recovered after raid %d,recovered after raid %d
 recruit at HQ,recruit at HQ
 regular,regular
+repair it . build it out . stock the next raid,repair it . build it out . stock the next raid
 replace support,replace support
 rescue an operative,rescue an operative
 reset all,reset all
+restore %d corrupted sector of /root,restore %d corrupted sector of /root
+restore the net,restore the net
 restore: +%d run health,restore: +%d run health
+restored,restored
 retake: tier easier,retake: tier easier
 ring,ring
 ring_lock_handler,ring_lock_handler
@@ -5289,6 +5310,7 @@ sector,sector
 security ops,security ops
 select,select
 selectable,selectable
+several sectors at once,several sectors at once
 shield gone,shield gone
 short of the crew places: the hire is free,short of the crew places: the hire is free
 shot dead,shot dead

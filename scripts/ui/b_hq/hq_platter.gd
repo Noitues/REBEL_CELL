@@ -18,6 +18,11 @@ var integrity: int = 0
 var max_integrity: int = 0
 var next_repair: bool = false
 var look: HqPlatterLook = HqPlatterLook.shared()
+## HQ B9a2 (A-198: the damaged sectors sit on the side facing REPAIR): when set, the damaged arc is drawn centred on
+## this compass angle (degrees clockwise from the top) with the next wedge marked in its middle, pointing that way. A
+## view-only rotation of the sector layout (the counts are the state's; which damaged wedge is drawn as the next one is
+## not a rule). NAN: the look's own start, the next wedge the first damaged one.
+var face_deg: float = NAN
 ## The hub's word (the root partition's name).
 var hub_text: String = TextDb.mark("/root")
 var _disc: ColorRect = null
@@ -73,11 +78,35 @@ func intact_count() -> int:
 	return integrity
 
 
-## The wedge the next REPAIR restores (the first damaged one), or -1 when none is marked.
+## The wedge the next REPAIR restores (the first damaged one; facing: the damaged arc's middle one), or -1 when none
+## is marked.
 func next_index() -> int:
 	if next_repair and integrity < max_integrity:
+		if not is_nan(face_deg):
+			return integrity + (max_integrity - integrity - 1) / 2
 		return integrity
 	return -1
+
+
+## Call Down: draw the damaged arc centred on `deg` (compass degrees; NAN: the look's own layout).
+func set_facing(deg: float) -> void:
+	face_deg = deg
+	_apply()
+
+
+## Where wedge 0 starts now (degrees clockwise from the top): the look's start, or turned so the damaged arc's middle
+## wedge faces `face_deg`.
+func start_deg() -> float:
+	var base: float = look.start_deg if look != null else 0.0
+	var nx: int = next_index()
+	if is_nan(face_deg) or nx < 0 or max_integrity <= 0:
+		return base
+	return fposmod(face_deg - (float(nx) + 0.5) * 360.0 / float(max_integrity), 360.0)
+
+
+## The centre of wedge `i` (compass degrees, the layout now).
+func wedge_deg(i: int) -> float:
+	return start_deg() + (float(i) + 0.5) * 360.0 / float(maxi(1, max_integrity))
 
 
 ## Wedge `i`'s state as drawn.
@@ -127,6 +156,7 @@ func _apply() -> void:
 		var p := look.shader_params()
 		for k: String in p:
 			_mat.set_shader_parameter(k, p[k])
+	_mat.set_shader_parameter(&"start_deg", start_deg())
 	_mat.set_shader_parameter(&"n", max_integrity)
 	_mat.set_shader_parameter(&"intact", integrity)
 	_mat.set_shader_parameter(&"next", next_index())

@@ -10,6 +10,9 @@ const CLASS_BUST: Dictionary = {"GUNNER": &"breaker", "SAPPER": &"wrecker", "HAC
 ## Class -> its badge / band color on the cards (the plates: Gunner orange, Sapper violet, Hacker blue, Fixer green).
 const CLASS_COLOR: Dictionary = {"GUNNER": Palette.ROUTE_ELITE, "SAPPER": Palette.NEON_VIOLET, "HACKER": Palette.THREAT_ROUTE,
 	"FIXER": Palette.ROUTE_EVENT}
+## A-197 (B7): class -> the pictogram on its polaroid badge (StatIcon kinds).
+const CLASS_ICON: Dictionary = {"GUNNER": StatIcon.ARMORY, "SAPPER": StatIcon.EXPLOITS, "HACKER": StatIcon.TERMINAL,
+	"FIXER": StatIcon.SCHEMATICS}
 ## The glass the roster and the cards sit on, and the card body.
 const GLASS := Color(Palette.NET_BG_INNER, 0.92)
 const CARD := Palette.DESK_DARK

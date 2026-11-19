@@ -249,7 +249,7 @@ func test_hq_opens_from_the_map_and_its_moves_answer_on_it() -> void:
 		shop.pressed.emit()
 	assert_eq(game.gs.inputs.size(), n0 + 1, "the HQ move went through the session")
 	assert_ne(String(hq.get("note")), "", "the HQ shows the answer")
-	((hq as BHqScreen).buttons["close"] as Button).pressed.emit()
+	(hq as BHqScreen).back()
 	assert_null(game.overlay, "BACK closes the HQ")
 	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_MAP)
 
