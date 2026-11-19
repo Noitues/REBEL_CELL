@@ -1433,7 +1433,7 @@ func _holo_seat(cfg: CityConfig, lk: RaidNoirStageLook, base: CityIsoCamera, rt:
 	ch.ortho = zr * 2.0 * lk.holo_fit_k
 	ch.viewport = r.size
 	var safe: Rect2 = _holo_safe(r)
-	# the hero frame holds the zone and the lanes' off-zone origins
+	# the hero frame holds the zone and the lanes' off-zone origins (A-206: the overhead execution frames these too)
 	var fit := PackedVector3Array()
 	for i in 32:
 		fit.append(focus + Vector3(cos(TAU * i / 32.0), 0.0, sin(TAU * i / 32.0)) * zr * 1.08)
@@ -1454,8 +1454,24 @@ func _holo_seat(cfg: CityConfig, lk: RaidNoirStageLook, base: CityIsoCamera, rt:
 		ch.pan_px(bb.get_center() - safe.get_center())
 	_cam_h = ch
 	if board_off():
-		# A-205: the planning board is the live raid view's own overhead pose (planning framed on the stops)
+		# A-205: the planning board is the live raid view's own overhead pose (planning framed on the stops);
+		# A-206: execution frames the active stop's zone as the color city's execution does (exec_live_zoom)
 		_cam_h = _live_camera(r, true)
+		if step() == STEP_PLAYBACK:
+			# the overhead pose framed on the zone ring (the lanes run in from off frame), filling the safe rect
+			var ce: CityIsoCamera = cc.copy()
+			ce.target = focus
+			var zfit: PackedVector3Array = fit.slice(0, 32)
+			for it2 in 4:
+				var eb := Rect2(ce.project(zfit[0]), Vector2.ZERO)
+				for q in zfit:
+					eb = eb.expand(ce.project(q))
+				ce.ortho *= maxf(eb.size.x / (safe.size.x * 0.96), eb.size.y / (safe.size.y * 0.96))
+				eb = Rect2(ce.project(zfit[0]), Vector2.ZERO)
+				for q in zfit:
+					eb = eb.expand(ce.project(q))
+				ce.pan_px(eb.get_center() - safe.get_center())
+			_cam_h = ce
 	var goal: float = holo_goal()
 	if holo_moving() and is_equal_approx(goal, _holo_to):
 		pass

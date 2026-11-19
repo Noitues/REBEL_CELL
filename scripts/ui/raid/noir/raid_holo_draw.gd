@@ -128,8 +128,13 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 		var pw := Vector2(12.0, 8.0)
 		var gap: float = 3.0
 		var row: float = cmax * pw.x + (cmax - 1) * gap
-		var p0: Vector2 = Vector2(bb.get_center().x - row * 0.5, bb.position.y - 16.0)
-		var plate := Rect2(p0 - Vector2(8.0, 6.0), Vector2(row + 16.0, pw.y + 12.0))
+		# A-206: the CORE label leads the pips on their plate (the old view's CORE chip, kept on the overhead plan)
+		var ct: String = b.tr("CORE")
+		var cfs: int = nl.post_label_px
+		var cw: float = bf.get_string_size(ct, HORIZONTAL_ALIGNMENT_LEFT, -1, cfs).x + 8.0
+		var ph: float = maxf(pw.y, cfs * 1.1)
+		var p0: Vector2 = Vector2(bb.get_center().x - (row + cw) * 0.5 + cw, bb.position.y - 16.0 - (ph - pw.y))
+		var plate := Rect2(p0 - Vector2(8.0 + cw, 6.0 + (ph - pw.y) * 0.5), Vector2(row + cw + 16.0, ph + 12.0))
 		# pass 11: the core and its pips are laid first: the plate steps up clear of the crew posts' shields
 		var shields: Array[Rect2] = []
 		for po0 in b.model.posts():
@@ -149,6 +154,7 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 			p0.y -= 10.0
 		b.draw_rect(plate, _k(Color(nl.tac_plate, 0.85), k))
 		b.draw_rect(plate, _k(cc, k), false, 1.5)
+		b.draw_string(bf, Vector2(plate.position.x + 7.0, plate.get_center().y + cfs * 0.36), ct, HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, _k(cc.lightened(0.45), k))
 		for i in cmax:
 			var r := Rect2(p0 + Vector2(i * (pw.x + gap), 0.0), pw)
 			if i < cnow:
@@ -227,15 +233,36 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 	for pc in b.model.pieces():
 		if String(pc["kind"]) == BRaidPlaceModel.WEAPON and int(pc["at"]) >= 0 and post_at.has(int(pc["owner"])):
 			b.draw_dashed_line(b.centers[post_at[int(pc["owner"])]], b.centers[int(pc["at"])], _k(nl.tac_tether, k), 2.0, 7.0)
-	# A-203 pass 5: the zone's own marks, which every later label (tags, overlay) keeps clear of
-	b.holo_blocked = avoid.duplicate()
-	# FREE CELLS n/N, under the view's CORE chip (planning)
+	# FREE CELLS n/N, under the view's CORE chip (planning); A-206: stepped down (then right) until clear of the lane
+	# badges, the core plate, the pieces and the post labels, and reserved like them
+	var fr := Rect2()
+	var ft: String = ""
+	var fs2: int = 22
 	if b.holo_free_at != Vector2.INF and b.model.planning() and b.frame.is_empty():
 		var fc: Vector2i = free_cells(b)
-		var ft: String = "%s  %d/%d" % [b.tr("FREE CELLS"), fc.x, fc.y]
-		var fs2: int = 22
+		ft = "%s  %d/%d" % [b.tr("FREE CELLS"), fc.x, fc.y]
 		var fw: float = bf.get_string_size(ft, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x + 24.0
-		var fr := Rect2(b.holo_free_at, Vector2(fw, fs2 * 1.55))
+		var fsz := Vector2(fw, fs2 * 1.55)
+		fr = Rect2(b.holo_free_at, fsz)
+		var placed: bool = false
+		for col in 3:
+			for rw in 8:
+				var cand := Rect2(b.holo_free_at + Vector2(col * (fsz.x + 12.0), rw * (fsz.y + 8.0)), fsz)
+				var hit: bool = false
+				for a in avoid:
+					if a.intersects(cand.grow(4.0)):
+						hit = true
+						break
+				if not hit:
+					fr = cand
+					placed = true
+					break
+			if placed:
+				break
+		avoid.append(fr.grow(2.0))
+	# A-203 pass 5: the zone's own marks, which every later label (tags, overlay) keeps clear of
+	b.holo_blocked = avoid.duplicate()
+	if fr.has_area():
 		b.draw_rect(fr.grow(2.0), Palette.INK)
 		b.draw_rect(fr, Color(nl.tac_plate, 0.95))
 		b.draw_rect(fr, Palette.CELL_ACID, false, 2.5)

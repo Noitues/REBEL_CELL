@@ -699,13 +699,15 @@ func plan_quiet(step: String) -> float:
 ## light reflect a little off the darkened city, keep the node buildings where we can stash people undarkened"): the
 ## raid view's noir look, behind this switch (false = the shipped look, untouched). View only: RaidNoirLayer draws the
 ## route ribbons, their spill and the holo ring stacks; the 3D buildings and the picture grade take the numbers below.
-@export var noir_on: bool = false
+## A-206: on (shipped): the A-205 flow (briefing on the color city, planning and execution on the overhead view).
+@export var noir_on: bool = true
 ## A-196 blend (user 2026-11-18): with noir on, "full" shows every raid step on the noir stage; "plan_only" shows
 ## the briefing and planning on it and blends into the live raid view for execution (and back for the next
 ## planning); the after-action report stays on the live view.
 ## A-203 (user): "holo" = the briefing on the city view (panned by the player), planning on the holoboard
 ## (the camera pitches down, the city dissolves), execution on the holoboard or the city view (a toggle).
-@export_enum("full", "plan_only", "holo") var noir_mode: String = "full"
+## A-206: "holo" shipped (with RaidNoirStageLook holo_board_on false: no holoboard, no noir city).
+@export_enum("full", "plan_only", "holo") var noir_mode: String = "holo"
 ## Street scale (the reference: a close oblique over a few blocks): every step's camera centred on the stop fought's
 ## site, zoomed in until the site fills this share of the free window's area (0 = the shipped framing), never below
 ## `noir_min_ortho` BU across. The board must stay whole, so this is as close as the placement allows.
