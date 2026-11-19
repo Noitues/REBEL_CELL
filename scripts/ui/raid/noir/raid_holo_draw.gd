@@ -130,6 +130,23 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 		var row: float = cmax * pw.x + (cmax - 1) * gap
 		var p0: Vector2 = Vector2(bb.get_center().x - row * 0.5, bb.position.y - 16.0)
 		var plate := Rect2(p0 - Vector2(8.0, 6.0), Vector2(row + 16.0, pw.y + 12.0))
+		# pass 11: the core and its pips are laid first: the plate steps up clear of the crew posts' shields
+		var shields: Array[Rect2] = []
+		for po0 in b.model.posts():
+			var pc1: int = int(po0["cell"])
+			if pc1 >= 0 and pc1 < b.centers.size():
+				var sr: float = nl.post_r * 1.5
+				shields.append(Rect2(b.centers[pc1] - Vector2(sr, sr), Vector2(sr * 2.0, sr * 2.5)).grow(3.0))
+		for it in 8:
+			var hit: bool = false
+			for sh0 in shields:
+				if sh0.intersects(plate):
+					hit = true
+					break
+			if not hit:
+				break
+			plate.position.y -= 10.0
+			p0.y -= 10.0
 		b.draw_rect(plate, _k(Color(nl.tac_plate, 0.85), k))
 		b.draw_rect(plate, _k(cc, k), false, 1.5)
 		for i in cmax:

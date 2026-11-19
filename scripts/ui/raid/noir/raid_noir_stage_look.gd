@@ -432,11 +432,24 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## its dark glass luma-keyed (`holo_key_lum`, max channel) so the ghost city shows through. Off = the A-203 noir
 ## city view (the stage at holo 0), kept behind this switch.
 @export var holo_city_live: bool = true
-@export var holo_ghost_city_a: float = 0.22
+## Pass 11: the ghost keeps the city's lights (pixels over `holo_ghost_lum`, max channel) at `holo_ghost_light_a`
+## and its diffuse base at `holo_ghost_city_a` (shaders/raid_noir/raid_ghost_city.gdshader).
+@export var holo_ghost_city_a: float = 0.32
+@export var holo_ghost_light_a: float = 0.62
+@export var holo_ghost_lum: Vector2 = Vector2(0.45, 0.85)
+## Pass 11: the ghost city's lights added over the holoboard (under the cells) at `holo_ghost_lights_k` x the board's
+## share: the live city's pixels over `holo_ghost_lights_thr` (max channel), times `holo_ghost_lights_gain`.
+@export var holo_ghost_lights_k: float = 0.45
+@export var holo_ghost_lights_thr: float = 0.5
+@export var holo_ghost_lights_gain: float = 1.6
 @export var holo_key_lum: Vector2 = Vector2(0.05, 0.32)
 @export var live_fov_min: float = 8.0
-@export var live_city_span: Vector2 = Vector2(0.1, 0.5)
-@export var live_board_span: Vector2 = Vector2(0.45, 0.95)
+@export var live_city_span: Vector2 = Vector2(0.05, 0.4)
+@export var live_board_span: Vector2 = Vector2(0.25, 0.85)
+## Pass 11: the briefing's live city without the raid's grade under the marks (its lights read), and the zone ring
+## hugging the stop's cells: the farthest cell centre plus `zone_margin_cells` cells (not the grid's diagonal).
+@export var live_brief_bright: bool = true
+@export var zone_margin_cells: float = 0.95
 ## The live city execution's framing: `exec_live_zoom` of the briefing's live framing on the zone (pulled back only
 ## until the core and the lanes' mouths are in frame).
 @export var exec_live_zoom: float = 0.5

@@ -189,6 +189,11 @@ var _holo_lanes: Control = null
 var feed: RaidFeedLayer = null
 var _pic_mat: ShaderMaterial = null
 const FEED_SHADER := preload("res://shaders/raid_noir/raid_feed.gdshader")
+const GHOST_SHADER := preload("res://shaders/raid_noir/raid_ghost_city.gdshader")
+const GHOST_LIGHTS_SHADER := preload("res://shaders/raid_noir/raid_ghost_lights.gdshader")
+## A-204 pass 11: the live city's lights added over the holoboard (the lit city under the holo).
+var _ghost_lights: TextureRect = null
+var _zone_cache: Dictionary = {}
 const LANE_SHADER := preload("res://shaders/raid_noir/intel_lane.gdshader")
 
 
@@ -202,7 +207,8 @@ func look_skin() -> RaidLookSkin:
 ## Critic r2 raid (B5 / B3): the raid city's picture (the skin grades it; null headless or before the city is made,
 ## and on the noir stage, which grades itself).
 func city_picture() -> TextureRect:
-	if noir_stage_on() and not live_city():
+	# A-204 pass 11: the holo mode's color city carries its own ghost grade (the skin's spot grade stays off it)
+	if noir_stage_on():
 		return null
 	return _tex if _tex != null and is_instance_valid(_tex) else null
 
@@ -384,6 +390,18 @@ func _ready() -> void:
 				add_child(_holo_lanes)
 				move_child(_holo_lanes, _noir_tex.get_index() + 1)
 				move_child(_noir_tags, _holo_lanes.get_index() + 1)
+				_ghost_lights = TextureRect.new()
+				_ghost_lights.name = "RaidGhostLights"
+				_ghost_lights.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				_ghost_lights.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				_ghost_lights.stretch_mode = TextureRect.STRETCH_SCALE
+				_ghost_lights.texture = _city.get_texture()
+				var glm := ShaderMaterial.new()
+				glm.shader = GHOST_LIGHTS_SHADER
+				_ghost_lights.material = glm
+				_ghost_lights.visible = false
+				add_child(_ghost_lights)
+				move_child(_ghost_lights, _noir_tex.get_index() + 1)
 				feed = RaidFeedLayer.new()
 				feed.view = self
 				add_child(feed)
@@ -548,7 +566,7 @@ func _frames() -> Array:
 
 
 func _keep(n: Node) -> bool:
-	return n == _city or n == _tex or (n != null and (n == noir_stage or n == _noir_tex or n == _holo_lanes or n == feed or n == _noir_tags)) or look_skin().keeps(n)
+	return n == _city or n == _tex or (n != null and (n == noir_stage or n == _noir_tex or n == _holo_lanes or n == feed or n == _noir_tags or n == _ghost_lights)) or look_skin().keeps(n)
 
 
 func _rebuild() -> void:
@@ -1058,7 +1076,9 @@ func _live_camera(r: Rect2) -> CityIsoCamera:
 	# critic r3 (judge raid_ig2, B5): planning frames the stops tighter (RaidLook plan_frame_*), under the top banner
 	var lk: RaidLook = RaidLook.shared()
 	var fl: PackedVector2Array = frame_lots()
-	if lk.plan_frame_on and step() == STEP_PLAN and fl.size() > 1:
+	# A-204 pass 11: the holo mode's color city keeps the briefing's framing on every step (planning is the
+	# holoboard), so the transition starts where the briefing left off
+	if lk.plan_frame_on and step() == STEP_PLAN and fl.size() > 1 and not live_city():
 		free = plan_frame_rect()
 		cam = _plan_camera(cfg, g, r, free, at, fl)
 		# RS1b pass 6 (judge raid_ig9, B5's scale): a compact raid's plan closes in on the target board
@@ -1069,6 +1089,35 @@ func _live_camera(r: Rect2) -> CityIsoCamera:
 	cam.viewport = r.size
 	cam.pan_px(r.size * 0.5 - (free.position + free.size * 0.5))
 	return cam
+
+
+## A-204 pass 11: the zone ring's radius (world units) round the stop's centre: the farthest of the stop's cells (every
+## piece's slots, the posts, the core) plus RaidNoirStageLook zone_margin_cells, cached per stop; the grid's half
+## diagonal when there are no cells.
+func zone_r_bu(cfg: CityConfig, g: RaidGrid, at: Vector2) -> float:
+	var cell_bu: float = BRaidStage.cell_lots(cfg, g) * cfg.lot_bu
+	var key: String = "%s|%s|%d" % [str(at), str(gs.c.rctx.get("seed")) if gs != null else "", g.cells.size()]
+	if _zone_cache.has(key):
+		return float(_zone_cache[key])
+	var ids: Dictionary = {}
+	if model != null:
+		for pc in model.pieces():
+			for c in model.slots(String(pc["id"])):
+				ids[int(c)] = true
+		for po in model.posts():
+			ids[int(po["cell"])] = true
+	ids[g.hq] = true
+	var zc: Vector3 = CityIsoCamera.lot_to_world(cfg, at)
+	var mx: float = -1.0
+	for ci in ids.keys():
+		if int(ci) < 0 or int(ci) >= g.cells.size():
+			continue
+		var cl: RaidGrid.Cell = g.cells[int(ci)]
+		mx = maxf(mx, CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, cl.x, cl.y, at)).distance_to(zc))
+	var out: float = cell_bu * Vector2(g.w, g.h).length() * 0.5 if mx < 0.0 else mx + cell_bu * RaidNoirStageLook.shared().zone_margin_cells
+	if model != null and not ids.is_empty():
+		_zone_cache[key] = out
+	return out
 
 
 ## A-204: the live color city under the holo mode, seen through `cam` (its picture, view size and camera, with the
@@ -1082,8 +1131,15 @@ func _live_city_seat(r: Rect2, cam: CityIsoCamera) -> void:
 	_city.set_iso(cam)
 	_city.set_landmark_beams(not (step() == STEP_PLAN and RaidLook.shared().plan_hide_landmark_beams))
 	_city.set_building_quiet(quiet_now)
-	if _city.raid_grade_target() != (1.0 if RaidLook.shared().city_grade_under_marks else 0.0):
-		_city.set_raid_grade(RaidLook.shared().city_grade_under_marks, TideLookData.shipped(), true)
+	# pass 11: the briefing's city without the grade under the marks (its lights read)
+	var graded: bool = RaidLook.shared().city_grade_under_marks and not (step() == STEP_BRIEF and RaidNoirStageLook.shared().live_brief_bright)
+	if _city.raid_grade_target() != (1.0 if graded else 0.0):
+		_city.set_raid_grade(graded, TideLookData.shipped(), true)
+	# the ghost grade (lights kept over the diffuse base) is the picture's own material while the holo mode shows it
+	if not (_tex.material is ShaderMaterial) or (_tex.material as ShaderMaterial).shader != GHOST_SHADER:
+		var gm := ShaderMaterial.new()
+		gm.shader = GHOST_SHADER
+		_tex.material = gm
 
 
 ## A-196 raid noir stage: the stage camera (RaidNoirSeat.camera: N5's pose on the stop fought's board, perspective)
@@ -1140,7 +1196,7 @@ func _place_noir(r: Rect2) -> void:
 				on_street[ci] = true
 	board.noir_street = on_street
 	if gs.city != null and not noir_stage.has_key(key):
-		noir_stage.zone_r = BRaidStage.cell_lots(cfg, g) * cfg.lot_bu * Vector2(g.w, g.h).length() * 0.5
+		noir_stage.zone_r = zone_r_bu(cfg, g, at)
 		var keep := PackedVector2Array()
 		for cl in g.cells:
 			var cw: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, cl.x, cl.y, at))
@@ -1352,7 +1408,7 @@ func _holo_seat(cfg: CityConfig, lk: RaidNoirStageLook, base: CityIsoCamera, rt:
 			cc.ortho *= 1.07
 	_cam_c = cc
 	var focus: Vector3 = CityIsoCamera.lot_to_world(cfg, at)
-	var zr: float = BRaidStage.cell_lots(cfg, g) * cfg.lot_bu * Vector2(g.w, g.h).length() * 0.5
+	var zr: float = zone_r_bu(cfg, g, at)
 	var ch: CityIsoCamera = cc.copy()
 	ch.pitch_deg = lk.holo_pitch_deg
 	ch.fov_deg = lk.holo_fov_deg
@@ -1500,9 +1556,22 @@ func _holo_dress(r: Rect2) -> void:
 		# to its ghost
 		hb = smoothstep(lk.live_board_span.x, lk.live_board_span.y, _holo)
 		noir_stage.set_holo(1.0, 1.0)
-		var gk: float = lerpf(1.0, lk.holo_ghost_city_a, smoothstep(lk.live_city_span.x, lk.live_city_span.y, _holo))
-		_tex.modulate = Color(gk, gk, gk, 1.0)
+		_tex.modulate = Color.WHITE
+		var gm: ShaderMaterial = _tex.material as ShaderMaterial
+		if gm != null:
+			gm.set_shader_parameter(&"ghost_k", smoothstep(lk.live_city_span.x, lk.live_city_span.y, _holo))
+			gm.set_shader_parameter(&"base_a", lk.holo_ghost_city_a)
+			gm.set_shader_parameter(&"light_a", lk.holo_ghost_light_a)
+			gm.set_shader_parameter(&"lum", lk.holo_ghost_lum)
 		_noir_tex.visible = hb > 0.001
+		if _ghost_lights != null and is_instance_valid(_ghost_lights):
+			_ghost_lights.visible = hb > 0.001
+			_ghost_lights.position = r.position
+			_ghost_lights.size = r.size
+			var glm2: ShaderMaterial = _ghost_lights.material as ShaderMaterial
+			glm2.set_shader_parameter(&"k", hb * lk.holo_ghost_lights_k)
+			glm2.set_shader_parameter(&"thr", lk.holo_ghost_lights_thr)
+			glm2.set_shader_parameter(&"gain", lk.holo_ghost_lights_gain)
 		noir_stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS if hb > 0.001 else SubViewport.UPDATE_DISABLED
 	else:
 		noir_stage.set_holo(hb, smoothstep(lk.holo_city_span.x, lk.holo_city_span.y, _holo))
@@ -1645,7 +1714,7 @@ func _holo_dress(r: Rect2) -> void:
 		_noir_tags.threat_ink = feed.hostile() if feed != null else Palette.NOIR_LEG_TARGET
 	# the execution overlay over the board and its marks
 	if feed != null and is_instance_valid(feed):
-		var zr: float = BRaidStage.cell_lots(cfg, g) * cfg.lot_bu * Vector2(g.w, g.h).length() * 0.5
+		var zr: float = zone_r_bu(cfg, g, at)
 		var zc: Vector3 = CityIsoCamera.lot_to_world(cfg, at)
 		var ztop: float = INF
 		for i in 24:
@@ -2643,7 +2712,7 @@ func _lane_world(cfg: CityConfig, g: RaidGrid, at: Vector2, lk: RaidNoirStageLoo
 	if p.cells.size() < 2:
 		return out
 	var cell_bu: float = BRaidStage.cell_lots(cfg, g) * cfg.lot_bu
-	var zr: float = cell_bu * Vector2(g.w, g.h).length() * 0.5
+	var zr: float = zone_r_bu(cfg, g, at)
 	var zc: Vector3 = CityIsoCamera.lot_to_world(cfg, at)
 	var ws := PackedVector3Array()
 	for ci in p.cells:

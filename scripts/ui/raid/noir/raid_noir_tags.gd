@@ -53,14 +53,14 @@ func _threat() -> void:
 			var t0: float = maxf(t, 0.0)
 			var e: float = minf(t + 14.0, L)
 			if e > t0:
-				draw_line(a + d * t0, a + d * e, Color(Palette.NET_BG_OUTER, 0.8), 6.0)
-				draw_line(a + d * t0, a + d * e, threat_ink, 3.0)
+				draw_line(a + d * t0, a + d * e, Color(Palette.NET_BG_OUTER, 0.85), 9.0)
+				draw_line(a + d * t0, a + d * e, threat_ink, 4.5)
 			t += 23.0
 		acc += L
 		if L > 60.0:
 			var m: Vector2 = a + d * L * 0.5
 			var o: Vector2 = d.orthogonal()
-			draw_colored_polygon(PackedVector2Array([m + d * 12.0, m - d * 8.0 + o * 10.0, m - d * 8.0 - o * 10.0]), threat_ink)
+			draw_colored_polygon(PackedVector2Array([m + d * 16.0, m - d * 10.0 + o * 13.0, m - d * 10.0 - o * 13.0]), threat_ink)
 
 
 func _draw() -> void:
@@ -223,6 +223,9 @@ func _marker(at: Vector2, mark: String, ink: Color) -> Rect2:
 			draw_colored_polygon(PackedVector2Array([at + Vector2(-r * 0.35, -r * 0.75), at + Vector2(r * 0.7, -r * 0.4),
 				at + Vector2(-r * 0.35, -r * 0.05)]), ink)
 		"hq":
+			# pass 11: our HQ ringed in the Cell's pink (the route's end, home)
+			draw_arc(at, r + 9.0, 0.0, TAU, 32, Palette.CELL_PINK, 3.0, true)
+			draw_arc(at, r + 14.0, 0.0, TAU, 32, Color(Palette.CELL_PINK, 0.35), 2.0, true)
 			var h: float = r * 0.42
 			draw_circle(at + Vector2(-h, -h * 0.5), h, ink)
 			draw_circle(at + Vector2(h, -h * 0.5), h, ink)
@@ -233,7 +236,8 @@ func _marker(at: Vector2, mark: String, ink: Color) -> Rect2:
 			draw_line(at + Vector2(r, -r) * 0.55, at + Vector2(-r, r) * 0.55, ink, 3.0, true)
 		_:
 			draw_arc(at, r * 0.45, 0.0, TAU, 20, ink, 2.5, true)
-	return Rect2(at - Vector2(r + 3.0, r + 3.0), Vector2(r + 3.0, r + 3.0) * 2.0)
+	var rr: float = r + (16.0 if mark == "hq" else 3.0)
+	return Rect2(at - Vector2(rr, rr), Vector2(rr, rr) * 2.0)
 
 
 const CORP_PX: int = 30

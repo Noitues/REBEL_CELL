@@ -167,7 +167,7 @@ func _draw() -> void:
 	_lay = _LabelLayout.new()
 	_lay.setup(Rect2(Vector2(0, 90.0 * s), size - Vector2(0, 90.0 * s)), blocked)
 	if feed_k > 0.0:
-		_zone_core(mono, s)
+		_zone_core(mono, s, true, false)
 		_lane_marks(mono, s)
 	_plates = []
 	_boxes = []
@@ -184,6 +184,9 @@ func _draw() -> void:
 		_devices(fr, frames, t, mono, s)
 		_tracers(fr, frames, t, pts, mono, s)
 		_events(fr, frames, t, pts, mono, s)
+	# pass 11: the core and its health bar over the fight (never covered), laid before the plates
+	if feed_k > 0.0:
+		_zone_core(mono, s, false, true)
 	_plates_open = false
 	for bx in _boxes:
 		_lay.taken.append(bx)
@@ -277,13 +280,19 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 	var disp: Font = Palette.display()
 	for un in units:
 		var p: Vector2 = pts[int(un["id"])]
-		draw_circle(p, fr_r + 3.0 * s, look.tac_plate)
-		draw_circle(p, fr_r, look.exec_unit)
-		draw_arc(p, fr_r + 1.5 * s, 0.0, TAU, 24, hk, 1.5 * s, true)
+		# pass 11: a crafted token: a slight drop shadow, a dark rim, the hostile ring, the warm-white body with a top
+		# light, and the type letter on a small dark glyph plate (our shields' finish)
+		draw_circle(p + Vector2(2.0, 3.0) * s, fr_r + 3.0 * s, Color(Palette.SHADOW, 0.45))
+		draw_circle(p, fr_r + 3.5 * s, look.tac_plate)
+		draw_arc(p, fr_r + 1.0 * s, 0.0, TAU, 28, hk, 3.0 * s, true)
+		draw_circle(p, fr_r - 1.0 * s, look.exec_unit)
+		draw_arc(p, fr_r - 2.5 * s, PI * 1.15, PI * 1.85, 12, Color(Color.WHITE, 0.6), 1.6 * s, true)
 		var letter: String = String(un["k"]).left(1).to_upper()
-		var fs: int = maxi(10, int(fr_r * 1.5))
+		var fs: int = maxi(10, int(fr_r * 1.15))
 		var lw: float = disp.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(disp, p + Vector2(-lw * 0.5, fs * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, look.tac_plate)
+		var gp0 := Rect2(p - Vector2(fr_r * 0.58, fr_r * 0.58), Vector2(fr_r * 1.16, fr_r * 1.16))
+		draw_style_box(GlassPanel.make(hk, Color(look.tac_plate, 1.0), 1.0), gp0)
+		draw_string(disp, p + Vector2(-lw * 0.5, fs * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, look.exec_unit)
 	# the tracking boxes: markers within box_group_px share one box (single link)
 	var gp: float = look.box_group_px * s * _unit_k()  # pass 8: the group radius grows with the units
 	var group: Dictionary = {}
@@ -395,6 +404,11 @@ func _plate(mono: Font, r: Rect2, t: String, fill: Color, ink: Color, s: float, 
 		pr = _lay.place(cands, 3.0 * s)
 		if not pr.has_area():
 			return
+		# pass 11: a plate laid away from its box keeps a leader to it
+		var bc: Vector2 = r.get_center().clamp(pr.position, pr.end)
+		var be: Vector2 = bc.clamp(r.position, r.end)
+		if bc.distance_to(be) > 8.0 * s:
+			draw_line(be, bc, Color(fill if hud else (edge if edge.a > 0.0 else fill), 0.8), 1.5 * s, true)
 	if hud:
 		# pass 8: the HUD's glass plate (edge in `fill`, the dark plate under it)
 		draw_style_box(GlassPanel.make(fill, Color(look.tac_plate, 0.95), 2.0), pr)
@@ -475,6 +489,15 @@ func _chip(mono: Font, at: Vector2, t: String, s: float, a: float = 1.0) -> void
 	var fs: int = int(look.chip_px * s)
 	var w: float = mono.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var r := Rect2(at - Vector2(0, fs * 1.1), Vector2(w + 12.0 * s, fs * 1.15))
+	# pass 11: through the shared layout first (round the hit, a short leader when moved off it)
+	if _lay != null:
+		var pr2: Rect2 = _lay.place(_LabelLayout.around(at, r.size, Vector2(4.0, 4.0) * s, 4, 14.0 * s), 2.0 * s)
+		if pr2.has_area():
+			if pr2.get_center().distance_to(at) > r.size.length():
+				draw_line(at, at.clamp(pr2.position, pr2.end), Color(Palette.HARM, 0.7 * a), 1.5 * s, true)
+			_chips.append(pr2)
+			_chip_draw(mono, pr2, t, fs, s, a)
+			return
 	for k in 12:
 		var hit: bool = false
 		for c in _chips:
@@ -485,6 +508,10 @@ func _chip(mono: Font, at: Vector2, t: String, s: float, a: float = 1.0) -> void
 			break
 		r.position += Vector2(r.size.x * 0.35, -r.size.y - 3.0 * s)
 	_chips.append(r)
+	_chip_draw(mono, r, t, fs, s, a)
+
+
+func _chip_draw(mono: Font, r: Rect2, t: String, fs: int, s: float, a: float) -> void:
 	draw_rect(r, Color("#050D1C", 0.9 * a))
 	draw_rect(r, Color(Palette.HARM, a), false, 2.0 * s)
 	draw_string(mono, Vector2(r.position.x + 6.0 * s, r.end.y - fs * 0.22), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Palette.TEXT_HI, a))
@@ -585,9 +612,9 @@ func _pop(mono: Font, at: Vector2, text: String, t: int, hue: Color, s: float) -
 
 
 ## The city feed's zone boundary (dashed, in the zone ink) and the core as its prism with the pips, as on the board.
-func _zone_core(mono: Font, s: float) -> void:
+func _zone_core(mono: Font, s: float, ring: bool = true, core: bool = true) -> void:
 	var a: float = feed_k
-	if zone_pts.size() > 2:
+	if ring and zone_pts.size() > 2:
 		# the HUD's panels: a dash under one is skipped (no stray line through a readout)
 		var panels: Array[Rect2] = []
 		for ar in view.look_skin().reserved_rects():
@@ -607,6 +634,8 @@ func _zone_core(mono: Font, s: float) -> void:
 					continue
 				draw_line(p0, p1, Color(Palette.NET_BG_OUTER, 0.7 * a), 6.0 * s)
 				draw_line(p0, p1, Color(look.tac_zone, 0.9 * a), 2.6 * s)
+	if not core:
+		return
 	var b: BRaidBoard = view.board
 	var ch: Dictionary = b.holo_core
 	if ch.is_empty():
