@@ -2436,3 +2436,7 @@ Panel: LENS_common and LENS_house now exempt the portraits.
 2. Legal cells return to single lots (1 lot).
 3. HQ hub: no discernible difference from the approved frame, so it stays as is. House-rule exemption for its neon traces, NEXT pointer and BUY pills.
 4. Paper looks approved: loot notebook page, terminal notebook page, run-end printout, campaign dossier (refs set "paper").
+
+## A-219 (2026-11-19): user rulings on cohesion sweep 4
+1. Loot pick: no grease pencil tether at all. Hovering the sticker peels it back; clicking it takes the action, and the sticker lifts and travels to the deck. That flight replaces the tether (supersedes the tether part of Reward A2).
+2. Focus on options rows: user asked to be shown (crop D:/rc_tmp/critic/final/showme/q2_focus_brackets_options.png). Open. There are no fight cards: fight payloads are stickers, and card_face is not used by any campaign B screen.
