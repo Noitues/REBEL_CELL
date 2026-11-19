@@ -401,6 +401,12 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var tag_rings: int = 10
 ## Pass 7: on the briefing a stop's marker snaps onto the dashed raid path when it lies within this many px of it.
 @export var marker_snap_px: float = 220.0
+## Pass 8: stop markers closer than this put their labels on opposite sides.
+@export var marker_pair_px: float = 260.0
+## Pass 8: while a piece is held, the legal cells it cannot take stay at this alpha (its own at full, ringed).
+@export var tac_cell_unlit_alpha: float = 0.6
+## Pass 8: the device plates on the feed ("MINE . ARMED"): small HUD glass plates at this px.
+@export var device_tag_px: int = 13
 @export var badge_px: int = 14
 
 @export_group("Holo city view")

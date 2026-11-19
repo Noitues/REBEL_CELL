@@ -57,7 +57,7 @@ static func cells(b: BRaidBoard) -> void:
 		var ci: int = int(c)
 		if ci < 0 or ci >= b.polys.size():
 			continue
-		var a: float = k * (1.0 if b.held == "" or lit.has(ci) else 0.3)
+		var a: float = k * (1.0 if b.held == "" or lit.has(ci) else nl.tac_cell_unlit_alpha)
 		var state: String = b.cell_state(ci)
 		var used: bool = state == BRaidBoard.CELL_TAKEN or ci == held_at
 		var poly := PackedVector2Array()
@@ -81,6 +81,9 @@ static func cells(b: BRaidBoard) -> void:
 		for q3 in poly:
 			inner.append(b.centers[ci] + (q3 - b.centers[ci]) * 0.55)
 		b.draw_colored_polygon(inner, Color(rh, nl.tac_cell_self_lit * 0.35 * a))
+		# pass 8: the held piece's own legal cells ringed in the IN HAND yellow
+		if b.held != "" and lit.has(ci) and not used:
+			b.draw_polyline(ring, Color(Palette.NOTE_YELLOW, 0.9 * k), nl.tac_cell_rim_px * 1.6, true)
 
 
 static func tactics(b: BRaidBoard, font: Font) -> void:

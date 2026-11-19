@@ -32,6 +32,8 @@ var _lay: _LabelLayout = null
 var _plates_open: bool = false
 var _plates: Array = []
 var _boxes: Array[Rect2] = []
+## Pass 8: true while the verdict beat shows: only the boxes stay (no tags, plates, tracers, chips or event pops).
+var _quiet: bool = false
 ## The zone's boundary (this layer's px) for the city feed.
 var zone_pts: PackedVector2Array = PackedVector2Array()
 
@@ -141,6 +143,7 @@ func _draw() -> void:
 	_plates = []
 	_boxes = []
 	_plates_open = true
+	_quiet = beat_on()
 	if not fr.is_empty():
 		_crew(mono, s)
 		var frames: Array = view._frames()
@@ -164,7 +167,7 @@ func _draw() -> void:
 			view._noir_tags.live_avoid = la
 			view._noir_tags.queue_redraw()
 	for pl in _plates:
-		_plate(pl[0], pl[1], pl[2], pl[3], pl[4], pl[5], pl[6], pl[7], pl[8])
+		_plate(pl[0], pl[1], pl[2], pl[3], pl[4], pl[5], pl[6], pl[7], pl[8], pl[9])
 	if beat_on():
 		_verdict(disp, mono, s)
 
@@ -253,7 +256,7 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 		var lw: float = disp.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		draw_string(disp, p + Vector2(-lw * 0.5, fs * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, look.tac_plate)
 	# the tracking boxes: markers within box_group_px share one box (single link)
-	var gp: float = look.box_group_px * s
+	var gp: float = look.box_group_px * s * _unit_k()  # pass 8: the group radius grows with the units
 	var group: Dictionary = {}
 	for i in units.size():
 		group[i] = i
@@ -338,11 +341,13 @@ func _ours_box(r: Rect2, s: float) -> void:
 
 
 ## A label plate over box `r` (under it when it would cross the HUD band); an `edge` ink frames it.
-func _plate(mono: Font, r: Rect2, t: String, fill: Color, ink: Color, s: float, below: bool = false, edge: Color = Color(0, 0, 0, 0), px: int = 0) -> void:
+func _plate(mono: Font, r: Rect2, t: String, fill: Color, ink: Color, s: float, below: bool = false, edge: Color = Color(0, 0, 0, 0), px: int = 0, hud: bool = false) -> void:
+	if _quiet:
+		return
 	if _plates_open:
 		# deferred: every box is reserved first, then the plates are laid (so no plate covers another box)
 		_boxes.append(r)
-		_plates.append([mono, r, t, fill, ink, s, below, edge, px])
+		_plates.append([mono, r, t, fill, ink, s, below, edge, px, hud])
 		return
 	var fs: int = int((px if px > 0 else look.box_label_px) * s)
 	var h: float = fs * 1.3
@@ -361,9 +366,13 @@ func _plate(mono: Font, r: Rect2, t: String, fill: Color, ink: Color, s: float, 
 		pr = _lay.place(cands, 3.0 * s)
 		if not pr.has_area():
 			return
-	draw_rect(pr, fill)
-	if edge.a > 0.0:
-		draw_rect(pr, edge, false, 2.0 * s)
+	if hud:
+		# pass 8: the HUD's glass plate (edge in `fill`, the dark plate under it)
+		draw_style_box(GlassPanel.make(fill, Color(look.tac_plate, 0.95), 2.0), pr)
+	else:
+		draw_rect(pr, fill)
+		if edge.a > 0.0:
+			draw_rect(pr, edge, false, 2.0 * s)
 	draw_string(mono, Vector2(pr.position.x + 5.0 * s, pr.end.y - h * 0.24), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 
 
@@ -386,7 +395,8 @@ func _devices(fr: Dictionary, frames: Array, t: int, mono: Font, s: float) -> vo
 		var bs: float = look.box_device_px * s
 		var r := Rect2(c - Vector2(bs, bs) * 0.5, Vector2(bs, bs))
 		_ours_box(r, s)
-		_plate(mono, r, "%s · %s" % [String(pc["key"]).to_upper(), tr("ARMED")], Palette.NOIR_NODE_CYAN, Palette.INK, s, true)
+		# pass 8: a small HUD plate, laid after the units' tags
+		_plate(mono, r, "%s · %s" % [String(pc["key"]).to_upper(), tr("ARMED")], Palette.NOIR_NODE_CYAN, Palette.NOIR_NODE_CYAN.lightened(0.35), s, true, Color(0, 0, 0, 0), look.device_tag_px, true)
 
 
 ## This tick's shots: a tracer from the shooter's cell to the unit hit (stopping short, with a flare) and its
@@ -394,6 +404,8 @@ func _devices(fr: Dictionary, frames: Array, t: int, mono: Font, s: float) -> vo
 func _tracers(fr: Dictionary, frames: Array, t: int, pts: Dictionary, mono: Font, s: float) -> void:
 	var b: BRaidBoard = view.board
 	var ink: Color = look.exec_tracer.lerp(Palette.CRT_AMBER, feed_k)
+	if _quiet:
+		return
 	# pass 6: every shot hit of this tick and the `chip_hold_ticks` before it (the sim's own pops), newest first: the
 	# tracer on this tick only, the ring on the unit hit and its "-n" chip on each (older ones fading)
 	for back in range(0, look.chip_hold_ticks + 1):
@@ -426,6 +438,8 @@ func _tracers(fr: Dictionary, frames: Array, t: int, pts: Dictionary, mono: Font
 
 ## A bold damage chip "-n" on glass with a HARM border, stepped up clear of the chips laid before it.
 func _chip(mono: Font, at: Vector2, t: String, s: float, a: float = 1.0) -> void:
+	if _quiet:
+		return
 	var fs: int = int(look.chip_px * s)
 	var w: float = mono.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var r := Rect2(at - Vector2(0, fs * 1.1), Vector2(w + 12.0 * s, fs * 1.15))
@@ -521,6 +535,8 @@ func _events(fr: Dictionary, frames: Array, t: int, pts: Dictionary, mono: Font,
 ## An event pop: two reticle squares on the event, a leader to a glass box with its "EVENT T+tt" tag strip and
 ## "{DEVICE} . {VERB}".
 func _pop(mono: Font, at: Vector2, text: String, t: int, hue: Color, s: float) -> void:
+	if _quiet:
+		return
 	for q in [look.pop_reticle_px.x, look.pop_reticle_px.y]:
 		draw_rect(Rect2(at - Vector2(q, q) * 0.5 * s, Vector2(q, q) * s), hue, false, 2.0 * s)
 	var o: Vector2 = at + look.pop_offset_px * s

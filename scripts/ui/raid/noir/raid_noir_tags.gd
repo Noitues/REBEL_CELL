@@ -27,6 +27,8 @@ var zone: PackedVector2Array = PackedVector2Array()
 ## Pass 7: the execution overlay's unit and device boxes (its last draw, in this layer's px): the stop labels keep
 ## clear of them (the boxes are the fight; a label never covers one).
 var live_avoid: Array[Rect2] = []
+## Pass 8: the held piece's card on the pointer (Rect2() = none): no label lays under it.
+var held_avoid: Rect2 = Rect2()
 var look: RaidNoirStageLook = RaidNoirStageLook.shared()
 
 
@@ -75,6 +77,8 @@ func _draw() -> void:
 	lay.setup(safe, avoid)
 	lay.keep_out = zone
 	lay.taken.append_array(live_avoid)
+	if held_avoid.has_area():
+		lay.taken.append(held_avoid)
 	if not corp_plate.is_empty():
 		lay.taken.append(_corp_plate_rect().grow(6.0))
 	placed = []
@@ -130,8 +134,35 @@ func _draw() -> void:
 		# stops' labels spread along the route instead of stacking on one side
 		var cands: Array[Rect2] = _LabelLayout.around(at, sz, Vector2(absf(look.tag_offset.x) * 0.6, absf(look.tag_offset.y) * 0.6), look.tag_rings, 24.0)
 		var away: Vector2 = (at - cen).normalized() if at.distance_to(cen) > 1.0 else Vector2(1.0, -1.0).normalized()
+		# pass 8: a label anchors to its own marker; two stops whose markers sit close put their labels on opposite
+		# sides (only the half-plane facing away from the nearest other marker is a candidate)
+		var pair: bool = false
+		var near_d: float = look.marker_pair_px
+		for t2: Dictionary in order:
+			var o2: Vector2 = t2["at"]
+			if String(t2.get("id", "")) != String(t.get("id", "")) and o2 != Vector2.INF and o2.distance_to(at) < near_d and o2.distance_to(at) > 0.5:
+				near_d = o2.distance_to(at)
+				away = (at - o2).normalized()
+				pair = true
+		var own: Dictionary = {}
+		for ci0 in cands.size():
+			if pair and (cands[ci0].get_center() - at).normalized().dot(away) < -0.2:
+				continue
+			# and the label is its own marker's: no other stop's marker lies nearer to it
+			var cq: Rect2 = cands[ci0]
+			var od: float = at.distance_to(at.clamp(cq.position, cq.end))
+			var mine: bool = true
+			for t3: Dictionary in order:
+				var o3: Vector2 = t3["at"]
+				if String(t3.get("id", "")) != String(t.get("id", "")) and o3 != Vector2.INF and o3.distance_to(o3.clamp(cq.position, cq.end)) < od - 4.0:
+					mine = false
+					break
+			if mine:
+				own[ci0] = true
 		var keyed: Array = []
 		for ci in cands.size():
+			if not own.has(ci):
+				continue
 			keyed.append([ci / 6, -(cands[ci].get_center() - at).normalized().dot(away), ci])
 		keyed.sort_custom(func(x: Array, y: Array) -> bool:
 			if x[0] != y[0]:

@@ -1127,10 +1127,12 @@ func _place_noir(r: Rect2) -> void:
 				_noir_tags.avoid.append(Rect2(pr.position - r.position, pr.size).grow(8.0))
 		var sf: Rect2 = _holo_safe(r)
 		_noir_tags.safe = Rect2(Vector2(sf.position.x, maxf(0.0, sf.position.y - 60.0 * _u())), Vector2(sf.size.x, sf.size.y + 60.0 * _u()))
-		if step() == STEP_BRIEF:
-			# pass 6: the briefing's stop labels may use the whole picture below the top bar (the HUD's panels are in
-			# `avoid`); the route has to read in the world
-			_noir_tags.safe = Rect2(Vector2(16.0, 96.0) * _u(), r.size - Vector2(32.0, 112.0) * _u())
+		# pass 6 / 8: the stop labels may use the whole picture below the top bar on every step (the HUD's panels, the
+		# crew polaroids and the tray are in `avoid`); with the zone ring kept clear they need the room round it
+		_noir_tags.safe = Rect2(Vector2(16.0, 96.0) * _u(), r.size - Vector2(32.0, 112.0) * _u())
+		if shelf != null and is_instance_valid(shelf) and shelf.is_visible_in_tree():
+			var shr: Rect2 = (get_global_transform().affine_inverse() * shelf.get_global_transform()) * Rect2(Vector2.ZERO, shelf.size)
+			_noir_tags.avoid.append(Rect2(shr.position - r.position, shr.size).grow(8.0))
 		# the zone's own marks (the core, its pips, the badges, the post labels: the board's last draw) come first
 		for hbk in board.holo_blocked:
 			_noir_tags.avoid.append(Rect2(hbk.position + board.position - _noir_tex.position, hbk.size))
@@ -1358,6 +1360,17 @@ func _holo_safe(r: Rect2) -> Rect2:
 
 func _holo_process(delta: float) -> void:
 	var lk: RaidNoirStageLook = RaidNoirStageLook.shared()
+	# pass 8: the held piece's card (the sticker riding the pointer) is reserved in the stop labels' layout
+	if _noir_tags != null and is_instance_valid(_noir_tags) and _noir_tex != null:
+		var hr := Rect2()
+		if _held_sticker != null and is_instance_valid(_held_sticker) and _held_sticker.is_visible_in_tree():
+			var pn: Control = _held_sticker.find_child("HeldSticker", true, false) as Control
+			if pn != null:
+				var gr: Rect2 = (get_global_transform().affine_inverse() * pn.get_global_transform()) * Rect2(Vector2.ZERO, pn.size)
+				hr = Rect2(gr.position - _noir_tex.position, gr.size).grow(10.0)
+		if hr != _noir_tags.held_avoid:
+			_noir_tags.held_avoid = hr
+			_noir_tags.queue_redraw()
 	if holo_moving():
 		_holo_t += delta * Motion.speed
 		var u: float = clampf(_holo_t / maxf(lk.holo_s, 0.001), 0.0, 1.0)

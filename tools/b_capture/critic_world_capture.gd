@@ -844,6 +844,12 @@ func _story() -> void:
 			await _story_shot("to_holo_%d" % (i + 1), "Transition to the holoboard, %s" % words[i], int(at[i]))
 	await _rs1b_show()
 	await _story_shot("plan_rest", "Planning, stop 1 (%s): the plan at rest, street cells lit cyan, FIELD SUPPLY tray below" % _story_stop_id())
+	var hvp: BRaidView = _raid_view()
+	if hvp != null:
+		var tl2: Array = []
+		for td2: Dictionary in hvp._noir_tags.tags:
+			tl2.append("%s@%s" % [td2.get("id", ""), str(td2["at"])])
+		print("CRITICCAP plantags safe=%s tags=%s placed=%d avoid=%d zone=%d live=%d held=%s" % [str(hvp._noir_tags.safe), " ".join(tl2), hvp._noir_tags.placed.size(), hvp._noir_tags.avoid.size(), hvp._noir_tags.zone.size(), hvp._noir_tags.live_avoid.size(), str(hvp._noir_tags.held_avoid)])
 	var fp: Array = _story_free([])
 	var rv: BRaidView = _raid_view()
 	if not fp.is_empty():
