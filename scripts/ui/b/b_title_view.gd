@@ -162,15 +162,15 @@ func _build_page() -> Control:
 func _build_verbs(rows: Control) -> void:
 	var has_save: bool = not summary.is_empty()
 	var cont_line: String = _continue_line() if has_save else tr("no saved campaign yet")
-	var breach := _verb(rows, VERB_BREACH, "BREACH", VerbSticker.Fill.PINK, -1, "Continue", cont_line,
+	var breach := _verb(rows, VERB_BREACH, VerbSticker.Fill.PINK, -1, cont_line,
 		(func() -> void: press_continue()) if has_save else Callable(),
 		tr("Pick up the saved campaign.") if has_save else tr("No campaign is saved yet: OVERTHROW starts one."))
 	breach.name = "Breach"
 	# SIMULATE (Tutorial): a grey vinyl sticker, no glitch burst: the slice has no tutorial (designer 2026-10-30).
-	var sim := _verb(rows, VERB_SIMULATE, "SIMULATE", VerbSticker.Fill.GREY, -1, "Tutorial", tr("a practice run in a simulated net"),
+	var sim := _verb(rows, VERB_SIMULATE, VerbSticker.Fill.GREY, -1, tr("a practice run in a simulated net"),
 		Callable(), tr("No tutorial in this build."))
 	sim.name = "Simulate"
-	var over := _verb(rows, VERB_OVERTHROW, "OVERTHROW", VerbSticker.Fill.BLUE, "OVERTHROW".length() - 2, "New campaign",
+	var over := _verb(rows, VERB_OVERTHROW, VerbSticker.Fill.BLUE, LOOK.verb_word(VERB_OVERTHROW).length() - 2,
 		tr("a new campaign on this seed"), press_new, tr("Start a new campaign from the seed beside it."))
 	over.name = "Overthrow"
 	_add_seed_field(over.get_parent().get_parent() as HBoxContainer)
@@ -193,12 +193,14 @@ func _continue_line() -> String:
 
 
 ## One numbered verb row: the sticker (it takes focus) and its terminal chip (a click on it does the same).
-func _verb(rows: Control, id: StringName, word: String, fill: int, fist: int, label: String, line: String, on_pressed: Callable, tip: String) -> VerbSticker:
+func _verb(rows: Control, id: StringName, fill: int, fist: int, line: String, on_pressed: Callable, tip: String) -> VerbSticker:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", GAP_CHIP)
 	row.alignment = BoxContainer.ALIGNMENT_BEGIN
 	var live: bool = on_pressed.is_valid()
 	# A disabled verb is the kit's grey vinyl (no baked art, so no glitch burst); a live one takes its configured baked art.
+	var word: String = LOOK.verb_word(id)
+	var label: String = LOOK.verb_chip(id)
 	var art: String = String(LOOK.verb_art.get(id, "")) if live else ""
 	var s := VerbSticker.new(tr(word), fill, VERB_PX, VERB_TILTS[verbs.size()], art)
 	s.pre_translated = true

@@ -1446,10 +1446,9 @@ func _lay_forecast(s: TakeoverState) -> void:
 	_lay_steps(DefaceMarks.hover_steps(fc["trace"], s, hover), "hv")
 
 
-## Numbered pencil arrows for `steps` ({n, src_seg, target, word, ink}) in their order: the k-th step on a wedge sits
+## Numbered pencil circles for `steps` ({n, src_seg, target, word, ink}) in their order: the k-th step on a wedge sits
 ## on a ladder down the wedge from the rim (its resolution number in a pencil circle, the effect beside it, along the
-## rim); a step from another wedge gets an arrow from that wedge's rim, round the outside, to its circle. Steps with
-## no target wedge (health) go on a ladder by the hub.
+## rim); no arrows (A-210: no pointing marks). Steps with no target wedge (health) go on a ladder by the hub.
 func _lay_steps(steps: Array, prefix: String) -> void:
 	var per: Dictionary = {}
 	for st in steps:
@@ -1464,14 +1463,8 @@ func _lay_steps(steps: Array, prefix: String) -> void:
 			tan = Vector2.from_angle(a + PI * 0.5)
 		else:
 			c = CENTER + Vector2(-R_IN * 0.5, R_IN + look.step_circle_px + k * look.step_stagger * 1.6)
-		var src: int = int(st["src_seg"])
 		var ink: GreasePencilMark.Ink = _ink(String(st["ink"]))
 		var key: String = "%s_%s" % [prefix, st["n"]]
-		if src >= 0 and src != t and t >= 0:
-			var from: Vector2 = seg_point(src, R_OUT + look.step_circle_px * 0.5)
-			var mid: Vector2 = CENTER + (from.lerp(c, 0.5) - CENTER).normalized() * (R_OUT + look.step_stagger * 2.0)
-			_pen.stroke(key + "_a", PencilShapes.arrow(PencilShapes.bezier(from, mid, c + (c - mid).normalized() * -look.step_circle_px, 24),
-				look.mark_arrow_px * 0.6, SEED_ARROW + k), ink, _pa())
 		_pen.circle(key + "_c", c, Vector2.ONE * look.step_circle_px, ink, SEED_LOOP + k, _pa())
 		_pen.word(key + "_n", String(st["n"]), c, look.pencil_num_step, ink, 1.0, _pa())
 		var ww: Vector2 = PencilSet.word_size(String(st["word"]), look.pencil_num_step)
@@ -1498,8 +1491,8 @@ func _lay_aim() -> void:
 	var hp: Vector2 = content_point(hover)
 	if not (a["why"] as Dictionary).is_empty():
 		var r: float = look.slash_radius
-		_pen.circle("slash_c", hp, Vector2(r, r), GreasePencilMark.Ink.THREAT, SEED_SLASH, _pa())
-		_pen.stroke("slash_l", _one(PackedVector2Array([hp + Vector2(-r, r) * 0.7, hp + Vector2(r, -r) * 0.7])), GreasePencilMark.Ink.THREAT, _pa())
+		_pen.circle("slash_c", hp, Vector2(r, r), GreasePencilMark.Ink.PEN, SEED_SLASH, _pa())
+		_pen.stroke("slash_l", _one(PackedVector2Array([hp + Vector2(-r, r) * 0.7, hp + Vector2(r, -r) * 0.7])), GreasePencilMark.Ink.PEN, _pa())
 		_pen.word("slash_w", String(a["reason"]), seg_point(hover, R_OUT + look.step_stagger * 2.0), look.pencil_step,
 			GreasePencilMark.Ink.THREAT, 1.0, _pa())
 		return
