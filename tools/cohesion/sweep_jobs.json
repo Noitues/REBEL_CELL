@@ -66,6 +66,12 @@
  {"id": "sc2", "project": "{ROOT}", "timeout": 600,
   "args": ["res://tools/b_capture/b_sc2_capture.tscn", "--", "--out={RAW}"],
   "shots": [{"glob": "a_review.png", "area": "raid_brief", "screen": "raid_brief", "state": "review (CREDITS TO BRING not audited)"}, {"glob": "*.png", "area": "raid_execute", "screen": "raid_moments"}]},
+ {"id": "sc4d", "project": "{ROOT}", "timeout": 900,
+  "args": ["res://tools/b_capture/sc4d_map_capture.tscn", "--", "--out={RAW}", "--seed=7"],
+  "shots": [
+   {"glob": "map_raid.png", "area": "raid_brief", "screen": "raid_incoming", "state": "road raid called (banner + order)"},
+   {"glob": "*.png", "area": "city", "screen": "map", "skip": "city view (procgen stack sha pending)"}
+  ]},
  {"id": "sc8b", "project": "{ROOT}", "timeout": 600,
   "args": ["res://tools/b_capture/b_sc8b_capture.tscn", "--", "--out={RAW}"],
   "shots": [{"glob": "*.png", "area": "end", "screen": "campaign_end"}]},
