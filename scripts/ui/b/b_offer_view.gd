@@ -580,7 +580,7 @@ func _cell(g: Dictionary, op: BOperativeState) -> Control:
 	st.pressed.connect(func() -> void: _select(key))
 	cell.add_child(st)
 	if ids.size() > 1:
-		var n := BRewardLook.text("x%d" % ids.size(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), BRewardLook.STAMP_RED)
+		var n := BRewardLook.text("x%d" % ids.size(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), NotebookLook.shared().pen)
 		n.name = "Count"
 		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		n.position = Vector2(CELL.x - n.get_minimum_size().x - UiTheme.SP_XS, 0)
