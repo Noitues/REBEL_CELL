@@ -71,9 +71,9 @@ func _sticker(t: Dictionary) -> Control:
 			back.name = "CutEdge"
 			back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var sb := StyleBoxFlat.new()
-			sb.bg_color = t.get("cut_col", Color(0.96, 0.95, 0.9))
+			sb.bg_color = t.get("cut_col", Palette.PAPER)
 			sb.set_corner_radius_all(int(t.get("cut_radius", 7)))
-			sb.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
+			sb.shadow_color = Palette.SHADOW
 			sb.shadow_size = 4
 			sb.shadow_offset = Vector2(2.0, 3.0)
 			back.add_theme_stylebox_override(&"panel", sb)

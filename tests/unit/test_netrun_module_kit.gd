@@ -119,3 +119,59 @@ func test_facade_flat_share_under_knob() -> void:
 				dressed += 1
 		assert_gt(dressed, 0, "the ground floor gets structure (seed %d)" % seed)
 		root.free()
+
+
+## Spike 7 (A-217): every netrun room kind (the game's kinds and the light presets' room kinds) maps to an interior set
+## on both hosts and every variant, and every prop a set names exists (ported from the cutaway kit or new) and builds.
+func test_every_kind_maps_to_an_interior() -> void:
+	var kit := NetrunModuleKit.new(def, 6)
+	var it: Dictionary = def.dims.get("interior", {})
+	var sets: Dictionary = it.get("sets", {})
+	var kinds: Array = ["router", "server_rack", "mainframe", "cache", "vault", "elite", "loot", "shop", "terminal", "plain"]
+	for k: String in kinds:
+		for host: String in ["work", "corp"]:
+			for v in 8:
+				var sn: String = kit.interior_set_of(k, host, v)
+				assert_true(sets.has(sn), "%s / %s / %d maps to a set (%s)" % [k, host, v, sn])
+	for sn: String in sets.keys():
+		var st: Dictionary = sets[sn]
+		var names: Array = (st.get("wall", []) as Array) + (st.get("open", []) as Array) + (st.get("clutter", []) as Array)
+		if String(st.get("hero", "")) != "":
+			names.append(String(st["hero"]))
+		for nm: String in names:
+			assert_false(NetrunModuleKit.prop_cat(nm).is_empty(), "set %s: prop %s has a footprint" % [sn, nm])
+			var c := NetrunCutawayCtx.new(it.get("pal", {}), 1.0)
+			var built: bool = NetrunCutawayProps.build(c, nm) or NetrunInteriorProps.build(c, nm)
+			assert_true(built and c.counts().x + c.counts().y > 0, "set %s: prop %s builds" % [sn, nm])
+
+
+## Spike 7: a room's interior is deterministic (same seed, same nodes and mesh sizes), lands as merged lit and glowing
+## meshes, and the plan stays inside the room.
+func test_interiors_deterministic_and_inside() -> void:
+	for kind: String in ["server_rack", "router", "cache", "vault", "terminal", "mainframe"]:
+		var r: Dictionary = {"id": "t_" + kind, "kind": kind, "x0": 0.0, "x1": 4.5, "y0": -4.0, "y1": -1.0, "variant": 3}
+		var a: Node3D = NetrunModuleKit.new(def, 6).room(r, 10.0, 6.0, true)
+		var b: Node3D = NetrunModuleKit.new(def, 6).room(r, 10.0, 6.0, true)
+		assert_eq(NetrunModuleKit.digest(a), NetrunModuleKit.digest(b), "%s: same seed, same interior" % kind)
+		var props: Node = a.get_node("Props")
+		assert_true(props.has_meta(&"interior"), "%s: a modeled interior" % kind)
+		var meshes: int = 0
+		for ch in props.get_children():
+			if String(ch.name).begins_with("Interior_"):
+				meshes += 1
+				var aabb: AABB = (ch as MeshInstance3D).get_aabb()
+				assert_true(aabb.position.x >= -0.3 and aabb.end.x <= 4.8, "%s: inside the room across (%s)" % [kind, str(aabb)])
+				assert_true(aabb.end.y <= -1.0 + 0.05, "%s: under the ceiling (%s)" % [kind, str(aabb)])
+		assert_gt(meshes, 0, "%s: merged interior meshes" % kind)
+		a.free()
+		b.free()
+
+
+## Spike 7 (A-213): no interior set names a figure, and the port left the cutaway kit's mannequin out.
+func test_interiors_have_no_figures() -> void:
+	assert_false(NetrunCutawayProps.CAT.has("mannequin"), "the mannequin is not ported")
+	for sn: String in (def.dims.get("interior", {}).get("sets", {}) as Dictionary).keys():
+		var st: Dictionary = def.dims["interior"]["sets"][sn]
+		for nm: Variant in (st.get("wall", []) as Array) + (st.get("open", []) as Array) + (st.get("clutter", []) as Array) + [st.get("hero", "")]:
+			for bad: String in ["mannequin", "figure", "person", "body", "crew", "guard"]:
+				assert_false(String(nm).contains(bad), "set %s: %s is not a figure" % [sn, nm])

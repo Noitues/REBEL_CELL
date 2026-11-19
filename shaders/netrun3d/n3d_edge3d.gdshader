@@ -4,6 +4,7 @@ shader_type spatial;
 // (a silhouette or a lip in front of what is behind) or the normal turns (a crease), never across a flat lit face, a
 // texture or a glow. Every layer gets the same finish. Numbers: dims.ink3d (or layers.<name>.ink3d) via NetrunLayerStack.
 render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, cull_disabled, fog_disabled;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
 uniform sampler2D normal_tex : hint_normal_roughness_texture, filter_nearest, repeat_disable;

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // N3D spike: emissive pieces. mode 0 a solid neon (tube, route, bulb); 1 a rack's LED grid (blinking units); 2 a screen
 // (rows of code, a cursor, scanlines); 3 a sign word (neon strokes in a dark box); 4 a shop fascia (lit band, letters).
 // Unshaded HDR so the glow picks it up; colour from `col` x `k`.
@@ -27,7 +28,7 @@ void fragment() {
 		vec2 i = floor(g);
 		vec2 f = fract(g);
 		float on = step(0.35, h21(i));
-		float blink = step(0.5, fract(TIME * (0.3 + h21(i + 3.0) * 2.0) + h21(i + 9.0)));
+		float blink = step(0.5, fract(rc_time(TIME) * (0.3 + h21(i + 3.0) * 2.0) + h21(i + 9.0)));
 		float led = step(abs(f.x - 0.5), 0.32) * step(abs(f.y - 0.5), 0.18);
 		vec3 lc = mix(col, col2, step(0.8, h21(i + 1.0)));
 		c = mix(vec3(0.015), lc * mix(0.35, 1.0, blink), on * led);

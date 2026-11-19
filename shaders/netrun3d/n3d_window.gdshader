@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // N3D spike: a window pane. Lit (instance `lit` > 0): the room's light behind a curtain (two side drapes with folds, a
 // gap, a lit blind band), never a figure (A-213); unlit: dark reflective glass. One material, per-window instance
 // uniforms (no material per window).

@@ -11,9 +11,9 @@ extends NetrunStageBase
 ## (frame, project), so the view lays, picks and marks the rooms the same way. View only.
 
 ## R2b / A-210: the plates' ground and ink, the captions' ink (plain in-world signage; strength from the composer).
-const LABEL_BG := Color(0.04, 0.035, 0.07, 0.82)
-const LABEL_INK := Color(0.93, 0.92, 0.86)
-const LABEL_DIM := Color(0.78, 0.8, 0.86)
+const LABEL_BG := Color(Palette.NIGHT_SKY, 0.82)
+const LABEL_INK := Palette.PAPER
+const LABEL_DIM := Palette.PAPER_ALT
 
 var cfg: CityConfig = null
 var kit: NetrunKitDef = null
@@ -30,7 +30,7 @@ var _ents: Array[Dictionary] = []
 var _labels: Array[Dictionary] = []
 ## R2c: the hovered room (its hover plate shows; -1: none).
 var hover_id: int = -1
-var _ent_bg: Color = Color(0, 0, 0, 0)
+var _ent_bg: Color = Palette.CLEAR
 var _ent_bg_rect: Rect2 = Rect2()
 var _tex: Dictionary = {}
 var _zoom: float = 1.0

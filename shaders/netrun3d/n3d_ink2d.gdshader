@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // N3D spike 2: the A-208 ink outline pass, per layer at the composite (NetrunLayerStack): a Sobel on the layer's own
 // luminance and alpha (a layer's silhouette inks where it meets the layer under it), `ink_px` wide, in `ink_color`;
 // a light grain on the mid and dark values. The layer keeps its alpha (an inked edge is opaque).

@@ -14943,3 +14943,42 @@ Answers to the procgen art questions logged under "Facade rules, procgen slice 1
 - **Stickers.**
   - `min_k` is 0.8.
   - A sticker still too big for its room overhangs that room's top edge, centred on it.
+
+### N3D spike 7: modeled room interiors (A-217, user: "use those and then make more as needed")
+- **The examples reused.** The game has no Godot builder for the combat-backdrop cutaway rooms: `combat_backdrop.gd`
+  is a city close-up. The cutaways were Blender renders, made by `docs/concepts/combat_backdrop/v3_1/scripts/kit_lib.py`
+  and `kit_gen.py`.
+  - `tools/netrun3d/port_cutaway_props.py` translates the kit's prop recipes (65 props) and footprints into GDScript,
+    in `scripts/city3d/netrun_cutaway_props.gd`. That file is generated; re-run the tool when the kit changes.
+  - The props run through `NetrunCutawayCtx`: the kit's box / cylinder / pyramid / LED / screen calls, merged into one
+    lit and one glowing mesh per room, in the netrun lighting and ink.
+  - The kit's palette is `dims.interior.pal`.
+  - The mannequin is not ported (A-213).
+- **New sets in the same module language** (`NetrunInteriorProps`): vault (round door, deposit wall, strongbox, cash
+  cart), cache (cage lockers, drum rack, pallets), terminal ops (desk with screens, wall screens, tower), loot store
+  (bin shelves, parts bins), utility (manifold, breaker panel, pressure tank, pump).
+- **Kinds to sets** (`dims.interior.kind_sets`; the room's variant picks one):
+  - server rack, mainframe and router take the server room first; the router also takes records, the event room and
+    utility;
+  - terminal takes terminal ops or records;
+  - cache takes cache, greenhouse or loot;
+  - vault takes the vault;
+  - elite takes the bio-lab or server room;
+  - loot takes loot or shop;
+  - plain takes records, utility or greenhouse;
+  - on a corp host, router / terminal / plain / elite take the lobby or records (`corp_sets`).
+- **Layout** (`NetrunModuleKit.interior_plan`, on the kit stream):
+  - a back row against the back wall: the set's hero when it fits the room's height, then its wall props;
+  - an open row in front, no taller than `open_h_m`, so the back row reads over it;
+  - one clutter prop at a front corner.
+- **Shaders and UI lint.** Every `shaders/netrun3d` shader (and the netrun-e section shaders) includes rc_common.
+  Rain and blinking signs freeze under reduce effects. The literal colours in the netrun stage and marks scripts are
+  Palette tokens now.
+- **Each set's light rig** (`dims.interior.rig`): the old per-kind prop builders carried the room's practicals, so the
+  interior brings its own: a wash on the back wall in the set's hue (`rig.cols`) and a softer front light so the
+  furniture's fronts read. Both follow the room's dim step, so spike 5's value variety holds.
+- **Big glowing faces** (over `big_emit_m2`) glow at `big_emit_k` and get still scan rows (`glow_row_m`,
+  `glow_row_dark`). Without them a wall of screens reads as flat colour blocks at overview.
+- **Adjacent rooms differ in set.** The bridge's variant pick now also avoids a neighbour's interior set (left, right,
+  above, below), wherever the kind has a choice. Kinds with one set (vault, shop) can still repeat. The set is on the
+  slice as `room.interior`.

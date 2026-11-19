@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // N3D spike: the lit surfaces of the netrun diorama (facades, slabs, strata, street). Planar world-space patterns per face
 // (brick, panel, paving, fill, clay, water, rock, asphalt, metal, tile) with value noise, plus A-208 grime: a splash band at
 // the foot, rain streaks from the top, a crown stain. Lit by the scene (PBR); no texture files: the kit stays procedural.

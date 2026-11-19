@@ -12,6 +12,7 @@ const WINDOW := preload("res://shaders/netrun3d/n3d_window.gdshader")
 const EMIT := preload("res://shaders/netrun3d/n3d_emit.gdshader")
 const RAIN := preload("res://shaders/netrun3d/n3d_rain.gdshader")
 const GLOW := preload("res://shaders/netrun3d/n3d_glow.gdshader")
+const VCOL_EMIT := preload("res://shaders/netrun3d/n3d_vcol_emit.gdshader")
 ## Small offsets (m) that keep coplanar layers apart.
 const EPS := 0.01
 
@@ -568,7 +569,13 @@ func room(r: Dictionary, zf: float, depth: float, lived: bool = true) -> Node3D:
 	root.add_child(props)
 	var pset: Array = (rl.get("kind_props", {}) as Dictionary).get(kind, [kind])
 	var prop_kind: String = String(pset[int(rv["variant"]) % pset.size()]) if not pset.is_empty() else kind
+	# spike 7 (A-217): the modeled interior (the combat-backdrop cutaway kit's sets, and the new ones in its language);
+	# the spike 4 prop sets stay as the fallback when the def has no interior sets
+	if _interior(props, rid, kind, rv, corp_host, x0, x1, y0, y1, zb, zf):
+		prop_kind = ""
 	match prop_kind:
+		"":
+			pass
 		"server_rack":
 			_props_racks(props, rid, x0, x1, y0, y1, zb, zf, lp)
 		"router":
@@ -606,6 +613,148 @@ func room_look(r: Dictionary) -> Dictionary:
 		"wear": int(r.get("wear", v / 2 % 4)), "back": int(r.get("back", fr / 9)), "key_side": int(r.get("key_side", (fr / 3) % 3)),
 		"dim": int(r.get("dim", fr % 3)), "soffit": int(r.get("soffit", int(u([rid, "soffit"]) * 3.0))),
 		"ladder": bool(r.get("ladder", u([rid, "ladder"]) < 0.3))}
+
+
+## Spike 7 (A-217): the interior set for a room of `kind` on `host` with `variant` (dims.interior: kind_sets lists the
+## sets a kind may take, the variant picks one; a corp host takes corp_sets first for the kinds in corp_kinds), "" when
+## the def has none. Pure.
+func interior_set_of(kind: String, host: String, variant: int) -> String:
+	return interior_set_in(def.dims.get("interior", {}), kind, host, variant)
+
+
+## The same lookup on a def's dims.interior dictionary `it` (the bridge uses it to keep adjacent rooms' sets apart). Pure.
+static func interior_set_in(it: Dictionary, kind: String, host: String, variant: int) -> String:
+	var ks: Dictionary = it.get("kind_sets", {})
+	if ks.is_empty():
+		return ""
+	var lst: Array = ks.get(kind, ks.get("_", []))
+	if host == "corp" and (it.get("corp_kinds", []) as Array).has(kind):
+		lst = it.get("corp_sets", lst)
+	return String(lst[posmod(variant, lst.size())]) if not lst.is_empty() else ""
+
+
+## Spike 7: the interior's layout for room `rid` of set `set_name` (w m wide, h m high, d m deep): a back row against the
+## back wall (the set's hero first when it fits, then its wall props), an open row in front (props no taller than
+## interior.open_h_m, so the back row reads over them) and the clutter at the front corners. Each entry {name, u (m
+## from the room's left), v_back (m from the back wall to the prop's back), row}. Drawn on the kit stream; pure.
+func interior_plan(rid: String, set_name: String, w: float, h: float, d: float, variant: int) -> Array[Dictionary]:
+	var it: Dictionary = def.dims.get("interior", {})
+	var st: Dictionary = (it.get("sets", {}) as Dictionary).get(set_name, {})
+	var out: Array[Dictionary] = []
+	if st.is_empty():
+		return out
+	var gap: float = float(it.get("gap_m", 0.15))
+	var hmax: float = h - float(it.get("head_m", 0.3))
+	var open_h: float = float(it.get("open_h_m", 1.5))
+	var wall: Array = (st.get("wall", []) as Array).duplicate()
+	var shift: int = posmod(variant + int(u([rid, "wall"]) * 7.0), maxi(wall.size(), 1))
+	for i in shift:
+		wall.push_back(wall.pop_front())
+	var hero: String = String(st.get("hero", ""))
+	if hero != "" and u([rid, "hero"]) < float(it.get("hero_share", 0.5)):
+		wall.push_front(hero)
+	var x: float = gap
+	var tries: int = 0
+	var i2: int = 0
+	while tries < wall.size() * 2 and x < w - 0.6:
+		var nm: String = String(wall[i2 % wall.size()])
+		i2 += 1
+		tries += 1
+		var cat: Array = prop_cat(nm)
+		if cat.is_empty() or float(cat[2]) > hmax or float(cat[0]) > w - x - gap or float(cat[1]) > d * 0.45:
+			continue
+		out.append({"name": nm, "u": x, "v_back": float(it.get("back_gap_m", 0.1)), "row": "back"})
+		x += float(cat[0]) + gap
+	# the open row: a prop or two in front of the back row, low enough to read over
+	var opens: Array = (st.get("open", []) as Array).duplicate()
+	var ox: float = gap + u([rid, "ox"]) * 0.6
+	var back_d: float = float(it.get("back_row_m", 1.2))
+	for k in opens.size():
+		var nm2: String = String(opens[posmod(k + variant, opens.size())])
+		var cat2: Array = prop_cat(nm2)
+		if cat2.is_empty() or float(cat2[2]) > minf(open_h, hmax) or float(cat2[0]) > w - ox - gap:
+			continue
+		out.append({"name": nm2, "u": ox, "v_back": back_d + float(it.get("open_gap_m", 0.5)), "row": "open"})
+		ox += float(cat2[0]) + gap + float(it.get("open_spacing_m", 0.6))
+		if ox > w - 1.0:
+			break
+	# clutter: one at a front corner, by the draw
+	var cl: Array = st.get("clutter", [])
+	if not cl.is_empty():
+		var nm3: String = String(cl[int(u([rid, "clutter"]) * float(cl.size())) % cl.size()])
+		var cat3: Array = prop_cat(nm3)
+		if not cat3.is_empty() and float(cat3[0]) < w - 0.4:
+			var left: bool = u([rid, "cside"]) < 0.5
+			out.append({"name": nm3, "u": gap if left else w - float(cat3[0]) - gap, "v_back": d - float(cat3[1]) - float(it.get("front_gap_m", 0.5)), "row": "clutter"})
+	return out
+
+
+## Spike 7: a prop's footprint [cells across, deep, height m] from the ported kit or the new sets ([] when unknown).
+static func prop_cat(nm: String) -> Array:
+	if NetrunCutawayProps.CAT.has(nm):
+		return NetrunCutawayProps.CAT[nm]
+	if NetrunInteriorProps.CAT.has(nm):
+		return NetrunInteriorProps.CAT[nm]
+	return []
+
+
+## Spike 7: builds the room's modeled interior into `props` (false when the def has no interior sets): the set by kind,
+## host and variant, laid out by interior_plan, every prop through NetrunCutawayCtx into one lit and one glowing mesh.
+func _interior(props: Node3D, rid: String, kind: String, rv: Dictionary, corp: bool, x0: float, x1: float, y0: float,
+		y1: float, zb: float, zf: float) -> bool:
+	var set_name: String = interior_set_of(kind, "corp" if corp else "work", int(rv["variant"]))
+	if set_name == "":
+		return false
+	var it: Dictionary = def.dims.get("interior", {})
+	var ctx := NetrunCutawayCtx.new(it.get("pal", {}), float(it.get("emit_k", 1.6)))
+	ctx.lit_gain = float(it.get("lit_gain", 1.0))
+	ctx.big_emit_k = float(it.get("big_emit_k", 1.0))
+	ctx.big_m2 = float(it.get("big_emit_m2", 1000.0))
+	ctx.draw = func(n: int) -> float: return u([rid, "pyr", n]) * TAU
+	var plan: Array[Dictionary] = interior_plan(rid, set_name, x1 - x0, y1 - y0, zf - zb, int(rv["variant"]))
+	for p: Dictionary in plan:
+		var cat: Array = prop_cat(String(p["name"]))
+		# the prop's front-left floor corner: its back v_back off the back wall
+		ctx.origin = Vector3(x0 + float(p["u"]), y0, zb + float(p["v_back"]) + float(cat[1]))
+		if not NetrunCutawayProps.build(ctx, String(p["name"])):
+			NetrunInteriorProps.build(ctx, String(p["name"]))
+	ctx.commit(props, _interior_lit(), _interior_glow(), "Interior_%s_" % set_name)
+	# the set's own light rig: a coloured wash on the back wall (the set's hue, like the cutaway rooms' practicals)
+	# and a softer front light so the furniture's fronts read; both follow the room's dim step (value variety)
+	var rig: Dictionary = it.get("rig", {})
+	var col: Color = (rig.get("cols", {}) as Dictionary).get(set_name, Color(1.0, 0.8, 0.5))
+	var rl: Dictionary = def.dims.get("room_look", {})
+	var dim_k: Array = rl.get("dim_k", [1.0])
+	var dk: float = float(dim_k[clampi(int(rv["dim"]), 0, dim_k.size() - 1)])
+	var w: float = x1 - x0
+	omni(props, "InteriorWash", Vector3((x0 + x1) * 0.5, lerpf(y0, y1, float(rig.get("wash_y_k", 0.55))), zb + float(rig.get("wash_z_m", 1.1))),
+		col, float(rig.get("wash_e", 2.0)) * def.room_light_k * dk, w * float(rig.get("wash_reach_k", 0.75)))
+	omni(props, "InteriorFront", Vector3((x0 + x1) * 0.5, y0 + 1.2, zf - float(rig.get("front_z_m", 0.9))),
+		col.lerp(Color.WHITE, float(rig.get("front_mix", 0.35))), float(rig.get("front_e", 1.0)) * def.room_light_k * lerpf(1.0, dk, 0.5), w * 0.7)
+	props.set_meta(&"interior", set_name)
+	return true
+
+
+func _interior_lit() -> Material:
+	if not _mats.has("interior_lit"):
+		var m := StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo = true
+		m.vertex_color_is_srgb = false  # the context writes linear colours
+		m.roughness = float((def.dims.get("interior", {}) as Dictionary).get("rough", 0.7))
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_mats["interior_lit"] = m
+	return _mats["interior_lit"]
+
+
+func _interior_glow() -> Material:
+	if not _mats.has("interior_glow"):
+		var m := ShaderMaterial.new()
+		m.shader = VCOL_EMIT
+		var it: Dictionary = def.dims.get("interior", {})
+		m.set_shader_parameter(&"row_m", float(it.get("glow_row_m", 0.09)))
+		m.set_shader_parameter(&"row_dark", float(it.get("glow_row_dark", 0.45)))
+		_mats["interior_glow"] = m
+	return _mats["interior_glow"]
 
 
 ## Spike 5: the room's structure (silhouette at overview): back wall `back` 0 plain, 1 high windows (cold light behind

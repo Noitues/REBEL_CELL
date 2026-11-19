@@ -64,7 +64,7 @@ static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3
 		out["buildings"].append({"id": String(b.get("bid", "")), "x0": m(float(b["x0"]), kit), "x1": m(float(b["x1"]), kit),
 			"storeys": int(ceil(float(b.get("storeys", 3.0)))), "type": t, "family": String(fam.get(t, fam.get("_", "concrete"))),
 			"age": float(b.get("age", 0.5)), "wealth": float(wl.get(t, wl.get("_", 0.4)))})
-	_room_looks(out, inp, res, bd, seed, street)
+	_room_looks(out, inp, res, bd, seed, street, def3d.dims.get("interior", {}))
 	# ---- strata: the PG8a ground bands in order (paving, then each band its thickness; the last to the section floor)
 	var th: Dictionary = bd.get("strata_m", {})
 	var org: Vector2 = res.get("origin", Vector2.ZERO)
@@ -190,7 +190,8 @@ static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3
 ## Spike 4: each room's look: its host ("corp" when the building over it is a corp / office type: clean cold glass;
 ## else "work": warm clutter), a variant drawn from its id and pick (prop set, mirror, wear), never the same as its left
 ## or upper neighbour's of the same kind, and a light temperature (cold for corp, warm for work, by the draw).
-static func _room_looks(out: Dictionary, inp: Dictionary, res: Dictionary, bd: Dictionary, seed: int, street: String) -> void:
+static func _room_looks(out: Dictionary, inp: Dictionary, res: Dictionary, bd: Dictionary, seed: int, street: String,
+		interior: Dictionary = {}) -> void:
 	var corp_types: Array = bd.get("corp_types", ["corp_tower", "office_tower", "office_slab"])
 	var nv: int = int(bd.get("variants", 8))
 	var cells: Dictionary = {}  # Vector2i(col, row signed) -> {kind, variant}
@@ -210,15 +211,28 @@ static func _room_looks(out: Dictionary, inp: Dictionary, res: Dictionary, bd: D
 			if float(b["x0"]) <= cx and cx < float(b["x1"]) and corp_types.has(String(b["type"])):
 				host = "corp"
 		var v: int = int(u(seed, street, ["room", id, String(res.get("picks", {}).get(id, ""))]) * float(nv))
+		# spike 7: and no two adjacent rooms (any kind) get the same modeled interior set, where the kind has a choice
+		var best: int = v
+		var best_n: int = 1 << 20
 		for i in nv:
-			var clash: bool = false
-			for nb: Vector2i in [Vector2i(col - 1, row), Vector2i(col, row + 1), Vector2i(col, row - 1)]:
+			var n_clash: int = 0
+			var sv: String = NetrunModuleKit.interior_set_in(interior, String(r["kind"]), host, v)
+			for nb: Vector2i in [Vector2i(col - 1, row), Vector2i(col + 1, row), Vector2i(col, row + 1), Vector2i(col, row - 1)]:
 				var c: Dictionary = cells.get(nb, {})
-				if not c.is_empty() and String(c["kind"]) == String(r["kind"]) and int(c["variant"]) == v:
-					clash = true
-			if not clash:
+				if c.is_empty():
+					continue
+				if String(c["kind"]) == String(r["kind"]) and int(c["variant"]) == v:
+					n_clash += 2
+				if sv != "" and String(c.get("set", "")) == sv:
+					n_clash += 1
+			if n_clash < best_n:
+				best_n = n_clash
+				best = v
+			if n_clash == 0:
 				break
 			v = (v + 1) % nv
+		v = best
+		var set_v: String = NetrunModuleKit.interior_set_in(interior, String(r["kind"]), host, v)
 		# spike 5 (rooms at overview: silhouette and value): the back wall's structure, the hard key's side and how dark the
 		# room is, so no two adjacent rooms (any kind) share a value pattern: differ from every placed neighbour in two of
 		# the three
@@ -234,7 +248,7 @@ static func _room_looks(out: Dictionary, inp: Dictionary, res: Dictionary, bd: D
 			if not bad:
 				break
 			f = (f + int(bd.get("frame_step", 7))) % nf
-		cells[Vector2i(col, row)] = {"kind": String(r["kind"]), "variant": v, "frame": f}
+		cells[Vector2i(col, row)] = {"kind": String(r["kind"]), "variant": v, "frame": f, "set": set_v}
 		r["back"] = f / 9
 		r["key_side"] = (f / 3) % 3
 		r["dim"] = f % 3
@@ -243,6 +257,7 @@ static func _room_looks(out: Dictionary, inp: Dictionary, res: Dictionary, bd: D
 		var tu: float = u(seed, street, ["room", id, "temp"])
 		r["host"] = host
 		r["variant"] = v
+		r["interior"] = set_v
 		r["mirror"] = v % 2 == 1
 		r["wear"] = (v / 2) % 4
 		r["temp"] = (-0.45 - 0.4 * tu) if host == "corp" else (0.1 + 0.55 * tu)

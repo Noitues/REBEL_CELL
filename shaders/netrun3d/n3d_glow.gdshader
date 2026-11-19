@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // N3D spike: additive light where the ortho camera has no volumetrics or SSR to make it: a wet reflection streak on the
 // road (mode 0: bright at the kerb end, fading and broken by ripples), a halo on a wall (mode 1: radial), a lamp's cone
 // of light in the rain haze (mode 2: fades down and to its edges).

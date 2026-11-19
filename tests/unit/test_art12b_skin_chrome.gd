@@ -32,6 +32,7 @@ const ALLOWED := {
 	"scripts/autoload/dialogue.gd": [1, "CHROME, routed: the speaker accent goes into crt_style > UiTheme.terminal_box, which applies the skin"],
 	"scripts/autoload/fx.gd": [5, "SEMANTIC: the CONNECTING readout, its bar, the tier site and the lattice are the jack into the net (net / hack cyan)"],
 	"scripts/city3d/city_network_data.gd": [3, SEM_NET],
+	"scripts/city3d/netrun_section_stage.gd": [1, SEM_WORLD],
 	"scripts/ui/campaign_end/dossier_photo.gd": [1, SEM_WORLD],
 	"scripts/ui/fx/heat_city.gd": [1, "SEMANTIC: the cool (negative Heat) blue of the city's Heat recolour"],
 	"scripts/ui/hq_scene.gd": [7, "SEMANTIC: Heat -/ Schematics / opens-one badges, map marks and the Site accent are data colours (net meaning)"],

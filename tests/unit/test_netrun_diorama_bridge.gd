@@ -200,6 +200,37 @@ func test_adjacent_rooms_differ_in_value() -> void:
 				assert_false(NetrunDioramaBridge.same_value_pattern(fr[id], fr[id + 10]), "rooms %d and %d differ in value" % [id, id + 10])
 
 
+## Spike 7 (A-217 interiors, spike 6's variety rule): two rows of eight cache rooms (a kind with three sets): no two
+## adjacent rooms (left / right / above / below) get the same modeled interior set.
+func test_adjacent_rooms_differ_in_interior_set() -> void:
+	var st: Array = _street()
+	var res: Dictionary = st[0]
+	var inp: Dictionary = st[1]
+	var rooms: Dictionary = {}
+	var rin: Array = []
+	for row in 2:
+		for i in 8:
+			var id: int = 100 + row * 10 + i
+			rooms[id] = Rect2(150 + 480 * i, 100 + 300 * row, 360, 240)
+			rin.append({"id": id, "up": false, "state": "ahead", "name": "Cache", "kind": "cache", "col": i, "row": row})
+	res["rooms"] = rooms
+	res["picks"] = {}
+	inp["rooms"] = rin
+	inp["links"] = []
+	var s: Dictionary = NetrunDioramaBridge.slice_from(res, inp, kit, def, {}, -1, 6)
+	var sets: Dictionary = {}
+	for r: Dictionary in s["rooms"]:
+		assert_ne(String(r.get("interior", "")), "", "room %d has an interior set" % int(r["id"]))
+		sets[int(r["id"])] = String(r.get("interior", ""))
+	for row in 2:
+		for i in 8:
+			var id: int = 100 + row * 10 + i
+			if i < 7:
+				assert_ne(sets[id], sets[id + 1], "rooms %d and %d differ in interior" % [id, id + 1])
+			if row == 0:
+				assert_ne(sets[id], sets[id + 10], "rooms %d and %d differ in interior" % [id, id + 10])
+
+
 ## Spike 5 (seed 7 clarity): the street band is walked along only; a climb across grade outside a shaft or stairwell is
 ## a violation.
 func test_climb_across_street_needs_a_stairwell() -> void:
