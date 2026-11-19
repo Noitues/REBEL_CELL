@@ -153,3 +153,18 @@ func test_shop_fixture() -> void:
 	gut.p("shop fixture lint: %s" % str(rep))
 	assert_eq(rep["non_kit_lines"], PackedStringArray())
 	assert_eq(rep["pencil_cover"], 0)
+
+
+## CO2 follow-up: a selection loop at a clipping roll's edge is pulled inside the clip (wax width included); one that
+## fits is left as drawn.
+func test_selection_loop_fits_its_clip() -> void:
+	var loop: Array[PackedVector2Array] = SelectionLoop.strokes(Rect2(0, 0, 100, 60), 3)
+	var w: float = 6.0
+	var clip := Rect2(-100, -100, 400, 300)
+	assert_eq(SelectionLoop.fit(loop, clip, w), loop, "fits: unchanged")
+	assert_eq(SelectionLoop.fit(loop, Rect2(), w), loop, "no clip: unchanged")
+	var tight := Rect2(5, 5, 110, 70)
+	var all := PackedVector2Array()
+	for st in SelectionLoop.fit(loop, tight, w):
+		all.append_array(st)
+	assert_true(tight.grow(0.01).encloses(PencilShapes.bounds(all, w)), "pulled inside the roll")
