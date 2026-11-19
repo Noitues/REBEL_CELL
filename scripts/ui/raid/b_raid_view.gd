@@ -2170,8 +2170,13 @@ func _rv5_pencil(hl: RaidHoloLook, cam: CityIsoCamera, s: float) -> void:
 		if pc >= 0 and pc < board.centers.size():
 			chips.append({"key": "post_%d" % int(po["oid"]), "text": "%s %s" % [String(po.get("cs", "")).to_upper(), tr("POST")],
 				"at": board.centers[pc] + bo, "fill": VinylSticker.Fill.WHITE, "stock": VinylSticker.Stock.KRAFT})
-	var safe: Rect2 = _holo_safe(Rect2(board.position, board.size))
-	safe.position += bo
+	# the wax stays on the open board: under the game's top bar, above the tray (v6gP: cut at the HUD and the frame edge)
+	var free: Rect2 = _free_rect()
+	var top: float = 0.0
+	var bar: Control = get_tree().root.find_child("TopBar", true, false) as Control
+	if bar != null and bar.is_visible_in_tree():
+		top = ((get_global_transform().affine_inverse() * bar.get_global_transform()) * Rect2(Vector2.ZERO, bar.size)).end.y
+	var safe := Rect2(0.0, top, _vs().x, maxf(1.0, free.end.y - top))
 	_rv5_pen.lay(hl, legs, lanes, loops, pins, chips, hl.pin_px * s, hl.pin_lift_px * s, hl.sticker_step, safe,
 		look_skin().reserved_rects(), _shift(board.holo_core.get("base", PackedVector2Array()), bo))
 

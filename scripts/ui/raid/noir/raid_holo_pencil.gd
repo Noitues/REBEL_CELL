@@ -64,13 +64,19 @@ func lay(look: RaidHoloLook, legs: Array, lanes: Array, loops: Array, pins: Arra
 		used[key] = true
 		var d: VinylSticker = _disc(key, String(pn["mark"]), pin_px, pn["ink"])
 		d.place_center(top)
+		used[key + "_glyph"] = true
+		var gl: Control = _made.get(key + "_glyph")
+		if gl != null:
+			gl.position = top - gl.size * 0.5
 		outs.append(Rect2(top - Vector2(pin_px, pin_px) * 0.5, Vector2(pin_px, pin_px)))
 	for ch: Dictionary in chips:
 		var key2: String = "chip_%s_%s" % [String(ch["key"]), String(ch["text"])]
 		used[key2] = true
 		var ws: VinylSticker = _word(key2, String(ch["text"]), ch["fill"], ch.get("stock", VinylSticker.Stock.GLOSS), step)
 		ws.place_center(ch["at"])
-		outs.append(ws.get_rect() if ws.size.x > 0.0 else Rect2(ch["at"] - Vector2(step, step) * 1.5, Vector2(step, step) * 3.0))
+		# the sticker's die-cut body (its control also holds the shadow and curl room)
+		outs.append(Rect2(ws.position + ws.body_rect.position, ws.body_rect.size) if ws.body_rect.has_area()
+			else Rect2(ch["at"] - Vector2(step, step), Vector2(step, step) * 2.0))
 	var w: float = look.pencil_width_px / GreasePencilMark.LOOK.mark_width_1080
 	pen.begin()
 	for i in legs.size():
@@ -171,18 +177,16 @@ func _disc(key: String, mark: String, px: float, ink: Color) -> VinylSticker:
 		s.fill = VinylSticker.Fill.WHITE
 		s.body_size = Vector2(px, px)
 		s.seed = absi(hash(key)) % 997 + 1
-		var art := Control.new()
-		art.name = "Glyph"
-		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		art.draw.connect(func() -> void: glyph(art, art.size * 0.5, mark, ink, minf(art.size.x, art.size.y) * 0.42))
-		s.content_root.add_child(art)
-		s.resized.connect(func() -> void:
-			art.position = Vector2.ZERO
-			art.size = s.content_root.size
-			art.queue_redraw()
-			s.refresh())
 		_stickers.add_child(s)
 		_made[key] = s
+		# the glyph on the disc: its own node over the sticker (still under the wax), centred on the disc
+		var art := Control.new()
+		art.name = key + "_glyph"
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		art.size = Vector2(px, px)
+		art.draw.connect(func() -> void: glyph(art, art.size * 0.5, mark, ink.darkened(0.55), px * 0.42))
+		_stickers.add_child(art)
+		_made[key + "_glyph"] = art
 	return s
 
 

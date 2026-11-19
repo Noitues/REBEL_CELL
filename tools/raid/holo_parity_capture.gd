@@ -61,6 +61,18 @@ func _plate_set() -> String:
 var _report: Dictionary = {}
 
 
+## `--size=WxH`: the frame size (the base's is 1920 x 1080). The v6g plates are the game's 1.93 picture at the 1080 scale
+## (2082 x 1080); a screen too narrow for that runs the same aspect smaller (1851 x 960: the same 1388 x 720 canvas) and
+## the comparison scales it up to the plate.
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--size="):
+			var wh: PackedStringArray = a.trim_prefix("--size=").split("x")
+			if wh.size() == 2:
+				_size = Vector2i(int(wh[0]), int(wh[1]))
+	super._ready()
+
+
 func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--plates="):
@@ -168,9 +180,15 @@ func _side_by_side(shot: String, plate: String, tag: String) -> void:
 	if a == null or b == null:
 		print("HOLOPARITY no plate %s" % _plates.path_join(plate))
 		return
-	var hs := Vector2i(_size.x / 2, _size.y / 2)
 	a.convert(Image.FORMAT_RGB8)
 	b.convert(Image.FORMAT_RGB8)
+	# the plates are the game's picture aspect at the 1080 scale (v6g: 2082 x 1080); a window the screen clamps (run at
+	# the same aspect, e.g. 1920 x 995) is scaled to the plate's size, saved as <shot>_plate.png, and compared there
+	if a.get_size() != b.get_size():
+		print("HOLOPARITY %s %s scaled to the plate's %s" % [shot, str(a.get_size()), str(b.get_size())])
+		a.resize(b.get_width(), b.get_height(), Image.INTERPOLATE_LANCZOS)
+		a.save_png(_out.path_join(shot + "_plate.png"))
+	var hs := Vector2i(b.get_width() / 2, b.get_height() / 2)
 	a.resize(hs.x, hs.y, Image.INTERPOLATE_BILINEAR)
 	b.resize(hs.x, hs.y, Image.INTERPOLATE_BILINEAR)
 	var sbs := Image.create(hs.x * 2, hs.y, false, Image.FORMAT_RGB8)
