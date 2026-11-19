@@ -375,7 +375,7 @@ func _letters_in_corner(img: Image, body: Rect2, c: float) -> int:
 
 
 ## CO2 batch 2 kit 2 (mouse and keyboard only): the options panel shows no pad prompt (no PadGlyph, no "[LB]" / "[RB]"
-## letters); its toggle hint is the keyboard's key chip.
+## letters); A-219.2: no `toggle [ENTER]` hint either (no row holds focus; a click toggles).
 func test_settings_panel_shows_no_pad_prompts() -> void:
 	var panel: SettingsPanel = add_child_autofree(SettingsPanel.new())
 	await wait_physics_frames(2)
@@ -383,10 +383,7 @@ func test_settings_panel_shows_no_pad_prompts() -> void:
 	for n in panel.find_children("*", "Label", true, false):
 		var t := (n as Label).text
 		assert_false(t.contains("[LB]") or t.contains("[RB]"), "no shoulder-button hint: %s" % t)
-	var toggle := panel.find_child("ToggleHint", true, false) as Control
-	assert_not_null(toggle, "the toggle hint is there")
-	var chip := toggle.get_child(1) as Control
-	assert_eq(InputPrompt.chip_label(chip).text, InputPrompt.chip_text(&"ui_accept"), "its key is the keyboard's")
+	assert_null(panel.find_child("ToggleHint", true, false), "no toggle key hint")
 
 
 ## CO2 batch 3 kit 1: no kit dialog prints a pad-letter chip ("[A]", "[hold B]", "[X]", "[Y]"); the commit reads

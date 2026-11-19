@@ -162,7 +162,7 @@ var max_height: float = 0.0:
 		_queue_fit()
 ## The widest the panel may be (px; 0 = no cap): the host's room.
 var max_width: float = 0.0
-## The foot's hints (the reset line, the `toggle [ENTER]` key hint, "saved to profile"):
+## The foot's hints (the reset line, "saved to profile"; A-219.2: no `toggle [ENTER]` hint, no row holds focus):
 ## shown below STACK_FROM; at big text they give their rows to the section (the keys still work).
 var _hints: Array[Control] = []
 var _tabs: HFlowContainer
@@ -271,8 +271,8 @@ func _init() -> void:
 			language_option.select(i)
 	language_option.item_selected.connect(func(i: int) -> void: Settings.set_language(langs[i]))
 	# The foot (round 31): RESET TO DEFAULTS, Close (the pointer's way out; B / Esc close too),
-	# the key hint for toggling (CO2 batch 2 kit 2, mouse and keyboard only: no pad prompts; Close carries its Esc chip
-	# and RESET ALL TABS is its own button), "saved to profile".
+	# "saved to profile" (CO2 batch 2 kit 2, mouse and keyboard only: no pad prompts; Close carries its Esc chip and
+	# RESET ALL TABS is its own button; A-219.2: no toggle key hint, a click toggles a row).
 	var foot := HFlowContainer.new()
 	foot.name = "Foot"
 	foot.add_theme_constant_override("h_separation", 18)
@@ -301,12 +301,6 @@ func _init() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	foot.add_child(spacer)
-	var toggle := InputPrompt.make_pair(&"ui_accept", tr("toggle"))
-	toggle.name = "ToggleHint"
-	toggle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	toggle.set_meta(Fx.META_SAVED_AVOID, true)  # M14 12Q-MENUS: the SAVED stamp keeps off a prompt
-	foot.add_child(toggle)
-	_hints.append(toggle)
 	var saved := Chrome.caps_label(tr("saved to profile"), UiTheme.CAPTION, Palette.TEXT_LO)
 	saved.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	foot.add_child(saved)
