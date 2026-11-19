@@ -313,3 +313,62 @@ func test_end_table_marks_never_overlap() -> void:
 					if w.position.y > mr.position.y and mr.intersects(w):
 						below += 1
 				assert_eq(below, 0, "an underline reaches the next row's word")
+
+
+## CO2 batch 2 kit item 1: BREACH's focus curl (VinylSticker.peel_px on a VerbSticker's baked art) never folds over
+## its lettering: the fold's c x c corner square holds no lettering pixel (opaque and not the white die-cut, after the
+## row has crossed the die-cut's white from the corner side), at text 1.0 and 2.0.
+func test_breach_focus_curl_clears_its_letters() -> void:
+	var was := Settings.text_scale
+	for scale: float in [1.0, 2.0]:
+		Settings.set_text_scale(scale)
+		var v := VerbSticker.new("BREACH", VerbSticker.Fill.PINK, 40.0, 0.0, "breach")
+		add_child_autofree(v)
+		await wait_physics_frames(2)
+		assert_true(v.uses_art(), "BREACH draws its baked art")
+		var vinyl: VinylSticker = v.vinyl
+		vinyl.lifted_corner = VinylSticker.Lift.TOP_RIGHT
+		var k := _art_k(v)
+		var img: Image = v._art_img
+		var body: Rect2 = VerbSticker._opaque_rect(img)
+		var c := vinyl.peel_px() / k  # the fold's leg in texture px
+		assert_gt(c, 0.0, "the curl still shows at text %.1f" % scale)
+		assert_eq(_letters_in_corner(img, body, c), 0, "no lettering under the fold at text %.1f (leg %.1f tx)" % [scale, c])
+	Settings.set_text_scale(was)
+
+
+## A synthetic die-cut with a letter close to its top right corner: the glyph room is that letter's Chebyshev distance
+## and the fold stops GLYPH_CLEAR_PX short of it; a drawn sticker (no art) is unclamped.
+func test_glyph_room_reads_the_nearest_letter() -> void:
+	var img := Image.create(60, 40, false, Image.FORMAT_RGBA8)
+	img.fill(Color.WHITE)
+	for y in 40:
+		img.set_pixel(59, y, Color(0.1, 0.1, 0.1))  # the rim: outside the die-cut, not lettering
+	img.set_pixel(50, 6, Color(0.9, 0.2, 0.5))  # a letter 9 px in from the corner column, 6 down
+	var room := VinylSticker.art_glyph_room(img, Rect2(0, 0, 60, 40), VinylSticker.Lift.TOP_RIGHT)
+	assert_almost_eq(room, 10.0, 0.01, "nearest letter at Chebyshev max(60-50, 6)")
+	var drawn := VinylSticker.new()
+	add_child_autofree(drawn)
+	assert_eq(drawn._glyph_room, INF, "a drawn sticker's fold room is its die-cut tab")
+
+
+func _art_k(v: VerbSticker) -> float:
+	return VerbSticker.ART_TO_GAME * v.art_scale * clampf(Settings.text_scale, 1.0, VerbSticker.SCALE_MAX)
+
+
+## Lettering pixels inside the c x c square at the top right corner of `body`, per VinylSticker.art_glyph_room's rule.
+func _letters_in_corner(img: Image, body: Rect2, c: float) -> int:
+	var n := 0
+	for y in range(int(body.position.y), mini(int(body.position.y + c), int(body.end.y))):
+		var seen_white := false
+		for t in int(body.size.x):
+			var x := int(body.end.x) - 1 - t
+			if float(int(body.end.x) - x) > c:
+				break
+			var px: Color = img.get_pixel(x, y)
+			var white := px.a > 0.5 and px.get_luminance() >= VinylSticker.LETTER_LUM and px.s <= VinylSticker.LETTER_SAT
+			if white:
+				seen_white = true
+			elif seen_white and px.a > 0.5:
+				n += 1
+	return n
