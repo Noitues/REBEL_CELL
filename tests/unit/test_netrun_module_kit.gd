@@ -127,7 +127,8 @@ func test_every_kind_maps_to_an_interior() -> void:
 	var kit := NetrunModuleKit.new(def, 6)
 	var it: Dictionary = def.dims.get("interior", {})
 	var sets: Dictionary = it.get("sets", {})
-	var kinds: Array = ["router", "server_rack", "mainframe", "cache", "vault", "elite", "loot", "shop", "terminal", "plain"]
+	var kinds: Array = _generated_kinds()
+	kinds.append_array(["cache", "terminal", "vault"])
 	for k: String in kinds:
 		for host: String in ["work", "corp"]:
 			for v in 8:
@@ -292,7 +293,7 @@ func test_no_seated_figure_silhouettes() -> void:
 	assert_lte(hi.z, 1.0, "foliage_pot stays low (%.2f m)" % hi.z)
 	assert_gte(hi.x - lo.x, 1.5 * hi.z, "foliage_pot is wider than tall (%.2f x %.2f m)" % [hi.x - lo.x, hi.z])
 	assert_lte(float(NetrunModuleKit.prop_cat("foliage_pot")[2]), 1.0, "its footprint height says so")
-	var desks: Array = ["op_desk", "desk", "reception", "counter", "checkout", "console"]
+	var desks: Array = ["op_desk", "desk", "reception", "counter", "checkout", "console", "workbench", "conveyor", "lathe"]
 	var seen: int = 0
 	for sn: String in _street_sets():
 		var st: Dictionary = def.dims["interior"]["sets"][sn]
@@ -306,3 +307,120 @@ func test_no_seated_figure_silhouettes() -> void:
 					front_top = maxf(front_top, p.z)
 			assert_lte(front_top, 0.65, "set %s: nothing in front of %s's worktop rises past a stool (%.2f m)" % [sn, nm, front_top])
 	assert_gt(seen, 0, "the street sets have desks to check")
+
+
+## A-220: the room kinds the game generates, as the 3D diorama draws them: every node type's kit room kinds
+## (CityConfig.zr_e_kit_c_rooms.kinds, the composer's choice list), each through the bridge's fallback (a kind with no
+## light preset is drawn as dims.bridge.kind_fallback).
+func _generated_kinds() -> Array:
+	var cfg: CityConfig = load("res://content/config/city_config.tres")
+	var fb: String = String((def.dims.get("bridge", {}) as Dictionary).get("kind_fallback", "terminal"))
+	var out: Array = []
+	for t: String in (cfg.zr_e_kit_c_rooms["kinds"] as Dictionary).keys():
+		for k: String in cfg.zr_e_kit_c_rooms["kinds"][t]:
+			var k3: String = k if def.light_presets.has(k) else fb
+			if not out.has(k3):
+				out.append(k3)
+	out.sort()
+	return out
+
+
+## A-220 ("scale it up"): every generated kind but the stubs (events and the HQ vault keep their look, build scope) is
+## drawn as itself (no fallback to another kind's look), on its own sets (no set another kind uses), at least two of
+## them on every host, each led by its own hero.
+func test_every_generated_kind_has_its_own_sets() -> void:
+	var cfg: CityConfig = load("res://content/config/city_config.tres")
+	var it: Dictionary = def.dims.get("interior", {})
+	var stubs: Array = it.get("stub_kinds", [])
+	assert_true(stubs.has("terminal") and stubs.has("vault"), "the event and HQ stubs are named")
+	var kit := NetrunModuleKit.new(def, 6)
+	var owner: Dictionary = {}
+	var hero_owner: Dictionary = {}
+	for t: String in (cfg.zr_e_kit_c_rooms["kinds"] as Dictionary).keys():
+		for k: String in cfg.zr_e_kit_c_rooms["kinds"][t]:
+			if stubs.has(k) or ["office", "basement_room"].has(k):  # the event kinds draw the terminal's stub
+				continue
+			assert_true(def.light_presets.has(k), "%s (%s) is drawn as itself, not the fallback" % [k, t])
+	for k: String in _generated_kinds():
+		if stubs.has(k):
+			continue
+		for host: String in ["work", "corp"]:
+			var seen: Dictionary = {}
+			for v in 8:
+				var sn: String = kit.interior_set_of(k, host, v)
+				assert_ne(sn, "", "%s / %s / %d has a set" % [k, host, v])
+				assert_true((it.get("kind_sets", {}) as Dictionary).has(k), "%s has its own kind_sets entry (not the generic '_')" % k)
+				seen[sn] = true
+				if owner.has(sn):
+					assert_eq(owner[sn], k, "set %s is %s's own, not shared with %s" % [sn, owner[sn], k])
+				owner[sn] = k
+				var hero: String = String((it["sets"][sn] as Dictionary).get("hero", ""))
+				assert_ne(hero, "", "set %s has a hero" % sn)
+				if hero_owner.has(hero):
+					assert_eq(hero_owner[hero], k, "hero %s leads only %s's sets" % [hero, hero_owner[hero]])
+				hero_owner[hero] = k
+			assert_gte(seen.size(), 2, "%s on %s: at least two variants" % [k, host])
+
+
+## A-220: no prop is a tree or a cone plant (the toy-cone ban): no prop of a generated kind's set has a thin trunk under a wide,
+## deep crown; checked on the prop's own points as "the bottom 30 % is under 0.35 m across while the top 40 % is more
+## than 1.6x wider and at least 0.6x as deep as it is wide" (a wall screen on its stand is a flat panel, not a crown).
+func test_no_tree_like_props() -> void:
+	var it: Dictionary = def.dims.get("interior", {})
+	assert_true(_tree_like("seed_tree"), "the check catches the banned greenhouse tree (control)")
+	# the stubs' sets (events, the HQ vault) keep their spike 8 look by build's scope; the event room's IV stand trips
+	# this shape check and is left to the designer (DECISIONS, A-220)
+	var stub_sets: Dictionary = {}
+	for k: String in it.get("stub_kinds", []):
+		for sn: Variant in (it.get("kind_sets", {}) as Dictionary).get(k, []):
+			stub_sets[sn] = true
+	for sn: Variant in it.get("corp_sets", []):
+		stub_sets[sn] = true
+	var checked: Dictionary = {}
+	for sn: String in _street_sets():
+		if stub_sets.has(sn):
+			continue
+		var st: Dictionary = it["sets"][sn]
+		for nm: Variant in (st.get("wall", []) as Array) + (st.get("open", []) as Array) + [st.get("hero", "")]:
+			if checked.has(nm) or String(nm) == "":
+				continue
+			checked[nm] = true
+			assert_false(_tree_like(String(nm)), "%s is not tree-like" % nm)
+
+
+## Whether prop `nm` reads as a tree: a thin trunk (the band at 20-35 % of its height under 0.35 m across) under a crown
+## (the band at 60-90 %) more than 1.6x wider than the trunk and at least 0.6x as deep as it is wide, over 1.2 m tall.
+## A band's extent is the union of the triangles that reach into it (a cylinder's sides have vertices only at its ends).
+func _tree_like(nm: String) -> bool:
+	var c := NetrunCutawayCtx.new(def.dims.get("interior", {}).get("pal", {}), 1.0)
+	if not NetrunCutawayProps.build(c, nm):
+		NetrunInteriorProps.build(c, nm)
+	var holder := Node3D.new()
+	c.commit(holder, null, null, "P_")
+	var tris: Array[PackedVector3Array] = []
+	var top: float = 0.0
+	for ch in holder.get_children():
+		var f: PackedVector3Array = ((ch as MeshInstance3D).mesh as ArrayMesh).get_faces()
+		for k in range(0, f.size(), 3):
+			var t := PackedVector3Array()
+			for q in 3:
+				var p: Vector3 = f[k + q]
+				t.append(Vector3(p.x, -p.z, p.y))  # (u, v, z)
+				top = maxf(top, p.y)
+			tris.append(t)
+	holder.free()
+	var band := func(z0: float, z1: float) -> Rect2:
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		for t: PackedVector3Array in tris:
+			var tz0: float = minf(t[0].z, minf(t[1].z, t[2].z))
+			var tz1: float = maxf(t[0].z, maxf(t[1].z, t[2].z))
+			if tz1 < z0 or tz0 > z1:
+				continue
+			for p: Vector3 in t:
+				lo = lo.min(Vector2(p.x, p.y))
+				hi = hi.max(Vector2(p.x, p.y))
+		return Rect2(lo, hi - lo) if lo.x < INF else Rect2()
+	var trunk: Rect2 = band.call(top * 0.2, top * 0.35)
+	var crown: Rect2 = band.call(top * 0.6, top * 0.9)
+	return top > 1.2 and trunk.size.x < 0.35 and crown.size.x > 1.6 * trunk.size.x and crown.size.y >= 0.6 * crown.size.x

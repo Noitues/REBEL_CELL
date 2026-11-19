@@ -15311,3 +15311,47 @@ cover about 0.104 of the land (2114 lot2).
 - The 3D captures turn it on without changing the loaded config: `NetrunN3dStage.override_on` (tool-only, -1 follows
   the config), set by `netrun_b4_capture.gd --n3d=on`.
 - The spike was merged with 660d7678f (plate-scale city), not rebased (42 commits, two of them merges).
+
+### N3D A-220 ("Yes, scale it up"): modeled interiors for every generated room kind (zr_n3d_on still OFF)
+- **Audit** (`tools/netrun3d/n3d_coverage_audit.gd`). It runs StreetGenerator over 300 seeds × depths 3-10 ×
+  plain / boss streets, plus the site streets of 60 campaigns, and checks every node type's kit room kinds
+  (`zr_e_kit_c_rooms.kinds`) through the bridge.
+  - Before this change, only router, server_rack, mainframe, terminal and vault were drawn as themselves.
+  - courier_hall, workshop and tunnel_room (fights) and lab (elites) fell back to the terminal's look. So did office
+    and basement_room (events).
+  - Every set was shared between kinds (server_room on router, rack and mainframe; bio_lab on rack and mainframe;
+    records_office everywhere). The corp host also put routers on the lobby sets.
+- **Now every non-stub kind has its own two sets, each with its own hero:**
+
+  | Kind | Sets | Heroes |
+  |---|---|---|
+  | router | router_hub, router_b | router_core, switch_stack |
+  | courier_hall | courier_hall, courier_b | parcel_sorter, locker_bank |
+  | workshop | workshop, workshop_b | gantry_hoist, lathe |
+  | tunnel_room | tunnel_room, tunnel_b | bulkhead_door, signal_cabinet |
+  | lab | bio_lab, lab_b | helix_tank, clean_hood |
+  | mainframe | mainframe_hall, mainframe_b | mainframe_bank, cryo_core |
+  | server_rack | server_room, server_b | core_tower, cold_aisle |
+
+  - The four kinds that fell back get light presets of their own.
+  - `corp_kinds` is the terminal alone; the dead kind_sets keys (elite, loot, shop, plain, utility: no composer kind)
+    go.
+- **The new props** (23 of them) are authored in `NetrunInteriorProps`, so Godot regenerates them (A-202). They use
+  the spike 8 finish: the vcol surface, body tones, emitter cap and set rig.
+- **Stubs** (`interior.stub_kinds`, build's scope). The event kinds (terminal, office, basement_room) and the HQ vault
+  keep their spike 8 look.
+- **Tests:**
+  - `test_every_generated_kind_has_its_own_sets`: each kind is drawn as itself, its sets are its own, there are 2+
+    per host, and each hero leads one kind.
+  - `test_adjacent_rooms_differ_across_every_kind`: same-kind pairs on two rows; no neighbour shares a set.
+  - `test_no_tree_like_props`: a thin trunk under a deep crown is refused. The banned seed_tree is the control.
+  - The worktop check now also covers workbench, conveyor and lathe.
+- **Underground Site (PG4s).** In the netrun view a room's side of grade comes from `zr_e_stage_zone_kinds`
+  (zone_on). The site's room (the run's last rack, the vault flag) is a server_rack, which is zoned above grade, so it
+  never lands under grade. No underground Site variant arises. Under-grade rooms (routers, terminals by zone) take the
+  same per-kind sets.
+- **Open questions for the designer:**
+  - The event room's IV stand (a stub prop) trips the new tree-shape check. Stub sets are exempt; should it go when
+    events get their own sets?
+  - Shop nodes are drawn as the mainframe kind (the composer's mapping), so a shop shows a mainframe hall. Should
+    shops take the shop / shop_b sets instead?

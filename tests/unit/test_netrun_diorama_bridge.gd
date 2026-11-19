@@ -294,3 +294,41 @@ func test_street_wear_on_working_buildings_only() -> void:
 	assert_gt((tm.get("shutters", []) as Array).size(), 0, "at least one shutter")
 	assert_gt((tm.get("puddles", []) as Array).size(), 0, "puddles on the street")
 	assert_eq(str(NetrunDioramaBridge.slice_from(st[0], st[1], kit, def, {3: 1}, 4, 6)["turmoil"]), str(tm), "same input, same wear")
+
+
+## A-220 (full coverage): a street of every generated kind, laid in same-kind pairs on two rows so a room often has a
+## neighbour of its own kind: every room is drawn as its own kind on its own set, and no two adjacent rooms (left /
+## right / above / below) show the same set.
+func test_adjacent_rooms_differ_across_every_kind() -> void:
+	var st: Array = _street()
+	var res: Dictionary = st[0]
+	var inp: Dictionary = st[1]
+	var rows_k: Array = [["router", "router", "courier_hall", "courier_hall", "workshop", "workshop", "tunnel_room", "tunnel_room"],
+		["lab", "lab", "mainframe", "mainframe", "server_rack", "server_rack", "router", "courier_hall"]]
+	var rooms: Dictionary = {}
+	var rin: Array = []
+	var kind_of: Dictionary = {}
+	for row in 2:
+		for i in 8:
+			var id: int = 200 + row * 10 + i
+			rooms[id] = Rect2(150 + 480 * i, 100 + 300 * row, 360, 240)
+			kind_of[id] = rows_k[row][i]
+			rin.append({"id": id, "up": false, "state": "ahead", "name": "Room", "kind": rows_k[row][i], "col": i, "row": row})
+	res["rooms"] = rooms
+	res["picks"] = {}
+	inp["rooms"] = rin
+	inp["links"] = []
+	var s: Dictionary = NetrunDioramaBridge.slice_from(res, inp, kit, def, {}, -1, 6)
+	var sets: Dictionary = {}
+	for r: Dictionary in s["rooms"]:
+		var id: int = int(r["id"])
+		assert_eq(String(r["kind"]), String(kind_of[id]), "room %d is drawn as %s" % [id, kind_of[id]])
+		sets[id] = String(r.get("interior", ""))
+		assert_ne(sets[id], "", "room %d has an interior set" % id)
+	for row in 2:
+		for i in 8:
+			var id: int = 200 + row * 10 + i
+			if i < 7:
+				assert_ne(sets[id], sets[id + 1], "rooms %d and %d differ in interior" % [id, id + 1])
+			if row == 0:
+				assert_ne(sets[id], sets[id + 10], "rooms %d and %d differ in interior" % [id, id + 10])

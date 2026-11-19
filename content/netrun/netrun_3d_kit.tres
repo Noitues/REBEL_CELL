@@ -258,8 +258,9 @@ dims = {
 "big_emit_m2": 0.3,
 "lit_gain": 2.0,
 "back_row_m": 1.2,
-"corp_kinds": ["router", "terminal", "plain", "elite"],
+"corp_kinds": ["terminal"],
 "corp_sets": ["lobby", "records_office", "lobby"],
+"stub_kinds": ["terminal", "vault"],
 "emit_k": 1.2,
 "front_gap_m": 0.4,
 "gap_m": 0.15,
@@ -287,21 +288,31 @@ dims = {
 "cache": Color(1.0, 0.8, 0.4, 1),
 "terminal_ops": Color(0.4, 0.8, 1.0, 1),
 "loot_store": Color(1.0, 0.62, 0.3, 1),
-"utility": Color(1.0, 0.82, 0.45, 1)
+"utility": Color(1.0, 0.82, 0.45, 1),
+"router_hub": Color(0.55, 0.75, 1.0, 1),
+"router": Color(0.45, 0.85, 1.0, 1),
+"courier_hall": Color(1.0, 0.74, 0.42, 1),
+"courier": Color(1.0, 0.66, 0.36, 1),
+"workshop": Color(1.0, 0.7, 0.38, 1),
+"tunnel_room": Color(0.95, 0.78, 0.45, 1),
+"tunnel": Color(0.6, 0.95, 0.6, 1),
+"lab": Color(0.4, 0.9, 0.95, 1),
+"mainframe_hall": Color(0.7, 0.55, 1.0, 1),
+"mainframe": Color(0.6, 0.7, 1.0, 1),
+"server": Color(0.45, 0.8, 1.0, 1)
 }
 },
 "kind_sets": {
-"server_rack": ["server_room", "server_room", "bio_lab"],
-"mainframe": ["server_room", "bio_lab", "terminal_ops"],
-"router": ["server_room", "records_office", "event_room", "utility"],
+"router": ["router_hub", "router_b"],
+"courier_hall": ["courier_hall", "courier_b"],
+"workshop": ["workshop", "workshop_b"],
+"tunnel_room": ["tunnel_room", "tunnel_b"],
+"lab": ["bio_lab", "lab_b"],
+"mainframe": ["mainframe_hall", "mainframe_b"],
+"server_rack": ["server_room", "server_b"],
 "terminal": ["terminal_ops", "records_office", "event_room"],
-"cache": ["cache", "loot_store", "utility"],
 "vault": ["vault", "vault_b"],
-"elite": ["bio_lab", "server_room"],
-"loot": ["loot_store", "shop"],
-"shop": ["shop", "shop_b"],
-"plain": ["records_office", "utility", "terminal_ops"],
-"utility": ["utility", "utility_b"],
+"cache": ["cache", "loot_store"],
 "_": ["records_office", "utility"]
 },
 "open_gap_m": 0.5,
@@ -430,6 +441,78 @@ dims = {
 "hero": "breaker_panel",
 "open": ["pump"],
 "wall": ["pressure_tank", "drum_rack", "pressure_tank"]
+},
+"router_hub": {
+"clutter": ["cable_run", "box_small"],
+"hero": "router_core",
+"open": ["console", "ups"],
+"wall": ["fibre_wall", "rack", "switch_stack"]
+},
+"router_b": {
+"clutter": ["cable_run", "crate"],
+"hero": "switch_stack",
+"open": ["ups", "console"],
+"wall": ["fibre_wall", "cooling"]
+},
+"courier_hall": {
+"clutter": ["box_small", "crate"],
+"hero": "parcel_sorter",
+"open": ["conveyor", "crate_stack"],
+"wall": ["pigeonhole_wall", "roll_cage"]
+},
+"courier_b": {
+"clutter": ["box_small", "crate_stack"],
+"hero": "locker_bank",
+"open": ["conveyor", "pallet_stack"],
+"wall": ["roll_cage", "pigeonhole_wall"]
+},
+"workshop": {
+"clutter": ["barrel", "crate"],
+"hero": "gantry_hoist",
+"open": ["workbench", "parts_bin"],
+"wall": ["tool_wall", "drill_press"]
+},
+"workshop_b": {
+"clutter": ["crate", "cable_run"],
+"hero": "lathe",
+"open": ["workbench", "parts_bin"],
+"wall": ["tool_wall", "drum_rack"]
+},
+"tunnel_room": {
+"clutter": ["barrel", "cable_run"],
+"hero": "bulkhead_door",
+"open": ["rail_cart", "pipe_bundle"],
+"wall": ["signal_cabinet", "cable_drum"]
+},
+"tunnel_b": {
+"clutter": ["crate", "cable_run"],
+"hero": "signal_cabinet",
+"open": ["rail_cart", "pipe_bundle"],
+"wall": ["pressure_tank", "cable_drum"]
+},
+"lab_b": {
+"clutter": ["box_small", "cable_run"],
+"hero": "clean_hood",
+"open": ["bench", "centrifuge"],
+"wall": ["sample_fridge", "fume_hood"]
+},
+"mainframe_hall": {
+"clutter": ["cable_run", "box_small"],
+"hero": "mainframe_bank",
+"open": ["console", "ups"],
+"wall": ["tape_library", "cooling"]
+},
+"mainframe_b": {
+"clutter": ["cable_run", "box_small"],
+"hero": "cryo_core",
+"open": ["console", "kvm_cart"],
+"wall": ["tape_library", "server_tower"]
+},
+"server_b": {
+"clutter": ["cable_run", "box_small"],
+"hero": "cold_aisle",
+"open": ["ups", "kvm_cart"],
+"wall": ["rack", "cooling", "patch_panel"]
 }
 }
 },
@@ -924,6 +1007,62 @@ light_presets = {
 "key_e": 3.0,
 "screen": Color(0.45, 0.9, 1, 1),
 "wall": "plaster_cool"
+},
+"courier_hall": {
+"accent": Color(1, 0.7, 0.35, 1),
+"accent_e": 1.8,
+"desk_y": 0.8,
+"traces_at": 0.4,
+"traces_z": 0.6,
+"fill_e": 0.6,
+"floor": "tile",
+"grime": 0.4,
+"key": Color(1, 0.76, 0.48, 1),
+"key_e": 2.6,
+"screen": Color(1, 0.8, 0.45, 1),
+"wall": "plaster"
+},
+"workshop": {
+"accent": Color(1, 0.6, 0.3, 1),
+"accent_e": 1.8,
+"desk_y": 0.9,
+"traces_at": 0.5,
+"traces_z": 0.6,
+"fill_e": 0.6,
+"floor": "tile",
+"grime": 0.5,
+"key": Color(1, 0.7, 0.4, 1),
+"key_e": 2.6,
+"screen": Color(1, 0.75, 0.4, 1),
+"wall": "plaster"
+},
+"tunnel_room": {
+"accent": Color(0.55, 1, 0.55, 1),
+"accent_e": 1.8,
+"desk_y": 0.8,
+"traces_at": 0.6,
+"traces_z": 0.6,
+"fill_e": 0.5,
+"floor": "tile",
+"grime": 0.5,
+"key": Color(0.95, 0.8, 0.5, 1),
+"key_e": 2.4,
+"screen": Color(0.6, 1, 0.6, 1),
+"wall": "concrete_wall"
+},
+"lab": {
+"accent": Color(0.35, 0.9, 0.95, 1),
+"accent_e": 2.2,
+"desk_y": 0.9,
+"traces_at": 0.7,
+"traces_z": 0.7,
+"fill_e": 0.7,
+"floor": "floor_epoxy",
+"grime": 0.15,
+"key": Color(0.75, 0.92, 1, 1),
+"key_e": 2.8,
+"screen": Color(0.4, 0.95, 1, 1),
+"wall": "concrete_wall"
 }
 }
 window_cols = {

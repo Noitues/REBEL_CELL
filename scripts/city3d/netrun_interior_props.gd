@@ -14,6 +14,17 @@ const CAT: Dictionary = {
 	"bin_shelf": [3, 1, 2.2], "parts_bin": [1, 1, 0.9],
 	"pump": [2, 1, 1.3], "manifold": [3, 1, 2.2], "breaker_panel": [2, 1, 2.0], "pressure_tank": [1, 1, 2.2],
 	"foliage_pot": [2, 1, 0.9],
+	# A-220 (full coverage): the props of every generated kind's own sets
+	"router_core": [2, 1, 2.6], "fibre_wall": [3, 1, 2.2], "switch_stack": [2, 1, 2.3],
+	"parcel_sorter": [3, 1, 2.4], "roll_cage": [1, 1, 1.6], "pigeonhole_wall": [3, 1, 2.2], "conveyor": [3, 1, 0.9],
+	"locker_bank": [3, 1, 2.2],
+	"gantry_hoist": [3, 1, 2.8], "workbench": [3, 1, 1.0], "tool_wall": [3, 1, 2.1], "drill_press": [1, 1, 1.8],
+	"lathe": [3, 1, 1.3],
+	"bulkhead_door": [2, 1, 2.5], "rail_cart": [2, 1, 1.0], "cable_drum": [1, 1, 1.2], "signal_cabinet": [2, 1, 2.2],
+	"pipe_bundle": [3, 1, 0.8],
+	"clean_hood": [3, 1, 2.3],
+	"mainframe_bank": [4, 1, 2.6], "tape_library": [3, 1, 2.3], "cryo_core": [2, 2, 3.0],
+	"cold_aisle": [3, 1, 2.6],
 }
 
 
@@ -54,6 +65,52 @@ static func build(c: NetrunCutawayCtx, name: String) -> bool:
 			p_pressure_tank(c)
 		"foliage_pot":
 			p_foliage_pot(c)
+		"router_core":
+			p_router_core(c)
+		"fibre_wall":
+			p_fibre_wall(c)
+		"switch_stack":
+			p_switch_stack(c)
+		"parcel_sorter":
+			p_parcel_sorter(c)
+		"roll_cage":
+			p_roll_cage(c)
+		"pigeonhole_wall":
+			p_pigeonhole_wall(c)
+		"conveyor":
+			p_conveyor(c)
+		"locker_bank":
+			p_locker_bank(c)
+		"gantry_hoist":
+			p_gantry_hoist(c)
+		"workbench":
+			p_workbench(c)
+		"tool_wall":
+			p_tool_wall(c)
+		"drill_press":
+			p_drill_press(c)
+		"lathe":
+			p_lathe(c)
+		"bulkhead_door":
+			p_bulkhead_door(c)
+		"rail_cart":
+			p_rail_cart(c)
+		"cable_drum":
+			p_cable_drum(c)
+		"signal_cabinet":
+			p_signal_cabinet(c)
+		"pipe_bundle":
+			p_pipe_bundle(c)
+		"clean_hood":
+			p_clean_hood(c)
+		"mainframe_bank":
+			p_mainframe_bank(c)
+		"tape_library":
+			p_tape_library(c)
+		"cryo_core":
+			p_cryo_core(c)
+		"cold_aisle":
+			p_cold_aisle(c)
 		_:
 			return false
 	return true
@@ -236,3 +293,261 @@ static func p_foliage_pot(c: NetrunCutawayCtx) -> void:
 		[1.56, 0.52, 0.28, 0.18, "teal"]]
 	for m: Array in caps:
 		c.cyl(float(m[0]), float(m[1]), 0.68, float(m[2]), float(m[3]), String(m[4]), 7, false, true, 1.0, float(m[2]) * 0.75)
+
+
+# ---- A-220 (full coverage): the sets of every generated kind (router, courier hall, workshop, tunnel room, lab,
+# mainframe, server rack), in the same module language. Big, distinct silhouettes at overview; no figure, no cone, no
+# tree (A-213); anything in front of a worktop stays under a stool's height.
+
+## The router's core: a tall switch chassis, line cards with port LEDs, fibre loops dropping to a floor duct.
+static func p_router_core(c: NetrunCutawayCtx) -> void:
+	c.box(0.0, 0.4, 0.0, 2.0, 0.6, 0.12, "metal_dd")
+	c.box(0.1, 0.45, 0.12, 1.8, 0.5, 2.35, "metal_d")
+	for j in 7:
+		c.box(0.18, 0.42, 0.3 + j * 0.3, 1.64, 0.04, 0.2, "metal")
+		c.led(0.24, 0.4, 0.36 + j * 0.3, 0.9 if j % 2 == 0 else 0.6, 0.02, 0.04, ["cyan", "lime", "pink"][j % 3])
+	for k in 4:
+		c.box(0.3 + k * 0.42, 0.38, 0.12, 0.05, 0.05, 0.2 + 0.25 * float(k % 2), "amber")
+	c.box(0.05, 0.4, 2.47, 1.9, 0.6, 0.1, "metal")
+
+
+## A fibre patch wall: a frame of patch panels with cords in bands.
+static func p_fibre_wall(c: NetrunCutawayCtx) -> void:
+	c.box(0.0, 0.75, 0.0, 3.0, 0.25, 2.2, "metal_dd")
+	for j in 5:
+		c.box(0.1, 0.7, 0.3 + j * 0.38, 2.8, 0.05, 0.16, "metal_d")
+		c.led(0.15, 0.68, 0.36 + j * 0.38, 2.7, 0.02, 0.03, ["cyan", "amber", "lime", "cyan", "pink"][j])
+	for i in 6:
+		c.box(0.25 + i * 0.47, 0.62, 0.2, 0.06, 0.06, 1.7, ["teal", "amber", "pink_d"][i % 3])
+
+
+## A short stack of switches on a cabinet, a cable ladder rising to the ceiling tray.
+static func p_switch_stack(c: NetrunCutawayCtx) -> void:
+	c.box(0.1, 0.3, 0.0, 1.2, 0.7, 1.0, "metal_d")
+	for j in 4:
+		c.box(0.15, 0.32, 1.0 + j * 0.22, 1.1, 0.6, 0.18, "metal" if j % 2 == 0 else "metal_d")
+		c.led(0.2, 0.3, 1.06 + j * 0.22, 0.7, 0.02, 0.04, "lime" if j % 2 == 0 else "cyan")
+	c.box(1.45, 0.7, 0.0, 0.4, 0.08, 2.3, "metal")
+	for j in 6:
+		c.box(1.45, 0.66, 0.2 + j * 0.36, 0.4, 0.06, 0.04, "metal_d")
+
+
+## The courier hall's sorter: a frame of chutes over a long bin row, a lit status bar.
+static func p_parcel_sorter(c: NetrunCutawayCtx) -> void:
+	c.box(0.0, 0.2, 0.0, 3.0, 0.8, 0.7, "metal_d")
+	for x: float in [0.0, 1.45, 2.9]:
+		c.box(x, 0.3, 0.0, 0.1, 0.1, 2.4, "metal")
+	c.box(0.0, 0.3, 2.3, 3.0, 0.6, 0.1, "metal")
+	for i in 5:
+		c.box(0.12 + i * 0.57, 0.35, 1.0 + 0.12 * float(i % 2), 0.5, 0.5, 0.08, "teal_d")
+		c.box(0.15 + i * 0.57, 0.25, 0.72, 0.45, 0.6, 0.25, ["paper", "wood_l", "paper", "wood", "paper"][i])
+	c.led(0.2, 0.28, 2.15, 2.6, 0.02, 0.05, "amber")
+
+
+## A wheeled roll cage half full of parcels.
+static func p_roll_cage(c: NetrunCutawayCtx) -> void:
+	c.box(0.1, 0.1, 0.1, 0.8, 0.8, 0.06, "metal_d")
+	for k in 4:
+		c.box(0.1 + 0.75 * float(k % 2), 0.1 + 0.75 * float(k / 2), 0.1, 0.05, 0.05, 1.45, "metal")
+	for j in 4:
+		c.box(0.1, 0.1, 0.4 + j * 0.3, 0.8, 0.03, 0.03, "metal")
+	c.box(0.18, 0.2, 0.16, 0.6, 0.6, 0.35, "wood_l")
+	c.box(0.22, 0.25, 0.51, 0.45, 0.5, 0.3, "paper")
+	for k in 4:
+		c.cyl(0.15 + 0.7 * float(k % 2), 0.15 + 0.7 * float(k / 2), 0.0, 0.05, 0.1, "metal_dd", 6)
+
+
+## A wall of pigeonholes, some holding parcels, a lit label rail (colour, never words).
+static func p_pigeonhole_wall(c: NetrunCutawayCtx) -> void:
+	c.box(0.0, 0.7, 0.0, 3.0, 0.3, 2.2, "wood")
+	for i in 6:
+		for j in 5:
+			var full: bool = (i * 3 + j * 5) % 4 != 0
+			c.box(0.06 + i * 0.49, 0.66, 0.1 + j * 0.42, 0.44, 0.04, 0.36, "wood_l" if full else "metal_dd")
+	c.led(0.1, 0.64, 2.1, 2.8, 0.02, 0.04, "cyan")
+
+
+## A low belt conveyor on legs with a few parcels riding it.
+static func p_conveyor(c: NetrunCutawayCtx) -> void:
+	for x: float in [0.1, 1.45, 2.8]:
+		c.box(x, 0.3, 0.0, 0.08, 0.4, 0.6, "metal_d")
+	c.box(0.0, 0.25, 0.6, 3.0, 0.5, 0.12, "metal")
+	c.box(0.0, 0.27, 0.72, 3.0, 0.46, 0.02, "dark")
+	for i in 3:
+		c.box(0.3 + i * 0.95, 0.32, 0.74, 0.4, 0.35, 0.16 + 0.05 * float(i % 2), "paper" if i != 1 else "wood_l")
+	c.led(2.7, 0.23, 0.66, 0.2, 0.02, 0.04, "lime")
+
+
+## A bank of parcel lockers: small doors in a grid, a keypad column with a lit screen.
+static func p_locker_bank(c: NetrunCutawayCtx) -> void:
+	c.box(0.0, 0.6, 0.0, 3.0, 0.4, 2.2, "metal_d")
+	for i in 5:
+		for j in 4:
+			if i == 2:
+				continue
+			c.box(0.08 + i * 0.58, 0.56, 0.1 + j * 0.52, 0.52, 0.04, 0.46, "teal_d" if (i + j) % 3 != 0 else "metal")
+	c.box(1.25, 0.56, 0.9, 0.5, 0.04, 0.6, "metal_dd")
+	c.screen(1.3, 0.56, 1.1, 0.4, 0.3, "amber")
+
+
+## The workshop's gantry hoist: a portal frame, a beam, a trolley and a chain block over a machine skid.
+static func p_gantry_hoist(c: NetrunCutawayCtx) -> void:
+	for x: float in [0.0, 2.85]:
+		c.box(x, 0.4, 0.0, 0.15, 0.3, 2.8, "amber")
+		c.box(maxf(x - 0.1, 0.0), 0.3, 0.0, 0.35, 0.5, 0.08, "metal_dd")
+	c.box(0.0, 0.42, 2.6, 3.0, 0.26, 0.2, "amber")
+	c.box(1.2, 0.38, 2.4, 0.4, 0.34, 0.2, "metal_d")
+	c.box(1.37, 0.52, 1.5, 0.06, 0.06, 0.9, "metal")
+	c.box(1.25, 0.45, 1.3, 0.3, 0.2, 0.22, "metal_dd")
+	c.box(0.9, 0.2, 0.0, 1.2, 0.8, 0.5, "metal_d")
+	c.led(0.15, 0.38, 2.0, 0.05, 0.02, 0.3, "pink")
+
+
+## A heavy workbench: a thick top, a vice, drawer banks; nothing in front of it.
+static func p_workbench(c: NetrunCutawayCtx) -> void:
+	c.box(0.05, 0.3, 0.0, 0.6, 0.65, 0.85, "metal_d")
+	c.box(2.35, 0.3, 0.0, 0.6, 0.65, 0.85, "metal_d")
+	c.box(0.0, 0.25, 0.85, 3.0, 0.75, 0.1, "wood")
+	c.box(0.3, 0.3, 0.95, 0.3, 0.3, 0.12, "metal")
+	c.box(1.3, 0.5, 0.95, 0.6, 0.35, 0.05, "teal_d")
+	c.led(2.5, 0.28, 0.6, 0.3, 0.02, 0.04, "amber")
+
+
+## A pegboard tool wall: the board, tool shapes as bars, a shelf, a lit strip.
+static func p_tool_wall(c: NetrunCutawayCtx) -> void:
+	c.box(0.0, 0.85, 0.6, 3.0, 0.15, 1.5, "wood_l")
+	for i in 9:
+		c.box(0.15 + i * 0.32, 0.8, 0.8 + 0.25 * float(i % 3), 0.06, 0.05, 0.45 + 0.1 * float(i % 2), ["metal", "pink_d", "metal_d"][i % 3])
+	c.box(0.0, 0.6, 1.9, 3.0, 0.4, 0.06, "metal_d")
+	c.box(0.2, 0.62, 1.96, 0.6, 0.3, 0.14, "teal_d")
+	c.led(0.1, 0.78, 2.05, 2.8, 0.02, 0.04, "lime")
+
+
+## A bench drill on its tool cabinet (a cabinet-wide body, never a pole with a head: no tree or figure read).
+static func p_drill_press(c: NetrunCutawayCtx) -> void:
+	c.box(0.1, 0.25, 0.0, 0.8, 0.7, 0.95, "metal_d")
+	for j in 3:
+		c.box(0.15, 0.22, 0.12 + j * 0.27, 0.7, 0.03, 0.22, "metal")
+	c.box(0.2, 0.45, 0.95, 0.6, 0.45, 0.08, "metal_dd")
+	c.box(0.42, 0.7, 1.03, 0.14, 0.14, 0.7, "metal")
+	c.box(0.25, 0.4, 1.45, 0.5, 0.45, 0.3, "teal")
+	c.led(0.3, 0.38, 1.55, 0.15, 0.02, 0.05, "lime")
+
+
+## A long lathe: the bed on two plinths, the headstock, the tailstock, a chip tray.
+static func p_lathe(c: NetrunCutawayCtx) -> void:
+	c.box(0.1, 0.3, 0.0, 0.5, 0.5, 0.8, "metal_d")
+	c.box(2.4, 0.3, 0.0, 0.5, 0.5, 0.8, "metal_d")
+	c.box(0.0, 0.3, 0.8, 3.0, 0.5, 0.15, "teal_d")
+	c.box(0.1, 0.32, 0.95, 0.7, 0.45, 0.35, "teal")
+	c.box(2.4, 0.38, 0.95, 0.4, 0.3, 0.25, "teal")
+	c.cyl(1.2, 0.55, 1.0, 0.07, 0.2, "metal", 8)
+	c.box(0.0, 0.2, 0.0, 3.0, 0.1, 0.1, "metal_dd")
+	c.led(0.15, 0.3, 1.2, 0.2, 0.02, 0.04, "amber")
+
+
+## The tunnel room's bulkhead: a thick square frame, a door ajar with its wheel, hazard bars.
+static func p_bulkhead_door(c: NetrunCutawayCtx) -> void:
+	c.box(0.0, 0.6, 0.0, 2.0, 0.4, 2.5, "metal_dd")
+	c.box(0.3, 0.55, 0.1, 1.4, 0.05, 2.0, "metal_d")
+	c.box(0.35, 0.35, 0.15, 1.1, 0.2, 1.9, "metal")
+	c.cyl(0.9, 0.3, 1.1, 0.25, 0.05, "pink_d", 10)
+	for j in 4:
+		c.box(0.0, 0.56, 0.3 + j * 0.5, 0.25, 0.04, 0.2, "amber")
+	c.led(0.4, 0.53, 2.2, 1.2, 0.02, 0.05, "amber")
+
+
+## A small rail cart on a length of track.
+static func p_rail_cart(c: NetrunCutawayCtx) -> void:
+	c.box(0.0, 0.25, 0.0, 2.0, 0.08, 0.06, "metal")
+	c.box(0.0, 0.75, 0.0, 2.0, 0.08, 0.06, "metal")
+	for i in 5:
+		c.box(0.1 + i * 0.42, 0.15, 0.0, 0.15, 0.8, 0.04, "wood")
+	c.box(0.3, 0.2, 0.2, 1.4, 0.7, 0.5, "amber")
+	c.box(0.35, 0.25, 0.7, 1.3, 0.6, 0.25, "metal_d")
+	for k in 4:
+		c.cyl(0.45 + 1.1 * float(k % 2), 0.28 + 0.55 * float(k / 2), 0.06, 0.12, 0.14, "metal_dd", 8)
+
+
+## A cable drum on its stand.
+static func p_cable_drum(c: NetrunCutawayCtx) -> void:
+	c.box(0.1, 0.2, 0.0, 0.8, 0.6, 0.1, "metal_dd")
+	c.box(0.1, 0.45, 0.1, 0.08, 0.1, 0.65, "metal_d")
+	c.box(0.82, 0.45, 0.1, 0.08, 0.1, 0.65, "metal_d")
+	c.box(0.2, 0.25, 0.25, 0.6, 0.5, 0.9, "wood")
+	c.box(0.25, 0.22, 0.4, 0.5, 0.56, 0.6, "pink_d")
+
+
+## A trackside signal cabinet: two doors, a lit mimic panel (lines, never words).
+static func p_signal_cabinet(c: NetrunCutawayCtx) -> void:
+	c.box(0.1, 0.5, 0.0, 1.8, 0.5, 2.1, "metal_d")
+	c.box(0.15, 0.46, 0.2, 0.8, 0.04, 1.7, "metal")
+	c.box(1.05, 0.46, 0.2, 0.8, 0.04, 1.7, "metal")
+	c.screen(1.15, 0.46, 1.2, 0.6, 0.4, "lime")
+	for j in 3:
+		c.led(0.3, 0.44, 0.8 + j * 0.35, 0.4, 0.02, 0.04, ["lime", "amber", "pink"][j])
+	c.box(0.1, 0.45, 2.1, 1.8, 0.55, 0.1, "amber")
+
+
+## A bundle of pipes along the floor on saddles.
+static func p_pipe_bundle(c: NetrunCutawayCtx) -> void:
+	for x: float in [0.2, 1.45, 2.7]:
+		c.box(x, 0.2, 0.0, 0.1, 0.6, 0.3, "metal_dd")
+	for k in 3:
+		c.box(0.0, 0.25 + k * 0.2, 0.3, 3.0, 0.16, 0.16 + 0.1 * float(k % 2), ["teal", "amber", "metal"][k])
+	c.led(1.3, 0.23, 0.5, 0.2, 0.02, 0.04, "amber")
+
+
+## The lab's clean hood: a glovebox cabinet, a sash, a lit interior, glove ports as short drums.
+static func p_clean_hood(c: NetrunCutawayCtx) -> void:
+	c.box(0.0, 0.35, 0.0, 3.0, 0.65, 0.9, "metal_d")
+	c.box(0.0, 0.4, 0.9, 3.0, 0.6, 1.1, "white")
+	c.box(0.1, 0.35, 0.95, 2.8, 0.04, 0.95, "cyan_d")
+	for i in 3:
+		c.cyl(0.6 + i * 0.9, 0.33, 1.3, 0.13, 0.04, "metal_dd", 10)
+	c.box(0.0, 0.4, 2.0, 3.0, 0.6, 0.3, "metal")
+	c.led(0.2, 0.33, 2.1, 2.6, 0.02, 0.05, "cyan")
+
+
+## The mainframe hall's bank: four tall cabinets, dark tape windows, a lit core strip each.
+static func p_mainframe_bank(c: NetrunCutawayCtx) -> void:
+	c.box(0.0, 0.25, 0.0, 4.0, 0.75, 0.12, "metal_dd")
+	for i in 4:
+		c.box(0.05 + i * 1.0, 0.3, 0.12, 0.9, 0.7, 2.35, "metal_d" if i % 2 == 0 else "metal")
+		c.box(0.2 + i * 1.0, 0.27, 1.3, 0.6, 0.03, 0.7, "dark")
+		c.led(0.45 + i * 1.0, 0.26, 0.4, 0.1, 0.02, 0.8, ["violet", "cyan", "violet", "cyan"][i])
+	c.box(0.0, 0.3, 2.47, 4.0, 0.7, 0.12, "metal_dd")
+
+
+## A tape library wall: slots of cartridges in rows, a robot rail across, a lit index strip.
+static func p_tape_library(c: NetrunCutawayCtx) -> void:
+	c.box(0.0, 0.7, 0.0, 3.0, 0.3, 2.3, "metal_dd")
+	for j in 6:
+		for i in 10:
+			c.box(0.08 + i * 0.29, 0.66, 0.15 + j * 0.34, 0.24, 0.04, 0.26, ["metal", "teal_d", "metal_d"][(i + j) % 3])
+	c.box(0.0, 0.55, 1.2, 3.0, 0.1, 0.08, "amber")
+	c.box(1.1, 0.5, 1.0, 0.3, 0.15, 0.4, "metal")
+	c.led(0.1, 0.64, 2.2, 2.8, 0.02, 0.04, "violet")
+
+
+## The second mainframe's core: a cylinder in a square cage on a plinth, a frost pipe up to the ceiling.
+static func p_cryo_core(c: NetrunCutawayCtx) -> void:
+	c.box(0.0, 0.0, 0.0, 2.0, 2.0, 0.2, "metal_dd")
+	c.cyl(1.0, 1.0, 0.2, 0.6, 2.2, "teal_d", 14)
+	c.cyl(1.0, 1.0, 2.4, 0.7, 0.15, "metal", 14)
+	for k in 4:
+		c.box(0.1 + 1.7 * float(k % 2), 0.1 + 1.7 * float(k / 2), 0.2, 0.1, 0.1, 2.6, "metal")
+	c.box(0.1, 0.1, 2.75, 1.8, 1.8, 0.08, "metal_d")
+	c.led(0.65, 0.38, 0.8, 0.7, 0.02, 0.06, "cyan")
+	c.cyl(1.0, 1.0, 2.55, 0.12, 0.4, "white", 8)
+
+
+## The second server room's hero: a contained cold aisle, door panels over the rack faces, a lit roof strip.
+static func p_cold_aisle(c: NetrunCutawayCtx) -> void:
+	c.box(0.0, 0.3, 0.0, 3.0, 0.7, 2.4, "metal_dd")
+	for i in 5:
+		c.box(0.1 + i * 0.58, 0.28, 0.1, 0.5, 0.04, 2.1, "metal_d")
+		for j in 5:
+			c.led(0.15 + i * 0.58, 0.26, 0.3 + j * 0.38, 0.3, 0.02, 0.03, ["cyan", "lime"][(i + j) % 2])
+	c.box(0.0, 0.2, 2.4, 3.0, 0.8, 0.2, "metal")
+	c.led(0.1, 0.18, 2.42, 2.8, 0.02, 0.05, "cyan")
