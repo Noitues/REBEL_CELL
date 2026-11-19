@@ -328,7 +328,7 @@ static func run_kind_for(campaign: CampaignState, site: SiteData) -> String:
 static func exploit_building_for(corp: CorporationData, site: SiteData, config: CampaignConfigData) -> StringName:
 	if corp == null or site == null or site.objective != RC.SiteObjective.EXPLOIT:
 		return &""
-	var key := "%s/%s" % [corp.id, KeyLots.NAMES.get(site.exploit_type, "")]
+	var key := "%s/%s" % [corp.id, ExploitNames.NAMES.get(site.exploit_type, "")]
 	if not config.exploit_building_kinds.has(key):
 		return &""
 	var kind := StringName(String(config.exploit_building_kinds[key]))
