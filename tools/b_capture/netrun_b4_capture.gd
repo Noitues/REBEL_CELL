@@ -57,6 +57,8 @@ func _ready() -> void:
 			_probe = Vector2(float(xy[0]), float(xy[1]))
 		elif a == "--boxes":
 			_boxes = true
+		elif a.begins_with("--n3d="):
+			NetrunN3dStage.override_on = 1 if a.trim_prefix("--n3d=") == "on" else 0  # zr_n3d_on ships off
 		elif a.begins_with("--timing="):
 			_timing = int(a.trim_prefix("--timing="))
 		elif a == "--dump":

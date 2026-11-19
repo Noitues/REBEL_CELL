@@ -9,12 +9,23 @@ extends NetrunKitStage
 ## work unchanged; `project` is the 3D camera's (above grade on the facade plane, under it on the cut). The view's own
 ## B4 marks are off on this stage (the overlay's stickers and pencil replace them). View only.
 
+## Tool-only override of CityConfig.zr_n3d_on (the 3D captures run the shipped config with the flag on): -1 follows the
+## config, 0 off, 1 on. The loaded config is never changed (rule 3). Tests that set it reset it.
+static var override_on: int = -1
+
 var def3d: NetrunKit3dDef = null
 var stack: NetrunLayerStack = null
 var _digest: int = 0
 var _last: Dictionary = {}
 ## Stage px per game-canvas px (the view sets it: the window's scale); the overlay keeps the canvas' size.
 var ui_k: float = 1.0
+
+
+## Whether the 3D diorama draws the netrun street under config `c` (zr_n3d_on, unless a tool set `override_on`).
+static func enabled(c: CityConfig) -> bool:
+	if override_on >= 0:
+		return override_on == 1
+	return c != null and c.zr_n3d_on
 
 
 ## Makes the stage (the kit, the 3D look's def copy, the stack) for config `p_cfg`. The 2D camera is maths only: it is

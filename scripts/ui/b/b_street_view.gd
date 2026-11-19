@@ -458,7 +458,15 @@ func kit_on() -> bool:
 
 ## N3D spike 3: true when the layered 3D diorama (NetrunN3dStage) draws the composed street (zr_n3d_on on the kit path).
 func n3d_on() -> bool:
-	return CityView3D.CONFIG.zr_n3d_on and kit_on()
+	return NetrunN3dStage.enabled(CityView3D.CONFIG) and kit_on()
+
+
+## The stage class the street is drawn on: the 3D diorama only with the kit and the N3D flag both on, else the 2D kit
+## stage, else (no kit) the section stage.
+static func stage_script(kit: bool, n3d: bool) -> GDScript:
+	if not kit:
+		return NetrunSectionStage
+	return NetrunN3dStage if n3d else NetrunKitStage
 
 
 ## Art lane A (netrun E12): lays the street on the section stage (NetrunSectionLayout on the run's levels, the current room
@@ -478,7 +486,7 @@ func _place_stage(s: StreetState) -> void:
 			_stage_tex.queue_free()
 			_stage_tex = null
 	if stage == null or not is_instance_valid(stage):
-		stage = (NetrunN3dStage.new() if n3d_on() else NetrunKitStage.new()) if kit_on() else NetrunSectionStage.new()
+		stage = stage_script(kit_on(), n3d_on()).new()
 		stage.name = "KitStage" if kit_on() else "SectionStage"
 		add_child(stage)
 		stage.setup(cfg)
