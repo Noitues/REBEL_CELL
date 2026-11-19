@@ -62,7 +62,7 @@ func _process(delta: float) -> void:
 func _lane_marks(mono: Font, s: float) -> void:
 	var a: float = feed_k
 	var L: float = look.lane_mark_px * s
-	var ink: Color = Color(look.lane_badge_ink, a)
+	var ink: Color = Color(Palette.HARM, a)  # CO2-b5: the foe lane mouths are HARM
 	for lm: Dictionary in lane_marks:
 		var p: Vector2 = lm["at"]
 		var d: Vector2 = lm["dir"]
@@ -77,7 +77,7 @@ func _lane_marks(mono: Font, s: float) -> void:
 		var lp: Vector2 = p - d * (L * 4.2)
 		var lw: float = mono.get_string_size(lt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var br := Rect2(lp - Vector2(lw * 0.5 + 5.0 * s, fs * 0.7), Vector2(lw + 10.0 * s, fs * 1.4))
-		draw_style_box(GlassPanel.make(look.lane_badge_ink, Color(look.tac_plate, 0.95), 1.0), br)
+		draw_style_box(GlassPanel.make(Palette.HARM, Color(look.tac_plate, 0.95), 1.0), br)
 		draw_string(mono, Vector2(br.position.x + 5.0 * s, br.end.y - fs * 0.35), lt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 
 

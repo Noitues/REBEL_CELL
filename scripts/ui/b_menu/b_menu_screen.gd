@@ -22,7 +22,7 @@ const DEFAULT_SAVE := "user://campaign_b.save"
 const PANEL_W := 420.0
 ## The title MORE list's row spacing, and the RESUME sticker's lettering (px at 1280 x 720).
 const MORE_ROW_SEP := -4
-const RESUME_PX := 28.0
+const RESUME_PX := 36.0
 
 var gs: BCampaignSession = null
 ## Where save / load write and read (one slot; tests point it elsewhere).

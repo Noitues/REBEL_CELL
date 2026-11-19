@@ -50,6 +50,8 @@ const UP_RULE_Y := 146.0
 const UP_TOP := 170.0
 const UP_ROW_H := 32.0
 const UP_BTN_W := 112.0
+## CO2-b5: the lettering of the implant UPGRADE stickers (px at 1280 x 720), small enough for their column.
+const UP_PX := 10.0
 ## The deck roll: a cell's size, its sticker's size, the strip's sticker and button gap.
 const CELL := Vector2(104, 72)
 const STICKER_BOX := Vector2(100, 56)
@@ -431,7 +433,7 @@ func _up_row(k: String, w: float) -> Control:
 	bonus.size = Vector2(bw, bh)
 	row.custom_minimum_size.y = maxf(UP_ROW_H, UP_ROW_H * 0.5 + bh + UiTheme.SP_XS)
 	row.add_child(bonus)
-	var b: VerbSticker = BVerb.sticker("%s  %s" % [tr("UPGRADE"), tr("%d cr") % PriceRules.implant_up_price(gs.c, gs.K)], VerbSticker.Fill.YELLOW)
+	var b: VerbSticker = BVerb.sticker("%s  %s" % [tr("UPGRADE"), tr("%d cr") % PriceRules.implant_up_price(gs.c, gs.K)], VerbSticker.Fill.YELLOW, UP_PX)
 	b.name = "Move_impup_" + k
 	b.set_meta("move", "impup:" + k)
 	BVerb.seat(b, Vector2(w - UP_BTN_W, 0), Vector2(UP_BTN_W, UP_ROW_H - UiTheme.SP_XS))
