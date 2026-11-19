@@ -62,6 +62,7 @@ green_pen = Color(0.157, 0.471, 0.196, 1)
 grey_pen = Color(0.353, 0.376, 0.471, 1)
 highlight = Color(1, 0.886, 0, 0.59)
 acid = Color(0.831, 1, 0, 1)
+turf_paper_ink = Color(0.366, 0.44, 0, 1)
 cyan = Color(0.361, 0.882, 1, 1)
 rarity_inks = {
 "common": Color(0.431, 0.455, 0.51, 1),
@@ -96,11 +97,11 @@ stamp_inner_px = 4.0
 pool_k = 0.18
 stamp_inks = {
 "BANKED": "green",
-"ELITE DOWN": "red",
-"NO FIGHT": "red",
-"RACK TAKEN": "red",
-"ROUTER CLEARED": "red",
-"SITE CLAIMED": "red"
+"ELITE DOWN": "ink",
+"NO FIGHT": "ink",
+"RACK TAKEN": "ink",
+"ROUTER CLEARED": "ink",
+"SITE CLAIMED": "turf"
 }
 halo_pad = 14.0
 halo_core_px = 2.5

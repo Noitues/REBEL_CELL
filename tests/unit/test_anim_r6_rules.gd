@@ -308,7 +308,6 @@ const NOT_SKIPPABLE := {
 	"res://scripts/ui/kit/tutorial_overlay.gd": "the tutorial's Next pulses in a loop while it waits: nothing to complete",
 	"res://scripts/ui/kit/wireframe_background.gd": "an ambient loop: nothing to complete",
 	"res://scripts/ui/kit/zine_stamp.gd": "JACK IN's breathing is an ambient loop",
-	"res://scripts/ui/b_reward/notebook/acid_halo.gd": "reward A2: the page's one acid halo breathes in an ambient loop: nothing to complete",
 }
 
 

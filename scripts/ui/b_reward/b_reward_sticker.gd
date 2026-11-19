@@ -49,9 +49,14 @@ func set_selected(on: bool) -> void:
 		_paint.queue_redraw()
 
 
-## AcidHalo (r3): this sticker carries the page's one halo on its own outline.
+## AcidHalo (r3): this sticker carries the page's one selection mark. CO2 batch 1: the mark is the grease pencil
+## loop round the sticker body (SelectionLoop, seeded by the card key), not an acid glow on the outline.
 func set_halo(on: bool) -> void:
+	if on == _halo:
+		return
 	_halo = on
+	var body: Vector2 = size * BODY_SHARE
+	SelectionLoop.show(self, Rect2((size - body) * 0.5, body), absi(k.hash()), on)
 	if _paint != null:
 		_paint.queue_redraw()
 
@@ -141,16 +146,7 @@ func _draw_sticker() -> void:
 				moved.append(v + sh_off)
 			ci.draw_colored_polygon(moved, sc)
 	ci.draw_set_transform(size * 0.5 + Vector2(0, -lift), turn, Vector2.ONE * pick_k)
-	# r3: the one acid halo on the die-cut outline (a soft glow round it, a crisp core line on it), no box
-	if _halo:
-		var steps: int = 5
-		for i in range(steps, 0, -1):
-			var g: float = nb.halo_glow_px * (1.0 + 0.25 * _pulse) * float(i) / float(steps)
-			var gc: Color = nb.acid
-			gc.a = nb.halo_glow_a * 0.32 * (1.0 - float(i - 1) / float(steps))
-			for p in Geometry2D.offset_polygon(shape, border + g, Geometry2D.JOIN_ROUND):
-				ci.draw_colored_polygon(p, gc)
-	# A2 art: the selected sticker's halo is the page's one AcidHalo (BRewardScreen._dress_notebook), not rings here
+	# CO2 batch 1: the selection is the pencil loop (SelectionLoop, set_halo), no acid glow round the die-cut
 	var kc: Color = look.kind_color(d.kind if d != null else "")
 	# r4: the vinyl's thickness: the die-cut edge's side showing under it
 	var side: Color = look.die_cut.darkened(nb.sticker_side_shade)
@@ -164,11 +160,6 @@ func _draw_sticker() -> void:
 	# r4: the bevel's light along the die-cut's top rim
 	for p in outline:
 		_rim(ci, p, nb.sticker_bevel)
-	if _halo:
-		for p in outline:
-			var ring := PackedVector2Array(p)
-			ring.append(p[0])
-			ci.draw_polyline(ring, nb.acid, nb.halo_core_px, true)
 	var icons: CardIconLook = CardIconLook.shared()
 	CardIcons.draw(ci, icons, k, body * icons.hand_at, body.y * icons.hand_share, icons.hand_keyline_share, Palette.NO_TINT)
 	var disp: Font = Palette.display()

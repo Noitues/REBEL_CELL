@@ -130,6 +130,20 @@ static func forecast_marks(s: TakeoverState, t: TakeoverState) -> Array[Dictiona
 	return out
 
 
+## CO2 batch 1 (tag clutter rule, TagRule.FOCUS): the forecast marks a view lays given the wedge under the mouse
+## (`hover`, -1 = none). At rest (no hover) the plan's marks stay (the COMMIT queue is the plan); while a wedge is hovered
+## the other wedges' marks step back, so the only pencil tags are the hovered wedge's own steps. `marks` is
+## forecast_marks' result.
+static func focus_marks(marks: Array[Dictionary], hover: int) -> Array[Dictionary]:
+	if hover < 0:
+		return marks
+	var out: Array[Dictionary] = []
+	for m in marks:
+		if int(m["seg"]) == hover:
+			out.append(m)
+	return out
+
+
 ## True when trace entry `e` is bad for you (red pencil): a health loss, a flip to the corp, damage to your wedge
 ## or repair of the corp's.
 static func step_bad(e: Dictionary, target_ours: bool) -> bool:
@@ -210,10 +224,11 @@ static func reason(why: Dictionary) -> String:
 
 
 ## The result stamp of a finished fight: {stamp (the sticker on the hub), pencil (the yellow / red pencil word),
-## won}; {} while it runs.
+## won}; {} while it runs. CO2 batch 1 (A-210, no duplicate labels): the stamp is the one statement of the result, so the
+## pencil word is empty while the stamp shows (OURS NOW said the same thing as WHEEL TAKEN); the win's pencil ring stays.
 static func outcome_stamp(s: TakeoverState) -> Dictionary:
 	if s.outcome == "":
 		return {}
 	var won: bool = s.outcome == "won"
 	return {"won": won, "stamp": TranslationServer.translate("WHEEL TAKEN") if won else TranslationServer.translate("FIGHT LOST"),
-		"pencil": TranslationServer.translate("OURS NOW") if won else ""}
+		"pencil": ""}

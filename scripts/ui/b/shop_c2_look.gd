@@ -35,7 +35,7 @@ const PATH := "res://content/config/shop_c2_look.tres"
 @export var perf_ink: Color = Palette.NO_TINT
 @export var core_px: float = 14.0
 @export var core_shade: Color = Palette.NO_TINT
-## The selected sticker's cell: a soft wash (no box line); the sticker itself carries the acid halo.
+## The selected sticker's cell: a soft wash (no box line; CO2 batch 1: alpha 0, the sticker's pencil loop is the one selection mark).
 @export var pick_wash: Color = Palette.NO_TINT
 
 @export_group("Hangers")
