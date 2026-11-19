@@ -154,6 +154,73 @@ class Hooks(unittest.TestCase):
         self.assertLess(len(ctx), 8000, "keep the injected context short")
 
 
+class RunHook(unittest.TestCase):
+    TMP = Path("D:/rc_tmp/tmp")
+
+    def setUp(self):
+        self.TMP.mkdir(parents=True, exist_ok=True)
+        self._td = tempfile.TemporaryDirectory(dir=self.TMP)
+        self.tmp = Path(self._td.name)
+
+    def tearDown(self):
+        self._td.cleanup()
+
+    def _load(self):
+        sys.path.insert(0, str(HOOKS))
+        try:
+            import run_hook
+        finally:
+            sys.path.pop(0)
+        return run_hook
+
+    def test_find_hook(self):
+        rh = self._load()
+        here, env = self.tmp / "a", self.tmp / "b"
+        (here).mkdir()
+        (env / "tools" / "hooks").mkdir(parents=True)
+        (env / "tools" / "hooks" / "guard_x.py").write_text("", encoding="utf-8")
+        self.assertEqual(rh.find_hook("guard_x", here, str(env)), env / "tools" / "hooks" / "guard_x.py")
+        (here / "guard_x.py").write_text("", encoding="utf-8")
+        self.assertEqual(rh.find_hook("guard_x", here, str(env)), here / "guard_x.py")
+        for bad in ("../x", "Guard", "run_hook", "", "1a", "a.b"):
+            self.assertIsNone(rh.find_hook(bad, here, str(env)), bad)
+        self.assertIsNone(rh.find_hook("guard_y", here, str(env)))
+        self.assertIsNone(rh.find_hook("guard_x", self.tmp / "none", str(self.tmp / "none2")))
+
+    def _cmd(self):
+        s = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+        for g in s["hooks"]["PreToolUse"]:
+            for h in g["hooks"]:
+                if h["command"].rstrip().endswith("guard_shell"):
+                    return h["command"]
+        self.fail("guard_shell entry missing")
+
+    def _run(self, command: str, cwd, env_dir: str):
+        import os
+        env = {**os.environ, "CLAUDE_PROJECT_DIR": env_dir}
+        data = json.dumps({"tool_name": "Bash", "tool_input": {"command": command}})
+        return subprocess.run(self._cmd(), shell=True, input=data, capture_output=True, text=True, cwd=cwd, env=env)
+
+    def test_stale_env_inside_repo(self):
+        stale = str(self.tmp / "gone")
+        r = self._run("echo hi", ROOT, stale)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn('"deny"', r.stdout)
+        r = self._run("sleep 99", ROOT, stale)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('"deny"', r.stdout)
+
+    def test_outside_repo_uses_env_then_fails_open(self):
+        out = self.tmp / "out"
+        out.mkdir()
+        r = self._run("sleep 99", out, str(ROOT))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('"deny"', r.stdout)
+        r = self._run("sleep 99", out, str(self.tmp / "gone"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn('"deny"', r.stdout)
+
+
 class ParitySheet(unittest.TestCase):
     def test_pass_and_fail(self):
         from PIL import Image
