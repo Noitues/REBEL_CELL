@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _pg3_city_streets_config() + _pg4_city_parcels_config() + _sy5_fight_plans()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -2193,6 +2193,29 @@ func _pg4_city_parcels_config() -> int:
 		fails += 1
 	var bb := CityBuildingsConfigData.new()
 	bb.warehouse_h_m = bb.shed_h_m
+	if bb.validate().is_empty():
+		fails += 1
+	return fails
+
+
+## PG4q: the city look config (CityLookConfigData: art's wealth numbers and the plate-parity floors) and the tower height rows of the building
+## config: the shipped values load and validate, a bad one is refused.
+func _pg4q_city_look_config() -> int:
+	var fails := 0
+	var l: CityLookConfigData = load(CityLookConfigData.CONFIG_PATH)
+	var b: CityBuildingsConfigData = load(CityBuildingsConfigData.CONFIG_PATH)
+	if l == null or b == null:
+		print("PG4q city look: missing")
+		return 1
+	print("PG4q city look (expect 0 0 0.9 1.0 424.242): ", l.validate().size(), " ", b.validate().size(), " ", l.corp_floor, " ", l.land_rank[&"cbd"], " ", b.corp_ranges_m[&"orbital"].y)
+	if not l.validate().is_empty() or not b.validate().is_empty() or not is_equal_approx(l.corp_floor, 0.9) or not is_equal_approx(b.corp_ranges_m[&"orbital"].y, 424.242):
+		fails += 1
+	var bl := CityLookConfigData.new()
+	bl.land_rank = {}
+	if bl.validate().is_empty():
+		fails += 1
+	var bb := CityBuildingsConfigData.new()
+	bb.slender_by_type = {&"corp_tower": 1.0, &"office_tower": 1.0, &"res_tower": 1.0}
 	if bb.validate().is_empty():
 		fails += 1
 	return fails

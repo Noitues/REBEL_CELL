@@ -226,6 +226,29 @@ func _tower_h(i: int) -> float:
 	return cfg.res_tower_h_m if parcels.use[i] == CityParcels.USE_RESIDENTIAL else cfg.office_tower_h_m
 
 
+## PG4q (A-206): the height (m) of a fixed tower parcel (a campus corp tower or an assembled tower site): a corp tower from the corp range,
+## another from [tower_lo, 1] x min(cap of its use, tower_boost x the block's max height); then the rise near an HQ, the x1.9 spike
+## (`spike_share`) or the small landmark spike (an assembled site, `landmark_share`). Three draws, always.
+func _tower_h_draw(i: int, u: int, max_h: float, dr: CityDraw) -> float:
+	var u0 := dr.u()
+	var h: float
+	var terr := _territory(i)
+	if parcels.campus[i] == 1 or cfg.corp_ranges_m.has(terr):
+		var rng: Vector2 = cfg.corp_ranges_m.get(terr, cfg.corp_tower_range_m)
+		h = lerpf(rng.x, rng.y, u0)
+	else:
+		var cap := minf(float(cfg.tower_cap_m[CityBuildingsConfigData.USES[u]]), max_h * cfg.tower_boost)
+		h = maxf(cap, max_h) * lerpf(cfg.tower_lo, 1.0, u0)
+	var k := lerpf(cfg.hq_rise_k, 1.0, clampf(_zones.d_hq[parcels.home[i]] / cfg.hq_rise_m, 0.0, 1.0))
+	var us := dr.u()
+	var ul := dr.u()
+	if us < cfg.spike_share:
+		k *= cfg.spike_k
+	elif parcels.assembled[i] == 1 and ul < cfg.landmark_share:
+		k *= cfg.landmark_k
+	return h * k
+
+
 func _storey_of(u: int) -> float:
 	return _storey_u[u]
 
@@ -289,11 +312,16 @@ func _block(bi: int) -> void:
 		var u: int = parcels.use[i]
 		var h: float
 		if parcels.assembled[i] == 1 or parcels.campus[i] == 1:
-			h = max_h * lerpf(cfg.tower_lo, 1.0, dr.u())
+			h = _tower_h_draw(i, u, max_h, dr)
 			fixed[j] = 1
+			h = clampf(h, _ground_u[u] + cfg.crown_m, cfg.tower_h_max_m)
 		else:
 			h = mean_h * DetMath.exp_f(sigma * dr.normal())
-		h = clampf(h, _ground_u[u] + cfg.crown_m, max_h)
+			h = clampf(h, _ground_u[u] + cfg.crown_m, max_h)
+			# A tower-class building in a corp's territory is a corp tower of that corp's old range (A-206): fixed, like an assembled site.
+			if h >= _tower_h(i) and cfg.corp_ranges_m.has(_territory(i)):
+				h = clampf(_tower_h_draw(i, u, max_h, dr), _ground_u[u] + cfg.crown_m, cfg.tower_h_max_m)
+				fixed[j] = 1
 		s[j] = _storeys_for(h, u)
 		smax[j] = _storeys_for(max_h, u)
 		fp0[j] = _footprint(i, land, coverage, false)
@@ -363,8 +391,9 @@ func _finish(i: int, bi: int, land: StringName, s: int, smax: int, fld: Dictiona
 		h = ground + float(s - 1) * storey + cfg.crown_m
 	# Slenderness: a tower no slenderer than the band.
 	var minside := _min_side(fp)
-	if not fp.is_empty() and minside > 0.0 and h > cfg.slender_max * minside:
-		var cap_h := cfg.slender_max * minside
+	var slender: float = float(cfg.slender_by_type.get(CityBuildingsConfigData.TYPES[t], cfg.slender_max))
+	if not fp.is_empty() and minside > 0.0 and h > slender * minside:
+		var cap_h := slender * minside
 		s = maxi(1, int(floor((cap_h - ground - cfg.crown_m) / storey)) + 1)
 		h = ground + float(s - 1) * storey + cfg.crown_m
 	if fp.is_empty():

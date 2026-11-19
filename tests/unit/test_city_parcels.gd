@@ -9,7 +9,8 @@ extends GutTest
 const SEEDS: Array[int] = [1, 2, 3]
 ## Pinned 12-hex prefixes of the parcel / building digests (a rule change moves them on purpose: re-pin with the DECISIONS entry).
 const PARCEL_DIGESTS: Dictionary = {1: "8eb981438194", 2: "f1309dc7394b", 3: "6dac080f4bf7"}
-const BUILDING_DIGESTS: Dictionary = {1: "7496fbaa4238", 2: "1c108f9728de", 3: "776cea9f1a33"}
+## PG4q (A-206 taller towers: corp ranges, spike, HQ rise, per-type slenderness): re-pinned from 7496fbaa4238 / 1c108f9728de / 776cea9f1a33.
+const BUILDING_DIGESTS: Dictionary = {1: "dd936ea9ef62", 2: "f40c54d98edc", 3: "8971d7cc0166"}
 
 var _pcfg: CityParcelsConfigData
 var _bcfg: CityBuildingsConfigData
@@ -251,7 +252,7 @@ func test_type_invariants() -> void:
 			if (t == CityBuildings.T_CORP_TOWER) and pc.campus[i] == 0:
 				bad["corp tower outside a precinct"] = true
 			if (t == CityBuildings.T_CORP_TOWER or t == CityBuildings.T_OFFICE_TOWER or t == CityBuildings.T_RES_TOWER) and bl.storeys[i] > 1 \
-					and bl.h_m[i] > _bcfg.slender_max * minside + 0.01:
+					and bl.h_m[i] > float(_bcfg.slender_by_type.get(CityBuildingsConfigData.TYPES[t], _bcfg.slender_max)) * minside + 0.01:
 				bad["slender"] = true
 			if t == CityBuildings.T_WALKUP and bl.storeys[i] > _bcfg.walkup_storeys + 12:
 				bad["walkup"] = true
@@ -289,7 +290,9 @@ func test_block_floor_area_meets_the_budget_in_the_median() -> void:
 		for b in cs.blocks.count():
 			if bl.target_m2[b] <= 0.0 or pc.count_of[b] < 3:
 				continue
-			var u := String(cs.blocks.use_of(b))
+			# PG4q (A-206): a tower-class building in a corp's territory is a corp tower of its old height range, fixed outside the budget: the
+			# corp territories overshoot their floor-area target by design (kept apart below).
+			var u := String(cs.blocks.use_of(b)) + ("|corp" if _bcfg.corp_ranges_m.has(bl._territory(pc.first[b])) else "")
 			if not by.has(u):
 				by[u] = []
 			(by[u] as Array).append(bl.floor_m2[b] / bl.target_m2[b])
@@ -299,6 +302,12 @@ func test_block_floor_area_meets_the_budget_in_the_median() -> void:
 				continue
 			a.sort()
 			assert_almost_eq(float(a[a.size() / 2]), 1.0, 0.15, "seed %d %s: the median block meets its floor-area target" % [s, u])
+		for u: String in [&"cbd|corp", &"commercial|corp", &"mixed|corp"]:
+			var a: Array = by.get(u, [])
+			if a.size() < 15:
+				continue
+			a.sort()
+			assert_gt(float(a[a.size() / 2]), 0.85, "seed %d %s: a corp block is at least its floor-area target (its towers stand outside the budget)" % [s, u])
 
 
 func test_dense_blocks_hold_several_buildings_and_towers_stand_on_few() -> void:

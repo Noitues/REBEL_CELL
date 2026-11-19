@@ -49,3 +49,7 @@ Left: (1) 2.0 s median still owed: S4+S5 per block on WorkerThreadPool, density 
 
 ## PG4p2 (agent, 2026-11-18): threads refused, frame time + chunk contract done (status: HANDOFF)
 Threaded S4 / S5 / field built and reverted: `exp` / `pow` differ in the last bit on any non-main thread (see DECISIONS "PG4p2"), which changed seed 2's parcels. Sweep median with threads 1.862 s (not shippable); unthreaded median 2.185 s (p95 2.50, slowest 2.67) vs 2.0 s. Frame ms at city / district / street all under 16.7 ms with the stack on; chunk contract in DECISIONS. Left: the 2.0 s budget needs a decision (main-thread-only generation, or one deterministic exp / pow for core city code), plus index loops in CityA2Streets.tidy / CityZoneMap._assign / the kind raster (about 0.3 s). Lab: `tools/city/city_lab.tscn -- --stack=0` for stack-off frame times.
+
+
+## PG4q (agent, 2026-11-18): S5 fields to drawing, whole-building neon, wealth, taller towers, plate-parity gate
+Done: see DECISIONS "PG4q" (census, neon on whole buildings, parcel street exposure + graph hotspots, `CityBuildingFields` + `bf_tex` + party walls, INSTANCE_CUSTOM table, `CityLookConfigData` + wealth, A-206 towers, `test_city_plate_parity`, 12 documented floors below 0.9 = designer questions). Probe / census helpers live in D:/rc_tmp/port_b/pg4q (census_probe.gd as a test, census_table.py). Left for art: slices 6 / 9 fill `city_look.tres` and key on the fields (RV5 overlay from `CityView3D.building_instances`).

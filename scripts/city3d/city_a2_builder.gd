@@ -230,6 +230,14 @@ static func pg_streets(plan: CityPlan, hq_lots: int, cell_id: StringName, fresh:
 	return out
 
 
+## PG4q: the cached street graph of `plan` (null when none was built: nothing is computed).
+static func pg_streets_if_built(plan: CityPlan) -> CityStreets:
+	_mutex.lock()
+	var out: CityStreets = _pg_streets.get("%d|%s" % [plan.city_seed, plan.rect])
+	_mutex.unlock()
+	return out
+
+
 ## One axis of the P1 street grid over lots lo..hi (exclusive): {lot coordinate -> 2 (arterial) or 1 (local)}. Arterial cell widths
 ## come from `city_a2_arterial_lots`; each cell is split into blocks of the local period, which starts at a random value and drifts
 ## by -1 / 0 / +1 lot per cell inside `city_a2_local_period`, so the pitch blends instead of jumping.
@@ -858,8 +866,9 @@ static func _parcel_cells(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int,
 		plan.a2_sites)
 	var bl := CityBuildings.make(pc, cs.blocks, cs.graph, zones, field, load(CityBuildingsConfigData.CONFIG_PATH) as CityBuildingsConfigData,
 		plan.city_seed, cell_id)
+	var bf := CityBuildingFields.make(bl, zones, field, cs.blocks, load(CityLookConfigData.CONFIG_PATH) as CityLookConfigData)
 	_mutex.lock()
-	_pg_build["%d|%s" % [plan.city_seed, plan.rect]] = {"parcels": pc, "buildings": bl}
+	_pg_build["%d|%s" % [plan.city_seed, plan.rect]] = {"parcels": pc, "buildings": bl, "fields": bf}
 	_mutex.unlock()
 	var kb := field.cfg.bu_per_m() * px_per_bu
 	var rec_of := {}
@@ -879,12 +888,18 @@ static func _parcel_cells(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int,
 		var terr: StringName = bl.corp[i]
 		var ink := _parcel_ink(cfg, bl.lit_seed[i], terr, cell_id)
 		var part_n := 0
+		var parts_n: int = bl.parts[i].size()
+		var top_part: Dictionary = bl.parts[i][parts_n - 1]
+		# PG4q (RECIPE 9.1): every prism carries its building (`bid` = the S5 building index), its part and part count and the whole
+		# building's height (`h_top`, height px), so the kits gate and anchor on the building, not on the part.
+		var h_top := (float(top_part["y0"]) + float(top_part["h"])) * kb
 		for part: Dictionary in bl.parts[i]:
 			var base := PackedVector2Array()
 			for p: Vector2 in part["poly"]:
 				base.append(p / cs.mpc)
 			(cells[ci]["extrusions"] as Array).append({"base": base, "z0": float(part["y0"]) * kb, "h": float(part["h"]) * kb, "taper": 1.0,
-				"ink": ink, "terr": terr, "key": bl.lit_seed[i] + part_n, "cell": Rect2i(cell, Vector2i.ONE)})
+				"ink": ink, "terr": terr, "key": bl.lit_seed[i] + part_n, "cell": Rect2i(cell, Vector2i.ONE),
+				"bid": i, "part": part_n, "parts_n": parts_n, "h_top": h_top})
 			part_n += 1
 	return _frontage_alias(plan, cs, bl, load(CityParcelsConfigData.CONFIG_PATH) as CityParcelsConfigData, kind)
 

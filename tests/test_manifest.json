@@ -133,6 +133,14 @@
 			"seconds": 40.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_building_fields.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_plate_parity.gd": {
+			"seconds": 120.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_parallel.gd": {
 			"seconds": 60.0,
 			"tier": "fast"

@@ -272,6 +272,11 @@ uniform vec3 hq_pool_col = vec3(0.0);   // its colour times gain (0 = off)
 uniform float kit_band_k = 1.0;  // aaa2 page: the kit bands' emission factor
 uniform float kit_dark = 1.0;  // LOOK Solace HQ (aaa2 page only): the kits' albedo factor, so dark bodies carry their lit stripes
 
+// PG4q: per-prism building fields (CityBFieldImage: 4 RGBAF texels per prism, 1024 prisms a row; texel 3 = the party fractions per
+// world direction +x, -x, +z, -z). A wall a neighbour hides is a party wall: no windows below its covered share of the height.
+uniform float bf_on = 0.0;
+uniform sampler2D bf_tex : filter_nearest;
+
 varying flat vec3 v_corner;
 varying flat vec3 v_edge;
 varying vec3 v_world;
@@ -574,14 +579,25 @@ void fragment() {
 		if (fr_done) {
 			fr_facade(base, em, fr_b, v_world, v_corner, v_edge, v_ctr, z, v_h, window_gain * mix(1.0, win_emit, look_blend) * quiet, quiet);
 		}
-		bool zr_win = !fr_done && zr_street && (v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2 && kit == 0;
+		bool party = false;
+		if (bf_on > 0.5 && fr_b >= 0 && !fr_done) {
+			vec2 pn = normalize(vec2(-v_edge.z, v_edge.x));
+			vec2 pc = v_corner.xz + 0.5 * v_edge.xz - v_ctr.xz;
+			if (dot(pn, pc) < 0.0) {
+				pn = -pn;
+			}
+			int pd = abs(pn.x) >= abs(pn.y) ? (pn.x > 0.0 ? 0 : 1) : (pn.y > 0.0 ? 2 : 3);
+			vec4 pf = texelFetch(bf_tex, ivec2((fr_b % 1024) * 4 + 3, fr_b / 1024), 0);
+			party = z < pf[pd] * v_h;
+		}
+		bool zr_win = !fr_done && !party && zr_street && (v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2 && kit == 0;
 		if (zr_win) {
 			// ART zoom rules: the street-scale facade (subdivided cells, panel kinds, tone steps, floor lines, mechanical bands) and the corner neon.
 			float zal = dot(v_world - v_corner, v_edge / L);
 			zr_facade(base, em, zal, z, L, v_h, seed, v_corner, window_pitch, window_first, mix(window_share, win_share, look_blend) * quiet, zrf, window_gain * quiet, neon_px);
 			em += zr_edge_neon(zal, L, z, v_h, seed, neon_px, zrf);
 		}
-		if (!fr_done && !zr_win && (v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2) {
+		if (!fr_done && !zr_win && !party && (v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2) {
 			vec3 t = v_edge / L;
 			float along = dot(v_world - v_corner, t);
 			float nx = floor((L - 0.6) / window_pitch.x);

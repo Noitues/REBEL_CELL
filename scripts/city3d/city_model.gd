@@ -33,6 +33,14 @@ var ruled_parts: int = 0
 ## CITY-A2 step 2: the city's ground (CityPlan.terrain of this seed), or null (flat at 0).
 var terrain: CityA2Terrain = null
 
+## PG4q: the S5 / PG2 fields of every building (`CityBuildingFields`, indexed by a prism's `bid`), or null (the stack off).
+var fields: CityBuildingFields = null
+## PG4q: the crossings of the street graph (nodes of degree 3 or more; [{"lot": Vector2i, "class": the busiest street class index}]), or
+## [] (no graph): the neon kit picks its hotspots from them.
+var crossings: Array[Dictionary] = []
+var _bid_prisms: Dictionary = {}
+var _party_cache: Dictionary = {}
+
 ## Built models, by config path and seed (a view cache: the layout is a pure function of
 ## the seed; the game's city is built once per process).
 static var _shared: Dictionary = {}
@@ -141,6 +149,12 @@ func add_recording(key: Vector2i, r: Rect2i, rec: CityLayoutRecorder) -> void:
 ## `defer_rules` leaves the layout rules to the caller (`layout_rules_job`, `CityLayoutRuler.run_job` on a worker,
 ## `CityLayoutRuler.land_job`): the async build keeps the ~5 s of pure rules off the main thread.
 func finish(defer_rules: bool = false) -> void:
+	var gen := CityPlan.plan_config()
+	if fields == null and gen.pg_parcels:
+		var pg := CityA2Builder.pg_buildings(CityPlan.for_seed(city_seed))
+		fields = pg.get("fields")
+	if crossings.is_empty() and gen.pg_streets_graph:
+		crossings = _graph_crossings()
 	var ids: Array = hqs.keys()
 	IdSort.sort_ids(ids)
 	for cid: StringName in ids:
@@ -164,10 +178,37 @@ func finish(defer_rules: bool = false) -> void:
 			ch["top"] = maxf(float(ch["top"]), g + (k + 1) * cfg.hq_tier_bu)
 			prisms.append({"poly": poly, "y0": g + k * cfg.hq_tier_bu, "h": cfg.hq_tier_bu, "taper": 1.0,
 				"ink": Palette.corp_color(cid), "terr": cid, "key": 7919 + k, "building": buildings, "cell": r,
-				"centre": Vector2(wc.x, wc.z), "chunk": key, "hq": true, "ground": g})
+				"centre": Vector2(wc.x, wc.z), "chunk": key, "hq": true, "ground": g, "bid": -1, "part": 0, "parts_n": 1,
+				"h_top": (k + 1) * cfg.hq_tier_bu})
 		buildings += 1
 	if not defer_rules:
 		_apply_layout_rules()
+
+
+## The crossings of the cached street graph of this seed (see `crossings`).
+func _graph_crossings() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var cs := CityA2Builder.pg_streets_if_built(CityPlan.for_seed(city_seed))
+	if cs == null or cs.graph == null:
+		return out
+	var g := cs.graph
+	var deg := PackedInt32Array()
+	deg.resize(g.nodes.size())
+	var best := PackedInt32Array()
+	best.resize(g.nodes.size())
+	best.fill(99)
+	for e in g.edge_count():
+		var cls: int = g.edge_class[e]
+		if cls < CityStreets.ARTERIAL or cls > CityStreets.LANE:
+			continue
+		for nd: int in [g.edge_a[e], g.edge_b[e]]:
+			deg[nd] += 1
+			best[nd] = mini(best[nd], cls)
+	for nd in g.nodes.size():
+		if deg[nd] >= 3:
+			var p := g.nodes[nd] / cs.mpc
+			out.append({"lot": Vector2i(floori(p.x), floori(p.y)), "class": best[nd]})
+	return out
 
 
 ## NA-11: the layout rules on a whole city (not on a part of it), when the content registry holds the corporations. Sets
@@ -215,9 +256,11 @@ static func prism_of(p_cfg: CityConfig, e: Dictionary) -> Dictionary:
 		var w := CityIsoCamera.lot_to_world(p_cfg, p)
 		poly.append(Vector2(w.x, w.z))
 	var wc := CityIsoCamera.lot_to_world(p_cfg, c)
-	return {"poly": poly, "y0": float(e["z0"]) * p_cfg.height_px_bu, "h": float(e["h"]) * p_cfg.height_px_bu,
+	var h_bu := float(e["h"]) * p_cfg.height_px_bu
+	return {"poly": poly, "y0": float(e["z0"]) * p_cfg.height_px_bu, "h": h_bu,
 		"taper": float(e["taper"]), "ink": e["ink"], "terr": e["terr"], "key": int(e["key"]), "cell": e["cell"],
-		"centre": Vector2(wc.x, wc.z), "hq": false}
+		"centre": Vector2(wc.x, wc.z), "hq": false, "bid": int(e.get("bid", -1)), "part": int(e.get("part", 0)),
+		"parts_n": int(e.get("parts_n", 1)), "h_top": float(e["h_top"]) * p_cfg.height_px_bu if e.has("h_top") else (float(e["z0"]) * p_cfg.height_px_bu + h_bu)}
 
 
 ## The world box of chunk `key`: its lots, grown to every prism it holds (a merged cell or an
@@ -240,6 +283,58 @@ func chunk_aabb(key: Vector2i) -> AABB:
 	var box := AABB(lo, hi - lo)
 	ch["box"] = box
 	return box
+
+
+## PG4q: the prisms (massing parts, bottom to top) of S5 building `bid` (empty for a non-S5 building). Built once, in prism order.
+func prisms_of_building(bid: int) -> PackedInt32Array:
+	if _bid_prisms.is_empty():
+		for n in prisms.size():
+			var b: int = prisms[n]["bid"]
+			if b < 0:
+				continue
+			var arr: PackedInt32Array = _bid_prisms.get(b, PackedInt32Array())
+			arr.append(n)
+			_bid_prisms[b] = arr
+		if _bid_prisms.is_empty():
+			_bid_prisms[-1] = PackedInt32Array()
+	return _bid_prisms.get(bid, PackedInt32Array())
+
+
+## PG4q: the share (0..1) of prism `n`'s wall that faces world direction `dir` (FacadeRules DIRS: +x, -x, +z, -z) and is hidden by a
+## neighbour (a party wall: no windows). Only the bottom part of an S5 building has party walls.
+func prism_party_fraction(n: int, dir: int) -> float:
+	var f := _party_dirs(n)
+	return f[dir] if not f.is_empty() else 0.0
+
+
+## The party fractions of prism `n` per world direction (empty when it has none).
+func _party_dirs(n: int) -> PackedFloat32Array:
+	if fields == null:
+		return PackedFloat32Array()
+	if _party_cache.has(n):
+		return _party_cache[n]
+	var out := PackedFloat32Array()
+	var pr: Dictionary = prisms[n]
+	var bid: int = pr["bid"]
+	if bid >= 0 and int(pr["part"]) == 0 and (pr["poly"] as PackedVector2Array).size() == 4:
+		var poly: PackedVector2Array = pr["poly"]
+		var c := (poly[0] + poly[1] + poly[2] + poly[3]) * 0.25
+		var own_m := maxf(float(pr["h"]) * cfg.fr_m_per_bu, 0.01)
+		for e in 4:
+			var ph := fields.party_h[bid * CityBuildingFields.FACES + e]
+			if ph <= 0.0:
+				continue
+			var a := poly[e]
+			var b := poly[(e + 1) % 4]
+			var nrm := (b - a).orthogonal().normalized()
+			if nrm.dot((a + b) * 0.5 - c) < 0.0:
+				nrm = -nrm
+			if out.is_empty():
+				out.resize(4)
+			var d := FacadeRules.dir_of(nrm)
+			out[d] = maxf(out[d], clampf(ph / own_m, 0.0, 1.0))
+	_party_cache[n] = out
+	return out
 
 
 ## The chunk keys, sorted (row by row).

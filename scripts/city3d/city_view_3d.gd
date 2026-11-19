@@ -223,6 +223,8 @@ var facade_view: StringName = &"":
 		facade_view = v
 		_apply_facade()
 var _facade_tex: ImageTexture = null
+## PG4q: the per-prism building fields (`CityBFieldImage`) the building shader reads for party walls.
+var _bf_tex: ImageTexture = null
 ## Packed facade specs per city (city seed and prism count): one CPU pass shared by every view of that city.
 static var _facade_cache: Dictionary = {}
 
@@ -267,6 +269,32 @@ func _build_facade() -> void:
 	if model != null and can_render() and (cfg.fr_on or facade_rules == 1):
 		_facade_tex = ImageTexture.create_from_image(facade_image(cfg, model))
 	_apply_facade()
+
+
+## PG4q: uploads the per-prism building fields (S5 / PG2 data) and switches the shader's party-wall rule on (only with a stack-on model).
+func _build_bfields() -> void:
+	_bf_tex = null
+	if model != null and can_render() and model.fields != null:
+		_bf_tex = ImageTexture.create_from_image(CityBFieldImage.of(model))
+	if _building_mat != null:
+		_building_mat.set_shader_parameter(&"bf_on", 1.0 if _bf_tex != null else 0.0)
+		if _bf_tex != null:
+			_building_mat.set_shader_parameter(&"bf_tex", _bf_tex)
+
+
+## PG4q: the instances of S5 building `bid` (one per massing part, bottom to top): [{"chunk": Vector2i, "mm": MultiMesh, "index": int,
+## "prism": int}]. The planning overlay (art's RV5 per-building stop outlines on a separate per-chunk MultiMesh) builds from this; none of
+## the building MultiMesh's INSTANCE_CUSTOM channels is free for it.
+func building_instances(bid: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if model == null:
+		return out
+	for n: int in model.prisms_of_building(bid):
+		var at: Array = _inst_of.get(n, [])
+		if at.is_empty() or not is_instance_valid(at[0]):
+			continue
+		out.append({"chunk": model.prisms[n]["chunk"], "mm": at[0], "index": at[1], "prism": n})
+	return out
 
 
 ## Sets the building material's rules-path uniforms (on only with a spec texture for this model).
@@ -1786,6 +1814,7 @@ func _on_model(m: CityModel) -> void:
 			return da < db
 		return a.y < b.y if a.y != b.y else a.x < b.x)
 	_build_facade()
+	_build_bfields()
 	if not can_render():
 		# Headless: the model answers picking; nothing is drawn.
 		_pending.clear()
@@ -2406,7 +2435,7 @@ func _build_neon(m: CityModel) -> void:
 		if zr_hidden.has(n9) or zr_flat.has(n9) or wall_skip.has(n9) or _in_cleared(p9["centre"]) or (not pocket_lots.is_empty() and pocket_lots.has((p9["cell"] as Rect2i).position) and (p9["cell"] as Rect2i).size == Vector2i.ONE):
 			continue
 		shown.append(p9)
-	var quads := CityNeonKit.plan(cfg, shown, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots)
+	var quads := CityNeonKit.plan(cfg, shown, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots, m.crossings, m.fields)
 	if art_look and cfg.corp_color_on and cfg.r6_look:
 		var sc := warm_strip_context(m)
 		if not cfg.traffic_corp_colour_on:

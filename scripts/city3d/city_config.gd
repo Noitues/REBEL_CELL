@@ -582,6 +582,9 @@ func _init() -> void:
 @export var neon_streak_bu: float = 20.0
 @export var neon_streak_gain: float = 0.4
 @export var neon_crown_min_h: float = 40.0
+## PG4q: the traffic (0..1) a street class index gives a wall that looks onto it (CityStreetsConfigData.CLASSES order: motorway, arterial, collector, local, lane, service, stair), and the half side (lots) of the built-lot square a graph crossing needs `neon_hotspot_min_built` lots in.
+@export var neon_class_tr: PackedFloat32Array = PackedFloat32Array([0.0, 0.9, 0.6, 0.3, 0.1, 0.1, 0.0])
+@export var neon_hotspot_graph_radius: int = 3
 @export var neon_crown_share: float = 0.8
 @export var neon_crown_h_bu: float = 1.0
 @export var neon_crown_gain: float = 1.2

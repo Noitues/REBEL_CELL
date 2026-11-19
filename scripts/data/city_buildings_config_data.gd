@@ -23,6 +23,30 @@ const TYPES: Array[StringName] = [&"rowhouse", &"walkup", &"res_slab", &"res_tow
 ## Heights are scaled to the block's floor-area target this many passes (re-rounded to whole storeys each time).
 @export var budget_passes: int = 2
 
+@export_group("Tower heights (A-206)")
+## PG4q: a corp tower (an HQ precinct parcel) draws its height from this range (m): the old corp range of the lot city (101 to 424).
+@export var corp_tower_range_m: Vector2 = Vector2(101.0, 424.0)
+## The old corp ranges by corporation territory (m; `city_a2_heights` of the lot city): a campus tower, and an assembled tower site inside
+## that corporation's territory, draws from the territory's range; a campus in a territory without a row from `corp_tower_range_m`.
+@export var corp_ranges_m: Dictionary = {
+	&"halcyon": Vector2(101.01, 282.828), &"meridian": Vector2(50.505, 141.414), &"orbital": Vector2(161.616, 424.242), &"solace": Vector2(121.212, 343.434),
+}
+## An assembled tower site draws from [tower_lo, 1] x min(this cap by use class, tower_boost x the block's max height).
+@export var tower_cap_m: Dictionary = {&"office": 250.0, &"retail": 250.0, &"residential": 200.0}
+@export var tower_boost: float = 2.0
+## The old city's x1.9 spike on about 6 % of tower lots, the rise near an HQ (x hq_rise_k at the HQ, 1 from hq_rise_m on) and a small
+## landmark spike on an assembled tower site.
+@export var spike_share: float = 0.06
+@export var spike_k: float = 1.9
+@export var hq_rise_k: float = 1.2
+@export var hq_rise_m: float = 1090.0
+@export var landmark_share: float = 0.01
+@export var landmark_k: float = 1.5
+## The tallest building (m).
+@export var tower_h_max_m: float = 450.0
+## Type -> slenderness (height to the least footprint side) of a tower; any other type keeps `slender_max`.
+@export var slender_by_type: Dictionary = {&"corp_tower": 14.0, &"office_tower": 11.0, &"res_tower": 9.0}
+
 @export_group("Storeys")
 ## Use class -> storey height (m), and the ground storey (m); a retail ground storey is `retail_ground_m`.
 @export var storey_m: Dictionary = {&"office": 3.9, &"retail": 5.0, &"residential": 3.0, &"industrial": 6.0}
@@ -117,6 +141,20 @@ func validate() -> PackedStringArray:
 			or tower_setback_m.x < 0.0 or tower_setback_m.y < tower_setback_m.x or second_p < 0.0 or second_p > 1.0 \
 			or second_at <= 0.0 or second_at >= 1.0 or corp_storey_m <= 0.0 or corp_ground_m <= 0.0 or retail_ground_m <= 0.0:
 		out.append("City buildings: budget, storey, footprint and massing numbers are out of range.")
+	if corp_tower_range_m.x <= 0.0 or corp_tower_range_m.y < corp_tower_range_m.x or tower_boost < 1.0 or spike_share < 0.0 or spike_share > 1.0 \
+			or landmark_share < 0.0 or landmark_share > 1.0 or spike_k < 1.0 or landmark_k < 1.0 or hq_rise_k < 1.0 or hq_rise_m <= 0.0 \
+			or tower_h_max_m < corp_tower_range_m.y:
+		out.append("City buildings: the tower height numbers are out of range.")
+	for t: Variant in corp_ranges_m:
+		var r: Vector2 = corp_ranges_m[t]
+		if r.x <= 0.0 or r.y < r.x or r.y > tower_h_max_m:
+			out.append("City buildings: corp_ranges_m %s is out of range." % String(t))
+	for c: StringName in [&"office", &"retail", &"residential"]:
+		if float(tower_cap_m.get(c, 0.0)) <= 0.0:
+			out.append("City buildings: tower_cap_m needs %s." % c)
+	for t: StringName in [&"corp_tower", &"office_tower", &"res_tower"]:
+		if float(slender_by_type.get(t, 0.0)) < slender_max:
+			out.append("City buildings: slender_by_type %s must be at least slender_max." % t)
 	if corp_tower_h_m < office_tower_h_m or shed_h_m <= 0.0 or warehouse_h_m <= shed_h_m or rowhouse_storeys < 1 or walkup_storeys < rowhouse_storeys:
 		out.append("City buildings: the type thresholds are out of order.")
 	return out
