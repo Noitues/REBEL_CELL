@@ -53,6 +53,9 @@ static func cells(b: BRaidBoard) -> void:
 	var held_at: int = int(b.model.piece(b.held).get("at", -1)) if b.held != "" else -1
 	var ids: Array = legal_cells(b).keys()
 	ids.sort()
+	if b.rv5:
+		_cells_v5(b, ids, lit, held_at, k)
+		return
 	for c in ids:
 		var ci: int = int(c)
 		if ci < 0 or ci >= b.polys.size():
@@ -84,6 +87,26 @@ static func cells(b: BRaidBoard) -> void:
 		# pass 8: the held piece's own legal cells ringed in the IN HAND yellow
 		if b.held != "" and lit.has(ci) and not used:
 			b.draw_polyline(ring, Color(Palette.NOTE_YELLOW, 0.9 * k), nl.tac_cell_rim_px * 1.6, true)
+
+
+## RV5 (A-211): the v5 board's cells: flat fills, no rims, pips or rings. Free: warm white; with an item held its legal
+## cells gold and the other cells warm white x cell_other_k; an occupied cell has no fill (RaidHoloLook).
+static func _cells_v5(b: BRaidBoard, ids: Array, lit: Dictionary, held_at: int, k: float) -> void:
+	var hl: RaidHoloLook = RaidHoloLook.shared()
+	for c in ids:
+		var ci: int = int(c)
+		if ci < 0 or ci >= b.polys.size():
+			continue
+		var state: String = b.cell_state(ci)
+		if state == BRaidBoard.CELL_TAKEN or ci == held_at:
+			continue
+		var col: Color = hl.cell_free
+		if b.held != "":
+			col = hl.cell_held if lit.has(ci) else Color(hl.cell_free, hl.cell_free.a * hl.cell_other_k)
+		var poly := PackedVector2Array()
+		for q in b.polys[ci]:
+			poly.append(b.centers[ci] + (q - b.centers[ci]) * hl.cell_inset)
+		b.draw_colored_polygon(poly, Color(col, col.a * k))
 
 
 static func tactics(b: BRaidBoard, font: Font) -> void:
@@ -122,46 +145,48 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 		for q in base + top:
 			bb = bb.expand(q)
 		avoid.append(bb.grow(4.0))
-		# the pips: core_max cells over the prism, lit = the core left
-		var cmax: int = b.rs.lv.core
-		var cnow: int = int(b.rs.d["core"])
-		var pw := Vector2(12.0, 8.0)
-		var gap: float = 3.0
-		var row: float = cmax * pw.x + (cmax - 1) * gap
-		# A-206: the CORE label leads the pips on their plate (the old view's CORE chip, kept on the overhead plan)
-		var ct: String = b.tr("CORE")
-		var cfs: int = nl.post_label_px
-		var cw: float = bf.get_string_size(ct, HORIZONTAL_ALIGNMENT_LEFT, -1, cfs).x + 8.0
-		var ph: float = maxf(pw.y, cfs * 1.1)
-		var p0: Vector2 = Vector2(bb.get_center().x - (row + cw) * 0.5 + cw, bb.position.y - 16.0 - (ph - pw.y))
-		var plate := Rect2(p0 - Vector2(8.0 + cw, 6.0 + (ph - pw.y) * 0.5), Vector2(row + cw + 16.0, ph + 12.0))
-		# pass 11: the core and its pips are laid first: the plate steps up clear of the crew posts' shields
-		var shields: Array[Rect2] = []
-		for po0 in b.model.posts():
-			var pc1: int = int(po0["cell"])
-			if pc1 >= 0 and pc1 < b.centers.size():
-				var sr: float = nl.post_r * 1.5
-				shields.append(Rect2(b.centers[pc1] - Vector2(sr, sr), Vector2(sr * 2.0, sr * 2.5)).grow(3.0))
-		for it in 8:
-			var hit: bool = false
-			for sh0 in shields:
-				if sh0.intersects(plate):
-					hit = true
+		# RV5: no pips bar on the v5 board (the HUD's CORE n/N is the one count)
+		if not b.rv5:
+			# the pips: core_max cells over the prism, lit = the core left
+			var cmax: int = b.rs.lv.core
+			var cnow: int = int(b.rs.d["core"])
+			var pw := Vector2(12.0, 8.0)
+			var gap: float = 3.0
+			var row: float = cmax * pw.x + (cmax - 1) * gap
+			# A-206: the CORE label leads the pips on their plate (the old view's CORE chip, kept on the overhead plan)
+			var ct: String = b.tr("CORE")
+			var cfs: int = nl.post_label_px
+			var cw: float = bf.get_string_size(ct, HORIZONTAL_ALIGNMENT_LEFT, -1, cfs).x + 8.0
+			var ph: float = maxf(pw.y, cfs * 1.1)
+			var p0: Vector2 = Vector2(bb.get_center().x - (row + cw) * 0.5 + cw, bb.position.y - 16.0 - (ph - pw.y))
+			var plate := Rect2(p0 - Vector2(8.0 + cw, 6.0 + (ph - pw.y) * 0.5), Vector2(row + cw + 16.0, ph + 12.0))
+			# pass 11: the core and its pips are laid first: the plate steps up clear of the crew posts' shields
+			var shields: Array[Rect2] = []
+			for po0 in b.model.posts():
+				var pc1: int = int(po0["cell"])
+				if pc1 >= 0 and pc1 < b.centers.size():
+					var sr: float = nl.post_r * 1.5
+					shields.append(Rect2(b.centers[pc1] - Vector2(sr, sr), Vector2(sr * 2.0, sr * 2.5)).grow(3.0))
+			for it in 8:
+				var hit: bool = false
+				for sh0 in shields:
+					if sh0.intersects(plate):
+						hit = true
+						break
+				if not hit:
 					break
-			if not hit:
-				break
-			plate.position.y -= 10.0
-			p0.y -= 10.0
-		b.draw_rect(plate, _k(Color(nl.tac_plate, 0.85), k))
-		b.draw_rect(plate, _k(cc, k), false, 1.5)
-		b.draw_string(bf, Vector2(plate.position.x + 7.0, plate.get_center().y + cfs * 0.36), ct, HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, _k(cc.lightened(0.45), k))
-		for i in cmax:
-			var r := Rect2(p0 + Vector2(i * (pw.x + gap), 0.0), pw)
-			if i < cnow:
-				b.draw_rect(r, _k(Palette.hp_color(float(cnow) / float(maxi(1, cmax))), k))
-			else:
-				b.draw_rect(r, _k(cc, k), false, 1.0)
-		avoid.append(plate)
+				plate.position.y -= 10.0
+				p0.y -= 10.0
+			b.draw_rect(plate, _k(Color(nl.tac_plate, 0.85), k))
+			b.draw_rect(plate, _k(cc, k), false, 1.5)
+			b.draw_string(bf, Vector2(plate.position.x + 7.0, plate.get_center().y + cfs * 0.36), ct, HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, _k(cc.lightened(0.45), k))
+			for i in cmax:
+				var r := Rect2(p0 + Vector2(i * (pw.x + gap), 0.0), pw)
+				if i < cnow:
+					b.draw_rect(r, _k(Palette.hp_color(float(cnow) / float(maxi(1, cmax))), k))
+				else:
+					b.draw_rect(r, _k(cc, k), false, 1.0)
+			avoid.append(plate)
 	# pieces take their cells: labels keep clear of them
 	for pc in b.model.pieces():
 		var at: int = int(pc["at"])
@@ -181,12 +206,13 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 		b.draw_rect(r2, _k(nl.lane_badge_ink, k), false, 2.5)
 		b.draw_string(bf, Vector2(r2.position.x + 11.0, r2.end.y - fs * 0.32), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _k(nl.lane_badge_ink.lightened(0.3), k))
 		avoid.append(r2.grow(3.0))
-	# the crew posts: a shield (crew) marker, the label on the first side clear of the pieces, the core and badges
+	# the crew posts: a shield marker (a diamond inside, A-213), the label on the first side clear of the pieces, the core and badges
 	var post_at: Dictionary = {}
 	# pass 7: a post label ranks below the core pips and the lit cells: it keeps clear of the cells too, and with no
 	# clear side it is dropped (the shield marker stays)
 	var cell_av: Array[Rect2] = []
-	for lc in legal_cells(b).keys():
+	# RV5: on the v5 board the flat cells are under the labels (the lot-sized cells would leave a post no side)
+	for lc in ([] if b.rv5 else legal_cells(b).keys()):
 		if int(lc) >= 0 and int(lc) < b.polys.size():
 			var cr := Rect2(b.polys[int(lc)][0], Vector2.ZERO)
 			for q in b.polys[int(lc)]:
@@ -205,8 +231,9 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 		b.draw_colored_polygon(sh, _k(Color(nl.tac_plate, 0.92), k))
 		b.draw_polyline(shl, _k(Color(nl.post_ink, 0.35), k), 8.0, true)
 		b.draw_polyline(shl, _k(nl.post_ink, k), 2.4, true)
-		b.draw_circle(c + Vector2(0.0, -r * 0.35), r * 0.28, _k(nl.post_ink, k))
-		b.draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.5, r * 0.45), c + Vector2(r * 0.5, r * 0.45), c + Vector2(r * 0.3, 0.0), c + Vector2(-r * 0.3, 0.0)]), _k(nl.post_ink, k))
+		# A-213 (no people in the art): the shield holds a plain diamond, not a head-and-shoulders figure
+		var dm: Vector2 = c + Vector2(0.0, -r * 0.1)
+		b.draw_colored_polygon(PackedVector2Array([dm + Vector2(0.0, -r * 0.5), dm + Vector2(r * 0.42, 0.0), dm + Vector2(0.0, r * 0.5), dm + Vector2(-r * 0.42, 0.0)]), _k(nl.post_ink, k))
 		var cs: String = String(po.get("cs", "")).to_upper()
 		var t: String = "%s %s" % [cs, b.tr("POST")]
 		var lw: float = bf.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.post_label_px).x + 12.0
@@ -224,6 +251,8 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 			if not hit:
 				lr = cand
 				break
+		if not lr.has_area() and b.rv5:
+			lr = Rect2(c + picks[0], Vector2(lw, lh))  # RV5: the post's name is its one mark on the map: always shown
 		if not lr.has_area():
 			continue
 		b.draw_rect(lr, _k(Color(nl.tac_plate, 1.0), k))

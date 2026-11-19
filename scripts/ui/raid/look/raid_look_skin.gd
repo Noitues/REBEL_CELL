@@ -465,7 +465,8 @@ func _grade_city(st: Array) -> void:
 	var pic: TextureRect = view.city_picture() if view.has_method("city_picture") else null
 	if pic == null or not is_instance_valid(pic):
 		return
-	if not look.raid_grade_on:
+	# RV5: the v5 planning board is the city's own holo pass: no spot grade (warm pools) over it
+	if not look.raid_grade_on or (view.has_method("rv5_marks") and view.rv5_marks()):
 		pic.material = null
 		return
 	if not (pic.material is ShaderMaterial) or (pic.material as ShaderMaterial).shader != GRADE_SHADER:

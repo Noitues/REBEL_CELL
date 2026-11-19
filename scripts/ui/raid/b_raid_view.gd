@@ -420,6 +420,7 @@ func _process(delta: float) -> void:
 	_follow_held()
 	if holo_on():
 		_holo_process(delta)
+		_rv5_process(delta)
 	if blending():
 		_blend_t += delta * Motion.speed
 		_blend_apply()
@@ -750,6 +751,9 @@ func _build_held_sticker() -> void:
 	var is_dev: bool = String(pc["kind"]) == BRaidPlaceModel.DEVICE
 	var key: String = String(pc["key"])
 	var col: Color = Palette.CRT_AMBER if is_dev else BRaidLook.weapon_color(gs.RK, key)
+	if rv5_marks():
+		_build_held_chip(key, is_dev, col)
+		return
 	var sz: Vector2 = TRAY_TILE * HELD_SCALE
 	var pn := PanelContainer.new()
 	pn.name = "HeldSticker"
@@ -782,12 +786,39 @@ func _build_held_sticker() -> void:
 	_follow_held()
 
 
+## RV5 (A-211): the pointer carries a small item chip (RaidHoloLook drag_px, untilted, no badge or shadow); the tray
+## slot shows IN HAND.
+func _build_held_chip(key: String, is_dev: bool, col: Color) -> void:
+	var px: float = RaidHoloLook.shared().drag_px * _u()
+	var sz := Vector2(px, px)
+	var pn := PanelContainer.new()
+	pn.name = "HeldSticker"
+	pn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pn.custom_minimum_size = sz
+	pn.size = sz
+	pn.add_theme_stylebox_override("panel", BRewardLook.box(BRewardLook.BODY, BRewardLook.DIE_CUT, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
+	pn.add_child(BHqLook.icon(gs.RK, key, is_dev, sz * 0.7, Color(col.lerp(Palette.PAPER, 0.6))))
+	var root := Control.new()
+	root.name = "HeldRoot"
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.size = sz
+	root.add_child(pn)
+	add_child(root)
+	_held_sticker = root
+	_follow_held()
+
+
 ## Moves the held sticker: it hangs below and left of the pointer (HELD_CURSOR_GAP), never on it, so the slot under the pointer
 ## and the TARGET chip beside it stay visible (SC5h; the board's own hover marks the slot).
 func _follow_held() -> void:
 	if _held_sticker == null or not is_instance_valid(_held_sticker):
 		return
 	var at: Vector2 = get_local_mouse_position() if is_inf(pointer_seam.x) else pointer_seam
+	if rv5_marks():
+		# RV5: the small chip rides below right of the pointer (RaidHoloLook drag_off_px), always shown
+		_held_sticker.position = at + RaidHoloLook.shared().drag_off_px * _u()
+		_held_sticker.visible = true
+		return
 	_held_sticker.position = at + Vector2(-_held_sticker.size.x, 0.0) + HELD_CURSOR_GAP
 	# RS1b pass 7 (judge raid_ig10): over a cell it may take, the board's see-through ghost stands in for the sticker
 	_held_sticker.visible = not (board != null and is_instance_valid(board) and board.ghost_shown())
@@ -1457,6 +1488,9 @@ func _holo_seat(cfg: CityConfig, lk: RaidNoirStageLook, base: CityIsoCamera, rt:
 		# A-205: the planning board is the live raid view's own overhead pose (planning framed on the stops);
 		# A-206: execution frames the active stop's zone as the color city's execution does (exec_live_zoom)
 		_cam_h = _live_camera(r, true)
+		if rv5_on() and step() == STEP_PLAN:
+			# RV5: the v5 planning pose (pitch, yaw, orthographic, RaidHoloLook frame_lots across), on the active stop
+			_cam_h = _rv5_camera(cfg, r, focus, safe)
 		if step() == STEP_PLAYBACK:
 			# the overhead pose framed on the zone ring (the lanes run in from off frame), filling the safe rect
 			var ce: CityIsoCamera = cc.copy()
@@ -1611,6 +1645,9 @@ func _holo_dress(r: Rect2) -> void:
 		noir_stage.set_holo(1.0, 1.0)
 		# A-205: with the holoboard off the city ghosts only while the camera moves (deepest mid-move)
 		var mg: float = 1.0 - (1.0 - lk.holo_ghost_city_a) * sin(PI * clampf(_holo, 0.0, 1.0)) if board_off() else 1.0
+		# RV5: the holo board is the ghost (city_post's holo stage), not the picture's dim
+		if rv5_on():
+			mg = 1.0
 		_tex.modulate = Color(mg, mg, mg, 1.0)
 		var gm: ShaderMaterial = _tex.material as ShaderMaterial
 		if gm != null and gm.shader == GHOST_SHADER:
@@ -1632,6 +1669,9 @@ func _holo_dress(r: Rect2) -> void:
 		noir_stage.set_holo(hb, smoothstep(lk.holo_city_span.x, lk.holo_city_span.y, _holo))
 	board.holo = true
 	board.holo_k = smoothstep(lk.holo_tac_span.x, lk.holo_tac_span.y, _holo)
+	# RV5: the v5 board's own marks while planning on it (cells, lanes, pins, legs; no tags, no core pips, no pencil)
+	board.rv5 = rv5_marks()
+	_rv5_marks(cfg, cam)
 	var sp: String = step()
 	var fk: float = (1.0 - smoothstep(0.0, 1.0, _holo)) if sp == STEP_PLAYBACK else 0.0
 	if _pic_mat != null:
@@ -1707,9 +1747,18 @@ func _holo_dress(r: Rect2) -> void:
 		var lw: PackedVector3Array = _lane_world(cfg, g, at, lk, p)
 		if lw.size() < 2:
 			continue
+		# RV5: a lane no unit takes this round is not drawn (the intel counts are the real state)
+		if board.rv5 and not counts.is_empty() and int(counts.get(char(65 + p.id), 0)) <= 0:
+			continue
 		# A-203 pass 6: the lane as one heavy arrowed path, from its spawn badge outside the zone along the real lane
 		# cells to the cell before the core (resampled so the chevrons run evenly round the turns)
 		var pts := PackedVector2Array()
+		var rv5_mouth: Vector3 = lw[0]
+		if board.rv5:
+			# RV5: the lane runs once from the board's edge (off the frame) in; its chip sits at the mouth (the zone edge)
+			var dir: Vector3 = (lw[0] - lw[1]).normalized()
+			rv5_mouth = lw[0] - dir * cell_bu * lk.lane_out_cells
+			lw.insert(0, lw[0] + dir * RaidHoloLook.shared().frame_lots * cfg.lot_bu)
 		for i in range(1, lw.size()):
 			var sub: int = 6
 			for j in sub:
@@ -1724,7 +1773,7 @@ func _holo_dress(r: Rect2) -> void:
 			continue
 		var ln2 := Line2D.new()
 		ln2.points = pts
-		ln2.width = lk.lane_width_px * r.size.y / 1080.0
+		ln2.width = (RaidHoloLook.shared().lane_px if board.rv5 else lk.lane_width_px) * r.size.y / 1080.0
 		ln2.texture_mode = Line2D.LINE_TEXTURE_STRETCH
 		ln2.joint_mode = Line2D.LINE_JOINT_ROUND
 		var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
@@ -1743,17 +1792,30 @@ func _holo_dress(r: Rect2) -> void:
 		lm.set_shader_parameter(&"halo_alpha", 0.6)
 		lm.set_shader_parameter(&"chev_thick_px", 5.5)
 		lm.set_shader_parameter(&"chev_half_px", 14.0)
+		if board.rv5:
+			# RV5: the corp's lane in HARM (no new red), its own rail in HARM too
+			lm.set_shader_parameter(&"core_color", Palette.HARM.lightened(0.35))
+			lm.set_shader_parameter(&"glow_color", Palette.HARM)
 		ln2.material = lm
 		# a lit rail under the chevrons so the lane reads as a path on the bright board
 		var rail := Line2D.new()
 		rail.points = pts
 		rail.width = ln2.width * 0.4
-		rail.default_color = Color(lk.lane_badge_ink, 0.75)
+		rail.default_color = Color(Palette.HARM if board.rv5 else lk.lane_badge_ink, 0.75)
 		rail.joint_mode = Line2D.LINE_JOINT_ROUND
 		_holo_lanes.add_child(rail)
 		_holo_lanes.add_child(ln2)
 		var letter: String = char(65 + p.id)
-		board.holo_badges.append({"at": cam.project(lw[0]), "letter": letter, "n": int(counts.get(letter, 0))})
+		var chip_at: Vector2 = cam.project(rv5_mouth if board.rv5 else lw[0])
+		if board.rv5:
+			# RV5: the mouth as seen: where the lane comes into the board's safe frame (the zone edge when that is in it)
+			var sf: Rect2 = _holo_safe(r).grow(-lk.lane_badge_px * 2.0)
+			if not sf.has_point(chip_at):
+				for q2 in pts:
+					if sf.has_point(q2):
+						chip_at = q2
+						break
+		board.holo_badges.append({"at": chip_at, "letter": letter, "n": int(counts.get(letter, 0))})
 	# FREE CELLS under the CORE chip
 	board.holo_free_at = Vector2.INF
 	var core_chip: Control = find_child("CoreChip", true, false) as Control
@@ -1830,6 +1892,231 @@ func _holo_dress(r: Rect2) -> void:
 		buttons["ViewToggle"] = vt
 	elif vt != null:
 		vt.queue_free()
+
+
+# --- RV5 holo planning board (A-211) ------------------------------------------------------------------------------------
+
+## RV5: the board's eased share (0 = the city as it is, 1 = the planning board), seconds into the ping cycle (captures set
+## it), and whether the ping clock is held (captures and the lab step it themselves).
+var _rv5_k: float = 0.0
+var rv5_ping_t: float = 0.0
+var rv5_ping_hold: bool = false
+var _rv5_key: String = ""
+## Tools only (parity capture, holo lab): >= 0 holds the board's share there (frame-time A/B, slider previews).
+var rv5_k_override: float = -1.0
+
+
+## RV5 (A-211, the user's v5 pick): true when planning shows the v5 holo board on the live city (RaidHoloLook on, over
+## the A-205 overhead planning).
+func rv5_on() -> bool:
+	return board_off() and RaidHoloLook.shared().on
+
+
+## RV5: the board's share now, eased (city_post's `holo_k`).
+func rv5_share() -> float:
+	if rv5_k_override >= 0.0:
+		return rv5_k_override
+	return smoothstep(0.0, 1.0, _rv5_k)
+
+
+## RV5: true while the planning board's marks replace the A-205 planning marks (planning on the v5 board).
+func rv5_marks() -> bool:
+	return rv5_on() and step() == STEP_PLAN
+
+
+## RV5: the planning pose: RaidHoloLook pitch / yaw, orthographic, `frame_lots` lots across a REF_W wide picture, the
+## active stop at the safe rect's centre.
+func _rv5_camera(cfg: CityConfig, r: Rect2, focus: Vector3, safe: Rect2) -> CityIsoCamera:
+	var hl: RaidHoloLook = RaidHoloLook.shared()
+	var c: CityIsoCamera = _live_camera(r, true)
+	c.pitch_deg = hl.pitch_deg
+	c.yaw_deg = hl.yaw_deg
+	c.fov_deg = 0.0
+	c.shift_y = 0.0
+	c.roll_deg = 0.0
+	c.viewport = r.size
+	# `frame_lots` across the whole window (REF_W wide at 1080p): the picture's share of it
+	c.ortho = hl.frame_lots * cfg.lot_bu * r.size.x / maxf(_vs().x, 1.0)
+	c.target = focus
+	c.pan_px(c.project(focus) - safe.get_center())
+	return c
+
+
+## RV5: eases the board's share toward the step's (planning = 1) over the transition's time, runs the ping clock while
+## motion plays (reduced motion: no ping, the static frame) and hands the look to the city.
+func _rv5_process(delta: float) -> void:
+	if not rv5_on():
+		if _city != null and _city.holo_k > 0.0:
+			_city.set_holo(0.0, {})
+		return
+	var goal: float = 1.0 if step() == STEP_PLAN else 0.0
+	if not is_equal_approx(_rv5_k, goal):
+		if Motion.animating() and _holo_seen:
+			_rv5_k = move_toward(_rv5_k, goal, delta * Motion.speed / maxf(RaidNoirStageLook.shared().holo_s, 0.001))
+		else:
+			_rv5_k = goal
+	if Motion.animating() and not rv5_ping_hold:
+		rv5_ping_t += delta * Motion.speed
+	rv5_apply()
+
+
+## RV5: the city's holo look now (RaidHoloLook in BU and picture px, the active stop, the ping), the stop outlines.
+func rv5_apply() -> void:
+	if _city == null or _city.model == null:
+		return
+	var k: float = rv5_share()
+	if k <= 0.0 and _city.holo_k <= 0.0:
+		return
+	var hl: RaidHoloLook = RaidHoloLook.shared()
+	var lk: RaidNoirStageLook = RaidNoirStageLook.shared()
+	var cfg: CityConfig = CityView3D.CONFIG
+	var focus: Vector3 = _city.ground_world(target_lot())
+	var s: float = _board_rect().size.y / 1080.0
+	_city.set_holo(k, rv5_params(hl, hl.grid_lots * cfg.lot_bu, cfg.lot_bu, focus, s, rv5_ping_t, Motion.animating() or rv5_ping_hold))
+	_city.set_holo_outline_look(hl.outline_px, hl.outline_glow_px, hl.outline_glow_k, hl.outline_gain, hl.outline_normal_edge,
+		hl.depth_edge)
+	_rv5_outlines(cfg, hl)
+
+
+## RV5: city_post's holo uniforms (without the `holo_` prefix) for look `hl`: grid pitch `grid_bu`, `lot` BU a lot, the
+## active stop at `focus`, picture scale `s` (px at 1080p), the ping `ping_t` seconds into its cycle (`pinging` false =
+## none: the reduced-motion static frame).
+static func rv5_params(hl: RaidHoloLook, grid_bu: float, lot: float, focus: Vector3, s: float, ping_t: float,
+		pinging: bool) -> Dictionary:
+	var rad: float = fmod(maxf(ping_t, 0.0), hl.ping_period_s) * hl.ping_lots_s * lot
+	var half: float = hl.ping_width_lots * lot * 0.5
+	var amp: float = 0.0
+	if pinging:
+		amp = hl.ping_amp * smoothstep(0.0, half * 2.0, rad) * (1.0 - smoothstep(0.0, hl.ping_reach_lots * lot, rad))
+	return {"plate": _v3(hl.plate), "grid_col": _v3(hl.grid_col), "grid": Vector4(grid_bu, hl.grid_px * s, hl.grid_gain, 0.0),
+		"grid_fall": Vector2(hl.grid_fall_lots * lot, hl.grid_floor),
+		"fill": Vector4(hl.fill.r, hl.fill.g, hl.fill.b, hl.fill.a), "wire": _v3(hl.wire),
+		"wire_k": Vector4(hl.wire_gain, hl.normal_edge, hl.depth_edge, 0.0), "glow": Vector2(hl.glow_px * s, hl.glow_k),
+		"centre": focus, "fall": Vector4(hl.fall_lots * lot, hl.fall_floor, hl.facet_k, hl.facet_pow), "ground_y": focus.y,
+		"above": hl.above_bu, "ping": Vector4(rad, half, amp, hl.ping_wire)}
+
+
+static func _v3(c: Color) -> Vector3:
+	return Vector3(c.r, c.g, c.b)
+
+
+## RV5: the stops on the route now with a live role: [{id, role, at: Vector3 (world, the stop's road point: the nearest
+## point of the route's legs to its node), color, mark}], END, THEN, TARGET (the active stop last, so it wins).
+func rv5_stops() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if _holo_rt.is_empty() or noir_stage == null or not is_instance_valid(noir_stage):
+		return out
+	var cfg: CityConfig = CityView3D.CONFIG
+	var hl: RaidHoloLook = RaidHoloLook.shared()
+	var tops: Dictionary = {}
+	for nt: Dictionary in noir_stage.node_tops:
+		tops[String(nt["id"])] = nt["top"]
+	var segs: Array[PackedVector2Array] = []
+	for lg: Dictionary in _holo_rt["legs"]:
+		var w := PackedVector2Array()
+		for lp: Vector2 in lg["lots"]:
+			var q: Vector3 = CityIsoCamera.lot_to_world(cfg, lp)
+			w.append(Vector2(q.x, q.z))
+		segs.append(w)
+	var rank: Dictionary = {RaidStopMarks.END: 0, RaidStopMarks.THEN: 1, RaidStopMarks.TARGET: 2}
+	for st: Dictionary in _holo_rt["stops"]:
+		var role: String = String(st["live"])
+		var id: String = String(st["id"])
+		if role == "" or not tops.has(id):
+			continue
+		var t3: Vector3 = tops[id]
+		var p := Vector2(t3.x, t3.z)
+		var best: Vector2 = p
+		var bd: float = INF
+		for w2: PackedVector2Array in segs:
+			for i in range(1, w2.size()):
+				var q2: Vector2 = Geometry2D.get_closest_point_to_segment(p, w2[i - 1], w2[i])
+				if q2.distance_to(p) < bd:
+					bd = q2.distance_to(p)
+					best = q2
+		var gy: float = 0.0
+		if _city != null and _city.model != null:
+			gy = _city.ground_world(CityIsoCamera.world_to_lot(cfg, Vector3(best.x, 0.0, best.y))).y
+		out.append({"id": id, "role": role, "at": Vector3(best.x, gy, best.y), "color": hl.role_color(role),
+			"mark": "hq" if id == RaidRoute.HQ else role, "rank": int(rank.get(role, 0))})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a["rank"]) != int(b["rank"]):
+			return int(a["rank"]) < int(b["rank"])
+		return String(a["id"]) < String(b["id"]))
+	return out
+
+
+## RV5: the active stop's legal cells' centres (world X/Z), cell ids ascending.
+func rv5_cells_world() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if board == null or not is_instance_valid(board) or board.model == null:
+		return out
+	var cfg: CityConfig = CityView3D.CONFIG
+	var g: RaidGrid = board.rs.grid
+	var ids: Array = RaidHoloDraw.legal_cells(board).keys()
+	ids.sort()
+	for c in ids:
+		if int(c) < 0 or int(c) >= g.cells.size():
+			continue
+		var cl: RaidGrid.Cell = g.cells[int(c)]
+		var w: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, cl.x, cl.y, target_lot()))
+		out.append(Vector2(w.x, w.z))
+	return out
+
+
+## RV5: the stop and cell buildings' outlines (RaidHoloKeep over the live city's prisms), recomputed when the stop, the
+## step or the legal cells change.
+func _rv5_outlines(cfg: CityConfig, hl: RaidHoloLook) -> void:
+	var cells: PackedVector2Array = rv5_cells_world()
+	var key: String = "%s|%s|%s|%d|%s" % [str(gs.c.rctx.get("seed")), str(gs.c.rctx.get("stopIdx")), step(), cells.size(),
+		str(_holo_rt.get("cur", -1))]
+	if key == _rv5_key:
+		return
+	var stops: Array[Dictionary] = rv5_stops()
+	if stops.is_empty():
+		return
+	_rv5_key = key
+	var sl: Array[Dictionary] = []
+	for s0: Dictionary in stops:
+		var a: Vector3 = s0["at"]
+		sl.append({"at": Vector2(a.x, a.z), "color": s0["color"]})
+	var grs: Array[Dictionary] = RaidHoloKeep.groups(_city.model.prisms, sl, cells, hl.target, cfg.lot_bu, hl)
+	_city.set_holo_outlines(grs)
+
+
+## RV5: the planning board's marks through `cam`: the route legs in the stop colours along the streets and the stop pins
+## on the road (RaidNoirTags in its rv5 mode: no map stop tags).
+func _rv5_marks(cfg: CityConfig, cam: CityIsoCamera) -> void:
+	var hl: RaidHoloLook = RaidHoloLook.shared()
+	var on: bool = rv5_marks()
+	_noir_tags.rv5 = on
+	_noir_tags.rv5_legs = []
+	_noir_tags.rv5_pins = []
+	if not on or _holo_rt.is_empty():
+		_noir_tags.queue_redraw()
+		return
+	var s: float = _board_rect().size.y / 1080.0
+	var kind_col: Dictionary = {"target": hl.target, "then": hl.then, "end": hl.end}
+	var ground: bool = _city != null and _city.model != null
+	for lg: Dictionary in _holo_rt["legs"]:
+		var kd: String = String(lg.get("kind", ""))
+		if not kind_col.has(kd):
+			continue  # a walked leg is behind us (the stop's fate shows on the strip)
+		var pts := PackedVector2Array()
+		for lp: Vector2 in lg["lots"]:
+			var pp: Vector2 = cam.project(_city.ground_world(lp) if ground else CityIsoCamera.lot_to_world(cfg, lp))
+			if pp != Vector2.INF:
+				pts.append(pp)
+		if pts.size() > 1:
+			_noir_tags.rv5_legs.append({"pts": pts, "ink": kind_col[kd]})
+	for s0: Dictionary in rv5_stops():
+		var sp: Vector2 = cam.project(s0["at"])
+		if sp != Vector2.INF:
+			_noir_tags.rv5_pins.append({"at": sp, "mark": s0["mark"], "ink": s0["color"]})
+	_noir_tags.rv5_pin_px = hl.pin_px * s
+	_noir_tags.rv5_lift_px = hl.pin_lift_px * s
+	_noir_tags.rv5_leg_px = hl.leg_px * s
+	_noir_tags.queue_redraw()
 
 
 ## The HELD / LOST beat, once, when the stop's last round has played to its last tick.

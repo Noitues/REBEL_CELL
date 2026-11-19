@@ -58,6 +58,9 @@ var holo_k: float = 0.0
 var holo_core: Dictionary = {}
 var holo_badges: Array[Dictionary] = []
 var holo_free_at: Vector2 = Vector2.INF
+## RV5 (A-211, set by the view): the v5 planning board's marks: flat cells, no hover hatch, ghost, snap ring or held
+## counter (the held item's legal cells carry placement; the tray shows IN HAND).
+var rv5: bool = false
 ## The holo layer's own marks this draw (board px: the core, its pips, the pieces, the badges, the post labels).
 var holo_blocked: Array[Rect2] = []
 var _mouse: Vector2 = Vector2.INF
@@ -678,6 +681,8 @@ func _device_token(c: Vector2, px: float, key: String) -> bool:
 func _draw_hover(font: Font, px: float, fs: int) -> void:
 	if hover < 0 or hover >= centers.size():
 		return
+	if held != "" and rv5:
+		return
 	if held != "":
 		var why: Dictionary = model.why(held, hover)
 		# RS1b pass 7 (judge raid_ig10: "valid / invalid tint; the ghost must not hide its cell"): the target cell tinted
@@ -883,7 +888,7 @@ func slot_count() -> Vector2i:
 ## counter chip under it.
 func _draw_held() -> void:
 	var at: Vector2 = held_at()
-	if at == Vector2.INF or not look_on:
+	if at == Vector2.INF or not look_on or rv5:
 		return
 	var g: Dictionary = gear_of(model.piece(held))
 	var k: float = tag_k() * look.held_grow
@@ -916,7 +921,7 @@ func _lay_pencil() -> void:
 	if _pencil == null:
 		_pencil = PencilSet.under(self)
 	_pencil.begin()
-	if held != "" and hover >= 0 and hover < centers.size() and frame.is_empty() and model != null and model.planning() \
+	if held != "" and not rv5 and hover >= 0 and hover < centers.size() and frame.is_empty() and model != null and model.planning() \
 			and model.why(held, hover).is_empty() and not (look.ghost_card_snap and ghost_shown()):
 		var b: Rect2 = PencilShapes.bounds(polys[hover])
 		_pencil.circle("snap", centers[hover], b.size * 0.5 * look.snap_ring_share, GreasePencilMark.Ink.PLAN)

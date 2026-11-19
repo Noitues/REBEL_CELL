@@ -30,6 +30,15 @@ var live_avoid: Array[Rect2] = []
 ## Pass 8: the held piece's card on the pointer (Rect2() = none): no label lays under it.
 var held_avoid: Rect2 = Rect2()
 var look: RaidNoirStageLook = RaidNoirStageLook.shared()
+## RV5 (A-211, set by the view): the v5 planning board's marks instead of the tags: the route legs [{pts, ink}] along the
+## streets and the stop pins [{at (the road point), mark, ink}], `rv5_pin_px` across, `rv5_lift_px` above the road on a
+## thin stem. No map stop tags (the HUD strip names the stops), no rings.
+var rv5: bool = false
+var rv5_legs: Array = []
+var rv5_pins: Array = []
+var rv5_pin_px: float = 30.0
+var rv5_lift_px: float = 20.0
+var rv5_leg_px: float = 3.0
 
 
 func _init() -> void:
@@ -69,6 +78,9 @@ func _draw() -> void:
 	if mono != null:
 		font = mono
 	var fs: int = look.tag_px
+	if rv5:
+		_draw_rv5()
+		return
 	if threat.size() > 1:
 		_threat()
 	# A-203 pass 5: one layout pass (RaidLabelLayout): the tags in priority order (the stop fought first, then the
@@ -207,10 +219,25 @@ func _draw() -> void:
 		_corp_plate(font)
 
 
+## RV5: the legs (a dark under-stroke, then the stop colour) and the pins (stem from the road point, the marker lifted).
+func _draw_rv5() -> void:
+	placed = []
+	for lg: Dictionary in rv5_legs:
+		var pts: PackedVector2Array = lg["pts"]
+		draw_polyline(pts, Color(Palette.NOIR_SKY, 0.8), rv5_leg_px + 3.0, true)
+		draw_polyline(pts, lg["ink"], rv5_leg_px, true)
+	for pn: Dictionary in rv5_pins:
+		var at: Vector2 = pn["at"]
+		var top: Vector2 = at - Vector2(0.0, rv5_lift_px)
+		draw_line(at, top, Color(pn["ink"], 0.9), 1.5, true)
+		draw_circle(at, 2.5, pn["ink"])
+		placed.append(_marker(top, String(pn["mark"]), pn["ink"], rv5_pin_px * 0.5 - 3.0, false))
+
+
 ## Pass 6: a stop's endpoint marker at `at` on the route (`mark`: target = a reticle, then = a flag, hq = a heart,
 ## fell = a cross, else a ring), in `ink` on a dark disc; returns the rect it covers.
-func _marker(at: Vector2, mark: String, ink: Color) -> Rect2:
-	var r: float = look.marker_r
+func _marker(at: Vector2, mark: String, ink: Color, radius: float = -1.0, rings: bool = true) -> Rect2:
+	var r: float = look.marker_r if radius <= 0.0 else radius
 	draw_circle(at, r + 3.0, Palette.NOIR_SKY)
 	draw_arc(at, r + 3.0, 0.0, TAU, 28, ink, 2.0, true)
 	match mark:
@@ -223,9 +250,10 @@ func _marker(at: Vector2, mark: String, ink: Color) -> Rect2:
 			draw_colored_polygon(PackedVector2Array([at + Vector2(-r * 0.35, -r * 0.75), at + Vector2(r * 0.7, -r * 0.4),
 				at + Vector2(-r * 0.35, -r * 0.05)]), ink)
 		"hq":
-			# pass 11: our HQ ringed in the Cell's pink (the route's end, home)
-			draw_arc(at, r + 9.0, 0.0, TAU, 32, Palette.CELL_PINK, 3.0, true)
-			draw_arc(at, r + 14.0, 0.0, TAU, 32, Color(Palette.CELL_PINK, 0.35), 2.0, true)
+			# pass 11: our HQ ringed in the Cell's pink (the route's end, home); RV5: no rings (A-210)
+			if rings:
+				draw_arc(at, r + 9.0, 0.0, TAU, 32, Palette.CELL_PINK, 3.0, true)
+				draw_arc(at, r + 14.0, 0.0, TAU, 32, Color(Palette.CELL_PINK, 0.35), 2.0, true)
 			var h: float = r * 0.42
 			draw_circle(at + Vector2(-h, -h * 0.5), h, ink)
 			draw_circle(at + Vector2(h, -h * 0.5), h, ink)
@@ -236,7 +264,7 @@ func _marker(at: Vector2, mark: String, ink: Color) -> Rect2:
 			draw_line(at + Vector2(r, -r) * 0.55, at + Vector2(-r, r) * 0.55, ink, 3.0, true)
 		_:
 			draw_arc(at, r * 0.45, 0.0, TAU, 20, ink, 2.5, true)
-	var rr: float = r + (16.0 if mark == "hq" else 3.0)
+	var rr: float = r + (16.0 if mark == "hq" and rings else 3.0)
 	return Rect2(at - Vector2(rr, rr), Vector2(rr, rr) * 2.0)
 
 
