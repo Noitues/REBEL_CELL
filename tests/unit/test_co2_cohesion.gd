@@ -460,3 +460,49 @@ func test_title_backdrop_blur_is_uniform() -> void:
 			if look.focus_at(Vector2(0.5, (float(y) + 0.5) / float(h))) > 0.0:
 				sharp += 1
 		assert_eq(sharp, 0, "no sharper rows at %d" % h)
+
+
+## CO2 batch 3 pencil: the loot pick's tether is one wax pencil path (PencilSet in PLAN ink) from the lifted sticker to
+## the deck pocket's mouth, with no arrowhead; it goes when the pick is released.
+func test_pick_tether_is_one_wax_path() -> void:
+	var host := Control.new()
+	host.size = Vector2(1280, 720)
+	add_child_autofree(host)
+	var pocket := DeckPocket.new()
+	pocket.position = Vector2(100, 200)
+	host.add_child(pocket)
+	var sticker := Control.new()
+	sticker.position = Vector2(600, 220)
+	sticker.size = Vector2(120, 120)
+	host.add_child(sticker)
+	var peel := StickerPeel.new()
+	host.add_child(peel)
+	peel.show_lifted(sticker, pocket)
+	await wait_physics_frames(3)
+	var strokes: Array[PackedVector2Array] = peel.tether_strokes()
+	assert_eq(strokes.size(), 1, "one path, no arrowhead strokes")
+	var set_node: PencilSet = peel.get_meta(PencilSet.META, null)
+	assert_not_null(set_node, "the tether is laid in the wax pencil set")
+	assert_eq(StickerPeel.TETHER_INK, GreasePencilMark.Ink.PLAN, "the selection loop's ink")
+	assert_false(FileAccess.get_file_as_string("res://scripts/ui/b_reward/notebook/sticker_peel.gd").contains("NotebookInk.arrow"),
+		"no felt-tip arrow")
+	peel.release()
+	assert_eq(peel.tether_strokes().size(), 0, "released: no tether")
+
+
+## CO2 batch 3 stickers: a dialog's key hints never sit over a sticker's cut edge: a sticker answer has no KeyHint label
+## child; its key is on its own line under the die-cut (key_hint), which the sticker's height makes room for.
+func test_dialog_key_hints_stay_off_the_stickers() -> void:
+	var plain := ConfirmDialog.new("Go?", "GO", "CANCEL")
+	var quit := ConfirmDialog.new("Quit?", "QUIT", "KEEP GOING", "QUIT", "", false, "", "")
+	quit.use_terminal_yes("QUIT", "")
+	for d: ConfirmDialog in [plain, quit]:
+		add_child_autofree(d)
+	await wait_physics_frames(3)
+	for d: ConfirmDialog in [plain, quit]:
+		for n in d.find_children("*", "SendItSticker", true, false):
+			var st := n as SendItSticker
+			assert_null(st.get_node_or_null(KeyBind.HINT_NAME), "%s: no key label over the sticker" % st.name)
+			assert_true(st.key_hint in [ConfirmDialog.YES_HINT, ConfirmDialog.NO_HINT], "%s: its key on its own line" % st.name)
+			assert_ne(KeyBind.hint_of(st), "", "%s: still bound to its key" % st.name)
+	assert_eq(quit.yes_button.text.right(7), ConfirmDialog.YES_HINT, "the terminal answer keeps [ENTER] in its text")
