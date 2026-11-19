@@ -2430,3 +2430,9 @@ Panel: LENS_common and LENS_house now exempt the portraits.
 10. Events: stub them (no CRT terminal work now).
 11. Kept rule lines: cut them all.
 12. Paper-look reference frames: user asked to be shown. Open.
+
+## A-218 (2026-11-19): user rulings on the show-me sheets
+1. Raid board marks: grease pencil (marks_style = pencil), "a little bit brighter". Legal cells: no bright glow squares, "something more like XCOM": thin bright tile edges brighter at corners and intersections, very faint fill, a grid laid on the ground. User reference: D:/rc_tmp/critic/panel/refs/raid_plan/direction/cell_treatment_reference.png (direction for the cell treatment only; no tooltip, no figures).
+2. Legal cells return to single lots (1 lot).
+3. HQ hub: no discernible difference from the approved frame, so it stays as is. House-rule exemption for its neon traces, NEXT pointer and BUY pills.
+4. Paper looks approved: loot notebook page, terminal notebook page, run-end printout, campaign dossier (refs set "paper").
