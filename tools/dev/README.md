@@ -18,3 +18,5 @@ logs (Sept–Nov 2026, ~355k sub-agent turns):
 
 Logs from `check.py` go to `D:/rc_tmp/checks/<worktree folder>/` (override with `RC_SCRATCH`). On this machine plain
 `bash` in PowerShell is WSL's; `check.py` finds Git for Windows' bash next to git.
+
+The project hooks in .claude/settings.json run through tools/hooks/run_hook.py (found from the cwd, then $CLAUDE_PROJECT_DIR): a stale project dir (removed worktree) used to make python exit 2, which blocks the tool call; now it falls back, or fails open.
