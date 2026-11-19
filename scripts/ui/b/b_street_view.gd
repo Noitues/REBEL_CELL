@@ -624,7 +624,7 @@ func _kit_compose(s: StreetState, log: bool) -> void:
 			boxes[id] = NetrunKitStage.box_on(kst.kit, boxes[id], rr[id])
 	if log and cfg.zr_e_kit_log_misses:
 		for ms: String in res["missed"]:
-			print("NetrunKit miss: ", ms)
+			push_warning("NetrunKit miss: %s" % ms)
 
 
 ## N3D spike 3: the street's vault room (its last layer's one room, as NetrunB4Marks.marks_of), -1 for none.
