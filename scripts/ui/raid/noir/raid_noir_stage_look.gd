@@ -399,6 +399,8 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var marker_r: float = 13.0
 ## How many rings out (24 px each) a stop label searches round its marker before it is dropped.
 @export var tag_rings: int = 10
+## Pass 9: the longest leader from a stop's marker to its label, px.
+@export var tag_max_lead_px: float = 150.0
 ## Pass 7: on the briefing a stop's marker snaps onto the dashed raid path when it lies within this many px of it.
 @export var marker_snap_px: float = 220.0
 ## Pass 8: stop markers closer than this put their labels on opposite sides.
@@ -406,7 +408,7 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## Pass 8: while a piece is held, the legal cells it cannot take stay at this alpha (its own at full, ringed).
 @export var tac_cell_unlit_alpha: float = 0.6
 ## Pass 8: the device plates on the feed ("MINE . ARMED"): small HUD glass plates at this px.
-@export var device_tag_px: int = 13
+@export var device_tag_px: int = 17
 @export var badge_px: int = 14
 
 @export_group("Holo city view")
@@ -478,8 +480,9 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var tac_zone_dash_m: Vector2 = Vector2(6.0, 2.8)
 @export var tac_zone_w_m: float = 0.9
 @export var tac_zone_fill: float = 0.08
-@export var tac_cell_fill: Color = Color("#29E6FF")
-@export var tac_cell_line: Color = Color("#A6F8FF")
+## Pass 9: the legal cells in their own hue (the old view's drop-ok green, Palette.GAIN), off the cyan city.
+@export var tac_cell_fill: Color = Palette.GAIN
+@export var tac_cell_line: Color = Color("#C2F5C2")
 @export var tac_cell_used: Color = Color("#FFE6A8")
 @export var tac_cell_fill_alpha: float = 0.62
 @export var tac_cell_used_alpha: float = 0.34
@@ -510,6 +513,8 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## the raiding corp's palette color (Palette.corp_color), false = `hostile_fixed`; an open question for the user.
 @export var hostile_corp_color: bool = true
 @export var hostile_fixed: Color = Palette.CORP_REBEL_CELL
+## Pass 9: the baked unit-icon set in `hostile_fixed`'s ink (assets/raid/icons/<set>_*), for the corp card's icons.
+@export var hostile_fixed_icons: StringName = &"rebel_cell"
 ## The capture's `--hostile=` override (-1 = the knob, 1 = the corp's color, 0 = the fixed one).
 static var hostile_override: int = -1
 @export var feed_tilt_deg: float = 1.2
@@ -579,7 +584,9 @@ static var hostile_override: int = -1
 ## drone framing; the zone's core and the lane mouths stay in frame).
 @export var exec_city_zoom: float = 0.95
 ## Pass 7: the corp units' discs on the city feed at this many times `foe_r_px` (D1's big stacked mass).
-@export var exec_city_unit_k: float = 1.6
+@export var exec_city_unit_k: float = 1.9
+## Pass 9: the lanes on the city feed: a small chevron pair `lane_mark_px` long at each lane's mouth, pointing in.
+@export var lane_mark_px: float = 22.0
 ## The holoboard's stop buildings: their columns `holo_beam_k` x beam_k; relief shading on the lot wire. Pass 7 raised
 ## the lit stop towers, columns, relief and falloff floor (the board read sterile).
 @export var holo_beam_k: float = 4.0

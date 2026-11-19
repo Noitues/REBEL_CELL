@@ -151,6 +151,9 @@ func _draw() -> void:
 			# and the label is its own marker's: no other stop's marker lies nearer to it
 			var cq: Rect2 = cands[ci0]
 			var od: float = at.distance_to(at.clamp(cq.position, cq.end))
+			# pass 9: a leader no longer than `tag_max_lead_px` (a label far from its stop is dropped, not strung out)
+			if od > look.tag_max_lead_px:
+				continue
 			var mine: bool = true
 			for t3: Dictionary in order:
 				var o3: Vector2 = t3["at"]

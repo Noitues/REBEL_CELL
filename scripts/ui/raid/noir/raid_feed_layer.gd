@@ -34,6 +34,8 @@ var _plates: Array = []
 var _boxes: Array[Rect2] = []
 ## Pass 8: true while the verdict beat shows: only the boxes stay (no tags, plates, tracers, chips or event pops).
 var _quiet: bool = false
+## Pass 9: the lanes' mouths on screen ({at, dir, letter}), drawn as small chevrons on the city feed.
+var lane_marks: Array = []
 ## The zone's boundary (this layer's px) for the city feed.
 var zone_pts: PackedVector2Array = PackedVector2Array()
 
@@ -53,6 +55,29 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## Pass 9: the lanes on the city feed: at each lane's mouth a small cyan chevron pair pointing in, and its letter.
+func _lane_marks(mono: Font, s: float) -> void:
+	var a: float = feed_k
+	var L: float = look.lane_mark_px * s
+	var ink: Color = Color(look.lane_badge_ink, a)
+	for lm: Dictionary in lane_marks:
+		var p: Vector2 = lm["at"]
+		var d: Vector2 = lm["dir"]
+		var o: Vector2 = d.orthogonal()
+		for i in 2:
+			var tip: Vector2 = p - d * (L * 1.6 + L * 0.9 * i)
+			var arm := PackedVector2Array([tip - d * L * 0.7 + o * L * 0.6, tip, tip - d * L * 0.7 - o * L * 0.6])
+			draw_polyline(arm, Color(Palette.NET_BG_OUTER, 0.8 * a), 7.0 * s, true)
+			draw_polyline(arm, ink, 3.5 * s, true)
+		var lt: String = String(lm["letter"])
+		var fs: int = int(look.device_tag_px * 1.3 * s)
+		var lp: Vector2 = p - d * (L * 4.2)
+		var lw: float = mono.get_string_size(lt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var br := Rect2(lp - Vector2(lw * 0.5 + 5.0 * s, fs * 0.7), Vector2(lw + 10.0 * s, fs * 1.4))
+		draw_style_box(GlassPanel.make(look.lane_badge_ink, Color(look.tac_plate, 0.95), 1.0), br)
+		draw_string(mono, Vector2(br.position.x + 5.0 * s, br.end.y - fs * 0.35), lt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+
+
 ## The corp units' size factor: `exec_city_unit_k` on the city feed, 1 on the holoboard (eased with the feed).
 func _unit_k() -> float:
 	return lerpf(1.0, look.exec_city_unit_k, feed_k)
@@ -69,7 +94,7 @@ func beat_on() -> bool:
 
 ## The hostile ink: the raiding corp's palette color, or the fixed one (RaidNoirStageLook hostile_corp_color).
 func hostile() -> Color:
-	var corp_on: bool = look.hostile_corp_color if RaidNoirStageLook.hostile_override < 0 else RaidNoirStageLook.hostile_override == 1
+	var corp_on: bool = view.hostile_corp_on() if view != null else look.hostile_corp_color
 	if corp_on and view != null and view.raid_corp() != &"":
 		return Palette.corp_color(view.raid_corp())
 	return look.hostile_fixed
@@ -140,6 +165,7 @@ func _draw() -> void:
 	_lay.setup(Rect2(Vector2(0, 90.0 * s), size - Vector2(0, 90.0 * s)), blocked)
 	if feed_k > 0.0:
 		_zone_core(mono, s)
+		_lane_marks(mono, s)
 	_plates = []
 	_boxes = []
 	_plates_open = true
@@ -374,6 +400,9 @@ func _plate(mono: Font, r: Rect2, t: String, fill: Color, ink: Color, s: float, 
 		if edge.a > 0.0:
 			draw_rect(pr, edge, false, 2.0 * s)
 	draw_string(mono, Vector2(pr.position.x + 5.0 * s, pr.end.y - h * 0.24), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+	if hud:
+		# pass 9: the device state in readable type: a second pass 1 px over (bold)
+		draw_string(mono, Vector2(pr.position.x + 6.0 * s, pr.end.y - h * 0.24), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 
 
 ## Our placed devices in the city feed: an ours box with "{DEVICE} . ARMED" until the device's event fired.

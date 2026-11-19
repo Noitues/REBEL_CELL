@@ -234,6 +234,12 @@ func noir_2d() -> bool:
 
 
 ## A-203: true when the raid shows in the holo mode (the city view and the holoboard on the noir stage).
+## A-203 pass 9: true when foes show in the raiding corp's own ink (RaidNoirStageLook hostile_corp_color, or the
+## capture override), false = the fixed hostile ink.
+func hostile_corp_on() -> bool:
+	return RaidNoirStageLook.shared().hostile_corp_color if RaidNoirStageLook.hostile_override < 0 else RaidNoirStageLook.hostile_override == 1
+
+
 func holo_on() -> bool:
 	return noir_stage != null and is_instance_valid(noir_stage) and RaidLook.shared().noir_holo()
 
@@ -626,6 +632,9 @@ func _build_hud(sp: String, st: BRaidState) -> void:
 	if sp == STEP_PLAN and RaidLook.shared().intel_on_map_only:
 		units = [] as Array[Dictionary]
 	corp_card = BRaidCorpCard.new()
+	# A-203 pass 9: the card's unit icons in the same ink as the board's foe tokens
+	if holo_on() and not hostile_corp_on():
+		corp_card.icon_corp = RaidNoirStageLook.shared().hostile_fixed_icons
 	add_child(corp_card)
 	# RS1b pass 11 (judge raid_ig14: "let the board breathe"): the card at RaidLook hud_card_k of its size
 	var ck: float = RaidLook.shared().hud_card_k
@@ -1581,6 +1590,16 @@ func _holo_dress(r: Rect2) -> void:
 		if _noir_tags.zone != zone_k:
 			_noir_tags.zone = zone_k
 			_noir_tags.queue_redraw()
+		# pass 9: the lanes' mouths for the city feed's edge chevrons (screen point, inward direction, letter)
+		feed.lane_marks = []
+		for p3 in g.paths:
+			if p3.cells.size() >= 2:
+				var m0: RaidGrid.Cell = g.cells[p3.cells[0]]
+				var m1: RaidGrid.Cell = g.cells[p3.cells[1]]
+				var s0: Vector2 = cam.project(CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, m0.x, m0.y, at)))
+				var s1: Vector2 = cam.project(CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, m1.x, m1.y, at)))
+				if s0 != Vector2.INF and s1 != Vector2.INF:
+					feed.lane_marks.append({"at": s0 + r.position, "dir": (s1 - s0).normalized(), "letter": char(65 + p3.id)})
 		feed.position = Vector2.ZERO
 		feed.size = size
 		move_child(feed, -1)
