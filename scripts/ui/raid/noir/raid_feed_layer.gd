@@ -690,13 +690,13 @@ func _crew(mono: Font, s: float) -> void:
 		var c: Vector2 = b.position + b.centers[pc]
 		var r: float = look.foe_r_px * 1.2 * s
 		var sh := PackedVector2Array([c + Vector2(-r, -r), c + Vector2(r, -r), c + Vector2(r, r * 0.3), c + Vector2(0, r * 1.3), c + Vector2(-r, r * 0.3)])
-		draw_colored_polygon(sh, Palette.NOIR_NODE_CYAN)
+		draw_colored_polygon(sh, look.feed_post_ink)
 		var shl: PackedVector2Array = sh.duplicate()
 		shl.append(sh[0])
 		draw_polyline(shl, Palette.NET_BG_OUTER, 2.0 * s, true)
 		draw_circle(c + Vector2(0, -r * 0.3), r * 0.3, Palette.NET_BG_OUTER)
 		var cs: String = String(po.get("cs", "")).to_upper()
-		_plate(mono, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), cs, Palette.NOIR_NODE_CYAN, Palette.INK, s, true)
+		_plate(mono, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), cs, look.feed_post_ink, Palette.INK, s, true)
 
 
 ## The HELD / LOST beat: Anton on a band above the zone (clear of the core and post), slammed in (1.6 to 1 over
@@ -704,9 +704,9 @@ func _crew(mono: Font, s: float) -> void:
 func _verdict(disp: Font, mono: Font, s: float) -> void:
 	# pass 7: the HUD's plate language (the ROUND panel's glass, opaque), sized to the verdict, centred over the zone and
 	# moved clear of the HUD's panels and the corp's roster card. A loss reads by value and weight: the word in heavy
-	# TEXT_HI on the dark plate with a HARM rule (verdict_lost_dim) or all in the hostile ink (off); a hold in cyan.
+	# TEXT_HI on the dark plate with a HARM rule (verdict_lost_dim) or all in the hostile ink (off); a hold in PROTECT (A-220).
 	var lost_dim: bool = not verdict_held and look.verdict_lost_dim
-	var hue: Color = Palette.NOIR_NODE_CYAN if verdict_held else (Palette.HARM if lost_dim else hostile())
+	var hue: Color = look.verdict_held_ink if verdict_held else (Palette.HARM if lost_dim else hostile())
 	var word_ink: Color = Palette.TEXT_HI if verdict_held or lost_dim else hostile()
 	var u: float = clampf(verdict_t / maxf(look.verdict_slam_s, 0.001), 0.0, 1.0) if Motion.animating() else 1.0
 	var k: float = lerpf(look.verdict_slam_k, 1.0, u * u) - sin(u * PI) * 0.06

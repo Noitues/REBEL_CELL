@@ -188,3 +188,9 @@ func test_held_cells_stay_clearly_brighter_than_the_brighter_rest() -> void:
 	assert_gte(rest, 0.5, "rest edges brightened (A-218b)")
 	assert_gte(held - rest, 0.25, "held edges clearly over the rest (%s vs %s)" % [held, rest])
 	assert_gt(minf(1.0, l.cell_node_a * l.cell_held_edge_k), l.cell_node_a, "held lifts the corner nodes too")
+
+
+## A-220: RaidHoloLook names the type steps itself (so validate_content's -s scan loads it without compiling the UI
+## kit); they are UiTheme's.
+func test_type_steps_are_ui_themes() -> void:
+	assert_eq(RaidHoloLook.TYPE_STEPS, UiTheme.STEPS, "RaidHoloLook.TYPE_STEPS == UiTheme.STEPS")

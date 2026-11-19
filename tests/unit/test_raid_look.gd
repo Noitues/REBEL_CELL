@@ -286,3 +286,13 @@ func test_execute_tokens_default_to_their_meaning() -> void:
 	assert_eq(nl.event_pop_loss_ink, Palette.HARM, "a broken barricade is a loss")
 	assert_false(look.raid_grade_execute_on, "no spot grade (warm pool) on execute")
 	assert_eq(RaidLook.STEP_PLAN, BRaidView.STEP_PLAN, "RaidLook's plan step is the view's")
+
+
+## A-220: our crew posts (shield and plate) and the HELD verdict default to PROTECT, and the feed draws none of its own
+## marks in the noir stage's node cyan.
+func test_posts_and_held_verdict_are_protect() -> void:
+	var nl: RaidNoirStageLook = RaidNoirStageLook.shared()
+	assert_eq(nl.feed_post_ink, Palette.PROTECT, "the crew post shield / plate")
+	assert_eq(nl.verdict_held_ink, Palette.PROTECT, "the HELD verdict")
+	var src: String = FileAccess.get_file_as_string("res://scripts/ui/raid/noir/raid_feed_layer.gd")
+	assert_false(src.contains("NOIR_NODE_CYAN"), "raid_feed_layer names no noir node cyan (its inks are look tokens)")
