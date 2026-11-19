@@ -2292,3 +2292,12 @@ The raid has two views of the same district.
    paths show the connections along the grid.
 3. **Execution** can play on either the holoboard or the city view.
 This supersedes the plan_only blend into the legacy execution view (A-196 note).
+
+### A-204 · 2026-11-18 · User: raid drops the noir city; ghost city on the holoboard; half-res glows OK · LOG
+1. **The noir city is dropped from the raid.** The city view is the normal color city, the live raid view's city. Planning
+   transitions from the color city to the holoboard planning-table outline, and back. This supersedes A-203's "noir city
+   view". The holoboard, the execution-on-either-view rule and the tactical layer stay.
+2. **Enemy colors:** "do what fits the palette". Art's pick is the existing HARM color that the damage chips already
+   use, so a foe and the hurt it does share one hue. It adds no new red and stays behind `hostile_corp_color`.
+3. **Ghost city:** the transition fades the city to a ghost opacity under the holoboard, not to fully transparent.
+4. **Netrun kit:** half-resolution room glows (glow_scale 2) are approved by the designer. The kit stays at 23.5 MB.
