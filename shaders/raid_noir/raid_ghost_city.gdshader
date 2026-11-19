@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // A-204 pass 11: the live color city as a ghost under the holoboard. Its lights (bright pixels: lit windows, signs,
 // emissive trim) keep `light_a` of their value while its diffuse base keeps `base_a`, so the lit city still reads
 // under the holo and the flat areas fall back; `ghost_k` 0 = the plain city, 1 = the full ghost.

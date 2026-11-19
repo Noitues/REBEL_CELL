@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // A-196 blend pass 2 (from the A-202 raid add-on L concept tool): a SOLACE intel lane as flowing ghost chevrons on a Line2D. 1:1 port of src/addons_lib.py
 // lane_layers()/draw_lanes(). The Line2D: points = the lane's real path in screen px, width = width_px,
 // texture_mode = LINE_TEXTURE_STRETCH (UV.x 0..1 along, UV.y 0..1 across), joint_mode = ROUND, a white 1x1
@@ -39,7 +40,7 @@ float chevron(float s, float a, float t, float grow) {
 void fragment() {
 	float s = UV.x * lane_len_px;
 	float a = abs(UV.y - 0.5) * width_px;
-	float t = reduce_motion ? 0.0 : TIME;
+	float t = reduce_motion ? 0.0 : rc_time(TIME);
 	float fade = smoothstep(0.0, fade_in_px, s) * smoothstep(0.0, fade_out_px, lane_len_px - s);
 	if (edge_only) {
 		COLOR = vec4(edge_color, chevron(s, a, t, edge_grow_px) * fade * edge_alpha);

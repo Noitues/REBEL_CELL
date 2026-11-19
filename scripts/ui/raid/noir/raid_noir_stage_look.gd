@@ -484,14 +484,14 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## the grid, curbs and lot wire in falloff from the zone (w = floor + (1 - floor) exp(-(d / reach)^2)), the stop
 ## buildings solid in their leg colors with floor lines, the street strands as three braided noir-blue strands
 ## per street, lit `strand_e` (off route, on route) with a `strand_route_m` falloff.
-@export var holo_plate: Color = Color("#04101F")
-@export var holo_grid_line: Color = Color("#163E70")
+@export var holo_plate: Color = Palette.NOIR_HOLO_PLATE
+@export var holo_grid_line: Color = Palette.NOIR_HOLO_GRID_LINE
 @export var holo_grid_gain: float = 0.4
-@export var holo_curb_line: Color = Color("#2E6FC0")
+@export var holo_curb_line: Color = Palette.NOIR_HOLO_CURB_LINE
 @export var holo_curb_gain: float = 0.55
-@export var holo_bldg_line: Color = Color("#5FA8E8")
+@export var holo_bldg_line: Color = Palette.NOIR_HOLO_BLDG_LINE
 @export var holo_bldg_gain: float = 0.8
-@export var holo_bldg_fill: Color = Color("#0C2E55")
+@export var holo_bldg_fill: Color = Palette.NOIR_HOLO_BLDG_FILL
 @export var holo_bldg_fill_alpha: float = 0.22
 @export var holo_w_grid_px: float = 0.7
 @export var holo_w_bldg_px: float = 1.1
@@ -502,8 +502,8 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var holo_node_floor_m: float = 3.0
 @export var holo_falloff_floor: float = 0.22
 @export var holo_falloff_m: float = 147.0
-@export var strand_holo_ink: Color = Color("#3D7DFF")
-@export var strand_holo_hot: Color = Color("#9CC2FF")
+@export var strand_holo_ink: Color = Palette.NOIR_STRAND_HOLO_INK
+@export var strand_holo_hot: Color = Palette.NOIR_STRAND_HOLO_HOT
 @export var strand_e: Vector2 = Vector2(0.15, 0.75)
 @export var strand_route_m: float = 70.0
 @export var holo_scan_period_px: float = 3.0
@@ -515,22 +515,22 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var holo_band_gain: float = 0.25
 ## raid_table tactical colors and weights: the zone (dashed, fill 0.08), the legal cells, brightest on the board
 ## (fill 0.62, used 0.34, self-lit 0.42, rim 2.6 px x1.35, pips 2.8 px), the core hex, the crew tether, the plates.
-@export var tac_zone: Color = Color("#EAF6FF")
+@export var tac_zone: Color = Palette.NOIR_TAC_ZONE
 @export var tac_zone_dash_m: Vector2 = Vector2(6.0, 2.8)
 @export var tac_zone_w_m: float = 0.9
 @export var tac_zone_fill: float = 0.08
 ## Pass 9: the legal cells in their own hue (the old view's drop-ok green, Palette.GAIN), off the cyan city.
 @export var tac_cell_fill: Color = Palette.GAIN
-@export var tac_cell_line: Color = Color("#C2F5C2")
-@export var tac_cell_used: Color = Color("#FFE6A8")
+@export var tac_cell_line: Color = Palette.NOIR_TAC_CELL_LINE
+@export var tac_cell_used: Color = Palette.NOIR_TAC_CELL_USED
 @export var tac_cell_fill_alpha: float = 0.62
 @export var tac_cell_used_alpha: float = 0.34
 @export var tac_cell_self_lit: float = 0.42
 @export var tac_cell_rim_px: float = 2.6
 @export var tac_cell_pip_px: float = 2.8
-@export var tac_core: Color = Color("#FF4FB8")
-@export var tac_tether: Color = Color("#B8FF5A")
-@export var tac_plate: Color = Color("#0A0F1C")
+@export var tac_core: Color = Palette.NOIR_TAC_CORE
+@export var tac_tether: Color = Palette.NOIR_TAC_TETHER
+@export var tac_plate: Color = Palette.NOIR_TAC_PLATE
 ## The intel lanes (shaders/raid_noir/intel_lane.gdshader, raid_addons lane spec): pass 6, from a spawn origin
 ## `lane_out_cells` cells outside the zone circle along the real lane cells to the cell before the core, `lane_width_px` wide; the A xN badge at the spawn origin.
 @export var lane_out_cells: float = 2.4
@@ -540,10 +540,10 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 @export var lane_badge_ink: Color = Palette.NOIR_NODE_CYAN
 ## Holo execution (T3): corp units warm-white diamonds with a dark rim, fanned out `fan_k` radii when they share a
 ## cell; crew tracers; device pulses as rings at `pulse_rings_m`.
-@export var exec_unit: Color = Color("#F4EFE4")
+@export var exec_unit: Color = Palette.NOIR_EXEC_UNIT
 @export var exec_unit_px: float = 19.0
-@export var exec_tracer: Color = Color("#7FF6FF")
-@export var exec_pulse: Color = Color("#FFE6A8")
+@export var exec_tracer: Color = Palette.NOIR_EXEC_TRACER
+@export var exec_pulse: Color = Palette.NOIR_EXEC_PULSE
 @export var pulse_rings_m: Vector3 = Vector3(10.0, 15.0, 21.0)
 @export var fan_k: float = 1.25
 
@@ -563,7 +563,7 @@ static var hostile_override: int = -1
 @export var feed_vignette: Vector3 = Vector3(0.55, 1.08, 0.58)
 @export var feed_chroma_px: float = 2.0
 @export var feed_desat: float = 0.12
-@export var feed_tint: Color = Color("#CFF6FF")
+@export var feed_tint: Color = Palette.NOIR_FEED_TINT
 @export var feed_tint_k: float = 0.05
 @export var feed_roll_px: float = 70.0
 @export var feed_roll_gain: float = 0.035

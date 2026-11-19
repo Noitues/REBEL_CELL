@@ -5,6 +5,7 @@
 // `normal_edge`, so facade facets stay cyan), about `width_px` at 1080p with a soft glow `glow_px` out at `glow_k`.
 // The fill stays the ghost's. `holo_k` is the board's one transition uniform. Numbers: RaidHoloLook outline_*.
 shader_type spatial;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, cull_back, fog_disabled, shadows_disabled;
 
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;

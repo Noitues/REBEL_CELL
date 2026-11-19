@@ -55,6 +55,7 @@ const ALLOWED := {
 	"scripts/ui/kit/pad_glyph.gd": [2, "SEMANTIC: the platform's face-button colours"],
 	"scripts/ui/kit/portrait_art.gd": [6, SEM_WORLD],
 	"scripts/ui/kit/raid_fx_layer.gd": [3, SEM_NET],
+	"scripts/ui/raid/look/raid_look.gd": [4, "SEMANTIC: the noir route ribbons, their light spill on the road and walls, and the stop ring stack are the net drawn in the 3D city (NET_CYAN means the net, #5CE1FF on every skin)"],
 	"scripts/ui/kit/raid_skin.gd": [2, "SEMANTIC: the default hue of a corp's raid kit (replaced by the corp's own)"],
 	"scripts/ui/kit/raid_speed_strip.gd": [4, ROUTED_TRACK],
 	"scripts/ui/kit/raid_terminal.gd": [1, "CHROME, routed: compares the accent to pick the Cell's CRT, which follows the skin"],

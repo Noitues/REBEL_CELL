@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // A-203: the noir stage's picture (the TextureRect over RaidNoirStage), graded as the holoboard's projection
 // (raid_table T1/T3: scanlines, flicker, roll band; `holo_k`) and as the drone feed (raid_drone feed_spec: scanlines,
 // vignette, lateral chroma, desaturate + tint, roll bar, grain; `feed_k`; the tilt is a camera roll, not here).
@@ -62,8 +63,8 @@ void fragment() {
 	}
 	if (holo_k > 0.0) {
 		float s = 1.0 - h_scan_strength * (0.5 + 0.5 * cos(fc.y / max(h_scan_period * scale, 0.5) * 6.2831853));
-		float fl = 1.0 + h_flicker_amp * sin(TIME * h_flicker_hz * 6.2831853);
-		float by = fract(TIME * h_band_speed);
+		float fl = 1.0 + h_flicker_amp * sin(rc_time(TIME) * h_flicker_hz * 6.2831853);
+		float by = fract(rc_time(TIME) * h_band_speed);
 		float band = 1.0 + h_band_gain * exp(-pow((uv.y - by) / max(h_band_height, 0.001), 2.0));
 		col = mix(col, col * s * fl * band, holo_k);
 	}

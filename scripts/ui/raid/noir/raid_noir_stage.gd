@@ -149,11 +149,6 @@ func build(spec: Dictionary, key: String) -> void:
 	moon.light_energy = lk.moon_energy
 	moon.rotation_degrees = lk.moon_rot_deg
 	_root.add_child(moon)
-	var nn: int = 0
-	for tw0: Dictionary in spec["towers"]:
-		nn += 1 if bool(tw0["node"]) else 0
-	print("NOIRSTAGE build towers=%d nodes=%d chains=%d junctions=%d legs=%d segs=%d" % [(spec["towers"] as Array).size(), nn,
-		(spec["chains"] as Array).size(), (spec["junctions"] as Array).size(), (spec["legs"] as Array).size(), (spec["segs"] as Array).size()])
 	node_tops = []
 	for tw: Dictionary in spec["towers"]:
 		if bool(tw["node"]):
@@ -539,7 +534,7 @@ func _streets(spec: Dictionary) -> MeshInstance3D:
 	var chains: Array = spec["chains"]
 	for i in chains.size():
 		var h: float = fposmod(float(i) * 0.618034, 1.0)
-		ribbon(st, chains[i], hw, lk.bu(lk.strand_lift_m), Color(0.0, 0.0, 0.0, h))
+		ribbon(st, chains[i], hw, lk.bu(lk.strand_lift_m), Color(Palette.CLEAR, h))
 	var mi := MeshInstance3D.new()
 	mi.name = "StreetStrands"
 	mi.mesh = st.commit()
