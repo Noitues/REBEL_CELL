@@ -263,13 +263,25 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## F5 / CO2 batch 3: an answer whose caption does not print its key gets it printed on it: [ENTER] on the commit,
 ## [ESC] on the safe answer (the keyboard's own keys, never pad letters).
+## CO2 batch 3 (house rule 2: nothing pasted over a sticker's cut edge): a sticker answer prints its key on its own line
+## under the die-cut (SendItSticker.key_hint, the row it adds), never as a label over the sticker's corner.
 func _print_answer_keys() -> void:
 	if yes_button != null and not _prints(self, YES_HINT):
-		KeyBind.print_hint(yes_button, KEY_ENTER)
-		_caps_hint(yes_button)
+		_put_key(yes_button, KEY_ENTER, YES_HINT)
 	if no_button != null and not _prints(self, NO_HINT):
-		KeyBind.print_hint(no_button, KEY_ESCAPE)
-		_caps_hint(no_button)
+		_put_key(no_button, KEY_ESCAPE, NO_HINT)
+
+
+func _put_key(b: Button, key: int, hint: String) -> void:
+	var st := b as SendItSticker
+	if st == null:
+		KeyBind.print_hint(b, key)
+		_caps_hint(b)
+		return
+	st.set_meta(KeyBind.META, key)  # the bound key (KeyBind.bound / the playtest bridge), as print_hint sets it
+	st.set_meta(KeyBind.META_SHIFT, false)
+	st.key_hint = hint
+	st._fit_size()
 
 
 ## The key hints the answers print (KeyBind.key_name's "Enter" / "Esc" in the terminal's caps).
