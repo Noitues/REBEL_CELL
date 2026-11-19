@@ -1,0 +1,1079 @@
+class_name NetrunModuleKit
+extends RefCounted
+## N3D spike (2026-11-18): the lit 3D netrun diorama's module builder. Every module (room shell by kind, facade segment,
+## strata slab stack, sewer bore, pipe gallery, stair shaft, street strip, lamp, signs, vehicles, drones, steam, rain, route, backdrop; A-213: no people) is
+## built from parameters and NetrunKit3dDef (content/netrun/netrun_3d_kit.tres) as plain low-poly meshes under one
+## Node3D, lit by the scene. Deterministic: every choice is a draw ArtSeed.derive(seed, NETRUN_KIT_STREAM, ["n3d", ...]),
+## so the same def, seed and parameters give the same nodes (`digest`). View only; it never reads or writes game state.
+## Stage metres: x along the street, y up from grade, z toward the camera; the frontage's facades at z 0.
+
+const SURFACE := preload("res://shaders/netrun3d/n3d_surface.gdshader")
+const WINDOW := preload("res://shaders/netrun3d/n3d_window.gdshader")
+const EMIT := preload("res://shaders/netrun3d/n3d_emit.gdshader")
+const RAIN := preload("res://shaders/netrun3d/n3d_rain.gdshader")
+const GLOW := preload("res://shaders/netrun3d/n3d_glow.gdshader")
+## Small offsets (m) that keep coplanar layers apart.
+const EPS := 0.01
+
+var def: NetrunKit3dDef
+var seed: int
+var _mats: Dictionary = {}
+var _win_mat: ShaderMaterial = null
+
+
+func _init(p_def: NetrunKit3dDef, p_seed: int) -> void:
+	def = p_def
+	seed = p_seed
+
+
+## A draw in [0, 1) for `keys` (pure: ArtSeed on NETRUN_KIT_STREAM; never a global RNG).
+func u(keys: Array) -> float:
+	return ArtSeed.uniform(ArtSeed.derive(seed, String(RngStreams.NETRUN_KIT_STREAM), ["n3d"] + keys))
+
+
+## A dimension of the def (m).
+func d(key: String) -> float:
+	return float(def.dims.get(key, 0.0))
+
+
+# ---------------------------------------------------------------------------------------------------------- materials
+
+## The lit surface material for swatch `name`, with grime `grime` over the wall foot..top (shared per arguments).
+func surface(name: String, grime: float = 0.0, foot: float = 0.0, top: float = 10.0, var_seed: float = 0.0) -> ShaderMaterial:
+	var key: String = "%s|%.3f|%.2f|%.2f|%.2f" % [name, grime, foot, top, var_seed]
+	if _mats.has(key):
+		return _mats[key]
+	var s: Dictionary = def.mat(name)
+	var m := ShaderMaterial.new()
+	m.shader = SURFACE
+	var c: Color = s.get("albedo", Color(0.4, 0.4, 0.4))
+	m.set_shader_parameter(&"albedo", Vector3(c.r, c.g, c.b))
+	m.set_shader_parameter(&"rough", float(s.get("rough", 0.85)))
+	m.set_shader_parameter(&"metal", float(s.get("metal", 0.0)))
+	m.set_shader_parameter(&"pattern", int(s.get("pattern", 0)))
+	m.set_shader_parameter(&"scale", s.get("scale", Vector2.ONE))
+	m.set_shader_parameter(&"var_k", float(s.get("var_k", 0.18)))
+	m.set_shader_parameter(&"wet", float(s.get("wet", 0.0)))
+	var e: Color = s.get("emit", Color.BLACK)
+	m.set_shader_parameter(&"emit", Vector3(e.r, e.g, e.b))
+	m.set_shader_parameter(&"emit_k", float(s.get("emit_k", 0.0)))
+	m.set_shader_parameter(&"seed", var_seed)
+	m.set_shader_parameter(&"grime", grime)
+	m.set_shader_parameter(&"foot_y", foot)
+	m.set_shader_parameter(&"top_y", top)
+	m.set_shader_parameter(&"splash_m", d("splash_m"))
+	m.set_shader_parameter(&"streak_per_m", d("streak_per_m"))
+	_mats[key] = m
+	return m
+
+
+## An emissive (unshaded HDR) material: `mode` per n3d_emit.gdshader, colours `c` / `c2`, gain `k`.
+func emit(c: Color, k: float, mode: int = 0, c2: Color = Color.WHITE, cells: Vector2 = Vector2(6, 18), var_seed: float = 0.0,
+		vertical: bool = false) -> ShaderMaterial:
+	var key: String = "e|%s|%.2f|%d|%s|%s|%.2f|%s" % [c.to_html(), k, mode, c2.to_html(), str(cells), var_seed, str(vertical)]
+	if _mats.has(key):
+		return _mats[key]
+	var m := ShaderMaterial.new()
+	m.shader = EMIT
+	m.set_shader_parameter(&"col", Vector3(c.r, c.g, c.b))
+	m.set_shader_parameter(&"col2", Vector3(c2.r, c2.g, c2.b))
+	m.set_shader_parameter(&"k", k)
+	m.set_shader_parameter(&"mode", mode)
+	m.set_shader_parameter(&"cells", cells)
+	m.set_shader_parameter(&"seed", var_seed)
+	m.set_shader_parameter(&"vertical", vertical)
+	_mats[key] = m
+	return m
+
+
+## The one window material (per-window instance uniforms).
+func window_mat() -> ShaderMaterial:
+	if _win_mat == null:
+		_win_mat = ShaderMaterial.new()
+		_win_mat.shader = WINDOW
+		_win_mat.set_shader_parameter(&"emit_k", def.window_emit)
+		var g: Color = def.mat("glass").get("albedo", Color(0.05, 0.07, 0.12))
+		_win_mat.set_shader_parameter(&"glass", Vector3(g.r, g.g, g.b))
+	return _win_mat
+
+
+# --------------------------------------------------------------------------------------------------------- primitives
+
+## A box of `size` centred at `c` under `parent` in `mat`.
+static func box(parent: Node3D, nm: String, c: Vector3, size: Vector3, mat: Material, shadow: bool = true) -> MeshInstance3D:
+	var bm := BoxMesh.new()
+	bm.size = size
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	mi.mesh = bm
+	mi.position = c
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+## A box between corners `a` and `b`.
+static func box_ab(parent: Node3D, nm: String, a: Vector3, b: Vector3, mat: Material, shadow: bool = true) -> MeshInstance3D:
+	return box(parent, nm, (a + b) * 0.5, (b - a).abs(), mat, shadow)
+
+
+## A quad facing +z (w x h) centred at `c`.
+static func quad(parent: Node3D, nm: String, c: Vector3, size: Vector2, mat: Material) -> MeshInstance3D:
+	var qm := QuadMesh.new()
+	qm.size = size
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	mi.mesh = qm
+	mi.position = c
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+## A cylinder along y (radius `r`, height `h`) centred at `c`; `rot` turns it (Euler, rad).
+static func cyl(parent: Node3D, nm: String, c: Vector3, r: float, h: float, mat: Material, rot: Vector3 = Vector3.ZERO,
+		segs: int = 12) -> MeshInstance3D:
+	var cm := CylinderMesh.new()
+	cm.top_radius = r
+	cm.bottom_radius = r
+	cm.height = h
+	cm.radial_segments = segs
+	cm.rings = 1
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	mi.mesh = cm
+	mi.position = c
+	mi.rotation = rot
+	mi.material_override = mat
+	parent.add_child(mi)
+	return mi
+
+
+## An omni light.
+static func omni(parent: Node3D, nm: String, at: Vector3, col: Color, energy: float, rng: float, shadow: bool = false) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.name = nm
+	l.position = at
+	l.light_color = col
+	l.light_energy = energy
+	l.omni_range = rng
+	l.omni_attenuation = 1.2
+	l.shadow_enabled = shadow
+	parent.add_child(l)
+	return l
+
+
+## A down-facing spot light.
+static func spot(parent: Node3D, nm: String, at: Vector3, col: Color, energy: float, rng: float, angle_deg: float,
+		shadow: bool = true) -> SpotLight3D:
+	var l := SpotLight3D.new()
+	l.name = nm
+	l.position = at
+	l.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
+	l.light_color = col
+	l.light_energy = energy
+	l.spot_range = rng
+	l.spot_angle = angle_deg
+	l.spot_attenuation = 0.9
+	l.shadow_enabled = shadow
+	l.light_volumetric_fog_energy = 2.0
+	parent.add_child(l)
+	return l
+
+
+## Rect pieces of `r` (x, y) minus `holes` (CityStreetRooms.sub_rects, the shelved stage's cutter).
+static func cut(r: Rect2, holes: Array[Rect2]) -> Array[Rect2]:
+	return CityStreetRooms.sub_rects(r, holes)
+
+
+# ------------------------------------------------------------------------------------------------------------ modules
+
+## A facade segment: building `b` {id, x0, x1, storeys, type, family, wealth, age}; its front wall at z 0 holed by its
+## windows and by `open` (rects x, y cut open toward the camera), storey slabs and cornice bands, sills, piers, a parapet,
+## a roof with clutter by A-208 clutter_k, its side returns and depth. Corp types get ribbon glazing.
+func facade(b: Dictionary, open: Array[Rect2] = []) -> Node3D:
+	var root := Node3D.new()
+	var bid: String = String(b.get("id", "b"))
+	root.name = "Facade_" + bid
+	var x0: float = float(b["x0"])
+	var x1: float = float(b["x1"])
+	var n: int = int(b.get("storeys", 3))
+	var gf: float = d("ground_floor_m")
+	var sm: float = d("storey_m")
+	var top: float = gf + sm * float(n - 1)
+	var wealth: float = float(b.get("wealth", 0.5))
+	var age: float = float(b.get("age", 0.5))
+	var grime: float = def.grime_of(wealth, age)
+	var fam: String = String(b.get("family", "concrete"))
+	var corp: bool = String(b.get("type", "")) in ["corp_tower", "office_tower", "office_slab"]
+	var wall: ShaderMaterial = surface(fam, grime, 0.0, top + d("parapet_m"), u([bid, "tone"]) * 10.0)
+	var trim: ShaderMaterial = surface(String(b.get("trim", "concrete")), grime * 0.8, 0.0, top + d("parapet_m"), 3.0)
+	var depth: float = d("bld_depth_m")
+	var wt: float = d("wall_m")
+	# the window holes: per storey above the ground floor (the ground floor is shop / room fronts)
+	var holes: Array[Rect2] = []
+	var wins: Array[Dictionary] = []
+	var bay: float = d("bay_corp_m") if corp else d("bay_m")
+	var nb: int = maxi(1, int(floor((x1 - x0 - 0.6) / bay)))
+	var bw: float = (x1 - x0) / float(nb)
+	for s in range(1, n):
+		var fy: float = gf + sm * float(s - 1)
+		if corp:
+			var r := Rect2(x0 + 0.35, fy + d("ribbon_sill_m"), x1 - x0 - 0.7, d("ribbon_h_m"))
+			holes.append(r)
+			# per-bay panes, each its own light (offices lit by the bay, not by the floor)
+			var nc: int = maxi(1, int(floor(r.size.x / bay)))
+			var pw: float = r.size.x / float(nc)
+			for i in nc:
+				wins.append({"r": Rect2(r.position.x + pw * float(i), r.position.y, pw, r.size.y), "s": s, "i": i, "corp": true})
+			continue
+		for i in nb:
+			var cx: float = x0 + bw * (float(i) + 0.5)
+			var r := Rect2(cx - d("win_w") * 0.5, fy + d("sill_m"), d("win_w"), d("win_h"))
+			holes.append(r)
+			wins.append({"r": r, "s": s, "i": i, "corp": false})
+	# the ground floor fronts: shop glass where not cut open
+	var gholes: Array[Rect2] = []
+	for o: Rect2 in open:
+		gholes.append(o)
+	var all_holes: Array[Rect2] = holes.duplicate()
+	all_holes.append_array(gholes)
+	for r: Rect2 in cut(Rect2(x0, 0.0, x1 - x0, top + d("parapet_m")), all_holes):
+		box_ab(root, "Wall", Vector3(r.position.x, r.position.y, -wt), Vector3(r.end.x, r.end.y, 0.0), wall)
+	# the depth: side returns and the back, the roof slab (so the cut rooms read as inside a building)
+	box_ab(root, "SideL", Vector3(x0, 0.0, -depth), Vector3(x0 + wt, top + d("parapet_m"), -wt), wall)
+	box_ab(root, "SideR", Vector3(x1 - wt, 0.0, -depth), Vector3(x1, top + d("parapet_m"), -wt), wall)
+	box_ab(root, "Back", Vector3(x0, 0.0, -depth), Vector3(x1, top, -depth + wt), wall)
+	box_ab(root, "Roof", Vector3(x0, top - d("slab_m"), -depth), Vector3(x1, top, -wt), trim)
+	# storey slabs (cornice bands proud of the wall) and the parapet cap
+	for s in range(1, n):
+		var y: float = gf + sm * float(s - 1)
+		for r: Rect2 in cut(Rect2(x0, y - d("band_m") * 0.5, x1 - x0, d("band_m")), gholes):
+			box_ab(root, "Band", Vector3(r.position.x, r.position.y, -wt), Vector3(r.end.x, r.end.y, d("band_proud_m")), trim)
+	box_ab(root, "Cap", Vector3(x0 - 0.1, top + d("parapet_m"), -depth), Vector3(x1 + 0.1, top + d("parapet_m") + 0.18,
+		d("band_proud_m")), trim)
+	box_ab(root, "Pier", Vector3(x0, 0.0, -wt), Vector3(x0 + d("pier_m"), top + d("parapet_m"), d("band_proud_m") * 0.6), trim)
+	box_ab(root, "Pier", Vector3(x1 - d("pier_m"), 0.0, -wt), Vector3(x1, top + d("parapet_m"), d("band_proud_m") * 0.6), trim)
+	# the windows: a pane recessed in the hole, a sill under it, its light by A-208 shares
+	var wm: ShaderMaterial = window_mat()
+	var fams: Dictionary = def.window_cols.get(String(b.get("type", "walkup")), def.window_cols.get("walkup", {}))
+	var lit_share: float = float(def.window_cols.get("lit_share", {}).get(String(b.get("type", "walkup")), 0.5))
+	var sillm: ShaderMaterial = trim
+	for w: Dictionary in wins:
+		var r: Rect2 = w["r"]
+		var key: Array = [bid, "win", int(w["s"]), int(w["i"])]
+		var pane := quad(root, "Pane", Vector3(r.get_center().x, r.get_center().y, -wt * 0.6), r.size, wm)
+		var lit: bool = u(key + ["lit"]) < lit_share
+		var lc: Color = _pick_col(fams, u(key + ["col"]))
+		pane.set_instance_shader_parameter(&"light_col", Vector3(lc.r, lc.g, lc.b))
+		var ek: float = float(def.window_cols.get("emit_k", {}).get(String(b.get("type", "walkup")), 1.0))
+		pane.set_instance_shader_parameter(&"lit", lerpf(0.55, 1.0, u(key + ["lk"])) * ek if lit else 0.0)
+		pane.set_instance_shader_parameter(&"curtain", 0.0 if bool(w["corp"]) else lerpf(0.2, 0.95, u(key + ["cur"])))
+		pane.set_instance_shader_parameter(&"vseed", u(key + ["vs"]) * 100.0)
+		if bool(w["corp"]):
+			# mullions over the ribbon
+			var mx: float = r.position.x + d("mullion_every_m")
+			while mx < r.end.x - 0.2:
+				box_ab(root, "Mullion", Vector3(mx - 0.04, r.position.y, -wt * 0.6), Vector3(mx + 0.04, r.end.y, -wt * 0.3), trim, false)
+				mx += d("mullion_every_m")
+		else:
+			box_ab(root, "Sill", Vector3(r.position.x - 0.12, r.position.y - 0.1, -wt), Vector3(r.end.x + 0.12, r.position.y,
+				0.14), sillm)
+			box_ab(root, "Lintel", Vector3(r.position.x - 0.06, r.end.y, -wt), Vector3(r.end.x + 0.06, r.end.y + 0.14, 0.05), sillm)
+		# a lit window throws a little light out onto the street (every few: the budget)
+		if lit and u(key + ["spill"]) < d("win_spill_share"):
+			omni(root, "WinSpill", Vector3(r.get_center().x, r.get_center().y, 0.8), lc, d("win_spill_e"), d("win_spill_r"))
+	_clutter(root, b, top, grime)
+	return root
+
+
+func _pick_col(fams: Dictionary, x: float) -> Color:
+	var keys: Array = fams.keys()
+	keys.sort()
+	var acc: float = 0.0
+	var tot: float = 0.0
+	for k: String in keys:
+		tot += float(fams[k])
+	for k: String in keys:
+		acc += float(fams[k]) / maxf(tot, 0.001)
+		if x <= acc:
+			return def.window_cols.get("families", {}).get(k, Color(1.0, 0.7, 0.4))
+	return Color(1.0, 0.7, 0.4)
+
+
+## Working-class dressing (A-208 clutter_k): AC units under windows, a tank and a shack on the roof, a dish; corp: a clean
+## plant screen and a crown strip in the corp colour.
+func _clutter(root: Node3D, b: Dictionary, top: float, grime: float) -> void:
+	var bid: String = String(b.get("id", "b"))
+	var x0: float = float(b["x0"])
+	var x1: float = float(b["x1"])
+	var ck: float = def.clutter_of(float(b.get("wealth", 0.5)))
+	var metal: ShaderMaterial = surface("metal_dirty", grime, 0.0, top, 2.0)
+	var roof_top: float = top + d("parapet_m") + 0.18
+	if ck <= 0.0:
+		var cc: Color = def.light_presets.get("corp", {}).get("key", Color(0.55, 0.48, 1.0))
+		box_ab(root, "CrownStrip", Vector3(x0, top + d("parapet_m") - 0.12, d("band_proud_m") + EPS), Vector3(x1, top +
+			d("parapet_m"), d("band_proud_m") + 0.03), emit(cc, def.sign_emit * 0.6), false)
+		box_ab(root, "PlantScreen", Vector3(x0 + 2.0, roof_top, -6.0), Vector3(x1 - 3.0, roof_top + 1.6, -5.6), surface("panel_clean"))
+		return
+	var xx: float = x0 + 1.2
+	var i: int = 0
+	while xx < x1 - 1.0:
+		if u([bid, "ac", i]) < float(def.dims.get("ac_share", 0.3)) * ck * 2.0:
+			var y: float = d("ground_floor_m") + d("storey_m") * float(int(u([bid, "acy", i]) * 2.0)) + 0.4
+			box(root, "AC", Vector3(xx, y, 0.35), Vector3(0.8, 0.55, 0.6), metal)
+			box(root, "ACGrille", Vector3(xx, y, 0.66), Vector3(0.6, 0.4, 0.02), surface("metal_dark"), false)
+		xx += d("bay_m")
+		i += 1
+	if u([bid, "tank"]) < 0.4 + ck * 0.5:
+		var tx: float = lerpf(x0 + 2.0, x1 - 2.0, u([bid, "tx"]))
+		cyl(root, "Tank", Vector3(tx, roof_top + 1.3, -4.0), 1.0, 2.0, metal)
+		for k in 4:
+			box(root, "TankLeg", Vector3(tx - 0.7 + 1.4 * float(k % 2), roof_top + 0.15, -4.0 - 0.7 + 1.4 * float(k >> 1)),
+				Vector3(0.1, 0.5, 0.1), metal)
+	if u([bid, "shack"]) < ck:
+		var sx: float = lerpf(x0 + 1.5, x1 - 4.0, u([bid, "sx"]))
+		box_ab(root, "Shack", Vector3(sx, roof_top, -7.0), Vector3(sx + 2.6, roof_top + 2.0, -4.6), surface("metal_rust", grime, roof_top, roof_top + 2.0))
+		var lc: Color = def.window_cols.get("families", {}).get("warm", Color(1, 0.7, 0.4))
+		box_ab(root, "ShackWin", Vector3(sx + 0.6, roof_top + 0.8, -4.6), Vector3(sx + 1.4, roof_top + 1.5, -4.55), emit(lc, 2.0), false)
+	if u([bid, "dish"]) < 0.6 * ck:
+		var dx: float = lerpf(x0 + 1.0, x1 - 1.0, u([bid, "dx"]))
+		var dish := cyl(root, "Dish", Vector3(dx, roof_top + 0.9, -1.5), 0.55, 0.08, metal, Vector3(deg_to_rad(70.0), 0.0, deg_to_rad(20.0)))
+		dish.name = "Dish"
+		box(root, "DishPole", Vector3(dx, roof_top + 0.4, -1.6), Vector3(0.06, 0.8, 0.06), metal)
+	# laundry line across a window bay (cloth colours of look208)
+	if u([bid, "laundry"]) < 0.5 * ck:
+		var ly: float = d("ground_floor_m") + d("storey_m") + d("sill_m") - 0.2
+		var lx: float = lerpf(x0 + 1.0, x1 - 4.0, u([bid, "lx"]))
+		box(root, "Line", Vector3(lx + 1.5, ly, 0.55), Vector3(3.0, 0.02, 0.02), metal, false)
+		var cols: PackedColorArray = def.dims.get("cloth_cols", PackedColorArray([Color(0.9, 0.85, 0.75)]))
+		for k in 5:
+			var cc2: Color = cols[int(u([bid, "cloth", k]) * 97.0) % cols.size()]
+			var cm := surface("cloth")
+			var mat2: ShaderMaterial = cm.duplicate() as ShaderMaterial
+			mat2.set_shader_parameter(&"albedo", Vector3(cc2.r, cc2.g, cc2.b))
+			box(root, "Cloth", Vector3(lx + 0.3 + 0.55 * float(k), ly - 0.35, 0.55), Vector3(0.42, lerpf(0.4, 0.75, u([bid, "ch", k])), 0.03), mat2)
+
+
+## A room shell cut open toward the camera: `r` {id, kind, x0, x1, y0, y1} at its open face `zf`, `depth` deep; floor,
+## ceiling, side and back walls, the kind's props and lights (light_presets), the traces of use when `lived` (A-213: never a body).
+func room(r: Dictionary, zf: float, depth: float, lived: bool = true) -> Node3D:
+	var root := Node3D.new()
+	var rid: String = str(r.get("id", "r"))
+	var kind: String = String(r.get("kind", "terminal"))
+	root.name = "Room_%s_%s" % [rid, kind]
+	var x0: float = float(r["x0"])
+	var x1: float = float(r["x1"])
+	var y0: float = float(r["y0"])
+	var y1: float = float(r["y1"])
+	var wt: float = d("wall_m")
+	var zb: float = zf - depth
+	var lp: Dictionary = def.light_presets.get(kind, def.light_presets.get("terminal", {}))
+	var wall_name: String = String(lp.get("wall", "plaster"))
+	var wall: ShaderMaterial = surface(wall_name, float(lp.get("grime", 0.25)), y0, y1, u([rid, "w"]) * 10.0)
+	var floor_m: ShaderMaterial = surface(String(lp.get("floor", "tile")))
+	var shell: ShaderMaterial = surface("concrete_cut")
+	box_ab(root, "Floor", Vector3(x0, y0 - d("slab_m"), zb), Vector3(x1, y0, zf), floor_m)
+	box_ab(root, "Ceiling", Vector3(x0, y1, zb), Vector3(x1, y1 + d("slab_m"), zf), shell)
+	box_ab(root, "Back", Vector3(x0, y0, zb - wt), Vector3(x1, y1, zb), wall)
+	box_ab(root, "SideL", Vector3(x0 - wt, y0 - d("slab_m"), zb - wt), Vector3(x0, y1 + d("slab_m"), zf), shell)
+	box_ab(root, "SideR", Vector3(x1, y0 - d("slab_m"), zb - wt), Vector3(x1 + wt, y1 + d("slab_m"), zf), shell)
+	# wainscot / cable tray detail on the back wall
+	box_ab(root, "Skirting", Vector3(x0, y0, zb), Vector3(x1, y0 + 0.12, zb + 0.04), surface("metal_dark"), false)
+	box_ab(root, "Tray", Vector3(x0, y1 - 0.35, zb), Vector3(x1, y1 - 0.25, zb + 0.35), surface("metal_dirty"))
+	var key: Color = lp.get("key", Color(1.0, 0.75, 0.5))
+	var acc: Color = lp.get("accent", Color(0.4, 0.8, 1.0))
+	var kk: float = def.room_light_k
+	# the ceiling lamp: a fixture and the key light under it (shadowed), plus an accent from the props
+	var lx: float = lerpf(x0 + 1.0, x1 - 1.0, 0.35 + 0.3 * u([rid, "lamp"]))
+	box(root, "Fixture", Vector3(lx, y1 - 0.06, zb + depth * 0.45), Vector3(1.4, 0.08, 0.3), emit(key.lerp(Color.WHITE, 0.4), 6.0), false)
+	omni(root, "Key", Vector3(lx, y1 - 0.4, zb + depth * 0.5), key, float(lp.get("key_e", 2.0)) * kk, (x1 - x0) * 0.9, true)
+	omni(root, "Fill", Vector3((x0 + x1) * 0.5, y0 + 1.0, zf - 0.6), key.lerp(acc, 0.5), float(lp.get("fill_e", 0.5)) * kk, (x1 - x0) * 0.8)
+	match kind:
+		"server_rack":
+			_props_racks(root, rid, x0, x1, y0, y1, zb, zf, lp)
+		_:
+			_props_terminal(root, rid, x0, x1, y0, y1, zb, zf, lp)
+	if lived:
+		var tx: float = lerpf(x0 + 1.2, x1 - 1.2, float(lp.get("traces_at", 0.5)))
+		traces(root, rid, Vector3(tx, y0, zb + float(lp.get("traces_z", 0.6))), float(lp.get("desk_y", 0.8)))
+	# the cut's poché edge: the shell's faces toward the camera read lighter (a thin trim at the opening)
+	var edge: ShaderMaterial = surface("cut_edge")
+	box_ab(root, "EdgeT", Vector3(x0 - wt, y1 + d("slab_m"), zf - 0.05), Vector3(x1 + wt, y1 + d("slab_m") + 0.06, zf + EPS), edge, false)
+	box_ab(root, "EdgeB", Vector3(x0 - wt, y0 - d("slab_m") - 0.06, zf - 0.05), Vector3(x1 + wt, y0 - d("slab_m"), zf + EPS), edge, false)
+	return root
+
+
+func _props_terminal(root: Node3D, rid: String, x0: float, x1: float, y0: float, y1: float, zb: float, zf: float,
+		lp: Dictionary) -> void:
+	var dark: ShaderMaterial = surface("desk")
+	var scr_c: Color = lp.get("screen", Color(0.4, 0.85, 1.0))
+	var acc: Color = lp.get("accent", Color(0.4, 0.8, 1.0))
+	# a long desk on the back wall, monitors on it, a wall screen, a chair, shelves with stock
+	var dz: float = zb + 0.55
+	box_ab(root, "Desk", Vector3(x0 + 0.6, y0 + 0.74, zb + 0.1), Vector3(x1 - 1.6, y0 + 0.8, zb + 1.0), dark)
+	box_ab(root, "DeskBody", Vector3(x0 + 0.6, y0, zb + 0.15), Vector3(x0 + 1.4, y0 + 0.74, zb + 0.95), dark)
+	var mx: float = x0 + 1.0
+	var i: int = 0
+	while mx < x1 - 2.4:
+		var w: float = lerpf(0.55, 0.85, u([rid, "mon", i]))
+		box(root, "MonBack", Vector3(mx + w * 0.5, y0 + 1.12, dz - 0.05), Vector3(w + 0.06, 0.48, 0.06), dark)
+		quad(root, "MonScreen", Vector3(mx + w * 0.5, y0 + 1.12, dz - 0.015), Vector2(w, 0.42),
+			emit(scr_c, 2.6, 2, acc, Vector2.ONE, u([rid, "ms", i]) * 50.0))
+		mx += w + 0.12
+		i += 1
+	quad(root, "WallScreen", Vector3((x0 + x1) * 0.5 + 0.4, y0 + 2.15, zb + 0.03), Vector2(2.2, 0.9),
+		emit(scr_c, 2.0, 2, acc, Vector2.ONE, u([rid, "ws"]) * 50.0))
+	omni(root, "ScreenGlow", Vector3((x0 + x1) * 0.5, y0 + 1.3, zb + 1.2), scr_c, float(lp.get("accent_e", 1.0)) * def.room_light_k, 4.5)
+	# shelf with boxes (stock / parts) at the right
+	var sx: float = x1 - 1.3
+	for k in 3:
+		var sy: float = y0 + 0.5 + 0.7 * float(k)
+		box_ab(root, "Shelf", Vector3(sx, sy, zb + 0.05), Vector3(x1 - 0.15, sy + 0.04, zb + 0.6), dark)
+		var bx: float = sx + 0.05
+		var j: int = 0
+		while bx < x1 - 0.4:
+			var bw: float = lerpf(0.18, 0.4, u([rid, "stock", k, j]))
+			var bh: float = lerpf(0.2, 0.5, u([rid, "stockh", k, j]))
+			var tint: String = ["box_a", "box_b", "box_c"][int(u([rid, "stockc", k, j]) * 3.0) % 3]
+			box_ab(root, "Stock", Vector3(bx, sy + 0.04, zb + 0.12), Vector3(bx + bw, sy + 0.04 + bh, zb + 0.5), surface(tint))
+			bx += bw + 0.04
+			j += 1
+	# a chair
+	var cx: float = x0 + 2.0
+	box(root, "ChairSeat", Vector3(cx, y0 + 0.48, dz + 0.9), Vector3(0.5, 0.08, 0.5), dark)
+	box(root, "ChairBack", Vector3(cx, y0 + 0.85, dz + 1.15), Vector3(0.5, 0.65, 0.06), dark)
+	box(root, "ChairPost", Vector3(cx, y0 + 0.24, dz + 0.9), Vector3(0.06, 0.48, 0.06), dark)
+	# cables on the floor and a crate
+	box(root, "Crate", Vector3(x1 - 2.4, y0 + 0.3, zf - 1.2), Vector3(0.8, 0.6, 0.6), surface("box_b"))
+
+
+func _props_racks(root: Node3D, rid: String, x0: float, x1: float, y0: float, y1: float, zb: float, zf: float,
+		lp: Dictionary) -> void:
+	var dark: ShaderMaterial = surface("rack")
+	var led_a: Color = lp.get("screen", Color(1.0, 0.75, 0.3))
+	var led_b: Color = lp.get("accent", Color(0.4, 0.85, 1.0))
+	var n: int = 4 + int(u([rid, "racks"]) * 2.0)
+	var rw: float = 0.62
+	var gap: float = 0.16
+	var rx: float = x0 + 0.5
+	var rh: float = minf(y1 - y0 - 0.5, 2.3)
+	for k in n:
+		if rx + rw > x1 - 1.6:
+			break
+		var rz: float = zb + 0.65
+		box_ab(root, "Rack", Vector3(rx, y0, rz - 0.6), Vector3(rx + rw, y0 + rh, rz + 0.3), dark)
+		quad(root, "RackLeds", Vector3(rx + rw * 0.5, y0 + rh * 0.5, rz + 0.3 + EPS), Vector2(rw - 0.1, rh - 0.2),
+			emit(led_a, 3.2, 1, led_b, Vector2(5.0, 22.0), u([rid, "led", k]) * 90.0))
+		rx += rw + gap
+	# the aisle light pooling from the racks
+	omni(root, "RackGlow", Vector3((x0 + rx) * 0.5, y0 + 1.2, zb + 1.6), led_a, float(lp.get("accent_e", 1.2)) * def.room_light_k, 4.0)
+	# the console at the right: a desk and a big screen
+	var cx0: float = x1 - 1.5
+	box_ab(root, "Console", Vector3(cx0, y0, zb + 0.3), Vector3(x1 - 0.2, y0 + 0.9, zb + 1.2), dark)
+	quad(root, "ConsoleScreen", Vector3((cx0 + x1 - 0.2) * 0.5, y0 + 1.55, zb + 0.4), Vector2(1.2, 0.75),
+		emit(led_b, 2.4, 2, led_a, Vector2.ONE, u([rid, "cs"]) * 50.0))
+	omni(root, "ScreenGlow", Vector3((cx0 + x1) * 0.5, y0 + 1.4, zb + 1.5), led_b, float(lp.get("accent_e", 1.2)) * def.room_light_k * 0.8, 3.5)
+	# cable bundles from the tray down to the racks
+	for k in 3:
+		var cx: float = x0 + 0.8 + float(k) * 1.1
+		box_ab(root, "Cable", Vector3(cx, y0 + rh, zb + 0.3), Vector3(cx + 0.08, y1 - 0.3, zb + 0.4), surface("cable"), false)
+
+
+## A-213 (no people anywhere): the traces that a room is in use, never a body: a chair pushed back from the desk, a
+## half-drunk cup with its steam, a jacket over the chair back, a takeaway box, cables across the floor.
+func traces(parent: Node3D, rid: String, at: Vector3, desk_y: float) -> void:
+	var cup := cyl(parent, "Cup", at + Vector3(0.0, desk_y + 0.06, 0.0), 0.045, 0.12, surface("cup"), Vector3.ZERO, 8)
+	cup.name = "Cup"
+	var steam := quad(parent, "CupSteam", at + Vector3(0.02, desk_y + 0.32, 0.03), Vector2(0.22, 0.38), glow_mat(Color(0.8, 0.82, 0.9), d("steam_k"), 1))
+	steam.name = "CupSteam"
+	box(parent, "Takeaway", at + Vector3(0.35, desk_y + 0.05, 0.05), Vector3(0.18, 0.1, 0.14), surface("box_c"))
+	var jk: ShaderMaterial = surface(["cloth_a", "cloth_b"][int(u([rid, "jacket"]) * 2.0) % 2])
+	box(parent, "Jacket", at + Vector3(-0.55, desk_y - 0.18, 0.48), Vector3(0.5, 0.42, 0.08), jk)  # over the desk edge
+	for k in 3:
+		var cz: float = at.z + 0.6 + 0.25 * float(k)
+		box(parent, "FloorCable", Vector3(at.x - 0.6 + 0.4 * float(k), at.y + 0.015, cz), Vector3(1.6, 0.025, 0.03), surface("cable"), false)
+
+
+## A parked car on the road at (x, z): low-poly body and cabin, dark glass, headlights and amber tail lights (no red:
+## foes own it), its light pooled on the wet road, rain beading as roughness.
+func vehicle(parent: Node3D, x: float, z: float, key: String, facing_right: bool = true) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Car_" + key
+	root.position = Vector3(x, 0.0, z)
+	parent.add_child(root)
+	var cols: Array = ["car_a", "car_b", "car_c"]
+	var body: ShaderMaterial = surface(String(cols[int(u([key, "col"]) * 97.0) % cols.size()]))
+	var glass: ShaderMaterial = surface("car_glass")
+	var dark: ShaderMaterial = surface("metal_dark")
+	var s: float = 1.0 if facing_right else -1.0
+	box(root, "Body", Vector3(0.0, 0.55, 0.0), Vector3(4.2, 0.6, 1.8), body)
+	box(root, "Cabin", Vector3(-0.25 * s, 1.08, 0.0), Vector3(2.3, 0.5, 1.6), glass)
+	box(root, "Roof", Vector3(-0.25 * s, 1.35, 0.0), Vector3(2.0, 0.06, 1.55), body)
+	for wx: float in [-1.35, 1.35]:
+		cyl(root, "Wheel", Vector3(wx, 0.33, 0.85), 0.33, 0.24, dark, Vector3(PI * 0.5, 0.0, 0.0), 10)
+	var head: Color = def.lamp_color.lerp(Color(1, 1, 0.95), 0.6)
+	var tail: Color = def.dims.get("tail_col", Color(1.0, 0.55, 0.12))
+	box(root, "Headlamp", Vector3(2.1 * s, 0.68, 0.55), Vector3(0.04, 0.12, 0.35), emit(head, 6.0), false)
+	box(root, "Headlamp", Vector3(2.1 * s, 0.68, -0.55), Vector3(0.04, 0.12, 0.35), emit(head, 6.0), false)
+	box(root, "Tail", Vector3(-2.1 * s, 0.7, 0.6), Vector3(0.04, 0.1, 0.3), emit(tail, 4.0), false)
+	box(root, "Tail", Vector3(-2.1 * s, 0.7, -0.6), Vector3(0.04, 0.1, 0.3), emit(tail, 4.0), false)
+	var hl := spot(root, "HeadBeam", Vector3(2.15 * s, 0.7, 0.0), head, d("car_beam_e"), 14.0, 28.0, false)
+	hl.rotation = Vector3(0.0, -PI * 0.5 * s, 0.0)
+	var pool := quad(root, "TailPool", Vector3(-2.6 * s, 0.03, 0.0), Vector2(1.6, 2.0), glow_mat(tail, d("halo_k") * 0.8, 1))
+	pool.rotation.x = -PI * 0.5
+	return root
+
+
+## A delivery drone hovering at `at`: a body, four rotor rings, a nav light and its down-light cone in the rain.
+func drone(parent: Node3D, at: Vector3, col: Color, key: String) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Drone_" + key
+	root.position = at
+	parent.add_child(root)
+	var dark: ShaderMaterial = surface("metal_dark")
+	box(root, "Body", Vector3.ZERO, Vector3(0.7, 0.22, 0.5), dark)
+	box(root, "Parcel", Vector3(0.0, -0.3, 0.0), Vector3(0.4, 0.3, 0.35), surface("box_a"))
+	for k in 4:
+		var p := Vector3(-0.5 + 1.0 * float(k % 2), 0.1, -0.35 + 0.7 * float(k >> 1))
+		box(root, "Arm", p * 0.5, Vector3(absf(p.x) + 0.05, 0.04, 0.05), dark, false)
+		cyl(root, "Rotor", p, 0.26, 0.02, emit(col, 1.2), Vector3.ZERO, 12)
+	box(root, "Nav", Vector3(0.0, -0.12, 0.26), Vector3(0.12, 0.06, 0.02), emit(col, 8.0), false)
+	cone(root, 0.0, -0.15, 0.0, 0.3, 2.4, col, d("cone_k") * 0.5)
+	(root.get_node("LampCone") as Node3D).position.y = 0.0
+	omni(root, "DroneLight", Vector3(0.0, -0.6, 0.3), col, 0.8, 4.0)
+	return root
+
+
+## Steam rising from a vent at `at` (grade): stacked soft puffs, wider and fainter as they rise, lit by what is near.
+func steam(parent: Node3D, at: Vector3, key: String, h: float) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Steam_" + key
+	root.position = at
+	parent.add_child(root)
+	box(root, "Grate", Vector3(0.0, 0.02, 0.0), Vector3(0.9, 0.04, 0.6), surface("metal_dark"), false)
+	var n: int = int(d("steam_puffs"))
+	for i in n:
+		var t: float = float(i) / float(maxi(n - 1, 1))
+		var w: float = lerpf(0.6, 2.4, t) * lerpf(0.8, 1.2, u([key, "w", i]))
+		var q := quad(root, "Puff", Vector3(lerpf(-0.3, 0.6, u([key, "x", i])) * t, h * t + 0.3, 0.1 + 0.05 * float(i)), Vector2(w, w * 0.8),
+			glow_mat(Color(0.78, 0.78, 0.88), d("steam_k") * lerpf(1.0, 0.35, t), 1, float(i)))
+		q.name = "Puff"
+	return root
+
+
+## The strata under grade: `layers` [{name, y0, y1, mat}] top down, from x0 to x1, their cut face at `zc` (toward the
+## camera) and `back` m deep, with `voids` (rects x, y) cut through them. Value steps come from the swatches.
+func strata(layers: Array, x0: float, x1: float, zc: float, back: float, voids: Array[Rect2]) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Strata"
+	for i in layers.size():
+		var l: Dictionary = layers[i]
+		var y0: float = float(l["y0"])
+		var y1: float = float(l["y1"])
+		var m: ShaderMaterial = surface(String(l["mat"]), 0.0, 0.0, 10.0, float(i) * 3.7)
+		for r: Rect2 in cut(Rect2(x0, minf(y0, y1), x1 - x0, absf(y1 - y0)), voids):
+			box_ab(root, "Stratum_" + String(l["name"]), Vector3(r.position.x, r.position.y, zc - back), Vector3(r.end.x, r.end.y, zc), m, false)
+		# a thin darker seam at each boundary (the cut reads as slabs)
+		if i > 0:
+			for r2: Rect2 in cut(Rect2(x0, maxf(y0, y1) - 0.04, x1 - x0, 0.08), voids):
+				box_ab(root, "Seam", Vector3(r2.position.x, r2.position.y, zc - 0.1), Vector3(r2.end.x, r2.end.y, zc + EPS), surface("seam"), false)
+	return root
+
+
+## A sewer main crossing under the street, cut in section: a square concrete encasement (half `hw`) with a round bore
+## (radius `r`) along z, brick-lined, water in its invert, a far light down the bore. Centre (x, y), cut face `zc`.
+func sewer(x: float, y: float, r: float, hw: float, zc: float, length: float) -> Node3D:
+	var root := Node3D.new()
+	root.name = "SewerMain"
+	var segs: int = 20
+	var conc: ShaderMaterial = surface("concrete_cut")
+	var lining: ShaderMaterial = surface("brick_sewer")
+	# the encasement's front face: square outer, round inner, as one mesh; then the bore's lining tube
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in segs:
+		var a0: float = TAU * float(i) / float(segs)
+		var a1: float = TAU * float(i + 1) / float(segs)
+		var p0 := Vector2(cos(a0), sin(a0))
+		var p1 := Vector2(cos(a1), sin(a1))
+		var o0: Vector2 = p0 / maxf(absf(p0.x), absf(p0.y)) * hw
+		var o1: Vector2 = p1 / maxf(absf(p1.x), absf(p1.y)) * hw
+		var i0: Vector2 = p0 * r
+		var i1: Vector2 = p1 * r
+		st.set_normal(Vector3(0, 0, 1))
+		for q: Vector2 in [i0, o0, o1, i0, o1, i1]:
+			st.add_vertex(Vector3(q.x, q.y, 0.0))
+	var face := MeshInstance3D.new()
+	face.name = "Encasement"
+	face.mesh = st.commit()
+	face.material_override = conc
+	face.position = Vector3(x, y, zc)
+	root.add_child(face)
+	# the outer block behind the face (so it sits in the strata hole)
+	for side: Array in [[Vector3(-hw, -hw, -length), Vector3(hw, -hw + 0.3, 0)], [Vector3(-hw, hw - 0.3, -length), Vector3(hw, hw, 0)],
+			[Vector3(-hw, -hw, -length), Vector3(-hw + 0.3, hw, 0)], [Vector3(hw - 0.3, -hw, -length), Vector3(hw, hw, 0)]]:
+		box_ab(root, "Block", Vector3(x, y, zc) + (side[0] as Vector3), Vector3(x, y, zc) + (side[1] as Vector3), conc, false)
+	# the bore: inward-facing tube
+	var tube := CylinderMesh.new()
+	tube.top_radius = r
+	tube.bottom_radius = r
+	tube.height = length
+	tube.radial_segments = segs
+	tube.rings = 1
+	tube.cap_top = false
+	tube.cap_bottom = false
+	tube.flip_faces = true
+	var bore := MeshInstance3D.new()
+	bore.name = "Bore"
+	bore.mesh = tube
+	bore.material_override = lining
+	bore.rotation = Vector3(PI * 0.5, 0.0, 0.0)
+	bore.position = Vector3(x, y, zc - length * 0.5)
+	root.add_child(bore)
+	# the fill between the bore and the block (dark), so nothing shows through behind the face
+	box_ab(root, "BackPlug", Vector3(x - hw, y - hw, zc - length - 0.3), Vector3(x + hw, y + hw, zc - length), conc, false)
+	# water in the invert: a flat sheet at 30 % of the bore, wet and dark, a glint line
+	var wy: float = y - r * 0.55
+	var ww: float = sqrt(maxf(r * r - (wy - y) * (wy - y), 0.0))
+	box_ab(root, "Water", Vector3(x - ww, wy - 0.02, zc - length), Vector3(x + ww, wy, zc - 0.02), surface("sewer_water"), false)
+	var wc: Color = def.light_presets.get("sewer", {}).get("key", Color(0.35, 0.9, 0.6))
+	omni(root, "BoreLight", Vector3(x, y + r * 0.5, zc - length * 0.4), wc, float(def.light_presets.get("sewer", {}).get("key_e", 1.0)) * def.room_light_k, r * 3.0)
+	box(root, "BoreLamp", Vector3(x, y + r * 0.85, zc - length * 0.4), Vector3(0.3, 0.1, 0.5), emit(wc, 5.0), false)
+	omni(root, "WaterGlint", Vector3(x, wy + 0.4, zc - 0.8), wc.lerp(Color.WHITE, 0.3), 0.6 * def.room_light_k, 2.5)
+	# step irons down the side
+	for k in 4:
+		box(root, "StepIron", Vector3(x + r * 0.75, y - r * 0.3 + 0.35 * float(k), zc - 0.4), Vector3(0.25, 0.04, 0.04), surface("metal_rust"), false)
+	return root
+
+
+## A pipe gallery: a box void (x0..x1, y0..y1) open at the cut `zc`, `depth` deep, with pipes along x on brackets
+## (colours by service) and a service light.
+func gallery(x0: float, x1: float, y0: float, y1: float, zc: float, depth: float) -> Node3D:
+	var root := Node3D.new()
+	root.name = "PipeGallery"
+	var conc: ShaderMaterial = surface("concrete_cut")
+	var zb: float = zc - depth
+	box_ab(root, "Floor", Vector3(x0, y0 - 0.25, zb), Vector3(x1, y0, zc), conc)
+	box_ab(root, "Roof", Vector3(x0, y1, zb), Vector3(x1, y1 + 0.25, zc), conc)
+	box_ab(root, "Back", Vector3(x0, y0, zb - 0.25), Vector3(x1, y1, zb), surface("concrete_wall", 0.5, y0, y1, 2.0))
+	box_ab(root, "SideL", Vector3(x0 - 0.25, y0 - 0.25, zb - 0.25), Vector3(x0, y1 + 0.25, zc), conc)
+	box_ab(root, "SideR", Vector3(x1, y0 - 0.25, zb - 0.25), Vector3(x1 + 0.25, y1 + 0.25, zc), conc)
+	var pipes: Array = def.dims.get("gallery_pipes", [])
+	for i in pipes.size():
+		var p: Dictionary = pipes[i]
+		var py: float = y0 + float(p["y"])
+		var pz: float = zb + float(p["z"])
+		var pr: float = float(p["r"])
+		var pm: ShaderMaterial = surface(String(p["mat"]))
+		cyl(root, "Pipe", Vector3((x0 + x1) * 0.5, py, pz), pr, x1 - x0, pm, Vector3(0.0, 0.0, PI * 0.5), 10)
+		var bx: float = x0 + 0.6
+		while bx < x1:
+			box(root, "Bracket", Vector3(bx, py - pr - 0.05, pz), Vector3(0.08, 0.1, pr * 2.2 + 0.1), surface("metal_dark"), false)
+			bx += 1.6
+	var gc: Color = def.light_presets.get("gallery", {}).get("key", Color(0.9, 0.95, 1.0))
+	box(root, "Strip", Vector3((x0 + x1) * 0.5, y1 - 0.08, zb + depth * 0.5), Vector3((x1 - x0) * 0.6, 0.05, 0.12), emit(gc, 6.0), false)
+	omni(root, "GalleryLight", Vector3((x0 + x1) * 0.5, y1 - 0.4, zb + depth * 0.6), gc,
+		float(def.light_presets.get("gallery", {}).get("key_e", 1.0)) * def.room_light_k, (x1 - x0) * 0.7, true)
+	return root
+
+
+## A stair shaft from grade down to `y_bot` (x0..x1), z from `z0` (its back) to the cut `zc`: walls, switchback flights
+## along x (each `flight_m` high) as stepped boxes with landings, a rail, a hatch opening at grade from z0 to `open_z1`
+## (the deck covers the rest), a light per landing.
+func stair_shaft(x0: float, x1: float, y_bot: float, z0: float, zc: float, open_z1: float) -> Node3D:
+	var root := Node3D.new()
+	root.name = "StairShaft"
+	var conc: ShaderMaterial = surface("concrete_cut")
+	var wall: ShaderMaterial = surface("concrete_wall", 0.55, y_bot, 0.0, 7.0)
+	var step_m: ShaderMaterial = surface("concrete_step")
+	box_ab(root, "Back", Vector3(x0, y_bot, z0 - 0.3), Vector3(x1, 0.0, z0), wall)
+	box_ab(root, "SideL", Vector3(x0 - 0.3, y_bot - 0.3, z0 - 0.3), Vector3(x0, 0.0, zc), conc)
+	box_ab(root, "SideR", Vector3(x1, y_bot - 0.3, z0 - 0.3), Vector3(x1 + 0.3, 0.0, zc), conc)
+	box_ab(root, "Pit", Vector3(x0, y_bot - 0.3, z0), Vector3(x1, y_bot, zc), conc)
+	# the deck over the shaft beyond the hatch (the road slab)
+	box_ab(root, "Deck", Vector3(x0 - 0.3, -d("deck_m"), open_z1), Vector3(x1 + 0.3, 0.0, zc), conc)
+	var fh: float = d("flight_m")
+	var n: int = maxi(1, int(round(-y_bot / fh)))
+	fh = -y_bot / float(n)
+	var land: float = d("landing_m")
+	var zmid: float = (z0 + zc) * 0.5
+	var rail: ShaderMaterial = surface("metal_dark")
+	var lc: Color = def.light_presets.get("shaft", {}).get("key", Color(0.9, 0.9, 1.0))
+	for f in n:
+		var ya: float = -fh * float(f)
+		var yb: float = ya - fh
+		var right: bool = f % 2 == 0
+		# a switchback: the even flights in the shaft's rear half, the odd in its front half (an X in section)
+		var sz0: float = z0 + 0.2 if right else zmid + 0.05
+		var sz1: float = zmid - 0.05 if right else zc - 0.05
+		var xa: float = x0 + land if right else x1 - land
+		var xb: float = x1 - land if right else x0 + land
+		var steps: int = int(round(fh / d("riser_m")))
+		for s in steps:
+			var t0: float = float(s) / float(steps)
+			var t1: float = float(s + 1) / float(steps)
+			var sx0: float = lerpf(xa, xb, t0)
+			var sx1: float = lerpf(xa, xb, t1)
+			var sy: float = lerpf(ya, yb, t1)
+			box_ab(root, "Step", Vector3(minf(sx0, sx1), sy - 0.18, sz0), Vector3(maxf(sx0, sx1), sy, sz1), step_m, true)
+		# the flight's soffit (a sloped slab under the steps, as boxes)
+		# landing at the bottom of the flight
+		var lx0: float = x1 - land if right else x0
+		box_ab(root, "Landing", Vector3(lx0, yb - 0.22, z0 + 0.2), Vector3(lx0 + land, yb, zc - 0.05), step_m)
+		# the rail along the flight (a thin box at 0.9 m over the nosings)
+		var rail_mi := box(root, "Rail", Vector3((xa + xb) * 0.5, (ya + yb) * 0.5 + 0.9, sz1 - 0.1),
+			Vector3(Vector2(xb - xa, yb - ya).length(), 0.05, 0.05), rail, false)
+		rail_mi.rotation.z = atan2(yb - ya, xb - xa) if right else atan2(ya - yb, xa - xb)
+		# a caged bulkhead light per landing
+		var lamp_x: float = lx0 + land * 0.5
+		box(root, "Bulkhead", Vector3(lamp_x, yb + 2.1, z0 + 0.05), Vector3(0.3, 0.16, 0.1), emit(lc, 5.0), false)
+		omni(root, "ShaftLight", Vector3(lamp_x, yb + 1.9, z0 + 1.2), lc, float(def.light_presets.get("shaft", {}).get("key_e", 1.0)) * def.room_light_k, 4.2)
+	# the hatch at grade: railings round the opening (on the sidewalk)
+	for xr: float in [x0, x1]:
+		box_ab(root, "HatchRail", Vector3(xr - 0.03, 0.0, z0), Vector3(xr + 0.03, 1.0, open_z1), rail, false)
+		box_ab(root, "HatchTop", Vector3(xr - 0.04, 0.98, z0), Vector3(xr + 0.04, 1.04, open_z1), rail, false)
+	box_ab(root, "HatchBack", Vector3(x0, 0.98, z0 - 0.04), Vector3(x1, 1.04, z0 + 0.04), rail, false)
+	return root
+
+
+## The route down stair_shaft(x0, x1, y_bot, z0, zc, _): from the hatch, along each flight's nosings (`lift` m over
+## them) and across each landing, to the foot of the last flight. Pure.
+func shaft_path(x0: float, x1: float, y_bot: float, z0: float, zc: float, lift: float) -> Array:
+	var fh: float = d("flight_m")
+	var n: int = maxi(1, int(round(-y_bot / fh)))
+	fh = -y_bot / float(n)
+	var land: float = d("landing_m")
+	var zmid: float = (z0 + zc) * 0.5
+	var zr: float = (z0 + 0.2 + zmid) * 0.5
+	var zf: float = (zmid + zc) * 0.5
+	var pts: Array = []
+	for f in n:
+		var ya: float = -fh * float(f)
+		var yb: float = ya - fh
+		var right: bool = f % 2 == 0
+		var z: float = zr if right else zf
+		var xa: float = x0 + land if right else x1 - land
+		var xb: float = x1 - land if right else x0 + land
+		var xl: float = x1 - land * 0.5 if right else x0 + land * 0.5
+		pts.append(Vector3(xa, ya + lift, z))
+		pts.append(Vector3(xb, yb + lift, z))
+		pts.append(Vector3(xl, yb + lift, z))
+		if f < n - 1:
+			pts.append(Vector3(xl, yb + lift, zf if right else zr))
+	return pts
+
+
+## The street strip from the facades (z 0) to the cut `zc`: the sidewalk (paving), the kerb, the wet road with puddles and
+## lane marks, x0..x1; `holes` (x0, x1, z0, z1) cut the sidewalk (the shaft hatch).
+func street(x0: float, x1: float, zc: float, holes: Array[Rect2] = []) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Street"
+	var walk: float = d("walk_m")
+	var curb: float = d("curb_h")
+	var pave: ShaderMaterial = surface("paving", 0.0, 0.0, 1.0, 1.0)
+	var road: ShaderMaterial = surface("asphalt")
+	var kerb: ShaderMaterial = surface("kerb")
+	# the sidewalk as rects in x / z (Rect2: x, z), minus the hatch holes
+	for r: Rect2 in cut(Rect2(x0, 0.0, x1 - x0, walk), holes):
+		box_ab(root, "Walk", Vector3(r.position.x, -0.35, r.position.y), Vector3(r.end.x, curb, r.end.y), pave, false)
+	box_ab(root, "Kerb", Vector3(x0, -0.35, walk - 0.25), Vector3(x1, curb + 0.02, walk), kerb, false)
+	var road_holes: Array[Rect2] = []
+	for h: Rect2 in holes:
+		if h.end.y > walk:
+			road_holes.append(h)
+	for r: Rect2 in cut(Rect2(x0, walk, x1 - x0, zc - walk), road_holes):
+		box_ab(root, "Road", Vector3(r.position.x, -0.35, r.position.y), Vector3(r.end.x, 0.0, r.end.y), road, false)
+	# lane dashes near the cut
+	var dash: ShaderMaterial = surface("lane_paint")
+	var lx: float = x0 + 0.5
+	while lx < x1:
+		box_ab(root, "Dash", Vector3(lx, 0.0, zc - 1.2), Vector3(lx + 2.0, 0.012, zc - 1.05), dash, false)
+		lx += 4.5
+	return root
+
+
+## A street lamp at (x, kerb z): pole, arm over the road, a sodium head, its spot (shadowed) and a soft omni.
+func lamp(x: float, z: float) -> Node3D:
+	var root := Node3D.new()
+	root.name = "StreetLamp"
+	var pole: ShaderMaterial = surface("metal_dark")
+	var h: float = d("lamp_h")
+	cyl(root, "Pole", Vector3(x, h * 0.5, z), 0.09, h, pole)
+	box(root, "Base", Vector3(x, 0.4, z), Vector3(0.3, 0.8, 0.3), pole)
+	box_ab(root, "Arm", Vector3(x - 0.05, h - 0.1, z), Vector3(x + 0.05, h, z + 1.8), pole)
+	box(root, "LampHead", Vector3(x, h - 0.15, z + 1.8), Vector3(0.45, 0.16, 0.7), pole)
+	box(root, "Bulb", Vector3(x, h - 0.25, z + 1.8), Vector3(0.36, 0.04, 0.55), emit(def.lamp_color, 8.0), false)
+	spot(root, "LampSpot", Vector3(x, h - 0.3, z + 1.8), def.lamp_color, def.lamp_energy, h * 2.2, 52.0, true)
+	omni(root, "LampHalo", Vector3(x, h - 0.6, z + 1.8), def.lamp_color, def.lamp_energy * 0.08, 6.0)
+	cone(root, x, h - 0.3, z + 1.8, 0.4, d("cone_w_m"), def.lamp_color, d("cone_k"))
+	var hq := quad(root, "LampGlow", Vector3(x, h - 0.3, z + 1.9), Vector2(2.2, 2.2), glow_mat(def.lamp_color, d("halo_k") * 1.4, 1))
+	hq.name = "LampGlow"
+	return root
+
+
+## A blade sign standing off the facade at (x, y0..y0+h), turned `yaw_deg` so its face reads side-on; neon word strokes,
+## the bracket, its light on the wall.
+func blade_sign(x: float, y0: float, h: float, col: Color, key: String, yaw_deg: float, text: String = "TEA") -> Node3D:
+	var root := Node3D.new()
+	root.name = "BladeSign_" + key
+	var w: float = d("blade_w")
+	var pivot := Node3D.new()
+	pivot.position = Vector3(x, y0, 0.0)
+	pivot.rotation.y = deg_to_rad(yaw_deg)
+	root.add_child(pivot)
+	box_ab(pivot, "Bracket", Vector3(-0.05, h * 0.85, 0.0), Vector3(0.05, h * 0.85 + 0.08, 0.9), surface("metal_dark"), false)
+	box_ab(pivot, "Bracket", Vector3(-0.05, h * 0.12, 0.0), Vector3(0.05, h * 0.12 + 0.08, 0.9), surface("metal_dark"), false)
+	box_ab(pivot, "Box", Vector3(-0.12, 0.0, 0.3), Vector3(0.12, h, 0.3 + w), surface("sign_box"))
+	# the word: stacked neon letters on the face toward +x (the pivot's yaw turns it to the camera)
+	var lab := neon_text(text, col, h * 0.8 / maxf(float(text.length()), 1.0), true)
+	lab.position = Vector3(0.125, h * 0.5, 0.3 + w * 0.5)
+	lab.rotation.y = PI * 0.5
+	pivot.add_child(lab)
+	box_ab(pivot, "Edge", Vector3(-0.13, -0.03, 0.3 + w), Vector3(0.13, h + 0.03, 0.34 + w), emit(col, def.sign_emit * 0.8), false)
+	box_ab(pivot, "EdgeTop", Vector3(-0.13, h, 0.3), Vector3(0.13, h + 0.04, 0.3 + w), emit(col, def.sign_emit * 0.5), false)
+	var l := omni(root, "SignLight", Vector3(x + 0.6, y0 + h * 0.5, 1.2), col, def.sign_emit * 0.35, h * 1.6)
+	l.light_volumetric_fog_energy = 3.0
+	# its halo on the wall behind
+	var hl := quad(root, "Halo", Vector3(x + 0.4, y0 + h * 0.5, EPS * 3.0), Vector2(h * 1.3, h * 1.5), glow_mat(col, d("halo_k"), 1))
+	hl.name = "Halo"
+	return root
+
+
+## Neon lettering (Label3D in the display face, HDR colour so the glow takes it); `vertical` stacks the letters.
+func neon_text(text: String, col: Color, letter_m: float, vertical: bool = false) -> Label3D:
+	var l := Label3D.new()
+	l.name = "Neon_" + text.replace(" ", "_")
+	l.text = "\n".join(text.split("")) if vertical else text
+	l.font = Palette.display()
+	l.font_size = 128
+	l.pixel_size = letter_m / 128.0
+	l.line_spacing = -24.0 if vertical else 0.0
+	l.modulate = Color(col.r * def.sign_emit * 0.5, col.g * def.sign_emit * 0.5, col.b * def.sign_emit * 0.5, 1.0)
+	l.outline_size = 12
+	l.outline_modulate = Color(col.r, col.g, col.b, 0.35)
+	l.shaded = false
+	return l
+
+
+## An additive light material (n3d_glow.gdshader): mode 0 a wet streak, 1 a halo, 2 a cone.
+func glow_mat(col: Color, k: float, mode: int, var_seed: float = 0.0) -> ShaderMaterial:
+	var key: String = "g|%s|%.2f|%d|%.2f" % [col.to_html(), k, mode, var_seed]
+	if _mats.has(key):
+		return _mats[key]
+	var m := ShaderMaterial.new()
+	m.shader = GLOW
+	m.set_shader_parameter(&"col", Vector3(col.r, col.g, col.b))
+	m.set_shader_parameter(&"k", k)
+	m.set_shader_parameter(&"mode", mode)
+	m.set_shader_parameter(&"seed", var_seed)
+	_mats[key] = m
+	return m
+
+
+## A wet reflection streak of a light at x (width `w`) on the street plane from z `z0` (bright, the source's foot) to `z1`.
+func wet_streak(parent: Node3D, x: float, w: float, z0: float, z1: float, col: Color, k: float, key: String) -> void:
+	var q := quad(parent, "Wet_" + key, Vector3(x, 0.02 if z0 >= d("walk_m") - 0.01 else d("curb_h") + 0.02, (z0 + z1) * 0.5),
+		Vector2(w, z1 - z0), glow_mat(col, k * d("wet_k"), 0, u([key, "wet"]) * 50.0))
+	q.rotation.x = -PI * 0.5
+
+
+## A lamp's cone of light in the rain haze: from (x, y_top, z) `top_w` wide down to grade `bot_w` wide.
+func cone(parent: Node3D, x: float, y_top: float, z: float, top_w: float, bot_w: float, col: Color, k: float) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pts: Array = [Vector3(-top_w * 0.5, y_top, z), Vector3(top_w * 0.5, y_top, z), Vector3(bot_w * 0.5, 0.0, z), Vector3(-bot_w * 0.5, 0.0, z)]
+	var uvs: Array = [Vector2(0.35, 0.0), Vector2(0.65, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)]
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		st.set_uv(uvs[i])
+		st.add_vertex(Vector3(x, 0.0, 0.0) + (pts[i] as Vector3))
+	var mi := MeshInstance3D.new()
+	mi.name = "LampCone"
+	mi.mesh = st.commit()
+	mi.material_override = glow_mat(col, k, 2)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+
+
+## A shop front on the ground floor (x0..x1, 0..h): recessed lit glass with a stocked interior glow, a fascia sign over it
+## (lit letters), an awning, a half-down shutter.
+func shop_front(x0: float, x1: float, h: float, col: Color, key: String, text: String = "NOODLES") -> Node3D:
+	var root := Node3D.new()
+	root.name = "Shop_" + key
+	var frame: ShaderMaterial = surface("metal_dark")
+	var gh: float = h - 1.0
+	box_ab(root, "Stall", Vector3(x0, 0.0, -0.35), Vector3(x1, 0.5, -0.2), frame)
+	var glass := quad(root, "Glass", Vector3((x0 + x1) * 0.5, 0.5 + (gh - 0.5) * 0.5, -0.3), Vector2(x1 - x0, gh - 0.5),
+		emit(col.lerp(Color(1.0, 0.85, 0.7), 0.55), 1.4, 4, col, Vector2(7.0, 1.0), u([key, "glass"]) * 30.0))
+	glass.name = "Glass"
+	# a shutter half down
+	var sh: float = lerpf(0.25, 0.6, u([key, "shutter"])) * (gh - 0.5)
+	box_ab(root, "Shutter", Vector3(x0, gh - sh, -0.2), Vector3(x1, gh, -0.12), surface("shutter", 0.6, gh - sh, gh, 4.0))
+	# fascia with letters
+	box_ab(root, "FasciaBox", Vector3(x0 - 0.1, gh + 0.05, -0.2), Vector3(x1 + 0.1, h - 0.1, 0.25), surface("sign_box"))
+	var lab := neon_text(text, col, (h - gh) * 0.62)
+	lab.position = Vector3((x0 + x1) * 0.5, (gh + h) * 0.5 - 0.04, 0.27)
+	root.add_child(lab)
+	box_ab(root, "FasciaEdge", Vector3(x0 - 0.1, gh + 0.03, 0.25), Vector3(x1 + 0.1, gh + 0.07, 0.29), emit(col, def.sign_emit * 0.6), false)
+	var hl := quad(root, "Halo", Vector3((x0 + x1) * 0.5, (gh + h) * 0.5, EPS * 3.0), Vector2(x1 - x0 + 2.5, 3.2), glow_mat(col, d("halo_k") * 0.7, 1))
+	hl.name = "Halo"
+	# the awning: a sloped slab
+	var aw := box(root, "Awning", Vector3((x0 + x1) * 0.5, gh - 0.1, 0.65), Vector3(x1 - x0 + 0.2, 0.06, 1.4), surface("awning"))
+	aw.rotation.x = deg_to_rad(16.0)
+	var l := omni(root, "ShopLight", Vector3((x0 + x1) * 0.5, 1.4, 1.0), col, def.sign_emit * 0.3, 5.5)
+	l.light_volumetric_fog_energy = 2.0
+	return root
+
+
+## Rain: `n` thin slanted streaks seeded over the box (x0..x1, y0..y1, z0..z1); they fall in the shader.
+func rain(n: int, lo: Vector3, hi: Vector3) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	var q := QuadMesh.new()
+	q.size = Vector2(d("rain_w_m"), d("rain_len_m"))
+	mm.mesh = q
+	mm.instance_count = n
+	for i in n:
+		var p := Vector3(lerpf(lo.x, hi.x, u(["rain", i, 0])), lerpf(lo.y, hi.y, u(["rain", i, 1])), lerpf(lo.z, hi.z, u(["rain", i, 2])))
+		var t := Transform3D(Basis.from_euler(Vector3(0.0, 0.0, d("rain_slant"))), p)
+		mm.set_instance_transform(i, t)
+		mm.set_instance_custom_data(i, Color(u(["rain", i, 3]), u(["rain", i, 4]), 0.0, 0.0))
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "Rain"
+	mi.multimesh = mm
+	var m := ShaderMaterial.new()
+	m.shader = RAIN
+	m.set_shader_parameter(&"col", def.rain_color)
+	m.set_shader_parameter(&"box_h", hi.y - lo.y)
+	m.set_shader_parameter(&"y_bot", lo.y)
+	m.set_shader_parameter(&"fall_mps", d("rain_fall_mps"))
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+## A route leg through `pts` (stage points): an emissive bar `route_w_m` thick per segment in `col`, joints, and an arrow
+## head at the end when `arrow`.
+func route(pts: Array, col: Color, nm: String, arrow: bool = false) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Route_" + nm
+	var w: float = d("route_w_m")
+	var m: ShaderMaterial = emit(col, def.route_emit)
+	for i in pts.size() - 1:
+		var a: Vector3 = pts[i]
+		var b: Vector3 = pts[i + 1]
+		var seg := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(w, w, a.distance_to(b) + w)
+		seg.mesh = bm
+		seg.name = "Seg"
+		seg.material_override = m
+		seg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(seg)
+		seg.position = (a + b) * 0.5
+		if a.distance_to(b) > 0.001:
+			var up := Vector3.UP if absf((b - a).normalized().dot(Vector3.UP)) < 0.99 else Vector3.RIGHT
+			seg.basis = Basis.looking_at(b - a, up)
+	if arrow and pts.size() >= 2:
+		var a2: Vector3 = pts[pts.size() - 2]
+		var b2: Vector3 = pts[pts.size() - 1]
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = w * 2.6
+		cone.height = w * 5.0
+		cone.radial_segments = 4
+		var head := MeshInstance3D.new()
+		head.name = "Arrow"
+		head.mesh = cone
+		head.material_override = m
+		root.add_child(head)
+		head.position = b2
+		var dir: Vector3 = (b2 - a2).normalized()
+		var side: Vector3 = dir.cross(Vector3.FORWARD if absf(dir.dot(Vector3.FORWARD)) < 0.99 else Vector3.RIGHT).normalized()
+		head.basis = Basis(side, dir, side.cross(dir))
+	return root
+
+
+## A tag in the world (YOU / the next room's number): display lettering in `col`, unshaded, facing the camera, with an
+## optional dark plate behind it.
+func tag(text: String, at: Vector3, col: Color, px: int, plate: Color = Color(0, 0, 0, 0), plate_size: Vector2 = Vector2.ZERO) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Tag_" + text
+	root.position = at
+	if plate.a > 0.0:
+		box(root, "Plate", Vector3(0.0, 0.0, -0.04), Vector3(plate_size.x, plate_size.y, 0.06), emit(plate, 3.0), false)
+	var l := Label3D.new()
+	l.name = "Text"
+	l.text = text
+	l.font = Palette.display()
+	l.font_size = px
+	l.pixel_size = d("tag_pixel_m")
+	l.modulate = col
+	l.outline_size = 0
+	l.shaded = false
+	l.double_sided = false
+	l.no_depth_test = false
+	root.add_child(l)
+	return root
+
+
+## A backdrop of towers far behind the frontage (seeded widths, heights, window cells), from x0 to x1 at z `z`.
+func skyline(x0: float, x1: float, z: float, h_lo: float, h_hi: float, layer: int) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Skyline_%d" % layer
+	var x: float = x0
+	var i: int = 0
+	var wc: Dictionary = def.window_cols.get("families", {})
+	var warm: Color = wc.get("warm", Color(1, 0.7, 0.4))
+	var cool: Color = wc.get("cool", Color(0.8, 0.9, 1.0))
+	while x < x1:
+		var w: float = lerpf(5.0, 12.0, u(["sky", layer, i, "w"]))
+		var h: float = lerpf(h_lo, h_hi, pow(u(["sky", layer, i, "h"]), 1.6))
+		var zz: float = z - u(["sky", layer, i, "z"]) * 6.0
+		box_ab(root, "Tower", Vector3(x, -1.0, zz - 6.0), Vector3(x + w * 0.92, h, zz), surface("tower_dark"), false)
+		quad(root, "Windows", Vector3(x + w * 0.46, h * 0.5, zz + EPS), Vector2(w * 0.92, h + 1.0),
+			emit(warm, lerpf(0.6, 1.4, u(["sky", layer, i, "k"])), 6, cool, Vector2(floor(w / 1.6), floor(h / 1.4)),
+			u(["sky", layer, i, "s"]) * 70.0))
+		if u(["sky", layer, i, "crown"]) < 0.35:
+			var cc: Color = def.sign_cols[int(u(["sky", layer, i, "cc"]) * 97.0) % def.sign_cols.size()]
+			box_ab(root, "Crown", Vector3(x, h, zz - 0.2), Vector3(x + w * 0.92, h + 0.25, zz + 0.05), emit(cc, 3.0), false)
+		x += w
+		i += 1
+	return root
+
+
+## A stable text digest of `n`'s subtree (names, transforms rounded to mm, mesh sizes, light colours / energies,
+## instance window parameters): the module kit's determinism check.
+static func digest(n: Node) -> String:
+	var parts := PackedStringArray()
+	_digest_into(n, parts)
+	return str(hash("\n".join(parts))) + ":" + str(parts.size())
+
+
+static func _digest_into(n: Node, parts: PackedStringArray) -> void:
+	var s: String = String(n.name)
+	if s.begins_with("@"):
+		s = s.get_slice("@", 1)  # a sibling renamed by the tree carries a process-wide counter: keep its base name
+	if n is Node3D:
+		var t: Transform3D = (n as Node3D).transform
+		s += " %.3f,%.3f,%.3f %.3f,%.3f,%.3f" % [t.origin.x, t.origin.y, t.origin.z, t.basis.x.x, t.basis.y.y, t.basis.z.z]
+	if n is MeshInstance3D:
+		var m: Mesh = (n as MeshInstance3D).mesh
+		if m is BoxMesh:
+			s += " box%s" % str((m as BoxMesh).size)
+		elif m is QuadMesh:
+			s += " quad%s" % str((m as QuadMesh).size)
+		var lit: Variant = (n as MeshInstance3D).get_instance_shader_parameter(&"lit")
+		if lit != null:
+			s += " lit%.3f" % float(lit)
+	if n is Light3D:
+		s += " light%s %.3f" % [(n as Light3D).light_color.to_html(), (n as Light3D).light_energy]
+	if n is MultiMeshInstance3D:
+		var mm: MultiMesh = (n as MultiMeshInstance3D).multimesh
+		s += " mm%d %s" % [mm.instance_count, str(mm.get_instance_transform(0).origin) if mm.instance_count > 0 else ""]
+	parts.append(s)
+	for c in n.get_children():
+		_digest_into(c, parts)

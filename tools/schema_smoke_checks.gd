@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg8a_underground_config() + _e13_netrun_kit() +_sy5_fight_plans()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() +_sy5_fight_plans()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -2263,4 +2263,29 @@ func _e13_netrun_kit() -> int:
 		" default ", NetrunKitPiece.new().glow_scale)
 	if not scale_ok or not scale_caught or not from_caught or h4.validate().is_empty() or h5.validate().is_empty() 			or NetrunKitPiece.new().glow_scale != 1:
 		fails += 1
+	return fails
+
+
+## N3D spike: the lit 3D netrun kit's content (NetrunKit3dDef): it loads and validates, its slice has rooms, strata and the
+## shaft, and a red sign colour or a non-positive dimension is refused; A-213: no figure swatches or placements.
+func _n3d_netrun_kit3d() -> int:
+	var fails := 0
+	var k: NetrunKit3dDef = load(NetrunKit3dDef.CONTENT_PATH)
+	if k == null:
+		print("N3D kit: missing")
+		return 1
+	print("N3D kit (expect 0, rooms 2, strata 5, shaft): ", k.validate().size(), " ", (k.slice.get("rooms", []) as Array).size(), " ",
+		(k.slice.get("strata", []) as Array).size(), " ", k.slice.has("shaft"))
+	if not k.validate().is_empty() or (k.slice.get("rooms", []) as Array).is_empty() or not k.slice.has("shaft"):
+		fails += 1
+	if k.slice.has("figures") or k.materials.has("skin"):
+		fails += 1
+	var bad: NetrunKit3dDef = k.duplicate(true)
+	bad.sign_cols = PackedColorArray([Color(1.0, 0.1, 0.1)])
+	if bad.validate().is_empty(): fails += 1
+	var bad2: NetrunKit3dDef = k.duplicate(true)
+	var dd: Dictionary = k.dims.duplicate(true)
+	dd["storey_m"] = 0.0
+	bad2.dims = dd  # a copy: the loaded content is never changed
+	if bad2.validate().is_empty(): fails += 1
 	return fails
