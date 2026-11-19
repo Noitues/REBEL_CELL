@@ -11,6 +11,7 @@ extends Control
 ##   --network=1              a sample network round each state's corp HQ (the decal)
 ##   --site=dx,dy             LOOK Solace S2: the Solace Site landmark (the hospital) on the lot dx lots right, dy down of the HQ centre;
 ##                            the state `solace:site` frames it (ortho 90)
+##   --stack=0                PG4p2: the procgen stack (field heights, street graph, parcels) off for this run, to compare frame times
 ##   --day=1                  the day look (set_night_share 0); --shift=right,down moves the frame (lots along the screen axes); --zoom=<ortho BU>
 ## Prints CITYLAB lines; grep the log for ERROR.
 
@@ -36,6 +37,11 @@ func _ready() -> void:
 		if a.begins_with("--") and a.contains("="):
 			var kv := a.trim_prefix("--").split("=", true, 1)
 			_args[kv[0]] = kv[1]
+	if _args.get("stack", "1") == "0":
+		var gen := CityPlan.plan_config()  # this run's copy of the shipped switches (a lab, not the game)
+		gen.pg_heights_from_field = false
+		gen.pg_streets_graph = false
+		gen.pg_parcels = false
 	if _args.has("quality"):
 		Settings.city_quality = int(_args["quality"])
 	if _args.has("size"):
