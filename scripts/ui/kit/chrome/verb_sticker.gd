@@ -590,17 +590,25 @@ func _draw_curl(body: Rect2, right_edge: Callable, cover_colour: Color) -> void:
 	if not _focused:
 		return
 	var c := VinylSticker.peel_leg(body.size.x, get_viewport_rect().size.y)  # round 44: a fixed 45 degree fold
+	draw_corner_curl(self, body, c, right_edge, cover_colour)
+
+
+## The focus curl drawn on `ci` over a sticker image whose die-cut body is `body`: the top right corner (fold leg
+## `c` px) covered in `cover_colour` (clipped to the die-cut by `right_edge`, see corner_cover), the paler adhesive
+## flap and its soft shadow. Shared by the drawn and baked VerbStickers and by any baked sticker button that is
+## not a VerbSticker (the HQ-run gate's BREACH, A-217: focus is the peel curl only).
+static func draw_corner_curl(ci: CanvasItem, body: Rect2, c: float, right_edge: Callable, cover_colour: Color) -> void:
 	var tr := body.position + Vector2(body.size.x, 0.0)
 	# 1. the corner the fold takes away is covered with the die-cut's colour, clipped to the die-cut shape
 	var cover := corner_cover(body, c, right_edge)
 	if cover.size() >= 3:
-		draw_colored_polygon(cover, cover_colour)
+		ci.draw_colored_polygon(cover, cover_colour)
 	# 2. the flap (paler adhesive back) and its soft 2-3 px shadow on top
 	var flap := curl_flap(body, c)
 	var shade := PackedVector2Array([tr + Vector2(-c, c), tr + Vector2(0.0, c), tr + Vector2(-c, c + CURL_SHADOW_PX)])
-	draw_colored_polygon(shade, Color(Palette.VINYL_INK, SHADOW_ALPHA * 0.5))
-	draw_colored_polygon(flap, Palette.VINYL_BACKING.lightened(CURL_BACK_LIGHTEN))
-	draw_polyline(PackedVector2Array([flap[0], flap[1]]), Color(Palette.STICKER_DIE_CUT, 0.9), 1.0)
+	ci.draw_colored_polygon(shade, Color(Palette.VINYL_INK, SHADOW_ALPHA * 0.5))
+	ci.draw_colored_polygon(flap, Palette.VINYL_BACKING.lightened(CURL_BACK_LIGHTEN))
+	ci.draw_polyline(PackedVector2Array([flap[0], flap[1]]), Color(Palette.STICKER_DIE_CUT, 0.9), 1.0)
 
 
 ## The curl's flap (the folded-over triangle, below the 45 degree fold line) on a sticker whose body is `body`, for a
