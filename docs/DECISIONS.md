@@ -14598,3 +14598,16 @@ Brief: D:/rc_tmp/port_b/briefs/RV5_raid_plan_port.md (targets raid_03_view_v5 / 
 8. Title (A-217, via art): "No, just stickers." Each verb is said once: the CRT chip panels beside the stickers are dropped; BREACH and OVERTHROW carry the verbs alone. The save line ("slot 1 // Solace // fights N // Heat H") stays as one small line by BREACH (real state), nothing by OVERTHROW. Built beside the sticker, not under it: the rows keep the plate's pitch and a line under BREACH sat on OVERTHROW. The plate's 3-row pencil numbering is clipped to 1. and 2.
 9. The QUIT confirm is the kit ConfirmDialog's two stickers (round 33's two-sticker rule): KEEP GOING yellow (default focus), QUIT pink; the cyan terminal button is gone from the title.
 10. Applied in R19: SIMULATE verb, the four rule lines, the chips. Art's baked simulate*.png files stay in place.
+
+### RV5 lint fix and A-218 board rulings (raid art lane, 2026-11-19)
+- Lint (7a1bace9b): the v5 merge f33b8bbe0 passes the commit hook. The raid_noir shaders include rc_common and freeze under reduce effects. Raid colours read Palette tokens, including new NOIR_HP_BACK, NOIR_PLATE_BG and the A-205 look defaults NOIR_HOLO_*, NOIR_TAC_*, NOIR_EXEC_*, NOIR_FEED_TINT. raid_look.gd's 4 NET_CYAN uses are allowed as the net in the 3D city. strings.csv has the 16 raid keys. export_city_geo_node reads graph metres per lot from the street graph's `mpc` (PG5), else from `plan_m_per_lot`.
+- A-218, user rulings:
+  - Marks ship as grease pencil (`marks_style = "pencil"`); glow stays in code behind the switch.
+  - The wax is "a little bit brighter": every wax ink gets HSV value + `pencil_value_lift`, then is lightened by `pencil_lighten`. This changes colour only: no glow, no emission.
+- A-218 cells ("no bright glow squares, something more like XCOM"):
+  - The legal cells are one grid on the ground. Each shared edge and corner is drawn once: thin edges in the cell colour, brighter ticks `cell_tick_k` of the edge in from each corner, and a node on every corner.
+  - The fill is very faint (`cell_fill_a`, validated <= `CELL_FILL_A_MAX` 0.15) and there is no bloom.
+  - A held item lifts its legal cells' edges, ticks and nodes (`cell_held_edge_k`), never the fill.
+  - Widths are px at 1080p and ticks a share of the edge, so the grid holds when build moves cells to 1 lot.
+  - Colours keep the existing semantic: free cells warm white; the held item's legal cells take `held_fill()`. In pencil (shipped) that is the Cell's acid green (`pencil_cell_held`, Palette.CELL_ACID at the held alpha), so they never read as the TARGET gold of the stop loops; glow keeps the v5 gold.
+- 1-lot cells: not changed here. The 2-lot cell is build's rule: `content/config/b_city_config.tres:14-15` (`raid_cell_lots_min`, `site_raid_cell_lots`), consumed by `scripts/core/b_city_map.gd:532`; the view floor is `b_raid_stage.gd:13` `CELL_LOTS`. It went to build.
