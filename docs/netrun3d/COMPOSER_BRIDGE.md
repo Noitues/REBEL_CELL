@@ -1,9 +1,10 @@
-# Netrun 3D: composer bridge (N3D spike sketch)
+# Netrun 3D: composer bridge (N3D spike 3: wired)
 
 The N3D spike restarts only the renderer. The layout engine stays: `NetrunKitInput` (the run's rooms, links, frontage
 buildings and PG8a volumes) and `NetrunKitCompose` (its rules, tests and seeded draws). This note shows how its
 placements map onto `NetrunModuleKit` instances. The stub is `scripts/city3d/netrun_diorama_bridge.gd`
-(`NetrunDioramaBridge.slice_from`); it is not wired to the street view.
+(`NetrunDioramaBridge.slice_from`). Spike 3 wires it into the street view through `NetrunN3dStage`, behind
+`CityConfig.zr_n3d_on`.
 
 ## Frames
 - Composer: kit px, x from the street's left edge, y down, grade at 0.
@@ -12,19 +13,18 @@ placements map onto `NetrunModuleKit` instances. The stub is `scripts/city3d/net
 - Map: `x_m = x_px / px_per_m - width_m / 2`, `y_m = -y_px / px_per_m` (`NetrunKitDef.px_per_m`, 80).
   One column (360 px) is 4.5 m; a storey (240 px) is 3.0 m; a band (260 px) is 3.25 m.
 
-## What maps to what
+## What maps to what (spike 3)
 | Composer | 3D module | State |
 |---|---|---|
-| room (col, row, up, kind, state) and its composed rect `res.rooms[id]` | `room()` shell cut open at z 0 (up) or `cut_z` (down), props by kind, light preset by kind | done in the stub |
-| `res.picks[id]` kind/variant (neighbour-aware) | the room kind and later its variant's prop set | kind done; variant: props per variant |
-| building span (bid, x0, x1, storeys, type, material, age, wealth) | `facade()` with A-208 grime and clutter_k | done in the stub |
-| PG8a ground bands (BAND_STACK: fill, water_table, rock) | `strata()` slabs, value steps from swatches | done in the stub |
-| PG8a dressing volumes (cable vault, risers, pump room, sump, valve chamber, metro, deep level) | `gallery()`, `sewer()`, a bore or room shell by kind | stub |
-| a gap's shaft (R2c `up_shaft`: grade is crossed only inside a shaft) | `stair_shaft()` and `shaft_path()` for the route | module done; mapping stub |
-| route legs (walked / next / ahead) | `route()` bars, the next leg with an arrow | stub |
-| YOU, next numbers, vault plates (R2c restraint) | `tag()` | spike only |
-| signs, shop fronts | `blade_sign()`, `shop_front()` (named words) | stub |
-| street life | `vehicle()`, `drone()`, `steam()`, wet streaks | stub |
+| room (col, row, up, kind, state, name) and its composed rect `res.rooms[id]` | `room()` shell cut open at z 0 (up) or `cut_z` (down), props and light preset by kind, light by state | done |
+| `res.picks[id]` kind (neighbour-aware) | the room kind (light preset; unknown kinds fall back to `bridge.kind_fallback`) | kind done; variants not yet |
+| building span (bid, x0, x1, storeys, type, age) | `facade()`: family and A-208 wealth by type (`bridge.type_family` / `type_wealth`), corp fronts dressed | done |
+| PG8a ground bands (`inp.bands`) | `strata()` slabs, thickness by kind (`bridge.strata_m`), the last to the section floor | done |
+| PG8a volumes (sewer sections, cable vaults, sumps, pump rooms, duct banks, the deep corridor) | `sewer()` per sewer section, `gallery()` per other volume clear of rooms and shafts (at most `max_vols`) | done |
+| a link that runs under grade (R2c: grade is crossed only inside a shaft) | `stair_shaft()` in its gap, one per gap | done |
+| route legs (walked / next / the ahead path to the vault) | L4 pencil (`NetrunN3dMarks`), never 3D geometry (A-214) | done |
+| YOU, the picks' numbers and names, the vault (R2c restraint) | L4 stickers, one per room, by state | done |
+| signs, shop fronts, street life | seeded on the kit stream from the free frontage: shops or shutters, blades, posters, graffiti marks, a lamp, cars, a drone, steam (no people, A-213) | done (bridge-drawn, not the composer's `_signs`) |
 
 ## A-213 (no people anywhere): composer rules to delete
 The 2D composer on art/netrun-e still emits figures. These rules go:

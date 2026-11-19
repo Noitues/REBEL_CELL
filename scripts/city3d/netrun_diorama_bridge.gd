@@ -1,45 +1,347 @@
 class_name NetrunDioramaBridge
 extends RefCounted
-## N3D spike, composer bridge SKETCH (docs/netrun3d/COMPOSER_BRIDGE.md): turns NetrunKitCompose's placements and its
-## inputs (NetrunKitInput.make) into the 3D diorama's slice (NetrunKit3dDef.slice shape), so the 2D layout engine and its
-## rules carry over unchanged and only the renderer is new. Pure (no Node). Rooms, buildings, PG8a ground bands and the
-## shaft gaps map here; route legs, dressing volumes and the hover plates are stubs (see the doc). Not wired to the view.
+## N3D spike 3 (integration): turns NetrunKitCompose's placements and its input (NetrunKitInput.make) into the layered
+## diorama's slice (NetrunKit3dDef.slice shape), so the 2D layout engine and its rules carry over unchanged and only the
+## renderer is new (docs/netrun3d/COMPOSER_BRIDGE.md). Frame: stage metres with x from the street's left edge (the kit
+## stage's own frame: NetrunKitStage.px_of), y up from grade; above-grade rooms on the facade plane z 0, under-grade
+## rooms on the ground cut `dims.cut_z`. Mapped: rooms (the composer's rects, kinds, states, names), the frontage
+## buildings (A-208 family and wealth by type), the PG8a ground bands as strata, a gallery and a sewer from the PG8a
+## volumes, one stair shaft per gap a leg runs under grade in (R2c: grade is crossed only inside a shaft), the route
+## legs by state (walked, next, the ahead path to the vault), and the street's dressing drawn on the kit stream (shops,
+## shutters, blades, a lamp, cars, a drone, steam, graffiti marks, posters, under-grade dressing; no people, A-213).
+## Numbers: `dims.bridge` in content/netrun/netrun_3d_kit.tres. Pure (no Node).
 
-## Kit px -> stage metres: x0 of the street at stage x 0, y down -> y up (grade 0).
+
+
+## Kit px -> stage metres.
 static func m(px: float, kit: NetrunKitDef) -> float:
 	return px / maxf(kit.px_per_m, 0.001)
 
 
-## The slice for the composed street `res` (NetrunKitCompose.make) of input `inp`, centred on x 0.
-static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3d: NetrunKit3dDef) -> Dictionary:
-	var width_m: float = m(float(inp.get("cols", 1)) * kit.col_w, kit)
-	var ox: float = -width_m * 0.5
-	var out: Dictionary = {"x0": ox, "x1": ox + width_m, "rooms": [], "buildings": [], "strata": [], "route": [],
-		"shops": [], "blades": [], "vehicles": [], "steam": [], "drones": []}
-	# rooms: the composer's own rect per room (it already resolved width classes, host variants, neighbour rules)
+## A 0..1 draw on the kit stream for `keys` under street `street` of `seed`.
+static func u(seed: int, street: String, keys: Array) -> float:
+	return ArtSeed.uniform(ArtSeed.derive(seed, String(RngStreams.NETRUN_KIT_STREAM), ["n3d", "bridge", street] + keys))
+
+
+## The slice for composed street `res` (NetrunKitCompose.make) of input `inp`, its pick numbers `nums` (id -> n) and
+## vault room `vault_id` (-1: none), drawn on `seed`.
+static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3d: NetrunKit3dDef, nums: Dictionary = {},
+		vault_id: int = -1, seed: int = 0) -> Dictionary:
+	var bd: Dictionary = def3d.dims.get("bridge", {})
+	var street: String = String(inp.get("street_id", ""))
+	var size: Vector2 = res.get("size", Vector2(4000, 1400))
+	var width_m: float = m(size.x, kit)
+	var zc: float = float(def3d.dims.get("cut_z", 10.0))
+	var out: Dictionary = {"x0": 0.0, "x1": width_m, "rooms": [], "buildings": [], "strata": [], "route": [], "shafts": [],
+		"shops": [], "blades": [], "vehicles": [], "steam": [], "drones": [], "neon_spill": [],
+		"turmoil": {"graffiti": [], "posters": [], "shutters": [], "patches": [], "barricades": []},
+		"under_dress": {"rubble": [], "cables": [], "foundations": [], "boxes": []}}
+	# ---- rooms: the composer's own rect per room (width classes, host variants, neighbour rules already resolved)
 	var rects: Dictionary = res.get("rooms", {})
+	var room_m: Dictionary = {}  # id -> Rect2 (m, y up)
+	var ups: Dictionary = {}
+	var states: Dictionary = {}
 	for r: Dictionary in inp.get("rooms", []):
 		var id: int = int(r["id"])
 		if not rects.has(id):
 			continue
 		var rr: Rect2 = rects[id]
+		var rm := Rect2(m(rr.position.x, kit), -m(rr.end.y, kit), m(rr.size.x, kit), m(rr.size.y, kit))
+		room_m[id] = rm
+		ups[id] = bool(r.get("up", true))
+		states[id] = String(r.get("state", "ahead"))
 		var kind: String = String(res.get("picks", {}).get(id, String(r.get("kind", "terminal")))).get_slice("/", 0)
-		out["rooms"].append({"id": id, "kind": kind, "up": bool(r.get("up", true)), "state": String(r.get("state", "ahead")),
-			"x0": ox + m(rr.position.x, kit), "x1": ox + m(rr.end.x, kit),
-			"y0": -m(rr.end.y, kit), "y1": -m(rr.position.y, kit), "lived": true})  # A-213: `crew` maps to traces, never a body
-	# buildings: the frontage spans as facade segments; the A-208 wealth / age the composer already carries
+		if not def3d.light_presets.has(kind):
+			kind = String(bd.get("kind_fallback", "terminal"))
+		out["rooms"].append({"id": id, "kind": kind, "up": ups[id], "state": states[id], "name": String(r.get("name", "")),
+			"n": int(nums.get(id, 0)), "vault": id == vault_id, "x0": rm.position.x, "x1": rm.end.x, "y0": rm.position.y,
+			"y1": rm.end.y, "lived": states[id] == "current" or bool(r.get("crew", false))})  # A-213: crew -> traces, never a body
+	# ---- buildings: the frontage spans (A-208 family and wealth by type)
+	var fam: Dictionary = bd.get("type_family", {})
+	var wl: Dictionary = bd.get("type_wealth", {})
 	for b: Dictionary in inp.get("buildings", []):
-		out["buildings"].append({"id": String(b.get("bid", "")), "x0": ox + m(float(b["x0"]), kit), "x1": ox + m(float(b["x1"]), kit),
-			"storeys": int(ceil(float(b.get("storeys", 3.0)))), "type": String(b.get("type", "walkup")),
-			"family": String(b.get("material", "")) if String(b.get("material", "")) != "" else "concrete",
-			"age": float(b.get("age", 0.5)), "wealth": float(b.get("wealth", 0.5))})
-	# PG8a ground bands -> strata slabs (BAND_STACK order, the composer's depth steps -> the swatches' values)
+		var t: String = String(b.get("type", "walkup"))
+		out["buildings"].append({"id": String(b.get("bid", "")), "x0": m(float(b["x0"]), kit), "x1": m(float(b["x1"]), kit),
+			"storeys": int(ceil(float(b.get("storeys", 3.0)))), "type": t, "family": String(fam.get(t, fam.get("_", "concrete"))),
+			"age": float(b.get("age", 0.5)), "wealth": float(wl.get(t, wl.get("_", 0.4)))})
+	# ---- strata: the PG8a ground bands in order (paving, then each band its thickness; the last to the section floor)
+	var th: Dictionary = bd.get("strata_m", {})
+	var org: Vector2 = res.get("origin", Vector2.ZERO)
+	var floor_m: float = -m(size.y + org.y, kit)
+	var y: float = -float(th.get("paving", 0.6))
+	out["strata"].append({"name": "paving", "mat": "stratum_paving", "y0": 0.0, "y1": y})
+	var bands: Array = inp.get("bands", ["fill", "rock"])
+	for i in bands.size():
+		var k: String = String(bands[i])
+		var yb: float = floor_m if i == bands.size() - 1 else y - float(th.get(k, 2.5))
+		out["strata"].append({"name": k, "mat": String((bd.get("band_mat", {}) as Dictionary).get(k, "stratum_fill")), "y0": y, "y1": yb})
+		y = yb
+	# ---- route legs by state, and a shaft in every gap a leg runs under grade in
+	var lift: float = float(bd.get("route_lift_m", 0.3))
+	var gap_m: float = m(float(bd.get("gap_px", 120.0)), kit)
+	var shafts: Dictionary = {}  # gap x (cm) -> {x0, x1, y_bot}
+	var adj: Dictionary = {}
+	for l: Variant in inp.get("links", []):
+		var a: int = int((l as Array)[0])
+		var b2: int = int((l as Array)[1])
+		if not room_m.has(a) or not room_m.has(b2):
+			continue
+		if not adj.has(a):
+			adj[a] = []
+		(adj[a] as Array).append(b2)
+		var st: String = _leg_state(String(states[a]), String(states[b2]))
+		if st == "":
+			continue
+		var leg: Dictionary = _leg(room_m[a], room_m[b2], lift, zc, gap_m, shafts)
+		leg["state"] = st
+		leg["a"] = a
+		leg["b"] = b2
+		out["route"].append(leg)
+	# the ahead path: from the next rooms on to the vault (the first shortest path by id), once
+	if vault_id >= 0 and room_m.has(vault_id):
+		var path: Array = _path_to(adj, states, vault_id)
+		for i in path.size() - 1:
+			var leg2: Dictionary = _leg(room_m[path[i]], room_m[path[i + 1]], lift, zc, gap_m, shafts)
+			leg2["state"] = "ahead"
+			leg2["a"] = int(path[i])
+			leg2["b"] = int(path[i + 1])
+			out["route"].append(leg2)
+	var gx: Array = shafts.keys()
+	gx.sort()
+	for k2: Variant in gx:
+		var sh: Dictionary = shafts[k2]
+		out["shafts"].append({"x0": float(sh["x0"]), "x1": float(sh["x1"]), "y_bot": float(sh["y_bot"]) - 0.3,
+			"z0": float(bd.get("shaft_z0", 1.0)), "open_z1": float(bd.get("shaft_open_z1", 4.0))})
+	# ---- PG8a volumes: every sewer section as a bore, every other volume (cable vault, sump, pump room, duct bank, the
+	# deep corridor) as a cut gallery, clear of the rooms and shafts (no basement slabs: they are ground), at most max_vols
+	out["sewers"] = []
+	out["galleries"] = []
+	var placed: Array = []
 	for v: Dictionary in inp.get("under", []):
-		if String(v.get("form", "")) == "band":
-			out["strata"].append({"name": String(v.get("kind", "")), "mat": "stratum_" + String(v.get("kind", "fill")),
-				"y0": -m(float(v["y0"]), kit), "y1": -m(float(v["y1"]), kit)})
-	# STUB: route legs. Each link [a, b] becomes a leg from a's floor to b's floor; one that crosses grade rides its gap's
-	# shaft (R2c up_shaft) through NetrunModuleKit.shaft_path, so the 3D route keeps the 2D rule exactly.
-	# STUB: dressing volumes (cable vault, risers, pump room, sump, valve chamber) -> gallery / sewer / bore modules by kind.
-	# STUB: signs, shops and street life from the composer's _signs / _street_life placements (people dropped: A-213).
+		var form: String = String(v.get("form", ""))
+		var kind2: String = String(v.get("kind", ""))
+		var vr := Rect2(m(float(v["x0"]), kit), -m(float(v["y1"]), kit), m(float(v["x1"]) - float(v["x0"]), kit), m(float(v["y1"]) - float(v["y0"]), kit))
+		if form == "slab" or vr.size.x < 1.0 or vr.size.y < 0.6 or _meets(vr.grow(0.3), room_m.values()) 				or _meets_shafts(vr, out["shafts"]) or _meets(vr.grow(0.2), placed):
+			continue
+		if (out["sewers"] as Array).size() + (out["galleries"] as Array).size() >= int(bd.get("max_vols", 12)):
+			break
+		placed.append(vr)
+		if kind2 == "sewer":
+			var hw: float = minf(vr.size.y, vr.size.x) * 0.5
+			out["sewers"].append({"x": vr.get_center().x, "y": vr.get_center().y, "hw": hw, "r": hw * 0.72, "len": 14.0})
+		else:
+			out["galleries"].append({"x0": vr.position.x, "x1": vr.end.x, "y0": vr.position.y, "y1": vr.end.y,
+				"depth": float(bd.get("gallery_depth_m", 4.5))})
+	# ---- the street's dressing (seeded on the kit stream)
+	_dress_street(out, bd, def3d, seed, street, room_m, ups)
+	_dress_under(out, bd, seed, street, room_m, ups)
 	return out
+
+
+## A leg's state from its rooms' states: walked (between walked / current rooms), next (current -> next), else none.
+static func _leg_state(sa: String, sb: String) -> String:
+	if sa == "walked" and (sb == "walked" or sb == "current"):
+		return "walked"
+	if sa == "current" and sb == "next":
+		return "next"
+	return ""
+
+
+## A leg from room `a` to room `b` (m): a's floor to the gap between them, along the gap (down or up, across the street at
+## grade), b's floor into b: {pts: [Vector3], z on the facade (0) above grade and on the cut (zc) under it}. A gap a leg
+## runs under grade in widens `shafts`. Pure.
+static func _leg(a: Rect2, b: Rect2, lift: float, zc: float, gap_m: float, shafts: Dictionary) -> Dictionary:
+	var ya: float = a.position.y + lift
+	var yb: float = b.position.y + lift
+	var gx0: float = 0.0
+	var gx1: float = 0.0
+	if a.end.x <= b.position.x + 0.01:
+		gx0 = a.end.x
+		gx1 = b.position.x
+	elif b.end.x <= a.position.x + 0.01:
+		gx0 = b.end.x
+		gx1 = a.position.x
+	else:
+		gx0 = maxf(a.end.x, b.end.x)
+		gx1 = gx0 + gap_m
+	var xg: float = (gx0 + gx1) * 0.5
+	var za: float = 0.0 if ya > 0.0 else zc
+	var zb: float = 0.0 if yb > 0.0 else zc
+	var pts: Array = [Vector3(a.get_center().x, ya, za), Vector3(xg, ya, za)]
+	if absf(ya - yb) > 0.05:
+		if (ya > 0.0) != (yb > 0.0):
+			pts.append(Vector3(xg, 0.0, za))
+			pts.append(Vector3(xg, 0.0, zb))
+		pts.append(Vector3(xg, yb, zb))
+		if minf(ya, yb) < 0.0:
+			var k: int = int(round(xg * 100.0))
+			var sh: Dictionary = shafts.get(k, {"x0": gx0, "x1": gx1, "y_bot": 0.0})
+			sh["y_bot"] = minf(float(sh["y_bot"]), minf(ya, yb) - lift)
+			shafts[k] = sh
+	pts.append(Vector3(b.get_center().x, yb, zb))
+	return {"pts": pts}
+
+
+## The first shortest path (by id) from any next room to `vault`, through `adj`. Pure.
+static func _path_to(adj: Dictionary, states: Dictionary, vault: int) -> Array:
+	var starts: Array = []
+	for id: Variant in states.keys():
+		if String(states[id]) == "next":
+			starts.append(int(id))
+	starts.sort()
+	var prev: Dictionary = {}
+	var q: Array = starts.duplicate()
+	for s0: int in starts:
+		prev[s0] = -1
+	while not q.is_empty():
+		var c: int = int(q.pop_front())
+		if c == vault:
+			var path: Array = [c]
+			while int(prev[path[0]]) >= 0:
+				path.push_front(int(prev[path[0]]))
+			return path
+		var nb: Array = (adj.get(c, []) as Array).duplicate()
+		nb.sort()
+		for n: Variant in nb:
+			if not prev.has(int(n)):
+				prev[int(n)] = c
+				q.append(int(n))
+	return []
+
+
+static func _meets(r: Rect2, rs: Array) -> bool:
+	for o: Variant in rs:
+		if (o as Rect2).intersects(r):
+			return true
+	return false
+
+
+static func _meets_shafts(r: Rect2, shafts: Array) -> bool:
+	for sh: Dictionary in shafts:
+		if r.intersects(Rect2(float(sh["x0"]) - 0.4, float(sh["y_bot"]), float(sh["x1"]) - float(sh["x0"]) + 0.8, -float(sh["y_bot"]))):
+			return true
+	return false
+
+
+## The free x-intervals of [x0, x1] in the band [y0, y1] (y0 < y1) clear of `blocks` (Rect2, m) grown by `pad`. Pure.
+static func free_spans(x0: float, x1: float, y0: float, y1: float, blocks: Array, pad: float) -> Array[Vector2]:
+	var cuts: Array[Vector2] = []
+	for o: Variant in blocks:
+		var r: Rect2 = (o as Rect2).grow(pad)
+		if r.end.y > y0 and r.position.y < y1:
+			cuts.append(Vector2(r.position.x, r.end.x))
+	cuts.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.x < q.x)
+	var out: Array[Vector2] = []
+	var x: float = x0
+	for c: Vector2 in cuts:
+		if c.x > x:
+			out.append(Vector2(x, minf(c.x, x1)))
+		x = maxf(x, c.y)
+	if x < x1:
+		out.append(Vector2(x, x1))
+	return out
+
+
+## Shops, shutters, blades, posters and graffiti marks on the free ground floor; the lamp, cars, a drone and steam.
+static func _dress_street(out: Dictionary, bd: Dictionary, def3d: NetrunKit3dDef, seed: int, street: String, room_m: Dictionary,
+		ups: Dictionary) -> void:
+	var gf: float = float(def3d.dims.get("ground_floor_m", 3.8))
+	var x1: float = float(out["x1"])
+	var up_rects: Array = []
+	for id: Variant in room_m.keys():
+		if bool(ups[id]):
+			up_rects.append(room_m[id])
+	var shaft_rects: Array = []
+	for sh: Dictionary in out["shafts"]:
+		shaft_rects.append(Rect2(float(sh["x0"]), -1.0, float(sh["x1"]) - float(sh["x0"]), 2.0))
+	var shop_words: PackedStringArray = bd.get("shop_words", PackedStringArray(["NOODLES 24H"]))
+	var blade_words: PackedStringArray = bd.get("blade_words", PackedStringArray(["TEA"]))
+	var cols: PackedColorArray = def3d.sign_cols
+	var i: int = 0
+	for b: Dictionary in out["buildings"]:
+		var bid: String = String(b["id"])
+		var bx0: float = float(b["x0"]) + 0.4
+		var bx1: float = float(b["x1"]) - 0.4
+		for sp: Vector2 in free_spans(bx0, bx1, 0.0, gf, up_rects + shaft_rects, 0.35):
+			if sp.y - sp.x < float(bd.get("shop_min_m", 3.0)):
+				continue
+			var w: float = minf(sp.y - sp.x, float(bd.get("shop_max_m", 6.5)))
+			var sx: float = lerpf(sp.x, sp.y - w, u(seed, street, ["shop", i, "x"]))
+			var c: Color = cols[int(u(seed, street, ["shop", i, "c"]) * 97.0) % cols.size()]
+			var key: String = "s%d" % i
+			if u(seed, street, ["shop", i, "k"]) < float(bd.get("shop_share", 0.6)):
+				out["shops"].append({"id": key, "x0": sx, "x1": sx + w, "col": c,
+					"text": shop_words[int(u(seed, street, ["shop", i, "w"]) * 97.0) % shop_words.size()]})
+				out["neon_spill"].append({"at": Vector3(sx + w * 0.5, minf(gf, 3.5) * 0.7, 2.0), "col": c, "e": 2.2, "r": 7.0})
+			else:
+				out["turmoil"]["shutters"].append({"id": key, "x0": sx, "x1": sx + w})
+				out["turmoil"]["graffiti"].append({"id": "g" + key, "x": sx + w * 0.5, "y": 1.1, "z": 0.14})
+			# a poster or a graffiti mark on the wall beside it
+			var rest: float = sp.y - (sx + w)
+			if rest > 1.6:
+				if u(seed, street, ["shop", i, "p"]) < 0.5:
+					out["turmoil"]["posters"].append({"id": "p" + key, "x": sx + w + rest * 0.5, "y": 1.9})
+				else:
+					out["turmoil"]["graffiti"].append({"id": "h" + key, "x": sx + w + rest * 0.5, "y": 1.6})
+			i += 1
+		# a blade sign on a walk-up or mixed front, up its first storey, clear of the rooms
+		if not (bd.get("no_blade_types", []) as Array).has(String(b["type"])) and u(seed, street, ["blade", bid]) < float(bd.get("blade_share", 0.6)):
+			for sp2: Vector2 in free_spans(bx0, bx1, gf, gf + 3.4, up_rects, 0.6):
+				if sp2.y - sp2.x > 1.2:
+					var bc: Color = cols[int(u(seed, street, ["blade", bid, "c"]) * 97.0) % cols.size()]
+					var bx: float = lerpf(sp2.x + 0.4, sp2.y - 0.4, u(seed, street, ["blade", bid, "x"]))
+					out["blades"].append({"id": "b" + bid, "x": bx, "y0": gf + 0.3, "h": 3.0, "col": bc, "yaw": -35.0,
+						"text": blade_words[int(u(seed, street, ["blade", bid, "w"]) * 97.0) % blade_words.size()]})
+					out["neon_spill"].append({"at": Vector3(bx, gf + 1.5, 1.6), "col": bc, "e": 2.0, "r": 6.0})
+					break
+	# the lamp, cars, a drone, steam
+	var best := Vector2(x1 * 0.5, x1 * 0.5)
+	for sp3: Vector2 in free_spans(2.0, x1 - 2.0, 0.0, gf + 3.5, up_rects + shaft_rects, 1.5):
+		if sp3.y - sp3.x > best.y - best.x:
+			best = sp3
+	out["lamp_x"] = lerpf(best.x + 0.5, best.y - 0.5, u(seed, street, ["lamp"])) if best.y - best.x > 1.0 else best.x
+	var nv: int = maxi(1, int(x1 / float(bd.get("car_every_m", 16.0))))
+	for k in nv:
+		out["vehicles"].append({"id": "c%d" % k, "x": (float(k) + 0.2 + 0.6 * u(seed, street, ["car", k])) * x1 / float(nv),
+			"z": lerpf(5.6, 7.4, u(seed, street, ["car", k, "z"])), "right": u(seed, street, ["car", k, "r"]) < 0.5})
+	out["drones"].append({"id": "d1", "at": Vector3(lerpf(x1 * 0.3, x1 * 0.7, u(seed, street, ["drone"])), gf + 3.0, 6.0),
+		"col": cols[1 % cols.size()]})
+	for k2 in 2:
+		var sx2: float = lerpf(2.0, x1 - 2.0, u(seed, street, ["steam", k2]))
+		if not _meets(Rect2(sx2 - 1.0, -1.0, 2.0, 2.0), shaft_rects):
+			out["steam"].append({"id": "v%d" % k2, "at": Vector3(sx2, 0.0, lerpf(5.8, 8.2, u(seed, street, ["steam", k2, "z"]))), "h": 3.0})
+
+
+## Rubble (few, big), cable runs with a live line and old foundations, all on the cut face clear of the voids.
+static func _dress_under(out: Dictionary, bd: Dictionary, seed: int, street: String, room_m: Dictionary, ups: Dictionary) -> void:
+	var x1: float = float(out["x1"])
+	var voids: Array = []
+	for id: Variant in room_m.keys():
+		if not bool(ups[id]):
+			voids.append(room_m[id])
+	for sh: Dictionary in out["shafts"]:
+		voids.append(Rect2(float(sh["x0"]), float(sh["y_bot"]), float(sh["x1"]) - float(sh["x0"]), -float(sh["y_bot"])))
+	for g: Dictionary in out.get("galleries", []):
+		voids.append(Rect2(float(g["x0"]), float(g["y0"]), float(g["x1"]) - float(g["x0"]), float(g["y1"]) - float(g["y0"])))
+	for sw: Dictionary in out.get("sewers", []):
+		voids.append(Rect2(float(sw["x"]) - float(sw["hw"]), float(sw["y"]) - float(sw["hw"]), float(sw["hw"]) * 2.0, float(sw["hw"]) * 2.0))
+	var per_m: float = float(bd.get("rubble_per_m", 0.12))
+	var k: int = 0
+	for band: Vector2 in bd.get("rubble_bands", [Vector2(-0.9, -2.6)]):
+		for sp: Vector2 in free_spans(0.0, x1, band.y, band.x, voids, 0.6):
+			var n: int = int((sp.y - sp.x) * per_m)
+			if n > 0:
+				out["under_dress"]["rubble"].append({"id": "rb%d" % k, "n": n, "x0": sp.x, "x1": sp.y, "y0": band.x, "y1": band.y})
+			k += 1
+	k = 0
+	for cy: float in bd.get("cable_ys", [-1.5]):
+		for sp2: Vector2 in free_spans(0.0, x1, cy - 0.1, cy + 0.6, voids, 0.3):
+			if sp2.y - sp2.x > 2.0:
+				out["under_dress"]["cables"].append({"id": "cr%d" % k, "n": 2 + int(u(seed, street, ["cable", k]) * 3.0), "x0": sp2.x, "x1": sp2.y, "y": cy})
+			k += 1
+	k = 0
+	for b: Dictionary in out["buildings"]:
+		var fx: float = lerpf(float(b["x0"]) + 1.0, float(b["x1"]) - 1.0, u(seed, street, ["found", String(b["id"])]))
+		if not _meets(Rect2(fx - 1.6, -2.4, 3.2, 2.4), voids) and u(seed, street, ["found", String(b["id"]), "k"]) < 0.5:
+			out["under_dress"]["foundations"].append({"id": "fd%d" % k, "x": fx, "y": -0.7})
+			k += 1

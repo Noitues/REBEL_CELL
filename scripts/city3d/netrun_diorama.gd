@@ -9,6 +9,7 @@ extends Node3D
 ## View only.
 
 const LAYERS: Array[String] = ["sky", "street", "under", "rooms"]
+const INK3D := preload("res://shaders/netrun3d/n3d_edge3d.gdshader")
 
 var def: NetrunKit3dDef
 var kit: NetrunModuleKit
@@ -51,7 +52,33 @@ func build(p_def: NetrunKit3dDef, p_layer: String) -> void:
 	camera.far = 400.0
 	camera.current = true
 	add_child(camera)
+	_add_ink()
 	set_pose(pose)
+
+
+## Spike 3: the geometry ink (n3d_edge3d: depth steps and creases, never across flat faces) as a full-screen quad in this
+## layer's world; numbers dims.ink3d, else layers.<layer>.ink3d; none on the sky, none when ink3d.alpha is 0.
+func _add_ink() -> void:
+	var ik: Dictionary = lv("ink3d", def.dims.get("ink3d", {}))
+	if layer == "sky" or ik.is_empty() or float(ik.get("alpha", 0.0)) <= 0.0:
+		return
+	var m := ShaderMaterial.new()
+	m.shader = INK3D
+	for k: String in ik.keys():
+		if k == "col":
+			var c: Color = ik[k]
+			m.set_shader_parameter(&"ink_color", Vector3(c.r, c.g, c.b))
+		else:
+			m.set_shader_parameter(StringName({"alpha": "ink_alpha", "px": "ink_px"}.get(k, k)), float(ik[k]))
+	var q := QuadMesh.new()
+	q.size = Vector2(2.0, 2.0)
+	var mi := MeshInstance3D.new()
+	mi.name = "Ink3D"
+	mi.mesh = q
+	mi.material_override = m
+	mi.extra_cull_margin = 16384.0
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 
 
 ## The layer's look value `k` (def.layers[layer][k]), else `fallback`.
@@ -90,6 +117,14 @@ func apply_look() -> void:
 	set_pose(pose)
 
 
+## Spike 3: every light under `n` times `k` (a room's state: the current and next rooms full, the walked and ahead dimmer).
+func _scale_lights(n: Node, k: float) -> void:
+	for c in n.get_children():
+		if c is Light3D:
+			(c as Light3D).light_energy *= k
+		_scale_lights(c, k)
+
+
 ## Scales every room / prop light under `n` by `k` against its built energy (kept in meta).
 func _light_k(n: Node, k: float) -> void:
 	for c in n.get_children():
@@ -108,6 +143,13 @@ func set_pose(p: String) -> void:
 		return
 	camera.transform = pose_transform(def, p)
 	camera.size = float((def.pose_close if p == "close" else def.pose_wide).get("size", 20.0))
+
+
+## Spike 3 (the game's framing): points the camera at stage centre `c` (m) with an ortho height `size_m`, as pose "view"
+## (kept in the caller's def copy as pose_wide; the street view frames by the composer's rooms, not by the def's poses).
+func set_view(c: Vector2, size_m: float) -> void:
+	def.pose_wide = {"centre": c, "size": size_m}
+	set_pose("wide")
 
 
 ## The camera transform of pose `p` (every layer's camera stands here). Pure.
@@ -161,6 +203,27 @@ func _s() -> Dictionary:
 	return def.slice
 
 
+## The slice's stair shafts: its `shafts` list (spike 3, one per gap the composer's links cross grade in) and its one
+## `shaft` (the spike slice). Pure.
+static func shafts(s: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for sf: Dictionary in s.get("shafts", []):
+		out.append(sf)
+	if not (s.get("shaft", {}) as Dictionary).is_empty():
+		out.append(s["shaft"])
+	return out
+
+
+## The slice's `key` entries: its `<key>s` list (spike 3, the composer's volumes) and its one `key` (the spike slice).
+static func _list(s: Dictionary, key: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for e: Dictionary in s.get(key + "s", []):
+		out.append(e)
+	if not (s.get(key, {}) as Dictionary).is_empty():
+		out.append(s[key])
+	return out
+
+
 func _zc() -> float:
 	return float(def.dims.get("cut_z", 10.0))
 
@@ -199,8 +262,10 @@ func _build_street() -> void:
 	for b: Dictionary in s.get("buildings", []):
 		var open: Array[Rect2] = []
 		for r: Dictionary in rooms:
-			if bool(r.get("up", false)) and float(r["x0"]) >= float(b["x0"]) and float(r["x1"]) <= float(b["x1"]):
-				open.append(Rect2(float(r["x0"]), float(r["y0"]), float(r["x1"]) - float(r["x0"]), float(r["y1"]) - float(r["y0"])))
+			if bool(r.get("up", false)) and float(r["x1"]) > float(b["x0"]) and float(r["x0"]) < float(b["x1"]):
+				var cx0: float = maxf(float(r["x0"]), float(b["x0"]))
+				var cx1: float = minf(float(r["x1"]), float(b["x1"]))
+				open.append(Rect2(cx0, float(r["y0"]), cx1 - cx0, float(r["y1"]) - float(r["y0"])))
 		for sh: Dictionary in s.get("shops", []):
 			if float(sh["x0"]) >= float(b["x0"]) and float(sh["x1"]) <= float(b["x1"]):
 				open.append(Rect2(float(sh["x0"]), 0.0, float(sh["x1"]) - float(sh["x0"]), gf - 0.05))
@@ -230,9 +295,8 @@ func _build_street() -> void:
 			NetrunModuleKit.omni(_content, "RoomSpill", Vector3((float(r["x0"]) + float(r["x1"])) * 0.5, 1.6, 1.2), rc, 1.4, 5.0)
 	if s.has("lamp_x"):
 		kit.wet_streak(wet, float(s["lamp_x"]), 2.2, walk + 0.3, zc, def.lamp_color, 1.2, "lamp")
-	var sf: Dictionary = s.get("shaft", {})
 	var holes: Array[Rect2] = []
-	if not sf.is_empty():
+	for sf: Dictionary in shafts(s):
 		holes.append(Rect2(float(sf["x0"]), float(sf["z0"]), float(sf["x1"]) - float(sf["x0"]), float(sf["open_z1"]) - float(sf["z0"])))
 	_content.add_child(kit.street(x0, x1, zc, holes))
 	if s.has("lamp_x"):
@@ -278,21 +342,18 @@ func _build_under() -> void:
 				float(r["y1"]) - float(r["y0"]) + sl * 2.0)
 			voids.append(v)
 			kit.cut_rim(_content, v, zc, rim_c, rim_k)
-	var sf: Dictionary = s.get("shaft", {})
-	if not sf.is_empty():
+	for sf: Dictionary in shafts(s):
 		var v2 := Rect2(float(sf["x0"]) - 0.3, float(sf["y_bot"]) - 0.3, float(sf["x1"]) - float(sf["x0"]) + 0.6, -float(sf["y_bot"]) + 0.3)
 		voids.append(v2)
 		kit.cut_rim(_content, v2, zc, rim_c, rim_k)
 		_content.add_child(kit.stair_shaft(float(sf["x0"]), float(sf["x1"]), float(sf["y_bot"]), float(sf["z0"]), zc, float(sf["open_z1"])))
-	var sw: Dictionary = s.get("sewer", {})
-	if not sw.is_empty():
+	for sw: Dictionary in _list(s, "sewer"):
 		var hw: float = float(sw["hw"])
 		var v4 := Rect2(float(sw["x"]) - hw, float(sw["y"]) - hw, hw * 2.0, hw * 2.0)
 		voids.append(v4)
 		kit.cut_rim(_content, v4, zc, rim_c, rim_k * 0.6)
 		_content.add_child(kit.sewer(float(sw["x"]), float(sw["y"]), float(sw["r"]), hw, zc, float(sw.get("len", 14.0))))
-	var ga: Dictionary = s.get("gallery", {})
-	if not ga.is_empty():
+	for ga: Dictionary in _list(s, "gallery"):
 		var v3 := Rect2(float(ga["x0"]) - 0.25, float(ga["y0"]) - 0.25, float(ga["x1"]) - float(ga["x0"]) + 0.5, float(ga["y1"]) - float(ga["y0"]) + 0.5)
 		voids.append(v3)
 		kit.cut_rim(_content, v3, zc, rim_c, rim_k * 0.6)
@@ -316,10 +377,15 @@ func _build_under() -> void:
 func _build_rooms() -> void:
 	var s := _s()
 	var zc: float = _zc()
+	var slk: Dictionary = def.dims.get("state_light_k", {})
 	for r: Dictionary in s.get("rooms", []):
+		var lk: float = float(slk.get(String(r.get("state", "")), 1.0))
 		if bool(r.get("up", false)):
-			_content.add_child(kit.room(r, 0.0, float(def.dims.get("room_depth_m", 6.0)), bool(r.get("lived", true))))
+			var ru := kit.room(r, 0.0, float(def.dims.get("room_depth_m", 6.0)), bool(r.get("lived", true)))
+			_scale_lights(ru, lk)
+			_content.add_child(ru)
 		else:
 			var rn := kit.room(r, zc, float(def.dims.get("ug_room_depth_m", 7.0)), bool(r.get("lived", true)))
+			_scale_lights(rn, lk)
 			_content.add_child(rn)
 			kit.puddle(rn, Vector3((float(r["x0"]) + float(r["x1"])) * 0.5 - 1.2, float(r["y0"]), zc - 1.5), 1.6, "p%s" % str(r["id"]))

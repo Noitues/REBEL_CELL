@@ -456,6 +456,11 @@ func kit_on() -> bool:
 	return CityView3D.CONFIG.zr_e_kit_on
 
 
+## N3D spike 3: true when the layered 3D diorama (NetrunN3dStage) draws the composed street (zr_n3d_on on the kit path).
+func n3d_on() -> bool:
+	return CityView3D.CONFIG.zr_n3d_on and kit_on()
+
+
 ## Art lane A (netrun E12): lays the street on the section stage (NetrunSectionLayout on the run's levels, the current room
 ## and its forks first; the reachable rooms cut open; build's PG8a underground of the run, else the stub) and frames it
 ## (overview or close); the rooms' rects, openings and quads come from the stage camera. Off: the stage's picture hides and
@@ -466,14 +471,14 @@ func _place_stage(s: StreetState) -> void:
 			_stage_tex.visible = false
 		return
 	var cfg: CityConfig = CityView3D.CONFIG
-	if stage != null and is_instance_valid(stage) and (stage is NetrunKitStage) != kit_on():
+	if stage != null and is_instance_valid(stage) and ((stage is NetrunKitStage) != kit_on() or (stage is NetrunN3dStage) != n3d_on()):
 		stage.queue_free()  # the other stage
 		stage = null
 		if _stage_tex != null:
 			_stage_tex.queue_free()
 			_stage_tex = null
 	if stage == null or not is_instance_valid(stage):
-		stage = NetrunKitStage.new() if kit_on() else NetrunSectionStage.new()
+		stage = (NetrunN3dStage.new() if n3d_on() else NetrunKitStage.new()) if kit_on() else NetrunSectionStage.new()
 		stage.name = "KitStage" if kit_on() else "SectionStage"
 		add_child(stage)
 		stage.setup(cfg)
@@ -488,6 +493,11 @@ func _place_stage(s: StreetState) -> void:
 	move_child(_stage_tex, 1)
 	var vs: Vector2 = _view_size()
 	var want := Vector2i(vs.round())
+	if stage is NetrunN3dStage:
+		# N3D spike 3: the 3D layers render at the window's resolution (the view is scaled up to it), not the canvas'
+		var wk: float = float(get_window().size.y) / maxf(get_viewport().get_visible_rect().size.y, 1.0) * get_global_transform().get_scale().y
+		(stage as NetrunN3dStage).ui_k = maxf(wk, 1.0)
+		want = Vector2i((vs * maxf(wk, 1.0)).round())
 	if stage.size != want:
 		stage.size = want
 	var recs: Dictionary = {}
@@ -605,6 +615,8 @@ func _kit_compose(s: StreetState, log: bool) -> void:
 	var res: Dictionary = NetrunKitCompose.make(inp, kst.kit, cfg, int(_kit_ctx["seed"]))
 	var ents: Array[Dictionary] = res["entries"]
 	kst.show_entries(ents, cfg.zr_e_kit_c_grid["bg"], Rect2(res["origin"], res["size"]), res["rooms"], res["labels"])
+	if kst is NetrunN3dStage:
+		(kst as NetrunN3dStage).show_run(res, inp, NetrunB4Marks.pick_numbers(s), _vault_id(s), int(_kit_ctx["seed"]))
 	var boxes: Dictionary = stage_lay.get("boxes", {})
 	var rr: Dictionary = res["rooms"]
 	for id in rr.keys():
@@ -613,6 +625,14 @@ func _kit_compose(s: StreetState, log: bool) -> void:
 	if log and cfg.zr_e_kit_log_misses:
 		for ms: String in res["missed"]:
 			print("NetrunKit miss: ", ms)
+
+
+## N3D spike 3: the street's vault room (its last layer's one room, as NetrunB4Marks.marks_of), -1 for none.
+static func _vault_id(s: StreetState) -> int:
+	if s.layers.is_empty():
+		return -1
+	var last: Array = s.layers[s.layers.size() - 1]
+	return (last[0] as StreetNodeState).id if last.size() == 1 else -1
 
 
 ## Art lane A (netrun E12): the route's screen waypoints on the stage ("a-b" -> PackedVector2Array): for each link between
@@ -1565,7 +1585,8 @@ func _draw_web() -> void:
 	var reach: Dictionary = BStreetStage.reach(s)
 	var full: Array[int] = BStreetStage.counted(s)
 	if marks != null:
-		marks.show_marks(_b4_marks(s) if look_3d() and b4_on() else {})
+		# N3D spike 3: the 3D stage's overlay (pencil and stickers) is the route's marks there
+		marks.show_marks(_b4_marks(s) if look_3d() and b4_on() and not (stage is NetrunN3dStage and stage_on()) else {})
 	if look_3d() and b4_on():
 		# Art lane A (B4): the rooms are lit by state in the city, the route is NetrunB4Marks' (no word chips on the rooms)
 		# SC5a merge: the legend / whole-street drawing moved to the HUD (BStreetHud), so the web draws nothing here

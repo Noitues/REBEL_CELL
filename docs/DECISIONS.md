@@ -14823,3 +14823,34 @@ Answers to the procgen art questions logged under "Facade rules, procgen slice 1
 - Composite order is sky, under, rooms, street (not rooms below under): the strata voids are tunnels and at the 6 degree tilt their floors read as black wedges over the rooms, so the room boxes draw over the under layer and fill their voids. The street facade's back wall is holed behind each cut room for the same reason.
 - Overlay rules: the pencil draws above every sticker (`PencilLint` 0 at both poses); a room's sticker shows only while at least half the room is in frame (the close pose drops YOU rather than clamp it onto the street); an edge tag (THE VAULT) clamps to the frame edge on purpose.
 - The fill gravel and the water table no longer use per-cell hash speckle (the noise patch at the close view's right edge); they are soft stones and wet bands.
+
+### N3D spike 3: the layered 3D stage in the real netrun view (coordinator, panel round on spike 2, 2026-11-19)
+- **Integration.** Behind `CityConfig.zr_n3d_on` (on, on art/netrun-3d-spike), `BStreetView` draws the composed street with
+  `NetrunN3dStage`, a subclass of `NetrunKitStage`. The input is the same: NetrunKitInput, NetrunKitCompose and the kit
+  stage's framing rules. `NetrunDioramaBridge.slice_from` maps the composer's rooms, buildings, PG8a bands and volumes,
+  the shafts and the route legs into the slice. The HUD (top bar, hover card, GO, CITY, street map) is unchanged.
+- **Composite order** is sky, under, street, rooms. The rooms draw over the street layer too, so nothing the street layer
+  shows through a facade hole covers a room. Rain and the street's objects do not draw over a cut room.
+- **Restraint.**
+  - One sticker per tagged room, by state: YOU on the current room, "n NAME" (`ChoiceSticker`) on each next room, THE
+    VAULT on the vault room, or at the frame edge when the vault is off screen.
+  - The pencil box shows only on the hovered room.
+  - Graffiti is drawn as marks (a scrawl tag, a crowned zigzag, a circled cross or an eye, drips), never as words.
+- **House.** The ahead path to the vault is a PencilSet dashed stroke in the kit's wax. The vault sticker anchors to its
+  room.
+- **Craft.**
+  - The ink is from geometry: `n3d_edge3d`, depth steps and creases per layer. The picture-space Sobel is off.
+  - Rubble is fewer and bigger.
+  - Corp and office fronts get fins, a set-back crown, a mast and a holo mark.
+- **Style.** The underground takes the A-208 purple-pink: pink rims on the cut openings, a violet key and a purple fill
+  under grade, plum rock, indigo water table, and a live glowing line in each cable run. Room light follows the route
+  state (`state_light_k`).
+- **Cost.**
+  - The rooms render at 0.67 and the sky at 0.5 of the stage's resolution.
+  - The stage renders at the window's resolution.
+- **Open questions for the designer:**
+  - (a) Shop and blade words are placeholder dressing, drawn by the bridge from the free frontage, not by the composer's
+    sign rules.
+  - (b) Rooms of one kind share one prop set. The composer's host variants are not mapped yet.
+  - (c) The ahead path is the first shortest path from the next rooms to the vault. It is long on wide streets.
+  - (d) Whether rain should cross the cut rooms. It does not with the rooms drawn last.

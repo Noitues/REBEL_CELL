@@ -7,10 +7,129 @@ script = ExtResource("1_n3d")
 seed = 1
 dims = {
 "ac_share": 0.3,
+"bridge": {
+"band_mat": {
+"clay": "stratum_clay",
+"fill": "stratum_fill",
+"rock": "stratum_rock",
+"water_table": "stratum_water"
+},
+"blade_share": 0.6,
+"blade_words": PackedStringArray("TEA", "RAMEN", "BAR", "PHARM", "HOTEL"),
+"cable_ys": [-1.5, -5.4, -12.4, -14.8],
+"car_every_m": 16.0,
+"gallery_depth_m": 4.5,
+"gap_px": 120.0,
+"kind_fallback": "terminal",
+"no_blade_types": ["corp_tower", "office_tower", "office_slab"],
+"route_lift_m": 0.3,
+"rubble_bands": [Vector2(-0.8, -1.3), Vector2(-5.0, -6.6), Vector2(-11.5, -16.0)],
+"rubble_per_m": 0.12,
+"shaft_open_z1": 4.0,
+"shaft_z0": 1.0,
+"shop_max_m": 6.5,
+"shop_min_m": 3.0,
+"shop_share": 0.6,
+"shop_words": PackedStringArray("NOODLES 24H", "REPAIR", "PAWN", "NOODLES", "CLINIC", "ARCADE"),
+"strata_m": {
+"clay": 3.5,
+"fill": 2.8,
+"paving": 0.6,
+"water_table": 1.6
+},
+"type_family": {
+"_": "concrete",
+"corp_tower": "panel_clean",
+"factory": "concrete",
+"office_slab": "panel",
+"office_tower": "panel_clean",
+"res_slab": "concrete",
+"res_tower": "panel",
+"rowhouse": "brick",
+"shed": "metal_dirty",
+"walkup": "brick",
+"warehouse": "brick"
+},
+"type_wealth": {
+"_": 0.4,
+"corp_tower": 0.85,
+"factory": 0.2,
+"office_slab": 0.55,
+"office_tower": 0.7,
+"res_slab": 0.3,
+"res_tower": 0.4,
+"rowhouse": 0.25,
+"shed": 0.15,
+"walkup": 0.2,
+"warehouse": 0.2
+}
+},
+"cable_glow_k": 2.4,
+"state_light_k": {
+"ahead": 0.45,
+"current": 1.1,
+"next": 1.0,
+"walked": 0.6
+},
+"game": {
+"ground_floor_m": 4.575,
+"storey_m": 3.25
+},
+"ink3d": {
+"alpha": 0.85,
+"col": Color(0.04, 0.03, 0.07, 1),
+"depth_hi": 0.7,
+"depth_lo": 0.3,
+"depth_rel": 0.01,
+"normal_hi": 0.6,
+"normal_lo": 0.3,
+"px": 1.3
+},
+"tags": {
+"pick": {
+"ax": 0.0,
+"ay": 0.0,
+"pad": 6.0,
+"side": "inside",
+"tilt": -2.0
+},
+"vault": {
+"ax": 0.0,
+"ay": 0.0,
+"corner": 1,
+"curl": 0.08,
+"fill": 3,
+"pad": 6.0,
+"seed": 9,
+"side": "inside",
+"step": 22,
+"text": "THE VAULT",
+"tilt": 3.0
+},
+"you": {
+"ax": 0.0,
+"ay": 0.0,
+"corner": 1,
+"curl": 0.15,
+"fill": 2,
+"pad": 6.0,
+"seed": 3,
+"side": "inside",
+"step": 26,
+"text": "YOU",
+"tilt": -5.0
+}
+},
+"crown_inset_m": 1.2,
+"crown_m": 2.2,
+"fin_m": 0.28,
+"graffiti_k": 0.55,
+"graffiti_m": 1.3,
+"graffiti_w": 0.06,
+"mast_m": 5.0,
 "graffiti_cols": PackedColorArray(1, 0.3, 0.65, 1, 0.3, 0.85, 1, 1, 0.83, 1, 0, 1, 1, 0.62, 0.15, 1, 0.75, 0.45, 1, 1),
-"graffiti_words": PackedStringArray("CELL", "NO LEASE", "ROOT", "FREE THE GRID", "HALCYON LIES", "VEX", "ROT"),
 "ink": {
-"alpha": 0.8,
+"alpha": 0.0,
 "alpha_edge": 1.0,
 "col": Color(0.04, 0.03, 0.07, 1),
 "hi": 0.18,
@@ -105,6 +224,13 @@ dims = {
 "win_w": 1.25
 }
 materials = {
+"metal_fin": {
+"albedo": Color(0.2, 0.22, 0.28, 1),
+"metal": 0.6,
+"pattern": 9,
+"rough": 0.4,
+"scale": Vector2(1, 1)
+},
 "cone_paint": {
 "albedo": Color(1, 0.55, 0.1, 1),
 "rough": 0.6
@@ -365,13 +491,13 @@ materials = {
 "rough": 0.9
 },
 "stratum_rock": {
-"albedo": Color(0.17, 0.17, 0.21, 1),
+"albedo": Color(0.23, 0.16, 0.25, 1),
 "pattern": 7,
 "rough": 0.9,
 "scale": Vector2(2.6, 2)
 },
 "stratum_water": {
-"albedo": Color(0.1, 0.17, 0.22, 1),
+"albedo": Color(0.13, 0.12, 0.26, 1),
 "pattern": 6,
 "rough": 0.2,
 "scale": Vector2(1, 1)
@@ -387,16 +513,58 @@ materials = {
 }
 }
 light_presets = {
-"router": {
+"cache": {
+"accent": Color(0.83, 1, 0, 1),
+"accent_e": 1.6,
+"desk_y": 0.8,
+"fill_e": 0.5,
+"floor": "tile",
+"grime": 0.4,
+"key": Color(1, 0.75, 0.45, 1),
+"key_e": 2.0,
+"screen": Color(0.9, 1, 0.4, 1),
+"traces_at": 0.5,
+"traces_z": 0.6,
+"wall": "plaster"
+},
+"mainframe": {
+"accent": Color(0.75, 0.45, 1, 1),
+"accent_e": 2.4,
+"desk_y": 0.9,
+"fill_e": 0.6,
+"floor": "floor_epoxy",
+"grime": 0.2,
+"key": Color(0.7, 0.5, 1, 1),
+"key_e": 2.6,
+"screen": Color(0.8, 0.55, 1, 1),
+"traces_at": 0.8,
+"traces_z": 0.7,
+"wall": "concrete_wall"
+},
+"vault": {
 "accent": Color(1, 0.3, 0.65, 1),
+"accent_e": 2.6,
+"desk_y": 0.9,
+"fill_e": 0.5,
+"floor": "floor_epoxy",
+"grime": 0.1,
+"key": Color(0.4, 0.95, 1, 1),
+"key_e": 2.8,
+"screen": Color(1, 0.4, 0.75, 1),
+"traces_at": 0.9,
+"traces_z": 0.7,
+"wall": "concrete_wall"
+},
+"router": {
+"accent": Color(0.35, 0.85, 1, 1),
 "accent_e": 2.0,
 "desk_y": 0.8,
 "fill_e": 0.6,
 "floor": "floor_epoxy",
 "grime": 0.35,
-"key": Color(0.4, 0.85, 1, 1),
+"key": Color(0.8, 0.45, 1, 1),
 "key_e": 2.4,
-"screen": Color(0.35, 0.9, 1, 1),
+"screen": Color(1, 0.45, 0.8, 1),
 "traces_at": 0.3,
 "traces_z": 0.55,
 "wall": "concrete_wall"
@@ -524,6 +692,7 @@ rain_color = Color(0.55, 0.65, 0.95, 0.35)
 layers = {
 "rooms": {
 "ambient_energy": 0.25,
+"res_k": 0.67,
 "contrast": 1.1,
 "exposure": 1.0,
 "glow_intensity": 0.5,
@@ -533,6 +702,7 @@ layers = {
 },
 "sky": {
 "exposure": 1.1,
+"res_k": 0.5,
 "far_neon_k": 3.5,
 "far_neon_n": 12,
 "fog_begin": 45.0,
@@ -560,18 +730,20 @@ layers = {
 "vol_fog": 0.0012
 },
 "under": {
-"ambient_color": Color(0.22, 0.2, 0.3, 1),
+"ambient_color": Color(0.3, 0.2, 0.36, 1),
 "ambient_energy": 0.35,
 "contrast": 1.15,
 "exposure": 1.25,
 "glow_intensity": 0.5,
 "key_angle": Vector2(-25, -35),
-"key_color": Color(0.75, 0.78, 1, 1),
+"key_color": Color(0.88, 0.72, 1, 1),
 "key_energy": 0.55,
 "ramp": Vector3(-0.5, -16, 0.55),
-"rim_col": Color(0.55, 0.75, 1, 1),
-"rim_k": 1.4,
-"sat": 1.15
+"fill_col": Color(0.75, 0.35, 0.85, 1),
+"fill_e": 0.6,
+"rim_col": Color(1, 0.4, 0.8, 1),
+"rim_k": 1.6,
+"sat": 1.3
 }
 }
 slice = {
@@ -717,18 +889,6 @@ slice = {
 "kind": "terminal",
 "lived": true,
 "state": "current",
-"tag": {
-"ax": 0.16,
-"ay": 0.0,
-"corner": 1,
-"fill": 2,
-"kind": "you",
-"seed": 3,
-"side": "above",
-"step": 30,
-"text": "YOU",
-"tilt": -5.0
-},
 "up": true,
 "x0": -9.2,
 "x1": -2.6,
@@ -737,17 +897,10 @@ slice = {
 }, {
 "id": 1,
 "kind": "server_rack",
+"n": 1,
+"name": "Server rack",
 "lived": true,
 "state": "next",
-"tag": {
-"ax": 0.5,
-"ay": -0.04,
-"kind": "pick",
-"number": 1,
-"side": "above",
-"text": "SERVER RACK",
-"tilt": -2.0
-},
 "up": false,
 "x0": 4.6,
 "x1": 12.0,
@@ -756,17 +909,10 @@ slice = {
 }, {
 "id": 2,
 "kind": "router",
+"n": 2,
+"name": "Router",
 "lived": true,
 "state": "next",
-"tag": {
-"ax": 0.5,
-"ay": -0.04,
-"kind": "pick",
-"number": 2,
-"side": "above",
-"text": "ROUTER",
-"tilt": 2.0
-},
 "up": false,
 "x0": -6.4,
 "x1": 0.0,

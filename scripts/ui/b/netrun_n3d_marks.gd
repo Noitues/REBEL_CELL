@@ -20,9 +20,10 @@ func _init() -> void:
 	add_child(pen)
 
 
-## Lays the marks: `routes` [{state, pts: PackedVector2Array (px)}], `outlines` [{state, rect: Rect2 (px)}], `tags`
-## [{kind: "you" / "pick" / "vault", text, number, at: Vector2 (px, the anchor), side}] on a `screen` of this size.
-func lay(routes: Array, outlines: Array, tags: Array, screen: Rect2) -> void:
+## Lays the marks: `routes` [{state, pts: PackedVector2Array (px)}], `outlines` [{state, rect: Rect2 (px)}] (spike 3: the
+## hovered room's only), `tags` [{kind: "you" / "pick" / "vault", text, number, at: Vector2 (px, the anchor), side
+## (above / left / right / inside / edge), pad}] on a `screen` of this size; `_rooms` the rooms' px rects (reserved).
+func lay(routes: Array, outlines: Array, tags: Array, screen: Rect2, _rooms: Array[Rect2] = []) -> void:
 	pen.begin()
 	var w: float = GreasePencilMark.stroke_width()
 	for i in routes.size():
@@ -50,7 +51,8 @@ func lay(routes: Array, outlines: Array, tags: Array, screen: Rect2) -> void:
 		var c: Control = _sticker(t)
 		add_child(c)
 		stickers.append(c)
-		_place.call_deferred(c, t["at"] as Vector2, String(t.get("side", "above")), safe)
+		_place.call_deferred(c, t["at"] as Vector2, String(t.get("side", "above")), safe, float(t.get("pad", 8.0)),
+			t.get("room", Rect2()) as Rect2)
 	move_child(pen, -1)  # the pencil draws above every sticker (ART_BIBLE §1.2: no UI covers grease pencil)
 
 
@@ -82,10 +84,15 @@ func _sticker(t: Dictionary) -> Control:
 
 
 ## Puts sticker `c` beside anchor `at` (above it, or left / right) and inside `safe`.
-func _place(c: Control, at: Vector2, side: String, safe: Rect2) -> void:
+func _place(c: Control, at: Vector2, side: String, safe: Rect2, pad: float = 8.0, room: Rect2 = Rect2()) -> void:
 	if not is_instance_valid(c):
 		return
 	var sz: Vector2 = c.get_combined_minimum_size().max(c.size)
+	# a vinyl sticker's rect has a margin round its body: place and clamp the body (what the eye reads as the sticker)
+	var bo := Vector2.ZERO
+	if c is VinylSticker and (c as VinylSticker).body_rect.has_area():
+		bo = (c as VinylSticker).body_rect.position
+		sz = (c as VinylSticker).body_rect.size
 	var p: Vector2 = at - Vector2(sz.x * 0.5, sz.y)
 	match side:
 		"left":
@@ -93,10 +100,15 @@ func _place(c: Control, at: Vector2, side: String, safe: Rect2) -> void:
 		"right":
 			p = at - Vector2(0.0, sz.y * 0.5)
 		"inside":
-			p = at
+			p = at + Vector2(pad, pad)  # spike 3: on its room (the anchor is the room's top-left), not floating by it
+			if room.has_area() and sz.x > room.size.x - pad * 2.0:
+				# wider than its room (the overview): just above it, clear of the hovered room's pencil box
+				p = Vector2(room.get_center().x - sz.x * 0.5, room.position.y - sz.y - pad)
+		"edge":
+			p = at + Vector2(pad, -sz.y * 0.5)  # spike 3: stuck across its room's top edge
 	p.x = clampf(p.x, safe.position.x, safe.end.x - sz.x)
 	p.y = clampf(p.y, safe.position.y, safe.end.y - sz.y)
-	c.position = p
+	c.position = p - bo
 
 
 ## PencilLint over this overlay (no UI rect over a pencil stroke): the violations found.

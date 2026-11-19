@@ -195,6 +195,39 @@ static func cut(r: Rect2, holes: Array[Rect2]) -> Array[Rect2]:
 
 # ------------------------------------------------------------------------------------------------------------ modules
 
+## True when rect `r` meets any of `rs`.
+static func _hits(r: Rect2, rs: Array[Rect2]) -> bool:
+	for o: Rect2 in rs:
+		if o.intersects(r):
+			return true
+	return false
+
+
+## Spike 3 (panel: the office facade read as a flat panel grid): a corp front's depth: vertical fins proud of the wall at
+## every bay (`fin_m` proud), a darker spandrel cap per storey, a set-back crown with a plant screen and a mast, and the
+## crown's holo mark (A-208 cyan / magenta, never red). Above the ground floor and clear of the cut rooms `open`.
+func corp_dress(root: Node3D, x0: float, x1: float, top: float, bay: float, open: Array[Rect2], bid: String) -> void:
+	var gf: float = d("ground_floor_m")
+	var fin: ShaderMaterial = surface("metal_fin")
+	var nb: int = maxi(1, int(floor((x1 - x0) / bay)))
+	var bw: float = (x1 - x0) / float(nb)
+	var proud: float = float(def.dims.get("fin_m", 0.28))
+	for i in nb + 1:
+		var fx: float = x0 + bw * float(i)
+		var fr := Rect2(fx - 0.09, gf, 0.18, top - gf)
+		for piece: Rect2 in cut(fr, open):
+			box_ab(root, "Fin", Vector3(piece.position.x, piece.position.y, 0.0), Vector3(piece.end.x, piece.end.y, proud), fin)
+	var ch: float = float(def.dims.get("crown_m", 2.2))
+	var inset: float = float(def.dims.get("crown_inset_m", 1.2))
+	box_ab(root, "Crown", Vector3(x0 + inset, top, -d("bld_depth_m") + 1.0), Vector3(x1 - inset, top + ch, -inset), fin)
+	box_ab(root, "CrownLip", Vector3(x0 + inset - 0.1, top + ch, -d("bld_depth_m") + 0.9), Vector3(x1 - inset + 0.1, top + ch + 0.15, -inset + 0.1), fin)
+	var mx: float = lerpf(x0 + inset + 1.0, x1 - inset - 1.0, u([bid, "mast"]))
+	box_ab(root, "Mast", Vector3(mx - 0.06, top + ch, -inset - 1.0), Vector3(mx + 0.06, top + ch + float(def.dims.get("mast_m", 5.0)), -inset - 0.88), fin)
+	var hc: Color = def.sign_cols[int(u([bid, "holo"]) * 97.0) % def.sign_cols.size()]
+	var hw: float = minf((x1 - x0) * 0.35, 6.0)
+	quad(root, "CrownHolo", Vector3((x0 + x1) * 0.5, top + ch * 0.5, -inset + 0.03), Vector2(hw, ch * 0.6), emit(hc, 2.2, 3, hc, Vector2(4, 1)))
+
+
 ## A facade segment: building `b` {id, x0, x1, storeys, type, family, wealth, age}; its front wall at z 0 holed by its
 ## windows and by `open` (rects x, y cut open toward the camera), storey slabs and cornice bands, sills, piers, a parapet,
 ## a roof with clutter by A-208 clutter_k, its side returns and depth. Corp types get ribbon glazing.
@@ -232,11 +265,15 @@ func facade(b: Dictionary, open: Array[Rect2] = []) -> Node3D:
 			var nc: int = maxi(1, int(floor(r.size.x / bay)))
 			var pw: float = r.size.x / float(nc)
 			for i in nc:
-				wins.append({"r": Rect2(r.position.x + pw * float(i), r.position.y, pw, r.size.y), "s": s, "i": i, "corp": true})
+				var pr := Rect2(r.position.x + pw * float(i), r.position.y, pw, r.size.y)
+				if not _hits(pr, open):
+					wins.append({"r": pr, "s": s, "i": i, "corp": true})
 			continue
 		for i in nb:
 			var cx: float = x0 + bw * (float(i) + 0.5)
 			var r := Rect2(cx - d("win_w") * 0.5, fy + d("sill_m"), d("win_w"), d("win_h"))
+			if _hits(r, open):
+				continue  # the cut room shows there (no pane over it)
 			holes.append(r)
 			wins.append({"r": r, "s": s, "i": i, "corp": false})
 	# the ground floor fronts: shop glass where not cut open
@@ -292,6 +329,8 @@ func facade(b: Dictionary, open: Array[Rect2] = []) -> Node3D:
 		if lit and u(key + ["spill"]) < d("win_spill_share"):
 			omni(root, "WinSpill", Vector3(r.get_center().x, r.get_center().y, 0.8), lc, d("win_spill_e"), d("win_spill_r"))
 	_clutter(root, b, top, grime)
+	if corp:
+		corp_dress(root, x0, x1, top + d("parapet_m"), bay, open, bid)
 	return root
 
 
@@ -988,26 +1027,82 @@ func skyline(x0: float, x1: float, z: float, h_lo: float, h_hi: float, layer: in
 
 # ------------------------------------------------------------------------------------------------- N3D2: turmoil
 
-## Graffiti on a wall at (x, y) on the plane z: a spray tag in the marker face, lit by the scene (paint, not neon), turned a
-## little, colour from the def's graffiti swatches; `key` seeds it.
+## Graffiti on a wall at (x, y) on the plane z: NO letters (spike 3 panel: words in UI-like type read as labels), a spray
+## mark drawn as paint ribbons: a looping scrawl tag (a signature), a crowned zigzag or a circled cross / eye pictogram,
+## with a drip or two; colour from the def's graffiti swatches, size `graffiti_m`, stroke `graffiti_w`; `key` seeds it.
 func graffiti(parent: Node3D, x: float, y: float, z: float, key: String) -> void:
-	var words: PackedStringArray = def.dims.get("graffiti_words", PackedStringArray(["CELL"]))
 	var cols: PackedColorArray = def.dims.get("graffiti_cols", PackedColorArray([Color(1, 0.3, 0.65)]))
-	var l := Label3D.new()
-	l.name = "Graffiti_" + key
-	l.text = words[int(u([key, "w"]) * 97.0) % words.size()]
-	l.font = Palette.display()
-	l.font_size = 96
-	l.pixel_size = lerpf(0.006, 0.011, u([key, "s"]))
 	var c: Color = cols[int(u([key, "c"]) * 97.0) % cols.size()]
-	l.modulate = c
-	l.outline_size = 18
-	l.outline_modulate = Color(0.05, 0.04, 0.08, 0.9)
-	l.shaded = true
-	l.double_sided = false
-	l.position = Vector3(x, y, z + EPS * 2.0)
-	l.rotation.z = lerpf(-0.12, 0.12, u([key, "r"]))
-	parent.add_child(l)
+	var sz: float = float(def.dims.get("graffiti_m", 1.3)) * lerpf(0.7, 1.15, u([key, "s"]))
+	var w: float = float(def.dims.get("graffiti_w", 0.06))
+	var strokes: Array[PackedVector2Array] = []
+	var form: int = int(u([key, "f"]) * 3.0)
+	if form == 0:
+		# a scrawl tag: a run of loops along x, baseline wandering, one underline swash
+		var pts := PackedVector2Array()
+		var n: int = 5 + int(u([key, "n"]) * 4.0)
+		for i in n * 10 + 1:
+			var t: float = float(i) / 10.0
+			var ph: float = t * TAU
+			var amp: float = lerpf(0.25, 0.5, u([key, "a", int(t)]))
+			pts.append(Vector2(t / float(n) * sz + sin(ph) * sz * 0.06, cos(ph) * sz * amp * 0.35 + sin(t * 0.9) * sz * 0.06))
+		strokes.append(pts)
+		var sw := PackedVector2Array()
+		for i in 13:
+			var t2: float = float(i) / 12.0
+			sw.append(Vector2(lerpf(-0.05, 1.05, t2) * sz, -sz * 0.3 - sin(t2 * PI) * sz * 0.08))
+		strokes.append(sw)
+	elif form == 1:
+		# a crown zigzag over a bar (a crew mark)
+		var zz := PackedVector2Array()
+		for i in 7:
+			zz.append(Vector2(float(i) / 6.0 * sz * 0.8, (sz * 0.35 if i % 2 == 0 else sz * 0.05)))
+		strokes.append(zz)
+		strokes.append(PackedVector2Array([Vector2(-sz * 0.02, -sz * 0.08), Vector2(sz * 0.82, -sz * 0.05)]))
+	else:
+		# a circled cross, or an eye
+		var ring := PackedVector2Array()
+		for i in 33:
+			var a: float = TAU * float(i) / 32.0
+			ring.append(Vector2(cos(a) * sz * 0.4 + sz * 0.4, sin(a) * sz * (0.4 if u([key, "e"]) < 0.5 else 0.22)))
+		strokes.append(ring)
+		if u([key, "e"]) < 0.5:
+			strokes.append(PackedVector2Array([Vector2(sz * 0.12, -sz * 0.28), Vector2(sz * 0.68, sz * 0.28)]))
+			strokes.append(PackedVector2Array([Vector2(sz * 0.12, sz * 0.28), Vector2(sz * 0.68, -sz * 0.28)]))
+		else:
+			var dot := PackedVector2Array()
+			for i in 13:
+				var a2: float = TAU * float(i) / 12.0
+				dot.append(Vector2(cos(a2) * sz * 0.08 + sz * 0.4, sin(a2) * sz * 0.08))
+			strokes.append(dot)
+	# drips from the lowest points
+	for i in 1 + int(u([key, "dn"]) * 2.0):
+		var dx: float = u([key, "dx", i]) * sz * 0.8
+		strokes.append(PackedVector2Array([Vector2(dx, -sz * 0.12), Vector2(dx + w * 0.3, -sz * (0.25 + u([key, "dl", i]) * 0.35))]))
+	var mi := MeshInstance3D.new()
+	mi.name = "Graffiti_" + key
+	mi.mesh = ribbons(strokes, w)
+	mi.material_override = emit(c, float(def.dims.get("graffiti_k", 0.55)))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(x - sz * 0.4, y, z + EPS * 2.0)
+	mi.rotation.z = lerpf(-0.12, 0.12, u([key, "r"]))
+	parent.add_child(mi)
+
+
+## Flat paint ribbons (width `w`) along each stroke of `strokes` (local x, y), facing +z. Pure mesh.
+static func ribbons(strokes: Array[PackedVector2Array], w: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3(0, 0, 1))
+	for pts: PackedVector2Array in strokes:
+		for i in pts.size() - 1:
+			var a: Vector2 = pts[i]
+			var b: Vector2 = pts[i + 1]
+			var nrm: Vector2 = (b - a).orthogonal().normalized() * w * 0.5
+			var q: Array[Vector2] = [a - nrm, a + nrm, b + nrm, b - nrm]
+			for k: int in [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]:  # both windings: seen whichever way the face culls
+				st.add_vertex(Vector3(q[k].x, q[k].y, 0.0))
+	return st.commit()
 
 
 ## A torn poster pasted on a wall (paper, lit), `key` seeds its colour and size.
@@ -1085,7 +1180,7 @@ func neon_spill(parent: Node3D, at: Vector3, col: Color, e: float, r: float) -> 
 func rubble(parent: Node3D, x0: float, x1: float, y0: float, y1: float, zc: float, n: int, key: String) -> void:
 	var names: Array = ["concrete_cut", "brick", "stratum_rock", "concrete"]
 	for i in n:
-		var w: float = lerpf(0.15, 0.7, pow(u([key, i, "w"]), 2.0))
+		var w: float = lerpf(0.45, 1.3, pow(u([key, i, "w"]), 1.5))  # spike 3: fewer, bigger stones (specks read as noise)
 		var h: float = w * lerpf(0.4, 0.9, u([key, i, "h"]))
 		var c := Vector3(lerpf(x0, x1, u([key, i, "x"])), lerpf(y0, y1, u([key, i, "y"])), zc + 0.02)
 		var b := box(parent, "Rubble", c, Vector3(w, h, 0.12), surface(String(names[int(u([key, i, "m"]) * 97.0) % names.size()]), 0.3, y1, y0, float(i)), false)
@@ -1102,6 +1197,9 @@ func cable_run(parent: Node3D, x0: float, x1: float, y: float, zc: float, n: int
 	while cx < x1:
 		box(parent, "Clip", Vector3(cx, y + 0.08 * float(n), zc + 0.1), Vector3(0.06, 0.16 * float(n) + 0.1, 0.08), surface("metal_dark"), false)
 		cx += 1.7
+	# spike 3 (panel: carry the A-208 purple-pink under grade): one live line in the bundle glows in a sign colour
+	var gc: Color = def.sign_cols[int(u([key, "g"]) * 97.0) % def.sign_cols.size()]
+	cyl(parent, "LiveLine", Vector3((x0 + x1) * 0.5, y + 0.16 * float(n) + 0.05, zc + 0.12), 0.025, x1 - x0, emit(gc, float(def.dims.get("cable_glow_k", 2.4))), Vector3(0, 0, PI * 0.5), 6)
 
 
 ## An old foundation under a building: a stepped footing and a stub of brick wall in the fill (x centre, top y).

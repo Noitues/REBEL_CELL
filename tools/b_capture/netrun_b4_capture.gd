@@ -24,6 +24,11 @@ var _seed := 7
 var _mid := 3
 var _load := ""
 var _tag := "netrun_b4"
+## N3D spike 3: --timing=N measures the 3D stage's viewports (each layer and the stage, CPU / GPU summed) over N frames
+## after each shot (<out>/timing_<tag>.json); --dump saves the stage's slice (<out>/slice_<tag>.txt).
+var _timing := 0
+var _dump := false
+var _times: Dictionary = {}
 ## --probe=x,y (debug): prints the visible 3D meshes whose bounds' centre projects within PROBE_PX of that screen point.
 var _probe := Vector2.INF
 ## --boxes (debug): prints each placed room's box (centre, half, s, t, level) and the run's look / head under the close camera.
@@ -52,6 +57,10 @@ func _ready() -> void:
 			_probe = Vector2(float(xy[0]), float(xy[1]))
 		elif a == "--boxes":
 			_boxes = true
+		elif a.begins_with("--timing="):
+			_timing = int(a.trim_prefix("--timing="))
+		elif a == "--dump":
+			_dump = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	Settings.resolution = _size
 	Settings.apply_display()
@@ -94,6 +103,40 @@ func _shot(state: String, settle: int = SETTLE) -> void:
 	img.save_png(_out.path_join(file))
 	_shots.append({"file": file, "state": state})
 	print("B4CAP shot %s" % file)
+	await _time_n3d(state)
+
+
+## N3D spike 3: the 3D stage's render time (each layer's SubViewport and the stage's own, CPU and GPU summed) over
+## `_timing` frames, under `state` in _times.
+func _time_n3d(state: String) -> void:
+	if _timing <= 0 or game == null or game.view == null:
+		return
+	var st: Variant = game.view.get("stage")
+	if not (st is NetrunN3dStage):
+		return
+	var n3: NetrunN3dStage = st as NetrunN3dStage
+	var rids: Array[RID] = [n3.get_viewport_rid(), get_viewport().get_viewport_rid()]
+	for layer: String in n3.stack.vps:
+		rids.append((n3.stack.vps[layer] as SubViewport).get_viewport_rid())
+	for rid in rids:
+		RenderingServer.viewport_set_measure_render_time(rid, true)
+	await _frames(10)
+	var cpu: float = 0.0
+	var gpu: float = 0.0
+	var per: Dictionary = {}
+	for i in _timing:
+		await RenderingServer.frame_post_draw
+		for rid in rids:
+			var g: float = RenderingServer.viewport_get_measured_render_time_gpu(rid)
+			cpu += RenderingServer.viewport_get_measured_render_time_cpu(rid)
+			gpu += g
+			per[str(rid.get_id())] = float(per.get(str(rid.get_id()), 0.0)) + g
+	var sizes: Dictionary = {}
+	for layer: String in n3.stack.vps:
+		sizes[layer] = [(n3.stack.vps[layer] as SubViewport).size.x, (n3.stack.vps[layer] as SubViewport).size.y]
+	_times[state] = {"cpu_ms": cpu / float(_timing), "gpu_ms": gpu / float(_timing), "layer_px": sizes,
+		"stage_px": [n3.size.x, n3.size.y]}
+	print("B4CAP n3d timing %s cpu %.2f gpu %.2f" % [state, cpu / float(_timing), gpu / float(_timing)])
 
 
 func _run() -> void:
@@ -159,6 +202,18 @@ func _run() -> void:
 					_probe_at(v, _probe)
 	else:
 		print("B4CAP missing mid_run (screen %s)" % c.screen)
+	if _timing > 0:
+		var tf := FileAccess.open(_out.path_join("timing_%s.json" % _tag), FileAccess.WRITE)
+		_times["adapter"] = RenderingServer.get_video_adapter_name()
+		tf.store_string(JSON.stringify(_times, "  "))
+		tf.close()
+	if _dump and game.view != null and game.view.get("stage") is NetrunN3dStage:
+		var df := FileAccess.open(_out.path_join("slice_%s.txt" % _tag), FileAccess.WRITE)
+		df.store_string(var_to_str((game.view.get("stage") as NetrunN3dStage).last_run()))
+		df.close()
+		var stk: NetrunLayerStack = (game.view.get("stage") as NetrunN3dStage).stack
+		for layer: String in stk.vps:
+			stk.layer_texture(layer).get_image().save_png(_out.path_join("layer_%s_%s.png" % [_tag, layer]))
 	var mf := FileAccess.open(_out.path_join("shots_%s.json" % _tag), FileAccess.WRITE)
 	mf.store_string(JSON.stringify(_shots, "  "))
 	mf.close()

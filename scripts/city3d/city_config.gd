@@ -3012,6 +3012,9 @@ func tier_for(city_quality: int) -> int:
 ## Netrun E13 (user ruling, option A: the 2D E7 kit; KIT_SPEC.md): the netrun street drawn by NetrunKitStage from the pure
 ## placements of NetrunKitCompose (the kit: content/netrun_kit/netrun_kit.tres). Wins over zr_e_stage_on.
 @export var zr_e_kit_on: bool = true
+## N3D spike 3 (art/netrun-3d-spike): the kit stage swapped for the layered 3D diorama (NetrunN3dStage) on the same composer
+## and the same HUD; needs zr_e_kit_on. Off: the 2D kit stage as R2c.
+@export var zr_n3d_on: bool = true
 ## The kit camera: the overview a storey zr_e_kit_over_room_k of the frame's height (alt_E7 at st14's scale: 5-6 columns),
 ## centred on the current room and its forks, the grade zr_e_kit_grade_y_k down the frame; the close view a storey
 ## zr_e_kit_close_room_k of it, the current room and its forks within 1 / zr_e_kit_close_pad.
