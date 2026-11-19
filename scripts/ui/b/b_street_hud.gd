@@ -2,7 +2,7 @@ class_name BStreetHud
 extends Control
 ## SC5a (art's netrun street look B4): the HUD of the netrun street over the city, under the one HudBar (E6: no header strip
 ## of its own): the one glass column on the right (the hover card, its last line the final target), the controls (bottom
-## right: GO and CITY) and the collapsible minimap with the route-state legend strip (bottom left). Words and numbers
+## right: GO and CITY) and the collapsible minimap (bottom left; A-210: no legend strip). Words and numbers
 ## come from BStreetInfo (session and levers), colors from BStreetLook.
 ## Signal Up: the two keys emit `go_pressed` / `grid_pressed`, the minimap fold emits `mini_toggled`; the view decides.
 ## Every piece is its own node (separate and movable); the root ignores the mouse, only the buttons take it.
@@ -156,8 +156,7 @@ func _make_card() -> Control:
 	var mono: Font = Palette.body()
 	var body: Font = Palette.body()
 	if n == null:
-		v.add_child(BHqLook.text(tr("Click a lit room to go on. Health does not refill on the street."), body, UiTheme.font_px(UiTheme.BODY),
-			DIM, true))
+		# A-210: no instruction text; with no hover the card is the street's target line alone
 		_add_target_line(v)
 		return p
 	var info: Dictionary = BStreetInfo.card(gs, n)
@@ -221,43 +220,6 @@ func _add_target_line(v: VBoxContainer) -> void:
 	if int(note.get("heat", -1)) >= 0:
 		h.add_child(BHqLook.text(tr("HEAT +%d") % int(note["heat"]), Palette.display(), UiTheme.font_px(UiTheme.CAPTION), BStreetLook.HEAT))
 	v.add_child(h)
-
-
-## E5 (as in alt_E3): the walked / next / ahead / hovered / cut off key as one small strip under the street map (no panel, no
-## room-kind list): a swatch in each state's own mark and its word.
-func _legend_strip() -> Control:
-	var strip := HBoxContainer.new()
-	strip.name = "StateLegend"
-	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	strip.custom_minimum_size = Vector2(0.0, BStreetLook.LEGEND_H)
-	strip.add_theme_constant_override("separation", UiTheme.SP_XS)
-	var words: Dictionary = {NetrunStreetInk.STATE_WALKED: tr("walked"), NetrunStreetInk.STATE_NEXT: tr("next"),
-		NetrunStreetInk.STATE_AHEAD: tr("ahead"), NetrunStreetInk.STATE_HOVERED: tr("hovered"), NetrunStreetInk.STATE_CUT: tr("cut off")}
-	for state in NetrunStreetInk.KEY_ORDER:
-		var sw := Control.new()
-		sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		sw.custom_minimum_size = BStreetLook.LEGEND_SWATCH
-		var col: Color = NetrunStreetInk.color_of(state)
-		var dashed: bool = NetrunStreetInk.is_dashed(state)
-		var cut: bool = NetrunStreetInk.is_hatched(state)
-		var hov: bool = state == NetrunStreetInk.STATE_HOVERED
-		sw.draw.connect(func() -> void:
-			var mid: float = sw.size.y * 0.5
-			if hov:
-				sw.draw_rect(Rect2(Vector2.ZERO, sw.size), col, false, 1.5)
-			elif cut:
-				var hatch := Color(BStreetLook.CUT_HATCH, BStreetLook.CUT_OFF_ALPHA)
-				sw.draw_rect(Rect2(Vector2.ZERO, sw.size), BStreetLook.CUT_FILL)
-				sw.draw_line(Vector2(0.0, sw.size.y), Vector2(sw.size.x * 0.5, 0.0), hatch, 1.0)
-				sw.draw_line(Vector2(sw.size.x * 0.5, sw.size.y), Vector2(sw.size.x, 0.0), hatch, 1.0)
-			elif dashed:
-				sw.draw_dashed_line(Vector2(0.0, mid), Vector2(sw.size.x, mid), col, 2.0, 4.0)
-			else:
-				sw.draw_line(Vector2(0.0, mid), Vector2(sw.size.x, mid), col, 2.0))
-		strip.add_child(sw)
-		strip.add_child(BHqLook.text(String(words[state]), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), DIM))
-	return strip
 
 
 # ---------------------------------------------------------------- controls
@@ -334,7 +296,7 @@ func _fill_go() -> void:
 	for ch in v.get_children():
 		BView.bury(ch)
 	var n: StreetNodeState = gs.c.street.node(go_id) if go_id >= 0 else null
-	var head: String = tr("GO  %s") % BStreetInfo.go_word(n) if n != null else tr("GO  PICK A ROOM")
+	var head: String = tr("GO  %s") % BStreetInfo.go_word(n) if n != null else tr("GO")
 	var disp: Font = Palette.display()
 	# the primary action: the biggest type on the screen's controls, in the hovered accent
 	var accent: Color = BStreetLook.ROUTE_HOVERED  # E5: never the room kind colour (red is reserved for threat)
@@ -346,7 +308,8 @@ func _fill_go() -> void:
 	hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hl.clip_text = true
 	v.add_child(hl)
-	var sub: Label = BHqLook.text(tr("[ENTER]  or click the room"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), DIM)
+	# A-210: the key cap only, no instruction
+	var sub: Label = BHqLook.text(tr("[ENTER]"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), DIM)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.clip_text = true
 	v.add_child(sub)
@@ -386,8 +349,8 @@ func _build_mini(vs: Vector2) -> void:
 		web.draw.connect(_draw_mini.bind(web))
 		v.add_child(web)
 		_mini_web = web
-		v.add_child(_legend_strip())
-	var h: float = BStreetLook.MINI.y + 48.0 + BStreetLook.LEGEND_H + UiTheme.SP_XS if mini_open else 32.0
+		# A-210: no route-state legend strip (the line's state reads on its own)
+	var h: float = BStreetLook.MINI.y + 48.0 if mini_open else 32.0
 	p.position = Vector2(BStreetLook.MARGIN, vs.y - BStreetLook.MARGIN - h)
 	add_child(p)
 	_mini = p
@@ -398,6 +361,46 @@ func card_rect() -> Rect2:
 	if _card == null or not _card.is_inside_tree():
 		return Rect2()
 	return Rect2(_card.global_position - global_position, _card.size)
+
+
+## R2b: docks the hover card's column where its card covers none of `blocked` (the composed rooms and their pins, in the
+## HUD's px, grown by zr_e_kit_c_dock.pad): down the right edge, then down the left edge, in steps of .step px, between
+## the top margin and the controls (right) or the street map (left); none free, the spot with the least covered area,
+## each rect's area times its weight (`weights`, parallel; none: 1; the view weighs the current, next and hovered
+## rooms zr_e_kit_c_dock.key_w). Returns the column's new top-left.
+func dock(blocked: Array[Rect2], vs: Vector2, weights: Array[float] = []) -> Vector2:
+	if _column == null or _card == null:
+		return Vector2.ZERO
+	var dk: Dictionary = CityView3D.CONFIG.zr_e_kit_c_dock
+	var w: float = BStreetLook.column_w(vs)
+	var ch: float = maxf(_card.get_combined_minimum_size().y, _card.size.y)
+	var grown: Array[Rect2] = []
+	for r: Rect2 in blocked:
+		grown.append(r.grow(float(dk["pad"])))
+	var right_floor: float = (_controls.position.y if _controls != null else vs.y) - BStreetLook.GAP
+	var left_floor: float = (_mini.position.y if _mini != null else vs.y) - BStreetLook.GAP
+	var best := Vector2(vs.x - w - BStreetLook.MARGIN, BStreetLook.MARGIN)
+	var best_a: float = INF
+	for side: int in [0, 1]:
+		var x: float = vs.x - w - BStreetLook.MARGIN if side == 0 else BStreetLook.MARGIN
+		var floor_y: float = right_floor if side == 0 else left_floor
+		var y: float = BStreetLook.MARGIN
+		while y + ch <= floor_y:
+			var c := Rect2(x, y, w, ch)
+			var a: float = 0.0
+			for i in grown.size():
+				var r: Rect2 = grown[i]
+				if r.intersects(c):
+					a += r.intersection(c).get_area() * (weights[i] if i < weights.size() else 1.0)
+			if a < best_a - 0.5:
+				best_a = a
+				best = Vector2(x, y)
+			if a <= 0.0:
+				_column.position = best
+				return best
+			y += float(dk["step"])
+	_column.position = best
+	return best
 
 
 ## Netrun E8: the HUD panels that lie over the street picture (the street map), as rects in the HUD's (the view's) px; the

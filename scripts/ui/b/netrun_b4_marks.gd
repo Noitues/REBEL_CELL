@@ -460,7 +460,10 @@ static func cur_strokes(cfg: CityConfig, cur: Dictionary, seed: int) -> Array[Pa
 		return out
 	var c: Vector2 = cur["at"]
 	var rr: float = float(cur["px"]) * cfg.zr_e_cur_ring_k
-	out.append(PencilShapes.hand_circle(c, Vector2(rr, rr), seed))
+	if rr > 0.0:  # A-210: zr_e_cur_ring_k 0 draws no ring (no circling where to look)
+		out.append(PencilShapes.hand_circle(c, Vector2(rr, rr), seed))
+	if cfg.zr_e_cur_arrow_px.x <= 0.0:  # A-210: no arrow over the current room
+		return out
 	var r: Rect2 = cur["rect"]
 	var tip := Vector2(r.get_center().x, r.position.y - cfg.zr_b4_sticker_gap_px)
 	var shaft := PackedVector2Array([tip - Vector2(0.0, cfg.zr_e_cur_arrow_px.x), tip])

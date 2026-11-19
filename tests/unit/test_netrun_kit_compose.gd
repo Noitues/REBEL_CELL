@@ -155,3 +155,35 @@ func test_same_inputs_same_placements() -> void:
 	assert_eq(NetrunKitCompose.digest(_compose()), NetrunKitCompose.digest(_compose()), "deterministic")
 	var other: Dictionary = NetrunKitCompose.make(inp, kit, cfg, int(inp.get("city_seed", 0)) + 1)
 	assert_ne(NetrunKitCompose.digest(other), NetrunKitCompose.digest(_compose()), "another city seed changes the seeded draws")
+
+
+func test_every_node_type_has_its_own_kit_room() -> void:
+	var idx := NetrunKitIndex.new(kit)
+	var kinds: Dictionary = cfg.zr_e_kit_c_rooms["kinds"]
+	for typ: String in [StreetNodeState.T_FIGHT, StreetNodeState.T_ELITE, StreetNodeState.T_EVENT, StreetNodeState.T_SHOP,
+			StreetNodeState.T_RACK, StreetNodeState.T_BOSS]:
+		assert_true(kinds.has(typ), "R2b: node type %s is mapped (no fallback)" % typ)
+		for kd: Variant in kinds.get(typ, []):
+			assert_false(idx.find({"kind": "room", "width": "w1", "room_kind": String(kd)}).is_empty(),
+				"%s -> %s has kit rooms" % [typ, kd])
+	assert_eq(String((kinds[StreetNodeState.T_BOSS] as Array)[0]), "vault", "the boss is the vault")
+
+
+func test_no_two_neighbouring_rooms_are_the_same_room() -> void:
+	# every room the same node type: the worst case for clones
+	for typ: String in [StreetNodeState.T_FIGHT, StreetNodeState.T_EVENT, StreetNodeState.T_RACK]:
+		var one: Dictionary = inp.duplicate(true)
+		for r: Dictionary in one["rooms"]:
+			r["type"] = typ
+		var res: Dictionary = NetrunKitCompose.make(one, kit, cfg, int(one.get("city_seed", 0)))
+		var at: Dictionary = {}
+		for r: Dictionary in one["rooms"]:
+			if bool(r.get("open", true)) and (res["picks"] as Dictionary).has(int(r["id"])):
+				at["%s/%d/%d" % ["u" if bool(r["up"]) else "d", int(r["col"]), int(r["row"])]] = res["picks"][int(r["id"])]
+		for k: String in at:
+			var p: PackedStringArray = k.split("/")
+			var c: int = int(p[1])
+			var row: int = int(p[2])
+			for nk: String in ["%s/%d/%d" % [p[0], c + 1, row], "%s/%d/%d" % [p[0], c, row + 1]]:
+				if at.has(nk):
+					assert_ne(String(at[k]), String(at[nk]), "%s: %s and %s differ" % [typ, k, nk])

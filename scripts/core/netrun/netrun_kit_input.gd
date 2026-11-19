@@ -137,7 +137,53 @@ func _buildings(src: Array, rin: Array, width: float) -> Array:
 			out.append(host)
 		host["storeys"] = maxf(float(host["storeys"]), need)
 	out.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return float(p["x0"]) < float(q["x0"]))
+	_fill_lots(out, width)
 	return out
+
+
+## R2b (the proof's frontage): the buildings close up along the street; one open lot at most stays (the first no wider
+## than zr_e_kit_c_under.open_lot_max px, the sky and a billboard through it). Every other lot (and the margins) takes
+## a background building: its storeys the lower neighbour's less fill_drop (never under the storey floor), its type and
+## age the left neighbour's (else the right's), its wall drawn by the composer's seeded material rule.
+func _fill_lots(out: Array, width: float) -> void:
+	if out.is_empty():
+		return
+	var lots: Array[Vector2] = []
+	var x: float = 0.0
+	for b: Dictionary in out:
+		if float(b["x0"]) > x + 1.0:
+			lots.append(Vector2(x, float(b["x0"])))
+		x = maxf(x, float(b["x1"]))
+	if width > x + 1.0:
+		lots.append(Vector2(x, width))
+	var keep: int = -1
+	for i in lots.size():
+		if lots[i].x > 0.0 and lots[i].y < width and lots[i].y - lots[i].x <= fu("open_lot_max"):
+			keep = i
+			break
+	var smin: float = float((ud["storeys"] as Array)[0])
+	var add: Array = []
+	for i in lots.size():
+		if i == keep:
+			continue
+		var lot: Vector2 = lots[i]
+		var left: Dictionary = {}
+		var right: Dictionary = {}
+		for b: Dictionary in out:
+			if is_equal_approx(float(b["x1"]), lot.x) or float(b["x1"]) <= lot.x:
+				left = b
+			elif right.is_empty() and float(b["x0"]) >= lot.y - 1.0:
+				right = b
+		var src: Dictionary = left if not left.is_empty() else right
+		var sts: Array[float] = []
+		for nb: Dictionary in [left, right]:
+			if not nb.is_empty():
+				sts.append(float(nb["storeys"]))
+		var st: float = maxf(sts.min() - fu("fill_drop"), smin)
+		add.append({"bid": "fill:%d" % int(lot.x), "x0": lot.x, "x1": lot.y, "storeys": st, "material": "",
+			"type": String(src.get("type", "walkup")), "age": float(src.get("age", 0.5))})
+	out.append_array(add)
+	out.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return float(p["x0"]) < float(q["x0"]))
 
 
 ## Trims span `h` to the open ground between the spans of `out`.

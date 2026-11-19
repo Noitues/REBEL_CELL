@@ -2848,8 +2848,9 @@ func tier_for(city_quality: int) -> int:
 ## (radii zr_e_cur_ring_k x its pin) and a downward pen arrow zr_e_cur_arrow_px long (head .y) above its opening. No words
 ## for position (no YOU / JACK IN) and (5) no L1..Ln labels.
 @export var zr_e_walked_x: bool = false
-@export var zr_e_cur_ring_k: float = 0.85
-@export var zr_e_cur_arrow_px: Vector2 = Vector2(44.0, 12.0)
+## A-210 (no hand-holding): both 0, so the current room carries no ring or arrow; YOU is its plate (zr_e_kit_c_plates).
+@export var zr_e_cur_ring_k: float = 0.0
+@export var zr_e_cur_arrow_px: Vector2 = Vector2.ZERO
 ## A-186 (4): the links are the wax pen (PencilSet) between the pins, in the state inks; ahead dashed (the what-if).
 @export var zr_e_pen_links: bool = true
 ## A-186 (1): the section is the cut you peer into, at grade: no stairs down to the lower tier (zr_e_section_stairs).
@@ -3016,7 +3017,7 @@ func tier_for(city_quality: int) -> int:
 ## zr_e_kit_close_room_k of it, the current room and its forks within 1 / zr_e_kit_close_pad.
 @export var zr_e_kit_over_room_k: float = 0.13
 @export var zr_e_kit_grade_y_k: float = 0.4
-@export var zr_e_kit_close_room_k: float = 0.19
+@export var zr_e_kit_close_room_k: float = 0.17
 @export var zr_e_kit_close_pad: float = 1.3
 ## The kit frontage: a building's storeys drawn (min, max; its real storeys clamped; the far city band stands on the low
 ## roofs, so the sky shows over them), the share of fill pockets left plain ground, the share of the metro's car slots
@@ -3050,6 +3051,8 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_kit_scene_desat: float = 0.4
 @export var zr_e_kit_scene_dim: float = 0.92
 @export var zr_e_kit_close_band_k: float = 0.18
+## R2b: the close frame's top at most this share of the frame over the highest of its rooms and the grade (no empty sky).
+@export var zr_e_kit_close_top_k: float = 0.12
 ## The glow of a PG8a run's own light pool (scenery; the kit proof draws it off).
 @export var zr_e_kit_run_glow_k: float = 0.15
 ## A PG8a run with less than this share of its length clear of the rooms takes its own course under the room rows.
@@ -3127,7 +3130,39 @@ func tier_for(city_quality: int) -> int:
 	"duct_h": 60.0, "section_dy": 20.0, "section_dx": 40.0, "section_w": 200.0, "run_dx": 250.0, "risers_w": 150.0,
 	"risers_top_dy": 10.0, "metro_top": 900.0, "metro_floor": 1200.0, "basement_deep_m": 10.0, "deep_kinds": ["service_corridor/deep", "tunnel/undercity"], "deep_dy": 40.0, "deep_h": 220.0, "section_kinds": ["sewer", "metro"], "valve_share": 0.5,
 	"valve_w": 130.0, "valve_floor": 400.0, "valve_dx": -5.0,
-	"dressing": {"cable_vault": 1.0, "pump_room": 1.0, "sump": 1.0}}
+	"dressing": {"cable_vault": 1.0, "pump_room": 1.0, "sump": 1.0}, "open_lot_max": 760.0, "fill_drop": 0.5}
+## R2b: the deep level's dressing (a street without a metro: its PG8a deep run in the metro band), at the metro band's
+## density: the run's floor and ceiling insets in its piece (px), hanging lamps (the kit's lamps of light lamp_light) every
+## lamp_pitch, floor props of prop_roles every prop_pitch, non-metro figures every figure_pitch (the metro's), jitter (px).
+@export var zr_e_kit_c_deep: Dictionary = {"floor_inset": 18.0, "ceil_inset": 52.0, "figure_dy": 3.0, "lamp_light": "warm",
+	"lamp_pitch": 360.0, "prop_roles": ["crate", "drum", "puddle"], "prop_pitch": 260.0, "figure_pitch": 210.0, "jit": 60.0}
+## R2b / A-210: the in-world name plates and captions (plain signage, no frames or rings): plate text by the room's host
+## place (its piece's e7_place), else its kit kind; the vault's own name; YOU on the current room; above-grade office
+## plates by storey (floors). Captions name the strata (by material) and the PG8a volumes (by kind; runs at least
+## volume_min_w px). Text sizes, insets and the dim strength (px, 0..1); YOU, the next rooms and the vault are full;
+## screen_px: a plate's least size on screen (captions 0.8 of it).
+## depth_steps: the strata's value (colour multiplier) top down, the last for the deep rock and anything under it.
+@export var zr_e_kit_c_plates: Dictionary = {"screen_px": 12.0, "plate_px": 26.0, "plate_dx": 8.0, "plate_dy": 8.0, "caption_px": 20.0,
+	"caption_x": 14.0, "caption_pad": 6.0, "volume_min_w": 200.0, "dim": 0.45, "you": "YOU", "vault": "HQ DATA VAULT",
+	"floors": ["GROUND FLOOR", "2ND FLOOR", "3RD FLOOR"],
+	"places": {"office": "GROUND FLOOR", "basement": "BASEMENT", "service": "SERVICE CORRIDOR", "utilities": "UTILITIES",
+		"sewer": "SEWER", "undercity": "UNDERCITY TUNNEL", "metro": "METRO BOX"},
+	"kinds": {"router": "ROUTER", "terminal": "TERMINAL", "mainframe": "MAINFRAME", "server_rack": "SERVER RACK",
+		"cache": "CACHE"},
+	"strata": {"paving": "PAVING", "fill": "FILL", "clay": "CLAY", "water": "WATER TABLE", "rock": "ROCK"},
+	"volumes": {"utility": "PIPE GALLERY", "sewer": "SEWER MAIN", "service_corridor": "SERVICE CORRIDOR",
+		"tunnel": "UNDERCITY TUNNEL", "metro": "METRO LINE", "basement": "BASEMENT"},
+	"depth_steps": [1.0, 0.94, 0.86, 0.8, 0.72, 0.62]}
+## R2b: the hover card's dock: kept pad px clear of the composed rooms and pins, tried every step px down each edge.
+## key_w: the weight of the current, next and hovered rooms against any other room when no spot is free.
+@export var zr_e_kit_c_dock: Dictionary = {"pad": 12.0, "step": 24.0, "key_w": 50.0}
+## R2b: every node type's kit room kinds (its own first; the next, seeded, when a neighbour already shows that kind; the
+## boss the vault), and the kit's host variants (tags.e7_place) a room may take by its zone and band row when a neighbour
+## already shows its plain room.
+@export var zr_e_kit_c_rooms: Dictionary = {"kinds": {"fight": ["router", "courier_hall", "workshop", "tunnel_room"],
+	"elite": ["router", "lab"], "event": ["terminal", "office", "basement_room"], "shop": ["mainframe"],
+	"rack": ["server_rack"], "boss": ["vault"]}, "places": {"up": ["office"], "row0": ["basement", "utilities"],
+	"row1": ["service", "utilities"], "row2": ["sewer", "undercity", "service"]}}
 @export var zr_e_kit_c_links: Dictionary = {"lift_dx": 10.0, "cab_dx": 25.0, "tunnel_dy": 5.0, "tunnel_h": 190.0,
 	"cols": {"walked": [212, 255, 0], "next": [255, 150, 40], "ahead": [246, 246, 250]},
 	"glow": {"walked": 1.0, "next": 1.0, "ahead": 0.5}, "room_glow": {"walked": 0.0, "current": 1.0, "next": 1.0, "ahead": 0.5}}

@@ -49,10 +49,19 @@ var width: float = 0.0
 var _ctx: Dictionary = {"tag": TAG_UI, "band": ""}
 var _call: int = -1
 var _rooms_by_id: Dictionary = {}
+var _chosen: Dictionary = {}  # "u|d/col/row" -> "kind/variant" of the room piece placed there
+var _places: Dictionary = {}  # room id -> its piece's tags.e7_place (its plate)
+var _picks: Dictionary = {}  # room id -> "kind/variant" of its room piece
+var _kinds: Dictionary = {}  # room id -> the kit room kind its piece took
+## R2b: the in-world name plates and band captions: [{"style": plate / caption, "text", "at": Vector2 (top-left px),
+## "px": text size (px), "alpha"}] (the stage draws them over everything it composes).
+var labels: Array[Dictionary] = []
 
 
 ## The street's placements: {"calls", "entries", "size": Vector2 (the frame: width x (depth - frame_top)), "origin":
-## Vector2 (the frame's top-left in the composer's frame), "rooms": id -> Rect2, "missed": lookups that found nothing}.
+## Vector2 (the frame's top-left in the composer's frame), "rooms": id -> Rect2, "missed": lookups that found nothing,
+## "picks": id -> "kind/variant" of its room piece, "places": id -> that piece's e7_place, "labels": the plates and
+## captions (see labels)}.
 static func make(p_inp: Dictionary, p_kit: NetrunKitDef, p_cfg: CityConfig, p_seed: int) -> Dictionary:
 	var c := NetrunKitCompose.new()
 	c.inp = p_inp
@@ -72,7 +81,8 @@ static func make(p_inp: Dictionary, p_kit: NetrunKitDef, p_cfg: CityConfig, p_se
 		rr[int(r["id"])] = c.room_rect(r)
 	var top: float = float(c.g["frame_top"])
 	return {"calls": c.calls, "entries": c.entries, "size": Vector2(c.width, float(c.g["depth"]) - top),
-		"origin": Vector2(0.0, top), "rooms": rr, "missed": c.missed}
+		"origin": Vector2(0.0, top), "rooms": rr, "missed": c.missed, "picks": c._picks, "places": c._places,
+		"labels": c.labels}
 
 
 ## A composer for its grid only (xc, row_bottom, feat_bottom, room_rect; nothing composed): the adapter's geometry.
@@ -490,15 +500,41 @@ func _strata() -> void:
 	var stack: Array = []
 	for bk: Variant in inp.get("bands", ["fill", "rock"]):
 		stack.append_array(BAND_STACK.get(String(bk), []))
+	var pl: Dictionary = cfg.zr_e_kit_c_plates
+	var steps: Array = pl["depth_steps"]
+	var si: int = 0
 	for qv: Variant in stack:
 		var q: Dictionary = qv as Dictionary
 		var pc: NetrunKitPiece = one(q, "strata/%s" % str(q.values()), "variant")
 		if pc == null:
 			continue
 		var nh: float = pc.nominal_h if pc.nominal_h > 0.0 else pc.size.y
+		var e0: int = entries.size()
 		tile_h(pc, 0.0, width, y + nh)
+		_value(e0, float(steps[mini(si, steps.size() - 1)]))
+		var cap: String = String((pl["strata"] as Dictionary).get(idx.tag(pc, "material"), ""))
+		if cap != "" and nh >= f(pl, "caption_px") + f(pl, "caption_pad") * 2.0:
+			_label("caption", cap, Vector2(f(pl, "caption_x"), y + f(pl, "caption_pad")), f(pl, "caption_px"), f(pl, "dim"))
 		y += nh
+		si += 1
+	var e1: int = entries.size()
 	tile_hv(one({"kind": "stratum", "depth": "deep"}, "strata/deep", "variant"), 0.0, width, y, f(g, "depth"))
+	_value(e1, float(steps[mini(si, steps.size() - 1)]))
+
+
+## R2b: entries from index from_i on drawn at value k (the stage multiplies their colour): the strata step darker with depth.
+func _value(from_i: int, k: float) -> void:
+	for i in range(from_i, entries.size()):
+		entries[i]["value"] = k
+
+
+## R2b: a plate or caption (see labels). A caption names its band or volume once along the street (its first).
+func _label(style: String, text: String, at: Vector2, px: float, alpha: float) -> void:
+	if style == "caption":
+		for l: Dictionary in labels:
+			if String(l["style"]) == "caption" and String(l["text"]) == text:
+				return
+	labels.append({"style": style, "text": text, "at": at, "px": px, "alpha": alpha})
 
 
 func under() -> Array:
@@ -521,6 +557,10 @@ func _volume(v: Dictionary) -> void:
 	var x1: float = float(v["x1"])
 	var y0: float = float(v["y0"])
 	var y1: float = float(v["y1"])
+	var pl: Dictionary = cfg.zr_e_kit_c_plates
+	var vcap: String = String((pl["volumes"] as Dictionary).get(kd, ""))
+	if vcap != "" and String(v.get("role", "")) == "" and x1 - x0 >= f(pl, "volume_min_w"):
+		_label("caption", vcap, Vector2(x0 + f(pl, "caption_pad"), y0 + f(pl, "caption_pad")), f(pl, "caption_px"), f(pl, "dim"))
 	var role: String = String(v.get("role", ""))
 	var mat: String = String(v.get("material", ""))
 	if String(v.get("view", "")) == "cross_section":
@@ -572,6 +612,42 @@ func _volume(v: Dictionary) -> void:
 	tile_h(m, x0, x1, y1)
 	if ends:
 		put(_part(m, "r"), x1, y1)
+	if (cfg.zr_e_kit_c_under["deep_kinds"] as Array).has("%s/%s" % [kd, String(v.get("form", ""))]):
+		_dress_deep(ent, x0, x1, y0, y1)
+
+
+## R2b: a deep-level run (the metro band of a street without a metro) dressed at the metro band's density
+## (zr_e_kit_c_deep): hanging lamps under its ceiling every lamp_pitch, floor props (by role, seeded) every prop_pitch
+## and the street's people (the kit's non-metro figures) every figure_pitch, each with seeded jitter.
+func _dress_deep(ent: String, x0: float, x1: float, y0: float, y1: float) -> void:
+	var dd: Dictionary = cfg.zr_e_kit_c_deep
+	var floor_y: float = y1 - f(dd, "floor_inset")
+	var lamp: NetrunKitPiece = one({"kind": "prop", "role": "lamp", "light": String(dd["lamp_light"])}, ent, "lamp")
+	if lamp != null:
+		var lx: float = x0 + f(dd, "lamp_pitch") * 0.5
+		while lx + lamp.size.x <= x1:
+			put(lamp, float(int(lx - lamp.size.x * 0.5)), y0 + f(dd, "ceil_inset") + lamp.size.y)
+			lx += f(dd, "lamp_pitch")
+	var props: Array[NetrunKitPiece] = []
+	for rl: Variant in dd["prop_roles"]:
+		props.append_array(idx.find({"kind": "prop", "role": String(rl)}))
+	var np: int = int(floor((x1 - x0) / f(dd, "prop_pitch")))
+	for i in np:
+		var pe: String = "%s/prop%d" % [ent, i]
+		var pp: NetrunKitPiece = pick(props, pe, "piece")
+		if pp == null:
+			continue
+		var px: float = x0 + (float(i) + 0.5) * (x1 - x0) / float(np) - pp.size.x * 0.5 + (u(pe, "x") - 0.5) * f(dd, "jit")
+		put(pp, float(int(clampf(px, x0, x1 - pp.size.x))), floor_y)
+	var figs: Array[NetrunKitPiece] = idx.find({"kind": "prop", "role": "figure"}, {"pg8a_kind": "metro"})
+	var nf: int = int(floor((x1 - x0) / f(dd, "figure_pitch")))
+	for i in nf:
+		var fe: String = "%s/figure%d" % [ent, i]
+		var fp: NetrunKitPiece = pick(figs, fe, "piece")
+		if fp == null:
+			continue
+		var fx: float = x0 + (float(i) + 0.25) * (x1 - x0) / float(nf) - fp.size.x * 0.5 + (u(fe, "x") - 0.5) * f(dd, "jit")
+		put(fp, float(int(clampf(fx, x0, x1 - fp.size.x))), floor_y + f(dd, "figure_dy"))
 
 
 ## The run end (part `part`: l or r) matching run middle `m` (its kind, form, height and variant).
@@ -680,28 +756,14 @@ func _rooms() -> void:
 		if not bool(r.get("open", true)):
 			continue  # a cut-off room: the earth and its dressing show (its rect still lays the route's marks)
 		var crew: bool = bool(r.get("crew", false))
-		var q: Dictionary = {"kind": "room", "width": "w1", "figure": "True" if crew else "False"}
-		var typ: String = String(r.get("type", ""))
-		if typ != "":
-			q["node_types"] = typ
-		else:
-			q["room_kind"] = kd
-		var cands: Array[NetrunKitPiece] = idx.find_loose(q, ["figure", "node_types"])
-		if typ != "" and q.has("node_types") and cands.is_empty():
-			cands = idx.find_loose({"kind": "room", "width": "w1", "room_kind": kd, "figure": q["figure"]}, ["figure"])
-		var pc: NetrunKitPiece = null
-		for p: NetrunKitPiece in cands:
-			var better: bool = pc == null or p.variant < pc.variant
-			if pc != null and p.variant == pc.variant and p.room_kind == kd and pc.room_kind != kd:
-				better = true  # the node's own kit kind among the pieces its node type takes
-			if better:
-				pc = p
+		var pc: NetrunKitPiece = _room_piece(r, crew)
 		if pc == null:
 			missed.append("room %s" % kd)
 			continue
 		var rr: Rect2 = room_rect(r)
 		var gk: float = float(rg.get(String(r["state"]), 0.0))
 		put(pc, rr.position.x, rr.end.y, gk)
+		_plate(r, rr)
 		if crew and idx.tag(pc, "figure") == "False":
 			var ent: String = "node/%d" % int(r["id"])
 			var fp: NetrunKitPiece = pick(idx.find_loose({"kind": "prop", "role": "figure", "pose": idx.tag(pc, "figure_pose")},
@@ -714,9 +776,121 @@ func _rooms() -> void:
 					0.0, 0.0, "over")
 
 
+## The kit room kind of room `r`: the one its piece took (see _room_piece), else its node type's first
+## (zr_e_kit_c_rooms.kinds; every node type the game has), else its own.
+func room_kind_of(r: Dictionary) -> String:
+	if _kinds.has(int(r["id"])):
+		return String(_kinds[int(r["id"])])
+	var ks: Array = kinds_of(r)
+	return String(ks[0])
+
+
+## The kit room kinds room `r` may take: its node type's list (the first its own), else its own kind alone.
+func kinds_of(r: Dictionary) -> Array:
+	var typ: String = String(r.get("type", ""))
+	var kinds: Dictionary = cfg.zr_e_kit_c_rooms["kinds"]
+	if typ != "" and kinds.has(typ):
+		return kinds[typ]
+	return [String(r["kind"])]
+
+
+## Room `r`'s piece: its kind's plain room first, else (a neighbour on its row or column already shows that room) the
+## next of its row's host variants (zr_e_kit_c_rooms.places: the kit's tags.e7_place by zone and band row) in a seeded
+## order, so no two neighbouring rooms are the same room. A crewed room at its plain variant draws the figured room.
+func _room_piece(r: Dictionary, crew: bool) -> NetrunKitPiece:
+	var places: Dictionary = cfg.zr_e_kit_c_rooms["places"]
+	var key: String = "up" if bool(r["up"]) else "row%d" % int(r["row"])
+	var allowed: Array = places.get(key, [])
+	var near: Array[String] = []
+	var c: int = int(r["col"])
+	var row: int = int(r["row"])
+	var side: String = "u" if bool(r["up"]) else "d"
+	for k: String in ["%s/%d/%d" % [side, c - 1, row], "%s/%d/%d" % [side, c + 1, row], "%s/%d/%d" % [side, c, row - 1],
+			"%s/%d/%d" % [side, c, row + 1]]:
+		if _chosen.has(k):
+			near.append(String(_chosen[k]))
+	# the kind: the node type's own first, else (a neighbour shows it) the next of its kinds in a seeded order
+	var ks: Array = kinds_of(r)
+	var ent: String = "node/%d" % int(r["id"])
+	var rest: Array = ks.slice(1)
+	rest.sort_custom(func(a: Variant, b: Variant) -> bool:
+		var ua: float = u(ent, "kind/" + String(a))
+		var ub: float = u(ent, "kind/" + String(b))
+		return ua < ub or (ua == ub and String(a) < String(b)))
+	var kd: String = String(ks[0])
+	for kv: Variant in [ks[0]] + rest:
+		var taken: bool = false
+		for nk: String in near:
+			if nk.begins_with(String(kv) + "/"):
+				taken = true
+		if not taken:
+			kd = String(kv)
+			break
+	_kinds[int(r["id"])] = kd
+	var plain: NetrunKitPiece = null
+	var vars: Array[NetrunKitPiece] = []
+	for p: NetrunKitPiece in idx.find({"kind": "room", "width": "w1", "room_kind": kd, "figure": "False"}):
+		if p.variant == 0:
+			plain = p
+		elif allowed.has(idx.tag(p, "e7_place")):
+			vars.append(p)
+	if plain == null:
+		var any: Array[NetrunKitPiece] = idx.find({"kind": "room", "width": "w1", "room_kind": kd})
+		for p: NetrunKitPiece in any:
+			if plain == null or p.variant < plain.variant:
+				plain = p
+	if plain == null:
+		return null
+	vars.sort_custom(func(a: NetrunKitPiece, b: NetrunKitPiece) -> bool:
+		var ua: float = u(ent, "variant/" + a.piece_id)
+		var ub: float = u(ent, "variant/" + b.piece_id)
+		return ua < ub or (ua == ub and a.piece_id < b.piece_id))
+	var seq: Array[NetrunKitPiece] = [plain]
+	seq.append_array(vars)
+	var pc: NetrunKitPiece = seq[0]
+	for p: NetrunKitPiece in seq:
+		if not near.has("%s/%d" % [p.room_kind, p.variant]):
+			pc = p
+			break
+	_chosen["%s/%d/%d" % [side, c, row]] = "%s/%d" % [pc.room_kind, pc.variant]
+	_places[int(r["id"])] = idx.tag(pc, "e7_place")
+	_picks[int(r["id"])] = "%s/%d" % [pc.room_kind, pc.variant]
+	if crew and pc.variant == 0:
+		for p: NetrunKitPiece in idx.find({"kind": "room", "width": "w1", "room_kind": kd, "figure": "True"}):
+			if p.variant == 0:
+				return p
+	return pc
+
+
+## R2b / A-210: room r's in-world name plate inside its top-left corner: the current room's reads YOU, the vault's its
+## vault name, any other its host's place name (its piece's e7_place, else its kit kind). YOU, the next rooms (the 1 / 2)
+## and the vault at full strength, the rest at zr_e_kit_c_plates.dim. Plain: no frame, no ring.
+func _plate(r: Dictionary, rr: Rect2) -> void:
+	var pl: Dictionary = cfg.zr_e_kit_c_plates
+	var st: String = String(r["state"])
+	var kd: String = room_kind_of(r)
+	var place: String = String(_places.get(int(r["id"]), ""))
+	var row_places: Array = (cfg.zr_e_kit_c_rooms["places"] as Dictionary).get("up" if bool(r["up"]) else "row%d" % int(r["row"]), [])
+	if not row_places.has(place):
+		place = ""  # a plain room whose host belongs elsewhere: its kind names it
+	var text: String = String((pl["places"] as Dictionary).get(place, ""))
+	if text == "":
+		text = String((pl["kinds"] as Dictionary).get(kd, kd.to_upper().replace("_", " ")))
+	if place == "office" and bool(r["up"]):
+		var fl: Array = pl["floors"]
+		text = String(fl[mini(int(r["row"]), fl.size() - 1)])
+	if kd == "vault":
+		text = String(pl["vault"])
+	var full: bool = st == "current" or st == "next" or kd == "vault"
+	if st == "current":
+		text = String(pl["you"])
+	_label("plate", text, rr.position + Vector2(f(pl, "plate_dx"), f(pl, "plate_dy")), f(pl, "plate_px"),
+		1.0 if full else f(pl, "dim"))
+
+
 ## Whether room `r` is the street's secure target (a vault kind or a boss node): its link is a lift.
 func _secure(r: Dictionary) -> bool:
-	return String(r["kind"]) == "vault" or String(r.get("type", "")) == StreetNodeState.T_BOSS
+	return room_kind_of(r) == "vault" or String(r.get("type", "")) == StreetNodeState.T_BOSS
 
 
 ## The widest kit width class (WIDTHS) that fits `cols_free` columns (w1 at least). Pure.

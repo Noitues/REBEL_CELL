@@ -439,10 +439,7 @@ func test_no_words_for_position_and_the_current_room_is_marked() -> void:
 	assert_true(m.has("cur"), "the current room is marked")
 	assert_eq((m["walked"] as Array).size(), s.path.size() - 1, "every walked room but the current one")
 	var st: Array[PackedVector2Array] = NetrunB4Marks.cur_strokes(cfg, m["cur"], 7)
-	assert_gt(st.size(), 2, "a circle and an arrow (shaft and head)")
-	var r: Rect2 = (m["cur"] as Dictionary)["rect"]
-	assert_lt(st[1][st[1].size() - 1].y, r.position.y, "the arrow points down onto the room from above")
-	assert_gt(st[1][st[1].size() - 1].y, st[1][0].y, "downward")
+	assert_eq(st.size(), 0, "A-210: no ring and no arrow over the current room")
 
 
 func test_pen_inks_match_the_state_colours() -> void:
@@ -562,11 +559,7 @@ func test_hud_has_no_side_panels_and_a_legend_strip() -> void:
 	hud.build(g, Vector2(1280, 720))
 	for nm in ["RouteKey", "TypeKey", "FinalTarget"]:
 		assert_null(hud.find_child(nm, true, false), "E5: no %s panel" % nm)
-	var legend: Node = hud.find_child("StateLegend", true, false)
-	assert_not_null(legend, "the state key under the street map")
-	if legend != null:
-		assert_true(hud.find_child("Minimap", true, false).is_ancestor_of(legend), "inside the street map panel")
-		assert_eq(legend.get_child_count(), NetrunStreetInk.KEY_ORDER.size() * 2, "a swatch and a word per state")
+	assert_null(hud.find_child("StateLegend", true, false), "A-210: no route-state legend strip")
 	var col: Node = hud.find_child("Column", true, false)
 	assert_eq(col.get_child_count(), 1, "the column is the hover card alone")
 	# hover an elite or rack room if the street has one in reach, else the first option

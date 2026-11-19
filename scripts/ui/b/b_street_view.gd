@@ -104,6 +104,7 @@ var _stage_tex: TextureRect = null
 var stage_lay: Dictionary = {}
 var _card_seen := Rect2()
 var _card_raw := Rect2()
+var _dock_key: String = ""  # R2b: the rooms and card the hover card was last docked for
 
 
 func _ready() -> void:
@@ -216,6 +217,8 @@ func _process(_d: float) -> void:
 	if stage_on() and hud != null and _web != null and hud.card_rect() != _card_raw:
 		_card_raw = hud.card_rect()
 		_web.queue_redraw()
+	if stage_on() and hud != null:
+		_dock_card()
 
 
 func _view_size() -> Vector2:
@@ -596,7 +599,7 @@ func _kit_compose(s: StreetState, log: bool) -> void:
 		_kit_ctx["plan"], String(_kit_ctx["site_id"]), String(_kit_ctx["street_id"]), int(_kit_ctx["seed"]))
 	var res: Dictionary = NetrunKitCompose.make(inp, kst.kit, cfg, int(_kit_ctx["seed"]))
 	var ents: Array[Dictionary] = res["entries"]
-	kst.show_entries(ents, cfg.zr_e_kit_c_grid["bg"], Rect2(res["origin"], res["size"]), res["rooms"])
+	kst.show_entries(ents, cfg.zr_e_kit_c_grid["bg"], Rect2(res["origin"], res["size"]), res["rooms"], res["labels"])
 	var boxes: Dictionary = stage_lay.get("boxes", {})
 	var rr: Dictionary = res["rooms"]
 	for id in rr.keys():
@@ -657,6 +660,26 @@ func _stage_paths(s: StreetState) -> Dictionary:
 			if not sp.is_empty():
 				out["%d-%d" % [nd.id, int(l)]] = sp
 	return out
+
+
+## R2b: the hover card docked clear of every composed room on screen and its pin (BStreetHud.dock), again whenever the
+## rooms' screen rects or the card's size change.
+func _dock_card() -> void:
+	var to_hud: Transform2D = hud.get_global_transform().affine_inverse() * get_global_transform()
+	var bl: Array[Rect2] = []
+	var wt: Array[float] = []
+	var key_ids: Array[int] = next_ids()
+	key_ids.append(hover_room)
+	if gs != null and gs.c.street != null:
+		key_ids.append(gs.c.street.pos)
+	for id: int in _rects.keys():
+		bl.append(to_hud * (_rects[id] as Rect2))
+		wt.append(float(CityView3D.CONFIG.zr_e_kit_c_dock["key_w"]) if key_ids.has(id) else 1.0)
+	var key: String = "%s|%s|%s" % [str(bl), str(hud.card_rect()), str(hud.size)]
+	if key == _dock_key:
+		return
+	_dock_key = key
+	hud.dock(bl, hud.size if hud.size.x > 2.0 else _view_size(), wt)
 
 
 ## Art lane A (netrun E12): the docked hover card's rect in this view's px (the HUD's rect moved by the HUD's offset from
