@@ -2416,3 +2416,17 @@ Relayed by the build session (R19 logs them in DECISIONS). The art lane follows 
 6. The four kept rule lines are dropped (street health, shop first visit, implant once each, held-over-cap count).
 7. Operative portraits stay, with no rework now (A-213 exception for portraits). The close-street neon is accepted.
 Panel: LENS_common and LENS_house now exempt the portraits.
+
+## A-217 (2026-11-19): user rulings on the morning list
+1. Operative portraits: keep as is for now.
+2. Raid glow vs pencil (and the green placement cells): user asked to be shown. Open.
+3. Raid legal cell size (2 lots): user asked to be shown. Open.
+4. Netrun 3D: go for modeled room interiors. Use the room-interior examples we already have, then make more as needed.
+5. Title: remove SIMULATE. Verbs are said once, as stickers only (drop the CONTINUE / TUTORIAL / NEW CAMPAIGN duplicate panels).
+6. Quit dialog: QUIT is a sticker (one sticker family), not a cyan terminal button.
+7. Focus: peel-back curl only (drop the lime focus halo).
+8. Fight step tags: hover only.
+9. HQ hub, house vs style conflict: user asked to be shown. Open.
+10. Events: stub them (no CRT terminal work now).
+11. Kept rule lines: cut them all.
+12. Paper-look reference frames: user asked to be shown. Open.
