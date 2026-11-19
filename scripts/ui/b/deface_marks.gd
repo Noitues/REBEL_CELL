@@ -111,8 +111,8 @@ static func wall_text() -> String:
 
 
 ## The forecast at rest (B-088): each wedge COMMIT changes carries one mark, in segment order: {seg, kind, text,
-## ink, arrow (drawn as a pencil arrow before the number: the font has no arrow glyph)}. Unchanged wedges carry
-## nothing. `s` is the fight now, `t` the forecast's state after COMMIT.
+## ink, arrow}. Unchanged wedges carry nothing. `s` is the fight now, `t` the forecast's state after COMMIT. CO2 batch 2
+## (A-210, no pointing arrows): `arrow` is always false; an HP change is its pencilled number at the wedge, no arrow in.
 static func forecast_marks(s: TakeoverState, t: TakeoverState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for i in s.segs.size():
@@ -126,7 +126,7 @@ static func forecast_marks(s: TakeoverState, t: TakeoverState) -> Array[Dictiona
 			out.append({"seg": i, "kind": MARK_TAKEN, "ink": INK_PLAN, "arrow": false, "text": TranslationServer.translate("TAKEN")})
 		elif a.hp != b.hp:
 			var good: bool = (b.hp < a.hp) != a.is_ours()
-			out.append({"seg": i, "kind": MARK_HP, "ink": INK_PLAN if good else INK_THREAT, "arrow": true, "text": str(b.hp)})
+			out.append({"seg": i, "kind": MARK_HP, "ink": INK_PLAN if good else INK_THREAT, "arrow": false, "text": str(b.hp)})
 	return out
 
 
