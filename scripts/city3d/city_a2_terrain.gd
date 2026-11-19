@@ -89,8 +89,61 @@ func height_at(x: float, y: float) -> float:
 	return lerpf(c, f, _smooth(e, 0.0, _blend))
 
 
+var _slope_rect: Rect2i = Rect2i()
+var _slope_memo: PackedFloat64Array = PackedFloat64Array()
+var _slope_mutex: Mutex = Mutex.new()
+
+
+## PG4p: `slope_at(i + 0.5, j + 0.5)` of every lot (i, j) of `r`, row by row (the value is the same call's result). The cell-centre
+## slope is the central difference of ground heights on the half-lattice, so each of those heights is evaluated once and shared by the
+## two cells it borders; the field is kept for the last rect asked (PG2's density field and PG3's streets read the same one).
+func lot_slopes(r: Rect2i) -> PackedFloat64Array:
+	_slope_mutex.lock()
+	if _slope_rect == r and not _slope_memo.is_empty():
+		var kept := _slope_memo
+		_slope_mutex.unlock()
+		return kept
+	var w := r.size.x
+	var h := r.size.y
+	var hx := PackedFloat64Array()  # height_at(r.x + i, r.y + j + 0.5), i in 0..w, j in 0..h-1
+	hx.resize((w + 1) * h)
+	for j in h:
+		var y := float(r.position.y + j) + 0.5
+		for i in w + 1:
+			hx[j * (w + 1) + i] = height_at(float(r.position.x + i), y)
+	var hy := PackedFloat64Array()  # height_at(r.x + i + 0.5, r.y + j), i in 0..w-1, j in 0..h
+	hy.resize(w * (h + 1))
+	for j in h + 1:
+		var yy := float(r.position.y + j)
+		for i in w:
+			hy[j * w + i] = height_at(float(r.position.x + i) + 0.5, yy)
+	var out := PackedFloat64Array()
+	out.resize(w * h)
+	for j in h:
+		for i in w:
+			var gx := hx[j * (w + 1) + i + 1] - hx[j * (w + 1) + i]
+			var gy := hy[(j + 1) * w + i] - hy[j * w + i]
+			out[j * w + i] = Vector2(gx, gy).length() / _lot_bu
+	_slope_rect = r
+	_slope_memo = out
+	_slope_mutex.unlock()
+	return out
+
+
 ## The ground's slope (BU per BU) at lot point (x, y): central differences half a lot apart.
 func slope_at(x: float, y: float) -> float:
+	# PG4p: a lot-centre query reads the field `lot_slopes` made (the same value) when there is one.
+	var fx := x - 0.5
+	var fy := y - 0.5
+	var li := floori(fx)
+	var lj := floori(fy)
+	if fx == float(li) and fy == float(lj):
+		_slope_mutex.lock()
+		if not _slope_memo.is_empty() and _slope_rect.has_point(Vector2i(li, lj)):
+			var sv := _slope_memo[(lj - _slope_rect.position.y) * _slope_rect.size.x + (li - _slope_rect.position.x)]
+			_slope_mutex.unlock()
+			return sv
+		_slope_mutex.unlock()
 	var gx := height_at(x + 0.5, y) - height_at(x - 0.5, y)
 	var gy := height_at(x, y + 0.5) - height_at(x, y - 0.5)
 	return Vector2(gx, gy).length() / _lot_bu
@@ -154,7 +207,9 @@ func cell_ground(cell: Rect2i) -> float:
 ## The ground heights of the lot corners of `r` (lots), row by row ((size.x + 1) x (size.y + 1)), rounded to `decimals`.
 func corner_grid(r: Rect2i, decimals: int) -> Array:
 	var out: Array = []
-	var k := pow(10.0, decimals)
+	var k := 1.0
+	for _d in decimals:
+		k *= 10.0
 	for j in range(r.position.y, r.end.y + 1):
 		var row: Array = []
 		for i in range(r.position.x, r.end.x + 1):
@@ -237,7 +292,7 @@ static func _relief(cfg: CampaignConfigData, x: float, y: float) -> float:
 		var n := _hnoise(RELIEF_SALT + o, x / cl[o], y / cl[o])
 		var rd := 1.0 - absf(2.0 * n - 1.0)
 		r += rd * rd * ws[o] if o > 0 else rd * ws[o]
-	return r * rl.x
+	return r * cfg.bu(rl.x)
 
 
 ## LOOK L5: the sea cliff (BU) at A2 point `m` (metres), `dw` lots from the water and `dout` lots past the outer ring.
@@ -246,7 +301,7 @@ static func _cliff(cfg: CampaignConfigData, m: Vector2, dw: float, dout: float) 
 		return 0.0
 	var cs := cfg.city_a2_cliff_shore
 	var west := 1.0 - _smooth(m.x, cfg.city_a2_cliff_x.x, cfg.city_a2_cliff_x.y)
-	return cfg.city_a2_cliff * west * _smooth(dout, 1.0, 6.0) * _smooth(dw, cs.x, cs.y) * (1.0 - 0.6 * _smooth(dw, cs.z, cs.w))
+	return cfg.bu(cfg.city_a2_cliff) * west * _smooth(dout, 1.0, 6.0) * _smooth(dw, cs.x, cs.y) * (1.0 - 0.6 * _smooth(dw, cs.z, cs.w))
 
 
 static func _hash(s: int, i: int, j: int) -> float:
@@ -405,8 +460,8 @@ func _coarse(ras: CityA2Raster, cfg: CampaignConfigData, lot_bu: float) -> void:
 			var na := _vnoise(lat[0], lw[0], x / cells[0], y / cells[0]) * 0.65 + _vnoise(lat[1], lw[1], x / cells[1], y / cells[1]) * 0.35
 			var rid := 1.0 - absf(2.0 * _vnoise(lat[2], lw[2], x / cells[2], y / cells[2]) - 1.0)
 			var d := d_out[k] * step
-			var mt := cfg.city_a2_foot_h * _smooth(d, cfg.city_a2_foot.x, cfg.city_a2_foot.y) * (0.35 + na) \
-				+ cfg.city_a2_mountain_h * DetMath.pow_f(_smooth(d, cfg.city_a2_mountain.x, cfg.city_a2_mountain.y), 1.35) * (0.4 + 0.85 * rid + 0.35 * na)
+			var mt := cfg.bu(cfg.city_a2_foot_h) * _smooth(d, cfg.city_a2_foot.x, cfg.city_a2_foot.y) * (0.35 + na) \
+				+ cfg.bu(cfg.city_a2_mountain_h) * DetMath.pow_f(_smooth(d, cfg.city_a2_mountain.x, cfg.city_a2_mountain.y), 1.35) * (0.4 + 0.85 * rid + 0.35 * na)
 			mt += _relief(cfg, x, y) * _smooth(d, cfg.city_a2_relief_from.x, cfg.city_a2_relief_from.y)
 			mt *= 1.0 + edge.x * _smooth(d, edge.y, edge.z)  # the far horizon ridge
 			mt *= _smooth(d_w[k] * step, cfg.city_a2_mountain_shore.x, cfg.city_a2_mountain_shore.y)

@@ -561,16 +561,16 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 @export var city_a2_block_lots: Vector2i = Vector2i(4, 7)
 @export var city_a2_merge_share: float = 0.35
 @export var city_a2_inset: float = 0.12
-## Building height (BU, min / max) by neighbourhood kind (A2 `neighbourhoods[].kind`, a lot inside its radius), else
+## Building height (METRES since PG0, min / max) by neighbourhood kind (A2 `neighbourhoods[].kind`, a lot inside its radius), else
 ## &"corp" (a corporation's district), &"old_core" (the Old City), &"sprawl"; within `city_a2_hq_rise_lots` of a
-## corporation's HQ heights grow up to x(1 + `city_a2_hq_rise`). Towers over `city_a2_setback_from` BU get a setback
+## corporation's HQ heights grow up to x(1 + `city_a2_hq_rise`). Towers over `city_a2_setback_from` (metres) get a setback
 ## tier (`city_a2_setback`: x inset lots, y share of the height below it); taper range on the top tier.
-@export var city_a2_heights: Dictionary = {&"corp": Vector2(10.0, 34.0), &"old_core": Vector2(5.0, 16.0),
-	&"sprawl": Vector2(4.0, 14.0), &"industrial": Vector2(4.0, 10.0), &"informal": Vector2(2.0, 6.0),
-	&"rail_grid": Vector2(5.0, 14.0), &"suburb": Vector2(3.0, 8.0)}
+@export var city_a2_heights: Dictionary = {&"corp": Vector2(101.01, 343.434), &"old_core": Vector2(50.505, 161.616),
+	&"sprawl": Vector2(40.404, 141.414), &"industrial": Vector2(40.404, 101.01), &"informal": Vector2(20.202, 60.606),
+	&"rail_grid": Vector2(50.505, 141.414), &"suburb": Vector2(30.303, 80.808)}
 @export var city_a2_hq_rise: float = 1.2
 @export var city_a2_hq_rise_lots: float = 18.0
-@export var city_a2_setback_from: float = 18.0
+@export var city_a2_setback_from: float = 181.818
 @export var city_a2_setback: Vector2 = Vector2(0.18, 0.6)
 @export var city_a2_taper: Vector2 = Vector2(0.85, 1.0)
 ## Street look: share of a territory's street lots in its corporation's color; traffic by A2 road class (local: &"local").
@@ -583,24 +583,24 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 @export var city_a2_sub_inset: float = 0.05
 @export var city_a2_sub_h_k: float = 0.8
 ## LOOK L5 suite: a split lot's four stand on a whole-lot plinth this tall (bu; 0 = none), its base part for the NA-11 rules.
-@export var city_a2_sub_plinth_bu: float = 0.0
+@export var city_a2_sub_plinth_m: float = 0.0
 @export var city_a2_traffic: Dictionary = {&"ring": 1.0, &"motorway": 1.0, &"truck": 0.8, &"arterial": 0.6,
 	&"collector": 0.45, &"local": 0.2}
 ## The most one seed's A2 plan and subdivision may take (seconds, this machine; the 200-seed sweep asserts it).
 @export var city_a2_budget_s: float = 2.0
 ## CITY-A2 step 2: the terrain (CityA2Terrain). A2's hills (height_m x lot_bu / metres per lot x `city_a2_hill_exag`);
 ## outside the outer ring road `city_a2_outer_ring` (a closed A2 road id) foothills and mountains rising with the distance
-## d (lots) past it: over `city_a2_foot` (d from / to) up to `city_a2_foot_h` BU, over `city_a2_mountain` up to
-## `city_a2_mountain_h` BU, shaped by value noise on lattices of `city_a2_noise_cells` lots (broad, fine, ridge) drawn
+## d (lots) past it: over `city_a2_foot` (d from / to) up to `city_a2_foot_h` metres, over `city_a2_mountain` up to
+## `city_a2_mountain_h` metres, shaped by value noise on lattices of `city_a2_noise_cells` lots (broad, fine, ridge) drawn
 ## from stream `city_terrain` of `city_a2_terrain_seed`; no mountain within `city_a2_mountain_shore` lots of the water; the
 ## land falls to the sea over `city_a2_beach` lots. The land runs `city_a2_land_margin` lots past the city rect, sampled
 ## every `city_a2_land_step` lots past the raster.
 @export var city_a2_hill_exag: float = 1.5
 @export var city_a2_outer_ring: StringName = &"road_001"
 @export var city_a2_foot: Vector2 = Vector2(2.5, 25.0)
-@export var city_a2_foot_h: float = 12.0
+@export var city_a2_foot_h: float = 121.212
 @export var city_a2_mountain: Vector2 = Vector2(28.0, 80.0)
-@export var city_a2_mountain_h: float = 60.0
+@export var city_a2_mountain_h: float = 606.06
 @export var city_a2_noise_cells: Vector3 = Vector3(33.0, 13.0, 40.0)
 @export var city_a2_terrain_seed: int = 5101
 @export var city_a2_mountain_shore: Vector2 = Vector2(1.2, 7.5)
@@ -614,29 +614,35 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 ## ring; the raster's fine heights blend into the coarse land over `city_a2_land_blend` lots inside the raster's edge (one
 ## surface, no step); per-lot jitter lattice (a 4th lattice of the terrain stream, 1 lot cells).
 @export var city_a2_mountain_edge: Vector3 = Vector3(0.45, 78.0, 124.0)
-## LOOK L5 (whole-city plate parity): the mountains' ridged relief, x BU on hashed value noise of y and z lots (weights 0.7,
+## LOOK L5 (whole-city plate parity): the mountains' ridged relief, x metres on hashed value noise of y and z lots (weights 0.7,
 ## 0.3), rising over `city_a2_relief_from` lots past the outer ring (no stream draw; 0 BU = none).
 @export var city_a2_relief: Vector3 = Vector3(0.0, 17.0, 7.0)
 @export var city_a2_relief_from: Vector2 = Vector2(10.0, 40.0)
 ## LOOK L5 (designer 2026-10-20: "more character"): the relief's domain warp, x lots on value noise of y lots (0 = none),
 ## and a third, finer ridged octave of z x the relief on cells of half its fine cell.
 @export var city_a2_relief_warp: Vector3 = Vector3(0.0, 30.0, 0.0)
-## LOOK L5 (designer 2026-10-20, the plate's west cliffs; art-pass terrain_a2.py cliff): x BU of sea cliff on the coast
+## LOOK L5 (designer 2026-10-20, the plate's west cliffs; art-pass terrain_a2.py cliff): x metres of sea cliff on the coast
 ## past the outer ring (rising over 1..6 lots past it), west of A2 x metres `city_a2_cliff_x` (full at .x, none at .y);
 ## its face rises over shore lots `city_a2_cliff_shore` .x..y and its back falls over .z..w (0 BU = none).
 @export var city_a2_cliff: float = 0.0
 @export var city_a2_cliff_x: Vector2 = Vector2(-7000.0, -5500.0)
 @export var city_a2_cliff_shore: Vector4 = Vector4(0.4, 1.6, 4.0, 14.0)
 @export var city_a2_land_blend: float = 12.0
-## CITY-A2 r2 (art-pass zoning_a2.py): no building on ground over `city_a2_max_build_h` BU or steeper than
+## CITY-A2 r2 (art-pass zoning_a2.py): no building on ground over `city_a2_max_build_h` metres or steeper than
 ## `city_a2_max_build_slope` (BU per BU); past the outer ring (lots, moved by the terrain's broad noise x
 ## `city_a2_edge_noise` lots) a lot keeps its building with the chance falling over `city_a2_sprawl_fade` (from, to).
-@export var city_a2_max_build_h: float = 42.0
+@export var city_a2_max_build_h: float = 424.242
 @export var city_a2_max_build_slope: float = 0.3
 @export var city_a2_edge_noise: float = 5.0
 ## PG2 (procgen S3, A-189): building heights come from the density field (CityDensityField, `city_density.tres`) instead of
 ## `_extrusions`' multiplier chain. Default off = today's city bit for bit.
-@export var pg_heights_from_field: bool = false
+@export var pg_heights_from_field: bool = true
+## PG3 (procgen S2, A-189): the street lines and blocks of the lot raster come from CityStreets (`city_streets.tres`: class rows,
+## block size by land use, bearing, alleys) instead of the global arterial / local grid. Default off = PG0 bit for bit.
+@export var pg_streets_graph: bool = true
+## PG4 (procgen S4 + S5, A-189): the lots of the blocks take parcels (CityParcels) and typed buildings (CityBuildings) instead of one
+## building per lot; needs `pg_streets_graph` and `pg_heights_from_field`. The stack of slices 0 + 3 + 4 lands ON together (designer).
+@export var pg_parcels: bool = true
 @export var city_a2_sprawl_fade: Vector2 = Vector2(0.5, 6.0)
 ## LOOK L5 (designer 2026-10-20): the city's edge dwindles, not stops: past the outer ring a lot's building chance also
 ## falls as its ground nears `city_a2_max_build_h` (from x of it) and its slope `city_a2_max_build_slope` (from y of it),
@@ -650,9 +656,9 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 ## LOOK L5 suite: no spike on a lot within this many lots of an HQ rect (NA-11c HQ zone; 0 = spikes anywhere).
 @export var city_a2_spike_hq_clear: int = 0
 ## LOOK L5 (designer 2026-10-20, the drowned quarter): there `city_a2_sink_share` of the buildings (no Site's) stand
-## sunk, their base `city_a2_sink_bu` (from, to) BU under the ground and their top under the water.
+## sunk, their base `city_a2_sink_m` (from, to) metres under the ground and their top under the water.
 @export var city_a2_sink_share: float = 0.0
-@export var city_a2_sink_bu: Vector2 = Vector2(3.0, 7.0)
+@export var city_a2_sink_m: Vector2 = Vector2(30.303, 70.707)
 ## Past the outer ring by more than this (lots), open Sprawl land has no local streets either.
 @export var city_a2_sprawl_streets: float = 16.0
 ## LOOK L5 (designer 2026-10-20): no building within this many lots (Chebyshev) of a sea lot (0 = build to the shore;
@@ -742,8 +748,8 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 @export var city_sol_height_k: float = 0.5
 ## Least storeys of a Solace block (x NetrunArtUnits.floor_bu).
 @export var city_sol_min_floors: int = 3
-## The HQ plinth's outer radius (BU): no block reaches into this circle round the HQ centre.
-@export var city_sol_plinth_r_bu: float = 35.0
+## The HQ plinth's outer radius (metres): no block reaches into this circle round the HQ centre.
+@export var city_sol_plinth_r_m: float = 353.535
 ## Lots between two path gates along the park edge, and the service lanes (curved, gate to gate).
 @export var city_sol_gate_spacing: int = 8
 @export var city_sol_lanes: int = 3
@@ -998,6 +1004,14 @@ func _validate_tier_tables(errors: PackedStringArray) -> void:
 		errors.append("boss_hp_band_open_ceiling must be above 1.0.")
 
 
+## PG0 (one metre): `metres` in BU through the city's one scale (`content/config/city/city_scale.tres`). The city's height
+## tables, setbacks, plinths, sunk depths and terrain relief (city_a2_heights, city_a2_setback_from, city_a2_sub_plinth_m,
+## city_a2_sink_m, city_a2_foot_h, city_a2_mountain_h, city_a2_relief.x, city_a2_cliff, city_a2_max_build_h,
+## city_sol_plinth_r_m) are metres.
+func bu(metres: float) -> float:
+	return metres * (load(CityScaleConfigData.CONFIG_PATH) as CityScaleConfigData).bu_per_m()
+
+
 func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
 	_validate_tier_tables(errors)
@@ -1122,7 +1136,7 @@ func _validate_city_a2(errors: PackedStringArray) -> void:
 	if city_a2_block_lots.x < 2 or city_a2_block_lots.x > city_a2_block_lots.y:
 		errors.append("city_a2_block_lots must be 2 <= min <= max.")
 	if city_sol_block_lots.x < 1 or city_sol_block_lots.x > city_sol_block_lots.y or city_sol_gap_lots < 1 or city_sol_height_k <= 0.0 \
-			or city_sol_min_floors < 1 or city_sol_plinth_r_bu < 0.0 or city_sol_gate_spacing < 2 or city_sol_lanes < 0 \
+			or city_sol_min_floors < 1 or city_sol_plinth_r_m < 0.0 or city_sol_gate_spacing < 2 or city_sol_lanes < 0 \
 			or city_sol_ponds < 0 or city_sol_pond_r.x <= 0.0 or city_sol_pond_r.x > city_sol_pond_r.y or city_sol_outline_passes < 0:
 		errors.append("city_sol_*: block 1 <= min <= max, gap >= 1, height_k > 0, min_floors >= 1, plinth_r >= 0, gate_spacing >= 2, lanes / ponds >= 0, pond_r 0 < min <= max.")
 	if city_a2_merge_share < 0.0 or city_a2_merge_share > 1.0 or city_a2_corp_ink_share < 0.0 or city_a2_corp_ink_share > 1.0:

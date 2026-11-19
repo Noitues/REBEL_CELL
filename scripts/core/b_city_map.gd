@@ -64,6 +64,8 @@ var open_kinds: PackedByteArray = PackedByteArray()
 ## = flat at 0).
 var ground: PackedFloat32Array = PackedFloat32Array()
 var cell_ground: PackedFloat32Array = PackedFloat32Array()
+## PG4: each building cell's deepest S5 basement (levels; BCitySource "cell_basements", aligned with `cells`; empty = unknown: PG8a's guess).
+var cell_basements: PackedInt32Array = PackedInt32Array()
 ## RC3 (art A-147): each building cell's base prism key in the city view's model and its base y (world BU); empty = not
 ## known.
 var prism_keys: PackedInt32Array = PackedInt32Array()
@@ -85,6 +87,7 @@ var site_keys: Dictionary = {}
 var problems: PackedStringArray = PackedStringArray()
 
 var _cell_at: Dictionary = {}  # lot -> cell index
+var _alias_at: Dictionary = {}  # PG4: a street's side lot with no building of its own -> the cell index of the parcel record it seats on (cell_index_at only)
 var _taken: Dictionary = {}  # cell index -> place key (station buildings)
 var _walks: Dictionary = {}
 var _rooms: Dictionary = {}
@@ -116,6 +119,7 @@ static func make(city: Dictionary, graph: Dictionary, p_cfg: BCityConfigData) ->
 	m.open_kinds = city.get("open_kind", PackedByteArray())
 	m.ground = city.get("ground", PackedFloat32Array())
 	m.cell_ground = city.get("cell_ground", PackedFloat32Array())
+	m.cell_basements = city.get("cell_basements", PackedInt32Array())
 	m.prism_keys = city.get("prism_key", PackedInt32Array())
 	m.base_ys = city.get("base_y", PackedFloat32Array())
 	var hqs: Dictionary = city.get("hqs", {})
@@ -130,6 +134,14 @@ static func make(city: Dictionary, graph: Dictionary, p_cfg: BCityConfigData) ->
 		for j in range(r.position.y, r.end.y):
 			for i in range(r.position.x, r.end.x):
 				m._cell_at[Vector2i(i, j)] = k
+	# PG4: a street's side lot with no building of its own seats on the parcel building of its alias (lot -> that building's home lot)
+	var alias: Dictionary = city.get("frontage_alias", {})
+	var alias_lots: Array = alias.keys()
+	alias_lots.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+	for l: Vector2i in alias_lots:
+		var hk: int = int(m._cell_at.get(alias[l], -1))
+		if hk >= 0 and not m._cell_at.has(l):
+			m._alias_at[l] = hk
 	m._lay_stations(graph.get("sites", []))
 	return m
 
@@ -147,7 +159,7 @@ func drawn_building(k: int) -> bool:
 
 ## The building cell index holding lot `lot` (-1 = none).
 func cell_index_at(lot: Vector2i) -> int:
-	return int(_cell_at.get(lot, -1))
+	return int(_cell_at.get(lot, _alias_at.get(lot, -1)))
 
 
 # ---------------------------------------------------------------- stations
@@ -879,9 +891,13 @@ func underground_edge(run: Dictionary) -> Dictionary:
 	var lots: Array = []
 	for i in cells.size():
 		var fr: Dictionary = run["frontage"][i]
-		lots.append({"bid": String(fr["bid"]), "top_bu": float(fr["top_bu"]), "floors": int(fr["floors"]), "open": String(fr["open_kind"]) != "",
+		var lot_rec := {"bid": String(fr["bid"]), "top_bu": float(fr["top_bu"]), "floors": int(fr["floors"]), "open": String(fr["open_kind"]) != "",
 			"junction": int(run["junction"][i]) == 1, "corp": corp_rect.has_point(fr["lot"]), "metro": _lot_byte(metro_lots, cells[i]),
-			"tunnel": _lot_byte(tunnel_lots, cells[i]) == 1})
+			"tunnel": _lot_byte(tunnel_lots, cells[i]) == 1}
+		var ci := cell_index_at(fr["lot"])
+		if String(fr["bid"]) != "" and ci >= 0 and ci < cell_basements.size():
+			lot_rec["basements"] = int(cell_basements[ci])
+		lots.append(lot_rec)
 	return {"key": "%s/%d" % [run["run_id"], cells.size()], "lot_m": lot_bu * m_per_bu, "lots": lots}
 
 

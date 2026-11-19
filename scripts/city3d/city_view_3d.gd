@@ -228,6 +228,8 @@ var facade_view: StringName = &"":
 		facade_view = v
 		_apply_facade()
 var _facade_tex: ImageTexture = null
+## PG4q: the per-prism building fields (`CityBFieldImage`) the building shader reads for party walls.
+var _bf_tex: ImageTexture = null
 ## Packed facade specs per city (city seed and prism count): one CPU pass shared by every view of that city.
 static var _facade_cache: Dictionary = {}
 
@@ -272,6 +274,32 @@ func _build_facade() -> void:
 	if model != null and can_render() and (cfg.fr_on or facade_rules == 1):
 		_facade_tex = ImageTexture.create_from_image(facade_image(cfg, model))
 	_apply_facade()
+
+
+## PG4q: uploads the per-prism building fields (S5 / PG2 data) and switches the shader's party-wall rule on (only with a stack-on model).
+func _build_bfields() -> void:
+	_bf_tex = null
+	if model != null and can_render() and model.fields != null:
+		_bf_tex = ImageTexture.create_from_image(CityBFieldImage.of(model))
+	if _building_mat != null:
+		_building_mat.set_shader_parameter(&"bf_on", 1.0 if _bf_tex != null else 0.0)
+		if _bf_tex != null:
+			_building_mat.set_shader_parameter(&"bf_tex", _bf_tex)
+
+
+## PG4q: the instances of S5 building `bid` (one per massing part, bottom to top): [{"chunk": Vector2i, "mm": MultiMesh, "index": int,
+## "prism": int}]. The planning overlay (art's RV5 per-building stop outlines on a separate per-chunk MultiMesh) builds from this; none of
+## the building MultiMesh's INSTANCE_CUSTOM channels is free for it.
+func building_instances(bid: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if model == null:
+		return out
+	for n: int in model.prisms_of_building(bid):
+		var at: Array = _inst_of.get(n, [])
+		if at.is_empty() or not is_instance_valid(at[0]):
+			continue
+		out.append({"chunk": model.prisms[n]["chunk"], "mm": at[0], "index": at[1], "prism": n})
+	return out
 
 
 ## Sets the building material's rules-path uniforms (on only with a spec texture for this model).
@@ -1827,6 +1855,7 @@ func _on_model(m: CityModel) -> void:
 			return da < db
 		return a.y < b.y if a.y != b.y else a.x < b.x)
 	_build_facade()
+	_build_bfields()
 	if not can_render():
 		# Headless: the model answers picking; nothing is drawn.
 		_pending.clear()
@@ -2447,7 +2476,7 @@ func _build_neon(m: CityModel) -> void:
 		if zr_hidden.has(n9) or zr_flat.has(n9) or wall_skip.has(n9) or _in_cleared(p9["centre"]) or (not pocket_lots.is_empty() and pocket_lots.has((p9["cell"] as Rect2i).position) and (p9["cell"] as Rect2i).size == Vector2i.ONE):
 			continue
 		shown.append(p9)
-	var quads := CityNeonKit.plan(cfg, shown, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots)
+	var quads := CityNeonKit.plan(cfg, shown, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots, m.crossings, m.fields)
 	if art_look and cfg.corp_color_on and cfg.r6_look:
 		var sc := warm_strip_context(m)
 		if not cfg.traffic_corp_colour_on:
@@ -3148,7 +3177,7 @@ func place_landmarks() -> void:
 		if _place_landmark(corp, path, landmark_slot(corp), look):
 			hide_stand_in(corp)
 	var centre := CityPlan.for_seed(city_seed).hq_of(CELL) + Vector2(NeonCity.HQ_LOTS, NeonCity.HQ_LOTS) * 0.5
-	_place_landmark(CELL, "%s/%s/%s" % [LANDMARKS_DIR, CELL, CELL_DISTRICT_FILE], Transform3D(Basis(), ground_world(centre)), look)
+	_place_landmark(CELL, "%s/%s/%s" % [LANDMARKS_DIR, CELL, CELL_DISTRICT_FILE], cell_district_slot(centre), look)
 	_place_site_landmark()
 	_whole_cell_district()
 	_place_solace_park()
@@ -3199,6 +3228,19 @@ func _solace_park_look() -> void:
 	_solace_park_mat.set_shader_parameter(&"pool", Vector4(_hq_pool_at.x, _hq_pool_at.y + cfg.solace_plinth_top, _hq_pool_at.z, pr * cfg.hq_page_pool_plinth.y) if on else Vector4())
 	var pc := cfg.hq_page_pool_color
 	_solace_park_mat.set_shader_parameter(&"pool_col", Vector3(pc.r, pc.g, pc.b) * cfg.hq_page_pool_plinth.x if on else Vector3.ZERO)
+
+
+## PG5 (designer ruling 2026-11-19, 2: "Rescale [the Rebel Cell district] to match the city scale. It shouldn't be treated special"):
+## the Cell's district glTF was built at the legacy lot (manifest: 1 lot = 6 BU), so it stands scaled by the lot ratio
+## (`CityScaleConfigData.retune_k`, 36.36 / 6) and covers the same lots as every other district; centred on the district's lots.
+func cell_district_slot(centre: Vector2) -> Transform3D:
+	return Transform3D(cell_district_basis(cfg), ground_world(centre))
+
+
+## PG5: the Cell's district glTF basis under config `c`: uniform scale by the lot ratio (1 without a scale).
+static func cell_district_basis(c: CityConfig) -> Basis:
+	var k := c.scale.retune_k() if c.scale != null else 1.0
+	return Basis().scaled(Vector3.ONE * k)
 
 
 ## LOOK L5 (the designer): under the whole-city pose the Cell's blocks are the city's ordinary mix: the Cell's district

@@ -178,8 +178,8 @@ func test_placement_audit_real_cities() -> void:
 		var plaza_lots: Array = []
 		for pz: Dictionary in m.plazas:
 			plaza_lots.append(pz["lot"])
-		var q := CityNeonKit.plan(CITY_CONFIG, m.prisms, m.streets, ground, sd, plaza_lots)
-		var r := CityNeonKit.audit(CITY_CONFIG, m.prisms, m.streets, q, plaza_lots)
+		var q := CityNeonKit.plan(CITY_CONFIG, m.prisms, m.streets, ground, sd, plaza_lots, m.crossings, m.fields)
+		var r := CityNeonKit.audit(CITY_CONFIG, m.prisms, m.streets, q, plaza_lots, m.fields)
 		var holos := 0
 		for qq in q:
 			if qq.get("cat", "") == "holo":

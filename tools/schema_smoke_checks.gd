@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg8a_underground_config() +_sy5_fight_plans() + _rv5_raid_holo_look()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -181,17 +181,17 @@ func _city_a2_config() -> int:
 		cfg.city_a2_height_spike)
 	if d.city_a2_cliff != 0.0 or d.city_a2_sink_share != 0.0 or d.city_a2_coast_setback != 0 or d.city_a2_prune_streets != 0 \
 			or d.city_a2_coast_smooth != 0.0 or d.city_a2_dwindle.z != 0.0 or d.city_a2_height_spike.x != 0.0: fails += 1
-	if cfg.city_a2_cliff != 14.0 or cfg.city_a2_coast_setback != 2 or cfg.city_a2_prune_streets != 1 or cfg.city_a2_coast_smooth != 2.0: fails += 1
+	if absf(cfg.city_a2_cliff - 14.0 * 10.101) > 0.5 or cfg.city_a2_coast_setback != 2 or cfg.city_a2_prune_streets != 1 or cfg.city_a2_coast_smooth != 2.0: fails += 1
 	# Solace district layout (A-069 / A-070): off in the script default, on in the shipped config with the ruled numbers.
 	print("Solace layout (expect false true (2, 3) 0.5 3 35): ", d.city_sol_layout, " ", cfg.city_sol_layout, " ", cfg.city_sol_block_lots, " ",
-		cfg.city_sol_height_k, " ", cfg.city_sol_min_floors, " ", cfg.city_sol_plinth_r_bu)
+		cfg.city_sol_height_k, " ", cfg.city_sol_min_floors, " ", cfg.city_sol_plinth_r_m)
 	if d.city_sol_layout or not cfg.city_sol_layout or cfg.city_sol_block_lots != Vector2i(2, 3) or cfg.city_sol_height_k != 0.5 \
-			or cfg.city_sol_min_floors != 3 or cfg.city_sol_plinth_r_bu != 35.0: fails += 1
+			or cfg.city_sol_min_floors != 3 or absf(cfg.bu(cfg.city_sol_plinth_r_m) - 35.0 * CityScaleConfigData.new().retune_k()) > 0.5: fails += 1
 	# ... and its shipped terrain numbers differ from the step 2 defaults: taller mountains nearer the ring, the sprawl fading
 	# over 4..22 lots past it.
-	print("CITY-A2 LOOK L5 terrain (expect 125 (24, 78) (4, 22)): ", cfg.city_a2_mountain_h, " ", cfg.city_a2_mountain, " ",
+	print("CITY-A2 LOOK L5 terrain (expect 1262.5 (24, 78) (4, 22); PG0: metres, 10.1 m per pre-PG0 BU): ", cfg.city_a2_mountain_h, " ", cfg.city_a2_mountain, " ",
 		cfg.city_a2_sprawl_fade)
-	if cfg.city_a2_mountain_h != 125.0 or cfg.city_a2_mountain != Vector2(24, 78) or cfg.city_a2_sprawl_fade != Vector2(4, 22): fails += 1
+	if absf(cfg.city_a2_mountain_h - 125.0 * 10.101) > 0.5 or cfg.city_a2_mountain != Vector2(24, 78) or cfg.city_a2_sprawl_fade != Vector2(4, 22): fails += 1
 	# City layout P0: the corridor metres, street hygiene and strict Site numbers; off in the script default, on in the shipped config.
 	print("City layout P0 (expect {} 0 true 90 64): ", d.city_a2_corridor_m, " ", d.city_a2_hygiene_sweeps, " ", cfg.city_a2_park_clear, " ",
 		cfg.city_a2_corridor_m.get(&"highway", 0.0), " ", cfg.city_a2_hygiene_sweeps)
@@ -1964,6 +1964,34 @@ func _s1b_ops_checks() -> int:
 	return fails
 
 
+## PG0: the one metre (CityScaleConfigData): the shipped values load, derive the block / lot, and a bad one is refused; the city
+## config reads it.
+func _pg0_city_scale() -> int:
+	var fails := 0
+	var c: CityScaleConfigData = load(CityScaleConfigData.CONFIG_PATH)
+	if c == null:
+		print("PG0 city scale: missing")
+		return 1
+	print("PG0 city scale (expect 0 1.667 0.5 60.6 36.4 true): ", c.validate().size(), " ", c.m_per_bu, " ", c.plan_scale, " ",
+		snappedf(c.block_m(), 0.1), " ", snappedf(c.lot_bu(), 0.1), " ", is_equal_approx(CityConfig.new().lot_bu, c.lot_bu()))
+	if not c.validate().is_empty() or not is_equal_approx(CityConfig.new().lot_bu, c.lot_bu()) or absf(c.block_m() - 60.606) > 0.01: fails += 1
+	var b := CityScaleConfigData.new()
+	b.m_per_bu = 0.0
+	if b.validate().is_empty(): fails += 1
+	# PG5 / PG5b (plate target, zoned_a2.json): the stack's plot metre ships at 50 m (k 0.825, 0.727 BU per stack metre) and its
+	# vertical scale at 3.2 (heights at 2.327 BU per metre); a plot wider than the block, or a flat vertical scale, is refused
+	print("PG5 stack metre (expect 50 0.825 0.727 3.2 2.327): ", c.stack_m_per_lot(), " ", snappedf(c.stack_k(), 0.001), " ",
+		snappedf(c.stack_bu_per_m(), 0.001), " ", c.stack_height_k, " ", snappedf(c.stack_height_bu_per_m(), 0.001))
+	if absf(c.stack_m_per_lot() - 50.0) > 0.001 or absf(c.stack_k() - 0.825) > 0.001 or absf(c.stack_height_k - 3.2) > 0.001: fails += 1
+	var h5 := CityScaleConfigData.new()
+	h5.stack_height_k = 0.0
+	if h5.validate().is_empty(): fails += 1
+	var b5 := CityScaleConfigData.new()
+	b5.stack_block_m = b5.block_m() + 1.0
+	if b5.validate().is_empty(): fails += 1
+	return fails
+
+
 ## PG2: the procgen zones and density configs (CityZonesConfigData, CityDensityConfigData): shipped values load, validate, and
 ## a bad one is refused; the render switch ships off.
 func _pg2_city_configs() -> int:
@@ -1973,12 +2001,12 @@ func _pg2_city_configs() -> int:
 	if z == null or d == null:
 		print("PG2 city configs: missing")
 		return 1
-	print("PG2 city configs (expect 0 0 2 3 15 0.12 0.4 false): ", z.validate().size(), " ", d.validate().size(), " ", z.precinct_blocks_min, " ",
+	print("PG2 city configs (expect 0 0 2 3 15 0.12 0.4 true): ", z.validate().size(), " ", d.validate().size(), " ", z.precinct_blocks_min, " ",
 		z.precinct_blocks_max, " ", (d.far_band[&"cbd"] as Vector2).y, " ", d.centre_k, " ", d.transit_k - 1.0,
 		" ", (load("res://content/config/campaign_config.tres") as CampaignConfigData).pg_heights_from_field)
 	if not z.validate().is_empty() or not d.validate().is_empty() or z.precinct_blocks_min != 2 or z.precinct_blocks_max != 3:
 		fails += 1
-	if (load("res://content/config/campaign_config.tres") as CampaignConfigData).pg_heights_from_field:
+	if not (load("res://content/config/campaign_config.tres") as CampaignConfigData).pg_heights_from_field:
 		fails += 1
 	var bz := CityZonesConfigData.new()
 	bz.use_mix = {}
@@ -2049,8 +2077,8 @@ func _rc1_city_config() -> int:
 	bad6.frame_span_max_bu = bad6.underground_min_bu
 	if bad6.validate().is_empty(): fails += 1
 	# RC2b: the step span (horizontal, along the street), apart from the frame's height cap.
-	print("RC2b step span (expect 40): ", c.step_span_max_bu)
-	if not is_equal_approx(c.step_span_max_bu, 40.0): fails += 1
+	print("RC2b step span (expect 242, PG0: 40 BU x the 6.06 lot ratio): ", c.step_span_max_bu)
+	if not is_equal_approx(c.step_span_max_bu, 242.0): fails += 1
 	var bad7 := BCityConfigData.new()
 	bad7.step_span_max_bu = -1.0
 	if bad7.validate().is_empty(): fails += 1
@@ -2176,3 +2204,82 @@ func _rv5_raid_holo_look() -> int:
 	c.marks_style = "chalk"
 	if c.validate().is_empty(): fails += 1
 	return fails
+
+## PG4: the parcel and building configs (CityParcelsConfigData, CityBuildingsConfigData): the shipped values load and validate, a bad one is
+## refused, and the parcel switch ships on with the street and height switches (the stack lands together).
+func _pg4_city_parcels_config() -> int:
+	var fails := 0
+	var p: CityParcelsConfigData = load(CityParcelsConfigData.CONFIG_PATH)
+	var b: CityBuildingsConfigData = load(CityBuildingsConfigData.CONFIG_PATH)
+	if p == null or b == null:
+		print("PG4 city parcels: missing")
+		return 1
+	var on: bool = (load("res://content/config/campaign_config.tres") as CampaignConfigData).pg_parcels
+	print("PG4 city parcels (expect 0 0 3 60 true): ", p.validate().size(), " ", b.validate().size(), " ", p.assembly_merge.y, " ", p.max_parcels_per_block, " ", on)
+	if not p.validate().is_empty() or not b.validate().is_empty() or not on:
+		fails += 1
+	var bp := CityParcelsConfigData.new()
+	bp.absorb_share = 1.5
+	if bp.validate().is_empty():
+		fails += 1
+	var bb := CityBuildingsConfigData.new()
+	bb.warehouse_h_m = bb.shed_h_m
+	if bb.validate().is_empty():
+		fails += 1
+	return fails
+
+
+## PG4q: the city look config (CityLookConfigData: art's wealth numbers and the plate-parity floors) and the tower height rows of the building
+## config: the shipped values load and validate, a bad one is refused.
+func _pg4q_city_look_config() -> int:
+	var fails := 0
+	var l: CityLookConfigData = load(CityLookConfigData.CONFIG_PATH)
+	var b: CityBuildingsConfigData = load(CityBuildingsConfigData.CONFIG_PATH)
+	if l == null or b == null:
+		print("PG4q city look: missing")
+		return 1
+	print("PG4q city look (expect 0 0 0.9 1.0 127.273 (PG5b)): ", l.validate().size(), " ", b.validate().size(), " ", l.corp_floor, " ", l.land_rank[&"cbd"], " ", b.corp_ranges_m[&"orbital"].y)
+	if not l.validate().is_empty() or not b.validate().is_empty() or not is_equal_approx(l.corp_floor, 0.9) or not absf(b.corp_ranges_m[&"orbital"].y - 127.273) < 0.001:
+		fails += 1
+	var bl := CityLookConfigData.new()
+	bl.land_rank = {}
+	if bl.validate().is_empty():
+		fails += 1
+	var bb := CityBuildingsConfigData.new()
+	bb.slender_by_type = {&"corp_tower": 1.0, &"office_tower": 1.0, &"res_tower": 1.0}
+	if bb.validate().is_empty():
+		fails += 1
+	# PG4s: the underground building numbers (a Site's lot with no surface building) and the per-corp HQ stub flag.
+	print("PG4s underground (expect 2 4 3.0): ", b.underground_levels.x, " ", b.underground_levels.y, " ", b.underground_entrance_h_m)
+	if b.underground_levels != Vector2i(2, 4) or not is_equal_approx(b.underground_entrance_h_m, 3.0):
+		fails += 1
+	var ub := CityBuildingsConfigData.new()
+	ub.underground_levels = Vector2i(0, 1)
+	if ub.validate().is_empty():
+		fails += 1
+	var cc: CityConfig = load("res://content/config/city_config.tres")
+	for corp_id: StringName in [&"halcyon", &"meridian", &"orbital", &"solace"]:
+		if not bool(cc.hq_stub.get(corp_id, false)):
+			fails += 1
+	if cc.hq_stub_reason.is_empty():
+		fails += 1
+	return fails
+
+
+## PG3: the street graph / blocks config (CityStreetsConfigData): the shipped values load and validate, a bad one is refused, and the
+## graph switch ships off.
+func _pg3_city_streets_config() -> int:
+	var fails := 0
+	var c: CityStreetsConfigData = load(CityStreetsConfigData.CONFIG_PATH)
+	if c == null:
+		print("PG3 city streets: missing")
+		return 1
+	var on: bool = (load("res://content/config/campaign_config.tres") as CampaignConfigData).pg_streets_graph
+	print("PG3 city streets (expect 0 0.12 0.25 true): ", c.validate().size(), " ", c.local_slope_max, " ", c.open_slope, " ", on)
+	if not c.validate().is_empty() or not on:
+		fails += 1
+	var b := CityStreetsConfigData.new()
+	if b.validate().is_empty():
+		fails += 1
+	return fails
+

@@ -7,8 +7,23 @@ extends Resource
 ## render spike keeps its district in `tools/spike/city/city_spike_config.tres`.
 
 @export_group("World")
-## World units (BU) per lot (layout36.U).
-@export var lot_bu: float = 6.0
+## PG0 (one metre): the city's scale (`content/config/city/city_scale.tres`). Setting it derives `lot_bu` and `fr_m_per_bu`;
+## every new CityConfig starts with the shipped one, so there is no second literal of the metre.
+@export var scale: CityScaleConfigData = null:
+	set(v):
+		scale = v
+		if v != null:
+			lot_bu = v.lot_bu()
+			fr_m_per_bu = v.m_per_bu
+## World units (BU) per lot: derived from `scale` (block 60.6 m at 1.667 m per BU = 36.4 BU; before PG0 6 BU). The BU
+## constants below that are tied to the composition (camera orthos, band edges, snaps, chunk size) were multiplied by the
+## ratio of the two lots (CityScaleConfigData.retune_k).
+@export var lot_bu: float = 36.355
+
+
+func _init() -> void:
+	scale = load(CityScaleConfigData.CONFIG_PATH) as CityScaleConfigData
+
 ## The game's iso height px -> BU (unified40.KH = U / 41.64 * 1.15).
 @export var height_px_bu: float = 0.16571
 ## The district: centre (lots) and radius (lots) of the game's layout that is built.
@@ -20,7 +35,7 @@ extends Resource
 ## HQ stand-in (the five locked heroes are ART-5): a stepped tower on the HQ lot, tiers,
 ## tier height (BU), inset per tier (lots), first inset (lots).
 @export var hq_tiers: int = 9
-@export var hq_tier_bu: float = 7.0
+@export var hq_tier_bu: float = 42.0
 @export var hq_tier_inset: float = 0.42
 @export var hq_inset: float = 1.2
 
@@ -28,14 +43,14 @@ extends Resource
 @export var yaw_deg: float = 135.0
 @export var pitch_deg: float = 40.0
 ## Camera distance from its target along the view axis (BU; orthographic, only for clipping).
-@export var camera_distance: float = 2600.0
-@export var camera_far: float = 6000.0
+@export var camera_distance: float = 15754.0
+@export var camera_far: float = 36356.0
 ## The views: name -> [target lot x, target lot y, ortho width BU].
 @export var views: Dictionary = {
-	"grid": [34.0, 24.0, 440.0],
-	"raid": [32.0, 30.0, 380.0],
-	"netrun": [30.0, 27.0, 190.0],
-	"close": [27.0, 27.0, 60.0],
+	"grid": [34.0, 24.0, 2666.0],
+	"raid": [32.0, 30.0, 2303.0],
+	"netrun": [30.0, 27.0, 1151.0],
+	"close": [27.0, 27.0, 364.0],
 }
 ## Whole-city pose (designer 2026-10-19: the zoomed-out views match the A2 golden plate's hero camera; the playable
 ## City Grid keeps yaw/pitch above). Perspective from the south over the bay looking north: yaw, pitch, horizontal
@@ -44,7 +59,7 @@ extends Resource
 @export var whole_pose_yaw_deg: float = 90.0
 @export var whole_pose_pitch_deg: float = 33.0
 @export var whole_pose_fov_deg: float = 65.47
-@export var whole_pose_dist_bu: float = 920.0
+@export var whole_pose_dist_bu: float = 5575.0
 @export var whole_pose_target_lots: Vector2 = Vector2(2.0, 2.0)
 ## Whole-city look (CityView3D.whole_look): the AAA-2 look blend at full night (it follows the night share), and the
 ## day look's ramp gain and grade (the A2 day plate is about half as bright as the Grid's day and warmer).
@@ -61,10 +76,10 @@ extends Resource
 ## LOOK L5 (critic r7): the whole-city night land's wet-street overrides (the moon's streaks lit the mountains white).
 @export var whole_wet: Dictionary = {"wet_specular": 0.12, "streak_k": 0.0, "spec_max": 3.5, "slope_spec": 1.0}
 @export var whole_cloud_k: float = 0.75
-@export var whole_cloud_scale: float = 85.0
+@export var whole_cloud_scale: float = 515.0
 @export var whole_cloud_off: Vector2 = Vector2(3.1, 7.4)
 @export var whole_cloud_edge: Vector2 = Vector2(0.48, 0.58)
-@export var whole_shadow_dist_bu: float = 2200.0
+@export var whole_shadow_dist_bu: float = 13330.0
 @export var whole_day_grade: Color = Color(1.0, 0.95, 0.88)
 ## ... and its sky, haze colour and haze strength (the plate's grey-blue sky; its haze only greys the far land).
 @export var whole_day_sky: Color = Color(0.30, 0.32, 0.38)
@@ -180,16 +195,16 @@ extends Resource
 @export var whole_water_deep_day: Color = Color(0.012, 0.07, 0.2)
 @export var whole_water_shore_day: Color = Color(0.04, 0.18, 0.34)
 ## Ortho clamp for a raid fitted to the network (bible Appendix C #13) and its margin (BU).
-@export var raid_fit_min: float = 220.0
+@export var raid_fit_min: float = 1333.0
 ## ART-3 6w: the widest raid is 640 (round 39's 380 framed the x1 layout; 5e's x2 Site spread
 ## doubles the network, which needs ~540-600 on the setup's map part at text 1.0).
-@export var raid_fit_max: float = 640.0
-@export var raid_fit_margin: float = 40.0
+@export var raid_fit_max: float = 3878.0
+@export var raid_fit_margin: float = 242.0
 ## Critic r1 (raid 5): every raid step frames the whole route (target, THEN, END . HQ) with this share of the framed
 ## extent as a safe margin on each side (the stop chips stand over their rings), up to the wider route clamp.
 @export var raid_fit_route_always: bool = true
 @export var raid_fit_margin_share: float = 0.15
-@export var raid_fit_route_max: float = 900.0
+@export var raid_fit_route_max: float = 5453.0
 ## ART-3 6w uplink pads (unified40 lines 404-434): the pad's half-size as a share of its roof's
 ## shorter side, and the lowest roof (BU) that carries one.
 @export var uplink_pad_share: float = 0.32
@@ -197,9 +212,9 @@ extends Resource
 
 @export_group("LOD")
 ## post40.lod_of anchors: lod 2 = city (ortho 820), 1 = raid (176), 0 = transit (88).
-@export var lod_ortho_city: float = 820.0
-@export var lod_ortho_raid: float = 176.0
-@export var lod_ortho_transit: float = 88.0
+@export var lod_ortho_city: float = 4969.0
+@export var lod_ortho_raid: float = 1066.0
+@export var lod_ortho_transit: float = 533.0
 ## View band where buildings go see-through (lod), and the see-through look (v3).
 @export var see_through_lod_from: float = 1.50
 @export var see_through_lod_to: float = 1.595
@@ -211,13 +226,13 @@ extends Resource
 @export var lane_glow_management: float = 0.28
 @export var sky_lane_management: float = 0.35
 ## Car LOD (ortho): FAR above car_far_above, CLOSE below car_close_below; hysteresis share.
-@export var car_far_above: float = 400.0
-@export var car_close_below: float = 150.0
+@export var car_far_above: float = 2424.0
+@export var car_close_below: float = 909.0
 @export var lod_hysteresis: float = 0.06
 ## Building detail tiers (ortho): raid detail (ledges, facet ink) at or below, transit
 ## detail (shopfronts) at or below.
-@export var detail_raid_below: float = 420.0
-@export var detail_transit_below: float = 200.0
+@export var detail_raid_below: float = 2545.0
+@export var detail_transit_below: float = 1212.0
 
 @export_group("Quality tiers (Settings.city_quality; Deck = 1)")
 ## Index = tier. -1 (renderer default) reads quality_default.
@@ -241,11 +256,11 @@ extends Resource
 @export var backdrop_city_tiers: Array[bool] = [false, true, true]
 ## A boss fight's HQ close-up: ortho width (BU) and the camera target's height on the HQ
 ## lot (BU); the HQ fills the gap between the wheels.
-@export var backdrop_hq_ortho: float = 140.0
-@export var backdrop_hq_lift: float = 30.0
+@export var backdrop_hq_ortho: float = 848.0
+@export var backdrop_hq_lift: float = 182.0
 ## A regular fight's Site close-up: its least ortho width (BU) and target height (BU).
-@export var backdrop_site_ortho: float = 60.0
-@export var backdrop_site_lift: float = 8.0
+@export var backdrop_site_ortho: float = 364.0
+@export var backdrop_site_lift: float = 48.0
 ## The DISPATCH canyon's close-up: share of the HQ-run framing's ortho.
 @export var backdrop_canyon_share: float = 1.0
 ## LOOK-TOOLBOX (art-pass 2026-10-21): the Cell canyon backdrop's pitch (the run page's is 19): an eye-level street
@@ -339,7 +354,7 @@ extends Resource
 ## (0, B2 art director: its foot: an open street in front of the subject; lower roofs stay).
 @export var backdrop_close_sight_share: float = 0.0
 ## B2 (D1): how far past the subject (BU) the close-up still draws the city (its camera's far plane).
-@export var backdrop_close_far_bu: float = 1400.0
+@export var backdrop_close_far_bu: float = 8483.0
 ## B2 (art director): a Site fight's subject building between the wheels: its middle at this
 ## share of the view, its height this share of the view's (35-45 %), its width at most this share.
 @export var backdrop_site_close_centre: Vector2 = Vector2(0.5, 0.45)
@@ -364,7 +379,7 @@ extends Resource
 @export var backdrop_site_away_cap_by_corp: Dictionary = {&"solace": 0.18}
 @export var backdrop_site_cut_own_by_corp: Dictionary = {&"solace": true}
 ## ... and a low building's telephoto: the eye at least this far (BU) from it, the lens no narrower.
-@export var backdrop_site_close_min_eye_bu: float = 60.0
+@export var backdrop_site_close_min_eye_bu: float = 364.0
 @export var backdrop_site_close_min_fov_deg: float = 10.0
 ## ... and its focus: the city outside the block dims by this share, the ellipse (the block's
 ## shape) reaching this times its half width, the block lit by this factor.
@@ -567,6 +582,9 @@ extends Resource
 @export var neon_streak_bu: float = 20.0
 @export var neon_streak_gain: float = 0.4
 @export var neon_crown_min_h: float = 40.0
+## PG4q: the traffic (0..1) a street class index gives a wall that looks onto it (CityStreetsConfigData.CLASSES order: motorway, arterial, collector, local, lane, service, stair), and the half side (lots) of the built-lot square a graph crossing needs `neon_hotspot_min_built` lots in.
+@export var neon_class_tr: PackedFloat32Array = PackedFloat32Array([0.0, 0.9, 0.6, 0.3, 0.1, 0.1, 0.0])
+@export var neon_hotspot_graph_radius: int = 3
 @export var neon_crown_share: float = 0.8
 @export var neon_crown_h_bu: float = 1.0
 @export var neon_crown_gain: float = 1.2
@@ -827,7 +845,7 @@ extends Resource
 @export var city_rect: Rect2i = Rect2i(-80, -80, 165, 165)
 ## Chunk size (lots): one MultiMesh per building family per chunk, so frustum culling
 ## drops what the camera does not see.
-@export var chunk_lots: int = 24
+@export var chunk_lots: int = 4
 ## CITY-A2 step 2: fixed-point steps a screen pick takes to land on the terrain (CityModel.ground_point).
 @export var ground_pick_steps: int = 3
 ## CITY-A2 step 2: the network decal's lift (BU) over the terrain (its grid is flat between lot points: the lift keeps it
@@ -836,8 +854,8 @@ extends Resource
 ## Building LOD by camera ortho (bible §6.1, never distance): LOD0 (full facet grid) at or
 ## below lod0_below, LOD2 (plain extrusion) above lod2_above, LOD1 between; the swap keeps
 ## lod_hysteresis.
-@export var lod0_below: float = 400.0
-@export var lod2_above: float = 760.0
+@export var lod0_below: float = 2424.0
+@export var lod2_above: float = 4605.0
 ## Facet rows per LOD (share of the height class's rows; 0 = one row) and wall columns.
 @export var lod_rows_share: Array[float] = [1.0, 0.5, 0.0]
 @export var lod_cols: Array[int] = [4, 2, 1]
@@ -853,7 +871,7 @@ extends Resource
 @export var far_lod_shadows: bool = false
 ## The keep rect is snapped outward to this grid (BU), so a camera pan (which unprojects the same
 ## world rect with float noise) never moves a building across the line: no popping at rest.
-@export var far_lod_snap_bu: float = 16.0
+@export var far_lod_snap_bu: float = 97.0
 ## HQ idle: the keep rect is the network rect grown by the vignette's margin + feather
 ## (UiScrimLook.map_dim_margin_px / map_dim_feather_px) and this pad (px at the scrim's
 ## reference height), so the LOD line lies in the fully dimmed city.
@@ -863,20 +881,20 @@ extends Resource
 @export var far_lod_skip_ink: bool = true
 @export var far_ink_feather_share: float = 0.03
 ## A fight's close-up: full quality within this many BU of the subject block (its neighbours).
-@export var backdrop_far_lod_reach_bu: float = 90.0
+@export var backdrop_far_lod_reach_bu: float = 545.0
 
 @export_group("Zoom and pan (ART-5 5a)")
 ## The City Grid's own zoom (bible §4.1: ortho ~440) and the continuous zoom's range.
-@export var grid_ortho: float = 440.0
-@export var zoom_ortho_min: float = 60.0
-@export var zoom_ortho_max: float = 1400.0
+@export var grid_ortho: float = 2666.0
+@export var zoom_ortho_min: float = 364.0
+@export var zoom_ortho_max: float = 8483.0
 ## Ortho factor per wheel notch / zoom key press (log-linear: equal steps in log ortho).
 @export var zoom_step: float = 1.18
 ## Pan speed of the keys / stick (screen widths per second).
 @export var pan_screens_s: float = 0.6
 ## View bands the views live in (ortho): the netrun transit below band_netrun_below, the
 ## raid between it and the see-through band's top, the City Grid above.
-@export var band_netrun_below: float = 200.0
+@export var band_netrun_below: float = 1212.0
 ## Minimap: its size (px at text scale 1), the share of the city it shows, the view box
 ## and marker colours come from the palette.
 @export var minimap_size: Vector2 = Vector2(232, 148)
@@ -920,6 +938,13 @@ extends Resource
 ## NA-02 ruling O7: a Site whose lot holds no building takes the nearest building within
 ## this many lots (Chebyshev) in the netrun-art contract; past it the export fails.
 @export var art_site_bid_reach_lots: int = 4
+## PG4s (designer 2026-11-18): corporation id -> true while that corporation's HQ fight and design are stubbed. Every corp is stubbed,
+## Solace included; its HQ gets the first dedicated HQ pass, the others later. While the flag is on, the street-route checks skip the
+## links that end on the corporation's HQ approach (the boss site and the sites of tier `hq_stub_min_tier` or above) and count them as a
+## stub (`CityGenFixture.hq_stub_links`); the HQ fight itself runs as it did (no content added, none deleted).
+@export var hq_stub: Dictionary = {&"halcyon": true, &"meridian": true, &"orbital": true, &"solace": true}
+@export var hq_stub_reason: String = "All corp HQ fights and designs stubbed; Solace is the only playable campaign and gets the first dedicated HQ design pass, the others later (designer 2026-11-18)."
+@export var hq_stub_min_tier: int = 3
 ## NA-11: the layout rules (frontage floors, border street width, street r2 height passes) shape the full city at build time.
 @export var layout_rules_on: bool = true
 ## Roof props (the concept's AC units, water tanks, antennas, roof billboards; bible 4.1:
@@ -974,8 +999,8 @@ extends Resource
 ## B3 b (art director, round 44 `route_page.png`): the route page's camera frames the walked
 ## path, the current options and one layer ahead between these orthos (the TARGET need not be in
 ## frame: off frame it gets the red pencil edge arrow).
-@export var route_ortho_near: float = 130.0
-@export var route_ortho_far: float = 190.0
+@export var route_ortho_near: float = 788.0
+@export var route_ortho_far: float = 1151.0
 ## NA-26: unused since the 2D route page retired (kept so city_config.tres loads). A netrun route along its link: a layer's nodes side by side across the
 ## link this far apart (lots), and the shortest link the route is laid on (lots; a shorter one
 ## reaches back along its heading from the target).
@@ -1206,7 +1231,7 @@ extends Resource
 @export var water_shore_day: Color = Color(0.12, 0.42, 0.66)
 @export var water_void_night: Color = Color(0.02, 0.09, 0.32)
 @export var water_void_day: Color = Color(0.035, 0.05, 0.07)
-@export var water_ripple_bu: float = 9.0
+@export var water_ripple_bu: float = 55.0
 @export var water_ripple_speed: float = 0.12
 @export var water_ripple_gain: float = 0.35
 @export var water_reflect_reach_lots: float = 4.0
@@ -1217,7 +1242,7 @@ extends Resource
 @export var water_reflect_share: float = 0.8
 ## NA-12 r3: the sea's marbled caustic and foam (readable at whole-city zoom): cell size (BU), speed, gain, the
 ## caustic tones by night / day, the shallows' reach from the shore (lots) and the foam line's width (lots) and gain.
-@export var water_caustic_bu: float = 100.0
+@export var water_caustic_bu: float = 606.0
 @export var water_caustic_speed: float = 0.04
 @export var water_caustic_gain: float = 0.25
 @export var water_caustic_night: Color = Color(0.06, 0.3, 0.36)
@@ -1334,7 +1359,7 @@ extends Resource
 ## (the shore close) and nearer, growing in step with the zoom-out (ortho / ref) up to `coping_zoom_max` times, its
 ## emission gain rising to `coping_gain_far` times at that most-zoomed-out width.
 @export var seawall_coping_bu: float = 0.9
-@export var coping_ref_ortho: float = 240.0
+@export var coping_ref_ortho: float = 1454.0
 @export var coping_zoom_max: float = 2.5
 @export var coping_gain_far: float = 0.6
 ## Piers where a street meets the water: length and width (lots), deck height (BU), deck colour, and the lamp at the
@@ -1811,9 +1836,9 @@ extends Resource
 ## `zr_net_aim_lots` lots in front of the street lot centre toward the camera and `zr_net_aim_bu` over the ground.
 @export var zr_net_pitch_deg: float = 23.8
 @export var zr_net_fov_h_deg: float = 61.93
-@export var zr_net_frame_w_bu: float = 120.0
+@export var zr_net_frame_w_bu: float = 727.0
 @export var zr_net_aim_lots: float = -0.5
-@export var zr_net_aim_bu: float = 5.0
+@export var zr_net_aim_bu: float = 30.0
 ## Art (pass 2, designer: tall buildings run off the top; the camera only keeps every room node in frame): the plate camera
 ## fitted to the run's rooms (BStreetStage.fit_cam): every room's box and hit rect inside the view's safe rect less
 ## `fit_margin_k` of its height; the pitch, lens and yaw stay the plate's, only the target and the distance move: the distance
@@ -2001,7 +2026,7 @@ extends Resource
 @export var zr_net_haze_green_pull: float = 0.9
 ## Pass 3 (the plate's dark upper city, darks toward its 32%): faces more than x BU behind the frontage line keep z of their lit
 ## light, reached over y BU (city_building deep_dim); w 0 = off. The frontage itself never dims (the ruling).
-@export var zr_net_deep_dim: Vector4 = Vector4(24.0, 36.0, 0.55, 1.0)
+@export var zr_net_deep_dim: Vector4 = Vector4(145.0, 218.0, 0.55, 1.0)
 ## The lamp pools on the apron (CityStreetRooms.show_apron): `pool` BU across under each curb light, `pool_gain` its light.
 @export var zr_net_pool_bu: float = 4.0
 @export var zr_net_pool_gain: float = 0.6
@@ -2558,8 +2583,8 @@ func tier_for(city_quality: int) -> int:
 @export var zr_b4_pitch_deg: float = 15.0
 @export var zr_b4_yaw_deg: float = 42.0
 @export var zr_b4_fov_h_deg: float = 61.93
-@export var zr_b4_frame_w_bu: float = 80.0
-@export var zr_b4_aim_bu: float = 6.0
+@export var zr_b4_frame_w_bu: float = 485.0
+@export var zr_b4_aim_bu: float = 36.0
 @export var zr_b4_lead_lots: float = 3.0
 @export var zr_b4_keep_back: int = 1
 ## B4 atmosphere (CityNetrunPlate's held post, on top of zr_net_post): the rain sheets (`aaa_rain0b..2b`, their x the alpha) and
@@ -2615,7 +2640,7 @@ func tier_for(city_quality: int) -> int:
 ## flattened street (CityZoomStreet.filter_neon; zr_net_neon_drop under the plate): the screens and holograms stay as signage.
 @export var zr_b4_exposure: float = 1.55
 @export var zr_b4_win_top_keep: float = 0.65
-@export var zr_b4_deep_dim: Vector4 = Vector4(40.0, 60.0, 0.85, 1.0)
+@export var zr_b4_deep_dim: Vector4 = Vector4(242.0, 364.0, 0.85, 1.0)
 @export var zr_b4_neon_drop: PackedStringArray = PackedStringArray(["avenue_strip", "avenue_traffic"])
 ## B4 round 2/3 marks: a sticker whose footprint (sticker, rings and shadow: NetrunB4Marks.footprint) comes within
 ## `sticker_gap_px` of one already placed is nudged (NetrunB4Marks.place_stickers) in steps of `sticker_step_k` x its size, at
@@ -2665,7 +2690,7 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_close_fill_k: float = 0.7
 ## The camera fit: rounds of fitting the frame width and the slide, and the first frame width (BU) at the aim.
 @export var zr_e_fit_iters: int = 10
-@export var zr_e_frame_w_bu: float = 120.0
+@export var zr_e_frame_w_bu: float = 727.0
 ## Room light by state (NetrunELight.room_light; alts/netrun_E ALTS.md "States"): the lamp, energy and spill scale of the
 ## current / next room, the hovered, the walked (and its desaturation), the rooms ahead within zr_e_ahead_steps steps and
 ## beyond; a cut-off room is unlit and shuttered.
@@ -2841,7 +2866,7 @@ func tier_for(city_quality: int) -> int:
 @export var fr_on_city_map: bool = false
 @export var fr_on_raid: bool = true
 @export var fr_on_street: bool = true
-## Metres per BU (FACADE_RULES A0: zr_floor_bu 1.8 BU per 3.0 m storey, lot_bu 6 BU = 10 m).
+## Metres per BU (FACADE_RULES A0: zr_floor_bu 1.8 BU per 3.0 m storey): derived from `scale` (PG0: the one metre).
 @export var fr_m_per_bu: float = 1.667
 ## Types (FacadeRules.TYPE_*): 0 residential, 1 office, 2 industrial, 3 corp tower. Per type (index = type), metres:
 ## the typical storey, the ground storey, the least crown / parapet over the top floor, the corner pier, the bay target,
