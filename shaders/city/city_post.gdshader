@@ -103,6 +103,9 @@ uniform vec4 holo_ping = vec4(0.0, 18.0, 0.0, 0.0);     // radius BU, half width
 uniform vec4 holo_body = vec4(0.0, 18.0, 1.5, 1.5);
 uniform vec4 holo_win = vec4(4.0, 0.18, 0.9, 0.5);    // cell BU, wall lit share, gain, roof share of it
 uniform vec3 holo_win_col = vec3(0.75, 0.95, 1.0);
+// PG5c: the lit body's windows from the city's own render under the board (x 1): the building shader lights them per
+// building from bf_tex (lit_seed, night_k) on the city's grain; their scene luminance lo..hi reads as lit. x 0 = the hash.
+uniform vec3 holo_win_src = vec3(0.0, 0.12, 0.34);
 uniform vec2 holo_bloom = vec2(6.0, 0.35);
 
 void vertex() {
@@ -447,7 +450,7 @@ vec2 holo_edges(vec2 uv, vec2 px, float r, mat4 inv_proj, float dthr) {
 
 // RV5: the planning board's picture (display values) at `uv`: the plate and street grid (a building's pixels carry the
 // view ray to the ground, so the grid shows through), the ghost body, the cyan wire with its falloff and the ping.
-vec3 holo_board(vec2 uv, vec2 vps, vec3 vp, vec4 here, mat4 inv_proj, mat4 inv_view) {
+vec3 holo_board(vec2 uv, vec2 vps, vec3 vp, vec4 here, mat4 inv_proj, mat4 inv_view, vec3 city) {
 	vec2 px = 1.0 / vps;
 	vec3 wp = (inv_view * vec4(vp, 1.0)).xyz;
 	bool sky = texture(depth_tex, uv).r < 0.000001;
@@ -488,13 +491,20 @@ vec3 holo_board(vec2 uv, vec2 vps, vec3 vp, vec4 here, mat4 inv_proj, mat4 inv_v
 			// roof at `holo_win.w` of the walls' lit share (roof lights, the plate's speckle)
 			vec3 wn = (inv_view * vec4(here.xyz, 0.0)).xyz;
 			bool wall = abs(wn.y) < 0.5;
-			vec2 side = normalize(vec2(-wn.z, wn.x) + vec2(0.0001));
-			vec2 fc = (wall ? vec2(dot(wp.xz, side), wp.y) : wp.xz) / max(holo_win.x, 0.001);
-			vec2 f = fract(fc);
-			float pane = step(0.2, f.x) * step(f.x, 0.75) * step(0.3, f.y) * step(f.y, 0.75);
-			float share = holo_win.y * (wall ? 1.0 : holo_win.w);
-			float on = step(1.0 - share, hash12(floor(fc) + floor(wn.xz * 2.0 + 2.0) * 37.0 + (wall ? 0.0 : 101.0)));
-			col += holo_win_col * pane * on * holo_win.z * w0;
+			if (holo_win_src.x > 0.5) {
+				// the city's own lit windows (bf_tex lit_seed / night_k per building), walls and roofs alike
+				float lum = dot(city, vec3(0.2126, 0.7152, 0.0722));
+				float lit_on = smoothstep(holo_win_src.y, holo_win_src.z, lum) * (wall ? 1.0 : holo_win.w);
+				col += holo_win_col * lit_on * holo_win.z * w0;
+			} else {
+				vec2 side = normalize(vec2(-wn.z, wn.x) + vec2(0.0001));
+				vec2 fc = (wall ? vec2(dot(wp.xz, side), wp.y) : wp.xz) / max(holo_win.x, 0.001);
+				vec2 f = fract(fc);
+				float pane = step(0.2, f.x) * step(f.x, 0.75) * step(0.3, f.y) * step(f.y, 0.75);
+				float share = holo_win.y * (wall ? 1.0 : holo_win.w);
+				float on = step(1.0 - share, hash12(floor(fc) + floor(wn.xz * 2.0 + 2.0) * 37.0 + (wall ? 0.0 : 101.0)));
+				col += holo_win_col * pane * on * holo_win.z * w0;
+			}
 		}
 	}
 	if (lit && holo_bloom.y > 0.0) {
@@ -652,7 +662,7 @@ void fragment() {
 		}
 		// RV5: the planning board over the city picture, by the one uniform the transition tweens
 		if (holo_k > 0.0) {
-			ALBEDO = mix(ALBEDO, to_lin(holo_board(uv, VIEWPORT_SIZE, vp, here, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX)), holo_k);
+			ALBEDO = mix(ALBEDO, to_lin(holo_board(uv, VIEWPORT_SIZE, vp, here, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, lin)), holo_k);
 		}
 	}
 }

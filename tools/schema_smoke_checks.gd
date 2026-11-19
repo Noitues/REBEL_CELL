@@ -2203,6 +2203,11 @@ func _rv5_raid_holo_look() -> int:
 	var c := RaidHoloLook.new()
 	c.marks_style = "chalk"
 	if c.validate().is_empty(): fails += 1
+	# PG5c: the lit body's windows ship from the city's own render (bf_tex), and an empty luminance ramp is refused
+	if not h.win_from_city: fails += 1
+	var d := RaidHoloLook.new()
+	d.win_city_hi = d.win_city_lo
+	if d.validate().is_empty(): fails += 1
 	return fails
 
 ## PG4: the parcel and building configs (CityParcelsConfigData, CityBuildingsConfigData): the shipped values load and validate, a bad one is
