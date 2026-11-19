@@ -207,8 +207,9 @@ func _unhandled_key_input(e: InputEvent) -> void:
 func show_title() -> void:
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
+	fit_under_bar(_body, false)  # TITLE1: the title runs full bleed (no HUD bar over it)
 	view.call("setup", self)
-	_status.text = tr("REBEL_CELL")
+	_status.text = ""  # TITLE1: the sign is the title; no status words over it
 	hud.visible = false
 	_top.visible = true
 
@@ -316,7 +317,7 @@ func fit_under_bar(c: Control, under: bool) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and _body != null:
-		fit_under_bar(_body, gs == null or gs.c.screen != BCampaignState.SCREEN_END)
+		fit_under_bar(_body, _view_script != TITLE_VIEW and (gs == null or gs.c.screen != BCampaignState.SCREEN_END))
 		if overlay != null and is_instance_valid(overlay) and overlay.name != "MenuOverlay":
 			fit_under_bar(overlay, true)
 

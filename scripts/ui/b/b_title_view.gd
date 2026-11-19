@@ -1,59 +1,443 @@
 extends Control
-## Campaign B title (S8a): the seed (shown, editable: the same seed replays the same campaign), NEW CAMPAIGN and
-## CONTINUE (the save). Calls the game root's menu functions; never touches a session itself.
+## Campaign B title (S8a; TITLE1: the locked round 33 option A): the neon REBEL_CELL sign with its NEVER SLEEP tag, three
+## numbered verb stickers on the pencil rail (BREACH = continue the save, SIMULATE = the tutorial, disabled: none in the
+## slice; OVERTHROW = a new campaign, with its seed), each on its CRT chip; the MORE list with key hints, the PROFILE of
+## the saved campaign, the ON AIR ticker, all over the blurred lit 3D city. Calls the game root's menu functions; never
+## touches a session itself. Solace only; mouse and keyboard.
 
+const LOOK := preload("res://content/config/b_title_look.tres")
 const DEFAULT_SEED := 1
+const VERB_BREACH := &"breach"
+const VERB_SIMULATE := &"simulate"
+const VERB_OVERTHROW := &"overthrow"
+## Layout, px at 1280 x 720 (the kit's title scene numbers).
+const PAGE_MARGIN := Vector2(40, 22)
+const GAP_SIGN := 4
+const GAP_CHIP := 22
+const CHIP_MIN_W := 300.0
+const MORE_W := 300.0
+const PROFILE_W := 290.0
+const MORE_STEP := UiTheme.BODY
+const MORE_ROW_SEP := -4
+const HINT_GAP := 12.0
+const KEY_HINT_OFFSET := -8
+const FOOT_GAP := 6.0
+const PROFILE_H_GAP := 28
+const PROFILE_V_GAP := 4
+const PLAN_SEPARATION := 8
+const VERB_PX := 36.0
+const VERB_TILTS: Array[float] = [-2.0, 1.5, -1.0]
+const MOTTO_TILT := 3.0
+const SEED_BOX_W := 120.0
+const SEED_GAP := 10
+## How dark the page lies over the city when the 3D city cannot be drawn (headless, no renderer).
+const CITY_DIM := 0.58
 
 var game: BGame = null
 var seed_edit: LineEdit = null
+## The saved campaign's summary (BTitleSummary; {} = none this build reads).
+var summary: Dictionary = {}
+var backdrop: BlurredCityBackdrop = null
+var ticker: OnAirTicker = null
+var verbs: Dictionary = {}
+## MORE row id -> its button; a row with no screen behind it is disabled.
+var more_rows: Dictionary = {}
+var page: Control = null
+var _overlay: Control = null
+var _confirm: ConfirmDialog = null
 
 
 ## Builds the title for game root `g`.
 func setup(g: BGame) -> void:
 	game = g
-	var v := VBoxContainer.new()
-	v.set_anchors_preset(Control.PRESET_CENTER)
-	v.custom_minimum_size = Vector2(420, 0)
-	v.position = Vector2(-210, -160)
-	v.add_theme_constant_override("separation", 14)
-	add_child(v)
-	var t := Label.new()
-	t.text = tr("REBEL_CELL")
-	t.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.HERO))
-	t.add_theme_color_override("font_color", BView.PUNK)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(t)
-	var sub := Label.new()
-	sub.text = tr("Take the city one site at a time")
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(sub)
-	var row := HBoxContainer.new()
-	v.add_child(row)
-	var sl := Label.new()
-	sl.text = tr("SEED")
-	row.add_child(sl)
-	seed_edit = LineEdit.new()
-	seed_edit.name = "Seed"
-	seed_edit.text = str(_fresh_seed())
-	seed_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(seed_edit)
-	var nb: VinylButton = VinylButton.new(tr("NEW CAMPAIGN"), VinylSticker.Fill.PINK, UiTheme.TITLE)  # CO1: the primary verb
-	nb.name = "NewCampaign"
-	nb.pressed.connect(press_new)
-	v.add_child(nb)
-	var lb := Button.new()
-	lb.name = "Continue"
-	lb.text = tr("CONTINUE")
-	GlassPanel.style_chip(lb)
-	lb.disabled = not FileAccess.file_exists(game.save_path)
-	lb.pressed.connect(func() -> void: game.load_game())
-	v.add_child(lb)
+	UiTheme.apply(self)
+	summary = BTitleSummary.of_file(game.save_path)
+	_build_backdrop()
+	ticker = OnAirTicker.new(_ticker_words())
+	ticker.anchor_left = 0.0
+	ticker.anchor_right = 1.0
+	ticker.anchor_top = 1.0
+	ticker.anchor_bottom = 1.0
+	ticker.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var margin := MarginContainer.new()
+	margin.name = "Margin"
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left", int(PAGE_MARGIN.x))
+	margin.add_theme_constant_override("margin_right", int(PAGE_MARGIN.x))
+	margin.add_theme_constant_override("margin_top", int(PAGE_MARGIN.y))
+	margin.add_theme_constant_override("margin_bottom", int(ticker.get_combined_minimum_size().y))
+	add_child(margin)
+	add_child(ticker)
+	page = _build_page()
+	margin.add_child(page)
+	PressDip.attach(page)
+	_focus_first.call_deferred()
 
 
 ## NEW CAMPAIGN with the seed in the field (a bad number falls back to the default seed).
 func press_new() -> void:
 	var t: String = seed_edit.text.strip_edges()
 	game.new_campaign(int(t) if t.is_valid_int() else DEFAULT_SEED)
+
+
+## BREACH: continues the save (false when there is none to read).
+func press_continue() -> bool:
+	return not summary.is_empty() and game.load_game()
+
+
+## The MORE row ids a player can use now (the others show disabled).
+func live_more_rows() -> PackedStringArray:
+	var out := PackedStringArray()
+	for id in more_rows:
+		if not (more_rows[id] as Button).disabled:
+			out.append(String(id))
+	return out
+
+
+func _build_backdrop() -> void:
+	backdrop = BlurredCityBackdrop.new(LOOK.city_look, LOOK.city_corp)
+	add_child(backdrop)
+	if not BlurredCityBackdrop.takes(LOOK.city_look, Settings.city_quality, CityView3D.can_render()):
+		var dim := ColorRect.new()
+		dim.name = "CityDim"
+		dim.color = Color(Palette.NET_BG_OUTER, CITY_DIM)
+		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(dim)
+
+
+## The ON AIR words: the radio's tag, then the first lines of its voice set (flavor from content, Solace's pirate radio).
+func _ticker_words() -> PackedStringArray:
+	var words := PackedStringArray([tr(LOOK.ticker_tag)])
+	var set := load(LOOK.ticker_set) as LineSetData
+	if set != null:
+		for i in mini(LOOK.ticker_lines, set.lines.size()):
+			words.append(Dialogue.voice_text(set.lines[i]))
+	return words
+
+
+func _build_page() -> Control:
+	var pg := Control.new()
+	pg.name = "MainPage"
+	pg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var left := VBoxContainer.new()
+	left.name = "LeftColumn"
+	left.add_theme_constant_override("separation", GAP_SIGN)
+	pg.add_child(left)
+	var sign := NeonSign.new()
+	sign.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	left.add_child(sign)
+	# The motto in grease pencil across the sign's lower right corner (round 33); it takes no room of its own.
+	var motto := PencilWords.new(tr("NEVER SLEEP"), MOTTO_TILT, true, PencilWords.MOTTO_ART)
+	motto.name = "Motto"
+	motto.position = PencilWords.motto_at()
+	motto.size = motto.get_combined_minimum_size()
+	pg.add_child(motto)
+	var plan := HBoxContainer.new()
+	plan.name = "Plan"
+	plan.add_theme_constant_override("separation", PLAN_SEPARATION)
+	var rows := VBoxContainer.new()
+	rows.name = "Verbs"
+	rows.add_theme_constant_override("separation", 0)  # the concept's row pitch (PencilPlan.row_pitch)
+	plan.add_child(PencilPlan.new(rows))
+	plan.add_child(rows)
+	left.add_child(plan)
+	_build_verbs(rows)
+	var more := _more_window()
+	var foot := _foot()
+	pg.add_child(more)
+	pg.add_child(foot)
+	_place_bottom(foot, false, true)
+	_place_bottom(more, false)
+	more.offset_bottom = -foot.get_combined_minimum_size().y - FOOT_GAP
+	if not summary.is_empty():
+		var profile := _profile_window()
+		pg.add_child(profile)
+		_place_bottom(profile, true)
+		profile.offset_bottom = -foot.get_combined_minimum_size().y - FOOT_GAP
+	return pg
+
+
+func _build_verbs(rows: Control) -> void:
+	var has_save: bool = not summary.is_empty()
+	var cont_line: String = _continue_line() if has_save else tr("no saved campaign yet")
+	var breach := _verb(rows, VERB_BREACH, "BREACH", VerbSticker.Fill.PINK, -1, "Continue", cont_line,
+		(func() -> void: press_continue()) if has_save else Callable(),
+		tr("Pick up the saved campaign.") if has_save else tr("No campaign is saved yet: OVERTHROW starts one."))
+	breach.name = "Breach"
+	# SIMULATE (Tutorial): a grey vinyl sticker, no glitch burst: the slice has no tutorial (designer 2026-10-30).
+	var sim := _verb(rows, VERB_SIMULATE, "SIMULATE", VerbSticker.Fill.GREY, -1, "Tutorial", tr("a practice run in a simulated net"),
+		Callable(), tr("No tutorial in this build."))
+	sim.name = "Simulate"
+	var over := _verb(rows, VERB_OVERTHROW, "OVERTHROW", VerbSticker.Fill.BLUE, "OVERTHROW".length() - 2, "New campaign",
+		tr("a new campaign on this seed"), press_new, tr("Start a new campaign from the seed beside it."))
+	over.name = "Overthrow"
+	_add_seed_field(over.get_parent().get_parent() as HBoxContainer)
+	# Every sticker slot takes the widest sticker's size, so the chips line up; rows keep the concept's pitch.
+	var w := 0.0
+	var h := PencilPlan.row_pitch()
+	for id in verbs:
+		w = maxf(w, (verbs[id] as VerbSticker).get_combined_minimum_size().x)
+	for id in verbs:
+		var v := verbs[id] as VerbSticker
+		var slot := v.get_parent() as Control
+		slot.custom_minimum_size = Vector2(w, h)
+		v.position = Vector2(0, (h - v.size.y) * 0.5)
+
+
+## The Continue chip's line: "slot 1 // Solace // 3 fights // Heat 40" (the save's own digest; one save file = slot 1).
+func _continue_line() -> String:
+	var corp := String((load("res://content/config/b_city_config.tres") as BCityConfigData).corp)
+	return " // ".join(PackedStringArray([tr("slot 1"), corp, tr("fights %d") % int(summary["fights"]), tr("Heat %d") % int(summary["heat"])]))
+
+
+## One numbered verb row: the sticker (it takes focus) and its terminal chip (a click on it does the same).
+func _verb(rows: Control, id: StringName, word: String, fill: int, fist: int, label: String, line: String, on_pressed: Callable, tip: String) -> VerbSticker:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", GAP_CHIP)
+	row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	var live: bool = on_pressed.is_valid()
+	# A disabled verb is the kit's grey vinyl (no baked art, so no glitch burst); a live one takes its configured baked art.
+	var art: String = String(LOOK.verb_art.get(id, "")) if live else ""
+	var s := VerbSticker.new(tr(word), fill, VERB_PX, VERB_TILTS[verbs.size()], art)
+	s.pre_translated = true
+	s.fist_at = fist if live else -1
+	s.tooltip_text = UiTip.fold(tip)
+	var chip := MenuChip.new(tr(label), line)
+	chip.pre_translated = true
+	chip.name = label.replace(" ", "")
+	chip.focus_mode = Control.FOCUS_NONE
+	chip.min_width = CHIP_MIN_W
+	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chip.tooltip_text = s.tooltip_text
+	if live:
+		s.pressed.connect(on_pressed)
+		chip.pressed.connect(on_pressed)
+	else:
+		s.disabled = true
+		chip.disabled = true
+	# The chip lights with its sticker (one control for the keyboard: the sticker).
+	s.focus_entered.connect(func() -> void: KitState.force(chip, KitState.HOVER))
+	s.focus_exited.connect(func() -> void: KitState.clear_force(chip))
+	s.mouse_entered.connect(func() -> void: KitState.force(chip, KitState.HOVER))
+	s.mouse_exited.connect(func() -> void: if not s.has_focus(): KitState.clear_force(chip))
+	var slot := Control.new()
+	slot.name = "StickerSlot"
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(s)
+	row.add_child(slot)
+	row.add_child(chip)
+	rows.add_child(row)
+	verbs[id] = s
+	return s
+
+
+## The seed of the new campaign, at the right of OVERTHROW's chip (shown, editable: the same seed replays the same campaign).
+func _add_seed_field(row: HBoxContainer) -> void:
+	var box := HBoxContainer.new()
+	box.name = "SeedField"
+	box.add_theme_constant_override("separation", SEED_GAP)
+	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box.add_child(Chrome.caps_label(tr("SEED"), UiTheme.CAPTION, Palette.TEXT_MID))
+	seed_edit = LineEdit.new()
+	seed_edit.name = "Seed"
+	seed_edit.text = str(_fresh_seed())
+	seed_edit.custom_minimum_size.x = SEED_BOX_W
+	seed_edit.text_submitted.connect(func(_t: String) -> void: press_new())
+	box.add_child(seed_edit)
+	row.add_child(box)
+
+
+## MORE: the rest of the menu with its key hints. A row with no screen behind it in Campaign B shows disabled, with no hint.
+func _more_window() -> CrtWindow:
+	var more := CrtWindow.new(tr("MORE"))
+	more.name = "More"
+	more.tag_label.text = "v%s" % ProjectSettings.get_setting("application/config/version", "dev")
+	more.tag_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	more.custom_minimum_size.x = MORE_W
+	var box := more.body
+	box.name = "MoreList"
+	box.add_theme_constant_override("separation", MORE_ROW_SEP)
+	_row(box, &"slots", tr("Campaign slots"), Callable(), "", "")
+	_row(box, &"codex", tr("Codex"), Callable(), "", "")
+	_row(box, &"stats", tr("Stats"), Callable(), "", "")
+	_row(box, &"options", tr("Options"), show_options, "O", tr("Text size, sound, controls, subtitles."))
+	_row(box, &"quit", tr("Quit"), confirm_quit, tr("ESC"), tr("Leave REBEL_CELL (asks first)."))
+	MenuMotion.attach(box)
+	return more
+
+
+## One MORE line: CAPS words, the key hint at the right. No `on_pressed` = disabled, and no hint.
+func _row(box: Control, id: StringName, text: String, on_pressed: Callable, hint: String, tip: String) -> void:
+	var b := Button.new()
+	b.name = String(id).capitalize()
+	b.text = text.to_upper()
+	b.custom_minimum_size = Vector2(MORE_W * 0.5, 0)
+	b.theme_type_variation = &"MenuItem"
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_font_override(&"font", Chrome.caps_font(MORE_STEP))
+	b.add_theme_font_size_override(&"font_size", Chrome.px(MORE_STEP))
+	b.add_theme_color_override(&"font_color", Palette.TEXT_HI)
+	b.add_theme_color_override(&"font_hover_color", Palette.TEXT_HI)
+	b.add_theme_color_override(&"font_focus_color", Palette.TEXT_HI)
+	b.add_theme_color_override(&"font_disabled_color", Palette.TEXT_LO)
+	b.add_theme_icon_override(&"icon", ImageTexture.new())
+	b.set_meta(UiFocus.META_NO_SCALE, true)
+	if on_pressed.is_valid():
+		b.pressed.connect(on_pressed)
+		b.tooltip_text = UiTip.fold(tip)
+		var h := Chrome.caps_label("[%s]" % hint, UiTheme.CAPTION, Palette.TEXT_LO)
+		h.name = "KeyHint"
+		h.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		h.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE)
+		h.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		h.offset_right = KEY_HINT_OFFSET
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(h)
+		# The line keeps room for its key hint: the words never run under it.
+		var f := b.get_theme_font(&"font")
+		var sb := b.get_theme_stylebox(&"normal")
+		var words := f.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Chrome.px(MORE_STEP)).x
+		b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, ceilf(words + sb.get_margin(SIDE_LEFT) + h.get_combined_minimum_size().x + HINT_GAP - h.offset_right))
+	else:
+		b.disabled = true
+	box.add_child(b)
+	more_rows[id] = b
+
+
+## The saved campaign at a glance: numbers read from the save's digest, in the terminal mono. Shown only with a save.
+func _profile_window() -> CrtWindow:
+	var win := CrtWindow.new(tr("PROFILE // THE CELL"))
+	win.name = "ProfileTags"
+	win.custom_minimum_size.x = PROFILE_W
+	var grid := GridContainer.new()
+	grid.name = "Tags"
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", PROFILE_H_GAP)
+	grid.add_theme_constant_override("v_separation", PROFILE_V_GAP)
+	var items := [[tr("SEED"), str(int(summary["seed"]))], [tr("CLAIMED"), str(int(summary["claimed"]))],
+		[tr("FIGHTS"), str(int(summary["fights"]))], [tr("RAIDS"), str(int(summary["raids"]))],
+		[tr("CREW"), str(int(summary["crew"]))], [tr("HQ"), "%d / %d" % [int(summary["hq"]), int(summary["hq_max"])]]]
+	for it in items:
+		var cell := VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 0)
+		var cap := Chrome.caps_label(String(it[0]), UiTheme.CAPTION, Palette.TEXT_MID)
+		cap.name = "Caption"
+		cell.add_child(cap)
+		var value := Chrome.caps_label(String(it[1]), UiTheme.TITLE, Palette.TEXT_HI)
+		value.name = "Value"
+		value.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		cell.add_child(value)
+		grid.add_child(cell)
+	win.body.add_child(grid)
+	return win
+
+
+## The page's foot: the build line.
+func _foot() -> HBoxContainer:
+	var foot := HBoxContainer.new()
+	foot.name = "Foot"
+	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var build := Chrome.caps_label(tr("REBEL_CELL v%s // cell uplink") % ProjectSettings.get_setting("application/config/version", "dev"), UiTheme.CAPTION, Palette.TEXT_LO)
+	build.name = "Build"
+	Chrome.keyline(build)  # the foot line sits over the world: the ink keyline
+	build.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(build)
+	return foot
+
+
+## Pins `c` to the page's bottom (right when `right`), growing up (and left).
+func _place_bottom(c: Control, right: bool, full_width: bool = false) -> void:
+	c.anchor_top = 1.0
+	c.anchor_bottom = 1.0
+	c.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	if full_width:
+		c.anchor_left = 0.0
+		c.anchor_right = 1.0
+	elif right:
+		c.anchor_left = 1.0
+		c.anchor_right = 1.0
+		c.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+
+
+func _focus_first() -> void:
+	var first: Control = verbs[VERB_BREACH] if not summary.is_empty() else verbs[VERB_OVERTHROW]
+	if first.is_inside_tree() and first.is_visible_in_tree():
+		first.grab_focus()
+
+
+# --- MORE actions ------------------------------------------------------------------------------
+
+## Options over the title (the kit's settings panel); closing it brings the title back.
+func show_options() -> void:
+	if _overlay != null or confirm_visible():
+		return
+	var box := MarginContainer.new()
+	box.name = "OptionsPage"
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var centre := CenterContainer.new()
+	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(centre)
+	var panel := SettingsPanel.new()
+	panel.context = tr("TITLE")
+	box.add_theme_constant_override("margin_top", ceili(panel.sticker_rise()))
+	panel.max_height = size.y - panel.sticker_rise() - PAGE_MARGIN.y * 2.0
+	panel.max_width = size.x - PAGE_MARGIN.x * 2.0
+	panel.show_section(panel.section)
+	panel.closed.connect(close_options)
+	centre.add_child(panel)
+	page.get_parent().visible = false
+	ticker.visible = false
+	_overlay = box
+	add_child(box)
+
+
+func close_options() -> void:
+	if _overlay == null:
+		return
+	_overlay.queue_free()
+	_overlay = null
+	page.get_parent().visible = true
+	ticker.visible = true
+	_focus_first()
+
+
+## Quit asks first (the title has nothing running to lose, but a quit by a stray key is not wanted).
+func confirm_quit() -> void:
+	if _overlay != null or confirm_visible():
+		return
+	var d := ConfirmDialog.new(tr("Quit REBEL_CELL?"), "QUIT", "KEEP GOING", "QUIT", "", false, "", "")  # TR
+	d.use_terminal_yes("QUIT", "")
+	d.resized.connect(func() -> void: d.position = ((size - d.size) * 0.5).floor())
+	d.position = ((size - d.custom_minimum_size) * 0.5).floor()
+	d.confirmed.connect(func() -> void: get_tree().quit())
+	d.cancelled.connect(func() -> void: _confirm = null)
+	_confirm = d
+	add_child(d)
+
+
+func confirm_visible() -> bool:
+	return _confirm != null and is_instance_valid(_confirm) and _confirm.is_inside_tree()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if confirm_visible() or not (event is InputEventKey) or not event.pressed or (event as InputEventKey).echo:
+		return
+	if _overlay != null:
+		if event.is_action_pressed("ui_cancel"):
+			close_options()
+			get_viewport().set_input_as_handled()
+		return
+	match (event as InputEventKey).keycode:
+		KEY_O:
+			show_options()
+		KEY_ESCAPE:
+			confirm_quit()
+		_:
+			return
+	get_viewport().set_input_as_handled()
 
 
 ## A seed for the field from the clock (the player sees it and may type another; the rules never read the clock).
