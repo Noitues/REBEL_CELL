@@ -27,6 +27,8 @@ const T_CIVIC := 10
 const T_SHED := 11
 ## Metres of one basement level.
 const BASEMENT_M := 3.5
+## Blocks per worker chunk of `make` (the split follows the block count only: the merge is in block order).
+const CHUNK_BLOCKS := 96
 
 var city_seed: int = 0
 var cfg: CityBuildingsConfigData = null
@@ -76,27 +78,72 @@ static func make(p_parcels: CityParcels, p_blocks: CityBlocks, p_graph: StreetGr
 		out._storey_u.append(float(p_cfg.storey_m[CityBuildingsConfigData.USES[u]]))
 		out._ground_u.append(float(p_cfg.ground_m[CityBuildingsConfigData.USES[u]]))
 	var n := p_parcels.count()
-	out.type.resize(n)
-	out.type.fill(NONE)
-	out.h_m.resize(n)
-	out.storeys.resize(n)
-	out.ground_h_m.resize(n)
-	out.storey_h_m.resize(n)
-	out.basements.resize(n)
-	out.age.resize(n)
-	out.retail_ground.resize(n)
-	out.lit_seed.resize(n)
-	out.footprint.resize(n)
-	out.parts.resize(n)
-	for pi in n:
-		out.parts[pi] = []
-	out.corp.resize(n)
-	out.target_m2.resize(p_blocks.count())
-	out.floor_m2.resize(p_blocks.count())
-	out.capped.resize(p_blocks.count())
-	for bi in p_blocks.count():
-		out._block(bi)
+	out._size_arrays(n, p_blocks.count(), true)
+	# Blocks are independent (draws keyed by block and parcel ids): chunks of blocks build into their own CityBuildings on worker
+	# threads; the merge below copies each built parcel and each block's totals in block order (same result with threads off).
+	var spans := CityParallel.ranges(p_blocks.count(), CHUNK_BLOCKS)
+	var parts_of: Array = CityParallel.map(spans.size(), func(ci: int) -> CityBuildings:
+		var w := CityBuildings.new()
+		w.city_seed = p_seed
+		w.cfg = p_cfg
+		w.parcels = p_parcels
+		w._blocks = p_blocks
+		w._graph = p_graph
+		w._zones = p_zones
+		w._density = p_density
+		w._core = core_territory
+		w._storey_u = out._storey_u
+		w._ground_u = out._ground_u
+		w._size_arrays(n, p_blocks.count(), false)
+		for bi in range(spans[ci].x, spans[ci].y):
+			w._block(bi)
+		return w)
+	for ci in spans.size():
+		var w: CityBuildings = parts_of[ci]
+		for bi in range(spans[ci].x, spans[ci].y):
+			out.target_m2[bi] = w.target_m2[bi]
+			out.floor_m2[bi] = w.floor_m2[bi]
+			out.capped[bi] = w.capped[bi]
+			var f0: int = p_parcels.first[bi]
+			for i in range(f0, f0 + p_parcels.count_of[bi]):
+				if w.type[i] == NONE:
+					continue
+				out.type[i] = w.type[i]
+				out.h_m[i] = w.h_m[i]
+				out.storeys[i] = w.storeys[i]
+				out.ground_h_m[i] = w.ground_h_m[i]
+				out.storey_h_m[i] = w.storey_h_m[i]
+				out.basements[i] = w.basements[i]
+				out.age[i] = w.age[i]
+				out.retail_ground[i] = w.retail_ground[i]
+				out.lit_seed[i] = w.lit_seed[i]
+				out.footprint[i] = w.footprint[i]
+				out.parts[i] = w.parts[i]
+				out.corp[i] = w.corp[i]
 	return out
+
+
+## Sizes the per-parcel and per-block arrays; `init_parts` gives every parcel its (empty) part list.
+func _size_arrays(n: int, n_blocks: int, init_parts: bool) -> void:
+	type.resize(n)
+	type.fill(NONE)
+	h_m.resize(n)
+	storeys.resize(n)
+	ground_h_m.resize(n)
+	storey_h_m.resize(n)
+	basements.resize(n)
+	age.resize(n)
+	retail_ground.resize(n)
+	lit_seed.resize(n)
+	footprint.resize(n)
+	parts.resize(n)
+	if init_parts:
+		for pi in n:
+			parts[pi] = []
+	corp.resize(n)
+	target_m2.resize(n_blocks)
+	floor_m2.resize(n_blocks)
+	capped.resize(n_blocks)
 
 
 func count() -> int:
@@ -245,7 +292,7 @@ func _block(bi: int) -> void:
 			h = max_h * lerpf(cfg.tower_lo, 1.0, dr.u())
 			fixed[j] = 1
 		else:
-			h = mean_h * exp(sigma * dr.normal())
+			h = mean_h * DetMath.exp_f(sigma * dr.normal())
 		h = clampf(h, _ground_u[u] + cfg.crown_m, max_h)
 		s[j] = _storeys_for(h, u)
 		smax[j] = _storeys_for(max_h, u)

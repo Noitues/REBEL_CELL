@@ -8,8 +8,8 @@ extends GutTest
 
 const SEEDS: Array[int] = [1, 2, 3]
 ## Pinned 12-hex prefixes of the parcel / building digests (a rule change moves them on purpose: re-pin with the DECISIONS entry).
-const PARCEL_DIGESTS: Dictionary = {1: "cd334a765cef", 2: "440d0442b1d0", 3: "a3708885517c"}
-const BUILDING_DIGESTS: Dictionary = {1: "1bc98812d6c3", 2: "3b3a6636381a", 3: "c3d31c71f52e"}
+const PARCEL_DIGESTS: Dictionary = {1: "8eb981438194", 2: "f1309dc7394b", 3: "6dac080f4bf7"}
+const BUILDING_DIGESTS: Dictionary = {1: "7496fbaa4238", 2: "1c108f9728de", 3: "776cea9f1a33"}
 
 var _pcfg: CityParcelsConfigData
 var _bcfg: CityBuildingsConfigData

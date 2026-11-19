@@ -20,7 +20,7 @@ static func present(cfg: CityConfig, hqs: Dictionary) -> Array[StringName]:
 	return out
 
 
-## The normalised weights of the corporations `corps` for a building at lot position `lot` (hq_at: corp id -> Vector2 HQ centre in lots): base x (1 + boost x exp(-distance / falloff)), the cap `cfg.corp_max_share` applied,
+## The normalised weights of the corporations `corps` for a building at lot position `lot` (hq_at: corp id -> Vector2 HQ centre in lots): base x (1 + boost x DetMath.exp_f(-distance / falloff)), the cap `cfg.corp_max_share` applied,
 ## in the order of `corps`. The weights sum to 1 and none exceeds the cap (when the cap allows it at all: with n corporations the cap is at least 1 / n).
 static func weights(cfg: CityConfig, corps: Array[StringName], hq_at: Dictionary, lot: Vector2) -> PackedFloat32Array:
 	var n := corps.size()
@@ -32,7 +32,7 @@ static func weights(cfg: CityConfig, corps: Array[StringName], hq_at: Dictionary
 	for i in n:
 		var c := corps[i]
 		var d := lot.distance_to(hq_at[c])
-		w[i] = float(cfg.corp_base_weight.get(c, 1.0)) * (1.0 + cfg.corp_hq_boost * exp(-d / maxf(cfg.corp_hq_falloff_lots, 0.001)))
+		w[i] = float(cfg.corp_base_weight.get(c, 1.0)) * (1.0 + cfg.corp_hq_boost * DetMath.exp_f(-d / maxf(cfg.corp_hq_falloff_lots, 0.001)))
 		total += w[i]
 	for i in n:
 		w[i] = w[i] / total

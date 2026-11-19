@@ -207,7 +207,9 @@ func cell_ground(cell: Rect2i) -> float:
 ## The ground heights of the lot corners of `r` (lots), row by row ((size.x + 1) x (size.y + 1)), rounded to `decimals`.
 func corner_grid(r: Rect2i, decimals: int) -> Array:
 	var out: Array = []
-	var k := pow(10.0, decimals)
+	var k := 1.0
+	for _d in decimals:
+		k *= 10.0
 	for j in range(r.position.y, r.end.y + 1):
 		var row: Array = []
 		for i in range(r.position.x, r.end.x + 1):

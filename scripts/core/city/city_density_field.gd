@@ -7,7 +7,7 @@ extends RefCounted
 ## `coarse_step` blocks) for the far LOD and the map's hotmap read. Pure data: the only seeded part is the block-scale noise
 ## lattice (`ArtSeed.derive(city_seed, "city_density", ["noise", gx, gy])`, stream CITY_DENSITY_STREAM's name); no global RNG.
 ##
-## Order: far_base = clamp(hi x pull, lo, hi), pull = max(exp(-k x km)) over the old city and every corp HQ -> x the territory
+## Order: far_base = clamp(hi x pull, lo, hi), pull = max(DetMath.exp_f(-k x km)) over the old city and every corp HQ -> x the territory
 ## corp's tower bias -> x transit bump -> x waterfront / river step-down -> x slope -> a 3x3 box blur over built land -> x
 ## (1 +- noise). Height: mean_h = far / coverage x storey; max_h = mean_h x peak_k. A corp's HQ rect has coverage 0 (plaza and
 ## the authored landmark); the blocks round it (the campus precinct) take the corp's far_mul and peak_k.
@@ -70,7 +70,7 @@ func building_h_bu(k: int, u: float) -> float:
 	if k < 0 or mean_h_m[k] <= 0.0:
 		return -1.0
 	var peak := max_h_m[k] / mean_h_m[k]
-	var hm := minf(mean_h_m[k] * lerpf(cfg.h_low_k, peak, pow(clampf(u, 0.0, 1.0), cfg.h_pow)), max_h_m[k])
+	var hm := minf(mean_h_m[k] * lerpf(cfg.h_low_k, peak, DetMath.pow_f(clampf(u, 0.0, 1.0), cfg.h_pow)), max_h_m[k])
 	return maxf(hm * cfg.bu_per_m(), cfg.min_h_bu)
 
 
@@ -116,14 +116,14 @@ func _water_distances() -> void:
 			river_blocks = dist
 
 
-## The Clark pull (0-1) of cell `k`: the strongest of the old city's and each corp HQ's exp(-k x km).
+## The Clark pull (0-1) of cell `k`: the strongest of the old city's and each corp HQ's DetMath.exp_f(-k x km).
 func _pull(k: int, hq_km: Dictionary) -> float:
-	var p := exp(-cfg.centre_k * zones.d_centre[k] / 1000.0)
+	var p := DetMath.exp_f(-cfg.centre_k * zones.d_centre[k] / 1000.0)
 	for id: StringName in zones.precinct_ids:
 		var row: Dictionary = cfg.corp_table.get(id, {})
 		if row.is_empty():
 			continue
-		p = maxf(p, exp(-float(row["k"]) * float(hq_km[id][k]) / 1000.0))
+		p = maxf(p, DetMath.exp_f(-float(row["k"]) * float(hq_km[id][k]) / 1000.0))
 	return p
 
 

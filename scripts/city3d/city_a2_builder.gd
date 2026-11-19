@@ -184,6 +184,31 @@ static func pg_data(plan: CityPlan, hq_lots: int, cell_id: StringName, fresh: bo
 	return out
 
 
+## PG4p3: builds the PG2 density field and the PG3 street graph side by side (both read only the zone map, the terrain and configs)
+## when neither is cached yet; with either cached the sequential `pg_data` / `pg_streets` paths do the rest. Same data either way.
+static func pg_warm(plan: CityPlan, hq_lots: int, cell_id: StringName) -> void:
+	if plan.a2 == null:
+		return
+	var key := "%d|%s" % [plan.city_seed, plan.rect]
+	_mutex.lock()
+	var cached := _pg.has(key) or _pg_streets.has(key)
+	_mutex.unlock()
+	if cached:
+		return
+	var zones := CityZoneMap.make(plan.a2, plan.rect, plan.hq_rects(hq_lots), cell_id,
+		load(CityZonesConfigData.CONFIG_PATH) as CityZonesConfigData, plan.city_seed)
+	var dcfg := load(CityDensityConfigData.CONFIG_PATH) as CityDensityConfigData
+	var scfg := load(CityStreetsConfigData.CONFIG_PATH) as CityStreetsConfigData
+	var built: Array = CityParallel.map(2, func(i: int) -> Object:
+		if i == 0:
+			return CityDensityField.make(zones, dcfg, plan.terrain)
+		return CityStreets.make(zones, plan.terrain, scfg, plan.city_seed, cell_id, plan.a2_sites))
+	_mutex.lock()
+	_pg[key] = {"zones": zones, "density": built[0]}
+	_pg_streets[key] = built[1]
+	_mutex.unlock()
+
+
 static var _pg_streets: Dictionary = {}
 
 
@@ -434,6 +459,8 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 	# Local streets: a seeded spacing and phase per A2 district (index 0 = outside every district); with the P1 street hierarchy one
 	# global grid of arterial and local lines instead.
 	var grid: Array[Vector4i] = []
+	if cfg.pg_streets_graph and cfg.pg_heights_from_field:
+		pg_warm(plan, hq_lots, cell_id)
 	var pg_cs: CityStreets = pg_streets(plan, hq_lots, cell_id) if cfg.pg_streets_graph else null
 	var hier := cfg.city_a2_arterial_lots.y > 0 and pg_cs == null
 	var xl := {}

@@ -18,6 +18,8 @@ const USE_OFFICE := 0
 const USE_RETAIL := 1
 const USE_RESIDENTIAL := 2
 const USE_INDUSTRIAL := 3
+## Blocks per worker chunk of `make` (the split follows the block count only: the merge is in chunk order).
+const CHUNK_BLOCKS := 96
 
 var city_seed: int = 0
 var cfg: CityParcelsConfigData = null
@@ -68,10 +70,49 @@ static func make(p_blocks: CityBlocks, p_zones: CityZoneMap, p_cfg: CityParcelsC
 	out._sites = sites
 	out.first.resize(p_blocks.count())
 	out.count_of.resize(p_blocks.count())
-	for bi in p_blocks.count():
-		out.first[bi] = out.block.size()
-		out._block(bi)
-		out.count_of[bi] = out.block.size() - out.first[bi]
+	out.court.resize(p_blocks.count())
+	# Blocks are independent (each draws from its own keyed stream): chunks of blocks build into their own CityParcels on worker
+	# threads and merge here in block order, so the result is the same with threads on or off.
+	var spans := CityParallel.ranges(p_blocks.count(), CHUNK_BLOCKS)
+	var parts: Array = CityParallel.map(spans.size(), func(ci: int) -> CityParcels:
+		var w := CityParcels.new()
+		w.city_seed = p_seed
+		w.cfg = p_cfg
+		w._blocks = p_blocks
+		w._zones = p_zones
+		w._mpc = mpc
+		w._keep = keep
+		w._sites = sites
+		w.first.resize(p_blocks.count())
+		w.count_of.resize(p_blocks.count())
+		w.court.resize(p_blocks.count())
+		for bi in range(spans[ci].x, spans[ci].y):
+			w.first[bi] = w.block.size()
+			w._block(bi)
+			w.count_of[bi] = w.block.size() - w.first[bi]
+		return w)
+	for ci in spans.size():
+		var w: CityParcels = parts[ci]
+		var base := out.block.size()
+		for bi in range(spans[ci].x, spans[ci].y):
+			out.first[bi] = base + w.first[bi]
+			out.count_of[bi] = w.count_of[bi]
+			out.court[bi] = w.court[bi]
+		out.block.append_array(w.block)
+		out.pid.append_array(w.pid)
+		out.polys.append_array(w.polys)
+		out.front_edge.append_array(w.front_edge)
+		out.front_class.append_array(w.front_class)
+		out.side.append_array(w.side)
+		out.frontage_m.append_array(w.frontage_m)
+		out.depth_m.append_array(w.depth_m)
+		out.corner.append_array(w.corner)
+		out.site.append_array(w.site)
+		out.campus.append_array(w.campus)
+		out.assembled.append_array(w.assembled)
+		out.ring.append_array(w.ring)
+		out.use.append_array(w.use)
+		out.home.append_array(w.home)
 	return out
 
 
@@ -116,7 +157,6 @@ func digest() -> String:
 
 func _block(bi: int) -> void:
 	var poly := _blocks.polys[bi]
-	court.append(PackedVector2Array())
 	var area := _blocks.area_m2[bi]
 	if poly.size() != 4 or area < cfg.min_block_area_m2:
 		return
@@ -498,9 +538,9 @@ func _truncate(n: int) -> void:
 	polys.resize(n)
 
 
-## One log-normal frontage draw (m): median x exp(sigma z), clipped to the land use's band (scaled by `widen`).
+## One log-normal frontage draw (m): median x DetMath.exp_f(sigma z), clipped to the land use's band (scaled by `widen`).
 func _frontage(dr: CityDraw, fr: Vector4, widen: float) -> float:
-	return clampf(fr.x * widen * exp(fr.w * dr.normal()), fr.y * widen, fr.z * widen)
+	return clampf(fr.x * widen * DetMath.exp_f(fr.w * dr.normal()), fr.y * widen, fr.z * widen)
 
 
 ## The use class of a parcel: one draw against the block's mix weights (office, retail, residential, industrial).
