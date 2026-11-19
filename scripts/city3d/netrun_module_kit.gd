@@ -415,10 +415,24 @@ func room(r: Dictionary, zf: float, depth: float, lived: bool = true) -> Node3D:
 	var y1: float = float(r["y1"])
 	var wt: float = d("wall_m")
 	var zb: float = zf - depth
-	var lp: Dictionary = def.light_presets.get(kind, def.light_presets.get("terminal", {}))
-	var wall_name: String = String(lp.get("wall", "plaster"))
-	var wall: ShaderMaterial = surface(wall_name, float(lp.get("grime", 0.25)), y0, y1, u([rid, "w"]) * 10.0)
-	var floor_m: ShaderMaterial = surface(String(lp.get("floor", "tile")))
+	var lp: Dictionary = def.light_presets.get(kind, def.light_presets.get("terminal", {})).duplicate()
+	# spike 4 (room variety): the room's own look from its host and a hash of its id (the bridge sets variant / host /
+	# mirror / temp / wear so no two neighbours match; the lab's rooms fall back to the hash)
+	var rv: Dictionary = room_look(r)
+	var corp_host: bool = String(rv["host"]) == "corp"
+	var rl: Dictionary = def.dims.get("room_look", {})
+	var t: float = float(rv["temp"])
+	var warm: Color = rl.get("warm", Color(1.0, 0.68, 0.4))
+	var cold: Color = rl.get("cold", Color(0.7, 0.86, 1.0))
+	var kc: Color = lp.get("key", Color(1.0, 0.75, 0.5))
+	lp["key"] = kc.lerp(warm, t) if t > 0.0 else kc.lerp(cold, -t)
+	if not corp_host:
+		var sc: Color = lp.get("screen", Color(0.4, 0.85, 1.0))
+		lp["screen"] = sc.lerp(def.sign_cols[int(rv["variant"]) % def.sign_cols.size()], float(rl.get("screen_mix", 0.45)))
+	var wall_name: String = String(rl.get("corp_wall", "panel_clean")) if corp_host else String(lp.get("wall", "plaster"))
+	var grime_r: float = float(lp.get("grime", 0.25)) * (0.3 if corp_host else 1.0 + float(rl.get("work_grime", 0.5)))
+	var wall: ShaderMaterial = surface(wall_name, grime_r, y0, y1, u([rid, "w"]) * 10.0)
+	var floor_m: ShaderMaterial = surface(String(rl.get("corp_floor", "floor_epoxy")) if corp_host else String(lp.get("floor", "tile")))
 	var shell: ShaderMaterial = surface("concrete_cut")
 	box_ab(root, "Floor", Vector3(x0, y0 - d("slab_m"), zb), Vector3(x1, y0, zf), floor_m)
 	box_ab(root, "Ceiling", Vector3(x0, y1, zb), Vector3(x1, y1 + d("slab_m"), zf), shell)
@@ -436,19 +450,166 @@ func room(r: Dictionary, zf: float, depth: float, lived: bool = true) -> Node3D:
 	box(root, "Fixture", Vector3(lx, y1 - 0.06, zb + depth * 0.45), Vector3(1.4, 0.08, 0.3), emit(key.lerp(Color.WHITE, 0.4), 6.0), false)
 	omni(root, "Key", Vector3(lx, y1 - 0.4, zb + depth * 0.5), key, float(lp.get("key_e", 2.0)) * kk, (x1 - x0) * 0.9, true)
 	omni(root, "Fill", Vector3((x0 + x1) * 0.5, y0 + 1.0, zf - 0.6), key.lerp(acc, 0.5), float(lp.get("fill_e", 0.5)) * kk, (x1 - x0) * 0.8)
-	match kind:
+	# the props in their own node, mirrored about the room's centre for half the variants (a different room, same kit)
+	var props := Node3D.new()
+	props.name = "Props"
+	root.add_child(props)
+	var pset: Array = (rl.get("kind_props", {}) as Dictionary).get(kind, [kind])
+	var prop_kind: String = String(pset[int(rv["variant"]) % pset.size()]) if not pset.is_empty() else kind
+	match prop_kind:
 		"server_rack":
-			_props_racks(root, rid, x0, x1, y0, y1, zb, zf, lp)
+			_props_racks(props, rid, x0, x1, y0, y1, zb, zf, lp)
+		"router":
+			_props_router(props, rid, x0, x1, y0, y1, zb, zf, lp)
+		"mainframe":
+			_props_mainframe(props, rid, x0, x1, y0, y1, zb, zf, lp)
+		"cache":
+			_props_cache(props, rid, x0, x1, y0, y1, zb, zf, lp)
+		"vault":
+			_props_vault(props, rid, x0, x1, y0, y1, zb, zf, lp)
 		_:
-			_props_terminal(root, rid, x0, x1, y0, y1, zb, zf, lp)
-	if lived:
+			_props_terminal(props, rid, x0, x1, y0, y1, zb, zf, lp)
+	if lived and not corp_host:
 		var tx: float = lerpf(x0 + 1.2, x1 - 1.2, float(lp.get("traces_at", 0.5)))
-		traces(root, rid, Vector3(tx, y0, zb + float(lp.get("traces_z", 0.6))), float(lp.get("desk_y", 0.8)))
+		traces(props, rid, Vector3(tx, y0, zb + float(lp.get("traces_z", 0.6))), float(lp.get("desk_y", 0.8)))
+	_room_accent(props, rid, int(rv["wear"]), corp_host, x0, x1, y0, y1, zb, zf, lp)
+	if bool(rv["mirror"]):
+		props.transform = Transform3D(Basis.from_scale(Vector3(-1.0, 1.0, 1.0)), Vector3(x0 + x1, 0.0, 0.0))
 	# the cut's poché edge: the shell's faces toward the camera read lighter (a thin trim at the opening)
 	var edge: ShaderMaterial = surface("cut_edge")
 	box_ab(root, "EdgeT", Vector3(x0 - wt, y1 + d("slab_m"), zf - 0.05), Vector3(x1 + wt, y1 + d("slab_m") + 0.06, zf + EPS), edge, false)
 	box_ab(root, "EdgeB", Vector3(x0 - wt, y0 - d("slab_m") - 0.06, zf - 0.05), Vector3(x1 + wt, y0 - d("slab_m"), zf + EPS), edge, false)
 	return root
+
+
+## Spike 4: room `r`'s look: {variant, host ("corp" clean cold glass / "work" warm clutter), mirror, temp (-1 cold ..
+## 1 warm), wear (the accent)}; the bridge's values, else drawn from the room's id.
+func room_look(r: Dictionary) -> Dictionary:
+	var rid: String = str(r.get("id", "r"))
+	var host: String = String(r.get("host", "work"))
+	var v: int = int(r.get("variant", int(u([rid, "variant"]) * 8.0)))
+	var tdef: float = (-0.45 - 0.4 * u([rid, "temp"])) if host == "corp" else (0.1 + 0.55 * u([rid, "temp"]))
+	return {"variant": v, "host": host, "mirror": bool(r.get("mirror", v % 2 == 1)), "temp": float(r.get("temp", tdef)),
+		"wear": int(r.get("wear", v / 2 % 4))}
+
+
+## Spike 4: one accent per room: a corp host gets a glass partition and a cold logo panel; a working room one wear
+## accent by `wear`: a torn poster, a water stain, a sagging cable loop or a tarp over the stock, plus floor clutter.
+func _room_accent(root: Node3D, rid: String, wear: int, corp: bool, x0: float, x1: float, y0: float, y1: float, zb: float,
+		zf: float, lp: Dictionary) -> void:
+	if corp:
+		var g := quad(root, "GlassPartition", Vector3(lerpf(x0, x1, 0.62), (y0 + y1) * 0.5, zb + 2.2), Vector2(0.06, y1 - y0 - 0.1), surface("corp_glass"))
+		g.rotation.y = PI * 0.5
+		var lc: Color = lp.get("accent", Color(0.4, 0.85, 1.0))
+		quad(root, "LogoPanel", Vector3(lerpf(x0, x1, 0.22), y0 + 2.0, zb + 0.03), Vector2(0.9, 0.5), emit(lc, 1.6))
+		box_ab(root, "CleanDesk", Vector3(lerpf(x0, x1, 0.66), y0 + 0.72, zb + 1.6), Vector3(lerpf(x0, x1, 0.92), y0 + 0.76, zb + 2.6), surface("panel_clean"))
+		return
+	match wear:
+		0:
+			var pz := quad(root, "WallPoster", Vector3(lerpf(x0, x1, 0.18 + 0.2 * u([rid, "pz"])), y0 + 1.9, zb + 0.02), Vector2(0.55, 0.78), surface("paper"))
+			pz.rotation.z = lerpf(-0.08, 0.08, u([rid, "pzr"]))
+		1:
+			quad(root, "WaterStain", Vector3(lerpf(x0, x1, 0.3 + 0.4 * u([rid, "ws"])), y1 - 0.9, zb + 0.015), Vector2(1.4, 1.5), surface("seam"))
+		2:
+			for k in 6:
+				var cx: float = lerpf(x0 + 0.8, x1 - 0.8, float(k) / 5.0)
+				var sag: float = sin(float(k) / 5.0 * PI) * 0.55
+				box(root, "CableLoop", Vector3(cx, y1 - 0.35 - sag, zb + 1.4), Vector3((x1 - x0 - 1.6) / 5.0 + 0.05, 0.04, 0.04), surface("cable"), false)
+		_:
+			var tp := box_ab(root, "Tarp", Vector3(x1 - 1.45, y0, zb + 0.05), Vector3(x1 - 0.1, y0 + 1.2, zb + 0.7), surface("cloth"))
+			tp.rotation.z = 0.04
+	# floor clutter: a crate and a box stacked by the door
+	box(root, "FloorCrate", Vector3(lerpf(x0, x1, 0.55 + 0.3 * u([rid, "fc"])), y0 + 0.22, zf - 1.0), Vector3(0.55, 0.44, 0.45), surface(["box_a", "box_b", "box_c"][wear % 3]))
+
+
+## Spike 4 (router): a wall cabinet with patch panels, cable looms dropping from the tray, a workbench with a task lamp,
+## parts bins, a stool.
+func _props_router(root: Node3D, rid: String, x0: float, x1: float, y0: float, y1: float, zb: float, zf: float,
+		lp: Dictionary) -> void:
+	var dark: ShaderMaterial = surface("rack")
+	var led: Color = lp.get("screen", Color(1.0, 0.45, 0.8))
+	var acc: Color = lp.get("accent", Color(0.35, 0.85, 1.0))
+	var cw: float = minf(1.5, (x1 - x0) * 0.32)
+	box_ab(root, "Cabinet", Vector3(x0 + 0.3, y0 + 0.6, zb + 0.05), Vector3(x0 + 0.3 + cw, y1 - 0.5, zb + 0.6), dark)
+	for k in 4:
+		var py: float = y0 + 0.9 + 0.38 * float(k)
+		quad(root, "Patch", Vector3(x0 + 0.3 + cw * 0.5, py, zb + 0.61), Vector2(cw - 0.15, 0.16),
+			emit(led if k % 2 == 0 else acc, 3.0, 1, acc, Vector2(14.0, 2.0), u([rid, "patch", k]) * 80.0))
+	for k in 3:
+		var lx: float = x0 + 0.5 + cw * (0.2 + 0.3 * float(k))
+		box_ab(root, "Loom", Vector3(lx, y0 + 0.9 + 0.38 * 3.0, zb + 0.62), Vector3(lx + 0.07, y1 - 0.3, zb + 0.7), surface("cable"), false)
+	var bx0: float = x0 + cw + 0.8
+	var bx1: float = x1 - 0.5
+	box_ab(root, "Bench", Vector3(bx0, y0 + 0.86, zb + 0.15), Vector3(bx1, y0 + 0.92, zb + 1.0), surface("desk"))
+	box_ab(root, "BenchLeg", Vector3(bx0 + 0.05, y0, zb + 0.2), Vector3(bx0 + 0.12, y0 + 0.86, zb + 0.9), dark)
+	box_ab(root, "BenchLeg", Vector3(bx1 - 0.12, y0, zb + 0.2), Vector3(bx1 - 0.05, y0 + 0.86, zb + 0.9), dark)
+	var n: int = 3 + int(u([rid, "bins"]) * 3.0)
+	for k in n:
+		var bw: float = (bx1 - bx0) / float(n)
+		box_ab(root, "Bin", Vector3(bx0 + bw * float(k) + 0.04, y0 + 1.6, zb + 0.08), Vector3(bx0 + bw * float(k + 1) - 0.04, y0 + 1.85, zb + 0.4),
+			surface(["box_a", "box_b", "box_c"][k % 3]))
+	var lampx: float = lerpf(bx0 + 0.5, bx1 - 0.5, u([rid, "task"]))
+	box(root, "TaskLamp", Vector3(lampx, y0 + 1.25, zb + 0.6), Vector3(0.25, 0.06, 0.18), emit(Color(1.0, 0.8, 0.55), 5.0), false)
+	omni(root, "TaskLight", Vector3(lampx, y0 + 1.15, zb + 0.9), Color(1.0, 0.75, 0.5), float(lp.get("accent_e", 1.0)) * def.room_light_k * 0.8, 2.6)
+	quad(root, "BenchScreen", Vector3(lerpf(bx0, bx1, 0.3), y0 + 1.2, zb + 0.2), Vector2(0.6, 0.38), emit(led, 2.4, 2, acc, Vector2.ONE, u([rid, "bs"]) * 50.0))
+	box(root, "Stool", Vector3(lerpf(bx0, bx1, 0.55), y0 + 0.32, zb + 1.5), Vector3(0.36, 0.64, 0.36), dark)
+
+
+## Spike 4 (mainframe): a bank of tall cabinets with glowing core strips on a raised floor, cold and clean.
+func _props_mainframe(root: Node3D, rid: String, x0: float, x1: float, y0: float, y1: float, zb: float, zf: float,
+		lp: Dictionary) -> void:
+	var shell: ShaderMaterial = surface("panel_clean")
+	var core: Color = lp.get("screen", Color(0.8, 0.55, 1.0))
+	var acc: Color = lp.get("accent", Color(0.75, 0.45, 1.0))
+	box_ab(root, "RaisedFloor", Vector3(x0, y0, zb), Vector3(x1, y0 + 0.12, zf - 0.4), surface("tile"))
+	var n: int = 2 + int(u([rid, "mf"]) * 2.0)
+	var span: float = (x1 - x0 - 1.0)
+	var w: float = span / float(n) - 0.25
+	for k in n:
+		var cx0: float = x0 + 0.5 + (span / float(n)) * float(k)
+		var h: float = minf(y1 - y0 - 0.45, 2.4) - 0.2 * float(k % 2)
+		box_ab(root, "Cabinet", Vector3(cx0, y0 + 0.12, zb + 0.3), Vector3(cx0 + w, y0 + 0.12 + h, zb + 1.3), shell)
+		box_ab(root, "Core", Vector3(cx0 + w * 0.42, y0 + 0.3, zb + 1.3), Vector3(cx0 + w * 0.58, y0 + h - 0.1, zb + 1.32),
+			emit(core, 4.0, 1, acc, Vector2(1.0, 24.0), u([rid, "core", k]) * 90.0), false)
+	omni(root, "CoreGlow", Vector3((x0 + x1) * 0.5, y0 + 1.3, zb + 2.2), core, float(lp.get("accent_e", 1.5)) * def.room_light_k, 5.0)
+
+
+## Spike 4 (cache): stock piled on pallets behind a mesh cage, a hand cart, a bare bulb.
+func _props_cache(root: Node3D, rid: String, x0: float, x1: float, y0: float, y1: float, zb: float, zf: float,
+		lp: Dictionary) -> void:
+	var x: float = x0 + 0.4
+	var k: int = 0
+	while x < x1 - 1.4:
+		var w: float = lerpf(0.6, 1.1, u([rid, "pile", k]))
+		var hn: int = 1 + int(u([rid, "pileh", k]) * 3.0)
+		box_ab(root, "Pallet", Vector3(x, y0, zb + 0.2), Vector3(x + w, y0 + 0.12, zb + 1.3), surface("plank"))
+		for j in hn:
+			box_ab(root, "Crate", Vector3(x + 0.04, y0 + 0.12 + 0.5 * float(j), zb + 0.25), Vector3(x + w - 0.04, y0 + 0.6 + 0.5 * float(j), zb + 1.25),
+				surface(["box_a", "box_b", "box_c"][(k + j) % 3]))
+		x += w + 0.15
+		k += 1
+	for i in int((x1 - x0) / 0.35):
+		box_ab(root, "Mesh", Vector3(x0 + 0.35 * float(i), y0, zb + 1.55), Vector3(x0 + 0.35 * float(i) + 0.025, y1 - 0.3, zb + 1.58), surface("metal_dark"), false)
+	box_ab(root, "Cart", Vector3(x1 - 1.2, y0 + 0.1, zf - 1.6), Vector3(x1 - 0.5, y0 + 0.9, zf - 1.1), surface("metal_rust"))
+	var bx: float = lerpf(x0 + 1.0, x1 - 1.0, u([rid, "bulb"]))
+	box(root, "Bulb", Vector3(bx, y1 - 0.6, zb + 2.0), Vector3(0.1, 0.12, 0.1), emit(Color(1.0, 0.78, 0.45), 8.0), false)
+	omni(root, "BulbLight", Vector3(bx, y1 - 0.8, zb + 2.0), Color(1.0, 0.75, 0.45), float(lp.get("accent_e", 1.0)) * def.room_light_k, 4.5, true)
+
+
+## Spike 4 (vault): the round vault door on the back wall, a holo case, rails.
+func _props_vault(root: Node3D, rid: String, x0: float, x1: float, y0: float, y1: float, zb: float, zf: float,
+		lp: Dictionary) -> void:
+	var metal: ShaderMaterial = surface("metal_dark")
+	var acc: Color = lp.get("screen", Color(1.0, 0.4, 0.75))
+	var r: float = minf((y1 - y0) * 0.4, 1.3)
+	var dc := Vector3(lerpf(x0, x1, 0.38), y0 + r + 0.2, zb + 0.15)
+	cyl(root, "VaultDoor", dc, r, 0.3, metal, Vector3(PI * 0.5, 0.0, 0.0), 24)
+	cyl(root, "VaultRing", dc + Vector3(0, 0, 0.16), r * 0.82, 0.04, emit(acc, 2.0), Vector3(PI * 0.5, 0.0, 0.0), 24)
+	box(root, "VaultBar", dc + Vector3(0, 0, 0.2), Vector3(r * 1.3, 0.12, 0.08), metal)
+	var hx: float = lerpf(x0, x1, 0.78)
+	box_ab(root, "Case", Vector3(hx - 0.4, y0, zb + 1.0), Vector3(hx + 0.4, y0 + 0.9, zb + 1.8), metal)
+	quad(root, "Holo", Vector3(hx, y0 + 1.4, zb + 1.4), Vector2(0.7, 0.8), emit(acc, 2.6, 3, lp.get("accent", acc), Vector2(3, 6), u([rid, "holo"]) * 30.0))
+	omni(root, "HoloGlow", Vector3(hx, y0 + 1.4, zb + 1.9), acc, float(lp.get("accent_e", 1.5)) * def.room_light_k, 3.5)
 
 
 func _props_terminal(root: Node3D, rid: String, x0: float, x1: float, y0: float, y1: float, zb: float, zf: float,

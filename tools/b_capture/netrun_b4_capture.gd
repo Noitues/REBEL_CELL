@@ -156,6 +156,13 @@ func _run() -> void:
 		var v: Control = await _street_view()
 		if v != null:
 			print("B4CAP street=%s path=%s pos=%d" % [c.street.name, str(c.street.path), c.street.pos])
+			var stx: Variant = v.get("_stage_tex")
+			print("B4CAP view size=%s gscale=%s grect=%s visible=%s window=%s final=%s stage=%s tex=%s" % [str(v.size), str(v.get_global_transform().get_scale()),
+				str(v.get_global_rect()), str(get_viewport().get_visible_rect().size), str(get_window().size), str(get_viewport().get_final_transform()),
+				str(v.get("stage").size) if v.get("stage") != null else "none", str((stx as Control).get_global_rect()) if stx != null else "none"])
+			var n3v: Variant = v.get("stage")
+			if n3v is NetrunN3dStage:
+				print("B4CAP leg_violations=%d" % NetrunDioramaBridge.leg_violations((n3v as NetrunN3dStage).def3d.slice).size())
 			var sr: Dictionary = game.gs.street_run()
 			print("B4CAP run side=%s ltr=%s" % [str(sr.get("frontage_side", "none")), str(BStreetStage.route_ltr(CityView3D.CONFIG, sr))])
 			var mk: Variant = v.get("marks")

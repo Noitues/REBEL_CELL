@@ -214,10 +214,11 @@ static func shafts(s: Dictionary) -> Array[Dictionary]:
 	return out
 
 
-## The slice's `key` entries: its `<key>s` list (spike 3, the composer's volumes) and its one `key` (the spike slice).
-static func _list(s: Dictionary, key: String) -> Array[Dictionary]:
+## The slice's `key` entries: its `plural` list (spike 3, the composer's volumes; `<key>s` when empty) and its one
+## `key` (the spike slice).
+static func _list(s: Dictionary, key: String, plural: String = "") -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for e: Dictionary in s.get(key + "s", []):
+	for e: Dictionary in s.get(plural if plural != "" else key + "s", []):
 		out.append(e)
 	if not (s.get(key, {}) as Dictionary).is_empty():
 		out.append(s[key])
@@ -266,6 +267,11 @@ func _build_street() -> void:
 				var cx0: float = maxf(float(r["x0"]), float(b["x0"]))
 				var cx1: float = minf(float(r["x1"]), float(b["x1"]))
 				open.append(Rect2(cx0, float(r["y0"]), cx1 - cx0, float(r["y1"]) - float(r["y0"])))
+		for us: Dictionary in s.get("up_shafts", []):
+			if float(us["x1"]) > float(b["x0"]) and float(us["x0"]) < float(b["x1"]):
+				var ux0: float = maxf(float(us["x0"]), float(b["x0"]))
+				var ux1: float = minf(float(us["x1"]), float(b["x1"]))
+				open.append(Rect2(ux0, float(us["y0"]), ux1 - ux0, float(us["y1"]) - float(us["y0"])))
 		for sh: Dictionary in s.get("shops", []):
 			if float(sh["x0"]) >= float(b["x0"]) and float(sh["x1"]) <= float(b["x1"]):
 				open.append(Rect2(float(sh["x0"]), 0.0, float(sh["x1"]) - float(sh["x0"]), gf - 0.05))
@@ -353,7 +359,7 @@ func _build_under() -> void:
 		voids.append(v4)
 		kit.cut_rim(_content, v4, zc, rim_c, rim_k * 0.6)
 		_content.add_child(kit.sewer(float(sw["x"]), float(sw["y"]), float(sw["r"]), hw, zc, float(sw.get("len", 14.0))))
-	for ga: Dictionary in _list(s, "gallery"):
+	for ga: Dictionary in _list(s, "gallery", "galleries"):
 		var v3 := Rect2(float(ga["x0"]) - 0.25, float(ga["y0"]) - 0.25, float(ga["x1"]) - float(ga["x0"]) + 0.5, float(ga["y1"]) - float(ga["y0"]) + 0.5)
 		voids.append(v3)
 		kit.cut_rim(_content, v3, zc, rim_c, rim_k * 0.6)
@@ -377,6 +383,13 @@ func _build_under() -> void:
 func _build_rooms() -> void:
 	var s := _s()
 	var zc: float = _zc()
+	# spike 4: the stairwells a leg climbs above grade (the facade is holed over them in the street layer)
+	for us: Dictionary in s.get("up_shafts", []):
+		var h: float = float(us["y1"]) - float(us["y0"])
+		var sw: Node3D = kit.stair_shaft(float(us["x0"]), float(us["x1"]), -h, -float(def.dims.get("stairwell_depth_m", 2.6)), 0.0, 0.0)
+		sw.name = "Stairwell"
+		sw.position.y = float(us["y1"])
+		_content.add_child(sw)
 	var slk: Dictionary = def.dims.get("state_light_k", {})
 	for r: Dictionary in s.get("rooms", []):
 		var lk: float = float(slk.get(String(r.get("state", "")), 1.0))

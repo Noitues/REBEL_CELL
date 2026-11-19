@@ -495,7 +495,7 @@ func _place_stage(s: StreetState) -> void:
 	var want := Vector2i(vs.round())
 	if stage is NetrunN3dStage:
 		# N3D spike 3: the 3D layers render at the window's resolution (the view is scaled up to it), not the canvas'
-		var wk: float = float(get_window().size.y) / maxf(get_viewport().get_visible_rect().size.y, 1.0) * get_global_transform().get_scale().y
+		var wk: float = float(get_viewport().get_texture().get_size().y) / maxf(get_viewport().get_visible_rect().size.y, 1.0) * get_global_transform().get_scale().y
 		(stage as NetrunN3dStage).ui_k = maxf(wk, 1.0)
 		want = Vector2i((vs * maxf(wk, 1.0)).round())
 	if stage.size != want:
@@ -697,6 +697,8 @@ func _dock_card() -> void:
 	key_ids.append(hover_room)
 	if gs != null and gs.c.street != null:
 		key_ids.append(gs.c.street.pos)
+		if stage is NetrunN3dStage:
+			key_ids.append(_vault_id(gs.c.street))  # N3D spike 4: the card docks clear of the vault and its sticker
 	for id: int in _rects.keys():
 		bl.append(to_hud * (_rects[id] as Rect2))
 		wt.append(float(CityView3D.CONFIG.zr_e_kit_c_dock["key_w"]) if key_ids.has(id) else 1.0)

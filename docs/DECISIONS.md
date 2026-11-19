@@ -14854,3 +14854,35 @@ Answers to the procgen art questions logged under "Facade rules, procgen slice 1
   - (b) Rooms of one kind share one prop set. The composer's host variants are not mapped yet.
   - (c) The ahead path is the first shortest path from the next rooms to the vault. It is long on wide streets.
   - (d) Whether rain should cross the cut rooms. It does not with the rooms drawn last.
+
+### N3D spike 4: the real-data render toward the lab slice (coordinator, panel round on spike 3, 2026-11-19)
+- **Room variety (A-208 contrast).**
+  - The bridge gives every room a look: its host, a variant, a light temperature and a wear accent.
+  - The host is corp when the building over it is a corp or office type (clean cold glass: clean panel walls, a glass
+    partition, a cold logo panel, cold light). Otherwise it is work (warm light, more grime, traces of use, one wear
+    accent: a torn poster, a water stain, a sagging cable loop or a tarp, plus floor clutter).
+  - The variant is drawn from the room's id and its composer pick. It picks the prop set from `room_look.kind_props`
+    (router, terminal, server racks, mainframe, cache, vault) and whether the props are mirrored. It never repeats a left
+    or vertical neighbour's of the same kind (a test checks).
+  - Work-room screens lean toward a sign colour by variant.
+- **The ground.**
+  - PG8a volumes that overlap a room cell are inset into their column and shifted down a band at a time,
+    deterministically, into the free ground. The big ones are placed first. Duct banks become cable bundles.
+  - The rock is laid in beds (plum rock, darker shale, an indigo seep) and clay is always under the fill, as in the lab
+    slice.
+  - Fix: the diorama read the bridge's galleries under the key `gallerys`, so no composer gallery had ever been drawn
+    (spike 3 included). It now reads `galleries`; a unit test checks every landed gallery and sewer is built.
+- **Spatial truth.**
+  - Every gap a leg runs through is open. Above grade it is a stairwell or passage cut into the facade (`up_shafts`: the
+    street layer is holed, the rooms layer draws the stairs); under grade it is a shaft.
+  - `NetrunDioramaBridge.leg_violations` fails any route sample that is not in a room, a shaft, a stairwell or the
+    street's band. A unit test checks it, and the capture prints the count for the real seed.
+- **Resolution.** The stage renders at the root viewport's pixels. Spike 3 rendered at the window's logical size under
+  125 % display scaling, so the picture was upscaled about 1.22 times; that was the facade softness.
+- **Tags.**
+  - The pick sticker is the ChoiceSticker plate on a die-cut backing (white cut edge, drop shadow), tilted about its
+    centre, alternating by number.
+  - The shop words no longer include labels a judge reads as a node tag (REPAIR, PAWN, CLINIC, ARCADE gone).
+  - Room logo panels are plain light, not glyphs.
+- **Hover card.** On the 3D stage the vault room counts as a key room for the card's docking, so the card docks clear of
+  it.

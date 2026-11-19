@@ -59,6 +59,24 @@ func lay(routes: Array, outlines: Array, tags: Array, screen: Rect2, _rooms: Arr
 func _sticker(t: Dictionary) -> Control:
 	match String(t["kind"]):
 		"pick":
+			# spike 4: the ChoiceSticker plate on a die-cut backing (the VinylSticker's white cut edge and shadow), tilted
+			# about its centre, alternating by number, so it reads as a sticker, not a plate
+			var holder := Control.new()
+			holder.name = "PickSticker%d" % int(t["number"])
+			holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			holder.set_meta(&"pick", true)
+			holder.set_meta(&"edge", float(t.get("cut_px", 4.0)))
+			var back := Panel.new()
+			back.name = "CutEdge"
+			back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = t.get("cut_col", Color(0.96, 0.95, 0.9))
+			sb.set_corner_radius_all(int(t.get("cut_radius", 7)))
+			sb.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
+			sb.shadow_size = 4
+			sb.shadow_offset = Vector2(2.0, 3.0)
+			back.add_theme_stylebox_override(&"panel", sb)
+			holder.add_child(back)
 			var b := Button.new()
 			b.name = "Pick%d" % int(t["number"])
 			b.text = String(t["text"])
@@ -67,8 +85,10 @@ func _sticker(t: Dictionary) -> Control:
 			b.theme = ChoiceSticker.theme_for(Settings.text_scale)
 			b.theme_type_variation = ChoiceSticker.TYPE
 			b.add_child(ChoiceSticker.new(int(t["number"]), Settings.text_scale))
-			b.rotation = deg_to_rad(float(t.get("tilt", -2.0)))
-			return b
+			holder.add_child(b)
+			var tl: float = float(t.get("tilt", -3.0)) * (1.0 if int(t["number"]) % 2 == 1 else -1.0)
+			holder.rotation = deg_to_rad(tl)
+			return holder
 		_:
 			var v := VinylSticker.new()
 			v.name = "Sticker_" + String(t["text"]).replace(" ", "_")
@@ -87,6 +107,8 @@ func _sticker(t: Dictionary) -> Control:
 func _place(c: Control, at: Vector2, side: String, safe: Rect2, pad: float = 8.0, room: Rect2 = Rect2()) -> void:
 	if not is_instance_valid(c):
 		return
+	if c.has_meta(&"pick"):
+		_fit_pick(c)
 	var sz: Vector2 = c.get_combined_minimum_size().max(c.size)
 	# a vinyl sticker's rect has a margin round its body: place and clamp the body (what the eye reads as the sticker)
 	var bo := Vector2.ZERO
@@ -109,6 +131,28 @@ func _place(c: Control, at: Vector2, side: String, safe: Rect2, pad: float = 8.0
 	p.x = clampf(p.x, safe.position.x, safe.end.x - sz.x)
 	p.y = clampf(p.y, safe.position.y, safe.end.y - sz.y)
 	c.position = p - bo
+
+
+## Sizes a pick sticker's holder round its button with the cut edge, the tilt pivot at its centre.
+func _fit_pick(holder: Control) -> void:
+	var e: float = float(holder.get_meta(&"edge", 4.0))
+	var b: Button = null
+	var back: Panel = null
+	for ch in holder.get_children():
+		if ch is Button:
+			b = ch as Button
+		elif ch is Panel:
+			back = ch as Panel
+	if b == null:
+		return
+	var bs: Vector2 = b.get_combined_minimum_size().max(b.size)
+	b.position = Vector2(e, e)
+	holder.custom_minimum_size = bs + Vector2(e, e) * 2.0
+	holder.size = holder.custom_minimum_size
+	holder.pivot_offset = holder.size * 0.5
+	if back != null:
+		back.position = Vector2.ZERO
+		back.size = holder.size
 
 
 ## PencilLint over this overlay (no UI rect over a pencil stroke): the violations found.

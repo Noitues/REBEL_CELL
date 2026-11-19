@@ -100,3 +100,70 @@ func test_layers_build_and_no_words_on_walls() -> void:
 			assert_false(nm.begins_with("Route") or nm.begins_with("Tag"), "no route or tag geometry (A-214): %s" % nm)
 			if nm.begins_with("Graffiti"):
 				assert_false(n is Label3D, "graffiti is a mark, never a word (spike 3)")
+
+
+## Spike 4: every PG8a volume the bridge lands (galleries, sewers) is built in the under layer.
+func test_under_volumes_all_built() -> void:
+	var d2: NetrunKit3dDef = def.duplicate(true) as NetrunKit3dDef
+	d2.dims = def.dims.duplicate(true)
+	var st: Array = _street()
+	st[1]["under"] = [{"id": "v_gal", "form": "pipe_gallery", "kind": "gallery", "x0": 1000.0, "x1": 2000.0, "y0": 420.0, "y1": 560.0},
+		{"id": "v_sew", "form": "sewer_section", "kind": "sewer", "x0": 100.0, "x1": 500.0, "y0": 400.0, "y1": 480.0}]
+	d2.slice = NetrunDioramaBridge.slice_from(st[0], st[1], kit, def, {3: 1}, 4, 6)
+	var want_g: int = (d2.slice.get("galleries", []) as Array).size()
+	var want_s: int = (d2.slice.get("sewers", []) as Array).size()
+	assert_gt(want_g, 0, "the street lands its gallery")
+	assert_gt(want_s, 0, "the street lands its sewer")
+	var dio := NetrunDiorama.new()
+	add_child_autofree(dio)
+	dio.build(d2, "under")
+	var got_g: int = 0
+	var got_s: int = 0
+	var todo: Array[Node] = [dio]
+	while not todo.is_empty():
+		var n: Node = todo.pop_back()
+		todo.append_array(n.get_children())
+		if String(n.name).begins_with("PipeGallery"):
+			got_g += 1
+		elif String(n.name).begins_with("SewerMain"):
+			got_s += 1
+	assert_eq(got_g, want_g, "every gallery is built")
+	assert_eq(got_s, want_s, "every sewer is built")
+
+
+## Spike 4 (spatial truth): every leg runs along floors, through shafts and stairwells or along the street, never through
+## a solid facade, roof or ground; and the check catches a leg whose stairwell is missing.
+func test_route_never_crosses_solid() -> void:
+	var s: Dictionary = _slice()
+	assert_eq(NetrunDioramaBridge.leg_violations(s).size(), 0, "no leg crosses a solid facade or the ground: %s" % str(NetrunDioramaBridge.leg_violations(s)))
+	var bad: Dictionary = s.duplicate(true)
+	bad["up_shafts"] = []
+	bad["shafts"] = []
+	assert_gt(NetrunDioramaBridge.leg_violations(bad).size(), 0, "a leg with no stairwell or shaft is caught")
+
+
+## Spike 4 (room variety): every room has a look (host, variant, temperature), and no two neighbouring rooms of one kind
+## share a variant.
+func test_rooms_vary() -> void:
+	var s: Dictionary = _slice()
+	for r: Dictionary in s["rooms"]:
+		assert_true(r.has("variant") and r.has("host") and r.has("temp"), "room %d has a look" % int(r["id"]))
+	var st: Array = _street()
+	var res: Dictionary = st[0]
+	var inp: Dictionary = st[1]
+	# eight rooms of one kind in a row: neighbours differ
+	var rooms: Dictionary = {}
+	var rin: Array = []
+	for i in 8:
+		rooms[100 + i] = Rect2(150 + 480 * i, 100, 360, 240)
+		rin.append({"id": 100 + i, "up": false, "state": "ahead", "name": "Router", "col": i, "row": 0})
+	res["rooms"] = rooms
+	res["picks"] = {}
+	inp["rooms"] = rin
+	inp["links"] = []
+	var s2: Dictionary = NetrunDioramaBridge.slice_from(res, inp, kit, def, {}, -1, 6)
+	var by: Dictionary = {}
+	for r2: Dictionary in s2["rooms"]:
+		by[int(r2["id"])] = int(r2["variant"])
+	for i in 7:
+		assert_ne(int(by[100 + i]), int(by[101 + i]), "neighbours %d and %d differ" % [100 + i, 101 + i])

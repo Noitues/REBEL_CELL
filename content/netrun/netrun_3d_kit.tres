@@ -8,15 +8,43 @@ seed = 1
 dims = {
 "ac_share": 0.3,
 "bridge": {
+"bands_always": ["clay"],
+"corp_types": ["corp_tower", "office_tower", "office_slab"],
+"rock_beds": [{
+"m": 1.6,
+"mat": "stratum_rock",
+"name": "rock"
+}, {
+"m": 0.9,
+"mat": "stratum_shale",
+"name": "shale"
+}, {
+"m": 2.2,
+"mat": "stratum_rock",
+"name": "rock"
+}, {
+"m": 0.5,
+"mat": "stratum_water",
+"name": "seep"
+}, {
+"m": 1.8,
+"mat": "stratum_shale",
+"name": "shale"
+}],
+"steam_n": 3,
+"up_shaft_head_m": 2.2,
+"variants": 8,
+"vol_shift_m": 1.6,
+"vol_shift_tries": 8,
 "band_mat": {
 "clay": "stratum_clay",
 "fill": "stratum_fill",
 "rock": "stratum_rock",
 "water_table": "stratum_water"
 },
-"blade_share": 0.6,
+"blade_share": 0.9,
 "blade_words": PackedStringArray("TEA", "RAMEN", "BAR", "PHARM", "HOTEL"),
-"cable_ys": [-1.5, -5.4, -12.4, -14.8],
+"cable_ys": [-1.5, -5.4],
 "car_every_m": 16.0,
 "gallery_depth_m": 4.5,
 "gap_px": 120.0,
@@ -28,9 +56,9 @@ dims = {
 "shaft_open_z1": 4.0,
 "shaft_z0": 1.0,
 "shop_max_m": 6.5,
-"shop_min_m": 3.0,
-"shop_share": 0.6,
-"shop_words": PackedStringArray("NOODLES 24H", "REPAIR", "PAWN", "NOODLES", "CLINIC", "ARCADE"),
+"shop_min_m": 2.4,
+"shop_share": 0.75,
+"shop_words": PackedStringArray("NOODLES 24H", "RAMEN", "NOODLES", "KARAOKE", "DUMPLINGS", "NOODLES 24H"),
 "strata_m": {
 "clay": 3.5,
 "fill": 2.8,
@@ -65,6 +93,23 @@ dims = {
 }
 },
 "cable_glow_k": 2.4,
+"room_look": {
+"cold": Color(0.7, 0.86, 1, 1),
+"corp_floor": "floor_epoxy",
+"corp_wall": "panel_clean",
+"kind_props": {
+"cache": ["cache", "router"],
+"mainframe": ["mainframe", "server_rack"],
+"router": ["router", "terminal", "cache", "router", "terminal", "router", "cache", "terminal"],
+"server_rack": ["server_rack", "mainframe"],
+"terminal": ["terminal", "router", "terminal", "cache"],
+"vault": ["vault"]
+},
+"screen_mix": 0.45,
+"warm": Color(1, 0.66, 0.38, 1),
+"work_grime": 0.6
+},
+"stairwell_depth_m": 2.6,
 "state_light_k": {
 "ahead": 0.45,
 "current": 1.1,
@@ -89,9 +134,10 @@ dims = {
 "pick": {
 "ax": 0.0,
 "ay": 0.0,
+"cut_px": 4.0,
 "pad": 6.0,
 "side": "inside",
-"tilt": -2.0
+"tilt": -3.5
 },
 "vault": {
 "ax": 0.0,
@@ -224,6 +270,12 @@ dims = {
 "win_w": 1.25
 }
 materials = {
+"stratum_shale": {
+"albedo": Color(0.16, 0.12, 0.2, 1),
+"pattern": 7,
+"rough": 0.85,
+"scale": Vector2(1.4, 0.8)
+},
 "metal_fin": {
 "albedo": Color(0.2, 0.22, 0.28, 1),
 "metal": 0.6,

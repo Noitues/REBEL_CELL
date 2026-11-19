@@ -64,22 +64,42 @@ static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3
 		out["buildings"].append({"id": String(b.get("bid", "")), "x0": m(float(b["x0"]), kit), "x1": m(float(b["x1"]), kit),
 			"storeys": int(ceil(float(b.get("storeys", 3.0)))), "type": t, "family": String(fam.get(t, fam.get("_", "concrete"))),
 			"age": float(b.get("age", 0.5)), "wealth": float(wl.get(t, wl.get("_", 0.4)))})
+	_room_looks(out, inp, res, bd, seed, street)
 	# ---- strata: the PG8a ground bands in order (paving, then each band its thickness; the last to the section floor)
 	var th: Dictionary = bd.get("strata_m", {})
 	var org: Vector2 = res.get("origin", Vector2.ZERO)
 	var floor_m: float = -m(size.y + org.y, kit)
 	var y: float = -float(th.get("paving", 0.6))
 	out["strata"].append({"name": "paving", "mat": "stratum_paving", "y0": 0.0, "y1": y})
-	var bands: Array = inp.get("bands", ["fill", "rock"])
+	var bands: Array = (inp.get("bands", ["fill", "rock"]) as Array).duplicate()
+	for k0: Variant in bd.get("bands_always", []):
+		if not bands.has(String(k0)):
+			bands.insert(mini(1, bands.size()), String(k0))  # e.g. clay under the fill, as the lab slice
 	for i in bands.size():
 		var k: String = String(bands[i])
-		var yb: float = floor_m if i == bands.size() - 1 else y - float(th.get(k, 2.5))
+		var last: bool = i == bands.size() - 1
+		var yb: float = floor_m if last else y - float(th.get(k, 2.5))
+		if last and k == "rock":
+			# spike 4: the rock in beds (plum rock and darker shale, a seam of indigo seep) so the floor is never one plane
+			var beds: Array = bd.get("rock_beds", [])
+			var bi: int = 0
+			while y > yb + 0.5 and not beds.is_empty():
+				var bed: Dictionary = beds[bi % beds.size()]
+				var y2: float = maxf(y - float(bed.get("m", 2.0)), yb)
+				out["strata"].append({"name": "%s_%d" % [String(bed.get("name", "rock")), bi], "mat": String(bed.get("mat", "stratum_rock")), "y0": y, "y1": y2})
+				y = y2
+				bi += 1
+			if y > yb:
+				out["strata"].append({"name": "rock_end", "mat": "stratum_rock", "y0": y, "y1": yb})
+			y = yb
+			continue
 		out["strata"].append({"name": k, "mat": String((bd.get("band_mat", {}) as Dictionary).get(k, "stratum_fill")), "y0": y, "y1": yb})
 		y = yb
 	# ---- route legs by state, and a shaft in every gap a leg runs under grade in
 	var lift: float = float(bd.get("route_lift_m", 0.3))
 	var gap_m: float = m(float(bd.get("gap_px", 120.0)), kit)
 	var shafts: Dictionary = {}  # gap x (cm) -> {x0, x1, y_bot}
+	var ups_sh: Dictionary = {}  # gap x (cm) -> {x0, x1, y0, y1}: a stairwell cut into the facade above grade
 	var adj: Dictionary = {}
 	for l: Variant in inp.get("links", []):
 		var a: int = int((l as Array)[0])
@@ -92,7 +112,7 @@ static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3
 		var st: String = _leg_state(String(states[a]), String(states[b2]))
 		if st == "":
 			continue
-		var leg: Dictionary = _leg(room_m[a], room_m[b2], lift, zc, gap_m, shafts)
+		var leg: Dictionary = _leg(room_m[a], room_m[b2], lift, zc, gap_m, shafts, ups_sh)
 		leg["state"] = st
 		leg["a"] = a
 		leg["b"] = b2
@@ -101,11 +121,17 @@ static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3
 	if vault_id >= 0 and room_m.has(vault_id):
 		var path: Array = _path_to(adj, states, vault_id)
 		for i in path.size() - 1:
-			var leg2: Dictionary = _leg(room_m[path[i]], room_m[path[i + 1]], lift, zc, gap_m, shafts)
+			var leg2: Dictionary = _leg(room_m[path[i]], room_m[path[i + 1]], lift, zc, gap_m, shafts, ups_sh)
 			leg2["state"] = "ahead"
 			leg2["a"] = int(path[i])
 			leg2["b"] = int(path[i + 1])
 			out["route"].append(leg2)
+	var ux: Array = ups_sh.keys()
+	ux.sort()
+	out["up_shafts"] = []
+	for k3: Variant in ux:
+		var us: Dictionary = ups_sh[k3]
+		out["up_shafts"].append({"x0": float(us["x0"]), "x1": float(us["x1"]), "y0": float(us["y0"]), "y1": float(us["y1"]) + float(bd.get("up_shaft_head_m", 2.2))})
 	var gx: Array = shafts.keys()
 	gx.sort()
 	for k2: Variant in gx:
@@ -117,11 +143,32 @@ static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3
 	out["sewers"] = []
 	out["galleries"] = []
 	var placed: Array = []
-	for v: Dictionary in inp.get("under", []):
+	var vols: Array = (inp.get("under", []) as Array).duplicate()
+	# spike 4: the big volumes (vaults, sumps, pump rooms, the deep corridor) claim the free band first, then the rest
+	vols.sort_custom(func(p: Dictionary, q: Dictionary) -> bool:
+		var ap: float = (float(p["x1"]) - float(p["x0"])) * (float(p["y1"]) - float(p["y0"]))
+		var aq: float = (float(q["x1"]) - float(q["x0"])) * (float(q["y1"]) - float(q["y0"]))
+		return ap > aq if not is_equal_approx(ap, aq) else String(p.get("id", "")) < String(q.get("id", "")))
+	for v: Dictionary in vols:
 		var form: String = String(v.get("form", ""))
 		var kind2: String = String(v.get("kind", ""))
 		var vr := Rect2(m(float(v["x0"]), kit), -m(float(v["y1"]), kit), m(float(v["x1"]) - float(v["x0"]), kit), m(float(v["y1"]) - float(v["y0"]), kit))
-		if form == "slab" or vr.size.x < 1.0 or vr.size.y < 0.6 or _meets(vr.grow(0.3), room_m.values()) 				or _meets_shafts(vr, out["shafts"]) or _meets(vr.grow(0.2), placed):
+		if form == "duct_bank":
+			# a duct bank is a cable bundle where the ground is free, not a gallery
+			if not _meets(vr.grow(0.2), room_m.values()) and not _meets_shafts(vr, out["shafts"]):
+				out["under_dress"]["cables"].append({"id": "db_" + String(v.get("id", "")), "n": 3, "x0": vr.position.x, "x1": vr.end.x, "y": vr.position.y})
+			continue
+		# inside its column, clear of the gaps (the shafts stand there)
+		vr = vr.grow_individual(-float(bd.get("vol_inset_m", 0.5)), 0.0, -float(bd.get("vol_inset_m", 0.5)), 0.0)
+		if form == "slab" or vr.size.x < 1.0 or vr.size.y < 0.6:
+			continue
+		var tries: int = 0
+		while tries < int(bd.get("vol_shift_tries", 8)) and (_meets(vr.grow(0.3), room_m.values()) or _meets_shafts(vr, out["shafts"])
+				or _meets(vr.grow(0.2), placed)):
+			# spike 4: down below what it meets, a band at a time, never under the section floor
+			vr.position.y -= float(bd.get("vol_shift_m", 1.6))
+			tries += 1
+		if vr.position.y < floor_m + 0.6 or _meets(vr.grow(0.3), room_m.values()) or _meets_shafts(vr, out["shafts"]) or _meets(vr.grow(0.2), placed):
 			continue
 		if (out["sewers"] as Array).size() + (out["galleries"] as Array).size() >= int(bd.get("max_vols", 12)):
 			break
@@ -138,6 +185,79 @@ static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3
 	return out
 
 
+## Spike 4: each room's look: its host ("corp" when the building over it is a corp / office type: clean cold glass;
+## else "work": warm clutter), a variant drawn from its id and pick (prop set, mirror, wear), never the same as its left
+## or upper neighbour's of the same kind, and a light temperature (cold for corp, warm for work, by the draw).
+static func _room_looks(out: Dictionary, inp: Dictionary, res: Dictionary, bd: Dictionary, seed: int, street: String) -> void:
+	var corp_types: Array = bd.get("corp_types", ["corp_tower", "office_tower", "office_slab"])
+	var nv: int = int(bd.get("variants", 8))
+	var cells: Dictionary = {}  # Vector2i(col, row signed) -> {kind, variant}
+	var info: Dictionary = {}
+	for r0: Dictionary in inp.get("rooms", []):
+		info[int(r0["id"])] = r0
+	var rooms: Array = out["rooms"]
+	rooms.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return int(p["id"]) < int(q["id"]))
+	for r: Dictionary in rooms:
+		var id: int = int(r["id"])
+		var ri: Dictionary = info.get(id, {})
+		var col: int = int(ri.get("col", 0))
+		var row: int = int(ri.get("row", 0)) * (1 if bool(r["up"]) else -1) + (0 if bool(r["up"]) else -1)
+		var cx: float = (float(r["x0"]) + float(r["x1"])) * 0.5
+		var host: String = "work"
+		for b: Dictionary in out["buildings"]:
+			if float(b["x0"]) <= cx and cx < float(b["x1"]) and corp_types.has(String(b["type"])):
+				host = "corp"
+		var v: int = int(u(seed, street, ["room", id, String(res.get("picks", {}).get(id, ""))]) * float(nv))
+		for i in nv:
+			var clash: bool = false
+			for nb: Vector2i in [Vector2i(col - 1, row), Vector2i(col, row + 1), Vector2i(col, row - 1)]:
+				var c: Dictionary = cells.get(nb, {})
+				if not c.is_empty() and String(c["kind"]) == String(r["kind"]) and int(c["variant"]) == v:
+					clash = true
+			if not clash:
+				break
+			v = (v + 1) % nv
+		cells[Vector2i(col, row)] = {"kind": String(r["kind"]), "variant": v}
+		var tu: float = u(seed, street, ["room", id, "temp"])
+		r["host"] = host
+		r["variant"] = v
+		r["mirror"] = v % 2 == 1
+		r["wear"] = (v / 2) % 4
+		r["temp"] = (-0.45 - 0.4 * tu) if host == "corp" else (0.1 + 0.55 * tu)
+
+
+## Spike 4 (spatial truth): the route's segments that cross solid ground or a solid facade: every sample along a leg must
+## be inside a room, a shaft (under grade), a stairwell cut in the facade (above grade), or the street's band at grade.
+## [{leg, i, at}] for each offending segment (empty: truthful). Pure.
+static func leg_violations(s: Dictionary, step_m: float = 0.25) -> Array[Dictionary]:
+	var open: Array[Rect2] = []
+	for r: Dictionary in s.get("rooms", []):
+		open.append(Rect2(float(r["x0"]), float(r["y0"]), float(r["x1"]) - float(r["x0"]), float(r["y1"]) - float(r["y0"])).grow(0.35))
+	for sh: Dictionary in s.get("shafts", []):
+		open.append(Rect2(float(sh["x0"]), float(sh["y_bot"]), float(sh["x1"]) - float(sh["x0"]), -float(sh["y_bot"]) + 0.6).grow(0.05))
+	for us: Dictionary in s.get("up_shafts", []):
+		open.append(Rect2(float(us["x0"]), float(us["y0"]), float(us["x1"]) - float(us["x0"]), float(us["y1"]) - float(us["y0"])).grow(0.05))
+	var out: Array[Dictionary] = []
+	var legs: Array = s.get("route", [])
+	for li in legs.size():
+		var pts: Array = (legs[li] as Dictionary).get("pts", [])
+		for i in pts.size() - 1:
+			var a: Vector3 = pts[i]
+			var b: Vector3 = pts[i + 1]
+			var n: int = maxi(1, int(ceil(Vector2(b.x - a.x, b.y - a.y).length() / step_m)))
+			for k in n + 1:
+				var q: Vector3 = a.lerp(b, float(k) / float(n))
+				var ok: bool = absf(q.y) <= 0.35  # the street's band at grade
+				for o: Rect2 in open:
+					if o.has_point(Vector2(q.x, q.y)):
+						ok = true
+						break
+				if not ok:
+					out.append({"leg": li, "i": i, "at": Vector2(q.x, q.y)})
+					break
+	return out
+
+
 ## A leg's state from its rooms' states: walked (between walked / current rooms), next (current -> next), else none.
 static func _leg_state(sa: String, sb: String) -> String:
 	if sa == "walked" and (sb == "walked" or sb == "current"):
@@ -150,7 +270,7 @@ static func _leg_state(sa: String, sb: String) -> String:
 ## A leg from room `a` to room `b` (m): a's floor to the gap between them, along the gap (down or up, across the street at
 ## grade), b's floor into b: {pts: [Vector3], z on the facade (0) above grade and on the cut (zc) under it}. A gap a leg
 ## runs under grade in widens `shafts`. Pure.
-static func _leg(a: Rect2, b: Rect2, lift: float, zc: float, gap_m: float, shafts: Dictionary) -> Dictionary:
+static func _leg(a: Rect2, b: Rect2, lift: float, zc: float, gap_m: float, shafts: Dictionary, ups: Dictionary = {}) -> Dictionary:
 	var ya: float = a.position.y + lift
 	var yb: float = b.position.y + lift
 	var gx0: float = 0.0
@@ -173,11 +293,21 @@ static func _leg(a: Rect2, b: Rect2, lift: float, zc: float, gap_m: float, shaft
 			pts.append(Vector3(xg, 0.0, za))
 			pts.append(Vector3(xg, 0.0, zb))
 		pts.append(Vector3(xg, yb, zb))
-		if minf(ya, yb) < 0.0:
-			var k: int = int(round(xg * 100.0))
-			var sh: Dictionary = shafts.get(k, {"x0": gx0, "x1": gx1, "y_bot": 0.0})
-			sh["y_bot"] = minf(float(sh["y_bot"]), minf(ya, yb) - lift)
-			shafts[k] = sh
+	# spike 4 (spatial truth): the gap the leg runs through is open: above grade a stairwell / passage cut in the facade
+	# from the lower floor (or grade) to the upper one, under grade a shaft down to the lower floor
+	var hi: float = maxf(ya, yb)
+	var lo: float = minf(ya, yb)
+	if hi > 0.0:
+		var ku: int = int(round(xg * 100.0))
+		var us: Dictionary = ups.get(ku, {"x0": gx0, "x1": gx1, "y0": INF, "y1": -INF})
+		us["y0"] = minf(float(us["y0"]), maxf(lo, 0.0) - lift)
+		us["y1"] = maxf(float(us["y1"]), hi)
+		ups[ku] = us
+	if lo < 0.0:
+		var k: int = int(round(xg * 100.0))
+		var sh: Dictionary = shafts.get(k, {"x0": gx0, "x1": gx1, "y_bot": 0.0})
+		sh["y_bot"] = minf(float(sh["y_bot"]), lo - lift)
+		shafts[k] = sh
 	pts.append(Vector3(b.get_center().x, yb, zb))
 	return {"pts": pts}
 
@@ -306,7 +436,7 @@ static func _dress_street(out: Dictionary, bd: Dictionary, def3d: NetrunKit3dDef
 			"z": lerpf(5.6, 7.4, u(seed, street, ["car", k, "z"])), "right": u(seed, street, ["car", k, "r"]) < 0.5})
 	out["drones"].append({"id": "d1", "at": Vector3(lerpf(x1 * 0.3, x1 * 0.7, u(seed, street, ["drone"])), gf + 3.0, 6.0),
 		"col": cols[1 % cols.size()]})
-	for k2 in 2:
+	for k2 in int(bd.get("steam_n", 2)):
 		var sx2: float = lerpf(2.0, x1 - 2.0, u(seed, street, ["steam", k2]))
 		if not _meets(Rect2(sx2 - 1.0, -1.0, 2.0, 2.0), shaft_rects):
 			out["steam"].append({"id": "v%d" % k2, "at": Vector3(sx2, 0.0, lerpf(5.8, 8.2, u(seed, street, ["steam", k2, "z"]))), "h": 3.0})
@@ -334,7 +464,8 @@ static func _dress_under(out: Dictionary, bd: Dictionary, seed: int, street: Str
 				out["under_dress"]["rubble"].append({"id": "rb%d" % k, "n": n, "x0": sp.x, "x1": sp.y, "y0": band.x, "y1": band.y})
 			k += 1
 	k = 0
-	for cy: float in bd.get("cable_ys", [-1.5]):
+	var cys: Array = (bd.get("cable_ys", [-1.5]) as Array).duplicate()
+	for cy: float in cys:
 		for sp2: Vector2 in free_spans(0.0, x1, cy - 0.1, cy + 0.6, voids, 0.3):
 			if sp2.y - sp2.x > 2.0:
 				out["under_dress"]["cables"].append({"id": "cr%d" % k, "n": 2 + int(u(seed, street, ["cable", k]) * 3.0), "x0": sp2.x, "x1": sp2.y, "y": cy})

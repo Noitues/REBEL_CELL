@@ -17,10 +17,10 @@ placements map onto `NetrunModuleKit` instances. The stub is `scripts/city3d/net
 | Composer | 3D module | State |
 |---|---|---|
 | room (col, row, up, kind, state, name) and its composed rect `res.rooms[id]` | `room()` shell cut open at z 0 (up) or `cut_z` (down), props and light preset by kind, light by state | done |
-| `res.picks[id]` kind (neighbour-aware) | the room kind (light preset; unknown kinds fall back to `bridge.kind_fallback`) | kind done; variants not yet |
+| `res.picks[id]` kind and variant (neighbour-aware) | the room kind (light preset); the pick string seeds the room's variant: prop set (`room_look.kind_props`), mirror, wear, light temperature; corp / work host by the building over it | done (spike 4) |
 | building span (bid, x0, x1, storeys, type, age) | `facade()`: family and A-208 wealth by type (`bridge.type_family` / `type_wealth`), corp fronts dressed | done |
 | PG8a ground bands (`inp.bands`) | `strata()` slabs, thickness by kind (`bridge.strata_m`), the last to the section floor | done |
-| PG8a volumes (sewer sections, cable vaults, sumps, pump rooms, duct banks, the deep corridor) | `sewer()` per sewer section, `gallery()` per other volume clear of rooms and shafts (at most `max_vols`) | done |
+| PG8a volumes (sewer sections, cable vaults, sumps, pump rooms, duct banks, the deep corridor) | `sewer()` per sewer section, `gallery()` per other volume (inset into its column, shifted down into free ground when it meets a room; big first), duct banks as cable bundles (at most `max_vols`) | done (spike 4) |
 | a link that runs under grade (R2c: grade is crossed only inside a shaft) | `stair_shaft()` in its gap, one per gap | done |
 | route legs (walked / next / the ahead path to the vault) | L4 pencil (`NetrunN3dMarks`), never 3D geometry (A-214) | done |
 | YOU, the picks' numbers and names, the vault (R2c restraint) | L4 stickers, one per room, by state | done |

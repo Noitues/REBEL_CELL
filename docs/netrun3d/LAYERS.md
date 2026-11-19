@@ -65,6 +65,14 @@ overlay.
   through run_windowed. It writes the three r2c shots, `timing_n3d3.json` (the stage's layers and the root, CPU and GPU
   summed), `slice_n3d3.txt` and each layer alone.
 
+## Spike 4
+- **Rooms.** Each room's look comes from the bridge (`host`, `variant`, `mirror`, `temp`, `wear`); the lab's rooms fall
+  back to a hash of their id. See `NetrunModuleKit.room_look` and `dims.room_look`.
+- **Stairwells.** Legs climb above grade only in stairwells cut into the facade (`slice.up_shafts`). The street layer is
+  holed over them and the rooms layer draws the stairs.
+- **Check.** `NetrunDioramaBridge.leg_violations` lists any route sample outside a room, shaft, stairwell or the street
+  band.
+
 ## Lab
 - **Scene.** `tools/netrun3d/n3d_lab.tscn`. Run it windowed via `python tools/run_windowed.py` only.
 - **Sliders.** Per layer: exposure, saturation, ambient, key and glow. Globally: grime, room light and tilt.
