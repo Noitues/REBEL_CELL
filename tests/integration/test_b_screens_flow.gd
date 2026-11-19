@@ -29,8 +29,9 @@ func after_each() -> void:
 
 func _new() -> void:
 	var title: Control = game.view
-	(title.get("seed_edit") as LineEdit).text = str(SEED)
 	title.call("press_new")
+	(title.get("seed_edit") as LineEdit).text = str(SEED)
+	title.call("confirm_new")
 
 
 ## Plays move `m` through the shown view the way a player would; returns the session's answer.

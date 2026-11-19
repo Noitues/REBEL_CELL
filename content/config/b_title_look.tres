@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="BTitleLook" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/b/b_title_look.gd" id="1_look"]
-[ext_resource type="Resource" path="res://content/config/title_city_backdrop.tres" id="2_city"]
+[ext_resource type="Resource" path="res://content/config/b_title_city_backdrop.tres" id="2_city"]
 
 [resource]
 script = ExtResource("1_look")

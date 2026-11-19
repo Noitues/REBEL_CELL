@@ -72,6 +72,11 @@ func _run() -> void:
 	for sz in SIZES:
 		await _size(sz)
 		await _shot("title_save_%d" % sz.x)
+	await _size(SIZES[0])
+	game.view.call("press_new")
+	await _shot("title_new_dialog_1920")
+	(game.view.get("_confirm") as ConfirmDialog).decline()
+	await _frames(30)
 	await _size(SIZES[1])
 	game.view.call("show_options")
 	await _shot("title_options_1280")

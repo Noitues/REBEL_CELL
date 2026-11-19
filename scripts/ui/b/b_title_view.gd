@@ -28,8 +28,6 @@ const PLAN_SEPARATION := 8
 const VERB_PX := 36.0
 const VERB_TILTS: Array[float] = [-2.0, 1.5, -1.0]
 const MOTTO_TILT := 3.0
-const SEED_BOX_W := 120.0
-const SEED_GAP := 10
 ## How dark the page lies over the city when the 3D city cannot be drawn (headless, no renderer).
 const CITY_DIM := 0.58
 
@@ -75,9 +73,34 @@ func setup(g: BGame) -> void:
 	_focus_first.call_deferred()
 
 
-## NEW CAMPAIGN with the seed in the field (a bad number falls back to the default seed).
+## OVERTHROW: opens the kit's confirm with the seed in its field (shown, editable: the same seed replays the same
+## campaign); START begins the campaign (a bad number falls back to the default seed), CANCEL closes it.
 func press_new() -> void:
+	if _overlay != null or confirm_visible():
+		return
+	seed_edit = LineEdit.new()
+	seed_edit.name = "Seed"
+	seed_edit.text = str(_fresh_seed())
+	seed_edit.select_all_on_focus = true
+	var d := ConfirmDialog.new(tr("SEED"), "START", "CANCEL", "NEW CAMPAIGN")
+	d.add_field(seed_edit)
+	d.resized.connect(func() -> void: d.position = ((size - d.size) * 0.5).floor())
+	d.position = ((size - d.custom_minimum_size) * 0.5).floor()
+	d.confirmed.connect(_start_new)
+	d.cancelled.connect(func() -> void: _confirm = null)
+	_confirm = d
+	add_child(d)
+
+
+## START in the open new-campaign dialog (the same answer as its sticker).
+func confirm_new() -> void:
+	if confirm_visible():
+		_confirm.accept()
+
+
+func _start_new() -> void:
 	var t: String = seed_edit.text.strip_edges()
+	_confirm = null
 	game.new_campaign(int(t) if t.is_valid_int() else DEFAULT_SEED)
 
 
@@ -171,9 +194,8 @@ func _build_verbs(rows: Control) -> void:
 		Callable(), tr("No tutorial in this build."))
 	sim.name = "Simulate"
 	var over := _verb(rows, VERB_OVERTHROW, VerbSticker.Fill.BLUE, LOOK.verb_word(VERB_OVERTHROW).length() - 2,
-		tr("a new campaign on this seed"), press_new, tr("Start a new campaign from the seed beside it."))
+		tr("a new campaign on a seed"), press_new, tr("Start a new campaign: the seed is asked first."))
 	over.name = "Overthrow"
-	_add_seed_field(over.get_parent().get_parent() as HBoxContainer)
 	# Every sticker slot takes the widest sticker's size, so the chips line up; rows keep the concept's pitch.
 	var w := 0.0
 	var h := PencilPlan.row_pitch()
@@ -233,22 +255,6 @@ func _verb(rows: Control, id: StringName, fill: int, fist: int, line: String, on
 	rows.add_child(row)
 	verbs[id] = s
 	return s
-
-
-## The seed of the new campaign, at the right of OVERTHROW's chip (shown, editable: the same seed replays the same campaign).
-func _add_seed_field(row: HBoxContainer) -> void:
-	var box := HBoxContainer.new()
-	box.name = "SeedField"
-	box.add_theme_constant_override("separation", SEED_GAP)
-	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	box.add_child(Chrome.caps_label(tr("SEED"), UiTheme.CAPTION, Palette.TEXT_MID))
-	seed_edit = LineEdit.new()
-	seed_edit.name = "Seed"
-	seed_edit.text = str(_fresh_seed())
-	seed_edit.custom_minimum_size.x = SEED_BOX_W
-	seed_edit.text_submitted.connect(func(_t: String) -> void: press_new())
-	box.add_child(seed_edit)
-	row.add_child(box)
 
 
 ## MORE: the rest of the menu with its key hints. A row with no screen behind it in Campaign B shows disabled, with no hint.

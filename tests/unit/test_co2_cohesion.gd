@@ -387,3 +387,76 @@ func test_settings_panel_shows_no_pad_prompts() -> void:
 	assert_not_null(toggle, "the toggle hint is there")
 	var chip := toggle.get_child(1) as Control
 	assert_eq(InputPrompt.chip_label(chip).text, InputPrompt.chip_text(&"ui_accept"), "its key is the keyboard's")
+
+
+## CO2 batch 3 kit 1: no kit dialog prints a pad-letter chip ("[A]", "[hold B]", "[X]", "[Y]"); the commit reads
+## [ENTER] and the safe answer [ESC]. Every text under the dialog is read: labels, buttons and the stickers' lines.
+func test_kit_dialogs_show_no_pad_letter_chips() -> void:
+	var re := RegEx.create_from_string("[[](HOLD )?[ABXY][]]")  # on the upper-cased text
+	var dialogs: Array[ConfirmDialog] = [ConfirmDialog.new("Go?", "GO", "CANCEL"), ExitDialogs.quit(true),
+		ExitDialogs.quit(false), ExitDialogs.abandon_run({"operative": "VEX"}), ExitDialogs.abandon_campaign({}, "Solace")]
+	for d in dialogs:
+		add_child_autofree(d)
+	await wait_physics_frames(2)
+	for d in dialogs:
+		var words := PackedStringArray()
+		for n in d.find_children("*", "Control", true, false):
+			if n is Label:
+				words.append((n as Label).text)
+			elif n is Button:
+				words.append((n as Button).text)
+			if n is SendItSticker:
+				words.append((n as SendItSticker)._line_words())
+		var all := " | ".join(words)
+		assert_null(re.search(all.to_upper()), "%s: no pad-letter chip in %s" % [d.name, all])
+		assert_true(all.to_upper().contains(ConfirmDialog.YES_HINT), "%s: the commit says [ENTER]" % d.name)
+		assert_true(all.to_upper().contains(ConfirmDialog.NO_HINT), "%s: the safe answer says [ESC]" % d.name)
+
+
+## CO2 batch 3 kit 1: Enter commits wherever the focus is (CANCEL has it by default); Esc and the unprinted A / B
+## keys still answer.
+func test_confirm_dialog_enter_commits_and_letters_still_work() -> void:
+	for key: int in [KEY_ENTER, KEY_A]:
+		var d := ConfirmDialog.new("Go?", "GO", "CANCEL")
+		add_child_autofree(d)
+		await wait_physics_frames(2)
+		d.no_button.grab_focus()
+		var said := [""]
+		d.confirmed.connect(func() -> void: said[0] = "yes")
+		d.cancelled.connect(func() -> void: said[0] = "no")
+		await _press(key)
+		await wait_physics_frames(1)
+		assert_eq(said[0], "yes", "%s commits" % OS.get_keycode_string(key))
+	for key: int in [KEY_ESCAPE, KEY_B]:
+		var d := ConfirmDialog.new("Go?", "GO", "CANCEL")
+		add_child_autofree(d)
+		await wait_physics_frames(2)
+		var said := [""]
+		d.confirmed.connect(func() -> void: said[0] = "yes")
+		d.cancelled.connect(func() -> void: said[0] = "no")
+		await _press(key)
+		await wait_physics_frames(1)
+		assert_eq(said[0], "no", "%s answers no" % OS.get_keycode_string(key))
+
+
+func _press(key: int) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = key
+		e.physical_keycode = key
+		e.pressed = down
+		Input.parse_input_event(e)
+		Input.flush_buffered_events()
+		await wait_physics_frames(1)
+
+
+## CO2 batch 3 look 2: the title's city backdrop is blurred evenly, as the round 33 plate (no sharper strip at
+## mid-height): its sharp share is 0 on every pixel row at 1080 and 720.
+func test_title_backdrop_blur_is_uniform() -> void:
+	var look := load("res://content/config/b_title_city_backdrop.tres") as CityBackdropLook
+	for h: int in [1080, 720]:
+		var sharp := 0
+		for y in h:
+			if look.focus_at(Vector2(0.5, (float(y) + 0.5) / float(h))) > 0.0:
+				sharp += 1
+		assert_eq(sharp, 0, "no sharper rows at %d" % h)

@@ -2011,6 +2011,7 @@ FIELD SUPPLY,FIELD SUPPLY
 FIGHT,FIGHT
 FIGHT LOST,FIGHT LOST
 FIGHT WON,FIGHT WON
+FIGHTS,FIGHTS
 FILED,FILED
 FINAL RACK: %s danger,FINAL RACK: %s danger
 FINAL TARGET  %s,FINAL TARGET  %s
@@ -3034,6 +3035,7 @@ No segment it can target.,No segment it can target.
 No such payload.,No such payload.
 No such site.,No such site.
 No threats can reach your network.,No threats can reach your network.
+No tutorial in this build.,No tutorial in this build.
 No unit reaches our HQ this round.,No unit reaches our HQ this round.
 No. %s,No. %s
 "No. %s, closed after raid %d","No. %s, closed after raid %d"
@@ -3231,6 +3233,7 @@ Pick two operatives.,Pick two operatives.
 Pick up,Pick up
 Pick up Firmware or a slice and move it onto a slot to put it there.,Pick up Firmware or a slice and move it onto a slot to put it there.
 Pick up the campaign saved most recently.,Pick up the campaign saved most recently.
+Pick up the saved campaign.,Pick up the saved campaign.
 Picked: %d of %d Schematics,Picked: %d of %d Schematics
 Picking a chip up and moving it onto a slot of the small spinner picks it too.,Picking a chip up and moving it onto a slot of the small spinner picks it too.
 Picking it up and moving it onto a slot of the small spinner picks it too.,Picking it up and moving it onto a slot of the small spinner picks it too.
@@ -3936,6 +3939,7 @@ Start a new campaign in slot %s.,Start a new campaign in slot %s.
 "Start a new campaign with this plan: the target, ICE, home server, crew and city seed.","Start a new campaign with this plan: the target, ICE, home server, crew and city seed."
 Start a new campaign.,Start a new campaign.
 Start a new campaign: pick the corporation to bring down.,Start a new campaign: pick the corporation to bring down.
+Start a new campaign: the seed is asked first.,Start a new campaign: the seed is asked first.
 Start from code,Start from code
 Start the defense: the raid plays out on the map; the result matches the forecast.,Start the defense: the raid plays out on the map; the result matches the forecast.
 Starting Bug Card,Starting Bug Card
@@ -3943,6 +3947,7 @@ Station %s,Station %s
 Station %s on %s: the class's station bonus helps it hold in raids. Pick another node on the map to pin them elsewhere.,Station %s on %s: the class's station bonus helps it hold in raids. Pick another node on the map to pin them elsewhere.
 Stationed on %s.,Stationed on %s.
 Stationing %s on %s would change: %s.,Stationing %s on %s would change: %s.
+Stats,Stats
 Stats & achievements,Stats & achievements
 Statuses & precision,Statuses & precision
 Steam Deck,Steam Deck
@@ -4453,7 +4458,6 @@ Tabs,Tabs
 Take,Take
 Take at most %d pip of damage,Take at most %d pip of damage
 Take nothing from this payout.,Take nothing from this payout.
-Take the city one site at a time,Take the city one site at a time
 Take the lit sticker and go on.,Take the lit sticker and go on.
 Taken Raid Strength,Taken Raid Strength
 "Taken: %s, added to your deck.","Taken: %s, added to your deck."
@@ -5011,11 +5015,13 @@ a T%d %s,a T%d %s
 "a choice, and its price","a choice, and its price"
 a defense card to pick,a defense card to pick
 "a full run, no objective","a full run, no objective"
+a new campaign on a seed,a new campaign on a seed
 a new street,a new street
+a practice run in a simulated net,a practice run in a simulated net
 a street to hold,a street to hold
 a threat,a threat
-abandon the campaign [hold A],abandon the campaign [hold A]
-"abandon, lose %s [hold A]","abandon, lose %s [hold A]"
+abandon the campaign [hold ENTER],abandon the campaign [hold ENTER]
+"abandon, lose %s [hold ENTER]","abandon, lose %s [hold ENTER]"
 abandoned,abandoned
 action:,action:
 active,active
@@ -5058,7 +5064,6 @@ choose 1 of %d,choose 1 of %d
 claimed,claimed
 clean defense %+d,clean defense %+d
 cleared,cleared
-close,close
 closed,closed
 codex,codex
 complication,complication
@@ -5087,7 +5092,7 @@ elite pool,elite pool
 elite-strength fight,elite-strength fight
 empty,empty
 ends the fight,ends the fight
-erase slot %s [A],erase slot %s [A]
+erase slot %s [ENTER],erase slot %s [ENTER]
 events can heal; the run's end heals fully,events can heal; the run's end heals fully
 every one,every one
 every tab back to its defaults,every tab back to its defaults
@@ -5099,6 +5104,7 @@ exploits,exploits
 falls,falls
 falls: no sentry,falls: no sentry
 fewer,fewer
+fights %d,fights %d
 "filed by: %s, AUDIT %d","filed by: %s, AUDIT %d"
 filed by: security ops,filed by: security ops
 firmware,firmware
@@ -5143,9 +5149,10 @@ in a run,in a run
 install,install
 it costs you %s,it costs you %s
 jack in from the HQ: each run you finish logs a line here,jack in from the HQ: each run you finish logs a line here
-keep fighting [B],keep fighting [B]
+keep fighting [ESC],keep fighting [ESC]
 keep going [B],keep going [B]
-keep running [B],keep running [B]
+keep going [ESC],keep going [ESC]
+keep running [ESC],keep running [ESC]
 kill refund +1 RAM,kill refund +1 RAM
 kills,kills
 kills %d of %d,kills %d of %d
@@ -5262,7 +5269,6 @@ regular,regular
 repair it . build it out . stock the next raid,repair it . build it out . stock the next raid
 replace support,replace support
 rescue an operative,rescue an operative
-reset all,reset all
 restore %d corrupted sector of /root,restore %d corrupted sector of /root
 restore the net,restore the net
 restore: +%d run health,restore: +%d run health
@@ -5293,6 +5299,7 @@ shot dead,shot dead
 slice,slice
 slices,slices
 slot %s,slot %s
+slot 1,slot 1
 slot cost %d   supply %d,slot cost %d   supply %d
 slots,slots
 slots on our server,slots on our server
@@ -5311,7 +5318,6 @@ stock full,stock full
 stock on our server,stock on our server
 "subject's record: %d campaigns won, %d lost, best ICE %s.","subject's record: %d campaigns won, %d lost, best ICE %s."
 supports,supports
-switch tab,switch tab
 system,system
 take 1 implant,take 1 implant
 take 1 of %d,take 1 of %d

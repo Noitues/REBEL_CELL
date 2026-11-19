@@ -81,6 +81,8 @@ func test_title_with_a_save_continues_it() -> void:
 
 func test_overthrow_starts_the_seed_in_the_field() -> void:
 	var t: Control = game.view
-	(t.get("seed_edit") as LineEdit).text = str(SEED)
 	t.call("press_new")
+	assert_true(t.call("confirm_visible"), "OVERTHROW opens the seed confirm")
+	(t.get("seed_edit") as LineEdit).text = str(SEED)
+	t.call("confirm_new")
 	assert_eq(game.gs.c.seed, SEED)

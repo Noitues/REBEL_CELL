@@ -290,8 +290,9 @@ func _covered() -> bool:
 
 
 func test_a_city_campaign_by_the_on_screen_controls() -> void:
-	(game.view.get("seed_edit") as LineEdit).text = str(SEED)
 	game.view.call("press_new")
+	(game.view.get("seed_edit") as LineEdit).text = str(SEED)
+	game.view.call("confirm_new")
 	assert_true(game.gs.c.city_mode, "the title starts a city-mode campaign")
 	assert_not_null(game.gs.city, "with its city map")
 	var steps: int = 0
