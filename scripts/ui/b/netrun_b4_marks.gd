@@ -185,7 +185,7 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 				cut_quads.append(quads[id])  # E6: its outline crossed out (frame_of); A-192 (1): none, it is plain facade
 			continue  # E: a cut-off room is shut (its shutter in the street), no pin
 		rooms.append({"id": int(id), "rect": r, "state": st0, "kind": n.type,
-			"layer": BStreetStage.layer_of(s, int(id)), "vault": int(id) == vault_id})
+			"layer": BStreetStage.layer_of(s, int(id)), "vault": int(id) == vault_id, "cur": int(id) == s.pos})
 		if en and quads.has(id):
 			rooms[rooms.size() - 1]["quad"] = quads[id]
 	var reserved: Dictionary = {}
@@ -277,7 +277,7 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 				out["leader"] = leader(card, hr)  # E9: the hover card's line to its room
 				if bool(eo.get("stage", false)):
 					out["leader"] = stage_leader(card, hr, cfg.zr_e_stage_leader_elbow_px, float(eo.get("grade_px", NAN)))
-	if vault_id >= 0 and at.has(vault_id):
+	if vault_id >= 0 and at.has(vault_id) and not bool(eo.get("stage", false)):
 		out["vault"] = rects[vault_id]
 		out["vault_at"] = at[vault_id]
 		out["vault_fp"] = fp_of[vault_id]
@@ -953,6 +953,8 @@ func _draw() -> void:
 			draw_rect(r, shadow, false, w + cfg.zr_b4_shadow_px)
 			draw_rect(r, NetrunStreetInk.color_of(st), false, w)
 	for rm: Dictionary in data.get("rooms", []):
+		if bool(data.get("stage", false)) and plated(rm):
+			continue  # R2c: a room with a name plate (the stage draws it) carries no type icon too
 		_sticker(cfg, rm)
 	# E: the next rooms' number tags (the pick keys), orange squares with the digit
 	var numf: Font = Palette.mono()
@@ -1149,6 +1151,14 @@ func _dashed(pts: PackedVector2Array, col: Color, w: float, dash: Vector2) -> vo
 ## Room `rm`'s sticker by state: the kind's sticker in a state ring over the dark under-shadow (the hovered option keeps its
 ## orange next ring, the pink hover ring round it); cut off (round 4: it must not read as a faint ahead room): a dark disc, the
 ## grey `past` sticker dimmed in it, a thin cut-grey ring, crossed out with a grease-pencil X in NetrunStreetInk.CUT.
+## R2c: whether the kit stage names room `rm` with a plate (the current room, the next rooms, the hovered room and the
+## vault; NetrunKitCompose._plate): such a room draws no type icon. Pure.
+static func plated(rm: Dictionary) -> bool:
+	var st: StringName = rm["state"]
+	return bool(rm.get("cur", false)) or bool(rm.get("vault", false)) or st == NetrunStreetInk.STATE_NEXT \
+		or st == NetrunStreetInk.STATE_HOVERED
+
+
 func _sticker(cfg: CityConfig, rm: Dictionary) -> void:
 	var st: StringName = rm["state"]
 	var r: Rect2 = rm["rect"]

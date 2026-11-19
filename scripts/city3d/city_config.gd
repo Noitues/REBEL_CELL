@@ -2710,7 +2710,7 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_pin_k: float = 0.3
 @export var zr_e_pin_px: Vector3 = Vector3(18.0, 29.0, 39.0)
 @export var zr_e_pin_ahead_k: float = 0.8
-@export var zr_e_pin_inset_k: float = 0.55
+@export var zr_e_pin_inset_k: float = 0.95  # R2c: the whole pin inside its room
 @export var zr_e_pin_shrink_k: float = 0.85
 @export var zr_e_num_px: Vector2 = Vector2(30.0, 22.0)
 @export var zr_e_num_inset_px: float = 4.0
@@ -2805,7 +2805,7 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_link_ground: bool = true
 @export var zr_e_link_drop_px: float = 28.0
 ## E9: a line from the hover card to its room (zr_e_leader_px wide, in the hovered ink).
-@export var zr_e_leader: bool = true
+@export var zr_e_leader: bool = false  # R2c: no leader (a dashed line read as a route)
 @export var zr_e_leader_px: float = 2.0
 ## E11d: the leader runs across under the card, then down onto the room's top (alt_E7's docked card), not diagonally.
 @export var zr_e_leader_docked: bool = true
@@ -3108,6 +3108,14 @@ func tier_for(city_quality: int) -> int:
 	"parapet_dy": 16.0, "sign_pitch": 300.0, "sign_y": [250.0, 720.0], "sign_kinds": {"fascia_sign": 0.45,
 	"blade_sign": 0.3, "billboard_wall": 0.25}, "sign_tries": 32, "sign_margin": 20.0, "clutter_pitch": 250.0,
 	"clutter_dy": 2.0}
+## R2c: the frontage by building type (typed): the kit's ground floor for the type (retail, lobby, roller door) along
+## storey 0 (clear of rooms; its glow ground_glow, seeded down to half), ribbon windows on an office type's upper storeys, a clerestory under each storey of an
+## industrial type, punched windows otherwise; off, the proof's punched windows everywhere (the E7 moment). The street's
+## life (street_life): people on the pavement every figure_pitch, kerb clutter (props of prop_roles) every prop_pitch,
+## puddles on the road every puddle_pitch (puddle_dy over grade), each with seeded jitter (px).
+@export var zr_e_kit_c_frontage: Dictionary = {"typed": false, "ground_glow": 0.3, "clerestory_dy": 40.0, "street_life": false,
+	"figure_pitch": 230.0, "prop_pitch": 330.0, "prop_roles": ["crate", "drum"], "puddle_pitch": 520.0, "puddle_dy": 8.0,
+	"jit": 70.0}
 ## The metro: a station's platform floor over the line's floor, its columns' first inset and pitch, a bench every other
 ## bay bench_dx in, a platform figure every figure_pitch px (seeded jitter within figure_jit), the figures' drop into the
 ## platform, the first car past the platform, the car pitch, the cars' and the sign's lift.
@@ -3163,7 +3171,9 @@ func tier_for(city_quality: int) -> int:
 	"elite": ["router", "lab"], "event": ["terminal", "office", "basement_room"], "shop": ["mainframe"],
 	"rack": ["server_rack"], "boss": ["vault"]}, "places": {"up": ["office"], "row0": ["basement", "utilities"],
 	"row1": ["service", "utilities"], "row2": ["sewer", "undercity", "service"]}}
-@export var zr_e_kit_c_links: Dictionary = {"lift_dx": 10.0, "cab_dx": 25.0, "tunnel_dy": 5.0, "tunnel_h": 190.0,
+## up_shaft (R2c): a link from a room over grade rides its gap's shaft from that room's floor (routes cross grade only
+## inside a shaft); off, the shaft starts at grade (the proof's E7 moment).
+@export var zr_e_kit_c_links: Dictionary = {"up_shaft": true, "lift_dx": 10.0, "cab_dx": 25.0, "tunnel_dy": 5.0, "tunnel_h": 190.0,
 	"cols": {"walked": [212, 255, 0], "next": [255, 150, 40], "ahead": [246, 246, 250]},
 	"glow": {"walked": 1.0, "next": 1.0, "ahead": 0.5}, "room_glow": {"walked": 0.0, "current": 1.0, "next": 1.0, "ahead": 0.5}}
 ## The grid: a column per run level zr_e_stage_col_m apart; a room zr_e_stage_room_m (w, h, d); storey rows above grade from

@@ -298,6 +298,7 @@ func build() -> void:
 	_clutter()
 	mark(TAG_BACKDROP, "street")
 	tile_h(one({"kind": "cut", "role": "street"}, "street", "piece"), 0.0, width, 0.0)
+	_street_life()
 	_strata()
 	_features()
 	mark(TAG_BACKDROP, "pipes")
@@ -359,8 +360,39 @@ func _facades() -> void:
 		var unlit: NetrunKitPiece = one({"kind": "facade", "lit": "False", "stem": "facade_window"}, ent, "unlit")
 		var slab: NetrunKitPiece = one({"kind": "facade", "stem": String(cfg.zr_e_kit_elements.get("slab", "?")), "material": m},
 			ent, "slab")
+		var ft: Dictionary = cfg.zr_e_kit_c_frontage
+		var typ: String = String(b.get("type", "")) if bool(ft.get("typed", false)) else ""
+		var ground: NetrunKitPiece = null
+		var ribbon: Array[NetrunKitPiece] = []
+		var ribbon_off: NetrunKitPiece = null
+		var cler: Array[NetrunKitPiece] = []
+		if typ != "":
+			var gfs: Array[NetrunKitPiece] = idx.find({"kind": "facade", "role": "ground_floor", "type": typ})
+			if not gfs.is_empty():
+				ground = NetrunKitIndex.choose(gfs, u(ent, "ground"))
+			ribbon = idx.find({"kind": "facade", "stem": "facade_ribbon", "lit": "True", "type": typ})
+			var offs: Array[NetrunKitPiece] = idx.find({"kind": "facade", "stem": "facade_ribbon", "lit": "False", "type": typ})
+			if not offs.is_empty():  # only an office type has ribbons (no miss for the others)
+				ribbon_off = NetrunKitIndex.choose(offs, u(ent, "ribbon"))
+			cler = idx.find({"kind": "facade", "stem": "facade_clerestory", "type": typ})
 		for s in int(ceil(nst)):
 			var yb: float = yf - float(s) * sh
+			if s == 0 and ground != null:
+				_ground_floor(ground, ent, x0, x1, yf, rects, pad)
+				continue
+			if ribbon_off != null:
+				_ribbons(ribbon, ribbon_off, "%s/r%d" % [ent, s], x0, x1, yb, top)
+				if s > 0:
+					tile_h(slab, x0, x1, yb)
+				continue
+			if not cler.is_empty():
+				var cy: float = yb - sh + f(ft, "clerestory_dy")
+				if cy - 30.0 > top:
+					var cp: NetrunKitPiece = NetrunKitIndex.choose(cler, u("%s/c%d" % [ent, s], "lit"))
+					tile_h(cp, x0, x1, cy, f(fc, "lit_glow") + f(fc, "lit_glow_span") * 0.5)
+				if s > 0:
+					tile_h(slab, x0, x1, yb)
+				continue
 			for ry: Variant in rows:
 				var row_y: float = yb - float(ry)
 				if row_y - unlit.size.y < top + f(fc, "win_top"):
@@ -392,6 +424,72 @@ func _facades() -> void:
 			while xx2 < x1:
 				stretch(fo, Rect2(xx2, top, minf(kit.col_w, x1 - xx2), yf - top), kit.col_w)
 				xx2 += kit.col_w
+
+
+## R2c: a building's ground floor (its type's kit piece) along storey 0 from x0 to x1, a column (col_w) at a time, a
+## bay that would meet an above-grade room (grown by pad) left as plain wall.
+func _ground_floor(gp: NetrunKitPiece, ent: String, x0: float, x1: float, yf: float, rects: Array[Rect2], pad: float) -> void:
+	var xx: float = x0
+	while xx < x1 - 1.0:
+		var w: float = minf(gp.size.x, x1 - xx)
+		var bay := Rect2(xx, yf - gp.size.y, w, gp.size.y)
+		var clear: bool = true
+		for rr: Rect2 in rects:
+			if rr.grow(pad).intersects(bay):
+				clear = false
+		if clear:
+			var ft: Dictionary = cfg.zr_e_kit_c_frontage
+			put(gp, xx, yf, f(ft, "ground_glow") * (0.5 + 0.5 * u("%s/g%d" % [ent, int(xx)], "glow")), null, w)
+		xx += gp.size.x
+
+
+## R2c: an office storey's two ribbon windows (win_rows), each lit (a seeded lit ribbon) at lit_share, else dark.
+func _ribbons(lit: Array[NetrunKitPiece], off: NetrunKitPiece, ent: String, x0: float, x1: float, yb: float, top: float) -> void:
+	for ry: Variant in fc["win_rows"]:
+		var row_y: float = yb - float(ry)
+		if row_y - off.size.y < top + f(fc, "win_top"):
+			continue
+		var re: String = "%s/%d" % [ent, int(ry)]
+		if u(re, "lit") < f(fc, "lit_share") * 1.5 and not lit.is_empty():
+			tile_h(NetrunKitIndex.choose(lit, u(re, "tint")), x0, x1, row_y, f(fc, "lit_glow") + f(fc, "lit_glow_span") * u(re, "glow"))
+		else:
+			tile_h(off, x0, x1, row_y)
+
+
+## R2c: the street's life (zr_e_kit_c_frontage.street_life): people on the pavement in front of the buildings, kerb
+## clutter, puddles on the road; each at its pitch with seeded jitter, the kit's non-metro figures and props.
+func _street_life() -> void:
+	var ft: Dictionary = cfg.zr_e_kit_c_frontage
+	if not bool(ft.get("street_life", false)):
+		return
+	mark(TAG_BACKDROP, "life")
+	var yf: float = f(g, "frontage_y")
+	var props: Array[NetrunKitPiece] = []
+	for rl: Variant in ft["prop_roles"]:
+		props.append_array(idx.find({"kind": "prop", "role": String(rl)}))
+	var np: int = int(floor(width / f(ft, "prop_pitch")))
+	for i in np:
+		var pe: String = "life/prop%d" % i
+		var pp: NetrunKitPiece = pick(props, pe, "piece")
+		if pp != null:
+			var px: float = (float(i) + 0.5) * width / float(np) + (u(pe, "x") - 0.5) * f(ft, "jit")
+			put(pp, float(int(clampf(px, 0.0, width - pp.size.x))), yf)
+	var puddles: Array[NetrunKitPiece] = idx.find({"kind": "prop", "role": "puddle"})
+	var nq: int = int(floor(width / f(ft, "puddle_pitch")))
+	for i in nq:
+		var qe: String = "life/puddle%d" % i
+		var qp: NetrunKitPiece = pick(puddles, qe, "piece")
+		if qp != null:
+			var qx: float = (float(i) + 0.3) * width / float(nq) + (u(qe, "x") - 0.5) * f(ft, "jit")
+			put(qp, float(int(clampf(qx, 0.0, width - qp.size.x))), -f(ft, "puddle_dy"))
+	var figs: Array[NetrunKitPiece] = idx.find({"kind": "prop", "role": "figure"}, {"pg8a_kind": "metro"})
+	var nf: int = int(floor(width / f(ft, "figure_pitch")))
+	for i in nf:
+		var fe: String = "life/figure%d" % i
+		var fp: NetrunKitPiece = pick(figs, fe, "piece")
+		if fp != null:
+			var fx: float = (float(i) + 0.75) * width / float(nf) + (u(fe, "x") - 0.5) * f(ft, "jit")
+			put(fp, float(int(clampf(fx, 0.0, width - fp.size.x))), yf + 3.0, 0.6)
 
 
 ## The open lots between the buildings (and past them) along the street: [x0, x1] each.
@@ -862,14 +960,16 @@ func _room_piece(r: Dictionary, crew: bool) -> NetrunKitPiece:
 	return pc
 
 
-## R2b / A-210: room r's in-world name plate inside its top-left corner: the current room's reads YOU, the vault's its
-## vault name, any other its host's place name (its piece's e7_place, else its kit kind). YOU, the next rooms (the 1 / 2)
-## and the vault at full strength, the rest at zr_e_kit_c_plates.dim. Plain: no frame, no ring.
+## R2b / A-210 / R2c: room r's in-world name plate inside its top-left corner: the current room's reads YOU, any other
+## its node's name (r.name: the hover card's title), else the vault's name, else its host's place name (its piece's
+## e7_place), else its kit kind. Only YOU, the next rooms (the 1 / 2) and the vault always show; every other room's
+## plate is a hover plate ("hover": the stage shows it while that room is hovered). Plain: no frame, no ring.
 func _plate(r: Dictionary, rr: Rect2) -> void:
 	var pl: Dictionary = cfg.zr_e_kit_c_plates
 	var st: String = String(r["state"])
 	var kd: String = room_kind_of(r)
 	var place: String = String(_places.get(int(r["id"]), ""))
+	var nm: String = String(r.get("name", ""))
 	var row_places: Array = (cfg.zr_e_kit_c_rooms["places"] as Dictionary).get("up" if bool(r["up"]) else "row%d" % int(r["row"]), [])
 	if not row_places.has(place):
 		place = ""  # a plain room whose host belongs elsewhere: its kind names it
@@ -881,11 +981,15 @@ func _plate(r: Dictionary, rr: Rect2) -> void:
 		text = String(fl[mini(int(r["row"]), fl.size() - 1)])
 	if kd == "vault":
 		text = String(pl["vault"])
-	var full: bool = st == "current" or st == "next" or kd == "vault"
+	if nm != "":
+		text = nm  # the node's own name (the hover card's title): plate and card agree
+	var always: bool = st == "current" or st == "next" or kd == "vault"
 	if st == "current":
 		text = String(pl["you"])
-	_label("plate", text, rr.position + Vector2(f(pl, "plate_dx"), f(pl, "plate_dy")), f(pl, "plate_px"),
-		1.0 if full else f(pl, "dim"))
+	_label("plate", text, rr.position + Vector2(f(pl, "plate_dx"), f(pl, "plate_dy")), f(pl, "plate_px"), 1.0)
+	# R2c (restraint): only YOU, the next rooms and the vault are named; any other room only while hovered
+	labels[labels.size() - 1]["id"] = int(r["id"])
+	labels[labels.size() - 1]["hover"] = not always
 
 
 ## Whether room `r` is the street's secure target (a vault kind or a boss node): its link is a lift.
@@ -966,7 +1070,7 @@ func _links() -> void:
 	var passages: Array[Dictionary] = []
 	var doors: Array[Dictionary] = []
 	for gi: int in gaps:
-		var span := {"core": [INF, -INF, false, -1], "lift": [INF, -INF, false, -1]}
+		var span := {"core": [INF, -INF, false, -1, 0.0], "lift": [INF, -INF, false, -1, 0.0]}
 		var shaft: bool = false  # a link across rows (or grade) here: the gap has a shaft the same-row links ride
 		for pr0: Variant in by_gap[gi]:
 			var a0: Dictionary = (pr0 as Array)[0]
@@ -987,6 +1091,7 @@ func _links() -> void:
 			for e: Dictionary in [a, b]:
 				if bool(e["up"]):
 					sp[2] = true
+					sp[4] = minf(float(sp[4]), room_rect(e).position.y)  # the up room's floor top (up_shaft)
 				else:
 					sp[0] = minf(float(sp[0]), row_bottom(int(e["row"])) - kit.storey_h)
 					sp[1] = maxf(float(sp[1]), row_bottom(int(e["row"])))
@@ -1001,7 +1106,9 @@ func _links() -> void:
 			for k: String in LINK_RANK:
 				if int(LINK_RANK[k]) == int(sp2[3]):
 					st2 = k
-			var top: float = 0.0 if bool(sp2[2]) else float(sp2[0])
+			var top: float = float(sp2[0])
+			if bool(sp2[2]):
+				top = float(sp2[4]) if bool(lk.get("up_shaft", false)) else 0.0
 			var d: Dictionary = {"gap": gi, "top": top, "bottom": float(sp2[1]), "st": st2}
 			if which == "core":
 				cores.append(d)

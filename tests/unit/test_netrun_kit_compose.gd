@@ -27,7 +27,15 @@ var proof: Dictionary = {}
 
 
 func before_all() -> void:
-	cfg = load(CONFIG_PATH) as CityConfig
+	# the proof's E7 moment: its shafts start at grade (a copy; the loaded config is never changed)
+	cfg = (load(CONFIG_PATH) as CityConfig).duplicate() as CityConfig
+	var lk: Dictionary = cfg.zr_e_kit_c_links.duplicate(true)
+	lk["up_shaft"] = false
+	cfg.zr_e_kit_c_links = lk
+	var ft: Dictionary = cfg.zr_e_kit_c_frontage.duplicate(true)
+	ft["typed"] = false
+	ft["street_life"] = false
+	cfg.zr_e_kit_c_frontage = ft
 	kit = load(NetrunKitDef.CONTENT_PATH) as NetrunKitDef
 	inp = JSON.parse_string(FileAccess.get_file_as_string(FIX_IN)) as Dictionary
 	proof = JSON.parse_string(FileAccess.get_file_as_string(FIX_PROOF)) as Dictionary

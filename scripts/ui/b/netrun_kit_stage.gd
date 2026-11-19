@@ -28,6 +28,8 @@ var _glow: Node2D = null
 var _post: Node2D = null
 var _ents: Array[Dictionary] = []
 var _labels: Array[Dictionary] = []
+## R2c: the hovered room (its hover plate shows; -1: none).
+var hover_id: int = -1
 var _ent_bg: Color = Color(0, 0, 0, 0)
 var _ent_bg_rect: Rect2 = Rect2()
 var _tex: Dictionary = {}
@@ -65,6 +67,14 @@ func setup(p_cfg: CityConfig) -> void:
 	_post.name = "KitPost"
 	_post.draw.connect(_draw_post)
 	add_child(_post)
+
+
+## R2c: the hovered room `id` (-1: none): its hover plate shows.
+func set_hover(id: int) -> void:
+	if id != hover_id:
+		hover_id = id
+		if _post != null:
+			_post.queue_redraw()
 
 
 ## Shows entry placements `ents` (NetrunKitCompose's `entries`, or a recorded layout's) over background `bg` filling
@@ -238,6 +248,8 @@ func _draw_post() -> void:
 ## R2b / A-210: the composer's plates (plain dark signage with the name) and captions (the name alone), at their strength.
 func _draw_labels() -> void:
 	for l: Dictionary in _labels:
+		if bool(l.get("hover", false)) and int(l.get("id", -1)) != hover_id:
+			continue
 		var font: Font = Palette.display() if String(l["style"]) == "plate" else Palette.body()
 		# R2b: never under the plates' least screen size (the overview's zoom is small)
 		var least: float = float(cfg.zr_e_kit_c_plates["screen_px"]) / maxf(_zoom, 0.01) if cfg != null else 0.0

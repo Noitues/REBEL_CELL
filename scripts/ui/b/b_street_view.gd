@@ -544,6 +544,9 @@ func _place_stage(s: StreetState) -> void:
 		var to_me: Transform2D = get_global_transform().affine_inverse()
 		var p0: Vector2 = to_me * win.position
 		vis = Rect2(p0, to_me * win.end - p0)
+		if e_close:
+			# R2c: the close view frames its rooms above the GO / CITY controls (their row and its margins reserved)
+			vis.size.y -= BStreetLook.CONTROLS_H + BStreetLook.MARGIN * 2.0
 	stage.frame(e_close, focus, Rect2(vis.position * Vector2(stage.size) / vs, vis.size * Vector2(stage.size) / vs))
 	if hud != null:
 		hud.set_mini_rtl(false)  # the stage runs L1 at the left
@@ -593,7 +596,9 @@ func _kit_compose(s: StreetState, log: bool) -> void:
 				st = "next"
 			BStreetStage.Ring.WALKED, BStreetStage.Ring.CUT:
 				st = "walked"
-		rooms.append({"id": nd.id, "type": String(types.get(nd.id, "")), "kind": String(kinds.get(nd.id, "")), "state": st,
+		var typ: String = String(types.get(nd.id, ""))
+		rooms.append({"id": nd.id, "type": typ, "name": BWords.node_word(typ) if typ != "" else "",
+			"kind": String(kinds.get(nd.id, "")), "state": st,
 			"open": open_ids.has(nd.id), "crew": st == "current" or cfg.zr_e_kit_crew_types.has(String(types.get(nd.id, "")))})
 	var inp: Dictionary = NetrunKitInput.make(cfg, kst.kit, stage_lay, rooms, _kit_ctx["links"], _kit_ctx["buildings"],
 		_kit_ctx["plan"], String(_kit_ctx["site_id"]), String(_kit_ctx["street_id"]), int(_kit_ctx["seed"]))
@@ -1495,6 +1500,8 @@ func _sync_hud() -> void:
 	if hud != null and gs != null and gs.c.street != null:
 		var c: int = card_room()
 		hud.set_focus(c, c, hover_room)
+	if stage is NetrunKitStage:
+		(stage as NetrunKitStage).set_hover(hover_room)
 
 
 ## GO (the key or ENTER): enters the card room.
