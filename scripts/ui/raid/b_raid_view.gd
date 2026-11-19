@@ -207,8 +207,9 @@ func look_skin() -> RaidLookSkin:
 ## Critic r2 raid (B5 / B3): the raid city's picture (the skin grades it; null headless or before the city is made,
 ## and on the noir stage, which grades itself).
 func city_picture() -> TextureRect:
-	# A-204 pass 11: the holo mode's color city carries its own ghost grade (the skin's spot grade stays off it)
-	if noir_stage_on():
+	# A-204 pass 11: the holo mode's color city carries its own ghost grade (the skin's spot grade stays off it);
+	# A-205: with the holoboard off the live view's own grade is back
+	if noir_stage_on() and not board_off():
 		return null
 	return _tex if _tex != null and is_instance_valid(_tex) else null
 
@@ -260,6 +261,12 @@ func tags_wanted() -> bool:
 ## noir stage then shows only the holoboard, over the city dimmed to its ghost.
 func live_city() -> bool:
 	return holo_on() and _city != null and RaidNoirStageLook.shared().holo_city_live
+
+
+## A-205: true when planning and the default execution view are the live raid view's own overhead pose (the
+## holoboard off: RaidNoirStageLook holo_board_on false).
+func board_off() -> bool:
+	return live_city() and not RaidNoirStageLook.shared().holo_board_on
 
 
 ## A-203: the holoboard share the step wants: the briefing and the result on the city view, planning on the
@@ -1065,7 +1072,7 @@ func _place_live(r: Rect2) -> void:
 
 ## The live raid view's camera for the picture `r` (the stop route framed in SC4c's free window; planning framed
 ## tighter on the stops). A-204: also the holo mode's color city pose.
-func _live_camera(r: Rect2) -> CityIsoCamera:
+func _live_camera(r: Rect2, plan_frame: bool = true) -> CityIsoCamera:
 	var cfg: CityConfig = CityView3D.CONFIG
 	var g: RaidGrid = board.rs.grid
 	var at: Vector2 = target_lot()
@@ -1078,7 +1085,7 @@ func _live_camera(r: Rect2) -> CityIsoCamera:
 	var fl: PackedVector2Array = frame_lots()
 	# A-204 pass 11: the holo mode's color city keeps the briefing's framing on every step (planning is the
 	# holoboard), so the transition starts where the briefing left off
-	if lk.plan_frame_on and step() == STEP_PLAN and fl.size() > 1 and not live_city():
+	if lk.plan_frame_on and plan_frame and step() == STEP_PLAN and fl.size() > 1:
 		free = plan_frame_rect()
 		cam = _plan_camera(cfg, g, r, free, at, fl)
 		# RS1b pass 6 (judge raid_ig9, B5's scale): a compact raid's plan closes in on the target board
@@ -1135,8 +1142,12 @@ func _live_city_seat(r: Rect2, cam: CityIsoCamera) -> void:
 	var graded: bool = RaidLook.shared().city_grade_under_marks and not (step() == STEP_BRIEF and RaidNoirStageLook.shared().live_brief_bright)
 	if _city.raid_grade_target() != (1.0 if graded else 0.0):
 		_city.set_raid_grade(graded, TideLookData.shipped(), true)
-	# the ghost grade (lights kept over the diffuse base) is the picture's own material while the holo mode shows it
-	if not (_tex.material is ShaderMaterial) or (_tex.material as ShaderMaterial).shader != GHOST_SHADER:
+	# the ghost grade (lights kept over the diffuse base) is the picture's own material while the holoboard shows
+	# (A-205: with the holoboard off the live view's own grade keeps the picture)
+	if board_off():
+		if _tex.material is ShaderMaterial and (_tex.material as ShaderMaterial).shader == GHOST_SHADER:
+			_tex.material = null
+	elif not (_tex.material is ShaderMaterial) or (_tex.material as ShaderMaterial).shader != GHOST_SHADER:
 		var gm := ShaderMaterial.new()
 		gm.shader = GHOST_SHADER
 		_tex.material = gm
@@ -1162,7 +1173,7 @@ func _place_noir(r: Rect2) -> void:
 		if String(nd0["id"]) == cur_id:
 			var nc: Rect2i = nd0["cell"]
 			aim = at.lerp(Vector2(nc.position) + Vector2(nc.size) * 0.5, lk.cam_node_pull)
-	var cam: CityIsoCamera = _live_camera(r) if live_city() else RaidNoirSeat.camera(cfg, lk, aim, rt["in_dir"], r.size)
+	var cam: CityIsoCamera = _live_camera(r, false) if live_city() else RaidNoirSeat.camera(cfg, lk, aim, rt["in_dir"], r.size)
 	if holo_on():
 		cam = _holo_seat(cfg, lk, cam, rt, r)
 	_noir_tex.visible = true
@@ -1183,7 +1194,8 @@ func _place_noir(r: Rect2) -> void:
 		_tex.visible = false
 	_noir_tex.position = r.position
 	_noir_tex.size = r.size
-	noir_stage.set_camera(cam, Vector2i(r.size.round()))
+	if not board_off():
+		noir_stage.set_camera(cam, Vector2i(r.size.round()))
 	var b: Dictionary = gs.raid.route_banner() if gs.raid != null else {}
 	var key: String = "%s|%s|%s|%s|%s|%s" % [str(b.get("stops")), str(b.get("stop")), str(b.get("fell")), step(), str(at), str(gs.c.rctx.get("seed"))]
 	# int14: the cells whose centre lot is open street (the others are drawn only while held, view-only)
@@ -1213,7 +1225,11 @@ func _place_noir(r: Rect2) -> void:
 			var a0: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, cl2.x - 0.5, cl2.y - 0.5, at))
 			var a1: Vector3 = CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, cl2.x + 0.5, cl2.y + 0.5, at))
 			flat.append(Rect2(Vector2(minf(a0.x, a1.x), minf(a0.z, a1.z)), Vector2(absf(a1.x - a0.x), absf(a1.z - a0.z))).grow(-0.01))
-		noir_stage.build(RaidNoirSpec.make(gs.city, cfg, lk, at, rt["legs"], rt["nodes"], cam.eye(), keep, flat), key)
+		var spec: Dictionary = RaidNoirSpec.make(gs.city, cfg, lk, at, rt["legs"], rt["nodes"], cam.eye(), keep, flat)
+		if board_off():
+			noir_stage.tops_only(spec, key)
+		else:
+			noir_stage.build(spec, key)
 	_noir_tags.position = r.position if holo_on() else Vector2.ZERO
 	_noir_tags.size = r.size
 	_noir_tags.tags = _noir_tag_list(cam, rt)
@@ -1348,7 +1364,8 @@ func _blend_apply() -> void:
 	var cam: CityIsoCamera = RaidNoirSeat.cam_lerp(_blend_from, _blend_to, e, lk.blend_fov_min)
 	var r: Rect2 = _board_rect()
 	_seated = cam
-	noir_stage.set_camera(cam, Vector2i(r.size.round()))
+	if not board_off():
+		noir_stage.set_camera(cam, Vector2i(r.size.round()))
 	var cfg: CityConfig = CityView3D.CONFIG
 	board.centers = BRaidStage.centers(cfg, board.rs.grid, cam, target_lot())
 	board.polys = BRaidStage.polys(cfg, board.rs.grid, cam, target_lot())
@@ -1436,6 +1453,9 @@ func _holo_seat(cfg: CityConfig, lk: RaidNoirStageLook, base: CityIsoCamera, rt:
 			bb = bb.expand(ch.project(q))
 		ch.pan_px(bb.get_center() - safe.get_center())
 	_cam_h = ch
+	if board_off():
+		# A-205: the planning board is the live raid view's own overhead pose (planning framed on the stops)
+		_cam_h = _live_camera(r, true)
 	var goal: float = holo_goal()
 	if holo_moving() and is_equal_approx(goal, _holo_to):
 		pass
@@ -1462,6 +1482,12 @@ func _holo_cam() -> CityIsoCamera:
 	var lkc: RaidNoirStageLook = RaidNoirStageLook.shared()
 	# A-204: from the live city's ortho pose the lens opens from a narrow `live_fov_min` (the plan_only blend's trick)
 	var c: CityIsoCamera = RaidNoirSeat.cam_lerp(c0, _cam_h, e, lkc.live_fov_min if live_city() else lkc.holo_fov_deg)
+	if not c0.perspective() and not _cam_h.perspective():
+		# A-205: between two ortho poses the move stays ortho and lands on the overhead pose exactly
+		c.fov_deg = _cam_h.fov_deg
+		c.shift_y = _cam_h.shift_y
+		if e >= 1.0:
+			c = _cam_h.copy()
 	if step() == STEP_PLAYBACK and (not live_city() or lkc.live_feed_grade):
 		c.roll_deg = RaidNoirStageLook.shared().feed_tilt_deg * (1.0 - e)
 	return c
@@ -1494,6 +1520,16 @@ func _holo_process(delta: float) -> void:
 		if hr != _noir_tags.held_avoid:
 			_noir_tags.held_avoid = hr
 			_noir_tags.queue_redraw()
+	# A-205: FREE CELLS sits under the CORE chip, which the HUD builds after the seat: kept in step each frame
+	if board != null and is_instance_valid(board):
+		var fa: Vector2 = Vector2.INF
+		var cc0: Control = find_child("CoreChip", true, false) as Control
+		if cc0 != null and cc0.is_visible_in_tree():
+			var cr0: Rect2 = (get_global_transform().affine_inverse() * cc0.get_global_transform()) * Rect2(Vector2.ZERO, cc0.size)
+			fa = Vector2(cr0.position.x, cr0.end.y + 18.0 * _u()) - board.position
+		if fa != board.holo_free_at:
+			board.holo_free_at = fa
+			board.queue_redraw()
 	if holo_moving():
 		_holo_t += delta * Motion.speed
 		var u: float = clampf(_holo_t / maxf(lk.holo_s, 0.001), 0.0, 1.0)
@@ -1527,7 +1563,8 @@ func _holo_step() -> void:
 	var r: Rect2 = _board_rect()
 	var cam: CityIsoCamera = _holo_cam()
 	_seated = cam
-	noir_stage.set_camera(cam, Vector2i(r.size.round()))
+	if not board_off():
+		noir_stage.set_camera(cam, Vector2i(r.size.round()))
 	if live_city():
 		_city.set_iso(cam)
 	var cfg: CityConfig = CityView3D.CONFIG
@@ -1554,11 +1591,13 @@ func _holo_dress(r: Rect2) -> void:
 	if live:
 		# A-204: the stage is only the holoboard (full holo, the city sunk), faded in over the color city as it dims
 		# to its ghost
-		hb = smoothstep(lk.live_board_span.x, lk.live_board_span.y, _holo)
+		hb = 0.0 if board_off() else smoothstep(lk.live_board_span.x, lk.live_board_span.y, _holo)
 		noir_stage.set_holo(1.0, 1.0)
-		_tex.modulate = Color.WHITE
+		# A-205: with the holoboard off the city ghosts only while the camera moves (deepest mid-move)
+		var mg: float = 1.0 - (1.0 - lk.holo_ghost_city_a) * sin(PI * clampf(_holo, 0.0, 1.0)) if board_off() else 1.0
+		_tex.modulate = Color(mg, mg, mg, 1.0)
 		var gm: ShaderMaterial = _tex.material as ShaderMaterial
-		if gm != null:
+		if gm != null and gm.shader == GHOST_SHADER:
 			gm.set_shader_parameter(&"ghost_k", smoothstep(lk.live_city_span.x, lk.live_city_span.y, _holo))
 			gm.set_shader_parameter(&"base_a", lk.holo_ghost_city_a)
 			gm.set_shader_parameter(&"light_a", lk.holo_ghost_light_a)

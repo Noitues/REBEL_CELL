@@ -93,6 +93,21 @@ func built() -> bool:
 
 
 ## True when the stage shows the spec built for `key` already.
+## A-205: the stops' positions only (node_tops) from `spec`, without building the stage (the holoboard off).
+func tops_only(spec: Dictionary, key: String) -> void:
+	if key == _key:
+		return
+	_key = key
+	for ch in _root.get_children():
+		_root.remove_child(ch)
+		ch.queue_free()
+	node_tops = []
+	for tw: Dictionary in spec["towers"]:
+		if bool(tw["node"]):
+			var rc: Vector2 = (tw["rect"] as Rect2).get_center()
+			node_tops.append({"id": String(tw["id"]), "ink": tw["ink"], "top": Vector3(rc.x, float(tw["h"]), rc.y)})
+
+
 func has_key(key: String) -> bool:
 	return key == _key
 

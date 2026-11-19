@@ -853,6 +853,7 @@ func _story() -> void:
 		var tl2: Array = []
 		for td2: Dictionary in hvp._noir_tags.tags:
 			tl2.append("%s@%s" % [td2.get("id", ""), str(td2["at"])])
+		print("CRITICCAP freecells at=%s boardpos=%s holo_k=%s planning=%s frame=%d clip=%s" % [str(hvp.board.holo_free_at), str(hvp.board.position), str(hvp.board.holo_k), str(hvp.board.model.planning()), hvp.board.frame.size(), str(hvp.board.clip_contents)])
 		print("CRITICCAP plantags safe=%s tags=%s placed=%d avoid=%d zone=%d live=%d held=%s" % [str(hvp._noir_tags.safe), " ".join(tl2), hvp._noir_tags.placed.size(), hvp._noir_tags.avoid.size(), hvp._noir_tags.zone.size(), hvp._noir_tags.live_avoid.size(), str(hvp._noir_tags.held_avoid)])
 	var fp: Array = _story_free([])
 	var rv: BRaidView = _raid_view()

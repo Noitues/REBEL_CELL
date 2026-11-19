@@ -432,6 +432,12 @@ const PATH := "res://content/config/raid_noir_stage.tres"
 ## its dark glass luma-keyed (`holo_key_lum`, max channel) so the ghost city shows through. Off = the A-203 noir
 ## city view (the stage at holo 0), kept behind this switch.
 @export var holo_city_live: bool = true
+## A-205 (user: "Ghosting of the city only comes on the transition to the planning board. And planning board can
+## just be our overhead view"): `holo_board_on` false (default) = planning, placing and the default execution view
+## are the live raid view's own overhead pose; the city ghosts (to `holo_ghost_city_a`) only while the camera moves
+## between the briefing's pose and it, and the noir stage keeps only the stops' positions (no meshes, no render).
+## True = the A-203/A-204 holoboard over the ghost city, kept behind this switch, untuned.
+@export var holo_board_on: bool = false
 ## Pass 11: the ghost keeps the city's lights (pixels over `holo_ghost_lum`, max channel) at `holo_ghost_light_a`
 ## and its diffuse base at `holo_ghost_city_a` (shaders/raid_noir/raid_ghost_city.gdshader).
 @export var holo_ghost_city_a: float = 0.32
