@@ -19,6 +19,11 @@ var view: CityView3D
 ## The "kf" pose (the A-208 keyframe's raid framing, ortho 220): the centre of the 6 x 6 lot window holding the most storefront and
 ## blade quads of the kit plan (deterministic: ties to the lowest lot), so the kit is framed where it is densest.
 var _kf_at := Vector2.ZERO
+## --ab=1: every pose is shot twice in one run: first without the kit layer ("<pose>_s<seed>.png"), then with it attached
+## ("<pose>_s<seed>_b.png"), so a toggle compares on one camera and one settled frame.
+var _ab_kc: CityKitConfigData = null
+var _ab_shown: Array[Dictionary] = []
+var _ab_b := false
 
 
 func _ready() -> void:
@@ -89,9 +94,20 @@ func _process(_d: float) -> void:
 	_frame += 1
 	var settle := int(_args.get("settle", str(SETTLE_DEFAULT)))
 	if _frame == settle:
-		var path := "%s/%s_s%s.png" % [String(_args["out"]), _poses[_i], String(_args.get("seed", "7"))]
+		var path := "%s/%s_s%s%s.png" % [String(_args["out"]), _poses[_i], String(_args.get("seed", "7")), "_b" if _ab_b else ""]
 		view.get_texture().get_image().save_png(path)
 		print("KITCAP shot %s" % path)
+		if _ab_kc != null and not _ab_b:
+			var r := CityKitLayer.attach(view, view.model, _ab_shown, _ab_kc)
+			print("KITCAP ab attached=%s" % str(r != null))
+			_ab_b = true
+			_frame = 0
+			return
+		if _ab_b:
+			var old := view.layer(&"props").get_node_or_null(CityKitLayer.NODE_NAME)
+			if old != null:
+				old.free()
+			_ab_b = false
 		if not (_args.has("perf") and _poses[_i] == &"map"):
 			_next()
 		return
@@ -130,6 +146,10 @@ func _on_model() -> void:
 	for kv in String(_args.get("set", "")).split(",", false):
 		var pair := kv.split(":")
 		kc.set(pair[0], float(pair[1]))
+	if _args.has("beacon_col"):
+		var bc := String(_args["beacon_col"]).split_floats(",")
+		var arr: Array[Color] = [Color(bc[0], bc[1], bc[2])]
+		kc.beacon_cols = arr
 	for p in String(_args.get("off", "")).split(",", false):
 		kc.set("%s_on" % p, false)
 	var shown := CityKitLayer.shown_prisms(view, view.model)
@@ -143,7 +163,10 @@ func _on_model() -> void:
 	var full := CityKit208.plan(view.cfg, fk, shown, view.model.fields, view.model.streets, func(l: Vector2) -> float: return view.model.ground_at(l), view.model.city_seed)
 	_kf_at = _densest(full, shown)
 	print("KITCAP kf at %s" % str(_kf_at))
-	if _args.get("kit", "1") != "0":
+	if _args.has("ab"):
+		_ab_kc = kc
+		_ab_shown = shown
+	elif _args.get("kit", "1") != "0":
 		var t1 := Time.get_ticks_usec()
 		var root := CityKitLayer.attach(view, view.model, shown, kc)
 		print("KITCAP kit attached=%s plan_ms=%.1f attach_ms=%.1f quads=%d census=%s" % [str(root != null), plan_ms, (Time.get_ticks_usec() - t1) / 1000.0, quads.size(), str(CityKit208.census(quads))])
