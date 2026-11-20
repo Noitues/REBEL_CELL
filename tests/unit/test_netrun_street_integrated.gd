@@ -388,6 +388,14 @@ func test_game_rooms_stand_at_their_storey_and_in_their_tier_slot() -> void:
 				for n in CityNetrunPlate.prisms_on(m, rec["cell"]):
 					low = minf(low, float(m.prisms[n]["y0"]))
 				var want: float = low + float(int(rec["storey"])) * _cfg.zr_floor_bu + _cfg.zr_room_sill_bu
+				# S8R: with an S5 unit the room is its real storey (BStreetRooms.unit_span), else the zr_floor_bu fallback
+				var prs: Array[Dictionary] = []
+				for n in CityNetrunPlate.prisms_on(m, rec["cell"]):
+					prs.append(m.prisms[n])
+				var us: Dictionary = BStreetRooms.unit_span(rec, prs)
+				if not us.is_empty():
+					want = float(us["base"])
+					assert_almost_eq(float(box["top"]), float(us["top"]), 0.001, "room %d one real storey tall" % node.id)
 				assert_almost_eq(float(box["base"]), want, 0.001, "room %d cut at storey %d (not ROOM_LIFT_FLOORS)" % [node.id, int(rec["storey"])])
 				assert_false(bool(box["underground"]))
 	assert_gt(n_front, 0, "frontage rooms checked")

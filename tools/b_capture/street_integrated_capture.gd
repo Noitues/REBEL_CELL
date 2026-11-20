@@ -6,6 +6,7 @@ extends Node
 ##   land.png    the landing (rooms open, options amber),
 ##   hover.png   the same with the most central option hovered (pick B: pink ring, brighter room),
 ##   land_lit.png the landing with every room open and lit (BStreetView.all_lit),
+##   jacked.png  the first step into a room (any stage),
 ##   visited.png the first step that shows a walked room,
 ##   ug.png      the first step that shows an underground room,
 ##   mf.png      the first step that shows a MAINFRAME room with its sign (Rebel Cell territory); none: says so,
@@ -268,6 +269,10 @@ func _run() -> void:
 							v.call("set_hover", -1)
 							await _frames(5)
 						await _all_lit_shot(v)
+					# S8R: the first step on the street (jacked into a room), whatever the stage shows (the kit stage holds no
+					# live city rooms, so "walked" never trips there)
+					if c.street.path.size() >= 1 and not _taken.has("jacked.png"):
+						await _shot("jacked.png")
 					if bool(info["walked"]) and not _taken.has("visited.png"):
 						await _shot("visited.png")
 					if bool(info["ug"]) and not _taken.has("ug.png"):

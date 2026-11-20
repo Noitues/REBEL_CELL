@@ -66,23 +66,49 @@ static func city(city_seed: int) -> Dictionary:
 		base_y.append(float(b[1]))
 	# PG4: the deepest S5 basement of each building cell (empty when the parcel stack is off: the underground planner guesses).
 	var cell_basements := PackedInt32Array()
+	var cell_units: Array[Dictionary] = []
 	var made: Dictionary = CityA2Builder.pg_buildings(plan)
 	if not made.is_empty():
-		var by_lot: Dictionary = (made["buildings"] as CityBuildings).basements_by_lot()
+		var bl: CityBuildings = made["buildings"]
+		var by_lot: Dictionary = bl.basements_by_lot()
+		var units: Dictionary = unit_by_lot(bl)
 		# PG4s: an underground building (a Site's lot with no surface building) carries its own basement levels.
 		for rec: Dictionary in lots["cells"]:
 			if rec.has("underground"):
 				by_lot[(rec["cell"] as Rect2i).position] = int(rec["underground"])
+				units[(rec["cell"] as Rect2i).position] = {"storeys": 0, "ground_h_m": 0.0, "storey_h_m": 0.0, "h_m": 0.0,
+					"basements": int(rec["underground"]), "basement_m": CityBuildings.BASEMENT_M}
 		for c in cells:
 			cell_basements.append(int(by_lot.get(c.position, -1)))
+			cell_units.append(units.get(c.position, {}))
 	var hqs: Dictionary = {}
 	var rects: Dictionary = plan.hq_rects(NeonCity.HQ_LOTS)
 	for id in rects:
 		hqs[String(id)] = rects[id]
 	var out: Dictionary = {"frontage_alias": lots.get("frontage_alias", {}), "seed": city_seed, "rect": lots["rect"], "street": street, "cells": cells, "tops": tops, "hqs": hqs, "open": open,
 		"lot_bu": CityView3D.CONFIG.lot_bu, "open_kind": open_kind, "ground": ground, "cell_ground": cell_ground,
-		"prism_key": prism_key, "base_y": base_y, "cell_basements": cell_basements, "m_per_bu": CityView3D.CONFIG.fr_m_per_bu, "metro": ug["metro"], "tunnel": ug["tunnel"]}
+		"prism_key": prism_key, "base_y": base_y, "cell_basements": cell_basements, "cell_units": cell_units, "m_per_bu": CityView3D.CONFIG.fr_m_per_bu, "metro": ug["metro"], "tunnel": ug["tunnel"]}
 	_cache[ckey] = out
+	return out
+
+
+## S8R (PROCGEN_REDESIGN 5.3 "rooms are storeys of units"): per home lot the S5 building that stands tallest on it (ties:
+## the lower building index), as the unit a netrun room is a storey of: {"storeys", "ground_h_m", "storey_h_m", "h_m" (its
+## roof, metres), "basements" (the lot's deepest, basements_by_lot), "basement_m" (one level, metres)}.
+static func unit_by_lot(bl: CityBuildings) -> Dictionary:
+	var best: Dictionary = {}
+	for i in bl.count():
+		if bl.type[i] == CityBuildings.NONE:
+			continue
+		var c: Vector2i = bl.home_lot(i)
+		if not best.has(c) or bl.h_m[i] > bl.h_m[int(best[c])]:
+			best[c] = i
+	var base: Dictionary = bl.basements_by_lot()
+	var out: Dictionary = {}
+	for c in best:
+		var i: int = best[c]
+		out[c] = {"storeys": int(bl.storeys[i]), "ground_h_m": float(bl.ground_h_m[i]), "storey_h_m": float(bl.storey_h_m[i]),
+			"h_m": float(bl.h_m[i]), "basements": int(base.get(c, 0)), "basement_m": CityBuildings.BASEMENT_M}
 	return out
 
 

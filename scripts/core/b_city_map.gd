@@ -66,6 +66,9 @@ var ground: PackedFloat32Array = PackedFloat32Array()
 var cell_ground: PackedFloat32Array = PackedFloat32Array()
 ## PG4: each building cell's deepest S5 basement (levels; BCitySource "cell_basements", aligned with `cells`; empty = unknown: PG8a's guess).
 var cell_basements: PackedInt32Array = PackedInt32Array()
+## S8R: each building cell's S5 unit (BCitySource "cell_units", aligned with `cells`: {storeys, ground_h_m, storey_h_m, h_m,
+## basements, basement_m}; {} or empty = no S5 data (golden mode): a room's storey box falls back to the view's constants).
+var cell_units: Array[Dictionary] = []
 ## RC3 (art A-147): each building cell's base prism key in the city view's model and its base y (world BU); empty = not
 ## known.
 var prism_keys: PackedInt32Array = PackedInt32Array()
@@ -120,6 +123,7 @@ static func make(city: Dictionary, graph: Dictionary, p_cfg: BCityConfigData) ->
 	m.ground = city.get("ground", PackedFloat32Array())
 	m.cell_ground = city.get("cell_ground", PackedFloat32Array())
 	m.cell_basements = city.get("cell_basements", PackedInt32Array())
+	m.cell_units.assign(city.get("cell_units", []))
 	m.prism_keys = city.get("prism_key", PackedInt32Array())
 	m.base_ys = city.get("base_y", PackedFloat32Array())
 	var hqs: Dictionary = city.get("hqs", {})
@@ -821,6 +825,7 @@ func _run_rooms(id: String, s: StreetState, ck: String) -> Dictionary:
 	out = got["recs"]
 	for nid in out:
 		(out[nid] as Dictionary).erase("own")
+	BStreetRun.seat_units(self, out)
 	_rooms[ck] = out
 	return out
 
@@ -839,7 +844,8 @@ func _run_rooms(id: String, s: StreetState, ck: String) -> Dictionary:
 ##   too), place (frontage | underground | street), storey (frontage rooms, always < the building's floors; 0 otherwise),
 ##   under_kind ("" | basement | subway | utility | plaza; art maps it to a room kit), depth_bu (0 above grade), tier (-1
 ##   above grade; 0 subway / utility under the road; 1 the lower drop: basements and plazas), cell (the run street lot it
-##   stands by), slot_x_bu (reserved for art's slots within a tier: null)};
+##   stands by), slot_x_bu (reserved for art's slots within a tier: null), slot (PG8a's box, {} above grade), unit (S8R:
+##   a frontage room's real S5 storey box, BStreetRun.seat_units; {} without S5 data)};
 ## - "links": [[node, option], ...] along the walk (by node id, then option id);
 ## - "near_side": {"lots": the lots between the camera side and the street (`near_side_lots` deep, no street lots),
 ##   "cells": the building cells on them (Rect2i, by cell index)};
@@ -866,7 +872,7 @@ func street_run(id: String, s: StreetState) -> Dictionary:
 		var r: Dictionary = recs[nid]
 		rooms_out.append({"node": int(nid), "lot": r.get("front_lot", r["lot"]) if String(r["place"]) == BStreetRun.PLACE_FRONTAGE else r["lot"],
 			"x_along_bu": r["x_along_bu"], "place": r["place"], "storey": r["storey"], "under_kind": r["under_kind"], "depth_bu": r["depth_bu"],
-			"tier": r["tier"], "cell": r["run_cell"], "slot_x_bu": null, "slot": r.get("slot", {})})
+			"tier": r["tier"], "cell": r["run_cell"], "slot_x_bu": null, "slot": r.get("slot", {}), "unit": r.get("unit", {})})
 	var links: Array = []
 	for n in s.nodes():
 		var opts: Array[int] = []
@@ -899,6 +905,12 @@ func underground_edge(run: Dictionary) -> Dictionary:
 			lot_rec["basements"] = int(cell_basements[ci])
 		lots.append(lot_rec)
 	return {"key": "%s/%d" % [run["run_id"], cells.size()], "lot_m": lot_bu * m_per_bu, "lots": lots}
+
+
+## S8R: what runs under lot `l` from the A2 rails (`metro_lots`: 0 none, 1 a metro line or rail tunnel, 2 a station; 0 when
+## the city gave no raster, golden mode).
+func metro_at(l: Vector2i) -> int:
+	return _lot_byte(metro_lots, l)
 
 
 func _lot_byte(raster: PackedByteArray, l: Vector2i) -> int:
