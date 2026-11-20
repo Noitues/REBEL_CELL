@@ -62,6 +62,58 @@ dims = {
 "route_lift_m": 0.3,
 "rubble_bands": [Vector2(-0.8, -1.3), Vector2(-5.0, -6.6), Vector2(-11.5, -16.0)],
 "rubble_per_m": 0.12,
+"infill": {
+"type": "walkup",
+"family": "brick",
+"min_m": 0.4,
+"narrow_m": 2.5,
+"over_m": 0.6,
+"age": 0.6,
+"storeys": 3
+},
+"strata_dress": {
+"seg_m": 14.0,
+"seg_jitter": 0.35,
+"pillar_m": 1.4,
+"deep_styles": [{
+"kind": "service_corridor",
+"style": ""
+}, {
+"kind": "metro",
+"style": ""
+}, {
+"kind": "conduit_run",
+"style": "conduit"
+}],
+"bands": [Vector2(-8.3, -11.1)],
+"pad_m": 0.6,
+"gap_m": Vector2(2.0, 5.0),
+"feat_max": 5,
+"feats": [{
+"as": "sewer",
+"h_m": 1.7,
+"len_m": 14.0
+}, {
+"as": "gallery",
+"kind": "pipe_gallery",
+"style": "",
+"h_m": 2.2,
+"w_m": Vector2(3.5, 6.5),
+"depth_m": 3.0
+}, {
+"as": "cables",
+"n": 5,
+"h_m": 0.8,
+"w_m": Vector2(4.0, 9.0)
+}, {
+"as": "gallery",
+"kind": "conduit_run",
+"style": "conduit",
+"h_m": 1.5,
+"w_m": Vector2(3.0, 5.5),
+"depth_m": 2.4
+}]
+},
 "shaft_open_z1": 4.0,
 "shaft_z0": 1.0,
 "shop_max_m": 6.5,
@@ -211,6 +263,8 @@ dims = {
 "steam_puffs": 7,
 "tail_col": Color(1, 0.55, 0.12, 1),
 "cone_k": 0.22,
+"cone_cols": 8,
+"cone_rows": 6,
 "cone_w_m": 5.0,
 "halo_k": 0.28,
 "wet_k": 0.75,
@@ -302,10 +356,29 @@ dims = {
 "server": Color(0.45, 0.8, 1.0, 1),
 "lab_b": Color(1.0, 0.9, 0.74, 1),
 "mainframe_b": Color(0.5, 0.82, 1.0, 1)
-}
+},
+"families": {
+"cool": Color(0.5, 0.8, 1.0, 1),
+"sodium": Color(1.0, 0.72, 0.42, 1),
+"white": Color(0.95, 0.9, 0.8, 1),
+"violet": Color(0.68, 0.56, 1.0, 1)
+},
+"set_families": {
+"router_hub": ["cool", "white", "sodium"],
+"router_b": ["cool", "sodium", "violet"],
+"router_c": ["white", "cool", "sodium"],
+"server_room": ["sodium", "cool", "white"],
+"server_b": ["cool", "white", "sodium"],
+"mainframe_hall": ["violet", "cool", "white"],
+"mainframe_b": ["cool", "white", "violet"],
+"terminal_ops": ["cool", "white", "sodium"],
+"records_office": ["sodium", "white"],
+"lobby": ["violet", "white"]
+},
+"run_max": 2
 },
 "kind_sets": {
-"router": ["router_hub", "router_b"],
+"router": ["router_hub", "router_b", "router_c"],
 "courier_hall": ["courier_hall", "courier_b"],
 "workshop": ["workshop", "workshop_b"],
 "tunnel_room": ["tunnel_room", "tunnel_b"],
@@ -450,6 +523,12 @@ dims = {
 "open": ["console", "ups"],
 "wall": ["fibre_wall", "rack", "switch_stack"]
 },
+"router_c": {
+"clutter": ["cable_run", "box_small"],
+"hero": "patch_panel",
+"open": ["kvm_cart", "op_desk"],
+"wall": ["cable_drum", "cooling"]
+},
 "router_b": {
 "clutter": ["cable_run", "crate"],
 "hero": "switch_stack",
@@ -536,6 +615,39 @@ dims = {
 "rib_w": 0.45,
 "sleeper": "concrete_cut",
 "sleeper_m": 0.9
+},
+"gallery_styles": {
+"conduit": {
+"pipes": [{
+"mat": "cable",
+"r": 0.07,
+"y": 0.35,
+"z": 0.35
+}, {
+"mat": "cable",
+"r": 0.07,
+"y": 0.55,
+"z": 0.35
+}, {
+"mat": "pipe_gas",
+"r": 0.12,
+"y": 0.85,
+"z": 0.4
+}, {
+"mat": "cable",
+"r": 0.09,
+"y": 1.15,
+"z": 0.3
+}, {
+"mat": "cable",
+"r": 0.09,
+"y": 1.35,
+"z": 0.3
+}],
+"lamp_k": 1.6,
+"lamp_col": Color(1, 0.74, 0.45, 1),
+"box_m": 2.6
+}
 },
 "gallery_pipes": [{
 "mat": "pipe_water",
@@ -759,7 +871,10 @@ materials = {
 "scale": Vector2(2, 2)
 },
 "glass": {
-"albedo": Color(0.05, 0.07, 0.12, 1)
+"albedo": Color(0.05, 0.07, 0.12, 1),
+"refl": Color(0.42, 0.5, 0.78, 1),
+"refl_k": 0.16,
+"dim_k": 0.05
 },
 "kerb": {
 "albedo": Color(0.5, 0.5, 0.5, 1),

@@ -1,7 +1,7 @@
 shader_type spatial;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 // N3D spike: a window pane. Lit (instance `lit` > 0): the room's light behind a curtain (two side drapes with folds, a
-// gap, a lit blind band), never a figure (A-213); unlit: dark reflective glass. One material, per-window instance
+// gap, a lit blind band), never a figure (A-213); unlit: dark glass with the sky's sheen and a dim room behind. One material, per-window instance
 // uniforms (no material per window).
 
 instance uniform vec3 light_col : source_color = vec3(1.0, 0.7, 0.4);
@@ -10,6 +10,11 @@ instance uniform float curtain = 0.5;
 instance uniform float vseed = 0.0;
 uniform float emit_k = 2.0;
 uniform vec3 glass : source_color = vec3(0.05, 0.07, 0.12);
+// craft pass (A-220 panel: unlit panes read as pure-black voids): an unlit pane catches the street's sky in a soft
+// diagonal sheen and shows a dim room behind (a blind on some, a ceiling line), never flat black
+uniform vec3 refl : source_color = vec3(0.4, 0.5, 0.8);
+uniform float refl_k = 0.0;
+uniform float dim_k = 0.0;
 
 float h(float x) {
 	return fract(sin(x * 91.7 + vseed * 13.1) * 43758.5453);
@@ -34,6 +39,13 @@ void fragment() {
 			e *= mix(1.0, 0.55, slats * step(uv.y, 0.45 + h(2.0) * 0.4));
 		}
 		e *= lit;
+	} else {
+		float d = uv.x * 0.8 + (1.0 - uv.y) * 0.6 + h(3.0) * 0.5;
+		float sheen = smoothstep(0.35, 0.6, fract(d)) * (1.0 - smoothstep(0.6, 0.9, fract(d)));
+		float sky = mix(0.35, 1.0, 1.0 - uv.y);
+		vec3 room = refl * dim_k * (0.6 + 0.4 * h(4.0)) * mix(1.0, 0.5, step(0.5, fract(uv.y * 10.0)) * step(0.55, h(5.0)));
+		room *= mix(0.6, 1.0, smoothstep(0.05, 0.12, 1.0 - uv.y));
+		e = refl * refl_k * (sky * 0.45 + sheen * 0.55) + room;
 	}
 	ALBEDO = glass;
 	ROUGHNESS = 0.08;

@@ -15471,3 +15471,26 @@ or parks or fountains or monuments or something." Then: "Lets make the changes p
   - **(b) `test_city_road_audit` deck offset 25.19 vs 12.** `road_deck_offset_bu` 12 BU was 2 lots at 6 BU and 0.33 lot now, while a vertex inside a road lot is up to 0.71 lot (25.7 BU) from its centre. Restated as 0.75 lot (27.3 BU); a deck one lot off its raster road still fails.
   - **(b) `test_city_zoom_stage`, `test_city_zoom_run`, `test_city_zoom_segment` (14.7 vs 14 degrees, null run camera, frame edge margin, solid lots, run reject).** The dolly / staged-run maths and its synthetic cores (1-lot streets, 3-lot blocks, a frame about 8.4 lots wide) are built for the 6 BU lot; at 36.4 BU the frame is 1.4 lots and no 2-lot layer pitch fits. The staged run is off in the shipped zoom (the zoom to a building stages nothing). The three scripts now run on a config copy at `CityScaleConfigData.legacy_lot_bu`, the way NaFixture runs the netrun fixtures at the legacy scale; the shipped config is untouched and no assert changed.
   - **(c) `test_city_layout_p1`.** Frontage (1513 vs 400), height cliffs (88 vs 25), low-rise share (0.199 vs 0.03-0.04) and shore apron (7 lone) pin the P0 raster layout's baselines (the lint reads `lots_for` cells, one building per raster lot); the stack's parcels are the drawn buildings. Pending with "retired by the PG4/PG5 stack (designer 2026-11-19 plate scale)", bodies kept. The park-sliver budget (seed 1: 20 against a budget of 20, P0 had 35; the corridor fix does not touch lot kinds) is pending the same way: PG6 dresses a few open lots as parks beside streets, designer-ruled, so the count is PG6's by design (cause not isolated by a run with open_fill off). The wall-route test is a rule, not a baseline: it passes with the (a) fix and stays live.
+### N3D A-220 craft pass (coordinator, after the A-220 panel: craft the weak lens)
+- **Rig rotation per row.** The lower rows read as cloned blue rooms. The composer deals mostly routers there,
+  and router_hub and router_b were both blue. The kinds the game generates are unchanged (that is rules).
+  - Each common set now lists light rig families (`interior.rig.families` / `set_families`: cool, sodium, white,
+    violet; the set's home family first).
+  - The bridge gives each room its home family unless the room to its left, or two to its left, already has it.
+  - Router gets a third set, router_c, led by the patch panel.
+  - `rig.run_max` (2) caps rooms in sequence on one family; a test holds it on all-router and mixed rows.
+- **Strata works.** The under-street band read as empty filler and tiling (`bridge.strata_dress`).
+  - A deep corridor longer than `seg_m` shows as runs of different works (service corridor, metro bore, conduit
+    run) with rock pillars between.
+  - The free strata band under the rooms gets sewer bores, pipe galleries and conduit runs: seeded, at most
+    `feat_max`, and clear of every room, shaft and volume.
+  - Only sewer bores and gallery lamps add lights. The room emitter cap is untouched.
+- **Frontage infill.** The flat pale slabs were the sky layer's far skyline seen through gaps in the frontage; the
+  black voids were the dark behind a neighbour.
+  - A gap gets an infill walkup (`bridge.infill`, brick) as tall as its lower neighbour, and tall enough for the
+    rooms cut open in it.
+  - A sliver under `narrow_m` is closed by its left neighbour.
+  - Unlit panes catch a sky sheen and a dim room (`glass.refl`, `refl_k`, `dim_k`) instead of flat black.
+- **Lamp cone.** The cone is now a grid (`cone_cols`, `cone_rows`) with u across its full width at every height.
+  The single quad bent the falloff into a hard wedge. The glow shader's cone mode is now a gaussian across with a
+  faint haze grain.
