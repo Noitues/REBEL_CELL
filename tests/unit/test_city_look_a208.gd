@@ -26,7 +26,9 @@ func test_recipe_values_are_pinned() -> void:
 	assert_eq(_look.brick_swatches.size(), 4)
 	assert_eq(_look.panel_swatches.size(), 7)
 	assert_eq(_look.metal_swatches.size(), 3)
-	assert_true(_look.glass_swatches[0].is_equal_approx(Color(0.16, 0.22, 0.34)), "glass swatch 0")
+	# fill4: glass warmed to plum (the recipe's 0.16, 0.22, 0.34 read navy at the tower poses), concrete to tan.
+	assert_true(_look.glass_swatches[0].is_equal_approx(Color(0.30, 0.22, 0.33)), "glass swatch 0")
+	assert_true(_look.concrete_swatches[0].is_equal_approx(Color(0.50, 0.44, 0.41)), "concrete swatch 0")
 	assert_true(_look.panel_swatches[3].is_equal_approx(Color(0.52, 0.34, 0.46)), "dusty pink panel")
 	assert_eq(_look.family_by_type[&"corp_tower"], [&"glass"])
 	assert_eq(_look.family_by_type[&"walkup"], [&"brick", &"panel", &"concrete"])
@@ -40,15 +42,16 @@ func test_recipe_values_are_pinned() -> void:
 	assert_almost_eq(_look.crown_dark, 0.18, 1e-6)
 	assert_almost_eq(_look.patch_share, 0.14, 1e-6)
 	assert_eq(Array(_look.patch_land), [&"informal", &"residential_low", &"mixed"])
-	assert_true(_look.ramp_shadow.is_equal_approx(Color(0.12, 0.12, 0.17)), "ramp208 shadow")
-	assert_true(_look.ramp_mid.is_equal_approx(Color(0.29, 0.28, 0.34)), "ramp208 mid")
-	assert_true(_look.ramp_lit.is_equal_approx(Color(0.58, 0.55, 0.57)), "ramp208 lit")
-	assert_almost_eq(_look.albedo_glow, 0.07, 1e-6)
+	# fill3 (art): the ramp leans mauve-violet against the game's cool district grade (the keyframe's ramp208 is neutral; DECISIONS).
+	assert_true(_look.ramp_shadow.is_equal_approx(Color(0.13, 0.10, 0.20)), "fill3 ramp shadow")
+	assert_true(_look.ramp_mid.is_equal_approx(Color(0.34, 0.27, 0.42)), "fill3 ramp mid")
+	assert_true(_look.ramp_lit.is_equal_approx(Color(0.66, 0.54, 0.66)), "fill3 ramp lit")
+	assert_almost_eq(_look.albedo_glow, 0.10, 1e-6)
 	assert_almost_eq(_look.floor_reroll, 0.30, 1e-6)
 	assert_almost_eq(_look.crest_red_share, 0.20, 1e-6)
 	assert_eq(_look.curtain_k, Vector2(0.55, 1.0))
 	assert_eq(_look.win_emit, Vector2(0.95, 1.7))
-	assert_almost_eq(float(_look.lit_base[&"corp_tower"]), 0.55, 1e-6)
+	assert_almost_eq(float(_look.lit_base[&"corp_tower"]), 0.35, 1e-6)  # fill4: 0.55 -> 0.35 (fill3 read as grey static)
 	# The wealth weights are the recipe's (build's formula, A-208 section 1).
 	assert_almost_eq(_look.w_land, 0.55, 1e-6)
 	assert_almost_eq(_look.w_hq, 0.25, 1e-6)
@@ -98,7 +101,7 @@ func test_window_mix_and_lit_share() -> void:
 		s += float(CityLook208.window_mix(_look, &"walkup", 0.5)[k])
 	assert_almost_eq(s, 1.0, 1e-5, "a lerped mix still sums to 1")
 	assert_almost_eq(CityLook208.lit_share(_look, &"walkup", 0.0), 0.5 * 1.15, 1e-6, "lit_base x age_k")
-	assert_almost_eq(CityLook208.lit_share(_look, &"corp_tower", 1.0), 0.55 * 1.1, 1e-6)
+	assert_almost_eq(CityLook208.lit_share(_look, &"corp_tower", 1.0), 0.35 * 1.1, 1e-6)
 
 
 func test_pack_fills_the_shader_layout() -> void:
@@ -131,3 +134,42 @@ func test_look_off_packs_the_shader_identity() -> void:
 	assert_true(inc.contains("uniform float lk_crest = 0.8;"), "the crest default is the pre-A-208 red share")
 	assert_true(inc.contains("uniform vec2 lk_curtain = vec2(1.0);") and inc.contains("uniform vec2 lk_win_emit = vec2(1.0);"),
 		"window gains default to 1")
+
+
+func test_fill2_window_grid_and_landmark_ramp() -> void:
+	# A-208 section 5 bays: res 1.4 x 1.5 m on 3.3 m; fill4: office / corp panes 3.0 / 3.6 m wide on 3.6 / 4.2 m; office / corp unlit panes are dark glass.
+	assert_eq(_look.win_grid_m[&"res"], Vector4(3.3, 3.2, 1.4, 1.5))
+	assert_eq(_look.win_grid_m[&"office"], Vector4(3.6, 3.2, 3.0, 1.9))
+	assert_eq(_look.win_grid_m[&"corp"], Vector4(4.2, 3.2, 3.6, 1.9))
+	assert_eq(Array(_look.win_dark_groups), [&"office", &"corp"])
+	var u := CityLookApply.pack(_look, 1.667)
+	var walk := CityBuildingsConfigData.TYPES.find(&"walkup")
+	var corp := CityBuildingsConfigData.TYPES.find(&"corp_tower")
+	assert_eq(u[&"lk_win_grid"][walk], Vector4(3.3, 3.2, 1.4, 1.5), "a walkup uses the res grid")
+	assert_eq(u[&"lk_win_grid"][corp], Vector4(4.2, 3.2, 3.6, 1.9), "a corp tower uses the corp panes")
+	assert_eq(u[&"lk_win_dark"][walk], 0.0)
+	assert_eq(u[&"lk_win_dark"][corp], 1.0)
+	# The Cell district takes the look's night ramp; another landmark keeps its own; the look off keeps every landmark's own.
+	assert_eq(CityLookApply.landmark_ramp(_look, &"rebel_cell"), [_look.ramp_shadow, _look.ramp_mid, _look.ramp_lit] as Array[Color])
+	assert_true(CityLookApply.landmark_ramp(_look, &"halcyon").is_empty())
+	CityLookApply.lab_off = true
+	assert_true(CityLookApply.landmark_ramp(_look, &"rebel_cell").is_empty(), "look off keeps the landmark's ramp")
+	CityLookApply.lab_off = false
+	var bad: CityLookConfigData = _look.duplicate()
+	bad.win_grid_m = {}
+	assert_false(bad.validate().is_empty(), "a window group without a grid is refused")
+
+
+func test_fill3_body_keep_and_window_factor() -> void:
+	# fill3 / fill4: 60 % of the game's own per-building hue is kept under the swatch; the look's window emission is halved.
+	assert_almost_eq(_look.body_keep, 0.6, 1e-6)
+	assert_almost_eq(_look.win_emit_k, 0.5, 1e-6)
+	var u := CityLookApply.pack(_look, 1.667)
+	assert_almost_eq(float(u[&"lk_body_keep"]), 0.6, 1e-6)
+	assert_almost_eq(float(u[&"lk_win_k"]), 0.5, 1e-6)
+	var off := CityLookConfigData.new()
+	assert_almost_eq(off.body_keep, 0.0, 1e-6, "default keeps none of the body (fill2 picture)")
+	assert_almost_eq(off.win_emit_k, 1.0, 1e-6, "default window factor is identity")
+	var bad: CityLookConfigData = _look.duplicate()
+	bad.body_keep = 1.5
+	assert_false(bad.validate().is_empty(), "body_keep above 1 is refused")

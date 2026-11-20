@@ -565,6 +565,10 @@ func _init() -> void:
 @export var neon_cross_alpha: float = 0.05
 @export var neon_edge_gain: float = 1.5
 @export var neon_edge_bu: float = 0.35
+## City HOUSE 1 (art 2026-11-20): the share of stepped (setback) roofs whose tier edges carry the lit edge. 0: none, the
+## glowing roof outlines the HOUSE panel flags (A-208 recipe: no roof rims; a corp precinct tower wears a crown, the
+## kit's wall-top band). 1 = every stepped roof (G1 round 11).
+@export var neon_edge_share: float = 0.0
 @export var neon_garden_share: float = 0.12
 @export var neon_garden_max_h: float = 40.0
 @export var neon_garden_gain: float = 0.8
@@ -605,8 +609,8 @@ func _init() -> void:
 	Color(0.36, 0.42, 0.40), Color(0.48, 0.44, 0.36), Color(0.40, 0.38, 0.46)]
 @export var territory_tint: float = 0.28
 @export var roof_gain: float = 1.08
-## Neon roof trim share and width (BU).
-@export var roof_trim_share: float = 0.07
+## Neon roof trim share and width (BU). City HOUSE 1 (art 2026-11-20): share 0 (was 0.07), no neon roof rims (A-208).
+@export var roof_trim_share: float = 0.0
 @export var roof_trim_bu: float = 0.12
 ## Window grid (BU): pitch, size, first floor, lit share, brightness floor.
 @export var window_pitch: Vector2 = Vector2(1.6, 1.9)
@@ -1086,7 +1090,9 @@ func _init() -> void:
 @export var corp_window_lit: Vector2 = Vector2(0.4, 1.0)
 ## The corporation neon outlines: the share of buildings with vertical neon on their corner edges, the share with a roof-top outline, the edge width (BU) and emission.
 @export var corp_neon_share: float = 0.3
-@export var corp_neon_roof_share: float = 0.85
+## City HOUSE 1 (art 2026-11-20): no roof-top outline (was 0.85, the corp-colour rim round nearly every corp roof the
+## HOUSE panel reads as glowing roof outlines); the vertical corner neon (`corp_neon_share`) stays.
+@export var corp_neon_roof_share: float = 0.0
 @export var corp_neon_bu: float = 0.22
 @export var corp_neon_emit: float = 1.0
 ## G1 round 28 (designer: the city returns to the round-6 look): on; the grade level the raid city's post runs at (0 = the cel + ink post, no realism grade); sparse small square windows (pitch, pane size, lit share, gain); the facet tone jitter range;
@@ -3045,9 +3051,9 @@ func tier_for(city_quality: int) -> int:
 ## placements of NetrunKitCompose (the kit: content/netrun_kit/netrun_kit.tres). Wins over zr_e_stage_on.
 @export var zr_e_kit_on: bool = true
 ## N3D spike 3 (art/netrun-3d-spike): the kit stage swapped for the layered 3D diorama (NetrunN3dStage) on the same composer
-## and the same HUD; needs zr_e_kit_on. Off: the 2D kit stage as R2c. Ships OFF (merge into port-campaign-b, build 2026-11-19):
-## off, the view never builds the 3D layer stack (test_netrun_n3d_flag).
-@export var zr_n3d_on: bool = false
+## and the same HUD; needs zr_e_kit_on. Off: the 2D kit stage as R2c. Ships ON (designer A-222.1, 2026-11-20, "switch on 3D");
+## off (a tool or a config copy), the view builds the 2D kit stage (test_netrun_n3d_flag).
+@export var zr_n3d_on: bool = true
 ## The kit camera: the overview a storey zr_e_kit_over_room_k of the frame's height (alt_E7 at st14's scale: 5-6 columns),
 ## centred on the current room and its forks, the grade zr_e_kit_grade_y_k down the frame; the close view a storey
 ## zr_e_kit_close_room_k of it, the current room and its forks within 1 / zr_e_kit_close_pad.
