@@ -8,6 +8,14 @@ const DIR := "res://tools/netrun_art/tests/fixtures/r2/"
 static var _laid: Dictionary = {}
 
 
+func after_all() -> void:
+	NaFixture.restore_scale()
+
+
+func before_all() -> void:
+	NaFixture.use_legacy_scale()
+
+
 func _inputs(name: String) -> Dictionary:
 	return NaFixture.decode(JSON.parse_string(FileAccess.get_file_as_string(DIR + "inputs/" + name)))
 
