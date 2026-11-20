@@ -1014,14 +1014,14 @@ materials = {
 "rough": 0.6
 },
 "stratum_clay": {
-"albedo": Color(0.4, 0.26, 0.18, 1),
+"albedo": Color(0.31, 0.225, 0.175, 1),
 "contrast": 1.5,
 "pattern": 5,
 "rough": 0.95,
 "scale": Vector2(1, 1)
 },
 "stratum_fill": {
-"albedo": Color(0.42, 0.36, 0.28, 1),
+"albedo": Color(0.34, 0.305, 0.255, 1),
 "contrast": 1.5,
 "pattern": 4,
 "rough": 0.95,
@@ -1041,7 +1041,7 @@ materials = {
 "scale": Vector2(4.5, 3.6)
 },
 "stratum_water": {
-"albedo": Color(0.13, 0.12, 0.26, 1),
+"albedo": Color(0.105, 0.1, 0.2, 1),
 "contrast": 1.6,
 "stain": 0.5,
 "pattern": 6,
