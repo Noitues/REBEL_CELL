@@ -1025,15 +1025,23 @@ static func _settle_open(plan: CityPlan, cfg: CampaignConfigData, cell_id: Strin
 	for t: StringName in CityZonesConfigData.OPEN_TYPES:
 		wsum += float(zcfg.open_lot_weights.get(t, 0.0))
 	for l: Vector2i in keep:
-		var x := CityDraw.make(plan.city_seed, RngStreams.CITY_OPEN_LOTS_STREAM, ["type", l.x, l.y]).u() * wsum
+		# PG6c: a park between two streets (W+E or N+S) is the lint's park sliver (city_lint `park_street_both_sides`), so such a lot never draws "park".
+		var sliver := (_street(kind, R, l + Vector2i(-1, 0)) and _street(kind, R, l + Vector2i(1, 0))) \
+				or (_street(kind, R, l + Vector2i(0, -1)) and _street(kind, R, l + Vector2i(0, 1)))
+		var pw := wsum - (0.0 if not sliver else float(zcfg.open_lot_weights.get(&"park", 0.0)))
+		var x := CityDraw.make(plan.city_seed, RngStreams.CITY_OPEN_LOTS_STREAM, ["type", l.x, l.y]).u() * pw
 		var pick: StringName = CityZonesConfigData.OPEN_TYPES[0]
 		for t: StringName in CityZonesConfigData.OPEN_TYPES:
 			var wt := float(zcfg.open_lot_weights.get(t, 0.0))
+			if sliver and t == &"park":
+				continue
 			if wt > 0.0:
 				pick = t
 				if x < wt:
 					break
 				x -= wt
+		if sliver and pick == &"park":
+			pick = &"parking"
 		out[l] = pick
 		if pick == &"park":
 			kind[(l.y - R.position.y) * w + (l.x - R.position.x)] = K_PARK
