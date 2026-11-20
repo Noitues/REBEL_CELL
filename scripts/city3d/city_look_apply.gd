@@ -84,7 +84,25 @@ static func pack(look: CityLookConfigData, m_per_bu: float) -> Dictionary:
 	u[&"lk_crest"] = look.crest_red_share
 	u[&"lk_curtain"] = look.curtain_k
 	u[&"lk_win_emit"] = look.win_emit
+	var grid: Array[Vector4] = []
+	var dark := PackedFloat32Array()
+	for t: StringName in CityBuildingsConfigData.TYPES:
+		var g := StringName(look.win_group.get(t, &""))
+		grid.append(look.win_grid_m.get(g, Vector4.ONE))
+		dark.append(1.0 if look.win_dark_groups.has(g) else 0.0)
+	u[&"lk_win_grid"] = grid
+	u[&"lk_win_dark"] = dark
+	u[&"lk_unlit_glass"] = _v3(look.unlit_glass)
+	u[&"lk_win_first_m"] = look.win_first_m
+	u[&"lk_grime_gain"] = look.grime_gain
 	return u
+
+
+## fill2: the night toon ramp of landmark `corp` (CityLookConfigData.landmark_ramp_corps): [shadow, mid, lit], or [] to keep its own.
+static func landmark_ramp(look: CityLookConfigData, corp: StringName) -> Array[Color]:
+	if look == null or not look.look_on or lab_off or not look.landmark_ramp_corps.has(corp):
+		return []
+	return [look.ramp_shadow, look.ramp_mid, look.ramp_lit]
 
 
 ## Sets the look's uniforms on building material `m` (a shader that includes city_look208.gdshaderinc).

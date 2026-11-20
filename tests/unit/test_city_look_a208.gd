@@ -40,10 +40,11 @@ func test_recipe_values_are_pinned() -> void:
 	assert_almost_eq(_look.crown_dark, 0.18, 1e-6)
 	assert_almost_eq(_look.patch_share, 0.14, 1e-6)
 	assert_eq(Array(_look.patch_land), [&"informal", &"residential_low", &"mixed"])
-	assert_true(_look.ramp_shadow.is_equal_approx(Color(0.12, 0.12, 0.17)), "ramp208 shadow")
-	assert_true(_look.ramp_mid.is_equal_approx(Color(0.29, 0.28, 0.34)), "ramp208 mid")
-	assert_true(_look.ramp_lit.is_equal_approx(Color(0.58, 0.55, 0.57)), "ramp208 lit")
-	assert_almost_eq(_look.albedo_glow, 0.07, 1e-6)
+	# fill2 (art): the ramp leans mauve-tan against the game's cool district grade (the keyframe's ramp208 is neutral; DECISIONS).
+	assert_true(_look.ramp_shadow.is_equal_approx(Color(0.15, 0.11, 0.16)), "fill2 ramp shadow")
+	assert_true(_look.ramp_mid.is_equal_approx(Color(0.40, 0.29, 0.32)), "fill2 ramp mid")
+	assert_true(_look.ramp_lit.is_equal_approx(Color(0.76, 0.58, 0.54)), "fill2 ramp lit")
+	assert_almost_eq(_look.albedo_glow, 0.12, 1e-6)
 	assert_almost_eq(_look.floor_reroll, 0.30, 1e-6)
 	assert_almost_eq(_look.crest_red_share, 0.20, 1e-6)
 	assert_eq(_look.curtain_k, Vector2(0.55, 1.0))
@@ -131,3 +132,27 @@ func test_look_off_packs_the_shader_identity() -> void:
 	assert_true(inc.contains("uniform float lk_crest = 0.8;"), "the crest default is the pre-A-208 red share")
 	assert_true(inc.contains("uniform vec2 lk_curtain = vec2(1.0);") and inc.contains("uniform vec2 lk_win_emit = vec2(1.0);"),
 		"window gains default to 1")
+
+
+func test_fill2_window_grid_and_landmark_ramp() -> void:
+	# A-208 section 5 bays: res 1.4 x 1.5 m on 3.3 m; office ribbons 1.9 m tall on 8.1 m; corp 9 m; office / corp unlit panes are dark glass.
+	assert_eq(_look.win_grid_m[&"res"], Vector4(3.3, 3.2, 1.4, 1.5))
+	assert_eq(_look.win_grid_m[&"office"], Vector4(8.1, 3.2, 7.5, 1.9))
+	assert_eq(_look.win_grid_m[&"corp"], Vector4(9.0, 3.2, 8.4, 1.9))
+	assert_eq(Array(_look.win_dark_groups), [&"office", &"corp"])
+	var u := CityLookApply.pack(_look, 1.667)
+	var walk := CityBuildingsConfigData.TYPES.find(&"walkup")
+	var corp := CityBuildingsConfigData.TYPES.find(&"corp_tower")
+	assert_eq(u[&"lk_win_grid"][walk], Vector4(3.3, 3.2, 1.4, 1.5), "a walkup uses the res grid")
+	assert_eq(u[&"lk_win_grid"][corp], Vector4(9.0, 3.2, 8.4, 1.9), "a corp tower uses the corp ribbon")
+	assert_eq(u[&"lk_win_dark"][walk], 0.0)
+	assert_eq(u[&"lk_win_dark"][corp], 1.0)
+	# The Cell district takes the look's night ramp; another landmark keeps its own; the look off keeps every landmark's own.
+	assert_eq(CityLookApply.landmark_ramp(_look, &"rebel_cell"), [_look.ramp_shadow, _look.ramp_mid, _look.ramp_lit] as Array[Color])
+	assert_true(CityLookApply.landmark_ramp(_look, &"halcyon").is_empty())
+	CityLookApply.lab_off = true
+	assert_true(CityLookApply.landmark_ramp(_look, &"rebel_cell").is_empty(), "look off keeps the landmark's ramp")
+	CityLookApply.lab_off = false
+	var bad: CityLookConfigData = _look.duplicate()
+	bad.win_grid_m = {}
+	assert_false(bad.validate().is_empty(), "a window group without a grid is refused")

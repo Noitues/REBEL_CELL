@@ -51,6 +51,11 @@ static func make(material_name: String, look: LandmarkLook, corp: StringName, da
 	m.shader = TOON_SHADER
 	m.set_shader_parameter("role", role)
 	var ramp: Array[Color] = look.ramp_day if day else look.ramp_night
+	if not day:
+		# A-208 fill2 (art): a landmark in city_look.tres `landmark_ramp_corps` (the Cell district) takes the city look's night ramp.
+		var lr := CityLookApply.landmark_ramp(load(CityLookConfigData.CONFIG_PATH) as CityLookConfigData, corp)
+		if not lr.is_empty():
+			ramp = lr
 	var tint: Color = look.corp_tint.get(corp, Color(1, 1, 1))
 	m.set_shader_parameter("ramp_shadow", _tinted(ramp[0], tint))
 	m.set_shader_parameter("ramp_mid", _tinted(ramp[1], tint))

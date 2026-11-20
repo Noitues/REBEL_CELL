@@ -14796,3 +14796,19 @@ cover about 0.104 of the land (2114 lot2).
   work (city_neon_kit, street dressing, post), not config: they are not in this fill.
 
 - **CL1 (2026-11-19): designer OK'd build applying art's A-208 city look hook to shaders/city/city_building.gdshader, gated off by default.** The include (city_look208.gdshaderinc), facade block, lattice-window hooks, glow term and light() ramp are all behind `lk_on` (default 0); city_materials.gd is untouched (art adds the CityLookApply.apply line after this lands). Default identity checked: look=0 captures vs 7b2f0f5c4 differ no more than two runs of the same build (map/district/street mean 1.09/0.34/2.11 vs 0.89/0.36/2.14, traffic noise).
+- **fill2 (art, coordinator round 2 after the fill1 sweep: STYLE -0.5 at district / street, map unchanged):**
+  - Map: the "map pose barely changes" was not a shader bypass. Every S5 chunk takes the look (debug-shader capture). The purple core of
+    the whole-city pose is the Cell district landmark glTF (`rebel_cell_district.glb`, LandmarkMaterials toon shader on
+    `LandmarkLook.ramp_night`, round 36's violet ramp). New `landmark_ramp_corps` ([rebel_cell]) puts it on the look's night ramp. The corp HQ
+    heroes keep theirs.
+  - Warm finish (deviation from the keyframe numbers): the game's district grade tints cool districts (0.58, 1.0, 1.14), so ramp208 came out
+    grey-blue (building hue 233-241 vs the keyframe's 282, warm share 0.00 vs 0.29). The look's ramp leans mauve-tan: (0.15, 0.11, 0.16) /
+    (0.40, 0.29, 0.32) / (0.76, 0.58, 0.54); `albedo_glow` 0.07 -> 0.12.
+  - Windows: `win_grid_m` per window group (res 3.3 m bay x 3.2 m storey, 1.4 x 1.5 m panes; office 8.1 m with 7.5 x 1.9 m ribbons; corp 9 m
+    with 8.4 x 1.9 m; ind and civic are guesses: 6 x 4 m with 2.4 x 1.2 m, 7.5 x 3.6 m with 3 x 1.6 m), `win_dark_groups` [office, corp] with
+    `unlit_glass` (0.07, 0.10, 0.16), `win_first_m` 3.2.
+  - Grime: `grime_gain` 1.6 (deviation; the keyframe's is 1.0) and lit windows dim by the stain under them, so splash, streak and roof-line
+    read at street pose.
+  - The window grid, glass and grime mask need call sites in `shaders/city/city_building.gdshader` (build-owned). The patch is in
+    D:/rc_tmp/city_look/patch_fill2_city_building.diff. Until it lands, only the ramp, glow and landmark ramp draw in game.
+  - Open question for the designer: the Cell district hero on the look's ramp (A-208 kept the heroes on round 36's ramp).

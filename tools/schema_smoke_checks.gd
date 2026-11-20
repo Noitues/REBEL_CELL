@@ -2255,8 +2255,12 @@ func _pg4q_city_look_config() -> int:
 	if bl.validate().is_empty():
 		fails += 1
 	# A-208 (art): the facade / window look numbers (recipe values) load and validate; a type with no family is refused.
-	print("A-208 city look (expect 3 7 0.55 0.2 0.07): ", l.glass_swatches.size(), " ", l.panel_swatches.size(), " ", l.glass_min_wealth, " ", l.crest_red_share, " ", l.albedo_glow)
+	print("A-208 city look (expect 3 7 0.55 0.2 0.12): ", l.glass_swatches.size(), " ", l.panel_swatches.size(), " ", l.glass_min_wealth, " ", l.crest_red_share, " ", l.albedo_glow)
 	if l.glass_swatches.size() != 3 or l.panel_swatches.size() != 7 or not is_equal_approx(l.glass_min_wealth, 0.55) or not is_equal_approx(l.crest_red_share, 0.2):
+		fails += 1
+	# A-208 fill2 (art): the per-group window grid, dark office / corp glass, grime gain and the Cell district on the look's ramp.
+	print("A-208 fill2 (expect 3.3 1.4 2 1.6 rebel_cell): ", l.win_grid_m[&"res"].x, " ", l.win_grid_m[&"res"].z, " ", l.win_dark_groups.size(), " ", l.grime_gain, " ", l.landmark_ramp_corps)
+	if not is_equal_approx(l.win_grid_m[&"res"].x, 3.3) or l.win_dark_groups.size() != 2 or not l.landmark_ramp_corps.has(&"rebel_cell"):
 		fails += 1
 	var lf: CityLookConfigData = l.duplicate()
 	lf.family_by_type = {}

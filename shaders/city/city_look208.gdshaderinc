@@ -101,3 +101,11 @@ float lk_lit_share(int ty, float age) {
 	vec4 l = lk_lit[clamp(ty, 0, 11)];
 	return min(l.x * mix(l.y, l.z, age), lk_lit_max);
 }
+
+// fill2 (art): per-type window grid (bay m, storey m, pane width m, pane height m), dark unlit glass per type, the first window row
+// (m above the base: no windows behind a storefront), and the grime gain on the stains (the lattice dims inside a stain by its darkness).
+uniform vec4 lk_win_grid[12];
+uniform float lk_win_dark[12];
+uniform vec3 lk_unlit_glass = vec3(0.0);
+uniform float lk_win_first_m = 2.7;
+uniform float lk_grime_gain = 1.0;

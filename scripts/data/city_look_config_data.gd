@@ -104,6 +104,18 @@ const MAX_WIN_FAMILIES := 8
 @export var curtain_k: Vector2 = Vector2(0.55, 1.0)
 @export var win_emit: Vector2 = Vector2(0.95, 1.7)
 
+## fill2: the lattice per window group (`win_group`): Vector4(bay m, storey m, pane width m, pane height m) (A-208 section 5: res 1.4 x 1.5 m
+## on a 3.3 m bay, office / corp ribbons 1.9 m tall on 8.1 / 9 m bays); groups in `win_dark_groups` draw unlit panes as `unlit_glass`.
+@export var win_grid_m: Dictionary = {}
+@export var win_dark_groups: Array[StringName] = []
+@export var unlit_glass: Color = Color(0.07, 0.10, 0.16)
+## The first window row (m above a building part's base; the ground floor behind a storefront has none).
+@export var win_first_m: float = 3.2
+## fill2: multiplies every stain's darkening (splash, streak, roof-line) so grime reads at the game's zooms; 1 = the keyframe's.
+@export var grime_gain: float = 1.0
+## fill2: landmarks (corp ids) whose night toon ramp is this look's ramp instead of LandmarkLook.ramp_night (the Cell district).
+@export var landmark_ramp_corps: Array[StringName] = []
+
 @export_group("Plate parity")
 ## The census (`CityPlateCensus`): per element, the stack-on count must be at least this share of the stack-off count. Elements not
 ## named here use `parity_floor` (a row is the element or "pose:element"). A value below 0.9 needs a stated reason in DECISIONS (PG4q) and goes to the designer.
@@ -197,4 +209,13 @@ func _validate_look() -> PackedStringArray:
 		out.append("City look: facet cell, splash, streak and grime_age must be positive.")
 	if curtain_k.x > curtain_k.y or win_emit.x > win_emit.y or streak_len.x > streak_len.y or facet_jitter.x > facet_jitter.y:
 		out.append("City look: a (min, max) range is reversed.")
+	for g: Variant in age_k:
+		var wg: Vector4 = win_grid_m.get(g, Vector4.ZERO)
+		if wg.x <= 0.0 or wg.y <= 0.0 or wg.z <= 0.0 or wg.w <= 0.0 or wg.z > wg.x or wg.w > wg.y:
+			out.append("City look: window group %s needs a grid (bay, storey > 0; the pane inside them)." % str(g))
+	for g: StringName in win_dark_groups:
+		if not age_k.has(g):
+			out.append("City look: win_dark_groups names an unknown window group %s." % g)
+	if win_first_m < 0.0 or grime_gain < 0.0:
+		out.append("City look: win_first_m and grime_gain must be >= 0.")
 	return out
