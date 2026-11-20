@@ -34,6 +34,8 @@ use_mix = {
 }
 open_fill = true
 open_lot_share = 0.02
+open_underground_kinds = Array[StringName]([&"parking", &"plaza"])
+open_underground_share = 0.5
 open_lot_weights = {
 &"monument": 0.15,
 &"park": 0.35,

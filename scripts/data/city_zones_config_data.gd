@@ -74,6 +74,11 @@ func plan_k() -> float:
 @export var open_lot_share: float = 0.0
 ## The open lots' dressing: weight per type (OPEN_TYPES), one seeded draw per lot.
 @export var open_lot_weights: Dictionary = {}
+## S8U (designer 2026-11-18, "we can supplement empty lots by utilizing underground buildings"): the open-lot types that may hold an
+## underground building (CityA2Builder.seat_open_undergrounds), and the share of the open lots of those types that do. A park and a
+## monument never do (their props fill the lot).
+@export var open_underground_kinds: Array[StringName] = [&"parking", &"plaza"]
+@export_range(0.0, 1.0) var open_underground_share: float = 0.5
 
 ## PG6: the dressing types of an open lot (CityOpenLots).
 const OPEN_TYPES: Array[StringName] = [&"park", &"parking", &"plaza", &"monument"]
@@ -111,6 +116,11 @@ func validate() -> PackedStringArray:
 			out.append("City zones: open_lot_weights %s must be at least 0." % t)
 		else:
 			wsum += float(open_lot_weights[t])
+	for t: StringName in open_underground_kinds:
+		if not OPEN_TYPES.has(t) or t == &"park" or t == &"monument":
+			out.append("City zones: open_underground_kinds may hold only parking or plaza (got %s)." % t)
+	if open_underground_share < 0.0 or open_underground_share > 1.0:
+		out.append("City zones: open_underground_share must be within 0 and 1.")
 	if open_fill and open_lot_share > 0.0 and wsum <= 0.0:
 		out.append("City zones: open lots need a positive weight.")
 	return out

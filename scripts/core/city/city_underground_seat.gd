@@ -13,10 +13,11 @@ const TYPE: StringName = &"underground"
 
 
 ## The underground building of `lot` (`mpc` metres per lot).
-static func make(city_seed: int, lot: Vector2i, mpc: float, cfg: CityBuildingsConfigData) -> Dictionary:
+## `offset_lots` (S8U): the entrance's centre moves by this much (lots, from the lot centre), an open lot's entrance at its edge.
+static func make(city_seed: int, lot: Vector2i, mpc: float, cfg: CityBuildingsConfigData, offset_lots: Vector2 = Vector2.ZERO) -> Dictionary:
 	var dr := CityDraw.make(city_seed, RngStreams.CITY_BUILDINGS_STREAM, ["underground", lot.x, lot.y])
 	var levels := dr.range_i(cfg.underground_levels.x, cfg.underground_levels.y)
-	var c := (Vector2(lot) + Vector2(0.5, 0.5)) * mpc
+	var c := (Vector2(lot) + Vector2(0.5, 0.5) + offset_lots) * mpc
 	var half := cfg.underground_entrance_m * 0.5
 	var poly := PackedVector2Array([c + Vector2(-half.x, -half.y), c + Vector2(half.x, -half.y), c + Vector2(half.x, half.y),
 		c + Vector2(-half.x, half.y)])

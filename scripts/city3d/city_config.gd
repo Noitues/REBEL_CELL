@@ -1127,6 +1127,10 @@ func _init() -> void:
 @export var r6_value: Vector2 = Vector2(0.6, 1.0)
 @export var r6_mast_share: float = 0.4
 @export var r6_mast_h: Vector2 = Vector2(3.0, 9.0)
+## A-213 (2026-11-20): mast pole half width, tip bar half length and tip bar height (BU). The tip is a flat bar much wider than tall and wider than the pole, never a diamond (which read as a head on a body).
+@export var r6_mast_pole_w: float = 0.08
+@export var r6_mast_tip_half: float = 0.55
+@export var r6_mast_tip_h: float = 0.18
 @export var r6_avenue_strength: float = 1.0
 @export var r6_avenue_half_lots: float = 0.4
 @export var r6_avenue_core_half_lots: float = 0.17

@@ -4,6 +4,7 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled, shadows_disabled;
 #include "res://shaders/lib/rc_common.gdshaderinc"
+#include "res://shaders/city/city_kit_lod.gdshaderinc"
 #include "res://shaders/lib/zr_flicker.gdshaderinc"
 #include "res://shaders/city/street_room_cut.gdshaderinc"
 
@@ -26,6 +27,17 @@ float h21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
 	p += dot(p, p + 45.32);
 	return fract(p.x * p.y);
+}
+
+// Art city kit 1 (mode 7 kit signs): the second colour + kind and the kind's numbers, from the kit mesh's CUSTOM0 / CUSTOM1 (0 elsewhere).
+varying vec4 kit_ck;
+varying vec4 kit_p;
+uniform vec3 kit_backing = vec3(0.025, 0.025, 0.035);
+
+void vertex() {
+	kit_ck = CUSTOM0;
+	kit_p = CUSTOM1;
+	VERTEX = kit_lod_vertex(VERTEX, UV2.x, PROJECTION_MATRIX, VIEWPORT_SIZE);
 }
 
 void fragment() {
@@ -52,15 +64,21 @@ void fragment() {
 			fl = zr_flick(uint(sk - 1), -1);
 		}
 	}
-	if (mode > 3.5) {
+	if (mode > 6.5) {
+		float kit_keep;
+		c = kit_sign(UV, c, kit_ck, kit_p, kit_phase(UV2.x), kit_backing, kit_keep);
+		if (kit_keep < 0.5) {
+			discard;
+		}
+	} else if (mode > 3.5) {
 		// A holo ad: scanlined, semi-transparent (half the lines dropped, rolling), a bright edge, gentle flicker.
-		float roll = fract(UV.y * 36.0 - rc_time(TIME) * 0.6 + UV2.x * 5.0);
+		float roll = fract(UV.y * 36.0 - rc_time(TIME) * 0.6 + kit_phase(UV2.x) * 5.0);
 		if (roll < 0.42) {
 			discard;
 		}
 		float e = min(min(UV.x, 1.0 - UV.x), min(UV.y, 1.0 - UV.y));
 		c = mix(c * 0.8, vec3(1.0), 1.0 - smoothstep(0.02, 0.07, e));
-		k = 1.2 * (1.0 - 0.15 * (0.5 + 0.5 * sin(rc_time(TIME) * 2.3 + UV2.x * 20.0)));
+		k = 1.2 * (1.0 - 0.15 * (0.5 + 0.5 * sin(rc_time(TIME) * 2.3 + kit_phase(UV2.x) * 20.0)));
 	} else if (mode > 1.5) {
 		float t = fract(h21(floor(FRAGCOORD.xy)) * 0.7 + 0.31 * h21(floor(FRAGCOORD.xy * 0.5)));
 		if (COLOR.a < t) {
@@ -68,7 +86,7 @@ void fragment() {
 		}
 	} else if (mode > 0.5 && legacy > 0.5) {
 		// The round-12 screen: a white-hot frame, a coarse block pattern that re-rolls, scanlines, flicker.
-		float ph = UV2.x;
+		float ph = kit_phase(UV2.x);
 		vec2 q = UV;
 		float fx = min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y) * 0.5);
 		float frame = 1.0 - smoothstep(0.035, 0.07, fx);
@@ -84,7 +102,7 @@ void fragment() {
 		k = 1.7;
 	} else if (mode > 0.5) {
 		// A clean screen: a crisp lighter frame, large flat colour fields (a few tones of the one hue, big blocks that change slowly), faint scanlines, no noise.
-		float ph = UV2.x;
+		float ph = kit_phase(UV2.x);
 		vec2 q = UV;
 		float fx = min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y) * 0.5);
 		float frame = 1.0 - smoothstep(frame_w * 0.8, frame_w, fx);

@@ -43,7 +43,8 @@ func test_the_failing_seeds_seat_underground_buildings_and_the_bid_finds_them() 
 			assert_true(seated_at.has(l) or CityGenFixture.site_has_building(lots, l, CITY_CONFIG.art_site_bid_reach_lots),
 				"seed %d Site %s: a surface building in reach, else a seat" % [s, l])
 		for l: Vector2i in seated_at:
-			assert_true(l in p.a2_sites, "seed %d: a seat only on a Site lot (%s)" % [s, l])
+			# S8U: an open parking / plaza lot also holds a seat (test_city_open_underground).
+			assert_true(l in p.a2_sites or (lots["open_lots"] as Dictionary).has(l), "seed %d: a seat only on a Site or an open lot (%s)" % [s, l])
 		var m := CityModel.build(CITY_CONFIG, s)
 		var problems := CityGenFixture.full_city_problems(m, corps)
 		for e in problems:

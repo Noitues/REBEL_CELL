@@ -409,13 +409,18 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 				var col2 := CityCorpColor.sign_color(cfg, key, CityMeshKit.hash01(key, SALT + 61, e), _pick(h, spots[spot], CityMeshKit.hash01(key, SALT + 11, e)))
 				var m2 := c + (mid - c) * shrink
 				var dir := (b - a).normalized()
-				var pa := m2 - dir * sw * 0.5
-				var pb := m2 + dir * sw * 0.5
+				# A213C: the tower's wall leans in with height; the screen is a vertical plane, so it stands at the wall's outermost point under it (its
+				# foot), never inside the wall (the wall then hid the screen's lower part in a ragged dark shape that read as a figure).
+				# The facet mesh also pushes interior wall points out along the normal (up to wall_bulge); the screen's lift clears them.
+				var bulge := CityMeshKit.wall_bulge(cfg, maxf((poly[1] - poly[0]).length(), (poly[3] - poly[0]).length()))
+				var mw := wall_at(c, mid, taper, y0, h, yc - sh2 * 0.5) + nrm * bulge
+				var pa := mw - dir * sw * 0.5
+				var pb := mw + dir * sw * 0.5
 				var ph := CityMeshKit.hash01(key, SALT + 12, e)
 				var bright := col2 * cfg.neon_screen_gain
 				bright.a = 1.0
 				# The halo on the wall round the screen: one smooth radial falloff (sign spill tinting the facade).
-				quads.append_array(_wall_fan(Vector3(m2.x, yc, m2.y) + Vector3(nrm.x, 0.0, nrm.y) * 0.06, Vector3(dir.x, 0.0, dir.y) * minf(sw * 1.1, lw * 0.5 - 0.2), Vector3(0, minf(sh2 * 1.1, maxf(minf(yc - y0, y0 + h - yc) - 0.2, 0.5)), 0),
+				quads.append_array(_wall_fan(Vector3(m2.x, yc, m2.y) + Vector3(nrm.x, 0.0, nrm.y) * (0.06 + bulge), Vector3(dir.x, 0.0, dir.y) * minf(sw * 1.1, lw * 0.5 - 0.2), Vector3(0, minf(sh2 * 1.1, maxf(minf(yc - y0, y0 + h - yc) - 0.2, 0.5)), 0),
 					Color(col2.r, col2.g, col2.b, 0.6 * cfg.neon_spill_alpha)))
 				quads.append(_tag(_wall_quad(pa, pb, nrm, yc - sh2 * 0.5, yc + sh2 * 0.5, bright, bright, 0.08, ph, 1), "screen", n, nrm))
 				if tr >= 0.0:
@@ -677,7 +682,7 @@ static func _fan(centre: Vector3, ring: Array[Vector3], col: Color) -> Array[Dic
 	return out
 
 
-## Round 28 (round-6 look): antenna masts with a glowing diamond tip in the building's corporation colour on `cfg.r6_mast_share` of the buildings (a thin crossed pair of quads and two crossed diamonds). No "cat": they sit above the roof by construction.
+## Round 28 (round-6 look): antenna masts with a glowing tip in the building's corporation colour on `cfg.r6_mast_share` of the buildings (a thin crossed pair of quads and, A-213 2026-11-20, two crossed flat bars: the old diamond on a stick read as a head on a body). No "cat": they sit above the roof by construction.
 static func masts(cfg: CityConfig, prisms: Array[Dictionary]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if cfg.r6_mast_share <= 0.0:
@@ -702,15 +707,16 @@ static func masts(cfg: CityConfig, prisms: Array[Dictionary]) -> Array[Dictionar
 		var mh := lerpf(cfg.r6_mast_h.x, cfg.r6_mast_h.y, CityMeshKit.hash01(key, SALT + 72, 0))
 		var col := CityCorpColor.color_of(cfg, int(CityCorpColor.kinds.get(key, 0))) * 0.8
 		col.a = 1.0
-		var w := 0.08
-		var d := 0.55
+		var w := cfg.r6_mast_pole_w
+		var d := cfg.r6_mast_tip_half
+		var bar := cfg.r6_mast_tip_h
 		var ty := top + mh
 		for ax in 2:
 			var ex := Vector3(1, 0, 0) if ax == 0 else Vector3(0, 0, 1)
 			var b := Vector3(c.x, top, c.y)
 			out.append({"pts": [b - ex * w, b + ex * w, b + ex * w + Vector3(0, mh, 0), b - ex * w + Vector3(0, mh, 0)], "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "mast": true, "own": n})
 			var t := Vector3(c.x, ty, c.y)
-			out.append({"pts": [t - ex * d, t + Vector3(0, d * 1.5, 0), t + ex * d, t - Vector3(0, d * 1.5, 0)], "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "mast": true, "own": n})
+			out.append({"pts": [t - ex * d, t + ex * d, t + ex * d + Vector3(0, bar, 0), t - ex * d + Vector3(0, bar, 0)], "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "mast": true, "own": n})
 	return out
 
 
@@ -1093,6 +1099,8 @@ static func audit(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, qu
 			continue
 		var is_roof := cat.begins_with("roof")
 		var inside_box := true
+		# A wall screen stands out of the wall by the facet bulge on top of the audit's slack (A213C).
+		var slack := 0.3 + (CityMeshKit.wall_bulge(cfg, maxf(hi.x - lo.x, hi.y - lo.y)) if cat == "screen" else 0.0)
 		var ymin := INF
 		var ymax := -INF
 		var cx := 0.0
@@ -1102,7 +1110,7 @@ static func audit(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, qu
 			cz += v.z * 0.25
 			ymin = minf(ymin, v.y)
 			ymax = maxf(ymax, v.y)
-			if v.x < lo.x - 0.3 or v.x > hi.x + 0.3 or v.z < lo.y - 0.3 or v.z > hi.y + 0.3:
+			if v.x < lo.x - slack or v.x > hi.x + slack or v.z < lo.y - slack or v.z > hi.y + slack:
 				inside_box = false
 		if not inside_box:
 			bad.call(cat, "outside_footprint")
@@ -1141,6 +1149,11 @@ static func u2(key: int, e: int) -> float:
 
 static func _lot_of(cfg: CityConfig, w: Vector2) -> Vector2:
 	return CityIsoCamera.world_to_lot(cfg, Vector3(w.x, 0.0, w.y))
+
+
+## The world x, z of the wall's mid point at height `y` of a building part (floor `y0`, height `h`) whose footprint centre is `c` and edge mid point `mid` at the floor: the taper pulls it toward the centre linearly with height.
+static func wall_at(c: Vector2, mid: Vector2, taper: float, y0: float, h: float, y: float) -> Vector2:
+	return c + (mid - c) * lerpf(1.0, taper, clampf((y - y0) / maxf(h, 1.0), 0.0, 1.0))
 
 
 ## A vertical quad on a wall: from `a` to `b` (world x, z), y from `y0` to `y1`; colour `c0` at the bottom, `c1` at the top; `lift` out along `nrm`. `mode`: 0 plain, 1 screen (content in the shader), 2 dithered glow (alpha = coverage).
