@@ -307,6 +307,59 @@ func test_city_mode_stops_follow_the_real_streets() -> void:
 	assert_true(IdSort.less("A1", "B1"))
 
 
+## RB2 (designer 2026-11-20, "Entry gap 3 to 4 lots"): the entry gap is 4 lots, and where a window cannot hold it (the four
+## outer-site raids RB1 measured: seeds 4 and 8 row 0 column 3, seeds 3 and 10 row 1 column 3) the gap is clamped lower so the
+## raid still builds a stop-0 grid; every other raid keeps entries at least `raid_entry_gap` apart. A raid starts the way
+## tools/raid/rb1_free_cells.gd starts one (claimed sites 1..column of the row, the operative stationed at the target).
+func _raid_at(seed: int, row: int, tcol: int) -> BCampaignSession:
+	TakeoverContent.shared().levers["routeRule"] = 1
+	var g: BCampaignSession = BCampaignSession.new_campaign(seed, null, null, BCitySource.maker())
+	g.move("op:%s" % g.cr.op_classes[0])
+	g.move("op:%s" % g.cr.op_classes[1])
+	g.move("start")
+	var target: Dictionary = {}
+	for x in g.c.sites:
+		if int(x["row"]) == row and int(x["col"]) >= 1 and int(x["col"]) <= tcol:
+			x["state"] = "claimed"
+			g.c.claim_seq += 1
+			x["claimedAt"] = g.c.claim_seq
+			x["assets"] = {}
+			if int(x["col"]) == tcol:
+				target = x
+	g.stn()
+	g.c.stn_at[g.c.crew[0].id] = String(target["id"])
+	g.c.stn_launches[String(target["id"])] = 1
+	g.raid.begin_raid(g.K.lv(g.cr.heat_mark_levers[0]))
+	return g
+
+
+func _min_entry_gap(gr: RaidGrid) -> int:
+	var cells: Array[int] = []
+	for p in gr.paths:
+		cells.append(p.cells[0])
+	var best: int = 1 << 20
+	for i in cells.size():
+		for j in range(i + 1, cells.size()):
+			best = mini(best, maxi(absi(cells[i] % gr.w - cells[j] % gr.w), absi(cells[i] / gr.w - cells[j] / gr.w)))
+	return best
+
+
+func test_entry_gap_is_clamped_only_where_the_window_cannot_hold_it() -> void:
+	var gap: int = BCityConfigData.shipped().raid_entry_gap
+	assert_eq(gap, 4, "the shipped entry gap is 4 lots")
+	for t in [[4, 0, 3], [8, 0, 3], [3, 1, 3], [10, 1, 3]]:
+		var g: BCampaignSession = _raid_at(int(t[0]), int(t[1]), int(t[2]))
+		var gr: RaidGrid = g.raid.stop_grid(0)
+		assert_true(gr != null and not gr.paths.is_empty(), "seed %d r%d_%d builds a stop-0 grid with a path" % [t[0], t[1], t[2]])
+	var g1: BCampaignSession = _raid_at(1, 0, 1)
+	var gr1: RaidGrid = g1.raid.stop_grid(0)
+	assert_true(gr1 != null and not gr1.paths.is_empty(), "seed 1 r0_1 builds a stop-0 grid")
+	if gr1.paths.size() > 1:
+		assert_gte(_min_entry_gap(gr1), gap, "a window that holds the gap keeps entries that far apart")
+	var again: RaidGrid = _raid_at(4, 0, 3).raid.stop_grid(0)
+	assert_eq(_gsig(again), _gsig(_raid_at(4, 0, 3).raid.stop_grid(0)), "the clamped cut replays the same")
+
+
 # ---------------------------------------------------------------- RR1: every stop's grid is fixed at raid start
 
 ## A grid's identity: every cell (id, road) and every site cell, in order.

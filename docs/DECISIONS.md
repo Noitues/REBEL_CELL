@@ -15747,3 +15747,11 @@ The designer said: "Keep them Red and actually make them bright lights." Red bea
   - The A-223.5 frame-avg rise of 1.2 ms is within this run-to-run noise. The cost there scales with the glow fill; the blink was not measured on its own.
 - **Window flicker:** the lit-window difference between the off and on map halves is window flicker, not the beacon pass. Pixels changed other than by a red gain: A/A 75 600 to 94 700; beacon runs 72 200 to 93 400.
 - Show-me: D:/rc_tmp/critic/final/showme/q5_beacons_red2.png.
+
+## RB2: raid entry gap 3 to 4 lots (port-b/rb2, 2026-11-20)
+Designer ruling 2026-11-20 (in chat): raid free cells fix = "Entry gap 3 to 4 lots". Cells stay 1 lot, window stays 9x5.
+- `raid_entry_gap` 3 -> 4 in `content/config/b_city_config.tres` and the schema default; pinned in `tools/schema_smoke_checks.gd` (`_rc1_city_config`).
+- RB1 found 4 outer-site raids (seed 4 and 8 r0_3, seed 3 and 10 r1_3) that then built no stop-0 grid. Cause: the site window puts the HQ off-center (cell column 3 of 9, row 1), the cut keeps entries on the border, and no border street cell is 4 cells from the HQ, so every try (coarser cells, fewer lanes, no stops) left no path.
+- Fix (`BCityMap.raid_layout`, rules only): the plan ladder is tried at `raid_entry_gap` first, exactly as before; only if it all fails is the gap clamped one lower at a time (down to 1) and the ladder tried again. Windows that hold gap 4 are cut as before; the 176 other raids are unchanged.
+- Measured (tools/raid/rb1_free_cells, seeds 1-12, 180 raids, shipped config): all 180 build a stop-0 grid; free cells min 1 / median 5 / mean 5.61 / max 11; one-choice 4 (2.2%, was 43 = 24%); at most 2 free cells 5 (2.8%). The 4 clamped raids have one street lane (a second lane does not exist in their window), so 1 free cell each; the under-2% target is missed by those 4. A wider window or 2-lot cells would be a further designer call.
+- Test: `test_raid_route.gd` `test_entry_gap_is_clamped_only_where_the_window_cannot_hold_it`. No golden or digest moved (the raid and campaign goldens run on the page layouts, not city cuts); the netrun rules-only hash is untouched.
