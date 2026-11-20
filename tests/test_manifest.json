@@ -141,6 +141,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_look_a208.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_plate_parity.gd": {
 			"seconds": 120.0,
 			"tier": "fast"
