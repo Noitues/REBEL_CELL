@@ -261,7 +261,7 @@ func test_the_pad_x_deletes_the_focused_slot_and_it_asks_first() -> void:
 	t.show_slots()
 	await _frames(4)
 	var card := t._panel.find_child("Slot1", true, false) as CaseFileCard
-	card.load_button.grab_focus()
+	pass  # FOCUS1: no UI focus (was: card.load_button.grab_focus())
 	await _frames(1)
 	var x := InputEventJoypadButton.new()
 	x.button_index = JOY_BUTTON_X

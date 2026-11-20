@@ -130,11 +130,11 @@ func test_targets_by_map_click_by_pad_and_by_your_network() -> void:
 	hq.city_overlay.node_clicked.emit(corp_site)
 	await _frames(2)
 	assert_eq(hq.selected_site, other, "a corporate Site is no target")
-	hq._panel.get_node("MapCursor").grab_focus()
-	var ev := InputEventAction.new()
-	ev.action = &"ui_right"
+	var ev := InputEventKey.new()  # FOCUS1: the arrow keys step the targets (a keybind, no focus)
+	ev.keycode = KEY_RIGHT
+	ev.physical_keycode = KEY_RIGHT
 	ev.pressed = true
-	hq._panel.get_node("MapCursor")._gui_input(ev)
+	hq._unhandled_input(ev)
 	await _frames(3)
 	assert_ne(hq.selected_site, other, "the pad steps the targets")
 	assert_true(c.grid.is_claimed(hq.selected_site))

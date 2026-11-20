@@ -361,13 +361,13 @@ func _network_body(kind: int) -> void:
 		var shown := column.get_global_rect().grow(1.0)
 		assert_true(shown.encloses(row.get_global_rect()), "%s: the row in view" % tag)
 		# Focus opens the whole block on CORE's name; leaving it folds it again.
-		core.grab_focus()
+		pass  # FOCUS1: no UI focus (was: core.grab_focus())
 		await _frames(4)
 		assert_false(hq.network_collapsed(), "%s: focus brings the whole block back" % tag)
 		var name_btn := network.find_child("Target_%s" % home, true, false) as Control
 		assert_eq(page.get_viewport().gui_get_focus_owner(), name_btn, "%s: the focus on CORE's name" % tag)
 		assert_true(shown.encloses(name_btn.get_global_rect()), "%s: CORE's name in view" % tag)
-		(page.get_node("MapCursor") as Control).grab_focus()
+		pass  # FOCUS1: no UI focus (was: (page.get_node("MapCursor") as Control).grab_focus())
 		await _frames(4)
 		assert_true(hq.network_one_row(), "%s: one row again when the focus leaves" % tag)
 		hq.get_parent().queue_free()

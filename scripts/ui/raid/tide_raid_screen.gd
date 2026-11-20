@@ -228,7 +228,7 @@ func _btn(text: String, cb: Callable, enabled: bool = true, accent: Color = Tide
 	var b := Button.new()
 	b.text = text
 	b.disabled = not enabled
-	b.focus_mode = Control.FOCUS_ALL
+	b.focus_mode = Control.FOCUS_NONE
 	TideFx.style_button(b, accent)
 	b.pressed.connect(cb)
 	return b
@@ -973,11 +973,6 @@ func cont() -> void:
 		pass
 	elif flow.phase == TideRaidFlow.Phase.DONE:
 		finished.emit()
-
-
-func _focus_when_live(c: Control) -> void:
-	if is_instance_valid(c) and c.is_inside_tree() and c.is_visible_in_tree():
-		c.grab_focus()
 
 
 ## Ends the playout's waits now: every beat still lands, the screen goes straight on to the aftermath (CITY LOST on a forced loss).
@@ -1830,7 +1825,6 @@ func _page_response() -> void:
 		r.add_child(_lab(tr("launch anyway?"), TXT, TideFx.HEAT_COL, false))
 		foot.add_child(r)
 	_status_line(foot)
-	var armed := flow.hold_armed or flow.lethal_armed
 	var word := tr("COMMIT")
 	var accent: Color = TideFx.TIER_COLOR["HOLDS"]
 	if flow.lethal_armed:
@@ -1842,8 +1836,6 @@ func _page_response() -> void:
 	var commit_btn := _btn(word, commit, flow.resp_sel >= 0 or collapsed, accent)
 	commit_btn.name = "Commit"
 	foot.add_child(commit_btn)
-	if armed:
-		_focus.call_deferred(commit_btn)
 
 
 func _group_row(gi: int) -> Control:
@@ -1854,7 +1846,7 @@ func _group_row(gi: int) -> Control:
 	var lethal: bool = g["lethal_any"]
 	var btn := Button.new()
 	btn.name = "Resp_%d" % gi
-	btn.focus_mode = Control.FOCUS_ALL
+	btn.focus_mode = Control.FOCUS_NONE
 	# The label wraps (never cut): the row grows by one line for every ROW_LINE_CHARS characters of its text.
 	var lines := ceili(float(String(g["label"]).length()) / float(ROW_LINE_CHARS))
 	var note_h := ROW_LINE_H * ceilf(float(_row_note_text(g).length()) / 24.0)
@@ -2028,9 +2020,8 @@ func _page_playout() -> void:
 			# The loss is already decided: the way to its result is one press (or ENTER, the playout's skip key) away.
 			var sk := _btn(tr("SKIP TO CITY LOST"), skip_playout, true, TideFx.RED)
 			sk.name = "SkipToCityLost"
-			sk.focus_mode = Control.FOCUS_ALL
+			sk.focus_mode = Control.FOCUS_NONE
 			body.add_child(sk)
-			_focus_when_live.call_deferred(sk)
 		else:
 			body.add_child(_btn(tr("SKIP"), skip_playout))
 
@@ -2174,7 +2165,6 @@ func _show_city_lost(a: Dictionary) -> void:
 		ov.modulate.a = 0.0
 		_lost_fade = Motion.fade(ov, 1.0, &"defeat_stamp")
 	_lost_pop = Motion.pop(title, &"raid_result_banner")
-	_focus.call_deferred(go)
 
 
 var _lost_fade: Tween = null
@@ -2195,12 +2185,6 @@ func complete_motion() -> void:
 			Motion.settle(title, ^"scale")
 	_lost_fade = null
 	_lost_pop = null
-
-
-## Gives `c` the keyboard focus when it is still on screen (called deferred).
-func _focus(c: Control) -> void:
-	if is_instance_valid(c) and c.is_inside_tree():
-		c.grab_focus()
 
 
 ## True while the CITY LOST moment covers the screen.

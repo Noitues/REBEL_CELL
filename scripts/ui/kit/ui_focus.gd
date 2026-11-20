@@ -6,8 +6,6 @@ extends RefCounted
 ## link_layout, hold, install_on) as no-ops, so a screen that still makes them changes nothing; `release` still frees
 ## a modal and `is_device_input` still tells a modal which events to keep from the screen behind. UI helper only.
 
-## The focus scale's motion entry (kept: content/config/ui_motion.tres still lists it; nothing plays it).
-const SCALE_MOTION := &"focus_scale"
 ## Meta a control carried to keep its own focus look (kept for the screens that still set it; no effect).
 const META_NO_SCALE := &"focus_no_scale"
 

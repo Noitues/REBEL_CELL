@@ -69,7 +69,6 @@ func setup(g: BGame) -> void:
 	page = _build_page()
 	margin.add_child(page)
 	PressDip.attach(page)
-	_focus_first.call_deferred()
 
 
 ## OVERTHROW: opens the kit's confirm with the seed in its field (shown, editable: the same seed replays the same
@@ -366,10 +365,11 @@ func _place_bottom(c: Control, right: bool, full_width: bool = false) -> void:
 		c.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 
 
-func _focus_first() -> void:
-	var first: Control = verbs[VERB_BREACH] if not summary.is_empty() else verbs[VERB_OVERTHROW]
-	if first.is_inside_tree() and first.is_visible_in_tree():
-		first.grab_focus()
+## ENTER takes the title's main verb (BREACH with a saved campaign, else OVERTHROW): a keybind, no UI focus (A-219.2).
+func press_default_verb() -> void:
+	var first := (verbs[VERB_BREACH] if not summary.is_empty() else verbs[VERB_OVERTHROW]) as VerbSticker
+	if first.is_inside_tree() and first.is_visible_in_tree() and not first.disabled:
+		first.pressed.emit()
 
 
 # --- MORE actions ------------------------------------------------------------------------------
@@ -406,7 +406,6 @@ func close_options() -> void:
 	_overlay = null
 	page.get_parent().visible = true
 	ticker.visible = true
-	_focus_first()
 
 
 ## Quit asks first (the title has nothing running to lose, but a quit by a stray key is not wanted).
@@ -437,6 +436,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	match (event as InputEventKey).keycode:
 		KEY_O:
 			show_options()
+		KEY_ENTER, KEY_KP_ENTER:
+			press_default_verb()
 		KEY_ESCAPE:
 			confirm_quit()
 		_:

@@ -144,7 +144,6 @@ func _init() -> void:
 	_cell(_right, "QuitMain", tr("Quit to Main Menu"), VinylSticker.Fill.WHITE, ROW_PX, quit_to_main)
 	_cell(_right, "Quit", tr("Quit to desktop"), VinylSticker.Fill.WHITE, ROW_PX, confirm_quit,
 		tr("Come Back Soon"), Palette.PENCIL_PLAN, QUIT_NOTE_TILT)
-	_link_columns()
 	_bind_keys()
 	# H24 S11 / PAUSE-02: the campaign's share code in a mono field with a copy button (it
 	# read like debug output on the HQ's Pirate Radio note, then as a plain line here).
@@ -423,21 +422,6 @@ func _gap_under_abandon() -> void:
 	rule.offset_bottom = 1.0
 	gap.add_child(rule)
 	_right.get_child(_right.get_child_count() - 1).add_child(gap)
-
-
-## Left / Right cross the columns on the same row; Up / Down walk a column (focus order: the left
-## column top-down, the right column top-down, then the code field).
-func _link_columns() -> void:
-	var l := _left.get_children().map(func(c: Node) -> Control: return c.get_child(0) as Control)
-	var r := _right.get_children().map(func(c: Node) -> Control: return c.get_child(0) as Control)
-	for i in l.size():
-		if r.is_empty():
-			break
-		var other: Control = r[mini(i, r.size() - 1)]
-		(l[i] as Control).focus_neighbor_right = (l[i] as Control).get_path_to(other)
-	for i in r.size():
-		var other: Control = l[mini(i, l.size() - 1)]
-		(r[i] as Control).focus_neighbor_left = (r[i] as Control).get_path_to(other)
 
 
 ## Abandon run: the abandon dialog with the run's costs (RunManager.abandon_run_preview); BURN IT

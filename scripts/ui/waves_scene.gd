@@ -56,7 +56,6 @@ func _ready() -> void:
 	fight.attach_session(_netrun.waves, _netrun.waves_rules)
 	fight.acted.connect(_on_acted)
 	_refresh_title()
-	fight.grab_focus()
 
 
 func _exit_tree() -> void:
@@ -70,8 +69,6 @@ func open_settings() -> void:
 	if _settings_panel != null:
 		_settings_panel.queue_free()
 		_settings_panel = null
-		if fight != null and is_instance_valid(fight) and fight.is_inside_tree() and not _continue.visible:
-			fight.grab_focus()  # V1h B1: the keys go back to the fight, not to a button the menu left focused
 		return
 	_settings_panel = PauseMenu.new()
 	_settings_panel.position = ((get_viewport_rect().size - PauseMenu.MENU_SIZE) / 2.0).floor()
@@ -88,6 +85,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		open_settings()
+		get_viewport().set_input_as_handled()
+	elif _continue.visible and _settings_panel == null and event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER):
+		continue_run()  # ENTER takes CONTINUE (a keybind; no UI focus, A-219.2)
 		get_viewport().set_input_as_handled()
 
 
@@ -152,7 +152,6 @@ func _on_acted() -> void:
 
 func _show_continue() -> void:
 	_continue.visible = true
-	_continue.grab_focus()
 
 
 ## CONTINUE: back to the netrun page (the payout, the map or the run's end).

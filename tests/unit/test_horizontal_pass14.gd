@@ -68,6 +68,8 @@ func _neighbours_inside(root: Control, c: Control) -> bool:
 
 
 func test_confirm_dialogs_and_the_pause_menu_trap_focus() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	var behind := Button.new()
 	behind.text = "behind"
 	add_child_autofree(behind)

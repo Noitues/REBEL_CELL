@@ -274,11 +274,7 @@ func _set_panel(p: Control, name: String) -> void:
 	UiSpillShadows.mark_verb_stickers_in(p)
 	Dialogue.enter_screen("title")
 	UiWrap.fit(p)
-	UiFocus.link_layout(p)
-	if name == "slots":
-		_link_slots(p)  # the case files' grid (SLOTS-01)
-	var first := _default_focus(p)
-	PageTransition.enter(p, PageTransition.look_of(p), _page_focus.bind(p, first), -1 if back else 1)
+	PageTransition.enter(p, PageTransition.look_of(p), Callable(), -1 if back else 1)
 
 
 ## B5 (round 44 B_menus): the sub-page's foot in the ticker's strip: a mono line at the left (the slots page names
@@ -322,36 +318,6 @@ const SUB_FOOT_PROMPTS := {
 	"codex": [[JOY_BUTTON_A, "select"], [JOY_BUTTON_B, "back"]], # TR
 	"stats": [[JOY_BUTTON_B, "back"]], # TR
 }
-
-
-## The page's first focus once it has entered, unless a confirm opened meanwhile (it holds
-## the focus: the page behind never takes it).
-func _page_focus(p: Control, first: Control) -> void:
-	if confirm_visible() or PageTransition.modal_open(self) or not is_instance_valid(p):
-		return
-	if first != null and is_instance_valid(first):
-		first.grab_focus()
-	else:
-		UiFocus.focus_first(p)
-
-
-## The control a page focuses first: BREACH (or the first live verb) on the main page, the
-## pink LOAD on the slots page.
-func _default_focus(p: Control) -> Control:
-	if p != _panel:
-		return null
-	if panel_name == "slots":
-		# SLOTS-02: the page's one sticker verb (LOAD on the newest campaign) takes the focus.
-		for c in p.find_children("Slot*", "CaseFileCard", true, false):
-			if (c as CaseFileCard).primary:
-				return (c as CaseFileCard).load_button
-		return null
-	if panel_name != "main":
-		return null
-	for v in verbs:
-		if is_instance_valid(v) and not v.disabled:
-			return v
-	return null
 
 
 func show_main() -> void:
@@ -462,7 +428,7 @@ func _place_bottom(c: Control, right: bool, full_width: bool = false) -> void:
 		c.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 
 
-## One numbered verb row: the sticker (it takes focus) and its terminal chip (the plain
+## One numbered verb row: the sticker and its terminal chip (the plain
 ## label and line; a click on it does the same). Returns the sticker.
 func _verb(rows: Control, word: String, fill: int, fist: int, label: String, line: String, on_pressed: Callable, tip: String) -> VerbSticker:
 	var row := HBoxContainer.new()
@@ -491,10 +457,8 @@ func _verb(rows: Control, word: String, fill: int, fist: int, label: String, lin
 		s.disabled = true
 		chip.disabled = true
 	# The chip lights with its sticker (one control for the pad: the sticker).
-	s.focus_entered.connect(func() -> void: KitState.force(chip, KitState.HOVER))
-	s.focus_exited.connect(func() -> void: KitState.clear_force(chip))
 	s.mouse_entered.connect(func() -> void: KitState.force(chip, KitState.HOVER))
-	s.mouse_exited.connect(func() -> void: if not s.has_focus(): KitState.clear_force(chip))
+	s.mouse_exited.connect(func() -> void: KitState.clear_force(chip))
 	var slot := Control.new()
 	slot.name = "StickerSlot"
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -660,8 +624,6 @@ func show_slots() -> void:
 		card.new_pressed.connect(new_in_slot)
 		# M14 12Q-MENUS (QA matrix P2): an action taking the focus brings its whole case file into the view (its tab
 		# and corporation, not only the action: walking up from slot 3 left slot 1's name above the view).
-		for b in card.actions():
-			b.focus_entered.connect(_show_card.bind(win, card, b), CONNECT_DEFERRED)
 		# The slot in words on hover (a screen reader's line too).
 		card.folder.tooltip_text = UiTip.fold("%s: %s" % [tr("SLOT %s") % slot, _describe(summary)])
 		card.folder.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -687,22 +649,6 @@ func show_slots() -> void:
 	_slots_trims = SLOTS_TRIM_PASSES
 	if is_inside_tree() and not get_tree().process_frame.is_connected(_trim_slots):
 		get_tree().process_frame.connect(_trim_slots, CONNECT_ONE_SHOT)
-
-
-## M14 12Q-MENUS: brings `card` whole into the slots' view (when it fits), then its focused action `b`.
-func _show_card(win: CrtWindow, card: CaseFileCard, b: Control) -> void:
-	if not is_instance_valid(win) or not is_instance_valid(card) or win.fit == null or not b.has_focus():
-		return
-	win.fit.scroll.ensure_control_visible(card)
-	win.fit.scroll.ensure_control_visible(b)
-
-
-## The case file holding the focus on the slots page (null when none).
-func focused_card() -> CaseFileCard:
-	var f := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
-	while f != null and not (f is CaseFileCard):
-		f = f.get_parent() as Control
-	return f as CaseFileCard
 
 
 ## The page's room under the subtitles' band and over the ticker (px).
@@ -731,16 +677,6 @@ func _trim_slots() -> void:
 		var spare := page_room() + SubtitleStrip.top_below(PAGE_MARGIN.y) - bottom
 		if spare < -0.5 or (spare > 0.5 and win.fit.overflowing()):
 			win.fit.max_height = maxf(FitScroll.MIN_VIEW * Settings.text_scale, win.fit.max_height + floorf(spare))
-		# The focus may have landed while the view had no size yet: bring it into sight.
-		var focused := get_viewport().gui_get_focus_owner()
-		if focused != null and win.fit.scroll.is_ancestor_of(focused):
-			# Its whole case file when it fits the view (tab to actions), then the action itself.
-			var card := focused.get_parent()
-			while card != null and not (card is CaseFileCard):
-				card = card.get_parent()
-			if card != null:
-				win.fit.scroll.ensure_control_visible(card as Control)
-			win.fit.scroll.ensure_control_visible(focused)
 	_slots_trims -= 1
 	if _slots_trims > 0 and not get_tree().process_frame.is_connected(_trim_slots):
 		get_tree().process_frame.connect(_trim_slots, CONNECT_ONE_SHOT)
@@ -766,51 +702,6 @@ static func slot_crew(slot: String) -> Array:
 	return out
 
 
-## The slots page's focus (the cards sit in a grid UiFocus cannot read): left / right walk
-## the actions of a row of cards, up / down go to the card above / below (the same place in
-## its actions, clamped), the last row down to Back and Back up to the last row.
-func _link_slots(page: Control) -> void:
-	var grid := page.find_child("Cards", true, false) as GridContainer
-	var back := page.find_child("Back", true, false) as Control
-	if grid == null:
-		return
-	var cards: Array[CaseFileCard] = []
-	for c in grid.get_children():
-		if c is CaseFileCard:
-			cards.append(c)
-	var cols := maxi(1, grid.columns)
-	var rows := ceili(float(cards.size()) / cols)
-	for k in cards.size():
-		var r := k / cols
-		var line: Array[Control] = []
-		for j in range(r * cols, mini((r + 1) * cols, cards.size())):
-			line.append_array(cards[j].actions())
-		var own := cards[k].actions()
-		for i in own.size():
-			var c := own[i]
-			var at := line.find(c)
-			c.focus_neighbor_left = c.get_path_to(line[at - 1]) if at > 0 else NodePath()
-			c.focus_neighbor_right = c.get_path_to(line[at + 1]) if at + 1 < line.size() else NodePath()
-			c.focus_neighbor_top = NodePath()
-			if r > 0:
-				var up := cards[k - cols].actions()
-				c.focus_neighbor_top = c.get_path_to(up[mini(i, up.size() - 1)])
-			var below := k + cols
-			if below >= cards.size() and r + 1 < rows:
-				below = cards.size() - 1  # the last row is short: its last card
-			if below < cards.size():
-				var down := cards[below].actions()
-				c.focus_neighbor_bottom = c.get_path_to(down[mini(i, down.size() - 1)])
-			elif back != null:
-				c.focus_neighbor_bottom = c.get_path_to(back)
-	if back != null and not cards.is_empty():
-		var last := cards[(rows - 1) * cols].actions()
-		back.focus_neighbor_top = back.get_path_to(last[0])
-		back.focus_neighbor_bottom = NodePath()
-		back.focus_neighbor_left = NodePath()
-		back.focus_neighbor_right = NodePath()
-
-
 ## Parity CODEX-01 (designer group ruling 2026-10-05; ported from art-m13-final
 ## `scripts/ui/title_scene.gd` show_codex, reworked in v2): the CODEX title sticker over the
 ## Codex as a book (CodexBook): the sections' tabs in rows, one paper page with glyphs, the
@@ -831,7 +722,6 @@ func show_codex() -> void:
 	var head := page.get_child(0) as Control
 	_codex_room(book, head, back, page)
 	head.minimum_size_changed.connect(_codex_room.bind(book, head, back, page))
-	book.section_shown.connect(func(_n: String) -> void: if _panel == page: UiFocus.link_layout(page))
 	_set_panel(page, "codex")
 	# Weak references: a page closed this frame is freed, and a freed argument or capture fails the deferred call itself.
 	var refs: Array[WeakRef] = [weakref(book), weakref(head), weakref(back), weakref(page)]
@@ -925,8 +815,6 @@ func show_stats() -> void:
 	var head := page.get_child(0) as Control
 	fit.max_height = maxf(FitScroll.MIN_VIEW * Settings.text_scale, page_room() - head.get_combined_minimum_size().y - back.get_combined_minimum_size().y - SLOT_ROW_GAP * 2)
 	_set_panel(page, "stats")
-	for g in [tiles, badges, cards]:
-		link_grid(g as GridContainer, back)
 	_start_fit_trims()
 
 
@@ -1008,46 +896,6 @@ static func _grid(p_name: String, cell_w: float, room: float) -> GridContainer:
 	g.add_theme_constant_override("h_separation", UiTheme.GUTTER)
 	g.add_theme_constant_override("v_separation", UiTheme.GUTTER)
 	return g
-
-
-## The stats page's grids (UiFocus reads a GridContainer as a stack): left / right walk a row,
-## up / down the cell above / below (clamped to the last row's last cell); the first row up and
-## the last row down keep the page's links out of the grid (the block above, the block below or
-## `fallback`).
-static func link_grid(grid: GridContainer, fallback: Control) -> void:
-	if grid == null or not grid.is_inside_tree():
-		return
-	var cells: Array[Control] = []
-	for c in grid.get_children():
-		if c is Control and (c as Control).focus_mode != Control.FOCUS_NONE:
-			cells.append(c)
-	if cells.is_empty():
-		return
-	var cols := maxi(1, grid.columns)
-	var above := cells[0].focus_neighbor_top
-	var above_node: Control = null
-	if not above.is_empty():
-		above_node = cells[0].get_node_or_null(above) as Control
-	var below_node := cells[cells.size() - 1].get_node_or_null(cells[cells.size() - 1].focus_neighbor_bottom) as Control
-	if below_node == null or grid.is_ancestor_of(below_node):
-		below_node = fallback
-	for k in cells.size():
-		var c := cells[k]
-		var r := k / cols
-		var col := k % cols
-		c.focus_neighbor_left = c.get_path_to(cells[k - 1]) if col > 0 else NodePath()
-		c.focus_neighbor_right = c.get_path_to(cells[k + 1]) if col + 1 < cols and k + 1 < cells.size() else NodePath()
-		if r > 0:
-			c.focus_neighbor_top = c.get_path_to(cells[k - cols])
-		elif above_node != null and not grid.is_ancestor_of(above_node):
-			c.focus_neighbor_top = c.get_path_to(above_node)
-		var down := k + cols
-		if down >= cells.size() and r + 1 < ceili(float(cells.size()) / cols):
-			down = cells.size() - 1
-		if down < cells.size():
-			c.focus_neighbor_bottom = c.get_path_to(cells[down])
-		elif below_node != null:
-			c.focus_neighbor_bottom = c.get_path_to(below_node)
 
 
 ## Parity OPT-01 (designer group ruling 2026-10-05: round 31's concept): the Options terminal
@@ -1208,13 +1056,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		show_main()
 		get_viewport().set_input_as_handled()
 		return
-	if panel_name == "slots" and event is InputEventJoypadButton and event.pressed and (event as InputEventJoypadButton).button_index == JOY_BUTTON_X:
-		# B5 (round 44 slots: X delete): the focused case file's DELETE (it asks first).
-		var card := focused_card()
-		if card != null and card.delete_button != null:
-			confirm_delete(card.slot)
-			get_viewport().set_input_as_handled()
-		return
 	if panel_name != "main":
 		return
 	if event is InputEventJoypadButton and event.pressed and (event as InputEventJoypadButton).button_index == JOY_BUTTON_Y:
@@ -1232,11 +1073,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			show_stats()
 		KEY_O:
 			show_options()
+		KEY_ENTER, KEY_KP_ENTER:
+			press_default_verb()
 		KEY_ESCAPE:
 			confirm_quit()
 		_:
 			return
 	get_viewport().set_input_as_handled()
+
+
+## ENTER takes the main page's first live verb (BREACH with a saved campaign): a keybind, no UI focus (A-219.2).
+func press_default_verb() -> void:
+	for v in verbs:
+		if is_instance_valid(v) and not v.disabled and v.is_visible_in_tree():
+			v.pressed.emit()
+			return
 
 
 # --- Helpers ----------------------------------------------------------------------------------
@@ -1303,9 +1154,7 @@ func _item(box: Control, text: String, on_pressed: Callable, kind: StringName, t
 		b.add_theme_font_size_override(&"font_size", Chrome.px(MORE_STEP))
 		b.add_theme_color_override(&"font_color", Palette.TEXT_HI)
 		b.add_theme_color_override(&"font_hover_color", Palette.TEXT_HI)
-		b.add_theme_color_override(&"font_focus_color", Palette.TEXT_HI)
 		b.add_theme_icon_override(&"icon", ImageTexture.new())
-		b.set_meta(UiFocus.META_NO_SCALE, true)
 		if hint != "":
 			var h := Chrome.caps_label("[%s]" % hint, UiTheme.CAPTION, Palette.TEXT_LO)
 			h.name = "KeyHint"

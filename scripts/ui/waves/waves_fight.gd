@@ -85,7 +85,7 @@ func _ready() -> void:
 		look = load(WavesLookData.CONFIG_PATH)
 	custom_minimum_size = SIZE_PX
 	size = SIZE_PX
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 
 
 ## Starts a fight: `seed_value` seeds the combat stream; the views are built once.
@@ -539,14 +539,6 @@ func _sanitize_end() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _handle_key(event):
 		get_viewport().set_input_as_handled()
-
-
-## V1h B1: the fight keeps keyboard focus (WavesScene), and a focused Control's keys go through the GUI first: Tab moved the
-## focus to the scene's other buttons and Enter / Space pressed them (the MENU button opened the pause menu). The fight now
-## takes its own keys from the GUI stage too.
-func _gui_input(event: InputEvent) -> void:
-	if _handle_key(event):
-		accept_event()
 
 
 ## One key press: true when the fight used it.

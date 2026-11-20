@@ -120,7 +120,7 @@ const DEMOS := {
 	&"holo_bands": ["kit", "holo_bands"], &"light_spill_breathe": ["kit", "light_spill_breathe"], &"bits_flight": ["kit", "bits_flight"],
 	# ART-0 F (ported from art-pass W2 / W8a): kit behaviour on the real pieces (a native
 	# button's pad focus, a refused sticker, a confirm opened and closed as a modal).
-	&"focus_scale": ["screen", "kit_focus"], &"button_refused": ["screen", "kit_refused"],
+	&"button_refused": ["screen", "kit_refused"],
 	&"modal_in": ["screen", "modal_open"], &"modal_out": ["screen", "modal_close"],
 	# ART-10 4C (round 33 ui_chrome): the title's SIMULATE
 	# glitch and REBEL_CELL neon sign loops, the ON AIR ticker.
@@ -954,13 +954,6 @@ func _play_screen(what: String) -> void:
 		"drop_land", "drop_buy", "drop_shred", "drop_refuse", "drop_carry", "market":
 			await _play_drop(what)
 			length = 1.5
-		"kit_focus":
-			# A-219.2 (no UI focus): nothing scales on focus any more; the entry stays in the table until it is dropped
-			# (a DECISIONS item), so its demo shows the plain button that no longer grows.
-			var b := Button.new()
-			b.text = "JACK IN"
-			b.position = Vector2(260, 300)
-			_screen_host.add_child(b)
 		"kit_refused":
 			# ART-0 F: a refused sticker (KitState: HARM outline flash, no-entry mark).
 			var s := StickerButton.new("RESPIN")

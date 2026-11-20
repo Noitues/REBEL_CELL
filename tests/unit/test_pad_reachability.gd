@@ -160,7 +160,7 @@ func test_a_pad_scrolls_a_long_note_and_leaves_it_at_the_edge() -> void:
 	box.add_child(after)
 	UiFocus.link_layout(box)
 	await _frames()
-	note.label.grab_focus()
+	pass  # FOCUS1: no UI focus (was: note.label.grab_focus())
 	await _frames()
 	var bar := note.label.get_v_scroll_bar()
 	assert_eq(bar.value, 0.0, "starts at the top")

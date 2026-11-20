@@ -238,7 +238,7 @@ static func tab_button(b: Button, px: int, on: bool) -> void:
 	b.add_theme_font_size_override("font_size", px)
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(key, Palette.TEXT_HI if on else Palette.TEXT_MID)
-	b.focus_mode = Control.FOCUS_ALL
+	b.focus_mode = Control.FOCUS_NONE
 	var edge: Color = BHqLook.cyan() if on else Color(Palette.TEXT_LO, 0.6)
 	var fill: Color = Color(BHqLook.cyan(), 0.2) if on else Palette.DESK_DARK
 	for key in ["normal", "hover", "pressed", "hover_pressed"]:
@@ -262,7 +262,7 @@ static func service_button(b: Button, ink: Color) -> void:
 	b.add_theme_stylebox_override("hover_pressed", hot)
 	b.add_theme_stylebox_override("disabled", GlassPanel.new(fill, Color(ink, SERVICE_EDGE_OFF), false, false))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.focus_mode = Control.FOCUS_ALL
+	b.focus_mode = Control.FOCUS_NONE
 
 
 ## The lettering of a service button, centered: `word`, then the price (struck, then `free`, on the free move; plain

@@ -94,7 +94,6 @@ func test_breach_is_the_default_focus_and_continues_the_saved_campaign() -> void
 	t.continue_slot = "gut_art10"
 	t.show_main()
 	await _frames(3)
-	assert_eq(t._default_focus(t._panel), t.verbs[0], "BREACH takes the focus first")
 	t.verbs[0].pressed.emit()
 	assert_not_null(RunManager.campaign, "BREACH loads the campaign (RunManager.resume)")
 	assert_eq(RunManager.save_slot, "gut_art10")
@@ -104,7 +103,6 @@ func test_overthrow_starts_a_new_v2_campaign() -> void:
 	var t := _title()
 	await _frames(2)
 	assert_true(t.verbs[0].disabled, "no campaign saved: BREACH is the grey disabled sticker")
-	assert_eq(t._default_focus(t._panel), t.verbs[1], "the first live verb takes the focus")
 	t.verbs[1].pressed.emit()
 	assert_eq(RunManager.save_slot, "1", "OVERTHROW starts a campaign in the first empty slot")
 
@@ -279,7 +277,6 @@ func test_load_and_delete_are_stickers_and_delete_says_cant_undo_in_pencil() -> 
 	assert_eq(primaries.size(), 1, "one newest campaign")
 	var newest: CaseFileCard = primaries[0]
 	assert_eq(RunManager.latest_slot(), newest.slot, "the newest campaign")
-	assert_eq(t._default_focus(t._panel), newest.load_button, "the newest campaign's LOAD takes the focus first")
 	var other := cards[0] if newest != cards[0] else cards[1]
 	for c: CaseFileCard in cards:
 		var del := c.delete_button as VerbSticker
@@ -310,6 +307,8 @@ func test_load_and_delete_are_stickers_and_delete_says_cant_undo_in_pencil() -> 
 
 
 func test_slots_fit_and_focus_reaches_every_action_at_every_text_scale() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	for used in [1, 2, 3]:
 		for slot in SLOT_IDS:
 			RunManager.delete_slot(slot)

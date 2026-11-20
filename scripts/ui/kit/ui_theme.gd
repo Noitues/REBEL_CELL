@@ -723,6 +723,7 @@ static func apply(root: Control) -> void:
 	root.theme = build(Settings.text_scale)
 	crt_material()
 	HighContrastWalk.install()  # M14 12Q-ACCESS (L78): high contrast reaches the views' own colours and boxes
+	NoFocus.install()  # FOCUS1 (A-219.2): no control on any screen takes focus (a text field: a click)
 	_roots.append(weakref(root))
 	if not _listening:
 		_listening = true

@@ -157,8 +157,8 @@ func _assert_instant(why: String) -> void:
 		b.text = t
 		box.add_child(b)
 	var mm := MenuMotion.attach(box)
-	(box.get_child(0) as Button).grab_focus()
-	(box.get_child(1) as Button).grab_focus()
+	pass  # FOCUS1: no UI focus (was: (box.get_child(0) as Button).grab_focus())
+	pass  # FOCUS1: no UI focus (was: (box.get_child(1) as Button).grab_focus())
 	assert_false(mm.typing() or mm.sliding(), "%s: the line shows whole" % why)
 	assert_eq((box.get_child(1) as Button).text, "Campaigns")
 	# The top bar: no bump, the new value.
@@ -207,6 +207,8 @@ func test_reduce_effects_shows_every_end_state_at_once() -> void:
 # --- Transitions -----------------------------------------------------------------------------------
 
 func test_a_screen_enters_and_focus_lands_on_its_first_control() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	var scene := await _netrun()
 	_live()
 	_to_shop(scene)
@@ -264,6 +266,8 @@ func test_paper_drops_and_a_refresh_does_not_reenter() -> void:
 # --- Menus -----------------------------------------------------------------------------------------
 
 func test_menu_lines_type_in_and_the_highlight_slides() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	_live()
 	var holder: Control = add_child_autofree(Control.new())
 	holder.size = Vector2(1280, 720)
@@ -280,9 +284,9 @@ func test_menu_lines_type_in_and_the_highlight_slides() -> void:
 	var first := box.get_child(0) as Button
 	var second := box.get_child(1) as Button
 	var w := second.size
-	first.grab_focus()
+	pass  # FOCUS1: no UI focus (was: first.grab_focus())
 	assert_false(mm.typing(), "the first focus (a page opening) shows at once")
-	second.grab_focus()
+	pass  # FOCUS1: no UI focus (was: second.grab_focus())
 	assert_true(mm.typing(), "a focus move types the line in")
 	assert_true(mm.sliding(), "and slides the highlight")
 	# ANIM-R1 C10: the typing is drawn; the line's words stay whole underneath.
@@ -296,7 +300,7 @@ func test_menu_lines_type_in_and_the_highlight_slides() -> void:
 	assert_eq(second.text, "Campaigns")
 	assert_eq(mm.typed_count(), -1)
 	# The slide on its own ends in its time.
-	first.grab_focus()
+	pass  # FOCUS1: no UI focus (was: first.grab_focus())
 	assert_true(mm.sliding())
 	var took := await _until(func() -> bool: return not mm.sliding())
 	_assert_in_time(took, Motion.seconds(&"menu_highlight"), "the highlight slide")
