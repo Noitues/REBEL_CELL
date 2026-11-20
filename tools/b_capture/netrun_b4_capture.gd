@@ -7,6 +7,8 @@ extends Node
 ##   python tools/run_windowed.py --log <log> --timeout 1800 -- --resolution 1920x1080 --fixed-fps 30 \
 ##       res://tools/b_capture/netrun_b4_capture.tscn -- --out=<dir> [--seed=7] [--mid=3] [--load=<save>] [--tag=<prefix>]
 ## Saves <out>/<tag>_NN_<state>.png and <out>/shots_<tag>.json; prints B4CAP lines.
+## A-220 contact sheet v2: --clean hides the HUD, the overlay and the hover (and saves the stage's own picture with its
+## rooms' rects); --gallery skips the campaign and renders every room kind's every interior set alone (see _gallery).
 
 const Driver := preload("res://tests/helpers/b_flow_driver.gd")
 const MAX_STEPS := 6000
@@ -38,6 +40,8 @@ var _size := Vector2i(1920, 1080)
 var game: BGame = null
 var _n := 0
 var _shots: Array = []
+var _clean := false
+var _gallery_on := false
 
 
 func _ready() -> void:
@@ -63,9 +67,17 @@ func _ready() -> void:
 			_timing = int(a.trim_prefix("--timing="))
 		elif a == "--dump":
 			_dump = true
+		elif a == "--clean":
+			_clean = true
+		elif a == "--gallery":
+			_gallery_on = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	Settings.resolution = _size
 	Settings.apply_display()
+	if _gallery_on:
+		NetrunN3dStage.override_on = 1
+		_gallery.call_deferred()
+		return
 	game = load("res://scenes/b/b_game.tscn").instantiate()
 	add_child(game)
 	game.set_dev_strip(false)
@@ -198,8 +210,20 @@ func _run() -> void:
 			print("B4CAP beam=%s ticks=%d cam_eye=%s" % [str((mk as NetrunB4Marks).data.get("beam", "none")) if mk != null else "no marks",
 				((mk as NetrunB4Marks).data.get("ticks", []) as Array).size() if mk != null else 0,
 				str((v.get("cam") as CityIsoCamera).eye()) if v.get("cam") != null else "none"])
+			if _clean:
+				_clean_view(v)
 			await _shot("mid_run")
-			var h: int = _hover_pick(v)
+			if _clean:
+				await _stage_shot(v, "mid_run")
+			var h: int = -1 if _clean else _hover_pick(v)
+			if _clean and v.has_method("e_on") and bool(v.call("e_on")):
+				# the clean close view: the current room's close camera, nothing hovered
+				v.call("set_close", true)
+				await _frames(IDLE_FRAMES)
+				_clean_view(v)
+				await _shot("close")
+				await _stage_shot(v, "close")
+				v.call("set_close", false)
 			if h >= 0:
 				var mv := InputEventMouseMotion.new()
 				mv.position = (v.call("room_rect", h) as Rect2).get_center()
@@ -404,3 +428,157 @@ func _dump_boxes(v: Control) -> void:
 			continue
 		print("B4CAP box id=%d level=%s c=%s half=%s s=%s t=%s" % [int(id), BStreetStage.plate_level(rec), str(b["centre"]),
 			str(b["half"]), str(b["s"]), str(b["t"])])
+
+
+# ---- A-220 contact sheet v2 (capture flags only)
+
+## --clean: hides the street HUD (top bar, hover card, controls, street map) and the 3D stage's overlay (pencil and
+## stickers) for the shots, and skips the hover; the stage's own picture is also saved (<tag>_NN_<state>_stage.png) with
+## the rooms' rects in its px (rooms_<tag>_<state>_stage.json).
+func _clean_view(v: Control) -> void:
+	var hud: Variant = v.get("hud")
+	if hud is CanvasItem:
+		(hud as CanvasItem).visible = false
+	var st: Variant = v.get("stage")
+	if st is NetrunN3dStage and (st as NetrunN3dStage).stack != null and (st as NetrunN3dStage).stack.marks != null:
+		(st as NetrunN3dStage).stack.marks.visible = false
+	for n: Node in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		if game.is_ancestor_of(n) and not v.is_ancestor_of(n):
+			(n as CanvasLayer).visible = false  # the game's top bar and its other screen-space layers
+
+
+## Saves the street stage's own picture (no HUD) and its rooms' rects in stage px, for the clean shots.
+func _stage_shot(v: Control, state: String) -> void:
+	var st: Variant = v.get("stage")
+	if not (st is NetrunN3dStage):
+		return
+	var n3: NetrunN3dStage = st
+	await RenderingServer.frame_post_draw
+	var img: Image = n3.get_texture().get_image()
+	var file: String = "%s_%02d_%s_stage.png" % [_tag, _n, state]
+	img.save_png(_out.path_join(file))
+	var rooms: Array = []
+	for r: Dictionary in (n3.last_run().get("slice", {}) as Dictionary).get("rooms", []):
+		var a: Vector2 = n3.project(Vector3(float(r["x0"]), float(r["y1"]), 0.0))
+		var b: Vector2 = n3.project(Vector3(float(r["x1"]), float(r["y0"]), 0.0))
+		var rr := Rect2(a, Vector2.ZERO).expand(b)
+		rooms.append({"id": int(r["id"]), "kind": String(r["kind"]), "interior": String(r.get("interior", "")),
+			"up": bool(r["up"]), "x": rr.position.x, "y": rr.position.y, "w": rr.size.x, "h": rr.size.y})
+	var f := FileAccess.open(_out.path_join("rooms_%s_%s_stage.json" % [_tag, state]), FileAccess.WRITE)
+	f.store_string(JSON.stringify(rooms, "  "))
+	f.close()
+	print("B4CAP stage shot %s (%s)" % [file, str(img.get_size())])
+
+
+## --gallery: no campaign. Every interior set of every room kind (the kind_sets on the work host, the corp sets on the
+## corp host) built as one room of the real 3D stage (NetrunN3dStage, the game's def and look), above grade and under
+## grade (on the cut), each framed alone at the same scale with no overlay; saves <out>/gallery_<kind>_<set>_<up|under>.png
+## (GALLERY_CELL px) and <out>/gallery.json.
+const GALLERY_CELL := Vector2i(960, 640)
+const GALLERY_ROOM_PX := Vector2(360, 240)
+const GALLERY_PITCH := 480.0
+
+
+func _gallery() -> void:
+	await _settle_size()
+	var cfg: CityConfig = load("res://content/config/city_config.tres")
+	var stage := NetrunN3dStage.new()
+	stage.size = _size
+	add_child(stage)
+	stage.setup(cfg)
+	var it: Dictionary = stage.def3d.dims.get("interior", {})
+	var kit3 := NetrunModuleKit.new(stage.def3d, 6)
+	# every (kind, set, host, variant) to show: the kinds the game generates plus the stubs, each set once
+	var kinds: Array = []
+	for t: String in (cfg.zr_e_kit_c_rooms["kinds"] as Dictionary).keys():
+		for k: String in cfg.zr_e_kit_c_rooms["kinds"][t]:
+			var k3: String = k if stage.def3d.light_presets.has(k) else String((stage.def3d.dims.get("bridge", {}) as Dictionary).get("kind_fallback", "terminal"))
+			if not kinds.has(k3):
+				kinds.append(k3)
+	IdSort.sort_ids(kinds)
+	var cells: Array = []
+	for k: String in kinds:
+		var seen: Dictionary = {}
+		for host: String in ["work", "corp"]:
+			for v in 8:
+				var sn: String = kit3.interior_set_of(k, host, v)
+				if sn == "" or seen.has(sn):
+					continue
+				seen[sn] = true
+				cells.append({"kind": k, "set": sn, "host": host, "variant": v})
+	# a synthetic street of one column per set: the set above grade (row 0) and under grade (band 0)
+	var rooms: Dictionary = {}
+	var rin: Array = []
+	var picks: Dictionary = {}
+	for i in cells.size():
+		for up: bool in [true, false]:
+			var id: int = 1000 + i * 2 + (0 if up else 1)
+			var y: float = -346.0 if up else 100.0
+			rooms[id] = Rect2(150.0 + GALLERY_PITCH * i, y, GALLERY_ROOM_PX.x, GALLERY_ROOM_PX.y)
+			rin.append({"id": id, "up": up, "state": "ahead", "name": "Room", "kind": String(cells[i]["kind"]), "col": i,
+				"row": 0})
+			picks[id] = String(cells[i]["kind"]) + "/0"
+	var width: float = 300.0 + GALLERY_PITCH * float(cells.size())
+	var blds: Array = []
+	var x: float = 0.0
+	var bi: int = 0
+	while x < width:
+		blds.append({"bid": "g%d" % bi, "x0": x, "x1": minf(x + 960.0, width), "storeys": 3.0, "type": "walkup", "age": 0.4})
+		x += 960.0
+		bi += 1
+	var res: Dictionary = {"rooms": rooms, "picks": picks, "size": Vector2(width, 1375 + 920), "origin": Vector2(0, -920)}
+	var inp: Dictionary = {"street_id": "gallery", "rooms": rin, "links": [], "bands": ["fill", "water_table", "rock"],
+		"buildings": blds, "under": []}
+	var sl: Dictionary = NetrunDioramaBridge.slice_from(res, inp, stage.kit, stage.def3d, {}, -1, 6)
+	# each room takes its cell's set: its kind, host and variant, lit at the brightest step, unmirrored, no traces
+	for r: Dictionary in sl["rooms"]:
+		var c: Dictionary = cells[(int(r["id"]) - 1000) / 2]
+		r["kind"] = String(c["kind"])
+		r["host"] = String(c["host"])
+		r["variant"] = int(c["variant"])
+		r["interior"] = String(c["set"])
+		r["mirror"] = false
+		r["dim"] = 0
+		r["lived"] = false
+		r["state"] = "ahead"
+	stage.def3d.slice = sl
+	stage._digest = var_to_str(sl).hash()
+	stage._last = {"inp": inp, "rooms": rooms, "slice": sl}
+	stage._rebuild()
+	if stage.stack.marks != null:
+		stage.stack.marks.visible = false
+	await _frames(SETTLE)
+	var aim_z: float = float(stage.def3d.dims.get("aim_z", 4.0))
+	var tilt: float = deg_to_rad(stage.def3d.tilt_deg)
+	var out: Array = []
+	for r: Dictionary in sl["rooms"]:
+		var c: Dictionary = cells[(int(r["id"]) - 1000) / 2]
+		var up: bool = bool(r["up"])
+		var cx: float = (float(r["x0"]) + float(r["x1"])) * 0.5
+		var cy: float = (float(r["y0"]) + float(r["y1"])) * 0.5
+		var hm: float = float(r["y1"]) - float(r["y0"])
+		stage.stack.set_view(Vector2(cx, cy + aim_z * tan(tilt)), hm / 0.72)
+		await _frames(12)
+		# re-aim on the room's projected centre (an under-grade room sits on the cut, deeper than the facade plane)
+		var p: Vector2 = stage.project(Vector3(cx, cy, 0.0))
+		var miss: Vector2 = (p - Vector2(_size) * 0.5) / float(_size.y) * (hm / 0.72)
+		stage.stack.set_view(Vector2(cx + miss.x, cy + aim_z * tan(tilt) - miss.y), hm / 0.72)
+		await _frames(24)
+		await RenderingServer.frame_post_draw
+		var img: Image = stage.get_texture().get_image()
+		var ch: int = int(float(_size.y) * 0.92)
+		var cw: int = int(float(ch) * float(GALLERY_CELL.x) / float(GALLERY_CELL.y))
+		var q: Vector2 = stage.project(Vector3(cx, cy, 0.0))
+		var rect := Rect2i(clampi(int(q.x) - cw / 2, 0, img.get_width() - cw), clampi(int(q.y) - ch / 2, 0, img.get_height() - ch), cw, ch)
+		var crop: Image = img.get_region(rect)
+		crop.resize(GALLERY_CELL.x, GALLERY_CELL.y, Image.INTERPOLATE_LANCZOS)
+		var file: String = "gallery_%s_%s_%s.png" % [c["kind"], c["set"], "up" if up else "under"]
+		crop.save_png(_out.path_join(file))
+		out.append({"file": file, "kind": c["kind"], "set": c["set"], "host": c["host"], "up": up})
+		print("B4CAP gallery %s" % file)
+	var f := FileAccess.open(_out.path_join("gallery.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(out, "  "))
+	f.close()
+	print("B4CAP gallery done %d cells" % out.size())
+	await _frames(5)
+	get_tree().quit(0)
