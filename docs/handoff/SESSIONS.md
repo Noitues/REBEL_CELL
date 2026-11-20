@@ -14,8 +14,8 @@ The 2026-11-18 review counted ~81 designer prompts spent relaying between sessio
 |---|---|---|---|---|---|---|
 | Orchestrator (build) | local_2eb561a3-eb47-468b-9682-e5586ec173d0 (interim, tooling rollout) | Rebel Cell development analysis and optimization | D:/Godot/rebel_cell, main | merges, gates, DECISIONS, this file, cross-session mail | art direction | live 2026-11-20 |
 | Port (Campaign B) | local_675ea8e1-d5ac-4cb6-9cf5-5c7e3f1632fd | REBEL_CELL Campaign B port | .claude/worktrees/port-campaign-b, port-b/* | the GDScript port of game-v2 rules | game-v2 prototype | live; main merged at 356dc673a |
-| Prototype (rules) | local_67f81938-029b-4fb8-89ac-f37befffb9d1 | Rebel Cell Vertical Slice (title is stale: it is the browser-prototype PM) | .claude/worktrees/rebel-cell-combat-critic-91c106, game-v2 | tools/proto_web, balance | Godot views | live; has tooling; no-python rule pending designer |
-| Art pass | local_ee8b6ba4-2583-40e2-8d93-eb4e1d12879b (its docs say local_4dfa2e73…, stale) | HANDOFF_ARTPASS resume | D:/rc_art/art-pass (separate clone), art-pass | concepts, plates, look briefs, docs/concepts | game rules | live; tooling waits for designer yes |
+| Prototype (rules) | local_67f81938-029b-4fb8-89ac-f37befffb9d1 | Rebel Cell Vertical Slice (title is stale: it is the browser-prototype PM) | .claude/worktrees/rebel-cell-combat-critic-91c106, game-v2 | tools/proto_web, balance | Godot views | live; has tooling; tools/dev Python allowed (designer 2026-11-20) |
+| Art pass | local_ee8b6ba4-2583-40e2-8d93-eb4e1d12879b (its docs say local_4dfa2e73…, stale) | HANDOFF_ARTPASS resume | D:/rc_art/art-pass (separate clone), art-pass | concepts, plates, look briefs, docs/concepts | game rules | live; tooling copied at 6d0a7fca (no full merge: 2,248 commits apart) |
 | Look toolbox | | | D:/rc_art/godot_look | addons/rc_look modules + labs | screens, rules | |
 | Design lab (when open) | | | throwaway branch | a decision doc | main, shared branches | |
 
