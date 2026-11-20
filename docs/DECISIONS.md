@@ -14794,3 +14794,5 @@ cover about 0.104 of the land (2114 lot2).
 - Open questions for the designer: (a) recipe deviation 1 is taken as shipped: the Cell crest windows' red share 0.2 at every zoom (no
   zoom-keyed share); (b) blades, billboards, holo ads, banners, clutter, barricades and the post life layer (RECIPE sections 6, 7, 9, 10) need kit
   work (city_neon_kit, street dressing, post), not config: they are not in this fill.
+
+- **CL1 (2026-11-19): designer OK'd build applying art's A-208 city look hook to shaders/city/city_building.gdshader, gated off by default.** The include (city_look208.gdshaderinc), facade block, lattice-window hooks, glow term and light() ramp are all behind `lk_on` (default 0); city_materials.gd is untouched (art adds the CityLookApply.apply line after this lands). Default identity checked: look=0 captures vs 7b2f0f5c4 differ no more than two runs of the same build (map/district/street mean 1.09/0.34/2.11 vs 0.89/0.36/2.14, traffic noise).
