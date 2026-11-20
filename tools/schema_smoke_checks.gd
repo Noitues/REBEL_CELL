@@ -155,11 +155,11 @@ func _city_a2_config() -> int:
 	print("CITY-A2 step 2 bad terrain: ", t_codes.contains("city_a2_beach"), " ", t_codes.contains("city_a2_land_step"))
 	if not (t_codes.contains("city_a2_beach") and t_codes.contains("city_a2_land_step")): fails += 1
 	# CITY-A2 r2: one land surface, open land, corridors.
-	print("CITY-A2 r2 (expect 12 42 0.3 (4.0, 22.0) 1): ", cfg.city_a2_land_blend, " ", cfg.city_a2_max_build_h, " ",
+	print("CITY-A2 r2 (expect 12 42 0.3 (4.0, 22.0) 0; DENSE1 A-223.7: no ring lot-reach): ", cfg.city_a2_land_blend, " ", cfg.city_a2_max_build_h, " ",
 		cfg.city_a2_max_build_slope, " ", cfg.city_a2_sprawl_fade, " ", cfg.city_a2_corridor.get(&"ring", 0))
 	if d.city_a2_land_blend != cfg.city_a2_land_blend or d.city_a2_max_build_h != cfg.city_a2_max_build_h \
 			or d.city_a2_mountain_edge != cfg.city_a2_mountain_edge \
-			or int(cfg.city_a2_corridor.get(&"ring", 0)) != 1 or d.city_a2_land_margin != cfg.city_a2_land_margin \
+			or int(cfg.city_a2_corridor.get(&"ring", 0)) != 0 or d.city_a2_land_margin != cfg.city_a2_land_margin \
 			or d.city_a2_hill_exag != cfg.city_a2_hill_exag: fails += 1
 	var bad_r2: CampaignConfigData = cfg.duplicate()
 	bad_r2.city_a2_sprawl_fade = Vector2(6, 1)
@@ -193,7 +193,7 @@ func _city_a2_config() -> int:
 		cfg.city_a2_sprawl_fade)
 	if absf(cfg.city_a2_mountain_h - 125.0 * 10.101) > 0.5 or cfg.city_a2_mountain != Vector2(24, 78) or cfg.city_a2_sprawl_fade != Vector2(4, 22): fails += 1
 	# City layout P0: the corridor metres, street hygiene and strict Site numbers; off in the script default, on in the shipped config.
-	print("City layout P0 (expect {} 0 true 90 64): ", d.city_a2_corridor_m, " ", d.city_a2_hygiene_sweeps, " ", cfg.city_a2_park_clear, " ",
+	print("City layout P0 (expect {} 0 true 30 64; DENSE1 A-223.7): ", d.city_a2_corridor_m, " ", d.city_a2_hygiene_sweeps, " ", cfg.city_a2_park_clear, " ",
 		cfg.city_a2_corridor_m.get(&"highway", 0.0), " ", cfg.city_a2_hygiene_sweeps)
 	# City layout P1: all off in the script default, on in the shipped config.
 	print("City layout P1 (expect (0, 0) false 0 (8, 12) 8): ", d.city_a2_arterial_lots, " ", d.city_a2_frontage_merge, " ", d.city_a2_height_block, " ",
@@ -203,7 +203,7 @@ func _city_a2_config() -> int:
 			or not cfg.city_a2_frontage_merge or cfg.city_a2_height_block != 8 or cfg.city_a2_low_target != Vector2(0.03, 0.04) \
 			or cfg.city_a2_waterfront_lots != 2 or cfg.city_a2_river_reach != 3 or not cfg.city_a2_ramp_land or cfg.city_a2_apron_lots != 8: fails += 1
 	if not d.city_a2_corridor_m.is_empty() or d.city_a2_hygiene_sweeps != 0 or d.city_a2_park_clear or d.city_a2_site_strict \
-			or float(cfg.city_a2_corridor_m.get(&"highway", 0.0)) != 90.0 or cfg.city_a2_hygiene_sweeps != 64 or cfg.city_a2_connect_reach != 40 \
+			or float(cfg.city_a2_corridor_m.get(&"highway", 0.0)) != 30.0 or cfg.city_a2_hygiene_sweeps != 64 or cfg.city_a2_connect_reach != 40 \
 			or cfg.city_a2_site_street_reach != 12 or not cfg.city_a2_park_clear or not cfg.city_a2_site_strict \
 			or d.city_a2_fill_depth != 0.0 or d.city_a2_cul_de_sac_max != 0 or cfg.city_a2_fill_depth != 2.0 or cfg.city_a2_cul_de_sac_max != 8: fails += 1
 	return fails
