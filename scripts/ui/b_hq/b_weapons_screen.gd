@@ -36,6 +36,9 @@ const FILTER_ROW := 30.0
 const FAMILIES: Array[String] = ["AUTO", "HEAVY", "BLAST", "BUILD", "TECH"]
 const TILE := Vector2(46, 38)
 const LOCK_TILE := Vector2(34, 22)
+## CO2-b7: where a weapon card's price tag knot hangs (in from the right edge, up from the foot).
+const TAG_KNOT_IN := 96.0
+const TAG_KNOT_UP := 58.0
 
 ## View selections: the station, the picked offer (kind KIND_W / KIND_D and index; -1 = none) and the buyer.
 var station: String = ""
@@ -262,20 +265,14 @@ func _card(p: Control, it: Array, at: Vector2) -> void:
 	txt.size = Vector2(CARD.x - 20.0, CARD.y - y - TAG_CLEAR)
 	b.add_child(txt)
 	var price: int = it[3]
-	var tag := PanelContainer.new()
-	tag.add_theme_stylebox_override("panel", BHqLook.box(Palette.PAPER, Palette.INK, 1.0, 3))
-	tag.position = at + Vector2(CARD.x - 70.0, CARD.y - 28.0)
-	tag.rotation = -0.05
+	# CO2-b7: the price is a kraft tag (the kit's KraftTag) hung on the card's foot; SHORT (faded, no red) when the credits refuse it
+	var tag := KraftTag.new((tr("%d cr") % price).to_upper(), absi(("%s_%d" % [it[0], it[1]]).hash()),
+		KraftTag.State.SOLD if sold else (KraftTag.State.SHORT if gs.c.credits < price else KraftTag.State.OK))
+	tag.name = "PriceTag_%s_%d" % [it[0], it[1]]
+	tag.position = at + Vector2(CARD.x - TAG_KNOT_IN, CARD.y - TAG_KNOT_UP) - tag.tie_point()
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tag.custom_minimum_size = TAG_MIN
-	tag.add_child(BHqLook.text(tr("%d cr") % price, Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.INK))
 	p.add_child(tag)
-	if sold:
-		var stamp := BHqLook.text(tr("SOLD"), Palette.display(), UiTheme.font_px(UiTheme.HEADING), Palette.PENCIL_PLAN)
-		stamp.position = at + Vector2(40, 120)
-		stamp.rotation = -0.2
-		p.add_child(stamp)
-	elif gs.c.credits < price:
+	if not sold and gs.c.credits < price:
 		var strike := PencilNote.new(needs_words(price), Palette.PENCIL_THREAT, -0.08)
 		strike.position = at + Vector2(8, CARD.y - 30.0)
 		# CO2-b1 (A-210): the shortfall shows on the hovered or picked card only (the price tag is the standing state)
@@ -378,7 +375,7 @@ func _row(glass: Control, o: BOperativeState, at: Vector2, on: bool, here: bool,
 	if gs.armory.equips(o):
 		h.add_child(_slot("", 0, false))
 	var slot_move: String = "ws:slot:%d" % o.id
-	move_chip(h, tr("+SLOT %d cr") % gs.ws_slot_cost(), slot_move, gs.ws_why("slot", str(o.id)))
+	move_chip(h, tr("+SLOT"), slot_move, gs.ws_why("slot", str(o.id)), gs.ws_slot_cost())
 	var lk := HBoxContainer.new()
 	lk.position = Vector2(84, 90)
 	lk.add_theme_constant_override("separation", 4)
@@ -436,7 +433,7 @@ func _buy(p: Control, S: Dictionary) -> void:
 		line.position = at
 		line.size = Vector2(ROSTER.size.x - 24.0, 0)
 		p.add_child(line)
-		var sd := move_sticker(p, tr("BUY  %d cr") % int(of["dp"][index]), mv, gs.armory.why(kind, st, index, -1), at + Vector2(220, 30))
+		var sd := move_sticker(p, tr("BUY"), mv, gs.armory.why(kind, st, index, -1), at + Vector2(220, 30), int(of["dp"][index]))
 		_sold_slip(p, sd, (of["sold"]["d"] as Array).has(index))
 		return
 	var o: BOperativeState = buyer_op(S)
@@ -452,9 +449,9 @@ func _buy(p: Control, S: Dictionary) -> void:
 	p.add_child(line2)
 	var x: float = at.x
 	if gs.merge.on() and mg.is_empty():
-		var s2 := move_sticker(p, tr("BUY + MERGE  %d cr") % int(of["wp"][index]), mv2 + ":m", mg, Vector2(x, at.y + 46.0))
-		x += s2.size.x + 12.0
-	var sw := move_sticker(p, tr("BUY  %d cr") % int(of["wp"][index]), mv2, gs.armory.why(kind, st, index, o.id), Vector2(x, at.y + 46.0))
+		var s2 := move_sticker(p, tr("BUY + MERGE"), mv2 + ":m", mg, Vector2(x, at.y + 46.0), int(of["wp"][index]))
+		x += s2.size.x + PRICE_GAP + 70.0
+	var sw := move_sticker(p, tr("BUY"), mv2, gs.armory.why(kind, st, index, o.id), Vector2(x, at.y + 46.0), int(of["wp"][index]))
 	_sold_slip(p, sw, (of["sold"]["w"] as Array).has(index))
 
 
@@ -464,6 +461,9 @@ func _sold_slip(p: Control, s: Button, sold: bool) -> void:
 	if not sold:
 		return
 	s.visible = false
+	var pt: Control = s.get_meta(PRICE_META, null) as Control
+	if pt != null:
+		pt.visible = false
 	var why: Control = p.get_node_or_null(NodePath("Why_" + s.name)) as Control
 	var words: String = ""
 	if why != null:

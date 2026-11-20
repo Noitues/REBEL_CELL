@@ -205,7 +205,7 @@ func test_fight_view_lays_the_look_through_its_seams() -> void:
 		assert_not_null(v.get_node_or_null(n), n)
 	var commit := v.get_node("Commit") as SendItSticker
 	assert_not_null(commit, "COMMIT is the SEND IT sticker")
-	assert_eq(commit.system_word, "COMMIT", "SEND IT over the system word COMMIT (NAME_MAP E)")
+	assert_eq(commit.system_word, "", "CO2-b7: SEND IT shows its own word alone (no ghost COMMIT, no END TURN line)")
 	var pen := v.get_node("PencilLayer").get_node("Pencil") as PencilSet
 	assert_not_null(pen)
 	var fc: Dictionary = v.get("fc")

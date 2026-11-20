@@ -41,6 +41,9 @@ const NOTE_TILT := -0.02
 ## A refused primary's NEEDS note: its tilt (rad) and its gap under the sticker (px).
 const NEEDS_TILT := -0.06
 const NEEDS_GAP := 6.0
+## CO2-b7: the meta a priced sticker carries (its KraftTag) and the gap between the sticker and the tag knot.
+const PRICE_META := &"price_tag"
+const PRICE_GAP := 8.0
 
 var gs: BCampaignSession = null
 ## The last answer in words (what was done, or why it was refused) and whether it was a refusal.
@@ -234,7 +237,7 @@ func _build_doors() -> void:
 
 ## A sticker button that sends `move` (meta `move`, in `buttons`), greyed with the reason when `why` is set (the reason
 ## goes under it in red; a refused sticker still shows what it would do).
-func move_sticker(parent: Control, label: String, move: String, why: Dictionary, at: Vector2) -> VerbSticker:
+func move_sticker(parent: Control, label: String, move: String, why: Dictionary, at: Vector2, price: int = -1) -> VerbSticker:
 	var s: VerbSticker = BVerb.sticker(label, VerbSticker.Fill.YELLOW, PRIMARY_PX)  # CO2-b6: a kit sticker, no plain rect
 	s.name = "Move_" + move.replace(":", "_").replace("@", "_")
 	s.set_meta("move", move)
@@ -243,6 +246,8 @@ func move_sticker(parent: Control, label: String, move: String, why: Dictionary,
 	s.pressed.connect(func() -> void: intent.emit(move))
 	buttons[move] = s
 	parent.add_child(s)
+	if price >= 0:
+		s.set_meta(PRICE_META, price_tag(parent, price, why, move, at + Vector2(s.size.x + PRICE_GAP, 0.0)))
 	if not why.is_empty():
 		# critic UI r1 (HQ): the reason in muted words (never a red sentence); short of credits it is the grease NEEDS
 		var under := at + Vector2(0, s.size.y + NEEDS_GAP)
@@ -264,13 +269,25 @@ func move_sticker(parent: Control, label: String, move: String, why: Dictionary,
 	return s
 
 
+## CO2-b7: a price as a kraft tag (the kit's KraftTag, seeded by its move) hung with its knot at `knot`; SHORT (faded, no
+## red) when the credits refuse it. A value that changes never sits on a sticker.
+func price_tag(parent: Control, price: int, why: Dictionary, move: String, knot: Vector2) -> KraftTag:
+	var tag := KraftTag.new((TranslationServer.translate("%d cr") % price).to_upper(), absi(move.hash()),
+		KraftTag.State.SHORT if why.has("need") else KraftTag.State.OK)
+	tag.name = "PriceTag_" + move.replace(":", "_").replace("@", "_")
+	tag.position = knot - tag.tie_point()
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(tag)
+	return tag
+
+
 ## The grease-pencil words of a price the cell cannot pay ("Need 14 Credits": the real price).
 static func needs_words(need: int) -> String:
 	return TranslationServer.translate("Need %d Credits") % need
 
 
 ## A small text button that sends `move` (a row's +SLOT, MERGE), disabled with its reason as the tooltip and a red line.
-func move_chip(parent: Control, label: String, move: String, why: Dictionary) -> Button:
+func move_chip(parent: Control, label: String, move: String, why: Dictionary, price: int = -1) -> Button:
 	var b: VerbSticker = BVerb.sticker(label, VerbSticker.Fill.WHITE, CHIP_PX, 0.0)  # CO2-b6: a small kit sticker
 	b.name = "Move_" + move.replace(":", "_").replace("@", "_")
 	b.set_meta("move", move)
@@ -279,6 +296,14 @@ func move_chip(parent: Control, label: String, move: String, why: Dictionary) ->
 	b.pressed.connect(func() -> void: intent.emit(move))
 	buttons[move] = b
 	parent.add_child(b)
+	if price >= 0:
+		# in a row (a container) the tag joins it beside the sticker, knot on the sticker's top edge
+		var tag := KraftTag.new((TranslationServer.translate("%d cr") % price).to_upper(), absi(move.hash()),
+			KraftTag.State.SHORT if why.has("need") else KraftTag.State.OK)
+		tag.name = "PriceTag_" + move.replace(":", "_")
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		parent.add_child(tag)
+		b.set_meta(PRICE_META, tag)
 	return b
 
 

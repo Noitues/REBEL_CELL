@@ -1156,7 +1156,7 @@ func _item(box: Control, text: String, on_pressed: Callable, kind: StringName, t
 		b.add_theme_color_override(&"font_hover_color", Palette.TEXT_HI)
 		b.add_theme_icon_override(&"icon", ImageTexture.new())
 		if hint != "":
-			var h := Chrome.caps_label("[%s]" % hint, UiTheme.CAPTION, Palette.TEXT_LO)
+			var h: Control = InputPrompt.make_plate("[%s]" % hint)  # CO2-b7: the HUD's bordered key chip
 			h.name = "KeyHint"
 			h.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 			h.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE)

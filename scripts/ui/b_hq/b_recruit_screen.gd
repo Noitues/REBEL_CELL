@@ -5,7 +5,7 @@ extends BWorkshopScreen
 ## with a paper price tag; the picked one's CELL FILE (traits, starter weapon stats, what the class can learn, the crew
 ## after the hire); HIRE n cr; the crew strip with a dashed slot for the new one. Move: `recruit:CLASS` (the rules'
 ## refusals in words: credits, crew full, not on the map). States: free while short of crew places, else the recruit
-## cost; can't afford (the HIRE sticker greys, the tag struck in red pencil); no offer (the empty board).
+## cost; can't afford (the HIRE sticker greys, the kraft tag fades); no offer (the empty board).
 
 const CARD_W := 222.0
 const CARD_H := 424.0
@@ -25,6 +25,9 @@ const EMPTY_FILL_ALPHA := 0.55
 const EMPTY_DASH := 10.0
 const EMPTY_PAD := 14.0
 const EMPTY_STAMP_TILT := -8.0
+## CO2-b7: where the price tag's knot sits on the card (in from its right edge, down from its top).
+const TAG_KNOT_IN := 80.0
+const TAG_KNOT_Y := 4.0
 
 ## The picked offer's class ("" = the first offer).
 var picked: String = ""
@@ -181,22 +184,14 @@ func _card(p: Control, o: BOperativeState, at: Vector2, on: bool) -> void:
 	et.position = Vector2(8, 8)
 	empty.add_child(et)
 	b.add_child(empty)
-	# the paper price tag, struck in red pencil when the credits do not cover it
+	# CO2-b7: the price is a kraft tag (the kit's KraftTag) hung on the card; short of credits it fades (no red strike)
 	var cost: int = gs.recruit_cost()
-	var tag := PanelContainer.new()
+	var tag := KraftTag.new(tr("FREE") if cost == 0 else (tr("%d cr") % cost).to_upper(), absi(o.cls.hash()),
+		KraftTag.State.SHORT if gs.c.credits < cost else KraftTag.State.OK)
 	tag.name = "Price_" + o.cls
-	tag.add_theme_stylebox_override("panel", BHqLook.box(Palette.PAPER, Palette.INK, 1.0, 3))
-	tag.position = at + Vector2(CARD_W - 86.0, -14.0)
-	tag.rotation = -0.06
+	tag.position = at + Vector2(CARD_W - TAG_KNOT_IN, TAG_KNOT_Y) - tag.tie_point()
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tag.custom_minimum_size = TAG_MIN
-	var pt := BHqLook.text(tr("FREE") if cost == 0 else tr("%d cr") % cost, Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.INK)
-	tag.add_child(pt)
 	p.add_child(tag)
-	if gs.c.credits < cost:
-		var strike := PencilNote.new("~~~~~", Palette.PENCIL_THREAT, -0.1)
-		strike.position = tag.position + Vector2(2, 4)
-		p.add_child(strike)
 	var badge: Control = BHqLook.class_badge(o.cls, 36.0)
 	badge.name = "Badge_" + o.cls
 	badge.position = at + Vector2(-10, -14)
@@ -292,9 +287,8 @@ func _file(p: Control, o: BOperativeState) -> void:
 	after.add_child(al)
 	after.add_child(BHqLook.text("%d / %d" % [c.crew.size() + 1, places], Palette.display(), UiTheme.font_px(UiTheme.HEADING), ink))
 	v.add_child(after)
-	var cost: int = gs.recruit_cost()
-	var label: String = tr("HIRE  FREE") if cost == 0 else tr("HIRE  %d cr") % cost
-	move_sticker(p, label, "recruit:" + o.cls, hire_why(o), FILE_RECT.position + Vector2(70, FILE_RECT.size.y - 70.0))
+	# CO2-b7: the verb alone; the price hangs on the card's kraft tag (nothing shown twice)
+	move_sticker(p, tr("HIRE"), "recruit:" + o.cls, hire_why(o), FILE_RECT.position + Vector2(70, FILE_RECT.size.y - 70.0))
 
 
 func _strip(p: Control, sel: BOperativeState) -> void:

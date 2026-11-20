@@ -157,14 +157,7 @@ func _card(o: BOperativeState, slot: int) -> Control:
 		nl.size = Vector2(cell - 2.0, CELL_LABEL_H)
 		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		card.add_child(nl)
-	# the footer strip with PICK / DROP
-	var foot := Panel.new()
-	foot.name = "Footer"
-	foot.add_theme_stylebox_override("panel", BHqLook.box(look.footer, Color(look.picked_edge if on else look.drop_edge, 0.6), 1.0, look.card_radius - 6))
-	foot.position = Vector2(inset, look.card_size.y - inset - FOOTER_H)
-	foot.size = Vector2(w - inset * 2.0, FOOTER_H)
-	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_child(foot)
+	# CO2-b7: PICK / DROP is the kit sticker alone on the card's foot (no dark plate behind it)
 	var b := _pick_button(tr("DROP") if on else tr("PICK"), "op:" + o.cls, on)
 	BVerb.seat(b, Vector2((w - look.button_size.x) * 0.5, look.card_size.y - inset - FOOTER_H + (FOOTER_H - look.button_size.y) * 0.5), look.button_size)
 	card.add_child(b)

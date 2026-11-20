@@ -667,7 +667,9 @@ func test_a_selected_card_keeps_its_type_color_and_shows_selection_as_an_outline
 	assert_true(bool(cv.get_meta("selected", false)), "the selection is an outline on the card")
 
 
-func test_a_forced_playout_offers_a_keyboard_reachable_skip_to_city_lost() -> void:
+func test_a_forced_playout_skip_has_a_keybind_that_reaches_city_lost() -> void:
+	# CO2-b7 (FOCUS1: no UI focus, so the skip's way by keyboard is its keybind): ENTER in a forced playout ends the waits,
+	# and the aftermath's CITY LOST comes next
 	var o := await _open_tide(80)
 	var screen: TideRaidScreen = o[1]
 	screen.flow.forced_run = true
@@ -675,11 +677,14 @@ func test_a_forced_playout_offers_a_keyboard_reachable_skip_to_city_lost() -> vo
 	screen._playing = true
 	screen._rebuild()
 	var sk := screen.body.find_child("SkipToCityLost", true, false) as Button
-	assert_not_null(sk, "the forced playout has a skip")
-	assert_eq(sk.focus_mode, Control.FOCUS_ALL, "reachable by keyboard")
+	assert_not_null(sk, "the forced playout shows its skip")
+	assert_eq(sk.focus_mode, Control.FOCUS_NONE, "no UI focus on it")
 	screen._skip = false
-	sk.pressed.emit()
-	assert_true(screen._skip, "pressing it ends the playout's waits, so the aftermath's CITY LOST comes next")
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_ENTER
+	ev.pressed = true
+	screen._unhandled_key_input(ev)
+	assert_true(screen._skip, "ENTER ends the playout's waits, so the aftermath's CITY LOST comes next")
 	screen._playing = false
 	screen.flow.forced_run = false
 

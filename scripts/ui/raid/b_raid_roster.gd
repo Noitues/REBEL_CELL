@@ -20,11 +20,12 @@ const PITCH := 136.0
 const LEFT := 92.0
 const CENTER_Y := 244.0
 const NAME_PX := 23
-const CHIP_PX := 22
 const MAX_TAGS := 2
 const CREAM := Palette.PAPER
 const OFF_GREY := 0.1
 const HOLDER_PX := 4.0
+## CO2-b7: crew states that get no chip (the photo or the board already says them).
+const SILENT_STATES: Array[String] = [RaidCrewStates.AT_HQ, RaidCrewStates.DEFENDS, RaidCrewStates.OFF]
 
 var look: RaidLook = RaidLook.shared()
 var rk: RaidContent = null
@@ -105,11 +106,11 @@ func _polaroid(i: int, e: Dictionary, st: String, holder: bool) -> Control:
 	nm.size = Vector2((CARD.x - MARGIN * 2.0) * u, (CARD.y - MARGIN - PHOTO.y) * u - 2.0)
 	nm.clip_text = true
 	card.add_child(nm)
-	if st != "":
-		var chip: PanelContainer = BRewardLook.tag_box(state_word(st), Palette.display(), _px(CHIP_PX),
-			look.crew_state_inks.get(st, Palette.INK), look.crew_state_fills.get(st, Palette.TEXT_LO))
+	# CO2-b7 (A-210): only a state the photo does not already say gets a chip (OFF is struck, AT HQ / DEFENDS are the
+	# defaults); the chip is the kit's bordered key chip (InputPrompt.make_plate), not a coloured plate
+	if st != "" and not (st in SILENT_STATES):
+		var chip: PanelContainer = InputPrompt.make_plate(state_word(st))
 		chip.name = "StateChip"
-		chip.add_theme_stylebox_override("panel", _chip_box(look.crew_state_fills.get(st, Palette.TEXT_LO)))
 		card.add_child(chip)
 		chip.reset_size()
 		chip.position = photo.position + PHOTO * u - chip.size - Vector2(2.0, 2.0)
@@ -120,15 +121,6 @@ func _polaroid(i: int, e: Dictionary, st: String, holder: bool) -> Control:
 	for t in mini(MAX_TAGS, gear.size()):
 		card.add_child(_tag(gear[t] as Dictionary, t))
 	return card
-
-
-func _chip_box(fill: Color) -> StyleBoxFlat:
-	var sb: StyleBoxFlat = BRewardLook.box(fill, Palette.INK, 1.0, 2)
-	sb.content_margin_left = 6.0 * u
-	sb.content_margin_right = 6.0 * u
-	sb.content_margin_top = 0.0
-	sb.content_margin_bottom = 0.0
-	return sb
 
 
 ## A small vinyl weapon sticker pinned to the top right corner, tilted.
