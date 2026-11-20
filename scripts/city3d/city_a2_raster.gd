@@ -33,6 +33,8 @@ var depth: PackedFloat32Array = PackedFloat32Array()
 ## whose radius holds the lot's centre.
 var nb_kind: PackedByteArray = PackedByteArray()
 var nb_kinds: Array[StringName] = [&""]
+## DENSE3: samples per lot along a footprint road, so a lot the deck grazes by less than the 0.16-lot half width is not missed between two samples.
+const SQUARE_STEPS_PER_LOT := 32.0
 ## Road id -> the lots it covers inside the raster (Array[Vector2i], in polyline order, no repeats).
 var road_lots: Dictionary = {}
 
@@ -40,8 +42,11 @@ var road_lots: Dictionary = {}
 ## The raster of `p_a2` over `p_rect` at `mpl` metres per lot, A2's origin at lot point `p_origin`. `territory_of` maps
 ## an A2 district id to a game territory id (unmapped ids are Sprawl); `river_kinds` are the river kinds that are water;
 ## `road_half_min` the least half width (lots) a road is drawn with; `blend` the lots a territory border mixes over.
+## DENSE3: a road whose class is a key of `road_half_m` (class -> half width in metres, the elevated deck's) takes exactly the lots
+## whose square lies within that half width of its polyline (no `road_half_min` floor, no road width), so the raster road is the
+## deck's own footprint; the other classes keep `road_half_min` and their width.
 static func make(p_a2: CityPlanA2, p_rect: Rect2i, mpl: float, p_origin: Vector2, territory_of: Dictionary,
-		river_kinds: PackedStringArray, road_half_min: float, blend: float) -> CityA2Raster:
+		river_kinds: PackedStringArray, road_half_min: float, blend: float, road_half_m: Dictionary = {}) -> CityA2Raster:
 	var r := CityA2Raster.new()
 	r.a2 = p_a2
 	r.rect = p_rect
@@ -88,12 +93,14 @@ static func make(p_a2: CityPlanA2, p_rect: Rect2i, mpl: float, p_origin: Vector2
 		var rank := CityPlanA2.ROAD_CLASSES.find(rd["class"]) + 1
 		var lots: Array[Vector2i] = []
 		var seen := {}
-		r._stroke(rd["polyline"], maxf(float(rd["width"]) * 0.5 / mpl, road_half_min), func(k: int) -> void:
+		var footprint := road_half_m.has(rd["class"])
+		var half := float(road_half_m[rd["class"]]) / mpl if footprint else maxf(float(rd["width"]) * 0.5 / mpl, road_half_min)
+		r._stroke(rd["polyline"], half, func(k: int) -> void:
 			if r.road[k] == 0 or r.road[k] > rank:
 				r.road[k] = rank
 			if not seen.has(k):
 				seen[k] = true
-				lots.append(r.lot_at_index(k)))
+				lots.append(r.lot_at_index(k)), footprint)
 		r.road_lots[rd["id"]] = lots
 	for nb in p_a2.neighbourhoods:
 		var kn := r.nb_kinds.find(nb["kind"])
@@ -210,31 +217,38 @@ func _fill(grid: PackedByteArray, poly: PackedVector2Array, value: int) -> void:
 
 ## Calls `mark` with the raster index of every lot within `half` lots of polyline `pl` (metres), along the line
 ## (4-connected: a diagonal step also marks its corner lot), each lot once per segment run.
-func _stroke(pl: PackedVector2Array, half: float, mark: Callable) -> void:
-	var reach := maxi(ceili(half - 0.5), 0)
+func _stroke(pl: PackedVector2Array, half: float, mark: Callable, square: bool = false) -> void:
+	var reach := ceili(half) if square else maxi(ceili(half - 0.5), 0)
 	var last := Vector2i(1 << 30, 1 << 30)
 	for s in range(pl.size() - 1):
 		var a := lot_of(pl[s])
 		var b := lot_of(pl[s + 1])
-		var steps := maxi(ceili(a.distance_to(b) * 4.0), 1)
+		var steps := maxi(ceili(a.distance_to(b) * (SQUARE_STEPS_PER_LOT if square else 4.0)), 1)
 		for t in steps + 1:
 			var p := a.lerp(b, float(t) / steps)
 			var l := Vector2i(floori(p.x), floori(p.y))
-			if l == last:
-				continue
+			if l == last and not square:
+				continue  # (a footprint road marks every sample: a lot grazed late in the lot's run still counts)
 			if last.x != (1 << 30) and l.x != last.x and l.y != last.y:
-				_mark_disc(Vector2i(l.x, last.y), Vector2(l.x, last.y) + Vector2(0.5, 0.5), half, reach, mark)
-			_mark_disc(l, p, half, reach, mark)
+				_mark_disc(Vector2i(l.x, last.y), Vector2(l.x, last.y) + Vector2(0.5, 0.5), half, reach, mark, square)
+			_mark_disc(l, p, half, reach, mark, square)
 			last = l
 
 
-func _mark_disc(l: Vector2i, p: Vector2, half: float, reach: int, mark: Callable) -> void:
+## `square`: a lot qualifies when its square lies within `half` of `p` (the deck footprint), else when its centre lies within
+## `half + 0.5` (the disc brush).
+func _mark_disc(l: Vector2i, p: Vector2, half: float, reach: int, mark: Callable, square: bool = false) -> void:
 	for dj in range(-reach, reach + 1):
 		for di in range(-reach, reach + 1):
 			var q := l + Vector2i(di, dj)
 			if not rect.has_point(q):
 				continue
-			if (di != 0 or dj != 0) and (Vector2(q) + Vector2(0.5, 0.5)).distance_to(p) > half + 0.5:
+			if square:
+				var dx := maxf(maxf(float(q.x) - p.x, 0.0), p.x - float(q.x + 1))
+				var dy := maxf(maxf(float(q.y) - p.y, 0.0), p.y - float(q.y + 1))
+				if sqrt(dx * dx + dy * dy) > half:
+					continue
+			elif (di != 0 or dj != 0) and (Vector2(q) + Vector2(0.5, 0.5)).distance_to(p) > half + 0.5:
 				continue
 			mark.call((q.y - rect.position.y) * rect.size.x + (q.x - rect.position.x))
 

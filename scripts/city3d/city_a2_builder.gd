@@ -41,16 +41,19 @@ static var _lots: Dictionary = {}
 static var _mutex: Mutex = Mutex.new()
 
 
-## The raster of `cfg`'s A2 plan over `city_rect` (grown by the margin), built once per config and rect.
+## The raster of `cfg`'s A2 plan over `city_rect` (grown by the margin), built once per config and rect. The key holds
+## every raster input (a duplicated config has no resource_path, so its road widths must be in the key).
 static func raster(cfg: CampaignConfigData, city_rect: Rect2i, blend: float) -> CityA2Raster:
-	var k := "%s|%s|%s" % [cfg.city_a2_path, city_rect, cfg.resource_path]
+	var k := "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [cfg.city_a2_path, city_rect, cfg.resource_path, cfg.city_a2_road_half_min,
+		cfg.city_a2_road_half_m, blend, cfg.city_a2_raster_margin, cfg.city_a2_metres_per_lot, cfg.city_a2_territories,
+		cfg.city_a2_river_kinds]
 	_mutex.lock()
 	var r: CityA2Raster = _rasters.get(k)
 	if r == null:
 		var a2 := CityPlanA2.shared(cfg.city_a2_path)
 		if a2.errors.is_empty():
 			r = CityA2Raster.make(a2, city_rect.grow(cfg.city_a2_raster_margin), cfg.city_a2_metres_per_lot,
-				Vector2(city_rect.get_center()), cfg.city_a2_territories, cfg.city_a2_river_kinds, cfg.city_a2_road_half_min, blend)
+				Vector2(city_rect.get_center()), cfg.city_a2_territories, cfg.city_a2_river_kinds, cfg.city_a2_road_half_min, blend, cfg.city_a2_road_half_m)
 			_rasters[k] = r
 	_mutex.unlock()
 	return r
@@ -139,8 +142,10 @@ static func make_plan(p_seed: int, cfg: CampaignConfigData, city_rect: Rect2i, c
 
 
 ## The cache-key suffix of the PG switches (the procgen stack changes the city: a cache of lots, tops or prisms is per switch state).
+## An unsaved config (a test's duplicate) has no resource_path, so its instance names it: two duplicates with different
+## corridors or road widths never share a cached city (DENSE3 merge: test_city_pg2 read test_city_streets' lots).
 static func switches_key(cfg: CampaignConfigData) -> String:
-	var k := ""
+	var k := "" if not cfg.resource_path.is_empty() else "|inst%d" % cfg.get_instance_id()
 	if cfg.pg_heights_from_field:
 		k += "|pg_field"
 	if cfg.pg_streets_graph:

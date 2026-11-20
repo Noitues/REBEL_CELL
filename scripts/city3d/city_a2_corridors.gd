@@ -10,7 +10,8 @@ static var _mutex: Mutex = Mutex.new()
 
 ## The corridor polylines of `plan`: Array of {"class": &"highway"|&"rail"|&"wall"|&"ramp", "id": StringName,
 ## "points": PackedVector2Array (lots)}. Tunnel stretches of rails (and of highways when the view hides them) and wall gate
-## gaps are left out, as the view leaves them out. Empty without A2 or terrain.
+## gaps are left out, as the view leaves them out (a gate gap is a `highway` stretch while the view draws the wall routes as decks).
+## Empty without A2 or terrain.
 static func polylines(plan: CityPlan, vcfg: CityConfig) -> Array:
 	var out: Array = []
 	var ras: CityA2Raster = plan.a2
@@ -39,8 +40,13 @@ static func polylines(plan: CityPlan, vcfg: CityConfig) -> Array:
 				if (gt as Vector2).distance_to((a + b) * 0.5) <= vcfg.a2_gate_gap_m:
 					open = true
 					break
+			var seg := PackedVector2Array([ras.lot_of(a), ras.lot_of(b)])
 			if not open:
-				out.append({"class": &"wall", "id": id, "points": PackedVector2Array([ras.lot_of(a), ras.lot_of(b)])})
+				out.append({"class": &"wall", "id": id, "points": seg})
+			elif vcfg.a2_walls_draw:
+				# DENSE3: the wall's gate gap carries no wall but the view still draws its truck deck over it (the wall routes are drawn as
+				# highways), so the gap is cleared like a highway (the wall's own clearance is only the wall's width now).
+				out.append({"class": &"highway", "id": id, "points": seg})
 	if plan.terrain != null:
 		for rp: PackedVector2Array in CityA2Features.ramp_polylines(vcfg, plan):
 			out.append({"class": &"ramp", "id": &"view", "points": lot_points(ras, rp)})

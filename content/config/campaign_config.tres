@@ -491,6 +491,11 @@ city_a2_metres_per_lot = 121.212
 city_a2_raster_margin = 16
 city_a2_river_kinds = PackedStringArray("river")
 city_a2_road_half_min = 0.5
+city_a2_road_half_m = {
+&"motorway": 20.0,
+&"ring": 20.0,
+&"truck": 20.0
+}
 city_a2_territories = {
 "centre": "rebel_cell",
 "halcyon": "halcyon",
@@ -590,8 +595,8 @@ city_a2_corridor = {
 city_a2_corridor_m = {
 &"highway": 21.0,
 &"ramp": 40.0,
-&"rail": 30.0,
-&"wall": 70.0
+&"rail": 7.0,
+&"wall": 12.0
 }
 city_a2_hygiene_sweeps = 64
 city_a2_connect_reach = 40

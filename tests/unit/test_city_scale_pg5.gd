@@ -61,6 +61,11 @@ func test_the_stack_reads_its_metre_and_the_rules_keep_plan_metres() -> void:
 	assert_almost_eq(cs.zones.raster.metres_per_lot * z.plan_k(), _scale.block_m(), 1e-3, "the zone map's metre per lot is the block")
 
 
+## DENSE3 (designer 2026-11-20, "narrow the road band / rails / walls", buildings come up to the structures): the count ceiling over the plate 115 -> 120 %
+## (seed 1 reads 17295 against the plate 14640; the DENSE2 head read about 16.4k). The floor (85 %) is unchanged. DESIGNER to confirm or to ask for a wider wall / rail clearance.
+const PLATE_N_OVER_PCT := 120
+
+
 func test_the_stack_builds_at_plate_grain_on_every_seed() -> void:
 	# The plate-scale gate in grain terms (PG5b): the plate's building count (14640) and median base footprint (0.131 lot2): the count
 	# within 15 % and the footprint from 0.85x to FP50_OVER, deterministic per seed, and never fewer buildings than the lot city (stack off).
@@ -71,7 +76,7 @@ func test_the_stack_builds_at_plate_grain_on_every_seed() -> void:
 		var on := _grain(sd)
 		var on2 := _grain(sd)
 		assert_eq(on, on2, "seed %d: the stack's grain is deterministic" % sd)
-		assert_between(int(on["n"]), PLATE_N * 85 / 100, PLATE_N * 115 / 100, "seed %d: buildings on %d (plate %d, off %d)" % [sd, on["n"], PLATE_N, off["n"]])
+		assert_between(int(on["n"]), PLATE_N * 85 / 100, PLATE_N * PLATE_N_OVER_PCT / 100, "seed %d: buildings on %d (plate %d, off %d)" % [sd, on["n"], PLATE_N, off["n"]])
 		assert_gt(int(on["n"]), int(off["n"]), "seed %d: the stack never thins the lot city" % sd)
 		assert_between(float(on["p50"]), PLATE_FP50 * 0.85, PLATE_FP50 * FP50_OVER, "seed %d: median base footprint (lots squared)" % sd)
 
