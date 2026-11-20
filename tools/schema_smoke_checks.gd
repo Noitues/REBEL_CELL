@@ -195,6 +195,10 @@ func _city_a2_config() -> int:
 	# City layout P0: the corridor metres, street hygiene and strict Site numbers; off in the script default, on in the shipped config.
 	print("City layout P0 (expect {} 0 true 21 64; DENSE2 A-223.7): ", d.city_a2_corridor_m, " ", d.city_a2_hygiene_sweeps, " ", cfg.city_a2_park_clear, " ",
 		cfg.city_a2_corridor_m.get(&"highway", 0.0), " ", cfg.city_a2_hygiene_sweeps)
+	# DENSE3 (designer 2026-11-20): the elevated roads' raster half width (plan m, the deck footprint; {} in the script default) and the narrowed rail / wall clearances.
+	print("DENSE3 (expect {} 20 20 20 7 12): ", d.city_a2_road_half_m, " ", cfg.city_a2_road_half_m.get(&"ring", 0.0), " ", cfg.city_a2_road_half_m.get(&"motorway", 0.0), " ",
+		cfg.city_a2_road_half_m.get(&"truck", 0.0), " ", cfg.city_a2_corridor_m.get(&"rail", 0.0), " ", cfg.city_a2_corridor_m.get(&"wall", 0.0))
+	if not d.city_a2_road_half_m.is_empty() or float(cfg.city_a2_road_half_m.get(&"ring", 0.0)) != 20.0 or float(cfg.city_a2_road_half_m.get(&"motorway", 0.0)) != 20.0 			or float(cfg.city_a2_road_half_m.get(&"truck", 0.0)) != 20.0 or float(cfg.city_a2_corridor_m.get(&"rail", 0.0)) != 7.0 			or float(cfg.city_a2_corridor_m.get(&"wall", 0.0)) != 12.0: fails += 1
 	# City layout P1: all off in the script default, on in the shipped config.
 	print("City layout P1 (expect (0, 0) false 0 (8, 12) 8): ", d.city_a2_arterial_lots, " ", d.city_a2_frontage_merge, " ", d.city_a2_height_block, " ",
 		cfg.city_a2_arterial_lots, " ", cfg.city_a2_height_block)

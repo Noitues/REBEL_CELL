@@ -596,7 +596,7 @@ city_a2_corridor_m = {
 &"highway": 21.0,
 &"ramp": 40.0,
 &"rail": 7.0,
-&"wall": 6.0
+&"wall": 12.0
 }
 city_a2_hygiene_sweeps = 64
 city_a2_connect_reach = 40

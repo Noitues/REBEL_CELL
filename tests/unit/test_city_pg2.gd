@@ -6,11 +6,14 @@ extends GutTest
 const SEEDS: Array[int] = [1, 2, 3]
 ## SHA-256 of today's city (kind raster, cells, extrusions) of seeds 1..3: taken on a7aa545eb before PG2 (the switch off had to
 ## reproduce it), re-pinned by PG0 (one metre: lot_bu 36.4, heights in metres; the building heights are the old x the lot ratio).
-const TODAY_GOLDEN: Dictionary = {1: "18c841d37a0a5d7007e56345482f750c8a1393a5047a5ac316a23460d74c2fc6", 2: "cd1345f66871aa8c0c068b35ebcac2d4d658be5f4d05f5a62989e3f2f949900a", 3: "fdcd12bbeccdde889b3cd1ae6733390fabaaed24b4587bf62652ba5b95f34dc3"}
+## DENSE3 (2026-11-20): re-taken. It was already stale on the port-campaign-b head (BASE4 / S8U moved the baseline's lot kinds; DENSE2 reported it red), so no
+## earlier value is kept; the baseline copy pins the PG0 corridors (highway 90, rail 30, wall 70 m, no deck-footprint road band).
+const TODAY_GOLDEN: Dictionary = {1: "506053d5a1db583e02fff1e611b0d7f638236256e173023b25df23cf291e883e", 2: "f44c73c1f0215289c6222b4a43e30f98b9e24e83f28fc27ab9725a91a04aae8e", 3: "215e68b9a81dd61d087ae07f8e406e9b1f1f4f6f4847501a04928fd6df1db918"}
 ## Pinned 12-hex prefixes of the digests of the zone map and the density field (a rule change moves them on purpose: re-pin with the DECISIONS entry).
-const ZONE_DIGESTS: Dictionary = {1: "55cd78d22458", 2: "fee00cb6c472", 3: "f42515a0f5ae"}
+## DENSE3 (designer 2026-11-20): seed 1 zone and density re-pinned, the elevated roads take the deck footprint lots only (the zone map reads the road raster) and the rail / wall clearances are narrowed.
+const ZONE_DIGESTS: Dictionary = {1: "54c47c3112ca", 2: "33844f420918", 3: "0a32b31e4af6"}
 ## PG5b (2026-11-19): density re-pinned at the plate grain (max_build_h 160, h_low_k 0.6; heights read the 50 m plot metre).
-const DENSITY_DIGESTS: Dictionary = {1: "27e5ea00bb60", 2: "fdf5dd36f806", 3: "77131cd82a02"}
+const DENSITY_DIGESTS: Dictionary = {1: "a7ddcfbddb9b", 2: "a84b3891a620", 3: "cb0bcc335d94"}
 
 var _cfg: CampaignConfigData
 var _shipped: CampaignConfigData
@@ -31,6 +34,10 @@ func before_all() -> void:
 		_cfg.city_a2_corridor[cls] = 1
 	_cfg.city_a2_corridor_m = _shipped.city_a2_corridor_m.duplicate()
 	_cfg.city_a2_corridor_m[&"highway"] = 90.0
+	# DENSE3 (designer 2026-11-20) narrowed rails and walls and the elevated roads' raster band: the baseline keeps the PG0 values too.
+	_cfg.city_a2_corridor_m[&"rail"] = 30.0
+	_cfg.city_a2_corridor_m[&"wall"] = 70.0
+	_cfg.city_a2_road_half_m = {}
 	for s in SEEDS:
 		_data[s] = CityA2Builder.pg_data(CityPlan.for_seed(s), NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY)
 
@@ -52,12 +59,16 @@ func test_configs_validate() -> void:
 
 
 func test_digests_are_deterministic_and_pinned() -> void:
+	var zg := {}
+	var dg := {}
 	for s in SEEDS:
 		var again := CityA2Builder.pg_data(CityPlan.for_seed(s), NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, true)
 		assert_eq(again["zones"].digest(), _zones(s).digest(), "seed %d zones digest repeats" % s)
 		assert_eq(again["density"].digest(), _field(s).digest(), "seed %d density digest repeats" % s)
-		assert_true(_zones(s).digest().begins_with(ZONE_DIGESTS[s]), "seed %d zone digest is the pinned one" % s)
-		assert_true(_field(s).digest().begins_with(DENSITY_DIGESTS[s]), "seed %d density digest is the pinned one (%s)" % [s, _field(s).digest().left(12)])
+		zg[s] = _zones(s).digest().left(12)
+		dg[s] = _field(s).digest().left(12)
+	assert_eq(zg, ZONE_DIGESTS, "the zone digests are the pinned ones")
+	assert_eq(dg, DENSITY_DIGESTS, "the density digests are the pinned ones")
 	assert_ne(_field(1).digest(), _field(2).digest(), "two seeds, two density fields")
 
 
@@ -218,8 +229,10 @@ func _digest_today(s: int, cfg: CampaignConfigData) -> String:
 
 func test_switch_off_is_todays_city_and_on_moves_heights() -> void:
 	assert_true(_shipped.pg_heights_from_field, "the shipped switch is on (PG4 lands 0 + 3 + 4 together); _cfg is the switches-off PG0 baseline")
+	var today := {}
 	for s in SEEDS:
-		assert_eq(_digest_today(s, _cfg), TODAY_GOLDEN[s], "seed %d: switch off = today's city bit for bit" % s)
+		today[s] = _digest_today(s, _cfg)
+	assert_eq(today, TODAY_GOLDEN, "switch off = today's city bit for bit")
 	var on: CampaignConfigData = _cfg.duplicate()
 	on.pg_heights_from_field = true
 	var d_on := _digest_today(1, on)
