@@ -116,3 +116,18 @@ func test_pack_fills_the_shader_layout() -> void:
 	var ti := CityBuildingsConfigData.TYPES.find(&"walkup")
 	assert_eq(u[&"lk_type_fam"][ti], Vector4(3, 2, 3, 1), "walkup: brick, panel, concrete")
 	assert_almost_eq(float(u[&"lk_crest"]), 0.2, 1e-6)
+
+
+func test_look_off_packs_the_shader_identity() -> void:
+	# Off = only lk_on 0; every other lk_* keeps the include's declared default, which is the city as before A-208.
+	var off: CityLookConfigData = _look.duplicate()
+	off.look_on = false
+	assert_eq(CityLookApply.pack(off, 1.667), {&"lk_on": 0.0}, "look off sets only the switch")
+	CityLookApply.lab_off = true
+	assert_eq(CityLookApply.pack(_look, 1.667), {&"lk_on": 0.0}, "the lab switch packs the same identity")
+	CityLookApply.lab_off = false
+	var inc := FileAccess.get_file_as_string("res://shaders/city/city_look208.gdshaderinc")
+	assert_true(inc.contains("uniform float lk_on = 0.0;"), "the include's default is off")
+	assert_true(inc.contains("uniform float lk_crest = 0.8;"), "the crest default is the pre-A-208 red share")
+	assert_true(inc.contains("uniform vec2 lk_curtain = vec2(1.0);") and inc.contains("uniform vec2 lk_win_emit = vec2(1.0);"),
+		"window gains default to 1")

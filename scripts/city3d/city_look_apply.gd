@@ -5,12 +5,18 @@ extends RefCounted
 
 const MAX_SWATCHES := 32
 const MIX_STRIDE := 8
+## Lab switch (tools/city_look/city_look_capture only, never the game): pack as if `look_on` were false, for the "defaults = before" diff.
+static var lab_off := false
 
 
-## The uniforms (name -> value) for `look` at `m_per_bu` metres per world unit (CityConfig.fr_m_per_bu).
+## The uniforms (name -> value) for `look` at `m_per_bu` metres per world unit (CityConfig.fr_m_per_bu). With the look off (or
+## `lab_off`) only `lk_on` 0 is set: every other uniform keeps the shader's declared default, the identity (the city as before A-208).
 static func pack(look: CityLookConfigData, m_per_bu: float) -> Dictionary:
 	var u := {}
-	u[&"lk_on"] = 1.0 if look.look_on else 0.0
+	if not look.look_on or lab_off:
+		u[&"lk_on"] = 0.0
+		return u
+	u[&"lk_on"] = 1.0
 	var sw: Array[Vector3] = []
 	var fam: Array[Vector2] = []
 	for f: StringName in CityLookConfigData.FAMILIES:
