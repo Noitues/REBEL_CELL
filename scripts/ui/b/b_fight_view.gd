@@ -936,8 +936,9 @@ func _after_hud(v: VBoxContainer, s: TakeoverState) -> void:
 		if _commit == null:
 			_commit = SendItSticker.new(tr("SEND IT"), "[SPACE]", Palette.STICKER_COMMIT, UiTheme.font_px(UiTheme.DISPLAY))
 			_commit.name = "Commit"
-			(_commit as SendItSticker).system_word = "COMMIT"
-			(_commit as SendItSticker).system_line = "END TURN"
+			# CO2-b7 (A-210): the corner shows the one verb of the step, SEND IT and its key; no ghost COMMIT word, no END TURN line
+			(_commit as SendItSticker).system_word = ""
+			(_commit as SendItSticker).system_line = ""
 			(_commit as SendItSticker)._fit_size()
 			_commit.position = SEND_POS
 			_commit.pressed.connect(_commit_pressed)

@@ -10,7 +10,6 @@ extends BWorkshopScreen
 
 ## CO2-b6: the crew and dossier tabs are kit stickers (lettering px at 1280 x 720).
 const CREW_PX := 17.0
-const DOSSIER_TAB_PX := 14.0
 const CARD := Rect2(160, 70, 226, 420)
 const BUST_H := 200.0
 const HEAD_Y := 86.0
@@ -23,7 +22,6 @@ const PICK_W := 510.0
 const SMALL := Vector2(166, 176)
 const CARD_MIN_W := 104.0
 const DOSSIER := Rect2(404, 368, 866, 322)
-const TAB := Vector2(96, 26)
 const COLS := 4
 ## A dossier entry's clip box height (name + one effect line, px).
 const ENTRY_GAP := 4.0
@@ -251,18 +249,7 @@ func _level_up(p: Control, o: BOperativeState) -> void:
 
 
 func _dossier(p: Control, o: BOperativeState) -> void:
-	var x: float = DOSSIER.position.x + 16.0
-	for q in gs.c.crew:
-		var on: bool = q.id == o.id
-		var t: VerbSticker = BVerb.sticker(q.cs.to_upper(), VerbSticker.Fill.YELLOW if on else VerbSticker.Fill.WHITE, DOSSIER_TAB_PX, 0.0)  # CO2-b6
-		t.name = "Dossier_%d" % q.id
-		BVerb.seat(t, Vector2(x, DOSSIER.position.y - TAB.y + 2.0), TAB)
-		var qid: int = q.id
-		t.pressed.connect(func() -> void:
-			dossier = qid
-			refresh())
-		p.add_child(t)
-		x += TAB.x + 6.0
+	# CO2-b7 (A-210): the crew tabs under the card pick the operative; the dossier no longer repeats them
 	var f := Panel.new()
 	f.name = "Dossier"
 	f.position = DOSSIER.position
