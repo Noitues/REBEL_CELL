@@ -28,7 +28,7 @@ const HP_BLOCKS := 10
 ## The sign's facade: smaller than the frame so the whole plate stands above the counter.
 const FACADE_SIZE := Vector2(950, 535)
 ## The program sheets on the board: card size, pitch, the first sheet's x, the card's top, the tag and the ISSUE row.
-const SHEET_SIZE := Vector2(170, 262)
+const SHEET_SIZE := Vector2(170, 200)
 const SHEET_PITCH := 178.0
 const SHEET_X := 14.0
 const SHEET_TOP := 46.0
@@ -49,7 +49,7 @@ const FACE_Y := 28.0
 const UP_RULE_Y := 146.0
 const UP_TOP := 170.0
 const UP_ROW_H := 32.0
-const UP_BTN_W := 112.0
+const UP_BTN_W := 150.0
 ## CO2-b5: the lettering of the implant UPGRADE stickers (px at 1280 x 720), small enough for their column.
 const UP_PX := 10.0
 ## The deck roll: a cell's size, its sticker's size, the strip's sticker and button gap.
@@ -149,7 +149,8 @@ func _sheets(board: Control, o: StreetOfferState) -> void:
 	for k in o.buy:
 		var price: int = PriceRules.card_price(k, gs.K)
 		var why: Dictionary = gs.ss.shop_why("buy", k)
-		var card := BRewardCard.new().setup(k, 0, gs.K.card(k), SHEET_SIZE)
+		# CO2-b7 (A-221): a payload is the die-cut sticker (the fight hand's, the deck tray's), never a card face
+		var card := BRewardSticker.new().setup(k, 0, gs.K.card(k), SHEET_SIZE)
 		card.name = "Sheet_" + k
 		card.position = Vector2(x, SHEET_TOP)
 		card.focus_mode = Control.FOCUS_NONE
@@ -242,7 +243,7 @@ func _implant_card(board: Control, o: StreetOfferState) -> void:
 	var b: Button = _issue_button("buyimp", id, IMP_W - UiTheme.SP_S * 2.0 - tag.size.x - UiTheme.SP_S, why)
 	_seat(b, Vector2(UiTheme.SP_S, IMP_CARD_H - ISSUE_H - UiTheme.SP_S))
 	card.add_child(b)
-	_hang(board, tag, Vector2(IMP_X + IMP_W, IMP_TOP + IMP_CARD_H))
+	_hang(board, tag, Vector2(IMP_X + IMP_W, IMP_TOP + IMP_CARD_H - ISSUE_H - UiTheme.SP_M))  # CO2-b7: beside the button, not under the card (it hung under the MED PATCH header)
 	_hover_read(card, "buyimp", id)
 	_hover_read(b, "buyimp", id)
 
@@ -456,13 +457,19 @@ func _up_row(k: String, w: float) -> Control:
 	bonus.size = Vector2(bw, bh)
 	row.custom_minimum_size.y = maxf(UP_ROW_H, UP_ROW_H * 0.5 + bh + UiTheme.SP_XS)
 	row.add_child(bonus)
-	var b: VerbSticker = BVerb.sticker("%s  %s" % [tr("UPGRADE"), tr("%d cr") % PriceRules.implant_up_price(gs.c, gs.K)], VerbSticker.Fill.YELLOW, UP_PX)
+	# CO2-b7: the verb is the sticker, its price a kraft tag beside it (a value that changes never sits on a sticker)
+	var tag := KraftTag.new((tr("%d cr") % PriceRules.implant_up_price(gs.c, gs.K)).to_upper(), absi(k.hash()),
+		KraftTag.State.SHORT if String(why.get("why", "")) == StreetSession.WHY_CREDITS else KraftTag.State.OK)
+	var b: VerbSticker = BVerb.sticker(tr("UPGRADE"), VerbSticker.Fill.YELLOW, UP_PX)
 	b.name = "Move_impup_" + k
 	b.set_meta("move", "impup:" + k)
-	BVerb.seat(b, Vector2(w - UP_BTN_W, 0), Vector2(UP_BTN_W, UP_ROW_H - UiTheme.SP_XS))
+	BVerb.seat(b, Vector2(w - UP_BTN_W, 0), Vector2(UP_BTN_W - tag.size.x - UiTheme.SP_M, UP_ROW_H - UiTheme.SP_XS))
 	_refuse(b, why)
 	b.pressed.connect(func() -> void: intent.emit("impup:" + k))
 	row.add_child(b)
+	tag.name = "PriceTag_impup_" + k
+	tag.position = Vector2(w - tag.size.x, -tag.tie_point().y)  # the knot at the row top, the body hangs inside the row
+	row.add_child(tag)
 	_hover_read(row, "impup", k)
 	_hover_read(b, "impup", k)
 	return row
