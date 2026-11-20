@@ -46,6 +46,18 @@ func _box(lot: Vector2, st: int) -> Dictionary:
 		"top": c.y + h.y, "underground": false}
 
 
+## As _box, the room sized in metres (7 m wide, 6 m deep: the section's volumes are laid in metres through fr_m_per_bu),
+## so the fixture keeps its size whatever lot_bu the city's scale derives (PG0, merge of 660d7678f).
+func _box_m(lot: Vector2, st: int) -> Dictionary:
+	var b: Dictionary = _box(lot, st)
+	var mpb: float = maxf(cfg.fr_m_per_bu, 0.001)
+	var c: Vector3 = b["centre"]
+	var h := Vector3(3.5 / mpb, cfg.zr_floor_bu * 0.5, 3.0 / mpb)
+	b["half"] = h
+	b["door"] = Vector2(c.x, c.z + h.z)
+	return b
+
+
 func _run_recs(n: int, mid: Vector2) -> Array:
 	var out: Array = []
 	for i in n:
@@ -1028,10 +1040,10 @@ func test_section_rooms_are_laid_into_host_volumes() -> void:
 	var mid := Vector2(10, 20)
 	var rooms: Dictionary = {}
 	for i in 4:
-		rooms[10 + i] = {"box": _box(mid + Vector2(i - 2, -1), 1), "place": BStreetRun.PLACE_FRONTAGE}
+		rooms[10 + i] = {"box": _box_m(mid + Vector2(i - 2, -1), 1), "place": BStreetRun.PLACE_FRONTAGE}
 	var grade: float = float((rooms[10]["box"] as Dictionary)["base"]) - cfg.zr_floor_bu
 	for i in 5:
-		rooms[20 + i] = {"box": _box(mid + Vector2(i - 2, 2), -2), "slot": {"tier": i % 2}}  # build's two tiers, spread in depth
+		rooms[20 + i] = {"box": _box_m(mid + Vector2(i - 2, 2), -2), "slot": {"tier": i % 2}}  # build's two tiers, spread in depth
 	var got: Dictionary = BStreetStage.e_layout_under(cfg, rooms, Vector2(0, -1), grade, 11, "k")
 	assert_false(got.is_empty())
 	var out: Dictionary = got["rooms"]
