@@ -2444,3 +2444,9 @@ Panel: LENS_common and LENS_house now exempt the portraits.
 
 ## A-220 (2026-11-19): netrun 3D scale-up approved
 User, on the spike 8b frames (D:/rc_tmp/critic/final/showme/netrun_spike8b.jpg; panel overview 6.55, close 6.26): "Yes, scale it up." This is the A-212 designer judgment. Netrun modeled interiors go from spike to full coverage: every room kind and variant, all seeds, within the GPU budget. The flag (zr_n3d_on) stays off by default until the scaled-up version has been shown to the user.
+
+## A-221 (2026-11-19): user rulings on cohesion sweep 5
+1. Shop: keep the paper-craft shop (pegboard, kraft tags, cream tray). But "we still see cards, when we have none": payload offers in the shop are drawn as cards; they must be the payload stickers, as in the fight and deck.
+2. Fight step rings: keep both the hover rings and the COMMIT FORECAST lines.
+3. In-game menu: the city in the background, like the main menu, so it is not blank. Not urgent.
+Panel: the shop is judged on the paper refs (it is house paper craft), not terminal/holo.
