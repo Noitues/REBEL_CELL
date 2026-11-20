@@ -531,6 +531,11 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 					kind[k] = CityA2Corridors.open_kind(plan, cfg, l)  # high or steep ground: a hillside park inside the dense zone
 	# CITY-A2 r2: the elevated roads' corridors (art-pass zoning `clear`): no building within `city_a2_corridor` lots of a
 	# ring / motorway / truck road's lots (streets still cross under the decks).
+	# BASE3: the lots this rule cleared that lie beside (4-neighbour of) a road lot of a deck class: PG6's `_fill_open` must not turn
+	# them back into building ground (the deck never runs over built lots). The corner-touching ones stay PG6's.
+	var reach_clear := {}
+	var cleared_by_reach := {}
+	var beside_road := {}
 	for rd: Dictionary in ras.a2.roads:
 		var reach: int = int(cfg.city_a2_corridor.get(rd["class"], 0))
 		if reach <= 0 or not ras.road_lots.has(rd["id"]):
@@ -543,6 +548,12 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 						var kq := (q.y - R.position.y) * w + (q.x - R.position.x)
 						if kind[kq] == K_GROUND and not _near_site(plan, q):
 							kind[kq] = CityA2Corridors.open_kind(plan, cfg, q)
+							cleared_by_reach[q] = true
+						if di == 0 or dj == 0:
+							beside_road[q] = true
+	for q: Vector2i in beside_road:
+		if cleared_by_reach.has(q):
+			reach_clear[q] = true
 	# City layout P0 rule 1: no building within `city_a2_corridor_m` metres of a drawn highway, rail, wall or ramp polyline
 	# (a Site's own lot keeps its building; the cleared lots are open land, the streets under the decks stay).
 	var corr_all := CityA2Corridors.lot_set(plan, cfg, CityView3D.CONFIG, R)
@@ -825,12 +836,12 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 			on_street, near_hq, false, hmul, plan.city_seed & 0xffff, _corridor_low_k(cfg, corr_all, cell), pg_field)})
 	var alias := {}
 	if use_parcels:
-		_fill_open(plan, pg_cs, kind, corr)
+		_fill_open(plan, pg_cs, kind, corr, reach_clear)
 		alias = _parcel_cells(plan, cfg, hq_lots, cell_id, px_per_bu, pg_cs, pg_field, kind, front, cells, corr)
 	var open_lots := {}
 	if use_parcels:
 		open_lots = _settle_open(plan, cfg, cell_id, px_per_bu, pg_cs, pg_field, kind, front, cells, rects, hq_centres, corr, corr_all)
-	var res := {"open_lots": open_lots, "rect": R, "frontage_alias": alias, "kind": kind, "streets": streets, "plazas": plazas, "cells": cells, "front": front, "sites": plan.a2_sites,
+	var res :={"open_lots": open_lots, "rect": R, "frontage_alias": alias, "kind": kind, "streets": streets, "plazas": plazas, "cells": cells, "front": front, "sites": plan.a2_sites,
 		"flagged": flagged, "street_info": street_info, "corridor_kept": kept}
 	# Solace district layout (A-069 / A-070): the Solace territory re-laid after every other lot (and every draw) is final.
 	# P1 rule 7: steer the low-rise share first, on the cells outside Solace (the lawn district has its own heights, and nothing outside it
@@ -840,7 +851,36 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 	CitySolaceDistrict.apply(res, plan, cfg, hq_lots, cell_id, px_per_bu)
 	if use_parcels:
 		seat_site_undergrounds(res, plan, cfg, pg_cs.mpc, pg_field.cfg.bu_per_m() * px_per_bu, cell_id)
+		attach_fields(res, plan, pg_cs.zones, pg_field, pg_field.cfg.bu_per_m() * px_per_bu)
 	return res
+
+
+## BASE3: every extrusion of a lot record that carries no S5 building (`bid`: a PG6 infill building, a Site's raster building, an
+## underground entrance, a Solace lawn building) gets the field record of `CityInfillField` ("fld", with its part and part count), so
+## the A-208 look reads it like a stack building's. `kb`: height px per metre.
+static func attach_fields(res: Dictionary, plan: CityPlan, zones: CityZoneMap, density: CityDensityField, kb: float) -> void:
+	var bcfg := load(CityBuildingsConfigData.CONFIG_PATH) as CityBuildingsConfigData
+	var look := load(CityLookConfigData.CONFIG_PATH) as CityLookConfigData
+	for rec: Dictionary in res["cells"]:
+		var top := 0.0
+		var todo: Array = []
+		for e: Dictionary in rec["extrusions"]:
+			if e.has("bid"):
+				continue
+			todo.append(e)
+			top = maxf(top, float(e["z0"]) + float(e["h"]))
+		if todo.is_empty():
+			continue
+		var cell: Rect2i = rec["cell"]
+		var k := zones.index(cell.position.x, cell.position.y)
+		if k < 0:
+			continue
+		var fld := CityInfillField.make(plan.city_seed, cell.position, k, top / kb, zones, density, bcfg, look)
+		for n in todo.size():
+			var e: Dictionary = todo[n]
+			e["fld"] = fld
+			e["part"] = n
+			e["parts_n"] = todo.size()
 
 
 ## PG4s: every Site with no surface building within `art_site_bid_reach_lots` (the bid reach of `NetrunArtExport.site_bid`: a building
@@ -917,7 +957,7 @@ static func seat_underground(res: Dictionary, plan: CityPlan, cfg: CampaignConfi
 ## PG6 (designer 2026-11-19, "the city is supposed to be dense"): the lots the raster left open by chance (K_BARE outside the corridors'
 ## cleared lots and the Solace territory, not a Site) that hold an open block cell of the street graph (`CityStreets.open`, no street
 ## class) turn K_GROUND, so S4 / S5 put parcels and buildings on them at their block's land use. Returns lot -> true (the turned lots).
-static func _fill_open(plan: CityPlan, cs: CityStreets, kind: PackedByteArray, corr: Dictionary) -> Dictionary:
+static func _fill_open(plan: CityPlan, cs: CityStreets, kind: PackedByteArray, corr: Dictionary, reach_clear: Dictionary = {}) -> Dictionary:
 	var zcfg := load(CityZonesConfigData.CONFIG_PATH) as CityZonesConfigData
 	var out := {}
 	if not zcfg.open_fill:
@@ -928,7 +968,7 @@ static func _fill_open(plan: CityPlan, cs: CityStreets, kind: PackedByteArray, c
 		if kind[k] != K_BARE:
 			continue
 		var l := Vector2i(R.position.x + k % w, R.position.y + k / w)
-		if corr.has(l) or plan.a2_sites.has(l) or plan.a2.territory(l.x, l.y) == CitySolaceDistrict.TERR or not cs.block_cell(l.x, l.y) \
+		if corr.has(l) or reach_clear.has(l) or plan.a2_sites.has(l) or plan.a2.territory(l.x, l.y) == CitySolaceDistrict.TERR or not cs.block_cell(l.x, l.y) \
 				or not _in_ring(plan, l):
 			continue
 		kind[k] = K_GROUND
@@ -1113,11 +1153,25 @@ static func _parcel_cells(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int,
 			var base := PackedVector2Array()
 			for p: Vector2 in part["poly"]:
 				base.append(p / cs.mpc)
+			base = parallelogram(base)
 			(cells[ci]["extrusions"] as Array).append({"base": base, "z0": float(part["y0"]) * kb, "h": float(part["h"]) * kb, "taper": 1.0,
 				"ink": ink, "terr": terr, "key": bl.lit_seed[i] + part_n, "cell": Rect2i(cell, Vector2i.ONE),
 				"bid": i, "part": part_n, "parts_n": parts_n, "h_top": h_top})
 			part_n += 1
 	return _frontage_alias(plan, cs, bl, load(CityParcelsConfigData.CONFIG_PATH) as CityParcelsConfigData, kind)
+
+
+## BASE3: a four-corner footprint as the parallelogram nearest to it (same centre, corner order kept; any other corner count as it is).
+## The drawn prism is one unit prism mapped by an affine transform (`CityMeshKit.instance_transform`), exact only for a parallelogram: a
+## parcel quad off parallel by a few centimetres (a trapezoid of an irregular block) left its far corner off the layout record's. Rules
+## and fields keep the parcel's own footprint in metres; only the drawn base is snapped (the move is half the quad's off-parallel error).
+static func parallelogram(base: PackedVector2Array) -> PackedVector2Array:
+	if base.size() != 4:
+		return base
+	var c := (base[0] + base[1] + base[2] + base[3]) * 0.25
+	var e1 := ((base[1] - base[0]) + (base[2] - base[3])) * 0.5
+	var e3 := ((base[3] - base[0]) + (base[2] - base[1])) * 0.5
+	return PackedVector2Array([c - (e1 + e3) * 0.5, c + (e1 - e3) * 0.5, c + (e1 + e3) * 0.5, c - (e1 - e3) * 0.5])
 
 
 ## PG4 (coordinator option a): the netrun street run seats its frontage on the frontage PARCELS of the blocks. A street lot's side
