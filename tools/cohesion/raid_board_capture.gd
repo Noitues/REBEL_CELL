@@ -11,6 +11,8 @@ const SETTLE := 40
 const PLAY_FRAMES := 150
 const CITY_WAIT_CAP := 1800
 const AFTER_WAIT_CAP := 3600
+## Frames between DONE presses while waiting for the result page.
+const DONE_EVERY := 300
 
 var out_dir: String = "user://raid_board_capture"
 var game: BGame = null
@@ -114,10 +116,17 @@ func _run() -> void:
 	_press("Primary")
 	await _frames(PLAY_FRAMES)
 	await _shot("d_execute")
+	# The playback holds on its last round until DONE (Primary): pressed every DONE_EVERY frames until the result shows.
+	var reached := false
 	for i in AFTER_WAIT_CAP:
 		if _view() != null and _view().step() == BRaidView.STEP_AFTER:
+			reached = true
 			break
+		if i % DONE_EVERY == DONE_EVERY - 1:
+			_press("Primary")
 		await get_tree().process_frame
+	if not reached:
+		print("raid_board_capture: after wait hit the cap")
 	await _shot("e_after")
 	TakeoverContent.shared().levers["routeRule"] = saved
 	get_tree().quit()
