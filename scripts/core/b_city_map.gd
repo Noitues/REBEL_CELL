@@ -549,17 +549,21 @@ func raid_layout(rt: Dictionary, lanes: int, w: int, h: int, rcfg: BRaidConfigDa
 		maxi(ceili(float(span.x) / float(maxi(1, w - 1))), ceili(float(span.y) / float(maxi(1, h - 1))))))
 	var mid: Vector2i = (lo + hi + Vector2i.ONE) / 2
 	var tries: Array = []
-	var plan: Array = []  # [cell lots, lanes, stops?, back (last stretch: lots walked back from the HQ to the window's middle)]
-	if stretch:
-		var back0: int = (w * cl0) / 2
-		for k in cfg.raid_cut_retries + 1:
-			plan.append([cl0, lanes, true, back0 + k * cl0])
-	else:
-		for k in cfg.raid_cut_retries + 1:
-			plan.append([cl0 + k, lanes, true, 0])
-	for n in range(lanes - 1, 0, -1):
-		plan.append([cl0, n, true, (w * cl0) / 2])
-	plan.append([cl0, 1, false, (w * cl0) / 2])
+	var plan: Array = []  # [cell lots, lanes, stops?, back (last stretch: lots walked back from the HQ to the window's middle), entry gap]
+	# RB2 (designer 2026-11-20, "Entry gap 3 to 4 lots"): the whole ladder is tried at `raid_entry_gap`. Only where it leaves
+	# no path (the window cannot hold the gap: an off-center HQ, no street cell far enough out on the border) is the gap
+	# clamped, one lower at a time down to 1, and the ladder tried again.
+	for gap in range(cfg.raid_entry_gap, 0, -1):
+		if stretch:
+			var back0: int = (w * cl0) / 2
+			for k in cfg.raid_cut_retries + 1:
+				plan.append([cl0, lanes, true, back0 + k * cl0, gap])
+		else:
+			for k in cfg.raid_cut_retries + 1:
+				plan.append([cl0 + k, lanes, true, 0, gap])
+		for n in range(lanes - 1, 0, -1):
+			plan.append([cl0, n, true, (w * cl0) / 2, gap])
+		plan.append([cl0, 1, false, (w * cl0) / 2, gap])
 	var last: Dictionary = {}
 	for t in plan:
 		var cl: int = int(t[0])
@@ -569,7 +573,7 @@ func raid_layout(rt: Dictionary, lanes: int, w: int, h: int, rcfg: BRaidConfigDa
 		var origin := Vector2i(mid.x - (w * cl) / 2, mid.y - (h * cl) / 2)
 		if stretch:
 			cut_stops = _stretch_stops(lots, origin, cl, w, h)
-		var lay: Dictionary = RaidCityCut.cut_lots(street, rect, origin, cl, w, h, hq_lot, cut_stops if bool(t[2]) else [], int(t[1]), cfg.raid_entry_gap,
+		var lay: Dictionary = RaidCityCut.cut_lots(street, rect, origin, cl, w, h, hq_lot, cut_stops if bool(t[2]) else [], int(t[1]), int(t[4]),
 			"city_%d_%s" % [city_seed, "_".join(PackedStringArray(path.map(func(p: Array) -> String: return "%d.%d" % [int(p[0]), int(p[1])])))], stretch or small)
 		var stop_cells: Array = []
 		for s in stops:
