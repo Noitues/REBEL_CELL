@@ -95,6 +95,8 @@ static func pack(look: CityLookConfigData, m_per_bu: float) -> Dictionary:
 	u[&"lk_unlit_glass"] = _v3(look.unlit_glass)
 	u[&"lk_win_first_m"] = look.win_first_m
 	u[&"lk_grime_gain"] = look.grime_gain
+	u[&"lk_body_keep"] = look.body_keep
+	u[&"lk_win_k"] = look.win_emit_k
 	return u
 
 

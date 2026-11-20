@@ -46,10 +46,10 @@ crown_share = 0.12
 crown_dark = 0.18
 patch_share = 0.14
 patch_land = Array[StringName]([&"informal", &"residential_low", &"mixed"])
-ramp_shadow = Color(0.15, 0.11, 0.16, 1)
-ramp_mid = Color(0.4, 0.29, 0.32, 1)
-ramp_lit = Color(0.76, 0.58, 0.54, 1)
-albedo_glow = 0.12
+ramp_shadow = Color(0.13, 0.1, 0.2, 1)
+ramp_mid = Color(0.34, 0.27, 0.42, 1)
+ramp_lit = Color(0.66, 0.54, 0.66, 1)
+albedo_glow = 0.1
 win_families = {
 &"warm": Color(1, 0.68, 0.36, 1),
 &"neutral": Color(1, 0.85, 0.6, 1),
@@ -109,8 +109,8 @@ win_emit = Vector2(0.95, 1.7)
 ; unlit office / corp glass, the grime gain and the Cell district on the look's ramp.
 win_grid_m = {
 &"res": Vector4(3.3, 3.2, 1.4, 1.5),
-&"office": Vector4(8.1, 3.2, 7.5, 1.9),
-&"corp": Vector4(9, 3.2, 8.4, 1.9),
+&"office": Vector4(2.7, 3.2, 2.2, 1.9),
+&"corp": Vector4(3, 3.2, 2.5, 1.9),
 &"ind": Vector4(6, 4, 2.4, 1.2),
 &"civic": Vector4(7.5, 3.6, 3, 1.6)
 }
@@ -119,6 +119,10 @@ unlit_glass = Color(0.07, 0.1, 0.16, 1)
 win_first_m = 3.2
 grime_gain = 1.6
 landmark_ramp_corps = Array[StringName]([&"rebel_cell"])
+; fill3 (art, round 3): keep half the building's own hue under the swatch (the panel credited "before"'s per-building violet / teal / mauve),
+; halve the look's window emission (fill2's lit walls read blown-out white), a mauve-violet ramp and mullioned office / corp panes.
+body_keep = 0.5
+win_emit_k = 0.5
 ; PG5c temporary, designer 2026-11-19 A, revisit after city_look: every street:* row below except towers_200m, towers_150m,
 ; window_units and roof_screen (PG4q rows) is lowered or added so the plate-scale city lands.
 parity_floors = {

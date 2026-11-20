@@ -14812,3 +14812,12 @@ cover about 0.104 of the land (2114 lot2).
   - The window grid, glass and grime mask need call sites in `shaders/city/city_building.gdshader` (build-owned). The patch is in
     D:/rc_tmp/city_look/patch_fill2_city_building.diff. Until it lands, only the ramp, glow and landmark ramp draw in game.
   - Open question for the designer: the Cell district hero on the look's ramp (A-208 kept the heroes on round 36's ramp).
+- **fill3 (art, coordinator round 3 of 3, after the fill2 sweep: STYLE -1.5 at street, -0.8 at district; HOUSE -0.5):**
+  - The panel credited "before" for its per-building violet / teal / mauve and read fill2's lit office walls as blown-out white. New
+    `body_keep` 0.5 keeps half the game's own base colour (per-building hue, territory tint, stained like the swatch) under the look's swatch.
+    New `win_emit_k` 0.5 halves the look's window emission. Defaults 0 and 1 reproduce fill2.
+  - The ramp moves from mauve-tan to mauve-violet, (0.13, 0.10, 0.20) / (0.34, 0.27, 0.42) / (0.66, 0.54, 0.66), with `albedo_glow` 0.10.
+    This aims at the keyframe's body hue of about 282 under the cool district grade.
+  - Office and corp ribbons are split into mullioned panes: office 2.7 m pitch with 2.2 x 1.9 m panes, corp 3.0 m with 2.5 x 1.9 m.
+  - The body-keep mix and the window factor also need call sites in the build-owned city_building.gdshader. The patch is in
+    D:/rc_tmp/city_look/patch_fill3_city_building.diff, which contains the fill2 patch.

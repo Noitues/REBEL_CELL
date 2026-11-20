@@ -116,6 +116,11 @@ const MAX_WIN_FAMILIES := 8
 ## fill2: landmarks (corp ids) whose night toon ramp is this look's ramp instead of LandmarkLook.ramp_night (the Cell district).
 @export var landmark_ramp_corps: Array[StringName] = []
 
+## fill3: the share of a building's own base colour (the game's per-building hue: territory and ink tints) kept under the look's swatch,
+## and the factor on the look's window emission (the panel read fill2's lit panes as blown-out white).
+@export var body_keep: float = 0.0
+@export var win_emit_k: float = 1.0
+
 @export_group("Plate parity")
 ## The census (`CityPlateCensus`): per element, the stack-on count must be at least this share of the stack-off count. Elements not
 ## named here use `parity_floor` (a row is the element or "pose:element"). A value below 0.9 needs a stated reason in DECISIONS (PG4q) and goes to the designer.
@@ -216,6 +221,6 @@ func _validate_look() -> PackedStringArray:
 	for g: StringName in win_dark_groups:
 		if not age_k.has(g):
 			out.append("City look: win_dark_groups names an unknown window group %s." % g)
-	if win_first_m < 0.0 or grime_gain < 0.0:
-		out.append("City look: win_first_m and grime_gain must be >= 0.")
+	if win_first_m < 0.0 or grime_gain < 0.0 or body_keep < 0.0 or body_keep > 1.0 or win_emit_k < 0.0:
+		out.append("City look: win_first_m, grime_gain and win_emit_k must be >= 0 and body_keep in 0..1.")
 	return out

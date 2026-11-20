@@ -109,3 +109,8 @@ uniform float lk_win_dark[12];
 uniform vec3 lk_unlit_glass = vec3(0.0);
 uniform float lk_win_first_m = 2.7;
 uniform float lk_grime_gain = 1.0;
+
+// fill3 (art): the share of the building's own base colour (COLOR: the game's per-building hue) kept under the look's material, and the
+// look's window emission factor.
+uniform float lk_body_keep = 0.0;
+uniform float lk_win_k = 1.0;
