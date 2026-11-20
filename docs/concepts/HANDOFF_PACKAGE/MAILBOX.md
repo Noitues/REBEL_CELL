@@ -2464,3 +2464,10 @@ Non-blocking:
 
 ## Revisit later
 - City kit hook (A-222.4).
+
+## A-223 (2026-11-20): user rulings on show-me items 5-8
+5. Beacons: "Keep them Red and actually make them bright lights." Rooftop/mast beacons are red and read as bright lights (emissive core + glow). House-rule exemption: beacon red is approved (rule 4 "no new red" does not apply to beacons). Today the red is gone (glb antenna tip removed under A-213; mast tips take corp colour), so this is new work.
+6. Raid resting cell edges: warm white stays (shown: D:/rc_tmp/critic/final/showme/q6_cell_edges.png).
+7. Corridor lots beside highways: "narrow this down so the city encroaches right on the highway. Want this place to feel dense." Less open land along highways; buildings come up to the highway edge. The parked-car corridor lots stay off.
+8. Raid cells stay 1 lot. FREE CELLS count is not a blocker; queue a raid balance pass to look at it later.
+Ad-screen silhouettes: fixed (build 92d4582e0), confirmed.
