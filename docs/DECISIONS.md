@@ -15425,3 +15425,27 @@ cover about 0.104 of the land (2114 lot2).
 - **Look-alike pairs.** With their heroes back, bio_lab / lab_b and mainframe_hall / mainframe_b still read alike at
   cell size (one hue family per pair). The second set of each pair now has its own rig colour: lab_b a warm
   clean-room white, mainframe_b ice blue.
+
+### N3D A-220 craft pass (coordinator, after the A-220 panel: craft the weak lens)
+- **Rig rotation per row.** The lower rows read as cloned blue rooms. The composer deals mostly routers there,
+  and router_hub and router_b were both blue. The kinds the game generates are unchanged (that is rules).
+  - Each common set now lists light rig families (`interior.rig.families` / `set_families`: cool, sodium, white,
+    violet; the set's home family first).
+  - The bridge gives each room its home family unless the room to its left, or two to its left, already has it.
+  - Router gets a third set, router_c, led by the patch panel.
+  - `rig.run_max` (2) caps rooms in sequence on one family; a test holds it on all-router and mixed rows.
+- **Strata works.** The under-street band read as empty filler and tiling (`bridge.strata_dress`).
+  - A deep corridor longer than `seg_m` shows as runs of different works (service corridor, metro bore, conduit
+    run) with rock pillars between.
+  - The free strata band under the rooms gets sewer bores, pipe galleries and conduit runs: seeded, at most
+    `feat_max`, and clear of every room, shaft and volume.
+  - Only sewer bores and gallery lamps add lights. The room emitter cap is untouched.
+- **Frontage infill.** The flat pale slabs were the sky layer's far skyline seen through gaps in the frontage; the
+  black voids were the dark behind a neighbour.
+  - A gap gets an infill walkup (`bridge.infill`, brick) as tall as its lower neighbour, and tall enough for the
+    rooms cut open in it.
+  - A sliver under `narrow_m` is closed by its left neighbour.
+  - Unlit panes catch a sky sheen and a dim room (`glass.refl`, `refl_k`, `dim_k`) instead of flat black.
+- **Lamp cone.** The cone is now a grid (`cone_cols`, `cone_rows`) with u across its full width at every height.
+  The single quad bent the falloff into a hard wedge. The glow shader's cone mode is now a gaussian across with a
+  faint haze grain.
