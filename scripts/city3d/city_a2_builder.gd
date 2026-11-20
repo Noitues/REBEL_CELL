@@ -851,6 +851,7 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 	CitySolaceDistrict.apply(res, plan, cfg, hq_lots, cell_id, px_per_bu)
 	if use_parcels:
 		seat_site_undergrounds(res, plan, cfg, pg_cs.mpc, pg_field.cfg.bu_per_m() * px_per_bu, cell_id)
+		seat_open_undergrounds(res, plan, cfg, pg_cs.mpc, pg_field.cfg.bu_per_m() * px_per_bu, cell_id)
 		attach_fields(res, plan, pg_cs.zones, pg_field, pg_field.cfg.bu_per_m() * px_per_bu)
 	return res
 
@@ -928,10 +929,58 @@ static func seat_site_undergrounds(res: Dictionary, plan: CityPlan, cfg: Campaig
 	return seated
 
 
+## S8U (designer 2026-11-18, "we can supplement empty lots by utilizing underground buildings"): `open_underground_share` of the open
+## lots (`res["open_lots"]`) whose type is in `open_underground_kinds` (never a park or a monument) get an underground building through
+## `seat_underground`. The lots are drawn in order of `CITY_OPEN_UNDERGROUND_STREAM` (ties: lot row, then column); a lot with no side on
+## a street, or none whose entrance clears the lot's props (`CityOpenLotKit.prop_rects`), is skipped and the next one takes its place.
+## The entrance stands at the lot's edge facing the street (sides in order N, E, S, W). Returns the seated lots.
+static func seat_open_undergrounds(res: Dictionary, plan: CityPlan, cfg: CampaignConfigData, mpc: float, kb: float, cell_id: StringName) -> Array[Vector2i]:
+	var seated: Array[Vector2i] = []
+	var zcfg := load(CityZonesConfigData.CONFIG_PATH) as CityZonesConfigData
+	var open: Dictionary = res["open_lots"]
+	if open.is_empty() or zcfg.open_underground_share <= 0.0:
+		return seated
+	var R: Rect2i = res["rect"]
+	var kind: PackedByteArray = res["kind"]
+	var bcfg := load(CityBuildingsConfigData.CONFIG_PATH) as CityBuildingsConfigData
+	var half := bcfg.underground_entrance_m / mpc * 0.5
+	var cand: Array = []  # [draw, lot]
+	for l: Vector2i in open:
+		if zcfg.open_underground_kinds.has(open[l]):
+			cand.append([CityDraw.make(plan.city_seed, RngStreams.CITY_OPEN_UNDERGROUND_STREAM, ["pick", l.x, l.y]).u(), l])
+	cand.sort_custom(func(a: Array, b: Array) -> bool:
+		if float(a[0]) != float(b[0]):
+			return float(a[0]) < float(b[0])
+		var p: Vector2i = a[1]
+		var q: Vector2i = b[1]
+		return p.y < q.y if p.y != q.y else p.x < q.x)
+	var quota := int(round(zcfg.open_underground_share * cand.size()))
+	for c: Array in cand:
+		if seated.size() >= quota:
+			break
+		var l: Vector2i = c[1]
+		var props := CityOpenLotKit.prop_rects(open[l])
+		for d: Vector2i in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+			if not _street(kind, R, l + d):
+				continue
+			var off := Vector2(d) * (0.5 - CityOpenLotKit.EDGE_MARGIN - (half.y if d.x == 0 else half.x))
+			var box := Rect2(off - half, half * 2.0)
+			var clear := true
+			for pr: Rect2 in props:
+				if pr.intersects(box):
+					clear = false
+					break
+			if clear and seat_underground(res, plan, cfg, l, mpc, kb, cell_id, off) >= 0:
+				seated.append(l)
+				break
+	return seated
+
+
 ## PG4s, the hook for S8: seats an underground building (`CityUndergroundSeat`) on lot `lot`: a lot record (`res["cells"]`) with the
 ## surface entrance as its one extrusion and the key "underground" (the basement levels), the lot's kind unchanged. Returns the record
 ## index, or -1 when the lot already holds a record or lies outside the raster. `kb`: height px per metre.
-static func seat_underground(res: Dictionary, plan: CityPlan, cfg: CampaignConfigData, lot: Vector2i, mpc: float, kb: float, cell_id: StringName) -> int:
+static func seat_underground(res: Dictionary, plan: CityPlan, cfg: CampaignConfigData, lot: Vector2i, mpc: float, kb: float, cell_id: StringName,
+		offset_lots: Vector2 = Vector2.ZERO) -> int:
 	var R: Rect2i = res["rect"]
 	var cells: Array = res["cells"]
 	var front: Dictionary = res["front"]
@@ -940,7 +989,7 @@ static func seat_underground(res: Dictionary, plan: CityPlan, cfg: CampaignConfi
 	var kk := (lot.y - R.position.y) * R.size.x + (lot.x - R.position.x)
 	if front.has(kk) or (res["plazas"] as Dictionary).has(kk):
 		return -1
-	var rec := CityUndergroundSeat.make(plan.city_seed, lot, mpc, load(CityBuildingsConfigData.CONFIG_PATH) as CityBuildingsConfigData)
+	var rec := CityUndergroundSeat.make(plan.city_seed, lot, mpc, load(CityBuildingsConfigData.CONFIG_PATH) as CityBuildingsConfigData, offset_lots)
 	var base := PackedVector2Array()
 	for p: Vector2 in rec["entrance"]:
 		base.append(p / mpc)

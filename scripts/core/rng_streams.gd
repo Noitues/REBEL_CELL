@@ -44,6 +44,9 @@ const NETRUN_KIT_STREAM: StringName = &"netrun_kit"
 ## PG6 (designer 2026-11-19, dense lots): the open-lot draws (which open lots stay open, each one's dressing type, an infill
 ## building's draws): CityDraw.make(city_seed, <name>, [what, lot x, lot y]) per lot; never advances another stream.
 const CITY_OPEN_LOTS_STREAM: StringName = &"city_open_lots"
+## S8U (underground buildings under open lots): which open parking / plaza lots hold one: CityDraw.make(city_seed, <name>,
+## ["pick", lot x, lot y]) per lot; never advances another stream.
+const CITY_OPEN_UNDERGROUND_STREAM: StringName = &"city_open_underground"
 ## R3 (GDD 7.2): the type of the n-th GUARD card an Elite win adds to the defense deck, made on demand from the campaign seed
 ## as `elite_guard_<n>` (n = cards added so far; never saved, never advances another stream).
 const ELITE_GUARD_STREAM_PREFIX := "elite_guard_"
