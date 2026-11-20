@@ -37,6 +37,9 @@ static func attach(view: CityView3D, m: CityModel, shown: Array[Dictionary] = []
 		# Without build's in-place recolour (the hook's second line) the recoloured mast tips are drawn a touch larger over the view's own.
 		if mast_overdraw and view.cfg.corp_color_on and view.cfg.r6_look:
 			quads.append_array(CityKit208.mast_overdraw(kc, CityNeonKit.masts(view.cfg, m.prisms)))
+		# A-223.5: a glow sprite on every mast tip (the view recolours the tips themselves in place, the hook's first line).
+		if view.art_look and view.cfg.corp_color_on and view.cfg.r6_look:
+			quads.append_array(CityKit208.beacon_glows(view.cfg, kc, CityNeonKit.masts(view.cfg, m.prisms), m.prisms))
 	var root := Node3D.new()
 	root.name = NODE_NAME
 	view.add_to_layer(&"props", root)
@@ -52,6 +55,8 @@ static func attach(view: CityView3D, m: CityModel, shown: Array[Dictionary] = []
 	if hz != null:
 		var hm := ShaderMaterial.new()
 		hm.shader = load("res://shaders/city/city_neon_haze.gdshader")
+		hm.set_shader_parameter(&"beacon_core", Vector3(kc.beacon_core_col.r, kc.beacon_core_col.g, kc.beacon_core_col.b))
+		hm.set_shader_parameter(&"beacon_blink", Vector3(kc.beacon_blink_s, kc.beacon_blink_duty, kc.beacon_blink_floor))
 		root.add_child(_mi("KitHaze", hz, hm, view))
 	return root
 

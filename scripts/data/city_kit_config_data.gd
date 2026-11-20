@@ -125,11 +125,29 @@ const AD_LAYOUTS: Array[StringName] = [&"glyph_text", &"stripes", &"two_blocks",
 @export var wall_ac_min_h_m: float = 6.0
 
 @export_group("Beacons")
-## Tall buildings (at least `beacon_min_m`) carry beacons on their roof corners; mast tips are recoloured too (amber or white).
+## Tall buildings (at least `beacon_min_m`) carry beacons on their roof corners; the mast tips (CityNeonKit.masts) and the A-213
+## antenna's light bar take the beacon colour too. Designer A-223.5 (2026-11-20): "Keep them Red and actually make them bright
+## lights": red beacons are exempt from the no-new-red rule (A-214; `validate` skips `beacon_cols`). Each light is a small hot core
+## (`beacon_size_m`, `beacon_gain`) plus a flat glow sprite in the screen plane (`city_neon_haze.gdshader` mode 11: a near-white
+## centre fading to red, a soft halo and a short horizontal flare; a disc and a star, never a ball on a stick, A-213), at least
+## `beacon_glow_min_px` across on screen so it reads at district and map, and an optional slow blink phase-offset per building.
 @export var beacon_min_m: float = 45.0
 @export var beacon_cols: Array[Color] = []
 @export var beacon_size_m: float = 0.9
 @export var beacon_gain: float = 1.6
+## Glow sprite: half-height (m), the least half-height on screen (px), gain, the near-white core colour, the core share of the
+## sprite, and the horizontal flare (sprite width over height).
+@export var beacon_glow_m: float = 4.5
+@export var beacon_glow_min_px: float = 3.5
+@export var beacon_glow_gain: float = 0.9
+@export var beacon_core_col: Color = Color(1.0, 0.86, 0.80)
+@export var beacon_core_share: float = 0.18
+@export var beacon_flare: float = 1.8
+## Blink: period (s; 0 = steady), the lit share of a period, and the level between flashes (1 = steady). The phase is a hash of the
+## building's layout key (no RNG); under reduce effects it stays lit (rc_live = 0).
+@export var beacon_blink_s: float = 2.6
+@export var beacon_blink_duty: float = 0.55
+@export var beacon_blink_floor: float = 0.35
 
 @export_group("Life")
 ## Steam: roof vents (`vent_share` x clutter_k) and manholes (`manhole_share` of street lots) as rising additive puffs.
@@ -210,8 +228,15 @@ const AD_LAYOUTS: Array[StringName] = [&"glyph_text", &"stripes", &"two_blocks",
 @export var cap_steam: int = 2
 
 
-## The shipped config (a fresh default one when the file is missing).
+## Capture tools only (tools/city_kit/city_kit_capture.gd --ab_off): a config `shipped` serves instead of the file, so one run can
+## shoot the city with a piece off and on. Never set by game code.
+static var tool_override: CityKitConfigData = null
+
+
+## The shipped config (a fresh default one when the file is missing; `tool_override` when a capture tool set one).
 static func shipped() -> CityKitConfigData:
+	if tool_override != null:
+		return tool_override
 	if ResourceLoader.exists(CONFIG_PATH):
 		return load(CONFIG_PATH) as CityKitConfigData
 	return CityKitConfigData.new()
@@ -226,12 +251,14 @@ func clutter_k(wealth: float) -> float:
 func validate() -> Array[String]:
 	var out: Array[String] = []
 	for nm: String in ["palette", "fascia_warm", "awning_cols", "roof_light_cols", "cloth_cols", "beacon_cols"]:
+		# A-223.5: the beacons are red by designer ruling (exempt from A-214); every other palette refuses red.
+		var red_ok := nm == "beacon_cols"
 		var cols: Array = get(nm)
 		if cols.is_empty():
 			out.append("%s is empty" % nm)
 		for c: Color in cols:
 			var hd := c.h * 360.0
-			if c.s > 0.35 and (hd < 20.0 or hd > 345.0):
+			if not red_ok and c.s > 0.35 and (hd < 20.0 or hd > 345.0):
 				out.append("%s holds a red colour %s (A-214)" % [nm, str(c)])
 	for nm: String in ["blade_h_m", "billboard_w_m", "billboard_aspect", "billboard_base", "billboard_tower_share", "holo_w_m", "holo_h_m", "holo_street_z_m", "storefront_band_m", "storefront_fascia_m"]:
 		var v: Vector2 = get(nm)
@@ -239,6 +266,8 @@ func validate() -> Array[String]:
 			out.append("%s must be 0 < x <= y" % nm)
 	if clutter_span <= 0.0 or blade_every_m <= 0.0 or storefront_bay_m <= 0.0 or roof_light_every_m <= 0.0 or ac_bay_m <= 0.0:
 		out.append("spans and spacings must be positive")
+	if beacon_glow_m <= 0.0 or beacon_flare < 1.0 or beacon_blink_s < 0.0 or beacon_blink_duty <= 0.0 or beacon_blink_duty > 1.0 or beacon_blink_floor < 0.0 or beacon_blink_floor > 1.0:
+		out.append("beacon glow / blink out of range")
 	if pool_r_m <= 0.0 or spill_depth_m <= 0.0 or wet_w_m <= 0.0 or wet_len_k <= 0.0:
 		out.append("street light sizes must be positive")
 	for c: Color in [pool_col]:

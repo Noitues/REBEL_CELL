@@ -15697,3 +15697,26 @@ The designer, through the art session (MAILBOX A-222, cbf295a0) and confirmed to
 2. **Red neon streets and roof outlines: "Switch off ... They are reserved for a future rebel cell HQ pass."** art/city-house-1 3bb5b9b5a merged (config-only revert). The red lane look is kept in reserve, not deleted. The other corp HQ landmarks' baked neon yard lanes stay open.
 3. **City look: "Accept fill4 and second shader patch".** art/city-look-1 dde83b853 merged; art's fill5 patch applied to build's `shaders/city/city_building.gdshader` (per-type window grid, body keep, grime darkening of window emission; uniforms in `city_look208.gdshaderinc`, values in `city_look.tres`).
 4. **City kit hook: "Approve for now. Add to the revisit later list".** Art's city_view_kit208.patch applied to `scripts/city3d/city_view_3d.gd` (CityKitLayer.attach, beacon recolour behind `kit_on and beacon_on`). Kit pieces stay OFF. REVISIT LATER: the kit hook and its pieces.
+
+## A-223.5: red beacons are bright lights, ON by default (art/city-kit-1, 2026-11-20)
+The designer said: "Keep them Red and actually make them bright lights." Red beacons are exempt from A-214's no-new-red rule (LENS_house.md).
+- **Ships ON.** `city_kit.tres` sets `beacon_on = true` and `beacon_cols = [Color(1, 0.1, 0.06)]`. Every other kit piece stays OFF. The game draws the beacons through build's kit hook (`CityView3D._build_neon`: `CityKit208.recolour_beacons`, then `CityKitLayer.attach`).
+- **The light.**
+  - Each `CityNeonKit` mast tip (the flat bars, recoloured in place) gets a glow sprite in the haze mesh (mode 11). So does each roof-corner beacon.
+  - The sprite is a flat disc with a short horizontal flare in the screen plane, with a near-white hot core (`beacon_core_col`, `beacon_core_share`) fading to the red halo.
+  - The vertex shader grows it so it is never under `beacon_glow_min_px` tall on an orthographic camera, which keeps it visible at district (ortho 440) and map.
+  - It blinks slowly (`beacon_blink_s` 2.6, duty 0.55, floor 0.35), phase-offset per building from the building key hash. There is no RNG. It stays steady and lit under reduce effects (`rc_live` = 0).
+  - Every value is in `CityKitConfigData`: `beacon_glow_m` 4.5, `beacon_glow_min_px` 3.5, `beacon_glow_gain` 0.9, `beacon_flare` 1.8, and the core and blink fields above.
+  - The antenna light bar takes `beacon_cols[0]`.
+- **A-213.** The glow is a flat camera-facing disc, not a ball on a pole. `test_city_roof_prop_shapes::test_a_mast_with_its_beacon_glow_is_no_figure` checks it: the mast plus its glow is no figure, while a ball on the mast is one.
+- **Cost** (map, seed 1, tier 2, 8 s probe, beacons off to on):
+  - city GPU 6.64 to 6.87 ms in the final run (+0.23);
+  - 5.82 to 6.76 ms (+0.94) in the first run at the larger glow size;
+  - both are within the +1.0 ms budget.
+- **Schema.** `CityKitConfigData` gains the beacon glow, core and blink fields, plus a capture-only seam `static var tool_override` read by `shipped()`. The seam lets `city_kit_capture --ab_off` shoot the game's own hook with a piece off. Schema smoke check: "kit1 beacons".
+- Tests:
+  - `test_city_kit208::test_red_beacons_are_flat_glows_with_a_per_building_blink`;
+  - the shipped-config test, updated for beacons ON and red;
+  - `test_city_roof_prop_shapes`.
+- Show-me: D:/rc_tmp/critic/final/showme/q5_beacons_red.png (kf, district and map, seed 1, before and after).
+- **Open question for the designer:** at map zoom the beacons are small red roof dots. Lower `beacon_glow_min_px` if they read as speckle.

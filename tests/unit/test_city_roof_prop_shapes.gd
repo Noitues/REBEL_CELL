@@ -78,7 +78,8 @@ func test_the_shapes_keep_the_export_layout_and_no_red_light() -> void:
 	assert_lt(tank.get_aabb().size.y, tank.get_aabb().size.x, "the tank is wider than tall")
 	assert_almost_eq(ant.get_aabb().size.y, CityRoofProps.ANTENNA_DRAWN + kc.antenna_light.y, 0.001, "the antenna is drawn ANTENNA_DRAWN tall")
 	var light: PackedColorArray = ant.surface_get_arrays(1)[Mesh.ARRAY_COLOR]
-	assert_false(CityKit208._is_red(light[0]), "the antenna light is amber or white, never red (A-214)")
+	var bc := kc.beacon_cols[0]
+	assert_true(absf(light[0].r - bc.r) < 0.01 and absf(light[0].g - bc.g) < 0.01 and absf(light[0].b - bc.b) < 0.01, "the antenna light is the beacon colour (A-223.5: red beacons)")
 	assert_gt(kc.antenna_light.x, kc.antenna_light.y * 3.0, "the light is a flat bar, not a ball on a stick")
 	assert_eq(kc.antenna_arms.size(), 0, "a bare mast: crossed arms read as a stick figure in the kit1 captures")
 
@@ -119,3 +120,26 @@ func test_the_shape_kit_roof_mast_is_no_figure() -> void:
 	var mast := ArrayMesh.new()
 	mast.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	assert_eq(CityRoofPropShapes.figure_reason(mast), "", "the shape kit's roof mast is no figure (A-213)")
+
+
+## A-223.5 / A-213: a red beacon on a mast is a flat glow sprite in the screen plane (a disc and flare, wider than tall), so a mast with
+## its glow is no head on a stem; the same light drawn as a ball would be.
+func test_a_mast_with_its_beacon_glow_is_no_figure() -> void:
+	var kc := CityKitConfigData.shipped()
+	var cfg: CityConfig = load("res://content/config/city_config.tres")
+	var mb := 1.0 / cfg.fr_m_per_bu
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	CityRoofPropShapes._box(st, Vector3(0, 3.0, 0), Vector3(0.16, 6.0, 0.16), Color(0.2, 0.2, 0.2))
+	CityRoofPropShapes._box(st, Vector3(0, 6.09, 0), Vector3(1.1, 0.18, 1.1), Color(1, 0.1, 0.06))
+	var r := kc.beacon_glow_m * mb
+	var t := CityRoofPropShapes.SCREEN_T * (r * kc.beacon_flare)
+	var c := Vector3(0, 6.09, 0)
+	var up := Vector3(0, r, 0)
+	CityRoofPropShapes._quad(st, [c - t - up, c + t - up, c + t + up, c - t + up], Color(1, 0.1, 0.06))
+	assert_eq(CityRoofPropShapes.figure_reason(st.commit()), "", "a mast with a flat beacon glow is no figure")
+	var ball := SurfaceTool.new()
+	ball.begin(Mesh.PRIMITIVE_TRIANGLES)
+	CityRoofPropShapes._box(ball, Vector3(0, 3.0, 0), Vector3(0.16, 6.0, 0.16), Color(0.2, 0.2, 0.2))
+	CityRoofPropShapes._box(ball, Vector3(0, 6.5, 0), Vector3(1.0, 1.0, 1.0), Color(1, 0.1, 0.06))
+	assert_ne(CityRoofPropShapes.figure_reason(ball.commit()), "", "the same light as a ball on the mast would read as a head")

@@ -34,10 +34,13 @@ func test_shipped_config_loads_and_its_defaults_follow_the_panel() -> void:
 	assert_not_null(kc, "city_kit.tres loads")
 	assert_eq(kc.validate().size(), 0)
 	assert_eq(kc.palette.size(), 7, "RECIPE 6 palette")
-	assert_eq(kc.beacon_cols.size(), 2, "amber and white beacons")
-	# kit1 panels (city_kit1a / 1b): no piece beat before on STYLE, so every piece ships off and the shipped plan is empty.
+	assert_eq(kc.beacon_cols.size(), 1, "one beacon colour")
+	assert_true(CityKit208._is_red(kc.beacon_cols[0]), "A-223.5: the beacons are red")
+	# kit1 panels (city_kit1a / 1b): no sign / clutter / life piece beat before on STYLE, so they ship off; A-223.5: the beacons ship on.
 	var shipped := CityKit208.plan(CITY_CONFIG, kc, _m.prisms, _m.fields, _m.streets, func(l: Vector2) -> float: return _m.ground_at(l), SEED)
-	assert_eq(shipped.size(), 0, "shipped defaults draw nothing (before = today)")
+	assert_gt(shipped.size(), 0, "the beacons draw")
+	for q: Dictionary in shipped:
+		assert_true(String(q["cat"]).begins_with("kit_beacon"), "only the beacon piece ships on (%s)" % q["cat"])
 
 
 func test_plan_is_deterministic_and_places_every_piece() -> void:
@@ -94,12 +97,14 @@ func test_ads_are_abstract_layouts_and_no_emitter_is_red() -> void:
 		assert_has(CityKitConfigData.AD_LAYOUTS, CityKit208.ad_layout(key))
 	var red := 0
 	for q: Dictionary in _plan(_kc):
+		if String(q["cat"]).begins_with("kit_beacon"):
+			continue  # A-223.5: red beacons are exempt
 		var emit: Array = (q["cols"] as Array) + ([Color((q["ck"] as Color).r, (q["ck"] as Color).g, (q["ck"] as Color).b)] if q.has("ck") else [])
 		for c: Color in emit:
 			if c.v > 0.05 and CityKit208._is_red(c):
 				red += 1
-	assert_eq(red, 0, "A-214: no red emitter")
-	for c: Color in _kc.palette + _kc.fascia_warm + _kc.awning_cols + _kc.roof_light_cols + _kc.cloth_cols + _kc.beacon_cols:
+	assert_eq(red, 0, "A-214: no red emitter but the beacons")
+	for c: Color in _kc.palette + _kc.fascia_warm + _kc.awning_cols + _kc.roof_light_cols + _kc.cloth_cols:
 		assert_false(CityKit208._is_red(c), "palette colour %s is not red" % str(c))
 
 
@@ -107,6 +112,8 @@ func test_clutter_grows_as_wealth_falls_and_skips_the_precinct() -> void:
 	var f := _m.fields
 	var by_own := {}
 	for q: Dictionary in _plan(_kc):
+		if String(q["cat"]).begins_with("kit_beacon"):
+			continue  # A-223.5: red beacons are exempt
 		if String(q["cat"]) == "kit_clutter":
 			by_own[int(q["own"])] = int(by_own.get(int(q["own"]), 0)) + 1
 	var poor := [0, 0]
@@ -134,6 +141,8 @@ func test_wall_items_keep_out_of_neighbours() -> void:
 	var bad := 0
 	var n := 0
 	for q: Dictionary in _plan(_kc):
+		if String(q["cat"]).begins_with("kit_beacon"):
+			continue  # A-223.5: red beacons are exempt
 		if not (String(q["cat"]) in ["kit_blade", "kit_billboard", "kit_store"]):
 			continue
 		var pts: Array = q["pts"]
@@ -183,8 +192,9 @@ func test_street_light_pools_spill_and_wet_streaks() -> void:
 		lamps.append(Vector2(l) + Vector2(0.2, 0.5))
 		lamps.append(Vector2(l) + Vector2(0.8, 0.5))
 	var kc := CityKitConfigData.shipped().duplicate() as CityKitConfigData
+	kc.beacon_on = false  # the street light parts alone (A-223.5 ships the beacons on)
 	var ground := func(l: Vector2) -> float: return _m.ground_at(l)
-	assert_eq(CityKit208.plan(CITY_CONFIG, kc, _m.prisms, _m.fields, _m.streets, ground, SEED, lamps).size(), 0, "ships off: nothing drawn")
+	assert_eq(CityKit208.plan(CITY_CONFIG, kc, _m.prisms, _m.fields, _m.streets, ground, SEED, lamps).size(), 0, "street light ships off: nothing drawn")
 	kc.street_light_on = true
 	var a := CityKit208.plan(CITY_CONFIG, kc, _m.prisms, _m.fields, _m.streets, ground, SEED, lamps)
 	assert_eq(_sig(a), _sig(CityKit208.plan(CITY_CONFIG, kc, _m.prisms, _m.fields, _m.streets, ground, SEED, lamps)), "deterministic")
@@ -215,3 +225,55 @@ func test_street_light_pools_spill_and_wet_streaks() -> void:
 	if per_chunk.size() > 1:
 		for ch: Vector2i in per_chunk:
 			assert_lte(int(per_chunk[ch]), kc.cap_pools, "pools per chunk under the cap")
+
+
+## A-223.5: the red beacons are bright lights: every mast gets one flat glow sprite in the screen plane (a disc and flare, wider
+## than tall, never a ball on a stick), carrying its size floor; the blink phase is a hash of the building (same key, same phase,
+## no RNG); the roof-corner beacons of tall buildings carry a core and a glow; the switch turns all of it off; nothing of it lies on
+## the ground (no red street light).
+func test_red_beacons_are_flat_glows_with_a_per_building_blink() -> void:
+	var kc := CityKitConfigData.shipped()
+	CityCorpColor.prepare(CITY_CONFIG, _m.hqs, _m.prisms, SEED)
+	var masts := CityNeonKit.masts(CITY_CONFIG, _m.prisms)
+	CityCorpColor.kinds.clear()
+	var glows := CityKit208.beacon_glows(CITY_CONFIG, kc, masts, _m.prisms)
+	var tips := 0
+	for q: Dictionary in CityKit208.recolour_beacons(kc, masts):
+		tips += 1 if bool(q.get("tip", false)) else 0
+	assert_gt(glows.size(), 0)
+	assert_eq(glows.size() * 2, tips, "one glow per mast (two crossed tip bars each)")
+	var phase_of := {}
+	for q: Dictionary in glows:
+		assert_eq(int(q["mode"]), CityKit208.BEACON_MODE)
+		var pts: Array = q["pts"]
+		var c := Vector3.ZERO
+		for p: Vector3 in pts:
+			c += p
+		c /= 4.0
+		for p: Vector3 in pts:
+			assert_almost_eq((p - c).dot(CityKit208.FACE_N), 0.0, 0.001, "flat in the screen plane: a disc, not a ball")
+		var w := (pts[1] as Vector3).distance_to(pts[0])
+		var h := (pts[3] as Vector3).distance_to(pts[0])
+		assert_gte(w, h, "a flare wider than tall")
+		assert_true(CityKit208._is_red(q["cols"][0]), "red glow")
+		assert_eq((q["ck"] as Color).g, kc.beacon_glow_min_px, "size floor on screen")
+		var own := int(q["own"])
+		if phase_of.has(own):
+			assert_eq(float(q["phase"]), float(phase_of[own]), "one building, one blink phase")
+		phase_of[own] = q["phase"]
+	var distinct := {}
+	for k in phase_of:
+		distinct[snappedf(float(phase_of[k]), 0.001)] = true
+	assert_gt(distinct.size(), mini(phase_of.size() / 2, 500), "phases differ building to building (0.001 buckets)")
+	var plan := CityKit208.plan(CITY_CONFIG, kc, _m.prisms, _m.fields, _m.streets, func(l: Vector2) -> float: return _m.ground_at(l), SEED)
+	var cen := CityKit208.census(plan)
+	assert_gt(int(cen.get("kit_beacon", 0)), 0, "roof-corner cores")
+	assert_eq(int(cen.get("kit_beacon_glow", 0)), int(cen.get("kit_beacon", 0)), "a glow per roof-corner core")
+	for q: Dictionary in plan:
+		var lo := INF
+		for p: Vector3 in q["pts"]:
+			lo = minf(lo, p.y)
+		assert_gt(lo, 1.0, "beacons stand on roofs, never on the street")
+	var off := kc.duplicate() as CityKitConfigData
+	off.beacon_on = false
+	assert_eq(CityKit208.plan(CITY_CONFIG, off, _m.prisms, _m.fields, _m.streets, func(l: Vector2) -> float: return _m.ground_at(l), SEED).size(), 0, "the switch turns it off")

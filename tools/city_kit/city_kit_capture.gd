@@ -24,6 +24,11 @@ var _kf_at := Vector2.ZERO
 var _ab_kc: CityKitConfigData = null
 var _ab_shown: Array[Dictionary] = []
 var _ab_b := false
+## --ab_off=piece,...: the game's own kit hook (CityView3D._build_neon) is shot twice per pose: first with those pieces off through
+## CityKitConfigData.tool_override ("<pose>_s<seed>.png"), then with the shipped config, the neon rebuilt ("_b"). With --perf the
+## map pose is measured in both states.
+var _ab_off_kc: CityKitConfigData = null
+var _probing := false
 
 
 func _ready() -> void:
@@ -38,6 +43,11 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if _args.has("roof_shapes"):
 		CityRoofProps.force_shapes(_args["roof_shapes"] != "0")
+	if _args.has("ab_off"):
+		_ab_off_kc = CityKitConfigData.shipped().duplicate() as CityKitConfigData
+		for p in String(_args["ab_off"]).split("+", false):
+			_ab_off_kc.set("%s_on" % p, false)
+		CityKitConfigData.tool_override = _ab_off_kc
 	var sd := int(_args.get("seed", "7"))
 	var plan := CityPlan.for_seed(sd)
 	_lots = CityA2Builder.lots_for(plan, CityPlan.plan_config(), NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0 / CityView3D.CONFIG.height_px_bu)
@@ -103,16 +113,36 @@ func _process(_d: float) -> void:
 			_ab_b = true
 			_frame = 0
 			return
-		if _ab_b:
-			var old := view.layer(&"props").get_node_or_null(CityKitLayer.NODE_NAME)
-			if old != null:
-				old.free()
-			_ab_b = false
-		if not (_args.has("perf") and _poses[_i] == &"map"):
-			_next()
+		if _args.has("perf") and _poses[_i] == &"map":
+			_probing = true
+			return
+		_after_shot()
 		return
-	if _frame > settle and _args.has("perf") and _poses[_i] == &"map":
+	if _probing:
 		_probe()
+
+
+## After a pose's shot (and its perf probe): the --ab / --ab_off second state, or the next pose.
+func _after_shot() -> void:
+	if _ab_off_kc != null and not _ab_b:
+		CityKitConfigData.tool_override = null
+		view._build_neon(view.model)
+		print("KITCAP ab_off: shipped kit")
+		_ab_b = true
+		_frame = 0
+		return
+	if _ab_off_kc != null and _ab_b:
+		CityKitConfigData.tool_override = _ab_off_kc
+		view._build_neon(view.model)
+		_ab_b = false
+		_next()
+		return
+	if _ab_b:
+		var old := view.layer(&"props").get_node_or_null(CityKitLayer.NODE_NAME)
+		if old != null:
+			old.free()
+		_ab_b = false
+	_next()
 
 
 func _probe() -> void:
@@ -130,11 +160,12 @@ func _probe() -> void:
 	_perf["gpu"] = float(_perf["gpu"]) + RenderingServer.viewport_get_measured_render_time_gpu(view.get_viewport_rid())
 	if now - int(_perf["t0"]) >= int(float(_args["perf"]) * 1000000.0):
 		var n := float(_perf["n"])
-		print("KITCAP PERF pose=map seed=%s kit=%s tier=%d frames=%d frame_avg_ms=%.2f frame_max_ms=%.2f city_gpu_ms=%.2f" % [
-			String(_args.get("seed", "7")), _args.get("kit", "1"), int(view.quality["tier"]), int(n),
+		print("KITCAP PERF pose=map seed=%s kit=%s state=%s tier=%d frames=%d frame_avg_ms=%.2f frame_max_ms=%.2f city_gpu_ms=%.2f" % [
+			String(_args.get("seed", "7")), _args.get("kit", "1"), "b" if _ab_b else "a", int(view.quality["tier"]), int(n),
 			(now - int(_perf["t0"])) / 1000.0 / n, float(_perf["max"]), float(_perf["gpu"]) / n])
 		_perf = {}
-		_next()
+		_probing = false
+		_after_shot()
 
 
 ## Attaches the kit layer (unless --kit=0), with the pieces named in --off switched off, then starts the poses. The plan is made with
