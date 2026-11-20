@@ -2263,8 +2263,8 @@ func _pg4q_city_look_config() -> int:
 	if not is_equal_approx(l.win_grid_m[&"res"].x, 3.3) or l.win_dark_groups.size() != 2 or not l.landmark_ramp_corps.has(&"rebel_cell"):
 		fails += 1
 	# A-208 fill3 (art): the kept body hue and the look's window factor.
-	print("A-208 fill3 (expect 0.5 0.5): ", l.body_keep, " ", l.win_emit_k)
-	if not is_equal_approx(l.body_keep, 0.5) or not is_equal_approx(l.win_emit_k, 0.5):
+	print("A-208 fill3 / fill4 (expect 0.6 0.5 0.3): ", l.body_keep, " ", l.win_emit_k, " ", l.glass_swatches[0].r)
+	if not is_equal_approx(l.body_keep, 0.6) or not is_equal_approx(l.win_emit_k, 0.5) or not is_equal_approx(l.glass_swatches[0].r, 0.3):
 		fails += 1
 	var lf: CityLookConfigData = l.duplicate()
 	lf.family_by_type = {}

@@ -14821,3 +14821,16 @@ cover about 0.104 of the land (2114 lot2).
   - Office and corp ribbons are split into mullioned panes: office 2.7 m pitch with 2.2 x 1.9 m panes, corp 3.0 m with 2.5 x 1.9 m.
   - The body-keep mix and the window factor also need call sites in the build-owned city_building.gdshader. The patch is in
     D:/rc_tmp/city_look/patch_fill3_city_building.diff, which contains the fill2 patch.
+- **fill4 (art, coordinator round 4 of 5, after fill3: STYLE -0.2 at district and -0.1 at street, map +0.3):**
+  - Correction to fill2: the G1 city grade is off at quality tier 2 (`g1_level` 0, read from a capture-tool probe), so the cool district
+    tint (CityGradeConfig.warm_tint_cool) does not reach these frames.
+    - A building-only cool-tint knob was tried and had no effect at all (a probe with it at 0 matched pixel for pixel), so it was removed.
+    - The navy at the tower poses is the recipe's blue glass swatches plus the old post's violet fog and grade.
+  - Glass swatches are warmed to plum glass: (0.30, 0.22, 0.33), (0.24, 0.22, 0.32), (0.34, 0.26, 0.30).
+  - Concrete is warmed to tan and mauve: (0.50, 0.44, 0.41), (0.43, 0.38, 0.42), (0.52, 0.45, 0.38), (0.40, 0.36, 0.38).
+    This is a deviation from RECIPE section 3.
+  - Office and corp windows are sparser, wider and warmer:
+    - lit share office_slab 0.25, office_tower 0.28, corp 0.35;
+    - office window mix neutral / warm / cool about 0.5 / 0.25 / 0.25;
+    - panes 3.0 m on a 3.6 m pitch (office) and 3.6 m on 4.2 m (corp).
+  - `body_keep` 0.6.
