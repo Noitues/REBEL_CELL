@@ -15451,3 +15451,10 @@ or parks or fountains or monuments or something." Then: "Lets make the changes p
 - **Look-alike pairs.** With their heroes back, bio_lab / lab_b and mainframe_hall / mainframe_b still read alike at
   cell size (one hue family per pair). The second set of each pair now has its own rig colour: lab_b a warm
   clean-room white, mainframe_b ice blue.
+
+- **B5 raid board (2026-11-19, sweep 5: HOUSE 4.7 / STYLE 5.6; art lane).** No rule changed.
+  - Resting cells (3 of 3 STYLE: dark near-opaque slabs; the user: "brighten a bit"). The cells sit on the streets, which the holo city draws at the plate's near black; the 6% warm-white fill read there as a grey slab over the blue plate. The fill is now the holo wire's tint (`RaidHoloLook.cell_fill`) at `cell_fill_a` 0.12 (cap 0.15): the street under a cell lifts toward the plate and the edges stay clearly brighter. Pinned by test_raid_holo_look.
+  - The END . HQ heart pin sat on the supply tray's MINE price: a pencil pin whose disc leaves the open board or touches a HUD rect is not laid (`RaidHoloPencil.pin_shown`); the stop strip names every stop.
+  - Lane count chips ("A x1") at rest: as the stop tags (house rule 7), shown only while the pointer is on that lane's wax path or mouth (`BRaidView.lane_under`); the intel card carries the counts.
+  - Playback plates: the stop tags (TARGET / STASHED), the foe group tags and the lane mouth letters are kit vinyl word stickers (`RaidWordStickers`: stop words white, foe tags and lane letters red, crew stashed / callsigns kraft), laid by the same layouts with no leader lines; the foe tokens carry their letter on the token (no glyph box). The lane chevrons were already Palette.HARM (CO2-b5): unchanged.
+  - CORE / FREE CELLS: FREE CELLS is drawn as the CORE chip's kit chip (BRaidMoments `_stat_chip` glass, acid edge, word TEXT_MID at BODY, count at TITLE); the core pip plates (holoboard and city feed) sit on the same glass.

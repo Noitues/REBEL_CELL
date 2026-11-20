@@ -190,6 +190,66 @@ func test_held_cells_stay_clearly_brighter_than_the_brighter_rest() -> void:
 	assert_gt(minf(1.0, l.cell_node_a * l.cell_held_edge_k), l.cell_node_a, "held lifts the corner nodes too")
 
 
+## B5 (sweep 5, 3 of 3 STYLE judges: the resting cells read as dark near-opaque slabs, not the A-218 faint XCOM grid;
+## the user: "brighten a bit"): over the holo plate (the bare street the cells sit on) a resting cell's fill lifts the
+## ground a little, in the plate's own cool hue (never a grey film), stays faint, and its edge reads brighter than its fill.
+func test_resting_cells_are_a_faint_lit_fill_under_brighter_edges() -> void:
+	var l: RaidHoloLook = _look()
+	var ink: Color = l.cell_ink(false, true)
+	var f: Color = l.cell_fill(ink)
+	assert_lte(f.a, RaidHoloLook.CELL_FILL_A_MAX, "faint: the fill alpha stays at or under the cap")
+	var ground: Color = Color(l.plate, 1.0)
+	var filled: Color = ground.blend(f)
+	assert_gt(filled.get_luminance(), ground.get_luminance(), "the fill lifts the street (brighter, not a dark slab)")
+	assert_lt(filled.get_luminance() - ground.get_luminance(), 0.1, "and only a little (a faint fill, no bright square)")
+	assert_gt(filled.b, filled.r + 0.05, "in the plate's cool hue, not a warm grey film (%s)" % filled)
+	var edge: Color = filled.blend(Color(ink, minf(1.0, l.cell_edge_a * ink.a)))
+	assert_gt(edge.get_luminance(), filled.get_luminance() + 0.25, "the edge reads clearly brighter than the fill")
+	# a held item never lifts the fill (only the edges), and the dimmed others are fainter still
+	assert_almost_eq(l.cell_fill(l.cell_ink(true, true)).a, f.a, 0.0001, "held legal: the same fill")
+	assert_lt(l.cell_fill(l.cell_ink(true, false)).a, f.a, "the dimmed others: a fainter fill")
+
+
+## B5 (sweep 5: the END . HQ heart pin sat on the supply tray's MINE price): a stop pin is laid only on the open board,
+## wholly inside the clip and clear of every HUD rect; the stop strip names the stops it drops.
+func test_a_pin_under_the_hud_is_not_laid() -> void:
+	var clip := Rect2(0.0, 80.0, 1920.0, 790.0)  # under the top bar, above the tray
+	var hud: Array[Rect2] = [Rect2(600.0, 95.0, 550.0, 80.0)]  # the stop strip
+	assert_true(RaidHoloPencil.pin_shown(Vector2(900.0, 500.0), 30.0, clip, hud), "on the open board: laid")
+	assert_false(RaidHoloPencil.pin_shown(Vector2(1345.0, 1030.0), 30.0, clip, hud), "on the supply tray: not laid")
+	assert_false(RaidHoloPencil.pin_shown(Vector2(1345.0, 862.0), 30.0, clip, hud), "half over the tray's top edge: not laid")
+	assert_false(RaidHoloPencil.pin_shown(Vector2(877.0, 185.0), 30.0, clip, hud), "touching the stop strip: not laid")
+	assert_true(RaidHoloPencil.pin_shown(Vector2(5000.0, 5000.0), 30.0, Rect2(), []), "no clip, no HUD: laid")
+
+
+## B5 (house rule 7, as the stop tags): a corp lane's count chip shows only while the pointer is on that lane (its wax
+## path or its mouth); at rest none. The nearest lane in reach wins, ties by letter.
+func test_lane_chip_shows_only_for_the_hovered_lane() -> void:
+	var badges: Array[Dictionary] = [{"at": Vector2(100.0, 100.0), "letter": "A"}, {"at": Vector2(400.0, 100.0), "letter": "B"}]
+	var lanes: Array = [PackedVector2Array([Vector2(100.0, 100.0), Vector2(100.0, 400.0)]),
+		PackedVector2Array([Vector2(400.0, 100.0), Vector2(400.0, 400.0)])]
+	var off := Vector2(10.0, 20.0)
+	assert_eq(BRaidView.lane_under(Vector2(800.0, 800.0), badges, lanes, off, 34.0), "", "at rest: no lane chip")
+	assert_eq(BRaidView.lane_under(Vector2(112.0, 320.0), badges, lanes, off, 34.0), "A", "on lane A's path")
+	assert_eq(BRaidView.lane_under(Vector2(405.0, 118.0), badges, lanes, off, 34.0), "B", "on lane B's mouth")
+	assert_eq(BRaidView.lane_under(Vector2(260.0, 300.0), badges, lanes, off, 34.0), "", "between the lanes, out of reach")
+	assert_eq(BRaidView.lane_under(Vector2(112.0, 320.0), badges, [], off, 34.0), "", "no wax paths: only the mouths count")
+
+
+## B5 (HOUSE 3.8: the playback's plates read as plain boxes): the plates are vinyl word stickers, sized as the sticker
+## lays its word (so the layouts reserve the real body) at the UiTheme step under the plate's px.
+func test_playback_plates_are_word_stickers_sized_as_laid() -> void:
+	var a: Vector2 = RaidWordStickers.body_size("T", UiTheme.TITLE)
+	var b: Vector2 = RaidWordStickers.body_size("T x7  R", UiTheme.TITLE)
+	assert_gt(a.x, 0.0, "a word has a body")
+	assert_gt(b.x, a.x, "longer words, wider stickers")
+	assert_almost_eq(a.y, b.y, 0.001, "one line: one height")
+	assert_gt(RaidWordStickers.body_size("T", UiTheme.HEADING).y, a.y, "a bigger step, a taller sticker")
+	assert_eq(RaidFeedLayer.step_for(24.0), UiTheme.TITLE, "24 px plates letter at TITLE")
+	assert_eq(RaidFeedLayer.step_for(17.0 * 1.3), UiTheme.TITLE, "the lane letter at TITLE")
+	assert_eq(RaidFeedLayer.step_for(5.0), UiTheme.STEPS[0], "never under the smallest step")
+
+
 ## A-220: RaidHoloLook names the type steps itself (so validate_content's -s scan loads it without compiling the UI
 ## kit); they are UiTheme's.
 func test_type_steps_are_ui_themes() -> void:
