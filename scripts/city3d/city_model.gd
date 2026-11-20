@@ -260,7 +260,7 @@ static func prism_of(p_cfg: CityConfig, e: Dictionary) -> Dictionary:
 	return {"poly": poly, "y0": float(e["z0"]) * p_cfg.height_px_bu, "h": h_bu,
 		"taper": float(e["taper"]), "ink": e["ink"], "terr": e["terr"], "key": int(e["key"]), "cell": e["cell"],
 		"centre": Vector2(wc.x, wc.z), "hq": false, "bid": int(e.get("bid", -1)), "part": int(e.get("part", 0)),
-		"parts_n": int(e.get("parts_n", 1)), "h_top": float(e["h_top"]) * p_cfg.height_px_bu if e.has("h_top") else (float(e["z0"]) * p_cfg.height_px_bu + h_bu)}
+		"parts_n": int(e.get("parts_n", 1)), "fld": e.get("fld", {}), "h_top": float(e["h_top"]) * p_cfg.height_px_bu if e.has("h_top") else (float(e["z0"]) * p_cfg.height_px_bu + h_bu)}
 
 
 ## PG5c: the chunk box's float32 safety pad (BU).

@@ -120,5 +120,6 @@ parity_floors = {
 &"street:towers_200m": 0.45,
 &"street:window_units": 0.65,
 &"street:buildings": 0.85,
-&"street:built_cover": 0.5
+&"street:built_cover": 0.5,
+&"district:built_cover": 0.89
 }
