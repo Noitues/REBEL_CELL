@@ -44,9 +44,9 @@ func _host(m: CityModel, cell: Rect2i) -> Array:
 		var pr: Dictionary = m.prisms[n]
 		if bool(pr.get("hq", false)) or not (pr["cell"] as Rect2i).intersects(cell):
 			continue
-		if best < 0 or float(pr["y0"]) < float(m.prisms[best]["y0"]) - 0.001:
+		if BStreetRooms.host_beats(m.prisms, n, best, BStreetRooms.cell_rect_of(_cfg, cell)):
 			best = n
-	return [] if best < 0 else [m.prisms[best]["poly"], float(m.prisms[best]["y0"])]
+	return [] if best < 0 else [BStreetRooms.foot_in_cell(m.prisms[best]["poly"], BStreetRooms.cell_rect_of(_cfg, cell)), float(m.prisms[best]["y0"])]
 
 
 ## Every room of the SITES' streets of each campaign with its box on its drawn building: {seed, rec, ground}

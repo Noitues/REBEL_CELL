@@ -110,6 +110,81 @@ static func storefront_box(cfg: CityConfig, rec: Dictionary, ground_y: float, pr
 	return out
 
 
+## BASE2b: whether prism `n` of `prisms` (CityModel.prisms) is a better storefront host for the room's cell than prism `best`
+## (-1: none yet). The host is the lowest prism of the cell's building; among equally low ones (a parcel-split plinth of
+## several pieces, whose cell key is the lot it starts in) the piece standing most over the room's own cell, then the lower
+## index. `cell_rect` is the cell's world x/z rect (`cell_rect_of`). Pure.
+static func host_beats(prisms: Array[Dictionary], n: int, best: int, cell_rect: Rect2) -> bool:
+	if best < 0:
+		return true
+	var y_n: float = float(prisms[n]["y0"])
+	var y_b: float = float(prisms[best]["y0"])
+	if absf(y_n - y_b) > 0.001:
+		return y_n < y_b
+	var o_n: float = poly_overlap(prisms[n]["poly"], cell_rect)
+	var o_b: float = poly_overlap(prisms[best]["poly"], cell_rect)
+	if absf(o_n - o_b) > 0.001:
+		return o_n > o_b
+	return n < best
+
+
+## The world x/z rect of lot rect `cell`.
+static func cell_rect_of(cfg: CityConfig, cell: Rect2i) -> Rect2:
+	var p: PackedVector2Array = cell_poly(cfg, cell)
+	var lo: Vector2 = p[0]
+	var hi: Vector2 = p[0]
+	for q in p:
+		lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.y))
+		hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.y))
+	return Rect2(lo, hi - lo)
+
+
+## BASE2b: host footprint `poly` cut to the room's own cell rect `r` (a parcel piece may reach past its lot: its storefront
+## then stands on the part over the room's cell): Sutherland-Hodgman against the rect's four sides; no overlap keeps `poly`.
+static func foot_in_cell(poly: PackedVector2Array, r: Rect2) -> PackedVector2Array:
+	var cur: PackedVector2Array = poly
+	for side in 4:
+		var nxt := PackedVector2Array()
+		for k in cur.size():
+			var a: Vector2 = cur[k]
+			var b: Vector2 = cur[(k + 1) % cur.size()]
+			var da: float = _side_d(a, r, side)
+			var db: float = _side_d(b, r, side)
+			if da >= 0.0:
+				nxt.append(a)
+			if (da >= 0.0) != (db >= 0.0):
+				nxt.append(a + (b - a) * (da / (da - db)))
+		cur = nxt
+		if cur.size() < 3:
+			return poly
+	return cur
+
+
+## Signed distance of `p` inside side `side` (0 left, 1 right, 2 top, 3 bottom) of rect `r` (>= 0: inside).
+static func _side_d(p: Vector2, r: Rect2, side: int) -> float:
+	match side:
+		0:
+			return p.x - r.position.x
+		1:
+			return r.end.x - p.x
+		2:
+			return p.y - r.position.y
+	return r.end.y - p.y
+
+
+## The area of the bounding box of `poly` that lies over `r` (the prisms' footprints are axis-aligned boxes).
+static func poly_overlap(poly: PackedVector2Array, r: Rect2) -> float:
+	if poly.is_empty():
+		return 0.0
+	var lo: Vector2 = poly[0]
+	var hi: Vector2 = poly[0]
+	for q in poly:
+		lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.y))
+		hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.y))
+	var i: Rect2 = Rect2(lo, hi - lo).intersection(r)
+	return maxf(i.size.x, 0.0) * maxf(i.size.y, 0.0)
+
+
 ## Record `rec` with its box (`room_box`) under "box" (a copy; the rules' record is never changed).
 static func with_box(cfg: CityConfig, rec: Dictionary, ground_y: float, foot: PackedVector2Array = PackedVector2Array(),
 		base_y: float = INF) -> Dictionary:
