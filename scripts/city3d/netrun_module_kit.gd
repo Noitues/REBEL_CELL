@@ -445,7 +445,7 @@ func _dress_cell(root: Node3D, c: Dictionary, bid: String, corp: bool, trim: Sha
 
 func _pick_col(fams: Dictionary, x: float) -> Color:
 	var keys: Array = fams.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	var acc: float = 0.0
 	var tot: float = 0.0
 	for k: String in keys:

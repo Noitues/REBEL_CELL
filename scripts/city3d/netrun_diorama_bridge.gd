@@ -127,13 +127,13 @@ static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3
 			leg2["b"] = int(path[i + 1])
 			out["route"].append(leg2)
 	var ux: Array = ups_sh.keys()
-	ux.sort()
+	IdSort.sort_ids(ux)
 	out["up_shafts"] = []
 	for k3: Variant in ux:
 		var us: Dictionary = ups_sh[k3]
 		out["up_shafts"].append({"x0": float(us["x0"]), "x1": float(us["x1"]), "y0": float(us["y0"]), "y1": float(us["y1"]) + float(bd.get("up_shaft_head_m", 2.2))})
 	var gx: Array = shafts.keys()
-	gx.sort()
+	IdSort.sort_ids(gx)
 	for k2: Variant in gx:
 		var sh: Dictionary = shafts[k2]
 		out["shafts"].append({"x0": float(sh["x0"]), "x1": float(sh["x1"]), "y_bot": float(sh["y_bot"]) - 0.3,
@@ -369,7 +369,7 @@ static func _path_to(adj: Dictionary, states: Dictionary, vault: int) -> Array:
 	for id: Variant in states.keys():
 		if String(states[id]) == "next":
 			starts.append(int(id))
-	starts.sort()
+	IdSort.sort_ids(starts)
 	var prev: Dictionary = {}
 	var q: Array = starts.duplicate()
 	for s0: int in starts:
@@ -382,7 +382,7 @@ static func _path_to(adj: Dictionary, states: Dictionary, vault: int) -> Array:
 				path.push_front(int(prev[path[0]]))
 			return path
 		var nb: Array = (adj.get(c, []) as Array).duplicate()
-		nb.sort()
+		IdSort.sort_ids(nb)
 		for n: Variant in nb:
 			if not prev.has(int(n)):
 				prev[int(n)] = c

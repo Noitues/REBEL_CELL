@@ -358,7 +358,7 @@ func _mat_hint(b: Dictionary) -> String:
 func _roles(kinds_all: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var ks: Array = ROLE_OF_KIND.keys()
-	ks.sort()
+	IdSort.sort_ids(ks)
 	for k: String in ks:
 		if kinds_all.has(k):
 			for ro: String in ROLE_OF_KIND[k]:
@@ -367,7 +367,7 @@ func _roles(kinds_all: Dictionary) -> Array[String]:
 	if out.is_empty():
 		var tbl: Dictionary = ud["dressing"]
 		var ts: Array = tbl.keys()
-		ts.sort()
+		IdSort.sort_ids(ts)
 		for t: String in ts:
 			if float(tbl[t]) > 0.0:
 				out.append(t)

@@ -525,7 +525,7 @@ func _signs() -> void:
 		hosts.append({"ent": "lot:%d" % int(lot.x), "x0": lot.x, "x1": lot.y, "top": yf - float((fc["sign_y"] as Array)[1]), "open": true})
 	var kinds: Dictionary = fc["sign_kinds"]
 	var names: Array = kinds.keys()
-	names.sort()
+	IdSort.sort_ids(names)
 	var mg: float = f(fc, "sign_margin")
 	var ys: Array = fc["sign_y"]
 	for h: Dictionary in hosts:
@@ -1002,7 +1002,7 @@ static func width_for(cols_free: float) -> String:
 	var best: String = "w1"
 	var bw: float = 0.0
 	var keys: Array = WIDTHS.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	for k: String in keys:
 		var w: float = float(WIDTHS[k])
 		if w <= cols_free + 0.01 and w > bw:
@@ -1059,7 +1059,7 @@ func _links() -> void:
 			by_gap[gi] = []
 		(by_gap[gi] as Array).append([a, b])
 	var gaps: Array = by_gap.keys()
-	gaps.sort()
+	IdSort.sort_ids(gaps)
 	var lights: Dictionary = lk["glow"]
 	var core: NetrunKitPiece = band_tall(idx.find({"kind": "stair", "role": "stair_core"}), "links", "core")
 	var lift: NetrunKitPiece = band_tall(idx.find({"kind": "stair", "role": "lift_shaft"}), "links", "lift")

@@ -135,7 +135,7 @@ static func names(fams: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	for k: String in fams:
 		out.append(k)
-	out.sort()
+	IdSort.sort_ids(out)
 	return out
 
 

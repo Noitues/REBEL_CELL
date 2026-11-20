@@ -87,7 +87,7 @@ func _init() -> void:
 	var drawn: Dictionary = {}  # 3D kind -> [node types]
 	var rows: Array = []
 	var type_keys: Array = kmap.keys()
-	type_keys.sort()
+	IdSort.sort_ids(type_keys)
 	for t: String in type_keys:
 		for k: String in kmap[t]:
 			var k3: String = k if def.light_presets.has(k) else fallback
