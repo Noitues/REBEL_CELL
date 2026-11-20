@@ -15350,11 +15350,11 @@ cover about 0.104 of the land (2114 lot2).
   (zone_on). The site's room (the run's last rack, the vault flag) is a server_rack, which is zoned above grade, so it
   never lands under grade. No underground Site variant arises. Under-grade rooms (routers, terminals by zone) take the
   same per-kind sets.
-- **Open questions for the designer:**
-  - The event room's IV stand (a stub prop) trips the new tree-shape check. Stub sets are exempt; should it go when
-    events get their own sets?
-  - Shop nodes are drawn as the mainframe kind (the composer's mapping), so a shop shows a mainframe hall. Should
-    shops take the shop / shop_b sets instead?
+- **Decided (coordinator, 2026-11-19):**
+  - The event room's IV stand (a stub prop) trips the new tree-shape check. It stays with the event stub while events
+    are stubbed (A-217), and the stub sets keep their exemption. Revisit when events get their own sets.
+  - Shop nodes keep the mainframe mapping: in the game the shop is the Mainframe ("MAINFRAME // CLERK", "LEAVE THE
+    MAINFRAME"), so a shop room reads as the mainframe. The separate shop / shop_b sets are not wired.
 
 ## RC1: raid legal cells back to a single lot (port-b/rc1-single, 2026-11-19)
 - Designer A-218, "Return to single lots". `b_city_config.tres` `raid_cell_lots_min` 2 -> 1 and `site_raid_cell_lots` 2 -> 1; the schema defaults in `BCityConfigData` follow (schema change, checked in the RC1 block of `tools/schema_smoke_checks.gd`, which now also pins both defaults). A raid cell is now one lot of PG5's 36.36 BU (60.6 m plan, 50 m at the stack plot); the 9 x 5 window covers 9 x 5 lots, was 18 x 10.
@@ -15430,3 +15430,24 @@ or parks or fountains or monuments or something." Then: "Lets make the changes p
   New stream `CITY_OPEN_LOTS_STREAM` (per-lot draws, never advances another stream).
 - PG6b correction (2026-11-19, measured on port-b/pg6b): raid and netrun rules did NOT move. test_b_city_map, test_raid_golden, test_b_city_underground, test_b3_raid_map_route, test_city_parcels, test_co2_cohesion, test_city_plate_parity, test_city_pg2, test_city_scale_pg5 (buildings seed 1: 16145, band 85-115 % of the plate's 14640, unchanged), test_city_thread_determinism, test_city_underground_seat, test_city_building_fields and test_city_open_lots all pass alone, unchanged; test_rules_only_hash_is_the_pre_pg4_one holds. Raid placement reads road cells and cells beside a road, not built lots. The one re-pin is test_b_street_run_side BASE_RUNS_SHA (11478840... -> b387da48...): the NS1 pref-0 runs seat on S5 parcels, which the ring fill moved; the rules hash did not, so only the city seating changed.
   Budgets (machine never quiet: 2-3 other Godot processes ran for 25 min; measured anyway, base = open_fill off, back to back). 24-seed sweep (best of two per seed): base median 2.373 / 2.566 s, after 2.151 / 2.542 s (p95 2.93 / 2.99 vs 2.88 / 3.29): no measurable delta under load; the absolute 2.0 s is over for the base too (the 200-seed test_city_a2_sweep is a known load-sensitive budget). city_lab --perf=5 solace:city seed 1, 1920x1080 q2, 4 runs each: frame_avg after 15.07 / 20.25 / 12.33 / 13.54 ms (median 14.3), base 15.25 / 13.89 / 17.82 / 11.35 (median 14.6); city_cpu median 10.2 vs 9.2 ms; draws 6600 vs 6070 (+8.7 %), prims 10.13 M vs 9.53 M (+6.3 %). Under the 16.7 ms frame in the median; the draw and prim deltas (deterministic) are under 10 %, the open-lot props are one mesh (one draw). No trim, no budget raised.
+
+### N3D A-220 fix pass (coordinator, after contact sheet v2)
+- **Heroes at game height.** A game room is one composer storey: `storey_h / px_per_m` = 3.0 m. A hero only spawns
+  when it is under that height minus `head_m`, so four heroes never appeared. All are now 2.6 m or less:
+  - server_room's core_tower (3.3 m) is replaced by `core_tower_low`.
+  - bio_lab's helix_tank (3.2 m) is replaced by `helix_tank_low`. Both new props are authored in
+    NetrunInteriorProps, so the generated port stays untouched.
+  - cryo_core is reshaped to 2.6 m and gantry_hoist to 2.5 m.
+
+  The tests read the room size from the kit instead of a literal. `test_every_hero_spawns_in_a_game_room` covers every
+  generated kind's set, at both room depths and four variants.
+- **A-213 strict.** The silhouette test now refuses a column with a head: a neck under 0.3 m wide between 0.6 and
+  2.0 m, with a head 1.6-0.9 m wide above it. It runs on every prop of the generated kinds' sets, with the old drill
+  press as the control. Two props changed:
+  - the drill press is now a machine body on its cabinet, as wide as the cabinet;
+  - bio_lab drops the ported monitor cart (a pole with a screen).
+
+  Stub sets (events, the HQ vault, the corp lobby) are exempt, like the IV stand.
+- **Look-alike pairs.** With their heroes back, bio_lab / lab_b and mainframe_hall / mainframe_b still read alike at
+  cell size (one hue family per pair). The second set of each pair now has its own rig colour: lab_b a warm
+  clean-room white, mainframe_b ice blue.

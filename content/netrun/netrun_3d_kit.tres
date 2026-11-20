@@ -299,7 +299,9 @@ dims = {
 "lab": Color(0.4, 0.9, 0.95, 1),
 "mainframe_hall": Color(0.7, 0.55, 1.0, 1),
 "mainframe": Color(0.6, 0.7, 1.0, 1),
-"server": Color(0.45, 0.8, 1.0, 1)
+"server": Color(0.45, 0.8, 1.0, 1),
+"lab_b": Color(1.0, 0.9, 0.74, 1),
+"mainframe_b": Color(0.5, 0.82, 1.0, 1)
 }
 },
 "kind_sets": {
@@ -354,7 +356,7 @@ dims = {
 "sets": {
 "server_room": {
 "clutter": ["cable_run", "box_small", "crate"],
-"hero": "core_tower",
+"hero": "core_tower_low",
 "open": ["console", "ups", "kvm_cart", "cable_tray"],
 "wall": ["rack_row", "rack", "cooling", "patch_panel", "rack"]
 },
@@ -372,8 +374,8 @@ dims = {
 },
 "bio_lab": {
 "clutter": ["cable_run", "box_small"],
-"hero": "helix_tank",
-"open": ["bench", "centrifuge", "incubator_pod", "monitor_cart"],
+"hero": "helix_tank_low",
+"open": ["bench", "centrifuge", "incubator_pod"],
 "wall": ["vat_bank", "vat", "fume_hood", "sample_fridge", "bench"]
 },
 "greenhouse": {

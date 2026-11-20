@@ -18,13 +18,16 @@ const CAT: Dictionary = {
 	"router_core": [2, 1, 2.6], "fibre_wall": [3, 1, 2.2], "switch_stack": [2, 1, 2.3],
 	"parcel_sorter": [3, 1, 2.4], "roll_cage": [1, 1, 1.6], "pigeonhole_wall": [3, 1, 2.2], "conveyor": [3, 1, 0.9],
 	"locker_bank": [3, 1, 2.2],
-	"gantry_hoist": [3, 1, 2.8], "workbench": [3, 1, 1.0], "tool_wall": [3, 1, 2.1], "drill_press": [1, 1, 1.8],
+	"gantry_hoist": [3, 1, 2.5], "workbench": [3, 1, 1.0], "tool_wall": [3, 1, 2.1], "drill_press": [1, 1, 1.5],
 	"lathe": [3, 1, 1.3],
 	"bulkhead_door": [2, 1, 2.5], "rail_cart": [2, 1, 1.0], "cable_drum": [1, 1, 1.2], "signal_cabinet": [2, 1, 2.2],
 	"pipe_bundle": [3, 1, 0.8],
 	"clean_hood": [3, 1, 2.3],
-	"mainframe_bank": [4, 1, 2.6], "tape_library": [3, 1, 2.3], "cryo_core": [2, 2, 3.0],
+	"mainframe_bank": [4, 1, 2.6], "tape_library": [3, 1, 2.3], "cryo_core": [2, 2, 2.6],
 	"cold_aisle": [3, 1, 2.6],
+	# A-220 fix: the server room's and the bio lab's heroes, reshaped to fit a game room (the ported core_tower 3.3 m
+	# and helix_tank 3.2 m never spawned under the 3.0 m storey)
+	"core_tower_low": [2, 2, 2.6], "helix_tank_low": [2, 2, 2.6],
 }
 
 
@@ -111,6 +114,10 @@ static func build(c: NetrunCutawayCtx, name: String) -> bool:
 			p_cryo_core(c)
 		"cold_aisle":
 			p_cold_aisle(c)
+		"core_tower_low":
+			p_core_tower_low(c)
+		"helix_tank_low":
+			p_helix_tank_low(c)
 		_:
 			return false
 	return true
@@ -390,17 +397,18 @@ static func p_locker_bank(c: NetrunCutawayCtx) -> void:
 	c.screen(1.3, 0.56, 1.1, 0.4, 0.3, "amber")
 
 
-## The workshop's gantry hoist: a portal frame, a beam, a trolley and a chain block over a machine skid.
+## The workshop's gantry hoist: a portal frame (2.45 m, under a game room's head), a beam, a trolley and a chain block
+## over a machine skid.
 static func p_gantry_hoist(c: NetrunCutawayCtx) -> void:
 	for x: float in [0.0, 2.85]:
-		c.box(x, 0.4, 0.0, 0.15, 0.3, 2.8, "amber")
+		c.box(x, 0.4, 0.0, 0.15, 0.3, 2.3, "amber")
 		c.box(maxf(x - 0.1, 0.0), 0.3, 0.0, 0.35, 0.5, 0.08, "metal_dd")
-	c.box(0.0, 0.42, 2.6, 3.0, 0.26, 0.2, "amber")
-	c.box(1.2, 0.38, 2.4, 0.4, 0.34, 0.2, "metal_d")
-	c.box(1.37, 0.52, 1.5, 0.06, 0.06, 0.9, "metal")
-	c.box(1.25, 0.45, 1.3, 0.3, 0.2, 0.22, "metal_dd")
+	c.box(0.0, 0.42, 2.3, 3.0, 0.26, 0.15, "amber")
+	c.box(1.2, 0.38, 2.12, 0.4, 0.34, 0.18, "metal_d")
+	c.box(1.37, 0.52, 1.35, 0.06, 0.06, 0.77, "metal")
+	c.box(1.15, 0.42, 1.12, 0.5, 0.26, 0.23, "metal_dd")
 	c.box(0.9, 0.2, 0.0, 1.2, 0.8, 0.5, "metal_d")
-	c.led(0.15, 0.38, 2.0, 0.05, 0.02, 0.3, "pink")
+	c.led(0.15, 0.38, 1.8, 0.05, 0.02, 0.3, "pink")
 
 
 ## A heavy workbench: a thick top, a vice, drawer banks; nothing in front of it.
@@ -423,15 +431,16 @@ static func p_tool_wall(c: NetrunCutawayCtx) -> void:
 	c.led(0.1, 0.78, 2.05, 2.8, 0.02, 0.04, "lime")
 
 
-## A bench drill on its tool cabinet (a cabinet-wide body, never a pole with a head: no tree or figure read).
+## A drill on its tool cabinet, rebuilt for A-213: the machine body sits straight on the cabinet and is as wide as it
+## (no column, no head on a neck), the spindle a short stub under its front; 1.5 m in all.
 static func p_drill_press(c: NetrunCutawayCtx) -> void:
-	c.box(0.1, 0.25, 0.0, 0.8, 0.7, 0.95, "metal_d")
+	c.box(0.08, 0.25, 0.0, 0.84, 0.7, 0.95, "metal_d")
 	for j in 3:
-		c.box(0.15, 0.22, 0.12 + j * 0.27, 0.7, 0.03, 0.22, "metal")
-	c.box(0.2, 0.45, 0.95, 0.6, 0.45, 0.08, "metal_dd")
-	c.box(0.42, 0.7, 1.03, 0.14, 0.14, 0.7, "metal")
-	c.box(0.25, 0.4, 1.45, 0.5, 0.45, 0.3, "teal")
-	c.led(0.3, 0.38, 1.55, 0.15, 0.02, 0.05, "lime")
+		c.box(0.13, 0.22, 0.12 + j * 0.27, 0.74, 0.03, 0.22, "metal")
+	c.box(0.08, 0.3, 0.95, 0.84, 0.65, 0.55, "teal")
+	c.box(0.08, 0.28, 1.42, 0.84, 0.67, 0.08, "metal_dd")
+	c.box(0.44, 0.24, 0.95, 0.12, 0.06, 0.1, "metal")
+	c.led(0.15, 0.28, 1.25, 0.2, 0.02, 0.05, "lime")
 
 
 ## A long lathe: the bed on two plinths, the headstock, the tailstock, a chip tray.
@@ -530,16 +539,17 @@ static func p_tape_library(c: NetrunCutawayCtx) -> void:
 	c.led(0.1, 0.64, 2.2, 2.8, 0.02, 0.04, "violet")
 
 
-## The second mainframe's core: a cylinder in a square cage on a plinth, a frost pipe up to the ceiling.
+## The second mainframe's core: a squat cylinder in a square cage on a plinth, a frost pipe to the cage's lid; 2.6 m
+## in all (under a game room's head).
 static func p_cryo_core(c: NetrunCutawayCtx) -> void:
-	c.box(0.0, 0.0, 0.0, 2.0, 2.0, 0.2, "metal_dd")
-	c.cyl(1.0, 1.0, 0.2, 0.6, 2.2, "teal_d", 14)
-	c.cyl(1.0, 1.0, 2.4, 0.7, 0.15, "metal", 14)
+	c.box(0.0, 0.0, 0.0, 2.0, 2.0, 0.15, "metal_dd")
+	c.cyl(1.0, 1.0, 0.15, 0.68, 1.75, "teal_d", 14)
+	c.cyl(1.0, 1.0, 1.9, 0.78, 0.15, "metal", 14)
 	for k in 4:
-		c.box(0.1 + 1.7 * float(k % 2), 0.1 + 1.7 * float(k / 2), 0.2, 0.1, 0.1, 2.6, "metal")
-	c.box(0.1, 0.1, 2.75, 1.8, 1.8, 0.08, "metal_d")
-	c.led(0.65, 0.38, 0.8, 0.7, 0.02, 0.06, "cyan")
-	c.cyl(1.0, 1.0, 2.55, 0.12, 0.4, "white", 8)
+		c.box(0.1 + 1.7 * float(k % 2), 0.1 + 1.7 * float(k / 2), 0.15, 0.1, 0.1, 2.3, "metal")
+	c.box(0.1, 0.1, 2.45, 1.8, 1.8, 0.08, "metal_d")
+	c.led(0.6, 0.3, 0.7, 0.8, 0.02, 0.06, "cyan")
+	c.cyl(1.0, 1.0, 2.05, 0.12, 0.4, "white", 8)
 
 
 ## The second server room's hero: a contained cold aisle, door panels over the rack faces, a lit roof strip.
@@ -551,3 +561,39 @@ static func p_cold_aisle(c: NetrunCutawayCtx) -> void:
 			c.led(0.15 + i * 0.58, 0.26, 0.3 + j * 0.38, 0.3, 0.02, 0.03, ["cyan", "lime"][(i + j) % 2])
 	c.box(0.0, 0.2, 2.4, 3.0, 0.8, 0.2, "metal")
 	c.led(0.1, 0.18, 2.42, 2.8, 0.02, 0.05, "cyan")
+
+
+## The server room's core tower at game height (A-220 fix; the ported core_tower is 3.3 m): a plinth, a square tower
+## with its lit front strip and LED rows, a cap and two ring lights, the floor's lit corner trim; 2.6 m in all.
+static func p_core_tower_low(c: NetrunCutawayCtx) -> void:
+	c.box(0.15, 0.15, 0.0, 1.7, 1.7, 0.3, "metal_d")
+	c.box(0.4, 0.4, 0.3, 1.2, 1.2, 1.95, "metal_dd")
+	c.box(0.5, 0.37, 0.5, 1.0, 0.04, 1.6, "cyan", true)
+	for j in 6:
+		c.led(0.55, 0.345, 0.6 + j * 0.25, 0.9, 0.03, 0.06, "white" if j % 2 == 0 else "lime")
+	c.box(0.32, 0.32, 2.25, 1.36, 1.36, 0.15, "metal")
+	c.cyl(1.0, 1.0, 2.42, 0.85, 0.07, "cyan", 12, true, false)
+	c.cyl(1.0, 1.0, 2.54, 0.6, 0.06, "lime", 12, true, false)
+	c.box(0.0, 0.0, 0.0, 0.25, 2.0, 0.12, "pink", true)
+	c.box(0.0, 0.0, 0.0, 2.0, 0.25, 0.12, "pink", true)
+
+
+## The bio lab's helix tank at game height (A-220 fix; the ported helix_tank is 3.2 m): a base, the glass cylinder, the
+## lit collar, a lid and a hub; the double helix of lit beads inside, shorter; 2.6 m in all.
+static func p_helix_tank_low(c: NetrunCutawayCtx) -> void:
+	c.cyl(1.0, 1.0, 0.0, 0.95, 0.3, "metal_d", 10)
+	c.cyl(1.0, 1.0, 0.3, 0.72, 1.9, "lime_dd", 12, true, false)
+	c.cyl(1.0, 1.0, 0.3, 0.99, 0.06, "lime", 12, true, false)
+	c.cyl(1.0, 1.0, 2.2, 0.82, 0.25, "metal", 12)
+	c.cyl(1.0, 1.0, 2.45, 0.35, 0.15, "metal_d", 8)
+	var n: int = 20
+	for i in n:
+		var t: float = float(i) / float(n - 1)
+		var a: float = t * PI * 4.0
+		var z: float = 0.45 + t * 1.6
+		for side: Array in [[0.0, "pink"], [PI, "lime_p"]]:
+			c.box(1.0 + 0.45 * cos(a + float(side[0])) - 0.07, 1.0 + 0.45 * sin(a + float(side[0])) - 0.07, z, 0.15, 0.15, 0.15,
+				String(side[1]), true)
+	for k in 2:
+		c.cyl(0.35 + k * 1.3, 0.2, 0.0, 0.06, 0.35, "metal", 6)
+	c.led(0.4, -0.03, 0.15, 1.2, 0.03, 0.07, "lime")
