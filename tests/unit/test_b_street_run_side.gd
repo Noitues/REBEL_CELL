@@ -20,7 +20,8 @@ const TIERS := 3
 ## BASE2a (corridor clearing for the stack: no S5 parcel reaches a lot a deck, rail or wall runs over): the frontage seats on the remaining parcels, so the pin was re-taken (2026-11-19);
 ## test_rules_only_hash_is_the_pre_pg4_one still holds, so the rules did not move.
 ## BASE3 (the lots beside a deck that the lot-reach rule cleared stay open under PG6, so the frontage seats on other parcels): re-taken 2026-11-20; test_rules_only_hash_is_the_pre_pg4_one still holds.
-const BASE_RUNS_SHA := "804fb87aee5b8e5bd202cb1376c1294f64decc624f656115af4e2b8f6e8638d0"
+## S8U (open parking / plaza lots hold underground buildings, so the netrun frontage seats rooms on those lots): re-taken 2026-11-20; test_rules_only_hash_is_the_pre_pg4_one and test_raid_golden still hold.
+const BASE_RUNS_SHA := "4f812f0694ca0eccf6aae80255fc7b5c0068f9f57e9c197eeef5618486f4a848"
 
 var ccfg: BCityConfigData = null
 var _states: Dictionary = {}
