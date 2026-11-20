@@ -24,6 +24,9 @@ PRECOMMIT = re.compile(r"precommit\.sh")
 COMPOUND = re.compile(r"(>|;|&&|\|\||\bexport\b|\$TEMP|\$env:)")
 IMPORT_TEMP = re.compile(r"godot[^\n]*--import[^\n]*>\s*\"?\$(TEMP|TMP|env:TEMP)", re.I)
 PY_STDIN = re.compile(r"(?:^|[;&|\s])python3?(?:\.exe)?\s+-(?:\s|$)")
+# check.py / lab_server.py print their own summary; redirecting them to a log and tailing it is the old chain
+# (2026-11-20 rollout audit: 31 such tails in one session's agents).
+SUMMARY_TOOL_REDIRECT = re.compile(r"tools/dev/(check|lab_server)\.py[^\n;&|]*>\s*\S+")
 
 
 def deny(reason: str) -> None:
@@ -62,6 +65,10 @@ def main() -> int:
         return 0
     if IMPORT_TEMP.search(cmd):
         deny("Use `python tools/dev/check.py import` (godot --import with a literal log path and a summary).")
+        return 0
+    if SUMMARY_TOOL_REDIRECT.search(cmd):
+        deny("Run check.py / lab_server.py bare (no `> log`, no tail): they write their own log to a literal path and "
+             "print the verdict, failures and that path. Long run: add `--timeout N` or use run_in_background.")
         return 0
     return 0
 
