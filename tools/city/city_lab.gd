@@ -112,6 +112,11 @@ func lab_capture() -> Image:
 	return view.get_texture().get_image()
 
 
+## Lab server: the viewport `perf` times (the city's own).
+func lab_viewport() -> Viewport:
+	return view
+
+
 ## The lot point of the lab's Solace Site: the HQ centre moved `off` lots along the screen axes (RIGHT, DOWN).
 func _solace_site_lot(off: Vector2) -> Vector2:
 	var c := NeonCity.hq_of(&"solace") + Vector2(NeonCity.HQ_LOTS * 0.5, NeonCity.HQ_LOTS * 0.5)

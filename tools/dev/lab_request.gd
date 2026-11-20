@@ -5,19 +5,32 @@ extends RefCounted
 ## tests/unit/test_lab_server_request.gd).
 ##
 ## A request is one JSON object:
-##   {"id": "a1", "cmd": "capture" | "ping" | "quit",            (cmd defaults to capture)
-##    "scene": "res://tools/city/city_lab.tscn",                 (capture only, required)
-##    "seed": 7, "size": [1280, 720], "frames": 40,              (optional)
+##   {"id": "a1", "cmd": "capture" | "perf" | "motion" | "ping" | "quit",   (cmd defaults to capture)
+##    "scene": "res://tools/city/city_lab.tscn",                 (capture / perf / motion: required)
+##    "seed": 7, "size": [1280, 720], "frames": 40,              (optional; frames = settle frames first)
 ##    "args": ["--network=1"],                                   (extra lab user args, "--k=v")
 ##    "camera": {"pose": "solace:grid", "at": [x, y], "zoom": 300,
 ##               "position": [x, y, z], "rotation_deg": [x, y, z], "look_at": [x, y, z], "fov": 50},
+##    "measure": 240,                                            (perf: frames timed after the settle frames)
+##    "every": 6, "count": 12,                                   (motion: a tile every N frames, count tiles)
 ##    "out": "D:/rc_tmp/x.png", "sent_ms": 1700000000000, "ready_timeout_s": 120}
 
-const CMDS: Array[String] = ["capture", "ping", "quit"]
+const CMDS: Array[String] = ["capture", "perf", "motion", "ping", "quit"]
+## Commands that load a scene (and take every scene field).
+const SCENE_CMDS: Array[String] = ["capture", "perf", "motion"]
 const CAMERA_KEYS: Array[String] = ["pose", "at", "zoom", "position", "rotation_deg", "look_at", "fov"]
-const KEYS: Array[String] = ["id", "cmd", "scene", "seed", "size", "args", "camera", "frames", "out", "sent_ms", "ready_timeout_s"]
+const KEYS: Array[String] = ["id", "cmd", "scene", "seed", "size", "args", "camera", "frames", "out", "sent_ms", "ready_timeout_s",
+	"measure", "every", "count"]
 const FRAMES_DEFAULT := 30
 const FRAMES_MAX := 10000
+const MEASURE_DEFAULT := 240
+const MEASURE_MIN := 10
+const MEASURE_MAX := 5000
+const EVERY_DEFAULT := 6
+const EVERY_MAX := 600
+const COUNT_DEFAULT := 12
+const COUNT_MIN := 2
+const COUNT_MAX := 64
 const SIZE_MIN := 16
 const SIZE_MAX := 8192
 const READY_TIMEOUT_DEFAULT := 120.0
@@ -45,7 +58,8 @@ static func validate(data: Variant) -> Dictionary:
 	if typeof(id) != TYPE_STRING or not _id_ok(id):
 		return _err("id must be 1-64 chars of A-Z a-z 0-9 _ -")
 	var req := {"id": id, "cmd": "capture", "scene": "", "seed": -1, "size": [], "args": [], "camera": {},
-		"frames": FRAMES_DEFAULT, "out": "", "sent_ms": 0.0, "ready_timeout_s": READY_TIMEOUT_DEFAULT}
+		"frames": FRAMES_DEFAULT, "out": "", "sent_ms": 0.0, "ready_timeout_s": READY_TIMEOUT_DEFAULT,
+		"measure": MEASURE_DEFAULT, "every": EVERY_DEFAULT, "count": COUNT_DEFAULT}
 	var cmd: Variant = d.get("cmd", "capture")
 	if typeof(cmd) != TYPE_STRING or not CMDS.has(cmd):
 		return _err("cmd must be one of %s" % str(CMDS), id)
@@ -54,7 +68,7 @@ static func validate(data: Variant) -> Dictionary:
 		if not _is_num(d["sent_ms"]):
 			return _err("sent_ms must be a number", id)
 		req["sent_ms"] = float(d["sent_ms"])
-	if cmd != "capture":
+	if not SCENE_CMDS.has(cmd):
 		return {"ok": true, "error": "", "req": req}
 	var scene: Variant = d.get("scene")
 	if typeof(scene) != TYPE_STRING or not String(scene).begins_with("res://") \
@@ -100,6 +114,12 @@ static func validate(data: Variant) -> Dictionary:
 				or float(d["ready_timeout_s"]) > READY_TIMEOUT_MAX:
 			return _err("ready_timeout_s must be a number in (0, %d]" % int(READY_TIMEOUT_MAX), id)
 		req["ready_timeout_s"] = float(d["ready_timeout_s"])
+	for spec in [["measure", MEASURE_MIN, MEASURE_MAX], ["every", 1, EVERY_MAX], ["count", COUNT_MIN, COUNT_MAX]]:
+		var k: String = spec[0]
+		if d.has(k):
+			if not _is_int(d[k]) or int(d[k]) < int(spec[1]) or int(d[k]) > int(spec[2]):
+				return _err("%s must be an integer %d-%d" % [k, int(spec[1]), int(spec[2])], id)
+			req[k] = int(d[k])
 	return {"ok": true, "error": "", "req": req}
 
 

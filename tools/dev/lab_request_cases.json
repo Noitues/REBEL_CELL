@@ -37,6 +37,18 @@
   {"name": "out not png", "req": {"id": "a", "scene": "res://a.tscn", "out": "D:/x/a.jpg"}, "error": "out must be"},
   {"name": "out res path", "req": {"id": "a", "scene": "res://a.tscn", "out": "res://a.png"}, "error": "out must be"},
   {"name": "ready timeout zero", "req": {"id": "a", "scene": "res://a.tscn", "ready_timeout_s": 0}, "error": "ready_timeout_s"},
-  {"name": "sent_ms text", "req": {"id": "a", "cmd": "ping", "sent_ms": "now"}, "error": "sent_ms"}
+  {"name": "sent_ms text", "req": {"id": "a", "cmd": "ping", "sent_ms": "now"}, "error": "sent_ms"},
+  {"name": "perf minimal", "req": {"id": "p1", "cmd": "perf", "scene": "res://tools/city/city_lab.tscn"}, "error": ""},
+  {"name": "perf full", "req": {"id": "p2", "cmd": "perf", "scene": "res://a.tscn", "measure": 600, "frames": 60,
+    "camera": {"pose": "solace:grid"}, "size": [1920, 1080]}, "error": ""},
+  {"name": "perf without scene", "req": {"id": "p3", "cmd": "perf"}, "error": "scene must be"},
+  {"name": "perf measure too few", "req": {"id": "p4", "cmd": "perf", "scene": "res://a.tscn", "measure": 5}, "error": "measure must be"},
+  {"name": "perf measure fraction", "req": {"id": "p5", "cmd": "perf", "scene": "res://a.tscn", "measure": 30.5}, "error": "measure must be"},
+  {"name": "motion minimal", "req": {"id": "m1", "cmd": "motion", "scene": "res://a.tscn"}, "error": ""},
+  {"name": "motion full", "req": {"id": "m2", "cmd": "motion", "scene": "res://a.tscn", "every": 10, "count": 16,
+    "out": "D:/rc_tmp/lab/m.png"}, "error": ""},
+  {"name": "motion one tile", "req": {"id": "m3", "cmd": "motion", "scene": "res://a.tscn", "count": 1}, "error": "count must be"},
+  {"name": "motion every zero", "req": {"id": "m4", "cmd": "motion", "scene": "res://a.tscn", "every": 0}, "error": "every must be"},
+  {"name": "motion too many tiles", "req": {"id": "m5", "cmd": "motion", "scene": "res://a.tscn", "count": 65}, "error": "count must be"}
  ]
 }

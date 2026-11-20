@@ -8,6 +8,8 @@ the frames it waits.
     python tools/dev/lab_server.py capture --scene res://tools/city/city_lab.tscn --pose solace:grid \
         [--seed 7] [--size 1280x720] [--frames 40] [--zoom 300] [--at X,Y] [--position X,Y,Z] [--rotation X,Y,Z]
         [--look-at X,Y,Z] [--fov 50] [--camera-json '{...}'] [--out D:/rc_tmp/x.png] [--arg --network=0 ...]
+    python tools/dev/lab_server.py perf --scene ... --pose ... [--measure 240] [--budget-ms 16.7]   (-> LAB_PERF)
+    python tools/dev/lab_server.py motion --scene ... --pose ... [--every 6] [--count 12] [--out x.png]  (-> LAB_MOTION)
     python tools/dev/lab_server.py status
     python tools/dev/lab_server.py stop
 
@@ -57,8 +59,12 @@ PING_TIMEOUT_S = 10.0
 POLL_S = 0.02
 
 # Mirrors tools/dev/lab_request.gd (both tested).
-CMDS = ("capture", "ping", "quit")
-KEYS = ("id", "cmd", "scene", "seed", "size", "args", "camera", "frames", "out", "sent_ms", "ready_timeout_s")
+CMDS = ("capture", "perf", "motion", "ping", "quit")
+SCENE_CMDS = ("capture", "perf", "motion")
+KEYS = ("id", "cmd", "scene", "seed", "size", "args", "camera", "frames", "out", "sent_ms", "ready_timeout_s",
+        "measure", "every", "count")
+# name -> (min, max) for the perf / motion integers
+RANGES = {"measure": (10, 5000), "every": (1, 600), "count": (2, 64)}
 CAMERA_KEYS = ("pose", "at", "zoom", "position", "rotation_deg", "look_at", "fov")
 FRAMES_MAX = 10000
 SIZE_MIN, SIZE_MAX = 16, 8192
@@ -94,7 +100,7 @@ def validate_request(d) -> str:
         return "cmd must be one of %s" % list(CMDS)
     if "sent_ms" in d and not _num(d["sent_ms"]):
         return "sent_ms must be a number"
-    if cmd != "capture":
+    if cmd not in SCENE_CMDS:
         return ""
     sc = d.get("scene")
     if not isinstance(sc, str) or not sc.startswith("res://") or not sc.endswith((".tscn", ".scn")):
@@ -135,6 +141,9 @@ def validate_request(d) -> str:
             return "out must be an absolute file path ending in .png"
     if "ready_timeout_s" in d and (not _num(d["ready_timeout_s"]) or not 0 < d["ready_timeout_s"] <= READY_TIMEOUT_MAX):
         return "ready_timeout_s must be a number in (0, %d]" % READY_TIMEOUT_MAX
+    for k, (lo, hi) in RANGES.items():
+        if k in d and (not _int(d[k]) or not lo <= d[k] <= hi):
+            return "%s must be an integer %d-%d" % (k, lo, hi)
     return ""
 
 
@@ -157,7 +166,11 @@ def parse_size(text: str) -> list[int]:
 
 def build_request(a, rid: str | None = None) -> dict:
     """The capture request for parsed CLI args `a` (raises ValueError on a malformed value or request)."""
-    req: dict = {"id": rid or new_id(), "cmd": "capture", "scene": a.scene, "frames": a.frames}
+    req: dict = {"id": rid or new_id(), "cmd": getattr(a, "cmd", "capture") or "capture", "scene": a.scene,
+                 "frames": a.frames}
+    for k in RANGES:
+        if getattr(a, k, None) is not None:
+            req[k] = getattr(a, k)
     if a.seed is not None:
         req["seed"] = a.seed
     if a.size:
@@ -188,7 +201,7 @@ def build_request(a, rid: str | None = None) -> dict:
         cam["look_at"] = _floats(a.look_at, 3, "look-at")
     if cam:
         req["camera"] = cam
-    if a.out:
+    if getattr(a, "out", None):
         req["out"] = str(Path(a.out).resolve()).replace("\\", "/")
     if a.ready_timeout is not None:
         req["ready_timeout_s"] = a.ready_timeout
@@ -196,6 +209,17 @@ def build_request(a, rid: str | None = None) -> dict:
     if err:
         raise ValueError(err)
     return req
+
+
+def format_perf(r: dict, budget_ms: float, total_ms: float, start_ms: float) -> str:
+    """The LAB_PERF line for a perf reply; verdict OVER when the GPU or frame p95 exceeds the budget."""
+    g, f, c = r["gpu_ms"], r["frame_ms"], r["cpu_ms"]
+    worst = max(g["p95"], f["p95"])
+    return ("LAB_PERF frames=%d size=%dx%d gpu_ms p50=%.2f p95=%.2f max=%.2f | frame_ms p50=%.2f p95=%.2f max=%.2f | "
+            "cpu_ms p95=%.2f | draws=%.0f prims=%.0f vram_mb=%.0f | budget=%.1f %s | reused_scene=%s total_ms=%.0f "
+            "start_ms=%.0f" % (r["measured"], r["size"][0], r["size"][1], g["p50"], g["p95"], g["max"], f["p50"],
+                               f["p95"], f["max"], c["p95"], r["draws"], r["prims"], r["vram_mb"], budget_ms,
+                               "OVER" if worst > budget_ms else "OK", r.get("reused"), total_ms, start_ms))
 
 
 def new_id() -> str:
@@ -449,28 +473,34 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
     ap.add_argument("--allow-main-checkout", action="store_true", help=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("start", "capture"):
+    for name in ("start",) + SCENE_CMDS:
         sp = sub.add_parser(name)
         sp.add_argument("--idle", type=float, default=float(os.environ.get("RC_LAB_IDLE_S", IDLE_DEFAULT_S)),
                         help="seconds without a request before the server quits (a new start only)")
         sp.add_argument("--start-timeout", type=float, default=START_TIMEOUT_S)
-    c = sub.choices["capture"]
-    c.add_argument("--scene", required=True)
-    c.add_argument("--seed", type=int)
-    c.add_argument("--size", help="WxH")
-    c.add_argument("--frames", type=int, default=30)
-    c.add_argument("--pose")
-    c.add_argument("--zoom", type=float)
-    c.add_argument("--fov", type=float)
-    c.add_argument("--at", help="X,Y (a lab's 2D point, e.g. the city lab's lot)")
-    c.add_argument("--position", help="X,Y,Z")
-    c.add_argument("--rotation", help="X,Y,Z degrees")
-    c.add_argument("--look-at", help="X,Y,Z")
-    c.add_argument("--camera-json")
-    c.add_argument("--arg", action="append", help="an extra lab user arg (--k=v); repeat", default=[])
-    c.add_argument("--out", help="PNG path (default: the server's out folder)")
-    c.add_argument("--ready-timeout", type=float)
-    c.add_argument("--timeout", type=float, default=CAPTURE_TIMEOUT_S)
+    for name in SCENE_CMDS:
+        c = sub.choices[name]
+        c.add_argument("--scene", required=True)
+        c.add_argument("--seed", type=int)
+        c.add_argument("--size", help="WxH")
+        c.add_argument("--frames", type=int, default=30, help="settle frames before the capture / timing / first tile")
+        c.add_argument("--pose")
+        c.add_argument("--zoom", type=float)
+        c.add_argument("--fov", type=float)
+        c.add_argument("--at", help="X,Y (a lab's 2D point, e.g. the city lab's lot)")
+        c.add_argument("--position", help="X,Y,Z")
+        c.add_argument("--rotation", help="X,Y,Z degrees")
+        c.add_argument("--look-at", help="X,Y,Z")
+        c.add_argument("--camera-json")
+        c.add_argument("--arg", action="append", help="an extra lab user arg (--k=v); repeat", default=[])
+        c.add_argument("--ready-timeout", type=float)
+        c.add_argument("--timeout", type=float, default=CAPTURE_TIMEOUT_S)
+        if name != "perf":
+            c.add_argument("--out", help="PNG path (default: the server's out folder)")
+    sub.choices["perf"].add_argument("--measure", type=int, help="frames timed (default 240)")
+    sub.choices["perf"].add_argument("--budget-ms", type=float, default=16.7, help="frame budget the p95 is compared to")
+    sub.choices["motion"].add_argument("--every", type=int, help="frames between tiles (default 6)")
+    sub.choices["motion"].add_argument("--count", type=int, help="tiles (default 12)")
     s = sub.add_parser("stop")
     s.add_argument("--timeout", type=float, default=STOP_TIMEOUT_S)
     sub.add_parser("status")
@@ -497,7 +527,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "stop":
         print("lab_server: " + stop(p, a.timeout))
         return 0
-    if a.cmd == "capture":
+    if a.cmd in SCENE_CMDS:
         try:
             req = build_request(a)
         except ValueError as e:
@@ -516,6 +546,16 @@ def main(argv: list[str] | None = None) -> int:
     if not r.get("ok"):
         print("lab_server: error: %s" % r.get("error"))
         return 1
+    start_ms = 0.0 if reused else secs * 1000.0
+    if a.cmd == "perf":
+        print(format_perf(r, a.budget_ms, total, start_ms))
+        return 0
+    if a.cmd == "motion":
+        print("LAB_MOTION %s %dx%d tiles=%d every=%d cols=%d tile=%dx%d reused_scene=%s load_ms=%.0f render_ms=%.0f "
+              "total_ms=%.0f start_ms=%.0f" % (r["png"], r["width"], r["height"], r["count"], r["every"], r["cols"],
+                                              r["tile"][0], r["tile"][1], r.get("reused"), r.get("load_ms", -1),
+                                              r.get("render_ms", -1), total, start_ms))
+        return 0
     print("LAB_CAPTURE %s %dx%d reused_scene=%s queue_ms=%.0f load_ms=%.0f render_ms=%.0f total_ms=%.0f start_ms=%.0f" % (
         r["png"], r["width"], r["height"], r.get("reused"), r.get("queue_ms", -1), r.get("load_ms", -1),
         r.get("render_ms", -1), total, 0.0 if reused else secs * 1000.0))

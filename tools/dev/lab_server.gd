@@ -9,6 +9,7 @@ extends Node
 ## A lab opts into reuse with four optional methods on its root (tools/city/city_lab.gd has them):
 ##   lab_is_ready() -> bool, lab_set_camera(cam: Dictionary) -> String (error or ""),
 ##   lab_capture() -> Image; and it reads its args from get_meta("lab_args") when has_meta("lab_server").
+##   Optional fifth: lab_viewport() -> Viewport, the viewport `perf` times (else the root viewport).
 ## Without them the root viewport is captured and the camera fields go to the active Camera3D / Camera2D.
 
 const LabRequest := preload("res://tools/dev/lab_request.gd")
@@ -17,6 +18,10 @@ const POLL_DEFAULT_MS := 50
 ## Frame cap between requests (keeps an idle 3D lab from burning the GPU); 0 = uncapped while capturing.
 const IDLE_FPS := 10
 const SIZE_SETTLE_FRAMES := 3
+## Motion contact sheet: widest sheet, gutter between tiles and its colour.
+const SHEET_MAX_W := 3840
+const GAP := 6
+const SHEET_BG := Color(0.08, 0.08, 0.1, 1.0)
 
 var _dir := ""
 var _out_dir := ""
@@ -98,7 +103,14 @@ func _take(file: String) -> void:
 			_quit()
 		_:
 			Engine.max_fps = 0
-			var res: Dictionary = await _capture(req)
+			var res: Dictionary
+			match String(req["cmd"]):
+				"perf":
+					res = await _perf(req)
+				"motion":
+					res = await _motion(req)
+				_:
+					res = await _capture(req)
 			Engine.max_fps = IDLE_FPS
 			res["id"] = req["id"]
 			res["queue_ms"] = queue_ms
@@ -107,6 +119,117 @@ func _take(file: String) -> void:
 
 
 func _capture(req: Dictionary) -> Dictionary:
+	var prep: Dictionary = await _prepare(req)
+	if not prep["ok"]:
+		return prep
+	var t1 := Time.get_ticks_msec()
+	await RenderingServer.frame_post_draw
+	var img := _grab()
+	if img == null or img.is_empty():
+		return {"ok": false, "error": "capture returned no image"}
+	var saved := _save(img, req)
+	if saved.begins_with("!"):
+		return {"ok": false, "error": saved.substr(1)}
+	return {"ok": true, "png": saved, "width": img.get_width(), "height": img.get_height(), "reused": prep["reused"],
+		"load_ms": prep["load_ms"], "render_ms": prep["settle_ms"] + Time.get_ticks_msec() - t1, "frames": int(req["frames"])}
+
+
+## Frame cost at the request's pose: `measure` frames after the settle frames, uncapped and without vsync.
+## GPU / CPU render times come from the lab's viewport (`lab_viewport()` when the lab has it, else the root
+## viewport) plus the root viewport when that is a different one; frame_ms is the wall time between frames.
+func _perf(req: Dictionary) -> Dictionary:
+	var prep: Dictionary = await _prepare(req)
+	if not prep["ok"]:
+		return prep
+	var rids: Array[RID] = [get_viewport().get_viewport_rid()]
+	if _scene.has_method("lab_viewport"):
+		var vp := _scene.call("lab_viewport") as Viewport
+		if vp != null and vp.get_viewport_rid() != rids[0]:
+			rids.append(vp.get_viewport_rid())
+	for rid in rids:
+		RenderingServer.viewport_set_measure_render_time(rid, true)
+	var vsync := DisplayServer.window_get_vsync_mode()
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	for i in SIZE_SETTLE_FRAMES:  # the measurement switch and vsync take effect
+		await get_tree().process_frame
+	var frame_ms: Array[float] = []
+	var gpu_ms: Array[float] = []
+	var cpu_ms: Array[float] = []
+	var draws := 0.0
+	var prims := 0.0
+	var last := Time.get_ticks_usec()
+	for i in int(req["measure"]):
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		frame_ms.append((now - last) / 1000.0)
+		last = now
+		var g := 0.0
+		var c := 0.0
+		for rid in rids:
+			g += RenderingServer.viewport_get_measured_render_time_gpu(rid)
+			c += RenderingServer.viewport_get_measured_render_time_cpu(rid)
+		gpu_ms.append(g)
+		cpu_ms.append(c)
+		draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		prims += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+	DisplayServer.window_set_vsync_mode(vsync)
+	for rid in rids:
+		RenderingServer.viewport_set_measure_render_time(rid, false)
+	var n := float(int(req["measure"]))
+	return {"ok": true, "reused": prep["reused"], "load_ms": prep["load_ms"], "measured": int(n),
+		"frame_ms": _stats(frame_ms), "gpu_ms": _stats(gpu_ms), "cpu_ms": _stats(cpu_ms),
+		"draws": draws / n, "prims": prims / n, "viewports": rids.size(),
+		"vram_mb": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+		"size": [DisplayServer.window_get_size().x, DisplayServer.window_get_size().y]}
+
+
+## Motion contact sheet: after the settle frames, `count` grabs `every` frames apart, tiled row-major into one
+## PNG (tiles scaled so the sheet is at most SHEET_MAX_W wide, a GAP-pixel dark gutter between tiles).
+func _motion(req: Dictionary) -> Dictionary:
+	var prep: Dictionary = await _prepare(req)
+	if not prep["ok"]:
+		return prep
+	var t1 := Time.get_ticks_msec()
+	var tiles: Array[Image] = []
+	var at_frames: Array[int] = []
+	var count := int(req["count"])
+	var every := int(req["every"])
+	for i in count:
+		if i > 0:
+			for f in every:
+				await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var img := _grab()
+		if img == null or img.is_empty():
+			return {"ok": false, "error": "capture returned no image (tile %d)" % i}
+		tiles.append(img)
+		at_frames.append(i * every)
+	var cols := int(ceil(sqrt(float(count))))
+	var rows := int(ceil(float(count) / cols))
+	var tw := tiles[0].get_width()
+	var th := tiles[0].get_height()
+	var scale := minf(1.0, float(SHEET_MAX_W - GAP * (cols + 1)) / float(tw * cols))
+	var sw := maxi(1, int(tw * scale))
+	var sh := maxi(1, int(th * scale))
+	var sheet := Image.create(GAP + cols * (sw + GAP), GAP + rows * (sh + GAP), false, Image.FORMAT_RGBA8)
+	sheet.fill(SHEET_BG)
+	for i in tiles.size():
+		var t := tiles[i]
+		t.convert(Image.FORMAT_RGBA8)
+		if t.get_width() != sw or t.get_height() != sh:
+			t.resize(sw, sh, Image.INTERPOLATE_LANCZOS)
+		sheet.blit_rect(t, Rect2i(0, 0, sw, sh), Vector2i(GAP + (i % cols) * (sw + GAP), GAP + (i / cols) * (sh + GAP)))
+	var saved := _save(sheet, req)
+	if saved.begins_with("!"):
+		return {"ok": false, "error": saved.substr(1)}
+	return {"ok": true, "png": saved, "width": sheet.get_width(), "height": sheet.get_height(), "reused": prep["reused"],
+		"load_ms": prep["load_ms"], "render_ms": Time.get_ticks_msec() - t1, "count": count, "every": every,
+		"cols": cols, "tile": [sw, sh], "at_frames": at_frames}
+
+
+## Loads or reuses the scene, sizes the window, waits for lab_is_ready, applies the camera and waits the settle
+## frames. Returns {ok, error, reused, load_ms, settle_ms}.
+func _prepare(req: Dictionary) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var key := LabRequest.scene_key(req)
 	var reused := _scene != null and is_instance_valid(_scene) and key == _scene_key
@@ -137,19 +260,36 @@ func _capture(req: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "camera: " + cam_err}
 	for i in int(req["frames"]):
 		await get_tree().process_frame
-	await RenderingServer.frame_post_draw
-	var img: Image = _scene.call("lab_capture") if _scene.has_method("lab_capture") else get_viewport().get_texture().get_image()
-	if img == null or img.is_empty():
-		return {"ok": false, "error": "capture returned no image"}
+	return {"ok": true, "error": "", "reused": reused, "load_ms": load_ms, "settle_ms": Time.get_ticks_msec() - t1}
+
+
+func _grab() -> Image:
+	return _scene.call("lab_capture") if _scene.has_method("lab_capture") else get_viewport().get_texture().get_image()
+
+
+## Saves to the request's out path (or <out_dir>/<id>.png). Returns the path, or "!<error>".
+func _save(img: Image, req: Dictionary) -> String:
 	var out := String(req["out"])
 	if out == "":
 		out = _out_dir.path_join("%s.png" % req["id"])
 	DirAccess.make_dir_recursive_absolute(out.get_base_dir())
 	var save_err := img.save_png(out)
 	if save_err != OK:
-		return {"ok": false, "error": "save_png %s failed (%s)" % [out, error_string(save_err)]}
-	return {"ok": true, "png": out, "width": img.get_width(), "height": img.get_height(), "reused": reused,
-		"load_ms": load_ms, "render_ms": Time.get_ticks_msec() - t1, "frames": int(req["frames"])}
+		return "!save_png %s failed (%s)" % [out, error_string(save_err)]
+	return out
+
+
+## p50 / p95 / max / mean of a sample list (nearest-rank percentiles).
+static func _stats(xs: Array[float]) -> Dictionary:
+	if xs.is_empty():
+		return {"p50": 0.0, "p95": 0.0, "max": 0.0, "mean": 0.0}
+	var s := xs.duplicate()
+	s.sort()
+	var total := 0.0
+	for x in s:
+		total += x
+	var at := func(q: float) -> float: return s[clampi(int(ceil(q * s.size())) - 1, 0, s.size() - 1)]
+	return {"p50": at.call(0.5), "p95": at.call(0.95), "max": s[s.size() - 1], "mean": total / s.size()}
 
 
 ## Swaps in a new instance of the request's scene; a scene that cannot load leaves the current one in place.
