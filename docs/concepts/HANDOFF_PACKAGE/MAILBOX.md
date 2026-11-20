@@ -2450,3 +2450,17 @@ User, on the spike 8b frames (D:/rc_tmp/critic/final/showme/netrun_spike8b.jpg; 
 2. Fight step rings: keep both the hover rings and the COMMIT FORECAST lines.
 3. In-game menu: the city in the background, like the main menu, so it is not blank. Not urgent.
 Panel: the shop is judged on the paper refs (it is house paper craft), not terminal/holo.
+
+## A-222 (2026-11-20): user rulings on the morning report
+1. Netrun 3D: switch it on (zr_n3d_on = true by default). Shown: v5 contact sheet and v7 seed 7 frame (D:/rc_tmp/critic/netrun_3d/scale1/v7/).
+2. City red neon streets and roof outlines: switch off (art/city-house-1 3bb5b9b5a). "They are reserved for a future rebel cell HQ pass." HOUSE rules win over the raid_city refs for this; the red lane look is kept in reserve for the Rebel Cell HQ, not deleted.
+3. City look: accept fill4 (art/city-look-1 dde83b853) and the second shader patch (D:/rc_tmp/city_look/patch_fill5_city_building.diff).
+4. City kit city_view hook (D:/rc_tmp/city_kit/hooks/city_view_kit208.patch): approved for now. Revisit list.
+5-8. Beacon recolor, raid resting cell edges (warm white vs blue), corridor lots beside highways, FREE CELLS count: user asked to be shown. Open.
+Non-blocking:
+- Netrun underground strip: needs real material work later; for now, slightly more light contrast between the rooms and the surrounding dirt.
+- Netrun atrium shafts: look OK as is (not a focal point). No dimming.
+- Ad-screen silhouettes (fixed by build, 92d4582e0): user asked to be shown.
+
+## Revisit later
+- City kit hook (A-222.4).
