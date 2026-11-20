@@ -2469,4 +2469,12 @@ func _kit1_city_kit_config() -> int:
 	c.cap_blades = 0
 	if c.validate().is_empty():
 		fails += 1
+	# Art city kit 1: the street light group (ships off, a red pool refused) and the A-213 roof prop shapes (ship on).
+	print("kit1 street light + roof shapes (expect false true 7.0 0.45): ", k.street_light_on, " ", k.roof_shapes_on, " ", k.pool_r_m, " ", k.antenna_light.x)
+	if k.street_light_on or not k.roof_shapes_on or not is_equal_approx(k.pool_r_m, 7.0):
+		fails += 1
+	var p: CityKitConfigData = k.duplicate()
+	p.pool_col = Color(1.0, 0.1, 0.1)
+	if p.validate().is_empty():
+		fails += 1
 	return fails

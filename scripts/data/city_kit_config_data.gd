@@ -140,6 +140,57 @@ const AD_LAYOUTS: Array[StringName] = [&"glyph_text", &"stripes", &"two_blocks",
 @export var steam_w_m: float = 4.0
 @export var steam_h_m: float = 14.0
 
+@export_group("Street light")
+## Art city kit 1 (judges' gap "unlit streets and empty voids"): street-level light as additive ground shapes in the haze mesh, never
+## a real light: lamp pools under `CityView3D.lamp_lots` (the post's own streetlights), storefront spill out of every retail street
+## front, and wet-road reflection streaks (a lamp's or a shop bay's colour smeared toward the camera, `wet_len_k` x the light's
+## height long). The piece switch and one per part.
+@export var street_light_on: bool = true
+@export var pools_on: bool = true
+@export var spill_on: bool = true
+@export var wet_on: bool = true
+## Share of the lamps that get a pool (they stand ~3 BU apart; pools overlap), its radius (m), colour (linear) and gain.
+@export var pool_share: float = 0.5
+@export var pool_r_m: float = 7.0
+@export var pool_col: Color = Color(1.0, 0.70, 0.40)
+@export var pool_gain: float = 0.30
+## Spill: how far out of the wall (m), its gain on the bay colour (CityKit208's storefront bay colours, the piece on or off).
+@export var spill_depth_m: float = 6.0
+@export var spill_gain: float = 0.30
+## Wet streaks: length per m of the light's height, width (m), gain; the lamp height (m) for a lamp's streak; share of shop bays.
+@export var wet_len_k: float = 1.4
+@export var wet_w_m: float = 1.1
+@export var wet_gain: float = 0.35
+@export var wet_lamp_h_m: float = 4.5
+@export var wet_bay_share: float = 0.6
+## Height (BU) the ground shapes float over the terrain: over the A2 road decks (0.06) and the network decal (0.15), which hid them at
+## 0.03 in the first kit1 street light captures.
+@export var street_lift_bu: float = 0.25
+@export var lod_px_street: float = 1.0
+@export var cap_pools: int = 40
+@export var cap_spill: int = 16
+
+@export_group("Roof prop shapes")
+## A-213 (2026-11-20): the exported water tank (on legs) and antenna (mid bulge, red tip) read as standing figures; with this on,
+## `CityRoofProps.mesh_of` serves `CityRoofPropShapes`' tank on a solid plinth and yagi antenna with an amber light instead. Rule
+## compliance, not a look piece: it is independent of `kit_on`.
+@export var roof_shapes_on: bool = true
+## Tank: radius, plinth height, body height, cone cap height (BU); body and plinth colours (vertex colour, the export's tank brown).
+@export var tank_r: float = 0.9
+@export var tank_plinth_h: float = 0.35
+@export var tank_body_h: float = 1.1
+@export var tank_cap_h: float = 0.3
+@export var tank_col: Color = Color(0.44, 0.37, 0.31)
+@export var tank_plinth_col: Color = Color(0.25, 0.22, 0.19)
+## Antenna (drawn CityRoofProps.ANTENNA_DRAWN tall): mast width, base block height (BU), cross-arms (x: height share, y: length BU;
+## alternate arms turn 90 degrees; none shipped: in the kit1 A-213 captures crossed arms read as a stick figure with its arms out),
+## the light bar (x: length, y: height and depth, BU; flat, never a ball on a stick; its colour is beacon_cols[0]), the body colour.
+@export var antenna_mast_w: float = 0.09
+@export var antenna_base_h: float = 0.25
+@export var antenna_arms: Array[Vector2] = []
+@export var antenna_light: Vector2 = Vector2(0.45, 0.08)
+@export var antenna_col: Color = Color(0.24, 0.24, 0.29)
+
 @export_group("LOD and caps")
 ## Least screen px per BU at which a piece draws (0 = always); per-chunk caps.
 @export var lod_px_blade: float = 0.9
@@ -188,7 +239,12 @@ func validate() -> Array[String]:
 			out.append("%s must be 0 < x <= y" % nm)
 	if clutter_span <= 0.0 or blade_every_m <= 0.0 or storefront_bay_m <= 0.0 or roof_light_every_m <= 0.0 or ac_bay_m <= 0.0:
 		out.append("spans and spacings must be positive")
-	for nm: String in ["cap_blades", "cap_billboards", "cap_holo", "cap_storefront", "cap_clutter", "cap_lights", "cap_steam"]:
+	if pool_r_m <= 0.0 or spill_depth_m <= 0.0 or wet_w_m <= 0.0 or wet_len_k <= 0.0:
+		out.append("street light sizes must be positive")
+	for c: Color in [pool_col]:
+		if c.s > 0.35 and (c.h * 360.0 < 20.0 or c.h * 360.0 > 345.0):
+			out.append("pool_col is red (A-214)")
+	for nm: String in ["cap_blades", "cap_billboards", "cap_holo", "cap_storefront", "cap_clutter", "cap_lights", "cap_steam", "cap_pools", "cap_spill"]:
 		if int(get(nm)) < 1:
 			out.append("%s must be at least 1" % nm)
 	return out

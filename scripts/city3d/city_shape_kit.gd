@@ -2,7 +2,7 @@ class_name CityShapeKit
 extends RefCounted
 ## G1 round 10: building shape variety. The layout gives every building a square footprint; this picks, per building, a seeded shape (a hash of the building's own layout key, weighted by its corporation / district and
 ## its height) and draws it as another unit-prism family (same vertex layout as CityMeshKit.unit_prism, so the building shader, window lattice and ink work unchanged): setback and stepped towers, L and T footprints,
-## chamfered and rounded corners, cylinders, a slender tower on a podium, slanted tops, and roof features (spire, antenna mast, rooftop units). All shapes stay inside the lot's unit square, so the lot footprints,
+## chamfered and rounded corners, cylinders, a slender tower on a podium, slanted tops, and roof features (spire, bare antenna mast, rooftop units). All shapes stay inside the lot's unit square, so the lot footprints,
 ## the streets and the roads are unchanged. Pure: hashes only (no RNG, no global randoms). A shape is a family key BASE + (kind * 4 + roof) * 16 + height class; the rotation (0..3 quarter turns) is carried by the instance transform.
 
 const BASE := 4096
@@ -246,7 +246,8 @@ class _Builder:
 			_push(Vector3(b.x, _top(st, b), b.y), Vector2.ZERO, Vector2.ZERO, tone, 1.0, 1.0)
 			_push(Vector3(a.x, _top(st, a), a.y), Vector2.ZERO, Vector2.ZERO, tone, 1.0, 1.0)
 
-	## A roof feature on the top step: 1 spire (a thin four-sided pyramid), 2 mast (a thin box with a cross arm), 3 rooftop units (two low boxes). All faces carry the roof flag.
+	## A roof feature on the top step: 1 spire (a thin four-sided pyramid), 2 mast (a bare thin box: art city kit 1, A-213, dropped its
+	## cross arm, which read at the street pose as a figure with its arms out), 3 rooftop units (two low boxes). All faces carry the roof flag.
 	func roof_feature(kind: int, st: Dictionary) -> void:
 		var top: float = st["y1"]
 		var sc := 1.0
@@ -263,7 +264,6 @@ class _Builder:
 				_pyramid(c, w, base_y, base_y + SPIRE_H)
 			2:
 				_box(c, 0.012, 0.012, base_y, base_y + MAST_H)
-				_box(c + Vector2(0.0, 0.0), 0.06 * sc, 0.008, base_y + MAST_H * 0.7, base_y + MAST_H * 0.7 + 0.01)
 			3:
 				_box(c + Vector2(-0.16, -0.1) * sc, 0.1 * sc, 0.08 * sc, base_y, base_y + 0.025)
 				_box(c + Vector2(0.14, 0.12) * sc, 0.07 * sc, 0.07 * sc, base_y, base_y + 0.04)
