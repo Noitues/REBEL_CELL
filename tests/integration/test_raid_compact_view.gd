@@ -313,7 +313,8 @@ func test_the_compact_plan_zooms_onto_the_target_site() -> void:
 		var hl: RaidHoloLook = RaidHoloLook.shared()
 		var c: CityIsoCamera = cam
 		var across: float = c.ortho / CityView3D.CONFIG.lot_bu * v._vs().x / maxf(c.viewport.x, 1.0)
-		assert_almost_eq(across, hl.frame_lots, 0.05, "the v5 frame is frame_lots across the window (%.2f)" % across)
+		if not look.plan_window_fit_on:
+			assert_almost_eq(across, hl.frame_lots, 0.05, "the v5 frame is frame_lots across the window (%.2f)" % across)
 		assert_eq(c.pitch_deg, hl.pitch_deg, "v5 pitch")
 		assert_eq(c.yaw_deg, hl.yaw_deg, "v5 yaw")
 		assert_eq(c.fov_deg, 0.0, "v5 is orthographic")
@@ -321,6 +322,39 @@ func test_the_compact_plan_zooms_onto_the_target_site() -> void:
 		return
 	var share: float = box.get_area() / (fr.size.x * fr.size.y)
 	assert_almost_eq(share, look.plan_target_fill, 0.04, "the target site fills its share of the plan frame (%.3f)" % share)
+
+
+## RC1 (1-lot cells, the 9 x 5 lot window): the v5 plan camera fits the stop's whole window to the safe rect between
+## the HUD bars. Pinned: the window's four corners all inside the safe rect (never clipped), its screen box spanning at
+## least 1 - 2 x plan_window_margin_share - 0.01 of the safe rect along the tighter axis (it fills that axis), and
+## covering at least WINDOW_FREE_SHARE of the free rect's area. 0.33 (a margin under the measured 0.37 for viewport size): the window is a rotated rectangle (yaw 135, pitch
+## 60), so its box fills the safe rect's height but not its width, and the safe rect itself is the free rect less the
+## HUD chips' band and the tray's margin. Measured headless (seeds 2 and 7): ~0.37 at margin 0.02; RaidHoloLook
+## frame_lots 31.33 gave ~0.38 there only because the window's diagonal happened to land just inside the safe height.
+## Called on the camera directly: headless runs have no live city, so rv5_on is false.
+const WINDOW_FREE_SHARE := 0.33
+
+
+func test_the_v5_plan_window_fills_the_safe_rect() -> void:
+	var v: BRaidView = _plan()
+	var look: RaidLook = RaidLook.shared()
+	assert_true(look.plan_window_fit_on, "the v5 plan fits the window")
+	var cfg: CityConfig = CityView3D.CONFIG
+	var r: Rect2 = v._board_rect()
+	var safe: Rect2 = v._holo_safe(r)
+	var cam: CityIsoCamera = v._rv5_camera(cfg, r, CityIsoCamera.lot_to_world(cfg, v.target_lot()), safe)
+	var ww: Array[Vector3] = BRaidView.window_world(cfg, v.board.rs.grid, v.target_lot())
+	assert_eq(ww.size(), 4, "the window's four corners")
+	var box := Rect2(cam.project(ww[0]), Vector2.ZERO)
+	for w in ww:
+		var q: Vector2 = cam.project(w)
+		assert_true(safe.grow(1.0).has_point(q), "window corner %s inside the safe rect %s" % [q, safe])
+		box = box.expand(q)
+	var span: float = maxf(box.size.x / safe.size.x, box.size.y / safe.size.y)
+	assert_gte(span, 1.0 - 2.0 * look.plan_window_margin_share - 0.01, "the window fills the safe rect's tighter axis (%.3f)" % span)
+	var fr: Rect2 = v.free_rect()
+	var cover: float = box.intersection(fr).get_area() / fr.get_area()
+	assert_gte(cover, WINDOW_FREE_SHARE, "the window covers its share of the free rect (%.3f)" % cover)
 
 
 ## RS1b pass 6 (raid_ig9: "A/B pins outside the ring, counts at least 18 px"; the designer's ruling on the HQ glyphs; the

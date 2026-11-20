@@ -357,6 +357,7 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 		avoid.append(fr.grow(2.0))
 	# A-203 pass 5: the zone's own marks, which every later label (tags, overlay) keeps clear of
 	b.holo_blocked = avoid.duplicate()
+	b.holo_free_rect = fr
 	if fr.has_area():
 		b.draw_rect(fr.grow(2.0), Palette.INK)
 		b.draw_rect(fr, Color(nl.tac_plate, 0.95))

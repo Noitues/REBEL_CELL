@@ -462,9 +462,9 @@ func test_title_backdrop_blur_is_uniform() -> void:
 		assert_eq(sharp, 0, "no sharper rows at %d" % h)
 
 
-## CO2 batch 3 pencil: the loot pick's tether is one wax pencil path (PencilSet in PLAN ink) from the lifted sticker to
-## the deck pocket's mouth, with no arrowhead; it goes when the pick is released.
-func test_pick_tether_is_one_wax_path() -> void:
+## A-219.1 (user: no grease pen at all): the loot pick draws no stroke between the sticker and the deck pocket (no
+## wax pencil set, no drawn path); the sticker still flies into the pocket's mouth and lands.
+func test_pick_draws_no_stroke_and_the_sticker_still_flies_to_the_deck() -> void:
 	var host := Control.new()
 	host.size = Vector2(1280, 720)
 	add_child_autofree(host)
@@ -479,15 +479,20 @@ func test_pick_tether_is_one_wax_path() -> void:
 	host.add_child(peel)
 	peel.show_lifted(sticker, pocket)
 	await wait_physics_frames(3)
-	var strokes: Array[PackedVector2Array] = peel.tether_strokes()
-	assert_eq(strokes.size(), 1, "one path, no arrowhead strokes")
-	var set_node: PencilSet = peel.get_meta(PencilSet.META, null)
-	assert_not_null(set_node, "the tether is laid in the wax pencil set")
-	assert_eq(StickerPeel.TETHER_INK, GreasePencilMark.Ink.PLAN, "the selection loop's ink")
-	assert_false(FileAccess.get_file_as_string("res://scripts/ui/b_reward/notebook/sticker_peel.gd").contains("NotebookInk.arrow"),
-		"no felt-tip arrow")
+	assert_false(peel.has_meta(PencilSet.META), "no wax pencil set on the pick")
+	assert_eq(peel.get_child_count(), 0, "nothing drawn under the pick")
+	var src := FileAccess.get_file_as_string("res://scripts/ui/b_reward/notebook/sticker_peel.gd")
+	for word in ["func _draw", "PencilSet", "NotebookInk", "draw_line", "draw_polyline"]:
+		assert_false(src.contains(word), "the peel draws no stroke (%s)" % word)
 	peel.release()
-	assert_eq(peel.tether_strokes().size(), 0, "released: no tether")
+	watch_signals(peel)
+	peel.start(sticker, pocket)
+	assert_signal_emitted(peel, "landed", "the pick lands in the deck")
+	# The flight's curve ends in the pocket's mouth.
+	peel.travel = 1.0
+	assert_almost_eq(sticker.get_global_transform() * (sticker.size * 0.5), pocket.mouth(), Vector2(0.5, 0.5), "the sticker flies into the pocket's mouth")
+	await wait_physics_frames(1)
+	assert_false(peel.has_meta(PencilSet.META), "and no stroke after the flight")
 
 
 ## CO2 batch 3 stickers: a dialog's key hints never sit over a sticker's cut edge: a sticker answer has no KeyHint label
@@ -563,3 +568,66 @@ func test_gate_breach_focus_is_the_curl_not_a_frame() -> void:
 	assert_true(Rect2(Vector2.ZERO, g.breach_button.size).encloses(body.grow(-0.5)), "the vinyl as drawn sits in its button")
 	assert_lte(body.size.y * CentralServerGate.FOCUS_CURL_MAX_SHARE, body.size.y * CentralServerGate.FOCUS_CORNER_SHARE,
 		"the fold's leg stays inside the die-cut's corner")
+
+
+## CO2-b6 item 3: a disabled VerbSticker's lock badge sits on its die-cut's top right corner (it hung off the button
+## rect's corner): its centre on the vinyl, its ring over the cut's edge (the white border, clear of the letters), and
+## the whole badge inside the button.
+func test_disabled_sticker_lock_badge_sits_on_the_die_cut() -> void:
+	var body := Rect2(Vector2(9, 9), Vector2(160, 54))
+	var corner := 16.0
+	var edge := func(y_rel: float) -> float: return VerbSticker.rounded_right_edge(body, corner, y_rel)
+	var at := VerbSticker.lock_badge_at(body, edge)
+	var ring := KitState.BADGE_R + 1.0
+	var cut: float = edge.call(at.y - body.position.y)
+	assert_true(body.has_point(at), "the centre %s on the body %s" % [at, body])
+	assert_lt(at.x, cut, "the centre inside the cut")
+	assert_gt(at.x + ring, cut, "the ring rides over the cut's edge")
+	assert_almost_eq(at.y, body.position.y + ring, 0.001, "a ring down from the top")
+	var straight := Rect2(Vector2.ZERO, Vector2(200, 60))
+	var at2 := VerbSticker.lock_badge_at(straight, func(_y: float) -> float: return straight.end.x)
+	assert_almost_eq(at2.x, straight.end.x - ring * VerbSticker.LOCK_SEAT_SHARE, 0.001, "seated by its share on a square cut")
+	var v := VerbSticker.new("RESUME", VerbSticker.Fill.PINK, 34.0)
+	v.disabled = true
+	add_child_autofree(v)
+	await wait_physics_frames(2)
+	var kb := v.kit_body()
+	var kat := VerbSticker.lock_badge_at(kb, func(y_rel: float) -> float: return VerbSticker.rounded_right_edge(kb, v.vinyl.corner_radius, y_rel))
+	assert_true(kb.has_point(kat), "a kit sticker's badge %s on its vinyl %s" % [kat, kb])
+	assert_true(Rect2(Vector2.ZERO, v.size).encloses(Rect2(kat - Vector2(ring, ring), Vector2(ring, ring) * 2.0)),
+		"and the whole badge inside the button, never off its corner")
+
+
+## CO2-b6 item 4: the raid report's HELD sticker sits in the paper's footer band, clear of the lines and the relic
+## chips above it (it sat half under them), and on the paper.
+func test_raid_report_held_stamp_clears_the_relic_chips() -> void:
+	var p := PanelContainer.new()
+	p.position = Vector2(200, 100)
+	add_child_autofree(p)
+	var look := RaidLook.shared()
+	p.add_theme_stylebox_override("panel", RaidFactsLook.panel_style(look))
+	var facts := RaidFactsLook.new()
+	facts.held = true
+	p.add_child(facts)
+	var v := VBoxContainer.new()
+	p.add_child(v)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	v.add_child(grid)
+	for i in 6:
+		var l := Label.new()
+		l.text = "LINE %d" % i
+		grid.add_child(l)
+	var chips := HFlowContainer.new()
+	v.add_child(chips)
+	for w in ["SIGNAL JAMMER", "BLACK ICE", "SKIP"]:
+		var b := Button.new()
+		b.text = w
+		chips.add_child(b)
+	await wait_physics_frames(3)
+	var held := facts.held_rect()
+	var held_g := Rect2(facts.get_global_transform() * held.position, held.size)
+	for b in chips.get_children():
+		assert_false(held_g.intersects((b as Control).get_global_rect()), "HELD %s clear of the chip %s" % [held_g, (b as Control).get_global_rect()])
+	assert_false(held_g.intersects(grid.get_global_rect()), "and of the report's lines")
+	assert_true(facts.paper_rect().encloses(held), "on the paper")

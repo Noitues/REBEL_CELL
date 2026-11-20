@@ -1583,6 +1583,10 @@ func _holo_process(delta: float) -> void:
 		if fa != board.holo_free_at:
 			board.holo_free_at = fa
 			board.queue_redraw()
+		# RC1: the wax was laid before the HUD's CORE chip (and the FREE CELLS chip under it) took their places: laid
+		# again once, when either rect differs from the ones it was cut against
+		if board.rv5_pencil and rv5_marks() and _rv5_pen != null and is_instance_valid(_rv5_pen) and _rv5_cut_key() != _rv5_cut_laid:
+			_holo_dress(_board_rect())
 	if holo_moving():
 		_holo_t += delta * Motion.speed
 		var u: float = clampf(_holo_t / maxf(lk.holo_s, 0.001), 0.0, 1.0)
@@ -1920,6 +1924,8 @@ var rv5_k_override: float = -1.0
 ## RV5 pencil marks (RaidHoloPencil; null until the pencil style first lays), the lanes' picture px this pass, the kept
 ## outline groups (RaidHoloKeep).
 var _rv5_pen: RaidHoloPencil = null
+## RC1: the HUD plate rects (CORE chip, FREE CELLS chip) the wax was last cut against (_rv5_cut_key).
+var _rv5_cut_laid: Array[Rect2] = []
 var _rv5_lane_pts: Array = []
 var _rv5_groups: Array[Dictionary] = []
 var _rv5_cur_groups: Array[Dictionary] = []
@@ -1959,7 +1965,46 @@ func _rv5_camera(cfg: CityConfig, r: Rect2, focus: Vector3, safe: Rect2) -> City
 	c.ortho = hl.frame_lots * cfg.lot_bu * r.size.x / maxf(_vs().x, 1.0)
 	c.target = focus
 	c.pan_px(c.project(focus) - safe.get_center())
+	# RC1 (1-lot cells): the stop's whole window (the grid: its lanes' ends, the core, every legal cell) fills the safe
+	# rect between the HUD bars, RaidLook plan_window_* (frame_lots alone left a 9 x 5 lot window a small patch)
+	var lk: RaidLook = RaidLook.shared()
+	if lk.plan_window_fit_on and board != null and board.rs != null:
+		fit_window(c, window_world(cfg, board.rs.grid, target_lot()), safe, lk.plan_window_margin_share)
 	return c
+
+
+## RC1: the four ground corners of grid `g`'s whole window (every cell, lanes' ends included), laid round `origin`.
+static func window_world(cfg: CityConfig, g: RaidGrid, origin: Vector2) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	if g == null or g.cells.is_empty():
+		return out
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for cl: RaidGrid.Cell in g.cells:
+		lo = Vector2(minf(lo.x, cl.x), minf(lo.y, cl.y))
+		hi = Vector2(maxf(hi.x, cl.x), maxf(hi.y, cl.y))
+	for d in [Vector2(lo.x - 0.5, lo.y - 0.5), Vector2(hi.x + 0.5, lo.y - 0.5), Vector2(hi.x + 0.5, hi.y + 0.5), Vector2(lo.x - 0.5, hi.y + 0.5)]:
+		out.append(CityIsoCamera.lot_to_world(cfg, BRaidStage.cell_lot(cfg, g, d.x, d.y, origin)))
+	return out
+
+
+## RC1: camera `cam` zoomed (in or out) and panned so the world points `pts` fill rect `safe` less `margin` of its size
+## on every side: the larger of the two axes' fits, the points' box centred on the rect. Pure (changes `cam` only).
+static func fit_window(cam: CityIsoCamera, pts: Array[Vector3], safe: Rect2, margin: float) -> void:
+	if pts.is_empty():
+		return
+	var room: Rect2 = safe.grow_individual(-safe.size.x * margin, -safe.size.y * margin, -safe.size.x * margin, -safe.size.y * margin)
+	for it in 2:
+		var bb := Rect2(cam.project(pts[0]), Vector2.ZERO)
+		for p in pts:
+			bb = bb.expand(cam.project(p))
+		if bb.size.x <= 0.0 or bb.size.y <= 0.0:
+			return
+		cam.ortho *= maxf(bb.size.x / maxf(room.size.x, 1.0), bb.size.y / maxf(room.size.y, 1.0))
+		bb = Rect2(cam.project(pts[0]), Vector2.ZERO)
+		for p in pts:
+			bb = bb.expand(cam.project(p))
+		cam.pan_px(bb.get_center() - room.get_center())
 
 
 ## RV5: eases the board's share toward the step's (planning = 1) over the transition's time, runs the ping clock while
@@ -2016,6 +2061,7 @@ static func rv5_params(hl: RaidHoloLook, grid_bu: float, lot: float, focus: Vect
 		"above": hl.above_bu, "ping": Vector4(rad, half, amp, hl.ping_wire),
 		"body": Vector4(1.0 if hl.body_lit else 0.0, hl.body_h_ref_lots * lot, hl.body_h_k, hl.body_near_k),
 		"win": Vector4(hl.win_cell_bu, hl.win_lit, hl.win_gain, hl.win_roof_k), "win_col": _v3(hl.win_col),
+		"win_src": Vector3(1.0 if hl.win_from_city else 0.0, hl.win_city_lo, hl.win_city_hi),
 		"bloom": Vector2(hl.bloom_px * s, hl.bloom_k)}
 
 
@@ -2200,8 +2246,23 @@ func _rv5_pencil(hl: RaidHoloLook, cam: CityIsoCamera, s: float) -> void:
 	if bar != null and bar.is_visible_in_tree():
 		top = ((get_global_transform().affine_inverse() * bar.get_global_transform()) * Rect2(Vector2.ZERO, bar.size)).end.y
 	var safe := Rect2(0.0, top, _vs().x, maxf(1.0, free.end.y - top))
-	_rv5_pen.lay(hl, legs, lanes, loops, pins, chips, hl.pin_px * s, hl.pin_lift_px * s, hl.sticker_step, safe,
-		look_skin().reserved_rects(), core)
+	# RC1: the board-drawn FREE CELLS chip is a HUD plate too: the wires stop at it (the CORE chip and the strip are
+	# controls over the board and mask them already)
+	_rv5_cut_laid = _rv5_cut_key()
+	var outs: Array[Rect2] = look_skin().reserved_rects()
+	if board.holo_free_rect.has_area():
+		outs.append(Rect2(board.holo_free_rect.position + bo, board.holo_free_rect.size).grow(4.0))
+	_rv5_pen.lay(hl, legs, lanes, loops, pins, chips, hl.pin_px * s, hl.pin_lift_px * s, hl.sticker_step, safe, outs, core)
+
+
+## RC1: the HUD plates the wax is cut against that settle after the seat: the CORE chip's rect (view px; empty when
+## hidden) and the board's FREE CELLS chip rect.
+func _rv5_cut_key() -> Array[Rect2]:
+	var cr := Rect2()
+	var cc: Control = find_child("CoreChip", true, false) as Control
+	if cc != null and cc.is_visible_in_tree():
+		cr = (get_global_transform().affine_inverse() * cc.get_global_transform()) * Rect2(Vector2.ZERO, cc.size)
+	return [cr, board.holo_free_rect if board != null and is_instance_valid(board) else Rect2()]
 
 
 static func _shift(pts: PackedVector2Array, o: Vector2) -> PackedVector2Array:
@@ -2312,7 +2373,7 @@ func _plan_camera(cfg: CityConfig, g: RaidGrid, r: Rect2, free: Rect2, at: Vecto
 			lk.plan_frame_min_ortho, cfg.raid_fit_route_max)
 	var best: CityIsoCamera = fit.call(0.0)
 	if n < 2 or lk.plan_frame_last_pull <= 0.0:
-		return best
+		return _end_inside(best, lk, r, free, inside, end_w)
 	var top: CityIsoCamera = fit.call(lk.plan_frame_last_pull)
 	if inside.has_point(_seat_project(top, r.size.x / free.size.x, r, free, end_w)):
 		return top
@@ -2326,7 +2387,17 @@ func _plan_camera(cfg: CityConfig, g: RaidGrid, r: Rect2, free: Rect2, at: Vecto
 			best = cam
 		else:
 			hi = mid
-	return best
+	return _end_inside(best, lk, r, free, inside, end_w)
+
+
+## PG5c: camera `cam` widened (RaidLook plan_frame_end_zoom_k a step, up to plan_frame_end_zoom_steps) until END . HQ's
+## point `end_w` lands inside `inside` once seated; unchanged when it already does. Changes `cam` only.
+static func _end_inside(cam: CityIsoCamera, lk: RaidLook, r: Rect2, free: Rect2, inside: Rect2, end_w: Vector3) -> CityIsoCamera:
+	for i in lk.plan_frame_end_zoom_steps:
+		if inside.has_point(_seat_project(cam, r.size.x / free.size.x, r, free, end_w)):
+			break
+		cam.ortho *= maxf(1.0, lk.plan_frame_end_zoom_k)
+	return cam
 
 
 ## `w` projected (picture px) by `cam` once seated as _place seats it (ortho times `k`, viewport `r`, panned so `free`'s
