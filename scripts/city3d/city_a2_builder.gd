@@ -826,7 +826,7 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 	var alias := {}
 	if use_parcels:
 		_fill_open(plan, pg_cs, kind, corr)
-		alias = _parcel_cells(plan, cfg, hq_lots, cell_id, px_per_bu, pg_cs, pg_field, kind, front, cells)
+		alias = _parcel_cells(plan, cfg, hq_lots, cell_id, px_per_bu, pg_cs, pg_field, kind, front, cells, corr)
 	var open_lots := {}
 	if use_parcels:
 		open_lots = _settle_open(plan, cfg, cell_id, px_per_bu, pg_cs, pg_field, kind, front, cells, rects, hq_centres, corr, corr_all)
@@ -1060,7 +1060,7 @@ static func pg_buildings(plan: CityPlan) -> Dictionary:
 ## PG4: the S4 parcels and S5 buildings of every block lot still K_GROUND in `kind`; each building joins the lot record of its home lot
 ## (`cells` / `front`, one record per lot with its prisms as extrusions: one per massing part), and the lot becomes K_BUILDING.
 static func _parcel_cells(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, cell_id: StringName, px_per_bu: float, cs: CityStreets,
-		field: CityDensityField, kind: PackedByteArray, front: Dictionary, cells: Array) -> Dictionary:
+		field: CityDensityField, kind: PackedByteArray, front: Dictionary, cells: Array, clear: Dictionary = {}) -> Dictionary:
 	var R := plan.rect
 	var w := R.size.x
 	var zones := cs.zones
@@ -1071,7 +1071,7 @@ static func _parcel_cells(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int,
 		var kk := (c.y - R.position.y) * w + (c.x - R.position.x)
 		keep[k] = 1 if kind[kk] == K_GROUND else 0
 	var pc := CityParcels.make(cs.blocks, zones, load(CityParcelsConfigData.CONFIG_PATH) as CityParcelsConfigData, plan.city_seed, cs.mpc, keep,
-		plan.a2_sites)
+		plan.a2_sites, clear)
 	var bl := CityBuildings.make(pc, cs.blocks, cs.graph, zones, field, load(CityBuildingsConfigData.CONFIG_PATH) as CityBuildingsConfigData,
 		plan.city_seed, cell_id)
 	var bf := CityBuildingFields.make(bl, zones, field, cs.blocks, load(CityLookConfigData.CONFIG_PATH) as CityLookConfigData)

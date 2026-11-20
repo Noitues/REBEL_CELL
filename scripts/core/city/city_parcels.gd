@@ -20,6 +20,8 @@ const USE_RESIDENTIAL := 2
 const USE_INDUSTRIAL := 3
 ## Blocks per worker chunk of `make` (the split follows the block count only: the merge is in chunk order).
 const CHUNK_BLOCKS := 96
+## BASE2a: a footprint within this share of a lot of a cleared lot's edge only touches it (parcels abut block edges that lie on lot lines).
+const CLEAR_EDGE_EPS := 0.001
 
 var city_seed: int = 0
 var cfg: CityParcelsConfigData = null
@@ -54,12 +56,15 @@ var _zones: CityZoneMap = null
 var _mpc: float = 1.0
 var _keep: PackedByteArray = PackedByteArray()
 var _sites: Dictionary = {}
+## BASE2a: lots the raster clears for an elevated road or wall (lot -> true); a parcel whose footprint touches one is dropped.
+var _clear: Dictionary = {}
 
 
 ## The parcels of `p_blocks`. `p_zones` gives the land use mix and the campus precincts; `keep` (per zone cell, 1 = buildable) drops
-## parcels on cells the raster leaves open (an empty array keeps all); `sites` (lot -> true) are the Site lots; `mpc` the metres per lot.
+## parcels on cells the raster leaves open (an empty array keeps all); `sites` (lot -> true) are the Site lots; `clear` (lot -> true) the lots the
+## corridor rule clears (an elevated road, rail or wall runs over them: no building may stand on or reach into one); `mpc` the metres per lot.
 static func make(p_blocks: CityBlocks, p_zones: CityZoneMap, p_cfg: CityParcelsConfigData, p_seed: int, mpc: float,
-		keep: PackedByteArray = PackedByteArray(), sites: Dictionary = {}) -> CityParcels:
+		keep: PackedByteArray = PackedByteArray(), sites: Dictionary = {}, clear: Dictionary = {}) -> CityParcels:
 	var out := CityParcels.new()
 	out.city_seed = p_seed
 	out.cfg = p_cfg
@@ -68,6 +73,7 @@ static func make(p_blocks: CityBlocks, p_zones: CityZoneMap, p_cfg: CityParcelsC
 	out._mpc = mpc
 	out._keep = keep
 	out._sites = sites
+	out._clear = clear
 	out.first.resize(p_blocks.count())
 	out.count_of.resize(p_blocks.count())
 	out.court.resize(p_blocks.count())
@@ -83,6 +89,7 @@ static func make(p_blocks: CityBlocks, p_zones: CityZoneMap, p_cfg: CityParcelsC
 		w._mpc = mpc
 		w._keep = keep
 		w._sites = sites
+		w._clear = clear
 		w.first.resize(p_blocks.count())
 		w.count_of.resize(p_blocks.count())
 		w.court.resize(p_blocks.count())
@@ -455,7 +462,7 @@ func _filter(bi: int, start: int) -> void:
 		var k := _zones.index(hi, hj)
 		if k < 0 or (not _keep.is_empty() and _keep[k] == 0):
 			continue
-		if _hits_site(polys[i]):
+		if _hits_site(polys[i]) or _hits_clear(polys[i]):
 			continue
 		home[i] = k
 		keep_idx.append(i)
@@ -482,6 +489,23 @@ func _hits_site(poly: PackedVector2Array) -> bool:
 	for j in range(floori(lo.y / _mpc), floori(hi.y / _mpc) + 1):
 		for i in range(floori(lo.x / _mpc), floori(hi.x / _mpc) + 1):
 			if _sites.has(Vector2i(i, j)):
+				return true
+	return false
+
+
+## BASE2a: the footprint reaches a lot of `_clear` (a corridor lot: a deck, rail or wall runs over it). A footprint that only touches the lot's edge does not.
+func _hits_clear(poly: PackedVector2Array) -> bool:
+	if _clear.is_empty():
+		return false
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p in poly:
+		lo = Vector2(minf(lo.x, p.x), minf(lo.y, p.y))
+		hi = Vector2(maxf(hi.x, p.x), maxf(hi.y, p.y))
+	var eps := _mpc * CLEAR_EDGE_EPS
+	for j in range(floori((lo.y + eps) / _mpc), floori((hi.y - eps) / _mpc) + 1):
+		for i in range(floori((lo.x + eps) / _mpc), floori((hi.x - eps) / _mpc) + 1):
+			if _clear.has(Vector2i(i, j)):
 				return true
 	return false
 

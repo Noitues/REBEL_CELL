@@ -5,7 +5,10 @@ var _cfg: CityConfig
 
 
 func before_all() -> void:
-	_cfg = load("res://content/config/city_config.tres") as CityConfig
+	# BASE2a: the dolly / staged-street maths is built for the 6 BU lot the zoom rules were tuned at; PG0 made the shipped lot 36.4 BU (a street lot is then 60 m wide, the frame about 1.4 lots).
+	# Same rules, run at their design grain: a config copy at the legacy lot (CityScaleConfigData.legacy_lot_bu). The shipped config is untouched.
+	_cfg = (load("res://content/config/city_config.tres") as CityConfig).duplicate() as CityConfig
+	_cfg.lot_bu = _cfg.scale.legacy_lot_bu
 
 
 func _street_cam() -> CityIsoCamera:

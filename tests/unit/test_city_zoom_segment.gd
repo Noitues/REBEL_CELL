@@ -7,7 +7,10 @@ var _flat := func(_l: Vector2) -> float: return 0.0
 
 
 func before_all() -> void:
-	_cfg = load("res://content/config/city_config.tres") as CityConfig
+	# BASE2a: the segment picker and its synthetic streets (a frame about 8.4 lots wide) are built for the 6 BU lot the zoom rules were tuned at; PG0 made the shipped lot 36.4 BU (the frame is then
+	# about 1.4 lots). Same rules, run at their design grain: a config copy at the legacy lot. The shipped config is untouched.
+	_cfg = (load("res://content/config/city_config.tres") as CityConfig).duplicate() as CityConfig
+	_cfg.lot_bu = _cfg.scale.legacy_lot_bu
 
 
 ## A synthetic street: the frontage row at lot y 0 (x0..x1, mid-rise), towers / mid-rises in rows 1..3 behind, every lot of y -14..-1 open street; `gaps` are lot x columns where a cross
