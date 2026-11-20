@@ -546,3 +546,29 @@ func _figure_like_ctx(c: NetrunCutawayCtx) -> bool:
 				return true
 		z += 0.1
 	return false
+
+
+## Craft pass (A-220 panel: the street lamp's cone read as a hard flat triangle): the cone is a grid whose u runs 0..1
+## across its width at every height (the soft falloff reaches zero at both sides all the way down), not one quad.
+func test_lamp_cone_is_soft_edged() -> void:
+	var kit := NetrunModuleKit.new(def, 1)
+	var lamp: Node3D = kit.lamp(0.0, 3.0)
+	var cone: MeshInstance3D = lamp.get_node_or_null("LampCone") as MeshInstance3D
+	assert_not_null(cone, "the lamp has its cone")
+	if cone == null:
+		lamp.free()
+		return
+	var arr: Array = cone.mesh.surface_get_arrays(0)
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	assert_gt(verts.size(), 6 * 4, "a grid, not one quad")
+	var top_y: float = -INF
+	for v: Vector3 in verts:
+		top_y = maxf(top_y, v.y)
+	var u_top: Array[float] = []
+	for i in verts.size():
+		if is_equal_approx(verts[i].y, top_y):
+			u_top.append(uvs[i].x)
+	assert_almost_eq(u_top.min(), 0.0, 0.001, "u reaches 0 at the lamp end")
+	assert_almost_eq(u_top.max(), 1.0, 0.001, "u reaches 1 at the lamp end")
+	lamp.free()

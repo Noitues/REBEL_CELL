@@ -391,17 +391,23 @@ func _build_under() -> void:
 		var v4 := Rect2(float(sw["x"]) - hw, float(sw["y"]) - hw, hw * 2.0, hw * 2.0)
 		voids.append(v4)
 		kit.cut_rim(_content, v4, zc, rim_c, rim_k * 0.6)
-		_content.add_child(kit.sewer(float(sw["x"]), float(sw["y"]), float(sw["r"]), hw, zc, float(sw.get("len", 14.0))))
+		var swn: Node3D = kit.sewer(float(sw["x"]), float(sw["y"]), float(sw["r"]), hw, zc, float(sw.get("len", 14.0)))
+		swn.name = "%s_%d" % [swn.name, _content.get_child_count()]  # one name each (the craft pass lands several)
+		_content.add_child(swn)
 	for ga: Dictionary in _list(s, "gallery", "galleries"):
 		var v3 := Rect2(float(ga["x0"]) - 0.25, float(ga["y0"]) - 0.25, float(ga["x1"]) - float(ga["x0"]) + 0.5, float(ga["y1"]) - float(ga["y0"]) + 0.5)
 		voids.append(v3)
 		kit.cut_rim(_content, v3, zc, rim_c, rim_k * 0.6)
 		# spike 5: the metro / tunnel volume is a modeled rail tunnel (ribs, track, lamps; never a train); the rest galleries
+		var gn: Node3D = null
 		if (def.dims.get("rail", {}).get("kinds", ["metro", "tunnel"]) as Array).has(String(ga.get("kind", ""))):
-			_content.add_child(kit.rail_tunnel(float(ga["x0"]), float(ga["x1"]), float(ga["y0"]), float(ga["y1"]), zc,
-				float(ga.get("depth", 4.0)), String(ga.get("id", "rail"))))
+			gn = kit.rail_tunnel(float(ga["x0"]), float(ga["x1"]), float(ga["y0"]), float(ga["y1"]), zc,
+				float(ga.get("depth", 4.0)), String(ga.get("id", "rail")))
 		else:
-			_content.add_child(kit.gallery(float(ga["x0"]), float(ga["x1"]), float(ga["y0"]), float(ga["y1"]), zc, float(ga.get("depth", 4.0))))
+			gn = kit.gallery(float(ga["x0"]), float(ga["x1"]), float(ga["y0"]), float(ga["y1"]), zc, float(ga.get("depth", 4.0)),
+				String(ga.get("style", "")))
+		gn.name = "%s_%d" % [gn.name, _content.get_child_count()]
+		_content.add_child(gn)
 	_content.add_child(kit.strata(s.get("strata", []), x0, x1, zc, float(def.dims.get("strata_back_m", 24.0)), voids))
 	var ug: Dictionary = s.get("under_dress", {})
 	for rb: Dictionary in ug.get("rubble", []):
