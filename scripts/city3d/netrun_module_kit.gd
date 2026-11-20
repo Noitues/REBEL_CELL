@@ -2049,7 +2049,9 @@ func atrium(x0: float, x1: float, y0: float, y1: float, zf: float, depth: float,
 	var root := Node3D.new()
 	root.name = "Atrium_" + key
 	var zb: float = zf - depth
-	var wall: ShaderMaterial = surface(String(at.get("wall", "concrete_wall")), 0.45, y0, y1, u([key, "wall"]) * 9.0)
+	# craft pass 3 (v5 panel, s6: the atrium under YOU read as an unlit black box): the wall's grime is light (heavy
+	# grime blacked out its lower half), and the atrium has its own floor lamp, a front fill and a lit service door
+	var wall: ShaderMaterial = surface(String(at.get("wall", "concrete_wall")), float(at.get("grime", 0.15)), y0, y1, u([key, "wall"]) * 9.0)
 	var conc: ShaderMaterial = surface("concrete_cut")
 	box_ab(root, "Back", Vector3(x0, y0, zb - 0.25), Vector3(x1, y1, zb), wall)
 	box_ab(root, "SideL", Vector3(x0 - 0.25, y0, zb - 0.25), Vector3(x0, y1, zf), conc)
@@ -2080,7 +2082,20 @@ func atrium(x0: float, x1: float, y0: float, y1: float, zf: float, depth: float,
 	var lx: float = (x0 + x1) * 0.5
 	box(root, "Lamp", Vector3(lx, y1 - 0.2, zb + depth * 0.5), Vector3(0.6, 0.08, 0.3), emit(lc, float(at.get("lamp_k", 3.0))), false)
 	box(root, "Cage", Vector3(lx, y1 - 0.13, zb + depth * 0.5), Vector3(0.7, 0.06, 0.4), steel, false)
-	omni(root, "AtriumLight", Vector3(lx, y1 - 0.8, zb + depth * 0.55), lc, float(at.get("light_e", 1.6)) * def.room_light_k, maxf(x1 - x0, y1 - y0) * 0.9)
+	omni(root, "AtriumLight", Vector3(lx, y1 - 0.8, zb + depth * 0.55), lc, float(at.get("light_e", 1.6)) * def.room_light_k, maxf(x1 - x0, y1 - y0) * float(at.get("reach_k", 0.9)))
+	# the floor: a lit service door at the foot of the back wall (its frame glows, its light spills on the floor), a
+	# work lamp under the landing, and a soft fill from the open front so the lower half is never a black hole
+	var dc: Color = at.get("door_col", Color(1.0, 0.78, 0.5))
+	var dw: float = float(at.get("door_w_m", 1.0))
+	var dh: float = minf(float(at.get("door_h_m", 2.1)), (ly - 0.14 - y0) - 0.1)
+	var dx: float = lerpf(x0 + dw, x1 - dw, u([key, "door"]))
+	box_ab(root, "DoorFrame", Vector3(dx - dw * 0.5 - 0.08, y0, zb), Vector3(dx + dw * 0.5 + 0.08, y0 + dh + 0.08, zb + 0.06), steel, false)
+	box_ab(root, "DoorGlow", Vector3(dx - dw * 0.5, y0 + 0.02, zb + 0.04), Vector3(dx + dw * 0.5, y0 + dh, zb + 0.08), emit(dc, float(at.get("door_k", 1.6))), false)
+	omni(root, "DoorSpill", Vector3(dx, y0 + dh * 0.6, zb + 0.9), dc, float(at.get("door_e", 1.6)) * def.room_light_k, float(at.get("door_reach_m", 4.0)))
+	var wx: float = lerpf(x0 + 0.5, x1 - 0.5, 1.0 - u([key, "door"]))
+	box(root, "WorkLamp", Vector3(wx, ly - 0.24, zb + ld * 0.5), Vector3(0.5, 0.06, 0.2), emit(lc, float(at.get("lamp_k", 3.0)) * 0.8), false)
+	omni(root, "AtriumFloorLight", Vector3(wx, ly - 0.6, zb + ld * 0.6), lc, float(at.get("floor_e", 2.0)) * def.room_light_k, maxf(x1 - x0, ly - y0) * float(at.get("reach_k", 0.9)))
+	omni(root, "AtriumFill", Vector3(lx, lerpf(y0, y1, 0.35), zf - 0.6), lc.lerp(Color.WHITE, 0.4), float(at.get("fill_e", 1.0)) * def.room_light_k, maxf(x1 - x0, y1 - y0) * float(at.get("reach_k", 0.9)))
 	return root
 
 

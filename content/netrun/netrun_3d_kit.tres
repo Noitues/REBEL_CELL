@@ -637,7 +637,17 @@ dims = {
 "cables": 4,
 "lamp_col": Color(0.82, 0.7, 1, 1),
 "lamp_k": 4.0,
-"light_e": 3.2
+"light_e": 3.2,
+"reach_k": 1.2,
+"grime": 0.15,
+"floor_e": 2.4,
+"fill_e": 1.2,
+"door_col": Color(1, 0.78, 0.5, 1),
+"door_w_m": 1.0,
+"door_h_m": 2.1,
+"door_k": 1.6,
+"door_e": 1.8,
+"door_reach_m": 4.0
 },
 "gallery_styles": {
 "conduit": {
