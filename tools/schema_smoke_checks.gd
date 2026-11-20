@@ -2254,6 +2254,14 @@ func _pg4q_city_look_config() -> int:
 	bl.land_rank = {}
 	if bl.validate().is_empty():
 		fails += 1
+	# A-208 (art): the facade / window look numbers (recipe values) load and validate; a type with no family is refused.
+	print("A-208 city look (expect 3 7 0.55 0.2 0.07): ", l.glass_swatches.size(), " ", l.panel_swatches.size(), " ", l.glass_min_wealth, " ", l.crest_red_share, " ", l.albedo_glow)
+	if l.glass_swatches.size() != 3 or l.panel_swatches.size() != 7 or not is_equal_approx(l.glass_min_wealth, 0.55) or not is_equal_approx(l.crest_red_share, 0.2):
+		fails += 1
+	var lf: CityLookConfigData = l.duplicate()
+	lf.family_by_type = {}
+	if lf.validate().is_empty():
+		fails += 1
 	var bb := CityBuildingsConfigData.new()
 	bb.slender_by_type = {&"corp_tower": 1.0, &"office_tower": 1.0, &"res_tower": 1.0}
 	if bb.validate().is_empty():
