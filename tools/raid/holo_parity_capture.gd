@@ -222,12 +222,16 @@ func _checks(v: BRaidView, shot: String) -> Dictionary:
 	out["camera"] = {"pitch": cam.pitch_deg, "yaw": cam.yaw_deg, "ortho_bu": cam.ortho, "ortho_lots": cam.ortho / cfg.lot_bu,
 		"perspective": cam.perspective()}
 	# the bare board: the frame with the 2D marks hidden (the legs share the outlines' hues)
+	# (by alpha: the held chip is re-shown every frame on the v5 board, BRaidView._follow_held, and read as wire in the
+	# falloff's top share; PG5c)
 	var hid: Array[CanvasItem] = []
+	var hid_a: Array[float] = []
 	var pic0: TextureRect = v.city_picture()
 	for ci: Node in v.get_children():
 		if ci is CanvasItem and ci != pic0 and (ci as CanvasItem).visible:
-			(ci as CanvasItem).visible = false
 			hid.append(ci)
+			hid_a.append((ci as CanvasItem).modulate.a)
+			(ci as CanvasItem).modulate.a = 0.0
 	# the wire's falloff is read with the lit body off (`body_lit`, round 2): the body's own fill and speckle rise toward
 	# the stop too and would read as wire; every other check sees the frame as shipped
 	var wire_img: Image = null
@@ -244,8 +248,8 @@ func _checks(v: BRaidView, shot: String) -> Dictionary:
 	bare.save_png(_out.path_join(shot + "_bare.png"))
 	if wire_img == null:
 		wire_img = bare
-	for ci2 in hid:
-		ci2.visible = true
+	for i2 in hid.size():
+		hid[i2].modulate.a = hid_a[i2]
 	await _frames(3)
 	var focus: Vector3 = v._city.ground_world(v.target_lot())
 	var pic: TextureRect = v.city_picture()

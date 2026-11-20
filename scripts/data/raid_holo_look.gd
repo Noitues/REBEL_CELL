@@ -73,7 +73,10 @@ func held_fill() -> Color:
 ## `body_h_ref_lots` of height and x (1 + `body_near_k`) at the stop (the value fade); window speckle on the walls
 ## (`win_cell_bu` cells, `win_lit` of them lit, `win_gain` in `win_col`, faded with the value); a soft bloom of the body
 ## only (`bloom_px` at 1080p, `bloom_k`). The cells and lanes are never bloomed (they are 2D over it).
-## TODO(stack): switch the window hash to the building's bf_tex lit_seed / night_k when PG4q lands on this branch.
+## PG5c (the stack's bf_tex on the plate-scale grain): `win_from_city` takes the lit windows from the city's own render
+## under the board (the building shader lights them per building from bf_tex lit_seed / night_k), a pixel lit as its
+## scene luminance runs `win_city_lo`..`win_city_hi`, roofs at `win_roof_k`; off = the world-grid hash (`win_cell_bu`,
+## `win_lit`), the round 2 body the parity tool compares.
 @export var body_lit: bool = true
 @export var body_h_ref_lots: float = 0.5
 @export var body_h_k: float = 2.5
@@ -84,6 +87,9 @@ func held_fill() -> Color:
 @export var win_roof_k: float = 0.5
 @export var win_gain: float = 1.1
 @export var win_col: Color = Color(0.75, 0.95, 1.0)
+@export var win_from_city: bool = true
+@export var win_city_lo: float = 0.12
+@export var win_city_hi: float = 0.34
 @export var bloom_px: float = 6.0
 @export var bloom_k: float = 0.35
 
@@ -241,6 +247,8 @@ func validate() -> PackedStringArray:
 		out.append("cell_held_edge_k >= 1 (held lifts the edges), pencil_value_lift >= 0, pencil_lighten in 0..1")
 	if not TYPE_STEPS.has(sticker_step) or loop_grow_px < 0.0:
 		out.append("sticker_step must be a UiTheme step, loop_grow_px >= 0")
+	if win_city_lo < 0.0 or win_city_hi <= win_city_lo:
+		out.append("win_city_lo >= 0 and win_city_hi > win_city_lo (the city's lit windows' luminance ramp)")
 	return out
 
 

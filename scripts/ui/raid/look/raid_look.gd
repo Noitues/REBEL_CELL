@@ -555,11 +555,16 @@ const STEP_PLAN := "plan"
 @export var plan_frame_last_pull: float = 1.0
 @export var plan_frame_pull_steps: int = 6
 @export var plan_frame_end_inset_px: float = 6.0
+## PG5c (the plate-scale city): when even the full fit (no pull) leaves END . HQ outside that window (its ring's lift and
+## the stop inset on a denser city), the camera widens by `plan_frame_end_zoom_k` a step, up to `plan_frame_end_zoom_steps`
+## steps, until it is inside: an orthographic widening pulls every point toward the frame's centre, at any cell size.
+@export var plan_frame_end_zoom_k: float = 1.06
+@export var plan_frame_end_zoom_steps: int = 12
 @export var plan_frame_top_px: float = 70.0
 @export var plan_frame_side_px: float = 10.0
-## Critic r6 (B5's closer zoom): 14 -> 8.
+## Critic r6 (B5's closer zoom): 14 -> 8. RC1 (single-lot cells): the share 0.03 -> 0.08, the 1-lot board no longer pads the frame, so the stops need the room (the stop inset).
 @export var plan_frame_margin_bu: float = 8.0
-@export var plan_frame_margin_share: float = 0.03
+@export var plan_frame_margin_share: float = 0.08
 @export var plan_frame_min_ortho: float = 60.0
 ## RS1b pass 6 (judge raid_ig9: "zoom so the site fills about 25-30% of the frame", B5's scale): on a compact raid's
 ## plan the camera centres on the target site (the cells lit for placing; BRaidView.site_world) and zooms in until

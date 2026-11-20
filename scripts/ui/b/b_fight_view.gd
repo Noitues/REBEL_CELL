@@ -890,7 +890,7 @@ func _build_corp(s: TakeoverState) -> void:
 		if s.outcome == "won":
 			# CO2-b4: the WHEEL TAKEN stamp says the win and the visitor record keeps the health: no FIGHT WON box beside them
 			v.remove_child(hud)
-			hud.queue_free()
+			hud.free()  # off the tree and never shared: freed now, not at the frame's end (a headless flow runs many moves per frame)
 		else:
 			_result_card(h, s)
 		_hud_aim = null

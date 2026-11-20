@@ -2016,6 +2016,7 @@ static func rv5_params(hl: RaidHoloLook, grid_bu: float, lot: float, focus: Vect
 		"above": hl.above_bu, "ping": Vector4(rad, half, amp, hl.ping_wire),
 		"body": Vector4(1.0 if hl.body_lit else 0.0, hl.body_h_ref_lots * lot, hl.body_h_k, hl.body_near_k),
 		"win": Vector4(hl.win_cell_bu, hl.win_lit, hl.win_gain, hl.win_roof_k), "win_col": _v3(hl.win_col),
+		"win_src": Vector3(1.0 if hl.win_from_city else 0.0, hl.win_city_lo, hl.win_city_hi),
 		"bloom": Vector2(hl.bloom_px * s, hl.bloom_k)}
 
 
@@ -2312,7 +2313,7 @@ func _plan_camera(cfg: CityConfig, g: RaidGrid, r: Rect2, free: Rect2, at: Vecto
 			lk.plan_frame_min_ortho, cfg.raid_fit_route_max)
 	var best: CityIsoCamera = fit.call(0.0)
 	if n < 2 or lk.plan_frame_last_pull <= 0.0:
-		return best
+		return _end_inside(best, lk, r, free, inside, end_w)
 	var top: CityIsoCamera = fit.call(lk.plan_frame_last_pull)
 	if inside.has_point(_seat_project(top, r.size.x / free.size.x, r, free, end_w)):
 		return top
@@ -2326,7 +2327,17 @@ func _plan_camera(cfg: CityConfig, g: RaidGrid, r: Rect2, free: Rect2, at: Vecto
 			best = cam
 		else:
 			hi = mid
-	return best
+	return _end_inside(best, lk, r, free, inside, end_w)
+
+
+## PG5c: camera `cam` widened (RaidLook plan_frame_end_zoom_k a step, up to plan_frame_end_zoom_steps) until END . HQ's
+## point `end_w` lands inside `inside` once seated; unchanged when it already does. Changes `cam` only.
+static func _end_inside(cam: CityIsoCamera, lk: RaidLook, r: Rect2, free: Rect2, inside: Rect2, end_w: Vector3) -> CityIsoCamera:
+	for i in lk.plan_frame_end_zoom_steps:
+		if inside.has_point(_seat_project(cam, r.size.x / free.size.x, r, free, end_w)):
+			break
+		cam.ortho *= maxf(1.0, lk.plan_frame_end_zoom_k)
+	return cam
 
 
 ## `w` projected (picture px) by `cam` once seated as _place seats it (ortho times `k`, viewport `r`, panned so `free`'s
