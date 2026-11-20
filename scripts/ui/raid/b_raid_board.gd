@@ -58,6 +58,9 @@ var holo_k: float = 0.0
 var holo_core: Dictionary = {}
 var holo_badges: Array[Dictionary] = []
 var holo_free_at: Vector2 = Vector2.INF
+## RC1: the FREE CELLS chip's rect as last drawn (board px; empty when none), so the view's wax keeps off it as it
+## keeps off the HUD's plates.
+var holo_free_rect: Rect2 = Rect2()
 ## RV5 (A-211, set by the view): the v5 planning board's marks: flat cells, no hover hatch, ghost, snap ring or held
 ## counter (the held item's legal cells carry placement; the tray shows IN HAND).
 var rv5: bool = false
