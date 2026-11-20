@@ -160,8 +160,7 @@ func test_ramps_land_on_road_lots() -> void:
 
 
 func test_park_slivers_between_two_streets_are_gone() -> void:
-	if _retired("the park-sliver budget of 20 tuned on the P0 raster (35 then); PG6 dresses a few open lots as one-lot parks beside streets by design, seed 1 counts 20"):
-		return
+	# PG6c: the budget (20) holds with the PG6 open lots on; an open lot between two streets never dresses as a park.
 	for s in SEEDS:
 		var r: Dictionary = _lint(s)[&"park_street_both_sides"]
 		assert_lt(r["count"], 20, "seed %d: %d park lots with a street on both sides (the P0 layout had about 35)" % [s, r["count"]])

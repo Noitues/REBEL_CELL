@@ -15494,3 +15494,5 @@ or parks or fountains or monuments or something." Then: "Lets make the changes p
 - **Lamp cone.** The cone is now a grid (`cone_cols`, `cone_rows`) with u across its full width at every height.
   The single quad bent the falloff into a hard wedge. The glow shader's cone mode is now a gaussian across with a
   faint haze grain.
+
+- **PG6c (2026-11-20, port-b/pg6c): the pending park-sliver test (test_city_layout_p1) was a real PG6 defect, fixed and un-pended.** Isolated on a config copy (the loaded resource flipped in a probe, never saved): `park_street_both_sides` with `open_fill` off 15 / 6 / 12 (seeds 1 / 2 / 3), on 20 / 9 / 17, so PG6's dressed parks added 5 / 3 / 5 slivers (seed 1 hit the strict < 20 budget). Fix in `CityA2Builder._settle_open`: an open lot with streets on both opposite sides (W+E or N+S, the lint's own definition) never draws "park" (the type draw skips the park weight; parking if nothing else); the other lots draw as before. The test keeps its bound (< 20) and runs again. Rules: netrun rules-only hash and raid goldens are untouched (this changes lot dressing only, not seating).
