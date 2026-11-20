@@ -23,6 +23,8 @@ const ROOM_W_BU := 2.6
 const ROOM_FILL := 0.8
 ## The smallest marker on screen (px): a sparse street (the Solace lawn) is framed wide, the markers keep this size.
 const ROOM_MIN_PX := Vector2(40, 22)
+## LAND1: the most of the pitch between two adjacent section-slot rooms (one lot) a slot's minimum hit width may take.
+const SLOT_PITCH_SHARE := 0.9
 ## Art (the in-street pose): the largest marker on screen (px), so a room near the lens stays a marker on its building.
 const ROOM_MAX_PX := Vector2(120, 66)
 ## The diagram's room size (px) in golden mode.
@@ -1781,10 +1783,15 @@ static func pose_room_rect(cfg: CityConfig, cam: CityIsoCamera, rec: Dictionary,
 	if c == Vector2.INF or z <= 0.0:
 		return Rect2()
 	var sz := _box_px(cfg, rec, _g(ground, rec["pos"]), px)
+	var ppb: float = cam.viewport.x / (2.0 * z * tan(deg_to_rad(cam.fov_deg) * 0.5)) if cam.perspective() else 1.0 / maxf(cam.bu_per_px(), 0.0001)
 	if sz == Vector2.ZERO:
-		var ppb: float = cam.viewport.x / (2.0 * z * tan(deg_to_rad(cam.fov_deg) * 0.5)) if cam.perspective() else 1.0 / maxf(cam.bu_per_px(), 0.0001)
 		sz = Vector2(ROOM_W_BU, cfg.zr_floor_bu * ROOM_FILL) * ppb
-	sz = sz.clamp(ROOM_MIN_PX, ROOM_MAX_PX)
+	var lo: Vector2 = ROOM_MIN_PX
+	if _is_slot(rec):
+		# LAND1: a row of underground rooms on adjacent lots sits one lot apart; framed wide (the whole run in view) a lot is
+		# under ROOM_MIN_PX, so the minimum never exceeds a share of the pitch (the hit rects stay distinct nodes)
+		lo.x = minf(lo.x, cfg.lot_bu * ppb * SLOT_PITCH_SHARE)
+	sz = sz.clamp(lo, ROOM_MAX_PX)
 	return Rect2(c - sz * 0.5, sz)
 
 

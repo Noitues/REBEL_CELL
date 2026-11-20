@@ -899,6 +899,7 @@ func _boxed(id: int, rec: Dictionary, ground: Callable) -> Dictionary:
 		var m: CityModel = _city.model
 		var cell: Rect2i = rec["cell"]
 		var best: int = -1
+		var cell_rect: Rect2 = BStreetRooms.cell_rect_of(m.cfg, cell)
 		for ck in CityModel.chunk_keys(m.cfg, cell):
 			if not m.chunks.has(ck):
 				continue
@@ -906,12 +907,10 @@ func _boxed(id: int, rec: Dictionary, ground: Callable) -> Dictionary:
 				var pr: Dictionary = m.prisms[n]
 				if bool(pr.get("hq", false)) or not (pr["cell"] as Rect2i).intersects(cell):
 					continue
-				var y_n: float = float(pr["y0"])
-				var y_b: float = float(m.prisms[best]["y0"]) if best >= 0 else INF
-				if best < 0 or y_n < y_b - 0.001 or (absf(y_n - y_b) <= 0.001 and n < best):
+				if BStreetRooms.host_beats(m.prisms, n, best, cell_rect):
 					best = n
 		if best >= 0:
-			foot = m.prisms[best]["poly"]
+			foot = BStreetRooms.foot_in_cell(m.prisms[best]["poly"], cell_rect)
 			base = float(m.prisms[best]["y0"])
 	var lot: Vector2i = rec["lot"]
 	var tp: Array = CityPlan.for_seed(city_seed()).territory_pair(lot.x, lot.y) if CityView3D.can_render() else []
