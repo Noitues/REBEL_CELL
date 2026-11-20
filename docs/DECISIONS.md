@@ -15747,3 +15747,27 @@ The designer said: "Keep them Red and actually make them bright lights." Red bea
   - The A-223.5 frame-avg rise of 1.2 ms is within this run-to-run noise. The cost there scales with the glow fill; the blink was not measured on its own.
 - **Window flicker:** the lit-window difference between the off and on map halves is window flicker, not the beacon pass. Pixels changed other than by a red gain: A/A 75 600 to 94 700; beacon runs 72 200 to 93 400.
 - Show-me: D:/rc_tmp/critic/final/showme/q5_beacons_red2.png.
+
+## A-213 park trees: merged canopies, not crowds (art/city-kit-1, 2026-11-20)
+- **The problem.** Judges read the dark specks on the waterfront apron lawn as crowds. Build traced them to `CityParkKit` tree clumps:
+  - 3-5 separate domes per clump, radius 0.63-1.32 BU;
+  - taller than wide (`park_tree_h` 2.1);
+  - dark on the near-black lawn, a person-sized dot at map and district.
+- **Ownership.** `CityParkKit` and `CityApronDress` are art's (G1 rounds). `CityConfig` / `city_config.tres` are build-touched (PG0, BASE2a, A213B), so the new look values live in the art kit config (`CityKitConfigData`, group "Park trees (A-213)") and no build file changes. `CityConfig.park_tree_*` stay as the switch-off look; the land vegetation (`CityVegetationKit`) is unchanged.
+- **The fix.** With `park_canopy_on` (ships true), each clump is one merged canopy (`CityParkKit.canopies`, hashed, no RNG):
+  - a main dome of half-width `park_canopy_r_bu` (3.4-4.6 BU);
+  - 3-5 lobes of 0.7x its size, with centres inside the main dome (`park_canopy_spread` 0.6 < 1), so a canopy is one silhouette;
+  - flat (height 0.55x the half-width);
+  - teal-greens `park_canopy_cols`, lighter than the lawn;
+  - an inked lower rim (`park_canopy_rim` 0.45, `_dome`'s new `rim`; 1 = the old look for the other callers).
+  - The Solace parks keep their own greens.
+- **Guard.** `test_city_park_canopy` checks, for every seed 7 park:
+  - each canopy is at least `park_canopy_min_district_px` (18 px) wide at the district pose (ortho 440 at 1920 px), so no person-scale speck;
+  - every lobe overlaps its main dome;
+  - crowns are wider than tall;
+  - colours are not near-black (value over 0.3, twice the lawn's) and green, not red;
+  - canopies are hashed, and the switch restores the old clumps.
+  - This is a geometric check; `CityRoofPropShapes.figure_reason` and a pixel check were not extended.
+- **Schema.** `CityKitConfigData` gains the "Park trees (A-213)" fields, and `validate` covers them. Schema smoke check: "kit1 park canopy".
+- **Show-me:** D:/rc_tmp/critic/final/showme/a213_park_trees.png (seed 1: build's city-pose crop, the district frame of the same apron, and a 2x crop of the lawn).
+- **Open question for the designer:** under the night grade the canopies read slate blue-green rather than green; the colours are config (`park_canopy_cols`).

@@ -201,6 +201,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_park_canopy.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_roof_prop_shapes.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
