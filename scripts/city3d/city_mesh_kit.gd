@@ -11,6 +11,13 @@ extends RefCounted
 ## UV = the wall's start corner (unit footprint x/z), UV2 = the wall's edge vector.
 
 const ROOF := 1.0
+## The facet mesh pushes interior wall points along the wall normal by `facet_normal_jitter` times this, in unit footprint space.
+const NORMAL_JITTER_SCALE := 0.1
+
+
+## How far (BU) a wall's facet points can stand out of its plane: the unit-space normal jitter times the wall's depth (`depth` BU, the footprint's extent across it).
+static func wall_bulge(cfg: CityConfig, depth: float) -> float:
+	return cfg.facet_normal_jitter * NORMAL_JITTER_SCALE * depth
 
 
 ## Integer hash to 0-1 (the city's view hash; NeonCity._h style).
@@ -616,7 +623,7 @@ static func family_mesh(cfg: CityConfig, key: int, lod: int) -> ArrayMesh:
 	var k := "%d|%d|%d|%d|%s" % [key, lod, rows, cols, cfg.resource_path]
 	if not _unit_cache.has(k):
 		var jit := cfg.facet_jitter if rows > 1 else 0.0
-		_unit_cache[k] = unit_prism(sides, rows, cols, jit, cfg.facet_normal_jitter * 0.1 if rows > 1 else 0.0, key)
+		_unit_cache[k] = unit_prism(sides, rows, cols, jit, cfg.facet_normal_jitter * NORMAL_JITTER_SCALE if rows > 1 else 0.0, key)
 	return _unit_cache[k]
 
 

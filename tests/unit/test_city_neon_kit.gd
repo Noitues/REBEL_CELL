@@ -382,3 +382,45 @@ func test_park_dress_is_deterministic_and_clears_the_deck_strip() -> void:
 	CityParkDress.plan(CITY_CONFIG, 7, small, {}, {})
 	assert_eq(CityParkDress.no_tree.size(), 0, "a small park stays as it is")
 	CityParkDress.no_tree.clear()
+
+
+## A-213 (A213C, 2026-11-20): a wall screen stands clear of its wall over its whole height. The tower's wall leans in with height and the facet mesh pushes
+## interior points out along the normal; a screen inside either had its lower part hidden by ragged dark shapes that read as figures. At the screen's foot
+## the quad plane is at least the wall's lean-corrected position plus the facet bulge out of it.
+func test_wall_screens_clear_the_wall_lean_and_facet_bulge() -> void:
+	var m := CityModel.build(CITY_CONFIG, 1)
+	var plaza_lots: Array = []
+	for pz: Dictionary in m.plazas:
+		plaza_lots.append(pz["lot"])
+	var q := CityNeonKit.plan(CITY_CONFIG, m.prisms, m.streets, func(l: Vector2) -> float: return m.ground_at(l), 1, plaza_lots, m.crossings, m.fields)
+	var checked := 0
+	var leaning := 0
+	for qq: Dictionary in q:
+		if String(qq.get("cat", "")) != "screen":
+			continue
+		var pr: Dictionary = m.prisms[int(qq["own"])]
+		var poly: PackedVector2Array = pr["poly"]
+		var pts: Array = qq["pts"]
+		var p0: Vector3 = pts[0]
+		var dir := Vector2((pts[1] as Vector3).x - p0.x, (pts[1] as Vector3).z - p0.z).normalized()
+		var c := (poly[0] + poly[1] + poly[2] + poly[3]) * 0.25
+		var foot := Vector2(p0.x, p0.z)
+		for e in 4:
+			var a := poly[e]
+			var b := poly[(e + 1) % 4]
+			if absf((b - a).normalized().dot(dir)) < 0.99:
+				continue
+			var nrm := (b - a).orthogonal().normalized()
+			if nrm.dot((a + b) * 0.5 - c) < 0.0:
+				nrm = -nrm
+			if (foot - (a + b) * 0.5).dot(nrm) < -1.0 or (foot - (a + b) * 0.5).dot(nrm) > 1.0:
+				continue
+			var wall := CityNeonKit.wall_at(c, (a + b) * 0.5, float(pr["taper"]), float(pr["y0"]), float(pr["h"]), p0.y)
+			var bulge := CityMeshKit.wall_bulge(CITY_CONFIG, maxf((poly[1] - poly[0]).length(), (poly[3] - poly[0]).length()))
+			assert_gte((foot - wall).dot(nrm), bulge, "screen of prism %d stands outside the wall plus the facet bulge at its foot" % int(qq["own"]))
+			checked += 1
+			if float(pr["taper"]) < 0.99:
+				leaning += 1
+			break
+	assert_gt(checked, 10, "the seed has wall screens to check")
+	assert_gt(leaning, 0, "and some stand on a leaning wall")

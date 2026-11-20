@@ -89,7 +89,7 @@ static func mesh(cfg: CityConfig, key: int, lod: int) -> ArrayMesh:
 	b.rows = rows
 	b.cols = cols
 	b.jitter = cfg.facet_jitter if rows > 1 else 0.0
-	b.njitter = cfg.facet_normal_jitter * 0.1 if rows > 1 else 0.0
+	b.njitter = cfg.facet_normal_jitter * CityMeshKit.NORMAL_JITTER_SCALE if rows > 1 else 0.0
 	b.salt = key
 	var kind := kr / ROOFS
 	var roof := kr % ROOFS
