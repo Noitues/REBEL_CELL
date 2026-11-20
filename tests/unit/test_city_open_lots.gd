@@ -49,7 +49,10 @@ func test_open_lots_are_few_typed_and_off_the_ruled_lots() -> void:
 		assert_ne(_plan.a2.territory(l.x, l.y), CitySolaceDistrict.TERR, "%s: not the Solace district" % l)
 		assert_ne(kind[_k(l)], CityA2Builder.K_PLAZA, "%s: no HQ lot" % l)
 		assert_ne(kind[_k(l)], CityA2Builder.K_BUILDING, "%s: no building homed there" % l)
-		assert_false(front.has(_k(l)), "%s: no lot record" % l)
+		# S8U (designer 2026-11-18) overturned "no lot record": a parking / plaza lot may hold an underground seat (its entrance), never a
+		# surface building: the record, when there is one, is the underground kind.
+		if front.has(_k(l)):
+			assert_true((_lots["cells"][int(front[_k(l)])] as Dictionary).has("underground"), "%s: a lot record is only an underground seat" % l)
 		if t == &"park":
 			assert_eq(kind[_k(l)], CityA2Builder.K_PARK, "%s: a park lot is K_PARK (the park kit lays it)" % l)
 	assert_eq(types.size(), CityZonesConfigData.OPEN_TYPES.size(), "every type is drawn somewhere in the city")
