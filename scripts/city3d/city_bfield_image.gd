@@ -7,7 +7,7 @@ extends RefCounted
 ##   texel 1: wealth, look land use (CityZoneMap byte, PG4s: cbd / commercial in corp territory), lit_seed's low 24 bits (exact in a float), flags (1 corp, 2 campus, 4 top part, 8 has a podium below)
 ##   texel 2: d_hq (m), p_tower, retail_front, night_k
 ##   texel 3: party fractions per world direction (+x, -x, +z, -z): the share of the wall a neighbour hides (no windows there)
-## A prism of a non-S5 building (the stack off, the HQ stand-ins) is all zero with type 255.
+## A prism with no S5 building (`bid` < 0) reads the record of its own `fld` (BASE3, `CityInfillField`); an HQ stand-in, or the stack off, is all zero with type 255.
 
 const PER_ROW := 1024
 const TEXELS := 4
@@ -31,7 +31,21 @@ static func of(m: CityModel) -> Image:
 		var x := (n % PER_ROW) * TEXELS
 		var y := n / PER_ROW
 		if bid < 0:
-			img.set_pixel(x, y, Color(255.0, 0.0, 0.0, 0.0))
+			var fld: Dictionary = pr.get("fld", {})
+			if fld.is_empty():
+				img.set_pixel(x, y, Color(255.0, 0.0, 0.0, 0.0))
+				continue
+			# BASE3: a building the stack did not make (infill, Site, entrance, Solace) carries its own field record.
+			var xf := 0
+			if fld["corp"] != &"":
+				xf |= FLAG_CORP
+			if int(pr["part"]) == int(pr["parts_n"]) - 1:
+				xf |= FLAG_TOP
+			if int(pr["part"]) > 0:
+				xf |= FLAG_PODIUM
+			img.set_pixel(x, y, Color(float(fld["type"]), fld["age"], float(fld["storeys"]), 1.0 if fld["retail_ground"] else 0.0))
+			img.set_pixel(x + 1, y, Color(fld["wealth"], float(fld["land_use"]), float(int(fld["lit_seed"]) & 0xFFFFFF), float(xf)))
+			img.set_pixel(x + 2, y, Color(fld["d_hq"], fld["p_tower"], fld["retail_front"], fld["night_k"]))
 			continue
 		var flags := 0
 		if f.corp[bid] != &"":

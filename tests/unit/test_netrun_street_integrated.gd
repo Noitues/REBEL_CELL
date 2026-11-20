@@ -44,9 +44,9 @@ func _host(m: CityModel, cell: Rect2i) -> Array:
 		var pr: Dictionary = m.prisms[n]
 		if bool(pr.get("hq", false)) or not (pr["cell"] as Rect2i).intersects(cell):
 			continue
-		if best < 0 or float(pr["y0"]) < float(m.prisms[best]["y0"]) - 0.001:
+		if BStreetRooms.host_beats(m.prisms, n, best, BStreetRooms.cell_rect_of(_cfg, cell)):
 			best = n
-	return [] if best < 0 else [m.prisms[best]["poly"], float(m.prisms[best]["y0"])]
+	return [] if best < 0 else [BStreetRooms.foot_in_cell(m.prisms[best]["poly"], BStreetRooms.cell_rect_of(_cfg, cell)), float(m.prisms[best]["y0"])]
 
 
 ## Every room of the SITES' streets of each campaign with its box on its drawn building: {seed, rec, ground}
@@ -388,6 +388,14 @@ func test_game_rooms_stand_at_their_storey_and_in_their_tier_slot() -> void:
 				for n in CityNetrunPlate.prisms_on(m, rec["cell"]):
 					low = minf(low, float(m.prisms[n]["y0"]))
 				var want: float = low + float(int(rec["storey"])) * _cfg.zr_floor_bu + _cfg.zr_room_sill_bu
+				# S8R: with an S5 unit the room is its real storey (BStreetRooms.unit_span), else the zr_floor_bu fallback
+				var prs: Array[Dictionary] = []
+				for n in CityNetrunPlate.prisms_on(m, rec["cell"]):
+					prs.append(m.prisms[n])
+				var us: Dictionary = BStreetRooms.unit_span(rec, prs)
+				if not us.is_empty():
+					want = float(us["base"])
+					assert_almost_eq(float(box["top"]), float(us["top"]), 0.001, "room %d one real storey tall" % node.id)
 				assert_almost_eq(float(box["base"]), want, 0.001, "room %d cut at storey %d (not ROOM_LIFT_FLOORS)" % [node.id, int(rec["storey"])])
 				assert_false(bool(box["underground"]))
 	assert_gt(n_front, 0, "frontage rooms checked")

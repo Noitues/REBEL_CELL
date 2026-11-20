@@ -129,8 +129,16 @@
 			"seconds": 40.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_s8r_rooms_real_storeys.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_underground_seat.gd": {
 			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_infill_field.gd": {
+			"seconds": 40.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_city_open_lots.gd": {
