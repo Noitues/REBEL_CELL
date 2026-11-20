@@ -23,7 +23,8 @@ const TIERS := 3
 ## S8U (open parking / plaza lots hold underground buildings, so the netrun frontage seats rooms on those lots): re-taken 2026-11-20; test_rules_only_hash_is_the_pre_pg4_one and test_raid_golden still hold.
 ## DENSE1 (the deck clearing narrowed to the deck's own footprint, buildings stand beside the decks, so the frontage seats on parcels there): re-taken 2026-11-20; test_rules_only_hash_is_the_pre_pg4_one and test_raid_golden still hold.
 ## DENSE2 (the elevated street row 45 -> 23 m and the highway corridor 30 -> 21 m, so parcels stand nearer the decks): re-taken 2026-11-20; test_rules_only_hash_is_the_pre_pg4_one and test_raid_golden still hold.
-const BASE_RUNS_SHA := "8cb6094e55db6b9ad343bef563a478d1c6610c6d42c76ebc622bf07a513c5866"
+## DENSE3 (designer 2026-11-20: highway road band narrowed to the deck footprint, rails and walls narrowed; buildings come up to them): re-taken 2026-11-20; test_rules_only_hash_is_the_pre_pg4_one and test_raid_golden still hold.
+const BASE_RUNS_SHA := "bfceb8514eb0276f996d575ab0545829e06b2db354a3021f8533be865f60511b"
 
 var ccfg: BCityConfigData = null
 var _states: Dictionary = {}

@@ -50,7 +50,7 @@ static func raster(cfg: CampaignConfigData, city_rect: Rect2i, blend: float) -> 
 		var a2 := CityPlanA2.shared(cfg.city_a2_path)
 		if a2.errors.is_empty():
 			r = CityA2Raster.make(a2, city_rect.grow(cfg.city_a2_raster_margin), cfg.city_a2_metres_per_lot,
-				Vector2(city_rect.get_center()), cfg.city_a2_territories, cfg.city_a2_river_kinds, cfg.city_a2_road_half_min, blend)
+				Vector2(city_rect.get_center()), cfg.city_a2_territories, cfg.city_a2_river_kinds, cfg.city_a2_road_half_min, blend, cfg.city_a2_road_half_m)
 			_rasters[k] = r
 	_mutex.unlock()
 	return r

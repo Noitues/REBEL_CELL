@@ -7,7 +7,7 @@ extends GutTest
 const SEEDS: Array[int] = [1, 2, 3]
 ## Pinned 12-hex prefixes of the digests of the streets (a rule change moves them on purpose: re-pin with the DECISIONS entry).
 ## PG5b (2026-11-19): re-pinned at the plate grain (50 m plot, block_cells x2, collector_cells 8-10).
-const STREET_DIGESTS: Dictionary = {1: "a3c164f98ccf", 2: "947bd8e1ce15", 3: "61d1f993ebe5"}  # DENSE2: elevated row 45 -> 23 m, re-pinned 2026-11-20
+const STREET_DIGESTS: Dictionary = {1: "b7059646234e", 2: "5e219152bd48", 3: "47b6f8c6975b"}  # DENSE3: road raster = deck footprint, rail 7 m / wall 6 m, re-pinned 2026-11-20
 
 var _cfg: CampaignConfigData
 var _shipped: CampaignConfigData

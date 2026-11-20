@@ -548,6 +548,10 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 @export var city_a2_raster_margin: int = 16
 @export var city_a2_river_kinds: PackedStringArray = PackedStringArray(["river"])
 @export var city_a2_road_half_min: float = 0.5
+## DENSE3 (designer 2026-11-20, A-223.7): elevated road class (ring / motorway / truck) -> the deck's half width in plan metres. A
+## road of such a class takes only the lots whose square lies within that half width of its polyline, so the raster road is the deck's
+## own footprint (the old floor `city_a2_road_half_min` made it 1 to 2 lots wide). {} = every road keeps the floor and its width.
+@export var city_a2_road_half_m: Dictionary = {}
 @export var city_a2_territories: Dictionary = {"centre": "rebel_cell", "halcyon": "halcyon", "solace": "solace",
 	"orbital": "orbital", "meridian": "meridian"}
 ## Per seed: an HQ centre within `city_a2_hq_jitter` lots of its A2 HQ (draws, then the A2 spot, then the nearest fit),
@@ -1131,6 +1135,9 @@ func _validate_city_gen(errors: PackedStringArray) -> void:
 func _validate_city_a2(errors: PackedStringArray) -> void:
 	if city_a2_metres_per_lot <= 0.0 or city_a2_raster_margin < 0 or city_a2_road_half_min <= 0.0 or city_a2_budget_s <= 0.0:
 		errors.append("city_a2_metres_per_lot, city_a2_road_half_min and city_a2_budget_s must be > 0, city_a2_raster_margin >= 0.")
+	for cls in city_a2_road_half_m:
+		if float(city_a2_road_half_m[cls]) <= 0.0:
+			errors.append("city_a2_road_half_m[%s] must be > 0." % cls)
 	if city_a2_hq_jitter < 0.0 or city_a2_hq_tries < 0 or city_a2_hq_gap < 0 or city_a2_hq_search < 0:
 		errors.append("city_a2_hq_jitter, city_a2_hq_tries, city_a2_hq_gap and city_a2_hq_search must be >= 0.")
 	if city_a2_block_lots.x < 2 or city_a2_block_lots.x > city_a2_block_lots.y:

@@ -359,6 +359,48 @@ func _buildings_under_decks(p: CityPlan, kind: PackedByteArray, R: Rect2i) -> in
 	return bad
 
 
+## DENSE3: an elevated road (ring / motorway / truck) takes exactly the raster lots whose square lies within the deck's half width
+## (`city_a2_road_half_m`) of its polyline: no lot the deck does not touch is a road lot, and every lot it touches is (the polyline is
+## walked in lot space, so a lot grazed at the corner counts too).
+func test_elevated_road_raster_is_the_deck_footprint() -> void:
+	var p := CityPlan.for_seed(SEED)
+	var ras := p.a2
+	var half := float(_cfg.city_a2_road_half_m[&"ring"]) / ras.metres_per_lot
+	var checked := 0
+	for rd: Dictionary in ras.a2.roads:
+		if not _cfg.city_a2_road_half_m.has(rd["class"]) or not ras.road_lots.has(rd["id"]):
+			continue
+		var pts := PackedVector2Array()
+		for m: Vector2 in rd["polyline"]:
+			pts.append(ras.lot_of(m))
+		var on_road := {}
+		for l: Vector2i in ras.road_lots[rd["id"]]:
+			on_road[l] = true
+		var far := 0
+		for l: Vector2i in on_road:
+			var d := INF
+			for s in pts.size() - 1:
+				d = minf(d, CityA2Corridors.seg_square_dist(pts[s], pts[s + 1], l.x, l.y))
+			# the corner lot that keeps a diagonal run 4-connected sits up to one lot's diagonal off the line
+			if d > half and d > 0.75:
+				far += 1
+		assert_eq(far, 0, "road %s: no raster lot beyond the deck footprint (and a diagonal's corner lot)" % rd["id"])
+		var touched := 0
+		var missing := 0
+		for s in pts.size() - 1:
+			var a := pts[s]
+			var b := pts[s + 1]
+			for j in range(floori(minf(a.y, b.y)) - 1, floori(maxf(a.y, b.y)) + 2):
+				for i in range(floori(minf(a.x, b.x)) - 1, floori(maxf(a.x, b.x)) + 2):
+					if ras.rect.has_point(Vector2i(i, j)) and CityA2Corridors.seg_square_dist(a, b, i, j) < half - 0.02:
+						touched += 1
+						if not on_road.has(Vector2i(i, j)):
+							missing += 1
+		assert_eq(missing, 0, "road %s: every lot the deck covers is a road lot" % rd["id"])
+		checked += touched
+	assert_gt(checked, 0, "elevated roads checked")
+
+
 ## Placement audit (round 16): highway traffic dashes ride their deck. Every road_glow vertex is either at street level (under 1 BU, the avenue lines) or at or over the lowest elevated deck lift: nothing floats between the ground and a deck.
 func test_highway_traffic_dashes_ride_the_deck() -> void:
 	var plan := CityPlan.for_seed(SEED)
