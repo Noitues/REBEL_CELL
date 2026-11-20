@@ -11936,3 +11936,8 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   worth 1 energy (paid 0.05): lower the price, or give the free step a second use? (3) With the field this crowded the
   "BLOCKED" labels on a full OUTER ring overlap each other.
 
+## Designer ruling: the prototype session may run the tools/dev Python tools (2026-11-20)
+- The prototype (rules) session on game-v2 (`local_67f81938…`) worked under a "never run python" rule. The designer lifted it for the
+  workflow tools: "Yes, lift it". That session and its agents may run `tools/dev/*.py` (check.py, wait_for.py, logsum.py, godot_procs.py,
+  parity_sheet.py) and `tools/git/merge_drivers.py`, as plain file commands. Still banned everywhere: Python from stdin (`python -`) and
+  solvers outside `tools/run_solver.py`.

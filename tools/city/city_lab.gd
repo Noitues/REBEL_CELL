@@ -13,6 +13,9 @@ extends Control
 ##                            the state `solace:site` frames it (ortho 90)
 ##   --day=1                  the day look (set_night_share 0); --shift=right,down moves the frame (lots along the screen axes); --zoom=<ortho BU>
 ## Prints CITYLAB lines; grep the log for ERROR.
+## Lab capture server (tools/dev/lab_server.py): under the server (meta lab_server) the args come from
+## meta lab_args, no state list runs, and the server drives it through lab_is_ready / lab_set_camera
+## (camera {pose: "<corp>:<zoom>", zoom: <ortho BU>, at: [lot x, lot y]}) / lab_capture.
 
 const CONFIG := preload("res://content/config/city_config.tres")
 const CORPS: Array[StringName] = [&"solace", &"meridian", &"halcyon", &"orbital", &"rebel_cell"]
@@ -29,10 +32,14 @@ var _state: int = -1
 var _frame: int = 0
 var _perf: Dictionary = {}
 var _t0: int = 0
+var _served := false
+var _model_ok := false
 
 
 func _ready() -> void:
-	for a in OS.get_cmdline_user_args():
+	_served = has_meta("lab_server")
+	var user_args: PackedStringArray = get_meta("lab_args", PackedStringArray()) if _served else OS.get_cmdline_user_args()
+	for a in user_args:
 		if a.begins_with("--") and a.contains("="):
 			var kv := a.trim_prefix("--").split("=", true, 1)
 			_args[kv[0]] = kv[1]
@@ -44,7 +51,7 @@ func _ready() -> void:
 	if _args.has("states"):
 		for s in String(_args["states"]).split(","):
 			_states.append(s)
-	else:
+	elif not _served:
 		for c in CORPS:
 			for z in ["grid", "raid", "netrun"]:
 				_states.append("%s:%s" % [c, z])
@@ -77,7 +84,32 @@ func _on_ready() -> void:
 	if _args.has("site"):
 		var so := String(_args["site"]).split(",")
 		view.set_site_landmark(&"solace", _solace_site_lot(Vector2(float(so[0]), float(so[1]))))
-	_next_state()
+	_model_ok = true
+	if not _served:
+		_next_state()
+
+
+## Lab server: true once the city model is built.
+func lab_is_ready() -> bool:
+	return _model_ok
+
+
+## Lab server: frames `cam` = {pose: "<corp>:<zoom>" (default solace:grid), zoom: ortho BU, at: [lot x, lot y]}.
+## Returns an error string, or "" when applied.
+func lab_set_camera(cam: Dictionary) -> String:
+	var pose := String(cam.get("pose", "solace:grid"))
+	var parts := pose.split(":")
+	if not CORPS.has(StringName(parts[0])):
+		return "unknown corp '%s' (one of %s)" % [parts[0], str(CORPS)]
+	if parts.size() > 1 and not ZOOMS.has(parts[1]):
+		return "unknown zoom '%s' (one of %s)" % [parts[1], str(ZOOMS.keys())]
+	_apply_state(pose, cam)
+	return ""
+
+
+## Lab server: the city frame, as --shots writes it.
+func lab_capture() -> Image:
+	return view.get_texture().get_image()
 
 
 ## The lot point of the lab's Solace Site: the HQ centre moved `off` lots along the screen axes (RIGHT, DOWN).
@@ -93,7 +125,12 @@ func _next_state() -> void:
 	if _state >= _states.size():
 		get_tree().quit()
 		return
-	var parts := _states[_state].split(":")
+	_apply_state(_states[_state], {})
+
+
+## Frames state "<corp>:<zoom>" (cam overrides zoom and the lot point `at`, for the lab server).
+func _apply_state(state: String, cam: Dictionary) -> void:
+	var parts := state.split(":")
 	var corp := StringName(parts[0])
 	var zoom := String(parts[1]) if parts.size() > 1 else "grid"
 	var at := NeonCity.hq_of(corp) + Vector2(NeonCity.HQ_LOTS * 0.5, NeonCity.HQ_LOTS * 0.5) - CityLayout.RIGHT * 11.0
@@ -105,16 +142,18 @@ func _next_state() -> void:
 	if _args.has("shift"):
 		var sh := String(_args["shift"]).split(",")
 		at += CityLayout.RIGHT * float(sh[0]) + CityLayout.DOWN * float(sh[1])
+	if cam.has("at"):
+		at = Vector2(float(cam["at"][0]), float(cam["at"][1]))
 	var size := Vector2(DisplayServer.window_get_size())
 	if Vector2i(size) != view.size:
 		view.set_view_size(Vector2i(size))
 	view.band_lock = CityLod.Band.GRID if zoom == "gridpage" else -1
-	view.set_iso(CityIsoCamera.make(cfg, view.lot_world(at), float(_args.get("zoom", ZOOMS.get(zoom, 440.0))), size))
+	view.set_iso(CityIsoCamera.make(cfg, view.lot_world(at), float(cam.get("zoom", _args.get("zoom", ZOOMS.get(zoom, 440.0)))), size))
 	if _args.get("network", "1") == "1":
 		view.set_network(_sample_network(corp))
 	else:
 		view.set_network(null)
-	print("CITYLAB state %s band=%d lod=%d" % [_states[_state], view.band, view.building_lod])
+	print("CITYLAB state %s band=%d lod=%d" % [state, view.band, view.building_lod])
 
 
 ## A sample network round `corp`'s Grid origin: the Sites' points laid out like CityLayout
@@ -146,7 +185,7 @@ func _sample_network(corp: StringName) -> CityNetworkData:
 
 
 func _process(_delta: float) -> void:
-	if _state < 0 or _state >= _states.size():
+	if _served or _state < 0 or _state >= _states.size():
 		return
 	_frame += 1
 	var settle := int(_args.get("settle", str(SETTLE_DEFAULT)))
