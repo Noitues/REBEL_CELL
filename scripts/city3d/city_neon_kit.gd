@@ -633,7 +633,7 @@ static func _roof_lights(cfg: CityConfig, rpoly: PackedVector2Array, shape: Dict
 	var edge_cols: Array[Color] = [Color(0.45, 0.95, 1.0), Color(1.0, 0.95, 0.85), Color(1.0, 0.65, 0.25)]
 	var ec := edge_cols[int(CityMeshKit.hash01(key, SALT + 30, 0) * 3.0) % 3] * cfg.neon_edge_gain
 	ec.a = 1.0
-	if kind == CityShapeKit.Kind.SETBACK:
+	if kind == CityShapeKit.Kind.SETBACK and CityMeshKit.hash01(key, SALT + 32, 0) < cfg.neon_edge_share:
 		# Tier tops: (half extent, height share).
 		for tier: Array in [[0.37, 0.82], [0.25, 1.0]]:
 			var r: float = tier[0]

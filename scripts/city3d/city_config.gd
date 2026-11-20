@@ -565,6 +565,10 @@ func _init() -> void:
 @export var neon_cross_alpha: float = 0.05
 @export var neon_edge_gain: float = 1.5
 @export var neon_edge_bu: float = 0.35
+## City HOUSE 1 (art 2026-11-20): the share of stepped (setback) roofs whose tier edges carry the lit edge. 0: none, the
+## glowing roof outlines the HOUSE panel flags (A-208 recipe: no roof rims; a corp precinct tower wears a crown, the
+## kit's wall-top band). 1 = every stepped roof (G1 round 11).
+@export var neon_edge_share: float = 0.0
 @export var neon_garden_share: float = 0.12
 @export var neon_garden_max_h: float = 40.0
 @export var neon_garden_gain: float = 0.8
@@ -605,8 +609,8 @@ func _init() -> void:
 	Color(0.36, 0.42, 0.40), Color(0.48, 0.44, 0.36), Color(0.40, 0.38, 0.46)]
 @export var territory_tint: float = 0.28
 @export var roof_gain: float = 1.08
-## Neon roof trim share and width (BU).
-@export var roof_trim_share: float = 0.07
+## Neon roof trim share and width (BU). City HOUSE 1 (art 2026-11-20): share 0 (was 0.07), no neon roof rims (A-208).
+@export var roof_trim_share: float = 0.0
 @export var roof_trim_bu: float = 0.12
 ## Window grid (BU): pitch, size, first floor, lit share, brightness floor.
 @export var window_pitch: Vector2 = Vector2(1.6, 1.9)
@@ -1086,7 +1090,9 @@ func _init() -> void:
 @export var corp_window_lit: Vector2 = Vector2(0.4, 1.0)
 ## The corporation neon outlines: the share of buildings with vertical neon on their corner edges, the share with a roof-top outline, the edge width (BU) and emission.
 @export var corp_neon_share: float = 0.3
-@export var corp_neon_roof_share: float = 0.85
+## City HOUSE 1 (art 2026-11-20): no roof-top outline (was 0.85, the corp-colour rim round nearly every corp roof the
+## HOUSE panel reads as glowing roof outlines); the vertical corner neon (`corp_neon_share`) stays.
+@export var corp_neon_roof_share: float = 0.0
 @export var corp_neon_bu: float = 0.22
 @export var corp_neon_emit: float = 1.0
 ## G1 round 28 (designer: the city returns to the round-6 look): on; the grade level the raid city's post runs at (0 = the cel + ink post, no realism grade); sparse small square windows (pitch, pane size, lit share, gain); the facet tone jitter range;
