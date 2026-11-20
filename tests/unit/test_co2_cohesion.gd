@@ -592,6 +592,7 @@ func test_disabled_sticker_lock_badge_sits_on_the_die_cut() -> void:
 	assert_true(kb.has_point(kat), "a kit sticker's badge %s on its vinyl %s" % [kat, kb])
 	assert_true(Rect2(Vector2.ZERO, v.size).encloses(Rect2(kat - Vector2(ring, ring), Vector2(ring, ring) * 2.0)),
 		"and the whole badge inside the button, never off its corner")
+	assert_true(v.vinyl.show_behind_parent, "the badge draws over the vinyl and its word, not under them (sweep 5)")
 
 
 ## CO2-b6 item 4: the raid report's HELD sticker sits in the paper's footer band, clear of the lines and the relic
