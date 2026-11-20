@@ -15497,3 +15497,33 @@ or parks or fountains or monuments or something." Then: "Lets make the changes p
 
 - **PG6c (2026-11-20, port-b/pg6c): the pending park-sliver test (test_city_layout_p1) was a real PG6 defect, fixed and un-pended.** Isolated on a config copy (the loaded resource flipped in a probe, never saved): `park_street_both_sides` with `open_fill` off 15 / 6 / 12 (seeds 1 / 2 / 3), on 20 / 9 / 17, so PG6's dressed parks added 5 / 3 / 5 slivers (seed 1 hit the strict < 20 budget). Fix in `CityA2Builder._settle_open`: an open lot with streets on both opposite sides (W+E or N+S, the lint's own definition) never draws "park" (the type draw skips the park weight; parking if nothing else); the other lots draw as before. The test keeps its bound (< 20) and runs again. Rules: netrun rules-only hash and raid goldens are untouched (this changes lot dressing only, not seating).
 - QUIT1 (2026-11-20, port-b/quit1): (a) windowed captures crashed at quit with exit 139 / 3221225477 after writing every output (sc1, hud1, sc4d, raid, netrun). Cause: `CityView3D._jobs` (the async city-model builds: the "CityModel" group task and the layout-rules task) were never joined or released at exit, so a still-running or finished-but-unreleased WorkerThreadPool task (its lambda bound to the recorders) outlived the scripts at shutdown, the same class of crash `CityPrewarm.finish_all` already covers for the prewarm tasks. Fix in the shared quit path: `CityView3D.finish_jobs()`, called from `RunManager._exit_tree` beside `CityPrewarm.finish_all`, so every capture tool and the game benefit; the exit code is not suppressed. (b) test_raid_compact_view "hero ring on stop 2's board" flaked under 4-shard load: the check read the seated camera and the laid ring while the view's camera blend / Motion state could still differ (`Motion.force_live` left on by an earlier script, frame-delta driven blend). The test now pins `Motion.force_live` off (restored in after_each), completes the motion, waits (bounded) for the blend to end, lays the look once and reads the settled state; the bound is unchanged.
+
+### City HOUSE 1: the Cell district's red neon streets and the city's roof rims go (art/city-house-1, 2026-11-20)
+- **Found.** The HOUSE panel's two city violations, traced on the bare `CityView3D` (no network, no campaign) with
+  `tools/city/house_probe.gd`, which hides the nodes one at a time and counts the red / glow pixels each one draws:
+  - (a) **Red street fill with neon lane lines** (rules 1 and 4) is not game state and not the city's road kit. It is
+    baked into the Cell district landmark glTF (`assets/city/landmarks/rebel_cell/rebel_cell_district.glb`, ART-5 5b,
+    art). Its `id_ground` node's `lm_neon` surface holds 16 street beds (red 0.12, 0.01, 0.01 and plum) and 96 lane
+    stroke triangles (red 0.8, 0.06, 0.07 and pink 0.8, 0.24, 0.44). Hiding `id_ground` removed all 21 400 red
+    pixels of the seed 1 district pose. It shows at every pose that frames the Cell's district. Territory and Heat
+    are not involved: the Cell reads by its red fist windows (`lm_win_fist_*`), which stay.
+  - (b) **Glowing roof outlines and neon roof rims** come from three art switches (G1 rounds 11 and 27):
+    - the corp-colour roof outline, `CityConfig.corp_neon_roof_share` 0.85, drawn by `city_building.gdshader` `art_neon.y`. This is the lime / violet / cyan hex and octagon outline on most corp roofs;
+    - the neon roof trim, `roof_trim_share` 0.07;
+    - the lit tier edges of stepped roofs, `CityNeonKit._roof_lights`;
+    - inside the Cell's district, the glTF's own roof rims (`rebel_cell_district__neon`).
+- **Fixed (art-owned, view only, no schema change).**
+  - `LandmarkLook.house_ground_corps` ([rebel_cell]). `LandmarkMaterials.apply` swaps the listed landmarks'
+    `id_ground` mesh for a copy (`house_ground`; the loaded mesh is never touched). The copy drops the lane strokes
+    and rebuilds the beds as A-208 street: asphalt `house_asphalt` with sodium pools `house_sodium`, every 12 BU on
+    alternate kerbs, radius 2.6 BU.
+  - `LandmarkLook.house_roof_neon_off` (true) hides the same landmarks' building neon part (`<job>__neon`). In the
+    Cell's district this part is 12 408 triangles of red, orange and pink rims round nearly every roof, the outlines
+    that stayed after the config change.
+  - `corp_neon_roof_share` and `roof_trim_share` go to 0.
+  - A new `neon_edge_share` defaults to 0; setting it to 1 restores the old stepped-roof edges.
+  - The vertical corp corner neon, the crowns (the recipe's corp crown), roof screens and logos are unchanged.
+  - Test: `test_city_house`.
+- **Open questions for the designer:**
+  - (a) The other HQ landmark grounds (Halcyon, Meridian, Orbital, Solace) also bake `lm_neon` yard lanes. They are not in `house_ground_corps`: say if they should be.
+  - (b) The glowing roof screens and logos (`neon_roof_logo_share` 0.15, hotspot roof screens) stay. The recipe has roof billboards on legs, not flat glowing roof panels.
