@@ -15404,3 +15404,24 @@ cover about 0.104 of the land (2114 lot2).
 - **CL1 (2026-11-19): designer OK'd build applying art's A-208 city look hook to shaders/city/city_building.gdshader, gated off by default.** The include (city_look208.gdshaderinc), facade block, lattice-window hooks, glow term and light() ramp are all behind `lk_on` (default 0); city_materials.gd is untouched (art adds the CityLookApply.apply line after this lands). Default identity checked: look=0 captures vs 7b2f0f5c4 differ no more than two runs of the same build (map/district/street mean 1.09/0.34/2.11 vs 0.89/0.36/2.14, traffic noise).
 
 - **FOCUS1 (2026-11-19): no UI focus on any screen (the screens side of art's A-219.2 kit commit).** Designer, 2026-11-19: "Ditch focus altogether. Keyboard triggers keybind shortcuts, and mouse is most if not all the interaction otherwise. No need for UI focus." Every screen `grab_focus()` call, `focus_neighbor_*` wiring and focus-walking helper in `title_scene`, `hq_scene`, `netrun_scene`, `tide_raid_screen`, `waves_scene`, the B title view and the pause menu is gone; plain Godot controls (Button, CheckBox, Slider; default FOCUS_ALL) take no focus either, through one rule, `NoFocus` (`scripts/ui/no_focus.gd`, installed by `UiTheme.apply` like the high contrast walk): a Control entering the tree is FOCUS_NONE, a text field FOCUS_CLICK. Keys that focus plus ui_accept used to give are keybinds: ENTER takes the title's main verb (B title view and title scene) and WavesScene's CONTINUE, the arrow keys step the HQ map and the raid setup's nodes (what the MapCursor did when it held focus), ENTER starts the defense on the raid setup (no longer "with nothing focused"). The shop, loot and event pickers stay number keys and clicks; Buy on a focused item and the pad's A-on-focus are mouse-only now. Tests that pinned focus (pad reach, a focus owner, "Enter took the focused item") are pending with `TestScope.NO_FOCUS_REASON`, never deleted. The `focus_scale` motion entry is dropped from `UiMotionData.REQUIRED_IDS`, `content/config/ui_motion.tres` and `UiFocus` (schema smoke check "FOCUS1: focus_scale still in the motion table false"); art's motion lab keeps no focus demo. Shop prices (B shop: program sheets, the implant, the med patch) hang on art's `KraftTag` (OK, or SHORT when the credits refuse it; seeded by the offer's index) instead of riding on the ISSUE sticker, which keeps its verb word only (Bible 1.2: a value that changes is never on a sticker).
+
+### N3D A-220 fix pass (coordinator, after contact sheet v2)
+- **Heroes at game height.** A game room is one composer storey: `storey_h / px_per_m` = 3.0 m. A hero only spawns
+  when it is under that height minus `head_m`, so four heroes never appeared. All are now 2.6 m or less:
+  - server_room's core_tower (3.3 m) is replaced by `core_tower_low`.
+  - bio_lab's helix_tank (3.2 m) is replaced by `helix_tank_low`. Both new props are authored in
+    NetrunInteriorProps, so the generated port stays untouched.
+  - cryo_core is reshaped to 2.6 m and gantry_hoist to 2.5 m.
+
+  The tests read the room size from the kit instead of a literal. `test_every_hero_spawns_in_a_game_room` covers every
+  generated kind's set, at both room depths and four variants.
+- **A-213 strict.** The silhouette test now refuses a column with a head: a neck under 0.3 m wide between 0.6 and
+  2.0 m, with a head 1.6-0.9 m wide above it. It runs on every prop of the generated kinds' sets, with the old drill
+  press as the control. Two props changed:
+  - the drill press is now a machine body on its cabinet, as wide as the cabinet;
+  - bio_lab drops the ported monitor cart (a pole with a screen).
+
+  Stub sets (events, the HQ vault, the corp lobby) are exempt, like the IV stand.
+- **Look-alike pairs.** With their heroes back, bio_lab / lab_b and mainframe_hall / mainframe_b still read alike at
+  cell size (one hue family per pair). The second set of each pair now has its own rig colour: lab_b a warm
+  clean-room white, mainframe_b ice blue.
