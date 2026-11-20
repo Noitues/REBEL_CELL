@@ -165,14 +165,14 @@ func test_the_dossier_shows_at_once_headless_with_its_words() -> void:
 		d.queue_free()
 
 
-func test_the_dossiers_buttons_emit_and_are_stickers_the_pad_reaches() -> void:
+func test_the_dossiers_buttons_emit_and_are_stickers_that_take_no_focus() -> void:
 	var d: AuditDossier = add_child_autofree(AuditDossier.new(_facts(false)))
 	d.size = SCREEN.size
 	await _frames(2)
 	assert_true(d.main_menu_button is VinylButton and d.new_campaign_button is VinylButton)
-	assert_eq(d.main_menu_button.focus_mode, Control.FOCUS_ALL)
-	assert_eq(d.new_campaign_button.focus_mode, Control.FOCUS_ALL)
-	assert_eq(UiFocus.first_focusable(d), d.main_menu_button, "the yellow safe choice has the first focus (bible §2.10)")
+	assert_eq(d.main_menu_button.focus_mode, Control.FOCUS_NONE, "A-219.2: no UI focus")
+	assert_eq(d.new_campaign_button.focus_mode, Control.FOCUS_NONE)
+	assert_null(UiFocus.first_focusable(d), "nothing to focus (A-219.2)")
 	assert_eq(d.main_menu_button.sticker.fill, VinylSticker.Fill.YELLOW)
 	assert_eq(d.new_campaign_button.sticker.fill, VinylSticker.Fill.PINK, "the pink verb")
 	var got := []

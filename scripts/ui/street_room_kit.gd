@@ -64,6 +64,16 @@ const PROPS: Dictionary = {
 		[-0.30, -0.22, 0.20, 0.30, 0.43, 0.45, 1],
 	],
 }
+## Netrun E9 (the dark E interior): a prop taller than LED_MIN_H (share of the room height) carries LED rows LED_H tall,
+## LED_INSET of its width in from each side, LED_PROUD in front of its face; the ceiling strip is STRIP_W wide, STRIP_H deep
+## under the ceiling, across STRIP_T of the depth.
+const LED_MIN_H := 0.45
+const LED_H := 0.025
+const LED_INSET := 0.18
+const LED_PROUD := 0.01
+const STRIP_W := 0.7
+const STRIP_H := 0.03
+const STRIP_T := Vector2(0.15, 0.3)
 ## Extra boxes of an elite router (the crown): three spikes over the lintel.
 const ELITE_CROWN: Array = [
 	[-0.34, -0.28, 0.82, 1.0, 0.55, 0.75, 0], [-0.03, 0.03, 0.82, 1.0, 0.55, 0.75, 0], [0.28, 0.34, 0.82, 1.0, 0.55, 0.75, 0],
@@ -262,9 +272,24 @@ static func _interior(v: Dictionary, at: Callable, kind: String, elite: bool, co
 	for sx: float in [-0.5, 0.5]:
 		_quad(v, at.call(sx, 0.0, 0.0), at.call(sx, 1.0, 0.0), at.call(sx, 1.0, 1.0), at.call(sx, 0.0, 1.0), sw, sb, Color(sb * 0.6, 1.0), Color(sw * 0.6, 1.0))
 	var prop: Color = _rgb(inn["prop"])
+	var led_k: float = float(inn.get("led_k", 0.0))
+	var step: float = float(inn.get("led_step", 0.0))
 	for b: Array in props(kind, elite):
 		var c: Color = Color(col * float(inn["lit_k"]), 1.0) if int(b[6]) == 1 else prop
 		_box(v, at, float(b[0]), float(b[1]), float(b[2]), float(b[3]), float(b[4]), float(b[5]), c)
+		if led_k > 0.0 and step > 0.0 and int(b[6]) == 0 and float(b[3]) - float(b[2]) > LED_MIN_H:
+			# netrun E9: a tall prop's LED rows on its front face, in the kind colour
+			var led: Color = Color(col * led_k, 1.0)
+			var s0: float = float(b[0]) + (float(b[1]) - float(b[0])) * LED_INSET
+			var s1: float = float(b[1]) - (float(b[1]) - float(b[0])) * LED_INSET
+			var y: float = float(b[2]) + step * 0.5
+			while y + LED_H < float(b[3]):
+				_box(v, at, s0, s1, y, y + LED_H, float(b[4]) - LED_PROUD, float(b[4]), led)
+				y += step
+	var strip_k: float = float(inn.get("strip_k", 0.0))
+	if strip_k > 0.0 and ceiling:
+		# netrun E9: one bright light strip along the ceiling
+		_box(v, at, -STRIP_W * 0.5, STRIP_W * 0.5, 1.0 - STRIP_H, 1.0, STRIP_T.x, STRIP_T.y, Color(lit * strip_k, 1.0))
 	var frame_c: Color = _rgb(inn["frame"])
 	frame_c.a = FRAME_ALPHA
 	var fs: float = float(inn["frame_bu"]) / w

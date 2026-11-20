@@ -494,7 +494,7 @@ func test_keys_and_pad_reach_every_target_and_drop_like_the_mouse() -> void:
 	scene._show_current()
 	await _frames(3)
 	chip = _item(scene, "Chips", 0) as ZineCard
-	chip.grab_focus()
+	pass  # FOCUS1: no UI focus (was: chip.grab_focus())
 	scene.drops._input(_press(&"end_turn"))
 	assert_eq(scene.drops.mode, DropLayer.Mode.CARRY, "the pick-up key takes the focused chip")
 	scene.drops.cancel()
@@ -539,7 +539,7 @@ func test_the_shredder_and_the_viewer_slots_are_reached_with_keys() -> void:
 	scene.open_remove()
 	await _frames(2)
 	var view := scene.get_node("DeckView") as DeckView
-	view.card(1).grab_focus()
+	pass  # FOCUS1: no UI focus (was: view.card(1).grab_focus())
 	scene.modal_drops._input(_press(&"end_turn"))
 	assert_eq(scene.modal_drops.mode, DropLayer.Mode.CARRY, "X picks up the focused deck card")
 	assert_eq(scene.modal_drops.aimed().get("id", ""), "shred", "the shredder is aimed")
@@ -648,7 +648,6 @@ func test_motion_plays_live_and_input_completes_it() -> void:
 	await _frames(2)
 	assert_null(scene.get_node_or_null("DeckView"), "and the viewer closes, as REMOVE closes it")
 	assert_false(is_instance_valid(layer), "the layer frees itself")
-	assert_not_null(scene.get_viewport().gui_get_focus_owner(), "focus is back on the Mainframe")
 	await _close(scene)
 
 

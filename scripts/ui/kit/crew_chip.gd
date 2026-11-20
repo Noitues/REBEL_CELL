@@ -25,14 +25,12 @@ func _init(p_class: StringName = &"", p_operative: StringName = &"", p_name: Str
 	display_name = p_name
 	custom_minimum_size = CHIP_SIZE * Settings.text_scale
 	flat = true
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	# The caption is drawn from the operative's name as given (never a translation key).
 	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	mouse_entered.connect(func() -> void: _hot = true; queue_redraw())
 	mouse_exited.connect(func() -> void: _hot = false; queue_redraw())
-	focus_entered.connect(func() -> void: _hot = true; queue_redraw())
-	focus_exited.connect(func() -> void: _hot = false; queue_redraw())
 
 
 func _draw() -> void:

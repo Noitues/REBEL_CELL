@@ -7,13 +7,21 @@ shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never;
 
 #include "res://shaders/lib/rc_common.gdshaderinc"
+#include "res://shaders/city/street_plane_cut.gdshaderinc"
 
 uniform float gain = 1.0;
 uniform float fall = 2.0;
 uniform bool radial = false;
 uniform float edge_soft = 0.0;
 
+void vertex() {
+	ep_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
 void fragment() {
+	if (ep_cut(ep_world)) {
+		discard;
+	}
 	float d = radial ? length(UV * 2.0 - 1.0) : UV.y;
 	float k = pow(clamp(1.0 - d, 0.0, 1.0), fall);
 	if (edge_soft > 0.0) {

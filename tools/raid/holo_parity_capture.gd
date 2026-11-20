@@ -285,7 +285,7 @@ func _falloff(img: Image, to_img: Transform2D, cam: CityIsoCamera, focus: Vector
 	var got := PackedFloat32Array()
 	for b2: Array in bins:
 		var arr: Array = b2.duplicate()
-		arr.sort()
+		IdSort.sort_ids(arr)
 		var n: int = maxi(1, int(arr.size() * FALL_TOP))
 		var s: float = 0.0
 		for j in n:
@@ -467,7 +467,7 @@ func _cell_de(v: BRaidView, hl: RaidHoloLook, under: Image = null) -> Dictionary
 	var rows: Array = []
 	var errs: Array = []
 	var ids: Array = RaidHoloDraw.legal_cells(b).keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	for c2 in ids:
 		var ci: int = int(c2)
 		if ci < 0 or ci >= b.centers.size() or b.cell_state(ci) == BRaidBoard.CELL_TAKEN:
@@ -507,19 +507,19 @@ func _cell_de(v: BRaidView, hl: RaidHoloLook, under: Image = null) -> Dictionary
 						wb.append(ex.b)
 		if rs.is_empty():
 			continue
-		rs.sort()
-		gs2.sort()
-		bs.sort()
+		IdSort.sort_ids(rs)
+		IdSort.sort_ids(gs2)
+		IdSort.sort_ids(bs)
 		var med := Color(rs[rs.size() / 2], gs2[gs2.size() / 2], bs[bs.size() / 2])
 		if not wr.is_empty():
-			wr.sort()
-			wg.sort()
-			wb.sort()
+			IdSort.sort_ids(wr)
+			IdSort.sort_ids(wg)
+			IdSort.sort_ids(wb)
 			want = Color(wr[wr.size() / 2], wg[wg.size() / 2], wb[wb.size() / 2])
 		var de: float = _de(med, want)
 		errs.append(de)
 		rows.append({"cell": ci, "state": state, "median_rgb": med.to_html(false), "want_rgb": want.to_html(false), "delta_e": snappedf(de, 0.1)})
-	errs.sort()
+	IdSort.sort_ids(errs)
 	var medde: float = float(errs[errs.size() / 2]) if not errs.is_empty() else INF
 	return {"cells": rows, "median_delta_e": snappedf(medde, 0.1), "pass": medde <= DE_MAX}
 

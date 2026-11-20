@@ -15,10 +15,8 @@ const INSET := 4.0
 
 
 func _init() -> void:
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	focus_entered.connect(queue_redraw)
-	focus_exited.connect(queue_redraw)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -31,5 +29,4 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	if has_focus():
-		draw_rect(Rect2(Vector2.ONE * INSET, size - Vector2.ONE * INSET * 2.0), Color(Palette.FOCUS, 0.6), false, FRAME)
+	pass  # A-219: no focus frame

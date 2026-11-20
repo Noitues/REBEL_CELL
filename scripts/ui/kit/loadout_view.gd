@@ -40,7 +40,6 @@ func _init_drops() -> void:
 
 
 func _ready() -> void:
-	UiFocus.hold(self)
 	_init_drops()
 	show_deck()
 	# ART-0 F (ported from art-pass W8a, §10): a modal: it opens with the modal motion and a

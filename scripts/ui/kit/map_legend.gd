@@ -190,6 +190,7 @@ func _build() -> void:
 			if foldable():
 				# H24 K1: folded, the key is this one line; it opens over the map.
 				fold_button = Button.new()
+				fold_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 				fold_button.name = "KeyToggle"
 				fold_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 				fold_button.text = CityMapOverlay.tr_word("MAP KEY")

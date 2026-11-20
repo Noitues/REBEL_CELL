@@ -46,7 +46,7 @@ func _init(p_id: StringName, p_title: String, p_text: String, p_earned: bool) ->
 	title = p_title
 	earned = p_earned
 	name = "Badge_%s" % String(p_id)
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	set_meta(UiFocus.META_NO_SCALE, true)
 	tooltip_text = UiTip.fold("%s\n%s%s" % [p_title, p_text, "" if p_earned else "\n" + TranslationServer.translate("Not earned yet.")])
 	for box in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]:

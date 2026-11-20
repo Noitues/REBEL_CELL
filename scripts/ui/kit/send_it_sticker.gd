@@ -193,7 +193,7 @@ func _sync_art_state() -> void:
 		want = VinylSticker.State.DISABLED
 	elif st == KitState.PRESSED:
 		want = VinylSticker.State.PRESSED
-	elif st == KitState.HOVER or st == KitState.FOCUS or _hot:
+	elif st == KitState.HOVER or _hot:
 		want = VinylSticker.State.HOVER
 	if int(want) != _art_state:
 		_art_state = int(want)
@@ -350,7 +350,7 @@ func _draw() -> void:
 	if sys != "":
 		draw_string(HudSkin.mono(), sys_base, sys, HORIZONTAL_ALIGNMENT_LEFT, -1, sp, Color(HudSkin.TERMINAL_TEXT, SYSTEM_WORD_ALPHA))
 	# The sticker: hover lifts and grows it, a press squashes it, the first show slaps it on.
-	var hot := (st == KitState.HOVER or st == KitState.FOCUS or _hot) and not off
+	var hot := (st == KitState.HOVER or _hot) and not off
 	var k := (HOVER_SCALE if hot else 1.0) * lerpf(SLAP_FROM, 1.0, clampf(grow, 0.0, 1.0))
 	var pivot := base + Vector2(tw * 0.5, -fs * PIVOT_RISE_SHARE)
 	var lift := Vector2(0.0, -HOVER_LIFT * s if hot else KitState.lift(st))
@@ -394,7 +394,7 @@ func _draw() -> void:
 		HighContrast.draw_text(self, HudSkin.mono(), hp, words, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, HudSkin.TERMINAL_TEXT if not off else HudSkin.TERMINAL_DIM)
 		if glyph:
 			_draw_glyph(Vector2(hp.x + hw + GLYPH_PRE_GAP + GLYPH_GAP + hs * 2.0, hp.y - hs * 0.5 + GLYPH_NUDGE_Y), hs, paint_col)
-	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), st, false)
+	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), st)
 
 
 ## `text` stamped round itself at `radius` in `col` (die-cut, keyline, shadow).
@@ -424,8 +424,8 @@ const PLATE_PAD := 4.0
 const PLATE_ALPHA := 0.72
 
 
-## With 1B's sticker: the system word and the terminal line here, the sticker is `art`; focus
-## is the kit sticker's curl (the HOVER state; A-217: no halo).
+## With 1B's sticker: the system word and the terminal line here, the sticker is `art`; hover
+## shows as the kit sticker's curl (the HOVER state; A-217: no halo; A-219: no focus).
 func _draw_with_art() -> void:
 	_sync_art_words()
 	_sync_art_state()
@@ -445,4 +445,4 @@ func _draw_with_art() -> void:
 		HighContrast.draw_text(self, HudSkin.mono(), hp, words, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, HudSkin.TERMINAL_TEXT if not disabled else HudSkin.TERMINAL_DIM)
 		if glyph:
 			_draw_glyph(Vector2(hp.x + hw + GLYPH_PRE_GAP + GLYPH_GAP + hs * 2.0, hp.y - hs * 0.5 + GLYPH_NUDGE_Y), hs, paint if not disabled else HudSkin.VINYL_DISABLED)
-	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), state(), false)
+	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), state())

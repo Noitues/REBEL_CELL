@@ -1585,7 +1585,9 @@ func _holo_process(delta: float) -> void:
 			board.queue_redraw()
 		# RC1: the wax was laid before the HUD's CORE chip (and the FREE CELLS chip under it) took their places: laid
 		# again once, when either rect differs from the ones it was cut against
-		if board.rv5_pencil and rv5_marks() and _rv5_pen != null and is_instance_valid(_rv5_pen) and _rv5_cut_key() != _rv5_cut_laid:
+		# B5: and when the pointer moves onto or off a lane (its count chip shows on hover only)
+		if board.rv5_pencil and rv5_marks() and _rv5_pen != null and is_instance_valid(_rv5_pen) and (_rv5_cut_key() != _rv5_cut_laid
+				or rv5_lane_hovered() != _rv5_lane_hover_laid):
 			_holo_dress(_board_rect())
 	if holo_moving():
 		_holo_t += delta * Motion.speed
@@ -1927,6 +1929,9 @@ var _rv5_pen: RaidHoloPencil = null
 ## RC1: the HUD plate rects (CORE chip, FREE CELLS chip) the wax was last cut against (_rv5_cut_key).
 var _rv5_cut_laid: Array[Rect2] = []
 var _rv5_lane_pts: Array = []
+## B5 (house rule 7, as the stop tags: words only on the stop fought or on hover): the lane whose count chip ("A x1") the
+## wax was last laid with ("" = none: at rest no lane chip shows).
+var _rv5_lane_hover_laid: String = ""
 var _rv5_groups: Array[Dictionary] = []
 var _rv5_cur_groups: Array[Dictionary] = []
 ## This pass's legs and pins in picture px (glow: RaidNoirTags draws them; pencil: RaidHoloPencil).
@@ -2123,7 +2128,7 @@ func rv5_cells_world() -> PackedVector2Array:
 	var cfg: CityConfig = CityView3D.CONFIG
 	var g: RaidGrid = board.rs.grid
 	var ids: Array = RaidHoloDraw.legal_cells(board).keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	for c in ids:
 		if int(c) < 0 or int(c) >= g.cells.size():
 			continue
@@ -2231,7 +2236,11 @@ func _rv5_pencil(hl: RaidHoloLook, cam: CityIsoCamera, s: float) -> void:
 						hl.loop_grow_px * s, true):
 					loops.append({"pts": _shift(lp["pts"], bo), "ink": lp["ink"]})
 	var chips: Array = []
+	# B5: a lane's count chip only while the pointer is on that lane or its mouth (the intel card carries the counts)
+	_rv5_lane_hover_laid = rv5_lane_hovered()
 	for lb: Dictionary in board.holo_badges:
+		if String(lb["letter"]) != _rv5_lane_hover_laid:
+			continue
 		var txt: String = String(lb["letter"]) + (" x%d" % int(lb["n"]) if int(lb.get("n", 0)) > 0 else "")
 		chips.append({"key": "lane_%s" % String(lb["letter"]), "text": txt, "at": (lb["at"] as Vector2) + bo, "fill": VinylSticker.Fill.WHITE})
 	for po in board.model.posts():
@@ -2253,6 +2262,33 @@ func _rv5_pencil(hl: RaidHoloLook, cam: CityIsoCamera, s: float) -> void:
 	if board.holo_free_rect.has_area():
 		outs.append(Rect2(board.holo_free_rect.position + bo, board.holo_free_rect.size).grow(4.0))
 	_rv5_pen.lay(hl, legs, lanes, loops, pins, chips, hl.pin_px * s, hl.pin_lift_px * s, hl.sticker_step, safe, outs, core)
+
+
+## B5: the letter of the corp lane under the pointer (within the stop tags' hover_px of its wax path or its chip's
+## anchor; the nearest wins, ties by letter), "" when none. View px.
+func rv5_lane_hovered() -> String:
+	if board == null or not is_instance_valid(board) or not is_visible_in_tree():
+		return ""
+	return lane_under(get_local_mouse_position(), board.holo_badges, _rv5_lane_pts, board.position,
+		_noir_tags.hover_px if _noir_tags != null and is_instance_valid(_noir_tags) else 34.0)
+
+
+## B5: the letter of the lane nearest `at` within `reach` px: `badges` [{at, letter}] and `lanes` [PackedVector2Array] in
+## board px, shifted by `off` into `at`'s px; lane i is badge i's lane when both lists line up. "" when none is in reach.
+static func lane_under(at: Vector2, badges: Array[Dictionary], lanes: Array, off: Vector2, reach: float) -> String:
+	var best: String = ""
+	var bd: float = reach
+	for i in badges.size():
+		var letter: String = String(badges[i]["letter"])
+		var d: float = at.distance_to((badges[i]["at"] as Vector2) + off)
+		if i < lanes.size():
+			var ln: PackedVector2Array = lanes[i]
+			for j in range(1, ln.size()):
+				d = minf(d, at.distance_to(Geometry2D.get_closest_point_to_segment(at, ln[j - 1] + off, ln[j] + off)))
+		if d < bd or (is_equal_approx(d, bd) and best != "" and letter < best):
+			bd = d
+			best = letter
+	return best
 
 
 ## RC1: the HUD plates the wax is cut against that settle after the seat: the CORE chip's rect (view px; empty when

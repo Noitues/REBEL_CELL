@@ -32,3 +32,11 @@ use_mix = {
 &"residential_mid": Vector4(0.03, 0.07, 0.9, 0),
 &"transport": Vector4(0.3, 0.3, 0, 0.4)
 }
+open_fill = true
+open_lot_share = 0.02
+open_lot_weights = {
+&"monument": 0.15,
+&"park": 0.35,
+&"parking": 0.3,
+&"plaza": 0.2
+}

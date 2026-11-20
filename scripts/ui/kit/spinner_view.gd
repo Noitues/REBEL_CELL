@@ -126,6 +126,7 @@ func _init(p_slices: Array[StringName], p_firmware: Array[StringName], p_lookup:
 	window.body.add_child(_wheel)
 	for i in slices.size():
 		var pad := Button.new()
+		pad.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 		pad.name = "SlotPad%d" % i
 		pad.flat = true
 		pad.custom_minimum_size = Vector2(SLOT_PAD_PX, SLOT_PAD_PX)
@@ -139,13 +140,13 @@ func _init(p_slices: Array[StringName], p_firmware: Array[StringName], p_lookup:
 				open_slot(index)
 				pad.accept_event())
 		pad.mouse_entered.connect(func() -> void: _hot = index; _wheel.queue_redraw())
-		pad.focus_entered.connect(func() -> void: _hot = index; _wheel.queue_redraw())
 		_wheel.add_child(pad)
 		_pads.append(pad)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 20)
 	window.body.add_child(bottom)
 	var close_btn := Button.new()
+	close_btn.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	close_btn.name = "Close"
 	close_button = close_btn
 	close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -235,16 +236,9 @@ func add_rows_section(section: Control) -> void:
 
 
 func _ready() -> void:
-	# Modal for keys and the pad (H20); inside the loadout view, the loadout view holds.
-	if not (get_parent() is LoadoutView):
-		UiFocus.hold(self)
 	Settings.hints_changed.connect(_relabel)
 	_relabel()
 	_place_pads.call_deferred()
-	if not _pads.is_empty():
-		_pads[0].grab_focus.call_deferred()
-	else:
-		UiFocus.focus_first.call_deferred(self)
 
 
 ## Key hints follow the device in use and the binds (H20).
@@ -310,6 +304,7 @@ func set_core(p_hub: HubCoreData, p_ring: Array[RingSegmentData]) -> void:
 	for k in parts.size():
 		var part := parts[k]
 		var pad := Button.new()
+		pad.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 		pad.flat = true
 		pad.name = "HubPad" if part is HubCoreData else "RingPad%d" % (k - (1 if hub != null else 0))
 		pad.custom_minimum_size = Vector2(CORE_PAD_PX, CORE_PAD_PX)
@@ -317,8 +312,6 @@ func set_core(p_hub: HubCoreData, p_ring: Array[RingSegmentData]) -> void:
 		pad.add_theme_stylebox_override("focus", StyleBoxEmpty.new())  # the drawn wheel lights its own focus
 		pad.tooltip_text = UiTip.fold(Codex.describe(part))
 		pad.pressed.connect(func() -> void: open_part(part))
-		pad.focus_entered.connect(_wheel.queue_redraw)
-		pad.focus_exited.connect(_wheel.queue_redraw)
 		_wheel.add_child(pad)
 		_core_pads.append(pad)
 	if _core_rows != null:
@@ -596,6 +589,7 @@ func open_slot(index: int) -> void:
 		up_label.add_theme_color_override("font_color", Palette.CELL_ACID)
 		pop.body.add_child(up_label)
 	var close_btn := Button.new()
+	close_btn.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	close_btn.text = tr("Close")
 	close_btn.pressed.connect(func() -> void: pop.queue_free(); _popup = null)
 	pop.body.add_child(close_btn)
@@ -618,7 +612,7 @@ func _draw_core(c: Vector2) -> void:
 		for q in 13:
 			var a := lerpf(mid + half, mid - half, q / 12.0)
 			pts.append(c + Vector2(cos(a), sin(a)) * RING_INNER)
-		var hot := k + (1 if hub != null else 0) < _core_pads.size() and _core_pads[k + (1 if hub != null else 0)].has_focus()
+		var hot := k + (1 if hub != null else 0) < _core_pads.size() and _core_pads[k + (1 if hub != null else 0)].is_hovered()
 		_wheel.draw_colored_polygon(pts, Color(Palette.NEON_VIOLET, 0.45 if hot else 0.28))
 		pts.append(pts[0])
 		_wheel.draw_polyline(pts, Palette.CELL_ACID if hot else Palette.NEON_VIOLET, 1.5)
@@ -626,7 +620,7 @@ func _draw_core(c: Vector2) -> void:
 		var at := c + Vector2(cos(mid), sin(mid)) * (RING_INNER + RING_OUTER) * 0.5
 		HighContrast.draw_text(_wheel, Palette.mono(), at + Vector2(-20, 5), label, HORIZONTAL_ALIGNMENT_CENTER, 40, 13, Palette.PAPER)
 	if hub != null:
-		var hot_hub := not _core_pads.is_empty() and _core_pads[0].has_focus()
+		var hot_hub := not _core_pads.is_empty() and _core_pads[0].is_hovered()
 		_wheel.draw_circle(c, HUB_RADIUS, Color(Palette.NIGHT_SKY, 0.95))
 		_wheel.draw_arc(c, HUB_RADIUS, 0, TAU, 48, Palette.CELL_ACID if hot_hub else wheel_color, 2.0)
 		HighContrast.draw_text(_wheel, Palette.mono(), c + Vector2(-HUB_RADIUS, -4), tr("HUB"), HORIZONTAL_ALIGNMENT_CENTER, HUB_RADIUS * 2.0, 11, Color(Palette.PAPER, 0.7))
@@ -653,6 +647,7 @@ func open_part(part: Resource) -> void:
 	desc.text = Codex.describe(part)
 	pop.body.add_child(desc)
 	var close_btn := Button.new()
+	close_btn.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	close_btn.text = tr("Close")
 	close_btn.pressed.connect(func() -> void: pop.queue_free(); _popup = null)
 	pop.body.add_child(close_btn)

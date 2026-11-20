@@ -18,6 +18,9 @@ void fragment() {
 	// Art (B-106 / B-107): the netrun street's room cutaways (street_room_cut.gdshaderinc).
 	vec3 src_ring;
 	int src_k = src_test((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, FRAGCOORD.xy, src_ring);
+	if (src_plane((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, true) == 1) {  // Netrun E10: the section plane
+		discard;
+	}
 	if (src_k == 1) {
 		discard;
 	}

@@ -21,6 +21,8 @@ const CUT_SHADERS: Array[String] = ["res://shaders/city/city_building.gdshader",
 	"res://shaders/city/city_neon.gdshader", "res://shaders/city/route_lane.gdshader"]
 ## Up to this many boxes (the shader's SRC_MAX).
 const MAX_BOXES := 16
+const EARTH_SHADER := preload("res://shaders/city/section_earth.gdshader")
+const SECTION_SHADER := preload("res://shaders/city/section_flat.gdshader")
 ## Frames between two scans of the city for materials that carry the cut (the dress and the road are rebuilt as the camera moves).
 const RESCAN_FRAMES := 20
 
@@ -37,6 +39,12 @@ var _roofs: Node3D = null
 var _park: Node3D = null
 ## The section's ground cut (whole-box face cuts, appended to the room boxes in the shader arrays).
 var _sec_boxes: Array[Dictionary] = []
+## Netrun E10: the section plane (BStreetStage.e_cut_plane; {} = none).
+var _plane: Dictionary = {}
+## Netrun E11: the ground block the cut lays open (_show_earth).
+var _earth: MeshInstance3D = null
+## Netrun E11b: the underground plan's strata and the voids' outlines (show_under).
+var _under: MeshInstance3D = null
 ## The rooms and links of the last show_street (tests, captures): id -> its room record as shown; the link count.
 var shown: Dictionary = {}
 var link_count: int = 0
@@ -50,12 +58,22 @@ func setup(view: CityView3D) -> void:
 	_cfg = view.cfg
 
 
+## Art lane A (netrun E12): binds config `cfg` only, for the section stage's own world (NetrunSectionStage): no city view,
+## so no city materials carry a cut; the rooms, links and section draw as ever.
+func setup_stage(cfg: CityConfig) -> void:
+	_view = null
+	_cfg = cfg
+
+
 ## Shows `rooms` and `links` (replacing what was shown). A room: {id: int, box: Dictionary (BStreetRooms.room_box), kind:
 ## String (StreetRoomKit kind), elite: bool, col: Color (the kit's colour), energy: float, ring: Color (the ring round the
 ## box; alpha 0 = none), open: float (1 the wall cut, 0 the wall shown), sign: String ("" = none), sign_col: Color} and
 ## optionally prop (Color), spill, light (floats), frame_k (the kit frame's share, default 1), cut (false: no face cut of its
 ## own), glow (false: no screen / lamp glows), pool (the floor glow pool's gain, 0 = none), lamp_col (the lamp's colour;
-## default zr_room_spill_col), shutter (true: art lane A, netrun E: the cut-off room's roll shutter, shutter_mesh). A link: {pts: PackedVector3Array, col: Color, width: float (BU), dash: float
+## default zr_room_spill_col), shutter (true: art lane A, netrun E: the cut-off room's roll shutter, shutter_mesh), in_tint_k,
+## in_back_k, in_prop_k (netrun E8: the lit interior's base tint toward the kind colour, its back wall light's scale, the
+## furniture as the kind colour times in_prop_k), in_e (E9: the dark E interior, CityConfig zr_e_in_*), sheen (false: no
+## glare sheen). A link: {pts: PackedVector3Array, col: Color, width: float (BU), dash: float
 ## (BU, 0 = solid), walk: bool (a walkway with rails and stairs)}.
 func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 	_free_children()
@@ -74,7 +92,24 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 		if r.has("prop") and _cfg.zr_room_in_on:
 			# pass 4: the plate's lit interior (the kit's interior look), not a flat fill
 			room_cfg = kit_cfg.duplicate()
-			room_cfg["interior"] = interior_cfg(_cfg)
+			var inn: Dictionary = interior_cfg(_cfg)
+			if r.has("in_tint_k"):
+				# netrun E8: the interior in the kind's colour (base tint, furniture the kind colour dimmed); E9: dark
+				# walls (CityConfig zr_e_in_*), LED rows on the tall props and a ceiling light strip (StreetRoomKit)
+				inn["tint_k"] = float(r["in_tint_k"])
+				var pc: Color = (r["col"] as Color) * float(r.get("in_prop_k", 0.0))
+				inn["prop"] = [pc.r, pc.g, pc.b]
+				if bool(r.get("in_e", false)):
+					inn["back"] = _cfg.zr_e_in_back
+					inn["floor"] = _cfg.zr_e_in_floor
+					inn["side"] = _cfg.zr_e_in_side
+					inn["ceil"] = _cfg.zr_e_in_ceil
+					inn["led_k"] = _cfg.zr_e_in_led_k
+					inn["led_step"] = _cfg.zr_e_in_led_step
+					inn["strip_k"] = _cfg.zr_e_in_strip_k
+				if r.has("in_over"):
+					inn.merge(r["in_over"], true)  # netrun E12: the section stage's lit dioramas
+			room_cfg["interior"] = inn
 		elif r.has("prop"):
 			# art (the plate's lit interiors): the furniture lit, not near-black silhouettes
 			room_cfg = kit_cfg.duplicate()
@@ -100,7 +135,7 @@ func show_street(rooms: Array[Dictionary], links: Array[Dictionary]) -> void:
 			lamp.global_position = lc - Vector3(lt.x, 0.0, lt.y) * ((box["half"] as Vector3).z + _cfg.zr_walk_off_bu)
 		if mesh != null:
 			_add_mesh("Room_%d" % int(r["id"]), mesh, float(r["energy"]), float(r.get("frame_k", 1.0)))
-		if r.has("prop") and float(r["open"]) > 0.0 and _cfg.zr_room_sheen_gain > 0.0:
+		if r.has("prop") and float(r["open"]) > 0.0 and _cfg.zr_room_sheen_gain > 0.0 and bool(r.get("sheen", true)):
 			_add_sheen(box)
 		if r.has("prop") and bool(r.get("glow", not ug)):
 			_room_glows(box)
@@ -207,6 +242,8 @@ func clear() -> void:
 	shown.clear()
 	signs.clear()
 	_boxes.clear()
+	_plane = {}
+	_show_earth()
 	link_count = 0
 	_push()
 
@@ -387,7 +424,7 @@ func _process(_d: float) -> void:
 
 func _free_children() -> void:
 	for ch in get_children():
-		if ch == _apron or ch == _shops or ch == _section or ch == _roofs or ch == _park:  # pass 5: the park dress too (pass 4 lost it on every room rebuild)
+		if ch == _apron or ch == _shops or ch == _section or ch == _roofs or ch == _park or ch == _earth or ch == _under:  # pass 5: the park dress too (pass 4 lost it on every room rebuild)
 			continue
 		remove_child(ch)
 		ch.queue_free()
@@ -561,7 +598,297 @@ func _push() -> void:
 		m.set_shader_parameter(&"src_rim_gain", _cfg.zr_room_rim_gain if _cfg != null else 0.0)
 		m.set_shader_parameter(&"src_dither", _cfg.zr_room_dither_px if _cfg != null else 1.0)
 		m.set_shader_parameter(&"src_xray", _cfg.zr_room_xray_bu if _cfg != null else Vector2.ZERO)
+	_push_plane()
 	_push_eye()
+
+
+## Netrun E10: sets the section plane `pl` (BStreetStage.e_cut_plane's; {} = none) on every cut material.
+func set_plane(pl: Dictionary) -> void:
+	_plane = pl
+	_show_earth()
+	_push()
+
+
+## Netrun E11: the ground block under grade the section cut lays open (the plane's earth: CityConfig zr_e_cut_earth_*), drawn
+## from inside (EARTH_SHADER: poche strata, a bright lip at grade and along the cut). None without a plane or with
+## zr_e_cut_earth_on off.
+func _show_earth() -> void:
+	_show_earth_mesh()
+	if _view != null and _view.water != null:
+		_view.water.visible = _section == null and not _earth_on()  # the sea plane at y 0 would lid the earth
+
+
+## Netrun E11b: the underground plan `plan` (BStreetStage.e_layout_under's: strata in world terms, the frame n / ax / front /
+## grade) drawn on the section: each stratum a flat block in its kind's colour (zr_e_ug_cols) just in front of the ground
+## block's back, a thin bright outline round each, and round every void of `voids` (the reachable section rooms' boxes) and
+## along the grade at the cut. {} removes it.
+func show_under(plan: Dictionary, voids: Array[Dictionary]) -> void:
+	if _under != null and is_instance_valid(_under):
+		_under.queue_free()
+	_under = null
+	if plan.is_empty() or _cfg == null or _plane.is_empty():
+		return
+	var m: ArrayMesh = under_mesh(_cfg, plan, voids, float((_plane.get("earth", Vector4.ZERO) as Vector4).z), float(_plane["off"]))
+	if m == null:
+		return
+	_under = MeshInstance3D.new()
+	_under.name = "SectionUnder"
+	_under.mesh = m
+	_under.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = SECTION_SHADER
+	_under.material_override = mat
+	add_child(_under)
+
+
+## Netrun E11b (pure): the section's strata and outlines as one vertex-coloured mesh: each stratum of `plan` a quad facing
+## the camera at the ground block's back `back` (n . w.xz) nudged toward the camera, its outline and every void's front outline
+## (`voids`: boxes) and the grade line at the cut `off`, zr_e_ug_edge_bu wide. null with nothing to draw.
+static func under_mesh(cfg: CityConfig, plan: Dictionary, voids: Array[Dictionary], back: float, off: float) -> ArrayMesh:
+	var n: Vector2 = plan.get("n", Vector2.ZERO)
+	var ax: Vector2 = plan.get("ax", Vector2.ZERO)
+	if n == Vector2.ZERO:
+		return null
+	var v := PackedVector3Array()
+	var c := PackedColorArray()
+	var edge: Color = Palette.TEXT_MID * cfg.zr_e_cut_edge_gain
+	edge.a = 1.0
+	var ew: float = cfg.zr_e_ug_edge_bu
+	# E11d: the section face stands at the cut (`off`), not at the ground block's back: from an eye over grade the street
+	# behind the cut would lid anything further back. The room voids are holes in it (the rooms stand just behind).
+	var bp: float = (off - cfg.zr_e_ug_face_bu) if cfg.zr_e_ug_at_cut else back + 0.04
+	var holes: Array[Rect2] = []
+	var vr: Array[Rect2] = []
+	for box: Dictionary in voids:
+		var lo: float = INF
+		var hi: float = -INF
+		for w: Vector3 in BStreetRooms.corners(box):
+			lo = minf(lo, ax.dot(Vector2(w.x, w.z)))
+			hi = maxf(hi, ax.dot(Vector2(w.x, w.z)))
+		var r := Rect2(lo, float(box["base"]), hi - lo, float(box["top"]) - float(box["base"]))
+		vr.append(r)
+		if cfg.zr_e_ug_at_cut:
+			holes.append(r)
+	var quad := func(a0: float, a1: float, y0: float, y1: float, np: float, col: Color) -> void:
+		var p00 := ax * a0 + n * np
+		var p10 := ax * a1 + n * np
+		var q := [Vector3(p00.x, y0, p00.y), Vector3(p10.x, y0, p10.y), Vector3(p10.x, y1, p10.y), Vector3(p00.x, y1, p00.y)]
+		var lc: Color = col.srgb_to_linear()  # FLAT_SHADER writes the vertex colour as linear albedo
+		for i: int in [0, 1, 2, 0, 2, 3]:
+			v.append(q[i])
+			c.append(lc)
+	var face := func(a0: float, a1: float, y0: float, y1: float, np: float, col: Color) -> void:
+		for r: Rect2 in sub_rects(Rect2(a0, y0, a1 - a0, y1 - y0), holes):
+			quad.call(r.position.x, r.end.x, r.position.y, r.end.y, np, col)
+	var frame := func(a0: float, a1: float, y0: float, y1: float, np: float) -> void:
+		face.call(a0, a1, y0, y0 + ew, np, edge)
+		face.call(a0, a1, y1 - ew, y1, np, edge)
+		face.call(a0, a0 + ew, y0, y1, np, edge)
+		face.call(a1 - ew, a1, y0, y1, np, edge)
+	for st: Dictionary in plan.get("strata", []):
+		var col: Color = cfg.zr_e_ug_cols.get(String(st["kind"]), Color(0.15, 0.15, 0.18))
+		face.call(float(st["a0"]), float(st["a1"]), float(st["y0"]), float(st["y1"]), bp, col)
+		frame.call(float(st["a0"]), float(st["a1"]), float(st["y0"]), float(st["y1"]), bp + 0.02)
+		if cfg.zr_e_ug_kit_on:
+			for p: Dictionary in under_kit(cfg, st):
+				face.call(float(p["a0"]), float(p["a1"]), float(p["y0"]), float(p["y1"]), bp + 0.01, p["col"])
+	for vi in voids.size():
+		var f: float = -INF
+		for w: Vector3 in BStreetRooms.corners(voids[vi]):
+			f = maxf(f, n.dot(Vector2(w.x, w.z)))
+		var r2: Rect2 = vr[vi]
+		var np2: float = bp + 0.03 if cfg.zr_e_ug_at_cut else f + 0.03
+		# the void's bright edge, just outside its hole
+		quad.call(r2.position.x - ew, r2.end.x + ew, r2.position.y - ew, r2.position.y, np2, edge)
+		quad.call(r2.position.x - ew, r2.end.x + ew, r2.end.y, r2.end.y + ew, np2, edge)
+		quad.call(r2.position.x - ew, r2.position.x, r2.position.y, r2.end.y, np2, edge)
+		quad.call(r2.end.x, r2.end.x + ew, r2.position.y, r2.end.y, np2, edge)
+	var g: float = float(plan.get("grade", 0.0))
+	var all_a0: float = INF
+	var all_a1: float = -INF
+	for st: Dictionary in plan.get("strata", []):
+		all_a0 = minf(all_a0, float(st["a0"]))
+		all_a1 = maxf(all_a1, float(st["a1"]))
+	if all_a0 < all_a1:
+		quad.call(all_a0, all_a1, g - ew, g + ew * 0.5, off - 0.02, edge)
+	if v.is_empty():
+		return null
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_COLOR] = c
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
+
+
+## Netrun E11d (pure): the infrastructure kit of stratum `st` ({kind, a0, a1, y0, y1}, world BU) as flat parts
+## [{a0, a1, y0, y1, col}] on the section, by kind (a first pass, no per-element polish): utility pipe runs, a duct bank's
+## conduit grid, a basement's parking bays and columns, the sewer main's pipe, the metro's train at half light, the
+## station's platform and riders' bench, the tunnel's lining ribs, the footing's hatching. Sizes zr_e_ug_kit_*.
+static func under_kit(cfg: CityConfig, st: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var a0: float = float(st["a0"])
+	var a1: float = float(st["a1"])
+	var y0: float = float(st["y0"])
+	var y1: float = float(st["y1"])
+	var h: float = y1 - y0
+	var k: Vector4 = cfg.zr_e_ug_kit  # x: a pipe's height, y: the bay / rib pitch, z: a column's width, w: an inset
+	var add := func(p0: float, p1: float, q0: float, q1: float, col: Color) -> void:
+		if p1 - p0 > 0.001 and q1 - q0 > 0.001:
+			out.append({"a0": p0, "a1": p1, "y0": q0, "y1": q1, "col": col})
+	var lit: Color = cfg.zr_e_ug_kit_lit
+	match String(st["kind"]):
+		"utility":
+			for i in 3:
+				var y: float = y0 + h * (0.25 + 0.25 * float(i))
+				add.call(a0, a1, y - k.x * 0.5, y + k.x * 0.5, [Color(0.36, 0.3, 0.2), Color(0.22, 0.32, 0.36), Color(0.34, 0.22, 0.2)][i])
+		"duct_bank":
+			var a: float = a0 + k.w
+			while a + k.x < a1 - k.w:
+				for j in 2:
+					var y2: float = y0 + h * (0.3 + 0.4 * float(j))
+					add.call(a, a + k.x, y2 - k.x * 0.5, y2 + k.x * 0.5, Color(0.08, 0.08, 0.1))
+				a += k.x * 2.0
+		"basement":
+			add.call(a0, a1, y0, y0 + k.w * 0.5, Color(0.2, 0.2, 0.22))  # the slab
+			var b: float = a0 + k.y
+			while b < a1 - k.z:
+				add.call(b - k.z * 0.5, b + k.z * 0.5, y0, y1, Color(0.19, 0.19, 0.22))  # columns
+				add.call(b - k.y * 0.5 + k.w, b - k.w, y0 + k.w * 0.5, y0 + k.w * 0.5 + k.x * 0.2, Color(0.55, 0.5, 0.3))  # bay line
+				b += k.y
+			add.call(a0 + k.w, a1 - k.w, y1 - k.x * 0.3, y1 - k.x * 0.15, lit * 0.6)  # the ceiling light strip
+		"sewer":
+			var m: float = (y0 + y1) * 0.5
+			add.call(a0, a1, m - h * 0.32, m + h * 0.32, Color(0.1, 0.09, 0.09))  # the pipe's bore
+			add.call(a0, a1, m - h * 0.32, m - h * 0.18, Color(0.16, 0.24, 0.24))  # the water
+			add.call(a0, a1, m + h * 0.32, m + h * 0.38, Color(0.32, 0.2, 0.15))  # the brick crown
+		"metro":
+			add.call(a0, a1, y0 + k.w, y0 + k.w * 1.5, Color(0.25, 0.25, 0.28))  # the track bed
+			var c: float = a0 + k.w
+			while c + k.y * 1.6 < a1 - k.w:
+				add.call(c, c + k.y * 1.5, y0 + k.w * 1.5, y0 + h * 0.62, Color(0.2, 0.22, 0.26))  # a car
+				add.call(c + k.w, c + k.y * 1.5 - k.w, y0 + h * 0.42, y0 + h * 0.54, lit * cfg.zr_e_ug_train_k)  # windows
+				c += k.y * 1.6
+		"station":
+			add.call(a0, a1, y0, y0 + h * 0.18, Color(0.3, 0.3, 0.33))  # the platform
+			add.call(a0, a1, y0 + h * 0.18, y0 + h * 0.2, Color(0.8, 0.7, 0.2))  # its edge line
+			add.call(a0 + k.w, a1 - k.w, y1 - k.x * 0.3, y1 - k.x * 0.15, lit * 0.7)  # the light strip
+		"tunnel":
+			var r: float = a0 + k.y * 0.5
+			while r < a1:
+				add.call(r - k.z * 0.25, r + k.z * 0.25, y0 + k.w, y1 - k.w, Color(0.22, 0.21, 0.24))  # lining ribs
+				r += k.y * 0.5
+		"footing":
+			add.call(a0, a1, y0, y1, Color(0.3, 0.3, 0.33))
+	return out
+
+
+## Rect `r` less every rect of `holes` (axis-aligned, in the section's along / height terms): the pieces left, in order. Pure.
+static func sub_rects(r: Rect2, holes: Array[Rect2]) -> Array[Rect2]:
+	var parts: Array[Rect2] = [r]
+	for h: Rect2 in holes:
+		var next: Array[Rect2] = []
+		for p: Rect2 in parts:
+			var i: Rect2 = p.intersection(h)
+			if not p.intersects(h) or i.size.x <= 0.0001 or i.size.y <= 0.0001:
+				next.append(p)
+				continue
+			if i.position.y > p.position.y:
+				next.append(Rect2(p.position.x, p.position.y, p.size.x, i.position.y - p.position.y))
+			if i.end.y < p.end.y:
+				next.append(Rect2(p.position.x, i.end.y, p.size.x, p.end.y - i.end.y))
+			if i.position.x > p.position.x:
+				next.append(Rect2(p.position.x, i.position.y, i.position.x - p.position.x, i.size.y))
+			if i.end.x < p.end.x:
+				next.append(Rect2(i.end.x, i.position.y, p.end.x - i.end.x, i.size.y))
+		parts = next
+	return parts
+
+
+func _earth_on() -> bool:
+	return _earth != null and is_instance_valid(_earth) and not _earth.is_queued_for_deletion()
+
+
+func _show_earth_mesh() -> void:
+	if _earth != null and is_instance_valid(_earth) and str(_earth.get_meta(&"plane", "")) == str(_plane):
+		return  # the same plane: the same block
+	if _earth != null and is_instance_valid(_earth):
+		_earth.queue_free()
+	_earth = null
+	if _plane.is_empty() or _cfg == null or not _cfg.zr_e_cut_earth_on or not _plane.has("earth"):
+		return
+	var n: Vector2 = _plane["n"]
+	var span: Vector4 = _plane["span"]
+	var e: Vector4 = _plane["earth"]
+	var off: float = float(_plane["off"])
+	var ax := Vector2(-n.y, n.x)
+	var size := Vector3(span.y - span.x, e.x - e.y, off - e.z)
+	if size.x <= 0.0 or size.y <= 0.0 or size.z <= 0.0:
+		return
+	var ca: float = (span.x + span.y) * 0.5
+	var cn: float = (off + e.z) * 0.5
+	var c2: Vector2 = ax * ca + n * cn
+	var bx := Vector3(ax.x, 0.0, ax.y)
+	var bz := Vector3(n.x, 0.0, n.y)
+	if bx.cross(Vector3.UP).dot(bz) < 0.0:
+		bx = -bx  # a proper rotation: cull_front stays the inside
+	var bm := BoxMesh.new()
+	bm.size = size
+	_earth = MeshInstance3D.new()
+	_earth.name = "SectionEarth"
+	_earth.mesh = bm
+	_earth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_earth.transform = Transform3D(Basis(bx, Vector3.UP, bz), Vector3(c2.x, (e.x + e.y) * 0.5, c2.y))
+	var edge: Color = Palette.TEXT_MID * _cfg.zr_e_cut_edge_gain
+	var mat := ShaderMaterial.new()
+	mat.shader = EARTH_SHADER
+	mat.set_shader_parameter(&"poche", _cfg.zr_e_cut_poche_col)
+	mat.set_shader_parameter(&"strata_k", _cfg.zr_e_cut_strata_k)
+	mat.set_shader_parameter(&"strata_tones", _cfg.zr_e_cut_strata_tones)
+	var sc: PackedColorArray = _cfg.zr_e_cut_strata_cols
+	if sc.size() >= 4:
+		mat.set_shader_parameter(&"s_paving", sc[0])
+		mat.set_shader_parameter(&"s_fill", sc[1])
+		mat.set_shader_parameter(&"s_clay", sc[2])
+		mat.set_shader_parameter(&"s_rock", sc[3])
+	mat.set_shader_parameter(&"s_depth", _cfg.zr_e_cut_strata_depth)
+	mat.set_shader_parameter(&"edge", Color(edge.r, edge.g, edge.b))
+	mat.set_shader_parameter(&"grade_y", e.x)
+	mat.set_shader_parameter(&"strata_bu", _cfg.zr_e_cut_strata_bu)
+	mat.set_shader_parameter(&"edge_bu", _cfg.zr_e_cut_edge_bu)
+	mat.set_shader_parameter(&"plane", Vector3(n.x, n.y, off))
+	mat.set_shader_parameter(&"extent", Vector4(span.x, span.y, e.y, e.z))
+	_earth.material_override = mat
+	_earth.set_meta(&"plane", str(_plane))
+	add_child(_earth)
+
+
+func _push_plane() -> void:
+	var on: bool = not _plane.is_empty()
+	var n: Vector2 = _plane.get("n", Vector2.ZERO)
+	var edge: Color = Palette.TEXT_MID * (_cfg.zr_e_cut_edge_gain if _cfg != null else 1.0)
+	for m in _mats:
+		m.set_shader_parameter(&"src_pl_on", 1 if on else 0)
+		m.set_shader_parameter(&"src_pl", Vector4(n.x, n.y, float(_plane.get("off", 0.0)), 0.0))
+		m.set_shader_parameter(&"src_pl_span", _plane.get("span", Vector4.ZERO))
+		m.set_shader_parameter(&"src_pl_poche", Palette.NIGHT_STREET)
+		m.set_shader_parameter(&"src_pl_edge", Color(edge.r, edge.g, edge.b))
+		m.set_shader_parameter(&"src_pl_edge_bu", _cfg.zr_e_cut_edge_bu if _cfg != null else 0.0)
+	# E11: the street's own dress (the section tiers, the shop band, the pools, the links) is cut by the same plane
+	var todo: Array[Node] = [self]
+	while not todo.is_empty():
+		var nd: Node = todo.pop_back()
+		todo.append_array(nd.get_children())
+		var gi := nd as GeometryInstance3D
+		if gi == null or not (gi.material_override is ShaderMaterial):
+			continue
+		var sm := gi.material_override as ShaderMaterial
+		if sm.shader != FLAT_SHADER and sm.shader != GLOW_SHADER and sm.shader != LINK_SHADER:
+			continue
+		sm.set_shader_parameter(&"ep_on", 1 if on else 0)
+		sm.set_shader_parameter(&"ep", Vector3(n.x, n.y, float(_plane.get("off", 0.0))))
+		sm.set_shader_parameter(&"ep_span", _plane.get("span", Vector4.ZERO))
 
 
 func _push_eye() -> void:
@@ -1253,7 +1580,7 @@ func show_section(sec: Dictionary, ug: Array[Dictionary] = []) -> void:
 		_section = null
 	_sec_boxes.clear()
 	if _view != null and _view.water != null:
-		_view.water.visible = sec.is_empty()  # the sea plane at y 0 would lid the tiers below it
+		_view.water.visible = sec.is_empty() and not _earth_on()  # the sea plane at y 0 would lid the tiers below it (E11: the earth)
 	if sec.is_empty() or _view == null:
 		_push()
 		return

@@ -41,11 +41,28 @@ var lane_marks: Array = []
 var hud_on: bool = true
 ## The zone's boundary (this layer's px) for the city feed.
 var zone_pts: PackedVector2Array = PackedVector2Array()
+## B5 (sweep 5, HOUSE 3.8: the T / R / A / C boxes and the plates on leader lines read as plain boxes): the foe tags
+## ("T x7  R") and the lane mouths' letters are red vinyl word stickers, our crew's callsigns kraft ones (the planning
+## board's crew post), laid by the shared layout with no leader; the foe tokens carry their letter on the token itself.
+var words: RaidWordStickers = null
+var _plate_seen: Dictionary = {}
 
 
 func _init() -> void:
 	name = "RaidFeedLayer"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words = RaidWordStickers.new()
+	words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(words)
+
+
+## B5: the UiTheme type step a plate lettered at `px` (1080p px) takes as a sticker: the largest step not over it.
+static func step_for(px: float) -> int:
+	var st: int = UiTheme.STEPS[0]
+	for k in UiTheme.STEPS:
+		if float(k) <= px:
+			st = k
+	return st
 
 
 func _process(delta: float) -> void:
@@ -59,7 +76,7 @@ func _process(delta: float) -> void:
 
 
 ## Pass 9: the lanes on the city feed: at each lane's mouth a small cyan chevron pair pointing in, and its letter.
-func _lane_marks(mono: Font, s: float) -> void:
+func _lane_marks(_mono: Font, s: float) -> void:
 	var a: float = feed_k
 	var L: float = look.lane_mark_px * s
 	var ink: Color = Color(Palette.HARM, a)  # CO2-b5: the foe lane mouths are HARM
@@ -72,13 +89,10 @@ func _lane_marks(mono: Font, s: float) -> void:
 			var arm := PackedVector2Array([tip - d * L * 0.7 + o * L * 0.6, tip, tip - d * L * 0.7 - o * L * 0.6])
 			draw_polyline(arm, Color(Palette.NET_BG_OUTER, 0.8 * a), 7.0 * s, true)
 			draw_polyline(arm, ink, 3.5 * s, true)
-		var lt: String = String(lm["letter"])
-		var fs: int = int(look.device_tag_px * 1.3 * s)
-		var lp: Vector2 = p - d * (L * 4.2)
-		var lw: float = mono.get_string_size(lt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var br := Rect2(lp - Vector2(lw * 0.5 + 5.0 * s, fs * 0.7), Vector2(lw + 10.0 * s, fs * 1.4))
-		draw_style_box(GlassPanel.make(Palette.HARM, Color(look.tac_plate, 0.95), 1.0), br)
-		draw_string(mono, Vector2(br.position.x + 5.0 * s, br.end.y - fs * 0.35), lt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+		# B5: the lane's letter is a red vinyl sticker (not over the verdict beat)
+		if not beat_on() and a > 0.5:
+			words.want("lane_%s" % String(lm["letter"]), String(lm["letter"]), p - d * (L * 4.2), VinylSticker.Fill.RED,
+				VinylSticker.Stock.GLOSS, step_for(look.device_tag_px * 1.3))
 
 
 ## The corp units' size factor: `exec_city_unit_k` on the city feed, 1 on the holoboard (eased with the feed).
@@ -127,10 +141,10 @@ static func _fan(b: BRaidBoard, frame: Dictionary, r: float, fan_k: float) -> Di
 		(by_cell[c] as Array).append(int(un["id"]))
 	var out: Dictionary = {}
 	var cells: Array = by_cell.keys()
-	cells.sort()
+	IdSort.sort_ids(cells)
 	for c in cells:
 		var ids: Array = by_cell[c]
-		ids.sort()
+		IdSort.sort_ids(ids)
 		var n: int = ids.size()
 		for i in n:
 			var p: Vector2 = b.position + b.centers[c]
@@ -146,6 +160,13 @@ func _frame() -> Dictionary:
 
 
 func _draw() -> void:
+	words.begin()
+	_plate_seen.clear()
+	_draw_feed()
+	words.end()
+
+
+func _draw_feed() -> void:
 	if view == null or view.board == null or not is_instance_valid(view.board):
 		return
 	var b: BRaidBoard = view.board
@@ -199,7 +220,7 @@ func _draw() -> void:
 			view._noir_tags.live_avoid = la
 			view._noir_tags.queue_redraw()
 	for pl in _plates:
-		_plate(pl[0], pl[1], pl[2], pl[3], pl[4], pl[5], pl[6], pl[7], pl[8], pl[9])
+		_plate(pl[0], pl[1], pl[2], pl[3], pl[4], pl[5], pl[6], pl[7], pl[8], pl[9], pl[10], pl[11])
 	if beat_on():
 		_verdict(disp, mono, s)
 
@@ -244,7 +265,7 @@ func _hud(mono: Font, s: float, fr: Dictionary) -> void:
 		if not seen.has(l):
 			seen[l] = true
 			names.append([l, String(un["k"]).to_upper()])
-	names.sort()
+	IdSort.sort_ids(names)
 	var kp: int = int(look.feed_key_px * s)
 	var x: float = 30.0 * s
 	var y: float = 128.0 * s
@@ -290,9 +311,8 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 		var letter: String = String(un["k"]).left(1).to_upper()
 		var fs: int = maxi(10, int(fr_r * 1.15))
 		var lw: float = disp.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var gp0 := Rect2(p - Vector2(fr_r * 0.58, fr_r * 0.58), Vector2(fr_r * 1.16, fr_r * 1.16))
-		draw_style_box(GlassPanel.make(hk, Color(look.tac_plate, 1.0), 1.0), gp0)
-		draw_string(disp, p + Vector2(-lw * 0.5, fs * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, look.exec_unit)
+		# B5: the letter on the token itself (dark on its warm-white body), no glyph box
+		draw_string(disp, p + Vector2(-lw * 0.5, fs * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, look.tac_plate)
 	# the tracking boxes: markers within box_group_px share one box (single link)
 	var gp: float = look.box_group_px * s * _unit_k()  # pass 8: the group radius grows with the units
 	var group: Dictionary = {}
@@ -312,7 +332,7 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 			groups[g] = []
 		(groups[g] as Array).append(units[i])
 	var keys: Array = groups.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	for g in keys:
 		var mem: Array = groups[g]
 		var bb := Rect2(pts[int(mem[0]["id"])], Vector2.ZERO)
@@ -333,12 +353,12 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 		var parts: PackedStringArray = []
 		for l in ls:
 			parts.append(l if int(cnt[l]) == 1 else "%s x%d" % [l, int(cnt[l])])
-		_plate(disp, bb, "  ".join(parts), look.tac_plate, look.exec_unit, s, false, hk, look.box_tag_px)
+		_plate(disp, bb, "  ".join(parts), look.tac_plate, look.exec_unit, s, false, hk, look.box_tag_px, false, VinylSticker.Fill.RED)
 		# one HP segment per member, weakest first
 		var hs: Array = []
 		for un in mem:
 			hs.append([RaidLookMarks.unit_hp(k, lv, String(un["k"]), int(un.get("hp", 0))), int(un["id"])])
-		hs.sort()
+		IdSort.sort_ids(hs)
 		var hb := Rect2(bb.position + Vector2(0, bb.size.y + 3.0 * s), Vector2(bb.size.x, look.box_hp_h_px * s))
 		draw_rect(hb, Palette.NOIR_HP_BACK)
 		var gap: float = look.box_hp_gap_px * s
@@ -379,17 +399,25 @@ func _ours_box(r: Rect2, s: float) -> void:
 
 
 ## A label plate over box `r` (under it when it would cross the HUD band); an `edge` ink frames it.
-func _plate(mono: Font, r: Rect2, t: String, fill: Color, ink: Color, s: float, below: bool = false, edge: Color = Palette.CLEAR, px: int = 0, hud: bool = false) -> void:
+## B5: `sticker` (a VinylSticker.Fill, -1 = none) lays the plate as a word sticker of that fill on `stock`, sized as the
+## sticker is and with no leader; the HUD's glass plates (`hud`) stay the kit's glass chips.
+func _plate(mono: Font, r: Rect2, t: String, fill: Color, ink: Color, s: float, below: bool = false, edge: Color = Palette.CLEAR, px: int = 0, hud: bool = false,
+		sticker: int = -1, stock: VinylSticker.Stock = VinylSticker.Stock.GLOSS) -> void:
 	if _quiet:
 		return
 	if _plates_open:
 		# deferred: every box is reserved first, then the plates are laid (so no plate covers another box)
 		_boxes.append(r)
-		_plates.append([mono, r, t, fill, ink, s, below, edge, px, hud])
+		_plates.append([mono, r, t, fill, ink, s, below, edge, px, hud, sticker, stock])
 		return
 	var fs: int = int((px if px > 0 else look.box_label_px) * s)
 	var h: float = fs * 1.3
 	var w: float = mono.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 10.0 * s
+	var step: int = step_for(float(px if px > 0 else look.box_label_px))
+	if sticker >= 0:
+		var bz: Vector2 = RaidWordStickers.body_size(t, step)
+		w = bz.x
+		h = bz.y
 	var y: float = r.position.y - 3.0 * s - h
 	if below or y < 90.0 * s:
 		y = r.end.y + 3.0 * s + look.box_hp_h_px * s + 4.0 * s
@@ -404,11 +432,17 @@ func _plate(mono: Font, r: Rect2, t: String, fill: Color, ink: Color, s: float, 
 		pr = _lay.place(cands, 3.0 * s)
 		if not pr.has_area():
 			return
-		# pass 11: a plate laid away from its box keeps a leader to it
+		# pass 11: a plate laid away from its box keeps a leader to it (B5: a sticker sits by its box, no leader)
 		var bc: Vector2 = r.get_center().clamp(pr.position, pr.end)
 		var be: Vector2 = bc.clamp(r.position, r.end)
-		if bc.distance_to(be) > 8.0 * s:
+		if bc.distance_to(be) > 8.0 * s and sticker < 0:
 			draw_line(be, bc, Color(fill if hud else (edge if edge.a > 0.0 else fill), 0.8), 1.5 * s, true)
+	if sticker >= 0:
+		# keyed by its words and their count this draw (two groups tagged "T" are two stickers)
+		var n: int = int(_plate_seen.get(t, 0))
+		_plate_seen[t] = n + 1
+		words.want("plate_%s_%d" % [t, n], t, pr.get_center(), sticker as VinylSticker.Fill, stock, step)
+		return
 	if hud:
 		# pass 8: the HUD's glass plate (edge in `fill`, the dark plate under it)
 		draw_style_box(GlassPanel.make(fill, Color(look.tac_plate, 0.95), 2.0), pr)
@@ -667,8 +701,8 @@ func _zone_core(mono: Font, s: float, ring: bool = true, core: bool = true) -> v
 	var row: float = cmax * pw.x + (cmax - 1) * gap
 	var p0 := Vector2(bb.get_center().x - row * 0.5, bb.position.y - 16.0 * s)
 	var plate := Rect2(p0 - Vector2(8.0, 6.0) * s, Vector2(row + 16.0 * s, pw.y + 12.0 * s))
-	draw_rect(plate, Color(look.tac_plate, 0.95 * a))
-	draw_rect(plate, Color(cc, a), false, 1.5)
+	# B5: the pips sit on the HUD's kit chip (the CORE chip's glass, edged in the core ink), not a plain box
+	draw_style_box(GlassPanel.new(Color(BRaidMoments.GLASS, BRaidMoments.GLASS.a * a), Color(cc, a), false, false), plate)
 	for i in cmax:
 		var r := Rect2(p0 + Vector2(i * (pw.x + gap), 0.0), pw)
 		if i < cnow:
@@ -696,7 +730,8 @@ func _crew(mono: Font, s: float) -> void:
 		draw_polyline(shl, Palette.NET_BG_OUTER, 2.0 * s, true)
 		draw_circle(c + Vector2(0, -r * 0.3), r * 0.3, Palette.NET_BG_OUTER)
 		var cs: String = String(po.get("cs", "")).to_upper()
-		_plate(mono, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), cs, look.feed_post_ink, Palette.INK, s, true)
+		_plate(mono, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), cs, look.feed_post_ink, Palette.INK, s, true, Palette.CLEAR, 0, false,
+			VinylSticker.Fill.WHITE, VinylSticker.Stock.KRAFT)
 
 
 ## The HELD / LOST beat: Anton on a band above the zone (clear of the core and post), slammed in (1.6 to 1 over

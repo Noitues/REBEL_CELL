@@ -39,7 +39,7 @@ func _init(p_text: String = "", p_ink: Color = Palette.TEXT_HI, p_tilt: float = 
 	subline = p_subline
 	flat = true
 	clip_text = true
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for box in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]:
 		add_theme_stylebox_override(box, StyleBoxEmpty.new())

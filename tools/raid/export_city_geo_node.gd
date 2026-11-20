@@ -157,7 +157,7 @@ func export_view(v: BRaidView) -> Dictionary:
 			mine_legal[int(c2)] = true
 	var cells: Array = []
 	var legal: Array = RaidHoloDraw.legal_cells(b).keys()
-	legal.sort()
+	IdSort.sort_ids(legal)
 	for ci in legal:
 		var cell: RaidGrid.Cell = rg.cells[int(ci)]
 		var w: Vector3 = v._city.ground_world(BRaidStage.cell_lot(cfg, rg, cell.x, cell.y, at))

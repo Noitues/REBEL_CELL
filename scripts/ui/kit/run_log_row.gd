@@ -31,7 +31,7 @@ var sticker: VerbSticker = null
 
 func _init() -> void:
 	name = "RunRow"
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	theme_type_variation = &"MenuItem"
 	set_meta(UiFocus.META_NO_SCALE, true)
 	custom_minimum_size.y = ROW_H * Settings.text_scale

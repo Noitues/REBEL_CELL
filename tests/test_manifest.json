@@ -133,6 +133,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_open_lots.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_pg2.gd": {
 			"seconds": 40.0,
 			"tier": "fast"
@@ -799,6 +803,30 @@
 		},
 		"res://tests/unit/test_netrun_street_integrated.gd": {
 			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_netrun_diorama_bridge.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_netrun_module_kit.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_netrun_n3d_marks.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_netrun_n3d_flag.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_netrun_kit_compose.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_netrun_kit_input.gd": {
+			"seconds": 5.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_netrun_frame_fit.gd": {
@@ -1979,6 +2007,14 @@
 		},
 		"res://tests/unit/test_kraft_tag.gd": {
 			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_a219_no_focus.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_focus1_no_focus.gd": {
+			"seconds": 20.0,
 			"tier": "fast"
 		}
 	}

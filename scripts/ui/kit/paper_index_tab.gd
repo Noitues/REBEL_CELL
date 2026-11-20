@@ -32,7 +32,7 @@ func measure() -> Vector2:
 
 func _draw() -> void:
 	var st := KitState.of(self)
-	var hot := st == KitState.HOVER or st == KitState.FOCUS or st == KitState.PRESSED
+	var hot := st == KitState.HOVER or st == KitState.PRESSED
 	var k := Settings.text_scale
 	var r := Rect2(Vector2(0.0, KitState.lift(st)), size)
 	var cut := minf(r.size.y * 0.35, CORNER * k)
@@ -61,4 +61,4 @@ func _draw() -> void:
 		x += lp * CARET_SHARE * 0.5
 		HighContrast.draw_text(self, lf, Vector2(x - lp * CARET_SHARE, y), ">", HORIZONTAL_ALIGNMENT_LEFT, -1, lp, cyan)
 	HighContrast.draw_text(self, lf, Vector2(x, y), word, HORIZONTAL_ALIGNMENT_LEFT, -1, lp, ink)
-	KitState.draw_frame(self, Rect2(r.position + Vector2(0.0, tuck), r.size - Vector2(0.0, tuck)), st, true)
+	KitState.draw_frame(self, Rect2(r.position + Vector2(0.0, tuck), r.size - Vector2(0.0, tuck)), st)

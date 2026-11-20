@@ -173,6 +173,8 @@ func test_a_line_paged_for_another_dock_is_paged_again_not_squeezed() -> void:
 # --- B3: the run's end -----------------------------------------------------------------------------
 
 func test_the_run_end_is_a_window_over_the_city_with_a_verdict_and_reasons() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	for scale in TestScope.scales([1.0, Settings.TEXT_SCALE_MAX]):
 		var scene := await _netrun(scale)
 		scene.background.visible = false  # as a fight leaves it
@@ -241,6 +243,8 @@ func test_a_subtitle_page_types_within_its_cap() -> void:
 
 
 func test_a_page_takes_focus_once_its_words_are_whole_and_a_press_completes_them() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	var scene := await _netrun()
 	_live()
 	Dialogue.clear()

@@ -109,8 +109,8 @@ var _art_body: Rect2 = Rect2()
 ## The baked art's image (its die-cut silhouette and edge colour for the curl's corner cover).
 var _art_img: Image = null
 var _art_bursts: Array[Texture2D] = []
-## Hovered or focused (the rainbow sheen and the curl show).
-var _focused: bool = false
+## Hovered (the curl shows; A-219: no UI focus).
+var _hovered: bool = false
 ## The corner curl's size as a share of the sticker's shorter side, the sheen's band width as a share of its
 ## height, and where the static sheen (no motion) stands across its width.
 const CURL_BACK_LIGHTEN := 0.35
@@ -179,9 +179,8 @@ func _init(p_text: String = "", p_fill: int = Fill.PINK, p_size: float = 40.0, p
 	tilt = p_tilt
 	flat = true
 	clip_text = true
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	set_meta(UiFocus.META_NO_SCALE, true)  # it grows itself on hover / focus
 	for box in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]:
 		add_theme_stylebox_override(box, StyleBoxEmpty.new())
 	for key in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color", &"font_disabled_color"]:
@@ -192,7 +191,6 @@ func _init(p_text: String = "", p_fill: int = Fill.PINK, p_size: float = 40.0, p
 	KitState.track(self)
 	mouse_entered.connect(_hot.bind(true))
 	mouse_exited.connect(_hot.bind(false))
-	focus_exited.connect(queue_redraw)
 	button_down.connect(_press.bind(true))
 	button_up.connect(_press.bind(false))
 	_fit()
@@ -225,6 +223,7 @@ func _ready() -> void:
 		vinyl.ambient_sweep = ambient_sweep
 		vinyl.sweep_primary = sweep_primary
 		vinyl.seed = hash(text) % 997
+		vinyl.show_behind_parent = true  # sweep 5: the state marks (the lock badge) draw over the vinyl, not under its word
 		add_child(vinyl)
 		_fit()
 	Settings.changed.connect(_refit_later)
@@ -243,7 +242,7 @@ func _exit_tree() -> void:
 		Settings.changed.disconnect(_refit_later)
 
 
-## The state drawn now (KitState: idle, hover, focus, pressed, disabled, refused).
+## The state drawn now (KitState: idle, hover, pressed, disabled, refused).
 func state() -> StringName:
 	return KitState.of(self)
 
@@ -336,25 +335,18 @@ func set_label(t: String) -> void:
 
 
 func _hot(on: bool) -> void:
-	_grow(on or has_focus())
+	_grow(on)
 	queue_redraw()
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_FOCUS_ENTER:
-		_grow(true)
-	elif what == NOTIFICATION_FOCUS_EXIT:
-		_grow(bool(get_meta(KitState.META_HOVER, false)))
-
-
-## Hover / focus: the sticker grows to the `sticker_hover` amplitude (1.05) about its centre.
+## Hover (A-219: no UI focus): the sticker grows to the `sticker_hover` amplitude (1.05) about its centre.
 func _grow(on: bool) -> void:
 	if vinyl != null:
 		vinyl.set_state(VinylSticker.State.DISABLED if disabled else (VinylSticker.State.HOVER if on else VinylSticker.State.REST))
 		return
-	# Focus / hover (designer 2026-10-06, B1d): the peel-back only (the corner curl, _draw_curl, and the
+	# Hover (designer 2026-10-06, B1d; A-219 no focus): the peel-back only (the corner curl, _draw_curl, and the
 	# grow); the rainbow gloss is the one scheduled sweep (run_sweep), never focus.
-	_focused = on and not disabled
+	_hovered = on and not disabled
 	queue_redraw()
 	var to := Vector2.ONE * (Motion.amplitude(HOVER_MOTION) if on and not disabled else 1.0)
 	if _scale_tween != null:
@@ -369,11 +361,11 @@ func _press(down: bool) -> void:
 	if disabled:
 		return
 	if vinyl != null:
-		var hot := has_focus() or bool(get_meta(KitState.META_HOVER, false))
+		var hot := bool(get_meta(KitState.META_HOVER, false))
 		vinyl.set_state(VinylSticker.State.PRESSED if down else (VinylSticker.State.HOVER if hot else VinylSticker.State.REST))
 		return
 	var a := Motion.amplitude(PRESS_MOTION)
-	var hover := Motion.amplitude(HOVER_MOTION) if (has_focus() or bool(get_meta(KitState.META_HOVER, false))) else 1.0
+	var hover := Motion.amplitude(HOVER_MOTION) if bool(get_meta(KitState.META_HOVER, false)) else 1.0
 	var to := Vector2(VinylSticker.PRESS_X, a) if down else Vector2.ONE * hover
 	if _scale_tween != null:
 		_scale_tween.kill()
@@ -534,7 +526,7 @@ func _draw() -> void:
 	_mat.set_shader_parameter(&"band_h", cap / BURST_SHIFTS.size())
 	_mat.set_shader_parameter(&"grey", DISABLED_GREY if disabled else 0.0)
 	var outer := roundi((die + key) * 2.0)
-	# The shadow, the ink rim and the white die-cut (focus is the rainbow sheen and the curl, never a halo).
+	# The shadow, the ink rim and the white die-cut (hover is the curl, never a halo; A-219: no focus).
 	draw_string_outline(f, origin + Vector2(s * SHADOW_SHARE * 0.5, s * SHADOW_SHARE), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, outer + roundi(RIM_PX * 2.0), Color(Palette.VINYL_INK, SHADOW_ALPHA))
 	draw_string_outline(f, origin, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, outer + roundi(RIM_PX * 2.0), Palette.VINYL_INK)
 	draw_string_outline(f, origin, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, outer, Palette.STICKER_DIE_CUT)
@@ -565,7 +557,7 @@ func _draw() -> void:
 	_draw_state(drawn_body, drawn_edge)
 
 
-## The concept art: its disabled state follows the Button's; focus is the kit sticker's own curl (A-217: no halo, no
+## The concept art: its disabled state follows the Button's; hover is the kit sticker's own curl (A-217: no halo, no
 ## brackets).
 func _draw_kit_frame() -> void:
 	var want := VinylSticker.State.DISABLED if disabled else vinyl.state
@@ -575,9 +567,9 @@ func _draw_kit_frame() -> void:
 	_draw_state(body, func(y_rel: float) -> float: return rounded_right_edge(body, vinyl.corner_radius, y_rel))
 
 
-## The concept art: rest, focus (the curl), the sweep's frame, the glitch's burst frame; centred.
+## The concept art: rest, hover (the curl), the sweep's frame, the glitch's burst frame; centred.
 func _draw_art() -> void:
-	var tex := _art_rest  # focus is not baked: the rainbow sheen and the curl are drawn over it
+	var tex := _art_rest  # hover is not baked: the rainbow sheen and the curl are drawn over it
 	var ph := burst_phase()
 	if ph >= 0 and ph < _art_bursts.size():
 		tex = _art_bursts[ph]
@@ -605,7 +597,7 @@ func _draw_state(body: Rect2, right_edge: Callable) -> void:
 	if st == KitState.DISABLED:
 		KitState.draw_lock_badge(self, lock_badge_at(body, right_edge))
 	else:
-		KitState.draw_frame(self, Rect2(Vector2.ZERO, size), st, false)  # the sticker's focus is its own curl
+		KitState.draw_frame(self, Rect2(Vector2.ZERO, size), st)
 
 
 ## Where the disabled lock badge (radius `r`, its ring 1 px past) centres on a sticker whose die-cut is `body`
@@ -619,19 +611,19 @@ static func lock_badge_at(body: Rect2, right_edge: Callable, r: float = KitState
 	return Vector2(maxf(cut - ring * LOCK_SEAT_SHARE, body.get_center().x), cy)
 
 
-## The focus curl for the drawn and baked stickers: the top right corner peels back (a paper-backed
+## The hover curl for the drawn and baked stickers (A-219: no UI focus): the top right corner peels back (a paper-backed
 ## flap over the corner and its cast shadow; the kit sticker's own curl is the shader's fold).
 func _draw_curl(body: Rect2, right_edge: Callable, cover_colour: Color) -> void:
-	if not _focused:
+	if not _hovered:
 		return
 	var c := VinylSticker.peel_leg(body.size.x, get_viewport_rect().size.y)  # round 44: a fixed 45 degree fold
 	draw_corner_curl(self, body, c, right_edge, cover_colour)
 
 
-## The focus curl drawn on `ci` over a sticker image whose die-cut body is `body`: the top right corner (fold leg
+## The hover curl drawn on `ci` over a sticker image whose die-cut body is `body`: the top right corner (fold leg
 ## `c` px) covered in `cover_colour` (clipped to the die-cut by `right_edge`, see corner_cover), the paler adhesive
 ## flap and its soft shadow. Shared by the drawn and baked VerbStickers and by any baked sticker button that is
-## not a VerbSticker (the HQ-run gate's BREACH, A-217: focus is the peel curl only).
+## not a VerbSticker (the HQ-run gate's BREACH; A-219: hover only, no UI focus).
 static func draw_corner_curl(ci: CanvasItem, body: Rect2, c: float, right_edge: Callable, cover_colour: Color) -> void:
 	var tr := body.position + Vector2(body.size.x, 0.0)
 	# 1. the corner the fold takes away is covered with the die-cut's colour, clipped to the die-cut shape

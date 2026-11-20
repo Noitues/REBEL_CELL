@@ -825,8 +825,12 @@ static func _subdivide(plan: CityPlan, cfg: CampaignConfigData, hq_lots: int, ce
 			on_street, near_hq, false, hmul, plan.city_seed & 0xffff, _corridor_low_k(cfg, corr_all, cell), pg_field)})
 	var alias := {}
 	if use_parcels:
+		_fill_open(plan, pg_cs, kind, corr)
 		alias = _parcel_cells(plan, cfg, hq_lots, cell_id, px_per_bu, pg_cs, pg_field, kind, front, cells)
-	var res := {"frontage_alias": alias,"rect": R, "kind": kind, "streets": streets, "plazas": plazas, "cells": cells, "front": front, "sites": plan.a2_sites,
+	var open_lots := {}
+	if use_parcels:
+		open_lots = _settle_open(plan, cfg, cell_id, px_per_bu, pg_cs, pg_field, kind, front, cells, rects, hq_centres, corr, corr_all)
+	var res := {"open_lots": open_lots, "rect": R, "frontage_alias": alias, "kind": kind, "streets": streets, "plazas": plazas, "cells": cells, "front": front, "sites": plan.a2_sites,
 		"flagged": flagged, "street_info": street_info, "corridor_kept": kept}
 	# Solace district layout (A-069 / A-070): the Solace territory re-laid after every other lot (and every draw) is final.
 	# P1 rule 7: steer the low-rise share first, on the cells outside Solace (the lawn district has its own heights, and nothing outside it
@@ -908,6 +912,137 @@ static func seat_underground(res: Dictionary, plan: CityPlan, cfg: CampaignConfi
 		"key": seed_i, "cell": cell_r}]})
 	front[kk] = cells.size() - 1
 	return cells.size() - 1
+
+
+## PG6 (designer 2026-11-19, "the city is supposed to be dense"): the lots the raster left open by chance (K_BARE outside the corridors'
+## cleared lots and the Solace territory, not a Site) that hold an open block cell of the street graph (`CityStreets.open`, no street
+## class) turn K_GROUND, so S4 / S5 put parcels and buildings on them at their block's land use. Returns lot -> true (the turned lots).
+static func _fill_open(plan: CityPlan, cs: CityStreets, kind: PackedByteArray, corr: Dictionary) -> Dictionary:
+	var zcfg := load(CityZonesConfigData.CONFIG_PATH) as CityZonesConfigData
+	var out := {}
+	if not zcfg.open_fill:
+		return out
+	var R := plan.rect
+	var w := R.size.x
+	for k in kind.size():
+		if kind[k] != K_BARE:
+			continue
+		var l := Vector2i(R.position.x + k % w, R.position.y + k / w)
+		if corr.has(l) or plan.a2_sites.has(l) or plan.a2.territory(l.x, l.y) == CitySolaceDistrict.TERR or not cs.block_cell(l.x, l.y) \
+				or not _in_ring(plan, l):
+			continue
+		kind[k] = K_GROUND
+		out[l] = true
+	return out
+
+
+## PG6: the open lots after S4 / S5. Block ground (K_GROUND / K_BUILDING, no street class of the street graph, no Site, not the Solace
+## territory) and the bare lots inside the outer ring (not the corridors' cleared lots) count as LAND; a land lot with no surface
+## building (no record homed there, no base footprint over its centre) is OPEN. `open_lot_share` x land of them stay open: every bare
+## one (it holds no block), then the ground ones in order of a seeded draw per lot (ties: row order); every other open ground lot
+## takes a whole-lot building (`_extrusions`, the path a Site's lot takes). Each lot left open draws its dressing type from
+## `open_lot_weights` (a park turns K_PARK: CityParkKit lays its lawn). Returns lot -> type (OPEN_TYPES), the view's CityOpenLotKit.
+static func _settle_open(plan: CityPlan, cfg: CampaignConfigData, cell_id: StringName, px_per_bu: float, cs: CityStreets,
+		field: CityDensityField, kind: PackedByteArray, front: Dictionary, cells: Array, rects: Dictionary, hq_centres: Array[Vector2],
+		corr: Dictionary, corr_all: Dictionary) -> Dictionary:
+	var zcfg := load(CityZonesConfigData.CONFIG_PATH) as CityZonesConfigData
+	var out := {}
+	if not zcfg.open_fill:
+		return out
+	var R := plan.rect
+	var w := R.size.x
+	var ras := plan.a2
+	var covered := PackedByteArray()
+	covered.resize(kind.size())
+	for k: int in front:
+		var rec: Dictionary = cells[front[k]]
+		if rec.has("underground"):
+			continue
+		var cr: Rect2i = rec["cell"]
+		for j in range(cr.position.y, cr.end.y):
+			for i in range(cr.position.x, cr.end.x):
+				if R.has_point(Vector2i(i, j)):
+					covered[(j - R.position.y) * w + (i - R.position.x)] = 1
+		for e: Dictionary in rec["extrusions"]:
+			if float(e["z0"]) > 0.0:
+				continue
+			var base: PackedVector2Array = e["base"]
+			var lo := base[0]
+			var hi := base[0]
+			for p in base:
+				lo = lo.min(p)
+				hi = hi.max(p)
+			for j in range(floori(lo.y - 0.5), ceili(hi.y - 0.5) + 1):
+				for i in range(floori(lo.x - 0.5), ceili(hi.x - 0.5) + 1):
+					if R.has_point(Vector2i(i, j)) and Geometry2D.is_point_in_polygon(Vector2(i + 0.5, j + 0.5), base):
+						covered[(j - R.position.y) * w + (i - R.position.x)] = 1
+	var land := 0
+	var bare: Array[Vector2i] = []
+	var ground: Array = []  # [draw, k]
+	for k in kind.size():
+		var kd := kind[k]
+		if kd != K_GROUND and kd != K_BUILDING and kd != K_BARE:
+			continue
+		var l := Vector2i(R.position.x + k % w, R.position.y + k / w)
+		if plan.a2_sites.has(l) or ras.territory(l.x, l.y) == CitySolaceDistrict.TERR or not _in_ring(plan, l):
+			continue
+		if kd == K_BARE:
+			if corr.has(l):
+				continue
+			land += 1
+			bare.append(l)
+			continue
+		if cs.class_at(l.x, l.y) != CityStreets.NONE and covered[k] == 0:
+			continue  # a local street's lot: the road band with the two blocks' edges
+		land += 1
+		if covered[k] == 0:
+			ground.append([CityDraw.make(plan.city_seed, RngStreams.CITY_OPEN_LOTS_STREAM, ["keep", l.x, l.y]).u(), k])
+	ground.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]) if float(a[0]) != float(b[0]) else int(a[1]) < int(b[1]))
+	var quota := int(round(minf(zcfg.open_lot_share, CityZonesConfigData.OPEN_SHARE_MAX) * land))
+	var keep: Array[Vector2i] = bare.duplicate()
+	for g: Array in ground:
+		var k: int = g[1]
+		var l := Vector2i(R.position.x + k % w, R.position.y + k / w)
+		if keep.size() < quota:
+			keep.append(l)
+			continue
+		var cell := Rect2i(l, Vector2i.ONE)
+		var on_street := _street(kind, R, l + Vector2i(1, 0)) or _street(kind, R, l + Vector2i(-1, 0)) \
+				or _street(kind, R, l + Vector2i(0, 1)) or _street(kind, R, l + Vector2i(0, -1))
+		var near_hq := false
+		for id: StringName in rects:
+			if (rects[id] as Rect2i).grow(cfg.city_a2_spike_hq_clear).intersects(cell):
+				near_hq = true
+				break
+		var rng := RngStreams.make_stream(ArtSeed.derive(plan.city_seed, String(RngStreams.CITY_OPEN_LOTS_STREAM), ["infill", l.x, l.y]),
+			RngStreams.CITY_OPEN_LOTS_STREAM)
+		var ci := cells.size()
+		cells.append({"cell": cell, "extrusions": _extrusions(ras, cfg, cell, cell_id, hq_centres, px_per_bu, rng, plan.terrain, plan.a2_sites,
+			on_street, near_hq, false, 1.0, plan.city_seed & 0xffff, _corridor_low_k(cfg, corr_all, cell), field)})
+		front[k] = ci
+		kind[k] = K_BUILDING
+	var wsum := 0.0
+	for t: StringName in CityZonesConfigData.OPEN_TYPES:
+		wsum += float(zcfg.open_lot_weights.get(t, 0.0))
+	for l: Vector2i in keep:
+		var x := CityDraw.make(plan.city_seed, RngStreams.CITY_OPEN_LOTS_STREAM, ["type", l.x, l.y]).u() * wsum
+		var pick: StringName = CityZonesConfigData.OPEN_TYPES[0]
+		for t: StringName in CityZonesConfigData.OPEN_TYPES:
+			var wt := float(zcfg.open_lot_weights.get(t, 0.0))
+			if wt > 0.0:
+				pick = t
+				if x < wt:
+					break
+				x -= wt
+		out[l] = pick
+		if pick == &"park":
+			kind[(l.y - R.position.y) * w + (l.x - R.position.x)] = K_PARK
+	return out
+
+
+## PG6: lot `l` lies inside the outer ring (the dense city; past it is the sprawl, open by design). False without terrain.
+static func _in_ring(plan: CityPlan, l: Vector2i) -> bool:
+	return plan.terrain != null and plan.terrain.outside_ring(l.x + 0.5, l.y + 0.5) <= 0.0
 
 
 static var _pg_build: Dictionary = {}

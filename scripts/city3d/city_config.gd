@@ -2677,16 +2677,16 @@ func tier_for(city_quality: int) -> int:
 ## the same rule at zr_e_close_* centred on the current room with its options in frame; the rooms lit by state
 ## (NetrunELight); the stickers pinned in the rooms (NetrunB4Marks pins). Off: the B4 camera and marks.
 @export var zr_e_on: bool = true
-@export var zr_e_yaw_deg: float = 7.0
-@export var zr_e_pitch_deg: float = 3.0
+@export var zr_e_yaw_deg: float = 10.0
+@export var zr_e_pitch_deg: float = 8.0
 ## About 65 mm (36 mm film back): a long lens keeps the section rooms and the frontage rooms near one scale.
-@export var zr_e_fov_h_deg: float = 30.0
+@export var zr_e_fov_h_deg: float = 20.0
 @export var zr_e_fill_k: float = 0.94
 ## The close camera: yaw, pitch, the lens (E5: 40 mm, 48.46 deg across a 36 mm frame), the share of the safe width the
 ## current room and its options fill. E5: yawed only 10 deg so the frontage row stands face-on.
 @export var zr_e_close_yaw_deg: float = 10.0
-@export var zr_e_close_pitch_deg: float = 6.0
-@export var zr_e_close_fov_h_deg: float = 48.46
+@export var zr_e_close_pitch_deg: float = 8.0
+@export var zr_e_close_fov_h_deg: float = 20.0
 @export var zr_e_close_fill_k: float = 0.7
 ## The camera fit: rounds of fitting the frame width and the slide, and the first frame width (BU) at the aim.
 @export var zr_e_fit_iters: int = 10
@@ -2719,7 +2719,7 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_shutter_hatch_col: Color = Color(0.36, 0.4, 0.46)
 @export var zr_e_shutter_hatch_bu: float = 1.1
 @export var zr_e_shutter_hatch_w_bu: float = 0.12
-@export var zr_e_shutter_gain: float = 1.0
+@export var zr_e_shutter_gain: float = 0.45
 ## The links: the 3D walkways along the frontage (BStreetRooms.walk_path) in the state colours; the rooms ahead within
 ## zr_e_ahead_steps lit at zr_e_link_ahead_k.x, beyond at .y, cut off unlit. A link with no walkway (between plate levels) is a
 ## thin 2D cable in its state colour at zr_e_cable_a (the dashed air curves are gone).
@@ -2732,10 +2732,10 @@ func tier_for(city_quality: int) -> int:
 ## top-left corner. A pin that would overlap one placed before shrinks by zr_e_pin_shrink_k steps down to the minimum, then
 ## (ahead only) hides. The number tag (keys 1, 2 ...) of a next room: zr_e_num_px.x square, its digit zr_e_num_px.y px, in
 ## its opening's top-right corner zr_e_num_inset_px in. The type tags: on the close view only (zr_e_tags_close_only).
-@export var zr_e_pin_k: float = 0.42
-@export var zr_e_pin_px: Vector3 = Vector3(26.0, 42.0, 56.0)
+@export var zr_e_pin_k: float = 0.3
+@export var zr_e_pin_px: Vector3 = Vector3(18.0, 29.0, 39.0)
 @export var zr_e_pin_ahead_k: float = 0.8
-@export var zr_e_pin_inset_k: float = 0.55
+@export var zr_e_pin_inset_k: float = 0.95  # R2c: the whole pin inside its room
 @export var zr_e_pin_shrink_k: float = 0.85
 @export var zr_e_num_px: Vector2 = Vector2(30.0, 22.0)
 @export var zr_e_num_inset_px: float = 4.0
@@ -2756,7 +2756,7 @@ func tier_for(city_quality: int) -> int:
 ## The pins sit on the opening's lower front edge (zr_e_pin_inset_k in from its bottom-left corner) and never outgrow it:
 ## at most zr_e_pin_open_k of its height and width, at least zr_e_pin_floor_px. The number tags sit at its bottom-right.
 @export var zr_e_pin_open_k: float = 0.9
-@export var zr_e_pin_floor_px: float = 14.0
+@export var zr_e_pin_floor_px: float = 10.0
 ## The vault (alt_E3): a cyan ring round its pin, a cyan chip beside it (THE VAULT in the mono face at zr_e_vault_chip_px.y,
 ## padded zr_e_vault_chip_px.x, a zr_e_vault_chip_px.z px edge) and the beam in zr_beam_colors[zr_e_beam_col] (cyan).
 @export var zr_e_vault_chip_px: Vector3 = Vector3(6.0, 18.0, 2.0)
@@ -2769,6 +2769,97 @@ func tier_for(city_quality: int) -> int:
 ## Netrun E7 (cutaway rooms face the camera): a frontage room's storefront opens on its lot's run-street face (the face
 ## toward the street camera, -look), never a corner lot's cross-street face (which the camera sees edge-on: a blank side wall).
 @export var zr_e_face_run: bool = true
+## Netrun E8 (blind judge on ig5m; E3_close): the route rooms' interiors glow in their kind's colour. Their kit colour is
+## mixed zr_e_in_white_k toward the white (E only: zr_room_white_k for the other views), the lit interior's base turned
+## zr_e_in_tint_k toward the kind colour, its back wall's light scaled zr_e_in_back_k, the furniture the kind colour times
+## zr_e_in_prop_k (readable racks and desks, not near-black blocks), the kit's energy scaled zr_e_in_gain_k (no wash-out).
+@export var zr_e_in_white_k: float = 0.0
+@export var zr_e_in_tint_k: float = 0.95
+@export var zr_e_in_back_k: float = 1.5
+@export var zr_e_in_prop_k: float = 0.14
+@export var zr_e_in_gain_k: float = 0.55
+## Netrun E9 (judge on ig6: blown-out slabs; E3_close: dark walls, bright accents): the E interior's exposure is set here,
+## not scaled from the plate's: the kit's energy is zr_e_in_energy times the state light (no net gain, no sheen, no screen
+## or lamp glows), the back wall [foot, top] zr_e_in_back, the floor [window, back] zr_e_in_floor, the side walls
+## [window, back] zr_e_in_side and the ceiling zr_e_in_ceil of the kind-tinted light (dark: about 20-30 % luminance). The
+## furniture is the kind colour times zr_e_in_prop_k (mid-dark solids); each tall prop carries LED rows (every
+## zr_e_in_led_step of its height, the kind colour times zr_e_in_led_k) and the room one ceiling light strip (the lit
+## base times zr_e_in_strip_k).
+@export var zr_e_in_energy: float = 1.25
+@export var zr_e_in_back: Vector2 = Vector2(0.42, 0.24)
+@export var zr_e_in_floor: Vector2 = Vector2(0.34, 0.2)
+@export var zr_e_in_side: Vector2 = Vector2(0.14, 0.24)
+@export var zr_e_in_ceil: float = 0.06
+@export var zr_e_in_led_k: float = 1.6
+@export var zr_e_in_led_step: float = 0.14
+@export var zr_e_in_strip_k: float = 2.4
+## Netrun E10 (user direction, refs/netrun_section: section cuts; E11: at the near kerb, the ground cut too): one section
+## plane on the camera side, parallel to the run street, zr_e_cut_kerb_bu in front of the frontmost face of the reachable
+## rooms (BStreetStage.e_cut_plane). Across their span (zr_e_cut_side_bu beyond them each side, up to zr_e_cut_head_bu over
+## the highest top) everything of the city between the plane and the camera goes (the near side, the near half of the
+## street, the ground), and what the cut lays open of a building reads as poche: a dark fill (Palette.NIGHT_STREET) with a
+## thin bright edge (Palette.TEXT_MID times zr_e_cut_edge_gain) zr_e_cut_edge_bu wide along the plane. The ground block
+## under grade (CityStreetRooms earth: dark strata zr_e_cut_strata_bu thick, a bright lip at grade and along the cut) runs
+## back zr_e_cut_earth_back_bu past the deepest room under grade and down zr_e_cut_earth_foot_bu under it (at least
+## zr_e_cut_earth_min_bu each way). Off = the E9 per-room face cuts alone.
+@export var zr_e_cut_on: bool = true
+@export var zr_e_cut_kerb_bu: float = 0.4
+@export var zr_e_cut_side_bu: float = 40.0
+@export var zr_e_cut_head_bu: float = 1.8
+@export var zr_e_cut_edge_bu: float = 0.16
+@export var zr_e_cut_edge_gain: float = 1.6
+@export var zr_e_cut_earth_on: bool = true
+@export var zr_e_cut_earth_back_bu: float = 1.5
+@export var zr_e_cut_earth_foot_bu: float = 8.0
+@export var zr_e_cut_earth_min_bu: float = 36.0
+@export var zr_e_cut_strata_bu: float = 1.4
+## E11: the ground block's poche and the strata contrast (each second band zr_e_cut_strata_k brighter).
+@export var zr_e_cut_poche_col: Color = Color(0.11, 0.105, 0.16)
+@export var zr_e_cut_strata_k: float = 0.12
+## E11 (alt_E5): the strata tones by depth under grade: paving, fill (from zr_e_cut_strata_depth.x), clay (.y), rock (.z).
+@export var zr_e_cut_strata_tones: bool = true
+@export var zr_e_cut_strata_cols: PackedColorArray = PackedColorArray([Color(0.16, 0.17, 0.2), Color(0.32, 0.25, 0.14),
+	Color(0.23, 0.17, 0.13), Color(0.17, 0.18, 0.22)])
+@export var zr_e_cut_strata_depth: Vector3 = Vector3(0.6, 4.0, 8.0)
+## A-192 (1, the user): a cut-off room is drawn as if it were no node: the ordinary facade (no cut, shutter, outline or tag);
+## only reachable rooms are cut open.
+@export var zr_e_cut_off_plain: bool = true
+## E9: the close view's room is at most zr_e_close_room_h_max of the view height (the frame pulled back until it is).
+@export var zr_e_close_room_h_max: float = 0.3
+## E9: the route links run along the ground under the rooms: down zr_e_link_drop_px from the lower pin, across, up.
+@export var zr_e_link_ground: bool = true
+@export var zr_e_link_drop_px: float = 28.0
+## E9: a line from the hover card to its room (zr_e_leader_px wide, in the hovered ink).
+@export var zr_e_leader: bool = false  # R2c: no leader (a dashed line read as a route)
+@export var zr_e_leader_px: float = 2.0
+## E11d: the leader runs across under the card, then down onto the room's top (alt_E7's docked card), not diagonally.
+@export var zr_e_leader_docked: bool = true
+## E12 round 5: on the section stage the leader is a thin dashed line (px: width, dash) in the card's ink, up from the room
+## a short elbow (px) and across to the card.
+@export var zr_e_stage_leader_px: Vector2 = Vector2(1.25, 5.0)
+@export var zr_e_stage_leader_elbow_px: float = 14.0
+## E8: the route links stay out of the foreground: a link with an end off the frame (or under a HUD panel: the street map)
+## is cut to a stub zr_e_link_stub_px long from its end in frame (0: not drawn; the edge pointer says where the room is);
+## with no end in frame it is not drawn. The HUD panels are kept clear by zr_e_keep_out_pad_px.
+@export var zr_e_link_stub_px: float = 0.0
+@export var zr_e_keep_out_pad_px: float = 12.0
+## E8: after the room fit, the group (the current room and its forks) is brought in full into the frame clear of the
+## street map (BStreetStage.e_group_fit): centred across by a level slide, its middle zr_e_group_y_k down the free frame
+## (close: zr_e_close_group_y_k) by a tilt about the eye, the frame widened zr_e_fit_grow_k a round (at most zr_e_group_iters
+## rounds) until it fits.
+@export var zr_e_fit_group: bool = true
+@export var zr_e_group_y_k: float = 0.55
+@export var zr_e_close_group_y_k: float = 0.5
+@export var zr_e_group_iters: int = 8
+## E8: the group fit never widens the frame past zr_e_group_max_k (close: zr_e_close_group_max_k) times the room fit's (a fork still out keeps its edge
+## pointer) and tilts within zr_e_group_pitch_clamp (deg, down positive) to centre the group, the eye kept.
+@export var zr_e_group_max_k: float = 1.5
+@export var zr_e_close_group_max_k: float = 1.5
+@export var zr_e_group_pitch_clamp: Vector2 = Vector2(-3.0, 4.0)
+## E8: the close view tilts at most zr_e_close_group_tilt deg from its room fit to centre the group.
+@export var zr_e_close_group_tilt: float = 3.0
+## E8: the close view's room-name tag stands above each fork room's opening (not over its pin).
+@export var zr_e_tag_above: bool = true
 @export var zr_e_room_side_bu: float = 0.15
 @export var zr_e_close_grow_max: int = 3
 ## Netrun E4: the close view keeps a section option in frame (true) or frames the frontage row alone (false: the coordinator's
@@ -2782,8 +2873,9 @@ func tier_for(city_quality: int) -> int:
 ## (radii zr_e_cur_ring_k x its pin) and a downward pen arrow zr_e_cur_arrow_px long (head .y) above its opening. No words
 ## for position (no YOU / JACK IN) and (5) no L1..Ln labels.
 @export var zr_e_walked_x: bool = false
-@export var zr_e_cur_ring_k: float = 0.85
-@export var zr_e_cur_arrow_px: Vector2 = Vector2(44.0, 12.0)
+## A-210 (no hand-holding): both 0, so the current room carries no ring or arrow; YOU is its plate (zr_e_kit_c_plates).
+@export var zr_e_cur_ring_k: float = 0.0
+@export var zr_e_cur_arrow_px: Vector2 = Vector2.ZERO
 ## A-186 (4): the links are the wax pen (PencilSet) between the pins, in the state inks; ahead dashed (the what-if).
 @export var zr_e_pen_links: bool = true
 ## A-186 (1): the section is the cut you peer into, at grade: no stairs down to the lower tier (zr_e_section_stairs).
@@ -2829,6 +2921,85 @@ func tier_for(city_quality: int) -> int:
 ## E5: the overview frames the frontage row of the layers zr_e_over_layers.x .. .y round the current one (so a room reads at
 ## about 120-200 px), the camera panning along the run as the cell walks; the street map shows the rest.
 @export var zr_e_over_layers: Vector2i = Vector2i(-2, 2)
+## E11 (A-191, coordinator: the street side-on, near level; never tilt down to reach the deep rooms): zr_e_over_whole on, the
+## overview frames every room of the run (BStreetStage.e_level_fit: the pitch kept, the frame slid level and up or down and
+## widened zr_e_fit_grow_k a round, at most zr_e_over_max_k times the room fit's width); the section below grade is shown by
+## the ground cut, not by the camera.
+@export var zr_e_over_whole: bool = true
+@export var zr_e_over_max_k: float = 8.0
+## A-192 (3, the user: a slight oblique, long lens, close a zoom of the overview): zr_e_one_angle on, both views keep the
+## e_cam angle (zr_e_yaw_deg / zr_e_pitch_deg; no pitch from an eye height, no tilt) and both fit by e_level_fit (close: the
+## current room's level group, at most zr_e_close_group_max_k wide).
+@export var zr_e_one_angle: bool = true
+## E11b section framing (coordinator): a room stands at least zr_e_over_room_h_min (overview) / zr_e_close_room_h_min
+## (close) of the view height (the frame never pulls back further; a room still out keeps its edge pointer, and an overview
+## that cannot hold the whole run frames the current room and its forks: it scrolls with the run), and the grade sits
+## zr_e_grade_y_k down the view (the section the lower part, the frontage above).
+@export var zr_e_over_room_h_min: float = 0.14
+@export var zr_e_close_room_h_min: float = 0.26
+@export var zr_e_grade_y_k: float = 0.42
+## A-195 (1, the user): no room labels (name tags, the vault's label) on the E street; the hover card and the street map
+## carry the names. The 1 / 2 badges and YOU stay.
+@export var zr_e_room_tags: bool = false
+## E11b (A-195 (2)): the underground section on a slots_along-style plan (NetrunUnderStub until build's PG8a Underground
+## lands): zr_e_ug_on lays every reachable section room into the plan's host volumes in node-id order (BStreetStage.
+## e_layout_under: tier 0 into basements / service corridors, tier 1 into the metro / station / tunnel band, each nearest its
+## own place along the street, never two in one stretch), all on one plane behind the cut, and draws the strata.
+## The bands' bottoms (m under grade): paving, utilities, basements, sewer, the deep band; the utility band's runs (m),
+## a stand-in lot (m) when the edge has none, the footing wall (m), the metro's share of the edge, the station (m), the
+## rock drawn under the deep band (m); the gap between two rooms in one volume (BU) and a room's inset under a volume's top.
+@export var zr_e_ug_on: bool = true
+## E11c (coordinator on alt_E7): the run as one even grid on the cut (BStreetStage.e_layout_grid): a column per run level
+## zr_e_grid_col_bu wide, the storey rows above grade zr_e_grid_row_bu apart from zr_e_grid_ground_bu over it (at most
+## zr_e_grid_up_rows), the band rows under grade from the plan's basement and deep bands.
+@export var zr_e_grid_on: bool = true
+@export var zr_e_grid_col_bu: float = 8.0
+@export var zr_e_grid_row_bu: float = 6.2
+@export var zr_e_grid_ground_bu: float = 0.3
+@export var zr_e_grid_up_rows: int = 2
+## E11e (PG0 safe): the cells sized by the rooms: a column zr_e_grid_col_k times the widest room, a row zr_e_grid_row_k times
+## the tallest (zr_e_grid_col_bu / _row_bu only with no room box).
+@export var zr_e_grid_col_k: float = 1.45
+@export var zr_e_grid_row_k: float = 1.15
+## E11e: the section draws build's PG8a Underground (BCityMap.underground_for(run).to_dict(), stretched along the grid) when
+## there is one; the stub (NetrunUnderStub) is the fallback (golden mode, the planner off).
+@export var zr_e_ug_real: bool = true
+## E11d (coordinator): the current room's forks sit at most zr_e_grid_fork_rows rows from its row in their columns (a view
+## rule: a frontage fork stays above grade, a section fork under it).
+@export var zr_e_grid_fork_rows: int = 1
+## E11d: a fork whose row by the current room is taken (two forks in one column) takes the row on the current room's other
+## side, across grade if need be (a view rule: the grid cell, not the room's place, decides its row).
+@export var zr_e_grid_fork_cross: bool = true
+## E11d: the section's infrastructure kit (CityStreetRooms.under_kit): on, the sizes (x: a pipe, y: the bay / rib pitch,
+## z: a column, w: an inset; BU), the lit colour of strips and windows and the train's light (half light, alt_E7).
+@export var zr_e_ug_kit_on: bool = true
+@export var zr_e_ug_kit: Vector4 = Vector4(0.35, 2.4, 0.3, 0.3)
+@export var zr_e_ug_kit_lit: Color = Color(0.85, 0.8, 0.6)
+@export var zr_e_ug_train_k: float = 0.5
+@export var zr_e_ug_bands_m: PackedFloat32Array = PackedFloat32Array([0.6, 2.4, 12.9, 15.9, 26.5])
+@export var zr_e_ug_run_m: Vector2 = Vector2(12.0, 30.0)
+@export var zr_e_ug_lot_m: float = 20.0
+@export var zr_e_ug_footing_m: float = 0.8
+@export var zr_e_ug_metro_share: float = 0.55
+@export var zr_e_ug_station_m: float = 34.0
+@export var zr_e_ug_rock_m: float = 40.0
+@export var zr_e_ug_gap_bu: float = 0.6
+@export var zr_e_ug_inset_bu: float = 0.25
+## The stub's strata half width across the street (m; PG8a's y0 / y1).
+@export var zr_e_ug_half_w_m: float = 15.0
+## The strata colours by kind (unlit, the section's poche) and their outline (a thin bright edge round every volume and room
+## void, Palette.TEXT_MID times zr_e_cut_edge_gain), the outline zr_e_ug_edge_bu wide.
+@export var zr_e_ug_cols: Dictionary = {"fill": Color(0.46, 0.36, 0.22), "utility": Color(0.26, 0.28, 0.33),
+	"duct_bank": Color(0.31, 0.31, 0.35), "basement": Color(0.21, 0.21, 0.25), "footing": Color(0.38, 0.38, 0.42),
+	"service_corridor": Color(0.23, 0.24, 0.3), "sewer": Color(0.34, 0.24, 0.19), "metro": Color(0.19, 0.2, 0.26),
+	"station": Color(0.25, 0.26, 0.32), "tunnel": Color(0.22, 0.21, 0.24), "rock": Color(0.27, 0.28, 0.34),
+	"storm": Color(0.16, 0.2, 0.22), "water_table": Color(0.12, 0.2, 0.26), "data_vault": Color(0.1, 0.12, 0.18),
+	"clay": Color(0.16, 0.18, 0.23)}
+@export var zr_e_ug_edge_bu: float = 0.05
+## E11d: the section face stands at the cut (zr_e_ug_face_bu behind the plane), the reachable rooms' voids holes in it;
+## off: on the ground block's back (the street behind the cut lids it from an eye over grade).
+@export var zr_e_ug_at_cut: bool = true
+@export var zr_e_ug_face_bu: float = 0.08
 ## E5: the current and walked rooms' kit colour mixed only zr_e_ours_k toward the Cell's lime (the pen circle and arrow say
 ## which room is ours, so the room keeps its own light and reads as a lit interior, not a pale block).
 @export var zr_e_ours_k: float = 0.0
@@ -2837,25 +3008,395 @@ func tier_for(city_quality: int) -> int:
 ## pointer instead of growing the frame. zr_e_room_fit false: the E4 option-set fit (e_fit).
 @export var zr_e_room_fit: bool = true
 @export var zr_e_close_room_frac: float = 0.28
-@export var zr_e_over_room_frac: float = 0.09
+@export var zr_e_over_room_frac: float = 0.126
 ## E6 close: the eye zr_e_close_eye_storeys storeys above the anchor room's grade, looking at the room's mid-height (the pitch
 ## follows from the eye distance, held within zr_e_close_pitch_clamp degrees); no slide up.
 @export var zr_e_close_eye_storeys: float = 1.5
-@export var zr_e_close_pitch_clamp: Vector2 = Vector2(-4.0, 14.0)
+@export var zr_e_close_pitch_clamp: Vector2 = Vector2(-3.0, 4.0)
 ## E6 overview: the anchor's frontage foot at zr_e_base_y_k down the view, the span's frontage rooms centred across.
 @export var zr_e_over_fit_iters: int = 3
 ## E6 edge pointers: an off-frame next room's pen arrow at the frame edge (inset zr_e_edge_inset_px), length and head (px).
 @export var zr_e_edge_inset_px: float = 46.0
+## E13 k5: a next room with this share of its rect on screen shows its own number tag and takes no edge pointer.
+@export var zr_e_edge_seen_k: float = 0.5
 @export var zr_e_edge_arrow_px: Vector2 = Vector2(38.0, 12.0)
 ## E6 room outlines (A-186 7): every room's projected opening in its state colour: line width (px), the ahead rooms' alpha,
 ## the cut-off rooms' X alpha.
-@export var zr_e_frame_w_px: float = 3.0
+@export var zr_e_frame_w_px: float = 1.5
 @export var zr_e_frame_ahead_a: float = 0.45
 @export var zr_e_frame_cut_a: float = 0.6
 ## E6: the hover card's room picture as a duotone in the room's kind colour: the tint's gain and the share of the still's own
 ## colour kept.
 @export var zr_e_pic_tint_gain: float = 1.35
 @export var zr_e_pic_tint_keep: float = 0.15
+
+## Netrun E12 (section stage, coordinator 2026-11-18): the street view drawn on a purpose-built stage (NetrunSectionStage, its
+## own SubViewport and world) instead of the live city cut into a section; the live city stays as it is for every other
+## view. Off: the E11 path on the live city. Sizes in stage metres (m).
+@export var zr_e_stage_on: bool = false
+## Netrun E13 (user ruling, option A: the 2D E7 kit; KIT_SPEC.md): the netrun street drawn by NetrunKitStage from the pure
+## placements of NetrunKitCompose (the kit: content/netrun_kit/netrun_kit.tres). Wins over zr_e_stage_on.
+@export var zr_e_kit_on: bool = true
+## N3D spike 3 (art/netrun-3d-spike): the kit stage swapped for the layered 3D diorama (NetrunN3dStage) on the same composer
+## and the same HUD; needs zr_e_kit_on. Off: the 2D kit stage as R2c. Ships OFF (merge into port-campaign-b, build 2026-11-19):
+## off, the view never builds the 3D layer stack (test_netrun_n3d_flag).
+@export var zr_n3d_on: bool = false
+## The kit camera: the overview a storey zr_e_kit_over_room_k of the frame's height (alt_E7 at st14's scale: 5-6 columns),
+## centred on the current room and its forks, the grade zr_e_kit_grade_y_k down the frame; the close view a storey
+## zr_e_kit_close_room_k of it, the current room and its forks within 1 / zr_e_kit_close_pad.
+@export var zr_e_kit_over_room_k: float = 0.13
+@export var zr_e_kit_grade_y_k: float = 0.4
+@export var zr_e_kit_close_room_k: float = 0.17
+@export var zr_e_kit_close_pad: float = 1.3
+## The kit frontage: a building's storeys drawn (min, max; its real storeys clamped; the far city band stands on the low
+## roofs, so the sky shows over them), the share of fill pockets left plain ground, the share of the metro's car slots
+## with a car and of a station's figure slots with a figure, the rain layer's opacity.
+@export var zr_e_kit_storeys: Vector2i = Vector2i(2, 3)
+## The storeys over grade the far city band stands on (it shows over the low roofs and in open lots).
+@export var zr_e_kit_sky_base_storeys: float = 0.0
+## k6: lit window rows per storey (the kit proof's two), the share of rooms that take a host-matching kit room kind with no
+## node type of its own (look only), and whether the view logs the plan's lookups that found no piece.
+@export var zr_e_kit_win_rows: int = 2
+@export var zr_e_kit_room_flavour_k: float = 0.0
+@export var zr_e_kit_log_misses: bool = true
+## k7: the infrastructure roles (tags.role) seated in the room rows' free cells with the cross sections, of the run's PG8a
+## kinds only (KIT_SPEC rule 5).
+@export var zr_e_kit_fill_roles: Array[String] = ["cable_vault", "risers", "pump_room", "sump", "valve_chamber"]
+## k8: the share of fill pockets with a second row over them; the PG8a kinds whose runs are dressed (props by role: a pipe
+## at zr_e_kit_course_crown_k of its height, a lamp string under it, floor props of zr_e_kit_floor_props on
+## zr_e_kit_prop_share of the slots, on a floor zr_e_kit_course_floor_k up, a water line zr_e_kit_water_px high in sewers
+## and drains); the node types whose rooms have someone in them (a figure prop; no figure at an empty post); the rooms
+## ahead's brightness; the scenery's desaturation and brightness (the lit route drawn plain over it); the close view's
+## grade at least zr_e_kit_close_band_k down the frame (a thin street band over rooms under grade).
+@export var zr_e_kit_fill_row2_k: float = 0.8
+@export var zr_e_kit_dress_kinds: Array[String] = ["service_corridor", "sewer", "storm", "tunnel", "utility"]
+@export var zr_e_kit_course_crown_k: float = 0.12
+@export var zr_e_kit_course_floor_k: float = 0.1
+@export var zr_e_kit_floor_props: Array[String] = ["puddle", "crate", "drum", "lamp"]
+@export var zr_e_kit_prop_share: float = 0.6
+@export var zr_e_kit_water_px: float = 22.0
+@export var zr_e_kit_crew_types: Array[String] = ["fight", "elite", "boss", "event", "shop"]
+@export var zr_e_kit_side_k: float = 0.7
+@export var zr_e_kit_scene_desat: float = 0.4
+@export var zr_e_kit_scene_dim: float = 0.92
+@export var zr_e_kit_close_band_k: float = 0.18
+## R2b: the close frame's top at most this share of the frame over the highest of its rooms and the grade (no empty sky).
+@export var zr_e_kit_close_top_k: float = 0.12
+## The glow of a PG8a run's own light pool (scenery; the kit proof draws it off).
+@export var zr_e_kit_run_glow_k: float = 0.15
+## A PG8a run with less than this share of its length clear of the rooms takes its own course under the room rows.
+@export var zr_e_kit_run_seen_k: float = 0.5
+@export var zr_e_kit_ground_share: float = 0.0
+@export var zr_e_kit_car_share: float = 0.7
+@export var zr_e_kit_figure_share: float = 0.5
+@export var zr_e_kit_rain_k: float = 0.5
+## The kit's glow layers (kit pass 1: sprite + 1.0 x glow is E7's next / current room, + 0.5 the ahead look): the gain of a
+## room's or stair's glow by its light state, a lit window's or ground floor's, any other glowing piece's; a walked or
+## cut-off room's brightness; the route colours a white glow (tags.glow_tint route_state: stairs, doors) is tinted by.
+@export var zr_e_kit_glow_k: Dictionary = {"lead": 1.0, "you": 1.0, "side": 0.5, "off": 0.0}
+@export var zr_e_kit_glow_win_k: float = 0.8
+@export var zr_e_kit_glow_piece_k: float = 0.8
+@export var zr_e_kit_off_k: float = 0.55
+@export var zr_e_kit_route_cols: Dictionary = {"lead": Color(1.0, 0.62, 0.2), "you": Color(0.45, 0.9, 1.0),
+	"side": Color(0.55, 0.62, 0.8), "off": Color(0.2, 0.2, 0.25)}
+## The kit elements no kit field tells apart, as family stems (a family that begins with one is that element; every
+## other piece is picked by its fields): the facade wall, pier, floor slab and coping; the metro station's platform,
+## columns and sign.
+@export var zr_e_kit_elements: Dictionary = {"wall": "facade_wall", "pier": "facade_pier", "slab": "facade_slab",
+	"coping": "facade_coping", "platform": "feature_metro_platform", "column": "feature_metro_column",
+	"metro_sign": "feature_metro_sign"}
+## The kit's facade details (pass 2): the seat of each tags.detail (fascia over the ground floor, blade at a side from
+## the first floor, high on the top storey) and each seat's share of buildings; the most roof clutter pieces a roof takes.
+@export var zr_e_kit_detail_seats: Dictionary = {"fascia_sign": "fascia", "blade_sign": "blade", "billboard_wall": "high"}
+@export var zr_e_kit_detail_share: Dictionary = {"fascia": 0.55, "blade": 0.35, "high": 0.25}
+@export var zr_e_kit_clutter_max: int = 3
+## NetrunKitBuildings (the one adapter to S5's building fields; slice-1 stopgap until S5 merges): the corp tower's
+## least storeys (in a corp precinct), the industrial class's most storeys and its share, the office class's least
+## storeys, the storeys per step up a class's types.
+@export var zr_e_kit_corp_min_floors: int = 10
+@export var zr_e_kit_ind_max_floors: int = 3
+@export var zr_e_kit_ind_share: float = 0.2
+@export var zr_e_kit_office_min_floors: int = 6
+@export var zr_e_kit_floors_per_type: float = 4.0
+## Netrun FASTPATH rev 2 (R1): the kit proof's composition rules (kit_proof.py build()) as NetrunKitCompose's numbers, kit
+## px in the composer's frame (x from the street's left edge, y down, grade at 0). grid: column 0's room x, the stair gap
+## between columns, the street's right margin past the last column, the frontage base over grade, band row 0's top under
+## grade, a band room's floor and a band feature's floor in its row, an above-grade room's lift off the frontage base;
+## the far city band's and the haze's bottoms (off the frontage base), the frame's top over grade (the rain's top), the
+## section's depth under grade, the utility pipes' bottom and the grade line's, the picture's ground colour.
+@export var zr_e_kit_c_grid: Dictionary = {"col_x0": 150.0, "gap": 120.0, "margin_r": 90.0, "frontage_y": -96.0,
+	"band0_y": 90.0, "room_floor": 250.0, "feature_floor": 255.0, "up_lift": 10.0, "sky_band_dy": 10.0, "haze_dy": -60.0,
+	"frame_top": -920.0, "depth": 1375.0, "pipes_y": 160.0, "grade_dy": 12.0, "bg": Color(0.0549, 0.0392, 0.0941)}
+## facade: the window rows a storey (their bottoms over the storey's base), the bays' first inset, last margin and pitch,
+## the clearance under the roof, the lit share and the lit glow (base + span in steps), the clearance round an
+## above-grade room, the parapet's drop under the roof; the signs (one per sign_pitch px of frontage, their bottoms
+## between sign_y over the frontage base, the kinds' weights, the tries to find a free spot, the margin); the roof
+## clutter (one per clutter_pitch px, standing clutter_dy into the roof).
+@export var zr_e_kit_c_facade: Dictionary = {"win_rows": [150.0, 30.0], "win_x0": 30.0, "win_x_end": 60.0, "win_pitch": 90.0,
+	"win_top": 20.0, "lit_share": 0.34, "lit_glow": 0.5, "lit_glow_span": 0.5, "lit_glow_steps": 50, "room_pad": 30.0,
+	"parapet_dy": 16.0, "sign_pitch": 300.0, "sign_y": [250.0, 720.0], "sign_kinds": {"fascia_sign": 0.45,
+	"blade_sign": 0.3, "billboard_wall": 0.25}, "sign_tries": 32, "sign_margin": 20.0, "clutter_pitch": 250.0,
+	"clutter_dy": 2.0}
+## R2c: the frontage by building type (typed): the kit's ground floor for the type (retail, lobby, roller door) along
+## storey 0 (clear of rooms; its glow ground_glow, seeded down to half), ribbon windows on an office type's upper storeys, a clerestory under each storey of an
+## industrial type, punched windows otherwise; off, the proof's punched windows everywhere (the E7 moment). The street's
+## life (street_life): people on the pavement every figure_pitch, kerb clutter (props of prop_roles) every prop_pitch,
+## puddles on the road every puddle_pitch (puddle_dy over grade), each with seeded jitter (px).
+@export var zr_e_kit_c_frontage: Dictionary = {"typed": false, "ground_glow": 0.3, "clerestory_dy": 40.0, "street_life": false,
+	"figure_pitch": 230.0, "prop_pitch": 330.0, "prop_roles": ["crate", "drum"], "puddle_pitch": 520.0, "puddle_dy": 8.0,
+	"jit": 70.0}
+## The metro: a station's platform floor over the line's floor, its columns' first inset and pitch, a bench every other
+## bay bench_dx in, a platform figure every figure_pitch px (seeded jitter within figure_jit), the figures' drop into the
+## platform, the first car past the platform, the car pitch, the cars' and the sign's lift.
+@export var zr_e_kit_c_metro: Dictionary = {"platform_dy": 22.0, "column_x0": 120.0, "column_pitch": 320.0, "bench_dx": 140.0,
+	"figure_pitch": 210.0, "figure_jit": 60.0, "figure_dy": 3.0, "car_lead": 60.0, "car_pitch": 640.0, "car_dy": 52.0,
+	"sign_x": 420.0, "sign_dy": 208.0}
+## The links: a lift's and its cab's inset in the gap, a same-row passage's floor drop and height; the light by link
+## state (route colour 0..255 and glow) and a room's glow by its state.
+## R2 (NetrunKitInput, the real run's adapter; coordinator ruling (b): the utility rooms are below-grade DRESSING): a
+## building's storeys (clamped, less a seeded share of a storey off the roof in roof_step steps), the storeys over an
+## above-grade room's row a building keeps; the under-grade rows (their count); the volumes' bottoms in a band row (off
+## its feature floor: a tall gallery, the two gallery tiers, the two duct tiers, a cross section) and their heights; a
+## cross section's inset in its cell and the run beside it (from run_dx to the next column); the left margin's risers;
+## the metro band's top and floor under grade (a street without a metro: its PG8a deep level there, deep_dy over the
+## floor, deep_h tall); a basement two rows deep from this PG8a depth (m); the PG8a kinds a row-2
+## cell shows as a cross section (the kit has a section piece for); the share of free
+## gaps with a valve chamber; the dressing table (role -> weight) when the street's PG8a names no infrastructure role.
+@export var zr_e_kit_c_under: Dictionary = {"storeys": [2.0, 6.0], "roof_step": 0.25, "roof_cut": 0.5, "up_room_storeys": 1.5,
+	"rows": 3, "gallery_tall_dy": 10.0, "gallery_tall_h": 240.0, "tier_dy": [130.0, 5.0], "tier_h": 120.0, "duct_dy": [140.0, 60.0],
+	"duct_h": 60.0, "section_dy": 20.0, "section_dx": 40.0, "section_w": 200.0, "run_dx": 250.0, "risers_w": 150.0,
+	"risers_top_dy": 10.0, "metro_top": 900.0, "metro_floor": 1200.0, "basement_deep_m": 10.0, "deep_kinds": ["service_corridor/deep", "tunnel/undercity"], "deep_dy": 40.0, "deep_h": 220.0, "section_kinds": ["sewer", "metro"], "valve_share": 0.5,
+	"valve_w": 130.0, "valve_floor": 400.0, "valve_dx": -5.0,
+	"dressing": {"cable_vault": 1.0, "pump_room": 1.0, "sump": 1.0}, "open_lot_max": 760.0, "fill_drop": 0.5}
+## R2b: the deep level's dressing (a street without a metro: its PG8a deep run in the metro band), at the metro band's
+## density: the run's floor and ceiling insets in its piece (px), hanging lamps (the kit's lamps of light lamp_light) every
+## lamp_pitch, floor props of prop_roles every prop_pitch, non-metro figures every figure_pitch (the metro's), jitter (px).
+@export var zr_e_kit_c_deep: Dictionary = {"floor_inset": 18.0, "ceil_inset": 52.0, "figure_dy": 3.0, "lamp_light": "warm",
+	"lamp_pitch": 360.0, "prop_roles": ["crate", "drum", "puddle"], "prop_pitch": 260.0, "figure_pitch": 210.0, "jit": 60.0}
+## R2b / A-210: the in-world name plates and captions (plain signage, no frames or rings): plate text by the room's host
+## place (its piece's e7_place), else its kit kind; the vault's own name; YOU on the current room; above-grade office
+## plates by storey (floors). Captions name the strata (by material) and the PG8a volumes (by kind; runs at least
+## volume_min_w px). Text sizes, insets and the dim strength (px, 0..1); YOU, the next rooms and the vault are full;
+## screen_px: a plate's least size on screen (captions 0.8 of it).
+## depth_steps: the strata's value (colour multiplier) top down, the last for the deep rock and anything under it.
+@export var zr_e_kit_c_plates: Dictionary = {"screen_px": 12.0, "plate_px": 26.0, "plate_dx": 8.0, "plate_dy": 8.0, "caption_px": 20.0,
+	"caption_x": 14.0, "caption_pad": 6.0, "volume_min_w": 200.0, "dim": 0.45, "you": "YOU", "vault": "HQ DATA VAULT",
+	"floors": ["GROUND FLOOR", "2ND FLOOR", "3RD FLOOR"],
+	"places": {"office": "GROUND FLOOR", "basement": "BASEMENT", "service": "SERVICE CORRIDOR", "utilities": "UTILITIES",
+		"sewer": "SEWER", "undercity": "UNDERCITY TUNNEL", "metro": "METRO BOX"},
+	"kinds": {"router": "ROUTER", "terminal": "TERMINAL", "mainframe": "MAINFRAME", "server_rack": "SERVER RACK",
+		"cache": "CACHE"},
+	"strata": {"paving": "PAVING", "fill": "FILL", "clay": "CLAY", "water": "WATER TABLE", "rock": "ROCK"},
+	"volumes": {"utility": "PIPE GALLERY", "sewer": "SEWER MAIN", "service_corridor": "SERVICE CORRIDOR",
+		"tunnel": "UNDERCITY TUNNEL", "metro": "METRO LINE", "basement": "BASEMENT"},
+	"depth_steps": [1.0, 0.94, 0.86, 0.8, 0.72, 0.62]}
+## R2b: the hover card's dock: kept pad px clear of the composed rooms and pins, tried every step px down each edge.
+## key_w: the weight of the current, next and hovered rooms against any other room when no spot is free.
+@export var zr_e_kit_c_dock: Dictionary = {"pad": 12.0, "step": 24.0, "key_w": 50.0}
+## R2b: every node type's kit room kinds (its own first; the next, seeded, when a neighbour already shows that kind; the
+## boss the vault), and the kit's host variants (tags.e7_place) a room may take by its zone and band row when a neighbour
+## already shows its plain room.
+@export var zr_e_kit_c_rooms: Dictionary = {"kinds": {"fight": ["router", "courier_hall", "workshop", "tunnel_room"],
+	"elite": ["router", "lab"], "event": ["terminal", "office", "basement_room"], "shop": ["mainframe"],
+	"rack": ["server_rack"], "boss": ["vault"]}, "places": {"up": ["office"], "row0": ["basement", "utilities"],
+	"row1": ["service", "utilities"], "row2": ["sewer", "undercity", "service"]}}
+## up_shaft (R2c): a link from a room over grade rides its gap's shaft from that room's floor (routes cross grade only
+## inside a shaft); off, the shaft starts at grade (the proof's E7 moment).
+@export var zr_e_kit_c_links: Dictionary = {"up_shaft": true, "lift_dx": 10.0, "cab_dx": 25.0, "tunnel_dy": 5.0, "tunnel_h": 190.0,
+	"cols": {"walked": [212, 255, 0], "next": [255, 150, 40], "ahead": [246, 246, 250]},
+	"glow": {"walked": 1.0, "next": 1.0, "ahead": 0.5}, "room_glow": {"walked": 0.0, "current": 1.0, "next": 1.0, "ahead": 0.5}}
+## The grid: a column per run level zr_e_stage_col_m apart; a room zr_e_stage_room_m (w, h, d); storey rows above grade from
+## zr_e_stage_ground_m over grade zr_e_stage_up_pitch_m apart (zr_e_grid_up_rows of them); band rows under grade with their
+## tops zr_e_stage_under_tops_m under grade; zr_e_stage_side_m of frontage and section past the first and last column.
+@export var zr_e_stage_col_m: float = 5.6
+@export var zr_e_stage_room_m: Vector3 = Vector3(4.4, 3.7, 3.2)
+@export var zr_e_stage_ground_m: float = 0.35
+## The rooms above grade are zr_e_stage_up_room_h_m tall (alt_E7: the storeys over the street smaller than the section's
+## rooms, so the frontage and the skyline band fit above grade).
+@export var zr_e_stage_up_room_h_m: float = 3.0
+@export var zr_e_stage_up_pitch_m: float = 3.5
+@export var zr_e_stage_under_tops_m: PackedFloat32Array = PackedFloat32Array([1.8, 6.9])
+@export var zr_e_stage_side_m: float = 1.2
+## E12 round 7 (coordinator ruling, alt_E7): which side of grade a room is drawn on, by its kind (view only; the rules'
+## rooms and route are untouched): its kit kind's zone ("up" in a building, "under" below grade), else its place's, else
+## its record's. Ties in a full zone go by node id (NetrunSectionLayout.lay).
+@export var zr_e_stage_zone_on: bool = true
+@export var zr_e_stage_zone_kinds: Dictionary = {"router": "under", "terminal": "under", "server_rack": "up", "mainframe": "up",
+	"bio_lab": "up"}
+@export var zr_e_stage_zone_places: Dictionary = {"parking deck": "under", "loading dock": "under", "maintenance shaft": "under",
+	"sublevel archive": "under", "lobby": "up", "3rd floor offices": "up", "atrium": "up", "skybridge": "up", "server floor": "up",
+	"courier hall": "up", "cafeteria": "up", "security desk": "up", "street level": "up", "roof relay": "up"}
+## E12 round 5 (alt_E7's hand-placed rooms, NetrunSectionLayout.shape): a room's width zr_e_stage_room_w_k (min, max) of
+## zr_e_stage_room_m.x (within its column, zr_e_stage_room_gap_m short of the column line; against a stair shaft at the
+## column's room width), its height by kind (share of its row), the share of rooms that take the free row over theirs and the
+## free cell beside theirs (a double-width hall).
+@export var zr_e_stage_room_w_k: Vector2 = Vector2(0.8, 1.3)
+@export var zr_e_stage_room_gap_m: float = 0.3
+@export var zr_e_stage_room_h_kinds: Dictionary = {"terminal": 0.76, "router": 0.88, "server_rack": 0.94, "mainframe": 1.0,
+	"bio_lab": 1.0}
+@export var zr_e_stage_tall_share: float = 0.3
+@export var zr_e_stage_hall_share: float = 0.35
+## The street between the frontage (z 0) and the section face at the kerb (z = zr_e_stage_street_m), the sidewalk's share of
+## it, and how deep the section runs under grade (its strata stretched to it; the frame's bottom).
+@export var zr_e_stage_street_m: float = 3.6
+@export var zr_e_stage_walk_k: float = 0.3
+@export var zr_e_stage_depth_m: float = 19.0
+## The camera (alt_E7, A-192): a long lens (vertical fov, degrees), its yaw and pitch (degrees); the overview fits the grid's
+## width with the grade zr_e_stage_grade_y_k down the frame; the close view is the same camera on the current column and its
+## forks, zr_e_stage_close_cols columns across, their middle zr_e_stage_close_y_k down the frame.
+@export var zr_e_stage_fov: float = 20.0
+@export var zr_e_stage_yaw: float = 10.0
+@export var zr_e_stage_pitch: float = -8.0
+@export var zr_e_stage_grade_y_k: float = 0.48
+## E12 round 5: the overview pulled back this much past the grid's width (alt_E7: the street's skyline band in frame).
+@export var zr_e_stage_over_pull: float = 1.0
+## E12 round 6: the overview fits the whole run (L1 .. Ln) into the frame less this share on the right (the docked card).
+@export var zr_e_stage_over_reserve_k: float = 0.22
+## E12 round 7: the overview frames this many columns (in the frame less the reserve), centred on the current room and its
+## forks (0: the whole run).
+@export var zr_e_stage_over_cols: float = 4.8
+## E12 round 6, the illustrated finish (NetrunSectionStage's ink pass): on / off; the ink (x px wide, y / z the value-step
+## edge's low / high, w its alpha), its colour, the depth step (relative) that inks; grime (x amount, y grain, z scale px).
+@export var zr_e_stage_ink_on: bool = true
+@export var zr_e_stage_ink: Vector4 = Vector4(1.6, 0.035, 0.11, 1.0)
+@export var zr_e_stage_ink_col: Color = Color(0.04, 0.03, 0.07)
+@export var zr_e_stage_ink_depth: float = 0.012
+@export var zr_e_stage_grime: Vector3 = Vector3(0.1, 0.035, 60.0)
+@export var zr_e_stage_close_cols: float = 6.0
+@export var zr_e_stage_close_y_k: float = 0.56
+## The close view: a room zr_e_stage_close_room_k of the frame height (alt_E7: 25-30 %), pulled back so the current room
+## and its forks span at most 1 / zr_e_stage_close_pad of it. The section lines on the stage: their width (m) and the edge
+## gain (Palette.TEXT_MID times it).
+@export var zr_e_stage_close_room_k: float = 0.19
+@export var zr_e_stage_close_pad: float = 1.35
+@export var zr_e_stage_line_m: float = 0.035
+@export var zr_e_stage_line_gain: float = 0.7
+## The frontage: each column's building zr_e_stage_bld_h_m tall (min, max; seeded per column), its facade tone one of
+## zr_e_stage_facade_cols, graded zr_e_stage_front_grade (x brightness, y saturation; alt_E7: ~35 % darker, ~40 % less
+## saturated than E6); windows (x w, y h, z bay, w storey; m), the lit share, their lit and dark tones.
+@export var zr_e_stage_bld_h_m: Vector2 = Vector2(7.6, 9.8)
+@export var zr_e_stage_facade_cols: PackedColorArray = PackedColorArray([Color(0.3, 0.2, 0.34), Color(0.22, 0.2, 0.3),
+	Color(0.36, 0.24, 0.36), Color(0.2, 0.18, 0.26), Color(0.28, 0.23, 0.3)])
+@export var zr_e_stage_front_grade: Vector2 = Vector2(0.74, 0.85)
+@export var zr_e_stage_win_m: Vector4 = Vector4(0.75, 0.95, 1.4, 3.5)
+@export var zr_e_stage_win_lit: float = 0.24
+@export var zr_e_stage_win_lit_col: Color = Color(0.95, 0.68, 0.4)
+@export var zr_e_stage_win_dark_col: Color = Color(0.07, 0.07, 0.11)
+## The skyline band behind the frontage: zr_e_stage_sky_back_m behind it, heights (min, max), graded zr_e_stage_sky_grade;
+## the sky's colour.
+@export var zr_e_stage_sky_back_m: float = 34.0
+@export var zr_e_stage_sky_h_m: Vector2 = Vector2(8.0, 21.0)
+@export var zr_e_stage_sky_grade: Vector2 = Vector2(0.42, 0.5)
+@export var zr_e_stage_sky_col: Color = Color(0.05, 0.045, 0.08)
+## E12 round 5: the sky's glow over the skyline (its colour, gain, height m) and the rain in front of the frontage (streaks,
+## their length m (min, max), colour and gain).
+@export var zr_e_stage_sky_glow_col: Color = Color(0.42, 0.16, 0.5)
+@export var zr_e_stage_sky_glow_gain: float = 0.32
+@export var zr_e_stage_sky_glow_h_m: float = 30.0
+## E12 round 7: the skyline's lit window share (its own, not the frontage's).
+@export var zr_e_stage_sky_win_lit: float = 0.42
+@export var zr_e_stage_rain_n: int = 420
+@export var zr_e_stage_rain_len_m: Vector2 = Vector2(0.5, 1.4)
+@export var zr_e_stage_rain_col: Color = Color(0.45, 0.6, 0.85)
+@export var zr_e_stage_rain_gain: float = 0.22
+## The wet street and the sidewalk, the kerb's lit line.
+@export var zr_e_stage_road_col: Color = Color(0.13, 0.13, 0.18)
+@export var zr_e_stage_walk_col: Color = Color(0.2, 0.2, 0.25)
+## The poché edge width round every open room above grade (m; the section's ground behind every stratum is zr_e_ug_cols
+## "clay", its edges zr_e_ug_edge_bu).
+@export var zr_e_stage_edge_m: float = 0.07
+## Netrun E12: the section painter's colours (NetrunSectionPaint; alt_E5-E7 e5/e6/e7_scene.py, sRGB): the ground bands, the
+## three materials (brick, concrete, steel), the cavities, the infrastructure dressing, METRO LINE 2, the edges.
+@export var zr_e_stage_sec_cols: Dictionary = {"paving_t": Color(0.330, 0.300, 0.400),
+	"paving_b": Color(0.280, 0.250, 0.350), "fill_t": Color(0.440, 0.340, 0.260), "fill_b": Color(0.380, 0.290, 0.220),
+	"clay_t": Color(0.370, 0.270, 0.220), "clay_b": Color(0.290, 0.210, 0.190), "rock_t": Color(0.270, 0.210, 0.340),
+	"rock_b": Color(0.210, 0.160, 0.280), "deep_t": Color(0.190, 0.140, 0.260), "deep_b": Color(0.130, 0.100, 0.190),
+	"band_clay_hi": Color(0.400, 0.300, 0.240), "band_clay_lo": Color(0.250, 0.180, 0.160),
+	"band_rock_hi": Color(0.310, 0.240, 0.380), "band_rock_lo": Color(0.180, 0.130, 0.250),
+	"pebble_hi": Color(0.478, 0.408, 0.337), "pebble_lo": Color(0.220, 0.180, 0.173),
+	"crack_hi": Color(0.360, 0.280, 0.440), "crack_lo": Color(0.130, 0.100, 0.190),
+	"strata_line": Color(0.549, 0.549, 0.627), "hatch": Color(0.588, 0.612, 0.698), "brick": Color(0.392, 0.298, 0.235),
+	"brick_l": Color(0.314, 0.227, 0.188), "conc": Color(0.310, 0.270, 0.380), "conc_d": Color(0.230, 0.190, 0.300),
+	"steel": Color(0.150, 0.270, 0.310), "steel_l": Color(0.240, 0.450, 0.490), "cav": Color(0.105, 0.085, 0.135),
+	"pipe_a": Color(0.220, 0.500, 0.530), "pipe_b": Color(0.510, 0.424, 0.275), "pipe_c": Color(0.376, 0.392, 0.455),
+	"pipe_d": Color(0.260, 0.550, 0.470), "cable_a": Color(0.314, 0.784, 0.863), "cable_b": Color(0.588, 0.510, 0.275),
+	"cable_c": Color(0.431, 0.431, 0.510), "tray": Color(0.300, 0.270, 0.360), "bracket": Color(0.260, 0.220, 0.320),
+	"car": Color(0.204, 0.212, 0.259), "car_top": Color(0.180, 0.188, 0.235), "wheel": Color(0.086, 0.086, 0.118),
+	"crate": Color(0.251, 0.204, 0.180), "crate_l": Color(0.282, 0.227, 0.196), "drum": Color(0.227, 0.196, 0.180),
+	"drum_l": Color(0.314, 0.259, 0.220), "rack": Color(0.141, 0.165, 0.220), "rack_led": Color(0.353, 0.439, 0.549),
+	"water": Color(0.16, 0.40, 0.45), "water_l": Color(0.5, 0.85, 0.9), "tank_in": Color(0.102, 0.118, 0.157),
+	"pump": Color(0.235, 0.376, 0.408), "pump_l": Color(0.353, 0.510, 0.533), "bore": Color(0.090, 0.080, 0.130),
+	"rib": Color(0.180, 0.140, 0.230), "bolt": Color(0.471, 0.486, 0.549), "ring_in": Color(0.431, 0.447, 0.510),
+	"train": Color(0.431, 0.455, 0.518), "train_win": Color(0.745, 0.722, 0.627), "track": Color(0.275, 0.282, 0.329),
+	"tile": Color(0.275, 0.259, 0.251), "tile_l": Color(0.329, 0.314, 0.298), "lamp": Color(0.824, 0.784, 0.667),
+	"platform": Color(0.360, 0.330, 0.400), "edge_strip": Color(0.784, 0.706, 0.353),
+	"column": Color(0.330, 0.300, 0.400), "car_body": Color(0.494, 0.518, 0.580), "car_roof": Color(0.431, 0.455, 0.518),
+	"car_in_t": Color(0.769, 0.745, 0.659), "car_in_b": Color(0.588, 0.565, 0.502), "seat": Color(0.314, 0.361, 0.471),
+	"pole": Color(0.863, 0.863, 0.894), "door": Color(0.376, 0.392, 0.455), "figure": Color(0.784, 0.769, 0.706),
+	"bench": Color(0.275, 0.251, 0.235), "line_sign": Color(0.133, 0.141, 0.188), "sign_cyan": Color(0.361, 0.882, 1.000),
+	"chiller": Color(0.275, 0.306, 0.361), "chiller_fin": Color(0.180, 0.204, 0.251), "duct": Color(0.310, 0.290, 0.380),
+	"duct_l": Color(0.230, 0.210, 0.300), "fanbox": Color(0.251, 0.267, 0.322), "fan": Color(0.157, 0.173, 0.220),
+	"ptank": Color(0.376, 0.329, 0.251), "wall_panel": Color(0.310, 0.260, 0.360),
+	"wall_line": Color(0.240, 0.200, 0.300), "door_steel": Color(0.170, 0.260, 0.300),
+	"door_top": Color(0.160, 0.140, 0.220), "knob": Color(0.706, 0.706, 0.745), "junction": Color(0.353, 0.361, 0.416),
+	"transformer": Color(0.251, 0.259, 0.306), "fins": Color(0.353, 0.361, 0.408), "switch": Color(0.212, 0.220, 0.267),
+	"stair": Color(0.055, 0.051, 0.086), "stair_nose": Color(0.471, 0.486, 0.549), "edge_hi": Color(0.769, 0.808, 0.910)}
+## The painter's depths under grade (m): the ground bands' tops (fill, clay, rock, deep; the paving above the first), the
+## shallow services' band (top, bottom), METRO LINE 2's platform level (top, bottom), the walls round a band row's cells
+## (above and below its rooms) and the train's light (alt_E7: half).
+@export var zr_e_stage_bands_m: PackedFloat32Array = PackedFloat32Array([0.5, 2.0, 7.6, 15.4])
+@export var zr_e_stage_services_m: Vector2 = Vector2(0.55, 1.45)
+@export var zr_e_stage_metro2_m: Vector2 = Vector2(11.0, 15.6)
+@export var zr_e_stage_cell_wall_m: float = 0.45
+@export var zr_e_stage_train_k: float = 1.35
+## The frontage's dress: the share of buildings with a sign (a blade or a band over the shops, in a neon of the palette,
+## graded zr_e_stage_front_grade), its glow's gain; roof clutter per building (at most; boxes, tanks, an antenna).
+@export var zr_e_stage_sign_share: float = 0.7
+@export var zr_e_stage_sign_glow: float = 0.3
+@export var zr_e_stage_roof_items: int = 3
+## The stage's rooms: their light times zr_e_stage_room_gain (alt_E7's lit boxes), a soft halo in the route state's colour
+## round a room on the route, zr_e_stage_halo_m wide at zr_e_stage_halo_gain.
+@export var zr_e_stage_room_gain: float = 1.6
+@export var zr_e_stage_halo_m: float = 0.7
+@export var zr_e_stage_halo_gain: float = 0.5
+## E12 hierarchy: only YOU and the forks at full light (and their halos); every other room on the stage at zr_e_stage_dim_k.
+@export var zr_e_stage_dim_k: float = 0.35
+## E12 round 7: the current room a step under the forks (they hold the brightest light), and the forks' warm glow (their
+## colour toward zr_e_stage_side_warm).
+@export var zr_e_stage_you_k: float = 0.8
+@export var zr_e_stage_fork_warm_k: float = 0.3
+## E12 round 5: every other cut room still a lit interior: its light at least zr_e_stage_side_floor_k of a lit room's, its
+## colour zr_e_stage_side_tint_k toward warm or cool (seeded by node id).
+@export var zr_e_stage_side_floor_k: float = 0.22
+@export var zr_e_stage_side_tint_k: float = 0.75
+@export var zr_e_stage_side_warm: Color = Color(1.0, 0.62, 0.32)
+@export var zr_e_stage_side_cool: Color = Color(0.32, 0.75, 0.9)
+## E12 lit dioramas: the stage rooms' interior light (StreetRoomKit interior keys over the E9 dark ones): the back wall
+## (foot, top), the floor (window, back), the side walls (window, back), the ceiling, the base's tint toward the kind's
+## colour; the furniture's tone (the kind colour times it: silhouettes against the light).
+@export var zr_e_stage_in_back: Vector2 = Vector2(0.95, 0.5)
+@export var zr_e_stage_in_floor: Vector2 = Vector2(0.8, 0.42)
+@export var zr_e_stage_in_side: Vector2 = Vector2(0.32, 0.55)
+@export var zr_e_stage_in_ceil: float = 0.12
+@export var zr_e_stage_in_tint_k: float = 0.55
+@export var zr_e_stage_in_prop_k: float = 0.08
+## E12 room dress on the stage: a figure's height (share of the room), the floor light pool's and the ceiling lamp's
+## glow gains.
+@export var zr_e_stage_figure_k: float = 0.58
+@export var zr_e_stage_pool_gain: float = 0.6
+@export var zr_e_stage_cone_gain: float = 0.35
+## E12: each room's light spilling onto the wall / section round it (zr_e_stage_spill_m past its opening, its gain).
+@export var zr_e_stage_spill_m: float = 1.5
+@export var zr_e_stage_spill_gain: float = 0.3
+## E12 route on the stage: link widths px (walked, next, hovered, ahead), the walked line's light (lamp off), the floor
+## line's lift over a room's floor (m).
+@export var zr_e_stage_link_px: Vector4 = Vector4(2.5, 7.5, 8.0, 2.5)
+## The arrowhead into a fork room (px).
+@export var zr_e_stage_arrow_px: float = 17.0
+@export var zr_e_stage_walked_k: float = 0.55
+@export var zr_e_stage_floor_lift_m: float = 0.12
+## E12 value: the section painter's colours graded (x brightness, y saturation; alt_E7 is darker and deeper than E6).
+@export var zr_e_stage_sec_grade: Vector2 = Vector2(0.54, 1.3)
 
 ## A-186 facade rules (D:/rc_tmp/critic/world/FACADE_RULES.md; FacadeRules, shaders/city/facade_rules.gdshaderinc): the
 ## buildings' windows on a real structure (storeys, corner piers, equal bays, storefronts) and lit by occupancy units

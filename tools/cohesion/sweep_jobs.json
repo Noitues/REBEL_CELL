@@ -107,5 +107,6 @@
    {"glob": "plan_rest.png", "area": "raid_plan", "screen": "raid_plan", "state": "rest"},
    {"glob": "plan_place.png", "area": "raid_plan", "screen": "raid_place", "state": "mine_held"},
    {"glob": "transition_mid.png", "area": "raid_plan", "screen": "raid_plan", "state": "transition_mid"}
-  ]}
+  ]},
+ {"id": "raid_board", "project": "{ROOT}", "timeout": 900, "args": ["res://tools/cohesion/raid_board_capture.tscn", "--", "--out={RAW}"], "shots": [{"glob": "a_plan.png", "area": "raid_plan", "screen": "raid_board", "state": "plan_rest"}, {"glob": "b_place_held.png", "area": "raid_plan", "screen": "raid_board", "state": "piece_held"}, {"glob": "c_placed.png", "area": "raid_plan", "screen": "raid_board", "state": "placed"}, {"glob": "d_execute.png", "area": "raid_execute", "screen": "raid_board", "state": "playback"}, {"glob": "e_after.png", "area": "raid_execute", "screen": "raid_board", "state": "after"}]}
 ]

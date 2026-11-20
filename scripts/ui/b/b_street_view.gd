@@ -35,6 +35,8 @@ const PICTURE_TINT := preload("res://shaders/picture_tint.gdshader")
 const RING_COL: Array[Color] = [Palette.CELL_ACID, Palette.CELL_ACID, Palette.CRT_AMBER, Palette.TEXT_HI, Palette.TEXT_LO]
 ## Dimmed rooms (not counted toward the 6): alpha of their fill and edge (art NOTES call 3: x0.6).
 const DIM_K := 0.6
+## The salt of a side room's warm / cool tone (E12 round 5).
+const SIDE_TONE_SALT := 7193
 ## Size of the view before it has one (the body under the top bar at 1280 x 720).
 const REF_SIZE := Vector2(1280, 680)
 ## The top bar (title, health, hint), the legend strip and the frame's padding (px).
@@ -93,6 +95,16 @@ var e_close: bool = false
 var _open: Dictionary = {}
 ## A-186 (6): each room's opening as projected (id -> PackedVector2Array: bottom-left, bottom-right, top-right, top-left).
 var _quads: Dictionary = {}
+## Art lane A (netrun E12): the section stage (NetrunSectionStage, its own world; CityConfig zr_e_stage_on) and its picture,
+## the last stage layout (NetrunSectionLayout.lay).
+var stage: NetrunStageBase = null
+## Netrun E13 / FASTPATH R2: the kit stage's composer inputs (NetrunKitInput.make's; recomposed by _sync_rooms3d).
+var _kit_ctx: Dictionary = {}
+var _stage_tex: TextureRect = null
+var stage_lay: Dictionary = {}
+var _card_seen := Rect2()
+var _card_raw := Rect2()
+var _dock_key: String = ""  # R2b: the rooms and card the hover card was last docked for
 
 
 func _ready() -> void:
@@ -200,6 +212,13 @@ func _process(_d: float) -> void:
 	if _city != null and not _grounded and _city.model != null:
 		_grounded = true
 		_place()
+	# Netrun E12 / E13: the docked card slides and lays out after the marks were made: redraw them while it moves (the
+	# leader meets the card where it is drawn)
+	if stage_on() and hud != null and _web != null and hud.card_rect() != _card_raw:
+		_card_raw = hud.card_rect()
+		_web.queue_redraw()
+	if stage_on() and hud != null:
+		_dock_card()
 
 
 func _view_size() -> Vector2:
@@ -212,7 +231,7 @@ func city_built() -> bool:
 
 
 func _keep(n: Node) -> bool:
-	return n == _city or n == _tex or n == fronts_fx  # art lane B: the jack's fronts overlay stays
+	return n == _city or n == _tex or n == fronts_fx or n == stage or n == _stage_tex  # art lane B: the jack's fronts overlay stays
 
 
 func _rebuild() -> void:
@@ -293,7 +312,21 @@ func _place() -> void:
 				# art lane A (netrun E): the overview on the layers round the current one, or the close view on the current room
 				var cid: int = BStreetStage.zoom_room(s)
 				var ids: Array = e_close_ids(s) if e_close else e_over_ids(s)  # E5: the overview frames cur +- 2 layers
-				fit = BStreetStage.fit_e_pose(cfg, run, vs, safe, place, ground, ids, cid, e_close)
+				# E8: the current room and its forks in full, clear of the street map
+				var group: Array = [cid]
+				for nid in next_ids():
+					if not group.has(nid):
+						group.append(nid)
+				var lvl: Dictionary = {}  # E11c: each room's run level (the grid's columns)
+				for li in s.layers.size():
+					for nd in s.layers[li]:
+						lvl[(nd as StreetNodeState).id] = li
+				var ugd: Dictionary = {}  # E11e: build's PG8a underground of this run (null: golden mode / off: the stub)
+				if cfg.zr_e_ug_real and gs.city != null:
+					var ug_obj: Underground = gs.city.underground_of(s.site_id, s)  # the raw run (street_run() drops its junctions)
+					if ug_obj != null:
+						ugd = ug_obj.to_dict()
+				fit = BStreetStage.fit_e_pose(cfg, run, vs, e_fit_safe(safe), place, ground, ids, cid, e_close, group, lvl, ugd)
 			else:
 				var b4: Dictionary = b4_track(s)
 				fit = BStreetStage.fit_run_pose(cfg, run, vs, safe, place, ground, b4.get("track", Vector2.INF),
@@ -360,6 +393,7 @@ func _place() -> void:
 			for n in s.layers[li]:
 				var node: StreetNodeState = n
 				_rects[node.id] = BStreetStage.schematic_rect(safe, li, node.row, _focus)
+	_place_stage(s)
 	if _web != null:
 		_web.visible = not zooming()
 		if motion != null:
@@ -409,6 +443,297 @@ static func picture_path(node_type: String, terr: StringName) -> String:
 ## Art lane A (B4): true when the B4 look drives the street (zr_b4_on on build's straight street run).
 func b4_on() -> bool:
 	return CityView3D.CONFIG.zr_b4_on and not run.is_empty()
+
+
+## Art lane A (netrun E12): true when the section stage draws the street (zr_e_stage_on on the E street, the city's zoom
+## landed, a renderer).
+func stage_on() -> bool:
+	return (CityView3D.CONFIG.zr_e_stage_on or kit_on()) and e_on() and not zooming() and CityView3D.can_render()
+
+
+## Art lane A (netrun E13): true when the 2D E7 kit stage draws the street (zr_e_kit_on; wins over the 3D stage).
+func kit_on() -> bool:
+	return CityView3D.CONFIG.zr_e_kit_on
+
+
+## N3D spike 3: true when the layered 3D diorama (NetrunN3dStage) draws the composed street (zr_n3d_on on the kit path).
+func n3d_on() -> bool:
+	return NetrunN3dStage.enabled(CityView3D.CONFIG) and kit_on()
+
+
+## The stage class the street is drawn on: the 3D diorama only with the kit and the N3D flag both on, else the 2D kit
+## stage, else (no kit) the section stage.
+static func stage_script(kit: bool, n3d: bool) -> GDScript:
+	if not kit:
+		return NetrunSectionStage
+	return NetrunN3dStage if n3d else NetrunKitStage
+
+
+## Art lane A (netrun E12): lays the street on the section stage (NetrunSectionLayout on the run's levels, the current room
+## and its forks first; the reachable rooms cut open; build's PG8a underground of the run, else the stub) and frames it
+## (overview or close); the rooms' rects, openings and quads come from the stage camera. Off: the stage's picture hides and
+## the city's shows.
+func _place_stage(s: StreetState) -> void:
+	if not stage_on():
+		if _stage_tex != null:
+			_stage_tex.visible = false
+		return
+	var cfg: CityConfig = CityView3D.CONFIG
+	if stage != null and is_instance_valid(stage) and ((stage is NetrunKitStage) != kit_on() or (stage is NetrunN3dStage) != n3d_on()):
+		stage.queue_free()  # the other stage
+		stage = null
+		if _stage_tex != null:
+			_stage_tex.queue_free()
+			_stage_tex = null
+	if stage == null or not is_instance_valid(stage):
+		stage = stage_script(kit_on(), n3d_on()).new()
+		stage.name = "KitStage" if kit_on() else "SectionStage"
+		add_child(stage)
+		stage.setup(cfg)
+		_stage_tex = TextureRect.new()
+		_stage_tex.name = "SectionStagePicture"
+		_stage_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_stage_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_stage_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_stage_tex.stretch_mode = TextureRect.STRETCH_SCALE
+		_stage_tex.texture = stage.get_texture()
+		add_child(_stage_tex)
+	move_child(_stage_tex, 1)
+	var vs: Vector2 = _view_size()
+	var want := Vector2i(vs.round())
+	if stage is NetrunN3dStage:
+		# N3D spike 3: the 3D layers render at the window's resolution (the view is scaled up to it), not the canvas'
+		var wk: float = float(get_viewport().get_texture().get_size().y) / maxf(get_viewport().get_visible_rect().size.y, 1.0) * get_global_transform().get_scale().y
+		(stage as NetrunN3dStage).ui_k = maxf(wk, 1.0)
+		want = Vector2i((vs * maxf(wk, 1.0)).round())
+	if stage.size != want:
+		stage.size = want
+	var recs: Dictionary = {}
+	for nd in s.nodes():
+		recs[nd.id] = gs.room_lot(nd.id)
+	var cid: int = BStreetStage.zoom_room(s)
+	var forks: Array = []
+	for nid in next_ids():
+		forks.append(nid)
+	var kinds: Dictionary = {}
+	var types: Dictionary = {}
+	for nd in s.nodes():
+		kinds[nd.id] = BStreetRooms.kit_kind(nd.type)
+		types[nd.id] = nd.type
+	stage_lay = NetrunSectionLayout.lay(cfg, s, recs, cid, forks, kinds)
+	var plan: Dictionary = {}
+	if cfg.zr_e_ug_real and gs.city != null:
+		var ug_obj: Underground = gs.city.underground_of(s.site_id, s)  # the raw run (street_run() drops its junctions)
+		if ug_obj != null:
+			plan = ug_obj.to_dict()
+	var key: String = String(run.get("run_id", ""))
+	if plan.is_empty() and not kit_on():
+		var len_m: float = float(stage_lay["x1"]) - float(stage_lay["x0"])
+		plan = NetrunUnderStub.slots_along(cfg, {"length_m": len_m * cfg.zr_e_ug_lot_m / maxf(cfg.zr_e_stage_col_m, 0.001),
+			"seed": key.hash(), "key": key})
+	var open_ids: Array[int] = BStreetStage.e_cut_set(s)
+	var links: Array = []  # the links between open rooms, by node id then option id (the stage's stair shafts)
+	for nd in s.nodes():
+		if not open_ids.has(nd.id):
+			continue
+		var outs: Array = nd.links.duplicate()
+		IdSort.sort_ids(outs)
+		for l in outs:
+			if open_ids.has(int(l)):
+				links.append([nd.id, int(l)])
+	# E12 round 5: the boxes hand-placed (sizes by kind, halls, two-storey rooms), the shafts kept clear
+	NetrunSectionLayout.shape(cfg, stage_lay, links, kinds)
+	if stage is NetrunKitStage:
+		# FASTPATH R2: the pure composer (NetrunKitCompose, the kit proof's rules) on the real run (NetrunKitInput: its
+		# rooms and route, its frontage buildings, its PG8a plan); the rooms' boxes move onto the composed rooms
+		var cseed: int = gs.city.city_seed if gs.city != null else 0
+		_kit_ctx = {"site_id": String(s.site_id), "street_id": key, "open_ids": open_ids, "links": links, "plan": plan,
+			"buildings": NetrunKitBuildings.of_run(cfg, run, cseed), "kinds": kinds, "types": types, "seed": cseed}
+		_kit_compose(s, true)
+	else:
+		(stage as NetrunSectionStage).build(stage_lay, open_ids, plan, key.hash(), links)
+	var focus: Array = [cid]
+	focus.append_array(forks)
+	# the window in the view's terms (the view can run past it): the stage frames into the window, as alt_E7 frames the screen
+	var win: Rect2 = get_viewport_rect()
+	var vis := Rect2(win.position - global_position, win.size)
+	if stage is NetrunKitStage:
+		# the view can be scaled to the window: the window in the view's own px (its inverse transform)
+		var to_me: Transform2D = get_global_transform().affine_inverse()
+		var p0: Vector2 = to_me * win.position
+		vis = Rect2(p0, to_me * win.end - p0)
+		if e_close:
+			# R2c: the close view frames its rooms above the GO / CITY controls (their row and its margins reserved)
+			vis.size.y -= BStreetLook.CONTROLS_H + BStreetLook.MARGIN * 2.0
+	stage.frame(e_close, focus, Rect2(vis.position * Vector2(stage.size) / vs, vis.size * Vector2(stage.size) / vs))
+	if hud != null:
+		hud.set_mini_rtl(false)  # the stage runs L1 at the left
+	var k := Vector2(vs.x / maxf(float(stage.size.x), 1.0), vs.y / maxf(float(stage.size.y), 1.0))
+	var px := func(w: Vector3) -> Vector2:
+		var p: Vector2 = stage.project(w)
+		return p if p == Vector2.INF else p * k
+	_rects.clear()
+	_feet.clear()
+	_open.clear()
+	_quads.clear()
+	var boxes: Dictionary = stage_lay["boxes"]
+	for id in boxes.keys():
+		var q: PackedVector2Array = e_quad({"box": boxes[id]}, px)
+		if q.size() != 4:
+			continue
+		var r: Rect2 = quad_rect(q)
+		if not r.has_area():
+			continue
+		_rects[id] = r
+		_open[id] = r
+		_quads[id] = q
+		_feet[id] = q
+	_street_px = PackedVector2Array()
+	if _tex != null:
+		_tex.visible = false
+	_stage_tex.visible = true
+
+
+## FASTPATH R2: composes the street (NetrunKitInput of the run in _kit_ctx, the rooms' route states from their rings) and
+## shows it on the kit stage; every room's layout box moves onto its composed room (NetrunKitStage.box_on), so the rects,
+## picks, pins, route and card follow the picture. `log`: print the lookups that found no piece (once per placed street).
+func _kit_compose(s: StreetState, log: bool) -> void:
+	var cfg: CityConfig = CityView3D.CONFIG
+	var kst: NetrunKitStage = stage as NetrunKitStage
+	var reach: Dictionary = BStreetStage.reach(s)
+	var open_ids: Array = _kit_ctx["open_ids"]
+	var types: Dictionary = _kit_ctx["types"]
+	var kinds: Dictionary = _kit_ctx["kinds"]
+	var rooms: Array = []
+	for nd in s.nodes():
+		var st: String = "ahead"
+		match BStreetStage.ring(s, nd.id, reach):
+			BStreetStage.Ring.YOU:
+				st = "current"
+			BStreetStage.Ring.NEXT:
+				st = "next"
+			BStreetStage.Ring.WALKED, BStreetStage.Ring.CUT:
+				st = "walked"
+		var typ: String = String(types.get(nd.id, ""))
+		rooms.append({"id": nd.id, "type": typ, "name": BWords.node_word(typ) if typ != "" else "",
+			"kind": String(kinds.get(nd.id, "")), "state": st,
+			"open": open_ids.has(nd.id), "crew": st == "current" or cfg.zr_e_kit_crew_types.has(String(types.get(nd.id, "")))})
+	var inp: Dictionary = NetrunKitInput.make(cfg, kst.kit, stage_lay, rooms, _kit_ctx["links"], _kit_ctx["buildings"],
+		_kit_ctx["plan"], String(_kit_ctx["site_id"]), String(_kit_ctx["street_id"]), int(_kit_ctx["seed"]))
+	var res: Dictionary = NetrunKitCompose.make(inp, kst.kit, cfg, int(_kit_ctx["seed"]))
+	var ents: Array[Dictionary] = res["entries"]
+	kst.show_entries(ents, cfg.zr_e_kit_c_grid["bg"], Rect2(res["origin"], res["size"]), res["rooms"], res["labels"])
+	if kst is NetrunN3dStage:
+		(kst as NetrunN3dStage).show_run(res, inp, NetrunB4Marks.pick_numbers(s), _vault_id(s), int(_kit_ctx["seed"]))
+	var boxes: Dictionary = stage_lay.get("boxes", {})
+	var rr: Dictionary = res["rooms"]
+	for id in rr.keys():
+		if boxes.has(id):
+			boxes[id] = NetrunKitStage.box_on(kst.kit, boxes[id], rr[id])
+	if log and cfg.zr_e_kit_log_misses:
+		for ms: String in res["missed"]:
+			push_warning("NetrunKit miss: %s" % ms)
+
+
+## N3D spike 3: the street's vault room (its last layer's one room, as NetrunB4Marks.marks_of), -1 for none.
+static func _vault_id(s: StreetState) -> int:
+	if s.layers.is_empty():
+		return -1
+	var last: Array = s.layers[s.layers.size() - 1]
+	return (last[0] as StreetNodeState).id if last.size() == 1 else -1
+
+
+## Art lane A (netrun E12): the route's screen waypoints on the stage ("a-b" -> PackedVector2Array): for each link between
+## rooms of neighbouring columns, the floor of `a` at the column line, down / up the stair shaft (through the street at
+## grade when it crosses), the floor of `b` at the column line. The marks join the pins through them.
+func _stage_paths(s: StreetState) -> Dictionary:
+	var out: Dictionary = {}
+	var cfg: CityConfig = CityView3D.CONFIG
+	var boxes: Dictionary = stage_lay.get("boxes", {})
+	var cells: Dictionary = stage_lay.get("cells", {})
+	var vs: Vector2 = _view_size()
+	var k := Vector2(vs.x / maxf(float(stage.size.x), 1.0), vs.y / maxf(float(stage.size.y), 1.0))
+	var px := func(w: Vector3) -> Vector2:
+		var p: Vector2 = stage.project(w)
+		return p if p == Vector2.INF else p * k
+	var lift: float = cfg.zr_e_stage_floor_lift_m
+	for nd in s.nodes():
+		if not cells.has(nd.id):
+			continue
+		for l in nd.links:
+			if not cells.has(int(l)):
+				continue
+			var ca: Vector2i = cells[nd.id]
+			var cb: Vector2i = cells[int(l)]
+			if absi(ca.x - cb.x) != 1:
+				continue
+			var ba: Dictionary = boxes[nd.id]
+			var bb: Dictionary = boxes[int(l)]
+			var xs: float = NetrunSectionLayout.col_x(cfg, int(stage_lay.get("cols", 1)), mini(ca.x, cb.x)) + cfg.zr_e_stage_col_m * 0.5
+			if stage is NetrunKitStage:
+				var bl: Dictionary = ba if ca.x < cb.x else bb
+				var br: Dictionary = bb if ca.x < cb.x else ba
+				xs = ((bl["centre"] as Vector3).x + (bl["half"] as Vector3).x + (br["centre"] as Vector3).x - (br["half"] as Vector3).x) * 0.5
+			var za: float = (ba["centre"] as Vector3).z + (ba["half"] as Vector3).z
+			var zb: float = (bb["centre"] as Vector3).z + (bb["half"] as Vector3).z
+			var ya: float = float(ba["base"]) + lift
+			var yb: float = float(bb["base"]) + lift
+			var pts: Array[Vector3] = [Vector3(xs, ya, za)]
+			if (ya > 0.0) != (yb > 0.0):
+				pts.append(Vector3(xs, 0.0, za))
+				pts.append(Vector3(xs, 0.0, zb))
+			pts.append(Vector3(xs, yb, zb))
+			var sp := PackedVector2Array()
+			for w in pts:
+				var p2: Vector2 = px.call(w)
+				if p2 == Vector2.INF:
+					sp = PackedVector2Array()
+					break
+				sp.append(p2)
+			if not sp.is_empty():
+				out["%d-%d" % [nd.id, int(l)]] = sp
+	return out
+
+
+## R2b: the hover card docked clear of every composed room on screen and its pin (BStreetHud.dock), again whenever the
+## rooms' screen rects or the card's size change.
+func _dock_card() -> void:
+	var to_hud: Transform2D = hud.get_global_transform().affine_inverse() * get_global_transform()
+	var bl: Array[Rect2] = []
+	var wt: Array[float] = []
+	var key_ids: Array[int] = next_ids()
+	key_ids.append(hover_room)
+	if gs != null and gs.c.street != null:
+		key_ids.append(gs.c.street.pos)
+		if stage is NetrunN3dStage:
+			key_ids.append(_vault_id(gs.c.street))  # N3D spike 4: the card docks clear of the vault and its sticker
+	for id: int in _rects.keys():
+		bl.append(to_hud * (_rects[id] as Rect2))
+		wt.append(float(CityView3D.CONFIG.zr_e_kit_c_dock["key_w"]) if key_ids.has(id) else 1.0)
+	var key: String = "%s|%s|%s" % [str(bl), str(hud.card_rect()), str(hud.size)]
+	if key == _dock_key:
+		return
+	_dock_key = key
+	hud.dock(bl, hud.size if hud.size.x > 2.0 else _view_size(), wt)
+
+
+## Art lane A (netrun E12): the docked hover card's rect in this view's px (the HUD's rect moved by the HUD's offset from
+## the view); empty without a card.
+func _card_in_view() -> Rect2:
+	if hud == null:
+		return Rect2()
+	var r: Rect2 = hud.card_rect()
+	if r.has_area():
+		# card_rect is the card's global offset from the HUD (canvas units): back to canvas points, then into this view's own px
+		var to_me: Transform2D = get_global_transform().affine_inverse()  # the view can be scaled to the window
+		var p0: Vector2 = to_me * (hud.global_position + r.position)
+		r = Rect2(p0, to_me * (hud.global_position + r.end) - p0)
+	if r != _card_seen:
+		# a new card is laid out by its container a frame later: draw the marks again then (the leader meets the card)
+		_card_seen = r
+		if is_inside_tree() and _web != null and not get_tree().process_frame.is_connected(_web.queue_redraw):
+			get_tree().process_frame.connect(_web.queue_redraw, CONNECT_ONE_SHOT)  # the marks draw in the web
+	return r
 
 
 ## Art lane A (netrun E, A-184): true when the E street drives the view (zr_e_on on build's straight street run).
@@ -472,6 +797,13 @@ func e_close_ids(s: StreetState) -> Array:
 ## zr_e_over_layers round the current one (rooms at a readable size; the camera pans along the run, the street map shows the
 ## rest). Id order.
 func e_over_ids(s: StreetState) -> Array:
+	if CityView3D.CONFIG.zr_e_grid_on and CityView3D.CONFIG.zr_e_over_whole:  # E11d: the grid's reachable cells only
+		var ids: Array = []
+		for id in BStreetStage.e_cut_set(s):
+			ids.append(id)
+		return ids
+	if CityView3D.CONFIG.zr_e_over_whole:  # E11: the whole run street
+		return e_span_ids(s, Vector2i(-s.layers.size(), s.layers.size()))
 	return e_span_ids(s, CityView3D.CONFIG.zr_e_over_layers)
 
 
@@ -496,7 +828,18 @@ static func e_span_ids(s: StreetState, span: Vector2i) -> Array:
 func _b4_marks(s: StreetState) -> Dictionary:
 	var e_opts: Dictionary = {}
 	if e_on():
-		e_opts = {"open": _open, "quad": _quads, "close": e_close, "walks": _walk_keys(s, BStreetStage.reach(s))}
+		e_opts = {"open": _open, "quad": _quads, "close": e_close, "walks": _walk_keys(s, BStreetStage.reach(s)),
+			"keep_out": keep_out(), "card": _card_in_view()}
+		if stage_on() and stage != null:
+			e_opts["walks"] = {}
+			e_opts["stage"] = true
+			var gk := Vector2(_view_size().x / maxf(float(stage.size.x), 1.0), _view_size().y / maxf(float(stage.size.y), 1.0))
+			var gp: Vector2 = stage.project(Vector3(0.0, 0.0, CityView3D.CONFIG.zr_e_stage_street_m))
+			if gp != Vector2.INF:
+				e_opts["grade_px"] = gp.y * gk.y
+			e_opts["paths"] = _stage_paths(s)
+			# E13 k6: the stage frames into the whole window, so a room is "left out" only off the window (view coords)
+			e_opts["window"] = get_global_transform().affine_inverse() * get_viewport_rect()
 	var d: Dictionary = NetrunB4Marks.marks_of(CityView3D.CONFIG, s, _rects, hover_room, safe_rect(), e_opts)
 	var ticks: Array[Dictionary] = []
 	if frontage.has("mid") and frontage.has("head") and not e_on():  # A-186 (5): no L1..Ln labels on the E street
@@ -596,6 +939,24 @@ func _plate_boxed(id: int, rec: Dictionary, ground: Callable, rp: Dictionary) ->
 ## links between them as lines on the road (CityStreetRooms). Cleared while the zoom from the city plays (the rooms show when
 ## it lands), headless and in golden mode. The current room, its options and the walked rooms are open (the walked dim and
 ## turned toward our colour), the hovered option pick B (pink ring, brighter), the rooms ahead closed with a faint ring.
+## Netrun E11b: the section rooms' boxes (the voids the section's outline goes round): the reachable ones laid open.
+func _under_voids() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var s: StreetState = gs.c.street if gs != null else null
+	if s == null:
+		return out
+	for id in BStreetStage.e_cut_set(s):
+		var rec: Dictionary = _recs.get(id, {})
+		var g: float = float(frontage.get("grade", NAN))
+		var bx: Dictionary = rec.get("box", {}) if not rec.is_empty() else {}
+		if bx.is_empty():
+			continue
+		# under grade (E11d: a grid cell can put a frontage fork under grade too)
+		if BStreetStage.plate_level(rec) != "frontage" or (not is_nan(g) and float(bx["base"]) < g - 0.01):
+			out.append(bx)
+	return out
+
+
 func _sync_rooms3d() -> void:
 	if rooms3d == null:
 		return
@@ -631,8 +992,10 @@ func _sync_rooms3d() -> void:
 		var en: bool = e_on()
 		if rg == BStreetStage.Ring.CUT and not b4 and not en:
 			continue
-		if en and rg == BStreetStage.Ring.CUT and not (rec.get("slot", {}) as Dictionary).is_empty():
-			continue  # E4: a cut-off section room stays shut in the section wall (no hole, nothing in front of the frontage)
+		if en and rg == BStreetStage.Ring.CUT and (cfg.zr_e_cut_off_plain or not (rec.get("slot", {}) as Dictionary).is_empty()):
+			# E4: a cut-off section room stays shut in the section wall; A-192 (1): any cut-off room is no room at all (the
+			# ordinary facade: no cut, no shutter)
+			continue
 		var kind: String = BStreetRooms.kit_kind(node.type)
 		var col: Color = CityStreetRooms.kit_color(kind, node.is_elite())
 		var ring: Color = RING_COL[rg]
@@ -685,8 +1048,17 @@ func _sync_rooms3d() -> void:
 			"ring": ring, "open": open, "sign": sign, "sign_col": Palette.CELL_ACID}
 		if not run.is_empty():
 			# the plate's lit, furnished rooms (as the fixture): white-ish cutaways, the props lit, a warm lamp and spill
-			e["col"] = col.lerp(Palette.TEXT_HI, cfg.zr_room_white_k)
-			e["energy"] = energy * cfg.zr_room_net_gain
+			e["col"] = col.lerp(Palette.TEXT_HI, cfg.zr_e_in_white_k if en else cfg.zr_room_white_k)
+			e["energy"] = energy * cfg.zr_room_net_gain * (cfg.zr_e_in_gain_k if en else 1.0)
+			if en:
+				# E8: the interior in its kind's colour (CityStreetRooms.show_street); E9: dark walls, bright accents, its
+				# exposure set here (no net gain), no sheen and no screen / lamp glows over it
+				e["energy"] = cfg.zr_e_in_energy * float(lt["k"])
+				e["in_tint_k"] = cfg.zr_e_in_tint_k
+				e["in_prop_k"] = cfg.zr_e_in_prop_k
+				e["in_e"] = true
+				e["sheen"] = false
+				e["glow"] = false
 			e["prop"] = cfg.zr_room_prop
 			e["spill"] = cfg.zr_room_spill_gain * lk
 			e["light"] = cfg.zr_room_light_energy * lk
@@ -712,7 +1084,65 @@ func _sync_rooms3d() -> void:
 					e["light"] = float(e["light"]) * cfg.zr_b4_slot_light_k
 					e["pool"] = float(e["pool"]) * cfg.zr_b4_slot_spill_k
 		list.append(e)
+	if stage_on() and stage != null:
+		# Netrun E12: the rooms on the section stage's grid (the live city keeps no cut)
+		var halos: Array = []
+		var dress: Array = []
+		var over: Dictionary = {"back": cfg.zr_e_stage_in_back, "floor": cfg.zr_e_stage_in_floor, "side": cfg.zr_e_stage_in_side,
+			"ceil": cfg.zr_e_stage_in_ceil, "tint_k": cfg.zr_e_stage_in_tint_k}
+		for e: Dictionary in list:
+			e["box"] = (stage_lay.get("boxes", {}) as Dictionary).get(int(e["id"]), e["box"])
+			e["cut"] = false
+			var rg2: int = BStreetStage.ring(s, int(e["id"]), reach)
+			# E12 hierarchy: YOU and the forks at full light, every other room a step down
+			var lead: bool = rg2 == BStreetStage.Ring.YOU or rg2 == BStreetStage.Ring.NEXT
+			# E12 round 7: the live forks hold the brightest, warm light; YOU a step under; the rest further down
+			var fork: bool = rg2 == BStreetStage.Ring.NEXT
+			var lk2: float = 1.0 if fork else (cfg.zr_e_stage_you_k if lead else cfg.zr_e_stage_dim_k)
+			e["energy"] = float(e["energy"]) * cfg.zr_e_stage_room_gain * lk2
+			var kc0: Color = CityStreetRooms.kit_color(String(e["kind"]), bool(e["elite"]))
+			if fork:
+				e["col"] = (e["col"] as Color).lerp(cfg.zr_e_stage_side_warm, cfg.zr_e_stage_fork_warm_k)
+				kc0 = kc0.lerp(cfg.zr_e_stage_side_warm, cfg.zr_e_stage_fork_warm_k)
+			if not lead:
+				# E12 round 5: a side or walked room still a lit interior, warm or cool by its id
+				var lit_e: float = cfg.zr_e_in_energy * cfg.zr_e_stage_room_gain * cfg.zr_e_stage_side_floor_k
+				e["energy"] = maxf(float(e["energy"]), lit_e)
+				var tone: Color = cfg.zr_e_stage_side_warm if hash([int(e["id"]), SIDE_TONE_SALT]) % 2 == 0 else cfg.zr_e_stage_side_cool
+				e["col"] = (e["col"] as Color).lerp(tone, cfg.zr_e_stage_side_tint_k)
+				kc0 = kc0.lerp(tone, cfg.zr_e_stage_side_tint_k)
+			# E12 lit dioramas: a bright interior, the furniture as silhouettes against it
+			var ov: Dictionary = over.duplicate()
+			var kc: Color = kc0
+			var pc: Color = kc * cfg.zr_e_stage_in_prop_k
+			ov["prop"] = [pc.r, pc.g, pc.b]
+			e["in_over"] = ov
+			var ring_c: Color = e["ring"]
+			var bx: Dictionary = e["box"]
+			var c3: Vector3 = bx["centre"]
+			var h3: Vector3 = bx["half"]
+			var face := Rect2(c3.x - h3.x, float(bx["base"]), h3.x * 2.0, float(bx["top"]) - float(bx["base"]))
+			if lead and ring_c.a > 0.0:
+				halos.append({"rect": face, "z": c3.z + h3.z, "col": Color(ring_c, 1.0)})
+			dress.append({"box": bx, "col": kc, "k": lk2 if lead else maxf(cfg.zr_e_stage_dim_k, cfg.zr_e_stage_side_floor_k), "id": int(e["id"]), "kind": String(e["kind"])})
+		if stage is NetrunKitStage:
+			# the rooms' route states (their rings) recomposed into the picture
+			if not _kit_ctx.is_empty() and _kit_ctx.has("open_ids"):
+				_kit_compose(s, false)
+		else:
+			var sst: NetrunSectionStage = stage as NetrunSectionStage
+			sst.rooms.show_street(list, [])
+			sst.set_halos(halos)
+			sst.set_dress(dress)
+		rooms3d.clear()
+		return
 	rooms3d.show_street(list, _links3d(s, reach))
+	# Netrun E10: the section cut through every reachable room's building (BStreetStage.e_cut_set / e_cut_plane)
+	var pl: Dictionary = {}
+	if e_on() and cfg.zr_e_cut_on and not run.is_empty() and frontage.has("look"):
+		pl = BStreetStage.e_cut_plane(cfg, _recs, BStreetStage.e_cut_set(s), frontage["look"], float(frontage.get("grade", NAN)))
+	rooms3d.set_plane(pl)
+	rooms3d.show_under(frontage.get("under", {}) if e_on() and cfg.zr_e_cut_on else {}, _under_voids())
 	_sync_plate(list)
 	if motion != null:
 		motion.walls_shown()  # art lane B: the move's walls on the rooms just shown
@@ -990,6 +1420,20 @@ func safe_rect() -> Rect2:
 	return safe_rect_of(_view_size())
 
 
+## Netrun E8: the HUD panels over the street picture (BStreetHud.keep_out_rects), each grown zr_e_keep_out_pad_px.
+func keep_out() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if hud != null:
+		for r: Rect2 in hud.keep_out_rects():
+			out.append(r.grow(CityView3D.CONFIG.zr_e_keep_out_pad_px))
+	return out
+
+
+## Netrun E8: the frame the E cameras fit the route in: `safe` above the street map (when the map's top lies inside it).
+func e_fit_safe(safe: Rect2) -> Rect2:
+	return BStreetStage.clear_of(safe, keep_out())
+
+
 ## The safe rect (px) of a view `vs` px big: under the top bar, over the legend (the frame the netrun camera fits the rooms in).
 static func safe_rect_of(vs: Vector2) -> Rect2:
 	var col: float = BStreetLook.column_w(vs) + BStreetLook.MARGIN  # SC5a: the HUD's right column
@@ -1086,6 +1530,8 @@ func _sync_hud() -> void:
 	if hud != null and gs != null and gs.c.street != null:
 		var c: int = card_room()
 		hud.set_focus(c, c, hover_room)
+	if stage is NetrunKitStage:
+		(stage as NetrunKitStage).set_hover(hover_room)
 
 
 ## GO (the key or ENTER): enters the card room.
@@ -1149,7 +1595,8 @@ func _draw_web() -> void:
 	var reach: Dictionary = BStreetStage.reach(s)
 	var full: Array[int] = BStreetStage.counted(s)
 	if marks != null:
-		marks.show_marks(_b4_marks(s) if look_3d() and b4_on() else {})
+		# N3D spike 3: the 3D stage's overlay (pencil and stickers) is the route's marks there
+		marks.show_marks(_b4_marks(s) if look_3d() and b4_on() and not (stage is NetrunN3dStage and stage_on()) else {})
 	if look_3d() and b4_on():
 		# Art lane A (B4): the rooms are lit by state in the city, the route is NetrunB4Marks' (no word chips on the rooms)
 		# SC5a merge: the legend / whole-street drawing moved to the HUD (BStreetHud), so the web draws nothing here

@@ -52,7 +52,7 @@ static func cells(b: BRaidBoard) -> void:
 			lit[int(c)] = true
 	var held_at: int = int(b.model.piece(b.held).get("at", -1)) if b.held != "" else -1
 	var ids: Array = legal_cells(b).keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	if b.rv5:
 		_cells_v5(b, ids, lit, held_at, k)
 		return
@@ -94,7 +94,8 @@ static func cells(b: BRaidBoard) -> void:
 ## A-218 (the user: "no bright glow squares, something more like XCOM"): the legal cells as one grid laid on the
 ## ground. Each edge is drawn once (cells next to each other share it) as a thin line in the cell colour, brighter
 ## ticks run in from every corner (`cell_tick_k` of the edge) and a node sits on every corner, so the crossings read
-## brightest; the fill is very faint. A held item lifts its legal cells' edges (`cell_held_edge_k`), never the fill.
+## brightest; the fill is very faint (B5: in the holo wire's tint, RaidHoloLook.cell_fill). A held item lifts its legal
+## cells' edges (`cell_held_edge_k`), never the fill.
 ## Sizes are px at 1080p or shares of an edge, so the grid holds at any cell size (lots per cell). No bloom: plain 2D.
 static func _cells_v5(b: BRaidBoard, ids: Array, lit: Dictionary, held_at: int, k: float) -> void:
 	var hl: RaidHoloLook = RaidHoloLook.shared()
@@ -113,7 +114,8 @@ static func _cells_v5(b: BRaidBoard, ids: Array, lit: Dictionary, held_at: int, 
 		cells.append({"poly": poly, "ink": hl.cell_ink(b.held != "", lit.has(ci)), "rank": 0 if b.held == "" else (2 if lit.has(ci) else 1)})
 	for cl in cells:
 		var ink: Color = cl["ink"]
-		b.draw_colored_polygon(cl["poly"], Color(ink, hl.cell_fill_a * ink.a * k))
+		var fc: Color = hl.cell_fill(ink)  # B5: the wire's light, not a warm film (that read as a slab on the dark street)
+		b.draw_colored_polygon(cl["poly"], Color(fc, fc.a * k))
 	var g: Dictionary = grid_of(cells)
 	for e: Dictionary in g["edges"]:
 		var a: Vector2 = e["a"]
@@ -152,9 +154,9 @@ static func grid_of(cells: Array[Dictionary]) -> Dictionary:
 			if not nodes.has(ka) or rank > int(nodes[ka]["rank"]):
 				nodes[ka] = {"at": pa, "ink": cl["ink"], "rank": rank}
 	var ek_sorted: Array = edges.keys()
-	ek_sorted.sort()
+	IdSort.sort_ids(ek_sorted)
 	var nk_sorted: Array = nodes.keys()
-	nk_sorted.sort()
+	IdSort.sort_ids(nk_sorted)
 	var out_e: Array[Dictionary] = []
 	for ek2 in ek_sorted:
 		out_e.append(edges[ek2])
@@ -239,8 +241,8 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 					break
 				plate.position.y -= 10.0
 				p0.y -= 10.0
-			b.draw_rect(plate, _k(Color(nl.tac_plate, 0.85), k))
-			b.draw_rect(plate, _k(cc, k), false, 1.5)
+			# B5: the plate is the HUD's kit chip (the CORE chip's glass, edged in the core ink), not a plain box
+			b.draw_style_box(GlassPanel.new(_k(BRaidMoments.GLASS, k), _k(cc, k), false, false), plate)
 			b.draw_string(bf, Vector2(plate.position.x + 7.0, plate.get_center().y + cfs * 0.36), ct, HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, _k(cc.lightened(0.45), k))
 			for i in cmax:
 				var r := Rect2(p0 + Vector2(i * (pw.x + gap), 0.0), pw)
@@ -261,15 +263,15 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 	for lb: Dictionary in b.holo_badges:
 		var at2: Vector2 = lb["at"]
 		var txt: String = String(lb["letter"]) + ("  x%d" % int(lb["n"]) if int(lb.get("n", 0)) > 0 else "")
-		var fs: int = nl.lane_badge_px
-		var w: float = bf.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 22.0
-		var r2 := Rect2(at2 - Vector2(w * 0.5, fs * 0.75), Vector2(w, fs * 1.5))
+		# B5: a red vinyl word sticker (the foe's lane is harm), sized as laid; RV5 lays its own in RaidHoloPencil
+		var step: int = RaidFeedLayer.step_for(float(nl.lane_badge_px))
+		var bz: Vector2 = RaidWordStickers.body_size(txt, step)
+		var r2 := Rect2(at2 - bz * 0.5, bz)
 		avoid.append(r2.grow(3.0))
 		if b.rv5:
 			continue  # RV5 round 2: the chip is a vinyl sticker in both styles (RaidHoloPencil)
-		b.draw_rect(r2.grow(3.0), _k(Color(nl.tac_plate, 0.92), k))
-		b.draw_rect(r2, _k(Palette.HARM, k), false, 2.5)  # CO2-b5: a foe lane's mouth is HARM
-		b.draw_string(bf, Vector2(r2.position.x + 11.0, r2.end.y - fs * 0.32), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _k(Palette.HARM.lightened(0.3), k))
+		if k > 0.5 and b.words != null:
+			b.words.want("lane_%s" % String(lb["letter"]), txt, at2, VinylSticker.Fill.RED, VinylSticker.Stock.GLOSS, step)
 	# the crew posts: a shield marker (a diamond inside, A-213), the label on the first side clear of the pieces, the core and badges
 	var post_at: Dictionary = {}
 	# pass 7: a post label ranks below the core pips and the lit cells: it keeps clear of the cells too, and with no
@@ -302,8 +304,11 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 		b.draw_colored_polygon(PackedVector2Array([dm + Vector2(0.0, -r * 0.5), dm + Vector2(r * 0.42, 0.0), dm + Vector2(0.0, r * 0.5), dm + Vector2(-r * 0.42, 0.0)]), _k(nl.post_ink, k))
 		var cs: String = String(po.get("cs", "")).to_upper()
 		var t: String = "%s %s" % [cs, b.tr("POST")]
-		var lw: float = bf.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.post_label_px).x + 12.0
-		var lh: float = nl.post_label_px * 1.4
+		# B5: the post's name is a kraft word sticker (the planning board's crew post), sized as laid
+		var pstep: int = RaidFeedLayer.step_for(float(nl.post_label_px))
+		var pz: Vector2 = RaidWordStickers.body_size(t, pstep)
+		var lw: float = pz.x
+		var lh: float = pz.y
 		var picks: Array[Vector2] = [Vector2(r + 6.0, -r - lh), Vector2(-r - 6.0 - lw, -r - lh), Vector2(r + 6.0, r), Vector2(-r - 6.0 - lw, r),
 			Vector2(-lw * 0.5, -r * 2.0 - lh - 6.0), Vector2(-lw * 0.5, r * 1.6 + 6.0)]
 		var lr := Rect2()
@@ -321,23 +326,28 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 			lr = Rect2(c + picks[0], Vector2(lw, lh))  # RV5: the post's name is its one mark on the map: always shown
 		if not lr.has_area():
 			continue
-		b.draw_rect(lr, _k(Color(nl.tac_plate, 1.0), k))
-		b.draw_rect(lr, _k(nl.post_ink, k), false, 1.5)
-		b.draw_string(bf, Vector2(lr.position.x + 6.0, lr.end.y - lh * 0.25), t, HORIZONTAL_ALIGNMENT_LEFT, -1, nl.post_label_px, _k(nl.post_ink.lightened(0.3), k))
+		if k > 0.5 and b.words != null:
+			b.words.want("post_%d" % int(po.get("oid", 0)), t, lr.get_center(), VinylSticker.Fill.WHITE, VinylSticker.Stock.KRAFT, pstep)
 		avoid.append(lr)
 	for pc in b.model.pieces():
 		if String(pc["kind"]) == BRaidPlaceModel.WEAPON and int(pc["at"]) >= 0 and post_at.has(int(pc["owner"])):
 			b.draw_dashed_line(b.centers[post_at[int(pc["owner"])]], b.centers[int(pc["at"])], _k(nl.tac_tether, k), 2.0, 7.0)
 	# FREE CELLS n/N, under the view's CORE chip (planning); A-206: stepped down (then right) until clear of the lane
 	# badges, the core plate, the pieces and the post labels, and reserved like them
+	# B5 (sweep 5: CORE / FREE CELLS read as plain boxes): FREE CELLS is the CORE chip's kit chip (BRaidMoments
+	# _stat_chip: the HUD glass edged in the held acid, the word in TEXT_MID at BODY, the count in the acid at TITLE)
 	var fr := Rect2()
-	var ft: String = ""
-	var fs2: int = 22
+	var fw0: String = ""
+	var fv: String = ""
+	var fpw: int = UiTheme.font_px(UiTheme.BODY)
+	var fpv: int = UiTheme.font_px(UiTheme.TITLE)
 	if b.holo_free_at != Vector2.INF and b.model.planning() and b.frame.is_empty():
 		var fc: Vector2i = free_cells(b)
-		ft = "%s  %d/%d" % [b.tr("FREE CELLS"), fc.x, fc.y]
-		var fw: float = bf.get_string_size(ft, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x + 24.0
-		var fsz := Vector2(fw, fs2 * 1.55)
+		fw0 = b.tr("FREE CELLS")
+		fv = "%d/%d" % [fc.x, fc.y]
+		var fw: float = (bf.get_string_size(fw0, HORIZONTAL_ALIGNMENT_LEFT, -1, fpw).x + UiTheme.SP_S
+			+ bf.get_string_size(fv, HORIZONTAL_ALIGNMENT_LEFT, -1, fpv).x + BRaidMoments.CHIP_PAD.x * 2.0)
+		var fsz := Vector2(fw, fpv * 1.2 + BRaidMoments.CHIP_PAD.y * 2.0)
 		fr = Rect2(b.holo_free_at, fsz)
 		var placed: bool = false
 		for col in 3:
@@ -359,7 +369,9 @@ static func tactics(b: BRaidBoard, font: Font) -> void:
 	b.holo_blocked = avoid.duplicate()
 	b.holo_free_rect = fr
 	if fr.has_area():
-		b.draw_rect(fr.grow(2.0), Palette.INK)
-		b.draw_rect(fr, Color(nl.tac_plate, 0.95))
-		b.draw_rect(fr, Palette.CELL_ACID, false, 2.5)
-		b.draw_string(bf, Vector2(fr.position.x + 12.0, fr.end.y - fs2 * 0.38), ft, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Palette.TEXT_HI)
+		b.draw_style_box(GlassPanel.new(BRaidMoments.GLASS, BRaidMoments.HELD, false, false), fr)
+		var base_y: float = fr.get_center().y + fpv * 0.36
+		var wx: float = fr.position.x + BRaidMoments.CHIP_PAD.x
+		b.draw_string(bf, Vector2(wx, base_y), fw0, HORIZONTAL_ALIGNMENT_LEFT, -1, fpw, Palette.TEXT_MID)
+		wx += bf.get_string_size(fw0, HORIZONTAL_ALIGNMENT_LEFT, -1, fpw).x + UiTheme.SP_S
+		b.draw_string(bf, Vector2(wx, base_y), fv, HORIZONTAL_ALIGNMENT_LEFT, -1, fpv, BRaidMoments.HELD)

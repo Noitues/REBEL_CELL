@@ -201,6 +201,25 @@ func test_shop_facade_bake_has_no_people() -> void:
 	assert_false(src.contains("os.path.join(gen, 'scene.py'), '--'"), "never the raw round 33 scene")
 
 
+## PG6 (A-213 guard, art 2026-11-19): the open lots' placeholder props and dressing types are object forms (an obelisk on a plinth, a
+## fountain, parking bays, a kiosk), never a statue, a figure or a seated shape; no type or prop names a person.
+func test_open_lot_props_have_no_people() -> void:
+	var banned: Array[String] = ["statue", "figure", "person", "people", "human", "bust", "seated", "sitter", "pedestrian", "crowd", "silhouette"]
+	var ids: Array[String] = []
+	for p: StringName in CityOpenLotKit.PROP_IDS:
+		ids.append(String(p))
+	for t: StringName in CityZonesConfigData.OPEN_TYPES:
+		ids.append(String(t))
+	for t: Variant in (load(CityZonesConfigData.CONFIG_PATH) as CityZonesConfigData).open_lot_weights:
+		ids.append(String(t))
+	for id in ids:
+		for b in banned:
+			assert_false(id.contains(b), "open-lot piece %s is no %s" % [id, b])
+	assert_true(CityOpenLotKit.PROP_IDS.has(&"monument_obelisk"), "the monument is an obelisk")
+	var src: String = FileAccess.get_file_as_string("res://scripts/city3d/city_open_lot_kit.gd")
+	assert_false(src.contains("_figure(") or src.contains("_statue(") or src.contains("_person("), "the kit has no figure builder")
+
+
 ## CO2 batch 2 (the terminal page's selection oval ran over its text): a choice column's loop rings its title line (the
 ## number circle and the title words) plus padding, with the title's corners inside, and stays off the column's body.
 func test_terminal_choice_loop_rings_its_title() -> void:
@@ -375,7 +394,7 @@ func _letters_in_corner(img: Image, body: Rect2, c: float) -> int:
 
 
 ## CO2 batch 2 kit 2 (mouse and keyboard only): the options panel shows no pad prompt (no PadGlyph, no "[LB]" / "[RB]"
-## letters); its toggle hint is the keyboard's key chip.
+## letters); A-219.2: no `toggle [ENTER]` hint either (no row holds focus; a click toggles).
 func test_settings_panel_shows_no_pad_prompts() -> void:
 	var panel: SettingsPanel = add_child_autofree(SettingsPanel.new())
 	await wait_physics_frames(2)
@@ -383,10 +402,7 @@ func test_settings_panel_shows_no_pad_prompts() -> void:
 	for n in panel.find_children("*", "Label", true, false):
 		var t := (n as Label).text
 		assert_false(t.contains("[LB]") or t.contains("[RB]"), "no shoulder-button hint: %s" % t)
-	var toggle := panel.find_child("ToggleHint", true, false) as Control
-	assert_not_null(toggle, "the toggle hint is there")
-	var chip := toggle.get_child(1) as Control
-	assert_eq(InputPrompt.chip_label(chip).text, InputPrompt.chip_text(&"ui_accept"), "its key is the keyboard's")
+	assert_null(panel.find_child("ToggleHint", true, false), "no toggle key hint")
 
 
 ## CO2 batch 3 kit 1: no kit dialog prints a pad-letter chip ("[A]", "[hold B]", "[X]", "[Y]"); the commit reads
@@ -413,14 +429,13 @@ func test_kit_dialogs_show_no_pad_letter_chips() -> void:
 		assert_true(all.to_upper().contains(ConfirmDialog.NO_HINT), "%s: the safe answer says [ESC]" % d.name)
 
 
-## CO2 batch 3 kit 1: Enter commits wherever the focus is (CANCEL has it by default); Esc and the unprinted A / B
+## CO2 batch 3 kit 1 (A-219.2: nothing holds focus): Enter commits; Esc and the unprinted A / B
 ## keys still answer.
 func test_confirm_dialog_enter_commits_and_letters_still_work() -> void:
 	for key: int in [KEY_ENTER, KEY_A]:
 		var d := ConfirmDialog.new("Go?", "GO", "CANCEL")
 		add_child_autofree(d)
 		await wait_physics_frames(2)
-		d.no_button.grab_focus()
 		var said := [""]
 		d.confirmed.connect(func() -> void: said[0] = "yes")
 		d.cancelled.connect(func() -> void: said[0] = "no")
@@ -550,14 +565,14 @@ func test_kit_stickers_on_glass_read_white() -> void:
 		assert_lte(vin.extrude(), vin.edge(), "%s: extrude under the white edge" % v.text)
 
 
-## A-217 on the HQ-run gate: BREACH's pad / keyboard focus is the kit's peel curl on its vinyl's corner, never the
+## A-217 / A-219.2 on the HQ-run gate: BREACH's hover is the kit's peel curl on its vinyl's corner, never the
 ## lime frame round it; the fold stays in the corner past the lettering.
-func test_gate_breach_focus_is_the_curl_not_a_frame() -> void:
+func test_gate_breach_hover_is_the_curl_not_a_frame() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/ui/hq_run/central_server_gate.gd")
-	var body_at := src.find("func _draw_breach_focus")
+	var body_at := src.find("func _draw_breach_hover")
 	var fn := src.substr(body_at, src.find("\nfunc ", body_at + 1) - body_at)
 	assert_false(fn.contains("draw_rect"), "no frame drawn round BREACH")
-	assert_false(fn.contains("CELL_ACID") or fn.contains("Palette.FOCUS"), "no lime on BREACH's focus")
+	assert_false(fn.contains("CELL_ACID") or fn.contains("Palette.FOCUS"), "no lime on BREACH's hover")
 	assert_true(fn.contains("VerbSticker.draw_corner_curl"), "the kit's peel curl")
 	var g := CentralServerGate.new()
 	var all: Array[int] = [RC.ExploitType.INTEL, RC.ExploitType.BREACH, RC.ExploitType.VIRUS]
@@ -596,6 +611,7 @@ func test_disabled_sticker_lock_badge_sits_on_the_die_cut() -> void:
 	assert_true(kb.has_point(kat), "a kit sticker's badge %s on its vinyl %s" % [kat, kb])
 	assert_true(Rect2(Vector2.ZERO, v.size).encloses(Rect2(kat - Vector2(ring, ring), Vector2(ring, ring) * 2.0)),
 		"and the whole badge inside the button, never off its corner")
+	assert_true(v.vinyl.show_behind_parent, "the badge draws over the vinyl and its word, not under them (sweep 5)")
 
 
 ## CO2-b6 item 4: the raid report's HELD sticker sits in the paper's footer band, clear of the lines and the relic

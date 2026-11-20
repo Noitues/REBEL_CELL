@@ -2,6 +2,7 @@
 // often red, would read as threat; red is reserved for damage). The luminance carries the picture, `tint` the colour;
 // `keep` of the still's own colour stays. Static: nothing animates.
 shader_type canvas_item;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 
 #include "res://shaders/lib/rc_common.gdshaderinc"
 
