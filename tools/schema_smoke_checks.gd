@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() + _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() + _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look() + _kit1_city_kit_config()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -2458,3 +2458,33 @@ func _pg3_city_streets_config() -> int:
 		fails += 1
 	return fails
 
+
+
+## Art city kit 1 (CityKitConfigData, A-208 RECIPE 6, 7, 9, 10): the shipped kit config loads and validates with the recipe's palette and
+## blade numbers; a red palette colour (A-214) and a zero cap are refused.
+func _kit1_city_kit_config() -> int:
+	var fails := 0
+	var k: CityKitConfigData = load(CityKitConfigData.CONFIG_PATH)
+	if k == null:
+		print("kit1 city kit: missing")
+		return 1
+	print("kit1 city kit (expect 0 7 8.0 1.3 4): ", k.validate().size(), " ", k.palette.size(), " ", k.blade_every_m, " ", k.blade_w_m, " ", CityKitConfigData.AD_LAYOUTS.size())
+	if not k.validate().is_empty() or k.palette.size() != 7 or not is_equal_approx(k.blade_every_m, 8.0) or not is_equal_approx(k.blade_w_m, 1.3):
+		fails += 1
+	var r: CityKitConfigData = k.duplicate()
+	r.palette = [Color(1.0, 0.25, 0.25)]
+	if r.validate().is_empty():
+		fails += 1
+	var c: CityKitConfigData = k.duplicate()
+	c.cap_blades = 0
+	if c.validate().is_empty():
+		fails += 1
+	# Art city kit 1: the street light group (ships off, a red pool refused) and the A-213 roof prop shapes (ship on).
+	print("kit1 street light + roof shapes (expect false true 7.0 0.45): ", k.street_light_on, " ", k.roof_shapes_on, " ", k.pool_r_m, " ", k.antenna_light.x)
+	if k.street_light_on or not k.roof_shapes_on or not is_equal_approx(k.pool_r_m, 7.0):
+		fails += 1
+	var p: CityKitConfigData = k.duplicate()
+	p.pool_col = Color(1.0, 0.1, 0.1)
+	if p.validate().is_empty():
+		fails += 1
+	return fails

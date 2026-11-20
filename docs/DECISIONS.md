@@ -15537,3 +15537,66 @@ or parks or fountains or monuments or something." Then: "Lets make the changes p
 - S8U measurements: seated lots per seed 1..8 = 64, 71, 62, 68, 66, 68, 67, 62 (of about 126 eligible parking / plaza lots, 230-270 open lots per seed); test_b_street_run underground share 55.5 % (was 55.9 %, band 30-58 % unchanged). `BASE_RUNS_SHA` of test_b_street_run_side re-pinned 804fb87a -> 4f812f06 (the street runs now see the new frontage records); test_rules_only_hash_is_the_pre_pg4_one and test_raid_golden unchanged.
 - CAM1 (2026-11-20, Campaign B port): `test_street_cam_target` seed sweep was red with "0 seeds checked". Cause (measured, seeds 1..20): the TARGET circle is never drawn in the street OVERVIEW on any seed. Not CO2-b7 (it removed the HUD strip only; `_lay_target` still draws the circle and word when the TARGET has any visible share). Since the plate-scale city (PG5) a campaign route runs about 700 BU along the street (seed 1: layers from y -114 to 570+), while the plate OVERVIEW camera is the fixed `rig.ov_dist` 114.62 BU (STREET-CAM 2026-10-19), so the TARGET projects 3000-10000 px outside the 1576 x 886 usable frame and the edge arrow shows. The sweep is marked pending (reason line in the test; the word-flip unit test still runs), no bound loosened, no pose or derive fixture touched. OPEN for the designer / art: the OVERVIEW no longer shows the whole route (`test_na23_route_flow` asserts it does; check it), so either scale the OVERVIEW dist by the route extent (moves derive fixtures and the Python twin) or accept the arrow-only overview and retire the sweep.
 - CAM2 (2026-11-20, tried and reverted, STOPPED for a ruling): scaling the street OVERVIEW distance by route extent (`ov_dist * max(1, extent / ov_fit_extent)`, `ov_fit_extent` 117.2 = the widest fixture route that the plate distance frames; twin in `rig.py` / `netrun_camera_rig.gd`, rig key in `netrun_art.tres`, 12 poses fixtures regenerated, Python tests 50 passed) does not work: with the whole ~700 BU route in frame the rooms are a few px tall, `span_scan` / `choose_street_fitting` never reach the 46 px room rule (12.6), and `derive_street` returns "no frontage along the link of t1_a" on all 20 seeds, so the street page drops to the transit fallback (the sweep checks 0 seeds, `test_na23_route_flow` has no street view, 18 failures; the same 18 are red on the base for the same reason only if the derive fails there too: not measured). The cause is the route's BU length at plate scale (layers 70-100 BU apart because they follow plate-scale frontage), not the camera. Reverted; `test_street_cam_target` stays pending (CAM1). Options for the designer / art: compact the legacy street run's layer spacing to the old-lot scale (the rules, moves the derive goldens), or retire the legacy netrun_art street path in favor of the B street run (`BStreetRun`, S8R) and delete both tests.
+
+## A-208 city kit 1: signs, holo ads, storefronts, clutter, beacons, steam as a switchable kit; every piece ships OFF (art/city-kit-1, 2026-11-19)
+- What: `CityKit208` (pure plan in the CityNeonKit quad format, deterministic per building key) + `CityKitLayer` (two meshes beside the
+  city neon) + `CityKitConfigData` / `content/config/city/city_kit.tres` (RECIPE "A-208" sections 6, 7, 9, 10 in metres). Pieces, each with
+  its own switch, LOD floor (screen px per BU, ortho only, read by city_neon / city_neon_haze through the phase channel) and per-chunk cap:
+  blades + wall / roof billboards, holo (corp-tower roof holos, over-street holo ads by wealthy blocks), storefront bands (bays, vacancy,
+  fascia, awnings), clutter (wall AC, tanks, antennas, dishes, laundry, cables; x clutter_k, none in the corp precinct), roof string lights,
+  beacons (amber / white roof corners; mast tips recoloured), steam (roof vents, manholes; rc_time, static under reduce motion).
+- Ads are abstract layouts only (glyph block + type lines, stripes, two blocks, ring + block), drawn by the shader: A-213 holds by
+  construction. Palette has no red (validate refuses one, A-214).
+- The PG5c placement guard is reused (`CityNeonKit._inside_other`): wall items skip walls a neighbour stands against.
+- Hook: `CityView3D._build_neon` is build's; art did not edit it. The two-line hook (mast recolour in place + `CityKitLayer.attach`) is
+  handed over at D:/rc_tmp/city_kit/hooks/city_view_kit208.patch. Until it lands nothing draws in the game; the capture tool attaches the
+  layer itself.
+- Panel (3 STYLE + 3 HOUSE, REFS=raid_city, seed 7; D:/rc_tmp/critic/trajectory.md "city_kit"):
+  - city_kit1a, all pieces on: STYLE +0.1 / 0 / 0 / +0.1 (street / district / map / kf), HOUSE -0.5 / -0.2 / 0 / -0.6. HOUSE judges name the
+    wall ad boards ("plain-rectangle plates") and the string lights ("dotted roof outlines").
+  - city_kit1b, billboards + lights off (b1) and signs only (b2): STYLE -0.1 / 0, HOUSE 0 / +0.2.
+  - No piece raises STYLE beyond noise, so by the lane rule every piece ships OFF (`kit_on` stays true so a piece can be switched on alone).
+- Frame time (map pose, city GPU ms, seeds 1 / 7 / 11, everything on): 10.85 / 9.83 / 9.98 before, 9.74 / 10.74 / 10.23 after (within
+  +1.0 ms; the loaded machine makes frame_avg noisy). Plan + mesh cost at load: about 1.7 s + 2.9 s with everything on (seed 7, 74k quads,
+  headless/loaded machine); 0 with the shipped defaults.
+
+### Open questions for the designer (art city kit 1)
+1. The STYLE gap to the keyframe is not the kit at the census poses: all six STYLE judges name cold blue-violet bodies, unlit streets and
+   empty voids (the look lane's ramp / post, and the street glow), not missing signs. Kit pieces are tiny at map (1300) and district (440).
+2. Several judges read thin dark rooftop posts (the shipped roof props / masts, present before the kit too) as possible figures (A-213).
+3. Beacon recolour (no red aircraft lights, RECIPE 6) was not judged on its own; it is a rule-compliance change and could ship ON by
+   designer call.
+
+## A-208 city kit 1, round 2: A-213 roof posts fixed (ships ON), street-level light prototype ships OFF (art/city-kit-1, 2026-11-20)
+- A-213 rooftop posts (4 of 6 kit1 judges): the figure-like posts are three shipped shapes, found by hiding layers in the capture tool
+  (`--hide`, `--hide_props`):
+  - `CityRoofProps` glb `antenna` (pole, a bulge and a cap near the top, red tip) and `tank` (a squat body on four legs): art-owned
+    (ART-3 5e). Replaced by `CityRoofPropShapes` (generated in Godot: a tank on a solid plinth with its cap inside the rim, a bare mast
+    with a flat amber / white light bar), behind `CityKitConfigData.roof_shapes_on` (ships ON: rule compliance, independent of `kit_on`).
+    A first replacement mast with crossed arms read as a stick figure with its arms out in the captures, so the shipped mast has none.
+  - `CityShapeKit` roof feature 2 (a building-mesh mast with a cross arm at 70 %, 10 % of the tower's height: a cross, which the
+    figure test flags as arms under a head): art-owned (G1 rounds). The cross arm is dropped (a bare mast).
+  - Not resolved: the seed 7 street pose's "pole on the green roof pad" (the judges' clearest case) is still there after all of the
+    above. It is in the buildings layer: hiding props / neon, every roof prop, landmarks and fx leaves it. Its source is not identified.
+  - `CityNeonKit.masts` (a thin pole with a glowing diamond tip: a head on a stick): build-owned (PG4q). Patch handed over at
+    D:/rc_tmp/city_kit/hooks/city_neon_kit_mast_a213.patch (the tip becomes two crossed flat bars, 1.1 x 0.18 BU);
+    `CityKit208.recolour_beacons` already reads both tip shapes.
+  - The A-213 test: `CityRoofPropShapes.figure_reason(mesh)` cuts a mesh by 64 horizontal planes and measures each cut across the
+    screen (the raid camera's axis). A figure is a roundish solid head on a narrower stem, a bar across a stem that goes on above it
+    (arms under a head), or a compact body on separate legs. tests/unit/test_city_roof_prop_shapes.gd checks it both ways on
+    known shapes, flags the export's tank and antenna, and passes every served roof prop and the shape kit's mast.
+- Street-level light (`street_light_on`, with `pools_on` / `spill_on` / `wet_on`): additive ground shapes in the kit's haze mesh (modes
+  8 pool, 9 spill, 10 wet streak in city_neon_haze.gdshader). Lamp pools sit under `CityView3D.lamp_lots`; storefront spill comes out of
+  every retail street front's lit bays; wet streaks run toward the camera, `wet_len_k` x the light's height. All lie `street_lift_bu`
+  (0.25) over the ground: at 0.03 the A2 road decks and the network decal hid them. It adds about 18-19k quads per city, 0.4-0.5 s plan
+  and 0.6 s attach at load, and +0.1 to +0.7 ms city GPU at the map pose (seeds 11 / 1 / 7).
+- Panel city_kit1c (3 STYLE + 3 HOUSE, REFS=raid_city; seeds 1 and 7, district / street / kf, the A-208 keyframe as anchor). STYLE was
+  unchanged at every pose (median delta 0). HOUSE was flat, or +0.5 at kf s1 and street s7. Every STYLE judge again names cool
+  blue-violet bodies, no neon roof rims and no red / orange road glow. At the census poses the street floor is mostly hidden between
+  towers, so the pools barely show. By the lane rule street light ships OFF.
+
+### Open questions for the designer (art city kit 1, round 2)
+1. The city_kit1c HOUSE judges flag dark shapes inside lit wall ad screens at the district pose (seed 1, kit off: present in today's
+   city) as figure silhouettes. The source is not identified (the screens' block pattern, or an occluder with ink outlines). This
+   needs an owner.
+2. Street light could matter at the raid / street-room zooms, where the ground is visible. It was not judged there.
