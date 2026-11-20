@@ -3,7 +3,7 @@ extends Control
 ## RV5 marks in grease pencil (RaidHoloLook.marks_style "pencil"; STYLE_GUIDE 5.6 "routes and marks are grease
 ## pencil"): the same facts as the glow board, laid in the kit's materials. The route legs, the corp lanes and the
 ## stop / cell building outlines are wax (PencilSet, the one wax material); the stop pins, the lane count chips and the
-## crew post are vinyl stickers (VinylSticker: a disc with the stop's glyph, word stickers for "B x1" and "URSA POST").
+## crew post are vinyl stickers (VinylSticker: a disc with the stop's glyph, word stickers for "B x1" and "URSA").
 ## Stickers sit under the wax (PencilLint: no UI covers pencil). Full-rect over the view, the view's last child.
 ## `lay` takes everything in view px; marks and stickers no longer laid are wiped / freed. View only.
 

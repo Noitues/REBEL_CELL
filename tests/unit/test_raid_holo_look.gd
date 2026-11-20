@@ -266,3 +266,28 @@ func test_lit_windows_come_from_the_city() -> void:
 	var bad: RaidHoloLook = l.duplicate()
 	bad.win_city_hi = bad.win_city_lo
 	assert_false(bad.validate().is_empty(), "an empty luminance ramp is refused")
+
+
+## B5 follow-up (the crew post was named twice in playback: "URSA" under the shield and "URSA POST"): each crew post
+## carries exactly one name sticker, its callsign. While planning the board's kraft sticker is that name; in playback
+## the feed's shield sticker is, and the board lays none.
+func test_each_crew_post_renders_one_name_sticker() -> void:
+	var posts: Array = [{"oid": 1, "cell": 0, "cs": "ursa"}, {"oid": 2, "cell": 2, "cs": "Ivo"}, {"oid": 3, "cell": 9, "cs": "off"}]
+	var centers: Array = [Vector2(10, 10), Vector2(40, 10), Vector2(70, 10)]
+	for playback: bool in [false, true]:
+		var chips: Array[Dictionary] = BRaidView.post_name_chips(posts, centers, Vector2(5, 5), playback)
+		for po: Dictionary in posts:
+			if int(po["cell"]) >= centers.size():
+				continue
+			var names: Array[String] = []
+			for ch: Dictionary in chips:
+				if String(ch["key"]) == "post_%d" % int(po["oid"]):
+					names.append(String(ch["text"]))
+			if playback:
+				names.append(BRaidView.post_name(po))  # RaidFeedLayer._crew: the shield's callsign sticker
+			assert_eq(names.size(), 1, "post %d has one name sticker (playback %s)" % [int(po["oid"]), playback])
+			assert_eq(names[0], String(po["cs"]).to_upper(), "the name is the callsign")
+			assert_false(names[0].contains("POST"), "no '<CS> POST' word")
+		if not playback:
+			assert_eq(chips.size(), 2, "a post off the board's cells gets no sticker")
+			assert_eq(chips[0]["at"], Vector2(15, 15), "the sticker sits on the post's cell, in view px")

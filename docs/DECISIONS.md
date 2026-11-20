@@ -15458,3 +15458,7 @@ or parks or fountains or monuments or something." Then: "Lets make the changes p
   - Lane count chips ("A x1") at rest: as the stop tags (house rule 7), shown only while the pointer is on that lane's wax path or mouth (`BRaidView.lane_under`); the intel card carries the counts.
   - Playback plates: the stop tags (TARGET / STASHED), the foe group tags and the lane mouth letters are kit vinyl word stickers (`RaidWordStickers`: stop words white, foe tags and lane letters red, crew stashed / callsigns kraft), laid by the same layouts with no leader lines; the foe tokens carry their letter on the token (no glyph box). The lane chevrons were already Palette.HARM (CO2-b5): unchanged.
   - CORE / FREE CELLS: FREE CELLS is drawn as the CORE chip's kit chip (BRaidMoments `_stat_chip` glass, acid edge, word TEXT_MID at BODY, count at TITLE); the core pip plates (holoboard and city feed) sit on the same glass.
+
+- **B5 follow-up (2026-11-19, art lane).** No rule changed.
+  - Crew post named once: the planning board's post sticker reads the callsign alone ("URSA", was "URSA POST") and stands down in playback, where the feed's shield carries the same callsign sticker (`BRaidView.post_name_chips` / `post_name`, `crew_shields_named`). Tested in test_raid_holo_look.
+  - Resting cell edges stay warm white (`cell_free`): that colour is imported from the user-approved v5 plate (`v5.v5.cell_free`) and A-218 kept "free cells warm white". Only the fill went to the wire's blue in B5. Moving the edges to the holo blue is a designer call (open question).

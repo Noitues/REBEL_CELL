@@ -2243,11 +2243,7 @@ func _rv5_pencil(hl: RaidHoloLook, cam: CityIsoCamera, s: float) -> void:
 			continue
 		var txt: String = String(lb["letter"]) + (" x%d" % int(lb["n"]) if int(lb.get("n", 0)) > 0 else "")
 		chips.append({"key": "lane_%s" % String(lb["letter"]), "text": txt, "at": (lb["at"] as Vector2) + bo, "fill": VinylSticker.Fill.WHITE})
-	for po in board.model.posts():
-		var pc: int = int(po["cell"])
-		if pc >= 0 and pc < board.centers.size():
-			chips.append({"key": "post_%d" % int(po["oid"]), "text": "%s %s" % [String(po.get("cs", "")).to_upper(), tr("POST")],
-				"at": board.centers[pc] + bo, "fill": VinylSticker.Fill.WHITE, "stock": VinylSticker.Stock.KRAFT})
+	chips.append_array(post_name_chips(board.model.posts(), board.centers, bo, crew_shields_named()))
 	# the wax stays on the open board: under the game's top bar, above the tray (v6gP: cut at the HUD and the frame edge)
 	var free: Rect2 = _free_rect()
 	var top: float = 0.0
@@ -2262,6 +2258,32 @@ func _rv5_pencil(hl: RaidHoloLook, cam: CityIsoCamera, s: float) -> void:
 	if board.holo_free_rect.has_area():
 		outs.append(Rect2(board.holo_free_rect.position + bo, board.holo_free_rect.size).grow(4.0))
 	_rv5_pen.lay(hl, legs, lanes, loops, pins, chips, hl.pin_px * s, hl.pin_lift_px * s, hl.sticker_step, safe, outs, core)
+
+
+## B5 follow-up (one name per crew post): true while the playback feed draws each post's shield with its callsign
+## sticker under it (RaidFeedLayer._crew); the planning board's post sticker then stands down.
+func crew_shields_named() -> bool:
+	return feed != null and is_instance_valid(feed) and feed.is_visible_in_tree() and board != null 		and is_instance_valid(board) and not board.frame.is_empty()
+
+
+## B5 follow-up: the crew post name stickers the planning board lays, one per post on a cell (its callsign on kraft,
+## the same word the playback shield carries; never "<CS> POST" next to it). None while `shields_named` (the feed's
+## shield names the post then). `centers` board px, shifted by `off` into view px.
+static func post_name_chips(posts: Array, centers: Array, off: Vector2, shields_named: bool) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if shields_named:
+		return out
+	for po in posts:
+		var pc: int = int(po["cell"])
+		if pc >= 0 and pc < centers.size():
+			out.append({"key": "post_%d" % int(po["oid"]), "text": post_name(po), "at": (centers[pc] as Vector2) + off,
+				"fill": VinylSticker.Fill.WHITE, "stock": VinylSticker.Stock.KRAFT})
+	return out
+
+
+## B5 follow-up: a crew post's one name: its callsign, upper case (the playback shield's sticker reads the same).
+static func post_name(po: Dictionary) -> String:
+	return String(po.get("cs", "")).to_upper()
 
 
 ## B5: the letter of the corp lane under the pointer (within the stop tags' hover_px of its wax path or its chip's
