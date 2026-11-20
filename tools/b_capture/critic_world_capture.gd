@@ -52,6 +52,8 @@ const HELD_AT: Array = [888]
 var _out := "user://critic_world"
 var _group := "city"
 var _seed := 7
+## PG5c: whether --seed was given (the rs groups default to seed 2; a given 7 was read as "none" and fell back to 2).
+var _seed_given := false
 var _size := Vector2i(1920, 1080)
 var game: BGame = null
 var _n := 0
@@ -70,6 +72,7 @@ func _ready() -> void:
 			_group = a.trim_prefix("--group=")
 		elif a.begins_with("--seed="):
 			_seed = int(a.trim_prefix("--seed="))
+			_seed_given = true
 		elif a.begins_with("--noir="):
 			# A-196: the raid noir side version on (1) or off (0) over the look's own switch
 			RaidLook.noir_override = int(a.trim_prefix("--noir="))
@@ -646,7 +649,7 @@ func _rs1b_drag() -> Array:
 
 
 func _rs1b() -> void:
-	var g: BCampaignSession = _rs1b_session(_seed if _seed != 7 else 2)
+	var g: BCampaignSession = _rs1b_session(_seed if _seed_given else 2)
 	game.gs = g
 	print("CRITICCAP rs1b stops=%s compact=%s ends=%s" % [str(g.c.rctx.get("stops")), str(g.city.compact_lots(g.c.rctx["stops"], g.city.our_row)), str(g.raid.route_ends())])
 	await _rs1b_show()
@@ -815,7 +818,7 @@ func _story_blend(tag: String, way: String) -> void:
 
 
 func _story() -> void:
-	var g: BCampaignSession = _rs1b_session(_seed if _seed != 7 else 2)
+	var g: BCampaignSession = _rs1b_session(_seed if _seed_given else 2)
 	game.gs = g
 	print("CRITICCAP story stops=%s" % str(g.c.rctx.get("stops")))
 	await _rs1b_show()

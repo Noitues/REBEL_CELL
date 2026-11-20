@@ -2044,9 +2044,13 @@ func _rc1_city_config() -> int:
 	if c == null:
 		print("RC1 city config: missing")
 		return 1
-	print("RC1 city config (expect true Solace solace rebel_cell 2 2): ", c.city_mode, " ", c.corp, " ", c.corp_territory, " ",
-		c.home_territory, " ", c.raid_cell_lots_min, " ", c.room_pitch_lots)
+	print("RC1 city config (expect true Solace solace rebel_cell 1 1 2; RC1 single lots): ", c.city_mode, " ", c.corp, " ", c.corp_territory, " ",
+		c.home_territory, " ", c.raid_cell_lots_min, " ", c.site_raid_cell_lots, " ", c.room_pitch_lots)
 	if not c.validate().is_empty() or not c.city_mode or c.corp != "Solace" or c.corp_territory != &"solace":
+		fails += 1
+	# RC1 "Return to single lots": a raid cell is one lot, in the shipped config and in the schema defaults.
+	var dflt := BCityConfigData.new()
+	if c.raid_cell_lots_min != 1 or c.site_raid_cell_lots != 1 or dflt.raid_cell_lots_min != 1 or dflt.site_raid_cell_lots != 1:
 		fails += 1
 	var bad := BCityConfigData.new()
 	bad.corp = ""
@@ -2088,8 +2092,8 @@ func _rc1_city_config() -> int:
 	bad_rp.route_pass_lots = -1
 	if bad_rp.validate().is_empty(): fails += 1
 	# RS1b: the compact raid graph (designer A-187 / A-188).
-	print("RS1b compact raid (expect true 18): ", c.raid_compact, " ", c.raid_stop_spacing_lots)
-	if not c.raid_compact or c.raid_stop_spacing_lots != 18: fails += 1
+	print("RS1b compact raid (expect true 9; RC1 single lots, the old 18 over 2-lot cells): ", c.raid_compact, " ", c.raid_stop_spacing_lots)
+	if not c.raid_compact or c.raid_stop_spacing_lots != 9: fails += 1
 	var bad_sp := BCityConfigData.new()
 	bad_sp.raid_stop_spacing_lots = 0
 	if bad_sp.validate().is_empty(): fails += 1
@@ -2311,6 +2315,11 @@ func _rv5_raid_holo_look() -> int:
 	var c := RaidHoloLook.new()
 	c.marks_style = "chalk"
 	if c.validate().is_empty(): fails += 1
+	# PG5c: the lit body's windows ship from the city's own render (bf_tex), and an empty luminance ramp is refused
+	if not h.win_from_city: fails += 1
+	var d := RaidHoloLook.new()
+	d.win_city_hi = d.win_city_lo
+	if d.validate().is_empty(): fails += 1
 	return fails
 
 ## PG4: the parcel and building configs (CityParcelsConfigData, CityBuildingsConfigData): the shipped values load and validate, a bad one is

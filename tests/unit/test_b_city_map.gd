@@ -135,13 +135,6 @@ func test_site_raids_cut_legal_city_layouts() -> void:
 				assert_eq(_street_cells(m, r["layout"], r["city"]), 0, tag)
 
 
-## PG5c known limit of the NON-shipped RC4 variant (site_on_straight_run=false): seed 8 site B3 has its door on a straight N-S street with no
-## crossing in the cut window, so no legal entry stands raid_entry_gap cells from the HQ (the cut finds no_paths). The shipped RC4b cuts it
-## (the loop runs it for the shipped config); RC1 (single-lot raid cells) changes this window and should revisit the RC4 case.
-const RC4_KNOWN_LIMIT_SEED: int = 8
-const RC4_KNOWN_LIMIT_SITE: String = "B3"
-
-
 ## RC4b (sites on straight runs move the stations, so every raid cut changes): on the whole RC sample (seeds 1-8 and
 ## campaign 11) every road raid (each source, 1-3 lanes, the shipped cut) and every site raid (1-2 lanes) still cuts a
 ## validator-legal layout of real streets, every path ending at the HQ (the validator's path_end_not_hq); prints how many
@@ -169,8 +162,6 @@ func test_rc4b_moved_sites_cut_legal_raids_on_the_sample() -> void:
 				var p: Dictionary = m.site_place(String(s["id"]))
 				if String(p.get("kind", "")) != BCityMap.KIND_SITE:
 					continue
-				if cfg == rc4 and seed == RC4_KNOWN_LIMIT_SEED and String(s["id"]) == RC4_KNOWN_LIMIT_SITE:
-					continue  # PG5c: the non-shipped RC4 variant's documented known limit (above); the shipped variant runs it
 				for lanes in [1, 2]:
 					rts.append([{"path": [[int(p["col"]), int(p["row"])]], "small": true}, lanes, "site %s" % s["id"]])
 			for e in rts:

@@ -65,9 +65,26 @@ func _draw() -> void:
 	draw_string(fm, Vector2(x, r.end.y - look.report_margin * 0.6), tr("INTERNAL · PAGE 1 OF 1"), HORIZONTAL_ALIGNMENT_LEFT, -1, look.doc_px,
 		look.paper_faint)
 	if held:
-		var word: String = tr("HELD")
-		var at := Vector2(r.end.x - look.report_margin * 2.0 - DefaceDraw.word_body(word, look.title_px).x * 0.5, r.end.y - look.footer_h - look.report_margin)
-		DefaceDraw.word_sticker(self, at, word, look.held_sticker, look.title_px, look.held_tilt_deg, deface)
+		DefaceDraw.word_sticker(self, held_at(), tr("HELD"), look.held_sticker, look.title_px, look.held_tilt_deg, deface)
+
+
+## Where the HELD sticker centres (local px): in the footer band under the report's lines (between this control's
+## bottom, where the lines and the relic chips end, and the paper's), at the paper's right; it sat on the lines' bottom
+## edge, half under the relic chips.
+func held_at() -> Vector2:
+	var r: Rect2 = paper_rect()
+	var x: float = r.end.x - look.report_margin * 2.0 - DefaceDraw.word_body(tr("HELD"), look.title_px).x * 0.5
+	return Vector2(x, (size.y + r.end.y) * 0.5)
+
+
+## The HELD sticker's bound (local px): its body turned by the tilt, grown by its die-cut.
+func held_rect() -> Rect2:
+	var body: Vector2 = DefaceDraw.word_body(tr("HELD"), look.title_px)
+	var t: float = deg_to_rad(look.held_tilt_deg)
+	var c: float = absf(cos(t))
+	var sn: float = absf(sin(t))
+	var half := Vector2(body.x * c + body.y * sn, body.x * sn + body.y * c) * 0.5
+	return Rect2(held_at() - half, half * 2.0).grow(deface.die_cut_for(look.title_px))
 
 
 ## The corp this look draws: the raid's (`corp`), else the look's default.

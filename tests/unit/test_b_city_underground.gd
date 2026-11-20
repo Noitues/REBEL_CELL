@@ -132,7 +132,9 @@ func test_underground_only_where_no_building_in_reach() -> void:
 				var at: Vector2i = r["street"]
 				for j in range(at.y - near, at.y + near + 1):
 					for i in range(at.x - near, at.x + near + 1):
-						var k: int = m.cell_index_at(Vector2i(i, j))
+						# BASE1: the buildings' own lots, what the placement searches; cell_index_at also answers for PG4's frontage
+						# alias lots (a street side lot seating on a parcel up to 2 lots further), which the placement never reaches
+						var k: int = int(m._cell_at.get(Vector2i(i, j), -1))
 						if k >= 0 and m.drawn_building(k) and not used.has(k) and not m._taken.has(k):
 							fail_test("seed %d %s node %d: underground with free building %s in reach" % [seed, id, nid, m.cells[k]])
 							return
