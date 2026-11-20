@@ -342,9 +342,26 @@ func test_avenue_strips_audit_and_masts() -> void:
 		assert_gt(CityNeonKit.audit_avenues(fake, m.streets, built, is_river, {}).size(), 0, "a strip off the streets is caught")
 		CityCorpColor.prepare(CITY_CONFIG, m.hqs, m.prisms, sd)
 		var ms := CityNeonKit.masts(CITY_CONFIG, m.prisms)
-		assert_gt(ms.size(), 100, "seed %d: antenna masts with diamond tips" % sd)
+		assert_gt(ms.size(), 100, "seed %d: antenna masts with tips" % sd)
+		_assert_mast_tips_are_flat(ms, sd)
 		CityCorpColor.kinds.clear()
 
+
+## A-213 (2026-11-20): no mast tip may read as a head on a body. Every tip quad is a flat bar (wider than tall) at least as wide as twice the pole, and no tip corner reaches above the bar's own height over the pole top.
+func _assert_mast_tips_are_flat(ms: Array[Dictionary], sd: int) -> void:
+	var tips := 0
+	for q: Dictionary in ms:
+		var pts: Array = q["pts"]
+		var rise := (pts[2] as Vector3).y - (pts[0] as Vector3).y
+		var width := (pts[1] as Vector3).distance_to(pts[0] as Vector3)
+		if rise > CITY_CONFIG.r6_mast_h.x * 0.5:
+			continue
+		tips += 1
+		assert_gte(width, CITY_CONFIG.r6_mast_pole_w * 4.0, "seed %d: tip wider than the pole" % sd)
+		assert_gt(width, rise * 2.0, "seed %d: tip is a flat bar, not a diamond" % sd)
+		for p: Vector3 in pts:
+			assert_lte(p.y - (pts[0] as Vector3).y, CITY_CONFIG.r6_mast_tip_h + 0.001, "seed %d: nothing rises above the bar" % sd)
+	assert_gt(tips, 100, "seed %d: tips found" % sd)
 
 ## Round 39: the park dressing is deterministic, keeps trees off the strip under the decks, and holos stand on their host roofs.
 func test_park_dress_is_deterministic_and_clears_the_deck_strip() -> void:

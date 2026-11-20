@@ -677,7 +677,7 @@ static func _fan(centre: Vector3, ring: Array[Vector3], col: Color) -> Array[Dic
 	return out
 
 
-## Round 28 (round-6 look): antenna masts with a glowing diamond tip in the building's corporation colour on `cfg.r6_mast_share` of the buildings (a thin crossed pair of quads and two crossed diamonds). No "cat": they sit above the roof by construction.
+## Round 28 (round-6 look): antenna masts with a glowing tip in the building's corporation colour on `cfg.r6_mast_share` of the buildings (a thin crossed pair of quads and, A-213 2026-11-20, two crossed flat bars: the old diamond on a stick read as a head on a body). No "cat": they sit above the roof by construction.
 static func masts(cfg: CityConfig, prisms: Array[Dictionary]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if cfg.r6_mast_share <= 0.0:
@@ -702,15 +702,16 @@ static func masts(cfg: CityConfig, prisms: Array[Dictionary]) -> Array[Dictionar
 		var mh := lerpf(cfg.r6_mast_h.x, cfg.r6_mast_h.y, CityMeshKit.hash01(key, SALT + 72, 0))
 		var col := CityCorpColor.color_of(cfg, int(CityCorpColor.kinds.get(key, 0))) * 0.8
 		col.a = 1.0
-		var w := 0.08
-		var d := 0.55
+		var w := cfg.r6_mast_pole_w
+		var d := cfg.r6_mast_tip_half
+		var bar := cfg.r6_mast_tip_h
 		var ty := top + mh
 		for ax in 2:
 			var ex := Vector3(1, 0, 0) if ax == 0 else Vector3(0, 0, 1)
 			var b := Vector3(c.x, top, c.y)
 			out.append({"pts": [b - ex * w, b + ex * w, b + ex * w + Vector3(0, mh, 0), b - ex * w + Vector3(0, mh, 0)], "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "mast": true, "own": n})
 			var t := Vector3(c.x, ty, c.y)
-			out.append({"pts": [t - ex * d, t + Vector3(0, d * 1.5, 0), t + ex * d, t - Vector3(0, d * 1.5, 0)], "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "mast": true, "own": n})
+			out.append({"pts": [t - ex * d, t + ex * d, t + ex * d + Vector3(0, bar, 0), t - ex * d + Vector3(0, bar, 0)], "cols": [col, col, col, col], "phase": 0.0, "mode": 0, "mast": true, "own": n})
 	return out
 
 
