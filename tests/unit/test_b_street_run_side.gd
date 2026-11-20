@@ -21,7 +21,8 @@ const TIERS := 3
 ## test_rules_only_hash_is_the_pre_pg4_one still holds, so the rules did not move.
 ## BASE3 (the lots beside a deck that the lot-reach rule cleared stay open under PG6, so the frontage seats on other parcels): re-taken 2026-11-20; test_rules_only_hash_is_the_pre_pg4_one still holds.
 ## S8U (open parking / plaza lots hold underground buildings, so the netrun frontage seats rooms on those lots): re-taken 2026-11-20; test_rules_only_hash_is_the_pre_pg4_one and test_raid_golden still hold.
-const BASE_RUNS_SHA := "4f812f0694ca0eccf6aae80255fc7b5c0068f9f57e9c197eeef5618486f4a848"
+## DENSE1 (the deck clearing narrowed to the deck's own footprint, buildings stand beside the decks, so the frontage seats on parcels there): re-taken 2026-11-20; test_rules_only_hash_is_the_pre_pg4_one and test_raid_golden still hold.
+const BASE_RUNS_SHA := "630c0f4993a2de618f74857a9d7bb73440e36d7763b8ae4c9df055841085540f"
 
 var ccfg: BCityConfigData = null
 var _states: Dictionary = {}

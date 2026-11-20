@@ -583,12 +583,12 @@ city_a2_coast_setback = 2
 city_a2_coast_smooth = 2.0
 city_a2_sprawl_site_keep = 8
 city_a2_corridor = {
-&"motorway": 1,
-&"ring": 1,
-&"truck": 1
+&"motorway": 0,
+&"ring": 0,
+&"truck": 0
 }
 city_a2_corridor_m = {
-&"highway": 90.0,
+&"highway": 30.0,
 &"ramp": 40.0,
 &"rail": 30.0,
 &"wall": 70.0
