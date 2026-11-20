@@ -635,9 +635,9 @@ dims = {
 "landing_depth_k": 0.45,
 "stanchion_m": 1.2,
 "cables": 4,
-"lamp_col": Color(0.75, 0.6, 1, 1),
-"lamp_k": 3.0,
-"light_e": 1.6
+"lamp_col": Color(0.82, 0.7, 1, 1),
+"lamp_k": 4.0,
+"light_e": 3.2
 },
 "gallery_styles": {
 "conduit": {

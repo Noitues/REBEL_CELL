@@ -1307,9 +1307,14 @@ func gallery(x0: float, x1: float, y0: float, y1: float, zc: float, depth: float
 		var pm: ShaderMaterial = surface(String(p["mat"]))
 		cyl(root, "Pipe", Vector3((x0 + x1) * 0.5, py, pz), pr, x1 - x0, pm, Vector3(0.0, 0.0, PI * 0.5), 10)
 		var bx: float = x0 + 0.6
+		var bi: int = 0
 		while bx < x1:
 			box(root, "Bracket", Vector3(bx, py - pr - 0.05, pz), Vector3(0.08, 0.1, pr * 2.2 + 0.1), surface("metal_dark"), false)
+			# craft pass 2 (the long runs read as smeared streaks): a flange every other bracket, so a run reads in lengths
+			if bi % 2 == 1 and pr >= float(sty.get("flange_min_r", 0.12)):
+				box(root, "Flange", Vector3(bx, py, pz), Vector3(0.1, pr * 2.5, pr * 2.5), surface("metal_dark"), false)
 			bx += 1.6
+			bi += 1
 	# spike 5 (E7 inner light): caged bulkhead lamps at intervals, each with its own pool (no long strip: it smeared)
 	var gc: Color = def.light_presets.get("gallery", {}).get("key", Color(0.9, 0.95, 1.0))
 	var ge: float = float(def.light_presets.get("gallery", {}).get("key_e", 1.0)) * def.room_light_k
