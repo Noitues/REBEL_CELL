@@ -2028,6 +2028,16 @@ func _pg2_city_configs() -> int:
 	bo.open_lot_share = 0.02
 	bo.open_lot_weights = {&"statue": 1.0}
 	if bo.validate().is_empty(): fails += 1
+	# S8U: the open-lot underground kinds / share ship as parking + plaza at 0.5; a park, a monument or a share over 1 is refused.
+	print("S8U open underground (expect 2 0.5): ", z.open_underground_kinds.size(), " ", z.open_underground_share)
+	if z.open_underground_kinds != [&"parking", &"plaza"] or not is_equal_approx(z.open_underground_share, 0.5):
+		fails += 1
+	var bu := CityZonesConfigData.new()
+	bu.open_underground_kinds = [&"park"]
+	if bu.validate().is_empty(): fails += 1
+	bu.open_underground_kinds = [&"parking"]
+	bu.open_underground_share = 1.5
+	if bu.validate().is_empty(): fails += 1
 	return fails
 
 

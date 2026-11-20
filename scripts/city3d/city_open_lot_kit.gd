@@ -36,6 +36,28 @@ const OBELISK_H := 0.45
 const OBELISK_TOP := 0.55
 
 
+## S8U: the margin (lots) an underground entrance keeps from its lot's edge.
+const EDGE_MARGIN := 0.02
+
+
+## S8U: the footprints the props of an open lot of type `t` cover, in lots from the lot centre (conservative: a parking lot's two
+## stripe rows and its kiosk, a plaza's basin, a monument's plinth), so an underground entrance can keep clear of them.
+static func prop_rects(t: StringName) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	match t:
+		&"parking":
+			var xe := 0.5 - INSET * 2.0 + STRIPE_W
+			for row: float in [-ROW_OFF, ROW_OFF]:
+				out.append(Rect2(-xe, row - STRIPE_L * 0.5, xe * 2.0, STRIPE_L))
+			var kx := 0.5 - INSET * 2.0 - KIOSK
+			out.append(Rect2(kx - KIOSK, -KIOSK, KIOSK * 2.0, KIOSK * 2.0))
+		&"plaza":
+			out.append(Rect2(-BASIN_R, -BASIN_R, BASIN_R * 2.0, BASIN_R * 2.0))
+		&"monument":
+			out.append(Rect2(-PLINTH, -PLINTH, PLINTH * 2.0, PLINTH * 2.0))
+	return out
+
+
 ## The open lots of seed `city_seed` (lot -> type; {} without the A2 plan or with the stack off).
 static func of(city_seed: int) -> Dictionary:
 	var p := CityPlan.for_seed(city_seed)
