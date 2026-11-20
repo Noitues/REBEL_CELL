@@ -123,7 +123,9 @@ func test_under_volumes_all_built() -> void:
 	while not todo.is_empty():
 		var n: Node = todo.pop_back()
 		todo.append_array(n.get_children())
-		if String(n.name).begins_with("PipeGallery"):
+		var nn: String = String(n.name)
+		if n.get_parent() != null and String(n.get_parent().name).begins_with("Layer_") and (nn.begins_with("PipeGallery")
+				or nn.begins_with("Gallery_") or nn.begins_with("RailTunnel")):
 			got_g += 1
 		elif String(n.name).begins_with("SewerMain"):
 			got_s += 1
@@ -332,3 +334,120 @@ func test_adjacent_rooms_differ_across_every_kind() -> void:
 				assert_ne(sets[id], sets[id + 1], "rooms %d and %d differ in interior" % [id, id + 1])
 			if row == 0:
 				assert_ne(sets[id], sets[id + 10], "rooms %d and %d differ in interior" % [id, id + 10])
+
+
+## Craft pass (A-220 panel: the lower rows read as cloned blue server rooms): down a row the light rig family turns over,
+## so no row has more than interior.rig.run_max rooms in sequence on the same rig family, on rows that are all routers
+## and all server racks (the kinds the composer deals most), on several seeds; and an all-router row shows 3+ families.
+func test_no_long_runs_of_one_rig_in_a_row() -> void:
+	var it: Dictionary = def.dims.get("interior", {})
+	var run_max: int = int((it.get("rig", {}) as Dictionary).get("run_max", 2))
+	assert_gt(run_max, 0, "the kit names a run cap")
+	var rows_k: Array = [["router", "router", "router", "router", "router", "router", "router", "router"],
+		["server_rack", "router", "server_rack", "router", "mainframe", "router", "router", "server_rack"],
+		["router", "terminal", "router", "router", "router", "mainframe", "router", "router"]]
+	for sd: int in [6, 7, 11, 52]:
+		var st: Array = _street()
+		var res: Dictionary = st[0]
+		var inp: Dictionary = st[1]
+		var rooms: Dictionary = {}
+		var rin: Array = []
+		for row in rows_k.size():
+			for i in 8:
+				var id: int = 300 + row * 10 + i
+				rooms[id] = Rect2(150 + 480 * i, 100 + 300 * row, 360, 240)
+				rin.append({"id": id, "up": false, "state": "ahead", "name": "Room", "kind": rows_k[row][i], "col": i, "row": row})
+		res["rooms"] = rooms
+		res["picks"] = {}
+		inp["rooms"] = rin
+		inp["links"] = []
+		var s: Dictionary = NetrunDioramaBridge.slice_from(res, inp, kit, def, {}, -1, sd)
+		var key_of: Dictionary = {}
+		for r: Dictionary in s["rooms"]:
+			key_of[int(r["id"])] = String(r.get("rig_key", ""))
+		for row in rows_k.size():
+			var run: int = 0
+			var last: String = ""
+			var seen: Dictionary = {}
+			for i in 8:
+				var k: String = String(key_of.get(300 + row * 10 + i, ""))
+				assert_ne(k, "", "seed %d room %d has a rig family" % [sd, 300 + row * 10 + i])
+				run = run + 1 if k == last else 1
+				last = k
+				seen[k] = true
+				assert_lte(run, run_max, "seed %d row %d: at most %d rooms in sequence light as %s" % [sd, row, run_max, k])
+			if row == 0:
+				assert_gte(seen.size(), 3, "seed %d: an all-router row shows 3+ rig families, got %s" % [sd, str(seen.keys())])
+
+
+## Craft pass (A-220 panel: flat pale slabs and black voids where the sky showed between buildings): the frontage has no
+## gap; a gap holding cut-open rooms gets an infill tall enough to hold them; a sliver is closed by its left neighbour.
+func test_frontage_has_no_gaps() -> void:
+	var st: Array = _street()
+	st[1]["buildings"] = [{"bid": "a", "x0": 0.0, "x1": 480.0, "storeys": 6.0, "type": "res_tower", "age": 0.3},
+		{"bid": "b", "x0": 1100.0, "x1": 1500.0, "storeys": 4.0, "type": "office_tower", "age": 0.8},
+		{"bid": "c", "x0": 1560.0, "x1": 2100.0, "storeys": 5.0, "type": "walkup", "age": 0.6}]
+	var s: Dictionary = NetrunDioramaBridge.slice_from(st[0], st[1], kit, def, {3: 1}, 4, 6)
+	var bl: Array = (s["buildings"] as Array).duplicate()
+	bl.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return float(p["x0"]) < float(q["x0"]))
+	var x: float = float(s["x0"])
+	for b: Dictionary in bl:
+		assert_almost_eq(float(b["x0"]), x, 0.01, "no gap before %s" % String(b["id"]))
+		x = maxf(x, float(b["x1"]))
+	assert_almost_eq(x, float(s["x1"]), 0.01, "the frontage runs to the slice's end")
+	var gf: float = float(def.dims.get("ground_floor_m", 3.8))
+	var sm: float = float(def.dims.get("storey_m", 3.2))
+	for b2: Dictionary in s["buildings"]:
+		if not String(b2["id"]).begins_with("infill:"):
+			continue
+		var top: float = gf + sm * float(int(b2["storeys"]) - 1)
+		for r: Dictionary in s["rooms"]:
+			if bool(r["up"]) and float(r["x1"]) > float(b2["x0"]) and float(r["x0"]) < float(b2["x1"]):
+				assert_gt(top, float(r["y1"]), "infill %s holds room %s" % [String(b2["id"]), str(r["id"])])
+	var again: Dictionary = NetrunDioramaBridge.slice_from(st[0], st[1], kit, def, {3: 1}, 4, 6)
+	assert_eq(str(again["buildings"]), str(s["buildings"]), "the same street gives the same frontage")
+
+
+## Craft pass (A-220 panel: the under-street band read as empty filler): a long deep corridor is shown as runs of
+## different works with pillars between, the free strata band gets works (at most feat_max), none of them meets a room,
+## shaft or another volume, and the same street gives the same works.
+func test_strata_get_varied_works() -> void:
+	var sd: Dictionary = (def.dims.get("bridge", {}) as Dictionary).get("strata_dress", {})
+	assert_false(sd.is_empty(), "the kit names the strata works")
+	var st: Array = _street()
+	st[1]["under"] = [{"id": "deep/u1", "form": "deep", "kind": "service_corridor", "x0": 40.0, "x1": 4000.0, "y0": 940.0, "y1": 1160.0}]
+	st[0]["size"] = Vector2(4100, 1375 + 920)
+	var s: Dictionary = NetrunDioramaBridge.slice_from(st[0], st[1], kit, def, {3: 1}, 4, 6)
+	var deep: Array = []
+	var feats: int = 0
+	for g: Dictionary in s["galleries"]:
+		if String(g["id"]).begins_with("deep/u1/"):
+			deep.append(g)
+		elif String(g.get("form", "")) == "strata":
+			feats += 1
+	assert_gt(deep.size(), 1, "the long corridor is shown as several runs")
+	var kinds: Dictionary = {}
+	for g2: Dictionary in deep:
+		kinds[String(g2["kind"]) + "/" + String(g2.get("style", ""))] = true
+	assert_gt(kinds.size(), 1, "of different works: %s" % str(kinds.keys()))
+	for sw: Dictionary in s["sewers"]:
+		feats += 1
+	var cab: int = 0
+	for c: Dictionary in s["under_dress"]["cables"]:
+		if String(c["id"]).begins_with("sf"):
+			cab += 1
+	assert_gt(feats + cab, 0, "the strata band gets works")
+	assert_lte(feats + cab, int(sd.get("feat_max", 5)), "at most feat_max")
+	var vols: Array[Rect2] = []
+	for g3: Dictionary in s["galleries"]:
+		vols.append(Rect2(float(g3["x0"]), float(g3["y0"]), float(g3["x1"]) - float(g3["x0"]), float(g3["y1"]) - float(g3["y0"])))
+	for sw2: Dictionary in s["sewers"]:
+		vols.append(Rect2(float(sw2["x"]) - float(sw2["hw"]), float(sw2["y"]) - float(sw2["hw"]), float(sw2["hw"]) * 2.0, float(sw2["hw"]) * 2.0))
+	for i in vols.size():
+		for r: Dictionary in s["rooms"]:
+			var rr := Rect2(float(r["x0"]), float(r["y0"]), float(r["x1"]) - float(r["x0"]), float(r["y1"]) - float(r["y0"]))
+			assert_false(vols[i].intersects(rr), "volume %d clear of room %s" % [i, str(r["id"])])
+		for j in range(i + 1, vols.size()):
+			assert_false(vols[i].intersects(vols[j]), "volumes %d and %d apart" % [i, j])
+	var again: Dictionary = NetrunDioramaBridge.slice_from(st[0], st[1], kit, def, {3: 1}, 4, 6)
+	assert_eq(str(again["galleries"]) + str(again["sewers"]), str(s["galleries"]) + str(s["sewers"]), "the same street gives the same works")

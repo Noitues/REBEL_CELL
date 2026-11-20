@@ -17,7 +17,9 @@ const TIERS := 3
 ## test_rules_only_hash_is_the_pre_pg4_one still holds.
 ## PG6 (dense lots): open block ground inside the ring gets whole-lot buildings, so the S5 parcels the frontage seats on moved; re-taken
 ## (2026-11-19). test_rules_only_hash_is_the_pre_pg4_one still holds, so the rules did not move.
-const BASE_RUNS_SHA := "b387da486a0015571b2aa57927497152f711f03e9d21c44bfa0b05eaf1dae510"
+## BASE2a (corridor clearing for the stack: no S5 parcel reaches a lot a deck, rail or wall runs over): the frontage seats on the remaining parcels, so the pin was re-taken (2026-11-19);
+## test_rules_only_hash_is_the_pre_pg4_one still holds, so the rules did not move.
+const BASE_RUNS_SHA := "398d9e01ca8eec30bae41c6fd3de09ab0953c11f0b623b62ba31eba19f7bd240"
 
 var ccfg: BCityConfigData = null
 var _states: Dictionary = {}

@@ -4,12 +4,22 @@ extends GutTest
 ## is not, always through CityLint. Seeds 1-3 stand for the sweep (test_city_lint_sweep.gd runs all 25).
 
 const SEEDS: Array[int] = [1, 2, 3]
+## BASE2a (2026-11-19): these lint checks pin the numbers of the P0 raster layout (its lot cells, one building per raster lot). The PG4 / PG5 procgen stack
+## replaced that layout as the city's buildings (50 m plots on the street graph's parcels, the plate census as the target: test_city_plate_parity, test_city_scale_pg5,
+## test_city_open_lots), so a P0 baseline no longer measures the city that is drawn. Pending, never deleted; the bodies stay for a revival at stack numbers.
+const RETIRED := "retired by the PG4/PG5 stack (designer 2026-11-19 plate scale)"
 
 var _cfg: CampaignConfigData
 
 
 func before_all() -> void:
 	_cfg = CityPlan.plan_config()
+
+
+## True (and the test pending with the reason) while the P0 baseline checks stay retired.
+func _retired(what: String) -> bool:
+	pending("%s: %s" % [RETIRED, what])
+	return true
 
 
 func _lint(s: int) -> Dictionary:
@@ -43,6 +53,8 @@ func test_street_hierarchy_arterials_every_8_to_12_lots_with_a_local_grid_betwee
 
 
 func test_frontage_merge_brings_no_frontage_far_under_the_baseline() -> void:
+	if _retired("the no-frontage count against the P0 layout's 1,000"):
+		return
 	for s in SEEDS:
 		var r: Dictionary = _lint(s)[&"no_frontage"]
 		assert_lt(r["count"], 400, "seed %d: %d buildings without a street beside them (the P0 layout had about 1,000)" % [s, r["count"]])
@@ -58,12 +70,16 @@ func test_value_noise_is_smooth_and_seeded() -> void:
 
 
 func test_height_cliffs_are_far_under_the_baseline() -> void:
+	if _retired("the height-cliff count against the P0 layout's 44-69"):
+		return
 	for s in SEEDS:
 		var r: Dictionary = _lint(s)[&"height_cliff"]
 		assert_lt(r["count"], 25, "seed %d: %d height cliffs (the P0 layout had 44-69)" % [s, r["count"]])
 
 
 func test_low_rise_share_lands_in_the_band() -> void:
+	if _retired("the low-rise band tuned on the P0 raster roofs"):
+		return
 	for s in SEEDS:
 		var r: Dictionary = _lint(s)[&"low_rise_share"]
 		assert_true(r["ok"], "seed %d: share %.3f inside %s" % [s, r["info"]["share"], r["info"]["band"]])
@@ -144,6 +160,7 @@ func test_ramps_land_on_road_lots() -> void:
 
 
 func test_park_slivers_between_two_streets_are_gone() -> void:
+	# PG6c: the budget (20) holds with the PG6 open lots on; an open lot between two streets never dresses as a park.
 	for s in SEEDS:
 		var r: Dictionary = _lint(s)[&"park_street_both_sides"]
 		assert_lt(r["count"], 20, "seed %d: %d park lots with a street on both sides (the P0 layout had about 35)" % [s, r["count"]])
@@ -176,6 +193,8 @@ func test_the_wall_route_clears_every_building_outside_the_site_exemption() -> v
 
 
 func test_the_shore_apron_has_no_lone_buildings() -> void:
+	if _retired("the shore-apron singletons of the P0 raster cells"):
+		return
 	for s in SEEDS:
 		var r: Dictionary = _lint(s)[&"apron_singleton"]
 		assert_eq(r["count"], 0, "seed %d: %s" % [s, r["worst"].slice(0, 2)])

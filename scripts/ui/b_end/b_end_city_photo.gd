@@ -10,7 +10,7 @@ extends BEndSurvey
 
 const MAP_VIEW := preload("res://scripts/ui/b/b_map_view.gd")
 ## Frames to let the map lay out and its city settle once built, and the most frames to wait for the city at all.
-const SETTLE_FRAMES := 6
+const SETTLE_FRAMES := 90
 const WAIT_FRAMES_MAX := 240
 ## A link's end counts as at a lost place within this share of a site box's width (map px).
 const NEAR_SHARE := 0.6

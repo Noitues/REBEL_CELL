@@ -93,10 +93,14 @@ func _say(text: String, refused: bool) -> bool:
 func refresh() -> void:
 	BView.clear(self)
 	buttons.clear()
-	var bg := ColorRect.new()
-	bg.color = Palette.NIGHT_SKY
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	# CO2-b7 (A-221): the menu sits over the dimmed, blurred screen it was opened from (the workshop pages' glass scrim),
+	# not a black void; a second 3D city for the title's backdrop would overrun the shader instance buffer beside the
+	# map's own, so the screen under it is the picture
+	var scrim := GlassScrim.full_screen()
+	scrim.dim_alpha = BHqLook.BACKDROP_DIM
+	scrim.sync()
+	scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(scrim)
 	var center := CenterContainer.new()
 	center.name = "Center"
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)

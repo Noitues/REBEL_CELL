@@ -180,9 +180,11 @@ static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3
 			out["galleries"].append({"x0": vr.position.x, "x1": vr.end.x, "y0": vr.position.y, "y1": vr.end.y,
 				"depth": float(bd.get("gallery_depth_m", 4.5)), "kind": kind2, "form": form,
 				"id": String(v.get("id", "g%d" % (out["galleries"] as Array).size()))})
+	_infill(out, bd, def3d, room_m, ups)
 	# ---- the street's dressing (seeded on the kit stream)
 	_dress_street(out, bd, def3d, seed, street, room_m, ups)
 	_dress_wear(out, bd, def3d, seed, street, room_m, ups)
+	_dress_strata(out, bd, seed, street, room_m, ups)
 	_dress_under(out, bd, seed, street, room_m, ups)
 	return out
 
@@ -248,7 +250,30 @@ static func _room_looks(out: Dictionary, inp: Dictionary, res: Dictionary, bd: D
 			if not bad:
 				break
 			f = (f + int(bd.get("frame_step", 7))) % nf
-		cells[Vector2i(col, row)] = {"kind": String(r["kind"]), "variant": v, "frame": f, "set": set_v}
+		# craft pass (lower rows read as cloned blue rooms): the set's light rig family, its home unless that repeats the
+		# rig of the room to the left (then the one two to the left, the room above / below); a fixed-hue set keeps it
+		var rig: int = 0
+		var fams: Array = NetrunModuleKit.rig_families_in(interior, set_v)
+		var rb_n: int = 1 << 20
+		for i3 in fams.size():
+			var key: String = NetrunModuleKit.rig_key_in(interior, set_v, i3)
+			var rn: int = 0
+			if String(cells.get(Vector2i(col - 1, row), {}).get("rig_key", "")) == key:
+				rn += 2
+			if String(cells.get(Vector2i(col - 2, row), {}).get("rig_key", "")) == key:
+				rn += 1  # and turn over: not the one two to the left either, where the set allows
+			for nb3: Vector2i in [Vector2i(col, row + 1), Vector2i(col, row - 1)]:
+				if String(cells.get(nb3, {}).get("rig_key", "")) == key:
+					rn += 1
+			if rn < rb_n:
+				rb_n = rn
+				rig = i3
+			if rn == 0:
+				break
+		var rig_key: String = NetrunModuleKit.rig_key_in(interior, set_v, rig) if set_v != "" else ""
+		cells[Vector2i(col, row)] = {"kind": String(r["kind"]), "variant": v, "frame": f, "set": set_v, "rig_key": rig_key}
+		r["rig"] = rig
+		r["rig_key"] = rig_key
 		r["back"] = f / 9
 		r["key_side"] = (f / 3) % 3
 		r["dim"] = f % 3
@@ -586,6 +611,144 @@ static func _dress_wear(out: Dictionary, bd: Dictionary, def3d: NetrunKit3dDef, 
 				c = sh2["col"]
 		tm["puddles"].append({"id": "pd%d" % k2, "x": px, "z": lerpf(walk + 0.6, zc - 1.2, u(seed, street, ["puddle", k2, "z"])),
 			"w": lerpf(1.2, 2.4, u(seed, street, ["puddle", k2, "w"])), "col": c})
+
+
+## Craft pass (A-220 panel: flat pale slabs and black voids at the top left): a frontage span no building covers showed
+## the sky layer's far skyline (flat pale) or the dark behind a neighbour through it. Each such gap gets an infill
+## building (bridge.infill: its type, so the facade finish, windows and dressing are the same kit's) as tall as its
+## lower neighbour, and at least tall enough to hold the rooms and stairwells cut open in it; a sliver narrower than
+## infill.narrow_m is closed by the building to its left running on over it.
+static func _infill(out: Dictionary, bd: Dictionary, def3d: NetrunKit3dDef, room_m: Dictionary, ups: Dictionary) -> void:
+	var inf: Dictionary = bd.get("infill", {})
+	if inf.is_empty():
+		return
+	var bl: Array = (out["buildings"] as Array).duplicate()
+	bl.sort_custom(func(p: Dictionary, q: Dictionary) -> bool:
+		return float(p["x0"]) < float(q["x0"]) if not is_equal_approx(float(p["x0"]), float(q["x0"])) else String(p["id"]) < String(q["id"]))
+	var gf: float = float(def3d.dims.get("ground_floor_m", 3.8))
+	var sm: float = float(def3d.dims.get("storey_m", 3.2))
+	var t: String = String(inf.get("type", "walkup"))
+	var fam: Dictionary = bd.get("type_family", {})
+	var wl: Dictionary = bd.get("type_wealth", {})
+	var min_m: float = float(inf.get("min_m", 0.4))
+	var x: float = float(out["x0"])
+	var prev: Dictionary = {}
+	var add: Array = []
+	for i in bl.size() + 1:
+		var b: Dictionary = bl[i] if i < bl.size() else {}
+		var bx0: float = float(b["x0"]) if not b.is_empty() else float(out["x1"])
+		if bx0 - x >= min_m and bx0 - x < float(inf.get("narrow_m", 2.5)) and not prev.is_empty():
+			prev["x1"] = bx0  # a sliver: the building to its left runs on over it (no one-window infill)
+		elif bx0 - x >= min_m:
+			var nb: Array = []
+			if not prev.is_empty():
+				nb.append(int(prev["storeys"]))
+			if not b.is_empty():
+				nb.append(int(b["storeys"]))
+			var n: int = int(inf.get("storeys", 3)) if nb.is_empty() else int(nb.min())
+			var top: float = 0.0
+			for id: Variant in room_m.keys():
+				var rr: Rect2 = room_m[id]
+				if bool(ups[id]) and rr.end.x > x and rr.position.x < bx0:
+					top = maxf(top, rr.end.y)
+			for us: Dictionary in out.get("up_shafts", []):
+				if float(us["x1"]) > x and float(us["x0"]) < bx0:
+					top = maxf(top, float(us["y1"]))
+			if top > 0.0:
+				n = maxi(n, int(ceil((top + float(inf.get("over_m", 0.6)) - gf) / sm)) + 1)
+			add.append({"id": "infill:%d" % roundi(x * 100.0), "x0": x, "x1": bx0, "storeys": n, "type": t,
+				"family": String(inf.get("family", fam.get(t, fam.get("_", "concrete")))), "age": float(inf.get("age", 0.6)),
+				"wealth": float(wl.get(t, wl.get("_", 0.4)))})
+		if not b.is_empty():
+			x = maxf(x, float(b["x1"]))
+			prev = b
+	(out["buildings"] as Array).append_array(add)
+
+
+## Craft pass (A-220 panel: the under-street band read as empty filler and tiling): the E7 section's strata get their
+## works (bridge.strata_dress). A deep volume longer than seg_m is shown as runs of different works (deep_styles: a
+## service corridor, a metro bore, a conduit run) with a rock pillar between; the free strata band under the rooms gets
+## sewer bores, pipe galleries and conduit runs along it, spaced, at most feat_max, clear of every room, shaft and volume.
+## Seeded on the kit stream (u): the same street gives the same works.
+static func _dress_strata(out: Dictionary, bd: Dictionary, seed: int, street: String, room_m: Dictionary, ups: Dictionary) -> void:
+	var sd: Dictionary = bd.get("strata_dress", {})
+	if sd.is_empty():
+		return
+	var seg_m: float = float(sd.get("seg_m", 14.0))
+	var pillar: float = float(sd.get("pillar_m", 1.2))
+	var styles: Array = sd.get("deep_styles", [])
+	var gl: Array = []
+	for g: Dictionary in out["galleries"]:
+		var gx0: float = float(g["x0"])
+		var gx1: float = float(g["x1"])
+		if styles.is_empty() or String(g.get("form", "")) != "deep" or gx1 - gx0 <= seg_m * 1.5:
+			gl.append(g)
+			continue
+		var n: int = maxi(2, roundi((gx1 - gx0) / seg_m))
+		var cuts: Array[float] = [gx0]
+		for i in range(1, n):
+			var j: float = (u(seed, street, ["deep", String(g["id"]), i]) - 0.5) * float(sd.get("seg_jitter", 0.35))
+			cuts.append(lerpf(gx0, gx1, (float(i) + j) / float(n)))
+		cuts.append(gx1)
+		var s0: int = int(u(seed, street, ["deep", String(g["id"]), "style"]) * float(styles.size()))
+		for i in n:
+			var st: Dictionary = styles[(s0 + i) % styles.size()]
+			var g2: Dictionary = g.duplicate()
+			g2["x0"] = cuts[i] + (pillar * 0.5 if i > 0 else 0.0)
+			g2["x1"] = cuts[i + 1] - (pillar * 0.5 if i < n - 1 else 0.0)
+			g2["kind"] = String(st.get("kind", g.get("kind", "")))
+			g2["style"] = String(st.get("style", ""))
+			g2["id"] = "%s/%d" % [String(g["id"]), i]
+			gl.append(g2)
+	out["galleries"] = gl
+	# the free band: what the rooms, shafts and volumes leave of it
+	var voids: Array = []
+	for id: Variant in room_m.keys():
+		if not bool(ups[id]):
+			voids.append(room_m[id])
+	for sh: Dictionary in out["shafts"]:
+		voids.append(Rect2(float(sh["x0"]), float(sh["y_bot"]), float(sh["x1"]) - float(sh["x0"]), -float(sh["y_bot"])))
+	for g3: Dictionary in out["galleries"]:
+		voids.append(Rect2(float(g3["x0"]), float(g3["y0"]), float(g3["x1"]) - float(g3["x0"]), float(g3["y1"]) - float(g3["y0"])))
+	for sw: Dictionary in out["sewers"]:
+		voids.append(Rect2(float(sw["x"]) - float(sw["hw"]), float(sw["y"]) - float(sw["hw"]), float(sw["hw"]) * 2.0, float(sw["hw"]) * 2.0))
+	var feats: Array = sd.get("feats", [])
+	if feats.is_empty():
+		return
+	var n_max: int = int(sd.get("feat_max", 5))
+	var gap: Vector2 = sd.get("gap_m", Vector2(1.5, 4.0))
+	var k: int = 0
+	var last: int = -1
+	for band: Vector2 in sd.get("bands", []):
+		var by0: float = minf(band.x, band.y)
+		var by1: float = maxf(band.x, band.y)
+		for sp: Vector2 in free_spans(0.0, float(out["x1"]), by0, by1, voids, float(sd.get("pad_m", 0.6))):
+			var x: float = sp.x + lerpf(gap.x, gap.y, u(seed, street, ["feat", k, "lead"])) * 0.5
+			while k < n_max:
+				var fi: int = int(u(seed, street, ["feat", k]) * float(feats.size()))
+				if fi == last and feats.size() > 1:
+					fi = (fi + 1) % feats.size()  # never the same work twice running
+				var f: Dictionary = feats[fi]
+				var wr: Vector2 = f.get("w_m", Vector2(3.0, 6.0))
+				var w: float = lerpf(wr.x, wr.y, u(seed, street, ["feat", k, "w"]))
+				var h: float = minf(float(f.get("h_m", 1.6)), by1 - by0)
+				if x + w > sp.y:
+					break
+				var yc: float = lerpf(by0 + h * 0.5, by1 - h * 0.5, u(seed, street, ["feat", k, "y"]))
+				match String(f.get("as", "gallery")):
+					"sewer":
+						var hw: float = h * 0.5
+						out["sewers"].append({"x": x + hw, "y": yc, "hw": hw, "r": hw * 0.72, "len": float(f.get("len_m", 14.0))})
+						w = h
+					"cables":
+						out["under_dress"]["cables"].append({"id": "sf%d" % k, "n": int(f.get("n", 4)), "x0": x, "x1": x + w, "y": yc - h * 0.5})
+					_:
+						out["galleries"].append({"x0": x, "x1": x + w, "y0": yc - h * 0.5, "y1": yc + h * 0.5,
+							"depth": float(f.get("depth_m", 3.0)), "kind": String(f.get("kind", "pipe_gallery")),
+							"style": String(f.get("style", "")), "form": "strata", "id": "sf%d" % k})
+				last = fi
+				k += 1
+				x += w + lerpf(gap.x, gap.y, u(seed, street, ["feat", k, "gap"]))
 
 
 static func _dress_under(out: Dictionary, bd: Dictionary, seed: int, street: String, room_m: Dictionary, ups: Dictionary) -> void:

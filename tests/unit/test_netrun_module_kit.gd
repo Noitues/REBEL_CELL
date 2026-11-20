@@ -228,14 +228,15 @@ func test_one_hero_and_few_supports() -> void:
 	var it: Dictionary = def.dims.get("interior", {})
 	var sn_n: Array = it.get("support_n", [2, 3])
 	var kit := NetrunModuleKit.new(def, 6)
+	var g: Vector3 = _game_room()
 	for sn: String in _street_sets():
 		var st: Dictionary = it["sets"][sn]
 		for v in 3:
-			var plan: Array[Dictionary] = kit.interior_plan("h_%s_%d" % [sn, v], sn, 6.0, 3.4, 6.0, v)
+			var plan: Array[Dictionary] = kit.interior_plan("h_%s_%d" % [sn, v], sn, g.x, g.y, g.z, v)
 			var main: Array = plan.filter(func(p: Dictionary) -> bool: return String(p["row"]) != "clutter")
 			assert_true(main.size() >= 2 and main.size() <= int(sn_n[sn_n.size() - 1]) + 1, "%s v%d: %d props at overview" % [sn, v, main.size()])
 			var hc: Array = NetrunModuleKit.prop_cat(String(st.get("hero", "")))
-			if not hc.is_empty() and float(hc[2]) <= 3.4 - float(it.get("head_m", 0.3)):
+			if not hc.is_empty() and float(hc[2]) <= g.y - float(it.get("head_m", 0.3)):
 				assert_eq(String(main[0]["name"]), String(st["hero"]), "%s v%d: the hero leads" % [sn, v])
 	var r: Dictionary = {"id": "lod_t", "kind": "cache", "x0": 0.0, "x1": 6.0, "y0": -4.0, "y1": -0.6, "variant": 1}
 	var room: Node3D = kit.room(r, 10.0, 6.0, true)
@@ -294,6 +295,20 @@ func test_no_seated_figure_silhouettes() -> void:
 	assert_gte(hi.x - lo.x, 1.5 * hi.z, "foliage_pot is wider than tall (%.2f x %.2f m)" % [hi.x - lo.x, hi.z])
 	assert_lte(float(NetrunModuleKit.prop_cat("foliage_pot")[2]), 1.0, "its footprint height says so")
 	var desks: Array = ["op_desk", "desk", "reception", "counter", "checkout", "console", "workbench", "conveyor", "lathe"]
+	# A-220 (A-213 strict): no prop of a generated kind's set is a column with a head on it (the old drill press: a cabinet,
+	# a thin column, a box head at chest height); the check catches that shape (control), then every such prop passes
+	assert_true(_figure_like_ctx(_old_drill_press()), "the column-with-head check catches the old drill press (control)")
+	var seen_fig: Dictionary = {}
+	for sn: String in _street_sets():
+		if _stub_sets().has(sn):
+			continue
+		var stf: Dictionary = def.dims["interior"]["sets"][sn]
+		for nm: Variant in (stf.get("wall", []) as Array) + (stf.get("open", []) as Array) + (stf.get("clutter", []) as Array) + [stf.get("hero", "")]:
+			if String(nm) == "" or seen_fig.has(nm):
+				continue
+			seen_fig[nm] = true
+			assert_false(_figure_like(String(nm)), "set %s: %s is no column with a head (A-213)" % [sn, nm])
+	assert_true(seen_fig.has("drill_press"), "the drill press is checked")
 	var seen: int = 0
 	for sn: String in _street_sets():
 		var st: Dictionary = def.dims["interior"]["sets"][sn]
@@ -424,3 +439,136 @@ func _tree_like(nm: String) -> bool:
 	var trunk: Rect2 = band.call(top * 0.2, top * 0.35)
 	var crown: Rect2 = band.call(top * 0.6, top * 0.9)
 	return top > 1.2 and trunk.size.x < 0.35 and crown.size.x > 1.6 * trunk.size.x and crown.size.y >= 0.6 * crown.size.x
+
+
+## A-220: the game's room as the 3D diorama builds it, (width, height, depth) in metres: one composer column by one
+## storey (NetrunKitDef col_w / storey_h over px_per_m) and the diorama's room depth (dims.room_depth_m).
+func _game_room() -> Vector3:
+	var k: NetrunKitDef = load(NetrunKitDef.CONTENT_PATH)
+	var ppm: float = maxf(k.px_per_m, 0.001)
+	return Vector3(k.col_w / ppm, k.storey_h / ppm, float(def.dims.get("room_depth_m", 6.0)))
+
+
+## The sets only the stubs show (the event kinds and the HQ vault, plus the corp sets the terminal takes).
+func _stub_sets() -> Dictionary:
+	var it: Dictionary = def.dims.get("interior", {})
+	var out: Dictionary = {}
+	for k: String in it.get("stub_kinds", []):
+		for sn: Variant in (it.get("kind_sets", {}) as Dictionary).get(k, []):
+			out[sn] = true
+	for sn: Variant in it.get("corp_sets", []):
+		out[sn] = true
+	return out
+
+
+## A-220 (coordinator: every set's hero must actually spawn): in a game-height room, above grade (room_depth_m) and
+## under grade (ug_room_depth_m), on every variant, each generated kind's set is led by its hero; and no hero of those
+## sets is taller than a game room under its head.
+func test_every_hero_spawns_in_a_game_room() -> void:
+	var it: Dictionary = def.dims.get("interior", {})
+	var kit := NetrunModuleKit.new(def, 6)
+	var g: Vector3 = _game_room()
+	assert_almost_eq(g.y, 3.0, 0.5, "the game room is a storey (%.2f m)" % g.y)
+	var stubs: Dictionary = _stub_sets()
+	var n: int = 0
+	for sn: String in _street_sets():
+		if stubs.has(sn):
+			continue
+		var hero: String = String((it["sets"][sn] as Dictionary).get("hero", ""))
+		var hc: Array = NetrunModuleKit.prop_cat(hero)
+		assert_false(hc.is_empty(), "%s: hero %s has a footprint" % [sn, hero])
+		if hc.is_empty():
+			continue
+		assert_lte(float(hc[2]), g.y - float(it.get("head_m", 0.3)), "%s: hero %s fits under a game room's head" % [sn, hero])
+		for depth: float in [g.z, float(def.dims.get("ug_room_depth_m", 7.0))]:
+			for v in 4:
+				var plan: Array[Dictionary] = kit.interior_plan("hs_%s_%d" % [sn, v], sn, g.x, g.y, depth, v)
+				assert_true(not plan.is_empty() and String(plan[0]["name"]) == hero,
+					"%s v%d (depth %.1f m): the hero %s spawns first" % [sn, v, depth, hero])
+		n += 1
+	assert_gt(n, 10, "the generated kinds' sets were checked")
+
+
+## The old drill press (spike A-220 first pass), built inline as the column-with-head control.
+func _old_drill_press() -> NetrunCutawayCtx:
+	var c := NetrunCutawayCtx.new(def.dims.get("interior", {}).get("pal", {}), 1.0)
+	c.box(0.1, 0.25, 0.0, 0.8, 0.7, 0.95, "metal_d")
+	c.box(0.2, 0.45, 0.95, 0.6, 0.45, 0.08, "metal_dd")
+	c.box(0.42, 0.7, 1.03, 0.14, 0.14, 0.7, "metal")
+	c.box(0.25, 0.4, 1.45, 0.5, 0.45, 0.3, "teal")
+	return c
+
+
+## Whether prop `nm` is a column with a head on it (see _figure_like_ctx).
+func _figure_like(nm: String) -> bool:
+	var c := NetrunCutawayCtx.new(def.dims.get("interior", {}).get("pal", {}), 1.0)
+	if not NetrunCutawayProps.build(c, nm):
+		NetrunInteriorProps.build(c, nm)
+	return _figure_like_ctx(c)
+
+
+## A column with a head (A-213: a figure's read): somewhere between 0.6 and 2.0 m the prop narrows to a neck under
+## 0.3 m across (the union of the triangles crossing that 10 cm slice), and above the neck it widens again to a head
+## at least 1.6x the neck but under 0.9 m across, the whole prop no taller than 2.3 m.
+func _figure_like_ctx(c: NetrunCutawayCtx) -> bool:
+	var holder := Node3D.new()
+	c.commit(holder, null, null, "P_")
+	var tris: Array[PackedVector3Array] = []
+	var top: float = 0.0
+	for ch in holder.get_children():
+		var f: PackedVector3Array = ((ch as MeshInstance3D).mesh as ArrayMesh).get_faces()
+		for k in range(0, f.size(), 3):
+			var t := PackedVector3Array()
+			for q in 3:
+				var p: Vector3 = f[k + q]
+				t.append(Vector3(p.x, -p.z, p.y))
+				top = maxf(top, p.y)
+			tris.append(t)
+	holder.free()
+	if top > 2.3 or tris.is_empty():
+		return false
+	var width_at := func(z0: float, z1: float) -> float:
+		var lo: float = INF
+		var hi: float = -INF
+		for t: PackedVector3Array in tris:
+			if maxf(t[0].z, maxf(t[1].z, t[2].z)) < z0 or minf(t[0].z, minf(t[1].z, t[2].z)) > z1:
+				continue
+			for p: Vector3 in t:
+				lo = minf(lo, p.x)
+				hi = maxf(hi, p.x)
+		return hi - lo if hi > lo else 0.0
+	var z: float = 0.6
+	while z < minf(2.0, top - 0.2):
+		var neck: float = width_at.call(z, z + 0.1)
+		if neck > 0.0 and neck < 0.3:
+			var head: float = width_at.call(z + 0.15, top)
+			if head >= 1.6 * neck and head < 0.9:
+				return true
+		z += 0.1
+	return false
+
+
+## Craft pass (A-220 panel: the street lamp's cone read as a hard flat triangle): the cone is a grid whose u runs 0..1
+## across its width at every height (the soft falloff reaches zero at both sides all the way down), not one quad.
+func test_lamp_cone_is_soft_edged() -> void:
+	var kit := NetrunModuleKit.new(def, 1)
+	var lamp: Node3D = kit.lamp(0.0, 3.0)
+	var cone: MeshInstance3D = lamp.get_node_or_null("LampCone") as MeshInstance3D
+	assert_not_null(cone, "the lamp has its cone")
+	if cone == null:
+		lamp.free()
+		return
+	var arr: Array = cone.mesh.surface_get_arrays(0)
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	assert_gt(verts.size(), 6 * 4, "a grid, not one quad")
+	var top_y: float = -INF
+	for v: Vector3 in verts:
+		top_y = maxf(top_y, v.y)
+	var u_top: Array[float] = []
+	for i in verts.size():
+		if is_equal_approx(verts[i].y, top_y):
+			u_top.append(uvs[i].x)
+	assert_almost_eq(u_top.min(), 0.0, 0.001, "u reaches 0 at the lamp end")
+	assert_almost_eq(u_top.max(), 1.0, 0.001, "u reaches 1 at the lamp end")
+	lamp.free()

@@ -44,11 +44,20 @@ var rv5_leg_px: float = 3.0
 var focus_only: bool = false
 var hover_px: float = 34.0
 var _hover_id: String = ""
+## B5 (sweep 5, HOUSE 3.8: the TARGET / STASHED plates on leader lines read as plain boxes): a stop's words are a white
+## vinyl word sticker at `word_step` beside its marker (no leader), each crew member stashed there a kraft one under it
+## at `crew_step` (the planning board's lane chips and crew post, RaidHoloPencil). The stickers live in `words`.
+var word_step: int = UiTheme.LABEL
+var crew_step: int = UiTheme.BODY
+var words: RaidWordStickers = null
 
 
 func _init() -> void:
 	name = "RaidNoirTags"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words = RaidWordStickers.new()
+	words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(words)
 
 
 func _input(event: InputEvent) -> void:
@@ -103,9 +112,10 @@ func _draw() -> void:
 	var mono: Font = load(Palette.FONT_MONO) as Font
 	if mono != null:
 		font = mono
-	var fs: int = look.tag_px
+	words.begin()
 	if rv5:
 		_draw_rv5()
+		words.end()
 		return
 	if threat.size() > 1:
 		_threat()
@@ -161,15 +171,18 @@ func _draw() -> void:
 			continue
 		if focus_only and not bool(t.get("active", false)) and String(t.get("id", "")) != _hover_id:
 			continue
-		var ink: Color = t["ink"]
 		var text: String = String(t["text"])
-		var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + look.tag_pad * 2.0
+		var wsz: Vector2 = RaidWordStickers.body_size(text, word_step)
 		var crew: PackedStringArray = t.get("crew", PackedStringArray())
-		var crew_h: float = crew.size() * (look.badge_r * 2.0 + look.tag_pad)
+		var crew_sz: Array[Vector2] = []
 		var crew_w: float = 0.0
+		var crew_h: float = 0.0
 		for cs in crew:
-			crew_w = maxf(crew_w, look.badge_r * 2.0 + look.tag_pad * 3.0 + font.get_string_size(tr("%s STASHED") % cs.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, look.badge_px).x)
-		var sz := Vector2(maxf(w, crew_w), fs * 1.6 + crew_h + (look.tag_pad if crew.size() > 0 else 0.0))
+			var cz: Vector2 = RaidWordStickers.body_size(tr("%s STASHED") % cs.to_upper(), crew_step)
+			crew_sz.append(cz)
+			crew_w = maxf(crew_w, cz.x)
+			crew_h += cz.y + look.tag_pad
+		var sz := Vector2(maxf(wsz.x, crew_w), wsz.y + crew_h)
 		# the candidates nearest first, and within a ring the side facing away from the route's centre first, so the
 		# stops' labels spread along the route instead of stacking on one side
 		var cands: Array[Rect2] = _LabelLayout.around(at, sz, Vector2(absf(look.tag_offset.x) * 0.6, absf(look.tag_offset.y) * 0.6), look.tag_rings, 24.0)
@@ -220,31 +233,20 @@ func _draw() -> void:
 		if not box.has_area():
 			continue
 		placed.append(box)
-		var r := Rect2(box.position, Vector2(w, fs * 1.6))
-		var lead: Vector2 = Vector2(clampf(at.x, r.position.x, r.end.x), r.end.y if at.y > r.end.y else (r.position.y if at.y < r.position.y else r.get_center().y))
-		var from: Vector2 = at + (lead - at).normalized() * (look.marker_r + 3.0)
-		if at.distance_to(lead) > look.marker_r + 3.0:
-			draw_line(from, lead, Color(ink, look.tag_leader_alpha), look.tag_leader_px, true)
-		draw_rect(r, Color(Palette.NOIR_SKY, 0.92))
-		draw_rect(r, ink, false, look.tag_edge_px)
-		draw_string(font, Vector2(r.position.x + look.tag_pad, r.get_center().y + fs * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
-		var by: float = r.end.y + look.badge_r + look.tag_pad
-		for cs in crew:
-			var bc := Vector2(r.position.x + look.badge_r, by)
-			draw_circle(bc, look.badge_r + look.tag_edge_px, Palette.NOIR_NODE_CYAN)
-			draw_circle(bc, look.badge_r, Palette.NOIR_SKY)
-			var ini: String = cs.left(1).to_upper()
-			var iw: float = font.get_string_size(ini, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-			draw_string(font, bc + Vector2(-iw * 0.5, fs * 0.36), ini, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.TEXT_HI)
-			var word: String = tr("%s STASHED") % cs.to_upper()  # TR
-			var ww: float = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.badge_px).x
-			var wr := Rect2(bc + Vector2(look.badge_r + look.tag_pad, -look.badge_px * 0.75), Vector2(ww + look.tag_pad * 2.0, look.badge_px * 1.5))
-			draw_rect(wr, Color(Palette.NOIR_SKY, 0.92))
-			draw_rect(wr, Palette.NOIR_NODE_CYAN, false, 1.0)
-			draw_string(font, Vector2(wr.position.x + look.tag_pad, wr.get_center().y + look.badge_px * 0.36), word, HORIZONTAL_ALIGNMENT_LEFT, -1, look.badge_px, Palette.NOIR_NODE_CYAN)
-			by += look.badge_r * 2.0 + look.tag_pad
+		# B5: the stop's word sticker at the box's top, its crew's kraft stickers under it; no leader (the box is laid
+		# round the marker, within tag_max_lead_px)
+		var tid: String = String(t.get("id", ""))
+		words.want("stop_%s" % tid, text, Vector2(box.position.x + wsz.x * 0.5, box.position.y + wsz.y * 0.5),
+			VinylSticker.Fill.WHITE, VinylSticker.Stock.GLOSS, word_step)
+		var by: float = box.position.y + wsz.y + look.tag_pad
+		for ci2 in crew.size():
+			var cz2: Vector2 = crew_sz[ci2]
+			words.want("crew_%s_%s" % [tid, crew[ci2]], tr("%s STASHED") % crew[ci2].to_upper(),  # TR
+				Vector2(box.position.x + cz2.x * 0.5, by + cz2.y * 0.5), VinylSticker.Fill.WHITE, VinylSticker.Stock.KRAFT, crew_step)
+			by += cz2.y + look.tag_pad
 	if not corp_plate.is_empty():
 		_corp_plate(font)
+	words.end()
 
 
 ## RV5: the legs (a dark under-stroke, then the stop colour) and the pins (stem from the road point, the marker lifted).

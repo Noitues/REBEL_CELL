@@ -106,6 +106,10 @@ func window_mat() -> ShaderMaterial:
 		_win_mat.set_shader_parameter(&"emit_k", def.window_emit)
 		var g: Color = def.mat("glass").get("albedo", Color(0.05, 0.07, 0.12))
 		_win_mat.set_shader_parameter(&"glass", Vector3(g.r, g.g, g.b))
+		var rf: Color = def.mat("glass").get("refl", Color(0.4, 0.5, 0.8))
+		_win_mat.set_shader_parameter(&"refl", Vector3(rf.r, rf.g, rf.b))
+		_win_mat.set_shader_parameter(&"refl_k", float(def.mat("glass").get("refl_k", 0.0)))
+		_win_mat.set_shader_parameter(&"dim_k", float(def.mat("glass").get("dim_k", 0.0)))
 	return _win_mat
 
 
@@ -614,7 +618,7 @@ func room_look(r: Dictionary) -> Dictionary:
 	return {"variant": v, "host": host, "mirror": bool(r.get("mirror", v % 2 == 1)), "temp": float(r.get("temp", tdef)),
 		"wear": int(r.get("wear", v / 2 % 4)), "back": int(r.get("back", fr / 9)), "key_side": int(r.get("key_side", (fr / 3) % 3)),
 		"dim": int(r.get("dim", fr % 3)), "soffit": int(r.get("soffit", int(u([rid, "soffit"]) * 3.0))),
-		"ladder": bool(r.get("ladder", u([rid, "ladder"]) < 0.3))}
+		"ladder": bool(r.get("ladder", u([rid, "ladder"]) < 0.3)), "rig": int(r.get("rig", 0))}
 
 
 ## Spike 7 (A-217): the interior set for a room of `kind` on `host` with `variant` (dims.interior: kind_sets lists the
@@ -622,6 +626,47 @@ func room_look(r: Dictionary) -> Dictionary:
 ## the def has none. Pure.
 func interior_set_of(kind: String, host: String, variant: int) -> String:
 	return interior_set_in(def.dims.get("interior", {}), kind, host, variant)
+
+
+## Craft pass: the light rig families set `set_name` may take (interior.rig.set_families: family names into
+## rig.families, the set's home first); [] when the set has one fixed hue (rig.cols). Pure.
+static func rig_families_in(it: Dictionary, set_name: String) -> Array:
+	return ((it.get("rig", {}) as Dictionary).get("set_families", {}) as Dictionary).get(set_name, [])
+
+
+## Craft pass: the hue of set `set_name`'s light rig `rig` (an index into its families, wrapping), else the set's fixed
+## rig.cols hue ("vault_b" lights as "vault"). Pure.
+static func rig_col_in(it: Dictionary, set_name: String, rig: int) -> Color:
+	var rd: Dictionary = it.get("rig", {})
+	var fams: Array = rig_families_in(it, set_name)
+	if not fams.is_empty():
+		var fc: Dictionary = rd.get("families", {})
+		var fn: String = String(fams[posmod(rig, fams.size())])
+		if fc.has(fn):
+			return fc[fn]
+	var cols: Dictionary = rd.get("cols", {})
+	return cols.get(set_name, cols.get(set_name.trim_suffix("_b"), Color(1.0, 0.8, 0.5)))
+
+
+## Craft pass: the family a room of set `set_name` on rig `rig` lights in (what reads as "the same rig" down a row): its
+## family name, else the family nearest its fixed hue (ties by name). Pure.
+static func rig_key_in(it: Dictionary, set_name: String, rig: int) -> String:
+	var fams: Array = rig_families_in(it, set_name)
+	if not fams.is_empty():
+		return String(fams[posmod(rig, fams.size())])
+	var fc: Dictionary = (it.get("rig", {}) as Dictionary).get("families", {})
+	var col: Color = rig_col_in(it, set_name, rig)
+	var best: String = set_name
+	var best_d: float = INF
+	var names: Array = fc.keys()
+	IdSort.sort_ids(names)
+	for fn: String in names:
+		var f: Color = fc[fn]
+		var dd: float = Vector3(f.r - col.r, f.g - col.g, f.b - col.b).length()
+		if dd < best_d:
+			best_d = dd
+			best = fn
+	return best
 
 
 ## The same lookup on a def's dims.interior dictionary `it` (the bridge uses it to keep adjacent rooms' sets apart). Pure.
@@ -717,10 +762,9 @@ func _interior(props: Node3D, rid: String, kind: String, rv: Dictionary, corp: b
 		return false
 	var it: Dictionary = def.dims.get("interior", {})
 	var rig: Dictionary = it.get("rig", {})
-	var cols: Dictionary = rig.get("cols", {})
 	# the set's rig hue ("vault_b" lights as "vault"), pulled toward the room's key (warm work / cool corp: contrast
 	# between neighbours, spike 6's warmth)
-	var set_col: Color = cols.get(set_name, cols.get(set_name.trim_suffix("_b"), Color(1.0, 0.8, 0.5)))
+	var set_col: Color = rig_col_in(it, set_name, int(rv.get("rig", 0)))
 	var col: Color = set_col.lerp(lp.get("key", set_col), float(rig.get("wash_temp_mix", 0.0)))
 	var plan: Array[Dictionary] = interior_plan(rid, set_name, x1 - x0, y1 - y0, zf - zb, int(rv["variant"]))
 	# spike 8: the hero and support in one pass, the clutter in its own (close-only) node
@@ -1241,9 +1285,9 @@ func sewer(x: float, y: float, r: float, hw: float, zc: float, length: float) ->
 
 ## A pipe gallery: a box void (x0..x1, y0..y1) open at the cut `zc`, `depth` deep, with pipes along x on brackets
 ## (colours by service) and a service light.
-func gallery(x0: float, x1: float, y0: float, y1: float, zc: float, depth: float) -> Node3D:
+func gallery(x0: float, x1: float, y0: float, y1: float, zc: float, depth: float, style: String = "") -> Node3D:
 	var root := Node3D.new()
-	root.name = "PipeGallery"
+	root.name = "PipeGallery" if style == "" else "Gallery_" + style
 	var conc: ShaderMaterial = surface("concrete_cut")
 	var zb: float = zc - depth
 	box_ab(root, "Floor", Vector3(x0, y0 - 0.25, zb), Vector3(x1, y0, zc), conc)
@@ -1251,7 +1295,10 @@ func gallery(x0: float, x1: float, y0: float, y1: float, zc: float, depth: float
 	box_ab(root, "Back", Vector3(x0, y0, zb - 0.25), Vector3(x1, y1, zb), surface("concrete_wall", 0.5, y0, y1, 2.0))
 	box_ab(root, "SideL", Vector3(x0 - 0.25, y0 - 0.25, zb - 0.25), Vector3(x0, y1 + 0.25, zc), conc)
 	box_ab(root, "SideR", Vector3(x1, y0 - 0.25, zb - 0.25), Vector3(x1 + 0.25, y1 + 0.25, zc), conc)
-	var pipes: Array = def.dims.get("gallery_pipes", [])
+	# craft pass (the under band read as tiling): a style picks its own runs (dims.gallery_styles.<style>.pipes: a conduit
+	# run's thin bundles, say) and its lamp spacing; the plain gallery keeps gallery_pipes
+	var sty: Dictionary = (def.dims.get("gallery_styles", {}) as Dictionary).get(style, {})
+	var pipes: Array = sty.get("pipes", def.dims.get("gallery_pipes", []))
 	for i in pipes.size():
 		var p: Dictionary = pipes[i]
 		var py: float = y0 + float(p["y"])
@@ -1266,8 +1313,16 @@ func gallery(x0: float, x1: float, y0: float, y1: float, zc: float, depth: float
 	# spike 5 (E7 inner light): caged bulkhead lamps at intervals, each with its own pool (no long strip: it smeared)
 	var gc: Color = def.light_presets.get("gallery", {}).get("key", Color(0.9, 0.95, 1.0))
 	var ge: float = float(def.light_presets.get("gallery", {}).get("key_e", 1.0)) * def.room_light_k
-	var lm: float = d("gallery_lamp_m") if d("gallery_lamp_m") > 0.0 else 5.0
+	var lm: float = (d("gallery_lamp_m") if d("gallery_lamp_m") > 0.0 else 5.0) * float(sty.get("lamp_k", 1.0))
+	gc = sty.get("lamp_col", gc)
 	var n: int = maxi(1, int((x1 - x0) / lm))
+	var jb: float = float(sty.get("box_m", 0.0))
+	if jb > 0.0:
+		# junction boxes on the back wall along the run (a conduit run's taps)
+		var jx: float = x0 + jb * 0.5
+		while jx < x1 - 0.4:
+			box(root, "JunctionBox", Vector3(jx, (y0 + y1) * 0.5, zb + 0.18), Vector3(0.5, 0.6, 0.3), surface("metal_dark"), false)
+			jx += jb
 	for i in n:
 		var lx: float = lerpf(x0, x1, (float(i) + 0.5) / float(n))
 		box(root, "Bulkhead", Vector3(lx, y1 - 0.1, zb + 0.12), Vector3(0.36, 0.14, 0.2), emit(gc, 3.0), false)
@@ -1565,13 +1620,21 @@ func wet_streak(parent: Node3D, x: float, w: float, z0: float, z1: float, col: C
 
 ## A lamp's cone of light in the rain haze: from (x, y_top, z) `top_w` wide down to grade `bot_w` wide.
 func cone(parent: Node3D, x: float, y_top: float, z: float, top_w: float, bot_w: float, col: Color, k: float) -> void:
+	# craft pass (A-220 panel: the cone read as a hard flat triangle): a grid over the trapezoid, u running 0..1 across
+	# its width at every height (one quad's affine uv bent the falloff into hard edges), so the glow shader's mode 2 fades
+	# it softly to both sides, from the lamp and toward the ground
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var pts: Array = [Vector3(-top_w * 0.5, y_top, z), Vector3(top_w * 0.5, y_top, z), Vector3(bot_w * 0.5, 0.0, z), Vector3(-bot_w * 0.5, 0.0, z)]
-	var uvs: Array = [Vector2(0.35, 0.0), Vector2(0.65, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)]
-	for i: int in [0, 1, 2, 0, 2, 3]:
-		st.set_uv(uvs[i])
-		st.add_vertex(Vector3(x, 0.0, 0.0) + (pts[i] as Vector3))
+	var nx: int = maxi(2, int(d("cone_cols")))
+	var ny: int = maxi(2, int(d("cone_rows")))
+	for j in ny:
+		for i in nx:
+			var q: Array[Vector2] = [Vector2(i, j), Vector2(i + 1, j), Vector2(i + 1, j + 1), Vector2(i, j + 1)]
+			for c: int in [0, 1, 2, 0, 2, 3]:
+				var uv := Vector2(q[c].x / float(nx), q[c].y / float(ny))
+				var w: float = lerpf(top_w, bot_w, uv.y)
+				st.set_uv(uv)
+				st.add_vertex(Vector3(x + (uv.x - 0.5) * w, y_top * (1.0 - uv.y), z))
 	var mi := MeshInstance3D.new()
 	mi.name = "LampCone"
 	mi.mesh = st.commit()

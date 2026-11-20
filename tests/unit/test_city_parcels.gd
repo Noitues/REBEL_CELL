@@ -219,6 +219,25 @@ func test_site_parcels_keep_their_footprint_and_carry_no_building() -> void:
 	assert_gt(found, 10, "the Site lots got their parcels")
 
 
+## BASE2a: lots the corridor rule clears (an elevated road, rail or wall over them) take no parcel: none of the made parcels' footprints reaches a cleared lot, and parcels away from them are the same.
+func test_no_parcel_reaches_a_corridor_cleared_lot() -> void:
+	var s: int = SEEDS[0]
+	var cs: CityStreets = _st[s]
+	var clear := {}
+	for bi in range(0, cs.blocks.count(), 25):
+		var r := cs.blocks.cells[bi]
+		clear[r.position + r.size / 2] = true
+	var base: CityParcels = _par[s]
+	var pc := CityParcels.make(cs.blocks, cs.zones, _pcfg, CityPlan.for_seed(s).city_seed, cs.mpc, PackedByteArray(), {}, clear)
+	assert_lt(pc.count(), base.count(), "parcels over the cleared lots are dropped")
+	for i in pc.count():
+		for l: Vector2i in clear:
+			var lot := PackedVector2Array([Vector2(l) * cs.mpc + Vector2.ONE * 0.1, Vector2(l.x + 1, l.y) * cs.mpc + Vector2(-0.1, 0.1), Vector2(l + Vector2i.ONE) * cs.mpc - Vector2.ONE * 0.1, Vector2(l.x, l.y + 1) * cs.mpc + Vector2(0.1, -0.1)])
+			assert_true(Geometry2D.intersect_polygons(pc.polys[i], lot).is_empty(), "no parcel reaches a cleared lot")
+	var again := CityParcels.make(cs.blocks, cs.zones, _pcfg, CityPlan.for_seed(s).city_seed, cs.mpc, PackedByteArray(), {}, clear)
+	assert_eq(again.count(), pc.count(), "deterministic")
+
+
 func test_storeys_are_whole_and_heights_follow_them() -> void:
 	for s in SEEDS:
 		var bl: CityBuildings = _bld[s]

@@ -3,7 +3,7 @@ extends Control
 ## RV5 marks in grease pencil (RaidHoloLook.marks_style "pencil"; STYLE_GUIDE 5.6 "routes and marks are grease
 ## pencil"): the same facts as the glow board, laid in the kit's materials. The route legs, the corp lanes and the
 ## stop / cell building outlines are wax (PencilSet, the one wax material); the stop pins, the lane count chips and the
-## crew post are vinyl stickers (VinylSticker: a disc with the stop's glyph, word stickers for "B x1" and "URSA POST").
+## crew post are vinyl stickers (VinylSticker: a disc with the stop's glyph, word stickers for "B x1" and "URSA").
 ## Stickers sit under the wax (PencilLint: no UI covers pencil). Full-rect over the view, the view's last child.
 ## `lay` takes everything in view px; marks and stickers no longer laid are wiped / freed. View only.
 
@@ -59,10 +59,16 @@ func lay(look: RaidHoloLook, legs: Array, lanes: Array, loops: Array, pins: Arra
 	var used: Dictionary = {}
 	var outs: Array[Rect2] = keep_out.duplicate()
 	var tops: Array[Vector2] = []
+	var shown: Array[bool] = []
 	for m in pins.size():
 		var pn: Dictionary = pins[m]
 		var top: Vector2 = (pn["at"] as Vector2) - Vector2(0.0, lift_px)
 		tops.append(top)
+		# B5 (sweep 5: the END . HQ heart sat on the supply tray's MINE price): a pin whose disc leaves the open board
+		# (`clip`) or touches a HUD rect (`keep_out`) is not laid; the stop strip names every stop
+		shown.append(pin_shown(top, pin_px, clip, keep_out))
+		if not shown[m]:
+			continue
 		var key: String = "pin_%s" % String(pn["mark"])
 		used[key] = true
 		var d: VinylSticker = _disc(key, String(pn["mark"]), pin_px, pn["ink"])
@@ -99,6 +105,8 @@ func lay(look: RaidHoloLook, legs: Array, lanes: Array, loops: Array, pins: Arra
 		hexl.append(core[0])
 		_lay("core", [hexl], GreasePencilMark.Ink.PLAN, look.pencil_core, w * look.pencil_core_k, SEED_STEM + 99, clip, outs)
 	for m2 in pins.size():
+		if not shown[m2]:
+			continue
 		var pn2: Dictionary = pins[m2]
 		_lay("stem_%d" % m2, [PackedVector2Array([pn2["at"], tops[m2] + Vector2(0.0, pin_px * 0.5)])], ink_of(look, pn2["ink"]),
 			pn2["ink"], w * look.pencil_loop_k, SEED_STEM + m2, Rect2(), [])
@@ -107,6 +115,18 @@ func lay(look: RaidHoloLook, legs: Array, lanes: Array, loops: Array, pins: Arra
 		if not used.has(key3):
 			(_made[key3] as Node).queue_free()
 			_made.erase(key3)
+
+
+## B5: whether a pin whose disc (`pin_px` across) is centred on `top` is laid: wholly inside `clip` (when it has area)
+## and clear of every rect of `keep_out`.
+static func pin_shown(top: Vector2, pin_px: float, clip: Rect2, keep_out: Array[Rect2]) -> bool:
+	var r := Rect2(top - Vector2(pin_px, pin_px) * 0.5, Vector2(pin_px, pin_px))
+	if clip.has_area() and not clip.encloses(r):
+		return false
+	for o in keep_out:
+		if o.intersects(r):
+			return false
+	return true
 
 
 ## Lays mark `key` in the wax of `ink` coloured `col` at `width_share` of the kit's width: `strokes` cut to `clip` (when

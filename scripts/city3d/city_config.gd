@@ -461,7 +461,8 @@ func _init() -> void:
 ## Meridian's yard and under Halcyon's eye beam, on the Grid too.
 @export var landmark_footprint_ground: float = 2.0
 @export var landmark_footprint_rise: float = 3.0
-@export var landmark_footprint_grow: int = 1
+## BASE2a (2026-11-19): 1 lot was 6 BU (10 m) of margin at the old lot; at the plate-scale lot (36.4 BU, 60 m) it cleared a 60 m ring round every landmark (Meridian: 34 lots under a 3-lot box). The lots under the walls are already whole lots, so no further margin.
+@export var landmark_footprint_grow: int = 0
 @export var landmark_footprint_skip: PackedStringArray = PackedStringArray(["beam"])
 
 @export_group("Buildings")
@@ -522,7 +523,8 @@ func _init() -> void:
 @export var plan_ramps_on: bool = true
 @export var plan_ramp_dedup_m: float = 120.0
 @export var ramp_road_only: bool = true
-@export var road_deck_offset_bu: float = 12.0
+## BASE2a (2026-11-19): 12 BU was 2 lots at the 6 BU lot; PG0 made the lot 36.4 BU and left it, so a vertex inside a road lot (up to 0.71 lot from its centre, 25.7 BU) failed it. Restated as 0.75 lot (27.3 BU): a deck must still lie on its own road's raster lots, one lot off fails.
+@export var road_deck_offset_bu: float = 27.3
 ## Round 42: the deck underside is this many BU under its walking surface (the clearance audit).
 @export var deck_thick_bu: float = 1.0
 ## G1 round 14: per-territory body tints (territory -> Color) and their share, so districts read apart at a squint; hotspot buildings darken by `neon_body_dark` at the centre (the screens gain contrast from their surroundings).
@@ -1804,10 +1806,11 @@ func _init() -> void:
 ## lot, at most `zr_to_yaw_max_deg` off the face's normal (the B street has no widened road, so the look may pass 45). The focus (on the face) never nearer than zr_to_d_min_bu (BU),
 ## the horizon at `zr_to_horizon` of the frame from the top by CityIsoCamera's measure (a lens shift, verticals stay vertical). Tuned on captures: the rendered lens shift is about
 ## 2.5x CityIsoCamera.project's (open, DECISIONS 2026-11-16), so 0.2 shows the shop row at mid-frame with the wet road below it.
+## BASE2a (2026-11-19): PG0 grew the lot from 6 to 36.4 BU but left these three lot counts at the 6 BU grain (street max 4, back 5, ahead 1 lot = 24 / 30 / 6 BU then, 145 / 182 / 36 BU now), so the final pose stood 2 to 4 lots from the face and landed in the Near band (ppb 20 and 7) instead of the Street band. Restated at the new grain: one street lot deep, 0.85 lot (31 BU) back, 0.25 lot (9 BU) ahead.
 @export var zr_to_across_share: float = 0.75
-@export var zr_to_street_max_lots: int = 4
-@export var zr_to_back_lots: float = 5.0
-@export var zr_to_aim_ahead_lots: float = 1.0
+@export var zr_to_street_max_lots: int = 1
+@export var zr_to_back_lots: float = 0.85
+@export var zr_to_aim_ahead_lots: float = 0.25
 @export var zr_to_yaw_max_deg: float = 68.0
 @export var zr_to_d_min_bu: float = 9.0
 @export var zr_to_horizon: float = 0.2

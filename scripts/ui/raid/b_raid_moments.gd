@@ -376,9 +376,7 @@ func _build_result(board: Rect2) -> void:
 	var kept: int = BRaidFacts.credits_kept(a)
 	if kept > 0:
 		row.add_child(_named(BRewardLook.result_sticker(tr("+%d cr") % kept, HELD, UiTheme.font_px(UiTheme.TITLE), -TILT_INCOMING), "CreditsKept"))
-	if int(a.get("heatAfter", 0)) != int(a.get("heat", 0)):
-		row.add_child(_named(_chip(tr("HEAT %d > %d") % [int(a.get("heat", 0)), int(a.get("heatAfter", 0))], Palette.HEAT_FLAGGED, GLASS,
-			Palette.display(), UiTheme.font_px(UiTheme.LABEL)), "HeatMoved"))
+	# CO2-b7 (A-210): the HEAT move is the HUD bar's gauge; no second chip here
 	if row.get_child_count() == 0:
 		row.free()
 		return

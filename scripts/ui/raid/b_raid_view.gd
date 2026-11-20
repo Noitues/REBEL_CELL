@@ -1585,7 +1585,9 @@ func _holo_process(delta: float) -> void:
 			board.queue_redraw()
 		# RC1: the wax was laid before the HUD's CORE chip (and the FREE CELLS chip under it) took their places: laid
 		# again once, when either rect differs from the ones it was cut against
-		if board.rv5_pencil and rv5_marks() and _rv5_pen != null and is_instance_valid(_rv5_pen) and _rv5_cut_key() != _rv5_cut_laid:
+		# B5: and when the pointer moves onto or off a lane (its count chip shows on hover only)
+		if board.rv5_pencil and rv5_marks() and _rv5_pen != null and is_instance_valid(_rv5_pen) and (_rv5_cut_key() != _rv5_cut_laid
+				or rv5_lane_hovered() != _rv5_lane_hover_laid):
 			_holo_dress(_board_rect())
 	if holo_moving():
 		_holo_t += delta * Motion.speed
@@ -1927,6 +1929,9 @@ var _rv5_pen: RaidHoloPencil = null
 ## RC1: the HUD plate rects (CORE chip, FREE CELLS chip) the wax was last cut against (_rv5_cut_key).
 var _rv5_cut_laid: Array[Rect2] = []
 var _rv5_lane_pts: Array = []
+## B5 (house rule 7, as the stop tags: words only on the stop fought or on hover): the lane whose count chip ("A x1") the
+## wax was last laid with ("" = none: at rest no lane chip shows).
+var _rv5_lane_hover_laid: String = ""
 var _rv5_groups: Array[Dictionary] = []
 var _rv5_cur_groups: Array[Dictionary] = []
 ## This pass's legs and pins in picture px (glow: RaidNoirTags draws them; pencil: RaidHoloPencil).
@@ -2231,14 +2236,14 @@ func _rv5_pencil(hl: RaidHoloLook, cam: CityIsoCamera, s: float) -> void:
 						hl.loop_grow_px * s, true):
 					loops.append({"pts": _shift(lp["pts"], bo), "ink": lp["ink"]})
 	var chips: Array = []
+	# B5: a lane's count chip only while the pointer is on that lane or its mouth (the intel card carries the counts)
+	_rv5_lane_hover_laid = rv5_lane_hovered()
 	for lb: Dictionary in board.holo_badges:
+		if String(lb["letter"]) != _rv5_lane_hover_laid:
+			continue
 		var txt: String = String(lb["letter"]) + (" x%d" % int(lb["n"]) if int(lb.get("n", 0)) > 0 else "")
 		chips.append({"key": "lane_%s" % String(lb["letter"]), "text": txt, "at": (lb["at"] as Vector2) + bo, "fill": VinylSticker.Fill.WHITE})
-	for po in board.model.posts():
-		var pc: int = int(po["cell"])
-		if pc >= 0 and pc < board.centers.size():
-			chips.append({"key": "post_%d" % int(po["oid"]), "text": "%s %s" % [String(po.get("cs", "")).to_upper(), tr("POST")],
-				"at": board.centers[pc] + bo, "fill": VinylSticker.Fill.WHITE, "stock": VinylSticker.Stock.KRAFT})
+	chips.append_array(post_name_chips(board.model.posts(), board.centers, bo, crew_shields_named()))
 	# the wax stays on the open board: under the game's top bar, above the tray (v6gP: cut at the HUD and the frame edge)
 	var free: Rect2 = _free_rect()
 	var top: float = 0.0
@@ -2253,6 +2258,59 @@ func _rv5_pencil(hl: RaidHoloLook, cam: CityIsoCamera, s: float) -> void:
 	if board.holo_free_rect.has_area():
 		outs.append(Rect2(board.holo_free_rect.position + bo, board.holo_free_rect.size).grow(4.0))
 	_rv5_pen.lay(hl, legs, lanes, loops, pins, chips, hl.pin_px * s, hl.pin_lift_px * s, hl.sticker_step, safe, outs, core)
+
+
+## B5 follow-up (one name per crew post): true while the playback feed draws each post's shield with its callsign
+## sticker under it (RaidFeedLayer._crew); the planning board's post sticker then stands down.
+func crew_shields_named() -> bool:
+	return feed != null and is_instance_valid(feed) and feed.is_visible_in_tree() and board != null 		and is_instance_valid(board) and not board.frame.is_empty()
+
+
+## B5 follow-up: the crew post name stickers the planning board lays, one per post on a cell (its callsign on kraft,
+## the same word the playback shield carries; never "<CS> POST" next to it). None while `shields_named` (the feed's
+## shield names the post then). `centers` board px, shifted by `off` into view px.
+static func post_name_chips(posts: Array, centers: Array, off: Vector2, shields_named: bool) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if shields_named:
+		return out
+	for po in posts:
+		var pc: int = int(po["cell"])
+		if pc >= 0 and pc < centers.size():
+			out.append({"key": "post_%d" % int(po["oid"]), "text": post_name(po), "at": (centers[pc] as Vector2) + off,
+				"fill": VinylSticker.Fill.WHITE, "stock": VinylSticker.Stock.KRAFT})
+	return out
+
+
+## B5 follow-up: a crew post's one name: its callsign, upper case (the playback shield's sticker reads the same).
+static func post_name(po: Dictionary) -> String:
+	return String(po.get("cs", "")).to_upper()
+
+
+## B5: the letter of the corp lane under the pointer (within the stop tags' hover_px of its wax path or its chip's
+## anchor; the nearest wins, ties by letter), "" when none. View px.
+func rv5_lane_hovered() -> String:
+	if board == null or not is_instance_valid(board) or not is_visible_in_tree():
+		return ""
+	return lane_under(get_local_mouse_position(), board.holo_badges, _rv5_lane_pts, board.position,
+		_noir_tags.hover_px if _noir_tags != null and is_instance_valid(_noir_tags) else 34.0)
+
+
+## B5: the letter of the lane nearest `at` within `reach` px: `badges` [{at, letter}] and `lanes` [PackedVector2Array] in
+## board px, shifted by `off` into `at`'s px; lane i is badge i's lane when both lists line up. "" when none is in reach.
+static func lane_under(at: Vector2, badges: Array[Dictionary], lanes: Array, off: Vector2, reach: float) -> String:
+	var best: String = ""
+	var bd: float = reach
+	for i in badges.size():
+		var letter: String = String(badges[i]["letter"])
+		var d: float = at.distance_to((badges[i]["at"] as Vector2) + off)
+		if i < lanes.size():
+			var ln: PackedVector2Array = lanes[i]
+			for j in range(1, ln.size()):
+				d = minf(d, at.distance_to(Geometry2D.get_closest_point_to_segment(at, ln[j - 1] + off, ln[j] + off)))
+		if d < bd or (is_equal_approx(d, bd) and best != "" and letter < best):
+			bd = d
+			best = letter
+	return best
 
 
 ## RC1: the HUD plates the wax is cut against that settle after the seat: the CORE chip's rect (view px; empty when

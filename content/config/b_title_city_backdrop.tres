@@ -6,8 +6,8 @@
 script = ExtResource("1")
 city_tiers = Array[bool]([false, true, true])
 default_corp = &"halcyon"
-ortho = 400.0
-lift = 20.0
+ortho = 2422.0
+lift = 121.0
 anchor = Vector2(0.88, 0.26)
 blur_px = 10.0
 ref_height = 1080.0

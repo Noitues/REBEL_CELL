@@ -574,12 +574,8 @@ func test_hud_has_no_side_panels_and_no_legend_strip() -> void:
 	assert_null(hud.find_child("StateLegend", true, false), "CO2-b1 (A-210): no state key under the street map")
 	var col: Node = hud.find_child("Column", true, false)
 	assert_eq(col.get_child_count(), 1, "the column is the hover card alone")
-	# hover an elite or rack room if the street has one in reach, else the first option
-	var pick: int = g.c.street.next_nodes()[0].id
-	for nd in g.c.street.nodes():
-		if (nd as StreetNodeState).is_elite():
-			pick = (nd as StreetNodeState).id
-			break
+	# CO2-b7 row 9a: the target line is the final rack's hover card, not a floating strip
+	var pick: int = BStreetInfo.final_node(g.c.street).id
 	hud.set_focus(pick, pick, pick)
 	assert_not_null(hud.find_child("TargetLine", true, false), "the final target is one line of the card")
 	var lpos := RegEx.create_from_string(r"\bL\d|R-\d")

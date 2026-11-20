@@ -67,6 +67,14 @@ func pencil_ink(c: Color) -> Color:
 func held_fill() -> Color:
 	return pencil_cell_held if pencil() else cell_held
 
+
+## B5 (sweep 5, 3 of 3 STYLE judges: the resting cells read as dark near-opaque slabs; the user: "brighten a bit"): a
+## cell's fill is the holo wire's own light at `cell_fill_a` x the ink's strength, not the cell's warm white. The cells sit
+## on the streets, which the holo city draws near black; a warm white film there read as a grey slab over the blue plate,
+## while the wire tint lifts the street toward the plate, so the cell reads as lit floor under its brighter edges.
+func cell_fill(ink: Color) -> Color:
+	return Color(wire, cell_fill_a * ink.a)
+
 @export_group("Body")
 ## Round 2 (panel: the body read as a flat blueprint against the v6g plates' volumetric holo city): the lit-holo body.
 ## `body_lit` off = the round 1 body (the parity tool compares). The fill's alpha rises x (1 + `body_h_k`) at
@@ -183,7 +191,8 @@ func held_fill() -> Color:
 ## item lifts its legal cells' edges, ticks and nodes by `cell_held_edge_k`, never the fill. Alphas are x the ink's.
 ## A-218b (the user: resting cells "Brighten a bit"): rest edges 0.6 at 1.8 px, ticks and nodes wider; the tick alpha
 ## is near 1 already, so the node drops to 0.9 to leave the held lift room (held edges 0.96 over 0.6 at rest).
-@export var cell_fill_a: float = 0.06
+## B5: the fill is the wire tint (cell_fill()) at 0.12, so the street under a cell lifts toward the plate.
+@export var cell_fill_a: float = 0.12
 @export var cell_edge_px: float = 1.8
 @export var cell_edge_a: float = 0.6
 @export var cell_tick_k: float = 0.22

@@ -27,9 +27,14 @@ void fragment() {
 		float r = length(uv - 0.5) * 2.0;
 		a = pow(clamp(1.0 - r, 0.0, 1.0), 2.2);
 	} else {
+		// a soft beam: a gaussian across (no edge line), brightest under the lamp, thinning to the ground, with a faint
+		// grain of rain haze so it is not one flat wedge
 		uv = clamp(uv, 0.0, 1.0);
-		float edge = clamp(1.0 - abs(uv.x - 0.5) * 2.0, 0.0, 1.0);
-		a = pow(edge, 1.6) * mix(1.0, 0.15, uv.y) * smoothstep(0.0, 0.08, uv.y);
+		float across = (uv.x - 0.5) * 2.0;
+		float beam = exp(-across * across * 3.2) * (1.0 - smoothstep(0.7, 1.0, abs(across)));
+		float along = mix(1.0, 0.1, smoothstep(0.0, 1.0, uv.y)) * smoothstep(0.0, 0.18, uv.y);
+		float haze = 0.85 + 0.15 * h(floor(uv.y * 40.0) + floor(uv.x * 9.0) * 7.0);
+		a = beam * along * haze;
 	}
 	ALBEDO = col * k * clamp(a, 0.0, 1.0);
 }

@@ -1,6 +1,12 @@
 """N3D A-220: a contact sheet of the modeled interiors, one row per room kind, one crop per interior set seen.
 
     python tools/netrun3d/a220_sheet.py <out.png> <capture dir> [<capture dir> ...]
+    python tools/netrun3d/a220_sheet.py --v2 <out.png> <gallery dir> <clean capture dir> [<clean capture dir> ...]
+
+v2 (the sheet without UI): the gallery capture (netrun_b4_capture --gallery: every kind's every set rendered alone,
+above grade and under grade) as a uniform grid, one row per kind, CELL_V2 px per cell; under it one full clean frame
+per seed (netrun_b4_capture --clean: <tag>_01_mid_run_stage.png, the stage alone: no HUD, overlay or hover) at
+FRAME_V2 px wide.
 
 Each capture dir holds one netrun_b4_capture --dump run: slice_<tag>.txt (the slice: each room's id, kind, interior),
 rooms_<tag>_close_hover.json and rooms_<tag>_mid_run.json (the rooms' px rects) and the shots <tag>_03_close_hover.png
@@ -43,7 +49,56 @@ def slice_rooms(path: Path) -> dict:
     return out
 
 
+CELL_V2 = (480, 320)
+FRAME_V2 = (1280, 720)
+LABEL_V2 = 26
+
+
+def main_v2(argv: list) -> int:
+    out, gdir, seeds = Path(argv[0]), Path(argv[1]), [Path(p) for p in argv[2:]]
+    cells = json.loads((gdir / "gallery.json").read_text(encoding="utf-8"))
+    rows = []
+    for k in KINDS:
+        row = [c for c in cells if c["kind"] == k]
+        row.sort(key=lambda c: (SETS[k].index(c["set"]) if c["set"] in SETS[k] else 99, c["set"], not c["up"]))
+        if row:
+            rows.append((k, row))
+    cols = max(len(r) for _, r in rows)
+    width = max(CELL_V2[0] * cols, FRAME_V2[0] * min(3, max(1, len(seeds))))
+    grid_h = (CELL_V2[1] + LABEL_V2) * len(rows)
+    frames_h = (FRAME_V2[1] + LABEL_V2) * ((len(seeds) + 2) // 3) if seeds else 0
+    sheet = Image.new("RGB", (width, grid_h + frames_h + LABEL_V2), (16, 14, 24))
+    dr = ImageDraw.Draw(sheet)
+    for j, (k, row) in enumerate(rows):
+        for i, c in enumerate(row):
+            x, y = i * CELL_V2[0], j * (CELL_V2[1] + LABEL_V2)
+            im = Image.open(gdir / c["file"]).convert("RGB").resize(CELL_V2, Image.LANCZOS)
+            sheet.paste(im, (x, y + LABEL_V2))
+            tag = "stub" if k in ("terminal", "vault") else ""
+            dr.text((x + 6, y + 6), "%s / %s  %s%s" % (k, c["set"], "above grade" if c["up"] else "under grade",
+                    ("  (" + tag + ")") if tag else ""), fill=(235, 235, 235))
+    y0 = grid_h + LABEL_V2
+    for n, d in enumerate(seeds):
+        # the stage's own picture (no top bar, HUD, overlay or hover), else the clean window shot
+        shot = next(iter(sorted(d.glob("*_01_mid_run_stage.png"))), None) or next(iter(sorted(d.glob("*_01_mid_run.png"))), None)
+        x, y = (n % 3) * FRAME_V2[0], y0 + (n // 3) * (FRAME_V2[1] + LABEL_V2)
+        if shot is None:
+            dr.text((x + 6, y + 6), "%s: no clean mid_run" % d.name, fill=(150, 150, 150))
+            continue
+        im = Image.open(shot).convert("RGB")
+        im = im.resize((FRAME_V2[0], round(im.height * FRAME_V2[0] / im.width)), Image.LANCZOS)
+        sheet.paste(im, (x, y + LABEL_V2))
+        dr.text((x + 6, y + 6), "%s mid_run (clean, full frame)" % shot.stem, fill=(235, 235, 235))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out)
+    print("sheet v2 %s: %d kinds, %d cells, %d frames, %s" % (out, len(rows), sum(len(r) for _, r in rows), len(seeds),
+                                                               str(sheet.size)))
+    return 0
+
+
 def main() -> int:
+    if sys.argv[1] == "--v2":
+        return main_v2(sys.argv[2:])
     out = Path(sys.argv[1])
     best = {}  # (kind, set) -> (area, image, box, label)
     for d in map(Path, sys.argv[2:]):
