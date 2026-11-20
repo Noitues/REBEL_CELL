@@ -15350,11 +15350,11 @@ cover about 0.104 of the land (2114 lot2).
   (zone_on). The site's room (the run's last rack, the vault flag) is a server_rack, which is zoned above grade, so it
   never lands under grade. No underground Site variant arises. Under-grade rooms (routers, terminals by zone) take the
   same per-kind sets.
-- **Open questions for the designer:**
-  - The event room's IV stand (a stub prop) trips the new tree-shape check. Stub sets are exempt; should it go when
-    events get their own sets?
-  - Shop nodes are drawn as the mainframe kind (the composer's mapping), so a shop shows a mainframe hall. Should
-    shops take the shop / shop_b sets instead?
+- **Decided (coordinator, 2026-11-19):**
+  - The event room's IV stand (a stub prop) trips the new tree-shape check. It stays with the event stub while events
+    are stubbed (A-217), and the stub sets keep their exemption. Revisit when events get their own sets.
+  - Shop nodes keep the mainframe mapping: in the game the shop is the Mainframe ("MAINFRAME // CLERK", "LEAVE THE
+    MAINFRAME"), so a shop room reads as the mainframe. The separate shop / shop_b sets are not wired.
 
 ## RC1: raid legal cells back to a single lot (port-b/rc1-single, 2026-11-19)
 - Designer A-218, "Return to single lots". `b_city_config.tres` `raid_cell_lots_min` 2 -> 1 and `site_raid_cell_lots` 2 -> 1; the schema defaults in `BCityConfigData` follow (schema change, checked in the RC1 block of `tools/schema_smoke_checks.gd`, which now also pins both defaults). A raid cell is now one lot of PG5's 36.36 BU (60.6 m plan, 50 m at the stack plot); the 9 x 5 window covers 9 x 5 lots, was 18 x 10.
