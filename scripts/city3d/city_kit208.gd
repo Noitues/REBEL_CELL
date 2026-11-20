@@ -31,6 +31,8 @@ const HOLO_MODE := 4
 const POOL_MODE := 8
 const SPILL_MODE := 9
 const WET_MODE := 10
+## A-223.5 beacon glow sprite (city_neon_haze.gdshader mode 11: hot core, red halo, horizontal flare, blink).
+const BEACON_MODE := 11
 ## Capped parts that are not pieces of their own (`_take`).
 const CAP_PARTS: Array[StringName] = [&"pools", &"spill"]
 ## The kit sign mode (city_neon.gdshader `kit_sign`) and its kinds: blade, board (+ the AD_LAYOUTS index), string lights.
@@ -41,8 +43,8 @@ const KIND_LIGHTS := 6
 const RES_TYPES: Array[StringName] = [&"rowhouse", &"walkup", &"res_slab", &"res_tower"]
 
 
-## The mast quads of `quads` (CityNeonKit.masts, "mast": true) with their tip diamonds amber or white (RECIPE 6: no red aircraft
-## lights) and their shafts a dim neutral; the other quads untouched. Returns a new array (the inputs are not changed).
+## The mast quads of `quads` (CityNeonKit.masts, "mast": true) with their tips in the beacon colour (A-223.5: red, bright; was RECIPE 6
+## amber / white) and their shafts a dim neutral; the other quads untouched. Returns a new array (the inputs are not changed).
 static func recolour_beacons(kc: CityKitConfigData, quads: Array[Dictionary]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for q: Dictionary in quads:
@@ -88,6 +90,45 @@ static func mast_overdraw(kc: CityKitConfigData, masts: Array[Dictionary], grow:
 		q["cat"] = "kit_beacon"
 		out.append(q)
 	return out
+
+
+
+## A-223.5: one glow sprite per mast of `masts` (CityNeonKit.masts: two crossed tip bars per mast), centred on the tip, its blink
+## phase a hash of the mast's building key (`prisms[own]`). Haze quads (mode 11), cat "kit_beacon_glow".
+static func beacon_glows(cfg: CityConfig, kc: CityKitConfigData, masts: Array[Dictionary], prisms: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if kc.beacon_cols.is_empty():
+		return out
+	var seen := {}
+	for q: Dictionary in recolour_beacons(kc, masts):
+		if not bool(q.get("tip", false)):
+			continue
+		var c := Vector3.ZERO
+		for p: Vector3 in q["pts"]:
+			c += p
+		c /= 4.0
+		var k := Vector3i(roundi(c.x * 8.0), roundi(c.y * 8.0), roundi(c.z * 8.0))
+		if seen.has(k):
+			continue
+		seen[k] = true
+		var own := int(q.get("own", -1))
+		var key: int = int(prisms[own]["key"]) if own >= 0 and own < prisms.size() else k.x * 7919 + k.z
+		var col: Color = (q["cols"] as Array)[0]
+		_glow(kc, out, own, c, col * (kc.beacon_glow_gain / maxf(kc.beacon_gain, 0.001)), key, 1.0 / cfg.fr_m_per_bu, kc.lod_px_beacon)
+	return out
+
+
+## A flat glow sprite in the screen plane (FACE_T across, up) centred on `c`: `beacon_glow_m` half-height, `beacon_flare` times as
+## wide, CUSTOM0 = (half-height BU, least half-height px, flare, core share) for the haze shader's size floor and core.
+## `lod_px`: the least screen px per BU at which it draws (the roof-corner glows drop out at map zoom, A-223.6).
+static func _glow(kc: CityKitConfigData, out: Array[Dictionary], n: int, c: Vector3, col: Color, key: int, mb: float, lod_px: float) -> void:
+	var r := kc.beacon_glow_m * mb
+	var w := FACE_T * (r * kc.beacon_flare)
+	var up := Vector3(0, r, 0)
+	var o := c + FACE_N * (0.3 * mb)
+	var q := _q([o - w - up, o + w - up, o + w + up, o - w + up], col, col, BEACON_MODE, lod_px, "kit_beacon_glow", n, _u(key, 91))
+	q["ck"] = Color(r, kc.beacon_glow_min_px, kc.beacon_flare, kc.beacon_core_share)
+	out.append(q)
 
 
 ## Every kit quad of the prisms `prisms` (S5 prisms only: a prism with no fields carries none), the street lots `streets`
@@ -777,6 +818,7 @@ static func _beacons(kc: CityKitConfigData, n: int, b: Dictionary, mb: float, ou
 	for i in 2:
 		var p: Vector2 = corners[i]
 		out.append(_q(_rect(Vector3(p.x, 0, p.y), FACE_T, -s, s, roof + 0.3 * mb, roof + 0.3 * mb + 2.0 * s), col, col, 0, kc.lod_px_beacon, "kit_beacon", n))
+		_glow(kc, out, n, Vector3(p.x, roof + 0.3 * mb + s, p.y), _pick(kc.beacon_cols, _u(key, 90)) * kc.beacon_glow_gain, key, mb, kc.lod_px_beacon_glow_corner)
 
 
 # --- 6. life -----------------------------------------------------------------------------------
