@@ -68,6 +68,9 @@ var rv5: bool = false
 var rv5_pencil: bool = false
 ## The holo layer's own marks this draw (board px: the core, its pips, the pieces, the badges, the post labels).
 var holo_blocked: Array[Rect2] = []
+## B5 (sweep 5, HOUSE 3.8: plain boxes on the playback): the holo layer's lane mouth chips and crew post labels as kit
+## word stickers (RaidHoloDraw asks for them while the board draws; made after the draw).
+var words: RaidWordStickers = null
 var _mouse: Vector2 = Vector2.INF
 var _pencil: PencilSet = null
 
@@ -121,6 +124,16 @@ func _cell_px() -> float:
 
 
 func _draw() -> void:
+	if words == null:
+		words = RaidWordStickers.new()
+		words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(words)
+	words.begin()
+	_draw_board()
+	words.end()
+
+
+func _draw_board() -> void:
 	if gs == null or rs == null or model == null or centers.is_empty():
 		return
 	var s: BRaidState = rs
