@@ -52,7 +52,7 @@ static func cells(b: BRaidBoard) -> void:
 			lit[int(c)] = true
 	var held_at: int = int(b.model.piece(b.held).get("at", -1)) if b.held != "" else -1
 	var ids: Array = legal_cells(b).keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	if b.rv5:
 		_cells_v5(b, ids, lit, held_at, k)
 		return
@@ -152,9 +152,9 @@ static func grid_of(cells: Array[Dictionary]) -> Dictionary:
 			if not nodes.has(ka) or rank > int(nodes[ka]["rank"]):
 				nodes[ka] = {"at": pa, "ink": cl["ink"], "rank": rank}
 	var ek_sorted: Array = edges.keys()
-	ek_sorted.sort()
+	IdSort.sort_ids(ek_sorted)
 	var nk_sorted: Array = nodes.keys()
-	nk_sorted.sort()
+	IdSort.sort_ids(nk_sorted)
 	var out_e: Array[Dictionary] = []
 	for ek2 in ek_sorted:
 		out_e.append(edges[ek2])

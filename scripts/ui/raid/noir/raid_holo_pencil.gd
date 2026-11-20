@@ -231,7 +231,7 @@ static func building_loops(all: Array[Dictionary], prisms: PackedInt32Array, cam
 					pts.append(p)
 		by_key[key] = pts
 	var keys: Array = by_key.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	var blobs: Array[PackedVector2Array] = []
 	for k in keys:
 		var hull: PackedVector2Array = Geometry2D.convex_hull(by_key[k])

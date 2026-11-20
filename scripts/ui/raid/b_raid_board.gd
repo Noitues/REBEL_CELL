@@ -331,7 +331,7 @@ func _draw_noir_cells() -> void:
 		seen[c] = true
 	var held_at: int = int(model.piece(held).get("at", -1)) if held != "" else -1
 	var ids: Array = seen.keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	for c in ids:
 		var ci: int = int(c)
 		if ci < 0 or ci >= polys.size():

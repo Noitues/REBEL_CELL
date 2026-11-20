@@ -49,7 +49,7 @@ static func duplicate_labels(root: Node) -> Dictionary:
 	for e in texts(root):
 		counts[e["key"]] = int(counts.get(e["key"], 0)) + 1
 	var keys: Array = counts.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	var out: Dictionary = {}
 	for k in keys:
 		if int(counts[k]) > 1:
@@ -74,7 +74,9 @@ static func non_kit_lines(root: Node) -> PackedStringArray:
 		if not ln.is_visible_in_tree() or _in_pencil_kit(ln):
 			continue
 		out.append(str(root.get_path_to(ln)))
-	out.sort()
+	var ids: Array = Array(out)
+	IdSort.sort_ids(ids)
+	out = PackedStringArray(ids)
 	return out
 
 
@@ -96,7 +98,9 @@ static func emissive_routes(root: Node) -> PackedStringArray:
 			continue
 		if _emits(g.material_override) or (g is MeshInstance3D and _mesh_emits(g as MeshInstance3D)):
 			out.append(str(root.get_path_to(g)))
-	out.sort()
+	var ids: Array = Array(out)
+	IdSort.sort_ids(ids)
+	out = PackedStringArray(ids)
 	return out
 
 
