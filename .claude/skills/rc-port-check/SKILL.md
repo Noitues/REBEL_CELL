@@ -13,7 +13,12 @@ the look is proven in Godot before it is locked.
 Check the hand-off has items 1–6 of the contract. Missing items: reply with the list, do not start porting.
 
 ## Comparing a capture
-1. Capture through `python tools/run_windowed.py` from a worktree, same seed, same camera as the plate's `_capture.json`.
+1. Capture from a worktree, same seed, same camera as the plate's `_capture.json`, through the lab capture server
+   (one warm quiet Godot; README "Lab capture server"):
+   `python tools/dev/lab_server.py capture --scene <lab.tscn> --seed <n> --size WxH --pose <p> [--zoom/--at/--position ...] --out <dir>/capture.png`
+   (prints `LAB_CAPTURE <png> ... total_ms=`). Iterate with more captures against the same server; run
+   `python tools/dev/lab_server.py stop` when done. Labs without the server hooks (or Movie Maker sequences) still go
+   through `python tools/run_windowed.py`.
 2. `python tools/dev/parity_sheet.py --ref <plate.png> --test <capture.png> --mask <plate_id.png> --out <dir> --band mean=8,p99=40`
    (bands per region come from the contract; values are 0–255 luminance-weighted RGB differences).
 3. Read `<dir>/parity.json` (verdict per region) and look at `<dir>/sheet.png` once. Report regions that fail with

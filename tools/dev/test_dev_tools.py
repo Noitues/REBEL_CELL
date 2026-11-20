@@ -241,5 +241,95 @@ class ParitySheet(unittest.TestCase):
             self.assertTrue((p / "o2" / "sheet.png").exists())
 
 
+class LabServer(unittest.TestCase):
+    """tools/dev/lab_server.py: request parsing (shared cases with lab_request.gd), state keys, own-PID checks."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(DEV))
+        import lab_server
+        cls.ls = lab_server
+
+    def test_shared_request_cases(self):
+        cases = json.loads((DEV / "lab_request_cases.json").read_text(encoding="utf-8"))["cases"]
+        self.assertGreater(len(cases), 20)
+        for c in cases:
+            with self.subTest(case=c["name"]):
+                err = self.ls.validate_request(c["req"])
+                if c["error"]:
+                    self.assertIn(c["error"], err)
+                else:
+                    self.assertEqual(err, "")
+
+    def _args(self, *argv):
+        import argparse
+        ns = argparse.Namespace(scene="res://tools/city/city_lab.tscn", frames=30, seed=None, size=None, arg=[],
+                                camera_json=None, pose=None, zoom=None, fov=None, at=None, position=None, rotation=None,
+                                look_at=None, out=None, ready_timeout=None)
+        for k, v in argv:
+            setattr(ns, k, v)
+        return ns
+
+    def test_build_request(self):
+        req = self.ls.build_request(self._args(("pose", "solace:grid"), ("size", "1280x720"), ("seed", 3),
+                                               ("at", "1.5, -2"), ("zoom", 300.0), ("arg", ["--day=1"]),
+                                               ("camera_json", '{"fov": 40}')), rid="r1")
+        self.assertEqual(req, {"id": "r1", "cmd": "capture", "scene": "res://tools/city/city_lab.tscn", "frames": 30,
+                               "seed": 3, "size": [1280, 720], "args": ["--day=1"],
+                               "camera": {"fov": 40, "pose": "solace:grid", "zoom": 300.0, "at": [1.5, -2.0]}})
+        for bad in (("size", "1280"), ("at", "1,2,3"), ("position", "a,b,c"), ("camera_json", "[1]"),
+                    ("camera_json", "{"), ("frames", -1), ("seed", -4), ("arg", ["day=1"])):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    self.ls.build_request(self._args(bad))
+        self.assertEqual(self.ls.parse_size(" 64 x 32 "), [64, 32])
+
+    def test_ids_sort_by_time(self):
+        a = self.ls.new_id()
+        time.sleep(0.01)
+        b = self.ls.new_id()
+        self.assertLess(a, b)
+        self.assertEqual(self.ls.validate_request({"id": a, "cmd": "ping"}), "")
+
+    def test_state_key_per_worktree(self):
+        k1 = self.ls.state_key(Path("D:/Godot/rebel_cell/.claude/worktrees/w1"))
+        self.assertEqual(k1, self.ls.state_key(Path("d:/godot/rebel_cell/.claude/worktrees/w1")))
+        self.assertNotEqual(k1, self.ls.state_key(Path("D:/Godot/rebel_cell/.claude/worktrees/w2")))
+        self.assertNotEqual(self.ls.state_key(Path("D:/a/w1")), k1)  # same folder name, other path
+        self.assertTrue(k1.startswith("w1_"))
+
+    def test_is_ours_needs_godot_and_creation_time(self):
+        st = {"pid": 1, "created": 1234}
+        self.assertTrue(self.ls.is_ours(st, (1234, "godot.exe")))
+        self.assertTrue(self.ls.is_ours(st, (1234, "Godot_v4.7-stable_win64.exe")))
+        self.assertFalse(self.ls.is_ours(st, (1235, "godot.exe")))  # PID reused by a later process
+        self.assertFalse(self.ls.is_ours(st, (1234, "python.exe")))
+        self.assertFalse(self.ls.is_ours(None, (1234, "godot.exe")))
+        self.assertFalse(self.ls.is_ours(st, None))
+        import os
+        me = self.ls.proc_identity(os.getpid())
+        if me is not None:  # Windows: this python is alive but never "ours"
+            self.assertFalse(self.ls.is_ours({"pid": os.getpid(), "created": me[0]}, me))
+            self.assertEqual(self.ls.kill_own({"pid": os.getpid(), "created": me[0]}).split()[0], "pid")
+
+    def test_refuses_main_checkout_and_bad_requests(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            (p / "project.godot").write_text("", encoding="utf-8")
+            (p / ".git").mkdir()
+            env_dir = p / "state"
+            import os
+            env = dict(os.environ, RC_LAB_SERVER_DIR=str(env_dir))
+            r = subprocess.run([PY, DEV / "lab_server.py", "--project", str(p), "--godot", "no-such-godot", "start"],
+                               capture_output=True, text=True, env=env, timeout=60)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("main checkout", r.stderr + r.stdout)
+            r = subprocess.run([PY, DEV / "lab_server.py", "--project", str(p), "--godot", "no-such-godot", "capture",
+                                "--scene", "res://a.gd"], capture_output=True, text=True, env=env, timeout=60)
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertIn("scene must be", r.stdout)
+            self.assertFalse((p / "override.cfg").exists())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

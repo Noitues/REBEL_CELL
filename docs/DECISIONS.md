@@ -15759,3 +15759,8 @@ Designer ruling 2026-11-20 (in chat): raid free cells fix = "Entry gap 3 to 4 lo
 - Fix (`BCityMap.raid_layout`, rules only): the plan ladder is tried at `raid_entry_gap` first, exactly as before; only if it all fails is the gap clamped one lower at a time (down to 1) and the ladder tried again. Windows that hold gap 4 are cut as before; the 176 other raids are unchanged.
 - Measured (tools/raid/rb1_free_cells, seeds 1-12, 180 raids, shipped config): all 180 build a stop-0 grid; free cells min 1 / median 5 / mean 5.61 / max 11; one-choice 4 (2.2%, was 43 = 24%); at most 2 free cells 5 (2.8%). The 4 clamped raids have one street lane (a second lane does not exist in their window), so 1 free cell each; the under-2% target is missed by those 4. A wider window or 2-lot cells would be a further designer call.
 - Test: `test_raid_route.gd` `test_entry_gap_is_clamped_only_where_the_window_cannot_hold_it`. No golden or digest moved (the raid and campaign goldens run on the page layouts, not city cuts); the netrun rules-only hash is untouched.
+## Designer ruling: the prototype session may run the tools/dev Python tools (2026-11-20)
+- The prototype (rules) session on game-v2 (`local_67f81938…`) worked under a "never run python" rule. The designer lifted it for the
+  workflow tools: "Yes, lift it". That session and its agents may run `tools/dev/*.py` (check.py, wait_for.py, logsum.py, godot_procs.py,
+  parity_sheet.py) and `tools/git/merge_drivers.py`, as plain file commands. Still banned everywhere: Python from stdin (`python -`) and
+  solvers outside `tools/run_solver.py`.
