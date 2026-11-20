@@ -223,6 +223,7 @@ func _ready() -> void:
 		vinyl.ambient_sweep = ambient_sweep
 		vinyl.sweep_primary = sweep_primary
 		vinyl.seed = hash(text) % 997
+		vinyl.show_behind_parent = true  # sweep 5: the state marks (the lock badge) draw over the vinyl, not under its word
 		add_child(vinyl)
 		_fit()
 	Settings.changed.connect(_refit_later)
