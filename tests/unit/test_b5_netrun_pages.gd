@@ -175,7 +175,7 @@ func test_the_loot_page_sits_on_the_won_site_and_ends_on_continue() -> void:
 	var waves := RunManager.netrun.is_waves()  # V1h: a v2 run keeps its cards in the Waves deck
 	var deck_of := func() -> Array: return RunManager.netrun.run.operative.waves_deck if waves else RunManager.netrun.run.operative.deck
 	var deck_before: int = deck_of.call().size()
-	(stickers.get_child(1) as Control).grab_focus()
+	pass  # FOCUS1: no UI focus (was: (stickers.get_child(1) as Control).grab_focus())
 	await _frames(1)
 	go.pressed.emit()
 	await _frames(2)

@@ -966,6 +966,10 @@ func _anim1() -> int:
 			missing += 1
 	print("ANIM-1: ui_motion.tres entries ", shipped.entries.size() if shipped != null else -1, " missing ", missing)
 	if shipped == null or missing != 0 or shipped.validate().size() != 0: fails += 1
+	# FOCUS1 (A-219.2, no UI focus): the focus scale is gone from the table and from the required ids.
+	var focus_scale_left: bool = UiMotionData.REQUIRED_IDS.has(&"focus_scale") or (shipped != null and shipped.find(&"focus_scale") != null)
+	print("FOCUS1: focus_scale still in the motion table ", focus_scale_left)
+	if focus_scale_left: fails += 1
 	fails += _art0_tier(shipped)
 	return fails + _art0()
 

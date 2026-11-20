@@ -178,6 +178,8 @@ func test_hq_status_is_badges_not_a_readout() -> void:
 
 
 func test_the_grid_is_a_site_card_not_a_list_and_every_site_is_reachable() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	var hq := _open(HQ)
 	hq.show_grid()
 	await _frames()
@@ -247,6 +249,8 @@ func test_raid_setup_shows_each_nodes_projected_outcome_without_a_text_wall() ->
 
 
 func test_raid_targets_are_pad_reachable_and_deploy_there() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	var c := _raid_campaign()
 	var hq := _open(HQ)
 	hq.show_raid()
@@ -270,6 +274,8 @@ func test_raid_targets_are_pad_reachable_and_deploy_there() -> void:
 
 
 func test_the_netrun_end_is_tags_and_a_stamp_that_takes_no_focus() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	var scene := _open(NETRUN)
 	scene.start_run(1)
 	RunManager.netrun.run.outcome = RunState.Outcome.COMPLETED
@@ -392,10 +398,12 @@ func _assert_modal(view: Control, label: String) -> void:
 
 
 func test_mainframe_modals_hold_focus_and_give_it_back() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	var scene := _shop_scene()
 	await _frames()
 	var shred := scene._panel.find_child("RemoveCard", true, false) as Control
-	shred.grab_focus()
+	pass  # FOCUS1: no UI focus (was: shred.grab_focus())
 	scene.open_remove()
 	var deck := scene.get_node("DeckView") as DeckView
 	await _assert_modal(deck, "DeckView")
@@ -433,6 +441,8 @@ func test_a_modal_keeps_hotkeys_from_the_route_behind_it() -> void:
 
 
 func test_hq_viewers_hold_focus_too() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	var hq := _open(HQ)
 	await _frames()
 	hq.open_loadout()

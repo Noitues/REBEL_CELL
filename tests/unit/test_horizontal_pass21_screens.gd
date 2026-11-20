@@ -519,7 +519,7 @@ func test_grid_side_column_scrolls_and_the_hq_says_there_is_more_below() -> void
 			if n is Button and (n as Button).is_visible_in_tree() and (n as Button).focus_mode != Control.FOCUS_NONE:
 				first = n
 		if first != null:
-			first.grab_focus()
+			pass  # FOCUS1: no UI focus (was: first.grab_focus())
 			await _frames()
 			assert_true(side.get_global_rect().grow(1.0).encloses(first.get_global_rect()), "the card's last button scrolls into view (text %.1f)" % scale)
 		hq.get_parent().queue_free()

@@ -33,7 +33,7 @@ func _init(p_kind: StringName, p_value: String, p_caption: String, tip: String =
 	value = p_value
 	caption = p_caption
 	name = "Stat_%s" % String(p_kind)
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL  # a grid's row of tiles fills its window
 	set_meta(UiFocus.META_NO_SCALE, true)
 	tooltip_text = UiTip.fold(p_caption + ("\n" + tip if tip != "" else ""))
@@ -73,7 +73,7 @@ func refit() -> void:
 func _draw() -> void:
 	var st := KitState.of(self)
 	var r := Rect2(Vector2(0, KitState.lift(st)), size)
-	var hot := st == KitState.HOVER or st == KitState.FOCUS
+	var hot := st == KitState.HOVER
 	var glass := PaletteSkins.chrome(Palette.TERMINAL_BG)
 	if hot:
 		glass = glass.lerp(PaletteSkins.chrome(Palette.NET_CYAN), UiTheme.FILL_SHIFT)

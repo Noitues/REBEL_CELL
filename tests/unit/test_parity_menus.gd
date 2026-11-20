@@ -149,6 +149,8 @@ func test_the_story_heads_the_tabs_when_a_campaign_has_one() -> void:
 
 
 func test_the_pad_switches_tabs_and_scrolls_the_page() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	var t := _title()
 	await _frames(2)
 	t.show_codex()
@@ -169,7 +171,7 @@ func test_the_pad_switches_tabs_and_scrolls_the_page() -> void:
 	assert_eq(_focus_down(book.page), back, "the page's down is Back")
 	book.show_section("Cards")  # a long section: it scrolls
 	await _frames()
-	book.page.grab_focus()
+	pass  # FOCUS1: no UI focus (was: book.page.grab_focus())
 	var e := InputEventAction.new()
 	e.action = &"ui_down"
 	e.pressed = true
@@ -270,6 +272,8 @@ func test_no_runs_is_the_designed_empty_card() -> void:
 
 
 func test_the_pad_walks_the_tiles_badges_and_cards() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	RunManager.profile = _stats_profile()
 	var t := _title()
 	await _frames(2)

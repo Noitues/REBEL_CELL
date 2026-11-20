@@ -1,9 +1,9 @@
 extends GutTest
 ## ART-0 F (Salvage S5; ported from art-pass W2 59b064e / 77c96df / ccf30fc, W8a a155849 /
 ## d91a26f; ART_BIBLE v1 §6, §10, §12 kept by v2, v2 §2.10): the kit's behaviour on main.
-## Every kit component has the six states; the focus brackets are 3 px at 7 px outside the
-## control (round 31, v2 Appendix C #15) and never change a minimum size; the pad focus scale
-## never reflows; PadGlyph draws every button of every glyph set, from area C's stored set;
+## Every kit component has the five states (A-219.2: no UI focus, so no focus brackets, no focus
+## box and no focus scale; replaces round 31 / v2 Appendix C #15's brackets and the pad scale);
+## PadGlyph draws every button of every glyph set, from area C's stored set;
 ## the prompt bar is glyph + verb; modals open and close in their budget, sit on a GlassScrim
 ## and a page never changes under one. M13's look tests are dropped (DECISIONS "Art
 ## direction — ART-0 kit behaviour (salvage S5, area F)").
@@ -49,9 +49,10 @@ func _components() -> Array[Control]:
 
 # --- §6 the six states -------------------------------------------------------------------------
 
-func test_every_component_exposes_all_six_states() -> void:
+## A-219.2: no UI focus, so five states (no FOCUS).
+func test_every_component_exposes_all_five_states() -> void:
 	var h := _holder()
-	assert_eq(KitState.ALL, [KitState.IDLE, KitState.HOVER, KitState.FOCUS, KitState.PRESSED, KitState.DISABLED, KitState.REFUSED])
+	assert_eq(KitState.ALL, [KitState.IDLE, KitState.HOVER, KitState.PRESSED, KitState.DISABLED, KitState.REFUSED])
 	for c in _components():
 		h.add_child(c)
 		assert_true(c.has_method(&"state"), "%s reports its state" % c.get_script().get_global_name())
@@ -75,11 +76,10 @@ func test_live_states_follow_the_control() -> void:
 	s.remove_meta(KitState.META_REFUSED)
 	s.disabled = false
 	assert_eq(s.state(), KitState.IDLE)
-	s.grab_focus()
-	await _frames(1)
-	assert_eq(s.state(), KitState.FOCUS)
+	s.mouse_entered.emit()
+	assert_eq(s.state(), KitState.HOVER)
 	KitState.set_pressed(s, true)
-	assert_eq(s.state(), KitState.PRESSED, "a press held shows over focus")
+	assert_eq(s.state(), KitState.PRESSED, "a press held shows over hover")
 	KitState.set_pressed(s, false)
 	assert_eq(KitState.lift(KitState.HOVER), -float(UiTheme.HOVER_LIFT), "hover lifts")
 	assert_eq(KitState.lift(KitState.PRESSED), float(UiTheme.PRESS_DROP), "pressed drops")
@@ -143,125 +143,27 @@ func test_force_native_shows_each_state_on_a_theme_button() -> void:
 	await _frames(1)
 
 
-# --- v2 §2.10 focus: brackets and the 1.03 scale ---------------------------------------------
+# --- A-219.2: no UI focus (replaces v2 §2.10's brackets and 1.03 scale) ---------------------------
 
-func test_focus_brackets_are_3_px_at_7_px_on_every_focus_type() -> void:
-	assert_eq(StyleBoxBrackets.THICKNESS, 3.0, "round 31: 3 px thick")
-	assert_eq(StyleBoxBrackets.OFFSET, 7.0, "round 31: 7 px outside")
-	assert_eq(StyleBoxBrackets.new().color, Palette.FOCUS, "lime FOCUS")
+func test_no_theme_type_draws_a_focus_box() -> void:
 	var th := UiTheme.build(1.0)
-	for kind in UiTheme.BRACKET_FOCUS_TYPES:
-		assert_true(th.get_stylebox(&"focus", kind) is StyleBoxBrackets, "%s focus is the brackets" % kind)
-	# A sticker (HotButton) draws no brackets and, A-217, no halo either (a kit sticker's focus is its peel-back curl).
-	var h := _holder()
-	var hot := Button.new()
-	hot.theme_type_variation = &"HotButton"
-	h.add_child(hot)
-	assert_true(hot.get_theme_stylebox(&"focus") is StyleBoxEmpty, "HotButton focus draws nothing over the sticker")
+	for kind in UiTheme.FOCUS_BOX_TYPES:
+		assert_true(th.get_stylebox(&"focus", kind) is StyleBoxEmpty, "%s focus draws nothing" % kind)
+	HighContrast.apply(th)
+	for kind in UiTheme.FOCUS_BOX_TYPES:
+		assert_true(th.get_stylebox(&"focus", kind) is StyleBoxEmpty, "%s: high contrast adds no focus box" % kind)
+	assert_false(ResourceLoader.exists("res://scripts/ui/kit/style_box_brackets.gd"), "the brackets are gone")
 
 
-func test_focus_brackets_draw_outside_and_never_change_min_size() -> void:
+func test_a_kit_button_takes_no_focus_and_never_scales() -> void:
 	var h := _holder()
-	var b := Button.new()
-	b.text = "CONTINUE"
+	var b := StickerButton.new("CONTINUE")
 	h.add_child(b)
 	await _frames(1)
-	var before := b.get_combined_minimum_size()
-	var sb := b.get_theme_stylebox(&"focus") as StyleBoxBrackets
-	assert_not_null(sb, "the theme's focus is the brackets")
-	assert_eq(sb.get_minimum_size(), Vector2.ZERO, "adds nothing to the size")
-	b.grab_focus()
-	await _frames(1)
-	assert_eq(b.get_combined_minimum_size(), before, "focus never changes the min size")
-	var r := Rect2(Vector2.ZERO, Vector2(120, 40))
-	var arms := StyleBoxBrackets.arm_rects(r.grow(StyleBoxBrackets.OFFSET))
-	assert_eq(arms.size(), 8, "four corners, two arms each")
-	var bound := arms[0]
-	for a in arms:
-		assert_false(r.grow(-0.01).intersects(a), "every arm sits outside the control")
-		assert_eq(minf(a.size.x, a.size.y), StyleBoxBrackets.THICKNESS, "3 px thick")
-		bound = bound.merge(a)
-	assert_eq(bound, r.grow(StyleBoxBrackets.OFFSET), "the brackets' outer edge is 7 px out")
-	assert_eq(sb._get_draw_rect(r), r.grow(StyleBoxBrackets.OFFSET + StyleBoxBrackets.THICKNESS + StyleBoxBrackets.KEYLINE))
-
-
-func test_high_contrast_thickens_the_brackets() -> void:
-	if TestScope.deferred():
-		pending(TestScope.REASON)
-		return
-	var th := UiTheme.build(1.0)
-	HighContrast.apply(th)
-	for kind in UiTheme.BRACKET_FOCUS_TYPES:
-		var sb := th.get_stylebox(&"focus", kind) as StyleBoxBrackets
-		assert_eq(sb.thickness, float(HighContrast.HC_FOCUS_BORDER), "%s: thicker for 3 m" % kind)
-		assert_eq(sb.color, HighContrast.FOCUS)
-	Settings.set_high_contrast(true)
-	assert_eq(StyleBoxBrackets.current_thickness(), float(HighContrast.HC_FOCUS_BORDER), "drawn brackets too")
-	Settings.set_high_contrast(false)
-	assert_eq(StyleBoxBrackets.current_thickness(), StyleBoxBrackets.THICKNESS)
-
-
-func test_focus_scale_is_1_03_about_the_centre_and_never_reflows() -> void:
-	if TestScope.deferred():
-		pending(TestScope.REASON)
-		return
-	Motion.force_live = true
-	Settings.set_reduce_effects(true)  # the end state at once
-	Settings.set_pad_active(true)  # the scale is for pad focus (TV distance)
-	var h := _holder()
-	var box := VBoxContainer.new()
-	h.add_child(box)
-	var a := Button.new()
-	a.text = "ONE"
-	var b := Button.new()
-	b.text = "TWO"
-	box.add_child(a)
-	box.add_child(b)
-	await _frames(2)
-	var rect_b := b.get_rect()
-	var size_a := a.size
-	a.grab_focus()
-	await _frames(1)  # fixed-wait-ok: reduce effects is on, so the scale is its end state at once
-	assert_almost_eq(a.scale.x, Motion.amplitude(UiFocus.SCALE_MOTION), 0.001, "1.03 on focus")
-	assert_almost_eq(Motion.amplitude(UiFocus.SCALE_MOTION), 1.03, 0.0001)
-	assert_eq(Motion.entry(UiFocus.SCALE_MOTION).tier, UiMotionEntryData.Tier.T1_FEEDBACK, "a T1 motion")
-	assert_eq(a.size, size_a, "the size never changes")
-	assert_eq(a.pivot_offset, a.size * 0.5, "about its centre")
-	assert_eq(b.get_rect(), rect_b, "its neighbour never moves")
-	box.queue_sort()
-	await _frames(1)  # fixed-wait-ok: the sort, not a motion (reduce effects: end state at once)
-	assert_almost_eq(a.scale.x, 1.03, 0.001, "kept through a container sort")
-	b.grab_focus()
-	await _frames(1)  # fixed-wait-ok: reduce effects is on, so the scale is its end state at once
-	assert_almost_eq(a.scale.x, 1.0, 0.001, "back to rest when focus leaves")
-	assert_almost_eq(b.scale.x, 1.03, 0.001)
-	b.release_focus()
-	await _frames(1)
-
-
-func test_mouse_and_headless_focus_never_scale() -> void:
-	if TestScope.deferred():
-		pending(TestScope.REASON)
-		return
-	assert_eq(UiFocus.focus_scale(), 1.0, "headless keeps every rect exact")
-	Motion.force_live = true
-	Settings.set_pad_active(false)
-	assert_eq(UiFocus.focus_scale(), 1.0, "a mouse or keyboard player sees the brackets alone")
-
-
-func test_cards_and_tilted_controls_keep_their_own_focus_look() -> void:
-	var c := Button.new()
-	c.set_meta(UiFocus.META_NO_SCALE, true)
-	assert_false(UiFocus.scales_on_focus(c))
-	var t := Button.new()
-	t.rotation = 0.1
-	assert_false(UiFocus.scales_on_focus(t))
-	assert_true(UiFocus.scales_on_focus(autofree(Button.new())))
-	assert_false(UiFocus.scales_on_focus(autofree(Label.new())))
-	var card: ZineCard = add_child_autofree(ZineCard.new("JAM", 1, "Deal 8.", 0))  # in the tree: its parts free with it
-	assert_false(UiFocus.scales_on_focus(card), "a card lifts itself")
-	for n in [c, t]:
-		n.free()
+	assert_eq(b.focus_mode, Control.FOCUS_NONE, "no UI focus")
+	assert_eq(UiFocus.focus_scale(), 1.0, "nothing scales on focus")
+	assert_false(UiFocus.scales_on_focus(b))
+	assert_null(UiFocus.scaled_control(), "no control is held scaled")
 
 
 # --- §12 pad glyphs ------------------------------------------------------------------------------
@@ -395,7 +297,8 @@ func test_no_page_change_under_an_open_modal() -> void:
 	RunManager.scene_switching_enabled = true
 
 
-func test_a_confirm_sits_on_a_scrim_that_takes_the_page_clicks_and_traps_the_pad() -> void:
+## A-219.2: no pad trap (no UI focus); the dialog still takes the page's clicks.
+func test_a_confirm_sits_on_a_scrim_that_takes_the_page_clicks() -> void:
 	var h := _holder()
 	var page := Button.new()
 	page.text = "BEHIND"
@@ -422,20 +325,7 @@ func test_a_confirm_sits_on_a_scrim_that_takes_the_page_clicks_and_traps_the_pad
 	assert_eq(scrim.size, d.get_viewport_rect().size, "over the whole screen")
 	assert_eq(scrim.get_global_rect().position, Vector2.ZERO, "from the screen's corner")
 	assert_true(d.is_in_group(PageTransition.MODAL_GROUP))
-	# Pad reachability inside the modal: Yes and No, and never out to the page behind.
-	var start := get_viewport().gui_get_focus_owner()
-	assert_eq(start, d.no_button, "the safe answer takes focus")
-	var seen := {start: true}
-	var queue: Array = [start]
-	while not queue.is_empty():
-		var c: Control = queue.pop_front()
-		for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
-			var n := c.find_valid_focus_neighbor(side)
-			if n != null and not seen.has(n):
-				seen[n] = true
-				queue.append(n)
-	assert_true(seen.has(d.yes_button), "Yes is pad reachable")
-	assert_false(seen.has(page), "the page behind is not")
+	assert_null(get_viewport().gui_get_focus_owner(), "nothing takes focus")
 	d.no_button.pressed.emit()
 	await _frames(1)
 	assert_false(is_instance_valid(d) and d.is_inside_tree(), "No closes it")

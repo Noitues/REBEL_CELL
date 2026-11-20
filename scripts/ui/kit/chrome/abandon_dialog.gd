@@ -122,7 +122,6 @@ func require_hold() -> void:
 	hold_ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# The signal runs before the Button's own input: an accept taken here never presses it.
 	yes_button.gui_input.connect(_on_verb_input)
-	yes_button.focus_exited.connect(release_hold)
 
 
 ## How long the hold lasts (s): `dialog_hold_confirm`'s duration, raw.

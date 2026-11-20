@@ -18,12 +18,9 @@ const FOLD_SHARES: Array[float] = [0.7, 0.5, 0.35]
 const FOLD_MIN := 20
 
 
-## Shows `control`'s tooltip while it has focus (not while the mouse is over it).
-static func attach(control: Control) -> void:
-	if control.focus_entered.is_connected(_show_for.bind(control)):
-		return
-	control.focus_entered.connect(_show_for.bind(control))
-	control.focus_exited.connect(_hide_for.bind(control))
+## A-219: no UI focus, so no focus tip: a no-op (the ordinary tooltip shows on hover). Kept for the screens that call it.
+static func attach(_control: Control) -> void:
+	pass
 
 
 ## The tip on screen for `control` (null when none).

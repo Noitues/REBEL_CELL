@@ -11,6 +11,9 @@ const SCREEN := Rect2(0, 0, 1280, 720)
 const SCALES: Array[float] = [1.0, 1.6, 2.0]
 ## The title's campaign slots (title_scene.gd SLOTS).
 const SLOTS: Array[String] = ["1", "2", "3"]
+## A slot folder's 1-2 degree tilt round its centre moves its unturned rect's corner about a px (A-219.2: no slot is held
+## straight any more).
+const TILT_SLACK_PX := 2.0
 
 var _saved: Dictionary
 var _profile: ProfileState
@@ -167,48 +170,38 @@ func test_l47_saved_keeps_clear_of_the_ticker_and_the_prompts() -> void:
 ## Designer ruling 2026-10-06 (3): focus and hover on a sticker show the peel-back (the corner curl) only, never
 ## brackets. The pad's focus on the title's verbs and on the slots' LOAD peels the sticker as the mouse's hover does
 ## (the QA matrix's pad and mouse frames matched because the page's default focus peels BREACH / LOAD in both).
-func test_l57_pad_focus_peels_the_sticker_as_hover_does_and_draws_no_brackets() -> void:
+## A-219.2 (no UI focus): the mouse's hover peels a title sticker back; nothing takes focus and no brackets draw.
+func test_l57_hover_peels_the_sticker_and_nothing_takes_focus() -> void:
 	if TestScope.deferred():
 		pending(TestScope.REASON)
 		return
 	for scale in TestScope.scales(SCALES):
 		Settings.set_text_scale(scale)
-		Settings.set_pad_active(true)
 		var t := _title()
 		await _frames(3)
 		for i in t.verbs.size():
 			var v := t.verbs[i] as VerbSticker
 			if v.vinyl == null:
 				continue
-			v.grab_focus()
+			assert_eq(v.focus_mode, Control.FOCUS_NONE, "%.1f %s: takes no focus" % [scale, v.name])
+			v.mouse_entered.emit()
 			await _frames(1)
-			assert_true(v.has_focus(), "%.1f %s: the pad's focus" % [scale, v.name])
 			assert_eq(v.vinyl.state, VinylSticker.State.DISABLED if v.disabled else VinylSticker.State.HOVER,
-				"%.1f %s: focus peels the sticker back (the hover state)" % [scale, v.name])
+				"%.1f %s: hover peels the sticker back" % [scale, v.name])
 			assert_eq(v.find_children("PadFocus", "", true, false).size(), 0,
 				"%.1f %s: no focus brackets on a sticker" % [scale, v.name])
+			v.mouse_exited.emit()
+			await _frames(1)
+			if not v.disabled:
+				assert_eq(v.vinyl.state, VinylSticker.State.REST, "%.1f %s: the mouse gone, it lies flat" % [scale, v.name])
 		var breach := t.verbs[0] as VerbSticker
 		if breach.uses_art():
 			# The concept image's rounded die-cut sits inside its opaque rect: the fold reaches past that corner, so
-			# the flap the pad's focus peels shows as on a drawn sticker (it barely showed: the matrix's pad frame).
+			# the flap the hover peels shows as on a drawn sticker.
 			assert_gt(breach.vinyl._fold_inset, 0.0, "%.1f: BREACH's fold starts at its die-cut, not its rect's corner" % scale)
 			assert_almost_eq(breach.vinyl.peel_px() - breach.vinyl._fold_inset,
 				VinylSticker.peel_leg(breach.vinyl.body_rect.size.x, breach.vinyl.get_viewport_rect().size.y), 0.01,
 				"%.1f: the flap itself is the kit's leg" % scale)
-		var other := t.verbs[0] as VerbSticker
-		var live: VerbSticker = null
-		for v in t.verbs:
-			if not (v as VerbSticker).disabled and v != other:
-				live = v
-		if live != null:
-			other.grab_focus()
-			await _frames(1)
-			assert_eq(live.vinyl.state, VinylSticker.State.REST, "%.1f: a sticker the focus left lies flat" % scale)
-			Settings.set_pad_active(false)
-			live.mouse_entered.emit()
-			await _frames(1)
-			assert_eq(live.vinyl.state, VinylSticker.State.HOVER, "%.1f: the mouse's hover is the same peel-back" % scale)
-			live.mouse_exited.emit()
 		t.queue_free()
 		await _frames(1)
 
@@ -233,7 +226,8 @@ func _clear_slots() -> void:
 		RunManager.delete_slot(s)
 
 
-func test_l42_the_focused_slot_shows_its_name_and_load_whole_with_a_cue_for_the_rest() -> void:
+## A-219.2: no focus, so a slot scrolled into view (the wheel) shows whole; it keeps its tilt.
+func test_l42_a_slot_scrolled_to_shows_its_name_and_load_whole_with_a_cue_for_the_rest() -> void:
 	if not _fill_slots(3):
 		pending("a campaign already sits in slots 1-3")
 		return
@@ -249,14 +243,15 @@ func test_l42_the_focused_slot_shows_its_name_and_load_whole_with_a_cue_for_the_
 		assert_eq(cards.size(), 3, "three case files")
 		for k in [cards.size() - 1, 0]:
 			var card := cards[k] as CaseFileCard
-			card.load_button.grab_focus()
+			win.fit.scroll.ensure_control_visible(card)
 			await _frames(6)
 			view = win.fit.scroll.get_global_rect().grow(1.0)
-			assert_true(card.held(), "%.1f slot %s: the focused slot lies straight" % [scale, card.slot])
+			assert_false(card.held(), "%.1f slot %s: no slot is held straight (no focus)" % [scale, card.slot])
 			# G2R-3: at 2.0 a case file (folder + LOAD, DELETE and the pencil under it) is taller than the view
 			# on a 720p screen: one folder per page, so the view holds the actions and the folder pages with MORE ABOVE / BELOW.
 			assert_true(view.encloses(card.get_global_rect()), "%.1f slot %s: the whole case file %s (folder, LOAD, DELETE, pencil) in the view %s" % [scale, card.slot, card.get_global_rect(), view])
-			assert_true(view.encloses(card.folder.get_global_rect()), "%.1f slot %s: the whole folder %s in the view %s (its tab and name)" % [scale, card.slot, card.folder.get_global_rect(), view])
+			# (the folder keeps its 1-2 degree tilt round its centre: its unturned rect's corner moves ~1 px)
+			assert_true(view.grow(TILT_SLACK_PX).encloses(card.folder.get_global_rect()), "%.1f slot %s: the whole folder %s in the view %s (its tab and name)" % [scale, card.slot, card.folder.get_global_rect(), view])
 			var name_l := card.folder.find_child("CorpName", true, false) as Control
 			assert_true(view.encloses(name_l.get_global_rect()), "%.1f slot %s: the corporation's name shows" % [scale, card.slot])
 			assert_eq(card.folder.find_child("Facts", true, false) == null, scale >= 1.6, "%.1f slot %s: ICE / RUNS / FILED move to the tooltip from 1.6" % [scale, card.slot])
@@ -361,9 +356,9 @@ func test_l55_the_pause_header_stands_on_one_line_and_the_menu_on_screen() -> vo
 		await _frames(1)
 
 
-# --- L56 the options' focus brackets ---------------------------------------------------------------
+# --- L56 the options' rows under their headings (A-219.2: no focus brackets) --------------------------
 
-func test_l56_a_focused_rows_brackets_keep_off_the_heading_over_it() -> void:
+func test_l56_a_row_keeps_off_the_heading_over_it_and_draws_no_focus_box() -> void:
 	for scale in TestScope.scales(SCALES):
 		Settings.set_text_scale(scale)
 		var panel: SettingsPanel = add_child_autofree(SettingsPanel.new())
@@ -371,16 +366,15 @@ func test_l56_a_focused_rows_brackets_keep_off_the_heading_over_it() -> void:
 		panel.show_section("Accessibility")
 		await _frames(3)
 		var row := panel.reduce_check
-		row.grab_focus()
-		await _frames(1)
+		assert_eq(row.focus_mode, Control.FOCUS_NONE, "%.1f: the row takes no focus" % scale)
+		assert_true(row.get_theme_stylebox(&"focus") is StyleBoxEmpty, "%.1f: and draws no focus box" % scale)
 		var heading: Label = null
 		for c in row.get_parent().get_children():
 			if c is Label and (c as Label).text == tr("EFFECTS & MOTION").to_upper():
 				heading = c
 		assert_not_null(heading, "%.1f: the EFFECTS & MOTION heading over the first row" % scale)
-		var reach := StyleBoxBrackets.OFFSET + StyleBoxBrackets.current_thickness()
 		var words_bottom := heading.get_global_rect().end.y - heading.get_theme_stylebox(&"normal").content_margin_bottom
-		assert_lte(words_bottom, row.get_global_rect().position.y - reach + 0.5, "%.1f: the brackets' top arms below the heading's words" % scale)
+		assert_lte(words_bottom, row.get_global_rect().position.y + 0.5, "%.1f: the row below the heading's words" % scale)
 		panel.queue_free()
 		await _frames(1)
 

@@ -78,6 +78,8 @@ func test_the_pause_menu_has_a_scrim_over_the_route() -> void:
 
 
 func test_two_columns_of_stickers_each_in_its_role_colour() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	RunManager.new_campaign(1)
 	var menu: PauseMenu = add_child_autofree(PauseMenu.new())
 	await _frames()
@@ -123,6 +125,8 @@ func test_a_run_reads_abandon_run_in_the_same_slot() -> void:
 
 
 func test_focus_order_and_left_right_across_the_columns() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	RunManager.new_campaign(1)
 	var menu: PauseMenu = add_child_autofree(PauseMenu.new())
 	await _frames()

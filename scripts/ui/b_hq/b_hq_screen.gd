@@ -923,7 +923,7 @@ func _bare(move: String, words: String, size: Vector2) -> Button:
 	b.custom_minimum_size = size
 	b.tooltip_text = words
 	b.set_meta("words", words)
-	b.focus_mode = Control.FOCUS_ALL
+	b.focus_mode = Control.FOCUS_NONE
 	var none := StyleBoxEmpty.new()
 	for k in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		b.add_theme_stylebox_override(k, none)
@@ -1980,7 +1980,7 @@ func _page_arrow(nm: String, glyph: String, step: int, live: bool) -> Button:
 	b.text = glyph
 	b.custom_minimum_size = PAGE_ARROW
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	b.focus_mode = Control.FOCUS_ALL
+	b.focus_mode = Control.FOCUS_NONE
 	var edge: Color = Color(Palette.TEXT_MID, SECONDARY_EDGE_ALPHA) if live else Color(Palette.TEXT_LO, ROW_EDGE_ALPHA)
 	# B5: a live arrow is a filled cyan button (the pager reads at a glance)
 	b.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.cyan().darkened(0.35) if live else Color(Palette.INK, 0.4), edge, 1.0, 4))

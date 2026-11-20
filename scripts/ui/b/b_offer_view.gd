@@ -145,6 +145,7 @@ func _shop(o: StreetOfferState, op: BOperativeState) -> void:
 ## its ISSUE button. A refused sheet is dimmed, with the price, "need N cr" and the reason on hover.
 func _sheets(board: Control, o: StreetOfferState) -> void:
 	var x: float = SHEET_X
+	var at: int = 0
 	for k in o.buy:
 		var price: int = PriceRules.card_price(k, gs.K)
 		var why: Dictionary = gs.ss.shop_why("buy", k)
@@ -156,18 +157,22 @@ func _sheets(board: Control, o: StreetOfferState) -> void:
 			card.modulate.a = BShopLook.DISABLED_ALPHA
 			card.tooltip_text = BWords.why(why)
 		board.add_child(card)
-		var b: Button = _issue_button("buy", k, SHEET_SIZE.x, price, why)
+		var tag: KraftTag = _price_tag(price, _free, why, at)
+		var b: Button = _issue_button("buy", k, SHEET_SIZE.x - tag.size.x - UiTheme.SP_S, why)
 		_seat(b, Vector2(x, SHEET_TOP + SHEET_SIZE.y + UiTheme.SP_S))
 		_hover_read(card, "buy", k)
 		_hover_read(b, "buy", k)
 		board.add_child(b)
+		_hang(board, tag, Vector2(x + SHEET_SIZE.x, SHEET_TOP + SHEET_SIZE.y))
 		x += SHEET_PITCH
+		at += 1
 
 
-## The ISSUE button of a ware (`w` buy / buyimp / patch): the verb and the price (FREE on the free move for a program).
-func _issue_button(w: String, x: String, width: float, price: int, why: Dictionary, verb: String = "") -> Button:
+## The ISSUE button of a ware (`w` buy / buyimp / patch): the verb alone. The price hangs beside it on a kraft tag
+## (`_price_tag`): a value that changes is never on a sticker (FOCUS1, the kit's KraftTag).
+func _issue_button(w: String, x: String, width: float, why: Dictionary, verb: String = "") -> Button:
 	var word: String = verb if verb != "" else tr("ISSUE")
-	var b: VerbSticker = BVerb.sticker("%s  %s" % [word, tr("FREE") if _free and w == "buy" else tr("%d cr") % price], VerbSticker.Fill.YELLOW)
+	var b: VerbSticker = BVerb.sticker(word, VerbSticker.Fill.YELLOW)
 	b.name = "Move_%s_%s" % [w, x] if x != "" else "Move_" + w
 	b.set_meta("move", "%s:%s" % [w, x] if x != "" else w)
 	b.set_meta(SLOT_META, Vector2(width, ISSUE_H))
@@ -175,6 +180,20 @@ func _issue_button(w: String, x: String, width: float, price: int, why: Dictiona
 	var mv: String = String(b.get_meta("move"))
 	b.pressed.connect(func() -> void: intent.emit(mv))
 	return b
+
+
+## The offer's price as a kraft tag (the kit's KraftTag): FREE on the free move, else the credits; SHORT (faded, no red)
+## when the credits refuse it. Seeded by the offer's index, so the same offer always hangs the same way.
+func _price_tag(price: int, free: bool, why: Dictionary, index: int) -> KraftTag:
+	var state: KraftTag.State = KraftTag.State.SHORT if String(why.get("why", "")) == StreetSession.WHY_CREDITS else KraftTag.State.OK
+	return KraftTag.new(tr("FREE") if free else (tr("%d cr") % price).to_upper(), index, state)
+
+
+## Hangs `tag` from `foot` (the item's foot, the tag's body ending at its x), on `host`.
+func _hang(host: Control, tag: KraftTag, foot: Vector2) -> void:
+	tag.name = "PriceTag_%d" % tag.tag_seed
+	tag.position = Vector2(foot.x - tag.size.x, foot.y - tag.tie_point().y)
+	host.add_child(tag)
 
 
 ## CO2-b5: `b` (a verb sticker) seated at `at` in the slot its builder named (the old plate's rect).
@@ -219,9 +238,11 @@ func _implant_card(board: Control, o: StreetOfferState) -> void:
 	rl.size = Vector2(IMP_W - UiTheme.SP_S * 2.0, IMP_CARD_H - DIE_PX - UiTheme.SP_M - ISSUE_H - UiTheme.SP_S * 2.0)
 	rl.clip_text = true
 	card.add_child(rl)
-	var b: Button = _issue_button("buyimp", id, IMP_W - UiTheme.SP_S * 2.0, PriceRules.implant_price(id, gs.K), why)
+	var tag: KraftTag = _price_tag(PriceRules.implant_price(id, gs.K), false, why, o.buy.size())
+	var b: Button = _issue_button("buyimp", id, IMP_W - UiTheme.SP_S * 2.0 - tag.size.x - UiTheme.SP_S, why)
 	_seat(b, Vector2(UiTheme.SP_S, IMP_CARD_H - ISSUE_H - UiTheme.SP_S))
 	card.add_child(b)
+	_hang(board, tag, Vector2(IMP_X + IMP_W, IMP_TOP + IMP_CARD_H))
 	_hover_read(card, "buyimp", id)
 	_hover_read(b, "buyimp", id)
 
@@ -247,9 +268,11 @@ func _patch_roll(board: Control, o: StreetOfferState) -> void:
 	info.position = Vector2(tx, PATCH_TOP + UiTheme.font_px(UiTheme.LABEL) + UiTheme.SP_XS)
 	board.add_child(info)
 	var why: Dictionary = gs.ss.shop_why("patch", "")
-	var b: Button = _issue_button("patch", "", IMP_W, PriceRules.patch_price(o.patches, gs.K), why, tr("PATCH"))
+	var tag: KraftTag = _price_tag(PriceRules.patch_price(o.patches, gs.K), false, why, o.buy.size() + 1)
+	var b: Button = _issue_button("patch", "", IMP_W - tag.size.x - UiTheme.SP_S, why, tr("PATCH"))
 	_seat(b, Vector2(IMP_X, PATCH_TOP + HEART_PX + UiTheme.SP_L))
 	board.add_child(b)
+	_hang(board, tag, Vector2(IMP_X + IMP_W, PATCH_TOP + HEART_PX + UiTheme.SP_L - UiTheme.SP_S))  # beside the button: below it the deck panel covers the board
 	_hover_read(b, "patch", "")
 
 

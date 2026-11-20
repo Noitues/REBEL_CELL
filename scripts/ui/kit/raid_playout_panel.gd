@@ -125,8 +125,9 @@ func _init(p_grid_view: Control = null, log_size: Vector2 = Vector2(600, 120)) -
 	step_label.add_theme_color_override("font_color", Palette.TERMINAL_TEXT)
 	for s in [1.0, 2.0, 4.0]:
 		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 		b.name = "Speed%dx" % int(s)
-		b.focus_mode = Control.FOCUS_ALL
+		b.focus_mode = Control.FOCUS_NONE
 		b.text = "%dx" % int(s)
 		# ANIM-R6 C10: the speed playing is lit (a toggle), 1x at the start and after the end.
 		b.toggle_mode = true
@@ -136,6 +137,7 @@ func _init(p_grid_view: Control = null, log_size: Vector2 = Vector2(600, 120)) -
 		RaidSpeedStrip.style_button(b)
 		controls.add_child(b)
 	var skip := Button.new()
+	skip.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	skip.name = "Skip"
 	skip.text = tr("Skip")
 	skip.pressed.connect(skip_pressed)
@@ -658,8 +660,6 @@ func _finish() -> void:
 	speed = 1.0
 	_light_speed()
 	for b in controls():
-		if b.has_focus():
-			b.release_focus()
 		b.disabled = true
 	if fx != null and is_instance_valid(fx):
 		fx.release()

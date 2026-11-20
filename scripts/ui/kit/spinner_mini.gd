@@ -90,14 +90,12 @@ func make_pickable(start: int = 0) -> void:
 	pickable = true
 	chosen = clampi(start, 0, maxi(0, slices.size() - 1))
 	cursor = chosen
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	# the wheel draws its own focus (the cursor's slot), so the pad's focus scale leaves it be
 	set_meta(UiFocus.META_NO_SCALE, true)
 	KitState.track(self)
-	focus_entered.connect(func() -> void: cursor = chosen; queue_redraw())
-	focus_exited.connect(queue_redraw)
 	mouse_exited.connect(func() -> void: _hover = -1; queue_redraw())
 	queue_redraw()
 
@@ -258,7 +256,7 @@ func _draw_pick_marks(k: int, outline: PackedVector2Array) -> void:
 	if not slot_fits(k):
 		var shade := outline.slice(0, outline.size() - 1)
 		draw_colored_polygon(shade, Color(Palette.NIGHT_SKY, UNFIT_SHADE))
-	var st := KitState.FOCUS if has_focus() and k == cursor else (KitState.HOVER if k == _hover else KitState.IDLE)
+	var st := KitState.HOVER if k == _hover else KitState.IDLE
 	if st != KitState.IDLE:
 		draw_polyline(outline, KitState.edge_color(st), MARK_LINE, true)
 

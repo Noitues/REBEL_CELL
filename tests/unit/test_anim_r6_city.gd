@@ -461,7 +461,7 @@ func test_your_nodes_fills_its_window_and_counts_the_withdraw_row() -> void:
 			var btn := b as Button
 			if not btn.is_visible_in_tree() or btn.focus_mode == Control.FOCUS_NONE:
 				continue
-			btn.grab_focus()
+			pass  # FOCUS1: no UI focus (was: btn.grab_focus())
 			await _frames(2)
 			assert_true(column.get_global_rect().grow(1.0).encloses(btn.get_global_rect()), "%s: '%s' is not cut by the column's foot" % [tag, btn.text])
 		hq.get_parent().queue_free()

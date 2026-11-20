@@ -80,15 +80,13 @@ func _init(p_class: StringName = &"", p_operative: StringName = &"", p_name: Str
 	display_name = p_name
 	rank = p_rank
 	flat = true
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	custom_minimum_size = card_size()
 	size_flags_vertical = Control.SIZE_SHRINK_END  # it stands on the hand's foot; picked, it lifts into the room over it
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	mouse_entered.connect(_set_hot.bind(true))
 	mouse_exited.connect(_set_hot.bind(false))
-	focus_entered.connect(_set_hot.bind(true))
-	focus_exited.connect(_set_hot.bind(false))
 	MotionSkip.register_passive(self)  # ANIM-R6 D7
 	_photo = Control.new()
 	_photo.name = "Photo"
@@ -171,8 +169,6 @@ func _draw_over() -> void:
 		RaidPaper.draw_stamp(_over, pic.get_center(), tr(FLATLINED), roundi(STAMP_PX * o * 0.8), Palette.END_STAMP_RED, STAMP_TILT)
 	elif hire:
 		RaidPaper.draw_stamp(_over, pic.get_center(), tr(HIRE), roundi(STAMP_PX * o * 1.2), Palette.CELL_PINK, STAMP_TILT)
-	if has_focus():
-		KitState.draw_frame(_over, Rect2(Vector2(0, -lift()), size), KitState.FOCUS, false)
 
 
 ## A card's size at the current text scale.

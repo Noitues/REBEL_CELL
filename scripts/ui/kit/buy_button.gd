@@ -57,12 +57,8 @@ func _init(p_host: ZineCard = null, p_verb: String = "BUY") -> void:
 	pressed.connect(_press_host)
 	if host != null:
 		host.resized.connect(refit)
-		host.focus_entered.connect(refit)
-		host.focus_exited.connect(refit)
 		host.mouse_entered.connect(func() -> void: _hot = true; queue_redraw(); flap(true))
 		host.mouse_exited.connect(func() -> void: _hot = false; queue_redraw(); flap(false))
-		host.focus_entered.connect(flap.bind(true))
-		host.focus_exited.connect(flap.bind(false))
 	Settings.hints_changed.connect(refit)
 
 
@@ -89,9 +85,7 @@ func label_text() -> String:
 
 ## The pad button that buys (shown while the item has focus and a pad is in use).
 func pad_key() -> String:
-	if not Settings.pad_active or host == null or not host.has_focus():
-		return ""
-	return Settings.key_text(&"ui_accept")
+	return ""  # A-219: no focus, so no pad key on the focused item
 
 
 func _scale() -> float:

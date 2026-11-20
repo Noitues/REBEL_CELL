@@ -163,6 +163,8 @@ func test_b12_event_choices_take_number_keys() -> void:
 ## B6: after a pick the page holds (inert, dimmed) only while its offers fall; when it ends CONTINUE is live and Enter takes the lit
 ## sticker (MO2's "wait for the CARDS tick" never leaves the page held).
 func test_b6_continue_and_enter_work_once_the_pick_has_landed() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	var scene := await _netrun()
 	if Settings.reduce_effects:
 		Settings.set_reduce_effects(false)

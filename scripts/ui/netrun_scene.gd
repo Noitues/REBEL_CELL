@@ -489,7 +489,6 @@ func _demo_drag(id: String) -> void:
 		print("anim4b: %s has nothing to drag" % id)
 		return
 	var from := src.get_global_rect().get_center()
-	get_viewport().gui_release_focus()  # the focused tile's tip would cover the capture
 	layer.start_carry(src, false)
 	layer.point_at(from)
 	var r := layer.locate(layer.target(target_id))
@@ -666,9 +665,6 @@ func _hold_page(hold: float, dim: bool = false) -> void:
 		block.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_panel.add_child(block)
 		_drop_hover_tip()
-	var owner := get_viewport().gui_get_focus_owner() if get_viewport() != null else null
-	if owner != null and _panel != null and _panel.is_ancestor_of(owner):
-		owner.release_focus()
 	if _loot_hold != null and _loot_hold.is_valid():
 		_loot_hold.kill()
 	_loot_hold = create_tween()
@@ -1438,7 +1434,6 @@ func _set_panel(p: Control, glass: bool = true, screen_as: String = "") -> void:
 		p.focus_hand()  # the combat scene links and focuses its own hand
 	else:
 		UiWrap.fit(p)
-		UiFocus.link_layout(p)
 		if entering:
 			if not glass:
 				# ANIM-R1 M11: a page of windows over the city: its glass is the windows, so
@@ -1480,7 +1475,6 @@ func _settle_page(p: Control) -> void:
 		_settling = weakref(p)
 		get_tree().process_frame.connect(_poll_settle)
 		return
-	_focus_page(p)
 
 
 ## True while words type on screen (a page's or the subtitle's).
@@ -1504,35 +1498,12 @@ func _poll_settle() -> void:
 	if words_typing():
 		return
 	_stop_settle_poll()
-	_focus_page(p)
 
 
 func _stop_settle_poll() -> void:
 	_settling = null
 	if is_inside_tree() and get_tree().process_frame.is_connected(_poll_settle):
 		get_tree().process_frame.disconnect(_poll_settle)
-
-
-## A page's first focus: the control it names (FIRST_FOCUS_META: the Mainframe's first item,
-## ANIM-R3 A7: its prompt says "A Buy" and the focus sat on the socket list), else its first
-## usable control.
-func _focus_page(p: Control) -> void:
-	var first: Variant = p.get_meta(FIRST_FOCUS_META) if is_instance_valid(p) and p.has_meta(FIRST_FOCUS_META) else null
-	if first is Control and is_instance_valid(first) and (first as Control).is_inside_tree() \
-			and (first as Control).get_focus_mode_with_override() != Control.FOCUS_NONE:
-		_focus_now.call_deferred(p, first)
-		return
-	UiFocus.focus_first(p)
-
-
-## Untyped on purpose: the deferred call can land after the page was freed.
-func _focus_now(page, first) -> void:
-	if not is_instance_valid(page) or not is_instance_valid(first) or not (first as Control).is_inside_tree() \
-			or (first as Control).get_focus_mode_with_override() == Control.FOCUS_NONE:
-		return
-	var owner := get_viewport().gui_get_focus_owner()
-	if owner == null or not (page as Node).is_ancestor_of(owner):
-		(first as Control).grab_focus()
 
 
 ## B5 (integration review D8 / D9; designer ruling 6 "FIGHT WON + OURS NOW + CONTINUE on the dimmed fought Site"):
@@ -1689,7 +1660,6 @@ const EVENT_TINT_SHARE := 0.35
 
 
 ## The meta naming a page's first focus.
-const FIRST_FOCUS_META := &"first_focus"
 ## ANIM-R5 B2: subtitle lines the band holds on a screen (1 elsewhere).
 const SUBTITLE_LINES := {"event": 2, "run_end": 2}
 ## LOOT-04 (designer 2026-10-05): the pages over the title's blurred 3D city (their own look:
@@ -2416,8 +2386,7 @@ func _fill_route_choices(row: VBoxContainer) -> void:
 		# so the same node looks the same on the button and on the map.
 		IconMark.attach_map(b, CityMapOverlay.route_kind(int(node["type"]), bool(node["elite"])), ROUTE_NEXT_COLOR)
 		b.tooltip_text = UiTip.fold(route_tip(s, node, heat) + ((" " + tr(TWIN_TIP) % (int(twins[id]) + 1)) if twins.has(id) else ""))
-		# ART-7 3B: the focused choice's decrypted file shows in the node panel.
-		b.focus_entered.connect(show_node_panel.bind(id))
+		b.mouse_entered.connect(show_node_panel.bind(id))  # ART-7 3B: the hovered choice's decrypted file shows in the node panel
 		_route_buttons.append(b)
 		row.add_child(b)
 		if ahead_rows.has(i):
@@ -3125,8 +3094,6 @@ func close_gate(refocus: bool = false) -> void:
 	if gate != null and is_instance_valid(gate):
 		gate.queue_free()
 	gate = null
-	if refocus and not _route_buttons.is_empty() and is_instance_valid(_route_buttons[0]) and _route_buttons[0].is_inside_tree():
-		_route_buttons[0].grab_focus()
 
 
 ## Raid playout (GDD 7.2): threat markers animate over the Grid; 1x/2x/4x and skip. The
@@ -3477,8 +3444,6 @@ func toggle_heat_terminal() -> void:
 func close_heat_terminal(refocus: bool = true) -> void:
 	if heat_terminal != null and is_instance_valid(heat_terminal):
 		heat_terminal.queue_free()
-		if refocus and hud.heat_gauge.is_visible_in_tree() and hud.heat_gauge.focus_mode != Control.FOCUS_NONE:
-			hud.heat_gauge.grab_focus.call_deferred()
 	heat_terminal = null
 
 
@@ -3677,8 +3642,6 @@ func _build_reward_list(s: NetrunSession, ts: float, os: float) -> Control:
 		rise_rows.append(row)
 		if first == null:
 			first = row
-	if first != null:
-		first.grab_focus.call_deferred()
 	PressDip.rise(rise_rows)  # Plan 1 M6: the offers come in one after another, not all at once
 	return list
 
@@ -3871,7 +3834,6 @@ func _show_reward_page(offer_i: int) -> void:
 		sticker.grown_top_limit = _page_top  # 1B-STICKER F4: the zoom stays whole under the page's clip
 		var index: int = i
 		sticker.pressed.connect(func() -> void: choose_reward(index, slot_option.selected() if slot_option != null else -1))
-		sticker.focus_entered.connect(func() -> void: _loot_lit = sticker)
 		sticker.mouse_entered.connect(func() -> void: _loot_lit = sticker)
 		if slot_option != null and res is FirmwareData:
 			_mark_socket_fits(sticker, slot_option, id)
@@ -3967,9 +3929,8 @@ func _continue_loot(stickers: Control, slot_option: SpinnerMini) -> void:
 	if items.is_empty():
 		return
 	var at := 0
-	var owner := get_viewport().gui_get_focus_owner()
 	for i in items.size():
-		if items[i] == owner or items[i] == _loot_lit:
+		if items[i] == _loot_lit:
 			at = i
 	choose_reward(at, slot_option.selected() if slot_option != null else -1)
 
@@ -4422,12 +4383,6 @@ func _show_event() -> void:
 			calm = b
 		# ANIM-6: the outcome's chips pop when the choice is hovered or focused.
 		b.mouse_entered.connect(func() -> void: Motion.pop(row, &"event_outcome_pop"))
-		# F16: the lit plate and its acid edge are the focus's: hovering a choice focuses it, so one band follows
-		# both the arrow keys and the mouse.
-		b.mouse_entered.connect(func() -> void:
-			if not b.disabled and b.is_inside_tree() and not b.has_focus():
-				b.grab_focus())
-		b.focus_entered.connect(func() -> void: Motion.pop(row, &"event_outcome_pop"))
 	# Parity EVT-02: the stickers take EVENT_CHOICE_SHARE of the row, the chips the rest.
 	var chips_gap := EVENT_CHIPS_GAP * os
 	options.resized.connect(func() -> void: fit_event_choices(options, chips_gap))
@@ -4638,9 +4593,6 @@ func _poll_held_choices() -> void:
 	_held_text = null
 	if get_tree().process_frame.is_connected(_poll_held_choices):
 		get_tree().process_frame.disconnect(_poll_held_choices)
-	# E1: the pad has something to press once the choices act.
-	if first != null and first.is_inside_tree():
-		UiFocus.focus_first(first.get_parent(), true)
 
 
 ## True while the event's choices wait for its words (tests).
@@ -4865,7 +4817,7 @@ func _show_shop() -> void:
 			var price_i := int(prices[i])
 			# ANIM-R2 E9: pressing an item out of reach says why on the money itself.
 			item.gui_input.connect(func(ev: InputEvent) -> void:
-				if item.disabled and (ev.is_action_pressed(&"ui_accept") or (ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT)):
+				if item.disabled and ((ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT)):
 					price_refused(price_i))
 			item.set_meta(STOCK_META, i)
 			item.pressed.connect(func() -> void: buy(k, index, fw_slot.selected() if k == "firmware" else -1))
@@ -5051,9 +5003,6 @@ func _show_shop() -> void:
 				break
 		if first_item != null and not first_item.disabled:
 			break
-	if first_item != null:
-		first_item.focus_mode = Control.FOCUS_ALL
-		root.set_meta(FIRST_FOCUS_META, first_item)
 	var lay := func() -> void: _layout_shop(root)
 	root.resized.connect(lay)
 	board.resized.connect(lay)
@@ -5372,7 +5321,6 @@ func _shop_info_on(item: Control, label: Label, text: String) -> void:
 		if is_instance_valid(label):
 			label.text = line
 			label.add_theme_color_override(&"font_color", Palette.TERMINAL_TEXT)
-	item.focus_entered.connect(show)
 	item.mouse_entered.connect(show)
 
 
@@ -5636,12 +5584,9 @@ func _open_waves_overwrite(s: NetrunSession, stock_index: int) -> void:
 	close.pressed.connect(func() -> void: view.queue_free())
 	col.add_child(close)
 	_open_modal(view)
-	UiFocus.focus_first.call_deferred(view)
 
 
-## Opens a modal viewer over the netrun screen. The viewers hold focus themselves
-## (UiFocus.hold: the D-pad and A can't reach the Mainframe behind them; focus returns to the
-## tile that opened them on close).
+## Opens a modal viewer over the netrun screen (no UI focus: A-219.2).
 func _open_modal(view: Control) -> void:
 	add_child(view)
 	# ART-0 F (ported from art-pass W8a / W8c, §10): the viewer opens with the modal motion
@@ -6504,9 +6449,7 @@ func _mark_socket_fits(item: Control, mini: SpinnerMini, id: StringName) -> void
 		if is_instance_valid(mini):
 			mini.set_fits([] as Array[bool])
 	item.mouse_entered.connect(on)
-	item.focus_entered.connect(on)
 	item.mouse_exited.connect(off)
-	item.focus_exited.connect(off)
 
 
 ## Parity SHOP-06: which slots of the running operative's spinner Firmware `id` goes into, by
@@ -6697,9 +6640,6 @@ func _close_after_landing(view: Control, layer: DropLayer) -> void:
 		var v: Control = ref.get_ref()
 		if v != null and v.is_inside_tree() and v.has_method("close"):
 			v.call("close")
-			# The page was rebuilt under the viewer: focus its first control, as after a click.
-			if _panel != null and is_instance_valid(_panel):
-				UiFocus.focus_first.call_deferred(_panel)
 	var f: Dictionary = layer.last_flight if layer != null else {}
 	if f.is_empty() or not layer.flights.has(f):
 		shut.call()

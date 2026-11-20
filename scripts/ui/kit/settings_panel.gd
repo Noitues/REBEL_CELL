@@ -103,8 +103,6 @@ const SCREEN_ROOM := 150.0
 
 ## Why the last key pressed while rebinding was refused (Controls section).
 var _bind_note: Label = null
-## Set by a modal host (the pause menu): D-pad focus never leaves the panel.
-var trap_focus: bool = false
 ## One column always (set by a narrow host: the pause menu's MENU_SIZE).
 var compact: bool = false
 ## Where the Options were opened from (the header: "> PAUSED // OPTIONS"); translated.
@@ -164,7 +162,7 @@ var max_height: float = 0.0:
 		_queue_fit()
 ## The widest the panel may be (px; 0 = no cap): the host's room.
 var max_width: float = 0.0
-## The foot's hints (the reset line, the `toggle [ENTER]` key hint, "saved to profile"):
+## The foot's hints (the reset line, "saved to profile"; A-219.2: no `toggle [ENTER]` hint, no row holds focus):
 ## shown below STACK_FROM; at big text they give their rows to the section (the keys still work).
 var _hints: Array[Control] = []
 var _tabs: HFlowContainer
@@ -245,11 +243,13 @@ func _init() -> void:
 	_scale_block = _text_scale_block()
 	glitch_preview = HeatGlitchPreview.new()
 	mode_option = OptionButton.new()
+	mode_option.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	for m in MODE_WORDS:
 		mode_option.add_item(tr(m))
 	mode_option.select(Settings.window_mode)
 	mode_option.item_selected.connect(func(i: int) -> void: Settings.set_window_mode(i))
 	resolution_option = OptionButton.new()
+	resolution_option.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	for i in Settings.RESOLUTIONS.size():
 		var r: Vector2i = Settings.RESOLUTIONS[i]
 		resolution_option.add_item("%d x %d" % [r.x, r.y])
@@ -263,6 +263,7 @@ func _init() -> void:
 	log_check = _check(tr("System log strip at the foot of the screen"), Settings.system_log, Settings.set_system_log)
 	log_check.name = "LogCheck"
 	language_option = OptionButton.new()
+	language_option.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	var langs := Settings.available_languages()
 	for i in langs.size():
 		language_option.add_item(langs[i])
@@ -270,13 +271,14 @@ func _init() -> void:
 			language_option.select(i)
 	language_option.item_selected.connect(func(i: int) -> void: Settings.set_language(langs[i]))
 	# The foot (round 31): RESET TO DEFAULTS, Close (the pointer's way out; B / Esc close too),
-	# the key hint for toggling (CO2 batch 2 kit 2, mouse and keyboard only: no pad prompts; Close carries its Esc chip
-	# and RESET ALL TABS is its own button), "saved to profile".
+	# "saved to profile" (CO2 batch 2 kit 2, mouse and keyboard only: no pad prompts; Close carries its Esc chip and
+	# RESET ALL TABS is its own button; A-219.2: no toggle key hint, a click toggles a row).
 	var foot := HFlowContainer.new()
 	foot.name = "Foot"
 	foot.add_theme_constant_override("h_separation", 18)
 	box.add_child(foot)
 	reset_button = Button.new()
+	reset_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	reset_button.name = "ResetDefaults"
 	reset_button.text = tr(RESET_WORDS).to_upper()
 	reset_button.tooltip_text = UiTip.fold(tr(RESET_TIP))
@@ -289,6 +291,7 @@ func _init() -> void:
 	foot.add_child(reset_line)
 	_hints.append(reset_line)
 	var close := Button.new()
+	close.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	close.name = "Close"
 	close_button = close
 	close.pressed.connect(func() -> void: closed.emit())
@@ -298,12 +301,6 @@ func _init() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	foot.add_child(spacer)
-	var toggle := InputPrompt.make_pair(&"ui_accept", tr("toggle"))
-	toggle.name = "ToggleHint"
-	toggle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	toggle.set_meta(Fx.META_SAVED_AVOID, true)  # M14 12Q-MENUS: the SAVED stamp keeps off a prompt
-	foot.add_child(toggle)
-	_hints.append(toggle)
 	var saved := Chrome.caps_label(tr("saved to profile"), UiTheme.CAPTION, Palette.TEXT_LO)
 	saved.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	foot.add_child(saved)
@@ -418,6 +415,7 @@ func show_section(name: String) -> void:
 				var l := _labelled(tr(String(ACTION_LABELS.get(action, String(action)))))
 				grid.add_child(l)
 				var b := Button.new()
+				b.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 				b.text = _key_name(Settings.key_for(action))
 				var a: StringName = action
 				b.pressed.connect(func() -> void: begin_rebind(a))
@@ -429,6 +427,7 @@ func show_section(name: String) -> void:
 			_bind_note.custom_minimum_size.x = BIND_NOTE_WIDTH
 			_body.add_child(_bind_note)
 			var reset := Button.new()
+			reset.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 			reset.name = "ResetKeys"
 			reset.text = tr("Reset to defaults").to_upper()
 			reset.pressed.connect(func() -> void: Settings.reset_keybinds(); show_section("Controls"))
@@ -438,11 +437,6 @@ func show_section(name: String) -> void:
 				_body.add_child(w)
 	custom_minimum_size.x = WIDTH_TWO if (name == "Accessibility" and two_columns()) else one_column_width()
 	UiWrap.fit(self)
-	if trap_focus:
-		UiFocus.trap(self)  # inside the pause menu: focus stays in the panel
-	else:
-		UiFocus.link_layout(self)  # the section swapped its controls
-	UiFocus.focus_first(_body)
 	_queue_fit()
 
 
@@ -638,6 +632,7 @@ func _check(text: String, value: bool, setter: Callable) -> CheckButton:
 ## ART-0 C: a choice row: `words[i]` (keys) for `values[i]`; picking one calls `setter`.
 func _choice(node_name: String, words: Array, values: Array[StringName], current: StringName, setter: Callable) -> OptionButton:
 	var o := OptionButton.new()
+	o.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	o.name = node_name
 	for w in words:
 		o.add_item(tr(String(w)))
@@ -649,6 +644,7 @@ func _choice(node_name: String, words: Array, values: Array[StringName], current
 ## A slider in the v2 look: a cyan track and fill, a white grabber (round 31 TEXT SCALE).
 func _slider(text: String, lo: float, hi: float, step: float, value: float, setter: Callable) -> HSlider:
 	var s := HSlider.new()
+	s.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	s.name = text.replace(" ", "")
 	s.min_value = lo
 	s.max_value = hi
@@ -684,10 +680,16 @@ static func _grabber() -> Texture2D:
 	return _grab_tex
 
 
-## M14 12Q-MENUS: the room under a heading's words (px): the focus brackets' reach outside a row (their offset and
-## stroke), so a focused row's brackets never touch the heading over it.
+## M14 12Q-MENUS: the room under a heading's words (px). A-219: the focus brackets that set it are gone; the room is
+## kept (HEADING_CLEARANCE) so no settings layout moves.
 static func heading_clearance() -> float:
-	return StyleBoxBrackets.OFFSET + StyleBoxBrackets.current_thickness()
+	return HEADING_CLEARANCE * (HC_CLEARANCE_K if Settings.high_contrast else 1.0)
+
+
+## The room under a heading (px) and its high-contrast share (the old brackets' 7 px offset + 3 px stroke, 4 px under
+## high contrast).
+const HEADING_CLEARANCE := 10.0
+const HC_CLEARANCE_K := 1.1
 
 
 ## A section heading: terminal CAPS, cyan, caption step (round 31 "EFFECTS & MOTION").
@@ -793,7 +795,6 @@ func _ready() -> void:
 	if head != null:
 		head.text = "> " + window.title.to_upper()
 	_place_sticker()
-	UiFocus.focus_first(self)
 
 
 ## "Close [Esc]" / "Close [B]": the hint follows the device and the binds (H20).

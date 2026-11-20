@@ -67,6 +67,8 @@ func test_f7_the_scrim_takes_no_mouse_and_the_dialog_blocks_the_page_itself() ->
 
 ## F7: Enter and the pad's A press the focused answer (the safe one first), Left / Right reach the other answer.
 func test_f7_every_quit_answer_has_its_key() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	var title := await _title()
 	title.confirm_quit()
 	await _frames(14)
@@ -165,6 +167,8 @@ func _lit(scene: Control) -> Array[String]:
 
 
 func test_f16_the_lit_choice_follows_arrow_focus() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	var scene := await _event_scene()
 	var choices: Node = scene._panel.find_child("Choices", true, false)
 	var first := choices.get_child(0) as Button
@@ -182,6 +186,8 @@ func test_f16_the_lit_choice_follows_arrow_focus() -> void:
 
 
 func test_f16_hovering_a_choice_lights_it_and_takes_the_focus() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	var scene := await _event_scene()
 	var choices: Node = scene._panel.find_child("Choices", true, false)
 	var second := choices.get_child(1) as Button

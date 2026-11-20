@@ -67,10 +67,12 @@ func test_a_baked_verb_sticker_is_a_kit_sticker_whose_fold_cuts_its_corner_away(
 	var body := s.vinyl.body_rect
 	assert_almost_eq(body.size, s._art_body.size * k, Vector2(0.01, 0.01), "the fold's body is the die-cut")
 	assert_gt(body.position.x, art.position.x, "inside the image's shadow margin")
-	s.grab_focus()
+	s.mouse_entered.emit()
+	s.queue_redraw()
+	await _frames(1)
 	s.vinyl.complete_motion()
 	await _frames(1)
-	assert_eq(s.vinyl.state, VinylSticker.State.HOVER, "focus: the kit's peel-back")
+	assert_eq(s.vinyl.state, VinylSticker.State.HOVER, "hover: the kit's peel-back (A-219.2: no focus)")
 	var mat := s.vinyl.material as ShaderMaterial
 	assert_gt(float(mat.get_shader_parameter(&"peel_back")), 0.0, "the fold runs in the kit shader: the corner is cut away")
 	assert_eq(float(mat.get_shader_parameter(&"rim")), 0.0, "the image keeps its own rim")
@@ -238,9 +240,8 @@ func test_a_slot_folder_is_the_cells_own_file_lying_tilted_on_the_glass() -> voi
 	assert_between(absf(c.tilt), PaperLie.TILT_MIN_DEG, PaperLie.TILT_MAX_DEG, "D24: a seeded 1-2 degree tilt")
 	assert_eq(c.tilt, PaperLie.tilt_deg(CaseFileCard.TILT_SEED + 2), "seeded (the same every time)")
 	assert_almost_eq(c.folder.rotation_degrees, c.tilt, 0.001)
-	c.load_button.grab_focus()
-	await _frames(1)
-	assert_almost_eq(c.folder.rotation_degrees, 0.0, 0.001, "the focused slot lies straight")
+	assert_eq(c.load_button.focus_mode, Control.FOCUS_NONE, "A-219.2: LOAD takes no focus")
+	assert_false(c.held(), "so no slot is held straight")
 	assert_eq((c.load_button as VerbSticker).fill, VerbSticker.Fill.PINK)
 	assert_true((c.load_button as VerbSticker).sweep_primary, "the newest LOAD carries the page's sweep")
 	assert_eq((c.delete_button as VerbSticker).fill, VerbSticker.Fill.WHITE, "DELETE: the neutral white vinyl")
@@ -260,7 +261,7 @@ func test_the_pad_x_deletes_the_focused_slot_and_it_asks_first() -> void:
 	t.show_slots()
 	await _frames(4)
 	var card := t._panel.find_child("Slot1", true, false) as CaseFileCard
-	card.load_button.grab_focus()
+	pass  # FOCUS1: no UI focus (was: card.load_button.grab_focus())
 	await _frames(1)
 	var x := InputEventJoypadButton.new()
 	x.button_index = JOY_BUTTON_X
@@ -323,7 +324,6 @@ func test_the_codex_corporations_open_an_intercepted_holo_card_never_paper() -> 
 	assert_lt(stamp_r.position.y - card.global_position.y, DecryptedHoloPanel.STAMP_SLOT.y, "in the card's top corner (seen at 720 without scrolling)")
 	assert_false(stamp_r.intersects(header.get_global_rect()), "never over the header's words")
 	var first: StringName = book.holo_card.corporation
-	book.page.grab_focus()
 	var down := InputEventAction.new()
 	down.action = &"ui_down"
 	down.pressed = true

@@ -1980,6 +1980,14 @@
 		"res://tests/unit/test_kraft_tag.gd": {
 			"seconds": 6.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_a219_no_focus.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_focus1_no_focus.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
 		}
 	}
 }

@@ -71,12 +71,10 @@ func _init(p_asset_id: StringName = &"", p_name: String = "", p_integrity: int =
 	count = p_count
 	custom_minimum_size = card_size()
 	flat = true
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	mouse_entered.connect(func() -> void: _hot = true; queue_redraw())
 	mouse_exited.connect(func() -> void: _hot = false; queue_redraw())
-	focus_entered.connect(func() -> void: _hot = true; queue_redraw())
-	focus_exited.connect(func() -> void: _hot = false; queue_redraw())
 
 
 ## The card's size at the current text scale.

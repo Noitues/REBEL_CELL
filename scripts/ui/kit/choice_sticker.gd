@@ -3,9 +3,9 @@ extends Control
 ## ART-9 4A (ART_BIBLE v2 §4.11 "choices as sticker buttons"; round 31 `event_screen`): an event
 ## choice as the concept's plate sticker (event.plate_button: the dark plate, the yellow number
 ## tab, the white die-cut border, gloss and shadow; MainframeArt "plate", "plate_hover" when the
-## choice is hovered or focused) drawn behind the button's words, its middle stretched to the
+## choice is hovered) drawn behind the button's words, its middle stretched to the
 ## words, and the choice's number on the tab. `theme_for` gives the buttons' room and lettering
-## (a theme type, so the outcome row's room keeps it). A focused choice also gets the acid edge.
+## (a theme type, so the outcome row's room keeps it). A-219.2: no focus look.
 
 const TYPE := &"ChoiceSticker"
 ## The tab's width (px at scale 1), the words' lettering and the room round them.
@@ -23,6 +23,10 @@ const ART_RIGHT := 50.0
 
 var number: int = 1
 var text_scale: float = 1.0
+## The mouse is over the choice's button (its mouse_entered / mouse_exited; A-219.2: hover is the only lit state).
+var _hot: bool = false
+## The button whose mouse signals feed `_hot`.
+var _wired: Button = null
 
 
 func _init(p_number: int = 1, ts: float = 1.0) -> void:
@@ -34,10 +38,10 @@ func _init(p_number: int = 1, ts: float = 1.0) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 
-## True when the plate is drawn lit: its choice is focused or hovered (and not disabled).
+## True when the plate is drawn lit: its choice is hovered (and not disabled).
 func is_lit() -> bool:
 	var b := get_parent() as Button
-	return b != null and not b.disabled and (b.has_focus() or b.is_hovered())
+	return b != null and not b.disabled and _hot
 
 
 func _draw() -> void:
@@ -59,9 +63,15 @@ func _draw() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PARENTED:
 		var b := get_parent() as Button
-		if b != null:
-			for sig in [&"mouse_entered", &"mouse_exited", &"focus_entered", &"focus_exited"]:
-				b.connect(sig, queue_redraw)
+		if b != null and b != _wired:
+			_wired = b
+			b.mouse_entered.connect(_set_hot.bind(true))
+			b.mouse_exited.connect(_set_hot.bind(false))
+
+
+func _set_hot(on: bool) -> void:
+	_hot = on
+	queue_redraw()
 
 
 ## The theme with the choices' room and lettering at text scale `ts` (the plate is the art).
