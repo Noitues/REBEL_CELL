@@ -2383,6 +2383,8 @@ func _build_park_dress(m: CityModel) -> void:
 		var park_set := {}
 		for pl9 in park_list:
 			park_set[pl9] = true
+		for ol9: Vector2i in CityOpenLotKit.of(m.city_seed):
+			park_set[ol9] = true  # PG6: a dressed open lot (parking, plaza, monument) takes no lawn
 		var plan9 := CityPlan.for_seed(m.city_seed)
 		var is_w := func(i: int, j: int) -> bool: return plan9.a2 != null and cfg.city_rect.has_point(Vector2i(i, j)) and plan9.a2.is_water(i, j)
 		var tall_built := {}
@@ -2438,6 +2440,17 @@ func _build_park_dress(m: CityModel) -> void:
 			agi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_to_layer(&"props", agi)
 			park_dress_nodes.append(agi)
+	# PG6: the few open lots' placeholder props (parking, plaza with a fountain, monument); park lots are K_PARK (the park kit).
+	var olm := CityOpenLotKit.mesh(cfg, CityOpenLotKit.of(m.city_seed), m.terrain)
+	if olm != null:
+		var omi := MeshInstance3D.new()
+		omi.name = "OpenLots"
+		omi.mesh = olm
+		omi.material_override = _ground_mat
+		omi.layers = 1 << (WORLD_LAYER - 1)
+		omi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_to_layer(&"props", omi)
+		park_dress_nodes.append(omi)
 	var ms := CityParkDress.meshes(cfg, dress, m.terrain)
 	if ms["ground"] != null:
 		var mi := MeshInstance3D.new()

@@ -37,6 +37,9 @@ const CITY_BUILDINGS_STREAM: StringName = &"city_buildings"
 ## PG8a (procgen S8, Underground): the underground planner's per-edge draws (ground band jitter, a basement's extra level):
 ## ArtSeed.derive(city_seed, <name>, [edge key, ...]) per edge; never advances another stream.
 const CITY_UNDERGROUND_STREAM: StringName = &"city_underground"
+## PG6 (designer 2026-11-19, dense lots): the open-lot draws (which open lots stay open, each one's dressing type, an infill
+## building's draws): CityDraw.make(city_seed, <name>, [what, lot x, lot y]) per lot; never advances another stream.
+const CITY_OPEN_LOTS_STREAM: StringName = &"city_open_lots"
 ## R3 (GDD 7.2): the type of the n-th GUARD card an Elite win adds to the defense deck, made on demand from the campaign seed
 ## as `elite_guard_<n>` (n = cards added so far; never saved, never advances another stream).
 const ELITE_GUARD_STREAM_PREFIX := "elite_guard_"

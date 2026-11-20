@@ -65,6 +65,21 @@ func plan_k() -> float:
 	&"transport": Vector4(0.30, 0.30, 0.0, 0.40),
 }
 
+@export_group("Open lots (PG6)")
+## PG6 (designer 2026-11-19: "the city is supposed to be dense ... ok with a few of them which we can make parking lots or parks or
+## fountains or monuments"): the lots the raster leaves open by chance (bare ground in a block) take parcels and buildings.
+@export var open_fill: bool = false
+## The share of the block ground (open block cells of the street graph) left open by chance after the fill; the plate's own share
+## (zoned_a2.json, district lots with no building outside parks, plazas, landmarks and corridors) is about 0.02. Capped at 0.05.
+@export var open_lot_share: float = 0.0
+## The open lots' dressing: weight per type (OPEN_TYPES), one seeded draw per lot.
+@export var open_lot_weights: Dictionary = {}
+
+## PG6: the dressing types of an open lot (CityOpenLots).
+const OPEN_TYPES: Array[StringName] = [&"park", &"parking", &"plaza", &"monument"]
+## PG6: "a few" open lots (designer): the cap of `open_lot_share`.
+const OPEN_SHARE_MAX := 0.05
+
 
 ## The problems of this config (empty = valid).
 func validate() -> PackedStringArray:
@@ -86,4 +101,16 @@ func validate() -> PackedStringArray:
 		var v: Vector4 = use_mix[u]
 		if absf(v.x + v.y + v.z + v.w - 1.0) > 0.001 or v.x < 0.0 or v.y < 0.0 or v.z < 0.0 or v.w < 0.0:
 			out.append("City zones: use_mix %s must be non-negative and sum to 1." % u)
+	if open_lot_share < 0.0 or open_lot_share > OPEN_SHARE_MAX:
+		out.append("City zones: open_lot_share must be within 0 and %.2f." % OPEN_SHARE_MAX)
+	var wsum := 0.0
+	for t: Variant in open_lot_weights:
+		if not OPEN_TYPES.has(StringName(t)):
+			out.append("City zones: open_lot_weights has an unknown type %s." % t)
+		elif float(open_lot_weights[t]) < 0.0:
+			out.append("City zones: open_lot_weights %s must be at least 0." % t)
+		else:
+			wsum += float(open_lot_weights[t])
+	if open_fill and open_lot_share > 0.0 and wsum <= 0.0:
+		out.append("City zones: open lots need a positive weight.")
 	return out

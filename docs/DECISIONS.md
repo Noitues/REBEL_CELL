@@ -14774,3 +14774,28 @@ cover about 0.104 of the land (2114 lot2).
 
 - **BASE1 (2026-11-19): four red tests on port-campaign-b, fixed at their cause or restated at the plate-scale grain (PG5c).** (1) `test_aaa_street_look`: PG5 rescaled `netrun_art.tres` street / layout rules to the plate city, but the parity fixtures (`tools/netrun_art/tests/fixtures`, legacy 6 BU lot) still derive with them, so `derive_street` returned `"no frontage"` and the dressing read `derive["street"]` on an error dict. `NaFixture.use_legacy_scale()` / `restore_scale()` swap the cached shipped config for a copy with the pre-PG5 numbers around the test (before_all / after_all); the shipped config is untouched. The other fixture-derive tests (`test_na24_dressing`, `test_na21_parity`, ...) share the cause and can adopt the same two calls. (2) `test_b_city_campaign_mouse` 22 orphans: `BFightView._build_corp` removed the WON forecast panel and `queue_free`d it; off the tree and never shared, with a headless flow that runs a whole campaign inside one frame it was never freed. Now `free()`d. (3) `test_b_city_step_span`: at the 36 BU lot one step of the whole sweep (seed 7 E2 [33, 41, 42], 11 lots against 6) stays over after the bounded sweep; the assert is restated as "under 1 % of the steps" (the same bar as the bare street lot fallback), the offenders are printed. (4) `test_b_city_underground`: the "free building in reach" probe used `cell_index_at`, which since PG4 also answers for frontage alias lots; the placement searches the buildings' own lots (`_cell_at`), so the probe now does too. No rule code changed for 3 and 4.
 - **BASE1b (2026-11-19): ten more fixture-derive tests adopt `NaFixture.use_legacy_scale()` / `restore_scale()` (before_all / after_all).** The netrun_art parity fixtures are at the legacy 6 BU lot while the shipped `netrun_art.tres` is at plate scale (PG5c): `test_na11_layout_rules`, `test_na21_camera_pixels`, `test_na21_parity`, `test_na23b_street`, `test_na24_dress_parity`, `test_street_r2_builder`, `test_street_r2_parity`, `test_street_r2_streams`, `test_na23_route_view`, `test_na24_dressing`. Shipped config and rule code untouched. Still red, not fixture fallout: `test_netrun_street_integrated` (shipped config, seed 7 room 11: "the box is inside its own building's cell", a rules bug) and `test_netrun_frame_fit` ("the plate frame misses them" no longer holds: hard-coded room offsets are inside the larger plate-scale frame).
+
+## PG6: dense lots, a few open lots dressed (designer ruling 2026-11-19 evening; build core + view, port-b/pg6)
+Ruling: "the city is supposed to be dense but I am seeing lots of empty lots. I am ok with a few of them which we can make parking lots
+or parks or fountains or monuments or something." Then: "Lets make the changes please."
+- Census (D:/rc_tmp/port_b/pg6/census.md; map pose = the whole city rect, stack on, seeds 1 / 2 / 7). Inside the outer ring, open by
+  chance before: 8.4-8.9 % of the counted lots (bare 3.2-3.5 %, dropped 5.0-5.5 %: zone-park lots the Site / sliver rules set to
+  ground, block gaps with no parcel, yards). Plate (zoned_a2.json + a2_fields.npz): district lots with no building outside parks,
+  plazas, landmark footprints and corridors 1.8 % (core cells 2.3 %): the target is the plate's, `open_lot_share` 0.02 (under "a few",
+  the 5 % cap `OPEN_SHARE_MAX`).
+- Fill (the existing parcel / stack path): (1) `CityA2Builder._fill_open`: a K_BARE lot that is block ground of the street graph
+  (`CityStreets.block_cell`: open, no street class), not a corridor's cleared lot, not a Site, not the Solace territory, turns K_GROUND
+  before S4, so S4 / S5 build it at its block's land use. (Tried and dropped: a further ring of parcels in any court that holds a lot
+  centre; it closed only 20 lots per seed, raised the buildings from 14.6k to 21.6k against the plate's 14640 and overlapped
+  parcels.) (2) `CityA2Builder._settle_open` after S5: land = block ground lots + the bare lots inside the outer ring; a land lot with no surface
+  building (no record homed, no base footprint over its centre) is open; `open_lot_share` x land stay open (every bare one first: they
+  hold no block; then the ground ones by a seeded draw per lot), every other open ground lot takes a whole-lot building (`_extrusions`,
+  a Site lot's path). Unchanged by design: A2 parks, derived parks (promenade, embankment, corridor, hill), the corridors' cleared lots
+  (P0 rule 1), HQ rects, Sites (a Site with no surface building keeps its underground building), the Solace district.
+- Dressing: each open lot draws one type from `open_lot_weights` (park 0.35, parking 0.30, plaza 0.20, monument 0.15) by
+  CityDraw(`RngStreams.CITY_OPEN_LOTS_STREAM`, ["type", x, y]); a park turns K_PARK (CityParkKit lays it); the rest are
+  `lots_for(...)["open_lots"]` (lot -> type), drawn by the view's `CityOpenLotKit` as placeholder props in the city's colours:
+  parking (asphalt, bay stripes, a pay kiosk), plaza with a fountain (paving, basin, water, column), monument (paving, plinth, obelisk).
+  No people, no figures (A-213; art's guard: `test_co2_cohesion.test_open_lot_props_have_no_people`).
+- Schema (rule 8): `CityZonesConfigData.open_fill` / `open_lot_share` / `open_lot_weights` (+ OPEN_TYPES, OPEN_SHARE_MAX); defaults off (each off gives the previous city bit for bit); smoke check in `_pg2_city_configs`.
+  New stream `CITY_OPEN_LOTS_STREAM` (per-lot draws, never advances another stream).

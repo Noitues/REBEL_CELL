@@ -201,6 +201,25 @@ func test_shop_facade_bake_has_no_people() -> void:
 	assert_false(src.contains("os.path.join(gen, 'scene.py'), '--'"), "never the raw round 33 scene")
 
 
+## PG6 (A-213 guard, art 2026-11-19): the open lots' placeholder props and dressing types are object forms (an obelisk on a plinth, a
+## fountain, parking bays, a kiosk), never a statue, a figure or a seated shape; no type or prop names a person.
+func test_open_lot_props_have_no_people() -> void:
+	var banned: Array[String] = ["statue", "figure", "person", "people", "human", "bust", "seated", "sitter", "pedestrian", "crowd", "silhouette"]
+	var ids: Array[String] = []
+	for p: StringName in CityOpenLotKit.PROP_IDS:
+		ids.append(String(p))
+	for t: StringName in CityZonesConfigData.OPEN_TYPES:
+		ids.append(String(t))
+	for t: Variant in (load(CityZonesConfigData.CONFIG_PATH) as CityZonesConfigData).open_lot_weights:
+		ids.append(String(t))
+	for id in ids:
+		for b in banned:
+			assert_false(id.contains(b), "open-lot piece %s is no %s" % [id, b])
+	assert_true(CityOpenLotKit.PROP_IDS.has(&"monument_obelisk"), "the monument is an obelisk")
+	var src: String = FileAccess.get_file_as_string("res://scripts/city3d/city_open_lot_kit.gd")
+	assert_false(src.contains("_figure(") or src.contains("_statue(") or src.contains("_person("), "the kit has no figure builder")
+
+
 ## CO2 batch 2 (the terminal page's selection oval ran over its text): a choice column's loop rings its title line (the
 ## number circle and the title words) plus padding, with the title's corners inside, and stays off the column's body.
 func test_terminal_choice_loop_rings_its_title() -> void:

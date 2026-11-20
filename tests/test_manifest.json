@@ -133,6 +133,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_open_lots.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_pg2.gd": {
 			"seconds": 40.0,
 			"tier": "fast"

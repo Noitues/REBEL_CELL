@@ -12,7 +12,8 @@ extends Control
 ##   --site=dx,dy             LOOK Solace S2: the Solace Site landmark (the hospital) on the lot dx lots right, dy down of the HQ centre;
 ##                            the state `solace:site` frames it (ortho 90)
 ##   --stack=0                PG4p2: the procgen stack (field heights, street graph, parcels) off for this run, to compare frame times
-##   --day=1                  the day look (set_night_share 0); --shift=right,down moves the frame (lots along the screen axes); --zoom=<ortho BU>
+##   --seed=<n>               PG6: the city seed (CityPlan.b_campaign_seed) for this run
+##   --day=1               the day look (set_night_share 0); --shift=right,down moves the frame (lots along the screen axes); --zoom=<ortho BU>
 ## Prints CITYLAB lines; grep the log for ERROR.
 
 const CONFIG := preload("res://content/config/city_config.tres")
@@ -42,6 +43,8 @@ func _ready() -> void:
 		gen.pg_heights_from_field = false
 		gen.pg_streets_graph = false
 		gen.pg_parcels = false
+	if _args.has("seed"):
+		CityPlan.b_campaign_seed = int(_args["seed"])  # PG6: the city seed of this run (a lab, not the game)
 	if _args.has("quality"):
 		Settings.city_quality = int(_args["quality"])
 	if _args.has("size"):
