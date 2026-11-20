@@ -15534,8 +15534,10 @@ or parks or fountains or monuments or something." Then: "Lets make the changes p
     (ART-3 5e). Replaced by `CityRoofPropShapes` (generated in Godot: a tank on a solid plinth with its cap inside the rim, a bare mast
     with a flat amber / white light bar), behind `CityKitConfigData.roof_shapes_on` (ships ON: rule compliance, independent of `kit_on`).
     A first replacement mast with crossed arms read as a stick figure with its arms out in the captures, so the shipped mast has none.
-  - `CityShapeKit` roof feature 2 (a building mesh mast with a cross arm at 70 %, 10 % of the tower's height: the "pole with
-    shoulders" at the street pose, e.g. seed 7 street): art-owned (G1 rounds). The cross arm is dropped (a bare mast).
+  - `CityShapeKit` roof feature 2 (a building-mesh mast with a cross arm at 70 %, 10 % of the tower's height: a cross, which the
+    figure test flags as arms under a head): art-owned (G1 rounds). The cross arm is dropped (a bare mast).
+  - Not resolved: the seed 7 street pose's "pole on the green roof pad" (the judges' clearest case) is still there after all of the
+    above. It is in the buildings layer: hiding props / neon, every roof prop, landmarks and fx leaves it. Its source is not identified.
   - `CityNeonKit.masts` (a thin pole with a glowing diamond tip: a head on a stick): build-owned (PG4q). Patch handed over at
     D:/rc_tmp/city_kit/hooks/city_neon_kit_mast_a213.patch (the tip becomes two crossed flat bars, 1.1 x 0.18 BU);
     `CityKit208.recolour_beacons` already reads both tip shapes.
