@@ -10311,3 +10311,9 @@ H7C; the H7 golden is kept as `solace_raid_golden_h7.json` and reproduces byte f
 - New schema `scripts/data/tide_look_data.gd` (`TideLookData`, rule 8; smoke check `_b082_tide_look`) with the look numbers; palette TIDE_* tokens stay in palette.gd.
 - Art hooks: `CityMapCamera.shake(strength, secs)` (static view state, no-op under reduce motion; `shake_offset()` is what the page that frames the city adds)
   and `TideFx.wash(host, col)` (the CITY LOST overlay uses it). Both default to today's look: the shake strengths are 0 in tide_look.tres.
+
+## Designer ruling: the prototype session may run the tools/dev Python tools (2026-11-20)
+- The prototype (rules) session on game-v2 (`local_67f81938…`) worked under a "never run python" rule. The designer lifted it for the
+  workflow tools: "Yes, lift it". That session and its agents may run `tools/dev/*.py` (check.py, wait_for.py, logsum.py, godot_procs.py,
+  parity_sheet.py) and `tools/git/merge_drivers.py`, as plain file commands. Still banned everywhere: Python from stdin (`python -`) and
+  solvers outside `tools/run_solver.py`.
