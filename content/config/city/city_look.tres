@@ -88,7 +88,7 @@ win_mix_new = {
 &"shed": {&"sodium": 1.0}
 }
 lit_base = {
-&"rowhouse": 0.45, &"walkup": 0.5, &"res_slab": 0.5, &"res_tower": 0.48, &"office_slab": 0.25, &"office_tower": 0.28,
+&"rowhouse": 0.35, &"walkup": 0.38, &"res_slab": 0.36, &"res_tower": 0.32, &"office_slab": 0.25, &"office_tower": 0.28,
 &"corp_tower": 0.35, &"retail_box": 0.2, &"warehouse": 0.08, &"factory": 0.2, &"civic": 0.35, &"shed": 0.04
 }
 win_group = {
@@ -108,20 +108,22 @@ win_emit = Vector2(0.95, 1.7)
 ; keyframe's own ramp208 is (0.12, 0.12, 0.17) / (0.29, 0.28, 0.34) / (0.58, 0.55, 0.57), glow 0.07), the per-group window grid, dark
 ; unlit office / corp glass, the grime gain and the Cell district on the look's ramp.
 win_grid_m = {
-&"res": Vector4(3.3, 3.2, 1.4, 1.5),
+&"res": Vector4(3.3, 3.2, 1.1, 1.3),
 &"office": Vector4(3.6, 3.2, 3, 1.9),
 &"corp": Vector4(4.2, 3.2, 3.6, 1.9),
 &"ind": Vector4(6, 4, 2.4, 1.2),
 &"civic": Vector4(7.5, 3.6, 3, 1.6)
 }
-win_dark_groups = Array[StringName]([&"office", &"corp"])
-unlit_glass = Color(0.07, 0.1, 0.16, 1)
+win_dark_groups = Array[StringName]([&"res", &"office", &"corp", &"ind", &"civic"])
+unlit_glass = Color(0.08, 0.06, 0.12, 1)
 win_first_m = 3.2
 grime_gain = 1.6
 landmark_ramp_corps = Array[StringName]([&"rebel_cell"])
 ; fill3 (art, round 3): keep half the building's own hue under the swatch (the panel credited "before"'s per-building violet / teal / mauve),
 ; halve the look's window emission (fill2's lit walls read blown-out white), a mauve-violet ramp and mullioned office / corp panes.
-body_keep = 0.6
+body_keep = 0.75
+; fill5 (art, round 5): every window group's unlit panes are dark plum glass (fill4's pale unlit panes read as grey static at the district
+; pose); res panes 1.1 x 1.3 m with lit share about 0.32-0.38; 75 % body hue kept (the panel credits the per-building violet / teal / mauve).
 win_emit_k = 0.5
 ; fill4 (art, round 4): glass and concrete swatches warmed to plum glass and tan concrete (the recipe's blue glass made the tower poses
 ; read navy; the city grade (G1) is off at tier 2, so the cool district tint was not the cause); office / corp windows sparser, wider and

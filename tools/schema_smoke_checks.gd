@@ -2259,12 +2259,12 @@ func _pg4q_city_look_config() -> int:
 	if l.glass_swatches.size() != 3 or l.panel_swatches.size() != 7 or not is_equal_approx(l.glass_min_wealth, 0.55) or not is_equal_approx(l.crest_red_share, 0.2):
 		fails += 1
 	# A-208 fill2 (art): the per-group window grid, dark office / corp glass, grime gain and the Cell district on the look's ramp.
-	print("A-208 fill2 (expect 3.3 1.4 2 1.6 rebel_cell): ", l.win_grid_m[&"res"].x, " ", l.win_grid_m[&"res"].z, " ", l.win_dark_groups.size(), " ", l.grime_gain, " ", l.landmark_ramp_corps)
-	if not is_equal_approx(l.win_grid_m[&"res"].x, 3.3) or l.win_dark_groups.size() != 2 or not l.landmark_ramp_corps.has(&"rebel_cell"):
+	print("A-208 fill2 / fill5 (expect 3.3 1.1 5 1.6 rebel_cell): ", l.win_grid_m[&"res"].x, " ", l.win_grid_m[&"res"].z, " ", l.win_dark_groups.size(), " ", l.grime_gain, " ", l.landmark_ramp_corps)
+	if not is_equal_approx(l.win_grid_m[&"res"].x, 3.3) or l.win_dark_groups.size() != 5 or not l.landmark_ramp_corps.has(&"rebel_cell"):
 		fails += 1
 	# A-208 fill3 (art): the kept body hue and the look's window factor.
-	print("A-208 fill3 / fill4 (expect 0.6 0.5 0.3): ", l.body_keep, " ", l.win_emit_k, " ", l.glass_swatches[0].r)
-	if not is_equal_approx(l.body_keep, 0.6) or not is_equal_approx(l.win_emit_k, 0.5) or not is_equal_approx(l.glass_swatches[0].r, 0.3):
+	print("A-208 fill3 / fill5 (expect 0.75 0.5 0.3): ", l.body_keep, " ", l.win_emit_k, " ", l.glass_swatches[0].r)
+	if not is_equal_approx(l.body_keep, 0.75) or not is_equal_approx(l.win_emit_k, 0.5) or not is_equal_approx(l.glass_swatches[0].r, 0.3):
 		fails += 1
 	var lf: CityLookConfigData = l.duplicate()
 	lf.family_by_type = {}

@@ -138,16 +138,16 @@ func test_look_off_packs_the_shader_identity() -> void:
 
 func test_fill2_window_grid_and_landmark_ramp() -> void:
 	# A-208 section 5 bays: res 1.4 x 1.5 m on 3.3 m; fill4: office / corp panes 3.0 / 3.6 m wide on 3.6 / 4.2 m; office / corp unlit panes are dark glass.
-	assert_eq(_look.win_grid_m[&"res"], Vector4(3.3, 3.2, 1.4, 1.5))
+	assert_eq(_look.win_grid_m[&"res"], Vector4(3.3, 3.2, 1.1, 1.3))  # fill5: smaller res panes
 	assert_eq(_look.win_grid_m[&"office"], Vector4(3.6, 3.2, 3.0, 1.9))
 	assert_eq(_look.win_grid_m[&"corp"], Vector4(4.2, 3.2, 3.6, 1.9))
-	assert_eq(Array(_look.win_dark_groups), [&"office", &"corp"])
+	assert_eq(Array(_look.win_dark_groups), [&"res", &"office", &"corp", &"ind", &"civic"])  # fill5: dark plum unlit panes everywhere
 	var u := CityLookApply.pack(_look, 1.667)
 	var walk := CityBuildingsConfigData.TYPES.find(&"walkup")
 	var corp := CityBuildingsConfigData.TYPES.find(&"corp_tower")
-	assert_eq(u[&"lk_win_grid"][walk], Vector4(3.3, 3.2, 1.4, 1.5), "a walkup uses the res grid")
+	assert_eq(u[&"lk_win_grid"][walk], Vector4(3.3, 3.2, 1.1, 1.3), "a walkup uses the res grid")
 	assert_eq(u[&"lk_win_grid"][corp], Vector4(4.2, 3.2, 3.6, 1.9), "a corp tower uses the corp panes")
-	assert_eq(u[&"lk_win_dark"][walk], 0.0)
+	assert_eq(u[&"lk_win_dark"][walk], 1.0)
 	assert_eq(u[&"lk_win_dark"][corp], 1.0)
 	# The Cell district takes the look's night ramp; another landmark keeps its own; the look off keeps every landmark's own.
 	assert_eq(CityLookApply.landmark_ramp(_look, &"rebel_cell"), [_look.ramp_shadow, _look.ramp_mid, _look.ramp_lit] as Array[Color])
@@ -162,10 +162,10 @@ func test_fill2_window_grid_and_landmark_ramp() -> void:
 
 func test_fill3_body_keep_and_window_factor() -> void:
 	# fill3 / fill4: 60 % of the game's own per-building hue is kept under the swatch; the look's window emission is halved.
-	assert_almost_eq(_look.body_keep, 0.6, 1e-6)
+	assert_almost_eq(_look.body_keep, 0.75, 1e-6)
 	assert_almost_eq(_look.win_emit_k, 0.5, 1e-6)
 	var u := CityLookApply.pack(_look, 1.667)
-	assert_almost_eq(float(u[&"lk_body_keep"]), 0.6, 1e-6)
+	assert_almost_eq(float(u[&"lk_body_keep"]), 0.75, 1e-6)
 	assert_almost_eq(float(u[&"lk_win_k"]), 0.5, 1e-6)
 	var off := CityLookConfigData.new()
 	assert_almost_eq(off.body_keep, 0.0, 1e-6, "default keeps none of the body (fill2 picture)")
