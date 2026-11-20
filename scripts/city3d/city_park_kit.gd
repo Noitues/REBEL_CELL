@@ -7,6 +7,7 @@ extends RefCounted
 
 const SEED_PICK := 7740
 const SEED_TREE := 7741
+const SEED_CANOPY := 7750
 const DOME_SIDES := 6
 
 
@@ -66,6 +67,7 @@ static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Te
 		return null
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var kc := CityKitConfigData.shipped()
 	var is_park := {}
 	for l in parks:
 		is_park[l] = true
@@ -93,6 +95,15 @@ static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Te
 		if not force_trees and CityMeshKit.hash01(SEED_PICK, l.x, l.y) >= (cfg.solace_park_tree_share if solace_lots.has(l) else cfg.park_tree_share):
 			continue
 		var cols: Array = cfg.solace_park_tree_colors if solace_lots.has(l) and not cfg.solace_park_tree_colors.is_empty() else cfg.park_tree_colors  # LOOK Solace park: its trees are green
+		if kc.park_canopy_on:
+			# A-213: one merged canopy per clump (no lone person-sized dark dots); the Solace parks keep their greens.
+			var ccols: Array = cols if solace_lots.has(l) or kc.park_canopy_cols.is_empty() else kc.park_canopy_cols
+			for canopy: Array in canopies(cfg, kc, l, ccols):
+				for d: Dictionary in canopy:
+					var at: Vector2 = d["at"]
+					_dome(st, cfg, CityIsoCamera.lot_to_world(cfg, at, terrain.height_at(at.x, at.y)), float(d["w"]), float(d["h"]) / maxf(cfg.park_tree_h, 0.001),
+							d["col"], TREE_TAG_ALPHA, kc.park_canopy_rim)
+			continue
 		var n := 0
 		for cl in cfg.park_clumps:
 			var cu := Vector2(0.2 + 0.6 * CityMeshKit.hash01(SEED_TREE, l.x * 31 + cl, l.y), 0.2 + 0.6 * CityMeshKit.hash01(SEED_TREE + 1, l.x, l.y * 31 + cl))
@@ -108,6 +119,31 @@ static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Te
 						Color(col.r * g, col.g * g, col.b * g))
 	st.generate_normals()
 	return MeshBlueprint.of(st.commit_to_arrays())
+
+
+## A-213: the merged canopies of park lot `l` in colours `cols`: one per clump (`park_clumps`, at the clump's hashed centre), each an
+## Array of domes {"at": Vector2 (lot point), "w": half-width BU, "h": height BU, "col": Color}, the main dome first; every lobe's
+## centre lies inside the main dome (`park_canopy_spread` < 1), so a canopy is one silhouette, never a lone dot. Pure (hashed).
+static func canopies(cfg: CityConfig, kc: CityKitConfigData, l: Vector2i, cols: Array) -> Array[Array]:
+	var out: Array[Array] = []
+	if cols.is_empty():
+		return out
+	for cl in cfg.park_clumps:
+		var cu := Vector2(0.2 + 0.6 * CityMeshKit.hash01(SEED_TREE, l.x * 31 + cl, l.y), 0.2 + 0.6 * CityMeshKit.hash01(SEED_TREE + 1, l.x, l.y * 31 + cl))
+		var hs := func(s: int, k: int) -> float: return CityMeshKit.hash01(SEED_CANOPY + s, l.x * 977 + k, l.y * 613 + cl)
+		var c := Vector2(l) + cu
+		var r: float = lerpf(kc.park_canopy_r_bu.x, kc.park_canopy_r_bu.y, hs.call(0, 0))
+		var col: Color = cols[int(hs.call(1, 0) * cols.size()) % cols.size()]
+		var domes: Array = [{"at": c, "w": r, "h": r * kc.park_canopy_h_k, "col": col}]
+		var nl: int = mini(kc.park_canopy_lobes.y, kc.park_canopy_lobes.x + int(hs.call(2, 0) * float(kc.park_canopy_lobes.y - kc.park_canopy_lobes.x + 1)))
+		for k in nl:
+			var a: float = TAU * (float(k) + 0.6 * hs.call(3, k)) / float(nl)
+			var d: float = r * kc.park_canopy_spread * lerpf(0.6, 1.0, hs.call(4, k))
+			var lr: float = r * kc.park_canopy_lobe_k * lerpf(0.85, 1.1, hs.call(5, k))
+			var g: float = lerpf(0.9, 1.1, hs.call(6, k))
+			domes.append({"at": c + Vector2(cos(a), sin(a)) * (d / cfg.lot_bu), "w": lr, "h": lr * kc.park_canopy_h_k, "col": Color(col.r * g, col.g * g, col.b * g)})
+		out.append(domes)
+	return out
 
 
 ## The lawn and trees of `blueprint` as a mesh (main thread; null when there are no parks).
@@ -137,9 +173,11 @@ static func _lawn(cfg: CityConfig, is_park: Dictionary, terrain: CityA2Terrain, 
 	return cfg.park_edge.lerp(lawn, maxf(s, cfg.park_lawn_floor))  # round 42: no grey diamonds at the lawn's edge
 
 
-## A low cone-dome of radius `w` (BU) and height `h` at `base` (a ring of DOME_SIDES faces to an apex).
-static func _dome(st: SurfaceTool, cfg: CityConfig, base: Vector3, w: float, h: float, col: Color, tag: float = TREE_TAG_ALPHA) -> void:
+## A low cone-dome of radius `w` (BU) and height `h` at `base` (a ring of DOME_SIDES faces to an apex); `rim` scales the colour of
+## the lower band under the widest ring (A-213: an inked rim round the canopy; 1 = none).
+static func _dome(st: SurfaceTool, cfg: CityConfig, base: Vector3, w: float, h: float, col: Color, tag: float = TREE_TAG_ALPHA, rim: float = 1.0) -> void:
 	col.a = tag
+	var rc := Color(col.r * rim, col.g * rim, col.b * rim, tag)
 	var apex := base + Vector3(0.0, h * cfg.park_tree_h, 0.0)
 	var mid := base + Vector3(0.0, h * cfg.park_tree_h * 0.45, 0.0)
 	for s in DOME_SIDES:
@@ -149,6 +187,7 @@ static func _dome(st: SurfaceTool, cfg: CityConfig, base: Vector3, w: float, h: 
 		var p1 := mid + Vector3(cos(a1), 0.0, sin(a1)) * w
 		var b0 := base + Vector3(cos(a0), 0.0, sin(a0)) * w * 0.6
 		var b1 := base + Vector3(cos(a1), 0.0, sin(a1)) * w * 0.6
-		for v: Vector3 in [apex, p1, p0, p0, p1, b1, p0, b1, b0]:
-			st.set_color(col)
-			st.add_vertex(v)
+		var vs: Array[Vector3] = [apex, p1, p0, p0, p1, b1, p0, b1, b0]
+		for i in vs.size():
+			st.set_color(col if i < 3 else rc)
+			st.add_vertex(vs[i])

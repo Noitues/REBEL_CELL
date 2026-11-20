@@ -211,6 +211,24 @@ const AD_LAYOUTS: Array[StringName] = [&"glyph_text", &"stripes", &"two_blocks",
 @export var antenna_light: Vector2 = Vector2(0.45, 0.08)
 @export var antenna_col: Color = Color(0.24, 0.24, 0.29)
 
+@export_group("Park trees (A-213)")
+## A-213 (2026-11-20): judges read the park and apron tree domes (CityParkKit, 1-2 BU, dark on the dark lawn) as crowds at map and
+## district. With `park_canopy_on` each clump is one merged canopy instead of 3-5 separate small domes: a main dome of radius
+## `park_canopy_r_bu` (BU, half-width) with `park_canopy_lobes` lobes of `park_canopy_lobe_k` x its radius, set at most
+## `park_canopy_spread` x its radius from its centre (always overlapping it: one silhouette, never a lone dot), flatter
+## (`park_canopy_h_k` x the radius tall), in dark teal-greens `park_canopy_cols` with an inked lower rim (`park_canopy_rim` x the
+## colour). `park_canopy_min_district_px`: the least canopy width on screen at the district pose (ortho 440 at 1920 px), the
+## person-scale floor the canopy test holds (test_city_park_canopy). Solace parks keep their own greens (CityConfig).
+@export var park_canopy_on: bool = true
+@export var park_canopy_r_bu: Vector2 = Vector2(3.4, 4.6)
+@export var park_canopy_lobes: Vector2i = Vector2i(3, 5)
+@export var park_canopy_lobe_k: float = 0.7
+@export var park_canopy_spread: float = 0.6
+@export var park_canopy_h_k: float = 0.55
+@export var park_canopy_cols: Array[Color] = [Color(0.17, 0.44, 0.26), Color(0.21, 0.48, 0.28), Color(0.15, 0.40, 0.25), Color(0.23, 0.46, 0.24)]
+@export var park_canopy_rim: float = 0.45
+@export var park_canopy_min_district_px: float = 18.0
+
 @export_group("LOD and caps")
 ## Least screen px per BU at which a piece draws (0 = always); per-chunk caps.
 @export var lod_px_blade: float = 0.9
@@ -255,7 +273,7 @@ func clutter_k(wealth: float) -> float:
 ## The problems of this config (empty when valid): non-empty palettes, no red emitter (A-214), sane ranges, caps of at least 1.
 func validate() -> Array[String]:
 	var out: Array[String] = []
-	for nm: String in ["palette", "fascia_warm", "awning_cols", "roof_light_cols", "cloth_cols", "beacon_cols"]:
+	for nm: String in ["palette", "fascia_warm", "awning_cols", "roof_light_cols", "cloth_cols", "beacon_cols", "park_canopy_cols"]:
 		# A-223.5: the beacons are red by designer ruling (exempt from A-214); every other palette refuses red.
 		var red_ok := nm == "beacon_cols"
 		var cols: Array = get(nm)
@@ -275,6 +293,8 @@ func validate() -> Array[String]:
 		out.append("beacon glow / blink out of range")
 	if pool_r_m <= 0.0 or spill_depth_m <= 0.0 or wet_w_m <= 0.0 or wet_len_k <= 0.0:
 		out.append("street light sizes must be positive")
+	if park_canopy_r_bu.x <= 0.0 or park_canopy_r_bu.y < park_canopy_r_bu.x or park_canopy_lobes.x < 0 or park_canopy_lobes.y < park_canopy_lobes.x or park_canopy_lobe_k <= 0.0 or park_canopy_spread < 0.0 or park_canopy_spread >= 1.0 or park_canopy_h_k <= 0.0 or park_canopy_rim < 0.0:
+		out.append("park canopy out of range (lobes must overlap the main dome: spread under 1)")
 	for c: Color in [pool_col]:
 		if c.s > 0.35 and (c.h * 360.0 < 20.0 or c.h * 360.0 > 345.0):
 			out.append("pool_col is red (A-214)")
