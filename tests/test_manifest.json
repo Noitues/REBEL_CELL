@@ -250,8 +250,8 @@
 			"tier": "fast"
 		},
 		"res://tests/unit/test_street_cam_target.gd": {
-			"seconds": 60.0,
-			"tier": "full"
+			"seconds": 1.0,
+			"tier": "fast"
 		},
 		"res://tests/unit/test_w1_street_gen_sweep.gd": {
 			"seconds": 360.0,
@@ -1588,10 +1588,6 @@
 		"res://tests/unit/test_city_shaders_render.gd": {
 			"seconds": 2.0,
 			"tier": "full"
-		},
-		"res://tests/unit/test_na23_route_flow.gd": {
-			"seconds": 45.0,
-			"tier": "fast"
 		},
 		"res://tests/unit/test_na26_route_port.gd": {
 			"seconds": 25.0,
