@@ -1307,9 +1307,14 @@ func gallery(x0: float, x1: float, y0: float, y1: float, zc: float, depth: float
 		var pm: ShaderMaterial = surface(String(p["mat"]))
 		cyl(root, "Pipe", Vector3((x0 + x1) * 0.5, py, pz), pr, x1 - x0, pm, Vector3(0.0, 0.0, PI * 0.5), 10)
 		var bx: float = x0 + 0.6
+		var bi: int = 0
 		while bx < x1:
 			box(root, "Bracket", Vector3(bx, py - pr - 0.05, pz), Vector3(0.08, 0.1, pr * 2.2 + 0.1), surface("metal_dark"), false)
+			# craft pass 2 (the long runs read as smeared streaks): a flange every other bracket, so a run reads in lengths
+			if bi % 2 == 1 and pr >= float(sty.get("flange_min_r", 0.12)):
+				box(root, "Flange", Vector3(bx, py, pz), Vector3(0.1, pr * 2.5, pr * 2.5), surface("metal_dark"), false)
 			bx += 1.6
+			bi += 1
 	# spike 5 (E7 inner light): caged bulkhead lamps at intervals, each with its own pool (no long strip: it smeared)
 	var gc: Color = def.light_presets.get("gallery", {}).get("key", Color(0.9, 0.95, 1.0))
 	var ge: float = float(def.light_presets.get("gallery", {}).get("key_e", 1.0)) * def.room_light_k
@@ -1343,55 +1348,42 @@ func rail_tunnel(x0: float, x1: float, y0: float, y1: float, zc: float, depth: f
 	var r: float = (y1 - y0) * 0.5
 	var cy: float = y0 + r
 	var cz: float = zc - minf(depth * 0.5, r)
-	var length: float = x1 - x0
-	var tube := CylinderMesh.new()
-	tube.top_radius = r
-	tube.bottom_radius = r
-	tube.height = length
-	tube.radial_segments = 28
-	tube.rings = 1
-	tube.cap_top = false
-	tube.cap_bottom = false
-	tube.flip_faces = true
-	var bore := MeshInstance3D.new()
-	bore.name = "Lining"
-	bore.mesh = tube
-	bore.material_override = lining
-	bore.rotation = Vector3(0.0, 0.0, PI * 0.5)
-	bore.position = Vector3((x0 + x1) * 0.5, cy, cz)
-	root.add_child(bore)
-	# the ribs: rings round the bore
+	var zb: float = zc - depth
+	# craft pass 2 (A-220 panel: the rail band read smeared and stretched: a tube's inside, under the planar world uv,
+	# smeared its texture along the bore): the lining is flat faces toward the cut (a back wall of segment panels, a
+	# crown slab, haunches steeper than 45 deg), so every face maps its texture 1:1 in metres
+	box_ab(root, "Lining", Vector3(x0, y0, zb - 0.25), Vector3(x1, y1, zb), lining)
+	box_ab(root, "Crown", Vector3(x0, y1 - 0.22, zb), Vector3(x1, y1, zc), conc, false)
+	var hz: float = minf(depth * 0.35, r * 0.6)
+	box_ab(root, "Haunch", Vector3(x0, y1 - 0.22 - r * 0.45, zb), Vector3(x1, y1 - 0.22, zb + hz), lining, false)
+	# the ribs: steel frames on the back wall and under the crown every rail.rib_m
 	var rib_m: float = float(rd.get("rib_m", 2.0))
-	var rib := TorusMesh.new()
-	rib.inner_radius = r - float(rd.get("rib_depth", 0.14))
-	rib.outer_radius = r + 0.02
-	rib.rings = 24
-	rib.ring_segments = 4
+	var rib_w: float = float(rd.get("rib_w", 0.18))
 	var rm: ShaderMaterial = surface(String(rd.get("rib_mat", "metal_dark")))
 	var rx: float = x0 + rib_m * 0.5
 	while rx < x1:
-		var ri := MeshInstance3D.new()
-		ri.name = "Rib"
-		ri.mesh = rib
-		ri.material_override = rm
-		ri.rotation = Vector3(0.0, 0.0, PI * 0.5)
-		ri.position = Vector3(rx, cy, cz)
-		ri.scale = Vector3(1.0, float(rd.get("rib_w", 0.18)) / maxf(rib.outer_radius - rib.inner_radius, 0.01), 1.0)
-		root.add_child(ri)
+		box_ab(root, "Rib_%d" % root.get_child_count(), Vector3(rx - rib_w * 0.5, y0, zb), Vector3(rx + rib_w * 0.5, y1, zb + float(rd.get("rib_depth", 0.14))), rm, false)
+		box_ab(root, "RibCrown_%d" % root.get_child_count(), Vector3(rx - rib_w * 0.5, y1 - 0.3, zb), Vector3(rx + rib_w * 0.5, y1 - 0.22, zc - 0.1), rm, false)
 		rx += rib_m
-	# the bed: invert fill, ballast, sleepers, two rails (along x, the track runs across the street)
+	# the track bed, faced toward the cut so it reads in section: a concrete invert, a ballast shoulder with its stones at
+	# 1:1 (its front face at the cut), the sleepers' ends in a row along it, two rails on them, each rail head with a lit
+	# edge (the tunnel lamps' catch light: rail.edge_k)
 	var by: float = y0 + float(rd.get("bed_m", 0.45))
-	box_ab(root, "Invert", Vector3(x0, y0, cz - r), Vector3(x1, by - 0.12, zc), conc, false)
-	box_ab(root, "Ballast", Vector3(x0, by - 0.12, cz - 0.9), Vector3(x1, by, cz + 0.9), surface(String(rd.get("ballast", "stratum_fill"))), false)
+	box_ab(root, "Invert", Vector3(x0, y0, zb), Vector3(x1, y0 + 0.12, zc), conc, false)
+	box_ab(root, "Ballast", Vector3(x0, y0 + 0.12, zb + 0.3), Vector3(x1, by, zc - 0.05), surface(String(rd.get("ballast", "stratum_fill")), 0.0, 0.0, 10.0, 5.1), false)
 	var sl_m: float = float(rd.get("sleeper_m", 0.9))
 	var sx: float = x0 + sl_m * 0.5
 	var slm: ShaderMaterial = surface(String(rd.get("sleeper", "concrete_cut")))
+	var tz0: float = zc - float(rd.get("track_z_m", 1.4))
 	while sx < x1:
-		box(root, "Sleeper", Vector3(sx, by + 0.04, cz), Vector3(0.24, 0.08, 1.5), slm, false)
+		box_ab(root, "Sleeper_%d" % root.get_child_count(), Vector3(sx - 0.13, by - 0.04, tz0 - 1.3), Vector3(sx + 0.13, by + 0.08, zc - 0.12), slm, false)
 		sx += sl_m
 	var rail_m: ShaderMaterial = surface(String(rd.get("rail", "metal_rail")))
-	for rz: float in [-0.5, 0.5]:
-		box_ab(root, "Rail", Vector3(x0, by + 0.08, cz + rz - 0.04), Vector3(x1, by + 0.2, cz + rz + 0.04), rail_m, false)
+	var lc0: Color = rd.get("lamp_col", Color(1.0, 0.8, 0.55))
+	var edge: ShaderMaterial = emit(lc0, float(rd.get("edge_k", 1.4)))
+	for rz: float in [tz0 - 0.75, tz0 + 0.75]:
+		box_ab(root, "Rail" if root.get_node_or_null("Rail") == null else "Rail_%d" % root.get_child_count(), Vector3(x0, by + 0.08, rz - 0.04), Vector3(x1, by + 0.22, rz + 0.04), rail_m, false)
+		box_ab(root, "RailEdge_%d" % root.get_child_count(), Vector3(x0, by + 0.22, rz - 0.035), Vector3(x1, by + 0.235, rz + 0.035), edge, false)
 	# the walkway on the far side, its handrail, the cable tray on the wall above it
 	var wy: float = cy - r * 0.35
 	box_ab(root, "Walkway", Vector3(x0, wy - 0.1, cz - r * 0.95), Vector3(x1, wy, cz - r * 0.55), surface("grating"), false)
@@ -2004,6 +1996,107 @@ func cut_rim(parent: Node3D, r: Rect2, zc: float, col: Color, k: float) -> void:
 	for b: Rect2 in [Rect2(r.position.x - w, r.end.y, r.size.x + 2.0 * w, w), Rect2(r.position.x - w, r.position.y - w, r.size.x + 2.0 * w, w),
 			Rect2(r.position.x - w, r.position.y, w, r.size.y), Rect2(r.end.x, r.position.y, w, r.size.y)]:
 		box_ab(parent, "CutRim", Vector3(b.position.x, b.position.y, zc + EPS), Vector3(b.end.x, b.end.y, zc + EPS * 3.0), m, false)
+
+
+## Craft pass 2 (A-220 panel: the tunnel and subway openings read as pasted panels in hard pink frames): an opening in
+## the cut seated as a structural cut. A concrete lip (dims.lip.w_m wide, proud of the cut face) round it, a dark reveal
+## just inside, and broken rock along its outer edge (seeded blocks, so the outline is never a clean drawn rectangle).
+## Unlit: the opening's own lamps light it.
+func cut_lip(parent: Node3D, r: Rect2, zc: float, key: String) -> void:
+	var lp: Dictionary = def.dims.get("lip", {})
+	var w: float = float(lp.get("w_m", 0.3))
+	var pr: float = float(lp.get("proud_m", 0.1))
+	var conc: ShaderMaterial = surface(String(lp.get("mat", "concrete_cut")), 0.35, r.position.y, r.end.y, 1.7)
+	var rock: ShaderMaterial = surface(String(lp.get("rock", "stratum_rock")), 0.0, 0.0, 10.0, 2.3)
+	var dark: ShaderMaterial = surface("seam")
+	var root := Node3D.new()
+	root.name = "CutLip_" + key
+	parent.add_child(root)
+	var sides: Array[Rect2] = [Rect2(r.position.x - w, r.end.y, r.size.x + 2.0 * w, w), Rect2(r.position.x - w, r.position.y - w, r.size.x + 2.0 * w, w),
+		Rect2(r.position.x - w, r.position.y, w, r.size.y), Rect2(r.end.x, r.position.y, w, r.size.y)]
+	for b: Rect2 in sides:
+		box_ab(root, "Lip_%d" % root.get_child_count(), Vector3(b.position.x, b.position.y, zc - 0.3), Vector3(b.end.x, b.end.y, zc + pr), conc, false)
+	var rv: float = float(lp.get("reveal_m", 0.07))
+	for b2: Rect2 in [Rect2(r.position.x, r.end.y - rv, r.size.x, rv), Rect2(r.position.x, r.position.y, r.size.x, rv),
+			Rect2(r.position.x, r.position.y, rv, r.size.y), Rect2(r.end.x - rv, r.position.y, rv, r.size.y)]:
+		box_ab(root, "Reveal_%d" % root.get_child_count(), Vector3(b2.position.x, b2.position.y, zc - 0.6), Vector3(b2.end.x, b2.end.y, zc - 0.02), dark, false)
+	# the broken rock on the lip's outer edge: blocks every rock_m along each side, seeded size, never a straight line
+	var every: float = float(lp.get("rock_m", 0.9))
+	var outer := r.grow(w)
+	var edges: Array = [[outer.position, Vector2(1, 0), outer.size.x, Vector2(0, -1)], [Vector2(outer.position.x, outer.end.y), Vector2(1, 0), outer.size.x, Vector2(0, 1)],
+		[outer.position, Vector2(0, 1), outer.size.y, Vector2(-1, 0)], [Vector2(outer.end.x, outer.position.y), Vector2(0, 1), outer.size.y, Vector2(1, 0)]]
+	for e in edges.size():
+		var p0: Vector2 = edges[e][0]
+		var dirv: Vector2 = edges[e][1]
+		var ln: float = edges[e][2]
+		var outv: Vector2 = edges[e][3]
+		var n: int = maxi(1, int(ln / every))
+		for i in n:
+			var c: Vector2 = p0 + dirv * (ln * (float(i) + 0.5) / float(n))
+			var along: float = lerpf(0.3, 0.8, u([key, "lipr", e, i, "a"])) * every
+			var out_m: float = lerpf(0.05, 0.22, u([key, "lipr", e, i, "o"]))
+			var hx: Vector2 = dirv * along * 0.5 + outv.abs() * out_m * 0.5
+			var cc: Vector2 = c + outv * out_m * 0.5
+			box_ab(root, "LipRock_%d" % root.get_child_count(), Vector3(cc.x - absf(hx.x), cc.y - absf(hx.y), zc - 0.2), Vector3(cc.x + absf(hx.x), cc.y + absf(hx.y), zc + pr * 0.6), rock, false)
+
+
+## Craft pass 2 (A-220 panel: the violet atrium under the current room was a flat glow with no surface): the void under
+## a raised room between its stairwells, cut open like the rooms. Its back wall, side walls and floor, a landing with a
+## handrail at mid height, vertical cable runs and a riser on the back wall, and one caged lamp with its light inside
+## (dims.atrium). (x0..x1, y0..y1), its front at `zf`, `depth` deep.
+func atrium(x0: float, x1: float, y0: float, y1: float, zf: float, depth: float, key: String) -> Node3D:
+	var at: Dictionary = def.dims.get("atrium", {})
+	var root := Node3D.new()
+	root.name = "Atrium_" + key
+	var zb: float = zf - depth
+	# craft pass 3 (v5 panel, s6: the atrium under YOU read as an unlit black box): the wall's grime is light (heavy
+	# grime blacked out its lower half), and the atrium has its own floor lamp, a front fill and a lit service door
+	var wall: ShaderMaterial = surface(String(at.get("wall", "concrete_wall")), float(at.get("grime", 0.15)), y0, y1, u([key, "wall"]) * 9.0)
+	var conc: ShaderMaterial = surface("concrete_cut")
+	box_ab(root, "Back", Vector3(x0, y0, zb - 0.25), Vector3(x1, y1, zb), wall)
+	box_ab(root, "SideL", Vector3(x0 - 0.25, y0, zb - 0.25), Vector3(x0, y1, zf), conc)
+	box_ab(root, "SideR", Vector3(x1, y0, zb - 0.25), Vector3(x1 + 0.25, y1, zf), conc)
+	box_ab(root, "Floor", Vector3(x0, y0 - 0.2, zb), Vector3(x1, y0 + 0.02, zf), surface(String(at.get("floor", "grating"))))
+	# a landing at mid height off the back wall, its handrail, a stanchion
+	var ly: float = lerpf(y0, y1, float(at.get("landing_k", 0.5)))
+	var ld: float = depth * float(at.get("landing_depth_k", 0.45))
+	var grate: ShaderMaterial = surface("grating")
+	var steel: ShaderMaterial = surface("metal_dark")
+	box_ab(root, "Landing", Vector3(x0, ly - 0.14, zb), Vector3(x1, ly, zb + ld), grate)
+	box_ab(root, "Handrail", Vector3(x0, ly + 0.95, zb + ld - 0.05), Vector3(x1, ly + 1.0, zb + ld), steel, false)
+	box_ab(root, "MidRail", Vector3(x0, ly + 0.5, zb + ld - 0.05), Vector3(x1, ly + 0.54, zb + ld), steel, false)
+	var sx: float = x0 + 0.6
+	while sx < x1 - 0.3:
+		box_ab(root, "Stanchion_%d" % root.get_child_count(), Vector3(sx - 0.03, ly, zb + ld - 0.05), Vector3(sx + 0.03, ly + 1.0, zb + ld), steel, false)
+		sx += float(at.get("stanchion_m", 1.2))
+	# cable runs and a riser on the back wall, floor to roof
+	var cab: ShaderMaterial = surface("cable")
+	var cx: float = lerpf(x0 + 0.4, x0 + (x1 - x0) * 0.3, u([key, "cab"]))
+	for i in int(at.get("cables", 4)):
+		box_ab(root, "CableRun_%d" % root.get_child_count(), Vector3(cx + 0.09 * float(i), y0, zb + 0.05), Vector3(cx + 0.09 * float(i) + 0.05, y1, zb + 0.12), cab, false)
+	var rx: float = lerpf(x0 + (x1 - x0) * 0.6, x1 - 0.5, u([key, "riser"]))
+	cyl(root, "Riser", Vector3(rx, (y0 + y1) * 0.5, zb + 0.25), 0.14, y1 - y0, surface("pipe_water"))
+	box_ab(root, "Tray", Vector3(x0, y1 - 0.45, zb + 0.05), Vector3(x1, y1 - 0.38, zb + 0.5), steel, false)
+	# the lamp: a caged fitting under the roof, its pool inside the atrium
+	var lc: Color = at.get("lamp_col", Color(0.75, 0.6, 1.0))
+	var lx: float = (x0 + x1) * 0.5
+	box(root, "Lamp", Vector3(lx, y1 - 0.2, zb + depth * 0.5), Vector3(0.6, 0.08, 0.3), emit(lc, float(at.get("lamp_k", 3.0))), false)
+	box(root, "Cage", Vector3(lx, y1 - 0.13, zb + depth * 0.5), Vector3(0.7, 0.06, 0.4), steel, false)
+	omni(root, "AtriumLight", Vector3(lx, y1 - 0.8, zb + depth * 0.55), lc, float(at.get("light_e", 1.6)) * def.room_light_k, maxf(x1 - x0, y1 - y0) * float(at.get("reach_k", 0.9)))
+	# the floor: a lit service door at the foot of the back wall (its frame glows, its light spills on the floor), a
+	# work lamp under the landing, and a soft fill from the open front so the lower half is never a black hole
+	var dc: Color = at.get("door_col", Color(1.0, 0.78, 0.5))
+	var dw: float = float(at.get("door_w_m", 1.0))
+	var dh: float = minf(float(at.get("door_h_m", 2.1)), (ly - 0.14 - y0) - 0.1)
+	var dx: float = lerpf(x0 + dw, x1 - dw, u([key, "door"]))
+	box_ab(root, "DoorFrame", Vector3(dx - dw * 0.5 - 0.08, y0, zb), Vector3(dx + dw * 0.5 + 0.08, y0 + dh + 0.08, zb + 0.06), steel, false)
+	box_ab(root, "DoorGlow", Vector3(dx - dw * 0.5, y0 + 0.02, zb + 0.04), Vector3(dx + dw * 0.5, y0 + dh, zb + 0.08), emit(dc, float(at.get("door_k", 1.6))), false)
+	omni(root, "DoorSpill", Vector3(dx, y0 + dh * 0.6, zb + 0.9), dc, float(at.get("door_e", 1.6)) * def.room_light_k, float(at.get("door_reach_m", 4.0)))
+	var wx: float = lerpf(x0 + 0.5, x1 - 0.5, 1.0 - u([key, "door"]))
+	box(root, "WorkLamp", Vector3(wx, ly - 0.24, zb + ld * 0.5), Vector3(0.5, 0.06, 0.2), emit(lc, float(at.get("lamp_k", 3.0)) * 0.8), false)
+	omni(root, "AtriumFloorLight", Vector3(wx, ly - 0.6, zb + ld * 0.6), lc, float(at.get("floor_e", 2.0)) * def.room_light_k, maxf(x1 - x0, ly - y0) * float(at.get("reach_k", 0.9)))
+	omni(root, "AtriumFill", Vector3(lx, lerpf(y0, y1, 0.35), zf - 0.6), lc.lerp(Color.WHITE, 0.4), float(at.get("fill_e", 1.0)) * def.room_light_k, maxf(x1 - x0, y1 - y0) * float(at.get("reach_k", 0.9)))
+	return root
 
 
 ## A stable text digest of `n`'s subtree (names, transforms rounded to mm, mesh sizes, light colours / energies,

@@ -180,6 +180,7 @@ static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3
 			out["galleries"].append({"x0": vr.position.x, "x1": vr.end.x, "y0": vr.position.y, "y1": vr.end.y,
 				"depth": float(bd.get("gallery_depth_m", 4.5)), "kind": kind2, "form": form,
 				"id": String(v.get("id", "g%d" % (out["galleries"] as Array).size()))})
+	_atria(out, bd)
 	_infill(out, bd, def3d, room_m, ups)
 	# ---- the street's dressing (seeded on the kit stream)
 	_dress_street(out, bd, def3d, seed, street, room_m, ups)
@@ -457,6 +458,8 @@ static func _dress_street(out: Dictionary, bd: Dictionary, def3d: NetrunKit3dDef
 	for id: Variant in room_m.keys():
 		if bool(ups[id]):
 			up_rects.append(room_m[id])
+	for at: Dictionary in out.get("atria", []):
+		up_rects.append(Rect2(float(at["x0"]), float(at["y0"]), float(at["x1"]) - float(at["x0"]), float(at["y1"]) - float(at["y0"])))
 	var shaft_rects: Array = []
 	for sh: Dictionary in out["shafts"]:
 		shaft_rects.append(Rect2(float(sh["x0"]), -1.0, float(sh["x1"]) - float(sh["x0"]), 2.0))
@@ -611,6 +614,30 @@ static func _dress_wear(out: Dictionary, bd: Dictionary, def3d: NetrunKit3dDef, 
 				c = sh2["col"]
 		tm["puddles"].append({"id": "pd%d" % k2, "x": px, "z": lerpf(walk + 0.6, zc - 1.2, u(seed, street, ["puddle", k2, "z"])),
 			"w": lerpf(1.2, 2.4, u(seed, street, ["puddle", k2, "w"])), "col": c})
+
+
+## Craft pass 2 (A-220 panel: the violet atrium under YOU was a flat glow): the void under a room raised at least
+## bridge.atrium_min_m above grade is an atrium (x of the room, from grade to under the room's slab), cut open in the
+## facade and built in the rooms layer (the shop fronts keep clear of it, as of the rooms).
+static func _atria(out: Dictionary, bd: Dictionary) -> void:
+	out["atria"] = []
+	var mn: float = float(bd.get("atrium_min_m", 0.0))
+	if mn <= 0.0:
+		return
+	var slab: float = float(bd.get("atrium_slab_m", 0.3))
+	var rooms: Array = (out["rooms"] as Array).duplicate()
+	rooms.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return int(p["id"]) < int(q["id"]))
+	for r: Dictionary in rooms:
+		if not bool(r["up"]) or float(r["y0"]) < mn:
+			continue
+		var x0: float = float(r["x0"])
+		var x1: float = float(r["x1"])
+		var clash: bool = false
+		for r2: Dictionary in rooms:
+			if bool(r2["up"]) and r2 != r and float(r2["x1"]) > x0 and float(r2["x0"]) < x1 and float(r2["y1"]) <= float(r["y0"]) + 0.01:
+				clash = true  # a room under it: no void there
+		if not clash:
+			out["atria"].append({"id": "at%s" % str(r["id"]), "x0": x0, "x1": x1, "y0": 0.0, "y1": float(r["y0"]) - slab})
 
 
 ## Craft pass (A-220 panel: flat pale slabs and black voids at the top left): a frontage span no building covers showed
