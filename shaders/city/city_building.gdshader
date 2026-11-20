@@ -537,6 +537,7 @@ void fragment() {
 	v_pbr = pbr_concrete;
 	int kit = int(floor(v_c0.w + 0.5));
 	bool lk = false;
+	float lk_dk = 0.0;
 	int lk_ty = 0;
 	float lk_age = 0.0;
 	float lk_ls = 0.0;
@@ -592,9 +593,12 @@ void fragment() {
 						dark = max(dark, lk_streak.w * gr * (1.0 - t));
 					}
 				}
+				dark = min(dark * lk_grime_gain, 0.9);
+				lk_dk = dark;
 				c *= 1.0 - dark;
 			}
-			base = c * mix(1.0, facade_albedo, look_blend);
+			// A-208 fill3 (art): keep a share of the game's own base (per-building hue, territory tint), stained like the swatch.
+			base = mix(c * mix(1.0, facade_albedo, look_blend), base * (1.0 - lk_dk), lk_body_keep);
 		}
 	}
 	float zr_kit_f = mix(1.0, zr_kit_k, zrf);  // round 2: the Solace kit body is the white-hot slab of the street frame; its bands dim at the street camera
@@ -690,31 +694,44 @@ void fragment() {
 			em += zr_edge_neon(zal, L, z, v_h, seed, neon_px, zrf);
 		}
 		if (!fr_done && !zr_win && !party && (v_inst.x > 0.99 || look_blend > 0.0 || window_all > 0.5) && v_h > 2.4 && L > 1.2) {
+			// A-208 fill2 (art): per-type window grid (city_look.tres win_grid_m) on the look's buildings.
+			vec2 wpitch = window_pitch;
+			vec2 wsize = window_size;
+			float wfirst = window_first;
+			if (lk) {
+				vec4 lg = lk_win_grid[clamp(lk_ty, 0, 11)];
+				wpitch = lg.xy * lk_bu_per_m;
+				wsize = lg.zw * lk_bu_per_m;
+				wfirst = lk_win_first_m * lk_bu_per_m;
+			}
 			vec3 t = v_edge / L;
 			float along = dot(v_world - v_corner, t);
-			float nx = floor((L - 0.6) / window_pitch.x);
+			float nx = floor((L - 0.6) / wpitch.x);
 			if (look_blend > 0.0 && L > 1.55) {
 				// NA-23c: a narrow face still carries one column of the carpet (the netrun look; the page at 0 is unchanged).
 				nx = max(nx, 1.0);
 			}
-			float nz = floor((v_h - window_first) / window_pitch.y);
-			float ui = floor((along - 0.7) / window_pitch.x);
-			float lu = along - 0.7 - ui * window_pitch.x;
-			float vi = floor((z - window_first) / window_pitch.y);
-			float lv = z - window_first - vi * window_pitch.y;
-			vec2 wsz = window_size;
+			float nz = floor((v_h - wfirst) / wpitch.y);
+			float ui = floor((along - 0.7) / wpitch.x);
+			float lu = along - 0.7 - ui * wpitch.x;
+			float vi = floor((z - wfirst) / wpitch.y);
+			float lv = z - wfirst - vi * wpitch.y;
+			vec2 wsz = wsize;
 			if (zk > 0.0) {
-				wsz = min(window_size * mix(1.0, zl_win_grow, zk), window_pitch * 0.82);
+				wsz = min(wsize * mix(1.0, zl_win_grow, zk), wpitch * 0.82);
 			}
 			if (look_blend > 0.0) {
 				// NA-23c bay rhythm: each window sits at its own offset inside its cell (per column and 3-floor band), the same size.
 				float bnd = floor((vi + floor(hash1(vec3(seed * 8.3, 4.0, 2.0)) * 3.0)) / 3.0);
-				lu -= hash1(vec3(ui, bnd, seed * 2.1)) * (window_pitch.x - wsz.x);
-				lv -= hash1(vec3(vi, seed * 6.7, 3.0)) * (window_pitch.y - wsz.y);
+				lu -= hash1(vec3(ui, bnd, seed * 2.1)) * (wpitch.x - wsz.x);
+				lv -= hash1(vec3(vi, seed * 6.7, 3.0)) * (wpitch.y - wsz.y);
 			}
 			if (ui >= 0.0 && ui < nx && vi >= 0.0 && vi < nz && lu >= 0.0 && lv >= 0.0 && lu < wsz.x && lv < wsz.y) {
 				vec3 key = vec3(ui + floor(v_corner.x * 3.0), vi + floor(v_corner.z * 3.0), seed * 977.0);
 				float r = hash1(key);
+				if (lk && lk_win_dark[clamp(lk_ty, 0, 11)] > 0.5) {
+					base = lk_unlit_glass;
+				}
 				if (look_blend > 0.0) {
 					// An unlit pane is glass (AAA-2: its own colour, tone, rough, metal); a lit one below overwrites it with light.
 					base = mix(base, glass_col * mix(glass_tone.x, glass_tone.y, hash1(key + 3.0)), look_blend);
@@ -771,7 +788,7 @@ void fragment() {
 						art_g = art_gain[art_i];
 					}
 					em = wc * s * window_gain * art_g * mix(1.0, win_emit, look_blend);
-					if (lk) { em *= mix(lk_curtain.x, lk_curtain.y, hash1(key + 31.0)) * mix(lk_win_emit.x, lk_win_emit.y, hash1(key + 37.0)); }
+					if (lk) { em *= mix(lk_curtain.x, lk_curtain.y, hash1(key + 31.0)) * mix(lk_win_emit.x, lk_win_emit.y, hash1(key + 37.0)) * (1.0 - lk_dk) * lk_win_k; }
 					if (hot) {
 						em = mix(em, mix(wc, vec3(1.0), win_hot_white) * window_gain * win_emit * win_hot_k, look_blend);
 					}

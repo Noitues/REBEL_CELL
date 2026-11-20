@@ -15402,6 +15402,52 @@ cover about 0.104 of the land (2114 lot2).
   work (city_neon_kit, street dressing, post), not config: they are not in this fill.
 
 - **CL1 (2026-11-19): designer OK'd build applying art's A-208 city look hook to shaders/city/city_building.gdshader, gated off by default.** The include (city_look208.gdshaderinc), facade block, lattice-window hooks, glow term and light() ramp are all behind `lk_on` (default 0); city_materials.gd is untouched (art adds the CityLookApply.apply line after this lands). Default identity checked: look=0 captures vs 7b2f0f5c4 differ no more than two runs of the same build (map/district/street mean 1.09/0.34/2.11 vs 0.89/0.36/2.14, traffic noise).
+- **fill2 (art, coordinator round 2 after the fill1 sweep: STYLE -0.5 at district / street, map unchanged):**
+  - Map: the "map pose barely changes" was not a shader bypass. Every S5 chunk takes the look (debug-shader capture). The purple core of
+    the whole-city pose is the Cell district landmark glTF (`rebel_cell_district.glb`, LandmarkMaterials toon shader on
+    `LandmarkLook.ramp_night`, round 36's violet ramp). New `landmark_ramp_corps` ([rebel_cell]) puts it on the look's night ramp. The corp HQ
+    heroes keep theirs.
+  - Warm finish (deviation from the keyframe numbers): the game's district grade tints cool districts (0.58, 1.0, 1.14), so ramp208 came out
+    grey-blue (building hue 233-241 vs the keyframe's 282, warm share 0.00 vs 0.29). The look's ramp leans mauve-tan: (0.15, 0.11, 0.16) /
+    (0.40, 0.29, 0.32) / (0.76, 0.58, 0.54); `albedo_glow` 0.07 -> 0.12.
+  - Windows: `win_grid_m` per window group (res 3.3 m bay x 3.2 m storey, 1.4 x 1.5 m panes; office 8.1 m with 7.5 x 1.9 m ribbons; corp 9 m
+    with 8.4 x 1.9 m; ind and civic are guesses: 6 x 4 m with 2.4 x 1.2 m, 7.5 x 3.6 m with 3 x 1.6 m), `win_dark_groups` [office, corp] with
+    `unlit_glass` (0.07, 0.10, 0.16), `win_first_m` 3.2.
+  - Grime: `grime_gain` 1.6 (deviation; the keyframe's is 1.0) and lit windows dim by the stain under them, so splash, streak and roof-line
+    read at street pose.
+  - The window grid, glass and grime mask need call sites in `shaders/city/city_building.gdshader` (build-owned). The patch is in
+    D:/rc_tmp/city_look/patch_fill2_city_building.diff. Until it lands, only the ramp, glow and landmark ramp draw in game.
+  - Open question for the designer: the Cell district hero on the look's ramp (A-208 kept the heroes on round 36's ramp).
+- **fill3 (art, coordinator round 3 of 3, after the fill2 sweep: STYLE -1.5 at street, -0.8 at district; HOUSE -0.5):**
+  - The panel credited "before" for its per-building violet / teal / mauve and read fill2's lit office walls as blown-out white. New
+    `body_keep` 0.5 keeps half the game's own base colour (per-building hue, territory tint, stained like the swatch) under the look's swatch.
+    New `win_emit_k` 0.5 halves the look's window emission. Defaults 0 and 1 reproduce fill2.
+  - The ramp moves from mauve-tan to mauve-violet, (0.13, 0.10, 0.20) / (0.34, 0.27, 0.42) / (0.66, 0.54, 0.66), with `albedo_glow` 0.10.
+    This aims at the keyframe's body hue of about 282 under the cool district grade.
+  - Office and corp ribbons are split into mullioned panes: office 2.7 m pitch with 2.2 x 1.9 m panes, corp 3.0 m with 2.5 x 1.9 m.
+  - The body-keep mix and the window factor also need call sites in the build-owned city_building.gdshader. The patch is in
+    D:/rc_tmp/city_look/patch_fill3_city_building.diff, which contains the fill2 patch.
+- **fill4 (art, coordinator round 4 of 5, after fill3: STYLE -0.2 at district and -0.1 at street, map +0.3):**
+  - Correction to fill2: the G1 city grade is off at quality tier 2 (`g1_level` 0, read from a capture-tool probe), so the cool district
+    tint (CityGradeConfig.warm_tint_cool) does not reach these frames.
+    - A building-only cool-tint knob was tried and had no effect at all (a probe with it at 0 matched pixel for pixel), so it was removed.
+    - The navy at the tower poses is the recipe's blue glass swatches plus the old post's violet fog and grade.
+  - Glass swatches are warmed to plum glass: (0.30, 0.22, 0.33), (0.24, 0.22, 0.32), (0.34, 0.26, 0.30).
+  - Concrete is warmed to tan and mauve: (0.50, 0.44, 0.41), (0.43, 0.38, 0.42), (0.52, 0.45, 0.38), (0.40, 0.36, 0.38).
+    This is a deviation from RECIPE section 3.
+  - Office and corp windows are sparser, wider and warmer:
+    - lit share office_slab 0.25, office_tower 0.28, corp 0.35;
+    - office window mix neutral / warm / cool about 0.5 / 0.25 / 0.25;
+    - panes 3.0 m on a 3.6 m pitch (office) and 3.6 m on 4.2 m (corp).
+  - `body_keep` 0.6.
+- **fill5 (art, coordinator round 5 of 5, after fill4: STYLE +0.4 street, +0.3 district, +0.3 map; HOUSE level):**
+  - Every window group's unlit panes are dark plum glass, `unlit_glass` (0.08, 0.06, 0.12), with `win_dark_groups` covering all five
+    groups. The panel still read fill4's pale unlit panes as a "mechanical" grey grid.
+  - Residential panes are 1.1 x 1.3 m (recipe 1.4 x 1.5). Residential lit share is about 0.32 to 0.38 (recipe 0.45 to 0.5).
+  - `body_keep` 0.75: the panel keeps crediting "before"'s per-building violet / teal / mauve.
+  - Judged on port-campaign-b 78907d883 (PG6 dense lots), with a fresh look-off "before" on the same base.
+  - Result (city_fill5, 3 HOUSE + 3 STYLE medians): STYLE street +0.0, district +0.2, map -0.3, with HOUSE level. That is below fill4
+    (+0.4 / +0.3 / +0.3), so fill5 is reverted and city_look.tres ships the fill4 values.
 
 - **FOCUS1 (2026-11-19): no UI focus on any screen (the screens side of art's A-219.2 kit commit).** Designer, 2026-11-19: "Ditch focus altogether. Keyboard triggers keybind shortcuts, and mouse is most if not all the interaction otherwise. No need for UI focus." Every screen `grab_focus()` call, `focus_neighbor_*` wiring and focus-walking helper in `title_scene`, `hq_scene`, `netrun_scene`, `tide_raid_screen`, `waves_scene`, the B title view and the pause menu is gone; plain Godot controls (Button, CheckBox, Slider; default FOCUS_ALL) take no focus either, through one rule, `NoFocus` (`scripts/ui/no_focus.gd`, installed by `UiTheme.apply` like the high contrast walk): a Control entering the tree is FOCUS_NONE, a text field FOCUS_CLICK. Keys that focus plus ui_accept used to give are keybinds: ENTER takes the title's main verb (B title view and title scene) and WavesScene's CONTINUE, the arrow keys step the HQ map and the raid setup's nodes (what the MapCursor did when it held focus), ENTER starts the defense on the raid setup (no longer "with nothing focused"). The shop, loot and event pickers stay number keys and clicks; Buy on a focused item and the pad's A-on-focus are mouse-only now. Tests that pinned focus (pad reach, a focus owner, "Enter took the focused item") are pending with `TestScope.NO_FOCUS_REASON`, never deleted. The `focus_scale` motion entry is dropped from `UiMotionData.REQUIRED_IDS`, `content/config/ui_motion.tres` and `UiFocus` (schema smoke check "FOCUS1: focus_scale still in the motion table false"); art's motion lab keeps no focus demo. Shop prices (B shop: program sheets, the implant, the med patch) hang on art's `KraftTag` (OK, or SHORT when the credits refuse it; seeded by the offer's index) instead of riding on the ISSUE sticker, which keeps its verb word only (Bible 1.2: a value that changes is never on a sticker).
 ## PG6: dense lots, a few open lots dressed (designer ruling 2026-11-19 evening; build core + view, port-b/pg6)
@@ -15611,3 +15657,40 @@ Designer ruling A-213 (no figure reads). Cause, found by hiding layers (hide=bui
 - Fix: `CityNeonKit.wall_at` (the wall's mid point at a height); the screen stands at the wall's position at its foot (outermost under it) plus `CityMeshKit.wall_bulge` (the new `NORMAL_JITTER_SCALE` const replaces the two literal 0.1s). The halo fan takes the bulge too. The placement audit's footprint slack grows by the same bulge for screens. No config literal added; no art-owned file touched; rules, netrun and raid untouched (view-plan geometry only).
 - Test: `test_city_neon_kit` `test_wall_screens_clear_the_wall_lean_and_facet_bulge` (seed 1: every screen's foot is at least the wall at that height plus the bulge out of it; some on leaning walls).
 - Not fixed, same cause class: storefront glow quads (mode 2, lift 0), blade signs and crowns also sit near the wall plane and can be bitten by a bulge; no figure shape seen there. Capture: D:/rc_tmp/port_b/a213c/ (before_crop.png, after_crop.png).
+
+### City HOUSE 1: the Cell district's red neon streets and the city's roof rims go (art/city-house-1, 2026-11-20)
+- **Found.** The HOUSE panel's two city violations, traced on the bare `CityView3D` (no network, no campaign) with
+  `tools/city/house_probe.gd`, which hides the nodes one at a time and counts the red / glow pixels each one draws:
+  - (a) **Red street fill with neon lane lines** (rules 1 and 4) is not game state and not the city's road kit. It is
+    baked into the Cell district landmark glTF (`assets/city/landmarks/rebel_cell/rebel_cell_district.glb`, ART-5 5b,
+    art). Its `id_ground` node's `lm_neon` surface holds 16 street beds (red 0.12, 0.01, 0.01 and plum) and 96 lane
+    stroke triangles (red 0.8, 0.06, 0.07 and pink 0.8, 0.24, 0.44). Hiding `id_ground` removed all 21 400 red
+    pixels of the seed 1 district pose. It shows at every pose that frames the Cell's district. Territory and Heat
+    are not involved: the Cell reads by its red fist windows (`lm_win_fist_*`), which stay.
+  - (b) **Glowing roof outlines and neon roof rims** come from three art switches (G1 rounds 11 and 27):
+    - the corp-colour roof outline, `CityConfig.corp_neon_roof_share` 0.85, drawn by `city_building.gdshader` `art_neon.y`. This is the lime / violet / cyan hex and octagon outline on most corp roofs;
+    - the neon roof trim, `roof_trim_share` 0.07;
+    - the lit tier edges of stepped roofs, `CityNeonKit._roof_lights`;
+    - inside the Cell's district, the glTF's own roof rims (`rebel_cell_district__neon`).
+- **Fixed (art-owned, view only, no schema change).**
+  - `LandmarkLook.house_ground_corps` ([rebel_cell]). `LandmarkMaterials.apply` swaps the listed landmarks'
+    `id_ground` mesh for a copy (`house_ground`; the loaded mesh is never touched). The copy drops the lane strokes
+    and rebuilds the beds as A-208 street: asphalt `house_asphalt` with sodium pools `house_sodium`, every 12 BU on
+    alternate kerbs, radius 2.6 BU.
+  - `LandmarkLook.house_roof_neon_off` (true) hides the same landmarks' building neon part (`<job>__neon`). In the
+    Cell's district this part is 12 408 triangles of red, orange and pink rims round nearly every roof, the outlines
+    that stayed after the config change.
+  - `corp_neon_roof_share` and `roof_trim_share` go to 0.
+  - A new `neon_edge_share` defaults to 0; setting it to 1 restores the old stepped-roof edges.
+  - The vertical corp corner neon, the crowns (the recipe's corp crown), roof screens and logos are unchanged.
+  - Test: `test_city_house`.
+- **Open questions for the designer:**
+  - (a) The other HQ landmark grounds (Halcyon, Meridian, Orbital, Solace) also bake `lm_neon` yard lanes. They are not in `house_ground_corps`: say if they should be.
+  - (b) The glowing roof screens and logos (`neon_roof_logo_share` 0.15, hotspot roof screens) stay. The recipe has roof billboards on legs, not flat glowing roof panels.
+
+### A-222: designer rulings on the 2026-11-20 morning report (build applies; designer confirmed to build directly)
+The designer, through the art session (MAILBOX A-222, cbf295a0) and confirmed to build in chat ("Yes, all four"):
+1. **Netrun 3D: "switch on 3D".** `CityConfig.zr_n3d_on` ships true; the netrun street is the layered 3D diorama (NetrunN3dStage) on the kit path. `test_netrun_n3d_flag` restated (ships on; a tool can still force it off).
+2. **Red neon streets and roof outlines: "Switch off ... They are reserved for a future rebel cell HQ pass."** art/city-house-1 3bb5b9b5a merged (config-only revert). The red lane look is kept in reserve, not deleted. The other corp HQ landmarks' baked neon yard lanes stay open.
+3. **City look: "Accept fill4 and second shader patch".** art/city-look-1 dde83b853 merged; art's fill5 patch applied to build's `shaders/city/city_building.gdshader` (per-type window grid, body keep, grime darkening of window emission; uniforms in `city_look208.gdshaderinc`, values in `city_look.tres`).
+4. **City kit hook: "Approve for now. Add to the revisit later list".** Art's city_view_kit208.patch applied to `scripts/city3d/city_view_3d.gd` (CityKitLayer.attach, beacon recolour behind `kit_on and beacon_on`). Kit pieces stay OFF. REVISIT LATER: the kit hook and its pieces.
