@@ -588,7 +588,7 @@ city_a2_corridor = {
 &"truck": 0
 }
 city_a2_corridor_m = {
-&"highway": 30.0,
+&"highway": 21.0,
 &"ramp": 40.0,
 &"rail": 30.0,
 &"wall": 70.0

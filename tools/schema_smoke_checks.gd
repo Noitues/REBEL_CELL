@@ -193,7 +193,7 @@ func _city_a2_config() -> int:
 		cfg.city_a2_sprawl_fade)
 	if absf(cfg.city_a2_mountain_h - 125.0 * 10.101) > 0.5 or cfg.city_a2_mountain != Vector2(24, 78) or cfg.city_a2_sprawl_fade != Vector2(4, 22): fails += 1
 	# City layout P0: the corridor metres, street hygiene and strict Site numbers; off in the script default, on in the shipped config.
-	print("City layout P0 (expect {} 0 true 30 64; DENSE1 A-223.7): ", d.city_a2_corridor_m, " ", d.city_a2_hygiene_sweeps, " ", cfg.city_a2_park_clear, " ",
+	print("City layout P0 (expect {} 0 true 21 64; DENSE2 A-223.7): ", d.city_a2_corridor_m, " ", d.city_a2_hygiene_sweeps, " ", cfg.city_a2_park_clear, " ",
 		cfg.city_a2_corridor_m.get(&"highway", 0.0), " ", cfg.city_a2_hygiene_sweeps)
 	# City layout P1: all off in the script default, on in the shipped config.
 	print("City layout P1 (expect (0, 0) false 0 (8, 12) 8): ", d.city_a2_arterial_lots, " ", d.city_a2_frontage_merge, " ", d.city_a2_height_block, " ",
@@ -203,7 +203,7 @@ func _city_a2_config() -> int:
 			or not cfg.city_a2_frontage_merge or cfg.city_a2_height_block != 8 or cfg.city_a2_low_target != Vector2(0.03, 0.04) \
 			or cfg.city_a2_waterfront_lots != 2 or cfg.city_a2_river_reach != 3 or not cfg.city_a2_ramp_land or cfg.city_a2_apron_lots != 8: fails += 1
 	if not d.city_a2_corridor_m.is_empty() or d.city_a2_hygiene_sweeps != 0 or d.city_a2_park_clear or d.city_a2_site_strict \
-			or float(cfg.city_a2_corridor_m.get(&"highway", 0.0)) != 30.0 or cfg.city_a2_hygiene_sweeps != 64 or cfg.city_a2_connect_reach != 40 \
+			or float(cfg.city_a2_corridor_m.get(&"highway", 0.0)) != 21.0 or cfg.city_a2_hygiene_sweeps != 64 or cfg.city_a2_connect_reach != 40 \
 			or cfg.city_a2_site_street_reach != 12 or not cfg.city_a2_park_clear or not cfg.city_a2_site_strict \
 			or d.city_a2_fill_depth != 0.0 or d.city_a2_cul_de_sac_max != 0 or cfg.city_a2_fill_depth != 2.0 or cfg.city_a2_cul_de_sac_max != 8: fails += 1
 	return fails
