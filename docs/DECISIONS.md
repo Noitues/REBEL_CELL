@@ -15526,3 +15526,35 @@ or parks or fountains or monuments or something." Then: "Lets make the changes p
 2. Several judges read thin dark rooftop posts (the shipped roof props / masts, present before the kit too) as possible figures (A-213).
 3. Beacon recolour (no red aircraft lights, RECIPE 6) was not judged on its own; it is a rule-compliance change and could ship ON by
    designer call.
+
+## A-208 city kit 1, round 2: A-213 roof posts fixed (ships ON), street-level light prototype ships OFF (art/city-kit-1, 2026-11-20)
+- A-213 rooftop posts (4 of 6 kit1 judges): the figure-like posts are three shipped shapes, found by hiding layers in the capture tool
+  (`--hide`, `--hide_props`):
+  - `CityRoofProps` glb `antenna` (pole, a bulge and a cap near the top, red tip) and `tank` (a squat body on four legs): art-owned
+    (ART-3 5e). Replaced by `CityRoofPropShapes` (generated in Godot: a tank on a solid plinth with its cap inside the rim, a bare mast
+    with a flat amber / white light bar), behind `CityKitConfigData.roof_shapes_on` (ships ON: rule compliance, independent of `kit_on`).
+    A first replacement mast with crossed arms read as a stick figure with its arms out in the captures, so the shipped mast has none.
+  - `CityShapeKit` roof feature 2 (a building mesh mast with a cross arm at 70 %, 10 % of the tower's height: the "pole with
+    shoulders" at the street pose, e.g. seed 7 street): art-owned (G1 rounds). The cross arm is dropped (a bare mast).
+  - `CityNeonKit.masts` (a thin pole with a glowing diamond tip: a head on a stick): build-owned (PG4q). Patch handed over at
+    D:/rc_tmp/city_kit/hooks/city_neon_kit_mast_a213.patch (the tip becomes two crossed flat bars, 1.1 x 0.18 BU);
+    `CityKit208.recolour_beacons` already reads both tip shapes.
+  - The A-213 test: `CityRoofPropShapes.figure_reason(mesh)` cuts a mesh by 64 horizontal planes and measures each cut across the
+    screen (the raid camera's axis). A figure is a roundish solid head on a narrower stem, a bar across a stem that goes on above it
+    (arms under a head), or a compact body on separate legs. tests/unit/test_city_roof_prop_shapes.gd checks it both ways on
+    known shapes, flags the export's tank and antenna, and passes every served roof prop and the shape kit's mast.
+- Street-level light (`street_light_on`, with `pools_on` / `spill_on` / `wet_on`): additive ground shapes in the kit's haze mesh (modes
+  8 pool, 9 spill, 10 wet streak in city_neon_haze.gdshader). Lamp pools sit under `CityView3D.lamp_lots`; storefront spill comes out of
+  every retail street front's lit bays; wet streaks run toward the camera, `wet_len_k` x the light's height. All lie `street_lift_bu`
+  (0.25) over the ground: at 0.03 the A2 road decks and the network decal hid them. It adds about 18-19k quads per city, 0.4-0.5 s plan
+  and 0.6 s attach at load, and +0.1 to +0.7 ms city GPU at the map pose (seeds 11 / 1 / 7).
+- Panel city_kit1c (3 STYLE + 3 HOUSE, REFS=raid_city; seeds 1 and 7, district / street / kf, the A-208 keyframe as anchor). STYLE was
+  unchanged at every pose (median delta 0). HOUSE was flat, or +0.5 at kf s1 and street s7. Every STYLE judge again names cool
+  blue-violet bodies, no neon roof rims and no red / orange road glow. At the census poses the street floor is mostly hidden between
+  towers, so the pools barely show. By the lane rule street light ships OFF.
+
+### Open questions for the designer (art city kit 1, round 2)
+1. The city_kit1c HOUSE judges flag dark shapes inside lit wall ad screens at the district pose (seed 1, kit off: present in today's
+   city) as figure silhouettes. The source is not identified (the screens' block pattern, or an occluder with ink outlines). This
+   needs an owner.
+2. Street light could matter at the raid / street-room zooms, where the ground is visible. It was not judged there.

@@ -5,7 +5,8 @@ extends Control
 ##   [--kit=0] [--perf=8] [--poses=map,district,street] [--size=WxH] [--settle=<frames>] [--off=blades,holo,...] (pieces switched off).
 ## The A-208 look (CityLookApply) is left as shipped.
 
-const ZOOMS := {&"map": 1300.0, &"district": 440.0, &"street": 160.0, &"kf": 220.0}
+## "roofs": the closest district framing that still draws the roof props (ortho at most CityConfig.roof_props_below, 420).
+const ZOOMS := {&"map": 1300.0, &"district": 440.0, &"street": 160.0, &"kf": 220.0, &"roofs": 400.0}
 const SETTLE_DEFAULT := 40
 
 var _args: Dictionary = {}
@@ -30,6 +31,8 @@ func _ready() -> void:
 	var wh := String(_args.get("size", "1920x1080")).split("x")
 	DisplayServer.window_set_size(Vector2i(int(wh[0]), int(wh[1])))
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if _args.has("roof_shapes"):
+		CityRoofProps.force_shapes(_args["roof_shapes"] != "0")
 	var sd := int(_args.get("seed", "7"))
 	var plan := CityPlan.for_seed(sd)
 	_lots = CityA2Builder.lots_for(plan, CityPlan.plan_config(), NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0 / CityView3D.CONFIG.height_px_bu)
@@ -53,10 +56,30 @@ func _next() -> void:
 		get_tree().quit()
 		return
 	var pose := _poses[_i]
-	var at := _kf_at if pose == &"kf" else Vector2(CityPlateCensus.pose_rect(view.model, pose, _lots).get_center())
+	var at := _kf_at if pose == &"kf" else Vector2(CityPlateCensus.pose_rect(view.model, &"district" if pose == &"roofs" else pose, _lots).get_center())
 	var sz := Vector2(DisplayServer.window_get_size())
 	view.set_iso(CityIsoCamera.make(view.cfg, view.lot_world(at), float(ZOOMS.get(pose, 440.0)), sz))
 	view.set_network(null)
+	# --hide=layer,...: view layers hidden at every pose (finding what draws a shape); "neon:<name>" hides one props child.
+	for ln in String(_args.get("hide", "")).split(",", false):
+		if ln.begins_with("neon:"):
+			for ch in view.layer(&"props").find_children(ln.trim_prefix("neon:"), "", true, false):
+				(ch as Node3D).visible = false
+		else:
+			view.layer(StringName(ln)).visible = false
+	if _args.has("hide_props"):
+		var hp := PackedStringArray()
+		for nm in CityRoofProps.names():
+			if _args["hide_props"] == "all" or String(nm) in String(_args["hide_props"]).split("+"):
+				hp.append(String(nm))
+		view.set_hidden_props(hp)
+	if _args.has("dump") and _i == 0:
+		for ln: StringName in CityView3D.LAYERS:
+			var names := PackedStringArray()
+			for ch in view.layer(ln).get_children():
+				if names.size() < 40:
+					names.append(String(ch.name))
+			print("KITCAP layer %s: %s" % [ln, ", ".join(names)])
 	print("KITCAP pose %s at %s" % [pose, str(at)])
 
 
@@ -102,14 +125,22 @@ func _probe() -> void:
 ## the kit on or off, so the "kf" pose frames the same spot in both.
 func _on_model() -> void:
 	var kc := (CityKitConfigData.shipped().duplicate() as CityKitConfigData)
+	for p in String(_args.get("on", "")).split(",", false):
+		kc.set("%s_on" % p, true)
+	for kv in String(_args.get("set", "")).split(",", false):
+		var pair := kv.split(":")
+		kc.set(pair[0], float(pair[1]))
 	for p in String(_args.get("off", "")).split(",", false):
 		kc.set("%s_on" % p, false)
 	var shown := CityKitLayer.shown_prisms(view, view.model)
 	var t0 := Time.get_ticks_usec()
-	var quads := CityKit208.plan(view.cfg, kc, shown, view.model.fields, view.model.streets, func(l: Vector2) -> float: return view.model.ground_at(l), view.model.city_seed)
+	var quads := CityKit208.plan(view.cfg, kc, shown, view.model.fields, view.model.streets, func(l: Vector2) -> float: return view.model.ground_at(l), view.model.city_seed, view.lamp_lots)
 	var plan_ms := (Time.get_ticks_usec() - t0) / 1000.0
-	# The kf framing always comes from the shipped config (pieces switched off with --off do not move it).
-	var full := quads if String(_args.get("off", "")).is_empty() else CityKit208.plan(view.cfg, CityKitConfigData.shipped(), shown, view.model.fields, view.model.streets, func(l: Vector2) -> float: return view.model.ground_at(l), view.model.city_seed)
+	# The kf framing always comes from the kit1 sign pieces all on (the kit1 panels' framing; --on / --off never move it).
+	var fk := CityKitConfigData.shipped().duplicate() as CityKitConfigData
+	for p: StringName in CityKit208.PIECES:
+		fk.set("%s_on" % p, p != &"street_light")
+	var full := CityKit208.plan(view.cfg, fk, shown, view.model.fields, view.model.streets, func(l: Vector2) -> float: return view.model.ground_at(l), view.model.city_seed)
 	_kf_at = _densest(full, shown)
 	print("KITCAP kf at %s" % str(_kf_at))
 	if _args.get("kit", "1") != "0":

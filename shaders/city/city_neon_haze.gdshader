@@ -19,7 +19,23 @@ void vertex() {
 void fragment() {
 	vec3 c = COLOR.rgb;
 	float mode = UV2.y;
-	if (mode > 5.5) {
+	if (mode > 9.5) {
+		// Art city kit 1 street light (UV2.y = 10): a wet-road reflection streak, UV.y = 0 under the light, 1 nearest the camera: soft
+		// across, falling off along, broken into ripples by a fixed per-streak pattern (no motion).
+		float ph = kit_phase(UV2.x);
+		float ex = smoothstep(0.0, 0.9, 1.0 - abs(UV.x * 2.0 - 1.0));
+		float rip = 0.55 + 0.45 * sin(UV.y * 31.0 + ph * 40.0) * sin(UV.y * 9.0 + UV.x * 3.0 + ph * 17.0);
+		c *= ex * pow(1.0 - UV.y, 1.5) * smoothstep(0.0, 0.08, UV.y) * rip;
+	} else if (mode > 8.5) {
+		// Spill (UV2.y = 9): light out of a shop bay onto the pavement, UV.y = 0 at the wall, soft at the bay's sides.
+		float ex = smoothstep(0.0, 0.3, min(UV.x, 1.0 - UV.x));
+		c *= ex * exp(-UV.y * 3.2);
+	} else if (mode > 7.5) {
+		// Pool (UV2.y = 8): a round lamp pool, brightest under the lamp, gone at the quad's inscribed circle.
+		vec2 d = UV * 2.0 - 1.0;
+		float r2 = dot(d, d);
+		c *= exp(-r2 * 2.6) * (1.0 - smoothstep(0.7, 1.0, r2));
+	} else if (mode > 5.5) {
 		// Art city kit 1 (UV2.y = 6): a steam column: three soft puffs rising and widening up the quad, fading as (1 - t)^1.2, a slow
 		// sideways drift; rc_time freezes them in place under reduce motion (the static end state).
 		float ph = kit_phase(UV2.x);

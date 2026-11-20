@@ -32,7 +32,7 @@ static func attach(view: CityView3D, m: CityModel, shown: Array[Dictionary] = []
 		return null
 	if shown.is_empty():
 		shown = shown_prisms(view, m)
-	var quads := CityKit208.plan(view.cfg, kc, shown, m.fields, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed)
+	var quads := CityKit208.plan(view.cfg, kc, shown, m.fields, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, view.lamp_lots)
 	if kc.beacon_on:
 		# Without build's in-place recolour (the hook's second line) the recoloured mast tips are drawn a touch larger over the view's own.
 		if mast_overdraw and view.cfg.corp_color_on and view.cfg.r6_look:
@@ -68,7 +68,8 @@ static func _mi(nm: String, mesh: Mesh, mat: Material, view: CityView3D) -> Mesh
 
 ## The kit's quads as one indexed mesh in CityNeonKit.mesh's attribute layout (vertex colour = emission, UV, UV2 = (phase, mode +
 ## flicker id), normal up) plus CUSTOM0 / CUSTOM1 (a kit sign's second colour + kind and its numbers: `ck`, `kp`), built from packed
-## arrays (CityNeonKit.mesh's SurfaceTool path is too slow for the kit's quad count). `haze`: the additive set (modes 3-6, and mode 2
+## arrays (CityNeonKit.mesh's SurfaceTool path is too slow for the kit's quad count). `haze`: the additive set (modes 3-6, the street light
+## modes 8-10, and mode 2
 ## without `dither`); else the rest (modes 0, 1, the kit signs' 7, and dithered 2). Null when the set is empty.
 static func mesh(quads: Array[Dictionary], haze: bool = false, dither: bool = false) -> ArrayMesh:
 	var verts := PackedVector3Array()

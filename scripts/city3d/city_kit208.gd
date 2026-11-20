@@ -12,12 +12,14 @@ extends RefCounted
 ##               clutter_k (poor = more clutter; none in the corp precinct);
 ##   beacon      amber / white aircraft beacons on tall roofs; the mast tips (`CityNeonKit.masts`) recoloured amber / white;
 ##   life        steam columns over roof vents and street manholes (additive, rising with `rc_time`: static under reduce motion).
+##   street light  lamp pools under the post's streetlights, storefront spill onto the pavement and wet-road reflection streaks
+##               (additive ground shapes in the haze mesh: modes 8 pool, 9 spill, 10 wet streak; never a real light).
 ## Pure and deterministic: every choice is a hash of the building's layout key (or the street lot) and a channel (no RNG). Numbers
 ## live in `CityKitConfigData` (`content/config/city/city_kit.tres`); each piece has its own switch, LOD floor and per-chunk cap.
 ## The PG5c placement guard holds: a wall item is skipped where the point just outside the wall lies in a neighbouring building.
 
 const SALT := 20800
-const PIECES: Array[StringName] = [&"blades", &"billboards", &"holo", &"storefront", &"clutter", &"beacon", &"life", &"lights"]
+const PIECES: Array[StringName] = [&"blades", &"billboards", &"holo", &"storefront", &"clutter", &"beacon", &"life", &"lights", &"street_light"]
 ## The camera-facing axis of free-standing items (the raid camera sees the +x / +z walls) and the tangent across it.
 const FACE_N := Vector3(0.70710678, 0.0, 0.70710678)
 const FACE_T := Vector3(0.70710678, 0.0, -0.70710678)
@@ -25,6 +27,12 @@ const FACE_T := Vector3(0.70710678, 0.0, -0.70710678)
 const FACING := 0.5
 const STEAM_MODE := 6
 const HOLO_MODE := 4
+## The street light shapes (city_neon_haze.gdshader): a round pool, a spill falling off away from its wall, a wet streak.
+const POOL_MODE := 8
+const SPILL_MODE := 9
+const WET_MODE := 10
+## Capped parts that are not pieces of their own (`_take`).
+const CAP_PARTS: Array[StringName] = [&"pools", &"spill"]
 ## The kit sign mode (city_neon.gdshader `kit_sign`) and its kinds: blade, board (+ the AD_LAYOUTS index), string lights.
 const SIGN_MODE := 7
 const KIND_BLADE := 1
@@ -42,7 +50,9 @@ static func recolour_beacons(kc: CityKitConfigData, quads: Array[Dictionary]) ->
 			out.append(q)
 			continue
 		var pts: Array = q["pts"]
-		var tip := (pts[1] as Vector3).y > (pts[0] as Vector3).y + 0.01
+		# The tip: the round 28 diamond (its second corner is its top) or the A-213 flat bar (hooks/city_neon_kit_mast_a213.patch: wider
+		# than tall); the shaft is a tall thin quad.
+		var tip := (pts[1] as Vector3).y > (pts[0] as Vector3).y + 0.01 or absf((pts[2] as Vector3).y - (pts[0] as Vector3).y) < (pts[1] as Vector3).distance_to(pts[0] as Vector3)
 		var c := q.duplicate()
 		var col: Color
 		if tip:
@@ -81,9 +91,10 @@ static func mast_overdraw(kc: CityKitConfigData, masts: Array[Dictionary], grow:
 
 
 ## Every kit quad of the prisms `prisms` (S5 prisms only: a prism with no fields carries none), the street lots `streets`
-## ({"lot", "traffic", "along_i", "along_j"}) and the terrain `ground(lot) -> BU`. Deterministic for the same inputs.
+## ({"lot", "traffic", "along_i", "along_j"}) and the terrain `ground(lot) -> BU`. Deterministic for the same inputs. `lamps`: the view's streetlights (lot space,
+## `CityView3D.lamp_lots`) for the street light pools.
 static func plan(cfg: CityConfig, kc: CityKitConfigData, prisms: Array[Dictionary], fields: CityBuildingFields, streets: Array, ground: Callable,
-		city_seed: int) -> Array[Dictionary]:
+		city_seed: int, lamps: PackedVector2Array = PackedVector2Array()) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if fields == null or not kc.kit_on:
 		return out
@@ -101,6 +112,8 @@ static func plan(cfg: CityConfig, kc: CityKitConfigData, prisms: Array[Dictionar
 		var chunk := _chunk_of(cfg, pr)
 		if kc.storefront_on and int(pr["part"]) == 0 and bool(b["retail"]):
 			_storefront(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, out)
+		if kc.street_light_on and (kc.spill_on or kc.wet_on) and int(pr["part"]) == 0 and bool(b["retail"]):
+			_spill(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, out)
 		if kc.blades_on and int(pr["part"]) == 0 and bool(b["retail"]) and not bool(b["corp"]):
 			_blades(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, out)
 		var top := int(pr["part"]) == int(pr["parts_n"]) - 1
@@ -114,6 +127,8 @@ static func plan(cfg: CityConfig, kc: CityKitConfigData, prisms: Array[Dictionar
 			_beacons(kc, n, b, mb, out)
 		if kc.life_on and top and not bool(b["corp"]):
 			_vent_steam(kc, n, b, chunk, caps, mb, out)
+	if kc.street_light_on and kc.pools_on:
+		_pools(cfg, kc, prisms, by_lot, lamps, ground, city_seed, caps, mb, out)
 	if kc.life_on:
 		_manhole_steam(cfg, kc, prisms, by_lot, streets, ground, city_seed, caps, mb, out)
 	return out
@@ -153,7 +168,10 @@ static func _chunk_of(cfg: CityConfig, pr: Dictionary) -> Vector2i:
 
 ## True (and counts it) while piece `piece` is under `cap` items in `chunk`.
 static func _take(caps: Dictionary, piece: StringName, chunk: Vector2i, cap: int) -> bool:
-	var k := Vector3i(PIECES.find(piece), chunk.x, chunk.y)
+	var i := PIECES.find(piece)
+	if i < 0:
+		i = PIECES.size() + CAP_PARTS.find(piece)
+	var k := Vector3i(i, chunk.x, chunk.y)
 	var n := int(caps.get(k, 0))
 	if n >= cap:
 		return false
@@ -448,6 +466,21 @@ static func _is_red(c: Color) -> bool:
 
 # --- 3. storefront -----------------------------------------------------------------------------
 
+## The colour of shop bay `s` of wall `e` of building `key` (a vacancy: the dark backing), storefront gain included.
+static func _bay_col(kc: CityKitConfigData, key: int, e: int, s: int) -> Color:
+	var ch := e * 64 + s
+	if _u(key, 50, ch) < kc.storefront_vacancy:
+		return kc.backing * 2.0
+	if _u(key, 51, ch) < kc.storefront_warm_share:
+		return _pick(kc.fascia_warm, _u(key, 52, ch)) * kc.storefront_gain
+	return _pick(kc.palette, _u(key, 53, ch)) * kc.storefront_gain
+
+
+## True when shop bay `s` of wall `e` of building `key` stands empty (no light, no spill).
+static func _vacant(kc: CityKitConfigData, key: int, e: int, s: int) -> bool:
+	return _u(key, 50, e * 64 + s) < kc.storefront_vacancy
+
+
 static func _storefront(cfg: CityConfig, kc: CityKitConfigData, prisms: Array[Dictionary], by_lot: Dictionary, n: int, b: Dictionary, chunk: Vector2i,
 		caps: Dictionary, mb: float, out: Array[Dictionary]) -> void:
 	var key: int = b["key"]
@@ -475,13 +508,7 @@ static func _storefront(cfg: CityConfig, kc: CityKitConfigData, prisms: Array[Di
 		var mull := minf(0.25 * mb, bw * 0.1)
 		for s in bays:
 			var u := _u(key, 50, e * 64 + s)
-			var col: Color
-			if u < kc.storefront_vacancy:
-				col = kc.backing * 2.0
-			elif _u(key, 51, e * 64 + s) < kc.storefront_warm_share:
-				col = _pick(kc.fascia_warm, _u(key, 52, e * 64 + s)) * kc.storefront_gain
-			else:
-				col = _pick(kc.palette, _u(key, 53, e * 64 + s)) * kc.storefront_gain
+			var col := _bay_col(kc, key, e, s)
 			out.append(_q(_rect(o, r, bw * s + mull, bw * (s + 1) - mull, y0 + kc.storefront_band_m.x * mb, y0 + kc.storefront_band_m.y * mb),
 				col, col * 0.65, 0, lod, "kit_store", n, u))
 		var fc := _pick(kc.palette, _u(key, 54, e)) * kc.storefront_gain
@@ -496,7 +523,83 @@ static func _storefront(cfg: CityConfig, kc: CityKitConfigData, prisms: Array[Di
 				ac, ac * 1.3, 0, lod, "kit_store", n))
 
 
-# --- 4. clutter --------------------------------------------------------------------------------
+# --- 3b. street light ---------------------------------------------------------------------------
+
+## Storefront spill and wet streaks of building `b`'s street fronts (the storefront piece's walls and bay colours, on or off).
+static func _spill(cfg: CityConfig, kc: CityKitConfigData, prisms: Array[Dictionary], by_lot: Dictionary, n: int, b: Dictionary, chunk: Vector2i,
+		caps: Dictionary, mb: float, out: Array[Dictionary]) -> void:
+	var key: int = b["key"]
+	var y := float(b["y0"]) + kc.street_lift_bu
+	var lod := kc.lod_px_street
+	for wl: Dictionary in b["walls"]:
+		var e: int = wl["e"]
+		var cls: int = (b["faces"] as PackedInt32Array)[e]
+		if cls < 1 or cls >= CityStreetsConfigData.CLASSES.size() or CityStreetsConfigData.CLASSES[cls] == &"stair":
+			continue
+		var nrm: Vector2 = wl["nrm"]
+		var a: Vector2 = wl["a"]
+		var bb: Vector2 = wl["b"]
+		if _blocked(cfg, prisms, by_lot, n, (a + bb) * 0.5, nrm, float(b["y0"]) + 1.0 * mb):
+			continue
+		if not _take(caps, &"spill", chunk, kc.cap_spill):
+			return
+		var r := Vector3(bb.x - a.x, 0.0, bb.y - a.y).normalized()
+		var nv := Vector3(nrm.x, 0.0, nrm.y)
+		var wlen: float = wl["len"]
+		var o := Vector3(a.x, y, a.y) + nv * (0.1 * mb)
+		var bays := maxi(1, roundi(wlen / mb / kc.storefront_bay_m))
+		var bw := wlen / float(bays)
+		var d := nv * (kc.spill_depth_m * mb)
+		for s in bays:
+			if _vacant(kc, key, e, s):
+				continue
+			var col := _bay_col(kc, key, e, s)
+			var p0 := o + r * (bw * s)
+			var p1 := o + r * (bw * (s + 1))
+			if kc.spill_on:
+				var sc := col * kc.spill_gain
+				out.append(_q([p0, p1, p1 + d, p0 + d], sc, sc, SPILL_MODE, lod, "kit_spill", n, _u(key, 57, e * 64 + s)))
+			if kc.wet_on and _u(key, 58, e * 64 + s) < kc.wet_bay_share:
+				_wet(kc, out, n, (p0 + p1) * 0.5 + nv * (0.3 * mb), kc.storefront_band_m.y * mb, col * kc.wet_gain, _u(key, 59, e * 64 + s), mb)
+
+
+## Lamp pools (and their wet streaks) under the streetlights `lamps` (lot space), `pool_share` of them, outside every building.
+static func _pools(cfg: CityConfig, kc: CityKitConfigData, prisms: Array[Dictionary], by_lot: Dictionary, lamps: PackedVector2Array, ground: Callable,
+		city_seed: int, caps: Dictionary, mb: float, out: Array[Dictionary]) -> void:
+	var rr := kc.pool_r_m * mb
+	var pc := kc.pool_col * kc.pool_gain
+	pc.a = 1.0
+	for l in lamps:
+		var li := Vector2i(roundi(l.x * 8.0), roundi(l.y * 8.0))
+		if CityMeshKit.hash01(li.x * 92821 + li.y, city_seed, SALT + 120) >= kc.pool_share:
+			continue
+		var w := CityIsoCamera.lot_to_world(cfg, l)
+		var g := float(ground.call(l))
+		if CityNeonKit._inside_other(cfg, prisms, by_lot, Vector2(w.x, w.z), -1, g + 0.5):
+			continue
+		var chunk := Vector2i(floori(l.x / maxi(1, cfg.chunk_lots)), floori(l.y / maxi(1, cfg.chunk_lots)))
+		if not _take(caps, &"pools", chunk, kc.cap_pools):
+			continue
+		var c := Vector3(w.x, g + kc.street_lift_bu, w.z)
+		out.append(_q([c + Vector3(-rr, 0, -rr), c + Vector3(rr, 0, -rr), c + Vector3(rr, 0, rr), c + Vector3(-rr, 0, rr)], pc, pc, POOL_MODE,
+			kc.lod_px_street, "kit_pool", -1, CityMeshKit.hash01(li.x, li.y, SALT + 121)))
+		if kc.wet_on:
+			var wc := kc.pool_col * kc.wet_gain
+			wc.a = 1.0
+			_wet(kc, out, -1, c, kc.wet_lamp_h_m * mb, wc, CityMeshKit.hash01(li.x, li.y, SALT + 122), mb)
+
+
+## A wet-road reflection streak of a light `h` high standing over ground point `p`: a ground quad from `p` toward the camera
+## (FACE_N), `wet_len_k * h` long and `wet_w_m` wide, falling off and broken up along its length in the haze shader (mode 10).
+static func _wet(kc: CityKitConfigData, out: Array[Dictionary], n: int, p: Vector3, h: float, col: Color, ph: float, mb: float) -> void:
+	var hw := FACE_T * (kc.wet_w_m * mb * 0.5)
+	var ln := FACE_N * (kc.wet_len_k * h)
+	var q := Vector3(p.x, p.y + 0.01, p.z)
+	col.a = 1.0
+	out.append(_q([q - hw, q + hw, q + hw + ln, q - hw + ln], col, col, WET_MODE, kc.lod_px_street, "kit_wet", n, ph))
+
+
+# --- 4. clutter--------------------------------------------------------------------------------
 
 static func _clutter(cfg: CityConfig, kc: CityKitConfigData, prisms: Array[Dictionary], by_lot: Dictionary, n: int, b: Dictionary, chunk: Vector2i,
 		caps: Dictionary, mb: float, top: bool, out: Array[Dictionary]) -> void:

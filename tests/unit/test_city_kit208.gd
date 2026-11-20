@@ -172,3 +172,46 @@ func test_lod_floor_round_trips_and_leaves_plain_phases() -> void:
 			assert_almost_eq(CityKit208.lod_of(p), lod, 0.001)
 			assert_almost_eq(fposmod(p, 16.0), ph * 0.999, 0.001)
 	assert_eq(CityKit208.lod_of(0.73), 0.0, "a neon phase (under 1) has no floor")
+
+
+## Street light (judges' "unlit streets"): pools under the lamps, spill out of shop fronts, wet streaks toward the camera; each part
+## obeys its switch, the shapes lie on the ground (flat quads), pools stay out of buildings, colours are never red (A-214), caps hold.
+func test_street_light_pools_spill_and_wet_streaks() -> void:
+	var lamps := PackedVector2Array()
+	for st: Dictionary in _m.streets:
+		var l: Vector2i = st["lot"]
+		lamps.append(Vector2(l) + Vector2(0.2, 0.5))
+		lamps.append(Vector2(l) + Vector2(0.8, 0.5))
+	var kc := CityKitConfigData.shipped().duplicate() as CityKitConfigData
+	var ground := func(l: Vector2) -> float: return _m.ground_at(l)
+	assert_eq(CityKit208.plan(CITY_CONFIG, kc, _m.prisms, _m.fields, _m.streets, ground, SEED, lamps).size(), 0, "ships off: nothing drawn")
+	kc.street_light_on = true
+	var a := CityKit208.plan(CITY_CONFIG, kc, _m.prisms, _m.fields, _m.streets, ground, SEED, lamps)
+	assert_eq(_sig(a), _sig(CityKit208.plan(CITY_CONFIG, kc, _m.prisms, _m.fields, _m.streets, ground, SEED, lamps)), "deterministic")
+	var cen := CityKit208.census(a)
+	for cat in ["kit_pool", "kit_spill", "kit_wet"]:
+		assert_gt(int(cen.get(cat, 0)), 0, "seed 7 carries %s" % cat)
+	var by_lot := CityNeonKit._prisms_by_lot(_m.prisms)
+	var per_chunk := {}
+	for q: Dictionary in a:
+		var pts: Array = q["pts"]
+		var y0: float = (pts[0] as Vector3).y
+		for p: Vector3 in pts:
+			assert_almost_eq(p.y, y0, 0.001, "%s lies flat on the ground" % q["cat"])
+		assert_true(int(q["mode"]) in [CityKit208.POOL_MODE, CityKit208.SPILL_MODE, CityKit208.WET_MODE], "haze modes only")
+		assert_false(CityKit208._is_red(q["cols"][0]), "no red light (A-214)")
+		if q["cat"] == "kit_pool":
+			var c := ((pts[0] as Vector3) + (pts[2] as Vector3)) * 0.5
+			assert_false(CityNeonKit._inside_other(CITY_CONFIG, _m.prisms, by_lot, Vector2(c.x, c.z), -1, c.y + 0.5), "a pool is never inside a building")
+			var lot := CityIsoCamera.world_to_lot(CITY_CONFIG, c)
+			var ch := Vector2i(floori(lot.x / CITY_CONFIG.chunk_lots), floori(lot.y / CITY_CONFIG.chunk_lots))
+			per_chunk[ch] = int(per_chunk.get(ch, 0)) + 1
+	for part: String in ["pools_on", "spill_on", "wet_on"]:
+		var k2 := kc.duplicate() as CityKitConfigData
+		k2.set(part, false)
+		var c2 := CityKit208.census(CityKit208.plan(CITY_CONFIG, k2, _m.prisms, _m.fields, _m.streets, ground, SEED, lamps))
+		var cat: String = {"pools_on": "kit_pool", "spill_on": "kit_spill", "wet_on": "kit_wet"}[part]
+		assert_eq(int(c2.get(cat, 0)), 0, "%s off: no %s" % [part, cat])
+	if per_chunk.size() > 1:
+		for ch: Vector2i in per_chunk:
+			assert_lte(int(per_chunk[ch]), kc.cap_pools, "pools per chunk under the cap")
