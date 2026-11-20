@@ -9,11 +9,18 @@ extends Control
 ## the L labels sit clear of them. Colours are NetrunStreetInk's (shared with build's ROUTE KEY); sizes are CityConfig zr_b4_*.
 ## Draw only: it never takes a pick (mouse ignored) and never changes state. `marks_of` is the pure part (tests).
 
+## Netrun E9: the ground link path is sampled every LINK_STEP px.
+const LINK_STEP := 6.0
+## Netrun E9: a fork's name tag steps up a line at most TAG_TRIES times to clear a neighbour's.
+const TAG_TRIES := 3
 const LABEL_YOU := "YOU" # TR
 const LABEL_JACK_IN := "JACK IN" # TR
 const LABEL_VAULT := "THE VAULT" # TR
 ## Bezier steps per link.
 const CURVE_STEPS := 16
+## E12 stage paths: a leg steeper than 1 / STEP_SNAP is a stair (snapped upright); legs shorter than STEP_MIN_PX are not stepped.
+const STEP_SNAP := 0.35
+const STEP_MIN_PX := 0.5
 ## The vault ring's pencil overshoot (radians past a full turn: the hand-drawn loop's overlap) and its start angle.
 const VAULT_OVERSHOOT := 0.45
 const VAULT_START := -2.2
@@ -82,7 +89,7 @@ func _lay_pen() -> void:
 	_pen.begin()
 	if bool(data.get("e", false)):
 		var cfg: CityConfig = CityView3D.CONFIG
-		if cfg.zr_e_pen_links:
+		if cfg.zr_e_pen_links and not bool(data.get("stage", false)):
 			for e: Dictionary in data.get("links", []):
 				var pts: PackedVector2Array = e.get("pts", PackedVector2Array())
 				if pts.size() < 2:
@@ -174,11 +181,11 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 			continue
 		var st0: StringName = state_of(s, int(id), reach, hover)
 		if en and st0 == NetrunStreetInk.STATE_CUT:
-			if quads.has(id):
-				cut_quads.append(quads[id])  # E6: its outline crossed out (frame_of)
+			if quads.has(id) and not cfg.zr_e_cut_off_plain:
+				cut_quads.append(quads[id])  # E6: its outline crossed out (frame_of); A-192 (1): none, it is plain facade
 			continue  # E: a cut-off room is shut (its shutter in the street), no pin
 		rooms.append({"id": int(id), "rect": r, "state": st0, "kind": n.type,
-			"layer": BStreetStage.layer_of(s, int(id)), "vault": int(id) == vault_id})
+			"layer": BStreetStage.layer_of(s, int(id)), "vault": int(id) == vault_id, "cur": int(id) == s.pos})
 		if en and quads.has(id):
 			rooms[rooms.size() - 1]["quad"] = quads[id]
 	var reserved: Dictionary = {}
@@ -227,8 +234,18 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 				continue  # E: only the ahead links within two steps
 			var a: Vector2 = at[int(id)]
 			var b: Vector2 = at[int(l)]
+			var path: PackedVector2Array = ground_path(cfg, a, b) if en and cfg.zr_e_link_ground else curve(cfg, a, b)
+			var via: Dictionary = eo.get("paths", {})
+			if via.has("%d-%d" % [int(id), int(l)]):
+				# E12 (the section stage): along the floors and the stair shaft between the two rooms
+				path = stage_path(a, via["%d-%d" % [int(id), int(l)]], b)
+			var pts: PackedVector2Array = _trimmed(path, fp_of[int(id)], fp_of[int(l)])
+			if en:
+				pts = in_frame(pts, bounds, eo.get("keep_out", []), cfg.zr_e_link_stub_px)  # E8: no lines across the foreground
+				if pts.size() < 2:
+					continue
 			(by[st] as Array).append({"a": a, "b": b, "ia": int(id), "ib": int(l), "state": st, "ra": fp_of[int(id)], "rb": fp_of[int(l)],
-				"pts": _trimmed(curve(cfg, a, b), fp_of[int(id)], fp_of[int(l)])})
+				"pts": pts})
 	var links: Array[Dictionary] = []
 	for st in order:
 		for e: Dictionary in by[st]:
@@ -236,13 +253,31 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 	var out: Dictionary = {"rooms": rooms, "links": links, "tags": reserved.get("tags", [])}
 	if en:
 		out["e"] = true
+		out["stage"] = bool(eo.get("stage", false))
 		out["nums"] = reserved.get("nums", [])
 		out["cut_quads"] = cut_quads
 		var edge_rects: Dictionary = {}
 		for id in ids:
 			edge_rects[id] = opens.get(id, rects[id])
-		out["edges"] = edge_pointers(cfg, s, edge_rects, bounds, hover)  # E6: the options the frame leaves out
-	if vault_id >= 0 and at.has(vault_id):
+		# E6: the options the frame leaves out; E8: at the frame's own edge, lifted only over a HUD panel under it
+		var edges: Array[Dictionary] = edge_pointers(cfg, s, edge_rects, bounds, hover)
+		var win: Rect2 = eo.get("window", Rect2())
+		if win.has_area():
+			# E13 k6: a next room whose own number tag shows in the window takes no second badge at the frame's edge
+			var shown: Dictionary = {}
+			for nm: Dictionary in reserved.get("nums", []):
+				if win.encloses(nm["rect"]):
+					shown[int(nm["id"])] = true
+			edges = edges.filter(func(e: Dictionary) -> bool: return not shown.has(int(e["id"])))
+		out["edges"] = clear_pointers(edges, eo.get("keep_out", []), cfg)
+		var card: Rect2 = eo.get("card", Rect2())
+		if cfg.zr_e_leader and hover >= 0 and card.has_area() and opens.has(hover):
+			var hr: Rect2 = opens[hover]
+			if bounds.intersects(hr) or not bounds.has_area():
+				out["leader"] = leader(card, hr)  # E9: the hover card's line to its room
+				if bool(eo.get("stage", false)):
+					out["leader"] = stage_leader(card, hr, cfg.zr_e_stage_leader_elbow_px, float(eo.get("grade_px", NAN)))
+	if vault_id >= 0 and at.has(vault_id) and not bool(eo.get("stage", false)):
 		out["vault"] = rects[vault_id]
 		out["vault_at"] = at[vault_id]
 		out["vault_fp"] = fp_of[vault_id]
@@ -262,6 +297,146 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 		out["you"] = rects[s.pos]
 	if not s.path.is_empty() and rects.has(int(s.path[0])) and int(s.path[0]) != s.pos:
 		out["jack_in"] = rects[int(s.path[0])]
+	return out
+
+
+## Netrun E8: link polyline `pts` kept out of the foreground: whole when every point lies in `bounds` (when it has an area)
+## and under none of `keep_out` (the HUD panels); else, from the first end that does, cut to a stub `stub_px` long that
+## stops where it would leave the frame (stub_px 0: empty); neither end in frame: empty (not drawn). Pure.
+static func in_frame(pts: PackedVector2Array, bounds: Rect2, keep_out: Array, stub_px: float) -> PackedVector2Array:
+	var ok := func(p: Vector2) -> bool:
+		if bounds.has_area() and not bounds.has_point(p):
+			return false
+		for k in keep_out:
+			if (k as Rect2).has_point(p):
+				return false
+		return true
+	var all_in := true
+	for p in pts:
+		if not ok.call(p):
+			all_in = false
+			break
+	if all_in or pts.size() < 2:
+		return pts
+	if stub_px <= 0.0:
+		return PackedVector2Array()
+	var src: PackedVector2Array = pts
+	if not ok.call(pts[0]):
+		if not ok.call(pts[pts.size() - 1]):
+			return PackedVector2Array()
+		src = PackedVector2Array()
+		for i in range(pts.size() - 1, -1, -1):
+			src.append(pts[i])
+	var out := PackedVector2Array([src[0]])
+	var left: float = stub_px
+	for i in range(1, src.size()):
+		var p: Vector2 = src[i]
+		var q: Vector2 = out[out.size() - 1]
+		var d: float = q.distance_to(p)
+		if d >= left:
+			p = q.lerp(p, left / maxf(d, 0.001))
+		if not ok.call(p):
+			break
+		out.append(p)
+		left -= minf(d, left)
+		if left <= 0.0:
+			break
+	return out if out.size() >= 2 else PackedVector2Array()
+
+
+## Netrun E9: the link from pin `a` to pin `b` along the ground under the rooms: down from each pin to zr_e_link_drop_px
+## under the lower one, across, then up; sampled every LINK_STEP px (the pen and the trim read it as a polyline). Pure.
+static func ground_path(cfg: CityConfig, a: Vector2, b: Vector2) -> PackedVector2Array:
+	var y: float = maxf(a.y, b.y) + cfg.zr_e_link_drop_px
+	var corners: Array[Vector2] = [a, Vector2(a.x, y), Vector2(b.x, y), b]
+	var out := PackedVector2Array([a])
+	for i in range(1, corners.size()):
+		var p: Vector2 = corners[i - 1]
+		var q: Vector2 = corners[i]
+		var n: int = maxi(ceili(p.distance_to(q) / LINK_STEP), 1)
+		for k in range(1, n + 1):
+			out.append(p.lerp(q, float(k) / float(n)))
+	return out
+
+
+## Netrun E12: the link from pin `a` through the stage's waypoints `mids` (the floor at the stair shaft, the shaft, the next
+## floor) to pin `b`, sampled every LINK_STEP px. Pure.
+static func stage_path(a: Vector2, mids: PackedVector2Array, b: Vector2) -> PackedVector2Array:
+	# neat 90-degree steps: a near-vertical leg (the stair shaft under perspective) is snapped upright, any other leg goes
+	# across first, then up or down
+	var corners := PackedVector2Array([a])
+	var cur: Vector2 = a
+	var goals := PackedVector2Array(mids)
+	if goals.size() >= 1:
+		goals[0] = Vector2(goals[0].x, a.y)
+		goals[goals.size() - 1] = Vector2(goals[goals.size() - 1].x, b.y)
+	goals.append(b)
+	for i in goals.size():
+		var q: Vector2 = goals[i]
+		if i < goals.size() - 1 and absf(q.x - cur.x) < absf(q.y - cur.y) * STEP_SNAP:
+			q = Vector2(cur.x, q.y)
+		if absf(q.x - cur.x) > STEP_MIN_PX and absf(q.y - cur.y) > STEP_MIN_PX:
+			corners.append(Vector2(q.x, cur.y))
+		corners.append(q)
+		cur = q
+	var out := PackedVector2Array([a])
+	for i in range(1, corners.size()):
+		var p: Vector2 = corners[i - 1]
+		var q: Vector2 = corners[i]
+		var n: int = maxi(ceili(p.distance_to(q) / LINK_STEP), 1)
+		for k in range(1, n + 1):
+			out.append(p.lerp(q, float(k) / float(n)))
+	return out
+
+
+## Netrun E12 round 5: the docked card's leader on the stage: up from the room's top a short `elbow`, then across to the
+## card's facing edge at that height; a room under grade (`grade_y` px; NAN unknown) runs up to just over the grade first,
+## so the line crosses the street, never the section. Kept within the card's height. Pure.
+static func stage_leader(card: Rect2, room: Rect2, elbow: float, grade_y: float = NAN) -> PackedVector2Array:
+	var ex: float = card.position.x if room.get_center().x < card.position.x else card.end.x
+	var tx: float = clampf(room.get_center().x, room.position.x, room.end.x)
+	var y: float = room.position.y - elbow
+	if not is_nan(grade_y):
+		y = minf(y, grade_y - elbow)
+	y = clampf(y, card.position.y + elbow, card.end.y - elbow)
+	if y > room.position.y:
+		y = room.position.y - elbow
+	return PackedVector2Array([Vector2(tx, room.position.y), Vector2(tx, y), Vector2(ex, y)])
+
+
+## Netrun E9: the hover card's leader to its room: [from (on the card's edge facing the room), to (the room opening's
+## nearest point to it)]. Pure.
+static func leader(card: Rect2, room: Rect2) -> PackedVector2Array:
+	if CityView3D.CONFIG.zr_e_leader_docked:
+		# E11d (alt_E7's docked card): from the card's edge across at the card's foot, then straight down onto the room's top;
+		# never across the section
+		var ex: float = card.position.x if room.get_center().x < card.position.x else card.end.x
+		var fy2: float = card.end.y - 8.0
+		var tx: float = clampf(room.get_center().x, room.position.x, room.end.x)
+		if room.position.y <= fy2:
+			fy2 = room.position.y - 8.0
+		return PackedVector2Array([Vector2(ex, fy2), Vector2(tx, fy2), Vector2(tx, room.position.y)])
+	var rc: Vector2 = room.get_center()
+	var fx: float = card.position.x if rc.x < card.position.x else (card.end.x if rc.x > card.end.x else rc.x)
+	var fy: float = clampf(rc.y, card.position.y, card.end.y)
+	var from := Vector2(fx, fy)
+	var to := Vector2(clampf(from.x, room.position.x, room.end.x), clampf(from.y, room.position.y, room.end.y))
+	return PackedVector2Array([from, to])
+
+
+## Netrun E8: edge pointers `edges` (edge_pointers') with any that falls in a rect of `keep_out` (a HUD panel) lifted to
+## zr_e_edge_inset_px above that panel. Pure.
+static func clear_pointers(edges: Array[Dictionary], keep_out: Array, cfg: CityConfig) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for e: Dictionary in edges:
+		var d: Dictionary = e.duplicate()
+		var at: Vector2 = d["at"]
+		for k in keep_out:
+			var r: Rect2 = k
+			if r.grow(cfg.zr_e_edge_inset_px).has_point(at):
+				at.y = r.position.y - cfg.zr_e_edge_inset_px
+		d["at"] = at
+		out.append(d)
 	return out
 
 
@@ -285,7 +460,10 @@ static func cur_strokes(cfg: CityConfig, cur: Dictionary, seed: int) -> Array[Pa
 		return out
 	var c: Vector2 = cur["at"]
 	var rr: float = float(cur["px"]) * cfg.zr_e_cur_ring_k
-	out.append(PencilShapes.hand_circle(c, Vector2(rr, rr), seed))
+	if rr > 0.0:  # A-210: zr_e_cur_ring_k 0 draws no ring (no circling where to look)
+		out.append(PencilShapes.hand_circle(c, Vector2(rr, rr), seed))
+	if cfg.zr_e_cur_arrow_px.x <= 0.0:  # A-210: no arrow over the current room
+		return out
 	var r: Rect2 = cur["rect"]
 	var tip := Vector2(r.get_center().x, r.position.y - cfg.zr_b4_sticker_gap_px)
 	var shaft := PackedVector2Array([tip - Vector2(0.0, cfg.zr_e_cur_arrow_px.x), tip])
@@ -309,7 +487,7 @@ static func pick_numbers(s: StreetState) -> Dictionary:
 
 
 ## Netrun E6 (fit by room size): the edge pointers of the next rooms the frame leaves out: for each next room (pick_numbers order)
-## whose screen rect `rects[id]` is not inside `bounds`, a pen arrow at `bounds` shrunk by zr_e_edge_inset_px, at the point
+## whose screen rect `rects[id]` is not inside `bounds` (nor zr_e_edge_seen_k of it on screen), a pen arrow at `bounds` shrunk by zr_e_edge_inset_px, at the point
 ## nearest the room, pointing at it: [{id, n (its number), at, dir (unit), state}]. A room with no rect (behind the eye) gets
 ## none; nothing when `bounds` has no area. Pure.
 static func edge_pointers(cfg: CityConfig, s: StreetState, rects: Dictionary, bounds: Rect2, hover: int = -1) -> Array[Dictionary]:
@@ -324,6 +502,9 @@ static func edge_pointers(cfg: CityConfig, s: StreetState, rects: Dictionary, bo
 		var r: Rect2 = rects.get(id, Rect2())
 		if not r.has_area() or bounds.encloses(r):
 			continue
+		var seen: Rect2 = bounds.intersection(r)
+		if seen.has_area() and seen.get_area() >= r.get_area() * cfg.zr_e_edge_seen_k:
+			continue  # E13 k5: mostly on screen, its own number tag shows (no second badge at the edge)
 		var c: Vector2 = r.get_center()
 		var at := Vector2(clampf(c.x, inner.position.x, inner.end.x), clampf(c.y, inner.position.y, inner.end.y))
 		var d: Vector2 = c - at
@@ -395,7 +576,7 @@ static func place_pins(cfg: CityConfig, rooms: Array, nums: Dictionary, close: b
 		return int(a["id"]) < int(b["id"]))
 	var placed: Array[Rect2] = []
 	var out: Dictionary = {}
-	var tags_on: bool = close or not cfg.zr_e_tags_close_only
+	var tags_on: bool = (close or not cfg.zr_e_tags_close_only) and cfg.zr_e_room_tags  # A-195 (1): none by default
 	for rm: Dictionary in order:
 		var r: Rect2 = rm["rect"]
 		var st: StringName = rm["state"]
@@ -429,11 +610,18 @@ static func place_pins(cfg: CityConfig, rooms: Array, nums: Dictionary, close: b
 				var fs: int = roundi(cfg.zr_b4_tag_px.x)
 				var w: float = Palette.mono().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 				var tr_ := Rect2(Vector2(c.x - f, c.y - f - cfg.zr_b4_tag_px.y - fs), Vector2(w, float(fs)))  # over the pin, inside the room
+				if cfg.zr_e_tag_above:
+					# E8: the room's name above its opening, centred on it
+					tr_ = Rect2(Vector2(r.get_center().x - w * 0.5, r.position.y - cfg.zr_b4_tag_px.y - float(fs)), Vector2(w, float(fs)))
+					for k in TAG_TRIES:  # E9: a neighbour's name already there: one line up
+						if _free(cfg, tr_, placed):
+							break
+						tr_.position.y -= float(fs) + cfg.zr_b4_tag_px.y
 				placed.append(tr_)
 				var tags: Array = reserved.get("tags", [])
 				tags.append({"id": int(rm["id"]), "state": st, "word": word, "rect": tr_})
 				reserved["tags"] = tags
-		if bool(rm.get("vault", false)):
+		if bool(rm.get("vault", false)) and cfg.zr_e_room_tags:
 			var lr: Rect2 = vault_label_slot(cfg, c, f, placed, Rect2(), vault_chip_size(cfg))
 			placed.append(lr)
 			reserved["vault_label"] = lr
@@ -704,6 +892,36 @@ func _draw() -> void:
 			continue
 		var w: float = _stroke_w(cfg, st)
 		var col: Color = NetrunStreetInk.color_of(st)
+		if en and bool(data.get("stage", false)):
+			# E12: the route as part of the place: next / hovered heavy, the walked line thin and dim (lamp off), ahead dashed
+			var sw: Vector4 = cfg.zr_e_stage_link_px
+			var lw: float = sw.x if st == NetrunStreetInk.STATE_WALKED else (sw.y if st == NetrunStreetInk.STATE_NEXT else
+				(sw.z if st == NetrunStreetInk.STATE_HOVERED else sw.w))
+			var lc: Color = col
+			if st == NetrunStreetInk.STATE_WALKED:
+				lc = Color(col * cfg.zr_e_stage_walked_k, 1.0)
+			if NetrunStreetInk.is_dashed(st):
+				_dashed(pts, shadow, lw + cfg.zr_b4_shadow_px, cfg.zr_b4_dash_px)
+				_dashed(pts, lc, lw, cfg.zr_b4_dash_px)
+			else:
+				draw_polyline(pts, shadow, lw + cfg.zr_b4_shadow_px, true)
+				draw_polyline(pts, lc, lw, true)
+			if (st == NetrunStreetInk.STATE_NEXT or st == NetrunStreetInk.STATE_HOVERED) and pts.size() >= 3:
+				# an arrowhead into the fork room
+				var tip: Vector2 = pts[pts.size() - 1]
+				var dv: Vector2 = (tip - pts[maxi(pts.size() - 4, 0)]).normalized()
+				var tb: Vector2 = e.get("b", tip)
+				if tb.distance_to(tip) > 1.0:
+					dv = (tb - tip).normalized()  # into the target's pin
+				var ah: float = cfg.zr_e_stage_arrow_px
+				var head := PackedVector2Array([tip + dv * ah * 0.35, tip - dv * ah + dv.orthogonal() * ah * 0.6,
+					tip - dv * ah - dv.orthogonal() * ah * 0.6])
+				var sh := PackedVector2Array()
+				for hp in head:
+					sh.append(hp + (hp - tip).normalized() * cfg.zr_b4_shadow_px * 0.5)
+				draw_colored_polygon(sh, shadow)
+				draw_colored_polygon(head, lc)
+			continue
 		if en and cfg.zr_e_pen_links:
 			continue  # A-186 (4): the wax pen draws it (_lay_pen)
 		if en:
@@ -735,6 +953,8 @@ func _draw() -> void:
 			draw_rect(r, shadow, false, w + cfg.zr_b4_shadow_px)
 			draw_rect(r, NetrunStreetInk.color_of(st), false, w)
 	for rm: Dictionary in data.get("rooms", []):
+		if bool(data.get("stage", false)) and plated(rm):
+			continue  # R2c: a room with a name plate (the stage draws it) carries no type icon too
 		_sticker(cfg, rm)
 	# E: the next rooms' number tags (the pick keys), orange squares with the digit
 	var numf: Font = Palette.mono()
@@ -771,6 +991,19 @@ func _draw() -> void:
 			nfs, shadow)
 
 
+	# E9: the hover card's leader to its room (a dark under-stroke, the hovered ink)
+	if data.has("leader"):
+		var ld: PackedVector2Array = data["leader"]
+		var lw: float = CityView3D.CONFIG.zr_e_leader_px
+		if bool(data.get("stage", false)):
+			# E12: a thin dashed line in the card's neutral ink (no route colour), a dot on the room
+			var sl: Vector2 = cfg.zr_e_stage_leader_px
+			_dashed(ld, shadow, sl.x + cfg.zr_b4_shadow_px, Vector2(sl.y, sl.y))
+			_dashed(ld, Palette.TEXT_MID, sl.x, Vector2(sl.y, sl.y))
+			draw_circle(ld[0], sl.x * 2.0, Palette.TEXT_MID)
+		else:
+			draw_polyline(ld, shadow, lw + cfg.zr_b4_shadow_px, true)
+			draw_polyline(ld, NetrunStreetInk.HOVERED, lw, true)
 	# the type tags under the next and hovered stickers, in the state's colour
 	var mono_tag: Font = Palette.mono()
 	var tfs: int = roundi(cfg.zr_b4_tag_px.x)
@@ -918,6 +1151,14 @@ func _dashed(pts: PackedVector2Array, col: Color, w: float, dash: Vector2) -> vo
 ## Room `rm`'s sticker by state: the kind's sticker in a state ring over the dark under-shadow (the hovered option keeps its
 ## orange next ring, the pink hover ring round it); cut off (round 4: it must not read as a faint ahead room): a dark disc, the
 ## grey `past` sticker dimmed in it, a thin cut-grey ring, crossed out with a grease-pencil X in NetrunStreetInk.CUT.
+## R2c: whether the kit stage names room `rm` with a plate (the current room, the next rooms, the hovered room and the
+## vault; NetrunKitCompose._plate): such a room draws no type icon. Pure.
+static func plated(rm: Dictionary) -> bool:
+	var st: StringName = rm["state"]
+	return bool(rm.get("cur", false)) or bool(rm.get("vault", false)) or st == NetrunStreetInk.STATE_NEXT \
+		or st == NetrunStreetInk.STATE_HOVERED
+
+
 func _sticker(cfg: CityConfig, rm: Dictionary) -> void:
 	var st: StringName = rm["state"]
 	var r: Rect2 = rm["rect"]

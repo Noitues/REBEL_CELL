@@ -24,6 +24,11 @@ var _seed := 7
 var _mid := 3
 var _load := ""
 var _tag := "netrun_b4"
+## N3D spike 3: --timing=N measures the 3D stage's viewports (each layer and the stage, CPU / GPU summed) over N frames
+## after each shot (<out>/timing_<tag>.json); --dump saves the stage's slice (<out>/slice_<tag>.txt).
+var _timing := 0
+var _dump := false
+var _times: Dictionary = {}
 ## --probe=x,y (debug): prints the visible 3D meshes whose bounds' centre projects within PROBE_PX of that screen point.
 var _probe := Vector2.INF
 ## --boxes (debug): prints each placed room's box (centre, half, s, t, level) and the run's look / head under the close camera.
@@ -52,6 +57,12 @@ func _ready() -> void:
 			_probe = Vector2(float(xy[0]), float(xy[1]))
 		elif a == "--boxes":
 			_boxes = true
+		elif a.begins_with("--n3d="):
+			NetrunN3dStage.override_on = 1 if a.trim_prefix("--n3d=") == "on" else 0  # zr_n3d_on ships off
+		elif a.begins_with("--timing="):
+			_timing = int(a.trim_prefix("--timing="))
+		elif a == "--dump":
+			_dump = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	Settings.resolution = _size
 	Settings.apply_display()
@@ -94,6 +105,67 @@ func _shot(state: String, settle: int = SETTLE) -> void:
 	img.save_png(_out.path_join(file))
 	_shots.append({"file": file, "state": state})
 	print("B4CAP shot %s" % file)
+	_dump_room_px(state, img.get_size(), get_viewport().get_texture().get_size())
+	await _time_n3d(state)
+
+
+## Spike 5 (the 25 % thumbnail check): with --dump, each slice room's rect in the shot's px (<out>/rooms_<tag>_<state>.json:
+## [{id, up, x, y, w, h}]), for tools/netrun3d/n3d5_thumb.py.
+func _dump_room_px(state: String, img_px: Vector2i, tex_px: Vector2i) -> void:
+	if not _dump or game == null or game.view == null or not (game.view.get("stage") is NetrunN3dStage):
+		return
+	var n3: NetrunN3dStage = game.view.get("stage") as NetrunN3dStage
+	# the stage is a SubViewport shown by the view's _stage_tex: stage px -> that rect (visible coords) -> the shot's px
+	var stx: Variant = game.view.get("_stage_tex")
+	if not (stx is Control):
+		return
+	var gr: Rect2 = (stx as Control).get_global_rect()
+	var sk: Vector2 = gr.size / Vector2(maxi(n3.size.x, 1), maxi(n3.size.y, 1))
+	var k := Vector2(img_px) / get_viewport().get_visible_rect().size
+	var _tex: Vector2i = tex_px
+	var out: Array = []
+	for r: Dictionary in (n3.last_run().get("slice", {}) as Dictionary).get("rooms", []):
+		var a: Vector2 = (gr.position + n3.project(Vector3(float(r["x0"]), float(r["y1"]), 0.0)) * sk) * k
+		var b: Vector2 = (gr.position + n3.project(Vector3(float(r["x1"]), float(r["y0"]), 0.0)) * sk) * k
+		var rr := Rect2(a, Vector2.ZERO).expand(b)
+		out.append({"id": int(r["id"]), "up": bool(r.get("up", false)), "x": rr.position.x, "y": rr.position.y, "w": rr.size.x, "h": rr.size.y})
+	var f := FileAccess.open(_out.path_join("rooms_%s_%s.json" % [_tag, state]), FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(out, "  "))
+
+
+## N3D spike 3: the 3D stage's render time (each layer's SubViewport and the stage's own, CPU and GPU summed) over
+## `_timing` frames, under `state` in _times.
+func _time_n3d(state: String) -> void:
+	if _timing <= 0 or game == null or game.view == null:
+		return
+	var st: Variant = game.view.get("stage")
+	if not (st is NetrunN3dStage):
+		return
+	var n3: NetrunN3dStage = st as NetrunN3dStage
+	var rids: Array[RID] = [n3.get_viewport_rid(), get_viewport().get_viewport_rid()]
+	for layer: String in n3.stack.vps:
+		rids.append((n3.stack.vps[layer] as SubViewport).get_viewport_rid())
+	for rid in rids:
+		RenderingServer.viewport_set_measure_render_time(rid, true)
+	await _frames(10)
+	var cpu: float = 0.0
+	var gpu: float = 0.0
+	var per: Dictionary = {}
+	for i in _timing:
+		await RenderingServer.frame_post_draw
+		for rid in rids:
+			var g: float = RenderingServer.viewport_get_measured_render_time_gpu(rid)
+			cpu += RenderingServer.viewport_get_measured_render_time_cpu(rid)
+			gpu += g
+			per[str(rid.get_id())] = float(per.get(str(rid.get_id()), 0.0)) + g
+	var sizes: Dictionary = {}
+	for layer: String in n3.stack.vps:
+		sizes[layer] = [(n3.stack.vps[layer] as SubViewport).size.x, (n3.stack.vps[layer] as SubViewport).size.y]
+	_times[state] = {"cpu_ms": cpu / float(_timing), "gpu_ms": gpu / float(_timing), "layer_px": sizes,
+		"stage_px": [n3.size.x, n3.size.y], "view_m": n3.stack.view_m}
+	print("B4CAP n3d timing %s cpu %.2f gpu %.2f view_m %.1f rooms_px %s" % [state, cpu / float(_timing), gpu / float(_timing),
+		n3.stack.view_m, str(sizes.get("rooms", []))])
 
 
 func _run() -> void:
@@ -113,6 +185,13 @@ func _run() -> void:
 		var v: Control = await _street_view()
 		if v != null:
 			print("B4CAP street=%s path=%s pos=%d" % [c.street.name, str(c.street.path), c.street.pos])
+			var stx: Variant = v.get("_stage_tex")
+			print("B4CAP view size=%s gscale=%s grect=%s visible=%s window=%s final=%s stage=%s tex=%s" % [str(v.size), str(v.get_global_transform().get_scale()),
+				str(v.get_global_rect()), str(get_viewport().get_visible_rect().size), str(get_window().size), str(get_viewport().get_final_transform()),
+				str(v.get("stage").size) if v.get("stage") != null else "none", str((stx as Control).get_global_rect()) if stx != null else "none"])
+			var n3v: Variant = v.get("stage")
+			if n3v is NetrunN3dStage:
+				print("B4CAP leg_violations=%d" % NetrunDioramaBridge.leg_violations((n3v as NetrunN3dStage).def3d.slice).size())
 			var sr: Dictionary = game.gs.street_run()
 			print("B4CAP run side=%s ltr=%s" % [str(sr.get("frontage_side", "none")), str(BStreetStage.route_ltr(CityView3D.CONFIG, sr))])
 			var mk: Variant = v.get("marks")
@@ -142,6 +221,16 @@ func _run() -> void:
 							str((v.get("frontage") as Dictionary).get("anchor", -1)), cc.yaw_deg, cc.pitch_deg, cc.fov_deg,
 							cc.ortho, str(cc.eye()), str(cc.target)])
 					await _shot("close_hover")
+					var opens: Variant = v.get("_open")
+					var vr: Rect2 = (v as Control).get_global_rect()
+					print("B4CAP close view rect=%.1f,%.1f,%.1f,%.1f tex=%s vis=%s" % [vr.position.x, vr.position.y, vr.size.x, vr.size.y,
+						str(get_viewport().get_texture().get_size()), str(get_viewport().get_visible_rect().size)])
+					if opens is Dictionary:
+						# E9: the close view's room openings (px), for the room-height check
+						for oid in (opens as Dictionary).keys():
+							var orc: Rect2 = (opens as Dictionary)[oid]
+							print("B4CAP close open id=%d rect=%d,%d,%d,%d" % [int(oid), roundi(orc.position.x), roundi(orc.position.y),
+								roundi(orc.size.x), roundi(orc.size.y)])
 					if _boxes:
 						_dump_boxes(v)
 					v.call("set_close", false)
@@ -149,6 +238,18 @@ func _run() -> void:
 					_probe_at(v, _probe)
 	else:
 		print("B4CAP missing mid_run (screen %s)" % c.screen)
+	if _timing > 0:
+		var tf := FileAccess.open(_out.path_join("timing_%s.json" % _tag), FileAccess.WRITE)
+		_times["adapter"] = RenderingServer.get_video_adapter_name()
+		tf.store_string(JSON.stringify(_times, "  "))
+		tf.close()
+	if _dump and game.view != null and game.view.get("stage") is NetrunN3dStage:
+		var df := FileAccess.open(_out.path_join("slice_%s.txt" % _tag), FileAccess.WRITE)
+		df.store_string(var_to_str((game.view.get("stage") as NetrunN3dStage).last_run()))
+		df.close()
+		var stk: NetrunLayerStack = (game.view.get("stage") as NetrunN3dStage).stack
+		for layer: String in stk.vps:
+			stk.layer_texture(layer).get_image().save_png(_out.path_join("layer_%s_%s.png" % [_tag, layer]))
 	var mf := FileAccess.open(_out.path_join("shots_%s.json" % _tag), FileAccess.WRITE)
 	mf.store_string(JSON.stringify(_shots, "  "))
 	mf.close()
@@ -292,6 +393,9 @@ func _dump_boxes(v: Control) -> void:
 	var cc: CityIsoCamera = v.get("cam")
 	print("B4CAP boxes look=%s head=%s mid=%s fwd=%s" % [str(fr.get("look")), str(fr.get("head")), str(fr.get("mid")),
 		str(cc.forward() if cc != null else Vector3.ZERO)])
+	var r3: Variant = v.get("rooms3d")
+	if r3 != null:
+		print("B4CAP plane grade=%s pl=%s" % [str(fr.get("grade")), str((r3 as Object).get("_plane"))])
 	var recs: Dictionary = v.get("_recs")
 	for id in recs.keys():
 		var rec: Dictionary = recs[id]

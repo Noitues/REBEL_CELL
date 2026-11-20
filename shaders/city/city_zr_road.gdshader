@@ -58,6 +58,9 @@ void fragment() {
 	if (src_k == 1) {
 		discard;
 	}
+	if (src_plane(v_world, true) == 1) {  // Netrun E11: the section plane cuts the ground in front
+		discard;
+	}
 
 	ROUGHNESS = neon_tag;
 	vec2 wxz = v_world.xz;

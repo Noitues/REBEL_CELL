@@ -16,6 +16,9 @@ uniform float emission_multiplier = 1.0;
 
 void fragment() {
 	vec3 src_ring;
+	if (src_plane((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, true) == 1) {  // Netrun E11: the section plane
+		discard;
+	}
 	if (src_test((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, FRAGCOORD.xy, src_ring) == 1) {
 		discard;
 	}

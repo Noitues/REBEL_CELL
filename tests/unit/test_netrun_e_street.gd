@@ -15,6 +15,15 @@ func before_all() -> void:
 	cfg = CityView3D.CONFIG
 
 
+## FASTPATH R2 (coordinator): the shelved 3D E street's checks (its camera, frame fit, under mesh and pre-kit marks) run
+## only with the 3D section stage on (zr_e_stage_on); the 2D kit stage (NetrunKitCompose) replaced it.
+func _shelved() -> bool:
+	if cfg.zr_e_stage_on:
+		return false
+	pass_test("shelved with the 3D E street (zr_e_stage_on off)")
+	return true
+
+
 func _street(seed: int) -> StreetState:
 	return StreetGenerator.generate(seed, 2, StreetGenerator.options(0, false), C)
 
@@ -35,6 +44,18 @@ func _box(lot: Vector2, st: int) -> Dictionary:
 	var c: Vector3 = CityIsoCamera.lot_to_world(cfg, lot + Vector2(0.5, 0.5), h.y + st * cfg.zr_floor_bu)
 	return {"centre": c, "half": h, "s": Vector2(1, 0), "t": Vector2(0, -1), "door": Vector2(c.x, c.z + h.z), "base": c.y - h.y,
 		"top": c.y + h.y, "underground": false}
+
+
+## As _box, the room sized in metres (7 m wide, 6 m deep: the section's volumes are laid in metres through fr_m_per_bu),
+## so the fixture keeps its size whatever lot_bu the city's scale derives (PG0, merge of 660d7678f).
+func _box_m(lot: Vector2, st: int) -> Dictionary:
+	var b: Dictionary = _box(lot, st)
+	var mpb: float = maxf(cfg.fr_m_per_bu, 0.001)
+	var c: Vector3 = b["centre"]
+	var h := Vector3(3.5 / mpb, cfg.zr_floor_bu * 0.5, 3.0 / mpb)
+	b["half"] = h
+	b["door"] = Vector2(c.x, c.z + h.z)
+	return b
 
 
 func _run_recs(n: int, mid: Vector2) -> Array:
@@ -269,6 +290,8 @@ func test_pins_sit_in_their_rooms_and_never_overlap() -> void:
 
 
 func test_next_rooms_are_numbered_and_tags_only_close() -> void:
+	if _shelved():
+		return
 	var s: StreetState = _street(3)
 	_walk(s, 1)
 	var o: Dictionary = _opens(s)
@@ -324,6 +347,8 @@ func test_overview_keeps_a_section_room_in_frame() -> void:
 
 
 func test_vault_chip_is_cyan_not_red() -> void:
+	if _shelved():
+		return
 	assert_eq(NetrunStreetInk.TARGET_E, Palette.NIGHT_LIGHT_COOL, "the vault's E mark is the cool night cyan (not the v2 chrome NET_CYAN)")
 	assert_ne(NetrunStreetInk.TARGET_E, Palette.PENCIL_THREAT, "no red")
 	var s: StreetState = _street(5)
@@ -426,10 +451,7 @@ func test_no_words_for_position_and_the_current_room_is_marked() -> void:
 	assert_true(m.has("cur"), "the current room is marked")
 	assert_eq((m["walked"] as Array).size(), s.path.size() - 1, "every walked room but the current one")
 	var st: Array[PackedVector2Array] = NetrunB4Marks.cur_strokes(cfg, m["cur"], 7)
-	assert_gt(st.size(), 2, "a circle and an arrow (shaft and head)")
-	var r: Rect2 = (m["cur"] as Dictionary)["rect"]
-	assert_lt(st[1][st[1].size() - 1].y, r.position.y, "the arrow points down onto the room from above")
-	assert_gt(st[1][st[1].size() - 1].y, st[1][0].y, "downward")
+	assert_eq(st.size(), 0, "A-210: no ring and no arrow over the current room")
 
 
 func test_pen_inks_match_the_state_colours() -> void:
@@ -519,6 +541,8 @@ func test_overview_frames_the_layers_round_the_current_one() -> void:
 
 
 func test_close_camera_is_face_on() -> void:
+	if _shelved():
+		return
 	assert_lt(cfg.zr_e_close_yaw_deg, 15.0, "E5: the frontage row face-on, not down a crossing")
 	assert_almost_eq(cfg.zr_e_close_fov_h_deg, rad_to_deg(2.0 * atan(18.0 / 40.0)), 0.05, "a 40 mm lens")
 	assert_lt(cfg.zr_e_light_cur_k, cfg.zr_e_light_next_k, "the current room dimmer than the next ones")
@@ -622,7 +646,9 @@ func test_close_view_is_sized_by_the_current_room() -> void:
 	assert_almost_eq(cb.size.x, vs.x * cfg.zr_e_close_room_frac, vs.x * cfg.zr_e_close_room_frac * 0.2,
 		"the room (as the camera sees it) spans about zr_e_close_room_frac")
 	var want_eye: float = grade + cfg.zr_e_close_eye_storeys * cfg.zr_floor_bu
-	if c.pitch_deg > cfg.zr_e_close_pitch_clamp.x and c.pitch_deg < cfg.zr_e_close_pitch_clamp.y:
+	if cfg.zr_e_one_angle:
+		assert_almost_eq(c.pitch_deg, c0.pitch_deg, 0.001, "A-192: the close view keeps the one angle (no eye height)")
+	elif c.pitch_deg > cfg.zr_e_close_pitch_clamp.x and c.pitch_deg < cfg.zr_e_close_pitch_clamp.y:
 		assert_almost_eq(c.eye().y, want_eye, 0.05, "the eye 1.5 storeys over grade")
 	var inner: Rect2 = BStreetStage.fit_inner(cfg, safe)
 	assert_almost_eq(cb.get_center().x, inner.get_center().x, cb.size.x * 0.15, "the room centred across")
@@ -642,7 +668,7 @@ func test_overview_is_sized_by_the_current_room() -> void:
 	var c: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, cur, safe, false, recs.slice(2, 7))
 	var px: float = _face_px(c, cur["box"])
 	assert_almost_eq(px, vs.x * cfg.zr_e_over_room_frac, vs.x * 0.02, "the room spans zr_e_over_room_frac")
-	assert_between(px, 150.0, 190.0, "rooms read at 150-190 px at 1920")
+	assert_between(px, 150.0, 300.0, "rooms read at a usable size at 1920 (E9: the street band 1.4x)")
 	assert_eq(c.pitch_deg, c0.pitch_deg, "the overview keeps its angle")
 	# a deep section option is not in the fit: adding one changes nothing
 	var deep: Dictionary = {"box": _box(mid + Vector2(0, -1), -3)}
@@ -673,6 +699,9 @@ func test_off_frame_options_get_edge_pointers() -> void:
 	assert_almost_eq(at.y, bounds.end.y - cfg.zr_e_edge_inset_px, 0.01, "at the bottom edge")
 	assert_gt((e[0]["dir"] as Vector2).y, 0.9, "pointing down at the room")
 	assert_eq(NetrunB4Marks.edge_pointers(cfg, s, rects, Rect2()).size(), 0, "no bounds, no pointers")
+	if nx.size() > 1:
+		rects[nx[1]] = Rect2(400, -20, 100, 80)  # mostly in frame: its own tag shows, no second badge
+		assert_eq(NetrunB4Marks.edge_pointers(cfg, s, rects, bounds).size(), 1, "a mostly seen room takes no pointer")
 
 
 func test_room_outlines_by_state() -> void:
@@ -703,3 +732,395 @@ func test_cameras_anchor_on_the_frontage() -> void:
 	var c: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, turned, Rect2(16, 100, 1500, 900), true)
 	var r: Rect2 = BStreetStage.boxes_px(c, [turned])["rect"]
 	assert_lt(r.size.x, vs.x * cfg.zr_e_close_room_frac * 1.6, "a side-on box is not blown up past the frame")
+
+
+# ---------------------------------------------------------------- E8: the route in full, clear of the HUD; links in frame
+
+func test_frame_is_cut_above_the_street_map() -> void:
+	var safe := Rect2(16, 100, 1500, 900)
+	var mini := Rect2(20, 840, 420, 230)
+	var r: Rect2 = BStreetStage.clear_of(safe, [mini])
+	assert_almost_eq(r.end.y, mini.position.y, 0.001, "the frame stops above the map")
+	assert_eq(r.position, safe.position, "its top and left kept")
+	assert_eq(BStreetStage.clear_of(safe, []), safe, "no panels: unchanged")
+	assert_eq(BStreetStage.clear_of(safe, [Rect2(2000, 840, 10, 10)]), safe, "a panel off the frame changes nothing")
+
+
+func test_links_stay_out_of_the_foreground() -> void:
+	var bounds := Rect2(0, 0, 1000, 600)
+	var map := Rect2(0, 450, 300, 150)
+	var line := func(a: Vector2, b: Vector2) -> PackedVector2Array:
+		var p := PackedVector2Array()
+		for i in 21:
+			p.append(a.lerp(b, float(i) / 20.0))
+		return p
+	var inside: PackedVector2Array = line.call(Vector2(400, 200), Vector2(700, 300))
+	assert_eq(NetrunB4Marks.in_frame(inside, bounds, [map], 70.0), inside, "in frame: drawn whole")
+	var out: PackedVector2Array = line.call(Vector2(500, 300), Vector2(900, 1400))
+	var stub: PackedVector2Array = NetrunB4Marks.in_frame(out, bounds, [map], 70.0)
+	assert_gt(stub.size(), 1, "one end off frame: a stub")
+	assert_eq(stub[0], out[0], "from the end in frame")
+	var ln := 0.0
+	for i in range(1, stub.size()):
+		ln += stub[i - 1].distance_to(stub[i])
+	assert_almost_eq(ln, 70.0, 0.5, "the stub's length")
+	assert_eq(NetrunB4Marks.in_frame(out, bounds, [map], 0.0).size(), 0, "no stub length: not drawn (the default)")
+	var under: PackedVector2Array = line.call(Vector2(150, 520), Vector2(600, 200))
+	var u: PackedVector2Array = NetrunB4Marks.in_frame(under, bounds, [map], 70.0)
+	assert_false(map.has_point(u[0]), "never starting under the street map")
+	assert_eq(u[0], under[under.size() - 1], "the stub runs from the end clear of it")
+	var gone: PackedVector2Array = line.call(Vector2(-100, 700), Vector2(1200, 900))
+	assert_eq(NetrunB4Marks.in_frame(gone, bounds, [map], 70.0).size(), 0, "no end in frame: not drawn")
+
+
+func test_group_fit_shows_the_current_room_and_its_forks() -> void:
+	if _shelved():
+		return
+	var vs := Vector2(1920, 1080)
+	var safe := Rect2(16, 100, 1500, 740)
+	var mid := Vector2(10, 20)
+	var recs: Array = _run_recs(9, mid)
+	var cur: Dictionary = recs[4]
+	var group: Array = [cur, recs[5], {"box": _box(mid + Vector2(1, -1), -1)}]  # a fork one layer on, one a storey down
+	for close: bool in [true, false]:
+		var c0: CityIsoCamera = BStreetStage.e_cam(cfg, mid, Vector2(0, -1), Vector2(1, 0), vs, Callable(), close)
+		var c1: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, cur, safe, close, recs.slice(2, 7), Vector3.INF,
+			float((cur["box"] as Dictionary)["base"]))
+		var c: CityIsoCamera = BStreetStage.e_group_fit(cfg, c1, group, safe, close)
+		var b: Dictionary = BStreetStage.boxes_px(c, group)
+		var inner: Rect2 = BStreetStage.fit_inner(cfg, safe)
+		assert_true(bool(b["ok"]), "the group in front of the eye")
+		assert_true(inner.grow(0.5).encloses(b["rect"]), "the current room and both forks in full (close %s)" % str(close))
+		assert_almost_eq((b["rect"] as Rect2).get_center().x, inner.get_center().x, 4.0, "centred across")
+		assert_eq(c.yaw_deg, c1.yaw_deg, "the yaw kept")
+		assert_between(c.pitch_deg, cfg.zr_e_group_pitch_clamp.x, cfg.zr_e_group_pitch_clamp.y, "tilted within the clamp")
+		assert_true(c.eye().y >= c1.eye().y - (c.ortho - c1.ortho) * 0.5, "the eye never slides down under the street")
+		assert_true(c.ortho >= c1.ortho - 0.001, "it only ever pulls back")
+		assert_true(c.ortho <= c1.ortho * (cfg.zr_e_close_group_max_k if close else cfg.zr_e_group_max_k) + 0.001, "never past the cap")
+		assert_eq(str(BStreetStage.e_group_fit(cfg, c1, group, safe, close).target), str(c.target), "pure")
+	var c2: CityIsoCamera = BStreetStage.e_cam(cfg, mid, Vector2(0, -1), Vector2(1, 0), vs)
+	assert_eq(str(BStreetStage.e_group_fit(cfg, c2, [{}], safe, false).target), str(c2.target), "no boxes: unchanged")
+
+
+func test_group_fit_never_pulls_back_past_its_cap() -> void:
+	var vs := Vector2(1920, 1080)
+	var safe := Rect2(16, 100, 1500, 740)
+	var mid := Vector2(10, 20)
+	var recs: Array = _run_recs(9, mid)
+	var cur: Dictionary = recs[4]
+	var far: Dictionary = {"box": _box(mid + Vector2(40, -1), 12)}  # a fork far down the street and high: not to be chased
+	var c0: CityIsoCamera = BStreetStage.e_cam(cfg, mid, Vector2(0, -1), Vector2(1, 0), vs, Callable(), true)
+	var c1: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, cur, safe, true, [], Vector3.INF, float((cur["box"] as Dictionary)["base"]))
+	var c: CityIsoCamera = BStreetStage.e_group_fit(cfg, c1, [cur, far], safe, true)
+	assert_eq(str(c.target), str(c1.target), "close: a group that cannot fit leaves the room fit (the fork keeps its pointer)")
+	assert_eq(c.ortho, c1.ortho)
+	var o0: CityIsoCamera = BStreetStage.e_cam(cfg, mid, Vector2(0, -1), Vector2(1, 0), vs)
+	var o1: CityIsoCamera = BStreetStage.e_room_fit(cfg, o0, cur, safe, false, recs.slice(2, 7))
+	var o: CityIsoCamera = BStreetStage.e_group_fit(cfg, o1, [cur, far], safe, false)
+	assert_almost_eq(o.ortho, o1.ortho * cfg.zr_e_group_max_k, 0.001, "overview: stops at the cap")
+
+
+func test_edge_pointer_is_lifted_off_a_hud_panel() -> void:
+	var map := Rect2(0, 450, 300, 150)
+	var edges: Array[Dictionary] = [{"id": 1, "n": 1, "at": Vector2(150, 560), "dir": Vector2(0, 1)},
+		{"id": 2, "n": 2, "at": Vector2(700, 560), "dir": Vector2(0, 1)}]
+	var got: Array[Dictionary] = NetrunB4Marks.clear_pointers(edges, [map], cfg)
+	assert_almost_eq((got[0]["at"] as Vector2).y, map.position.y - cfg.zr_e_edge_inset_px, 0.001, "over the map: lifted above it")
+	assert_eq(got[1]["at"], edges[1]["at"], "clear of it: at the frame's edge")
+	assert_eq(edges[0]["at"], Vector2(150, 560), "the input untouched")
+
+
+# ---------------------------------------------------------------- E9: close scale, ground links, leader
+
+func test_close_room_is_capped_in_height() -> void:
+	var vs := Vector2(1920, 1080)
+	var mid := Vector2(10, 20)
+	var recs: Array = _run_recs(9, mid)
+	var cur: Dictionary = recs[4]
+	var c0: CityIsoCamera = BStreetStage.e_cam(cfg, mid, Vector2(0, -1), Vector2(1, 0), vs, Callable(), true)
+	var c1: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, cur, Rect2(16, 100, 1500, 740), true, [], Vector3.INF,
+		float((cur["box"] as Dictionary)["base"]))
+	var c: CityIsoCamera = BStreetStage.e_cap_height(cfg, c1, cur)
+	var r: Rect2 = BStreetStage.boxes_px(c, [cur])["rect"]
+	assert_true(r.size.y <= vs.y * cfg.zr_e_close_room_h_max + 0.5, "the room at most zr_e_close_room_h_max of the height")
+	assert_eq(c.yaw_deg, c1.yaw_deg, "the angle kept")
+	assert_eq(c.pitch_deg, c1.pitch_deg)
+	assert_eq(BStreetStage.e_cap_height(cfg, c1, {}).ortho, c1.ortho, "no room: unchanged")
+	assert_between(cfg.zr_e_close_pitch_deg, 6.0, 10.0, "A-192: the close camera looks 6-10 deg down")
+
+
+func test_links_run_along_the_ground() -> void:
+	var a := Vector2(300, 400)
+	var b := Vector2(700, 250)
+	var p: PackedVector2Array = NetrunB4Marks.ground_path(cfg, a, b)
+	assert_eq(p[0], a, "from the first pin")
+	assert_eq(p[p.size() - 1], b, "to the second")
+	var low: float = maxf(a.y, b.y) + cfg.zr_e_link_drop_px
+	for q in p:
+		assert_true(q.y <= low + 0.001, "never under its ground line")
+	var lows := 0
+	for q in p:
+		if absf(q.y - low) < 0.001:
+			lows += 1
+	assert_gt(lows, 10, "it runs across at the ground line, under both rooms")
+	for i in range(1, p.size()):
+		assert_true(p[i - 1].distance_to(p[i]) <= NetrunB4Marks.LINK_STEP + 0.001, "sampled for the pen and the trim")
+	assert_eq(NetrunB4Marks.ground_path(cfg, a, b), p, "pure")
+
+
+func test_hover_card_leader_reaches_its_room() -> void:
+	if _shelved():
+		return
+	var card := Rect2(1400, 100, 500, 420)
+	var room := Rect2(600, 300, 200, 120)
+	var l: PackedVector2Array = NetrunB4Marks.leader(card, room)
+	assert_almost_eq(l[0].x, card.position.x, 0.001, "from the card's edge facing the room")
+	assert_true(room.grow(0.5).has_point(l[1]), "to the room")
+	assert_true(card.grow(0.5).has_point(l[0]))
+
+
+# ---------------------------------------------------------------- E10: the section cut
+
+func test_cut_set_is_every_reachable_room() -> void:
+	var s: StreetState = _street(11)
+	_walk(s, 2)
+	var got: Array[int] = BStreetStage.e_cut_set(s)
+	var r: Dictionary = BStreetStage.reach(s)
+	for id in r.keys():
+		assert_true(got.has(int(id)), "reachable room %d is cut open" % int(id))
+	assert_true(got.has(s.pos), "the current room")
+	for id in s.path:
+		assert_true(got.has(int(id)), "the walked rooms")
+	for n in s.nodes():
+		if BStreetStage.ring(s, n.id, r) == BStreetStage.Ring.CUT:
+			assert_false(got.has(n.id), "a cut-off room stays shut (%d)" % n.id)
+	var sorted: Array[int] = got.duplicate()
+	sorted.sort()
+	assert_eq(got, sorted, "sorted ids")
+	assert_eq(BStreetStage.e_cut_set(s), got, "pure")
+
+
+func test_cut_plane_stands_at_the_kerb_and_lays_the_ground_open() -> void:
+	var mid := Vector2(10, 20)
+	var rooms: Dictionary = {}
+	var ids: Array = []
+	for i in 5:
+		var rec: Dictionary = {"box": _box(mid + Vector2(i - 2, -1), i % 2), "place": BStreetRun.PLACE_FRONTAGE}
+		rooms[i] = rec
+		ids.append(i)
+	rooms[9] = {"box": _box(mid + Vector2(4, 0), -3), "slot": {"tier": 1}}  # a section room far along, under grade
+	ids.append(9)
+	var grade: float = float((rooms[0]["box"] as Dictionary)["base"])
+	var pl: Dictionary = BStreetStage.e_cut_plane(cfg, rooms, ids, Vector2(0, -1), grade)
+	assert_false(pl.is_empty())
+	var n: Vector2 = pl["n"]
+	var lw: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(0, -1)) - CityIsoCamera.lot_to_world(cfg, Vector2.ZERO)
+	assert_almost_eq(n.dot(-Vector2(lw.x, lw.z).normalized()), 1.0, 0.001, "its normal toward the camera")
+	var off: float = pl["off"]
+	var span: Vector4 = pl["span"]
+	var earth: Vector4 = pl["earth"]
+	var ax := Vector2(-n.y, n.x)
+	var front: float = -INF
+	for id in ids:
+		for w: Vector3 in BStreetRooms.corners(rooms[id]["box"]):
+			var a: float = ax.dot(Vector2(w.x, w.z))
+			assert_between(a, span.x, span.y, "every room of the set inside the span (along)")
+			assert_between(w.y, span.z, span.w, "and in height")
+			assert_true(n.dot(Vector2(w.x, w.z)) < off, "every room of the set whole, behind the plane")
+			front = maxf(front, n.dot(Vector2(w.x, w.z)))
+	assert_almost_eq(off - front, cfg.zr_e_cut_kerb_bu, 0.001, "the plane at the kerb: zr_e_cut_kerb_bu before the frontmost face")
+	assert_almost_eq(earth.x, grade, 0.001, "the ground block's top is the grade")
+	for w: Vector3 in BStreetRooms.corners(rooms[9]["box"]):
+		assert_true(w.y >= earth.y and n.dot(Vector2(w.x, w.z)) > earth.z, "the room under grade lies in the ground block")
+	assert_true(earth.y <= grade - cfg.zr_e_cut_earth_min_bu + 0.001, "at least zr_e_cut_earth_min_bu deep")
+	assert_true(BStreetStage.e_cut_plane(cfg, {}, [], Vector2(0, -1)).is_empty(), "no box: no plane")
+	assert_eq(str(BStreetStage.e_cut_plane(cfg, rooms, ids, Vector2(0, -1), grade)), str(pl), "pure")
+
+
+# ---------------------------------------------------------------- E11: one angle, the whole run, plain cut-off rooms
+
+func test_close_and_overview_share_one_long_lens_angle() -> void:
+	var vs := Vector2(1920, 1080)
+	var o: CityIsoCamera = BStreetStage.e_cam(cfg, Vector2(10, 20), Vector2(0, -1), Vector2(1, 0), vs)
+	var z: CityIsoCamera = BStreetStage.e_cam(cfg, Vector2(10, 20), Vector2(0, -1), Vector2(1, 0), vs, Callable(), true)
+	assert_true(cfg.zr_e_one_angle)
+	assert_almost_eq(z.yaw_deg, o.yaw_deg, 0.001, "A-192: the close view is a zoom of the overview (yaw)")
+	assert_almost_eq(z.pitch_deg, o.pitch_deg, 0.001, "pitch")
+	assert_almost_eq(z.fov_deg, o.fov_deg, 0.001, "lens")
+	assert_between(cfg.zr_e_yaw_deg, 8.0, 12.0, "a slight oblique along the street")
+	assert_between(cfg.zr_e_pitch_deg, 6.0, 10.0, "6-10 deg down")
+	assert_true(cfg.zr_e_fov_h_deg <= 24.0, "a long lens")
+
+
+func test_level_fit_frames_every_room_without_tilting() -> void:
+	var vs := Vector2(1920, 1080)
+	var safe := Rect2(16, 100, 1500, 740)
+	var mid := Vector2(10, 20)
+	var recs: Array = _run_recs(9, mid)
+	recs.append({"box": _box(mid + Vector2(0, 0), -3)})  # one deep under grade
+	var c0: CityIsoCamera = BStreetStage.e_cam(cfg, mid, Vector2(0, -1), Vector2(1, 0), vs)
+	var c1: CityIsoCamera = BStreetStage.e_room_fit(cfg, c0, recs[4], safe, false, recs.slice(0, 9))
+	var c: CityIsoCamera = BStreetStage.e_level_fit(cfg, c1, recs, safe, cfg.zr_e_group_y_k, cfg.zr_e_over_max_k)
+	var b: Dictionary = BStreetStage.boxes_px(c, recs)
+	assert_true(bool(b["ok"]))
+	assert_true(BStreetStage.fit_inner(cfg, safe).grow(0.5).encloses(b["rect"]), "the whole run in frame, the deep room too")
+	assert_eq(c.pitch_deg, c1.pitch_deg, "never tilted (the deep room shows through the ground cut)")
+	assert_eq(c.yaw_deg, c1.yaw_deg)
+	assert_true(c.ortho <= c1.ortho * cfg.zr_e_over_max_k + 0.001, "within its cap")
+	assert_eq(str(BStreetStage.e_level_fit(cfg, c1, recs, safe, cfg.zr_e_group_y_k, cfg.zr_e_over_max_k).target), str(c.target), "pure")
+	assert_eq(str(BStreetStage.e_level_fit(cfg, c1, [{}], safe, 0.5, 2.0).target), str(c1.target), "no boxes: unchanged")
+
+
+func test_cut_off_rooms_are_plain_facade() -> void:
+	var s: StreetState = _street(2)
+	_walk(s, 2)
+	var o: Dictionary = _opens(s)
+	var q: Dictionary = {}
+	for id in o.keys():
+		var r: Rect2 = o[id]
+		q[id] = PackedVector2Array([r.position + Vector2(0, r.size.y), r.end, r.position + Vector2(r.size.x, 0), r.position])
+	var m: Dictionary = NetrunB4Marks.marks_of(cfg, s, o, -1, Rect2(), {"open": o, "quad": q, "close": false, "walks": {}})
+	assert_true(cfg.zr_e_cut_off_plain)
+	assert_eq((m.get("cut_quads", []) as Array).size(), 0, "A-192 (1): no crossed-out outline")
+	var reach: Dictionary = BStreetStage.reach(s)
+	var any_cut := false
+	for n in s.nodes():
+		if BStreetStage.ring(s, n.id, reach) == BStreetStage.Ring.CUT:
+			any_cut = true
+			for rm: Dictionary in m["rooms"]:
+				assert_ne(int(rm["id"]), n.id, "no pin or tag on cut-off room %d" % n.id)
+	assert_true(any_cut, "the street has a cut-off room to check")
+
+
+# ---------------------------------------------------------------- E11b: the underground plan, section framing, no labels
+
+func _overlap(p: Dictionary, q: Dictionary) -> bool:
+	return float(p["x0"]) < float(q["x1"]) - 0.0001 and float(q["x0"]) < float(p["x1"]) - 0.0001 \
+		and float(p["z0"]) < float(q["z1"]) - 0.0001 and float(q["z0"]) < float(p["z1"]) - 0.0001
+
+
+func test_under_stub_is_banded_continuous_and_deterministic() -> void:
+	var edge := {"length_m": 180.0, "seed": 7, "key": "run_a"}
+	var a: Dictionary = NetrunUnderStub.slots_along(cfg, edge)
+	assert_eq(str(a), str(NetrunUnderStub.slots_along(cfg, edge)), "the same edge, the same plan")
+	assert_ne(str(a), str(NetrunUnderStub.slots_along(cfg, {"length_m": 180.0, "seed": 8, "key": "run_a"})), "another seed")
+	var st: Array = a["strata"]
+	for i in st.size():
+		for j in range(i + 1, st.size()):
+			if not (bool(st[i]["band"]) or bool(st[j]["band"])):
+				assert_false(_overlap(st[i], st[j]), "no two strata overlap (%s, %s)" % [st[i]["id"], st[j]["id"]])
+	var b: PackedFloat32Array = cfg.zr_e_ug_bands_m
+	for band in b.size():
+		var d: float = (b[band] + (b[band - 1] if band > 0 else 0.0)) * 0.5
+		var at := 0.0
+		while at < 180.0:
+			var hit := false
+			for s: Dictionary in st:
+				if at >= float(s["x0"]) - 0.001 and at <= float(s["x1"]) + 0.001 and d >= float(s["z0"]) and d <= float(s["z1"]):
+					hit = true
+			assert_true(hit, "band %d is continuous: something at %.0f m" % [band, at])
+			at += 7.5
+	var kinds: Dictionary = {}
+	for s: Dictionary in st:
+		kinds[String(s["kind"])] = true
+	for s: Dictionary in st:
+		kinds[String(s["form"])] = true
+		for f: String in ["id", "kind", "form", "material", "zone", "room", "band", "lot0", "lot1", "x0", "x1", "y0", "y1", "z0", "z1", "path"]:
+			assert_true(s.has(f), "PG8a's stratum field %s" % f)
+	for k: String in ["utility", "basement", "footing", "sewer", "rock", "metro", "station"]:
+		assert_true(kinds.has(k), "a %s run" % k)
+	for k: String in ["edge", "lot_m", "lots", "strata", "slots"]:
+		assert_true(a.has(k), "PG8a's to_dict field %s" % k)
+	for sl: Dictionary in a["slots"]:
+		assert_true(NetrunUnderStub.HOSTS.has(String(sl["kind"])), "slots are host volumes only")
+	assert_eq((NetrunUnderStub.slots_along(cfg, {"length_m": 0.5})["strata"] as Array).size(), 0, "too short: nothing")
+
+
+func test_section_rooms_are_laid_into_host_volumes() -> void:
+	var mid := Vector2(10, 20)
+	var rooms: Dictionary = {}
+	for i in 4:
+		rooms[10 + i] = {"box": _box_m(mid + Vector2(i - 2, -1), 1), "place": BStreetRun.PLACE_FRONTAGE}
+	var grade: float = float((rooms[10]["box"] as Dictionary)["base"]) - cfg.zr_floor_bu
+	for i in 5:
+		rooms[20 + i] = {"box": _box_m(mid + Vector2(i - 2, 2), -2), "slot": {"tier": i % 2}}  # build's two tiers, spread in depth
+	var got: Dictionary = BStreetStage.e_layout_under(cfg, rooms, Vector2(0, -1), grade, 11, "k")
+	assert_false(got.is_empty())
+	var out: Dictionary = got["rooms"]
+	var plan: Dictionary = got["plan"]
+	var n: Vector2 = plan["n"]
+	var ax: Vector2 = plan["ax"]
+	for i in 4:
+		assert_eq(str(out[10 + i]), str(rooms[10 + i]), "a frontage room is untouched")
+	var fronts: Array[float] = []
+	var spans: Array[Vector4] = []
+	for i in 5:
+		var rec: Dictionary = out[20 + i]
+		assert_true(rec.has("host"), "section room %d has a host volume" % (20 + i))
+		var lo := INF
+		var hi := -INF
+		var f := -INF
+		for w: Vector3 in BStreetRooms.corners(rec["box"]):
+			lo = minf(lo, ax.dot(Vector2(w.x, w.z)))
+			hi = maxf(hi, ax.dot(Vector2(w.x, w.z)))
+			f = maxf(f, n.dot(Vector2(w.x, w.z)))
+		fronts.append(f)
+		var inside := false
+		for st: Dictionary in plan["strata"]:
+			if String(st["kind"]) == String(rec["host"]) and lo >= float(st["a0"]) - 0.001 and hi <= float(st["a1"]) + 0.001 \
+					and float((rec["box"] as Dictionary)["base"]) >= float(st["y0"]) - 0.001 and float((rec["box"] as Dictionary)["top"]) <= float(st["y1"]) + 0.001:
+				inside = true
+		assert_true(inside, "room %d lies inside a %s volume" % [20 + i, rec["host"]])
+		spans.append(Vector4(lo, hi, float((rec["box"] as Dictionary)["base"]), float((rec["box"] as Dictionary)["top"])))
+	for i in 5:
+		assert_almost_eq(fronts[i], float(plan["front"]), 0.001, "one plane: the frontage's front line")
+		for j in range(i + 1, 5):
+			var p: Vector4 = spans[i]
+			var q: Vector4 = spans[j]
+			assert_false(p.x < q.y - 0.001 and q.x < p.y - 0.001 and p.z < q.w - 0.001 and q.z < p.w - 0.001, "no two rooms overlap")
+	assert_eq(str(BStreetStage.e_layout_under(cfg, rooms, Vector2(0, -1), grade, 11, "k")), str(got), "pure")
+	var none: Dictionary = {10: rooms[10]}
+	assert_true(BStreetStage.e_layout_under(cfg, none, Vector2(0, -1), grade, 11, "k").is_empty(), "no section room: {}")
+
+
+func test_section_frame_keeps_rooms_readable() -> void:
+	if _shelved():
+		return
+	var vs := Vector2(1920, 1080)
+	var recs: Array = _run_recs(9, Vector2(10, 20))
+	var c: CityIsoCamera = BStreetStage.e_cam(cfg, Vector2(10, 20), Vector2(0, -1), Vector2(1, 0), vs)
+	var cap: float = BStreetStage.e_h_cap(c, recs, cfg.zr_e_over_room_h_min)
+	var h: float = float((recs[0]["box"] as Dictionary)["top"]) - float((recs[0]["box"] as Dictionary)["base"])
+	assert_almost_eq(h / (cap * vs.y / vs.x), cfg.zr_e_over_room_h_min, 0.0001, "at the cap a room is the minimum share")
+	assert_eq(BStreetStage.e_h_cap(c, [{}], 0.1), INF, "no box: no cap")
+	var base: Vector3 = (recs[4]["box"] as Dictionary)["centre"]
+	var safe := Rect2(16, 100, 1500, 740)
+	var g: CityIsoCamera = BStreetStage.e_grade_at(cfg, c, base, safe)
+	var inner: Rect2 = BStreetStage.fit_inner(cfg, safe)
+	assert_almost_eq(g.project(base).y, inner.position.y + inner.size.y * cfg.zr_e_grade_y_k, 1.0, "the grade at zr_e_grade_y_k")
+	assert_eq(g.pitch_deg, c.pitch_deg, "never tilted")
+	assert_between(cfg.zr_e_close_room_h_min, 0.15, 0.25, "close rooms 15-25 % of the height")
+
+
+func test_no_room_labels_on_the_e_street() -> void:
+	var s: StreetState = _street(3)
+	_walk(s, 1)
+	var o: Dictionary = _opens(s)
+	assert_false(cfg.zr_e_room_tags, "A-195 (1)")
+	for close: bool in [false, true]:
+		var m: Dictionary = NetrunB4Marks.marks_of(cfg, s, o, -1, Rect2(), {"open": o, "close": close, "walks": {}})
+		assert_eq((m.get("tags", []) as Array).size(), 0, "no name tags (close %s)" % str(close))
+
+
+func test_under_mesh_draws_strata_and_outlines() -> void:
+	if _shelved():
+		return
+	var plan := {"strata": [{"kind": "basement", "a0": 0.0, "a1": 10.0, "y0": -6.0, "y1": -1.0},
+		{"kind": "rock", "a0": 0.0, "a1": 10.0, "y0": -20.0, "y1": -6.0}], "n": Vector2(0, 1), "ax": Vector2(-1, 0), "grade": 0.0}
+	var voids: Array[Dictionary] = [_box(Vector2(2, 2), -2)]
+	var m: ArrayMesh = CityStreetRooms.under_mesh(cfg, plan, voids, -5.0, 0.0)
+	assert_not_null(m)
+	var v: PackedVector3Array = m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	assert_eq(v.size(), 6 * (2 * 5 + 4 + 1), "two strata and their outlines, a void's outline, the grade line")
+	assert_eq(m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX], CityStreetRooms.under_mesh(cfg, plan, voids, -5.0, 0.0).surface_get_arrays(0)[Mesh.ARRAY_VERTEX], "pure")
+	assert_null(CityStreetRooms.under_mesh(cfg, {}, voids, 0.0, 0.0), "no plan: nothing")

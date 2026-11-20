@@ -25,6 +25,35 @@ uniform float src_dither = 3.0;
 // wall keeps the exact face cut). 0, 0 = off.
 uniform vec2 src_xray = vec2(0.0);
 
+// Netrun E10 (CityStreetRooms.set_plane): one section plane. src_pl.xy the world x/z normal toward the camera, src_pl.z its
+// offset (camera side: dot(n, w.xz) > z); src_pl_span (along the street axis (-n.y, n.x): from, to; height: from, to). Inside
+// the span a pixel on the camera side is cut; a back face (the inside of a building the cut lays open) reads as poche
+// (src_pl_poche), with a bright edge (src_pl_edge) within src_pl_edge_bu of the plane. src_pl_on 0: nothing changes.
+uniform int src_pl_on = 0;
+uniform vec4 src_pl = vec4(0.0);
+uniform vec4 src_pl_span = vec4(0.0);
+uniform vec3 src_pl_poche : source_color = vec3(0.0);
+uniform vec3 src_pl_edge : source_color = vec3(0.0);
+uniform float src_pl_edge_bu = 0.0;
+// 0 = keep, 1 = cut, 2 = poche (fill), 3 = poche edge, for the pixel at world `w` (`front`: its face looks at the eye).
+int src_plane(vec3 w, bool front) {
+	if (src_pl_on == 0) {
+		return 0;
+	}
+	vec2 n = src_pl.xy;
+	float a = dot(vec2(-n.y, n.x), w.xz);
+	if (a < src_pl_span.x || a > src_pl_span.y || w.y < src_pl_span.z || w.y > src_pl_span.w) {
+		return 0;
+	}
+	float s = dot(n, w.xz) - src_pl.z;
+	if (s > 0.0) {
+		return 1;
+	}
+	if (!front) {
+		return s > -src_pl_edge_bu ? 3 : 2;
+	}
+	return 0;
+}
 // The ray (o, d) against the box of half extents h at the origin: (t near, t far); near > far is a miss.
 vec2 src_slab(vec3 o, vec3 d, vec3 h) {
 	vec3 dd = vec3(abs(d.x) < 1e-6 ? 1e-6 : d.x, abs(d.y) < 1e-6 ? 1e-6 : d.y, abs(d.z) < 1e-6 ? 1e-6 : d.z);

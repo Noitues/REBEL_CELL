@@ -14322,6 +14322,131 @@ looks across the run street, so it saw that box's side wall face-on and its cut-
 - The state looks are unchanged (NetrunELight, E4): ahead rooms dim but legible, walked rooms open with their lamp off,
   cut-off rooms shuttered.
 
+### Netrun E11: one long-lens angle, the whole run, the ground cut at the kerb, plain cut-off rooms (A-191, A-192, coordinator, 2026-11-18)
+The coordinator turned down ig7 (E9 + E10): the camera had climbed (the E9 close eye 4 storeys up, a +2 deg pitch floor, every
+fork on every level in a tilting group fit, the overview pitch clamp opened to 24 deg), so close and overview were the same
+high frame over the road and the E10 cut never showed. E11 drops the E9 camera changes (the E9 interior light and ground links
+stay) and follows the user's A-192 (3) camera. All numbers are CityConfig `zr_e_*`, E only.
+- **One angle.** Both views use the e_cam angle: yaw `zr_e_yaw_deg` 10 along the street, pitch `zr_e_pitch_deg` 8 down, a long
+  lens (`zr_e_fov_h_deg` 20), close the same (`zr_e_close_*`). With `zr_e_one_angle` the close view is a zoom: no pitch from an
+  eye height, no tilt. Both fit by `BStreetStage.e_level_fit`, which slides level, slides up and down and pulls back, and never
+  tilts. The close view centres the current room itself (no frontage stand-in), capped at `zr_e_close_room_h_max` of the
+  height, with its forks pulled into frame up to `zr_e_close_group_max_k`. A fork beyond that keeps its edge pointer.
+- **Overview = the whole run** (`zr_e_over_whole`): every room of the street, at most `zr_e_over_max_k` the room fit's width.
+- **The cut at the kerb.** The E10 plane now stands `zr_e_cut_kerb_bu` in front of the frontmost face of any reachable room's
+  box. It also cuts the ground, road, wet street, lanes and the plate's own dress (street_flat / glow / link:
+  `street_plane_cut.gdshaderinc`). Behind it, `CityStreetRooms` draws the ground block (`section_earth.gdshader`, seen from
+  inside). It shows the strata tones by depth (`zr_e_cut_strata_cols` / `_depth`: paving, fill, clay, rock, from alt_E5)
+  with a bright lip at grade and round the block. The block runs `zr_e_cut_earth_back_bu` past the deepest room under grade
+  and `zr_e_cut_earth_foot_bu` under it, at least `zr_e_cut_earth_min_bu` deep. The B4 section (its tiers and fill) and the
+  sea plane are off under it.
+- **Cut-off rooms are plain** (A-192 (1), `zr_e_cut_off_plain`): no kit, face cut, shutter, crossed outline, pin or tag.
+- **Not done (toward alt_E5).** The packed underground (A-192 (2)) is not built yet: basements with footings, pipe galleries,
+  the utility vault, the sewer main, metro, lined tunnels and stair cores. Build's run also places the section rooms on a
+  single tier under the frontage lots.
+- **Open question for the designer (data gap, alt_E4/E5).** E5 puts rooms on several underground levels laid out freely
+  along the street. The run graph has no per-node level or place beyond build's frontage storey and section tier. If the
+  view is to derive one, the proposal is: deterministically, from the node kind, its layer depth and its id (sorted by id),
+  behind config. No new rules data.
+
+### Netrun E11c/d: the run grid, fork rows, the section as the near face, PG8a's shape (coordinator on alt_E7, 2026-11-18)
+- **Run grid** (`BStreetStage.e_layout_grid`, `zr_e_grid_on`). The run is one even grid on the cut. Each run level is a
+  column `zr_e_grid_col_bu` wide, in the run's own direction. Each room takes a row by its tier: a frontage room its storey
+  row above grade (from its storey in build's placement, at most `zr_e_grid_up_rows`), a section room a band row (tier 0
+  basement, tier 1 deep). Two rooms in one cell are packed by node id. The underground plan's lots are the columns.
+- **Fork rows** (a view rule, `zr_e_grid_fork_rows` 1). The current room is placed first. Each of its forks then sits at
+  most one row from the current room's row: a frontage fork stays above grade, a section fork stays below.
+- **Open question for the designer (per-node tier).** The view derives each room's row from what exists: build's storey or
+  section tier, then the fork clamp. If the run should carry a level per node, it needs a rules-data decision.
+- **The section is the frame's near face.** The section's strata and the ground block draw without fog
+  (`section_flat.gdshader`, `section_earth` fog_disabled). At the camera's distance the city fog had greyed them into what
+  read as road. The overview fits only the reachable cells (`e_cut_set`). E7 sizes: rooms at least
+  `zr_e_over_room_h_min` 0.14 (overview) and `zr_e_close_room_h_min` 0.26 (close).
+- **Infrastructure kit, first pass** (`CityStreetRooms.under_kit`, `zr_e_ug_kit_*`). Pipe runs, a duct bank grid,
+  basement bays and columns, the sewer bore, the metro train at half light (`zr_e_ug_train_k`), the station platform, and
+  tunnel ribs. No per-element polish (A-195 (3)).
+- **Hover leader** (`zr_e_leader_docked`). It runs across under the card, then straight down onto the room's top, never
+  diagonally across the section.
+- **PG8a shape.** `NetrunUnderStub` now returns PG8a's `Underground.to_dict()`: {edge, lot_m, lots, strata, slots}, in
+  metres (x along, y across, z down), with PG8a's kinds and forms (matched to port_b/pg8a/strata_dump_seed3.json). The
+  drawing key is a stratum's form when it has a colour, else its kind. When batch 24 merges, the view reads
+  `BCityMap.underground_for(run)` and the stub goes off.
+
+### Netrun E11b: the section on a slots_along-style underground, section framing, no room labels (A-195, coordinator, 2026-11-18)
+- **Underground plan.** `NetrunUnderStub.slots_along(cfg, edge)` stands in for build's PG8a `Underground.slots_along(edge)`.
+  It has the same shape: {strata: [{kind, box (m along, m under grade), material}], slots: host boxes}. Until PG8a lands, it
+  lays continuous bands under the run street: paving, utility / duct bank runs, basements per lot with footings between
+  them, the sewer main, the metro over a seeded stretch with a station (the undercity tunnel for the rest of that band),
+  then rock. The bands are `zr_e_ug_*`, and the edge has its own named stream. It is a view stand-in, not rules data. It is
+  replaced by PG8a, which also does the BCityMap side (rooms placed into volumes there).
+- **Rooms into volumes** (`BStreetStage.e_layout_under`, `zr_e_ug_on`). In node-id order, each section room goes to a host
+  of its tier: tier 0 to a basement or service corridor, tier 1 to the metro, station or tunnel. It takes the free stretch
+  nearest its own place along the street. All rooms stand on one plane: the frontage's front line, just behind the cut.
+- **Drawing.** `CityStreetRooms.show_under` / `under_mesh`: each stratum is a flat block in its kind's colour
+  (`zr_e_ug_cols`). A thin bright outline goes round each stratum and each reachable room void, plus the grade line at the cut.
+- **Framing.** The cut span reaches `zr_e_cut_side_bu` 40 past the rooms, so the section fills the width, and the ground block
+  is at least 36 BU deep. A room is at least `zr_e_over_room_h_min` 0.10 (overview) or `zr_e_close_room_h_min` 0.15 (close)
+  of the height. An overview that cannot hold the whole run at that size frames the current room and its forks, and
+  scrolls with the run. The grade sits `zr_e_grade_y_k` 0.42 down the view.
+- **No room labels** (A-195 (1), `zr_e_room_tags` false): no name tags and no in-street vault label. The badges and YOU stay.
+
+### Netrun E9: room scale, dark interiors with accents, hovered fork in frame, ground links (coordinator, 2026-11-18)
+Judge on ig6: the close view was worse than ig5 (rooms half the screen, blown-out peach slabs). All numbers are CityConfig
+`zr_e_*`, E only.
+- **Close scale.** The anchor room is capped at `zr_e_close_room_h_max` 0.22 of the view height
+  (`BStreetStage.e_cap_height`) before the group fit. The close eye stands `zr_e_close_eye_storeys` 4 storeys over grade,
+  with the pitch clamped to `zr_e_close_pitch_clamp` (2, 14): it always looks slightly down.
+- **Hovered fork in frame.** The group fit now takes every fork on every level, close too (the E8 same-level filter is gone).
+  The caps rise to `zr_e_group_max_k` 2.4 and `zr_e_close_group_max_k` 2.6, the tilt to `zr_e_close_group_tilt` 14 deg, and
+  the overview's pitch clamp to (-6, 24). The camera does not follow the hover, so it never jumps as the mouse moves; all
+  forks are fitted. Measured on ig7: the rooms stand 8-11 % of the view height (E3: 12-15 %), because the deep section forks
+  pull the frame back.
+- **Interior exposure.** E sets its own exposure (no plate net gain): the kit energy is `zr_e_in_energy` times the state
+  light. The kind-tinted walls are `zr_e_in_back`, `_floor`, `_side` and `_ceil`, and the furniture is mid-dark (kind times
+  `zr_e_in_prop_k` 0.14). A tall prop carries kind-colour LED rows (`zr_e_in_led_k`, `_led_step`; StreetRoomKit LED_*), and
+  each room has one ceiling light strip (`zr_e_in_strip_k`). There is no glare sheen and no screen or lamp glows on an E
+  room. Only E adds the LEDs and strip; the shared prop tables are unchanged.
+- **Measured against E3_close** (inner 70 % of each opening, luminance): the E3 lit rooms read p50 0.49-0.66 with 9-21 %
+  bright pixels: mid-light teal, not dark. The brief's 20-30 % walls are darker than the concept, so this slice takes the
+  brief, one step up from the first try (p50 about 0.15).
+- **Links** run along the ground (`zr_e_link_ground`, `NetrunB4Marks.ground_path`): down from each pin to
+  `zr_e_link_drop_px` under the lower one, across, then up. They never arc across a room face.
+- **Overview.** The rooms are 1.4x (`zr_e_over_room_frac` 0.126). A leader runs from the hover card to its room
+  (`zr_e_leader`, `NetrunB4Marks.leader`).
+- **Not done.** The "1" badge already sits on its room whenever the room is in frame; the edge pointer only shows for a fork
+  still out of frame. The rooms cannot be reordered along one street axis: they stand where build's rules place them
+  (frontage and section tiers). The warm amber key light is not done either.
+- **Not done (ruling).** YOU on the current room: A-186 (3), the user's ruling, rules out position words (no YOU, no
+  JACK IN). This needs the designer before it changes.
+
+### Netrun E8: kind-colour interiors, route in full, links out of the foreground (coordinator, 2026-11-18)
+Coordinator's E8 list after the blind judge on ig5m (close 5.0 / 6.0, overview 5.5 / 4.5; E3 7.5 / 8.0). All numbers are
+CityConfig `zr_e_*`; E only (the other views keep their values).
+- **Interiors.** The room's kit colour is no longer mixed toward the white (`zr_e_in_white_k` 0, in place of
+  `zr_room_white_k`). The lit interior's base is turned `zr_e_in_tint_k` 0.95 toward the kind colour, its back wall's
+  light is scaled `zr_e_in_back_k` 1.5, and the furniture is the kind colour times `zr_e_in_prop_k` 0.32 (not near-black).
+  The energy is scaled `zr_e_in_gain_k` 0.55 so it does not wash out (CityStreetRooms reads in_tint_k / in_back_k /
+  in_prop_k off the room).
+- **Links.** A pen link with an end off the frame, or under a HUD panel (the street map: `BStreetHud.keep_out_rects`), is not
+  drawn (`NetrunB4Marks.in_frame`; `zr_e_link_stub_px` 0, a positive value draws a stub). The edge pointer says where that
+  room is.
+- **Framing.** After the room fit, `BStreetStage.e_group_fit` brings the current room and its forks into the frame above the
+  street map (`BStreetStage.clear_of`). It centres them across with a level slide and centres them down (`zr_e_group_y_k`
+  0.55, close 0.5) by tilting about the eye. The eye never slides down, because the first try put it under the street. It
+  pulls back `zr_e_fit_grow_k` a round, at most `zr_e_group_max_k` 1.5 (close `zr_e_close_group_max_k` 1.5) times the room
+  fit's width. The close view takes only the forks on the anchor's level: a section fork keeps its edge pointer, and the
+  view stays on the facade. It tilts at most `zr_e_close_group_tilt` 4 deg, and if the group cannot fit it keeps the room
+  fit. A cap of 2.0 was tried for the overview: the deep section fork still showed only in part and every room got
+  smaller, so 1.5 stays.
+- **Edge pointers** sit at the frame's own edge and are lifted only where a HUD panel lies under them
+  (`NetrunB4Marks.clear_pointers`).
+- **Fork labels.** On the close view the room's name stands above its opening (`zr_e_tag_above`).
+- **GO** is drawn in the dim text colour while no room is picked ("GO  PICK A ROOM"). It is pink only when a pick exists.
+- **Stretch.** The cut-off rooms' shutters are dimmer (`zr_e_shutter_gain` 1.0 -> 0.45). The warm amber key light is not
+  done.
+- Not done: the road that ramps up into the sky behind the minus1 frontage is the city's own cross street climbing its hill
+  (terrain, the world lane's). This slice does not change it.
+
 ### NS1 (b): +1 runs read right to left (coordinator, 2026-11-18)
 Build's NS1 (83cf36a5d) prefers frontage side -1, but 46 of 96 runs still land on side +1. The ruling is (b): no mirroring.
 - **Cameras.** On a +1 run, both netrun cameras, the overview and the close [Z], face the run's own frontage, across the
@@ -14518,6 +14643,435 @@ Answers to the procgen art questions logged under "Facade rules, procgen slice 1
 - Metres to BU through `Underground.bu_of(m, m_per_bu)` only; `BCityMap.m_per_bu` is read by BCitySource from the facade's single metre field (`CityConfig.fr_m_per_bu`): PG0 repoints that one read to CityScaleConfig. 0 = planner off, rooms keep `underground_depth_bu`.
 - BCityMap seats every shipped-mode (straight run) underground netrun room in a box (`rec["slot"]`, `depth_bu` = the box's bottom); the legacy RC2 path (`straight_run` off, not shipped) keeps the config depth. The frame rule clamps a seated room's box, re-seating it in the shallowest box of its lot when the cut would be thinner than `room_min_m`. Rules guard: same nodes, places, kinds, tiers, lots, storeys; only the box differs (test_city_underground).
 - Decisions: metro boxes come from the A2 plan's metro rails and rail tunnels (a station on such a lot is a station box), undercity tunnels from `undercity.tunnels`; "cbd" is read as a frontage roof above `cbd_top_bu` (PG2's zone map is not asked); the vault is laid under every frontage lot in the corp HQ precinct but no node is seated in it yet (A-189 makes it a netrun target). No room labels (none drawn). Per-element polish comes later.
+
+### Netrun E11e: the run grid independent of the lot size; build's PG8a underground in the section (coordinator, 2026-11-18)
+- The E grid's cells are sized by the run's own rooms: a column is `zr_e_grid_col_k` times the widest room (across the cut), a row `zr_e_grid_row_k` times the tallest. `zr_e_grid_col_bu` / `_row_bu` are used only when no room has a box. No lot, metre or BU constant sets the spacing, so PG0 (a lot of 60 m) no longer changes the composition.
+- The section draws `BCityMap.underground_for(run).to_dict()` when there is one (`zr_e_ug_real`). Its edge (lots x lot_m) is stretched linearly over the grid's columns; depth goes from metres to BU through `fr_m_per_bu`. When the planner returns null (golden mode, or the planner is off) the view falls back to `NetrunUnderStub` with the same shape. It is a view rule only: room tiers and slots still come from build.
+
+### Netrun E12: section stage (coordinator, 2026-11-18)
+- The netrun street view (E, `zr_e_stage_on`) is drawn on a purpose-built stage, `NetrunSectionStage`: its own SubViewport and world, so the live city is no longer carved into a section. The city still lands the jack-in zoom underneath and stays untouched for every other view; once the zoom lands, the stage's picture replaces the city's picture.
+- The stage is laid out on one even grid by `NetrunSectionLayout`, in stage metres. There is a column per run level, with L1 always at the left. Frontage rooms take storey rows above grade, section rooms take band rows below it. The current room is laid first, and its forks sit within `zr_e_grid_fork_rows` of its row. Ties go by id. Only the reachable rooms (`BStreetStage.e_cut_set`) are cut open as StreetRoomKit interiors (`CityStreetRooms.setup_stage`). The other rooms are plain facade or plain section.
+- Composition (alt_E7): a frontage strip of plain facades at z 0, a dimmed skyline band behind, the wet street, and the section face at the kerb filled to the frame's bottom. The section uses build's PG8a `underground_for(run).to_dict()`, with its edge stretched over the columns and its depth stretched onto `zr_e_stage_depth_m`; the stub is the fallback. A clay ground lies behind every stratum. The camera is fixed: a long lens with a small yaw and pitch (`zr_e_stage_fov / yaw / pitch`). The close view is the same camera on the current column and its forks. Every knob is a `zr_e_stage_*` key.
+- This is a view rule only: rules, records and RNG are untouched. The facades use the stage's own simple storey/bay shader for now, not the city's facade rules packing (open: port the facade rules if the look needs it).
+- Round 5 (coordinator, 2026-11-18): the rooms are hand-placed (`NetrunSectionLayout.shape`, seeded by node id). Widths vary with `zr_e_stage_room_w_k` and heights by kit kind with `zr_e_stage_room_h_kinds`; some rooms take a second storey (`zr_e_stage_tall_share`) and some a double-width hall (`zr_e_stage_hall_share`). A room keeps its column's room width on any side where a stair shaft passes it, and its floor never moves, so the route reads as before. Other round 5 changes:
+  - The section palette is split warm and cool: purple rock, deep and concrete; brown fill and clay; teal steel and pipes.
+  - The deep row holds fewer, bigger features (sewer bores, sumps, pump rooms), and the metro is at almost full light.
+  - The overview is pulled back with the grade lower, so a streetscape band (taller buildings, skyline, sky glow, rain, bigger signs) shows over the frontage.
+  - Side and walked rooms stay lit interiors, at least `zr_e_stage_side_floor_k`, tinted warm or cool.
+  - The docked card's leader on the stage is a thin dashed line in neutral ink with a short elbow, never in a route colour.
+  - The route's stair legs end on the target's floor line, and the arrowheads point into the pin.
+- Round 6 (coordinator, 2026-11-18; structural):
+  - **Framing.** The overview fits the whole run, L1 to Ln, into the frame minus `zr_e_stage_over_reserve_k` on the right, where the card docks.
+  - **Buildings.** Every frontage column is a building with its own structure: storey slabs and end piers run through its cut rooms.
+  - **Section composition.** `NetrunSectionPaint._compose` replaces the per-column cell tiling:
+    - Rooms under grade are voids in their own shells.
+    - One pipe gallery band runs right across, between the two room rows.
+    - One sewer main bore runs along the longest stretch of the deep row that is free of rooms.
+    - Irregular pockets fill the rest, with plain ground between them.
+    - Metro line 2 keeps its continuous band.
+    - There are no repeated portholes.
+    - The PG8a plan no longer dresses the section (it is still passed in, unused). This is a view-only choice.
+  - **Finish.** The stage has a full-screen ink pass, `shaders/city/netrun_stage_ink.gdshader`. It draws a Sobel on the screen's luminance plus depth steps into a line about 1 px wide, with grime and grain on the mid and dark values. Its knobs are `zr_e_stage_ink*` and `zr_e_stage_grime`.
+
+### Netrun E13: 2D E7 kit stage (coordinator, user ruling option A, 2026-11-18)
+- The netrun street is now drawn by `NetrunKitStage` behind `zr_e_kit_on` (on by default). It is a 2D SubViewport with a Camera2D that draws the E7 kit's pieces. The shelved 3D section stage, `zr_e_stage_on`, is off by default and kept. Both stages share `NetrunStageBase` (setup, frame, project), so the view lays out, picks and marks rooms the same way for either. The contract for the kit is `D:/rc_tmp/critic/alts/netrun_E/kit/KIT_SPEC.md`.
+- Placement is a pure core stage, `NetrunKitPlan.make(lay, ctx, kit, cfg, city_seed)`, in `scripts/core/netrun/` (build-confirmed). It returns a sorted placement list (layer, then piece id, then entity) that the view only draws.
+  - Every choice is seeded with `ArtSeed.derive(city_seed, RngStreams.NETRUN_KIT_STREAM, [site_id, street_id, entity, slot])`, where entity is a node, building, stratum or position key. There is no loop-index hash and no global RNG. `NETRUN_KIT_STREAM` landed in its own commit.
+  - The section comes from PG8a, `underground_for(run)`: plan bands become strata, and plan volumes become the features tagged with their kind, placed and stretched by the plan's x and z and cut around the rooms. A kind the kit has no piece for is not drawn. Generic fill (untagged pieces) goes only into empty stretches of the room rows.
+  - Frontage columns come from the run's frontage buildings through ONE adapter, `NetrunKitBuildings.of_run`, which uses S5's type vocabulary. Until S5 merges it is a slice-1 stopgap: storeys, open lots and FacadeRules TYPE_RES/OFFICE/IND/CORP mapped to S5 types, with the thresholds in `zr_e_kit_*`.
+- `NetrunSectionLayout` moved to `scripts/core/netrun/` (it is pure). Its zones now take the room kind as an argument (`lay(..., kinds)`), so the core does not depend on the view.
+- The kit is read-only content: the schema `NetrunKitDef` / `NetrunKitPiece` (`scripts/data/`) and `content/netrun_kit/netrun_kit.tres`. `tools/netrun_kit_import.py` writes it deterministically from a kit.json. Piece ids are a String `piece_id` (the kit's own namespace, not content ids). The schema is checked in `schema_smoke_checks.gd` (`_e13_netrun_kit`).
+- Until the kit lane's pass 1 lands, the shipped kit is the Godot lane's stub (`art/netrun_kit/kit_stub.json`; KIT_SPEC schema, no sprites), and pieces are drawn as placeholder rects in `zr_e_kit_ph_cols`.
+- Open question for the kit lane: the stub's piece-id and tag conventions:
+  - Families: `feature_<name>_l/_m/_r` runs, `room_<kind>_<w1|w13|w2|tall>`, `facade_wall_<material>`, `stratum_<band>`.
+  - Tags: PG8a kinds on features and strata, material plus S5 types on walls.
+
+### Netrun E13 k5: the kit lane's kit (passes 1 and 2) imported; pieces picked by fields (coordinator, 2026-11-18)
+- The kit lane's kit.json (pass 2 complete, make_kit 1.2: 340 pieces, digest a78fb13a) is imported by `tools/netrun_kit_import.py`. The importer also copies the sprites and glow layers into `art/netrun_kit/`. The stub is no longer shipped; its generator json stays in `art/netrun_kit/` for reference. The kit lane's ids are canonical.
+- Schema change (minimal, smoke-checked): `NetrunKitPiece` gains `family`, `part` (l/m/r/""), `glow_pad`, `slice` (a Vector4 of 9-slice margins) and `nominal_h`. `tags` now holds kit.json's flat `tag_list` ("key=value"). `NetrunKitDef` gains `px_per_au`. `validate()` refuses an unknown part and negative pads or slices.
+- ONE lookup table, `NetrunKitIndex` (core), is built from the kit's own fields:
+  - It queries by kind, zone, room_kind, part, family (or a family stem) and any tag. The age tag matches by range.
+  - `NetrunKitPlan` names fields, never ids. A test renames every id and expects the same picture.
+  - Variants: a family is drawn by `ArtSeed.derive`, then a variant within it by `ArtSeed.derive`.
+  - The only ids in config are the family stems no field tells apart, in `zr_e_kit_elements`: facade wall, pier, slab and coping, and the metro platform, column and sign.
+- Selection rules:
+  - Walls: by S5 type and age (the material falls out of the kit's per-material lists). Piers, slabs and crown follow the wall's material; a parapet (role roof_crown) is used where the kit has one, else the coping.
+  - Ground floor: by type and retail_ground. Lit elements: by type, so the kit decides bay windows, ribbons or clerestories.
+  - Shade, street, grade line, strata and rooms: by role or field.
+    - Strata: the plan band's pg8a_kind. Scaled to nominal_h, ragged top per slots.top; deeper bands drawn over shallower ones (a placement `order` key ahead of the piece id).
+    - Rooms: by node type (tags.node_types), else room_kind, with the width class relaxed when missing. The host variant (tags.host) is the PG8a volume the room overlaps most, or "above"; otherwise variant 0.
+  - Features: the plan volume's pg8a_kind and pg8a_form, with cross-section pieces left out.
+    - A family with l, m and r parts is a capped run: the building's age over it, then the nearest height, drawn at its own height and centred in the volume.
+    - Otherwise width-tagged pieces are placed by span.
+    - Cross sections of the plan's kinds go into the empty room-row stretches.
+  - Pass 2 details: signs and boards by `tags.detail`, type and age, at a seat in `zr_e_kit_detail_seats` (fascia, blade or high) with shares in `zr_e_kit_detail_share`. Roof clutter (role roof_clutter) on the base slot, up to `zr_e_kit_clutter_max`.
+- Glow: each piece's glow layer, padded by glow_pad and added, at:
+  - `zr_e_kit_glow_k` by light state: lead/you 1.0, side 0.5, off 0;
+  - `zr_e_kit_glow_win_k` for windows, ground floors and signs;
+  - `zr_e_kit_glow_piece_k` for other pieces.
+  - White route-state glows (stairs) are tinted by `zr_e_kit_route_cols`. A walked or cut-off room is dimmed by `zr_e_kit_off_k`.
+  - The light state now follows the route ring: NEXT is lead, YOU is you, AHEAD is side, WALKED and CUT are off.
+- k5 also fixed a value-semantics bug in the index (a PackedStringArray appended through a cast is a copy), which made every tag query empty.
+- Root cause of the missing sewer and gallery in k4: the plan matched `tags.has(kind)` against the kit's "pg8a_kind=sewer" tags, so nothing matched.
+- Capped runs: the kit's families group one part's variants (`feature_sewer_l` is l only), so a run is the l, m and r pieces of one finish, pg8a_form and height. A run the room rows would hide (under `zr_e_kit_run_seen_k` 0.5 of it clear) drops to its own course under the rooms, deeper runs stacked in plan order (E7's metro under the rooms).
+- Cut frames: the arch frames (`tags.arch` sewer or undercity) are used when a room's host volume has that kind or form; otherwise frames without an arch.
+- Framing: overview storey 0.19 of the frame (`zr_e_kit_over_room_k`), grade 0.5 down, frontage storeys 2 to 3. The far city band stands `zr_e_kit_sky_base_storeys` (1) over grade, so it shows over low roofs and open lots.
+- The duplicate fork badge: a next room mostly on screen (`zr_e_edge_seen_k` = 0.5 of its rect) no longer also gets an edge pointer.
+- Adapter: `NetrunKitBuildings` no longer maps a material (`zr_e_kit_type_material` removed); the kit picks it by type and age.
+- Open questions for the designer:
+  - Kit layer 90 rain is drawn at `zr_e_kit_rain_k` 0.5 over the whole street.
+  - Doors (`cut_door`) and ladders are not placed yet; pass 2's props and figures (prop_figure_*, crates, lamps, puddles) are not seated yet.
+
+### Netrun E13 k6: the blind judge's k5 notes against the kit's proof (coordinator, 2026-11-18)
+- Cut-off rooms are no longer drawn (the closed cut stretched to a room read as an empty black box); the earth, strata and runs show through, and only open rooms cut the runs.
+- A kit piece without a sprite draws nothing (the placeholder colours and `zr_e_kit_ph_cols` are gone). `NetrunKitPlan.misses` lists every lookup that found no piece, and the view prints them when `zr_e_kit_log_misses` is on.
+- Room variety: a room's host variant tries every PG8a kind it overlaps, most overlap first, before variant 0. `zr_e_kit_room_flavour_k` (0.35) of rooms take a host-matching kit room kind with no node type of its own (cache, workshop, tunnel room ...): look only, the card still names the node type. Open question for the designer: is a flavour room look acceptable for a fight node?
+- Facades follow the kit's proof:
+  - `zr_e_kit_win_rows` (2) window rows a storey, on every storey. A type without bay windows (office ribbons, glass towers) takes the kit's narrow lit pieces, as the proof does.
+  - The ground-floor piece only on a retail ground.
+  - The street over the grade line at the facades' feet.
+  - The far city band on grade (`zr_e_kit_sky_base_storeys` 0).
+  - The sky haze is added over the sky only, no longer over the facades.
+- Width volumes (basements) go row by row through the room rows' free cells.
+- The duplicate fork badge: k5's fix measured against the HUD safe rect, which the kit stage frames past. Now a next room whose number tag lies inside the window takes no edge pointer.
+- Not taken:
+  - E7's stratum labels on route rooms, which conflict with A-195 (no room labels).
+  - The lit metro platform, which shows only where the run's PG8a plan has a metro.
+  - Room 1 under room 2's column, which comes from the layout (E7 also stacks a layer's rooms in one column).
+  - The help card, which is the HUD (build's lane).
+
+### Netrun E13 k7: coordinator rulings on k6 (2026-11-18)
+- Room flavor is off (`zr_e_kit_room_flavour_k` 0; the knob is kept). A room's look must say what it is (real game state only). More fight and router variants per host come from the kit lane.
+- Stratum labels on route rooms: no (A-195 stands). Room 1 under room 2's column is kept (E7 stacks a layer's rooms the same way). The help card is build's lane.
+- Frame depth matches the proof: overview rooms at about 13% of the frame (`zr_e_kit_over_room_k` 0.13, grade `zr_e_kit_grade_y_k` 0.4) to show the whole depth; the close view at about 19% (`zr_e_kit_close_room_k` 0.19).
+- Earth fill:
+  - The room rows' free cells take the kit's cross sections and the infrastructure roles in `zr_e_kit_fill_roles` (cable vault, risers, pump room, sump, valve chamber), of this run's PG8a kinds only (KIT_SPEC rule 5; no fallback to other kinds), seated on the cell floor by the derive rule.
+  - Each plan band is drawn at its own thickness, with the kit's soil (role soil) between bands.
+- Doors (role link_door) sit at each linked room's end toward its shaft, tinted by the route state. A link between rooms of one column gets a lift (role lift_shaft) with its cab (role lift_cab) on the lower floor.
+
+### Netrun E13 k8: kit pass 3, the k7 judge notes (coordinator, 2026-11-18)
+- Kit pass 3 (make_kit 1.3, 820 pieces, digest 38d1f8ea) is imported. The importer keeps only the pieces the stage can select: a room with a figure-free twin (tags.figure false, same room kind, width, host, finish and variant) is dropped. The result is 516 pieces, about 50 MB of PNG under art/netrun_kit, and stale sprites are removed.
+- Rooms:
+  - The figure-free twin is preferred. The finish (plain, panel, brick, tile) of the host-matched variants is drawn by the derive rule.
+  - A figure prop (role figure, the room's tags.figure_pose) stands on the room's figure slot only where someone is there: the runner in YOU, and the node types in `zr_e_kit_crew_types`. A walked or cut-off room has nobody (real game state only).
+  - The figure's glow is tinted by the room's light, and it is mirrored when it stands in the room's right half.
+- Earth: a second row of fill over the first where the cell has the height (`zr_e_kit_fill_row2_k`). Every free cell is filled (`zr_e_kit_ground_share` 0), with this run's PG8a kinds only.
+- Deep courses: the runs of `zr_e_kit_dress_kinds` are dressed with the kit's props by role:
+  - a pipe and a lamp string under the crown;
+  - puddles, crates, drums and lamps on the floor (`zr_e_kit_floor_props`, `zr_e_kit_prop_share`);
+  - a water line (the kit's water stratum, `zr_e_kit_water_px`) in sewers and storm drains.
+  - A run's own light pool is scenery (`zr_e_kit_run_glow_k` 0.15).
+- Close view: the grade is at least `zr_e_kit_close_band_k` (0.18) down the frame, so a thin street band (skyline, signs, rain) shows over rooms under grade.
+- Hierarchy: the scenery (sky, facades, earth, runs, and the rooms off the lit route) is drawn through `shaders/city/netrun_kit_scene.gdshader`, at `zr_e_kit_scene_desat` 0.4 and `zr_e_kit_scene_dim` 0.92. Rooms ahead are at `zr_e_kit_side_k` 0.7. YOU, the next rooms, their frames, doors, stairs and figures are drawn plain over it.
+- Not done: props in the rooms' own spare corners. Room sprites carry their own furniture, so props go in the corridors and runs.
+
+### Netrun E13 k8: shared glow layers and the kit's size (build ruling, 2026-11-18)
+- Build ruled that `res://art/netrun_kit` stays under about 25 MB, and that glow layers are shared to get there.
+- Schema (rule 8): `NetrunKitPiece.glow` may name a shared sprite, so many pieces can name one glow file, which may sit in a subfolder of the kit.
+  - Each piece draws the shared glow over its own (w + 2 glow_pad) x (h + 2 glow_pad) (`NetrunKitPiece.glow_size()`).
+  - `NetrunKitDef.validate` refuses sharers that differ in that size.
+  - `NetrunKitPiece.validate` refuses a sprite path that leaves the kit's folder (absolute, `..`, a backslash, not a .png) and a glow that is the piece's own sprite.
+  - `_e13_netrun_kit` in `tools/schema_smoke_checks.gd` checks a valid share, a size mismatch and both bad paths. It also prints how many of the shipped kit's glow files are shared.
+- Importer: `tools/netrun_kit_import.py` still imports only the pieces the plan can select. It now follows shared glow references so each file is copied once, and it removes stale PNGs and empty subfolders recursively.
+- Kit pass 3 has no shared glows (0 of 373 glow files), so the size is unchanged. 516 pieces come to 49.5 MB of PNG, and about 50 MB with the .import files. Room glows (316 files, 480x620 RGBA) are 39.9 MB of that.
+- The 25 MB target waits on kit pass 4, which brings shared glows and compression, and is re-imported when its digest comes in. The PNGs are not recompressed here: the kit's art is reproduced by the kit lane's tools.
+
+### Netrun E13 k8: glow_scale, the pass-4 tags, RGB glows and palette sprites (build approval, 2026-11-18)
+- Schema (rule 8): `NetrunKitPiece.glow_scale` (int, default 1). Pass-5 room glows are stored at half size with glow_scale 2: the file is `glow_size() / glow_scale` px.
+  - The stage draws every glow over the piece's glow rect, whatever the file's size, so a glow_scale-2 file is scaled up by 2.
+  - The importer writes `glow_scale` and warns when a glow file is not glow_size / glow_scale (1 px slack).
+- New flat tags, read with `tag_true` / `tag_value`:
+  - `glow_shared`: needs a glow.
+  - `glow_from`: names the piece whose glow this one shares. The named piece, when the import kept it, must name the same glow file.
+  - `palette_png`
+- Sharers of one glow file must agree on both glow size and glow_scale (`NetrunKitDef.validate`).
+- The importer copies each file once however many pieces name it (the k8 shared-glow change).
+- Pass-4 glows are RGB light (black = no light, no alpha). The glow layer is additive (`CanvasItemMaterial` BLEND_MODE_ADD: dst + rgb * a), so an opaque RGB glow adds the same light as the old straight RGBA one. The stage is unchanged.
+- Palette (P) sprites with a tRNS chunk import as RGBA8 under the kit's import settings (lossless, alpha remap). This was probed with Godot's import pipeline: the alpha 0/1 pixels come through.
+  - The importer reports the PNG colour types it saw.
+  - It warns about a sprite tagged palette_png that has no tRNS, which would load opaque.
+- `_e13_netrun_kit` in `tools/schema_smoke_checks.gd` checks the glow_scale default and the refusal of 0, sharers at different scales, a glow_from mismatch and glow_shared without a glow.
+- The final kit is imported: make_kit 1.5 (pass 4 + half-size room glows), digest 9b51c917 (`kit_digest.txt`, all file hashes check). 516 of 820 pieces are selectable.
+  - Room glows are glow_scale 2 (316 of them) and the rest are 1.
+  - 59 of the 314 glow files are shared. The importer copied 830 files for 889 references.
+  - The PNG colour types are: glows palette 359 and RGB 14; sprites palette+tRNS 184 and RGBA 332.
+  - No size warnings.
+- The drawer follows the kit's notes.glow_scale. A glow file is ceil(glow size / glow_scale). It is scaled up bilinearly (the glow layer's texture_filter is linear) and cropped to the glow size from its top-left: `NetrunKitStage.glow_src` gives the source region, glow size / glow_scale.
+  - At glow_scale 1 the whole file is drawn as before, so if the softer glow edges are vetoed, a glow_scale-1 regeneration needs no code change.
+- `res://art/netrun_kit` is now 13.35 MB: 12.48 MB of PNG in 830 files, plus .import files. That is under the 25 MB ruling, down from 50.4 MB on pass 3.
+- A-204: the user approved the half-resolution room glows. The 23.46 MB kit (digest 9b51c917) is final for k8, with glow_scale 2 kept on room glows.
+
+### Netrun E13 k8: metro only under real rail (build note, S8)
+- Metro pieces (tags.pg8a_kind metro: boxes, platforms, cars, metro figures) are placed only for the PG8a plan's metro volumes. PG8a makes those only on lots with `metro` > 0 (`BCityMap.metro_lots`); elsewhere under the road it makes the utility gallery.
+- A room's host variant follows the volumes it stands in. When no host matches, it no longer falls back to variant 0, which was the metro variant for mainframe. It falls back to the family's utility variant, else to its lowest non-metro variant. A metro-hosted room appears only over a metro volume.
+- `test_no_metro_without_a_rail_line` (`tests/unit/test_netrun_kit_plan.gd`) covers both cases. On a rail street the metro is drawn (9 placements). With the metro boxes turned into galleries, no metro piece is drawn and every room is still drawn.
+
+### Netrun E13 k8: backlog (coordinator finish line, 2026-11-18)
+- Props in the rooms' own spare corners: not done, because room sprites carry their own furniture.
+- `test_no_metro_without_a_rail_line` rewrites the PG8a plan's strata. A test from a city with `metro_lots` 0 through Underground is left for build's S8 change.
+- `test_netrun_kit_plan.gd` takes about 80 s per case on a loaded machine (the manifest says 20 s for the script). Re-measure it at the READY gate.
+
+### Netrun E13 k9: the teal block over the courses (k8 judge, one fix)
+- The k8 judge saw a teal haze with hard rectangular edges over the underground. It was a bug, not a haze layer. The course dress picked any kit pipe (role pipe), including the riser `prop_pipe_v` (tile v, 30x240), and stretched it along the crown. That made a 240 px tall teal smear across the course and the soil.
+- The crown pipe is now picked only from pipes that run along (tile h), so the block is gone. There are no other art changes.
+
+### Netrun FASTPATH rev 2: R0 recorder + replay, R1 the proof's rules as NetrunKitCompose (2026-11-18)
+- R0: kit_proof.py (opt-in `--record`) writes every placement to `kit/out/proof_layout.json` (copied to `tests/fixtures/netrun/proof_layout_e7.json`); its PIL replay is pixel-identical. `NetrunKitStage.show_entries` draws that recorded form the proof's way: puts in order, every glow added once over them all, then the `over` (room figures) and `post` (rain) entries. The replay capture (`tools/b_capture/netrun_replay_capture.tscn`) is a debug tool, never the shipped path.
+- R1: `NetrunKitCompose` (pure core) is kit_proof's `build()` as rules over the street's inputs (run rooms on the column/row grid, links, frontage building spans, PG8a volumes in px); its numbers are `zr_e_kit_c_*` in CityConfig. On the E7 fixture (`tests/fixtures/netrun/e7_street_input.json`) it places the proof's pieces at the proof's rects in every deterministic band (`tests/unit/test_netrun_kit_compose.gd`); signs, roof clutter, lit windows and platform figures are seeded draws compared by count / share.
+- Known deviations: a raft under every basement (the proof omits one); a crewed room is the kit's figure-free room plus its own figure prop drawn over the light (the game imports only the figure-free twins).
+- Open questions for the designer: (a) the backdrop composition comes from the proof's rules, not NetrunKitPlan's PG8a strata kinds: kit_proof draws a grade paving / fill / clay / rock / deep stack and no water table, which PG8a has (it relaxes KIT_SPEC's "may not invent strata kinds"; ruling needed: PG8a gap vs art rule); (b) the proof's infrastructure roles (cable vault, risers, pump room, sump, valve chamber) and the vault wall are PG8a volumes in the fixture; real PG8a does not emit them as volumes yet, so R2 needs a rule deriving them (or a PG8a change).
+
+### Netrun FASTPATH R2: rulings and the real run on the composer (coordinator, 2026-11-18)
+- Ruling (a), art-owned: the composer draws every stratum kind PG8a emits, the water table included, in the proof's style (`NetrunKitCompose.BAND_STACK`: fill -> grade paving, fill, soil; water_table; rock -> rock, deep). It neither omits nor invents a PG8a kind, so KIT_SPEC's rule stands (no relaxation). This replaces open question (a) of the R1 entry.
+- Ruling (b), art-owned: the cable vault, risers, pump room, sump, valve chamber and vault wall are below-grade DRESSING, not strata. `NetrunKitInput` fills every free band cell (no open room) with its lot's PG8a volume for that row (basement under a building, gallery / duct tiers, the data vault, a sewer or metro cross section with a duct run beside it), else a dressing room. The dressing kinds come from the street's PG8a kinds (utility -> cable vault, sewer -> pump room, storm -> sump), else from `zr_e_kit_c_under.dressing`; draws by ArtSeed on NETRUN_KIT_STREAM. No PG8a change. `test_netrun_kit_input.gd` checks that no free cell stays empty. This replaces open question (b) of the R1 entry.
+- A street without a metro shows its PG8a deep level (the deep service corridor, or an undercity tunnel) in the metro band.
+- The view shows the composer's entries (`NetrunKitStage.show_entries`). Every room's layout box moves onto its composed room (`NetrunKitStage.box_on`, px_per_m in both axes), so rects, picks, pins, the route and the hover card follow the picture. The overview fits the whole street across the window (the proof's camera); the window is measured in the view's own px (the view can be scaled to the window).
+- Kit gap: `tools/netrun_kit_import.py` keeps the figured plain w1 rooms of the E7 kinds (`FIGURED_W1`); a crewed room draws its figured room, a crew-less one its figure-free twin. Kit +5 pieces (516 -> 521), +10 PNGs, +134,609 bytes (13,353,985 -> 13,488,594).
+- Old paths retired: NetrunKitPlan and `test_netrun_kit_plan.gd` are deleted (the view no longer uses them). The shelved 3D E street's seven failing checks in `test_netrun_e_street.gd` run only with `zr_e_stage_on` (off: they pass as shelved).
+
+### Netrun FASTPATH R2b: seed 1 rules (coordinator, 2026-11-18)
+- Room mapping (`zr_e_kit_c_rooms.kinds`; every StreetNodeState type, no fallback): fight -> router / courier_hall / workshop / tunnel_room, elite -> router / lab, event -> terminal / office / basement_room, shop -> mainframe, rack -> server_rack, boss -> vault (first is the type's own; the next, in a seeded order, when a neighbour already shows that kind). A room takes its kind's plain room first; when a neighbour (left, right, up, down) already shows that room it takes the next of its band row's host variants (`places`: up office; row 0 basement / utilities; row 1 service / utilities; row 2 sewer / undercity / service) in a seeded order, so no two neighbouring rooms are the same room. A crewed room at its plain variant draws the figured room. Tests: every node type maps to a kit kind with pieces; no two neighbours alike with every room one type.
+- A-210 (user: no hand-holding) on the netrun street: no arrow and no ring over the current room (`zr_e_cur_arrow_px`, `zr_e_cur_ring_k` 0), no "Click a lit room" hint (no hover: the card is the target line alone), no route-state legend strip, GO reads "GO" with no room picked (disabled) and its key cap is "[ENTER]" alone. Kept, shown once: the route line by state, the 1 / 2 tags, pins, the hover card on hover.
+- Name plates (`zr_e_kit_c_plates`, composer `labels`, drawn by the stage): plain in-world signage, no frames or rings. Room plates read the host place (GROUND FLOOR / 2ND FLOOR, BASEMENT, SERVICE CORRIDOR, UTILITIES, SEWER, UNDERCITY TUNNEL, METRO BOX), else the kit kind; the vault HQ DATA VAULT; the current room YOU. YOU, the next rooms (1, 2) and the vault at full strength, every other plate and caption at 0.5. Captions name the strata (PAVING, FILL, CLAY, WATER TABLE, ROCK) and the PG8a volumes (PIPE GALLERY, SEWER MAIN, SERVICE CORRIDOR, UNDERCITY TUNNEL, METRO LINE, BASEMENT).
+- The sky's purple glow is the proof's own `sky_glow` band (kept). The frontage closes up by the proof's rule: one open lot at most (no wider than 760 px) stays; every other lot and margin takes a background building (`_fill_lots`: the lower neighbour's storeys less 0.5, the left neighbour's type and age); signs keep the proof's one per 300 px of frontage.
+- The strata step darker with depth (`depth_steps`, a value multiplier per stratum, the last for the deep rock). The deep level (no metro) is dressed at the metro band's density (`zr_e_kit_c_deep`: hanging lamps, crates / drums / puddles, non-metro figures every 210 px). The hover card docks clear of every composed room and pin (`BStreetHud.dock`, `zr_e_kit_c_dock`). The close view keeps a sliver over its rooms (`zr_e_kit_close_top_k` 0.12, storey 0.17 of the frame).
+- Open questions for the designer: (a) whether the current room's YOU plate should also carry its place name; (b) the depth steps (1.0 .. 0.62) are art defaults.
+
+### Netrun FASTPATH R2c: panel round on seed 1 (coordinator, 2026-11-18)
+- Spatial truth: a link from a room over grade rides its gap's shaft from that room's floor (`zr_e_kit_c_links.up_shaft`), so every route crosses grade only inside a stair or lift shaft; the route marks keep their 90-degree floor-line / shaft-line form. The hover card's leader is off (`zr_e_leader`: a dashed line read as an ahead route). Pins sit wholly inside their room (`zr_e_pin_inset_k` 0.95).
+- Restraint: plates only on YOU, the next rooms and the vault, every other room's plate only while it is hovered (composer hover plates, `NetrunKitStage.set_hover`); a plated room draws no type icon (`NetrunB4Marks.plated`); no vault ring, chip or beam on the kit stage (the target shows in the TARGET strip and the street map).
+- Name truth: the compose input carries each room's node name (the hover card's title, `BWords.node_word`); its plate reads it.
+- HELD (coordinator: the netrun look may restart; backdrop craft and lighting are on hold): the rules below are in the composer but OFF in config (`typed`, `street_life` false, `open_lot_max` 760 as R2b). Frontage by building type (`zr_e_kit_c_frontage.typed`): the kit's ground floor for the type along storey 0 (retail, lobby, roller door), ribbon windows on office types, a clerestory on industrial ones, punched windows otherwise; street life (people on the pavement, kerb clutter, road puddles) at seeded pitches; with `open_lot_max` 0 every open lot takes a background building (the sky glow no longer shows as a blob through a gap). The golden test composes the proof's E7 moment with `up_shaft`, `typed` and `street_life` off (a config copy).
+- The close view frames its rooms above the GO / CITY row.
+- Open questions for the designer: (a) the kit has no named shop / corp signs (the E7 plate's TEA, SOLACE, THE SKY IS LEASED): the signs stay the kit's textless neon until the kit gains named signs; (b) shafts over grade on every link from an above-grade room make the frontage read as stair towers on busy streets: keep, or a lift-only rule for those links.
+
+### N3D spike: lit 3D netrun diorama (user go "Yes, 3D spike first", 2026-11-18)
+- A new renderer only: the netrun layout (NetrunKitInput, NetrunKitCompose and their rules) is kept; the bridge sketch is `docs/netrun3d/COMPOSER_BRIDGE.md` + `NetrunDioramaBridge` (not wired).
+- Schema: new `NetrunKit3dDef` (`scripts/data/netrun_kit3d_def.gd`, content `content/netrun/netrun_3d_kit.tres`): module dims, material swatches, light presets, window families (A-208 look208), sign colours (no red), the env / post numbers, two camera poses, the spike slice. Smoke check `_n3d_netrun_kit3d`.
+- `NetrunModuleKit` (`scripts/city3d/netrun_module_kit.gd`) builds facades, room shells by kind, strata, sewer bore, pipe gallery, switchback stair shaft, street, lamp, signs, vehicles, drone, steam, rain, route and tags; every draw is ArtSeed on NETRUN_KIT_STREAM with an "n3d" key prefix. Test `test_netrun_module_kit.gd`.
+- Lab `tools/netrun3d/n3d_lab.tscn` (windowed via run_windowed only): sliders for light, fog, glow, grime and tilt; Save writes the .tres; `--capture=<dir>` renders the wide and close poses with frame times.
+- Orthographic camera findings: Godot's volumetric fog works but accumulates over the empty air in front of the scene (camera kept 30 m off); SSR does not read at a 6 degree grazing ortho view, so wet reflections are additive streak quads plus a box-projected ReflectionProbe; the lamp's haze cone is an additive card.
+- A-213 (user: no people in the netrun or city views): the kit has no figure module; rooms show traces of use (screens on, a half-drunk cup with steam, a jacket over the desk, cables); the street has parked cars, a delivery drone, steam vents; windows have curtains and blinds, no silhouettes. The 2D composer's figure rules (figured rooms, metro commuters, deep-level figures, street_life people) are listed for deletion in the bridge doc.
+- Open questions for the designer: (a) sign words (TEA, NOODLES 24H) are placeholder dressing; (b) the YOU tag and the "1" plate are plain in-world lettering per R2c, sizes are art defaults; (c) whether the 3D look replaces the 2D kit on every netrun screen is the user's call after this spike.
+
+### N3D spike 2: layered netrun and the house UI (A-214, user 2026-11-18)
+- User: "for the netrun it's not 1 layer does all. We can cheat and make multiple layers. Also you are not following the UI principles: grease pencil drawn on for paths and outlines, stickers for user-designated tagging. There should be no glowy arrow route in the scene."
+- The view is a composited stack (`NetrunLayerStack`, `docs/netrun3d/LAYERS.md`): L0 sky and far city, L3 rooms, L2 under, L1 street (each its own SubViewport, world, environment and light, `netrun_3d_kit.tres` `layers`), the 3D layers but the sky inked at the composite (`n3d_ink2d`), L4 the 2D overlay.
+- Removed from the 3D scene: the emissive route bars, the arrow, the glowing "1" plate and the YOU lettering (`NetrunModuleKit.route` / `tag` deleted; a test checks).
+- L4 uses the house kit only: `PencilSet` + `PencilShapes.hand_route` strokes in `NetrunB4Marks.pen_ink` (walked lime, next orange, ahead white dashed) along floors and through the shaft, pencil hand boxes round the next rooms (no look-here circles, A-210); `VinylSticker` YOU and THE VAULT with the peel's lifted corner, `ChoiceSticker` plates for picks 1 and 2; stickers inside `Fx.sticker_safe_rect`; `PencilLint` counted at capture.
+- Critic gaps: L2's own exposure, a value ramp with depth, lit rims on the cut openings, bedded rock instead of the tiled crack grid, rubble, old foundations, cable runs, utility boxes, puddles; L1 saturation 1.3 and magenta / cyan / violet neon spill; turmoil (graffiti, torn posters, repair patches, rolled-down shutters, a kerb barricade with tape and a cone, amber not red); close view: no volumetric haze over the under layer, thicker stair rails, fewer water-table glints, the street framed above.
+- Slice: a second next room (2, router) off the shaft's foot; an ahead leg toward THE VAULT at the frame's edge.
+- Open questions for the designer: (a) graffiti words are placeholder dressing; (b) whether the far-city L0 should be a bake of the real procgen skyline per street (a SubViewport render at the matching yaw) rather than the kit's seeded skyline; (c) the ink pass reads luminance and alpha only (no depth across layers).
+- Composite order is sky, under, rooms, street (not rooms below under): the strata voids are tunnels and at the 6 degree tilt their floors read as black wedges over the rooms, so the room boxes draw over the under layer and fill their voids. The street facade's back wall is holed behind each cut room for the same reason.
+- Overlay rules: the pencil draws above every sticker (`PencilLint` 0 at both poses); a room's sticker shows only while at least half the room is in frame (the close pose drops YOU rather than clamp it onto the street); an edge tag (THE VAULT) clamps to the frame edge on purpose.
+- The fill gravel and the water table no longer use per-cell hash speckle (the noise patch at the close view's right edge); they are soft stones and wet bands.
+
+### N3D spike 3: the layered 3D stage in the real netrun view (coordinator, panel round on spike 2, 2026-11-19)
+- **Integration.** Behind `CityConfig.zr_n3d_on` (on, on art/netrun-3d-spike), `BStreetView` draws the composed street with
+  `NetrunN3dStage`, a subclass of `NetrunKitStage`. The input is the same: NetrunKitInput, NetrunKitCompose and the kit
+  stage's framing rules. `NetrunDioramaBridge.slice_from` maps the composer's rooms, buildings, PG8a bands and volumes,
+  the shafts and the route legs into the slice. The HUD (top bar, hover card, GO, CITY, street map) is unchanged.
+- **Composite order** is sky, under, street, rooms. The rooms draw over the street layer too, so nothing the street layer
+  shows through a facade hole covers a room. Rain and the street's objects do not draw over a cut room.
+- **Restraint.**
+  - One sticker per tagged room, by state: YOU on the current room, "n NAME" (`ChoiceSticker`) on each next room, THE
+    VAULT on the vault room, or at the frame edge when the vault is off screen.
+  - The pencil box shows only on the hovered room.
+  - Graffiti is drawn as marks (a scrawl tag, a crowned zigzag, a circled cross or an eye, drips), never as words.
+- **House.** The ahead path to the vault is a PencilSet dashed stroke in the kit's wax. The vault sticker anchors to its
+  room.
+- **Craft.**
+  - The ink is from geometry: `n3d_edge3d`, depth steps and creases per layer. The picture-space Sobel is off.
+  - Rubble is fewer and bigger.
+  - Corp and office fronts get fins, a set-back crown, a mast and a holo mark.
+- **Style.** The underground takes the A-208 purple-pink: pink rims on the cut openings, a violet key and a purple fill
+  under grade, plum rock, indigo water table, and a live glowing line in each cable run. Room light follows the route
+  state (`state_light_k`).
+- **Cost.**
+  - The rooms render at 0.67 and the sky at 0.5 of the stage's resolution.
+  - The stage renders at the window's resolution.
+- **Open questions for the designer:**
+  - (a) Shop and blade words are placeholder dressing, drawn by the bridge from the free frontage, not by the composer's
+    sign rules.
+  - (b) Rooms of one kind share one prop set. The composer's host variants are not mapped yet.
+  - (c) The ahead path is the first shortest path from the next rooms to the vault. It is long on wide streets.
+  - (d) Whether rain should cross the cut rooms. It does not with the rooms drawn last.
+
+### N3D spike 4: the real-data render toward the lab slice (coordinator, panel round on spike 3, 2026-11-19)
+- **Room variety (A-208 contrast).**
+  - The bridge gives every room a look: its host, a variant, a light temperature and a wear accent.
+  - The host is corp when the building over it is a corp or office type (clean cold glass: clean panel walls, a glass
+    partition, a cold logo panel, cold light). Otherwise it is work (warm light, more grime, traces of use, one wear
+    accent: a torn poster, a water stain, a sagging cable loop or a tarp, plus floor clutter).
+  - The variant is drawn from the room's id and its composer pick. It picks the prop set from `room_look.kind_props`
+    (router, terminal, server racks, mainframe, cache, vault) and whether the props are mirrored. It never repeats a left
+    or vertical neighbour's of the same kind (a test checks).
+  - Work-room screens lean toward a sign colour by variant.
+- **The ground.**
+  - PG8a volumes that overlap a room cell are inset into their column and shifted down a band at a time,
+    deterministically, into the free ground. The big ones are placed first. Duct banks become cable bundles.
+  - The rock is laid in beds (plum rock, darker shale, an indigo seep) and clay is always under the fill, as in the lab
+    slice.
+  - Fix: the diorama read the bridge's galleries under the key `gallerys`, so no composer gallery had ever been drawn
+    (spike 3 included). It now reads `galleries`; a unit test checks every landed gallery and sewer is built.
+- **Spatial truth.**
+  - Every gap a leg runs through is open. Above grade it is a stairwell or passage cut into the facade (`up_shafts`: the
+    street layer is holed, the rooms layer draws the stairs); under grade it is a shaft.
+  - `NetrunDioramaBridge.leg_violations` fails any route sample that is not in a room, a shaft, a stairwell or the
+    street's band. A unit test checks it, and the capture prints the count for the real seed.
+- **Resolution.** The stage renders at the root viewport's pixels. Spike 3 rendered at the window's logical size under
+  125 % display scaling, so the picture was upscaled about 1.22 times; that was the facade softness.
+- **Tags.**
+  - The pick sticker is the ChoiceSticker plate on a die-cut backing (white cut edge, drop shadow), tilted about its
+    centre, alternating by number.
+  - The shop words no longer include labels a judge reads as a node tag (REPAIR, PAWN, CLINIC, ARCADE gone).
+  - Room logo panels are plain light, not glyphs.
+- **Hover card.** On the 3D stage the vault room counts as a key room for the card's docking, so the card docks clear of
+  it.
+
+### N3D spike 5: craft as the floor (coordinator, panel round on spike 4, 2026-11-19)
+- **The bottom third.**
+  - The strata swatches carry a `contrast` (the pattern's value spread round the swatch) and a `stain` (dark mineral
+    seep drips down the face). Clay gets wet lenses and pale silt partings.
+  - The metro / tunnel volume is a modeled rail tunnel (`NetrunModuleKit.rail_tunnel`, `dims.rail`): an arched lining
+    with ribs, a ballast bed, two rails on sleepers, a walkway, a cable tray, wall lamps each with its own pool, and a
+    signal head. It is always empty: no train, no figure (A-213; a test checks).
+  - Galleries light with caged bulkheads at `gallery_lamp_m`, each with its own pool. The one long strip is gone; it was
+    the "smeared rail glow".
+- **Rooms at overview: silhouette and value, not more props.**
+  - Each room gets a frame from the bridge: a back wall (plain, high windows, a shelving wall, or exposed brick), the
+    side its hard key comes from (left, right or centre), and a darkness (`room_look.dim_k`).
+  - It may also get a dropped soffit over one side, which cuts the opening's outline, and a ladder to a hatch.
+  - Adjacent rooms of any kind differ in at least two of back wall, key side and darkness
+    (`NetrunDioramaBridge.same_value_pattern`; unit test). `tools/netrun3d/n3d5_thumb.py` checks the 25 % thumbnail of a
+    capture.
+  - The composer's rect sizes are used as given. Double-height rooms are not done: the composer stacks one room per cell
+    and each room is its own node (open question below).
+- **Close softness.** A layer may name `close_m` and `res_k_close`. The rooms layer renders at full res once the view's
+  ortho height is under `close_m`.
+- **Seed 7 clarity.**
+  - An "inside" sticker stays inside its own room's rect. When it is wider than the room it shrinks to fit (never below
+    `min_k`), instead of moving onto the room above.
+  - `leg_violations` now counts the street band only for legs that walk along it; a climb across grade must be in a
+    shaft or stairwell.
+- **Turmoil and exploitation** (`bridge.wear_street`). These go on the working buildings only; the corp tower stays
+  clean, for contrast:
+  - boarded facade panels;
+  - at least one shutter with its scrawl;
+  - street puddles holding a sign colour;
+  - a cable mess at every corp / working seam.
+
+#### Open questions for the designer
+- Double-height rooms: should the composer offer a two-cell room (one node spanning two rows) for some hosts? The 3D
+  renderer can draw it; the layout rule is the composer's.
+
+### N3D spike 6: what craft judges see at screen size (coordinator, panel round on spike 5, 2026-11-19)
+- **Softness.**
+  - The rooms layer renders at full res at every view (`res_k` 1.0).
+  - The street and rooms layers' glow, bloom and volumetric haze are halved, and so are the wall halos (`halo_k`).
+  - The geometry ink's width follows the view's ortho height (`ink3d.px_by_view`, 2.6 px at the 26.5 m overview).
+- **The dark smudge.** It was the delivery drone's soft cast shadow on the facade. The drone no longer casts.
+- **Facade structure.**
+  - Each facade is split into bay x storey cells (`NetrunModuleKit.cell_plan`). A cell with no window, room, stairwell
+    or shop gets a structure drawn on the kit stream:
+    - corp: lobby glass with mullions and a canopy, or louvres;
+    - working: a shutter bay (sometimes scrawled), a bricked-up window, a lit sign on a bracket, or an AC unit with a
+      drain pipe.
+  - The plain share stays under `facade_fill.max_flat_share` (0.15); a unit test checks it.
+- **Bottom band.**
+  - The tunnel's ribs are at 4 m in the light cut-edge swatch against a dark lining.
+  - The lamps are big housings with tight bright pools (`rail.lamp_size`, `pool_k`).
+  - The rock and shale bed stripes are coarser.
+- **Stickers.**
+  - `min_k` is 0.8.
+  - A sticker still too big for its room overhangs that room's top edge, centred on it.
+
+### N3D spike 7: modeled room interiors (A-217, user: "use those and then make more as needed")
+- **The examples reused.** The game has no Godot builder for the combat-backdrop cutaway rooms: `combat_backdrop.gd`
+  is a city close-up. The cutaways were Blender renders, made by `docs/concepts/combat_backdrop/v3_1/scripts/kit_lib.py`
+  and `kit_gen.py`.
+  - `tools/netrun3d/port_cutaway_props.py` translates the kit's prop recipes (65 props) and footprints into GDScript,
+    in `scripts/city3d/netrun_cutaway_props.gd`. That file is generated; re-run the tool when the kit changes.
+  - The props run through `NetrunCutawayCtx`: the kit's box / cylinder / pyramid / LED / screen calls, merged into one
+    lit and one glowing mesh per room, in the netrun lighting and ink.
+  - The kit's palette is `dims.interior.pal`.
+  - The mannequin is not ported (A-213).
+- **New sets in the same module language** (`NetrunInteriorProps`): vault (round door, deposit wall, strongbox, cash
+  cart), cache (cage lockers, drum rack, pallets), terminal ops (desk with screens, wall screens, tower), loot store
+  (bin shelves, parts bins), utility (manifold, breaker panel, pressure tank, pump).
+- **Kinds to sets** (`dims.interior.kind_sets`; the room's variant picks one):
+  - server rack, mainframe and router take the server room first; the router also takes records, the event room and
+    utility;
+  - terminal takes terminal ops or records;
+  - cache takes cache, greenhouse or loot;
+  - vault takes the vault;
+  - elite takes the bio-lab or server room;
+  - loot takes loot or shop;
+  - plain takes records, utility or greenhouse;
+  - on a corp host, router / terminal / plain / elite take the lobby or records (`corp_sets`).
+- **Layout** (`NetrunModuleKit.interior_plan`, on the kit stream):
+  - a back row against the back wall: the set's hero when it fits the room's height, then its wall props;
+  - an open row in front, no taller than `open_h_m`, so the back row reads over it;
+  - one clutter prop at a front corner.
+- **Shaders and UI lint.** Every `shaders/netrun3d` shader (and the netrun-e section shaders) includes rc_common.
+  Rain and blinking signs freeze under reduce effects. The literal colours in the netrun stage and marks scripts are
+  Palette tokens now.
+- **Each set's light rig** (`dims.interior.rig`): the old per-kind prop builders carried the room's practicals, so the
+  interior brings its own: a wash on the back wall in the set's hue (`rig.cols`) and a softer front light so the
+  furniture's fronts read. Both follow the room's dim step, so spike 5's value variety holds.
+- **Big glowing faces** (over `big_emit_m2`) glow at `big_emit_k` and get still scan rows (`glow_row_m`,
+  `glow_row_dark`). Without them a wall of screens reads as flat colour blocks at overview.
+- **Adjacent rooms differ in set.** The bridge's variant pick now also avoids a neighbour's interior set (left, right,
+  above, below), wherever the kind has a choice. Kinds with one set (vault, shop) can still repeat. The set is on the
+  slice as `room.interior`.
+
+### N3D spike 8: the interiors take the diorama's finish (spike 7 panel: "flat saturated colour blocks, toy kit")
+- **Materials.** The props' lit mesh uses the walls' surface shader (`n3d_surface`, new `vcol` mode): value noise,
+  grime from the room's floor to its ceiling, the depth ramp, and the layer's ink. There are no flat unlit fills.
+- **Body tones** (`dims.interior.body`). `NetrunCutawayCtx.body` remaps every lit colour the kit drew:
+  - it keeps `sat_k` of its own saturation;
+  - it takes `tone_mix` of the room's tone, which is the house neutral moved `tone_rig_k` toward the set's rig hue;
+  - its value lands in `val_lo`..`val_hi` (linear, with `val_gamma`).
+  The result is desaturated mid-value bodies in 2-3 related tones, and the rainbow shelf grids go.
+- **Emitters.** Saturated colour stays only in small emitters (LEDs, glyphs, strips):
+  - camera-facing emitter area is capped at `emit_cap` (2.5 %) of the room's opening;
+  - an emitter past the cap, or bigger than `big_emit_m2`, is drawn as body instead.
+- **No toy cones.** The greenhouse is off the street mapping (its set stays in the def, unused). The lobby's cone
+  planter is now `foliage_pot`: a pot, a forked stem and faceted leaf blobs. The event room's hero is the scanner arch
+  instead of the holo-table, whose violet cone read as a tree, and the shop drops the crate display (cone goods).
+- **No seated figures (spike 8b, A-213).** The panel saw a hunched figure behind a lobby reception desk: the foliage
+  pot's stacked leaf blobs. `foliage_pot` is now a low planter bed (2 m wide, 0.9 m high) with one trimmed hedge
+  (separate round mounds read as a row of heads). The ops desk's chair loses its back and tucks under the desk as a
+  stool, since a back above the desk top read the same way. `test_no_seated_figure_silhouettes` pins both: the
+  greenery is wider than tall and under 1 m, and nothing in front of any street set's desk or counter rises past
+  0.65 m.
+- **Hover outline breaks under stickers (spike 8b, cohesion sweep 4).** All six judges saw the ELITE ROUTER sticker
+  garbled while hovering. It was not a doubled sticker: in the overview the pick sticker overhangs its small room's
+  top edge, and the hovered room's pencil outline (drawn above every sticker, ART_BIBLE §1.2) ran through its text.
+  `NetrunN3dMarks` now lays the pencil after the stickers are placed and cuts the outline where it would cross a
+  sticker (`clip_out`, `sticker_rects`), so the pencil reads as passing under it. `test_netrun_n3d_marks.gd` checks
+  that no outline segment crosses the sticker and that re-lays leave one sticker per tag.
+  The seed 11 close view also lists room openings at y -229 px: those are upper-floor rooms above the frame (and past
+  its right edge), unlit and unmarked. A tag anchored on one is already clamped into `Fx.sticker_safe_rect`; the same
+  test file pins it (`test_stickers_for_rooms_above_the_frame_stay_on_screen`).
+- **Fewer, bigger silhouettes.**
+  - Every street set has a hero, placed first when it fits.
+  - Then come 2-3 supporting props (`support_n`).
+  - The clutter is its own `InteriorClutter` node in group `n3d_lod_close`. `NetrunLayerStack.set_view` shows it only
+    closer than `lod_close_m` (22 m; the overview is about 26 m and the close view about 18 m).
+- **Warmth.**
+  - The back-wall wash is stronger (`wash_e`) and mixes `wash_temp_mix` of the room's key, so warm working rooms
+    stand against cool corp rooms.
+  - A front light (`front_e`, reaching the room's diagonal × `front_reach_k`) lights the furniture fronts.
+  - The check is overview brightness: mean luminance of the rooms layer (`tools/netrun3d/n3d8_lum.py`) at least
+    spike 6's.
+- **No clones.**
+  - Every kind now has two or more sets. vault → vault / `vault_b`, shop → shop / `shop_b`, and utility → utility /
+    `utility_b`.
+  - plain and cache take terminal ops and utility in place of the greenhouse.
+- **Open question for the designer:** emitters bigger than `big_emit_m2` (screen walls, the lobby info wall) are now
+  unlit body, so the rooms' glow comes from the lights rather than from panels. Should a desaturated screen glow
+  return at a low gain?
 
 ## RB1: raid bookkeeping audit (art's new-player critique of the compact raid, seed 2, C2 > C1 > HQ, 2026-11-18)
 - DATA fixes (no outcome changes): the record gains `sitesLost` (every fallen stop plus take-back and retake), `credKeptRaid` and `credBefore` (the whole raid's credits home; `credKept` stays the last stop's), per-stop `core` / `coreMax` in `stops`. BCampaignRaid gains `round_plan()` (one round counter: total = the stop's planned ROUNDS), `hq_hit_for(n)` (capped HQ damage of n units in) and `stop_fates()` (fell / held / cur / next per stop).
@@ -14749,6 +15303,58 @@ cover about 0.104 of the land (2114 lot2).
 - VAL1 (2026-11-19): `tools/validate_content.gd` loaded with 18 SCRIPT ERRORs in -s mode (no autoloads). Root: `campaign_rules.gd` and `netrun_session.gd` (core) read `KeyLots.NAMES`, and `key_lots.gd` references CityPlan, NeonCity and CityLayout, which reach CityView3D, neon_city, city_layout and city_zoom_flicker, which name Settings and RunManager. A rule-1 bug: the Exploit names moved to the pure `scripts/core/exploit_names.gd` (ExploitNames.NAMES); KeyLots.NAMES re-exports it; core reads ExploitNames. The view scripts still name autoloads, as in the game, but no core script loads them. Test: `test_exploit_names_cover_every_key_type`. Validate: 0 SCRIPT ERROR, PASS.
 
 - CO2-b6 (2026-11-19): cohesion batch 4, build rows. Kit stickers for the plain rects: workshop tabs, STASH / ARMORY and filters, talents crew and dossier tabs, BUY / HIRE / TAKE (move_sticker is a VerbSticker), +SLOT / MERGE, the ops CREW n tab; the in-game menu rows are MenuChip terminal buttons and its seed field reads NEW SEED (the header chip is the running seed); the page location strip is the kit terminal plate; end MAIN MENU is a sticker; the end's stray binder-clip box is removed; the raid "route called off" note and the title save line sit on kit glass chips. A-210: the fight step rings keep their numbers (hover-only, designer A) but lose their effect words (the COMMIT FORECAST list says them); "Only one of your segments" and the talents LEVEL / pick-waiting line are gone; HELD is said once on the raid result (the report's row and stamp), the map keeps "route called off". The end Heat dial uses the Heat bands (STYLE_GUIDE), not the corp stamp green. hud1 capture carries the held card onto the board. Shop price tags: no kraft tag piece exists in the kit or the notebook / shop look (PriceTag is the gold terminal tag), so listed for art. Designer A-219.1 (2026-11-19), "No need for the grease pen at all": the loot pick tether (the wax pencil path from the picked sticker) goes, at rest and in flight; the peel, the lift and the fly-to-deck replace it. It is drawn in art's notebook look (scripts/ui/b_reward/notebook/sticker_peel.gd _draw + tether_strokes + TETHER_INK / TETHER_SEED, pinned by tests/unit/test_co2_cohesion.gd test_pick_tether_is_one_wax_path), so listed for art, not changed here. No rule changed.
+
+### N3D merge into port-campaign-b: the 3D netrun diorama behind zr_n3d_on, OFF by default (build, 2026-11-19)
+- `CityConfig.zr_n3d_on` ships off: the netrun street is the 2D kit stage, and the view never builds `NetrunN3dStage`
+  or its `NetrunLayerStack`. `BStreetView.stage_script(kit, n3d)` picks the stage class. `test_netrun_n3d_flag.gd` pins
+  the default and the choice.
+- The 3D captures turn it on without changing the loaded config: `NetrunN3dStage.override_on` (tool-only, -1 follows
+  the config), set by `netrun_b4_capture.gd --n3d=on`.
+- The spike was merged with 660d7678f (plate-scale city), not rebased (42 commits, two of them merges).
+
+### N3D A-220 ("Yes, scale it up"): modeled interiors for every generated room kind (zr_n3d_on still OFF)
+- **Audit** (`tools/netrun3d/n3d_coverage_audit.gd`). It runs StreetGenerator over 300 seeds × depths 3-10 ×
+  plain / boss streets, plus the site streets of 60 campaigns, and checks every node type's kit room kinds
+  (`zr_e_kit_c_rooms.kinds`) through the bridge.
+  - Before this change, only router, server_rack, mainframe, terminal and vault were drawn as themselves.
+  - courier_hall, workshop and tunnel_room (fights) and lab (elites) fell back to the terminal's look. So did office
+    and basement_room (events).
+  - Every set was shared between kinds (server_room on router, rack and mainframe; bio_lab on rack and mainframe;
+    records_office everywhere). The corp host also put routers on the lobby sets.
+- **Now every non-stub kind has its own two sets, each with its own hero:**
+
+  | Kind | Sets | Heroes |
+  |---|---|---|
+  | router | router_hub, router_b | router_core, switch_stack |
+  | courier_hall | courier_hall, courier_b | parcel_sorter, locker_bank |
+  | workshop | workshop, workshop_b | gantry_hoist, lathe |
+  | tunnel_room | tunnel_room, tunnel_b | bulkhead_door, signal_cabinet |
+  | lab | bio_lab, lab_b | helix_tank, clean_hood |
+  | mainframe | mainframe_hall, mainframe_b | mainframe_bank, cryo_core |
+  | server_rack | server_room, server_b | core_tower, cold_aisle |
+
+  - The four kinds that fell back get light presets of their own.
+  - `corp_kinds` is the terminal alone; the dead kind_sets keys (elite, loot, shop, plain, utility: no composer kind)
+    go.
+- **The new props** (23 of them) are authored in `NetrunInteriorProps`, so Godot regenerates them (A-202). They use
+  the spike 8 finish: the vcol surface, body tones, emitter cap and set rig.
+- **Stubs** (`interior.stub_kinds`, build's scope). The event kinds (terminal, office, basement_room) and the HQ vault
+  keep their spike 8 look.
+- **Tests:**
+  - `test_every_generated_kind_has_its_own_sets`: each kind is drawn as itself, its sets are its own, there are 2+
+    per host, and each hero leads one kind.
+  - `test_adjacent_rooms_differ_across_every_kind`: same-kind pairs on two rows; no neighbour shares a set.
+  - `test_no_tree_like_props`: a thin trunk under a deep crown is refused. The banned seed_tree is the control.
+  - The worktop check now also covers workbench, conveyor and lathe.
+- **Underground Site (PG4s).** In the netrun view a room's side of grade comes from `zr_e_stage_zone_kinds`
+  (zone_on). The site's room (the run's last rack, the vault flag) is a server_rack, which is zoned above grade, so it
+  never lands under grade. No underground Site variant arises. Under-grade rooms (routers, terminals by zone) take the
+  same per-kind sets.
+- **Open questions for the designer:**
+  - The event room's IV stand (a stub prop) trips the new tree-shape check. Stub sets are exempt; should it go when
+    events get their own sets?
+  - Shop nodes are drawn as the mainframe kind (the composer's mapping), so a shop shows a mainframe hall. Should
+    shops take the shop / shop_b sets instead?
 
 ## RC1: raid legal cells back to a single lot (port-b/rc1-single, 2026-11-19)
 - Designer A-218, "Return to single lots". `b_city_config.tres` `raid_cell_lots_min` 2 -> 1 and `site_raid_cell_lots` 2 -> 1; the schema defaults in `BCityConfigData` follow (schema change, checked in the RC1 block of `tools/schema_smoke_checks.gd`, which now also pins both defaults). A raid cell is now one lot of PG5's 36.36 BU (60.6 m plan, 50 m at the stack plot); the 9 x 5 window covers 9 x 5 lots, was 18 x 10.

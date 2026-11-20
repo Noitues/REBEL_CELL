@@ -81,6 +81,9 @@ void fragment() {
 	if (src_k == 1) {
 		discard;
 	}
+	if (src_plane(v_world, true) == 1) {  // Netrun E11: the section plane cuts the ground in front
+		discard;
+	}
 	ROUGHNESS = 0.0;
 	v_bl = 0.0;  // (set on every path: the lane strips share this shader and light() reads it)
 	if (lane) {

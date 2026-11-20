@@ -8,7 +8,7 @@ extends RefCounted
 func run() -> int:
 	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
 		+ _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look()
+		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() + _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look()
 
 
 ## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
@@ -1201,7 +1201,6 @@ func _p2_street_r2_config() -> int:
 	return fails
 
 
-
 ## P2 step 2: the street r2 renderer config ships every key its builder reads, and validation catches a missing material.
 func _p2_street_r2_render_config() -> int:
 	var fails := 0
@@ -2192,6 +2191,115 @@ func _sy5_fight_plans() -> int:
 		fails += 1
 	return fails
 
+
+## Netrun E13: the 2D E7 kit's content (NetrunKitDef / NetrunKitPiece): the shipped kit loads and validates, its grid
+## numbers are KIT_SPEC's, the families the placement stage needs are there; a bad piece is refused.
+func _e13_netrun_kit() -> int:
+	var fails := 0
+	var k: NetrunKitDef = load(NetrunKitDef.CONTENT_PATH)
+	if k == null:
+		print("E13 netrun kit: missing")
+		return 1
+	print("E13 netrun kit (expect 0 360 240 260 80): ", k.validate().size(), " ", k.col_w, " ", k.storey_h, " ", k.band_h, " ", k.px_per_m)
+	if not k.validate().is_empty() or k.col_w <= 0.0:
+		fails += 1
+	for fam: String in ["stratum_", "feature_", "room_", "facade_wall", "cut_frame", "stair_core", "sky_"]:
+		if k.family(fam).is_empty():
+			print("E13 netrun kit: no family ", fam)
+			fails += 1
+	# kit pass 1's fields: family, part, glow pad, 9-slice, nominal height; flat "key=value" tags
+	var fam_n := 0
+	var sliced := 0
+	var flat := true
+	for p in k.pieces:
+		fam_n += 1 if p.family != "" else 0
+		sliced += 1 if p.slice != Vector4.ZERO else 0
+		for t in p.tags:
+			flat = flat and t.contains("=")
+	print("E13 netrun kit fields (expect all families, some sliced, flat tags): ", fam_n, "/", k.pieces.size(), " ", sliced, " ", flat)
+	if fam_n != k.pieces.size() or sliced == 0 or not flat:
+		fails += 1
+	var bad := NetrunKitPiece.new()
+	bad.piece_id = "x"
+	bad.kind = "nope"
+	if bad.validate().is_empty(): fails += 1
+	var bad2 := NetrunKitPiece.new()
+	bad2.piece_id = "y"
+	bad2.kind = "room"
+	bad2.size = Vector2.ONE
+	bad2.part = "q"
+	if bad2.validate().is_empty(): fails += 1
+	# kit pass 4: a glow may be a shared sprite; its sharers agree on the glow size, and a path leaving the kit is refused
+	var g1 := NetrunKitPiece.new()
+	g1.piece_id = "g1"
+	g1.kind = "room"
+	g1.size = Vector2(480, 600)
+	g1.glow_pad = 10.0
+	g1.file = "g1.png"
+	g1.glow = "glow/shared_room.png"
+	var g2: NetrunKitPiece = g1.duplicate()
+	g2.piece_id = "g2"
+	g2.file = "g2.png"
+	var sk := NetrunKitDef.new()
+	sk.col_w = 1.0
+	sk.storey_h = 1.0
+	sk.band_h = 1.0
+	sk.px_per_m = 1.0
+	sk.pieces = [g1, g2]
+	var share_ok: bool = sk.validate().is_empty()
+	var g3: NetrunKitPiece = g1.duplicate()
+	g3.piece_id = "g3"
+	g3.file = "g3.png"
+	g3.size = Vector2(240, 600)
+	sk.pieces = [g1, g3]
+	var size_caught: bool = ",".join(sk.validate()).contains("shared glow")
+	var g4: NetrunKitPiece = g1.duplicate()
+	g4.glow = "../elsewhere.png"
+	var g5: NetrunKitPiece = g1.duplicate()
+	g5.glow = g5.file
+	var shared := 0
+	var named: Dictionary = {}
+	for p in k.pieces:
+		if p.glow != "":
+			named[p.glow] = int(named.get(p.glow, 0)) + 1
+	for f: String in named:
+		shared += 1 if int(named[f]) > 1 else 0
+	print("E13 netrun kit shared glows (expect true true 2 2; the kit's shared glow files): ", share_ok, " ", size_caught, " ",
+		g4.validate().size() + 1, " ", g5.validate().size() + 1, "; ", shared, " of ", named.size())
+	if not share_ok or not size_caught or g4.validate().is_empty() or g5.validate().is_empty():
+		fails += 1
+	# kit passes 4-5: glow_scale (an int, default 1; half-size room glows are 2), the glow_shared / glow_from / palette_png
+	# tags; sharers agree on the scale, a glow_from names a piece with the same glow, glow_shared needs a glow
+	var h1: NetrunKitPiece = g1.duplicate()
+	h1.glow_scale = 2
+	h1.tags = PackedStringArray(["glow_shared=True", "palette_png=True"])
+	var h2: NetrunKitPiece = h1.duplicate()
+	h2.piece_id = "h2"
+	h2.file = "h2.png"
+	h2.tags = PackedStringArray(["glow_shared=True", "glow_from=g1"])
+	sk.pieces = [h1, h2]
+	var scale_ok: bool = sk.validate().is_empty() and h1.tag_true("palette_png") and h2.tag_value("glow_from") == "g1"
+	sk.pieces = [h1, g2]  # g2 shares the glow at scale 1
+	var scale_caught: bool = ",".join(sk.validate()).contains("shared glow")
+	var h3: NetrunKitPiece = h2.duplicate()
+	h3.glow = "glow/other.png"
+	sk.pieces = [h1, h3]
+	var from_caught: bool = ",".join(sk.validate()).contains("glow_from")
+	var h4: NetrunKitPiece = h1.duplicate()
+	h4.glow_scale = 0
+	var h5: NetrunKitPiece = h1.duplicate()
+	h5.glow = ""
+	var scales: Dictionary = {}
+	for p in k.pieces:
+		scales[p.glow_scale] = int(scales.get(p.glow_scale, 0)) + 1
+	print("E13 netrun kit glow_scale and pass-4 tags (expect true true true 2 2; the kit's scales): ", scale_ok, " ",
+		scale_caught, " ", from_caught, " ", h4.validate().size() + 1, " ", h5.validate().size() + 1, "; ", scales,
+		" default ", NetrunKitPiece.new().glow_scale)
+	if not scale_ok or not scale_caught or not from_caught or h4.validate().is_empty() or h5.validate().is_empty() 			or NetrunKitPiece.new().glow_scale != 1:
+		fails += 1
+	return fails
+
+
 ## RV5 (A-211): the raid planning board's look (RaidHoloLook): the shipped values load and validate, the recipe's v5
 ## numbers are in (stop colours, ortho 188 / 6 lots, the falloff curve), and a bad one is refused.
 func _rv5_raid_holo_look() -> int:
@@ -2284,6 +2392,31 @@ func _pg4q_city_look_config() -> int:
 			fails += 1
 	if cc.hq_stub_reason.is_empty():
 		fails += 1
+	return fails
+
+
+## N3D spike: the lit 3D netrun kit's content (NetrunKit3dDef): it loads and validates, its slice has rooms, strata and the
+## shaft, and a red sign colour or a non-positive dimension is refused; A-213: no figure swatches or placements.
+func _n3d_netrun_kit3d() -> int:
+	var fails := 0
+	var k: NetrunKit3dDef = load(NetrunKit3dDef.CONTENT_PATH)
+	if k == null:
+		print("N3D kit: missing")
+		return 1
+	print("N3D kit (expect 0, rooms 3, strata 5, shaft): ", k.validate().size(), " ", (k.slice.get("rooms", []) as Array).size(), " ",
+		(k.slice.get("strata", []) as Array).size(), " ", k.slice.has("shaft"))
+	if not k.validate().is_empty() or (k.slice.get("rooms", []) as Array).is_empty() or not k.slice.has("shaft"):
+		fails += 1
+	if k.slice.has("figures") or k.materials.has("skin"):
+		fails += 1
+	var bad: NetrunKit3dDef = k.duplicate(true)
+	bad.sign_cols = PackedColorArray([Color(1.0, 0.1, 0.1)])
+	if bad.validate().is_empty(): fails += 1
+	var bad2: NetrunKit3dDef = k.duplicate(true)
+	var dd: Dictionary = k.dims.duplicate(true)
+	dd["storey_m"] = 0.0
+	bad2.dims = dd  # a copy: the loaded content is never changed
+	if bad2.validate().is_empty(): fails += 1
 	return fails
 
 

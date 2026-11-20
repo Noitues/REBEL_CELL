@@ -398,6 +398,11 @@ void fragment() {
 	if (src_k == 1) {
 		discard;
 	}
+	// Netrun E10: the section plane (cut on the camera side; the cut-open inside as poche)
+	int src_p = src_plane(v_world, FRONT_FACING);
+	if (src_p == 1) {
+		discard;
+	}
 	// INSTANCE_CUSTOM.w = crest + 2 * bits (NetrunInstancePack): cut 9, ghost 5, edge 3, dissolve 5 bits. Decoded here, not
 	// in vertex(): touching the vertex stage moves a few ink-edge pixels of the old page (parity at look_blend 0).
 	int iw = int(floor(v_inst.w + 0.5));
@@ -1030,6 +1035,10 @@ void fragment() {
 	if (src_k == 2 && !id_mode) {
 		ALBEDO = vec3(0.0);
 		EMISSION = src_ring;
+	}
+	if (src_p >= 2 && !id_mode) {
+		ALBEDO = src_pl_poche;
+		EMISSION = src_p == 3 ? src_pl_edge : vec3(0.0);
 	}
 	if (id_mode) {
 		ALBEDO = vec3(0.0);
