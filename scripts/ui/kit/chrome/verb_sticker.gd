@@ -116,6 +116,10 @@ var _focused: bool = false
 const CURL_BACK_LIGHTEN := 0.35
 ## The flap's soft shadow below the fold (px).
 const CURL_SHADOW_PX := 3.0
+## The disabled lock badge's seat on the die-cut's top right corner: its centre this share of its ring in from the cut
+## (the rest of the ring over the cut's edge: it sits on the sticker's corner, clear of the lettering, never off the
+## image's corner) and its ring's own radius down from the die-cut's top.
+const LOCK_SEAT_SHARE := 0.45
 
 
 ## The baked art key for a screen-title word ("OPTIONS" -> "title_options"), or "" when the
@@ -556,8 +560,9 @@ func _draw() -> void:
 		draw_string(f, origin, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.STICKER_FILL_MARKER)
 	var edge := die + key
 	var drawn_body := Rect2(Vector2(origin.x - edge, top - edge), Vector2(w + ext + edge * 2.0, cap + ext + edge * 2.0))
-	_draw_curl(drawn_body, func(y_rel: float) -> float: return rounded_right_edge(drawn_body, edge, y_rel), Palette.STICKER_DIE_CUT)
-	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), state(), false)
+	var drawn_edge := func(y_rel: float) -> float: return rounded_right_edge(drawn_body, edge, y_rel)
+	_draw_curl(drawn_body, drawn_edge, Palette.STICKER_DIE_CUT)
+	_draw_state(drawn_body, drawn_edge)
 
 
 ## The concept art: its disabled state follows the Button's; focus is the kit sticker's own curl (A-217: no halo, no
@@ -566,7 +571,8 @@ func _draw_kit_frame() -> void:
 	var want := VinylSticker.State.DISABLED if disabled else vinyl.state
 	if vinyl.state != want or (vinyl.state == VinylSticker.State.DISABLED and not disabled):
 		vinyl.set_state.call_deferred(want if disabled else VinylSticker.State.REST)
-	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), state(), false)
+	var body := kit_body()
+	_draw_state(body, func(y_rel: float) -> float: return rounded_right_edge(body, vinyl.corner_radius, y_rel))
 
 
 ## The concept art: rest, focus (the curl), the sweep's frame, the glitch's burst frame; centred.
@@ -580,8 +586,37 @@ func _draw_art() -> void:
 	draw_texture_rect(tex, Rect2((size - sz) * 0.5, sz), false)
 	var origin_px := (size - sz) * 0.5
 	var body := Rect2(origin_px + _art_body.position * k, _art_body.size * k)
-	_draw_curl(body, func(y_rel: float) -> float: return origin_px.x + _art_right_edge(int(_art_body.position.y + y_rel / k)) * k, _art_edge_colour())
-	KitState.draw_frame(self, Rect2(Vector2.ZERO, size), state(), false)
+	var art_edge := func(y_rel: float) -> float: return origin_px.x + _art_right_edge(int(_art_body.position.y + y_rel / k)) * k
+	_draw_curl(body, art_edge, _art_edge_colour())
+	_draw_state(body, art_edge)
+
+
+## The kit sticker's die-cut body in this button's px (the vinyl's body rect where the vinyl sits).
+func kit_body() -> Rect2:
+	if vinyl == null:
+		return Rect2(Vector2.ZERO, size)
+	return Rect2(vinyl.position + vinyl.body_rect.position, vinyl.body_rect.size)
+
+
+## The state marks over the sticker: the disabled lock badge seated on the die-cut `body` (lock_badge_at), the other
+## states' marks over the button (KitState.draw_frame).
+func _draw_state(body: Rect2, right_edge: Callable) -> void:
+	var st := state()
+	if st == KitState.DISABLED:
+		KitState.draw_lock_badge(self, lock_badge_at(body, right_edge))
+	else:
+		KitState.draw_frame(self, Rect2(Vector2.ZERO, size), st, false)  # the sticker's focus is its own curl
+
+
+## Where the disabled lock badge (radius `r`, its ring 1 px past) centres on a sticker whose die-cut is `body`
+## (`right_edge(y_rel)`: the die-cut's right edge, x px, on the row y_rel px below the body's top): seated on the
+## die-cut's top right corner, its centre on the vinyl LOCK_SEAT_SHARE of its ring in from the cut on the row a ring
+## below the top (the badge rides the white edge, clear of the letters; it hung off the button rect's corner).
+static func lock_badge_at(body: Rect2, right_edge: Callable, r: float = KitState.BADGE_R) -> Vector2:
+	var ring := r + 1.0
+	var cy := body.position.y + ring
+	var cut := minf(float(right_edge.call(ring)), body.end.x)
+	return Vector2(maxf(cut - ring * LOCK_SEAT_SHARE, body.get_center().x), cy)
 
 
 ## The focus curl for the drawn and baked stickers: the top right corner peels back (a paper-backed
