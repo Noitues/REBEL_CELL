@@ -425,8 +425,8 @@ func _draw_mini(web: Control) -> void:
 	var rtl: bool = mini_rtl
 	# CO2-b7 row 9b (OVERNIGHT default, designer to confirm): the street scene draws the route; this map is a position
 	# tick only, where you are along the street (the current layer's column), no room dots
-	var cur: int = BStreetStage.cur_layer(s)
-	if cur >= 0:
+	var cur: int = maxi(BStreetStage.cur_layer(s), 0)  # before the first move the tick stands at the street start
+	if depth > 0:
 		var x: float = area.position.x + mini_col(cur, depth, rtl) * sx
 		web.draw_line(Vector2(area.position.x, area.end.y), Vector2(area.end.x, area.end.y), Color(BStreetLook.ROUTE_WALKED, 0.35), 1.0)
 		web.draw_rect(Rect2(x - MINI_NODE_R, area.end.y - MINI_NODE_R * 2.0, MINI_NODE_R * 2.0, MINI_NODE_R * 4.0), BStreetLook.ROUTE_WALKED)
