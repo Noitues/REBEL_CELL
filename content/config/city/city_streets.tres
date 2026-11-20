@@ -7,7 +7,7 @@
 script = ExtResource("1_pg3st")
 scale = ExtResource("2_pg0sc")
 row_m = {
-&"motorway": Vector2(40, 50),
+&"motorway": Vector2(22, 24),
 &"arterial": Vector2(25, 35),
 &"collector": Vector2(18, 22),
 &"local": Vector2(10, 14),
