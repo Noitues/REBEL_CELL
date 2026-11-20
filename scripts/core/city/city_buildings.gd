@@ -160,6 +160,11 @@ func footprint_area(i: int) -> float:
 	return CityParcels._area(footprint[i]) if not footprint[i].is_empty() else 0.0
 
 
+## The home lot of building `i` (the lot of its parcel's home cell).
+func home_lot(i: int) -> Vector2i:
+	return _zones.cell_at(parcels.home[i])
+
+
 ## Lot -> the deepest basement (levels) of the buildings whose home lot it is (the underground planner's input).
 func basements_by_lot() -> Dictionary:
 	var out := {}

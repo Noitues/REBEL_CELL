@@ -679,7 +679,7 @@ static func _take_under_plain(m: BCityMap, run: Dictionary, order: Array[int], u
 				var c2: Vector2i = cells[i]
 				return {"lot": c2, "cell": Rect2i(c2, Vector2i.ONE), "pos": Vector2(c2) + Vector2(0.5, 0.5), "bid": "s2:%d:%d" % [c2.x, c2.y],
 					"building": false, "underground": true, "depth_bu": m.cfg.underground_depth_bu, "height_bu": 0.0, "place": PLACE_UNDERGROUND,
-					"storey": 0, "under_kind": UNDER_SUBWAY if int(run["junction"][i]) == 1 else UNDER_UTILITY, "tier": TIER_LOWER, "run_i": i,
+					"storey": 0, "under_kind": under_road_kind(m, c2), "tier": TIER_LOWER, "run_i": i,
 					"stacked": -1}
 		return {}
 	for i in order:
@@ -695,8 +695,15 @@ static func _take_under_plain(m: BCityMap, run: Dictionary, order: Array[int], u
 			var c: Vector2i = cells[i]
 			return {"lot": c, "cell": Rect2i(c, Vector2i.ONE), "pos": Vector2(c) + Vector2(0.5, 0.5), "bid": "s:%d:%d" % [c.x, c.y],
 				"building": false, "underground": true, "depth_bu": m.cfg.under_street_depth_bu, "height_bu": 0.0, "place": PLACE_UNDERGROUND,
-				"storey": 0, "under_kind": UNDER_SUBWAY if int(run["junction"][i]) == 1 else UNDER_UTILITY, "tier": TIER_STREET, "run_i": i}
+				"storey": 0, "under_kind": under_road_kind(m, c), "tier": TIER_STREET, "run_i": i}
 	return {}
+
+
+## S8R (designer 2026-11-18 PM, procgen plan: subway only under rail): the kind of a room under the road at street lot `l`:
+## a subway room only where a metro line, rail tunnel or station runs under it (BCityMap.metro_at > 0), every other one a
+## utility room. Before S8R a cross street made a subway; the kind is a look (art's room kit), no rule reads it.
+static func under_road_kind(m: BCityMap, l: Vector2i) -> String:
+	return UNDER_SUBWAY if m.metro_at(l) > 0 else UNDER_UTILITY
 
 
 ## An underground room (see _take_under_plain), seated in the underground planner's volumes when `ug` is given.
@@ -727,8 +734,72 @@ static func _seat_rec(m: BCityMap, ug: Underground, rec: Dictionary) -> void:
 	var c: Array[Dictionary] = ug.slots_at(int(rec["run_i"]), zone, kinds)
 	if c.is_empty():
 		return
-	rec["slot"] = (c[0] as Dictionary).duplicate()
-	rec["depth_bu"] = Underground.bu_of(float(c[0]["z1"]), m.m_per_bu)
+	rec["slot"] = level_slot(ug, c[0])
+	rec["depth_bu"] = Underground.bu_of(float(rec["slot"]["z1"]), m.m_per_bu)
+
+
+## S8R (PROCGEN_REDESIGN 5.3 "rooms are storeys of units"; the Street / Close row: storeys, ground_h, basements from S5):
+## every frontage room of `recs` on a building with an S5 unit (BCityMap.cell_units) takes a real storey of that unit as
+## its box, rec["unit"] = {"storey" (the real storey, 0 = the ground storey), "storeys", "z0_m", "z1_m" (metres over the
+## building's ground: the ground storey [0, ground_h], storey r [ground_h + (r - 1) storey_h, ground_h + r storey_h]),
+## "h_m" (the unit's roof)}. The rules' storey (a spread over the layers, record "storey") is kept; the real storey is it
+## clamped under the unit's top, and rooms of one building keep distinct storeys from the top down (by rules storey,
+## then node id) while the unit has storeys left. No unit (golden mode, a cell with no S5 building, the HQ landmark):
+## no "unit", and the view keeps the zr_room_* constants. Nothing else of a record changes (a box only).
+static func seat_units(m: BCityMap, recs: Dictionary) -> void:
+	if m.cell_units.is_empty():
+		return
+	var by_k: Dictionary = {}
+	for nid in recs:
+		var r: Dictionary = recs[nid]
+		if String(r.get("place", "")) != PLACE_FRONTAGE or not bool(r.get("building", false)) or bool(r.get("hq", false)):
+			continue
+		var k: int = m.cell_index_at((r["cell"] as Rect2i).position)
+		if k < 0 or k >= m.cell_units.size() or int((m.cell_units[k] as Dictionary).get("storeys", 0)) <= 0:
+			continue
+		if not by_k.has(k):
+			by_k[k] = []
+		(by_k[k] as Array).append(int(nid))
+	var ks: Array = by_k.keys()
+	IdSort.sort_ids(ks)
+	for k in ks:
+		var u: Dictionary = m.cell_units[int(k)]
+		var n: int = int(u["storeys"])
+		var ids: Array = by_k[k]
+		ids.sort_custom(func(a: int, b: int) -> bool:
+			var sa: int = int(recs[a]["storey"])
+			var sb: int = int(recs[b]["storey"])
+			return sa > sb or (sa == sb and a < b))
+		var prev: int = n
+		for nid in ids:
+			var r: Dictionary = recs[nid]
+			var real: int = mini(int(r["storey"]), prev - 1)
+			real = maxi(real, 0)
+			prev = real if real > 0 else 1
+			r["unit"] = unit_storey(u, real)
+
+
+## S8R: the box of storey `real` of S5 unit `u` (seat_units' "unit" record), metres over the building's ground.
+static func unit_storey(u: Dictionary, real: int) -> Dictionary:
+	var gh: float = float(u["ground_h_m"])
+	var sh: float = float(u["storey_h_m"])
+	var z0: float = 0.0 if real == 0 else gh + float(real - 1) * sh
+	var z1: float = gh if real == 0 else z0 + sh
+	return {"storey": real, "storeys": int(u["storeys"]), "z0_m": z0, "z1_m": z1, "h_m": float(u["h_m"])}
+
+
+## S8R (PROCGEN_REDESIGN 5.3, rooms are storeys of units): slot `s` (a copy) as the box a room takes in it. A basement
+## slot spans every level of its building's basement; the room takes its first level (B1: from the basement's top down
+## one `level_m`), with "level" 0 and "levels" (the basement's count). Any other kind keeps its whole box.
+static func level_slot(ug: Underground, s: Dictionary) -> Dictionary:
+	var out: Dictionary = s.duplicate()
+	if out.get("kind", &"") != Underground.K_BASEMENT or ug.cfg.level_m <= 0.0:
+		return out
+	var z0: float = float(out["z0"])
+	out["levels"] = maxi(1, roundi((float(out["z1"]) - z0) / ug.cfg.level_m))
+	out["level"] = 0
+	out["z1"] = minf(float(out["z1"]), z0 + ug.cfg.level_m)
+	return out
 
 
 ## The frame rule on the run (RC2's, reduced to the frame windows along the run): per street frame (BCityMap.frames), the
@@ -768,7 +839,7 @@ static func _clamp_slot(m: BCityMap, ug: Underground, r: Dictionary, above: floa
 		s = {}
 		for c in ug.slots_at(int(r["run_i"]), zone):
 			if float(c["z0"]) + ug.cfg.room_min_m <= allowed_m and (s.is_empty() or float(c["z0"]) < float(s["z0"])):
-				s = (c as Dictionary).duplicate()
+				s = level_slot(ug, c)
 		if s.is_empty():
 			r.erase("slot")
 			r["depth_bu"] = allowed_bu
