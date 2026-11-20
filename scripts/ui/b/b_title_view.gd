@@ -291,7 +291,7 @@ func _row(box: Control, id: StringName, text: String, on_pressed: Callable, hint
 	if on_pressed.is_valid():
 		b.pressed.connect(on_pressed)
 		b.tooltip_text = UiTip.fold(tip)
-		var h := Chrome.caps_label("[%s]" % hint, UiTheme.CAPTION, Palette.TEXT_LO)
+		var h: Control = InputPrompt.make_plate("[%s]" % hint)  # CO2-b7: the HUD's bordered key chip
 		h.name = "KeyHint"
 		h.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		h.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE)
