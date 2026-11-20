@@ -2017,6 +2017,17 @@ func _pg2_city_configs() -> int:
 	var bd := CityDensityConfigData.new()
 	bd.transit_far_m = bd.transit_near_m
 	if bd.validate().is_empty(): fails += 1
+	# PG6 (dense lots): the open-lot fill ships on at the plate's share (0.02, capped at 0.05), the four dressing types weighted; a
+	# share over the cap or an unknown type is refused.
+	print("PG6 open lots (expect true 0.02 4): ", z.open_fill, " ", z.open_lot_share, " ", z.open_lot_weights.size())
+	if not z.open_fill or not is_equal_approx(z.open_lot_share, 0.02) or z.open_lot_weights.size() != 4:
+		fails += 1
+	var bo := CityZonesConfigData.new()
+	bo.open_lot_share = 0.2
+	if bo.validate().is_empty(): fails += 1
+	bo.open_lot_share = 0.02
+	bo.open_lot_weights = {&"statue": 1.0}
+	if bo.validate().is_empty(): fails += 1
 	return fails
 
 

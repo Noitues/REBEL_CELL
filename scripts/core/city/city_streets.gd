@@ -100,6 +100,14 @@ func class_at(i: int, j: int) -> int:
 	return cls[(j - rect.position.y) * _w + (i - rect.position.x)]
 
 
+## PG6: lot (i, j) is block ground: open for a block (`open`) with no street class (false outside the rect).
+func block_cell(i: int, j: int) -> bool:
+	if not rect.has_point(Vector2i(i, j)):
+		return false
+	var k := (j - rect.position.y) * _w + (i - rect.position.x)
+	return open[k] == 1 and cls[k] == NONE
+
+
 ## SHA-256 hex of the graph, the blocks and the cell classes.
 func digest() -> String:
 	var ctx := HashingContext.new()
