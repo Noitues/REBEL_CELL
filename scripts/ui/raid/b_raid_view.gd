@@ -2123,7 +2123,7 @@ func rv5_cells_world() -> PackedVector2Array:
 	var cfg: CityConfig = CityView3D.CONFIG
 	var g: RaidGrid = board.rs.grid
 	var ids: Array = RaidHoloDraw.legal_cells(board).keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	for c in ids:
 		if int(c) < 0 or int(c) >= g.cells.size():
 			continue

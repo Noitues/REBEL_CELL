@@ -44,7 +44,7 @@ static func groups(prisms: Array[Dictionary], stops: Array[Dictionary], cells: P
 	# one group per colour, in a fixed order (colour channels), prisms sorted
 	var by: Dictionary = {}
 	var ids: Array = owner.keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	for n3: int in ids:
 		var col: Color = owner[n3]
 		var k: String = col.to_html()
@@ -54,7 +54,7 @@ static func groups(prisms: Array[Dictionary], stops: Array[Dictionary], cells: P
 		pa.append(n3)
 		by[k]["prisms"] = pa
 	var keys: Array = by.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	var out: Array[Dictionary] = []
 	for k2: String in keys:
 		out.append(by[k2])

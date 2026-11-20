@@ -674,7 +674,7 @@ func noir_end_walks() -> Array[PackedVector2Array]:
 	var tp: Dictionary = m.site_place(String(stops[0])) if not stops.is_empty() else {}
 	var ck: int = -1
 	var keys: Array = m.places.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	for k in keys:
 		if String(m.places[k].get("kind", "")) == BCityMap.KIND_CORP:
 			ck = int(k)
