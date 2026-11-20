@@ -36,7 +36,7 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 ## Lots per raid cell side of a site raid (a window round the site's own building).
 @export var site_raid_cell_lots: int = 1
 ## Two lane entries at least this many cells apart (Chebyshev).
-@export var raid_entry_gap: int = 3
+@export var raid_entry_gap: int = 4
 ## Coarser cells tried (one lot more each) when the validator refuses a cut, before lanes are dropped.
 @export var raid_cut_retries: int = 3
 ## RS1b (designer A-187 / A-188, 2026-11-17: "raid stops are far too far apart"): the route's stop boards lie on a

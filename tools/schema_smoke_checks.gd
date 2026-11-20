@@ -2077,6 +2077,9 @@ func _rc1_city_config() -> int:
 	var dflt := BCityConfigData.new()
 	if c.raid_cell_lots_min != 1 or c.site_raid_cell_lots != 1 or dflt.raid_cell_lots_min != 1 or dflt.site_raid_cell_lots != 1:
 		fails += 1
+	# RB2 (designer 2026-11-20, "Entry gap 3 to 4 lots"): two raid lane entries at least 4 cells apart.
+	print("RB2 raid entry gap (expect 4 4): ", c.raid_entry_gap, " ", dflt.raid_entry_gap)
+	if c.raid_entry_gap != 4 or dflt.raid_entry_gap != 4: fails += 1
 	var bad := BCityConfigData.new()
 	bad.corp = ""
 	if bad.validate().is_empty(): fails += 1

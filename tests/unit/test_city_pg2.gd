@@ -23,6 +23,14 @@ func before_all() -> void:
 	_cfg.pg_heights_from_field = false
 	_cfg.pg_streets_graph = false
 	_cfg.pg_parcels = false
+	# BASE4: TODAY_GOLDEN is the switches-off city of the PG0 corridors. DENSE1 (designer A-223.7, "the city encroaches right on the
+	# highway") narrowed the shipped corridors (lot reach 1 -> 0, highway 90 -> 30 m), which moved the lot kinds of the baseline;
+	# the baseline pins the PG0 values on its own copy (the dictionaries are copied, the shipped resource is never touched).
+	_cfg.city_a2_corridor = _shipped.city_a2_corridor.duplicate()
+	for cls: StringName in [&"ring", &"motorway", &"truck"]:
+		_cfg.city_a2_corridor[cls] = 1
+	_cfg.city_a2_corridor_m = _shipped.city_a2_corridor_m.duplicate()
+	_cfg.city_a2_corridor_m[&"highway"] = 90.0
 	for s in SEEDS:
 		_data[s] = CityA2Builder.pg_data(CityPlan.for_seed(s), NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY)
 

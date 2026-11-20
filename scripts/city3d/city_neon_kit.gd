@@ -301,7 +301,7 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 		var bid := int(pr.get("bid", -1))
 		var s5 := fields != null and bid >= 0
 		var h_gate := float(tops[bid]) if s5 else h
-		var top_part := (not s5) or int(pr["part"]) == int(pr["parts_n"]) - 1
+		var top_part := int(pr.get("part", 0)) == int(pr.get("parts_n", 1)) - 1  # BASE4: any multi-part building (an infill one too), not only an S5 one
 		# A crown is the building's, not a wall's: an S5 tower with any street face (front or the open side of a corner) wears it on its seen walls.
 		var on_street := false
 		if s5:
@@ -477,7 +477,7 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 			var k4 := int(p4["key"])
 			var s5c := fields != null and int(p4.get("bid", -1)) >= 0
 			var hc := float(tops[int(p4["bid"])]) if s5c else float(p4["h"])
-			if s5c and int(p4["part"]) != int(p4["parts_n"]) - 1:
+			if int(p4.get("part", 0)) != int(p4.get("parts_n", 1)) - 1:
 				continue
 			if have.has(n4) or (p4["poly"] as PackedVector2Array).size() != 4 or String(p4["terr"]) == "solace" or hc < cfg.neon_holo_floor_h or (k4 >= 7919 and k4 < 7919 + 64):
 				continue
@@ -499,7 +499,7 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 		var sp2 := hotspot_at(spots, Vector2(cell2.position) + Vector2(cell2.size) * 0.5, cfg.neon_hotspot_radius_lots)
 		var h2 := float(pr2["h"])
 		var s5r := fields != null and int(pr2.get("bid", -1)) >= 0
-		if s5r and int(pr2["part"]) != int(pr2["parts_n"]) - 1:
+		if int(pr2.get("part", 0)) != int(pr2.get("parts_n", 1)) - 1:
 			continue
 		var h2g := float(tops[int(pr2["bid"])]) if s5r else h2
 		if sp2 < 0 or h2g < cfg.neon_screen_min_h or key2 >= 7919 and key2 < 7919 + 64:
@@ -693,7 +693,7 @@ static func masts(cfg: CityConfig, prisms: Array[Dictionary]) -> Array[Dictionar
 		var key := int(pr["key"])
 		# PG4q: one mast decision per S5 building: the top part, gated on the whole building's height.
 		var s5 := int(pr.get("bid", -1)) >= 0
-		if s5 and int(pr["part"]) != int(pr["parts_n"]) - 1:
+		if int(pr.get("part", 0)) != int(pr.get("parts_n", 1)) - 1:
 			continue
 		var hm := float(tops[int(pr["bid"])]) if s5 else float(pr["h"])
 		if (key >= 7919 and key < 7919 + 64) or hm < 9.0 or CityMeshKit.hash01(key, SALT + 71, 0) >= cfg.r6_mast_share:
