@@ -295,6 +295,11 @@ func _build_street() -> void:
 				var ux0: float = maxf(float(us["x0"]), float(b["x0"]))
 				var ux1: float = minf(float(us["x1"]), float(b["x1"]))
 				open.append(Rect2(ux0, float(us["y0"]), ux1 - ux0, float(us["y1"]) - float(us["y0"])))
+		for at: Dictionary in s.get("atria", []):
+			if float(at["x1"]) > float(b["x0"]) and float(at["x0"]) < float(b["x1"]):
+				var ax0: float = maxf(float(at["x0"]), float(b["x0"]))
+				var ax1: float = minf(float(at["x1"]), float(b["x1"]))
+				open.append(Rect2(ax0, float(at["y0"]), ax1 - ax0, float(at["y1"]) - float(at["y0"])))
 		for sh: Dictionary in s.get("shops", []):
 			if float(sh["x0"]) >= float(b["x0"]) and float(sh["x1"]) <= float(b["x1"]):
 				open.append(Rect2(float(sh["x0"]), 0.0, float(sh["x1"]) - float(sh["x0"]), gf - 0.05))
@@ -390,14 +395,14 @@ func _build_under() -> void:
 		var hw: float = float(sw["hw"])
 		var v4 := Rect2(float(sw["x"]) - hw, float(sw["y"]) - hw, hw * 2.0, hw * 2.0)
 		voids.append(v4)
-		kit.cut_rim(_content, v4, zc, rim_c, rim_k * 0.6)
+		kit.cut_lip(_content, v4, zc, "sw%d" % voids.size())  # craft pass 2: a structural cut, not a pink frame
 		var swn: Node3D = kit.sewer(float(sw["x"]), float(sw["y"]), float(sw["r"]), hw, zc, float(sw.get("len", 14.0)))
 		swn.name = "%s_%d" % [swn.name, _content.get_child_count()]  # one name each (the craft pass lands several)
 		_content.add_child(swn)
 	for ga: Dictionary in _list(s, "gallery", "galleries"):
 		var v3 := Rect2(float(ga["x0"]) - 0.25, float(ga["y0"]) - 0.25, float(ga["x1"]) - float(ga["x0"]) + 0.5, float(ga["y1"]) - float(ga["y0"]) + 0.5)
 		voids.append(v3)
-		kit.cut_rim(_content, v3, zc, rim_c, rim_k * 0.6)
+		kit.cut_lip(_content, v3, zc, String(ga.get("id", "g%d" % voids.size())))
 		# spike 5: the metro / tunnel volume is a modeled rail tunnel (ribs, track, lamps; never a train); the rest galleries
 		var gn: Node3D = null
 		if (def.dims.get("rail", {}).get("kinds", ["metro", "tunnel"]) as Array).has(String(ga.get("kind", ""))):
@@ -448,6 +453,10 @@ func _build_rooms() -> void:
 		sw.name = "Stairwell"
 		sw.position.y = float(us["y1"])
 		_content.add_child(sw)
+	# craft pass 2: the atrium under a raised room, between its stairwells (the facade is holed over it)
+	for at2: Dictionary in s.get("atria", []):
+		_content.add_child(kit.atrium(float(at2["x0"]), float(at2["x1"]), float(at2["y0"]), float(at2["y1"]), 0.0,
+			float(def.dims.get("room_depth_m", 6.0)), String(at2.get("id", "atrium"))))
 	var slk: Dictionary = def.dims.get("state_light_k", {})
 	for r: Dictionary in s.get("rooms", []):
 		var lk: float = float(slk.get(String(r.get("state", "")), 1.0))

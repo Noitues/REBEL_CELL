@@ -271,7 +271,7 @@ func test_rail_tunnel_is_modeled_and_empty() -> void:
 	var ribs: int = 0
 	var lights: int = 0
 	for c: Node in tunnels[0].get_children():
-		if c is MeshInstance3D and (c as MeshInstance3D).mesh is TorusMesh:
+		if c is MeshInstance3D and String(c.name).contains("Rib") and not String(c.name).contains("Crown"):
 			ribs += 1
 		elif c is OmniLight3D:
 			lights += 1
@@ -451,3 +451,80 @@ func test_strata_get_varied_works() -> void:
 			assert_false(vols[i].intersects(vols[j]), "volumes %d and %d apart" % [i, j])
 	var again: Dictionary = NetrunDioramaBridge.slice_from(st[0], st[1], kit, def, {3: 1}, 4, 6)
 	assert_eq(str(again["galleries"]) + str(again["sewers"]), str(s["galleries"]) + str(s["sewers"]), "the same street gives the same works")
+
+
+## Craft pass 2 (A-220 panel: tunnel insets in hard pink frames, a smeared rail band): every gallery and sewer opening is
+## seated by a concrete lip with broken rock (no emissive rim round it), and the rail tunnel is flat faces mapped 1:1
+## (no tube lining) on a faced track bed: ballast, a row of sleepers, two rails with lit edges.
+func test_under_openings_are_structural_cuts_and_the_track_has_a_bed() -> void:
+	var d2: NetrunKit3dDef = def.duplicate(true) as NetrunKit3dDef
+	d2.dims = def.dims.duplicate(true)
+	var st: Array = _street()
+	st[1]["under"] = [{"id": "v_metro", "form": "box", "kind": "metro", "x0": 100.0, "x1": 2000.0, "y0": 600.0, "y1": 820.0},
+		{"id": "v_sew", "form": "sewer_section", "kind": "sewer", "x0": 100.0, "x1": 500.0, "y0": 400.0, "y1": 480.0}]
+	d2.slice = NetrunDioramaBridge.slice_from(st[0], st[1], kit, def, {3: 1}, 4, 6)
+	var dio := NetrunDiorama.new()
+	add_child_autofree(dio)
+	dio.build(d2, "under")
+	var n_vol: int = (d2.slice.get("galleries", []) as Array).size() + (d2.slice.get("sewers", []) as Array).size()
+	var lips: int = 0
+	var counts: Dictionary = {}
+	var todo: Array[Node] = [dio]
+	while not todo.is_empty():
+		var n: Node = todo.pop_back()
+		todo.append_array(n.get_children())
+		var nm: String = String(n.name)
+		if nm.contains("CutLip"):
+			lips += 1
+			var rocks: int = 0
+			for c: Node in n.get_children():
+				if String(c.name).contains("LipRock"):
+					rocks += 1
+			assert_gte(rocks, 4, "a lip has a broken rock edge (blocks on every side)")
+		if n.get_parent() != null and String(n.get_parent().name).contains("RailTunnel"):
+			for k: String in ["Sleeper", "Ballast", "RailEdge", "Lining"]:
+				if nm.contains(k):
+					counts[k] = int(counts.get(k, 0)) + 1
+			if n is MeshInstance3D:
+				assert_false((n as MeshInstance3D).mesh is CylinderMesh and nm.contains("Lining"), "no tube lining (it smeared)")
+	assert_eq(lips, n_vol, "every gallery and sewer opening has its lip")
+	assert_gt(int(counts.get("Sleeper", 0)), 10, "a row of sleepers")
+	assert_eq(int(counts.get("RailEdge", 0)), 2, "two rails with lit edges")
+	assert_gt(int(counts.get("Ballast", 0)), 0, "a ballast bed")
+
+
+## Craft pass 2 (A-220 panel: the violet atrium under the current room was a flat glow): a room raised above
+## bridge.atrium_min_m gets an atrium under it, holed in the facade; it has a back wall, a landing with its rail, cable
+## runs and one lamp with its light inside; no atrium under a room with a room below it.
+func test_raised_room_gets_a_built_atrium() -> void:
+	var st: Array = _street()
+	var res: Dictionary = st[0]
+	res["rooms"][2] = Rect2(630, -586, 360, 240)  # raised a storey: 3 m above grade
+	var s: Dictionary = NetrunDioramaBridge.slice_from(res, st[1], kit, def, {3: 1}, 4, 6)
+	var at: Array = s.get("atria", [])
+	assert_eq(at.size(), 1, "the raised room gets an atrium")
+	if at.is_empty():
+		return
+	var r2: Dictionary = {}
+	for r: Dictionary in s["rooms"]:
+		if int(r["id"]) == 2:
+			r2 = r
+	assert_almost_eq(float(at[0]["x0"]), float(r2["x0"]), 0.01, "under the room")
+	assert_lt(float(at[0]["y1"]), float(r2["y0"]), "under its slab")
+	var d2: NetrunKit3dDef = def.duplicate(true) as NetrunKit3dDef
+	d2.dims = def.dims.duplicate(true)
+	d2.slice = s
+	var dio := NetrunDiorama.new()
+	add_child_autofree(dio)
+	dio.build(d2, "rooms")
+	var parts: Dictionary = {}
+	var todo: Array[Node] = [dio]
+	while not todo.is_empty():
+		var n: Node = todo.pop_back()
+		todo.append_array(n.get_children())
+		if n.get_parent() != null and String(n.get_parent().name).begins_with("Atrium_"):
+			for k: String in ["Back", "Landing", "Handrail", "CableRun", "Lamp", "AtriumLight"]:
+				if String(n.name).contains(k):
+					parts[k] = true
+	for k2: String in ["Back", "Landing", "Handrail", "CableRun", "Lamp", "AtriumLight"]:
+		assert_true(parts.has(k2), "the atrium has its %s" % k2)
