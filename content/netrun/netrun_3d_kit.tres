@@ -354,7 +354,7 @@ dims = {
 "sets": {
 "server_room": {
 "clutter": ["cable_run", "box_small", "crate"],
-"hero": "core_tower",
+"hero": "core_tower_low",
 "open": ["console", "ups", "kvm_cart", "cable_tray"],
 "wall": ["rack_row", "rack", "cooling", "patch_panel", "rack"]
 },
@@ -372,8 +372,8 @@ dims = {
 },
 "bio_lab": {
 "clutter": ["cable_run", "box_small"],
-"hero": "helix_tank",
-"open": ["bench", "centrifuge", "incubator_pod", "monitor_cart"],
+"hero": "helix_tank_low",
+"open": ["bench", "centrifuge", "incubator_pod"],
 "wall": ["vat_bank", "vat", "fume_hood", "sample_fridge", "bench"]
 },
 "greenhouse": {
