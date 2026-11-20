@@ -15720,3 +15720,25 @@ The designer said: "Keep them Red and actually make them bright lights." Red bea
   - `test_city_roof_prop_shapes`.
 - Show-me: D:/rc_tmp/critic/final/showme/q5_beacons_red.png (kf, district and map, seed 1, before and after).
 - **Open question for the designer:** at map zoom the beacons are small red roof dots. Lower `beacon_glow_min_px` if they read as speckle.
+
+### A-223.6: beacons bigger and brighter (designer on q5_beacons_red.png: "Bigger and brighter"; art/city-kit-1, 2026-11-20)
+- **Values (`CityKitConfigData`):**
+  - `beacon_glow_m` 4.5 to 10;
+  - `beacon_glow_min_px` 3.5 to 8;
+  - `beacon_glow_gain` 0.9 to 1.6;
+  - `beacon_gain` 1.6 to 2.0;
+  - `beacon_core_share` 0.18 to 0.26.
+- **Wide halo:** a new `beacon_halo_a` (0.22) adds a soft wide halo ring out to the sprite edge (haze shader uniform).
+- **Size:** at district (ortho 440, about 4.4 px per BU) a mast light is now about 2.2x the A-223.5 size.
+- **Map:** a new `lod_px_beacon_glow_corner` (2.5) keeps the two roof-corner glows of each tall building to district and closer.
+  - At map (about 1.5 px per BU) each tall building shows its one mast light.
+  - With all glows on, the dense districts clumped into red patches.
+  - This cut the map's red-gain pixels from about 45 700 to about 29 400 (seed 1).
+- **A-213:** the glow sprite is drawn its half-height nearer the camera in view space. Before, its own mast tip and roof edge cut two dark marks into the hot core, which read as a pair of eyes. It stays a flat screen-plane disc; the figure test passes.
+- **GPU** (map, seed 1, tier 2, 10 s probes; 3 to 4 other Godot processes were running on the machine):
+  - final: city GPU change +0.13, +0.78, -0.04 ms; frame avg change +0.52, -0.06, -0.18 ms;
+  - A/A control (no state change, same rebuild): GPU -0.79, frame -3.0 ms;
+  - with the corner glows also at map: GPU +0.88, +1.35, -0.68, +3.63, +0.53, +0.60, +1.71 ms. That was over budget, and the corner LOD brought it back.
+  - The A-223.5 frame-avg rise of 1.2 ms is within this run-to-run noise. The cost there scales with the glow fill; the blink was not measured on its own.
+- **Window flicker:** the lit-window difference between the off and on map halves is window flicker, not the beacon pass. Pixels changed other than by a red gain: A/A 75 600 to 94 700; beacon runs 72 200 to 93 400.
+- Show-me: D:/rc_tmp/critic/final/showme/q5_beacons_red2.png.

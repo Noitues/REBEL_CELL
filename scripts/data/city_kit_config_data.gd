@@ -134,15 +134,17 @@ const AD_LAYOUTS: Array[StringName] = [&"glyph_text", &"stripes", &"two_blocks",
 @export var beacon_min_m: float = 45.0
 @export var beacon_cols: Array[Color] = []
 @export var beacon_size_m: float = 0.9
-@export var beacon_gain: float = 1.6
+@export var beacon_gain: float = 2.0
 ## Glow sprite: half-height (m), the least half-height on screen (px), gain, the near-white core colour, the core share of the
 ## sprite, and the horizontal flare (sprite width over height).
-@export var beacon_glow_m: float = 4.5
-@export var beacon_glow_min_px: float = 3.5
-@export var beacon_glow_gain: float = 0.9
+@export var beacon_glow_m: float = 10.0
+@export var beacon_glow_min_px: float = 8.0
+@export var beacon_glow_gain: float = 1.6
 @export var beacon_core_col: Color = Color(1.0, 0.86, 0.80)
-@export var beacon_core_share: float = 0.18
+@export var beacon_core_share: float = 0.26
 @export var beacon_flare: float = 1.8
+## A-223.6 ("Bigger and brighter"): a soft wide halo ring out to the sprite edge at this level (0 = none).
+@export var beacon_halo_a: float = 0.22
 ## Blink: period (s; 0 = steady), the lit share of a period, and the level between flashes (1 = steady). The phase is a hash of the
 ## building's layout key (no RNG); under reduce effects it stays lit (rc_live = 0).
 @export var beacon_blink_s: float = 2.6
@@ -218,6 +220,9 @@ const AD_LAYOUTS: Array[StringName] = [&"glyph_text", &"stripes", &"two_blocks",
 @export var lod_px_clutter: float = 2.0
 @export var lod_px_lights: float = 1.2
 @export var lod_px_beacon: float = 0.0
+## A-223.6: the roof-corner beacon glows draw only from this zoom (ortho is the view width: district 440 is about 4.4 px per BU at 1920 px, map 1300 about 1.5), so at
+## map each tall building shows one mast light, not a clump of three.
+@export var lod_px_beacon_glow_corner: float = 2.5
 @export var lod_px_life: float = 1.2
 @export var cap_blades: int = 10
 @export var cap_billboards: int = 3
@@ -266,7 +271,7 @@ func validate() -> Array[String]:
 			out.append("%s must be 0 < x <= y" % nm)
 	if clutter_span <= 0.0 or blade_every_m <= 0.0 or storefront_bay_m <= 0.0 or roof_light_every_m <= 0.0 or ac_bay_m <= 0.0:
 		out.append("spans and spacings must be positive")
-	if beacon_glow_m <= 0.0 or beacon_flare < 1.0 or beacon_blink_s < 0.0 or beacon_blink_duty <= 0.0 or beacon_blink_duty > 1.0 or beacon_blink_floor < 0.0 or beacon_blink_floor > 1.0:
+	if beacon_glow_m <= 0.0 or beacon_flare < 1.0 or beacon_blink_s < 0.0 or beacon_blink_duty <= 0.0 or beacon_blink_duty > 1.0 or beacon_blink_floor < 0.0 or beacon_blink_floor > 1.0 or beacon_halo_a < 0.0:
 		out.append("beacon glow / blink out of range")
 	if pool_r_m <= 0.0 or spill_depth_m <= 0.0 or wet_w_m <= 0.0 or wet_len_k <= 0.0:
 		out.append("street light sizes must be positive")

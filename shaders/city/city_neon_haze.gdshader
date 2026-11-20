@@ -16,10 +16,13 @@ uniform float green_pull = 0.0;
 // share); `beacon_core` is the near-white hot centre, `beacon_blink` = (period s, lit share, level between flashes).
 uniform vec3 beacon_core = vec3(1.0, 0.86, 0.8);
 uniform vec3 beacon_blink = vec3(0.0, 1.0, 1.0);
+// A-223.6: the soft wide halo ring's level, out to the sprite edge (0 = none).
+uniform float beacon_halo_a = 0.0;
 varying vec4 beacon_ck;
 
 void vertex() {
 	beacon_ck = CUSTOM0;
+	float push = CUSTOM0.x;
 	if (UV2.y > 10.5 && UV2.y < 11.5 && CUSTOM0.x > 0.0) {
 		// Grow the sprite round its centre so it is never under CUSTOM0.y px tall on an orthographic camera (it reads at district and map).
 		vec2 o = UV * 2.0 - 1.0;
@@ -29,9 +32,17 @@ void vertex() {
 			float ppb = 0.5 * VIEWPORT_SIZE.y * abs(PROJECTION_MATRIX[1][1]);
 			float re = max(CUSTOM0.x, CUSTOM0.y / max(ppb, 0.0001));
 			VERTEX = centre + (VERTEX - centre) * (re / CUSTOM0.x);
+			push = re;
 		}
 	}
 	VERTEX = kit_lod_vertex(VERTEX, UV2.x, PROJECTION_MATRIX, VIEWPORT_SIZE);
+	if (UV2.y > 10.5 && UV2.y < 11.5 && CUSTOM0.x > 0.0) {
+		// A-223.6: drawn a half-height nearer the camera, so its own mast tip and roof edge never cut the hot core (two dark marks
+		// on the core read as eyes, A-213). Flat and screen-facing, so the shift does not move it on screen.
+		vec4 vv = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+		vv.z += push;
+		POSITION = PROJECTION_MATRIX * vv;
+	}
 }
 
 void fragment() {
@@ -45,13 +56,15 @@ void fragment() {
 		float halo = exp(-r2 * 3.2);
 		float flare = exp(-abs(d.y) * 14.0) * exp(-abs(d.x) * 3.5 / max(beacon_ck.z, 1.0));
 		float core = exp(-r2 / max(beacon_ck.w * beacon_ck.w, 0.0001));
+		vec2 e = UV * 2.0 - 1.0;
+		float ring = beacon_halo_a * exp(-dot(e, e) * 2.2);
 		float lit = 1.0;
 		if (beacon_blink.x > 0.0) {
 			float u = fract(rc_time(TIME) / beacon_blink.x + kit_phase(UV2.x));
 			float on = 1.0 - smoothstep(beacon_blink.y - 0.08, beacon_blink.y, u) + smoothstep(1.0 - 0.06, 1.0, u);
 			lit = mix(1.0, mix(beacon_blink.z, 1.0, clamp(on, 0.0, 1.0)), rc_live());
 		}
-		c = (c * (halo + 0.6 * flare) + beacon_core * core) * lit * (1.0 - smoothstep(0.85, 1.0, max(abs(UV.x * 2.0 - 1.0), abs(UV.y * 2.0 - 1.0))));
+		c = (c * (halo + 0.6 * flare + ring) + beacon_core * core) * lit * (1.0 - smoothstep(0.85, 1.0, max(abs(UV.x * 2.0 - 1.0), abs(UV.y * 2.0 - 1.0))));
 	} else if (mode > 9.5) {
 		// Art city kit 1 street light (UV2.y = 10): a wet-road reflection streak, UV.y = 0 under the light, 1 nearest the camera: soft
 		// across, falling off along, broken into ripples by a fixed per-streak pattern (no motion).

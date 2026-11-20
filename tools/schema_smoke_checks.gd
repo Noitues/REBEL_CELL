@@ -2496,7 +2496,7 @@ func _kit1_city_kit_config() -> int:
 	if p.validate().is_empty():
 		fails += 1
 	# A-223.5: the red beacons ship on (red allowed in beacon_cols only), with a glow and a blink.
-	print("kit1 beacons (expect true 1 1.8): ", k.beacon_on, " ", k.beacon_cols.size(), " ", k.beacon_flare)
+	print("kit1 beacons (expect true 1 1.8 8.0 0.22): ", k.beacon_on, " ", k.beacon_cols.size(), " ", k.beacon_flare, " ", k.beacon_glow_min_px, " ", k.beacon_halo_a)
 	if not k.beacon_on or k.beacon_cols.size() != 1 or k.beacon_cols[0].h * 360.0 > 20.0 or k.beacon_blink_floor > 1.0:
 		fails += 1
 	return fails

@@ -274,6 +274,10 @@ func test_red_beacons_are_flat_glows_with_a_per_building_blink() -> void:
 		for p: Vector3 in q["pts"]:
 			lo = minf(lo, p.y)
 		assert_gt(lo, 1.0, "beacons stand on roofs, never on the street")
+		if String(q["cat"]) == "kit_beacon_glow":
+			assert_almost_eq(CityKit208.lod_of(float(q["phase"])), kc.lod_px_beacon_glow_corner, 0.001, "A-223.6: corner glows drop out at map zoom")
+	for q: Dictionary in glows:
+		assert_almost_eq(CityKit208.lod_of(float(q["phase"])), kc.lod_px_beacon, 0.001, "A-223.6: the mast light shows at every zoom")
 	var off := kc.duplicate() as CityKitConfigData
 	off.beacon_on = false
 	assert_eq(CityKit208.plan(CITY_CONFIG, off, _m.prisms, _m.fields, _m.streets, func(l: Vector2) -> float: return _m.ground_at(l), SEED).size(), 0, "the switch turns it off")

@@ -57,6 +57,7 @@ static func attach(view: CityView3D, m: CityModel, shown: Array[Dictionary] = []
 		hm.shader = load("res://shaders/city/city_neon_haze.gdshader")
 		hm.set_shader_parameter(&"beacon_core", Vector3(kc.beacon_core_col.r, kc.beacon_core_col.g, kc.beacon_core_col.b))
 		hm.set_shader_parameter(&"beacon_blink", Vector3(kc.beacon_blink_s, kc.beacon_blink_duty, kc.beacon_blink_floor))
+		hm.set_shader_parameter(&"beacon_halo_a", kc.beacon_halo_a)
 		root.add_child(_mi("KitHaze", hz, hm, view))
 	return root
 

@@ -114,18 +114,19 @@ static func beacon_glows(cfg: CityConfig, kc: CityKitConfigData, masts: Array[Di
 		var own := int(q.get("own", -1))
 		var key: int = int(prisms[own]["key"]) if own >= 0 and own < prisms.size() else k.x * 7919 + k.z
 		var col: Color = (q["cols"] as Array)[0]
-		_glow(kc, out, own, c, col * (kc.beacon_glow_gain / maxf(kc.beacon_gain, 0.001)), key, 1.0 / cfg.fr_m_per_bu)
+		_glow(kc, out, own, c, col * (kc.beacon_glow_gain / maxf(kc.beacon_gain, 0.001)), key, 1.0 / cfg.fr_m_per_bu, kc.lod_px_beacon)
 	return out
 
 
 ## A flat glow sprite in the screen plane (FACE_T across, up) centred on `c`: `beacon_glow_m` half-height, `beacon_flare` times as
 ## wide, CUSTOM0 = (half-height BU, least half-height px, flare, core share) for the haze shader's size floor and core.
-static func _glow(kc: CityKitConfigData, out: Array[Dictionary], n: int, c: Vector3, col: Color, key: int, mb: float) -> void:
+## `lod_px`: the least screen px per BU at which it draws (the roof-corner glows drop out at map zoom, A-223.6).
+static func _glow(kc: CityKitConfigData, out: Array[Dictionary], n: int, c: Vector3, col: Color, key: int, mb: float, lod_px: float) -> void:
 	var r := kc.beacon_glow_m * mb
 	var w := FACE_T * (r * kc.beacon_flare)
 	var up := Vector3(0, r, 0)
 	var o := c + FACE_N * (0.3 * mb)
-	var q := _q([o - w - up, o + w - up, o + w + up, o - w + up], col, col, BEACON_MODE, kc.lod_px_beacon, "kit_beacon_glow", n, _u(key, 91))
+	var q := _q([o - w - up, o + w - up, o + w + up, o - w + up], col, col, BEACON_MODE, lod_px, "kit_beacon_glow", n, _u(key, 91))
 	q["ck"] = Color(r, kc.beacon_glow_min_px, kc.beacon_flare, kc.beacon_core_share)
 	out.append(q)
 
@@ -817,7 +818,7 @@ static func _beacons(kc: CityKitConfigData, n: int, b: Dictionary, mb: float, ou
 	for i in 2:
 		var p: Vector2 = corners[i]
 		out.append(_q(_rect(Vector3(p.x, 0, p.y), FACE_T, -s, s, roof + 0.3 * mb, roof + 0.3 * mb + 2.0 * s), col, col, 0, kc.lod_px_beacon, "kit_beacon", n))
-		_glow(kc, out, n, Vector3(p.x, roof + 0.3 * mb + s, p.y), _pick(kc.beacon_cols, _u(key, 90)) * kc.beacon_glow_gain, key, mb)
+		_glow(kc, out, n, Vector3(p.x, roof + 0.3 * mb + s, p.y), _pick(kc.beacon_cols, _u(key, 90)) * kc.beacon_glow_gain, key, mb, kc.lod_px_beacon_glow_corner)
 
 
 # --- 6. life -----------------------------------------------------------------------------------
