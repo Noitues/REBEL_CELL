@@ -7,7 +7,12 @@ extends GutTest
 var _cache: Dictionary = {}
 
 
+func before_all() -> void:
+	NaFixture.use_legacy_scale()
+
+
 func after_all() -> void:
+	NaFixture.restore_scale()
 	for k: String in _cache:
 		((_cache[k] as Dictionary)["dressing"] as StreetDressing).root.free()
 	_cache.clear()

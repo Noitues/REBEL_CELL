@@ -3,6 +3,14 @@ extends GutTest
 ## (signs, lamps, washes, glows, beams, streak lanes, fog fields) is byte-identical to `<seed>_street_dress.json`.
 
 
+func after_all() -> void:
+	NaFixture.restore_scale()
+
+
+func before_all() -> void:
+	NaFixture.use_legacy_scale()
+
+
 func test_street_dress_is_byte_identical_to_python() -> void:
 	for s in NaFixture.SEEDS:
 		var w: Dictionary = NaFixture.load_inputs(s)

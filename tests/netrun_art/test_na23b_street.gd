@@ -7,6 +7,14 @@ extends GutTest
 const GAME_WORLDS: Array[String] = ["g1", "g2", "g3"]
 
 
+func after_all() -> void:
+	NaFixture.restore_scale()
+
+
+func before_all() -> void:
+	NaFixture.use_legacy_scale()
+
+
 func _street(name: String) -> Dictionary:
 	var w := NaFixture.load_inputs(name)
 	return NetrunArtDeriver.derive_street(w["city"], w["net"], w["run_graph"], w["site"])

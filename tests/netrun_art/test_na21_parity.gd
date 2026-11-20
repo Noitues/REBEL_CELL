@@ -7,6 +7,14 @@ extends GutTest
 var _cache: Dictionary = {}
 
 
+func after_all() -> void:
+	NaFixture.restore_scale()
+
+
+func before_all() -> void:
+	NaFixture.use_legacy_scale()
+
+
 func _inputs(seed_name: String) -> Dictionary:
 	if not _cache.has(seed_name):
 		_cache[seed_name] = NaFixture.load_inputs(seed_name)
