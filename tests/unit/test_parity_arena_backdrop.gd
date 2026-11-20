@@ -260,8 +260,12 @@ func test_landmarks_clear_only_the_lots_they_stand_on() -> void:
 		if lots.is_empty():
 			pending("%s: no mesh arrays headless" % corp)
 			continue
-		var area := (box.size.x / cfg.lot_bu) * (box.size.y / cfg.lot_bu)
-		assert_lt(float(lots.size()), area * 0.9, "%s: the footprint is less than its box (%d of %.0f lots)" % [corp, lots.size(), area])
+		# BASE2a: at the plate-scale lot (36.4 BU) a landmark's box is about 3 lots wide, so the box's own area in lots (11) is under the whole lots it touches (16): a footprint is
+		# counted in whole lots and can never be under the box's fractional area. The rule (the yard's open corners stay open) is checked against the whole lots the box touches.
+		var lo := CityIsoCamera.world_to_lot(cfg, Vector3(box.position.x, 0.0, box.position.y))
+		var hi := CityIsoCamera.world_to_lot(cfg, Vector3(box.end.x, 0.0, box.end.y))
+		var area := float((floori(maxf(lo.x, hi.x)) - floori(minf(lo.x, hi.x)) + 1) * (floori(maxf(lo.y, hi.y)) - floori(minf(lo.y, hi.y)) + 1))
+		assert_lt(float(lots.size()), area * 0.9, "%s: the footprint is less than its box (%d of %.0f lots touched)" % [corp, lots.size(), area])
 		assert_gt(lots.size(), 4, "%s: it still clears where it stands" % corp)
 func test_the_close_up_look_keeps_the_rain_and_the_lit_landmarks_per_shot() -> void:
 	var cfg := _cfg()

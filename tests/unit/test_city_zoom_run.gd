@@ -9,7 +9,10 @@ var _flat := func(_l: Vector2) -> float: return 0.0
 
 
 func before_all() -> void:
-	_cfg = load("res://content/config/city_config.tres") as CityConfig
+	# BASE2a: the staged run and its synthetic core (1-lot streets, 3-lot blocks, a frame about 8 lots wide) are built for the 6 BU lot the zoom rules were tuned at; PG0 made the shipped lot 36.4 BU
+	# (a street lot is then 60 m wide, the frame about 1.4 lots). Same rules, run at their design grain: a config copy at the legacy lot. The shipped config is untouched.
+	_cfg = (load("res://content/config/city_config.tres") as CityConfig).duplicate() as CityConfig
+	_cfg.lot_bu = _cfg.scale.legacy_lot_bu
 
 
 ## A prism on lot `c` (1 x 1, inset 0.4 BU), height `h`, key from the lot.
