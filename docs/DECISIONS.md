@@ -15494,3 +15494,24 @@ or parks or fountains or monuments or something." Then: "Lets make the changes p
 - **Lamp cone.** The cone is now a grid (`cone_cols`, `cone_rows`) with u across its full width at every height.
   The single quad bent the falloff into a hard wedge. The glow shader's cone mode is now a gaussian across with a
   faint haze grain.
+
+### N3D A-220 craft pass 2 (coordinator, after the v4 panel)
+- **Underground openings are structural cuts.** The tunnel and subway openings read as pasted panels in hard pink
+  frames. Gallery and sewer openings now get `kit.cut_lip` (`dims.lip`) instead of the emissive cut rim:
+  - a concrete lip proud of the cut face;
+  - a dark reveal just inside the opening;
+  - seeded broken-rock blocks along the lip's outer edge.
+
+  The strata works now use one scale: galleries 2.0 m, sewer bores 1.5 m. Rooms and stair shafts keep their rims.
+- **Rail band.** The tube lining smeared its texture along the bore, because the surface shader uses planar world
+  uv. The rail tunnel is now built from flat faces mapped 1:1: a back wall of segment panels, a crown and a haunch.
+  The track bed faces the cut: an invert, a ballast shoulder, a row of sleeper ends, and two rails with lit edges
+  (`rail.edge_k`, `track_z_m`).
+- **Atrium.** A room raised at least `bridge.atrium_min_m` (2.5 m) above grade gets an atrium under it. The
+  atrium is holed in the facade and built in the rooms layer (`dims.atrium`):
+  - back and side walls;
+  - a mid-height landing with handrail and stanchions;
+  - cable runs, a riser and a tray;
+  - one caged lamp, with its light inside.
+
+  Shop fronts keep clear of it. This replaces the flat violet glow under the current room.
