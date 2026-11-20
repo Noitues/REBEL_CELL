@@ -16,6 +16,8 @@ const DIM := Palette.TEXT_LO
 ## Minimap: node radius (px).
 const MINI_NODE_R := 3.5
 const MINI_PAD := 10.0
+## CO2-b7 row 9b: the street map is a position tick, this tall (px).
+const MINI_TICK_H := 24.0
 
 var gs: BCampaignSession = null
 ## The room the card shows (-1 = none) and the one GO takes (-1 = none).
@@ -154,8 +156,9 @@ func _make_card() -> Control:
 	var mono: Font = Palette.body()
 	var body: Font = Palette.body()
 	if n == null:
-		# A-210: no instruction text; with no hover the card is the street's target line alone
-		_add_target_line(v)
+		# CO2-b7 row 9a (OVERNIGHT default, designer to confirm): no hover, no card (the floating TARGET strip repeated the
+		# SERVER RACK sticker); the final target and its Heat are the hovered rack's card
+		p.visible = false
 		return p
 	var info: Dictionary = BStreetInfo.card(gs, n)
 	# the inset room picture: the view's picture of the room when it has one; no picture, no slot (never an empty box)
@@ -196,7 +199,8 @@ func _make_card() -> Control:
 		on.add_child(sw)
 		on.add_child(BHqLook.text(BWords.node_word(String(k)), body, UiTheme.font_px(UiTheme.CAPTION), INK))
 	v.add_child(on)
-	_add_target_line(v)
+	if info.has("final"):
+		_add_target_line(v)
 	return p
 
 
@@ -342,12 +346,12 @@ func _build_mini(vs: Vector2) -> void:
 		var web := Control.new()
 		web.name = "MiniWeb"
 		web.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		web.custom_minimum_size = BStreetLook.MINI
+		web.custom_minimum_size = Vector2(BStreetLook.MINI.x, MINI_TICK_H)
 		web.draw.connect(_draw_mini.bind(web))
 		v.add_child(web)
 		_mini_web = web
 		# A-210: no route-state legend strip (the line's state reads on its own)
-	var h: float = BStreetLook.MINI.y + 48.0 if mini_open else 32.0
+	var h: float = MINI_TICK_H + 48.0 if mini_open else 32.0
 	p.position = Vector2(BStreetLook.MARGIN, vs.y - BStreetLook.MARGIN - h)
 	add_child(p)
 	_mini = p
@@ -416,29 +420,16 @@ func _draw_mini(web: Control) -> void:
 	if s == null or s.layers.is_empty():
 		return
 	var depth: int = s.layers.size()
-	var reach: Dictionary = BStreetStage.reach(s)
 	var area := Rect2(Vector2(MINI_PAD, MINI_PAD), web.size - Vector2(MINI_PAD * 2.0, MINI_PAD * 2.0))
 	var sx: float = area.size.x / maxf(1.0, depth - 1)
-	var sy: float = area.size.y / 3.0
 	var rtl: bool = mini_rtl
-	var at := func(li: int, row: int) -> Vector2:
-		return area.position + Vector2(mini_col(li, depth, rtl) * sx, area.size.y - row * sy)
+	# CO2-b7 row 9b (OVERNIGHT default, designer to confirm): the street scene draws the route; this map is a position
+	# tick only, where you are along the street (the current layer's column), no room dots
 	var cur: int = BStreetStage.cur_layer(s)
 	if cur >= 0:
-		var band := Rect2(area.position.x + mini_col(cur, depth, mini_rtl) * sx - sx * 0.4, 0.0, sx * 0.8, web.size.y)
-		web.draw_rect(band, Color(BStreetLook.ROUTE_WALKED, 0.14))
-	for li in depth:
-		for n in s.layers[li]:
-			var node: StreetNodeState = n
-			var rg: int = BStreetStage.ring(s, node.id, reach)
-			var pt: Vector2 = at.call(li, node.row)
-			var c: Color = BStreetLook.ring_color(rg)
-			if rg == BStreetStage.Ring.CUT:
-				c.a = BStreetLook.CUT_OFF_ALPHA
-			web.draw_circle(pt, MINI_NODE_R, c)
-			if node.id == hover_id:
-				web.draw_rect(Rect2(pt - Vector2.ONE * (MINI_NODE_R + 2.0), Vector2.ONE * (MINI_NODE_R + 2.0) * 2.0),
-					BStreetLook.ROUTE_HOVERED, false, 1.5)
+		var x: float = area.position.x + mini_col(cur, depth, rtl) * sx
+		web.draw_line(Vector2(area.position.x, area.end.y), Vector2(area.end.x, area.end.y), Color(BStreetLook.ROUTE_WALKED, 0.35), 1.0)
+		web.draw_rect(Rect2(x - MINI_NODE_R, area.end.y - MINI_NODE_R * 2.0, MINI_NODE_R * 2.0, MINI_NODE_R * 4.0), BStreetLook.ROUTE_WALKED)
 
 
 ## NS1 (b): mirrors the street map so its layer order runs the way the street camera reads the run (`rtl`: right to left).
