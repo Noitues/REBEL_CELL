@@ -4,6 +4,8 @@ extends Control
 ##   python tools/run_windowed.py --log <file> -- res://tools/city_look/city_look_capture.tscn -- --seed=7 --out=<dir> [--look=0] [--perf=8]
 ## --look=0 runs with the A-208 look off (`CityLookApply.lab_off`: the shader's identity values), for the "defaults = before" diff.
 ## --poses=map,district,street (default); --size=WxH (default 1920x1080); --settle=<frames>.
+## --shader=res://... (lab only): the building material runs that shader (a patched copy under review), with the same uniforms.
+## --g1debug=N (lab only): the post grade's debug view N (3 = district warmth, 2 = pixel class).
 
 const ZOOMS := {&"map": 1300.0, &"district": 440.0, &"street": 160.0}
 const SETTLE_DEFAULT := 40
@@ -40,7 +42,7 @@ func _ready() -> void:
 	r.texture = view.get_texture()
 	r.stretch_mode = TextureRect.STRETCH_SCALE
 	add_child(r)
-	view.model_ready.connect(_next, CONNECT_ONE_SHOT)
+	view.model_ready.connect(_on_ready, CONNECT_ONE_SHOT)
 	print("LOOKCAP start seed=%d look=%s" % [sd, "off" if CityLookApply.lab_off else "on"])
 
 
@@ -95,3 +97,16 @@ func _probe() -> void:
 			(now - int(_perf["t0"])) / 1000.0 / n, float(_perf["max"]), float(_perf["gpu"]) / n])
 		_perf = {}
 		_next()
+
+
+func _on_ready() -> void:
+	if _args.has("shader"):
+		var m: ShaderMaterial = view.get("_building_mat")
+		m.shader = load(String(_args["shader"]))
+		print("LOOKCAP building shader %s" % String(_args["shader"]))
+	var pm: ShaderMaterial = view.post_material()
+	if pm != null:
+		print("LOOKCAP post g1_lk_cool_k=%s g1_level=%s" % [str(pm.get_shader_parameter(&"g1_lk_cool_k")), str(pm.get_shader_parameter(&"g1_level"))])
+		if _args.has("g1debug"):
+			pm.set_shader_parameter(&"g1_debug", int(_args["g1debug"]))
+	_next()

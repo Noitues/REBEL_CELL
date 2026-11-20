@@ -2510,6 +2510,9 @@ func _build_neon(m: CityModel) -> void:
 			quads.append_array(CityNeonKit.avenue_strips(cfg, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, sc["built"], sc["is_river"], sc["zone"]))
 		quads.append_array(CityNeonKit.masts(cfg, m.prisms))
 		quads.append_array(CityNeonKit.bay_bank(cfg, m.terrain, cfg.city_rect))
+	var kit_cfg := CityKitConfigData.shipped()
+	if kit_cfg.kit_on and kit_cfg.beacon_on:
+		quads = CityKit208.recolour_beacons(kit_cfg, quads)  # art city kit 1: mast tips amber / white (A-208 RECIPE 6)
 	if zoom_street != null:
 		quads = zoom_street.filter_neon(quads)  # ART zoom rules: one hero screen at most, under its area cap
 	neon_quads = quads.size()
@@ -2541,6 +2544,7 @@ func _build_neon(m: CityModel) -> void:
 		neon.add_child(hi)
 	neon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_to_layer(&"props", neon)
+	CityKitLayer.attach(self, m, shown, null, false)  # art city kit 1 (A-208 RECIPE 6, 7, 9, 10): signs, holo ads, storefronts, clutter, beacons, steam
 
 
 ## G1: the plates lit hero facades and signs (CityFacadeLook) for the picked city seed; none when the grade is off or headless.

@@ -60,6 +60,8 @@ static func building(cfg: CityConfig, inks: Array[Color]) -> ShaderMaterial:
 	m.set_shader_parameter("ledge_every", cfg.ledge_every)
 	m.set_shader_parameter("ledge_bu", cfg.ledge_bu)
 	CitySolaceKit.apply_material(m, cfg, 1.0)
+	# A-208 city look (art): facade material, grime, ramp and windows from content/config/city/city_look.tres.
+	CityLookApply.apply(m, load(CityLookConfigData.CONFIG_PATH) as CityLookConfigData, cfg.fr_m_per_bu)
 	set_inks(m, inks)
 	return m
 
