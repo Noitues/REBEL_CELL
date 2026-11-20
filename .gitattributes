@@ -4,3 +4,6 @@
 *.wav binary
 *.ogg binary
 *.ttf binary
+docs/DECISIONS.md merge=union
+tests/test_manifest.json merge=rc-manifest
+assets/text/strings.csv merge=rc-csvkeys
