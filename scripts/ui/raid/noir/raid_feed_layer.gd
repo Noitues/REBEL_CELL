@@ -729,7 +729,7 @@ func _crew(mono: Font, s: float) -> void:
 		shl.append(sh[0])
 		draw_polyline(shl, Palette.NET_BG_OUTER, 2.0 * s, true)
 		draw_circle(c + Vector2(0, -r * 0.3), r * 0.3, Palette.NET_BG_OUTER)
-		var cs: String = String(po.get("cs", "")).to_upper()
+		var cs: String = BRaidView.post_name(po)  # the post's one name (the board's post sticker stands down meanwhile)
 		_plate(mono, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), cs, look.feed_post_ink, Palette.INK, s, true, Palette.CLEAR, 0, false,
 			VinylSticker.Fill.WHITE, VinylSticker.Stock.KRAFT)
 
