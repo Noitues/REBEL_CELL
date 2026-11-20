@@ -121,6 +121,7 @@ func _init(p_size: Vector2 = Vector2(380, 190)) -> void:
 	row.position = Vector2(10, p_size.y - BUTTON_ROW_HEIGHT + 2)
 	add_child(row)
 	next_button = Button.new()
+	next_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	next_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # its words translate in _show (once)
 	next_button.text = tr("Next")
 	next_button.theme_type_variation = UiTheme.TERMINAL_BUTTON
@@ -130,6 +131,7 @@ func _init(p_size: Vector2 = Vector2(380, 190)) -> void:
 		next_button.add_theme_color_override(state_color, HudSkin.TERMINAL_HI)
 	row.add_child(next_button)
 	skip_button = Button.new()
+	skip_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	skip_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	skip_button.text = tr("Skip tutorial")
 	skip_button.theme_type_variation = UiTheme.TERMINAL_BUTTON

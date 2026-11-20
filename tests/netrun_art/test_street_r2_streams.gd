@@ -6,6 +6,14 @@ extends GutTest
 const DIR := "res://tools/netrun_art/tests/fixtures/r2/"
 
 
+func after_all() -> void:
+	NaFixture.restore_scale()
+
+
+func before_all() -> void:
+	NaFixture.use_legacy_scale()
+
+
 func _json(path: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(DIR + path))
 

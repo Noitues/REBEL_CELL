@@ -294,7 +294,7 @@ func test_the_breach_goes_through_the_gate_on_the_netrun_page() -> void:
 	assert_not_null(scene.gate, "the Central Server's press opens its gate")
 	assert_eq(RunManager.netrun.run.phase, RunState.Phase.MAP, "the gate starts nothing")
 	await wait_physics_frames(2)
-	assert_true(scene.gate.breach_button.has_focus(), "pad focus on BREACH")
+	assert_eq(scene.gate.breach_button.focus_mode, Control.FOCUS_NONE, "BREACH takes no focus (A-219.2)")
 	scene.gate.back_pressed.emit()
 	assert_null(scene.gate, "Back closes the gate")
 	scene._request_node(server)

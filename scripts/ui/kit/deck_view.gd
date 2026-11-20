@@ -136,6 +136,7 @@ func _init(p_deck: Array[StringName], p_lookup: ContentLookup, p_title: String =
 	window.body.add_child(bottom)
 	_bottom = bottom
 	var close_btn := Button.new()
+	close_btn.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	close_btn.name = "Close"
 	close_button = close_btn
 	close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -259,17 +260,8 @@ func _fit_canvas() -> void:
 
 func _ready() -> void:
 	_fit_canvas.call_deferred()
-	# Modal for keys and the pad (H20): nothing behind it takes focus; inside the loadout
-	# view, the loadout view holds focus for both tabs.
-	if not (get_parent() is LoadoutView):
-		UiFocus.hold(self)
 	Settings.hints_changed.connect(_relabel)
 	_relabel()
-	# Start on the first card (not the header tabs).
-	if not _cards.is_empty():
-		_cards[0].grab_focus.call_deferred()
-	else:
-		UiFocus.focus_first.call_deferred(self)
 
 
 ## Key hints follow the device in use and the binds (H20).
@@ -386,6 +378,7 @@ func open_card(index: int) -> void:
 	var notes_h := ZineCard.STICKER_SIZE.y * InspectPopup.DETAIL_CARD
 	pop.body.add_child(InspectPopup.card_detail(card, face_name(index), face_text(index), s, notes_h))
 	var close_btn := Button.new()
+	close_btn.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	close_btn.name = "Close"
 	close_btn.text = tr("Close")
 	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -396,7 +389,6 @@ func open_card(index: int) -> void:
 	var view := get_viewport_rect().size
 	pop.position = Vector2(maxf(0.0, (view.x - pop.size.x) * 0.5), clampf(DETAIL_TOP, 0.0, maxf(0.0, view.y - pop.size.y)))
 	_popup = pop
-	UiFocus.focus_first.call_deferred(pop)
 
 
 ## The card detail's top (px; centred across).

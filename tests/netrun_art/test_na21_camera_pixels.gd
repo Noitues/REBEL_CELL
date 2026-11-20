@@ -11,6 +11,14 @@ var _vp: SubViewport
 var _cam: Camera3D
 
 
+func after_all() -> void:
+	NaFixture.restore_scale()
+
+
+func before_all() -> void:
+	NaFixture.use_legacy_scale()
+
+
 func before_each() -> void:
 	_vp = SubViewport.new()
 	_vp.size = Vector2i(1920, 1080)

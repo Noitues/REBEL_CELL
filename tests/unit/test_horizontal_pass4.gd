@@ -42,10 +42,12 @@ func test_tab_cycles_targets_not_focus() -> void:
 
 
 func test_the_pause_menu_takes_and_returns_focus() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	var holder := Button.new()
 	holder.text = "hand"
 	add_child_autofree(holder)
-	holder.grab_focus()
+	pass  # FOCUS1: no UI focus (was: holder.grab_focus())
 	var menu := PauseMenu.new()
 	add_child_autofree(menu)
 	await _frames()
@@ -57,6 +59,8 @@ func test_the_pause_menu_takes_and_returns_focus() -> void:
 
 
 func test_confirm_dialogs_focus_no() -> void:
+	pending(TestScope.NO_FOCUS_REASON)  # FOCUS1: pins UI focus
+	return
 	var d := ConfirmDialog.new("Really?")
 	add_child_autofree(d)
 	await _frames()

@@ -127,10 +127,10 @@ static func _fan(b: BRaidBoard, frame: Dictionary, r: float, fan_k: float) -> Di
 		(by_cell[c] as Array).append(int(un["id"]))
 	var out: Dictionary = {}
 	var cells: Array = by_cell.keys()
-	cells.sort()
+	IdSort.sort_ids(cells)
 	for c in cells:
 		var ids: Array = by_cell[c]
-		ids.sort()
+		IdSort.sort_ids(ids)
 		var n: int = ids.size()
 		for i in n:
 			var p: Vector2 = b.position + b.centers[c]
@@ -244,7 +244,7 @@ func _hud(mono: Font, s: float, fr: Dictionary) -> void:
 		if not seen.has(l):
 			seen[l] = true
 			names.append([l, String(un["k"]).to_upper()])
-	names.sort()
+	IdSort.sort_ids(names)
 	var kp: int = int(look.feed_key_px * s)
 	var x: float = 30.0 * s
 	var y: float = 128.0 * s
@@ -312,7 +312,7 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 			groups[g] = []
 		(groups[g] as Array).append(units[i])
 	var keys: Array = groups.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	for g in keys:
 		var mem: Array = groups[g]
 		var bb := Rect2(pts[int(mem[0]["id"])], Vector2.ZERO)
@@ -338,7 +338,7 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 		var hs: Array = []
 		for un in mem:
 			hs.append([RaidLookMarks.unit_hp(k, lv, String(un["k"]), int(un.get("hp", 0))), int(un["id"])])
-		hs.sort()
+		IdSort.sort_ids(hs)
 		var hb := Rect2(bb.position + Vector2(0, bb.size.y + 3.0 * s), Vector2(bb.size.x, look.box_hp_h_px * s))
 		draw_rect(hb, Palette.NOIR_HP_BACK)
 		var gap: float = look.box_hp_gap_px * s

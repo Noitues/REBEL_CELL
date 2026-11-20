@@ -5,7 +5,12 @@ extends GutTest
 var _rg: Dictionary = {}
 
 
+func after_all() -> void:
+	NaFixture.restore_scale()
+
+
 func before_all() -> void:
+	NaFixture.use_legacy_scale()
 	var w := NaFixture.load_inputs("101")
 	_rg = w["run_graph"]
 

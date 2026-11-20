@@ -8,6 +8,10 @@ const WORLDS: Array[String] = ["101", "105"]
 static var _cache: Dictionary = {}
 
 
+func before_all() -> void:
+	NaFixture.use_legacy_scale()
+
+
 func _world(sn: String) -> Dictionary:
 	if not _cache.has(sn):
 		var w := NaFixture.load_inputs(sn)
@@ -17,6 +21,7 @@ func _world(sn: String) -> Dictionary:
 
 
 func after_all() -> void:
+	NaFixture.restore_scale()
 	for sn: String in _cache:
 		((_cache[sn] as Dictionary)["b"] as StreetR2Builder).root.free()
 	_cache.clear()

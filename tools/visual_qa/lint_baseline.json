@@ -96,7 +96,7 @@
 			"color": 1
 		},
 		"res://scripts/ui/kit/ui_theme.gd": {
-			"color": 12
+			"color": 11
 		},
 		"res://scripts/ui/kit/zine_card.gd": {
 			"color": 8,

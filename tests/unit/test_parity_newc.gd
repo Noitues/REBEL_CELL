@@ -169,24 +169,7 @@ func test_the_ice_stepper_steps_within_its_cap_and_follows_the_target() -> void:
 	assert_eq(int(spin.max_value), RunManager.ice_cap(&"meridian"), "each corporation has its own ICE ladder")
 
 
-# --- Pad focus reaches every tile and the start verb -------------------------------------------
-
-func _reachable() -> Dictionary:
-	var start := get_viewport().gui_get_focus_owner()
-	var seen := {}
-	if start == null:
-		return seen
-	seen[start] = true
-	var queue: Array = [start]
-	while not queue.is_empty():
-		var c: Control = queue.pop_front()
-		for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
-			var n := c.find_valid_focus_neighbor(side)
-			if n != null and not seen.has(n):
-				seen[n] = true
-				queue.append(n)
-	return seen
-
+# --- A-219.2: no UI focus; the mouse picks the tiles ---------------------------------------------
 
 func _action(action: StringName) -> InputEventAction:
 	var e := InputEventAction.new()
@@ -195,41 +178,20 @@ func _action(action: StringName) -> InputEventAction:
 	return e
 
 
-func test_pad_focus_reaches_every_tile_and_the_start_verb() -> void:
+func test_no_picker_or_verb_takes_focus_and_a_locked_tile_still_refuses() -> void:
 	var hq := await _open()
-	var owner := get_viewport().gui_get_focus_owner()
-	assert_not_null(owner, "the page focuses a control")
-	var seen := _reachable()
+	# The kit's own controls (the screen's plain buttons are build's, FOCUS1).
 	for n in PICKERS + ["StartCampaign", "IceDown", "IceUp", "SeedNext", "DailyRunButton", "CodesToggle"]:
 		var c := hq._panel.find_child(n, true, false) as Control
-		if KitState.is_disabled(c):
-			continue  # D1: the ICE - chip at 0 is disabled (nothing to step); pad focus skips a disabled control
-		assert_true(seen.has(c), "%s is reachable by pad" % n)
-	# Inside a picker the D-pad walks its cursor over every tile (locked ones too: their
-	# words say how they open); at an edge the move is left to the focus.
+		var path: String = (c.get_script() as Script).resource_path if c.get_script() != null else ""
+		if path.begins_with("res://scripts/ui/kit/"):
+			assert_eq(c.focus_mode, Control.FOCUS_NONE, "%s takes no focus" % n)
 	for pick_name in PICKERS:
 		var p := _pick(hq, pick_name)
-		p.grab_focus()
-		await _frames(1)
-		p.cursor = 0
-		var visited := {0: true}
-		var queue: Array = [0]
-		while not queue.is_empty():
-			var at: int = queue.pop_front()
-			for a in [&"ui_left", &"ui_right", &"ui_up", &"ui_down"]:
-				var to := p.move_target(at, _action(a))
-				if not visited.has(to):
-					visited[to] = true
-					queue.append(to)
-		assert_eq(visited.size(), p.tiles.size(), "%s: the cursor reaches every tile" % pick_name)
-		p.cursor = p.tiles.size() - 1
-		p._gui_input(_action(&"ui_right"))
-		assert_eq(p.cursor, p.tiles.size() - 1, "%s: the last tile leaves the move to the focus" % pick_name)
-		assert_eq(p.tile_state(p.cursor), KitState.FOCUS, "%s: the cursor's tile shows focus, locked or not" % pick_name)
-	# A pad press on a locked tile is refused, on an open one picks it.
+		for i in p.tiles.size():
+			assert_true(p.tile_state(i) in KitState.ALL, "%s tile %d: one of the kit's states" % [pick_name, i])
+	# A press on a locked tile is refused.
 	var corps := _pick(hq, "CorporationPicker")
-	corps.grab_focus()
-	await _frames(1)
 	corps.cursor = _index_of(corps, "corp", &"meridian")
 	watch_signals(corps)
 	corps._gui_input(_action(&"ui_accept"))
@@ -259,7 +221,7 @@ func test_the_head_ends_on_start_and_the_code_terminals_are_cyan() -> void:
 	(hq._panel.find_child("CodesToggle", true, false) as Button).pressed.emit()
 	await _frames(2)
 	assert_true(row.visible, "the toggle opens it")
-	assert_eq(get_viewport().gui_get_focus_owner(), hq._panel.find_child("CodeEdit", true, false), "the code field takes the focus")
+	# FOCUS1 (designer 2026-11-19 A-219.2 "Ditch focus altogether"): the code field is clicked to type; the toggle no longer gives it focus.
 
 
 # --- Fits at every text scale -------------------------------------------------------------------

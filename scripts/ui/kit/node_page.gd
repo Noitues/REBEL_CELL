@@ -116,10 +116,11 @@ func _grid(node_name: String, columns: int) -> GridContainer:
 
 func _button(text: String, node_name: String, tip: String = "") -> Button:
 	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	b.text = text
 	b.name = node_name
 	b.tooltip_text = tip
-	b.focus_mode = Control.FOCUS_ALL
+	b.focus_mode = Control.FOCUS_NONE
 	return b
 
 

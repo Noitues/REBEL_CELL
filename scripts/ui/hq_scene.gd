@@ -368,7 +368,7 @@ func _enter_page_now() -> void:
 	_arriving_page = null
 	if p == null or not is_instance_valid(p) or p != _panel or not p.is_inside_tree():
 		return
-	PageTransition.enter(p, PageTransition.look_of(p), UiFocus.focus_first.bind(p), -1 if _arriving_back else 1)
+	PageTransition.enter(p, PageTransition.look_of(p), Callable(), -1 if _arriving_back else 1)
 
 
 func launch(site_id: StringName, operative_id: StringName) -> bool:
@@ -951,7 +951,6 @@ func drop_error(payload: Dictionary, target: Dictionary) -> String:
 ## crew chip dropped on JACK IN) and puts focus on JACK IN; nothing starts.
 func pick_operative(operative_id: StringName) -> void:
 	# HQ-B: the runner is the hand's lifted card; the page rebuilds with it, focus on JACK IN.
-	_hq_focus = "Launch"
 	pick_runner(operative_id)
 
 
@@ -1038,22 +1037,18 @@ func _on_dropped(payload: Dictionary, target: Dictionary) -> void:
 			# The button path: pick the node as the target, then press the card.
 			selected_site = value
 			deploy_asset(int(payload["index"]), value)
-			_focus_named.call_deferred("Target_%s" % value)
 		["placed", "node"]:
 			var was := forecast_values()
 			move_asset(payload["site"], int(payload["index"]), value)
 			play_asset_drop(value, was)
-			_focus_named.call_deferred("Target_%s" % value)
 		["placed", "armory"]:
 			move_asset(payload["site"], int(payload["index"]), &"")
 		["crew", "station"]:
 			station(payload["op"], value)
 			drops.reveal_on_land(flight, _panel.find_child("Crew_%s" % payload["op"], true, false) as Control, false)
-			_focus_in.call_deferred("Crew_%s" % payload["op"])
 		["crew", "recall"]:
 			recall(payload["op"])
 			drops.reveal_on_land(flight, _panel.find_child("Crew_%s" % payload["op"], true, false) as Control, false)
-			_focus_in.call_deferred("Crew_%s" % payload["op"])
 		["crew", "jack"]:
 			# ANIM-R1 (designer ruling 2026-09-27: "prefer select, then jack in"): the drop
 			# picks the operative in the list; only pressing JACK IN starts the run. HQ-B: dropped
@@ -1119,20 +1114,6 @@ func _market_node(payload: Dictionary) -> Control:
 func _market_rect(payload: Dictionary) -> Rect2:
 	var n := _market_node(payload)
 	return n.get_global_rect() if n != null and n.is_inside_tree() else Rect2()
-
-
-## Focus on the first usable control inside `node_name` (an operative's dossier).
-func _focus_in(node_name: String) -> void:
-	var n := _panel.find_child(node_name, true, false) if _panel != null else null
-	var first := UiFocus.first_focusable(n) if n != null else null
-	if first != null:
-		first.grab_focus()
-
-
-func _focus_named(node_name: String) -> void:
-	var n := _panel.find_child(node_name, true, false) as Control if _panel != null else null
-	if n != null and n.is_visible_in_tree():
-		n.grab_focus()
 
 
 # --- Panels ---------------------------------------------------------------------------------
@@ -1218,7 +1199,6 @@ func _set_panel(p: Control, name: String) -> void:
 	Dialogue.enter_screen(name)
 	set_page_prompts(prompts_for(name))
 	UiWrap.fit(p)
-	UiFocus.link_layout(p)
 	# ANIM-R3 B5: the raid playout goes on from the raid setup's map: it shows whole at once
 	# (a page entrance showed a dim, half-drawn map for its first frames).
 	# ART-11 4D: the campaign's end plays its own motion (the lock, the dossier's cover).
@@ -1232,11 +1212,8 @@ func _set_panel(p: Control, name: String) -> void:
 			_arriving_back = back
 			if not Fx.cover_lifting.is_connected(_enter_page_now):
 				Fx.cover_lifting.connect(_enter_page_now, CONNECT_ONE_SHOT)
-			UiFocus.focus_first(p)
 		else:
-			PageTransition.enter(p, PageTransition.look_of(p), UiFocus.focus_first.bind(p), -1 if back else 1)
-	else:
-		UiFocus.focus_first(p)
+			PageTransition.enter(p, PageTransition.look_of(p), Callable(), -1 if back else 1)
 	_scroll_to_top.call_deferred()
 	# Worlds (STYLE_GUIDE 1): the room is a cyberdeck, the Grid and raids are wireframe.
 	var net := name in ["hq", "raid", "raid_playout", "raid_summary", "raid_tide", "end_lock"] or name.begins_with("city")
@@ -1402,6 +1379,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				open_hand(posmod(hand_tab + int(step[1]), TAB_WORDS.size()))
 				get_viewport().set_input_as_handled()
 				return
+		# A-219.2: no UI focus, so the arrows step the map (the next Site, or the raid setup's next node).
+		if panel_name in ["hq", "raid"] and event is InputEventKey:
+			for arrow in [[&"ui_left", -1], [&"ui_right", 1]]:
+				if event.is_action_pressed(arrow[0], true):
+					_cursor_step(int(arrow[1]))
+					get_viewport().set_input_as_handled()
+					return
 		if event.is_action_pressed(&"toggle_ring") and not event.is_echo() and RunManager.campaign != null and not RunManager.campaign.pending_raids.is_empty():
 			open_hand(HandTab.DEFENCE)
 			get_viewport().set_input_as_handled()
@@ -1418,12 +1402,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			and not (event as InputEventKey).echo and not has_node("LoadoutView") and not has_node("DaemonTray") \
 			and (_defense_confirm == null or not is_instance_valid(_defense_confirm)):
 		var key := (event as InputEventKey).keycode
-		var focused := get_viewport().gui_get_focus_owner()
 		if key == KEY_BACKSPACE:
 			PageTransition.after_modals(self, show_hq)
 			get_viewport().set_input_as_handled()
 			return
-		if (key == KEY_ENTER or key == KEY_KP_ENTER) and focused == null:
+		if key == KEY_ENTER or key == KEY_KP_ENTER:
 			request_start_defense()
 			get_viewport().set_input_as_handled()
 			return
@@ -1836,15 +1819,11 @@ func show_start() -> void:
 	code_edit.gui_input.connect(func(ev: InputEvent) -> void:
 		if ev.is_action_pressed("ui_cancel") or ev.is_action_pressed("open_settings"):
 			code_edit.release_focus()
-			code_edit.accept_event()
-			UiFocus.focus_first(_panel))
+			code_edit.accept_event())
 	code_row.add_child(code_edit)
 	code_row.add_child(_icon(_button(tr("Start from code"), func() -> void: start_from_code(code_edit.text)), StatIcon.PLAY))
 	var codes_toggle := _icon(_button(tr("Enter a share code"), func() -> void:
-		code_row.visible = not code_row.visible
-		UiFocus.link_layout(_panel)
-		if code_row.visible:
-			code_edit.grab_focus.call_deferred()), StatIcon.MORE)
+		code_row.visible = not code_row.visible), StatIcon.MORE)
 	codes_toggle.name = "CodesToggle"
 	codes_toggle.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	codes.body.add_child(codes_toggle)
@@ -2209,17 +2188,8 @@ func _build_hq_page(page_name: String) -> void:
 		# B3's clutter rule (D7): at most one tag, the selection's; the lit (hovered) Site's too.
 		city_overlay.tag_rule = CityMapOverlay.TagRule.FOCUS
 		city_overlay.prereq_ids = prereqs_of(selected_site)  # W3-GRID (C4)
-		# The selection is marked by its vignette and its tag; the lime ring only while the pad /
-		# keyboard is on the map (the MapCursor has the focus).
-		var cursor_node := page.get_node("MapCursor") as Control
-		city_overlay.select_ring_shown = cursor_node.has_focus()
-		var ov := city_overlay
-		cursor_node.focus_entered.connect(func() -> void:
-			if is_instance_valid(ov):
-				ov.select_ring_shown = true)
-		cursor_node.focus_exited.connect(func() -> void:
-			if is_instance_valid(ov):
-				ov.select_ring_shown = false)
+		# The selection is marked by its vignette and its tag (no focus ring: A-219.2).
+		city_overlay.select_ring_shown = false
 		city_overlay._feed_decal()
 	if raid_mode:
 		city_overlay.node_clicked.connect(func(id: StringName) -> void:
@@ -2264,10 +2234,6 @@ func _build_hq_page(page_name: String) -> void:
 		_register_hq_drops_b(launchable)
 		tell_new_beats()  # HQ-B (f, Q8): a beat revealed since the HQ last showed: corp news
 		_hq_idle()
-	_link_hq_focus(page)
-	if _hq_focus != "":
-		_focus_named.call_deferred(_hq_focus)
-		_hq_focus = ""
 	if _last_warned_raid != String(pending.get("raid_id", "")) and not pending.is_empty():
 		_last_warned_raid = String(pending.get("raid_id", ""))
 		# G2R-7 (D7, bible 4.13): corp news is the holo toast at the foot, on the raid setup too: never a
@@ -2303,7 +2269,6 @@ const TAB_LINE_BELOW := MapLegend.FOLD_SCALE
 const HQ_ANCHOR := Vector2(0.45, 0.42)
 var _hq_fit_pending: bool = false
 ## A control to focus once the HQ page is rebuilt (the map cursor after a step, a card).
-var _hq_focus: String = ""
 ## The map tools on the HQ page: the minimap terminal and the folded MAP KEY line.
 var hq_minimap: CityMinimap = null
 var hq_legend: MapLegend = null
@@ -2363,7 +2328,6 @@ func open_hand(tab: int) -> void:
 	if tab != hand_tab:
 		hand_page = 0  # 12Q-HQ: another deck opens on its first page
 	hand_tab = tab
-	_hq_focus = "Tab_%s" % TAB_IDS[tab]
 	if panel_name in HQ_PAGES:
 		wireframe.hold_camera()
 	show_hq()
@@ -2452,8 +2416,6 @@ func show_rank_pick() -> void:
 		if first == null:
 			first = sticker
 	_set_panel(page, "rank_pick")
-	if first != null:
-		UiFocus.focus_first.call_deferred(page)
 
 
 ## The rank-up picks' sticker names and the words under them (a translation key each).
@@ -2598,7 +2560,6 @@ const CREW_CARD_TIP := "%s R%d, %s. Run HP %d, DECK %d, DAEMONS %d." # TR
 ## HQ-B: picks operative `operative_id` as the runner (the lifted card); nothing starts.
 func pick_runner(operative_id: StringName) -> void:
 	select_operative(operative_id)
-	_hq_focus = "Crew_%s" % operative_id
 	if panel_name == "hq":
 		wireframe.hold_camera()
 		show_hq()
@@ -2758,7 +2719,7 @@ func _fill_armory_hand(cards: HBoxContainer) -> void:
 		card.set_effect(data)
 		card.name = "Armory_%s" % aid
 		card.tooltip_text = UiTip.fold("%s\n%s\n%s" % [TextDb.t(data, "description") if data != null else "", card.numbers_tip(), armory_tip()])
-		card.focus_mode = Control.FOCUS_ALL
+		card.focus_mode = Control.FOCUS_NONE
 		cards.add_child(card)
 	if c.armory.is_empty():
 		var empty := _para(tr("Armory empty: runs bank assets from their drops."))
@@ -3380,11 +3341,6 @@ func _place_hq() -> void:
 	var cursor := page.get_node("MapCursor") as Control
 	cursor.position = _hq_free.position
 	cursor.size = _hq_free.size
-	# A relayout moves what has the focus: its scrolling column shows it whole again.
-	var f := get_viewport().gui_get_focus_owner()
-	for sc in [column, order.get_node("WorkOrderPaper") if order != null else null]:
-		if f != null and sc is ScrollContainer and (sc as ScrollContainer).is_ancestor_of(f):
-			(sc as ScrollContainer).ensure_control_visible.call_deferred(f)
 	if city_overlay != null and is_instance_valid(city_overlay):
 		city_overlay.screen_rect = page.get_global_rect()
 		var avoid: Array[Control] = [tabs, hand, verb, column]
@@ -3450,7 +3406,6 @@ func _page_hand(hand: Control) -> void:
 	hand_page = int(r["page"])
 	if bool(r["changed"]):
 		(hand as ScrollContainer).scroll_horizontal = 0
-		_relink_hq_focus.call_deferred()
 
 
 ## 12Q-HQ (L31-L34): deals the selected card's rows into pages of the column's `room` (px) at
@@ -3473,8 +3428,6 @@ func _page_card(column: Control, col_w: float, room: float, col_x: float, foot: 
 	var r := CardPager.apply(card, col_w - side, room - vert, card_page, tab, tab_h, tr(ORDER_MORE), tr(ORDER_BACK))
 	_card_pages = int(r["pages"])
 	card_page = int(r["page"])
-	if bool(r["changed"]):
-		_relink_hq_focus.call_deferred()
 	return tab_h if tab.visible else 0.0
 
 
@@ -3533,12 +3486,6 @@ func _place_card_tab(column: Control) -> void:
 		tab.position = Vector2(left, column.position.y + column.size.y + HqLayout.GAP)
 
 
-## 12Q-HQ: the pad's paths again once a page turned (the shown cards and actions changed).
-func _relink_hq_focus() -> void:
-	if _panel != null and is_instance_valid(_panel) and _panel == hq_page:
-		_link_hq_focus(_panel)
-
-
 ## 12Q-HQ: turns the hand to its next page (after the last, its first); the tab keeps the focus.
 func turn_hand_page() -> void:
 	hand_page = (hand_page + 1) % maxi(_hand_pages, 1)
@@ -3553,9 +3500,6 @@ func turn_card_page() -> void:
 
 func _turned(tab_name: String) -> void:
 	_place_hq()
-	var tab := _panel.find_child(tab_name, true, false) as Control if _panel != null and is_instance_valid(_panel) else null
-	if tab != null and tab.is_visible_in_tree():
-		tab.grab_focus.call_deferred()
 
 
 ## 12Q-HQ (ART-5 acceptance: at 2.0 the selected Site's card ran under JACK IN): where the card
@@ -3914,7 +3858,6 @@ func hq_fit_box() -> Rect2:
 ## HQ-B: the map cursor stepped (pad left / right): the next Site in the Grid's order is
 ## selected and the cursor keeps the focus.
 func _cursor_step(step: int) -> void:
-	_hq_focus = "MapCursor"
 	if panel_name == "raid":
 		# The setup steps through the Cell's nodes (the defences' targets).
 		var claimed := RunManager.campaign.grid.claimed_ids()
@@ -3944,91 +3887,6 @@ func _register_hq_drops_b(launchable: Array[SiteData]) -> void:
 		drops.add_target("queue", ["boost"], "queue", null, DropLayer.rect_of(queue))
 	if _jack_button != null:
 		drops.add_target("jack", ["crew"], "jack", selected_site, DropLayer.rect_of(_jack_button))
-
-
-## HQ-B: the pad's paths on the HQ: the map cursor first; down from it to the hand (the
-## lifted card), up from the hand back to it; the tabs left of the hand, the card's actions
-## and the verb at the right; the work order's RAID SETUP above the map.
-func _link_hq_focus(page: Control) -> void:
-	var cursor := page.get_node("MapCursor") as Control
-	var cards: Array[Control] = []
-	_usable_in(page.get_node("Hand"), cards)
-	var tabs: Array[Control] = []
-	_usable_in(page.get_node("HandTabs"), tabs)
-	var card_actions: Array[Control] = []
-	_usable_in(page.get_node("CardColumn"), card_actions)
-	var card_more := page.get_node_or_null(CARD_TAB_NAME) as Control
-	if card_more != null and card_more.is_visible_in_tree():
-		card_actions.append(card_more)  # 12Q-HQ: the card's MORE tab, after its actions
-	var verb: Array[Control] = []
-	_usable_in(page.get_node("VerbSlot"), verb)
-	var setup := page.find_child("RaidSetup", true, false) as Control
-	var lifted: Control = null
-	for k in cards:
-		if k is CrewHandCard and (k as CrewHandCard).picked:
-			lifted = k
-	if lifted == null and not cards.is_empty():
-		lifted = cards[0]
-	if lifted != null:
-		cursor.focus_neighbor_bottom = cursor.get_path_to(lifted)
-	elif not tabs.is_empty():
-		cursor.focus_neighbor_bottom = cursor.get_path_to(tabs[0])
-	var key: Control = hq_legend.fold_button if hq_legend != null and is_instance_valid(hq_legend) else null
-	if setup != null:
-		cursor.focus_neighbor_top = cursor.get_path_to(setup)
-		setup.focus_neighbor_bottom = setup.get_path_to(cursor)
-		if key != null:
-			setup.focus_neighbor_right = setup.get_path_to(key)
-	elif key != null:
-		cursor.focus_neighbor_top = cursor.get_path_to(key)
-	if key != null:
-		key.focus_neighbor_bottom = key.get_path_to(cursor)
-		key.focus_neighbor_left = key.get_path_to(setup if setup != null else cursor)
-		if not card_actions.is_empty():
-			card_actions[0].focus_neighbor_top = card_actions[0].get_path_to(key)
-	if not card_actions.is_empty():
-		cursor.focus_neighbor_right = cursor.get_path_to(card_actions[0])
-	for i in cards.size():
-		var k := cards[i]
-		k.focus_neighbor_top = k.get_path_to(cursor)
-		if i > 0:
-			k.focus_neighbor_left = k.get_path_to(cards[i - 1])
-		elif not tabs.is_empty():
-			k.focus_neighbor_left = k.get_path_to(tabs[mini(hand_tab, tabs.size() - 1)])
-		if i + 1 < cards.size():
-			k.focus_neighbor_right = k.get_path_to(cards[i + 1])
-		elif not verb.is_empty():
-			k.focus_neighbor_right = k.get_path_to(verb[0])
-	for i in tabs.size():
-		var t := tabs[i]
-		if i > 0:
-			t.focus_neighbor_top = t.get_path_to(tabs[i - 1])
-		else:
-			t.focus_neighbor_top = t.get_path_to(cursor)
-		if i + 1 < tabs.size():
-			t.focus_neighbor_bottom = t.get_path_to(tabs[i + 1])
-		if not cards.is_empty():
-			t.focus_neighbor_right = t.get_path_to(cards[0])
-	for v in verb:
-		if not card_actions.is_empty():
-			v.focus_neighbor_top = v.get_path_to(card_actions[card_actions.size() - 1])
-		if not cards.is_empty():
-			v.focus_neighbor_left = v.get_path_to(cards[cards.size() - 1])
-	if not card_actions.is_empty() and not verb.is_empty():
-		card_actions[card_actions.size() - 1].focus_neighbor_bottom = card_actions[card_actions.size() - 1].get_path_to(verb[0])
-	for a in card_actions:
-		if a.focus_neighbor_left == NodePath():
-			a.focus_neighbor_left = a.get_path_to(cursor)
-
-
-## The focusable controls under `node`, in tree order.
-func _usable_in(node: Node, out: Array[Control]) -> void:
-	for child in node.get_children():
-		if child is Control and (child as Control).is_visible_in_tree() and (child as Control).focus_mode != Control.FOCUS_NONE \
-				and (child is BaseButton and not (child as BaseButton).disabled):
-			out.append(child)
-			continue
-		_usable_in(child, out)
 
 
 ## Node types the player can install, in id order (home cores excluded); locked ones
@@ -4953,9 +4811,7 @@ func _fill_defence_hand(cards: HBoxContainer) -> void:
 		var index := i
 		card.pressed.connect(func() -> void: deploy_asset(index, selected_site))
 		card.mouse_entered.connect(point_card.bind(index))
-		card.focus_entered.connect(point_card.bind(index))
-		card.mouse_exited.connect(func() -> void: if not card.has_focus(): hide_if_placed())
-		card.focus_exited.connect(func() -> void: if not card.is_hovered(): hide_if_placed())
+		card.mouse_exited.connect(hide_if_placed)
 		drops.add_source(card, {"kind": "asset", "index": index, "asset": aid, "prefer": selected_site})
 		cards.add_child(card)
 	if c.armory.is_empty():
@@ -5149,8 +5005,6 @@ func _your_network(projection: RaidResolver.RaidResult) -> RaidTerminal:
 	orders_win.body.move_child(one, 0)
 	orders_win.mouse_entered.connect(_network_hover)
 	orders_win.mouse_exited.connect(_network_hover)
-	if not get_viewport().gui_focus_changed.is_connected(_network_focus):
-		get_viewport().gui_focus_changed.connect(_network_focus)
 	return orders_win
 
 
@@ -5263,24 +5117,7 @@ func _network_hover() -> void:
 	if _network_win == null or not is_instance_valid(_network_win):
 		return
 	var over := Rect2(Vector2.ZERO, _network_win.size).has_point(_network_win.get_local_mouse_position())
-	_set_network_peek(over or _network_has_focus())
-
-
-## BIG-TEXT b: the focus moved: YOUR NETWORK shows whole while the focus is in it; focus on its one
-## row opens the block on CORE's name (the pad goes on through the rows).
-func _network_focus(f: Control) -> void:
-	if _network_win == null or not is_instance_valid(_network_win) or not _network_win.is_inside_tree():
-		return
-	var inside := f != null and _network_win.is_ancestor_of(f)
-	var over := Rect2(Vector2.ZERO, _network_win.size).has_point(_network_win.get_local_mouse_position())
-	_set_network_peek(inside or (over and _network_peek))
-	if inside and f.name == "NetworkRowCore" and _network_core_name != null and is_instance_valid(_network_core_name):
-		_network_core_name.grab_focus.call_deferred()
-
-
-func _network_has_focus() -> bool:
-	var f := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
-	return f != null and _network_win.is_ancestor_of(f)
+	_set_network_peek(over)
 
 
 func _set_network_peek(on: bool) -> void:
@@ -5307,9 +5144,8 @@ func _fit_intel(holder: Control, col_w: float, room: float) -> void:
 		return
 	# Measure with YOUR NETWORK at its smallest; `_fit_network` decides after. BIG-TEXT b: not while
 	# the focus is in it (folding it would drop the focus): the last measure holds.
-	if not (_network_win != null and is_instance_valid(_network_win) and _network_win.is_inside_tree() and _network_has_focus()) or _intel_others < 0.0:
-		_set_network_mode(_network_smallest())
-		_intel_others = holder.get_combined_minimum_size().y - fit.get_combined_minimum_size().y
+	_set_network_mode(_network_smallest())
+	_intel_others = holder.get_combined_minimum_size().y - fit.get_combined_minimum_size().y
 	var others := _intel_others
 	var side := float(holder.get_theme_constant("margin_left")) + float(holder.get_theme_constant("margin_right")) if holder is MarginContainer else 0.0
 	# BIG-TEXT b: a page wears its MORE / BACK tab under the holo (that much less room for it).
@@ -5345,8 +5181,6 @@ func _turn_page(fit: FitBuildBox) -> void:
 	var n := maxi(FitBuildBox.pages_of(fit.level), 1)
 	fit.page = (fit.page + 1) % n
 	_place_hq()
-	if fit.tab != null:
-		fit.tab.grab_focus.call_deferred()
 
 
 ## BIG-TEXT b: what the column's other panels took at the last THREAT INTEL measure (px; < 0 before one).
@@ -5389,10 +5223,6 @@ func _fit_order(order: Control, o: Rect2, avail: float) -> void:
 	var shown := fit.level != 0
 	if more.visible != shown:
 		fit.show_tab(shown)
-		var cursor := _panel.get_node_or_null("MapCursor") as Control
-		if shown and cursor != null:
-			more.focus_neighbor_bottom = more.get_path_to(cursor)
-			cursor.focus_neighbor_top = cursor.get_path_to(more)
 
 
 ## B3 b: whether YOUR NETWORK is collapsed now (tests).
@@ -5548,18 +5378,11 @@ func select_target(site_id: StringName) -> void:
 	# ANIM-4: the target already picked stays as it is (no rebuild), so a press on its node
 	# can go on into a drag of its assets.
 	if panel_name == "raid" and site_id == selected_site and _panel != null:
-		var same := _panel.find_child("Target_%s" % site_id, true, false) as Control
-		if same != null:
-			same.grab_focus.call_deferred()
 		return
-	var from_cursor := _hq_focus == "MapCursor"  # HQ-B: a pad step on the map keeps the map's focus
 	selected_site = site_id
 	if panel_name == "raid":
 		wireframe.hold_camera()  # ANIM-5: the map holds still while the page rebuilds
 	show_raid()
-	var b := _panel.find_child("Target_%s" % site_id, true, false) as Control if _panel != null else null
-	if b != null and not from_cursor:
-		b.grab_focus.call_deferred()
 
 
 # --- ART-6 3A raid presentation: setup panels (ART_BIBLE v2 §4.8 "Panels by fiction") -----------
@@ -6378,9 +6201,6 @@ func show_raid_playout(events: Array[Dictionary], before: CampaignState = null) 
 			Motion.pop(cont, &"raid_continue_in")
 		else:
 			cont.modulate.a = 1.0
-		# ANIM-R6 C10: the speed buttons are off now: the focus goes on to Continue.
-		if cont.is_inside_tree():
-			cont.grab_focus()
 		hud_home_shown = -1
 		hud_heat_shown = -1
 		# ANIM-R6 C11: RAIDS drops with the verdict (the raid is dealt with), its tag pulsing,
@@ -7694,16 +7514,12 @@ func toggle_heat_terminal() -> void:
 	heat_terminal.body.add_child(heat_foot)
 	heat_page = 0
 	_page_heat_terminal()
-	if heat_terminal.scrub != null:
-		heat_terminal.scrub.grab_focus.call_deferred()
 
 
-## HQ-B: folds the Heat terminal away; focus goes back to the gauge.
-func close_heat_terminal(refocus: bool = true) -> void:
+## HQ-B: folds the Heat terminal away.
+func close_heat_terminal(_refocus: bool = true) -> void:
 	if heat_terminal != null and is_instance_valid(heat_terminal):
 		heat_terminal.queue_free()
-		if refocus and hud.heat_gauge.is_visible_in_tree() and hud.heat_gauge.focus_mode != Control.FOCUS_NONE:
-			hud.heat_gauge.grab_focus.call_deferred()
 	heat_terminal = null
 
 
@@ -7740,9 +7556,6 @@ func _page_heat_terminal() -> void:
 func turn_heat_page() -> void:
 	heat_page = (heat_page + 1) % maxi(_heat_pages, 1)
 	_page_heat_terminal()
-	var tab := heat_terminal.body.find_child(HEAT_TAB_NAME, true, false) as Control if heat_terminal != null and is_instance_valid(heat_terminal) else null
-	if tab != null:
-		tab.grab_focus.call_deferred()
 
 
 func _scrub_from_terminal() -> void:
@@ -7896,7 +7709,6 @@ func refresh_site_card() -> void:
 		TextDb.shown_as_given(slot)
 		slot.minimum_size_changed.connect(_queue_place_hq)
 		_place_hq()
-		_link_hq_focus(_panel)
 
 
 ## Refusals, saves and unlocks the player must see (the log strip is optional): a toast.
@@ -8157,7 +7969,6 @@ func patch_points() -> int:
 ## HQ-B (d): picks node type `node_id` on the CLAIM card (the sticker's price follows).
 func pick_claim(node_id: StringName) -> void:
 	claim_pick = node_id
-	_hq_focus = "NodeTile_%s" % node_id
 	if panel_name in HQ_PAGES:
 		wireframe.hold_camera()
 	show_hq()

@@ -304,7 +304,7 @@ static func thin(mask: Dictionary, win: Rect2i) -> Dictionary:
 		for sub in 2:
 			var drop: Array[Vector2i] = []
 			var keys: Array = s.keys()
-			keys.sort()
+			IdSort.sort_ids(keys)
 			for p: Vector2i in keys:
 				var nb: Array[bool] = []
 				for o in N8:
@@ -346,7 +346,7 @@ static func _nbs(s: Dictionary, p: Vector2i) -> Array[Vector2i]:
 static func chains(s: Dictionary) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
 	var keys: Array = s.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	var seen_edge: Dictionary = {}
 	var stops: Dictionary = {}
 	for p: Vector2i in keys:
@@ -421,7 +421,7 @@ static func strokes(ch: Array[PackedVector2Array], merge: float, dot: float) -> 
 			inc[nd].append([i, en])
 	var link: Dictionary = {}  # "chain:end" -> [chain, end]
 	var nks: Array = inc.keys()
-	nks.sort()
+	IdSort.sort_ids(nks)
 	for nd2 in nks:
 		var list: Array = inc[nd2]
 		var cand: Array = []
@@ -498,7 +498,7 @@ static func _out_dir(c: PackedVector2Array, en: int) -> Vector2:
 ## The skeleton's junctions (3+ neighbours) merged within `merge` lots (lot points, cluster means). Pure.
 static func junctions(s: Dictionary, merge: float) -> Array[Vector2]:
 	var keys: Array = s.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	var groups: Array = []
 	for p: Vector2i in keys:
 		if _nbs(s, p).size() < 3:

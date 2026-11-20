@@ -55,7 +55,7 @@ func setup(key: String, p_up: int, data: BCardData, p_size: Vector2, p_mini: boo
 	custom_minimum_size = p_size
 	size = p_size
 	flat = true
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	tooltip_text = _effect()
 	mouse_entered.connect(func() -> void: _set_hot(true))

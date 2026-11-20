@@ -115,7 +115,7 @@ const SHADOW_SEGMENTS := 48
 ## Dashed outlines: line width, the extra socket's plus sign (share of its short side).
 const DASH_WIDTH := 2.0
 const PLUS_SHARE := 0.08
-## A-217 (focus is the peel curl only): BREACH's focus curl. The die-cut's corner radius as a share of the drawn
+## A-217 / A-219 (no UI focus; the peel curl is hover feedback): BREACH's hover curl. The die-cut's corner radius as a share of the drawn
 ## vinyl's height, and the fold leg's cap as a share of it (the corner past the H's top right, so the fold never
 ## takes a letter).
 const FOCUS_CORNER_SHARE := 0.3
@@ -290,13 +290,13 @@ func setup(p_corp: StringName, corp_name: String, server_name: String, tier: int
 	breach_button.ignore_texture_size = true
 	breach_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	breach_button.custom_minimum_size = BREACH_SIZE
-	breach_button.focus_mode = Control.FOCUS_ALL
+	breach_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	breach_button.tooltip_text = UiTip.fold(tr(BREACH_TIP))
 	breach_button.disabled = not ready_to_breach()
 	breach_button.pressed.connect(func() -> void: breach_pressed.emit())
-	breach_button.focus_entered.connect(breach_button.queue_redraw)
-	breach_button.focus_exited.connect(breach_button.queue_redraw)
-	breach_button.draw.connect(_draw_breach_focus)
+	breach_button.mouse_entered.connect(breach_button.queue_redraw)
+	breach_button.mouse_exited.connect(breach_button.queue_redraw)
+	breach_button.draw.connect(_draw_breach_hover)
 	buttons.add_child(breach_button)
 	_breach_on = TextureRect.new()
 	_breach_on.name = "BreachOn"
@@ -313,7 +313,6 @@ func setup(p_corp: StringName, corp_name: String, server_name: String, tier: int
 	back_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	back_button.pressed.connect(func() -> void: back_pressed.emit())
 	buttons.add_child(back_button)
-	breach_button.set_meta(&"first_focus", true)
 	var gap := Control.new()
 	gap.name = "Gap"
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -353,8 +352,6 @@ func _label(text: String, font: Font, px: int, color: Color, wrap: bool = true) 
 func _ready() -> void:
 	MotionSkip.register(self)
 	play()
-	if breach_button != null and not breach_button.disabled:
-		breach_button.grab_focus.call_deferred()
 
 
 
@@ -579,10 +576,10 @@ func layout_rects() -> Dictionary:
 	return out
 
 
-## The pad / keyboard focus on BREACH: the kit's peel-back curl on the vinyl's top right corner (A-217: focus is
-## the peel curl only, never a lime frame).
-func _draw_breach_focus() -> void:
-	if breach_button.has_focus():
+## The pointer over BREACH: the kit's peel-back curl on the vinyl's top right corner (A-219: no UI focus; never a lime
+## frame).
+func _draw_breach_hover() -> void:
+	if breach_button.is_hovered() and not breach_button.disabled:
 		var body := breach_body()
 		var c := minf(VinylSticker.peel_leg(body.size.x, breach_button.get_viewport_rect().size.y), body.size.y * FOCUS_CURL_MAX_SHARE)
 		var r := body.size.y * FOCUS_CORNER_SHARE

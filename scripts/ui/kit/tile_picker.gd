@@ -24,9 +24,9 @@ signal refused(index: int)
 const TILE_GAP := UiTheme.SP_M
 ## Padding inside a tile (px).
 const PAD := UiTheme.SP_S
-## Room round the tiles inside the picker for the focus brackets (StyleBoxBrackets: offset,
-## stroke and keyline outside the tile).
-const OUTSET := StyleBoxBrackets.OFFSET + StyleBoxBrackets.THICKNESS + StyleBoxBrackets.KEYLINE
+## Room round the tiles inside the picker (px). A-219: the focus brackets it was sized for are gone; the room is kept
+## (their 7 px offset, 3 px stroke and 1 px keyline) so no picker layout moves.
+const OUTSET := 11.0
 ## A tile's icon radius at text scale 1.0 (a tile with an `icon` and no swatch).
 const ICON_R := 10.0
 ## The name's type steps (largest first) and the most lines it may take: whole words only,
@@ -92,7 +92,7 @@ func _init(p_tiles: Array[Dictionary] = [], p_columns: int = 0, p_tile_size: Vec
 	min_value = 0
 	step = 1
 	tile_size = p_tile_size
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	# The picker draws its own focus (brackets round the cursor's tile), so the pad's focus
 	# scale must not grow the whole grid.
@@ -103,8 +103,6 @@ func _init(p_tiles: Array[Dictionary] = [], p_columns: int = 0, p_tile_size: Vec
 	mouse_exited.connect(func() -> void: _hover = -1; queue_redraw())
 	value_changed.connect(func(_v: float) -> void: queue_redraw())
 	# The pad lands on the chosen tile.
-	focus_entered.connect(func() -> void: cursor = selected(); queue_redraw())
-	focus_exited.connect(queue_redraw)
 	# Auto columns follow the width (a height change alone lays nothing out again).
 	resized.connect(func() -> void:
 		if not is_equal_approx(size.x, _laid_w):
@@ -432,11 +430,9 @@ func tile_state(i: int) -> StringName:
 	if st == KitState.DISABLED:
 		return st
 	if st == KitState.REFUSED:
-		return KitState.REFUSED if i == _refused_tile else (KitState.FOCUS if has_focus() and i == cursor else KitState.IDLE)
+		return KitState.REFUSED if i == _refused_tile else KitState.IDLE
 	if st == KitState.PRESSED and i == _hover:
 		return KitState.PRESSED
-	if has_focus() and i == cursor:
-		return KitState.FOCUS
 	if i == _hover:
 		return KitState.HOVER
 	return KitState.IDLE
@@ -485,7 +481,7 @@ func _draw() -> void:
 		draw_set_transform(r.position, 0.0, Vector2.ONE * PLATE_SCALE)
 		draw_style_box(_plate(PLATE_SELECTED if filled else PLATE_IDLE), Rect2(Vector2.ZERO, r.size / PLATE_SCALE))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		if not chosen and (st == KitState.HOVER or st == KitState.FOCUS or st == KitState.PRESSED):
+		if not chosen and (st == KitState.HOVER or st == KitState.PRESSED):
 			draw_rect(r, Color(KitState.edge_color(st), 0.6), false, 1.0)
 		if locked:
 			_hatch(r)

@@ -4,6 +4,106 @@
 
 [resource]
 script = ExtResource("1_pg4q")
+; A-208 (designer-approved keyframe, D:/rc_tmp/critic/alts/raid_a207/RECIPE.md + src/look208.json): facade material, grime, ramp, windows.
+look_on = true
+glass_swatches = Array[Color]([Color(0.16, 0.22, 0.34, 1), Color(0.12, 0.25, 0.32, 1), Color(0.2, 0.23, 0.33, 1)])
+concrete_swatches = Array[Color]([Color(0.44, 0.43, 0.42, 1), Color(0.37, 0.38, 0.42, 1), Color(0.47, 0.44, 0.39, 1), Color(0.34, 0.35, 0.36, 1)])
+brick_swatches = Array[Color]([Color(0.47, 0.31, 0.21, 1), Color(0.41, 0.28, 0.2, 1), Color(0.52, 0.37, 0.25, 1), Color(0.38, 0.3, 0.25, 1)])
+panel_swatches = Array[Color]([Color(0.26, 0.46, 0.46, 1), Color(0.34, 0.5, 0.4, 1), Color(0.56, 0.46, 0.24, 1), Color(0.52, 0.34, 0.46, 1), Color(0.3, 0.35, 0.52, 1), Color(0.44, 0.35, 0.56, 1), Color(0.5, 0.5, 0.46, 1)])
+metal_swatches = Array[Color]([Color(0.34, 0.38, 0.36, 1), Color(0.46, 0.34, 0.23, 1), Color(0.38, 0.38, 0.42, 1)])
+family_by_type = {
+&"corp_tower": [&"glass"],
+&"office_tower": [&"glass"],
+&"office_slab": [&"glass", &"concrete"],
+&"res_tower": [&"concrete", &"panel"],
+&"res_slab": [&"concrete", &"brick", &"panel"],
+&"walkup": [&"brick", &"panel", &"concrete"],
+&"rowhouse": [&"brick", &"panel"],
+&"retail_box": [&"panel", &"concrete"],
+&"warehouse": [&"metal", &"brick"],
+&"factory": [&"metal", &"concrete"],
+&"civic": [&"concrete"],
+&"shed": [&"metal", &"panel"]
+}
+glass_min_wealth = 0.55
+corp_tint = 0.18
+terr_tint = 0.12
+roof_tar = Color(0.17, 0.17, 0.2, 1)
+roof_tar_k = 0.35
+roof_clean = Color(0.4, 0.42, 0.48, 1)
+corp_wealth = 0.8
+facet_cell_m = 3.4
+facet_jitter = Vector2(0.04, 0.28)
+grime_age = 1.1
+splash_m = 5.0
+splash_dark = 0.45
+streak_per_10m = 1.4
+streak_w = 0.06
+streak_min_w_m = 1.0
+streak_len = Vector2(0.3, 1)
+streak_dark = 0.45
+crown_share = 0.12
+crown_dark = 0.18
+patch_share = 0.14
+patch_land = Array[StringName]([&"informal", &"residential_low", &"mixed"])
+ramp_shadow = Color(0.12, 0.12, 0.17, 1)
+ramp_mid = Color(0.29, 0.28, 0.34, 1)
+ramp_lit = Color(0.58, 0.55, 0.57, 1)
+albedo_glow = 0.07
+win_families = {
+&"warm": Color(1, 0.68, 0.36, 1),
+&"neutral": Color(1, 0.85, 0.6, 1),
+&"cool": Color(0.82, 0.9, 1, 1),
+&"sodium": Color(1, 0.62, 0.22, 1),
+&"corp_pale": Color(0.9, 0.95, 1, 1),
+&"tv": Color(0.45, 0.6, 1, 1),
+&"pink": Color(1, 0.42, 0.72, 1)
+}
+win_mix_old = {
+&"rowhouse": {&"warm": 0.75, &"neutral": 0.15, &"tv": 0.1},
+&"walkup": {&"warm": 0.7, &"neutral": 0.18, &"tv": 0.12},
+&"res_slab": {&"warm": 0.6, &"neutral": 0.25, &"tv": 0.15},
+&"res_tower": {&"warm": 0.55, &"neutral": 0.3, &"tv": 0.15},
+&"office_slab": {&"neutral": 0.6, &"cool": 0.4},
+&"office_tower": {&"neutral": 0.45, &"cool": 0.55},
+&"corp_tower": {&"corp_pale": 1.0},
+&"retail_box": {&"neutral": 1.0},
+&"warehouse": {&"sodium": 1.0},
+&"factory": {&"sodium": 1.0},
+&"civic": {&"neutral": 0.7, &"warm": 0.3},
+&"shed": {&"sodium": 1.0}
+}
+win_mix_new = {
+&"rowhouse": {&"warm": 0.55, &"neutral": 0.3, &"tv": 0.15},
+&"walkup": {&"warm": 0.5, &"neutral": 0.32, &"tv": 0.18},
+&"res_slab": {&"warm": 0.45, &"neutral": 0.35, &"tv": 0.2},
+&"res_tower": {&"warm": 0.4, &"neutral": 0.4, &"tv": 0.2},
+&"office_slab": {&"cool": 0.75, &"neutral": 0.25},
+&"office_tower": {&"cool": 0.85, &"neutral": 0.15},
+&"corp_tower": {&"corp_pale": 1.0},
+&"retail_box": {&"neutral": 0.6, &"cool": 0.4},
+&"warehouse": {&"sodium": 0.7, &"cool": 0.3},
+&"factory": {&"sodium": 0.6, &"cool": 0.4},
+&"civic": {&"cool": 0.6, &"neutral": 0.4},
+&"shed": {&"sodium": 1.0}
+}
+lit_base = {
+&"rowhouse": 0.45, &"walkup": 0.5, &"res_slab": 0.5, &"res_tower": 0.48, &"office_slab": 0.35, &"office_tower": 0.42,
+&"corp_tower": 0.55, &"retail_box": 0.2, &"warehouse": 0.08, &"factory": 0.2, &"civic": 0.35, &"shed": 0.04
+}
+win_group = {
+&"rowhouse": &"res", &"walkup": &"res", &"res_slab": &"res", &"res_tower": &"res", &"office_slab": &"office", &"office_tower": &"office",
+&"corp_tower": &"corp", &"retail_box": &"civic", &"warehouse": &"ind", &"factory": &"ind", &"civic": &"civic", &"shed": &"ind"
+}
+age_k = {
+&"res": Vector2(1.15, 0.9), &"office": Vector2(0.8, 1.15), &"corp": Vector2(1, 1.1), &"ind": Vector2(1, 0.85), &"civic": Vector2(0.9, 1)
+}
+lit_max = 0.92
+floor_reroll = 0.3
+window_reroll = 0.08
+crest_red_share = 0.2
+curtain_k = Vector2(0.55, 1)
+win_emit = Vector2(0.95, 1.7)
 ; PG5c temporary, designer 2026-11-19 A, revisit after city_look: every street:* row below except towers_200m, towers_150m,
 ; window_units and roof_screen (PG4q rows) is lowered or added so the plate-scale city lands.
 parity_floors = {

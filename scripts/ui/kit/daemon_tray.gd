@@ -83,6 +83,7 @@ func _init(p_ids: Array[StringName], p_lookup: ContentLookup, anchor_x: float, o
 		row.add_child(none)
 	for id in ids:
 		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 		b.flat = true
 		b.name = "Daemon_" + String(id)
 		b.custom_minimum_size = Vector2(SIGIL_BTN, SIGIL_BTN)
@@ -91,12 +92,11 @@ func _init(p_ids: Array[StringName], p_lookup: ContentLookup, anchor_x: float, o
 		b.draw.connect(func() -> void:
 			var d := lookup.get_content(did) as DaemonData
 			DaemonSigil.draw_sigil(b, b.size * 0.5, BTN_SIGIL_R, did, d.rarity if d != null else RC.Rarity.UNCOMMON)
-			if b.has_focus() or b.is_hovered():
+			if b.is_hovered():
 				b.draw_arc(b.size * 0.5, RING_R, 0, TAU, RING_POINTS, Palette.CELL_ACID, RING_W))
 		var dd := lookup.get_content(did) as DaemonData
 		b.tooltip_text = TextDb.t(dd, "display_name") if dd != null else String(did)
 		b.mouse_entered.connect(func() -> void: show_card(did, false))
-		b.focus_entered.connect(func() -> void: show_card(did, false))
 		b.pressed.connect(func() -> void: show_card(did, true))
 		row.add_child(b)
 
@@ -104,8 +104,6 @@ func _init(p_ids: Array[StringName], p_lookup: ContentLookup, anchor_x: float, o
 func _ready() -> void:
 	_strip.resized.connect(_clear_strip)
 	_clear_strip.call_deferred()
-	UiFocus.hold(self)  # modal for keys and the pad (H20)
-	UiFocus.focus_first.call_deferred(_strip)
 	# ART-0 F (ported from art-pass W8a, §10): a modal: it opens with the modal motion and a
 	# page change waits for it (PageTransition.after_modals). It closes at once (main's
 	# UiFocus.release, so focus goes back the same frame).

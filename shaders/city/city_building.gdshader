@@ -320,6 +320,7 @@ float hash1(vec3 p) {
 	p += dot(p, p.zyx + 31.32);
 	return fract((p.x + p.y) * p.z);
 }
+#include "res://shaders/city/city_look208.gdshaderinc"
 
 // 4 x 4 Bayer order 0..15 of a pixel (spec 7.4 rule 5); the ghost draws a pixel when its order < the drawn levels.
 int bayer4(ivec2 p) {
@@ -535,6 +536,67 @@ void fragment() {
 	bool edge_px = false;
 	v_pbr = pbr_concrete;
 	int kit = int(floor(v_c0.w + 0.5));
+	bool lk = false;
+	int lk_ty = 0;
+	float lk_age = 0.0;
+	float lk_ls = 0.0;
+	v_lk = 0.0;
+	if (lk_on > 0.5 && bf_on > 0.5 && fr_b >= 0 && kit == 0 && !id_mode) {
+		ivec2 lk_t = ivec2((fr_b % 1024) * 4, fr_b / 1024);
+		vec4 t0 = texelFetch(bf_tex, lk_t, 0);
+		if (t0.x < 254.5) {
+			vec4 t1 = texelFetch(bf_tex, lk_t + ivec2(1, 0), 0);
+			lk = true;
+			v_lk = 1.0;
+			lk_ty = int(t0.x + 0.5);
+			lk_age = t0.y;
+			lk_ls = t1.z;
+			float lk_w = t1.x;
+			int lk_lu = clamp(int(t1.y + 0.5), 0, 11);
+			int lk_fl = int(t1.w + 0.5);
+			float gr = lk_grime(lk_w, lk_age);
+			vec3 c = lk_swatch(lk_family(lk_ty, lk_w, lk_u(lk_ls, 21.0)), lk_u(lk_ls, 22.0));
+			float L0 = max(length(v_edge), 0.0001);
+			float al_m = dot(v_world - v_corner, v_edge / L0) / lk_bu_per_m;
+			float z_m = zl / lk_bu_per_m;
+			vec2 cell = floor((roof ? v_world.xz / lk_bu_per_m : vec2(al_m, z_m)) / lk_facet_m);
+			float sk = mod(lk_ls, 4096.0);
+			float hc = hash1(vec3(cell, sk * 0.37 + 5.0));
+			if (!roof && lk_patch_lu[lk_lu] > 0.5 && hash1(vec3(cell, sk * 0.71 + 9.0)) < lk_patch_share * gr) {
+				c = lk_swatch(3, hc);
+			}
+			if (terr_i > 0) {
+				c = mix(c, terr_c, (lk_fl & 1) == 1 ? lk_tint.x : lk_tint.y);
+			}
+			if (roof) {
+				c = lk_w >= lk_corp_wealth ? lk_roof_clean : mix(lk_roof_tar, c, lk_roof_tar_k);
+			}
+			c *= 1.0 + (hc - 0.5) * 2.0 * mix(lk_facet_jit.x, lk_facet_jit.y, gr);
+			if (!roof) {
+				float h_m = v_h / lk_bu_per_m;
+				float dark = 0.0;
+				if ((lk_fl & 8) == 0) {
+					dark = max(dark, lk_splash.y * gr * (1.0 - clamp(z_m / max(lk_splash.x, 0.001), 0.0, 1.0)));
+				}
+				if ((lk_fl & 4) == 4 && z_m > h_m * (1.0 - lk_crown.x)) {
+					dark = max(dark, lk_crown.y * gr);
+				}
+				float slot = 10.0 / max(lk_streak.x, 0.001);
+				float si = floor(al_m / slot);
+				float face = hash1(vec3(floor(v_corner.x * 3.0), floor(v_corner.z * 3.0), sk * 0.13));
+				if (hash1(vec3(si, face * 97.0, 31.0)) < gr) {
+					float sw = max(lk_streak.y * L0 / lk_bu_per_m, lk_streak.z);
+					float sx = (si + hash1(vec3(si, face * 97.0, 37.0))) * slot;
+					float t = (h_m - z_m) / max(mix(lk_streak_len.x, lk_streak_len.y, hash1(vec3(si, face * 97.0, 41.0))) * h_m, 0.001);
+					if (abs(al_m - sx) < sw * 0.5 && t <= 1.0) {
+						dark = max(dark, lk_streak.w * gr * (1.0 - t));
+					}
+				}
+				c *= 1.0 - dark;
+			}
+			base = c * mix(1.0, facade_albedo, look_blend);
+		}
+	}
 	float zr_kit_f = mix(1.0, zr_kit_k, zrf);  // round 2: the Solace kit body is the white-hot slab of the street frame; its bands dim at the street camera
 	if (kit > 0) {
 		vec3 kb = kit_body;
@@ -659,6 +721,7 @@ void fragment() {
 					v_pbr = mix(pbr_concrete, vec3(pbr_glass.x, pbr_glass.y, pbr_glass.z), look_blend);
 				}
 				float share = v_crest > 0.5 ? 0.6 : mix(window_share, win_share, look_blend);
+				if (lk && v_crest < 0.5) { share = mix(lk_lit_share(lk_ty, lk_age), win_share, look_blend); }
 				if (look_blend > 0.0 && v_crest < 0.5) {
 					// NA-23c (art-pass r2_facade.py, repetition.guard): a lit fraction per building, floor bands of 3 floors that are dark
 					// or fully lit, and skipped columns on wide faces. Same window size; the page at 0 keeps its grid.
@@ -688,7 +751,13 @@ void fragment() {
 				share *= top_k;
 				if (r < share) {
 					int ci = int(hash1(key + 17.0) * 6.0) % 6;
-					vec3 wc = v_crest > 0.5 && hash1(key + 5.0) < 0.8 ? vec3(0.95, 0.24, 0.22) : window_colors[ci];
+					vec3 wc = v_crest > 0.5 && hash1(key + 5.0) < lk_crest ? vec3(0.95, 0.24, 0.22) : window_colors[ci];
+					if (lk && v_crest < 0.5) {
+						float sk2 = mod(lk_ls, 4096.0);
+						float uu = hash1(vec3(vi, sk2 * 0.29, 51.0)) < lk_reroll.x ? hash1(vec3(vi, sk2 * 0.31, 53.0)) : lk_u(lk_ls, 23.0);
+						if (hash1(key + 23.0) < lk_reroll.y) { uu = hash1(key + 29.0); }
+						wc = lk_win_col[lk_win_family(lk_ty, lk_age, uu)];
+					}
 					float s = window_dim_min + (1.0 - window_dim_min) * hash1(key + 9.0);
 					float s_nr = win_floor + (1.0 - win_floor) * pow(hash1(key + 9.0), win_pow);
 					s = mix(s, s_nr, look_blend);
@@ -702,6 +771,7 @@ void fragment() {
 						art_g = art_gain[art_i];
 					}
 					em = wc * s * window_gain * art_g * mix(1.0, win_emit, look_blend);
+					if (lk) { em *= mix(lk_curtain.x, lk_curtain.y, hash1(key + 31.0)) * mix(lk_win_emit.x, lk_win_emit.y, hash1(key + 37.0)); }
 					if (hot) {
 						em = mix(em, mix(wc, vec3(1.0), win_hot_white) * window_gain * win_emit * win_hot_k, look_blend);
 					}
@@ -875,6 +945,7 @@ void fragment() {
 		base = mix(base, zr_tf_col, tf);
 		em *= mix(1.0, zr_tf.y, tf * (1.0 - crown));
 	}
+	if (lk) { em += base * lk_glow; }
 	ALBEDO = base;
 	vec3 nw = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	vec3 spill = toon_spill(v_world, nw, ramp_edges.x, ramp_edges.y, spill_mid, spill_low);
@@ -979,10 +1050,13 @@ void fragment() {
 void light() {
 	float ndl = dot(NORMAL, LIGHT) * ATTENUATION;
 	int b = toon_band_index(ndl, ramp_edges.x, ramp_edges.y);
-	vec3 band = b == 0 ? ramp_shadow : (b == 1 ? ramp_mid : ramp_lit);
+	vec3 rs = v_lk > 0.5 ? lk_ramp_shadow : ramp_shadow;
+	vec3 rm = v_lk > 0.5 ? lk_ramp_mid : ramp_mid;
+	vec3 rl = v_lk > 0.5 ? lk_ramp_lit : ramp_lit;
+	vec3 band = b == 0 ? rs : (b == 1 ? rm : rl);
 	if (look_blend > 0.0) {
 		// Toon ramp -> a smooth lambert ramp over the same colours (the AAA-2 PBR diffuse stand-in).
-		band = mix(band, mix(ramp_shadow, ramp_lit, clamp(ndl, 0.0, 1.0)), look_blend);
+		band = mix(band, mix(rs, rl, clamp(ndl, 0.0, 1.0)), look_blend);
 	}
 	if (look_blend <= 0.0) {
 		DIFFUSE_LIGHT = id_mode ? vec3(0.0) : band;
