@@ -213,7 +213,9 @@ func test_a_room_high_on_a_tower_or_off_to_the_side_pulls_the_frame_to_it() -> v
 	var cam0: CityIsoCamera = BStreetStage.plate_cam(_cfg, Vector2(7.5, -35.5), Vector2(0, -1), vs)
 	var t: Vector3 = cam0.target
 	var recs: Array = []
-	for off: Vector3 in [Vector3(0, 60, -10), Vector3(70, 0, -8), Vector3(-30, -12, 4)]:
+	# BASE2b: offsets from the plate frame's own size (cam0.ortho is its width, 16:9), so a bigger plate scale still leaves them out
+	var w_bu: float = cam0.ortho
+	for off: Vector3 in [Vector3(0, w_bu * 0.5, -w_bu * 0.03), Vector3(w_bu * 0.7, 0, -w_bu * 0.025), Vector3(-w_bu * 0.1, -w_bu * 0.04, w_bu * 0.015)]:
 		recs.append({"box": {"centre": t + off, "half": Vector3(1.2, 1.5, 1.2), "s": Vector2(1, 0), "t": Vector2(0, -1)}, "pos": Vector2(7.5, -35.5)})
 	var safe: Rect2 = SV.safe_rect_of(vs)
 	assert_false(BStreetStage.rooms_in_frame(_cfg, cam0, recs, safe), "the plate frame misses them")

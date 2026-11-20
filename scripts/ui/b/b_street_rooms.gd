@@ -16,9 +16,10 @@ extends RefCounted
 ## A street room stands on its building's wall facing the room's street lot: `foot` is the drawn building's ground footprint
 ## (world x/z; CityModel prism "poly") on `base_y` (its "y0"); empty, the record's cell. An underground room spans its cell
 ## (less zr_room_side_bu a side) from depth_bu below grade up to zr_room_grade_bu under it, its front the cell edge nearest
-## the street lot. Empty for an empty record.
+## the street lot. Empty for an empty record. S8R: `height` > 0 (a real storey's, storey_box) stands the box from `base_y`
+## exactly that tall (no sill); otherwise zr_room_floors x zr_floor_bu over a zr_room_sill_bu sill (the fallback).
 static func room_box(cfg: CityConfig, rec: Dictionary, ground_y: float, foot: PackedVector2Array = PackedVector2Array(),
-		base_y: float = INF) -> Dictionary:
+		base_y: float = INF, height: float = -1.0) -> Dictionary:
 	if rec.is_empty():
 		return {}
 	var street_w: Vector3 = CityIsoCamera.lot_to_world(cfg, Vector2(rec.get("street", rec["lot"])) + Vector2(0.5, 0.5))
@@ -51,6 +52,9 @@ static func room_box(cfg: CityConfig, rec: Dictionary, ground_y: float, foot: Pa
 	var d: float = minf(cfg.zr_room_depth_bu, deep * cfg.zr_room_depth_share)
 	var h: float = cfg.zr_room_floors * floor_bu
 	var y0: float = (base_y if base_y != INF else ground_y) + cfg.zr_room_sill_bu
+	if height > 0.0 and base_y != INF:
+		h = height
+		y0 = base_y
 	var mid: Vector2 = (a + b) * 0.5
 	var c: Vector2 = mid + t * (cfg.zr_room_inset_bu + d * 0.5)
 	return {"centre": Vector3(c.x, y0 + h * 0.5, c.y), "half": Vector3(w * 0.5, h * 0.5, d * 0.5), "s": s, "t": t,
@@ -74,11 +78,36 @@ static func storey_box(cfg: CityConfig, rec: Dictionary, ground_y: float, prisms
 			low = pr
 	var y: float = float(low["y0"]) + float(storey) * cfg.zr_floor_bu
 	var h: float = cfg.zr_room_floors * cfg.zr_floor_bu
+	# S8R: the room is a real storey of its S5 unit (BCityMap's "unit" box, metres over the building's ground), scaled
+	# by the drawn building's height over the unit's; no unit (golden mode): the zr_room_* / zr_floor_bu fallback above.
+	var ub: Dictionary = unit_span(rec, prisms)
+	var real_h: float = -1.0
+	if not ub.is_empty():
+		y = float(ub["base"])
+		h = float(ub["top"]) - float(ub["base"])
+		real_h = h
 	var foot: PackedVector2Array = low["poly"]
 	for pr: Dictionary in prisms:
 		if float(pr["y0"]) <= y + 0.01 and float(pr["y0"]) + float(pr["h"]) >= y + h - 0.01 and float(pr["y0"]) > float(low["y0"]) + 0.001:
 			foot = pr["poly"]
-	return with_box(cfg, r, ground_y, foot, y)
+	return with_box(cfg, r, ground_y, foot, y, real_h)
+
+
+## S8R: the world y span {base, top} (BU) of frontage room `rec`'s S5 storey (its "unit" box: z0_m / z1_m over the
+## building's ground, h_m the unit's roof) on the drawn building `prisms` (CityModel prism records on its cell): the
+## metres scale by the drawn height (lowest y0 to highest top) over h_m, so the storey lies inside the drawn unit.
+## {} when the record has no unit (golden mode, no S5 data) or there is no prism: the caller keeps its fallback.
+static func unit_span(rec: Dictionary, prisms: Array[Dictionary]) -> Dictionary:
+	var u: Dictionary = rec.get("unit", {})
+	if u.is_empty() or prisms.is_empty() or float(u.get("h_m", 0.0)) <= 0.0:
+		return {}
+	var y0: float = INF
+	var y1: float = -INF
+	for pr: Dictionary in prisms:
+		y0 = minf(y0, float(pr["y0"]))
+		y1 = maxf(y1, float(pr["y0"]) + float(pr["h"]))
+	var k: float = (y1 - y0) / float(u["h_m"])
+	return {"base": y0 + float(u["z0_m"]) * k, "top": y0 + float(u["z1_m"]) * k}
 
 
 ## Art lane A (netrun E4: rooms as full storefronts): storey_box's record with its box widened to the whole street face of
@@ -110,13 +139,88 @@ static func storefront_box(cfg: CityConfig, rec: Dictionary, ground_y: float, pr
 	return out
 
 
+## BASE2b: whether prism `n` of `prisms` (CityModel.prisms) is a better storefront host for the room's cell than prism `best`
+## (-1: none yet). The host is the lowest prism of the cell's building; among equally low ones (a parcel-split plinth of
+## several pieces, whose cell key is the lot it starts in) the piece standing most over the room's own cell, then the lower
+## index. `cell_rect` is the cell's world x/z rect (`cell_rect_of`). Pure.
+static func host_beats(prisms: Array[Dictionary], n: int, best: int, cell_rect: Rect2) -> bool:
+	if best < 0:
+		return true
+	var y_n: float = float(prisms[n]["y0"])
+	var y_b: float = float(prisms[best]["y0"])
+	if absf(y_n - y_b) > 0.001:
+		return y_n < y_b
+	var o_n: float = poly_overlap(prisms[n]["poly"], cell_rect)
+	var o_b: float = poly_overlap(prisms[best]["poly"], cell_rect)
+	if absf(o_n - o_b) > 0.001:
+		return o_n > o_b
+	return n < best
+
+
+## The world x/z rect of lot rect `cell`.
+static func cell_rect_of(cfg: CityConfig, cell: Rect2i) -> Rect2:
+	var p: PackedVector2Array = cell_poly(cfg, cell)
+	var lo: Vector2 = p[0]
+	var hi: Vector2 = p[0]
+	for q in p:
+		lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.y))
+		hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.y))
+	return Rect2(lo, hi - lo)
+
+
+## BASE2b: host footprint `poly` cut to the room's own cell rect `r` (a parcel piece may reach past its lot: its storefront
+## then stands on the part over the room's cell): Sutherland-Hodgman against the rect's four sides; no overlap keeps `poly`.
+static func foot_in_cell(poly: PackedVector2Array, r: Rect2) -> PackedVector2Array:
+	var cur: PackedVector2Array = poly
+	for side in 4:
+		var nxt := PackedVector2Array()
+		for k in cur.size():
+			var a: Vector2 = cur[k]
+			var b: Vector2 = cur[(k + 1) % cur.size()]
+			var da: float = _side_d(a, r, side)
+			var db: float = _side_d(b, r, side)
+			if da >= 0.0:
+				nxt.append(a)
+			if (da >= 0.0) != (db >= 0.0):
+				nxt.append(a + (b - a) * (da / (da - db)))
+		cur = nxt
+		if cur.size() < 3:
+			return poly
+	return cur
+
+
+## Signed distance of `p` inside side `side` (0 left, 1 right, 2 top, 3 bottom) of rect `r` (>= 0: inside).
+static func _side_d(p: Vector2, r: Rect2, side: int) -> float:
+	match side:
+		0:
+			return p.x - r.position.x
+		1:
+			return r.end.x - p.x
+		2:
+			return p.y - r.position.y
+	return r.end.y - p.y
+
+
+## The area of the bounding box of `poly` that lies over `r` (the prisms' footprints are axis-aligned boxes).
+static func poly_overlap(poly: PackedVector2Array, r: Rect2) -> float:
+	if poly.is_empty():
+		return 0.0
+	var lo: Vector2 = poly[0]
+	var hi: Vector2 = poly[0]
+	for q in poly:
+		lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.y))
+		hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.y))
+	var i: Rect2 = Rect2(lo, hi - lo).intersection(r)
+	return maxf(i.size.x, 0.0) * maxf(i.size.y, 0.0)
+
+
 ## Record `rec` with its box (`room_box`) under "box" (a copy; the rules' record is never changed).
 static func with_box(cfg: CityConfig, rec: Dictionary, ground_y: float, foot: PackedVector2Array = PackedVector2Array(),
-		base_y: float = INF) -> Dictionary:
+		base_y: float = INF, height: float = -1.0) -> Dictionary:
 	if rec.is_empty():
 		return rec
 	var out: Dictionary = rec.duplicate()
-	out["box"] = room_box(cfg, rec, ground_y, foot, base_y)
+	out["box"] = room_box(cfg, rec, ground_y, foot, base_y, height)
 	return out
 
 

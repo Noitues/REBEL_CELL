@@ -40,6 +40,19 @@ func _init(p_city: CityView3D = null, p_rooms: CityStreetRooms = null) -> void:
 	rooms3d = p_rooms
 
 
+## S8R (PROCGEN_REDESIGN 5.3: S8 replaces the fixed two-tier gallery of CityStreetRooms.show_section): true when the S8
+## section draws the ground below grade on the E street, so the gallery is not laid: the section or kit stage draws the
+## street (zr_e_stage_on / zr_e_kit_on), or pose `pose` carries the run's PG8a plan ("under" with strata, zr_e_ug_real).
+## False (golden mode, the planner off, the E street off): the gallery stays as the fallback. Pure.
+static func s8_section_draws(cfg: CityConfig, pose: Dictionary) -> bool:
+	if not cfg.zr_e_on:
+		return false
+	if cfg.zr_e_stage_on or cfg.zr_e_kit_on:
+		return true
+	var under: Dictionary = pose.get("under", {})
+	return cfg.zr_e_ug_real and not (under.get("strata", []) as Array).is_empty()
+
+
 ## Lays the plate on `run` (gs.street_run()) under pose `pose` (BStreetStage.run_pose): section with `slots` (BStreetStage
 ## under_slot records plus kind / kit), the shop band (skipping `room_boxes`' storefronts), the roof props, and with `look`
 ## the street look held every frame. `bm`: the city map (the frontage lots past the run's ends, the block depth).
@@ -50,7 +63,9 @@ func show(bm: BCityMap, run: Dictionary, pose: Dictionary, slots: Array[Dictiona
 	var cfg: CityConfig = city.cfg
 	var m: CityModel = city.model
 	var sec: Dictionary = pose["section"]
-	if cfg.zr_e_on and cfg.zr_e_cut_on and cfg.zr_e_cut_earth_on:
+	if s8_section_draws(cfg, pose):
+		rooms3d.show_section({})  # S8R: the S8 section (PG8a's plan) draws below grade; the fixed two-tier gallery is only the fallback
+	elif cfg.zr_e_on and cfg.zr_e_cut_on and cfg.zr_e_cut_earth_on:
 		rooms3d.show_section({})  # netrun E11: the section plane and its ground block (CityStreetRooms earth) replace the B4 section
 	elif cfg.zr_e_on and cfg.zr_e_section_live_only and slots.is_empty():
 		rooms3d.show_section({})  # art lane A (netrun E4): no live section room, no section between the camera and the frontage
