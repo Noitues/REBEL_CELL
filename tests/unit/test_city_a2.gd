@@ -320,20 +320,43 @@ func test_open_land_corridors_and_sprawl() -> void:
 	assert_eq(past_built, 0, "no sprawl far past the outer ring")
 	var ring_lots: Array = p.a2.road_lots.get(&"road_000", p.a2.road_lots.get("road_000", []))
 	assert_gt(ring_lots.size(), 0, "R1's lots")
-	var in_corridor := 0
-	for l: Vector2i in ring_lots:
-		for d: Vector2i in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]:
-			var q := l + d
-			if R.has_point(q) and kind[(q.y - R.position.y) * R.size.x + (q.x - R.position.x)] == CityA2Builder.K_BUILDING \
-					and not CityA2Builder._near_site(p, q):
-				in_corridor += 1
-	assert_eq(in_corridor, 0, "the ring's deck runs over open ground")
+	# DENSE1: the clearing is the deck's own footprint plus a small clearance (`city_a2_corridor_m`), no longer a lot ring round the road's
+	# lots, so a building may stand on a lot beside a deck. What stays: no building lot touches a ring / motorway / truck deck's footprint
+	# (half DECK_HALF_M each side of the polyline; the piers stand on that line), a Site's own neighbourhood aside.
+	assert_eq(_buildings_under_decks(p, kind, R), 0, "the ring's deck runs over open ground: no building on a deck or its piers")
 	for l: Vector2i in p.a2_sites:
 		var built := CityGenFixture.site_has_building(CityA2Builder.lots_for(p, _cfg, NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0), l, CITY_CONFIG.art_site_bid_reach_lots)
 		assert_true(built, "Site %s keeps a building (surface or underground)" % l)
 	CityA2Builder.forget()
 	var again := CityA2Builder.lots_for(p, _cfg, NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0)
 	assert_eq(again["kind"], kind, "the same lots again")
+
+
+const DECK_HALF_M := 20.0  # the elevated roads are 40 m wide (plan metres)
+
+
+## DENSE1: the count of building lots (a Site's neighbourhood aside) whose square touches a highway deck's footprint.
+func _buildings_under_decks(p: CityPlan, kind: PackedByteArray, R: Rect2i) -> int:
+	var half := DECK_HALF_M / p.a2.metres_per_lot
+	var bad := 0
+	var seen := {}
+	for cor: Dictionary in CityA2Corridors.polylines(p, CITY_CONFIG):
+		if cor["class"] != &"highway":
+			continue
+		var pts: PackedVector2Array = cor["points"]
+		for s in pts.size() - 1:
+			var a := pts[s]
+			var b := pts[s + 1]
+			for j in range(floori(minf(a.y, b.y) - half), floori(maxf(a.y, b.y) + half) + 1):
+				for i in range(floori(minf(a.x, b.x) - half), floori(maxf(a.x, b.x) + half) + 1):
+					var l := Vector2i(i, j)
+					if seen.has(l) or not R.has_point(l):
+						continue
+					if CityA2Corridors.seg_square_dist(a, b, i, j) < half and kind[(j - R.position.y) * R.size.x + (i - R.position.x)] == CityA2Builder.K_BUILDING \
+							and not CityA2Builder._near_site(p, l):
+						seen[l] = true
+						bad += 1
+	return bad
 
 
 ## Placement audit (round 16): highway traffic dashes ride their deck. Every road_glow vertex is either at street level (under 1 BU, the avenue lines) or at or over the lowest elevated deck lift: nothing floats between the ground and a deck.
