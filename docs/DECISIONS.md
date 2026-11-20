@@ -15430,3 +15430,32 @@ or parks or fountains or monuments or something." Then: "Lets make the changes p
   New stream `CITY_OPEN_LOTS_STREAM` (per-lot draws, never advances another stream).
 - PG6b correction (2026-11-19, measured on port-b/pg6b): raid and netrun rules did NOT move. test_b_city_map, test_raid_golden, test_b_city_underground, test_b3_raid_map_route, test_city_parcels, test_co2_cohesion, test_city_plate_parity, test_city_pg2, test_city_scale_pg5 (buildings seed 1: 16145, band 85-115 % of the plate's 14640, unchanged), test_city_thread_determinism, test_city_underground_seat, test_city_building_fields and test_city_open_lots all pass alone, unchanged; test_rules_only_hash_is_the_pre_pg4_one holds. Raid placement reads road cells and cells beside a road, not built lots. The one re-pin is test_b_street_run_side BASE_RUNS_SHA (11478840... -> b387da48...): the NS1 pref-0 runs seat on S5 parcels, which the ring fill moved; the rules hash did not, so only the city seating changed.
   Budgets (machine never quiet: 2-3 other Godot processes ran for 25 min; measured anyway, base = open_fill off, back to back). 24-seed sweep (best of two per seed): base median 2.373 / 2.566 s, after 2.151 / 2.542 s (p95 2.93 / 2.99 vs 2.88 / 3.29): no measurable delta under load; the absolute 2.0 s is over for the base too (the 200-seed test_city_a2_sweep is a known load-sensitive budget). city_lab --perf=5 solace:city seed 1, 1920x1080 q2, 4 runs each: frame_avg after 15.07 / 20.25 / 12.33 / 13.54 ms (median 14.3), base 15.25 / 13.89 / 17.82 / 11.35 (median 14.6); city_cpu median 10.2 vs 9.2 ms; draws 6600 vs 6070 (+8.7 %), prims 10.13 M vs 9.53 M (+6.3 %). Under the 16.7 ms frame in the median; the draw and prim deltas (deterministic) are under 10 %, the open-lot props are one mesh (one draw). No trim, no budget raised.
+
+## A-208 city kit 1: signs, holo ads, storefronts, clutter, beacons, steam as a switchable kit; every piece ships OFF (art/city-kit-1, 2026-11-19)
+- What: `CityKit208` (pure plan in the CityNeonKit quad format, deterministic per building key) + `CityKitLayer` (two meshes beside the
+  city neon) + `CityKitConfigData` / `content/config/city/city_kit.tres` (RECIPE "A-208" sections 6, 7, 9, 10 in metres). Pieces, each with
+  its own switch, LOD floor (screen px per BU, ortho only, read by city_neon / city_neon_haze through the phase channel) and per-chunk cap:
+  blades + wall / roof billboards, holo (corp-tower roof holos, over-street holo ads by wealthy blocks), storefront bands (bays, vacancy,
+  fascia, awnings), clutter (wall AC, tanks, antennas, dishes, laundry, cables; x clutter_k, none in the corp precinct), roof string lights,
+  beacons (amber / white roof corners; mast tips recoloured), steam (roof vents, manholes; rc_time, static under reduce motion).
+- Ads are abstract layouts only (glyph block + type lines, stripes, two blocks, ring + block), drawn by the shader: A-213 holds by
+  construction. Palette has no red (validate refuses one, A-214).
+- The PG5c placement guard is reused (`CityNeonKit._inside_other`): wall items skip walls a neighbour stands against.
+- Hook: `CityView3D._build_neon` is build's; art did not edit it. The two-line hook (mast recolour in place + `CityKitLayer.attach`) is
+  handed over at D:/rc_tmp/city_kit/hooks/city_view_kit208.patch. Until it lands nothing draws in the game; the capture tool attaches the
+  layer itself.
+- Panel (3 STYLE + 3 HOUSE, REFS=raid_city, seed 7; D:/rc_tmp/critic/trajectory.md "city_kit"):
+  - city_kit1a, all pieces on: STYLE +0.1 / 0 / 0 / +0.1 (street / district / map / kf), HOUSE -0.5 / -0.2 / 0 / -0.6. HOUSE judges name the
+    wall ad boards ("plain-rectangle plates") and the string lights ("dotted roof outlines").
+  - city_kit1b, billboards + lights off (b1) and signs only (b2): STYLE -0.1 / 0, HOUSE 0 / +0.2.
+  - No piece raises STYLE beyond noise, so by the lane rule every piece ships OFF (`kit_on` stays true so a piece can be switched on alone).
+- Frame time (map pose, city GPU ms, seeds 1 / 7 / 11, everything on): 10.85 / 9.83 / 9.98 before, 9.74 / 10.74 / 10.23 after (within
+  +1.0 ms; the loaded machine makes frame_avg noisy). Plan + mesh cost at load: about 1.7 s + 2.9 s with everything on (seed 7, 74k quads,
+  headless/loaded machine); 0 with the shipped defaults.
+
+### Open questions for the designer (art city kit 1)
+1. The STYLE gap to the keyframe is not the kit at the census poses: all six STYLE judges name cold blue-violet bodies, unlit streets and
+   empty voids (the look lane's ramp / post, and the street glow), not missing signs. Kit pieces are tiny at map (1300) and district (440).
+2. Several judges read thin dark rooftop posts (the shipped roof props / masts, present before the kit too) as possible figures (A-213).
+3. Beacon recolour (no red aircraft lights, RECIPE 6) was not judged on its own; it is a rule-compliance change and could ship ON by
+   designer call.

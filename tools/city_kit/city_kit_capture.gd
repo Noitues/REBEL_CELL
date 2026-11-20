@@ -108,7 +108,9 @@ func _on_model() -> void:
 	var t0 := Time.get_ticks_usec()
 	var quads := CityKit208.plan(view.cfg, kc, shown, view.model.fields, view.model.streets, func(l: Vector2) -> float: return view.model.ground_at(l), view.model.city_seed)
 	var plan_ms := (Time.get_ticks_usec() - t0) / 1000.0
-	_kf_at = _densest(quads, shown)
+	# The kf framing always comes from the shipped config (pieces switched off with --off do not move it).
+	var full := quads if String(_args.get("off", "")).is_empty() else CityKit208.plan(view.cfg, CityKitConfigData.shipped(), shown, view.model.fields, view.model.streets, func(l: Vector2) -> float: return view.model.ground_at(l), view.model.city_seed)
+	_kf_at = _densest(full, shown)
 	print("KITCAP kf at %s" % str(_kf_at))
 	if _args.get("kit", "1") != "0":
 		var t1 := Time.get_ticks_usec()

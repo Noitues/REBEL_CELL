@@ -20,6 +20,8 @@ const AD_LAYOUTS: Array[StringName] = [&"glyph_text", &"stripes", &"two_blocks",
 @export var holo_on: bool = true
 @export var storefront_on: bool = true
 @export var clutter_on: bool = true
+## The roof string lights (part of the clutter piece, with their own switch).
+@export var lights_on: bool = true
 @export var beacon_on: bool = true
 @export var life_on: bool = true
 

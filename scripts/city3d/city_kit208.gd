@@ -567,7 +567,7 @@ static func _clutter(cfg: CityConfig, kc: CityKitConfigData, prisms: Array[Dicti
 		_laundry(kc, out, n, key, spot.call(70), roof, mb)
 	if ck > 0.0 and _u(key, 71) < kc.cable_share * ck and _take(caps, &"clutter", chunk, kc.cap_clutter):
 		_cable(cfg, kc, out, prisms, by_lot, n, b, roof, mb)
-	if _u(key, 72) < kc.roof_lights_share * maxf(ck, kc.roof_lights_floor_k) and _take(caps, &"lights", chunk, kc.cap_lights):
+	if kc.lights_on and _u(key, 72) < kc.roof_lights_share * maxf(ck, kc.roof_lights_floor_k) and _take(caps, &"lights", chunk, kc.cap_lights):
 		_roof_lights(kc, out, n, key, poly, c, tp, roof, mb)
 
 

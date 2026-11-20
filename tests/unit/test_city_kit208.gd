@@ -13,7 +13,9 @@ var _kc: CityKitConfigData
 
 func before_all() -> void:
 	_m = CityModel.build(CITY_CONFIG, SEED)
-	_kc = CityKitConfigData.shipped()
+	_kc = CityKitConfigData.shipped().duplicate() as CityKitConfigData
+	for p: String in ["blades", "billboards", "holo", "storefront", "clutter", "lights", "beacon", "life"]:
+		_kc.set("%s_on" % p, true)
 
 
 func _plan(kc: CityKitConfigData) -> Array[Dictionary]:
@@ -27,11 +29,15 @@ func _sig(quads: Array[Dictionary]) -> String:
 	return "\n".join(parts).md5_text()
 
 
-func test_shipped_config_loads_with_every_piece_on() -> void:
-	assert_not_null(_kc, "city_kit.tres loads")
-	assert_true(_kc.kit_on, "the kit ships on")
-	assert_eq(_kc.palette.size(), 7, "RECIPE 6 palette")
-	assert_eq(_kc.beacon_cols.size(), 2, "amber and white beacons")
+func test_shipped_config_loads_and_its_defaults_follow_the_panel() -> void:
+	var kc := CityKitConfigData.shipped()
+	assert_not_null(kc, "city_kit.tres loads")
+	assert_eq(kc.validate().size(), 0)
+	assert_eq(kc.palette.size(), 7, "RECIPE 6 palette")
+	assert_eq(kc.beacon_cols.size(), 2, "amber and white beacons")
+	# kit1 panels (city_kit1a / 1b): no piece beat before on STYLE, so every piece ships off and the shipped plan is empty.
+	var shipped := CityKit208.plan(CITY_CONFIG, kc, _m.prisms, _m.fields, _m.streets, func(l: Vector2) -> float: return _m.ground_at(l), SEED)
+	assert_eq(shipped.size(), 0, "shipped defaults draw nothing (before = today)")
 
 
 func test_plan_is_deterministic_and_places_every_piece() -> void:
@@ -46,7 +52,7 @@ func test_plan_is_deterministic_and_places_every_piece() -> void:
 
 func test_each_switch_turns_its_piece_off() -> void:
 	var pairs := {"blades_on": ["kit_blade"], "billboards_on": ["kit_billboard"], "holo_on": ["kit_holo"], "storefront_on": ["kit_store"],
-		"clutter_on": ["kit_clutter", "kit_lights"], "beacon_on": ["kit_beacon"], "life_on": ["kit_steam"]}
+		"clutter_on": ["kit_clutter", "kit_lights"], "lights_on": ["kit_lights"], "beacon_on": ["kit_beacon"], "life_on": ["kit_steam"]}
 	for sw: String in pairs:
 		var kc := _kc.duplicate() as CityKitConfigData
 		kc.set(sw, false)
