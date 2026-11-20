@@ -1,0 +1,137 @@
+extends Control
+## Art city kit 1: the city view of one seed at the plate census poses (map, district, street) with the kit layer on or off
+## (`CityKitLayer.attach` after `model_ready`, as build's hook would), one PNG per pose, and a frame-time probe at the map pose.
+## Windowed only, through python tools/run_windowed.py --log <file> -- res://tools/city_kit/city_kit_capture.tscn -- --seed=7 --out=<dir>
+##   [--kit=0] [--perf=8] [--poses=map,district,street] [--size=WxH] [--settle=<frames>] [--off=blades,holo,...] (pieces switched off).
+## The A-208 look (CityLookApply) is left as shipped.
+
+const ZOOMS := {&"map": 1300.0, &"district": 440.0, &"street": 160.0, &"kf": 220.0}
+const SETTLE_DEFAULT := 40
+
+var _args: Dictionary = {}
+var _poses: Array[StringName] = []
+var _i := -1
+var _frame := 0
+var _perf: Dictionary = {}
+var _lots: Dictionary = {}
+var view: CityView3D
+## The "kf" pose (the A-208 keyframe's raid framing, ortho 220): the centre of the 6 x 6 lot window holding the most storefront and
+## blade quads of the kit plan (deterministic: ties to the lowest lot), so the kit is framed where it is densest.
+var _kf_at := Vector2.ZERO
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--") and a.contains("="):
+			var kv := a.trim_prefix("--").split("=", true, 1)
+			_args[kv[0]] = kv[1]
+	for p in String(_args.get("poses", "map,district,street")).split(","):
+		_poses.append(StringName(p))
+	var wh := String(_args.get("size", "1920x1080")).split("x")
+	DisplayServer.window_set_size(Vector2i(int(wh[0]), int(wh[1])))
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var sd := int(_args.get("seed", "7"))
+	var plan := CityPlan.for_seed(sd)
+	_lots = CityA2Builder.lots_for(plan, CityPlan.plan_config(), NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0 / CityView3D.CONFIG.height_px_bu)
+	view = CityView3D.new()
+	view.city_seed = sd
+	view.size = DisplayServer.window_get_size()
+	add_child(view)
+	var r := TextureRect.new()
+	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	r.texture = view.get_texture()
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	add_child(r)
+	view.model_ready.connect(_on_model, CONNECT_ONE_SHOT)
+	print("KITCAP start seed=%d kit=%s" % [sd, _args.get("kit", "1")])
+
+
+func _next() -> void:
+	_i += 1
+	_frame = 0
+	if _i >= _poses.size():
+		get_tree().quit()
+		return
+	var pose := _poses[_i]
+	var at := _kf_at if pose == &"kf" else Vector2(CityPlateCensus.pose_rect(view.model, pose, _lots).get_center())
+	var sz := Vector2(DisplayServer.window_get_size())
+	view.set_iso(CityIsoCamera.make(view.cfg, view.lot_world(at), float(ZOOMS.get(pose, 440.0)), sz))
+	view.set_network(null)
+	print("KITCAP pose %s at %s" % [pose, str(at)])
+
+
+func _process(_d: float) -> void:
+	if _i < 0 or _i >= _poses.size():
+		return
+	_frame += 1
+	var settle := int(_args.get("settle", str(SETTLE_DEFAULT)))
+	if _frame == settle:
+		var path := "%s/%s_s%s.png" % [String(_args["out"]), _poses[_i], String(_args.get("seed", "7"))]
+		view.get_texture().get_image().save_png(path)
+		print("KITCAP shot %s" % path)
+		if not (_args.has("perf") and _poses[_i] == &"map"):
+			_next()
+		return
+	if _frame > settle and _args.has("perf") and _poses[_i] == &"map":
+		_probe()
+
+
+func _probe() -> void:
+	var now := Time.get_ticks_usec()
+	if _perf.is_empty():
+		RenderingServer.viewport_set_measure_render_time(view.get_viewport_rid(), true)
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		Engine.max_fps = 0
+		_perf = {"t0": now, "last": now, "n": 0, "max": 0.0, "gpu": 0.0}
+		return
+	var dt := (now - int(_perf["last"])) / 1000.0
+	_perf["last"] = now
+	_perf["n"] = int(_perf["n"]) + 1
+	_perf["max"] = maxf(float(_perf["max"]), dt)
+	_perf["gpu"] = float(_perf["gpu"]) + RenderingServer.viewport_get_measured_render_time_gpu(view.get_viewport_rid())
+	if now - int(_perf["t0"]) >= int(float(_args["perf"]) * 1000000.0):
+		var n := float(_perf["n"])
+		print("KITCAP PERF pose=map seed=%s kit=%s tier=%d frames=%d frame_avg_ms=%.2f frame_max_ms=%.2f city_gpu_ms=%.2f" % [
+			String(_args.get("seed", "7")), _args.get("kit", "1"), int(view.quality["tier"]), int(n),
+			(now - int(_perf["t0"])) / 1000.0 / n, float(_perf["max"]), float(_perf["gpu"]) / n])
+		_perf = {}
+		_next()
+
+
+## Attaches the kit layer (unless --kit=0), with the pieces named in --off switched off, then starts the poses. The plan is made with
+## the kit on or off, so the "kf" pose frames the same spot in both.
+func _on_model() -> void:
+	var kc := (CityKitConfigData.shipped().duplicate() as CityKitConfigData)
+	for p in String(_args.get("off", "")).split(",", false):
+		kc.set("%s_on" % p, false)
+	var shown := CityKitLayer.shown_prisms(view, view.model)
+	var t0 := Time.get_ticks_usec()
+	var quads := CityKit208.plan(view.cfg, kc, shown, view.model.fields, view.model.streets, func(l: Vector2) -> float: return view.model.ground_at(l), view.model.city_seed)
+	var plan_ms := (Time.get_ticks_usec() - t0) / 1000.0
+	_kf_at = _densest(quads, shown)
+	print("KITCAP kf at %s" % str(_kf_at))
+	if _args.get("kit", "1") != "0":
+		var t1 := Time.get_ticks_usec()
+		var root := CityKitLayer.attach(view, view.model, shown, kc)
+		print("KITCAP kit attached=%s plan_ms=%.1f attach_ms=%.1f quads=%d census=%s" % [str(root != null), plan_ms, (Time.get_ticks_usec() - t1) / 1000.0, quads.size(), str(CityKit208.census(quads))])
+	_next()
+
+
+## The "kf" pose centre from `quads` (see `_kf_at`).
+func _densest(quads: Array[Dictionary], shown: Array[Dictionary]) -> Vector2:
+	var count := {}
+	for q: Dictionary in quads:
+		if not (String(q["cat"]) in ["kit_store", "kit_blade", "kit_billboard"]) or int(q["own"]) < 0:
+			continue
+		var p: Vector2i = (shown[int(q["own"])]["cell"] as Rect2i).position
+		var c := Vector2i(floori(p.x / 6.0), floori(p.y / 6.0))
+		count[c] = int(count.get(c, 0)) + 1
+	var best := Vector2i.ZERO
+	var bn := -1
+	var keys: Array = count.keys()
+	keys.sort()
+	for k: Vector2i in keys:
+		if int(count[k]) > bn:
+			bn = int(count[k])
+			best = k
+	return Vector2(best * 6) + Vector2(3.0, 3.0)

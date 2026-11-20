@@ -1,0 +1,192 @@
+class_name CityKitConfigData
+extends Resource
+## Art city kit 1 (A-208 keyframe, RECIPE "A-208" sections 6, 7, 9, 10): the numbers of the city's sign / clutter / life kit
+## (`CityKit208`): blade signs and wall / roof billboards, holo ads, storefronts, roof and wall clutter, the beacon recolour and the
+## steam life layer. Every piece has its own switch. Lengths are metres (converted with `CityConfig.fr_m_per_bu`). Read-only at
+## runtime; the shipped values live in `content/config/city/city_kit.tres`.
+##
+## clutter_k = clamp((clutter_wealth - wealth) / clutter_span, 0, 1) multiplies every clutter share (poor = more clutter).
+## Each piece's quads carry a distance LOD (`lod_px_*`: the least screen pixels per BU at which the piece still draws, read by
+## `city_neon.gdshader` on an orthographic camera) and a per-chunk cap (`cap_*` per `CityConfig.chunk_lots` square).
+
+const CONFIG_PATH := "res://content/config/city/city_kit.tres"
+## The ad layouts a billboard or holo can take: logos, type and abstract product shapes only (A-213: no figures, no faces).
+const AD_LAYOUTS: Array[StringName] = [&"glyph_text", &"stripes", &"two_blocks", &"logo_ring"]
+
+@export_group("Switches")
+@export var kit_on: bool = true
+@export var blades_on: bool = true
+@export var billboards_on: bool = true
+@export var holo_on: bool = true
+@export var storefront_on: bool = true
+@export var clutter_on: bool = true
+@export var beacon_on: bool = true
+@export var life_on: bool = true
+
+@export_group("Palette")
+## The sign palette (RECIPE 6: pink, cyan, amber, violet, mint, cream, Halcyon); no red (A-214).
+@export var palette: Array[Color] = []
+## Warm / cream storefront colours, and the muted awning colours.
+@export var fascia_warm: Array[Color] = []
+@export var awning_cols: Array[Color] = []
+## Dark backing of a sign box (emission), and the clutter body tones (top, side).
+@export var backing: Color = Color(0.025, 0.025, 0.035)
+@export var clutter_top: Color = Color(0.15, 0.15, 0.17)
+@export var clutter_side: Color = Color(0.07, 0.07, 0.09)
+
+@export_group("Blades")
+## Street class (CityStreetsConfigData.CLASSES) -> the share of a front's blade slots that carry a blade.
+@export var blade_share: Dictionary = {&"arterial": 0.60, &"collector": 0.50, &"local": 0.35, &"lane": 0.30}
+@export var blade_old_k: float = 1.3
+@export var blade_old_age: float = 0.5
+@export var blade_every_m: float = 8.0
+@export var blade_min_h_m: float = 6.0
+@export var blade_w_m: float = 1.3
+@export var blade_h_m: Vector2 = Vector2(5.0, 10.0)
+@export var blade_z0_m: float = 3.5
+## Glyph pitch (m) up the blade, and the share of glyph blocks left out (the blade reads as lettering).
+@export var blade_glyph_m: float = 1.1
+@export var blade_glyph_gap: float = 0.15
+@export var blade_dead: float = 0.12
+@export var blade_flicker: float = 0.10
+@export var dead_k: float = 0.10
+@export var flicker_k: float = 0.45
+@export var blade_gain: float = 1.4
+
+@export_group("Billboards")
+## Look land use -> wall billboard share (`_else` for the rest).
+@export var billboard_wall_share: Dictionary = {&"commercial": 0.60, &"cbd": 0.60, &"mixed": 0.60, &"_else": 0.45}
+@export var billboard_min_storeys: int = 4
+@export var billboard_w_m: Vector2 = Vector2(7.0, 14.0)
+@export var billboard_aspect: Vector2 = Vector2(0.45, 0.7)
+@export var billboard_base: Vector2 = Vector2(0.45, 0.70)
+@export var billboard_gain: float = 1.25
+## A tower (at least `billboard_tower_storeys`) takes a board of this share of its wall's width, at most `billboard_tower_max_m`.
+@export var billboard_tower_storeys: int = 12
+@export var billboard_tower_share: Vector2 = Vector2(0.35, 0.6)
+@export var billboard_tower_max_m: float = 32.0
+## Roof billboards on legs: buildings of at most `billboard_roof_max_storeys` on an arterial front.
+@export var billboard_roof_share: float = 0.35
+@export var billboard_roof_max_storeys: int = 6
+@export var billboard_roof_leg_m: float = 2.5
+
+@export_group("Holo")
+## Roof holo: corp towers, and cbd office towers at the smaller share; cantilevered `holo_gap_m` over the roof.
+@export var holo_corp: float = 1.0
+@export var holo_cbd: float = 0.15
+@export var holo_gap_m: float = 2.8
+@export var holo_w_m: Vector2 = Vector2(12.0, 18.0)
+@export var holo_h_m: Vector2 = Vector2(9.0, 14.0)
+## Over-street holo ads near wealthy blocks: a building at or over `holo_street_min_wealth` on a front of at most `holo_street_class`
+## (index into CLASSES; collector = 2) takes one at `holo_street_share`, over its street `holo_street_z_m` up.
+@export var holo_street_share: float = 0.07
+@export var holo_street_min_wealth: float = 0.6
+@export var holo_street_class: int = 2
+@export var holo_street_z_m: Vector2 = Vector2(14.0, 22.0)
+@export var holo_gain: float = 1.5
+
+@export_group("Storefront")
+## Every street front of a `retail_ground` building: a lit band (`storefront_band_m`), a neon fascia strip (`storefront_fascia_m`), an
+## awning outside the corp precinct; a shop bay every `storefront_bay_m`.
+@export var storefront_band_m: Vector2 = Vector2(0.3, 2.4)
+@export var storefront_fascia_m: Vector2 = Vector2(2.6, 3.2)
+@export var storefront_bay_m: float = 6.0
+@export var storefront_gain: float = 1.35
+@export var storefront_warm_share: float = 0.6
+@export var storefront_vacancy: float = 0.10
+@export var awning_share: float = 0.45
+@export var awning_depth_m: float = 1.4
+
+@export_group("Clutter")
+@export var clutter_wealth: float = 0.6
+@export var clutter_span: float = 0.4
+## Shares (each x clutter_k; tanks and string lights keep a floor).
+@export var ac_per_bay: float = 0.10
+@export var ac_bay_m: float = 3.3
+## At most this many wall AC units per building.
+@export var ac_max: int = 4
+@export var tank_share: float = 0.40
+@export var tank_floor_k: float = 0.3
+@export var antenna_share: float = 0.35
+@export var dish_share: float = 0.30
+@export var roof_lights_share: float = 0.45
+@export var roof_lights_floor_k: float = 0.35
+@export var roof_light_every_m: float = 1.1
+@export var roof_light_cols: Array[Color] = []
+## At most this many dots per string of roof lights.
+@export var roof_light_max: int = 20
+@export var laundry_share: float = 0.35
+@export var cloth_cols: Array[Color] = []
+@export var cable_share: float = 0.25
+## Only roofs at least this wide (m) each way carry roof clutter; the least building height (m) for wall AC units.
+@export var roof_min_side_m: float = 5.2
+@export var wall_ac_min_h_m: float = 6.0
+
+@export_group("Beacons")
+## Tall buildings (at least `beacon_min_m`) carry beacons on their roof corners; mast tips are recoloured too (amber or white).
+@export var beacon_min_m: float = 45.0
+@export var beacon_cols: Array[Color] = []
+@export var beacon_size_m: float = 0.9
+@export var beacon_gain: float = 1.6
+
+@export_group("Life")
+## Steam: roof vents (`vent_share` x clutter_k) and manholes (`manhole_share` of street lots) as rising additive puffs.
+@export var vent_share: float = 0.30
+@export var manhole_share: float = 0.06
+@export var steam_col: Color = Color(0.78, 0.78, 0.88)
+@export var steam_gain: float = 0.35
+@export var steam_w_m: float = 4.0
+@export var steam_h_m: float = 14.0
+
+@export_group("LOD and caps")
+## Least screen px per BU at which a piece draws (0 = always); per-chunk caps.
+@export var lod_px_blade: float = 0.9
+@export var lod_px_billboard: float = 0.5
+@export var lod_px_holo: float = 0.0
+@export var lod_px_storefront: float = 0.9
+@export var lod_px_clutter: float = 2.0
+@export var lod_px_lights: float = 1.2
+@export var lod_px_beacon: float = 0.0
+@export var lod_px_life: float = 1.2
+@export var cap_blades: int = 10
+@export var cap_billboards: int = 3
+@export var cap_holo: int = 1
+@export var cap_storefront: int = 16
+@export var cap_clutter: int = 10
+@export var cap_lights: int = 3
+@export var cap_steam: int = 2
+
+
+## The shipped config (a fresh default one when the file is missing).
+static func shipped() -> CityKitConfigData:
+	if ResourceLoader.exists(CONFIG_PATH):
+		return load(CONFIG_PATH) as CityKitConfigData
+	return CityKitConfigData.new()
+
+
+## clutter_k of a building of `wealth` (0 at or over `clutter_wealth`).
+func clutter_k(wealth: float) -> float:
+	return clampf((clutter_wealth - wealth) / maxf(clutter_span, 0.001), 0.0, 1.0)
+
+
+## The problems of this config (empty when valid): non-empty palettes, no red emitter (A-214), sane ranges, caps of at least 1.
+func validate() -> Array[String]:
+	var out: Array[String] = []
+	for nm: String in ["palette", "fascia_warm", "awning_cols", "roof_light_cols", "cloth_cols", "beacon_cols"]:
+		var cols: Array = get(nm)
+		if cols.is_empty():
+			out.append("%s is empty" % nm)
+		for c: Color in cols:
+			var hd := c.h * 360.0
+			if c.s > 0.35 and (hd < 20.0 or hd > 345.0):
+				out.append("%s holds a red colour %s (A-214)" % [nm, str(c)])
+	for nm: String in ["blade_h_m", "billboard_w_m", "billboard_aspect", "billboard_base", "billboard_tower_share", "holo_w_m", "holo_h_m", "holo_street_z_m", "storefront_band_m", "storefront_fascia_m"]:
+		var v: Vector2 = get(nm)
+		if v.x <= 0.0 or v.y < v.x:
+			out.append("%s must be 0 < x <= y" % nm)
+	if clutter_span <= 0.0 or blade_every_m <= 0.0 or storefront_bay_m <= 0.0 or roof_light_every_m <= 0.0 or ac_bay_m <= 0.0:
+		out.append("spans and spacings must be positive")
+	for nm: String in ["cap_blades", "cap_billboards", "cap_holo", "cap_storefront", "cap_clutter", "cap_lights", "cap_steam"]:
+		if int(get(nm)) < 1:
+			out.append("%s must be at least 1" % nm)
+	return out

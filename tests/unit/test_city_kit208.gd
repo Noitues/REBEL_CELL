@@ -1,0 +1,168 @@
+extends GutTest
+## Art city kit 1 (tier fast): CityKit208 on the real seed-7 city. Deterministic; every piece obeys its switch; per-chunk caps hold;
+## the ads are abstract layouts only (A-213: no figures, no faces) and no emitter is red (A-214); clutter grows as wealth falls and the
+## corp precinct carries none; wall items keep out of neighbouring buildings (PG5c); mast tips turn amber / white; the LOD floor
+## round-trips through the phase channel and leaves non-kit phases alone.
+
+const CITY_CONFIG := preload("res://content/config/city_config.tres")
+const SEED := 7
+
+var _m: CityModel
+var _kc: CityKitConfigData
+
+
+func before_all() -> void:
+	_m = CityModel.build(CITY_CONFIG, SEED)
+	_kc = CityKitConfigData.shipped()
+
+
+func _plan(kc: CityKitConfigData) -> Array[Dictionary]:
+	return CityKit208.plan(CITY_CONFIG, kc, _m.prisms, _m.fields, _m.streets, func(l: Vector2) -> float: return _m.ground_at(l), SEED)
+
+
+func _sig(quads: Array[Dictionary]) -> String:
+	var parts := PackedStringArray()
+	for q: Dictionary in quads:
+		parts.append("%s|%s|%s|%.4f|%d" % [q["cat"], str(q["pts"]), str(q["cols"][0]), float(q["phase"]), int(q["mode"])])
+	return "\n".join(parts).md5_text()
+
+
+func test_shipped_config_loads_with_every_piece_on() -> void:
+	assert_not_null(_kc, "city_kit.tres loads")
+	assert_true(_kc.kit_on, "the kit ships on")
+	assert_eq(_kc.palette.size(), 7, "RECIPE 6 palette")
+	assert_eq(_kc.beacon_cols.size(), 2, "amber and white beacons")
+
+
+func test_plan_is_deterministic_and_places_every_piece() -> void:
+	var a := _plan(_kc)
+	var b := _plan(_kc)
+	assert_eq(a.size(), b.size())
+	assert_eq(_sig(a), _sig(b), "same seed, same quads")
+	var cen := CityKit208.census(a)
+	for cat in ["kit_blade", "kit_billboard", "kit_holo", "kit_store", "kit_clutter", "kit_lights", "kit_beacon", "kit_steam"]:
+		assert_gt(int(cen.get(cat, 0)), 0, "seed 7 carries %s" % cat)
+
+
+func test_each_switch_turns_its_piece_off() -> void:
+	var pairs := {"blades_on": ["kit_blade"], "billboards_on": ["kit_billboard"], "holo_on": ["kit_holo"], "storefront_on": ["kit_store"],
+		"clutter_on": ["kit_clutter", "kit_lights"], "beacon_on": ["kit_beacon"], "life_on": ["kit_steam"]}
+	for sw: String in pairs:
+		var kc := _kc.duplicate() as CityKitConfigData
+		kc.set(sw, false)
+		var cen := CityKit208.census(_plan(kc))
+		for cat: String in pairs[sw]:
+			assert_eq(int(cen.get(cat, 0)), 0, "%s off leaves no %s" % [sw, cat])
+	var off := _kc.duplicate() as CityKitConfigData
+	off.kit_on = false
+	assert_eq(_plan(off).size(), 0, "kit_on off: nothing")
+
+
+func test_per_chunk_caps_hold() -> void:
+	var kc := _kc.duplicate() as CityKitConfigData
+	kc.cap_blades = 2
+	kc.cap_billboards = 1
+	kc.cap_holo = 1
+	var per := {}
+	for q: Dictionary in _plan(kc):
+		var cat := String(q["cat"])
+		# One sign quad (mode 7) per blade / board; a holo body is mode 4.
+		var head: bool = (cat in ["kit_blade", "kit_billboard"] and int(q["mode"]) == CityKit208.SIGN_MODE) or (cat == "kit_holo" and int(q["mode"]) == CityKit208.HOLO_MODE)
+		if not head:
+			continue
+		var ch := CityKit208._chunk_of(CITY_CONFIG, _m.prisms[int(q["own"])])
+		var k := "%s:%s" % [cat, str(ch)]
+		per[k] = int(per.get(k, 0)) + 1
+	assert_false(per.is_empty())
+	for k: String in per:
+		var cap := 2 if k.begins_with("kit_blade") else 1
+		assert_lte(int(per[k]), cap, "cap per chunk: %s" % k)
+
+
+func test_ads_are_abstract_layouts_and_no_emitter_is_red() -> void:
+	var banned := ["face", "figure", "person", "people", "portrait", "body", "human"]
+	for l: StringName in CityKitConfigData.AD_LAYOUTS:
+		for w: String in banned:
+			assert_false(String(l).contains(w), "A-213: layout %s is no figure" % l)
+	for key in 500:
+		assert_has(CityKitConfigData.AD_LAYOUTS, CityKit208.ad_layout(key))
+	var red := 0
+	for q: Dictionary in _plan(_kc):
+		var emit: Array = (q["cols"] as Array) + ([Color((q["ck"] as Color).r, (q["ck"] as Color).g, (q["ck"] as Color).b)] if q.has("ck") else [])
+		for c: Color in emit:
+			if c.v > 0.05 and CityKit208._is_red(c):
+				red += 1
+	assert_eq(red, 0, "A-214: no red emitter")
+	for c: Color in _kc.palette + _kc.fascia_warm + _kc.awning_cols + _kc.roof_light_cols + _kc.cloth_cols + _kc.beacon_cols:
+		assert_false(CityKit208._is_red(c), "palette colour %s is not red" % str(c))
+
+
+func test_clutter_grows_as_wealth_falls_and_skips_the_precinct() -> void:
+	var f := _m.fields
+	var by_own := {}
+	for q: Dictionary in _plan(_kc):
+		if String(q["cat"]) == "kit_clutter":
+			by_own[int(q["own"])] = int(by_own.get(int(q["own"]), 0)) + 1
+	var poor := [0, 0]
+	var rich := [0, 0]
+	for n in _m.prisms.size():
+		var bid := int(_m.prisms[n].get("bid", -1))
+		if bid < 0 or f.buildings.type[bid] == CityBuildings.NONE:
+			continue
+		if f.corp[bid] != &"":
+			assert_false(by_own.has(n), "no clutter in the corp precinct (prism %d)" % n)
+		var w := f.wealth[bid]
+		if w < 0.3:
+			poor[0] += int(by_own.get(n, 0))
+			poor[1] += 1
+		elif w >= _kc.clutter_wealth:
+			rich[0] += int(by_own.get(n, 0))
+			rich[1] += 1
+	assert_gt(poor[1], 0)
+	assert_gt(rich[1], 0)
+	assert_gt(float(poor[0]) / poor[1], 2.0 * float(rich[0]) / rich[1], "poor blocks carry more clutter: %s vs %s" % [str(poor), str(rich)])
+
+
+func test_wall_items_keep_out_of_neighbours() -> void:
+	var by_lot := CityNeonKit._prisms_by_lot(_m.prisms)
+	var bad := 0
+	var n := 0
+	for q: Dictionary in _plan(_kc):
+		if not (String(q["cat"]) in ["kit_blade", "kit_billboard", "kit_store"]):
+			continue
+		var pts: Array = q["pts"]
+		var mid := ((pts[0] as Vector3) + (pts[1] as Vector3)) * 0.5
+		n += 1
+		if CityNeonKit._inside_other(CITY_CONFIG, _m.prisms, by_lot, Vector2(mid.x, mid.z), int(q["own"]), (pts[0] as Vector3).y + 0.05):
+			bad += 1
+	assert_gt(n, 0)
+	assert_lt(float(bad) / n, 0.01, "PG5c guard: %d of %d wall quads stand inside a neighbour" % [bad, n])
+
+
+func test_mast_tips_turn_amber_or_white() -> void:
+	var masts := CityNeonKit.masts(CITY_CONFIG, _m.prisms)
+	var rc := CityKit208.recolour_beacons(_kc, masts)
+	assert_eq(rc.size(), masts.size())
+	var tips := 0
+	for q: Dictionary in rc:
+		if not bool(q.get("tip", false)):
+			continue
+		tips += 1
+		var c: Color = q["cols"][0]
+		var ok := false
+		for b: Color in _kc.beacon_cols:
+			var bb := b * _kc.beacon_gain
+			ok = ok or (absf(c.r - bb.r) < 0.01 and absf(c.g - bb.g) < 0.01 and absf(c.b - bb.b) < 0.01)
+		assert_true(ok, "tip is a beacon colour")
+	assert_gt(tips, 0)
+	assert_eq(CityKit208.mast_overdraw(_kc, masts).size(), tips, "one overdraw per tip")
+	assert_true(masts[0].has("mast"), "the inputs are not changed")
+
+
+func test_lod_floor_round_trips_and_leaves_plain_phases() -> void:
+	for lod: float in [0.0, 0.5, 1.2, 2.0]:
+		for ph: float in [0.0, 0.37, 0.99]:
+			var p := CityKit208.pack_phase(ph, lod)
+			assert_almost_eq(CityKit208.lod_of(p), lod, 0.001)
+			assert_almost_eq(fposmod(p, 16.0), ph * 0.999, 0.001)
+	assert_eq(CityKit208.lod_of(0.73), 0.0, "a neon phase (under 1) has no floor")
