@@ -52,3 +52,19 @@ override.cfg only while Godot starts) and the same main-checkout refusal.
   `get_tree().quit()` ends the server (the next capture starts a new one).
 - Request rules: `lab_request.gd` and `validate_request` in `lab_server.py`, checked against one shared case table
   (`lab_request_cases.json`) by `test_dev_tools.py` (LabServer) and `tests/unit/test_lab_server_request.gd`.
+
+### Frame cost and motion (same server, same scene and camera options)
+
+    python tools/dev/lab_server.py perf --scene res://tools/city/city_lab.tscn --pose solace:grid --size 1280x720 --measure 240
+    #  -> LAB_PERF frames=240 size=1280x720 gpu_ms p50= p95= max= | frame_ms p50= p95= max= | cpu_ms p95= | draws= prims= vram_mb= | budget=16.7 OK|OVER
+    python tools/dev/lab_server.py motion --scene res://tools/city/city_lab.tscn --pose solace:raid --every 6 --count 12 --out D:/rc_tmp/m.png
+    #  -> LAB_MOTION <png> WxH tiles=12 every=6 cols=4 tile=WxH ...
+
+- `perf` times `--measure` frames after the settle `--frames`, uncapped with vsync off (restored after). GPU / CPU ms are
+  RenderingServer's measured render times of the lab's viewport (`lab_viewport()` if the lab has it; city_lab returns its
+  CityView3D) plus the root viewport; `frame_ms` is wall time between frames. Verdict OVER when the GPU or frame p95 is
+  above `--budget-ms` (16.7). Use it on every look change: it is ~1-2 s warm. The quiet window is unfocused and off
+  screen, so treat numbers as relative (before / after on this machine), not as a player's frame rate.
+- `motion` grabs `--count` frames `--every` frames apart and tiles them row-major (left to right, top to bottom; at most
+  3840 px wide) into one PNG, so animation can be judged from one still. Measured 2026-11-20 on city_lab: 12 tiles
+  ~2.9 s warm; perf 1280x720 grid gpu p95 1.8 ms, netrun 1.7 ms, 1920x1080 grid 2.2 ms.

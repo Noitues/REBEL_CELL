@@ -284,6 +284,25 @@ class LabServer(unittest.TestCase):
                     self.ls.build_request(self._args(bad))
         self.assertEqual(self.ls.parse_size(" 64 x 32 "), [64, 32])
 
+    def test_perf_and_motion_requests(self):
+        req = self.ls.build_request(self._args(("cmd", "perf"), ("measure", 120), ("pose", "solace:grid")), rid="p")
+        self.assertEqual((req["cmd"], req["measure"]), ("perf", 120))
+        req = self.ls.build_request(self._args(("cmd", "motion"), ("every", 4), ("count", 9)), rid="m")
+        self.assertEqual((req["cmd"], req["every"], req["count"]), ("motion", 4, 9))
+        with self.assertRaises(ValueError):
+            self.ls.build_request(self._args(("cmd", "motion"), ("count", 1)))
+
+    def test_perf_line_verdict(self):
+        st = lambda p50, p95: {"p50": p50, "p95": p95, "max": p95 + 1, "mean": p50}
+        r = {"measured": 240, "size": [1280, 720], "gpu_ms": st(9.0, 12.0), "frame_ms": st(10.0, 14.0),
+             "cpu_ms": st(2.0, 3.0), "draws": 812.4, "prims": 1.2e6, "vram_mb": 900.0, "reused": True}
+        line = self.ls.format_perf(r, 16.7, 4100.0, 0.0)
+        self.assertTrue(line.startswith("LAB_PERF frames=240 size=1280x720"))
+        self.assertIn("gpu_ms p50=9.00 p95=12.00", line)
+        self.assertIn("budget=16.7 OK", line)
+        r["frame_ms"] = st(15.0, 19.4)  # the frame p95 alone can break the budget
+        self.assertIn("budget=16.7 OVER", self.ls.format_perf(r, 16.7, 4100.0, 0.0))
+
     def test_ids_sort_by_time(self):
         a = self.ls.new_id()
         time.sleep(0.01)
