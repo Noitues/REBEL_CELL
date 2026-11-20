@@ -630,6 +630,7 @@ func delete_slot(slot: String) -> void:
 ## resumes where it was instead of at its first turn.
 func _exit_tree() -> void:
 	CityPrewarm.finish_all()  # jack-in prewarm: release the finished worker tasks before shutdown
+	CityView3D.finish_jobs()  # QUIT1: and the city views' async model builds (exit crash 139)
 
 
 func _notification(what: int) -> void:

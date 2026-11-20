@@ -10,15 +10,22 @@ const SEED := 2
 
 var game: BGame = null
 var _saved_rule: int = 0
+var _saved_live: bool = false
 
 
 func before_each() -> void:
 	_saved_rule = TakeoverContent.shared().levers["routeRule"]
 	TakeoverContent.shared().levers["routeRule"] = 1
+	# QUIT1: the raid view's camera blend and hold-ups run on frame deltas while Motion animates; a script earlier in the
+	# shard that left `force_live` on (or a slow frame) moved the seated camera between the stops. The shape is asserted
+	# on the settled end state, so the motion is pinned off here.
+	_saved_live = Motion.force_live
+	Motion.force_live = false
 	game = add_child_autofree(load(SCENE).instantiate())
 
 
 func after_each() -> void:
+	Motion.force_live = _saved_live
 	TakeoverContent.shared().levers["routeRule"] = _saved_rule
 	BView.free_buried()
 
@@ -185,6 +192,13 @@ func test_at_stop_2_the_board_and_hero_ring_sit_on_stop_2() -> void:
 	assert_eq(int(g.raid.route_banner().get("stop", 0)), 2, "the raid is at stop 2, its plan")
 	game.refresh()
 	var v: BRaidView = game.view as BRaidView
+	# QUIT1: settle first (the layout's deferred passes, a camera blend still in flight): wait for the real condition, then
+	# lay the look once more so the stops and the ring are read from one settled state, never from a slow frame's.
+	MotionSkip.complete_all(game)
+	await BoundedWait.until(get_tree(), func() -> bool: return not v.blending(), 2.0)
+	assert_false(v.blending(), "the camera blend has ended")
+	v.look_skin().mark_dirty()
+	v.look_skin().flush()
 	var want: Vector2 = BRaidStage.target_lot(CityView3D.CONFIG, null, g.c, v.board.rs.grid)
 	assert_eq(v.target_lot(), want, "the view's raided lot is stop 2's grid")
 	assert_ne(v.target_lot(), first_lot, "not stop 1's")

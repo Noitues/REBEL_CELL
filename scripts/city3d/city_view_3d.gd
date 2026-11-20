@@ -141,6 +141,20 @@ var _host_paused: bool = false
 static var _jobs: Dictionary = {}
 
 
+## QUIT1: joins and releases every async model build still in `_jobs` (the group task of the layout recordings, the
+## layout-rules task). Called when the game exits (RunManager._exit_tree, beside CityPrewarm.finish_all): a quit
+## with a build running or a finished task never released crashed the engine at exit (exit 139 / 0xC0000005).
+## The workers build plain arrays and never call the render server, so waiting is safe.
+static func finish_jobs() -> void:
+	for k: String in _jobs.keys():
+		var job: Dictionary = _jobs[k]
+		if job.has("rules_task"):
+			WorkerThreadPool.wait_for_task_completion(int(job["rules_task"]))
+		elif job.has("task"):
+			WorkerThreadPool.wait_for_group_task_completion(int(job["task"]))
+	_jobs.clear()
+
+
 ## True where a 3D city can be drawn (not the headless test runner).
 static func can_render() -> bool:
 	return headless_build or DisplayServer.get_name() != "headless"
