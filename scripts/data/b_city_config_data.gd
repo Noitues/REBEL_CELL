@@ -32,9 +32,9 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 ## whole route drawn on the city map; `whole_route`: the window holds the whole route, cells grow to fit it.
 @export var road_cut: StringName = CUT_LAST_STRETCH
 ## Lots per raid cell side (whole_route: at least; the cells grow until the window holds the whole route).
-@export var raid_cell_lots_min: int = 2
+@export var raid_cell_lots_min: int = 1
 ## Lots per raid cell side of a site raid (a window round the site's own building).
-@export var site_raid_cell_lots: int = 2
+@export var site_raid_cell_lots: int = 1
 ## Two lane entries at least this many cells apart (Chebyshev).
 @export var raid_entry_gap: int = 3
 ## Coarser cells tried (one lot more each) when the validator refuses a cut, before lanes are dropped.
@@ -45,7 +45,7 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 ## geometry before RS1b, bit for bit).
 @export var raid_compact: bool = true
 ## RS1b: the most street lots (walk steps) between two consecutive stop boards on the compact graph (a stop keeps its
-## real step along the walk when that is nearer). A board is 9 x 2 lots wide, so 16 lots leaves the boards side by side
+## real step along the walk when that is nearer). A board is 9 x 1 lots wide (RC1), so 9 lots leaves the boards side by side
 ## and a route of target + 2 sites + home spans at most 48 lots, one plan frame at the B5 block scale.
 @export var raid_stop_spacing_lots: int = 16
 
