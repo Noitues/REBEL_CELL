@@ -272,7 +272,7 @@ func _patch_roll(board: Control, o: StreetOfferState) -> void:
 	var b: Button = _issue_button("patch", "", IMP_W - tag.size.x - UiTheme.SP_S, why, tr("PATCH"))
 	_seat(b, Vector2(IMP_X, PATCH_TOP + HEART_PX + UiTheme.SP_L))
 	board.add_child(b)
-	_hang(board, tag, Vector2(IMP_X + IMP_W, PATCH_TOP + HEART_PX + UiTheme.SP_L + ISSUE_H))
+	_hang(board, tag, Vector2(IMP_X + IMP_W, PATCH_TOP + HEART_PX + UiTheme.SP_L - UiTheme.SP_S))  # beside the button: below it the deck panel covers the board
 	_hover_read(b, "patch", "")
 
 
