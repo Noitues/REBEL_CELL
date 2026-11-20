@@ -1,0 +1,200 @@
+<title>Studio Tooling Roadmap</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; per-project "job sheets" with a status strip; build list as a ranked table */
+:root{
+  --paper:#eef0f4; --sheet:#ffffff; --ink:#1c1a36; --muted:#5b5a72; --rule:#d5d7e2;
+  --accent:#b8146f; --accent-soft:#f6dcea; --teal:#0f7a74; --teal-soft:#d6efec; --warn:#a65b00; --warn-soft:#fbead2;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#13121f; --sheet:#1c1b2c; --ink:#e9e8f4; --muted:#a3a2bb; --rule:#33324a;
+  --accent:#ff6fb5; --accent-soft:#3d1830; --teal:#5fd4cb; --teal-soft:#123532; --warn:#f0a95a; --warn-soft:#3a2711; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#13121f; --sheet:#1c1b2c; --ink:#e9e8f4; --muted:#a3a2bb; --rule:#33324a;
+  --accent:#ff6fb5; --accent-soft:#3d1830; --teal:#5fd4cb; --teal-soft:#123532; --warn:#f0a95a; --warn-soft:#3a2711; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15px/1.6 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(30px,5vw,44px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:24px;font-weight:800}
+h3{font-size:17px;font-weight:600}
+p{margin:0;max-width:68ch}
+.lede{font-size:17px;color:var(--muted);max-width:64ch}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+section{display:flex;flex-direction:column;gap:16px}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+li{max-width:70ch}
+code{font:13px var(--mono);background:var(--accent-soft);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.sheet header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}
+.chip{font:500 11.5px var(--mono);letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:var(--teal-soft);color:var(--teal);white-space:nowrap}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.hot{background:var(--accent-soft);color:var(--accent)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.cols > div{min-width:0;display:flex;flex-direction:column;gap:6px}
+.label{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--sheet)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+th{font:600 12px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.n{font:600 14px var(--mono);color:var(--accent);font-variant-numeric:tabular-nums}
+.loop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:500 13px var(--mono)}
+.loop span{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:6px 10px}
+.loop i{font-style:normal;color:var(--accent)}
+.note{border-left:3px solid var(--accent);padding:4px 0 4px 14px;color:var(--ink)}
+footer{color:var(--muted);font-size:13px}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <div class="eyebrow">Analysis · 2026-11-20 · five projects</div>
+    <h1>What each roadmap needs next, and the tools to get there</h1>
+    <p class="lede">The 2026-11-18 review fixed how sessions waste time. This one looks forward: what is left on each project's roadmap, where gameplay and visual quality are blocked, and which tools, skills and plugins close the gap. It ends with a ranked build list.</p>
+  </header>
+
+  <section>
+    <div class="eyebrow">Short answer</div>
+    <h2>Three moves matter more than the rest</h2>
+    <ul>
+      <li><b>Extract the Rebel Cell tooling into one shared Claude Code plugin</b> (working name <code>godot-studio</code>). Every Godot project then gets the same agent loop, judge, capture server, port contract and designer-question skill. Right now only Rebel Cell has them, and the waterfall session stalled the way Rebel Cell sessions used to.</li>
+      <li><b>Make the visual loop measurable in Godot</b>: warm capture, then parity against a confirmed plate, then a judge calibrated on your own past rulings, plus a frame-time number. The capture server is merged and gives warm frames in about 1 s. The missing pieces are filled plates, a calibration set and a perf probe.</li>
+      <li><b>Prototype where you will ship.</b> Rebel Cell's rules ported from the web prototype with 0 mismatches, but every look made outside Godot drifted. platform_bloom is now a Three.js look prototype. If it is meant for a Godot game, port one variation early, before ten more are built.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="eyebrow">Your question</div>
+    <h2>How to let this session build Godot and Blender work</h2>
+    <p>It mostly can already. This turn it imported the project, started the capture server in a scratch worktree, took four captures and merged the result. What still limits it:</p>
+    <div class="cols">
+      <div class="sheet">
+        <h3>Give it a worktree</h3>
+        <p>This session sits in the main checkout, where windowed Godot is refused by rule. For building, start a session with its own worktree (the default for a new session in this repo), or ask it to switch into one. Headless Godot, tests and imports already work from anywhere.</p>
+      </div>
+      <div class="sheet">
+        <h3>Blender stays headless</h3>
+        <p><code>tools/dev/blender_run.py</code> runs Blender 5.2 with a script and a log; the probe exported a glb and rendered a frame. Use it for asset export and kit pieces, not for looks. Reconnect the Blender MCP only if you want to drive a live Blender you are watching.</p>
+      </div>
+      <div class="sheet">
+        <h3>Cut the prompts</h3>
+        <p>Allow-list the plain commands in <code>.claude/settings.json</code>: <code>python tools/dev/*</code>, <code>python tools/run_tests.py</code>, <code>godot --headless</code>, <code>blender_run.py</code>. The <code>fewer-permission-prompts</code> skill builds that list from your transcripts.</p>
+      </div>
+      <div class="sheet">
+        <h3>What it cannot judge</h3>
+        <p>It sees still frames, not motion or feel. For motion it needs frame strips (Movie Maker frames laid out as a contact sheet), and for feel it needs you or the black-box playtester. Plan reviews around that.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Project by project</div>
+    <h2>Roadmaps and what blocks them</h2>
+
+    <article class="sheet">
+      <header><h3>Rebel Cell</h3><span class="chip">Godot 4.7</span><span class="chip hot">Campaign B port: G3 next</span></header>
+      <p>The live roadmap is the Campaign B section on the port branch (main's <code>MILESTONES.md</code> stops at M14). Slices S0 to S10 lead to five gates: data, rule parity, your playtest (G3), art in (G4), then the swap that deletes the old Waves/Tide mode (G5). Next step is a raid balance pass, then G3.</p>
+      <div class="cols">
+        <div><span class="label">Gameplay blockers</span>
+          <ul><li>Raid verdict still provisional; retake penalty, economy check and VIRUS at 0 % boss wins open (PORT_SPEC §10).</li>
+          <li>You have never won Heat 100: tuning is not yet felt by a human.</li>
+          <li>Main's milestone file is stale; the port branch holds the truth.</li></ul></div>
+        <div><span class="label">Visual blockers</span>
+          <ul><li>Every row of <code>APPROVED_PLATES.md</code> is "to confirm"; pillars still draft.</li>
+          <li>Street at 19.4 ms p95 against a 16.7 ms budget.</li>
+          <li>Raid look on hold until a visual pass exists; UI has no focus visuals; shop payloads not yet stickers.</li>
+          <li>About 202 colour literals in 45 shaders bypass the palette; no fog, reflection probes or compositor effects yet.</li></ul></div>
+      </div>
+      <div><span class="label">Needs</span>
+        <ul><li><b>Perf probe</b> on the capture server: frame-time p50/p95 per lab pose, so every look change reports its cost.</li>
+        <li><b>Motion sheet</b>: N frames from a lab at fixed intervals as one image the judge and you can read.</li>
+        <li><b>Judge calibration set</b>: five images you have already ruled on, scored first, before any judge run counts.</li>
+        <li><b>Palette lint</b>: a test that flags colour literals in shaders, to retire the 202.</li>
+        <li>A <code>rc-look-loop</code> skill: plate, then capture, parity, judge, perf, then one designer sheet.</li></ul></div>
+    </article>
+
+    <article class="sheet">
+      <header><h3>Token Vortex</h3><span class="chip">Godot 4.7 · Android</span><span class="chip warn">v1.0 release</span></header>
+      <p>Coin-pusher roguelike incremental, release branch <code>release/1.0</code>. Phases 0 to 4 are mostly done. Left: test on a mid-range phone (only a Pixel 8 Pro debug build measured), OpenGL fallback, large screens, your look and audio approval on a phone, store screenshot sign-off, the 24 h soak result, and Play Console work. Open choice: ship on the current look or hold for Golden Age art (critics 41/60, conditional).</p>
+      <div class="cols">
+        <div><span class="label">Gameplay blockers</span>
+          <ul><li>Silent first minute since tip cues were removed (flow 6/10).</li>
+          <li>Dead zone between minutes 15 and 120; no day-2 or day-7 hooks.</li></ul></div>
+        <div><span class="label">Visual blockers</span>
+          <ul><li>Golden Age tarps read as rock piles; covered banks are flat grey.</li>
+          <li>Latest APK never installed: no phone attached.</li></ul></div>
+      </div>
+      <div><span class="label">Needs</span>
+        <ul><li><b>Device loop tool</b> (<code>tv_device.py</code>): adb install, launch, screenshot, logcat summary and frame timings from a real phone in one command.</li>
+        <li><b>Store shot pass</b> using a capture server so screenshots are regenerated from a seed, not hand-picked.</li>
+        <li>A <code>release-check</code> skill that walks the Play checklist and lists only what you personally must do (keystore, privacy policy, IARC, testers).</li></ul></div>
+    </article>
+
+    <article class="sheet">
+      <header><h3>Hex Nexus</h3><span class="chip">Python sim · board game</span><span class="chip warn">release-candidate read</span></header>
+      <p>A physical 5v5 hex skirmish tuned by simulation. The first release-candidate batch passed (2,000 games, win-rate spread 5.6); Phase 6 needs a second passing batch and release notes. Human playtesting is under way. README and HANDOFF are stale relative to the Resonance work.</p>
+      <div class="cols">
+        <div><span class="label">Gameplay blockers</span>
+          <ul><li>kaelis parked at 34 % pending your Play Lab game or a redesign.</li>
+          <li>Working values live in request overrides, not defaults.</li></ul></div>
+        <div><span class="label">Visual blockers</span>
+          <ul><li>No art pipeline; cards are icon-only by pillar. The print packet and Play Lab are the only presentation.</li></ul></div>
+      </div>
+      <div><span class="label">Needs</span>
+        <ul><li><b>CI</b>: pytest on push (174 tests, no workflow today).</li>
+        <li><b>Card and tile generator</b>: SVG from roster data, so print-and-play and the Tabletop Simulator mod share one source.</li>
+        <li>The <code>rc-retro</code> and designer-questions skills, generalized, would fit here unchanged.</li></ul></div>
+    </article>
+
+    <article class="sheet">
+      <header><h3>Waterfall arena POC</h3><span class="chip">Godot 4.7</span><span class="chip hot">stalled, nothing on disk</span></header>
+      <p>A visual proof of concept: a stone arena floating over clouds with several waterfall ribbons, foam, mist and warm sun, from your reference image. The session hit the output-token limit twice because it tried to write the whole multi-file build in one reply, and the folder is still empty.</p>
+      <div><span class="label">Needs</span>
+        <ul><li>Restart with a brief that builds one file per step: project and scene, then the cloud shader, then the waterfall shader, then the builder, then the debug UI, capturing after each.</li>
+        <li>A generic capture server (the Rebel Cell one, with the project-specific lab hooks made optional) so the session can see its own frames.</li>
+        <li>A <code>godot-look-poc</code> skill: reference image in, lab scene, warm captures, a side-by-side against the reference.</li></ul></div>
+    </article>
+
+    <article class="sheet">
+      <header><h3>Platform bloom</h3><span class="chip">Three.js · Vite</span><span class="chip">10 variations built</span></header>
+      <p>A 5.5 s reveal choreography for a circular arena platform, deterministic and scrubbable, with a line-of-sight guard. In progress: five variations each for new shapes (bridge, oval, amphitheater, stair entrance, lily pads, open labyrinth, siege wall). Neither this nor the waterfall says which game it is for, but both use the same elevated tactical arena framing.</p>
+      <div><span class="label">Needs</span>
+        <ul><li>A decision: is this a pitch film or a game feature? If a game feature in Godot, port one variation now and lock a timeline format both sides read (keyframes as JSON, replayed by a Godot Tween/AnimationPlayer builder).</li>
+        <li>The in-app browser preview already gives screenshots; a frame-strip export at fixed times would let the judge compare variations.</li></ul></div>
+    </article>
+  </section>
+
+  <section>
+    <div class="eyebrow">Visual quality, all projects</div>
+    <h2>One loop, measured at every step</h2>
+    <div class="loop"><span>confirmed plate</span><i>→</i><span>Godot lab scene</span><i>→</i><span>warm capture ~1 s</span><i>→</i><span>parity sheet</span><i>→</i><span>calibrated judge</span><i>→</i><span>frame-time p95</span><i>→</i><span>one designer sheet</span></div>
+    <p class="note">The loop fails at its first step today: no plate is confirmed in Rebel Cell, and the other projects have none. A judge with no fixed target is how combat went through about seven designs and raids about nine. Confirming plates is the single highest-value hour of your time.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Ranked build list</div>
+    <h2>What to build, in order</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>#</th><th>Build</th><th>Kind</th><th>Unblocks</th><th>Size</th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><td><code>godot-studio</code> plugin: wait_for, logsum, check, godot_procs, capture server (generic), parity_sheet, blender_run, judge agent, brief / designer-questions / overnight / port-check / retro skills, guard hooks</td><td>Claude Code plugin (local marketplace)</td><td>All Godot projects; waterfall restart</td><td>1 session</td></tr>
+        <tr><td class="n">2</td><td>You: confirm pillars, fill <code>APPROVED_PLATES.md</code>, pick 5 ruled images for judge calibration</td><td>Designer hour</td><td>Rebel Cell G4, raid look, every judge run</td><td>1 h</td></tr>
+        <tr><td class="n">3</td><td>Perf probe + motion sheet on the capture server</td><td>Tool</td><td>Rebel Cell street budget, waterfall, Token Vortex</td><td>½ session</td></tr>
+        <tr><td class="n">4</td><td><code>tv_device.py</code> + <code>release-check</code> skill</td><td>Tool + skill</td><td>Token Vortex phone tests, soak, store</td><td>½ session</td></tr>
+        <tr><td class="n">5</td><td>Waterfall restart, file-by-file brief, on the plugin</td><td>Session</td><td>Waterfall POC</td><td>1 session</td></tr>
+        <tr><td class="n">6</td><td>Godot editor bridge: a small MCP server over the capture server (load scene, set camera, capture, read scene tree, run tests)</td><td>MCP connector</td><td>Any session driving Godot without shell glue</td><td>1–2 sessions</td></tr>
+        <tr><td class="n">7</td><td>Palette lint + rc_look fog / probe / compositor modules</td><td>Test + Godot module</td><td>Rebel Cell look consistency</td><td>2 sessions</td></tr>
+        <tr><td class="n">8</td><td>Hex Nexus CI + SVG card generator</td><td>Workflow + tool</td><td>Hex Nexus release notes, print and TTS</td><td>½ session</td></tr>
+        <tr><td class="n">9</td><td>Bloom-to-Godot timeline port of one variation</td><td>Port spike</td><td>Decides if bloom ships in Godot</td><td>½ session</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <footer>Sources: each project's docs and roadmaps (Rebel Cell port branch MILESTONES / PORT_SPEC / art mailbox / rc_look AUDIT; Token Vortex Release_Roadmap; Hex Nexus RESONANCE / HANDOFF; the waterfall and bloom session logs), the 2026-11-18 workflow review, and today's capture-server measurements.</footer>
+</div>
