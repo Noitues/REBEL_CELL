@@ -31,7 +31,16 @@ static func apply(post: ShaderMaterial, tier: int, city: CityConfig) -> void:
 	for k: StringName in u:
 		post.set_shader_parameter(k, u[k])
 	var v := city.map_veil.srgb_to_linear()
+	post.set_shader_parameter(&"g1_corp_keep", corp_keep())
 	post.set_shader_parameter(&"g1_veil", Vector4(v.r, v.g, v.b, city.map_veil_alpha * config().veil_k))
+
+
+## S9b: (roughness tag, kept share) of the Solace identity's palette through the grade; (0, 0) when the identity keeps nothing.
+static func corp_keep() -> Vector2:
+	var ident := CityCorpIdentity.of(&"solace")
+	if ident == null or ident.grade_keep <= 0.0:
+		return Vector2.ZERO
+	return Vector2(ident.grade_tag, ident.grade_keep)
 
 
 ## The ROUGHNESS value the water and the land past the city write so the post can tell them from the street (all are "not a building", under 0.5); 0 when the grade is off.

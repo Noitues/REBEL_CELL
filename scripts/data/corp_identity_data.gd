@@ -27,6 +27,11 @@ const ID_PREFIX := "corp_identity_"
 @export var porthole_size: Vector2 = Vector2(0.32, 0.22)
 ## The facade's leaf-green glass emission scale at the portholes (1 = the clinic band's).
 @export var porthole_glass_k: float = 1.0
+## S9b: how much of the facade's ungraded colour survives the night grade (0 = none, the grade flattens it; 1 = all).
+@export_range(0.0, 1.0) var grade_keep: float = 0.0
+## S9b: the roughness class tag the corporation's kit buildings write so the post can find them (a building tag, 0.5 to 1,
+## distinct from the plain 1.0 and the street / neon / park classes); read only when `grade_keep` > 0.
+@export_range(0.5, 1.0) var grade_tag: float = 0.8
 
 
 ## `corp_identity_<corporation id>`.

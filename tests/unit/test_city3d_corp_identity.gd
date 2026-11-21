@@ -52,3 +52,15 @@ func test_landmark_occupancy_and_crown_holo() -> void:
 	assert_gt(h.position.y, 50.0)
 	assert_null(CityCrownHolo.build(look.crown_holo_by_corp.get(&"halcyon", {}), Vector3.ZERO))
 	h.free()
+
+
+func test_grade_keep_reaches_the_shaders() -> void:
+	var d := CityCorpIdentity.of(&"solace")
+	assert_gt(d.grade_keep, 0.0, "solace keeps its palette through the grade")
+	var m := ShaderMaterial.new()
+	CitySolaceKit.apply_material(m, CONFIG, 1.0)
+	assert_eq(float(m.get_shader_parameter(&"kit_grade_tag")), d.grade_tag, "the kit writes the identity tag")
+	assert_lt(d.grade_tag, 1.0, "distinct from the plain building tag")
+	var post := ShaderMaterial.new()
+	CityGradeLook.apply(post, 2, CONFIG)
+	assert_eq(post.get_shader_parameter(&"g1_corp_keep"), Vector2(d.grade_tag, d.grade_keep), "the post reads tag and share")
