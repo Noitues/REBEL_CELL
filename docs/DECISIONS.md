@@ -15822,3 +15822,8 @@ Designer ruling 2026-11-20 (in chat): raid free cells fix = "Entry gap 3 to 4 lo
 - Default taken: 2.0x uniform linear scale (height and footprint both double), Solace only. One config factor, `CityConfig.hq_scale_by_corp` (`{solace: 2.0}`, absent = 1.0), read by `HqCompoundStage.hq_scale`.
 - It reaches `HqCompoundStage.place` (compound basis, so layer slots, entry, central server and footprint all scale), `CityView3D.landmark_slot` (the glb), the crown holo (r, h, lift), the HQ-run camera ortho, and the round footprint's cleared-lot circle. Other corps are unchanged.
 - Open for build: lots reserved for the HQ come from the plan's HQ_LOTS rect (DENSE5 lot files, not edited here); the scaled glb clears more lots through its mesh box, but the plan's own reserved rect is unchanged. Tests: tests/unit/test_s9c_hq_scale.gd.
+
+## 2026-11-21 S9d: Solace HQ landmark at 4x
+- Designer ruling 2026-11-21 (in chat to art): "double the size of the solace HQ again (4x total). It should be large, obvious, and a significant landmark."
+- `CityConfig.hq_scale_by_corp` is now `{solace: 4.0}`; every S9c consumer (landmark slot, compound place, slots, entry, central server, crown holo, HQ-run ortho, cleared-lot circle) reads the same factor. Far plane (36356 BU) and the whole-look fog do not clip the ~354 BU tower. Test: tests/unit/test_s9c_hq_scale.gd (>= 4.0).
+- Footprint at 4x is 104.5 BU square / 52 BU circle radius (about 3 lots across), inside the plan's 10-lot HQ_LOTS reserve (364 BU): no change needed in DENSE5 files. The grey base platform is untouched this round (designer asked for a change, scope pending).
