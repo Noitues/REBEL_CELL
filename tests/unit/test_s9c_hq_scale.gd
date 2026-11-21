@@ -1,5 +1,5 @@
 extends GutTest
-## S9c (designer 2026-11-21): the Solace HQ is 2x linear; one config factor (`cfg.hq_scale_by_corp`) reaches the landmark slot, the
+## S9c (designer 2026-11-21): the Solace HQ is 4x linear (S9d); one config factor (`cfg.hq_scale_by_corp`) reaches the landmark slot, the
 ## compound's placement, slots, entry, central server and HQ-run camera; other corporations stay at 1.
 
 const CORPS: Array[StringName] = [&"meridian", &"halcyon", &"orbital", &"rebel_cell"]
@@ -11,8 +11,8 @@ func before_all() -> void:
 	_cfg = CityView3D.CONFIG
 
 
-func test_solace_is_at_least_double_and_others_unchanged() -> void:
-	assert_gte(HqCompoundStage.hq_scale(_cfg, &"solace"), 2.0)
+func test_solace_is_at_least_quadruple_and_others_unchanged() -> void:
+	assert_gte(HqCompoundStage.hq_scale(_cfg, &"solace"), 4.0)
 	for c in CORPS:
 		assert_eq(HqCompoundStage.hq_scale(_cfg, c), 1.0, "%s unscaled" % c)
 
