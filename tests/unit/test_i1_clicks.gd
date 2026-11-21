@@ -136,26 +136,6 @@ func test_a_click_on_a_set_value_works_while_a_motion_runs() -> void:
 	assert_false(motion.runs, "and it completed the motion (a press that works the screen passes on)")
 
 
-func test_a_click_on_a_room_works_while_a_motion_runs() -> void:
-	RunManager.new_campaign(1)
-	var scene: Control = await _mount(NETRUN)
-	scene.start_run(1)
-	await _frames(6)
-	var s := RunManager.netrun
-	var sv: StreetRouteView = scene.street_view
-	assert_not_null(sv, "the route page draws the street view")
-	sv.rig.complete_move()
-	await _frames(2)
-	var options := s.available_nodes()
-	assert_gt(options.size(), 0, "the route offers rooms")
-	var motion: FakeMotion = add_child_autofree(FakeMotion.new())
-	var id: StringName = options[0]
-	var at: Vector2 = sv.overlay.get_global_transform() * sv.overlay.sticker_pos(String(id))
-	await _click(at)
-	assert_eq(scene.route_selected(), id, "the click selected the room although a motion was running")
-	assert_false(motion.runs, "and it completed the motion")
-
-
 func test_a_click_on_nothing_clickable_is_still_consumed_by_a_running_motion() -> void:
 	var page := await _fight_page()
 	await _frames(4)

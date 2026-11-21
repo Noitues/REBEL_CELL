@@ -287,7 +287,8 @@ func test_item4_the_result_stamps_before_continue() -> void:
 	var s := RunManager.netrun
 	for id in s.available_nodes():
 		if int(s.run.map.get_node(id)["type"]) == RC.InfilNodeType.ROUTER:
-			netrun_page.enter_node(id)
+			s.enter_node(id)  # G5a: the page shows the fight at once now (the street travel delayed it); the session alone is enough here
+			RunManager.after_step()
 			break
 	netrun_page.queue_free()
 	await _frames(1)

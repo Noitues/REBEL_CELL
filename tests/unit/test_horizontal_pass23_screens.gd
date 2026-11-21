@@ -382,29 +382,6 @@ func test_scrub_heat_says_its_price_is_schematics() -> void:
 
 # --- S7 the route key -------------------------------------------------------------------------------
 
-func test_the_route_key_lists_the_routes_node_kinds_clear_of_the_nodes() -> void:
-	for scale in TestScope.scales([1.0, Settings.TEXT_SCALE_MAX]):
-		Settings.set_text_scale(scale)
-		RunManager.new_campaign(1)
-		var scene := _netrun()
-		await _frames(10)
-		for n in _all(scene._panel):
-			assert_false(n is MapLegend, "not the campaign map's key")
-		var legend: RouteLegend = scene.route_legend
-		assert_not_null(legend)
-		var want := {}
-		for n in RunManager.netrun.run.map.all_nodes():
-			want[String(CityMapOverlay.route_kind(int(n["type"]), bool(n["elite"])))] = true
-		for k in want:
-			assert_true(legend.kinds.has(k), "the key has %s" % k)
-			assert_not_null(legend.body.find_child("Kind_%s" % k, true, false), "a row for %s" % k)
-		for k in legend.kinds:
-			assert_true(want.has(k), "the key lists only kinds on the route (%s)" % k)
-		assert_true(legend.is_visible_in_tree())
-		var lr := legend.get_global_rect()
-		assert_true(Rect2(Vector2.ZERO, CANVAS).encloses(lr), "on screen: %s" % lr)
-		await _close(scene)
-
 
 # --- S8 the Mainframe -------------------------------------------------------------------------------------
 

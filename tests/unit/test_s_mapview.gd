@@ -269,24 +269,6 @@ func test_the_raid_maps_routes_are_the_raids_own() -> void:
 
 # --- The netrun route along its link ---------------------------------------------------------
 
-func _street_bids(seed_v: int) -> Array:
-	RunManager.reset()
-	RunManager.new_campaign(seed_v)
-	var net := _scene(NETRUN)
-	net.start_run(1)
-	var data := StreetRouteView.build_data(RunManager.netrun, RunManager.corporation)
-	var out: Array = [data.error, data.route_bids()]
-	net.get_parent().queue_free()
-	return out
-
-
-## NA-26: ported from the 2D route's placement (retired): the street route's derive is deterministic on
-## seeded replays (same seed, same buildings).
-func test_street_route_placement_is_deterministic_on_seeded_replays() -> void:
-	var a := _street_bids(3)
-	var b := _street_bids(3)
-	assert_eq(a, b, "same seed, same places")
-
 
 func test_the_jack_rides_the_link_the_route_sits_on() -> void:
 	RunManager.new_campaign(1)

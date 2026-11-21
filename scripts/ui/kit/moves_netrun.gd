@@ -71,12 +71,8 @@ static func _route(ns: Node, s: NetrunSession) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if s.tide_raid_waiting():
 		out.append(GameMoves.mv("meet_raid", "GRID VIEW: meet the waiting RAID", func(_a: Dictionary) -> String:
-			var sv: Node = ns.get("street_view")
-			if sv != null and is_instance_valid(sv):
-				ns.call("_zoom_out_to_grid")
-			else:
-				ns.set("_grid_zoomed", true)  # the ROUTE window's GRID VIEW button
-				ns.call("_show_map")
+			ns.set("_grid_zoomed", true)  # the ROUTE window's GRID VIEW button
+			ns.call("_show_map")
 			return ""))
 	var ids: Array = s.available_nodes()
 	IdSort.sort_ids(ids)
@@ -85,7 +81,7 @@ static func _route(ns: Node, s: NetrunSession) -> Array[Dictionary]:
 		var why := String(ns.call("route_blocked_reason", String(nid)))
 		if why != "":
 			continue
-		out.append(GameMoves.mv("go:%s" % nid, "Go to %s" % String(ns.call("_street_tag", String(nid))), func(_a: Dictionary) -> String:
+		out.append(GameMoves.mv("go:%s" % nid, "Go to %s" % String(ns.call("route_tag", String(nid))), func(_a: Dictionary) -> String:
 			ns.set("_route_mouse_pick", false)
 			ns.call("_route_press", nid)
 			return ""))

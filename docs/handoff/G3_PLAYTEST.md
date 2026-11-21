@@ -3,10 +3,12 @@
 Raids are PROVISIONAL. No tutorial (by design). Text scale 1.0, mouse and keyboard.
 
 ## Start
-- Double-click `tools/play_campaign_b.cmd`, or from the project folder:
-  `godot --path . res://scenes/b/b_game.tscn`
-- `project.godot` is unchanged: the old title is still the main scene until S10, so plain `godot --path .` (or F5 in
-  the editor) opens the old game. In the editor: open `scenes/b/b_game.tscn` and press F6 (Run Current Scene).
+- Plain `godot --path .` (or F5 in the editor) opens Campaign B: `project.godot` run/main_scene is
+  `res://scenes/b/b_game.tscn` since G5a (the BGame swap).
+- Double-click `tools/play_campaign_b.cmd` (same scene, the project folder from the script's own path), or
+  `godot --path . res://scenes/b/b_game.tscn`.
+- The old shell (`scenes/menu/title_scene.tscn`, the NetrunScene transit page) is still in the tree and launchable
+  by path; its street route page was retired in G5a.
 - Title: type a seed (the same seed gives the same city, crew rolls and fights) and press NEW CAMPAIGN, or CONTINUE
   to load the last save.
 

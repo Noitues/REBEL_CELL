@@ -27,7 +27,6 @@ func before_each() -> void:
 func after_each() -> void:
 	CityBakeCache.shutdown()
 	Motion.force_live = false
-	NetrunScript.force_street_error = ""
 	AudioDirector.muted = false
 	RunManager.delete_save()
 	DirAccess.remove_absolute(RunManager.profile_path())
@@ -63,35 +62,12 @@ func test_every_node_kind_has_its_own_badge_shape() -> void:
 	assert_eq(seen.size(), RouteLegend.ORDER.size())
 
 
-func test_a_selection_waits_for_the_confirm_which_travels() -> void:
-	# NA-26: ported to the street page (the click on a room is `select_route_node`; the confirm button names it).
-	var scene := _netrun()
-	await _frames(4)
-	var s := RunManager.netrun
-	var first: StringName = s.available_nodes()[0]
-	var prompt := scene._panel.find_child("RoutePrompt", true, false) as Label
-	var confirm := scene._panel.find_child("RouteConfirm", true, false) as Button
-	assert_not_null(prompt, "the pick prompt shows")
-	assert_not_null(confirm)
-	assert_true(confirm.disabled, "nothing to confirm before a pick")
-	scene.street_view.node_selected.emit(String(first))
-	assert_eq(scene.route_selected(), first, "the click selected the node")
-	assert_eq(s.run.phase, RunState.Phase.MAP, "a select alone does not travel")
-	assert_false(confirm.disabled)
-	assert_string_contains(confirm.text, "Enter")
-	confirm.pressed.emit()
-	assert_ne(s.run.current_node_id, &"", "the confirm travelled")
-	assert_eq(s.run.current_node_id, first)
-
-
 func test_a_run_whose_street_cannot_be_derived_keeps_the_transit_page_and_a_press_travels() -> void:
 	# NA-26: the fallback page (no 2D map): the ROUTE window lists the choices; the number key / a press travels directly.
-	NetrunScript.force_street_error = "test seam: no street"
 	var scene := _netrun()
 	await _frames(4)
 	var s := RunManager.netrun
 	var first: StringName = s.available_nodes()[0]
-	assert_null(scene.street_view, "no street view on the fallback page")
 	(scene._panel.find_child("Node1", true, false) as Button).pressed.emit()
 	assert_eq(s.run.current_node_id, first)
 

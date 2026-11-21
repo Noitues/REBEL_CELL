@@ -100,7 +100,6 @@ func has_save() -> bool:
 
 ## Forgets the campaign and run in memory (files stay). The profile is reloaded.
 func reset() -> void:
-	StreetRouteData.drop_shared()  # PERF1: the last run's street geometry (view-side cache) goes with the state
 	campaign = null
 	netrun = null
 	street_link = {}

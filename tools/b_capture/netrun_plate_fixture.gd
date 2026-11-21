@@ -112,7 +112,7 @@ func _run() -> void:
 	var city_seed: int = gs.c.city_seed
 	city = CityView3D.new()
 	city.city_seed = city_seed
-	city.art_look = _look <= 0.0  # the street netrun look (as RouteRig): not the city map's art districts
+	city.art_look = _look <= 0.0  # the street netrun look (as the B street view): not the city map's art districts
 	city.size = VIEW
 	add_child(city)
 	var tex := TextureRect.new()

@@ -1,8 +1,7 @@
 extends GutTest
 ## LOOK-TOOLBOX module 10 (fast tier): street layers. RcLookRamp equals the ramps the street code repeats (RevealTiers band /
 ## tier weight / zoom converters, NetrunSection.zcut's log interpolation); RcLookStreet reads the street's look numbers from
-## their configs, and the r2 plan's copy of the sign emission tiers equals the emission hierarchy; RouteRig's room window
-## count fits city_building's room arrays.
+## their configs, and the r2 plan's copy of the sign emission tiers equals the emission hierarchy.
 
 
 func test_log_ramp_is_reveal_tiers() -> void:
@@ -42,11 +41,6 @@ func test_r2_sign_tiers_equal_the_emission_hierarchy() -> void:
 	assert_eq(pairs.size(), RcLookStreet.EMIT_PAIRS.size(), "every pair listed")
 	for p: Array in pairs:
 		assert_eq(p[1], p[2], "street_r2 %s equals city_shaders aaa.emit (the r2 plan keeps its own copy as the Python twin)" % p[0])
-
-
-func test_route_rooms_fit_city_buildings_arrays() -> void:
-	var code := FileAccess.get_file_as_string("res://shaders/city/city_building.gdshader")
-	assert_string_contains(code, "uniform vec4 room_box[%d];" % RouteRig.ROOM_MAX, "RouteRig.ROOM_MAX = city_building's room arrays")
 
 
 ## Slab fix (designer 2026-10-22): wet_street's structure lift is off by default (every other view keeps the wet ground) and its

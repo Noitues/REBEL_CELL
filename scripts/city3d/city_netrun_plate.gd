@@ -4,7 +4,7 @@ extends Node
 ## CityView3D on build's straight street run (RC3 gs.street_run()) the way the plate reads, from config only:
 ## the section (the lower third's two tiers, BStreetStage.section_of at build's curb grade) with the underground room slots,
 ## the shop band along the frontage in frame, the roof props on the lower frontage roofs, and the street look: the lights-out
-## netrun look (RouteRig's), its exposure, the frontage band fade over the frontage block's depth, the post's wet reflection
+## netrun look (the old street route rig's), its exposure, the frontage band fade over the frontage block's depth, the post's wet reflection
 ## and softer knee, held every frame (the city's own motion would otherwise set them back). Shared by the game's netrun
 ## screen (BStreetView) and the art fixture (tools/b_capture/netrun_plate_fixture). View-side only: never touches state.
 ## `clear()` takes it all off again.
@@ -425,7 +425,7 @@ static func prisms_on(m: CityModel, c: Rect2i) -> Array[int]:
 	return out
 
 
-## The street netrun's own look (RouteRig, the street_r2 plates' Godot rig): the lights-out look in full, its environment and
+## The street netrun's own look (the old street route rig, the street_r2 plates' Godot rig): the lights-out look in full, its environment and
 ## fog, the exposure zr_net_exposure, the building / ground uniforms of StreetRouteConfigData.look, the band fade over the
 ## frontage block, the quiet lanes, the post's wet reflection plane at the section's grade and the zr_net_post overrides.
 func _street_look(pose: Dictionary, sec: Dictionary) -> void:

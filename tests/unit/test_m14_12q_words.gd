@@ -146,24 +146,6 @@ func test_voice_only_words_stand_whole_inside_the_feed() -> void:
 
 # --- L54: the route key wraps, never scaled ------------------------------------------------------
 
-func test_the_route_key_follows_the_text_size_and_wraps_instead_of_scaling() -> void:
-	for scale in TestScope.scales(SCALES):
-		var scene := await _netrun(scale)
-		await _frames(4)
-		var legend: RouteLegend = scene.route_legend
-		assert_eq(legend.scale, Vector2.ONE, "x%.1f: never scaled down" % scale)
-		assert_true(legend.strip is HFlowContainer, "x%.1f: a flow (it wraps)" % scale)
-		var row := legend.get_parent() as Control
-		assert_lte(legend.size.x, row.size.x + 0.5, "x%.1f: within its row" % scale)
-		assert_true(SCREEN.grow(1.0).encloses(legend.get_global_rect()), "x%.1f: on screen: %s" % [scale, legend.get_global_rect()])
-		for l in legend.find_children("*", "Label", true, false):
-			if (l as Label).text != "":
-				assert_eq((l as Label).get_theme_font_size(&"font_size"), roundi(RouteLegend.FONT * scale), "x%.1f: '%s' at the text size" % [scale, (l as Label).text])
-		# W1 NA-26: on the street page the key sits in a container that grows with it (no fixed row height).
-		assert_gte(maxf(row.custom_minimum_size.y, row.get_combined_minimum_size().y), legend.size.y - 0.5, "x%.1f: the row holds every line of the key" % scale)
-		_holder.queue_free()
-		await _frames(2)
-
 
 func test_a_narrow_route_key_wraps_to_more_rows() -> void:
 	if TestScope.deferred():
