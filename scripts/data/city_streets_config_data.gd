@@ -83,6 +83,10 @@ const NETWORK_CLASSES: int = 3
 @export var join_max_cells: int = 14
 ## A Site has a street within this many cells (the dead-end sweep keeps them).
 @export var site_reach: int = 2
+## DENSE4 (designer A-223.7): a collector or local street cell that runs parallel beside an elevated (motorway-class) road cell, with
+## street cells on both its flanks, is dropped: the deck's own road lot already takes the width, and a second street line one lot
+## away left a 2-3 lot wide dark strip between the deck and the first row of blocks. The cell becomes open block ground.
+@export var deck_frontage_clear: bool = false
 
 
 ## The problems of this config (empty = valid).

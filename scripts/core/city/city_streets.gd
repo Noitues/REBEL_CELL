@@ -77,6 +77,8 @@ static func make(p_zones: CityZoneMap, p_terrain: CityA2Terrain, p_cfg: CityStre
 	s.bu_per_m = p_cfg.scale.stack_bu_per_m()
 	s._cells()
 	s._paint()
+	if p_cfg.deck_frontage_clear:
+		s._clear_deck_frontage()
 	s._hygiene(sites)
 	s._graph()
 	s._blocks()
@@ -246,6 +248,36 @@ func _paint() -> void:
 			if open[q] == 1 and _key[q] != _key[k] and _key[k] < _key[q]:
 				best = mini(best, COLLECTOR if ((_key[q] >> 1) & 0x7FFF) != di else LOCAL)
 		cls[k] = best
+
+
+## DENSE4: drops the collector / local cells that run parallel beside a motorway-class cell (the deck's road lot): a cell with a
+## motorway cell on one side of an axis and street cells on both flanks along the other axis. Skeleton arterials stay. The dropped
+## cells open to block ground (`block_cell`). One pass on the painted cells (no cascade), in row order.
+func _clear_deck_frontage() -> void:
+	var drop: Array[int] = []
+	for k in _w * _h:
+		var cl := cls[k]
+		if _road[k] > 0 or (cl != COLLECTOR and cl != LOCAL):
+			continue
+		var c := zones.cell_at(k)
+		for ax in 2:
+			var along := Vector2i(1, 0) if ax == 0 else Vector2i(0, 1)
+			var across := Vector2i(0, 1) if ax == 0 else Vector2i(1, 0)
+			if not (_in(c.x + along.x, c.y + along.y) and _in(c.x - along.x, c.y - along.y)):
+				continue
+			if cls[_at(c.x + along.x, c.y + along.y)] == NONE or cls[_at(c.x - along.x, c.y - along.y)] == NONE:
+				continue
+			var beside := false
+			for sg: int in [-1, 1]:
+				var q: Vector2i = c + across * sg
+				var far: Vector2i = c - across * sg
+				if _in(q.x, q.y) and _road[_at(q.x, q.y)] > 0 and cls[_at(q.x, q.y)] == MOTORWAY and _in(far.x, far.y) and cls[_at(far.x, far.y)] != NONE:
+					beside = true  # a second street line (the far side is a street too) beside the deck's own road lot
+			if beside:
+				drop.append(k)
+				break
+	for k in drop:
+		cls[k] = NONE
 
 
 # ---- stage 2: hygiene --------------------------------------------------------------------------------------------------
