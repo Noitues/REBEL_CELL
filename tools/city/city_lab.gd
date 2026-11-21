@@ -23,7 +23,7 @@ extends Control
 const CONFIG := preload("res://content/config/city_config.tres")
 const CORPS: Array[StringName] = [&"solace", &"meridian", &"halcyon", &"orbital", &"rebel_cell"]
 ## "gridpage": the Grid page's fitted frame (ortho ~220) holding the GRID band, as the game does.
-const ZOOMS := {"grid": 440.0, "gridpage": 220.0, "raid": 300.0, "netrun": 160.0, "close": 70.0, "city": 1300.0, "site": 90.0}
+const ZOOMS := {"grid": 440.0, "gridpage": 220.0, "raid": 300.0, "netrun": 160.0, "close": 70.0, "city": 1300.0, "site": 90.0, "hq": 110.0}
 const SETTLE_DEFAULT := 40
 
 var cfg: CityConfig = CONFIG
@@ -144,6 +144,8 @@ func _apply_state(state: String, cam: Dictionary) -> void:
 	var corp := StringName(parts[0])
 	var zoom := String(parts[1]) if parts.size() > 1 else "grid"
 	var at := NeonCity.hq_of(corp) + Vector2(NeonCity.HQ_LOTS * 0.5, NeonCity.HQ_LOTS * 0.5) - CityLayout.RIGHT * 11.0
+	if zoom == "hq":  # S9b: the corp HQ landmark centred (windows + crown hologram close up)
+		at = NeonCity.hq_of(corp) + Vector2(NeonCity.HQ_LOTS * 0.5, NeonCity.HQ_LOTS * 0.5)
 	if zoom == "city":
 		at = Vector2(cfg.city_rect.get_center())
 	if zoom == "site" and _args.has("site"):
