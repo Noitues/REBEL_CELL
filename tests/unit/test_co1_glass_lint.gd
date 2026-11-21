@@ -13,12 +13,13 @@ const SKIP_PARTS: Array[String] = ["/raid/look/", "/b_reward/notebook/"]
 const LOOK_WINDOW := 30
 const LOOK_WORDS: Array[String] = ["style_chip", "add_theme_stylebox_override", "plate_button", "tab_button", "service_button", "flat = true",
 	"_kit_chip", "_style_key", "_undo_style", "_row_look", "StyleBoxEmpty", "_pick_button", "_look(", "BuyButton", "_style_tile",
-	"TideFx.style_"]
+	"TideFx.style_", "ChoiceSticker.theme_for"]  # ChoiceSticker.theme_for: the kit sticker theme (all-empty boxes, the plate drawn by ChoiceSticker)
 ## file -> reason: its buttons are never drawn (an invisible seam for tests and bots).
 const NEVER_DRAWN := {"scripts/ui/raid/b_raid_shelf.gd": "the placed pieces' hold / LIFT seam is `visible = false`"}
 const BUTTON_NEW := "(?<![A-Za-z])Button\\.new\\("
 ## file -> reason: a corner radius that is not glass.
 const ALLOWED := {
+	"scripts/ui/b/netrun_n3d_marks.gd": "ART: the street picks' die-cut backing under the ChoiceSticker plate (N3D spike 4; the white cut edge is a sticker, not glass)",
 	"scripts/ui/b/b_advance_sticker.gd": "ART: the STAY / GO die-cut sticker's body",
 	"scripts/ui/b/hand_page.gd": "ART: the fight page's soft drop shadow on the desk",
 	"scripts/ui/b/shop_c2_dress.gd": "ART: the shop's pick wash on a deck sticker",

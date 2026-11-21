@@ -683,18 +683,27 @@ func test_a_park_frontage_gets_park_dress_not_shop_pavilions() -> void:
 		var mv: String = Driver.next_move(gs)
 		if mv == "" or not bool(gs.move(mv)["ok"]):
 			break
+	# DENSE3 (2026-11-20) narrowed the highway band and moved the city's lots, so which street has the longest park frontage is the
+	# city's, not a fixed site's: the street with the most park lots on its frontage (and a park behind it) is the one dressed (C2 now holds only 3).
+	var m: CityModel = CityModel.shared(_cfg, gs.c.city_seed)
 	var run: Dictionary = {}
+	var most := -1
 	for site: Dictionary in gs.c.sites:
-		if String(site["id"]) != "C2":
-			continue
 		site["tries"] = int(site["tries"]) + 1
 		gs.c.district = {"site": site["id"], "st": 1, "name": site["name"], "seed": site["seed"], "streetNo": int(site["tries"]) - 1,
 			"boss": false, "reclaim": false}
 		gs.c.offer = null
 		gs.start_street(gs.c.crew[0])
-		run = gs.street_run()
-	assert_false(run.is_empty(), "C2 has a run")
-	var m: CityModel = CityModel.shared(_cfg, gs.c.city_seed)
+		var r: Dictionary = gs.street_run()
+		var n_front := 0
+		var n_deep := 0
+		for pk: Dictionary in CityNetrunPlate.park_inputs(_cfg, m, gs.city, r):
+			n_front += 1 if int(pk.get("depth", 0)) == 0 else 0
+			n_deep += 1 if int(pk.get("depth", 0)) > 0 else 0
+		if n_deep > 0 and n_front > most:
+			most = n_front
+			run = r
+	assert_false(run.is_empty(), "a site has a run")
 	var parks: Array[Dictionary] = CityNetrunPlate.park_inputs(_cfg, m, gs.city, run)
 	var front := 0
 	var deep := 0

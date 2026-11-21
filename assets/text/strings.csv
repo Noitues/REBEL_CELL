@@ -234,7 +234,7 @@ health %d → %d","+%d taken  -%d lost
 health %d → %d"
 +1 = %d,+1 = %d
 +1 star . %d cr,+1 star . %d cr
-+SLOT %d cr,+SLOT %d cr
++SLOT,+SLOT
 ", a run in progress",", a run in progress"
 "- node %d, %s","- node %d, %s"
 -%d RAM,-%d RAM
@@ -276,7 +276,7 @@ health %d → %d"
 > TARGET   %s,> TARGET   %s
 > focus an item: what it does shows here.,> focus an item: what it does shows here.
 > jack --from %s --to %s,> jack --from %s --to %s
-> point at an item: what it does shows here. Drag Firmware or a slice onto a slot of your spinner.,> point at an item: what it does shows here. Drag Firmware or a slice onto a slot of your spinner.
+> point at an item: what it does shows here. Drag Firmware or a slice onto a slot.,> point at an item: what it does shows here. Drag Firmware or a slice onto a slot.
 A DOSE stopped the spread,A DOSE stopped the spread
 A Firmware chip upgrades one slot of your spinner: it works on the slice in that slot whenever the slice lands. Pick here which slot a chip you BUY goes into.,A Firmware chip upgrades one slot of your spinner: it works on the slice in that slot whenever the slice lands. Pick here which slot a chip you BUY goes into.
 A Firmware chip upgrades one slot of your spinner: it works on the slice in that slot whenever the slice lands. Pick here which slot the chip you take goes into.,A Firmware chip upgrades one slot of your spinner: it works on the slice in that slot whenever the slice lands. Pick here which slot the chip you take goes into.
@@ -1137,9 +1137,8 @@ BUILT,BUILT
 BURN IT,BURN IT
 BUY,BUY
 BUY  %d Cycles (%d left),BUY  %d Cycles (%d left)
-BUY  %d cr,BUY  %d cr
 BUY %d cr,BUY %d cr
-BUY + MERGE  %d cr,BUY + MERGE  %d cr
+BUY + MERGE,BUY + MERGE
 BUniqueData.b_unique_u_block.display_name,KINETIC WALL
 BUniqueData.b_unique_u_chain.display_name,UNBROKEN LINE
 BUniqueData.b_unique_u_dead.display_name,DEAD HAND
@@ -1398,7 +1397,6 @@ Cache: a stash of Cycles and a card,Cache: a stash of Cycles and a card
 Cache: a stash of Cycles and a card.,Cache: a stash of Cycles and a card.
 Campaign code (share it: it starts this campaign),Campaign code (share it: it starts this campaign)
 Campaign code (share it: it starts this campaign): %s%s,Campaign code (share it: it starts this campaign): %s%s
-"Campaign seed %d, move %d","Campaign seed %d, move %d"
 Campaign seed:,Campaign seed:
 Campaign slots,Campaign slots
 Campaign slots  //  %d of %d filed,Campaign slots  //  %d of %d filed
@@ -2107,6 +2105,7 @@ GHOST ON HOME (+%d Heat),GHOST ON HOME (+%d Heat)
 GIVES  %s,GIVES  %s
 GO,GO
 GO     not possible now,GO     not possible now
+GO  %s,GO  %s
 GOOD,GOOD
 GRID // active run,GRID // active run
 GRID VIEW,GRID VIEW
@@ -2132,7 +2131,6 @@ HEALTH FULL,HEALTH FULL
 HEAT,HEAT
 "HEAT  %s   (operative death, tier %d)","HEAT  %s   (operative death, tier %d)"
 HEAT %d,HEAT %d
-HEAT %d > %d,HEAT %d > %d
 HEAT %d CROSSED,HEAT %d CROSSED
 HEAT %d · %s,HEAT %d · %s
 HEAT %d · %s (%d+),HEAT %d · %s (%d+)
@@ -2154,8 +2152,6 @@ HELD,HELD
 HFIX,HFIX
 HIGH,HIGH
 HIRE,HIRE
-HIRE  %d cr,HIRE  %d cr
-HIRE  FREE,HIRE  FREE
 HIRE: %d SCHEMATICS,HIRE: %d SCHEMATICS
 HIT: %s,HIT: %s
 HITS %d,HITS %d
@@ -2436,8 +2432,6 @@ LEAKED %d,LEAKED %d
 LEAVE,LEAVE
 LEFT EARLY,LEFT EARLY
 LEGEND // WHAT THE FIGHT'S MARKS MEAN,LEGEND // WHAT THE FIGHT'S MARKS MEAN
-LEVEL %d . %d pick waiting,LEVEL %d . %d pick waiting
-LEVEL %d . no pick waiting,LEVEL %d . no pick waiting
 LEVEL UP,LEVEL UP
 LEVEL UP: PICK 1,LEVEL UP: PICK 1
 LIEN RECOVERY,LIEN RECOVERY
@@ -2917,9 +2911,9 @@ NETRUNNER,NETRUNNER
 NETWORK AT CLOSURE,NETWORK AT CLOSURE
 NEVER SLEEP,NEVER SLEEP
 NEW CAMPAIGN,NEW CAMPAIGN
-NEW SEED,NEW SEED
 NEW CAMPAIGN // [HQ] the deck is warm. Jack a campaign in.,NEW CAMPAIGN // [HQ] the deck is warm. Jack a campaign in.
 NEW RAID ENTRY POINTS,NEW RAID ENTRY POINTS
+NEW SEED,NEW SEED
 NEXT,NEXT
 NEXT DECAY ENDS THE CITY,NEXT DECAY ENDS THE CITY
 NEXT OPERATIVE >,NEXT OPERATIVE >
@@ -3135,7 +3129,6 @@ Only a corp segment.,Only a corp segment.
 Only a room linked to where you stand.,Only a room linked to where you stand.
 Only a segment at %d integrity or less.,Only a segment at %d integrity or less.
 Only next to a segment you own.,Only next to a segment you own.
-Only one of your segments.,Only one of your segments.
 "Only the ghost changes this: 1 kit charge, +%d Heat.","Only the ghost changes this: 1 kit charge, +%d Heat."
 Only the operative at the raided site can evacuate.,Only the operative at the raided site can evacuate.
 Open the key to show every Site; unselectable regular Sites are hidden to keep the map clear.,Open the key to show every Site; unselectable regular Sites are hidden to keep the map clear.
@@ -3352,7 +3345,6 @@ REACH,REACH
 "READOUTS (HP, RAM and the chips)","READOUTS (HP, RAM and the chips)"
 READY,READY
 READY . GOES,READY . GOES
-REBEL_CELL,REBEL_CELL
 REBEL_CELL  (cell %02d),REBEL_CELL  (cell %02d)
 REBEL_CELL // MERIT SHEET,REBEL_CELL // MERIT SHEET
 REBEL_CELL v%s // cell uplink,REBEL_CELL v%s // cell uplink
@@ -3714,7 +3706,6 @@ Scrub Heat at the HQ.,Scrub Heat at the HQ.
 Sealed route A is a %s route. It fires after your RESPONSE.,Sealed route A is a %s route. It fires after your RESPONSE.
 Sealed routes: two will fire,Sealed routes: two will fire
 Sealed: nothing touches it.,Sealed: nothing touches it.
-Seed,Seed
 "Seizure notice: TAKEN, the corporation took the Site back. Run a Reclaim (one fight) to retake it; it is a raid entry point.","Seizure notice: TAKEN, the corporation took the Site back. Run a Reclaim (one fight) to retake it; it is a raid entry point."
 Select,Select
 Server Rack,Server Rack
@@ -5081,6 +5072,7 @@ core,core
 corporate,corporate
 credits + raid assets banked,credits + raid assets banked
 crew after hire,crew after hire
+crew_%s_%s,crew_%s_%s
 cut off,cut off
 cycles_after,cycles_after
 daemon,daemon
@@ -5355,7 +5347,6 @@ threats route to it,threats route to it
 to NOT PLACED,to NOT PLACED
 to TA-3 No. %s,to TA-3 No. %s
 to inventory,to inventory
-toggle,toggle
 touches nothing,touches nothing
 ui.raid_intro,"The corp is raiding your HOME SERVER. Place defenses to cut the damage, then START DEFENSE."
 unbanked lost,unbanked lost

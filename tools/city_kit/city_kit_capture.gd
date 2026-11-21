@@ -216,7 +216,7 @@ func _densest(quads: Array[Dictionary], shown: Array[Dictionary]) -> Vector2:
 	var best := Vector2i.ZERO
 	var bn := -1
 	var keys: Array = count.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	for k: Vector2i in keys:
 		if int(count[k]) > bn:
 			bn = int(count[k])

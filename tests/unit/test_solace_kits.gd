@@ -59,17 +59,29 @@ func test_the_kit_choice_is_deterministic_and_seed_stable() -> void:
 	assert_gt(moved, _eligible().size() / 4, "a new seed re-deals the bundles")
 
 
+## Pooled over four layout seeds: one seed's Solace district holds only about 30 lots (A-070), too few for a share bound to be
+## more than a coin toss on where the bundle lattice falls (DENSE3 moved the lots: seed 7 alone dealt [5, 14, 11]).
+const BALANCE_SEEDS: Array[int] = [7, 1, 42, 2026]
+
+
 func test_all_three_kits_are_used_and_balanced() -> void:
 	var count := [0, 0, 0]
-	var lots := {}
-	for n in _eligible():
-		var cell: Rect2i = model.prisms[n]["cell"]
-		if lots.has(cell):
-			continue
-		lots[cell] = true
-		count[CitySolaceKit.kit_of(cfg, model.prisms[n], 7).x] += 1
+	var total := 0
+	for sd in BALANCE_SEEDS:
+		var hq := Vector2i(CityPlan.for_seed(sd).hq_of(&"solace"))
+		var m := CityModel.build(cfg, sd, Rect2i(hq - Vector2i(24, 24), Vector2i(56, 56)))
+		var lots := {}
+		for pr: Dictionary in m.prisms:
+			if not CitySolaceKit.eligible(cfg, pr):
+				continue
+			var cell: Rect2i = pr["cell"]
+			if lots.has(cell):
+				continue
+			lots[cell] = true
+			count[CitySolaceKit.kit_of(cfg, pr, sd).x] += 1
+		total += lots.size()
 	for k in 3:
-		assert_gt(count[k], lots.size() / 6, "kit %d is a real share of the lots (%s)" % [k, str(count)])
+		assert_gt(count[k], total / 6, "kit %d is a real share of the lots (%s)" % [k, str(count)])
 
 
 func test_bundles_are_small_and_neighbouring_bundles_differ() -> void:
