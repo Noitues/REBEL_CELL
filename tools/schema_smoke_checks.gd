@@ -2507,4 +2507,8 @@ func _kit1_city_kit_config() -> int:
 	print("kit1 park canopy (expect true 4 0.45): ", k.park_canopy_on, " ", k.park_canopy_cols.size(), " ", k.park_canopy_rim)
 	if not k.beacon_on or k.beacon_cols.size() != 1 or k.beacon_cols[0].h * 360.0 > 20.0 or k.beacon_blink_floor > 1.0:
 		fails += 1
+	# DENSE4B (A-213): shore and park canopies drawn larger so lone clumps read as shrubs, never people.
+	print("kit1 canopy scale (expect 2.2 1.8): ", k.apron_canopy_k, " ", k.park_canopy_k)
+	if k.apron_canopy_k <= 1.0 or k.park_canopy_k <= 1.0:
+		fails += 1
 	return fails

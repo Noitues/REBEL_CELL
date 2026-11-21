@@ -62,7 +62,7 @@ static func ground_sink(cfg: CityConfig, terrain: CityA2Terrain, l: Vector2i) ->
 ## Lawn quads and tree domes for `parks` on `terrain` (null when there are none).
 ## `dress` false: the view's park dressing (CityParkDress.no_tree, view state) is not read, so the result depends on its inputs only
 ## (CityChunkGeometry builds it on worker threads and shares it between views).
-static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}, force_trees: bool = false, dress: bool = true) -> MeshBlueprint:
+static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}, force_trees: bool = false, dress: bool = true, apron: bool = false) -> MeshBlueprint:
 	if parks.is_empty() or terrain == null:
 		return null
 	var st := SurfaceTool.new()
@@ -98,7 +98,7 @@ static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Te
 		if kc.park_canopy_on:
 			# A-213: one merged canopy per clump (no lone person-sized dark dots); the Solace parks keep their greens.
 			var ccols: Array = cols if solace_lots.has(l) or kc.park_canopy_cols.is_empty() else kc.park_canopy_cols
-			for canopy: Array in canopies(cfg, kc, l, ccols):
+			for canopy: Array in canopies(cfg, kc, l, ccols, 1.0 if solace_lots.has(l) else (kc.apron_canopy_k if apron else kc.park_canopy_k)):
 				for d: Dictionary in canopy:
 					var at: Vector2 = d["at"]
 					_dome(st, cfg, CityIsoCamera.lot_to_world(cfg, at, terrain.height_at(at.x, at.y)), float(d["w"]), float(d["h"]) / maxf(cfg.park_tree_h, 0.001),
@@ -124,7 +124,8 @@ static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Te
 ## A-213: the merged canopies of park lot `l` in colours `cols`: one per clump (`park_clumps`, at the clump's hashed centre), each an
 ## Array of domes {"at": Vector2 (lot point), "w": half-width BU, "h": height BU, "col": Color}, the main dome first; every lobe's
 ## centre lies inside the main dome (`park_canopy_spread` < 1), so a canopy is one silhouette, never a lone dot. Pure (hashed).
-static func canopies(cfg: CityConfig, kc: CityKitConfigData, l: Vector2i, cols: Array) -> Array[Array]:
+## DENSE4B: `scale` multiplies every canopy radius (the apron's shore lots draw `apron_canopy_k` times larger, so a clump reads as a tree mass, never a lone person-sized speck).
+static func canopies(cfg: CityConfig, kc: CityKitConfigData, l: Vector2i, cols: Array, scale: float = 1.0) -> Array[Array]:
 	var out: Array[Array] = []
 	if cols.is_empty():
 		return out
@@ -132,7 +133,7 @@ static func canopies(cfg: CityConfig, kc: CityKitConfigData, l: Vector2i, cols: 
 		var cu := Vector2(0.2 + 0.6 * CityMeshKit.hash01(SEED_TREE, l.x * 31 + cl, l.y), 0.2 + 0.6 * CityMeshKit.hash01(SEED_TREE + 1, l.x, l.y * 31 + cl))
 		var hs := func(s: int, k: int) -> float: return CityMeshKit.hash01(SEED_CANOPY + s, l.x * 977 + k, l.y * 613 + cl)
 		var c := Vector2(l) + cu
-		var r: float = lerpf(kc.park_canopy_r_bu.x, kc.park_canopy_r_bu.y, hs.call(0, 0))
+		var r: float = lerpf(kc.park_canopy_r_bu.x, kc.park_canopy_r_bu.y, hs.call(0, 0)) * scale
 		var col: Color = cols[int(hs.call(1, 0) * cols.size()) % cols.size()]
 		var domes: Array = [{"at": c, "w": r, "h": r * kc.park_canopy_h_k, "col": col}]
 		var nl: int = mini(kc.park_canopy_lobes.y, kc.park_canopy_lobes.x + int(hs.call(2, 0) * float(kc.park_canopy_lobes.y - kc.park_canopy_lobes.x + 1)))
@@ -147,8 +148,8 @@ static func canopies(cfg: CityConfig, kc: CityKitConfigData, l: Vector2i, cols: 
 
 
 ## The lawn and trees of `blueprint` as a mesh (main thread; null when there are no parks).
-static func mesh(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}, force_trees: bool = false) -> ArrayMesh:
-	var b := blueprint(cfg, parks, terrain, solace_lots, force_trees)
+static func mesh(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}, force_trees: bool = false, apron: bool = false) -> ArrayMesh:
+	var b := blueprint(cfg, parks, terrain, solace_lots, force_trees, true, apron)
 	return b.to_mesh() if b != null else null
 
 
