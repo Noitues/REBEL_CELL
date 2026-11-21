@@ -1497,10 +1497,6 @@
 			"seconds": 2.2,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_na24_dressing.gd": {
-			"seconds": 6.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_na25b_r5.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
@@ -1531,10 +1527,6 @@
 		},
 		"res://tests/unit/test_status_stack_content.gd": {
 			"seconds": 2.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_aaa_street_look.gd": {
-			"seconds": 8.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_city_shaders.gd": {
