@@ -1023,6 +1023,9 @@ func _init() -> void:
 ## Halcyon 1.4, Meridian 1.15, Orbital 1.15 went); the DISPATCH canyon keeps round 34 / 43's
 ## raking telephoto down the street (CAM27) in the solid city look (HqRunView: GRID band), where
 ## its facades show their blade signs (0.45 of the width was tried: the run no longer fits).
+## S9c (designer 2026-11-21, "Solace HQ building is too small, increase at least 100 percent"): per corporation, the uniform
+## linear scale of its HQ landmark and compound (glb, slots, entry, central server, footprint, crown holo). Absent = 1.0.
+@export var hq_scale_by_corp: Dictionary = {&"solace": 2.0}
 @export var hq_run_ortho_scale_by_corp: Dictionary = {&"rebel_cell": 0.6}
 @export var hq_run_target_by_corp: Dictionary = {&"rebel_cell": Vector3(10.0, -2.0, 0.0)}
 @export var hq_run_pitch_by_corp: Dictionary = {&"rebel_cell": 19.0}
