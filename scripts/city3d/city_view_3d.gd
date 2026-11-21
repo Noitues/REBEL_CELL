@@ -2425,7 +2425,7 @@ func _build_park_dress(m: CityModel) -> void:
 		for dl: Vector2i in lots_l:
 			_dress_lawn_lots[dl] = true
 		if not lots_l.is_empty():
-			var lawn_mesh := CityParkKit.mesh(cfg, lots_l, m.terrain, {}, true)
+			var lawn_mesh := CityParkKit.mesh(cfg, lots_l, m.terrain, {}, true, true)
 			if lawn_mesh != null:
 				var lmi := MeshInstance3D.new()
 				lmi.name = "BareDressLawn"

@@ -228,6 +228,10 @@ const AD_LAYOUTS: Array[StringName] = [&"glyph_text", &"stripes", &"two_blocks",
 @export var park_canopy_cols: Array[Color] = [Color(0.17, 0.44, 0.26), Color(0.21, 0.48, 0.28), Color(0.15, 0.40, 0.25), Color(0.23, 0.46, 0.24)]
 @export var park_canopy_rim: float = 0.45
 @export var park_canopy_min_district_px: float = 18.0
+## DENSE4B: the apron (shore and bare-lot lawn) canopies draw this many times the park radius: the lone dark clumps on the shore read as people (A-213 panel, 3 of 9 judges).
+@export var apron_canopy_k: float = 2.2
+## DENSE4B: the same for the raster park lots outside the Solace parks (a lone park lot on the shore drew small clumps too).
+@export var park_canopy_k: float = 1.8
 
 @export_group("LOD and caps")
 ## Least screen px per BU at which a piece draws (0 = always); per-chunk caps.
