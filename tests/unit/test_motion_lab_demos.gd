@@ -63,6 +63,21 @@ const AWAITING_FIX := {
 	&"city_sign_pick": "neon_city (fix agent C city/raid)",
 	&"raid_outcome_stagger": "raid_fx_layer (fix agent C city/raid)",
 	&"select_ring_pulse": "city_map_overlay (fix agent C city/raid)",
+	&"entry_toggle": "city_zoom_motion (B street path; G5a retired EntryCover, the view that asked)",
+	&"entry_zoom_settle": "city_zoom_motion (B street path; G5a retired EntryCover, the view that asked)",
+	&"entry_zoom": "city_zoom_motion (B street path; G5a retired EntryCover, the view that asked)",
+	&"entry_ui_in": "city_zoom_motion (B street path; G5a retired EntryCover, the view that asked)",
+	&"entry_mark_target": "city_zoom_motion (B street path; G5a retired EntryCover, the view that asked)",
+	&"entry_mark_numbers": "city_zoom_motion (B street path; G5a retired EntryCover, the view that asked)",
+	&"entry_mark_rings": "city_zoom_motion (B street path; G5a retired EntryCover, the view that asked)",
+	&"entry_mark_stagger": "city_zoom_motion (B street path; G5a retired EntryCover, the view that asked)",
+	&"entry_mark_slap": "city_zoom_motion (B street path; G5a retired EntryCover, the view that asked)",
+	&"entry_mark_hold": "city_zoom_motion (B street path; G5a retired EntryCover, the view that asked)",
+	&"entry_mark": "city_zoom_motion (B street path; G5a retired EntryCover, the view that asked)",
+	&"entry_reveal_dissolve": "city_zoom_motion (B street path; G5a retired EntryCover, the view that asked)",
+	&"entry_reveal_write": "city_zoom_motion (B street path; G5a retired EntryCover, the view that asked)",
+	&"entry_reveal_lead": "city_zoom_motion (B street path; G5a retired EntryCover, the view that asked)",
+	&"entry_reveal": "city_zoom_motion (B street path; G5a retired EntryCover, the view that asked)",
 }
 ## Game time a demo gets to read its entry (at SPEED), s.
 const DEMO_LIMIT := 12.0

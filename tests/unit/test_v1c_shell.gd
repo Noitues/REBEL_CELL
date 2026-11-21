@@ -194,9 +194,9 @@ func test_the_dispatch_bar_keeps_off_the_fight_header() -> void:
 	assert_lte(bar.end.y, WavesScene.BAR_H, "it stands in the fight bar's row")
 
 
-# --- B9, B10: the route window and its overview -------------------------------------------
+# --- B9, B10: the route window -------------------------------------------
 
-func test_the_route_flags_the_adjuster_on_its_rooms_and_the_overview_shows_the_whole_map() -> void:
+func test_the_route_flags_the_adjuster_on_its_rooms() -> void:
 	var r := await _route()
 	var page: Control = r[0]
 	var s: NetrunSession = r[1]
@@ -212,38 +212,11 @@ func test_the_route_flags_the_adjuster_on_its_rooms_and_the_overview_shows_the_w
 				first_flagged = node["id"]
 	assert_eq(page.adjuster_rooms(s), flagged)
 	assert_gt(flagged, 0, "the run has Adjuster rooms (GDD 2.5)")
-	assert_string_contains(page._street_tag(String(first_flagged)), "ADJUSTER", "the room's tag carries the flag")
 	var extra := page.node_panel_data(first_flagged)["extra"] as Array
 	var found := false
 	for row in extra:
 		found = found or String(row[0]) == "ADJUSTER"
 	assert_true(found, "and its file has an ADJUSTER row")
-	var data: Dictionary = page.overview_data(s)
-	assert_eq((data["layers"] as Array).size(), s.run.map.layer_count(), "every layer of the map")
-	assert_eq((data["layers"] as Array).size(), 7, "the 7-layer map")
-	var adj := 0
-	var words := PackedStringArray()
-	for layer in data["layers"]:
-		for room in layer:
-			words.append(String(room["word"]))
-			if bool(room["adjuster"]):
-				adj += 1
-	assert_eq(adj, flagged, "the Adjuster flags on the overview")
-	assert_true("Mainframe" in words, "the Mainframe is named")
-	assert_true("Final Rack" in words, "and the final Rack")
-	assert_string_contains(String(data["final"]), "danger", "the final Rack's danger label")
-	assert_string_contains(String(data["lineup"]), "W1", "its printed lineup")
-	# Z opens it, Z closes it
-	assert_true(page.toggle_route_overview())
-	await get_tree().process_frame
-	var ov := page.find_child("RouteOverview", true, false) as NetrunMapOverview
-	assert_not_null(ov, "OVERVIEW opens on a v2 netrun")
-	assert_string_contains(ov.lineup_label.text, "W1")
-	assert_eq(ov.room_words().size(), s.run.map.node_count())
-	_assert_no_wheel_words(ov, "the overview")
-	assert_true(page.toggle_route_overview())
-	await get_tree().process_frame
-	assert_null(page.find_child("RouteOverview", true, false), "Z again closes it")
 
 
 # --- the sweep ----------------------------------------------------------------------------

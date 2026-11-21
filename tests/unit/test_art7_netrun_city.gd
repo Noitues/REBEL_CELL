@@ -53,7 +53,6 @@ func test_the_route_page_is_the_3d_city_at_the_netrun_band() -> void:
 	assert_true(bg.city3d, "the route page is on the unified 3D city")
 	assert_true(bg.city.city3d)
 	assert_eq(bg.city.band_lock, CityLod.Band.NETRUN, "it holds the NETRUN band")
-	assert_not_null(scene.street_view, "the street view is the route page")
 	# GRID VIEW: the whole Grid, at the Grid's band.
 	scene._grid_zoomed = true
 	scene._show_map()

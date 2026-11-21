@@ -198,12 +198,11 @@ func test_the_route_window_keeps_grid_view_and_save_and_quit_only() -> void:
 	var shown: Array[String] = []
 	for b in win.find_children("*", "Button", true, false):
 		var btn := b as Button
-		if btn.is_visible_in_tree() and not btn.top_level:
+		if btn.is_visible_in_tree() and not btn.top_level and not String(btn.name).begins_with("Node"):
 			shown.append(btn.name)
 	shown.sort()
-	# W3-ROUTE (C7): plus the confirm button of the pick-then-confirm prompt.
-	# V1c: plus the OVERVIEW toggle of the v2 street route page.
-	assert_eq(shown, ["GridZoom", "OverviewButton", "RouteConfirm", "SaveQuit"] as Array[String], "GRID VIEW, OVERVIEW, CONFIRM and Save & quit only")
+	# G5a: the transit page lists the choices as NodeN rows (the street page's confirm and OVERVIEW are gone).
+	assert_eq(shown, ["GridZoom", "SaveQuit"] as Array[String], "GRID VIEW and Save & quit besides the choice rows")
 	# Round 44's top strip: Heat (the gauge), HP and Cycles.
 	assert_true(scene.route_strip_only(RunManager.netrun))
 	var marks: Array[String] = []

@@ -249,14 +249,6 @@
 			"seconds": 1.5,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_street_cam_target.gd": {
-			"seconds": 60.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_w1_street_gen_sweep.gd": {
-			"seconds": 360.0,
-			"tier": "full"
-		},
 		"res://tests/unit/test_event_schema_ev01.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
@@ -1333,10 +1325,6 @@
 			"seconds": 12.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_route_rig_build_cache.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_hq_fit_leaves_tree.gd": {
 			"seconds": 10.0,
 			"tier": "fast"
@@ -1509,44 +1497,12 @@
 			"seconds": 2.2,
 			"tier": "fast"
 		},
-		"res://tests/netrun_art/test_na21_parity.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/netrun_art/test_na23b_street.gd": {
-			"seconds": 15.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_na24_dressing.gd": {
 			"seconds": 6.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_entry_sequence.gd": {
-			"seconds": 4.0,
-			"tier": "fast"
-		},
-		"res://tests/netrun_art/test_street_r2_streams.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/netrun_art/test_street_r2_builder.gd": {
-			"seconds": 20.0,
-			"tier": "fast"
-		},
-		"res://tests/netrun_art/test_street_r2_parity.gd": {
-			"seconds": 14.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_na25b_r5.gd": {
 			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/netrun_art/test_na24_dress_parity.gd": {
-			"seconds": 8.0,
-			"tier": "fast"
-		},
-		"res://tests/netrun_art/test_na21_camera_pixels.gd": {
-			"seconds": 5.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_art_seed_stream_isolation.gd": {
@@ -1589,19 +1545,11 @@
 			"seconds": 2.0,
 			"tier": "full"
 		},
-		"res://tests/unit/test_na26_route_port.gd": {
-			"seconds": 25.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_hq_plate_export.gd": {
 			"seconds": 15.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_id_capture.gd": {
-			"seconds": 3.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_na23_route_view.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
 		},
@@ -1652,10 +1600,6 @@
 		"res://tests/unit/test_rc_look_slots.gd": {
 			"seconds": 6.0,
 			"tier": "fast"
-		},
-		"res://tests/unit/test_street_override_hold.gd": {
-			"seconds": 29.0,
-			"tier": "full"
 		},
 		"res://tests/unit/test_rc_look_street.gd": {
 			"seconds": 2.0,
@@ -1724,10 +1668,6 @@
 		"res://tests/unit/test_hq_ladder_run.gd": {
 			"seconds": 8.0,
 			"tier": "fast"
-		},
-		"res://tests/unit/test_hq_ladder_ui.gd": {
-			"seconds": 70.0,
-			"tier": "full"
 		},
 		"res://tests/unit/test_halcyon_hq_graph.gd": {
 			"seconds": 15.0,

@@ -184,23 +184,6 @@ func test_a_button_nothing_listens_to_is_inert() -> void:
 	assert_true(_find(rows, "button", "TRUST NO ONE").is_empty(), "and is not offered as a control")
 
 
-func test_the_route_page_lists_rooms_and_picking_one_selects_it() -> void:
-	RunManager.new_campaign(1, &"solace")
-	var scene: Control = await _mount(NETRUN)
-	scene.start_run(1)
-	await _frames(6)
-	var sv: StreetRouteView = scene.street_view
-	sv.rig.complete_move()
-	await _frames(2)
-	var rows := _bridge.scan()
-	var room := _find(rows, "room", "room")
-	assert_false(room.is_empty(), "the rooms are listed")
-	var res := await _bridge.invoke(String(room["id"]))
-	assert_true(res["ok"], "the room was invoked")
-	assert_ne(sv.selected_id, "", "the room is selected, as a click selects it")
-	assert_true(res["reacted"], "and the screen reacted")
-
-
 func test_commands_arrive_by_file_and_answers_leave_by_file() -> void:
 	DirAccess.make_dir_recursive_absolute(BRIDGE_DIR)
 	var b: PlaytestBridge = add_child_autofree(PlaytestBridge.new())

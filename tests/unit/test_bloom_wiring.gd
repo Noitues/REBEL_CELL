@@ -70,11 +70,9 @@ func before_each() -> void:
 	RunManager.delete_save()
 	RunManager.reset()
 	CityBakeCache.shutdown()
-	SCRIPT.force_street_error = ""
 
 
 func after_each() -> void:
-	SCRIPT.force_street_error = ""
 	CityBakeCache.shutdown()
 	AudioDirector.muted = false
 	RunManager.delete_save()
@@ -85,20 +83,3 @@ func after_each() -> void:
 	RunManager.scene_switching_enabled = true
 
 
-func test_the_solace_street_page_carries_the_bloom() -> void:
-	var scene := await _scene_for(&"solace")
-	var v: StreetRouteView = scene.street_view
-	assert_not_null(v, "the street page is mounted")
-	var b: BloomState = RunManager.netrun.run.corp_theme.solace
-	assert_true(b.enabled, "a Solace netrun runs the Bloom")
-	assert_eq(v.bloom["kind"], BloomLook.KIND_STREET)
-	assert_gt(float(v.bloom["strength"]), 0.0, "Solace: the Bloom look is on the street")
-	assert_eq(v.rig.view.bloom_look(), v.bloom, "the city view holds the look the page set")
-
-
-func test_another_corp_street_page_is_off() -> void:
-	var scene := await _scene_for(&"meridian")
-	var v: StreetRouteView = scene.street_view
-	assert_not_null(v, "the street page is mounted")
-	assert_false(RunManager.netrun.run.corp_theme.solace.enabled)
-	assert_eq(float(v.bloom["strength"]), 0.0, "another corporation: off")

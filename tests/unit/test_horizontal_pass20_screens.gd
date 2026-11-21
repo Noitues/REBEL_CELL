@@ -30,7 +30,6 @@ const NetrunRouteScript := preload("res://scripts/ui/netrun_scene.gd")
 func before_each() -> void:
 	RaidModelFixture.use_resolver()  # Phase 2b: Solace is the resolver's carrier here (raid views of the tide are Phase 3)
 	# The street cannot be derived here (test seam): this test reads the fallback route-window page.
-	NetrunRouteScript.force_street_error = "test seam: no street"
 	AudioDirector.muted = true
 	RunManager.save_slot = SLOT
 	RunManager.scene_switching_enabled = false
@@ -41,7 +40,6 @@ func before_each() -> void:
 
 func after_each() -> void:
 	RaidModelFixture.restore()
-	NetrunRouteScript.force_street_error = ""
 	if not is_equal_approx(Settings.text_scale, _text_scale_before):
 		Settings.set_text_scale(_text_scale_before)
 	if Settings.map_legend != _legend_before:

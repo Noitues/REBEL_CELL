@@ -238,29 +238,6 @@ func test_the_fight_bar_drops_the_adjuster_words_when_the_adjuster_falls() -> vo
 	_end_fight()
 
 
-func test_a_real_click_on_a_route_room_selects_it_and_arms_confirm() -> void:
-	RunManager.new_campaign(1)
-	var holder: Control = add_child_autofree(Control.new())
-	holder.size = SCREEN
-	var scene: Control = load(NETRUN).instantiate()
-	holder.add_child(scene)
-	scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scene.start_run(1)
-	await _frames(6)
-	var s := RunManager.netrun
-	var sv: StreetRouteView = scene.street_view
-	assert_not_null(sv, "the street route page")
-	var confirm := scene._panel.find_child("RouteConfirm", true, false) as Button
-	assert_true(confirm.disabled)
-	var id: String = String(s.available_nodes()[0])
-	var at: Vector2 = sv.overlay.get_global_transform() * sv.overlay.sticker_pos(id)
-	await _click(at)
-	assert_eq(scene.route_selected(), StringName(id), "the click on the room's sticker selected it")
-	assert_false(confirm.disabled, "CONFIRM is live after the click")
-	await _click(confirm.get_global_rect().get_center())
-	assert_eq(s.run.current_node_id, StringName(id), "a click on CONFIRM travels")
-
-
 ## The probe points of a control: the centre and a point 6 px inside each side.
 func _probes(c: Control) -> Array[Vector2]:
 	var r := c.get_global_rect()
