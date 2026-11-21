@@ -291,6 +291,9 @@ uniform float kit_emit = 1.0;
 uniform float kit_glass_emit = 0.5;
 uniform float kit_nucleus_emit = 1.1;
 uniform float kit_clinic_emit = 0.6;
+uniform vec2 kit_porthole = vec2(0.0, 0.0);  // S9.1: porthole pitch (across, up) in BU; x = 0 keeps the clinic band
+uniform vec2 kit_porthole_size = vec2(0.34, 0.24);
+uniform float kit_porthole_k = 1.0;
 uniform float kit_porcelain_glow = 0.12;
 uniform vec4 hq_pool = vec4(0.0);      // LOOK Solace HQ (aaa2 page): the helix' soft green wash on the nearest facades: xyz centre (world), w radius (BU)
 uniform vec3 hq_pool_col = vec3(0.0);   // its colour times gain (0 = off)
@@ -629,9 +632,14 @@ void fragment() {
 		} else if (kit == 5) {
 			float cp = max(kit_clinic_band.x, 0.1);
 			float cf = fract(zl / cp + seed * 5.0);
-			if (cf < kit_clinic_band.y && zl > 0.8) {
+			// PROCGEN S9.1 (corp identity table): oval porthole rows replace the continuous glass band when kit_porthole.x > 0.
+			bool pr_on = kit_porthole.x > 0.0;
+			vec2 pu = vec2((v_world.x + v_world.z) / max(kit_porthole.x, 0.05), zl / max(kit_porthole.y, 0.05));
+			vec2 pc = (fract(pu + vec2(0.5 * mod(floor(pu.y), 2.0), 0.0)) - 0.5) / max(kit_porthole_size, vec2(0.02));
+			bool pr_hit = zl > 0.8 && dot(pc, pc) < 1.0;
+			if (pr_on ? pr_hit : (cf < kit_clinic_band.y && zl > 0.8)) {
 				base = kit_leaf * 0.55 * tone;
-				em = kit_leaf * (kit_emit * zr_kit_f) * kit_clinic_emit;
+				em = kit_leaf * (kit_emit * zr_kit_f) * kit_clinic_emit * (pr_on ? kit_porthole_k : 1.0);
 			} else {
 				base = kit_porcelain * tone;
 				em = kit_porcelain * kit_porcelain_glow * (kit_emit * zr_kit_f) * kit_dark;
