@@ -294,6 +294,8 @@ uniform float kit_clinic_emit = 0.6;
 uniform vec2 kit_porthole = vec2(0.0, 0.0);  // S9.1: porthole pitch (across, up) in BU; x = 0 keeps the clinic band
 uniform vec2 kit_porthole_size = vec2(0.34, 0.24);
 uniform float kit_porthole_k = 1.0;
+uniform float kit_grade_keep = 0.0;  // S9b: share of the toon ramp's tint the Solace territory's light drops (the ramp is violet: pale green albedo under it reads lilac)
+varying flat float v_gkeep;
 uniform float kit_grade_tag = 1.0;  // S9b: the roughness class tag this material writes (1 = a plain building; the Solace kit writes its identity tag so the post can keep its palette through the grade)
 uniform float kit_porcelain_glow = 0.12;
 uniform vec4 hq_pool = vec4(0.0);      // LOOK Solace HQ (aaa2 page): the helix' soft green wash on the nearest facades: xyz centre (world), w radius (BU)
@@ -360,6 +362,7 @@ void vertex() {
 	v_h0 = MODEL_MATRIX[3].y;
 	v_h = length(MODEL_MATRIX[1].xyz);
 	v_c0 = CUSTOM0;
+	v_gkeep = (int(floor((1.0 - COLOR.a) * 128.0 + 0.5)) % 8) == 1 ? kit_grade_keep : 0.0;
 	v_rim = CUSTOM0.z;
 	v_iid = float(INSTANCE_ID);
 	v_half = 0.5 * length(MODEL_MATRIX[0].xyz);
@@ -394,7 +397,7 @@ void fragment() {
 	float view_d = length(VERTEX);
 	bool persp = PROJECTION_MATRIX[3][3] < 0.5;
 	NORMAL = n;
-	ROUGHNESS = kit_grade_tag;
+	ROUGHNESS = (int(floor((1.0 - COLOR.a) * 128.0 + 0.5)) % 8) == 1 ? kit_grade_tag : 1.0;  // S9b: the Solace territory (COLOR.a terr index 1) writes the identity tag
 	float neon_px = max(length(dFdx(v_world)), length(dFdy(v_world)));  // one pixel in BU (the neon cores)
 	// Art (B-106 / B-107): the netrun street's room cutaways (street_room_cut.gdshaderinc).
 	vec3 src_ring;
@@ -1080,6 +1083,7 @@ void light() {
 	vec3 rm = v_lk > 0.5 ? lk_ramp_mid : ramp_mid;
 	vec3 rl = v_lk > 0.5 ? lk_ramp_lit : ramp_lit;
 	vec3 band = b == 0 ? rs : (b == 1 ? rm : rl);
+	band = mix(band, vec3(dot(band, vec3(0.299, 0.587, 0.114))), v_gkeep);  // S9b
 	if (look_blend > 0.0) {
 		// Toon ramp -> a smooth lambert ramp over the same colours (the AAA-2 PBR diffuse stand-in).
 		band = mix(band, mix(rs, rl, clamp(ndl, 0.0, 1.0)), look_blend);

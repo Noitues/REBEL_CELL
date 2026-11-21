@@ -64,3 +64,9 @@ func test_grade_keep_reaches_the_shaders() -> void:
 	var post := ShaderMaterial.new()
 	CityGradeLook.apply(post, 2, CONFIG)
 	assert_eq(post.get_shader_parameter(&"g1_corp_keep"), Vector2(d.grade_tag, d.grade_keep), "the post reads tag and share")
+
+
+func test_grade_keep_neutralises_ramp_tint_uniform() -> void:
+	var m := ShaderMaterial.new()
+	CitySolaceKit.apply_material(m, CONFIG, 1.0)
+	assert_eq(float(m.get_shader_parameter(&"kit_grade_keep")), CityCorpIdentity.of(&"solace").grade_keep, "the building shader drops the toon-ramp tint by grade_keep for Solace territory")
