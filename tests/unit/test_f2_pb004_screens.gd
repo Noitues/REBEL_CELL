@@ -32,7 +32,6 @@ func after_each() -> void:
 	if Settings.reduce_effects != _reduce:
 		Settings.set_reduce_effects(_reduce)
 	Fx.apply_settings()
-	NetrunRouteScript.force_street_error = ""
 	if SignalBus.scene_change_requested.is_connected(_on_scene):
 		SignalBus.scene_change_requested.disconnect(_on_scene)
 	Fx._set_jacking(false)
@@ -81,7 +80,6 @@ func test_b2_continue_mid_fight_hands_over_to_the_fight_under_the_jack_cover() -
 
 
 func _netrun() -> Control:
-	NetrunRouteScript.force_street_error = "test seam: no street"
 	var holder: Control = add_child_autofree(Control.new())
 	holder.size = Vector2(1280, 720)
 	var scene: Control = load(NETRUN).instantiate()
@@ -91,34 +89,6 @@ func _netrun() -> Control:
 	scene.start_run(1)
 	await _frames()
 	return scene
-
-
-## B3 / C2: a room the current room does not link to says why (the prompt line), a pickable one restores the prompt.
-func test_b3_a_room_that_cannot_be_picked_says_why() -> void:
-	var scene := await _netrun()
-	var s: NetrunSession = RunManager.netrun
-	var open: Array = s.available_nodes()
-	assert_false(open.is_empty())
-	var other := ""
-	for n in s.run.map.all_nodes():
-		var id := String(n["id"])
-		if not open.has(StringName(id)) and id != String(s.run.current_node_id) and not s.run.visited.has(StringName(id)):
-			other = id
-			break
-	assert_ne(other, "", "a room that is not linked from here exists")
-	assert_eq(scene.route_blocked_reason(String(open[0])), "", "a pickable room needs no reason")
-	assert_eq(scene.route_blocked_reason(""), "")
-	var why: String = scene.route_blocked_reason(other)
-	assert_true(why.begins_with("NOT LINKED FROM HERE"), why)
-	assert_true(why.contains("keys 1"), why)
-	scene._route_prompt = Label.new()
-	scene.add_child(scene._route_prompt)
-	scene.route_hint(other)
-	assert_eq(scene._route_prompt.text, why, "the prompt line shows it")
-	scene.route_hint(String(open[0]))
-	assert_eq(scene._route_prompt.text, scene.tr(NetrunRouteScript.STREET_PROMPT), "a pickable room restores the prompt")
-	if s.run.current_node_id != &"":
-		assert_true(scene.route_blocked_reason(String(s.run.current_node_id)).begins_with("YOU ARE HERE"))
 
 
 ## A real key press (the input pipeline).
@@ -131,20 +101,6 @@ func _key(code: Key, physical: bool = true) -> void:
 		e.pressed = pressed
 		Input.parse_input_event(e)
 	await _frames(2)
-
-
-## B12: the OVERVIEW opens and closes with Z (its CLOSE [Z] label), and Esc closes it too.
-func test_b12_z_closes_the_overview_its_label_names() -> void:
-	var scene := await _netrun()
-	assert_true(scene.toggle_route_overview(), "opens")
-	await _frames(2)
-	assert_not_null(scene.route_overview)
-	await _key(KEY_Z)
-	assert_null(scene.route_overview, "Z closes it")
-	assert_true(scene.toggle_route_overview())
-	await _frames(2)
-	await _key(KEY_ESCAPE)
-	assert_null(scene.route_overview, "Esc closes it")
 
 
 ## B12: a Terminal event's choices take their number keys (the Wellness Kiosk had no key to go on with).
@@ -193,7 +149,6 @@ func test_b6_continue_and_enter_work_once_the_pick_has_landed() -> void:
 	await _key(KEY_ENTER)
 	await _frames(4)
 	assert_eq(s.run.pending_rewards.size(), 0, "Enter took the lit sticker as CONTINUE does")
-
 
 
 ## B7: the Continue line's run number counts the netruns started (flatlined ones too), not the completed ones.

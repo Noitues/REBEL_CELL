@@ -23,7 +23,6 @@ func before_all() -> void:
 
 func before_each() -> void:
 	# the street cannot be derived here (test seam): the route window page is the fallback; a stub street view is mounted by the test
-	NetrunRouteScript.force_street_error = "test seam: no street"
 	AudioDirector.muted = true
 	RunManager.save_slot = "gut_mo2"
 	RunManager.scene_switching_enabled = false
@@ -36,7 +35,6 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	NetrunRouteScript.force_street_error = ""
 	Motion.force_live = false
 	Motion.set_speed(1.0)
 	Motion.use_config(null)
@@ -100,61 +98,6 @@ func _bar_value(scene: Control, key: String) -> String:
 
 
 # --- M3: the route move ---------------------------------------------------------------------------
-
-## A street view with a stub overlay whose room stickers are at known places (the real one needs the 3D city).
-func _stub_street(scene: Control, rooms: Dictionary) -> StreetRouteOverlay:
-	var view := StreetRouteView.new()
-	var ov := StreetRouteOverlay.new()
-	view.overlay = ov
-	view.add_child(ov)
-	scene.add_child(view)
-	scene.street_view = view
-	ov._stick_px = rooms
-	return ov
-
-
-func test_a_route_move_rides_the_token_and_a_click_completes_it() -> void:
-	# no-motion reference: the state the move leaves
-	var ref := await _netrun()
-	var pick: StringName = RunManager.netrun.available_nodes()[0]
-	ref.enter_node(pick)
-	var ref_phase := RunManager.netrun.run.phase
-	var ref_node := RunManager.netrun.run.current_node_id
-	ref.get_parent().queue_free()
-	await _frames(2)
-	RunManager.reset()
-	var scene := await _netrun()
-	_live()
-	var s := RunManager.netrun
-	var first := String(s.run.current_node_id)
-	var picked := String(pick)
-	var ov := _stub_street(scene, {first: Vector2(100, 200), picked: Vector2(400, 200)})
-	scene.enter_node(pick)
-	assert_eq(s.run.phase, ref_phase, "the rules already ran: same state as without motion")
-	assert_eq(s.run.current_node_id, ref_node)
-	assert_true(scene._travelling, "the move plays")
-	assert_true(ov.travelling(), "the token is on its way")
-	assert_gt(Motion.seconds(&"route_pulse"), 0.0)
-	await _click(Vector2(640, 360))
-	assert_false(scene._travelling, "a real click completes the move")
-	assert_false(ov.travelling())
-	assert_true(ov.moved(), "the token rests on the picked room until the page's new state is set")
-	assert_eq(ov.travel_token_center(), Vector2(400, 200) + StreetRouteOverlay.TOKEN_OFFSET_R * ov.sticker_radius())
-	ov.clear_travel()
-	assert_false(ov.moved(), "the new state clears it")
-	scene.get_parent().queue_free()
-	await _frames(2)
-
-
-func test_no_motion_means_no_move_and_the_node_opens_at_once() -> void:
-	var scene := await _netrun()
-	var ov := _stub_street(scene, {"a": Vector2.ZERO, "b": Vector2(10, 10)})
-	assert_eq(ov.travel("a", "b"), 0.0, "headless / motion off: the end state at once")
-	assert_false(ov.moved())
-	scene.enter_node(RunManager.netrun.available_nodes()[0])
-	assert_false(scene._travelling)
-	scene.get_parent().queue_free()
-	await _frames(2)
 
 
 # --- M4: the loot pick ----------------------------------------------------------------------------

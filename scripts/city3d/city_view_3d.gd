@@ -190,7 +190,7 @@ func _ready() -> void:
 	if model != null:
 		_on_model(model)
 	else:
-		# NA-12: deferred, so a host that hands its model right after add_child (RouteRig.setup) starts no build of the
+		# NA-12: deferred, so a host that hands its model right after add_child (the B street view) starts no build of the
 		# running campaign's city it never uses (an orphan worker job at exit).
 		_start_model_unless_given.call_deferred()
 
@@ -2425,7 +2425,7 @@ func _build_park_dress(m: CityModel) -> void:
 		for dl: Vector2i in lots_l:
 			_dress_lawn_lots[dl] = true
 		if not lots_l.is_empty():
-			var lawn_mesh := CityParkKit.mesh(cfg, lots_l, m.terrain, {}, true)
+			var lawn_mesh := CityParkKit.mesh(cfg, lots_l, m.terrain, {}, true, true)
 			if lawn_mesh != null:
 				var lmi := MeshInstance3D.new()
 				lmi.name = "BareDressLawn"

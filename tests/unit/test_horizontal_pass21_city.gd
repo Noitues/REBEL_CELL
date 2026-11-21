@@ -111,20 +111,6 @@ func test_grid_nodes_have_tooltips() -> void:
 			assert_string_contains(overlay.tip_of(n["id"]), "T%d" % sd.tier, "and its tier")
 
 
-func test_route_nodes_have_tooltips() -> void:
-	# NA-26: the 2D map's node tooltips retired; the street page tags a hovered room (`_street_tag`) and shows its file, and the
-	# fallback list page's choices carry tooltips.
-	var scene: Control = await _route(&"solace")
-	var s := RunManager.netrun
-	if scene.street_view != null:
-		for id in s.available_nodes():
-			assert_ne(scene._street_tag(String(id)), "", "street room %s has its tag" % id)
-			assert_false(scene.node_panel_data(id).is_empty(), "and its file")
-	else:
-		for b: Button in scene._route_buttons:
-			assert_ne(b.tooltip_text, "", "choice %s has a tooltip" % b.name)
-
-
 func test_raid_nodes_have_tooltips() -> void:
 	var hq := _scene(HQ)
 	hq.new_campaign(1)
@@ -153,28 +139,6 @@ func test_a_node_without_a_tip_gets_one_from_what_it_carries() -> void:
 
 
 # --- You are here, unreachable nodes --------------------------------------------------------
-
-func test_the_street_route_follows_where_you_are_and_offers_only_what_you_can_reach() -> void:
-	# NA-26: ported from the 2D map's you-are-here / dimmed nodes: the street view's current room and options follow the run.
-	var scene: Control = await _route(&"solace")
-	var s := RunManager.netrun
-	var first := s.run.map.first_layer_ids()
-	assert_gt(first.size(), 0)
-	if scene.street_view == null:
-		pending("this run's street cannot be derived (the fallback page has no map)")
-		return
-	var st: Dictionary = scene.street_view.run_state()
-	assert_eq(st["current"], "", "not on the map yet")
-	assert_eq((st["options"] as Array).size(), s.available_nodes().size(), "every first-layer choice is open")
-	s.run.current_node_id = first[0]  # view state only
-	scene._show_map()
-	await _frames()
-	st = scene.street_view.run_state()
-	assert_eq(st["current"], String(first[0]), "the current room carries the you-are-here mark")
-	var want: Array = []
-	for id in s.available_nodes():
-		want.append(String(id))
-	assert_eq(st["options"], want, "only the open nodes are options (the others are out of reach)")
 
 
 func test_grid_nodes_are_never_dimmed() -> void:

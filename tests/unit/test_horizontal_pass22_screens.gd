@@ -497,27 +497,5 @@ func test_stat_tags_keep_their_words_at_big_text() -> void:
 	fight.free()
 
 
-func test_the_route_view_has_its_legend() -> void:
-	for scale in TestScope.scales([1.0, Settings.TEXT_SCALE_MAX]):
-		Settings.set_text_scale(scale)
-		RunManager.new_campaign(1)
-		var scene := _netrun()
-		await _frames()
-		# H23 S7 (updated on purpose): the route's own key (its node kinds), not the map's.
-		var legend: RouteLegend = null
-		for n in _all(scene._panel):
-			if n is RouteLegend:
-				legend = n
-		assert_not_null(legend, "the route view mounts the route key")
-		if legend != null:
-			assert_true(legend.is_visible_in_tree())
-			var lr := legend.get_global_rect()
-			assert_true(Rect2(Vector2.ZERO, CANVAS).encloses(lr), "the legend is on screen at %.1f: %s" % [scale, lr])
-			for c in _controls(scene._panel):
-				assert_false(lr.intersects(c.get_global_rect()), "the legend covers '%s'" % c.get("text"))
-		scene.get_parent().queue_free()
-		await _frames(2)
-
-
 ## NA-26: "route buttons draw the map icon of their node" asserted the 2D map's stickers under the focus stops; both retired
 ## (the street page's rooms are the nodes; the kind shapes are test_w3_route). See NA26_PORT_MAP.md.

@@ -155,6 +155,44 @@ func test_classes_and_right_of_way() -> void:
 			assert_gt(int(by_class.get(c, 0)), 0, "seed %d has %s edges" % [s, c])
 
 
+## DENSE4 (designer A-223.7): with `deck_frontage_clear` on, no collector / local street cell runs beside a motorway-class cell with a street
+## on its far side and street flanks (the second line of a 2-3 lot dark strip), the network stays one component, and the switch off is today's.
+func test_deck_frontage_clear_drops_the_second_street_line_beside_a_deck() -> void:
+	var s := 1
+	var plan: CityPlan = _plans[s]
+	var zones: CityZoneMap = CityA2Builder.pg_data(plan, NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY).get("zones")
+	var cfg_on: CityStreetsConfigData = (load(CityStreetsConfigData.CONFIG_PATH) as CityStreetsConfigData).duplicate()
+	var cfg_off: CityStreetsConfigData = cfg_on.duplicate()
+	cfg_on.deck_frontage_clear = true
+	cfg_off.deck_frontage_clear = false
+	var on := CityStreets.make(zones, plan.terrain, cfg_on, plan.city_seed, NeonCity.FIST_TERRITORY, plan.a2_sites)
+	var off := CityStreets.make(zones, plan.terrain, cfg_off, plan.city_seed, NeonCity.FIST_TERRITORY, plan.a2_sites)
+	var R := plan.rect
+	var dropped := 0
+	var opened := 0
+	var kept_pairs := 0
+	for j in range(R.position.y + 1, R.end.y - 1):
+		for i in range(R.position.x + 1, R.end.x - 1):
+			var c_off := off.class_at(i, j)
+			var c_on := on.class_at(i, j)
+			if c_off != c_on and c_off != CityStreets.NONE:
+				dropped += 1
+				assert_true(c_off == CityStreets.COLLECTOR or c_off == CityStreets.LOCAL, "only a collector / local cell is dropped (%d, %d)" % [i, j])
+				if c_on == CityStreets.NONE:
+					opened += 1  # the island join may carve a dropped cell back as a local link; those stay streets
+			if c_on != CityStreets.COLLECTOR:
+				continue
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if on.class_at(i + d.x, j + d.y) == CityStreets.MOTORWAY and on.class_at(i - d.x, j - d.y) != CityStreets.NONE 						and on.class_at(i + d.y, j + d.x) != CityStreets.NONE and on.class_at(i - d.y, j - d.x) != CityStreets.NONE:
+					kept_pairs += 1
+	assert_gt(dropped, 0, "seed %d: the rule drops second street lines beside the decks" % s)
+	assert_gt(opened * 10, dropped * 9, "seed %d: nine in ten dropped cells open to block ground (%d of %d)" % [s, opened, dropped])
+	# the island join / Site links may carve a street back beside a deck after the rule ran: a few cells, never the lines themselves
+	assert_lt(kept_pairs * 20, dropped, "seed %d: the second street lines beside the decks are gone (%d left, %d dropped)" % [s, kept_pairs, dropped])
+	assert_eq(on.graph.components(CityStreets.LOCAL), 1, "seed %d: still one connected network" % s)
+	assert_eq(off.digest(), _st(s).digest(), "switch off is the shipped streets (the shipped switch is off until the plate ceiling is ruled)")
+
+
 func test_switch_off_is_pg0_and_on_is_the_derived_raster() -> void:
 	assert_true(_shipped.pg_streets_graph, "the shipped switch is on (PG4 lands 0 + 3 + 4 together); _cfg is the switches-off PG0 baseline")
 	for s in SEEDS:

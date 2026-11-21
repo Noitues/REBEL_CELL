@@ -39,6 +39,10 @@ var _out := ""
 var _plate := false
 ## --lit=1 (diagnosis only): the ground layer under a plain lit vertex-colour material, so the relief reads.
 var _lit := false
+## --frontage=1 (DENSE4B, capture only): `deck_frontage_clear` forced on in the loaded (in-memory) street config; the shipped .tres is never touched.
+var _frontage := false
+## --only_city=1: stop each seed after the v_city frame (no bay / day extras).
+var _only_city := false
 ## --top=1 (diagnosis only): art-pass's dbg_top camera instead (pitch 70, 900 BU over A2's origin).
 var _top := false
 
@@ -52,6 +56,10 @@ func _ready() -> void:
 			_plate = a.trim_prefix("--plate=") == "1"
 		elif a.begins_with("--top="):
 			_top = a.trim_prefix("--top=") == "1"
+		elif a.begins_with("--frontage="):
+			_frontage = a.trim_prefix("--frontage=") == "1"
+		elif a.begins_with("--only_city="):
+			_only_city = a.trim_prefix("--only_city=") == "1"
 		elif a.begins_with("--lit="):
 			_lit = a.trim_prefix("--lit=") == "1"
 		elif a.begins_with("--seeds="):
@@ -59,6 +67,8 @@ func _ready() -> void:
 			for s in a.trim_prefix("--seeds=").split(",", false):
 				seeds.append(int(s))
 	DirAccess.make_dir_recursive_absolute(_out)
+	if _frontage:
+		(load(CityStreetsConfigData.CONFIG_PATH) as CityStreetsConfigData).deck_frontage_clear = true
 	Settings.path = "user://na12_capture_settings.json"
 	SaveService.save_dir = "user://saves/na12_capture"
 	RunManager.save_slot = "gut_na12_capture"
@@ -112,6 +122,8 @@ func _seed(campaign_seed: int, extras: bool) -> void:
 		await _settle()
 	await _view_shot(view, "v_city_%d" % campaign_seed)
 	_values(view, plan, "night")
+	if _only_city:
+		return
 	if extras and plan.a2 != null:  # CITY-A2 step 2: the bay head is A2's Old City shore, the bay due south of it
 		var head := plan.a2.lot_of(plan.a2.a2.old_city_centre)
 		var shore := head + Vector2(0.0, SHORE_SEA_LOTS)

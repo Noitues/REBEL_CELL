@@ -131,17 +131,6 @@ var node_panel: RouteNodePanel = null
 var node_backdrop: NodeBackdrop = null
 ## ART-8 8w: the HQ run's page on the compound (boss runs) and the Central Server's gate.
 var hq_run_view: HqRunView = null
-## NA-23: the run's route is drawn at street level (StreetRouteView: the netrun camera, the rooms, the occlusion and the grease-pencil
-## overlay). A run whose street cannot be derived (`StreetRouteData.error`) keeps the fallback ROUTE window (list rows over the city).
-## Test seam: a non-empty value makes every run's street fail to derive with this error, so the fallback page (below) shows.
-static var force_street_error: String = ""
-var street_view: StreetRouteView = null
-## NA-25: the street entry. `_entry_wanted` is set when the jack that brought this scene in was a street entry (the first street
-## page then plays the dive); `entry_cover` is the player while it runs (the jack-out plays it backwards).
-var entry_cover: EntryCover = null
-var _entry_wanted := false
-var _keep_street := false
-var _street_error := ""
 var gate: CentralServerGate = null
 ## Pad button prompts at the foot of the screen (H23 S11).
 var pad_prompts: PadPrompts
@@ -160,7 +149,7 @@ const TOAST_WARN_EVENTS: Array[String] = ["refused", "deploy_failed", "undock_fa
 
 
 func _ready() -> void:
-	_entry_wanted = RunManager.take_street_entry()
+	RunManager.take_street_entry()  # the old shell has no street dive to play: the flag is only consumed
 	UiTheme.apply(self)
 	MotionSkip.register(self)  # ANIM-R5: the route move completes with every other motion
 	# Subtitles sit in the top band, clear of every control (H20); combat docks its own.
@@ -269,8 +258,6 @@ func _ready() -> void:
 				MotionDemo.after_frames(self, DEMO_ACTION_FRAMES, func() -> void:
 					open_loadout()
 					(find_child("LoadoutView", true, false) as LoadoutView).show_tower())
-			elif a == "--demo-open=overview":
-				MotionDemo.after_frames(self, DEMO_ACTION_FRAMES, toggle_route_overview)
 			# ANIM-R2 R2 profiling: the route shows, then N frames in the first fight on it opens.
 			if a.begins_with("--demo-run-fight="):
 				MotionDemo.after_frames(self, int(a.trim_prefix("--demo-run-fight=")), _demo_enter_fight)
@@ -316,22 +303,13 @@ func enter_node(node_id: StringName) -> void:
 		_end_travel()
 		return
 	var s := RunManager.netrun
-	var from := s.run.current_node_id
 	_report(s.enter_node(node_id))
 	RunManager.after_step()
 	# ANIM-5 (4.16): the move plays on the route map (a light pulse along the link, the new
 	# node pops up, the old one dims), then the node's screen opens. The rules have already
 	# run; this only delays the view.
 	# NA-26: the 2D route map's move pulse retired with the old page; the node's screen opens at once.
-	# MO2 M3: on the street route the operative token rides the link to the picked room, then the node's screen opens.
-	var secs := 0.0
-	if street_view != null and is_instance_valid(street_view) and street_view.overlay != null and s.run.phase != RunState.Phase.RAID:
-		secs = street_view.overlay.travel(String(from), String(node_id))
-	if secs <= 0.0:
-		_show_current()
-		return
-	_travelling = true
-	get_tree().create_timer(secs).timeout.connect(_end_travel)
+	_show_current()
 
 
 ## ANIM-R2 R2 profiling: enters the first open Router (a fight), else the first open node.
@@ -557,8 +535,6 @@ func _end_travel() -> void:
 	_travelling = false
 	if city_overlay != null and is_instance_valid(city_overlay):
 		city_overlay.finish_travel()
-	if street_view != null and is_instance_valid(street_view) and street_view.overlay != null:
-		street_view.overlay.finish_travel()
 	_show_current()
 
 
@@ -1178,12 +1154,6 @@ func prebake_run_end() -> String:
 func arrival_ready() -> bool:
 	if _panel == null or not is_instance_valid(_panel) or not _panel.is_inside_tree():
 		return false
-	# NA-25: the dive starts on a drawn street, so a street entry waits for its city. NA-25b: that includes the street page not being up yet
-	# (the city's chunks only start to build with it: the dive used to start with 64 of them pending, 12 frames of 125 ms).
-	if _entry_wanted and RunManager.netrun != null and RunManager.netrun.run.phase == RunState.Phase.MAP and RunManager.netrun.run.kind != "boss" 			and not _grid_zoomed:
-		return false
-	if street_view != null and is_instance_valid(street_view) and street_view.rig != null and not street_view.rig.is_prepared():
-		return false
 	var city: NeonCity = background.city if background != null else null
 	if city != null and city.is_visible_in_tree():
 		if not city.camera_settled():
@@ -1197,15 +1167,8 @@ func finish_run() -> void:
 	# ANIM-R1 M1: a second press during the jack out asks nothing again.
 	if RunManager.scene_change_pending():
 		return
-	# NA-25b: the jack-out reverses from the end-of-run pages too (the street dive backwards, then the HQ side's CRT).
-	var street_back := false
-	if _street_reverse_possible():
-		await _street_reverse_from_page()
-		street_back = true
-		if not is_inside_tree():
-			return
 	RunManager.clear_run()
-	RunManager.go_to_hq(street_back)
+	RunManager.go_to_hq()
 	_after_leaving()
 
 
@@ -1224,14 +1187,7 @@ func save_and_quit() -> void:
 		return
 	RunManager.autosave()
 	_log.append_text(tr("Saved.") + "\n")
-	# NA-25: leaving from the street page plays the entry backwards (the dive back to the HQ page), then the HQ.
-	var street_back := false
-	if street_view != null and is_instance_valid(street_view) and not (entry_cover != null and entry_cover.playing):
-		await play_entry(true)
-		street_back = true
-		if not is_inside_tree():
-			return
-	RunManager.go_to_hq(street_back)
+	RunManager.go_to_hq()
 	_after_leaving()
 
 
@@ -1241,75 +1197,6 @@ func save_and_quit() -> void:
 func _after_leaving() -> void:
 	if not RunManager.scene_switching_enabled:
 		_show_start()
-
-
-## NA-25b: true when a jack-out from a page without a street view (the end-of-run pages) can still play the dive backwards: the run's
-## street was derived this session, the entry animates (not headless, reduce effects or switched off) and a run is there to leave.
-func _street_reverse_possible() -> bool:
-	return _street_data != null and _street_data.error == "" and force_street_error == "" and RunManager.netrun != null 			and (street_view == null or not is_instance_valid(street_view)) and not Settings.reduce_effects 			and DisplayServer.get_name() != "headless" and Motion.live(&"entry_dive") and CityView3D.can_render()
-
-
-## NA-25b: the street view rebuilt behind an end-of-run page (the run's last room, no options), then the entry played backwards over it.
-## The page fades out with the markers (`_set_entry_ui`). A view that never prepares (bounded wait) is dropped and the jack-out goes on.
-func _street_reverse_from_page() -> void:
-	var s := RunManager.netrun
-	var visited: Array = []
-	for id in s.run.visited:
-		visited.append(String(id))
-	var cfg := CityView3D.CONFIG
-	street_view = StreetRouteView.new()
-	street_view.name = "StreetRoute"
-	street_view.visible = false
-	background.add_child(street_view)
-	street_view.setup(_street_data, CityModel.shared(cfg, CityPlan.current_seed()), String(s.run.current_node_id), visited, [])
-	_sync_bloom()
-	await _wait_street_ready()
-	if street_view == null or not is_instance_valid(street_view):
-		return
-	street_view.visible = true
-	await play_entry(true)
-
-
-## Waits (bounded, a frame at a time) until the street view's city is drawn.
-func _wait_street_ready() -> void:
-	var left := STREET_READY_FRAMES
-	while left > 0 and street_view != null and is_instance_valid(street_view) and street_view.rig != null and not street_view.rig.is_prepared():
-		left -= 1
-		await get_tree().process_frame
-
-
-## The most frames a street view's city is waited for before the zoom or the jack-out goes on without it.
-const STREET_READY_FRAMES := 600
-
-
-## NA-25 (PIPELINE_SPEC 10): plays the street entry over the street view (`reverse`: the jack-out) and returns when it has ended
-## (played or skipped; at once when no beat animates). The route UI comes in with the markers.
-func play_entry(reverse: bool, beats: Array = EntryBeats.STREET_BEATS) -> void:
-	if street_view == null or not is_instance_valid(street_view):
-		return
-	if entry_cover != null and is_instance_valid(entry_cover):
-		entry_cover.queue_free()
-	var cover := EntryCover.new()
-	entry_cover = cover
-	street_view.add_child(cover)
-	cover.ui_changed.connect(_set_entry_ui)
-	cover.start(street_view, reverse, beats)
-	if cover.playing:
-		await cover.entry_finished
-	if entry_cover == cover:
-		entry_cover = null
-	if is_instance_valid(cover):
-		cover.queue_free()
-
-
-## The route window's and node file's share shown while the entry plays (1 = whole).
-func _set_entry_ui(k: float) -> void:
-	if _panel_host != null and is_instance_valid(_panel_host):
-		_panel_host.modulate.a = k
-	# The page's darkening pools and shadows (UiScrimPools) belong to the page: they go with it (a soft dark rectangle stayed over the
-	# dive back from an end page).
-	if scrim != null and is_instance_valid(scrim):
-		scrim.visible = k > 0.0
 
 
 # --- Panels --------------------------------------------------------------------------
@@ -1816,10 +1703,6 @@ func _show_map() -> void:
 	if s != null and _grid_zoomed and s.tide_raid_waiting():
 		_show_tide_raid()  # V1g: zoomed out to the city, the queued tide raid is met here
 		return
-	if s != null and _street_map_ok(s):
-		_show_street_map(s)
-		return
-	_entry_wanted = false  # no street to dive into: the ROUTE window page
 	Fx.hold_saved(false)  # nothing plays: a SAVED held by the jack shows now
 	# The route on the city in blueprint, zoomed into the target Site's neighbourhood;
 	# GRID VIEW zooms out to the whole campaign Grid (greyed city). `map_view` stays as the
@@ -1870,8 +1753,6 @@ func _show_map() -> void:
 	_add_tide_waiting_note(win.body)
 	var zoom_btn := _button(tr("GRID VIEW") if not _grid_zoomed else tr("ROUTE VIEW"), func() -> void:
 		_grid_zoomed = not _grid_zoomed
-		# NA-25b: the way back down to the street plays the dive (the street page's view is built anew and plays it once drawn).
-		_zoom_in_wanted = not _grid_zoomed and _street_data != null and _street_data.error == "" and force_street_error == ""
 		_show_map())
 	zoom_btn.name = "GridZoom"
 	zoom_btn.tooltip_text = UiTip.fold(tr("Zoom out to the whole City Grid.") if not _grid_zoomed else tr("Back to this run's route."))
@@ -2018,205 +1899,7 @@ func _tide_done() -> void:
 	if RunManager.campaign.is_over():
 		RunManager.go_to_hq()
 		return
-	_zoom_in_wanted = _street_data != null and _street_data.error == "" and force_street_error == ""
 	_show_current()
-
-
-var _street_data: StreetRouteData = null
-var _street_key := ""
-
-## PERF1: the shared street (`StreetRouteData.shared`) goes with the last scene of its run: leaving with no run (or a finished one) drops it.
-func _exit_tree() -> void:
-	if RunManager.netrun == null or RunManager.netrun.run.is_over():
-		StreetRouteData.drop_shared()
-## NA-25b: the next street page plays the zoom's dive (the way down from the City Grid).
-var _zoom_in_wanted := false
-
-
-## NA-25b (D6): the street's GRID VIEW zooms out by playing the dive backwards to the Grid's framing, then shows the Grid page.
-func _zoom_out_to_grid() -> void:
-	if street_view != null and is_instance_valid(street_view) and not (entry_cover != null and entry_cover.playing):
-		await play_entry(true, EntryBeats.ZOOM_BEATS)
-		_set_entry_ui(1.0)
-		if not is_inside_tree():
-			return
-	_grid_zoomed = true
-	_show_map()
-
-
-## NA-25: the first entry plays once the street's city is drawn (the jack's cover waits for it: `arrival_ready`), so no beat of the dive
-## is spent under the cover or on a city that is still building.
-func _play_entry_when_ready() -> void:
-	await _wait_street_ready()
-	_entry_wanted = false
-	if street_view != null and is_instance_valid(street_view):
-		await play_entry(false)
-	# NA-25b r6 (A-054): the SAVED toast waits for the end of the entry (the zoom has settled at street level), never over the dive.
-	Fx.hold_saved(false)
-
-
-## NA-25b (D6): the way back down plays the dive forward over the street, once its city is drawn.
-func _zoom_in_from_grid() -> void:
-	await _wait_street_ready()
-	if street_view != null and is_instance_valid(street_view):
-		await play_entry(false, EntryBeats.ZOOM_BEATS)
-
-const STREET_PROMPT := "PICK A ROOM: click a numbered room or press its number, then confirm. Z flips OVERVIEW." # TR
-const STREET_PROMPT_TIP := "Hover a room to read it and cut the power to the rest. Click or press 1-9 to select a numbered room, then confirm with the button or Enter. Z flips OVERVIEW and DECISION; Esc lets go of a room, then leaves OVERVIEW. The red TARGET is the Site this run ends at; walked links are lime, the next choices orange." # TR
-
-
-## NA-23: true when the run's street can be derived (and keeps the data for the view). False keeps the transit page.
-func _street_map_ok(s: NetrunSession) -> bool:
-	if _grid_zoomed or s.run.kind == "boss" or s.run.phase != RunState.Phase.MAP or RunManager.corporation == null:
-		return false
-	var key := NetrunArtExport.run_id(s.run)
-	if _street_data == null or _street_key != key:
-		# PERF1: a run's street is the same on every layer (the scene is made anew for each), so the data, with the geometry its views
-		# built (`StreetRouteData.rig_cache`), is kept while the run is: the last one, read-only to the pages.
-		var shared_key := "%s|%s|%d" % [key, RunManager.corporation.resource_path, CityPlan.current_seed()]
-		if StreetRouteData.shared_key != shared_key or StreetRouteData.shared == null or StreetRouteData.shared.error != "":
-			StreetRouteData.shared = StreetRouteView.build_data(s, RunManager.corporation)
-			StreetRouteData.shared_key = shared_key
-		_street_data = StreetRouteData.shared
-		_street_key = key
-	_street_error = force_street_error if force_street_error != "" else _street_data.error
-	if _street_error != "":
-		push_warning("NetrunScene: the street route cannot be derived (%s); the transit page stays." % _street_error)
-		return false
-	return true
-
-
-## NA-23: the route page at street level. The ROUTE window (prompt, confirm, GRID VIEW, Save & quit), the node file and the key
-## stay; the map is the StreetRouteView on the city. The view lives across refreshes of the same page and is freed with the page.
-func _show_street_map(s: NetrunSession) -> void:
-	if street_view != null and (not is_instance_valid(street_view) or street_view.data != _street_data):
-		if is_instance_valid(street_view):
-			street_view.queue_free()
-		street_view = null
-	var panel := VBoxContainer.new()
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var top := HBoxContainer.new()
-	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	panel.add_child(top)
-	var route_col := VBoxContainer.new()
-	route_col.name = "RouteColumn"
-	route_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	route_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	route_col.add_theme_constant_override("separation", 8)
-	top.add_child(route_col)
-	var win := TerminalWindow.new(tr("ROUTE"), Palette.CELL_ACID)
-	win.name = "RouteWindow"
-	win.custom_minimum_size.x = 300
-	win.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	route_col.add_child(win)
-	_route_buttons.clear()
-	_route_selected = &""
-	_route_mouse_pick = false
-	_route_prompt = Label.new()
-	_route_prompt.name = "RoutePrompt"
-	_route_prompt.text = tr(STREET_PROMPT)
-	_route_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_route_prompt.custom_minimum_size.x = 260.0
-	_route_prompt.mouse_filter = Control.MOUSE_FILTER_PASS
-	_route_prompt.tooltip_text = UiTip.fold(tr(STREET_PROMPT_TIP))
-	win.body.add_child(_route_prompt)
-	if HqLadderWords.is_ladder(s):
-		var ladder_key := Label.new()
-		ladder_key.name = "LadderKey"
-		ladder_key.text = tr(LADDER_KEY)
-		ladder_key.autowrap_mode = TextServer.AUTOWRAP_WORD
-		ladder_key.custom_minimum_size.x = 260.0
-		ladder_key.add_theme_font_override("font", Palette.mono())
-		ladder_key.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
-		ladder_key.add_theme_color_override("font_color", Palette.TEXT_HI)
-		ladder_key.tooltip_text = UiTip.fold(tr(LADDER_KEY_TIP))
-		ladder_key.mouse_filter = Control.MOUSE_FILTER_PASS
-		win.body.add_child(ladder_key)
-	_route_confirm = _button(tr(ROUTE_CONFIRM_NONE), confirm_route_node)
-	_route_confirm.name = "RouteConfirm"
-	_route_confirm.set_meta(PlaytestBridge.META_LABEL, "Confirm route [Enter]")  # F5 B8: a fixed bridge id (the text names the room)
-	_route_confirm.disabled = true
-	win.body.add_child(_route_confirm)
-	var waves_box := waves_route_box(s)
-	if waves_box != null:
-		win.body.add_child(waves_box)
-	_add_tide_waiting_note(win.body)
-	var zoom_btn := _button(tr("GRID VIEW"), _zoom_out_to_grid)
-	zoom_btn.name = "GridZoom"
-	zoom_btn.tooltip_text = UiTip.fold(tr("Zoom out to the whole City Grid."))
-	IconMark.attach(zoom_btn, StatIcon.MAP)
-	win.body.add_child(zoom_btn)
-	var quit_btn := _button(tr("Save & quit"), save_and_quit)
-	quit_btn.name = "SaveQuit"
-	quit_btn.tooltip_text = UiTip.fold(tr("Save the run and leave it; Continue picks it up here."))
-	IconMark.attach(quit_btn, StatIcon.SAVE)
-	win.body.add_child(quit_btn)
-	var gap := Control.new()
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	route_col.add_child(gap)
-	node_panel = RouteNodePanel.new()
-	route_col.add_child(node_panel)
-	var kinds: Array = []
-	for n in s.run.map.all_nodes():
-		var k := CityMapOverlay.route_kind(int(n["type"]), bool(n["elite"]))
-		if not kinds.has(k):
-			kinds.append(k)
-	route_legend = RouteLegend.new(kinds, Palette.corp_color(RunManager.campaign.corporation_id))
-	panel.add_child(route_legend)
-	_keep_street = street_view != null
-	_set_panel(panel, false)
-	_keep_street = false
-	(_panel_host.get_parent() as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var options: Array = []
-	for id in s.available_nodes():
-		options.append(String(id))
-	var visited: Array = []
-	for id in s.run.visited:
-		visited.append(String(id))
-	var current := String(s.run.current_node_id)
-	if street_view == null:
-		var cfg := CityView3D.CONFIG
-		street_view = StreetRouteView.new()
-		street_view.name = "StreetRoute"
-		background.add_child(street_view)
-		street_view.tag_text = _street_tag
-		street_view.overview_hook = _overview_key
-		street_view.setup(_street_data, CityModel.shared(cfg, CityPlan.current_seed()), current, visited, options)
-		_sync_bloom()
-		street_view.node_hovered.connect(func(id: String) -> void:
-			if id != "":
-				show_node_panel(StringName(id))
-			route_hint(id))
-		street_view.node_blocked.connect(route_hint)
-		street_view.node_selected.connect(func(id: String) -> void: select_route_node(StringName(id)))
-		street_view.node_confirmed.connect(func(id: String) -> void:
-			_route_selected = StringName(id)
-			confirm_route_node())
-		if _entry_wanted:
-			_play_entry_when_ready()
-		elif _zoom_in_wanted:
-			_zoom_in_wanted = false
-			_zoom_in_from_grid()
-	else:
-		street_view.set_run_state(current, visited, options)
-		_sync_bloom()
-		# V1h B2: the page was rebuilt (`_route_selected` cleared) while the view kept its selection: Enter then confirmed a room
-		# CONFIRM did not name (the Elite). The page takes the view's selection back.
-		if street_view.selected_id != "":
-			select_route_node(StringName(street_view.selected_id))
-	_apply_ladder_marks(s)
-	_apply_waves_marks(s)
-	route_legend.show_links_hovered.connect(func(on: bool) -> void:
-		if street_view != null and is_instance_valid(street_view):
-			street_view.set_lit_all(on)
-		if route_legend != null and is_instance_valid(route_legend):
-			route_legend.set_showing_links(on))
-	show_node_panel(StringName(options[0]) if not options.is_empty() else &"")
-	AudioDirector.prewarm_music(["combat", "boss", "raid"], RunManager.campaign.corporation_id)
-	_prebake_backdrops.call_deferred()
 
 
 const BLOCKED_HERE := "YOU ARE HERE: this room is done. Pick one of the lit rooms ahead (keys %s)." # TR
@@ -2241,42 +1924,8 @@ func route_blocked_reason(id: String) -> String:
 	return tr(BLOCKED_UNLINKED) % keys
 
 
-## F2 B3 / C2: the ROUTE window's prompt line says why a hovered or clicked room is not pickable; any other room (or none) restores it.
-func route_hint(id: String) -> void:
-	if _route_prompt == null or not is_instance_valid(_route_prompt):
-		return
-	var why := route_blocked_reason(id)
-	_route_prompt.text = why if why != "" else tr(STREET_PROMPT)
-
-
-const LADDER_KEY := "UP: same tower, next rung.  ACROSS (a raised arc): the other tower's next rung, at extra Bloom pace (free with the Breach key)." # TR
-const LADDER_KEY_TIP := "WARD and BILLING are the two towers. Hover or select a room to read its tower, how you enter it and the exact Bloom gap entering it leaves." # TR
-
-
-## v1c (critic r9 B9): the Adjuster's red flag on the street stickers of the rooms it runs. View state only.
-func _apply_waves_marks(s: NetrunSession) -> void:
-	if not s.is_waves() or street_view == null or not is_instance_valid(street_view) or street_view.overlay == null:
-		return
-	var flags := {}
-	for node in s.run.map.all_nodes():
-		if s.node_has_adjuster(node["id"]):
-			flags[String(node["id"])] = true
-	street_view.overlay.flags = flags
-	street_view.overlay.mark_dirty()
-
-
-## HQ-LADDER-UI: the Solace ladder's marks on the street overlay: ACROSS bridges as raised arcs in the UP pencil, and the rest / mini-boss stickers. View state only; nothing for any other run.
-func _apply_ladder_marks(s: NetrunSession) -> void:
-	if not HqLadderWords.is_ladder(s) or street_view == null or not is_instance_valid(street_view) or street_view.overlay == null:
-		return
-	var ov := street_view.overlay
-	ov.across_keys = HqLadderWords.across_keys(s.run.map)
-	ov.kind_overrides = HqLadderWords.kind_overrides(s.run.map)
-	ov.mark_dirty()
-
-
-## NA-23: the tag a hovered room shows: its kind word and the Heat entering it changes.
-func _street_tag(id: String) -> String:
+## The words a route room carries: its kind word and the Heat entering it changes (and the Adjuster's flag). Words only; used by the game moves.
+func route_tag(id: String) -> String:
 	var s := RunManager.netrun
 	if s == null:
 		return ""
@@ -2292,6 +1941,10 @@ func _street_tag(id: String) -> String:
 	if s.node_has_adjuster(StringName(id)):
 		text += "  " + tr("[ADJUSTER]")
 	return text
+
+
+const LADDER_KEY := "UP: same tower, next rung.  ACROSS (a raised arc): the other tower's next rung, at extra Bloom pace (free with the Breach key)." # TR
+const LADDER_KEY_TIP := "WARD and BILLING are the two towers. Hover or select a room to read its tower, how you enter it and the exact Bloom gap entering it leaves." # TR
 
 
 ## W3-POLISH F5: the Grid point GRID VIEW's camera centers on: the middle of the run's path (its
@@ -2468,14 +2121,6 @@ func _prebake_backdrops() -> void:
 		sizes.append(inner.floor())
 	# ART-7 7w: the route shows the 3D city; these pages draw the 2D one (baked under it).
 	background.city.prebake_frames(sizes, false, true)
-
-
-
-
-
-
-
-
 
 
 ## A route node in a word: Fight, Elite fight, Event, Shop, Rack (translated).
@@ -2734,8 +2379,6 @@ static func view_choices(s: NetrunSession) -> Array[StringName]:
 	return out
 
 
-
-
 # --- ART-7 3B: route presentation (ART_BIBLE v2 4.6; D13, D14) -------------------------------
 
 ## ART-7 3B (4.6 node backdrops): the room of the node the run stands on shows behind its
@@ -2782,8 +2425,6 @@ const PANEL_HEALS_EVENT := "events can heal; the run's end heals fully" # TR
 const PANEL_HEALS_NONE := "not here; the run's end heals fully" # TR
 ## The node panel's title: the node's word and its layer.
 const PANEL_TITLE := "%s // L%d" # TR
-
-
 
 
 ## What the dossier shows: the run's operative as the target corporation's file on them.
@@ -3008,10 +2649,6 @@ func _clear_route() -> void:
 	if hq_run_view != null and is_instance_valid(hq_run_view):
 		hq_run_view.queue_free()
 	hq_run_view = null
-	if street_view != null and not _keep_street:
-		if is_instance_valid(street_view):
-			street_view.queue_free()
-		street_view = null
 	close_gate()
 	var city := background.city
 	if city.focus_grid != Vector2.INF or city.scale != Vector2.ONE:
@@ -3042,8 +2679,6 @@ func _sync_bloom() -> void:
 	if s == null:
 		return
 	var b := s.run.corp_theme.solace
-	if street_view != null and is_instance_valid(street_view):
-		street_view.set_bloom(b, s.config)
 	if hq_run_view != null and is_instance_valid(hq_run_view):
 		hq_run_view.set_bloom(b, s.config, not s.available_nodes().is_empty())
 
@@ -3258,8 +2893,6 @@ func raid_frame_points() -> PackedVector2Array:
 	return pts
 
 
-
-
 ## The raid playout map's parts the fight frame keeps to: [the map's area, its key].
 var _fight_parts: Array = []
 ## ANIM-R1 M4: the mid-run raid playout's fight camera: the closest and furthest zoom.
@@ -3295,10 +2928,6 @@ func waves_route_box(s: NetrunSession) -> VBoxContainer:
 	# listed here as node ids.
 	if adjuster_rooms(s) > 0:
 		box.add_child(_waves_note("AdjusterNodes", tr("A red ADJ flag marks a room the Adjuster runs.")))
-	var overview_btn := _button(tr("OVERVIEW [Z]"), toggle_route_overview)
-	overview_btn.name = "OverviewButton"
-	overview_btn.tooltip_text = UiTip.fold(tr("The whole netrun on one page: every layer, the Adjuster's rooms, REST, the Mainframe and the final Rack's printed lineup."))
-	box.add_child(overview_btn)
 	box.add_child(_waves_note("RunHp", tr("Run HP %d / %d") % [s.run.operative.hp, s.run.operative.max_hp]))
 	if s.can_jack_out():
 		var pv := s.jack_out_preview()
@@ -3319,65 +2948,6 @@ static func adjuster_rooms(s: NetrunSession) -> int:
 		if s.node_has_adjuster(node["id"]):
 			n += 1
 	return n
-
-
-## v1c (critic r9 change 4): the data the OVERVIEW draws: every layer's rooms ({id, word, adjuster, state, next}), the final
-## Rack's header (its danger label) and its printed lineup. {} off Waves.
-static func overview_data(s: NetrunSession) -> Dictionary:
-	if s == null or not s.is_waves() or s.run.map == null:
-		return {}
-	var avail := s.available_nodes()
-	var layers: Array = []
-	for li in s.run.map.layer_count():
-		var row: Array = []
-		for node in s.run.map.nodes_in_layer(li + 1):
-			var id: StringName = node["id"]
-			var state := "ahead"
-			if id == s.run.current_node_id:
-				state = "current"
-			elif s.run.visited.has(id):
-				state = "walked"
-			elif avail.has(id):
-				state = "next"
-			var word := node_word(node)
-			if int(node["type"]) == RC.InfilNodeType.MAINFRAME:
-				word = TranslationServer.translate("Mainframe")
-			elif node["id"] == s.run.map.final_node_id():
-				word = TranslationServer.translate("Final Rack")
-			row.append({"id": String(id), "word": word, "adjuster": s.node_has_adjuster(id), "state": state,
-				"next": (node.get("next", []) as Array).map(func(n: Variant) -> String: return String(n))})
-		layers.append(row)
-	return {"layers": layers, "final": TranslationServer.translate("FINAL RACK: %s danger") % danger_word(s.final_rack_danger()),
-		"lineup": lineup_words(s.final_rack_lineup())}
-
-
-## v1c: opens the OVERVIEW, or closes it when it is open (Z, the OVERVIEW button). A v1 run has none (false).
-func toggle_route_overview() -> bool:
-	var s := RunManager.netrun
-	if s == null or not s.is_waves() or s.run.phase != RunState.Phase.MAP:
-		return false
-	if route_overview != null and is_instance_valid(route_overview):
-		route_overview.close()
-		route_overview = null
-		return true
-	route_overview = NetrunMapOverview.new(overview_data(s))
-	route_overview.closed.connect(func() -> void: route_overview = null)
-	add_child(route_overview)
-	return true
-
-
-## The street view's hook for Z / Esc on a v2 netrun: Z toggles the OVERVIEW; Esc closes it when open (false: not taken).
-func _overview_key(key: StringName) -> bool:
-	if key == &"esc":
-		if route_overview != null and is_instance_valid(route_overview):
-			route_overview.close()
-			route_overview = null
-			return true
-		return false
-	return toggle_route_overview()
-
-
-var route_overview: NetrunMapOverview = null
 
 
 func _waves_note(node_name: String, text: String) -> Label:
@@ -6984,15 +6554,6 @@ func complete_motion() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# v1c: Z / Esc for the OVERVIEW on a v2 route page that has no street camera (the street view calls `_overview_key` itself).
-	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
-		var kc := (event as InputEventKey).keycode
-		if kc == KEY_Z and (street_view == null or not is_instance_valid(street_view)) and toggle_route_overview():
-			get_viewport().set_input_as_handled()
-			return
-		if kc == KEY_ESCAPE and _overview_key(&"esc"):
-			get_viewport().set_input_as_handled()
-			return
 	if event.is_action_pressed("open_settings"):
 		open_settings()
 		get_viewport().set_input_as_handled()

@@ -126,7 +126,7 @@ func _ensure_city() -> void:
 	_city = CityView3D.new()
 	_city.name = "StreetCity"
 	_city.city_seed = want
-	# Art (RC3 plate view): the street netrun look (as the plate fixture and RouteRig), not the city map's art districts
+	# Art (RC3 plate view): the street netrun look (as the plate fixture), not the city map's art districts
 	_city.art_look = not CityView3D.CONFIG.zr_net_plate_on
 	_city.size = Vector2i(_view_size() * (BStreetStage.REF_VIEW.x / _view_size().x))
 	add_child(_city)

@@ -63,22 +63,6 @@ func _netrun(heat: int = 0) -> Control:
 
 # --- 3B.1 node states, TARGET, hidden nodes, calm Heat ------------------------------------------
 
-func test_the_route_draws_option_a_states_and_the_target() -> void:
-	# NA-26: the ring colours are the kit's (static); the street page offers exactly the session's choices and names one TARGET.
-	var scene := _netrun()
-	await _frames()
-	var s := RunManager.netrun
-	var view: StreetRouteView = scene.street_view
-	assert_not_null(view, "the route is the street page")
-	var opts: Array = view.run_state()["options"]
-	var avail: Array[StringName] = s.available_nodes()
-	assert_eq(opts.size(), avail.size(), "every choice is an option")
-	assert_ne(s.run.map.final_node_id(), &"", "the run has its TARGET (the final Rack)")
-	assert_eq(RouteInk.ring_of(RouteOverlay.STATE_WALKED), Palette.CELL_ACID, "walked is lime")
-	assert_eq(RouteInk.ring_of(RouteOverlay.STATE_LATER), Palette.RING_UNAVAILABLE, "not yet is white")
-	assert_eq(RouteInk.ring_of(RouteOverlay.STATE_CUT), Palette.RING_CUT, "cut off is dim grey")
-	assert_eq(RouteInk.ring_of(RouteOverlay.STATE_NEXT), Palette.RING_AVAILABLE, "selectable is orange")
-
 
 func test_every_state_has_a_second_cue_besides_colour() -> void:
 	if TestScope.deferred():
@@ -97,22 +81,6 @@ func test_every_state_has_a_second_cue_besides_colour() -> void:
 		assert_eq(String(sw.get_meta(&"ring_style", "")), String(RouteOverlay.RING_STYLES[key]), "the key draws %s's style" % key)
 
 
-func test_the_key_hover_lights_every_link_and_changes_no_state() -> void:
-	# NA-26: ported from the hidden-node test: the key strip's hover lights every run link on the street page (the full
-	# graph is always drawn now; the hidden-node reveal and the Options row are retired).
-	var scene := _netrun()
-	await _frames()
-	var before := RunManager.campaign.state_hash()
-	var run_before := RunManager.netrun.state_hash()
-	scene.route_legend.show_links_hovered.emit(true)
-	assert_true(scene.street_view._lit_all, "the hover lights every link")
-	assert_eq(scene.route_legend.cue.text, tr(RouteLegend.LINKS_WORDS))
-	scene.route_legend.show_links_hovered.emit(false)
-	assert_false(scene.street_view._lit_all)
-	assert_eq(RunManager.campaign.state_hash(), before, "views never change the campaign")
-	assert_eq(RunManager.netrun.state_hash(), run_before, "views never change the run")
-
-
 func test_the_retired_show_all_nodes_key_loads_and_is_ignored() -> void:
 	# NA-26: the legacy key stays one version: an old file carrying it loads, the value is not read or saved again.
 	var d := Settings.to_dict()
@@ -124,62 +92,6 @@ func test_the_retired_show_all_nodes_key_loads_and_is_ignored() -> void:
 	panel.show_section("Display")
 	await _frames(1)
 	assert_null(panel.find_child("AllNodesCheck", true, false), "Options > Display has no row for it")
-
-
-func test_calm_heat_marks_come_from_the_rules() -> void:
-	var cool := _netrun(0)
-	await _frames()
-	assert_true(cool.route_heat_marks(RunManager.netrun).is_empty(), "no Heat marks while Heat has made nothing harder")
-	assert_false(cool.route_heat_sweeps(), "no searchlights at COOL")
-	cool.get_parent().queue_free()
-	await _frames(1)
-	RunManager.reset()
-	var hot := _netrun(60)
-	await _frames()
-	var s := RunManager.netrun
-	var resist := 0
-	for m in HeatRules.active_modifiers(s.campaign, s.config):
-		if m.type == RC.RuleModifierType.ENEMY_RESISTANCE:
-			resist += int(m.value)
-	assert_gt(resist, 0, "Heat 60 adds enemy resistance (GDD 4.3)")
-	assert_true(hot.route_heat_sweeps(), "the searchlights sweep")
-	var marks: Dictionary = hot.route_heat_marks(s)
-	assert_string_contains(String(marks[RC.InfilNodeType.ROUTER]), str(resist), "a fight carries the resistance")
-	assert_string_contains(String(marks[RC.InfilNodeType.SERVER_RACK]), str(resist))
-	# The street tag a hovered room shows carries the Heat entering it changes (the preview equals the rules).
-	for id in s.available_nodes():
-		var heat := s.node_heat(id)
-		if heat != 0:
-			assert_string_contains(hot._street_tag(String(id)), TextDb.signed(heat), "the room's tag names its Heat")
-
-
-func test_the_route_sweeps_every_corporation_on_the_street_page() -> void:
-	for corp in CORPORATIONS:
-		RunManager.reset()
-		var holder: Control = add_child_autofree(Control.new())
-		holder.size = SCREEN.size
-		var scene: Control = load(NETRUN).instantiate()
-		holder.add_child(scene)
-		scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		for u in [&"unlock_halcyon", &"unlock_meridian", &"unlock_orbital"]:
-			RunManager.profile.add_unlock(u)
-		for id in ["solace", "meridian", "halcyon", "orbital"]:
-			RunManager.profile.best_ice_by_corp[id] = 10
-		RunManager.new_campaign(1, corp)
-		scene.start_run(1)
-		await _frames()
-		if scene.street_view == null:
-			# A street that cannot be derived keeps the transit page: the choices are list rows (the fallback stays usable).
-			assert_not_null(scene._panel.find_child("Node1", true, false), "%s: the fallback page lists the choices" % corp)
-			holder.queue_free()
-			await _frames(1)
-			continue
-		var opts: Array = scene.street_view.run_state()["options"]
-		assert_eq(opts.size(), RunManager.netrun.available_nodes().size(), "%s: every choice is an option" % corp)
-		var legend: Rect2 = scene.route_legend.get_global_rect()
-		assert_true(SCREEN.grow(1.0).encloses(legend), "%s: the strip fits (%s)" % [corp, legend])
-		holder.queue_free()
-		await _frames(1)
 
 
 # --- 3B.2 dossier and the decrypted node panel --------------------------------------------------
@@ -203,9 +115,6 @@ func test_the_dossier_and_node_panel_say_what_the_rules_say() -> void:
 		if int(node["type"]) == RC.InfilNodeType.ROUTER and not bool(node["elite"]):
 			var pay: Vector2i = s.config.cycles_router_range
 			assert_string_contains(String(p["rewards"][0]), "%d-%d" % [pay.x, pay.y], "pays what the config says")
-	# The shown choice's file shows.
-	scene.show_node_panel(s.available_nodes()[0])
-	assert_eq(scene.node_panel.node_id, s.available_nodes()[0])
 
 
 # --- 3B.3 the jack along a link -----------------------------------------------------------------
@@ -283,14 +192,3 @@ func test_the_node_room_shows_behind_an_event_only() -> void:
 		assert_true(scene.node_backdrop != null and scene.node_backdrop.visible, "behind the event")
 
 
-func test_f13_the_key_hover_never_resizes_the_strip() -> void:
-	var scene := _netrun()
-	await _frames()
-	var legend: RouteLegend = scene.route_legend
-	var size_before := legend.get_combined_minimum_size()
-	scene.route_legend.show_links_hovered.emit(true)
-	await _frames()
-	assert_eq(legend.get_combined_minimum_size(), size_before, "the SHOWING words take the cue's room: the strip keeps its size")
-	scene.route_legend.show_links_hovered.emit(false)
-	await _frames()
-	assert_eq(legend.get_combined_minimum_size(), size_before)

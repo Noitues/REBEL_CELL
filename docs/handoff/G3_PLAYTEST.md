@@ -3,10 +3,12 @@
 Raids are PROVISIONAL. No tutorial (by design). Text scale 1.0, mouse and keyboard.
 
 ## Start
-- Double-click `tools/play_campaign_b.cmd`, or from the project folder:
-  `godot --path . res://scenes/b/b_game.tscn`
-- `project.godot` is unchanged: the old title is still the main scene until S10, so plain `godot --path .` (or F5 in
-  the editor) opens the old game. In the editor: open `scenes/b/b_game.tscn` and press F6 (Run Current Scene).
+- Plain `godot --path .` (or F5 in the editor) opens Campaign B: `project.godot` run/main_scene is
+  `res://scenes/b/b_game.tscn` since G5a (the BGame swap).
+- Double-click `tools/play_campaign_b.cmd` (same scene, the project folder from the script's own path), or
+  `godot --path . res://scenes/b/b_game.tscn`.
+- The old shell (`scenes/menu/title_scene.tscn`, the NetrunScene transit page) is still in the tree and launchable
+  by path; its street route page was retired in G5a.
 - Title: type a seed (the same seed gives the same city, crew rolls and fights) and press NEW CAMPAIGN, or CONTINUE
   to load the last save.
 
@@ -38,13 +40,16 @@ HQ WORKSHOP, CONTINUE). The campaign ends on the Corp HQ fight (won) or when the
   load, quit).
 - A save is the seed plus every move: loading replays them, so a save always loads the same state.
 
-## Known gaps (G3)
-- Placeholder look on the map (site boxes over the city), the raid board (marks over the 3D city) and the rooms of
-  the street; no motion (units jump a cell per tick in the raid playback; no sticker peel / slap in fights).
-- The map's 3D city takes a few seconds to appear the first time (bake); entering the staged street takes ~3 s once.
-- The raid board sits on the raided place of the city (the campaign's street grid laid from our HQ toward the Corp HQ,
-  moved inland when it would stand in the water): the city place is a presentation choice, not a rule; a small raid
-  grid is small in the frame.
-- No raid forecast for the player (forecasts are dev-only); the briefing's slot kinds show their cost refusal only
-  on the press.
+## Known gaps (G3, updated 2026-11-21 at 7fba35560)
+- G3 suite: green (3105 tests; every script passes in its shard or alone). Two legacy-shell reds retire with G5
+  (DECISIONS G3FIX2 B/C, G5A; designer to confirm); the pass24 orbital HQ map test is pending.
+- City look: the city does not yet match the approved night plate at the plate's own camera (flat mid-value ground and
+  parks, no HQ beams or lit ring roads). A separate look project, raised by art with the designer.
+- Solace corp identity (art slice 9) is held for the designer: the corp palette barely shows under the night grade.
+- The strip between the highway deck and the first tower row is still open: DENSE4's fill rule is in the tree but
+  switched off (on = 126.8 % of the plate's building count against the 120 % ceiling); designer to rule.
+- Corp HQ fights and designs are stubbed (Solace included) until the HQ design pass.
+- The map's 3D city takes a few seconds to appear the first time (bake).
+- No raid forecast for the player (forecasts are dev-only).
 - The F2 log is on screen only (no log file written).
+- Captures of this build: D:/rc_tmp/port_b/g3/ (g3/, screens/, raid/ and the contact sheet).

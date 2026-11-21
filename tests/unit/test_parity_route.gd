@@ -82,24 +82,6 @@ func test_the_dossier_letterhead_keeps_every_word_whole_at_each_text_size() -> v
 
 # --- ROUTE-05: the key strip -------------------------------------------------------------------
 
-func test_the_key_strip_says_the_concepts_states_and_fits() -> void:
-	# B3 (round 44 `route_page.png`): walked and next only (hidden nodes are never drawn).
-	assert_eq(RouteLegend.COLOR_KEYS, ["walked", "next"] as Array[String])
-	assert_eq(RouteLegend.COLOR_WORDS[1].get_slice(":", 0), "next", "round 44's word")
-	assert_eq(RouteLegend.SHORT[CityMapOverlay.KIND_FIGHT], "FIGHT", "round 44's word")
-	var scene := _netrun()
-	await _frames()
-	for scale in TestScope.scales(SCALES):
-		Settings.set_text_scale(scale)
-		await _frames(2)
-		var legend: RouteLegend = scene.route_legend
-		assert_null(legend.strip.get_node_or_null("Color_%s" % RouteOverlay.STATE_LATER), "x%.1f: no not-yet entry" % scale)
-		for key in RouteLegend.COLOR_KEYS:
-			var sw := legend.strip.get_node("Color_%s/Swatch" % key) as Control
-			assert_eq(String(sw.get_meta(&"ring_style", "")), String(RouteOverlay.RING_STYLES[key]), "x%.1f: %s's style" % [scale, key])
-		assert_true(SCREEN.grow(1.0).encloses(legend.get_global_rect()), "x%.1f: the strip fits" % scale)
-		assert_eq(legend.cue.text, UiTip.for_input(tr(RouteLegend.HOVER_WORDS), tr(RouteLegend.PAD_WORDS)), "x%.1f: the show-all-links cue" % scale)
-
 
 # --- ROUTE-06: THE GRID and the fit ------------------------------------------------------------
 
