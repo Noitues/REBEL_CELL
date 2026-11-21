@@ -80,6 +80,8 @@ static func make(material_name: String, look: LandmarkLook, corp: StringName, da
 	m.set_shader_parameter("glass", Vector3(glass.r, glass.g, glass.b))
 	m.set_shader_parameter("glass_mix", look.window_glass_mix_day if day else 0.0)
 	m.set_shader_parameter("sign_gain", look.sign_gain)
+	m.set_shader_parameter("occ_share", float(look.window_occupancy_by_corp.get(corp, 1.0)))
+	m.set_shader_parameter("occ_floor", look.occupancy_floor_m)
 	m.set_shader_parameter("flicker_band", look.flicker_band)
 	m.set_shader_parameter("fist_gain", look.fist_gain)
 	m.set_shader_parameter("lines_window_share", look.lines_window_share)

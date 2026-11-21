@@ -3313,6 +3313,10 @@ func _place_landmark(corp: StringName, path: String, at: Transform3D, look: Land
 	node.transform = at
 	add_to_layer(&"landmarks", node)
 	landmarks[corp] = node
+	var holo := CityCrownHolo.build(look.crown_holo_by_corp.get(corp, {}), Vector3(at.origin.x, _landmark_top(corp, at.origin.y), at.origin.z))  # S9.2: crown hologram at the slot
+	if holo != null:
+		node.get_parent().add_child(holo)
+		holo.name = "CrownHolo_%s" % corp
 	var box := _ground_box(node)
 	if box.has_area():
 		var r := Rect2(box.get_center() - box.size * CLEAR_SHARE * 0.5, box.size * CLEAR_SHARE)

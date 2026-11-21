@@ -19,6 +19,12 @@ extends Resource
 @export var neon_gain_night: float = 1.0
 @export var neon_gain_day: float = 0.75
 @export var window_gain_night: float = 1.0
+## S9.2 (FACADE_RULES B5): the share of floor bands whose authored windows (lm_win) are lit, per corporation (A5 occupancy as one
+## floor-band mask; a corporation not listed lights every band), and the band height in world units.
+@export var window_occupancy_by_corp: Dictionary = {&"solace": 0.62}
+@export var occupancy_floor_m: float = 3.0
+## S9.2 (B5): the crown hologram per corporation (CityCrownHolo.build spec; BU, y above the roof's top). Not listed = none.
+@export var crown_holo_by_corp: Dictionary = {&"solace": {"r": 3.0, "h": 7.0, "top_k": 0.55, "lift": 0.6, "color": Color(0.59, 1.0, 0.27), "gain": 1.1, "lines": 10.0}}
 @export var window_gain_day: float = 0.55
 @export var window_glass_day: Color = Color(0.10, 0.14, 0.20)
 @export var window_glass_mix_day: float = 0.55

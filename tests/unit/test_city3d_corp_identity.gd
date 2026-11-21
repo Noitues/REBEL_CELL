@@ -39,3 +39,16 @@ func test_kit_material_carries_portholes() -> void:
 	var d := CityCorpIdentity.of(&"solace")
 	assert_eq(m.get_shader_parameter(&"kit_porthole"), d.porthole_pitch)
 	assert_gt(d.porthole_pitch.x, 0.0)
+
+
+func test_landmark_occupancy_and_crown_holo() -> void:
+	var look := load("res://assets/city/landmarks/landmark_look.tres") as LandmarkLook
+	var m := LandmarkMaterials.make("lm_win", look, &"solace", false)
+	assert_lt(float(m.get_shader_parameter("occ_share")), 1.0, "solace lights a share of floor bands")
+	var o := LandmarkMaterials.make("lm_win", look, &"halcyon", false)
+	assert_eq(float(o.get_shader_parameter("occ_share")), 1.0, "other corps unchanged")
+	var h := CityCrownHolo.build(look.crown_holo_by_corp.get(&"solace", {}), Vector3(1, 50, 2))
+	assert_not_null(h)
+	assert_gt(h.position.y, 50.0)
+	assert_null(CityCrownHolo.build(look.crown_holo_by_corp.get(&"halcyon", {}), Vector3.ZERO))
+	h.free()
