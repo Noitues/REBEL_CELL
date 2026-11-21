@@ -15816,3 +15816,9 @@ Designer ruling 2026-11-20 (in chat): raid free cells fix = "Entry gap 3 to 4 lo
 - Designer ruling 2026-11-21 "Yes push through" (build DECISIONS 036c99f09, morning sheet item 4): the Solace corp palette may push through the night grade.
 - Mechanism: CorpIdentityData.grade_keep / grade_tag (solace.tres: 0.55 / 0.8). The Solace kit material writes grade_tag as its roughness class (kit_grade_tag); city_post mixes the ungraded colour back in by grade_keep for that tag (g1_corp_keep). Other corps write 1.0 and are unchanged. No new red.
 - Round 2 finding: the city (r6) look runs g1_level 0, so the flattener is the violet toon ramp lighting pale-green albedo, not the post grade. Fix: city_building `light()` desaturates the band by `kit_grade_keep` for terr index 1 (Solace) via a flat varying; the roughness-tag path to city_post stays for graded views. Shipped grade_keep = 1.0 (0.55 still reads lilac-grey). The district grid frame has no Solace towers; the HQ pose (grid zoom 440) shows them.
+
+## 2026-11-21 S9c: Solace HQ landmark at 2x
+- Designer ruling 2026-11-21 (in chat to art): "Solace HQ building is too small. Increase at least 100 percent."
+- Default taken: 2.0x uniform linear scale (height and footprint both double), Solace only. One config factor, `CityConfig.hq_scale_by_corp` (`{solace: 2.0}`, absent = 1.0), read by `HqCompoundStage.hq_scale`.
+- It reaches `HqCompoundStage.place` (compound basis, so layer slots, entry, central server and footprint all scale), `CityView3D.landmark_slot` (the glb), the crown holo (r, h, lift), the HQ-run camera ortho, and the round footprint's cleared-lot circle. Other corps are unchanged.
+- Open for build: lots reserved for the HQ come from the plan's HQ_LOTS rect (DENSE5 lot files, not edited here); the scaled glb clears more lots through its mesh box, but the plan's own reserved rect is unchanged. Tests: tests/unit/test_s9c_hq_scale.gd.
