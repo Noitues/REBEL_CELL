@@ -15810,3 +15810,7 @@ Designer ruling 2026-11-20 (in chat): raid free cells fix = "Entry gap 3 to 4 lo
   3. Matching the plate at its own camera (dark ground and parks, HQ beams, lit ring roads): "Later." Not started.
   4. Solace corp palette under the night grade (art slice 9): "Yes push through." The corp palette may push through the grade.
   5. precommit "argument list too long" fix (parse list via @file, workflow session): "Ok." Commit it.
+
+## 2026-11-21 S9b: Solace palette through the night grade
+- Designer ruling 2026-11-21 "Yes push through" (build DECISIONS 036c99f09, morning sheet item 4): the Solace corp palette may push through the night grade.
+- Mechanism: CorpIdentityData.grade_keep / grade_tag (solace.tres: 0.55 / 0.8). The Solace kit material writes grade_tag as its roughness class (kit_grade_tag); city_post mixes the ungraded colour back in by grade_keep for that tag (g1_corp_keep). Other corps write 1.0 and are unchanged. No new red.
