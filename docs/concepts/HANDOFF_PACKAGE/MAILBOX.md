@@ -2471,3 +2471,7 @@ Non-blocking:
 7. Corridor lots beside highways: "narrow this down so the city encroaches right on the highway. Want this place to feel dense." Less open land along highways; buildings come up to the highway edge. The parked-car corridor lots stay off.
 8. Raid cells stay 1 lot. FREE CELLS count is not a blocker; queue a raid balance pass to look at it later.
 Ad-screen silhouettes: fixed (build 92d4582e0), confirmed.
+
+## A-224 (2026-11-21): user rulings on Solace S9
+1. Corp palette under the night grade: "Yes push through" (given to build; build DECISIONS 036c99f09). S9b ships it at full strength (grade_keep 1.0): Solace towers read neutral pale grey instead of lilac. Open: pale grey enough, or push greener (asked 2026-11-21).
+2. Solace HQ size: "Solace HQ building is too small. Increase at least 100 percent." Default 2.0x linear (height and footprint), one config factor, Solace only; slice S9c (brief 319970155 on art/solace-look-s9).
