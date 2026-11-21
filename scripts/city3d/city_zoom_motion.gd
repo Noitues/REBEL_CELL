@@ -76,10 +76,10 @@ static func from_modes(kind: StringName) -> Array[int]:
 	return []
 
 
-## A jack beat's seconds at 1x (ui_motion's entry_* entries, art/jack-6s).
+## A jack beat's seconds at 1x (ui_motion's entry_* entries, art/jack-6s); 0 when the entry is switched off (Motion.live, G5ART).
 static func beat(id: StringName) -> float:
 	var e: UiMotionEntryData = Motion.entry(id)
-	return e.duration if e != null else 0.0
+	return e.duration if (e != null and Motion.live(id)) else 0.0
 
 
 ## The jack-in's beats after the dive (v6 T1: REVEAL, MARK + hold, ZOOM + settle): [reveal, mark, zoom] seconds.
