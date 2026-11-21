@@ -7,7 +7,7 @@ extends GutTest
 const SEEDS: Array[int] = [1, 2, 3]
 ## Pinned 12-hex prefixes of the digests of the streets (a rule change moves them on purpose: re-pin with the DECISIONS entry).
 ## PG5b (2026-11-19): re-pinned at the plate grain (50 m plot, block_cells x2, collector_cells 8-10).
-const STREET_DIGESTS: Dictionary = {1: "b7059646234e", 2: "5e219152bd48", 3: "47b6f8c6975b"}  # DENSE3: road raster = deck footprint, rail 7 m / wall 6 m, re-pinned 2026-11-20
+const STREET_DIGESTS: Dictionary = {1: "7101b77b31ef", 2: "1539dcc8a3b3", 3: "064c13610640"}  # DENSE5: deck_frontage_clear ships on (designer 2026-11-21), re-pinned
 
 var _cfg: CampaignConfigData
 var _shipped: CampaignConfigData
@@ -180,7 +180,7 @@ func test_deck_frontage_clear_drops_the_second_street_line_beside_a_deck() -> vo
 				assert_true(c_off == CityStreets.COLLECTOR or c_off == CityStreets.LOCAL, "only a collector / local cell is dropped (%d, %d)" % [i, j])
 				if c_on == CityStreets.NONE:
 					opened += 1  # the island join may carve a dropped cell back as a local link; those stay streets
-			if c_on != CityStreets.COLLECTOR:
+			if c_on != CityStreets.COLLECTOR or _within_site_keep(plan, cfg_on.deck_frontage_site_keep, i, j):
 				continue
 			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				if on.class_at(i + d.x, j + d.y) == CityStreets.MOTORWAY and on.class_at(i - d.x, j - d.y) != CityStreets.NONE 						and on.class_at(i + d.y, j + d.x) != CityStreets.NONE and on.class_at(i - d.y, j - d.x) != CityStreets.NONE:
@@ -190,7 +190,15 @@ func test_deck_frontage_clear_drops_the_second_street_line_beside_a_deck() -> vo
 	# the island join / Site links may carve a street back beside a deck after the rule ran: a few cells, never the lines themselves
 	assert_lt(kept_pairs * 20, dropped, "seed %d: the second street lines beside the decks are gone (%d left, %d dropped)" % [s, kept_pairs, dropped])
 	assert_eq(on.graph.components(CityStreets.LOCAL), 1, "seed %d: still one connected network" % s)
-	assert_eq(off.digest(), _st(s).digest(), "switch off is the shipped streets (the shipped switch is off until the plate ceiling is ruled)")
+	assert_eq(on.digest(), _st(s).digest(), "switch on is the shipped streets (DENSE5: deck_frontage_clear ships on)")
+
+
+## DENSE5: lot (i, j) lies within `keep` lots (Chebyshev) of a Site, where the deck frontage rule leaves the street cells alone.
+func _within_site_keep(plan: CityPlan, keep: int, i: int, j: int) -> bool:
+	for l: Vector2i in plan.a2_sites:
+		if absi(l.x - i) <= keep and absi(l.y - j) <= keep:
+			return true
+	return false
 
 
 func test_switch_off_is_pg0_and_on_is_the_derived_raster() -> void:

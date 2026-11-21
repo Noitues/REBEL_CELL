@@ -8,7 +8,8 @@ const SEEDS: Array[int] = [1, 2, 3]
 ## reproduce it), re-pinned by PG0 (one metre: lot_bu 36.4, heights in metres; the building heights are the old x the lot ratio).
 ## DENSE3 (2026-11-20): re-taken. It was already stale on the port-campaign-b head (BASE4 / S8U moved the baseline's lot kinds; DENSE2 reported it red), so no
 ## earlier value is kept; the baseline copy pins the PG0 corridors (highway 90, rail 30, wall 70 m, no deck-footprint road band).
-const TODAY_GOLDEN: Dictionary = {1: "506053d5a1db583e02fff1e611b0d7f638236256e173023b25df23cf291e883e", 2: "f44c73c1f0215289c6222b4a43e30f98b9e24e83f28fc27ab9725a91a04aae8e", 3: "215e68b9a81dd61d087ae07f8e406e9b1f1f4f6f4847501a04928fd6df1db918"}
+## DENSE5 (2026-11-21): re-taken: the wider sprawl fade / streets (campaign_config) move the switches-off city too.
+const TODAY_GOLDEN: Dictionary = {1: "38f97b5e685b5ee7846838d27e36dd4ef3934cdd6a25561367fc5fb8394c40c6", 2: "7ba010a84ba0507ac690a9edd5f7530ade416d9b0af4aa2432bea0fea37270de", 3: "dd6a74d6ae92610d19cacf596c54b778cad68d507a4c5385fe345ea9f3ff0a0a"}
 ## Pinned 12-hex prefixes of the digests of the zone map and the density field (a rule change moves them on purpose: re-pin with the DECISIONS entry).
 ## DENSE3 (designer 2026-11-20): seed 1 zone and density re-pinned, the elevated roads take the deck footprint lots only (the zone map reads the road raster) and the rail / wall clearances are narrowed.
 const ZONE_DIGESTS: Dictionary = {1: "54c47c3112ca", 2: "33844f420918", 3: "0a32b31e4af6"}

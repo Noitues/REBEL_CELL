@@ -191,7 +191,7 @@ func _city_a2_config() -> int:
 	# over 4..22 lots past it.
 	print("CITY-A2 LOOK L5 terrain (expect 1262.5 (24, 78) (4, 22); PG0: metres, 10.1 m per pre-PG0 BU): ", cfg.city_a2_mountain_h, " ", cfg.city_a2_mountain, " ",
 		cfg.city_a2_sprawl_fade)
-	if absf(cfg.city_a2_mountain_h - 125.0 * 10.101) > 0.5 or cfg.city_a2_mountain != Vector2(24, 78) or cfg.city_a2_sprawl_fade != Vector2(4, 22): fails += 1
+	if absf(cfg.city_a2_mountain_h - 125.0 * 10.101) > 0.5 or cfg.city_a2_mountain != Vector2(24, 78) or cfg.city_a2_sprawl_fade != Vector2(12, 50): fails += 1
 	# City layout P0: the corridor metres, street hygiene and strict Site numbers; off in the script default, on in the shipped config.
 	print("City layout P0 (expect {} 0 true 21 64; DENSE2 A-223.7): ", d.city_a2_corridor_m, " ", d.city_a2_hygiene_sweeps, " ", cfg.city_a2_park_clear, " ",
 		cfg.city_a2_corridor_m.get(&"highway", 0.0), " ", cfg.city_a2_hygiene_sweeps)
@@ -2470,6 +2470,14 @@ func _pg3_city_streets_config() -> int:
 		fails += 1
 	var b := CityStreetsConfigData.new()
 	if b.validate().is_empty():
+		fails += 1
+	# DENSE5: the deck frontage rule ships on, with a Site keep radius; a negative radius is refused.
+	print("DENSE5 city streets (expect true 8): ", c.deck_frontage_clear, " ", c.deck_frontage_site_keep)
+	if not c.deck_frontage_clear or c.deck_frontage_site_keep != 8:
+		fails += 1
+	var neg: CityStreetsConfigData = c.duplicate()
+	neg.deck_frontage_site_keep = -1
+	if neg.validate().is_empty():
 		fails += 1
 	return fails
 

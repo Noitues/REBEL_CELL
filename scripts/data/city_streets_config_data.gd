@@ -87,11 +87,16 @@ const NETWORK_CLASSES: int = 3
 ## street cells on both its flanks, is dropped: the deck's own road lot already takes the width, and a second street line one lot
 ## away left a 2-3 lot wide dark strip between the deck and the first row of blocks. The cell becomes open block ground.
 @export var deck_frontage_clear: bool = false
+## DENSE5: `deck_frontage_clear` leaves the street cells within this many cells of a Site alone (the Site's street run keeps its frontage:
+## the plate-parity street pose, a 16 x 16 lot square round the Site nearest an HQ, reads its storefronts). 0 = no protection.
+@export var deck_frontage_site_keep: int = 8
 
 
 ## The problems of this config (empty = valid).
 func validate() -> PackedStringArray:
 	var out := PackedStringArray()
+	if deck_frontage_site_keep < 0:
+		out.append("City streets: deck_frontage_site_keep must be 0 or more.")
 	for c: StringName in CLASSES:
 		if not row_m.has(c) or not sidewalk_m.has(c):
 			out.append("City streets: class %s needs a row and a sidewalk." % c)
