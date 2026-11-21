@@ -5080,7 +5080,7 @@ const CLERK_NOTE := "ask about the\nback room" # TR
 const CLERK_NOTE_OFFSET := 0.35
 const CLERK_NOTE_GAP := 2.0
 ## The info line by device (UiTip.for_input( picks the pad's when pad_active).
-const SHOP_INFO_IDLE := "> point at an item: what it does shows here. Drag Firmware or a slice onto a slot of your spinner." # TR
+const SHOP_INFO_IDLE := "> point at an item: what it does shows here. Drag Firmware or a slice onto a slot." # TR
 const SHOP_INFO_IDLE_PAD := "> focus an item: what it does shows here." # TR
 ## ART-9 4A: the wallet's largest scale at big text (it stands under the Daemons, clear of the
 ## stock wheel's and the bin's tags; the top bar's CYCLES keeps the full size).

@@ -388,7 +388,21 @@ func test_the_grid_draws_v4_markers_hides_unselectable_sites_and_lights_won_figh
 	var corp := RunManager.corporation
 	var open := RunManager.launchable_sites()
 	# A fight won (cleared), a DOWN node and a TAKEN Site.
+	# The lights need a building tall enough on screen (CityMapOverlay.WON_STEP); the city's lots decide which Site has
+	# one, so the won fight is the open Site whose drawn building is tallest (not the first in the list).
+	hq.show_grid()
+	await _frames(SETTLE)
 	var won: StringName = open[0].id
+	var tallest := -1.0
+	for o in open:
+		var rr: Dictionary = hq.city_overlay._roof(o.id)
+		if rr.is_empty():
+			continue
+		var bh: float = (rr["base"] as Vector2).y - CityMapOverlay._centroid(rr["roof"]).y
+		if bh > tallest:
+			tallest = bh
+			won = o.id
+	assert_gt(tallest, CityMapOverlay.WON_STEP, "an open Site has a building the lights can show on")
 	c.grid.sites[won]["status"] = GridState.SiteStatus.CLEARED
 	var down: StringName = c.grid.home_site_id
 	for sd in corp.city_grid.sites:

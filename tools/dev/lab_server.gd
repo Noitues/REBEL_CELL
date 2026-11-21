@@ -69,7 +69,7 @@ func _process(_delta: float) -> void:
 			reqs.append(f)
 	if reqs.is_empty():
 		return
-	reqs.sort()
+	IdSort.sort_ids(reqs)
 	_busy = true
 	await _take(reqs[0])
 	_last_ms = Time.get_ticks_msec()

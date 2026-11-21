@@ -38,7 +38,9 @@ func test_target_why_matches_can_target_everywhere() -> void:
 					checked += 1
 					if not w.is_empty():
 						codes[w["code"]] = true
-						assert_ne(BWords.why(w), "", "every code has words")
+						# not_ours is silent by ruling (CO2-b6 / A-210 "no hand-holding": the slashed loop already says no).
+						if String(w["code"]) != TakeoverSession.TW_NOT_OURS:
+							assert_ne(BWords.why(w), "", "every code has words")
 				else:
 					assert_eq(String(w.get("code", "")), TakeoverSession.TW_UNTARGETED)
 		assert_eq(TakeoverForecast.board_of(fs.s), before, "target_why leaves the fight untouched")
