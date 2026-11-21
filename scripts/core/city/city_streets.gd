@@ -78,7 +78,7 @@ static func make(p_zones: CityZoneMap, p_terrain: CityA2Terrain, p_cfg: CityStre
 	s._cells()
 	s._paint()
 	if p_cfg.deck_frontage_clear:
-		s._clear_deck_frontage()
+		s._clear_deck_frontage(sites)
 	s._hygiene(sites)
 	s._graph()
 	s._blocks()
@@ -253,11 +253,19 @@ func _paint() -> void:
 ## DENSE4: drops the collector / local cells that run parallel beside a motorway-class cell (the deck's road lot): a cell with a
 ## motorway cell on one side of an axis and street cells on both flanks along the other axis. Skeleton arterials stay. The dropped
 ## cells open to block ground (`block_cell`). One pass on the painted cells (no cascade), in row order.
-func _clear_deck_frontage() -> void:
+func _clear_deck_frontage(sites: Dictionary) -> void:
 	var drop: Array[int] = []
+	var keep := {}
+	var site_list: Array = sites.keys()
+	site_list.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y if a.y != b.y else a.x < b.x)
+	for l: Vector2i in site_list:
+		for dj in range(-cfg.deck_frontage_site_keep, cfg.deck_frontage_site_keep + 1):
+			for di in range(-cfg.deck_frontage_site_keep, cfg.deck_frontage_site_keep + 1):
+				if _in(l.x + di, l.y + dj):
+					keep[_at(l.x + di, l.y + dj)] = true
 	for k in _w * _h:
 		var cl := cls[k]
-		if _road[k] > 0 or (cl != COLLECTOR and cl != LOCAL):
+		if _road[k] > 0 or (cl != COLLECTOR and cl != LOCAL) or keep.has(k):
 			continue
 		var c := zones.cell_at(k)
 		for ax in 2:

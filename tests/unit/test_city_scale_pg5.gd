@@ -63,7 +63,8 @@ func test_the_stack_reads_its_metre_and_the_rules_keep_plan_metres() -> void:
 
 ## DENSE3 (designer 2026-11-20, "narrow the road band / rails / walls", buildings come up to the structures): the count ceiling over the plate 115 -> 120 %
 ## (seed 1 reads 17295 against the plate 14640; the DENSE2 head read about 16.4k). The floor (85 %) is unchanged. DESIGNER to confirm or to ask for a wider wall / rail clearance.
-const PLATE_N_OVER_PCT := 120
+## DENSE5 (designer 2026-11-21, morning sheet 1: "Raise the ceiling to 200 percent. I want a dense city, no blank areas."): 120 -> 200.
+const PLATE_N_OVER_PCT := 200
 
 
 func test_the_stack_builds_at_plate_grain_on_every_seed() -> void:

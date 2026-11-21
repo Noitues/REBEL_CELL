@@ -9,9 +9,9 @@ extends GutTest
 const SEEDS: Array[int] = [1, 2, 3]
 ## Pinned 12-hex prefixes of the parcel / building digests (a rule change moves them on purpose: re-pin with the DECISIONS entry).
 ## PG5b (2026-11-19): re-pinned at the plate grain (50 m plot, PG0 frontages, informal x2, block_cells x2).
-const PARCEL_DIGESTS: Dictionary = {1: "0e8a77b7139d", 2: "50b61a3e9d9a", 3: "5c80245da35b"}  # DENSE3: road raster = deck footprint, rail 7 m / wall 6 m, re-pinned 2026-11-20
+const PARCEL_DIGESTS: Dictionary = {1: "fac3ad861eb4", 2: "1b9bdf141af1", 3: "43be7366f590"}  # DENSE5: deck_frontage_clear ships on, re-pinned 2026-11-21
 ## PG5c (coordinator-approved): re-pinned from dd936ea9ef62 / f40c54d98edc / 8971d7cc0166 for the PG5b final grain (tower storeys capped at tower_h_max).
-const BUILDING_DIGESTS: Dictionary = {1: "1fa9c68689ab", 2: "cd31b93b41e3", 3: "56fec32ed46b"}  # DENSE3: re-pinned 2026-11-20
+const BUILDING_DIGESTS: Dictionary = {1: "7a5c4dd4d233", 2: "74d0287e4eee", 3: "902f11edf997"}  # DENSE5: re-pinned 2026-11-21
 
 var _pcfg: CityParcelsConfigData
 var _bcfg: CityBuildingsConfigData
