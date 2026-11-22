@@ -15840,3 +15840,5 @@ Designer ruling 2026-11-20 (in chat): raid free cells fix = "Entry gap 3 to 4 lo
 - "Solace and its park area looks good." The S9 / S9b / S9c / S9d Solace look is accepted as captured (pale grey towers at grade_keep 1.0, 4x HQ, park). No greener push.
 - "The city now has too many roof red lights": cut the rooftop red beacon count (A-223 keeps them red and bright; fewer of them). Slice S9e.
 - "would like the buildings to have some shading toward a corporation color but random still": city buildings get a per-building random tint toward the colour of the corp whose territory they stand in. Slice S9e. This widens the Solace-only scope to every corp's territory tint (existing corp colours, no new corp design).
+
+- **DENSE6 merge ruling (designer 2026-11-21, in chat to build): "B".** Options were A merge as is (street land 29.4 -> 24.4 % of ring land, buildings +0.2 to +1.4 %, raid one-choice boards 4 -> 9 of 180), B half the narrowing, C drop. B: `collector_band_share` ships at 0.5 instead of 1.0, re-measured (street share, buildings, rb1 free cells) before the merge.
