@@ -26,7 +26,7 @@ func _state(seed: int) -> BCampaignState:
 
 func _map(seed: int) -> BCityMap:
 	if not _maps.has(seed):
-		_maps[seed] = BCitySource.map_for(_state(seed), CampaignRules.city_seed_for(seed), TIERS, ccfg)
+		_maps[seed] = BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, ccfg)
 	return _maps[seed]
 
 
@@ -109,7 +109,7 @@ func test_every_room_box_lies_in_a_storey_a_basement_level_or_a_slot() -> void:
 ## the zr_room_* constants (zr_room_floors x zr_floor_bu tall at storey x zr_floor_bu); with a unit the box is the
 ## unit's storey scaled by the drawn building's height over h_m.
 func test_fallback_without_s5_data_keeps_the_zr_room_constants() -> void:
-	var city: Dictionary = BCitySource.city(CampaignRules.city_seed_for(1)).duplicate()
+	var city: Dictionary = BCitySource.city(RngStreams.city_seed_for(1)).duplicate()
 	city.erase("cell_units")
 	var m := BCityMap.make(city, BCityMap.graph_of(_state(1), TIERS), ccfg)
 	assert_true(m.cell_units.is_empty())
@@ -167,7 +167,7 @@ func test_subway_rooms_only_on_metro_lots() -> void:
 func test_preview_equals_result_and_replays() -> void:
 	for seed in [1, 2]:
 		var m := _map(seed)
-		var again := BCitySource.map_for(_state(seed), CampaignRules.city_seed_for(seed), TIERS, ccfg)
+		var again := BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, ccfg)
 		for id in _ids(_state(seed)):
 			var st := _street(_state(seed), id)
 			var sr: Dictionary = m.street_run(id, st)

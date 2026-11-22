@@ -48,32 +48,6 @@ static func on_run_start(session: RefCounted) -> void:
 
 # --- Files -----------------------------------------------------------------------------------
 
-## The run-level files of a started netrun `session` against the exported `city` (a
-## `city_json` dict; `index` its `lot_index`) and the corporation's Site layout points:
-## {"files": {file name: canonical text}, "error": ""}. Reads the session, never changes it.
-static func export_run(session: NetrunSession, city: Dictionary, index: Dictionary, site_points: Dictionary, reach_lots: int, keys: Dictionary = {}) -> Dictionary:
-	var corp := session.corporation
-	if corp == null or corp.city_grid == null or session.campaign.grid == null:
-		return {"files": {}, "error": "export_run: the run has no corporation Grid"}
-	var seed := ArtSeed.u64_from_str(city["layout_seed"])
-	var origin := Vector2(city["origin_lot"][0], city["origin_lot"][1])
-	var lot_bu: float = city["lot_bu"]
-	var rid := run_id(session.run)
-	var net := net_json(seed, lot_bu, origin, corp, session.campaign.grid, site_points)
-	var key_doc := key_locations_json(seed, corp, site_points, index, reach_lots, keys)
-	for d: Dictionary in [net, key_doc]:
-		if d.has("error"):
-			return {"files": {}, "error": d["error"]}
-	var corps: Array = (city["hqs"] as Dictionary).keys()
-	IdSort.sort_ids(corps)
-	return {"error": "", "files": {
-		"net.json": canonical(net),
-		"run_graph.json": canonical(run_graph_json(session.run.map, rid)),
-		"key_locations.json": canonical(key_doc),
-		"derive_%s.json" % rid: canonical(derive_json(run_kind(session.run), seed, rid, corps)),
-	}}
-
-
 ## `city.json` v1 from a full-city CityModel's data: `city_seed` (signed), `lot_bu`, the
 ## origin lot (CityConfig.district_centre), the world prisms, street and plaza lots and the
 ## HQ rects. One building per cell (`bid` "i:j" of the cell's origin lot; HQ stand-ins
@@ -187,23 +161,6 @@ static func net_json(city_seed: int, lot_bu: float, origin: Vector2, corp: Corpo
 	return {"version": VERSION, "layout_seed": ArtSeed.u64_str(city_seed), "nodes": nodes, "links": links}
 
 
-## `run_graph.json` v2 (RG-01): the run's MapGraph 1:1 (nodes by layer then index, forward edges).
-static func run_graph_json(map: MapGraph, run_id: String) -> Dictionary:
-	var nodes := []
-	var edges := []
-	for layer in range(1, map.layer_count() + 1):
-		var row: Array = map.nodes_in_layer(layer).duplicate()
-		row.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["index"]) < int(y["index"]))
-		for n: Dictionary in row:
-			nodes.append({"id": String(n["id"]), "layer": int(n["layer"]), "index": int(n["index"]),
-				"type": NODE_TYPES.get(int(n["type"]), "router"), "elite": bool(n.get("elite", false))})
-			for nx: Variant in n.get("next", []):
-				edges.append({"a": String(n["id"]), "b": String(nx)})
-	edges.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
-		return x["a"] < y["a"] if x["a"] != y["a"] else x["b"] < y["b"])
-	return {"version": RUN_GRAPH_VERSION, "run": run_id, "layers": map.layer_count(), "nodes": nodes, "edges": edges}
-
-
 ## `key_locations.json` v1: every Exploit Site (exploit_type != NONE, ruling O8) of `corp`
 ## with the building under it (`site_bid`, ruling O7). `index` is `lot_index` of the city's
 ## buildings. Returns {"error": ...} naming a Site with no building within `reach_lots`.
@@ -244,18 +201,6 @@ static func art_seeds(city_seed: int, corp_ids: Array) -> Dictionary:
 		for prefix in CORP_STREAMS:
 			out[prefix + String(c)] = ArtSeed.derive_str(city_seed, prefix + String(c))
 	return out
-
-
-## The run id the derive file name carries: "<site id>-<run seed as u64>" (seed only when the
-## run has no Site).
-static func run_id(run: RunState) -> String:
-	var s := ArtSeed.u64_str(run.run_seed)
-	return s if run.site_id == &"" else "%s-%s" % [run.site_id, s]
-
-
-## "street" for a netrun, "hq" for an HQ breach (a "boss" run).
-static func run_kind(run: RunState) -> String:
-	return "hq" if run.kind == "boss" or run.kind == NetrunSession.HQ_LADDER_KIND else "street"
 
 
 ## Collisions `city_json` would merge silently: a bid reached by two different cells, or a

@@ -191,8 +191,6 @@ static func entries(lookup: ContentLookup, profile: ProfileState = null) -> Dict
 			("\nAlternative of %s." % cls.alternative_of) if cls.alternative_of != &"" else ""], "hub": hub.id if hub != null else &""})
 	for id in lookup.ids_of_class(&"CorporationData"):
 		var corp := lookup.get_content(id) as CorporationData
-		if RunManager.is_hibernated(corp.id):
-			continue  # N1: a hibernated corporation's file stays out of the slice
 		if corp.generated_from_profile and profile != null and profile.best_ice_for(corp.id) < 0 and not profile.stats.has("use_seen:%s" % corp.final_boss.id):
 			out["Corporations"].append({"title": "???", "text": "Something is waiting behind the other four."})
 			continue
@@ -218,8 +216,6 @@ static func entries(lookup: ContentLookup, profile: ProfileState = null) -> Dict
 				continue
 			if res is EnemyData and (res as EnemyData).corporation_id == &"":
 				continue  # templates and class drones
-			if res is EnemyData and RunManager.is_hibernated((res as EnemyData).corporation_id):
-				continue  # N1
 			var entry := {"title": String(res.get("display_name")) if res.get("display_name") != "" else String(id), "text": describe(res), "id": id}
 			if res is EnemyData:
 				entry["corporation"] = (res as EnemyData).corporation_id
@@ -263,13 +259,6 @@ static func search(all: Dictionary, query: String) -> Array:
 const STORY := "Story" # TR
 
 
-## HQ-B (Q8): the loaded campaign's revealed story beats as Codex entries ([] with no campaign
-## or none revealed yet), the beats' words through TextDb.
+## HQ-B (Q8): the Codex's story entries. G5B: the old campaign's story beats retired with it; none until Campaign B has some.
 static func story_entries() -> Array:
-	var out: Array = []
-	var c := RunManager.campaign
-	if c == null or RunManager.corporation == null:
-		return out
-	for b in CampaignRules.revealed_beats(c, RunManager.corporation):
-		out.append({"title": TextDb.t(b, "title"), "text": TextDb.t(b, "text")})
-	return out
+	return []

@@ -40,26 +40,6 @@ static func home_node() -> NetworkNodeData:
 	return (ContentRegistry.get_content(&"home_standard") as HomeServerVariantData).core
 
 
-## Campaign over `grid` with `claims` = {site_id: node_type_id} already installed.
-static func campaign(grid: CityGridData, claims: Dictionary = {}, config: CampaignConfigData = null) -> CampaignState:
-	var c := CampaignState.new()
-	c.schematics = 100
-	c.grid = GridState.from_grid(grid, home_node())
-	c.grid.sites[c.grid.home_site_id]["node_type"] = "home_server"
-	for site_id in claims:
-		var node := ContentRegistry.get_content(claims[site_id]) as NetworkNodeData
-		var s := c.grid.site(site_id)
-		s["status"] = GridState.SiteStatus.CLAIMED
-		s["node_type"] = String(claims[site_id])
-		s["integrity"] = node.integrity
-		s["max_integrity"] = node.integrity
-	return c
-
-
-static func deploy(c: CampaignState, site_id: StringName, asset_id: StringName) -> void:
-	c.grid.site(site_id)["assets"].append(String(asset_id))
-
-
 static func raid(id: StringName, threat_ids: Array, reward: int = 8, waves: int = 1) -> RaidData:
 	var r := RaidData.new()
 	r.id = id

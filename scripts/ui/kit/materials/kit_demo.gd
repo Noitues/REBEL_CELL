@@ -28,14 +28,6 @@ const BURST_RECT_SIZE := Vector2(160, 60)
 ## Builds the piece for `id` on `host` and plays its motion. Returns the demo's length (s).
 static func play(id: StringName, host: Control) -> float:
 	match id:
-		&"gate_keycard_stagger", &"gate_socket_ring", &"gate_breach_ready":
-			# ART-8 8w: the Central Server gate with all three Exploits (no boss wheel).
-			var g := CentralServerGate.new()
-			var all_kinds: Array[int] = []
-			all_kinds.assign(CentralServerGate.KINDS)
-			g.setup(&"meridian", "Meridian", "THE MASTER MANIFEST", 4, all_kinds, all_kinds.size())
-			host.add_child(g)
-			return Motion.seconds(CentralServerGate.STAGGER) * all_kinds.size() + Motion.seconds(CentralServerGate.SLAP) 				+ Motion.seconds(CentralServerGate.RING) + Motion.seconds(CentralServerGate.READY)
 		&"page_flip":
 			# SC7a: the fight's hand page (HandPage) flips; its still is a plain paper image here.
 			var page := HandPage.new()

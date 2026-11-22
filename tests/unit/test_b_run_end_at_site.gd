@@ -27,7 +27,7 @@ func _state(seed: int) -> BCampaignState:
 func _map(seed: int, cfg: BCityConfigData, tag: String) -> BCityMap:
 	var key: String = "%s/%d" % [tag, seed]
 	if not _maps.has(key):
-		_maps[key] = BCityMap.make(BCitySource.city(CampaignRules.city_seed_for(seed)), BCityMap.graph_of(_state(seed), TIERS), cfg)
+		_maps[key] = BCityMap.make(BCitySource.city(RngStreams.city_seed_for(seed)), BCityMap.graph_of(_state(seed), TIERS), cfg)
 	return _maps[key]
 
 
@@ -393,7 +393,7 @@ func test_end_is_deterministic() -> void:
 	for seed in [3, 11]:
 		var c := _state(seed)
 		var a := _map(seed, ccfg, "shipped")
-		var b := BCityMap.make(BCitySource.city(CampaignRules.city_seed_for(seed)), BCityMap.graph_of(c, TIERS), ccfg)
+		var b := BCityMap.make(BCitySource.city(RngStreams.city_seed_for(seed)), BCityMap.graph_of(c, TIERS), ccfg)
 		for id in _site_ids(c):
 			var st := _street(c, id)
 			assert_eq(var_to_str(a.street_run(id, st)), var_to_str(b.street_run(id, st)), "seed %d %s: same run" % [seed, id])

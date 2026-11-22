@@ -343,7 +343,6 @@ var _infl: float = 0.0
 ## the one given to `bind_campaign`.
 const INFLUENCE_POLL := 0.5
 var follow_campaign: bool = false
-var _campaign: CampaignState = null
 var _corp: CorporationData = null
 var _poll_t: float = 0.0
 
@@ -558,13 +557,6 @@ func refresh() -> void:
 		_view.queue_redraw()
 
 
-## Follows a campaign's Grid for the territory influence (read only; null = none).
-func bind_campaign(c: CampaignState, corp: CorporationData) -> void:
-	_campaign = c
-	_corp = corp
-	set_influence(CityInfluence.of(c, corp))
-
-
 ## Sets the territory influence; re-frames (and re-bakes) only when it changed.
 func set_influence(inf: Dictionary) -> void:
 	if CityInfluence.signature(inf) == CityInfluence.signature(influence):
@@ -581,7 +573,7 @@ func is_baked() -> bool:
 ## Re-reads the followed campaign's influence (re-bakes only if it changed).
 func sync_influence() -> void:
 	follow_city_seed()
-	if follow_campaign or _campaign != null:
+	if follow_campaign:
 		set_influence(_followed_influence())
 
 
@@ -616,17 +608,9 @@ func release_influence() -> void:
 	sync_influence()
 
 
-## The campaign whose influence this city shows (null when none).
-func _followed_campaign() -> CampaignState:
-	if follow_campaign:
-		return RunManager.campaign
-	return _campaign
-
-
-## The spread memory's key: world (net/physical), district and campaign.
+## The spread memory's key: world (net/physical) and district.
 func _family() -> String:
-	var c := _followed_campaign()
-	return "%s|%s|%s" % [net_mode, district, str(c.campaign_seed) + String(c.corporation_id) if c != null else "-"]
+	return "%s|%s" % [net_mode, district]
 
 
 ## True while a territory change is spreading (ANIM-5).
@@ -1056,10 +1040,6 @@ func _draw_front() -> void:
 func _followed_influence() -> Dictionary:
 	if influence_pin != null:
 		return influence_pin
-	if follow_campaign:
-		return CityInfluence.of(RunManager.campaign, RunManager.corporation)
-	if _campaign != null:
-		return CityInfluence.of(_campaign, _corp)
 	return influence
 
 
@@ -1116,7 +1096,7 @@ func _process(delta: float) -> void:
 	# Prebakes held for this city's own view go ahead once it is hidden (the page moved on).
 	if not _deferred_prebakes.is_empty() and not is_visible_in_tree():
 		_flush_prebakes()
-	if follow_campaign or _campaign != null:
+	if follow_campaign:
 		_poll_t += delta
 		if _poll_t >= INFLUENCE_POLL:
 			_poll_t = 0.0

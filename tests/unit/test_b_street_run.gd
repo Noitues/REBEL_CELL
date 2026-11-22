@@ -26,7 +26,7 @@ func _state(seed: int) -> BCampaignState:
 
 func _map(seed: int) -> BCityMap:
 	if not _maps.has(seed):
-		_maps[seed] = BCitySource.map_for(_state(seed), CampaignRules.city_seed_for(seed), TIERS, ccfg)
+		_maps[seed] = BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, ccfg)
 	return _maps[seed]
 
 
@@ -196,7 +196,7 @@ func test_storey_and_under_kind_follow_the_run() -> void:
 	for seed in [1, 2, 11]:
 		var c := _state(seed)
 		var m := _map(seed)
-		var again := BCityMap.make(BCitySource.city(CampaignRules.city_seed_for(seed)), BCityMap.graph_of(c, TIERS), ccfg)
+		var again := BCityMap.make(BCitySource.city(RngStreams.city_seed_for(seed)), BCityMap.graph_of(c, TIERS), ccfg)
 		var parts: PackedStringArray = []
 		for id in _site_ids(c):
 			var st := _street(c, id)
@@ -356,7 +356,7 @@ func _front_of(sr: Dictionary, lot: Vector2i) -> Dictionary:
 ## Art A-147 items 3-5: the section (a grade per run lot, the near lots), the run id (first lot, dir, side) and the center
 ## lot; per frontage building its base prism key and base y as the city view's model holds them.
 func test_contract_section_id_and_prisms() -> void:
-	var cs: int = CampaignRules.city_seed_for(4)
+	var cs: int = RngStreams.city_seed_for(4)
 	var model: CityModel = CityModel.shared(CityView3D.CONFIG, cs)
 	var by_key: Dictionary = {}
 	for pr in model.prisms:
@@ -393,7 +393,7 @@ func test_frame_rule_holds_on_the_run() -> void:
 	var clamped: int = 0
 	for seed in [1, 3, 7]:
 		var c := _state(seed)
-		var mt := BCityMap.make(BCitySource.city(CampaignRules.city_seed_for(seed)), BCityMap.graph_of(c, TIERS), tight)
+		var mt := BCityMap.make(BCitySource.city(RngStreams.city_seed_for(seed)), BCityMap.graph_of(c, TIERS), tight)
 		for pair in [[_map(seed), ccfg.frame_span_max_bu], [mt, 30.0]]:
 			var m: BCityMap = pair[0]
 			var cap: float = pair[1]

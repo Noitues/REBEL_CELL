@@ -134,12 +134,6 @@ func _init() -> void:
 	_cell(_left, "Codex", tr("Codex"), VinylSticker.Fill.WHITE, ROW_PX, show_codex)
 	# ABANDON-QUIT: in a run, abandon it; at HQ (a live campaign, no run), abandon the campaign.
 	# Same slot (top right), same rules and dialogs (ExitDialogs, hold to confirm).
-	if RunManager.has_active_run():
-		abandon_run_button = _cell(_right, "AbandonRun", tr("Abandon run"), VinylSticker.Fill.PINK, ROW_PX, confirm_abandon_run,
-			tr("No Going Back"), Palette.PENCIL_THREAT, ABANDON_NOTE_TILT)
-	elif RunManager.has_campaign():
-		abandon_campaign_button = _cell(_right, "AbandonCampaign", tr("Abandon campaign"), VinylSticker.Fill.PINK, ROW_PX, confirm_abandon_campaign,
-			tr("No Going Back"), Palette.PENCIL_THREAT, ABANDON_NOTE_TILT)
 	_gap_under_abandon()
 	_cell(_right, "QuitMain", tr("Quit to Main Menu"), VinylSticker.Fill.WHITE, ROW_PX, quit_to_main)
 	_cell(_right, "Quit", tr("Quit to desktop"), VinylSticker.Fill.WHITE, ROW_PX, confirm_quit,
@@ -287,37 +281,23 @@ const FIT_MARGIN := 12.0
 ## in a run, HQ in a campaign) and the corporation, translated.
 static func header_text() -> String:
 	var parts := PackedStringArray([TranslationServer.translate("PAUSED")])
-	if RunManager.has_active_run():
-		parts.append(TranslationServer.translate("NETRUN"))
-	elif RunManager.has_campaign():
-		parts.append(TranslationServer.translate("HQ"))
-	if RunManager.corporation != null and (RunManager.has_active_run() or RunManager.has_campaign()):
-		parts.append(TextDb.t(RunManager.corporation, "display_name"))
 	return "  //  ".join(parts)
 
 
 ## The campaign's share code alone ("" without a campaign).
 static func share_code() -> String:
-	var c := RunManager.campaign
-	if c == null or RunManager.corporation == null:
-		return ""
-	return CampaignCode.of(c, c.start_class_id)
+	return ""  # G5B: the old campaign's share code retired with it
 
 
 ## The words over the code field, in the player's language.
 static func code_heading() -> String:
-	return TranslationServer.translate("Campaign code (share it: it starts this campaign)") + (
-		TranslationServer.translate(" (local: REBEL_CELL is built from your profile)") if RunManager.corporation != null and RunManager.corporation.generated_from_profile else "")
+	return TranslationServer.translate("Campaign code (share it: it starts this campaign)")
 
 
 ## The campaign's share code as a line (H24 S11), in the player's language; "" without a
 ## campaign.
 static func code_line() -> String:
-	var c := RunManager.campaign
-	if c == null or RunManager.corporation == null:
-		return ""
-	return TranslationServer.translate("Campaign code (share it: it starts this campaign): %s%s") % [CampaignCode.of(c, c.start_class_id),
-		TranslationServer.translate(" (local: REBEL_CELL is built from your profile)") if RunManager.corporation.generated_from_profile else ""]
+	return ""
 
 
 ## The menu's glass (it drops in when the menu opens, Animation pass ANIM-6).
@@ -427,37 +407,23 @@ func _gap_under_abandon() -> void:
 ## Abandon run: the abandon dialog with the run's costs (RunManager.abandon_run_preview); BURN IT
 ## kills the operative (RunManager.abandon_run; the netrun scene shows the run's end).
 func confirm_abandon_run() -> void:
-	var p := RunManager.abandon_run_preview()
-	if p.is_empty():
-		return
-	_open_exit(ExitDialogs.abandon_run(p), func() -> void:
-		resumed.emit()
-		RunManager.abandon_run())
+	return  # G5B: the old run's abandon retired with the old shell
 
 
 ## Abandon campaign: the abandon dialog with the campaign's costs; BURN IT ends it
 ## (RunManager.abandon_campaign) and HQ opens again on the campaign's end page.
 func confirm_abandon_campaign() -> void:
-	var p := RunManager.abandon_campaign_preview()
-	if p.is_empty():
-		return
-	var corp := TextDb.t(RunManager.corporation, "display_name") if RunManager.corporation != null else String(p.get("corporation", ""))
-	_open_exit(ExitDialogs.abandon_campaign(p, corp), func() -> void:
-		resumed.emit()
-		RunManager.abandon_campaign()
-		RunManager.change_scene(RunManager.HQ_SCENE))
+	return  # G5B: the old campaign's abandon retired with the old shell
 
 
 ## Quit to Main Menu: saves the campaign, then asks the screen for the title (its sticker's press, and GA1's `act`).
 func quit_to_main() -> void:
-	if RunManager.campaign != null:
-		RunManager.autosave()
 	quit_to_title.emit()
 
 
 ## Quit to desktop: the quit confirm (not destructive); QUIT saves and quits.
 func confirm_quit() -> void:
-	_open_exit(ExitDialogs.quit(RunManager.has_active_run()), func() -> void: RunManager.quit_game())
+	_open_exit(ExitDialogs.quit(false), func() -> void: RunManager.quit_game())
 
 
 ## Opens `d` over the menu, centred on the screen as its panel takes its size, `on_yes` on its

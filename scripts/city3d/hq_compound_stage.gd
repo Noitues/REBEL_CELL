@@ -66,18 +66,6 @@ static func hq_scale(cfg: CityConfig, corp: StringName) -> float:
 	return maxf(float(cfg.hq_scale_by_corp.get(corp, 1.0)), 0.01)
 
 
-## Every node of `graph` -> its world point on the compound placed at `at` (node-id order;
-## nodes without a slot are left out).
-static func node_points(l: HqCompoundLayoutData, graph: MapGraph, at: Transform3D) -> Dictionary:
-	var out := {}
-	if l == null or graph == null:
-		return out
-	var local := HqCompoundLayout.positions(l, graph)
-	for id: StringName in local:
-		out[id] = at * (local[id] as Vector3)
-	return out
-
-
 ## Where the run enters the compound (world).
 static func entry_point(l: HqCompoundLayoutData, at: Transform3D) -> Vector3:
 	return at * l.entry if l != null else at.origin

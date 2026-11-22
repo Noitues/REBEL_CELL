@@ -13,12 +13,8 @@ extends RefCounted
 ## A screen with nothing to decide says so: {"screen", "waiting": why}. Order is deterministic (model order, ids through IdSort).
 ## Interactivity (clicks, keys, hit areas, focus) is checked by our own tools (check_all_clicks.py, check_keys.py, flow tests).
 
-## Script paths of the screens (their scenes have no class_name).
-const TITLE_SCRIPT := "res://scripts/ui/title_scene.gd"
-const HQ_SCRIPT := "res://scripts/ui/hq_scene.gd"
-const NETRUN_SCRIPT := "res://scripts/ui/netrun_scene.gd"
-const WAVES_SCRIPT := "res://scripts/ui/waves_scene.gd"
-
+## G5B: the old shell's screens (title, HQ, netrun page, Waves fight, Tide raid) retired with it, and so did their move lists;
+## the game-move API keeps the dialog and the pause menu, and Campaign B's screens add theirs (none yet).
 
 ## A move (see the class notes). `args`: [{name, values: [{value, name}]}]; `preview`: the screen's number for it ("" = none).
 static func mv(id: String, name: String, run: Callable, args: Array = [], preview: String = "") -> Dictionary:
@@ -49,21 +45,6 @@ static func read(root: Node) -> Dictionary:
 	var pause := _open_pause(tree)
 	if pause != null:
 		return {"screen": "pause", "moves": MovesPause.list(pause)}
-	var tide := visible_of(root, func(n: Node) -> bool: return n is TideRaidScreen)
-	if tide != null:
-		return _with_screen("raid_tide", MovesTide.list(tide as TideRaidScreen, _host_of(tide)))
-	var waves := _scene(root, WAVES_SCRIPT)
-	if waves != null:
-		return _with_screen("fight", MovesFight.list(waves))
-	var netrun := _scene(root, NETRUN_SCRIPT)
-	if netrun != null:
-		return MovesNetrun.read(netrun)
-	var hq := _scene(root, HQ_SCRIPT)
-	if hq != null:
-		return MovesHq.read(hq)
-	var title := _scene(root, TITLE_SCRIPT)
-	if title != null:
-		return MovesTitle.read(title)
 	return {"screen": "none", "waiting": "loading"}
 
 
@@ -131,16 +112,7 @@ static func signature(listing: Dictionary) -> String:
 ## A signature of the game's state the moves act on (the campaign, the run, the live fight), so a move whose list looks the same
 ## after it (an END TURN that only moved HP shown elsewhere) still counts as a change.
 static func state_signature() -> String:
-	var parts := PackedStringArray()
-	var c := RunManager.campaign
-	if c != null:
-		parts.append(str(c.to_dict()) if c.has_method("to_dict") else str(c.heat))
-	var s := RunManager.netrun
-	if s != null:
-		parts.append(str(s.run.to_dict()) if s.run.has_method("to_dict") else str(s.run.phase))
-		if s.waves != null and s.waves.state != null:
-			parts.append(s.waves.state.state_hash())
-	return "\n".join(parts).sha1_text()
+	return "".sha1_text()
 
 
 # --- finding the screen ------------------------------------------------------------------------------------------------
@@ -188,17 +160,6 @@ static func _open_pause(tree: SceneTree) -> PauseMenu:
 	for n in tree.get_nodes_in_group(MotionSkip.PAUSE_GROUP):
 		if n is PauseMenu and (n as PauseMenu).is_visible_in_tree() and not n.is_queued_for_deletion():
 			return n as PauseMenu
-	return null
-
-
-## The screen scene that hosts `n` (the HQ or the netrun page), or null.
-static func _host_of(n: Node) -> Node:
-	var p := n.get_parent()
-	while p != null:
-		var sc: Script = p.get_script() as Script
-		if sc != null and (sc.resource_path == HQ_SCRIPT or sc.resource_path == NETRUN_SCRIPT):
-			return p
-		p = p.get_parent()
 	return null
 
 

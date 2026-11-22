@@ -14,16 +14,14 @@ const TIERS: Array[String] = ["fast", "full", "deferred", "importer"]
 ## The guards the fast tier must always run (CLAUDE.md rule 6 and TECH_SPEC 9): preview ==
 ## result, rewind never crosses a checkpoint, seeded replay, determinism, save round trip.
 const FAST_GUARDS: Array[String] = [
-	# v2 port S10: the wheel's preview / rewind / replay / wheel-math guards are deleted with the wheel; the Waves
-	# session (preview == result, rewind never crosses the draw), the parity goldens and the seeded netrun replay
-	# guard the same rules now.
-	"res://tests/unit/test_waves_session.gd",
-	"res://tests/unit/test_waves_core.gd",
-	"res://tests/unit/test_waves_golden.gd",
-	"res://tests/unit/test_v2_netrun_replay.gd",
+	# G5B: the wheel and Waves guards retired with them; the Campaign B goldens (campaign, raid, street, takeover fights) and the
+	# campaign rules guard preview == result, seeded replay and determinism now.
+	"res://tests/unit/test_campaign_golden.gd",
+	"res://tests/unit/test_raid_golden.gd",
+	"res://tests/unit/test_street_golden.gd",
+	"res://tests/unit/test_takeover_golden_fights.gd",
+	"res://tests/unit/test_b_campaign_rules.gd",
 	"res://tests/unit/test_rng_service.gd",
-	"res://tests/unit/test_raid_resolver.gd",
-	"res://tests/unit/test_map_generator.gd",
 	"res://tests/integration/test_save_service.gd",
 	"res://tests/unit/test_suite_integrity.gd",
 ]

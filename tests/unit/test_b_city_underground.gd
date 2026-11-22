@@ -31,7 +31,7 @@ func _state(seed: int) -> BCampaignState:
 func _map(seed: int, cfg: BCityConfigData = null) -> BCityMap:
 	var key: String = "%d/%s" % [seed, "shipped" if cfg == null else "x"]
 	if cfg != null or not _maps.has(key):
-		var m := BCitySource.map_for(_state(seed), CampaignRules.city_seed_for(seed), TIERS, cfg if cfg != null else ccfg)
+		var m := BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, cfg if cfg != null else ccfg)
 		if cfg != null:
 			return m
 		_maps[key] = m
@@ -211,7 +211,7 @@ func _dump(m: BCityMap, seed: int) -> String:
 ## Same seed = same rooms (two maps built apart); another seed lays other rooms.
 func test_rooms_are_seeded() -> void:
 	for seed in [1, 2]:
-		var a := BCityMap.make(BCitySource.city(CampaignRules.city_seed_for(seed)), BCityMap.graph_of(_state(seed), TIERS), ccfg)
+		var a := BCityMap.make(BCitySource.city(RngStreams.city_seed_for(seed)), BCityMap.graph_of(_state(seed), TIERS), ccfg)
 		assert_eq(_dump(a, seed), _dump(_map(seed), seed), "seed %d: same rooms" % seed)
 	assert_ne(_dump(_map(1), 1), _dump(_map(2), 2), "another seed, other rooms")
 

@@ -1278,8 +1278,6 @@ func _validate_exploit_building(errors: PackedStringArray) -> void:
 
 @export_group("Game v2 netrun (S5)")
 
-## v2 port S5: the v2 class a Waves netrun plays (the vertical has the Breaker only).
-@export var waves_class_path: String = "res://content/classes/breaker_v2.tres"
 ## GDD 2.11: MEND, a star's small reward: this much run HP at once, at most `star_mend_per_fight` per fight.
 @export var star_mend_run_hp: int = 2
 @export var star_mend_per_fight: int = 1
@@ -1353,8 +1351,6 @@ func _validate_v2_keys(errors: PackedStringArray) -> void:
 		errors.append("adjuster_free_first_layers and adjuster_free_max_tier must be >= 0.")
 	if genome_core_breach_waves_fewer < 0 or genome_core_virus_wound < 0:
 		errors.append("genome_core_breach_waves_fewer and genome_core_virus_wound must be >= 0.")
-	if waves_class_path == "":
-		errors.append("waves_class_path must be set (the v2 class netruns play).")
 	if elite_guard_cap < 0:
 		errors.append("elite_guard_cap must be >= 0.")
 	if star_mend_run_hp < 0 or star_mend_per_fight < 0 or defense_card_choice_assets.is_empty():

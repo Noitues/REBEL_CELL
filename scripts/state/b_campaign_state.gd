@@ -82,7 +82,7 @@ var raids: Array[Dictionary] = []
 ## claimedAt, retook), so the raid side reads the same snapshot the page hands it.
 var corp: String = ""
 ## RC1 city mode (the game: Solace, raids and rooms on the real city; false = golden mode, the prototype's layouts) and
-## the campaign's own city seed (CampaignRules.city_seed_for(seed); 0 in golden mode). Saved (BCampaignSave 4).
+## the campaign's own city seed (RngStreams.city_seed_for(seed); 0 in golden mode). Saved (BCampaignSave 4).
 var city_mode: bool = false
 var city_seed: int = 0
 var n_ch: int = 0
