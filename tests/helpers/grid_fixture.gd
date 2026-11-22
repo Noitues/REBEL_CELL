@@ -62,9 +62,3 @@ static func lookup(extra: Array = []) -> ContentLookup:
 	for r in extra:
 		l.add(r)
 	return l
-
-
-static func config_with_cap(cap: int) -> CampaignConfigData:
-	var cfg: CampaignConfigData = CombatFixture.config().duplicate()
-	cfg.raid_step_cap = cap
-	return cfg

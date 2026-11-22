@@ -33,7 +33,7 @@ const UNAUTHORED: int = -1
 
 ## The per-turn cap in force: the authored one, else the config default.
 func turn_cap(config: CampaignConfigData) -> int:
-	return max_per_turn if max_per_turn != UNAUTHORED else config.listener_max_per_turn_default
+	return max_per_turn if max_per_turn != UNAUTHORED else 1
 
 
 ## Each error starts with a stable code: trigger_not_listenable, no_effects, empty_effect,

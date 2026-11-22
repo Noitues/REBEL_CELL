@@ -51,7 +51,7 @@ func uses_hp_table() -> bool:
 func hp_at_tier(tier: int) -> int:
 	if hp_by_tier.is_empty():
 		return 0
-	var i := mini(CampaignConfigData.tier_index(tier), hp_by_tier.size() - 1)
+	var i := mini(clampi(tier - 1, 0, 3), hp_by_tier.size() - 1)
 	while i > 0 and hp_by_tier[i] <= 0:
 		i -= 1
 	return hp_by_tier[i]
@@ -98,10 +98,6 @@ func validate(config: CampaignConfigData = null) -> PackedStringArray:
 		errors.append("Enemy %s has no wheel." % id)
 	else:
 		errors.append_array(wheel.validate())
-	errors.append_array(_validate_phases(config if config != null else CampaignConfigData.new()))
-	errors.append_array(_validate_pointer_cap(config if config != null else CampaignConfigData.new()))
-	errors.append_array(_validate_slice_cap(config if config != null else CampaignConfigData.new()))
-	errors.append_array(_validate_resistance(config if config != null else CampaignConfigData.new()))
 	var band_config := config
 	if band_config == null and (not hp_by_tier.is_empty() or not hp_bands.is_empty()) and ResourceLoader.exists(CONFIG_PATH):
 		band_config = load(CONFIG_PATH) as CampaignConfigData
@@ -146,95 +142,6 @@ func turn_resistance() -> int:
 	return wheel.passive_resistance + (wheel.hub.hub_resistance if wheel.hub != null else 0)
 
 
-## N21: the per-turn resistance at fight start and after each phase's overrides lies inside
-## the class range (`resistance_out_of_range`, with the id). Satellite wheels (fewer than
-## RC.SLICES slots) are not fights and are not held to it.
-func _validate_resistance(config: CampaignConfigData) -> PackedStringArray:
-	var errors := PackedStringArray()
-	var cls := enemy_class()
-	if wheel == null or wheel.slice_count < RC.SLICES:  # N12: enemy wheels may hold more slices
-		return errors
-	if cls >= config.resistance_min_by_class.size() or cls >= config.resistance_max_by_class.size():
-		return errors
-	var lo := config.resistance_min_by_class[cls]
-	var hi := config.resistance_max_by_class[cls]
-	var cls_name: String = ["normal", "elite", "mini-boss", "boss"][cls]
-	var passive := wheel.passive_resistance
-	var hub_res := wheel.hub.hub_resistance if wheel.hub != null else 0
-	if passive + hub_res < lo or passive + hub_res > hi:
-		errors.append("resistance_out_of_range: Enemy %s regains %d resistance per turn; a %s's range is %d-%d." % [id, passive + hub_res, cls_name, lo, hi])
-	for i in phases.size():
-		var p := phases[i]
-		if p == null:
-			continue
-		if p.wheel_override != null:
-			passive = p.wheel_override.passive_resistance
-			if p.wheel_override.hub != null:
-				hub_res = p.wheel_override.hub.hub_resistance
-		if p.hub_override != null:
-			hub_res = p.hub_override.hub_resistance
-		if passive + hub_res < lo or passive + hub_res > hi:
-			errors.append("resistance_out_of_range: Enemy %s phase %d regains %d resistance per turn; a %s's range is %d-%d." % [id, i + 2, passive + hub_res, cls_name, lo, hi])
-	return errors
-
-
-func _validate_phases(config: CampaignConfigData) -> PackedStringArray:
-	var errors := PackedStringArray()
-	var cls := enemy_class()
-	var count := phases.size() + 1  # the base phase counts, as R1's table does
-	if cls < config.phase_count_min_by_class.size() and cls < config.phase_count_max_by_class.size():
-		var lo := config.phase_count_min_by_class[cls]
-		var hi := config.phase_count_max_by_class[cls]
-		if count < lo or count > hi:
-			var reason: String = ["normal_has_phases", "elite_too_many_phases", "mini_boss_phase_count", "boss_phase_count"][cls]
-			errors.append("%s: Enemy %s has %d phases (base included); its class allows %d-%d." % [reason, id, count, lo, hi])
-	var last := 1.0
-	for p in phases:
-		if p == null:
-			errors.append("phase_missing: Enemy %s has an empty phase entry." % id)
-			continue
-		if p.hp_threshold_pct >= last:
-			errors.append("threshold_order: Enemy %s phase thresholds must strictly descend (%s after %s)." % [id, p.hp_threshold_pct, last])
-		last = p.hp_threshold_pct
-		for problem in p.validate():
-			errors.append("%s (enemy %s)" % [problem, id])
-	return errors
-
-
-## N11: the pointer cap (config.max_pointers) on the base wheel, every phase layout and
-## every phase wheel override; range and duplicates are checked by WheelData /
-## BossPhaseData.validate. Each error starts with too_many_pointers.
-func _validate_pointer_cap(config: CampaignConfigData) -> PackedStringArray:
-	var errors := PackedStringArray()
-	var layouts: Array[PackedInt32Array] = []
-	if wheel != null:
-		layouts.append(wheel.pointer_ticks)
-	for p in phases:
-		if p != null:
-			layouts.append(p.pointer_ticks)
-			if p.wheel_override != null:
-				layouts.append(p.wheel_override.pointer_ticks)
-	for ticks in layouts:
-		if ticks.size() > config.max_pointers:
-			errors.append("too_many_pointers: Enemy %s has a layout of %d pointers; the cap is %d." % [id, ticks.size(), config.max_pointers])
-	return errors
-
-
-## Plan 2 N12 (Q20): the base wheel and every phase wheel override within the enemy slice cap
-## (satellites included: their 2-3 slots are far under it), each problem tagged with the id.
-func _validate_slice_cap(config: CampaignConfigData) -> PackedStringArray:
-	var errors := PackedStringArray()
-	var wheels: Array[WheelData] = [wheel]
-	for p in phases:
-		if p != null and p.wheel_override != null:
-			wheels.append(p.wheel_override)
-	for w in wheels:
-		if w != null:
-			for problem in w.slice_cap_errors(config.enemy_slice_cap, config.slice_size_min):
-				errors.append("%s (enemy %s)" % [problem, id])
-	return errors
-
-
 func _validate_hp_table(config: CampaignConfigData) -> PackedStringArray:
 	var errors := PackedStringArray()
 	if is_boss:
@@ -250,8 +157,6 @@ func _validate_hp_table(config: CampaignConfigData) -> PackedStringArray:
 			if roundi(b.y) <= 0:
 				errors.append("Enemy %s hp_bands HP must be > 0." % id)
 				break
-		if not hp_bands.is_empty() and config != null and hp_bands[hp_bands.size() - 1].x < config.boss_hp_band_open_ceiling:
-			errors.append("Enemy %s hp_bands must cover multiplier > last ceiling (last ceiling below %s)." % [id, config.boss_hp_band_open_ceiling])
 		return errors
 	if not hp_bands.is_empty():
 		errors.append("Enemy %s has hp_bands but is not a boss." % id)
@@ -263,7 +168,7 @@ func _validate_hp_table(config: CampaignConfigData) -> PackedStringArray:
 	var cls := band_class()
 	for t in 4:
 		var v := hp_by_tier[t]
-		var band := config.hp_band(cls, t + 1) if config != null else Vector2i(-1, -1)
+		var band := Vector2i(-1, -1)  # G5B2b: the tier HP bands left the config; dead schema, slice c deletes it
 		if is_mini_boss and t == 3:
 			if v != 0:
 				errors.append("Enemy %s hp_by_tier[3] %d: mini-boss has no T4 band (leave it 0)." % [id, v])

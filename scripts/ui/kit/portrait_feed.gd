@@ -329,12 +329,9 @@ func label_words() -> String:
 	return cls if callsign == "" else "%s // %s" % [cls, callsign.to_upper()]
 
 
-## The class's name in the player's language (its content's display name; the id when the
-## content is not loaded).
+## The class's name as the feed shows it (G5B2b: the old class content is gone, so the id).
 func class_word() -> String:
-	var registry: Node = get_tree().root.get_node_or_null(^"ContentRegistry") if is_inside_tree() else null
-	var cls := registry.get_content(class_id) as ClassData if registry != null and class_id != &"" else null
-	return TextDb.t(cls, "display_name") if cls != null else String(class_id)
+	return String(class_id)
 
 
 ## The lettering of the chrome's small words (px), or 0 when the feed is too small to carry

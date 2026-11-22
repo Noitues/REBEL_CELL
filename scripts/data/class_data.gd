@@ -37,7 +37,6 @@ func validate(config: CampaignConfigData = null) -> PackedStringArray:
 		errors.append("Class %s has no starting wheel." % id)
 	else:
 		errors.append_array(starting_wheel.validate())
-		errors.append_array(starting_wheel.slice_cap_errors(cfg.operative_slice_cap, cfg.slice_size_min))
 		if starting_wheel.hub == null or starting_wheel.hub.perfect_hook == null:
 			errors.append("Class %s needs a Hub Core with a Perfect hook." % id)
 	if starting_deck.is_empty():

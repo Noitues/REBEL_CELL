@@ -571,27 +571,10 @@ func _show_holo(card_w: float = -1.0) -> void:
 		r.queue_redraw()
 
 
-## The bosses of `corp` the Codex knows (its Enemies entries for that corporation), as card rows ranked HQ BOSS,
-## MINI BOSS, ELITE (then the rest), each {title, text, rank}.
-func bosses_of(corp: StringName) -> Array:
-	var out: Array = []
-	for e in entries.get("Enemies", []):
-		var item := e as Dictionary
-		if StringName(String(item.get("corporation", ""))) != corp:
-			continue
-		var res := RunManager.lookup().get_content(StringName(String(item.get("id", "")))) as EnemyData
-		var rank := ""
-		if res != null:
-			rank = "boss" if res.is_boss else ("mini" if res.is_mini_boss else ("elite" if res.is_elite else ""))
-		if rank == "":
-			continue
-		out.append({"title": String(item.get("title", "")), "text": body_text(String(item.get("title", "")), String(item.get("text", ""))), "rank": rank})
-	var order := {"boss": 0, "mini": 1, "elite": 2}
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var ra: int = order.get(a["rank"], 3)
-		var rb: int = order.get(b["rank"], 3)
-		return ra < rb if ra != rb else String(a["title"]) < String(b["title"]))
-	return out
+## The bosses of `corp` the Codex knows, as card rows {title, text, rank}. G5B2b: the old enemy
+## entries are gone and Campaign B has no boss entries yet, so none.
+func bosses_of(_corp: StringName) -> Array:
+	return []
 
 
 ## Picks corporation `i` (its row lit, its holo card shown).

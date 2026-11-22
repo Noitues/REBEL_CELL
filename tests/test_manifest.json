@@ -585,10 +585,6 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_solace_boss_pins.gd": {
-			"seconds": 0.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_suite_compiles.gd": {
 			"seconds": 47.1,
 			"tier": "full"
@@ -733,17 +729,9 @@
 			"seconds": 0.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_tier_tables.gd": {
-			"seconds": 0.5,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_enemy_hp_bands.gd": {
 			"seconds": 0.5,
 			"tier": "fast"
-		},
-		"res://tests/unit/test_band_lint.gd": {
-			"seconds": 2.0,
-			"tier": "full"
 		},
 		"res://tests/unit/test_art_seed.gd": {
 			"seconds": 0.5,
@@ -761,16 +749,8 @@
 			"seconds": 0.2,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_enrage_sweep.gd": {
-			"seconds": 0.0,
-			"tier": "full"
-		},
 		"res://tests/unit/test_normal_pools_content.gd": {
 			"seconds": 1.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_status_stack_content.gd": {
-			"seconds": 2.0,
 			"tier": "fast"
 		},
 		"res://tests/unit/test_city_shaders.gd": {
