@@ -1,5 +1,8 @@
 # Prompt: full-game design critic, game v2 (cohesion pass)
 
+> **HISTORICAL (G5c, 2026-11-21):** written for the retired v2 game (Shifting Waves, the Infected Tide). Do not reuse it as is for
+> Campaign B; the rules are `docs/GDD.md` (v3).
+
 Use this as the whole brief for one fresh `auditor` agent (Opus), new every round. Replace `<ROUND>` with the round tag
 (for example `v2_r1`). It judges whether the v2 layers hold together as one game. (The v0.9 version of this prompt, which
 compared the shipped wheel against Shifting Waves, is in git history and on main.)

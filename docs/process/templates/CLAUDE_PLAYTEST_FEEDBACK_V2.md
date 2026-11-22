@@ -1,5 +1,8 @@
 # Playtest feedback — <handle> · <batch> · build <sha> · <date>
 
+> **Historical template (G5c, 2026-11-21):** its checklist asks about the retired v2 game (Waves fights, Tide raids). A new
+> template for Campaign B (Takeover fights, streets, grid raids) is needed before the next batch.
+
 > Written by a Claude playtester that played the game only through the screen, the mouse and
 > the keyboard (docs/process/05_CLAUDE_PLAYTESTER.md). Every claim below comes from what was on
 > screen; screenshot paths and actions.log times back the specific ones. "Not encountered"

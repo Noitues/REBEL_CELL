@@ -1,5 +1,10 @@
 # 05 — Claude playtesters (black-box, full campaigns, many at once)
 
+> **G5c note (2026-11-21):** the game is now Campaign B (Takeover fights, an 8-node street, grid raids; `docs/GDD.md` v3). Every
+> mention below of the Waves fight, the Tide raid, rings, the tower, the Adjuster or `--game v2` is the history of the retired v2
+> build and its tester roster (section 14 and the v2 report template). The harness mechanics (screenshots, named controls,
+> batches, reports) still apply; point a roster at the current game and its screens before the next batch.
+
 A **Claude playtester** plays REBEL_CELL the way a person does: it looks at screenshots and uses
 the mouse and keyboard, from NEW CAMPAIGN to the won / lost end screen. It never reads code,
 scenes, content, the GDD or any design doc, and nothing in the game is instrumented for it. Each

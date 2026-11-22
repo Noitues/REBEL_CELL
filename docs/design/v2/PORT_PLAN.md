@@ -1,5 +1,8 @@
 # REBEL_CELL game v2: port plan (design docs and sims to Godot 4.7 / GDScript, branch `game-v2`)
 
+> **SUPERSEDED (G5c, 2026-11-21) by `docs/design/campaign_b/PORT_SPEC.md`.** Its decisions 1 and 2 are kept there; decision 4
+> is replaced by PORT_SPEC section 5.1. This plan ported Shifting Waves and the Infected Tide, which Campaign B replaced.
+
 Designer 2026-10-29: port to a playable prototype after M9 and critic round 8. Plan written by a planning agent
 (read-only) and saved by the coordinator.
 

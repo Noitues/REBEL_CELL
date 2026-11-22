@@ -63,29 +63,29 @@ EG1: `wheels.json` also holds `spins` (the corp pointer spin table) and `spin_ba
 Conventions: pretty JSON, keys sorted, rows sorted by id, US English. `"$fn:<path>"` = the behavior is a function in the page; its source
 is `code_only.json` -> `functions[<path>]`. Domain-qualified lever ids: the netrun and raid lever sets share some names.
 
-## Prototype concept -> suggested Godot home
-**Approved 2026-11-14** with the name map (`docs/design/campaign_b/NAME_MAP.md`, DECISIONS "name map and S0 inventory calls approved").
+## Prototype concept -> Godot home
+**Approved 2026-11-14** with the name map (`docs/design/campaign_b/NAME_MAP.md`, DECISIONS "name map and S0 inventory calls approved"). Filled and checked against the tree at G5c (2026-11-21); paths are under `scripts/` unless stated.
 
-| prototype concept | suggested Godot home |
+| prototype concept | Godot home (as shipped) |
 |---|---|
-| RNG (`rng.json`) | `core/proto_rng.gd` + `RngService` streams |
-| TK fight state, card play, END TURN | `core/takeover_rules.gd`, `takeover_resolver.gd`, `takeover_session.gd`; `state/takeover_state.gd`, `takeover_segment_state.gd`, `takeover_deck_state.gd` |
-| Card effects (`TK.CARDS.<id>.fn`) | `core/takeover_effects/` one handler per operation (S1b vocabulary) |
-| Statuses | `core/takeover_statuses.gd` (+ handlers) |
-| Corp plans (`SEQS`), WALL, SEAL, CRUSH, WAVE (named SURGE in the port), boss phases | `core/takeover_plan.gd` |
-| Exact forecast | `core/takeover_forecast.gd` (the resolver on a copy) |
-| Strength table (`TK.TIER`) | config + `core/takeover_setup.gd` (tier and node type only) |
-| Street generation, node types, rewards, shop, prices, unique roll | `core/street_generator.gd`, `street_session.gd`, `reward_rules.gd`, `price_rules.gd`; `state/street_state.gd` |
-| AM raid layout and validator | `core/raid_layout.gd`, `raid_layout_validator.gd` |
-| AM raid tick resolution, targeting, movement | `core/raid_round_resolver.gd` (`RaidRoundResolver`; the v0.9 `raid_resolver.gd` is deleted at S10), `raid_session.gd`; `state/raid_state.gd`, `raid_unit_state.gd` |
-| Roles and chains | `core/raid_chains.gd` |
-| Emplacements on claimed sites, supply, retake | `core/raid_sites.gd` |
-| Campaign: sites, claims, Heat, raid triggers, HQ integrity, recruit, operative loss, win / lose | `core/war_campaign_rules.gd`, `heat_rules.gd` (reworked); `state/campaign_state.gd` (reworked), `operative_state.gd` |
-| Session log | `core/session_log.gd` + `SaveService` |
-| Bots (`CMA_BOT`, `AMR_BOT`) | `tools/` only |
-| Levers (`levers.json`) | generated `content/config/b_{fight,street,raid,campaign}_config.tres` |
-| Cards, implants, uniques, statuses, builds, classes, talents, traits | `content/b/...` resources via `tools/import_b/import_b.gd` |
-| Weapons, mods, devices, emplacements, units, doctrines, chains, roles, layouts | `content/b/raid/...` |
-| Reference decks and crews, scenarios, golden runs | test fixtures, a dev scenario menu, parity tests |
+| RNG (`rng.json`) | `core/proto_rng.gd`, `core/proto_streams.gd`, number helpers `core/proto_num.gd`; `RngService.proto_*` |
+| TK fight state, card play, END TURN | `core/takeover_rules.gd`, `takeover_resolver.gd`, `takeover_session.gd`, `takeover_setup.gd`, `takeover_hit.gd`; `state/takeover_state.gd`, `takeover_segment_state.gd`, `takeover_deck_state.gd`, `takeover_card_state.gd` |
+| Card effects (`TK.CARDS.<id>.fn`) | `core/takeover_effects/` (one `takeover_op_*.gd` handler per operation of the S1b vocabulary, `takeover_effects.gd` dispatches) |
+| Statuses and implant / POWER hooks | `core/takeover_hooks.gd`, `takeover_content.gd` (rows from `content/b/status`, `content/b/implant`) |
+| Corp plans (`SEQS`), WALL, SEAL, CRUSH, WAVE (named SURGE in the port), boss phases | `core/takeover_plan.gd`, `takeover_opening.gd` |
+| Exact forecast | `core/takeover_forecast.gd` (END TURN run on a copy) |
+| Strength table (`TK.TIER`) | `content/b/strength_row`, config `content/config/b_fight_config.tres`, `core/takeover_setup.gd` (tier and node type only) |
+| Street generation, node types, rewards, shop, prices, unique roll | `core/street_generator.gd`, `street_session.gd`, `reward_rules.gd`, `price_rules.gd`, `b_street_run.gd`; `state/street_state.gd`, `street_node_state.gd`, `street_offer_state.gd` |
+| AM raid layout and validator | `core/raid_layout.gd`, `raid_layout_gen.gd`, `raid_layout_validator.gd`, `raid_city_cut.gd` |
+| AM raid tick resolution, targeting, movement | `core/raid_round_resolver.gd`, `raid_acts.gd`, `raid_setup.gd`, `raid_plan.gd`, `raid_dock.gd`, `raid_digest.gd`; `state/b_raid_state.gd` |
+| Roles and chains | `core/raid_acts.gd`, `raid_round_resolver.gd` (chain rows from `content/b/chain`, `content/b/role`) |
+| Emplacements on claimed sites, supply, retake, site raids and routes | `core/raid_site_builder.gd`, `raid_route.gd`, `raid_outcome.gd`, `raid_rolls.gd` |
+| Campaign: sites, claims, Heat, raid triggers, HQ integrity, recruit, operative loss, win / lose | `core/b_campaign_session.gd`, `b_campaign_raid.gd`, `b_campaign_armory.gd`, `b_campaign_merge.gd`, `b_city_map.gd`, `heat_rules.gd`; `state/b_campaign_state.gd`, `b_operative_state.gd` |
+| Session log, saves, restart | `core/b_campaign_save.gd` (inputs replayed on load; save version 6) + `SaveService` |
+| Bots (`CMA_BOT`, `AMR_BOT`) | `tools/` only (the prototype's own; the port reads their moves as golden inputs) |
+| Levers (`levers.json`) | generated `content/config/b_{fight,street,raid,campaign}_config.tres` (schemas `scripts/data/b_*_config_data.gd`) |
+| Cards, implants, uniques, statuses, builds, classes, talents, traits | `content/b/...` resources via `tools/import_b/import_b.gd` (schemas `scripts/data/b_*_data.gd`) |
+| Weapons, mods, devices, emplacements, units, doctrines, chains, roles, layouts | `content/b/` (`mod`, `device`, `doctrine`, `chain`, `role`, `layout`, ...) via the importer |
+| Reference decks and crews, scenarios, golden runs | `content/b/ref_deck`, `ref_crew`; test fixtures under `tests/fixtures/b_*`; parity tests `test_takeover_golden_fights`, `test_street_golden`, `test_raid_golden`, `test_campaign_golden` |
 
-Filled by the coordinator 2026-11-14: the mapping lives in `docs/design/campaign_b/PORT_SPEC.md` section 4 (rules 4.1, data 4.2, views 4.3); the port session copies it here in slice S0 once the name map is approved, and keeps it current. Known gaps of this export: PORT_SPEC section 3.1.
+The mapping rules live in `docs/design/campaign_b/PORT_SPEC.md` section 4 (rules 4.1, data 4.2, views 4.3). Known gaps of this export: PORT_SPEC section 3.1.
