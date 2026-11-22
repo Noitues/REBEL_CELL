@@ -57,11 +57,5 @@ func test_a_save_of_an_older_version_is_refused_without_a_crash() -> void:
 	f.close()
 	assert_eq(SaveService.load_dict(path), {}, "refused")
 	assert_push_error("no migration from version 1")
-	assert_eq(RunManager.slot_summary(slot), {}, "the title screen shows it as empty")
-	assert_push_error("no migration from version 1")
-	var before := RunManager.save_slot
-	RunManager.save_slot = slot
-	assert_false(RunManager.resume(), "and CONTINUE can't load it")
-	assert_push_error("no migration from version 1")
-	RunManager.save_slot = before
+	# G5R: RunManager.slot_summary / resume went with the old shell (G5B); the Campaign B refusal of old saves is proven in test_b_campaign_save.
 	SaveService.delete_save(path)

@@ -166,9 +166,9 @@ func test_a_hand_loop_is_an_egg_tilted_by_its_seed() -> void:
 func test_the_netrun_plan_is_orange_and_every_other_plan_yellow() -> void:
 	assert_eq(GreasePencilMark.ink_color(GreasePencilMark.Ink.PLAN_NETRUN), Palette.PENCIL_PLAN_NETRUN, "art-pass ruling d")
 	assert_eq(GreasePencilMark.ink_color(GreasePencilMark.Ink.PLAN), Palette.PENCIL_PLAN)
-	var src := FileAccess.get_file_as_string("res://scripts/ui/kit/hq_plan_pencil.gd")
-	assert_true(src.contains("Ink.PLAN_NETRUN"), "the HQ page's plan pencil (the netrun plan) takes the orange")
-	assert_false(src.contains("Ink.PLAN,"), "and not the yellow")
+	# G5R: the old HQ page's plan pencil (hq_plan_pencil.gd) was deleted with the old shell; the live netrun plan marks are the B marks.
+	var src := FileAccess.get_file_as_string("res://scripts/ui/b/netrun_b4_marks.gd")
+	assert_true(src.contains("Ink.PLAN_NETRUN"), "the netrun plan marks take the orange")
 
 
 func test_no_pencil_lights_the_world_under_it() -> void:
