@@ -356,7 +356,9 @@ static func landmark_box(cfg: CityConfig, path: String, lot: Vector2, corp: Stri
 	if not _fit_boxes.has(key):
 		_fit_boxes[key] = _body_box(path, keep)
 	var b: AABB = _fit_boxes[key]
-	b.position += CityIsoCamera.lot_to_world(cfg, lot)
+	var k := HqCompoundStage.hq_scale(cfg, corp)  # S9e.5: the landmark stands at cfg.hq_scale_by_corp (scaled about its own origin, as HqCompoundStage.place)
+	b.position = b.position * k + CityIsoCamera.lot_to_world(cfg, lot)
+	b.size *= k
 	return b
 
 
