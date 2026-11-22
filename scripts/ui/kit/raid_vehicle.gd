@@ -8,7 +8,7 @@ extends RefCounted
 ## 100 / 75 / 50 / 25 / 0 %), RING = the dashed corp circle with its status pip (slowed, frozen),
 ## UPGRADED = two chevrons and a double rim. The game only picks the image and, on hover, draws the
 ## yellow heading arrow riding the ring (it turns with the threat, so it is drawn). The type
-## comes from what the threat does in the rules (ThreatData): FAST moves two links a step,
+## comes from what the threat does in the rules: FAST moves two links a step,
 ## SPECIAL freezes or alters links, the rest HEAVY; FLYING has no rule yet. View only.
 
 const FAST := "fast"
@@ -32,17 +32,6 @@ const HEADING_SPREAD := 0.3
 const HP_STEPS: Array[int] = [100, 75, 50, 25, 0]
 
 static var _cache: Dictionary = {}
-
-
-## The icon type of threat `t` from its rules.
-static func type_of(t: ThreatData) -> String:
-	if t == null:
-		return HEAVY
-	if t.freezes_edges or t.alters_edges:
-		return SPECIAL
-	if t.edges_per_step >= 2:
-		return FAST
-	return HEAVY
 
 
 ## The baked step for health `hp` (0..1): the nearest of HP_STEPS, never 0 while it lives.

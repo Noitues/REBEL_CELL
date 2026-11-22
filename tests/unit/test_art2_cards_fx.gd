@@ -8,7 +8,6 @@ extends GutTest
 ## times are precomputed and deterministic; dissolve A's layout; the temporary label's
 ## dissolve; shard severity and the Heat city's bands from the campaign config.
 
-const LAB_SCRIPT := "res://tools/design_lab/motion_lab.gd"
 const SCREEN := Rect2(0, 0, 1280, 720)
 ## The 2C motion entries (each needs a tier it fits, a REQUIRED_IDS line and a lab demo).
 const FX_IDS: Array[StringName] = [&"card_peel", &"card_slap_ring", &"hit_shards", &"hit_crit_streaks", &"hit_blocked_wall", &"block_wall",
@@ -89,16 +88,13 @@ func test_hit_shake_is_held_to_t2() -> void:
 
 # --- Every effect: an entry, a tier it fits, REQUIRED_IDS, a lab demo ---------------------------
 
-func test_every_2c_effect_has_its_entry_tier_and_demo() -> void:
-	var demos: Dictionary = (load(LAB_SCRIPT) as GDScript).get_script_constant_map()["DEMOS"]
+func test_every_2c_effect_has_its_entry_and_tier() -> void:
 	for id in FX_IDS:
 		if DroppedWheelDemos.IDS.has(id):
 			continue  # v2 port S10: its demo drove the deleted wheel combat
 		assert_true(Motion.has(id), "%s is in ui_motion.tres" % id)
 		assert_true(UiMotionData.REQUIRED_IDS.has(id), "%s is required" % id)
 		assert_true(VfxTier.fits(Motion.entry(id)), "%s runs within its tier (%s)" % [id, VfxTier.NAMES[VfxTier.of(id)]])
-		assert_true(demos.has(id), "%s has a motion lab demo" % id)
-		assert_ne(String((demos.get(id, ["pop"]) as Array)[0]), "pop", "%s plays on the real piece, not a stand-in pop" % id)
 	assert_eq(VfxTier.of(&"enemy_defeated_bits"), VfxTier.T3, "enemy defeated is a T3 moment")
 	assert_eq(VfxTier.of(&"phase_change_bits"), VfxTier.T3, "a phase change is a T3 moment")
 	assert_eq(VfxTier.of(&"hit_crit_streaks"), VfxTier.T3, "a crit is T3")

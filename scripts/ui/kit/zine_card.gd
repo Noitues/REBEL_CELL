@@ -78,20 +78,12 @@ var rest_tilt: float = 0.0
 ## Hand index this card drags as (H20 drag-to-target), -1 = not draggable.
 var drag_index: int = -1
 ## What the card does as pictograms (H21: readable without words): [{kind, amount,
-## type}] from pictos_of(); the face's art glyph and its pictogram row (CardFace).
+## type}] (set by the host); the face's art glyph and its pictogram row (CardFace).
 var pictos: Array[Dictionary] = []
 ## A pad is in use: the focused card shows the button that plays it.
 var pad_hint: String = ""
-## Short tags for the scripted card effects (by handler script name; H22: they had no
-## pictogram). "%d" takes the effect's amount.
-const CUSTOM_PICTOS := {"calibrate_handler": "FREE NUDGE x%d", "momentum_handler": "SPIN %d+", "ring_lock_handler": "RING LOCK", # TR
-	"steady_hand_handler": "PERFECT: RAM+", "undock_handler": "UNDOCK"} # TR
 ## The gap kept between a tile's parts (px; H24 S10).
 const TILE_GAP := 2.0
-## Slice icon for each effect that does what a slice does.
-const EFFECT_SLICE := {RC.EffectType.DEAL_DAMAGE: RC.SliceType.SHIM, RC.EffectType.GAIN_BLOCK: RC.SliceType.DEFRAG,
-	RC.EffectType.GAIN_SHIELD: RC.SliceType.SANDBOX, RC.EffectType.EVADE: RC.SliceType.DETOUR, RC.EffectType.HEAL: RC.SliceType.HOTFIX,
-	RC.EffectType.DEPLOY_DRONE: RC.SliceType.TROJAN, RC.EffectType.APPLY_STATUS: RC.SliceType.INFECT}
 ## Lettering scale (the combat hand follows Settings.text_scale; see scaled()).
 var text_scale: float = 1.0
 ## Sticker size at scale 1.0 (the face's 3:4).
@@ -158,71 +150,6 @@ func as_tile(p_look: int, p_accent: Color) -> ZineCard:
 	look = p_look
 	accent = p_accent
 	custom_minimum_size = TILE_SIZE
-	return self
-
-
-## The card's effects as pictograms: spin / nudge / flip / respin arrows, slice icons for
-## damage, block, shield, evade, heal, deploy, statuses, and short tags for the rest.
-static func pictos_of(card: CardData) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	if card == null:
-		return out
-	for e in card.effects:
-		if e == null:
-			continue
-		var before := out.size()
-		match e.type:
-			RC.EffectType.SPIN:
-				out.append({"kind": "spin", "amount": e.amount})
-			RC.EffectType.NUDGE:
-				out.append({"kind": "nudge", "amount": maxi(1, e.amount), "inner": e.ring_scope == RC.RingScope.INNER})
-			RC.EffectType.FLIP:
-				out.append({"kind": "flip", "amount": 0})
-			RC.EffectType.RESPIN:
-				out.append({"kind": "respin", "amount": 0})
-			RC.EffectType.GAIN_RAM:
-				# H24 S2/S3: the tags' words translated, the sign from TextDb.signed.
-				# ANIM-R6 B10: with the RAM icon before it (a memory chip: "RAM+3" was words only).
-				if e.amount != 0:
-					out.append({"kind": "tag", "text": TranslationServer.translate("RAM%s") % TextDb.signed(e.amount), "icon": StatIcon.RAM})
-			RC.EffectType.DRAW_CARDS:
-				out.append({"kind": "tag", "text": TranslationServer.translate("DRAW %d") % e.amount})
-			RC.EffectType.FREEZE:
-				out.append({"kind": "tag", "text": TranslationServer.translate("FREEZE")})
-			RC.EffectType.MODIFY_RESISTANCE:
-				out.append({"kind": "tag", "text": TranslationServer.translate("RES%s") % TextDb.signed(e.amount)})
-			RC.EffectType.HUB_BREACH:
-				out.append({"kind": "tag", "text": TranslationServer.translate("BREACH")})
-			RC.EffectType.CLEANSE:
-				out.append({"kind": "tag", "text": TranslationServer.translate("CLEANSE")})
-			RC.EffectType.DRAIN_RAM:
-				out.append({"kind": "tag", "text": TranslationServer.translate("RAM%s") % TextDb.signed(-absi(e.amount)), "icon": StatIcon.RAM})
-			RC.EffectType.SNAP_TO_CENTER:
-				out.append({"kind": "tag", "text": TranslationServer.translate("SNAP")})
-			RC.EffectType.DOUBLE_NUDGE_CARDS:
-				out.append({"kind": "tag", "text": TranslationServer.translate("2x NUDGE")})
-			RC.EffectType.RETRIGGER:
-				out.append({"kind": "tag", "text": TranslationServer.translate("AGAIN")})
-			RC.EffectType.CUSTOM:
-				if e.custom_handler != null:
-					var key := e.custom_handler.resource_path.get_file().get_basename()
-					if CUSTOM_PICTOS.has(key):
-						var text := TranslationServer.translate(String(CUSTOM_PICTOS[key]))
-						out.append({"kind": "tag", "text": text % e.amount if String(CUSTOM_PICTOS[key]).contains("%d") else text})
-			_:
-				if EFFECT_SLICE.has(e.type):
-					out.append({"kind": "slice", "type": EFFECT_SLICE[e.type], "amount": e.amount,
-						"status": e.status if e.type == RC.EffectType.APPLY_STATUS else RC.Status.NONE})
-		if out.size() > before:
-			out[-1]["effect"] = e.type
-	return out
-
-
-## Sets the pictograms from the card's data (combat hand, loot, shop, deck views).
-func with_card(card: CardData) -> ZineCard:
-	pictos = pictos_of(card)
-	rare = card != null and card.rarity >= RC.Rarity.RARE
-	card_rarity = card.rarity if card != null else RC.Rarity.COMMON
 	return self
 
 

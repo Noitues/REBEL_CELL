@@ -6,120 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() \
-		+ _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + 0 + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + 0 \
-		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + 0 + _solace_tide_config() + _game_v2_c1_config() + 0 + 0 + _raid_model_switch() + _b082_tide_look() + 0 + 0 + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() + _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look() + _kit1_city_kit_config()
-
-
-## Plan 2 WH-02: CampaignConfigData's "Corp theme" section ships the WH-01 tables' defaults
-## (one key per corporation spot-checked, the shipped config reading them) and a save keeps a
-## changed key.
-func _wh02_corp_theme_config() -> int:
-	var fails := 0
-	var d := CampaignConfigData.new()
-	print("WH-02 corp theme defaults (expect 3000 45 3 1 5 [ROOF, STREET, SEWER]): ", d.bloom_hq_start_gap_milli, " ", d.eye_step_deg,
-		" ", d.hq_lanes_required, " ", d.street_dark_nodes, " ", d.meridian_capacity_base, " ", d.hq_lane_ids)
-	if d.bloom_hq_start_gap_milli != 3000 or d.eye_step_deg != 45 or d.hq_lanes_required != 3 or d.street_dark_nodes != 1 or d.meridian_capacity_base != 5: fails += 1
-	if d.hq_lane_ids != ([&"ROOF", &"STREET", &"SEWER"] as Array[StringName]) or d.lane_tag_default != &"STREET": fails += 1
-	if d.raid_infection_lost_bp != 10000 or d.meridian_weigh_station_layers != PackedInt32Array([4, 7, 10]): fails += 1
-	# Solace v2: Heat pace table, Exploit forms, decay keys; ExploitData flags default off.
-	if d.bloom_pace_heat_pct_by_band != PackedInt32Array([100, 110, 125, 140, 160]) or d.bloom_breach_setback_milli != 1000 or d.bloom_intel_turn_pct != 50: fails += 1
-	if d.raid_infection_decay_hold_bp != 1000 or d.raid_infection_decay_per_kill_bp != 100 or d.raid_infection_decay_cure_bp != 1500: fails += 1
-	# Halcyon v2: the Eye keys, Blade level, Alert and Lockdown, HQ graph tables.
-	if d.eye_move_per_turn != 1 or d.eye_fix_turns != 2 or d.blade_level_max != 2 or d.hq_lockdown_alert != 4 or d.hq_power_cut_steps != 2: fails += 1
-	if d.hq_alert_gain_eye_fight != 1 or d.hq_alert_gain_stall != 1 or d.hq_alert_gain_power_cut != 2 or d.hq_gaze_step_per_stall != 1: fails += 1
-	if d.halcyon_hq_layer_kinds.size() != 13 or d.halcyon_hq_layer_face_deg.size() != 13 or d.halcyon_hq_rest_heal_pct != 35: fails += 1
-	var ex_flags := ExploitData.new()
-	if ex_flags.bloom_pace_cut or ex_flags.bloom_setback or ex_flags.bloom_turn_cut: fails += 1
-	var shipped: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	if shipped == null or shipped.bloom_max_gap_milli != d.bloom_max_gap_milli or shipped.hq_lead_limit != d.hq_lead_limit: fails += 1
-	# RG-01: the run_graph v2 keys (shipped = default).
-	if shipped == null or not shipped.map_v2_enabled or shipped.map_unique_allow != PackedStringArray(["orbital_uplink_dish"]): fails += 1
-	# RG-02: the REST keys (shipped = default).
-	if shipped == null or shipped.rest_heal_pct != 30 or shipped.rest_rewire_swaps != 1 or shipped.node_weight_rest != 100 or shipped.rest_guaranteed_layers != Vector2i(4, 5) or shipped.rest_extra_chance_pct_by_tier != PackedInt32Array([0, 15, 35, 35]) or shipped.rest_max_per_run != 2: fails += 1
-	# RG-03: the Workshop keys (shipped = default).
-	if shipped == null or shipped.workshop_offers_per_visit != 3 or shipped.workshop_buys_per_visit != 1 or shipped.workshop_slice_price != 60 or shipped.workshop_null_slice_price != 90 or shipped.node_weight_workshop != 90 or shipped.workshop_min_tier != 2 or shipped.workshop_layers != Vector2i(3, 6): fails += 1
-	# RG-04: the Cache keys (shipped = default; the puzzle is off).
-	if shipped == null or shipped.node_weight_cache != 60 or shipped.cache_layers != Vector2i(2, 6) or shipped.cache_cycles_range != Vector2i(30, 60) or shipped.cache_card_choices != 3 or shipped.cache_puzzle_enabled: fails += 1
-	# SC4a: the B host's dev strip ships hidden (F2 shows it).
-	if shipped == null or shipped.b_dev_strip or d.b_dev_strip: fails += 1
-	# Solace vertical: campaign_focus_corp ships off ("" = all corporations).
-	if shipped == null or shipped.campaign_focus_corp != &"" or d.campaign_focus_corp != &"": fails += 1
-	# WH-10: the Solace HQ ladder keys.
-	if d.solace_hq_rungs != 9 or d.solace_hq_mini_boss_rung != 9 or d.solace_hq_ward_rest_rungs != PackedInt32Array([5, 8]) or d.solace_hq_ward_weights.size() != 5 or d.solace_hq_billing_weights.size() != 5: fails += 1
-	# EX-02 / EX-03: the exploit building keys.
-	if d.exploit_building_kinds != {"solace/virus": "culture_garden"} or d.exploit_building_clearance_bu != 8.0 or d.exploit_building_lot_w_bu != 48.0 or d.exploit_building_lot_d_bu != 42.0 or d.exploit_building_outside_layers != 4 or d.exploit_building_inside_layers != 5 or d.exploit_building_max_width != 3: fails += 1
-	d.bloom_dose_price = 21
-	d.blade_classes_l1 = [&"ELITE"] as Array[StringName]
-	var err := ResourceSaver.save(d, "user://smoke_wh02_config.tres")
-	var back: CampaignConfigData = ResourceLoader.load("user://smoke_wh02_config.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
-	print("WH-02 corp theme save=", err, " dose price ", back.bloom_dose_price if back != null else -1)
-	if err != OK or back == null or back.bloom_dose_price != 21 or back.blade_classes_l1 != ([&"ELITE"] as Array[StringName]): fails += 1
-	return fails
-
-
-## Plan 2 N6: ListenerData defaults (ON_PERFECT, unauthored caps, WEAK), the two appended
-## triggers, a bad listener refused by code, a save keeps it on an EnemyData and a HubCoreData,
-## the config default ships 1 and 0 is refused.
-func _n6_listeners() -> int:
-	var fails := 0
-	var l := ListenerData.new()
-	print("N6 listener defaults (expect 6 -1 -1 0; triggers 15 16): ", l.trigger, " ", l.max_per_turn, " ", l.max_per_combat, " ", l.min_tier,
-		"; ", RC.Trigger.ON_RAM_SPENT, " ", RC.Trigger.ON_HIT_DEALT)
-	if l.trigger != RC.Trigger.ON_PERFECT or l.max_per_turn != -1 or l.max_per_combat != -1 or l.min_tier != RC.PrecisionTier.WEAK: fails += 1
-	if RC.Trigger.ON_RAM_SPENT != RC.Trigger.ON_SATELLITE_DESTROYED + 1 or RC.Trigger.ON_HIT_DEALT != RC.Trigger.ON_RAM_SPENT + 1: fails += 1
-	l.trigger = RC.Trigger.ON_TURN_START
-	l.max_per_turn = 0
-	var codes := ",".join(l.validate())
-	print("N6 bad listener: ", codes)
-	if not (codes.contains("trigger_not_listenable") and codes.contains("no_effects") and codes.contains("cap_not_positive")): fails += 1
-	var block := EffectData.new(); block.type = RC.EffectType.GAIN_BLOCK; block.target = RC.EffectTarget.SELF; block.amount = 2
-	l.trigger = RC.Trigger.ON_HIT_DEALT; l.max_per_turn = 2; l.max_per_combat = 3
-	var fx_list: Array[EffectData] = [block]
-	l.effects = fx_list
-	var ls: Array[ListenerData] = [l]
-	var e := EnemyData.new(); e.id = &"smoke_listener_enemy"; e.listeners = ls
-	var h := HubCoreData.new(); h.id = &"smoke_listener_hub"; h.listeners = ls
-	var err := ResourceSaver.save(e, "user://smoke_listener_enemy.tres")
-	var err2 := ResourceSaver.save(h, "user://smoke_listener_hub.tres")
-	var back: EnemyData = ResourceLoader.load("user://smoke_listener_enemy.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
-	var back_h: HubCoreData = ResourceLoader.load("user://smoke_listener_hub.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
-	var ok := back != null and back_h != null and back.listeners.size() == 1 and back_h.listeners.size() == 1
-	print("N6 listener save=", err, " ", err2, " back ", [back.listeners[0].trigger, back.listeners[0].max_per_turn, back.listeners[0].max_per_combat] if ok else [])
-	if err != OK or err2 != OK or not ok or back.listeners[0].trigger != RC.Trigger.ON_HIT_DEALT or back.listeners[0].max_per_combat != 3 \
-			or back.listeners[0].validate().size() != 0: fails += 1
-	var d := CampaignConfigData.new()
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N6 listener default cap (expect 1 1): ", d.listener_max_per_turn_default, " ", cfg.listener_max_per_turn_default)
-	if d.listener_max_per_turn_default != 1 or cfg.listener_max_per_turn_default != 1: fails += 1
-	d.listener_max_per_turn_default = 0
-	if not ",".join(d.validate()).contains("listener_max_per_turn_default"): fails += 1
-	return fails
-
-
-## Plan 2 N20: SliceData riders default to a plain slice; a bad one is refused by code; a
-## save keeps all four; riders on a non-damage slice are refused.
-func _n20_slice_riders() -> int:
-	var fails := 0
-	var s := SliceData.new(); s.id = &"smoke_rider"; s.slice_type = RC.SliceType.SHIM; s.base_output = 2
-	print("N20 rider defaults (expect 1 0 0 1 false false): ", s.hits, " ", s.hits_per_target_status, " ", s.hits_per_status_slice, " ", s.perfect_multiplier, " ", s.pierce, " ", s.has_riders())
-	if s.hits != 1 or s.hits_per_target_status != RC.Status.NONE or s.hits_per_status_slice != 0 or s.perfect_multiplier != 1.0 or s.pierce or s.has_riders(): fails += 1
-	s.hits = 0; s.perfect_multiplier = 0.0
-	var codes := ",".join(s.validate())
-	print("N20 bad riders: ", codes)
-	if not (codes.contains("hits_lt_1") and codes.contains("perfect_multiplier_not_positive")): fails += 1
-	s.hits = 3; s.perfect_multiplier = 4.0; s.pierce = true
-	s.hits_per_target_status = RC.Status.CORRUPTED; s.hits_per_status_slice = 1
-	var err := ResourceSaver.save(s, "user://smoke_riders.tres")
-	var back: SliceData = ResourceLoader.load("user://smoke_riders.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
-	print("N20 rider save=", err, " back ", [back.hits, back.hits_per_target_status, back.hits_per_status_slice, back.perfect_multiplier, back.pierce] if back != null else [])
-	if err != OK or back == null or back.hits != 3 or back.hits_per_target_status != RC.Status.CORRUPTED or back.hits_per_status_slice != 1 \
-			or back.perfect_multiplier != 4.0 or not back.pierce or back.validate().size() != 0: fails += 1
-	s.slice_type = RC.SliceType.DEFRAG
-	if not ",".join(s.validate()).contains("riders_on_non_damage"): fails += 1
-	return fails
-
-
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -286,189 +173,25 @@ func _na21_netrun_art_config() -> int:
 	return fails
 
 
-## Plan 2 N8 (×N status stacks): RC.Status.OUTPUT_DOWN = 5 (PARASITE stays 4 for v2 saves),
-## EffectData.stacks (default 1) and cleanse_mode (default ALL) survive a save, the config's
-## stack fields default 0.25 / 2 / 5 and ship so, and bad stack counts are refused.
-func _n8_status_stacks() -> int:
-	var fails := 0
-	print("N8: OUTPUT_DOWN = ", RC.Status.OUTPUT_DOWN, " PARASITE = ", RC.Status.PARASITE, " CleanseMode = ", RC.CleanseMode.keys())
-	if RC.Status.OUTPUT_DOWN != 5 or RC.Status.PARASITE != 4 or RC.CleanseMode.ONE_STACK != 1: fails += 1
-	# N9: TIER_DOWN is appended, the RAM-cost numbers default 2 / 2 and ship so.
-	if RC.Status.TIER_DOWN != 6 or CampaignConfigData.new().corrupted_ram_cost_multiplier != 2 or CampaignConfigData.new().corrupted_enemy_ram_divisor != 2: fails += 1
-	var e := EffectData.new()
-	e.type = RC.EffectType.APPLY_STATUS
-	e.status = RC.Status.OUTPUT_DOWN
-	print("N8: EffectData stacks default ", e.stacks, " cleanse_mode default ", e.cleanse_mode)
-	if e.stacks != 1 or e.cleanse_mode != RC.CleanseMode.ALL: fails += 1
-	e.stacks = 3
-	e.cleanse_mode = RC.CleanseMode.ONE_STACK
-	var err := ResourceSaver.save(e, "user://smoke_n8_effect.tres")
-	var back: EffectData = load("user://smoke_n8_effect.tres")
-	print("N8: effect save=", err, " stacks ", back.stacks if back != null else -1, " mode ", back.cleanse_mode if back != null else -1)
-	if err != OK or back == null or back.stacks != 3 or back.cleanse_mode != RC.CleanseMode.ONE_STACK: fails += 1
-	e.stacks = 0
-	if not " ".join(e.validate()).contains("stack_amount_lt_1"): fails += 1
-	e.stacks = 6
-	if not " ".join(e.validate(5)).contains("stack_amount_gt_cap"): fails += 1
-	var fresh := CampaignConfigData.new()
-	var shipped: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N8: config defaults ", [fresh.output_down_per_stack, fresh.parasite_output_down_stacks, fresh.status_stack_cap],
-		" shipped ", [shipped.output_down_per_stack, shipped.parasite_output_down_stacks, shipped.status_stack_cap])
-	if fresh.output_down_per_stack != 0.25 or fresh.parasite_output_down_stacks != 2 or fresh.status_stack_cap != 5: fails += 1
-	if shipped.output_down_per_stack != 0.25 or shipped.parasite_output_down_stacks != 2 or shipped.status_stack_cap != 5: fails += 1
-	return fails
-
-
-## Plan 2 N14 (ruling Q39): the SANDBOX charge counts default 1 / 2, ship 1 / 2, and bad
-## values are refused.
-func _n14_sandbox_charges() -> int:
+## Plan 2 WH-02 (G5B2b: the kept keys only): the Bloom pace / exploit-building defaults, the shipped
+## config reading them, the B dev strip off, and a save keeping a changed key.
+func _wh02_corp_theme_config() -> int:
 	var fails := 0
 	var d := CampaignConfigData.new()
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N14 sandbox charges default (expect 1 2): ", d.sandbox_charges, " ", d.sandbox_charges_perfect, " shipped ", cfg.sandbox_charges, " ", cfg.sandbox_charges_perfect)
-	if d.sandbox_charges != 1 or d.sandbox_charges_perfect != 2 or cfg.sandbox_charges != 1 or cfg.sandbox_charges_perfect != 2: fails += 1
-	d.sandbox_charges_perfect = 0
-	if not ",".join(d.validate()).contains("sandbox_charges"): fails += 1
-	return fails
-
-
-## Plan 2 N11: pointers on any tick. WheelData / BossPhaseData refuse a tick outside 0-29 and
-## two pointers on one tick by name; adjacent ticks are valid; the config carries the cap and
-## the ICE extra-pointer offsets (legacy 15 / 10 / 20 / 5 / 25).
-func _n11_pointer_ticks() -> int:
-	var fails := 0
-	var a := _slice(&"a", RC.SliceType.SHIM, 3)
-	var adjacent := _wheel([a, a], PackedInt32Array([0, 1]))
-	print("N11 adjacent pointers (expect []): ", adjacent.validate())
-	if not adjacent.validate().is_empty(): fails += 1
-	var dup := WheelData.pointer_errors(PackedInt32Array([7, 7, 30]))
-	print("N11 duplicate + out of range: ", dup)
-	if dup.size() != 2 or not dup[0].begins_with("pointer_ticks_duplicate") or not dup[1].begins_with("pointer_tick_out_of_range"): fails += 1
-	var p := BossPhaseData.new(); p.pointer_behavior = RC.PointerBehavior.MULTIPLY; p.pointer_ticks = PackedInt32Array([3, 3])
-	print("N11 phase duplicate: ", p.validate())
-	if not "pointer_ticks_duplicate" in " ".join(p.validate()): fails += 1
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N11 config cap: ", cfg.max_pointers)
-	if cfg.max_pointers != 4: fails += 1
-	return fails
-
-
-## Plan 2 N12: WheelSlotData.size_ticks (AUTO default) and tick_quality, FirmwareData
-## tick_quality_step, WheelData.slice_count up to 30, the config caps and the default reach.
-func _n12_slot_sizes() -> int:
-	var fails := 0
-	var slot := WheelSlotData.new()
-	print("N12 slot defaults (expect -1, []): ", slot.size_ticks, " ", slot.tick_quality)
-	if slot.size_ticks != RC.SIZE_AUTO or not slot.tick_quality.is_empty(): fails += 1
-	print("N12 firmware step default (expect 0): ", FirmwareData.new().tick_quality_step)
-	if FirmwareData.new().tick_quality_step != 0: fails += 1
-	var a := _slice(&"a", RC.SliceType.SHIM, 3)
-	var legacy := _wheel([a, a, a, a, a, a])
-	print("N12 legacy sizes (expect six 5s): ", legacy.slot_sizes(), " ", legacy.validate())
-	if legacy.slot_sizes() != PackedInt32Array([5, 5, 5, 5, 5, 5]) or not legacy.validate().is_empty(): fails += 1
-	var uneven := _wheel([a, a, a, a, a, a, a, a])
-	var sizes := [5, 4, 3, 4, 4, 3, 4, 3]
-	for i in 8:
-		uneven.slots[i].size_ticks = sizes[i]
-	print("N12 uneven 8-slot wheel (expect []): ", uneven.validate())
-	if not uneven.validate().is_empty(): fails += 1
-	uneven.slots[0].size_ticks = 6
-	if not "size_sum" in " ".join(uneven.validate()): fails += 1
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N12 config caps / min / reach: ", cfg.operative_slice_cap, " ", cfg.enemy_slice_cap, " ", cfg.slice_size_min, " ", cfg.tick_quality_good_reach)
-	if cfg.operative_slice_cap != 6 or cfg.enemy_slice_cap != 30 or cfg.slice_size_min != 1 or cfg.tick_quality_good_reach != 1: fails += 1
-	return fails
-
-
-## Plan 2 N13: EffectData.undock (the Undock keyword) defaults false and survives a save; the
-## shipped Undock card carries it; ON_SATELLITE_DESTROYED is appended after ON_RESOLVE.
-func _n13_undock() -> int:
-	var fails := 0
-	var e := EffectData.new(); e.type = RC.EffectType.NUDGE
-	print("N13 undock default (expect false): ", e.undock)
-	if e.undock: fails += 1
-	e.undock = true
-	var err := ResourceSaver.save(e, "user://smoke_undock.tres")
-	var back: EffectData = load("user://smoke_undock.tres")
-	print("N13 undock save=", err, " back ", back.undock if back != null else null)
-	if err != OK or back == null or not back.undock: fails += 1
-	print("N13 ON_SATELLITE_DESTROYED (expect ON_RESOLVE + 1): ", RC.Trigger.ON_SATELLITE_DESTROYED)
-	if RC.Trigger.ON_SATELLITE_DESTROYED != RC.Trigger.ON_RESOLVE + 1: fails += 1
-	return fails
-
-
-## Plan 2 N21 (rulings Q16, Q31): the config's per-class resistance ranges; a normal at 3 and
-## a boss at 4 are refused by name (v2 port S10: the wheel's CombatantState round trip is gone).
-func _n21_resistance() -> int:
-	var fails := 0
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N21 resistance ranges (expect [1, 3, 3, 5] [2, 4, 4, 6]): ", cfg.resistance_min_by_class, " ", cfg.resistance_max_by_class)
-	if cfg.resistance_min_by_class != PackedInt32Array([1, 3, 3, 5]) or cfg.resistance_max_by_class != PackedInt32Array([2, 4, 4, 6]): fails += 1
-	var n := EnemyData.new(); n.id = &"smoke_res"; n.wheel = WheelData.new(); n.wheel.passive_resistance = 3
-	if not ",".join(n.validate(cfg)).contains("resistance_out_of_range"): fails += 1
-	return fails
-
-func _n4_enrage() -> int:
-	var fails := 0
-	var e := EnrageData.new()
-	print("N4 enrage defaults (expect 10 5 25 0): ", e.start_turn, " ", e.every_n_turns, " ", e.damage_pct_step, " ", e.resistance_step)
-	if e.start_turn != 10 or e.every_n_turns != 5 or e.damage_pct_step != 25 or e.resistance_step != 0: fails += 1
-	e.resistance_step = 2
-	var err := ResourceSaver.save(e, "user://smoke_enrage.tres")
-	var back: EnrageData = load("user://smoke_enrage.tres")
-	print("N4 enrage save=", err, " resistance_step ", back.resistance_step if back != null else -1)
-	if err != OK or back == null or back.resistance_step != 2 or not back.validate().is_empty(): fails += 1
-	e.start_turn = 0; e.every_n_turns = 0; e.damage_pct_step = -1; e.resistance_step = -1
-	print("N4 bad enrage errors (expect 4): ", e.validate())
-	if e.validate().size() != 4: fails += 1
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N4 enrage start by class ", cfg.enrage_start_turn_by_class)
-	if cfg.enrage_default(RC.EnemyClass.NORMAL) != null or cfg.enrage_default(RC.EnemyClass.BOSS) == null: fails += 1
-	var n := EnemyData.new(); n.id = &"smoke_norm"; n.enrage = EnrageData.new()
-	if not ",".join(n.validate(CampaignConfigData.new())).contains("normal_has_enrage"): fails += 1
-	return fails
-
-## Plan 2 N3: BossPhaseData.cleanse_on_enter defaults NONE and survives a save; an unknown
-## scope and a threshold outside (0, 1) are refused; the config's per-class phase counts.
-func _n3_phases() -> int:
-	var fails := 0
-	var p := BossPhaseData.new()
-	print("N3 cleanse default (expect 0): ", p.cleanse_on_enter)
-	if p.cleanse_on_enter != RC.CleanseScope.NONE: fails += 1
-	p.hp_threshold_pct = 0.68
-	if p.threshold_bp() != 6800 or BossPhaseData.floor_of(100, p.threshold_bp()) != 68: fails += 1
-	p.cleanse_on_enter = RC.CleanseScope.BOTH
-	var err := ResourceSaver.save(p, "user://smoke_phase.tres")
-	var back: BossPhaseData = load("user://smoke_phase.tres")
-	print("N3 phase save=", err, " cleanse ", back.cleanse_on_enter if back != null else -1)
-	if err != OK or back == null or back.cleanse_on_enter != RC.CleanseScope.BOTH or not back.validate().is_empty(): fails += 1
-	p.set("cleanse_on_enter", 9)
-	p.hp_threshold_pct = 1.0
-	print("N3 bad phase errors (expect 2): ", p.validate())
-	if p.validate().size() != 2: fails += 1
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("N3 phase counts min ", cfg.phase_count_min_by_class, " max ", cfg.phase_count_max_by_class)
-	if cfg.phase_count_min_by_class.size() != RC.EnemyClass.size() or cfg.phase_count_max_by_class.size() != RC.EnemyClass.size(): fails += 1
-	return fails
-
-
-## Plan 2 N1: EffectData / SliceData.amount_mode: FLAT by default; PERCENT out of 0..100 or on a
-## type without a percent reading is refused; a save keeps PERCENT.
-func _n1_amount_mode() -> int:
-	var fails := 0
-	var e := EffectData.new(); e.type = RC.EffectType.HEAL; e.amount = 5
-	var s := SliceData.new(); s.id = &"smoke_pct"; s.slice_type = RC.SliceType.HOTFIX; s.base_output = 5
-	print("N1 amount_mode defaults (expect 0 0): ", e.amount_mode, " ", s.amount_mode)
-	if e.amount_mode != RC.AmountMode.FLAT or s.amount_mode != RC.AmountMode.FLAT: fails += 1
-	e.amount_mode = RC.AmountMode.PERCENT; e.amount = 101
-	s.amount_mode = RC.AmountMode.PERCENT; s.slice_type = RC.SliceType.SHIM
-	print("N1 bad PERCENT effect / slice errors (expect 1 1): ", e.validate(), " ", s.validate())
-	if e.validate().size() != 1 or s.validate().size() != 1: fails += 1
-	s.slice_type = RC.SliceType.HOTFIX
-	var err := ResourceSaver.save(s, "user://smoke_amount_mode.tres")
-	var back: SliceData = load("user://smoke_amount_mode.tres")
-	print("N1 slice save=", err, " mode ", back.amount_mode if back != null else -1)
-	if err != OK or back == null or back.amount_mode != RC.AmountMode.PERCENT or back.validate().size() != 0: fails += 1
+	if d.bloom_hq_start_gap_milli != 3000: fails += 1
+	if d.bloom_pace_heat_pct_by_band != PackedInt32Array([100, 110, 125, 140, 160]) or d.bloom_breach_setback_milli != 1000 or d.bloom_intel_turn_pct != 50: fails += 1
+	var shipped: CampaignConfigData = load("res://content/config/campaign_config.tres")
+	if shipped == null or shipped.bloom_max_gap_milli != d.bloom_max_gap_milli: fails += 1
+	# SC4a: the B host's dev strip ships hidden (F2 shows it).
+	if shipped == null or shipped.b_dev_strip or d.b_dev_strip: fails += 1
+	# EX-02 / EX-03: the exploit building keys.
+	if d.exploit_building_kinds != {"solace/virus": "culture_garden"} or d.exploit_building_clearance_bu != 8.0 or d.exploit_building_lot_w_bu != 48.0 or d.exploit_building_lot_d_bu != 42.0 or d.exploit_building_outside_layers != 4 or d.exploit_building_inside_layers != 5 or d.exploit_building_max_width != 3: fails += 1
+	d.bloom_dose_price = 21
+	var err := ResourceSaver.save(d, "user://smoke_wh02_config.tres")
+	var back: CampaignConfigData = ResourceLoader.load("user://smoke_wh02_config.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+	print("WH-02 corp theme save=", err, " dose price ", back.bloom_dose_price if back != null else -1)
+	if err != OK or back == null or back.bloom_dose_price != 21: fails += 1
+	if shipped == null or not shipped.validate().is_empty(): fails += 1
 	return fails
 
 
@@ -491,256 +214,6 @@ func _m14_letterhead() -> int:
 	e = corp.letterhead_errors(); print("M14 letterhead longer than the name (expect 1): ", e)
 	if e.size() != 1: fails += 1
 	return fails
-
-
-func _mk_effect(t, target, amount := 0, scope := RC.RingScope.OUTER, mult := 1.0) -> EffectData:
-	var e := EffectData.new()
-	e.type = t; e.target = target; e.amount = amount; e.ring_scope = scope; e.multiplier = mult
-	return e
-
-func _batch1() -> int:
-	var fails := 0
-	# Slices
-	var atk := SliceData.new(); atk.id = &"attack"; atk.slice_type = RC.SliceType.SHIM; atk.base_output = 6
-	var crit := SliceData.new(); crit.id = &"crit"; crit.slice_type = RC.SliceType.OVERFLOW; crit.base_output = 12
-	var def := SliceData.new(); def.id = &"defend"; def.slice_type = RC.SliceType.DEFRAG; def.target_rule = RC.TargetRule.SELF; def.base_output = 5
-	var null_slice := SliceData.new(); null_slice.id = &"null"; null_slice.slice_type = RC.SliceType.NULL
-	# Mirror firmware
-	var mirror := FirmwareData.new(); mirror.id = &"mirror"; mirror.neighbor_rule = RC.NeighborRule.MIRROR
-	var leech := FirmwareData.new(); leech.id = &"leech"
-	leech.allowed_slice_types = [RC.SliceType.SHIM]
-	var t := TriggeredEffectData.new(); t.min_tier = RC.PrecisionTier.GOOD
-	t.effects = [_mk_effect(RC.EffectType.GAIN_RAM, RC.EffectTarget.SELF, 1)]
-	leech.triggered_effects = [t]
-	# Breaker hub
-	var hub := HubCoreData.new(); hub.id = &"breaker_core"
-	var hook := TriggeredEffectData.new(); hook.trigger = RC.Trigger.ON_PERFECT
-	hook.effects = [_mk_effect(RC.EffectType.RETRIGGER, RC.EffectTarget.SELF)]
-	hub.perfect_hook = hook
-	# Wheel
-	var w := WheelData.new(); w.hub = hub
-	var layout = [crit, atk, atk, atk, def, null_slice]
-	var slots: Array[WheelSlotData] = []
-	for s in layout:
-		var sl := WheelSlotData.new(); sl.slice = s; slots.append(sl)
-	slots[1].firmware = leech
-	slots[4].firmware = leech   # should fail: leech only fits SHIM
-	w.slots = slots
-	var errs := w.validate()
-	print("Breaker wheel errors (expect 1): ", errs)
-	if errs.size() != 1: fails += 1
-	# Satellite wheel with 3 slices
-	var sat := WheelData.new(); sat.slice_count = 3
-	var sslots: Array[WheelSlotData] = []
-	for s in [atk, def, atk]:
-		var sl := WheelSlotData.new(); sl.slice = s; sslots.append(sl)
-	sat.slots = sslots
-	print("Satellite errors (expect 0): ", sat.validate(), " ticks/slice=", sat.ticks_per_slice())
-	if sat.validate().size() != 0: fails += 1
-	# Boss with 3 pointers, bad 4-slice
-	var bad := WheelData.new(); bad.slice_count = 4
-	print("4-slice errors (expect >=1): ", bad.validate())
-	# Clean Signal daemon
-	var cs := DaemonData.new(); cs.id = &"clean_signal"
-	var ct := TriggeredEffectData.new(); ct.trigger = RC.Trigger.ON_PERFECT; ct.consecutive_required = 3
-	ct.effects = [_mk_effect(RC.EffectType.MODIFY_HEAT, RC.EffectTarget.CAMPAIGN, -2)]
-	cs.triggered_effects = [ct]
-	print("Clean Signal errors (expect 0): ", ct.validate())
-	# Bad effects
-	var spin_bad := _mk_effect(RC.EffectType.SPIN, RC.EffectTarget.TARGET_WHEEL, 4)
-	print("Spin on outer ring (expect 1): ", spin_bad.validate())
-	if spin_bad.validate().size() != 1: fails += 1
-	# Card
-	var nudge := CardData.new(); nudge.id = &"nudge"
-	nudge.effects = [_mk_effect(RC.EffectType.NUDGE, RC.EffectTarget.TARGET_WHEEL, 1, RC.RingScope.INNER)]
-	print("Card errors (expect 0): ", nudge.validate())
-	# Site
-	var site := SiteData.new(); site.id = &"t2_a"; site.objective = RC.SiteObjective.HEAT_REDUCTION; site.heat_change = 5
-	print("Site errors (expect 1): ", site.validate())
-	# Save round trip
-	var err := ResourceSaver.save(w, "user://smoke_breaker_wheel.tres")
-	var loaded: WheelData = load("user://smoke_breaker_wheel.tres")
-	print("Save=", err, " reload slots=", loaded.slots.size(), " slot1 fw=", loaded.slots[1].firmware.id)
-	# Instantiate every schema
-	for c in [NetworkNodeData, DefenseAssetData, ThreatData, InfiltrationNodeData, AdjacencyBonusData, RingSegmentData, InnerRingData]:
-		c.new()
-	return fails
-
-
-func _slice(id, t, out, rule := RC.TargetRule.POINTER) -> SliceData:
-	var s := SliceData.new(); s.id = id; s.slice_type = t; s.base_output = out; s.target_rule = rule
-	return s
-
-func _wheel(slices: Array, ptrs := PackedInt32Array([0])) -> WheelData:
-	var w := WheelData.new(); w.slice_count = slices.size(); w.pointer_ticks = ptrs
-	var slots: Array[WheelSlotData] = []
-	for s in slices:
-		var sl := WheelSlotData.new(); sl.slice = s; slots.append(sl)
-	w.slots = slots
-	return w
-
-func _site(id, tier, links: Array[StringName], obj := RC.SiteObjective.NONE, ex := RC.ExploitType.NONE) -> SiteData:
-	var s := SiteData.new(); s.id = id; s.tier = tier; s.links = links; s.objective = obj; s.exploit_type = ex
-	return s
-
-func _batch2() -> int:
-	var fails := 0
-	var atk := _slice(&"atk", RC.SliceType.SHIM, 6)
-	var def := _slice(&"def", RC.SliceType.DEFRAG, 5, RC.TargetRule.SELF)
-	var null_slice := _slice(&"null", RC.SliceType.NULL, 0)
-	var crit := _slice(&"crit", RC.SliceType.OVERFLOW, 12)
-
-	# Class
-	var hub := HubCoreData.new(); hub.id = &"breaker_core"
-	var hook := TriggeredEffectData.new(); hook.trigger = RC.Trigger.ON_PERFECT
-	var re := EffectData.new(); re.type = RC.EffectType.RETRIGGER; re.target = RC.EffectTarget.SELF
-	hook.effects = [re]; hub.perfect_hook = hook
-	var cls := ClassData.new(); cls.id = &"breaker"
-	cls.starting_wheel = _wheel([crit, atk, atk, atk, def, null_slice]); cls.starting_wheel.hub = hub
-	var card := CardData.new(); card.id = &"spin"; cls.starting_deck = [card]
-	var r1 := RankRewardData.new(); r1.rank = 1
-	var r1b := RankRewardData.new(); r1b.rank = 1
-	cls.rank_rewards = [r1, r1b]
-	var ce := cls.validate(); print("Class (expect 1 dup rank): ", ce)
-	if ce.size() != 1: fails += 1
-
-	# Boss with satellites + phases (cyclic EnemyData <-> SatelliteSpawnData)
-	var sat := EnemyData.new(); sat.id = &"drone"; sat.wheel = _wheel([atk, def, atk])
-	var sp := SatelliteSpawnData.new(); sp.satellite = sat
-	var p1 := BossPhaseData.new(); p1.hp_threshold_pct = 0.66; p1.pointer_behavior = RC.PointerBehavior.MULTIPLY; p1.pointer_ticks = PackedInt32Array([0, 15])
-	var p2 := BossPhaseData.new(); p2.hp_threshold_pct = 0.33; p2.pointer_behavior = RC.PointerBehavior.ORBIT; p2.orbit_ticks_per_turn = 2
-	var boss := EnemyData.new(); boss.id = &"renewal_engine"; boss.is_boss = true
-	boss.wheel = _wheel([atk, atk, def, def, crit, null_slice]); boss.wheel.passive_resistance = 5; boss.spawns = [sp]; boss.phases = [p1, p2]
-	var be := boss.validate(); print("Boss (expect 0): ", be)
-	if be.size() != 0: fails += 1
-	boss.phases = [p2, p1]
-	print("Boss wrong order (expect 1): ", boss.validate())
-
-	# Grid: home, 3 chains, T3, boss. Also a bad T1 with two T2s.
-	var sites: Array[SiteData] = [
-		_site(&"home", 1, [&"a1", &"b1", &"c1"]),
-		_site(&"a1", 1, [&"a2"]), _site(&"a2", 2, [&"t3"], RC.SiteObjective.EXPLOIT, RC.ExploitType.INTEL),
-		_site(&"b1", 1, [&"b2"]), _site(&"b2", 2, [&"t3"], RC.SiteObjective.EXPLOIT, RC.ExploitType.BREACH),
-		_site(&"c1", 1, [&"c2"]), _site(&"c2", 2, [&"t3"], RC.SiteObjective.EXPLOIT, RC.ExploitType.VIRUS),
-		_site(&"t3", 3, [&"boss"]), _site(&"boss", 4, [], RC.SiteObjective.CENTRAL_SERVER),
-	]
-	var grid := CityGridData.new(); grid.sites = sites; grid.home_site_id = &"home"; grid.boss_site_id = &"boss"
-	var ge := grid.validate(); print("Grid (expect 0): ", ge, " warnings: ", grid.size_warnings())
-	if ge.size() != 0: fails += 1
-	sites[1].links = [&"a2", &"b2"]
-	print("Grid T1 double (expect 1): ", grid.validate())
-	sites[1].links = [&"a2"]
-	sites[7].links = []  # cut t3 -> boss
-	print("Grid unreachable (expect 1): ", grid.validate())
-	sites[7].links = [&"boss"]
-
-	# Corp (G5B2a: the old story paths / final boss are gone; the slim corp keeps its grid)
-	var corp := CorporationData.new(); corp.id = &"solace"; corp.city_grid = grid
-	var coe := corp.validate(); print("Corp (expect 0): ", coe)
-	if coe.size() != 0: fails += 1
-
-	# Config
-	var cfg := CampaignConfigData.new()
-	var h1 := HeatThresholdData.new(); h1.heat = 25; h1.kind = RC.ThresholdKind.MAJOR; h1.id = &"heat_25"
-	var h2 := HeatThresholdData.new(); h2.heat = 10; h2.id = &"heat_10"
-	cfg.heat_thresholds = [h1, h2]
-	print("Config wrong order (expect 1): ", cfg.validate())
-	# ANIM-R4 H5: a threshold's id keys its text for translation.
-	var h3 := HeatThresholdData.new(); h3.heat = 50
-	cfg.heat_thresholds = [h2, h1, h3]
-	print("Config threshold without id (expect 1): ", cfg.validate())
-	if cfg.validate().size() != 1: fails += 1
-
-	# Home server
-	var core := NetworkNodeData.new(); core.node_type = RC.NetworkNodeType.HOME_SERVER
-	var hs := HomeServerVariantData.new(); hs.id = &"std"; hs.core = core; hs.internal_nodes = [NetworkNodeData.new()]
-	hs.internal_links = [Vector2i(0, 1), Vector2i(0, 5)]
-	print("Home server (expect 1 bad link): ", hs.validate())
-
-	# Save/load the whole corp graph
-	var err := ResourceSaver.save(corp, "user://smoke_solace.tres")
-	var loaded: CorporationData = load("user://smoke_solace.tres")
-	print("Save=", err, " sites=", loaded.city_grid.sites.size())
-	for c in [ExploitData, TerminalEventData, EventChoiceData, RaidData, RaidWaveData, RuleModifierData, IceLevelData, ProfileUnlockData, HeatGatedEffectData]:
-		c.new()
-	return fails
-
-
-## M0: CampaignConfigData carries the whole of GDD Section 11 (shop, costs, RAM ranges).
-func _batch3() -> int:
-	var fails := 0
-	var cfg := CampaignConfigData.new()
-	var ce := cfg.validate(); print("Config defaults (expect 0): ", ce)
-	if ce.size() != 0: fails += 1
-	cfg.card_price_range = Vector2i(75, 50)
-	cfg.node_upgrade_costs = PackedInt32Array()
-	ce = cfg.validate(); print("Config bad range + empty upgrades (expect 2): ", ce)
-	if ce.size() != 2: fails += 1
-	var err := ResourceSaver.save(cfg, "user://smoke_config.tres")
-	var loaded: CampaignConfigData = load("user://smoke_config.tres")
-	print("Save=", err, " reload card_price_range=", loaded.card_price_range)
-	if loaded.card_price_range != Vector2i(75, 50): fails += 1
-	return fails + _batch4()
-
-
-## Vertical-slice fixes (2026-09-24): CardData.offered (Bug card), HubCoreData.drone
-## (TROJAN template), RankRewardData.ring_segment_options, WheelState migrations.
-func _batch4() -> int:
-	var fails := 0
-	var bug := CardData.new(); bug.id = &"bug"; bug.offered = false; bug.exhaust = true
-	bug.effects = [_mk_effect(RC.EffectType.DRAIN_RAM, RC.EffectTarget.SELF, 1)]
-	print("Bug card (expect 0 errors, offered=false): ", bug.validate(), " ", bug.offered)
-	if bug.validate().size() != 0 or bug.offered: fails += 1
-	var atk := _slice(&"atk", RC.SliceType.SHIM, 3)
-	var def := _slice(&"def", RC.SliceType.DEFRAG, 3, RC.TargetRule.SELF)
-	var drone := EnemyData.new(); drone.id = &"drone"; drone.hp = 5; drone.wheel = _wheel([atk, def])
-	var hub := HubCoreData.new(); hub.id = &"botnet_core"; hub.max_drones = 3; hub.drone = drone
-	var seg := RingSegmentData.new(); seg.id = &"seg_echo"
-	var r3 := RankRewardData.new(); r3.rank = 3; r3.ring_segment_options = [seg]
-	var err := ResourceSaver.save(hub, "user://smoke_hub.tres")
-	var loaded: HubCoreData = load("user://smoke_hub.tres")
-	print("Hub save=", err, " drone=", loaded.drone.id, " max=", loaded.max_drones, " rank3 options=", r3.ring_segment_options.size())
-	if err != OK or loaded.drone == null or loaded.max_drones != 3: fails += 1
-	return fails + 0
-
-
-## M8 corporations: RaidData.corporation_id / replaces (a corporation's raid standing in
-## for a shared Heat-threshold raid).
-func _m8() -> int:
-	var fails := 0
-	var raid := RaidData.new(); raid.id = &"raid_x"; raid.corporation_id = &"meridian"; raid.replaces = &"raid_heat_25"
-	var err := ResourceSaver.save(raid, "user://smoke_raid_m8.tres")
-	var loaded: RaidData = load("user://smoke_raid_m8.tres")
-	print("M8 raid save=", err, " corp=", loaded.corporation_id, " replaces=", loaded.replaces)
-	if err != OK or loaded.corporation_id != &"meridian" or loaded.replaces != &"raid_heat_25": fails += 1
-	var plain := RaidData.new()
-	print("Raid defaults: corp='", plain.corporation_id, "' replaces='", plain.replaces, "'")
-	if plain.corporation_id != &"" or plain.replaces != &"": fails += 1
-	return fails + 0
-
-
-## Horizontal pass 11: config ICE caps, Mainframe stock, emergency rookie, max_ice_level().
-func _h11() -> int:
-	var fails := 0
-	var cfg := CampaignConfigData.new()
-	print("H11 config: ICE ", cfg.ice_base_cap, " +", cfg.ice_unlock_step, " shop ", cfg.shop_card_stock, "/", cfg.shop_firmware_stock, "/", cfg.shop_daemon_stock, " rookie ", cfg.emergency_rookie_cost)
-	if cfg.ice_base_cap != 3 or cfg.ice_unlock_step != 3 or cfg.shop_card_stock != 3 or cfg.shop_firmware_stock != 2 or cfg.shop_daemon_stock != 1 or cfg.emergency_rookie_cost != 0: fails += 1
-	var loaded: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("Top ICE level: ", loaded.max_ice_level())
-	if loaded.max_ice_level() != 20: fails += 1
-	return fails + 0
-
-
-## Horizontal pass 14: HeatGatedEffectData.offensive_slices_only, achievement thresholds.
-func _h14() -> int:
-	var fails := 0
-	var hg := HeatGatedEffectData.new()
-	var cfg := CampaignConfigData.new()
-	print("H14: offensive_slices_only ", hg.offensive_slices_only, " achievements ", cfg.achievement_racks, "/", cfg.achievement_raids, "/", cfg.achievement_perfects)
-	if hg.offensive_slices_only or cfg.achievement_racks != 10 or cfg.achievement_raids != 20 or cfg.achievement_perfects != 500: fails += 1
-	print("H15: achievement ICE ", cfg.achievement_ice_low, "/", cfg.achievement_ice_high)
-	if cfg.achievement_ice_low != 5 or cfg.achievement_ice_high != 10: fails += 1
-	return fails + _anim1()
 
 
 ## Animation pass ANIM-1: UiMotionData / UiMotionEntryData (the UI motion table) round-trip, and
@@ -829,7 +302,7 @@ func _art0_tier(shipped: UiMotionData) -> int:
 
 
 ## ART-0 names pass (ruling 6.5): the shop node is the Mainframe, in the config field
-## (CampaignConfigData.map_mainframe_layers) and the node-type enum; the old field is gone.
+## node-type enum; the old field is gone (G5B2b: the Mainframe layers key left the config).
 func _art0() -> int:
 	var fails := 0
 	var cfg := CampaignConfigData.new()
@@ -837,10 +310,7 @@ func _art0() -> int:
 	var names := {}
 	for p in cfg.get_property_list():
 		names[String(p["name"])] = true
-	print("ART-0: map_mainframe_layers ", cfg.map_mainframe_layers, " shipped ", shipped.map_mainframe_layers if shipped != null else Vector2i(-1, -1),
-		" MAINFRAME ", RC.InfilNodeType.MAINFRAME)
-	if not names.has("map_mainframe_layers") or names.has("map_" + "mo" + "dem_layers"): fails += 1
-	if shipped == null or shipped.map_mainframe_layers != Vector2i(3, 5): fails += 1
+	if names.has("map_" + "mo" + "dem_layers"): fails += 1
 	if RC.InfilNodeType.keys().has("MO" + "DEM"): fails += 1
 	# ART-0 D8: the precision tier is WEAK (was Partial); its multiplier follows.
 	print("ART-0 D8: tiers ", RC.PrecisionTier.keys())
@@ -850,13 +320,6 @@ func _art0() -> int:
 	if cfg.save_dir_source != "res://saves" or cfg.save_dir_export != "user://saves": fails += 1
 	if shipped == null or shipped.save_dir_source != cfg.save_dir_source or shipped.save_dir_export != cfg.save_dir_export: fails += 1
 	if names.has("replay_subdir") or names.has("write_replays") or names.has("max_replays"): fails += 1
-	# ART-0 B3: the slice programs SANDBOX / TROJAN / NULL; the config fields follow the words.
-	print("ART-0 B3: null_slice_overwrite_price ", cfg.null_slice_overwrite_price, " shipped ", shipped.null_slice_overwrite_price if shipped != null else -1,
-		" mirror_trojan_base ", cfg.mirror_trojan_base, " slices ", RC.SliceType.keys())
-	if not names.has("null_slice_overwrite_price") or names.has("mi" + "ss_slice_overwrite_price") or cfg.null_slice_overwrite_price != 150: fails += 1
-	if not names.has("mirror_trojan_base") or names.has("mirror_" + "deploy_base") or cfg.mirror_trojan_base != 6: fails += 1
-	if shipped == null or shipped.null_slice_overwrite_price != 150: fails += 1
-	if RC.SliceType.keys() != ["SHIM", "OVERFLOW", "DEFRAG", "DETOUR", "SANDBOX", "TROJAN", "HOTFIX", "INFECT", "NULL"]: fails += 1
 	# ART-0 B3: five Heat bands on the existing thresholds (MAJOR 25 / 50 / 75 and PURGE 100).
 	print("ART-0 B3: heat_band_levels ", shipped.heat_band_levels() if shipped != null else [])
 	if shipped == null or shipped.heat_band_levels() != ([25, 50, 75, 100] as Array[int]): fails += 1
@@ -1041,84 +504,6 @@ func _p2_street_r2_render_config() -> int:
 	return fails
 
 
-## RAID-RULES E (D27): a clean defense gains `clean_defense_heat` (default 5, shipped 5); the old lost-raid Heat and
-## `raid_amber_home_loss_pct` are retired (damage gains no Heat; any Home loss is amber).
-func _raid_fix_a_config() -> int:
-	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("RAID-RULES E clean defense Heat (expect 5): ", cfg.clean_defense_heat)
-	return 0 if cfg.clean_defense_heat == CampaignConfigData.new().clean_defense_heat and cfg.clean_defense_heat > 0 else 1
-
-
-## Solace tide (Phase 2a, SOLACE_RAID_SPEC section 7): the shipped keys equal the defaults, the config validates, and the
-## HOME damage table equals its derivation from the raid content: the threat damage of raid_claim, raid_heat_25 / 50 / 75
-## and raid_purge as if every threat reached HOME, plus the HUNTED band's raid strength from the 75 raid on.
-func _solace_tide_config() -> int:
-	var fails := 0
-	var d := CampaignConfigData.new()
-	var shipped: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	print("Solace tide defaults (expect 5 3 4 3 true 1 true 10): ", d.solace_tide_route_max_links, " ", d.solace_tide_candidates,
-		" ", d.solace_tide_hand_base, " ", d.solace_tide_raid_every, " ", d.solace_tide_home_hit_infects,
-		" ", d.solace_tide_breach_retries, " ", d.solace_tide_divert, " ", d.solace_tide_clean_price)
-	if d.solace_tide_route_max_links != 5 or d.solace_tide_candidates != 3 or d.solace_tide_hand_base != 4 or d.solace_tide_raid_every != 3: fails += 1  # H7c cadence
-	if d.solace_tide_home_hit_infects or d.solace_tide_breach_retries != 1 or not d.solace_tide_divert or d.solace_tide_clean_price != 10: fails += 1
-	if d.solace_tide_boss_hp_pct_per_infected != 25 or shipped == null or shipped.solace_tide_boss_hp_pct_per_infected != 25: fails += 1  # R-F, calibrated in Phase 2b
-	if d.solace_tide_story_band != 2 or d.solace_tide_retaliation_band != 0 or shipped == null or shipped.solace_tide_story_band != 2: fails += 1  # designer ruling 2026-10-25
-	print("Solace tide H6 (expect true true / true true): ", d.solace_tide_city_lost_at_raid_end, " ", d.solace_tide_known_target,
-		" / ", shipped.solace_tide_city_lost_at_raid_end if shipped != null else null, " ", shipped.solace_tide_known_target if shipped != null else null)
-	if not d.solace_tide_city_lost_at_raid_end or not d.solace_tide_known_target or shipped == null \
-			or not shipped.solace_tide_city_lost_at_raid_end or not shipped.solace_tide_known_target: fails += 1  # R-I, R-J (designer 2026-10-26)
-	print("Solace tide H7 (expect true 0 0 firewall_relay true / true 3): ", d.solace_tide_retake_taken, " ", d.solace_tide_retake_heat,
-		" ", d.solace_tide_retake_schematics, " ", d.solace_tide_retake_node, " ", d.solace_tide_sentry_shields,
-		" / ", shipped.solace_tide_sentry_shields if shipped != null else null, " ", shipped.solace_tide_raid_every if shipped != null else null)
-	if not d.solace_tide_retake_taken or d.solace_tide_retake_heat != 0 or d.solace_tide_retake_schematics != 0 \
-			or d.solace_tide_retake_node != &"firewall_relay" or not d.solace_tide_sentry_shields or shipped == null \
-			or not shipped.solace_tide_retake_taken or not shipped.solace_tide_sentry_shields or shipped.solace_tide_raid_every != 3 \
-			or shipped.solace_tide_retake_node != d.solace_tide_retake_node: fails += 1  # R-K, R-L, H7c cadence (designer 2026-10-26)
-	print("Solace tide H7c (expect 1 true / 1 true): ", d.solace_tide_sentry_shield_beams, " ", d.solace_tide_unguarded_fall,
-		" / ", shipped.solace_tide_sentry_shield_beams if shipped != null else null, " ", shipped.solace_tide_unguarded_fall if shipped != null else null)
-	if d.solace_tide_sentry_shield_beams != 1 or not d.solace_tide_unguarded_fall or shipped == null \
-			or shipped.solace_tide_sentry_shield_beams != 1 or not shipped.solace_tide_unguarded_fall: fails += 1  # H7c (designer 2026-10-26)
-	# RD1 (2026-11-01): the raid decision-depth levers ship off (today's rules); a Site takes 1 or 2 hits a raid, nothing else
-	print("Solace tide RD1 levers (expect false 1 / false 1): ", d.solace_tide_ghost_takes_slot, " ", d.solace_tide_site_hits_per_raid,
-		" / ", shipped.solace_tide_ghost_takes_slot if shipped != null else null, " ", shipped.solace_tide_site_hits_per_raid if shipped != null else null)
-	if d.solace_tide_ghost_takes_slot or d.solace_tide_site_hits_per_raid != 1 or shipped == null \
-			or shipped.solace_tide_ghost_takes_slot or shipped.solace_tide_site_hits_per_raid != 1: fails += 1
-	var bad_hits := CampaignConfigData.new()
-	bad_hits.solace_tide_site_hits_per_raid = 3
-	if _tide_errors(bad_hits).is_empty(): fails += 1
-	var bad_sb := CampaignConfigData.new()
-	bad_sb.solace_tide_sentry_shield_beams = -1
-	if _tide_errors(bad_sb).is_empty(): fails += 1  # a negative shield length is refused
-	var bad := CampaignConfigData.new()
-	bad.solace_tide_retake_heat = -1
-	if _tide_errors(bad).is_empty(): fails += 1  # a negative retake price is refused
-	if d.solace_tide_start_cards().size() != 8 or d.solace_tide_start_cards()[7] != ["s7", "N", "JAM"]: fails += 1
-	if not _tide_errors(d).is_empty(): fails += 1
-	# GDD v2 (C1): the shipped hand is 5 at every Heat (no hand_heat levels) and the home hit is 8 / 15 / 20 / 36 / 44 (monotone);
-	# the beam levels and the start deck are the defaults. The story raid hits at least 15 (band 1).
-	if shipped == null or shipped.solace_tide_hand_base != 5 or not shipped.solace_tide_hand_heat.is_empty() \
-			or shipped.solace_tide_beam_heat != d.solace_tide_beam_heat or shipped.solace_tide_start_deck != d.solace_tide_start_deck:
-		fails += 1
-	print("Solace tide HOME damage table (expect 13 20 26 44 48): ", Array(shipped.solace_tide_home_hit_damage_by_band))
-	if Array(shipped.solace_tide_home_hit_damage_by_band) != [13, 20, 26, 44, 48]: fails += 1
-	if shipped.solace_tide_home_hit_damage_by_band[shipped.solace_tide_story_band] < 15: fails += 1
-	return fails
-
-
-## Phase 2b rule 8: CorporationData.raid_model defaults to resolver, only Solace ships tide, and a bad word is rejected.
-func _raid_model_switch() -> int:
-	return 0  # G5B2a: CorporationData.raid_model is gone with the old raid models
-
-
-
-func _tide_errors(cfg: CampaignConfigData) -> Array:
-	var out: Array = []
-	for e in cfg.validate():
-		if String(e).contains("solace_tide"):
-			out.append(e)
-	return out
-
-
 ## B-082: TideLookData (the tide raid screen's look numbers): the shipped one validates, the art hooks ship off, a bad value is refused by name.
 func _b082_tide_look() -> int:
 	var fails := 0
@@ -1130,57 +515,6 @@ func _b082_tide_look() -> int:
 	var bad: TideLookData = lk.duplicate(true)
 	bad.pulse_tail = 2.0
 	if not ",".join(bad.validate()).contains("pulse_tail"): fails += 1
-	return fails
-
-
-## GDD v2 (C1, 2026-10-29): the new keys ship their v2 values (= defaults), the re-valued old keys ship the GDD numbers, and the
-## config still validates.
-func _game_v2_c1_config() -> int:
-	var fails := 0
-	var d := CampaignConfigData.new()
-	var c: CampaignConfigData = load("res://content/config/campaign_config.tres")
-	if c == null:
-		return 1
-	print("Game v2 C1 keys (expect 13 5 10 2 2 [4,6] [12,9] 30 [1,1,2,3,3] 3 -5): ", c.tide_raid_heat_step, " ", c.tide_raid_backstop_netruns, " ",
-		c.major_rearm_drop, " ", c.bug_cap, " ", c.raid_hand_infected_cap, " ", Array(c.jack_out_layers), " ", Array(c.jack_out_hp_thresholds), " ",
-		c.run_hp, " ", Array(c.adjuster_router_share_by_band), " ", c.adjuster_router_cycle, " ", c.solace_tide_clean_heat)
-	for cfg in [d, c]:
-		if cfg.tide_raid_heat_step != 13 or cfg.tide_raid_backstop_netruns != 5 or cfg.major_rearm_drop != 10 or cfg.bug_cap != 2 \
-				or cfg.raid_hand_infected_cap != 2 or cfg.jack_out_layers != PackedInt32Array([4, 6]) or cfg.jack_out_hp_thresholds != PackedInt32Array([12, 9]) \
-				or cfg.run_hp != 30 or cfg.adjuster_router_share_by_band != PackedInt32Array([1, 1, 2, 3, 3]) \
-				or cfg.adjuster_router_cycle != 3 or cfg.solace_tide_clean_heat != -5 or cfg.solace_tide_clean_max_down != 1:
-			fails += 1
-	# re-valued old keys (GDD v2 4.2-4.4, 7, 11)
-	if c.rest_heal_pct != 30 or c.cycles_per_schematic != 40 or c.rack_schematics_by_tier != PackedInt32Array([16, 26, 42, 74]) \
-			or c.rack_heat_by_tier != PackedInt32Array([2, 3, 5, 8]) or c.elite_heat != 2 \
-			or c.raid_schematics_by_tier != PackedInt32Array([8, 8, 12, 18, 25]): fails += 1
-	if c.bloom_start_gap_milli_by_tier != PackedInt32Array([5000, 4750, 4500, 3750]) or c.bloom_hq_start_gap_milli != 3000 \
-			or c.bloom_pace_node_milli_by_tier != PackedInt32Array([400, 400, 400, 400]) or c.bloom_hq_pace_node_milli != 400 \
-			or c.bloom_pace_turn_milli != 210 or c.bloom_pace_heat_pct_by_band != PackedInt32Array([100, 105, 110, 120, 130]) \
-			or c.solace_tide_infected_front_step_pct != 0: fails += 1
-	# the validator refuses a bad v2 key
-	var bad := CampaignConfigData.new()
-	bad.tide_raid_heat_step = 0
-	if bad.validate().is_empty(): fails += 1
-	var bad_cmd := CampaignConfigData.new()
-	bad_cmd.solace_tide_clean_max_down = -1
-	if bad_cmd.validate().is_empty(): fails += 1
-	var bad2 := CampaignConfigData.new()
-	bad2.adjuster_router_share_by_band = PackedInt32Array([0, 0, 4, 3, 3])
-	if bad2.validate().is_empty(): fails += 1
-	# R1: the gentle first fight keys (defaults 1 layer, tier 1) and the validator refuses a negative
-	if d.adjuster_free_first_layers != 1 or d.adjuster_free_max_tier != 1 or c.adjuster_free_first_layers != 1 or c.adjuster_free_max_tier != 1: fails += 1
-	# R1: the Genome Core fight mods (defaults 1 wave fewer, 1 HP wound) and the validator refuses a negative
-	if d.genome_core_breach_waves_fewer != 1 or d.genome_core_virus_wound != 1 or c.genome_core_breach_waves_fewer != 1 or c.genome_core_virus_wound != 1: fails += 1
-	var bad_gc := CampaignConfigData.new()
-	bad_gc.genome_core_virus_wound = -1
-	if bad_gc.validate().is_empty(): fails += 1
-	var bad_free := CampaignConfigData.new()
-	bad_free.adjuster_free_first_layers = -1
-	if bad_free.validate().is_empty(): fails += 1
-	var errs := c.validate()
-	print("Game v2 C1 validate errors (expect none): ", errs)
-	if not errs.is_empty(): fails += 1
 	return fails
 
 
@@ -2122,5 +1456,49 @@ func _kit1_city_kit_config() -> int:
 	# DENSE4B (A-213): shore and park canopies drawn larger so lone clumps read as shrubs, never people.
 	print("kit1 canopy scale (expect 2.2 1.8): ", k.apron_canopy_k, " ", k.park_canopy_k)
 	if k.apron_canopy_k <= 1.0 or k.park_canopy_k <= 1.0:
+		fails += 1
+	return fails
+
+
+
+## G5B2c b_live_schemas: the live parts of the checks G5B and G5B2b dropped with the old content (na12 city gen, n22 normal
+## pool, batch5, m6, m11, m12, h2, h12, ev01, s7 hq loop, s5 netrun config). Only the schemas that still exist: the city gen
+## keys and their refusal, the assist / drift / parasite defaults CampaignConfigData still carries, the major Heat levels,
+## the GridState home keys and frozen links, and the ProfileState usage stats.
+func _b_live_schemas() -> int:
+	var fails := 0
+	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
+	if cfg == null:
+		print("b_live_schemas: campaign config missing")
+		return 1
+	# na12: the shipped city gen keys validate, a zero aim step is refused by name.
+	if ",".join(cfg.validate()).contains("city_gen"):
+		fails += 1
+	var bad: CampaignConfigData = cfg.duplicate()
+	bad.city_gen_aim_step_deg = 0.0
+	if not ",".join(bad.validate()).contains("city_gen_aim_step_deg"):
+		fails += 1
+	# m6 / m12 / h2 / h12: the keys the live code still reads keep their defaults and the shipped file keeps them.
+	var d := CampaignConfigData.new()
+	print("b_live_schemas config defaults (expect 2 1 1.25 3 6): ", d.parasite_output_down_stacks, " ", d.assist_free_nudges, " ", d.assist_hp_multiplier, " ", d.dispatch_drift_mid, " ", d.dispatch_drift_late)
+	if d.parasite_output_down_stacks != 2 or d.assist_free_nudges != 1 or d.assist_hp_multiplier != 1.25 or d.dispatch_drift_mid != 3 or d.dispatch_drift_late != 6:
+		fails += 1
+	if cfg.parasite_output_down_stacks != 2 or cfg.assist_free_nudges != 1 or cfg.dispatch_drift_mid != 3 or cfg.dispatch_drift_late != 6:
+		fails += 1
+	if cfg.major_heat_levels().is_empty():
+		fails += 1
+	# batch5: GridState keeps its home keys and frozen links through a save.
+	var g := GridState.new()
+	g.home_site_id = &"home"
+	g.home_asset_slots = 3
+	g.home_built_in = ["turret"]
+	g.freeze_link(&"home", &"c1")
+	var gb := GridState.from_dict(g.to_dict())
+	if gb.home_asset_slots != 3 or gb.home_built_in != ["turret"] or not gb.is_link_frozen(&"c1", &"home"):
+		fails += 1
+	# m11: the profile's usage stats round-trip.
+	var p := ProfileState.new()
+	p.record_usage("class", &"rigger", 3)
+	if ProfileState.from_dict(p.to_dict()).top_used("class", 1) != [&"rigger"]:
 		fails += 1
 	return fails
