@@ -23,26 +23,26 @@ Godot **4.7** (pinned since M1, was 4.3; schemas verified on 4.3 and 4.7.2). GDS
 ```
 project.godot
 CLAUDE.md, README.md
-docs/                   GDD, TECH_SPEC, MILESTONES, STYLE_GUIDE, DECISIONS
+docs/                   GDD (v3), PORT_SPEC (design/campaign_b), TECH_SPEC, MILESTONES, STYLE_GUIDE, DECISIONS
 scripts/
-  data/                 Resource schemas (41 classes + RC enums)
-  core/                 Pure logic: wheel_math, combat_resolver, combat_session (preview
-                        and rewind), effect_interpreter + handlers/, map_generator,
-                        netrun_session, campaign_rules, heat_rules, raid_resolver,
-                        rebel_cell_builder, campaign_code, achievements, campaign_simulator
-  state/                Runtime state: combat_state, wheel_state, combatant_state,
-                        operative_state, run_state, campaign_state, grid_state, profile_state
-  autoload/             signal_bus, content_registry, rng_service, save_service,
-                        run_manager, settings, audio_director, fx, dialogue
+  data/                 Resource schemas (the b_* schemas are the Campaign B content kinds)
+  core/                 Pure logic. Fight: takeover_* (rules, resolver, session, plan, forecast, setup, effects/).
+                        Street: street_generator, street_session, reward_rules, price_rules. Raid: raid_* (layout,
+                        validator, round resolver, acts, dock, plan, setup, site builder, session). Campaign:
+                        b_campaign_session / _raid / _save / _armory / _merge, b_city_map, b_street_run, heat_rules.
+                        Shared: proto_rng, proto_streams, proto_num, id_sort. city/ (real-city geometry).
+  state/                Runtime state: takeover_*, street_*, b_raid_state, b_campaign_state, b_operative_state
+  autoload/             signal_bus, content_registry, rng_service, save_service, run_manager, settings,
+                        audio_director, fx, dialogue
   ui/                   Scene scripts (views only); kit/ widgets, fx/ effects
-scenes/                 menu/, hq/ (HQ, Grid, raids), netrun_map/, combat/
-content/                .tres by type: classes/, cards/, slices/, firmware/, daemons/,
-                        enemies/, corporations/, nodes/, assets/, threats/, config/
+  city3d/, netrun_art/  The 3D city and the street view (art-owned look)
+scenes/                 b/ (menu, HQ / city, game, end), the city and netrun views
+content/b/              Generated Campaign B content (never hand-edited); content/config/b_*_config.tres generated levers
 shaders/                glow, scanline, zine_paper, distortion
-audio/                  placeholders
-tests/                  GUT tests mirroring scripts/ (unit/, integration/)
-tools/                  schema_smoke_test.gd (+ its checks, schema_smoke_checks.gd), validate_content.gd
-addons/gut/             GUT 9.x (installed in M0)
+tests/                  GUT tests mirroring scripts/ (unit/, integration/), fixtures/ (golden runs, page probes)
+tools/                  import_b/ (importer + check), proto_web/export/ (the export), schema_smoke_test.gd,
+                        validate_content.gd, dev/ (check, wait_for, logsum), batch/, run_tests.py, precommit.sh
+addons/gut/             GUT 9.x
 ```
 
 ## 3. Autoloads
@@ -59,11 +59,8 @@ addons/gut/             GUT 9.x (installed in M0)
 | `Dialogue` | Speaker names and corporation / class lines |
 
 ## 4. Randomness
-- One campaign seed. `RngService` derives **independent streams**: `map`, `combat`,
-  `rewards`, `events`, `raids`, each a `RandomNumberGenerator` seeded from
-  `hash([campaign_seed, stream_name])`.
-- Stream state (`rng.state`) is saved. Core code receives the RNG it needs as a parameter;
-  it never calls global `randi()`/`randf()`.
+- One campaign seed. Core code receives the RNG it needs as a parameter; it never calls global `randi()` / `randf()`.
+  Stream state is saved with the campaign (the Campaign B streams below).
 - **Campaign B (ProtoRng).** The Campaign B core uses `ProtoRng` (`scripts/core/proto_rng.gd`): the prototype's mulberry32
   variant bit for bit (explicit 32-bit masks; shuffle = Fisher-Yates from the end; `pick` = one draw), so golden runs replay
   exactly. `RngService.proto_*` (backed by `ProtoStreams`) hands out the streams, named as in `rng.json` (snake_case):
@@ -73,72 +70,14 @@ addons/gut/             GUT 9.x (installed in M0)
   state that owns them. The fight state is `(fightSeed*2654435761)|0` as a DOUBLE product then ToInt32 (not 64-bit integer
   math); the doctrine stream's state is the XOR itself. A forecast runs on `copy()` of a stream and never advances the real
   one. JS number semantics (Math.round halves up, floor, `|0`, `%`, imul, total-order sort) are in `ProtoNum`.
-  The v2 streams above remain until S10.
-- Rewinding combat restores the `combat` stream state; it never touches other streams, so
-  rewinds cannot change maps or rewards.
+- Undo in a fight takes back cards of the current turn only and restores that fight's own streams; it never touches the
+  campaign streams, so an undo cannot change a street or a reward.
 
-## 5. Combat Core
+## 5. Cores (Campaign B)
 
-### 5.1 Wheel math (`wheel_math.gd`, static functions)
-```
-TICKS = 30
-tick_at(rotation, pointer_tick) = posmod(rotation + pointer_tick, 30)
-mirror_tick(t, p)             : posmod(2p + 15 − t, 30)   # Flip rearranges slots (i → −i mod n) and sets rotation = −rotation − 15
-slice_at(tick, slice_count)   : c = round(tick / (30/slice_count)); return posmod(c, slice_count)
-offset_at(tick, slice_count)  : tick − (30/slice_count) × round(tick / (30/slice_count))
-tier(offset)                  : 0 → PERFECT, ±1 → GOOD, ±2 → PARTIAL   (6-slice wheels)
-ring_segment(tick)            : floor(posmod(tick + 5, 30) / 10)        (3 × 10-tick ring)
-```
-Satellite wheels (2–3 slices) use the same functions with `slice_count`; their tier is
-not used (they resolve at full output) unless a card says otherwise.
-
-### 5.2 State
-`CombatState` (duplicable, pure data): turn number, phase, player `CombatantState`,
-enemy `CombatantState[]`, draw/hand/discard/exhaust piles (card ids), RAM, free-nudge
-flag, per-combat counters (consecutive Perfects, once-per-combat uses).
-`CombatantState`: HP, block, shield, statuses per slice, `WheelState`, satellites, hub
-breached flag, resistance remaining.
-`WheelState`: rotation (int, unbounded; visuals use it for spin direction), inner rotation,
-pointer ticks, frozen flag (a Flip rearranges the slot arrays; there is no flipped flag).
-All state classes implement `duplicate_state()` (deep copy) and `to_dict()/from_dict()`.
-
-### 5.3 Turn state machine
-`START_TURN → PLAYER_PHASE → RESOLVE → (END_COMBAT | START_TURN)`
-- `START_TURN`: respin each non-frozen wheel via `combat` RNG → **checkpoint** → draw →
-  RAM +regen (cap) → refresh free nudge → expire block → restore passive resistance.
-- `PLAYER_PHASE`: accepts `Action` objects (PlayCard, Nudge, Target, EndTurn, Rewind).
-- `RESOLVE`: three passes (defensive, offensive, status/effects) over all pointers of all
-  wheels, both sides simultaneously, per GDD 2.2.
-
-### 5.4 Actions, preview and rewind
-- Every player input is an `Action` (plain data). `CombatResolver.apply(state, action,
-  rng) -> Result{state, events}` is **pure**: it returns a new state and a list of events.
-- **Preview** = `apply()` on `state.duplicate_state()` (including a full simulated
-  `RESOLVE` for the End Turn preview). Preview must equal the real result — enforced by
-  tests.
-- **Rewind**: the engine keeps `checkpoint_state` plus `actions_since_checkpoint[]`.
-  Undo = restore checkpoint, replay all actions except the last. Any action that consumes
-  `combat` RNG creates a new checkpoint after resolving. The checkpoint and action list
-  are saved.
-
-### 5.5 Effect interpreter
-- Content describes behaviour as `TriggeredEffectData → EffectData[]`.
-- The interpreter keeps a registry of listeners (slice extras, Firmware, ring segment,
-  Hub, Daemons, statuses) keyed by `RC.Trigger`. When the resolver raises a trigger it
-  passes a context `{source, owner, pointer, tier, slice_index, target}`; listeners whose
-  `min_tier`, `consecutive_required` and `limit_per_combat` conditions pass run their
-  effects in a deterministic order: **slice → Firmware → ring segment → Hub → Daemons →
-  statuses**, then by content id.
-- `EffectType.CUSTOM` and `DaemonData.custom_handler` point to scripts implementing
-  `func handle(context: Dictionary, state: CombatState, rng: RandomNumberGenerator) -> Array`
-  (returns events). Custom handlers must be pure like the resolver.
-
-### 5.6 Node layer
-`CombatScene` (Node) owns a `CombatEngine` (Node) which holds the current `CombatState`,
-calls the core, and emits `state_changed(state, events)`. Views (wheel, hand, HUD, log)
-subscribe and animate events with Tweens. Views emit intent signals up
-(`card_hovered`, `card_played`, `nudge_requested`, `target_selected`, `end_turn_pressed`,
-`rewind_pressed`).
+Sections 5.7 to 5.12 describe the shipped cores. The v2 wheel, state machine, effect interpreter and node layer (old 5.1 to
+5.6) are archived in `docs/design/v2/TECH_SPEC_v2_sections_archived.md`. The numbering of 5.7 onward is kept so older
+references still resolve.
 
 ### 5.7 Takeover core (Campaign B, port slice S3; replaces 5.1-5.6 at the swap)
 - **State** (`scripts/state/`): `TakeoverState` (the page's fight `s`: wheel, piles, runner, statuses, marks /
@@ -240,7 +179,7 @@ subscribe and animate events with Tweens. Views emit intent signals up
   the clear Heat and the claim, Heat marks and the raid queue (raidWaitStreet), the HQ workshop, the map shop. State in
   `state/b_campaign_state.gd` / `b_operative_state.gd` with the page's own keys (sites, the raid context `rctx`).
 - `core/b_campaign_raid.gd` (BCampaignRaid) is the raid side: a fired mark opens the briefing (page beginRaid: a site
-  raid's route from RaidSiteBuilder, else the road from the raid source, or the PURGE recall; the defense slots and the
+  raid's route from RaidSiteBuilder, else the road from the raid source (the PURGE recall only with `routeRule` 0; at the default Heat 100 is a routed raid); the defense slots and the
   road's emplacements), the brief moves (`slot:`, `evac:`, `deploy[:n]`), the hand-over (raidCfg: tier, doctrine and
   the crew's build counter, assets, kit, levers incl. workshop device stars, roster with stations; RaidSetup.new_state,
   then RaidSiteBuilder), the rounds, the aftermath (grade, Heat vent, flat HQ damage capped by `hq_cap`, credits, the
@@ -266,49 +205,27 @@ subscribe and animate events with Tweens. Views emit intent signals up
   and puts every netrun room on its own real building along the site's real street (`room_lot`, `street_polyline`).
   Derived data, never saved (the city seed is). Test: `test_b_city_map`.
 
-## 6. Netrun Map Generation (`map_generator.gd`)
-Input: tier, Site data, config, `map` RNG. Output: `MapGraph` (layers of nodes + edges).
-1. Layer count = `config.map_layers` (7). Each layer gets `randi_range(min, max)` nodes;
-   layer 7 has exactly one node (final Server Rack).
-2. Assign types: layer 1 all Routers; one Server Rack in layer 4; at least one Mainframe in
-   layers 3–5; about one Elite per layer in 3–6; Terminals ≈ 25% of the rest; remainder
-   Routers.
-3. Edges: each node connects to 1–2 nodes in the next layer; no crossing edges; every
-   node reachable from layer 1 and able to reach layer 7.
-4. Validate (reachability, guarantees); regenerate with the next RNG value on failure.
-Tests: 1,000 seeds produce valid maps; same seed = identical map.
+## 6. Street generation
+Section 5.9 (`core/street_generator.gd`, `street_session.gd`) is the street generator and its flow: layers of nodes, node
+kinds, rewards, shops and prices, all from the generated street config. The v2 netrun map generator is archived.
 
-## 7. Raid Resolver (`raid_resolver.gd`)
-Pure function: `resolve(grid_state, placements, threats, config) -> RaidResult` with a
-per-step event log for the playout. Setup-phase projection calls the same function.
-```
-for step in 1..config.raid_step_cap:
-    move threats (edges_per_step, by routing rule; decoys add pull to routing score)
-    apply ICE Lock holds
-    assets + built-in defenses fire (range in hops, targeting priority, shots_per_step)
-    threats damage the node they occupy
-        node integrity ≤ 0 → DISABLED; excess × cascade_ratio → adjacent claimed nodes
-        threat at home → home integrity −= damage; if ≤ 0 → CAMPAIGN_LOST
-    stop if no threats remain
-threats still on nodes at the end → SEIZED
-```
-Ties are broken by content id, then node id — never by dictionary order.
+## 7. Raid resolver
+Section 5.10 (`core/raid_round_resolver.gd`, `raid_session.gd`, `raid_layout*.gd`) is the raid core: the 8-tick round, the
+layout validator, docking and the forecast (the same round on a copy). The v2 step resolver and the Infected Tide are
+archived. Ties break by content id, then node id, never by dictionary order.
 
 ## 8. Saving
-- JSON via `FileAccess`, one file per profile plus one per campaign, with a top-level
-  `"version"` and a migrations table.
+- JSON via `FileAccess`, one file per profile plus one per campaign, with a top-level `"version"`. A campaign save of an
+  older format is refused, not migrated (below).
 - State references content **by id** (`ContentRegistry` resolves ids on load). Never
   serialize Resource paths or objects.
-- Autosave: entering each map node, after each combat, returning to HQ, and after raids;
-  also on "Save & quit", on the Quit button, and when the window is closed
-  (`NOTIFICATION_WM_CLOSE_REQUEST`), so a fight resumes on the turn it was left.
-  Combat saves include `checkpoint_state`, `actions_since_checkpoint` and RNG stream
-  states.
+- Autosave: after campaign moves, on "Save & quit", on the Quit button, and when the window is closed
+  (`NOTIFICATION_WM_CLOSE_REQUEST`), so a fight or a raid resumes where it was left (the campaign save replays inputs, below).
 - Campaign B (port slice S7, `core/b_campaign_save.gd`): a save is `{kind: "rebel_cell.campaign_b", version, seed,
   inputs, moves, digest, log}`: the seed and every input since the new campaign (move ids; a golden's bot injections as
   `{inject, data}`), the campaign digest at the save point and the session log. Load replays the inputs on a new
   campaign (the deterministic core: same seed + inputs = same state, every RNG stream included) and refuses, with the
-  reason in words, a save of another kind, an older or a newer format (`version`, now 1; old saves are never migrated)
+  reason in words, a save of another kind, an older or a newer format (`version`, now 6; old saves are never migrated)
   or one that no longer replays to its digest (content or rules changed). The checkpoint is the new campaign and the
   actions since it are every input, so a save at any move (mid-street, inside a fight or a raid) continues exactly; the
   cost is the replay time at load (seconds for a whole campaign). Seeded restart replays to the start of the current
@@ -328,11 +245,17 @@ Ties are broken by content id, then node id — never by dictionary order.
   content hash per kind with the export (and runs every `validate()`). Both run in `tools/precommit.sh` when the export, a
   Campaign B schema or the importer is touched; `tests/unit/test_import_b.gd` (tier `importer`) proves idempotence and that a
   tuning change touches data only.
-- Required test types: wheel math tables; each GDD rule (resistance, flip blocking,
-  resolution order, pointer rule, satellites, statuses); **preview == actual**; **rewind
-  cannot cross a checkpoint**; **seeded replay determinism** (record inputs, replay, compare
-  final state hash); save → load round-trip equality; map generator properties; raid
-  resolver golden-file tests.
+- Required test types: each rule of the GDD (a Takeover fight turn, a street, a raid round, a campaign move); **preview ==
+  actual** (the forecast is the real END TURN or raid round run on a copy); **seeded replay determinism** (same seed and
+  inputs, same state hash, every RNG stream included); **golden parity** (below); save round trip and refusal of old or
+  foreign saves; the layout validator; content validation.
+- **Golden parity (PORT_SPEC section 6; these scripts sit in the `fast` tier).** `tools/proto_web/export/` records the prototype's runs: 63 fights,
+  41 raids and 3 full bot-played campaigns, each with a state digest after every move. The port replays every recorded move
+  and compares the digest at each step (`test_takeover_golden_fights`, `test_street_golden`, `test_raid_golden`, `test_campaign_golden`, the
+  armory and merge page probes under `tests/fixtures/b_*`). `node tools/proto_web/export/replay_golden.js` proves the prototype
+  itself still replays its own goldens. A parity fix that changes the prototype is a DECISIONS entry.
+- **Flow tier.** One flow test per screen (view glue is not unit tested). **Importer tier.** `test_import_b` (idempotent
+  import, tuning changes touch data only, no code change).
 
 ## 10. Performance & Platform
 Target 60 fps at 1920×1080, 16:9 layout scaled from a 1280×720 design canvas. Resolution

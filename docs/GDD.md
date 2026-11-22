@@ -1,647 +1,299 @@
-# REBEL_CELL — Game Design Document
+# REBEL_CELL — Game Design Document (v3)
 
-**Genre:** Cyberpunk roguelite deckbuilder: incoming-wave combat on a spinning tower, a city campaign with Heat and
-the Infected Tide
-**Engine:** Godot 4.7 · **Platform:** PC (mouse + keyboard)
-**Status:** v2.0 draft on branch `game-v2`, the vertical slice: Solace, the Breaker, Shifting Waves combat, the Tide.
-Main keeps v0.9, the old version.
+**Genre:** Cyberpunk roguelite deckbuilder: Takeover fights on a 12-segment wheel, an 8-node street per netrun, a
+guerrilla campaign that claims city sites, and grid raids that defend them.
+**Engine:** Godot 4.7 · **Platform:** PC (mouse + keyboard, text 1.0)
+**Status:** v3, written 2026-11-21 (slice G5c) from the Campaign B port. The raid rules and the raid screen are
+**provisional**: the designer has not approved them (PORT_SPEC section 10, item 1). Fights were played on a phone on
+2026-11-13 ("fine"). No human has played a full campaign since the prototype's V15.
 
-All numbers are tuning placeholders unless marked **locked**. Numeric tuning lives in `CampaignConfigData`
-and content `.tres` files, never in code (see `TECH_SPEC.md`).
-
-### Changes since v0.9 (designer, 2026-10-28; DECISIONS "Game v2")
-- **Combat is Shifting Waves** (§2). It replaces the 30-tick pointer wheel, precision tiers, hubs, inner rings,
-  satellites and statuses.
-- **Trace is cut.** Only the campaign-wide Heat exists.
-- **Combat damage is sized per netrun:** HP lost in a fight is the operative's run HP.
-- **The raid is the Infected Tide** (§7), as it ships. The Bloom is written into the netrun (§4.3).
-- **Scope:** the GDD covers the vertical slice only: Solace and the Breaker. Other corporations and classes are parked
-  until the vertical is great.
-- **Content comes after the enemy design pass:** the units and cards in §2 and Appendix A are placeholders until then.
+**Where the rules come from.** Rules text is written from `tools/proto_web/export/ENGINE_ORDER.md` (the order of
+resolution of the prototype the port reproduces move for move) and from the shipped content (`content/b/`, generated
+from `tools/proto_web/export/data/`). Numbers are **levers** in the data: this document names a lever (`like this`)
+where a number can change, and gives its default only where the designer's rulings fix it. Tuning is never a code
+change (TECH_SPEC section 1). The previous GDD (Shifting Waves, the Infected Tide, firmware and daemons) is archived
+at `docs/design/v2/GDD_v2_archived.md`. Port decisions: `docs/design/campaign_b/PORT_SPEC.md`; word choices:
+`docs/design/campaign_b/NAME_MAP.md`.
 
 ---
 
 ## 1. Overview
 
 ### 1.1 Pitch
-REBEL_CELL is a roguelite deckbuilder about seeing what is coming. You lead an unseen rebel cell against a biotech
-megacorp that bricks the life-critical implants of anyone who misses a subscription payment. Operatives *jack in* to
-corporate systems on netruns, roguelike runs of about 15 minutes. Each fight is the intrusion seen from inside: the
-operative's rig, a six-slice tower, is their foothold in the corporate system, and the corporation's security converges on
-it in three rings to flush them out. Every wave is printed turns before it lands, and the
-skill is making the waves collide before they reach you. Between runs you take ground across a digital city, and the
-corporation answers by infecting it: the Infected Tide.
+A cell of runners wages a guerrilla war on a corporation. **Netruns** take territory: each one is a run through a
+site's network, and a won netrun claims the site. The corp answers with **raids** to retake what you hold. Claim three
+of the five tier 3 sites, extract their hacks, and the Corp HQ opens; beat its boss to win.
 
-### 1.2 Design Pillars
-1. **Foresight is the currency of skill.** Everything incoming in a fight is printed in advance: where each wave lands,
-   for how much, and when. (A raid's two sealed lines are the one hidden draw, shown as their candidates.) You win by reading three turns out and sequencing your answer: turn the tower, bend the waves, or
-   trigger an outer wave into an inner one.
-2. **Escalating, high-stakes campaign.** Difficulty rises with tier and Heat. Death is permanent for the operative and
-   pushes the campaign toward defeat through Heat (+10 + tier) and lost tier access.
-3. **Three-layer progression.**
-   - *Netrun:* power comes from pickups during the run and dies with the operative.
-   - *Campaign:* Schematics buy network nodes, recruits, repairs and one-time boosts.
-   - *Profile:* permanent unlocks carry across campaigns.
-4. **One way of reading.** Combat and the raid both show printed incoming lines, the answers that stop them, and the exact
-   result before you commit. The preview equals the real result everywhere (**locked**).
+### 1.2 Design pillars
+- **Exact forecast, nothing hidden.** Before you end a turn the screen shows exactly what END TURN will do.
+- **No forced health loss.** Damage comes only from mechanics the player can play around. There is no turn limit.
+- **Every build viable, every build countered.** Twelve builds, each with an answer the corp can field.
+- **The corp never scales off your build.** Fight strength depends on the site tier and the node type only.
+- **Data driven.** A tuning change is a data change; only a new ability costs code.
+- **Every element earns its place** with a narrative reason and a gameplay reason.
 
 ### 1.3 Structure
-```
-PROFILE (permanent): unlocks, ICE records
- └─ CAMPAIGN (Solace): City Grid, territory, Heat, Schematics, roster, defense deck
-     ├─ HQ: recruit, station, spend Schematics, pick a Site and an operative
-     ├─ NETRUN (one operative, one Site, ~15 min): street map → fights, events, shops, REST, Server Racks;
-     │    the Bloom chases the operative through it
-     └─ INFECTED TIDE RAIDS: every 13 Heat gained, or when Heat crosses a level (backstop: 5 netruns), plus story and retaliation raids
- Win: take 3 Exploits, then breach the Genome Core from an owned T3 Site with a Rank 3 operative.
- Loss: home integrity reaches 0 (BREACHED; a failed breach retry queues a Core raid that hits home for 50), or 5+
- INFECTED cards are held when a raid closes (CITY LOST).
-```
+campaign > site > netrun (the street, 8 layers of nodes) > fight (Takeover); raids on claimed sites run beside the
+campaign. Heat links them: netruns raise it, raids vent it.
 
 ---
 
-## 2. Combat: Shifting Waves
+## 2. Combat: Takeover (the fight)
 
-The reference implementation is `docs/design/v2/waves_e12b/` (E12 rules; `waves_e11/` and E10 are kept as history): `sim.py` holds every number as a `E_*` knob; the prototype `play.py`
-and the skill-tier `census.md` are in `waves_e12/`. The adopted Trigger reach is in `waves_tadj/sim.py`, but its tier table
-is stale: tiers come from §11.5. Port it to `scripts/core/` with tests (rules 1, 6).
+### 2.1 The wheel
+The wheel has 12 segments, each with an owner (you or the corp), a type and an **integrity**. Segment 0 is yours (a
+NODE at the start integrity `startHp`). The other 11 are the corp's: the wheel's layout lists their types (padded with
+NODE), shuffled once on the fight stream, each at its type's integrity plus the strength row's bonus. With a fight plan
+(the default) the corp's segment types and integrity come from the plan's setup instead and only the deck shuffle uses
+the fight stream. You win when you own all 12 segments and lose when you own none or your run health reaches 0.
+Segment types and their protocols are listed in Appendix A.6.
 
-### 2.1 The board
-- **The tower** is the operative's rig, at the center: **6 slices**, one per sector. It never turns on its own.
-  - Each slice has an ability (§2.6) and **2 HP**, so it is intact, cracked or broken.
-  - A broken slice loses its ability for the rest of the fight.
-  - Slices reset between fights.
-- **Three wave rings** surround it, split into the same 6 sectors: **ring NOW** (lands this turn), **ring +1** and
-  **ring +2**.
-- **Units** sit in the rings. A unit is 1-6 sectors wide; a 6-wide unit is a **Halo**. A wide unit moves as one block,
-  and when it lands, its hit lands on every slice it covers.
-- **One shared printed rotation (locked).** At each end turn every ring steps one ring inward and turns by the same
-  printed step, drawn from {0, +1, +2}. The next 3 steps are always shown, so where every unit will land can be read
-  off the board.
-- **The fight shape is fixed.** A fight is a printed lineup of waves ending in a **climax** wave:
-  - the lineup strip shows every wave's kinds and widths from the start, plus "Waves remaining";
-  - a wave's exact sectors show when it enters ring +2.
+### 2.2 Start of a fight
+Implants set their start statuses. The draw pile is shuffled; innate cards are drawn first into the opening hand (hand
+size `hand`, energy `energy` per turn).
 
-  A normal fight is **4 waves**, so it lasts about 5 turns (wave k lands at the end of turn k + 1). Elite and Server
-  Rack lineups are in §2.10.
+### 2.3 Playing a card
+A card can be played when the fight is on, it is not unplayable junk, no lock card (HANDSHAKE) in hand forbids it, you
+can pay its health cost (uniques) and its energy, its own rule holds, and, if it is aimed, a legal target exists. An
+adjacent card needs a corp segment next to one of yours, an ours card one of your segments, a corp card any corp
+segment, a corpv card an infected one; a sealed corp segment is never a target. A card that cannot be played shows red
+with the reason. Cost: the printed cost of its tier, less content cuts (the first card while ZERO DAY holds, POWER cuts,
+TEMPO on the first card), less the build's MARK cut, plus the wheel's kind tax and TOLL; after `freePerTurn` free cards a
+zero-cost card costs 1. X cards spend all your energy. Paying moves the card to the discard (or exhaust) pile, then
+the card's operations run in order, then the after-play riders (a replay power, kept marks, POWER hooks, implant hooks).
+Then the card's kind is counted, the boss phase is checked (owning enough segments moves the boss to phase 2, which adds
+integrity to every corp segment, and phase 3), and the fight ends when you own all 12 or none. Undo takes back cards of
+the current turn only.
 
-### 2.2 Turn flow
-1. **Start of turn:** draw to the hand size (5) and gain **4 RAM**. Unspent RAM does not carry
-   over. The draw is the turn's random event and its rewind checkpoint.
-2. **Player phase:** play cards. A Trigger resolves at once. Everything else shows its result in the end-turn preview.
-   You can rewind freely back to the start of the turn.
-3. **End turn:** first you may **set next turn's step** (0, +1 or +2; the printed step is the default, §2.7). Then, in
-   this order:
-   1. Guns fire, sector 0 to 5.
-   2. REPAIR mends.
-   3. Ring NOW lands on every slice it covers, plus the Adjuster's lash.
-   4. Glitches tick.
-   5. The rings step in and turn.
-   6. Growth is applied.
-   7. Scorch burns.
-   8. The next wave enters ring +2.
-4. Unplayed cards are discarded. When the draw pile is empty, the discard pile is reshuffled into it.
-5. The fight ends at once when the last wave has resolved (a win), the Adjuster dies (a win), or run HP reaches 0 (the
-   operative dies, §4.2).
+### 2.4 Damage
+A hit on a corp segment is changed by the content's modifiers in a fixed order (statuses such as FOCUS, STATIC,
+EXPOSED; implants; POWERs; area bonuses), then by seals, shields, BULWARK and GUARD on your side, then lands. A segment
+broken to 0 integrity changes owner at the flip integrity; taking one in the play phase adds to CHAIN and gives the chain
+energy; the take hooks run. A taken segment does nothing until the next END TURN. Carried hits (TETHER, BRITTLE
+overkill, THORNS) do not carry again.
 
-### 2.3 Units
-Unit counts are small, and every count is drawn as a pip. These are T1 base values per sector of width:
+### 2.5 END TURN
+The corp's turn resolves in this fixed order:
+1. Last turn's corp seals drop and the start-of-END-TURN effects run (OVERWATCH, OVERSEER, TEMPO ENGINE, LEDGER,
+   AUTODOC, spreading marks).
+2. Ownership is noted: it is what health is counted against.
+3. Unspent energy and junk in hand act (OVERCHARGE, LEAK); marks tick (TRACKER).
+4. Virus ticks on corp segments, CORRODE ticks, virus ticks on yours, and the wheel's own clears run (QUARANTINE,
+   scrubbers, PURGE). A boss DEFUSE step removes time bombs; your charges count down and go off.
+5. The corp's walls of last turn fall.
+6. The wheel spins (JAM stops it; REVERSE and NUDGE change it; some wheels spin twice). Each pointer fires your segment
+   under it or arms the corp type under it; escalation arms more types; every corp segment of an armed type runs its
+   protocol unless the type is disarmed. SPAWNERs brood.
+7. The plan step of the turn runs (JAM stops it): strikes, statuses, junk shuffled into your draw pile, shields,
+   retakes, WALLs and SEALs for your next turn, and a CRUSH or SURGE locked last turn lands. In boss phase 3 the CORE
+   fires and LOCK ON segments fire.
+8. Every unsealed corp segment next to one of yours counterattacks it.
+9. The boss phase and the escalation step apply (+integrity on every corp segment).
+10. Your seals and walls end, statuses tick down, the turn counter rises.
+11. Health is lost (2.6), the fight is won if you own all 12, the hand is discarded, the next turn's energy is set and
+    you draw back to your hand size. When the draw pile is empty the discard pile is sorted by card id and shuffled on
+    the fight stream.
 
-| Unit | HP | Hit | Defense | Widths | Special |
-|---|---|---|---|---|---|
-| Packet | 3 | 2 | plain | 1-3 | — |
-| Worm | 3 | 2 | plain | 2-3 | Wears 1 extra pip off the slice it hits |
-| Glitch | 2 + 1 barrier | 1 | barrier | 1-2 | Glitches the slice it hits: disabled for your next turn and its next landing |
-| Payload | 4 | 3 | armor | 2 | — |
-| Halo (climax only) | 2 | 2 | plain | 6 | Never a Trigger target; does not grow |
+### 2.6 Health
+You lose `hpPerLoss` (1) health for each segment you owned when END TURN began that the corp owns at its end; a
+segment lost and taken back inside the same END TURN costs nothing, and a segment that was the corp's at the start
+costs nothing. Add each BURN card in hand. TRACED doubles the total and clears. A CRUSH or SURGE that takes a segment
+adds its penalty. SHROUD absorbs what it can. If you hold no segment at the end you are thrown out: `hpWipe` (8) more
+health, and you re-enter on segment 0. At 0 health the fight is lost; in a street the runner is then lost for good
+unless the once-per-campaign safety net applies (4.7). **There is no forced loss**: the prototype's opening trace was
+removed on 2026-11-14 and nothing replaces it.
 
-- **Wounds:** a unit's hit per slice is the lower of its printed hit and its HP left. Chevrons never outnumber HP
-  segments.
-- **Growth:** +1 hit for each ring it travels without being hit, up to 4.
-- **Waves:** a normal wave has 2 units with a total width of at most 4.
-- **Climax:** in a normal fight, 2 units (a Payload plus one), total width at most 3, never a Halo. In an Elite or a
-  Server Rack fight, 3 units, one of them a Payload, up to the full ring; 30 % of the time a single Halo instead.
-  About 80 % of a fight's HP loss lands on the climax turn, so climax size is the main per-fight difficulty lever.
-- **Opening:** wave 1 is a normal wave. (E10's dense, pre-grown opening doubled a normal fight's cost once HP carried
-  over, so it is a knob, not a rule.)
+### 2.7 The corp's plan, walls, seals, escalation
+- **Fight plans.** The setup and the sequence are fixed for the whole fight: an opening sequence of turns, a loop that
+  repeats, and an enrage sequence after the enrage turn. The only randomness is which enemy (wheel) you face. The plan
+  steps are listed in Appendix A.6.
+- **Walls and seals.** A wall (between two of the caster's own segments, one turn) and a seal (a segment immune to
+  everything for a turn) exist for both sides. A CRUSH or SURGE is locked a turn ahead on a target and lands at the
+  next END TURN; walls and seals are the answers.
+- **Escalation.** After the enrage turn END TURN arms more segment types, adds integrity to every corp segment and
+  ramps protocol damage, softly and capped (types, integrity and damage each have a cap for `escCapTurns` turns, then the
+  caps lift on a fixed formula, see ENGINE_ORDER H 6a). There is no turn limit.
+- **Strength rows.** Each node's strength row depends on the site tier and the node type, never on your build
+  (Appendix A.7). Elites start weaker (a soft opening).
+- **Boss.** The boss wheel has phases (more integrity at phase 2, a CORE segment at phase 3) and variants.
 
-### 2.4 Defense types (one glyph state each)
-- **Plain:** HP segments drop by the hit.
-- **Barrier:** a separate layer of pips that empties before HP. It does not regrow.
-- **Armor:** each incoming hit is 1 less, so a gun shot (1) bounces. Armor is the reason to Trigger a Payload.
-- **Order for one hit:** armor and ward first, then barrier pips, then HP.
+### 2.8 Exact forecast
+The forecast is END TURN itself run on a copy of the fight: what each pointer, protocol, plan step, tick and status
+does to each segment, in order, and the health, owned and thrown-out totals. What the screen shows is what happens.
 
-### 2.5 The Adjuster (the boss)
-- **When it appears:** in every Elite and both Server Racks, and in 1 Router in 3 (flagged on the netrun map, so the
-  route choice sees it). From Heat 50 it runs 2 Routers in 3 and from Heat 75 every Router (§4.4); ICE 7 moves that one band earlier. A fight without it runs to the end of
-  its lineup. **Gentle first fight:** on every Tier 1 netrun the Adjuster never runs a layer-1 Router (R1, designer 2026-10-30).
-- **HP and cycle:** it has 10 HP (12 at T3 and T4, M8) and runs a printed 3-turn cycle. It is out of range for 1 turn, then in range for 2.
-- **Lash phase:** it is armored and lashes 2, then 3, on a printed sector.
-- **Ward:** while it lives, every unit covering its sector takes 1 less from each gun shot and Strike. A Trigger hit,
-  a Scorch burn and a Shove bump ignore the ward.
-- **Kill:** killing it ends the fight at once, as a win, and earns its star.
-
-### 2.6 Tower slices (the Breaker: BURST, SHIELD, TURRET, SHIELD, BURST, REPAIR)
-| Slice | Ability |
-|---|---|
-| TURRET | Fires 1 shot (1 damage) at the nearest unit in its sector, ring NOW first. The Adjuster comes first when it faces that sector in range. |
-| BURST | Fires 2 shots, the same way. |
-| SHIELD | Blocks up to 2 of a landing hit (other slices block 1). |
-| REPAIR | Mends 1 pip per turn on the most hurt other slice. |
-| Reward slices | BULWARK (shield), THORN (shield, deals 1 back), RAILGUN (3 shots), MIRROR, BUFFER. Bought at a WORKSHOP (§4.2). |
-
-**Landing:** every landing hit chips the slice it lands on by 1 pip. The slice's block comes off the rest, and what
-remains goes to run HP, unless the slice soaks it (§2.8).
-
-### 2.7 Cards (Breaker starting deck: 13)
-| Card | RAM | Effect |
-|---|---|---|
-| Nudge ×2 | 1 | Turn the tower ±1 |
-| Spin2 ×2 | 1 | Turn the tower ±2 |
-| Spin3 | 1 | Turn the tower a half turn |
-| Strike | 1 | 2 damage to any unit, or to the Adjuster in range |
-| Shove | 2 | Move a unit on ring NOW or +1 one sector. Into an occupied cell, both take 1. A Halo can't be shoved. |
-| Pull | 0 | Move a unit one ring inward into free cells, or drag the Adjuster into range during its out-of-range turn |
-| Twist | 0 | Ring +1 or ring +2, your pick, turns +1 or -1 extra on this end turn's step |
-| Scorch | 2 | Mark a sector: the next 2 units that step into it lose 1 per covered sector |
-| Trigger ×2 | 1 | Forced early resolution (below) |
-| Brace | 1 | The next landing on a chosen slice this turn is blocked entirely |
-
-Costs are RAM only. Pull and Twist stay at 0 RAM: each is a single copy and works once per turn. Measured
-(E11): Pull at 1 RAM halves its use with no HP change, and Twist at 1 RAM drops to 1 % of turns (dead).
-
-**Trigger.**
-- **Reach:** in a Router fight, Trigger fires a unit on ring +2 only. Once a wave has dropped to ring +1 it can no
-  longer be fired, so the player decides two turns ahead whether to spend its hit on whatever stands inside it. **While
-  the Adjuster is on the board**, Trigger can also fire ring +1. That covers every Elite and Rack (as before) and any
-  Router the Adjuster runs (E12b: without ring +1 at the boss fights okay-player survival falls to about 71 %). This is
-  the one Trigger reach rule: M9 found Elite, Rack and breach-Core loss identical to the old Rack exemption (the
-  Adjuster dies before the climax in 0-5 % of fights), so the boss climax needs no retune.
-- Pick a unit in reach and it resolves now. For each sector it covers, its hit travels straight inward and
-  strikes the first unit in that sector.
-- If the path is clear, the hit lands on the facing tower slice. The triggered unit is consumed.
-- **Kill refund:** when a Trigger hit kills a unit, gain +1 RAM this turn, at most once per turn.
-
-**Set the step.** At END TURN the player may set next turn's wave step to 0, +1 or +2 (the printed step is the
-default). The wave on ring +2 lands at its sector plus this turn's step plus the step set. This replaces the third
-printed turn as a fixed fact with a choice; Twist still acts on top of it. **Hold is cut** (M9, designer "All five"):
-SET 0 does its job, and SET 0 is offered whenever the printed step is not 0. Per-fight loss falls to ×0.79-0.80 at
-Router / Elite / Rack, mostly from the thinner deck (Hold swapped for a Nudge gives only ×0.90-0.97).
-
-### 2.8 Brace and soak
-- **Brace** blocks one landing completely: no HP lost, no chip, no wear, no jam.
-- **Soak** is chosen at end turn: mark the slices that soak. Each pip that gets past a marked slice's block chips that
-  slice instead of costing run HP, until the slice breaks.
-- Soak trades the run (HP) against this fight (slice abilities).
-- A Trigger's tower hits never soak.
-
-### 2.9 Preview, rewind, forecast (locked)
-- Combat is deterministic between draws. Each unit's print already includes your own guns, REPAIR, the ward and
-  Scorch, assuming you play nothing more. It reads "shot dead" or "lands T+k for N".
-- The end-turn preview, the Trigger preview and the refund are the exact code that resolves them.
-- **Rewind:** unlimited within a turn, back to the turn's draw. Checkpoints are saved, so quitting and reloading
-  cannot reroll the draw.
-- The prototype's **BEST LINE** label always shows a line that loses the least HP. It is a lab aid, not a game
-  feature.
-
-### 2.10 Damage sizing (designer bands, 2026-10-28)
-These are HP lost per T1 normal fight, as a share of run HP (measured with the 14-card deck that still had Hold; the
-Hold cut, §2.7, lowers per-fight loss to about ×0.8, M9):
-
-| Tier | Share of run HP |
-|---|---|
-| Best | 0-3 % |
-| Great | 2-6 % |
-| Good | 4-10 % |
-| Okay | 8-15 % |
-| Bad | 12-25 % |
-
-- **Run HP: 30 pips.** Run HP is the implant's integrity: at 0 the implant bricks and the operative dies (the
-  pitch's implant bricking, played). A REST heals 30 % (9 pips).
-- **Lineups:** a normal fight is 4 waves (§2.3 climax). An **Elite** is the normal lineup with the Elite climax. A
-  **Server Rack** is the Elite plus one extra wave (5 waves, about 6 turns). The Adjuster appears as in §2.5.
-- **Netruns are measured on generated maps** (the §4.2 shape; N1 census, 1000 netruns per cell): 4.6-6.8 fights per run.
-
-Measured at T1 under E12 (one source: M1, `docs/design/v2/netrun_m1/`; fight pools on 1000 generated maps per cell,
-the §2.5 Adjuster rule, REST 9, planners that cannot see unrevealed sectors; % of run HP per fight):
-
-| Tier (policy) | Router (mean; no / with Adjuster) | Elite | Final Rack | Band (Router) | Survival / clear, no jack out | With jack out (HP below 9, §4.2) |
-|---|---|---|---|---|---|---|
-| Best (lookahead-3) | beats lookahead-2 by 2.5 points at Routers (E12b) | — | — | 0-3 % miss | not run | not run |
-| Good (lookahead-2) | 8.5 % (7.2 / 11.2) | 11.1 % | 18.4 % | 4-10 % ok | 82.5 / 82.5 % | 88.4 / 74.8 % |
-| Okay (greedy) | 9.7 % (7.9 / 13.2) | 16.4 % | 25.8 % | 8-15 % ok | 84.0 / 84.0 % | 87.0 / 80.4 % |
-| Bad (novice) | 23.4 % (20.9 / 28.3) | 34.6 % | 52.0 % | 12-25 % ok | 9.8 / 9.8 % | 33.1 / 8.0 % |
-
-- Fights last 4.8 turns (normal) and 6 (Rack). Trigger is played on about 31 % of turns; every card on at least 10 %.
-- Pool sizes: good 46-80 per node (the final Rack is the weakest cell, se 3 points), okay and novice 120.
-- Most good and okay deaths are at the final Rack (good 62 of 116, okay 93 of 130 per 1000 runs). Jack out lifts good
-  and okay survival 3-5 points for 4-8 points of clears; leavers would have cleared about 55 % of the time.
-- Chance to die at the final Rack by HP on arrival (good / okay / novice): 9 HP 22 / 36 / 78 %; 15 HP 13 / 22 / 50 %;
-  24 HP 2 / 3 / 22 %.
-- **Trigger reach keyed to the Adjuster (M7):** Router-with-Adjuster fights get cheaper (okay 3.96 → 3.03 pips at T1;
-  T4 4.97 → 2.85); Elite, Rack and no-Adjuster fights are unchanged seed for seed. Netrun survival / clear with jack
-  out: good 88 / 79, okay 88 / 82, novice 37 / 9 %.
-- **Skill ceiling:** lookahead-3 beats lookahead-2 at Routers by +2.5 points (se 1.05, n 70); under E11 the gap was 0.
-  Under E12 good and okay lose about the same in Routers without the Adjuster (7.2 vs 7.9 %), so skill shows mostly
-  where the Adjuster is. The best tier still does not reach 0-3 % (§13.5).
-
-### 2.11 Stars
-- The win is its own star and pays the standard fight reward (§4.2).
-- Each fight also draws 3 challenges, each worth +1 star, from the four below (a fight without the Adjuster has
-  exactly 3 eligible, so it gets all three).
-- **The four challenges (M7, okay / good met rates, unchased):** at most 2 slices broken (37 / 44 %), take at most 1
-  pip (28 / 35 %), 4+ Trigger hits on units (43 / 45 %), 5+ damage to the Adjuster or kill it (39 / 38 %; Adjuster
-  fights only). All sit in the 20-50 % band.
-- **Rewards:** each drawn challenge names its reward type, drawn DOSE / defense card / other at 2 : 2 : 4 so fight
-  skill feeds the raid (M9; the port applies the weights to every challenge, logged as an open question). "Other" is
-  Cycles, a card, Firmware, a Daemon or **MEND** (+2 run HP at once, at most one MEND per fight). M3: MEND barely
-  moves survival (+0.1-0.4 points), so it is not the survival lever.
-
-### 2.12 Display (designer rulings)
-- **Spinner only.** Everything is drawn on the wheel, and nothing restates it as a grid.
-- **Display A for units:** cream HP segments, red hit chevrons, a cyan barrier bracket and a steel armor cap.
-  H's thin slice bars show slice HP.
-- **No raw numbers,** except on hover and the hero "lands → through" digits.
-- The landing preview is a bezel arc spanning the unit's landing sectors, with red diamonds for the HP that gets
-  through.
-- In combat, pink is for unit screens only, with the unit bodies darkened so the red chevrons stand out (ART_BIBLE
-  §3.22). The Cell's hot pink (§9.1) belongs to the city and HQ screens.
-- **Fight guard rails (V1j, critic R11):** an armed card's target list takes the soak rows' place (the two never overlap);
-  an END TURN whose preview leaves run HP at 0 or less shows "This END TURN loses the fight" and asks twice; hovering any
-  ring unit names it (display name and lineup code).
+### 2.9 Display rules
+- A card the player cannot play shows red with the reason.
+- In the real game fight types are masked: the street map shows only regular versus elite (`maskTypes`; the default is
+  ruled at gate G3). The wheel shows when the fight opens.
+- Statuses, segment types and junk are listed in Appendix A.4 to A.6.
 
 ---
 
-## 3. Campaign, Network Territory & Profile
+## 3. Campaign
 
-### 3.1 Network territory
-- **The network:** your **home server** plus **claimed Sites** with nodes installed, joined by Grid links.
-- **Claiming:** clearing a Site with a netrun makes it claimable. Installing a node costs Schematics and needs a
-  neighbor that is a Relay, Firewall Relay, Proxy Relay or the home server.
-- **Raids** run along paths from the Genome Core to home, through any links, locked links included (§7).
+### 3.1 The city and its sites
+A seed builds the city: 5 chains of 3 tiers of sites (tier 1 open; each won site opens the next tier of its chain),
+your HQ and the Corp HQ to the east. Our HQ is next to every tier 1 site and the Corp HQ is next to every tier 3 site.
+A site is in one state: open (corp-held), claimed (yours), contested (a raid front reached it undefended), or taken (the
+corp retook it; a short street reclaims it).
 
-### 3.2 Node types
-| Node | Effect | Install |
-|---|---|---|
-| Home Server | Integrity 50 (variants: bunker 70, fortress 100, ghost 50 with 3 ghost kit charges instead of 2, relay nest 50 with a third sentry each raid). Reaching 0 loses the campaign. | — |
-| Relay | Extends claim reach | 20 |
-| Firewall Relay | Extends reach. A won reclaim installs one for free. **Raid:** blocks the first beam of its spoke's type on its own Site (types by spoke: D, N, E, D, N, E …); not a home gate. | 30 |
-| Safehouse | One station slot. **Raid:** its stationed operative's card is always dealt into the hand and is wild: the player names its type when placing it as a sentry, and it then answers lines of that type (M11). | 20 |
-| Compiler Rack | Netruns launched next to it start with a bonus card offer (profile unlock) | 25 |
-| Vault Terminal | +3 Schematics per completed netrun, +2 next to a Firewall Relay (profile unlock) | 25 |
-| Proxy Relay | -1 Heat per completed netrun (profile unlock). | 25 |
+### 3.2 Win and lose
+Extract `hacksNeeded` (3) tier 3 hacks (a tier 3 site gives its hack when claimed) and the Corp HQ street opens (10
+layers, ending in its boss). Beating the boss wins the campaign. You lose when HQ integrity reaches 0, when the boss
+fight is lost, or when you have no operative left.
 
-- Repair costs 0.5 × install.
-- Against the Tide, a node matters as OK, DOWN or TAKEN, and an OK Firewall Relay or Safehouse adds its one raid
-  effect (above). M10: the wild Safehouse card is what puts careful play below okay (the M9 "always dealt" version
-  was inert); the Proxy Relay's raid line was inert and is cut. Integrity and asset slots have no raid effect.
-- **Upgrades** (30, then 60) raise a node's own effect one step each: Relay reach +1, Safehouse +1 station slot,
-  Compiler Rack +1 card in the offer, Vault Terminal +2 Schematics, Proxy Relay −1 Heat more. They have no raid effect.
+### 3.3 Heat
+Heat is the campaign-wide pressure. Clearing sites, extracting hacks, elites and remote runs raise it (`heatHack`,
+`heatElite`, `remoteHeat`, ...); a held raid vents it. Crossing 25, 50, 75 and 100 (`heatRaid1/2/3`, `heatPurge`) queues a
+raid. From the second mark every street fight gets more corp integrity (`heat50Hp`); from the third, raid strength
+rises (`heat75Pct`). Heat shows in the world (9.4).
 
-### 3.3 Site states
-- **OK:** the node works.
-- **DOWN:** hit once by a raid line. The node loses its effects until repaired at HQ. **One fall rule:** a DOWN Site
-  that is still DOWN when the next raid starts becomes TAKEN, so repairing it at HQ between raids saves it. A DOWN
-  Site hit again in a raid falls at once.
-- **TAKEN:** hit while DOWN, or fallen (above).
-  - The node, its assets and its stationed operative's post are lost, and the Site returns to the corporation.
-  - The Site adds an **INFECTED** card to the defense deck.
-  - A TAKEN Site can be **reclaimed** in one fight (§4.2). A win reclaims it at once with a free Firewall Relay, but its
-    INFECTED card stays.
-- **Stationed operatives:** an operative whose post Site is left DOWN and falls (the fall rule above) is **wounded**:
-  they return to the reserves and sit out the next netrun (§5.4). (M9: under the fall rule nothing goes TAKEN inside a
-  raid, so the old "goes TAKEN" wound fired 0.01 times per campaign; this version fires 0.05-0.09, because HQ usually
-  repairs first. The wound is a repair stake, not a frequent event.)
-- **Home:** the home server is repaired at HQ for 1 Schematic per point. (Patrols are cut: Rank comes from netruns and
-  clean defenses on post.)
+### 3.4 HQ integrity
+Our HQ has an integrity bar (max 20). Only a raid whose front reaches HQ damages it (7.6). One raid takes at most
+`hqRaidCapPct` (20) of the maximum. Integrity 0 is a lost campaign.
 
-### 3.4 Profile
-- **Permanent unlocks** are paid from the current campaign's Schematics: classes (80), home variants (40-80), nodes
-  (30) and corporations.
-- **ICE records:** the highest ICE cleared, overall and per corporation.
-- In the vertical, only the Breaker and Solace are live.
+### 3.5 Stationing and netruns
+- Each operative is **stationed** at HQ or at a claimed site (`stationCap` 1 operative per site, HQ unlimited). A new
+  campaign and every recruit start at HQ.
+- **Launch** a netrun from the station at a site next to it. From HQ an operative may also run **remote** at any open
+  site next to a claimed site, which adds `remoteHeat` Heat.
+- **Advance.** When a street is won the site is claimed (assets from the banked fights; the next tier opens) and the
+  runner may advance into it. No raid starts until that choice is made.
+- **Restation** (on the map only) costs Heat (`restationHeat`) or rising credits (`restationCost` + `restationStep` per
+  paid move since the last raid) unless the pin rule (`pinRule`) frees it. After a raid, everyone may regroup once for free.
+  If no operative can launch, everyone may fall back to HQ for free.
+- A lost runner leaves a dormant tap: the site stays claimed with nobody stationed.
+
+### 3.6 Profile, saves, restart
+Any move can be saved and loaded. Saves carry a version; a save from another version is refused with the reason. A
+fight or a raid can restart from its start (same seed). A session log records the moves.
 
 ---
 
-## 4. City Grid, Netruns, the Bloom & Heat
+## 4. The street (a netrun)
 
-### 4.1 City Grid (Solace)
-- **32 Sites:**
-  - home, linked to 10 T1 Sites;
-  - 8 chains T1 → T2 → T3, with every T3 linking to the boss, the **Genome Core** (T4);
-  - 4 Heat-objective Sites: −5, −5, −8 and −8 Heat, each once.
-- **Exploit Sites:** `t2_intel`, `t2_breach` and `t2_virus`, one Exploit each.
-- **Two T1 Sites** (`t1_i`, `t1_j`) open Heat-objective Sites instead of a T2.
-- **Locked cross-links** open all at once when the Intel Exploit is taken.
-- **Launching a netrun:** any corporate Site that touches your territory, any TAKEN Site (a reclaim), or a claimed
-  Exploit Site whose Exploit you no longer hold (a re-take run).
-- **Minimum winning path: 8 runs (a floor, designer 2026-10-29; M7: no policy wins in under 8, a careful rush wins in
-  exactly 8 about half the time, Heat 43 at the end; the M9 sim's fastest win is 10):** no route may win faster, so speed runners cannot
-  cheese the campaign. It is not a pacing target. **Average campaign: about 15 runs.**
+### 4.1 Shape
+A site visit is one street: `streetDepth` (8) layers (`hqDepth` at the Corp HQ, `reclaimDepth` for a reclaim) of
+`streetMin`..`streetMax` nodes (2 to 4), each linked forward to one to three nodes of the next layer; every node of a
+layer is reachable. The last node is a SERVER RACK (the BLOCK SERVER boss at the Corp HQ); layer `rackMid` holds a mid
+RACK. Elites appear on layers `eliteFrom`..`eliteTo` (`elitePct`, more at the first raid mark), one MAINFRAME on layers
+`mfFrom`..`mfTo`, more MAINFRAMEs (`mfExtraPct`) and TERMINALs (`terminalPct`) in layers with two or more fights. Each
+fight node has a corp wheel: tier 1 uses the three basic wheels; tier 2 and up use every wheel, at most `archMax` of
+each. From tier 2 a layer may hold a counter wheel (`counterPct`), never the only way through.
 
-### 4.2 Netrun map
-- **7 layers**, 2-4 nodes each, and a single final node. Each node has 1-2 forward edges.
+### 4.2 Run health
+The runner starts at `runHp<class>` (Fixer 33, Gunner 30, Hacker 27, Sapper 30) plus `runHpPerLv` (2) per level above
+1, less the max-health cost of a unique in the deck, and carries it over the whole street: **no refill**. It heals at a
+MAINFRAME (a patch: `patchHeal` for `patchCost`, `patchStep` more each time), a TERMINAL (`termHeal`) and the mid RACK
+(`rackHeal`).
 
-| Node | Content | Heat |
-|---|---|---|
-| Router | Fight | 0 |
-| Elite Router | Elite fight; every Elite you defeat also adds one GUARD card to your raid defense deck (§7.2); its reward always offers a choice: one Firmware chip (§6.1) or one typed defense card (D GUARD, N JAM or E SHIFT) added to the defense deck for the campaign, so a hungry route can protect the network | +2 |
-| Server Rack (one optional node in layer 4, every map has a path around it; the final Rack in layer 7) | Elite-strength fight plus capture: banks Schematics 16 / 26 / 42 / 74 by tier and banks assets. The layer-4 Rack always offers the same chip-or-defense-card choice and also offers a Daemon. The final Rack holds the Site's objective. | final Rack only: 2 / 3 / 5 / 8 (the layer-4 Rack adds none) |
-| Terminal | Event | varies |
-| Mainframe (one, layers 3-5) | Shop: cards, Firmware, Daemons, tower slices, card removal (no DOSEs: a DOSE is one object, from the defense deck) | 0 |
-| REST (one in layers 4-5, sometimes a second) | PATCH: heal 30 % of run HP (9 of 30, §2.10). Or REWIRE: swap the Firmware on two tower slices. | 0 |
-| WORKSHOP (T2+) | Buy 1 of 3 tower slices to replace one of yours | 0 |
-| CACHE | Cycles and a card offer | 0 |
+### 4.3 Fights and rewards
+A won fight pays credits for segments held over the per-type cap (`creditsPerSeg`, at most `creditsOverCap`); an elite
+or the mid RACK adds `heatElite` Heat. The reward is 3 cards (`rewardClass` of them from the runner's class pool; rarer
+when rich: elites and racks), 2 implants after an elite or rack, a POWER pick on the last tier 3 RACK (`bossPrep`) and the
+unique roll there.
 
-- **Guarantees:** layer 1 is all Routers. Layers 3-6 have about one Elite each, and Terminals fill about 25 % of the
-  rest.
-- **Pacing:** about 5 fights plus events, about 15 minutes in all.
-- **Rewards:**
-  - A won fight pays Cycles: 15-25, or 30-40 for an elite, × 1.7^(tier−1).
-  - It also offers a choice of 3 cards, plus any star rewards (§2.11). An offer skips the card kinds the deck already holds
-    twice (config `card_offer_max_copies`); it fills from them only when fewer than 3 kinds are left (V1j).
-  - 40 % of fights drop an asset, which is unbanked until a Rack capture or the end of the run.
-- **The final Rack's lineup is printed on the map from launch** (it is fixed), with a danger label: low, mid or high.
-- **Jack out:** two points (R2, designer 2026-10-30, M11 `PK_j12_Y`): after ANY node of layer 4 (a REST heals first)
-  with run HP below 12, and after the layer-6 node (the last before the final Rack; a REST heals first) with run HP
-  below 9. The operative may end the run. (M9 had cut the layer-4 point: it carried a third of the novice lift, novice
-  survival 33.8 → 25.6 %, okay 87.9 → 87.1 %; it is back, with the home hit re-tuned, §7.) They keep their build and
-  everything banked; the Site is not cleared, Rank does not rise, and no death Heat is added. Measured: a sensible
-  threshold is below 9 HP; under E12 the two-point version lifted novice survival from 10 % to 33 % (25.6 % with the single layer-6 point, M9) and costs good and okay
-  players 4-8 points of clears (M1, §2.10). A player who counts on jacking out and routes into extra Elites does worse (N1b "credit"
-  planner), so the exit is a fallback, not a plan.
-- **Death** is reaching 0 run HP, being CAUGHT by the Bloom, or abandoning the run anywhere else.
-  - The operative is lost for good, with everything unbanked: Cycles, cards, Firmware, Daemons and assets.
-  - The campaign gains 10 + tier Heat.
-- **Completion:**
-  - The operative returns to full HP and keeps their deck, Firmware and Daemons.
-  - Cycles convert to Schematics at 40:1 (Racks are the Schematics source; Cycles are for the run's shops).
-  - Rank +1 if the clear counts for Rank (§5.3: the operative's highest open tier).
-- **Reclaim:** reclaiming a TAKEN Site is a single fight with tiny rewards and no Rank check. It counts toward the raid
-  cadence.
-- **The Virus Site** plays a 9-layer culture-garden run: 4 layers outside, 5 inside. The target is the Exploit Rack.
-- **The breach** of the Genome Core is an HQ ladder:
-  - a Clinic Gate plus 9 rungs of two rooms, WARD and BILLING;
-  - moving across to the other tower costs Bloom pace;
-  - rung 9 holds mini-bosses;
-  - ward rests on rungs 5 and 8 push the Bloom back and heal 30 % of run HP (9), like a REST;
-  - **budget:** 7 fights (6 Routers with the Adjuster and 1 Elite), then a mini-boss Rack and the Genome Core. A T4
-    veteran (okay) survives 60 / 38 / 22 % at 0 / 1 / 2 INFECTED (M8: the breach's waves are T4 at the full ring, 3
-    units, and the Adjuster has 12 HP; with the 2026-10-29 Trigger rule the old ladder gave 96 %). CLEAN before the
-    breach is a real decision.
+### 4.4 Uniques and implants
+Every tier 3 RACK visit counts toward the unique roll; the chance is `uniquePct1/2/3` (33 / 66 / 100 %), one per
+campaign (`uniquePerCampaign`); the offer (`uniqueOffer` uniques) leads with the build that dominates the deck. A unique
+is a standing power with a cost (junk cards, max health, ...). Implants are passive items; each has a price by value
+that never rises. Both are listed in Appendix A.2 and A.3.
 
-### 4.3 The Bloom (Solace's virus front)
-- The Bloom is a front that chases the operative through the netrun. It is measured in thousandths of a layer, and the
-  gap is layer minus front.
-  - **Start gap by tier:** 5000 / 4750 / 4500 / 3750 (the HQ ladder: 3000, to be re-run). The Bloom's share of tier
-    difficulty comes from the start gap alone (combat tiers are §11.5).
-  - **Movement (one pace):** a flat 400 on every node entry, plus 210 per fight turn when a fight ends. It never moves
-    inside a fight.
-  - **Heat:** each band speeds it: × 100 / 105 / 110 / 120 / 130 %.
-- **Bands:**
-  - CREEPING;
-  - CLOSE: a gap of 2000 or less;
-  - CATCHING: 1000 or less;
-  - CAUGHT: 0 or less. The operative dies (§4.2).
-- **INFECTED cards no longer move the Bloom** (designer 2026-10-29, Q2): they reach the netrun as Bug cards instead
-  (§7.4), which every tier feels.
-- **Measured** (Bloom retune N1, 4000 generated paths, Waves fight lengths; the 2 / 4 INFECTED columns predate Q2;
-  since Q2 INFECTED no longer moves the front, so only the 0 column applies): mean DOSEs needed at 0 / 2 / 4 INFECTED:
-  T1 COOL 0 / 0 / 0 (the front closes about half the start gap); T2 FLAGGED 0.04 / 0.14 / 0.14; T3 HUNTED
-  0.44 / 0.84 / 0.84; T4 HUNTED 1.08 / 1.59 / 1.59. PURGE at T3-T4 needs 1.3-2.5.
-- **DOSE (one object, a stolen antidote sample, §7.4):** a DOSE spent in a netrun pushes the front back 1000, up to a
-  maximum gap of 5000. The operative carries DOSEs taken from the defense deck at launch (up to 2). Unspent DOSEs return to the deck when the run
-  ends; a death loses them.
-- **Exploit keys:**
-  - Virus: all pace × 75 %;
-  - Intel: fight-turn pace × 50 %, and it shows the exact gap at every node;
-  - Breach: a one-time setback of 1000 on the first entry, and the cross toll in the HQ ladder is free.
-- **Source:** `docs/design/v2/bloom_n1/` (model and tables). Virus and Intel multiply the same paces.
+### 4.5 MAINFRAME and TERMINAL
+A MAINFRAME offers 3 cards (flat price per rarity, `priceCard<rarity>`), one implant for sale, upgrades (+ then ++,
+rising per operative use), removals (rising, never below 6 cards), transforms, implant upgrades (rising per implant
+upgraded) and patches. The first visit of a tier 1 site gives one free card action. A TERMINAL offers an implant, a heal,
+or two free upgrades.
 
-### 4.4 Heat
-- **The meter:** one campaign-wide meter, 0-100. Netruns, raids and HQ purchases add to it. There is no in-fight
-  meter.
-- **Bands:** COOL 0-24, NOTICED 25-49, FLAGGED 50-74, HUNTED 75-99, PURGE 100 (ICE 17: 90).
-- **MAJOR levels** 25 / 50 / 75 and PURGE 100 each flag a Tide raid, queued when the netrun closes (§7.1). A level
-  re-arms once Heat falls 10 below it, so it can fire again. Only Heat crossed during a netrun or at HQ flags a
-  level; Heat gained inside a raid never queues one. The first raid after PURGE hits home for 44.
-- **One band table** (the only place band effects live; §4.3 and §7 point here):
+### 4.6 Prices
+Repeatable actions rise per use; cards cost a flat price per rarity; implants are priced by value and never rise;
+uniques have costs. There are no hired guns.
 
-| Band | Netrun | Bloom pace | Raid: known beams / home hit / clean Schematics |
-|---|---|---|---|
-| COOL 0-24 | — | ×100 % | 1 / 12 / 8 |
-| NOTICED 25-49 | one extra Elite on each netrun map; the Mainframe has one item fewer | ×105 % | 1 / 20 / 8 |
-| FLAGGED 50-74 | the Adjuster runs 2 Routers in 3 (§2.5; greedy +11-18 % HP per normal fight) | ×110 % | 1 / 26 / 12 |
-| HUNTED 75-99 | the Adjuster runs every Router | ×120 % | 2 / 44 / 18 |
-| PURGE 100 | as HUNTED | ×130 % | 3 / 48 / 25 |
-
-  ICE 7 moves the Adjuster rule one band earlier. The raid hand does not grow with Heat (§7.2).
+### 4.7 Banking and loss
+Credits and fights are unbanked until a RACK banks them (and the deck as it stands). A lost fight loses the unbanked loot
+and adds `heatDeath` plus tier Heat. The safety net (once per campaign) restores the deck of the last bank; otherwise
+the operative is **lost for good** (runner loss is permanent).
 
 ---
 
 ## 5. Operatives
 
 ### 5.1 Model
-- An operative has a class, a tower (6 slices), a starting deck, run HP and 4 RAM per turn.
-- Permadeath. HP carries between fights within a netrun; survivors heal fully at HQ.
+Each operative has their **own deck**, a class, rolled traits, starter weapons, a level, XP and talents. At the start you
+pick 2 of the rolled operatives; recruits join from the map (free while the cell is short of `crewPlaces` (4), else
+`recruitCost` credits). Losing an operative is permanent. Between raids an operative keeps level, XP, talents, their
+starter weapons' stars and their best merged drafted weapons (one more with PACK RAT).
 
-### 5.2 Classes (vertical: the Breaker only)
-| Class | Tower | Deck | Station card (Tide) |
-|---|---|---|---|
-| **Breaker** | BURST, SHIELD, TURRET, SHIELD, BURST, REPAIR | §2.7 | D GUARD |
+### 5.2 Classes
+There are four classes: Fixer, Gunner, Hacker and Sapper. Each has a netrun passive, a starter deck, a class card pool
+and a raid role (Appendix A.11). A class is a weapon type plus a card type that work together.
 
-- **What a class is:** a tower, a starting deck with 1-2 exclusive cards, and a station card. A class passive on a
-  Waves hook comes later.
-- **Parked:** Ghost, Rigger, Botnet and the alternates are parked until the vertical is great. Their v0.9 wheel
-  designs stay on main.
-
-### 5.3 Rank
-- Rank = netruns completed at the operative's highest open tier (a lower-tier clear or a jack out does not count),
-  plus clean defenses on post (§5.4). **Rank-up reward (vertical):** at Rank 2 and at Rank 3 the player picks one of:
-  an extra Firmware socket (capacity only: a second chip on a slice); a slice refit (SHIELD → BULWARK, +1 block); or an
-  upgraded station card (a GUARD that shields its Site for 2 beams). M9 (role policy: rank up on post → station card,
-  by running → refit): only the refit moves outcomes (about −1.5 points of loss, ×0.89 later-fight HP per refit); the
-  socket and the 2-beam card measure as inert, so the choice is real in structure and thin in content (content pass). Ranks 0 / 1 / 2 / 3 give access to tiers T1 / T2 / T3 / T4. The breach needs Rank 3.
-- Veterans keep everything they earned (deck, Firmware, Daemons). Tiers do not scale to the operative: a netrun's
-  tier is its Site's tier, and the build is what lets a veteran survive it (§11.5). Measured: under E11 a typical
-  veteran (shot chips plus FREE SOAK) played T2-T4 at T1's cost (B1); under E12, with the retuned T3 / T4, it sits at ×1.21-1.31 of T1
-  (M1, §11.5).
-- The v0.9 rank rewards (inner ring, hub upgrade, segment swap) are cut with the wheel.
-- **Rank levers (future content).** Each rank-up can grant one reward from a class's rank table. These levers exist
-  in the structure; their content comes later:
-  - an extra live Firmware socket;
-  - a tower slice refit, such as SHIELD to BULWARK;
-  - an upgraded class passive;
-  - an upgraded station card, such as a GUARD that shields its Site for 2 beams.
-- **Stake:** a veteran's death loses tier access as well as the build. That is the roster stake.
-
-### 5.4 Stationing & roster
-- **Stationing:** between netruns, a surviving operative can be stationed on a Safehouse instead of running. While
-  stationed, they add their class card to the raid's defense deck (§7.2).
-  - **On post until the next raid:** a stationed operative cannot run netruns, and can be recalled only after the next
-    raid closes.
-  - **Clean defense:** if that raid is a clean defense (§7.3), each operative on post gains +1 Rank.
-  - **Wounded:** if their post Site is left DOWN and falls, they sit out the next netrun (§3.3).
-  - So stationing trades a netrun (Cycles, build, Rank by running) for raid safety and slower, safer Rank.
-- **Start:** 2 Breaker rookies, 20 Schematics and the standard home server.
-- **Recruits:** 15 Schematics at HQ, or free when no one is alive.
+### 5.3 Weapons and merging
+Weapons are drafted and bought (Armory, resupply, lockers). Three copies of the same weapon at the same star merge into
+the next star (two with ARMORER); a starter counts and is the survivor. A star 4 result costs `s4Fee` credits. Merges
+can be done at any time on the city map and in raid setup.
 
 ---
 
-## 6. The Build: Firmware & Daemons
+## 6. The build: cards, implants, uniques
 
-**Rule:** Firmware changes what one tower slice does. Daemons are run-wide rules on Waves hooks: Trigger, the kill
-refund, soak, Brace, growth, the lineup, stars. Rule-breaking Daemons are expected.
-
-### 6.1 Firmware (one socket per tower slice)
-- Firmware chips are slice upgrades: more pips, an extra shot, a block bonus, or a rider on landing or on a Trigger
-  passing through.
-- REST REWIRE swaps the Firmware on two slices.
-- The list is written after the enemy design pass, with the reward slices of §2.6 as the first set.
-- **Sizing rule (B1 under E11, placeholder chips):** one +1 gun shot chip is worth about ×0.83 of a normal fight's HP loss at
-  T3 and ×0.64 at T4; a +1 block chip is weaker (a veteran built on block chips is still ×1.26-1.31 above T1). The
-  chip list must be written against this: about one shot-chip-equivalent per tier step keeps a veteran level.
-
-### 6.2 Daemons
-- **Scrubber** carries over: capturing a Server Rack removes 1 Heat instead of adding it.
-- New Daemons key on Waves events (B1 placeholder FREE SOAK, the first soaked landing each fight costs no chip:
-  ×0.88 at T3): the first soak of each fight is free, a kill refund also draws a card, a Brace also
-  chips the unit, a Twist on a Trigger turn costs nothing, and so on.
-- The list is written after the enemy design pass.
-
-### 6.3 Acquisition
-- **Fights:** card offers, star rewards and some Firmware.
-- **Terminals:** events.
-- **Mainframes:** everything, for Cycles.
-- **WORKSHOPs:** tower slices.
-- **Server Racks:** a Daemon offer and Schematics.
-
-### 6.4 Build diversity levers (future content)
-The vertical ships a thin build on purpose. These are the axes that content will widen:
-
-| Lever | What varies | Where it is gained |
-|---|---|---|
-| Tower layout | Slice kinds (gun, shield, utility) and their order around the tower | Class (start), WORKSHOP, rank refits |
-| Slice kinds | New abilities, such as RAILGUN, THORN, MIRROR, BUFFER and future slices | WORKSHOP, Mainframe |
-| Firmware | One socket per slice: pips, shots, block, landing or Trigger riders | Fights, Mainframe, Racks |
-| Daemons | Run-wide rules on Waves hooks: Trigger, refund, soak, Brace, growth, lineup, stars | Racks, Mainframe, events |
-| Cards | Two families: **tower cards** (turn the tower, Brace) and **wave cards** (bend the waves: Shove, Pull, Twist, Scorch, Trigger), plus damage. New cards go into a family. | Fight offers, Mainframe; removal at the Mainframe |
-| Class | Tower, starting deck, 1-2 exclusive cards, a passive on a Waves hook, a station card | Profile unlocks |
-| Star rewards | Each challenge names its reward type, so a player picks which build axis to fight for | Fights |
-
-A build is meant to lean toward one plan, such as turning the tower, bending the waves, Trigger chains or soaking.
-Rewards offer choices along these axes, not flat stat increases.
+There are 12 **builds** (card families with a capstone, support implants, an answer set and the corp wheel that counters
+them). Every build must be winnable and every build countered; the corp's counter wheels exist for that. Reference
+decks per build and tier (`ref_decks`) are the tuning target: an OK reference deck should win, losing 10 to 20 %; an
+overpowered deck losing 0 to 5 % is fine. Build diversity levers are in the data (`levers.json`). Lists: Appendix A.1,
+A.2, A.3, A.11.
 
 ---
 
-## 7. The Infected Tide (raids)
+## 7. Raids (PROVISIONAL, not designer-approved)
 
-Solace's raid. It is a card-planned defense of your Sites against lines from the Genome Core, and every outcome is
-exact before you commit (**locked**: preview = result). The rules live in `scripts/core/solace_tide_*.gd` and the
-tide keys in `campaign_config.tres`. This section describes the v2 rules; the code still has some old ones (§13.12 port list). The raid design pass owns raid
-frequency and difficulty.
+### 7.1 When
+A raid is queued when Heat crosses a mark (25 / 50 / 75 / 100). There is **no raid inside a street**: a threshold
+crossed mid-street stays queued and fires when the street ends (after the claim and the advance choice).
 
-### 7.1 When raids fire
-- After every netrun closes, completed or not, a raid is queued if a MAJOR Heat level was crossed since the last check,
-  or if **R Heat has been gained since the last raid** (R = 13, config `tide_raid_heat_step`; gains only, so sinks and
-  clean defenses don't delay it), or, as a backstop, if **5 netruns** have passed since the last raid. At most one raid
-  is pending. So raids follow what the player did: Elites, Racks and deaths bring the next raid closer.
-- **Story** beats can queue a raid, as can **retaliation**: taking an Exploit at Heat 50 or more.
-- Claiming Sites and building nodes never queue a raid.
-- **The first raid waits for a live Site** (V1j, critic R11): while no claimed Site stands OK the first raid (story or
-  otherwise, not the Core raid) is not queued, because PLAN places sentries on live owned Sites and a raid with none is a
-  flat hit with no decision. The cadence keeps counting, so the story raid queues at the first netrun close after a Site is
-  claimed.
-- A raid never interrupts a netrun: it is queued (when the netrun closes, or at a map return mid-run) and the netrun only says
-  a raid is waiting. The player meets it by zooming out to the city (GRID VIEW), where the same tide screen plays it; zooming back
-  in resumes the run where it was. A raid never opened mid-run plays at HQ. Each raid draws from a stream
-  seeded by the campaign and the raid index, so a reload resumes the same raid.
+### 7.2 Target and route
+Target: the claimed site with the most launches since the last raid (ties: smaller site id), else the latest claimed
+site, else HQ. The route is the target, then the claimed sites on its shortest street path to HQ (at most
+`routeMaxStops` in all), then HQ. Heat 100 is a normal, stronger raid (`routeRule` 1): there is no recall.
 
-### 7.2 The raid
-- **Lines:** every line starts at the Genome Core and has a type: D, N or E.
-  - A **ROUTE** ends at home and can hit it, once per raid.
-  - A **STREET** stays on one spoke.
-- **Order:**
-  1. **SPREAD** (every raid after the first, §7.4).
-  2. **Draw the lines:**
-     - **Known beams:** 1 plus one more at Heat 75 and another at 100. In the first 4 raids they are ROUTEs; after
-       that, STREETs aimed at your most-owned paths.
-     - **Sealed A and B:** two of 3 candidate ROUTEs, drawn from the paths through the most owned Sites. B is the
-       corporation's pick of the remaining two.
-     - **A hunter:** a STREET.
-  3. **HAND:** 5 cards from the defense deck at every Heat (Heat scales the attack, never the defender's answers). A
-     Safehouse's station card is always dealt (§3.2). (M10: dealing Elite / Rack cards first was inert and is cut.)
-  4. **PLAN:** the 3 candidate ROUTEs' types are printed. Place up to 2 hand cards as sentries on live owned Sites on
-     this raid's lines. **Home gate:** a sentry on the last owned Site before home on any of this raid's ROUTEs also
-     guards home against every ROUTE of its type (M9; a literal one-line gate measured inert). You may also place the
-     ghost on home, which uses a kit charge (2 to start) and adds +5 Heat.
-  5. **RESPONSE:** once the known beams show, pick one response, each +2 Heat except HOLD:
-     - HOLD;
-     - SHIFT (with a SHIFT card: move a sentry, or bend a known beam; was REDEPLOY and DIVERT);
-     - JAM (with a JAM card: cancels the hunter).
-     (DEPLOY and JAM_B are cut: three responses, HOLD / SHIFT / JAM.)
-     The Heat a RESPONSE row shows is the raid's net Heat, not the card's +2 alone: the card response +2, a clean
-     defense −5 (§7.3, a DAMAGED raid can be clean) and the ghost +5 are summed (V1j, critic R11: HOLD −5, JAM −3,
-     SHIFT −3 on a clean raid is HOLD 0 + clean −5, or +2 − 5). The row's tooltip names the three causes.
-  6. **Resolve:** the known beams, then sealed A, sealed B and the hunter. For each line:
-     - A sentry of the same type blocks the line and shields its Site from the next beam.
-     - Otherwise each live, unshielded Site on the line is hit: OK becomes DOWN, and DOWN becomes TAKEN.
-     - A ROUTE that reaches home hits it.
-  7. **Close:** apply the fall rule (§3.3), record the outcome, then the HQ step.
-- **The ghost is the one home shield** (SACRIFICE is cut: two home shields were one too many).
-- **Defense deck:**
-  - It starts with 8 cards: D GUARD ×2, N GUARD ×2, E GUARD, D SHIFT, E SHIFT and N JAM.
-  - Banked assets each add a typed card: Turret D GUARD, ICE Lock N JAM, Decoy E SHIFT.
-  - **Each Elite you defeat adds one GUARD card to your raid defense deck (its type drawn at random from the types of GUARD cards already in the deck), up to 8 per campaign; the card is dealt by the normal draw** (R3, M12 payoff 3; the post-fight reward sheet names it).
-  - Each stationed operative adds their class card.
-  - INFECTED and DOSE cards are dead draws; at most 2 INFECTED cards are dealt into a raid hand (the rest stay in the
-    deck and still count for CITY LOST), so a losing city cannot spiral through its own hand. DOSEs do not shield the city from CITY LOST; they are spent at SPREAD or carried into a netrun.
-- **Automatic defense:** with no plan, the least-damage outcome under HOLD is played.
+### 7.3 Layout and rounds
+A stop is a small fight on a street layout: a cross of lanes of `siteRaidRadius` cells meeting on the site, a core cell
+behind it, `siteRaidRounds` (3) rounds of the first waves, thinned and weakened by tier (`siteRaidWavePct<tier>`,
+`siteRaidHp<tier>`). A layout is legal only if the validator accepts it. A raid on a layout of the library
+(Appendix A.10, used by scenarios and reference crews) has `ROUNDS` (5) rounds of `TICKS` (8) ticks.
 
-### 7.3 Outcomes
-- **Tiers:**
-  - BREACHED: home reaches 0, and the campaign is lost;
-  - DAMAGED: home is lower;
-  - SITES LOST: 2 or more Sites newly DOWN, or 1 or more newly TAKEN;
-  - otherwise HOLDS.
-  The tier names the worst thing that happened; "clean" (below) is a separate test, so a DAMAGED raid can still be
-  clean (home hits are structural, M8).
-- **Home damage per hit** by Heat band at launch: 13 / 20 / 26 / 44, and 48 for the PURGE raid (monotone; R3 raised the first band 12 -> 13 with the Elite GUARD card; R2 re-tune
-  with the layer-4 jack-out (§4.2), M11 `PK_j12_Y`; M9 was 8 / 15 / 20 / 36 / 44 and M8 5 / 10 / 13 / 29 / 35 with home
-  hit in 80 % of raids). A story raid hits for at least the band-2 value (26). A home hit costs integrity only: INFECTED
-  cards come only from lost Sites, so every Bug
-  names a Site the player chose not to guard or repair.
-- **Clean defense** (no Site TAKEN and at most 1 Site newly DOWN; a home hit still counts as clean; M8. M9: clean is
-  24 % of raids under the re-tune; ≤ 2 DOWN would give about 36 % but eases loss about 4 points, so it is kept at ≤ 1):
-  - +8 / 8 / 12 / 18 / 25 Schematics by band;
-  - −5 Heat (a clean defense cools the Cell's trail);
-  - a raid-win event.
+### 7.4 The briefing
+The briefing sets each defense slot's kind (a slot off its own kind costs after `slotFree`), may **evacuate** the target
+(the site is lost, no fight, the operative returns to HQ) and brings credits. Operatives fight where they are stationed:
+the target's operative defends, operatives at claimed neighbors **support** (docked on sockets within their reach; a
+supporter's weapon deals reduced damage `dockSupPct` and may be replaced by the defender's weapon), the rest sit out. A
+raid with no operative runs with slots only.
 
-  Anything else pays nothing, though ghost and response Heat still apply.
-- **CITY LOST:** checked when a raid closes: 5 or more INFECTED cards in the defense deck lose the campaign (M10: 3-4 %
-  of campaigns; ≥ 4 gave 5-7 %). The HQ step warns at 3 and 4, and CLEAN is the answer.
+### 7.5 A round (8 ticks)
+1. The round's wave enters the corp list; units enter staggered along their lanes.
+2. For each tick: ranged corp units shoot first (a DECOY takes the shot if in reach); every operative weapon, turret
+   and sentry acts in spot order, each shot picking the nearest live unit in reach; corp units move every `stepTicks`
+   ticks (a wall stops them and takes their smash pressure; devices on a cell trigger: MINE, TAR, SHOCK, LURE, GATE,
+   CLAYMORE); a unit reaching the end breaches the core.
+3. Walls take pressure, menders heal, the frame is recorded.
+4. Round end: the front moves, kills pay credits and XP, devices overrun by the front are lost, a claimed site the front
+   reached with no defender is contested, then income, interest and the next shop.
+Weapons, mods, devices, emplacements, traits, talents, roles and chains are in Appendix A.8, A.9 and A.11. The raid
+forecast is the same round resolver run on a copy: it equals the real round.
 
-### 7.4 INFECTED, DOSE, SPREAD
-- **SPREAD** runs at the start of every raid after the first (DOWN Sites still DOWN at this raid's start fall first, §3.3):
-  up to 2 DOSE cards are spent, each removing an INFECTED card. SPREAD adds no INFECTED of its own (M9: a lost Site was
-  counted twice; cutting it alone drops CITY LOST from 2.1 to 0.2 %; with the whole M9 package it is 0.0 %).
-- **DOSE** is one object everywhere: a card in the defense deck. DOSEs are added after every 4th closed netrun and
-  from stars. They are never sold. Each one is spent once: at SPREAD (above), or carried into a netrun to
-  push the Bloom back (§4.3). Keeping DOSEs home protects the city; carrying them protects the operative.
-- **CLEAN** at HQ removes one INFECTED card for 10 Schematics.
-- **INFECTED cards ride into every netrun as Bug cards:** at launch the operative's combat deck gains one Bug per
-  INFECTED card in the defense deck, counting at most 2, each named after its INFECTED Site. A Bug (the ICE 11 card) costs 0, takes its draw with no
-  replacement, drains 1 RAM that turn and exhausts. They also add +25 % Genome Core HP each at the breach, counting at
-  most 2.
-- **Measured (M2, E12, jack out on):** okay play at T1 loses ×1.29 / ×1.32 per normal fight with 1 / 2 Bugs (12.4-12.7 %
-  of run HP, still in the 8-15 % band); survival 86.5 → 82.6 / 85.8 %, clear 79.6 → 73.4 / 73.5 %. At the retuned
-  T3 (M7) each Bug costs 1-4 points (survival 88 → 87 → 84 %). Novice T1: 33 → 27 → 22 %. So a lost Site costs the next netrun about a
-  quarter of a tier step, felt at every tier. CLEAN or a DOSE at SPREAD removes it before it rides out; left alone,
-  INFECTED adds about +0.7 deaths and +1 Heat per average campaign (raid count unchanged).
+### 7.6 Aftermath
+- A site stop that falls (the target is contested or its core breached) retakes the site: it becomes **taken**, its
+  operative falls back to HQ. The raid carries its surviving units (and a share of the breachers) on to the next stop.
+- HQ integrity is damaged **only by units that reached HQ** at the HQ stop: `routeHqDmg` per unit, capped (3.4). A raid
+  that held at its first stop never touches HQ.
+- A held raid vents Heat, pays `creditsClean` and offers relics; a raid with any fallen stop is graded overrun (Heat
+  vents as an overrun raid, no relic). Credits and XP are kept at each stop.
+- Retake: contested sites become taken (`retakeMax` per raid, `retakeHeat` Heat). Take-back: the last claimed site on
+  the route is retaken when a raid reaches HQ (`raidTakeBack`).
 
-### 7.5 HQ step after a raid
-Repair home (1 Schematic per point), repair DOWN Sites (0.5 × install), or CLEAN (10). (COOL is cut, M10: buying
-Heat down was inert at campaign scale; Heat falls through clean defenses and Heat-objective Sites.)
+### 7.7 Readability (binding for the screen)
+A raid must be readable on a phone-sized screen: the designer will not judge the rules until the screen is readable
+(PORT_SPEC section 7.3, ruling 2026-11-13).
 
 ---
 
@@ -655,354 +307,515 @@ Heat down was inert at campaign scale; Heat falls through clean defenses and Hea
 | Transhumanist Dread | The overarching story, implants, the AI twist | AI Observer |
 | — | Corporate messages, raid warnings, data dumps | Corpo |
 
-Original slang lexicon (living list):
-- *leash*: a subscription implant;
-- *subbie*: the corp word for a customer, and a street insult;
-- *bricked*: an implant shut off for non-payment;
-- *ghosting*: running without leaving traces.
-
-Do not borrow slang from existing cyberpunk IP.
+Original slang lexicon (living list): *leash* (a subscription implant), *subbie* (the corp word for a customer, and a street
+insult), *bricked* (an implant shut off for non-payment), *ghosting* (running without leaving traces). Do not borrow slang
+from existing cyberpunk IP.
 
 ### 8.2 The Cell & DISPATCH
-- The player is the Cell's unseen leader. Orders come through **DISPATCH**, an encrypted handler everyone assumes is
-  human.
-- DISPATCH is a rogue AI using the Cell to destroy its competitors.
-- Hidden clues across campaigns: replies before messages are sent, impossible timestamps, stolen data mentioning a
-  buyer who profits from every collapse, and a voice that slowly shifts from human to machine.
-- DISPATCH text is always a clean CRT terminal feed (red accent, ART_BIBLE v2 §1.2), never a sticker or pencil.
+The player is the Cell's unseen leader. Orders come through **DISPATCH**, an encrypted handler everyone assumes is human.
+DISPATCH is a rogue AI using the Cell to destroy its competitors, with hidden clues across campaigns. DISPATCH text is
+always a clean CRT terminal feed.
 
-### 8.3 Solace Biosystems (the vertical's corporation)
-- **The corporation:** Solace sells software for life-critical implants as the **Continuum** subscription. Prices just
-  rose, and missed payments get implants bricked. Its answer to the Cell is to infect the city and sell the antidote.
-- **In the rules:**
-  - The Bloom chases operatives inside its systems.
-  - Lost districts become INFECTED cards in your own deck.
-  - Doses are stolen antidote samples.
-  - The Genome Core grows stronger the more the city is infected.
-- **In a fight:** the operative is jacked in, and Solace's medical security software answers in waves of security programs against
-  the rig: Packets, Worms, Glitches, Payloads, the Claims Adjuster. A Solace identity for its units (self-healing,
-  dosage) comes with the enemy design pass.
-- **Exploits:** Intel (pricing memos), Breach (disable the kill switch), Virus (an open-source patch that frees
-  implants).
-- **Final server:** **The Genome Core** (id `renewal_engine`).
+### 8.3 Solace Biosystems (the first corporation)
+Solace sells software for life-critical implants as the **Continuum** subscription; prices rose and missed payments get
+implants bricked. One corporation at a time: Solace first, the others hibernate. Fight wheels, plans, doctrines and units
+are **generic content** every corporation can use; Solace identity comes through art (corp color and material). The Bloom
+remains a street look owned by the art pass; it has no rules. All corp HQ fights and designs are stubbed until the
+Solace design pass. Final server in the old design: the Genome Core.
 
-### 8.4 Story beat paths (locked structure)
-- Each corporation has 5-6 hidden story paths, and one is chosen at random at campaign start.
-- Beats reveal in the order Exploits are collected. Extra Exploits unlock bonus beats, and the final boss delivers the
-  finale.
-- Solace paths: Recall Notice, Clinical Trial, Terms of Service, The Cure, Ghost Patient (foreshadows DISPATCH),
-  Hostile Takeover (foreshadows the next corporation).
-- A beat may trigger a story raid.
-
-### 8.5 Other corporations (parked)
-Meridian Freight Systems, Halcyon Civic, Orbital Commons and the REBEL_CELL finale are parked until the vertical is
-great. Their v0.9 designs, built on the wheel, stay on main for reference. **Halcyon hibernates** (R1, 2026-10-30): its Eye rules (including rule 16, Heat alert for a fight won inside the Eye), content and tests stay in the tree, not ported to Waves and unreachable from a Solace campaign, until the Halcyon design.
-
-### 8.6 Delivery
-Exploit beats and the finale are fully voiced. There are also Terminal events, DISPATCH briefings, operative barks,
-and an optional pirate-radio DJ at HQ.
+### 8.4 Story and delivery
+Story beats, voice and Terminal events are kept from the earlier design where they do not depend on retired rules
+(`docs/design/v2/GDD_v2_archived.md` sections 8.4 to 8.6). Events are reworked at the port's last slice.
 
 ---
 
 ## 9. UX & Visual Direction
-
-### 9.1 Visual baseline (locked)
-The art-pass owns the look; the source of truth is ART_BIBLE v2 (`docs/ART_BIBLE.md`).
-
-| Medium | Job | Look |
-|---|---|---|
-| **Cel-shaded low-poly city** | The world: one city model for the City Grid, raids and netrun transit | Gritty triangulated low-poly, three hard toon bands, wobbly **ink lines**; rain and haze at night |
-| **CRT screens** | The Cell's own systems: the tower, menus, resources, tooltips, forecasts, the dialogue feed | Navy glass with a cyan edge, scanlines, terminal type |
-| **Vinyl stickers** | **Everything that never changes:** cards, buttons and verbs (SEND IT), titles, name plates, result stamps | Die-cut vinyl with an ink keyline |
-| **Grease pencil** | **Plans** and annotations that are true to the rules | **Yellow = our routes and plans**, **red = threats**; solid = will happen, dashed = what-if |
-| **Light spill** | Glowing things light the city | Signs, screens and lights spill onto walls and streets |
-
-Values that change never sit on a sticker. The Cell's color is **hot pink**, and lime marks what the Cell owns.
-
-### 9.2 Combat readability
-- Display rules are in §2.12.
-- Every unit shows its fate: shot dead, or lands T+k for N.
-- Card hover shows the end-turn result.
-- A Trigger shows its full path before you commit.
-- Card effects start where the card lands on the board, never from the hand.
-- A boss fight's backdrop is the corporation's HQ; a regular fight's is the Site under attack.
-
-### 9.3 Raids & Grid
-- Raid lines are drawn in red grease pencil, and the Cell's plans in yellow.
-- Every Site shows its exact projected outcome during PLAN and RESPONSE.
-- DOWN is a white bolt over a greyed marker, at every zoom.
-- The tide look (`tide_fx.gd`, `tide_look.tres`) is owned by art-pass.
-
-### 9.4 Heat feedback
-- Heat shows in the world, never as a HUD tint: alarm beacons, then searchlights, then police lights as the bands rise.
-- Distortion pulses when Heat crosses a level.
-- A full-screen glitch is an Options extra, off by default.
-
-### 9.5 Input (PC)
-- Hover for previews and right-click to inspect.
-- Keyboard: Space ends the turn, Z or Ctrl+Z rewinds, number keys pick cards, Tab cycles targets.
-
-### 9.6 Accessibility
-- A reduce-effects toggle.
-- A flash limiter (3 per second), on by default.
-- Never color alone: every slice and unit has a glyph.
-- Subtitles with speaker names.
-- Text scaling, high contrast and gamepad are deferred until gameplay is final.
-
----
+- The art pass owns the look. `docs/STYLE_GUIDE.md` and `docs/ART_BIBLE.md` carry a banner: their combat and raid
+  sections describe retired screens until the designer approves the picks in `docs/design/campaign_b/ART_CANDIDATES.md`.
+- **9.1 Fight readability:** the exact forecast, unusable cards red with the reason, no hidden information.
+- **9.2 Raid readability:** see 7.7.
+- **9.3 Heat feedback:** Heat shows in the world (alarm beacons, then searchlights, then police lights as bands rise;
+  distortion pulses when a mark is crossed), never as a HUD tint. A full-screen glitch is an Options extra, off by default.
+- **9.4 Input:** hover for previews and right-click to inspect; Space ends the turn, Z or Ctrl+Z undoes, number keys play
+  cards. Red is reserved. Text scale, high contrast and gamepad are deferred until gameplay is final.
 
 ## 10. Audio
-- **Combat:**
-  - a click for each tower turn step;
-  - a rising tone as a wave steps inward;
-  - a heavy hit on landing;
-  - a sharp crack for a Trigger collision;
-  - a coin-like blip for the kill refund.
-- **Music by context:**
-  - HQ and Grid: lo-fi;
-  - netrun traversal: dark ambient or synthwave;
-  - combat: synthwave, with layers added at Heat levels;
-  - raids: industrial, with Solace raids as corporate hold music.
-- **Voice:** full voice acting. DISPATCH is a human actor with processing that increases across campaigns.
+Kept from the earlier design: a click for each wheel step, a heavy hit on a take, music by context (HQ and city lo-fi,
+netrun dark ambient or synthwave, combat synthwave, raids industrial), full voice for story beats. The sound pass comes
+after gameplay is final.
 
 ---
 
-## 11. Economy & Balancing
+## 11. Economy & balancing
+- **Credits** are the one currency. Sources: fights, banked streets, held raids, kills in raids. Sinks: shop prices (4.6),
+  recruits, restation, weapon purchases and the star 4 fee.
+- **Tuning method.** Reference decks per tier (`ref_decks`) and reference crews (`ref_crews`) are the target; strength
+  rows are tier-only. Tune the data, never the code, and never off a player's build.
+- **Open (PORT_SPEC section 10):** can a campaign afford an OK reference deck by tier 3? Known tuning gaps: OK decks lose too
+  much health late; FIRE is weak against seals; VIRUS and ENERGY are weak at the boss; BLOCK boss fights run long.
+- **Pacing:** a campaign of several hours.
 
-### 11.1 Resources
-| Resource | Scope | Earned | Spent |
+## 12. Technical architecture (summary)
+Data driven, three layers (data, pure rules, views); `ProtoRng` streams; a closed vocabulary of operations; an importer
+(`tools/import_b/import_b.gd`) and golden parity runs against the prototype. Full text: `docs/TECH_SPEC.md`.
+
+## 13. Open items
+The designer's open questions live in `docs/DECISIONS.md` ("Open questions for the designer") and PORT_SPEC section 10.
+Those that touch this document: the raid verdict (item 1), whether losing a site to a retake should bite harder (item 2),
+the `maskTypes` default (item 5), stale text strings in the export (`export_info.json` warnings), and the prototype and
+code disagreements logged under G5C.
+
+---
+
+## Appendix: content lists (generated)
+
+Generated from `tools/proto_web/export/data/*.json` (build `v50-2 (2026-11-16)`), the same data the importer (`tools/import_b/import_b.gd`) turns into `content/b/`, whose counts and hash `check_import.gd` verifies against it. Never edit by hand: change the data and regenerate. Names are the game words of `docs/design/campaign_b/NAME_MAP.md`.
+
+### A.1 Cards (180)
+
+| Class | Cards | common | junk | rare | start | uncommon | unique |
+|---|---|---|---|---|---|---|---|
+| FIXER | 32 | 10 | 0 | 7 | 0 | 15 | 0 |
+| GUNNER | 31 | 13 | 0 | 7 | 0 | 11 | 0 |
+| HACKER | 33 | 13 | 0 | 6 | 0 | 14 | 0 |
+| SAPPER | 32 | 11 | 0 | 7 | 0 | 14 | 0 |
+| (neutral) | 35 | 22 | 0 | 4 | 0 | 9 | 0 |
+
+- **FIXER, common:** ANCHOR, BARBED WIRE, BARRICADE, BATTERY, BULKHEAD, DYNAMO, FLYWHEEL, GUARD, SANDBAG, TIME LOCK
+- **FIXER, rare:** AEGIS, DISCHARGE, FUSION CORE, IRON CURTAIN, LOCKDOWN, METRONOME, OVERWATCH
+- **FIXER, uncommon:** ABLATIVE, BASTION, BUFFER, BULWARK, CATALYST, COUNTERMEASURE, DISARM, GRID TIE, MIRROR PLATE, OVERDRIVE, REACTOR, SIPHON, SPILLWAY, SURGE, TEMPO ENGINE
+- **GUNNER, common:** BURST, CROSSFIRE, DAISY CHAIN, FOLLOW-UP, FRACTURE, LASER SIGHT, OPPORTUNIST, OVERCLOCK, PINCER, RICOCHET, SHOVE, SHRAPNEL, SPLICE
+- **GUNNER, rare:** CROSSHAIR, GUN LINE, KILLZONE, RAMPAGE, REDLINE, SUPPRESSION, WARPATH
+- **GUNNER, uncommon:** COVERING FIRE, DOMINO, EXPLOIT, FOCUSED FIRE, HARDPOINT, LOCK-ON, MOMENTUM, PINPOINT, SALVO, SIGHTLINE, SNOWBALL
+- **HACKER, common:** ARCHIVE, DEADLOCK, DETONATE, DOSSIER, JAM, MIND MELD, PROBE, PROFILE, SIGNAL LOSS, SPLICE, SPOOF, TAG, WEAKEN
+- **HACKER, rare:** BROADCAST, DEATH WARRANT, KILL LIST, LOCKDOWN, SPOTLIGHT, STALL
+- **HACKER, uncommon:** COLLECTOR, CORDON, DATA SPIKE, DISARM, EXECUTE, EXPLOIT, FLATLINE, HUNTER-KILLER, RECYCLE, REVERSE, SHOCK, SIGHTLINE, SOFT SPOT, TETHER LINE
+- **SAPPER, common:** EXPOSE, INCUBATE, RUST BOMB, SCATTER, SHORT FUSE, SHRAPNEL, SLOW BURN, SPORE, TIME LOCK, VIRUS, WORM
+- **SAPPER, rare:** CASCADE FAILURE, CONTAGION, DEADLINE, FIRESTORM, OPEN WIDE, PANDEMIC, ROOTKIT
+- **SAPPER, uncommon:** ACID CHARGE, BARRAGE, CLUSTER CHARGE, COUNTERMEASURE, FALLOUT, NECROSIS, OUTBREAK, ROT, RUPTURE, SHOCKWAVE, SIGHTLINE, TIME BOMB, TOXIN, TRIPWIRE
+- **(neutral), common:** AUDIT, BLACKOUT, BOOTSTRAP, CALIBRATE, CALIBRATION, DEBUG, DEEP SCAN, FEINT, FIELD REPAIR, FIREBREAK, HOT BOOT, LEECH, OVERLOAD, PATCH, SALVAGE, SANCTUARY, SCRAMBLE, SHRED, SKIM, SLEDGE, SWEEP, SYSTEM CALL
+- **(neutral), rare:** ACID RAIN, CONVERGENCE, ORBITAL STRIKE, OVERFLOW
+- **(neutral), uncommon:** BREAKWATER, DEFRAG, DISSOLVE, FACTORY RESET, FALSE FLAG, FEEDBACK LOOP, HIJACK, RECURSION, TRIANGULATE
+
+### A.2 Implants (53)
+
+| Implant | Rarity | Price | Build |
 |---|---|---|---|
-| Cycles | Netrun | Fights, CACHE, events | In-run purchases |
-| RAM | Combat turn | 4 per turn, +1 per kill refund | Cards |
-| Schematics | Campaign | Server Racks, clean raid defenses, Cycles (40:1), Vault Terminals | Nodes, repairs, recruits, boosts, CLEAN, profile unlocks |
-| Heat | Campaign | §11.4 | Sinks |
+| ACID TIP | uncommon | 16 | VIRUS |
+| ANTIBODY | uncommon | 14 | DRAW |
+| AUTO-DOC | uncommon | 16 | BLOCK |
+| AUTOLOADER | uncommon | 18 | FIRE |
+| BACKDOOR | common | 10 | VIRUS |
+| BLAST DOORS | uncommon | 18 | BLOCK |
+| BUFFERED CACHE | uncommon | 15 | DRAW |
+| CAPACITOR | rare | 28 | ENERGY |
+| CHAIN REACTOR | uncommon | 16 | CHAIN |
+| CLUSTER PACK | uncommon | 16 | SPLASH |
+| OVERCLOCKED CORTEX | uncommon | 17 | FIRE |
+| DEAD MAN'S SWITCH | common | 9 | FIRE |
+| DEEP WELL | common | 10 | ENERGY |
+| DEMOLITIONS | uncommon | 16 | DELAY |
+| DOSSIER CHIP | uncommon | 15 | MARK |
+| SHROUD EMITTER | uncommon | 15 | ENERGY |
+| ETCHING ACID | common | 10 | DELAY |
+| FAILSAFE | uncommon | 18 | DISABLE |
+| TRASH FILTER | common | 12 | DRAW |
+| FUSE WIRE | uncommon | 15 | DELAY |
+| GHOST POINTER | uncommon | 16 | FIRE |
+| GYRO STABILIZER | common | 10 | POINTER |
+| HAIR TRIGGER | uncommon | 16 | CHAIN |
+| HEATSINK | rare | 24 | BLOCK |
+| HOLLOW POINT | common | 10 | CHAIN |
+| HOT STREAK | uncommon | 17 | CHAIN |
+| IRON HIDE | rare | 22 | BLOCK |
+| LEDGER CHIP | uncommon | 14 | ENERGY |
+| EXPOSURE LENS | uncommon | 15 | SPLASH |
+| LIVE WIRE | common | 9 | FIRE |
+| LONG NUDGE | common | 9 | POINTER |
+| MARKSMAN CHIP | common | 10 | MARK |
+| MOMENTUM CELL | uncommon | 17 | CHAIN |
+| NEURAL CACHE | uncommon | 20 | DRAW |
+| OVERCHARGE | common | 9 | BLOCK |
+| OVERSEER | common | 10 | POWER |
+| OVERVOLT | rare | 24 | ENERGY |
+| PARALLAX | uncommon | 16 | POINTER |
+| PLAGUE VECTOR | uncommon | 17 | VIRUS |
+| PLATED CHASSIS | uncommon | 15 | BLOCK |
+| POWER CELL | rare | 26 | POWER |
+| PRIMED | common | 9 | DRAW |
+| PYRE | uncommon | 16 | VIRUS |
+| REGULATOR | uncommon | 15 | ENERGY |
+| ROOT ACCESS | uncommon | 16 | DISABLE |
+| SHAPED CHARGES | uncommon | 17 | SPLASH |
+| SLEEPER CELL | rare | 26 | FIRE |
+| SNAP NUDGE | common | 9 | POINTER |
+| SNARE | common | 10 | DISABLE |
+| THORN COAT | uncommon | 14 | POWER |
+| TRACKER | uncommon | 15 | MARK |
+| VIRAL LOAD | common | 10 | VIRUS |
+| ZERO DAY | rare | 30 | ENERGY |
 
-### 11.2 Shop prices (Cycles)
-- Mainframe: card 50-75, Firmware 75-150, Daemon 150-250, card removal 50 (+25 each time) (no DOSE: DOSEs come only from the defense deck).
-- WORKSHOP: a tower slice for 60.
-- ICE 1-4 raise prices +10 % (§11.8).
+### A.3 Uniques (14)
 
-### 11.3 Schematics
-- **Server Rack:** 16 / 26 / 42 / 74 by tier (M6, with Cycles at 40:1; M9 re-tune ×0.92 from 16 / 28 / 47 / 80).
-- **Clean raid defense:** 8 / 8 / 12 / 18 / 25 by Heat band.
-- **Costs:**
-  - rookie 15;
-  - Relay 20;
-  - node upgrade 30, then 60;
-  - repair 0.5 × install;
-  - netrun boost 10-20;
-  - CLEAN 10;
-  - class unlocks 80.
+| Unique | Build | Class | Cost |
+|---|---|---|---|
+| KINETIC WALL | BLOCK | FIXER | adds 1 GLITCH junk payload to your deck when you take it |
+| UNBROKEN LINE | CHAIN | GUNNER | the corp wheel has HARDEN (untouched corp segments gain integrity at END TURN) |
+| DEAD HAND | CLASS | SAPPER | playing it costs you 1 health |
+| DEAD AIR | DISABLE | HACKER | your first implant is switched off in every fight |
+| DOUBLE TAP | DELAY | SAPPER | the corp escalation starts 1 turn earlier in every fight |
+| ECHO CHAMBER | POWER | FIXER | your max health is 4 lower on every street while it is in your deck |
+| FIRST STRIKE | ENERGY | FIXER | your max health is 3 lower on every street while it is in your deck |
+| CROSSFIRE NEXUS | FIRE | GUNNER | the corp retakes 1 more segment a turn in every fight |
+| MASTER KEY | CLASS | HACKER | you start every fight FRAGILE 2 (segments you take enter with less integrity for 2 turns) |
+| SPREADING BRAND | MARK | HACKER | you start every fight STATIC 1 (your payload damage is lower on the first turn) |
+| PLAGUE HEART | VIRUS | SAPPER | adds 1 GLITCH junk payload to your deck when you take it |
+| TARGETING SUITE | POINTER | GUNNER | playing it costs you 1 health |
+| WILDFIRE | SPLASH | SAPPER | every corp segment has 1 more integrity in every fight |
+| TWIN SOUL | DRAW | HACKER | you start every fight TRACED (the first segment the corp takes costs double health) |
 
-### 11.4 Heat sources & sinks
-| Source | Heat |
+### A.4 Junk (6)
+
+| Junk | Rule |
 |---|---|
-| Final Server Rack capture (the layer-4 Rack adds none) | T1 +2, T2 +3, T3 +5, T4 +8 |
-| Exploit extracted (or re-taken) | +5 |
-| Elite node | +2 |
-| Operative death (incl. CAUGHT, failed breach) | +10 + tier |
-| Clean raid defense | −5 |
-| Raid: ghost / each card response | +5 / +2 |
+| BURN | Junk. Cannot be played. If it is in your hand at END TURN you lose 1 health, then it goes to the discard. RECYCLE exhausts it for energy and payloads. |
+| DEAD CODE | Junk. Cannot be played and does nothing: it only fills a hand slot, then goes to the discard and comes round again. SWEEP, DEFRAG and RECYCLE exhaust it. |
+| GLITCH | Junk. Cannot be played. Exhausted (gone for the fight) when you end a turn holding it. RECYCLE turns it into fuel. |
+| HANDSHAKE | Junk. Costs 1 and does nothing, but while it is in your hand you must play it before any other payload this turn (the answers SWEEP, DEFRAG and RECYCLE may go first). Exhausted when played. |
+| LEAK | Junk. Cannot be played. For each LEAK in your hand at END TURN your weakest segment (lowest integrity, ties: lower index; a SEALED one is skipped) loses 1 integrity, never below 1: it cannot cost you a segment. Then it goes to the discard. The forecast names the segment. SWEEP, DEFRAG and RECYCLE exhaust it. |
+| TOLL | Junk. Cannot be played. While it is in your hand each of your other payloads costs +1 (all TOLLs together add at most 1; the answers SWEEP, DEFRAG and RECYCLE are not taxed). SWEEP, DEFRAG and RECYCLE exhaust it. |
 
-- **Sinks:** Heat-objective Sites (−5, −5, −8, −8), Proxy Relay (−1 per run), clean defenses (−5), Scrubber, and events.
-- **Targets:** the fastest path (the 8-run floor, §4.1) crosses 50 before the boss, and an average ICE 5 campaign peaks around 85-90.
-  **Measured with the adopted rules (M2 Heat model, okay play, 3000 campaigns; clean defense −5, final-Rack-only Rack
-  Heat, MAJOR re-arm, raids at R = 13 Heat gained):** the fast path ends at about 51 and reaches 50 in about 60 % of
-  campaigns (near the boss); the average campaign ends at about 88 (p10-p90 about 70-100), reaches 75 at about run 21,
-  and reaches 100 in about 39 % of campaigns, late (about run 23). Raids (M2 Heat model, superseded: M9 measures 6.7 per average campaign, §11.7): fast 3.5, average 9.35 (about 3.2
-  MAJOR, 0.3 retaliation, 5.8 by Heat gained, 0.1 backstop). Before the change (M1): 100 at run 14 in every campaign.
-- **Agency (M5 campaign sim):** raids per campaign careful 6.9 / okay 9.3 / hungry 9.4; losses careful < okay < hungry.
-  Elite chips per campaign: careful 4.8, okay 14.0, hungry 14.9, so the Elite chip pays careful-to-okay, not okay-to-hungry.
-- Heat-model assumptions (M2; superseded by the M3 / M4 campaign sim, which measures clean defenses at 25-36 %): every
-  netrun drawn from the T1 okay bank, 60 % of raids clean, half use a response; no COOL, Scrubber or events.
+### A.5 Statuses (25)
 
-### 11.5 Scaling and growth levers
-(The tables below were measured with the 14-card deck that still had Hold; the Hold cut, §2.7, lowers per-fight loss
-to about ×0.8, M9.)
+| Status | Holder | Side | Text |
+|---|---|---|---|
+| ADAPT | wheel | buff | The wheel resists the damage source that dealt the most last turn (payload, area, fire or virus): hits of that source deal 1 less (at least 1). Mix your damage. |
+| ANTIVIRUS | wheel | buff | A virus tick on this wheel deals at most 1. |
+| BRITTLE | seg | debuff | Damage beyond what breaks it carries to its corp neighbor with the lower index. Stacks = turns left. |
+| CORRODE | seg | debuff | Loses 1 integrity per stack at every END TURN (ignores shields) until it is taken. |
+| ENRAGE | wheel | buff | The corp gains +1 protocol damage each time you play a POWER (permanent for the fight). Shown: the bonus so far. |
+| EXPOSED | seg | debuff | Takes +50% damage from your payloads and area damage (rounded up). Stacks = turns left; loses 1 each END TURN. |
+| FOCUS | runner | buff | +1 damage on every payload hit per stack, for the rest of the fight. |
+| FRAGILE | runner | debuff | Segments you take enter with 1 less integrity (at least 1). Stacks = turns left. |
+| HARDEN | wheel | buff | Every corp segment that was not damaged this turn (your turn and the END TURN) gains 1 integrity at END TURN. |
+| JAMMED HAND | runner | debuff | You draw 1 fewer payload next turn per stack. |
+| PLATING | runner | buff | Each of your segments gains +1 integrity per stack at END TURN. Loses 1 stack each time the corp retakes one of yours. |
+| YOUR WALL | wheel | buff | A bar you raised between two of your own neighboring segments, for the corp's next END TURN: its protocols cannot reach across it (NODE reach). |
+| REBOOT | seg | debuff | A key segment you took: it returns to the corp when the counter reaches 0, unless both its neighbors are yours (then the counter waits at 1). |
+| REBOOT | wheel | buff | A key segment you take comes back to the corp 3 END TURNs later unless both its neighbors are yours. |
+| SEALED (quarantined) | seg | buff | Sealed for your whole next turn: immune to all damage and all statuses (they neither land, tick nor expire), cannot be taken or targeted, its protocol and counterattack do not run. It cannot be sealed again right after. |
+| SHROUD | runner | buff | The next health you would lose is prevented, 1 per stack. |
+| STATIC | runner | debuff | Your payload damage is 25% lower (rounded up, never below 1). Stacks = turns left. |
+| STUN | seg | debuff | Its next protocol does not run. It cannot be stunned again for 1 END TURN after that. |
+| TEMPO | runner | buff | The first payload each turn costs 1 less. |
+| TETHER | seg | debuff | When this segment takes damage, the corp segment 6 places round the wheel takes the same. Stacks = turns left. |
+| THORNS | runner | buff | A corp protocol that damages one of your segments takes 1 per stack back (the segment that ran it). |
+| THROTTLED | runner | debuff | You have 1 less energy next turn per stack. |
+| TRACED | runner | debuff | The next health you lose is doubled, then this clears. |
+| WALL | wheel | buff | A bar between two neighboring corp segments for your whole next turn: nothing you do crosses it (virus and marks spreading, splash, BRITTLE carry, TETHER, DEAD HAND, TIME BOMB splash). You can still target either side directly. |
+| WEAKENED | seg | debuff | Its protocol deals 1 less damage. Stacks = turns left; loses 1 each END TURN. |
 
-Enemy strength rises per tier through the levers below, not by multiplying pips, because counts stay small enough to
-draw as pips. The enemy design pass sets a table per tier. ICE and Heat pull the same levers, so all difficulty speaks
-one language.
+### A.6 Corp wheels (29), segment types and plan steps
 
-| Lever | How it scales | Already used by |
+| Wheel | Plan | Counters | Layout |
+|---|---|---|---|
+| BERSERKER [counters: POWER] | berserk | POWER | TURRET:4,NODE:4,RELAY:1,ICE:1,CACHE:1,SPAWNER:1 |
+| BLOCK SERVER | None |  | CORE:1,TURRET:3,FIREWALL:1,SPAWNER:2,ICE:1,RELAY:1,NODE:2 |
+| BREACHER [counters: BLOCK] | None | BLOCK | TURRET:4,NODE:3,FIREWALL:1,ICE:1,RELAY:1,CACHE:1 |
+| BUNKER [counters: BLOCK] | bunker | BLOCK | FIREWALL:2,NODE:4,TURRET:2,RELAY:2,ICE:1,CACHE:1 |
+| CITADEL [counters: SPLASH] | citadel | SPLASH | FIREWALL:3,NODE:3,TURRET:2,RELAY:2,ICE:1,CACHE:1 |
+| DEFUSER [counters: DELAY] | None | DELAY | CACHE:3,NODE:3,TURRET:2,ICE:1,RELAY:1,SPAWNER:1 |
+| DRAIN [counters: ENERGY] | None | ENERGY | CACHE:3,NODE:3,TURRET:2,FIREWALL:1,RELAY:1,SPAWNER:1 |
+| FAILOVER [counters: DISABLE] | None | DISABLE | NODE:4,TURRET:3,ICE:2,RELAY:1,SPAWNER:1 |
+| FIREBREAK [counters: CHAIN] | None | CHAIN | FIREWALL:2,NODE:4,TURRET:2,ICE:1,SPAWNER:1,CACHE:1 |
+| FIREWALL [counters: FIRE] | firewall | FIRE | NODE:3,FIREWALL:3,TURRET:2,ICE:1,RELAY:1,CACHE:1 |
+| GYRO | gyro |  | NODE:4,TURRET:3,ICE:2,RELAY:1,SPAWNER:1 |
+| GYRO-LOCK [counters: POINTER] | None | POINTER | SPAWNER:3,NODE:3,TURRET:2,ICE:1,RELAY:1,CACHE:1 |
+| IMMUNE SYSTEM [counters: VIRUS] | immune | VIRUS | ICE:3,NODE:3,TURRET:2,RELAY:2,CACHE:1,FIREWALL:1 |
+| LANDFILL [counters: DRAW] | landfill | DRAW | CACHE:3,NODE:3,TURRET:2,RELAY:2,SPAWNER:1,ICE:1 |
+| MIMIC [counters: CHAIN] | mimic | CHAIN | NODE:4,ICE:2,TURRET:2,RELAY:2,CACHE:1,FIREWALL:1 |
+| MIRROR [counters: SPLASH] | None | SPLASH | ICE:3,NODE:3,TURRET:2,FIREWALL:1,RELAY:1,CACHE:1 |
+| NOISE [counters: SPLASH] | noise | SPLASH | CACHE:2,NODE:3,TURRET:3,ICE:2,RELAY:1,FIREWALL:1 |
+| NULL FIELD [counters: POWER] | None | POWER | ICE:3,NODE:3,TURRET:2,RELAY:1,SPAWNER:1,CACHE:1 |
+| PHOENIX [counters: FIRE] | phoenix | FIRE | RELAY:3,NODE:4,TURRET:2,ICE:1,CACHE:1,SPAWNER:1 |
+| PILEDRIVER [counters: BLOCK] | piledriver | BLOCK | TURRET:4,NODE:3,FIREWALL:2,RELAY:1,CACHE:1 |
+| PURGE DAEMON [counters: MARK] | None | MARK | RELAY:2,NODE:4,TURRET:2,ICE:1,CACHE:1,FIREWALL:1 |
+| QUARANTINE [counters: VIRUS] | None | VIRUS | FIREWALL:2,NODE:4,TURRET:2,ICE:2,RELAY:1 |
+| SHATTER [counters: POINTER] | shatter | POINTER | SPAWNER:3,NODE:3,TURRET:3,ICE:1,RELAY:1,CACHE:1 |
+| SWARM | swarm |  | SPAWNER:4,NODE:4,TURRET:1,RELAY:1,CACHE:1 |
+| THROTTLE [counters: DRAW] | None | DRAW | CACHE:2,NODE:3,TURRET:3,ICE:1,RELAY:1,FIREWALL:1 |
+| TRACER [counters: ENERGY] | tracer | ENERGY | NODE:4,TURRET:3,ICE:1,RELAY:2,CACHE:1,SPAWNER:1 |
+| TSUNAMI [counters: BLOCK] | tsunami | BLOCK | NODE:4,TURRET:2,ICE:2,RELAY:1,SPAWNER:1,CACHE:1 |
+| VAULT [counters: ENERGY] | vault | ENERGY | NODE:3,TURRET:3,FIREWALL:2,ICE:1,RELAY:1,SPAWNER:1 |
+| WARDEN [counters: DELAY] | warden | DELAY | FIREWALL:3,NODE:3,TURRET:2,RELAY:2,ICE:1,CACHE:1 |
+
+| Segment type | Integrity | Protocol | Text |
+|---|---|---|---|
+| CACHE | 2 | LOCKOUT | You draw 1 fewer payload next turn. |
+| CORE | 8 | OVERRIDE | +1 integrity to every corp segment and 2 damage to each of your neighbors. |
+| FIREWALL | 4 | SCRUB | Clears all virus from itself and its corp neighbors; +1 integrity to each corp neighbor. |
+| ICE | 6 | INFECT | 1 virus on each of your neighbors (it ticks 2 a turn). |
+| NODE | 4 | TRACE | 1 damage to each of your segments within 2. |
+| RELAY | 4 | REPAIR | +2 integrity to each corp neighbor. |
+| SPAWNER | 5 | REINFORCE | 2 damage to each of your neighbors, then takes back one of them with 3 or less integrity left (the weaker; ties: lower index): it becomes corp, but does nothing until the next END TURN. |
+| TURRET | 5 | VOLLEY | 3 damage to each of your neighbors. |
+
+| Plan step | Name |
+|---|---|
+| bn | DUMP BURN |
+| ca | LOCK ON |
+| ch | CHARGE |
+| cr | CRUSH |
+| dc | DUMP DEAD CODE |
+| fr2 | FRACTURE AND SUMMON |
+| frg | FRACTURE |
+| gl | DUMP GLITCH |
+| hs | DUMP HANDSHAKE |
+| lk | DUMP LEAK |
+| pg | PURGE |
+| rt | SUMMON |
+| sh | SHIELD UP |
+| sig | SIGNATURE: CRUSH |
+| sl | SEAL |
+| sls | SEAL AND STRIKE |
+| st1 | STRIKE |
+| st2 | BIG STRIKE |
+| st3 | HEAVY STRIKE |
+| stat | STATIC BURST |
+| stt | STATIC THEN HIT |
+| tcs | TRACE AND STRIKE |
+| thr | THROTTLE |
+| tl | DUMP TOLL |
+| trc | TRACE |
+| wa | LOCK WAVE |
+| wl | WALL |
+| wv | WAVE |
+
+### A.7 Strength rows (tier only)
+
+| Row | buff | counter | crush | esc | flip | hit | hp | p4 | plan | pro | seal | seq | shield | wall | waveB | waveL | waveS |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | [] | 1 |  | 0 | 0 | 0 | 1 |  | 0 | 0 |  | 0 | 0 |  |  |  |  |
+| 2 | [] | 1 |  | 0 | 0 | 0 | 3 |  | 0 | 0 |  | 0 | 0 |  |  |  |  |
+| 3 | [] | 1 |  | 0 | 0 | 0 | 2 |  | 0 | 0 |  | 0 | 0 |  |  |  |  |
+| 4 | [] | 2 | 10 | 3 | 1 | 0 | 6 |  | 0 | 0 |  | 0 | 0 |  | 3 | 4 | 3 |
+| 5 | [] | 2 | 12 | 3 | 1 | 0 | 12 |  | 1 | 1 | 2 | 1 | 0 | 1 | 4 | 5 | 3 |
+| 6 | [] | 2 | 14 | 2 | 2 | 0 | 20 |  | 1 | 1 | 2 | 1 | 0 | 2 | 4 | 6 | 4 |
+| boss | [] | 2 |  | 0 | 0 | 0 | 14 |  | 0 | 1 | 2 | 1 | 0 | 2 |  |  |  |
+| elite |  | 1 |  |  |  |  | 3 | True |  |  |  |  |  |  |  |  |  |
+
+### A.8 Raid kit
+
+**Weapons (25)**
+
+| Weapon | Rarity | Cost | Roles |
+|---|---|---|---|
+| Barrier Kit | common | 2 | BLOCK |
+| Monoblade | uncommon | 3 | SNIPE |
+| Bounty Carbine | uncommon | 3 | ECON |
+| Bulwark Plate | uncommon | 3 | BLOCK |
+| Shaped Charge | uncommon | 3 | BLOCK, BOMBARD |
+| Overload Coil | uncommon | 3 | SNIPE |
+| Crossroads Cannon | uncommon | 3 | SNIPE |
+| Drone Swarm | uncommon | 3 |  |
+| Flak Cannon | rare | 4 | BOMBARD |
+| Flamer | common | 2 | BOMBARD |
+| Grenade Launcher | uncommon | 3 | BOMBARD |
+| Jammer Rig | uncommon | 3 | SLOW |
+| Pulse Lance | rare | 3 | SHRED |
+| Lane Gun | common | 2 |  |
+| Long Rifle | rare | 4 | SNIPE |
+| Marksman Rifle | uncommon | 3 | SNIPE |
+| Mortar Tube | uncommon | 4 | BOMBARD |
+| Nail Gun | common | 2 | BLOCK |
+| Suppressed Pistol | common | 2 |  |
+| Pulse Beam | uncommon | 3 | SNIPE |
+| Rail Rifle | uncommon | 3 | SNIPE |
+| Breach Shotgun | common | 3 | SNIPE |
+| Slick Grenade | uncommon | 3 | SLOW, BOMBARD |
+| SMG | common | 2 |  |
+| Razor Wire | common | 2 | BLOCK |
+
+**Mods (11)**
+
+| Mod | Cost |
+|---|---|
+| Flak Rounds | 2 |
+| Tungsten Rounds | 3 |
+| Belt Feed | 2 |
+| Chokepoint Sights | 3 |
+| Hot Load | 3 |
+| Hair Trigger | 4 |
+| Long Barrel | 2 |
+| Shred Rounds | 3 |
+| Sticky Rounds | 2 |
+| Lone Wolf Rig | 4 |
+| Scatter Round | 4 |
+
+**Devices (11)**
+
+| Device | Job |
+|---|---|
+| Barricade | stops the column |
+| Beacon | boosts damage |
+| Decoy | draws ranged fire |
+| Repair Drone | mends barricades |
+| Gate | redirects at a crossing |
+| Lure | catches ground units |
+| Relay Mast | +reach for neighbors |
+| Mine | one big burst |
+| Sentry | a gun beside the road |
+| Shock Fence | chips every unit |
+| Tar | slows the column |
+
+**Emplacements (6):** CACHE, FIREWALL, NODE, RELAY, SPAWNER, TURRET
+
+### A.9 Corp units, doctrines, chains, roles
+
+| Unit | Health | Speed | Text |
+|---|---|---|---|
+| Bike | 7 | 2 | 2 cells a tick. Smashes a barricade for 1. |
+| Drone | 5 | 1 | Flies over barricades and claymores. |
+| EMP Drone | 8 | 1 | Flies over barricades and devices. Every tick it hits the operator holding a TECH weapon NEAREST to it in reach (any operator if none holds one; a DECOY in reach first): that operator loses shots and jams. |
+| Flanker | 6 | 1 | Enters 4 cells before the Safehouse on a path in round 3+ (round 2+ in your first raid) and walks back toward the entrance, shooting the operator nearest to it in reach every tick (it loses shots). It never reaches the core and leaves at round end. A DECOY in reach takes its fire. |
+| Heavy | 18 | 1 | Armor 1: every hit does 1 less unless it ignores armor. Smashes a barricade for 3. |
+| Mortar | 10 | 1 | Walks 1 cell a tick and shells the operator NEAREST to it in reach and every operator within 1 cell of it (a DECOY first). Smashes a barricade for 1. |
+| Riot | 11 | 1 | Armor 2: 1- and 2-damage hits do nothing unless they ignore armor. Smashes for 2. |
+| Sniper | 7 | 1 | Walks 1 cell a tick and shoots every tick: it hits the operator NEAREST to it in reach (GHOST last; a DECOY in reach first); that operator loses shots (DUG IN armor resists). Smashes a barricade for 1. |
+| Trooper | 8 | 1 | Walks 1 cell a tick. Smashes a barricade for 1. |
+| Wrecker | 12 | 1 | Smashes ONE device within 1 cell each tick (3 damage) and must stop to do it: it does not move on until no device is left in reach. Smashes a barricade for 2. |
+
+| Doctrine | Text |
+|---|---|
+| Armored | Riots (armor 2) replace some Troopers, Troopers replace Bikes: 1-damage hits do nothing. Bring HEAVY, AP or BLACKOUT. |
+| Blitz | Bikes replace some Troopers, plus one more Bike each wave: fast units. Bring jams, barricades and reach. |
+| Flanking | Three Flankers every round from round 2 (every raid): they come in from behind and shoot the operator nearest to them, so the back line is not free. Bring a DECOY, a rear guard, a SENTRY or reach. |
+| Jamming | EMP Drones replace some Troopers and Bikes: they fly over devices and barricades and suppress your TECH operators first. Bring a DECOY, shoot them early, or win with damage that needs no jam. |
+| Shelling | Mortars replace some Troopers: they shell the operator nearest to them and everyone linked to it, so clumping is punished. Spread out (no LINKS), keep reach, or give them a DECOY. |
+| Siege | Snipers replace some Troopers and Wreckers replace the Bikes: Snipers pin your nearest operator, Wreckers smash your devices. Bring reach, DUG IN, a DECOY, and kill Snipers first. |
+| Standard | The plain column. |
+| Swarm | Drones replace some Troopers and each Heavy splits into a Bike and 2 Drones: many small units. Bring AUTO and EXPLOSIVE. |
+
+| Chain | Text |
+|---|---|
+| BLOCK + MEND | A mended block heals +1 more for each unit pressing it that tick (up to 3) and hits every smasher for 2 (ignores armor). |
+| ECON + COMBO | A kill on a unit any chain touched, by an operative with an ECON source, pays +2 credits. |
+| HELD + BOMBARD | A splash, blast or mine on a HELD unit (stopped at a block, tarred, jammed, lured, redirected) deals x2, and +1 for each other held unit on its cell (up to +3). |
+| PIN + SNIPE | A SNIPE hit on the HELD front unit of a path deals +6. A Heavy resists SNIPE (-1) until it is exposed or stripped. |
+| REDIRECT + HELD | A unit sent onto another path by a Gate loses 1 move, so it is HELD on the longer way (the chains above then apply). |
+| SHRED + ANY | A unit hit by a SHRED source is EXPOSED for the round: every OTHER source deals +75% (rounded up) to it. |
+| SUPPORT + REACH | A SNIPE or BOMBARD weapon whose reach (from a Spotter, Uplink, Beacon or Relay Mast) covers 2 paths it could not cover without it deals +1 a hit. |
+
+| Role | Meaning |
+|---|---|
+| BLOCK | stops the front (barricades, walls, bulwark) |
+| BOMBARD | area damage: weak per target, strong on a bunched or held group |
+| DAMAGE | plain damage: no role of its own |
+| ECON | pays for kills and savings |
+| MEND | keeps blocks standing (repair drone, mender) |
+| REDIRECT | changes where units walk (gate, lure) |
+| SHRED | exposes targets: every other source then deals more |
+| SLOW | holds units in the kill zone (tar, jams, stun, sticky rounds, lure) |
+| SNIPE | high single-target damage; full value on a pinned front unit |
+| SUPPORT | buffs neighbors and reach (relay, spotter, beacon, decoy) |
+
+### A.10 Raid layouts (16)
+
+| Layout | Size | Paths | Note |
+|---|---|---|---|
+| Straight avenue | 9x5 | 1 | one path, one straight street: the plain case |
+| Bridge chokepoint | 11x7 | 2 | every path crosses one bridge cell; water on both sides is no-build |
+| Corner L | 9x7 | 1 | the HQ in a corner, one long L-shaped approach along two edges |
+| Four-way crossing | 9x9 | 3 | a street crosses another in the middle of the map, a third joins from the south |
+| Dense downtown | 11x9 | 4 | four paths over a street grid, many crossings |
+| Fan | 11x7 | 3 | three entries merge into one final stretch |
+| Parallel streets | 9x5 | 2 | two streets side by side that never cross; they meet only at the HQ |
+| Ring road | 9x9 | 3 | the HQ sits in the center, a ring road around it, three entries on three edges, two spokes; the ring is two-way |
+| Short rush | 9x5 | 1 | the entry is only four cells from the HQ: little time, little road |
+| Four-entry siege | 11x9 | 4 | four entries from two edges (west and north) closing on one HQ |
+| Split | 11x9 | 2 | one entry splits into two approaches that reach the HQ from opposite sides |
+| Dead-end spur | 9x5 | 1 | a straight avenue with side-street stubs units never use |
+| Tall and narrow | 5x9 | 2 | a 5 x 9 map: two streets merging near the HQ at the bottom |
+| T junction | 9x7 | 2 | a stem from the south meets a main street and they share the last stretch |
+| Wide and flat | 13x4 | 2 | a 13 x 4 map: two long streets, little room between them |
+| Winding street | 9x7 | 1 | one long serpentine street, more than twice the width of the map |
+
+### A.11 Classes, builds, talents, traits
+
+| Class | Netrun passive | Starter deck |
 |---|---|---|
-| Lineup length | More waves before the climax | Breach Exploit (−1), ICE 18 (+1) |
-| Wave density | Units per wave and the total width cap (T1: wave 2 / 4; Router climax 2 / 3; boss climax 3 / 6) | Opening wave, T3 / T4 |
-| Unit mix | Kind weights; new kinds per tier (each with one defense glyph) | — |
-| Pre-grown waves | Units enter with +N hit (measured inert at +1; kept as a lever for later kinds) | — |
-| Defenses | Barrier pips, armor, ward; more units carrying them | Glitch, Payload, Adjuster |
-| Boss | Adjuster HP, lash values, ward, and how often it appears; the Genome Core's lineup | Elites, Racks, 1 Router in 3, Heat 50, ICE 7 |
-| Rotation schedule | The step mix ({0, +1, +2}, with harsher mixes at higher tiers) | — |
-| Player pressure | Hand size, RAM, Bug cards | ICE 11-12 |
-| Netrun shape | Elite count, Rack strength, REST count, Bloom start gap and pace | Tier tables, Heat bands |
+| Fixer | Block payloads (GUARD, BULWARK) also give +1 integrity. | GUARD, BATTERY, SURGE, BASTION |
+| Gunner | The first CHAIN payload (FOLLOW-UP, EXPLOIT, MOMENTUM) each turn counts its condition as met. | FOLLOWUP, OVERCLOCK, DAISY, PINCER |
+| Hacker | MARK payloads (TAG, EXECUTE, DETONATE) cost 1 less. | TAG, DETONATE, SPLICE, JAM |
+| Sapper | DELAY payloads (TIME BOMB, TIME LOCK) fire 1 END TURN sooner. | TIMEBOMB, TIMELOCK, WORM, VIRUS |
 
-**Combat tier table** (M2, under E12, adopted 2026-10-29; greedy, generated maps, REST 9; veteran = B1 typical build,
-run HP 31 / 32 / 33 from the retired +1 HP rank reward (v2 run HP is 30, so veteran rows read about 1 HP generous); pools 60 per node; read ratios at ±0.2):
+| Build | Class | Countered by |
+|---|---|---|
+| BLOCK | FIXER | breach |
+| CHAIN | GUNNER | firebreak |
+| DELAY | SAPPER | defuse |
+| DISABLE | HACKER | failover |
+| DRAW | HACKER | throttle |
+| ENERGY | FIXER | drain |
+| FIRE | GUNNER | firewall |
+| MARK | HACKER | purge |
+| POINTER | GUNNER | gyrolock |
+| POWER | FIXER | null |
+| SPLASH | SAPPER | mirror |
+| VIRUS | SAPPER | quar |
 
-| Tier | Levers | Starting deck: pips per normal fight (vs T1) | Survival (start) | Typical veteran | Veteran vs T1 | Veteran survival (with jack out: survival / clear) |
-|---|---|---|---|---|---|---|
-| T1 | E12 (Router climax 2 units, width 3) | 2.89 | 83 % | — | — | — |
-| T2 | Normal climax 3 units, width 6, no Halo | 4.90 (×1.69) | 73 % | 3.80 | ×1.31 | 81 % (87 / 73 %) |
-| T3 | Every wave 2 units, width 5 (plus T2) | 5.53 (×1.91) | 64 % | 3.73 | ×1.29 | 80 % (86 / 71 %) |
-| T4 | Every wave 3 units, width 5 (plus T2) | 8.44 (×2.92) | 43 % | 3.49 | ×1.21 | 87 % (93 / 78 %) |
-
-- **Q6 target met:** a typical veteran pays ×1.2-1.4 of T1 at every tier with okay survival of 80 % or more, while a
-  starting deck is clearly harder at each tier (×1.69 → ×1.91 → ×2.92). So a tier is felt, and the build is what
-  makes it survivable.
-- T4 sits at the band's low edge (×1.21); the next step up is 3 units, width 6 with a climax width 5 (measured in the
-  screen, `docs/design/v2/heat_m2/task3_screen.json`).
-- Under E11 the steps were ×1.31 / ×1.41 / ×1.36 and the B1 veteran sat at ×1.00 (history).
-- Inert levers (measured): the step mix, +1 hit on Packets or Payloads, climax width 5, a 4-unit climax. Unit HP is
-  untested.
-
-Rewards are base × 1.7^(tier−1).
-
-**Campaign growth levers** (structure in place, content later):
-- **Territory:** node types and node upgrades (§3.2: each upgrade raises the node's own effect a step).
-- **Sites:** Site objectives and Exploit kinds.
-- **Raid:** the Tide's defense deck, grown by assets, station cards and star DOSEs.
-- **Profile:** unlocks (classes, home variants, nodes).
-- **Difficulty:** the ICE ladder.
-
-### 11.6 Exploits & the breach
-- **The breach:** it needs 3 Exploits, a Rank 3 operative, and it launches from an owned T3 Site (every T3 links to
-  the Genome Core), so T3 is on the win path. After one failed breach you can retry. If the retry fails
-  too, every held Exploit is spent, the Exploit Sites become re-take runs, and the Genome Core answers: a **Core raid**
-  is queued at once with a home hit of 50 (M10: it supplies 39-52 % of campaign losses, so the climax can lose).
-- **Genome Core HP:** +25 % per INFECTED card at the breach, counting at most 2 (+50 %).
-
-| Exploit | Effect |
+| Talent | Text |
 |---|---|
-| Intel | Opens every locked Grid link, halves the Bloom's fight-turn pace, shows the Bloom gap at every node, and reveals the Genome Core's lineup at the breach |
-| Breach | Bloom setback 1000, a free cross in the HQ ladder, and the Genome Core fight has one wave fewer |
-| Virus | Bloom pace × 75 %, and the Genome Core's waves enter wounded −1 HP |
+| AP ROUNDS | Its hits ignore armor. |
+| BANKER | Raid interest cap +2 (once per crew): spend less, earn more; the credits come home to the Workshop. |
+| CHAIN RUNNER | Netrun: +1 energy for each segment you take, in every fight while this operator is in your crew (holders stack). Raid: +1 damage on every hit against a unit that was already hit this round. |
+| CLOSE QUARTERS | Sapper: +2 damage on hits within 1 cell of its own cell. Partners: BRAWLER (Shotgun, Monoblade, Flamer), BREACHER. |
+| CROSS-TRAINED | Learns one more trait (named on the offer). |
+| HOLLOW POINTS | +1 damage per hit. |
+| EXECUTIONER | A hit that leaves a unit at 2 hp or less kills it. |
+| FORTIFIER | Barricades on nodes within 1 of its spot +3 hp. |
+| HAGGLER | Fixer: every weapon, device and mod in the raid shops costs 1 less (at least 1), once per crew. Partners: BANK, WIDE (many cheap buys). |
+| HEADHUNTER | Its first kill each round pays 2 credits. |
+| SECOND HOLSTER | Holds one more weapon. |
+| FAST LEARNER | Earns double XP. |
+| MENDER | Fixer: every barricade within 2 cells of it mends 1 hp a tick (to the hp it had at the start of the round). Partners: FORTRESS (Bulwark Plate, Barrier Kit), a Repair Drone, FORTIFIER. |
+| OVERRIDE | +1 damage to a JAMMED unit, every hit. |
+| OVERSEER | Fixer: devices right next to it (the TINKER reach, 1 cell) work as if a TINKER stood beside them (MINE +3, SHOCK +2, TAR +1, SENTRY +1, a DECOY's first shot free). Counts once with TINKER. Partners: ENGINEER, KILLZONE. |
+| PACK RAT | Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it. With weapon lockers: its locker also holds one unequipped spare. |
+| OVERPENETRATION | Each hit also deals 1 to every unit on the node behind the target. |
+| QUICK DRAW | One more action on tick 1. |
+| RANGE FINDER | Gunner: no LONG-band damage penalty at any reach. Partners: NEST (Rail Rifle, Long Rifle, Marksman Rifle), LONG SHOT. |
+| LONG ARM | +1 reach. |
+| RESONANCE | Its splash hits deal +1 for each other unit on the node (up to +3). |
+| LONG SHOT | +2 damage on hits at 4 or more nodes from the target. |
+| EXTRA MAG | +1 shot for each shooting weapon. |
+| SHRAPNEL | Sapper: its splash and blast damage +2. Partners: KILLZONE (GL, Flamer, Mortar Tube, Shaped Charge), DEMOLITION. |
+| SIGNAL BOOST | Jams +1 and jam reach +1. |
+| SKEET | +2 damage on Bikes and Drones. |
+| STAR POWER | Its weapons count one star higher. |
+| STATIC BURST | Hacker: each unit its jam hits also takes 2 (ignores armor). Partners: LOCKDOWN (Jammer Rig, Arc), BLACKOUT, OVERRIDE. |
+| SWARM TACTICS | Hacker: its AUTO weapons fire +1 shot for each other operator within 2 cells who holds an AUTO weapon (up to +3). Partners: WIDE (SMG, Lane Gun, Bounty Carbine), VOLLEY, a SPOTTER. |
+| TANK BUSTER | +2 damage on Heavies and Riots. |
+| TRAINER | Every fielded operator earns +1 XP a round. Partners: LEARN, the training sink, a long campaign build. |
+| VETERAN HANDS | Gunner: +1 damage a hit per star above 1 of the weapon (a star 3 weapon +2, a star 4 +3). Partners: TALL, STAR POWER, a MASTER, the merge sink. |
 
-The Genome Core's effects are placeholders until the enemy design pass.
-
-### 11.7 Pacing targets
-- Netrun about 15 minutes (about 5 fights of 4-5 turns); raid about 5 minutes.
-- Fastest possible campaign: 8 runs (a floor). Average: about 15 runs, about 4 h.
-- About 3-4 raids on the old 8-run fast path and about 6.7 on average (M9; 7.6 in M8): raids come every 13 Heat gained (§7.1); a MAJOR
-  crossing queues the raid early and resets the count (one pending raid at most; Heat crossed inside a raid fires at
-  the next netrun's close).
-- **Campaign loss and length, current (M11 bots on M10 `Q5w_B`, chip-free as the build ships; 1000 campaigns per
-  mode):** careful loses 10.2 %, okay 16.0 %, hungry 23.6 %, good 7.4 %; about 15.7 runs. The four M11 bots are the
-  measuring standard from here: careful skips Elites and claims little, hungry takes every Elite and claims wide, good
-  plays lookahead fights and spends the ghost on the raids it would otherwise lose. Most of the good-vs-okay raid gap
-  is ghost use. The wild Safehouse card names its type at placement (§3.2); resolved as any-type instead, okay loses
-  17.9 % and good 11.1 % (a smaller skill gap), so the named rule is kept.
-- **Still open (M11):** no hungry payoff measured met its target: each Elite's +2 Heat brings raids that cost more
-  than the rewards tried.
-- **R2 adopted (M11 `PK_j12_Y`, designer 2026-10-30):** the layer-4 jack-out below 12 HP is back (§4.2; it cuts novice
-  deaths by 22 points against the M11 base) and the home hit is 12 / 20 / 26 / 44 / 48 (§7). Campaign loss: careful
-  11.0 %, okay 15.6 %, hungry 22.5 %, good 8.3 %; about 17.4 runs per campaign.
-- **R3 adopted (M12 `T1_P3c8`, designer 2026-10-30):** each Elite win adds one typed GUARD card to the raid defense deck (up to 8 per
-  campaign, §7.2) and the first home-hit band is 13 (table 13 / 20 / 26 / 44 / 48). Campaign loss: careful 8.9 %, okay 14.4 %,
-  hungry 17.5 %, good 6.6 %; runs per campaign 18.1 / 17.5 / 18.9 / 16.8; raids 6.7 / 7.9 / 8.9 / 7.8. The risk ladder is held
-  (hungry loses about 3 points more than okay). **Still open:** hungry wins in more runs than okay in every M12 variant (18.9 vs
-  17.5): no defense-side payoff shortens hungry's campaign, because it dies more and every payoff is spent after the fact; fewer
-  runs would need a netrun-side payoff (Rank, Schematics), which M11 showed fails on the raid axis.
-- **M10 (bots before M11, for reference):** okay 16.0 % (19.8 % with Godot-measured fight costs), careful 11.7,
-  hungry 18.1, good 13.5; home hit in 37 % of raids, clean 37 %; CITY LOST 3.4 %; the Core raid gives 52 % of okay
-  losses. Without Firmware chips the M9 rules lose 28.8 % (okay), so the package is also the chip-free difficulty
-  fix.
-- **History (M9 campaign sim with every 2026-10-29 rule and round 7's five changes, chips on; 1000 campaigns
-  per mode, 50 % spend, home hit 8 / 15 / 20 / 36 / 44, Racks 16 / 26 / 42 / 74):** okay play loses 10.0 % and wins in
-  about 13.6 runs; careful 11.8 %, hungry 11.7 %, good (lookahead-2 fights) 9.9 %. Home is hit in 47 % of raids, clean
-  24 %. The fastest win is 10 runs (the 8-run floor holds). Before the re-tune the five changes together dropped okay
-  loss from 12.7 to 1.6 % (biggest easers: Hold → SET, Firewall Relays on T1 Sites, SPREAD). M8 for reference: okay
-  12.7 %, careful 11.1 < okay < hungry 14.5, good 7.8. Deaths are about 0.9 per campaign, failed breaches included (M9; 1.7 in M8). Every M9 loss is BREACHED in a raid:
-  CITY LOST is 0.0 % in every mode, and a failed breach cannot lose the campaign.
-- **Breach survival** (T4 veteran, okay, 7-fight ladder): 60 / 38 / 22 % at 0 / 1 / 2 INFECTED (M8).
-- **Still weak (§13.16):** with the five changes the raid is the only lever left that sets loss, and its re-tune
-  erases the careful < okay < hungry order (careful ≈ hungry > okay) and the fight-skill gap (good ≈ okay); hungry
-  routing wins nothing measurable; Rank 3 binds the breach mildly (players wait about 1.7 attempts per campaign for it, M9). M10 fixes careful < okay and gives the breach and CITY LOST teeth (above).
-- **Home is hit in about half the raids** (M9 home gate: a typed sentry before home now answers a ROUTE type; 2
-  sentries cover 2 of the 3 candidate types). Making sealed B a STREET would cut it to 34 % but is an extra rule.
-
-### 11.8 ICE difficulty (20 cumulative levels; ICE 5 = the average-player tuning target)
-| ICE | Adds |
+| Trait | Text |
 |---|---|
-| 1-4 | Heat gain +10 %, one Heat-objective Site fewer, more elites, prices +10 % |
-| 6-9 | Heat sinks −15 %, the Adjuster in 2 Routers in 3 (as Heat 50; stacks to every Router if both), death Heat +5, Genome Core +25 % HP |
-| 11-13 | A starting Bug card (0 RAM, drains 1 RAM, exhaust; a Mainframe can remove it), opening hand −1, repairs +25 % |
-| 16-18 | Exploits +5 Heat, PURGE at 90, the Genome Core gets one wave more |
-| 5, 10, 14, 15, 19, 20 | Reserved for Tide-side entries, set by the raid design pass |
-
----
-
-## 12. Technical Architecture (summary)
-- Godot 4.7, GDScript.
-- A deterministic pure-logic core (RefCounted classes under `scripts/core/`) wrapped by Nodes that follow **Signal Up,
-  Call Down**.
-- Content as `Resource` `.tres` files; runtime state in separate state objects; seeded RNG streams; JSON saves.
-- On `game-v2`, the Waves core is ported from `docs/design/v2/waves_e12b/sim.py` (knobs `E_E12=trig2,set`,
-  `E_T2EX=E,K,R`) with tests: preview == resolve, seeded
-  replays, rewind never crosses the draw.
-- Full detail: `TECH_SPEC.md`.
-
-## 13. Open Items
-1. **Netrun pacing:** the E11 census set run HP, lineups, card prices and the REST (§2.10). The Bloom is retuned
-   to Waves fights (§4.3); still open: the HQ ladder's Bloom re-run.
-2. **Enemy design pass:** Solace units with a corporation identity, the Adjuster and Genome Core as a Waves boss,
-   tier scaling and Appendix A.
-3. **Build layer content:** Firmware chips and Daemons (§6).
-4. **Stars:** the challenge set and its reward table (§2.11).
-5. **Skill ceiling (E12 adopted 2026-10-29, overnight call):** Router Trigger reach is ring +2 only, the player sets
-   next turn's step, and Router climaxes are at most 3 wide (§2.3, §2.7). E12b: lookahead-3 beats lookahead-2 by
-   +2.5 points (se 1.05, n 70; seed blocks range -0.3 to +6.7, so the gap is real but thin). Ring +1 reach holds
-   while the Adjuster is on the board (§2.7), which covers every Elite and Rack. Still open: good-player survival (§2.10: 82.5 % without jack out, 88.4 % with; target near 100), novice 10 % (25.6 % with the M9 single jack-out point; 33 % with the old two points; target 15-40), and the okay-to-good gap at Routers shrinks (+1.5 points, was +4.0).
-   E12's earlier +2.7 gap was mostly a planner that could see unrevealed sectors; the fixed planner is in waves_e12b.
-6. **Tide:** Heat 75 "raid strength" and ICE 5 / 14 / 19 are inert for the Tide (raid design pass). Asset cards stay in
-   the deck after the asset is deployed.
-7. **More classes** after the vertical, starting with a class passive on a Waves hook.
-8. **Story path scripts,** voice casting, localization.
-9. **Raid rules changed on the GDD side (designer 2026-10-29, Q1 / Q3 / Q5):** one fall rule, SHIFT, SACRIFICE cut,
-   clean defense −5 Heat, raids by Heat gained. The raid code still has the old rules (port list, item 12); the
-   INTEGRATION_DECISION oracle numbers predate home 50 and damage 5-43 and need the Phase 1 re-measure.
-10. **Port notes:** `rank_reward_data.gd` is wheel-shaped; the port adds the §5.3 lever fields (Firmware socket, slice
-    refit, passive, station card; the HP pip reward is retired, §13.12). The Waves sim has no Firmware or Daemon hook points yet, so build growth is
-    unmeasured (§6).
-11. **Implant bricking** is now the death rule: run HP is implant integrity (§2.10).
-12. **v2 rules ahead of the code** (port list, round-2 critic): REST 30 % (config 35); the §4.3 Bloom numbers and the
-    INFECTED cap; the Heat 50 Adjuster rule (config `ht_50` text still says "+1 resistance"); `ht_75` text promises an
-    inert "raids 25 % stronger"; stationing on post, clean-defense Rank and wounds (§5.4); the single DOSE object
-    (code keeps `BloomState.doses_held` apart from Tide DOSE cards); the cadence raid's source tag
-    `TERRITORY_CLAIM`. INTEGRATION_DECISION's DOSE and early-ROUTE numbers are superseded by §7 and config.
-    2026-10-29 additions: the Q5 renames (Halo, Scorch, lash, Glitch, barrier); INFECTED as Bug cards at launch and
-    no Bloom nudge; raids by Heat gained (R 13) with a 5-netrun backstop; clean defense −5; final-Rack-only Rack Heat;
-    MAJOR re-arm; one fall rule; SHIFT; SACRIFICE cut.
-    Round-5 additions: config `solace_tide_hand_base` / `hand_heat` (hand 4 growing with Heat) → fixed 5; config PURGE
-    home hit 43 → 35 and HUNTED 29 (unchanged); clean = no Site newly TAKEN; responses HOLD / SHIFT / JAM; patrols cut.
-    Round-6 additions: config Cycles 10:1 → 40:1; Rack Schematics 10/17/29/50 → 16/28/47/80; Adjuster HP 12 at T3 / T4; breach waves T4 full ring; `elite_heat` 1 → 2;
-    COOL cut (M10); the M6 fall rule and clean rule; the T3 launch; the run HP rank reward is retired
-    (the §11.5 veteran rows still carry 31 / 32 / 33 from B1); the waves_e12 prototype still draws Jammer / Ring / shield.
-13. **Tier feel for veterans (designer 2026-10-29, Q6):** done (§11.5): veterans at ×1.21-1.31 of T1 with 80-87 %
-    survival; starting decks ×1.69-2.92. Re-check when the real chip list replaces the B1 placeholders.
-14. **Heat (designer 2026-10-29, Q1 / Q3 / Q4):** adopted and measured (M2, §11.4): the average campaign ends near
-    88 and 39 % touch 100 late; raids fast 3.5 / average 9.35 at R = 13. Still open: Bug-card deaths are not yet fed
-    into the Heat model.
-15. **Campaign pacing and the economy:** set (M4, §11.7). Still a model: Cycles spent do not strengthen the deck in the
-    sim, so the 75 %-spend loss is overstated; the intended path is a player plan, not a rule.
-16. **Weak campaign links (M6, M9):** clean defense 24 % of raids (M9, clean ≤ 1 DOWN); the M9 re-tune flattens
-    careful / okay / hungry and good / okay (§11.7); still open: a hungry-only reward (the Elite and layer-4
-    chips buff every route), Rank as a gate (it is a reward ladder in practice), and the sim's Rank has no cap.
-
----
-
-## Appendix A — Vertical Slice Content (placeholder until the enemy design pass)
-
-### A.1 Breaker
-- **Tower:** BURST, SHIELD, TURRET, SHIELD, BURST, REPAIR. Each slice has 2 HP.
-- **Starting deck (13):** Nudge ×2, Spin2 ×2, Spin3, Strike, Shove, Pull, Twist, Scorch, Trigger ×2, Brace.
-- **Run HP:** 30 pips (§2.10).
-- **Station card:** D GUARD.
-
-### A.2 Solace units (T1)
-The units are the five in §2.3, plus the Claims Adjuster as the optional boss (§2.5).
-- Normal waves draw Packets 55, Worms 20, Glitches 25 and Payloads 15 (weights).
-- The climax is a Payload plus 1 unit (normal fights), or a Payload plus 2 units or a single Halo 30 % of the time (Elite and Rack, §2.3).
-
-### A.3 Defense deck (Tide)
-- **Start (8):** D GUARD ×2, N GUARD ×2, E GUARD, D SHIFT, E SHIFT, N JAM.
-- **Asset cards:** Turret D GUARD, ICE Lock N JAM, Decoy E SHIFT.
+| BRAWLER | +1 damage on units within 1 cell of its cell. |
+| COOL HAND | Its first shot each round goes to the toughest unit in reach, ×2. |
+| CROSSFIRE | +1 damage a hit while it stands within 1 cell of a crossing or chokepoint. Partners: FORTRESS, KILLZONE, the Crossroads Cannon. |
+| DEMO | Barricades from its weapons +3 hp; splash and blasts +1 damage. |
+| GHOST | May set up inside the no-go zone. |
+| INVESTOR | Raid interest cap +1 for each INVESTOR in the crew. Partners: BANK, BANKER, the Vault. |
+| LONER | +1 damage and +1 reach while no other operator stands within 2 cells (alone on its stretch of road). Partners: NEST, the Lone Wolf Rig mod, a Relay Mast. |
+| MASTER | A weapon it holds ALONE counts one star higher (a second weapon takes that away). |
+| OPPORTUNIST | +1 damage to a unit that is jammed, slowed (TAR, LURE, Slick) or held at a barricade. Partners: LOCKDOWN, FORTRESS, KILLZONE. |
+| OVERCLOCK | Acts twice on tick 1. |
+| POINT MAN | +2 damage on hits on the lead unit (the corp unit farthest down the track). |
+| SCAVENGER | +1 credit for each kill it lands. |
+| SPOTTER | Operators on the spots next to it get +1 reach. |
+| STEADY | +1 reach. |
+| STOIC | +1 armor against suppression (Snipers, Mortars, EMP Drones, Flankers cost it fewer shots). Partners: LOCKDOWN vs JAMMING, NEST vs SHELLING. |
+| TINKER | Devices within 2 cells of its cell work harder: MINE +3, SHOCK FENCE +2, TAR +1 skipped move, SENTRY +1 damage, a DECOY takes no damage from the first shot each round. |
+| TWO-GUN | Holds 2 weapons; both fire. |
+| WIRED | Jams +1; every unit its other weapons hit is jammed too. |
