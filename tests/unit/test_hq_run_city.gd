@@ -46,7 +46,8 @@ func test_the_canyon_stands_on_its_own_lots_and_the_corps_on_their_hq_lots() -> 
 		else:
 			assert_eq(lot, NeonCity.hq_of(corp) + Vector2(NeonCity.HQ_LOTS, NeonCity.HQ_LOTS) * 0.5, "%s on its HQ lot's centre" % corp)
 		assert_eq(at.origin, CityIsoCamera.lot_to_world(_city, lot), "%s: the origin is the lot point" % corp)
-		assert_eq(at.basis, Basis(), "%s: the compound's frame is the city's" % corp)
+		# S9c/S9d: the compound's frame is the city's, scaled by the corp's hq_scale (Solace 4.0).
+		assert_eq(at.basis, Basis.from_scale(Vector3.ONE * HqCompoundStage.hq_scale(_city, corp)), "%s: the compound's frame is the city's" % corp)
 		assert_true(HqCompoundStage.footprint_rect(m, at).has_point(Vector2(at.origin.x, at.origin.z)), "%s: the footprint holds its origin" % corp)
 		assert_true(ResourceLoader.exists(HqCompoundStage.model_path(corp, m)), "%s: its glTF is there" % corp)
 
@@ -58,7 +59,7 @@ func test_the_hq_run_camera_follows_the_manifest() -> void:
 		var s: Dictionary = m["settings"]
 		assert_eq(cam.yaw_deg, float(s["yaw_deg"]), "%s yaw" % corp)
 		assert_eq(cam.pitch_deg, float(s["pitch_deg"]), "%s pitch" % corp)
-		assert_eq(cam.ortho, float(s["reference_camera"]["ortho"]), "%s ortho" % corp)
+		assert_eq(cam.ortho, float(s["reference_camera"]["ortho"]) * HqCompoundStage.hq_scale(_city, corp), "%s ortho (x hq_scale)" % corp)
 	var canyon := HqCompoundStage.manifest(&"rebel_cell")
 	assert_eq(float(canyon["settings"]["yaw_deg"]), 180.0, "the canyon looks down the street")
 	assert_eq(float(canyon["settings"]["pitch_deg"]), 40.0, "at the city's own pitch")
