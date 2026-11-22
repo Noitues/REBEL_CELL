@@ -2477,3 +2477,4 @@ Ad-screen silhouettes: fixed (build 92d4582e0), confirmed.
 2. Solace HQ size: "Solace HQ building is too small. Increase at least 100 percent." Default 2.0x linear (height and footprint), one config factor, Solace only; slice S9c (brief 319970155 on art/solace-look-s9).
 3. Solace HQ size, round 2: "double the size of the solace HQ again (4x total). It should be large, obvious, and a significant landmark." hq_scale solace 4.0; slice S9d (brief 923839075).
 4. Solace HQ base: "Revert the solace HQ base (gray concrete platform)." Our S9 work did not change the platform's size or shape (S9.3 before/after identical), so the meaning is asked back: remove it, shrink it, or restore an older look.
+5. 2026-11-21 on the 4x capture: "Good solace HQ looks right now." 4x accepted (solace_s9 DECISIONS). Platform left as is; the "revert" request read as settled (designer to confirm).
