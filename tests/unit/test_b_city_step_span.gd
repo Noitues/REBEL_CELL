@@ -29,7 +29,7 @@ func _state(seed: int) -> BCampaignState:
 func _map(seed: int, cfg: BCityConfigData = null) -> BCityMap:
 	var key: String = "%d/%s" % [seed, "shipped" if cfg == null else str(cfg.step_span_max_bu)]
 	if not _maps.has(key):
-		_maps[key] = BCitySource.map_for(_state(seed), CampaignRules.city_seed_for(seed), TIERS, cfg if cfg != null else ccfg)
+		_maps[key] = BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, cfg if cfg != null else ccfg)
 	return _maps[key]
 
 
@@ -54,7 +54,7 @@ func _site_ids(c: BCampaignState) -> Array[String]:
 func test_tops_are_the_drawn_heights() -> void:
 	var differs: int = 0
 	for seed in [1, 2, 3]:
-		var cs: int = CampaignRules.city_seed_for(seed)
+		var cs: int = RngStreams.city_seed_for(seed)
 		var city: Dictionary = BCitySource.city(cs)
 		var model: CityModel = CityModel.shared(CityView3D.CONFIG, cs)
 		var drawn: Dictionary = {}
@@ -133,7 +133,7 @@ func test_span_placement_is_seeded_and_unshared() -> void:
 	for seed in [1, 11]:
 		var c := _state(seed)
 		var m := _map(seed)
-		var again := BCityMap.make(BCitySource.city(CampaignRules.city_seed_for(seed)), BCityMap.graph_of(c, TIERS), ccfg)
+		var again := BCityMap.make(BCitySource.city(RngStreams.city_seed_for(seed)), BCityMap.graph_of(c, TIERS), ccfg)
 		for id in _site_ids(c):
 			var st := _street(c, id)
 			var a: Dictionary = m.rooms(id, st)

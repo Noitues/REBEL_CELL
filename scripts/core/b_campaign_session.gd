@@ -94,7 +94,7 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	g.gen_city()
 	if p_city_maker.is_valid() and g.city_cfg.city_mode:
 		C.city_mode = true
-		C.city_seed = CampaignRules.city_seed_for(C.seed)
+		C.city_seed = RngStreams.city_seed_for(C.seed)
 		C.corp = g.city_cfg.corp
 		g.city = p_city_maker.call(C) as BCityMap
 	C.cand = g.roll_set(g.cr.op_classes)

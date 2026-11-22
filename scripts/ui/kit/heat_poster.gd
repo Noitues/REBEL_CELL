@@ -188,8 +188,7 @@ static func band_of(value: int, at: Array[int]) -> int:
 
 ## The Heat memory's key: the current campaign ("-" when none).
 static func memory_key() -> String:
-	var c := RunManager.campaign
-	return "%s|%d" % [c.corporation_id, c.campaign_seed] if c != null else "-"
+	return "-"  # G5B: no old campaign to key on
 
 
 ## Plays what waits once the poster shows (not under a jack cover): one Heat pulse per
@@ -590,7 +589,7 @@ func note_avoid() -> Array[Rect2]:
 ## M14 FIX-2: the campaign is over (lost, won or abandoned): no crossing's banner and no "a raid
 ## is queued" note any more (after BREACHED the HQ's last Heat showed one over the takeover).
 static func campaign_over() -> bool:
-	return RunManager.campaign != null and RunManager.campaign.is_over()
+	return false  # G5B: the old campaign retired
 
 
 func _update_note() -> void:
@@ -735,7 +734,7 @@ func banner_color() -> Color:
 ## its TextDb key: "A raid is queued. While Heat stays at 25 or more, elites
 ## are more frequent."); "" when no campaign or no such threshold.
 static func consequence(at: int) -> String:
-	var cfg: CampaignConfigData = RunManager.config() if RunManager.campaign != null else null
+	var cfg: CampaignConfigData = null  # G5B: no old campaign: no consequence text
 	if cfg == null:
 		return ""
 	var best: HeatThresholdData = null

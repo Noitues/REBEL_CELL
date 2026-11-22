@@ -25,7 +25,7 @@ func _state(seed: int) -> BCampaignState:
 
 func _map(seed: int) -> BCityMap:
 	if not _maps.has(seed):
-		_maps[seed] = BCitySource.map_for(_state(seed), CampaignRules.city_seed_for(seed), TIERS, ccfg)
+		_maps[seed] = BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, ccfg)
 	return _maps[seed]
 
 
@@ -151,7 +151,7 @@ func test_rc4b_moved_sites_cut_legal_raids_on_the_sample() -> void:
 		var nostops: int = 0
 		for seed in [1, 2, 3, 4, 5, 6, 7, 8, 11]:
 			var c := _state(seed)
-			var m := BCitySource.map_for(c, CampaignRules.city_seed_for(seed), TIERS, cfg)
+			var m := BCitySource.map_for(c, RngStreams.city_seed_for(seed), TIERS, cfg)
 			assert_eq(m.problems, PackedStringArray(), "seed %d: %s" % [seed, m.problems])
 			var rts: Array = []
 			for col in range(1, TIERS + 1):
@@ -204,7 +204,7 @@ func test_netrun_rooms_are_real_buildings_on_the_street() -> void:
 	var walk_cfg := ccfg.duplicate() as BCityConfigData
 	walk_cfg.straight_run = false
 	for seed in SEEDS:
-		var m := BCitySource.map_for(_state(seed), CampaignRules.city_seed_for(seed), TIERS, walk_cfg)
+		var m := BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, walk_cfg)
 		for s in _state(seed).sites:
 			var id: String = String(s["id"])
 			var depth: int = 10 if id == BCampaignState.HQ else 8
@@ -263,7 +263,7 @@ func test_drawn_building_predicate() -> void:
 	tops.sort()
 	var hi := ccfg.duplicate() as BCityConfigData
 	hi.room_min_bu = float(tops[tops.size() / 2])
-	var m2 := BCitySource.map_for(_state(1), CampaignRules.city_seed_for(1), TIERS, hi)
+	var m2 := BCitySource.map_for(_state(1), RngStreams.city_seed_for(1), TIERS, hi)
 	var no2: int = 0
 	for k in m2.cells.size():
 		var want2: bool = m2.cells[k].get_area() >= hi.room_min_lots and m2.tops[k] >= hi.room_min_bu
@@ -274,7 +274,7 @@ func test_drawn_building_predicate() -> void:
 
 
 func test_pure_and_seeded() -> void:
-	var a := BCitySource.map_for(_state(1), CampaignRules.city_seed_for(1), TIERS, ccfg)
+	var a := BCitySource.map_for(_state(1), RngStreams.city_seed_for(1), TIERS, ccfg)
 	var b := _map(1)
 	var ka: Array = a.places.keys()
 	ka.sort()
@@ -298,7 +298,7 @@ func test_city_mode_campaign() -> void:
 	var g := BCampaignSession.new_campaign(2, null, null, BCitySource.maker())
 	assert_true(g.c.city_mode)
 	assert_eq(g.c.corp, "Solace")
-	assert_eq(g.c.city_seed, CampaignRules.city_seed_for(2))
+	assert_eq(g.c.city_seed, RngStreams.city_seed_for(2))
 	assert_not_null(g.city)
 	g.raid.begin_raid(int(g.raid.thr_list()[0]))
 	var gsp: Dictionary = g.c.rctx["gspec"]

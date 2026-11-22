@@ -9,7 +9,7 @@ extends RefCounted
 const STREAM_NAMES: Array[StringName] = [&"map", &"combat", &"rewards", &"events", &"raids"]
 ## Plan 2 NA-12: named streams made on demand by `make_stream`, never part of the saved set
 ## (so a city never advances a gameplay stream): the campaign's city seed from its campaign
-## seed (`CITY_SEED_STREAM`), and a city's layout from its city seed (`CITY_LAYOUT_STREAM`).
+## seed (`CITY_SEED_STREAM`; `city_seed_for` below), and a city's layout from its city seed (`CITY_LAYOUT_STREAM`).
 const CITY_SEED_STREAM: StringName = &"city_seed"
 const CITY_LAYOUT_STREAM: StringName = &"city_layout"
 ## Plan 2 WH-10: the Solace HQ ladder's room kinds, made on demand from the run seed.
@@ -59,6 +59,16 @@ var _streams: Dictionary = {}
 
 static func derive_seed(p_root_seed: int, stream_name: StringName) -> int:
 	return hash([p_root_seed, stream_name])
+
+
+## The campaign's city seed (G5B: moved here from the old CampaignRules): 64 bits drawn from the campaign
+## seed's own named stream (made here: no saved stream advances); never 0 (0 = the fixed city).
+static func city_seed_for(campaign_seed: int) -> int:
+	var rng := make_stream(campaign_seed, CITY_SEED_STREAM)
+	var hi := rng.randi()
+	var lo := rng.randi()
+	var s := (hi << 32) | lo
+	return s if s != 0 else 1
 
 
 static func make_stream(p_root_seed: int, stream_name: StringName) -> RandomNumberGenerator:

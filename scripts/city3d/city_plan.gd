@@ -228,12 +228,6 @@ static func default_seed() -> int:
 static func current_seed() -> int:
 	if b_campaign_seed != 0:
 		return b_campaign_seed
-	var loop := Engine.get_main_loop() as SceneTree
-	var rm: Node = loop.root.get_node_or_null("RunManager") if loop != null else null
-	if rm != null:
-		var c: Variant = rm.get("campaign")
-		if c is CampaignState and (c as CampaignState).city_seed != 0:
-			return (c as CampaignState).city_seed
 	return default_seed()
 
 

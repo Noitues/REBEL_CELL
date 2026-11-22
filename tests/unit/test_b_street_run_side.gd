@@ -51,7 +51,7 @@ func _state(seed: int) -> BCampaignState:
 func _map(seed: int, side: int) -> BCityMap:
 	var key: String = "%d/%d" % [seed, side]
 	if not _maps.has(key):
-		_maps[key] = BCitySource.map_for(_state(seed), CampaignRules.city_seed_for(seed), TIERS, _cfg(side))
+		_maps[key] = BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, _cfg(side))
 	return _maps[key]
 
 

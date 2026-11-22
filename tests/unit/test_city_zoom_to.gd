@@ -7,7 +7,7 @@ extends GutTest
 ## buildings: BCityMap.drawn_building) of the campaign's own city; the netrun street lands on the in-street pose
 ## (BStreetStage.street_pose) with every counted room's rect on its building on screen.
 
-## Campaign seeds (the city is CampaignRules.city_seed_for each).
+## Campaign seeds (the city is RngStreams.city_seed_for each).
 const SEEDS: Array[int] = [7, 11]
 const VS := Vector2(1280, 680)
 const SAFE := Rect2(16, 100, 1248, 514)
@@ -22,7 +22,7 @@ var _states: Dictionary = {}
 func before_all() -> void:
 	_cfg = CityView3D.CONFIG
 	for s: int in SEEDS:
-		var cs: int = CampaignRules.city_seed_for(s)
+		var cs: int = RngStreams.city_seed_for(s)
 		_states[s] = BCampaignSession.new_campaign(s).c
 		_maps[s] = BCitySource.map_for(_states[s], cs, BCampaignSession.TIERS)
 		_models[s] = CityModel.shared(_cfg, cs)
@@ -182,7 +182,7 @@ func test_the_b_street_light_is_config_and_tuned() -> void:
 func test_deterministic_for_a_seed() -> void:
 	var s: int = SEEDS[0]
 	var a := CityZoomTo.street_pose_for_lot(_cfg, _models[s], _lot(s))
-	var again := CityModel.shared(_cfg, CampaignRules.city_seed_for(s))
+	var again := CityModel.shared(_cfg, RngStreams.city_seed_for(s))
 	var b := CityZoomTo.street_pose_for_lot(_cfg, again, _lot(s))
 	assert_eq(a.eye(), b.eye())
 	assert_eq(a.target, b.target)

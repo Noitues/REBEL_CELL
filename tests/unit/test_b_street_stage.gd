@@ -26,7 +26,7 @@ func _street(seed: int, boss: bool) -> StreetState:
 func _map(seed: int) -> Array:
 	if not _maps.has(seed):
 		var st: BCampaignState = BCampaignSession.new_campaign(seed).c
-		_maps[seed] = [BCitySource.map_for(st, CampaignRules.city_seed_for(seed), BCampaignSession.TIERS), st]
+		_maps[seed] = [BCitySource.map_for(st, RngStreams.city_seed_for(seed), BCampaignSession.TIERS), st]
 	return _maps[seed]
 
 

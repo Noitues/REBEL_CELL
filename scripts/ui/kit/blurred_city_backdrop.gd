@@ -113,10 +113,7 @@ static func frame_corp(p_look: CityBackdropLook, wanted: StringName) -> StringNa
 ## The corp of the campaign in save slot `slot` ("" = the newest, RunManager.latest_slot), or
 ## &"" when there is none (the title's last-played campaign).
 static func corp_of_slot(slot: String) -> StringName:
-	var s := slot if slot != "" else RunManager.latest_slot()
-	if s == "":
-		return &""
-	return StringName(String(RunManager.slot_summary(s).get("corporation", "")))
+	return &""  # G5B: the old slot summary retired
 
 
 ## The fixed camera of `p_look` on `p_corp`'s HQ for a view of `view` px: the HQ's point

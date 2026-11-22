@@ -28,7 +28,7 @@ func _state(seed: int) -> BCampaignState:
 
 func _map(seed: int) -> BCityMap:
 	if not _maps.has(seed):
-		_maps[seed] = BCitySource.map_for(_state(seed), CampaignRules.city_seed_for(seed), TIERS, ccfg)
+		_maps[seed] = BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, ccfg)
 	return _maps[seed]
 
 
@@ -188,7 +188,7 @@ func test_rules_outcome_unchanged_by_the_planner() -> void:
 	var differing: int = 0
 	for seed in [1, 2, 3, 4]:
 		var on_map := _map(seed)
-		var off_map := BCityMap.make(BCitySource.city(CampaignRules.city_seed_for(seed)), BCityMap.graph_of(_state(seed), TIERS), ccfg)
+		var off_map := BCityMap.make(BCitySource.city(RngStreams.city_seed_for(seed)), BCityMap.graph_of(_state(seed), TIERS), ccfg)
 		off_map.underground_cfg = off
 		assert_null(off_map.underground_of(_ids(_state(seed))[0], _street(_state(seed), _ids(_state(seed))[0])), "off: no planner")
 		for id in _ids(_state(seed)):
@@ -218,7 +218,7 @@ func test_plan_is_deterministic() -> void:
 	assert_eq(Underground.slots_along(edge, ucfg, 7), Underground.make(edge, ucfg, 7).slots())
 	for seed in SEEDS:
 		var a := _map(seed)
-		var b := BCitySource.map_for(_state(seed), CampaignRules.city_seed_for(seed), TIERS, ccfg)
+		var b := BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, ccfg)
 		var id: String = _ids(_state(seed))[0]
 		var st := _street(_state(seed), id)
 		assert_eq(a.underground_of(id, st).digest(), b.underground_of(id, st).digest(), "seed %d: the same strata from two maps" % seed)
@@ -257,7 +257,7 @@ func test_dump_strata_for_art() -> void:
 	for nid in ids:
 		var r: Dictionary = rooms[nid]
 		room_list.append({"node": nid, "under_kind": r["under_kind"], "place": r["place"], "tier": r["tier"], "run_lot": r["run_i"], "depth_bu": r["depth_bu"], "slot": r.get("slot", {})})
-	var dump: Dictionary = {"campaign_seed": seed, "city_seed": CampaignRules.city_seed_for(seed), "site": id, "street_seed": int(c.site(id)["seed"]),
+	var dump: Dictionary = {"campaign_seed": seed, "city_seed": RngStreams.city_seed_for(seed), "site": id, "street_seed": int(c.site(id)["seed"]),
 		"units": "metres: x along the edge, y across (0 = street centre, + = frontage side), z DOWN from grade; a room's depth_bu = slot z1 / m_per_bu",
 		"m_per_bu": m.m_per_bu, "lot_bu": m.lot_bu,
 		"api": "BCityMap.underground_of(site_id, street_state) -> Underground: to_dict() {edge, lot_m, lots, strata, slots}, strata, slots(), slots_at(lot, zone, kinds), stratum(id), slot_inside(slot); room record rec['slot']",
