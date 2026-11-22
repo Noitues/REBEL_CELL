@@ -392,9 +392,6 @@ func _n13_undock() -> int:
 	var back: EffectData = load("user://smoke_undock.tres")
 	print("N13 undock save=", err, " back ", back.undock if back != null else null)
 	if err != OK or back == null or not back.undock: fails += 1
-	var card: CardData = load("res://content/cards/undock.tres")
-	print("N13 Undock card keyword (expect true): ", card.effects[0].undock if card != null else null)
-	if card == null or not card.effects[0].undock: fails += 1
 	print("N13 ON_SATELLITE_DESTROYED (expect ON_RESOLVE + 1): ", RC.Trigger.ON_SATELLITE_DESTROYED)
 	if RC.Trigger.ON_SATELLITE_DESTROYED != RC.Trigger.ON_RESOLVE + 1: fails += 1
 	return fails
@@ -637,14 +634,8 @@ func _batch2() -> int:
 	print("Grid unreachable (expect 1): ", grid.validate())
 	sites[7].links = [&"boss"]
 
-	# Story + corp
-	var beat := StoryBeatData.new(); beat.id = &"b"
-	var paths: Array[StoryPathData] = []
-	for i in 5:
-		var p := StoryPathData.new(); p.id = StringName("p%d" % i); p.beats = [beat, beat, beat]; p.finale = beat
-		paths.append(p)
-	var corp := CorporationData.new(); corp.id = &"solace"; corp.city_grid = grid; corp.final_boss = boss; corp.story_paths = paths
-	boss.phases = [p1, p2]
+	# Corp (G5B2a: the old story paths / final boss are gone; the slim corp keeps its grid)
+	var corp := CorporationData.new(); corp.id = &"solace"; corp.city_grid = grid
 	var coe := corp.validate(); print("Corp (expect 0): ", coe)
 	if coe.size() != 0: fails += 1
 
@@ -669,7 +660,7 @@ func _batch2() -> int:
 	# Save/load the whole corp graph
 	var err := ResourceSaver.save(corp, "user://smoke_solace.tres")
 	var loaded: CorporationData = load("user://smoke_solace.tres")
-	print("Save=", err, " boss phases=", loaded.final_boss.phases.size(), " sat=", loaded.final_boss.spawns[0].satellite.id, " sites=", loaded.city_grid.sites.size())
+	print("Save=", err, " sites=", loaded.city_grid.sites.size())
 	for c in [ExploitData, TerminalEventData, EventChoiceData, RaidData, RaidWaveData, RuleModifierData, IceLevelData, ProfileUnlockData, HeatGatedEffectData]:
 		c.new()
 	return fails
@@ -747,8 +738,6 @@ func _h14() -> int:
 	var cfg := CampaignConfigData.new()
 	print("H14: offensive_slices_only ", hg.offensive_slices_only, " achievements ", cfg.achievement_racks, "/", cfg.achievement_raids, "/", cfg.achievement_perfects)
 	if hg.offensive_slices_only or cfg.achievement_racks != 10 or cfg.achievement_raids != 20 or cfg.achievement_perfects != 500: fails += 1
-	var officer: EnemyData = load("res://content/enemies/compliance_officer.tres")
-	if not officer.heat_effects[0].offensive_slices_only: fails += 1
 	print("H15: achievement ICE ", cfg.achievement_ice_low, "/", cfg.achievement_ice_high)
 	if cfg.achievement_ice_low != 5 or cfg.achievement_ice_high != 10: fails += 1
 	return fails + _anim1()
@@ -1118,23 +1107,8 @@ func _solace_tide_config() -> int:
 
 ## Phase 2b rule 8: CorporationData.raid_model defaults to resolver, only Solace ships tide, and a bad word is rejected.
 func _raid_model_switch() -> int:
-	var fails := 0
-	var d := CorporationData.new()
-	print("raid_model default (expect resolver false): ", d.raid_model, " ", d.uses_tide())
-	if d.raid_model != &"resolver" or d.uses_tide(): fails += 1
-	for id in ["solace", "meridian", "halcyon", "orbital", "rebel_cell"]:
-		var c: CorporationData = load("res://content/corporations/%s.tres" % id)
-		var want := &"tide" if id == "solace" else &"resolver"
-		print("raid_model ", id, " (expect ", want, "): ", c.raid_model)
-		if c.raid_model != want: fails += 1
-	d.id = &"x"
-	d.raid_model = &"bogus"
-	var bad := false
-	for e in d.validate():
-		if String(e).contains("raid_model"):
-			bad = true
-	if not bad: fails += 1
-	return fails
+	return 0  # G5B2a: CorporationData.raid_model is gone with the old raid models
+
 
 
 func _tide_errors(cfg: CampaignConfigData) -> Array:

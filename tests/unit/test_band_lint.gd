@@ -1,10 +1,9 @@
 extends GutTest
-## N2 (CONTENT_DESIGN_V2 R2): the band lint over every content/enemies/*.tres, plus the drift
+## N2 (CONTENT_DESIGN_V2 R2): the band lint (G5B2a: the shipped enemies are gone; the content sweep went with them), plus the drift
 ## guard that pins the config's band numbers to the R2 table. Enemies not migrated yet
 ## (empty hp_by_tier / hp_bands) are warnings, not failures; a boss over its budget is a
 ## warning too (designer ruling 2026-10-18 Q29).
 
-const ENEMY_DIR := "res://content/enemies/"
 ## The R2 table (CONTENT_DESIGN_V2 section 1), copied here on purpose: the drift guard.
 const R2_BANDS := {
 	&"normal": [28, 36, 34, 44, 44, 56, 56, 70],
@@ -18,40 +17,6 @@ var _cfg: CampaignConfigData
 
 func before_all() -> void:
 	_cfg = CombatFixture.config()
-
-
-func _content_enemies() -> Array[EnemyData]:
-	var out: Array[EnemyData] = []
-	var files := Array(DirAccess.get_files_at(ENEMY_DIR))
-	files.sort()
-	for f: String in files:
-		var name := f.trim_suffix(".remap")
-		if name.ends_with(".tres"):
-			var e := load(ENEMY_DIR + name) as EnemyData
-			if e != null:
-				out.append(e)
-	return out
-
-
-func test_every_enemy_that_sets_a_table_is_in_band_at_all_tiers() -> void:
-	var enemies := _content_enemies()
-	assert_true(enemies.size() > 40, "found the enemy content (%d)" % enemies.size())
-	var report := HpBandLint.lint(enemies, _cfg)
-	assert_eq(report["errors"], PackedStringArray(), "band lint errors")
-	if not report["warnings"].is_empty():
-		gut.p("N2 band lint: %d warnings (not migrated / boss over budget):" % report["warnings"].size())
-		for w in report["warnings"]:
-			gut.p("  " + w)
-
-
-func test_non_migrated_enemies_are_warnings_not_errors() -> void:
-	var report := HpBandLint.lint(_content_enemies(), _cfg)
-	var migrated := 0
-	for e in _content_enemies():
-		if e.uses_hp_table():
-			migrated += 1
-	assert_eq(Array(report["warnings"]).filter(func(w: String) -> bool: return w.contains("not migrated")).size(),
-		_content_enemies().size() - migrated)
 
 
 func test_drift_guard_config_bands_match_r2() -> void:

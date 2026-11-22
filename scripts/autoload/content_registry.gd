@@ -127,21 +127,10 @@ func validate() -> PackedStringArray:
 	errors.append_array(_errors)
 	if config == null:
 		errors.append("No CampaignConfigData found (expected %s)." % CONFIG_PATH)
-	var min_exploits: int = config.min_exploits_for_breach if config != null else 3
 	for res in _resources:
 		if not res.has_method("validate"):
 			continue
-		# StoryPathData.validate() needs the breach minimum; the others default it.
-		# EnemyData.validate() reads the per-class phase counts (plan 2 N3).
-		var problems: Variant
-		if res is StoryPathData:
-			problems = res.validate(min_exploits)
-		elif res is EnemyData or res is ClassData:
-			problems = res.validate(config)  # N12: ClassData reads the operative slice cap
-		elif res is EffectData and config != null:
-			problems = res.validate(config.status_stack_cap)  # N8: stacks above the cap
-		else:
-			problems = res.validate()
+		var problems: Variant = res.validate()
 		for p in problems:
 			errors.append("%s: %s" % [_describe(res), String(p)])
 	return errors

@@ -73,7 +73,6 @@ func test_economy_matches_gdd_11_1_and_11_4() -> void:
 	assert_eq(_cfg.node_base_cost, 20)
 	assert_eq(_cfg.node_upgrade_costs, PackedInt32Array([30, 60]))
 	assert_eq(_cfg.node_repair_ratio, 0.5)
-	assert_eq(_cfg.netrun_boost_cost_range, Vector2i(10, 20))
 	assert_eq(_cfg.class_unlock_cost, 80)
 
 

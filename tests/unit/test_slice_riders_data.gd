@@ -87,17 +87,3 @@ func test_tres_round_trip_keeps_riders() -> void:
 	assert_eq(back.validate().size(), 0)
 	DirAccess.remove_absolute(path)
 
-
-func test_shipped_slices_have_no_rider_errors() -> void:
-	var dir := DirAccess.open("res://content/slices")
-	assert_not_null(dir)
-	var checked := 0
-	for f in dir.get_files():
-		if not f.ends_with(".tres"):
-			continue
-		var s := load("res://content/slices/" + f) as SliceData
-		if s == null:
-			continue
-		checked += 1
-		assert_eq(s.rider_errors().size(), 0, f)
-	assert_gt(checked, 0)

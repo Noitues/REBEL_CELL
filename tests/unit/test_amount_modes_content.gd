@@ -24,14 +24,6 @@ func test_enum_int_values_stable() -> void:
 func test_default_amount_mode_is_flat_on_old_content() -> void:
 	assert_eq(EffectData.new().amount_mode, RC.AmountMode.FLAT)
 	assert_eq(SliceData.new().amount_mode, RC.AmountMode.FLAT)
-	var hub := (load("res://content/enemies/renewal_engine.tres") as EnemyData).wheel.hub
-	var found := 0
-	for te in hub.passive_effects:
-		for e in te.effects:
-			if e.type == RC.EffectType.HEAL:
-				found += 1
-				assert_eq(e.amount_mode, RC.AmountMode.FLAT, "a .tres without the field loads FLAT")
-	assert_gt(found, 0, "the Auto-Renew heal is there")
 
 
 func test_effect_validate_rejects_percent_over_100_and_negative() -> void:
