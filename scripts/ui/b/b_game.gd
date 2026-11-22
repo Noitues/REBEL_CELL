@@ -677,7 +677,14 @@ func _leave_street(bg: Control, bmo: BStreetMotion, lost: bool, link: Dictionary
 				bmo.finished.disconnect(to_map)
 			to_map.call(&"")
 	bmo.finished.connect(exit, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
-	bmo.play(CityZoomMotion.K_T4_LOST if lost else CityZoomMotion.K_T4, bmo.room)
+	var back: StringName = CityZoomMotion.K_T4_LOST if lost else CityZoomMotion.K_T4
+	bmo.play(back, bmo.room)
+	if bmo.kind != back and bmo.mode != CityZoomMotion.to_mode(back):
+		# the street could not play the move back (no room framed, e.g. the street ended on the street): straight on, or the
+		# street would stay up over a campaign that has already left it
+		if bmo.finished.is_connected(exit):
+			bmo.finished.disconnect(exit)
+		exit.call(&"")
 
 
 ## T1: the jack's map side over the map, the street shown under its frozen frame (the switch waits, capped, until the street's city

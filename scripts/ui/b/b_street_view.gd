@@ -1458,6 +1458,8 @@ func is_underground(id: int) -> bool:
 ## The ids of the rooms the runner may enter now.
 func next_ids() -> Array[int]:
 	var out: Array[int] = []
+	if gs == null or gs.c.street == null:
+		return out  # the street is over (the view stays up while it leaves)
 	for n in gs.c.street.next_nodes():
 		out.append(n.id)
 	return out
