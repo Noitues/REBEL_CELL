@@ -75,3 +75,4 @@ dead_end_sweeps = 4
 join_max_cells = 14
 site_reach = 2
 deck_frontage_clear = true
+collector_band_share = 0.5

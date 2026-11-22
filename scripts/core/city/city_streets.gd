@@ -58,6 +58,9 @@ var _warp_w: PackedFloat32Array = PackedFloat32Array()
 var _comp_of: PackedInt32Array = PackedInt32Array()
 var _comps: Array = []
 var _hc: PackedFloat64Array = PackedFloat64Array()
+## DENSE6: the cells painted local by a narrowed collector line, and a scratch flag of the cell being painted.
+var _banded: Array[int] = []
+var _banded_line := false
 
 
 ## The streets and blocks of `p_zones`' city. `p_terrain` may be null (flat); `sites`: Vector2i lot -> true (a street reaches each).
@@ -77,6 +80,8 @@ static func make(p_zones: CityZoneMap, p_terrain: CityA2Terrain, p_cfg: CityStre
 	s.bu_per_m = p_cfg.scale.stack_bu_per_m()
 	s._cells()
 	s._paint()
+	if p_cfg.collector_band_share > 0.0:
+		s._restore_site_collectors(sites)
 	if p_cfg.deck_frontage_clear:
 		s._clear_deck_frontage(sites)
 	s._hygiene(sites)
@@ -195,8 +200,14 @@ func _skeleton(di: int) -> Dictionary:
 	return r
 
 
-func _skeleton_class(idx: int) -> int:
-	return ARTERIAL if posmod(idx, cfg.arterial_every) == 0 else COLLECTOR
+func _skeleton_class(idx: int, di: int, axis: int) -> int:
+	if posmod(idx, cfg.arterial_every) == 0:
+		return ARTERIAL
+	# DENSE6: a share of the collector lines run as narrow local streets (a band inside the block cells, not a whole lot).
+	if cfg.collector_band_share > 0.0 and _u(["collector_band", di, axis, idx], 0) < cfg.collector_band_share:
+		_banded_line = true
+		return LOCAL
+	return COLLECTOR
 
 
 ## The class index of A2 road rank `rr` (ring / motorway / truck -> motorway, arterial, collector).
@@ -227,6 +238,7 @@ func _paint() -> void:
 			continue
 		var reg := _region(_key[k])
 		var best := NONE
+		_banded_line = false
 		var px: int = reg["px"]
 		var py: int = reg["py"]
 		# The region's own lines are local streets.
@@ -236,9 +248,9 @@ func _paint() -> void:
 		var di := (_key[k] >> 1) & 0x7FFF
 		var sk := _skeleton(di)
 		if posmod(c.x - int(sk["ox"]), int(sk["sx"])) == 0:
-			best = mini(best, _skeleton_class(floori(float(c.x - int(sk["ox"])) / float(sk["sx"]))))
+			best = mini(best, _skeleton_class(floori(float(c.x - int(sk["ox"])) / float(sk["sx"])), di, 0))
 		if posmod(c.y - int(sk["oy"]), int(sk["sy"])) == 0:
-			best = mini(best, _skeleton_class(floori(float(c.y - int(sk["oy"])) / float(sk["sy"]))))
+			best = mini(best, _skeleton_class(floori(float(c.y - int(sk["oy"])) / float(sk["sy"])), di, 1))
 		# A region border is one street (the lower key's cell) so two blocks never touch without a street between; a district
 		# border is a collector.
 		for d in DIRS:
@@ -248,6 +260,22 @@ func _paint() -> void:
 			if open[q] == 1 and _key[q] != _key[k] and _key[k] < _key[q]:
 				best = mini(best, COLLECTOR if ((_key[q] >> 1) & 0x7FFF) != di else LOCAL)
 		cls[k] = best
+		if _banded_line and best == LOCAL:
+			_banded.append(k)
+
+
+## DENSE6: the narrowed collector cells within `deck_frontage_site_keep` cells of a Site go back to whole collector lots (the Site's
+## street run keeps its storefront frontage, the plate-parity street pose).
+func _restore_site_collectors(sites: Dictionary) -> void:
+	var keep := {}
+	for l: Vector2i in sites:
+		for dj in range(-cfg.deck_frontage_site_keep, cfg.deck_frontage_site_keep + 1):
+			for di in range(-cfg.deck_frontage_site_keep, cfg.deck_frontage_site_keep + 1):
+				if _in(l.x + di, l.y + dj):
+					keep[_at(l.x + di, l.y + dj)] = true
+	for k in _banded:
+		if keep.has(k):
+			cls[k] = COLLECTOR
 
 
 ## DENSE4: drops the collector / local cells that run parallel beside a motorway-class cell (the deck's road lot): a cell with a

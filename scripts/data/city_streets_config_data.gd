@@ -90,6 +90,10 @@ const NETWORK_CLASSES: int = 3
 ## DENSE5: `deck_frontage_clear` leaves the street cells within this many cells of a Site alone (the Site's street run keeps its frontage:
 ## the plate-parity street pose, a 16 x 16 lot square round the Site nearest an HQ, reads its storefronts). 0 = no protection.
 @export var deck_frontage_site_keep: int = 8
+## DENSE6 (designer 2026-11-21): the share (0..1) of the collector skeleton's lines (a line = one district, axis and index; whole lines,
+## so the network stays connected) that run as a narrow local street, a band inside the block cells, instead of a whole street lot. Arterials,
+## A2 plan roads, motorways and the region's own local lines are untouched. 0 = every collector line is a whole lot (the base).
+@export_range(0.0, 1.0) var collector_band_share: float = 0.0
 
 
 ## The problems of this config (empty = valid).
@@ -97,6 +101,8 @@ func validate() -> PackedStringArray:
 	var out := PackedStringArray()
 	if deck_frontage_site_keep < 0:
 		out.append("City streets: deck_frontage_site_keep must be 0 or more.")
+	if collector_band_share < 0.0 or collector_band_share > 1.0:
+		out.append("City streets: collector_band_share must be in 0..1.")
 	for c: StringName in CLASSES:
 		if not row_m.has(c) or not sidewalk_m.has(c):
 			out.append("City streets: class %s needs a row and a sidewalk." % c)
