@@ -7,7 +7,7 @@ extends GutTest
 const SEEDS: Array[int] = [1, 2, 3]
 ## Pinned 12-hex prefixes of the digests of the streets (a rule change moves them on purpose: re-pin with the DECISIONS entry).
 ## PG5b (2026-11-19): re-pinned at the plate grain (50 m plot, block_cells x2, collector_cells 8-10).
-const STREET_DIGESTS: Dictionary = {1: "7101b77b31ef", 2: "1539dcc8a3b3", 3: "064c13610640"}  # DENSE5: deck_frontage_clear ships on (designer 2026-11-21), re-pinned
+const STREET_DIGESTS: Dictionary = {1: "beba85c83487", 2: "39f5f3957585", 3: "49b36cfa2a80"}  # DENSE5: deck_frontage_clear ships on (designer 2026-11-21), re-pinned
 
 var _cfg: CampaignConfigData
 var _shipped: CampaignConfigData
@@ -199,6 +199,38 @@ func _within_site_keep(plan: CityPlan, keep: int, i: int, j: int) -> bool:
 		if absi(l.x - i) <= keep and absi(l.y - j) <= keep:
 			return true
 	return false
+
+
+## DENSE6: `collector_band_share` 1 turns the skeleton's collector lines into narrow local streets (bands, not whole street lots) except
+## within the Site keep radius; arterials and A2 roads stay; the network stays one component; share 0 is the base (more collector lots).
+func test_collector_band_share_narrows_the_side_streets() -> void:
+	var s := 1
+	var plan: CityPlan = _plans[s]
+	var zones: CityZoneMap = CityA2Builder.pg_data(plan, NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY).get("zones")
+	var cfg_on: CityStreetsConfigData = (load(CityStreetsConfigData.CONFIG_PATH) as CityStreetsConfigData).duplicate()
+	var cfg_off: CityStreetsConfigData = cfg_on.duplicate()
+	cfg_on.collector_band_share = 1.0
+	cfg_off.collector_band_share = 0.0
+	var on := CityStreets.make(zones, plan.terrain, cfg_on, plan.city_seed, NeonCity.FIST_TERRITORY, plan.a2_sites)
+	var off := CityStreets.make(zones, plan.terrain, cfg_off, plan.city_seed, NeonCity.FIST_TERRITORY, plan.a2_sites)
+	var n_on := 0
+	var n_off := 0
+	var arterial_moved := 0
+	for j in range(plan.rect.position.y, plan.rect.end.y):
+		for i in range(plan.rect.position.x, plan.rect.end.x):
+			var c_on := on.class_at(i, j)
+			var c_off := off.class_at(i, j)
+			n_on += 1 if c_on == CityStreets.COLLECTOR else 0
+			n_off += 1 if c_off == CityStreets.COLLECTOR else 0
+			if (c_off == CityStreets.ARTERIAL) != (c_on == CityStreets.ARTERIAL):
+				arterial_moved += 1
+	assert_lt(n_on * 10, n_off * 6, "narrowed: well under 60 %% of the collector lots stay whole (%d of %d)" % [n_on, n_off])
+	assert_lt(arterial_moved * 50, n_off, "arterial lots are not what moves (%d)" % arterial_moved)
+	assert_eq(on.graph.components(CityStreets.LOCAL), 1, "still one connected network")
+	assert_eq(on.digest(), _st(s).digest(), "share 1 is the shipped streets")
+	var bad := cfg_on.duplicate()
+	bad.collector_band_share = 1.5
+	assert_false(bad.validate().is_empty(), "a share over 1 is refused")
 
 
 func test_switch_off_is_pg0_and_on_is_the_derived_raster() -> void:
