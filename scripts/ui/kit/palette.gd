@@ -459,7 +459,7 @@ static func slice_color(type: int) -> Color:
 			return SLICE_NULL
 
 
-## ART_BIBLE §2.5 class accents, keyed by the class content id (content/classes/*.tres).
+## ART_BIBLE §2.5 class accents, keyed by the class content id (the class ids of the class data).
 ## Accents sit only on the class's portrait, hub glow, beacon and dossier stripe. v2 values
 ## (LOCKED round 22 `class_colours_v2`, round 38 portraits; ART-1 1A, App. C #4).
 const CLASS_ACCENTS := {

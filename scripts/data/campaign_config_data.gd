@@ -73,9 +73,6 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 ## Each upgrade level adds this much of the node's base integrity and this many asset slots.
 @export var node_upgrade_integrity_pct: float = 50.0
 @export var node_upgrade_asset_slots: int = 1
-@export var netrun_boost_cost_range: Vector2i = Vector2i(10, 20)
-## The one-time boosts HQ sells (GDD 11.4).
-@export var netrun_boosts: Array[NetrunBoostData] = []
 ## Buying Heat reduction: removes heat_purchase_amount for heat_purchase_cost,
 ## which rises by heat_purchase_increment after each purchase.
 @export var heat_purchase_amount: int = 5
@@ -1053,14 +1050,11 @@ func validate() -> PackedStringArray:
 			if phase_count_min_by_class[k] < 1 or phase_count_min_by_class[k] > phase_count_max_by_class[k]:
 				errors.append("Phase count range for class %d must be 1 <= min <= max." % k)
 	for r in [cycles_combat_range, cycles_elite_range, cycles_router_range, card_price_range,
-			firmware_price_range, daemon_price_range, netrun_boost_cost_range]:
+			firmware_price_range, daemon_price_range]:
 		if r.x > r.y:
 			errors.append("Range %s has min above max." % r)
 	if node_upgrade_costs.is_empty():
 		errors.append("node_upgrade_costs needs at least one entry.")
-	for b in netrun_boosts:
-		if b != null and (b.cost < netrun_boost_cost_range.x or b.cost > netrun_boost_cost_range.y):
-			errors.append("Boost %s costs %d, outside %s." % [b.id, b.cost, netrun_boost_cost_range])
 	var last := 0
 	var threshold_ids := {}
 	for t in heat_thresholds:

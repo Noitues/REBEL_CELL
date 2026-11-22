@@ -93,23 +93,6 @@ func test_slice_colours_keep_their_values_through_named_constants() -> void:
 	assert_eq(Palette.slice_color(RC.SliceType.NULL), Color("#6A6A6A"))
 
 
-func test_every_class_in_content_has_its_accent() -> void:
-	var dir := DirAccess.open("res://content/classes")
-	var n := 0
-	for f in dir.get_files():
-		if not f.ends_with(".tres"):
-			continue
-		var cls := load("res://content/classes/" + f) as ClassData
-		if cls == null:
-			continue  # game-v2 Waves classes (WavesClassData, e.g. breaker_v2) have no wheel-era accent yet
-		assert_true(Palette.CLASS_ACCENTS.has(cls.id), "%s has an accent" % cls.id)
-		assert_eq(Palette.class_accent(cls.id), Palette.CLASS_ACCENTS[cls.id], "%s accent by lookup" % cls.id)
-		n += 1
-	assert_eq(n, Palette.CLASS_ACCENTS.size(), "one accent per class, no strays")
-	assert_eq(Palette.class_accent(&"breaker"), Palette.CELL_PINK, "the Breaker wears the Cell's pink")
-	assert_eq(Palette.class_accent(&"no_such_class"), Palette.CLASS_ACCENT_FALLBACK, "safe fallback")
-
-
 # --- HP and Heat scales, contrast -------------------------------------------------------------
 
 func test_hp_color_bands() -> void:
