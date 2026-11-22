@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _m14_letterhead() \
+	return _batch1() + _batch2() + _batch3() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() \
 		+ _n1_amount_mode() + _n3_phases() + _n4_enrage() + _n13_undock() + _n11_pointer_ticks() + _n12_slot_sizes() + _n21_resistance() + _n14_sandbox_charges() + _n22_normal_pool() + _na21_netrun_art_config() + _n8_status_stacks() + _na22_city_shader_config() + _n20_slice_riders() + _na23_street_route_config() + _n6_listeners() + _na24_dressing_config() + _na12_city_gen() \
 		+ _wh02_corp_theme_config() + _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _raid_fix_a_config() + _ev01_event_schema() + _solace_tide_config() + _game_v2_c1_config() + _s5_netrun_config() + _s7_hq_loop_config() + _raid_model_switch() + _b082_tide_look() + _v2_waves_schemas() + _s2_waves_look() + _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() + _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look() + _kit1_city_kit_config()
 
@@ -1147,6 +1147,17 @@ func _art5_city_motion() -> int:
 	var derr := ResourceSaver.save(db, "user://smoke_city_motion_day.tres")
 	var dback: CityMotionConfigData = load("user://smoke_city_motion_day.tres")
 	if derr != OK or dback == null or not is_equal_approx(dback.day_bloom, 0.3) or not is_equal_approx(dback.day_glow_threshold, 0.8): fails += 1
+	return fails
+
+
+## PROCGEN S9.1: CorpIdentityData: the shipped Solace table validates, an empty one reports its gaps.
+func _s9_corp_identity() -> int:
+	var fails := 0
+	var d := load("res://content/city/corp_identity/solace.tres") as CorpIdentityData
+	if d == null or d.validate().size() != 0 or d.id != CorpIdentityData.id_for(&"solace"): fails += 1
+	var ee := CorpIdentityData.new().validate()
+	print("S9.1: empty corp identity errors: ", ee)
+	if ee.size() != 5: fails += 1
 	return fails
 
 

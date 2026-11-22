@@ -180,6 +180,11 @@ static func families(cfg: CityConfig, d: CityDistrict) -> Dictionary:
 static func base_color(cfg: CityConfig, pr: Dictionary) -> Color:
 	var key := absi(int(pr["key"]))
 	var terr: StringName = pr["terr"]
+	var ident := CityCorpIdentity.palette(terr)  # PROCGEN S9.1: a corporation with an identity table takes its palette whole
+	if not ident.is_empty():
+		var ic: Color = ident[key % ident.size()]
+		var ig := 1.0 + cfg.facade_value_jitter * (hash01(key, DAY_MAT_SEED + 2) * 2.0 - 1.0)
+		return Color(ic.r * ig, ic.g * ig, ic.b * ig)
 	if not cfg.district_mats.is_empty():
 		var mats: Array = cfg.district_mats.get(String(terr), cfg.district_mats.get("", []))
 		if not mats.is_empty():

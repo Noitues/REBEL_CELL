@@ -497,6 +497,14 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city3d_corp_identity.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_s9c_hq_scale.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_solace_kits.gd": {
 			"seconds": 6.0,
 			"tier": "fast"

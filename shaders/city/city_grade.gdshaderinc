@@ -6,6 +6,7 @@
 // never swim when the camera pans.
 
 uniform int g1_level = 0;
+uniform vec2 g1_corp_keep = vec2(0.0, 0.0);  // S9b: x = the corp identity roughness tag, y = the share of its ungraded colour that corp keeps through the grade
 uniform int g1_debug = 0;
 // Look-dev A/B: a bit mask that switches stages off (1 lamps, 2 gloss, 4 reflection, 8 bloom, 16 rain, 32 sheen, 64 haze, 128 lights, 256 finish).
 uniform int g1_off = 0;

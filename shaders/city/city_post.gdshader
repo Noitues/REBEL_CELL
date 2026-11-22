@@ -653,10 +653,14 @@ void fragment() {
 			float rgrey = dot(img, vec3(0.2126, 0.7152, 0.0722));
 			img = mix(vec3(rgrey), img, rf.y) * rf.x;
 		}
+		vec3 img_keep = img;
 		if (g1_level > 0) {
 			// G1: the grade takes the map look as its input (the plates were graded from it), the veil laid in linear as the veil quad does.
 			img = to_srgb(mix(to_lin(img), g1_veil.rgb, g1_veil.a));
 			ALBEDO = g1_finish(img, uv, VIEWPORT_SIZE, here, wp, dep, t, ortho, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
+			// S9b: a corp identity (Solace) keeps part of its ungraded palette through the grade, by the roughness tag its buildings write.
+			float keep = g1_corp_keep.y * step(0.5, here.w) * (1.0 - step(0.04, abs(here.w - g1_corp_keep.x)));
+			ALBEDO = mix(ALBEDO, to_lin(img_keep), keep);
 		} else {
 			ALBEDO = to_lin(img);
 		}

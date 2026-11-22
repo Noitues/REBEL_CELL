@@ -529,7 +529,7 @@ func landmark_slot(corp: StringName) -> Transform3D:
 	if model == null or not model.hqs.has(corp):
 		return Transform3D()
 	var r: Rect2i = model.hqs[corp]
-	return Transform3D(Basis(), ground_world(Vector2(r.get_center())))
+	return Transform3D(Basis.from_scale(Vector3.ONE * HqCompoundStage.hq_scale(cfg, corp)), ground_world(Vector2(r.get_center())))
 
 
 ## Hides (or shows again) the stepped stand-in tower on `corp`'s HQ lot (a landmark took
@@ -3313,6 +3313,16 @@ func _place_landmark(corp: StringName, path: String, at: Transform3D, look: Land
 	node.transform = at
 	add_to_layer(&"landmarks", node)
 	landmarks[corp] = node
+	var holo_spec: Dictionary = (look.crown_holo_by_corp.get(corp, {}) as Dictionary).duplicate()
+	var hs := HqCompoundStage.hq_scale(cfg, corp)
+	if hs != 1.0:  # S9c: the crown hologram grows with its building
+		for k in ["r", "h", "lift"]:
+			if holo_spec.has(k):
+				holo_spec[k] = float(holo_spec[k]) * hs
+	var holo := CityCrownHolo.build(holo_spec, Vector3(at.origin.x, _landmark_top(corp, at.origin.y), at.origin.z))  # S9.2: crown hologram at the slot
+	if holo != null:
+		node.get_parent().add_child(holo)
+		holo.name = "CrownHolo_%s" % corp
 	var box := _ground_box(node)
 	if box.has_area():
 		var r := Rect2(box.get_center() - box.size * CLEAR_SHARE * 0.5, box.size * CLEAR_SHARE)
@@ -3610,7 +3620,7 @@ func stage_compound(corp: StringName) -> Node3D:
 	dirty.append(fp)
 	var fr := float((m.get("footprint", {}) as Dictionary).get("radius", 0.0))
 	if fr > 0.0:  # LOOK Solace HQ: a round footprint (plinth + park ring): only the lots under the circle give way
-		_clear_masks[fp] = _circle_lots(at, fr)
+		_clear_masks[fp] = _circle_lots(at, fr * HqCompoundStage.hq_scale(cfg, corp))
 	# ART-5 5e's Site landmark (and its cleared block) gives way inside the compound too; the
 	# roof props follow the cleared prisms (they ride the rebuilt chunks).
 	if landmarks.has(SITE_KEY) and fp.intersects(_ground_box(landmarks[SITE_KEY])):
