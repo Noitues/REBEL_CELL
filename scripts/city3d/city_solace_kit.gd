@@ -123,6 +123,8 @@ static func apply_material(m: ShaderMaterial, cfg: CityConfig, night: float) -> 
 	m.set_shader_parameter(&"kit_porthole", ident.porthole_pitch if ident != null else Vector2.ZERO)
 	m.set_shader_parameter(&"kit_porthole_size", ident.porthole_size if ident != null else Vector2(0.34, 0.24))
 	m.set_shader_parameter(&"kit_porthole_k", ident.porthole_glass_k if ident != null else 1.0)
+	var kcd := CityKitConfigData.shipped()  # S9e.2: the random per-building corporation tint
+	m.set_shader_parameter(&"kit_corp_tint", Vector3(kcd.corp_tint_min, kcd.corp_tint_max, kcd.corp_tint_solace_k) if kcd.kit_on else Vector3.ZERO)
 	m.set_shader_parameter(&"kit_grade_keep", ident.grade_keep if ident != null else 0.0)
 	m.set_shader_parameter(&"kit_grade_tag", ident.grade_tag if ident != null and ident.grade_keep > 0.0 else 1.0)
 
