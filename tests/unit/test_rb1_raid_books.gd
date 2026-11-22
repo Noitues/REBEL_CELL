@@ -1,5 +1,5 @@
 extends GutTest
-## RB1 (art's new-player critique of the compact raid, seed 2, stops C2 > C1 > HQ): the raid's bookkeeping says one
+## RB1 (art's new-player critique of the compact raid, fixture seed 3 since G5R (seed 2 lost its middle stop when DENSE5 changed the street network), stops C2 > C1 > HQ): the raid's bookkeeping says one
 ## thing everywhere. The record's `sitesLost` lists every fallen stop, `credKeptRaid` is what the whole raid brought home
 ## (HUD after minus HUD before), `hq_hit_for` is the capped HQ damage a leak count costs, `round_plan` is the one round
 ## counter (total = the stop's planned rounds, not the waves list), `stop_fates` marks each stop fell / held / cur / next.
@@ -17,7 +17,7 @@ func after_each() -> void:
 
 
 func _raid() -> BCampaignSession:
-	var g: BCampaignSession = BCampaignSession.new_campaign(2, null, null, BCitySource.maker())
+	var g: BCampaignSession = BCampaignSession.new_campaign(3, null, null, BCitySource.maker())
 	g.city.cfg = g.city.cfg.duplicate()
 	g.city.cfg.raid_compact = true
 	g.move("op:%s" % g.cr.op_classes[0])
@@ -114,7 +114,7 @@ func test_the_stop_fates_mark_fell_held_cur_next() -> void:
 
 
 func test_a_stop_won_on_the_last_round_but_contested_still_fell() -> void:
-	# C1 of seed 2: the round is won (outcome won, core 7/8) yet the front stands on the unguarded target: it FELL
+	# C1 of seed 3: the round is won (outcome won, core 7/8) yet the front stands on the unguarded target: it FELL
 	var g: BCampaignSession = _raid()
 	var seen: Array = []
 	_play(g, seen)
