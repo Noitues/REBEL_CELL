@@ -281,3 +281,73 @@ func test_red_beacons_are_flat_glows_with_a_per_building_blink() -> void:
 	var off := kc.duplicate() as CityKitConfigData
 	off.beacon_on = false
 	assert_eq(CityKit208.plan(CITY_CONFIG, off, _m.prisms, _m.fields, _m.streets, func(l: Vector2) -> float: return _m.ground_at(l), SEED).size(), 0, "the switch turns it off")
+
+
+## S9e.1: only `beacon_share` of the beacon-eligible buildings keep a beacon, the tallest first; the same city gives the same set.
+func test_beacon_share_is_honoured_tallest_first_and_deterministic() -> void:
+	var kc := CityKitConfigData.shipped().duplicate() as CityKitConfigData
+	kc.beacon_share = 1.0
+	var all_keep := CityKit208.mast_keep(CITY_CONFIG, kc, _m.prisms)
+	assert_gt(all_keep.size(), 10, "the seed-7 city has masts")
+	kc.beacon_share = 0.34
+	var keep := CityKit208.mast_keep(CITY_CONFIG, kc, _m.prisms)
+	assert_eq(keep.size(), ceili(0.34 * float(all_keep.size())), "the share of masts keeps a beacon")
+	assert_eq(keep.keys(), CityKit208.mast_keep(CITY_CONFIG, kc, _m.prisms).keys(), "same seed, same set")
+	var kept_h := 0.0
+	var drop_h := 0.0
+	for own: int in all_keep:
+		var pr: Dictionary = _m.prisms[own]
+		var h := float(pr["y0"]) + float(pr["h"])
+		if keep.has(own):
+			kept_h += h
+		else:
+			drop_h += h
+	assert_gt(kept_h / float(keep.size()), drop_h / float(all_keep.size() - keep.size()), "the kept beacons are the taller buildings")
+	var masts := CityNeonKit.masts(CITY_CONFIG, _m.prisms)
+	var tips_all := 0
+	var tips_kept := 0
+	for q: Dictionary in CityKit208.recolour_beacons(kc, masts, all_keep):
+		tips_all += 1 if bool(q.get("tip", false)) else 0
+	for q: Dictionary in CityKit208.recolour_beacons(kc, masts, keep):
+		tips_kept += 1 if bool(q.get("tip", false)) else 0
+	assert_lt(tips_kept, tips_all, "fewer recoloured mast tips")
+	var glows := CityKit208.beacon_glows(CITY_CONFIG, kc, masts, _m.prisms, keep)
+	assert_lt(glows.size(), CityKit208.beacon_glows(CITY_CONFIG, kc, masts, _m.prisms, all_keep).size(), "fewer mast glows")
+	var plan_all := _count_cat(_plan_with_share(1.0), "kit_beacon")
+	var plan_few := _count_cat(_plan_with_share(0.34), "kit_beacon")
+	assert_lt(plan_few, plan_all, "fewer roof-corner beacons")
+	assert_gt(plan_few, 0, "some roof-corner beacons remain")
+
+
+func _plan_with_share(share: float) -> Array[Dictionary]:
+	var kc := CityKitConfigData.shipped().duplicate() as CityKitConfigData
+	kc.beacon_share = share
+	return _plan(kc)
+
+
+func _count_cat(quads: Array[Dictionary], cat: String) -> int:
+	var n := 0
+	for q: Dictionary in quads:
+		if String(q["cat"]) == cat:
+			n += 1
+	return n
+
+
+## S9e.2: the corp tint amount is within min..max (Solace scaled), the same seed gives the same amount, a neutral lot none.
+func test_corp_tint_amount_range_seed_and_neutral() -> void:
+	var kc := CityKitConfigData.shipped()
+	assert_gt(kc.corp_tint_max, kc.corp_tint_min, "a range")
+	var lo := 9.0
+	var hi := -1.0
+	for i in 400:
+		var seed := float(i) * 0.0137 + 0.2
+		var t := kc.corp_tint_of(seed, 2)
+		lo = minf(lo, t)
+		hi = maxf(hi, t)
+		assert_eq(t, kc.corp_tint_of(seed, 2), "same seed, same tint")
+		assert_almost_eq(kc.corp_tint_of(seed, 1), t * kc.corp_tint_solace_k, 0.00001, "Solace scaled")
+		assert_eq(kc.corp_tint_of(seed, 0), 0.0, "neutral lot: no tint")
+	assert_gte(lo, kc.corp_tint_min, "never under min")
+	assert_lte(hi, kc.corp_tint_max, "never over max")
+	assert_gt(hi - lo, 0.2, "the amount really varies")
+	assert_eq(kc.validate().size(), 0, "the shipped config validates")

@@ -2512,7 +2512,7 @@ func _build_neon(m: CityModel) -> void:
 		quads.append_array(CityNeonKit.bay_bank(cfg, m.terrain, cfg.city_rect))
 	var kit_cfg := CityKitConfigData.shipped()
 	if kit_cfg.kit_on and kit_cfg.beacon_on:
-		quads = CityKit208.recolour_beacons(kit_cfg, quads)  # art city kit 1: mast tips amber / white (A-208 RECIPE 6)
+		quads = CityKit208.recolour_beacons(kit_cfg, quads, CityKit208.mast_keep(cfg, kit_cfg, m.prisms))  # art city kit 1: mast tips amber / white (A-208 RECIPE 6)
 	if zoom_street != null:
 		quads = zoom_street.filter_neon(quads)  # ART zoom rules: one hero screen at most, under its area cap
 	neon_quads = quads.size()
