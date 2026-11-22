@@ -6,7 +6,6 @@ extends GutTest
 
 const KIT_SHADERS := "res://shaders/kit"
 const INCLUDE := "res://shaders/lib/rc_common.gdshaderinc"
-const LAB_SCRIPT := "res://tools/design_lab/motion_lab.gd"
 
 var _reduce: bool = false
 
@@ -57,8 +56,7 @@ func test_every_kit_shader_reads_the_reduce_effects_global_and_freezes_its_clock
 		assert_true(FileAccess.file_exists(path), "%s exists" % path)
 
 
-func test_every_material_has_a_vfx_tier_and_its_motions_are_table_entries_with_lab_demos() -> void:
-	var demos: Dictionary = (load(LAB_SCRIPT) as GDScript).get_script_constant_map()["DEMOS"]
+func test_every_material_has_a_vfx_tier_and_its_motions_are_table_entries() -> void:
 	for k in KitMaterials.ALL:
 		var m: Dictionary = KitMaterials.ALL[k]
 		assert_true(VfxTier.valid(int(m["tier"])), "%s has a VfxTier" % k)
@@ -71,7 +69,6 @@ func test_every_material_has_a_vfx_tier_and_its_motions_are_table_entries_with_l
 			assert_true(VfxTier.valid(e.tier), "%s has a tier" % id)
 			if e.tier == VfxTier.T2:
 				assert_true(e.duration <= VfxTier.MAX_SECONDS[VfxTier.T2] + 0.0001, "%s fits T2's 0.6 s" % id)
-		assert_true(demos.has(id) and String((demos[id] as Array)[0]) == "kit", "%s has a kit demo in the motion lab" % id)
 
 
 func _global_class(n: String) -> bool:

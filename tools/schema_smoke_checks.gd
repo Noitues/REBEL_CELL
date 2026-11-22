@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look() + _kit1_city_kit_config()
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -1456,5 +1456,49 @@ func _kit1_city_kit_config() -> int:
 	# DENSE4B (A-213): shore and park canopies drawn larger so lone clumps read as shrubs, never people.
 	print("kit1 canopy scale (expect 2.2 1.8): ", k.apron_canopy_k, " ", k.park_canopy_k)
 	if k.apron_canopy_k <= 1.0 or k.park_canopy_k <= 1.0:
+		fails += 1
+	return fails
+
+
+
+## G5B2c b_live_schemas: the live parts of the checks G5B and G5B2b dropped with the old content (na12 city gen, n22 normal
+## pool, batch5, m6, m11, m12, h2, h12, ev01, s7 hq loop, s5 netrun config). Only the schemas that still exist: the city gen
+## keys and their refusal, the assist / drift / parasite defaults CampaignConfigData still carries, the major Heat levels,
+## the GridState home keys and frozen links, and the ProfileState usage stats.
+func _b_live_schemas() -> int:
+	var fails := 0
+	var cfg: CampaignConfigData = load("res://content/config/campaign_config.tres")
+	if cfg == null:
+		print("b_live_schemas: campaign config missing")
+		return 1
+	# na12: the shipped city gen keys validate, a zero aim step is refused by name.
+	if ",".join(cfg.validate()).contains("city_gen"):
+		fails += 1
+	var bad: CampaignConfigData = cfg.duplicate()
+	bad.city_gen_aim_step_deg = 0.0
+	if not ",".join(bad.validate()).contains("city_gen_aim_step_deg"):
+		fails += 1
+	# m6 / m12 / h2 / h12: the keys the live code still reads keep their defaults and the shipped file keeps them.
+	var d := CampaignConfigData.new()
+	print("b_live_schemas config defaults (expect 2 1 1.25 3 6): ", d.parasite_output_down_stacks, " ", d.assist_free_nudges, " ", d.assist_hp_multiplier, " ", d.dispatch_drift_mid, " ", d.dispatch_drift_late)
+	if d.parasite_output_down_stacks != 2 or d.assist_free_nudges != 1 or d.assist_hp_multiplier != 1.25 or d.dispatch_drift_mid != 3 or d.dispatch_drift_late != 6:
+		fails += 1
+	if cfg.parasite_output_down_stacks != 2 or cfg.assist_free_nudges != 1 or cfg.dispatch_drift_mid != 3 or cfg.dispatch_drift_late != 6:
+		fails += 1
+	if cfg.major_heat_levels().is_empty():
+		fails += 1
+	# batch5: GridState keeps its home keys and frozen links through a save.
+	var g := GridState.new()
+	g.home_site_id = &"home"
+	g.home_asset_slots = 3
+	g.home_built_in = ["turret"]
+	g.freeze_link(&"home", &"c1")
+	var gb := GridState.from_dict(g.to_dict())
+	if gb.home_asset_slots != 3 or gb.home_built_in != ["turret"] or not gb.is_link_frozen(&"c1", &"home"):
+		fails += 1
+	# m11: the profile's usage stats round-trip.
+	var p := ProfileState.new()
+	p.record_usage("class", &"rigger", 3)
+	if ProfileState.from_dict(p.to_dict()).top_used("class", 1) != [&"rigger"]:
 		fails += 1
 	return fails
