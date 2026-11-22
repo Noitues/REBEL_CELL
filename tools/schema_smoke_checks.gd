@@ -2479,9 +2479,9 @@ func _pg3_city_streets_config() -> int:
 	neg.deck_frontage_site_keep = -1
 	if neg.validate().is_empty():
 		fails += 1
-	# DENSE6: the side streets ship narrowed (every skeleton collector line a band); a share over 1 is refused.
-	print("DENSE6 city streets (expect 1.0): ", c.collector_band_share)
-	if not is_equal_approx(c.collector_band_share, 1.0):
+	# DENSE6: the side streets ship narrowed (half the skeleton collector lines a band); a share over 1 is refused.
+	print("DENSE6 city streets (expect 0.5): ", c.collector_band_share)
+	if not is_equal_approx(c.collector_band_share, 0.5):
 		fails += 1
 	var over: CityStreetsConfigData = c.duplicate()
 	over.collector_band_share = 1.5
