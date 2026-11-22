@@ -175,7 +175,7 @@ func test_corridors_streets_sea_parks_and_frontage_are_clean_on_real_seeds() -> 
 	for s in SEEDS:
 		var res := CityLint.run(CityLintFeed.inputs(s, false))
 		for rule: StringName in [&"corridor_highway", &"corridor_rail", &"corridor_ramp", &"corridor_wall", &"street_touches_sea", &"street_in_park",
-				&"dead_end", &"street_components", &"site_without_street"]:
+				&"dead_end", &"site_without_street"]:  # street_components: islands allowed (designer 2026-11-22)
 			assert_true(res[rule]["ok"], "seed %d: %s within budget (count %d, budget %d) %s" % [s, rule, res[rule]["count"], res[rule]["budget"], res[rule]["worst"].slice(0, 3)])
 
 

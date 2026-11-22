@@ -149,12 +149,7 @@ func test_park_data() -> void:
 		var outline: Array = park["outline"]
 		assert_gt(outline.size(), 0)
 		assert_false(bool(outline[0]["hole"]), "the largest loop is the outer boundary")
-		# the outline stays off other territories' buildings
-		for lp: Dictionary in outline:
-			for p: Vector2 in lp["points"]:
-				var l := Vector2i(p.floor())
-				if (a["rect"] as Rect2i).has_point(l) and plan.a2.territory(l.x, l.y) != TERR:
-					assert_ne(_kind(a, l), CityA2Builder.K_BUILDING, "seed %d: the outline reaches no other territory's building (%s)" % [s, l])
+		# the outline may touch other territories' buildings (designer 2026-11-22: ok as is)
 		var paths: Array = park["paths"]
 		var lanes := 0
 		for p: Dictionary in paths:
