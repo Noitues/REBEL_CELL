@@ -33,6 +33,19 @@ static func attach(view: CityView3D, m: CityModel, shown: Array[Dictionary] = []
 	if shown.is_empty():
 		shown = shown_prisms(view, m)
 	var quads := CityKit208.plan(view.cfg, kc, shown, m.fields, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, view.lamp_lots)
+	return attach_quads(view, m, quads, kc, mast_overdraw)
+
+
+## PERF1: the kit layer of `view` from kit quads already planned (CityKit208.plan), plus the mast tips' overdraw and glows.
+static func attach_quads(view: CityView3D, m: CityModel, quads: Array[Dictionary], kc: CityKitConfigData = null, mast_overdraw: bool = true) -> Node3D:
+	var old := view.layer(&"props").get_node_or_null(NODE_NAME)
+	if old != null:
+		old.free()
+	if kc == null:
+		kc = CityKitConfigData.shipped()
+	if not kc.kit_on or m == null or m.fields == null or not CityView3D.can_render():
+		return null
+	quads = quads.duplicate()
 	if kc.beacon_on:
 		# Without build's in-place recolour (the hook's second line) the recoloured mast tips are drawn a touch larger over the view's own.
 		if mast_overdraw and view.cfg.corp_color_on and view.cfg.r6_look:

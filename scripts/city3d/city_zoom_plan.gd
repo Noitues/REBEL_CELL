@@ -383,23 +383,23 @@ static func _pool(centre: Vector3, radius: float, col: Color, cls: int, own: int
 
 
 ## The solid mesh of the mode 0 quads (vertex colour = emission, UV2.x = class) or, with `glow`, the additive mesh of the mode 2 quads of class `glow_cls`; null when empty.
+## PERF1: the same triangles, colours and UVs a SurfaceTool pass gave, written straight into packed arrays (a SurfaceTool call
+## per vertex cost ~100 ms a street camera frame).
 static func mesh(quads: Array[Dictionary], glow: bool, glow_cls: int = -1) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var uvs: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
-	var any := false
+	var vs := PackedVector3Array()
+	var cs := PackedColorArray()
+	var u1 := PackedVector2Array()
+	var u2 := PackedVector2Array()
 	for q: Dictionary in quads:
 		var is_glow := int(q["mode"]) == 2
 		if is_glow != glow or (glow and int(q["cls"]) != glow_cls):
 			continue
-		any = true
 		var pts: Array = q["pts"]
 		var cols: Array = q["cols"]
-		for tri: Array in [[0, 1, 2], [0, 2, 3]]:
-			for i: int in tri:
-				st.set_color(cols[i])
-				st.set_uv(uvs[i])
-				st.set_uv2(Vector2(float(q["cls"]), float(q.get("fl", 0.0))))
-				st.set_normal(Vector3.UP)
-				st.add_vertex(pts[i])
-	return st.commit() if any else null
+		var uv2 := Vector2(float(q["cls"]), float(q.get("fl", 0.0)))
+		for i: int in CityMeshKit.QUAD_TRIS:
+			vs.append(pts[i])
+			cs.append(cols[i])
+			u1.append(CityMeshKit.QUAD_UVS[i])
+			u2.append(uv2)
+	return CityMeshKit.tri_mesh(vs, cs, u1, u2)

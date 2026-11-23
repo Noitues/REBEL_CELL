@@ -139,8 +139,9 @@ func word(key: String, text: String, centre: Vector2, step: int, ink: GreasePenc
 	_used[key] = true
 	var w: GreasePencilWord = _words.get(key)
 	var driven := shown_to >= 0.0
-	if w == null:
-		w = GreasePencilWord.new()
+	var fresh := w == null
+	if fresh:
+		w = GreasePencilWord.new(true)  # PERF1: built once, after its text, size and hero are set below
 		w.name = "Word_%d" % _words.size()
 		w.auto_write = not driven
 		add_child(w)
@@ -150,6 +151,8 @@ func word(key: String, text: String, centre: Vector2, step: int, ink: GreasePenc
 	w.ink = ink
 	w.hero = hero
 	w.text_step = step
+	if fresh:
+		w.hold_rebuild(false)
 	w.scale = Vector2.ONE * k
 	w.rotation = tilt
 	var size := word_size(text, step) * k
@@ -168,7 +171,20 @@ func word(key: String, text: String, centre: Vector2, step: int, ink: GreasePenc
 static func word_size(text: String, step: int) -> Vector2:
 	var font := Palette.pencil()
 	var px := UiTheme.font_px(step)
-	return Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, font.get_height(px))
+	# PERF1: the fight lays hundreds of words a move; the same word at the same size measures the same
+	var key := "%d|%s" % [px, text]
+	if _sizes.has(key):
+		return _sizes[key]
+	var out := Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, font.get_height(px))
+	if _sizes.size() >= SIZES_CAP:
+		_sizes.clear()
+	_sizes[key] = out
+	return out
+
+
+## PERF1: word sizes measured so far ("px|text" -> Vector2), cleared when it reaches SIZES_CAP.
+static var _sizes: Dictionary = {}
+const SIZES_CAP := 4096
 
 
 ## The centre of a word whose baseline starts at `baseline_left` (turned `tilt`), for `word`.

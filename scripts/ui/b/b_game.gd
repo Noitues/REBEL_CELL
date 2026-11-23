@@ -193,6 +193,9 @@ func _build_log() -> void:
 
 func _exit_tree() -> void:
 	CityPlan.b_campaign_seed = 0  # RC1: the campaign's city leaves with the game
+	if _kept_map != null and is_instance_valid(_kept_map):
+		BView.bury(_kept_map)
+		_kept_map = null
 	BView.free_buried()
 
 
@@ -533,7 +536,13 @@ func _refresh_log() -> void:
 
 func _set_view(sc: Script) -> void:
 	if view != null:
-		BView.bury(view)
+		if _view_script == VIEWS[BCampaignState.SCREEN_MAP] and gs != null:
+			_keep_map(view)
+		else:
+			BView.bury(view)
+	if sc == VIEWS[BCampaignState.SCREEN_MAP] and _take_kept_map():
+		_view_script = sc
+		return
 	view = sc.new()
 	view.name = "View"
 	view.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -745,6 +754,36 @@ func _reward_flights(page: Control, targets: Array[Vector2], sources: Array[Vect
 	for f: Dictionary in page.call("reward_flights"):
 		sources.append((f.get("from", Vector2.ZERO) as Vector2) - fx.global_position)
 		targets.append(ends[0] if String(f.get("to", "")) == "purse" else ends[1])
+
+
+## PERF1: the map view kept out of the tree while another screen shows (its 3D city took ~14 s to build again after every
+## netrun); `_kept_map_seed` is the city seed it draws.
+var _kept_map: Control = null
+var _kept_map_seed: int = 0
+
+
+func _keep_map(v: Control) -> void:
+	if _kept_map != null and _kept_map != v and is_instance_valid(_kept_map):
+		BView.bury(_kept_map)
+	if v.get_parent() != null:
+		v.get_parent().remove_child(v)
+	_kept_map = v
+	_kept_map_seed = gs.c.city_seed
+
+
+## Puts the kept map view back as the view when it draws this campaign's city (true); a kept map of another city is let go.
+func _take_kept_map() -> bool:
+	if _kept_map == null or not is_instance_valid(_kept_map):
+		_kept_map = null
+		return false
+	if gs == null or _kept_map_seed != gs.c.city_seed:
+		BView.bury(_kept_map)
+		_kept_map = null
+		return false
+	view = _kept_map
+	_kept_map = null
+	_body.add_child(view)
+	return true
 
 
 ## Art lane B: lets go of the street kept under a room's screen (a new or loaded campaign, the title, a mounted screen).

@@ -653,11 +653,29 @@ static func wall_segments(cfg: CityConfig, plan: CityPlan) -> Array[Dictionary]:
 
 
 ## The indices of `prisms` whose footprint the wall route crosses (within the wall's half thickness plus `margin` BU): the buildings the view leaves out so the wall never clips one. Sorted ascending.
+## PERF1: the grid cell (BU) wall_clash bins its segments by.
+const CLASH_CELL_BU := 16.0
+
+
 static func wall_clash(cfg: CityConfig, segments: Array[Dictionary], prisms: Array[Dictionary], margin: float = 0.4, half_override: float = -1.0) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	if segments.is_empty():
 		return out
 	var half := (cfg.a2_wall_half_bu if half_override < 0.0 else half_override) + margin
+	# PERF1: the segments binned by the grid cells their box (grown by `half`) touches; a building tests only its cells' segments
+	# (any hit counts, so the answer is the one every segment gave)
+	var bins := {}
+	for si in segments.size():
+		var sa: Vector2 = segments[si]["a"]
+		var sb: Vector2 = segments[si]["b"]
+		var c0 := Vector2i(((sa.min(sb) - Vector2(half, half)) / CLASH_CELL_BU).floor())
+		var c1 := Vector2i(((sa.max(sb) + Vector2(half, half)) / CLASH_CELL_BU).floor())
+		for cy in range(c0.y, c1.y + 1):
+			for cx in range(c0.x, c1.x + 1):
+				var ck := Vector2i(cx, cy)
+				if not bins.has(ck):
+					bins[ck] = []
+				(bins[ck] as Array).append(si)
 	for n in prisms.size():
 		var poly: PackedVector2Array = prisms[n]["poly"]
 		var lo := Vector2(INF, INF)
@@ -666,7 +684,18 @@ static func wall_clash(cfg: CityConfig, segments: Array[Dictionary], prisms: Arr
 			lo = lo.min(p)
 			hi = hi.max(p)
 		var hit := false
-		for sg in segments:
+		var seen := {}
+		var b0 := Vector2i((lo / CLASH_CELL_BU).floor())
+		var b1 := Vector2i((hi / CLASH_CELL_BU).floor())
+		var cand := PackedInt32Array()
+		for cy in range(b0.y, b1.y + 1):
+			for cx in range(b0.x, b1.x + 1):
+				for si: int in bins.get(Vector2i(cx, cy), []):
+					if not seen.has(si):
+						seen[si] = true
+						cand.append(si)
+		for si: int in cand:
+			var sg: Dictionary = segments[si]
 			var a: Vector2 = sg["a"]
 			var b: Vector2 = sg["b"]
 			if maxf(a.x, b.x) < lo.x - half or minf(a.x, b.x) > hi.x + half or maxf(a.y, b.y) < lo.y - half or minf(a.y, b.y) > hi.y + half:

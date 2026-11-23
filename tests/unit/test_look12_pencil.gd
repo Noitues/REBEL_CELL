@@ -67,7 +67,7 @@ func test_every_view_word_is_the_one_word_class() -> void:
 	# PencilSet.word, PencilWords and PencilNote all make GreasePencilWord; nothing else draws the face as text
 	for path in ["res://scripts/ui/kit/pencil_set.gd", "res://scripts/ui/kit/chrome/pencil_words.gd", "res://scripts/ui/kit/pencil_note.gd"]:
 		var src := FileAccess.get_file_as_string(path)
-		assert_true(src.contains("GreasePencilWord.new()"), "%s lays a GreasePencilWord" % path)
+		assert_true(src.contains("GreasePencilWord.new("), "%s lays a GreasePencilWord" % path)
 		assert_false(src.contains("draw_string(") and src.contains("pencil()"), "%s draws no pencil text itself" % path)
 
 

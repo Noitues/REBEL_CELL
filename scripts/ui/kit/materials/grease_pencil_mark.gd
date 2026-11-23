@@ -364,6 +364,19 @@ func pressure() -> RcPencilPressure:
 
 ## Adds a stroke (local points) after the others in writing order.
 func add_stroke(points: PackedVector2Array) -> void:
+	_add_one(points)
+	_apply()
+
+
+## PERF1: adds every stroke of `list` (in order) and lays them once (as many add_stroke calls give, without laying all the
+## strokes again per stroke).
+func add_strokes(list: Array[PackedVector2Array]) -> void:
+	for points in list:
+		_add_one(points)
+	_apply()
+
+
+func _add_one(points: PackedVector2Array) -> void:
 	var p := PencilShapes.resample(points, STEP_PX)
 	_paths.append(p)
 	_lens.append(PencilShapes.length_of(p))
@@ -373,7 +386,6 @@ func add_stroke(points: PackedVector2Array) -> void:
 	_lines.append(ln)
 	# shadows under every wax line: keep them first in the tree
 	move_child(sh, _shadows.size() - 1)
-	_apply()
 
 
 ## Removes every stroke.
@@ -495,12 +507,15 @@ func _notification(what: int) -> void:
 
 func _on_settings() -> void:
 	_sync()
-	_rescale()
+	_rescale(true)  # the stroke width follows the settings (ui scale): lay them again even at the same scale
 
 
-func _rescale() -> void:
+func _rescale(force: bool = false) -> void:
 	var k := absf(get_global_transform().get_scale().x) if is_inside_tree() else 1.0
-	_screen_k = k if k > 0.0001 else 1.0
+	k = k if k > 0.0001 else 1.0
+	if k == _screen_k and not force:
+		return  # PERF1: a parent moved but the on-screen scale is the same: the strokes are laid as they are
+	_screen_k = k
 	_apply()
 
 

@@ -1992,6 +1992,26 @@ func zr_set_skip(hidden: Dictionary, flat: Dictionary) -> void:
 			_free_chunk(key)
 			_build_chunk(key)
 	if not touched.is_empty():
+		_neon_stale()
+
+
+## PERF1: seconds the street camera's hidden set must hold before the neon is planned again for it. The set changes pose by pose
+## while the camera moves (the jack-in's dive: seven whole-city plans of ~3 s each); the buildings hide at once, the neon follows
+## once the set holds. 0 plans at every change.
+const NEON_SETTLE_S := 0.35
+var _neon_gen: int = 0
+
+
+func _neon_stale() -> void:
+	_neon_gen += 1
+	if NEON_SETTLE_S <= 0.0 or not is_inside_tree() or not can_render():
+		_build_neon(model)
+		return
+	get_tree().create_timer(NEON_SETTLE_S).timeout.connect(_neon_settled.bind(_neon_gen))
+
+
+func _neon_settled(gen: int) -> void:
+	if gen == _neon_gen and model != null:
 		_build_neon(model)
 
 ## NA-12 r2: the sea of a generated city (CityWater: sea, void, sea wall, piers) for model `m`; none for the fixed city
@@ -2228,10 +2248,27 @@ var pocket_lamp_lots: PackedVector2Array = PackedVector2Array()
 var pocket_node: Node3D = null
 
 
+## PERF1: the wall skip of each shared city model (instance id -> Dictionary): the title, map and street views of one city
+## build the same; the last WALL_SKIP_KEEP models are kept.
+static var _wall_skips: Dictionary = {}
+const WALL_SKIP_KEEP := 4
+
+
 func _build_wall_skip(m: CityModel) -> void:
 	wall_skip.clear()
 	if not cfg.a2_walls_draw and not cfg.a2_rails_draw:
 		return
+	var wk := "%d|%s" % [m.get_instance_id(), cfg.resource_path]
+	if _wall_skips.has(wk):
+		wall_skip = (_wall_skips[wk] as Dictionary).duplicate()
+		return
+	_build_wall_skip_now(m)
+	if _wall_skips.size() >= WALL_SKIP_KEEP:
+		_wall_skips.erase(_wall_skips.keys()[0])
+	_wall_skips[wk] = wall_skip.duplicate()
+
+
+func _build_wall_skip_now(m: CityModel) -> void:
 	var plan := CityPlan.for_seed(m.city_seed)
 	for n in CityA2Features.wall_clash(cfg, CityA2Features.wall_segments(cfg, plan), m.prisms):
 		wall_skip[int(n)] = true
@@ -2382,6 +2419,7 @@ func _build_park_dress(m: CityModel) -> void:
 			nd.queue_free()
 	park_dress_nodes.clear()
 	_dress_lawn_lots.clear()
+	_dress_lawn_index.clear()
 	CityParkDress.no_tree.clear()
 	if not art_look or not cfg.park_dress_on or m.terrain == null or not can_render():
 		return
@@ -2493,24 +2531,11 @@ func _build_neon(m: CityModel) -> void:
 	neon_quads = 0
 	if not can_render() or not cfg.neon_on or _post == null:
 		return
-	var plaza_lots: Array = []
-	for pz: Dictionary in m.plazas:
-		plaza_lots.append(pz["lot"])
-	# Round 39: a building the view does not draw (the wall / pocket skips, the cleared landmark rects) carries no neon: nothing may float over an empty lot.
-	var shown: Array[Dictionary] = []
-	for n9 in m.prisms.size():
-		var p9: Dictionary = m.prisms[n9]
-		if zr_hidden.has(n9) or zr_flat.has(n9) or wall_skip.has(n9) or _in_cleared(p9["centre"]) or (not pocket_lots.is_empty() and pocket_lots.has((p9["cell"] as Rect2i).position) and (p9["cell"] as Rect2i).size == Vector2i.ONE):
-			continue
-		shown.append(p9)
-	var quads := CityNeonKit.plan(cfg, shown, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots, m.crossings, m.fields)
-	if art_look and cfg.corp_color_on and cfg.r6_look:
-		var sc := warm_strip_context(m)
-		if not cfg.traffic_corp_colour_on:
-			quads.append_array(CityNeonKit.avenue_strips(cfg, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, sc["built"], sc["is_river"], sc["zone"]))
-		quads.append_array(CityNeonKit.masts(cfg, m.prisms))
-		quads.append_array(CityNeonKit.bay_bank(cfg, m.terrain, cfg.city_rect))
 	var kit_cfg := CityKitConfigData.shipped()
+	var base := _neon_base_for(m, kit_cfg)
+	var shown: Array[Dictionary] = base["shown"]
+	var quads: Array[Dictionary] = _neon_drop_hidden(base["quads"], base["idx"], "own", PackedInt32Array())
+	quads.append_array(base["extra"])
 	if kit_cfg.kit_on and kit_cfg.beacon_on:
 		quads = CityKit208.recolour_beacons(kit_cfg, quads)  # art city kit 1: mast tips amber / white (A-208 RECIPE 6)
 	if zoom_street != null:
@@ -2544,7 +2569,70 @@ func _build_neon(m: CityModel) -> void:
 		neon.add_child(hi)
 	neon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_to_layer(&"props", neon)
-	CityKitLayer.attach(self, m, shown, null, false)  # art city kit 1 (A-208 RECIPE 6, 7, 9, 10): signs, holo ads, storefronts, clutter, beacons, steam
+	# art city kit 1 (A-208 RECIPE 6, 7, 9, 10): signs, holo ads, storefronts, clutter, beacons, steam
+	if NEON_PLAN_ONCE:
+		CityKitLayer.attach_quads(self, m, _neon_drop_hidden(base["kit"], base["idx"], "", base["kit_own"]), null, false)
+	else:
+		CityKitLayer.attach(self, m, shown, null, false)
+
+
+## PERF1: true plans the neon and kit signs once for the buildings the view draws (wall / pocket skips and cleared rects out) and
+## drops the street camera's hidden / flattened buildings' own quads; false plans both again for every hidden set (the
+## pre-PERF1 look, ~3 s a room move in the street).
+const NEON_PLAN_ONCE := true
+## The last base plan: {key, shown, idx (shown -> model prism), quads, extra, kit, kit_own}.
+var _neon_base: Dictionary = {}
+
+
+## The neon and kit plans of the buildings this view draws apart from the street camera's hidden set (NEON_PLAN_ONCE), or with
+## that set taken out (the old path); planned again only when that set of buildings changes.
+func _neon_base_for(m: CityModel, kc: CityKitConfigData) -> Dictionary:
+	# Round 39: a building the view does not draw (the wall / pocket skips, the cleared landmark rects) carries no neon: nothing may float over an empty lot.
+	var shown: Array[Dictionary] = []
+	var idx := PackedInt32Array()
+	for n9 in m.prisms.size():
+		var p9: Dictionary = m.prisms[n9]
+		if (not NEON_PLAN_ONCE and (zr_hidden.has(n9) or zr_flat.has(n9))) or wall_skip.has(n9) or _in_cleared(p9["centre"]) \
+				or (not pocket_lots.is_empty() and pocket_lots.has((p9["cell"] as Rect2i).position) and (p9["cell"] as Rect2i).size == Vector2i.ONE):
+			continue
+		shown.append(p9)
+		idx.append(n9)
+	var key := [m.get_instance_id(), hash(idx), art_look]
+	if not _neon_base.is_empty() and _neon_base["key"] == key:
+		return _neon_base
+	var plaza_lots: Array = []
+	for pz: Dictionary in m.plazas:
+		plaza_lots.append(pz["lot"])
+	var quads := CityNeonKit.plan(cfg, shown, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots, m.crossings, m.fields)
+	var extra: Array[Dictionary] = []
+	if art_look and cfg.corp_color_on and cfg.r6_look:
+		var sc := warm_strip_context(m)
+		if not cfg.traffic_corp_colour_on:
+			extra.append_array(CityNeonKit.avenue_strips(cfg, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, sc["built"], sc["is_river"], sc["zone"]))
+		extra.append_array(CityNeonKit.masts(cfg, m.prisms))
+		extra.append_array(CityNeonKit.bay_bank(cfg, m.terrain, cfg.city_rect))
+	var kit: Array[Dictionary] = []
+	var kit_own := PackedInt32Array()
+	if NEON_PLAN_ONCE and kc.kit_on and m.fields != null:
+		kit = CityKit208.plan(cfg, kc, shown, m.fields, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, lamp_lots)
+		kit_own = CityKit208.last_owner
+	_neon_base = {"key": key, "shown": shown, "idx": idx, "quads": quads, "extra": extra, "kit": kit, "kit_own": kit_own}
+	return _neon_base
+
+
+## `quads` without those of a building the street camera hides or flattens: a quad's building is its `own_key` entry (an index in
+## the planned prisms, mapped to the model's by `idx`) or `owners[i]`; -1 / none = the street's own, kept.
+func _neon_drop_hidden(quads: Array[Dictionary], idx: PackedInt32Array, own_key: String, owners: PackedInt32Array) -> Array[Dictionary]:
+	if not NEON_PLAN_ONCE or (zr_hidden.is_empty() and zr_flat.is_empty()):
+		return quads.duplicate()
+	var out: Array[Dictionary] = []
+	for i in quads.size():
+		var q: Dictionary = quads[i]
+		var o: int = int(q.get(own_key, -1)) if own_key != "" else (owners[i] if i < owners.size() else -1)
+		if o >= 0 and o < idx.size() and (zr_hidden.has(idx[o]) or zr_flat.has(idx[o])):
+			continue
+		out.append(q)
+	return out
 
 
 ## G1: the plates lit hero facades and signs (CityFacadeLook) for the picked city seed; none when the grade is off or headless.
@@ -2607,15 +2695,46 @@ func _chunk_centre(key: Vector2i) -> Vector2:
 
 
 ## Round 43: lot -> BU the chunk ground of each lawn lot in `r` (the park lots `parks` and the dressed bare lots) sinks under its lawn (CityParkKit.ground_sink).
+## PERF1: the dressed lawn lots by grid cell (LAWN_CELL lots; cell -> [[order, lot], ...]), built from `_dress_lawn_lots` when
+## first asked after it changed (`_dress_lawn_index` cleared).
+const LAWN_CELL := 16
+var _dress_lawn_index: Dictionary = {}
+
+
+## The dressed lawn lots inside `r`, in `_dress_lawn_lots`' order (what a scan of every lot gave).
+func _dress_lawn_in(r: Rect2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if _dress_lawn_lots.is_empty():
+		return out
+	if _dress_lawn_index.is_empty():
+		var k := 0
+		for dl: Vector2i in _dress_lawn_lots:
+			var c := Vector2i(floori(float(dl.x) / LAWN_CELL), floori(float(dl.y) / LAWN_CELL))
+			if not _dress_lawn_index.has(c):
+				_dress_lawn_index[c] = []
+			(_dress_lawn_index[c] as Array).append([k, dl])
+			k += 1
+	var hits: Array = []
+	var c0 := Vector2i(floori(float(r.position.x) / LAWN_CELL), floori(float(r.position.y) / LAWN_CELL))
+	var c1 := Vector2i(floori(float(r.end.x - 1) / LAWN_CELL), floori(float(r.end.y - 1) / LAWN_CELL))
+	for cy in range(c0.y, c1.y + 1):
+		for cx in range(c0.x, c1.x + 1):
+			for e: Array in _dress_lawn_index.get(Vector2i(cx, cy), []):
+				if r.has_point(e[1]):
+					hits.append(e)
+	hits.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]))
+	for e: Array in hits:
+		out.append(e[1])
+	return out
+
+
 func lawn_sink(r: Rect2i, parks: Array[Vector2i]) -> Dictionary:
 	var out := {}
 	if model == null or model.terrain == null or not cfg.park_ground_sink_on:
 		return out
 	var lots: Array[Vector2i] = []
 	lots.append_array(parks)
-	for dl: Vector2i in _dress_lawn_lots:
-		if r.has_point(dl):
-			lots.append(dl)
+	lots.append_array(_dress_lawn_in(r))
 	for l: Vector2i in lots:
 		var d := CityParkKit.ground_sink(cfg, model.terrain, l)
 		if d > 0.0:

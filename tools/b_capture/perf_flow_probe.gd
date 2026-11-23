@@ -1,0 +1,258 @@
+extends Node
+## PERF1 frame-time probe: plays the Campaign B flow in real time (no fixed clock) and prints per-phase frame stats
+## (mean / p95 / max ms, frames over 33 and 100 ms, process vs render CPU vs GPU, draw calls, nodes). Phases: the title idle,
+## the map idle, the jack-in (map to street), the street idle, the room click into the fight (t2_t3), the fight idle, the
+## fight's end into the reward page, the reward back to the street. Every frame over HITCH_MS is listed with its phase.
+## Windowed only (vsync off):
+##   python tools/run_windowed.py --log <log> --timeout 900 -- --resolution 1920x1080 res://tools/b_capture/perf_flow_probe.tscn -- [--seed=7]
+
+const Driver := preload("res://tests/helpers/b_flow_driver.gd")
+const MAX_STEPS := 4000
+const IDLE_SEC := 4.0
+const SETTLE_FRAMES := 20
+const STEP_CAP := 1500
+const HITCH_MS := 50.0
+## Seconds of the jack-out and the map's return measured as one phase.
+const BACK_SEC := 12.0
+## A hitch over this lists its frame's top timed functions (--perf-trace).
+const SPAN_DUMP_MS := 150.0
+
+var _seed := 7
+## Seconds the title is left to run before the new campaign (--title-sec=); its city builds meanwhile.
+var _title_sec := IDLE_SEC
+## A folder for a PNG at the end of every idle phase (--shots=); none when empty.
+var _shots := ""
+var game: BGame = null
+var _phase := "boot"
+var _rows: Dictionary = {}  # phase -> Array of [frame_ms, proc_ms, cpu_ms, gpu_ms, draws]
+var _hitches: PackedStringArray = PackedStringArray()
+## The SubViewports measured too (rescanned every SUB_SCAN_FRAMES frames): the 3D cities render in them.
+var _subs: Array = []
+## Phase -> {label: exclusive usec} (--perf-trace).
+var _phase_excl: Dictionary = {}
+const SUB_SCAN_FRAMES := 30
+var _last_us := 0
+var _t0 := 0
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--title-sec="):
+			_title_sec = float(a.trim_prefix("--title-sec="))
+		if a.begins_with("--shots="):
+			_shots = a.trim_prefix("--shots=")
+		if a.begins_with("--seed="):
+			_seed = int(a.trim_prefix("--seed="))
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	_t0 = Time.get_ticks_usec()
+	_phase = "boot_to_title"
+	game = load("res://scenes/b/b_game.tscn").instantiate()
+	add_child(game)
+	_last_us = Time.get_ticks_usec()
+	_run.call_deferred()
+
+
+func _process(_d: float) -> void:
+	var now := Time.get_ticks_usec()
+	var ms := (now - _last_us) / 1000.0
+	_last_us = now
+	var vp := get_viewport().get_viewport_rid()
+	if Engine.get_process_frames() % SUB_SCAN_FRAMES == 0:
+		_subs.clear()
+		for sv in get_tree().root.find_children("*", "SubViewport", true, false):
+			RenderingServer.viewport_set_measure_render_time((sv as SubViewport).get_viewport_rid(), true)
+			_subs.append(sv)
+	var cpu := RenderingServer.viewport_get_measured_render_time_cpu(vp)
+	var gpu := RenderingServer.viewport_get_measured_render_time_gpu(vp)
+	for sv2 in _subs:
+		if not is_instance_valid(sv2) or not (sv2 as SubViewport).is_inside_tree():
+			continue
+		var r: RID = (sv2 as SubViewport).get_viewport_rid()
+		cpu += RenderingServer.viewport_get_measured_render_time_cpu(r)
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(r)
+	var row := [ms, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, cpu, gpu,
+		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)]
+	if not _rows.has(_phase):
+		_rows[_phase] = []
+	(_rows[_phase] as Array).append(row)
+	if ms > HITCH_MS:
+		print("PERFHIT %s %.0f ms" % [_phase, ms])
+		_hitches.append("%s %.0f ms at %.2f s (proc %.1f cpu %.1f gpu %.1f)" % [_phase, ms, (now - _t0) / 1e6, row[1], row[2], row[3]])
+		if PerfSpan.enabled() and ms > SPAN_DUMP_MS:
+			print("    top: " + ", ".join(PerfSpan.top(PerfSpan.frame_excl, 12)))
+	if PerfSpan.enabled():
+		if not _phase_excl.has(_phase):
+			_phase_excl[_phase] = {}
+		var pe: Dictionary = _phase_excl[_phase]
+		for k in PerfSpan.frame_excl:
+			pe[k] = int(pe.get(k, 0)) + int(PerfSpan.frame_excl[k])
+	PerfSpan.frame_excl.clear()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _secs(s: float) -> void:
+	var end := Time.get_ticks_usec() + int(s * 1e6)
+	while Time.get_ticks_usec() < end:
+		await get_tree().process_frame
+
+
+func _street() -> Control:
+	if game.street_bg != null and is_instance_valid(game.street_bg):
+		return game.street_bg
+	if game.view != null and is_instance_valid(game.view) and game.view.has_method("can_dock"):
+		return game.view
+	return null
+
+
+func _busy() -> bool:
+	if game.jacking or (game.jack != null and game.jack.playing()) or (game.fx != null and game.fx.playing()):
+		return true
+	var v: Control = _street()
+	if v == null:
+		return false
+	var z: CityZoomToRun = v.get("zoom")
+	if z != null and is_instance_valid(z) and z.playing:
+		return true
+	var mo: BStreetMotion = v.get("motion")
+	return mo != null and (mo.playing() or mo.fading())
+
+
+func _until_idle(p: String) -> void:
+	_phase = p
+	var idle := 0
+	var n := 0
+	while n < STEP_CAP and idle < SETTLE_FRAMES:
+		await get_tree().process_frame
+		idle = 0 if _busy() else idle + 1
+		n += 1
+
+
+func _idle(p: String) -> void:
+	_phase = p
+	await _secs(IDLE_SEC)
+	if _shots != "":
+		await RenderingServer.frame_post_draw
+		DirAccess.make_dir_recursive_absolute(_shots)
+		get_viewport().get_texture().get_image().save_png(_shots.path_join(p + ".png"))
+
+
+func _central_option(v: Control) -> int:
+	var ids: Array = (v.call("next_ids") as Array).duplicate()
+	IdSort.sort_ids(ids)
+	var best := -1
+	var best_d := INF
+	var mid: Vector2 = v.size * 0.5
+	for id in ids:
+		var r: Rect2 = v.call("room_rect", int(id))
+		if r.has_area() and r.get_center().distance_to(mid) < best_d:
+			best_d = r.get_center().distance_to(mid)
+			best = int(id)
+	return best
+
+
+func _run() -> void:
+	await _frames(2)
+	_phase = "title_idle"
+	await _secs(_title_sec)
+	_phase = "new_campaign"
+	game.new_campaign(_seed)
+	await _frames(2)
+	await _until_idle("new_campaign")
+	await _idle("map_idle")
+	var jacked := false
+	var fought := false
+	var rested := false
+	for step in MAX_STEPS:
+		var c: BCampaignState = game.gs.c
+		if c.screen == BCampaignState.SCREEN_NETRUN and c.street != null and game.street_bg == null:
+			await _until_idle("street_settle" if not fought else "rest_settle")
+			var v: Control = _street()
+			if v != null and bool(v.call("can_dock")):
+				var pick: int = _central_option(v)
+				var nd: StreetNodeState = c.street.node(pick) if pick >= 0 else null
+				if not fought and nd != null and (nd.type == StreetNodeState.T_FIGHT or nd.type == StreetNodeState.T_RACK):
+					await _idle("street_idle")
+					_phase = "t2_t3_into_fight"
+					game.apply_intent("go:%d" % pick)
+					await _until_idle("t2_t3_into_fight")
+					await _idle("fight_idle")
+					fought = true
+					continue
+		var m: String = Driver.next_move(game.gs)
+		if m == "":
+			break
+		var screen0: String = c.screen
+		var ended: bool = c.screen == BCampaignState.SCREEN_FIGHT and c.fight != null and c.fight.outcome != ""
+		if not jacked and screen0 == BCampaignState.SCREEN_MAP:
+			_phase = "map_to_street"
+		var res: Dictionary = game.apply_intent(m)
+		if not bool(res["ok"]):
+			print("PERF refused %s" % m)
+			break
+		var screen1: String = game.gs.c.screen
+		if not jacked and screen0 == BCampaignState.SCREEN_MAP and screen1 == BCampaignState.SCREEN_NETRUN:
+			jacked = true
+			await _until_idle("map_to_street")
+		elif ended and screen1 == BCampaignState.SCREEN_REWARD:
+			await _until_idle("fight_end_to_reward")
+			await _idle("reward_idle")
+		elif screen0 == BCampaignState.SCREEN_REWARD and screen1 != BCampaignState.SCREEN_REWARD and fought and not rested:
+			rested = true
+			await _until_idle("reward_to_street")
+		elif jacked and screen0 != BCampaignState.SCREEN_MAP and screen1 == BCampaignState.SCREEN_MAP:
+			_phase = "back_to_map"
+			await _secs(BACK_SEC)
+			await _idle("map_idle_2")
+			break
+		elif _busy():
+			await _until_idle(_phase if (_phase.begins_with("fight") or rested) else "fight_moves")
+		else:
+			if c.screen == BCampaignState.SCREEN_FIGHT:
+				_phase = "fight_moves" if not rested else "rest_of_run"
+			elif rested:
+				_phase = "rest_of_run"
+			await _frames(1)
+	_report()
+	get_tree().quit(0)
+
+
+func _report() -> void:
+	var order: Array = _rows.keys()
+	for p in order:
+		var rs: Array = _rows[p]
+		if rs.is_empty():
+			continue
+		var fm: Array = rs.map(func(r: Array) -> float: return r[0])
+		fm.sort_custom(func(a: float, b: float) -> bool: return a < b)
+		var sum := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+		var over33 := 0
+		var over100 := 0
+		for r in rs:
+			for i in 6:
+				sum[i] += float(r[i])
+			if r[0] > 33.0:
+				over33 += 1
+			if r[0] > 100.0:
+				over100 += 1
+		var n := float(rs.size())
+		print("PERF %-22s n=%4d mean %6.1f ms p95 %6.1f max %7.1f >33ms %3d >100ms %2d | proc %5.1f cpu %5.1f gpu %5.1f draws %5.0f nodes %5.0f" % [
+			p, rs.size(), sum[0] / n, fm[int(n * 0.95) if int(n * 0.95) < fm.size() else fm.size() - 1], fm[-1], over33, over100,
+			sum[1] / n, sum[2] / n, sum[3] / n, sum[4] / n, sum[5] / n])
+	for h in _hitches:
+		print("PERFHITCH " + h)
+	for ph in _phase_excl:
+		var nf: int = (_rows.get(ph, []) as Array).size()
+		var d: Dictionary = _phase_excl[ph]
+		var per := {}
+		for k in d:
+			per[k] = int(d[k]) / maxi(nf, 1)
+		print("PERFPHASE %s per-frame: %s" % [ph, ", ".join(PerfSpan.top(per, 12))])
+	if PerfSpan.enabled():
+		print("PERFTOTAL exclusive: " + ", ".join(PerfSpan.top(PerfSpan.total_excl, 40)))
+		print("PERFTOTAL inclusive: " + ", ".join(PerfSpan.top(PerfSpan.total_incl, 40)))

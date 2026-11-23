@@ -15900,3 +15900,40 @@ Open questions for the designer (found while writing GDD v3; nothing was changed
 - **G5R (2026-11-22, port-b/g5r, base f1797457d): the G5 gate reds (full suite: 14 failing in 10 scripts).** Bisected on 036c99f09 (green), e34c66db5 (DENSE5), 97ac56840 (DENSE6). **Fixed (tests only, no rule or generator change):** test_saves_folder (G5B removed `RunManager.slot_summary` / `resume`; the refusal of an old save stays proven by the SaveService half here and by test_b_campaign_save); test_dialogue (`CorporationData.raids` went in G5B2a; the `raid:<id>` loop is dropped); test_motion (`RunManager.campaign` went in G5B: the campaign-untouched half dropped; `test_the_motion_lab_shows_every_id` retired with tools/design_lab/motion_lab.gd, deleted in G5B); test_look12_pencil (hq_plan_pencil.gd went with the old HQ page; the orange-plan check now reads scripts/ui/b/netrun_b4_marks.gd); test_visual_qa_harness deleted with its manifest line (tools/visual_qa/review_pack.gd deleted in G5B); test_netrun_art_export_sweep (`test_fresh_processes_write_identical_bytes` retired: its runner tools/netrun_art/export_runner.gd went in G5B, so the CLI wrote 0 files; the dead wrapper tools/netrun_art/export_contract.gd deleted); test_rb1_raid_books (cause DENSE5: the street network moved, so the compact raid on seed 2 now has 2 stops, C2 > HQ, not C2 > C1 > HQ; the fixture seed is now 3, which keeps the C2 > C1 > HQ story and passes all three tests unchanged; raid rules untouched). **Not fixed, STOP (a generator fix moves test_b_street_run_side's pin):** test_sol_layout `test_park_data` seed 7 (cause DENSE5 `deck_frontage_clear` on: `_clear_deck_frontage` drops a district-border street cell, so a Solace lot touches another territory's building; with the flag off the test passes). A guard that never drops a border cell (region border, or district border only) moves the street digests of seeds 1-3 and the test_b_street_run_side runs hash. test_city_layout_p0 seed 1 `street_components` (cause DENSE6 `collector_band_share` 0.5: narrowed collector lines are bands, not whole lots; a 6-lot island at lot (-52, -50); green at DENSE5). A reconnect pass over the banded cells did not clear the island and moved every digest and the run-side hash, so it was dropped. Both need a designer / city-owner call (re-pin the run-side hash, or a budget ruling). **Group C:** test_city_a2_sweep is the known load flake, unchanged.
 
 - **G5 gate city reds (designer 2026-11-22, in chat to build).** Seed 7, Solace park outline touching a neighbor district's building: "why is that an issue. Ok with it as is" (test_sol_layout outline assert dropped). Seed 1, 6 lots cut off from the street network after DENSE6: "i dont care if there are lots cut off from roads. If we need to netrun through it, then just use alleys between buildings as the road and fake it." (test_city_layout_p0 real-seed check no longer counts street_components; the lint rule itself stays as a report). Rule for later: a netrun that must cross a street-less block runs down the alleys between buildings, faked. "You are over thinking this": city test failures of this kind get the simplest fix, not a generator change.
+## 2026-11-23 PERF1: optimization pass (designer: "the game is very laggy ... Title screen, many animations, moving between modes (city to netrun, and netrun to combat)")
+
+Measured with tools/b_capture/perf_flow_probe.tscn (windowed, vsync off, 1920x1080 quiet window, seed 7; `--perf-trace` times every
+function a PerfSpan line is put in, scripts/dev/perf_span.gd; tools/dev/neon_bench.gd checks a neon plan for a byte-identical hash).
+
+| Moment | Before | After |
+|---|---|---|
+| Jack-in (map to street), frames frozen in total | ~45 s (worst frame 9.3 s) | ~12 s (worst 6.9 s: the street's own city build) |
+| A room move in the street (back from a room, the next room) | a 3.4 s freeze each | under 1 s |
+| Back on the map after a netrun | 12 s freeze (the map's city built again) | 0.7 s |
+| A fight move | 153 ms mean, 794 ms worst | 107 ms mean, 203 ms worst |
+| Room to fight (T2 / T3) camera move | p95 247 ms a frame | p95 146 ms |
+
+Changes (all view code; no rule, content or schema change):
+- Exact (same output): neon and zoom-plan meshes from packed arrays (a SurfaceTool call per vertex); PencilSet.word_size cached; the
+  wall / rail clash binned by grid; the wall skip kept per shared city model; the occluder corridor share sampled only where read, with
+  a box reject; pencil marks take a word's strokes at once (add_strokes: add_stroke laid every stroke again per stroke) and lay again
+  on a parent move only when the on-screen scale changed; a pooled pencil word is built once (GreasePencilWord.new(true)); the wax
+  font layout memoised; the dressed-lawn lookup per chunk indexed by grid. tests/unit/test_perf1_exact.gd checks the replaced code's
+  output for each (it caught a bug in the first grid clash).
+- All eight style-guide faces are MSDF fonts, whose glyphs were generated on first use (~40 ms a glyph: a stutter wherever new text
+  showed). Their imports now pre-render printable ASCII and the game's punctuation (assets/fonts/*.import `preload`), so play
+  generates none. Same glyphs.
+- The street camera's hidden-set changes wait NEON_SETTLE_S (0.35 s) before the neon is laid again (CityView3D); buildings still hide
+  at once.
+- **Default for the designer to confirm (look):** NEON_PLAN_ONCE (CityView3D, default true): a city view plans its neon and kit
+  signs once for the buildings it draws; the street camera's hidden / flattened buildings only drop their own signs. Before, every
+  hidden set planned the whole city's signs again (~3 s), which could also move a hotspot's colours as foreground buildings hid.
+  Title and map are unchanged (nothing hidden there); in the street, a wall next to a hidden building keeps the plan it had with
+  that building standing. false gives the old behaviour.
+- **Default for the designer to confirm (flow):** the map view and its city stay alive (out of the tree) during a netrun, raid or
+  room screen and come back for the same city seed (BGame._kept_map), instead of being built again.
+
+Not fixed (follow-up slice): the whole-city builds themselves: the title's city (~14 s on the title screen once its model lands), a
+new campaign (~21 s: the model, then the map's city), the street's city at jack-in (~7 s). Their steps (neon plan 2.5-3 s, park dress
+~5 s, features ~2 s, facade image ~1.4 s) run on the main thread; the fix is worker threads or per-model caching. Also the finished map
+draws ~22k draw calls (~33 ms render CPU a frame, ~25-30 fps on this PC).

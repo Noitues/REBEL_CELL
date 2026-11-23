@@ -37,7 +37,7 @@ static func classify(cfg: CityConfig, prisms: Array[Dictionary], eye: Vector3, l
 		var a := (c - f2).dot(ax)
 		var poly: PackedVector2Array = pr["poly"]
 		var near_d := _nearest(poly, c, e2)
-		var share := _share_in(poly, c, tri, cfg.zr_corridor_pad_bu)
+		var share := 0.0  # PERF1: sampled only where it is read (an occluder or a near building), the same value as before
 		var cls := Cls.BACKDROP
 		if hosts.has(key):
 			cls = Cls.HOST
@@ -46,6 +46,7 @@ static func classify(cfg: CityConfig, prisms: Array[Dictionary], eye: Vector3, l
 		elif absf(a) <= win and s >= -cfg.lot_bu * 0.25 and s <= cfg.lot_bu * 1.1:
 			cls = Cls.FAR
 		elif s < -cfg.lot_bu * 0.25:
+			share = _share_in(poly, c, tri, cfg.zr_corridor_pad_bu)
 			cls = Cls.OCCLUDER if share > 0.0 else Cls.NEAR
 		var treat := Treat.KEEP
 		if cls == Cls.HOST:
@@ -134,6 +135,11 @@ static func _share_in(poly: PackedVector2Array, c: Vector2, tri: PackedVector2Ar
 	for p in poly:
 		lo = lo.min(p)
 		hi = hi.max(p)
+	# PERF1: no sample can lie in the triangle or within `pad` of its edges when the boxes (the triangle's grown by `pad`) miss
+	var tlo := tri[0].min(tri[1]).min(tri[2]) - Vector2(pad, pad)
+	var thi := tri[0].max(tri[1]).max(tri[2]) + Vector2(pad, pad)
+	if hi.x < tlo.x or lo.x > thi.x or hi.y < tlo.y or lo.y > thi.y:
+		return 0.0
 	var hits := 0
 	for i in SAMPLES:
 		for j in SAMPLES:

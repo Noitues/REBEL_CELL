@@ -143,36 +143,54 @@ static func plan(cfg: CityConfig, kc: CityKitConfigData, prisms: Array[Dictionar
 	var mb := 1.0 / cfg.fr_m_per_bu
 	var by_lot := CityNeonKit._prisms_by_lot(prisms)
 	var caps := {}
+	var owners := PackedInt32Array()
 	for n in prisms.size():
 		var pr: Dictionary = prisms[n]
 		var bid := int(pr.get("bid", -1))
 		var poly: PackedVector2Array = pr["poly"]
 		if bid < 0 or poly.size() != 4 or bl.type[bid] == CityBuildings.NONE:
 			continue
-		var b := _building(cfg, kc, fields, pr, bid)
-		var chunk := _chunk_of(cfg, pr)
-		if kc.storefront_on and int(pr["part"]) == 0 and bool(b["retail"]):
-			_storefront(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, out)
-		if kc.street_light_on and (kc.spill_on or kc.wet_on) and int(pr["part"]) == 0 and bool(b["retail"]):
-			_spill(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, out)
-		if kc.blades_on and int(pr["part"]) == 0 and bool(b["retail"]) and not bool(b["corp"]):
-			_blades(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, out)
-		var top := int(pr["part"]) == int(pr["parts_n"]) - 1
-		if kc.billboards_on and top:
-			_billboards(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, out)
-		if kc.holo_on and top:
-			_holo(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, out)
-		if kc.clutter_on and not bool(b["corp"]):
-			_clutter(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, top, out)
-		if kc.beacon_on and top:
-			_beacons(kc, n, b, mb, out)
-		if kc.life_on and top and not bool(b["corp"]):
-			_vent_steam(kc, n, b, chunk, caps, mb, out)
+		var o0 := out.size()
+		_building_quads(cfg, kc, prisms, by_lot, n, pr, bid, bl, fields, caps, mb, out)
+		for i in range(o0, out.size()):
+			owners.append(n)
+	var o1 := out.size()
 	if kc.street_light_on and kc.pools_on:
 		_pools(cfg, kc, prisms, by_lot, lamps, ground, city_seed, caps, mb, out)
 	if kc.life_on:
 		_manhole_steam(cfg, kc, prisms, by_lot, streets, ground, city_seed, caps, mb, out)
+	for i in range(o1, out.size()):
+		owners.append(-1)
+	last_owner = owners
 	return out
+
+
+## PERF1: the index (in the planned prisms) of the building each quad of the last `plan` belongs to; -1 for the street's own
+## (light pools, manhole steam). The view drops a hidden building's quads by it instead of planning again.
+static var last_owner: PackedInt32Array = PackedInt32Array()
+
+
+static func _building_quads(cfg: CityConfig, kc: CityKitConfigData, prisms: Array[Dictionary], by_lot: Dictionary, n: int, pr: Dictionary,
+		bid: int, bl: CityBuildings, fields: CityBuildingFields, caps: Dictionary, mb: float, out: Array[Dictionary]) -> void:
+	var b := _building(cfg, kc, fields, pr, bid)
+	var chunk := _chunk_of(cfg, pr)
+	if kc.storefront_on and int(pr["part"]) == 0 and bool(b["retail"]):
+		_storefront(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, out)
+	if kc.street_light_on and (kc.spill_on or kc.wet_on) and int(pr["part"]) == 0 and bool(b["retail"]):
+		_spill(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, out)
+	if kc.blades_on and int(pr["part"]) == 0 and bool(b["retail"]) and not bool(b["corp"]):
+		_blades(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, out)
+	var top := int(pr["part"]) == int(pr["parts_n"]) - 1
+	if kc.billboards_on and top:
+		_billboards(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, out)
+	if kc.holo_on and top:
+		_holo(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, out)
+	if kc.clutter_on and not bool(b["corp"]):
+		_clutter(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, top, out)
+	if kc.beacon_on and top:
+		_beacons(kc, n, b, mb, out)
+	if kc.life_on and top and not bool(b["corp"]):
+		_vent_steam(kc, n, b, chunk, caps, mb, out)
 
 
 # --- building record ---------------------------------------------------------------------------

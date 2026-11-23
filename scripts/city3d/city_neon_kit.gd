@@ -1183,27 +1183,27 @@ static func flicker_id(q: Dictionary, qm: int) -> int:
 static func mesh(quads: Array[Dictionary], haze: bool = false, dither: bool = false) -> ArrayMesh:
 	if quads.is_empty():
 		return null
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var uvs: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
-	var any := false
+	# PERF1: packed arrays, the same vertices a SurfaceTool pass gave (a call per vertex cost seconds a city)
+	var vs := PackedVector3Array()
+	var cs := PackedColorArray()
+	var u1 := PackedVector2Array()
+	var u2 := PackedVector2Array()
 	for q: Dictionary in quads:
 		var qm := int(q["mode"])
 		if ((qm == 2 and not dither) or qm >= 3) != haze:
 			continue
-		any = true
 		var pts: Array = q["pts"]
 		var cols: Array = q["cols"]
 		var sid_q := flicker_id(q, qm)
-		for tri: Array in [[0, 1, 2], [0, 2, 3]]:
-			for i: int in tri:
-				var cl: Color = cols[i]
-				if qm == 2 and not dither:
-					cl = Color(cl.r * cl.a, cl.g * cl.a, cl.b * cl.a, 1.0)
-				st.set_color(cl)
-				st.set_uv(uvs[i])
-				# round 7: a sign quad (mode 0 / 1 with "sid") carries its flicker id in UV2.y as mode + 8 * (sid + 1); city_neon.gdshader decodes it
-				st.set_uv2(Vector2(float(q["phase"]), float(q["mode"]) + (8.0 * float(sid_q + 1) if sid_q >= 0 else 0.0)))
-				st.set_normal(Vector3.UP)
-				st.add_vertex(pts[i])
-	return st.commit() if any else null
+		var pre := qm == 2 and not dither
+		# round 7: a sign quad (mode 0 / 1 with "sid") carries its flicker id in UV2.y as mode + 8 * (sid + 1); city_neon.gdshader decodes it
+		var uv2 := Vector2(float(q["phase"]), float(q["mode"]) + (8.0 * float(sid_q + 1) if sid_q >= 0 else 0.0))
+		for i: int in CityMeshKit.QUAD_TRIS:
+			var cl: Color = cols[i]
+			if pre:
+				cl = Color(cl.r * cl.a, cl.g * cl.a, cl.b * cl.a, 1.0)
+			vs.append(pts[i])
+			cs.append(cl)
+			u1.append(CityMeshKit.QUAD_UVS[i])
+			u2.append(uv2)
+	return CityMeshKit.tri_mesh(vs, cs, u1, u2)

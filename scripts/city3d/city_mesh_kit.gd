@@ -741,3 +741,27 @@ static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: Pac
 		buf[o + 3] = 0.0
 		o += 4
 	return buf
+
+## PERF1: a quad's two triangles (corner indices 0..3) and its corner UVs, in the order the SurfaceTool passes used.
+const QUAD_TRIS: PackedInt32Array = [0, 1, 2, 0, 2, 3]
+const QUAD_UVS: PackedVector2Array = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+
+
+## PERF1: a non-indexed triangle mesh from packed vertices, colours and two UV sets (normals up), as SurfaceTool.commit made it;
+## null when there are no vertices.
+static func tri_mesh(vs: PackedVector3Array, cs: PackedColorArray, u1: PackedVector2Array, u2: PackedVector2Array) -> ArrayMesh:
+	if vs.is_empty():
+		return null
+	var nr := PackedVector3Array()
+	nr.resize(vs.size())
+	nr.fill(Vector3.UP)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = vs
+	arr[Mesh.ARRAY_NORMAL] = nr
+	arr[Mesh.ARRAY_COLOR] = cs
+	arr[Mesh.ARRAY_TEX_UV] = u1
+	arr[Mesh.ARRAY_TEX_UV2] = u2
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
