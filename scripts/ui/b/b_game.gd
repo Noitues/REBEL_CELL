@@ -12,30 +12,66 @@ signal applied(move: String, result: Dictionary)
 
 const SAVE_PATH := "user://campaign_b.save"
 const LOG_ROWS := 40
-const VIEWS: Dictionary = {
-	BCampaignState.SCREEN_OPS: preload("res://scripts/ui/b/b_ops_view.gd"),
-	BCampaignState.SCREEN_MAP: preload("res://scripts/ui/b/b_map_view.gd"),
-	BCampaignState.SCREEN_NETRUN: preload("res://scripts/ui/b/b_street_view.gd"),
-	BCampaignState.SCREEN_FIGHT: preload("res://scripts/ui/b/b_fight_view.gd"),
+## PERF4: the screens by session screen id, as paths: loaded when first shown and warmed on a loader thread once the title
+## shows (`_warm_screens`), never preloaded (their preloads were ~5 s of the ~20 s before the title).
+const VIEW_PATHS: Dictionary = {
+	BCampaignState.SCREEN_OPS: "res://scripts/ui/b/b_ops_view.gd",
+	BCampaignState.SCREEN_MAP: "res://scripts/ui/b/b_map_view.gd",
+	BCampaignState.SCREEN_NETRUN: "res://scripts/ui/b/b_street_view.gd",
+	BCampaignState.SCREEN_FIGHT: "res://scripts/ui/b/b_fight_view.gd",
 	# SC3: the room reward pages, the TERMINAL and the lost room's printout (B-107 plates)
-	BCampaignState.SCREEN_REWARD: preload("res://scripts/ui/b_reward/b_reward_screen.gd"),
-	BCampaignState.SCREEN_SAFE: preload("res://scripts/ui/b/b_offer_view.gd"),
-	BCampaignState.SCREEN_EVENT: preload("res://scripts/ui/b_reward/b_reward_screen.gd"),
-	BCampaignState.SCREEN_BRIEF: preload("res://scripts/ui/raid/b_raid_view.gd"),
-	BCampaignState.SCREEN_RAID: preload("res://scripts/ui/raid/b_raid_view.gd"),
-	BCampaignState.SCREEN_AFTER: preload("res://scripts/ui/raid/b_raid_view.gd"),
+	BCampaignState.SCREEN_REWARD: "res://scripts/ui/b_reward/b_reward_screen.gd",
+	BCampaignState.SCREEN_SAFE: "res://scripts/ui/b/b_offer_view.gd",
+	BCampaignState.SCREEN_EVENT: "res://scripts/ui/b_reward/b_reward_screen.gd",
+	BCampaignState.SCREEN_BRIEF: "res://scripts/ui/raid/b_raid_view.gd",
+	BCampaignState.SCREEN_RAID: "res://scripts/ui/raid/b_raid_view.gd",
+	BCampaignState.SCREEN_AFTER: "res://scripts/ui/raid/b_raid_view.gd",
 }
 const PENDING_VIEW := preload("res://scripts/ui/b/b_pending_view.gd")
 const TITLE_VIEW := preload("res://scripts/ui/b/b_title_view.gd")
-const HQ_SCENE := preload("res://scenes/b/b_hq.tscn")
-const END_SCENE := preload("res://scenes/b/b_end.tscn")
-const MENU_SCENE := preload("res://scenes/b/b_menu.tscn")
+const HQ_PATH := "res://scenes/b/b_hq.tscn"
+const END_PATH := "res://scenes/b/b_end.tscn"
+const MENU_PATH := "res://scenes/b/b_menu.tscn"
+## PERF4: seconds after the title shows before the screens are asked for on the loader thread (its first frames draw first).
+const WARM_DELAY_S := 0.5
 ## SC1: the HQ workshop screens by tab (BWorkshopScreen.TABS).
-const WORKSHOP: Dictionary = {
-	"recruit": preload("res://scripts/ui/b_hq/b_recruit_screen.gd"),
-	"weapons": preload("res://scripts/ui/b_hq/b_weapons_screen.gd"),
-	"talents": preload("res://scripts/ui/b_hq/b_talents_screen.gd"),
+const WORKSHOP_PATHS: Dictionary = {
+	"recruit": "res://scripts/ui/b_hq/b_recruit_screen.gd",
+	"weapons": "res://scripts/ui/b_hq/b_weapons_screen.gd",
+	"talents": "res://scripts/ui/b_hq/b_talents_screen.gd",
 }
+
+
+## PERF4: the script of session screen `screen` (the pending page for a screen with none).
+static func view_of(screen: String) -> Script:
+	var p: String = VIEW_PATHS.get(screen, "")
+	return PENDING_VIEW if p == "" else _res(p) as Script
+
+
+## PERF4: true when script `sc` is session screen `screen`'s (compared by path: nothing is loaded to answer).
+static func _is_view(sc: Script, screen: String) -> bool:
+	return sc != null and sc.resource_path == String(VIEW_PATHS.get(screen, "-"))
+
+
+## PERF4: the resource at `p`: the warm-up's when it was asked for on the loader thread (waits for it), else loaded now.
+static func _res(p: String) -> Resource:
+	if ResourceLoader.load_threaded_get_status(p) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		return ResourceLoader.load_threaded_get(p)
+	return load(p)
+
+
+## PERF4: every screen asked for on the loader thread, once the title shows (their first opening then finds them loaded).
+func _warm_screens() -> void:
+	var paths: Array[String] = [HQ_PATH, END_PATH, MENU_PATH]
+	for p: String in VIEW_PATHS.values():
+		if not paths.has(p):
+			paths.append(p)
+	for p: String in WORKSHOP_PATHS.values():
+		paths.append(p)
+	for p: String in paths:
+		if not ResourceLoader.has_cached(p) and ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			ResourceLoader.load_threaded_request(p)
+
 
 ## S8b mount point: screen id -> PackedScene of a standalone screen built in parallel (HQ workshop / recruit, end and
 ## dossier, the save / load menu). Contract: `setup(session)` plus the signals `intent(move)`, `closed()`,
@@ -99,7 +135,7 @@ func _ready() -> void:
 	add_child(fx)
 	jack = BJackRun.new()
 	add_child(jack)
-	mounts[BCampaignState.SCREEN_END] = END_SCENE
+	mounts[BCampaignState.SCREEN_END] = END_PATH  # PERF4: a path, loaded when the end screen first shows
 	var cc: CampaignConfigData = load("res://content/config/campaign_config.tres") as CampaignConfigData
 	dev_strip = cc != null and cc.b_dev_strip
 	_build_top()
@@ -195,6 +231,7 @@ func _exit_tree() -> void:
 	if _waiting.has("task"):
 		WorkerThreadPool.wait_for_task_completion(int(_waiting["task"]))  # PERF3: a quit behind the loading veil
 		_waiting = {}
+	CardIcons.finish_prefetch()  # PERF4: the pictograms' warm-up
 	CityPlan.b_campaign_seed = 0  # RC1: the campaign's city leaves with the game
 	if _kept_map != null and is_instance_valid(_kept_map):
 		BView.bury(_kept_map)
@@ -221,12 +258,17 @@ func show_title() -> void:
 	_status.text = ""  # TITLE1: the sign is the title; no status words over it
 	hud.visible = false
 	_top.visible = true
+	if CityView3D.can_render() and is_inside_tree():
+		get_tree().create_timer(WARM_DELAY_S).timeout.connect(_warm_screens)  # PERF4: after the title's first frames
 
 
 ## A new campaign from `seed` (the title shows it; the same seed replays the same city and fights).
 func new_campaign(p_seed: int) -> void:
-	if _city_pending(p_seed):
-		_wait_city("new", p_seed)  # PERF3: the loading veil until the city lands, never a frozen frame
+	if _city_pending(p_seed) or (CityView3D.can_render() and city_seed_of(p_seed) != 0):
+		# PERF3 / PERF4: the loading veil until the city lands and the session is made on a worker, never a frozen frame (with
+		# the city already prefetched the session alone froze ~1.3 s); headless (the tests) makes it in place
+		CityView3D.prefetch_model(CityView3D.CONFIG, city_seed_of(p_seed))  # none prefetched (a menu start): built now, on workers
+		_wait_city("new", p_seed)
 		return
 	_drop_street_bg()
 	BView.free_buried()
@@ -360,8 +402,11 @@ func _advance_wait() -> void:
 		var out := {}
 		var maker := BCitySource.maker()
 		_waiting["out"] = out
-		_waiting["task"] = WorkerThreadPool.add_task(func() -> void: out["gs"] = BCampaignSession.new_campaign(ws, null, null, maker), true,
-			"BCampaignSession")
+		_waiting["task"] = WorkerThreadPool.add_task(func() -> void:
+			TakeoverEffects.registry()  # PERF4: the fight's op handlers (~0.8 s of scripts), not on the first fight's frame
+			var made: BCampaignSession = BCampaignSession.new_campaign(ws, null, null, maker)
+			_warm_routes(made)  # PERF4: the map's link walks, before the map first opens
+			out["gs"] = made, true, "BCampaignSession")
 		return
 	if kind == "new":
 		if not WorkerThreadPool.is_task_completed(int(_waiting["task"])):
@@ -379,7 +424,27 @@ func _advance_wait() -> void:
 		_msg.text = ""
 		refresh()
 	else:
+		TakeoverEffects.registry()  # PERF4: the fight's op handlers, behind the veil (a continue loads on this thread)
 		load_game()
+
+
+## PERF4: walks every link route the map draws (the map view's _layout_city links: neighboring stations, each first-tier site home) into
+## the city map's walk memo, for a session not yet shown (the new campaign's worker: the first map open walked them, ~0.1 s).
+static func _warm_routes(p_gs: BCampaignSession) -> void:
+	var m: BCityMap = p_gs.city
+	if m == null:
+		return
+	for s in p_gs.c.sites:
+		var a := [int(s["col"]), int(s["row"])]
+		for nid in p_gs.nbr_ids(String(s["id"])):
+			var o: Dictionary = p_gs.c.site(String(nid))
+			if not o.is_empty() and String(nid) > String(s["id"]):
+				m.route_walk([a, [int(o["col"]), int(o["row"])]])
+		if int(s["col"]) == 1:
+			var home_path: Array = [a, [0, int(s["row"])]]
+			if int(s["row"]) != m.our_row:
+				home_path.append([0, m.our_row])
+			m.route_walk(home_path)
 
 
 func _wait_city(kind: String, p_seed: int) -> void:
@@ -408,6 +473,7 @@ static func _prefetch_after(cs: int) -> void:
 	CityA2Features.prefetch(CityView3D.CONFIG, CityPlan.for_seed(cs))
 	CityView3D.prefetch_products(CityView3D.CONFIG, m)
 	CityChunkGeometry.start(CityView3D.CONFIG, m)  # PERF3: every chunk's ground, parks and lanes, before the map opens
+	CardIcons.prefetch(load(CardIconLook.PATH) as CardIconLook)  # PERF4: the crew pick's and rewards' pictograms
 
 
 ## Seeded restart of the current fight (the campaign replays from its seed to the fight's first move).
@@ -515,7 +581,7 @@ func refresh() -> void:
 		_show_mounted(c.screen)
 		_refresh_log()
 		return
-	var sc: Script = VIEWS.get(c.screen, PENDING_VIEW)
+	var sc: Script = view_of(c.screen)
 	if _street_flow(sc):
 		_refresh_log()
 		return
@@ -535,7 +601,8 @@ func mount_screen(screen: String, scene: PackedScene) -> void:
 
 
 func _show_mounted(screen: String) -> void:
-	var scene: PackedScene = mounts[screen]
+	var mv: Variant = mounts[screen]
+	var scene: PackedScene = _res(mv) as PackedScene if mv is String else mv as PackedScene
 	if _view_script != null or view == null or view.get_meta("mounted", "") != screen:
 		if view != null:
 			BView.bury(view)
@@ -561,7 +628,7 @@ func open_hq() -> void:
 	if gs == null:
 		return
 	_close_overlay()
-	var hq: Control = HQ_SCENE.instantiate()
+	var hq: Control = (_res(HQ_PATH) as PackedScene).instantiate()
 	hq.name = "HqOverlay"
 	_open_overlay(hq)
 	hq.call("setup", gs)
@@ -586,7 +653,7 @@ func open_workshop(tab: String) -> void:
 	if gs == null:
 		return
 	_close_overlay()
-	var sc: Script = WORKSHOP.get(tab, WORKSHOP[BWorkshopScreen.TAB_RECRUIT])
+	var sc: Script = _res(String(WORKSHOP_PATHS.get(tab, WORKSHOP_PATHS[BWorkshopScreen.TAB_RECRUIT]))) as Script
 	var ws: BWorkshopScreen = sc.new()
 	ws.name = "WorkshopOverlay"
 	_open_overlay(ws)
@@ -608,7 +675,7 @@ func open_workshop(tab: String) -> void:
 ## Opens the menu (S8b `BMenuScreen`: new / restart / save / load / resume / quit) over the shown screen.
 func open_menu() -> void:
 	_close_overlay()
-	var menu: Control = MENU_SCENE.instantiate()
+	var menu: Control = (_res(MENU_PATH) as PackedScene).instantiate()
 	menu.name = "MenuOverlay"
 	menu.set("save_path", save_path)
 	_open_overlay(menu, false)
@@ -664,11 +731,11 @@ func _refresh_log() -> void:
 
 func _set_view(sc: Script) -> void:
 	if view != null:
-		if _view_script == VIEWS[BCampaignState.SCREEN_MAP] and gs != null:
+		if _is_view(_view_script, BCampaignState.SCREEN_MAP) and gs != null:
 			_keep_map(view)
 		else:
 			BView.bury(view)
-	if sc == VIEWS[BCampaignState.SCREEN_MAP] and _take_kept_map():
+	if _is_view(sc, BCampaignState.SCREEN_MAP) and _take_kept_map():
 		_view_script = sc
 		return
 	view = sc.new()
@@ -708,7 +775,7 @@ func _street_flow(sc: Script) -> bool:
 	if jacking:
 		return true  # the jack-in holds the map until its switch shows the street
 	if street_bg == null:
-		if c.screen == BCampaignState.SCREEN_NETRUN and c.street != null and _view_script == VIEWS[BCampaignState.SCREEN_MAP] \
+		if c.screen == BCampaignState.SCREEN_NETRUN and c.street != null and _is_view(_view_script, BCampaignState.SCREEN_MAP) \
 				and view != null and CityView3D.can_render() and BStreetMotion.animates():
 			_jack_in(sc)
 			return true
@@ -846,7 +913,7 @@ func _jack_in(sc: Script) -> void:
 
 ## The fight screen `v`'s wheel in the overlay's px ({c, r0, r1}); {} for a screen with no wheel.
 func _wheel_of(v: Control) -> Dictionary:
-	if v == null or not is_instance_valid(v) or v.get_script() != VIEWS[BCampaignState.SCREEN_FIGHT]:
+	if v == null or not is_instance_valid(v) or not _is_view(v.get_script() as Script, BCampaignState.SCREEN_FIGHT):
 		return {}
 	var k: Dictionary = (v.get_script() as Script).get_script_constant_map()
 	return {"c": v.global_position - fx.global_position + (k["CENTER"] as Vector2), "r0": float(k["R_IN"]), "r1": float(k["R_OUT"])}

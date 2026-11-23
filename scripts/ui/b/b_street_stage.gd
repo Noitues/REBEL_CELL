@@ -1550,6 +1550,33 @@ static func plate_level(rec: Dictionary) -> String:
 ## The prisms (indices into `prisms`, CityModel) standing on build's near-side building cells `cells` (RC3 near_side.cells):
 ## the lots between the camera and the street art flattens. Index -> true.
 static func near_keys(prisms: Array[Dictionary], cells: Array) -> Dictionary:
+	var mk: Array = ["near", _prisms_sig(prisms), cells.hash()]
+	if _keys_memo.has(mk):
+		return (_keys_memo[mk] as Dictionary).duplicate()  # PERF4: every street layout asked again (~20 ms a call)
+	var out := _near_keys(prisms, cells)
+	_keep_keys(mk, out)
+	return out
+
+
+## PERF4: the last few key sets (near_keys / foreground_keys inputs -> result), the newest KEYS_KEEP.
+static var _keys_memo: Dictionary = {}
+const KEYS_KEEP := 8
+
+
+## A city's prisms told apart by their count and end keys (the views of one model share them).
+static func _prisms_sig(prisms: Array[Dictionary]) -> Array:
+	if prisms.is_empty():
+		return [0]
+	return [prisms.size(), int(prisms[0].get("key", -1)), int(prisms[-1].get("key", -1))]
+
+
+static func _keep_keys(mk: Array, out: Dictionary) -> void:
+	_keys_memo[mk] = out.duplicate()
+	while _keys_memo.size() > KEYS_KEEP:
+		_keys_memo.erase(_keys_memo.keys()[0])
+
+
+static func _near_keys(prisms: Array[Dictionary], cells: Array) -> Dictionary:
 	var out: Dictionary = {}
 	if cells.is_empty():
 		return out
@@ -1598,6 +1625,19 @@ static func _side_of(rec: Dictionary, poly: PackedVector2Array, a: int, left: Ve
 ## `with_hq`: a corp HQ's tiers in that foreground go too (RC3 plate view: build's run may put the camera over an HQ block;
 ## the ruling flattens ALL foreground buildings).
 static func foreground_keys(cfg: CityConfig, pose: Dictionary, prisms: Array[Dictionary], margin: float, with_hq: bool = false) -> Dictionary:
+	if pose.is_empty():
+		return {}
+	var cam0: CityIsoCamera = pose["cam"]
+	var mk: Array = ["fg", cfg.get_instance_id(), _prisms_sig(prisms), cam0.eye(), cam0.fov_deg, pose["look"], pose["frontage"],
+		bool(pose.get("b4", false)), margin, with_hq]
+	if _keys_memo.has(mk):
+		return (_keys_memo[mk] as Dictionary).duplicate()  # PERF4: the same pose again
+	var out := _foreground_keys(cfg, pose, prisms, margin, with_hq)
+	_keep_keys(mk, out)
+	return out
+
+
+static func _foreground_keys(cfg: CityConfig, pose: Dictionary, prisms: Array[Dictionary], margin: float, with_hq: bool) -> Dictionary:
 	var out: Dictionary = {}
 	if pose.is_empty():
 		return out

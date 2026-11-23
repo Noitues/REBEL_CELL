@@ -9,6 +9,17 @@ extends RefCounted
 static var kinds: Dictionary = {}
 ## Art variant: the car-corporation picker while `traffic_corp_colour_on` is on (the neon kit reads it for its avenue dashes), else null.
 static var traffic: CityTrafficCorp = null
+## PERF4: the inputs `kinds` was last prepared for (_sig; [] = none) and its size then (a caller that cleared `kinds` since
+## gets it prepared again).
+static var _prepared: Array = []
+static var _prepared_n: int = -1
+
+
+## The inputs of a prepare: the config and its switch, the city seed, the HQ table, and the prisms' count and end keys.
+static func _sig(cfg: CityConfig, hqs: Dictionary, prisms: Array[Dictionary], city_seed: int) -> Array:
+	var k0: int = int(prisms[0]["key"]) if not prisms.is_empty() else -1
+	var k1: int = int(prisms[-1]["key"]) if not prisms.is_empty() else -1
+	return [cfg.get_instance_id(), cfg.corp_color_on, cfg.corp_order.hash(), city_seed, hqs.hash(), prisms.size(), k0, k1]
 
 
 ## The corporations of `cfg.corp_order` that have an HQ in `hqs` (corp id -> Rect2i of lots), in order.
@@ -56,6 +67,15 @@ static func weights(cfg: CityConfig, corps: Array[StringName], hq_at: Dictionary
 
 ## Picks the corporation colour of every prism in `prisms` into `kinds`. `hqs` is the model's HQ table (corp id -> Rect2i); a city with no HQ of a listed corporation simply has fewer colours. Returns the number of buildings coloured.
 static func prepare(cfg: CityConfig, hqs: Dictionary, prisms: Array[Dictionary], city_seed: int) -> int:
+	var sig := _sig(cfg, hqs, prisms, city_seed)
+	if sig == _prepared and kinds.size() == _prepared_n:
+		return _prepared_n  # PERF4: the same city again (the map, then the street's view of it): ~0.25 s a jack-in
+	_prepared_n = _prepare_kinds(cfg, hqs, prisms, city_seed)
+	_prepared = sig
+	return _prepared_n
+
+
+static func _prepare_kinds(cfg: CityConfig, hqs: Dictionary, prisms: Array[Dictionary], city_seed: int) -> int:
 	kinds.clear()
 	if not cfg.corp_color_on:
 		return 0

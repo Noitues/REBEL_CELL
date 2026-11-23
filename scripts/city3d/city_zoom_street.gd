@@ -140,9 +140,16 @@ func set_flatten(idx: Dictionary, line: Vector4 = Vector4.ZERO, cut: float = 0.0
 
 ## True when world point `p` stands in front of the flattened band's line (set_flatten): on the camera's side, beyond the cut.
 func flattened_at(p: Vector3) -> bool:
-	if _flat.is_empty() or _flat_line == Vector4.ZERO:
+	if _flat.is_empty():
 		return false
-	return (Vector2(p.x, p.z) - Vector2(_flat_line.x, _flat_line.y)).dot(Vector2(_flat_line.z, _flat_line.w)) < -_flat_cut
+	return _flattened_at(_flat_line, _flat_cut, p)
+
+
+## flattened_at for a flattened band's line and cut (a non-empty flat set).
+static func _flattened_at(line: Vector4, cut: float, p: Vector3) -> bool:
+	if line == Vector4.ZERO:
+		return false
+	return (Vector2(p.x, p.z) - Vector2(line.x, line.y)).dot(Vector2(line.z, line.w)) < -cut
 
 
 ## B-103: the staged run when camera `cam` stands on it (the staging active and CityZoomRun.covers its eye and look), else null.
@@ -338,8 +345,25 @@ func release() -> void:
 ## docs 2.1.5: at the street camera the existing ad screens obey the sign hierarchy: at most ONE hero screen per frame and its projected area at most zr_hero_cap of the frame; the others
 ## (and any screen over the cap) are dropped from the neon mesh. Pure function of the quads and the camera; the quads keep their order.
 func filter_neon(quads: Array[Dictionary]) -> Array[Dictionary]:
-	var cam := _view.iso
-	if not _flat.is_empty():
+	var f := filter_neon_with(filter_snapshot(), quads)
+	neon_screens = int(f["screens"])
+	neon_dropped = int(f["dropped"])
+	return f["quads"]
+
+
+## PERF4: filter_neon's inputs, copied (the camera too): a worker filters with them while the view moves on.
+func filter_snapshot() -> Dictionary:
+	return {"cfg": _cfg, "cam": _view.iso.copy() if _view.iso != null else null, "flat": not _flat.is_empty(), "line": _flat_line,
+		"cut": _flat_cut}
+
+
+## PERF4: filter_neon on snapshot `sn` (filter_snapshot): {"quads", "screens", "dropped"}. Pure.
+static func filter_neon_with(sn: Dictionary, quads: Array[Dictionary]) -> Dictionary:
+	var _cfg: CityConfig = sn["cfg"]
+	var cam: CityIsoCamera = sn["cam"]
+	var neon_screens := 0
+	var neon_dropped := 0
+	if bool(sn["flat"]):
 		# the netrun street: the flattened band's neon goes with its buildings, the masts' diamonds everywhere
 		var band: Array[Dictionary] = []
 		for q: Dictionary in quads:
@@ -350,12 +374,12 @@ func filter_neon(quads: Array[Dictionary]) -> Array[Dictionary]:
 			var c := Vector3.ZERO
 			for p: Vector3 in pts:
 				c += p
-			if flattened_at(c / maxf(float(pts.size()), 1.0)):
+			if _flattened_at(sn["line"], float(sn["cut"]), c / maxf(float(pts.size()), 1.0)):
 				continue
 			band.append(q)
 		quads = band
 	if cam == null or not cam.perspective() or CityZoomOcclude.amount(_cfg, CityZoomLayers.focus_ppb(cam)) < 1.0:
-		return quads
+		return {"quads": quads, "screens": neon_screens, "dropped": neon_dropped}
 	if CityZoomStage.active(_cfg, cam, true):
 		# round 4: the toy diamonds on tall poles (the antenna masts) give way to quiet ground markers in the staged street
 		var kept: Array[Dictionary] = []
@@ -382,7 +406,7 @@ func filter_neon(quads: Array[Dictionary]) -> Array[Dictionary]:
 			continue
 		out.append(quads[i])
 	neon_dropped = quads.size() - out.size()
-	return out
+	return {"quads": out, "screens": neon_screens, "dropped": neon_dropped}
 
 
 ## The world extent (BU) of a quad: the longest edge (width) and the vertical or second edge (height), as a Vector2 sorted (long, short).

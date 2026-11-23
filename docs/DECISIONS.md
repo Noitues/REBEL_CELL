@@ -16012,7 +16012,7 @@ Changes:
   scrolling grid, scan line, "DECRYPTING THE CITY GRID") while the city model lands and the campaign session (its city map,
   ~1.3 s) is made on a worker; a continue loads on the main thread once the city is in. Placeholder look: art to review. The
   blueprint-to-city reveal on the map itself was not built (the map now builds behind the crew pick, so the freeze it would have
-  hidden is gone); offered to the designer as an option.
+  hidden is gone); offered to the designer as an option. Designer (2026-11-23, after PERF3): "Not now. Fix the rest of the issues": the blueprint reveal is not built; PERF4 takes the rest (fight moves, back to map, jack-in and street spikes, boot).
 - 2, far blocks: map merge blocks grow with distance from the site network (CityConfig.map_merge_far_chunks [0, 2, 6]: 8 x 8,
   16 x 16, 32 x 32 chunks). Measured: draws 5.6k -> 5.4k with no measurable frame-time gain (the map is GPU-light already); kept,
   as it costs nothing.
@@ -16028,3 +16028,59 @@ Changes:
 
 Not done: fight moves (~105 ms a frame, the fight UI rebuild); boot to title (~19 s, process start); back to map (~1.1 s worst
 frame); the map's first chunk build (~110 frames at ~60 ms behind the crew pick).
+
+## 2026-11-23 PERF4: the rest of the seams (fight, reward, street return, back to map, boot)
+Designer (2026-11-23, after PERF3): "Not now. Fix the rest of the issues." The blueprint reveal stays unbuilt; PERF4 takes
+what PERF3 left. Measured with tools/b_capture/perf_flow_probe.tscn (seed 7, 1920 x 1080, vsync off); the probe now leaves
+the bot's own thinking out of the frame times (the earlier ~105 ms fight frames counted it).
+
+| Moment | After PERF3 | After PERF4 |
+|---|---|---|
+| Boot to title (windowed) | 20.6 s | 15.1 s |
+| First fight, entering intent | 1,033 ms | ~50 ms |
+| Fight moves, mean frame | 61 ms | 51 ms |
+| Reward pick | 170-280 ms | 100-125 ms |
+| Street return after a fight, worst frame | 0.72 s | 0.43 s |
+| Back to map, worst frame | 1.14 s | 0.26 s |
+| Map after a quick netrun | ~190 frames at ~60 ms | ~180 frames at 22 ms, then 9 ms |
+| Jack-in, worst frame | 1.05-1.38 s | 0.93 s |
+
+Changes:
+- Boot: b_game loads its screens by path (VIEW_PATHS) and warms them after the title shows; the boot splash is the title's
+  own city picture (assets/title/boot_splash.png, from tools/b_capture/title_life_check.tscn), and the title's backdrop
+  arrives without a fade over it, so the start reads as one image. The rest of boot (~15 s) is GDScript parsing the class
+  graph from RunManager down; cutting it needs a restructure, not done.
+- First fight: TakeoverEffects.registry() (65 handler scripts) is built behind the new-campaign / continue veil.
+- Street: the netrun layer stack builds its dioramas on a worker and swaps them in; kit compose reuses the shown stage;
+  near / foreground keys, corp colors, lamp plans and landmark roof / footprint reads are memoized per city.
+- Neon: the map's and the street's neon mesh arrays are built on a worker (CityNeonKit.arrays, CityKitLayer.kit_data) and
+  landed on the main thread; tasks are joined at exit.
+- Reward / map links: card pictograms are made ahead, CardIcons.WARM_PER_FRAME a frame on the main thread, after the city
+  prefetch (a worker version deadlocked: reading a texture back waits on the main thread); the map's link routes are walked behind
+  the veil.
+- Map back from a quick netrun: the chunks still arriving from the workers kept every block unmerged (~22k draw calls);
+  blocks now merge as soon as all their own chunks are in (CityView3D._merge_some(complete_only)).
+
+Not done: boot parse (~15 s); fight moves still rebuild the whole fight UI each move (~50 ms frames); jack-in worst frame
+(~0.9 s, the street's first layout). Note: tests/unit/test_netrun_art_export_sweep (1,000 seeds) reached 12-19 GB and
+~725 s when run in a selection; it was left out of the PERF4 runs, its size predates PERF4.
+
+## 2026-11-23 Designer: the city looks like the art-pass plate everywhere
+Shown the city look history sheet (`docs/art_review/city_look_history.png`, 17 checkpoints from 2026-09-26 to now).
+Designer: "Wow. The Art Pass Plates (0) is the one. Not sure why you deviated from that. I want my city to look like that
+everywhere, title screen, city view, raid view, and the zoom into the netrun street. The netrun street would use those
+style views add in the underground and the added details and should work. Deviations from the plate: i do not want colored
+streets just colored fast traffic, i want Solace HQ not pyramid. What will it take to make this happen and still be
+procedurally generated?"
+- Target: `city_a2_night` (golden plates, art-pass) for every city view; the round 33 title plate for the title framing.
+  Streets stay uncolored (only fast traffic carries color); Solace HQ (v5 plate) replaces the pyramid. The city stays
+  procedural: the plate is the look target for the generated city, not a painted backdrop.
+- Recorded in `docs/APPROVED_PLATES.md` (city, title and netrun street rows). The plan answer is pending the designer's go.
+- Clarified the same day. Designer: "To be clear the big zoomed out city of that plate is only a reference, want to ensure
+  the final city look is closer to title screen city." The target look is the round 33 title plate's city (close
+  isometric blocks, purple-violet masses, pink / cyan / amber neon trim, lit windows, rain, tilt-shift on the title);
+  `city_a2_night` is a reference only (overview mood, beams, sea), not the parity target.
+- Then: "The big zoomed out view should be the city density reference and city layout for the hardcoded positions of the
+  major landmarks and highways and terrains and such." `city_a2_night` = density and layout reference (the generator
+  already reads its planner city, `content/city/city_A2.json`: districts, HQ slots, highways, terrain; density is held by
+  CityPlateCensus against the plate's 14,640 buildings); the round 33 title plate = the look.

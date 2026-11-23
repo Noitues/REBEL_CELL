@@ -509,6 +509,8 @@ func _place_stage(s: StreetState) -> void:
 		# N3D spike 3: the 3D layers render at the window's resolution (the view is scaled up to it), not the canvas'
 		var wk: float = float(get_viewport().get_texture().get_size().y) / maxf(get_viewport().get_visible_rect().size.y, 1.0) * get_global_transform().get_scale().y
 		(stage as NetrunN3dStage).ui_k = maxf(wk, 1.0)
+		if (stage as NetrunN3dStage).stack != null:
+			(stage as NetrunN3dStage).stack.async_build = true  # PERF4: a new slice's layers built on a worker
 		want = Vector2i((vs * maxf(wk, 1.0)).round())
 	if stage.size != want:
 		stage.size = want
@@ -601,6 +603,9 @@ func _place_stage(s: StreetState) -> void:
 ## PERF3: the kept composer results (input hash -> [input, result]), the newest COMPOSE_KEEP.
 var _compose_memo: Dictionary = {}
 const COMPOSE_KEEP := 6
+## PERF4: the composition the stage shows now (its memo key) and the stage it was shown on.
+var _shown_ck: int = 0
+var _shown_stage: NetrunKitStage = null
 
 
 ## FASTPATH R2: composes the street (NetrunKitInput of the run in _kit_ctx, the rooms' route states from their rings) and
@@ -631,6 +636,11 @@ func _kit_compose(s: StreetState, log: bool) -> void:
 	# buildings and plan) seen again gives the kept result (each refresh composed twice, ~0.1 s each)
 	var ck := hash([stage_lay.get("cols", 1), stage_lay.get("cells", {}), rooms, _kit_ctx["links"], _kit_ctx["site_id"], _kit_ctx["street_id"],
 		_kit_ctx["seed"], kst.kit.get_instance_id(), (_kit_ctx["buildings"] as Array).size(), (_kit_ctx["plan"] as Dictionary).size()])
+	if ck == _shown_ck and is_instance_valid(_shown_stage) and kst == _shown_stage and _compose_memo.has(ck):
+		# PERF4: the stage shows this composition already (a refresh with the street unchanged: a reward pick, a page over the
+		# street); only this layout's boxes take the rooms' kit sizes again
+		_kit_boxes(kst, (_compose_memo[ck][1] as Dictionary)["rooms"])
+		return
 	var inp: Dictionary
 	var res: Dictionary
 	if _compose_memo.has(ck):
@@ -647,14 +657,20 @@ func _kit_compose(s: StreetState, log: bool) -> void:
 	kst.show_entries(ents, cfg.zr_e_kit_c_grid["bg"], Rect2(res["origin"], res["size"]), res["rooms"], res["labels"])
 	if kst is NetrunN3dStage:
 		(kst as NetrunN3dStage).show_run(res, inp, NetrunB4Marks.pick_numbers(s), _vault_id(s), int(_kit_ctx["seed"]))
-	var boxes: Dictionary = stage_lay.get("boxes", {})
-	var rr: Dictionary = res["rooms"]
-	for id in rr.keys():
-		if boxes.has(id):
-			boxes[id] = NetrunKitStage.box_on(kst.kit, boxes[id], rr[id])
+	_shown_ck = ck
+	_shown_stage = kst
+	_kit_boxes(kst, res["rooms"])
 	if log and cfg.zr_e_kit_log_misses:
 		for ms: String in res["missed"]:
 			push_warning("NetrunKit miss: %s" % ms)
+
+
+## The layout's room boxes sized to the composed rooms `rr` (the kit's room sizes).
+func _kit_boxes(kst: NetrunKitStage, rr: Dictionary) -> void:
+	var boxes: Dictionary = stage_lay.get("boxes", {})
+	for id in rr.keys():
+		if boxes.has(id):
+			boxes[id] = NetrunKitStage.box_on(kst.kit, boxes[id], rr[id])
 
 
 ## N3D spike 3: the street's vault room (its last layer's one room, as NetrunB4Marks.marks_of), -1 for none.

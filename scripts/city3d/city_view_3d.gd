@@ -171,6 +171,9 @@ static func streets_in(streets: Array[Dictionary], r: Rect2i) -> Array[Dictionar
 ## with a build running or a finished task never released crashed the engine at exit (exit 139 / 0xC0000005).
 ## The workers build plain arrays and never call the render server, so waiting is safe.
 static func finish_jobs() -> void:
+	for nt: int in _neon_tasks.keys():
+		WorkerThreadPool.wait_for_task_completion(nt)  # PERF4: the neon plans and builds still on workers (exit crash 139)
+	_neon_tasks.clear()
 	CityA2Features.finish_jobs()
 	for fk: String in _facade_jobs.keys():
 		_join_facade(fk)
@@ -2000,6 +2003,8 @@ func _process(_delta: float) -> void:
 	_poll_prewarm()
 	if not _neon_job.is_empty():
 		_join_neon_job(true, false)  # PERF2: the map's neon plan landed: its meshes now
+	if not _neon_build.is_empty():
+		_join_neon_build(false)  # PERF4: the neon meshes' arrays landed
 	var n := 0
 	while not _pending.is_empty() and n < CHUNKS_PER_FRAME:
 		var next := _next_chunk_index()
@@ -2014,11 +2019,13 @@ func _process(_delta: float) -> void:
 		_merge_some()  # PERF2: the block merge, once every chunk is built
 		if not _merge_dirty.is_empty():
 			return
-	if _merge_only and _neon_job.is_empty():
+	elif not _merge_dirty.is_empty():
+		_merge_some(true)  # PERF4: blocks whose chunks are all in merge while the rest still arrive (the map back from a quick netrun)
+	if _merge_only and _neon_job.is_empty() and _neon_build.is_empty():
 		_merge_only = false
 		set_process(false)
 		return
-	if _pending.is_empty() and _sea_wait == null and _land_wait == null and _neon_job.is_empty():
+	if _pending.is_empty() and _sea_wait == null and _land_wait == null and _neon_job.is_empty() and _neon_build.is_empty():
 		set_process(false)
 		model_ready.emit()
 
@@ -2449,6 +2456,24 @@ const HIGHWAY_CLASSES: Array[StringName] = [&"ring", &"motorway", &"truck"]
 func _build_lamps(m: CityModel) -> void:
 	if _post == null or not can_render():
 		return
+	var lk := "%d|%s|%d" % [m.get_instance_id(), cfg.resource_path, hash(pocket_lamp_lots)]
+	if not _lamp_memo.has(lk):
+		_lamp_memo[lk] = _lamp_plan(m)  # PERF4: once per city (the map's); the street's view of it reuses it (~0.35 s)
+		while _lamp_memo.size() > LAMP_KEEP:
+			_lamp_memo.erase(_lamp_memo.keys()[0])
+	var lp: Dictionary = _lamp_memo[lk]
+	lamp_lots = lp["lots"]
+	_post.set_shader_parameter(&"g1_lamp_tex", lp["tex"])
+	_post.set_shader_parameter(&"g1_lamp_grid", lp["grid"])
+
+
+## PERF4: the lamp plans of the last LAMP_KEEP cities (model, config and pocket lamps -> {lots, tex, grid}).
+static var _lamp_memo: Dictionary = {}
+const LAMP_KEEP := 2
+
+
+## The lamp lots and the lamp texture of model `m` (with this view's pocket lamps): {lots, tex, grid}.
+func _lamp_plan(m: CityModel) -> Dictionary:
 	var plan := CityPlan.for_seed(m.city_seed)
 	var ras: CityA2Raster = plan.a2
 	var rect: Rect2i = cfg.city_rect
@@ -2505,8 +2530,7 @@ func _build_lamps(m: CityModel) -> void:
 			street_scale[sl] = gcfg.lamp_global_gain
 	var img := CityLampPlan.image(lamp_lots, rect, cfg.lot_bu, cfg.district_centre, gcfg.lamp_cell_bu, m.city_seed, gcfg.lamp_intensity_min, street_scale)
 	var o := lot_world(Vector2(rect.position))
-	_post.set_shader_parameter(&"g1_lamp_tex", ImageTexture.create_from_image(img))
-	_post.set_shader_parameter(&"g1_lamp_grid", Vector4(o.x, o.z, float(img.get_width()), float(img.get_height())))
+	return {"lots": lamp_lots, "tex": ImageTexture.create_from_image(img), "grid": Vector4(o.x, o.z, float(img.get_width()), float(img.get_height()))}
 
 
 ## G1 round 10: pocket parks in the Solace sector (CitySolacePockets), visual only: the lots, the building left out there, the lamps at the street edge.
@@ -2866,26 +2890,96 @@ func _land_park_dress(res: Dictionary) -> void:
 
 
 func _build_neon(m: CityModel) -> void:
-	if neon != null:
-		neon.queue_free()
-		neon = null
-	neon_quads = 0
+	_neon_build_gen += 1  # a build still running on a worker is stale now
+	_neon_build = {}
 	if not can_render() or not cfg.neon_on or _post == null:
+		_drop_neon()
 		return
 	var kit_cfg := CityKitConfigData.shipped()
 	if neon_async and not _neon_planned(m):
 		_start_neon_job(m, kit_cfg)  # PERF2: the plan lands in _process, which builds the neon then
 		return
 	var base := _neon_base_for(m, kit_cfg)
-	var shown: Array[Dictionary] = base["shown"]
-	var quads: Array[Dictionary] = _neon_drop_hidden(base["quads"], base["idx"], "own", PackedInt32Array())
+	var inp := _neon_input(m, kit_cfg, base)
+	if neon_async:
+		_start_neon_build(m, inp)  # PERF4: the meshes' arrays on a worker; the neon shown stays until they land
+		return
+	_land_neon(m, base, neon_data(inp))
+
+
+## PERF4: the neon meshes' arrays being made on a worker: {"task", "gen", "model", "base", "out": [data]} (empty: none).
+var _neon_build: Dictionary = {}
+var _neon_build_gen: int = 0
+
+
+func _drop_neon() -> void:
+	if neon != null:
+		neon.queue_free()
+		neon = null
+	neon_quads = 0
+
+
+## The inputs of neon_data for model `m` and base plan `base` (the hidden sets and the zoom filter's camera copied).
+func _neon_input(m: CityModel, kc: CityKitConfigData, base: Dictionary) -> Dictionary:
+	return {"cfg": cfg, "kc": kc, "model": m, "base": base, "hidden": zr_hidden.duplicate(), "flat": zr_flat.duplicate(),
+		"zoom": zoom_street.filter_snapshot() if zoom_street != null else {}, "art": art_look}
+
+
+## PERF4: the neon and kit surface arrays for `inp` (_neon_input): the base plan less the hidden buildings' quads, the beacons
+## recoloured, the zoom street's filter; {"n", "main", "haze", "zoom", "kit"}. Pure (under _neon_lock on a worker).
+static func neon_data(inp: Dictionary) -> Dictionary:
+	var base: Dictionary = inp["base"]
+	var p_cfg: CityConfig = inp["cfg"]
+	var kc: CityKitConfigData = inp["kc"]
+	var quads: Array[Dictionary] = _drop_hidden(base["quads"], base["idx"], "own", PackedInt32Array(), inp["hidden"], inp["flat"])
 	quads.append_array(base["extra"])
-	if kit_cfg.kit_on and kit_cfg.beacon_on:
-		quads = CityKit208.recolour_beacons(kit_cfg, quads)  # art city kit 1: mast tips amber / white (A-208 RECIPE 6)
-	if zoom_street != null:
-		quads = zoom_street.filter_neon(quads)  # ART zoom rules: one hero screen at most, under its area cap
-	neon_quads = quads.size()
-	var msh := CityNeonKit.mesh(quads, false, cfg.neon_dither)
+	if kc.kit_on and kc.beacon_on:
+		quads = CityKit208.recolour_beacons(kc, quads)  # art city kit 1: mast tips amber / white (A-208 RECIPE 6)
+	var zs: Dictionary = {}
+	if not (inp["zoom"] as Dictionary).is_empty():
+		zs = CityZoomStreet.filter_neon_with(inp["zoom"], quads)  # ART zoom rules: one hero screen at most, under its area cap
+		quads = zs["quads"]
+	var out := {"n": quads.size(), "main": CityNeonKit.arrays(quads, false, p_cfg.neon_dither), "haze": CityNeonKit.arrays(quads, true),
+		"zoom": zs, "kit": {}}
+	if NEON_PLAN_ONCE:
+		var kq := _drop_hidden(base["kit"], base["idx"], "", base["kit_own"], inp["hidden"], inp["flat"])
+		out["kit"] = CityKitLayer.kit_data(p_cfg, kc, inp["model"], kq, bool(inp["art"]), false)
+	return out
+
+
+func _start_neon_build(m: CityModel, inp: Dictionary) -> void:
+	var out: Array = [null]
+	var gen := _neon_build_gen
+	var task := WorkerThreadPool.add_task(func() -> void:
+		_neon_lock.lock()
+		out[0] = neon_data(inp)
+		_neon_lock.unlock(), true, "CityNeonBuild")
+	_neon_tasks[task] = true
+	_neon_build = {"task": task, "gen": gen, "model": m, "base": inp["base"], "out": out}
+	set_process(true)
+
+
+## Lands the neon build when its worker is done (`block`: waits for it) and it is still this view's latest.
+func _join_neon_build(block: bool) -> void:
+	if _neon_build.is_empty():
+		return
+	if not block and not WorkerThreadPool.is_task_completed(int(_neon_build["task"])):
+		return
+	_wait_neon_task(int(_neon_build["task"]))
+	var job := _neon_build
+	_neon_build = {}
+	if int(job["gen"]) == _neon_build_gen and job["model"] == model and model != null:
+		_land_neon(model, job["base"], (job["out"] as Array)[0])
+
+
+## The neon and kit nodes from neon_data `d` (the neon shown until now goes).
+func _land_neon(m: CityModel, base: Dictionary, d: Dictionary) -> void:
+	_drop_neon()
+	if zoom_street != null and not (d["zoom"] as Dictionary).is_empty():
+		zoom_street.neon_screens = int(d["zoom"]["screens"])
+		zoom_street.neon_dropped = int(d["zoom"]["dropped"])
+	neon_quads = int(d["n"])
+	var msh := CityMeshKit.mesh_of_arrays(d["main"])
 	if msh == null:
 		return
 	var mat := ShaderMaterial.new()
@@ -2898,7 +2992,7 @@ func _build_neon(m: CityModel) -> void:
 	neon.mesh = msh
 	neon.material_override = mat
 	neon.layers = 1 << (WORLD_LAYER - 1)
-	var hz := CityNeonKit.mesh(quads, true)
+	var hz := CityMeshKit.mesh_of_arrays(d["haze"])
 	if hz != null:
 		var hm := ShaderMaterial.new()
 		hm.shader = load("res://shaders/city/city_neon_haze.gdshader")
@@ -2915,9 +3009,9 @@ func _build_neon(m: CityModel) -> void:
 	add_to_layer(&"props", neon)
 	# art city kit 1 (A-208 RECIPE 6, 7, 9, 10): signs, holo ads, storefronts, clutter, beacons, steam
 	if NEON_PLAN_ONCE:
-		CityKitLayer.attach_quads(self, m, _neon_drop_hidden(base["kit"], base["idx"], "", base["kit_own"]), null, false)
+		CityKitLayer.attach_data(self, d["kit"])
 	else:
-		CityKitLayer.attach(self, m, shown, null, false)
+		CityKitLayer.attach(self, m, base["shown"], null, false)
 
 
 ## PERF1: true plans the neon and kit signs once for the buildings the view draws (wall / pocket skips and cleared rects out) and
@@ -2935,6 +3029,15 @@ var neon_async: bool = false
 var _neon_job: Dictionary = {}
 ## One neon / kit plan at a time (CityNeonKit.plan and CityKit208.plan keep statics of their last plan).
 static var _neon_lock := Mutex.new()
+## PERF4: every neon plan / build task not yet waited for (task id -> true): finish_jobs waits them at the game's exit.
+static var _neon_tasks: Dictionary = {}
+
+
+## Waits for neon task `t` unless finish_jobs already has (a task is waited once).
+static func _wait_neon_task(t: int) -> void:
+	if _neon_tasks.has(t):
+		_neon_tasks.erase(t)
+		WorkerThreadPool.wait_for_task_completion(t)
 
 
 ## The buildings this view's neon is planned for (wall / pocket skips, cleared rects and the detail rect out) and their key.
@@ -2970,6 +3073,7 @@ func _start_neon_job(m: CityModel, kc: CityKitConfigData) -> void:
 		_neon_lock.lock()
 		out[0] = _neon_plan(p_cfg, m, kc, sh, lamps, p_art, p_detail)
 		_neon_lock.unlock(), true, "CityNeonPlan")  # PERF3: high: the signs never wait behind the chunk tasks
+	_neon_tasks[task] = true
 	_neon_job = {"task": task, "model": m, "key": sh["key"], "out": out}
 	set_process(true)
 
@@ -2980,7 +3084,7 @@ func _join_neon_job(build: bool, block: bool = true) -> void:
 		return
 	if not block and not WorkerThreadPool.is_task_completed(int(_neon_job["task"])):
 		return
-	WorkerThreadPool.wait_for_task_completion(int(_neon_job["task"]))
+	_wait_neon_task(int(_neon_job["task"]))
 	var job := _neon_job
 	_neon_job = {}
 	if (job["out"] as Array)[0] != null:
@@ -3043,13 +3147,19 @@ static func _neon_plan(p_cfg: CityConfig, m: CityModel, kc: CityKitConfigData, s
 ## `quads` without those of a building the street camera hides or flattens: a quad's building is its `own_key` entry (an index in
 ## the planned prisms, mapped to the model's by `idx`) or `owners[i]`; -1 / none = the street's own, kept.
 func _neon_drop_hidden(quads: Array[Dictionary], idx: PackedInt32Array, own_key: String, owners: PackedInt32Array) -> Array[Dictionary]:
-	if not NEON_PLAN_ONCE or (zr_hidden.is_empty() and zr_flat.is_empty()):
+	return _drop_hidden(quads, idx, own_key, owners, zr_hidden, zr_flat)
+
+
+## _neon_drop_hidden for hidden / flattened sets `hidden` and `flat` (pure).
+static func _drop_hidden(quads: Array[Dictionary], idx: PackedInt32Array, own_key: String, owners: PackedInt32Array, hidden: Dictionary,
+		flat: Dictionary) -> Array[Dictionary]:
+	if not NEON_PLAN_ONCE or (hidden.is_empty() and flat.is_empty()):
 		return quads.duplicate()
 	var out: Array[Dictionary] = []
 	for i in quads.size():
 		var q: Dictionary = quads[i]
 		var o: int = int(q.get(own_key, -1)) if own_key != "" else (owners[i] if i < owners.size() else -1)
-		if o >= 0 and o < idx.size() and (zr_hidden.has(idx[o]) or zr_flat.has(idx[o])):
+		if o >= 0 and o < idx.size() and (hidden.has(idx[o]) or flat.has(idx[o])):
 			continue
 		out.append(q)
 	return out
@@ -3541,6 +3651,17 @@ func _block_keys(b: Vector3i) -> Array[Vector2i]:
 	return out
 
 
+## True when one of block `b`'s chunks is still in `waiting` (chunk key -> true): the block is not whole yet.
+func _block_waiting(b: Vector3i, waiting: Dictionary) -> bool:
+	var s := _block_side(b)
+	var o := Vector2i(b.y, b.z) * s
+	for dy in s:
+		for dx in s:
+			if waiting.has(o + Vector2i(dx, dy)):
+				return true
+	return false
+
+
 ## Chunk `key` changed: its block draws from the chunks again and waits for a merge.
 func _merge_mark(key: Vector2i) -> void:
 	if merge_chunks <= 0:
@@ -3575,7 +3696,12 @@ func _unmerge(b: Vector3i) -> void:
 
 
 ## Merges waiting blocks (level, then row order) up to MERGE_PER_FRAME level-0 blocks' worth of chunks a frame (one block at least).
-func _merge_some() -> void:
+## `complete_only`: only blocks none of whose chunks is still pending (PERF4).
+func _merge_some(complete_only: bool = false) -> void:
+	var waiting := {}
+	if complete_only:
+		for ck: Vector2i in _pending:
+			waiting[ck] = true
 	var keys: Array = _merge_dirty.keys()
 	keys.sort_custom(func(a: Vector3i, b: Vector3i) -> bool:
 		if a.x != b.x:
@@ -3586,6 +3712,8 @@ func _merge_some() -> void:
 		var s := _block_side(k)
 		if room <= 0:
 			break
+		if complete_only and _block_waiting(k, waiting):
+			continue
 		room -= s * s
 		_merge_dirty.erase(k)
 		_merge_block(k)
@@ -4093,7 +4221,15 @@ func _place_landmark(corp: StringName, path: String, at: Transform3D, look: Land
 		for k in ["r", "h", "lift"]:
 			if holo_spec.has(k):
 				holo_spec[k] = float(holo_spec[k]) * hs
-	var holo := CityCrownHolo.build(holo_spec, Vector3(at.origin.x, _landmark_top(corp, at.origin.y), at.origin.z))  # S9.2: crown hologram at the slot
+	# PERF4: the landmark's roof height and footprint (every triangle read back from its meshes, ~0.1 s each) once per scene,
+	# placement and plinth: the map's and the street's views of one city place the same landmarks
+	var lm_key := "%s|%s|%s|%s|%s" % [path, str(at), str(plinth.scale if plinth != null else Vector3.ZERO), str(_landmarks_night), cfg.resource_path]
+	if not _landmark_geo.has(lm_key):
+		_landmark_geo[lm_key] = {"top": _landmark_top(corp, at.origin.y)}
+		while _landmark_geo.size() > LANDMARK_GEO_KEEP:
+			_landmark_geo.erase(_landmark_geo.keys()[0])
+	var geo: Dictionary = _landmark_geo[lm_key]
+	var holo := CityCrownHolo.build(holo_spec, Vector3(at.origin.x, float(geo["top"]), at.origin.z))  # S9.2: crown hologram at the slot
 	if holo != null:
 		node.get_parent().add_child(holo)
 		holo.name = "CrownHolo_%s" % corp
@@ -4105,11 +4241,19 @@ func _place_landmark(corp: StringName, path: String, at: Transform3D, look: Land
 		# Parity S-ARENA round 2: inside its box only the lots the landmark stands on give way
 		# (not the ground under its light beams, nor its yard's open corners: blank lots).
 		if corp != CELL:  # the Cell's district brings its own street grid: its whole box gives way
-			_clear_masks[r] = footprint_lots(node, cfg)
+			if not geo.has("foot"):
+				geo["foot"] = footprint_lots(node, cfg)
+			_clear_masks[r] = geo["foot"]
 	if corp == CELL:
 		LandmarkMaterials.set_reveal(landmark_mats[corp], cell_reveal)
 		LandmarkMaterials.show_dispatch(node, cell_dispatch)
 	return true
+
+
+## PERF4: each placed landmark's roof height and footprint lots (scene, placement, plinth, night, config -> {top, foot}), the
+## newest LANDMARK_GEO_KEEP.
+static var _landmark_geo: Dictionary = {}
+const LANDMARK_GEO_KEEP := 32
 
 
 ## ART-5 5e: the materials of each placed landmark (key -> LandmarkMaterials.apply's

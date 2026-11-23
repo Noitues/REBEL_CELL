@@ -13,6 +13,8 @@ const SETTLE_FRAMES := 20
 const STEP_CAP := 1500
 const VEIL_CAP_S := 120.0  # PERF3: the loading veil (city model + session on a worker) lasts seconds, not frames
 const HITCH_MS := 50.0
+## PERF4: an intent (the session move and the screen's synchronous refresh) over this is printed.
+const INTENT_MS := 30
 ## Seconds of the jack-out and the map's return measured as one phase.
 const BACK_SEC := 12.0
 ## A hitch over this lists its frame's top timed functions (--perf-trace).
@@ -33,6 +35,9 @@ var _subs: Array = []
 var _phase_excl: Dictionary = {}
 const SUB_SCAN_FRAMES := 30
 var _last_us := 0
+## PERF4: the flow driver's own thinking (it forecasts every card x target before a fight move) is not the game's: its
+## microseconds are taken out of the frame they fall in.
+var _skip_us := 0
 var _t0 := 0
 
 
@@ -49,15 +54,24 @@ func _ready() -> void:
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	_t0 = Time.get_ticks_usec()
 	_phase = "boot_to_title"
-	game = load("res://scenes/b/b_game.tscn").instantiate()
+	print("PERF boot: engine to probe ready %d ms" % Time.get_ticks_msec())
+	var t_l := Time.get_ticks_msec()
+	var gscene: PackedScene = load("res://scenes/b/b_game.tscn")
+	print("PERF boot: load b_game.tscn %d ms" % (Time.get_ticks_msec() - t_l))
+	t_l = Time.get_ticks_msec()
+	game = gscene.instantiate()
+	print("PERF boot: instantiate %d ms" % (Time.get_ticks_msec() - t_l))
+	t_l = Time.get_ticks_msec()
 	add_child(game)
+	print("PERF boot: add_child (ready) %d ms" % (Time.get_ticks_msec() - t_l))
 	_last_us = Time.get_ticks_usec()
 	_run.call_deferred()
 
 
 func _process(_d: float) -> void:
 	var now := Time.get_ticks_usec()
-	var ms := (now - _last_us) / 1000.0
+	var ms := (now - _last_us - _skip_us) / 1000.0
+	_skip_us = 0
 	_last_us = now
 	var vp := get_viewport().get_viewport_rid()
 	if Engine.get_process_frames() % SUB_SCAN_FRAMES == 0:
@@ -190,19 +204,27 @@ func _run() -> void:
 				if not fought and nd != null and (nd.type == StreetNodeState.T_FIGHT or nd.type == StreetNodeState.T_RACK):
 					await _idle("street_idle")
 					_phase = "t2_t3_into_fight"
+					var t_go := Time.get_ticks_usec()
 					game.apply_intent("go:%d" % pick)
+					print("PERF intent go %d ms" % ((Time.get_ticks_usec() - t_go) / 1000))
 					await _until_idle("t2_t3_into_fight")
 					await _idle("fight_idle")
 					fought = true
 					continue
+		var t_bot := Time.get_ticks_usec()
 		var m: String = Driver.next_move(game.gs)
+		_skip_us += Time.get_ticks_usec() - t_bot
 		if m == "":
 			break
 		var screen0: String = c.screen
 		var ended: bool = c.screen == BCampaignState.SCREEN_FIGHT and c.fight != null and c.fight.outcome != ""
 		if not jacked and screen0 == BCampaignState.SCREEN_MAP:
 			_phase = "map_to_street"
+		var t_in := Time.get_ticks_usec()
 		var res: Dictionary = game.apply_intent(m)
+		var in_ms := (Time.get_ticks_usec() - t_in) / 1000
+		if in_ms > INTENT_MS:
+			print("PERF intent %s %d ms (%s)" % [m, in_ms, _phase])
 		if not bool(res["ok"]):
 			print("PERF refused %s" % m)
 			break

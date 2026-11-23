@@ -28,6 +28,10 @@ var _blur: ColorRect
 var _mat: ShaderMaterial
 var _city_in: bool = false
 var _arrive: Tween = null
+## PERF4: true once a baked backdrop has arrived in this run. The first one (the title, right after launch) shows at once: the
+## boot splash (assets/title/boot_splash.png, made by tools/b_capture/title_life_check.tscn) already showed its picture, so
+## a fade from the sky color would dip between the splash and the title.
+static var _boot_shown: bool = false
 ## PERF2: the look's baked picture of its city (drawn in place of `city`), or null (the live city).
 var baked: Texture2D = null
 ## PERF2: true builds the live city even when the look has a baked picture (the bake tool).
@@ -217,7 +221,10 @@ func _on_city_ready() -> void:
 		return
 	_city_in = true
 	_picture.queue_redraw()
-	if still():
+	var first := baked != null and not _boot_shown
+	if baked != null:
+		_boot_shown = true
+	if still() or first:
 		_picture.modulate.a = 1.0
 	else:
 		_arrive = Motion.fade(_picture, 1.0, ARRIVE_MOTION)

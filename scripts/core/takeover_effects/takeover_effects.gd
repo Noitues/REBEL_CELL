@@ -31,11 +31,18 @@ const ST_STUN := "STUN"
 const ST_STUNCD := "STUNCD"
 
 static var _registry: Dictionary = {}
+## PERF4: one build at a time (the loading veil's worker builds it before the first fight; ~0.8 s of handler scripts).
+static var _registry_lock: Mutex = Mutex.new()
 
 
-## The handlers by op id (built once from the takeover_op_*.gd files of this folder).
+## The handlers by op id (built once from the takeover_op_*.gd files of this folder). PERF4: built whole, then published, so a
+## reader on another thread sees none or all of it.
 static func registry() -> Dictionary:
+	if not _registry.is_empty():
+		return _registry
+	_registry_lock.lock()
 	if _registry.is_empty():
+		var built: Dictionary = {}
 		var names: Array = Array(DirAccess.get_files_at(HANDLER_DIR))
 		IdSort.sort_ids(names)
 		for f in names:
@@ -45,8 +52,10 @@ static func registry() -> Dictionary:
 			var h: Object = (load(HANDLER_DIR.path_join(fn)) as GDScript).new()
 			if h is TakeoverOpHandler:
 				var id: String = (h as TakeoverOpHandler).op_id()
-				assert(not _registry.has(id), "two handlers for op %s" % id)
-				_registry[id] = h
+				assert(not built.has(id), "two handlers for op %s" % id)
+				built[id] = h
+		_registry = built
+	_registry_lock.unlock()
 	return _registry
 
 

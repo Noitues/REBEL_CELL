@@ -30,23 +30,36 @@ var hover: int = -1
 var ui_k: float = 1.0
 ## Spike 5: the current view's ortho height (m) (the close threshold reads it).
 var view_m: float = 0.0
+## PERF4: true (the game's street) builds a new slice's layers on a worker, off the tree, and swaps them in one frame; the
+## layers shown stay until then. False (labs, tests): built in place.
+var async_build: bool = false
+## The worker build: {"task", "gen", "out": {layer: NetrunDiorama}} (empty: none).
+var _job: Dictionary = {}
+var _gen: int = 0
 
 
 ## Builds every layer and the overlay for `p_def` (a duplicate; the loaded content is never changed).
 func build(p_def: NetrunKit3dDef) -> void:
 	def = p_def
+	size = canvas
+	_gen += 1  # a worker build still running is stale now
+	if _reusable():
+		if async_build:
+			_start_layers()
+			return
+		_rebuild_layers()
+		return
+	_drop_job()
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
 	vps.clear()
 	dioramas.clear()
 	rects.clear()
-	size = canvas
 	for layer: String in ORDER:
 		var vp := SubViewport.new()
 		vp.name = "VP_" + layer
-		var rk: float = float((def.layers.get(layer, {}) as Dictionary).get("res_k", 1.0))
-		vp.size = Vector2i((Vector2(render_size) * rk).round())
+		vp.size = _layer_size(layer)
 		vp.own_world_3d = true
 		vp.transparent_bg = layer != "sky"
 		vp.msaa_3d = Viewport.MSAA_4X
@@ -79,6 +92,113 @@ func build(p_def: NetrunKit3dDef) -> void:
 	marks.scale = Vector2(ui_k, ui_k)
 	marks.size = canvas / ui_k
 	add_child(marks)
+	set_pose(pose)
+
+
+## PERF4: true when every layer's viewport is already built at the size this build wants (a new slice on the same stage: a
+## room cleared, the street after a fight). Its viewports, their render targets and shadow atlases are kept then; only the
+## layers' geometry is built again (recreating them cost a frame of ~0.3 s each time the street changed).
+func _reusable() -> bool:
+	if vps.size() != ORDER.size() or marks == null or not is_instance_valid(marks):
+		return false
+	for layer: String in ORDER:
+		var vp: SubViewport = vps.get(layer)
+		if vp == null or not is_instance_valid(vp) or vp.size != _layer_size(layer):
+			return false
+		if not dioramas.has(layer) or not rects.has(layer):
+			return false
+	return true
+
+
+## PERF4: the new slice's dioramas built on a worker from a copy of `def` (the live def's view keeps moving meanwhile).
+func _start_layers() -> void:
+	_drop_job()
+	var d: NetrunKit3dDef = def.duplicate(true) as NetrunKit3dDef
+	d.layers = def.layers.duplicate(true)
+	d.dims = def.dims.duplicate(true)
+	d.slice = def.slice.duplicate(true)
+	var p := pose
+	var out := {}
+	var task := WorkerThreadPool.add_task(func() -> void:
+		for layer: String in ORDER:
+			var dio := NetrunDiorama.new()
+			dio.name = "Dio_" + layer
+			dio.pose = p
+			dio.build(d, layer)
+			out[layer] = dio, true, "NetrunLayers")
+	_job = {"task": task, "gen": _gen, "out": out}
+	set_process(true)
+
+
+func _process(_delta: float) -> void:
+	if _job.is_empty():
+		set_process(false)
+		return
+	if not WorkerThreadPool.is_task_completed(int(_job["task"])):
+		return
+	WorkerThreadPool.wait_for_task_completion(int(_job["task"]))
+	var job := _job
+	_job = {}
+	set_process(false)
+	var out: Dictionary = job["out"]
+	if int(job["gen"]) != _gen or not _reusable():
+		for dio: Node in out.values():
+			dio.free()
+		return
+	for layer: String in ORDER:
+		var old: NetrunDiorama = dioramas[layer]
+		var vp: SubViewport = vps[layer]
+		vp.remove_child(old)
+		old.queue_free()
+		var dio: NetrunDiorama = out[layer]
+		dio.def = def  # the live def: set_view moves its pose from here on
+		vp.add_child(dio)
+		dioramas[layer] = dio
+		var tr: TextureRect = rects[layer]
+		tr.size = canvas
+		if layer != "sky":
+			tr.material = _ink_mat(layer)
+	marks.scale = Vector2(ui_k, ui_k)
+	marks.size = canvas / ui_k
+	var pw: Dictionary = def.pose_wide
+	if pose == "wide" and pw.has("centre"):
+		set_view(pw["centre"], float(pw.get("size", view_m)))  # the LOD groups and the cameras of the new layers
+	else:
+		set_pose(pose)
+
+
+## A worker build waited out and its layers freed (a rebuild in place or the stack's exit).
+func _drop_job() -> void:
+	if _job.is_empty():
+		return
+	WorkerThreadPool.wait_for_task_completion(int(_job["task"]))
+	for dio: Node in (_job["out"] as Dictionary).values():
+		dio.free()
+	_job = {}
+
+
+func _exit_tree() -> void:
+	_drop_job()
+
+
+## The render size of `layer`'s viewport (render_size x its res_k).
+func _layer_size(layer: String) -> Vector2i:
+	var rk: float = float((def.layers.get(layer, {}) as Dictionary).get("res_k", 1.0))
+	return Vector2i((Vector2(render_size) * rk).round())
+
+
+## PERF4: every layer's diorama built again for `def` in its kept viewport, the layer rects and the overlay laid out again.
+func _rebuild_layers() -> void:
+	for layer: String in ORDER:
+		var dio: NetrunDiorama = dioramas[layer]
+		dio.pose = pose
+		dio.build(def, layer)
+		var tr: TextureRect = rects[layer]
+		tr.size = canvas
+		if layer != "sky":
+			tr.material = _ink_mat(layer)
+	marks.scale = Vector2(ui_k, ui_k)
+	marks.size = canvas / ui_k
 	set_pose(pose)
 
 

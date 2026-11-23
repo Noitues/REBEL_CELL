@@ -89,6 +89,8 @@ static func rows(s: TakeoverState, C: TakeoverContent, op: String, key: String, 
 		if C.junk.has(c.k) and not seen.has(c.k):
 			seen[c.k] = true
 			add.call(RANK_JUNK, c.k, (C.junk[c.k] as BJunkData).ops.get("base", []))
+	if out.size() <= 1:
+		return out  # PERF4: nothing to order (most calls: no live row or one)
 	var sorted: Array[Dictionary] = []
 	sorted.assign(ProtoNum.sort_total(out, func(e: Dictionary) -> int: return int(e["row"].get("prio", 0)) * PRIO_SCALE + int(e["rank"]),
 		func(e: Dictionary) -> String: return String(e["src"]), func(e: Dictionary) -> int: return int(e["idx"])))
@@ -275,6 +277,8 @@ static func _key_field(op: String) -> String:
 
 
 static func _sorted(a: Array) -> Array:
+	if a.size() <= 1:
+		return a  # PERF4: read only by the callers; nothing to order
 	var out: Array = a.duplicate()
 	IdSort.sort_ids(out)
 	return out

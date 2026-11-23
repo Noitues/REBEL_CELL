@@ -1181,8 +1181,13 @@ static func flicker_id(q: Dictionary, qm: int) -> int:
 
 ## The neon mesh of `quads`: vertex colour = emission (alpha = coverage in the dithered mode), UV = (0..1 across, 0..1 up), UV2.x = the scroll phase, UV2.y = the mode (0 plain, 1 screen, 2 dithered glow).
 static func mesh(quads: Array[Dictionary], haze: bool = false, dither: bool = false) -> ArrayMesh:
+	return CityMeshKit.mesh_of_arrays(arrays(quads, haze, dither))
+
+
+## PERF4: the surface arrays `mesh` builds its mesh from ([] when no quad is drawn): pure, a worker may make them.
+static func arrays(quads: Array[Dictionary], haze: bool = false, dither: bool = false) -> Array:
 	if quads.is_empty():
-		return null
+		return []
 	# PERF1: packed arrays, the same vertices a SurfaceTool pass gave (a call per vertex cost seconds a city)
 	var vs := PackedVector3Array()
 	var cs := PackedColorArray()
@@ -1206,4 +1211,4 @@ static func mesh(quads: Array[Dictionary], haze: bool = false, dither: bool = fa
 			cs.append(cl)
 			u1.append(CityMeshKit.QUAD_UVS[i])
 			u2.append(uv2)
-	return CityMeshKit.tri_mesh(vs, cs, u1, u2)
+	return CityMeshKit.tri_arrays(vs, cs, u1, u2)
