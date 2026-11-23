@@ -15986,3 +15986,45 @@ Captures compared before / after (map, street, fight): differences are the movin
 Not done (next, if wanted): the first map open still freezes ~4 s (park dressing meshes, the solace park, the terrain texture,
 chunk ground); the jack-in zoom still has ~12 frames over 100 ms (the street camera's occluder sorting per pose); fight moves
 ~105 ms a frame (unchanged from PERF1). The raid view gets neither the detail zone nor the merge.
+
+## 2026-11-23 PERF3: first map freeze and jack-in stutter
+
+Designer (2026-11-23): "1. Lets consider a start of a campaign loading screen. Or maybe an option where we render the city as the
+raid planning blueprint outline form ... and slowly start to transition that render to full city look, like we are hacking the
+information in real time. 2. ... the further we go from our focus we increase the single draw lot size, so 8x8 closer 16x16
+further, 32x32 even further, etc. if it improves the timing. 3. We should make the city alive animations a shader maybe, so the
+title screen stays animated. See what else you can do to reduce the first map freeze and jack in stutter. I want a seamless
+looking and feeling game". On the pasted procgen recommendations (quadtree LOD, world-coordinate hashing, importance per tier,
+hysteresis, threading, MultiMesh): reviewed in chat; hashing, hysteresis and MultiMesh were already in; the freezes were one-off
+builds on the main thread, so this pass moves work to workers and stages what must stay on the main thread.
+
+Measured with tools/b_capture/perf_flow_probe.tscn (seed 7, 1920 x 1080, vsync off).
+
+| Moment | After PERF2 | After PERF3 |
+|---|---|---|
+| New campaign (START), worst frame | 0.5-0.8 s | 0.15 s (behind the loading veil) |
+| First map open, worst frame | 1.2-4.0 s | 0.5 s |
+| Jack-in (map to street), mean / worst frame | 97 ms / 1.4 s | 19 ms / 0.94 s |
+| Street, idle | 30 ms | 15 ms |
+
+Changes:
+- 1, loading screen (default taken): a new campaign shows BLoadingVeil (scripts/ui/b/b_loading_veil.gd; navy blueprint plate,
+  scrolling grid, scan line, "DECRYPTING THE CITY GRID") while the city model lands and the campaign session (its city map,
+  ~1.3 s) is made on a worker; a continue loads on the main thread once the city is in. Placeholder look: art to review. The
+  blueprint-to-city reveal on the map itself was not built (the map now builds behind the crew pick, so the freeze it would have
+  hidden is gone); offered to the designer as an option.
+- 2, far blocks: map merge blocks grow with distance from the site network (CityConfig.map_merge_far_chunks [0, 2, 6]: 8 x 8,
+  16 x 16, 32 x 32 chunks). Measured: draws 5.6k -> 5.4k with no measurable frame-time gain (the map is GPU-light already); kept,
+  as it costs nothing.
+- 3, title motion: the title's moving lights are a saved scene (assets/title/title_life.scn, made by bake_backdrop_city.gd
+  --life_out) drawn additively over the baked picture; their shader clocks are advanced by BlurredCityBackdrop, so the traffic
+  moves again without building the city. The neon stays in the picture (moving it made the scene 40 MB).
+- Model build: the model's assembly, the terrain / building field / Solace park products, the park dressing and the street's
+  zoom dressing are made on workers (high priority, so they do not queue behind the chunk geometry); results kept per city
+  signature. The map and street views build in steps under CityConfig.stage_budget_ms (12) a frame, waiting a frame instead of
+  blocking on a worker. Leaving the street no longer waits on its dressing job.
+- CityModel.layout_rules_job read the scene tree from a worker (it silently skipped the layout rules); the corps are now read
+  on the main thread first.
+
+Not done: fight moves (~105 ms a frame, the fight UI rebuild); boot to title (~19 s, process start); back to map (~1.1 s worst
+frame); the map's first chunk build (~110 frames at ~60 ms behind the crew pick).

@@ -1,12 +1,14 @@
-[gd_resource type="Resource" script_class="CityBackdropLook" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="CityBackdropLook" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/city3d/city_backdrop_look.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/title/title_city.png" id="2_baked"]
+[ext_resource type="PackedScene" path="res://assets/title/title_life.scn" id="3_life"]
 
 [resource]
 script = ExtResource("1")
 city_tiers = Array[bool]([false, true, true])
 baked = ExtResource("2_baked")
+life = ExtResource("3_life")
 default_corp = &"halcyon"
 ortho = 2422.0
 lift = 121.0

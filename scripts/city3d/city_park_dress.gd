@@ -36,8 +36,9 @@ static func components(parks: Array[Vector2i]) -> Array:
 
 
 ## The dressing plan: {"paths": Array[PackedVector2Array] (lot points), "ponds": Array[Dictionary {"c": Vector2, "r": float}]}; fills `no_tree`. `solace` (lot -> true) lots are left alone; `zone` is the highway zone (lots under and beside decks).
-static func plan(cfg: CityConfig, city_seed: int, parks: Array[Vector2i], zone: Dictionary, solace: Dictionary) -> Dictionary:
-	no_tree.clear()
+static func plan(cfg: CityConfig, city_seed: int, parks: Array[Vector2i], zone: Dictionary, solace: Dictionary, into: Variant = null) -> Dictionary:
+	var nt: Dictionary = no_tree if into == null else into  # PERF3: a worker fills its own set
+	nt.clear()
 	var paths: Array[PackedVector2Array] = []
 	var ponds: Array[Dictionary] = []
 	if not cfg.park_dress_on:
@@ -55,7 +56,7 @@ static func plan(cfg: CityConfig, city_seed: int, parks: Array[Vector2i], zone: 
 		for l in comp:
 			var h := CityMeshKit.hash01(l.x, l.y, 9701 + city_seed % 83)
 			if zone.has(l) or h < cfg.park_clearing_share:
-				no_tree[l] = true
+				nt[l] = true
 		# Paths: a deterministic wandering walk between two far-apart lots of the component, a few per park.
 		var n_paths := clampi(comp.size() / 25, 1, 4)
 		for k in n_paths:
@@ -68,7 +69,7 @@ static func plan(cfg: CityConfig, city_seed: int, parks: Array[Vector2i], zone: 
 				var pts := PackedVector2Array()
 				for l in walk:
 					pts.append(Vector2(l) + Vector2(0.5, 0.5) + Vector2(CityMeshKit.hash01(l.x, l.y, 9721) - 0.5, CityMeshKit.hash01(l.x, l.y, 9722) - 0.5) * 0.5)
-					no_tree[l] = true
+					nt[l] = true
 				paths.append(_chaikin(pts, 2))
 		# Ponds: one or two clearing lots away from the deck zone.
 		var cand: Array[Vector2i] = []
@@ -81,7 +82,7 @@ static func plan(cfg: CityConfig, city_seed: int, parks: Array[Vector2i], zone: 
 				break
 			var l: Vector2i = cand[int(CityMeshKit.hash01(k, comp.size(), 9731 + city_seed % 83) * float(cand.size())) % cand.size()]
 			ponds.append({"c": Vector2(l) + Vector2(0.5, 0.5), "r": 0.32 + 0.12 * CityMeshKit.hash01(l.x, l.y, 9732)})
-			no_tree[l] = true
+			nt[l] = true
 	return {"paths": paths, "ponds": ponds}
 
 

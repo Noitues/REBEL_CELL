@@ -791,8 +791,13 @@ const QUAD_UVS: PackedVector2Array = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1
 ## PERF1: a non-indexed triangle mesh from packed vertices, colours and two UV sets (normals up), as SurfaceTool.commit made it;
 ## null when there are no vertices.
 static func tri_mesh(vs: PackedVector3Array, cs: PackedColorArray, u1: PackedVector2Array, u2: PackedVector2Array) -> ArrayMesh:
+	return mesh_of_arrays(tri_arrays(vs, cs, u1, u2))
+
+
+## PERF3: tri_mesh's surface arrays ([] when there is no vertex): a worker builds them, the main thread makes the mesh.
+static func tri_arrays(vs: PackedVector3Array, cs: PackedColorArray, u1: PackedVector2Array, u2: PackedVector2Array) -> Array:
 	if vs.is_empty():
-		return null
+		return []
 	var nr := PackedVector3Array()
 	nr.resize(vs.size())
 	nr.fill(Vector3.UP)
@@ -803,6 +808,13 @@ static func tri_mesh(vs: PackedVector3Array, cs: PackedColorArray, u1: PackedVec
 	arr[Mesh.ARRAY_COLOR] = cs
 	arr[Mesh.ARRAY_TEX_UV] = u1
 	arr[Mesh.ARRAY_TEX_UV2] = u2
+	return arr
+
+
+## PERF3: a one-surface triangle mesh of `arr` (null for []).
+static func mesh_of_arrays(arr: Array) -> ArrayMesh:
+	if arr.is_empty():
+		return null
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return m

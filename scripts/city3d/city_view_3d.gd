@@ -174,10 +174,16 @@ static func finish_jobs() -> void:
 	CityA2Features.finish_jobs()
 	for fk: String in _facade_jobs.keys():
 		_join_facade(fk)
+	for pk: String in _product_jobs.keys():
+		_join_product(pk)
+	for dt: int in _dress_live.keys():
+		WorkerThreadPool.wait_for_task_completion(dt)
+	_dress_live.clear()
+	CityZoomDress.finish_orphans()
 	for k: String in _jobs.keys():
 		var job: Dictionary = _jobs[k]
-		if job.has("rules_task"):
-			WorkerThreadPool.wait_for_task_completion(int(job["rules_task"]))
+		if job.has("assemble_task"):
+			WorkerThreadPool.wait_for_task_completion(int(job["assemble_task"]))
 		elif job.has("task"):
 			WorkerThreadPool.wait_for_group_task_completion(int(job["task"]))
 	_jobs.clear()
@@ -316,6 +322,110 @@ static func facade_image(p_cfg: CityConfig, m: CityModel) -> Image:
 static var _facade_jobs: Dictionary = {}
 
 
+# --- PERF3: products of a model alone, made once per city and shared by its views ----------------------------------------
+## The map and the street each made these on the main thread when their city came in (and the street again on every jack-in):
+## the lot terrain and roof height images (the post's), the per-prism building fields image and the Solace park's mesh arrays.
+## prefetch_products starts them on workers when a campaign's model lands; product() joins one still running, else makes it.
+const PRODUCTS: Array[StringName] = [&"terrain", &"bfield", &"solace_park"]
+## Models whose products are kept (the newest; older ones dropped).
+const PRODUCTS_KEEP := 2
+## "<model key>|<name>" -> value; the model keys in arrival order; key -> {"task", "out": [value]}.
+static var _products: Dictionary = {}
+static var _product_models: Array[String] = []
+static var _product_jobs: Dictionary = {}
+
+
+static func _model_key(p_cfg: CityConfig, m: CityModel) -> String:
+	return "%s|%d|%d" % [p_cfg.resource_path, m.city_seed, m.prisms.size()]
+
+
+## Product `name` (PRODUCTS) of model `m`: terrain = [lot ground Image, lot roof height Image]; bfield = CityBFieldImage.of;
+## solace_park = the park's mesh arrays ([] without a park).
+static func product(p_cfg: CityConfig, m: CityModel, name: StringName) -> Variant:
+	var key := _model_key(p_cfg, m) + "|" + String(name)
+	if _product_jobs.has(key):
+		_join_product(key)
+	if not _products.has(key):
+		_keep_product(p_cfg, m, key, _make_product(p_cfg, m, name, _product_input(m, name)))
+	return _products[key]
+
+
+## PERF3: starts every product of `m` not made yet on a worker (high priority: three short tasks; low priority queued them
+## behind the ~1,700 chunk-geometry tasks and a jack-in waited ~4 s for them).
+static func prefetch_products(p_cfg: CityConfig, m: CityModel) -> void:
+	if m == null or not can_render():
+		return
+	for name in PRODUCTS:
+		var key := _model_key(p_cfg, m) + "|" + String(name)
+		if _products.has(key) or _product_jobs.has(key):
+			continue
+		var inp: Variant = _product_input(m, name)  # main-thread caches read here, never on the worker
+		var out: Array = [null]
+		var task := WorkerThreadPool.add_task(func() -> void: out[0] = _make_product(p_cfg, m, name, inp), true, "CityProduct")
+		_product_jobs[key] = {"task": task, "out": out, "cfg": p_cfg, "model": m}
+
+
+static func _join_product(key: String) -> void:
+	var job: Dictionary = _product_jobs[key]
+	WorkerThreadPool.wait_for_task_completion(int(job["task"]))
+	_product_jobs.erase(key)
+	_keep_product(job["cfg"], job["model"], key, (job["out"] as Array)[0])
+
+
+static func _keep_product(p_cfg: CityConfig, m: CityModel, key: String, value: Variant) -> void:
+	var mk := _model_key(p_cfg, m)
+	_product_models.erase(mk)
+	_product_models.append(mk)
+	while _product_models.size() > PRODUCTS_KEEP:
+		var old: String = _product_models.pop_front()
+		for k: String in _products.keys():
+			if k.begins_with(old + "|"):
+				_products.erase(k)
+	_products[key] = value
+
+
+## What product `name` reads from a cache that is not thread-safe (read on the main thread before a worker starts).
+static func _product_input(m: CityModel, name: StringName) -> Variant:
+	if name == &"solace_park":
+		return CitySolaceParkKit.data(m.city_seed)
+	return null
+
+
+## Makes product `name` of `m` (pure; a worker or the main thread).
+static func _make_product(p_cfg: CityConfig, m: CityModel, name: StringName, inp: Variant) -> Variant:
+	match name:
+		&"terrain":
+			return terrain_images(p_cfg, m)
+		&"bfield":
+			return CityBFieldImage.of(m) if m.fields != null else null
+		&"solace_park":
+			return CitySolaceParkKit.arrays(p_cfg, inp, m.terrain)
+	return null
+
+
+## The lot ground height image and the lot roof height image (the tallest prism over a lot, else its ground) of `m` over the
+## city rect: the post's terrain and sky-visibility height fields.
+static func terrain_images(p_cfg: CityConfig, m: CityModel) -> Array[Image]:
+	var r: Rect2i = p_cfg.city_rect
+	var img := Image.create(r.size.x, r.size.y, false, Image.FORMAT_RF)
+	for y in r.size.y:
+		for x in r.size.x:
+			img.set_pixel(x, y, Color(m.ground_at(Vector2(float(r.position.x + x) + 0.5, float(r.position.y + y) + 0.5)), 0.0, 0.0))
+	var himg := Image.create(r.size.x, r.size.y, false, Image.FORMAT_RF)
+	for y in r.size.y:
+		for x in r.size.x:
+			himg.set_pixel(x, y, Color(img.get_pixel(x, y).r, 0.0, 0.0))
+	for pr: Dictionary in m.prisms:
+		var cell: Rect2i = pr["cell"]
+		var top := CityShapeKit.field_height(p_cfg, pr)
+		for yy in range(maxi(cell.position.y, r.position.y), mini(cell.end.y, r.end.y)):
+			for xx in range(maxi(cell.position.x, r.position.x), mini(cell.end.x, r.end.x)):
+				var c := himg.get_pixel(xx - r.position.x, yy - r.position.y)
+				if top > c.r:
+					himg.set_pixel(xx - r.position.x, yy - r.position.y, Color(top, 0.0, 0.0))
+	return [img, himg]
+
+
 ## PERF2: starts model `m`'s facade spec image (FacadeRules: pure reads of the model) on a worker unless it is cached or building;
 ## facade_image joins it. BGame calls it once the campaign's model is in (~1.4 s off the map's first frame).
 static func prefetch_facade(p_cfg: CityConfig, m: CityModel) -> void:
@@ -325,7 +435,7 @@ static func prefetch_facade(p_cfg: CityConfig, m: CityModel) -> void:
 	if _facade_cache.has(key) or _facade_jobs.has(key):
 		return
 	var out: Array = [null]
-	var task := WorkerThreadPool.add_task(func() -> void: out[0] = FacadeRules.pack(FacadeRules.specs(p_cfg, m)), false, "FacadeRules")
+	var task := WorkerThreadPool.add_task(func() -> void: out[0] = FacadeRules.pack(FacadeRules.specs(p_cfg, m)), true, "FacadeRules")  # PERF3: high: never behind the chunk tasks
 	_facade_jobs[key] = {"task": task, "out": out}
 
 
@@ -349,7 +459,7 @@ func _build_facade() -> void:
 func _build_bfields() -> void:
 	_bf_tex = null
 	if model != null and can_render() and model.fields != null:
-		_bf_tex = ImageTexture.create_from_image(CityBFieldImage.of(model))
+		_bf_tex = ImageTexture.create_from_image(product(cfg, model, &"bfield"))  # PERF3: once per city
 	if _building_mat != null:
 		_building_mat.set_shader_parameter(&"bf_on", 1.0 if _bf_tex != null else 0.0)
 		if _bf_tex != null:
@@ -1831,36 +1941,48 @@ static func advance_model_job(p_cfg: CityConfig, p_seed: int, block: bool = fals
 	var job: Dictionary = _jobs.get(k, {})
 	if job.is_empty():
 		return null
-	if job.has("rules_task"):
-		# Stage 2: the layout rules run on a worker; the city appears when they land.
-		if not block and not WorkerThreadPool.is_task_completed(int(job["rules_task"])):
+	if job.has("assemble_task"):
+		# Stage 2 (PERF3: on a worker, was the main thread's ~0.5 s): the chunks' recordings joined into the model, then the layout
+		# rules; the city appears when they land.
+		if not block and not WorkerThreadPool.is_task_completed(int(job["assemble_task"])):
 			return null
-		WorkerThreadPool.wait_for_task_completion(int(job["rules_task"]))
+		WorkerThreadPool.wait_for_task_completion(int(job["assemble_task"]))
 		_jobs.erase(k)
-		m = job["model"]
-		m.ruled_parts = CityLayoutRuler.land_job(m, job["rules"])
+		var out: Dictionary = job["out"]
+		m = out["model"]
+		var rules: Dictionary = out["rules"]
+		if not rules.is_empty():
+			m.ruled_parts = CityLayoutRuler.land_job(m, rules)
 		CityModel.keep_shared(m)
 		return m
 	if not block and not WorkerThreadPool.is_group_task_completed(int(job["task"])):
 		return null
 	WorkerThreadPool.wait_for_group_task_completion(int(job["task"]))
-	m = CityModel.new()
-	m.cfg = p_cfg
-	m.city_seed = p_seed
 	var recs: Array[CityLayoutRecorder] = job["recs"]
 	var keys: Array[Vector2i] = job["keys"]
 	var rects: Array[Rect2i] = job["rects"]
+	var res := {}
+	var corps: Variant = CityModel.layout_corps()  # the content registry is read here, never on the worker
+	_jobs[k] = {"out": res, "assemble_task": WorkerThreadPool.add_task(
+		func() -> void: _assemble_model(p_cfg, p_seed, recs, keys, rects, corps, res), true, "CityModelAssemble")}
+	return advance_model_job(p_cfg, p_seed, block) if block else null
+
+
+## PERF3 (a worker): the recorded chunks joined into seed `p_seed`'s model and its layout rules run; `out` gets {model, rules}
+## (rules {} when the model has none to run). The main thread lands the rules (advance_model_job).
+static func _assemble_model(p_cfg: CityConfig, p_seed: int, recs: Array[CityLayoutRecorder], keys: Array[Vector2i],
+		rects: Array[Rect2i], corps: Variant, out: Dictionary) -> void:
+	var m := CityModel.new()
+	m.cfg = p_cfg
+	m.city_seed = p_seed
 	for i in keys.size():
 		m.add_recording(keys[i], rects[i], recs[i])
 	m.finish(true)
-	var rules := m.layout_rules_job()
-	if rules.is_empty():
-		_jobs.erase(k)
-		CityModel.keep_shared(m)
-		return m
-	_jobs[k] = {"model": m, "rules": rules,
-		"rules_task": WorkerThreadPool.add_task(func() -> void: CityLayoutRuler.run_job(rules), true, "CityLayoutRules")}
-	return advance_model_job(p_cfg, p_seed, block) if block else null
+	var rules := m.layout_rules_job_for(corps)
+	if not rules.is_empty():
+		CityLayoutRuler.run_job(rules)
+	out["rules"] = rules
+	out["model"] = m
 
 
 ## PERF2: the worker build of this model finished on this thread (waits for its steps); null when none runs and none is built.
@@ -1871,6 +1993,9 @@ static func join_model(p_cfg: CityConfig, p_seed: int) -> CityModel:
 func _process(_delta: float) -> void:
 	if model == null:
 		_poll_model()
+		return
+	if not _stage_steps.is_empty():
+		_run_stage()  # PERF3: the model's arrival, a few steps a frame
 		return
 	_poll_prewarm()
 	if not _neon_job.is_empty():
@@ -1903,10 +2028,7 @@ func _process(_delta: float) -> void:
 func _next_chunk_index() -> int:
 	if model == null or not CityChunkGeometry.caches(cfg, model) or not CityChunkGeometry.building(cfg, model.city_seed):
 		return 0
-	for i in _pending.size():
-		if CityChunkGeometry.ready(cfg, model, _pending[i]):
-			return i
-	return -1
+	return CityChunkGeometry.first_ready(cfg, model, _pending)  # PERF3: one lock, no key strings
 
 
 func _poll_model() -> void:
@@ -1930,8 +2052,69 @@ func _on_model(m: CityModel) -> void:
 		zoom_layers_on = true
 	for key: Vector2i in _chunks.keys():
 		_free_chunk(key)
-	_build_pockets(m)
-	_build_wall_skip(m)
+	var steps: Array[Callable] = [_build_pockets.bind(m), _build_wall_skip.bind(m), _prep_model_look.bind(m)]
+	if can_render():
+		steps.append(place_landmarks)
+	steps.append_array([_build_water.bind(m), _build_land.bind(m), _build_features.bind(m), _build_facades, _build_terrain_tex.bind(m),
+		_build_lamps.bind(m), _build_neon.bind(m), (_build_park_dress_step if staged_build and can_render() else _build_park_dress).bind(m),
+		_finish_model.bind(m)])
+	if staged_build and can_render():
+		steps.push_front(_products_landed.bind(m))  # PERF3: a staged view waits a frame at a time, never blocks
+	_stage_steps.clear()
+	if staged_build and can_render():
+		_stage_steps = steps  # PERF3: run from _process, under a time budget a frame
+		set_process(true)
+		return
+	for st: Callable in steps:
+		st.call()
+
+
+## PERF3 (designer 2026-11-23: "a seamless looking and feeling game"): with staged_build on (the map and the netrun street), the
+## steps a model's arrival takes (pockets, wall skips, landmarks, water, land, road features, facades, terrain, lamps, neon, park
+## dress, then the chunk queue) run from _process, as many a frame as fit in CityConfig.stage_budget_ms (one at least), instead of
+## all in the frame the model lands (the first map open froze ~4 s). Off: all in the call, as before.
+var staged_build: bool = false
+var _stage_steps: Array[Callable] = []
+
+
+## Runs the waiting arrival steps that fit in this frame's budget (at least one).
+func _run_stage() -> void:
+	var t0 := Time.get_ticks_usec()
+	while not _stage_steps.is_empty():
+		var st: Callable = _stage_steps[0]
+		var r: Variant = st.call()
+		if r is bool and not r:
+			break  # the step waits on a worker: again next frame
+		_stage_steps.pop_front()
+		if float(Time.get_ticks_usec() - t0) >= cfg.stage_budget_ms * 1000.0:
+			break
+
+
+## PERF3 (a staged step): true once no product of `m`, nor its facade specs or road features, is still being made on a worker
+## (the finished products are joined; the facade and features are joined by their own steps, done by then).
+func _products_landed(m: CityModel) -> bool:
+	var pre := _model_key(cfg, m) + "|"
+	var waiting := false
+	var fk: String = "%d|%d" % [m.city_seed, m.prisms.size()]
+	if _facade_jobs.has(fk) and not WorkerThreadPool.is_task_completed(int(_facade_jobs[fk]["task"])):
+		waiting = true
+	if not CityA2Features.job_done(cfg, CityPlan.for_seed(m.city_seed)):
+		waiting = true
+	for k: String in _product_jobs.keys():
+		if k.begins_with(pre):
+			if WorkerThreadPool.is_task_completed(int(_product_jobs[k]["task"])):
+				_join_product(k)
+			else:
+				waiting = true
+	return not waiting
+
+
+## True while the model's arrival steps still run (staged_build).
+func staging() -> bool:
+	return not _stage_steps.is_empty()
+
+
+func _prep_model_look(m: CityModel) -> void:
 	if art_look:
 		CityCorpColor.prepare(cfg, m.hqs, m.prisms, m.city_seed)
 		CityCorpColor.traffic = CityTrafficCorp.make(cfg, m.hqs, m.city_seed) if cfg.traffic_corp_colour_on else null
@@ -1942,16 +2125,11 @@ func _on_model(m: CityModel) -> void:
 	CityMaterials.set_inks(_building_mat, _inks)
 	if iso != null:
 		set_iso(iso)
-	if can_render():
-		place_landmarks()
-	_build_water(m)
-	_build_land(m)
-	_build_features(m)
-	_build_facades()
-	_build_terrain_tex(m)
-	_build_lamps(m)
-	_build_neon(m)
-	_build_park_dress(m)
+
+
+## The last arrival step: the chunk queue (nearest the camera first), the zoom layers and rules, the network decal, the facade
+## and field textures; headless, model_ready at once.
+func _finish_model(m: CityModel) -> void:
 	if can_render():
 		CityChunkGeometry.start(cfg, m)  # jack-in prewarm: every chunk's ground, parks and lanes on worker threads
 	_apply_zoom_layers()
@@ -1983,6 +2161,8 @@ func _on_model(m: CityModel) -> void:
 ## ART per-zoom layers (art/netrun-zoom): the view switch (starts at CityConfig.zoom_layers_on, default off), the dressing node and the shader switch of the building material.
 ## View only: no game state is read or written. With the switch off the building shader's zl_on stays 0 and no node exists, so every existing view is unchanged.
 var zoom_layers_on: bool = false
+## PERF3: the zoom dress (CityZoomDress) plans its street frontage on a worker (the netrun street sets it); off: in the call.
+var zoom_async: bool = false
 var zoom_layers: CityZoomLayers = null
 
 
@@ -2249,23 +2429,10 @@ func _build_terrain_tex(m: CityModel) -> void:
 	if _post == null or not can_render():
 		return
 	var r: Rect2i = cfg.city_rect
-	var img := Image.create(r.size.x, r.size.y, false, Image.FORMAT_RF)
-	for y in r.size.y:
-		for x in r.size.x:
-			img.set_pixel(x, y, Color(m.ground_at(Vector2(float(r.position.x + x) + 0.5, float(r.position.y + y) + 0.5)), 0.0, 0.0))
 	# The roof height of every lot (the tallest prism over it, else the ground): the height field the sky visibility reads, built from the layout at load, any seed.
-	var himg := Image.create(r.size.x, r.size.y, false, Image.FORMAT_RF)
-	for y in r.size.y:
-		for x in r.size.x:
-			himg.set_pixel(x, y, Color(img.get_pixel(x, y).r, 0.0, 0.0))
-	for pr: Dictionary in m.prisms:
-		var cell: Rect2i = pr["cell"]
-		var top := CityShapeKit.field_height(cfg, pr)
-		for yy in range(maxi(cell.position.y, r.position.y), mini(cell.end.y, r.end.y)):
-			for xx in range(maxi(cell.position.x, r.position.x), mini(cell.end.x, r.end.x)):
-				var c := himg.get_pixel(xx - r.position.x, yy - r.position.y)
-				if top > c.r:
-					himg.set_pixel(xx - r.position.x, yy - r.position.y, Color(top, 0.0, 0.0))
+	var imgs: Array = product(cfg, m, &"terrain")  # PERF3: made once per city (on a worker when prefetched)
+	var img: Image = imgs[0]
+	var himg: Image = imgs[1]
 	_post.set_shader_parameter(&"g1_height_tex", ImageTexture.create_from_image(himg))
 	var o := lot_world(Vector2(r.position))
 	_post.set_shader_parameter(&"g1_terrain_tex", ImageTexture.create_from_image(img))
@@ -2520,7 +2687,71 @@ var _dress_lawn_lots: Dictionary = {}
 
 
 ## Round 39: the big parks' clearings, paths and ponds (CityParkDress), built before the chunks so the tree skip is known.
+## Round 39: the big parks' clearings, paths and ponds (CityParkDress), built before the chunks so the tree skip is known.
+## PERF3: the plan and its meshes are a pure function of _park_dress_begin's snapshot (park_dress_data, any thread), kept per
+## snapshot (the map's and the street's are mostly the same: the jack-in made it again, ~1.5 s); a staged view makes it on a
+## worker (_build_park_dress_step) while the frames go on.
 func _build_park_dress(m: CityModel) -> void:
+	var inp := _park_dress_begin(m)
+	if inp.is_empty():
+		return
+	var sig := _dress_sig(inp)
+	if not _dress_cache.has(sig):
+		_keep_dress(sig, park_dress_data(inp))
+	_land_park_dress(_dress_cache[sig])
+
+
+## PERF3: the park dress kept per snapshot signature (the newest DRESS_KEEP), the running worker task ids (finish_jobs waits).
+static var _dress_cache: Dictionary = {}
+static var _dress_live: Dictionary = {}
+const DRESS_KEEP := 2
+## This view's running park dress job: {"sig", "out", "task"} or {}.
+var _dress_job: Dictionary = {}
+
+
+## PERF3: the staged step: starts the worker plan, then lands it; true once done.
+func _build_park_dress_step(m: CityModel) -> bool:
+	if _dress_job.is_empty():
+		var inp := _park_dress_begin(m)
+		if inp.is_empty():
+			return true
+		var sig := _dress_sig(inp)
+		if _dress_cache.has(sig):
+			_land_park_dress(_dress_cache[sig])
+			return true
+		var out := {}
+		var task := WorkerThreadPool.add_task(func() -> void: out.merge(park_dress_data(inp)), true, "CityParkDress")
+		_dress_live[task] = true
+		_dress_job = {"sig": sig, "out": out, "task": task}
+		return false
+	var t := int(_dress_job["task"])
+	if not WorkerThreadPool.is_task_completed(t):
+		return false
+	WorkerThreadPool.wait_for_task_completion(t)
+	_dress_live.erase(t)
+	var sig2: String = _dress_job["sig"]
+	_keep_dress(sig2, _dress_job["out"])
+	_dress_job = {}
+	_land_park_dress(_dress_cache[sig2])
+	return true
+
+
+static func _keep_dress(sig: String, res: Dictionary) -> void:
+	_dress_cache.erase(sig)
+	_dress_cache[sig] = res
+	while _dress_cache.size() > DRESS_KEEP:
+		_dress_cache.erase(_dress_cache.keys()[0])
+
+
+static func _dress_sig(inp: Dictionary) -> String:
+	var skip: Dictionary = inp["skip"]
+	return "%s|%d|%s|%s|%d|%d|%s" % [(inp["cfg"] as CityConfig).resource_path, int(inp["seed"]), str(inp["drect"]), str(inp["detail"]),
+		skip.size(), hash(skip.keys()), str(inp["apron"])]
+
+
+## Clears this view's park dress and snapshots what the plan reads ({} when the view draws none): the main-thread caches and the
+## view's own state (the buildings it does not draw: the wall skips, the cleared lots, the pocket parks' lots).
+func _park_dress_begin(m: CityModel) -> Dictionary:
 	for nd in park_dress_nodes:
 		if is_instance_valid(nd):
 			nd.queue_free()
@@ -2529,29 +2760,49 @@ func _build_park_dress(m: CityModel) -> void:
 	_dress_lawn_index.clear()
 	CityParkDress.no_tree.clear()
 	if not art_look or not cfg.park_dress_on or m.terrain == null or not can_render():
-		return
-	var zone: Dictionary = warm_strip_context(m)["zone"]
+		return {}
 	var drect := dress_rect(cfg.city_rect, detail_rect)
-	var park_list := CityParkKit.parks_in(m.city_seed, drect)
-	var dress := CityParkDress.plan(cfg, m.city_seed, park_list, zone, CitySolaceParkKit.lot_set(m.city_seed))
+	var skip := {}
 	if cfg.apron_dress_on:
+		for n10 in m.prisms.size():
+			var pr9: Dictionary = m.prisms[n10]
+			if wall_skip.has(n10) or _in_cleared(pr9["centre"]) or (pocket_lots.has((pr9["cell"] as Rect2i).position) and (pr9["cell"] as Rect2i).size == Vector2i.ONE):
+				skip[n10] = true  # round 42: a building the view does not draw leaves a bare lot
+	return {"cfg": cfg, "m": m, "seed": m.city_seed, "zone": warm_strip_context(m)["zone"], "drect": drect, "detail": detail_rect,
+		"parks": CityParkKit.parks_in(m.city_seed, drect), "solace": CitySolaceParkKit.lot_set(m.city_seed),
+		"open": CityOpenLotKit.of(m.city_seed), "plan": CityPlan.for_seed(m.city_seed), "skip": skip, "apron": cfg.apron_dress_on}
+
+
+## PERF3: the park dress of snapshot `inp` (_park_dress_begin): {"no_tree": lot -> true, "lawn_lots": Array[Vector2i],
+## "meshes": [[name, ArrayMesh, "ground" / "lane"]]} in the order the view adds them. Pure (any thread).
+static func park_dress_data(inp: Dictionary) -> Dictionary:
+	var cfg: CityConfig = inp["cfg"]
+	var m: CityModel = inp["m"]
+	var zone: Dictionary = inp["zone"]
+	var drect: Rect2i = inp["drect"]
+	var park_list: Array[Vector2i] = inp["parks"]
+	var no_tree := {}
+	var meshes: Array = []
+	var lawn_lots: Array[Vector2i] = []
+	var dress := CityParkDress.plan(cfg, m.city_seed, park_list, zone, inp["solace"], no_tree)
+	if bool(inp["apron"]):
 		# Round 41: the bare lots of the city rect (the bay apron, plazas, empty slabs) are dressed view-side: quay + tree line + warehouses on the apron, lawn with trees elsewhere.
-		var ctx := warm_strip_context(m)
 		var street_set := {}
 		for st9: Dictionary in m.streets:
 			street_set[st9["lot"]] = true
 		var park_set := {}
 		for pl9 in park_list:
 			park_set[pl9] = true
-		for ol9: Vector2i in CityOpenLotKit.of(m.city_seed):
+		for ol9: Vector2i in inp["open"]:
 			park_set[ol9] = true  # PG6: a dressed open lot (parking, plaza, monument) takes no lawn
-		var plan9 := CityPlan.for_seed(m.city_seed)
+		var plan9: CityPlan = inp["plan"]
 		var is_w := func(i: int, j: int) -> bool: return plan9.a2 != null and cfg.city_rect.has_point(Vector2i(i, j)) and plan9.a2.is_water(i, j)
+		var skip: Dictionary = inp["skip"]
 		var tall_built := {}
 		for n10 in m.prisms.size():
+			if skip.has(n10):
+				continue
 			var pr9: Dictionary = m.prisms[n10]
-			if wall_skip.has(n10) or _in_cleared(pr9["centre"]) or (pocket_lots.has((pr9["cell"] as Rect2i).position) and (pr9["cell"] as Rect2i).size == Vector2i.ONE):
-				continue  # round 42: a building the view does not draw leaves a bare lot
 			if float(pr9["h"]) >= 2.5:
 				var bc9: Rect2i = pr9["cell"]
 				for yy9 in range(bc9.position.y, bc9.end.y):
@@ -2562,81 +2813,56 @@ func _build_park_dress(m: CityModel) -> void:
 		var live_streets := CityApronDress.live_streets(street_set, func(l: Vector2i) -> bool: return cfg.deck_street_dress_on and cfg.ground_deck_classes.has(m.terrain.road_class(l.x, l.y)))
 		var bare := CityApronDress.bare_lots(drect, tall_built, live_streets, park_set, {}, is_w)  # round 42: a lot with only a stub (under 2.5 BU) counts as bare  # round 42: the highway zone's bare lots are dressed too (lawn under the viaduct)
 		for bl: Vector2i in bare:
-			if (ctx["zone"] as Dictionary).has(bl):
-				CityParkDress.no_tree[bl] = true  # lawn, no trees, under and beside the decks
-		var ap := CityApronDress.plan(cfg, m.city_seed, drect, bare, ctx["zone"])
-		var lots_l: Array[Vector2i] = []
-		lots_l.append_array(ap["lawn_lots"])
-		lots_l.append_array(ap["tree_lots"])
-		for dl: Vector2i in lots_l:
-			_dress_lawn_lots[dl] = true
-		if not lots_l.is_empty():
-			var lawn_mesh := CityParkKit.mesh(cfg, lots_l, m.terrain, {}, true, true)
+			if zone.has(bl):
+				no_tree[bl] = true  # lawn, no trees, under and beside the decks
+		var ap := CityApronDress.plan(cfg, m.city_seed, drect, bare, zone)
+		lawn_lots.append_array(ap["lawn_lots"])
+		lawn_lots.append_array(ap["tree_lots"])
+		if not lawn_lots.is_empty():
+			var lawn_mesh := CityParkKit.mesh(cfg, lawn_lots, m.terrain, {}, true, true, no_tree)
 			if lawn_mesh != null:
-				var lmi := MeshInstance3D.new()
-				lmi.name = "BareDressLawn"
-				lmi.mesh = lawn_mesh
-				lmi.material_override = _ground_mat
-				lmi.layers = 1 << (WORLD_LAYER - 1)
-				lmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				add_to_layer(&"props", lmi)
-				park_dress_nodes.append(lmi)
+				meshes.append(["BareDressLawn", lawn_mesh, "ground"])
 		var am := CityApronDress.meshes(cfg, ap, m.terrain)
 		if am["ground"] != null:
-			var ami := MeshInstance3D.new()
-			ami.name = "ApronDress"
-			ami.mesh = am["ground"]
-			ami.material_override = _ground_mat
-			ami.layers = 1 << (WORLD_LAYER - 1)
-			ami.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_to_layer(&"props", ami)
-			park_dress_nodes.append(ami)
+			meshes.append(["ApronDress", am["ground"], "ground"])
 		if am["glow"] != null:
-			var agi := MeshInstance3D.new()
-			agi.name = "ApronDressGlow"
-			agi.mesh = am["glow"]
-			agi.material_override = _lane_mat
-			agi.layers = 1 << (WORLD_LAYER - 1)
-			agi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_to_layer(&"props", agi)
-			park_dress_nodes.append(agi)
+			meshes.append(["ApronDressGlow", am["glow"], "lane"])
 	# PG6: the few open lots' placeholder props (parking, plaza with a fountain, monument); park lots are K_PARK (the park kit).
-	var open_lots := CityOpenLotKit.of(m.city_seed)
-	if detail_rect.size != Vector2i.ZERO:
+	var open_lots: Dictionary = inp["open"]
+	var detail: Rect2i = inp["detail"]
+	if detail.size != Vector2i.ZERO:
 		var kept_ol: Dictionary = {}
 		for ol: Vector2i in open_lots:
-			if detail_rect.has_point(ol):
+			if detail.has_point(ol):
 				kept_ol[ol] = open_lots[ol]
 		open_lots = kept_ol
 	var olm := CityOpenLotKit.mesh(cfg, open_lots, m.terrain)
 	if olm != null:
-		var omi := MeshInstance3D.new()
-		omi.name = "OpenLots"
-		omi.mesh = olm
-		omi.material_override = _ground_mat
-		omi.layers = 1 << (WORLD_LAYER - 1)
-		omi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_to_layer(&"props", omi)
-		park_dress_nodes.append(omi)
+		meshes.append(["OpenLots", olm, "ground"])
 	var ms := CityParkDress.meshes(cfg, dress, m.terrain)
 	if ms["ground"] != null:
+		meshes.append(["ParkDress", ms["ground"], "ground"])
+	if ms["glow"] != null:
+		meshes.append(["ParkDressGlow", ms["glow"], "lane"])
+	return {"no_tree": no_tree, "lawn_lots": lawn_lots, "meshes": meshes}
+
+
+## Puts park dress `res` (park_dress_data) on this view: the tree skip the chunks read, the lawn lots, the nodes.
+func _land_park_dress(res: Dictionary) -> void:
+	CityParkDress.no_tree.clear()
+	CityParkDress.no_tree.merge(res["no_tree"])
+	for dl: Vector2i in res["lawn_lots"]:
+		_dress_lawn_lots[dl] = true
+	_dress_lawn_index.clear()
+	for e: Array in res["meshes"]:
 		var mi := MeshInstance3D.new()
-		mi.name = "ParkDress"
-		mi.mesh = ms["ground"]
-		mi.material_override = _ground_mat
+		mi.name = String(e[0])
+		mi.mesh = e[1]
+		mi.material_override = _ground_mat if String(e[2]) == "ground" else _lane_mat
 		mi.layers = 1 << (WORLD_LAYER - 1)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_to_layer(&"props", mi)
 		park_dress_nodes.append(mi)
-	if ms["glow"] != null:
-		var gi := MeshInstance3D.new()
-		gi.name = "ParkDressGlow"
-		gi.mesh = ms["glow"]
-		gi.material_override = _lane_mat
-		gi.layers = 1 << (WORLD_LAYER - 1)
-		gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_to_layer(&"props", gi)
-		park_dress_nodes.append(gi)
 
 
 func _build_neon(m: CityModel) -> void:
@@ -2743,7 +2969,7 @@ func _start_neon_job(m: CityModel, kc: CityKitConfigData) -> void:
 	var task := WorkerThreadPool.add_task(func() -> void:
 		_neon_lock.lock()
 		out[0] = _neon_plan(p_cfg, m, kc, sh, lamps, p_art, p_detail)
-		_neon_lock.unlock(), false, "CityNeonPlan")
+		_neon_lock.unlock(), true, "CityNeonPlan")  # PERF3: high: the signs never wait behind the chunk tasks
 	_neon_job = {"task": task, "model": m, "key": sh["key"], "out": out}
 	set_process(true)
 
@@ -3261,18 +3487,55 @@ var _merged_prisms: Dictionary = {}
 var _merge_only: bool = false
 ## Blocks merged a frame.
 const MERGE_PER_FRAME := 3
+## PERF3 (designer 2026-11-23: "8x8 closer 16x16 further, 32x32 even further"): block level L spans merge_chunks * 2^L chunks a
+## side; a chunk joins the biggest block (up to CityConfig.map_merge_far_chunks.size() - 1) whose distance in chunks from the
+## detail rect (the site network) is at least map_merge_far_chunks[L]. A block key is Vector3i(level, x, y) on its level's grid.
+## The nested grids keep it a partition: every chunk of a block picks that same block. No detail rect: level 0 everywhere.
+func _block_of(key: Vector2i) -> Vector3i:
+	return block_of(key, merge_chunks, cfg.map_merge_far_chunks, _detail_chunks())
 
 
-func _block_of(key: Vector2i) -> Vector2i:
-	return Vector2i(floori(float(key.x) / merge_chunks), floori(float(key.y) / merge_chunks))
+## Block level `L`'s key of chunk `key` (merge_chunks `m`, the far thresholds `far`, the focus in chunks `focus`). Pure.
+static func block_of(key: Vector2i, m: int, far: PackedInt32Array, focus: Rect2i) -> Vector3i:
+	if focus.has_area():
+		for lv in range(far.size() - 1, 0, -1):
+			var s := m << lv
+			var b := Vector2i(floori(float(key.x) / s), floori(float(key.y) / s))
+			if _rect_gap(Rect2i(b * s, Vector2i(s, s)), focus) >= far[lv]:
+				return Vector3i(lv, b.x, b.y)
+	return Vector3i(0, floori(float(key.x) / m), floori(float(key.y) / m))
+
+
+## The gap (chunks, Chebyshev) between rects `a` and `b`; 0 when they touch or overlap.
+static func _rect_gap(a: Rect2i, b: Rect2i) -> int:
+	var dx := maxi(0, maxi(b.position.x - a.end.x, a.position.x - b.end.x))
+	var dy := maxi(0, maxi(b.position.y - a.end.y, a.position.y - b.end.y))
+	return maxi(dx, dy)
+
+
+## The detail rect in chunks (empty without one).
+func _detail_chunks() -> Rect2i:
+	if detail_rect.size == Vector2i.ZERO:
+		return Rect2i()
+	var c := cfg.chunk_lots
+	var p := Vector2i(floori(float(detail_rect.position.x) / c), floori(float(detail_rect.position.y) / c))
+	var e := Vector2i(ceili(float(detail_rect.end.x) / c), ceili(float(detail_rect.end.y) / c))
+	return Rect2i(p, e - p)
+
+
+## The side of block `b` in chunks.
+func _block_side(b: Vector3i) -> int:
+	return merge_chunks << b.x
 
 
 ## The built chunks of block `b`, in row order.
-func _block_keys(b: Vector2i) -> Array[Vector2i]:
+func _block_keys(b: Vector3i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	for dy in merge_chunks:
-		for dx in merge_chunks:
-			var k := b * merge_chunks + Vector2i(dx, dy)
+	var s := _block_side(b)
+	var o := Vector2i(b.y, b.z) * s
+	for dy in s:
+		for dx in s:
+			var k := o + Vector2i(dx, dy)
 			if _chunks.has(k):
 				out.append(k)
 	return out
@@ -3290,7 +3553,7 @@ func _merge_mark(key: Vector2i) -> void:
 		set_process(true)
 
 
-func _unmerge(b: Vector2i) -> void:
+func _unmerge(b: Vector3i) -> void:
 	var n: Node = _merged.get(b)
 	if n == null:
 		return
@@ -3311,22 +3574,30 @@ func _unmerge(b: Vector2i) -> void:
 			(e["lanes"] as Node3D).visible = not whole_look
 
 
-## Merges up to MERGE_PER_FRAME waiting blocks (row order).
+## Merges waiting blocks (level, then row order) up to MERGE_PER_FRAME level-0 blocks' worth of chunks a frame (one block at least).
 func _merge_some() -> void:
 	var keys: Array = _merge_dirty.keys()
-	keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y if a.y != b.y else a.x < b.x)
-	for i in mini(keys.size(), MERGE_PER_FRAME):
-		_merge_dirty.erase(keys[i])
-		_merge_block(keys[i])
+	keys.sort_custom(func(a: Vector3i, b: Vector3i) -> bool:
+		if a.x != b.x:
+			return a.x < b.x
+		return a.z < b.z if a.z != b.z else a.y < b.y)
+	var room := MERGE_PER_FRAME * merge_chunks * merge_chunks
+	for k: Vector3i in keys:
+		var s := _block_side(k)
+		if room <= 0:
+			break
+		room -= s * s
+		_merge_dirty.erase(k)
+		_merge_block(k)
 
 
-func _merge_block(b: Vector2i) -> void:
+func _merge_block(b: Vector3i) -> void:
 	_unmerge(b)
 	var keys := _block_keys(b)
 	if keys.is_empty():
 		return
 	var root := Node3D.new()
-	root.name = "Merged_%d_%d" % [b.x, b.y]
+	root.name = "Merged_%d_%d_%d" % [b.x, b.y, b.z]
 	var prisms := PackedInt32Array()
 	# Building families: one MultiMesh per (near / far, family) from the chunks' instance copies.
 	var groups := {}
@@ -3494,7 +3765,7 @@ func _apply_building_lod() -> void:
 		var far: Dictionary = _chunks[key].get("far_families", {})
 		for fk: int in far:
 			(far[fk] as MultiMeshInstance3D).multimesh.mesh = CityMeshKit.family_mesh(cfg, fk, CityLod.far_level(cfg, building_lod))
-	for b: Vector2i in _merged:
+	for b: Vector3i in _merged:
 		for c: Node in (_merged[b] as Node).get_children():
 			if c.has_meta(&"merge_fam"):
 				var mf: Array = c.get_meta(&"merge_fam")
@@ -3685,7 +3956,7 @@ func chunks_built() -> int:
 ## M14 12Q-RAID: the model is built and every chunk is placed (the view draws the whole city;
 ## `model_ready` has fired).
 func built() -> bool:
-	return model != null and _pending.is_empty()
+	return model != null and _pending.is_empty() and _stage_steps.is_empty()
 
 
 # --- Landmarks: the art pass's own models (5b), never re-modelled -----------------------------
@@ -3727,8 +3998,7 @@ var _solace_park_mat: ShaderMaterial = null
 func _place_solace_park() -> void:
 	if solace_park_node != null or not cfg.solace_park_draw or model == null or not can_render():
 		return
-	var park := CitySolaceParkKit.data(city_seed)
-	var m := CitySolaceParkKit.mesh(cfg, park, model.terrain)
+	var m := CityMeshKit.mesh_of_arrays(product(cfg, model, &"solace_park"))  # PERF3: once per city, shared by the map and street
 	if m == null:
 		return
 	_solace_park_mat = ShaderMaterial.new()

@@ -60,6 +60,21 @@ static func mesh(cfg: CityConfig, park: Dictionary, terrain: CityA2Terrain) -> A
 	return st.commit()
 
 
+## PERF3: mesh's surface arrays ([] without data; pure, a worker may make them).
+static func arrays(cfg: CityConfig, park: Dictionary, terrain: CityA2Terrain) -> Array:
+	if park.is_empty():
+		return []
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_lawn(st, cfg, park, terrain)
+	_paths(st, cfg, park, terrain)
+	_ponds(st, cfg, park, terrain)
+	_plinth(st, cfg, park, terrain)
+	_dressing(st, cfg, park, terrain)
+	st.generate_normals()
+	return st.commit_to_arrays()
+
+
 static func _h(terrain: CityA2Terrain, p: Vector2) -> float:
 	return terrain.height_at(p.x, p.y) if terrain != null else 0.0
 

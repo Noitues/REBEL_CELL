@@ -11,6 +11,7 @@ const MAX_STEPS := 4000
 const IDLE_SEC := 4.0
 const SETTLE_FRAMES := 20
 const STEP_CAP := 1500
+const VEIL_CAP_S := 120.0  # PERF3: the loading veil (city model + session on a worker) lasts seconds, not frames
 const HITCH_MS := 50.0
 ## Seconds of the jack-out and the map's return measured as one phase.
 const BACK_SEC := 12.0
@@ -111,7 +112,7 @@ func _street() -> Control:
 
 
 func _busy() -> bool:
-	if game.jacking or (game.jack != null and game.jack.playing()) or (game.fx != null and game.fx.playing()):
+	if game.jacking or game.loading() or (game.jack != null and game.jack.playing()) or (game.fx != null and game.fx.playing()):
 		return true
 	var v: Control = _street()
 	if v == null:
@@ -157,6 +158,7 @@ func _central_option(v: Control) -> int:
 
 
 func _run() -> void:
+	print("PERF boot to title %d ms" % Time.get_ticks_msec())
 	await _frames(2)
 	game.prefetch_city(_seed)  # PERF2: as the title does for the seed it shows
 	var t_pf := Time.get_ticks_msec()
@@ -169,6 +171,9 @@ func _run() -> void:
 	_phase = "new_campaign"
 	game.new_campaign(_seed)
 	await _frames(2)
+	var veil_end := Time.get_ticks_usec() + int(VEIL_CAP_S * 1e6)
+	while game.loading() and Time.get_ticks_usec() < veil_end:
+		await get_tree().process_frame
 	await _until_idle("new_campaign")
 	await _idle("map_idle")
 	var jacked := false

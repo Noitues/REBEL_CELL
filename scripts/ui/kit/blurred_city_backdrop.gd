@@ -32,6 +32,12 @@ var _arrive: Tween = null
 var baked: Texture2D = null
 ## PERF2: true builds the live city even when the look has a baked picture (the bake tool).
 var _live: bool = false
+## PERF3: the baked picture's moving lights (look.life) in their own viewport, added over the picture; null without them.
+var life: SubViewport = null
+var _life_draw: Control = null
+## The life scene's clocked materials ([material, clock at the bake, clock rate a second]) and the time since it started.
+var _life_clocks: Array = []
+var _life_t: float = 0.0
 
 
 ## `p_live`: the live city even when the look has a baked picture (tools/b_capture/bake_backdrop_city.gd renders it).
@@ -41,7 +47,9 @@ func _init(p_look: CityBackdropLook = null, p_corp: StringName = &"", p_live: bo
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	look = p_look if p_look != null else CityBackdropLook.new()
-	corp = frame_corp(look, p_corp)
+	# PERF3: the baked picture needs no corp check (frame_corp reads the fixed city's plan: ~3 s at boot to make it)
+	var use_baked := look.baked != null and not p_live and CityView3D.can_render()
+	corp = (p_corp if p_corp != &"" and p_corp != CityView3D.CELL else look.default_corp) if use_baked else frame_corp(look, p_corp)
 	_picture = Control.new()
 	_picture.name = "Picture"
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -67,6 +75,8 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_on_resized)
 	if CityView3D.can_render() and look.baked != null and not _live:
 		baked = look.baked  # PERF2: the baked picture; no city is built
+		if look.life != null:
+			_add_life()
 		_on_city_ready.call_deferred()
 	elif CityView3D.can_render():
 		city = CityView3D.new()
@@ -174,6 +184,8 @@ func _apply_look() -> void:
 ## covered (it pauses its life and stops rendering, CityView3D.covered).
 func set_shown(on: bool) -> void:
 	visible = on
+	if life != null:
+		life.render_target_update_mode = SubViewport.UPDATE_DISABLED if not on else (SubViewport.UPDATE_ONCE if still() else SubViewport.UPDATE_ALWAYS)
 	if city != null:
 		city.covered = not on
 		_sync_still()
@@ -196,6 +208,8 @@ func _on_resized() -> void:
 		if _city_in and still() and not city.covered:
 			city.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_picture.queue_redraw()
+	if _life_draw != null:
+		_life_draw.queue_redraw()
 
 
 func _on_city_ready() -> void:
@@ -211,6 +225,8 @@ func _on_city_ready() -> void:
 
 
 func _sync_still() -> void:
+	if life != null and visible:
+		life.render_target_update_mode = SubViewport.UPDATE_ONCE if still() else SubViewport.UPDATE_ALWAYS
 	if city == null or not _city_in or city.covered:
 		return
 	city.render_target_update_mode = SubViewport.UPDATE_ONCE if still() else SubViewport.UPDATE_ALWAYS
@@ -220,11 +236,53 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(CityView3D.CONFIG.sky, 1.0))
 
 
+## PERF3: the baked moving lights' clocks run on (the motion layers' own clock is not there); held still under reduce effects /
+## motion and while hidden.
+func _process(d: float) -> void:
+	if _life_clocks.is_empty() or still() or not visible:
+		return
+	_life_t += d
+	for e: Array in _life_clocks:
+		(e[0] as ShaderMaterial).set_shader_parameter(&"clock", float(e[1]) + float(e[2]) * _life_t)
+
+
 func _draw_picture() -> void:
 	if baked != null and _city_in:
 		_picture.draw_texture_rect_region(baked, Rect2(Vector2.ZERO, size), cover_region(baked.get_size(), size))
 	elif city != null and _city_in:
 		_picture.draw_texture_rect(city.get_texture(), Rect2(Vector2.ZERO, size), false)
+
+
+## PERF3: the baked moving lights: a black viewport the size of the picture with look.life in it, drawn over the picture
+## (additive, the same crop) under the blur. Still (reduce effects / motion): rendered once.
+func _add_life() -> void:
+	life = SubViewport.new()
+	life.name = "Life"
+	life.own_world_3d = true
+	life.size = Vector2i(baked.get_size())
+	life.render_target_update_mode = SubViewport.UPDATE_ONCE if still() else SubViewport.UPDATE_ALWAYS
+	var scene := look.life.instantiate()
+	life.add_child(scene)
+	add_child(life)
+	var stack: Array[Node] = [scene]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		stack.append_array(n.get_children())
+		var g := n as GeometryInstance3D
+		if g != null and g.material_override is ShaderMaterial and g.material_override.has_meta(&"clock_rate"):
+			var m := g.material_override as ShaderMaterial
+			if not _life_clocks.any(func(e: Array) -> bool: return e[0] == m):
+				_life_clocks.append([m, float(m.get_shader_parameter(&"clock")), float(m.get_meta(&"clock_rate"))])
+	_life_draw = Control.new()
+	_life_draw.name = "LifeLights"
+	_life_draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_life_draw.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_life_draw.material = add
+	_life_draw.draw.connect(func() -> void:
+		_life_draw.draw_texture_rect_region(life.get_texture(), Rect2(Vector2.ZERO, _life_draw.size), cover_region(baked.get_size(), _life_draw.size)))
+	_picture.add_child(_life_draw)  # under the picture's own fade
 
 
 ## PERF2: the part of a `pic` px picture that covers a `view` px view at its own aspect (centred; the rest is cropped).

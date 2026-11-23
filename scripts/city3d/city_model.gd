@@ -224,17 +224,27 @@ func _apply_layout_rules() -> void:
 ## The inputs of the layout rules (main thread: reads the content registry), or {} when they do not apply: rules off,
 ## a part of the city, no registry, no Grid links. Pass to `CityLayoutRuler.run_job` (any thread), then `land_job`.
 func layout_rules_job() -> Dictionary:
-	if not cfg.layout_rules_on or chunks.size() != chunk_keys(cfg, cfg.city_rect).size():
-		return {}
+	return layout_rules_job_for(layout_corps())
+
+
+## PERF3: the corporations with a Grid layout from the content registry (main thread), or null without a registry.
+static func layout_corps() -> Variant:
 	var loop := Engine.get_main_loop() as SceneTree
 	var reg: Node = loop.root.get_node_or_null("ContentRegistry") if loop != null else null
 	if reg == null:
-		return {}
+		return null
 	var corps: Array = []
 	for cid: StringName in reg.call("all_ids"):
 		var c := reg.call("get_content", cid) as CorporationData
 		if c != null and c.city_grid != null:
 			corps.append(c)
+	return corps
+
+
+## PERF3: layout_rules_job with the registry's corporations read already (`corps`: layout_corps(); any thread).
+func layout_rules_job_for(corps: Variant) -> Dictionary:
+	if not cfg.layout_rules_on or chunks.size() != chunk_keys(cfg, cfg.city_rect).size() or corps == null:
+		return {}
 	var plan := CityPlan.for_seed(city_seed)  # NA-12: this model's city, not the running campaign's
 	return CityLayoutRuler.make_job(self, corps, func(c: CorporationData) -> Dictionary: return CityLayout.site_points_in(c, plan))
 

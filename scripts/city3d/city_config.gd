@@ -504,6 +504,11 @@ func _init() -> void:
 ## PERF2: the campaign map draws each block of this many x this many chunks as one node per building family / ground / parks /
 ## lanes once its city is built (CityView3D.merge_chunks; ~25k draw calls -> a few thousand). 0: every chunk draws its own.
 @export var map_merge_chunks: int = 8
+## PERF3: the merge levels (CityView3D._block_of): level L (blocks of map_merge_chunks * 2^L chunks a side) is taken from this many
+## chunks away from the site network (index 0 is unused: level 0 is the rest).
+@export var map_merge_far_chunks: PackedInt32Array = PackedInt32Array([0, 2, 6])
+## PERF3: a frame's budget (ms) for a staged view's model-arrival steps (CityView3D.staged_build); one step runs a frame at least.
+@export var stage_budget_ms: float = 12.0
 @export var park_dress_min_lots: int = 20
 @export var park_clearing_share: float = 0.22
 @export var park_path_half_lots: float = 0.1

@@ -13,6 +13,9 @@ extends RefCounted
 ## Chunk geometry by "config|seed|x,y" -> {"ground": MeshBlueprint, "parks": MeshBlueprint or null, "lanes": MeshBlueprint or null}.
 static var _cache: Dictionary = {}
 static var _mutex: Mutex = Mutex.new()
+## PERF3: the cached chunks of each city ("config|seed" -> {Vector2i: true}), so a view finds its next built chunk with one lock and
+## no key strings (the scan of every waiting chunk, each through _key and the lock, cost ~1 ms a frame on the map).
+static var _ready_keys: Dictionary = {}
 ## Group-task ids by "config|seed" (main thread only); ENDED once released.
 static var _jobs: Dictionary = {}
 const ENDED := -1
@@ -52,10 +55,28 @@ static func chunk_geometry(cfg: CityConfig, model: CityModel, chunk: Vector2i, c
 		"parks": CityParkKit.blueprint(cfg, CityParkKit.parks_in(model.city_seed, r), model.terrain, CitySolaceParkKit.lot_set(model.city_seed), false, false),
 		"lanes": CityMeshKit.lane_blueprint_of(cfg, streets, model.terrain)}
 	if cached:
+		var city := "%s|%d" % [cfg.resource_path, model.city_seed]
 		_mutex.lock()
 		_cache[key] = built
+		if not _ready_keys.has(city):
+			_ready_keys[city] = {}
+		(_ready_keys[city] as Dictionary)[chunk] = true
 		_mutex.unlock()
 	return built
+
+
+## PERF3: the index in `pending` of the first chunk of `model`'s city that is cached, or -1.
+static func first_ready(cfg: CityConfig, model: CityModel, pending: Array[Vector2i]) -> int:
+	var city := "%s|%d" % [cfg.resource_path, model.city_seed]
+	_mutex.lock()
+	var got: Dictionary = _ready_keys.get(city, {})
+	var out := -1
+	for i in pending.size():
+		if got.has(pending[i]):
+			out = i
+			break
+	_mutex.unlock()
+	return out
 
 
 ## True when chunk `chunk` of `model`'s city is cached.
@@ -111,4 +132,5 @@ static func forget_all() -> void:
 	_jobs.clear()
 	_mutex.lock()
 	_cache.clear()
+	_ready_keys.clear()
 	_mutex.unlock()

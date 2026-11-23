@@ -88,8 +88,16 @@ static func prefetch(cfg: CityConfig, plan: CityPlan) -> void:
 	if _built.has(key) or _data_jobs.has(key):
 		return
 	var out: Array = [null]
-	var task := WorkerThreadPool.add_task(func() -> void: out[0] = build_data(cfg, plan), false, "CityA2Features")
+	var task := WorkerThreadPool.add_task(func() -> void: out[0] = build_data(cfg, plan), true, "CityA2Features")  # PERF3: high: never behind the chunk tasks
 	_data_jobs[key] = {"task": task, "out": out}
+
+
+## PERF3: true unless `plan`'s feature arrays are still being made on a worker (a staged view waits a frame, never blocks).
+static func job_done(cfg: CityConfig, plan: CityPlan) -> bool:
+	if plan == null:
+		return true
+	var key := "%s|%d" % [cfg.resource_path, plan.get_instance_id()]
+	return not _data_jobs.has(key) or WorkerThreadPool.is_task_completed(int(_data_jobs[key]["task"]))
 
 
 ## PERF2 / QUIT1: joins every feature job still running (the game's exit).

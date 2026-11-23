@@ -192,6 +192,9 @@ func _build_log() -> void:
 
 
 func _exit_tree() -> void:
+	if _waiting.has("task"):
+		WorkerThreadPool.wait_for_task_completion(int(_waiting["task"]))  # PERF3: a quit behind the loading veil
+		_waiting = {}
 	CityPlan.b_campaign_seed = 0  # RC1: the campaign's city leaves with the game
 	if _kept_map != null and is_instance_valid(_kept_map):
 		BView.bury(_kept_map)
@@ -222,6 +225,9 @@ func show_title() -> void:
 
 ## A new campaign from `seed` (the title shows it; the same seed replays the same city and fights).
 func new_campaign(p_seed: int) -> void:
+	if _city_pending(p_seed):
+		_wait_city("new", p_seed)  # PERF3: the loading veil until the city lands, never a frozen frame
+		return
 	_drop_street_bg()
 	BView.free_buried()
 	join_city(p_seed)
@@ -273,6 +279,9 @@ func load_game() -> bool:
 		return false
 	var d: Variant = BCampaignSave.from_text(FileAccess.get_file_as_string(save_path))
 	if d is Dictionary and (d as Dictionary).has("seed"):
+		if _city_pending(int(d["seed"])):
+			_wait_city("load", int(d["seed"]))  # PERF3: the loading veil; the load runs the frame the city lands
+			return true
 		join_city(int(d["seed"]))
 	var g: Variant = BCampaignSave.load_save(d, null, null, BCitySource.maker())
 	if not (g is BCampaignSession):
@@ -313,8 +322,72 @@ func _process(_d: float) -> void:
 	for cs: int in _prefetching.duplicate():
 		if CityView3D.advance_model_job(CityView3D.CONFIG, cs) != null or not CityView3D.model_job_running(CityView3D.CONFIG, cs):
 			_prefetching.erase(cs)
-	if _prefetching.is_empty():
+			_prefetch_after(cs)  # PERF3: the rest of the city's data starts while the title still shows
+	if not _waiting.is_empty():
+		_advance_wait()
+	if _prefetching.is_empty() and _waiting.is_empty():
 		set_process(false)
+
+
+## PERF3 (designer 2026-11-23: "a start of a campaign loading screen"): the new campaign or continue waiting for its city on
+## the workers ({"kind": "new" / "load", "seed"}, {} when none) and its loading veil.
+var _waiting: Dictionary = {}
+var _veil: BLoadingVeil = null
+
+
+## True while a new campaign or a continue waits behind the loading veil for its city.
+func loading() -> bool:
+	return not _waiting.is_empty()
+
+
+## True when campaign seed `p_seed`'s city model is still building on the workers.
+static func _city_pending(p_seed: int) -> bool:
+	var cs := city_seed_of(p_seed)
+	return cs != 0 and CityView3D.model_job_running(CityView3D.CONFIG, cs)
+
+
+## The waiting campaign, a step a frame: the city model lands, then (a new campaign) the session is made on a worker (its city
+## map, ~1.3 s, pure core state), then the veil goes and the campaign shows. A continue loads on this thread once the city is in.
+func _advance_wait() -> void:
+	var ws := int(_waiting["seed"])
+	var wcs := city_seed_of(ws)
+	CityView3D.advance_model_job(CityView3D.CONFIG, wcs)
+	if CityView3D.model_job_running(CityView3D.CONFIG, wcs):
+		return
+	var kind: String = _waiting["kind"]
+	if kind == "new" and not _waiting.has("task"):
+		join_city(ws)
+		var out := {}
+		var maker := BCitySource.maker()
+		_waiting["out"] = out
+		_waiting["task"] = WorkerThreadPool.add_task(func() -> void: out["gs"] = BCampaignSession.new_campaign(ws, null, null, maker), true,
+			"BCampaignSession")
+		return
+	if kind == "new":
+		if not WorkerThreadPool.is_task_completed(int(_waiting["task"])):
+			return
+		WorkerThreadPool.wait_for_task_completion(int(_waiting["task"]))
+	var made: Variant = (_waiting.get("out", {}) as Dictionary).get("gs")
+	_waiting = {}
+	if _veil != null:
+		_veil.queue_free()
+		_veil = null
+	if kind == "new":
+		_drop_street_bg()
+		BView.free_buried()
+		gs = made
+		_msg.text = ""
+		refresh()
+	else:
+		load_game()
+
+
+func _wait_city(kind: String, p_seed: int) -> void:
+	_waiting = {"kind": kind, "seed": p_seed}
+	if _veil == null:
+		_veil = BLoadingVeil.new()
+		add_child(_veil)
+	set_process(true)
 
 
 ## PERF2: waits for campaign seed `p_seed`'s prefetched city model (none running: nothing; the campaign builds it).
@@ -323,8 +396,18 @@ func join_city(p_seed: int) -> void:
 	if cs != 0 and CityView3D.model_job_running(CityView3D.CONFIG, cs):
 		CityView3D.join_model(CityView3D.CONFIG, cs)
 	if cs != 0:
-		CityView3D.prefetch_facade(CityView3D.CONFIG, CityModel.shared_if_built(CityView3D.CONFIG, cs))
-		CityA2Features.prefetch(CityView3D.CONFIG, CityPlan.for_seed(cs))
+		_prefetch_after(cs)
+
+
+## PERF2 / PERF3: once city seed `cs`'s model is built, its facade specs, road features and model products start on workers.
+static func _prefetch_after(cs: int) -> void:
+	var m := CityModel.shared_if_built(CityView3D.CONFIG, cs)
+	if m == null:
+		return
+	CityView3D.prefetch_facade(CityView3D.CONFIG, m)
+	CityA2Features.prefetch(CityView3D.CONFIG, CityPlan.for_seed(cs))
+	CityView3D.prefetch_products(CityView3D.CONFIG, m)
+	CityChunkGeometry.start(CityView3D.CONFIG, m)  # PERF3: every chunk's ground, parks and lanes, before the map opens
 
 
 ## Seeded restart of the current fight (the campaign replays from its seed to the fight's first move).

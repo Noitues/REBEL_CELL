@@ -62,9 +62,10 @@ static func ground_sink(cfg: CityConfig, terrain: CityA2Terrain, l: Vector2i) ->
 ## Lawn quads and tree domes for `parks` on `terrain` (null when there are none).
 ## `dress` false: the view's park dressing (CityParkDress.no_tree, view state) is not read, so the result depends on its inputs only
 ## (CityChunkGeometry builds it on worker threads and shares it between views).
-static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}, force_trees: bool = false, dress: bool = true, apron: bool = false) -> MeshBlueprint:
+static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}, force_trees: bool = false, dress: bool = true, apron: bool = false, no_tree: Variant = null) -> MeshBlueprint:
 	if parks.is_empty() or terrain == null:
 		return null
+	var nt: Dictionary = CityParkDress.no_tree if no_tree == null else no_tree  # PERF3: a worker passes its own set
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var kc := CityKitConfigData.shipped()
@@ -90,7 +91,7 @@ static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Te
 					for e: int in tri:
 						st.set_color(Color(lc[ks[e]].r, lc[ks[e]].g, lc[ks[e]].b, 0.9))  # round 27: the lawn takes the park class tag (green ground under parks), not the street class
 						st.add_vertex(lg[ks[e]])
-		if dress and CityParkDress.no_tree.has(l):
+		if dress and nt.has(l):
 			continue  # round 39: a clearing, a path, a pond or the strip under a deck
 		if not force_trees and CityMeshKit.hash01(SEED_PICK, l.x, l.y) >= (cfg.solace_park_tree_share if solace_lots.has(l) else cfg.park_tree_share):
 			continue
@@ -148,8 +149,8 @@ static func canopies(cfg: CityConfig, kc: CityKitConfigData, l: Vector2i, cols: 
 
 
 ## The lawn and trees of `blueprint` as a mesh (main thread; null when there are no parks).
-static func mesh(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}, force_trees: bool = false, apron: bool = false) -> ArrayMesh:
-	var b := blueprint(cfg, parks, terrain, solace_lots, force_trees, true, apron)
+static func mesh(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Terrain, solace_lots: Dictionary = {}, force_trees: bool = false, apron: bool = false, no_tree: Variant = null) -> ArrayMesh:
+	var b := blueprint(cfg, parks, terrain, solace_lots, force_trees, true, apron, no_tree)
 	return b.to_mesh() if b != null else null
 
 

@@ -128,6 +128,8 @@ func _ensure_city() -> void:
 	_city.city_seed = want
 	_city.detail_rect = detail_rect_of(gs)  # PERF2: dressed only around the site network
 	_city.neon_async = true  # PERF2: the street's neon plans on a worker during the jack-in
+	_city.zoom_async = true  # PERF3: the street frontage plans on a worker (the slides and the jack-in zoom)
+	_city.staged_build = true  # PERF3: the city's arrival a few steps a frame
 	# Art (RC3 plate view): the street netrun look (as the plate fixture), not the city map's art districts
 	_city.art_look = not CityView3D.CONFIG.zr_net_plate_on
 	_city.size = Vector2i(_view_size() * (BStreetStage.REF_VIEW.x / _view_size().x))
@@ -596,6 +598,11 @@ func _place_stage(s: StreetState) -> void:
 	_stage_tex.visible = true
 
 
+## PERF3: the kept composer results (input hash -> [input, result]), the newest COMPOSE_KEEP.
+var _compose_memo: Dictionary = {}
+const COMPOSE_KEEP := 6
+
+
 ## FASTPATH R2: composes the street (NetrunKitInput of the run in _kit_ctx, the rooms' route states from their rings) and
 ## shows it on the kit stage; every room's layout box moves onto its composed room (NetrunKitStage.box_on), so the rects,
 ## picks, pins, route and card follow the picture. `log`: print the lookups that found no piece (once per placed street).
@@ -620,9 +627,22 @@ func _kit_compose(s: StreetState, log: bool) -> void:
 		rooms.append({"id": nd.id, "type": typ, "name": BWords.node_word(typ) if typ != "" else "",
 			"kind": String(kinds.get(nd.id, "")), "state": st,
 			"open": open_ids.has(nd.id), "crew": st == "current" or cfg.zr_e_kit_crew_types.has(String(types.get(nd.id, "")))})
-	var inp: Dictionary = NetrunKitInput.make(cfg, kst.kit, stage_lay, rooms, _kit_ctx["links"], _kit_ctx["buildings"],
-		_kit_ctx["plan"], String(_kit_ctx["site_id"]), String(_kit_ctx["street_id"]), int(_kit_ctx["seed"]))
-	var res: Dictionary = NetrunKitCompose.make(inp, kst.kit, cfg, int(_kit_ctx["seed"]))
+	# PERF3: the composer is pure: its input (the layout's columns and cells, the rooms and their states, the links, the run's
+	# buildings and plan) seen again gives the kept result (each refresh composed twice, ~0.1 s each)
+	var ck := hash([stage_lay.get("cols", 1), stage_lay.get("cells", {}), rooms, _kit_ctx["links"], _kit_ctx["site_id"], _kit_ctx["street_id"],
+		_kit_ctx["seed"], kst.kit.get_instance_id(), (_kit_ctx["buildings"] as Array).size(), (_kit_ctx["plan"] as Dictionary).size()])
+	var inp: Dictionary
+	var res: Dictionary
+	if _compose_memo.has(ck):
+		inp = _compose_memo[ck][0]
+		res = (_compose_memo[ck][1] as Dictionary).duplicate(true)
+	else:
+		inp = NetrunKitInput.make(cfg, kst.kit, stage_lay, rooms, _kit_ctx["links"], _kit_ctx["buildings"],
+			_kit_ctx["plan"], String(_kit_ctx["site_id"]), String(_kit_ctx["street_id"]), int(_kit_ctx["seed"]))
+		res = NetrunKitCompose.make(inp, kst.kit, cfg, int(_kit_ctx["seed"]))
+		_compose_memo[ck] = [inp, res.duplicate(true)]
+		while _compose_memo.size() > COMPOSE_KEEP:
+			_compose_memo.erase(_compose_memo.keys()[0])
 	var ents: Array[Dictionary] = res["entries"]
 	kst.show_entries(ents, cfg.zr_e_kit_c_grid["bg"], Rect2(res["origin"], res["size"]), res["rooms"], res["labels"])
 	if kst is NetrunN3dStage:

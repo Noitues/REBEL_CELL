@@ -386,6 +386,11 @@ static func _pool(centre: Vector3, radius: float, col: Color, cls: int, own: int
 ## PERF1: the same triangles, colours and UVs a SurfaceTool pass gave, written straight into packed arrays (a SurfaceTool call
 ## per vertex cost ~100 ms a street camera frame).
 static func mesh(quads: Array[Dictionary], glow: bool, glow_cls: int = -1) -> ArrayMesh:
+	return CityMeshKit.mesh_of_arrays(arrays(quads, glow, glow_cls))
+
+
+## PERF3: mesh's surface arrays ([] when no quad matches; pure, a worker builds them).
+static func arrays(quads: Array[Dictionary], glow: bool, glow_cls: int = -1) -> Array:
 	var vs := PackedVector3Array()
 	var cs := PackedColorArray()
 	var u1 := PackedVector2Array()
@@ -402,4 +407,4 @@ static func mesh(quads: Array[Dictionary], glow: bool, glow_cls: int = -1) -> Ar
 			cs.append(cols[i])
 			u1.append(CityMeshKit.QUAD_UVS[i])
 			u2.append(uv2)
-	return CityMeshKit.tri_mesh(vs, cs, u1, u2)
+	return CityMeshKit.tri_arrays(vs, cs, u1, u2)

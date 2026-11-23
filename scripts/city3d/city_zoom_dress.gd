@@ -17,6 +17,13 @@ var _built_ppb: float = 0.0
 var _built_hidden: int = -1
 var quad_count: int = 0
 var rebuilds: int = 0
+## PERF3 (designer 2026-11-23: "a seamless looking and feeling game"): with the view's zoom_async on (the netrun street), the
+## plan and its mesh arrays are made on a worker and land a few frames later (the last frontage stays meanwhile), one job at a
+## time, the newest pose asked while one runs going next: the street's slides and the jack-in zoom were rebuilding the plan on the
+## main thread every eighth of the dressed rect (~0.3-1 s a frame). Off: built in the call, as before.
+var _job: int = -1
+var _job_out: Dictionary = {}
+var _want: Dictionary = {}
 
 
 func setup(view: CityView3D) -> void:
@@ -63,6 +70,8 @@ static func rect_for(cfg: CityConfig, cam: CityIsoCamera) -> Rect2:
 
 func sync(cam: CityIsoCamera, ppb: float) -> void:
 	if ppb < _cfg.zr_band_edges.y or not _cfg.zr_store_on:
+		_want = {}
+		_job_out["drop"] = true  # a job still running lands nothing
 		if quad_count > 0:
 			_solid.mesh = null
 			for cls: int in _glow:
@@ -97,16 +106,93 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 			street_now.erase(fl)
 		prisms = m.prisms.duplicate()
 		prisms.append_array(on_run.infill)
-	var quads := CityStreetPlan.plan(_cfg, prisms, street_now, func(l: Vector2) -> float: return m.ground_at(l), rect, ppb, cam, _view.zr_hidden)
-	if not stg.is_empty():
-		var sl := CityZoomStage.lamps(_cfg, cam, ppb, func(l: Vector2) -> float: return m.ground_at(l))
-		quads.append_array(sl)
-		quads.append_array(CityZoomStage.markers(_cfg, cam, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed))
-	quad_count = quads.size()
-	_solid.mesh = CityZoomPlan.mesh(quads, false)
-	for cls: int in _glow:
-		(_glow[cls] as MeshInstance3D).mesh = CityZoomPlan.mesh(quads, true, cls)
+	var args := {"cfg": _cfg, "prisms": prisms, "street": street_now, "model": m, "rect": rect, "ppb": ppb, "cam": cam.copy(),
+		"skip": _view.zr_hidden.duplicate(), "stage": not stg.is_empty(), "glow": _glow.keys()}
+	if _view.zoom_async:
+		_want = args
+		if _job < 0:
+			_start_job()
+		_fade(ppb)
+		return
+	_land(_plan_arrays(args))
 	_fade(ppb)
+
+
+## PERF3: the frontage quads of `args` (sync's snapshot) as mesh arrays: {"n": quads, "solid": Array, "glow": {cls: Array}}. Pure.
+static func _plan_arrays(args: Dictionary) -> Dictionary:
+	var m: CityModel = args["model"]
+	var ground := func(l: Vector2) -> float: return m.ground_at(l)
+	var cfg: CityConfig = args["cfg"]
+	var cam: CityIsoCamera = args["cam"]
+	var quads := CityStreetPlan.plan(cfg, args["prisms"], args["street"], ground, args["rect"], float(args["ppb"]), cam, args["skip"])
+	if bool(args["stage"]):
+		quads.append_array(CityZoomStage.lamps(cfg, cam, float(args["ppb"]), ground))
+		quads.append_array(CityZoomStage.markers(cfg, cam, ground, m.city_seed))
+	var glow := {}
+	for cls: int in args["glow"]:
+		glow[cls] = CityZoomPlan.arrays(quads, true, cls)
+	return {"n": quads.size(), "solid": CityZoomPlan.arrays(quads, false), "glow": glow}
+
+
+func _land(res: Dictionary) -> void:
+	quad_count = int(res["n"])
+	_solid.mesh = CityMeshKit.mesh_of_arrays(res["solid"])
+	for cls: int in _glow:
+		(_glow[cls] as MeshInstance3D).mesh = CityMeshKit.mesh_of_arrays((res["glow"] as Dictionary).get(cls, []))
+
+
+func _start_job() -> void:
+	reap()
+	var args := _want
+	_want = {}
+	var out := {}
+	_job_out = out
+	_job = WorkerThreadPool.add_task(func() -> void: out.merge(_plan_arrays(args)), false, "CityZoomDress")
+	set_process(true)
+
+
+func _process(_d: float) -> void:
+	if _job < 0:
+		set_process(false)
+		return
+	if not WorkerThreadPool.is_task_completed(_job):
+		return
+	WorkerThreadPool.wait_for_task_completion(_job)
+	_job = -1
+	if not _job_out.has("drop"):
+		_land(_job_out)
+		_fade(_built_ppb)
+	if not _want.is_empty():
+		_start_job()
+	else:
+		set_process(false)
+
+
+## PERF3: jobs of a closed street still running (released once done: reap, or at exit finish_orphans); the close waited ~1 s.
+static var _orphans: Array[int] = []
+
+
+func _exit_tree() -> void:
+	if _job >= 0:
+		_job_out["drop"] = true
+		_orphans.append(_job)
+		_job = -1
+	reap()
+
+
+## Releases the closed streets' jobs that are done.
+static func reap() -> void:
+	for t: int in _orphans.duplicate():
+		if WorkerThreadPool.is_task_completed(t):
+			WorkerThreadPool.wait_for_task_completion(t)
+			_orphans.erase(t)
+
+
+## Waits for every closed street's job (the game's exit).
+static func finish_orphans() -> void:
+	for t: int in _orphans:
+		WorkerThreadPool.wait_for_task_completion(t)
+	_orphans.clear()
 
 
 func _fade(ppb: float) -> void:
