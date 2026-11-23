@@ -15937,3 +15937,52 @@ Not fixed (follow-up slice): the whole-city builds themselves: the title's city 
 new campaign (~21 s: the model, then the map's city), the street's city at jack-in (~7 s). Their steps (neon plan 2.5-3 s, park dress
 ~5 s, features ~2 s, facade image ~1.4 s) run on the main thread; the fix is worker threads or per-model caching. Also the finished map
 draws ~22k draw calls (~33 ms render CPU a frame, ~25-30 fps on this PC).
+
+
+## 2026-11-23 PERF2: second optimization pass; PERF1 defaults confirmed
+
+Designer (2026-11-23), on PERF1's two defaults: "2. Good with neon in the street", "3. Good with map kept alive" -> NEON_PLAN_ONCE
+and the kept map (BGame._kept_map) are confirmed, no longer defaults. On the rest: "We should find optimizations in order to keep
+everything smooth. Consider things like making the title screen city a screen capture image of a built city instead of built in
+real time. Consider reducing the computation details in the procgen for those areas far outside our raid network." and "What
+slows down the new campaign screen? ... Make the updates now".
+
+What slowed the new campaign (24.8 s, one frame): the city model built on the main thread (~7 s), then the map's own dressing of
+the whole city (~14 s: park dressing 4.7 s, neon and sign plans 3.3 s, road features 1.8 s, facade specs 1.4 s, the rest).
+
+Measured with tools/b_capture/perf_flow_probe.tscn (seed 7, 1920 x 1080, vsync off; new phases map_building / map_steady: the map
+once every chunk is built).
+
+| Moment | After PERF1 | After PERF2 |
+|---|---|---|
+| Title screen | ~14 s freeze when its city lands | no city build (baked picture); worst frame ~0.5-0.9 s while the next campaign's city prefetches |
+| New campaign (START) | 24.8 s | 0.5-0.8 s |
+| First map open | (inside the 24.8 s) | 4.0 s |
+| Map, steady (all chunks built) | 61 ms a frame (~16 fps), 25.5k draws | 13 ms a frame (~75 fps), 5.6k draws |
+| Jack-in, worst frame | 6.9 s | 1.4 s |
+
+Changes:
+- Title city = a baked picture (CityBackdropLook.baked, `assets/title/title_city.png`, made by
+  tools/b_capture/bake_backdrop_city.tscn from the live city at 1920 x 1080; the title's blur / grade shader still runs over it).
+  Re-run the bake when the city's look changes. The picture is still: the title's traffic no longer moves.
+- The next campaign's city model is built on worker threads while the title shows (BGame.prefetch_city: the seed OVERTHROW offers
+  and the save's seed), leaving PREFETCH_FREE_THREADS (2) threads to the engine (with every thread taken the title stalled ~3 s);
+  START joins it if it is not done. The same static steps serve the views' own async builds (CityView3D.prefetch_model /
+  advance_model_job / join_model). Once the model is in, the facade spec image and the road / rail feature arrays start on
+  workers too (both pure functions of the model / plan; checked equal in tests/unit/test_perf2_city.gd).
+- Detail zone (designer's "reduce ... far outside our raid network"): the map and street views dress only the site network's box
+  (every station, our HQ, the corp HQ) grown by CityConfig.detail_margin_lots (16): outside it the buildings, ground, roads and
+  lamps stay; neon, kit signs and the park / bare-lot / open-lot dressing are not built (about two thirds of that work).
+  CityConfig.detail_zone_on false restores the whole city. The raid view is not cut (its camera pans the whole city).
+- Map draw calls: once the map's city is built, each 8 x 8 block of chunks draws its building families, ground, parks and lanes as
+  one node each (CityView3D.merge_chunks = CityConfig.map_merge_chunks, from CPU copies, no GPU readback); a rebuilt chunk takes
+  its block apart until it is merged again. Map only.
+- The map and street views plan their neon on a worker (CityView3D.neon_async; one plan at a time under a lock); the city draws
+  while it plans and the signs appear when it lands (a fraction of a second after the buildings).
+- The road / rail feature meshes are built once per city and shared by the map and street views.
+
+Captures compared before / after (map, street, fight): differences are the moving cars and flicker only.
+
+Not done (next, if wanted): the first map open still freezes ~4 s (park dressing meshes, the solace park, the terrain texture,
+chunk ground); the jack-in zoom still has ~12 frames over 100 ms (the street camera's occluder sorting per pose); fight moves
+~105 ms a frame (unchanged from PERF1). The raid view gets neither the detail zone nor the merge.

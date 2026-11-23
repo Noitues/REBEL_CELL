@@ -124,6 +124,9 @@ func _ensure_city() -> void:
 	_city = CityView3D.new()
 	_city.name = "CityBackdrop"
 	_city.city_seed = want
+	_city.detail_rect = detail_rect_of(gs)  # PERF2: dressed only around the site network
+	_city.merge_chunks = CityView3D.CONFIG.map_merge_chunks  # PERF2: the map's draw calls
+	_city.neon_async = true  # PERF2: the map's neon plans on a worker
 	_city.size = Vector2i(_vs())
 	add_child(_city)
 	var net: Node3D = _city.layer(&"network")

@@ -158,8 +158,14 @@ func _central_option(v: Control) -> int:
 
 func _run() -> void:
 	await _frames(2)
-	_phase = "title_idle"
-	await _secs(_title_sec)
+	game.prefetch_city(_seed)  # PERF2: as the title does for the seed it shows
+	var t_pf := Time.get_ticks_msec()
+	await _idle("title_idle")
+	for i in STEP_CAP * 4:
+		if CityModel.shared_if_built(CityView3D.CONFIG, BGame.city_seed_of(_seed)) != null:
+			break
+		await get_tree().process_frame
+	print("PERF prefetch built after %d ms" % (Time.get_ticks_msec() - t_pf))
 	_phase = "new_campaign"
 	game.new_campaign(_seed)
 	await _frames(2)
@@ -209,6 +215,14 @@ func _run() -> void:
 			_phase = "back_to_map"
 			await _secs(BACK_SEC)
 			await _idle("map_idle_2")
+			# PERF2: the map once its city is fully built (every chunk placed), then a steady stretch
+			_phase = "map_building"
+			for i in STEP_CAP:
+				var mv: Control = game.view
+				if mv == null or not mv.has_method("city_built") or bool(mv.call("city_built")):
+					break
+				await get_tree().process_frame
+			await _idle("map_steady")
 			break
 		elif _busy():
 			await _until_idle(_phase if (_phase.begins_with("fight") or rested) else "fight_moves")
@@ -220,6 +234,8 @@ func _run() -> void:
 			await _frames(1)
 	_report()
 	get_tree().quit(0)
+
+
 
 
 func _report() -> void:

@@ -13,6 +13,10 @@ const LUMA := Vector3(0.2126, 0.7152, 0.0722)
 @export_group("Tiers")
 ## Per city quality tier (CityConfig.tier_for): the 3D city (true) or the 2D fallback (false).
 @export var city_tiers: Array[bool] = [false, true, true]
+## PERF2 (designer 2026-11-23: "making the title screen city a screen capture image of a built city instead of built in real
+## time"): a picture of this look's live city (tools/b_capture/bake_backdrop_city.tscn renders it at BAKE_SIZE), drawn under the
+## blur in place of a live CityView3D: no city is built behind the menu. Null: the live city.
+@export var baked: Texture2D = null
 
 @export_group("Framing")
 ## The corp whose HQ stands in the frame when no campaign has been played (round 33: Halcyon).

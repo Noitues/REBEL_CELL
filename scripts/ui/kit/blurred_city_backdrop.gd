@@ -28,9 +28,15 @@ var _blur: ColorRect
 var _mat: ShaderMaterial
 var _city_in: bool = false
 var _arrive: Tween = null
+## PERF2: the look's baked picture of its city (drawn in place of `city`), or null (the live city).
+var baked: Texture2D = null
+## PERF2: true builds the live city even when the look has a baked picture (the bake tool).
+var _live: bool = false
 
 
-func _init(p_look: CityBackdropLook = null, p_corp: StringName = &"") -> void:
+## `p_live`: the live city even when the look has a baked picture (tools/b_capture/bake_backdrop_city.gd renders it).
+func _init(p_look: CityBackdropLook = null, p_corp: StringName = &"", p_live: bool = false) -> void:
+	_live = p_live
 	name = "BlurredCity"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -59,7 +65,10 @@ func _ready() -> void:
 	MotionSkip.register_passive(self)
 	Settings.changed.connect(_sync_still)
 	get_viewport().size_changed.connect(_on_resized)
-	if CityView3D.can_render():
+	if CityView3D.can_render() and look.baked != null and not _live:
+		baked = look.baked  # PERF2: the baked picture; no city is built
+		_on_city_ready.call_deferred()
+	elif CityView3D.can_render():
 		city = CityView3D.new()
 		city.name = "BackdropCity"
 		city.band_lock = CityLod.Band.GRID  # solid buildings and the city's full life
@@ -212,5 +221,16 @@ func _draw() -> void:
 
 
 func _draw_picture() -> void:
-	if city != null and _city_in:
+	if baked != null and _city_in:
+		_picture.draw_texture_rect_region(baked, Rect2(Vector2.ZERO, size), cover_region(baked.get_size(), size))
+	elif city != null and _city_in:
 		_picture.draw_texture_rect(city.get_texture(), Rect2(Vector2.ZERO, size), false)
+
+
+## PERF2: the part of a `pic` px picture that covers a `view` px view at its own aspect (centred; the rest is cropped).
+static func cover_region(pic: Vector2, view: Vector2) -> Rect2:
+	if pic.x <= 0.0 or pic.y <= 0.0 or view.x <= 0.0 or view.y <= 0.0:
+		return Rect2(Vector2.ZERO, pic)
+	var k := minf(pic.x / view.x, pic.y / view.y)
+	var sz := view * k
+	return Rect2((pic - sz) * 0.5, sz)

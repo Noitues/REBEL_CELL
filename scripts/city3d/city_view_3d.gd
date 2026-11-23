@@ -140,12 +140,40 @@ var _host_paused: bool = false
 ## Async model builds in flight, by config path and seed: {"task", "recs", "keys", "rects"}.
 static var _jobs: Dictionary = {}
 
+## PERF2: the lots this view dresses in full (a host sets it before the model lands: BView.detail_rect_of); outside it the
+## buildings, ground, roads and lamps are drawn but no neon, kit signs or park / bare-lot / open-lot dressing. Empty: the city.
+var detail_rect: Rect2i = Rect2i()
+
+
+## PERF2: true when building cell `cell` lies in detail rect `r` (an empty rect: everywhere).
+static func in_detail(r: Rect2i, cell: Rect2i) -> bool:
+	return r.size == Vector2i.ZERO or r.intersects(cell)
+
+
+## PERF2: the lots the dressing plans run over: the city rect, cut to detail rect `r` when it has one.
+static func dress_rect(city: Rect2i, r: Rect2i) -> Rect2i:
+	return city if r.size == Vector2i.ZERO else city.intersection(r)
+
+
+## PERF2: `streets` (the model's street lots) inside detail rect `r` (all of them with an empty rect).
+static func streets_in(streets: Array[Dictionary], r: Rect2i) -> Array[Dictionary]:
+	if r.size == Vector2i.ZERO:
+		return streets
+	var out: Array[Dictionary] = []
+	for st: Dictionary in streets:
+		if r.has_point(st["lot"]):
+			out.append(st)
+	return out
+
 
 ## QUIT1: joins and releases every async model build still in `_jobs` (the group task of the layout recordings, the
 ## layout-rules task). Called when the game exits (RunManager._exit_tree, beside CityPrewarm.finish_all): a quit
 ## with a build running or a finished task never released crashed the engine at exit (exit 139 / 0xC0000005).
 ## The workers build plain arrays and never call the render server, so waiting is safe.
 static func finish_jobs() -> void:
+	CityA2Features.finish_jobs()
+	for fk: String in _facade_jobs.keys():
+		_join_facade(fk)
 	for k: String in _jobs.keys():
 		var job: Dictionary = _jobs[k]
 		if job.has("rules_task"):
@@ -277,9 +305,36 @@ func facade_hour() -> float:
 ## The packed facade specs of the model's city (FacadeRules.specs + pack), built once per city and shared.
 static func facade_image(p_cfg: CityConfig, m: CityModel) -> Image:
 	var key: String = "%d|%d" % [m.city_seed, m.prisms.size()]
+	if _facade_jobs.has(key):
+		_join_facade(key)
 	if not _facade_cache.has(key):
 		_facade_cache[key] = FacadeRules.pack(FacadeRules.specs(p_cfg, m))
 	return _facade_cache[key]
+
+
+## PERF2: facade spec images building on a worker (key -> {"task", "out": [Image]}).
+static var _facade_jobs: Dictionary = {}
+
+
+## PERF2: starts model `m`'s facade spec image (FacadeRules: pure reads of the model) on a worker unless it is cached or building;
+## facade_image joins it. BGame calls it once the campaign's model is in (~1.4 s off the map's first frame).
+static func prefetch_facade(p_cfg: CityConfig, m: CityModel) -> void:
+	if m == null or not p_cfg.fr_on:
+		return
+	var key: String = "%d|%d" % [m.city_seed, m.prisms.size()]
+	if _facade_cache.has(key) or _facade_jobs.has(key):
+		return
+	var out: Array = [null]
+	var task := WorkerThreadPool.add_task(func() -> void: out[0] = FacadeRules.pack(FacadeRules.specs(p_cfg, m)), false, "FacadeRules")
+	_facade_jobs[key] = {"task": task, "out": out}
+
+
+static func _join_facade(key: String) -> void:
+	var job: Dictionary = _facade_jobs[key]
+	WorkerThreadPool.wait_for_task_completion(int(job["task"]))
+	_facade_jobs.erase(key)
+	if (job["out"] as Array)[0] != null:
+		_facade_cache[key] = (job["out"] as Array)[0]
 
 
 ## Builds the spec texture for the model (rendering views only) and applies the switch.
@@ -1730,18 +1785,87 @@ func _start_model() -> void:
 	if m != null:
 		_on_model(m)
 		return
-	var k := "%s|%d" % [cfg.resource_path, city_seed]
-	if not _jobs.has(k):
-		var keys := CityModel.chunk_keys(cfg, cfg.city_rect)
-		var recs: Array[CityLayoutRecorder] = []
-		var rects: Array[Rect2i] = []
-		for key in keys:
-			recs.append(CityModel.recorder(city_seed))
-			rects.append(CityModel.chunk_rect(cfg, key))
-		var task := WorkerThreadPool.add_group_task(func(i: int) -> void: recs[i].record(rects[i]), keys.size(), -1, true,
-			"CityModel")
-		_jobs[k] = {"task": task, "recs": recs, "keys": keys, "rects": rects}
+	prefetch_model(cfg, city_seed)
 	set_process(true)
+
+
+## PERF2: starts the shared model of `p_cfg` and `p_seed` on worker threads (the layout recordings as a group task, then the
+## layout rules; advance_model_job lands it) unless it is built or building. A view, or the title for the next campaign's city.
+## `urgent` false (the title's prefetch): the recordings take all the worker threads but PREFETCH_FREE_THREADS, so the engine's own
+## worker tasks are not queued behind them (a ~3 s title stall with every thread taken).
+static func prefetch_model(p_cfg: CityConfig, p_seed: int, urgent: bool = true) -> void:
+	if CityModel.shared_if_built(p_cfg, p_seed) != null:
+		return
+	var k := "%s|%d" % [p_cfg.resource_path, p_seed]
+	if _jobs.has(k):
+		return
+	var keys := CityModel.chunk_keys(p_cfg, p_cfg.city_rect)
+	var recs: Array[CityLayoutRecorder] = []
+	var rects: Array[Rect2i] = []
+	for key in keys:
+		recs.append(CityModel.recorder(p_seed))
+		rects.append(CityModel.chunk_rect(p_cfg, key))
+	var threads := -1 if urgent else maxi(1, OS.get_processor_count() - PREFETCH_FREE_THREADS)
+	var task := WorkerThreadPool.add_group_task(func(i: int) -> void: recs[i].record(rects[i]), keys.size(), threads, true,
+		"CityModel")
+	_jobs[k] = {"task": task, "recs": recs, "keys": keys, "rects": rects, "urgent": urgent}
+
+
+## PERF2: the worker threads a prefetch leaves to the engine.
+const PREFETCH_FREE_THREADS := 2
+
+
+## PERF2: true while a worker build of this model runs (prefetch_model).
+static func model_job_running(p_cfg: CityConfig, p_seed: int) -> bool:
+	return _jobs.has("%s|%d" % [p_cfg.resource_path, p_seed])
+
+
+## PERF2: moves the worker build of this model on by the steps that have finished (main thread): the recordings become a model
+## and its rules task starts; the rules land and the model is kept shared. Returns the shared model once built, else null.
+## `block`: waits for each step instead (join_model).
+static func advance_model_job(p_cfg: CityConfig, p_seed: int, block: bool = false) -> CityModel:
+	var m := CityModel.shared_if_built(p_cfg, p_seed)
+	if m != null:
+		return m
+	var k := "%s|%d" % [p_cfg.resource_path, p_seed]
+	var job: Dictionary = _jobs.get(k, {})
+	if job.is_empty():
+		return null
+	if job.has("rules_task"):
+		# Stage 2: the layout rules run on a worker; the city appears when they land.
+		if not block and not WorkerThreadPool.is_task_completed(int(job["rules_task"])):
+			return null
+		WorkerThreadPool.wait_for_task_completion(int(job["rules_task"]))
+		_jobs.erase(k)
+		m = job["model"]
+		m.ruled_parts = CityLayoutRuler.land_job(m, job["rules"])
+		CityModel.keep_shared(m)
+		return m
+	if not block and not WorkerThreadPool.is_group_task_completed(int(job["task"])):
+		return null
+	WorkerThreadPool.wait_for_group_task_completion(int(job["task"]))
+	m = CityModel.new()
+	m.cfg = p_cfg
+	m.city_seed = p_seed
+	var recs: Array[CityLayoutRecorder] = job["recs"]
+	var keys: Array[Vector2i] = job["keys"]
+	var rects: Array[Rect2i] = job["rects"]
+	for i in keys.size():
+		m.add_recording(keys[i], rects[i], recs[i])
+	m.finish(true)
+	var rules := m.layout_rules_job()
+	if rules.is_empty():
+		_jobs.erase(k)
+		CityModel.keep_shared(m)
+		return m
+	_jobs[k] = {"model": m, "rules": rules,
+		"rules_task": WorkerThreadPool.add_task(func() -> void: CityLayoutRuler.run_job(rules), true, "CityLayoutRules")}
+	return advance_model_job(p_cfg, p_seed, block) if block else null
+
+
+## PERF2: the worker build of this model finished on this thread (waits for its steps); null when none runs and none is built.
+static func join_model(p_cfg: CityConfig, p_seed: int) -> CityModel:
+	return advance_model_job(p_cfg, p_seed, true)
 
 
 func _process(_delta: float) -> void:
@@ -1749,6 +1873,8 @@ func _process(_delta: float) -> void:
 		_poll_model()
 		return
 	_poll_prewarm()
+	if not _neon_job.is_empty():
+		_join_neon_job(true, false)  # PERF2: the map's neon plan landed: its meshes now
 	var n := 0
 	while not _pending.is_empty() and n < CHUNKS_PER_FRAME:
 		var next := _next_chunk_index()
@@ -1759,7 +1885,15 @@ func _process(_delta: float) -> void:
 	# RV5: outlines asked for before their chunks were built are made as the chunks arrive
 	if n > 0 and _holo_outline_short:
 		_rebuild_holo_outlines()
-	if _pending.is_empty() and _sea_wait == null and _land_wait == null:
+	if _pending.is_empty() and not _merge_dirty.is_empty():
+		_merge_some()  # PERF2: the block merge, once every chunk is built
+		if not _merge_dirty.is_empty():
+			return
+	if _merge_only and _neon_job.is_empty():
+		_merge_only = false
+		set_process(false)
+		return
+	if _pending.is_empty() and _sea_wait == null and _land_wait == null and _neon_job.is_empty():
 		set_process(false)
 		model_ready.emit()
 
@@ -1776,45 +1910,9 @@ func _next_chunk_index() -> int:
 
 
 func _poll_model() -> void:
-	var m := CityModel.shared_if_built(cfg, city_seed)
+	var m := advance_model_job(cfg, city_seed)
 	if m != null:
 		_on_model(m)
-		return
-	var k := "%s|%d" % [cfg.resource_path, city_seed]
-	var job: Dictionary = _jobs.get(k, {})
-	if job.is_empty():
-		return
-	if job.has("rules_task"):
-		# Stage 2: the layout rules run on a worker; the city appears when they land.
-		if not WorkerThreadPool.is_task_completed(int(job["rules_task"])):
-			return
-		WorkerThreadPool.wait_for_task_completion(int(job["rules_task"]))
-		_jobs.erase(k)
-		m = job["model"]
-		m.ruled_parts = CityLayoutRuler.land_job(m, job["rules"])
-		CityModel.keep_shared(m)
-		_on_model(m)
-		return
-	if not WorkerThreadPool.is_group_task_completed(int(job["task"])):
-		return
-	WorkerThreadPool.wait_for_group_task_completion(int(job["task"]))
-	m = CityModel.new()
-	m.cfg = cfg
-	m.city_seed = city_seed
-	var recs: Array[CityLayoutRecorder] = job["recs"]
-	var keys: Array[Vector2i] = job["keys"]
-	var rects: Array[Rect2i] = job["rects"]
-	for i in keys.size():
-		m.add_recording(keys[i], rects[i], recs[i])
-	m.finish(true)
-	var rules := m.layout_rules_job()
-	if rules.is_empty():
-		_jobs.erase(k)
-		CityModel.keep_shared(m)
-		_on_model(m)
-		return
-	_jobs[k] = {"model": m, "rules": rules,
-		"rules_task": WorkerThreadPool.add_task(func() -> void: CityLayoutRuler.run_job(rules), true, "CityLayoutRules")}
 
 
 ## Takes model `m` and queues its chunks, nearest the camera first.
@@ -1861,10 +1959,14 @@ func _on_model(m: CityModel) -> void:
 	if network != null and m.terrain != null:
 		set_network(network)  # CITY-A2 step 2: the decal now follows the model's terrain
 	_pending = m.keys()
+	_merge_only = false
 	var at := Vector2(iso.target.x, iso.target.z) if iso != null else Vector2.ZERO
+	var dist := {}  # PERF1/2: each chunk's distance once (the sort asked twice per compare)
+	for ck: Vector2i in _pending:
+		dist[ck] = _chunk_centre(ck).distance_squared_to(at)
 	_pending.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		var da := _chunk_centre(a).distance_squared_to(at)
-		var db := _chunk_centre(b).distance_squared_to(at)
+		var da: float = dist[a]
+		var db: float = dist[b]
 		if not is_equal_approx(da, db):
 			return da < db
 		return a.y < b.y if a.y != b.y else a.x < b.x)
@@ -2380,6 +2482,11 @@ var neon_quads: int = 0
 
 ## Round 26: what the warm street strips need to stay off open ground, highways and the river: {"built": lot -> true (a building stands there), "is_river": Callable(i, j), "zone": lots in or beside an elevated highway or ramp}.
 func warm_strip_context(m: CityModel) -> Dictionary:
+	return strip_context(cfg, m)
+
+
+## PERF2: warm_strip_context as a pure function of the config and the model (the worker neon plan calls it).
+static func strip_context(cfg: CityConfig, m: CityModel) -> Dictionary:
 	var plan := CityPlan.for_seed(m.city_seed)
 	var ras: CityA2Raster = plan.a2
 	var rect: Rect2i = cfg.city_rect
@@ -2424,7 +2531,8 @@ func _build_park_dress(m: CityModel) -> void:
 	if not art_look or not cfg.park_dress_on or m.terrain == null or not can_render():
 		return
 	var zone: Dictionary = warm_strip_context(m)["zone"]
-	var park_list := CityParkKit.parks_in(m.city_seed, cfg.city_rect)
+	var drect := dress_rect(cfg.city_rect, detail_rect)
+	var park_list := CityParkKit.parks_in(m.city_seed, drect)
 	var dress := CityParkDress.plan(cfg, m.city_seed, park_list, zone, CitySolaceParkKit.lot_set(m.city_seed))
 	if cfg.apron_dress_on:
 		# Round 41: the bare lots of the city rect (the bay apron, plazas, empty slabs) are dressed view-side: quay + tree line + warehouses on the apron, lawn with trees elsewhere.
@@ -2452,11 +2560,11 @@ func _build_park_dress(m: CityModel) -> void:
 		# Round 42: an isolated street lot (no street neighbour) in open land is a stub of the layout, drawn as a grey diamond: it is dressed like the bare lots around it.
 		# Round 43: a street lot under a raised deck draws no street quad (the deck is the road), so its ground stayed bare grey; it counts as bare and is dressed with the lots around it.
 		var live_streets := CityApronDress.live_streets(street_set, func(l: Vector2i) -> bool: return cfg.deck_street_dress_on and cfg.ground_deck_classes.has(m.terrain.road_class(l.x, l.y)))
-		var bare := CityApronDress.bare_lots(cfg.city_rect, tall_built, live_streets, park_set, {}, is_w)  # round 42: a lot with only a stub (under 2.5 BU) counts as bare  # round 42: the highway zone's bare lots are dressed too (lawn under the viaduct)
+		var bare := CityApronDress.bare_lots(drect, tall_built, live_streets, park_set, {}, is_w)  # round 42: a lot with only a stub (under 2.5 BU) counts as bare  # round 42: the highway zone's bare lots are dressed too (lawn under the viaduct)
 		for bl: Vector2i in bare:
 			if (ctx["zone"] as Dictionary).has(bl):
 				CityParkDress.no_tree[bl] = true  # lawn, no trees, under and beside the decks
-		var ap := CityApronDress.plan(cfg, m.city_seed, cfg.city_rect, bare, ctx["zone"])
+		var ap := CityApronDress.plan(cfg, m.city_seed, drect, bare, ctx["zone"])
 		var lots_l: Array[Vector2i] = []
 		lots_l.append_array(ap["lawn_lots"])
 		lots_l.append_array(ap["tree_lots"])
@@ -2493,7 +2601,14 @@ func _build_park_dress(m: CityModel) -> void:
 			add_to_layer(&"props", agi)
 			park_dress_nodes.append(agi)
 	# PG6: the few open lots' placeholder props (parking, plaza with a fountain, monument); park lots are K_PARK (the park kit).
-	var olm := CityOpenLotKit.mesh(cfg, CityOpenLotKit.of(m.city_seed), m.terrain)
+	var open_lots := CityOpenLotKit.of(m.city_seed)
+	if detail_rect.size != Vector2i.ZERO:
+		var kept_ol: Dictionary = {}
+		for ol: Vector2i in open_lots:
+			if detail_rect.has_point(ol):
+				kept_ol[ol] = open_lots[ol]
+		open_lots = kept_ol
+	var olm := CityOpenLotKit.mesh(cfg, open_lots, m.terrain)
 	if olm != null:
 		var omi := MeshInstance3D.new()
 		omi.name = "OpenLots"
@@ -2532,6 +2647,9 @@ func _build_neon(m: CityModel) -> void:
 	if not can_render() or not cfg.neon_on or _post == null:
 		return
 	var kit_cfg := CityKitConfigData.shipped()
+	if neon_async and not _neon_planned(m):
+		_start_neon_job(m, kit_cfg)  # PERF2: the plan lands in _process, which builds the neon then
+		return
 	var base := _neon_base_for(m, kit_cfg)
 	var shown: Array[Dictionary] = base["shown"]
 	var quads: Array[Dictionary] = _neon_drop_hidden(base["quads"], base["idx"], "own", PackedInt32Array())
@@ -2584,40 +2702,116 @@ const NEON_PLAN_ONCE := true
 var _neon_base: Dictionary = {}
 
 
-## The neon and kit plans of the buildings this view draws apart from the street camera's hidden set (NEON_PLAN_ONCE), or with
-## that set taken out (the old path); planned again only when that set of buildings changes.
-func _neon_base_for(m: CityModel, kc: CityKitConfigData) -> Dictionary:
-	# Round 39: a building the view does not draw (the wall / pocket skips, the cleared landmark rects) carries no neon: nothing may float over an empty lot.
+## PERF2: true plans this view's neon on a worker (a host sets it before the model lands: the campaign map); the city draws
+## while it plans and the signs appear when it lands. False: planned in place.
+var neon_async: bool = false
+## The plan running on a worker: {"task", "model", "key", "out": [base]} (empty: none).
+var _neon_job: Dictionary = {}
+## One neon / kit plan at a time (CityNeonKit.plan and CityKit208.plan keep statics of their last plan).
+static var _neon_lock := Mutex.new()
+
+
+## The buildings this view's neon is planned for (wall / pocket skips, cleared rects and the detail rect out) and their key.
+func _neon_shown(m: CityModel) -> Dictionary:
 	var shown: Array[Dictionary] = []
 	var idx := PackedInt32Array()
 	for n9 in m.prisms.size():
 		var p9: Dictionary = m.prisms[n9]
 		if (not NEON_PLAN_ONCE and (zr_hidden.has(n9) or zr_flat.has(n9))) or wall_skip.has(n9) or _in_cleared(p9["centre"]) \
-				or (not pocket_lots.is_empty() and pocket_lots.has((p9["cell"] as Rect2i).position) and (p9["cell"] as Rect2i).size == Vector2i.ONE):
+				or (not pocket_lots.is_empty() and pocket_lots.has((p9["cell"] as Rect2i).position) and (p9["cell"] as Rect2i).size == Vector2i.ONE) \
+				or not in_detail(detail_rect, p9["cell"]):
 			continue
 		shown.append(p9)
 		idx.append(n9)
-	var key := [m.get_instance_id(), hash(idx), art_look]
-	if not _neon_base.is_empty() and _neon_base["key"] == key:
+	return {"shown": shown, "idx": idx, "key": [m.get_instance_id(), hash(idx), art_look, detail_rect]}
+
+
+func _neon_planned(m: CityModel) -> bool:
+	return not _neon_base.is_empty() and _neon_base["key"] == _neon_shown(m)["key"]
+
+
+func _start_neon_job(m: CityModel, kc: CityKitConfigData) -> void:
+	var sh := _neon_shown(m)
+	if not _neon_job.is_empty() and _neon_job["key"] == sh["key"]:
+		return
+	_join_neon_job(false)
+	var out: Array = [null]
+	var lamps := lamp_lots.duplicate()
+	var p_art := art_look
+	var p_detail := detail_rect
+	var p_cfg := cfg
+	var task := WorkerThreadPool.add_task(func() -> void:
+		_neon_lock.lock()
+		out[0] = _neon_plan(p_cfg, m, kc, sh, lamps, p_art, p_detail)
+		_neon_lock.unlock(), false, "CityNeonPlan")
+	_neon_job = {"task": task, "model": m, "key": sh["key"], "out": out}
+	set_process(true)
+
+
+## Lands the neon plan job when it is done (`block`: waits for it); builds the neon if it is this view's model's plan.
+func _join_neon_job(build: bool, block: bool = true) -> void:
+	if _neon_job.is_empty():
+		return
+	if not block and not WorkerThreadPool.is_task_completed(int(_neon_job["task"])):
+		return
+	WorkerThreadPool.wait_for_task_completion(int(_neon_job["task"]))
+	var job := _neon_job
+	_neon_job = {}
+	if (job["out"] as Array)[0] != null:
+		_neon_base = (job["out"] as Array)[0]
+	if build and model != null and job["model"] == model:
+		_build_neon(model)
+
+
+## The neon and kit plans of the buildings this view draws apart from the street camera's hidden set (NEON_PLAN_ONCE), or with
+## that set taken out (the old path); planned again only when that set of buildings changes.
+func _neon_base_for(m: CityModel, kc: CityKitConfigData) -> Dictionary:
+	if not _neon_job.is_empty():
+		_join_neon_job(false)
+	var sh := _neon_shown(m)
+	if not _neon_base.is_empty() and _neon_base["key"] == sh["key"]:
 		return _neon_base
+	_neon_lock.lock()
+	_neon_base = _neon_plan(cfg, m, kc, sh, lamp_lots, art_look, detail_rect)
+	_neon_lock.unlock()
+	return _neon_base
+
+
+## The neon and kit plans for the buildings `sh` (_neon_shown) of model `m` (a pure function of its arguments and the corp colours
+## CityCorpColor.prepare set: a worker may run it under _neon_lock).
+static func _neon_plan(p_cfg: CityConfig, m: CityModel, kc: CityKitConfigData, sh: Dictionary, p_lamps: PackedVector2Array, p_art: bool, p_detail: Rect2i) -> Dictionary:
+	var shown: Array[Dictionary] = sh["shown"]
+	var idx: PackedInt32Array = sh["idx"]
+	var key: Array = sh["key"]
 	var plaza_lots: Array = []
 	for pz: Dictionary in m.plazas:
-		plaza_lots.append(pz["lot"])
-	var quads := CityNeonKit.plan(cfg, shown, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots, m.crossings, m.fields)
+		if in_detail(p_detail, Rect2i(pz["lot"], Vector2i.ONE)):
+			plaza_lots.append(pz["lot"])
+	var streets := streets_in(m.streets, p_detail)
+	var crossings: Array[Dictionary] = []
+	for cr: Dictionary in m.crossings:
+		if in_detail(p_detail, Rect2i(cr["lot"], Vector2i.ONE)):
+			crossings.append(cr)
+	var quads := CityNeonKit.plan(p_cfg, shown, streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, plaza_lots, crossings, m.fields)
 	var extra: Array[Dictionary] = []
-	if art_look and cfg.corp_color_on and cfg.r6_look:
-		var sc := warm_strip_context(m)
-		if not cfg.traffic_corp_colour_on:
-			extra.append_array(CityNeonKit.avenue_strips(cfg, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, sc["built"], sc["is_river"], sc["zone"]))
-		extra.append_array(CityNeonKit.masts(cfg, m.prisms))
-		extra.append_array(CityNeonKit.bay_bank(cfg, m.terrain, cfg.city_rect))
+	if p_art and p_cfg.corp_color_on and p_cfg.r6_look:
+		var sc := strip_context(p_cfg, m)
+		if not p_cfg.traffic_corp_colour_on:
+			extra.append_array(CityNeonKit.avenue_strips(p_cfg, streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, sc["built"], sc["is_river"], sc["zone"]))
+		var mast_prisms: Array[Dictionary] = m.prisms
+		if p_detail.size != Vector2i.ZERO:
+			mast_prisms = []
+			for pm: Dictionary in m.prisms:
+				if in_detail(p_detail, pm["cell"]):
+					mast_prisms.append(pm)
+		extra.append_array(CityNeonKit.masts(p_cfg, mast_prisms))
+		extra.append_array(CityNeonKit.bay_bank(p_cfg, m.terrain, dress_rect(p_cfg.city_rect, p_detail)))
 	var kit: Array[Dictionary] = []
 	var kit_own := PackedInt32Array()
 	if NEON_PLAN_ONCE and kc.kit_on and m.fields != null:
-		kit = CityKit208.plan(cfg, kc, shown, m.fields, m.streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, lamp_lots)
+		kit = CityKit208.plan(p_cfg, kc, shown, m.fields, streets, func(l: Vector2) -> float: return m.ground_at(l), m.city_seed, p_lamps)
 		kit_own = CityKit208.last_owner
-	_neon_base = {"key": key, "shown": shown, "idx": idx, "quads": quads, "extra": extra, "kit": kit, "kit_own": kit_own}
-	return _neon_base
+	return {"key": key, "shown": shown, "idx": idx, "quads": quads, "extra": extra, "kit": kit, "kit_own": kit_own}
 
 
 ## `quads` without those of a building the street camera hides or flattens: a quad's building is its `own_key` entry (an index in
@@ -2798,6 +2992,9 @@ func _build_chunk(key: Vector2i) -> void:
 		g.mesh = CityMeshKit.ground_mesh_on(cfg, r, plazas, streets, model.terrain, sink)
 	else:
 		g.mesh = (geo["ground"] as MeshBlueprint).to_mesh() if not geo.is_empty() else CityMeshKit.ground_mesh_of(cfg, area, plazas, streets)
+		if merge_chunks > 0 and not geo.is_empty():
+			entry["ground_arrays"] = (geo["ground"] as MeshBlueprint).arrays  # PERF2: the block merge's copy
+	entry["ground"] = g
 	g.material_override = _ground_mat
 	g.layers = (1 << (WORLD_LAYER - 1)) | (1 << (GROUND_LAYER - 1))
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -2812,6 +3009,9 @@ func _build_chunk(key: Vector2i) -> void:
 		pk.layers = 1 << (WORLD_LAYER - 1)
 		pk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(pk)
+		entry["parks"] = pk
+		if merge_chunks > 0 and not geo.is_empty() and not dressed and geo["parks"] is MeshBlueprint:
+			entry["parks_arrays"] = (geo["parks"] as MeshBlueprint).arrays  # PERF2: the block merge's copy
 	var lm: ArrayMesh = (MeshBlueprint.realize(geo["lanes"]) as ArrayMesh) if not geo.is_empty() else CityMeshKit.lane_mesh_of(cfg, streets, model.terrain)
 	if lm != null:
 		var l := MeshInstance3D.new()
@@ -2822,7 +3022,11 @@ func _build_chunk(key: Vector2i) -> void:
 		l.layers = (1 << (WORLD_LAYER - 1)) | (1 << (GROUND_LAYER - 1))
 		l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(l)
+		entry["lanes"] = l
+		if merge_chunks > 0 and not geo.is_empty() and geo["lanes"] is MeshBlueprint:
+			entry["lanes_arrays"] = (geo["lanes"] as MeshBlueprint).arrays  # PERF2: the block merge's copy
 	_chunks[key] = entry
+	_merge_mark(key)
 
 
 ## NA-23: prism index -> [MultiMesh, instance index] of its building instance, and the packed INSTANCE_CUSTOM.w the street
@@ -2847,6 +3051,11 @@ func prism_w(prism: int) -> float:
 
 
 func _write_prism_w(prism: int, w: float) -> void:
+	var mt: Array = _merged_of.get(prism, [])
+	if not mt.is_empty() and is_instance_valid(mt[0]) and int(mt[1]) < (mt[0] as MultiMesh).instance_count:
+		var mc: Color = (mt[0] as MultiMesh).get_instance_custom_data(int(mt[1]))
+		mc.a = w
+		(mt[0] as MultiMesh).set_instance_custom_data(int(mt[1]), mc)
 	var at: Array = _inst_of.get(prism, [])
 	if at.is_empty() or not is_instance_valid(at[0]):
 		return
@@ -3033,6 +3242,173 @@ func _free_chunk(key: Vector2i) -> void:
 		return
 	(e["node"] as Node).queue_free()
 	_chunks.erase(key)
+	_merge_mark(key)
+
+
+# --- PERF2: block merge (the map's draw calls) ----------------------------------------------------------------------------
+
+## PERF2 (designer 2026-11-23: keep everything smooth): with merge_chunks > 0 (a host sets it before the model lands: the campaign
+## map), once every chunk is built the building families (near and far), ground, parks and lanes of each block of merge_chunks x
+## merge_chunks chunks draw as one node each, the chunks' own nodes hidden (~14k building draws -> ~1k on the map). A chunk built
+## again or freed takes its block apart (its chunks draw their own nodes) until the block is merged again. 0: no merge.
+var merge_chunks: int = 0
+## Blocks to merge (block key -> true), the merged nodes (block key -> Node3D), and prism -> [MultiMesh, index] in a merged node.
+var _merge_dirty: Dictionary = {}
+var _merged: Dictionary = {}
+var _merged_of: Dictionary = {}
+var _merged_prisms: Dictionary = {}
+## True while the view processes only to merge blocks (the chunks are built: model_ready is not emitted again).
+var _merge_only: bool = false
+## Blocks merged a frame.
+const MERGE_PER_FRAME := 3
+
+
+func _block_of(key: Vector2i) -> Vector2i:
+	return Vector2i(floori(float(key.x) / merge_chunks), floori(float(key.y) / merge_chunks))
+
+
+## The built chunks of block `b`, in row order.
+func _block_keys(b: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for dy in merge_chunks:
+		for dx in merge_chunks:
+			var k := b * merge_chunks + Vector2i(dx, dy)
+			if _chunks.has(k):
+				out.append(k)
+	return out
+
+
+## Chunk `key` changed: its block draws from the chunks again and waits for a merge.
+func _merge_mark(key: Vector2i) -> void:
+	if merge_chunks <= 0:
+		return
+	var b := _block_of(key)
+	_unmerge(b)
+	_merge_dirty[b] = true
+	if not is_processing() and model != null and can_render():
+		_merge_only = true
+		set_process(true)
+
+
+func _unmerge(b: Vector2i) -> void:
+	var n: Node = _merged.get(b)
+	if n == null:
+		return
+	_merged.erase(b)
+	n.queue_free()
+	for p: int in _merged_prisms.get(b, PackedInt32Array()):
+		_merged_of.erase(p)
+	_merged_prisms.erase(b)
+	for key in _block_keys(b):
+		var e: Dictionary = _chunks[key]
+		for d: String in ["families", "far_families"]:
+			for mi: MultiMeshInstance3D in (e.get(d, {}) as Dictionary).values():
+				mi.visible = true
+		for part: String in ["ground", "parks"]:
+			if e.has(part) and is_instance_valid(e[part]):
+				(e[part] as Node3D).visible = true
+		if e.has("lanes") and is_instance_valid(e["lanes"]):
+			(e["lanes"] as Node3D).visible = not whole_look
+
+
+## Merges up to MERGE_PER_FRAME waiting blocks (row order).
+func _merge_some() -> void:
+	var keys: Array = _merge_dirty.keys()
+	keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y if a.y != b.y else a.x < b.x)
+	for i in mini(keys.size(), MERGE_PER_FRAME):
+		_merge_dirty.erase(keys[i])
+		_merge_block(keys[i])
+
+
+func _merge_block(b: Vector2i) -> void:
+	_unmerge(b)
+	var keys := _block_keys(b)
+	if keys.is_empty():
+		return
+	var root := Node3D.new()
+	root.name = "Merged_%d_%d" % [b.x, b.y]
+	var prisms := PackedInt32Array()
+	# Building families: one MultiMesh per (near / far, family) from the chunks' instance copies.
+	var groups := {}
+	for key in keys:
+		var e: Dictionary = _chunks[key]
+		for d: String in ["families", "far_families"]:
+			var fams: Dictionary = e.get(d, {})
+			for fk: int in fams:
+				var mi: MultiMeshInstance3D = fams[fk]
+				if not mi.has_meta(&"merge_buf"):
+					continue
+				var gk := "%s|%d" % [d, fk]
+				if not groups.has(gk):
+					groups[gk] = []
+				(groups[gk] as Array).append(mi)
+	var gkeys: Array = groups.keys()
+	gkeys.sort_custom(func(a: String, b: String) -> bool: return a < b)
+	for gk: String in gkeys:
+		var mis: Array = groups[gk]
+		var first: MultiMeshInstance3D = mis[0]
+		var buf := PackedFloat32Array()
+		var count := 0
+		var box := AABB()
+		var m2 := MultiMesh.new()
+		m2.transform_format = MultiMesh.TRANSFORM_3D
+		m2.use_colors = true
+		m2.use_custom_data = true
+		m2.mesh = first.multimesh.mesh
+		for mi: MultiMeshInstance3D in mis:
+			var ids: PackedInt32Array = mi.get_meta(&"merge_ids")
+			for i in ids.size():
+				_merged_of[ids[i]] = [m2, count + i]
+			prisms.append_array(ids)
+			buf.append_array(mi.get_meta(&"merge_buf"))
+			box = mi.multimesh.custom_aabb if count == 0 else box.merge(mi.multimesh.custom_aabb)
+			count += ids.size()
+		m2.instance_count = count
+		m2.buffer = buf
+		m2.custom_aabb = box
+		var mi2 := MultiMeshInstance3D.new()
+		mi2.name = gk.replace("|", "_")
+		mi2.multimesh = m2
+		mi2.material_override = first.material_override
+		mi2.layers = first.layers
+		mi2.cast_shadow = first.cast_shadow
+		mi2.set_meta(&"merge_fam", [gk.begins_with("far"), int(gk.get_slice("|", 1))])
+		root.add_child(mi2)
+		for mi: MultiMeshInstance3D in mis:
+			mi.visible = false
+	# Ground, parks and lanes: one mesh each from the chunks' worker-built arrays (chunks without them keep their own node).
+	for part: String in ["ground", "parks", "lanes"]:
+		var arrs: Array = []
+		var nodes: Array[Node3D] = []
+		for key in keys:
+			var e: Dictionary = _chunks[key]
+			if e.has(part + "_arrays") and e.has(part) and is_instance_valid(e[part]):
+				arrs.append(e[part + "_arrays"])
+				nodes.append(e[part])
+		if nodes.size() < 2:
+			continue
+		var cat := CityMeshKit.concat_arrays(arrs)
+		if cat.is_empty():
+			continue
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cat)
+		var src := nodes[0] as GeometryInstance3D
+		var gm := MeshInstance3D.new()
+		gm.name = "Merged_" + part
+		gm.mesh = am
+		gm.material_override = src.material_override
+		gm.layers = (src as VisualInstance3D).layers
+		gm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		gm.visible = part != "lanes" or not whole_look
+		root.add_child(gm)
+		for nd in nodes:
+			nd.visible = false
+	_merged[b] = root
+	_merged_prisms[b] = prisms
+	layer(&"buildings").add_child(root)
+	for p: int in prisms:
+		if _w_over.has(p):
+			_write_prism_w(p, float(_w_over[p]))
 
 
 ## AAA-2 (MATERIAL_SPEC 3): selects the prisms that draw with their own fgrid facet geometry (`NetrunFgrid`: flat triangles of
@@ -3088,7 +3464,8 @@ func _add_families(key: Vector2i, node: Node3D, ids_all: PackedInt32Array, out: 
 		mm.use_custom_data = true
 		mm.mesh = CityMeshKit.family_mesh(cfg, fk, lod)
 		mm.instance_count = ids.size()
-		mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, ids, _inks, model.city_seed, art_look, true)
+		var buf := CityMeshKit.instance_buffer(cfg, model.prisms, ids, _inks, model.city_seed, art_look, true)
+		mm.buffer = buf
 		# A buffer written whole does not refresh the MultiMesh's bounds: the chunk's box
 		# (its prisms) is the cull box.
 		mm.custom_aabb = model.chunk_aabb(key)
@@ -3102,6 +3479,9 @@ func _add_families(key: Vector2i, node: Node3D, ids_all: PackedInt32Array, out: 
 		mi.material_override = _building_mat
 		mi.layers = 1 << (WORLD_LAYER - 1)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if merge_chunks > 0:
+			mi.set_meta(&"merge_buf", buf)  # PERF2: the block merge reads the instances from here (a MultiMesh buffer read is a GPU readback)
+			mi.set_meta(&"merge_ids", ids)
 		node.add_child(mi)
 		out[fk] = mi
 
@@ -3114,6 +3494,11 @@ func _apply_building_lod() -> void:
 		var far: Dictionary = _chunks[key].get("far_families", {})
 		for fk: int in far:
 			(far[fk] as MultiMeshInstance3D).multimesh.mesh = CityMeshKit.family_mesh(cfg, fk, CityLod.far_level(cfg, building_lod))
+	for b: Vector2i in _merged:
+		for c: Node in (_merged[b] as Node).get_children():
+			if c.has_meta(&"merge_fam"):
+				var mf: Array = c.get_meta(&"merge_fam")
+				(c as MultiMeshInstance3D).multimesh.mesh = CityMeshKit.family_mesh(cfg, int(mf[1]), CityLod.far_level(cfg, building_lod) if bool(mf[0]) else building_lod)
 	if not _holo_outline_req.is_empty():
 		_rebuild_holo_outlines()  # RV5: the outline copies take the new level's meshes
 

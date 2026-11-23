@@ -744,6 +744,47 @@ static func instance_buffer(cfg: CityConfig, prisms: Array[Dictionary], idx: Pac
 
 ## PERF1: a quad's two triangles (corner indices 0..3) and its corner UVs, in the order the SurfaceTool passes used.
 const QUAD_TRIS: PackedInt32Array = [0, 1, 2, 0, 2, 3]
+
+
+## PERF2: the surface arrays of `parts` (Mesh.ARRAY_* sets of one primitive, as add_surface_from_arrays takes them) as one set: every
+## array appended in order, the indices offset by the vertices before them. [] when the sets differ in which arrays they hold, an
+## index array is missing in some, a custom array or bones are used, or no set has a vertex.
+static func concat_arrays(parts: Array) -> Array:
+	var live: Array = []
+	for a: Array in parts:
+		if a.size() > Mesh.ARRAY_VERTEX and a[Mesh.ARRAY_VERTEX] != null and not (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
+			live.append(a)
+	if live.is_empty():
+		return []
+	var first: Array = live[0]
+	for a: Array in live:
+		if a.size() != first.size():
+			return []
+		for i in a.size():
+			if (a[i] == null) != (first[i] == null):
+				return []
+	for i in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+		if i < first.size() and first[i] != null:
+			return []
+	var out: Array = []
+	out.resize(first.size())
+	var base := 0
+	for a: Array in live:
+		var nv := (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		for i in a.size():
+			if a[i] == null:
+				continue
+			if i == Mesh.ARRAY_INDEX:
+				var idx: PackedInt32Array = a[i]
+				var shifted := idx.duplicate()
+				if base != 0:
+					for j in shifted.size():
+						shifted[j] += base
+				out[i] = shifted if out[i] == null else (out[i] as PackedInt32Array) + shifted
+			else:
+				out[i] = a[i].duplicate() if out[i] == null else out[i] + a[i]
+		base += nv
+	return out
 const QUAD_UVS: PackedVector2Array = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 
 

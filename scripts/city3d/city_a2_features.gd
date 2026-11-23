@@ -25,7 +25,7 @@ const ORDER: Array[String] = ["roads", "road_glow", "wall_light", "ramps", "flyo
 static func make(cfg: CityConfig, plan: CityPlan, ground_mat: Material, lane_mat: Material, water_mat: Material) -> CityA2Features:
 	var f := CityA2Features.new()
 	f.name = "A2Features"
-	var b := build(cfg, plan)
+	var b := built(cfg, plan)
 	f.parts = b["parts"]
 	f.hidden = b["hidden"]
 	f.gates = b["gates"]
@@ -49,9 +49,77 @@ static func make(cfg: CityConfig, plan: CityPlan, ground_mat: Material, lane_mat
 	return f
 
 
+## PERF2: `build` kept per config and plan (the map and the street views draw the same city: ~1.8 s once instead of per view);
+## the meshes are shared read-only. The last BUILT_KEEP plans.
+static var _built: Dictionary = {}
+const BUILT_KEEP := 2
+
+
+static func built(cfg: CityConfig, plan: CityPlan) -> Dictionary:
+	var key := "%s|%d" % [cfg.resource_path, plan.get_instance_id()]
+	if _data_jobs.has(key):
+		var job: Dictionary = _data_jobs[key]
+		WorkerThreadPool.wait_for_task_completion(int(job["task"]))
+		_data_jobs.erase(key)
+		if (job["out"] as Array)[0] != null:
+			if _built.size() >= BUILT_KEEP:
+				_built.erase(_built.keys()[0])
+			_built[key] = realize((job["out"] as Array)[0])
+	if cfg.resource_path == "" or not _built.has(key):
+		var b := build(cfg, plan)
+		if cfg.resource_path == "":
+			return b
+		if _built.size() >= BUILT_KEEP:
+			_built.erase(_built.keys()[0])
+		_built[key] = b
+	return _built[key]
+
+
+## PERF2: feature arrays building on a worker (key -> {"task", "out": [build_data result]}).
+static var _data_jobs: Dictionary = {}
+
+
+## PERF2: starts `plan`'s feature arrays (build_data: plain arrays, no mesh) on a worker unless they are built or building; `built`
+## joins them and makes the meshes. BGame calls it once the campaign's model is in (~1.8 s off the map's first frame).
+static func prefetch(cfg: CityConfig, plan: CityPlan) -> void:
+	if cfg.resource_path == "" or plan == null:
+		return
+	var key := "%s|%d" % [cfg.resource_path, plan.get_instance_id()]
+	if _built.has(key) or _data_jobs.has(key):
+		return
+	var out: Array = [null]
+	var task := WorkerThreadPool.add_task(func() -> void: out[0] = build_data(cfg, plan), false, "CityA2Features")
+	_data_jobs[key] = {"task": task, "out": out}
+
+
+## PERF2 / QUIT1: joins every feature job still running (the game's exit).
+static func finish_jobs() -> void:
+	for key: String in _data_jobs.keys():
+		WorkerThreadPool.wait_for_task_completion(int(_data_jobs[key]["task"]))
+	_data_jobs.clear()
+
+
 ## The feature meshes of `plan`: {"parts": name -> {"mesh", "lane", "quads"}, "hidden": int, "gates": int}. Empty parts
 ## (no A2) when the plan has no raster.
 static func build(cfg: CityConfig, plan: CityPlan) -> Dictionary:
+	return realize(build_data(cfg, plan))
+
+
+## PERF2: `build_data`'s arrays made into the meshes `build` gives (main thread).
+static func realize(d: Dictionary) -> Dictionary:
+	var parts: Dictionary = {}
+	for k: String in d["parts"]:
+		var p: Dictionary = d["parts"][k]
+		var mesh: ArrayMesh = null
+		if not (p["arrays"] as Array).is_empty():
+			mesh = ArrayMesh.new()
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, p["arrays"])
+		parts[k] = {"mesh": mesh, "lane": p["lane"], "quads": p["quads"]}
+	return {"parts": parts, "hidden": d["hidden"], "gates": d["gates"], "deck_lanes": d["deck_lanes"]}
+
+
+## PERF2: `build` as plain arrays ({"parts": name -> {"arrays", "lane", "quads"}, ...}): no mesh, so a worker thread may run it.
+static func build_data(cfg: CityConfig, plan: CityPlan) -> Dictionary:
 	var acc := {}
 	for k: String in ORDER:
 		acc[k] = _Acc.new(k in ["road_glow", "rail_glow", "wall_light", "hwy_light"])
@@ -70,7 +138,7 @@ static func build(cfg: CityConfig, plan: CityPlan) -> Dictionary:
 		out["deck_lanes"] = ctx.deck_lanes
 	for k: String in ORDER:
 		var a: _Acc = acc[k]
-		out["parts"][k] = {"mesh": a.commit(), "lane": a.lane, "quads": a.quads}
+		out["parts"][k] = {"arrays": a.commit_arrays(), "lane": a.lane, "quads": a.quads}
 	return out
 
 
@@ -219,6 +287,14 @@ class _Acc:
 		if not lane:
 			st.generate_normals()
 		return st.commit()
+
+	## PERF2: the surface arrays `commit` would make its mesh of ([] when empty); no RenderingServer call.
+	func commit_arrays() -> Array:
+		if quads == 0:
+			return []
+		if not lane:
+			st.generate_normals()
+		return st.commit_to_arrays()
 
 
 ## True when segment a-b (metres) runs inside one of `tunnels` (its midpoint within `tol` metres of a tunnel polyline).

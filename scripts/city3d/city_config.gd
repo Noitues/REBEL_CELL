@@ -496,6 +496,14 @@ func _init() -> void:
 @export var bay_bank_half_lots: float = 0.06
 ## Round 39: park dressing (CityParkDress): on, the least connected park lots to dress, the share of park lots left as tree-free clearings, path half width (lots) / colour / lit core colour, pond colour.
 @export var park_dress_on: bool = true
+## PERF2 (designer 2026-11-23): the campaign views (map, netrun street) dress only the lots of the site network's box grown by
+## `detail_margin_lots` (CityView3D.detail_rect): outside it the buildings, ground, roads and lamps stay; the neon, kit signs and
+## the park / bare-lot / open-lot dressing are not built. Off: every view dresses the whole city.
+@export var detail_zone_on: bool = true
+@export var detail_margin_lots: int = 16
+## PERF2: the campaign map draws each block of this many x this many chunks as one node per building family / ground / parks /
+## lanes once its city is built (CityView3D.merge_chunks; ~25k draw calls -> a few thousand). 0: every chunk draws its own.
+@export var map_merge_chunks: int = 8
 @export var park_dress_min_lots: int = 20
 @export var park_clearing_share: float = 0.22
 @export var park_path_half_lots: float = 0.1

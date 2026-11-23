@@ -178,6 +178,21 @@ func site_place(id: String) -> Dictionary:
 	return places.get(site_keys.get(id, -1), {})
 
 
+## PERF2: the lots of the campaign's site network: every station place's cell, our HQ and the corp HQ (empty rect: none).
+func network_box() -> Rect2i:
+	var box := Rect2i()
+	var keys: Array = places.keys()
+	keys.sort_custom(func(a: int, b: int) -> bool: return a < b)
+	for k in keys:
+		var cell: Rect2i = (places[k] as Dictionary).get("cell", Rect2i())
+		if cell.size != Vector2i.ZERO:
+			box = cell if box.size == Vector2i.ZERO else box.merge(cell)
+	for r: Rect2i in [home_rect, corp_rect]:
+		if r.size != Vector2i.ZERO:
+			box = r if box.size == Vector2i.ZERO else box.merge(r)
+	return box
+
+
 func _lay_stations(sites: Array) -> void:
 	var home_c: Vector2 = Vector2(home_rect.position) + Vector2(home_rect.size) * 0.5
 	var corp_c: Vector2 = Vector2(corp_rect.position) + Vector2(corp_rect.size) * 0.5

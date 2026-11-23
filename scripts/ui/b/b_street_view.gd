@@ -126,6 +126,8 @@ func _ensure_city() -> void:
 	_city = CityView3D.new()
 	_city.name = "StreetCity"
 	_city.city_seed = want
+	_city.detail_rect = detail_rect_of(gs)  # PERF2: dressed only around the site network
+	_city.neon_async = true  # PERF2: the street's neon plans on a worker during the jack-in
 	# Art (RC3 plate view): the street netrun look (as the plate fixture), not the city map's art districts
 	_city.art_look = not CityView3D.CONFIG.zr_net_plate_on
 	_city.size = Vector2i(_view_size() * (BStreetStage.REF_VIEW.x / _view_size().x))

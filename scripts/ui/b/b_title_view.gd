@@ -42,6 +42,8 @@ var more_rows: Dictionary = {}
 var page: Control = null
 var _overlay: Control = null
 var _confirm: ConfirmDialog = null
+## PERF2: the seed OVERTHROW offers (from the clock when the title opens; its city is prefetched).
+var next_seed: int = DEFAULT_SEED
 
 
 ## Builds the title for game root `g`.
@@ -49,6 +51,10 @@ func setup(g: BGame) -> void:
 	game = g
 	UiTheme.apply(self)
 	summary = BTitleSummary.of_file(game.save_path)
+	next_seed = _fresh_seed()
+	game.prefetch_city(next_seed)  # PERF2: the campaign's city builds on worker threads while the title shows
+	if not summary.is_empty():
+		game.prefetch_city(int(summary["seed"]))
 	_build_backdrop()
 	ticker = OnAirTicker.new(_ticker_words())
 	ticker.anchor_left = 0.0
@@ -78,7 +84,7 @@ func press_new() -> void:
 		return
 	seed_edit = LineEdit.new()
 	seed_edit.name = "Seed"
-	seed_edit.text = str(_fresh_seed())
+	seed_edit.text = str(next_seed)
 	seed_edit.select_all_on_focus = true
 	var d := ConfirmDialog.new(tr("SEED"), "START", "CANCEL", "NEW CAMPAIGN")
 	d.add_field(seed_edit)

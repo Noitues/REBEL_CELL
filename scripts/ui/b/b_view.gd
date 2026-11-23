@@ -20,6 +20,16 @@ const PANEL := Palette.DESK_DARK
 var gs: BCampaignSession = null
 
 
+## PERF2: the lots a campaign view's city dresses in full (CityView3D.detail_rect): the site network's box grown by the city
+## config's margin; the whole city (empty rect) with the zone off or no city map.
+static func detail_rect_of(p_gs: BCampaignSession) -> Rect2i:
+	var cfg: CityConfig = CityView3D.CONFIG
+	if p_gs == null or p_gs.city == null or not cfg.detail_zone_on:
+		return Rect2i()
+	var box: Rect2i = p_gs.city.network_box()
+	return Rect2i() if box.size == Vector2i.ZERO else box.grow(cfg.detail_margin_lots)
+
+
 ## Re-reads the session and redraws (BGame calls it after every applied move).
 func refresh(p_gs: BCampaignSession) -> void:
 	gs = p_gs

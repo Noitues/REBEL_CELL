@@ -224,6 +224,7 @@ func show_title() -> void:
 func new_campaign(p_seed: int) -> void:
 	_drop_street_bg()
 	BView.free_buried()
+	join_city(p_seed)
 	gs = BCampaignSession.new_campaign(p_seed, null, null, BCitySource.maker())
 	_msg.text = ""
 	refresh()
@@ -271,6 +272,8 @@ func load_game() -> bool:
 		_msg.text = tr("No save yet.")
 		return false
 	var d: Variant = BCampaignSave.from_text(FileAccess.get_file_as_string(save_path))
+	if d is Dictionary and (d as Dictionary).has("seed"):
+		join_city(int(d["seed"]))
 	var g: Variant = BCampaignSave.load_save(d, null, null, BCitySource.maker())
 	if not (g is BCampaignSession):
 		_msg.text = tr("This save cannot be loaded.")
@@ -280,6 +283,48 @@ func load_game() -> bool:
 	_msg.text = ""
 	refresh()
 	return true
+
+
+## PERF2: the city seed campaign seed `p_seed` builds its city on (BCampaignSession.new_campaign's), or 0 without a city.
+static func city_seed_of(p_seed: int) -> int:
+	var cc := load(BCityConfigData.CONFIG_PATH) as BCityConfigData
+	if cc == null or not cc.city_mode or not CityView3D.can_render():
+		return 0
+	return RngStreams.city_seed_for(maxi(1, p_seed))
+
+
+## PERF2: starts campaign seed `p_seed`'s city model on worker threads (the title, for the seed it shows and the save's), so a
+## new campaign or a continue finds it built instead of building it on the main thread (~7 s).
+func prefetch_city(p_seed: int) -> void:
+	var cs := city_seed_of(p_seed)
+	if cs != 0:
+		CityView3D.prefetch_model(CityView3D.CONFIG, cs, false)
+		if not _prefetching.has(cs):
+			_prefetching.append(cs)
+		set_process(true)
+
+
+## PERF2: the city seeds whose prefetched model is still building (moved on a step a frame: the layout rules start on a worker as
+## soon as the recordings are done, so a new campaign finds the model built).
+var _prefetching: Array[int] = []
+
+
+func _process(_d: float) -> void:
+	for cs: int in _prefetching.duplicate():
+		if CityView3D.advance_model_job(CityView3D.CONFIG, cs) != null or not CityView3D.model_job_running(CityView3D.CONFIG, cs):
+			_prefetching.erase(cs)
+	if _prefetching.is_empty():
+		set_process(false)
+
+
+## PERF2: waits for campaign seed `p_seed`'s prefetched city model (none running: nothing; the campaign builds it).
+func join_city(p_seed: int) -> void:
+	var cs := city_seed_of(p_seed)
+	if cs != 0 and CityView3D.model_job_running(CityView3D.CONFIG, cs):
+		CityView3D.join_model(CityView3D.CONFIG, cs)
+	if cs != 0:
+		CityView3D.prefetch_facade(CityView3D.CONFIG, CityModel.shared_if_built(CityView3D.CONFIG, cs))
+		CityA2Features.prefetch(CityView3D.CONFIG, CityPlan.for_seed(cs))
 
 
 ## Seeded restart of the current fight (the campaign replays from its seed to the fight's first move).
