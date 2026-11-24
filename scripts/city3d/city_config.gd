@@ -1480,6 +1480,13 @@ func _init() -> void:
 @export var solace_park_features: Vector2 = Vector2(0.22, 0.6)
 @export var solace_park_feature_r: Vector2 = Vector2(1.7, 2.6)
 @export var solace_park_tree_share: float = 0.95
+## SOLACE PARK A (designer 2026-11-23, "treat Solace park like NYC central park"): tree clumps per Solace park lot; the weights
+## of the tree types (CityParkKit.SPECIES: round, conifer, columnar, spreading) and each type's colour multiplier; meadows:
+## a lot stays open lawn where the terrain noise (sampled at `solace_meadow.x` per lot) is under `solace_meadow.y`.
+@export var solace_park_clumps: int = 4
+@export var solace_tree_species: PackedFloat32Array = PackedFloat32Array([0.35, 0.25, 0.2, 0.2])
+@export var solace_tree_tint: PackedColorArray = PackedColorArray([Color(1, 1, 1), Color(0.55, 0.75, 0.8), Color(1.15, 1.2, 0.75), Color(0.8, 0.9, 0.75)])
+@export var solace_meadow: Vector2 = Vector2(0.18, 0.32)
 @export var solace_park_tree_colors: Array[Color] = [Color(0.12, 0.40, 0.16), Color(0.17, 0.48, 0.19), Color(0.10, 0.34, 0.18)]
 @export var solace_plinth_top: float = 2.0
 @export var solace_plinth_tiers: PackedFloat32Array = PackedFloat32Array([1.0, 0.843, 0.686])

@@ -33,8 +33,8 @@ roof_tar_k = 0.35
 roof_clean = Color(0.4, 0.42, 0.48, 1)
 corp_wealth = 0.8
 facet_cell_m = 3.4
-facet_jitter = Vector2(0.04, 0.28)
-grime_age = 1.1
+facet_jitter = Vector2(0, 0)
+grime_age = 0.01
 splash_m = 5.0
 splash_dark = 0.45
 streak_per_10m = 1.4
@@ -46,10 +46,10 @@ crown_share = 0.12
 crown_dark = 0.18
 patch_share = 0.14
 patch_land = Array[StringName]([&"informal", &"residential_low", &"mixed"])
-ramp_shadow = Color(0.13, 0.1, 0.2, 1)
-ramp_mid = Color(0.34, 0.27, 0.42, 1)
-ramp_lit = Color(0.66, 0.54, 0.66, 1)
-albedo_glow = 0.1
+ramp_shadow = Color(0.12, 0.09, 0.145, 1)
+ramp_mid = Color(0.235, 0.208, 0.298, 1)
+ramp_lit = Color(0.39, 0.333, 0.455, 1)
+albedo_glow = 0.0
 win_families = {
 &"warm": Color(1, 0.68, 0.36, 1),
 &"neutral": Color(1, 0.85, 0.6, 1),
@@ -98,7 +98,7 @@ win_group = {
 age_k = {
 &"res": Vector2(1.15, 0.9), &"office": Vector2(0.8, 1.15), &"corp": Vector2(1, 1.1), &"ind": Vector2(1, 0.85), &"civic": Vector2(0.9, 1)
 }
-lit_max = 0.92
+lit_max = 0.25
 floor_reroll = 0.3
 window_reroll = 0.08
 crest_red_share = 0.2
@@ -117,12 +117,12 @@ win_grid_m = {
 win_dark_groups = Array[StringName]([&"office", &"corp"])
 unlit_glass = Color(0.07, 0.1, 0.16, 1)
 win_first_m = 3.2
-grime_gain = 1.6
+grime_gain = 0.2
 landmark_ramp_corps = Array[StringName]([&"rebel_cell"])
 ; fill3 (art, round 3): keep half the building's own hue under the swatch (the panel credited "before"'s per-building violet / teal / mauve),
 ; halve the look's window emission (fill2's lit walls read blown-out white), a mauve-violet ramp and mullioned office / corp panes.
-body_keep = 0.6
-win_emit_k = 0.5
+body_keep = 0.4
+win_emit_k = 0.3
 ; fill4 (art, round 4): glass and concrete swatches warmed to plum glass and tan concrete (the recipe's blue glass made the tower poses
 ; read navy; the city grade (G1) is off at tier 2, so the cool district tint was not the cause); office / corp windows sparser, wider and
 ; warmer (fill3's dense cool grids read as grey static); 60 % body hue kept.

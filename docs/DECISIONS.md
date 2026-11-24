@@ -16084,3 +16084,39 @@ procedurally generated?"
   major landmarks and highways and terrains and such." `city_a2_night` = density and layout reference (the generator
   already reads its planner city, `content/city/city_A2.json`: districts, HQ slots, highways, terrain; density is held by
   CityPlateCensus against the plate's 14,640 buildings); the round 33 title plate = the look.
+- Designer (2026-11-23, on the first title look renders): "Agree with your findings. Also ditch the red light roof lights,
+  they are too much and detract from the city. For the title screen lets find a camera angle that frames the HQ building
+  but gets more city than park in view." Roof lights off everywhere: the antenna-mast tips (`r6_mast_share` 0) and the
+  red aviation blinks (`aviation_count` 0). Findings agreed: night lighting, neon roof trim, denser stepped blocks next.
+- Title camera (designer 2026-11-23, from eight rendered angles A-H, `docs/art_review/title_angles_A_H.png`): "G, but pan it
+  so the HQ building is clearly in view around the UI." G = yaw 270 (looking straight down a street axis), ortho 1800;
+  CityBackdropLook gained `yaw_deg` (below 0 = the city's own yaw) for it.
+- City density (designer 2026-11-23): "Up the density of the entire city. Complete density, then cut in the roads removing
+  only the affected buildings. Same for rivers. Only park is the Solace HQ round park. I also want more trees, tree types,
+  etc. treat Solace park like NYC central park." Target: every land lot built; roads and rivers carved through, removing only
+  the buildings they cross; every other park, plaza and open lot goes; the Solace HQ round park becomes a Central-Park-like
+  park (dense varied trees, paths, water). Default taken (designer to confirm): the green hills and mountains outside the
+  ring stay terrain (the 2026-11-21 "keep as green hills and mountains" ruling); they are not parks.
+- Title camera, revised (designer 2026-11-23, after the G pans): "Change that doesn't look right. Try option B for title
+  screen city angle." B = yaw 315, ortho 2200 (shown with the HQ in the bottom-right corner); rendered as is and panned so
+  the HQ shows above the profile panel.
+- Title camera, final (designer 2026-11-23): "B panned looks good." yaw 315, ortho 2200, anchor (0.86, 0.6): the Solace
+  helix above the profile panel (`docs/art_review/title_angle_B.png`).
+- Density, again (designer 2026-11-23, on the first dense render): "drop all city parks (not Solace HQ park), monuments, etc,
+  and fill all with city. Still seeing too much green. Its a metropolis." Every remaining green or open lot inside the city
+  (hillside and steep ground inside the ring, leftover lots dressed as lawn, monuments) gets buildings; only the Solace HQ
+  park stays green (the hills outside the ring stay terrain, the 2026-11-21 default).
+
+### 2026-11-23 — Solace plinth never clipped; city built coverage-first (designer)
+- Designer: "for the central park, make sure the solace platform does not get clipped". Cause: the plinth is flat at
+  its centre's ground height while the park ground climbs behind it, so the lawn buried its back half (before and after
+  the park change). Fix: PLINTH PAD — the terrain round Solace's A2 HQ spot is level within `city_sol_pad.x` = 9 lots
+  (plinth ~3 lots + the HQ's 4-lot jitter) and blends back over `.y` = 4 lots (`CampaignConfigData.city_sol_pad`,
+  `CityA2Terrain._pad_*`). Seed-free, so the shared terrain cache stays valid.
+- Designer (with a capture of empty flat lots by the highway): "Why are there these blank areas on the city density?
+  Guessing those were parks, ensure that they get completely filled in. Consider restarting the city build with a
+  complete city coverage, then replace areas with the pre-defined corporations, roads, highways, rivers, etc. Then
+  update the city color randomness. May help avoid this onesie-twosie updates". Taken as: (1) the build starts from
+  every land lot built; (2) only the A2 fixed pieces carve it (corp HQ lots, Solace park, streets, highway decks and
+  ramps, rivers, water, the out-of-ring hills); (3) a coverage check (no land lot inside the ring empty without a
+  named carve reason) becomes a test; (4) then the building color randomness is re-tuned over the full city.

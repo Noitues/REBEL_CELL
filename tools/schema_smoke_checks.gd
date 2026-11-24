@@ -68,7 +68,13 @@ func _city_a2_config() -> int:
 		cfg.city_a2_height_spike)
 	if d.city_a2_cliff != 0.0 or d.city_a2_sink_share != 0.0 or d.city_a2_coast_setback != 0 or d.city_a2_prune_streets != 0 \
 			or d.city_a2_coast_smooth != 0.0 or d.city_a2_dwindle.z != 0.0 or d.city_a2_height_spike.x != 0.0: fails += 1
-	if absf(cfg.city_a2_cliff - 14.0 * 10.101) > 0.5 or cfg.city_a2_coast_setback != 2 or cfg.city_a2_prune_streets != 1 or cfg.city_a2_coast_smooth != 2.0: fails += 1
+	# DENSITY (designer 2026-11-23, "Its a metropolis"): plan parks, steep ring ground and Solace park blocks default to the
+	# old city (true / false / true); the shipped config builds over the parks and the steep ring ground and keeps the
+	# Solace park open (false / true / false).
+	print("CITY-A2 DENSITY (expect false true false): ", cfg.city_a2_plan_parks, " ", cfg.city_a2_ring_builds_steep, " ", cfg.city_sol_park_blocks)
+	if not d.city_a2_plan_parks or d.city_a2_ring_builds_steep or not d.city_sol_park_blocks \
+			or cfg.city_a2_plan_parks or not cfg.city_a2_ring_builds_steep or cfg.city_sol_park_blocks: fails += 1
+	if absf(cfg.city_a2_cliff - 14.0 * 10.101) > 0.5 or cfg.city_a2_coast_setback != 0 or cfg.city_a2_prune_streets != 0 or cfg.city_a2_coast_smooth != 2.0: fails += 1
 	# Solace district layout (A-069 / A-070): off in the script default, on in the shipped config with the ruled numbers.
 	print("Solace layout (expect false true (2, 3) 0.5 3 35): ", d.city_sol_layout, " ", cfg.city_sol_layout, " ", cfg.city_sol_block_lots, " ",
 		cfg.city_sol_height_k, " ", cfg.city_sol_min_floors, " ", cfg.city_sol_plinth_r_m)
@@ -86,17 +92,18 @@ func _city_a2_config() -> int:
 	print("DENSE3 (expect {} 20 20 20 7 12): ", d.city_a2_road_half_m, " ", cfg.city_a2_road_half_m.get(&"ring", 0.0), " ", cfg.city_a2_road_half_m.get(&"motorway", 0.0), " ",
 		cfg.city_a2_road_half_m.get(&"truck", 0.0), " ", cfg.city_a2_corridor_m.get(&"rail", 0.0), " ", cfg.city_a2_corridor_m.get(&"wall", 0.0))
 	if not d.city_a2_road_half_m.is_empty() or float(cfg.city_a2_road_half_m.get(&"ring", 0.0)) != 20.0 or float(cfg.city_a2_road_half_m.get(&"motorway", 0.0)) != 20.0 			or float(cfg.city_a2_road_half_m.get(&"truck", 0.0)) != 20.0 or float(cfg.city_a2_corridor_m.get(&"rail", 0.0)) != 7.0 			or float(cfg.city_a2_corridor_m.get(&"wall", 0.0)) != 12.0: fails += 1
-	# City layout P1: all off in the script default, on in the shipped config.
+	# City layout P1: all off in the script default, on in the shipped config; DENSITY (designer 2026-11-23, a metropolis):
+	# the waterfront, river-reach, apron, coast setback, street prune and fill depth open ground ship off (0).
 	print("City layout P1 (expect (0, 0) false 0 (8, 12) 8): ", d.city_a2_arterial_lots, " ", d.city_a2_frontage_merge, " ", d.city_a2_height_block, " ",
 		cfg.city_a2_arterial_lots, " ", cfg.city_a2_height_block)
 	if d.city_a2_arterial_lots != Vector2i.ZERO or d.city_a2_frontage_merge or d.city_a2_height_block != 0 or d.city_a2_low_target != Vector2.ZERO \
 			or d.city_a2_waterfront_lots != 0 or d.city_a2_ramp_land or d.city_a2_park_sliver or cfg.city_a2_arterial_lots != Vector2i(8, 12) \
 			or not cfg.city_a2_frontage_merge or cfg.city_a2_height_block != 8 or cfg.city_a2_low_target != Vector2(0.03, 0.04) \
-			or cfg.city_a2_waterfront_lots != 2 or cfg.city_a2_river_reach != 3 or not cfg.city_a2_ramp_land or cfg.city_a2_apron_lots != 8: fails += 1
+			or cfg.city_a2_waterfront_lots != 0 or cfg.city_a2_river_reach != 0 or not cfg.city_a2_ramp_land or cfg.city_a2_apron_lots != 0: fails += 1
 	if not d.city_a2_corridor_m.is_empty() or d.city_a2_hygiene_sweeps != 0 or d.city_a2_park_clear or d.city_a2_site_strict \
 			or float(cfg.city_a2_corridor_m.get(&"highway", 0.0)) != 21.0 or cfg.city_a2_hygiene_sweeps != 64 or cfg.city_a2_connect_reach != 40 \
 			or cfg.city_a2_site_street_reach != 12 or not cfg.city_a2_park_clear or not cfg.city_a2_site_strict \
-			or d.city_a2_fill_depth != 0.0 or d.city_a2_cul_de_sac_max != 0 or cfg.city_a2_fill_depth != 2.0 or cfg.city_a2_cul_de_sac_max != 8: fails += 1
+			or d.city_a2_fill_depth != 0.0 or d.city_a2_cul_de_sac_max != 0 or cfg.city_a2_fill_depth != 0.0 or cfg.city_a2_cul_de_sac_max != 8: fails += 1
 	return fails
 
 
@@ -953,8 +960,8 @@ func _pg2_city_configs() -> int:
 	if bd.validate().is_empty(): fails += 1
 	# PG6 (dense lots): the open-lot fill ships on at the plate's share (0.02, capped at 0.05), the four dressing types weighted; a
 	# share over the cap or an unknown type is refused.
-	print("PG6 open lots (expect true 0.02 4): ", z.open_fill, " ", z.open_lot_share, " ", z.open_lot_weights.size())
-	if not z.open_fill or not is_equal_approx(z.open_lot_share, 0.02) or z.open_lot_weights.size() != 4:
+	print("PG6 open lots (expect true 0 4; DENSITY 2026-11-23, a metropolis: no open lots): ", z.open_fill, " ", z.open_lot_share, " ", z.open_lot_weights.size())
+	if not z.open_fill or not is_equal_approx(z.open_lot_share, 0.0) or z.open_lot_weights.size() != 4:
 		fails += 1
 	var bo := CityZonesConfigData.new()
 	bo.open_lot_share = 0.2
@@ -1333,8 +1340,8 @@ func _pg4q_city_look_config() -> int:
 	if not is_equal_approx(l.win_grid_m[&"res"].x, 3.3) or l.win_dark_groups.size() != 2 or not l.landmark_ramp_corps.has(&"rebel_cell"):
 		fails += 1
 	# A-208 fill3 (art): the kept body hue and the look's window factor.
-	print("A-208 fill3 / fill4 (expect 0.6 0.5 0.3): ", l.body_keep, " ", l.win_emit_k, " ", l.glass_swatches[0].r)
-	if not is_equal_approx(l.body_keep, 0.6) or not is_equal_approx(l.win_emit_k, 0.5) or not is_equal_approx(l.glass_swatches[0].r, 0.3):
+	print("A-208 fill3 / fill4 (expect 0.4 0.3 0.3; title plate look 2026-11-23): ", l.body_keep, " ", l.win_emit_k, " ", l.glass_swatches[0].r)
+	if not is_equal_approx(l.body_keep, 0.4) or not is_equal_approx(l.win_emit_k, 0.3) or not is_equal_approx(l.glass_swatches[0].r, 0.3):
 		fails += 1
 	var lf: CityLookConfigData = l.duplicate()
 	lf.family_by_type = {}
@@ -1402,8 +1409,8 @@ func _pg3_city_streets_config() -> int:
 	if b.validate().is_empty():
 		fails += 1
 	# DENSE5: the deck frontage rule ships on, with a Site keep radius; a negative radius is refused.
-	print("DENSE5 city streets (expect true 8): ", c.deck_frontage_clear, " ", c.deck_frontage_site_keep)
-	if not c.deck_frontage_clear or c.deck_frontage_site_keep != 8:
+	print("DENSE5 city streets (expect false 8; DENSITY 2026-11-23: deck frontage kept built): ", c.deck_frontage_clear, " ", c.deck_frontage_site_keep)
+	if c.deck_frontage_clear or c.deck_frontage_site_keep != 8:
 		fails += 1
 	var neg: CityStreetsConfigData = c.duplicate()
 	neg.deck_frontage_site_keep = -1

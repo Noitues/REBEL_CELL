@@ -9,13 +9,33 @@ corp_ranges_m = {
 &"halcyon": Vector2(30.303, 84.848),
 &"meridian": Vector2(15.152, 42.424),
 &"orbital": Vector2(48.485, 127.273),
-&"solace": Vector2(36.364, 103.03)
+&"solace": Vector2(36.364, 72.0)
 }
 tower_cap_m = {
-&"office": 75,
-&"retail": 75,
-&"residential": 60
+&"office": 50,
+&"retail": 50,
+&"residential": 42
 }
 tower_h_max_m = 180
-habitable_depth_m = 23
+habitable_depth_m = 60.0
 hq_rise_k = 1.2
+slender_by_type = {
+&"corp_tower": 6.0,
+&"office_tower": 5.0,
+&"res_tower": 4.5
+}
+slender_max = 4.5
+front_setback_m = {
+&"cbd": 0.0,
+&"commercial": 0.0,
+&"mixed": 0.0,
+&"residential_mid": 0.0,
+&"residential_low": 0.0,
+&"informal": 0.0,
+&"industrial": 0.0,
+&"port": 0.0,
+&"civic": 0.0,
+&"transport": 0.0
+}
+side_yard_m = {}
+tower_depth_m = 60.0

@@ -32,6 +32,9 @@ const LUMA := Vector3(0.2126, 0.7152, 0.0722)
 @export var lift: float = 20.0
 ## Where the HQ's point lands (share of the view: x from the left, y from the top).
 @export var anchor: Vector2 = Vector2(0.86, 0.64)
+## The camera's yaw (degrees) for this backdrop; below 0 the city's own (CityConfig.yaw_deg). Designer 2026-11-23: the title
+## frames the HQ with more city than park in view, from whichever side shows it.
+@export var yaw_deg: float = -1.0
 
 @export_group("Tilt-shift blur")
 ## Blur radius (px at `ref_height` px of view height; round 33: GaussianBlur 5 at 1080).

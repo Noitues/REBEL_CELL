@@ -91,6 +91,12 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 @export var city_a2_path: String = "res://content/city/city_A2.json"
 @export var city_a2_metres_per_lot: float = 121.212
 @export var city_a2_raster_margin: int = 16
+## The plan's parks and cemeteries kept open (true), or built over like any land (false; designer 2026-11-23: complete
+## density, the only park is the Solace HQ's, which CitySolaceDistrict lays itself).
+@export var city_a2_plan_parks: bool = true
+## Inside the ring every lot is built, however steep or high (true; designer 2026-11-23 "Its a metropolis"); false keeps
+## `city_a2_max_build_h` / `city_a2_max_build_slope` there too. Outside the ring the hills stay terrain either way.
+@export var city_a2_ring_builds_steep: bool = false
 @export var city_a2_river_kinds: PackedStringArray = PackedStringArray(["river"])
 @export var city_a2_road_half_min: float = 0.5
 ## DENSE3 (designer 2026-11-20, A-223.7): elevated road class (ring / motorway / truck) -> the deck's half width in plan metres. A
@@ -293,12 +299,19 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 @export var city_sol_block_lots: Vector2i = Vector2i(2, 3)
 ## Lawn lots between two blocks (at least).
 @export var city_sol_gap_lots: int = 1
+## The district's lattice of building blocks on its lawn (true), or none (false; designer 2026-11-23 "treat Solace park like
+## NYC central park": one open park, only the HQ and the Site buildings stand in it).
+@export var city_sol_park_blocks: bool = true
 ## Share of the A2 Solace building height a block keeps.
 @export var city_sol_height_k: float = 0.5
 ## Least storeys of a Solace block (x NetrunArtUnits.floor_bu).
 @export var city_sol_min_floors: int = 3
 ## The HQ plinth's outer radius (metres): no block reaches into this circle round the HQ centre.
 @export var city_sol_plinth_r_m: float = 353.535
+## PLINTH PAD (designer 2026-11-23, "make sure the solace platform does not get clipped"): the terrain round Solace's A2 HQ
+## spot is level (its height there) within `x` lots (cover the plinth and the HQ's `city_a2_hq_jitter`) and blends back to
+## the land over `y` lots; (0, 0) = no pad.
+@export var city_sol_pad: Vector2 = Vector2.ZERO
 ## Lots between two path gates along the park edge, and the service lanes (curved, gate to gate).
 @export var city_sol_gate_spacing: int = 8
 @export var city_sol_lanes: int = 3

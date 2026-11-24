@@ -144,6 +144,8 @@ static func corp_of_slot(slot: String) -> StringName:
 static func camera(cfg: CityConfig, p_look: CityBackdropLook, p_corp: StringName, view: Vector2) -> CityIsoCamera:
 	var hq := NeonCity.hq_of(p_corp) + Vector2(NeonCity.HQ_LOTS, NeonCity.HQ_LOTS) * 0.5
 	var cam := CityIsoCamera.make(cfg, CityIsoCamera.lot_to_world(cfg, hq, p_look.lift), p_look.ortho, view.max(Vector2.ONE))
+	if p_look.yaw_deg >= 0.0:
+		cam.yaw_deg = p_look.yaw_deg
 	cam.pan_px(cam.viewport * (Vector2(0.5, 0.5) - p_look.anchor))
 	return cam
 

@@ -49,7 +49,21 @@ func _ready() -> void:
 		elif a.begins_with("--life_out="):
 			life_path = a.trim_prefix("--life_out=")
 	get_window().size = BAKE_SIZE
-	var bd := BlurredCityBackdrop.new(TITLE_LOOK.city_look, TITLE_LOOK.city_corp, true)
+	var look: CityBackdropLook = TITLE_LOOK.city_look
+	for a in OS.get_cmdline_user_args():  # framing tries: --ortho=1600 --anchor=0.9,0.3 --lift=60 (a copy of the look; the .tres is untouched)
+		if a.begins_with("--ortho=") or a.begins_with("--anchor=") or a.begins_with("--lift=") or a.begins_with("--yaw="):
+			if look == TITLE_LOOK.city_look:
+				look = look.duplicate() as CityBackdropLook
+			var v := a.get_slice("=", 1)
+			if a.begins_with("--ortho="):
+				look.ortho = v.to_float()
+			elif a.begins_with("--lift="):
+				look.lift = v.to_float()
+			elif a.begins_with("--yaw="):
+				look.yaw_deg = v.to_float()
+			else:
+				look.anchor = Vector2(v.get_slice(",", 0).to_float(), v.get_slice(",", 1).to_float())
+	var bd := BlurredCityBackdrop.new(look, TITLE_LOOK.city_corp, true)
 	add_child(bd)
 	_run.call_deferred(bd)
 

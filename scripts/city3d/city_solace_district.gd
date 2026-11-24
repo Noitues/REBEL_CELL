@@ -88,7 +88,7 @@ static func apply(lots: Dictionary, plan: CityPlan, cfg: CampaignConfigData, hq_
 	var taken := {}
 	for c: Rect2i in new_cells:
 		taken[c.position] = true
-	if not first:
+	if not first and cfg.city_sol_park_blocks:
 		for cj in range(floori(float(bb.position.y - oy) / pitch), floori(float(bb.end.y - oy) / pitch) + 1):
 			for ci in range(floori(float(bb.position.x - ox) / pitch), floori(float(bb.end.x - ox) / pitch) + 1):
 				var g := RandomNumberGenerator.new()

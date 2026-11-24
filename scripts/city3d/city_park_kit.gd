@@ -9,6 +9,11 @@ const SEED_PICK := 7740
 const SEED_TREE := 7741
 const SEED_CANOPY := 7750
 const DOME_SIDES := 6
+## SOLACE PARK A: the tree types of the Solace park, in CityConfig.solace_tree_species order, and their shape: width and height
+## multipliers of the canopy radius, and how many stacked tiers (a conifer is two narrowing cones).
+const SPECIES: Array[StringName] = [&"round", &"conifer", &"columnar", &"spreading"]
+const SPECIES_SHAPE: Array[Vector3] = [Vector3(1.0, 0.55, 1.0), Vector3(0.5, 1.5, 2.0), Vector3(0.38, 1.9, 1.0), Vector3(1.45, 0.38, 1.0)]
+const SEED_SPECIES := 7760
 
 
 ## The park lots (CityA2Builder K_PARK) of seed `city_seed` inside `r` (lots).
@@ -95,6 +100,14 @@ static func blueprint(cfg: CityConfig, parks: Array[Vector2i], terrain: CityA2Te
 			continue  # round 39: a clearing, a path, a pond or the strip under a deck
 		if not force_trees and CityMeshKit.hash01(SEED_PICK, l.x, l.y) >= (cfg.solace_park_tree_share if solace_lots.has(l) else cfg.park_tree_share):
 			continue
+		if solace_lots.has(l) and not cfg.solace_park_tree_colors.is_empty():
+			if terrain.noise_at(float(l.x) * cfg.solace_meadow.x, float(l.y) * cfg.solace_meadow.x) < cfg.solace_meadow.y:
+				continue  # a meadow
+			for d: Dictionary in solace_trees(cfg, kc, l, cfg.solace_park_tree_colors):
+				var at2: Vector2 = d["at"]
+				var b := CityIsoCamera.lot_to_world(cfg, at2, terrain.height_at(at2.x, at2.y)) + Vector3(0.0, float(d["lift"]), 0.0)
+				_dome(st, cfg, b, float(d["w"]), float(d["h"]) / maxf(cfg.park_tree_h, 0.001), d["col"], TREE_TAG_ALPHA, kc.park_canopy_rim)
+			continue
 		var cols: Array = cfg.solace_park_tree_colors if solace_lots.has(l) and not cfg.solace_park_tree_colors.is_empty() else cfg.park_tree_colors  # LOOK Solace park: its trees are green
 		if kc.park_canopy_on:
 			# A-213: one merged canopy per clump (no lone person-sized dark dots); the Solace parks keep their greens.
@@ -145,6 +158,37 @@ static func canopies(cfg: CityConfig, kc: CityKitConfigData, l: Vector2i, cols: 
 			var g: float = lerpf(0.9, 1.1, hs.call(6, k))
 			domes.append({"at": c + Vector2(cos(a), sin(a)) * (d / cfg.lot_bu), "w": lr, "h": lr * kc.park_canopy_h_k, "col": Color(col.r * g, col.g * g, col.b * g)})
 		out.append(domes)
+	return out
+
+
+## SOLACE PARK A: the trees of Solace park lot `l`: `solace_park_clumps` trees, each a type picked by `solace_tree_species`
+## (hashed), as domes {"at": Vector2 (lot point), "lift": BU above the ground, "w": half-width BU, "h": height BU, "col": Color};
+## a conifer is two stacked narrowing cones. Pure (hashed).
+static func solace_trees(cfg: CityConfig, kc: CityKitConfigData, l: Vector2i, cols: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if cols.is_empty():
+		return out
+	var wsum := 0.0
+	for w in cfg.solace_tree_species:
+		wsum += w
+	for cl in cfg.solace_park_clumps:
+		var hs := func(s: int) -> float: return CityMeshKit.hash01(SEED_SPECIES + s, l.x * 977 + cl, l.y * 613 + cl * 7)
+		var pick: float = float(hs.call(0)) * wsum
+		var sp := 0
+		while sp < cfg.solace_tree_species.size() - 1 and pick >= cfg.solace_tree_species[sp]:
+			pick -= cfg.solace_tree_species[sp]
+			sp += 1
+		var shape: Vector3 = SPECIES_SHAPE[mini(sp, SPECIES_SHAPE.size() - 1)]
+		var tint: Color = cfg.solace_tree_tint[sp] if sp < cfg.solace_tree_tint.size() else Color(1, 1, 1)
+		var base_col: Color = cols[int(hs.call(1) * cols.size()) % cols.size()]
+		var g: float = lerpf(0.85, 1.12, float(hs.call(2)))
+		var col := Color(base_col.r * tint.r * g, base_col.g * tint.g * g, base_col.b * tint.b * g)
+		var at: Vector2 = Vector2(l) + Vector2(0.12 + 0.76 * float(hs.call(3)), 0.12 + 0.76 * float(hs.call(4)))
+		var r: float = lerpf(kc.park_canopy_r_bu.x, kc.park_canopy_r_bu.y, float(hs.call(5))) * lerpf(0.7, 1.1, float(hs.call(6)))
+		var tiers := int(shape.z)
+		for t in tiers:
+			var k := 1.0 - 0.35 * float(t)
+			out.append({"at": at, "lift": r * shape.y * 0.55 * float(t), "w": r * shape.x * k, "h": r * shape.y * k, "col": col})
 	return out
 
 

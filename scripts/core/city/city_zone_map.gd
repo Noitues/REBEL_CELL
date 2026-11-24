@@ -258,7 +258,7 @@ func _land_use_of_cell(k: int, c: Vector2i, m_industry: PackedByteArray, m_infor
 		m_cem: PackedByteArray, m_air: PackedByteArray, m_port: PackedByteArray, m_market: PackedByteArray, front: PackedByteArray) -> int:
 	if raster.is_water(c.x, c.y):
 		return WATER
-	if raster.is_park(c.x, c.y) or m_cem[k] == 1:
+	if raster.is_park(c.x, c.y) or (raster.plan_parks and m_cem[k] == 1):
 		return PARK
 	if campus[k] > 0:
 		return CBD

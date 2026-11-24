@@ -122,14 +122,14 @@ city_a2_hq_tries = 24
 city_a2_hq_gap = 1
 city_a2_hq_search = 12
 city_a2_block_lots = Vector2i(4, 7)
-city_a2_merge_share = 0.1
-city_a2_inset = 0.12
+city_a2_merge_share = 0.5
+city_a2_inset = 0.0
 city_a2_heights = {
-&"corp": Vector2(101.01, 343.434),
-&"corp_halcyon": Vector2(101.01, 282.828),
-&"corp_meridian": Vector2(50.505, 141.414),
-&"corp_orbital": Vector2(161.616, 424.242),
-&"corp_solace": Vector2(121.212, 343.434),
+&"corp": Vector2(50.0, 170.0),
+&"corp_halcyon": Vector2(50.0, 140.0),
+&"corp_meridian": Vector2(30.0, 90.0),
+&"corp_orbital": Vector2(80.0, 210.0),
+&"corp_solace": Vector2(60.0, 170.0),
 &"a2_tethys": Vector2(40.404, 444.444),
 &"industrial": Vector2(30.303, 85.859),
 &"informal": Vector2(15.152, 50.505),
@@ -159,8 +159,8 @@ city_a2_setback = Vector2(0.18, 0.6)
 city_a2_taper = Vector2(0.85, 1)
 city_a2_corp_ink_share = 0.35
 city_a2_sub_kinds = Array[StringName]([&"a2_tethys", &"sprawl", &"suburb", &"informal", &"old_core", &"rail_grid", &"corp", &"corp_meridian", &"corp_halcyon", &"corp_solace", &"corp_orbital"])
-city_a2_sub_share = 0.85
-city_a2_sub_inset = 0.05
+city_a2_sub_share = 0.0
+city_a2_sub_inset = 0.0
 city_a2_sub_h_k = 0.8
 city_a2_sub_plinth_m = 1.515
 city_a2_traffic = {
@@ -197,8 +197,8 @@ city_a2_max_build_slope = 0.3
 city_a2_edge_noise = 5.0
 city_a2_sprawl_fade = Vector2(12, 50)
 city_a2_sprawl_streets = 40.0
-city_a2_prune_streets = 1
-city_a2_coast_setback = 2
+city_a2_prune_streets = 0
+city_a2_coast_setback = 0
 city_a2_coast_smooth = 2.0
 city_a2_sprawl_site_keep = 8
 city_a2_corridor = {
@@ -217,7 +217,7 @@ city_a2_connect_reach = 40
 city_a2_site_street_reach = 12
 city_a2_park_clear = true
 city_a2_site_strict = true
-city_a2_fill_depth = 2.0
+city_a2_fill_depth = 0.0
 city_a2_cul_de_sac_max = 8
 city_a2_arterial_lots = Vector2i(8, 12)
 city_a2_local_period = Vector2i(4, 6)
@@ -230,13 +230,13 @@ city_a2_edge_step = Vector2(0.55, 4)
 city_a2_low_break = 0.015
 city_a2_low_break_corr_k = 3.0
 city_a2_low_k = 0.45
-city_a2_waterfront_lots = 2
+city_a2_waterfront_lots = 0
 city_a2_waterfront_k = 0.35
-city_a2_river_reach = 3
+city_a2_river_reach = 0
 city_a2_river_k = 0.5
 city_a2_sprawl_block = 4
 city_a2_ramp_land = true
-city_a2_apron_lots = 8
+city_a2_apron_lots = 0
 city_a2_apron_radius = 2
 city_a2_park_sliver = true
 city_a2_low_target = Vector2(0.03, 0.04)
@@ -249,13 +249,14 @@ city_sol_gap_lots = 1
 city_sol_height_k = 0.5
 city_sol_min_floors = 3
 city_sol_plinth_r_m = 353.535
+city_sol_pad = Vector2(9, 4)
 city_sol_gate_spacing = 8
 city_sol_lanes = 3
 city_sol_path_wobble = 1.6
 city_sol_path_width_bu = 2.4
 city_sol_lane_width_bu = 4.0
-city_sol_ponds = 3
-city_sol_pond_r = Vector2(0.9, 1.4)
+city_sol_ponds = 5
+city_sol_pond_r = Vector2(1.2, 2.4)
 city_sol_outline_passes = 2
 city_sol_outline_wobble = 0.18
 bloom_start_gap_milli_by_tier = PackedInt32Array(5000, 4750, 4500, 3750)
@@ -265,3 +266,6 @@ bloom_hq_pace_node_milli = 400
 bloom_pace_turn_milli = 210
 bloom_pace_heat_pct_by_band = PackedInt32Array(100, 105, 110, 120, 130)
 ; ---- Game v2 (C1): raid cadence, Bugs, jack-out, run HP, Adjuster share (GDD v2 4.2, 4.4, 7) ----
+city_a2_plan_parks = false
+city_a2_ring_builds_steep = true
+city_sol_park_blocks = false

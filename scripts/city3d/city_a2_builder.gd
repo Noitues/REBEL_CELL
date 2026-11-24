@@ -44,16 +44,17 @@ static var _mutex: Mutex = Mutex.new()
 ## The raster of `cfg`'s A2 plan over `city_rect` (grown by the margin), built once per config and rect. The key holds
 ## every raster input (a duplicated config has no resource_path, so its road widths must be in the key).
 static func raster(cfg: CampaignConfigData, city_rect: Rect2i, blend: float) -> CityA2Raster:
-	var k := "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [cfg.city_a2_path, city_rect, cfg.resource_path, cfg.city_a2_road_half_min,
+	var k := "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [cfg.city_a2_path, city_rect, cfg.resource_path, cfg.city_a2_road_half_min,
 		cfg.city_a2_road_half_m, blend, cfg.city_a2_raster_margin, cfg.city_a2_metres_per_lot, cfg.city_a2_territories,
-		cfg.city_a2_river_kinds]
+		cfg.city_a2_river_kinds, cfg.city_a2_plan_parks]
 	_mutex.lock()
 	var r: CityA2Raster = _rasters.get(k)
 	if r == null:
 		var a2 := CityPlanA2.shared(cfg.city_a2_path)
 		if a2.errors.is_empty():
 			r = CityA2Raster.make(a2, city_rect.grow(cfg.city_a2_raster_margin), cfg.city_a2_metres_per_lot,
-				Vector2(city_rect.get_center()), cfg.city_a2_territories, cfg.city_a2_river_kinds, cfg.city_a2_road_half_min, blend, cfg.city_a2_road_half_m)
+				Vector2(city_rect.get_center()), cfg.city_a2_territories, cfg.city_a2_river_kinds, cfg.city_a2_road_half_min, blend, cfg.city_a2_road_half_m,
+				cfg.city_a2_plan_parks)
 			_rasters[k] = r
 	_mutex.unlock()
 	return r
@@ -1313,9 +1314,11 @@ static func _parcel_ink(cfg: CampaignConfigData, seed_i: int, terr: StringName, 
 ## their frontage).
 static func _bare(t: CityA2Terrain, cfg: CampaignConfigData, l: Vector2i, zone: Dictionary) -> bool:
 	var c := Vector2(l) + Vector2(0.5, 0.5)
+	var d := t.outside_ring(c.x, c.y)
+	if cfg.city_a2_ring_builds_steep and d <= 0.0:
+		return false
 	if t.height_at(c.x, c.y) > cfg.bu(cfg.city_a2_max_build_h) or t.slope_at(c.x, c.y) > cfg.city_a2_max_build_slope:
 		return true
-	var d := t.outside_ring(c.x, c.y)
 	if d <= 0.0 or zone.has(l):
 		return false
 	return _sprawl_jitter(t, cfg, l) >= _keep(t, cfg, l)

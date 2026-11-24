@@ -33,7 +33,7 @@ use_mix = {
 &"transport": Vector4(0.3, 0.3, 0, 0.4)
 }
 open_fill = true
-open_lot_share = 0.02
+open_lot_share = 0.0
 open_underground_kinds = Array[StringName]([&"parking", &"plaza"])
 open_underground_share = 0.5
 open_lot_weights = {

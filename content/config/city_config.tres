@@ -60,3 +60,28 @@ park_lawn_b = Color(0.07, 0.12, 0.06, 1)
 park_tree_share = 0.8
 zr_sign_words = PackedStringArray("SOLACE", "SOLACE CARE", "RAMEN", "PHO 88", "DUMPLINGS", "CONGEE", "BAO", "BENTO", "KEBAB", "BAKERY", "SOY MILK", "COFFEE", "KOMBUCHA", "MEI EATS", "NIGHT MKT", "CLINIC", "DENTAL", "OPTICIAN", "HERBALIST", "VET", "PHYSIO", "IV DRIPS", "SLEEP LAB", "GENE TEST", "FLORIST", "SEEDS", "NURSERY", "GROW SHOP", "HYDROPONIC", "LAUNDRY", "TAILOR", "REPAIRS", "LOCKSMITH", "CAPSULES", "BATHHOUSE", "BARBER", "NAILS", "TATTOO", "PRINTS", "PHONES", "CHEMIST", "GROCER", "BOOKS", "MAHJONG", "LOUNGE")
 zr_sign_small = PackedStringArray("OPEN", "MENU", "24H", "ATM", "WIFI", "TAXI")
+r6_saturation = 0.9
+r6_families = PackedColorArray(0.3, 0.31, 0.5, 1, 0.26, 0.24, 0.46, 1, 0.36, 0.24, 0.32, 1, 0.4, 0.33, 0.5, 1, 0.3, 0.2, 0.3, 1)
+r6_window_share = 0.15
+r6_avenue_strength = 0.0
+lane_glow_base = 0.0
+r6_ground_mul = Color(0.78, 0.72, 0.98, 1)
+r6_ground_ramp = Array[Color]([Color(0.12, 0.1, 0.16, 1), Color(0.18, 0.15, 0.24, 1), Color(0.26, 0.22, 0.34, 1)])
+r6_mast_share = 0.0
+r6_ramp = Array[Color]([Color(0.12, 0.09, 0.145, 1), Color(0.235, 0.208, 0.298, 1), Color(0.39, 0.333, 0.455, 1)])
+roof_trim_share = 0.08
+r6_tone = Vector2(0.95, 1.05)
+r6_ink_alpha = 0.92
+r6_ink_depth = 1.5
+fr_one_win_k = 0.4
+fr_two_win_k = 0.3
+shape_weights = {
+"": [0.15, 0.45, 0.1, 0.05, 0.05, 0.0, 0.0, 0.15, 0.05, 0.0, 0.0],
+"meridian": [0.3, 0.4, 0.08, 0.05, 0.04, 0.02, 0.0, 0.1, 0.01, 0.0, 0.0],
+"halcyon": [0.3, 0.4, 0.08, 0.05, 0.04, 0.02, 0.0, 0.1, 0.01, 0.0, 0.0],
+"orbital": [0.3, 0.4, 0.08, 0.05, 0.04, 0.02, 0.0, 0.1, 0.01, 0.0, 0.0],
+"rebel_cell": [0.3, 0.4, 0.08, 0.05, 0.04, 0.02, 0.0, 0.1, 0.01, 0.0, 0.0],
+"solace": [0.3, 0.4, 0.08, 0.05, 0.04, 0.02, 0.0, 0.1, 0.01, 0.0, 0.0]
+}
+pocket_park_count = 0
+apron_dress_on = false

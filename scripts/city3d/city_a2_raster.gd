@@ -45,9 +45,14 @@ var road_lots: Dictionary = {}
 ## DENSE3: a road whose class is a key of `road_half_m` (class -> half width in metres, the elevated deck's) takes exactly the lots
 ## whose square lies within that half width of its polyline (no `road_half_min` floor, no road width), so the raster road is the
 ## deck's own footprint; the other classes keep `road_half_min` and their width.
+## The plan's parks are painted (CampaignConfigData.city_a2_plan_parks); the zone map keeps its cemeteries open only then.
+var plan_parks: bool = true
+
+
 static func make(p_a2: CityPlanA2, p_rect: Rect2i, mpl: float, p_origin: Vector2, territory_of: Dictionary,
-		river_kinds: PackedStringArray, road_half_min: float, blend: float, road_half_m: Dictionary = {}) -> CityA2Raster:
+		river_kinds: PackedStringArray, road_half_min: float, blend: float, road_half_m: Dictionary = {}, p_plan_parks: bool = true) -> CityA2Raster:
 	var r := CityA2Raster.new()
+	r.plan_parks = p_plan_parks
 	r.a2 = p_a2
 	r.rect = p_rect
 	r.metres_per_lot = mpl
@@ -87,8 +92,9 @@ static func make(p_a2: CityPlanA2, p_rect: Rect2i, mpl: float, p_origin: Vector2
 		if di > 0:
 			var t := StringName(String(territory_of.get(String(p_a2.districts[di - 1]["id"]), "")))
 			r.terr[k] = r.terr_ids.find(t)
-	for pk in p_a2.parks:
-		r._fill(r.park, r._to_lots(pk), 1)
+	if p_plan_parks:
+		for pk in p_a2.parks:
+			r._fill(r.park, r._to_lots(pk), 1)
 	for rd in p_a2.roads:
 		var rank := CityPlanA2.ROAD_CLASSES.find(rd["class"]) + 1
 		var lots: Array[Vector2i] = []

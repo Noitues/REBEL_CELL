@@ -69,10 +69,10 @@ rotation_deg = {
 }
 warp_ramp_cells = 8.0
 warp_max_gradient = 0.5
-local_slope_max = 0.12
-open_slope = 0.25
+local_slope_max = 1.0
+open_slope = 1.0
 dead_end_sweeps = 4
 join_max_cells = 14
 site_reach = 2
-deck_frontage_clear = true
+deck_frontage_clear = false
 collector_band_share = 0.5

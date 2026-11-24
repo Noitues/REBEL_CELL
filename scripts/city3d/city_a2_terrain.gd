@@ -45,6 +45,11 @@ var _ras: CityA2Raster = null
 var _cw: int = 0
 var _ch: int = 0
 var _fw: int = 0
+## PLINTH PAD: the level pad's centre (lots), flat radius, blend width (lots) and height (BU); radius 0 = none.
+var _pad_at: Vector2 = Vector2.ZERO
+var _pad_r: float = 0.0
+var _pad_b: float = 0.0
+var _pad_h: float = 0.0
 
 
 ## The terrain of raster `ras` (its plan, metres per lot and water) with config `cfg`'s numbers; heights in BU of `lot_bu`.
@@ -63,7 +68,24 @@ static func make(ras: CityA2Raster, cfg: CampaignConfigData, city_rect: Rect2i, 
 	t._coarse(ras, cfg, lot_bu)
 	t.fine_rect = ras.rect
 	t._fine(ras, cfg, lot_bu)
+	if cfg.city_sol_pad.x > 0.0:
+		var d := _solace_district(ras, cfg)
+		if not d.is_empty():
+			t._pad_at = ras.lot_of(d["hq"])
+			t._pad_h = t._land_at(t._pad_at.x, t._pad_at.y)
+			t._pad_r = cfg.city_sol_pad.x
+			t._pad_b = maxf(cfg.city_sol_pad.y, 0.0)
 	return t
+
+
+## PLINTH PAD: Solace's A2 district (CitySolaceDistrict.TERR through `city_a2_territories`), or {} when none.
+static func _solace_district(ras: CityA2Raster, cfg: CampaignConfigData) -> Dictionary:
+	var ds: Array = cfg.city_a2_territories.keys()
+	IdSort.sort_ids(ds)
+	for k: Variant in ds:
+		if StringName(String(cfg.city_a2_territories[k])) == CitySolaceDistrict.TERR:
+			return ras.a2.district(StringName(String(k)))
+	return {}
 
 
 ## The ground (BU) at lot point (x, y).
@@ -79,6 +101,19 @@ func near_plan_river(x: int, y: int, reach: int = 1) -> bool:
 
 
 func height_at(x: float, y: float) -> float:
+	var h := _land_at(x, y)
+	if _pad_r <= 0.0:
+		return h
+	var dd := Vector2(x, y).distance_to(_pad_at)
+	if dd <= _pad_r:
+		return _pad_h
+	if dd >= _pad_r + _pad_b:
+		return h
+	return lerpf(_pad_h, h, _smooth(dd - _pad_r, 0.0, _pad_b))
+
+
+## The land (BU) at lot point (x, y) before the PLINTH PAD.
+func _land_at(x: float, y: float) -> float:
 	var c := _bilerp(coarse, _cw, coarse_rect.position, step, x, y)
 	if x < fine_rect.position.x or y < fine_rect.position.y or x > fine_rect.end.x or y > fine_rect.end.y:
 		return c
