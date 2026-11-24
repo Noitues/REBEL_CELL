@@ -514,6 +514,13 @@ func _init() -> void:
 ## PERF5g: the street's city draws one frame in this many while a fight or reward board covers it (CityView3D.set_render_step).
 ## 0 (RenderStep.FROZEN; designer 2026-11-24 "Ok if it doesnt update"): it draws once and holds that picture.
 @export var under_room_render_step: int = 0
+## LIFE1: while the board covers the city, its moving lights (the motion groups `life_groups`) draw live over the held picture
+## in a second viewport that shares the city's world: they carry render layer bit `life_layer_bit` (1 to 20, besides the world and
+## ground bits), the viewport is `life_scale` of the city's size, and the composite is added over the picture at `life_alpha`.
+@export var life_layer_bit: int = 3
+@export var life_scale: float = 0.5
+@export var life_alpha: float = 1.0
+@export var life_groups: PackedStringArray = PackedStringArray(["traffic", "sky", "props", "heat"])
 @export var park_dress_min_lots: int = 20
 @export var park_clearing_share: float = 0.22
 @export var park_path_half_lots: float = 0.1

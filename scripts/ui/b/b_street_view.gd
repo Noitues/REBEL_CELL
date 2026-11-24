@@ -62,6 +62,8 @@ var _poly: PackedVector2Array = PackedVector2Array()
 var _street_px: PackedVector2Array = PackedVector2Array()
 var _city: CityView3D = null
 var _tex: TextureRect = null
+## LIFE1: the live moving lights over the held picture while a board covers the street.
+var _life_tex: TextureRect = null
 var _grounded: bool = false
 var _focus: float = 0.0
 ## Art (zoom to building): the room the camera zoomed to (BStreetStage.zoom_room) and its building's lot, the zoom from
@@ -1759,10 +1761,35 @@ func can_dock() -> bool:
 func set_under_room(on: bool) -> void:
 	var n: int = CityView3D.CONFIG.under_room_render_step if on else 1
 	if _city != null:
+		_set_life(on and n == RenderStep.FROZEN)  # LIFE1: the picture holds, the moving lights stay live over it
 		_city.set_render_step(n)
 	if _stage_step == null:
 		_stage_step = RenderStep.new()
 	_stage_step.apply(stage if on else null, n)  # the kit stage's layers (street, rooms, sky) too
+
+
+## LIFE1: the city's moving lights draw live over the held picture (additive, under the board's blur); off: the live city again.
+func _set_life(on: bool) -> void:
+	_city.set_life_overlay(on)
+	if _life_tex != null:
+		_life_tex.queue_free()
+		_life_tex = null
+	if not on:
+		return
+	var cfg: CityConfig = CityView3D.CONFIG
+	_life_tex = TextureRect.new()
+	_life_tex.name = "StreetCityLife"
+	_life_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_life_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_life_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_life_tex.stretch_mode = TextureRect.STRETCH_SCALE
+	_life_tex.texture = _city.life_texture()
+	_life_tex.modulate.a = cfg.life_alpha
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_life_tex.material = add
+	add_child(_life_tex)
+	move_child(_life_tex, _tex.get_index() + 1)
 
 
 ## Art lane B: the node zoom: `in_` true frames the current node close (the zoom room: the current room, before the first step
