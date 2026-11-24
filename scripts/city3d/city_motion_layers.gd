@@ -108,6 +108,8 @@ var whole_pose: bool = false:
 			if groups.has(gn):
 				(groups[gn] as Node3D).visible = not v
 var view: int = View.GRID
+## LIFE2: see set_under_board.
+var under_board: bool = false
 var daylight: int = Daylight.NIGHT
 var suspicion: bool = false
 var heat_band: int = CityHeatRig.Band.COOL
@@ -292,8 +294,16 @@ func paused() -> bool:
 
 ## True when the sky-lane cars draw.
 func sky_cars_visible() -> bool:
-	return not _car_mmis.is_empty() and CityMotionClock.sky_cars_shown(Settings.reduce_motion, view == View.NETRUN,
+	return not _car_mmis.is_empty() and CityMotionClock.sky_cars_shown(Settings.reduce_motion, view == View.NETRUN and not under_board,
 		car_tier == CitySkyTraffic.CarTier.CLOSE)
+
+
+## LIFE2: a board covers the netrun street and the motion overlay carries the city's moving lights: the sky-lane cars draw there
+## too (the netrun view's own rule, no sky cars, holds on the street itself).
+func set_under_board(on: bool) -> void:
+	if on != under_board:
+		under_board = on
+		_apply_visibility()
 
 
 ## Layer time of CityMotionClock layer `layer` (s).

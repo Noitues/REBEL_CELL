@@ -238,7 +238,7 @@ func city_built() -> bool:
 
 
 func _keep(n: Node) -> bool:
-	return n == _city or n == _tex or n == fronts_fx or n == stage or n == _stage_tex  # art lane B: the jack's fronts overlay stays
+	return n == _city or n == _tex or n == fronts_fx or n == stage or n == _stage_tex or (_life_tex != null and n == _life_tex)  # LIFE3: the overlay is not chrome (chrome alpha 0 hid it); art lane B: the jack's fronts overlay stays
 
 
 func _rebuild() -> void:

@@ -79,6 +79,7 @@ var _render_step: int = 1
 var _life_vp: SubViewport = null
 var _life_cam: Camera3D = null
 var _life_saved: Dictionary = {}
+var _life_matte: CityLifeMatte = null
 ## The frame the render step started on (RenderStep.FROZEN draws on it only).
 var _render_start: int = 0
 var network: CityNetworkData = null
@@ -1769,6 +1770,10 @@ func set_life_overlay(on: bool) -> void:
 		_life_vp.queue_free()
 		_life_vp = null
 		_life_cam = null
+		if _life_matte != null:
+			_life_matte.clear()
+			_life_matte = null
+		_life_street(false)
 		return
 	var bit: int = cfg.life_layer_bit
 	for n: GeometryInstance3D in life_nodes():
@@ -1796,6 +1801,22 @@ func set_life_overlay(on: bool) -> void:
 	_life_cam.current = true
 	_life_sync()
 	RenderingServer.frame_pre_draw.connect(_life_sync)
+	_life_street(true)
+	if cfg.life_matte_on:
+		_life_matte = CityLifeMatte.new()
+		_life_matte.build(self, _life_cam, bit)
+
+
+## LIFE2: the street's own traffic and sky-lane rules give way under a board (their cars draw in the overlay), and the city's own
+## camera leaves the life bit out (the held picture never carries the matte or the cars). Back on the street: the rules again.
+func _life_street(on: bool) -> void:
+	if camera != null:
+		camera.cull_mask = (camera.cull_mask & ~(1 << (cfg.life_layer_bit - 1))) if on else (camera.cull_mask | (1 << (cfg.life_layer_bit - 1)))
+	var cm: Node = find_child("CityMotion", false, false)
+	if cm != null and cm.get("layers") != null:
+		(cm.get("layers") as CityMotionLayers).set_under_board(on)
+	if zoom_street != null:
+		zoom_street.resync_cars()
 
 
 func _life_sync() -> void:
@@ -1815,7 +1836,20 @@ func _life_sync() -> void:
 	_life_cam.h_offset = camera.h_offset
 	_life_cam.v_offset = camera.v_offset
 	_life_cam.frustum_offset = camera.frustum_offset
-	_life_cam.global_transform = camera.global_transform
+	_life_cam.global_transform = life_pose(camera.global_transform)
+	if _life_matte != null and _life_matte.built_at != _life_cam.global_transform:  # the camera moved (the dock move): the matte follows its frustum
+		_life_matte.build(self, _life_cam, cfg.life_layer_bit)
+
+
+## LIFE2: the overlay camera's pose for the city camera's `t`: the docked pose stands against a building wall with no street in
+## frame, so the overlay looks at the same focus from `life_cam_lift_bu` higher (the street and the lanes between the buildings
+## come into frame; the held picture behind the board's blur is abstract). 0: the city camera's own pose.
+func life_pose(t: Transform3D) -> Transform3D:
+	if cfg.life_cam_lift_bu <= 0.0:
+		return t
+	var focus: Vector3 = t.origin - t.basis.z * cfg.life_cam_focus_bu
+	var o: Vector3 = t.origin + Vector3.UP * cfg.life_cam_lift_bu
+	return Transform3D(Basis.looking_at(focus - o, Vector3.UP), o)
 
 
 func _step_render() -> void:

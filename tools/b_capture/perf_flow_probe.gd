@@ -55,6 +55,18 @@ func _ready() -> void:
 		if a == "--no-life":  # LIFE1: held picture only (no moving lights over it), for the A/B sheet
 			var lc: CityConfig = CityView3D.CONFIG
 			lc.life_groups = PackedStringArray()
+		if a.begins_with("--life-lift="):  # LIFE2: tune the overlay camera
+			var lc1: CityConfig = CityView3D.CONFIG
+			lc1.life_cam_lift_bu = float(a.trim_prefix("--life-lift="))
+		if a.begins_with("--life-lit-min="):  # LIFE3: tune the facade life
+			var lc3: CityConfig = CityView3D.CONFIG
+			lc3.life_facade_lit_min = float(a.trim_prefix("--life-lit-min="))
+		if a.begins_with("--life-gain="):
+			var lc4: CityConfig = CityView3D.CONFIG
+			lc4.life_facade_gain = float(a.trim_prefix("--life-gain="))
+		if a.begins_with("--life-focus="):
+			var lc2: CityConfig = CityView3D.CONFIG
+			lc2.life_cam_focus_bu = float(a.trim_prefix("--life-focus="))
 		if a == "--freeze-fight":
 			_freeze_fight = true
 		if a.begins_with("--seed="):
@@ -187,9 +199,122 @@ func _idle(p: String) -> void:
 				cv._life_cam.cull_mask = 0xFFFFF
 				await RenderingServer.frame_post_draw
 				await RenderingServer.frame_post_draw
-			print("LIFEDBG ", p, " n=", dbg.size(), " ", ", ".join(dbg.slice(0, 12)), " cam=", cv.camera.global_transform, " size=", cv.camera.size, " vp=", cv.life_texture().get_size() if cv.life_texture() != null else "none")
+			var cmn: Node = cv.find_child("CityMotion", false, false)
+			if cmn != null and cmn.get("layers") != null:  # LIFE2: why the sky cars draw or not
+				var ml := cmn.get("layers") as CityMotionLayers
+				print("LIFE2DBG ", p, " under=", ml.under_board, " view=", ml.view, " tier=", ml.car_tier, " bu_px=", ml._bu_per_px, " rm=", Settings.reduce_motion, " skyvis=", ml.sky_cars_visible(), " planhide=", ml.plan_hide_bu_per_px)
+			for gi2: GeometryInstance3D in cv.life_nodes():
+				if gi2.name == "SkyCars2" or gi2.name == "StreetCars":
+					var chain := ""
+					var q: Node = gi2
+					while q != null and q != cv:
+						chain += "%s=%s " % [q.name, str((q as Node3D).visible) if q is Node3D else "-"]
+						q = q.get_parent()
+					print("LIFE2CHAIN ", p, " ", gi2.name, " ", chain, " aabb=", gi2.get_aabb(), " matte=", cv._life_matte.count() if cv._life_matte != null else -1)
+			for ln2: StringName in [&"buildings", &"landmarks"]:
+				var kinds := {}
+				var stack: Array[Node] = [cv.layer(ln2)]
+				while not stack.is_empty():
+					var nn: Node = stack.pop_back()
+					if nn is GeometryInstance3D:
+						var kk := "%s/vis=%s/mat=%s" % [nn.get_class(), str((nn as Node3D).is_visible_in_tree()), str((nn as GeometryInstance3D).material_override != null)]
+						kinds[kk] = int(kinds.get(kk, 0)) + 1
+					stack.append_array(nn.get_children())
+				print("LIFE2KINDS ", p, " ", ln2, " ", kinds)
+			print("LIFEDBG ", p," n=", dbg.size(), " ", ", ".join(dbg.slice(0, 12)), " cam=", cv.camera.global_transform, " size=", cv.camera.size, " vp=", cv.life_texture().get_size() if cv.life_texture() != null else "none")
+			if "--life-lanes" in OS.get_cmdline_user_args() and cmn != null and cv._life_cam != null:
+				# LIFE3 item 1: are car lanes in the docked frustum, and does the car shader draw in the overlay at a lane?
+				var ml3 := cmn.get("layers") as CityMotionLayers
+				var planes_l := CityLifeMatte.outward_planes(cv._life_cam)
+				var planes_c := CityLifeMatte.outward_planes(cv.camera)
+				var best_pt := Vector3.ZERO
+				var best_d := INF
+				for kind: String in ["street_rows", "rows"]:
+					var n_l := 0
+					var n_c := 0
+					var n_all := 0
+					for row: Dictionary in ml3.lanes.get(kind):
+						for pt: Vector3 in row["points"]:
+							n_all += 1
+							var bx := AABB(pt - Vector3.ONE, Vector3.ONE * 2.0)
+							if CityLifeMatte.in_frustum(bx, planes_l):
+								n_l += 1
+							if CityLifeMatte.in_frustum(bx, planes_c):
+								n_c += 1
+							var dd := pt.distance_to(cv.camera.global_position)
+							if kind == "street_rows" and dd < best_d:
+								best_d = dd
+								best_pt = pt
+					print("LIFE3LANES ", p, " ", kind, " points=", n_all, " in_overlay_frustum=", n_l, " in_city_frustum=", n_c)
+				print("LIFE3LANES nearest street lane point ", best_pt, " dist ", best_d, " camera ", cv.camera.global_position, " size ", cv.camera.size)
+				if lt != null:
+					RenderingServer.frame_pre_draw.disconnect(cv._life_sync)
+					cv._life_cam.global_transform = Transform3D(Basis.looking_at(Vector3(0.001, -1, 0.001), Vector3.UP), best_pt + Vector3.UP * 60.0)
+					cv._life_cam.size = 40.0
+					var lit_max := 0
+					for si in 12:
+						await _secs(0.5)
+						var im3 := lt.get_image()
+						var lit3 := 0
+						for yy in range(0, im3.get_height(), 2):
+							for xx in range(0, im3.get_width(), 2):
+								var c3 := im3.get_pixel(xx, yy)
+								if c3.r + c3.g + c3.b > 0.06:
+									lit3 += 1
+						lit_max = maxi(lit_max, lit3)
+						if si == 4:
+							im3.save_png(_shots.path_join(p + "_lane_aim.png"))
+					print("LIFE3AIM ", p, " lit px max over 6 s with the overlay camera 60 bu over the nearest street lane point: ", lit_max)
+					RenderingServer.frame_pre_draw.connect(cv._life_sync)
+			var ltr: Variant = game.street_bg.get("_life_tex")  # LIFE3: is the overlay's rect on the screen?
+			if ltr != null and is_instance_valid(ltr):
+				var tr := ltr as TextureRect
+				print("LIFE3TEX ", p, " vis=", tr.is_visible_in_tree(), " rect=", tr.get_global_rect(), " mod=", tr.modulate, " idx=", tr.get_index(), " parent=", tr.get_parent().name, " tex=", tr.texture != null)
+			else:
+				print("LIFE3TEX ", p, " none")
 			if lt != null:
 				lt.get_image().save_png(_shots.path_join(p + "_life_raw.png"))
+			if "--life-seq" in OS.get_cmdline_user_args() and lt != null:
+				# LIFE2: the overlay's lit pixels every 0.5 s for 12 s (are cars ever in frame?)
+				var counts := PackedInt32Array()
+				for si in 24:
+					var im := lt.get_image()
+					var lit := 0
+					for yy in range(0, im.get_height(), 2):
+						for xx in range(0, im.get_width(), 2):
+							var c := im.get_pixel(xx, yy)
+							if c.r + c.g + c.b > 0.06:
+								lit += 1
+					counts.append(lit)
+					if si == 6 or si == 14:
+						im.save_png(_shots.path_join("%s_seq%d.png" % [p, si]))
+					await _secs(0.5)
+				print("LIFE2SEQ ", p, " ", counts)
+			if "--life-proof" in OS.get_cmdline_user_args() and lt != null and cv._life_matte != null:
+				# LIFE2 item 2: bright boxes on the overlay's layer at growing depth along the view axis; the matte hides the ones behind a solid
+				var proof: Array[MeshInstance3D] = []
+				var pm := StandardMaterial3D.new()
+				pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				pm.albedo_color = Color(1.0, 0.9, 0.2)
+				var depths := [4.0, 30.0, 60.0, 100.0, 160.0, 240.0, 340.0, 480.0]
+				for k in depths.size():
+					var bx := MeshInstance3D.new()
+					bx.mesh = BoxMesh.new()
+					(bx.mesh as BoxMesh).size = Vector3(1.6, 1.6, 1.6)
+					bx.material_override = pm
+					bx.layers = 1 << (CityView3D.CONFIG.life_layer_bit - 1)
+					cv.add_child(bx)
+					bx.global_position = cv._life_cam.global_position - cv._life_cam.global_basis.z * float(depths[k]) + cv._life_cam.global_basis.x * (-7.0 + 2.0 * k)
+					proof.append(bx)
+				await RenderingServer.frame_post_draw
+				await RenderingServer.frame_post_draw
+				cv.life_texture().get_image().save_png(_shots.path_join(p + "_proof_matte.png"))
+				cv._life_matte.clear()
+				await RenderingServer.frame_post_draw
+				await RenderingServer.frame_post_draw
+				cv.life_texture().get_image().save_png(_shots.path_join(p + "_proof_nomatte.png"))
+				for bx2 in proof:
+					bx2.queue_free()
 		await _secs(SHOT_GAP_S)  # LIFE1: a second frame, to show what moved
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(_shots.path_join(p + "_b.png"))

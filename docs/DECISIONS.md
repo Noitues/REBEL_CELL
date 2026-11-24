@@ -16313,3 +16313,52 @@ habit of keeping a city looking alive everywhere". Ruling: every screen that sho
 cars, holo signs, aviation lights), including behind a fight / reward board. Street traffic and sky-lane cars come back into
 the docked fight / reward pose (LIFE2, brief docs/handoff/dense3/briefs/LIFE2.md); a car behind a building must not show
 through it. Added to docs/STANDING_RULES.md (Look). Timings stay within the PERF4 + 10 % A/B gate (ruling 2A).
+
+## 2026-11-24 LIFE2: street traffic and sky-lane cars under the fight / reward board, an occlusion matte, and the census
+
+Builds on LIFE1. Built: (1) while the overlay is on (CityView3D.set_life_overlay) the street's traffic rule gives way
+(CityZoomStreet._cars / set_flatten / resync_cars keep the traffic and sky layers visible; back on the street the rule is the old one),
+the sky-lane cars draw (CityMotionLayers.set_under_board: the netrun view's no-sky-cars rule is for the street itself), and the city's
+own camera leaves the life bit out of its cull mask (so the held picture never carries the cars or the matte). (2) Occlusion:
+CityLifeMatte, a black unshaded depth copy of the static solids (buildings, landmarks) inside the overlay camera's frustum on the life
+bit, as RenderingServer instances sharing the nodes' meshes (about 100 instances at the docked pose of 25.8k solids), the building shader
+rewritten black (own vertex and discard code, so cleared / flattened buildings are cleared in the matte too); it follows the overlay
+camera (rebuilt when the pose moves). Proof (D:/rc_tmp/port_b/life2/life2_sheet.png, bottom row, probe --life-proof): eight bright test
+boxes at growing depth: matte ON shows only the one in front of the wall and a clipped sliver, matte OFF shows all of them. (3) Test:
+tests/unit/test_life1_overlay.gd (camera cull mask, matte shader code, frustum cull, overlay camera lift, under-board flag).
+(4) Overlay camera: `life_cam_lift_bu` (150) / `life_cam_focus_bu` (60): see the finding.
+FINDING (items 1 and 4 NOT met): at the docked fight / reward pose the city camera stands at 67 bu inside a street canyon facing a
+building wall; the overlay's raw picture has ZERO lit pixels for 12 s at both screens (probe --life-seq, 24 samples each), at the city
+camera's pose, at +150 bu and at +500 bu lift. Traffic and sky layers and the cars are visible nodes on the life bit (probe LIFE2CHAIN),
+so either no car passes through the frame or the car shaders draw nothing in the overlay (not isolated; the control --life-all shows the
+world draws there). The difference column of the sheet therefore shows only the board's own stickers. Next step: put one car (or a
+bright marker) on a lane in the overlay frame at the dock pose to see whether the car shader draws (it reads bu_per_px, the streak
+and line-gain parameters the layers set from the CITY camera); then pick a lane pose or a placed loop of cars for the dock.
+Timing A/B (ruling 2A, probe --seed=7, 1920x1080, PERF4 base vs this branch, back to back; mean ms): fight_idle 16.2 -> 7.0,
+reward_idle 15.4 -> 4.9, fight_moves 68.0 -> 62.6 (all within base + 10 %).
+Census (item 6, report only; from the code and the LIFE1 / LIFE2 probes, only the docked fight / reward rows were measured):
+| screen | moving things in frame | reads alive |
+| title (whole-city pose) | sky lanes and street cars hidden by whole_pose (WHOLE_HIDE); holo signs, aviation lights as the pose frames them (not measured) | partly: water and signs, no traffic |
+| campaign map (grid band) | sky-lane cars, street cars, lane guides, billboards, aviation (the full motion layers) | yes (not re-measured) |
+| netrun street (in the street) | street cars hidden by the street rule, sky cars off in the netrun view, wet-road streaks over the cut | partly: streaks and rain only |
+| raid (RAID band) | sky lanes at the management gain, street cars, aviation, Heat rig | yes (not re-measured) |
+| fight / reward board over the street | nothing lit in the overlay (measured 0 lit px / 12 s); the held picture is frozen | no: the open finding above |
+| shop / rest / other boards | same held street + overlay when set_under_room is used (not separately measured) | no, same cause |
+
+## 2026-11-24 LIFE3: the frame behind the fight / reward board moves (facade life), and the overlay was never on screen
+
+Item 1 (diagnosis). Cars: the car shader draws in the overlay (the overlay camera put 60 bu over the nearest street lane point lit 4.3k to
+4.5k px); but at the docked pose NO lane point (102400 street, 7680 sky) is inside either the city camera's or the overlay camera's frustum
+(nearest street lane point 35 to 72 bu from the camera, off the 17 bu frame). So no car can be in frame there; the lift found nothing and is 0 now
+(`life_cam_lift_bu`), so the overlay frame is the held picture's own frame.
+ROOT CAUSE of "nothing moves" (LIFE1 and LIFE2): the overlay's TextureRect (StreetCityLife) is a child of the street view, and
+BStreetView.set_chrome_alpha(0) (a room's screen up) set its modulate alpha to 0 as chrome. It was never drawn under a board. Fix: `_keep`
+includes it (probe LIFE3TEX: mod alpha 0.0 before, 1.0 after).
+Item 2. Facade life: the occlusion matte (CityLifeMatte) now draws each lit window / trim of the buildings in frame in its own hue at full
+value, weighted by how lit it is (emission luminance over `life_facade_lit_min` 0.04), driven by a per-window pulse, a share flickering off in bursts
+and a share shifting hue (`life_facade_*` in CityConfig); dark wall stays black, so occlusion is unchanged. One draw per matte instance, no new nodes.
+Measured on screen (strip right of the board, 1280x720): mean frame difference over 1.2 s fight 1.1 (max 12), reward 11.7 (max 39) against 0.03 / 0.1
+(max 1) before the fix. Sheet D:/rc_tmp/port_b/life3/life3_sheet.png (frames A / B, difference x6, raw overlay).
+A/B (ruling 2A, probe --seed=7, 1920x1080, PERF4 base vs this branch, back to back; mean ms): fight_idle 18.1 -> 8.3, reward_idle 18.0 -> 5.6,
+fight_moves 74.6 -> 77.6 (+4 %); all within base + 10 %.
+Test: tests/unit/test_life1_overlay.gd (matte shader code, knobs, nodes joining the life layer under a board and restored on leave).

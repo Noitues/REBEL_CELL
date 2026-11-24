@@ -520,6 +520,22 @@ func _init() -> void:
 @export var life_layer_bit: int = 3
 @export var life_scale: float = 0.5
 @export var life_alpha: float = 1.0
+## LIFE2: the overlay's occluders (CityLifeMatte): a black copy of the static solids in the camera's frustum, so a car behind a building is hidden.
+@export var life_matte_on: bool = true
+## LIFE2: the overlay camera stands this much higher than the city camera (0: the same pose) and looks at the point `life_cam_focus_bu`
+## ahead of it, so the street and the sky lanes are in its frame instead of the wall the docked pose faces.
+## LIFE3: 0 now. No car lane is in the docked frustum at any lift (measured), so the lift found nothing, and the facade life has to sit
+## exactly over the held picture's own windows (a lifted camera sees the roofs, not the wall the board covers).
+@export var life_cam_lift_bu: float = 0.0
+## LIFE3: the facade life (CityLifeMatte.FACADE_CODE): the lit windows and trim of the walls in frame pulse on the overlay. Gain scales the
+## added light (0: the matte is black again), the shares are the windows that flicker off in bursts and that shift colour.
+@export var life_facade_gain: float = 1.0
+## Emission luminance under which a wall pixel stays black (the wall's spill; only lit windows and trim pulse). The docked street's
+## windows are dim (measured: nothing passes 0.22).
+@export var life_facade_lit_min: float = 0.04
+@export var life_facade_flicker_share: float = 0.2
+@export var life_facade_hue_share: float = 0.15
+@export var life_cam_focus_bu: float = 60.0
 @export var life_groups: PackedStringArray = PackedStringArray(["traffic", "sky", "props", "heat"])
 @export var park_dress_min_lots: int = 20
 @export var park_clearing_share: float = 0.22
