@@ -44,9 +44,15 @@ static func inputs(city_seed: int, with_view: bool = true) -> Dictionary:
 	var cells: Array = []
 	for c: Dictionary in lots["cells"]:
 		var top := 0.0
+		var bases: Array[PackedVector2Array] = []
 		for e: Dictionary in c["extrusions"]:
 			top = maxf(top, float(e["z0"]) + float(e["h"]))
-		cells.append({"cell": c["cell"], "h": top})
+			if float(e["z0"]) <= 0.0:
+				bases.append(e["base"])
+		var rec := {"cell": c["cell"], "h": top}
+		if cfg.city_a2_coverage_first and not c.has("underground"):
+			rec["bases"] = bases  # COV4: the corridor rules read footprints (the corridor clip's measure)
+		cells.append(rec)
 	var out := {"rect": R, "kind": lots["kind"], "water": water, "park": park, "road": road, "dense": dense, "in_ring": ring, "lawn": lawn,
 		"cells": cells, "sites": plan.a2_sites, "bridge_lots": _bridge_lots(plan, R), "corridors": CityA2Corridors.polylines(plan, vcfg),
 		"flagged": lots.get("flagged", {}), "corridor_kept": lots.get("corridor_kept", {}), "site_exempt": _solace_sites(plan, cfg), "config": _lint_config(cfg, ras),

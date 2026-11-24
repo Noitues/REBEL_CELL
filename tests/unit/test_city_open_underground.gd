@@ -39,6 +39,7 @@ func test_seats_are_site_lots_with_two_to_four_levels_and_an_entrance_in_the_lot
 	for s in SEEDS:
 		var plan := CityPlan.for_seed(s)
 		var seated := _seated(_by_seed[s])
+		assert_lte(seated.size(), plan.a2_sites.size(), "seed %d: no more seats than Sites" % s)
 		for l: Vector2i in seated:
 			assert_true(plan.a2_sites.has(l), "seed %d %s: an underground record sits only on a Site lot" % [s, l])
 			assert_between(int(seated[l]["underground"]), 2, 4, "basement levels from the config")

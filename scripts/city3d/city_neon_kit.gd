@@ -365,9 +365,15 @@ static func plan(cfg: CityConfig, prisms: Array[Dictionary], streets: Array, gro
 			# inside_other_building). The wall's quads are skipped where the point just outside it (at any taper) lies in another building that
 			# reaches the quad's height (screens and blades: a quarter up the wall; the crown: its own top).
 			var mt0 := c + (mid - c) * taper
-			var wall_mid_blocked := _inside_other(cfg, prisms, lot_prisms, mid + nrm * WALL_PROBE_BU, n, y0 + h * 0.25) \
-				or _inside_other(cfg, prisms, lot_prisms, mt0 + nrm * WALL_PROBE_BU, n, y0 + h * 0.25) \
-				or _inside_other(cfg, prisms, lot_prisms, (mid + mt0) * 0.5 + nrm * WALL_PROBE_BU, n, y0 + h * 0.25)
+			# COV4: the audit tests the quad's own centre pushed 0.3 out: a screen stands out by the facet bulge, a blade sits up to a quarter of
+			# the wall off the middle. So the probes reach the bulge too and run along the wall to the blade's extremes (seed 1 blade + screen).
+			var probe_d := WALL_PROBE_BU + CityMeshKit.wall_bulge(cfg, maxf((poly[1] - poly[0]).length(), (poly[3] - poly[0]).length()))
+			var along := (b - a).normalized() * lw
+			var wall_mid_blocked := false
+			for t: float in [0.0, -0.25, 0.25]:
+				for pt: Vector2 in [mid, mt0, (mid + mt0) * 0.5]:
+					if _inside_other(cfg, prisms, lot_prisms, pt + along * t + nrm * probe_d, n, y0 + h * 0.25):
+						wall_mid_blocked = true
 			var wall_top_blocked := _inside_other(cfg, prisms, lot_prisms, mt0 + nrm * WALL_PROBE_BU, n, y0 + h - cfg.neon_crown_h_bu)
 			var out_lot := _lot_of(cfg, mid + nrm * cfg.lot_bu * 0.55)
 			var across := Vector2i(floori(out_lot.x), floori(out_lot.y))

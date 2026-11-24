@@ -567,7 +567,7 @@ func _hits_segs(poly: PackedVector2Array) -> bool:
 
 ## COV1: the distance (polygon units) from segment a-b to the convex or simple polygon `q`; 0 when they touch or the segment is inside.
 static func seg_poly_dist(a: Vector2, b: Vector2, q: PackedVector2Array) -> float:
-	if Geometry2D.is_point_in_polygon(a, q) or Geometry2D.is_point_in_polygon(b, q):
+	if point_in_poly(a, q) or point_in_poly(b, q):
 		return 0.0
 	var best := INF
 	for e in q.size():
@@ -579,6 +579,22 @@ static func seg_poly_dist(a: Vector2, b: Vector2, q: PackedVector2Array) -> floa
 		best = minf(best, b.distance_to(Geometry2D.get_closest_point_to_segment(b, c, d)))
 		best = minf(best, c.distance_to(Geometry2D.get_closest_point_to_segment(c, a, b)))
 	return best
+
+
+## COV4: `p` lies inside polygon `q` (even-odd ray cast). Geometry2D.is_point_in_polygon triangulates, and on a snapped (parallelogram)
+## footprint a few centimetres off square it answered true for a point 30 lots away (seed 1 lots (44, 55) and (-19, 62): the wall
+## distance read 0, the corridor test and the parcel clip saw a hit that was not there).
+static func point_in_poly(p: Vector2, q: PackedVector2Array) -> bool:
+	var inside := false
+	var n := q.size()
+	var j := n - 1
+	for i in n:
+		var qi := q[i]
+		var qj := q[j]
+		if (qi.y > p.y) != (qj.y > p.y) and p.x < (qj.x - qi.x) * (p.y - qi.y) / (qj.y - qi.y) + qi.x:
+			inside = not inside
+		j = i
+	return inside
 
 
 ## COV2: segments a-b and c-d share a point (orientation signs; touching counts). Geometry2D.segment_intersects_segment is not used:

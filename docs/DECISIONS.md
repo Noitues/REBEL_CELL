@@ -16208,3 +16208,14 @@ procedurally generated?"
   kit for strips and masts through a config copy at the schema defaults (1.0 / 0.4). NOT re-pinned: `test_placement_audit_real_cities` (seed 1 blade / screen inside another building), a real failure, reported.
 - Still red and NOT re-pinned (real): test_city_layout_p1 wall footprints (seed 1, lots (44,55) and (-19,62), distance 0 to the wall, green with the river bed off) and test_city_layout_p0
   corridor_highway (18 lots of seed 1, red with the river bed off too: the lint reads lot squares, the corridor ruling reads footprints).
+
+### 2026-11-24 — COV4: corridor lint by footprint, point-in-polygon fix, neon probes (coordinator ruling "Corridor lint by footprint")
+- Cause of the two "real" reds (test_city_layout_p1 wall footprints, test_city_layout_p0 corridor_highway): `CityParcels.seg_poly_dist`
+  used `Geometry2D.is_point_in_polygon`, which triangulates and on a snapped (parallelogram) footprint answered "inside" for a segment end
+  30 lots away, so the distance read 0 (seed 1 lots (44, 55), (-19, 62): the nearest wall was 1.5 and 5.3 lots off). Fix: `CityParcels.point_in_poly`
+  (even-odd ray cast) in `seg_poly_dist`; test_city_coverage covers it. The footprint clip and the footprint measures now agree.
+- Lint: `CityLintFeed` hands each cell's ground footprints (`bases`, z0 <= 0) when `city_a2_coverage_first` is on; `CityLint` corridor rules
+  (highway / rail / ramp / wall) then measure footprint to line against the class clearance instead of the lot square (a cell without
+  `bases` keeps the lot-square rule: the hand-built lint grids). Budget stays 0. Tested in test_city_lint.
+- Neon: wall screens and blades are skipped when a neighbouring building stands within the quad's centre pushed out by the facet bulge, probed
+  along the wall to the blade's extremes (`CityNeonKit.plan`, `probe_d`), the audit's own test (seed 1 blade / screen inside_other_building).
