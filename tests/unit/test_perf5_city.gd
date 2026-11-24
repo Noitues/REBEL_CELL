@@ -189,3 +189,12 @@ func test_foreground_keys_by_grid_equal_the_full_walk() -> void:
 				assert_eq(got.keys(), want.keys(), "look %s b4 %s hq %s" % [str(look), str(b4), str(with_hq)])
 				checked += want.size()
 	assert_gt(checked, 0, "the strips hold prisms")
+
+
+## Designer 2026-11-24 (ruling 1): a frozen step draws on its first frame only; other steps keep their cadence.
+func test_frozen_step_draws_once() -> void:
+	assert_true(RenderStep.draws(RenderStep.FROZEN, 40, 40), "frozen draws on the frame it starts")
+	assert_false(RenderStep.draws(RenderStep.FROZEN, 40, 41), "then holds the picture")
+	assert_false(RenderStep.draws(RenderStep.FROZEN, 40, 80), "for good")
+	assert_true(RenderStep.draws(1, 40, 41), "a step of 1 draws every frame")
+	assert_true(RenderStep.draws(2, 40, 42) and not RenderStep.draws(2, 40, 43), "a step of 2 draws every other frame")

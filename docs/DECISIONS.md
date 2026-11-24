@@ -16269,3 +16269,15 @@ procedurally generated?"
   not be measured. Default: the PERF4 commit (fa8357567) and head run back to back under the same load; head within
   +10 % per line. Half-rate city behind a fight / reward board (PERF5g, under_room_render_step = 2) kept as an OVERNIGHT
   default, designer to confirm by eye.
+
+### 2026-11-24 — Designer rulings on the overnight defaults
+- 1 (city behind a fight / reward board): designer "Ok if it doesnt update. Best case it a static capture that we animate
+  the city ontop of it. Worst case it static". The covered street city may stop rendering while the board shows (frozen
+  last frame); later, a static capture with the city's motion layer over it (as the title's title_city.png + title_life).
+- 2 (timing gate while the machine is shared): "A" — the PERF4 commit vs head back to back, head within +10 %.
+- 3 (corridor lint): "A" — measured by building footprint.
+- Built (ruling 1, worst case first): CityConfig.under_room_render_step = 0 (RenderStep.FROZEN): the street city and the kit
+  stage draw once when the fight / reward board shows, then hold. A/B vs PERF4 (same load): fight idle 12.3 -> 5.3 ms,
+  reward idle 12.7 -> 3.0-3.8 ms, fight moves 52.6 -> 48.6 ms, street return mean 25.9 -> 13.6-15.9 ms. Captures show the
+  city held behind the blur (D:/rc_tmp/port_b/freeze/shots). Best case (a capture with the city's motion layer over it)
+  is a follow-up.
