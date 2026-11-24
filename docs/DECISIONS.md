@@ -16236,3 +16236,12 @@ procedurally generated?"
   `bases` keeps the lot-square rule: the hand-built lint grids). Budget stays 0. Tested in test_city_lint.
 - Neon: wall screens and blades are skipped when a neighbouring building stands within the quad's centre pushed out by the facet bulge, probed
   along the wall to the blade's extremes (`CityNeonKit.plan`, `probe_d`), the audit's own test (seed 1 blade / screen inside_other_building).
+
+### 2026-11-24 — RIV1: the river reads full width (the blue bank tint was the thin channel's other half)
+- Cause (measured): the water mesh already covers every river raster lot (CityWater._field_quads, one quad per river lot at `river_y_of`) and
+  the quay chain stays within 0.5 lot of the raster edge; what read as a wide dark band was `CityTerrainColor.at` painting every ground corner
+  within 1 lot of a plan river with the blue seabed tint (`near_plan_river`), left over from the canyon-beach days. With the river bed on the
+  banks are level land: the tint is skipped (`terrain.river_bed`), so the light water is the river and the banks are ground to the quay.
+- `CityWater.river_chains` (the quay chains as drawn) and `mesh_covers` are the test's handles; `CityConfig.river_edge_tol_lots` (0.5) pins the
+  quay-to-raster-edge distance. Bridges are single street lots over river lots (CityMeshKit._deck_on) so they span the raster width by construction.
+  Test: tests/unit/test_city_river_ribbon.gd (seeds 1, 3, 7). Sheet: D:/rc_tmp/port_b/riv1/riv1_sheet.png.

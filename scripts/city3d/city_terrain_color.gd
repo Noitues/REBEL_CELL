@@ -48,7 +48,8 @@ static func at(cfg: CityConfig, terrain: CityA2Terrain, l: Vector2i) -> Color:
 	if cfg.r6_seabed_on:
 		# Round 31 / 35: the translucent water reads blue only over the plan's river and the south sea (terrain at or below `r6_seabed_from`), never over land: the land colour blends to a blue seabed there (pre-divided by the ground multiplier it is drawn through).
 		var sk := 0.0
-		if terrain.near_plan_river(l.x, l.y):
+		# RIV1: with the river bed the banks are level land up to the quay: no blue seabed tint on the lots beside a river (it read as a wider river).
+		if not terrain.river_bed and terrain.near_plan_river(l.x, l.y):
 			sk = 1.0
 		elif h < cfg.r6_seabed_from:
 			sk = clampf((cfg.r6_seabed_from - h) / maxf(cfg.r6_seabed_span, 0.001), 0.0, 1.0)

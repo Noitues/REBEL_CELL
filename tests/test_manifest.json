@@ -117,6 +117,10 @@
 			"seconds": 30.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_river_ribbon.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_pg2.gd": {
 			"seconds": 40.0,
 			"tier": "fast"

@@ -728,6 +728,60 @@ static func _wall_meshes(cfg: CityConfig, plan: CityPlan, scale: float) -> Dicti
 	return {"face": face.blueprint(), "light": light.blueprint(), "edges": edges}
 
 
+## RIV1: the river's quay chains as `_wall_meshes` draws them (lot space, smoothed and pushed out), one array of points per chain.
+static func river_chains(cfg: CityConfig, plan: CityPlan) -> Array[Array]:
+	var out_of := {}
+	for l in plan.shoreline():
+		for d in DIRS:
+			if not (plan.is_water(l.x + d.x, l.y + d.y) and is_river_lot(plan, l.x + d.x, l.y + d.y)):
+				continue
+			var e := _edge(l, d)
+			var t := Vector2(d.y, -d.x)
+			var a := Vector2i(e[0])
+			var b := Vector2i(e[1])
+			if (Vector2(b) - Vector2(a)).dot(t) < 0.0:
+				var tmp := a
+				a = b
+				b = tmp
+			if not out_of.has(a):
+				out_of[a] = []
+			(out_of[a] as Array).append(b)
+	var chains: Array[Array] = []
+	var keys: Array = out_of.keys()
+	keys.sort_custom(func(p: Vector2i, q: Vector2i) -> bool: return p.y < q.y or (p.y == q.y and p.x < q.x))
+	for k: Vector2i in keys:
+		while not (out_of[k] as Array).is_empty():
+			var chain: Array[Vector2] = [Vector2(k)]
+			var cur: Vector2i = k
+			while out_of.has(cur) and not (out_of[cur] as Array).is_empty():
+				var nxt: Vector2i = (out_of[cur] as Array).pop_front()
+				chain.append(Vector2(nxt))
+				cur = nxt
+				if cur == k:
+					break
+			var pts := _smooth_chain(chain, cfg.river_chaikin, cur == k)
+			if cfg.river_out_bu > 0.0:
+				pts = _offset_chain(pts, cfg.river_out_bu / cfg.lot_bu)
+			chains.append(pts)
+	return chains
+
+
+## RIV1: true when lot point `p` lies over a quad of the sea mesh `mesh` (the river's water): its X/Z against each triangle.
+static func mesh_covers(cfg: CityConfig, mesh: MeshBlueprint, p: Vector2) -> bool:
+	var w := CityIsoCamera.lot_to_world(cfg, p)
+	var q := Vector2(w.x, w.z)
+	var vs: PackedVector3Array = mesh.arrays[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = mesh.arrays[Mesh.ARRAY_INDEX] if mesh.arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	var n := idx.size() if not idx.is_empty() else vs.size()
+	for t in range(0, n, 3):
+		var ia := idx[t] if not idx.is_empty() else t
+		var ib := idx[t + 1] if not idx.is_empty() else t + 1
+		var ic := idx[t + 2] if not idx.is_empty() else t + 2
+		if Geometry2D.point_is_inside_triangle(q, Vector2(vs[ia].x, vs[ia].z), Vector2(vs[ib].x, vs[ib].z), Vector2(vs[ic].x, vs[ic].z)):
+			return true
+	return false
+
+
 ## `pts` pushed `d` lots along the wall's normal (toward the water: the face normal of the segment tangent t is (-t.y, t.x)), per-point normals from the mean tangent.
 static func _offset_chain(pts: Array[Vector2], d: float) -> Array[Vector2]:
 	var out: Array[Vector2] = []

@@ -1376,6 +1376,9 @@ func _init() -> void:
 ## The quay edge stands this far (BU) over the water from the smoothed bank line, so the stone hides the lot staircase of the ground and the water's lot-stepped edge.
 @export var river_out_bu: float = 1.6
 @export var river_quay_color: Color = Color(0.24, 0.25, 0.31)
+## RIV1 (rivers at full width): the river's quay chain may stand at most this far (lots) from the nearest edge of the river's raster lots; the test pins it,
+## so the water meets the wall and the wall stands on the raster edge, not a channel inside it.
+@export var river_edge_tol_lots: float = 0.5
 ## A bridge's parapet (BU high) and its lit top (share of a lot from the deck edge).
 @export var river_rail_h: float = 0.5
 @export var river_rail_w_bu: float = 0.5
