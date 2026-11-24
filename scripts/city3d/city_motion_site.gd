@@ -28,6 +28,8 @@ var ground_at: Callable = Callable()
 var street_lots: Dictionary = {}
 var bridge_lots: Dictionary = {}
 var deck_h: float = 0.0
+## COV2 (river bed): the bridge deck rides `deck_h` over the ground (the river lies in a bed under its level banks), not over sea level.
+var deck_on_ground: bool = false
 ## The A2 road classes that run on elevated decks.
 const HIGHWAY_CLASSES: Array[StringName] = [&"ring", &"motorway", &"truck"]
 
@@ -48,6 +50,9 @@ static func from_model(m: CityModel, cfg: CityConfig, home_lot: Vector2 = Vector
 	var s := _from(m.prisms, m.streets, cfg, home_lot)
 	s.ground_at = m.ground_at
 	s.deck_h = cfg.river_wall_h + cfg.river_deck_h
+	if m.terrain != null and m.terrain.river_bed:
+		s.deck_h = cfg.river_deck_h
+		s.deck_on_ground = true
 	for st: Dictionary in m.streets:
 		var l: Vector2i = st["lot"]
 		# The elevated highways (ring, motorway, truck road) carry no street cars at ground level.
@@ -72,7 +77,7 @@ func road_height(lot: Vector2, lift: float) -> float:
 		return lift
 	var l := Vector2i(floori(lot.x), floori(lot.y))
 	if bridge_lots.has(l):
-		return deck_h + lift
+		return deck_h + lift + (float(ground_at.call(lot)) if deck_on_ground else 0.0)
 	return float(ground_at.call(lot)) + lift
 
 

@@ -476,7 +476,7 @@ static func _sea_mesh(cfg: CityConfig, plan: CityPlan) -> MeshBlueprint:
 ## land (a chamfer distance field, capped at `sea_field_cap_lots`), so the shallows and foam hug every shore (the bay,
 ## the lagoon, the coast past the raster), not the old straight coast. Lots whose corners all sit at the cap merge into
 ## runs; the rest are one quad each. UV.y = lot row.
-static func _sea_field_mesh(cfg: CityConfig, r: Rect2i, wet: PackedByteArray, river: Callable = Callable()) -> MeshBlueprint:
+static func _sea_field_mesh(cfg: CityConfig, r: Rect2i, wet: PackedByteArray, river: Callable = Callable(), river_y: Callable = Callable()) -> MeshBlueprint:
 	var a := MeshArrays.new()
 	var w := r.size.x
 	var h := r.size.y
@@ -491,7 +491,7 @@ static func _sea_field_mesh(cfg: CityConfig, r: Rect2i, wet: PackedByteArray, ri
 			if ii >= 0 and ii < w and jj >= 0 and jj < h:
 				m = minf(m, d[jj * w + ii])
 		return m
-	return _field_quads(cfg, a, r, wet, cd, cap, river)
+	return _field_quads(cfg, a, r, wet, cd, cap, river, river_y)
 
 
 ## The terrain's wet lots over `r` (row order, 1 = sea or lake).
@@ -520,7 +520,16 @@ static func _sea_terrain(cfg: CityConfig, plan: CityPlan, r: Rect2i, wet: Packed
 				if k.x >= 0 and k.x < r.size.x and k.y >= 0 and k.y < r.size.y and island_rho(cfg, it, Vector2(i + 0.5, j + 0.5)) < ISLAND_CORE:
 					dry[k.y * r.size.x + k.x] = 0
 	var is_river := func(i: int, j: int) -> bool: return is_river_lot(plan, i, j)
-	return {"mesh": _sea_field_mesh(cfg, r, dry, is_river), "islands": isl, "field": field}
+	return {"mesh": _sea_field_mesh(cfg, r, dry, is_river, river_y_of(cfg, plan)), "islands": isl, "field": field}
+
+
+## COV2 (river bed): the river surface height (BU) at lot point p: the bank's ground `river_wall_h` under it when the terrain runs
+## level to the river (CityA2Terrain.river_bed), so the quay wall's top meets the bank; an invalid Callable (sea level) otherwise.
+static func river_y_of(cfg: CityConfig, plan: CityPlan) -> Callable:
+	if plan.terrain == null or not plan.terrain.river_bed:
+		return Callable()
+	var t := plan.terrain
+	return func(p: Vector2) -> float: return t.height_at(p.x, p.y) - cfg.river_wall_h
 
 
 ## LOOK L5: up to `island_count` islands in the open water inside the A2 ring (the plate's bay islands): the field's deepest
@@ -606,7 +615,7 @@ static func shore_field(cfg: CityConfig, w: int, h: int, wet: PackedByteArray) -
 
 
 ## The sea quads over `r` (wet lots of `wet`), UV.x the corner field `cd` (merged runs at `cap`).
-static func _field_quads(cfg: CityConfig, a: MeshArrays, r: Rect2i, wet: PackedByteArray, cd: Callable, cap: float, river: Callable = Callable()) -> MeshBlueprint:
+static func _field_quads(cfg: CityConfig, a: MeshArrays, r: Rect2i, wet: PackedByteArray, cd: Callable, cap: float, river: Callable = Callable(), river_y: Callable = Callable()) -> MeshBlueprint:
 	var w := r.size.x
 	var h := r.size.y
 	for j in h:
@@ -617,7 +626,9 @@ static func _field_quads(cfg: CityConfig, a: MeshArrays, r: Rect2i, wet: PackedB
 				continue
 			var e := [cd.call(i, j), cd.call(i + 1, j), cd.call(i + 1, j + 1), cd.call(i, j + 1)]
 			var i1 := i + 1
-			if e[0] >= cap and e[1] >= cap and e[2] >= cap and e[3] >= cap:
+			# COV2: a river lot in its bed is its own quad (its corners follow the banks)
+			var bed := river_y.is_valid() and river.is_valid() and bool(river.call(r.position.x + i, r.position.y + j))
+			if not bed and e[0] >= cap and e[1] >= cap and e[2] >= cap and e[3] >= cap:
 				while i1 < w and wet[j * w + i1] != 0 and cd.call(i1 + 1, j) >= cap and cd.call(i1 + 1, j + 1) >= cap:
 					i1 += 1
 			var p0 := Vector2(r.position.x + i, r.position.y + j)
@@ -627,7 +638,7 @@ static func _field_quads(cfg: CityConfig, a: MeshArrays, r: Rect2i, wet: PackedB
 			var vs: Array[Vector3] = []
 			var uvs: Array[Vector2] = []
 			for c in 4:
-				vs.append(CityIsoCamera.lot_to_world(cfg, corners[c], SEA_Y))
+				vs.append(CityIsoCamera.lot_to_world(cfg, corners[c], float(river_y.call(corners[c])) if bed else SEA_Y))
 				uvs.append(Vector2(ev[c], corners[c].y))
 			# G1 round 9: a river lot carries vertex alpha 0.5 (the water shader tags it as the river class, so the grade paints the river body, not the bay's).
 			var is_riv := river.is_valid() and bool(river.call(r.position.x + i, r.position.y + j))
@@ -649,6 +660,7 @@ static func _wall_meshes(cfg: CityConfig, plan: CityPlan, scale: float) -> Dicti
 	var face := MeshArrays.new()
 	var light := MeshArrays.new()
 	var edges := 0
+	var ry := river_y_of(cfg, plan)
 	# The wall edges as directed segments of lot corners (tangent t = (d.y, -d.x), so the sea is always on the same side of the walk). G1 round 9: the river's edges
 	# (water lot that is river) are their own chains: a low quay (`river_wall_h`) with a narrower coping; the bay keeps the high sea wall.
 	var out_sets: Array[Dictionary] = [{}, {}]
@@ -701,6 +713,9 @@ static func _wall_meshes(cfg: CityConfig, plan: CityPlan, scale: float) -> Dicti
 					var n := Vector3(-tg.y, 0.0, tg.x)
 					var a := CityIsoCamera.lot_to_world(cfg, a2)
 					var b := CityIsoCamera.lot_to_world(cfg, b2)
+					if cls == 1 and ry.is_valid():  # COV2: the quay stands on the river's bed level, its top at the bank
+						a.y = float(ry.call(a2))
+						b.y = float(ry.call(b2))
 					face.quad([a + Vector3(0, -cfg.seawall_drop, 0), b + Vector3(0, -cfg.seawall_drop, 0), b + Vector3(0, wall_h, 0),
 						a + Vector3(0, wall_h, 0)], n, cfg.seawall_color)
 					var o := n * 0.02
@@ -709,7 +724,7 @@ static func _wall_meshes(cfg: CityConfig, plan: CityPlan, scale: float) -> Dicti
 					light.quad([a + n * -wd * 0.25 + Vector3(0, top, 0), b + n * -wd * 0.25 + Vector3(0, top, 0),
 						b + n * wd * 0.75 + Vector3(0, top, 0), a + n * wd * 0.75 + Vector3(0, top, 0)], Vector3.UP, cfg.seawall_light_color)
 				if cls == 1:
-					_quay_strip(face, cfg, pts, wall_h + 0.01)
+					_quay_strip(face, cfg, pts, wall_h + 0.01, ry)
 	return {"face": face.blueprint(), "light": light.blueprint(), "edges": edges}
 
 
@@ -730,7 +745,8 @@ static func _offset_chain(pts: Array[Vector2], d: float) -> Array[Vector2]:
 
 ## G1 round 9: the river's quay top: a stone strip of `river_quay_bu` along the smoothed bank chain `pts` (lot space), on the land side (the wall's normal points to the water), at height `y`.
 ## It hides the lot staircase of the ground and the water's lot-stepped edge under the smooth bank line. Per-point normals (the mean of the two segments) leave no gaps at bends.
-static func _quay_strip(face: MeshArrays, cfg: CityConfig, pts: Array[Vector2], y: float) -> void:
+## COV2: `base` (lot point -> BU, the river bed level) lifts each point; invalid = sea level.
+static func _quay_strip(face: MeshArrays, cfg: CityConfig, pts: Array[Vector2], y: float, base: Callable = Callable()) -> void:
 	var n_pts := pts.size()
 	if n_pts < 2:
 		return
@@ -747,6 +763,9 @@ static func _quay_strip(face: MeshArrays, cfg: CityConfig, pts: Array[Vector2], 
 	for i in range(n_pts - 1):
 		var a := CityIsoCamera.lot_to_world(cfg, pts[i]) + up
 		var b := CityIsoCamera.lot_to_world(cfg, pts[i + 1]) + up
+		if base.is_valid():
+			a.y += float(base.call(pts[i]))
+			b.y += float(base.call(pts[i + 1]))
 		if a.distance_to(b) < 0.0001:
 			continue
 		face.quad([a - nrm[i] * cfg.river_quay_bu, b - nrm[i + 1] * cfg.river_quay_bu, b + nrm[i + 1] * 0.12, a + nrm[i] * 0.12], Vector3.UP, cfg.river_quay_color)

@@ -7,7 +7,7 @@ extends GutTest
 const SEEDS: Array[int] = [1, 2, 3]
 ## Pinned 12-hex prefixes of the digests of the streets (a rule change moves them on purpose: re-pin with the DECISIONS entry).
 ## PG5b (2026-11-19): re-pinned at the plate grain (50 m plot, block_cells x2, collector_cells 8-10).
-const STREET_DIGESTS: Dictionary = {1: "f5584329910f", 2: "f145766af063", 3: "5d5862e40339"}  # DENSE5: deck_frontage_clear ships on (designer 2026-11-21), re-pinned
+const STREET_DIGESTS: Dictionary = {1: "0e8d611f2446", 2: "f885f6d6eae2", 3: "592aa5d30fe4"}  # COV3 (2026-11-23): COV1/COV2 city change (parallel local lines dropped, metropolis, river bed terrain), re-pinned
 
 var _cfg: CampaignConfigData
 var _shipped: CampaignConfigData
@@ -117,8 +117,10 @@ func test_block_areas_per_land_use_in_band() -> void:
 		for u: StringName in counts:
 			all_n += counts[u]
 			all_in += int(ins.get(u, 0))
+			# COV2 (designer 2026-11-23 coverage-first city): CityStreets.parallel_local_clear drops a local line one cell beside a parallel
+			# street, merging the two thin blocks into one over its land use's band (seed 1 informal 294 of 328 = 0.896); 0.9 -> 0.85 per land use
 			if int(counts[u]) >= 20:
-				assert_gte(float(ins.get(u, 0)) / float(counts[u]), 0.9, "seed %d: %s blocks in band (%d of %d)" % [s, u, int(ins.get(u, 0)), counts[u]])
+				assert_gte(float(ins.get(u, 0)) / float(counts[u]), 0.85, "seed %d: %s blocks in band (%d of %d)" % [s, u, int(ins.get(u, 0)), counts[u]])
 		assert_gte(float(all_in) / float(all_n), 0.9, "seed %d: all blocks in band" % s)
 
 

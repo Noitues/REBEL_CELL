@@ -103,24 +103,31 @@ func test_low_rise_analysis_on_a_small_grid() -> void:
 	assert_eq(d[0], 3, "three lots away")
 
 
-func test_waterfront_and_river_lots_are_park_or_low_rise() -> void:
+## COV2 (designer 2026-11-23, "drop all city parks (not Solace HQ park) ... fill all with city"): the promenade / embankment parks
+## are gone; the lots beside the sea or a river are built (none is a park outside the Solace district) and stay low-rise.
+func test_waterfront_and_river_lots_are_built_and_low_rise() -> void:
 	for s in SEEDS:
 		var inp := CityLintFeed.inputs(s, false)
 		var R: Rect2i = inp["rect"]
 		var kind: PackedByteArray = inp["kind"]
 		var water: PackedByteArray = inp["water"]
 		var plan := CityPlan.for_seed(s)
-		var bad := 0
+		var parks := 0
+		var built := 0
 		for k in kind.size():
-			if kind[k] != CityA2Builder.K_GROUND and kind[k] != CityA2Builder.K_BUILDING:
-				continue
 			var l := Vector2i(R.position.x + k % R.size.x, R.position.y + k / R.size.x)
+			var shore := false
 			for d in CityA2Builder.DIRS:
 				var q := l + d
-				if R.has_point(q) and water[(q.y - R.position.y) * R.size.x + (q.x - R.position.x)] != 0 and not CityA2Builder._site_ring(plan, l):
-					bad += 1
-		# A promenade / embankment park lot with a street on both sides is built on (park sliver rule), so a handful of river-side lots stand.
-		assert_lt(bad, 12, "seed %d: %d building lots beside the sea or a river (all but a few are promenade / embankment park)" % [s, bad])
+				shore = shore or (R.has_point(q) and water[(q.y - R.position.y) * R.size.x + (q.x - R.position.x)] != 0)
+			if not shore or water[k] != 0:
+				continue
+			if kind[k] == CityA2Builder.K_PARK and plan.a2.territory(l.x, l.y) != CitySolaceDistrict.TERR:
+				parks += 1
+			elif kind[k] == CityA2Builder.K_BUILDING:
+				built += 1
+		assert_eq(parks, 0, "seed %d: no promenade / embankment park beside the sea or a river" % s)
+		assert_gt(built, 100, "seed %d: the waterfront is built (%d lots)" % [s, built])
 		var sea_tops: Array[float] = []
 		var all_tops: Array[float] = []
 		var cells: Array = inp["cells"]
@@ -166,10 +173,19 @@ func test_park_slivers_between_two_streets_are_gone() -> void:
 		assert_lt(r["count"], 20, "seed %d: %d park lots with a street on both sides (the P0 layout had about 35)" % [s, r["count"]])
 
 
+## COV2 (designer 2026-11-23 coverage-first city): no dense-zone lot is left empty without a ruled carve (CityA2Coverage). Was the
+## lint's `bare_in_dense` = 0 ("dense-zone open land is park, not bare ground"): parks are gone by the ruling, and the lint's bare
+## mask counts a corridor's ground lot (buildings beside the deck, not over the lot) and a street band lot as bare.
 func test_the_dense_zone_has_no_bare_lots() -> void:
 	for s in SEEDS:
-		var r: Dictionary = _lint(s)[&"bare_in_dense"]
-		assert_eq(r["count"], 0, "seed %d: dense-zone open land is park, not bare ground" % s)
+		var plan := CityPlan.for_seed(s)
+		var lots := CityA2Builder.lots_for(plan, _cfg, NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0 / CityView3D.CONFIG.height_px_bu)
+		var t := CityA2Coverage.tally(lots, plan, NeonCity.HQ_LOTS)
+		var bad: Array[Vector2i] = []
+		for l: Vector2i in t["unexplained"]:
+			if CityA2Corridors.is_dense(plan.a2, l, _cfg.city_a2_dense_depth):
+				bad.append(l)
+		assert_eq(bad.size(), 0, "seed %d: dense-zone lots built or carved: %s" % [s, bad.slice(0, 6)])
 
 
 func test_p1_layout_is_deterministic() -> void:
@@ -189,7 +205,40 @@ func test_the_wall_route_clears_every_building_outside_the_site_exemption() -> v
 	for s in [1, 3]:
 		var inp := CityLintFeed.inputs(s, true)
 		assert_eq((inp["skip_lots"]["wall_skip"] as Array).size(), 0, "seed %d: the view hides no building under the wall or rail routes" % s)
-		assert_eq(CityLint.run(inp)[&"corridor_wall"]["count"], 0, "seed %d: corridor_wall is clean" % s)
+		# COV2 (designer 2026-11-23, corridors cut only the buildings they cross): the lint's corridor_wall reads lot squares (a wall lot
+		# now keeps buildings beside the wall), so the check is the footprints: none within the wall's clearance (Site lots aside)
+		assert_eq(_wall_footprints(s), [] as Array[Vector2i], "seed %d: no building footprint within the wall's clearance" % s)
+
+
+## COV2: the home lots of ground-standing buildings whose footprint comes within a wall segment's `city_a2_corridor_m` clearance
+## (CityA2Corridors.capsules, the measure CityParcels clips by), Site lots and the corridor-kept lots aside.
+func _wall_footprints(s: int) -> Array[Vector2i]:
+	var plan := CityPlan.for_seed(s)
+	var lots := CityA2Builder.lots_for(plan, _cfg, NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0 / CityView3D.CONFIG.height_px_bu)
+	var r_wall := float(_cfg.city_a2_corridor_m[&"wall"]) / plan.a2.metres_per_lot
+	var segs: Array = []
+	for cor: Dictionary in CityA2Corridors.polylines(plan, CityView3D.CONFIG):
+		if cor["class"] == &"wall":
+			segs.append(cor["points"])
+	var kept: Dictionary = lots.get("corridor_kept", {})
+	var bad: Array[Vector2i] = []
+	for rec: Dictionary in lots["cells"]:
+		var l: Vector2i = (rec["cell"] as Rect2i).position
+		if rec.has("underground") or plan.a2_sites.has(l) or kept.has(l) or bad.has(l):
+			continue
+		for e: Dictionary in rec["extrusions"]:
+			if float(e["z0"]) > 0.0:
+				continue
+			var base: PackedVector2Array = e["base"]
+			var hit := false
+			for pts: PackedVector2Array in segs:
+				if CityParcels.seg_poly_dist(pts[0], pts[1], base) < r_wall:
+					hit = true
+					break
+			if hit:
+				bad.append(l)
+				break
+	return bad
 
 
 func test_the_shore_apron_has_no_lone_buildings() -> void:

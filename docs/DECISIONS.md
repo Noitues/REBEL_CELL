@@ -16138,3 +16138,101 @@ procedurally generated?"
   return 0.47 s, back to map 0.29 s, map settles <= 10 ms in 200 frames, map idle p95 <= 16.7 ms). Measured with
   perf_flow_probe (seed 7) after the COV merge and after the full-width river; a miss is fixed, not waived.
   (The +10 % margin and the map idle line are an OVERNIGHT default, designer to confirm.)
+### 2026-11-23 — COV1: city built coverage-first (designer ruling above, applied)
+- Coverage check: `CityA2Coverage.tally` (scripts/city3d/city_a2_coverage.gd) gives every lot inside the outer ring one reason:
+  `built` (a surface record or a building footprint at any of 4 x 4 sample points) or a carve from the ruling's list (corp HQ rect,
+  Solace park territory, whole street lot, deck / ramp / wall corridor, rail corridor, water, Site); anything else is
+  `unexplained`. Tool: `godot --headless --path . res://tools/city/city_coverage_tally.tscn -- [--seeds=..] [--png=<dir>] [--probe]`.
+  Pinned by tests/unit/test_city_coverage.gd: 0 unexplained on seeds 1, 2, 3, 7 (was 818 / 806 / 816 / 854 on e40d37720).
+- Which rules left the designer's flat lots (seed 7, along the highway by the Solace park): (1) the corridor rule cleared
+  WHOLE lots (CityParcels dropped every parcel touching a lot within `city_a2_corridor_m` of a deck, rail or wall, and the
+  deck's own road lot) -> now the corridor clips by its own footprint: `CityA2Corridors.capsules` + `CityParcels._hits_segs`
+  (switch `city_a2_coverage_first`, default false, shipped true); (2) `deck_frontage_clear` had been turned off by the WIP, so
+  a second street line ran beside every deck -> back on; (3) a local street line one cell beside a parallel street left the half
+  cells between the two centres without a block -> `CityStreetsConfigData.parallel_local_clear` (default false, shipped true)
+  drops the first of the two; (4) local street lots no block building reached (HQ ring streets, industrial grids) ->
+  `CityA2Builder._fill_bands` builds the ground beside the band (halves / quarters), the lot stays a street.
+- Real bug fixed in the city, not the test: parcels of a fill-court inner ring in a skewed block overlapped the outer ring
+  (WIP fill_court for every land use + ring_gap 0): `CityParcels._overlaps_pass` drops an inner-ring parcel that overlaps one of
+  its pass (test_city_parcels "no two parcels overlap" green again).
+- Colour randomness (title plate: muted violets, cyan / pink only on roof trim and fast traffic): city_config r6_families
+  re-picked to slate blue / indigo / mauve / lavender / plum, r6_saturation 1.0, r6_tone (0.85, 1.15) (more value spread),
+  city_look body_keep 0.65 (the family hue over the tan / plum swatches), neon_roof_logo_share 0 and neon_roof_share 0.08 (the
+  pastel filled roof screens near hotspots were the plate's missing "no coloured roofs").
+- Tests rewritten by the ruling (reason each): test_city_parcels / test_city_pg2 zone / test_city_streets digests re-pinned
+  (coverage-first parcels, plan parks built over, parallel locals dropped); test_city_scale_pg0 corp height = half (the WIP's
+  title-plate corp heights 343 -> 170 m); test_sol_layout blocks -> "the park holds no blocks, only Site buildings" (WIP
+  `city_sol_park_blocks` off, Central Park ruling); schema smoke: deck_frontage_clear expected on again.
+- Not done (HANDOFF, docs/handoff/STATE_city.md): raid legality on seed 3 road 1.2 (test_b_city_map x2) and the ruling-overturned
+  tests still red (open lots, lawn ground x2, layout_p1 x3, city_a2 open land, pg2 switch-off digest, scale_pg5 footprint,
+  streets informal block band).
+
+### 2026-11-23 — COV2: coverage-first city, the reds fixed or rewritten (designer ruling of 2026-11-23, applied)
+- Raid legality, real bug fixed in the raid cut (not the test): campaign seed 3 road 1.2 (test_b_city_map last stretch / RC4b) failed
+  `entry_in_camp` + `no_operative_cell` on every try. Cause: `BCityMap._stretch_mid` clamped the window's middle so the HQ could never
+  sit on the second-to-last row of an odd board (low bound hq - half + cl + 1 is right only for an even side); a route coming straight
+  down the 5-row board then entered 2 cells from the HQ. Low bound now hq + half - (n - 1) x cl + 1 (same as before for even sides).
+- Corridor footprint test pinned to 0 (test_city_coverage): the 3 seed-1 parcels "within a corridor" were false hits of
+  `Geometry2D.segment_intersects_segment` (a deck segment 23 lots from a thin parcel read as crossing it), so `CityParcels.seg_poly_dist`
+  uses its own orientation test (`CityParcels.segs_cross`); the clip also stops dropping parcels on those false hits.
+- Wall route (test_city_layout_p1, real, fixed): seed 1's 3 hidden buildings were 2 Site marker buildings on a wall lot (COV1 left
+  corridor lots as ground, so a Site lot under the wall kept its whole-lot building) and 1 thin rotated parcel beside the wall that
+  `CityA2Features.wall_clash` hit by its grown bounding box. A Site lot the corridor clears is cleared again (its building stands within
+  reach, as before COV1); `wall_clash` tests the footprint polygon (`seg_poly_dist < half`), the parcels' own measure.
+- Tests rewritten to the ruling (designer: "drop all city parks (not Solace HQ park), monuments, etc, and fill all with city ... Its a
+  metropolis"; "Only park is the Solace HQ round park"):
+  - test_city_open_lots: "a few open lots stay, typed" -> no open lot stays and no park outside the Solace district (open_lot_share 0);
+    "block ground holds a building over its centre or a dressed open lot" -> every block-ground lot is built or carries a ruled carve
+    (CityA2Coverage; a deck's ground lot keeps buildings beside the deck, not over its centre).
+  - test_city_lawn_ground: the camera city's parks are the Solace park alone (> 1000 park lots -> > 400; flat lots 2000 -> a majority).
+  - test_city_layout_p1: "waterfront / river lots are promenade or embankment park" -> they are built (no park beside the water outside
+    the Solace district), the low-rise check stays; "dense-zone open land is park" (lint bare_in_dense) -> no dense-zone lot unexplained
+    by CityA2Coverage.
+  - test_city_a2 open land: steep / high ground inside the outer ring is built (city_a2_ring_builds_steep, "hillside and steep ground
+    inside the ring ... gets buildings"); only past the ring it stays open.
+  - test_city_scale_pg5: median base footprint ceiling 1.4x -> 3.0x the A2 plate (seed 1 0.32 lot2: the WIP's deeper title-plate parcels
+    and the coverage-first fill).
+  - test_city_streets: blocks in their land use's area band 0.9 -> 0.85 per land use (`parallel_local_clear` merges two thin blocks).
+  - test_city_pg2: density digests and the switch-off golden re-pinned (the WIP metropolis density + coverage-first city); the zone
+    digests already held COV1's pins.
+- Rivers ("Same for rivers"): checked on the seed 7 footprint map (`tools/city/city_coverage_tally.tscn -- --foot`, buildings over the
+  lot reasons): the parcels stand against the river's lots on both banks, no flat strip between the drawn water and the buildings. The
+  water is drawn on the river's raster lots (one lot, 121 m, against A2's 30-90 m width), so the river is wider than the plan's, not
+  bordered by an empty strip; drawing it at its true width needs a river-ribbon water mesh and quay (CityWater) with the parcels clipped
+  by the channel. NEEDS a designer call on the after sheet before that view work. (Later the same round: the "flat strips" beside the
+  channel were the canyon sides of the river's terrain, fixed by the river bed entry below.)
+
+### 2026-11-23 — COV2: the river runs in a bed under level banks (designer: "Something is broken with the river and terrain height mapping")
+- Cause (measured, seed 7 north river): the terrain's beach (`city_a2_beach` 0.5-2.5 lots, `city_a2_coast_smooth` 2) fell to sea level
+  round EVERY water lot, rivers included, so a river through the hills ran at height 0 at the bottom of a canyon: bank lots 15-18 BU at
+  their centres against 65-78 BU four lots out, river corners blurred above 0 so the asphalt floor was drawn over the water (the pale
+  channel). The WIP e40d37720 made it show: `city_a2_river_reach` 3 -> 0 (no embankment park), `city_a2_coast_setback` 2 -> 0 and
+  `city_a2_ring_builds_steep` (the canyon sides now built, each building on its lot's ground: floating / sunk / clipped).
+- Fix (`CampaignConfigData.city_a2_river_bed`, default false = the old canyon, shipped true): the beach falls to the sea and lakes only
+  (`CityA2Raster.sea_depth`, rivers counted as land), so the banks are level land and a river lot's corners keep the bank's height;
+  the view draws the river `river_wall_h` under the banks (`CityWater.river_y_of`: water quads per corner, quay wall and quay strip on
+  that level, the seabed's river corners under it), river lots draw no ground floor, the bridge deck and the bridge cars ride the bank
+  (`CityMeshKit._deck_on`, `CityMotionSite.deck_on_ground`). The river now descends with the land (seed 7: 75 BU in the hills to 7 BU
+  at the plain) instead of cutting a canyon to sea level. Test: tests/unit/test_city_river_bed.gd. Sheet: D:/rc_tmp/port_b/cov1/river_sheet.png.
+
+### 2026-11-23 — COV3: digest re-pins and test rewrites after the COV1/COV2 city change (coverage-first, river bed)
+- Re-pinned, each confirmed to fail on the digest assertion alone, and to be the river bed (with `city_a2_river_bed` off the parcel digests are
+  COV2's again): test_city_parcels PARCEL / BUILDING_DIGESTS, test_city_streets STREET_DIGESTS, test_city_pg2 DENSITY_DIGESTS and TODAY_GOLDEN,
+  test_b_street_run_side BASE_RUNS_SHA. Reason line in each test: "COV1/COV2 city change" (the river bed moves the terrain heights that streets, parcels and density read).
+- test_city_open_underground rewritten to the 2026-11-23 ruling (no open lots, `open_lot_share` 0): no open lot stays; an underground record sits only on a Site lot
+  (2..4 levels, entrance inside its lot, deterministic); BCitySource reads basements under built lots and the seats'. The open-lot share / kind checks are dropped.
+- test_city_neon_kit avenue strips / masts: red since the WIP look1 (`r6_avenue_strength` 0, `r6_mast_share` 0, "plain streets"), not the coverage change; the test now asks the
+  kit for strips and masts through a config copy at the schema defaults (1.0 / 0.4). NOT re-pinned: `test_placement_audit_real_cities` (seed 1 blade / screen inside another building), a real failure, reported.
+- Still red and NOT re-pinned (real): test_city_layout_p1 wall footprints (seed 1, lots (44,55) and (-19,62), distance 0 to the wall, green with the river bed off) and test_city_layout_p0
+  corridor_highway (18 lots of seed 1, red with the river bed off too: the lint reads lot squares, the corridor ruling reads footprints).
+
+### 2026-11-24 — COV4: corridor lint by footprint, point-in-polygon fix, neon probes (coordinator ruling "Corridor lint by footprint")
+- Cause of the two "real" reds (test_city_layout_p1 wall footprints, test_city_layout_p0 corridor_highway): `CityParcels.seg_poly_dist`
+  used `Geometry2D.is_point_in_polygon`, which triangulates and on a snapped (parallelogram) footprint answered "inside" for a segment end
+  30 lots away, so the distance read 0 (seed 1 lots (44, 55), (-19, 62): the nearest wall was 1.5 and 5.3 lots off). Fix: `CityParcels.point_in_poly`
+  (even-odd ray cast) in `seg_poly_dist`; test_city_coverage covers it. The footprint clip and the footprint measures now agree.
+- Lint: `CityLintFeed` hands each cell's ground footprints (`bases`, z0 <= 0) when `city_a2_coverage_first` is on; `CityLint` corridor rules
+  (highway / rail / ramp / wall) then measure footprint to line against the class clearance instead of the lot square (a cell without
+  `bases` keeps the lot-square rule: the hand-built lint grids). Budget stays 0. Tested in test_city_lint.
+- Neon: wall screens and blades are skipped when a neighbouring building stands within the quad's centre pushed out by the facet bulge, probed
+  along the wall to the blade's extremes (`CityNeonKit.plan`, `probe_d`), the audit's own test (seed 1 blade / screen inside_other_building).

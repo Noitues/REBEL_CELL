@@ -22,6 +22,8 @@ const USE_INDUSTRIAL := 3
 const CHUNK_BLOCKS := 96
 ## BASE2a: a footprint within this share of a lot of a cleared lot's edge only touches it (parcels abut block edges that lie on lot lines).
 const CLEAR_EDGE_EPS := 0.001
+## COV1: two parcels sharing more than this area (m2) overlap (test_city_parcels' threshold).
+const OVERLAP_M2 := 0.5
 
 var city_seed: int = 0
 var cfg: CityParcelsConfigData = null
@@ -58,13 +60,23 @@ var _keep: PackedByteArray = PackedByteArray()
 var _sites: Dictionary = {}
 ## BASE2a: lots the raster clears for an elevated road or wall (lot -> true); a parcel whose footprint touches one is dropped.
 var _clear: Dictionary = {}
+## COV1 (designer 2026-11-23, coverage-first city): the corridor capsules instead of whole lots: Vector4(ax, ay, bx, by) segments in lots
+## with their clearance radius (lots) in `_seg_r`, bucketed by lot in `_seg_at` (lot -> Array of segment indexes). A parcel whose
+## footprint comes within a segment's radius is dropped; the rest of a corridor lot is built.
+var _segs: PackedVector4Array = PackedVector4Array()
+var _seg_r: PackedFloat32Array = PackedFloat32Array()
+var _seg_at: Dictionary = {}
+## COV1: the first parcel index of the strip pass being laid (its inner rings are checked against it).
+var _pass_start: int = 0
 
 
 ## The parcels of `p_blocks`. `p_zones` gives the land use mix and the campus precincts; `keep` (per zone cell, 1 = buildable) drops
 ## parcels on cells the raster leaves open (an empty array keeps all); `sites` (lot -> true) are the Site lots; `clear` (lot -> true) the lots the
 ## corridor rule clears (an elevated road, rail or wall runs over them: no building may stand on or reach into one); `mpc` the metres per lot.
+## COV1: `clear_segs` (CityA2Corridors.capsules: Array of [a: Vector2, b: Vector2, r: float], lots) clears by the corridor's own
+## footprint instead: a parcel within `r` of a segment is dropped, the rest of the lot is built.
 static func make(p_blocks: CityBlocks, p_zones: CityZoneMap, p_cfg: CityParcelsConfigData, p_seed: int, mpc: float,
-		keep: PackedByteArray = PackedByteArray(), sites: Dictionary = {}, clear: Dictionary = {}) -> CityParcels:
+		keep: PackedByteArray = PackedByteArray(), sites: Dictionary = {}, clear: Dictionary = {}, clear_segs: Array = []) -> CityParcels:
 	var out := CityParcels.new()
 	out.city_seed = p_seed
 	out.cfg = p_cfg
@@ -74,6 +86,7 @@ static func make(p_blocks: CityBlocks, p_zones: CityZoneMap, p_cfg: CityParcelsC
 	out._keep = keep
 	out._sites = sites
 	out._clear = clear
+	out._set_segs(clear_segs)
 	out.first.resize(p_blocks.count())
 	out.count_of.resize(p_blocks.count())
 	out.court.resize(p_blocks.count())
@@ -90,6 +103,9 @@ static func make(p_blocks: CityBlocks, p_zones: CityZoneMap, p_cfg: CityParcelsC
 		w._keep = keep
 		w._sites = sites
 		w._clear = clear
+		w._segs = out._segs
+		w._seg_r = out._seg_r
+		w._seg_at = out._seg_at
 		w.first.resize(p_blocks.count())
 		w.count_of.resize(p_blocks.count())
 		w.court.resize(p_blocks.count())
@@ -214,6 +230,7 @@ func _strips(bi: int, land: StringName, mix: Vector4) -> void:
 
 
 func _strip_pass(bi: int, land: StringName, mix: Vector4, fr: Vector4, dep: Vector2, widen: float, fill: bool, dr: CityDraw) -> int:
+	_pass_start = block.size()
 	var quad := _blocks.polys[bi]
 	var pcs := PackedVector2Array(quad)
 	var rings := 0
@@ -328,6 +345,8 @@ func _ring(bi: int, land: StringName, mix: Vector4, fr: Vector4, dep: Vector2, w
 				edge = f.x
 				cls = f.y
 			var u := _use_of(dr, mix, land)
+			if r > 0 and _overlaps_pass(poly):
+				continue  # COV1: an inner ring of a skewed block reaches past its court into an outer parcel: the outer one keeps it
 			var is_asm := was_assembled and s == asm_at.x and i == asm_at.y
 			if is_asm:
 				u = USE_OFFICE if mix.x > 0.0 else (USE_RESIDENTIAL if mix.z > 0.0 else u)
@@ -343,6 +362,17 @@ func _ring(bi: int, land: StringName, mix: Vector4, fr: Vector4, dep: Vector2, w
 		if iw < 2.0 * cfg.min_side_m or ih < 2.0 * cfg.min_side_m:
 			inner = PackedVector2Array()
 	return {"n": n, "assembled": was_assembled, "court": inner}
+
+
+## COV1: `poly` overlaps (more than OVERLAP_M2) a parcel this strip pass has already added to the block.
+func _overlaps_pass(poly: PackedVector2Array) -> bool:
+	for j in range(_pass_start, block.size()):
+		var area := 0.0
+		for p in Geometry2D.intersect_polygons(poly, polys[j]):
+			area += absf(_area(p))
+		if area > OVERLAP_M2:
+			return true
+	return false
 
 
 ## The inward unit normal of side `s` of quad `q`.
@@ -493,8 +523,104 @@ func _hits_site(poly: PackedVector2Array) -> bool:
 	return false
 
 
+## COV1: buckets the corridor capsules by the lots their clearance reaches.
+func _set_segs(segs: Array) -> void:
+	for sg: Array in segs:
+		var a: Vector2 = sg[0]
+		var b: Vector2 = sg[1]
+		var r: float = sg[2]
+		var si := _segs.size()
+		_segs.append(Vector4(a.x, a.y, b.x, b.y))
+		_seg_r.append(r)
+		for j in range(floori(minf(a.y, b.y) - r), floori(maxf(a.y, b.y) + r) + 1):
+			for i in range(floori(minf(a.x, b.x) - r), floori(maxf(a.x, b.x) + r) + 1):
+				var l := Vector2i(i, j)
+				if not _seg_at.has(l):
+					_seg_at[l] = []
+				(_seg_at[l] as Array).append(si)
+
+
+## COV1: the footprint (metres) comes within a corridor capsule's radius: a segment crosses it, or an end of either lies within the radius.
+func _hits_segs(poly: PackedVector2Array) -> bool:
+	var q := PackedVector2Array()
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p in poly:
+		var pl := p / _mpc
+		q.append(pl)
+		lo = lo.min(pl)
+		hi = hi.max(pl)
+	var seen := {}
+	for j in range(floori(lo.y), floori(hi.y) + 1):
+		for i in range(floori(lo.x), floori(hi.x) + 1):
+			for si: int in _seg_at.get(Vector2i(i, j), []):
+				if seen.has(si):
+					continue
+				seen[si] = true
+				var sg := _segs[si]
+				var a := Vector2(sg.x, sg.y)
+				var b := Vector2(sg.z, sg.w)
+				if seg_poly_dist(a, b, q) < _seg_r[si]:
+					return true
+	return false
+
+
+## COV1: the distance (polygon units) from segment a-b to the convex or simple polygon `q`; 0 when they touch or the segment is inside.
+static func seg_poly_dist(a: Vector2, b: Vector2, q: PackedVector2Array) -> float:
+	if point_in_poly(a, q) or point_in_poly(b, q):
+		return 0.0
+	var best := INF
+	for e in q.size():
+		var c := q[e]
+		var d := q[(e + 1) % q.size()]
+		if segs_cross(a, b, c, d):
+			return 0.0
+		best = minf(best, a.distance_to(Geometry2D.get_closest_point_to_segment(a, c, d)))
+		best = minf(best, b.distance_to(Geometry2D.get_closest_point_to_segment(b, c, d)))
+		best = minf(best, c.distance_to(Geometry2D.get_closest_point_to_segment(c, a, b)))
+	return best
+
+
+## COV4: `p` lies inside polygon `q` (even-odd ray cast). Geometry2D.is_point_in_polygon triangulates, and on a snapped (parallelogram)
+## footprint a few centimetres off square it answered true for a point 30 lots away (seed 1 lots (44, 55) and (-19, 62): the wall
+## distance read 0, the corridor test and the parcel clip saw a hit that was not there).
+static func point_in_poly(p: Vector2, q: PackedVector2Array) -> bool:
+	var inside := false
+	var n := q.size()
+	var j := n - 1
+	for i in n:
+		var qi := q[i]
+		var qj := q[j]
+		if (qi.y > p.y) != (qj.y > p.y) and p.x < (qj.x - qi.x) * (p.y - qi.y) / (qj.y - qi.y) + qi.x:
+			inside = not inside
+		j = i
+	return inside
+
+
+## COV2: segments a-b and c-d share a point (orientation signs; touching counts). Geometry2D.segment_intersects_segment is not used:
+## it reports false hits for a short segment far from a footprint edge (seed 1: a parcel at lot (-59, 17) "crossed" a deck segment at
+## (-65, -6)), which made seg_poly_dist 0 for parcels nowhere near a corridor.
+static func segs_cross(a: Vector2, b: Vector2, c: Vector2, d: Vector2) -> bool:
+	var d1 := (b - a).cross(c - a)
+	var d2 := (b - a).cross(d - a)
+	var d3 := (d - c).cross(a - c)
+	var d4 := (d - c).cross(b - c)
+	if ((d1 > 0.0 and d2 < 0.0) or (d1 < 0.0 and d2 > 0.0)) and ((d3 > 0.0 and d4 < 0.0) or (d3 < 0.0 and d4 > 0.0)):
+		return true
+	return (d1 == 0.0 and _on_seg(a, b, c)) or (d2 == 0.0 and _on_seg(a, b, d)) or (d3 == 0.0 and _on_seg(c, d, a)) \
+		or (d4 == 0.0 and _on_seg(c, d, b))
+
+
+## COV2: `p` (collinear with a-b) lies within the segment's box.
+static func _on_seg(a: Vector2, b: Vector2, p: Vector2) -> bool:
+	return p.x >= minf(a.x, b.x) and p.x <= maxf(a.x, b.x) and p.y >= minf(a.y, b.y) and p.y <= maxf(a.y, b.y)
+
+
 ## BASE2a: the footprint reaches a lot of `_clear` (a corridor lot: a deck, rail or wall runs over it). A footprint that only touches the lot's edge does not.
+## COV1: with corridor capsules set, their footprint test instead.
 func _hits_clear(poly: PackedVector2Array) -> bool:
+	if not _segs.is_empty():
+		return _hits_segs(poly)
 	if _clear.is_empty():
 		return false
 	var lo := Vector2(INF, INF)

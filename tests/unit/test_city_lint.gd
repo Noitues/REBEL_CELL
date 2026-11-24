@@ -114,6 +114,21 @@ func test_corridor_clears_buildings() -> void:
 	assert_eq(_count(g, &"corridor_highway"), 0, "other classes are independent")
 
 
+func test_corridor_reads_footprints_when_the_cells_carry_them() -> void:
+	# COV4: a cell with `bases` is measured by its ground footprint, not its lot square: with the line 0.1 lot above row 2, the lot
+	# squares are all inside the 0.25 lot clearance, but only the footprints that reach up to the line are caught
+	var line := {"corridors": [{"class": &"rail", "id": &"r", "points": PackedVector2Array([Vector2(0, 1.9), Vector2(5, 1.9)])}]}
+	var inp := _grid([".....", ".....", "BBBBB"] as Array[String], line)
+	assert_eq(_count(inp, &"corridor_rail"), 5, "by lot square all five are caught")
+	var cells: Array = []
+	for i in 5:
+		var inset := 0.4 if i < 3 else 0.0
+		var base := PackedVector2Array([Vector2(i + 0.1, 2.0 + inset), Vector2(i + 0.9, 2.0 + inset), Vector2(i + 0.9, 3.0), Vector2(i + 0.1, 3.0)])
+		cells.append({"cell": Rect2i(i, 2, 1, 1), "h": 10.0, "bases": [base] as Array[PackedVector2Array]})
+	inp["cells"] = cells
+	assert_eq(_count(inp, &"corridor_rail"), 2, "by footprint only the two within the clearance are caught")
+
+
 func test_ramp_and_interchange_ends() -> void:
 	var g := _grid(["###", "BP~", "..."] as Array[String], {"ramps": [
 		{"id": &"a", "src": "t", "a": Vector2(0.5, 0.5), "b": Vector2(0.5, 1.5)},

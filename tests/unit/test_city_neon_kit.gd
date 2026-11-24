@@ -318,6 +318,10 @@ func test_corp_colour_weights_cap_determinism_and_hq_proximity() -> void:
 
 ## Round 28 (round-6 look): the avenue strips obey the placement rules (no intersection, highway zone, river or open ground) and the masts stand on their roofs in the building's corporation colour.
 func test_avenue_strips_audit_and_masts() -> void:
+	# COV3: the shipped look (look1, designer 2026-11-23 "plain streets") sets r6_avenue_strength and r6_mast_share 0, so the strips and masts are asked for at their schema defaults.
+	var strips_cfg: CityConfig = CITY_CONFIG.duplicate()
+	strips_cfg.r6_avenue_strength = 1.0
+	strips_cfg.r6_mast_share = 0.4
 	for sd in [1, 3]:
 		var m := CityModel.build(CITY_CONFIG, sd)
 		var plan := CityPlan.for_seed(sd)
@@ -331,17 +335,17 @@ func test_avenue_strips_audit_and_masts() -> void:
 				for xx in range(bc.position.x, bc.end.x):
 					built[Vector2i(xx, yy)] = true
 		var ground := func(l: Vector2) -> float: return m.ground_at(l)
-		var q := CityNeonKit.avenue_strips(CITY_CONFIG, m.streets, ground, sd, built, is_river, {})
+		var q := CityNeonKit.avenue_strips(strips_cfg, m.streets, ground, sd, built, is_river, {})
 		assert_gt(q.size(), 20, "seed %d: avenue strips exist" % sd)
 		assert_eq(CityNeonKit.audit_avenues(q, m.streets, built, is_river, {}).size(), 0, "seed %d: strips on built-up straight street lots only" % sd)
 		var all := {}
 		for s: Dictionary in m.streets:
 			all[s["lot"]] = true
-		assert_eq(CityNeonKit.avenue_strips(CITY_CONFIG, m.streets, ground, sd, built, is_river, all).size(), 0, "none inside a highway zone")
+		assert_eq(CityNeonKit.avenue_strips(strips_cfg, m.streets, ground, sd, built, is_river, all).size(), 0, "none inside a highway zone")
 		var fake: Array[Dictionary] = [{"cat": "avenue_strip", "lot": Vector2i(100000, 100000)}]
 		assert_gt(CityNeonKit.audit_avenues(fake, m.streets, built, is_river, {}).size(), 0, "a strip off the streets is caught")
 		CityCorpColor.prepare(CITY_CONFIG, m.hqs, m.prisms, sd)
-		var ms := CityNeonKit.masts(CITY_CONFIG, m.prisms)
+		var ms := CityNeonKit.masts(strips_cfg, m.prisms)
 		assert_gt(ms.size(), 100, "seed %d: antenna masts with tips" % sd)
 		_assert_mast_tips_are_flat(ms, sd)
 		CityCorpColor.kinds.clear()

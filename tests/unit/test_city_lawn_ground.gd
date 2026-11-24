@@ -65,7 +65,9 @@ func test_the_round_42_diamond_lots_poked_through_and_no_longer_do() -> void:
 
 func test_every_park_lot_ground_lies_under_its_lawn() -> void:
 	var parks := CityParkKit.parks_in(CITY_SEED, _cfg.city_rect)
-	assert_gt(parks.size(), 1000, "the camera city has big parks")
+	# COV2 (designer 2026-11-23, "Only park is the Solace HQ round park"): the camera city's parks are the Solace park alone (about
+	# 600 lots; was > 1000 with the plan parks)
+	assert_gt(parks.size(), 400, "the camera city has the Solace park")
 	var sunk := 0
 	var checked := 0
 	for i in range(0, parks.size(), 7):  # every 7th lot: all slopes, a few hundred meshes
@@ -79,10 +81,12 @@ func test_every_park_lot_ground_lies_under_its_lawn() -> void:
 
 func test_flat_ground_needs_no_sink() -> void:
 	var flat := 0
-	for l: Vector2i in CityParkKit.parks_in(CITY_SEED, _cfg.city_rect):
+	var parks := CityParkKit.parks_in(CITY_SEED, _cfg.city_rect)
+	for l: Vector2i in parks:
 		if CityParkKit.ground_sink(_cfg, _terrain, l) == 0.0:
 			flat += 1
-	assert_gt(flat, 2000, "most park lots are smooth enough to need no sink (%d)" % flat)
+	# COV2 (designer 2026-11-23, the Solace park is the only park): a share, not the old count of 2000 over every plan park
+	assert_gt(flat * 2, parks.size(), "most park lots are smooth enough to need no sink (%d of %d)" % [flat, parks.size()])
 
 
 func test_a_street_lot_under_a_deck_is_dressed_like_a_bare_lot() -> void:

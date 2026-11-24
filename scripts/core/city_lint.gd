@@ -14,7 +14,8 @@ extends RefCounted
 ##   "road": PackedByteArray             A2 road rank + 1 over the lot, 0 none
 ##   "dense": PackedByteArray            1 = dense zone (a district that is not sprawl, away from the shore)
 ##   "in_ring": PackedByteArray          1 = inside the outer ring (the city proper)
-##   "cells": Array of {"cell": Rect2i, "h": float (BU, roof top)}
+##   "cells": Array of {"cell": Rect2i, "h": float (BU, roof top), optional "bases": Array of PackedVector2Array (ground footprints, lots:
+##                      the corridor rules then measure them instead of the lot square)}
 ##   "sites": Dictionary Vector2i -> true
 ##   "bridge_lots": Dictionary Vector2i -> true   street lots allowed to touch the sea (bridges, quays)
 ##   "flagged": Dictionary Vector2i -> String     street ends the layout declares (plaza, cul_de_sac, quay, plan_end): exempt from
@@ -390,10 +391,11 @@ static func _corridor(g: Dictionary, inp: Dictionary, cfg: Dictionary, cls: Stri
 			var a := pts[s]
 			var b := pts[s + 1]
 			segs += 1
-			var x0 := floori(minf(a.x, b.x) - clr)
-			var x1 := floori(maxf(a.x, b.x) + clr)
-			var y0 := floori(minf(a.y, b.y) - clr)
-			var y1 := floori(maxf(a.y, b.y) + clr)
+			var x0 := floori(minf(a.x, b.x) - clr) - 1  # COV4: a footprint spills up to a lot past its home lot
+			var x1 := floori(maxf(a.x, b.x) + clr) + 1
+			var y0 := floori(minf(a.y, b.y) - clr) - 1
+			var y1 := floori(maxf(a.y, b.y) + clr) + 1
+			var seen := {}
 			for j in range(y0, y1 + 1):
 				for i in range(x0, x1 + 1):
 					if not _in(g, i, j):
@@ -401,11 +403,25 @@ static func _corridor(g: Dictionary, inp: Dictionary, cfg: Dictionary, cls: Stri
 					var ci := owner[_idx(g, i, j)]
 					if ci < 0:
 						continue
-					var d := _seg_square_dist(a, b, i, j)
+					var cell_rec: Dictionary = (g["cells"] as Array)[ci]
+					var d := INF
+					var l := Vector2i(i, j)
+					if cell_rec.has("bases"):
+						# COV4 (coordinator ruling 2026-11-24, "Corridor lint by footprint"): the building's own ground footprints against
+						# the line, as the corridor clip (CityParcels) measures them, not the lot squares.
+						if seen.has(ci):
+							continue
+						seen[ci] = true
+						l = (cell_rec["cell"] as Rect2i).position
+						for base: PackedVector2Array in cell_rec["bases"]:
+							d = minf(d, CityParcels.seg_poly_dist(a, b, base))
+					else:
+						if i < floori(minf(a.x, b.x) - clr) or i > floori(maxf(a.x, b.x) + clr) or j < floori(minf(a.y, b.y) - clr) or j > floori(maxf(a.y, b.y) + clr):
+							continue
+						d = _seg_square_dist(a, b, i, j)
 					if d >= clr:
 						continue
 					var cur: Array = best.get(ci, [])
-					var l := Vector2i(i, j)
 					if cur.is_empty() or d < float(cur[0]) or (d == float(cur[0]) and _lot_less(l, cur[1])):
 						best[ci] = [d, l]
 	var ids: Array = best.keys()

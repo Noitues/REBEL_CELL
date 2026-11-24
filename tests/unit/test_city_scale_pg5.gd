@@ -11,7 +11,10 @@ const PLATE_N := 14640
 const PLATE_FP50 := 0.131
 ## The built-cover floor (0.9x the lot city, about 0.12-0.13 of the land) sits above the plate's own cover (about 0.104), so at the
 ## plate's count the median footprint runs over the plate's (PG5b: 0.17, +30 %): the band's top is the floor's price, not the aim.
-const FP50_OVER := 1.4
+## COV2 (designer 2026-11-23, "Its a metropolis" + the round33 title plate look everywhere): the WIP's deeper parcels (fill courts for
+## every land use, ring gap 0, depth_max_share 0.5) and the coverage-first fill put the median base footprint at about 2.5x the A2 plate's
+## 0.131 lot2 (seed 1: 0.32). Ceiling 1.4 -> 3.0; the floor stays.
+const FP50_OVER := 3.0
 
 var _scale: CityScaleConfigData = null
 var _gen: CampaignConfigData = null

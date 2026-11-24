@@ -45,7 +45,8 @@ func test_one_metre_is_read_everywhere() -> void:
 ## Heights are metres now; a tower is as many lots tall as it was (34 BU on a 6 BU lot).
 func test_heights_keep_their_ratio_to_the_lot() -> void:
 	var lots_tall := _camp.bu((_camp.city_a2_heights[&"corp"] as Vector2).y) / _cc.lot_bu
-	assert_almost_eq(lots_tall, 34.0 / OLD_LOT_BU, 34.0 / OLD_LOT_BU * RATIO_TOL, "the corp tower's height in lots")
+	# COV1 (2026-11-23, the title plate look): the corp towers stand half as tall (city_a2_heights corp 343 -> 170 m), 17 BU on a 6 BU lot
+	assert_almost_eq(lots_tall, 17.0 / OLD_LOT_BU, 17.0 / OLD_LOT_BU * RATIO_TOL, "the corp tower's height in lots")
 	var sprawl := _camp.bu((_camp.city_a2_heights[&"sprawl"] as Vector2).x) / _cc.lot_bu
 	assert_almost_eq(sprawl, 2.2 / OLD_LOT_BU, 2.2 / OLD_LOT_BU * RATIO_TOL, "the sprawl's least height in lots")
 	assert_almost_eq(_camp.bu(_camp.city_a2_setback_from) / _cc.lot_bu, 18.0 / OLD_LOT_BU, 3.0 * RATIO_TOL, "the setback height in lots")
