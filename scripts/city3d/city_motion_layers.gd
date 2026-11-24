@@ -66,6 +66,8 @@ const MIN_PX := 2.5
 ## traffic, the sky lanes, billboards and aviation lights, the Heat / suspicion rig. The
 ## traffic, sky and heat groups also draw under see-through buildings (bible 4.1: ground,
 ## lanes and cars render under them).
+## LIFE1: the meta mark on each group node (the node's moving lights draw live over a held city picture).
+const LIFE_META := &"life_group"
 const GROUPS: Array[StringName] = [&"traffic", &"sky", &"props", &"heat"]
 const GROUND_PASS_GROUPS: Array[StringName] = [&"traffic", &"sky", &"heat"]
 
@@ -179,6 +181,7 @@ func _setup_groups(p_cfg: CityMotionConfigData, p_site: CityMotionSite, seed: in
 	for name_ in GROUPS:
 		var g := Node3D.new()
 		g.name = String(name_).capitalize()
+		g.set_meta(LIFE_META, true)  # LIFE1: CityView3D.life_nodes finds the moving lights by this mark
 		g.visible = not (whole_pose and name_ in WHOLE_HIDE)
 		add_child(g)
 		groups[name_] = g

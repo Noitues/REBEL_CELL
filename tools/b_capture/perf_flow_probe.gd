@@ -9,6 +9,8 @@ extends Node
 const Driver := preload("res://tests/helpers/b_flow_driver.gd")
 const MAX_STEPS := 4000
 const IDLE_SEC := 4.0
+## LIFE1: seconds between a shot and its second frame.
+const SHOT_GAP_S := 1.2
 const SETTLE_FRAMES := 20
 const STEP_CAP := 1500
 const VEIL_CAP_S := 120.0  # PERF3: the loading veil (city model + session on a worker) lasts seconds, not frames
@@ -50,6 +52,9 @@ func _ready() -> void:
 			_title_sec = float(a.trim_prefix("--title-sec="))
 		if a.begins_with("--shots="):
 			_shots = a.trim_prefix("--shots=")
+		if a == "--no-life":  # LIFE1: held picture only (no moving lights over it), for the A/B sheet
+			var lc: CityConfig = CityView3D.CONFIG
+			lc.life_groups = PackedStringArray()
 		if a == "--freeze-fight":
 			_freeze_fight = true
 		if a.begins_with("--seed="):
@@ -172,6 +177,22 @@ func _idle(p: String) -> void:
 		await RenderingServer.frame_post_draw
 		DirAccess.make_dir_recursive_absolute(_shots)
 		get_viewport().get_texture().get_image().save_png(_shots.path_join(p + ".png"))
+		if game != null and game.street_bg != null and is_instance_valid(game.street_bg) and game.street_bg.get("_city") != null:
+			var lt: Texture2D = (game.street_bg.get("_city") as CityView3D).life_texture()  # LIFE1: the overlay's own picture
+			var cv := game.street_bg.get("_city") as CityView3D
+			var dbg := PackedStringArray()
+			for gi: GeometryInstance3D in cv.life_nodes():
+				dbg.append("%s:%d:%s:%s" % [gi.name, gi.layers, str(gi.is_visible_in_tree()), str(gi.global_position)])
+			if "--life-all" in OS.get_cmdline_user_args() and cv._life_cam != null:  # control: the overlay camera sees the whole world
+				cv._life_cam.cull_mask = 0xFFFFF
+				await RenderingServer.frame_post_draw
+				await RenderingServer.frame_post_draw
+			print("LIFEDBG ", p, " n=", dbg.size(), " ", ", ".join(dbg.slice(0, 12)), " cam=", cv.camera.global_transform, " size=", cv.camera.size, " vp=", cv.life_texture().get_size() if cv.life_texture() != null else "none")
+			if lt != null:
+				lt.get_image().save_png(_shots.path_join(p + "_life_raw.png"))
+		await _secs(SHOT_GAP_S)  # LIFE1: a second frame, to show what moved
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(_shots.path_join(p + "_b.png"))
 
 
 ## The SubViewports in the tree: name, size, update mode (0 disabled, 1 once, 2 when visible, 3 always), 3D scale, visible, nodes.

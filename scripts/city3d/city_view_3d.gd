@@ -75,6 +75,10 @@ var covered: bool = false:
 			_sync_ambient()
 			_sync_update()
 var _render_step: int = 1
+## LIFE1: the motion overlay's viewport and camera, and the layers its nodes had before it took them ({node: layers}).
+var _life_vp: SubViewport = null
+var _life_cam: Camera3D = null
+var _life_saved: Dictionary = {}
 ## The frame the render step started on (RenderStep.FROZEN draws on it only).
 var _render_start: int = 0
 var network: CityNetworkData = null
@@ -1717,6 +1721,101 @@ func set_render_step(n: int) -> void:
 	elif n == 1 and hooked:
 		RenderingServer.frame_pre_draw.disconnect(_step_render)
 		_sync_update()
+
+
+## LIFE1: true while the motion overlay (the live moving lights over the held picture) is on.
+func life_overlay_on() -> bool:
+	return _life_vp != null
+
+
+## LIFE1: the overlay's picture (additive over the held one), null while it is off.
+func life_texture() -> ViewportTexture:
+	return _life_vp.get_texture() if _life_vp != null else null
+
+
+## LIFE1: the geometry under the motion groups (the nodes that carry the life bit while the overlay is on).
+func life_nodes() -> Array[GeometryInstance3D]:
+	var out: Array[GeometryInstance3D] = []
+	for g: String in cfg.life_groups:
+		var holder: Node = _layers.get(StringName(g))
+		if holder == null:
+			continue
+		# the motion layers' group nodes inside the scene layer (the layer also holds the city's own static dressing)
+		for c: Node in holder.get_children():
+			if c.has_meta(CityMotionLayers.LIFE_META):
+				_collect_geo(c, out)
+	return out
+
+
+static func _collect_geo(n: Node, out: Array[GeometryInstance3D]) -> void:
+	if n is GeometryInstance3D:
+		out.append(n as GeometryInstance3D)
+	for c: Node in n.get_children():
+		_collect_geo(c, out)
+
+
+## LIFE1: the motion groups draw into a second viewport (same world, same camera, black ground, only render layer
+## `life_layer_bit`) instead of the city's own picture, which holds without them. Off puts the nodes back on their layers.
+func set_life_overlay(on: bool) -> void:
+	if on == (_life_vp != null):
+		return
+	if not on:
+		if RenderingServer.frame_pre_draw.is_connected(_life_sync):
+			RenderingServer.frame_pre_draw.disconnect(_life_sync)
+		for k: Variant in _life_saved:
+			if is_instance_valid(k):
+				(k as GeometryInstance3D).layers = int(_life_saved[k])
+		_life_saved.clear()
+		_life_vp.queue_free()
+		_life_vp = null
+		_life_cam = null
+		return
+	var bit: int = cfg.life_layer_bit
+	for n: GeometryInstance3D in life_nodes():
+		_life_saved[n] = n.layers
+		n.layers = 1 << (bit - 1)
+	_life_vp = SubViewport.new()
+	_life_vp.name = "LifeOverlay"
+	_life_vp.own_world_3d = false  # an own world would be a copy; assigning a world to a viewport that is not a child is ignored
+	_life_vp.msaa_3d = Viewport.MSAA_DISABLED
+	_life_vp.handle_input_locally = false
+	_life_vp.gui_disable_input = true
+	_life_vp.size = (Vector2(size) * cfg.life_scale).max(Vector2(2, 2))
+	_life_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color.BLACK
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	_life_cam = Camera3D.new()
+	_life_cam.environment = env
+	_life_cam.cull_mask = 1 << (bit - 1)
+	_life_vp.add_child(_life_cam)
+	add_child(_life_vp)  # a child viewport with no world of its own draws its parent's world (the same motion nodes)
+	_life_cam.current = true
+	_life_sync()
+	RenderingServer.frame_pre_draw.connect(_life_sync)
+
+
+func _life_sync() -> void:
+	if _life_cam == null or camera == null or not camera.is_inside_tree() or not _life_cam.is_inside_tree():
+		return
+	var mask: int = 1 << (cfg.life_layer_bit - 1)
+	for n: GeometryInstance3D in life_nodes():  # nodes the layers built since the overlay went on join it
+		if not _life_saved.has(n):
+			_life_saved[n] = n.layers
+			n.layers = mask
+	_life_cam.projection = camera.projection
+	_life_cam.keep_aspect = camera.keep_aspect
+	_life_cam.size = camera.size
+	_life_cam.fov = camera.fov
+	_life_cam.near = camera.near
+	_life_cam.far = camera.far
+	_life_cam.h_offset = camera.h_offset
+	_life_cam.v_offset = camera.v_offset
+	_life_cam.frustum_offset = camera.frustum_offset
+	_life_cam.global_transform = camera.global_transform
 
 
 func _step_render() -> void:

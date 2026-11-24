@@ -16281,3 +16281,27 @@ procedurally generated?"
   reward idle 12.7 -> 3.0-3.8 ms, fight moves 52.6 -> 48.6 ms, street return mean 25.9 -> 13.6-15.9 ms. Captures show the
   city held behind the blur (D:/rc_tmp/port_b/freeze/shots). Best case (a capture with the city's motion layer over it)
   is a follow-up.
+
+
+## 2026-11-24 LIFE1: the moving lights over the held city behind a fight / reward board
+
+Designer 2026-11-24: "static capture that we animate the city ontop of it". Built: while a board covers the street
+(BStreetView.set_under_room, freeze mode) the city's own picture holds (RenderStep.FROZEN, as before) and its moving lights draw
+live in a second SubViewport (CityView3D.set_life_overlay): a CHILD of the city viewport with no world of its own (it draws the
+parent's world; an own world would be an empty copy, and a world assigned to a non-child is ignored: measured), its camera
+copied from the city camera each frame and culling only render layer bit `life_layer_bit` (CityConfig, 3). The nodes of the
+motion groups (the group nodes of CityMotionLayers carry the meta LIFE_META; traffic, sky, props, heat) are moved onto that bit
+while the overlay is on, so the held picture is drawn without them (no doubled lights) and the overlay draws only them; nodes the
+layers build later join each frame; off restores every layer mask. The overlay picture is added over the held one by
+BStreetView (a TextureRect, ADD blend, `life_alpha`) beneath the board's GlassScrim, so it takes the same blur and dim. Size
+`life_scale` (0.5) of the city's, so the frame is cheap. Kit stage layers stay frozen. Back on the street: overlay freed, masks
+restored, full live city, no pop.
+Item 2 (occlusion): there is no depth between the overlay and the held picture, so a car behind a building would show through.
+At the docked fight / reward pose it does not arise: measured (probe --shots, overlay raw picture, D:/rc_tmp/port_b/life1)
+the motion groups put nothing in frame there, because the netrun street hides the traffic layer (CityZoomStreet._cars: street
+cars go with the foreground for good), the sky cars do not draw in the netrun view, and the billboards, aviation lights and Heat
+rig are outside the 17 bu wide frame. So the overlay is correct and empty at those two screens today (the overlay camera with
+every layer shows the same world: control). Nothing dimmer or filtered was needed. Moving lights would appear if the pose or
+the street's traffic rule changes; the designer's call whether the street should keep sky-lane cars behind the board.
+Timing A/B (ruling 2A, probe --seed=7, 1920x1080, PERF4 base vs this branch, back to back; mean ms): fight_idle 22.0 -> 8.1, reward_idle 19.4 -> 5.8, fight_moves 79.0 -> 66.7 (all within base + 10 %).
+Test: tests/unit/test_life1_overlay.gd (fast).
