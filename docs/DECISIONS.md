@@ -16305,3 +16305,11 @@ every layer shows the same world: control). Nothing dimmer or filtered was neede
 the street's traffic rule changes; the designer's call whether the street should keep sky-lane cars behind the board.
 Timing A/B (ruling 2A, probe --seed=7, 1920x1080, PERF4 base vs this branch, back to back; mean ms): fight_idle 22.0 -> 8.1, reward_idle 19.4 -> 5.8, fight_moves 79.0 -> 66.7 (all within base + 10 %).
 Test: tests/unit/test_life1_overlay.gd (fast).
+
+## 2026-11-24 Designer: the city looks alive everywhere (motion behind the boards)
+
+Designer 2026-11-24, after LIFE1 showed the held city with nothing moving in frame: "Lets do the motion. I want us in the
+habit of keeping a city looking alive everywhere". Ruling: every screen that shows the city shows it moving (traffic, sky-lane
+cars, holo signs, aviation lights), including behind a fight / reward board. Street traffic and sky-lane cars come back into
+the docked fight / reward pose (LIFE2, brief docs/handoff/dense3/briefs/LIFE2.md); a car behind a building must not show
+through it. Added to docs/STANDING_RULES.md (Look). Timings stay within the PERF4 + 10 % A/B gate (ruling 2A).
