@@ -113,10 +113,10 @@ func show_marks(m: Dictionary, ground: Callable, bpp: float = 1.0) -> void:
 	for s: Dictionary in m.get("sites", []):
 		var col: Color = inks.get(String(s["state"]) if String(s["state"]) in ["claimed", "open", "taken"] else "locked", state_colour(String(s["state"])))
 		var cell: Rect2i = s["cell"]
-		_add(P_FOOT + String(s["id"]), ribbon_mesh(_cell_loop(cell, ground, lift), cfg.zr_mm_foot_w_px * bpp, Color(col, cfg.zr_mm_foot_alpha)), false)
+		_add_data(P_FOOT + String(s["id"]), _ribbon_data(_cell_loop(cell, ground, lift), cfg.zr_mm_foot_w_px * bpp, Color(col, cfg.zr_mm_foot_alpha)), false)
 	var home: Rect2i = m.get("home", Rect2i())
 	if home.has_area():
-		_add(P_FOOT + "_home", ribbon_mesh(_cell_loop(home, ground, lift), cfg.zr_mm_foot_w_px * bpp, Color(inks.get("home", Palette.CELL_PINK), cfg.zr_mm_foot_alpha)), false)
+		_add_data(P_FOOT + "_home", _ribbon_data(_cell_loop(home, ground, lift), cfg.zr_mm_foot_w_px * bpp, Color(inks.get("home", Palette.CELL_PINK), cfg.zr_mm_foot_alpha)), false)
 	var k: int = 0
 	for l: Dictionary in m.get("links", []):
 		var pts: PackedVector3Array = _lift(l["lots"], ground, lift)
@@ -129,7 +129,7 @@ func show_marks(m: Dictionary, ground: Callable, bpp: float = 1.0) -> void:
 			parts.clear()
 			parts.append(pts)
 		for p in parts:
-			_add(P_LINK + str(k), ribbon_mesh(p, cfg.zr_mm_link_w_px * bpp, col2), false)
+			_add_data(P_LINK + str(k), _ribbon_data(p, cfg.zr_mm_link_w_px * bpp, col2), false)
 			k += 1
 	var route: PackedVector2Array = m.get("route", PackedVector2Array())
 	var stop_lift: float = cfg.zr_mm_lift_bu + cfg.zr_mm_stop_float_bu + cfg.zr_mm_over_lift_bu
@@ -139,7 +139,7 @@ func show_marks(m: Dictionary, ground: Callable, bpp: float = 1.0) -> void:
 		var under := PackedVector3Array()
 		for p in rp:
 			under.append(p - Vector3.UP * cfg.zr_mm_lift_bu)  # under the dots, not in them
-		_add(P_ROUTE + "_line", ribbon_mesh(under, cfg.zr_mm_route_w_px * bpp, Palette.PENCIL_THREAT), true)  # the raid's line under its dots
+		_add_data(P_ROUTE + "_line", _ribbon_data(under, cfg.zr_mm_route_w_px * bpp, Palette.PENCIL_THREAT), true)  # the raid's line under its dots
 		_add(P_ROUTE, dots_mesh(dots_along(rp, cfg.zr_mm_route_step_px * bpp), cfg.zr_mm_dot_px * bpp, Palette.TEXT_HI, rp[0], Palette.PENCIL_THREAT), true)
 	for st: Dictionary in m.get("stops", []):
 		var cell2: Rect2i = st["cell"]
@@ -152,18 +152,18 @@ func show_marks(m: Dictionary, ground: Callable, bpp: float = 1.0) -> void:
 			continue
 		match role:
 			R_TARGET:
-				_add(P_RING + role, ribbon_mesh(ring, cfg.zr_mm_ring_w_px * bpp, Palette.PENCIL_THREAT), true)
+				_add_data(P_RING + role, _ribbon_data(ring, cfg.zr_mm_ring_w_px * bpp, Palette.PENCIL_THREAT), true)
 				for q in 4:
 					var d: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, TAU * float(q) / 4.0)
-					_add(P_RING + role + "_hair%d" % q, ribbon_mesh(PackedVector3Array([c0 + d * r * cfg.zr_mm_hair_in_k, c0 + d * r * cfg.zr_mm_hair_out_k]),
+					_add_data(P_RING + role + "_hair%d" % q, _ribbon_data(PackedVector3Array([c0 + d * r * cfg.zr_mm_hair_in_k, c0 + d * r * cfg.zr_mm_hair_out_k]),
 						cfg.zr_mm_ring_w_px * bpp, Palette.PENCIL_THREAT), true)
 			R_THEN:
 				var dk: int = 0
 				for p2 in dashed(ring, cfg.zr_mm_dash_px * bpp, cfg.zr_mm_gap_px * bpp):
-					_add(P_RING + role + "_%d" % dk, ribbon_mesh(p2, cfg.zr_mm_ring_w_px * bpp, Palette.TEXT_HI), true)
+					_add_data(P_RING + role + "_%d" % dk, _ribbon_data(p2, cfg.zr_mm_ring_w_px * bpp, Palette.TEXT_HI), true)
 					dk += 1
 			R_END:
-				_add(P_RING + role, ribbon_mesh(ring, cfg.zr_mm_ring_w_px * bpp, Palette.CELL_PINK), true)
+				_add_data(P_RING + role, _ribbon_data(ring, cfg.zr_mm_ring_w_px * bpp, Palette.CELL_PINK), true)
 	_flush()
 
 
@@ -211,8 +211,36 @@ func _add(nm: String, mesh: ArrayMesh, over: bool) -> void:
 	var base: int = v.size()
 	v.append_array(arr[Mesh.ARRAY_VERTEX])
 	c.append_array(arr[Mesh.ARRAY_COLOR])
-	for ix: int in (arr[Mesh.ARRAY_INDEX] as PackedInt32Array):
-		ii.append(base + ix)
+	var src: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var at: int = ii.size()
+	ii.resize(at + src.size())  # PERF5f: sized once, not grown an index at a time
+	for k in src.size():
+		ii[at + k] = base + src[k]
+	g["v"] = v
+	g["c"] = c
+	g["i"] = ii
+
+
+## PERF5f: _add for a ribbon's [v, c, i] data (no mesh made and read back).
+func _add_data(nm: String, d: Array, over: bool) -> void:
+	if d.is_empty():
+		return
+	_parts.append(nm)
+	var key: String = nm.get_slice("_", 0)
+	if not _groups.has(key):
+		_groups[key] = {"v": PackedVector3Array(), "c": PackedColorArray(), "i": PackedInt32Array(), "over": over}
+	var g: Dictionary = _groups[key]
+	var v: PackedVector3Array = g["v"]
+	var c: PackedColorArray = g["c"]
+	var ii: PackedInt32Array = g["i"]
+	var base: int = v.size()
+	v.append_array(d[0])
+	c.append_array(d[1])
+	var src: PackedInt32Array = d[2]
+	var at: int = ii.size()
+	ii.resize(at + src.size())
+	for k in src.size():
+		ii[at + k] = base + src[k]
 	g["v"] = v
 	g["c"] = c
 	g["i"] = ii
@@ -291,8 +319,14 @@ static func _g(ground: Callable, lot: Vector2) -> float:
 
 ## A flat ribbon `w` wide along `pts` (in the XZ plane at each point's height); null for fewer than two points.
 static func ribbon_mesh(pts: PackedVector3Array, w: float, col: Color) -> ArrayMesh:
+	var d: Array = _ribbon_data(pts, w, col)
+	return null if d.is_empty() else _mesh(d[0], d[1], d[2])
+
+
+## PERF5f: the ribbon's vertices, colors and indices ([v, c, i]; [] under two points): show_marks merges these without making a mesh of each.
+static func _ribbon_data(pts: PackedVector3Array, w: float, col: Color) -> Array:
 	if pts.size() < 2:
-		return null
+		return []
 	var v := PackedVector3Array()
 	var cs := PackedColorArray()
 	var idx := PackedInt32Array()
@@ -308,7 +342,7 @@ static func ribbon_mesh(pts: PackedVector3Array, w: float, col: Color) -> ArrayM
 		if i > 0:
 			var k: int = i * 2
 			idx.append_array(PackedInt32Array([k - 2, k - 1, k, k - 1, k + 1, k]))
-	return _mesh(v, cs, idx)
+	return [v, cs, idx]
 
 
 ## A dotted line: a flat square dot `size` wide at each point of `dots`; the dot nearest `head` in `head_col`.

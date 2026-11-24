@@ -11,7 +11,9 @@ const SAMPLES := 5
 ## The classification of every prism that matters for a street view: {prism index -> {"cls": Cls, "treat": Treat, "dist": float}}. Backdrop and untouched prisms are left out.
 ## `eye` world position, `look` unit X/Z from the eye to the far frontage, `focus` the far frontage base point (world), `hosts` {prism key -> true} always kept.
 ## `fov_h` the camera's horizontal field of view in degrees (the frame edge for the flatten rule).
-static func classify(cfg: CityConfig, prisms: Array[Dictionary], eye: Vector3, look: Vector2, focus: Vector3, hosts: Dictionary, fov_h: float) -> Dictionary:
+## PERF5f: `grid` (CityPrismGrid of `prisms`; null: every prism is tested) limits the walk to the prisms near the eye; the result is the same.
+static func classify(cfg: CityConfig, prisms: Array[Dictionary], eye: Vector3, look: Vector2, focus: Vector3, hosts: Dictionary, fov_h: float,
+		grid: CityPrismGrid = null) -> Dictionary:
 	var out := {}
 	var e2 := Vector2(eye.x, eye.z)
 	var f2 := Vector2(focus.x, focus.z)
@@ -21,10 +23,13 @@ static func classify(cfg: CityConfig, prisms: Array[Dictionary], eye: Vector3, l
 	var tri := PackedVector2Array([e2, f2 + ax * win, f2 - ax * win])
 	var half := deg_to_rad(fov_h * 0.5) + deg_to_rad(8.0)
 	var order: Array = []
-	for n in prisms.size():
+	var reach: float = 6.0 * cfg.lot_bu + f2.distance_to(e2)
+	var cand: PackedInt32Array = grid.near(e2, reach) if grid != null else PackedInt32Array()
+	for i in (cand.size() if grid != null else prisms.size()):
+		var n: int = cand[i] if grid != null else i
 		var pr: Dictionary = prisms[n]
 		var c: Vector2 = pr["centre"]
-		if c.distance_to(e2) > 6.0 * cfg.lot_bu + f2.distance_to(e2):
+		if c.distance_to(e2) > reach:
 			continue
 		order.append([c.distance_to(e2), int(pr["key"]), n])
 	order.sort()  # distance, then key, then index: deterministic

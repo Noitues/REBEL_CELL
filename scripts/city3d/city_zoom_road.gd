@@ -278,15 +278,17 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 			for il: Vector2i in on_run.fill:
 				street_now.erase(il)
 		# the plaza: lots in the wedge between the eye and the frontage that no visible prism covers (a park, a lawn) become wet forecourt too
-		var vis: Array = []
-		for n in m.prisms.size():
-			if not _view.zr_hidden.has(n) and not _view.zr_flat.has(n):
-				vis.append(m.prisms[n])
-		var occ := CityZoomFrame.occupancy(vis)
 		var f3 := cam.forward()
 		var look3 := Vector2(f3.x, f3.z)
 		var eye_lot := CityIsoCamera.world_to_lot(_cfg, cam.eye())
-		var plaza := CityZoomFrame.plaza_lots(_cfg, eye_lot, look3, occ, cam.eye_distance() / _cfg.lot_bu) if _cfg.zr_plaza_on else {}
+		var plaza := {}
+		if _cfg.zr_plaza_on:
+			# PERF5f: only the lots plaza_lots reads (its window round the eye), from the prism index, not every prism of the city
+			var reach_lots: float = cam.eye_distance() / _cfg.lot_bu
+			var pr_lots: int = CityZoomFrame.plaza_radius(_cfg, reach_lots)
+			var win := Rect2i(floori(eye_lot.x) - pr_lots, floori(eye_lot.y) - pr_lots, 2 * pr_lots + 1, 2 * pr_lots + 1)
+			var occ := CityZoomFrame.occupancy_in(CityPrismGrid.of(_cfg, m), m.prisms, win, _view.zr_hidden, _view.zr_flat)
+			plaza = CityZoomFrame.plaza_lots(_cfg, eye_lot, look3, occ, reach_lots)
 		var strip := {}
 		var stage_axis := -1
 		for pl: Vector2i in plaza:

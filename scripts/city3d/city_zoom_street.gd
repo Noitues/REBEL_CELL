@@ -253,8 +253,9 @@ func _occluders(cam: CityIsoCamera, ppb: float) -> void:
 		var fr := frontage_of(cam, 0.0)
 		var fl := CityIsoCamera.world_to_lot(_cfg, fr["focus"])
 		fr["focus"].y = m.ground_at(fl)
-		classes = CityZoomOcclude.classify(_cfg, m.prisms, e, fr["look"], fr["focus"], _hosts, cam.fov_deg)
-		for n: int in CityZoomStage.hidden_prisms(m.prisms, stage_for(cam)):
+		var pgrid := CityPrismGrid.of(_cfg, m)  # PERF5f: the prisms near the eye, not every prism of the city
+		classes = CityZoomOcclude.classify(_cfg, m.prisms, e, fr["look"], fr["focus"], _hosts, cam.fov_deg, pgrid)
+		for n: int in CityZoomStage.hidden_prisms(m.prisms, stage_for(cam), pgrid):
 			if not classes.has(n) or int(classes[n]["cls"]) != CityZoomOcclude.Cls.HOST:
 				classes[n] = {"cls": CityZoomOcclude.Cls.OCCLUDER, "treat": CityZoomOcclude.Treat.HIDE, "dist": 0.0}
 		for n: int in _flat:

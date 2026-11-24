@@ -10,6 +10,27 @@ const LOOKS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0),
 const LOOK_NAMES: Array[String] = ["N", "S", "E", "W"]
 
 
+## PERF5f: occupancy() over the lots of window `win` only, from `grid` (CityPrismGrid of `prisms`), leaving out the prisms in `skip_a` and
+## `skip_b` (prism index -> true): the same heights for those lots as occupancy() of the other prisms. plaza_lots reads only its own window.
+static func occupancy_in(grid: CityPrismGrid, prisms: Array, win: Rect2i, skip_a: Dictionary, skip_b: Dictionary) -> Dictionary:
+	var occ := {}
+	for y in range(win.position.y, win.end.y):
+		for x in range(win.position.x, win.end.x):
+			var k := Vector2i(x, y)
+			for n: int in grid.at_lot(k):
+				if skip_a.has(n) or skip_b.has(n):
+					continue
+				var h := float((prisms[n] as Dictionary)["h"])
+				if not occ.has(k) or float(occ[k]) < h:
+					occ[k] = h
+	return occ
+
+
+## PERF5f: the half side (lots) of the window plaza_lots reads round its eye for a reach of `reach_lots`.
+static func plaza_radius(cfg: CityConfig, reach_lots: float) -> int:
+	return int(ceilf(reach_lots * (1.0 + tan(deg_to_rad(CityZoomRules.fov_h_of(cfg.zr_fov)) * 0.5)))) + 2
+
+
 ## The prism lots: lot cell -> tallest roof height over it (BU). Lots without a prism are absent.
 static func occupancy(prisms: Array) -> Dictionary:
 	var occ := {}
@@ -175,7 +196,7 @@ static func plaza_lots(cfg: CityConfig, eye_lot: Vector2, look: Vector2, occ: Di
 	var l := look.normalized()
 	var ax := Vector2(-l.y, l.x)
 	var t := tan(deg_to_rad(CityZoomRules.fov_h_of(cfg.zr_fov)) * 0.5)
-	var r := int(ceilf(reach_lots * (1.0 + t))) + 2
+	var r := plaza_radius(cfg, reach_lots)
 	for dy in range(-r, r + 1):
 		for dx in range(-r, r + 1):
 			var c := Vector2i(floori(eye_lot.x) + dx, floori(eye_lot.y) + dy)

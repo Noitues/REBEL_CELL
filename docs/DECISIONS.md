@@ -16245,3 +16245,15 @@ procedurally generated?"
 - `CityWater.river_chains` (the quay chains as drawn) and `mesh_covers` are the test's handles; `CityConfig.river_edge_tol_lots` (0.5) pins the
   quay-to-raster-edge distance. Bridges are single street lots over river lots (CityMeshKit._deck_on) so they span the raster width by construction.
   Test: tests/unit/test_city_river_ribbon.gd (seeds 1, 3, 7). Sheet: D:/rc_tmp/port_b/riv1/riv1_sheet.png.
+
+### 2026-11-24 — PERF5f: timings after the denser city (agent; no visible change)
+- Cause (probe with PerfSpan spans, seed 7): the street camera's per-pose reads walked every prism of the city (30 % more of them): the occluder
+  classification (`CityZoomOcclude.classify`), the sky beams' towers, the staged road's hidden prisms and wet-forecourt occupancy, the room
+  host keys; plus the map's model-arrival handlers (traffic / sky layers ~0.5 s in one frame) and the map marks (a mesh made and read back per ribbon).
+- Fix: `CityPrismGrid` (scripts/city3d/city_prism_grid.gd, bucket `CityConfig.prism_grid_lots` = 8): prisms by centre bucket and by covered lot;
+  classify / beam_towers / hidden_prisms / plaza occupancy / `_host_keys` read the prisms near the eye (same answers, tests/unit/test_perf5_city.gd).
+  `CityView3D._build_neon` walks the shown set once (was 2-3 times). `CityViewMotion` builds a staged view's layers a step a frame
+  (`CityMotionLayers.setup_steps`; headless / unstaged views keep the one-call setup). `CityMapMarks` merges ribbon data without a mesh each.
+- Probe: the frame after the report print (~0.3-0.7 s) was counted in map_steady; `perf_flow_probe` stops measuring before it now.
+- Thresholds: see docs/handoff/STATE_city.md for the before / after table. Boot (engine to title) moved 15.1 -> 17-18.8 s with +719 script lines
+  only, and the idle title frame is 1.3-1.5x slower than at PERF4 on this machine: no code cause found, not addressed. Runs vary +-20 %.

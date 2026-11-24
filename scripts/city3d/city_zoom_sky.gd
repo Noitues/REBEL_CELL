@@ -45,9 +45,13 @@ func setup(view: CityView3D) -> void:
 
 
 ## The tallest towers (prism indices) in front of the camera between `d0` and `d1` BU of the eye, tallest first, ties by key: the beam bases. Pure.
-static func beam_towers(cfg: CityConfig, prisms: Array[Dictionary], eye: Vector2, look: Vector2, d0: float, d1: float, count: int) -> Array[int]:
+## PERF5f: `grid` (CityPrismGrid of `prisms`; null: every prism is tested) limits the walk to the prisms within `d1` of the eye.
+static func beam_towers(cfg: CityConfig, prisms: Array[Dictionary], eye: Vector2, look: Vector2, d0: float, d1: float, count: int,
+		grid: CityPrismGrid = null) -> Array[int]:
 	var cand: Array = []
-	for n in prisms.size():
+	var near: PackedInt32Array = grid.near(eye, d1) if grid != null else PackedInt32Array()
+	for i in (near.size() if grid != null else prisms.size()):
+		var n: int = near[i] if grid != null else i
 		var pr: Dictionary = prisms[n]
 		var h := float(pr["h"])
 		if h < 28.0 or bool(pr.get("hq", false)):
@@ -150,7 +154,7 @@ func _rebuild_beams(eye: Vector3, look: Vector2) -> void:
 		b.queue_free()
 	_beams.clear()
 	var m := _view.model
-	var towers := beam_towers(_cfg, m.prisms, Vector2(eye.x, eye.z), look, _cfg.zr_haze_d[0], 360.0, _cfg.zr_beam_count)
+	var towers := beam_towers(_cfg, m.prisms, Vector2(eye.x, eye.z), look, _cfg.zr_haze_d[0], 360.0, _cfg.zr_beam_count, CityPrismGrid.of(_cfg, m))
 	beam_count = towers.size()
 	for i in towers.size():
 		var pr: Dictionary = m.prisms[towers[i]]

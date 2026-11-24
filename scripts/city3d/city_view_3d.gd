@@ -2896,10 +2896,11 @@ func _build_neon(m: CityModel) -> void:
 		_drop_neon()
 		return
 	var kit_cfg := CityKitConfigData.shipped()
-	if neon_async and not _neon_planned(m):
-		_start_neon_job(m, kit_cfg)  # PERF2: the plan lands in _process, which builds the neon then
+	var shown_now := _neon_shown(m)  # PERF5f: the shown set walked once for the check, the job and the base
+	if neon_async and not _neon_planned(m, shown_now):
+		_start_neon_job(m, kit_cfg, shown_now)  # PERF2: the plan lands in _process, which builds the neon then
 		return
-	var base := _neon_base_for(m, kit_cfg)
+	var base := _neon_base_for(m, kit_cfg, shown_now)
 	var inp := _neon_input(m, kit_cfg, base)
 	if neon_async:
 		_start_neon_build(m, inp)  # PERF4: the meshes' arrays on a worker; the neon shown stays until they land
@@ -3055,12 +3056,12 @@ func _neon_shown(m: CityModel) -> Dictionary:
 	return {"shown": shown, "idx": idx, "key": [m.get_instance_id(), hash(idx), art_look, detail_rect]}
 
 
-func _neon_planned(m: CityModel) -> bool:
-	return not _neon_base.is_empty() and _neon_base["key"] == _neon_shown(m)["key"]
+func _neon_planned(m: CityModel, p_sh: Dictionary = {}) -> bool:
+	return not _neon_base.is_empty() and _neon_base["key"] == (p_sh if not p_sh.is_empty() else _neon_shown(m))["key"]
 
 
-func _start_neon_job(m: CityModel, kc: CityKitConfigData) -> void:
-	var sh := _neon_shown(m)
+func _start_neon_job(m: CityModel, kc: CityKitConfigData, p_sh: Dictionary = {}) -> void:
+	var sh: Dictionary = p_sh if not p_sh.is_empty() else _neon_shown(m)
 	if not _neon_job.is_empty() and _neon_job["key"] == sh["key"]:
 		return
 	_join_neon_job(false)
@@ -3095,10 +3096,10 @@ func _join_neon_job(build: bool, block: bool = true) -> void:
 
 ## The neon and kit plans of the buildings this view draws apart from the street camera's hidden set (NEON_PLAN_ONCE), or with
 ## that set taken out (the old path); planned again only when that set of buildings changes.
-func _neon_base_for(m: CityModel, kc: CityKitConfigData) -> Dictionary:
+func _neon_base_for(m: CityModel, kc: CityKitConfigData, p_sh: Dictionary = {}) -> Dictionary:
 	if not _neon_job.is_empty():
 		_join_neon_job(false)
-	var sh := _neon_shown(m)
+	var sh: Dictionary = p_sh if not p_sh.is_empty() else _neon_shown(m)
 	if not _neon_base.is_empty() and _neon_base["key"] == sh["key"]:
 		return _neon_base
 	_neon_lock.lock()

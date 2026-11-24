@@ -154,6 +154,19 @@ var _spill_sources: Array = []
 
 ## Builds every layer on `p_site` from `p_cfg`, seeded by the city's seed `seed`.
 func setup(p_cfg: CityMotionConfigData, p_site: CityMotionSite, seed: int) -> void:
+	for st: Callable in setup_steps(p_cfg, p_site, seed):
+		st.call()
+
+
+## PERF5f: setup as steps a host may run a few a frame (a staged view's arrival): the first makes the groups, the rest build the
+## layers in setup's own order; the layers are in their final state once every step has run.
+func setup_steps(p_cfg: CityMotionConfigData, p_site: CityMotionSite, seed: int) -> Array[Callable]:
+	var out: Array[Callable] = [_setup_groups.bind(p_cfg, p_site, seed), _setup_plan, _build_street, _build_deck,
+		_setup_sky_and_billboards, _build_aviation, _setup_finish]
+	return out
+
+
+func _setup_groups(p_cfg: CityMotionConfigData, p_site: CityMotionSite, seed: int) -> void:
 	cfg = p_cfg
 	site = p_site
 	_seed = seed
@@ -171,16 +184,22 @@ func setup(p_cfg: CityMotionConfigData, p_site: CityMotionSite, seed: int) -> vo
 		groups[name_] = g
 	_car_mmis.clear()
 	_car_mats.clear()
+
+
+func _setup_plan() -> void:
 	lanes = CitySkyLanes.build(cfg, site)
-	traffic = CitySkyTraffic.build(cfg, lanes, seed, _period(SKY_CARS), _period(STREET_CARS), site.lot_bu)
-	props = CityAmbientProps.build(cfg, site, seed)
+	traffic = CitySkyTraffic.build(cfg, lanes, _seed, _period(SKY_CARS), _period(STREET_CARS), site.lot_bu)
+	props = CityAmbientProps.build(cfg, site, _seed)
 	_aabb = lanes.aabb().merge(site.bounds).grow(cfg.searchlight_length + cfg.chopper_altitude)
 	_focus = site.home
-	_build_street()
-	_build_deck()
+
+
+func _setup_sky_and_billboards() -> void:
 	_build_sky()
 	_build_billboards()
-	_build_aviation()
+
+
+func _setup_finish() -> void:
 	_rig_root = groups[&"heat"]
 	_rebuild_rig()
 	set_ortho(ortho)

@@ -41,7 +41,10 @@ static func cells(cfg: CityConfig, eye_lot: Vector2, look: Vector2i, d_lots: flo
 
 
 ## The prisms (indices) whose footprint touches a widened-road cell: the buildings the staging hides (the same dissolve as an occluder). `cells` from `cells()`. Ordered by index.
-static func hidden_prisms(prisms: Array, cells_: Dictionary) -> Array[int]:
+## PERF5f: `grid` (CityPrismGrid of `prisms`; null: every prism is tested) answers from the lots' own prisms: the same list.
+static func hidden_prisms(prisms: Array, cells_: Dictionary, grid: CityPrismGrid = null) -> Array[int]:
+	if grid != null:
+		return grid.covering(cells_)
 	var out: Array[int] = []
 	for n in prisms.size():
 		var cell: Rect2i = prisms[n]["cell"]

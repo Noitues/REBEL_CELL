@@ -39,6 +39,9 @@ var _last_us := 0
 ## microseconds are taken out of the frame they fall in.
 var _skip_us := 0
 var _t0 := 0
+## Experiment (--freeze-fight): the street's city stops rendering while a fight or reward shows over it.
+var _freeze_fight := false
+var _frozen_vps: Dictionary = {}
 
 
 func _ready() -> void:
@@ -47,6 +50,8 @@ func _ready() -> void:
 			_title_sec = float(a.trim_prefix("--title-sec="))
 		if a.begins_with("--shots="):
 			_shots = a.trim_prefix("--shots=")
+		if a == "--freeze-fight":
+			_freeze_fight = true
 		if a.begins_with("--seed="):
 			_seed = int(a.trim_prefix("--seed="))
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
@@ -69,6 +74,16 @@ func _ready() -> void:
 
 
 func _process(_d: float) -> void:
+	if _freeze_fight and game != null and game.street_bg != null and is_instance_valid(game.street_bg):
+		var frozen: bool = _phase.begins_with("fight") or _phase.begins_with("reward") or _phase == "rest_of_run"
+		for sv in game.street_bg.find_children("*", "SubViewport", true, false):
+			var svp := sv as SubViewport
+			if frozen and svp.render_target_update_mode == SubViewport.UPDATE_ALWAYS:
+				svp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+				_frozen_vps[svp] = true
+			elif not frozen and _frozen_vps.has(svp):
+				svp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+				_frozen_vps.erase(svp)
 	var now := Time.get_ticks_usec()
 	var ms := (now - _last_us - _skip_us) / 1000.0
 	_skip_us = 0
@@ -151,10 +166,20 @@ func _until_idle(p: String) -> void:
 func _idle(p: String) -> void:
 	_phase = p
 	await _secs(IDLE_SEC)
+	if p == "fight_idle" or p == "map_steady" or p == "street_idle":
+		_print_viewports(p)
 	if _shots != "":
 		await RenderingServer.frame_post_draw
 		DirAccess.make_dir_recursive_absolute(_shots)
 		get_viewport().get_texture().get_image().save_png(_shots.path_join(p + ".png"))
+
+
+## The SubViewports in the tree: name, size, update mode (0 disabled, 1 once, 2 when visible, 3 always), 3D scale, visible, nodes.
+func _print_viewports(p: String) -> void:
+	for sv in get_tree().root.find_children("*", "SubViewport", true, false):
+		var v := sv as SubViewport
+		print("PERFVP %s %s %s size %s mode %d scale %.2f nodes %d path %s" % [p, v.name, v.get_class(), str(v.size), v.render_target_update_mode,
+			v.scaling_3d_scale, v.find_children("*", "", true, false).size(), str(v.get_path()).right(70)])
 
 
 func _central_option(v: Control) -> int:
@@ -259,6 +284,7 @@ func _run() -> void:
 			elif rested:
 				_phase = "rest_of_run"
 			await _frames(1)
+	set_process(false)  # the report's own printing (~0.3 s) is not a frame of the last phase
 	_report()
 	get_tree().quit(0)
 

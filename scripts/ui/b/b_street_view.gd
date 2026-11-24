@@ -1430,11 +1430,13 @@ func _host_keys(s: StreetState, rooms: Dictionary) -> Dictionary:
 		var r: Dictionary = rooms.get(id, {})
 		if not r.is_empty():
 			cells.append(r["cell"])
-	for pr: Dictionary in _city.model.prisms:
-		for c in cells:
-			if (pr["cell"] as Rect2i).intersects(c):
-				out[int(pr["key"])] = true
-				break
+	# PERF5f: the prisms standing on a room's lots, from the prism index (a prism intersects a cell when it covers one of its lots)
+	var pgrid := CityPrismGrid.of(CityView3D.CONFIG, _city.model)
+	for c in cells:
+		for ly in range(c.position.y, c.end.y):
+			for lx in range(c.position.x, c.end.x):
+				for n: int in pgrid.at_lot(Vector2i(lx, ly)):
+					out[int((_city.model.prisms[n] as Dictionary)["key"])] = true
 	return out
 
 

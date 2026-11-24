@@ -133,7 +133,8 @@ func _ensure_city() -> void:
 	var net: Node3D = _city.layer(&"network")
 	if net != null:
 		net.visible = false
-	_city.add_child(CityViewMotion.make(_city))
+	_motion = CityViewMotion.make(_city)
+	_city.add_child(_motion)
 	marks3d = null
 	if CityView3D.CONFIG.zr_mm_on:
 		marks3d = CityMapMarks.new()  # art lane B (B-106)
@@ -164,7 +165,14 @@ func _vs() -> Vector2:
 
 ## True when the map's city is drawn and its chunks are placed (headless or golden mode: always).
 func city_built() -> bool:
-	return _city == null or _city.built()
+	if _city == null:
+		return true
+	# PERF5f: a drawn map's motion layers (traffic, sky) arrive a step a frame after its chunks: built once they are in
+	var layers_due: bool = CityView3D.can_render() and _city.staged_build and _motion != null and is_instance_valid(_motion) and _motion.layers == null
+	return _city.built() and not layers_due
+
+## PERF5f: the map city's motion node (its layers arrive staged).
+var _motion: CityViewMotion = null
 
 
 func _keep(n: Node) -> bool:

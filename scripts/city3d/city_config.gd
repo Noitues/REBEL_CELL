@@ -509,6 +509,8 @@ func _init() -> void:
 @export var map_merge_far_chunks: PackedInt32Array = PackedInt32Array([0, 2, 6])
 ## PERF3: a frame's budget (ms) for a staged view's model-arrival steps (CityView3D.staged_build); one step runs a frame at least.
 @export var stage_budget_ms: float = 12.0
+## PERF5f: the side (lots) of a bucket of CityPrismGrid, the prism index the street camera's per-pose reads use.
+@export var prism_grid_lots: int = 8
 @export var park_dress_min_lots: int = 20
 @export var park_clearing_share: float = 0.22
 @export var park_path_half_lots: float = 0.1
