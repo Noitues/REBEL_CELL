@@ -16362,3 +16362,9 @@ Measured on screen (strip right of the board, 1280x720): mean frame difference o
 A/B (ruling 2A, probe --seed=7, 1920x1080, PERF4 base vs this branch, back to back; mean ms): fight_idle 18.1 -> 8.3, reward_idle 18.0 -> 5.6,
 fight_moves 74.6 -> 77.6 (+4 %); all within base + 10 %.
 Test: tests/unit/test_life1_overlay.gd (matte shader code, knobs, nodes joining the life layer under a board and restored on leave).
+
+## 2026-11-24 Designer: traffic on the netrun street and the title
+
+Designer 2026-11-24, after the LIFE2 census (netrun street: streaks and rain only; title: water and signs, no traffic):
+"Yes bring them in". Ruling: street cars and sky-lane cars show on the netrun street and in the title city (city alive
+everywhere). Built as LIFE4 (brief docs/handoff/dense3/briefs/LIFE4.md); timings stay within the PERF4 + 10 % A/B gate.
