@@ -15,7 +15,9 @@ Branch port-b/perf5f (base 09e42b554). Status: HANDOFF (thresholds partly met; s
 | map_steady hitch | 100 | 797 / 735 | 28 | 276* / 280** (the staged layers, fixed after: see below) |
 | map idle p95 | 16.7 | 3.6 | ok | ok |
 `*` = the run with `--shots=` (PNG saves land in the next phase: not a clean run). `**` = the machine was loaded (boot 29 s): not a valid run.
-Only trace9 (with --perf-trace) was a quiet run after the main fixes; the two clean runs after it were disturbed. No two quiet runs inside every
+final3 (clean, after the map `city_built` change; boot 25.8 s = the machine was in its slow state: title idle frame 1.6 ms, fight idle 18 ms vs 14.7 in trace9):
+fight moves 73.4, rest_settle 643, back_to_map 247 (met), map_steady mean 10.4 / max 43 / p95 13.4 (hitch met, mean 4 % over), reward 101-163, first-fight go 62.
+Only trace9 (with --perf-trace) was a quiet run after the main fixes; the runs after it were on a slower machine state. No two quiet runs inside every
 threshold exist yet: the "Done when" is NOT met. Re-run the probe on a quiet machine twice (`python tools/run_windowed.py --log <f> --timeout 900 -- --resolution 1920x1080 res://tools/b_capture/perf_flow_probe.tscn -- --seed=7`).
 
 ## What changed (all behind pure equivalence; no map / street / fight camera change)
