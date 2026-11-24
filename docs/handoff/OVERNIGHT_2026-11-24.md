@@ -1,5 +1,39 @@
 # Overnight 2026-11-24 (designer asleep: "Heading to bed. Make calls and progress")
 
+## MORNING REPORT (read first)
+
+Open:
+- River before/after (seeds 1 and 7, map + street): D:/rc_tmp/port_b/riv1/riv1_sheet.png
+- Title rebake + captures: D:/rc_tmp/port_b/overnight_1124/title/ (if listed in the heartbeat below; started 07:40)
+- Timing logs: D:/rc_tmp/port_b/overnight_1124/ab_*.log, D:/rc_tmp/port_b/perf5g/
+
+Done / not done (port-campaign-b now at 157a66df1, nothing pushed):
+- DONE COV1-COV4 coverage-first city merged: 0 unexplained empty lots on seeds 1/2/3/7; three real reds fixed (one root
+  cause: a point-in-polygon misread on snapped footprints); corridor lint now measures footprints.
+- DONE RIV1 river at full width: the water already covered the river; a leftover seabed tint painted the level banks
+  blue and read as a thin channel. Tint removed, test added. Left: buildings not flush to the quay on seed 7 (setbacks).
+- PARTLY timings (PERF5). Tonight the machine was shared (another project's Python jobs, a Blender render), so PERF4's
+  absolute numbers did not hold (even the untouched title ran 1.5-2x slower). Gate switched to A/B: the PERF4 commit vs
+  head, back to back. Head is equal or better on boot, back to map, map steady, reward -> street, street return worst
+  and fight moves. fight idle is inside in one pair, +49 % in the other; the base itself swung 60 % between pairs.
+  Fixes merged: prism index for street camera reads (19 -> 5.8 ms), staged map layers one per frame, merged map marks,
+  street keys by prism grid, city + kit stage drawn every 2nd frame while a fight / reward board covers the street.
+- NOT DONE map / raid / street capture pack and the plate look items (cyan/pink trim, colored highway traffic, HQ
+  beams): perf took the night.
+
+Decision sheet (defaults taken; answer "1A 2A 3A" or change):
+1. Behind a fight or reward board the street city now draws every second frame (30 fps under the blur) to win back the
+   denser city's cost. A keep (default: covered by the blur, saves ~3-5 ms) / B full rate (set
+   CityConfig.under_room_render_step = 1). Not yet checked by eye.
+2. Timing gate method. A the PERF4 commit vs head under the same load, head within +10 % (default: the machine is
+   shared) / B absolute PERF4 numbers on a quiet machine (needs other sessions paused).
+3. Corridor lint by building footprint, not lot squares (COV4). A keep (default, matches "remove only the affected
+   buildings") / B lot squares.
+
+Next (recommend): one quiet-machine A/B to settle fight idle (pause the other project's jobs for 20 min), then the
+capture pack + plate look items, then buildings to the quay edge.
+
+
 Goal: the title-plate city everywhere (pillar 2, one real procedural city), coverage-first and readable.
 Deliverable at 08:00: a morning contact sheet D:/rc_tmp/port_b/overnight_1124/morning_sheet.png (title, map, raid,
 netrun street, river, Solace park) + this file's morning report on top.
@@ -33,3 +67,4 @@ this run (merge / LOD / chunk budget), not waived. Results + before/after table 
 - 04:49 PERF5f merged (ca124b7ec): prism index for street camera reads (19 -> 5.8 ms), staged motion layers one per frame, map marks merged, probe report frame excluded. Agent HANDOFF: street return (rest_settle ~500 ms) and boot not met; its slow runs were under its own 4 leftover test shards (42 GB, stopped). Two quiet probe runs now (perf5_c/d).
 - 05:04 Quiet runs perf5_c/d still slow everywhere (title idle 1.6-1.9 ms vs 0.9 at PERF4; boot 28-34 s). Machine is loaded by other sessions (PNP Proof python x3, Blender render, vite) and the perf agent's own runner was still spawning shards (stopped). Absolute PERF4 thresholds not comparable tonight -> A/B: PERF4 commit (D:/rc_tmp/wt_perf4_base) vs head, alternating, same load (ab_base1/2, ab_head1/2).
 - 05:19 A/B (same load) head vs PERF4: boot, back to map, map steady, reward->street all better; fight frames +15 % and street-return worst +40 % still out -> PERF5g agent (brief docs/handoff/dense3/briefs/PERF5g.md).
+- 07:35 PERF5g merged (157a66df1). Morning report written. Title rebake + capture running.

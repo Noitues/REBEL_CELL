@@ -16263,3 +16263,9 @@ procedurally generated?"
 - Street return: BStreetStage._near_keys / _foreground_keys read the prisms near the eye through CityPrismGrid (for_prisms, hq_prisms, in_lot_box) instead of every prism; same answers (tests/unit/test_perf5_city.gd).
 - test_perf1_exact wall_clash_by_grid: a retired rule, not a wall clash. COV1+COV2 (723ce4535) moved CityA2Features.wall_clash from sampled points in the box grown by the half-width to the footprint polygon distance; the test oracle still sampled the box. Oracle re-pinned to the polygon distance (the code was right).
 - Table and what is left: docs/handoff/STATE_city.md.
+
+### 2026-11-24 — Timing gate is A/B against the PERF4 commit while the machine is shared (OVERNIGHT default, designer to confirm)
+- Other sessions' CPU jobs made even the untouched title run 1.5-2x slower than at PERF4, so absolute PERF4 + 10 % could
+  not be measured. Default: the PERF4 commit (fa8357567) and head run back to back under the same load; head within
+  +10 % per line. Half-rate city behind a fight / reward board (PERF5g, under_room_render_step = 2) kept as an OVERNIGHT
+  default, designer to confirm by eye.
