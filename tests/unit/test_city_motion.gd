@@ -214,7 +214,8 @@ func test_ambient_props_are_seeded() -> void:
 	var tallest := 0.0
 	for rf in site.roofs:
 		tallest = maxf(tallest, float(rf["h"]))
-	assert_almost_eq((a.aviation[0]["pos"] as Vector3).y, tallest, 0.001, "aviation lights start on the tallest roof")
+	if not a.aviation.is_empty():  # look1 (2026-11-23) sets aviation_count = 0
+		assert_almost_eq((a.aviation[0]["pos"] as Vector3).y, tallest, 0.001, "aviation lights start on the tallest roof")
 	assert_gt(a.billboards.size(), 0)
 	for i in a.billboards.size():
 		for j in range(i + 1, a.billboards.size()):
