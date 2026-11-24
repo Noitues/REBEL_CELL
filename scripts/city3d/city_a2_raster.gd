@@ -29,6 +29,8 @@ var road: PackedByteArray = PackedByteArray()
 var park: PackedByteArray = PackedByteArray()
 ## Signed lots from the shore: positive on land, negative in the water.
 var depth: PackedFloat32Array = PackedFloat32Array()
+## COV2 (river bed): `depth` with the rivers counted as land (the sea and lakes only): the beach the terrain falls to.
+var sea_depth: PackedFloat32Array = PackedFloat32Array()
 ## The A2 neighbourhood kind over each lot (index into `nb_kinds`; 0 = none): the first neighbourhood (file order)
 ## whose radius holds the lot's centre.
 var nb_kind: PackedByteArray = PackedByteArray()
@@ -262,6 +264,18 @@ func _mark_disc(l: Vector2i, p: Vector2, half: float, reach: int, mark: Callable
 ## `depth`: a 4-neighbour breadth-first distance from the other medium (land from water, water from land), the lot
 ## next to the shore at 0.5.
 func _depths() -> void:
+	depth = _depth_of(false)
+	sea_depth = _depth_of(true)
+
+
+## The signed 4-neighbour distance field of `_depths`; `sea_only`: a river lot counts as land.
+func _depth_of(sea_only: bool) -> PackedFloat32Array:
+	var wet := PackedByteArray()
+	wet.resize(water.size())
+	for k in water.size():
+		wet[k] = 1 if water[k] == SEA or (water[k] != 0 and not sea_only) else 0
+	var out := PackedFloat32Array()
+	out.resize(water.size())
 	var n := water.size()
 	var dist := PackedInt32Array()
 	dist.resize(n)
@@ -274,7 +288,7 @@ func _depths() -> void:
 		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var nx := x + d.x
 			var ny := y + d.y
-			if nx >= 0 and ny >= 0 and nx < w and ny < rect.size.y and (water[ny * w + nx] != 0) != (water[k] != 0):
+			if nx >= 0 and ny >= 0 and nx < w and ny < rect.size.y and (wet[ny * w + nx] != 0) != (wet[k] != 0):
 				dist[k] = 1
 				queue.append(k)
 				break
@@ -290,13 +304,14 @@ func _depths() -> void:
 			if nx < 0 or ny < 0 or nx >= w or ny >= rect.size.y:
 				continue
 			var q := ny * w + nx
-			if dist[q] < 0 and (water[q] != 0) == (water[k] != 0):
+			if dist[q] < 0 and (wet[q] != 0) == (wet[k] != 0):
 				dist[q] = dist[k] + 1
 				queue.append(q)
 	var far := float(w + rect.size.y)
 	for k in n:
 		var dd := float(dist[k]) - 0.5 if dist[k] > 0 else far
-		depth[k] = -dd if water[k] != 0 else dd
+		out[k] = -dd if wet[k] != 0 else dd
+	return out
 
 
 ## `second` and `border`: from every lot with a 4-neighbour of another territory (border 1, that territory second),

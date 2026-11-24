@@ -97,6 +97,15 @@ const RETIRED_FIELDS: Array[String] = ["corrupted_self_damage", "corrupted_damag
 ## Inside the ring every lot is built, however steep or high (true; designer 2026-11-23 "Its a metropolis"); false keeps
 ## `city_a2_max_build_h` / `city_a2_max_build_slope` there too. Outside the ring the hills stay terrain either way.
 @export var city_a2_ring_builds_steep: bool = false
+## COV2 (designer 2026-11-23, "Something is broken with the river and terrain height mapping"): the terrain's beach falls to the sea
+## and lakes only; a river runs in a bed under its level banks at the land's height (CityA2Terrain.river_bed) instead of at sea level
+## at the bottom of a canyon the beach carved round it (up to 65 BU deep on seed 7's north river). false = the old canyon.
+@export var city_a2_river_bed: bool = false
+## COV1 (designer 2026-11-23, coverage-first city, true): (1) the corridor rule clears by the corridor's own footprint (a parcel within
+## `city_a2_corridor_m` of a highway / ramp / wall / rail polyline is dropped, the rest of its lot is built) instead of every lot that
+## footprint touches; (2) a local street lot no block building reaches takes buildings on the ground beside its street band
+## (CityA2Builder._fill_bands). false = the city before.
+@export var city_a2_coverage_first: bool = false
 @export var city_a2_river_kinds: PackedStringArray = PackedStringArray(["river"])
 @export var city_a2_road_half_min: float = 0.5
 ## DENSE3 (designer 2026-11-20, A-223.7): elevated road class (ring / motorway / truck) -> the deck's half width in plan metres. A

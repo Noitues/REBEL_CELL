@@ -74,6 +74,11 @@ func _city_a2_config() -> int:
 	print("CITY-A2 DENSITY (expect false true false): ", cfg.city_a2_plan_parks, " ", cfg.city_a2_ring_builds_steep, " ", cfg.city_sol_park_blocks)
 	if not d.city_a2_plan_parks or d.city_a2_ring_builds_steep or not d.city_sol_park_blocks \
 			or cfg.city_a2_plan_parks or not cfg.city_a2_ring_builds_steep or cfg.city_sol_park_blocks: fails += 1
+	print("COV2 RIVER BED (expect false true): ", d.city_a2_river_bed, " ", cfg.city_a2_river_bed)
+	if d.city_a2_river_bed or not cfg.city_a2_river_bed: fails += 1
+	# COV1 (designer 2026-11-23, coverage-first city): corridors clear by their own footprint (default off = whole lots; shipped on).
+	print("CITY-A2 COV1 corridor footprint (expect false true): ", d.city_a2_coverage_first, " ", cfg.city_a2_coverage_first)
+	if d.city_a2_coverage_first or not cfg.city_a2_coverage_first: fails += 1
 	if absf(cfg.city_a2_cliff - 14.0 * 10.101) > 0.5 or cfg.city_a2_coast_setback != 0 or cfg.city_a2_prune_streets != 0 or cfg.city_a2_coast_smooth != 2.0: fails += 1
 	# Solace district layout (A-069 / A-070): off in the script default, on in the shipped config with the ruled numbers.
 	print("Solace layout (expect false true (2, 3) 0.5 3 35): ", d.city_sol_layout, " ", cfg.city_sol_layout, " ", cfg.city_sol_block_lots, " ",
@@ -1340,8 +1345,8 @@ func _pg4q_city_look_config() -> int:
 	if not is_equal_approx(l.win_grid_m[&"res"].x, 3.3) or l.win_dark_groups.size() != 2 or not l.landmark_ramp_corps.has(&"rebel_cell"):
 		fails += 1
 	# A-208 fill3 (art): the kept body hue and the look's window factor.
-	print("A-208 fill3 / fill4 (expect 0.4 0.3 0.3; title plate look 2026-11-23): ", l.body_keep, " ", l.win_emit_k, " ", l.glass_swatches[0].r)
-	if not is_equal_approx(l.body_keep, 0.4) or not is_equal_approx(l.win_emit_k, 0.3) or not is_equal_approx(l.glass_swatches[0].r, 0.3):
+	print("A-208 fill3 / fill4 (expect 0.65 0.3 0.3; title plate look 2026-11-23, COV1 colour pass: the family hue over the swatches): ", l.body_keep, " ", l.win_emit_k, " ", l.glass_swatches[0].r)
+	if not is_equal_approx(l.body_keep, 0.65) or not is_equal_approx(l.win_emit_k, 0.3) or not is_equal_approx(l.glass_swatches[0].r, 0.3):
 		fails += 1
 	var lf: CityLookConfigData = l.duplicate()
 	lf.family_by_type = {}
@@ -1409,8 +1414,11 @@ func _pg3_city_streets_config() -> int:
 	if b.validate().is_empty():
 		fails += 1
 	# DENSE5: the deck frontage rule ships on, with a Site keep radius; a negative radius is refused.
-	print("DENSE5 city streets (expect false 8; DENSITY 2026-11-23: deck frontage kept built): ", c.deck_frontage_clear, " ", c.deck_frontage_site_keep)
-	if c.deck_frontage_clear or c.deck_frontage_site_keep != 8:
+	# COV1 (2026-11-23): back on (the corridors clip parcels to their footprint, so the opened cells beside a deck are built), and the
+	# parallel local lines are dropped (default off).
+	print("DENSE5 city streets (expect true 8 false true): ", c.deck_frontage_clear, " ", c.deck_frontage_site_keep, " ",
+		CityStreetsConfigData.new().parallel_local_clear, " ", c.parallel_local_clear)
+	if not c.deck_frontage_clear or c.deck_frontage_site_keep != 8 or CityStreetsConfigData.new().parallel_local_clear or not c.parallel_local_clear:
 		fails += 1
 	var neg: CityStreetsConfigData = c.duplicate()
 	neg.deck_frontage_site_keep = -1

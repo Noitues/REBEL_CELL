@@ -268,4 +268,6 @@ bloom_pace_heat_pct_by_band = PackedInt32Array(100, 105, 110, 120, 130)
 ; ---- Game v2 (C1): raid cadence, Bugs, jack-out, run HP, Adjuster share (GDD v2 4.2, 4.4, 7) ----
 city_a2_plan_parks = false
 city_a2_ring_builds_steep = true
+city_a2_river_bed = true
+city_a2_coverage_first = true
 city_sol_park_blocks = false

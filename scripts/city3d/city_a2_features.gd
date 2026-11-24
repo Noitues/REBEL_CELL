@@ -784,14 +784,10 @@ static func wall_clash(cfg: CityConfig, segments: Array[Dictionary], prisms: Arr
 			var b: Vector2 = sg["b"]
 			if maxf(a.x, b.x) < lo.x - half or minf(a.x, b.x) > hi.x + half or maxf(a.y, b.y) < lo.y - half or minf(a.y, b.y) > hi.y + half:
 				continue
-			var len := a.distance_to(b)
-			var steps := maxi(int(len / 0.75), 1)
-			for i in steps + 1:
-				var q := a.lerp(b, float(i) / float(steps))
-				if q.x > lo.x - half and q.x < hi.x + half and q.y > lo.y - half and q.y < hi.y + half:
-					hit = true
-					break
-			if hit:
+			# COV2: the footprint polygon itself, not its box grown by `half` (a thin rotated building beside the wall clashed by its box
+			# while its footprint stood clear; the parcels are clipped by the polygon distance, CityParcels.seg_poly_dist)
+			if CityParcels.seg_poly_dist(a, b, poly) < half:
+				hit = true
 				break
 		if hit:
 			out.append(n)

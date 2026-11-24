@@ -84,6 +84,8 @@ static func make(p_zones: CityZoneMap, p_terrain: CityA2Terrain, p_cfg: CityStre
 		s._restore_site_collectors(sites)
 	if p_cfg.deck_frontage_clear:
 		s._clear_deck_frontage(sites)
+	if p_cfg.parallel_local_clear:
+		s._clear_parallel_locals(sites)
 	s._hygiene(sites)
 	s._graph()
 	s._blocks()
@@ -314,6 +316,41 @@ func _clear_deck_frontage(sites: Dictionary) -> void:
 				break
 	for k in drop:
 		cls[k] = NONE
+
+
+## COV1: drops each local cell (no A2 road, not within `deck_frontage_site_keep` of a Site) with street cells on both flanks along an
+## axis and a street cell on one side across it: the first of two parallel lines one cell apart (row order, in place, so the second
+## line stays). The cell opens to block ground.
+func _clear_parallel_locals(sites: Dictionary) -> void:
+	var keep := {}
+	for l: Vector2i in sites:
+		for dj in range(-cfg.deck_frontage_site_keep, cfg.deck_frontage_site_keep + 1):
+			for di in range(-cfg.deck_frontage_site_keep, cfg.deck_frontage_site_keep + 1):
+				if _in(l.x + di, l.y + dj):
+					keep[_at(l.x + di, l.y + dj)] = true
+	for k in _w * _h:
+		if _road[k] > 0 or cls[k] != LOCAL or keep.has(k):
+			continue
+		var c := zones.cell_at(k)
+		for ax in 2:
+			var along := Vector2i(1, 0) if ax == 0 else Vector2i(0, 1)
+			var across := Vector2i(0, 1) if ax == 0 else Vector2i(1, 0)
+			if not (_in(c.x + along.x, c.y + along.y) and _in(c.x - along.x, c.y - along.y)):
+				continue
+			if cls[_at(c.x + along.x, c.y + along.y)] == NONE or cls[_at(c.x - along.x, c.y - along.y)] == NONE:
+				continue
+			var beside := false
+			for sg: int in [-1, 1]:
+				var q: Vector2i = c + across * sg
+				if _in(q.x, q.y) and cls[_at(q.x, q.y)] != NONE:
+					var q1: Vector2i = q + along
+					var q0: Vector2i = q - along
+					# the neighbour is a parallel line, not a crossing street: its own flanks along the axis are streets too
+					if _in(q1.x, q1.y) and _in(q0.x, q0.y) and cls[_at(q1.x, q1.y)] != NONE and cls[_at(q0.x, q0.y)] != NONE:
+						beside = true
+			if beside:
+				cls[k] = NONE
+				break
 
 
 # ---- stage 2: hygiene --------------------------------------------------------------------------------------------------

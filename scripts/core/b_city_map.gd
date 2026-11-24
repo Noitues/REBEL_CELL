@@ -621,7 +621,10 @@ func _stretch_mid(lots: Array[Vector2i], hq: Vector2i, back: int, cl: int, w: in
 	var m: Vector2i = lots[maxi(0, lots.size() - 1 - back)]
 	var hw: int = (w * cl) / 2
 	var hh: int = (h * cl) / 2
-	return Vector2i(clampi(m.x, hq.x - hw + cl + 1, hq.x + hw - cl), clampi(m.y, hq.y - hh + cl + 1, hq.y + hh - cl))
+	# COV2: the HQ's cell index along an axis is (hq - mid + half) / cl and must lie in [1, n - 2], so the low bound is
+	# hq + half - (n - 1) x cl + 1. The old hq - half + cl + 1 equals it only for an even n: an odd board never let the HQ sit
+	# on its second-to-last row, so a route coming straight down a 5-row board entered 2 cells from the HQ (entry_in_camp).
+	return Vector2i(clampi(m.x, hq.x + hw - (w - 1) * cl + 1, hq.x + hw - cl), clampi(m.y, hq.y + hh - (h - 1) * cl + 1, hq.y + hh - cl))
 
 
 ## Last stretch: the route walk's lots from where it last enters the window (on the board edge) to the HQ: path A follows

@@ -253,6 +253,9 @@ static func ground_blueprint_on(cfg: CityConfig, r: Rect2i, plazas: Array, stree
 			# LOOK L5: no floor over a lot under the sea (all corners at or below 0): the seabed shows through the water.
 			if terrain.height_at(i, j) <= 0.0 and terrain.height_at(i + 1, j) <= 0.0 and terrain.height_at(i + 1, j + 1) <= 0.0 and terrain.height_at(i, j + 1) <= 0.0:
 				continue
+			# COV2: a river lot in its bed has no floor at the bank's height (the river is drawn `river_wall_h` under it, CityWater)
+			if terrain.river_bed and terrain.is_river_lot(i, j):
+				continue
 			_lot_quad_land(st, cfg, terrain, Rect2i(i, j, 1, 1), -0.02 - float(sink.get(Vector2i(i, j), 0.0)))  # round 43: `sink` (lot -> BU) puts a lawn lot's asphalt under its lawn
 			added += 1
 	for p: Dictionary in plazas:
@@ -294,9 +297,13 @@ static func ground_mesh_on(cfg: CityConfig, r: Rect2i, plazas: Array, streets: A
 ## lateral side (the neighbour across is river water that is not itself a street lot).
 static func _deck_on(st: SurfaceTool, cfg: CityConfig, terrain: CityA2Terrain, s: Dictionary, street_lots: Dictionary) -> void:
 	var l: Vector2i = s["lot"]
-	var y1 := cfg.river_wall_h + cfg.river_deck_h
+	# COV2: over a river in its bed the deck rides the banks' level (the lot's mean corner ground) instead of sea level
+	var g := 0.0
+	if terrain.river_bed:
+		g = (terrain.height_at(l.x, l.y) + terrain.height_at(l.x + 1, l.y) + terrain.height_at(l.x + 1, l.y + 1) + terrain.height_at(l.x, l.y + 1)) * 0.25 			- cfg.river_wall_h
+	var y1 := g + cfg.river_wall_h + cfg.river_deck_h
 	var lo := Vector2(l)
-	_prism(st, cfg, [lo, lo + Vector2(1, 0), lo + Vector2(1, 1), lo + Vector2(0, 1)], -cfg.seawall_drop, y1, cfg.street)
+	_prism(st, cfg, [lo, lo + Vector2(1, 0), lo + Vector2(1, 1), lo + Vector2(0, 1)], g - cfg.seawall_drop, y1, cfg.street)
 	var ai: bool = s["along_i"]
 	var aj: bool = s["along_j"]
 	if ai == aj:

@@ -109,6 +109,14 @@
 			"seconds": 40.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_city_coverage.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_city_river_bed.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_pg2.gd": {
 			"seconds": 40.0,
 			"tier": "fast"

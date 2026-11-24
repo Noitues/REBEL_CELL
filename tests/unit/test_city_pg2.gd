@@ -9,12 +9,13 @@ const SEEDS: Array[int] = [1, 2, 3]
 ## DENSE3 (2026-11-20): re-taken. It was already stale on the port-campaign-b head (BASE4 / S8U moved the baseline's lot kinds; DENSE2 reported it red), so no
 ## earlier value is kept; the baseline copy pins the PG0 corridors (highway 90, rail 30, wall 70 m, no deck-footprint road band).
 ## DENSE5 (2026-11-21): re-taken: the wider sprawl fade / streets (campaign_config) move the switches-off city too.
-const TODAY_GOLDEN: Dictionary = {1: "38f97b5e685b5ee7846838d27e36dd4ef3934cdd6a25561367fc5fb8394c40c6", 2: "7ba010a84ba0507ac690a9edd5f7530ade416d9b0af4aa2432bea0fea37270de", 3: "dd6a74d6ae92610d19cacf596c54b778cad68d507a4c5385fe345ea9f3ff0a0a"}
+## COV2 (2026-11-23): re-pinned; the switches-off city moved with the WIP metropolis density and the coverage-first build (DECISIONS "COV2").
+const TODAY_GOLDEN: Dictionary = {1: "1a1599c016756007281712bafd08a755e3218ac265cb23162dc382cc490bb6e5", 2: "03d38b86eaf8ebecaab661f1a434a23577268a42030f0ceab54985423625134f", 3: "03db4dcb29fa5c60e4f687f9ad0be498f5d6009a3b11888860b38dacf29c5076"}
 ## Pinned 12-hex prefixes of the digests of the zone map and the density field (a rule change moves them on purpose: re-pin with the DECISIONS entry).
 ## DENSE3 (designer 2026-11-20): seed 1 zone and density re-pinned, the elevated roads take the deck footprint lots only (the zone map reads the road raster) and the rail / wall clearances are narrowed.
-const ZONE_DIGESTS: Dictionary = {1: "54c47c3112ca", 2: "33844f420918", 3: "0a32b31e4af6"}
+const ZONE_DIGESTS: Dictionary = {1: "3be7a6d8b98a", 2: "fb1cd112ad3e", 3: "a04e9dd13159"}  # COV1 (2026-11-23): plan parks and cemeteries built over (metropolis density), re-pinned
 ## PG5b (2026-11-19): density re-pinned at the plate grain (max_build_h 160, h_low_k 0.6; heights read the 50 m plot metre).
-const DENSITY_DIGESTS: Dictionary = {1: "a7ddcfbddb9b", 2: "a84b3891a620", 3: "cb0bcc335d94"}
+const DENSITY_DIGESTS: Dictionary = {1: "38b04fff8d44", 2: "cf3e2d670da0", 3: "1786977b2975"}  # COV3 (2026-11-23): COV1/COV2 city change (river bed moves the terrain heights the density reads), re-pinned
 
 var _cfg: CampaignConfigData
 var _shipped: CampaignConfigData
@@ -233,6 +234,7 @@ func test_switch_off_is_todays_city_and_on_moves_heights() -> void:
 	var today := {}
 	for s in SEEDS:
 		today[s] = _digest_today(s, _cfg)
+	gut.p("switch-off digests %s" % [today])
 	assert_eq(today, TODAY_GOLDEN, "switch off = today's city bit for bit")
 	var on: CampaignConfigData = _cfg.duplicate()
 	on.pg_heights_from_field = true

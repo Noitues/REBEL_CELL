@@ -29,6 +29,10 @@ var fine: PackedFloat32Array = PackedFloat32Array()
 var coarse_rect: Rect2i = Rect2i()
 var step: int = 1
 var coarse: PackedFloat32Array = PackedFloat32Array()
+## COV2 (designer 2026-11-23, "Something is broken with the river and terrain height mapping"): true when the land runs level up
+## to the river (`city_a2_river_bed`): the beach falls to the sea and lakes only, a river lot's corners keep the bank's height and the
+## view draws the river in a bed `CityConfig.river_wall_h` under the bank (CityWater) instead of at sea level in a canyon.
+var river_bed: bool = false
 ## 1 where a coarse corner is in the sea or a lake.
 var coarse_water: PackedByteArray = PackedByteArray()
 ## The mountain term (BU, before the beach) on the coarse grid: the fine grid reads it bilinearly.
@@ -255,7 +259,9 @@ func corner_grid(r: Rect2i, decimals: int) -> Array:
 
 ## LOOK L5: the signed lot depth of `ras` (clamped to +-(r + 1) lots) blurred at each fine-grid corner by a separable
 ## tent of radius `r` lots, less a half lot so 0 falls on the shore line (empty when r <= 0).
-static func _shore_field(ras: CityA2Raster, r: float) -> PackedFloat32Array:
+## COV2: `sea_only` reads `ras.sea_depth` (a river lot counts as land: the river bed, not a beach).
+static func _shore_field(ras: CityA2Raster, r: float, sea_only: bool = false) -> PackedFloat32Array:
+	var dep := ras.sea_depth if sea_only else ras.depth
 	var out := PackedFloat32Array()
 	if r <= 0.0:
 		return out
@@ -276,7 +282,7 @@ static func _shore_field(ras: CityA2Raster, r: float) -> PackedFloat32Array:
 				if wt <= 0.0:
 					continue
 				var x := clampi(qx, 0, w - 1)
-				s += wt * clampf(ras.depth[j * w + x], -lim, lim)
+				s += wt * clampf(dep[j * w + x], -lim, lim)
 				sw += wt
 			row[j * (w + 1) + i] = s / sw if sw > 0.0 else 0.0
 	out.resize((w + 1) * (h + 1))
@@ -513,7 +519,9 @@ func _fine(ras: CityA2Raster, cfg: CampaignConfigData, lot_bu: float) -> void:
 	var fh := fine_rect.size.y + 1
 	fine.resize(_fw * fh)
 	var k_bu := lot_bu / ras.metres_per_lot * cfg.city_a2_hill_exag
-	var sm := _shore_field(ras, cfg.city_a2_coast_smooth)
+	river_bed = cfg.city_a2_river_bed
+	var dep := ras.sea_depth if river_bed else ras.depth
+	var sm := _shore_field(ras, cfg.city_a2_coast_smooth, river_bed)
 	for j in fh:
 		for i in _fw:
 			var p := Vector2i(fine_rect.position.x + i, fine_rect.position.y + j)
@@ -525,7 +533,7 @@ func _fine(ras: CityA2Raster, cfg: CampaignConfigData, lot_bu: float) -> void:
 				near = sm[j * _fw + i]
 			else:
 				for q: Vector2i in [p, p - Vector2i(1, 0), p - Vector2i(0, 1), p - Vector2i(1, 1)]:
-					near = minf(near, float(ras.depth[ras.index(q.x, q.y)]))
+					near = minf(near, float(dep[ras.index(q.x, q.y)]))
 			if near <= 0.0:
 				fine[j * _fw + i] = 0.0
 				continue

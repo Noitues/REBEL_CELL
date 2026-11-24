@@ -121,7 +121,7 @@ grime_gain = 0.2
 landmark_ramp_corps = Array[StringName]([&"rebel_cell"])
 ; fill3 (art, round 3): keep half the building's own hue under the swatch (the panel credited "before"'s per-building violet / teal / mauve),
 ; halve the look's window emission (fill2's lit walls read blown-out white), a mauve-violet ramp and mullioned office / corp panes.
-body_keep = 0.4
+body_keep = 0.65
 win_emit_k = 0.3
 ; fill4 (art, round 4): glass and concrete swatches warmed to plum glass and tan concrete (the recipe's blue glass made the tower poses
 ; read navy; the city grade (G1) is off at tier 2, so the cool district tint was not the cause); office / corp windows sparser, wider and

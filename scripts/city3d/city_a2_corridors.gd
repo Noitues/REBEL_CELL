@@ -133,6 +133,49 @@ static func lot_set(plan: CityPlan, cfg: CampaignConfigData, vcfg: CityConfig, r
 	return out
 
 
+## COV1 (designer 2026-11-23, coverage-first city): every corridor polyline segment of a class with a `city_a2_corridor_m` clearance as
+## [a: Vector2, b: Vector2, r: float] in lots (r = the clearance / metres per lot), in polyline order: the corridor's own footprint, which
+## CityParcels clears instead of the whole lots it touches.
+static func capsules(plan: CityPlan, cfg: CampaignConfigData, vcfg: CityConfig) -> Array:
+	var out: Array = []
+	if cfg.city_a2_corridor_m.is_empty() or plan.a2 == null:
+		return out
+	var mpl := plan.a2.metres_per_lot
+	for cor: Dictionary in polylines(plan, vcfg):
+		var cls: StringName = cor["class"]
+		if not cfg.city_a2_corridor_m.has(cls):
+			continue
+		var r := float(cfg.city_a2_corridor_m[cls]) / mpl
+		var pts: PackedVector2Array = cor["points"]
+		for s in pts.size() - 1:
+			out.append([pts[s], pts[s + 1], r])
+	return out
+
+
+## Lot -> corridor class of every lot inside `rect` whose square lies within its class's `city_a2_corridor_m` of a polyline (the first
+## class in polyline order wins): `lot_set` by class.
+static func lot_classes(plan: CityPlan, cfg: CampaignConfigData, vcfg: CityConfig, rect: Rect2i) -> Dictionary:
+	var out := {}
+	if cfg.city_a2_corridor_m.is_empty() or plan.a2 == null:
+		return out
+	var mpl := plan.a2.metres_per_lot
+	for cor: Dictionary in polylines(plan, vcfg):
+		var cls: StringName = cor["class"]
+		if not cfg.city_a2_corridor_m.has(cls):
+			continue
+		var clr := float(cfg.city_a2_corridor_m[cls]) / mpl
+		var pts: PackedVector2Array = cor["points"]
+		for s in pts.size() - 1:
+			var a := pts[s]
+			var b := pts[s + 1]
+			for j in range(floori(minf(a.y, b.y) - clr), floori(maxf(a.y, b.y) + clr) + 1):
+				for i in range(floori(minf(a.x, b.x) - clr), floori(maxf(a.x, b.x) + clr) + 1):
+					var l := Vector2i(i, j)
+					if rect.has_point(l) and not out.has(l) and seg_square_dist(a, b, i, j) < clr:
+						out[l] = cls
+	return out
+
+
 ## True when lot `l` is in the dense zone: an A2 district's land (not Sprawl) more than `depth` lots inland. The one definition the
 ## builder's fill and the lint's `dense` mask share.
 static func is_dense(ras: CityA2Raster, l: Vector2i, depth: float) -> bool:

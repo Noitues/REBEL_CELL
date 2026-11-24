@@ -49,7 +49,12 @@ static func mesh(cfg: CityConfig, terrain: CityA2Terrain, r: Rect2i, wet: Packed
 			var z := bed_z(cfg, terrain, at, dc, wt, islands)
 			var k := cj * nx + ci
 			touch[k] = 1 if wt else 0
-			verts[k] = CityIsoCamera.lot_to_world(cfg, at, z)
+			# COV2 (river bed): a river corner's bed lies its depth under the river's surface (the bank's ground less river_wall_h), not under
+			# sea level (CityWater.river_y_of); the colour keeps reading the depth `z`
+			var zy := z
+			if river and terrain != null and terrain.river_bed and z <= 0.0:
+				zy = z + terrain.height_at(at.x, at.y) - cfg.river_wall_h
+			verts[k] = CityIsoCamera.lot_to_world(cfg, at, zy)
 			var tone := lerpf(0.85, 1.15, CityMeshKit.hash01(SEED_TONE, li, lj))
 			var c: Color
 			if z > 0.0:

@@ -309,13 +309,16 @@ func test_open_land_corridors_and_sprawl() -> void:
 		if kind[k] != CityA2Builder.K_BUILDING:
 			continue
 		var steep := t.height_at(c.x, c.y) > _cfg.bu(_cfg.city_a2_max_build_h) or t.slope_at(c.x, c.y) > _cfg.city_a2_max_build_slope
-		if steep and not CityA2Builder._near_site(p, l):
+		# COV2 (designer 2026-11-23, "Every remaining green or open lot inside the city (hillside and steep ground inside the ring ...)
+		# gets buildings"; city_a2_ring_builds_steep): only steep ground past the outer ring stays open
+		var in_ring := _cfg.city_a2_ring_builds_steep and t.outside_ring(c.x, c.y) <= 0.0
+		if steep and not in_ring and not CityA2Builder._near_site(p, l):
 			bad += 1
 		if t.outside_ring(c.x, c.y) > _cfg.city_a2_sprawl_fade.y + _cfg.city_a2_edge_noise:
 			past += 1
 			if not zone.has(l):
 				past_built += 1
-	assert_eq(bad, 0, "no building on high or steep ground")
+	assert_eq(bad, 0, "no building on high or steep ground past the ring")
 	assert_gt(bare, 0, "open land")
 	assert_eq(past_built, 0, "no sprawl far past the outer ring")
 	var ring_lots: Array = p.a2.road_lots.get(&"road_000", p.a2.road_lots.get("road_000", []))
@@ -323,7 +326,9 @@ func test_open_land_corridors_and_sprawl() -> void:
 	# DENSE1: the clearing is the deck's own footprint plus a small clearance (`city_a2_corridor_m`), no longer a lot ring round the road's
 	# lots, so a building may stand on a lot beside a deck. What stays: no building lot touches a ring / motorway / truck deck's footprint
 	# (half DECK_HALF_M each side of the polyline; the piers stand on that line), a Site's own neighbourhood aside.
-	assert_eq(_buildings_under_decks(p, kind, R), 0, "the ring's deck runs over open ground: no building on a deck or its piers")
+	# COV2 (designer 2026-11-23, "roads ... removing only the buildings they cross"): the deck clips by its own footprint, so a lot under
+	# a deck keeps buildings beside it; the check reads the building footprints, not the lot squares
+	assert_eq(_buildings_under_decks(p, lots), [] as Array[Vector2i], "the ring's deck runs over open ground: no building on a deck or its piers")
 	for l: Vector2i in p.a2_sites:
 		var built := CityGenFixture.site_has_building(CityA2Builder.lots_for(p, _cfg, NeonCity.HQ_LOTS, NeonCity.FIST_TERRITORY, 1.0), l, CITY_CONFIG.art_site_bid_reach_lots)
 		assert_true(built, "Site %s keeps a building (surface or underground)" % l)
@@ -335,27 +340,43 @@ func test_open_land_corridors_and_sprawl() -> void:
 const DECK_HALF_M := 20.0  # the elevated roads are 40 m wide (plan metres)
 
 
-## DENSE1: the count of building lots (a Site's neighbourhood aside) whose square touches a highway deck's footprint.
-func _buildings_under_decks(p: CityPlan, kind: PackedByteArray, R: Rect2i) -> int:
+## DENSE1: the building lots (a Site's neighbourhood aside) touching a highway deck's footprint. COV2: by each ground-standing building's
+## footprint (CityParcels.seg_poly_dist), not its home lot's square: the record's home lot, one per lot.
+func _buildings_under_decks(p: CityPlan, lots: Dictionary) -> Array[Vector2i]:
 	var half := DECK_HALF_M / p.a2.metres_per_lot
-	var bad := 0
-	var seen := {}
+	var segs: Array = []
 	for cor: Dictionary in CityA2Corridors.polylines(p, CITY_CONFIG):
 		if cor["class"] != &"highway":
 			continue
 		var pts: PackedVector2Array = cor["points"]
 		for s in pts.size() - 1:
-			var a := pts[s]
-			var b := pts[s + 1]
-			for j in range(floori(minf(a.y, b.y) - half), floori(maxf(a.y, b.y) + half) + 1):
-				for i in range(floori(minf(a.x, b.x) - half), floori(maxf(a.x, b.x) + half) + 1):
-					var l := Vector2i(i, j)
-					if seen.has(l) or not R.has_point(l):
-						continue
-					if CityA2Corridors.seg_square_dist(a, b, i, j) < half and kind[(j - R.position.y) * R.size.x + (i - R.position.x)] == CityA2Builder.K_BUILDING \
-							and not CityA2Builder._near_site(p, l):
-						seen[l] = true
-						bad += 1
+			segs.append([pts[s], pts[s + 1]])
+	var bad: Array[Vector2i] = []
+	for rec: Dictionary in lots["cells"]:
+		if rec.has("underground"):
+			continue
+		var l: Vector2i = (rec["cell"] as Rect2i).position
+		if CityA2Builder._near_site(p, l) or bad.has(l):
+			continue
+		for e: Dictionary in rec["extrusions"]:
+			if float(e["z0"]) > 0.0:
+				continue
+			var base: PackedVector2Array = e["base"]
+			var c := Vector2.ZERO
+			for q in base:
+				c += q / float(base.size())
+			var hit := false
+			for sg: Array in segs:
+				var a: Vector2 = sg[0]
+				var b: Vector2 = sg[1]
+				if Geometry2D.get_closest_point_to_segment(c, a, b).distance_to(c) > half + 3.0:
+					continue
+				if CityParcels.seg_poly_dist(a, b, base) < half:
+					hit = true
+					break
+			if hit:
+				bad.append(l)
+				break
 	return bad
 
 

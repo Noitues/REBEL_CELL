@@ -94,6 +94,11 @@ const NETWORK_CLASSES: int = 3
 ## so the network stays connected) that run as a narrow local street, a band inside the block cells, instead of a whole street lot. Arterials,
 ## A2 plan roads, motorways and the region's own local lines are untouched. 0 = every collector line is a whole lot (the base).
 @export_range(0.0, 1.0) var collector_band_share: float = 0.0
+## COV1 (designer 2026-11-23, coverage-first city): a local street cell that runs parallel beside another street line one cell away (a
+## street cell on one side across it, street cells on both its flanks along it) is dropped, row order, so of two adjacent parallel lines
+## the first goes: the half cells between two street centres held no block and stayed a flat strip. Cells within
+## `deck_frontage_site_keep` of a Site stay. false = the streets before.
+@export var parallel_local_clear: bool = false
 
 
 ## The problems of this config (empty = valid).
