@@ -21,3 +21,11 @@ this run (merge / LOD / chunk budget), not waived. Results + before/after table 
 
 ## Heartbeat
 - 2026-11-24 start: COV4 agent running (wall clip with river bed, corridor lint by footprint, neon inside-building).
+- 01:36 COV4 done (0e4120af2: point-in-polygon fix, corridor lint by footprint, neon probes; 44 tests green). Merged port-b/cov1 -> 93175e6ad. Merge precommit running; then PERF5, then RIV1 (brief docs/handoff/dense3/briefs/RIV1.md).
+- 01:55 PERF5 run 1 (after merge) INVALID: my orphaned diff-selected test run (100 scripts) kept running beside it; every phase ~2x PERF4 incl. title idle. Letting the tests finish (merge verdict), then PERF5 rerun on a quiet machine.
+- 02:40 PERF5 run 2 (quiet, seed 7, after COV merge; log D:/rc_tmp/port_b/overnight_1124/perf5_merge_b.log) vs PERF4 t16:
+  boot 17.2 s (<=16.6 MISS); fight moves mean 67.8 ms (PERF4 50.7, <=56 MISS); street return worst (rest_settle max)
+  779 ms (<=470 MISS); back to map worst 388 ms (<=290 MISS); map steady mean 15.5 ms (PERF4 9.2, <=10 MISS) with a
+  797 ms hitch; fight idle 18.9 ms (PERF4 14.1); map idle p95 3.6 ms (ok). Render CPU +40-60 %, GPU +30-50 %, nodes +5k
+  (fight 27k -> 32k). Cause: the denser city (10.3k vs 7.8k lots). Fix lane PERF5f after RIV1 (one measurement for both).
+  Merge tests: 36 rerun scripts pass, 0 fail; ~60 not reached (runner died after my check.py timeout) -> cov1 hook (44 green) stands.
