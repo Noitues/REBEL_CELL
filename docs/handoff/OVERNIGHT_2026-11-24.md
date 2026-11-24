@@ -4,7 +4,7 @@
 
 Open:
 - River before/after (seeds 1 and 7, map + street): D:/rc_tmp/port_b/riv1/riv1_sheet.png
-- Title rebake + captures: D:/rc_tmp/port_b/overnight_1124/title/ (if listed in the heartbeat below; started 07:40)
+- Title rebake (committed): D:/rc_tmp/port_b/overnight_1124/title/title_nosave_1920.png. Dense city, full-width river, Solace plinth level and unclipped. Park trees read as black dots at this scale (look item).
 - Timing logs: D:/rc_tmp/port_b/overnight_1124/ab_*.log, D:/rc_tmp/port_b/perf5g/
 
 Done / not done (port-campaign-b now at 157a66df1, nothing pushed):
