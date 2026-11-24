@@ -78,12 +78,14 @@ func test_the_life_bit_is_free_of_the_world_and_ground_bits() -> void:
 func test_overlay_camera_lifts_over_the_city_camera() -> void:
 	var cfg: CityConfig = CityView3D.CONFIG
 	var t := Transform3D(Basis.looking_at(Vector3(0, -0.3, -1).normalized(), Vector3.UP), Vector3(10, 60, 10))
+	var keep := cfg.life_cam_lift_bu
+	assert_eq(keep, 0.0, "LIFE3: no lift by default (the facade life sits over the held picture)")
+	cfg.life_cam_lift_bu = 150.0
 	var p := _city.life_pose(t)
 	assert_almost_eq(p.origin.y, 60.0 + cfg.life_cam_lift_bu, 0.001, "the overlay camera is lifted")
 	var focus: Vector3 = t.origin - t.basis.z * cfg.life_cam_focus_bu
 	var to_focus: Vector3 = (focus - p.origin).normalized()
 	assert_true((-p.basis.z).dot(to_focus) > 0.999, "it looks at the same focus")
-	var keep := cfg.life_cam_lift_bu
 	cfg.life_cam_lift_bu = 0.0
 	assert_eq(_city.life_pose(t), t, "lift 0: the city camera's own pose")
 	cfg.life_cam_lift_bu = keep
@@ -102,16 +104,22 @@ func test_city_camera_leaves_the_life_bit_while_the_overlay_is_on() -> void:
 
 ## LIFE2: the matte shader is the building shader made black: unshaded, no light function, black at the fragment's end.
 func test_matte_code_is_black_and_unlit() -> void:
-	var src := "shader_type spatial;\nrender_mode cull_disabled, specular_disabled;\nuniform float a;\nvoid fragment() {\n\tALBEDO = vec3(a);\n\tif (a > 1.0) { discard; }\n}\nvoid light() {\n\tDIFFUSE_LIGHT = vec3(1.0);\n}\n"
+	var src := "shader_type spatial;\n#include \"res://shaders/lib/rc_common.gdshaderinc\"\nrender_mode cull_disabled, specular_disabled;\nvarying vec3 v_world;\nuniform float a;\nvoid fragment() {\n\tALBEDO = vec3(a);\n\tif (a > 1.0) { discard; }\n}\nvoid light() {\n\tDIFFUSE_LIGHT = vec3(1.0);\n}\n"
 	var out := CityLifeMatte.matte_code(src)
 	assert_true(out.contains("unshaded"), "unshaded")
 	assert_false(out.contains("light()"), "no light function")
 	assert_false(out.contains("DIFFUSE_LIGHT"), "its body is gone")
 	assert_true(out.contains("discard"), "the discards stay (a building the street clears is cleared in the matte too)")
-	assert_true(out.find("ALBEDO = vec3(0.0)") > out.find("ALBEDO = vec3(a)"), "black is written last")
+	assert_true(out.find("ALBEDO = life_facade(EMISSION") > out.find("ALBEDO = vec3(a)"), "the facade life is written last (black where the wall is dark)")
+	assert_true(out.contains("vec3 life_facade("), "the facade function is in the shader")
+	assert_true(out.find("vec3 life_facade(") < out.find("void fragment()"), "defined before the fragment that calls it")
 	var sh := Shader.new()
 	sh.code = out
-	assert_eq(sh.get_shader_uniform_list().size(), 1, "the uniforms stay")
+	var names: Array[String] = []
+	for u: Dictionary in sh.get_shader_uniform_list():
+		names.append(String(u["name"]))
+	assert_true(names.has("a"), "the building's uniforms stay")
+	assert_true(names.has("life_gain") and names.has("life_lit_min"), "the facade life's knobs are uniforms")
 
 
 ## LIFE2: only solids inside the camera frustum get a matte instance; the planes face out whichever way the engine gives them.
@@ -139,3 +147,35 @@ func test_sky_cars_flag_under_a_board() -> void:
 	assert_true(ml.under_board)
 	ml.set_under_board(false)
 	assert_false(ml.under_board)
+
+
+## LIFE3: the facade life's knobs come from the config into the matte material; the building's own parameters are copied.
+func test_facade_life_knobs_reach_the_matte_material() -> void:
+	var src := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = "shader_type spatial;\n#include \"res://shaders/lib/rc_common.gdshaderinc\"\nuniform float a = 2.0;\nvarying vec3 v_world;\nvoid fragment() {\n\tALBEDO = vec3(a);\n}\n"
+	src.shader = sh
+	src.set_shader_parameter(&"a", 2.0)
+	var cfg: CityConfig = CityView3D.CONFIG
+	var keep := cfg.life_facade_gain
+	cfg.life_facade_gain = 0.37
+	var m := CityLifeMatte.matte_material(src)
+	assert_almost_eq(float(m.get_shader_parameter(&"life_gain")), 0.37, 0.0001, "the gain comes from the config")
+	assert_eq(float(m.get_shader_parameter(&"a")), 2.0, "and the building's parameters are copied")
+	cfg.life_facade_gain = keep
+
+
+## LIFE3: a node the layers build while a board is up joins the life layer; leaving gives it its own layers back.
+func test_nodes_built_under_a_board_join_and_are_restored() -> void:
+	_seed_nodes()
+	_city.set_life_overlay(true)
+	var late := MeshInstance3D.new()
+	late.layers = 1 << (CityView3D.WORLD_LAYER - 1)
+	var holder := Node3D.new()
+	holder.set_meta(CityMotionLayers.LIFE_META, true)
+	holder.add_child(late)
+	_city.layer(&"traffic").add_child(holder)
+	_city._life_sync()
+	assert_eq(late.layers, 1 << (CityView3D.CONFIG.life_layer_bit - 1), "a node built under the board is on the life layer")
+	_city.set_life_overlay(false)
+	assert_eq(late.layers, 1 << (CityView3D.WORLD_LAYER - 1), "and back on its own layers after")

@@ -16344,3 +16344,21 @@ Census (item 6, report only; from the code and the LIFE1 / LIFE2 probes, only th
 | raid (RAID band) | sky lanes at the management gain, street cars, aviation, Heat rig | yes (not re-measured) |
 | fight / reward board over the street | nothing lit in the overlay (measured 0 lit px / 12 s); the held picture is frozen | no: the open finding above |
 | shop / rest / other boards | same held street + overlay when set_under_room is used (not separately measured) | no, same cause |
+
+## 2026-11-24 LIFE3: the frame behind the fight / reward board moves (facade life), and the overlay was never on screen
+
+Item 1 (diagnosis). Cars: the car shader draws in the overlay (the overlay camera put 60 bu over the nearest street lane point lit 4.3k to
+4.5k px); but at the docked pose NO lane point (102400 street, 7680 sky) is inside either the city camera's or the overlay camera's frustum
+(nearest street lane point 35 to 72 bu from the camera, off the 17 bu frame). So no car can be in frame there; the lift found nothing and is 0 now
+(`life_cam_lift_bu`), so the overlay frame is the held picture's own frame.
+ROOT CAUSE of "nothing moves" (LIFE1 and LIFE2): the overlay's TextureRect (StreetCityLife) is a child of the street view, and
+BStreetView.set_chrome_alpha(0) (a room's screen up) set its modulate alpha to 0 as chrome. It was never drawn under a board. Fix: `_keep`
+includes it (probe LIFE3TEX: mod alpha 0.0 before, 1.0 after).
+Item 2. Facade life: the occlusion matte (CityLifeMatte) now draws each lit window / trim of the buildings in frame in its own hue at full
+value, weighted by how lit it is (emission luminance over `life_facade_lit_min` 0.04), driven by a per-window pulse, a share flickering off in bursts
+and a share shifting hue (`life_facade_*` in CityConfig); dark wall stays black, so occlusion is unchanged. One draw per matte instance, no new nodes.
+Measured on screen (strip right of the board, 1280x720): mean frame difference over 1.2 s fight 1.1 (max 12), reward 11.7 (max 39) against 0.03 / 0.1
+(max 1) before the fix. Sheet D:/rc_tmp/port_b/life3/life3_sheet.png (frames A / B, difference x6, raw overlay).
+A/B (ruling 2A, probe --seed=7, 1920x1080, PERF4 base vs this branch, back to back; mean ms): fight_idle 18.1 -> 8.3, reward_idle 18.0 -> 5.6,
+fight_moves 74.6 -> 77.6 (+4 %); all within base + 10 %.
+Test: tests/unit/test_life1_overlay.gd (matte shader code, knobs, nodes joining the life layer under a board and restored on leave).

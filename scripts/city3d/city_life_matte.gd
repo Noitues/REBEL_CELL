@@ -10,6 +10,33 @@ extends RefCounted
 ## The static layers whose solids occlude.
 const LAYERS: Array[StringName] = [&"buildings", &"landmarks"]
 
+## LIFE3: the facade life. The matte keeps the building shader's own emission (the lit windows, the neon trim, the signs) and
+## drives each lit window (its hue at full value, weighted by how lit it is) by its own slow pulse, a share of them flicker off in bursts and a share shift colour: the held picture
+## is frozen, this is the part of the wall that moves. Dark wall (emission under `life_lit_min`) stays black. A window's cell is
+## fixed in world space, so a window keeps its rhythm; reduce effects freeze rc_time (a held glow, no flicker).
+const FACADE_CODE := """uniform float life_gain = 0.6;
+uniform float life_lit_min = 0.22;
+uniform float life_flicker_share = 0.2;
+uniform float life_hue_share = 0.15;
+vec3 life_facade(vec3 em, vec3 w, float time) {
+	float lum = dot(em, vec3(0.299, 0.587, 0.114));
+	if (lum < life_lit_min) {
+		return vec3(0.0);
+	}
+	// the window's own hue at full value (the board dims and blurs the picture, so a dim glow would vanish), weighted by how lit it is
+	vec3 hue = em / max(max(em.r, max(em.g, em.b)), 0.0001);
+	float lit = smoothstep(life_lit_min, life_lit_min * 4.0, lum);
+	vec3 cell = floor(vec3(w.x / 1.6, w.y / 1.9, w.z / 1.6));
+	float h = fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+	float h2 = fract(h * 7.13 + 0.31);
+	float t = rc_time(time);
+	float pulse = 0.5 + 0.5 * sin(t * (0.7 + 2.3 * h2) + h * 6.2831853);
+	float burst = step(1.0 - life_flicker_share, h) * step(0.55, fract(t * (1.3 + 2.5 * h2) + h * 9.0));
+	vec3 col = mix(hue, hue.gbr, step(1.0 - life_hue_share, h2) * pulse);
+	return col * lit * life_gain * (0.05 + 0.95 * pulse) * (1.0 - 0.9 * burst);
+}
+"""
+
 ## The camera transform the matte was built for.
 var built_at: Transform3D = Transform3D()
 var _instances: Array[RID] = []
@@ -28,7 +55,8 @@ static func matte_code(code: String) -> String:
 	var fi := out.find("void fragment()")
 	if fi >= 0:
 		var fend := _close_of(out, out.find("{", fi))
-		out = out.substr(0, fend) + "\tALBEDO = vec3(0.0);\n\tEMISSION = vec3(0.0);\n" + out.substr(fend)
+		out = out.substr(0, fend) + "\tALBEDO = life_facade(EMISSION, v_world, TIME);\n\tEMISSION = vec3(0.0);\n" + out.substr(fend)
+		out = out.substr(0, fi) + FACADE_CODE + out.substr(fi)
 	return out
 
 
@@ -55,6 +83,11 @@ static func matte_material(src: ShaderMaterial) -> ShaderMaterial:
 	for u: Dictionary in src.shader.get_shader_uniform_list():
 		var n: StringName = u["name"]
 		m.set_shader_parameter(n, src.get_shader_parameter(n))
+	var cfg: CityConfig = CityView3D.CONFIG
+	m.set_shader_parameter(&"life_gain", cfg.life_facade_gain)
+	m.set_shader_parameter(&"life_lit_min", cfg.life_facade_lit_min)
+	m.set_shader_parameter(&"life_flicker_share",cfg.life_facade_flicker_share)
+	m.set_shader_parameter(&"life_hue_share", cfg.life_facade_hue_share)
 	return m
 
 
