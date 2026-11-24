@@ -62,7 +62,7 @@ func test_overlay_camera_culls_only_the_life_bit_and_follows_the_city_camera() -
 	_city.camera.global_position = Vector3(3, 50, 7)
 	_city.camera.size = 123.0
 	_city._life_sync()
-	assert_eq(cam.global_position, Vector3(3, 50, 7), "the camera follows")
+	assert_eq(cam.global_position, _city.life_pose(_city.camera.global_transform).origin, "the camera follows (LIFE2: from its lift)")
 	assert_eq(cam.size, 123.0, "the framing follows")
 	_city.set_life_overlay(false)
 
@@ -72,3 +72,70 @@ func test_the_life_bit_is_free_of_the_world_and_ground_bits() -> void:
 	assert_true(bit >= 1 and bit <= 20, "a render layer")
 	assert_ne(bit, CityView3D.WORLD_LAYER)
 	assert_ne(bit, CityView3D.GROUND_LAYER)
+
+
+## LIFE2: the overlay camera stands higher than the city camera, looking at the point ahead of it.
+func test_overlay_camera_lifts_over_the_city_camera() -> void:
+	var cfg: CityConfig = CityView3D.CONFIG
+	var t := Transform3D(Basis.looking_at(Vector3(0, -0.3, -1).normalized(), Vector3.UP), Vector3(10, 60, 10))
+	var p := _city.life_pose(t)
+	assert_almost_eq(p.origin.y, 60.0 + cfg.life_cam_lift_bu, 0.001, "the overlay camera is lifted")
+	var focus: Vector3 = t.origin - t.basis.z * cfg.life_cam_focus_bu
+	var to_focus: Vector3 = (focus - p.origin).normalized()
+	assert_true((-p.basis.z).dot(to_focus) > 0.999, "it looks at the same focus")
+	var keep := cfg.life_cam_lift_bu
+	cfg.life_cam_lift_bu = 0.0
+	assert_eq(_city.life_pose(t), t, "lift 0: the city camera's own pose")
+	cfg.life_cam_lift_bu = keep
+
+
+## LIFE2: the city's own camera leaves the life bit out while the overlay is on (the held picture never carries the cars or the
+## matte), and gets it back after.
+func test_city_camera_leaves_the_life_bit_while_the_overlay_is_on() -> void:
+	var bit: int = 1 << (CityView3D.CONFIG.life_layer_bit - 1)
+	assert_ne(_city.camera.cull_mask & bit, 0, "the life bit is drawn on the street")
+	_city.set_life_overlay(true)
+	assert_eq(_city.camera.cull_mask & bit, 0, "left out under a board")
+	_city.set_life_overlay(false)
+	assert_ne(_city.camera.cull_mask & bit, 0, "back on the street")
+
+
+## LIFE2: the matte shader is the building shader made black: unshaded, no light function, black at the fragment's end.
+func test_matte_code_is_black_and_unlit() -> void:
+	var src := "shader_type spatial;\nrender_mode cull_disabled, specular_disabled;\nuniform float a;\nvoid fragment() {\n\tALBEDO = vec3(a);\n\tif (a > 1.0) { discard; }\n}\nvoid light() {\n\tDIFFUSE_LIGHT = vec3(1.0);\n}\n"
+	var out := CityLifeMatte.matte_code(src)
+	assert_true(out.contains("unshaded"), "unshaded")
+	assert_false(out.contains("light()"), "no light function")
+	assert_false(out.contains("DIFFUSE_LIGHT"), "its body is gone")
+	assert_true(out.contains("discard"), "the discards stay (a building the street clears is cleared in the matte too)")
+	assert_true(out.find("ALBEDO = vec3(0.0)") > out.find("ALBEDO = vec3(a)"), "black is written last")
+	var sh := Shader.new()
+	sh.code = out
+	assert_eq(sh.get_shader_uniform_list().size(), 1, "the uniforms stay")
+
+
+## LIFE2: only solids inside the camera frustum get a matte instance; the planes face out whichever way the engine gives them.
+func test_matte_frustum_cull() -> void:
+	var cam := Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+	cam.near = 1.0
+	cam.far = 500.0
+	add_child_autofree(cam)
+	cam.global_position = Vector3(0, 10, 0)
+	var planes := CityLifeMatte.outward_planes(cam)
+	assert_true(CityLifeMatte.in_frustum(AABB(Vector3(-2, 8, -52), Vector3(4, 4, 4)), planes), "a box ahead is in")
+	assert_false(CityLifeMatte.in_frustum(AABB(Vector3(-2, 8, 48), Vector3(4, 4, 4)), planes), "a box behind is out")
+	assert_false(CityLifeMatte.in_frustum(AABB(Vector3(900, 8, -50), Vector3(4, 4, 4)), planes), "a box far to the side is out")
+	assert_true(CityLifeMatte.in_frustum(AABB(Vector3(-400, -5, -60), Vector3(800, 10, 10)), planes), "a long box crossing the frustum is in")
+
+
+## LIFE2: the sky-lane cars draw under a board in the netrun view (the overlay carries them); the layers' flag is set and cleared.
+func test_sky_cars_flag_under_a_board() -> void:
+	assert_false(CityMotionClock.sky_cars_shown(false, true, false), "the netrun view hides them (the street itself)")
+	var ml := CityMotionLayers.new()
+	autofree(ml)
+	assert_false(ml.under_board)
+	ml.set_under_board(true)
+	assert_true(ml.under_board)
+	ml.set_under_board(false)
+	assert_false(ml.under_board)

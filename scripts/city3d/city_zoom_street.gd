@@ -132,7 +132,7 @@ func set_flatten(idx: Dictionary, line: Vector4 = Vector4.ZERO, cut: float = 0.0
 		for ln: StringName in [&"traffic", &"sky"]:
 			var tr: Node3D = _view.layer(ln)
 			if tr != null:
-				tr.visible = idx.is_empty()
+				tr.visible = idx.is_empty() or _view.life_overlay_on()  # LIFE2: under a board the overlay draws them
 		var st := find_child("Streaks", true, false) as Node3D
 		if st != null:
 			st.visible = idx.is_empty()
@@ -319,9 +319,19 @@ func _cars(cam: CityIsoCamera) -> void:
 		return
 	# the netrun street (a flattened band, set_flatten): the cars go with the foreground for good (left on, their neon bodies
 	# drive the camera side's roads as bright bars over the section's cut)
-	var want := (_cfg.zr_stage_hide_cars and CityZoomStage.active(_cfg, cam, true)) or not _flat.is_empty()
+	var want := ((_cfg.zr_stage_hide_cars and CityZoomStage.active(_cfg, cam, true)) or not _flat.is_empty()) and not _view.life_overlay_on()
 	if tl.visible == want:
 		tl.visible = not want
+
+
+## LIFE2: the street's traffic rule again after the motion overlay went on or off (the cars the overlay carries stay in frame under a board).
+func resync_cars() -> void:
+	if not _flat.is_empty():
+		var sky: Node3D = _view.layer(&"sky")
+		if sky != null:
+			sky.visible = _view.life_overlay_on()
+	if _view.iso != null:
+		_cars(_view.iso)
 
 
 ## Restores every building this node touched (the switch went off).

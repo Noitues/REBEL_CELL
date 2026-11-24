@@ -520,6 +520,12 @@ func _init() -> void:
 @export var life_layer_bit: int = 3
 @export var life_scale: float = 0.5
 @export var life_alpha: float = 1.0
+## LIFE2: the overlay's occluders (CityLifeMatte): a black copy of the static solids in the camera's frustum, so a car behind a building is hidden.
+@export var life_matte_on: bool = true
+## LIFE2: the overlay camera stands this much higher than the city camera (0: the same pose) and looks at the point `life_cam_focus_bu`
+## ahead of it, so the street and the sky lanes are in its frame instead of the wall the docked pose faces.
+@export var life_cam_lift_bu: float = 150.0
+@export var life_cam_focus_bu: float = 60.0
 @export var life_groups: PackedStringArray = PackedStringArray(["traffic", "sky", "props", "heat"])
 @export var park_dress_min_lots: int = 20
 @export var park_clearing_share: float = 0.22
