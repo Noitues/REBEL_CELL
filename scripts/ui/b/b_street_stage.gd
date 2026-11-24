@@ -1580,14 +1580,20 @@ static func _near_keys(prisms: Array[Dictionary], cells: Array) -> Dictionary:
 	var out: Dictionary = {}
 	if cells.is_empty():
 		return out
-	for n in prisms.size():
-		var pr: Dictionary = prisms[n]
-		if bool(pr.get("hq", false)):
-			continue
-		for c: Rect2i in cells:
-			if (pr["cell"] as Rect2i).intersects(c):
-				out[n] = true
-				break
+	# PERF5g: the prisms covering a lot of the cells (CityPrismGrid), not a walk of every prism; ascending as the walk was
+	var grid := CityPrismGrid.for_prisms(CityView3D.CONFIG, prisms)
+	var seen := {}
+	for c: Rect2i in cells:
+		var box := grid.in_lot_box(c.position, c.end - Vector2i.ONE) if c.has_area() else ([] as Array[int])
+		for n: int in box:
+			seen[n] = true
+	var hits: Array[int] = []
+	for n: int in seen:
+		hits.append(n)
+	hits.sort()
+	for n: int in hits:
+		if not bool(prisms[n].get("hq", false)):
+			out[n] = true
 	return out
 
 
@@ -1651,7 +1657,27 @@ static func _foreground_keys(cfg: CityConfig, pose: Dictionary, prisms: Array[Di
 	if bool(pose.get("b4", false)):
 		half_w = cfg.zr_b4_flat_reach_lots  # art lane A (B4): the view looks along the street, so the whole near band goes
 	var across := Vector2(-look.y, look.x)
-	for n in prisms.size():
+	# PERF5g: only the prisms whose cell centre can lie in the strip (a centre's floor lot is a lot the prism covers), plus the HQ
+	# blocks (tested by their extent): CityPrismGrid, ascending as the full walk was
+	var grid := CityPrismGrid.for_prisms(cfg, prisms)
+	var f_lo: float = -half_w if bool(pose.get("b4", false)) else -margin
+	var lo := Vector2(INF, INF)
+	var hi := -lo
+	for fw: float in [f_lo, depth]:
+		for sw: float in [-half_w, half_w]:
+			var q: Vector2 = el + look * fw + across * sw
+			lo = lo.min(q)
+			hi = hi.max(q)
+	var cand: Array[int] = grid.in_lot_box(Vector2i(lo.floor()) - Vector2i.ONE, Vector2i(hi.ceil()) + Vector2i.ONE)
+	if with_hq:
+		for h: int in grid.hq_prisms():
+			cand.append(h)
+		cand.sort()
+	var last := -1
+	for n: int in cand:
+		if n == last:
+			continue
+		last = n
 		var pr: Dictionary = prisms[n]
 		var c: Rect2i = pr["cell"]
 		var cc: Vector2 = Vector2(c.position) + Vector2(c.size) * 0.5

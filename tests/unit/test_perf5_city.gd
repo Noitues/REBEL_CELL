@@ -120,3 +120,72 @@ func test_plaza_lots_read_the_same_from_the_window() -> void:
 	var part := CityZoomFrame.plaza_lots(cfg, eye_lot, look, CityZoomFrame.occupancy_in(grid, prisms, win, {}, {}), reach)
 	assert_false(full.is_empty(), "the wedge has open lots")
 	assert_eq(part.keys(), full.keys(), "the same forecourt lots")
+
+
+## PERF5g: the old full walk of BStreetStage.foreground_keys, for the equality below.
+func _foreground_by_every_prism(cfg: CityConfig, pose: Dictionary, prisms: Array[Dictionary], margin: float, with_hq: bool) -> Dictionary:
+	var out: Dictionary = {}
+	var cam: CityIsoCamera = pose["cam"]
+	var look: Vector2 = pose["look"]
+	var front: Vector2 = pose["frontage"]
+	var el: Vector2 = CityIsoCamera.world_to_lot(cfg, cam.eye())
+	var depth: float = (front - el).dot(look)
+	var half_w: float = depth * tan(deg_to_rad(cam.fov_deg) * 0.5) + margin
+	if bool(pose.get("b4", false)):
+		half_w = cfg.zr_b4_flat_reach_lots
+	var across := Vector2(-look.y, look.x)
+	for n in prisms.size():
+		var c: Rect2i = prisms[n]["cell"]
+		var cc: Vector2 = Vector2(c.position) + Vector2(c.size) * 0.5
+		if bool(prisms[n].get("hq", false)):
+			if not with_hq:
+				continue
+			var nearest: Vector2 = el.clamp(Vector2(c.position), Vector2(c.end))
+			var fn: float = (nearest - el).dot(look)
+			if fn > depth - 0.5 or absf((nearest - el).dot(Vector2(-look.y, look.x))) > half_w:
+				continue
+			out[n] = true
+			continue
+		var f: float = (cc - el).dot(look)
+		if f < (-half_w if bool(pose.get("b4", false)) else -margin) or f > depth - 0.5:
+			continue
+		if absf((cc - el).dot(across)) > half_w:
+			continue
+		out[n] = true
+	return out
+
+
+func test_render_step_draws_one_frame_in_n_and_releases() -> void:
+	assert_true(RenderStep.draws_now(1), "a step of 1 draws every frame")
+	var root := Node.new()
+	var live := SubViewport.new()
+	live.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var off := SubViewport.new()
+	off.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	root.add_child(live)
+	root.add_child(off)
+	add_child_autofree(root)
+	var step := RenderStep.new()
+	step.apply(root, 2)
+	assert_eq(off.render_target_update_mode, SubViewport.UPDATE_DISABLED, "a viewport that was not drawing is left alone")
+	step.release()
+	assert_eq(live.render_target_update_mode, SubViewport.UPDATE_ALWAYS, "released: drawing every frame again")
+	assert_eq(off.render_target_update_mode, SubViewport.UPDATE_DISABLED, "released: the idle one stays idle")
+
+
+func test_foreground_keys_by_grid_equal_the_full_walk() -> void:
+	var cfg: CityConfig = CITY_CONFIG
+	var prisms := _prisms()
+	var checked := 0
+	for look: Vector2 in [Vector2(0.0, 1.0), Vector2(1.0, 0.0), Vector2(0.6, 0.8)]:
+		for b4: bool in [false, true]:
+			for with_hq: bool in [false, true]:
+				var cam := CityIsoCamera.make(cfg, Vector3(40.0 * cfg.lot_bu, 0.0, 30.0 * cfg.lot_bu), 60.0, Vector2(1920, 1080))
+				cam.fov_deg = 40.0
+				var el: Vector2 = CityIsoCamera.world_to_lot(cfg, cam.eye())
+				var pose := {"cam": cam, "look": look, "frontage": el + look * 14.0, "b4": b4}
+				var want := _foreground_by_every_prism(cfg, pose, prisms, 3.0, with_hq)
+				var got: Dictionary = BStreetStage._foreground_keys(cfg, pose, prisms, 3.0, with_hq)
+				assert_eq(got.keys(), want.keys(), "look %s b4 %s hq %s" % [str(look), str(b4), str(with_hq)])
+				checked += want.size()
+	assert_gt(checked, 0, "the strips hold prisms")

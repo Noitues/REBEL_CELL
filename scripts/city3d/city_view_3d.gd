@@ -74,6 +74,7 @@ var covered: bool = false:
 			covered = v
 			_sync_ambient()
 			_sync_update()
+var _render_step: int = 1
 var network: CityNetworkData = null
 ## The view band the host holds whatever the zoom (-1: by zoom, CityLod.band). The City
 ## Grid holds Band.GRID: solid buildings and the city's full life at any player zoom (the
@@ -1698,6 +1699,27 @@ func _sync_ambient() -> void:
 	if hp != _host_paused:
 		_host_paused = hp
 		host_pause_changed.emit(hp)
+
+
+## PERF5g: a city a room's board covers (the fight, the reward) draws one frame in `n` (1: every frame). The picture between
+## stays the last render, as when `covered`. Restores the always-on mode at 1.
+func set_render_step(n: int) -> void:
+	n = maxi(n, 1)
+	if n == _render_step:
+		return
+	_render_step = n
+	var hooked := RenderingServer.frame_pre_draw.is_connected(_step_render)
+	if n > 1 and not hooked:
+		RenderingServer.frame_pre_draw.connect(_step_render)
+	elif n == 1 and hooked:
+		RenderingServer.frame_pre_draw.disconnect(_step_render)
+		_sync_update()
+
+
+func _step_render() -> void:
+	if covered:
+		return
+	render_target_update_mode = SubViewport.UPDATE_ONCE if RenderStep.draws_now(_render_step) else SubViewport.UPDATE_DISABLED
 
 
 func _sync_update() -> void:

@@ -794,6 +794,8 @@ func _street_flow(sc: Script) -> bool:
 			if not is_instance_valid(room_view):
 				return
 			room_view.visible = true
+			if street_bg != null and street_bg.has_method("set_under_room"):
+				street_bg.call("set_under_room", true)  # PERF5g
 			var wc: Dictionary = _wheel_of(room_view)
 			if not wc.is_empty():
 				room_view.modulate.a = 0.0
@@ -823,6 +825,8 @@ func _street_flow(sc: Script) -> bool:
 		return true
 	var bg: Control = street_bg
 	var at2: Vector2 = _room_px()
+	if bg.has_method("set_under_room"):
+		bg.call("set_under_room", false)  # PERF5g: the street's camera moves back: full rate
 	street_bg = null
 	var page: Control = view if view != bg else null
 	# the rewards fly off a won fight's page, and off any page that names its own (SC3: the TERMINAL's implant or upgrade to

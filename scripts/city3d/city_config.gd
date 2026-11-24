@@ -511,6 +511,8 @@ func _init() -> void:
 @export var stage_budget_ms: float = 12.0
 ## PERF5f: the side (lots) of a bucket of CityPrismGrid, the prism index the street camera's per-pose reads use.
 @export var prism_grid_lots: int = 8
+## PERF5g: the street's city draws one frame in this many while a fight or reward board covers it (CityView3D.set_render_step).
+@export var under_room_render_step: int = 2
 @export var park_dress_min_lots: int = 20
 @export var park_clearing_share: float = 0.22
 @export var park_path_half_lots: float = 0.1

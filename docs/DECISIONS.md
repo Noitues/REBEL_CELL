@@ -16257,3 +16257,9 @@ procedurally generated?"
 - Probe: the frame after the report print (~0.3-0.7 s) was counted in map_steady; `perf_flow_probe` stops measuring before it now.
 - Thresholds: see docs/handoff/STATE_city.md for the before / after table. Boot (engine to title) moved 15.1 -> 17-18.8 s with +719 script lines
   only, and the idle title frame is 1.3-1.5x slower than at PERF4 on this machine: no code cause found, not addressed. Runs vary +-20 %.
+
+### 2026-11-24 — PERF5g: fight frames and the street return, A/B against PERF4 (agent; no visible change at the map / street / fight cameras)
+- Fight: while a fight or reward board covers the street (BGame sets it when the room screen shows, clears it when the camera moves back), the street city (CityView3D.set_render_step) and the kit stage layers (RenderStep, scripts/city3d/render_step.gd) draw one frame in `CityConfig.under_room_render_step` (2); the picture between is the last render, as when a view is covered. Same phase for every layer.
+- Street return: BStreetStage._near_keys / _foreground_keys read the prisms near the eye through CityPrismGrid (for_prisms, hq_prisms, in_lot_box) instead of every prism; same answers (tests/unit/test_perf5_city.gd).
+- test_perf1_exact wall_clash_by_grid: a retired rule, not a wall clash. COV1+COV2 (723ce4535) moved CityA2Features.wall_clash from sampled points in the box grown by the half-width to the footprint polygon distance; the test oracle still sampled the box. Oracle re-pinned to the polygon distance (the code was right).
+- Table and what is left: docs/handoff/STATE_city.md.

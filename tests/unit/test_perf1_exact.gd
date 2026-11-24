@@ -23,27 +23,11 @@ func _clash_every(cfg: CityConfig, segments: Array[Dictionary], prisms: Array[Di
 	var half := (cfg.a2_wall_half_bu if half_override < 0.0 else half_override) + margin
 	for n in prisms.size():
 		var poly: PackedVector2Array = prisms[n]["poly"]
-		var lo := Vector2(INF, INF)
-		var hi := -lo
-		for p in poly:
-			lo = lo.min(p)
-			hi = hi.max(p)
-		var hit := false
+		# COV2 moved the hit rule from sampled points in the box grown by `half` to the polygon distance
 		for sg in segments:
-			var a: Vector2 = sg["a"]
-			var b: Vector2 = sg["b"]
-			if maxf(a.x, b.x) < lo.x - half or minf(a.x, b.x) > hi.x + half or maxf(a.y, b.y) < lo.y - half or minf(a.y, b.y) > hi.y + half:
-				continue
-			var steps := maxi(int(a.distance_to(b) / 0.75), 1)
-			for i in steps + 1:
-				var q := a.lerp(b, float(i) / float(steps))
-				if q.x > lo.x - half and q.x < hi.x + half and q.y > lo.y - half and q.y < hi.y + half:
-					hit = true
-					break
-			if hit:
+			if CityParcels.seg_poly_dist(sg["a"], sg["b"], poly) < half:
+				out.append(n)
 				break
-		if hit:
-			out.append(n)
 	return out
 
 

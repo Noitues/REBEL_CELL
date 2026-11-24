@@ -11,6 +11,9 @@ var _centres: Dictionary = {}
 var _cells: Dictionary = {}
 var _bucket_bu: float = 1.0
 var _count: int = 0
+## PERF5g: the HQ prisms (a few, blocks of their own: the street's foreground reads them whole).
+var _hq: PackedInt32Array = PackedInt32Array()
+var _sig: Array = []
 
 static var _cache: CityPrismGrid = null
 static var _cache_id: int = 0
@@ -25,13 +28,33 @@ static func of(cfg: CityConfig, m: CityModel) -> CityPrismGrid:
 	return _cache
 
 
+## PERF5g: the grid of `prisms` for callers that hold the list but not the model (BStreetStage's key sets): the cached grid when
+## its count and end keys match, else a new one (kept).
+static func for_prisms(cfg: CityConfig, prisms: Array[Dictionary]) -> CityPrismGrid:
+	var sig := _sig_of(prisms)
+	if _cache != null and _cache._sig == sig:
+		return _cache
+	_cache = build(cfg, prisms)
+	_cache_id = 0
+	return _cache
+
+
+static func _sig_of(prisms: Array[Dictionary]) -> Array:
+	if prisms.is_empty():
+		return [0]
+	return [prisms.size(), int(prisms[0].get("key", -1)), int(prisms[-1].get("key", -1))]
+
+
 ## A grid over `prisms` (dictionaries with "centre" (world X/Z) and "cell" (lots)).
 static func build(cfg: CityConfig, prisms: Array[Dictionary]) -> CityPrismGrid:
 	var g := CityPrismGrid.new()
 	g._bucket_bu = maxf(float(cfg.prism_grid_lots) * cfg.lot_bu, 1.0)
 	g._count = prisms.size()
+	g._sig = _sig_of(prisms)
 	for n in prisms.size():
 		var pr: Dictionary = prisms[n]
+		if bool(pr.get("hq", false)):
+			g._hq.append(n)
 		var c: Vector2 = pr["centre"]
 		var bk := Vector2i(floori(c.x / g._bucket_bu), floori(c.y / g._bucket_bu))
 		var a: PackedInt32Array = g._centres.get(bk, PackedInt32Array())
@@ -66,6 +89,25 @@ func near(c: Vector2, radius: float) -> PackedInt32Array:
 ## The prism indices covering lot `lot` (ascending; none for an empty lot).
 func at_lot(lot: Vector2i) -> PackedInt32Array:
 	return _cells.get(lot, PackedInt32Array())
+
+
+## PERF5g: the ascending indices of the HQ blocks.
+func hq_prisms() -> PackedInt32Array:
+	return _hq
+
+
+## PERF5g: the ascending indices of the prisms covering any lot in the inclusive lot box [lo, hi].
+func in_lot_box(lo: Vector2i, hi: Vector2i) -> Array[int]:
+	var seen := {}
+	for y in range(lo.y, hi.y + 1):
+		for x in range(lo.x, hi.x + 1):
+			for n: int in at_lot(Vector2i(x, y)):
+				seen[n] = true
+	var out: Array[int] = []
+	for n: int in seen:
+		out.append(n)
+	out.sort()
+	return out
 
 
 ## The ascending prism indices covering any lot key of `lots` (a Dictionary keyed by Vector2i).

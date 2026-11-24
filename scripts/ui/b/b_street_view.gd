@@ -98,6 +98,7 @@ var _quads: Dictionary = {}
 ## Art lane A (netrun E12): the section stage (NetrunSectionStage, its own world; CityConfig zr_e_stage_on) and its picture,
 ## the last stage layout (NetrunSectionLayout.lay).
 var stage: NetrunStageBase = null
+var _stage_step: RenderStep = null
 ## Netrun E13 / FASTPATH R2: the kit stage's composer inputs (NetrunKitInput.make's; recomposed by _sync_rooms3d).
 var _kit_ctx: Dictionary = {}
 var _stage_tex: TextureRect = null
@@ -1752,6 +1753,16 @@ func set_chrome_alpha(a: float) -> void:
 ## drawn on the in-street pose and the move is there.
 func can_dock() -> bool:
 	return motion != null and look_3d() and in_street and not zooming()
+
+
+## PERF5g: true while a room's board covers the street (the city behind it draws at a lower rate).
+func set_under_room(on: bool) -> void:
+	var n: int = CityView3D.CONFIG.under_room_render_step if on else 1
+	if _city != null:
+		_city.set_render_step(n)
+	if _stage_step == null:
+		_stage_step = RenderStep.new()
+	_stage_step.apply(stage if on else null, n)  # the kit stage's layers (street, rooms, sky) too
 
 
 ## Art lane B: the node zoom: `in_` true frames the current node close (the zoom room: the current room, before the first step
