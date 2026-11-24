@@ -16120,3 +16120,21 @@ procedurally generated?"
   every land lot built; (2) only the A2 fixed pieces carve it (corp HQ lots, Solace park, streets, highway decks and
   ramps, rivers, water, the out-of-ring hills); (3) a coverage check (no land lot inside the ring empty without a
   named carve reason) becomes a test; (4) then the building color randomness is re-tuned over the full city.
+
+### 2026-11-23 — Rivers drawn at full width (designer)
+- After COV2's river bed fix the river drew as a thin channel inside its wider raster footprint. Asked: 1 full width
+  with a new ribbon water mesh (default) / 2 keep the thin channel. Designer: "1". Rivers get a ribbon water mesh
+  covering their raster lots, banks level, buildings up to the edge. Follows the COV1/COV2 merge.
+
+### 2026-11-24 — Corridor lint by footprint (default, designer to confirm)
+- COV2 cuts the city by the road / rail / wall footprint, not whole lots (designer: "cut in the roads removing only the
+  affected buildings"). The layout lint (test_city_layout_p0 corridor_highway etc.) still read lot squares. Default
+  taken: the highway / rail / ramp lint measures building footprints against the corridor line, as the wall check
+  already does. Budget stays 0 buildings inside the clearance.
+
+### 2026-11-24 — Timings stay within thresholds after the density change (designer)
+- Designer: "With the changes, ensure the game timings still fall in thresholds as well". PERF5 gate: the PERF4
+  results (fa8357567) + 10 % are the thresholds (boot 16.6 s, first fight 55 ms, fight frame 56 ms, reward 138 ms, street
+  return 0.47 s, back to map 0.29 s, map settles <= 10 ms in 200 frames, map idle p95 <= 16.7 ms). Measured with
+  perf_flow_probe (seed 7) after the COV merge and after the full-width river; a miss is fixed, not waived.
+  (The +10 % margin and the map idle line are an OVERNIGHT default, designer to confirm.)
