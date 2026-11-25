@@ -16575,7 +16575,7 @@ Designer's review of the two sheets, recorded item by item with ids in docs/hand
   etc. Raid related or gamewide upgrades, not individual cards/stickers". Design to be proposed before building.
 - TALENTS becomes DOSSIER ("info for every operative, every talent, every weapon, every sticker, etc"); NEXT RAID panel removed.
 - Challenges: the rules have none (no challenge list in scripts/core); the hacker's log line goes. SEGMENTS HELD goes ("We won, its assumed").
-- Grease pen on Slap Stack pages "not black"; color to pick from a 10-swatch sheet (navy, cobalt, indigo, plum, magenta, teal, forest,
+- Grease pen cost circle + number on stickers "not black" (clarified: "I want the Grease pen circle and number for the sticker cost in the 10 colors"); color to pick from a 10-swatch sheet (navy, cobalt, indigo, plum, magenta, teal, forest,
   burnt orange, umber, slate; red left out as reserved); "x2" stays black.
 - Perf A/B for PTC1 skipped by the designer ("Machine isn't quiet though. Skip perf.").
 Questions answered in chat the same day (redesign waits on his call): WEAPON ORDER, BUILD, DEPOT / VAULT, the HQ STASH door, OVER CAP.

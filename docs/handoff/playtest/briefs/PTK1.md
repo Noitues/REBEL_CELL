@@ -25,7 +25,8 @@ Items
    number is the TURN number (number only, a bit smaller); remove the pen TURN + value above SEND IT.
 4. GL1: operative HP is "Integrity" in every player text (fight, HUD bar "RUN HP", reward log, stash, HQ, shop). Text db only.
 5. PN2: Slap Stack page "x2" counts stay black (check it holds after any pen color change).
-6. MF3 "no black circles, pretty much ever": find every black circle drawn on combat, reward, stash, shop and HQ screens; remove the
+6. MF3 "no black circles, pretty much ever": the sticker cost circle + number is NOT removed (PN1 recolors it once the designer picks
+   a color; leave it as is). Find every other black circle drawn on combat, reward, stash, shop and HQ screens; remove the
    decorative / pen ones; list the rest (e.g. sticker cost badges) with a crop each in the report for the designer to rule on.
 Colors, widths, sizes, offsets in config / look resources; no magic numbers.
 

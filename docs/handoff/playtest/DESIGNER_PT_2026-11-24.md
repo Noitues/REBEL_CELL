@@ -111,7 +111,7 @@ Perf A/B for PTC1 skipped by the designer (machine not quiet).
 | CY6 | City view lighter still (PTC1's lift was not enough) | RULING |
 | CY7 | The hills at the left and top-left of the city become mountains; no city elements (towers, roads, lights) on them | RULING |
 | CY8 | The white "Slap Stack" scrap on the city screen becomes a closed composition notebook titled "ROSTER" in graffiti | RULING |
-| PN1 | Slap Stack page text (sticker descriptions) in a colored grease pen, not black; color picked from the 10-swatch sheet (D:/rc_tmp/port_b/pen_colors/pen_colors_sheet.png) | RULING (color pending) |
+| PN1 | The grease pen cost circle + number on every sticker in a color, not black (designer clarified: the cost mark, not the description text); color picked from D:/rc_tmp/port_b/pen_colors/pen_colors_cost_sheet.png | RULING (color pending) |
 | PN2 | The "x2" counts on Slap Stack pages stay black | RULING |
 | NR16 | Netrun room stickers: no number, words only, black on yellow | RULING |
 | NR17 | No hover words on rooms that already carry a sticker; every written pen word about 50 % bigger | RULING |
