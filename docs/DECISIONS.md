@@ -16429,3 +16429,23 @@ designer's rulings and are built in the order listed in that file. Headline ruli
 - Draw rule (CB28): draw whenever the draw or discard pile has cards (reshuffle discard when the draw pile is empty).
 Open, asked on the 2026-11-24 sheet: CB22 exact pointer rule, CB19 health + RAM in the wheel center, CB2 no-tooltip
 design, CB20 the remaining send-it effects.
+
+## 2026-11-24 Designer answers to the playtest sheet (pointers, effects, center gauge, tooltips, start, bots, netrun)
+
+Designer 2026-11-24: "1B 2A 3B 4A (add tags to implants) 5C random 3 operatives and random 3 implants paired to each
+6B, but the raid balancing agent/session sets the strength and count 7A". Rulings:
+1. Pointers (CB22) = B: every segment has a normal and an empowered action; a pointer switches it to the empowered one,
+   drawn big, with the normal one small and grayed (swapped when not pointed). Default empowered action = the normal action
+   doubled; a card, implant or enemy may define its own. Segments acting this round are outlined.
+2. Other SEND IT effects (CB20) = A, one shared family: statuses = purple bits from the source, then the status glyph
+   stamps onto the wedge; gains (draw, RAM, power) = bits fly into the sticker sheet / wheel center; nudge = the wheel
+   physically turns; corp specials get their own effect later.
+3. Health + RAM in the wheel center (CB19) = B: twin rings in the hub (health and RAM), no mockup round.
+4. Tooltips (CB2) = A: no tooltips; the Slap Stack page carries the full text. Implants get tags too (tag glyphs like
+   stickers).
+5. Start (CY3) = C: the start offers 3 random operatives, each paired with a random implant (3 implants); the player picks one
+   pair. Seeded (RngService); recruiting opens after the first netrun.
+6. Raid bots (CY3) = B: strength and count are set by the raid balancing session (config knobs; this session builds the
+   mechanism with placeholder values and hands the numbers to that session).
+7. Branching netrun (NR1) = A: the branches run between rooms on the same street (storeys + underground) to the one boss room;
+   "a netrun is one straight street" stands.

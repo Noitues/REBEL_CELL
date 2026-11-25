@@ -93,3 +93,6 @@ Status: RULING = designer directive, build it; ASK = needs a call (sheet below);
 8. Send-it animations: CB20.
 9. Life + underground: NR4, NR5, NR6.
 10. Rules changes after the designer's calls: CB22 pointers, CY3 roster + bots, CB19, CB2.
+
+## Designer answers 2026-11-24 (DECISIONS "Designer answers to the playtest sheet")
+1B pointers: normal + empowered action per segment, pointer picks empowered (big), default empowered = doubled. 2A shared effect family. 3B twin rings in the hub. 4A no tooltips, Slap Stack holds the text, implants get tags. 5C 3 random operatives each paired with a random implant. 6B bot strength/count set by the raid balancing session (placeholder config here). 7A branches on the one street.
