@@ -300,6 +300,8 @@ static func hover_forecast(trace: Array, s: TakeoverState, t: TakeoverState, seg
 		if tgt != seg and src != seg:
 			continue
 		var kd: String = String(e["kind"])
+		if kd == TakeoverForecast.KIND_FLIP:
+			continue  # PTK2 FC3: no TAKEN word; SEND IT's green oval / red X say the flip
 		var cat: String = CAT_OTHER
 		if kd == TakeoverForecast.KIND_DAMAGE or (kd == TakeoverForecast.KIND_HEALTH and int(e["amount"]) < 0):
 			cat = CAT_DAMAGE

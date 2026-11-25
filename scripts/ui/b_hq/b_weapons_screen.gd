@@ -266,7 +266,7 @@ func _card(p: Control, it: Array, at: Vector2) -> void:
 	b.add_child(txt)
 	var price: int = it[3]
 	# CO2-b7: the price is a kraft tag (the kit's KraftTag) hung on the card's foot; SHORT (faded, no red) when the credits refuse it
-	var tag := KraftTag.new((tr("%d cr") % price).to_upper(), absi(("%s_%d" % [it[0], it[1]]).hash()),
+	var tag := KraftTag.new((tr("$%d") % price).to_upper(), absi(("%s_%d" % [it[0], it[1]]).hash()),
 		KraftTag.State.SOLD if sold else (KraftTag.State.SHORT if gs.c.credits < price else KraftTag.State.OK))
 	tag.name = "PriceTag_%s_%d" % [it[0], it[1]]
 	tag.position = at + Vector2(CARD.x - TAG_KNOT_IN, CARD.y - TAG_KNOT_UP) - tag.tie_point()

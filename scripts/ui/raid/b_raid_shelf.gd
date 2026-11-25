@@ -262,7 +262,7 @@ func _reroll(s: BRaidState) -> Button:
 	var why: Dictionary = RaidPlan.why_reroll(s)
 	var b := Button.new()
 	b.name = "Move_reroll"
-	b.text = tr("REROLL %d cr") % RaidPlan.reroll_cost(s)
+	b.text = tr("REROLL $%d") % RaidPlan.reroll_cost(s)
 	b.flat = true
 	b.set_meta("move", "reroll")
 	b.disabled = not why.is_empty()
@@ -438,13 +438,13 @@ func _offer(row: Control, key: String, is_dev: bool, cost: int, move: String, wh
 	b.disabled = refused
 	b.custom_minimum_size = TILE * u
 	var full: String = _full_name(key, is_dev)
-	b.tooltip_text = BWords.why(why) if refused else "%s  %s" % [full, tr("%d cr") % cost]
+	b.tooltip_text = BWords.why(why) if refused else "%s  %s" % [full, tr("$%d") % cost]
 	_style_tile(b, col, refused)
 	_add_icon(b, key, is_dev, col, refused)
 	b.pressed.connect(func() -> void: view.intent.emit(move))
 	view.buttons[move] = b
 	var cost_col: Color = view.PENCIL_RED if refused else BHqLook.cyan()
-	row.add_child(_col(b, short_name(full), Palette.display(), NAME_PX, CAPTION_INK, tr("%d cr") % cost, cost_col))
+	row.add_child(_col(b, short_name(full), Palette.display(), NAME_PX, CAPTION_INK, tr("$%d") % cost, cost_col))
 
 
 ## A bought offer: a dashed empty cut-out with a ghost pictogram, the BOUGHT stamp over it, the name grey and where the item went.

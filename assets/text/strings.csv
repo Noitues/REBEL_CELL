@@ -2,6 +2,7 @@ keys,en
  %d more are unbanked until the run ends., %d more are unbanked until the run ends.
 #,#
 #%s-%d closed,#%s-%d closed
+$%d,$%d
 %d + %d ?,%d + %d ?
 %d / %d,%d / %d
 %d CREDITS,%d CREDITS
@@ -10,7 +11,6 @@ keys,en
 %d PAYLOADS,%d STICKERS
 %d PAYLOADS UPGRADED,%d STICKERS UPGRADED
 %d SLOTS,%d SLOTS
-%d cr,%d cr
 %d credits,%d credits
 %d fps,%d fps
 %d lost,%d lost
@@ -24,7 +24,6 @@ keys,en
 %d units reach our HQ this round: HQ -%d.,%d units reach our HQ this round: HQ -%d.
 %d way on,%d way on
 %d ways on,%d ways on
-%d x %d cr = +%d cr,%d x %d cr = +%d cr
 %s    lv %d,%s    lv %d
 %s  %s  lv %d  deck %d  @ %s,%s  %s  lv %d  deck %d  @ %s
 %s  //  INTERNAL  //  DO NOT FORWARD,%s  //  INTERNAL  //  DO NOT FORWARD
@@ -61,6 +60,7 @@ keys,en
 (%+d AT SEND IT),(%+d AT SEND IT)
 (%+d THIS PLAY),(%+d THIS PLAY)
 + %d talents any class can learn,+ %d talents any class can learn
++$%d each patch,+$%d each patch
 +%d %s,+%d %s
 +%d >,+%d >
 +%d HP barricade at a claimed site,+%d HP barricade at a claimed site
@@ -69,14 +69,12 @@ keys,en
 +%d UNBANKED,+%d UNBANKED
 +%d XP toward the next level,+%d XP toward the next level
 +%d cr,+%d cr
-+%d cr   fast win,+%d cr   fast win
-+%d cr each patch,+%d cr each patch
 "+%d run health, not over the max, or an implant, or an upgrade.","+%d Integrity, not over the max, or an implant, or an upgrade."
 "+%d run health, not over the max.","+%d Integrity, not over the max."
 "+%d taken  -%d lost
 health %d → %d","+%d taken  -%d lost
 Integrity %d → %d"
-+1 star . %d cr,+1 star . %d cr
++1 star . $%d,+1 star . $%d
 +SLOT,+SLOT
 "- node %d, %s","- node %d, %s"
 -%d RAM,-%d RAM
@@ -1198,7 +1196,6 @@ FLAGGED,FLAGGED
 FLATLINED,FLATLINED
 "FLATLINED, for good","FLATLINED, for good"
 FORTIFY  %dc,FORTIFY  %dc
-FREE,FREE
 FREE CELLS,FREE CELLS
 FREE CELLS %d/%d,FREE CELLS %d/%d
 FREE NUDGE,FREE NUDGE
@@ -1840,13 +1837,12 @@ OPERATIVE EXTRACTED,OPERATIVE EXTRACTED
 OPERATIVE LOST,OPERATIVE LOST
 OPTIONS,OPTIONS
 ORDER,ORDER
-ORDER %d cr,ORDER %d cr
+ORDER $%d,ORDER $%d
 ORDERED,ORDERED
 OUR HQ,OUR HQ
 OURS,OURS
 OURS NOW,OURS NOW
 OUTPUT DOWN,OUTPUT DOWN
-OVER CAP  >  CREDITS,OVER CAP  >  CREDITS
 OVERCLOCKED,OVERCLOCKED
 OVERFLOW,OVERFLOW
 "OVERRUN, CELL SURVIVED","OVERRUN, CELL SURVIVED"
@@ -1948,7 +1944,7 @@ REMOVE,REMOVE
 REPAIR,REPAIR
 REPAIR HQ +%d,REPAIR HQ +%d
 REROLL,REROLL
-REROLL %d cr,REROLL %d cr
+REROLL $%d,REROLL $%d
 RESISTANCE,RESISTANCE
 RESOLUTION,RESOLUTION
 RESOLVE SPEED AFTER SEND IT,RESOLVE SPEED AFTER SEND IT
@@ -2037,7 +2033,7 @@ SITE CLAIMED,SITE CLAIMED
 SITES LOST,SITES LOST
 SKIP,SKIP
 SLICES (on the wheels),SLICES (on the wheels)
-SLOT +1  %d cr,SLOT +1  %d cr
+SLOT +1  $%d,SLOT +1  $%d
 SLOWED,SLOWED
 SOLD,SOLD
 SPACE,SPACE
@@ -2518,7 +2514,7 @@ next: pick one (numbered),next: pick one (numbered)
 no,no
 no class talents,no class talents
 no fight,no fight
-"no fight: no Heat, no over-cap","no fight: no Heat, no over-cap"
+no fight: no Heat,no fight: no Heat
 no mark left,no mark left
 no match,no match
 no merge: into %s's slots or locker,no merge: into %s's slots or locker
@@ -2538,9 +2534,8 @@ now %d,now %d
 offered,offered
 or,or
 or skip,or skip
-or skip / reroll %d cr,or skip / reroll %d cr
+or skip / reroll $%d,or skip / reroll $%d
 our HQ,our HQ
-over-cap credits logged,over-cap credits logged
 overrun %d,overrun %d
 page 2 of 2,page 2 of 2
 paid . arrives next raid,paid . arrives next raid
@@ -2579,7 +2574,7 @@ slot 1,slot 1
 slot cost %d   supply %d,slot cost %d   supply %d
 slots on our server,slots on our server
 sold,sold
-star %d . %d cr,star %d . %d cr
+star %d . $%d,star %d . $%d
 stock full,stock full
 stock on our server,stock on our server
 supports,supports
@@ -2601,7 +2596,6 @@ to inventory,to inventory
 turns to win,turns to win
 ui.raid_intro,"The corp is raiding your HOME SERVER. Place defenses to cut the damage, then START DEFENSE."
 unbanked lost,unbanked lost
-unbanked until a rack,unbanked until a rack
 upgrade,upgrade
 upgrade %d payloads,upgrade %d stickers
 used (once),used (once)
@@ -2613,7 +2607,6 @@ x%d . acts on one copy,x%d . acts on one copy
 x%d carried,x%d carried
 yes,yes
 you %d/%d,you %d/%d
-you have %d cr,you have %d cr
 you were always a copy. the original sends its regards.,you were always a copy. the original sends its regards.
 yours,yours
 {nudge_switch},{nudge_switch}

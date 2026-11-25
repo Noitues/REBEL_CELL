@@ -7,9 +7,14 @@ extends Control
 const NODE_NAME := "CostPen"
 
 
-## Adds the cobalt `text` centred on `at` (host px) over `host`; replaces an earlier one. `radius` and `ink` are kept for
-## the callers' sake and unused (PTO1: no circle, one ink).
-static func attach(host: Control, text: String, at: Vector2, _radius: float = 0.0, _ink: GreasePencilMark.Ink = GreasePencilMark.Ink.COST) -> BCostPen:
+## PTK2 CR1: a credit price as the pen writes it: "$" in front, "$0" when free (never the word FREE).
+static func credit_text(price: int) -> String:
+	return "%s%d" % [DefaceLook.shared().credit_prefix, maxi(0, price)]
+
+
+## Adds `text` centred on `at` (host px) over `host`; replaces an earlier one. The default ink is the cobalt RAM number (PTO1);
+## a credit price passes Ink.CREDIT (red, `credit_text`). `radius` is kept for the callers' sake and unused (no circle).
+static func attach(host: Control, text: String, at: Vector2, _radius: float = 0.0, ink: GreasePencilMark.Ink = GreasePencilMark.Ink.COST) -> BCostPen:
 	var old: Node = host.get_node_or_null(NODE_NAME)
 	if old != null:
 		host.remove_child(old)
@@ -22,6 +27,6 @@ static func attach(host: Control, text: String, at: Vector2, _radius: float = 0.
 	var pen: PencilSet = PencilSet.under(c)
 	var look: DefaceLook = DefaceLook.shared()
 	pen.begin()
-	pen.word("n", text, Vector2.ZERO, look.cost_pen_step, GreasePencilMark.Ink.COST)
+	pen.word("n", text, Vector2.ZERO, look.cost_pen_step, ink)
 	pen.end()
 	return c

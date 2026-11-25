@@ -272,7 +272,7 @@ func move_sticker(parent: Control, label: String, move: String, why: Dictionary,
 ## CO2-b7: a price as a kraft tag (the kit's KraftTag, seeded by its move) hung with its knot at `knot`; SHORT (faded, no
 ## red) when the credits refuse it. A value that changes never sits on a sticker.
 func price_tag(parent: Control, price: int, why: Dictionary, move: String, knot: Vector2) -> KraftTag:
-	var tag := KraftTag.new((TranslationServer.translate("%d cr") % price).to_upper(), absi(move.hash()),
+	var tag := KraftTag.new((TranslationServer.translate("$%d") % price).to_upper(), absi(move.hash()),
 		KraftTag.State.SHORT if why.has("need") else KraftTag.State.OK)
 	tag.name = "PriceTag_" + move.replace(":", "_").replace("@", "_")
 	tag.position = knot - tag.tie_point()
@@ -298,7 +298,7 @@ func move_chip(parent: Control, label: String, move: String, why: Dictionary, pr
 	parent.add_child(b)
 	if price >= 0:
 		# in a row (a container) the tag joins it beside the sticker, knot on the sticker's top edge
-		var tag := KraftTag.new((TranslationServer.translate("%d cr") % price).to_upper(), absi(move.hash()),
+		var tag := KraftTag.new((TranslationServer.translate("$%d") % price).to_upper(), absi(move.hash()),
 			KraftTag.State.SHORT if why.has("need") else KraftTag.State.OK)
 		tag.name = "PriceTag_" + move.replace(":", "_")
 		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
