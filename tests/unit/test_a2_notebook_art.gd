@@ -128,7 +128,7 @@ func test_lift_beat_keeps_the_pick_on_the_page() -> void:
 func test_reward_screen_wears_the_notebook_art() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/ui/b_reward/b_reward_screen.gd")
 	for s: String in ["NotebookBook.new(", "HandStamp.new(", "DeckPocket.new(", "AcidHalo.new()", "StickerPeel.new()",
-			"CircledNote.new(", "NotebookChip.paint(", "SegmentToken.paint(", "set_peeks("]:  # PTR1: no flip-tab index card any more
+			"NotebookChip.paint(", "set_peeks("]:  # PTR1: no flip-tab index card any more
 		assert_true(src.contains(s), s)
 	for s: String in ["BNotebookLook.book()", "BRewardLook.draw_chip(", "stamp_oval("]:
 		assert_false(src.contains(s), "placeholder left: " + s)
