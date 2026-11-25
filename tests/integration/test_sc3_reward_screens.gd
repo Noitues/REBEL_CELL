@@ -84,7 +84,9 @@ func _page_move(i: int, m: String, out: Dictionary) -> void:
 	else:
 		if m != "continue":
 			var item: Variant = v.items.get(m)
-			if not (item is BaseButton):
+			if m.ends_with(":skip"):
+				v.select_move(m)  # PTR1 RW11: one SKIP sticker skips what is left; the golden skips a reward at a time (the API)
+			elif not (item is BaseButton):
 				out["fails"].append("move %d %s (%s): no control for the pick" % [i, m, kind])
 				v.select_move(m)
 			else:
@@ -98,7 +100,7 @@ func _page_move(i: int, m: String, out: Dictionary) -> void:
 			v.flip_next()
 			v = game.view as BRewardScreen
 		var rects: Dictionary = v.item_rects()
-		if m != "continue" and not rects.has(m):
+		if m != "continue" and not m.ends_with(":skip") and not rects.has(m):
 			out["fails"].append("move %d %s: no item rect" % [i, m])
 		if not rects.has("deck") and kind != BRewardScreen.K_LOST:
 			out["fails"].append("move %d %s: no deck landing rect" % [i, m])
@@ -106,7 +108,9 @@ func _page_move(i: int, m: String, out: Dictionary) -> void:
 		var cb := func(moves: PackedStringArray, _r: Dictionary) -> void: out["sent"] += moves.size()
 		v.picks_sent.connect(cb)
 		var confirm: Button = v.buttons.get(m)
-		if confirm == null or confirm.disabled:
+		if confirm == null and v.skip_mode():
+			v.confirm()  # PTR1 RW11: another reward is still open, so the foot sticker reads SKIP; the golden sends this pick alone
+		elif confirm == null or confirm.disabled:
 			out["fails"].append("move %d %s: CONTINUE is not on" % [i, m])
 			v.confirm()
 		else:

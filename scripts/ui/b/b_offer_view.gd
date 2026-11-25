@@ -50,6 +50,9 @@ const UP_RULE_Y := 146.0
 const UP_TOP := 170.0
 const UP_ROW_H := 32.0
 const UP_BTN_W := 150.0
+## PTR1 RW13: the grease-pen loop round a deck service's price (radius px), and round FREE on the free move.
+const SERVICE_LOOP := 13.0
+const SERVICE_LOOP_FREE := 19.0
 ## CO2-b5: the lettering of the implant UPGRADE stickers (px at 1280 x 720), small enough for their column.
 const UP_PX := 10.0
 ## The deck roll: a cell's size, its sticker's size, the strip's sticker and button gap.
@@ -694,7 +697,9 @@ func _service(w: String, id: String, word: String, price: int, can_free: bool, _
 	var why: Dictionary = gs.ss.shop_why(w, id)
 	var free: bool = _free and can_free
 	var fill: int = VerbSticker.Fill.BLUE if w == "upgrade" else (VerbSticker.Fill.PINK if w == "remove" else VerbSticker.Fill.YELLOW)
-	var b: VerbSticker = BVerb.sticker("%s  %s" % [word, tr("FREE") if free else tr("%d cr") % price], fill)
+	var b: VerbSticker = BVerb.sticker(word, fill)  # PTR1 RW13: the verb alone; the price is circled grease pen on its corner
+	var loop: float = SERVICE_LOOP_FREE if free else SERVICE_LOOP
+	BCostPen.attach(b, tr("FREE") if free else str(price), Vector2(b.size.x - loop * 0.4, loop * 0.2), loop)
 	b.name = "Move_%s_%s" % [w, id]
 	b.set_meta("move", "%s:%s" % [w, id])
 	b.set_meta(SLOT_META, Vector2(width, STRIP_BTN_H))

@@ -19,11 +19,11 @@ var right_page: Control = null
 var _cover: ColorRect = null
 
 
-func _init() -> void:
+func _init(p_height: float = 0.0) -> void:
 	name = "NotebookBook"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	position = look.book_rect.position
-	size = look.book_rect.size
+	size = look.book_rect.size if p_height <= 0.0 else Vector2(look.book_rect.size.x, minf(p_height, look.book_rect.size.y))
 	_cover = ColorRect.new()
 	_cover.name = "Cover"
 	_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
