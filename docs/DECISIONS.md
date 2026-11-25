@@ -16405,3 +16405,27 @@ the probe now also lists the jack's map side (`m2s_load`: frames while `jacking`
 - **A/B (mean ms; base, head, fix run 1, fix run 2):** map_to_street 22.4 / 63.0 / 21.2 / 20.5; back_to_map 26.6 / 26.7 / 23.5 / 25.5; street_idle 24.5 / 28.1 / 26.8 / 22.2;
   fight_idle 16.5 / 5.9 / 5.6 / 5.9; reward_idle 14.1 / 4.4 / 3.7 / 3.8; fight_moves 67.3 / 49.1 / 47.5 / 50.8; map_steady 13.5 / 11.2 / 10.1 / 8.7; title_idle 1.3 / 1.4 / 1.1 / 1.2.
   Every phase within base + 10 % except map_idle (1.2 / 1.2 / 1.3 / 1.5 ms, noise at that size).
+
+## 2026-11-24 Designer playtest (city, netrun, combat, reward): rulings
+
+Designer 2026-11-24 played port-campaign-b 8079154a4 to a netrun's reward and stash (raids not yet). Every note is
+recorded with an id and a target state in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md; the RULING rows there are the
+designer's rulings and are built in the order listed in that file. Headline rulings, in the designer's words:
+- Start roster (CY3): "I would prefer the approach Guildrun takes, where you choose your first operative paired with a
+  starting implant, but you cannot buy more till after first netrun, then just what you can afford. As a raid offset, we
+  should offer bot operatives that are very weak, but provide the player the ability to place something. They don't get to
+  keep bots."
+- Jack in (CY4): "drop the jack in sticker, keep a select and it starts", hover = grease pen circle + "Jack in" + arrow.
+- Netrun map (NR1): "multiple branching paths (like a slay the spire run) that go from a set of starting rooms toward a
+  singular boss room".
+- Forecast (CB14): on hover only, grease pen numbers and source arrows by color (red damage, green heal, yellow
+  armor/defense, purple everything else), white resolution order; supersedes 2026-11-09 "forecasts dev-only".
+- Words: "Can we just call PAYLOADS STICKERS instead?" (CB5); exhausted stickers are "deleted" (CB7); the deck is the
+  "Slap Stack" (CB8); TERMINAL becomes a STASH (ST1).
+- "Generally I want stickers to be complete static in their form, no changing face. Let's make all the costs circled
+  grease pen instead" (RW13).
+- Pointers (CB22): "outline or highlight the segments that will be acting this round, and have the ones with pointers
+  activate twice or with an increased effect ... I realize this is a balance change" (exact rule asked on the sheet).
+- Draw rule (CB28): draw whenever the draw or discard pile has cards (reshuffle discard when the draw pile is empty).
+Open, asked on the 2026-11-24 sheet: CB22 exact pointer rule, CB19 health + RAM in the wheel center, CB2 no-tooltip
+design, CB20 the remaining send-it effects.
