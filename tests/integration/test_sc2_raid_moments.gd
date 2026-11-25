@@ -22,7 +22,12 @@ static var _saves: Dictionary = {}
 var game: BGame = null
 
 
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false
+
+
 func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: the recorded campaign was played under the prototype draw rule
 	if _saves.is_empty():
 		_saves = _record(LOST_FILE, [AT_REVIEW, AT_PLAN, AT_SITE_FELL, AT_HQ_PLAN, AT_LOST])
 		_saves.merge(_record(HELD_FILE, [AT_HELD]))
