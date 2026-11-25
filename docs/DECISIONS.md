@@ -16579,3 +16579,8 @@ Designer's review of the two sheets, recorded item by item with ids in docs/hand
   burnt orange, umber, slate; red left out as reserved); "x2" stays black.
 - Perf A/B for PTC1 skipped by the designer ("Machine isn't quiet though. Skip perf.").
 Questions answered in chat the same day (redesign waits on his call): WEAPON ORDER, BUILD, DEPOT / VAULT, the HQ STASH door, OVER CAP.
+
+## 2026-11-25 PN1 round 2: sticker cost = a bigger pen number, no circle
+Designer: "make the cost number bigger and remove the cost circle. Give me more shades of Blue, Green. Ditch the indigo, plum, magenta,
+orange, umber, and slate." The cost mark on every sticker becomes the number alone in grease pen; color still to pick from 12 blues /
+greens (navy, ink blue, cobalt, royal, steel, petrol, teal, bottle green, deep green, forest, emerald, olive). Built after the pick.
