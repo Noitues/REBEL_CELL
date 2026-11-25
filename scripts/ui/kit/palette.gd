@@ -719,6 +719,8 @@ const CHIP_NO_CHANGE := Color("#8C93A3")
 ## ART-6 3A: the raid slow field's blue (round 22 screens22 SLOW_BLUE: the Ghost station's
 ## dashed rings drifting inward).
 const RAID_SLOW_BLUE := Color("#5AAAFF")
+## PTO1 PN1: the cobalt grease pen of a sticker's cost number (the swatch sheet's 31, 79, 191).
+const COST_PEN_COBALT := Color8(31, 79, 191)
 ## B5 (round 44 B_menus): the liner's kiss-cut ring and its print, names on the liner (ink and dim).
 const LINER_KISS_CUT := Color("#B0B0AC")
 const LINER_PRINT := Color("#6E6E76")

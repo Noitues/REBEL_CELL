@@ -17,7 +17,7 @@ extends Control
 ## the star stepper and ORDER. CITY SERVICES are rows with a price pill (outlined BUY, locked, READY); NEXT RAID its own
 ## card (only what the session holds: the target, the Heat mark it starts at, the waiting order); CREW the operatives
 ## as polaroids (the round 39 portrait finish; the crew file as the polaroid's tooltip), the picked one lifted under
-## orange tape, their loadout chips, the picked file's weapon-slot row, and the RECRUIT / STASH / TALENTS doors. The
+## orange tape, their loadout chips, the picked file's weapon-slot row, and the RECRUIT / TALENTS doors. The
 ## HUD bar's MENU [ESC] is the way out (ESC closes; no second ESC here). Contract: docs/handoff/STATE_screens_s8b.md.
 ## HQ B9a2 port (critic alts/hq_cyber alt_B9a2, locked by A-200; A-198): every panel is one HqTiltFrame (same chamfer,
 ## the right-hand ones mirrored, the edge and rail in the panel's colour at one intensity) with the B8b board inside,
@@ -31,7 +31,7 @@ extends Control
 signal intent(move: String)
 ## The player leaves the HQ (the flow goes back to the map / the screen it came from).
 signal closed()
-## A door to a sibling screen was pressed (BWorkshopScreen.TAB_RECRUIT / TAB_WEAPONS / TAB_TALENTS): BGame opens it.
+## A door to a sibling screen was pressed (BWorkshopScreen.TAB_RECRUIT / TAB_TALENTS): BGame opens it.
 signal tab_requested(tab: String)
 
 ## HQ B5 "Core Stage" (alt_B5): where each part stands, as shares of the stage (the screen inside its safe margin, laid
@@ -262,7 +262,7 @@ const BADGE_TILT := 12.0
 const PORTRAIT_RIM := 0.9
 const PORTRAIT_HAZE := 0.35
 const LOADOUT_CHIP := Vector2(40, 28)
-## The doors (RECRUIT / STASH / TALENTS): A8's chunky stickers, the word under each.
+## The doors (RECRUIT / TALENTS): A8's chunky stickers, the word under each.
 ## B5 judge: smaller door chips in the crew's corner.
 const DOOR_TILE := Vector2(76, 58)
 const DOOR_STICKER := Vector2(72, 32)
@@ -439,7 +439,6 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		return
 	match k.keycode:
 		KEY_ESCAPE: back()
-		KEY_S: tab_requested.emit(BWorkshopScreen.TAB_WEAPONS)
 		KEY_T: tab_requested.emit(BWorkshopScreen.TAB_TALENTS)
 		PAGE_PREV_KEY: _turn_page(-1)
 		PAGE_NEXT_KEY: _turn_page(1)
@@ -1112,7 +1111,7 @@ func _pen_price(pill: PanelContainer, lab: Label, cost: int) -> void:
 	pill.add_theme_stylebox_override("panel", sb)
 	pill.custom_minimum_size.x = maxf(pill.custom_minimum_size.x, float(PILL_H) * PEN_PILL_W_K)
 	var lay := func() -> void:
-		BCostPen.attach(pill, lab.text, pill.size * 0.5, maxf(float(PILL_H) * PEN_LOOP_K, lab.size.x * 0.5 + PEN_LOOP_PAD), GreasePencilMark.Ink.PLAN)  # dark glass: the light wax
+		BCostPen.attach(pill, lab.text, pill.size * 0.5, maxf(float(PILL_H) * PEN_LOOP_K, lab.size.x * 0.5 + PEN_LOOP_PAD))  # PTO1: cobalt number, no circle
 	if not pill.resized.is_connected(lay):
 		pill.resized.connect(lay)
 	lay.call()
@@ -2212,7 +2211,7 @@ func _service(pv: VBoxContainer, word: String, line: String, kind: StringName, c
 
 
 ## CREW: the operatives as polaroids (the picked one lifted under the orange tape), their class / trait and state, the
-## loadout chips, the picked file's own buys (the slot, restation, a talent pick), the RECRUIT / STASH / TALENTS doors.
+## loadout chips, the picked file's own buys (the slot, restation, a talent pick), the RECRUIT / TALENTS doors.
 func _build_crew(col: VBoxContainer) -> void:
 	var c: BCampaignState = gs.c
 	var pv := _frame(col, "CREW", tr("Crew"), PLATE_YELLOW, "", SLATE_EDGE, "a", true)
@@ -2245,7 +2244,6 @@ func _build_crew(col: VBoxContainer) -> void:
 	doors.add_theme_constant_override("separation", UiTheme.SP_XS)
 	pv.add_child(doors)
 	for d in [[tr("RECRUIT"), BWorkshopScreen.TAB_RECRUIT, StatIcon.PLUS, Palette.ROUTE_ELITE, ""],
-			[tr("STASH"), BWorkshopScreen.TAB_WEAPONS, StatIcon.ARMORY, BHqLook.cyan(), "S"],
 			[tr("TALENTS"), BWorkshopScreen.TAB_TALENTS, StatIcon.RANK, Palette.NEON_VIOLET, "T"]]:
 		doors.add_child(_door(String(d[0]), String(d[1]), d[2], d[3], String(d[4])))
 

@@ -1,17 +1,15 @@
 class_name BCostPen
 extends Control
-## PTS1 RW13: a sticker never changes face, so its cost is not printed on it: it is a number circled in grease pen
-## over the sticker's corner (the spot the printed coin held). One pen number per sticker, laid once on the kit's wax.
-## View only.
+## PTS1 RW13 / PTO1 PN1: a sticker never changes face, so its cost is not printed on it: it is the number alone, big, in
+## cobalt grease pen (DefaceLook.cost_pen_color / cost_pen_step), no circle, over the sticker's corner. One pen number per
+## sticker, laid once on the kit's wax. View only.
 
 const NODE_NAME := "CostPen"
-## Seeds of the loop's hand.
-const SEED := 29
 
 
-## Adds a circled `text` centred on `at` (host px) over `host`; replaces an earlier one. `radius` is the loop's (px).
-## `ink`: PEN (black) on paper; a light ink (PLAN) on dark glass.
-static func attach(host: Control, text: String, at: Vector2, radius: float, ink: GreasePencilMark.Ink = GreasePencilMark.Ink.PEN) -> BCostPen:
+## Adds the cobalt `text` centred on `at` (host px) over `host`; replaces an earlier one. `radius` and `ink` are kept for
+## the callers' sake and unused (PTO1: no circle, one ink).
+static func attach(host: Control, text: String, at: Vector2, _radius: float = 0.0, _ink: GreasePencilMark.Ink = GreasePencilMark.Ink.COST) -> BCostPen:
 	var old: Node = host.get_node_or_null(NODE_NAME)
 	if old != null:
 		host.remove_child(old)
@@ -24,7 +22,6 @@ static func attach(host: Control, text: String, at: Vector2, radius: float, ink:
 	var pen: PencilSet = PencilSet.under(c)
 	var look: DefaceLook = DefaceLook.shared()
 	pen.begin()
-	pen.circle("loop", Vector2.ZERO, Vector2(radius, radius * 0.92), ink, SEED)
-	pen.word("n", text, Vector2.ZERO, look.pencil_num_step, ink)
+	pen.word("n", text, Vector2.ZERO, look.cost_pen_step, GreasePencilMark.Ink.COST)
 	pen.end()
 	return c

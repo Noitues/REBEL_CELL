@@ -93,6 +93,9 @@ const PATH := "res://content/config/deface_look.tres"
 ## without the autoloads): marks on the wedges, numbers in circles, the big words (TAKEN, OURS NOW).
 @export var pencil_step: int = 18
 @export var pencil_num_step: int = 12
+## PTO1 PN1: a sticker's cost is the number alone in cobalt grease pen (31, 79, 191), this size (a UiTheme step), no circle.
+@export var cost_pen_step: int = 30
+@export var cost_pen_color: Color = Palette.COST_PEN_COBALT
 @export var pencil_big_step: int = 30
 ## The forecast mark sits this far out from the wedge's middle (px), its arrow this long (px).
 @export var mark_radius: float = 0.0

@@ -4,7 +4,7 @@ extends BView
 ## rewards): the page a netrun room leaves over the street (BGame keeps the street under it, art lane B T4).
 ## One frame for every room: the run HUD (runner, run health, credits unbanked / banking, Heat), the crumb (site, tier,
 ## room, layer), the result sticker, lime terminal glass panels, the DECK pile, CONTINUE (Space). The variants, read from the
-## session (StreetSession): ROUTER win (card pick 1 of 3 or SKIP, REROLL, the over-cap credits panel), ELITE win (a richer
+## session (StreetSession): ROUTER win (card pick 1 of 3 or SKIP, REROLL), ELITE win (a richer
 ## card pick, the implant pick 1 of 2 with its own SKIP, HEAT +n), SERVER RACK mid (the elite rewards, HEAT +n, the bank,
 ## the heal), SERVER RACK final (SITE CLAIMED, the clear Heat, the picks, the bank, a tier 3 site's UNIQUE pick), TERMINAL
 ## (choose one: the implant shown, upgrade the 2 listed cards, heal when hurt; TAKE IT) and a lost room (the corp's trace
@@ -45,9 +45,6 @@ const REF_W := 1280.0
 const REF_H := 720.0
 const TAPE := Rect2(12, 8, 690, 50)
 const CRUMB := Rect2(712, 20, 554, 28)
-## A-155: one over-cap segment chip (px) and the most chips drawn before "+n".
-const OVER_CHIP := Vector2(22, 18)
-const OVER_CHIPS_MAX := 6
 ## The right page's program stickers: the box (the fight hand's is 152 x 92), the column width, the stickers' top, the
 ## column height and where the hover-only Partners line sits in a column.
 const FIGHT := preload("res://scripts/ui/b/b_fight_view.gd")
@@ -226,7 +223,7 @@ func item_rects() -> Dictionary:
 
 ## Art seam (lane B batch 2, A-153): one entry per reward the page adds now, `{from: Vector2 (global px, the item's
 ## centre), to: "purse" | "deck"}`: each selected card / unique card and the TERMINAL upgrade fly to "deck"; an implant
-## flies to "deck" too (the reward page has no implant slot target); the over-cap / fast-win credits and a rack's bank fly
+## flies to "deck" too (the reward page has no implant slot target); the rack's bank fly
 ## to "purse". A heal (rack, TERMINAL) has no target of the two and gets no entry; skips get none.
 ## BGame asks after the last pick was applied (the offer is gone by then): the page answers with what its CONTINUE presses
 ## sent (kept at each press, rects as they were); while the offer is still open, those plus the picks selected now.
@@ -247,7 +244,7 @@ func _live_flights() -> Array[Dictionary]:
 			out.append({"from": (rects[m] as Rect2).get_center(), "to": "deck"})
 	var purse_sent: bool = _flights.any(func(f: Dictionary) -> bool: return f["to"] == "purse")
 	if kind() != K_LOST and kind() != K_TERMINAL and not purse_sent:
-		for id in ["credits_over", "bank"]:
+		for id in ["bank"]:
 			if rects.has(id):
 				out.append({"from": (rects[id] as Rect2).get_center(), "to": "purse"})
 	return out
@@ -729,9 +726,7 @@ func _build_left(k: StringName) -> void:
 		_left.add_child(at)
 	_build_pocket(k)
 	var y: float = _build_checklist(k, CHECK_Y) if k == K_TERMINAL else _build_hacker_log(HLOG_Y)
-	if k == K_ROUTER or k == K_ELITE:
-		y = _build_over_cap(y)
-	elif k == K_RACK_MID or k == K_RACK_FINAL:
+	if k == K_RACK_MID or k == K_RACK_FINAL:
 		y = _build_bank(y)
 		if k == K_RACK_MID:
 			_build_rack_heal(y)
@@ -755,7 +750,7 @@ func _build_hacker_log(y0: float) -> float:
 	var held: int = 0
 	for v in (rec.get("held", {}) as Dictionary).values():
 		held += int(v)
-	var stolen: int = int(rec.get("credOver", 0)) + int(rec.get("credFast", 0))
+	var stolen: int = int(rec.get("credFast", 0))
 	var rows: Array[Array] = [  # [row id, what, the value, the value's ink]
 		["integrity", tr("integrity lost"), ("-%d" % lost) if lost > 0 else tr("none"), Palette.HARM_INK if lost > 0 else Palette.GAIN_INK],
 		["turns", tr("turns to win"), str(int(rec.get("turns", 0))), Palette.INK],
@@ -949,7 +944,7 @@ func _build_checklist(k: StringName, y0: float) -> float:
 		rows.append([tr("upgrade %d payloads") % o.ups.size(), "", sel_term == "upgrade2"])
 		if s.hp < s.max_hp:
 			rows.append([tr("restore: +%d run health") % gs.K.lv("termHeal"), "", sel_term == "heal"])
-		rows.append([tr("no fight: no Heat, no over-cap"), "", true])
+		rows.append([tr("no fight: no Heat"), "", true])
 	else:
 		var sfx: String = ""
 		if not o.card_taken and not o.power_pick:
@@ -961,76 +956,12 @@ func _build_checklist(k: StringName, y0: float) -> float:
 			rows.append([tr("take 1 implant"), tr("next page"), _imp_inked(o)])
 		if not o.uq.is_empty() and not bool(o.uq["done"]):
 			rows.append([tr("take 1 unique payload"), tr("next page"), _uq_inked(o)])
-		if k == K_ROUTER or k == K_ELITE:
-			var rec: Dictionary = gs.c.last
-			if int(rec.get("over", 0)) > 0 or int(rec.get("credFast", 0)) > 0:
-				rows.append([tr("over-cap credits logged"), "", true])
-		else:
+		if k != K_ROUTER and k != K_ELITE:
 			rows.append([tr("credits + raid assets banked"), "", true])
 	for r in rows:
 		_left.add_child(BNotebookLook.check_row(String(r[0]), String(r[1]), bool(r[2]), Vector2(BNotebookLook.LEFT_X, y)))
 		y += CHECK_STEP
 	return y + UiTheme.SP_S
-
-
-## ROUTER / ELITE: OVER CAP > CREDITS as the ledger "3 x 2 cr = +6 cr" (hidden when no segment is over the cap and no fast
-## win), the unbanked stamp. Returns the y under it.
-func _build_over_cap(y: float) -> float:
-	var rec: Dictionary = gs.c.last
-	var over: int = int(rec.get("over", 0))
-	var cred: int = int(rec.get("credOver", 0))
-	var fast: int = int(rec.get("credFast", 0))
-	if over <= 0 and fast <= 0:
-		return y
-	var p := Control.new()
-	p.name = "OverCap"
-	p.position = Vector2(BNotebookLook.LEFT_X, y)
-	p.size = Vector2(BNotebookLook.LEFT_W, 110)
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_left.add_child(p)
-	items["credits_over"] = p
-	var yy: float = 0.0
-	p.add_child(BNotebookLook.section(tr("OVER CAP  >  CREDITS"), Vector2.ZERO))
-	yy += 30.0
-	if over > 0:
-		var per: int = gs.K.lv("creditsPerSeg")
-		var chips: Control = _over_chips(over, Vector2(0, yy + 4.0))
-		p.add_child(chips)
-		var eq: Label = BNotebookLook.word(tr("%d x %d cr = +%d cr") % [over, per, cred], UiTheme.font_px(UiTheme.TITLE))
-		eq.name = "OverEq"
-		eq.position = Vector2(chips.size.x + UiTheme.SP_M, yy - 2.0)
-		p.add_child(eq)
-		yy += 30.0
-	if fast > 0:
-		var f: Label = BNotebookLook.label(tr("+%d cr   fast win") % fast, BNotebookLook.body(), UiTheme.font_px(UiTheme.BODY), Palette.INK)
-		f.position = Vector2(0, yy)
-		p.add_child(f)
-		yy += 22.0
-	var stamp: Control = CircledNote.new(tr("unbanked until a rack"))  # A2 art: the pen, circled
-	stamp.position = Vector2(0, yy + UiTheme.SP_XS)
-	p.add_child(stamp)
-	return y + yy + stamp.size.y + UiTheme.SP_M
-
-
-## A-155: the over-cap row, one amber segment chip per segment over the cap (at most OVER_CHIPS_MAX drawn, then "+n").
-func _over_chips(over: int, at: Vector2) -> Control:
-	var row := Control.new()
-	row.name = "OverChips"
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.position = at
-	var n: int = mini(over, OVER_CHIPS_MAX)
-	var more: String = "+%d" % (over - n) if over > n else ""
-	var font: Font = BNotebookLook.marker()
-	var mw: float = font.get_string_size(more, HORIZONTAL_ALIGNMENT_LEFT, -1, int(OVER_CHIP.y)).x if more != "" else 0.0
-	row.size = Vector2((OVER_CHIP.x + UiTheme.SP_XS) * n + mw, OVER_CHIP.y)
-	row.draw.connect(func() -> void:
-		var x: float = 0.0
-		for i in n:
-			SegmentToken.paint(row, Rect2(Vector2(x, 0), OVER_CHIP), i)  # r3 art: a crisp die-cut amber token
-			x += OVER_CHIP.x + UiTheme.SP_XS
-		if more != "":
-			row.draw_string(font, Vector2(x, OVER_CHIP.y), more, HORIZONTAL_ALIGNMENT_LEFT, -1, int(OVER_CHIP.y), Palette.INK))
-	return row
 
 
 ## SERVER RACK: the bank entry (the unbanked credits become the cell's when the page closes; StreetSession.next_floor).

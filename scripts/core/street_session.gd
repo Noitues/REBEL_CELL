@@ -301,6 +301,8 @@ static func held_of(f: TakeoverState) -> Dictionary:
 
 
 ## Page `overCap(C, held)`: segments held this fight beyond the cap per asset type over the visit's banked fights.
+## PTO1 RW17 (designer 2026-11-25): NOT a rule of the game any more (finish_fight pays nothing for it); kept only so the
+## prototype goldens (TakeoverFightConfig.proto_replay) still replay their recorded credits.
 func over_cap(held: Dictionary) -> int:
 	var prior: Dictionary = {}
 	for f in c.street.d_fights:
@@ -327,7 +329,7 @@ func finish_fight() -> Dictionary:
 	var esc: int = f.cfg.esc_from
 	var fast: bool = K.lv("creditsFast") > 0 and won and n.type != StreetNodeState.T_BOSS and esc > 0 and turns < esc
 	var op: BOperativeState = c.op(c.fighter)
-	var over_n: int = over_cap(held) if won and n.type != StreetNodeState.T_BOSS else 0
+	var over_n: int = over_cap(held) if TakeoverFightConfig.proto_replay and won and n.type != StreetNodeState.T_BOSS else 0
 	var cred_over: int = mini(over_n * K.lv("creditsPerSeg"), K.lv("creditsOverCap"))
 	var cred_fast: int = K.lv("creditsFast") if fast else 0
 	s.unb_credits += cred_over + cred_fast

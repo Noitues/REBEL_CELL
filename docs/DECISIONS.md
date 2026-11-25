@@ -16637,3 +16637,15 @@ Questions answered in chat the same day (redesign waits on his call): WEAPON ORD
 - Pilot choices (no GDD change): two first-listed classes, highest-tier open site first, rewards skipped, elites avoided when another node exists, raids dropped
   except in raid_incoming (one site claimed, then Heat across the first mark). netrun_boss = the first tier 3 street's last rack fight at its start.
 - Kept by `tests/unit/test_js1_jump_starts.gd` (fast tier); common.md says a change that breaks a jump fixes the driver in the same commit.
+
+## PTO1 (2026-11-25): over-cap removed, cobalt cost number, HQ STASH door removed (designer rulings 2026-11-25: RW17, PN1, HQ10)
+- RW17: `StreetSession.finish_fight` pays and records nothing for segments held over the per-type cap in the game (`over` / `credOver` stay in the
+  record as 0). The old rule runs only while `TakeoverFightConfig.proto_replay` is set, because the prototype goldens (campaign, street, save,
+  screen replays) recorded those credits and cannot be re-recorded. The `creditsOverCap` / `creditsPerSeg` config keys stay (inert in the game).
+  The hacker's log's OVER CAP > CREDITS block, its segment chips and its "unbanked until a rack" ring are gone (the fast-win credit stays in the
+  log's CREDITS STOLEN row); `SegmentToken` removed. Credit income is lower by that share; no compensation (the balancing session retunes).
+- PN1: `BCostPen` draws the cost number alone, no circle: `GreasePencilMark.Ink.COST` = `DefaceLook.cost_pen_color` (31, 79, 191), size
+  `DefaceLook.cost_pen_step` (30, 2x the old step 15). Applies to every `BCostPen.attach` caller (fight hand, Slap Stack, reward stickers, REROLL,
+  shop pegboard tags, kraft tag, HQ price pills). The `radius` / `ink` arguments are kept and unused.
+- HQ10: the HQ crew panel's STASH door and its S key are gone; the map's MARKET door still opens the weapons screen.
+- Test: `tests/unit/test_pto1_cobalt_cost.gd` (fast).
