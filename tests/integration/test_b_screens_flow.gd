@@ -47,6 +47,15 @@ func _through_view(m: String) -> Dictionary:
 		var hi: int = int(rest.get_slice("@", 0))
 		v.call("set_hover", int(rest.get_slice("@", 1)) if rest.contains("@") else -1)
 		v.call("press_card", hi)
+	elif screen == BCampaignState.SCREEN_FIGHT and m.begins_with("play:"):
+		# PTH1 CB25: a NUDGE is held, then dropped on its arrow (+1 right, -1 left)
+		v.call("press_card", int(m.substr(5).get_slice("@", 0)))
+		var arrow: NudgeArrow = game.view.find_child("Nudge_cw" if m.ends_with("@+1") else "Nudge_ccw", true, false) as NudgeArrow
+		if arrow != null:
+			arrow.chosen.emit(arrow.dir)
+		else:
+			fallbacks.append(m)
+			game.view.emit_signal("intent", m)
 	elif screen == BCampaignState.SCREEN_MAP and m.begins_with("site:"):
 		v.set("sel_op", int(m.get_slice("@", 1)))
 		v.call("click_site", m.substr(5).get_slice("@", 0))

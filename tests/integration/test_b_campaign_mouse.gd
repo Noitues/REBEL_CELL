@@ -83,10 +83,11 @@ func _press(m: String) -> bool:
 		if at == "+1" or at == "-1":
 			v.call("press_card", hi)
 			v = game.view
-			var spin: Button = _find(v, m)
-			if spin == null:
+			# PTH1 CB25: the held NUDGE is dropped on its arrow (a click on it)
+			var arrow: NudgeArrow = v.find_child("Nudge_cw" if at == "+1" else "Nudge_ccw", true, false) as NudgeArrow
+			if arrow == null:
 				return false
-			spin.pressed.emit()
+			arrow.chosen.emit(arrow.dir)
 			return true
 		v.call("set_hover", int(at) if at != "" else -1)
 		v.call("press_card", hi)
