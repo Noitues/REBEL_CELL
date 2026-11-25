@@ -16578,9 +16578,29 @@ Designer's review of the two sheets, recorded item by item with ids in docs/hand
 - Grease pen cost circle + number on stickers "not black" (clarified: "I want the Grease pen circle and number for the sticker cost in the 10 colors"); color to pick from a 10-swatch sheet (navy, cobalt, indigo, plum, magenta, teal, forest,
   burnt orange, umber, slate; red left out as reserved); "x2" stays black.
 - Perf A/B for PTC1 skipped by the designer ("Machine isn't quiet though. Skip perf.").
-Questions answered in chat the same day (redesign waits on his call): WEAPON ORDER, BUILD, DEPOT / VAULT, the HQ STASH door, OVER CAP.
+Questions answered in chat the same day (redesign waits on the designer): WEAPON ORDER, BUILD, DEPOT / VAULT, the HQ STASH door, OVER CAP.
 
 ## 2026-11-25 PN1 round 2: sticker cost = a bigger pen number, no circle
 Designer: "make the cost number bigger and remove the cost circle. Give me more shades of Blue, Green. Ditch the indigo, plum, magenta,
 orange, umber, and slate." The cost mark on every sticker becomes the number alone in grease pen; color still to pick from 12 blues /
 greens (navy, ink blue, cobalt, royal, steel, petrol, teal, bottle green, deep green, forest, emerald, olive). Built after the pick.
+
+
+## 2026-11-25 Designer rulings: cobalt cost pen, no over-cap, no HQ STASH door, BUILD / DEPOT and WEAPON ORDER parked, jump-in saves
+- PN1: "Cobalt blue." The sticker cost is the number alone, bigger, in cobalt grease pen (31, 79, 191 on the swatch sheet), no circle.
+- "Remove the overcap concept. Its convoluted and confusing. Not good for vertical slice." Over-cap credits leave the rules (street
+  finish: no credits for segments held over the per-type cap) and the hacker's log loses its OVER CAP > CREDITS block. Credit income drops
+  by that share; no compensation is added here (open question below; the raid balancing session retunes credits).
+- "Remove stash button on HQ" (the crew panel's STASH door and its S key). The weapons + roster screen stays reachable from the city
+  map's MARKET door, which opens the same screen.
+- "BUILD and DEPOT UI panels need a rework. Leave for now and I will figure out what to do with it." Untouched until the designer decides.
+- WEAPON ORDER: "critical to the raid design, so dont remove it, just leave it. I will need to target that for testing to decide the
+  design." Untouched; the raid-incoming jump save is the designer's test bed for it.
+- Jump-in saves (designer): "make specific saves or godot start commands that put me right into the following states: 1. Raid incoming
+  2. Netrun final boss 3. Campaign final boss 4. Campaign ready for final HQ netrun. Be sure to keep these maintained with every update
+  so I can target my testing and feedback." Built by agent JS1; kept working by a test in the fast tier (a change that breaks a jump state
+  fails precommit) and a line in docs/process/agent_rules/common.md.
+
+### Open questions for the designer
+- With over-cap credits gone, should anything replace that income (a flat credit per won fight, higher fast-win credits), or leave
+  credits lower and let the raid balancing session retune? Default: leave it lower; balancing session retunes.

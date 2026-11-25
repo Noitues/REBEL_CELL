@@ -126,9 +126,9 @@ Perf A/B for PTC1 skipped by the designer (machine not quiet).
 | MF6 | Implants move to a cardboard box of parts (like the stash box) where the "1 FREE MOVE" panel was | RULING |
 | HQ1 | WORKSHOP: remove "+1 STAR 20 cr"; add a STAR sticker to the device stickers; remove the pen circle + 20 under each sticker; grease pen "20 Credits" beside the WORKSHOP sticker | RULING |
 | HQ2 | CITY SERVICES: services as stickers, not text rows; credit cost un-circled and bigger; READY becomes a big pen checkmark (or the cost in pen) | RULING |
-| HQ3 | WEAPON ORDER: designer does not understand it; explained 2026-11-25, redesign after his call | QUESTION |
+| HQ3 | WEAPON ORDER: the designer did not follow it; explained 2026-11-25, redesign after the designer decides | QUESTION |
 | HQ4 | /root wheel: more texture in the wedges, animated like Matrix code rain (scrolling ASCII of varied brightness) | RULING |
-| HQ5 | BUILD and DEPOT / VAULT: explained 2026-11-25, redesign after his call | QUESTION |
+| HQ5 | BUILD and DEPOT / VAULT: explained 2026-11-25, redesign after the designer decides | QUESTION |
 | HQ6 | Remove the NEXT RAID panel | RULING |
 | HQ7 | CREW panel: extends down into NEXT RAID's area; shows all 4 crew slots, empty ones as dotted outlines holding a BOT icon | RULING |
 | HQ8 | TALENTS button becomes DOSSIER: info on every operative, talent, weapon, sticker ... (selecting a crew member already shows its talents) | RULING |
@@ -148,3 +148,12 @@ Build order (coordinator, one agent at a time): A combat (CB29, CB30 1-6 + 8, CB
 CY8, NR16, NR17, NR19, NR20, NR18) -> C UPGRADE sticker rule (MF5 rule + ST2 rule, rules agent) -> D reward + stash (RW14-16, ST2)
 -> E mainframe (MF1-MF6) -> F HQ (HQ1, HQ2, HQ4, HQ6-HQ8) -> then the 2026-11-24 order: NR1 branching (rules), cinematics,
 send-it animations (with CB30.7), life + underground, rules (CB22, CY3, HQ9 netrun-complete reward). PN1 waits on the color.
+
+### Designer rulings 2026-11-25 (later)
+| Id | Target state | Kind |
+|---|---|---|
+| PN1 | Cobalt (31, 79, 191): the sticker cost number in cobalt grease pen, bigger, no circle | RULING |
+| RW17 | Over-cap credits removed from the rules; the hacker's log loses OVER CAP > CREDITS | RULING (rules change) |
+| HQ10 | HQ crew panel: the STASH door (and S key) removed; MARKET on the city map still opens that screen | RULING |
+| HQ3 / HQ5 | WEAPON ORDER, BUILD, DEPOT / VAULT stay as they are until the designer decides | PARKED |
+| JS1 | Jump-in saves / start commands: raid incoming, netrun final boss, campaign final boss, ready for the final HQ netrun; kept working on every update | RULING |
