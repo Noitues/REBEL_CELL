@@ -18,7 +18,7 @@ extends RefCounted
 ## entry_* entries (art/jack-6s). State: {cam, roll, chrome, walls, tint, energy_k, shutter}: walls room id -> {open, drop, rise,
 ## lost}; tint / energy_k the chosen room's colour multiplier and light share; shutter the share of its loss shutter risen.
 
-enum Mode { WIDE, NODE, COMBAT, COMBAT_WON, COMBAT_LOST, LOST, LANDED, AWAY }
+enum Mode { WIDE, NODE, COMBAT, COMBAT_WON, COMBAT_LOST, LOST, LANDED, AWAY, CITY }
 
 ## The room look's neutral tint (the street's own colours, unchanged).
 const NO_TINT := Color.WHITE
@@ -33,7 +33,11 @@ const K_T4 := &"t4"
 const K_T4_LOST := &"t4_lost"
 const K_ENTRY := &"entry"
 const K_EXIT := &"exit"
-const KINDS: Array[StringName] = [K_NODE_IN, K_NODE_OUT, K_T2, K_WON, K_LOSE, K_T4, K_T4_LOST, K_ENTRY, K_EXIT]
+## PTC1 NR9: the wheel's zoom out to the city and back (the street stays up and the run stays active; abbreviated from the jack-out's
+## zoom and dive by `zr_mo_city_speed_k`).
+const K_CITY_OUT := &"city_out"
+const K_CITY_IN := &"city_in"
+const KINDS: Array[StringName] = [K_NODE_IN, K_NODE_OUT, K_T2, K_WON, K_LOSE, K_T4, K_T4_LOST, K_ENTRY, K_EXIT, K_CITY_OUT, K_CITY_IN]
 
 
 ## The framing kind `kind` ends on.
@@ -51,6 +55,8 @@ static func to_mode(kind: StringName) -> Mode:
 			return Mode.LOST
 		K_EXIT:
 			return Mode.AWAY
+		K_CITY_OUT:
+			return Mode.CITY
 	return Mode.WIDE
 
 
@@ -73,6 +79,10 @@ static func from_modes(kind: StringName) -> Array[int]:
 			return [Mode.LANDED]
 		K_EXIT:
 			return [Mode.WIDE, Mode.NODE, Mode.LOST]
+		K_CITY_OUT:
+			return [Mode.WIDE, Mode.NODE]
+		K_CITY_IN:
+			return [Mode.CITY]
 	return []
 
 
@@ -116,6 +126,9 @@ static func duration(cfg: CityConfig, kind: StringName) -> float:
 			return _sum(entry_beats())
 		K_EXIT:
 			return _sum(exit_beats(cfg))
+		K_CITY_OUT, K_CITY_IN:
+			var xb: PackedFloat32Array = exit_beats(cfg)
+			return (xb[0] + xb[3]) / maxf(cfg.zr_mo_city_speed_k, 1.0)
 	return 0.0
 
 
@@ -164,6 +177,8 @@ static func static_cam(cfg: CityConfig, mode: int, wide: CityIsoCamera, centre: 
 			return node_cam(cfg, wide, centre)
 		Mode.AWAY:
 			return CityZoomTo.cam_at(cfg, CityZoomTo.city_pose(cfg, wide), wide, 1.0 - cfg.zr_mo_exit_rise_k)
+		Mode.CITY:
+			return CityZoomTo.cam_at(cfg, CityZoomTo.city_pose(cfg, wide), wide, 0.0)  # PTC1 NR9: the whole way to the city pose
 	return wide.copy()
 
 
@@ -199,6 +214,8 @@ static func cam_share(cfg: CityConfig, kind: StringName, t: float) -> float:
 			return eased(t / maxf(cfg.zr_mo_t4_s, 0.001), cfg.zr_mo_cam_trans, cfg.zr_mo_cam_ease)
 		K_EXIT:
 			return eased(t / maxf(exit_beats(cfg)[0], 0.001), cfg.zr_mo_exit_trans, cfg.zr_mo_exit_ease)
+		K_CITY_OUT, K_CITY_IN:
+			return eased(t / maxf(duration(cfg, kind), 0.001), cfg.zr_mo_node_trans, cfg.zr_mo_node_ease)
 		K_WON, K_LOSE, K_ENTRY:
 			return 0.0
 	return 1.0
@@ -267,6 +284,8 @@ static func chrome_at(cfg: CityConfig, kind: StringName, t: float, from_mode: in
 			var x: PackedFloat32Array = exit_beats(cfg)
 			var k2: float = eased((t - x[0]) / maxf(x[1], 0.001), cfg.zr_mo_chrome_trans, cfg.zr_mo_chrome_ease)
 			return lerpf(static_chrome(from_mode), 0.0, k2)
+		K_CITY_OUT, K_CITY_IN:
+			return lerpf(static_chrome(from_mode), static_chrome(to_mode(kind)), cam_share(cfg, kind, t))
 		K_T4_LOST, K_WON, K_LOSE:
 			return 0.0
 	return static_chrome(from_mode)

@@ -16534,3 +16534,29 @@ CB14: the fight view draws the forecast only on hover, from core's TakeoverForec
   (b_offer_view `_implant_card`) or the implant upgrade rows.
 - Sheet: D:/rc_tmp/port_b/ptr1/ptr1_sheet.png. Tests: test_ptr1_reward_stash (new, fast), test_sc3_reward_screens, test_sc5e_pick_flown,
   test_b_screens_flow, test_b_campaign_mouse, test_b_city_campaign_mouse, test_a2_notebook_art, test_pth1_sticker_handling.
+
+
+### PTC1 (2026-11-25): city view + netrun map hover / zoom (designer playtest 2026-11-24, build step 6a) + PTR1 leftovers
+- CY1: the map city's grade is brighter: `BMapLook.GRADE_EXPOSURE` 2.6, `GRADE_GAMMA` 0.75 (the shader's own exposure / gamma, new `set_shader_parameter`
+  lines), off-graph value 0.85 and saturation 0.45. The netrun street is untouched. Sheet: before / after.
+- CY2: a "Slap Stack" dog-ear (kit `DogEarTab`, on a scrap of notebook paper) in the crew dock's top-right opens the PICKED runner's deck as the kit's
+  `StickerSheet` over the map (a scrim under it); the sheet's own back dog-ear returns. `BMapView.open_stack` / `close_stack`.
+- CY4: no JACK IN sticker or hint. A click launches (as before); SPACE launches at the site last hovered; hovering a launchable site draws a hand loop,
+  "Jack in" and a pen arrow (`BHoverPen`, its own `PencilSet`, ink PLAN), unhover wipes only that set. Tunables: `DefaceLook` "Hover pen" group.
+- NR2 / NR3: the street's `BStreetView.set_pen_room` puts the same pen on ANY room under the mouse (not only next rooms; hover lighting is unchanged) with
+  the node's word (BWords.node_word: ROUTER, ELITE ROUTER, SERVER RACK, MAINFRAME, TERMINAL, BLOCK SERVER; ink PLAN_NETRUN). Own set, so every other mark stays.
+- NR9: no CITY key (the HUD's GridView key is gone; G does the same from the keyboard). Mouse wheel out = `CityZoomMotion.K_CITY_OUT` (new framing
+  `Mode.CITY`: the jack-out's zoom-out + dive at `zr_mo_city_speed_k` = 2.5x faster, the whole way to the city pose, the street's chrome and the kit stage's
+  picture fade out, the 3D city shows); wheel in = `K_CITY_IN` back to the street. Only from the street / node framing (never in a fight pose, a room's
+  screen, or while a move plays); the run stays active. The city is not released (no `release_city`): outside the street's band it still wears the
+  street's dress. NOT verified as a good-looking city; see the sheet.
+- NR12: the street's FINAL room (BStreetInfo.final_node) is handed to the kit as type `boss` so it draws the kit's vault (concrete, no equipment) and its
+  link is a lift (`_secure`); the node's own type / word is unchanged for the rules and the plates. Reads only moderately at a glance (dark vault in the
+  top-right); Q for the designer: a stronger end mark (gold frame / always-on plate)?
+- RW13: kraft tags (`KraftTag`, every screen) letter nothing: the price is the number alone circled in pen (`BCostPen`; FREE stays a word; SOLD keeps its stamp);
+  the HQ price pills lose "BUY n cr" / their plate: the number circled in the light wax (PLAN) over the pill. `test_s8b_hq_flow` reads the number.
+- IM1: the shop's implant sample card is the notebook chip with its post-it (description only; the name above it) and tape tags (`ImplantChipDress` takes
+  `note_w`, `note_right`, `note_y`, `named`). NOT done: the implant UPGRADE rows keep their die (row height 32 px has no room for a post-it).
+- PTR1 fixes: the post-it says the implant's name once (`ImplantChipDress.description` strips the content text's own "<name>:" prefix); its height is
+  measured at the wrap width (the text ran past the paper); `b_reward_screen.ROW_GAP` 22 -> 34 so a lifted sticker stays clear of the next row's word.
+- Tests: `test_ptc1_hover_zoom` (new, fast), `test_s8b_hq_flow` (pen price). Capture: `tools/b_capture/b_ptc1_capture.tscn`.

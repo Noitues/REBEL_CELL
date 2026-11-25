@@ -61,11 +61,21 @@ func price_px() -> int:
 	return roundi(look.price_px * Settings.text_scale)
 
 
+## PTC1 RW13: the price as the pen writes it: the number alone ("30 CR" -> "30"; a word such as FREE stays), circled in grease pen
+## over the tag (BCostPen), never stamped.
+func price_words() -> String:
+	var digits := ""
+	for ch in text:
+		if ch >= "0" and ch <= "9":
+			digits += ch
+	return digits if digits != "" else text
+
+
 ## The price's width as lettered (px, with the look's letter spacing).
 func price_width() -> float:
 	var f := look.font()
 	var w := 0.0
-	for ch in text:
+	for ch in price_words():
 		w += f.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, price_px()).x + look.letter_spacing
 	return maxf(0.0, w - look.letter_spacing)
 
@@ -137,7 +147,23 @@ func _refit() -> void:
 	_tie = -box.position
 	custom_minimum_size = box.size.ceil()
 	size = custom_minimum_size
+	_lay_pen()
 	queue_redraw()
+
+
+## PTC1 RW13: the price circled in grease pen over the tag's price room (a SOLD tag keeps its stamp, no pen).
+func _lay_pen() -> void:
+	var old: Node = get_node_or_null(BCostPen.NODE_NAME)
+	if state == State.SOLD or text == "":
+		if old != null:
+			remove_child(old)
+			old.free()
+		return
+	var pr := price_rect()
+	var r: float = maxf(pr.size.y * look.pen_loop_k, pr.size.x * 0.5 + look.pen_loop_pad)
+	var pen: BCostPen = BCostPen.attach(self, price_words(), tag_transform() * pr.get_center(), r)
+	pen.rotation = _turn
+	pen.modulate.a = look.short_alpha if state == State.SHORT else 1.0
 
 
 func _draw() -> void:
@@ -169,16 +195,7 @@ func _draw() -> void:
 		_draw_sold()
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 		return
-	# the price, stamped
-	var f := look.font()
-	var px := price_px()
-	var pr := price_rect()
-	var ink := Color(Palette.KRAFT_INK, look.ink_alpha * a)
-	var x := pr.position.x
-	var base := pr.position.y + f.get_ascent(px)
-	for ch in text:
-		draw_string(f, Vector2(x, base), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
-		x += f.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + look.letter_spacing
+	# PTC1 RW13: the price is not drawn here: it is circled grease pen (`_lay_pen`)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 

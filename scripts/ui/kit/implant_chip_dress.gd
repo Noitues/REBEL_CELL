@@ -36,16 +36,35 @@ static func tags(d: BImplantData) -> PackedStringArray:
 	return out
 
 
-## The post-it's text: the name, then the description.
-static func note_text(d: BImplantData) -> String:
+## PTC1 (PTR1 sheet fix): the implant's description without its own name: the content text opens with "<name>: ..." and the
+## post-it already names the implant, so the name is said once.
+static func description(d: BImplantData) -> String:
 	if d == null:
 		return ""
-	return "%s\n%s" % [TextDb.t(d, "display_name").to_upper(), TextDb.t(d, "text")]
+	var txt: String = TextDb.t(d, "text")
+	var nm: String = TextDb.t(d, "display_name")
+	if nm != "" and txt.to_lower().begins_with(nm.to_lower() + ":"):
+		return txt.substr(nm.length() + 1).strip_edges()
+	return txt
+
+
+## The post-it's text: the name, then the description (`named` false: the description alone, the page prints the name itself).
+static func note_text(d: BImplantData, named: bool = true) -> String:
+	if d == null:
+		return ""
+	if not named:
+		return description(d)
+	return "%s\n%s" % [TextDb.t(d, "display_name").to_upper(), description(d)]
 
 
 ## Dresses `host` (the control that draws the chip) for implant `d`, the chip drawn in `chip` (host px). Replaces an
 ## earlier dress. `with_note` false leaves the post-it off (a chip too small to carry one).
-static func dress(host: Control, chip: Rect2, d: BImplantData, with_note: bool = true) -> void:
+## PTC1 IM1 (the shop's sample card): `note_w` > 0 sets the post-it's width (px) in place of its share of the chip, and `note_right`
+## tucks it under the chip's right edge, beside the chip, instead of under its foot.
+## `note_y` drops the beside-the-chip post-it that far under the chip's top; `named` false leaves the name off it; `note_h` > 0
+## caps the note's height (px; a longer text is cut at the note's foot, the page's hover reads it whole).
+static func dress(host: Control, chip: Rect2, d: BImplantData, with_note: bool = true, note_w: float = 0.0, note_right: bool = false,
+		note_y: float = 0.0, named: bool = true, note_h: float = 0.0) -> void:
 	for nm in [POST_NAME, TAPE_NAME]:
 		var old: Node = host.get_node_or_null(nm)
 		if old != null:
@@ -53,7 +72,7 @@ static func dress(host: Control, chip: Rect2, d: BImplantData, with_note: bool =
 			old.queue_free()
 	var key: int = absi((d.id if d != null else "").hash())
 	if with_note and d != null:
-		host.add_child(_post_it(chip, d, key))
+		host.add_child(_post_it(chip, d, key, note_w, note_right, note_y, named, note_h))
 	host.add_child(_tape(chip, d, key))
 
 
@@ -61,19 +80,34 @@ static func _jitter(key: int, salt: int) -> float:
 	return float((key >> salt) % 2001) / 1000.0 - 1.0
 
 
-static func _post_it(chip: Rect2, d: BImplantData, key: int) -> Control:
-	var w: float = chip.size.x * POST_W
+static func _post_it(chip: Rect2, d: BImplantData, key: int, note_w: float = 0.0, note_right: bool = false, note_y: float = 0.0,
+		named: bool = true, note_h: float = 0.0) -> Control:
+	var w: float = note_w if note_w > 0.0 else chip.size.x * POST_W
 	var px: int = UiTheme.font_px(UiTheme.CAPTION)
-	var l: Label = BNotebookLook.label(note_text(d), Palette.hand(), px, Palette.INK, true)
-	l.position = Vector2(POST_PAD, POST_PAD + chip.size.y * POST_TUCK)
-	l.size = Vector2(w - POST_PAD * 2.0, 0)
-	var h: float = l.get_minimum_size().y + POST_PAD * 2.0 + chip.size.y * POST_TUCK
+	var l: Label = BNotebookLook.label(note_text(d, named), Palette.hand(), px, Palette.INK, true)
+	var tuck_x: float = chip.size.x * POST_TUCK if note_right else 0.0
+	var tuck_y: float = 0.0 if note_right else chip.size.y * POST_TUCK
+	l.position = Vector2(POST_PAD + tuck_x, POST_PAD + tuck_y)
+	# PTC1: the note's height is measured at the text's own wrap width (a wrapped label's minimum size lagged, and the text ran
+	# past the paper)
+	var inner_w: float = w - POST_PAD * 2.0 - tuck_x
+	var th: float = Palette.hand().get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, inner_w, px).y
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size = Vector2(inner_w, th)
+	l.custom_minimum_size = l.size
+	var h: float = th + POST_PAD * 2.0 + tuck_y
 	var p := Panel.new()
 	p.name = POST_NAME
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.show_behind_parent = true
+	if note_h > 0.0:
+		h = minf(h, note_h)
+		p.clip_contents = true
 	p.size = Vector2(w, h)
-	p.position = Vector2(chip.position.x + (chip.size.x - w) * 0.5, chip.end.y - chip.size.y * POST_TUCK)
+	if note_right:
+		p.position = Vector2(chip.end.x - chip.size.x * POST_TUCK, chip.position.y + note_y)
+	else:
+		p.position = Vector2(chip.position.x + (chip.size.x - w) * 0.5, chip.end.y - chip.size.y * POST_TUCK)
 	p.pivot_offset = Vector2(w * 0.5, 0.0)
 	p.rotation = deg_to_rad(POST_TILT * _jitter(key, 3))
 	var sb := StyleBoxFlat.new()

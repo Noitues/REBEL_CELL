@@ -57,14 +57,20 @@ var hover_site: String = ""
 var cam: CityIsoCamera = null
 var _sites: Control = null
 ## SC4d HUD pieces (separate, movable controls; `_place_hud` stands them): the top bar, the dock and its tabs, crew cards and
-## dispatch block, JACK IN with its hint, the raid banner and order, the hover card.
+## dispatch block, the raid banner and order, the hover card.
 var _top: Control = null
 var _dock: PanelContainer = null
 var _tabs: VBoxContainer = null
 var _cards: HBoxContainer = null
 var _dispatch: VBoxContainer = null
-var _jack: Button = null
-var _jack_hint: Label = null
+## PTC1 CY4: the grease pen hover mark (loop, "Jack in", arrow) on the site layer; its own set, so an unhover wipes only it.
+var _hover_pen: PencilSet = null
+## PTC1 CY2: the runner's deck (the "Slap Stack" dog-ear on the crew choice) is open over the map; its page.
+var stack_open: bool = false
+var _stack_page: int = 0
+var _stack_tab: DogEarTab = null
+var _stack_paper: ColorRect = null
+var _stack_sheet: StickerSheet = null
 var _banner: PanelContainer = null
 var _order: PanelContainer = null
 var _hover_card: PanelContainer = null
@@ -218,7 +224,6 @@ func _rebuild() -> void:
 	_doors()
 	_crew_cards()
 	_dispatch_block()
-	_jack_in()
 	_raid_pending()
 	_advance_stickers()
 	_hover_card = PanelContainer.new()
@@ -226,6 +231,16 @@ func _rebuild() -> void:
 	_hover_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hover_card.visible = false
 	add_child(_hover_card)
+	_stack_paper = ColorRect.new()  # CY2: the dog-ear is a page's corner, so it sits on a scrap of the notebook's paper
+	_stack_paper.name = "StackTabPaper"
+	_stack_paper.color = NotebookLook.shared().paper
+	_stack_paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_stack_paper)
+	_stack_tab = DogEarTab.new(tr("Slap Stack"), true)  # CY2: the picked runner's deck, a dog-ear on the crew choice
+	_stack_tab.pressed.connect(open_stack)
+	add_child(_stack_tab)
+	if stack_open:
+		_build_stack_sheet()
 	_place()
 	_show_info()
 
@@ -384,18 +399,54 @@ func _dispatch_block() -> void:
 	add_child(_dispatch)
 
 
-## JACK IN, right of the dock: launches the picked operative at the site last hovered (clicking a site still launches
-## at once). Disabled with the refusal as its hover text.
-func _jack_in() -> void:
-	# CO1: the primary verb is a die-cut vinyl sticker (the kit's one primary), never a plain button
-	_jack = VinylButton.new(tr("JACK IN"), VinylSticker.Fill.YELLOW, UiTheme.TITLE)
-	_jack.name = "JackIn"
-	_jack.pressed.connect(func() -> void: click_site(focus_site))
-	add_child(_jack)
-	_jack_hint = _txt(tr("SPACE  launch"), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID, true)
-	_jack_hint.name = "JackHint"
-	_jack_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(_jack_hint)
+## PTC1 CY2: opens the picked runner's deck as the Slap Stack sheet over the map (the sheet's own back dog-ear returns).
+func open_stack() -> void:
+	if stack_open or gs == null or gs.c.op(sel_op) == null:
+		return
+	stack_open = true
+	_stack_page = 0
+	_rebuild()
+
+
+## Back from the sheet to the runner choice.
+func close_stack() -> void:
+	if not stack_open:
+		return
+	stack_open = false
+	_rebuild()
+
+
+func _build_stack_sheet() -> void:
+	var op: BOperativeState = gs.c.op(sel_op)
+	if op == null:
+		stack_open = false
+		return
+	var pairs: Array = []
+	for cs in op.deck:
+		pairs.append({"k": cs.k, "up": cs.up})
+	var scrim := ColorRect.new()  # the page covers the map: nothing under it takes a press
+	scrim.name = "StackScrim"
+	scrim.color = Color(BMapLook.GLASS, BMapLook.STACK_SCRIM_A)
+	scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(scrim)
+	var sh := StickerSheet.new()
+	sh.name = "StackSheet"
+	var vs: Vector2 = _vs()
+	sh.size = Vector2(BMapLook.STACK_W, vs.y - BMapLook.TOP_H - BMapLook.STACK_MARGIN * 2.0)
+	sh.position = Vector2((vs.x - sh.size.x) * 0.5, BMapLook.TOP_H + BMapLook.STACK_MARGIN)
+	sh.setup(tr("Slap Stack"), StickerSheet.group(pairs, func(k: String) -> BCardData: return gs.K.card(k)), _stack_page)
+	sh.back_pressed.connect(close_stack)
+	sh.page_turned.connect(func(p: int) -> void: _stack_page = p)
+	add_child(sh)
+	_stack_sheet = sh
+
+
+## PTC1 CY4: no JACK IN sticker. A click on a site launches the picked operative at once; the hovered site wears a grease pen
+## loop with "Jack in" written beside it and an arrow from the words to the loop (`_lay_hover_pen`), and SPACE launches at
+## the site last hovered. Whether that site can be launched at (the session's own refusal, null when it can).
+func can_launch(id: String) -> bool:
+	return id != "" and gs != null and not gs.c.site(id).is_empty() and gs.site_why(id, sel_op).is_empty()
 
 
 ## Raid pending: the RAID INCOMING banner on the map and the raid order (the called raid's name and route, as the review
@@ -438,7 +489,7 @@ func _raid_pending() -> void:
 
 
 ## Puts the layers and the HUD pieces where they stand (Call Down from `_place`): the site layer between the top bar
-## and the dock, then the bar, the dock and its parts, JACK IN, the raid order.
+## and the dock, then the bar, the dock and its parts, the raid order.
 func _place_hud() -> void:
 	var vs: Vector2 = _vs()
 	var m: float = BMapLook.MARGIN
@@ -448,7 +499,7 @@ func _place_hud() -> void:
 	_top.size = Vector2(vs.x, BMapLook.TOP_H)
 	_top.queue_redraw()
 	var dy: float = vs.y - BMapLook.DOCK_H - BMapLook.DOCK_GAP
-	var dock_w: float = vs.x - BMapLook.JACK_W - m * 3.0
+	var dock_w: float = vs.x - m * 2.0
 	_dock.position = Vector2(m, dy)
 	_dock.custom_minimum_size = Vector2(dock_w, BMapLook.DOCK_H)
 	_dock.size = Vector2(dock_w, BMapLook.DOCK_H)
@@ -456,12 +507,10 @@ func _place_hud() -> void:
 	_cards.position = Vector2(m + BMapLook.TABS_W + UiTheme.SP_L, dy + (BMapLook.DOCK_H - BMapLook.CARD.y) * 0.5)
 	var cards_w: float = _cards.get_combined_minimum_size().x
 	_dispatch.position = Vector2(_cards.position.x + cards_w + UiTheme.SP_L, dy + UiTheme.SP_M)
-	_dispatch.custom_minimum_size.x = maxf(m + dock_w - _dispatch.position.x - UiTheme.SP_M, 40.0)
-	_jack.position = Vector2(vs.x - BMapLook.JACK_W - m, dy)
-	_jack.size = Vector2(BMapLook.JACK_W, BMapLook.DOCK_H - 28.0)
-	_jack_hint.position = Vector2(vs.x - BMapLook.JACK_W - m, dy + BMapLook.DOCK_H - 26.0)
-	_jack_hint.custom_minimum_size.x = BMapLook.JACK_W
-	_jack_hint.size.x = BMapLook.JACK_W
+	_stack_tab.position = Vector2(m + dock_w - _stack_tab.size.x - UiTheme.SP_S, dy + UiTheme.SP_S)
+	_stack_paper.position = _stack_tab.position
+	_stack_paper.size = _stack_tab.size
+	_dispatch.custom_minimum_size.x = maxf(m + dock_w - _dispatch.position.x - UiTheme.SP_M - _stack_tab.size.x, 40.0)
 	if _banner != null:
 		_banner.position = Vector2((vs.x - _banner.get_combined_minimum_size().x) * 0.5, BMapLook.TOP_H + m)
 	if _order != null:
@@ -477,8 +526,32 @@ func _hover_to(id: String) -> void:
 		focus_site = id
 	_hot_beacons()
 	_show_info()
+	_lay_hover_pen()
 	if _sites != null:
 		_sites.queue_redraw()
+
+
+## PTC1 CY4: the hover pen of the hovered site: a loop round its beacon, "Jack in" written beside it, an arrow from the words to
+## the loop (BHoverPen). Only a site that can be launched at is marked; unhover (or a site the session refuses) wipes it. The pen is
+## its own set under the site layer, so no other mark is touched.
+func _lay_hover_pen() -> void:
+	if _sites == null or not is_instance_valid(_sites):
+		return
+	if _hover_pen == null or not is_instance_valid(_hover_pen) or _hover_pen.get_parent() != _sites:
+		_hover_pen = PencilSet.under(_sites)
+		_hover_pen.name = "HoverPen"
+	var b: Dictionary = {}
+	for bb in _beacons:
+		if String(bb["id"]) == hover_site:
+			b = bb
+	if hover_site == "" or b.is_empty() or not can_launch(hover_site):
+		BHoverPen.clear(_hover_pen)
+		return
+	var sp: Dictionary = BMapBeacon.spec(String(b["state"]), int(b["tier"]), "" if bool(b["corp"]) else "site", bool(b["home"]))
+	_hover_pen.begin()
+	BHoverPen.lay(_hover_pen, BHoverPen.TAG, tr("Jack in"), Vector2(b["g"]), BMapBeacon.ring_radii(sp),
+		Rect2(Vector2.ZERO, _sites.size), GreasePencilMark.Ink.PLAN)
+	_hover_pen.end()
 
 
 ## "A2 . T2 . OPEN" line, name, reward chips, the stat rows and the Heat after the run (the session's own numbers).
@@ -504,10 +577,6 @@ func _show_info() -> void:
 	_hover_card.visible = not s.is_empty()
 	if not s.is_empty():
 		_fill_card(s)
-	if _jack != null:
-		var why: Dictionary = gs.site_why(focus_site, sel_op) if not fs.is_empty() else {"why": "none"}
-		_jack.disabled = not why.is_empty()
-		_jack.tooltip_text = "" if why.is_empty() or fs.is_empty() else BWords.why(why)
 	_place_card()
 
 
@@ -840,7 +909,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	if k == null or not k.pressed or k.echo or gs == null:
 		return
 	if gs.c.adv.is_empty():
-		if k.keycode == KEY_SPACE and _jack != null and not _jack.disabled and is_visible_in_tree():
+		if k.keycode == KEY_SPACE and can_launch(focus_site) and is_visible_in_tree():
 			click_site(focus_site)
 			accept_event()
 		return
@@ -872,6 +941,7 @@ func _place() -> void:
 		_layout_sites()
 	_place_advance()
 	_place_card()
+	_lay_hover_pen()
 	_sites.queue_redraw()
 
 
@@ -1101,6 +1171,8 @@ func _apply_grade() -> void:
 	_grade.set_shader_parameter("off_wash", BMapLook.GRADE_WASH)
 	_grade.set_shader_parameter("off_wash_k", BMapLook.GRADE_WASH_K)
 	_grade.set_shader_parameter("on_lift", BMapLook.GRADE_ON_LIFT)
+	_grade.set_shader_parameter("exposure", BMapLook.GRADE_EXPOSURE)
+	_grade.set_shader_parameter("gamma", BMapLook.GRADE_GAMMA)
 
 
 ## Critic r1 (city 4): the called raid on the map in the raid look's own mark set (A-161 / B-108, RaidStopMarksLayer):

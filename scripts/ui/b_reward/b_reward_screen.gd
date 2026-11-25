@@ -57,7 +57,7 @@ const MINI_SIZE := Vector2(76, 60)
 ## PTR1: the right page's rows. The REROLL sticker's top, the first row's top, the gap under a row, a row's section word.
 const REROLL_Y := 160.0
 const ROW_Y := 226.0
-const ROW_GAP := 22.0
+const ROW_GAP := 34.0  # PTC1: room for a lifted sticker above the next row's word
 const ROW_WORD_DY := -20.0
 ## PTR1 IM1: the implant chip's box (the chip inside is RING_PX * 3 smaller each side) and the row's height with its post-its.
 const IMP_CHIP := 116.0

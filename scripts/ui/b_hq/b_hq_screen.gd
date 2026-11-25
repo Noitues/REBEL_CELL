@@ -231,6 +231,10 @@ const BAY_MAX_DRAWN := 6
 ## Pills: height, corner; the service row's height and ring icon.
 const PILL_H := 26.0
 const PILL_CORNER := 13
+## PTC1 RW13: the pen price: the loop's radius as a share of the pill height, its pad past the number (px), the pill's least width as a share of its height.
+const PEN_LOOP_K := 0.85
+const PEN_LOOP_PAD := 10.0
+const PEN_PILL_W_K := 1.8
 const SVC_ROW_H := 58.0
 ## B7 judge: CITY SERVICES' titles at 27 px and reasons at 22 px of the 1080 frame (LABEL and BODY here).
 const SVC_TITLE_STEP := UiTheme.LABEL
@@ -1083,7 +1087,7 @@ func _pill(cost: int, why: Dictionary, hot: bool, done_word: String = "") -> Pan
 		h.add_child(_stat_icon(StatIcon.LOCK, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO))
 	elif other and done_word != "":
 		h.add_child(_stat_icon(StatIcon.CHECK, UiTheme.font_px(UiTheme.CAPTION), ink))
-	var t: String = BHqWhy.tr_fmt(TextDb.mark("BUY %d cr"), [cost])
+	var t: String = str(cost)  # PTC1 RW13: the price is the number alone, circled in grease pen (`_pen_price`)
 	if short:
 		t = BWorkshopScreen.needs_words(int(why["need"]))
 	elif other and done_word != "":  # CO2-b1: a refusal is the row's hover (tooltip), never a chip beside the status it repeats
@@ -1092,7 +1096,26 @@ func _pill(cost: int, why: Dictionary, hot: bool, done_word: String = "") -> Pan
 	l.name = "Price"
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(l)
+	if why.is_empty():
+		_pen_price(p, l, cost)
 	return p
+
+
+## PTC1 RW13: a price is never printed on a pill: the number is circled in grease pen over the pill (BCostPen), the pill's own
+## label keeping the number (invisible) so the row's layout and its readers still find it, the pill plate gone.
+func _pen_price(pill: PanelContainer, lab: Label, cost: int) -> void:
+	lab.text = str(cost)
+	lab.add_theme_color_override("font_color", Color(Palette.CLEAR, 0.0))
+	var sb := StyleBoxEmpty.new()
+	sb.content_margin_left = UiTheme.SP_S
+	sb.content_margin_right = UiTheme.SP_S
+	pill.add_theme_stylebox_override("panel", sb)
+	pill.custom_minimum_size.x = maxf(pill.custom_minimum_size.x, float(PILL_H) * PEN_PILL_W_K)
+	var lay := func() -> void:
+		BCostPen.attach(pill, lab.text, pill.size * 0.5, maxf(float(PILL_H) * PEN_LOOP_K, lab.size.x * 0.5 + PEN_LOOP_PAD), GreasePencilMark.Ink.PLAN)  # dark glass: the light wax
+	if not pill.resized.is_connected(lay):
+		pill.resized.connect(lay)
+	lay.call()
 
 
 ## A refused control's look: the lettering greys (it stays pressable: the rules answer in words).
@@ -1409,12 +1432,14 @@ func _wrench(col: Color) -> Control:
 func _price_only(pill: PanelContainer, cost: int, why: Dictionary, any_refusal: bool = false) -> void:
 	var pl: Label = pill.find_child("Price", true, false)
 	if pl != null and why.has("need"):
-		pl.text = BHqWhy.tr_fmt(TextDb.mark("BUY %d cr"), [cost])
+		pl.text = str(cost)
 		pl.tooltip_text = BWorkshopScreen.needs_words(int(why["need"]))
+		_pen_price(pill, pl, cost)
 	elif pl != null and any_refusal and not why.is_empty():
 		# CO2-b2: a refused buy keeps its greyed price (the row's own tooltip says why), so the chip never outgrows the
 		# row and clips the service's name
-		pl.text = BHqWhy.tr_fmt(TextDb.mark("BUY %d cr"), [cost])
+		pl.text = str(cost)
+		_pen_price(pill, pl, cost)
 
 
 ## BUILD (B5: two slot plates hung under the wheel, either side of its traces): INVENTORY on the left plate, DEPOT and
