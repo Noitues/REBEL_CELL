@@ -16500,3 +16500,8 @@ replay tests refused a recorded play (sc3, sc5e, campaign/street goldens, raid f
 the reshuffle off all pass. Fix: TakeoverFightConfig.proto_replay (static, test-only, default false); TakeoverSetup.fight_config
 sets play_reshuffle = not proto_replay; those tests set it in before_all and clear it in after_all. The game keeps the new rule.
 RW13 scope (PTS1 question): every cost is grease pen, credit prices included (shop, HQ, REROLL); built with the reward + stash batch.
+
+
+### PTH1 (2026-11-25): sticker handling everywhere
+
+CB10/CB11/RW9: StickerCorner (kit) is the one dog-ear: hover folds a sticker corner (DefaceLook.hover_curl), a pick opens it to peel_curl (fight ghost ramps over the loot_peel time; reward sticker uses the same call). CB12: a valid spot shows the carried sticker and a pen circle per pick only (no aim arrow, no circled number). CB4: an unaimed carry circles the hub (hero stroke over the drop zone). CB25: NudgeArrow pair beside the wheel replaces SPIN +/-; right = +1 clockwise, left = -1 counter-clockwise (NUDGE adds to the end-of-turn spin, so the wheel turns at SEND IT); the played sticker never stays on the cursor. CB7/CB8/RW3: DogEarTab + StickerSheet (6 per page, x2 for duplicates, page arrow + PageFlip, Back dog-ear, rules text beside each sticker); fight page has Slap Stack (top-left) and Deleted # (top-right); the reward DECK pocket is hidden and kept only as the flight landing anchor, moved to the Slap Stack dog-ear. Sheet page-flip uses the existing page_flip motion; the hover/peel are state-driven, no new motion ids. Sheet: D:/rc_tmp/port_b/pth1/pth1_sheet.png.

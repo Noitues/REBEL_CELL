@@ -77,6 +77,11 @@ const PATH := "res://content/config/deface_look.tres"
 @export var held_at: Vector2 = Vector2(850, 96)
 @export var held_lift: float = 8.0
 @export var peel_curl: float = 0.22
+## PTH1 CB10: the dog-ear a hovered sticker's corner shows (a share of its height, StickerCorner); the peel (CB11) opens it
+## from here to `peel_curl`.
+@export var hover_curl: float = 0.1
+## PTH1 CB4: the grease-pen circle round the hub (a play with no aimed segment) sits this far inside the hub's radius (px).
+@export var hub_circle_inset: float = 6.0
 ## Idle bob (px) and its period (s).
 @export var bob_px: float = 2.0
 @export var bob_period: float = 2.4

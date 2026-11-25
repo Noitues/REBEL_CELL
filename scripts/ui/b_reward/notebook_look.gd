@@ -284,6 +284,16 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var card_shadow_passes: int = 5
 @export var tape_ink: Color = Palette.NO_TINT
 @export var tape_teeth_px: float = 3.0
+@export_group("Dog-ear tab")
+## PTH1: a page corner's dog-ear tab (DogEarTab: Slap Stack, Deleted #, back): the fold's side at rest and when the mouse is on
+## it (it opens a little: anticipation), the flap's shade (a share darker than the paper), the written word's gap from the
+## fold (px) and the sheet's sticker rows (StickerSheet: the sticker's box, the gap round it, the rules text's tilt).
+@export var tab_fold_rest: float = 16.0
+@export var tab_fold_hot: float = 28.0
+@export var tab_flap_shade: float = 0.14
+@export var tab_word_gap: float = 8.0
+@export var sheet_sticker_box: Vector2 = Vector2(104, 76)
+@export var sheet_cell_gap: float = 10.0
 
 static var _shared: NotebookLook = null
 

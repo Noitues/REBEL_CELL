@@ -31,6 +31,13 @@ const CARD := Vector2(118, 86)
 ## a sticker (a click short of it plays as before).
 const PAGE_POS := Vector2(264, 521)
 const DRAG_PX := 8.0
+## PTH1: the sheet's modes, its top edge in the view and its least height (px, a view not yet laid out).
+const SHEET_DELETED := "deleted"
+const SHEET_STACK := "stack"
+const SHEET_TOP := 60.0
+const SHEET_MIN_H := 560.0
+## PTH1 CB25: the nudge arrows' distance from the wheel's rim (px).
+const NUDGE_GAP := 24.0
 ## The bottom corners' plates (UNDO left, SEND IT / CONTINUE right), the title block's corner and the forecast's.
 const UNDO_POS := Vector2(40, 580)
 const SEND_POS := Vector2(1030, 552)
@@ -108,6 +115,19 @@ var _drag_from: Vector2 = Vector2.ZERO
 var _carry_override: Vector2 = Vector2.INF
 var _ghost: DragGhost = null
 var _readout: Label = null
+## PTH1 CB11: how far the carried sticker has peeled (0 = just lifted by its hover dog-ear, 1 = fully peeled), the carried
+## index it was counted for, and the ghost's face (redrawn as the peel opens).
+var _peel_t: float = 0.0
+var _peel_for: int = -1
+var _carry_face: Control = null
+## PTH1 CB7 / CB8: the sticker sheet over the wheel ("" = closed, SHEET_DELETED, SHEET_STACK) and the page it shows.
+var _sheet: StickerSheet = null
+var _sheet_mode: String = ""
+var _sheet_page: int = 0
+## PTH1 CB25: the two nudge arrows (shown while a direction sticker is held or carried).
+var _nudges: Array[NudgeArrow] = []
+## PTH1 CB4: the carried sticker is over the wheel's drop zone (the hub circle's hero state).
+var _hub_hot: bool = false
 var _pending_dissolve: Dictionary = {}
 var _dissolve_node: Control = null
 ## The program under the mouse (-1 = none): its RAM cost hatches.
@@ -142,7 +162,10 @@ func _rebuild() -> void:
 	_page = null
 	_ghost = null
 	_readout = null
-	fc = TakeoverForecast.of(s.copy(), fs.C)
+	_carry_face = null
+	_sheet = null
+	_nudges.clear()
+	fc =TakeoverForecast.of(s.copy(), fs.C)
 	_prev = {"fs": fs, "turn": s.turn, "outcome": s.outcome, "state": s.copy(), "trace": fc["trace"]}
 	if held >= s.deck.hand.size() or s.outcome != "":
 		held = -1
@@ -170,6 +193,9 @@ func _rebuild() -> void:
 	if _flip != null and is_instance_valid(_flip) and _flip.get_parent() == self:
 		move_child(_flip, -1)
 	_build_carry(s)
+	_build_nudge(s)
+	_build_sheet()
+	_pencil.visible = _sheet == null  # the pencil's wheel marks stay off the sheet that rises over the wheel
 	_fx = _layer("FxLayer", _draw_fx)
 	_fx.texture_filter = CardIcons.MIP_FILTER
 	if s.outcome != "" and replay == null:
@@ -243,6 +269,10 @@ func _process(delta: float) -> void:
 		set_hover(wedge_at(_carry_pos()))
 	if _ghost != null or _readout != null:
 		_move_carry()
+	if _carry_face != null and is_instance_valid(_carry_face) and _peel_t < 1.0:  # CB11: the dog-ear opens as the sticker peels
+		_peel_t = minf(1.0, _peel_t + delta / maxf(0.01, Motion.seconds(NotebookLook.shared().peel_motion)))
+		_carry_face.queue_redraw()
+	_track_drop_zone()
 
 
 # ---------------------------------------------------------------- hand page, carry, flip (SC7a)
@@ -278,7 +308,7 @@ func _build_page(s: TakeoverState) -> void:
 	page.position = PAGE_POS
 	page.heading = tr("STICKERS")  # PTS1 CB5: the word sits at the centre of the page's header
 	page.loaded_text = ""  # PTS1 CB6: no "LOADED . KEYS 1-5" line
-	page.piles_text = tr("DELETED %d") % shown.deck.exh.size()  # PTS1 CB6: QUEUE / SPENT gone; the deleted count stays for CB7
+	page.piles_text = ""  # PTH1 CB7: the deleted count is the page's top-right dog-ear tab
 	add_child(page)
 	_page = page
 	var ordinal: int = 0
@@ -301,6 +331,18 @@ func _build_page(s: TakeoverState) -> void:
 		face.position = at
 		page.slots.add_child(face)
 	page.refresh_ink()
+	if replay == null:
+		var corner: Rect2 = HandPage.page_rect()
+		var stack := DogEarTab.new(tr("Slap Stack"), false)  # CB8: every sticker in the deck
+		stack.name = "SlapStackTab"
+		stack.position = corner.position
+		stack.pressed.connect(open_sheet.bind(SHEET_STACK))
+		page.add_child(stack)
+		var gone := DogEarTab.new(tr("Deleted %d") % shown.deck.exh.size(), true)  # CB7: the deleted stickers
+		gone.name = "DeletedTab"
+		gone.position = Vector2(corner.end.x - gone.size.x, corner.position.y)
+		gone.pressed.connect(open_sheet.bind(SHEET_DELETED))
+		page.add_child(gone)
 
 
 ## The part of the page the flip peels, in the view (the page's visible part below its header strip: the board runs off the
@@ -377,13 +419,18 @@ func _move_carry() -> void:
 func _build_carry(s: TakeoverState) -> void:
 	var hi: int = _carried()
 	if hi < 0 or hi >= s.deck.hand.size() or replay != null or s.outcome != "":
+		_peel_for = -1
 		return
+	if hi != _peel_for:  # CB11: a new pick starts peeling from its hover dog-ear
+		_peel_for = hi
+		_peel_t = 0.0 if Motion.animating() else 1.0
 	var c: TakeoverCardState = s.deck.hand[hi]
 	var face := Control.new()
 	face.size = CARD
 	face.custom_minimum_size = CARD
 	face.texture_filter = CardIcons.MIP_FILTER
-	face.draw.connect(func() -> void: _program_sticker(face, CARD * 0.5, CARD, c, hi, 0.0, look.held_lift, look.peel_curl))
+	face.draw.connect(func() -> void: _program_sticker(face, CARD * 0.5, CARD, c, hi, 0.0, look.held_lift, StickerCorner.share(look, true, _peel_t)))
+	_carry_face = face
 	_cost_pen(face, c, CARD, 0.0)
 	_ghost = DragGhost.new(face)
 	_ghost.name = "CarryGhost"
@@ -459,7 +506,11 @@ func finish_carry() -> void:
 			_rebuild()
 		return
 	if d.target == TakeoverSession.T_DIR:
-		_rebuild()  # still held: the SPIN pair plays it
+		for n in _nudges:  # CB25: dropped on an arrow, the wheel turns that way
+			if n.takes(at):
+				nudge(n.dir)
+				return
+		_rebuild()  # still held: a click on an arrow plays it
 		return
 	if (at - CENTER).length() <= R_OUT + DROP_PAD:
 		_pending_dissolve = {"c": c, "hi": hi, "at": at}
@@ -492,6 +543,104 @@ func _spawn_dissolve() -> void:
 	Motion.run(&"sticker_dissolve", n, ^"scale", Vector2.ONE * DISSOLVE_SCALE)
 	if tw != null:
 		tw.finished.connect(n.queue_free)
+
+
+# ---------------------------------------------------------------- sheets, nudge arrows, drop zone (PTH1)
+
+## CB7 / CB8: turns the fight page over to the sticker sheet `mode` (SHEET_DELETED: the deleted stickers, SHEET_STACK: the
+## whole deck). It rises over the wheel; its Back dog-ear (or ESC) returns to the fight page.
+func open_sheet(mode: String) -> void:
+	if replay != null or fs == null or _sheet_mode == mode:
+		return
+	_sheet_mode = mode
+	_sheet_page = 0
+	_drop()
+	_rebuild()
+
+
+## Turns back to the fight page.
+func close_sheet() -> void:
+	if _sheet_mode == "":
+		return
+	_sheet_mode = ""
+	_rebuild()
+
+
+## The sticker sheet's entries for `mode`: one per sticker, duplicates counted ("x2").
+func sheet_entries(mode: String) -> Array[Dictionary]:
+	var s: TakeoverState = shown_state()
+	var cards: Array[TakeoverCardState] = []
+	if mode == SHEET_DELETED:
+		cards.append_array(s.deck.exh)
+	else:
+		for pile in [s.deck.hand, s.deck.draw, s.deck.discard, s.deck.exh]:
+			cards.append_array(pile)
+	var pairs: Array = []
+	for c in cards:
+		pairs.append({"k": c.k, "up": c.up})
+	return StickerSheet.group(pairs, func(k: String) -> BCardData: return fs.C.card(k))
+
+
+func _build_sheet() -> void:
+	if _sheet_mode == "":
+		return
+	var sh := StickerSheet.new()
+	sh.position = Vector2(PAGE_POS.x, SHEET_TOP)
+	sh.size = Vector2(HandPage.BOARD_SIZE.x, maxf(size.y - SHEET_TOP, SHEET_MIN_H))
+	sh.setup(tr("Deleted") if _sheet_mode == SHEET_DELETED else tr("Slap Stack"), sheet_entries(_sheet_mode), _sheet_page)
+	sh.back_pressed.connect(close_sheet)
+	sh.page_turned.connect(func(p: int) -> void: _sheet_page = p)
+	add_child(sh)
+	_sheet = sh
+
+
+## CB25: the two arrows beside the wheel while a direction sticker (NUDGE) is held or carried.
+func _build_nudge(s: TakeoverState) -> void:
+	var hi: int = _carried()
+	if hi < 0 or hi >= s.deck.hand.size() or replay != null or s.outcome != "":
+		return
+	if fs.C.card(s.deck.hand[hi].k).target != TakeoverSession.T_DIR:
+		return
+	var box: Vector2 = NudgeArrow.BOX
+	for dir in [-1, 1]:
+		var a := NudgeArrow.new(dir, PENCIL_YELLOW)
+		a.position = CENTER + Vector2((R_OUT + NUDGE_GAP) * float(dir) - (box.x if dir < 0 else 0.0), -box.y * 0.5)
+		a.chosen.connect(nudge)
+		add_child(a)
+		_nudges.append(a)
+
+
+## CB25: plays the carried or held direction sticker, the wheel turning `dir` (+1 clockwise, -1 counter-clockwise).
+## Any stickers it draws go to the page (the carried one is gone: it never lands under the cursor).
+func nudge(dir: int) -> void:
+	var hi: int = _carried()
+	if fs == null or hi < 0 or hi >= fs.s.deck.hand.size() or replay != null:
+		return
+	var c: TakeoverCardState = fs.s.deck.hand[hi]
+	var at: Vector2 = CENTER + Vector2((R_OUT + NUDGE_GAP + NudgeArrow.BOX.x * 0.5) * float(dir), 0.0)
+	_pending_dissolve = {"c": c, "hi": hi, "at": at}
+	held = -1
+	_carrying = false
+	_carry_hi = -1
+	_carry_override = Vector2.INF
+	intent.emit("play:%d@%s" % [hi, "+1" if dir > 0 else "-1"])
+	_pending_dissolve = {}
+
+
+## True when the carried sticker is over the wheel's drop zone (a sticker without an aim plays there).
+func carry_in_zone() -> bool:
+	return (_carry_pos() - CENTER).length() <= R_OUT + DROP_PAD
+
+
+## Keeps the nudge arrows' glow and the hub circle's hero state in step with the carried sticker.
+func _track_drop_zone() -> void:
+	var at: Vector2 = _carry_pos()
+	for n in _nudges:
+		n.hot = n.takes(at) or n.get_global_rect().has_point(get_global_mouse_position())
+	var hot: bool = _carry_hi >= 0 and carry_in_zone()
+	if hot != _hub_hot:
+		_hub_hot = hot
+		_pencil_dirty = true
 
 
 # ---------------------------------------------------------------- COMMIT replay
@@ -681,7 +830,8 @@ func _draw_face(face: Control, hi: int, c: TakeoverCardState, live: bool) -> voi
 		return  # PTS1 CB26: the peeled sticker leaves a bare page (the ghost carries it)
 	var bob: float = 0.0  # PTS1 CB9: stickers at rest do not float
 	var lift: float = look.held_lift * 0.5 if live and hi == _card_hot else 0.0
-	_program_sticker(face, size * 0.5 + Vector2(0, bob - lift), size, c, hi, _tilt(hi * 7 + 3), lift, 0.0, live)
+	var curl: float = StickerCorner.share(look, live and hi == _card_hot and fs.why_not(c).is_empty(), 0.0)  # PTH1 CB10: hover dog-ears the corner
+	_program_sticker(face, size * 0.5 + Vector2(0, bob - lift), size, c, hi, _tilt(hi * 7 + 3), lift, curl, live)
 
 
 ## Draws payload `c` (the hand's number `hi`) as a sticker centred on `at` in a box of `size` on `ci`.
@@ -719,13 +869,7 @@ func _program_sticker(ci: CanvasItem, at: Vector2, size: Vector2, c: TakeoverCar
 	ci.draw_rect(kr, look.keyline)
 	ci.draw_rect(kr, white, false, 1.0)
 	ci.draw_string(Palette.mono(), kr.position + Vector2(4, 14), str(hi + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, look.key_px, white)
-	if curl > 0.0:
-		var r: Rect2 = PencilShapes.bounds(shape)
-		var k: float = r.size.y * curl
-		var corner := Vector2(r.end.x, r.position.y)
-		ci.draw_colored_polygon(PackedVector2Array([corner + Vector2(-k, 0), corner + Vector2(0, k), corner + Vector2(-k, k)]),
-			look.die_cut.darkened(0.15))
-		ci.draw_polyline(PackedVector2Array([corner + Vector2(-k, 0), corner + Vector2(-k, k), corner + Vector2(0, k)]), look.keyline, 1.5)
+	StickerCorner.draw(ci, shape, curl, look.die_cut, look.keyline)  # PTH1 CB10 / CB11: the one dog-ear (hover, peel)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -840,13 +984,9 @@ func _build_corp(s: TakeoverState) -> void:
 	_after_hud(v, s)
 
 
-## The corp board's parts under the Hud card: the SPIN pair of a held direction program, SEND IT.
+## The corp board's parts under the Hud card: SEND IT.
 func _after_hud(v: VBoxContainer, s: TakeoverState) -> void:
-	if held >= 0 and fs.C.card(s.deck.hand[held].k).target == TakeoverSession.T_DIR:
-		var row := HBoxContainer.new()
-		row.add_child(make_move_button(tr("SPIN +1"), "play:%d@+1" % held))
-		row.add_child(make_move_button(tr("SPIN -1"), "play:%d@-1" % held))
-		v.add_child(row)
+	# PTH1 CB25: no SPIN +1 / -1 buttons: a direction sticker is dropped on one of the two arrows beside the wheel
 	if s.outcome == "" or replay != null:
 		# One SEND IT for the view's life (its vinyl bakes once): kept across rebuilds like the pencil layer.
 		if _commit == null:
@@ -965,6 +1105,8 @@ func _update_hud() -> void:
 ## held (or run at the wedge under the mouse when it is legal).
 func press_card(hi: int) -> void:
 	var s: TakeoverState = fs.s
+	if _sheet_mode != "":
+		return  # a sticker sheet is over the page: its stickers are only read
 	if replay != null:
 		_end_replay()
 		return
@@ -1048,7 +1190,9 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	elif k.keycode == KEY_Z:
 		intent.emit("undo")
 	elif k.keycode == KEY_ESCAPE:
-		if held >= 0 or _carry_hi >= 0:
+		if _sheet_mode != "":
+			close_sheet()  # PTH1: ESC on a sticker sheet turns back to the fight page
+		elif held >= 0 or _carry_hi >= 0:
 			_drop()  # ESC while a sticker is held or dragged cancels it
 		else:
 			menu_requested.emit()  # PTB1 CB24: ESC with nothing in hand opens the menu
@@ -1356,6 +1500,8 @@ func _lay_pencil() -> void:
 		_lay_replay()
 	elif held >= 0:
 		_lay_aim()
+	elif _carry_hi >= 0:
+		_lay_hub()
 	else:
 		_lay_forecast(s)
 	_pen.end()
@@ -1419,8 +1565,20 @@ func _lay_steps(steps: Array, prefix: String) -> void:
 		# CO2-b6 (A-210): the effect word beside the ring (RETARG / TAKEN / 16.2) is the COMMIT FORECAST list's line; the numbered ring stays
 
 
-## The aim while a program is held: legal loops, the WORM picks numbered in the session's order with one line through
-## them from the sticker, or the circle-and-slash with the rule's words.
+## PTH1 CB4: a carried sticker that is not aimed at a segment targets the corp's centre: the grease-pen circle goes round the
+## wheel's hub (the hero stroke while the sticker is over the wheel's drop zone).
+func _lay_hub() -> void:
+	var c: TakeoverCardState = fs.s.deck.hand[_carry_hi] if _carry_hi < fs.s.deck.hand.size() else null
+	if c == null:
+		return
+	var d: BCardData = fs.C.card(c.k)
+	if TakeoverSession.TARGETED.has(d.target) or d.target == TakeoverSession.T_DIR:
+		return
+	_pen.circle("hub", CENTER, Vector2.ONE * (R_IN - look.hub_circle_inset), GreasePencilMark.Ink.PLAN, SEED_RING, _pa(), _hub_hot)
+
+
+## The aim while a program is held: the legal loops and, on a legal wedge, the carried sticker over a grease-pen circle
+## round each pick (PTH1 CB12: no arrow, no circled number, no result line), or the circle-and-slash for a refusal.
 func _lay_aim() -> void:
 	var c: TakeoverCardState = fs.s.deck.hand[held]
 	var a: Dictionary = DefaceMarks.aim(fs, c, hover)
@@ -1439,27 +1597,11 @@ func _lay_aim() -> void:
 		return  # PTS1 CB3: a refused wedge shows no black circle or cross; the legal loops (yellow) are the whole answer
 	# critic fight r1: the route runs outside the rim (smooth curves from tag to tag, an arrow into each), the order
 	# numbers sit in their own circles on the rim, the rings frame each pick's content
-	var prev: Vector2 = _carry_pos()
-	var first: bool = true
 	for p in a["picks"]:
 		var sg: int = int(p["seg"])
-		var q: Vector2 = content_point(sg)
-		var tag: Vector2 = rim_tag(sg, 0)
 		var rr: float = look.pick_radius
-		if first:
-			# CO2-b1 (A-214): the first leg is the kit's bowed grease line from the held sticker into the target loop (the aim
-			# line the A4 path draws), not a straight ray to the rim tag
-			var aim: Dictionary = AimLinePencil.shapes({"from": prev, "to": q, "stop": rr})
-			_pen.stroke("aim", aim["arrow"], GreasePencilMark.Ink.PLAN, _pa())
-		else:
-			var bend: Vector2 = CENTER + (prev.lerp(tag, 0.5) - CENTER).normalized() * (R_OUT + look.step_stagger * 2.5)
-			var leg: PackedVector2Array = PencilShapes.bezier(prev, bend, tag - (tag - bend).normalized() * look.step_circle_px, 24)
-			_pen.stroke("aim_%d" % sg, PencilShapes.arrow(leg, look.mark_arrow_px * 0.6, SEED_ARROW + int(p["n"])), GreasePencilMark.Ink.PLAN, _pa())
-		first = false
-		_pen.circle("pick_%d" % sg, q, Vector2(rr, rr * 0.9), GreasePencilMark.Ink.PLAN, SEED_LOOP + int(p["n"]), _pa(), int(p["n"]) == 1)
-		_pen.circle("pick_c_%d" % sg, tag, Vector2.ONE * look.step_circle_px, GreasePencilMark.Ink.PLAN, SEED_RING + int(p["n"]), _pa())
-		_pen.word("pick_n_%d" % sg, str(int(p["n"])), tag, look.pencil_step, GreasePencilMark.Ink.PLAN, 1.0, _pa())
-		prev = tag + (CENTER - tag).normalized() * -look.step_circle_px
+		_pen.circle("pick_%d" % sg, content_point(sg), Vector2(rr, rr * 0.9), GreasePencilMark.Ink.PLAN, SEED_LOOP + int(p["n"]), _pa(),
+			int(p["n"]) == 1)
 
 
 ## The COMMIT replay: the played steps stay as numbered pencil.

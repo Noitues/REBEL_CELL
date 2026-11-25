@@ -79,6 +79,9 @@ const CRUMB_PAD := 10.0
 ## The left page: the loot log's y, the deck pocket (and its tabs), the checklist top and its row step.
 const LOG_Y := 118.0
 const POCKET := Rect2(97, 190, 260, 160)
+## PTH1 RW3: the left page's "Slap Stack" dog-ear and the deck's sticker sheet over the left page (LeftPage px).
+const STACK_TAB_AT := Vector2(8, 82)
+const STACK_SHEET := Rect2(8, 70, 700, 600)
 const POCKET_TABS := 6
 const POCKET_TAB_H := 28.0
 const CHECK_Y := 372.0
@@ -127,6 +130,10 @@ var _left: Control = null
 var _right: Control = null
 ## Reward A2 art on the hooks: the kraft deck pocket in `Deck`, the program pick's peel and tether.
 var _pocket: DeckPocket = null
+## PTH1 RW3: the Slap Stack sheet is open over the page, its page, and the sheet node.
+var _stack_open: bool = false
+var _stack_page: int = 0
+var _stack_sheet: StickerSheet = null
 var _peel: StickerPeel = null
 ## The right page shown (P_*; "" = the first).
 var _pix: StringName = &""
@@ -529,6 +536,8 @@ func _rebuild() -> void:
 		else:
 			_build_reward(k)
 		_dress_notebook()
+		if _stack_open:
+			_build_stack_sheet(_runner())
 	_build_confirm(k)
 	if is_visible_in_tree():
 		_announce.call_deferred()
@@ -796,6 +805,48 @@ func _build_pocket(k: StringName) -> void:
 	_pocket.position = Vector2(0, p.size.y - _pocket.size.y)
 	p.add_child(_pocket)
 	p.move_child(_pocket, 0)
+	# PTH1 RW3: the DECK pocket is gone from the page: its node stays only as the landing anchor of the pick's flight, moved
+	# to the "Slap Stack" dog-ear (top-left of the page), which opens the deck's sticker sheet.
+	_pocket.visible = false
+	p.visible = false
+	var mouth_in_p: Vector2 = _pocket.position + Vector2(_pocket.size.x * 0.5, _pocket.size.y - NotebookLook.shared().pocket_size.y)
+	var tab := DogEarTab.new(tr("Slap Stack"), false)
+	tab.name = "SlapStackTab"
+	tab.position = STACK_TAB_AT
+	tab.pressed.connect(open_stack)
+	_left.add_child(tab)
+	p.position = tab.position + tab.size * 0.5 - mouth_in_p
+
+
+## PTH1 RW3: turns the page over to the deck's sticker sheet (the Slap Stack: every sticker in the deck, their full text).
+func open_stack() -> void:
+	if _stack_open or gs == null:
+		return
+	_stack_open = true
+	_rebuild()
+
+
+## Back from the sheet (its dog-ear) to the reward page.
+func close_stack() -> void:
+	if not _stack_open:
+		return
+	_stack_open = false
+	_rebuild()
+
+
+func _build_stack_sheet(op: BOperativeState) -> void:
+	var pairs: Array = []
+	if op != null:
+		for cs in op.deck:
+			pairs.append({"k": cs.k, "up": cs.up})
+	var sh := StickerSheet.new()
+	sh.position = STACK_SHEET.position
+	sh.size = STACK_SHEET.size
+	sh.setup(tr("Slap Stack"), StickerSheet.group(pairs, func(k: String) -> BCardData: return gs.K.card(k)), _stack_page)
+	sh.back_pressed.connect(close_stack)
+	sh.page_turned.connect(func(p: int) -> void: _stack_page = p)
+	_page.add_child(sh)  # over both pages
+	_stack_sheet = sh
 
 
 func _card_word(key: String) -> String:
