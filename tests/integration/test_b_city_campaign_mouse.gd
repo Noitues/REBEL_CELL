@@ -110,9 +110,9 @@ func _press(m: String) -> bool:
 		(v as BOfferView).select_move(m)  # SC6a: only the selected deck sticker shows its UPGRADE / REMOVE / TRANSFORM
 	if v is BRewardScreen:
 		(v as BRewardScreen).select_move(m)
-		while (v as BRewardScreen).continue_flips():  # SC5g: CONTINUE flips to the page ahead; the last page sends
-			(v as BRewardScreen).flip_next()
-			v = game.view
+		if (v as BRewardScreen).skip_mode():  # PTR1 RW11: another reward is open, the foot sticker reads SKIP; this pick is sent alone
+			(v as BRewardScreen).confirm()
+			return true
 	var b: Button = null
 	if game.overlay != null:
 		b = _find_in_overlay(m)

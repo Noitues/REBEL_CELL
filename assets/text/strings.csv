@@ -1060,7 +1060,6 @@ CORP ORDER,CORP ORDER
 CORP SPIN,CORP SPIN
 CORPORATE,CORPORATE
 CORRUPTED,CORRUPTED
-COST %d > %d,COST %d > %d
 CREDITS KEPT,CREDITS KEPT
 CREDITS TO BRING,CREDITS TO BRING
 CREW,CREW
@@ -1198,7 +1197,6 @@ FIRMWARE,FIRMWARE
 FLAGGED,FLAGGED
 FLATLINED,FLATLINED
 "FLATLINED, for good","FLATLINED, for good"
-FLIP TO %s >,FLIP TO %s >
 FORTIFY  %dc,FORTIFY  %dc
 FREE,FREE
 FREE CELLS,FREE CELLS
@@ -1232,6 +1230,7 @@ Gray broken link: no power flows to a TAKEN or DOWN node.,Gray broken link: no p
 Guard,Guard
 HACK,HACK
 HACKS EXTRACTED,HACKS EXTRACTED
+HEAL UP,HEAL UP
 HEALTH FULL,HEALTH FULL
 HEAT,HEAT
 "HEAT  %s   (operative death, tier %d)","HEAT  %s   (operative death, tier %d)"
@@ -1307,6 +1306,7 @@ Hover or right-click,Hover or right-click
 ICE,ICE
 IDENTIFIED OPERATIVES,IDENTIFIED OPERATIVES
 IMPLANT,IMPLANT
+IMPLANT  -  take 1 of %d,IMPLANT  -  take 1 of %d
 IMPLANT  .  PICK 1 OF %d,IMPLANT  .  PICK 1 OF %d
 IN HAND,IN HAND
 INCOMING,INCOMING
@@ -1946,7 +1946,7 @@ RELICS,RELICS
 REMOVE,REMOVE
 REPAIR,REPAIR
 REPAIR HQ +%d,REPAIR HQ +%d
-REROLL  %d cr,REROLL  %d cr
+REROLL,REROLL
 REROLL %d cr,REROLL %d cr
 RESISTANCE,RESISTANCE
 RESOLUTION,RESOLUTION
@@ -1959,7 +1959,6 @@ RESTART THE CAMPAIGN (SAME SEED),RESTART THE CAMPAIGN (SAME SEED)
 RESTART THIS FIGHT / RAID,RESTART THIS FIGHT / RAID
 RESTATION %s,RESTATION %s
 RESTORE %d,RESTORE %d
-RESTORE HEALTH,RESTORE HEALTH
 RESULT,RESULT
 RESUME,RESUME
 RESUPPLY,RESUPPLY
@@ -2036,7 +2035,6 @@ SITE,SITE
 SITE CLAIMED,SITE CLAIMED
 SITES LOST,SITES LOST
 SKIP,SKIP
-SKIP IMPLANT,SKIP IMPLANT
 SLICES (on the wheels),SLICES (on the wheels)
 SLOT +1  %d cr,SLOT +1  %d cr
 SLOWED,SLOWED
@@ -2381,10 +2379,11 @@ UNDO,UNDO
 UNDO %s,UNDO %s
 UNDO [Z],UNDO [Z]
 UNIQUE,UNIQUE
+UNIQUE  -  pick 1 of %d,UNIQUE  -  pick 1 of %d
 UPGRADE,UPGRADE
-UPGRADE %d,UPGRADE %d
 UPGRADE YOUR IMPLANTS,UPGRADE YOUR IMPLANTS
 UPGRADES %d,UPGRADES %d
+UPGRADES!!!,UPGRADES!!!
 Undo the last planning move (never past a round).,Undo the last planning move (never past a round).
 "Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative.","Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative."
 V-sync,V-sync
@@ -2447,11 +2446,10 @@ away,away
 banked credits and assets: safe at HQ,banked credits and assets: safe at HQ
 before round 1,before round 1
 boss,boss
-"both, as listed","both, as listed"
 breached %d,breached %d
 bring %d credits,bring %d credits
 "case officer: %s, security ops","case officer: %s, security ops"
-choose 1 of %d,choose 1 of %d
+challenges,challenges
 cleared,cleared
 closed,closed
 cool,cool
@@ -2459,6 +2457,7 @@ copy %d of %d,copy %d of %d
 core,core
 "corp HQ street, at closure","corp HQ street, at closure"
 credits + raid assets banked,credits + raid assets banked
+credits stolen,credits stolen
 crew after hire,crew after hire
 crew_%s_%s,crew_%s_%s
 daemon,daemon
@@ -2473,6 +2472,7 @@ every tab back to its defaults,every tab back to its defaults
 every talent %s could get: %d %s + %d any class,every talent %s could get: %d %s + %d any class
 exact,exact
 exploit,exploit
+fast win,fast win
 fights %d,fights %d
 filed by: security ops,filed by: security ops
 firmware,firmware
@@ -2483,18 +2483,21 @@ free,free
 full,full
 good aim,good aim
 hack,hack
+hacker's log,hacker's log
 half power,half power
 handshake ... ok,handshake ... ok
 health %d,health %d
 health %d / %d kept for the street,health %d / %d kept for the street
 heat,heat
 heat obj.,heat obj.
+heat raised,heat raised
 held %d,held %d
 hold %s,hold %s
 hold the door if they get through,hold the door if they get through
 holds the site,holds the site
 hunted,hunted
 implant: %s,implant: %s
+integrity lost,integrity lost
 keep fighting [ESC],keep fighting [ESC]
 keep running [ESC],keep running [ESC]
 kills,kills
@@ -2504,7 +2507,6 @@ lives (back to HQ),lives (back to HQ)
 locked,locked
 locked link,locked link
 locker full,locker full
-loot log,loot log
 max star,max star
 mini,mini
 move up,move up
@@ -2546,7 +2548,6 @@ paid . arrives next raid,paid . arrives next raid
 payload pick settled,sticker pick settled
 peel 1 payload,peel 1 sticker
 perfect aim,perfect aim
-pick 1 of %d,pick 1 of %d
 pips,pips
 press a key...,press a key...
 previous page,previous page
@@ -2569,11 +2570,11 @@ route called off,route called off
 "routed: %s, legal, archive","routed: %s, legal, archive"
 routing ... building street_%s,routing ... building street_%s
 routing via border link ... ok,routing via border link ... ok
-run health,run health
 run health %d > %d / %d,run health %d > %d / %d
 salvage kept,salvage kept
 saved to profile,saved to profile
 security ops,security ops
+segments held,segments held
 "site survey, cell HQ, after raid %d","site survey, cell HQ, after raid %d"
 slot 1,slot 1
 slot cost %d   supply %d,slot cost %d   supply %d
@@ -2585,7 +2586,6 @@ stock on our server,stock on our server
 supports,supports
 system,system
 take 1 implant,take 1 implant
-take 1 of %d,take 1 of %d
 take 1 unique payload,take 1 unique sticker
 taken,taken
 target,target
@@ -2599,10 +2599,10 @@ threat route,threat route
 to NOT PLACED,to NOT PLACED
 to TA-3 No. %s,to TA-3 No. %s
 to inventory,to inventory
+turns to win,turns to win
 ui.raid_intro,"The corp is raiding your HOME SERVER. Place defenses to cut the damage, then START DEFENSE."
 unbanked lost,unbanked lost
 unbanked until a rack,unbanked until a rack
-unique,unique
 upgrade,upgrade
 upgrade %d payloads,upgrade %d stickers
 used (once),used (once)

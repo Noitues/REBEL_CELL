@@ -1,0 +1,114 @@
+class_name ImplantChipDress
+extends RefCounted
+## PTR1 IM1 / IM2: every implant chip on every page wears the same two paper bits. A post-it is tucked slightly under the
+## chip with its name and description handwritten on it (IM1); its tags (the build, SPIKE) are masking-tape strips laid
+## across the chip just under its letter, the tag word in black ink (IM2). `dress` adds both to the control that draws the
+## chip; the post-it sits behind the chip's own drawing, the tape over it. View only.
+
+const POST_NAME := "ChipPostIt"
+const TAPE_NAME := "ChipTape"
+## The post-it: its width as a share of the chip's, how far its top sits above the chip's foot (share of the chip), its
+## tilt (degrees, turned by the id's hash), its padding and the handwriting's size step.
+const POST_W := 1.5
+const POST_TUCK := 0.14
+const POST_TILT := 2.5
+const POST_PAD := 6.0
+const POST_ALPHA := 0.96
+## The tape: a strip's height, its width as a share of the chip's, its drop under the chip's centre (share of the chip),
+## the strips' step, their tilt (degrees) and the word's px.
+const TAPE_H := 15.0
+const TAPE_W := 0.84
+const TAPE_DROP := 0.17
+const TAPE_STEP := 16.0
+const TAPE_TILT := 3.0
+const TAPE_EDGE := 0.35
+
+
+## The tag words of implant `d`: its build, then SPIKE for a spike implant.
+static func tags(d: BImplantData) -> PackedStringArray:
+	var out := PackedStringArray()
+	if d == null:
+		return out
+	if d.build != "":
+		out.append(d.build.to_upper())
+	if d.spike:
+		out.append("SPIKE")
+	return out
+
+
+## The post-it's text: the name, then the description.
+static func note_text(d: BImplantData) -> String:
+	if d == null:
+		return ""
+	return "%s\n%s" % [TextDb.t(d, "display_name").to_upper(), TextDb.t(d, "text")]
+
+
+## Dresses `host` (the control that draws the chip) for implant `d`, the chip drawn in `chip` (host px). Replaces an
+## earlier dress. `with_note` false leaves the post-it off (a chip too small to carry one).
+static func dress(host: Control, chip: Rect2, d: BImplantData, with_note: bool = true) -> void:
+	for nm in [POST_NAME, TAPE_NAME]:
+		var old: Node = host.get_node_or_null(nm)
+		if old != null:
+			host.remove_child(old)
+			old.queue_free()
+	var key: int = absi((d.id if d != null else "").hash())
+	if with_note and d != null:
+		host.add_child(_post_it(chip, d, key))
+	host.add_child(_tape(chip, d, key))
+
+
+static func _jitter(key: int, salt: int) -> float:
+	return float((key >> salt) % 2001) / 1000.0 - 1.0
+
+
+static func _post_it(chip: Rect2, d: BImplantData, key: int) -> Control:
+	var w: float = chip.size.x * POST_W
+	var px: int = UiTheme.font_px(UiTheme.CAPTION)
+	var l: Label = BNotebookLook.label(note_text(d), Palette.hand(), px, Palette.INK, true)
+	l.position = Vector2(POST_PAD, POST_PAD + chip.size.y * POST_TUCK)
+	l.size = Vector2(w - POST_PAD * 2.0, 0)
+	var h: float = l.get_minimum_size().y + POST_PAD * 2.0 + chip.size.y * POST_TUCK
+	var p := Panel.new()
+	p.name = POST_NAME
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.show_behind_parent = true
+	p.size = Vector2(w, h)
+	p.position = Vector2(chip.position.x + (chip.size.x - w) * 0.5, chip.end.y - chip.size.y * POST_TUCK)
+	p.pivot_offset = Vector2(w * 0.5, 0.0)
+	p.rotation = deg_to_rad(POST_TILT * _jitter(key, 3))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(Palette.NOTE_YELLOW, POST_ALPHA)
+	sb.shadow_color = Color(Palette.SHADOW, 0.35)
+	sb.shadow_size = 3
+	sb.shadow_offset = Vector2(2, 3)
+	p.add_theme_stylebox_override("panel", sb)
+	p.add_child(l)
+	return p
+
+
+static func _tape(chip: Rect2, d: BImplantData, key: int) -> Control:
+	var holder := Control.new()
+	holder.name = TAPE_NAME
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var words: PackedStringArray = tags(d)
+	var y: float = chip.position.y + chip.size.y * (0.5 + TAPE_DROP)
+	var w: float = chip.size.x * TAPE_W
+	var px: int = maxi(8, int(TAPE_H * 0.72))
+	var font: Font = Palette.hand()
+	for i in words.size():
+		var strip := Control.new()
+		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		strip.size = Vector2(w, TAPE_H)
+		strip.pivot_offset = strip.size * 0.5
+		strip.position = Vector2(chip.position.x + (chip.size.x - w) * 0.5, y + i * TAPE_STEP)
+		strip.rotation = deg_to_rad(TAPE_TILT * _jitter(key, 5 + i * 2))
+		var word: String = words[i]
+		strip.draw.connect(func() -> void:
+			var r := Rect2(Vector2.ZERO, strip.size)
+			strip.draw_rect(r, Palette.NOTE_TAPE)
+			strip.draw_rect(r, Color(Palette.INK, TAPE_EDGE * 0.4), false, 1.0)
+			var tw: float = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+			strip.draw_string(font, Vector2((r.size.x - tw) * 0.5, (r.size.y + font.get_ascent(px) - font.get_descent(px)) * 0.5),
+				word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.INK))
+		holder.add_child(strip)
+	return holder

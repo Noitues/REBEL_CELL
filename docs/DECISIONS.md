@@ -16510,3 +16510,27 @@ CB10/CB11/RW9: StickerCorner (kit) is the one dog-ear: hover folds a sticker cor
 ### PTF1 (2026-11-25): hover forecast in grease pen + shield overlay
 
 CB14: the fight view draws the forecast only on hover, from core's TakeoverForecast (no new rule). Idle: nothing. Wedge hover: its own effects in and out of it as pen numbers at the target with an arrow from each acting wedge (red damage / health loss, green heal, yellow BLOCK change, purple the rest: virus, flips, status changes), plus a white "#N" outside the rim = the wedge's place among the acting wedges in the trace's order (DefaceMarks.acting_order). SEND IT hover: "#N" on every acting wedge, the red final value over a struck current value, red cross-hatch on wedges to be lost, green on wedges to be gained. A carried sticker or a replay shows none. Pure helpers DefaceMarks.hover_forecast / send_forecast / acting_order (tested); two kit inks added (GreasePencilMark.Ink.GAIN, ARCANE). BLOCK and status changes are not in the trace (it records hit points, virus, flips, health), so they are read from the forecast's end board against the board now and carry no source arrow. CB21: a wedge with BLOCK gets a wedge-wide translucent overlay and an inset edge (DefaceLook shield_*). All colors, offsets and widths are DefaceLook knobs (fc_*, shield_*).
+
+## PTR1 (2026-11-25): reward notebook, stash box, implant post-its (designer playtest 2026-11-24, RW4-RW13, ST1, IM1, IM2)
+- RW4-RW6: the right page shows every open reward at once (programs row, implant chips row, unique row); no page flips (`continue_flips` /
+  `flip_next` stay as always-false API). The left page is the hacker's log of the fight just won (integrity lost from `hp_at`, turns,
+  challenges, segments held, credits stolen, Heat) from `c.last`; the over-cap ledger / rack bank stay under it. "Challenges" = the fast-win
+  credit only: the rules have no challenge list yet (Q for the designer: which challenges, if more).
+- RW7-RW9: reward stickers are the fight hand's size (`BFightView.CARD / BODY_SHARE`), no text, no tooltip (4A), same StickerCorner dog-ear.
+- RW10: REROLL is a yellow VerbSticker above the programs' left end, its cost circled grease pen (`BCostPen`).
+- RW11: the foot sticker is SKIP (skips every unresolved reward, picks already selected stay) until every open reward has a pick or a skip
+  selected, then CONTINUE (sends them in the session's order, one flight). Static swap; the "slap" motion belongs to the cinematics round (CB27).
+  Tests that play one golden move at a time call `confirm()` / `select_move` instead of the foot sticker.
+- RW12: first remedy only: the book is as tall as its pages' content (`NotebookBook.new(height)`, `_book_height`, min `BOOK_MIN_H`), the
+  sticker sheet open keeps the full book. Stickers stay at combat size, so the shorter pages are the fix, not a smaller notebook.
+- RW13: the shop's deck-service stickers (UPGRADE / REMOVE / TRANSFORM) are the verb alone with the price (or FREE) circled in pen.
+  NOT done: the HQ screens' price pills and the shop's hanging kraft price tags (paper tags / glass pills, not stickers) still print "BUY n cr" /
+  "n CR": converting them touches `b_hq_screen` text and its tests; queued as its own slice.
+- ST1: TERMINAL is STASH in player text (`strings.csv`). A cardboard box (BStashLook) holds a chip pile (the offered implant on top), a torn
+  notebook page with the upgraded stickers (after faces), a medkit (only when hurt); grease pen words over each (BPenNote): implant name +
+  short description, "UPGRADES!!!", "HEAL UP +n". Same choices and rules as the terminal.
+- IM1 / IM2: `ImplantChipDress` puts a handwritten post-it (name + description) tucked under the chip and masking-tape strips (build, SPIKE)
+  with black-ink tag words just under the chip's letter; used on the reward page and the stash. Not yet on the shop's implant sample card
+  (b_offer_view `_implant_card`) or the implant upgrade rows.
+- Sheet: D:/rc_tmp/port_b/ptr1/ptr1_sheet.png. Tests: test_ptr1_reward_stash (new, fast), test_sc3_reward_screens, test_sc5e_pick_flown,
+  test_b_screens_flow, test_b_campaign_mouse, test_b_city_campaign_mouse, test_a2_notebook_art, test_pth1_sticker_handling.

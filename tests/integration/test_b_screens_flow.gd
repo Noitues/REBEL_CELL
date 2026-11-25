@@ -69,9 +69,11 @@ func _through_view(m: String) -> Dictionary:
 			(v as BOfferView).select_move(m)  # SC6a: only the selected deck sticker shows its deck moves
 		if v is BRewardScreen:
 			(v as BRewardScreen).select_move(m)  # SC3: the pick selects, CONTINUE / TAKE IT sends it
-			while (v as BRewardScreen).continue_flips():  # SC5g: CONTINUE flips to the page ahead; the last page sends
-				(v as BRewardScreen).flip_next()
-				v = game.view
+			if (v as BRewardScreen).skip_mode():  # PTR1 RW11: another reward is open, the foot sticker reads SKIP; this pick is sent alone
+				(v as BRewardScreen).confirm()
+				game.applied.disconnect(cb)
+				assert_eq(game.gs.inputs.size(), before + 1, "one input per move (%s)" % m)
+				return res[0]
 		var b: Button = _button_for(v, m)
 		if b != null and not b.disabled:
 			b.pressed.emit()
