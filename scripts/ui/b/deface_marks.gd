@@ -251,7 +251,7 @@ static func cat_ink(cat: String) -> GreasePencilMark.Ink:
 		CAT_HEAL:
 			return GreasePencilMark.Ink.GAIN
 		CAT_DEF:
-			return GreasePencilMark.Ink.PLAN
+			return GreasePencilMark.Ink.BLOCK  # PTK1 CB30.8: block is the blue line
 	return GreasePencilMark.Ink.ARCANE
 
 
@@ -270,9 +270,26 @@ static func order_of(trace: Array, seg: int) -> int:
 	return acting_order(trace).find(seg) + 1
 
 
+## The forecast mark kinds (PTK1 CB30): a number change beside a wedge's value, the runner's Integrity, a BLOCK, a status.
+const FK_VALUE := "value"
+const FK_HEALTH := "health"
+const FK_BLOCK := "block"
+const FK_STATUS := "status"
+
+
+## The wedge that acts on `seg` this turn (the first trace entry with a source that targets it), -1 when none: the source icon a
+## BLOCK or status line starts from.
+static func acting_on(trace: Array, seg: int) -> int:
+	for e in trace:
+		if int(e["target"]) == seg and int(e["src_seg"]) >= 0 and int(e["src_seg"]) != seg:
+			return int(e["src_seg"])
+	return -1
+
+
 ## Hovering segment `seg`: every effect going in or out of it, in the trace's order: each {from (acting segment, -1 none),
-## to (target segment, -1 = the runner's health), word, cat}. The trace carries hit points, virus, flips and health; the
-## BLOCK and status changes are read from the forecast's end board `t` against the board now `s` (no source segment).
+## to (target segment, -1 = the runner's health), word (what the pen writes), cat, kind (FK_*), name, amt}. The trace carries hit
+## points, virus, flips and health; the BLOCK and status changes are read from the forecast's end board `t` against the board
+## now `s`, their source the wedge acting on `seg` (`acting_on`, -1 none). PTK1 CB30: block writes "BLOCK x3", a status "NAME x1".
 static func hover_forecast(trace: Array, s: TakeoverState, t: TakeoverState, seg: int, C: TakeoverContent) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if seg < 0 or seg >= s.segs.size():
@@ -288,10 +305,12 @@ static func hover_forecast(trace: Array, s: TakeoverState, t: TakeoverState, seg
 			cat = CAT_DAMAGE
 		elif kd == TakeoverForecast.KIND_HEAL or kd == TakeoverForecast.KIND_HEALTH:
 			cat = CAT_HEAL
-		out.append({"from": src, "to": tgt, "word": step_word(e), "cat": cat})
+		out.append({"from": src, "to": tgt, "word": step_word(e), "cat": cat, "kind": FK_HEALTH if tgt < 0 else FK_VALUE, "name": "", "amt": int(e["amount"])})
 	var dg: int = int(t.guard.get(seg, 0)) - int(s.guard.get(seg, 0))
 	if dg != 0:
-		out.append({"from": -1, "to": seg, "word": TextDb.signed(dg) + "B", "cat": CAT_DEF})
+		var gamt: int = maxi(int(t.guard.get(seg, 0)), int(s.guard.get(seg, 0)))
+		out.append({"from": acting_on(trace, seg), "to": seg, "word": TranslationServer.translate("BLOCK x%d") % gamt, "cat": CAT_DEF,
+			"kind": FK_BLOCK, "name": "BLOCK", "amt": gamt})
 	var ids: Array = s.segs[seg].st.keys()
 	for k in t.segs[seg].st.keys():
 		if not ids.has(k):
@@ -302,7 +321,10 @@ static func hover_forecast(trace: Array, s: TakeoverState, t: TakeoverState, seg
 		var sd: BStatusData = C.statuses.get(String(k), null) if C != null else null
 		if d == 0 or sd == null:
 			continue
-		out.append({"from": -1, "to": seg, "word": "%s %s" % [TextDb.signed(d), TextDb.t(sd, "display_name").to_upper()], "cat": CAT_OTHER})
+		var nm: String = TextDb.t(sd, "display_name").to_upper()
+		var samt: int = maxi(int(t.segs[seg].st.get(k, 0)), int(s.segs[seg].st.get(k, 0)))
+		out.append({"from": acting_on(trace, seg), "to": seg, "word": TranslationServer.translate("%s x%d") % [nm, samt], "cat": CAT_OTHER,
+			"kind": FK_STATUS, "name": nm, "amt": samt})
 	return out
 
 

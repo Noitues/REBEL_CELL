@@ -68,6 +68,25 @@ static func sticker_word(text: String) -> String:
 	return out + text.substr(at)
 
 
+## PTK1 GL1: the operative's health in the English the player reads (exact phrases, in order; barricade / wedge hit points keep HP).
+const INTEGRITY_PHRASES: Array = [
+	["READOUTS (HP,", "READOUTS (Integrity,"], ["RUN HEALTH", "INTEGRITY"], ["RUN HP", "INTEGRITY"], ["HEALTH FULL", "INTEGRITY FULL"],
+	["Health is full.", "Integrity is full."], ["run health", "Integrity"], ["health %d", "Integrity %d"], ["more than %d health", "more than %d Integrity"],
+	["HP %d/%d", "Integrity %d/%d"], ["LOST %d HP", "LOST %d Integrity"], ["%s HP", "%s Integrity"], ["%s%% HP", "%s%% Integrity"],
+	["patch some HP", "patch some Integrity"], ["the first health you", "the first Integrity you"], ["lose 1 health", "lose 1 Integrity"],
+	["next health you", "next Integrity you"],
+]
+
+
+## PTK1 GL1: `text` with the operative's health named Integrity (INTEGRITY_PHRASES). The export applies it to the English column,
+## like `sticker_word`; the code's own words keep their source spelling as the keys.
+static func integrity_word(text: String) -> String:
+	var out: String = text
+	for p in INTEGRITY_PHRASES:
+		out = out.replace(String(p[0]), String(p[1]))
+	return out
+
+
 ## A signed number for the screen ("+3", "-2", "0"; H24 S2): translated formats take it
 ## as "%s" (Godot's pseudolocalisation does not skip "%+d" and broke the format).
 static func signed(n: int) -> String:

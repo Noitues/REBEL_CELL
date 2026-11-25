@@ -36,7 +36,8 @@ signal wiped
 ## Palette.PENCIL_PLAN_NETRUN (art-pass ruling d, 2026-10-21); PLAN is yellow everywhere else.
 ## PEN (CO2 batch 2): the dossier pen, dark (Palette.END_TYPE_INK), for marks in dense paper tables (a tick, an underline).
 ## GAIN / ARCANE (PTF1): green and purple pencil of the fight's hover forecast.
-enum Ink { PLAN, THREAT, PLAN_NETRUN, THREAT_ROUTE, THREAT_CORE, THREAT_EDGE, NOTE, HOME, ROUTE_WALKED, PEN, GAIN, ARCANE }
+## BLOCK (PTK1 CB30): the blue pencil of a block forecast line and its "BLOCK x3".
+enum Ink { PLAN, THREAT, PLAN_NETRUN, THREAT_ROUTE, THREAT_CORE, THREAT_EDGE, NOTE, HOME, ROUTE_WALKED, PEN, GAIN, ARCANE, BLOCK }
 
 const SHADER := preload("res://shaders/kit/marker_stroke.gdshader")
 ## Every mark on screen (PencilLint).
@@ -352,6 +353,8 @@ static func ink_color(i: Ink) -> Color:
 			return Palette.GAIN  # PTF1 CB14: green pencil (a heal, a wedge gained)
 		Ink.ARCANE:
 			return Palette.NEON_VIOLET  # PTF1 CB14: purple pencil (statuses, marks and the rest)
+		Ink.BLOCK:
+			return Palette.RAID_SLOW_BLUE  # PTK1 CB30: blue pencil (a block's line and its BLOCK words)
 	return Palette.PENCIL_PLAN
 
 

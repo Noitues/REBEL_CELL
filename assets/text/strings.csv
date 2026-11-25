@@ -37,7 +37,7 @@ keys,en
 %s CITY GRID   //   SEED %d   //   CAMPAIGN OVER,%s CITY GRID   //   SEED %d   //   CAMPAIGN OVER
 %s FELL,%s FELL
 %s HAS,%s HAS
-%s HP,%s HP
+%s HP,%s Integrity
 %s LV%d,%s LV%d
 %s ONLY,%s ONLY
 %s POST,%s POST
@@ -49,13 +49,14 @@ keys,en
 "%s is lost for good, with everything unbanked:","%s is lost for good, with everything unbanked:"
 %s switches between your wheel and the target. %s switches between the outer and inner ring. The lit rim and the word OUTER or INNER show what a nudge turns.,%s switches between your wheel and the target. %s switches between the outer and inner ring. The lit rim and the word OUTER or INNER show what a nudge turns.
 "%s turns it back, %s forward.","%s turns it back, %s forward."
+%s x%d,%s x%d
 %s's locker is full (%d spare weapons).,%s's locker is full (%d spare weapons).
 "%s, then %s","%s, then %s"
 %s-strength fight.,%s-strength fight.
 %s.,%s.
 %s: %s.,%s: %s.
 %s: PICK A TALENT,%s: PICK A TALENT
-%s: run health %d / %d,%s: run health %d / %d
+%s: run health %d / %d,%s: Integrity %d / %d
 %s: talent,%s: talent
 (%+d AT SEND IT),(%+d AT SEND IT)
 (%+d THIS PLAY),(%+d THIS PLAY)
@@ -64,17 +65,17 @@ keys,en
 +%d >,+%d >
 +%d HP barricade at a claimed site,+%d HP barricade at a claimed site
 +%d RAM,+%d RAM
-+%d RUN HEALTH,+%d RUN HEALTH
++%d RUN HEALTH,+%d INTEGRITY
 +%d UNBANKED,+%d UNBANKED
 +%d XP toward the next level,+%d XP toward the next level
 +%d cr,+%d cr
 +%d cr   fast win,+%d cr   fast win
 +%d cr each patch,+%d cr each patch
-"+%d run health, not over the max, or an implant, or an upgrade.","+%d run health, not over the max, or an implant, or an upgrade."
-"+%d run health, not over the max.","+%d run health, not over the max."
+"+%d run health, not over the max, or an implant, or an upgrade.","+%d Integrity, not over the max, or an implant, or an upgrade."
+"+%d run health, not over the max.","+%d Integrity, not over the max."
 "+%d taken  -%d lost
 health %d → %d","+%d taken  -%d lost
-health %d → %d"
+Integrity %d → %d"
 +1 star . %d cr,+1 star . %d cr
 +SLOT,+SLOT
 "- node %d, %s","- node %d, %s"
@@ -137,7 +138,7 @@ Already yours.,Already yours.
 An action refused or a hit stopped. Flip and Respin are blocked while resistance is above 0. A satellite docked at a pointer takes the attack instead (bodyguard).,An action refused or a hit stopped. Flip and Respin are blocked while resistance is above 0. A satellite docked at a pointer takes the attack instead (bodyguard).
 An order is already waiting for the next raid.,An order is already waiting for the next raid.
 Assets,Assets
-"Assist mode (new campaigns: %s free nudge a turn, %s%% HP. No ICE records or achievements.)","Assist mode (new campaigns: %s free nudge a turn, %s%% HP. No ICE records or achievements.)"
+"Assist mode (new campaigns: %s free nudge a turn, %s%% HP. No ICE records or achievements.)","Assist mode (new campaigns: %s free nudge a turn, %s%% Integrity. No ICE records or achievements.)"
 Audio,Audio
 Automatic (match the pad),Automatic (match the pad)
 Away on a netrun.,Away on a netrun.
@@ -424,7 +425,7 @@ BImplantData.b_implant_ghostptr.text,"Ghost pointer: a teal pointer at the upper
 BImplantData.b_implant_gyrostab.display_name,GYRO STABILIZER
 BImplantData.b_implant_gyrostab.text,Gyro stabilizer: NUDGE draws 1 more sticker (POINTER).
 BImplantData.b_implant_hairtrigger.display_name,HAIR TRIGGER
-BImplantData.b_implant_hairtrigger.text,"Hair trigger: start every fight with FOCUS 2 and TRACED 1 (the first health you lose is doubled) (CHAIN, FIRE)."
+BImplantData.b_implant_hairtrigger.text,"Hair trigger: start every fight with FOCUS 2 and TRACED 1 (the first Integrity you lose is doubled) (CHAIN, FIRE)."
 BImplantData.b_implant_heatsink.display_name,HEATSINK
 BImplantData.b_implant_heatsink.text,Every corp protocol hit and counterattack deals 1 less to your segments.
 BImplantData.b_implant_hollowpoint.display_name,HOLLOW POINT
@@ -486,7 +487,7 @@ BImplantData.b_implant_viralload.text,"Viral load: when you take a segment that 
 BImplantData.b_implant_zeroday.display_name,ZERO DAY
 BImplantData.b_implant_zeroday.text,Zero day: the first sticker you play each turn costs 1 less.
 BJunkData.b_junk_burn.display_name,BURN
-BJunkData.b_junk_burn.text,"Junk. Cannot be played. If it is in your hand at END TURN you lose 1 health, then it goes to the discard. RECYCLE exhausts it for energy and stickers."
+BJunkData.b_junk_burn.text,"Junk. Cannot be played. If it is in your hand at END TURN you lose 1 Integrity, then it goes to the discard. RECYCLE exhausts it for energy and stickers."
 BJunkData.b_junk_deadcode.display_name,DEAD CODE
 BJunkData.b_junk_deadcode.text,"Junk. Cannot be played and does nothing: it only fills a hand slot, then goes to the discard and comes round again. SWEEP, DEFRAG and RECYCLE exhaust it."
 BJunkData.b_junk_glitch.display_name,GLITCH
@@ -500,6 +501,7 @@ BJunkData.b_junk_toll.text,"Junk. Cannot be played. While it is in your hand eac
 BLCK,BLCK
 BLOCK,BLOCK
 BLOCK SERVER,BLOCK SERVER
+BLOCK x%d,BLOCK x%d
 BLayoutData.b_layout_avenue.display_name,Straight avenue
 BLayoutData.b_layout_bridge.display_name,Bridge chokepoint
 BLayoutData.b_layout_corner.display_name,Corner L
@@ -753,7 +755,7 @@ BStatusData.b_status_rebootw.text,A key segment you take comes back to the corp 
 BStatusData.b_status_sealed.display_name,SEALED (quarantined)
 BStatusData.b_status_sealed.text,"Sealed for your whole next turn: immune to all damage and all statuses (they neither land, tick nor expire), cannot be taken or targeted, its protocol and counterattack do not run. It cannot be sealed again right after."
 BStatusData.b_status_shroud.display_name,SHROUD
-BStatusData.b_status_shroud.text,"The next health you would lose is prevented, 1 per stack."
+BStatusData.b_status_shroud.text,"The next Integrity you would lose is prevented, 1 per stack."
 BStatusData.b_status_static.display_name,STATIC
 BStatusData.b_status_static.text,"Your sticker damage is 25% lower (rounded up, never below 1). Stacks = turns left."
 BStatusData.b_status_stun.display_name,STUN
@@ -767,7 +769,7 @@ BStatusData.b_status_thorns.text,A corp protocol that damages one of your segmen
 BStatusData.b_status_throttled.display_name,THROTTLED
 BStatusData.b_status_throttled.text,You have 1 less energy next turn per stack.
 BStatusData.b_status_traced.display_name,TRACED
-BStatusData.b_status_traced.text,"The next health you lose is doubled, then this clears."
+BStatusData.b_status_traced.text,"The next Integrity you lose is doubled, then this clears."
 BStatusData.b_status_wall.display_name,WALL
 BStatusData.b_status_wall.text,"A bar between two neighboring corp segments for your whole next turn: nothing you do crosses it (virus and marks spreading, splash, BRITTLE carry, TETHER, DEAD HAND, TIME BOMB splash). You can still target either side directly."
 BStatusData.b_status_weakened.display_name,WEAKENED
@@ -890,7 +892,6 @@ BUILD,BUILD
 BUILT,BUILT
 BURN IT,BURN IT
 BUY,BUY
-BUY %d cr,BUY %d cr
 BUY + MERGE,BUY + MERGE
 BUniqueData.b_unique_u_block.display_name,KINETIC WALL
 BUniqueData.b_unique_u_chain.display_name,UNBROKEN LINE
@@ -1057,7 +1058,6 @@ CORE %d / %d,CORE %d / %d
 "CORE %d / %d: this raid's pool, not HQ integrity","CORE %d / %d: this raid's pool, not HQ integrity"
 CORP  %d segments  integrity %d,CORP  %d segments  integrity %d
 CORP ORDER,CORP ORDER
-CORP SPIN,CORP SPIN
 CORPORATE,CORPORATE
 CORRUPTED,CORRUPTED
 CREDITS KEPT,CREDITS KEPT
@@ -1231,7 +1231,7 @@ Guard,Guard
 HACK,HACK
 HACKS EXTRACTED,HACKS EXTRACTED
 HEAL UP,HEAL UP
-HEALTH FULL,HEALTH FULL
+HEALTH FULL,INTEGRITY FULL
 HEAT,HEAT
 "HEAT  %s   (operative death, tier %d)","HEAT  %s   (operative death, tier %d)"
 HEAT %d,HEAT %d
@@ -1254,7 +1254,7 @@ HOME SERVER: your network's heart; if its integrity reaches 0 the campaign is lo
 HOTFIX,HOTFIX
 HOVER: SHOW ALL,HOVER: SHOW ALL
 HOVER: SHOW ALL LINKS,HOVER: SHOW ALL LINKS
-HP %d/%d,HP %d/%d
+HP %d/%d,Integrity %d/%d
 HQ,HQ
 HQ  /  WORKSHOP,HQ  /  WORKSHOP
 HQ  //  OUR SERVER,HQ  //  OUR SERVER
@@ -1273,7 +1273,7 @@ HQ safe,HQ safe
 "HQ took %d damage, the cell held on","HQ took %d damage, the cell held on"
 HQ: %s,HQ: %s
 HUNTED,HUNTED
-Health is full.,Health is full.
+Health is full.,Integrity is full.
 Heart: your HOME SERVER. If its integrity reaches 0 you lose the campaign.,Heart: your HOME SERVER. If its integrity reaches 0 you lose the campaign.
 Heat,Heat
 Heat %d,Heat %d
@@ -1327,6 +1327,7 @@ Instant (results at once),Instant (results at once)
 Interface skin (terminal colors only; meanings and layout stay),Interface skin (terminal colors only; meanings and layout stay)
 It counts as a lost campaign.,It counts as a lost campaign.
 JACK IN,JACK IN
+Jack in,Jack in
 KEEP GOING,KEEP GOING
 KILLED,KILLED
 Known intel on this raid. Hold TAB for the full order.,Known intel on this raid. Hold TAB for the full order.
@@ -1347,7 +1348,7 @@ LOCKED,LOCKED
 LOCKER,LOCKER
 LOG [F4],LOG [F4]
 LOST,LOST
-LOST %d HP,LOST %d HP
+LOST %d HP,LOST %d Integrity
 LOST WITH THE OPERATIVE,LOST WITH THE OPERATIVE
 LOST WITH THE RUN,LOST WITH THE RUN
 LV %d,LV %d
@@ -1777,7 +1778,7 @@ Need %d Credits,Need %d Credits
 Needs %d RAM.,Needs %d RAM.
 Needs %d credits (you have %d).,Needs %d credits (you have %d).
 Needs at least 1 RAM.,Needs at least 1 RAM.
-Needs more than %d health.,Needs more than %d health.
+Needs more than %d health.,Needs more than %d Integrity.
 Next,Next
 No Daemons installed (D 0: the badge counts them). Opens the tray.,No Daemons installed (D 0: the badge counts them). Opens the tray.
 No armory there: station an operative there first.,No armory there: station an operative there first.
@@ -1933,7 +1934,7 @@ RAM %d/%d,RAM %d/%d
 RAM FORECAST,RAM FORECAST
 RARE,RARE
 REACH,REACH
-"READOUTS (HP, RAM and the chips)","READOUTS (HP, RAM and the chips)"
+"READOUTS (HP, RAM and the chips)","READOUTS (Integrity, RAM and the chips)"
 READY,READY
 READY . GOES,READY . GOES
 REBEL_CELL v%s // cell uplink,REBEL_CELL v%s // cell uplink
@@ -1973,7 +1974,7 @@ ROUTER,ROUTER
 ROUTER CLEARED,ROUTER CLEARED
 ROUTING  //,ROUTING  //
 RUN,RUN
-RUN HP,RUN HP
+RUN HP,INTEGRITY
 "Rack: fight, then bank Schematics and assets","Rack: fight, then bank Schematics and assets"
 Raid %d reached the cell HQ. No appeal is offered.,Raid %d reached the cell HQ. No appeal is offered.
 "Raid %d, the PURGE, reached the cell HQ. No appeal is offered.","Raid %d, the PURGE, reached the cell HQ. No appeal is offered."
@@ -1990,7 +1991,7 @@ Resistance,Resistance
 Resolution (windowed),Resolution (windowed)
 Resolve speed after SEND IT (hold Fast-forward to speed it up),Resolve speed after SEND IT (hold Fast-forward to speed it up)
 Respin,Respin
-"Rest: patch some HP, or rewire a Firmware chip to another slot","Rest: patch some HP, or rewire a Firmware chip to another slot"
+"Rest: patch some HP, or rewire a Firmware chip to another slot","Rest: patch some Integrity, or rewire a Firmware chip to another slot"
 Restart works inside a fight or a raid.,Restart works inside a fight or a raid.
 Restart works only inside a fight or a raid.,Restart works only inside a fight or a raid.
 Resume,Resume
@@ -2040,7 +2041,6 @@ SLOT +1  %d cr,SLOT +1  %d cr
 SLOWED,SLOWED
 SOLD,SOLD
 SPACE,SPACE
-SPACE  launch,SPACE  launch
 SPIN %s,SPIN %s
 SPIN %s THEN %s,SPIN %s THEN %s
 STAGED,STAGED
@@ -2371,7 +2371,6 @@ Threats here: %s.,Threats here: %s.
 Tick,Tick
 Traits: %s,Traits: %s
 Tritan (blue-weak),Tritan (blue-weak)
-Turn %d,Turn %d
 UNBANKED CR,UNBANKED CR
 UNCOMMON,UNCOMMON
 UNDER CONTROL,UNDER CONTROL
@@ -2426,7 +2425,6 @@ Your stats and achievements stay.,Your stats and achievements stay.
 Your uplink has been reassigned to the commons. Burn-up in progress.,Your uplink has been reassigned to the commons. Burn-up in progress.
 Z,Z
 [ENTER],[ENTER]
-[G],[G]
 a POWER payload can appear,a POWER sticker can appear
 a street to hold,a street to hold
 abandon the campaign [hold ENTER],abandon the campaign [hold ENTER]
@@ -2486,8 +2484,8 @@ hack,hack
 hacker's log,hacker's log
 half power,half power
 handshake ... ok,handshake ... ok
-health %d,health %d
-health %d / %d kept for the street,health %d / %d kept for the street
+health %d,Integrity %d
+health %d / %d kept for the street,Integrity %d / %d kept for the street
 heat,heat
 heat obj.,heat obj.
 heat raised,heat raised
@@ -2507,6 +2505,7 @@ lives (back to HQ),lives (back to HQ)
 locked,locked
 locked link,locked link
 locker full,locker full
+loot log,loot log
 max star,max star
 mini,mini
 move up,move up
@@ -2562,7 +2561,7 @@ repair it . build it out . stock the next raid,repair it . build it out . stock 
 replace support,replace support
 restore %d corrupted sector of /root,restore %d corrupted sector of /root
 restore the net,restore the net
-restore: +%d run health,restore: +%d run health
+restore: +%d run health,restore: +%d Integrity
 restored,restored
 retake: tier easier,retake: tier easier
 round %d . no reroll,round %d . no reroll
@@ -2570,7 +2569,7 @@ route called off,route called off
 "routed: %s, legal, archive","routed: %s, legal, archive"
 routing ... building street_%s,routing ... building street_%s
 routing via border link ... ok,routing via border link ... ok
-run health %d > %d / %d,run health %d > %d / %d
+run health %d > %d / %d,Integrity %d > %d / %d
 salvage kept,salvage kept
 saved to profile,saved to profile
 security ops,security ops

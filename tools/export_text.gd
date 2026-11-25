@@ -32,7 +32,7 @@ func _init() -> void:
 			have[k] = true
 	# PTS1 CB5: the player-facing word PAYLOAD is STICKER everywhere (keys keep their source words)
 	for row in rows:
-		row[1] = TextDb.sticker_word(String(row[1]))
+		row[1] = TextDb.integrity_word(TextDb.sticker_word(String(row[1])))  # PTK1 GL1: the operative's health is Integrity
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return String(a[0]) < String(b[0]))
 	# Keep any translation columns already in the file.
 	var existing := {}
