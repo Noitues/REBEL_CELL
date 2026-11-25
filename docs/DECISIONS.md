@@ -16429,3 +16429,14 @@ designer's rulings and are built in the order listed in that file. Headline ruli
 - Draw rule (CB28): draw whenever the draw or discard pile has cards (reshuffle discard when the draw pile is empty).
 Open, asked on the 2026-11-24 sheet: CB22 exact pointer rule, CB19 health + RAM in the wheel center, CB2 no-tooltip
 design, CB20 the remaining send-it effects.
+
+## PTB1 (2026-11-24): four designer-playtest bugs
+- CB28: `TakeoverRules.draw1` reshuffled the discard only in the draw phase; a draw card played mid-turn (FORTIFY) with an empty draw pile
+  drew nothing. It now reshuffles in every phase (fight RngService stream); no draw only when both piles are empty. The golden replays freeze
+  the prototype page, so they set `TakeoverFightConfig.play_reshuffle = false` (the field defaults true). Tests: test_takeover_ops.
+- CB23: after the NUDGE's SPIN +1 / -1 the played program stayed `held` by index, so the next drawn sticker at that index was carried under the
+  cursor. BFightView._rebuild now drops a hold whose index now holds another card. Test: test_ptb1_fight_input.
+- CB24: ESC with nothing held or dragged emits `menu_requested` (BGame opens the menu; ESC again closes it); ESC while holding / dragging still
+  cancels. Test: test_ptb1_fight_input.
+- NR15: the street rain is the AAA post's rain sheets (slant 0.2, 60..95 px drops). `zr_b4_post` (netrun only) now sets shorter drops
+  (rain1 8..14, rain2 22..36 px) and slant 0.03; `b4_post` scales only the alpha rows by rain_k. Test: test_netrun_b4_street. Crop: D:/rc_tmp/port_b/ptb1/rain.png.

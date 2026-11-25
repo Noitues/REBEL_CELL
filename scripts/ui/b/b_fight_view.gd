@@ -15,6 +15,9 @@ extends BView
 ## 11-01), Tab / Shift+Tab cycle the legal wedges and Enter plays there; Space = COMMIT, Z = ROLLBACK, Esc / right-click = put it back; during the replay any key or click skips it.
 ## Intents: `play:HI[@SEG|@+1|@-1]`, `end`, `undo`, `continue`.
 
+## ESC with nothing held or dragged: the host opens its menu (PTB1 CB24).
+signal menu_requested()
+
 ## SC7a (A4): the wheel sits high so the half-page hand can lie under it; the plates stand either side.
 const CENTER := Vector2(640, 280)
 const R_OUT := 222.0
@@ -102,6 +105,8 @@ var _page_turn: int = -1
 var _page_fs: TakeoverSession = null
 var _flip: PageFlip = null
 var _carry_hi: int = -1
+var _held_prev_idx: int = -1
+var _held_prev_id: int = -1
 var _carrying: bool = false
 var _drag_hi: int = -1
 var _drag_from: Vector2 = Vector2.ZERO
@@ -146,6 +151,12 @@ func _rebuild() -> void:
 	_prev = {"fs": fs, "turn": s.turn, "outcome": s.outcome, "state": s.copy(), "trace": fc["trace"]}
 	if held >= s.deck.hand.size() or s.outcome != "":
 		held = -1
+	# PTB1 CB23: a held program that was played (the SPIN pair plays it without clearing `held`) leaves the next
+	# drawn sticker at its index: the same index with another card in it is not held, it goes to the page.
+	if held >= 0 and held == _held_prev_idx and s.deck.hand[held].id != _held_prev_id:
+		held = -1
+	_held_prev_idx = held
+	_held_prev_id = s.deck.hand[held].id if held >= 0 else -1
 	_backdrop()
 	_wheel = _layer("Wheel", _draw_wheel)
 	_wheel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -1132,7 +1143,10 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	elif k.keycode == KEY_Z:
 		intent.emit("undo")
 	elif k.keycode == KEY_ESCAPE:
-		_drop()
+		if held >= 0 or _carry_hi >= 0:
+			_drop()  # ESC while a sticker is held or dragged cancels it
+		else:
+			menu_requested.emit()  # PTB1 CB24: ESC with nothing in hand opens the menu
 	elif k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER:
 		if hover >= 0:
 			click_wedge(hover)

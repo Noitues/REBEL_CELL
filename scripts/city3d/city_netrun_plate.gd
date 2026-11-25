@@ -466,7 +466,7 @@ func _street_look(pose: Dictionary, sec: Dictionary) -> void:
 static func b4_post(cfg: CityConfig) -> Dictionary:
 	var out: Dictionary = cfg.zr_b4_post.duplicate()
 	for k: String in out:
-		if k.begins_with("aaa_rain") and out[k] is Vector3:
+		if k.begins_with("aaa_rain") and k.ends_with("b") and out[k] is Vector3:  # the alpha rows only (not the count / length rows)
 			var v: Vector3 = out[k]
 			out[k] = Vector3(v.x * cfg.zr_b4_rain_k, v.y, v.z)
 	if out.get("zr_fog") is Vector4:

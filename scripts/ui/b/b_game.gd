@@ -674,6 +674,9 @@ func open_workshop(tab: String) -> void:
 
 ## Opens the menu (S8b `BMenuScreen`: new / restart / save / load / resume / quit) over the shown screen.
 func open_menu() -> void:
+	if overlay != null and is_instance_valid(overlay) and overlay.name == "MenuOverlay":
+		_close_overlay()  # PTB1 CB24: ESC again closes the menu it opened
+		return
 	_close_overlay()
 	var menu: Control = (_res(MENU_PATH) as PackedScene).instantiate()
 	menu.name = "MenuOverlay"

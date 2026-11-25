@@ -69,6 +69,17 @@ func test_b4_rain_and_haze_scale() -> void:
 	assert_eq((cfg.zr_b4_post["aaa_rain1b"] as Vector3).x, (low.zr_b4_post["aaa_rain1b"] as Vector3).x, "the config itself is never changed")
 
 
+func test_street_rain_is_short_and_near_vertical() -> void:
+	## PTB1 NR15: the street camera's rain: counts and lengths are not scaled by rain_k, streaks are short, the slant small.
+	var low := cfg.duplicate() as CityConfig
+	low.zr_b4_rain_k = 0.0
+	var q: Dictionary = CityNetrunPlate.b4_post(low)
+	assert_eq((q["aaa_rain2"] as Vector3), (cfg.zr_b4_post["aaa_rain2"] as Vector3), "the length row stays with rain off")
+	assert_lt((q["aaa_rain2"] as Vector3).z, 40.0, "the big layer's streaks are short")
+	assert_lt((q["aaa_rain1"] as Vector3).z, 20.0)
+	assert_lt(absf((q["aaa_rain_fall"] as Vector2).y), 0.05, "near vertical")
+
+
 func test_room_states_follow_the_route() -> void:
 	var s: StreetState = _street(2)
 	_walk(s, 3)
