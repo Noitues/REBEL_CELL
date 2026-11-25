@@ -60,12 +60,12 @@ static func ptrs(s: TakeoverState) -> Array:
 
 
 ## Page `draw1(s)`: one card from the END of the draw pile. An empty pile takes the discard sorted by id
-## and shuffled on the fight stream, but not during the play phase unless draw() runs. False when nothing
+## and shuffled on the fight stream, in every phase unless cfg.play_reshuffle is off (PTB1 CB28). False when both piles are empty, nothing
 ## could be drawn. A first junk card with the draw_junk trigger of an implant (FILTER) is exhausted instead.
 static func draw1(s: TakeoverState, C: TakeoverContent) -> bool:
 	var dk: TakeoverDeckState = s.deck
 	if dk.draw.is_empty():
-		if dk.discard.is_empty() or (s.ph == "play" and not s.drawing):
+		if dk.discard.is_empty() or (s.ph == "play" and not s.drawing and not s.cfg.play_reshuffle):
 			return false
 		var disc: Array = ProtoNum.sort_total(dk.discard, func(c: TakeoverCardState) -> int: return c.id)
 		s.rng.shuffle(disc)

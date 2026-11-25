@@ -115,6 +115,30 @@ func test_draw_energy_guard() -> void:
 	assert_eq(int(s.guard[0]), 2)
 
 
+func test_play_phase_draw_reshuffles_the_discard_when_the_draw_pile_is_empty() -> void:
+	## PTB1 CB28: a draw card played mid-turn draws from the discard (shuffled on the fight stream) when the draw pile is empty.
+	s.ph = "play"
+	s.drawing = false
+	s.deck.discard.append_array(s.deck.draw)
+	s.deck.draw = []
+	var total: int = s.deck.discard.size() + s.deck.hand.size()
+	var h0: int = s.deck.hand.size()
+	_run([{"op": "draw", "n": 1}], _x())
+	assert_eq(s.deck.hand.size(), h0 + 1, "one card drawn from the shuffled discard")
+	assert_eq(s.deck.discard.size() + s.deck.draw.size() + s.deck.hand.size(), total, "no card lost")
+	assert_true(s.deck.discard.is_empty(), "the discard went into the draw pile")
+
+
+func test_play_phase_draw_with_both_piles_empty_draws_nothing() -> void:
+	s.ph = "play"
+	s.drawing = false
+	s.deck.draw = []
+	s.deck.discard = []
+	var h0: int = s.deck.hand.size()
+	_run([{"op": "draw", "n": 2}], _x())
+	assert_eq(s.deck.hand.size(), h0)
+
+
 func test_draw_to_and_until_kind() -> void:
 	var n: int = s.deck.hand.size()
 	_run([{"op": "draw_to", "n": n + 2}], _x())

@@ -2660,7 +2660,10 @@ func tier_for(city_quality: int) -> int:
 @export var zr_b4_rain_k: float = 1.0
 @export var zr_b4_haze_k: float = 1.0
 @export var zr_b4_post: Dictionary = {"aaa_rain0b": Vector3(0.06, 1.0, 0.6), "aaa_rain1b": Vector3(0.12, 1.0, 1.0),
-	"aaa_rain2b": Vector3(0.22, 3.0, 1.6), "zr_fog": Vector4(220.0, 1.3, 0.38, 18.0), "zr_fog_col": Vector3(0.2, 0.11, 0.3)}
+	"aaa_rain2b": Vector3(0.22, 3.0, 1.6), "zr_fog": Vector4(220.0, 1.3, 0.38, 18.0), "zr_fog_col": Vector3(0.2, 0.11, 0.3),
+	# PTB1 NR15: the street camera's rain reads as rain, short near-vertical streaks (the plate's 60..95 px sheet at slant 0.2 read as
+	# long diagonal strokes over the signs): shorter drops in the two big layers, fall (px/s) as the plate, slant 0.03
+	"aaa_rain1": Vector3(1800.0, 8.0, 14.0), "aaa_rain2": Vector3(60.0, 22.0, 36.0), "aaa_rain_fall": Vector2(1400.0, 0.03)}
 ## B4 room state light (BStreetView._sync_rooms3d): the next rooms back-lit (`next_k` x the lit energy), the hovered `hover_k`;
 ## the rooms ahead half-lit (`ahead_open` of the wall cut, `ahead_k` x the energy); the cut-off rooms shown closed and dark
 ## (`cut_k` x the energy, the hatch over them in the marks); B4's ground-row clip fix: a section-slot room's back emission x

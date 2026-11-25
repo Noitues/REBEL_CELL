@@ -10,6 +10,9 @@ var elite: bool = false
 var boss: bool = false
 var energy: int = 0
 var hand: int = 0
+## PTB1 CB28 (designer 2026-11-24): a draw card played mid-turn shuffles the discard into an empty draw pile. False only
+## in the golden replays, which freeze the prototype page (it did not reshuffle in the play phase).
+var play_reshuffle: bool = true
 var counter: int = 0
 var hp_bonus: int = 0
 var flip_hp: int = 0
