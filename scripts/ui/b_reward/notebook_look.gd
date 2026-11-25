@@ -295,6 +295,21 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var sheet_sticker_box: Vector2 = Vector2(104, 76)
 @export var sheet_cell_gap: float = 10.0
 
+@export_group("Closed notebook")
+## PTN1 CY8: the closed composition notebook (ClosedNotebook): its size, tilt on the desk, the lift under the mouse, the shadow's
+## offset, the marbled cover's dark base and tint, the cloth spine's width and colour, the label's share of the cover and the
+## title's type step.
+@export var closed_size: Vector2 = Vector2(112, 88)
+@export var closed_tilt_deg: float = 3.0
+@export var closed_lift_px: float = 4.0
+@export var closed_shadow_offset: Vector2 = Vector2(4, 5)
+@export var closed_cover: Color = Palette.NO_TINT
+@export var closed_cover_tint: Color = Palette.NO_TINT
+@export var closed_spine: Color = Palette.NO_TINT
+@export var closed_spine_w: float = 14.0
+@export var closed_label_share: Vector2 = Vector2(0.92, 0.5)
+@export var closed_word_step: int = 20
+
 static var _shared: NotebookLook = null
 
 

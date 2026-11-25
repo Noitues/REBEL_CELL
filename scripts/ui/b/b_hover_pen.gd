@@ -11,10 +11,11 @@ const TAG := "hover"
 ## Lays the hover pen of `word` round `centre` (host px) with loop radii `radii`, in `bounds` (the frame the word stays inside),
 ## into `pen` as one pass: `keep` is every other mark's key the set holds (they are laid again by `begin`/`end`: pass the keys so
 ## a caller with other marks can lay its own first; an empty list means the hover is the set's only owner).
-static func lay(pen: PencilSet, tag: String, word: String, centre: Vector2, radii: Vector2, bounds: Rect2, ink: GreasePencilMark.Ink) -> void:
+static func lay(pen: PencilSet, tag: String, word: String, centre: Vector2, radii: Vector2, bounds: Rect2, ink: GreasePencilMark.Ink, loop: bool = true) -> void:
 	var look: DefaceLook = DefaceLook.shared()
 	var r2 := Vector2(radii.x + look.hover_loop_pad_px, radii.y + look.hover_loop_pad_px)
-	pen.circle("%s_loop" % tag, centre, r2, ink, look.hover_seed)
+	if loop:  # PTN1 NR19: a street room is already outlined as a rectangle: its hover is the word and the arrow only
+		pen.circle("%s_loop" % tag, centre, r2, ink, look.hover_seed)
 	var sz: Vector2 = PencilSet.word_size(word, look.hover_word_step)
 	var geo: Dictionary = layout(centre, r2, sz, bounds, look)
 	pen.word("%s_word" % tag, word, geo["word_at"], look.hover_word_step, ink)

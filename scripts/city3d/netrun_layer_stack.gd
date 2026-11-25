@@ -317,9 +317,8 @@ func _lay_marks() -> void:
 	for r: Dictionary in s.get("rooms", []):
 		var pr: Rect2 = room_px(r)
 		room_rects.append(pr)
-		if int(r.get("id", -1)) == hover:
-			outlines.append({"state": "next" if String(r.get("state", "")) != "current" else "walked",
-				"rect": Rect2(pr.position * inv, pr.size * inv)})
+		if screen.intersects(pr):  # PTN1 NR19: every room outlined by its state (the boss rack included, never circled)
+			outlines.append({"state": _outline_state(r), "rect": Rect2(pr.position * inv, pr.size * inv)})
 		var t: Dictionary = _tag_of(r)
 		if t.is_empty():
 			continue
@@ -336,6 +335,18 @@ func _lay_marks() -> void:
 	marks.lay(routes, outlines, tags, Rect2(Vector2.ZERO, canvas * inv), room_rects)
 
 
+## PTN1 NR19: the pen state of room `r`'s outline: visited yellow, past unvisited / unreachable gray, next orange, ahead white.
+static func _outline_state(r: Dictionary) -> String:
+	if bool(r.get("cut", false)):
+		return "past"
+	match String(r.get("state", "")):
+		"walked", "current":
+			return "visited"
+		"next":
+			return "next"
+	return "ahead"
+
+
 ## Room `r`'s sticker by its state (or its explicit `tag`): {} for none.
 func _tag_of(r: Dictionary) -> Dictionary:
 	if r.has("tag"):
@@ -348,7 +359,7 @@ func _tag_of(r: Dictionary) -> Dictionary:
 			y["kind"] = "you"
 			return y
 		"next":
-			if int(r.get("n", 0)) > 0:
+			if int(r.get("n", 0)) > 0:  # PTN1 NR16: the sticker names the room, no number
 				var p: Dictionary = (tg.get("pick", {}) as Dictionary).duplicate()
 				p["kind"] = "pick"
 				p["number"] = int(r["n"])

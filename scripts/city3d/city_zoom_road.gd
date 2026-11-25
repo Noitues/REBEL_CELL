@@ -44,6 +44,8 @@ func setup(view: CityView3D) -> void:
 	_mat.set_shader_parameter(&"refl_gain", _cfg.zr_refl_gain)
 	_mat.set_shader_parameter(&"refl_smear", _cfg.zr_refl_smear)
 	_mat.set_shader_parameter(&"refl_warp", _cfg.zr_refl_warp)
+	_mat.set_shader_parameter(&"refl_fres_min", _cfg.zr_refl_fres_min)
+	_mat.set_shader_parameter(&"refl_fres_pow", _cfg.zr_refl_fres_pow)
 	_mat.set_shader_parameter(&"plate_every", _cfg.zr_plate_every_bu)
 	_mat.set_shader_parameter(&"pave_bu", _cfg.zr_pave_w_bu)
 	_mat.render_priority = 1

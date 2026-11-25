@@ -54,7 +54,7 @@ func _lay_pen(routes: Array, outlines: Array) -> void:
 			continue
 		var st: StringName = StringName(String(r["state"]))
 		pen.stroke("route_%d" % i, [PencilShapes.hand_route(pts, 11 + i * 7, w)] as Array[PackedVector2Array],
-			NetrunB4Marks.pen_ink(st), PencilSet.AUTO, 0.0, NetrunStreetInk.is_dashed(st), 11 + i * 7)
+			ink_of(st), PencilSet.AUTO, 0.0, NetrunStreetInk.is_dashed(st), 11 + i * 7)
 	for i in outlines.size():
 		var o: Dictionary = outlines[i]
 		var rr: Rect2 = (o["rect"] as Rect2).grow(w * 0.8)
@@ -64,9 +64,22 @@ func _lay_pen(routes: Array, outlines: Array) -> void:
 		var pieces: Array[PackedVector2Array] = clip_out(PencilShapes.hand_route(loop, 41 + i * 13, w), sticker_rects(w))
 		if pieces.is_empty():
 			continue
-		pen.stroke("outline_%d" % i, pieces, NetrunB4Marks.pen_ink(StringName(String(o["state"]))), PencilSet.AUTO, 0.0,
+		pen.stroke("outline_%d" % i, pieces, ink_of(StringName(String(o["state"]))), PencilSet.AUTO, 0.0,
 			false, 41 + i * 13)
 	pen.end()
+
+
+## PTN1 NR19: the pen ink of a route / outline state: visited yellow, past (behind us, unreachable) gray, next orange, ahead
+## white. Pure.
+static func ink_of(st: StringName) -> GreasePencilMark.Ink:
+	match st:
+		&"visited":
+			return GreasePencilMark.Ink.PLAN
+		&"past":
+			return GreasePencilMark.Ink.GRAY
+		&"next":
+			return GreasePencilMark.Ink.PLAN_NETRUN
+	return GreasePencilMark.Ink.NOTE
 
 
 ## The placed stickers' rects in this overlay's px (their turned and scaled corners' bounds), grown `grow` px.
@@ -117,36 +130,18 @@ static func clip_out(pts: PackedVector2Array, holes: Array[Rect2], step: float =
 func _sticker(t: Dictionary) -> Control:
 	match String(t["kind"]):
 		"pick":
-			# spike 4: the ChoiceSticker plate on a die-cut backing (the VinylSticker's white cut edge and shadow), tilted
-			# about its centre, alternating by number, so it reads as a sticker, not a plate
-			var holder := Control.new()
-			holder.name = "PickSticker%d" % int(t["number"])
-			holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			holder.set_meta(&"pick", true)
-			holder.set_meta(&"edge", float(t.get("cut_px", 4.0)))
-			var back := Panel.new()
-			back.name = "CutEdge"
-			back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var sb := StyleBoxFlat.new()
-			sb.bg_color = t.get("cut_col", Palette.PAPER)
-			sb.set_corner_radius_all(int(t.get("cut_radius", 7)))
-			sb.shadow_color = Palette.SHADOW
-			sb.shadow_size = 4
-			sb.shadow_offset = Vector2(2.0, 3.0)
-			back.add_theme_stylebox_override(&"panel", sb)
-			holder.add_child(back)
-			var b := Button.new()
-			b.name = "Pick%d" % int(t["number"])
-			b.text = String(t["text"])
-			b.focus_mode = Control.FOCUS_NONE
-			b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			b.theme = ChoiceSticker.theme_for(Settings.text_scale)
-			b.theme_type_variation = ChoiceSticker.TYPE
-			b.add_child(ChoiceSticker.new(int(t["number"]), Settings.text_scale))
-			holder.add_child(b)
-			var tl: float = float(t.get("tilt", -3.0)) * (1.0 if int(t["number"]) % 2 == 1 else -1.0)
-			holder.rotation = deg_to_rad(tl)
-			return holder
+			# PTN1 NR16: the room's word only (no number), black on yellow vinyl, tilted about its centre alternating by number
+			var pv := VinylSticker.new()
+			pv.name = "PickSticker%d" % int(t["number"])
+			pv.text = String(t["text"])
+			pv.fill = VinylSticker.Fill.YELLOW
+			pv.font_step = int(t.get("step", UiTheme.HEADING))
+			pv.seed = int(t.get("seed", 1)) + int(t["number"])
+			pv.lifted_corner = VinylSticker.Lift.TOP_RIGHT
+			pv.rest_curl = float(t.get("curl", 0.0))  # flat: a peeled corner would cover the last letter
+			pv.tilt_deg = float(t.get("tilt", -3.0)) * (1.0 if int(t["number"]) % 2 == 1 else -1.0)
+			pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			return pv
 		_:
 			var v := VinylSticker.new()
 			v.name = "Sticker_" + String(t["text"]).replace(" ", "_")

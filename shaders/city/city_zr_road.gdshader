@@ -19,6 +19,10 @@ uniform vec2 gutter = vec2(0.3, 0.3);
 uniform float refl_gain = 0.9;
 uniform float refl_smear = 3.0;
 uniform float refl_warp = 0.15;
+// PTN1 NR18: a puddle is glossy and clear (the road shows through); it mirrors the sky only at grazing angles. `refl_fres_min` is
+// the mirror's strength looking steeply down (Fresnel at the surface normal), `refl_fres_pow` how fast it rises toward grazing.
+uniform float refl_fres_min = 0.05;
+uniform float refl_fres_pow = 2.0;
 uniform vec2 refl_texel = vec2(0.0020833, 0.0037037);
 uniform float plate_every = 7.5;
 uniform vec3 asphalt = vec3(0.0065, 0.0045, 0.011);
@@ -134,7 +138,7 @@ void fragment() {
 		}
 	}
 	vec3 vdir = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
-	float fres = 0.25 + 0.75 * pow(1.0 - clamp(abs(vdir.y) * 3.0, 0.0, 1.0), 2.0);
+	float fres = refl_fres_min + (1.0 - refl_fres_min) * pow(1.0 - clamp(abs(vdir.y) * 3.0, 0.0, 1.0), refl_fres_pow);
 	col += refl * refl_gain * gloss * fres * (0.55 + 0.45 * puddle);
 	// the sheen of a wet surface even where nothing is mirrored: a faint violet at the horizon side
 	col += vec3(0.02, 0.01, 0.04) * gloss * fres;

@@ -633,7 +633,8 @@ func _kit_compose(s: StreetState, log: bool) -> void:
 	var rooms: Array = []
 	for nd in s.nodes():
 		var st: String = "ahead"
-		match BStreetStage.ring(s, nd.id, reach):
+		var ring_of: int = BStreetStage.ring(s, nd.id, reach)
+		match ring_of:
 			BStreetStage.Ring.YOU:
 				st = "current"
 			BStreetStage.Ring.NEXT:
@@ -642,7 +643,7 @@ func _kit_compose(s: StreetState, log: bool) -> void:
 				st = "walked"
 		var typ: String = String(types.get(nd.id, ""))
 		rooms.append({"id": nd.id, "type": typ, "name": BWords.node_word(nd.type) if typ != "" else "",  # PTC1: the node's own word
-			"kind": String(kinds.get(nd.id, "")), "state": st,
+			"kind": String(kinds.get(nd.id, "")), "state": st, "cut": ring_of == BStreetStage.Ring.CUT,  # PTN1 NR19: cut = past, unvisited
 			"open": open_ids.has(nd.id), "crew": st == "current" or cfg.zr_e_kit_crew_types.has(String(types.get(nd.id, "")))})
 	# PERF3: the composer is pure: its input (the layout's columns and cells, the rooms and their states, the links, the run's
 	# buildings and plan) seen again gives the kept result (each refresh composed twice, ~0.1 s each)
@@ -1578,14 +1579,20 @@ func _lay_room_pen() -> void:
 		_hover_pen = PencilSet.under(self)
 		_hover_pen.name = "HoverPen"
 	var n: StreetNodeState = gs.c.street.node(pen_room) if gs != null and gs.c.street != null and pen_room >= 0 else null
-	if n == null or not _rects.has(pen_room):
+	# PTN1 NR17: no hover words on a room that already carries a sticker (YOU, the next rooms)
+	if n == null or not _rects.has(pen_room) or has_room_sticker(pen_room):
 		BHoverPen.clear(_hover_pen)
 		return
 	var r: Rect2 = _rects[pen_room]
 	_hover_pen.begin()
 	BHoverPen.lay(_hover_pen, BHoverPen.TAG, BWords.node_word(n.type), r.get_center(), r.size * 0.5, Rect2(Vector2.ZERO, _view_size()),
-		GreasePencilMark.Ink.PLAN_NETRUN)
+		GreasePencilMark.Ink.PLAN_NETRUN, false)
 	_hover_pen.end()
+
+
+## PTN1 NR17: whether room `id` wears a sticker (the room we stand in and the next rooms: the stage's YOU / room-word stickers).
+func has_room_sticker(id: int) -> bool:
+	return gs != null and gs.c.street != null and (id == gs.c.street.pos or next_ids().has(id))
 
 
 ## Hovers room `id` (only a next room lights; -1 = none).
