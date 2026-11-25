@@ -29,6 +29,10 @@ uniform vec3 taillight = vec3(1.0, 0.15, 0.12);
 // Street cars (a negative streak marks a car showing its tail): the night head light.
 uniform vec3 street_head = vec3(1.0, 0.93, 0.78);
 uniform bool street = false;
+// LIFE4: the netrun street's cut (world x, z of a point on the frontage, then the unit x, z toward it): a car on the camera's side more than cut_bu in front of the line is not drawn (cut_on).
+uniform bool cut_on = false;
+uniform vec4 cut_line = vec4(0.0);
+uniform float cut_bu = 0.0;
 // Art variant (CityTrafficCorp): COLOR is the car's corporation colour; the head light is it lerped toward white, the tail light its hue at `corp_tail_value` / `corp_tail_sat`.
 uniform bool corp_mode = false;
 uniform float corp_head_value = 0.55;
@@ -83,6 +87,9 @@ void vertex() {
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz;
 	v_part = CUSTOM0.x;
 	v_fade = smoothstep(0.0, end_fade, s) * smoothstep(0.0, end_fade, 1.0 - s);
+	if (cut_on && dot(p.xz - cut_line.xy, cut_line.zw) < -cut_bu) {
+		v_fade = 0.0;
+	}
 }
 
 vec3 corp_hsv(vec3 c, float val) {
@@ -132,6 +139,9 @@ void fragment() {
 	} else {
 		c = lane * gain * 1.2;
 		a = 0.8;
+	}
+	if (v_fade <= 0.0) {
+		discard;
 	}
 	ALBEDO = c;
 	ALPHA = a * v_fade;

@@ -94,6 +94,12 @@ const BAND_LOOKS := 4
 ## streak sizes (BU), the night head / tail colours.
 @export var street_min_traffic: float = 0.2
 @export var street_gap: float = 9.0
+## LIFE4 (designer 2026-11-24, the city looks alive everywhere): the netrun street shows the sky-lane cars and the street cars (the street cars off the
+## section's cut foreground, CityMotionLayers.set_street_cut); the title's whole-city pose keeps the street and sky-lane cars in its life scene.
+@export var netrun_traffic: bool = true
+## LIFE4: the street cars stop this many times the flatten cut's depth in front of the netrun frontage (1 = the cut itself, 0 = the line; more = cars on the road in front).
+@export var netrun_cut_scale: float = 3.0
+@export var title_traffic: bool = true
 ## A street car's place in its slot wanders by up to this share of a gap.
 @export var street_jitter: float = 0.3
 @export var street_height: float = 0.5

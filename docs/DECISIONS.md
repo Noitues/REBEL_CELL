@@ -16368,3 +16368,25 @@ Test: tests/unit/test_life1_overlay.gd (matte shader code, knobs, nodes joining 
 Designer 2026-11-24, after the LIFE2 census (netrun street: streaks and rain only; title: water and signs, no traffic):
 "Yes bring them in". Ruling: street cars and sky-lane cars show on the netrun street and in the title city (city alive
 everywhere). Built as LIFE4 (brief docs/handoff/dense3/briefs/LIFE4.md); timings stay within the PERF4 + 10 % A/B gate.
+
+## 2026-11-24 LIFE4: traffic on the netrun street and in the title city
+
+Ruling: designer 2026-11-24 "Yes bring them in" (the city looks alive everywhere). Built:
+(1) Netrun street. Why the street cars were hidden: their neon bodies drove the camera side's roads as bright bars over the section's cut
+(CityZoomStreet._cars); the sky cars were off in the netrun view (ART-7, bible 4.1). Now both show (CityMotionConfigData `netrun_traffic`), and the
+street / deck cars carry a cut: sky_car.gdshader `cut_on / cut_line / cut_bu`, the flatten line of CityZoomStreet.set_flatten, depth `cut_bu` x
+`netrun_cut_scale` (3.0); a car on the camera's side of it is not drawn (CityMotionLayers.set_street_cut). Found on the way: the street city's motion
+layers arrive after the staged build, after set_flatten had hidden the traffic / sky layers for good; CityZoomStreet.refresh_traffic (called from
+set_flatten and from CityViewMotion._wire_layers) now settles the rule when they arrive. Probe: LIFE4ST traffic true, sky true, cut_on true.
+(2) Title. The baked life scene already held the street and deck cars; the sky-lane cars were hidden at the title's zoom by CityViewMotion's plan-zoom rule
+(0.15 BU per px). The bake lifts it for the cars only (CityMotionLayers.set_plan_hide(0), `title_traffic`; the lane guide dots stay hidden) and
+title_life.scn was rebaked (title_city.png untouched). WHOLE_HIDE no longer applies with `title_traffic` (whole_pose was never set anywhere).
+(3) Test: tests/unit/test_life4_traffic.gd (fast); test_city_motion's netrun transit assertion now expects sky cars.
+(4) Sheet D:/rc_tmp/port_b/life4/life4_sheet.png (title, netrun street screen, netrun street city picture; A / B 1.2 s / difference x6). Title: moving
+sky-lane car streaks across the sky (diff). Street: the street frame is a plaza and a crosswalk (no lane in the near road), so the cars are the few on the
+far cross streets (a handful of colored streaks in the difference at the left); the rooms cover most of the city on the screen. Designer's call whether the street
+wants more cars in frame (raise `netrun_cut_scale`, or a lane through the plaza).
+(5) Timing A/B (ruling 2A, probe --seed=7, 1920x1080, PERF4 base vs this branch, two runs of this branch, mean ms): title_idle 1.7 -> 1.5 / 1.9, street_idle 30.4 -> 29.5 / 32.2,
+fight_idle 18.4 -> 7.5 / 8.2, reward_idle 16.7 -> 5.4 / 5.3, map_steady 18.5 -> 12.6 / 12.7. OVER base + 10 % in the map-to-street jack-in phase only: map_to_street 28.0 -> 72.6 / 78.8
+(same 10.7 s of wall time in fewer, longer frames: gpu 5.4 -> 10.4, draws 1718 -> 3898), back_to_map +17 % / +12 %, noisy otherwise. Not resolved: whether the cars drawn during the
+zoom or the staged build is the cost (next step: the probe run with `netrun_traffic` false).
