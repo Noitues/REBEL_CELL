@@ -101,3 +101,50 @@ Status: RULING = designer directive, build it; ASK = needs a call (sheet below);
 | IM1 | Every page showing an implant chip (reward, stash box, shop): a post-it tucked slightly under the chip with its description in handwriting | RULING |
 | IM2 | Implant tags = masking-tape strips on the chip just under its letter, tag word in black ink | RULING |
 Build order: IM1 + IM2 go with step 5 (reward notebook + stash).
+
+## Designer review 2026-11-25 (PTR1 + PTC1 sheets; DECISIONS "Designer review 2026-11-25")
+Answers to the open question: NUDGE is immediate (the wheel turns as the sticker lands; rules and turn order unchanged).
+Perf A/B for PTC1 skipped by the designer (machine not quiet).
+
+| Id | Target state | Kind |
+|---|---|---|
+| CY6 | City view lighter still (PTC1's lift was not enough) | RULING |
+| CY7 | The hills at the left and top-left of the city become mountains; no city elements (towers, roads, lights) on them | RULING |
+| CY8 | The white "Slap Stack" scrap on the city screen becomes a closed composition notebook titled "ROSTER" in graffiti | RULING |
+| PN1 | Slap Stack page text (sticker descriptions) in a colored grease pen, not black; color picked from the 10-swatch sheet (D:/rc_tmp/port_b/pen_colors/pen_colors_sheet.png) | RULING (color pending) |
+| PN2 | The "x2" counts on Slap Stack pages stay black | RULING |
+| NR16 | Netrun room stickers: no number, words only, black on yellow | RULING |
+| NR17 | No hover words on rooms that already carry a sticker; every written pen word about 50 % bigger | RULING |
+| NR18 | Jack-in zoom: the black splotches are road puddle reflections of the dark sky. Puddles become glossy clear (the road shows through); reflections only at grazing angles (like the netrun street camera) | RULING |
+| NR19 | Netrun map pen: each room outlined as a rectangle; pen paths between every pair of connected rooms, ALL paths shown. Paths: behind us / unreachable gray, next orange, future reachable white. Room outlines: visited yellow, past unvisited / unreachable gray, next reachable orange, future reachable white. The boss server rack is not circled | RULING |
+| NR20 | Room hover = pen room type + arrow, removed on unhover (restates NR2/NR3; with NR17) | RULING |
+| MF1 | Mainframe (shop): no deck strip at the bottom; a closed composition notebook "SLAP STACK" there, click opens it to the deck pages | RULING |
+| MF2 | Pegboard: two rows of stickers for sale, smaller stickers | RULING |
+| MF3 | No black circles anywhere in the game (standing) | RULING |
+| MF4 | No pen circle over a "FREE" tag; the tag stands alone | RULING |
+| MF5 | Remove the "1 FREE MOVE" panel. New UPGRADE sticker: bought on the pegboard beside the two rows (where the implant sits now) and slapped onto any un-upgraded sticker in the deck (sticker on sticker) | RULING (rules change) |
+| MF6 | Implants move to a cardboard box of parts (like the stash box) where the "1 FREE MOVE" panel was | RULING |
+| HQ1 | WORKSHOP: remove "+1 STAR 20 cr"; add a STAR sticker to the device stickers; remove the pen circle + 20 under each sticker; grease pen "20 Credits" beside the WORKSHOP sticker | RULING |
+| HQ2 | CITY SERVICES: services as stickers, not text rows; credit cost un-circled and bigger; READY becomes a big pen checkmark (or the cost in pen) | RULING |
+| HQ3 | WEAPON ORDER: designer does not understand it; explained 2026-11-25, redesign after his call | QUESTION |
+| HQ4 | /root wheel: more texture in the wedges, animated like Matrix code rain (scrolling ASCII of varied brightness) | RULING |
+| HQ5 | BUILD and DEPOT / VAULT: explained 2026-11-25, redesign after his call | QUESTION |
+| HQ6 | Remove the NEXT RAID panel | RULING |
+| HQ7 | CREW panel: extends down into NEXT RAID's area; shows all 4 crew slots, empty ones as dotted outlines holding a BOT icon | RULING |
+| HQ8 | TALENTS button becomes DOSSIER: info on every operative, talent, weapon, sticker ... (selecting a crew member already shows its talents) | RULING |
+| HQ9 | RECRUIT leaves the HQ. Recruiting is a reward for completing a netrun, on its own netrun-complete reward screen (operatives, upgraded implants, weapons, raid / game-wide upgrades; never single stickers) | RULING (rules change; design to propose) |
+| HQ10 | HQ STASH door (weapons + roster): designer asked what it is; explained 2026-11-25 (name clashes with the netrun STASH box) | QUESTION |
+| RW14 | Reward post-its: sized to their text, fewer words (keywords + tags), slightly tilted; "IMPLANT" line loses " - TAKE 1 OF 2"; an "OR" between the implant options | RULING |
+| RW15 | Hacker's log: no CHALLENGES line (the rules have no challenges) | RULING |
+| RW16 | Hacker's log: no SEGMENTS HELD line | RULING |
+| RW17 | OVER CAP: designer asked what it is; explained 2026-11-25 | QUESTION |
+| ST2 | Stash: NOT on the notebook. Looking down into an open cardboard box (flaps showing, slightly angled), the front barely seen with big black "STASH" partly legible; floor tile around it. Inside: a pile of implants, randomly rotated and stacked, the offered one on top with its post-it; a torn composition page leaning on the pile with ONE UPGRADE sticker (balance change: applied to any un-upgraded sticker, as MF5); a tilted first-aid kit lower left. Hover any option: pen circle + words ("Implant", "Upgrade", "Heal Integrity") | RULING (rules change) |
+| GL1 | Operative HP is called Integrity everywhere | RULING |
+| CB29 | NUDGE arrows: a plain arc with an arrowhead, not sickle shaped. NUDGE is immediate (answers the open question) | RULING |
+| CB30 | Forecast: (1) damage arrows from the source wedge icon to the target wedge number; (2) damage written "-2" beside the number, as large as the wedge value; (3) remove the yellow words; (4) statuses: arrow icon to icon, status name + "x1" in bigger letters; (5) lost wedge = a big red X; (6) gained wedge = a big green circle around it; (7) block: no shimmer; the block sticker lifts and runs into the incoming damage arrow, rebounds with its new value if it survives, tears in two and dissolves to bits if overcome (SEND IT animation); (8) block forecast = blue line from source icon to target wedge name + blue "BLOCK x3" | RULING |
+| CB31 | Hub: (1) wider green integrity ring, its right-most 3 units replaced by "25/27"; (2) wider RAM ring, clearer segment gaps, right middle reserved for "2/3"; (3) remove CORP SPIN in the center; (4) the center number is the TURN number, number only, a bit smaller; (5) remove the pen TURN above SEND IT | RULING |
+
+Build order (coordinator, one agent at a time): A combat (CB29, CB30 1-6 + 8, CB31, GL1, PN2, MF3 sweep) -> B city + netrun (CY6, CY7,
+CY8, NR16, NR17, NR19, NR20, NR18) -> C UPGRADE sticker rule (MF5 rule + ST2 rule, rules agent) -> D reward + stash (RW14-16, ST2)
+-> E mainframe (MF1-MF6) -> F HQ (HQ1, HQ2, HQ4, HQ6-HQ8) -> then the 2026-11-24 order: NR1 branching (rules), cinematics,
+send-it animations (with CB30.7), life + underground, rules (CB22, CY3, HQ9 netrun-complete reward). PN1 waits on the color.

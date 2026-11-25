@@ -16560,3 +16560,22 @@ CB14: the fight view draws the forecast only on hover, from core's TakeoverForec
 - PTR1 fixes: the post-it says the implant's name once (`ImplantChipDress.description` strips the content text's own "<name>:" prefix); its height is
   measured at the wrap width (the text ran past the paper); `b_reward_screen.ROW_GAP` 22 -> 34 so a lifted sticker stays clear of the next row's word.
 - Tests: `test_ptc1_hover_zoom` (new, fast), `test_s8b_hq_flow` (pen price). Capture: `tools/b_capture/b_ptc1_capture.tscn`.
+
+
+## 2026-11-25 Designer review 2026-11-25 (PTR1 + PTC1 sheets: city, netrun map, mainframe, HQ, reward, stash, combat forecast, hub)
+Designer's review of the two sheets, recorded item by item with ids in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md section
+"Designer review 2026-11-25" (CY6-CY8, PN1-PN2, NR16-NR20, MF1-MF6, HQ1-HQ10, RW14-RW17, ST2, GL1, CB29-CB31). Key rulings in his words:
+- NUDGE: "Nudge should also be an immediate effect, not at SEND IT." Closes the open question: the wheel turns as the sticker lands; the
+  END TURN spin rule is unchanged.
+- "No black circles, pretty much ever in the game." (standing look rule; added to STANDING_RULES Look)
+- UPGRADE sticker (rules change): "make a sticker that is 'UPGRADE' and we can then slap it on any of our un-upgraded stickers. So sticker on
+  sticker." Sold on the mainframe pegboard; the stash's torn page holds ONE UPGRADE sticker ("This is a balance change").
+- "Notice we call Integrity HP for operatives. Let's make that Integrity."
+- "RECRUIT should be a reward for completing a NETRUN", on a netrun-complete reward screen with "Operatives, Upgraded implants, weapons,
+  etc. Raid related or gamewide upgrades, not individual cards/stickers". Design to be proposed before building.
+- TALENTS becomes DOSSIER ("info for every operative, every talent, every weapon, every sticker, etc"); NEXT RAID panel removed.
+- Challenges: the rules have none (no challenge list in scripts/core); the hacker's log line goes. SEGMENTS HELD goes ("We won, its assumed").
+- Grease pen on Slap Stack pages "not black"; color to pick from a 10-swatch sheet (navy, cobalt, indigo, plum, magenta, teal, forest,
+  burnt orange, umber, slate; red left out as reserved); "x2" stays black.
+- Perf A/B for PTC1 skipped by the designer ("Machine isn't quiet though. Skip perf.").
+Questions answered in chat the same day (redesign waits on his call): WEAPON ORDER, BUILD, DEPOT / VAULT, the HQ STASH door, OVER CAP.
