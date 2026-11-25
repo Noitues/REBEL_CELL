@@ -14,12 +14,20 @@ var out_dir: String = "user://b_capture"
 var seed_n: int = 7
 var game: BGame = null
 var shots: Dictionary = {}
+## `--until=reward`: stop after the first reward screen (the PTS1 sheet: fight, street, reward).
+var until_reward: bool = false
+## `--settle=N`: frames to wait before a non-city shot (the screen transitions and the reward flight need ~200 on a real display).
+var settle_n: int = SETTLE
 
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out_dir = a.substr(6)
+		elif a.begins_with("--settle="):
+			settle_n = int(a.substr(9))
+		elif a == "--until=reward":
+			until_reward = true
 		elif a.begins_with("--seed="):
 			seed_n = int(a.substr(7))
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -33,8 +41,8 @@ func _frames(n: int) -> void:
 		await get_tree().process_frame
 
 
-func _shot(name: String, settle: int = SETTLE) -> void:
-	await _frames(settle)
+func _shot(name: String, settle: int = -1) -> void:
+	await _frames(settle if settle >= 0 else settle_n)
 	var img: Image = get_viewport().get_texture().get_image()
 	img.save_png(out_dir.path_join(name + ".png"))
 	shots[name] = true
@@ -60,6 +68,11 @@ func _map_city_built() -> bool:
 func _run() -> void:
 	await _shot("01_title")
 	game.new_campaign(seed_n)
+	# the windowed game makes the session on a worker behind the loading veil: wait (capped) for it
+	for i in CITY_WAIT_CAP:
+		if game.gs != null:
+			break
+		await get_tree().process_frame
 	game.apply_intent(Driver.next_move(game.gs))
 	await _shot("02_class_pick")
 	for n in MAX_STEPS:
@@ -84,6 +97,8 @@ func _run() -> void:
 			await _fight_shots()
 		elif sc == BCampaignState.SCREEN_REWARD and not shots.has("08_reward") and c.offer.kind != StreetOfferState.K_LOST:
 			await _shot("08_reward")
+			if until_reward:
+				break
 		elif sc == BCampaignState.SCREEN_SAFE and not shots.has("09_mainframe"):
 			await _shot("09_mainframe")
 		elif sc == BCampaignState.SCREEN_EVENT and not shots.has("10_terminal"):

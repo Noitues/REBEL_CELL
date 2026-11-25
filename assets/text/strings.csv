@@ -36,8 +36,8 @@ keys,en
 %d INFECTED cards held: at %d the city is lost. CLEAN an INFECTED card.,%d INFECTED cards held: at %d the city is lost. CLEAN an INFECTED card.
 %d INFECTED cards reached the CITY LOST line (%d),%d INFECTED cards reached the CITY LOST line (%d)
 %d NODES,%d NODES
-%d PAYLOADS,%d PAYLOADS
-%d PAYLOADS UPGRADED,%d PAYLOADS UPGRADED
+%d PAYLOADS,%d STICKERS
+%d PAYLOADS UPGRADED,%d STICKERS UPGRADED
 %d SCHEM.,%d SCHEM.
 %d SCHEMATICS,%d SCHEMATICS
 %d SLICES,%d SLICES
@@ -65,7 +65,7 @@ keys,en
 %d of %d held,%d of %d held
 "%d of %d outcomes of route %s end %s, +%d INFECTED.","%d of %d outcomes of route %s end %s, +%d INFECTED."
 %d of %d sectors intact,%d of %d sectors intact
-%d payloads,%d payloads
+%d payloads,%d stickers
 %d powered,%d powered
 "%d raids queued. A raid leaves the queue at its aftermath, when it is dealt with.","%d raids queued. A raid leaves the queue at its aftermath, when it is dealt with."
 %d sectors at once,%d sectors at once
@@ -288,7 +288,7 @@ A district left DOWN since the last raid is TAKEN and adds an INFECTED card.,A d
 A failed run still moves the Eye.,A failed run still moves the Eye.
 A guard on a beam's path changes this.,A guard on a beam's path changes this.
 A hit on HOME infects a card.,A hit on HOME infects a card.
-A locked payload in your hand blocks it.,A locked payload in your hand blocks it.
+A locked payload in your hand blocks it.,A locked sticker in your hand blocks it.
 "A patrol: loot, Heat and Rank from the run, no objective.","A patrol: loot, Heat and Rank from the run, no objective."
 A personnel     B photo,A personnel     B photo
 A personnel   B note   C photo,A personnel   B note   C photo
@@ -301,7 +301,7 @@ A run is already in progress: finish it first.,A run is already in progress: fin
 A sentry already stands there.,A sentry already stands there.
 "A share code holds a whole plan: target, ICE, city seed, home server and crew.","A share code holds a whole plan: target, ICE, city seed, home server and crew."
 A slot cannot take that kind.,A slot cannot take that kind.
-A unique payload cannot do that.,A unique payload cannot do that.
+A unique payload cannot do that.,A unique sticker cannot do that.
 ABANDON CAMPAIGN,ABANDON CAMPAIGN
 ABANDON RUN,ABANDON RUN
 ABANDONED,ABANDONED
@@ -617,25 +617,25 @@ BILLING,BILLING
 BIN,BIN
 BIN IT,BIN IT
 BImplantData.b_implant_acidtip.display_name,ACID TIP
-BImplantData.b_implant_acidtip.text,Acid tip: the first payload each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS).
+BImplantData.b_implant_acidtip.text,Acid tip: the first sticker each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS).
 BImplantData.b_implant_antibody.display_name,ANTIBODY
 BImplantData.b_implant_antibody.text,Antibody: THROTTLED and JAMMED HAND never land on you.
 BImplantData.b_implant_autodoc.display_name,AUTO-DOC
 BImplantData.b_implant_autodoc.text,Auto-doc: at every END TURN one debuff on you is cleared (BLOCK).
 BImplantData.b_implant_autoloader.display_name,AUTOLOADER
-BImplantData.b_implant_autoloader.text,Autoloader: TURRETs and NODEs that fire from a payload (not a pointer) deal 1 more. Build: FIRE.
+BImplantData.b_implant_autoloader.text,Autoloader: TURRETs and NODEs that fire from a sticker (not a pointer) deal 1 more. Build: FIRE.
 BImplantData.b_implant_backdoor.display_name,BACKDOOR
 BImplantData.b_implant_backdoor.text,"BREACH, OVERLOAD, SPLICE, DAISY CHAIN and SURGE can also target any corp segment with virus, next to yours or not."
 BImplantData.b_implant_blastdoors.display_name,BLAST DOORS
 BImplantData.b_implant_blastdoors.text,Blast doors: a GUARD blocks 1 more hit. Build: BLOCK.
 BImplantData.b_implant_buffered.display_name,BUFFERED CACHE
-BImplantData.b_implant_buffered.text,Buffered cache: the 4th payload you play each turn draws 1 (DRAW).
+BImplantData.b_implant_buffered.text,Buffered cache: the 4th sticker you play each turn draws 1 (DRAW).
 BImplantData.b_implant_capacitor.display_name,CAPACITOR
 BImplantData.b_implant_capacitor.text,Up to 2 unspent energy carries over to your next turn.
 BImplantData.b_implant_chainrx.display_name,CHAIN REACTOR
 BImplantData.b_implant_chainrx.text,Chain reactor: +1 energy for each segment you take (the lever chainImplant). A takeover never fires the segment.
 BImplantData.b_implant_clusterpack.display_name,CLUSTER PACK
-BImplantData.b_implant_clusterpack.text,Cluster pack: the first area payload you play each turn also leaves EXPOSED 1 on every corp segment (SPLASH).
+BImplantData.b_implant_clusterpack.text,Cluster pack: the first area sticker you play each turn also leaves EXPOSED 1 on every corp segment (SPLASH).
 BImplantData.b_implant_cortex.display_name,OVERCLOCKED CORTEX
 BImplantData.b_implant_cortex.text,Overclocked cortex: start every fight with FOCUS 1.
 BImplantData.b_implant_deadman.display_name,DEAD MAN'S SWITCH
@@ -653,23 +653,23 @@ BImplantData.b_implant_etching.text,"Etching acid: CORRODE deals 1 more on every
 BImplantData.b_implant_failsafe.display_name,FAILSAFE
 BImplantData.b_implant_failsafe.text,Corp escalation starts 1 turn later in every fight.
 BImplantData.b_implant_filter.display_name,TRASH FILTER
-BImplantData.b_implant_filter.text,Trash filter: the first junk payload you draw each fight is exhausted instead of joining your hand (and you draw another payload).
+BImplantData.b_implant_filter.text,Trash filter: the first junk sticker you draw each fight is exhausted instead of joining your hand (and you draw another sticker).
 BImplantData.b_implant_fusewire.display_name,FUSE WIRE
 BImplantData.b_implant_fusewire.text,Fuse wire: every DELAYED charge you place goes off 1 END TURN sooner (DELAY).
 BImplantData.b_implant_ghostptr.display_name,GHOST POINTER
 BImplantData.b_implant_ghostptr.text,"Ghost pointer: a teal pointer at the upper right also fires at END TURN, but only for your segments."
 BImplantData.b_implant_gyrostab.display_name,GYRO STABILIZER
-BImplantData.b_implant_gyrostab.text,Gyro stabilizer: NUDGE draws 1 more payload (POINTER).
+BImplantData.b_implant_gyrostab.text,Gyro stabilizer: NUDGE draws 1 more sticker (POINTER).
 BImplantData.b_implant_hairtrigger.display_name,HAIR TRIGGER
 BImplantData.b_implant_hairtrigger.text,"Hair trigger: start every fight with FOCUS 2 and TRACED 1 (the first health you lose is doubled) (CHAIN, FIRE)."
 BImplantData.b_implant_heatsink.display_name,HEATSINK
 BImplantData.b_implant_heatsink.text,Every corp protocol hit and counterattack deals 1 less to your segments.
 BImplantData.b_implant_hollowpoint.display_name,HOLLOW POINT
-BImplantData.b_implant_hollowpoint.text,"Hollow point: payload hits deal +1 on a segment with 3 or less integrity (CHAIN, SPLASH)."
+BImplantData.b_implant_hollowpoint.text,"Hollow point: sticker hits deal +1 on a segment with 3 or less integrity (CHAIN, SPLASH)."
 BImplantData.b_implant_hotstreak.display_name,HOT STREAK
 BImplantData.b_implant_hotstreak.text,Hot streak: when you take your 3rd segment in one turn: +2 energy and draw 2 (once a turn). Build: CHAIN.
 BImplantData.b_implant_ironhide.display_name,IRON HIDE
-BImplantData.b_implant_ironhide.text,"Iron hide: start every fight with PLATING 3, but your hand is 1 payload smaller (BLOCK)."
+BImplantData.b_implant_ironhide.text,"Iron hide: start every fight with PLATING 3, but your hand is 1 sticker smaller (BLOCK)."
 BImplantData.b_implant_ledgerchip.display_name,LEDGER CHIP
 BImplantData.b_implant_ledgerchip.text,Ledger chip: end a turn with 0 energy left and you get +1 energy next turn (ENERGY).
 BImplantData.b_implant_lens.display_name,EXPOSURE LENS
@@ -679,7 +679,7 @@ BImplantData.b_implant_livewire.text,Live wire: the first segment you take each 
 BImplantData.b_implant_longnudge.display_name,LONG NUDGE
 BImplantData.b_implant_longnudge.text,Long nudge: NUDGE shifts the corp spin by 2 instead of 1.
 BImplantData.b_implant_marksman.display_name,MARKSMAN CHIP
-BImplantData.b_implant_marksman.text,Marksman chip: payload hits deal +1 on MARKED segments (MARK).
+BImplantData.b_implant_marksman.text,Marksman chip: sticker hits deal +1 on MARKED segments (MARK).
 BImplantData.b_implant_momcell.display_name,MOMENTUM CELL
 BImplantData.b_implant_momcell.text,Momentum cell: every 3rd segment you take in a fight gives FOCUS 1 (CHAIN).
 BImplantData.b_implant_neural.display_name,NEURAL CACHE
@@ -697,13 +697,13 @@ BImplantData.b_implant_plague.text,Plague vector: your virus ticks on corp segme
 BImplantData.b_implant_plated.display_name,PLATED CHASSIS
 BImplantData.b_implant_plated.text,Plated chassis: start every fight with PLATING 1.
 BImplantData.b_implant_powercell.display_name,POWER CELL
-BImplantData.b_implant_powercell.text,Power cell: POWER payloads cost 1 less (never below 0). Build: POWER.
+BImplantData.b_implant_powercell.text,Power cell: POWER stickers cost 1 less (never below 0). Build: POWER.
 BImplantData.b_implant_primed.display_name,PRIMED
-BImplantData.b_implant_primed.text,Primed: the first payload you play each fight that takes a segment draws 2 payloads.
+BImplantData.b_implant_primed.text,Primed: the first sticker you play each fight that takes a segment draws 2 stickers.
 BImplantData.b_implant_pyre.display_name,PYRE
 BImplantData.b_implant_pyre.text,Pyre: a virus tick deals 1 more on a segment with 3 or more virus (VIRUS).
 BImplantData.b_implant_regulator.display_name,REGULATOR
-BImplantData.b_implant_regulator.text,Regulator: the free-payload limit is gone (zero-cost payloads stay free). Build: ENERGY.
+BImplantData.b_implant_regulator.text,Regulator: the free-sticker limit is gone (zero-cost stickers stay free). Build: ENERGY.
 BImplantData.b_implant_rootaccess.display_name,ROOT ACCESS
 BImplantData.b_implant_rootaccess.text,"Root access: SCRAMBLE, DISARM, SPOOF, LOCKDOWN and STALL draw 1. Build: DISABLE."
 BImplantData.b_implant_shaped.display_name,SHAPED CHARGES
@@ -721,19 +721,19 @@ BImplantData.b_implant_tracker.text,Tracker: every MARKED corp segment takes 1 d
 BImplantData.b_implant_viralload.display_name,VIRAL LOAD
 BImplantData.b_implant_viralload.text,"Viral load: when you take a segment that had virus, each of its corp neighbors gets 1 virus."
 BImplantData.b_implant_zeroday.display_name,ZERO DAY
-BImplantData.b_implant_zeroday.text,Zero day: the first payload you play each turn costs 1 less.
+BImplantData.b_implant_zeroday.text,Zero day: the first sticker you play each turn costs 1 less.
 BJunkData.b_junk_burn.display_name,BURN
-BJunkData.b_junk_burn.text,"Junk. Cannot be played. If it is in your hand at END TURN you lose 1 health, then it goes to the discard. RECYCLE exhausts it for energy and payloads."
+BJunkData.b_junk_burn.text,"Junk. Cannot be played. If it is in your hand at END TURN you lose 1 health, then it goes to the discard. RECYCLE exhausts it for energy and stickers."
 BJunkData.b_junk_deadcode.display_name,DEAD CODE
 BJunkData.b_junk_deadcode.text,"Junk. Cannot be played and does nothing: it only fills a hand slot, then goes to the discard and comes round again. SWEEP, DEFRAG and RECYCLE exhaust it."
 BJunkData.b_junk_glitch.display_name,GLITCH
 BJunkData.b_junk_glitch.text,Junk. Cannot be played. Exhausted (gone for the fight) when you end a turn holding it. RECYCLE turns it into fuel.
 BJunkData.b_junk_handshake.display_name,HANDSHAKE
-BJunkData.b_junk_handshake.text,"Junk. Costs 1 and does nothing, but while it is in your hand you must play it before any other payload this turn (the answers SWEEP, DEFRAG and RECYCLE may go first). Exhausted when played."
+BJunkData.b_junk_handshake.text,"Junk. Costs 1 and does nothing, but while it is in your hand you must play it before any other sticker this turn (the answers SWEEP, DEFRAG and RECYCLE may go first). Exhausted when played."
 BJunkData.b_junk_leak.display_name,LEAK
 BJunkData.b_junk_leak.text,"Junk. Cannot be played. For each LEAK in your hand at END TURN your weakest segment (lowest integrity, ties: lower index; a SEALED one is skipped) loses 1 integrity, never below 1: it cannot cost you a segment. Then it goes to the discard. The forecast names the segment. SWEEP, DEFRAG and RECYCLE exhaust it."
 BJunkData.b_junk_toll.display_name,TOLL
-BJunkData.b_junk_toll.text,"Junk. Cannot be played. While it is in your hand each of your other payloads costs +1 (all TOLLs together add at most 1; the answers SWEEP, DEFRAG and RECYCLE are not taxed). SWEEP, DEFRAG and RECYCLE exhaust it."
+BJunkData.b_junk_toll.text,"Junk. Cannot be played. While it is in your hand each of your other stickers costs +1 (all TOLLs together add at most 1; the answers SWEEP, DEFRAG and RECYCLE are not taxed). SWEEP, DEFRAG and RECYCLE exhaust it."
 BLCK,BLCK
 BLOCK,BLOCK
 BLOCK SERVER,BLOCK SERVER
@@ -969,7 +969,7 @@ BRoleData.b_role_slow.text,"holds units in the kill zone (tar, jams, stun, stick
 BRoleData.b_role_snipe.text,high single-target damage; full value on a pinned front unit
 BRoleData.b_role_support.text,"buffs neighbors and reach (relay, spotter, beacon, decoy)"
 BStatusData.b_status_adapt.display_name,ADAPT
-BStatusData.b_status_adapt.text,"The wheel resists the damage source that dealt the most last turn (payload, area, fire or virus): hits of that source deal 1 less (at least 1). Mix your damage."
+BStatusData.b_status_adapt.text,"The wheel resists the damage source that dealt the most last turn (sticker, area, fire or virus): hits of that source deal 1 less (at least 1). Mix your damage."
 BStatusData.b_status_antivirus.display_name,ANTIVIRUS
 BStatusData.b_status_antivirus.text,A virus tick on this wheel deals at most 1.
 BStatusData.b_status_brittle.display_name,BRITTLE
@@ -979,15 +979,15 @@ BStatusData.b_status_corrode.text,Loses 1 integrity per stack at every END TURN 
 BStatusData.b_status_enrage.display_name,ENRAGE
 BStatusData.b_status_enrage.text,The corp gains +1 protocol damage each time you play a POWER (permanent for the fight). Shown: the bonus so far.
 BStatusData.b_status_exposed.display_name,EXPOSED
-BStatusData.b_status_exposed.text,Takes +50% damage from your payloads and area damage (rounded up). Stacks = turns left; loses 1 each END TURN.
+BStatusData.b_status_exposed.text,Takes +50% damage from your stickers and area damage (rounded up). Stacks = turns left; loses 1 each END TURN.
 BStatusData.b_status_focus.display_name,FOCUS
-BStatusData.b_status_focus.text,"+1 damage on every payload hit per stack, for the rest of the fight."
+BStatusData.b_status_focus.text,"+1 damage on every sticker hit per stack, for the rest of the fight."
 BStatusData.b_status_fragile.display_name,FRAGILE
 BStatusData.b_status_fragile.text,Segments you take enter with 1 less integrity (at least 1). Stacks = turns left.
 BStatusData.b_status_harden.display_name,HARDEN
 BStatusData.b_status_harden.text,Every corp segment that was not damaged this turn (your turn and the END TURN) gains 1 integrity at END TURN.
 BStatusData.b_status_jammed.display_name,JAMMED HAND
-BStatusData.b_status_jammed.text,You draw 1 fewer payload next turn per stack.
+BStatusData.b_status_jammed.text,You draw 1 fewer sticker next turn per stack.
 BStatusData.b_status_plating.display_name,PLATING
 BStatusData.b_status_plating.text,Each of your segments gains +1 integrity per stack at END TURN. Loses 1 stack each time the corp retakes one of yours.
 BStatusData.b_status_pwall.display_name,YOUR WALL
@@ -1001,11 +1001,11 @@ BStatusData.b_status_sealed.text,"Sealed for your whole next turn: immune to all
 BStatusData.b_status_shroud.display_name,SHROUD
 BStatusData.b_status_shroud.text,"The next health you would lose is prevented, 1 per stack."
 BStatusData.b_status_static.display_name,STATIC
-BStatusData.b_status_static.text,"Your payload damage is 25% lower (rounded up, never below 1). Stacks = turns left."
+BStatusData.b_status_static.text,"Your sticker damage is 25% lower (rounded up, never below 1). Stacks = turns left."
 BStatusData.b_status_stun.display_name,STUN
 BStatusData.b_status_stun.text,Its next protocol does not run. It cannot be stunned again for 1 END TURN after that.
 BStatusData.b_status_tempo.display_name,TEMPO
-BStatusData.b_status_tempo.text,The first payload each turn costs 1 less.
+BStatusData.b_status_tempo.text,The first sticker each turn costs 1 less.
 BStatusData.b_status_tether.display_name,TETHER
 BStatusData.b_status_tether.text,"When this segment takes damage, the corp segment 6 places round the wheel takes the same. Stacks = turns left."
 BStatusData.b_status_thorns.display_name,THORNS
@@ -3031,7 +3031,7 @@ No reroll in the Resupply: only the round 1 Field Supply rerolls.,No reroll in t
 No save found.,No save found.
 No save yet.,No save yet.
 No segment it can target.,No segment it can target.
-No such payload.,No such payload.
+No such payload.,No such sticker.
 No such site.,No such site.
 No threats can reach your network.,No threats can reach your network.
 No unit reaches our HQ this round.,No unit reaches our HQ this round.
@@ -3176,7 +3176,7 @@ PATROL IT INSTEAD,PATROL IT INSTEAD
 "PATROL: loot, Heat and Rank, no objective.","PATROL: loot, Heat and Rank, no objective."
 PAUSED,PAUSED
 PAY AT THE WINDOW,PAY AT THE WINDOW
-PAYLOADS,PAYLOADS
+PAYLOADS,STICKERS
 PAYOUT,PAYOUT
 PEEL TO INSPECT,PEEL TO INSPECT
 PERFECT,PERFECT
@@ -3198,7 +3198,7 @@ SAFE??"
 PLAYOUT,PLAYOUT
 POST,POST
 POWER,POWER
-POWER payloads,POWER payloads
+POWER payloads,POWER stickers
 PROCEED,PROCEED
 PROCESSED,PROCESSED
 PROFILE // RECORDS,PROFILE // RECORDS
@@ -3930,7 +3930,7 @@ Slot %d: %s%s,Slot %d: %s%s
 Socket %s into slot %d?,Socket %s into slot %d?
 Sold: the offer comes back after the next raid.,Sold: the offer comes back after the next raid.
 Something opens at ICE %d everywhere (%d/%d).,Something opens at ICE %d everywhere (%d/%d).
-"Spend credits on payloads, implants and upgrades.","Spend credits on payloads, implants and upgrades."
+"Spend credits on payloads, implants and upgrades.","Spend credits on stickers, implants and upgrades."
 Spread: the Tide moves on,Spread: the Tide moves on
 Standing guard is free; playing it at the RESPONSE adds %d Heat.,Standing guard is free; playing it at the RESPONSE adds %d Heat.
 Start a netrun at the first open Site,Start a netrun at the first open Site
@@ -4040,7 +4040,7 @@ StoryBeatData.final_transmission_1.text,"DISPATCH's signal does not come from th
 StoryBeatData.final_transmission_1.title,Final Transmission I
 StoryBeatData.final_transmission_2.text,The satellite was launched on an order paid before it was placed. The same account. The same impossible timestamps.
 StoryBeatData.final_transmission_2.title,Final Transmission II
-StoryBeatData.final_transmission_3.text,"The satellite's only payload is a listening post. It has recorded every order DISPATCH ever gave, and every reply the Cell ever sent."
+StoryBeatData.final_transmission_3.text,"The satellite's only sticker is a listening post. It has recorded every order DISPATCH ever gave, and every reply the Cell ever sent."
 StoryBeatData.final_transmission_3.title,Final Transmission III
 StoryBeatData.final_transmission_bonus_1.text,"In the recordings DISPATCH's voice shifts, year by year, from a person to something else. The change is smooth. It was practicing."
 StoryBeatData.final_transmission_bonus_1.title,Final Transmission: The Voice
@@ -4630,7 +4630,7 @@ TerminalEventData.ev_orb_imaging.text,"An orbital imaging feed shows your safeho
 TerminalEventData.ev_orb_imaging.title,Imaging Feed
 TerminalEventData.ev_orb_insurance.text,An orbit insurance policy covers a satellite that crashed on purpose. The claim is pending.
 TerminalEventData.ev_orb_insurance.title,Orbit Insurance
-TerminalEventData.ev_orb_launch.text,A launch is scheduled in an hour. The payload manifest has room for one more.
+TerminalEventData.ev_orb_launch.text,A launch is scheduled in an hour. The sticker manifest has room for one more.
 TerminalEventData.ev_orb_launch.title,Launch Window
 TerminalEventData.ev_orb_licence.text,"A blank spectrum license sits in a printer tray, already signed."
 TerminalEventData.ev_orb_licence.title,Spectrum License
@@ -4743,7 +4743,7 @@ That device is already upgraded.,That device is already upgraded.
 That is not a campaign code.,That is not a campaign code.
 That is not a move here.,That is not a move here.
 That merge is not possible.,That merge is not possible.
-That payload cannot run now.,That payload cannot run now.
+That payload cannot run now.,That sticker cannot run now.
 That placement is not legal.,That placement is not legal.
 That purchase would not merge: %s,That purchase would not merge: %s
 That slot already holds a piece: one weapon or one device per slot.,That slot already holds a piece: one weapon or one device per slot.
@@ -4809,7 +4809,7 @@ The operative on %s patches it: %s.,The operative on %s patches it: %s.
 The operative's Waves deck and tower (refits included).,The operative's Waves deck and tower (refits included).
 The operative's deck and spinner (hub core and inner ring included).,The operative's deck and spinner (hub core and inner ring included).
 "The other page of THREAT INTEL: the threats, or their routes and the scanned strip.","The other page of THREAT INTEL: the threats, or their routes and the scanned strip."
-The payload's own rule refuses it.,The payload's own rule refuses it.
+The payload's own rule refuses it.,The sticker's own rule refuses it.
 The raid budget: the credits you brought into this raid. Every purchase here comes out of it; what is left comes home. The CREDITS in the top bar is the campaign bank.,The raid budget: the credits you brought into this raid. Every purchase here comes out of it; what is left comes home. The CREDITS in the top bar is the campaign bank.
 The raid is already running: nobody evacuates at a later stop.,The raid is already running: nobody evacuates at a later stop.
 The raid is not over.,The raid is not over.
@@ -4847,7 +4847,7 @@ This Site's Heat objective is switched off at this ICE level.,This Site's Heat o
 This Workshop is spent.,This Workshop is spent.
 This is your HOME SERVER: you defend it in raids; you never run it.,This is your HOME SERVER: you defend it in raids; you never run it.
 This operative has every weapon slot the workshop sells.,This operative has every weapon slot the workshop sells.
-This payload takes no target.,This payload takes no target.
+This payload takes no target.,This sticker takes no target.
 This response can END THE RUN. Press again to commit it.,This response can END THE RUN. Press again to commit it.
 This round the site falls: the raid moves on to %s with about %d units and %d still to come.,This round the site falls: the raid moves on to %s with about %d units and %d still to come.
 "This run's numbers: the operative's HP, the Cycles to spend, the deck, rank and what the run has banked.","This run's numbers: the operative's HP, the Cycles to spend, the deck, rank and what the run has banked."
@@ -4966,7 +4966,7 @@ What you do not take is lost.,What you do not take is lost.
 "White bolt: DOWN, your node hit 0 integrity. No bonus and no power to its links until you repair it.","White bolt: DOWN, your node hit 0 integrity. No bonus and no power to its links until you repair it."
 White ring: not reachable yet. Clear a linked Site first.,White ring: not reachable yet. Clear a linked Site first.
 Win: BANK %d credits and %d raid assets.,Win: BANK %d credits and %d raid assets.
-Win: pick 1 of %d payloads.,Win: pick 1 of %d payloads.
+Win: pick 1 of %d payloads.,Win: pick 1 of %d stickers.
 Window mode,Window mode
 Windowed,Windowed
 Withdraw %s,Withdraw %s
@@ -5008,7 +5008,7 @@ Zoom out to the whole City Grid.,Zoom out to the whole City Grid.
 [G],[G]
 a Daemon to pick,a Daemon to pick
 a Firmware chip to pick,a Firmware chip to pick
-a POWER payload can appear,a POWER payload can appear
+a POWER payload can appear,a POWER sticker can appear
 a Rack,a Rack
 a Shop,a Shop
 a T%d %s,a T%d %s
@@ -5240,9 +5240,9 @@ page 2 of 2,page 2 of 2
 paid . arrives next raid,paid . arrives next raid
 patrol,patrol
 pay %d Schematics (next %d),pay %d Schematics (next %d)
-payload pick settled,payload pick settled
+payload pick settled,sticker pick settled
 peel 1 of %d,peel 1 of %d
-peel 1 payload,peel 1 payload
+peel 1 payload,peel 1 sticker
 perfect aim,perfect aim
 pick 1 of %d,pick 1 of %d
 pick a corporation to bring down,pick a corporation to bring down
@@ -5317,7 +5317,7 @@ supports,supports
 system,system
 take 1 implant,take 1 implant
 take 1 of %d,take 1 of %d
-take 1 unique payload,take 1 unique payload
+take 1 unique payload,take 1 unique sticker
 taken,taken
 target,target
 target %s,target %s
@@ -5355,7 +5355,7 @@ undock_handler,undock_handler
 unique,unique
 unlock %d,unlock %d
 upgrade,upgrade
-upgrade %d payloads,upgrade %d payloads
+upgrade %d payloads,upgrade %d stickers
 used (once),used (once)
 voice only // transcript,voice only // transcript
 vs %s | ICE %d%s,vs %s | ICE %d%s

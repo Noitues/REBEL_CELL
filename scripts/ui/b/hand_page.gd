@@ -152,14 +152,14 @@ func _draw_ink() -> void:
 	var f: Font = Palette.hand()
 	var px: int = UiTheme.font_px(UiTheme.TITLE)
 	var small: int = UiTheme.font_px(UiTheme.BODY)
-	var x0: float = r.position.x + SLOTS_INSET - 30.0
-	# the heading and the loaded count, written a little downhill; the piles a little uphill (the concept's hand)
-	var at := Vector2(x0, r.position.y + HEAD_BASELINE)
+	# PTS1 CB5: the heading sits at the centre of the page, written a little downhill; the piles a little uphill (the concept's hand)
+	var hw: float = f.get_string_size(heading, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var at := Vector2(r.position.x + r.size.x * 0.5 - hw * 0.5, r.position.y + HEAD_BASELINE)
 	_ink.draw_set_transform(at, deg_to_rad(L.hand_ink_tilt), Vector2.ONE)
 	_ink.draw_string(f, Vector2.ZERO, heading, HORIZONTAL_ALIGNMENT_LEFT, -1, px, L.pen)
-	var hw: float = f.get_string_size(heading, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	NotebookInk.underline(_ink, 0.0, hw, 5.0, L.pen, 1.6, heading.hash(), L)
-	_ink.draw_string(f, Vector2(hw + 28.0, COUNT_BASELINE - HEAD_BASELINE), loaded_text, HORIZONTAL_ALIGNMENT_LEFT, -1, small, L.pen)
+	if loaded_text != "":
+		_ink.draw_string(f, Vector2(hw + 28.0, COUNT_BASELINE - HEAD_BASELINE), loaded_text, HORIZONTAL_ALIGNMENT_LEFT, -1, small, L.pen)
 	var pw: float = f.get_string_size(piles_text, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x
 	_ink.draw_set_transform(Vector2(r.end.x - SLOTS_RIGHT_INSET - pw, r.position.y + COUNT_BASELINE), deg_to_rad(L.hand_piles_tilt),
 		Vector2.ONE)

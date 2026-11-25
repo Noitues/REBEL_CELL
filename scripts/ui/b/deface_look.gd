@@ -127,6 +127,14 @@ const PATH := "res://content/config/deface_look.tres"
 @export var bits_px: Vector2i = Vector2i(19, 25)
 @export var bits_hot_s: float = 0.08
 
+@export_group("Hub")
+## PTS1 CB19: the hub's twin rings (run health outer, RAM inner): their radii (px, to the ring's middle), width (px) and the
+## gap between ticks (deg).
+@export var hub_health_r: float = 63.0
+@export var hub_ram_r: float = 51.0
+@export var hub_ring_px: float = 7.0
+@export var hub_ring_gap_deg: float = 3.0
+
 @export_group("Stamps")
 ## The win stamp (yellow vinyl on the hub) and the loss stamp, Anton px.
 @export var stamp_px: int = 34

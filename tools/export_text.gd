@@ -30,6 +30,9 @@ func _init() -> void:
 		if not have.has(k):
 			rows.append([k, k])
 			have[k] = true
+	# PTS1 CB5: the player-facing word PAYLOAD is STICKER everywhere (keys keep their source words)
+	for row in rows:
+		row[1] = TextDb.sticker_word(String(row[1]))
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return String(a[0]) < String(b[0]))
 	# Keep any translation columns already in the file.
 	var existing := {}

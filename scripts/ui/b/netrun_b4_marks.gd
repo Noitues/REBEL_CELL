@@ -1022,7 +1022,7 @@ func _draw() -> void:
 		draw_arc(vc, rr, VAULT_START, VAULT_START + TAU + VAULT_OVERSHOOT, RING_SEGS, shadow, vw + cfg.zr_b4_shadow_px, true)
 		draw_arc(vc, rr, VAULT_START, VAULT_START + TAU + VAULT_OVERSHOOT, RING_SEGS,
 			NetrunStreetInk.TARGET_E if en else NetrunStreetInk.LABEL_TARGET, vw, true)
-		if data.has("vault_label") and en:
+		if false and data.has("vault_label") and en:  # PTS1 NR11: no THE VAULT label beside the ring
 			# E4 (alt_E3): the cyan chip, not the red pencil
 			var cr: Rect2 = data["vault_label"]
 			var cfs: int = roundi(cfg.zr_e_vault_chip_px.y)
@@ -1032,7 +1032,7 @@ func _draw() -> void:
 			draw_rect(cr, NetrunStreetInk.TARGET_E, false, cfg.zr_e_vault_chip_px.z)
 			draw_string(mf, Vector2(cr.position.x + cfg.zr_e_vault_chip_px.x, cr.end.y - cfg.zr_e_vault_chip_px.x - mf.get_descent(cfs)),
 				tr(LABEL_VAULT), HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, NetrunStreetInk.TARGET_E)
-		elif data.has("vault_label"):
+		elif false and data.has("vault_label"):
 			var lr: Rect2 = data["vault_label"]
 			_label(pen, lp, tr(LABEL_VAULT), Vector2(lr.get_center().x, lr.end.y - pen.get_descent(lp)), NetrunStreetInk.LABEL_TARGET,
 				roundi(cfg.zr_b4_vault_label_stroke_px))

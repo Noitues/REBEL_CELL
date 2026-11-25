@@ -341,10 +341,7 @@ func _tag_of(r: Dictionary) -> Dictionary:
 	if r.has("tag"):
 		return (r["tag"] as Dictionary).duplicate()
 	var tg: Dictionary = def.dims.get("tags", {})
-	if bool(r.get("vault", false)):
-		var v: Dictionary = (tg.get("vault", {}) as Dictionary).duplicate()
-		v["kind"] = "vault"
-		return v
+	# PTS1 NR11: the final room carries no "THE VAULT" sticker (its pick / YOU sticker, if any, is the room's like any other)
 	match String(r.get("state", "")):
 		"current":
 			var y: Dictionary = (tg.get("you", {}) as Dictionary).duplicate()
