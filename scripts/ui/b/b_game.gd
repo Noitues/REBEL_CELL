@@ -899,10 +899,14 @@ func _leave_street(bg: Control, bmo: BStreetMotion, lost: bool, link: Dictionary
 ## is drawn and its dive has begun).
 func _jack_in(sc: Script) -> void:
 	jacking = true
+	if view != null and view.has_method("hold_city_build"):
+		view.call("hold_city_build", true)  # PERF6
 	var op: BOperativeState = gs.ss.runner() if gs.ss != null else null
 	var link: Dictionary = BJackRun.link_for(gs.c, op.cs if op != null else "")
 	var sw := func() -> void:
 		jacking = false
+		if view != null and is_instance_valid(view) and view.has_method("hold_city_build"):
+			view.call("hold_city_build", false)  # PERF6
 		_set_view(sc)
 		(view as BView).refresh(gs)
 		var v: Control = view

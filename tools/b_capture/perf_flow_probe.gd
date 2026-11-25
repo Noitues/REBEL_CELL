@@ -124,6 +124,13 @@ func _process(_d: float) -> void:
 	if not _rows.has(_phase):
 		_rows[_phase] = []
 	(_rows[_phase] as Array).append(row)
+	if _phase == "map_to_street":  # PERF6: the jack-in's loading frames and its zoom frames, listed apart
+		var sub := "m2s_load" if (game.jacking or game.loading()) else "m2s_zoom"
+		if not _rows.has(sub):
+			_rows[sub] = []
+		(_rows[sub] as Array).append(row)
+		if "--m2s-frames" in OS.get_cmdline_user_args():
+			print("M2S %s %.1f ms proc %.1f cpu %.1f gpu %.1f draws %d nodes %d" % [sub, ms, row[1], row[2], row[3], row[4], row[5]])
 	if ms > HITCH_MS:
 		print("PERFHIT %s %.0f ms" % [_phase, ms])
 		_hitches.append("%s %.0f ms at %.2f s (proc %.1f cpu %.1f gpu %.1f)" % [_phase, ms, (now - _t0) / 1e6, row[1], row[2], row[3]])

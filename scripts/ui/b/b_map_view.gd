@@ -171,6 +171,12 @@ func city_built() -> bool:
 	var layers_due: bool = CityView3D.can_render() and _city.staged_build and _motion != null and is_instance_valid(_motion) and _motion.layers == null
 	return _city.built() and not layers_due
 
+## PERF6: the jack-in holds the map's remaining chunk builds (the map is hidden right after; they go on when it returns).
+func hold_city_build(on: bool) -> void:
+	if _city != null:
+		_city.hold_chunks = on
+
+
 ## PERF5f: the map city's motion node (its layers arrive staged).
 var _motion: CityViewMotion = null
 
