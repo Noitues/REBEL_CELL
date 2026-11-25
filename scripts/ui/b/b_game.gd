@@ -142,7 +142,11 @@ func _ready() -> void:
 	_build_log()
 	for n in _dev_nodes:  # DV1: the flag decides the strip from the first frame
 		n.visible = dev_strip
-	show_title()
+	var jump: String = BJumpDriver.state_of_args(OS.get_cmdline_user_args())
+	if jump != "":
+		start_jump(jump)  # JS1: `godot --path . -- --jump=<state>` opens straight into the state
+	else:
+		show_title()
 
 
 func _build_top() -> void:
@@ -276,6 +280,33 @@ func new_campaign(p_seed: int) -> void:
 	gs = BCampaignSession.new_campaign(p_seed, null, null, BCitySource.maker())
 	_msg.text = ""
 	refresh()
+
+
+## JS1: opens the campaign straight into jump state `state` (BJumpDriver plays the current rules to it from its seed), writes it to
+## its own save slot (rewritten at every start, so it never goes stale) and uses that slot as this session's save path, so SAVE and
+## LOAD in the game's menu work on it and never touch the real campaign save. A state that cannot be reached shows the title.
+func start_jump(state: String) -> bool:
+	BJumpDriver.enable()
+	var seed_n: int = int(BJumpDriver.SEEDS.get(state, 0))
+	if seed_n != 0:
+		if CityView3D.can_render() and city_seed_of(seed_n) != 0:
+			CityView3D.prefetch_model(CityView3D.CONFIG, city_seed_of(seed_n))
+		join_city(seed_n)
+	var d := BJumpDriver.new()
+	var g: BCampaignSession = d.run(state, BCitySource.maker())
+	if g == null:
+		show_title()
+		push_warning("jump start '%s' failed: %s" % [state, d.failure])  # a dev tool's words, not game text
+		_msg.text = d.failure
+		return false
+	save_path = BJumpDriver.slot_path(state)
+	_drop_street_bg()
+	BView.free_buried()
+	gs = g
+	save_game()
+	_msg.text = ""
+	refresh()
+	return true
 
 
 ## Applies one move of the views (or the dev line); a refusal is worded on screen. Returns the session's answer.

@@ -24,6 +24,7 @@ Text reaches the player only through TextDb keys (`strings.csv`; re-export with
 reduce effects = end state; headless never waits.
 
 ## Tests
+- A change that breaks a jump start (`test_js1_jump_starts`) fixes the driver (`scripts/dev/b_jump_driver.gd`) in the same commit.
 - New test script → `tests/test_manifest.json` with a tier (`fast` for rules, `full` for sweeps).
 - Bounded waits only (`tests/helpers/bounded_wait.gd`); no frame-signal lambdas; restore every
   Settings value you change; MotionSkip registration for anything that animates.

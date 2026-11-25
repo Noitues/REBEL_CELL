@@ -16626,3 +16626,14 @@ Questions answered in chat the same day (redesign waits on his call): WEAPON ORD
   Kept for the designer's ruling (crops in the sheet): the pen cost circles (fight / reward stickers, reroll price, shop price tags, kraft tag price), the
   fight wheel's dark hub disc, the HQ operative sticker discs (class-dark), the no-entry / lock badges' dark discs, counter rivets, the grey felt-tip ring
   of a lifted implant chip. The shop and HQ screens were not captured this round.
+
+## 2026-11-25 JS1: jump-in start commands (designer "jump-in saves")
+- `godot --path . -- --jump=raid_incoming|netrun_boss|campaign_boss|hq_ready` opens Campaign B straight into the state (docs/handoff/playtest/JUMP_STARTS.md).
+  A driver (scripts/dev/b_jump_driver.gd) plays the CURRENT rules from a fixed seed (2), so a rules change never stales a state; no stored move lists.
+- Dev-only moves `dev:win` (the fight on screen is won), `dev:heat:N` (Heat through the normal rule, raid starts on the map), `dev:calm` (queued raids dropped)
+  are ordinary inputs in the input log. Gate: `BCampaignSession.dev_allowed` (static, false in a normal run; a jump start or a test turns it on). A save holding
+  one carries `dev: true` and is refused (`dev_save`) while the gate is off. No format bump: a normal save is unchanged.
+- Each start rewrites `user://jump_<state>.save` and uses it as the session's save path (the menu's SAVE / LOAD work on it, the real save is untouched).
+- Pilot choices (no GDD change): two first-listed classes, highest-tier open site first, rewards skipped, elites avoided when another node exists, raids dropped
+  except in raid_incoming (one site claimed, then Heat across the first mark). netrun_boss = the first tier 3 street's last rack fight at its start.
+- Kept by `tests/unit/test_js1_jump_starts.gd` (fast tier); common.md says a change that breaks a jump fixes the driver in the same commit.
