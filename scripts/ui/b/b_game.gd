@@ -617,7 +617,7 @@ func _show_mounted(screen: String) -> void:
 		if view.has_signal("new_campaign"):
 			view.connect("new_campaign", new_campaign)
 		if view.has_signal("menu_requested"):
-			view.connect("menu_requested", open_menu)
+			view.connect("menu_requested", toggle_menu)
 	if view.has_method("setup"):
 		view.call("setup", gs)
 
@@ -673,10 +673,15 @@ func open_workshop(tab: String) -> void:
 
 
 ## Opens the menu (S8b `BMenuScreen`: new / restart / save / load / resume / quit) over the shown screen.
-func open_menu() -> void:
+## PTB1 CB24: ESC opens the menu, and ESC again closes the menu it opened. The MENU button always (re)opens it.
+func toggle_menu() -> void:
 	if overlay != null and is_instance_valid(overlay) and overlay.name == "MenuOverlay":
-		_close_overlay()  # PTB1 CB24: ESC again closes the menu it opened
+		_close_overlay()
 		return
+	open_menu()
+
+
+func open_menu() -> void:
 	_close_overlay()
 	var menu: Control = (_res(MENU_PATH) as PackedScene).instantiate()
 	menu.name = "MenuOverlay"
