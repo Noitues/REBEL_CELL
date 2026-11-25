@@ -16579,3 +16579,24 @@ Designer's review of the two sheets, recorded item by item with ids in docs/hand
   burnt orange, umber, slate; red left out as reserved); "x2" stays black.
 - Perf A/B for PTC1 skipped by the designer ("Machine isn't quiet though. Skip perf.").
 Questions answered in chat the same day (redesign waits on his call): WEAPON ORDER, BUILD, DEPOT / VAULT, the HQ STASH door, OVER CAP.
+
+## PTK1 (2026-11-25): combat forecast v2, hub gauges, nudge arcs, Integrity (designer review 2026-11-25, CB29-CB31, GL1, PN2, MF3)
+- CB29: `NudgeArrow` is a circular arc (radius / sweep consts) bulging away from the wheel, its head opening back along the arc. NUDGE is immediate in the
+  view: `BFightView.shown_rot()` = the fight's `rot` + the nudge already played (0 while the spin is jammed, stalled or locked); wedge slots, hover and
+  the forecast use it. The rules are untouched (`s.nudge` still adds to the END TURN spin), so the final turn equals today's. Test: `test_ptk1_fight_pen`.
+- CB30: hover marks are typed (`DefaceMarks.FK_*`). Damage / heal: a pen arrow from the source wedge's icon to the target's number, the amount written
+  beside the number at the wedge value's step (30). BLOCK: a blue line (new `GreasePencilMark.Ink.BLOCK`, `Palette.RAID_SLOW_BLUE`) from the wedge acting
+  on the target (`DefaceMarks.acting_on`: the first trace entry that targets it; the trace has no block / status source) to "BLOCK x3" written inside the
+  wedge. Status: an arrow icon to icon, "NAME x1" outside the rim at step 24. "The yellow words" = the block's `+3B` (it was the one yellow forecast
+  word); the idle status values written by the stickers (`x1`, `1 turn`) are state, not forecast, and stay. SEND IT: a big red X on a lost wedge, a big
+  green circle on a gained one (no hatch). The shield overlay (CB21) and its look knobs are gone. The block run-in animation waits for SEND IT animations.
+- CB31: integrity ring and RAM ring wider (13 px), RAM gaps 9 deg, RAM leaves 50 deg free at the right-middle for "now/max", the integrity ring's 3
+  right-most ticks are written over with "now/max" (text runs along the ring); CORP SPIN and the pen "Turn" above SEND IT are gone; the centre is the turn
+  number (step 30). All in `DefaceLook` (Hub / Forecast groups).
+- GL1: `TextDb.integrity_word` (exact phrases) is applied by the text export, like `sticker_word`: run health / RUN HP / HEALTH FULL / "%s HP" ... read
+  Integrity in the English column. Barricade and wedge hit points keep "HP". The export also dropped five stale keys and added four (code drift).
+- PN2: the `Count_*` labels of the Slap Stack sheet use the notebook pen and stay black (test).
+- MF3: removed the ring round "unbanked until a rack" (reward) and the black peg and hole discs of the shop's hanger (steel peg, hollow grommet ring).
+  Kept for the designer's ruling (crops in the sheet): the pen cost circles (fight / reward stickers, reroll price, shop price tags, kraft tag price), the
+  fight wheel's dark hub disc, the HQ operative sticker discs (class-dark), the no-entry / lock badges' dark discs, counter rivets, the grey felt-tip ring
+  of a lifted implant chip. The shop and HQ screens were not captured this round.

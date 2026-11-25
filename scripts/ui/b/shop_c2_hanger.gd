@@ -41,6 +41,10 @@ static func tapes_over(card: Control) -> Array[Control]:
 	return out
 
 
+## The grommet ring's segments.
+const HOLE_SEGMENTS := 24
+
+
 func _init() -> void:
 	name = "ShopC2Hanger"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -52,7 +56,7 @@ func _draw() -> void:
 	var peg := Vector2(cx, L.peg_px)
 	var hole := Vector2(cx, L.peg_px + L.string_drop + L.hole_below)
 	draw_line(peg, hole - Vector2(0, L.hole_px), L.string_ink, L.string_px, true)
-	draw_circle(peg, L.peg_px, L.peg_ink)
+	# PTK1 MF3: no black circles: the peg is steel and the sticker's hole is a steel ring (nothing dark inside it)
+	draw_circle(peg, L.peg_px, L.grommet_ink)
 	draw_circle(peg - Vector2.ONE * L.peg_px * 0.3, L.peg_px * 0.35, L.peg_light)
-	draw_circle(hole, L.hole_px + L.grommet_px, L.grommet_ink)
-	draw_circle(hole, L.hole_px, L.hole_ink)
+	draw_arc(hole, L.hole_px + L.grommet_px * 0.5, 0.0, TAU, HOLE_SEGMENTS, L.grommet_ink, L.grommet_px, true)

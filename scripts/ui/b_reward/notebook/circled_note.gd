@@ -1,8 +1,7 @@
 class_name CircledNote
 extends Control
 ## Reward A2: words written on the page in the notebook pen and circled (concept alt_d3: "unbanked until a rack" ringed by
-## hand; CO2 batch 2: the pen, not the red pen: red is reserved for HARM, and a note is not a threat): Permanent Marker caps at the look's label size x `scale_k`, the ring one felt-tip circle running a little past
-## its start (NotebookInk.circle). Its size holds the ring. Look: NotebookLook. View only.
+## hand; CO2 batch 2: the pen, not the red pen: red is reserved for HARM, and a note is not a threat): Permanent Marker caps at the look's label size x `scale_k`, (PTK1 MF3: the ring is gone). Its size keeps the old ring's room. Look: NotebookLook. View only.
 
 var look: NotebookLook = NotebookLook.shared()
 var text: String = ""
@@ -27,5 +26,4 @@ func _draw() -> void:
 	var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _px).x
 	var at := Vector2((size.x - w) * 0.5, (size.y - f.get_height(_px)) * 0.5 + f.get_ascent(_px))
 	draw_string(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, _px, ink)
-	var radii: Vector2 = size * 0.5 - Vector2.ONE * look.mark_px
-	NotebookInk.circle(self, size * 0.5, radii, ink, look.mark_px, look.circle_turns, absi(text.hash()) % 1000, look)
+	# PTK1 MF3: no ring round the note (no black circles): the words stand alone

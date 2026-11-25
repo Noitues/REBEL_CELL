@@ -138,15 +138,25 @@ const PATH := "res://content/config/deface_look.tres"
 @export var fc_strike_half: float = 17.0
 @export var fc_strike_drop: float = -9.0
 @export var fc_final_out: float = 32.0
-@export var fc_hatch_step: float = 13.0
-@export var fc_hatch_slant: float = 22.0
-@export var fc_hatch_inset: float = 6.0
-@export var fc_hatch_width_share: float = 0.6
-## CB21: a shielded (BLOCK) wedge's overlay: fill, edge line colour and width (px), the edge's inset from the wedge (px).
-@export var shield_fill: Color = Color(Palette.PROTECT, 0.42)
-@export var shield_edge: Color = Color(Palette.PROTECT, 0.95)
-@export var shield_edge_px: float = 3.0
-@export var shield_inset: float = 5.0
+## PTK1 CB30: a damage / heal is written beside the wedge's number at `fc_value_step` (the wedge value's own step), `fc_value_dx`
+## px out from the number's edge, `fc_value_row` px down per extra mark; the number's centre is `fc_num_center` off the numeral's
+## anchor. An arrow keeps `fc_icon_gap` px from its source icon and `fc_num_gap` px from the number. BLOCK words ("BLOCK x3") sit
+## at `fc_block_r` px from the hub at step `fc_block_step`, the blue line stopping at `fc_block_gap_share` of the word's half
+## width; status words (outside the rim) are written at `fc_status_step`.
+@export var fc_value_step: int = 30
+@export var fc_value_dx: float = 26.0
+@export var fc_value_row: float = 34.0
+@export var fc_num_center: Vector2 = Vector2(0.0, -4.0)
+@export var fc_icon_gap: float = 18.0
+@export var fc_num_gap: float = 30.0
+@export var fc_block_r: float = 134.0
+@export var fc_block_step: int = 18
+@export var fc_block_gap_share: float = 1.1
+@export var fc_status_step: int = 24
+## SEND IT's hover: a lost wedge's red X is `2 x fc_x_half` px square on the wedge's middle; a gained wedge's green circle has
+## these radii (px).
+@export var fc_x_half: float = 46.0
+@export var fc_circle_radii: Vector2 = Vector2(54.0, 66.0)
 
 @export_group("Board")
 ## Critic fight r1: the street behind the board, blurred and dimmed to this alpha (GlassScrim) so the board owns the
@@ -174,9 +184,20 @@ const PATH := "res://content/config/deface_look.tres"
 @export_group("Hub")
 ## PTS1 CB19: the hub's twin rings (run health outer, RAM inner): their radii (px, to the ring's middle), width (px) and the
 ## gap between ticks (deg).
-@export var hub_health_r: float = 63.0
-@export var hub_ram_r: float = 51.0
-@export var hub_ring_px: float = 7.0
+@export var hub_health_r: float = 62.0
+@export var hub_ram_r: float = 41.0
+## PTK1 CB31: the rings are wider (px); the RAM ring's ticks have clearer gaps (deg) and leave `hub_ram_reserve_deg` free at the
+## right-middle for "now/max"; the integrity ring's right-most `hub_text_ticks` ticks are written over with "now/max". That text's
+## type step and baseline share; the centre turn number's type step and baseline share (of its px).
+@export var hub_health_px: float = 13.0
+@export var hub_ram_px: float = 13.0
+@export var hub_ram_gap_deg: float = 9.0
+@export var hub_ram_reserve_deg: float = 50.0
+@export var hub_text_ticks: int = 3
+@export var hub_text_step: int = 12
+@export var hub_text_drop: float = 0.34
+@export var hub_turn_step: int = 30
+@export var hub_turn_drop: float = 0.36
 @export var hub_ring_gap_deg: float = 3.0
 
 @export_group("Stamps")

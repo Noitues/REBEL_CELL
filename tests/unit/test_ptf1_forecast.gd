@@ -126,12 +126,3 @@ func test_the_forecast_is_off_while_a_sticker_is_carried() -> void:
 	v.call("begin_carry", 0)
 	assert_eq(_fc_keys(v).size(), 0)
 
-
-func test_a_shielded_wedge_is_overlaid_wedge_wide() -> void:
-	var v: Control = _view()
-	var fs: TakeoverSession = v.get("fs")
-	fs.s.guard[0] = 1
-	v.call("_rebuild")
-	assert_gt(int(v.call("shown_state").guard.get(0, 0)), 0)
-	var look: DefaceLook = DefaceLook.shared()
-	assert_gt(look.shield_fill.a, 0.0, "the overlay is a config colour with alpha")

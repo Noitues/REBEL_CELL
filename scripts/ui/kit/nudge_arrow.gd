@@ -7,11 +7,14 @@ extends Control
 
 signal chosen(dir: int)
 
-## The arrow's box, the line's width, its head's arms (px) and how far its shaft bows toward the outside (a share of the width).
+## The arrow's box, the line's width (px), the arc's radius (px) and half sweep (deg), the head's arm length (px) and spread (deg).
+## CB29: a plain circular arc bulging outward from the wheel, its head along the arc's own direction (no sickle).
 const BOX := Vector2(84, 150)
 const LINE_PX := 5.0
-const HEAD_ARM := Vector2(16, 20)
-const BOW := 0.9
+const ARC_R := 88.0
+const ARC_SWEEP_DEG := 48.0
+const HEAD_ARM_PX := 24.0
+const HEAD_SPREAD_DEG := 28.0
 const POINTS := 20
 ## The box's ring of room around the arrow in which a drop counts (px).
 const DROP_PAD := 14.0
@@ -45,18 +48,25 @@ func takes(p: Vector2) -> bool:
 	return Rect2(position, size).grow(DROP_PAD).has_point(p)
 
 
-## The shaft's points (px in the arrow's box): top to foot, bowed outward (left for the left arrow, right for the right one).
+## The arc's points (px in the arrow's box): top to foot, bulging outward (left for the left arrow, right for the right one).
 func shaft() -> PackedVector2Array:
-	var w: float = BOX.x
-	var a := Vector2(w * 0.5, 8.0)
-	var b := Vector2(w * 0.5, BOX.y - HEAD_ARM.y - 4.0)
 	var out: float = -1.0 if dir < 0 else 1.0
-	var ctrl := Vector2(w * 0.5 + out * w * BOW, BOX.y * 0.5)
+	var sweep: float = deg_to_rad(ARC_SWEEP_DEG)
+	var c := Vector2(BOX.x * 0.5 - out * ARC_R * (1.0 + cos(sweep)) * 0.5, BOX.y * 0.5)
 	var pts := PackedVector2Array()
 	for i in POINTS + 1:
-		var t: float = float(i) / float(POINTS)
-		pts.append(a.lerp(ctrl, t).lerp(ctrl.lerp(b, t), t))
+		var th: float = lerpf(-sweep, sweep, float(i) / float(POINTS))
+		pts.append(c + Vector2(out * ARC_R * cos(th), ARC_R * sin(th)))
 	return pts
+
+
+## The head's two barbs at the arc's foot (from its tip, back along the arc's direction, spread either side).
+func head() -> PackedVector2Array:
+	var line: PackedVector2Array = shaft()
+	var tip: Vector2 = line[line.size() - 1]
+	var back: Vector2 = (line[line.size() - 2] - tip).normalized() * HEAD_ARM_PX
+	var spread: float = deg_to_rad(HEAD_SPREAD_DEG)
+	return PackedVector2Array([tip + back.rotated(spread), tip, tip + back.rotated(-spread)])
 
 
 func _gui_input(e: InputEvent) -> void:
@@ -68,9 +78,6 @@ func _gui_input(e: InputEvent) -> void:
 
 func _draw() -> void:
 	var col := Color(ink, 1.0 if hot else REST_ALPHA)
-	var line: PackedVector2Array = shaft()
 	var px: float = LINE_PX * (1.4 if hot else 1.0)
-	draw_polyline(line, col, px, true)
-	var tip := Vector2(BOX.x * 0.5, BOX.y - 4.0)  # the head points straight down
-	draw_polyline(PackedVector2Array([tip + Vector2(-HEAD_ARM.x, -HEAD_ARM.y), tip, tip + Vector2(HEAD_ARM.x, -HEAD_ARM.y)]), col, px, true)
-	draw_line(line[line.size() - 1], tip, col, px, true)
+	draw_polyline(shaft(), col, px, true)
+	draw_polyline(head(), col, px, true)

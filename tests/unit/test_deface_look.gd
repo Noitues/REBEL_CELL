@@ -211,7 +211,7 @@ func test_fight_view_lays_the_look_through_its_seams() -> void:
 	var fc: Dictionary = v.get("fc")
 	for m in DefaceMarks.forecast_marks(fs.s, fc["state"]):
 		assert_null(pen.word_of("fm_%d" % int(m["seg"])), "PTS1 CB13: no idle helper mark outside wedge %d" % int(m["seg"]))
-	assert_eq(pen.word_of("turn").text, "Turn %d" % fs.s.turn, "PTS1 CB16: Turn # in grease pen above SEND IT")
+	assert_null(pen.word_of("turn"), "PTK1 CB31: no grease-pen Turn above SEND IT (the turn is the hub number)")
 	for hi in fs.s.deck.hand.size():
 		var c: TakeoverCardState = fs.s.deck.hand[hi]
 		if not TakeoverSession.TARGETED.has(fs.C.card(c.k).target) or not fs.why_not(c).is_empty():
