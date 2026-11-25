@@ -350,3 +350,11 @@ func test_a_city_campaign_by_the_on_screen_controls() -> void:
 	assert_true(cov.has("merge"), "a city merge by mouse")
 	assert_true(cov.has("buy"), "an armory buy by mouse")
 	assert_eq(orphans, 0, "no orphan nodes")
+
+
+func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTO1: a UI coverage walk; the merge needs the prototype credit income (over-cap)
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false
