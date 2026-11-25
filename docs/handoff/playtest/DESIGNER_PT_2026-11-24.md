@@ -96,3 +96,8 @@ Status: RULING = designer directive, build it; ASK = needs a call (sheet below);
 
 ## Designer answers 2026-11-24 (DECISIONS "Designer answers to the playtest sheet")
 1B pointers: normal + empowered action per segment, pointer picks empowered (big), default empowered = doubled. 2A shared effect family. 3B twin rings in the hub. 4A no tooltips, Slap Stack holds the text, implants get tags. 5C 3 random operatives each paired with a random implant. 6B bot strength/count set by the raid balancing session (placeholder config here). 7A branches on the one street.
+
+## Added 2026-11-24 (implants)
+| IM1 | Every page showing an implant chip (reward, stash box, shop): a post-it tucked slightly under the chip with its description in handwriting | RULING |
+| IM2 | Implant tags = masking-tape strips on the chip just under its letter, tag word in black ink | RULING |
+Build order: IM1 + IM2 go with step 5 (reward notebook + stash).

@@ -16459,3 +16459,14 @@ Designer 2026-11-24: "1B 2A 3B 4A (add tags to implants) 5C random 3 operatives 
   cancels. Test: test_ptb1_fight_input.
 - NR15: the street rain is the AAA post's rain sheets (slant 0.2, 60..95 px drops). `zr_b4_post` (netrun only) now sets shorter drops
   (rain1 8..14, rain2 22..36 px) and slant 0.03; `b4_post` scales only the alpha rows by rain_k. Test: test_netrun_b4_street. Crop: D:/rc_tmp/port_b/ptb1/rain.png.
+
+## 2026-11-24 Designer: implant description on a post-it, tags as masking tape
+
+Designer 2026-11-24: "For any page with implants (including reward pages and the box of parts) add a post it note slightly
+tucked under the implant chip that has the written words of its description. Make the tags on the inplants look like masking
+tape with black ink writing on the chip just under the letter." Ruling (IM1, IM2 in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md):
+- IM1: wherever an implant chip is shown (reward page, stash box, shop, any page), a post-it note sits slightly tucked under
+  the chip carrying its description in handwriting. This is the one written description the no-tooltip ruling (4A) keeps
+  for implants.
+- IM2: an implant's tags are strips of masking tape stuck on the chip, just under its letter, with the tag word in black ink.
+Built with the reward notebook + stash batch.
