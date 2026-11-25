@@ -16492,3 +16492,11 @@ Items CB1 CB3 CB5 CB6 CB9 CB13 CB15 CB16 CB17 CB18 CB19 CB26, NR7 NR8 NR11, RW1 
 - RW13: a sticker's RAM cost is no longer printed on its face (fight hand + carried ghost, BRewardSticker used by reward, shop,
   stash); `BCostPen` circles the number in grease pen over the corner. Not changed: BRewardCard (unused), the shop's kraft
   price tags and the HQ screens' credit prices (tags / chips, not sticker faces) - NEEDS a designer call if those count.
+
+## 2026-11-24 PTB1 follow-up: the recorded campaign replays keep the prototype draw rule
+
+The new mid-turn reshuffle (CB28) changed the hands in the recorded prototype campaigns (docs golden move lists), so 10
+replay tests refused a recorded play (sc3, sc5e, campaign/street goldens, raid flow, save/load, HQ, HUD, mouse). Measured: with
+the reshuffle off all pass. Fix: TakeoverFightConfig.proto_replay (static, test-only, default false); TakeoverSetup.fight_config
+sets play_reshuffle = not proto_replay; those tests set it in before_all and clear it in after_all. The game keeps the new rule.
+RW13 scope (PTS1 question): every cost is grease pen, credit prices included (shop, HQ, REROLL); built with the reward + stash batch.

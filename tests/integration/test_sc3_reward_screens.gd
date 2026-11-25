@@ -167,3 +167,11 @@ func test_page_seams_and_words() -> void:
 	var fl: Array[Dictionary] = v.reward_flights()
 	assert_true(fl.any(func(e: Dictionary) -> bool: return e["to"] == "deck" and e["from"] is Vector2), "the card flies to the deck")
 	assert_eq(v.select_move("go:1"), false, "a street move is not a pick")
+
+
+func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: the golden moves were recorded under the prototype draw rule
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false

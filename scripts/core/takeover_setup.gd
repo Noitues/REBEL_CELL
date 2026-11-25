@@ -18,6 +18,7 @@ const OPEN_BROKE: int = 1000
 static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> TakeoverFightConfig:
 	var F: BFightConfigData = C.fight_config
 	var c := TakeoverFightConfig.new()
+	c.play_reshuffle = not TakeoverFightConfig.proto_replay  # PTB1 CB28: golden replays keep the prototype rule
 	var boss: bool = q.node_type == "boss"
 	var elite: bool = q.node_type == "elite"
 	var t: BStrengthRowData = C.rows.get("elite" if elite else ("boss" if boss else str(q.row)), C.rows.get("6"))

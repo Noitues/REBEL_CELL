@@ -409,3 +409,11 @@ func test_v42_route_slots_for_devices_and_weapons() -> void:
 	_view().look_skin().crew_look.gear_pressed.emit(tag_pid)
 	assert_eq(_view().held, "", "pressing it again drops it")
 	_crew_ids_match(_view())
+
+
+func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: the golden moves were recorded under the prototype draw rule
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false

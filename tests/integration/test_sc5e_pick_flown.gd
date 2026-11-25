@@ -87,3 +87,11 @@ func test_no_motion_applies_at_once() -> void:
 	assert_false(v.motion_running(), "no flight without motion")
 	assert_eq(flown[0], 1, "pick_flown fires at once")
 	assert_eq(game.gs.inputs.size(), n0 + 1, "the pick is applied at once")
+
+
+func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: the golden moves were recorded under the prototype draw rule
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false

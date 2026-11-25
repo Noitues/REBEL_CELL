@@ -280,3 +280,11 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 	for sc in [BCampaignState.SCREEN_OPS, BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_NETRUN, BCampaignState.SCREEN_FIGHT,
 			BCampaignState.SCREEN_REWARD, BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_RAID, BCampaignState.SCREEN_AFTER]:
 		assert_true(screens.has(sc), "a move pressed on the %s screen" % sc)
+
+
+func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: the golden moves were recorded under the prototype draw rule
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false

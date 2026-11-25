@@ -280,3 +280,11 @@ func test_stay_and_go_stickers() -> void:
 	(game.view.find_child("Move_advance_no", true, false) as Button).pressed.emit()
 	assert_true(g2.c.adv.is_empty(), "STAY makes the choice")
 	assert_eq(g2.c.station_of(op2), st0, "STAY holds the original station")
+
+
+func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: the golden moves were recorded under the prototype draw rule
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false

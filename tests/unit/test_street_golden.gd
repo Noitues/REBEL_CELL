@@ -17,6 +17,7 @@ var K: TakeoverContent = null
 
 
 func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: golden moves use the prototype draw rule
 	K = TakeoverContent.shared()
 
 
@@ -141,3 +142,7 @@ func checkpoint_diff(c: BCampaignState, d: Dictionary) -> String:
 	return Gen._diff({"credits": c.credits, "safety_net": c.safety_net, "imps": imps, "fights_n": c.fights.size(), "lost_ops": Array(c.lost_ops),
 		"crew": crew}, {"credits": d["credits"], "safety_net": d["safety_net"], "imps": d["imps"], "fights_n": d["fights_n"],
 		"lost_ops": d["lost_ops"], "crew": want_crew})
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false

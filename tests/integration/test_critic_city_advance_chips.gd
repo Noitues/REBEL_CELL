@@ -46,3 +46,11 @@ func test_chips_keep_clear_of_the_stickers_the_arrow_and_the_panel() -> void:
 		var r: Rect2 = chips[id]
 		for b in block:
 			assert_false(r.intersects(b), "%s's chip %s clear of %s" % [id, r, b])
+
+
+func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: the golden moves were recorded under the prototype draw rule
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false

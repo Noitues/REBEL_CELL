@@ -19,6 +19,7 @@ var game: BGame = null
 
 
 func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: golden moves use the prototype draw rule
 	if _saves.is_empty():
 		_saves = _record()
 
@@ -119,3 +120,7 @@ func test_the_bar_is_the_same_on_every_screen() -> void:
 	game.refresh()
 	assert_false(game.hud.visible, "the host's bar yields to the end screen's own")
 	_check("end")
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false

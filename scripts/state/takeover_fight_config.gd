@@ -13,6 +13,9 @@ var hand: int = 0
 ## PTB1 CB28 (designer 2026-11-24): a draw card played mid-turn shuffles the discard into an empty draw pile. False only
 ## in the golden replays, which freeze the prototype page (it did not reshuffle in the play phase).
 var play_reshuffle: bool = true
+## Test-only switch: replays of the prototype's recorded campaigns (tests that read the golden move lists) set it, so
+## every fight they start keeps the prototype's draw rule (play_reshuffle false). The game never sets it.
+static var proto_replay: bool = false
 var counter: int = 0
 var hp_bonus: int = 0
 var flip_hp: int = 0

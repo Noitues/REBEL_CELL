@@ -141,3 +141,11 @@ func test_seeded_restart_goes_back_to_the_fight_start() -> void:
 	assert_eq(String(g2.log[-1]["k"]), "restart", "the restart is logged")
 	var map := BCampaignSession.new_campaign(2)
 	assert_false(bool((map.restart() as Dictionary)["ok"]), "no restart outside a fight or a raid")
+
+
+func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: the golden moves were recorded under the prototype draw rule
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false

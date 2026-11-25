@@ -193,3 +193,11 @@ func test_campaign_goldens_replay_from_move_0_to_the_end() -> void:
 	# every checkpoint the goldens hold (v45 re-record: 400; was a floor of > 400 for the v44 goldens)
 	assert_gt(want, 300, "the goldens hold their checkpoints")
 	assert_eq(cks, want, "golden checkpoints compared")
+
+
+func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: the golden moves were recorded under the prototype draw rule
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false
