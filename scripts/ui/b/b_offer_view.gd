@@ -39,9 +39,13 @@ const SLOT_META := &"slot"
 const IMP_X := 556.0
 const IMP_W := 172.0
 const IMP_TOP := 44.0
-const IMP_CARD_H := 150.0
+const IMP_CARD_H := 168.0
 const PATCH_TOP := 250.0
 const DIE_PX := 40.0
+## PTC1 IM1: the shop sample card's implant chip (px square); its post-it stands to its right.
+const IMP_CHIP_PX := 46.0
+## PTC1 IM1: the post-it's drop under the chip's top (the implant's name stands above it).
+const IMP_NOTE_DY := 20.0
 const HEART_PX := 46.0
 ## The clerk's window: the face, the free-move block, the implant rows (their top, height, bounded scroll).
 const FACE_X := 12.0
@@ -222,26 +226,22 @@ func _implant_card(board: Control, o: StreetOfferState) -> void:
 		card.modulate.a = BShopLook.DISABLED_ALPHA
 		card.tooltip_text = BWords.why(why)
 	board.add_child(card)
+	# PTC1 IM1: the implant is the notebook's chip with its post-it (name, then the description) tucked under its right edge and
+	# the build / SPIKE tape tags across it (ImplantChipDress), as on the reward page and the stash; no printed name or text
 	var die := Control.new()
+	die.name = "ImplantChip"
 	die.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	die.position = Vector2(UiTheme.SP_S, UiTheme.SP_S)
-	die.size = Vector2.ONE * DIE_PX
-	var letter: String = implant_name(id).substr(0, 1).to_upper()
-	die.draw.connect(func() -> void: BShopLook.draw_die(die, Rect2(Vector2.ZERO, die.size), letter, false, Palette.NO_TINT))
+	die.position = Vector2(UiTheme.SP_M, UiTheme.SP_M)
+	die.size = Vector2.ONE * IMP_CHIP_PX
+	var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
+	var rarity: String = d.rarity if d != null else "common"
+	die.draw.connect(func() -> void: NotebookChip.paint(die, Rect2(Vector2.ZERO, die.size), letter, rarity, false))
 	card.add_child(die)
 	var nm := BRewardLook.text(implant_name(id), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
-	nm.position = Vector2(DIE_PX + UiTheme.SP_M, UiTheme.SP_S)
+	nm.position = Vector2(IMP_CHIP_PX + UiTheme.SP_M * 2.0, UiTheme.SP_M)
 	card.add_child(nm)
-	var rar: String = d.rarity if d != null else ""
-	var sub := BRewardLook.text("%s . %s" % [rar, d.build if d != null else ""], Palette.mono(), UiTheme.font_px(UiTheme.CAPTION),
-		Palette.PAPER_INK_SOFT)
-	sub.position = Vector2(DIE_PX + UiTheme.SP_M, UiTheme.SP_S + UiTheme.font_px(UiTheme.LABEL) + UiTheme.SP_XS)
-	card.add_child(sub)
-	var rl := BRewardLook.text(TextDb.t(d, "text") if d != null else id, Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK, true)
-	rl.position = Vector2(UiTheme.SP_S, DIE_PX + UiTheme.SP_M)
-	rl.size = Vector2(IMP_W - UiTheme.SP_S * 2.0, IMP_CARD_H - DIE_PX - UiTheme.SP_M - ISSUE_H - UiTheme.SP_S * 2.0)
-	rl.clip_text = true
-	card.add_child(rl)
+	var note_w: float = IMP_W - UiTheme.SP_M * 2.0 - IMP_CHIP_PX + IMP_CHIP_PX * ImplantChipDress.POST_TUCK
+	ImplantChipDress.dress(die, Rect2(Vector2.ZERO, die.size), d, true, note_w, true, IMP_NOTE_DY, false, IMP_CARD_H - IMP_NOTE_DY - UiTheme.SP_M - ISSUE_H - UiTheme.SP_M * 2.0)
 	var tag: KraftTag = _price_tag(PriceRules.implant_price(id, gs.K), false, why, o.buy.size())
 	var b: Button = _issue_button("buyimp", id, IMP_W - UiTheme.SP_S * 2.0 - tag.size.x - UiTheme.SP_S, why)
 	_seat(b, Vector2(UiTheme.SP_S, IMP_CARD_H - ISSUE_H - UiTheme.SP_S))

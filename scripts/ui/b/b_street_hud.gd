@@ -92,7 +92,7 @@ func set_focus(p_card: int, p_go: int, p_hover: int) -> void:
 ## True while the HUD's buttons take input (off while the street's camera moves or a room's screen is over it).
 func set_enabled(on: bool) -> void:
 	_enabled = on
-	for b in [_go, _grid]:
+	for b in [_go]:
 		if b != null:
 			(b as Button).disabled = not on or (b == _go and go_id < 0)
 
@@ -236,25 +236,13 @@ func _build_controls(vs: Vector2) -> void:
 	row.size = Vector2(w, BStreetLook.CONTROLS_H)
 	add_child(row)
 	_controls = row
-	# the GO key's text width: its share of the row (2 : 1 with CITY) less its glass margins and edge
+	# the GO key's text width: its share of the row less its glass margins and edge
 	_go_text_w = (w - BStreetLook.GAP) * 2.0 / 3.0 - 2.0 * (BStreetLook.KEY_PAD + BStreetLook.EDGE_PX)
 	_go = _key("GoRoom", BStreetLook.ROUTE_HOVERED, 2.0)
 	_go.pressed.connect(func() -> void: go_pressed.emit())
 	_go.visible = false  # PTS1 NR8: no GO button (a room click / Enter still goes); the node stays for the key's logic
 	row.add_child(_go)
-	_grid = _key("GridView", BHqLook.cyan(), 1.0)
-	_grid.pressed.connect(func() -> void: grid_pressed.emit())
-	row.add_child(_grid)
-	var gv: VBoxContainer = _grid.get_child(0)
-	var grid_w: float = (w - BStreetLook.GAP) / 3.0 - 2.0 * (BStreetLook.KEY_PAD + BStreetLook.EDGE_PX)
-	var gt: String = tr("CITY")
-	var gl: Label = BHqLook.text(gt, Palette.display(), _fit_px(gt, Palette.display(), UiTheme.font_px(UiTheme.LABEL),
-		UiTheme.font_px(UiTheme.CAPTION), grid_w), BHqLook.cyan())
-	var gs2: Label = BHqLook.text(tr("[G]"), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), DIM)
-	for l in [gl, gs2]:
-		(l as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		(l as Label).clip_text = true
-		gv.add_child(l)
+	# PTC1 NR9: no CITY key: the mouse wheel zooms out to the city (BStreetView), G does the same from the keyboard
 	_fill_go()
 
 

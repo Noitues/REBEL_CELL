@@ -106,7 +106,8 @@ func test_locked_buys_read_the_price_and_no_stock_pickers() -> void:
 	var b: Button = screen.buttons["ws:inv"]
 	var price: Label = b.find_child("Price", true, false) as Label
 	assert_not_null(price, "the partition tile has a price line")
-	assert_eq(price.text, BHqWhy.tr_fmt(TextDb.mark("BUY %d cr"), [g.K.lv("buyInv")]), "locked: the price, not the shortfall")
+	assert_eq(price.text, str(g.K.lv("buyInv")), "locked: the price (the number alone), not the shortfall")
+	assert_not_null(b.find_child(BCostPen.NODE_NAME, true, false), "PTC1 RW13: the price is circled grease pen, never printed BUY n cr")
 	assert_eq(price.tooltip_text, BWorkshopScreen.needs_words(g.K.lv("buyInv")), "the words: Need N Credits")
 	assert_eq(screen.find_children("*", "OptionButton", true, false).size(), 0, "no stock OptionButton")
 
@@ -189,10 +190,9 @@ func test_a8_repair_card_next_raid_and_polaroids() -> void:
 	assert_true(rp != null and rp.is_ancestor_of(card), "REPAIR's row sits in its own panel")
 	assert_eq(rp.edge, BHqScreen.PRIMARY, "framed in the hero pink")
 	assert_gt(rp.glow_k, 1.0, "a subtle pink glow (it reads first)")
-	var psb := (card.find_child("Pill", true, false) as PanelContainer).get_theme_stylebox("panel") as StyleBoxFlat
-	assert_eq(psb.border_color, BHqScreen.PICKED, "the buy is outlined lime")
-	assert_eq(psb.border_width_top, BHqScreen.BUY_RIM_HOT, "a touch bolder than the others")
-	assert_ne(psb.bg_color, BHqScreen.PICKED, "never filled")
+	var rpill := card.find_child("Pill", true, false) as PanelContainer
+	assert_not_null(rpill.find_child(BCostPen.NODE_NAME, true, false), "PTC1 RW13: the buy is its price circled in pen, no plate")
+	assert_false(rpill.get_theme_stylebox("panel") is StyleBoxFlat, "no printed pill plate")
 	assert_not_null(screen.find_child("NextMark", true, false), "the NEXT wedge is bracketed")
 	assert_not_null(screen.find_child("NextTag", true, false), "with its NEXT tag")
 	assert_not_null(screen.find_child("PlanEmpty", true, false), "no order waiting: NEXT RAID invents nothing")
@@ -477,7 +477,6 @@ func test_b9a2_frames_board_facing_buy_rule_and_hover() -> void:
 		var pill: PanelContainer = (screen.buttons[k] as Control).find_child("Pill", true, false) as PanelContainer
 		if pill == null:
 			continue
-		var sb := pill.get_theme_stylebox("panel") as StyleBoxFlat
 		var why: Dictionary = {}
 		var mv: String = String(k)
 		if mv.begins_with("shop:"):
@@ -488,10 +487,8 @@ func test_b9a2_frames_board_facing_buy_rule_and_hover() -> void:
 			why = g.ws_why(mv.trim_prefix("ws:"), "")
 		else:
 			continue
-		if why.is_empty():
-			assert_eq(sb.border_color, BHqScreen.PICKED, "%s: affordable reads lime" % k)
-		elif why.has("need"):
-			assert_ne(sb.border_color, BHqScreen.PICKED, "%s: short reads desaturated" % k)
+		if why.is_empty() or why.has("need"):
+			assert_not_null(pill.find_child(BCostPen.NODE_NAME, true, false), "%s: PTC1 RW13: the price is circled in pen" % k)
 	var order: HqTiltFrame = screen.find_child("Panel_ORDER", true, false) as HqTiltFrame
 	assert_eq(order.hot, 0.0, "no hologram at rest")
 	var mv := InputEventMouseMotion.new()

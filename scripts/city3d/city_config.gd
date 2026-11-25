@@ -2614,6 +2614,9 @@ func tier_for(city_quality: int) -> int:
 ## The jack-out's dive back rises `zr_mo_exit_rise_k` of the way to the city pose before the CRT opens over it (v6 T5 K6): the
 ## top of the path, under the street's lights-out look, reads as broken outlines; the district height reads as the city.
 @export var zr_mo_exit_rise_k: float = 0.75
+## PTC1 NR9: the mouse wheel's zoom out to the city (and back) takes the jack-out's zoom-out and dive back over `zr_mo_city_speed_k`
+## times faster (designer 2026-11-24: 2-3x).
+@export var zr_mo_city_speed_k: float = 2.5
 ## B-106: a called raid's route also draws as a corp-red line `zr_mm_route_w_px` wide under its dots (the review must read the
 ## route first, as the 2D line did).
 @export var zr_mm_route_w_px: float = 12.0

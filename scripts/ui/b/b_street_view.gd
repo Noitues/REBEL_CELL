@@ -45,6 +45,10 @@ const LEGEND_H := 34.0
 const SAFE_PAD := 16.0
 
 var hover_room: int = -1
+## PTC1 NR2 / NR3: the room under the mouse (any room, not only a next one) wearing the grease pen hover mark (loop, the room's type
+## written, an arrow); its own PencilSet, so an unhover wipes only it.
+var pen_room: int = -1
+var _hover_pen: PencilSet = null
 ## The street camera of the last layout (null in golden mode; art seam).
 var cam: CityIsoCamera = null
 var _web: Control = null
@@ -257,6 +261,7 @@ func _rebuild() -> void:
 	_web.mouse_filter = Control.MOUSE_FILTER_STOP
 	_web.draw.connect(_draw_web)
 	_web.gui_input.connect(_web_input)
+	_web.mouse_exited.connect(set_pen_room.bind(-1))
 	add_child(_web)
 	# SC5a (B4 look): the HUD over the street: header strip, the glass column, the controls and the minimap
 	hud = BStreetHud.new()
@@ -526,9 +531,12 @@ func _place_stage(s: StreetState) -> void:
 		forks.append(nid)
 	var kinds: Dictionary = {}
 	var types: Dictionary = {}
+	var fin: StreetNodeState = BStreetInfo.final_node(s)
 	for nd in s.nodes():
 		kinds[nd.id] = BStreetRooms.kit_kind(nd.type)
-		types[nd.id] = nd.type
+		# PTC1 NR12: the street's final room is drawn as the kit's vault (its own room design, a lift to it, its plate always on),
+		# whatever its node type: the rules keep the node's type, only the kit's picture changes
+		types[nd.id] = StreetNodeState.T_BOSS if nd == fin else nd.type
 	stage_lay = NetrunSectionLayout.lay(cfg, s, recs, cid, forks, kinds)
 	var plan: Dictionary = {}
 	if cfg.zr_e_ug_real and gs.city != null:
@@ -599,8 +607,9 @@ func _place_stage(s: StreetState) -> void:
 		_feet[id] = q
 	_street_px = PackedVector2Array()
 	if _tex != null:
-		_tex.visible = false
+		_tex.visible = in_city_view()  # PTC1 NR9: the wheel's city shows the 3D city, the kit stage's picture fades out
 	_stage_tex.visible = true
+	_stage_tex.modulate.a = 0.0 if in_city_view() else 1.0
 
 
 ## PERF3: the kept composer results (input hash -> [input, result]), the newest COMPOSE_KEEP.
@@ -632,7 +641,7 @@ func _kit_compose(s: StreetState, log: bool) -> void:
 			BStreetStage.Ring.WALKED, BStreetStage.Ring.CUT:
 				st = "walked"
 		var typ: String = String(types.get(nd.id, ""))
-		rooms.append({"id": nd.id, "type": typ, "name": BWords.node_word(typ) if typ != "" else "",
+		rooms.append({"id": nd.id, "type": typ, "name": BWords.node_word(nd.type) if typ != "" else "",  # PTC1: the node's own word
 			"kind": String(kinds.get(nd.id, "")), "state": st,
 			"open": open_ids.has(nd.id), "crew": st == "current" or cfg.zr_e_kit_crew_types.has(String(types.get(nd.id, "")))})
 	# PERF3: the composer is pure: its input (the layout's columns and cells, the rooms and their states, the links, the run's
@@ -1538,16 +1547,45 @@ func _web_input(e: InputEvent) -> void:
 	var wb := e as InputEventMouseButton
 	if wb != null and wb.pressed and motion != null and look_3d() and not zooming() \
 			and (wb.button_index == MOUSE_BUTTON_WHEEL_UP or wb.button_index == MOUSE_BUTTON_WHEEL_DOWN):
-		frame_node(wb.button_index == MOUSE_BUTTON_WHEEL_UP)
+		wheel_zoom(wb.button_index == MOUSE_BUTTON_WHEEL_UP)
 		return
+	if in_city_view():
+		set_pen_room(-1)
+		return  # PTC1 NR9: from the city only the wheel (back in) does anything
 	if e is InputEventMouseMotion:
 		var h: int = _room_at((e as InputEventMouseMotion).position)
 		set_hover(h if next_ids().has(h) else -1)
+		set_pen_room(h)
 	var mb := e as InputEventMouseButton
 	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
 		var id: int = _room_at(mb.position)
 		if id >= 0:
 			click_room(id)
+
+
+## PTC1 NR2 / NR3: the hover pen on room `id` (-1 = none): a loop round the room, its type written beside it, an arrow. Unhover
+## wipes only this pen (its own set); every other mark stays.
+func set_pen_room(id: int) -> void:
+	if id == pen_room:
+		return
+	pen_room = id
+	_lay_room_pen()
+
+
+## Lays (or wipes) the hover pen of `pen_room` on its room rect.
+func _lay_room_pen() -> void:
+	if _hover_pen == null or not is_instance_valid(_hover_pen):
+		_hover_pen = PencilSet.under(self)
+		_hover_pen.name = "HoverPen"
+	var n: StreetNodeState = gs.c.street.node(pen_room) if gs != null and gs.c.street != null and pen_room >= 0 else null
+	if n == null or not _rects.has(pen_room):
+		BHoverPen.clear(_hover_pen)
+		return
+	var r: Rect2 = _rects[pen_room]
+	_hover_pen.begin()
+	BHoverPen.lay(_hover_pen, BHoverPen.TAG, BWords.node_word(n.type), r.get_center(), r.size * 0.5, Rect2(Vector2.ZERO, _view_size()),
+		GreasePencilMark.Ink.PLAN_NETRUN)
+	_hover_pen.end()
 
 
 ## Hovers room `id` (only a next room lights; -1 = none).
@@ -1585,10 +1623,33 @@ func _on_go() -> void:
 		click_room(id)
 
 
-## GRID VIEW (the key or G): the street's own frame, in or out (the node zoom, art lane B; none without the city).
+## PTC1 NR9: the mouse wheel (or G): out = the abbreviated zoom to the city (K_CITY_OUT, from the street or its node framing), in =
+## from the city back to the street, else the node zoom. The run stays active; only between combats (a room's screen over the
+## street, a combat pose or a playing move takes no wheel).
+func wheel_zoom(in_: bool) -> void:
+	if motion == null or gs == null or gs.c.street == null or motion.playing() or hud == null:
+		return
+	if hud.modulate.a < 0.5 and not in_city_view():
+		return
+	set_pen_room(-1)
+	if in_city_view():
+		if in_:
+			motion.play(CityZoomMotion.K_CITY_IN)
+	elif in_:
+		frame_node(true)
+	else:
+		motion.play(CityZoomMotion.K_CITY_OUT)
+
+
+## True while the street shows the city (the wheel's zoom out; the run is still active).
+func in_city_view() -> bool:
+	return motion != null and motion.mode == CityZoomMotion.Mode.CITY
+
+
+## G: the wheel's zoom out to the city, or back.
 func _on_grid() -> void:
 	if motion != null and look_3d() and not zooming() and not motion.playing():
-		frame_node(motion.mode != CityZoomMotion.Mode.NODE)
+		wheel_zoom(in_city_view())
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
@@ -1597,8 +1658,10 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		return
 	if motion != null and motion.playing():
 		return
-	if hud.modulate.a < 0.5:
+	if hud.modulate.a < 0.5 and not in_city_view():
 		return  # a room's screen is over the street
+	if in_city_view() and k.keycode != KEY_G:
+		return
 	if k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER:
 		_on_go()
 		get_viewport().set_input_as_handled()
@@ -1745,8 +1808,16 @@ func set_chrome_alpha(a: float) -> void:
 			(ch as BaseButton).disabled = a < 0.5
 	if hud != null:
 		hud.set_enabled(a >= 0.5)  # SC5a: the HUD's keys take no picks under a room's screen
+	# PTC1 NR9: in the wheel's zoom to the city (and while it plays) the kit stage's picture fades with the chrome and the 3D city
+	# shows under it; the web keeps the wheel (in = back to the street)
+	var city_pose: bool = motion != null and (motion.mode == CityZoomMotion.Mode.CITY or motion.kind == CityZoomMotion.K_CITY_OUT
+		or motion.kind == CityZoomMotion.K_CITY_IN)
+	if _stage_tex != null and is_instance_valid(_stage_tex):
+		_stage_tex.modulate.a = a if city_pose else 1.0
+		if city_pose and _tex != null:
+			_tex.visible = true
 	if _web != null:
-		_web.mouse_filter = Control.MOUSE_FILTER_STOP if a >= 0.5 else Control.MOUSE_FILTER_IGNORE
+		_web.mouse_filter = Control.MOUSE_FILTER_STOP if a >= 0.5 or in_city_view() else Control.MOUSE_FILTER_IGNORE
 		# the tags and the whole-street strip are laid on the framing shown: hidden while the camera moves
 		_web.visible = not zooming() and (motion == null or not motion.playing())
 

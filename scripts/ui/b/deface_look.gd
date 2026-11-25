@@ -109,6 +109,18 @@ const PATH := "res://content/config/deface_look.tres"
 ## The win ring round the wheel (px out from the rim).
 @export var win_ring_pad: float = 26.0
 
+@export_group("Hover pen")
+## PTC1 CY4 / NR2: a hovered map node or street room gets a hand loop, its word written beside it and a pen arrow from the word
+## to the loop (BHoverPen). The word's pencil step, the gap (px) between loop and word, the arrow's head (px) and its bend (share
+## of its length), the loop's pad (px) over the marker's own radius, the inset (px) the word keeps from the frame's edge.
+@export var hover_word_step: int = 18
+@export var hover_gap_px: float = 38.0
+@export var hover_head_px: float = 11.0
+@export var hover_bend: float = 0.18
+@export var hover_loop_pad_px: float = 10.0
+@export var hover_edge_px: float = 16.0
+@export var hover_seed: int = 41
+
 @export_group("Forecast")
 ## PTF1 CB14: the hover forecast's marks. Order "#N" sits this far outside the rim (px); the arrow head's length (px) and
 ## spread (deg); the struck current value's line (half length px, its drop from the number's middle px) and the final

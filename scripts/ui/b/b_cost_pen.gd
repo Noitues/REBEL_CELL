@@ -10,7 +10,8 @@ const SEED := 29
 
 
 ## Adds a circled `text` centred on `at` (host px) over `host`; replaces an earlier one. `radius` is the loop's (px).
-static func attach(host: Control, text: String, at: Vector2, radius: float) -> BCostPen:
+## `ink`: PEN (black) on paper; a light ink (PLAN) on dark glass.
+static func attach(host: Control, text: String, at: Vector2, radius: float, ink: GreasePencilMark.Ink = GreasePencilMark.Ink.PEN) -> BCostPen:
 	var old: Node = host.get_node_or_null(NODE_NAME)
 	if old != null:
 		host.remove_child(old)
@@ -23,7 +24,7 @@ static func attach(host: Control, text: String, at: Vector2, radius: float) -> B
 	var pen: PencilSet = PencilSet.under(c)
 	var look: DefaceLook = DefaceLook.shared()
 	pen.begin()
-	pen.circle("loop", Vector2.ZERO, Vector2(radius, radius * 0.92), GreasePencilMark.Ink.PEN, SEED)
-	pen.word("n", text, Vector2.ZERO, look.pencil_num_step, GreasePencilMark.Ink.PEN)
+	pen.circle("loop", Vector2.ZERO, Vector2(radius, radius * 0.92), ink, SEED)
+	pen.word("n", text, Vector2.ZERO, look.pencil_num_step, ink)
 	pen.end()
 	return c

@@ -62,6 +62,9 @@ enum Face { STAMP, HAND }
 @export var sold_word: String = "SOLD"
 @export var sold_box_px: float = 2.0
 @export var sold_turn_deg: float = -5.0
+## PTC1 RW13: the price is circled grease pen, not stamped: the loop is at least this share of the price line's height round, and this many px past the number's half width.
+@export var pen_loop_k: float = 0.75
+@export var pen_loop_pad: float = 8.0
 
 static var _shared: KraftTagLook = null
 

@@ -9,9 +9,11 @@ extends RefCounted
 const TOP_H := 56.0
 const DOCK_H := 124.0
 const DOCK_GAP := 8.0
+## PTC1 CY2: the runner's deck sheet over the map: its width, its margin to the bars (px), and the scrim's alpha behind it.
+const STACK_W := 700.0
+const STACK_MARGIN := 12.0
+const STACK_SCRIM_A := 0.7
 const MARGIN := 14.0
-## The JACK IN key: width and the room it takes right of the dock.
-const JACK_W := 190.0
 ## The crew card (dock): size, the portrait's edge.
 const CARD := Vector2(104.0, 96.0)
 const BUST := 48.0
@@ -122,8 +124,12 @@ const HOVER_WASH_GROW := 6.0
 ## GRADE_SPOTS blobs (the shader's array).
 const GRADE_R := 70.0
 const GRADE_SOFT := 90.0
-const GRADE_OFF_VALUE := 0.4
-const GRADE_OFF_SAT := 0.3
+const GRADE_OFF_VALUE := 0.85
+## PTC1 CY1: the map's exposure before the grade (1.0 = untouched): the city read "way too dark".
+const GRADE_EXPOSURE := 2.6
+## PTC1 CY1: the gamma before the grade (below 1.0 lifts the darks).
+const GRADE_GAMMA := 0.75
+const GRADE_OFF_SAT := 0.45
 const GRADE_WASH := Palette.NET_BG_INNER
 const GRADE_WASH_K := 0.3
 const GRADE_ON_LIFT := 0.15
