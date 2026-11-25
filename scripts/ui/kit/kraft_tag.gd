@@ -61,14 +61,14 @@ func price_px() -> int:
 	return roundi(look.price_px * Settings.text_scale)
 
 
-## PTC1 RW13: the price as the pen writes it: the number alone ("30 CR" -> "30"; a word such as FREE stays), circled in grease pen
-## over the tag (BCostPen), never stamped.
+## PTC1 RW13 + PTK2 CR1/CR2: the price as the pen writes it: "$" and the number ("30 CR" -> "$30"; FREE -> "$0"), red grease pen over
+## the tag (BCostPen), never stamped.
 func price_words() -> String:
 	var digits := ""
 	for ch in text:
 		if ch >= "0" and ch <= "9":
 			digits += ch
-	return digits if digits != "" else text
+	return BCostPen.credit_text(int(digits) if digits != "" else 0)
 
 
 ## The price's width as lettered (px, with the look's letter spacing).
@@ -161,7 +161,7 @@ func _lay_pen() -> void:
 		return
 	var pr := price_rect()
 	var r: float = maxf(pr.size.y * look.pen_loop_k, pr.size.x * 0.5 + look.pen_loop_pad)
-	var pen: BCostPen = BCostPen.attach(self, price_words(), tag_transform() * pr.get_center(), r)
+	var pen: BCostPen = BCostPen.attach(self, price_words(), tag_transform() * pr.get_center(), r, GreasePencilMark.Ink.CREDIT)
 	pen.rotation = _turn
 	pen.modulate.a = look.short_alpha if state == State.SHORT else 1.0
 

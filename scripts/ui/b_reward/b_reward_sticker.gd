@@ -105,7 +105,7 @@ func _set_hot(on: bool) -> void:
 
 
 func _name_text() -> String:
-	return (TextDb.t(d, "display_name") if d != null else k) + "+".repeat(up)
+	return TextDb.t(d, "display_name") if d != null else k  # PTK2 UP1: an upgrade is the UPGRADE tag (UpgradeTag)
 
 
 func _cost_text() -> String:
@@ -177,6 +177,8 @@ func _draw_sticker() -> void:
 	var base := Vector2(-nw * 0.5, npx * 0.3)
 	ci.draw_string_outline(disp, base, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, npx, int(look.keyline_px * 3.0), look.keyline)
 	ci.draw_string(disp, base, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, npx, look.die_cut)
+	if up > 0:
+		UpgradeTag.draw(ci, Transform2D(turn, size * 0.5).scaled_local(Vector2.ONE * pick_k), base, nw, npx, look)
 	if size.x >= COMPACT_W:
 		var plate: String = _plate_text()
 		var pw: float = disp.get_string_size(plate, HORIZONTAL_ALIGNMENT_LEFT, -1, look.plate_px).x + 8.0

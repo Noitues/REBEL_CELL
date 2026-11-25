@@ -194,7 +194,7 @@ func _issue_button(w: String, x: String, width: float, why: Dictionary, verb: St
 ## when the credits refuse it. Seeded by the offer's index, so the same offer always hangs the same way.
 func _price_tag(price: int, free: bool, why: Dictionary, index: int) -> KraftTag:
 	var state: KraftTag.State = KraftTag.State.SHORT if String(why.get("why", "")) == StreetSession.WHY_CREDITS else KraftTag.State.OK
-	return KraftTag.new(tr("FREE") if free else (tr("%d cr") % price).to_upper(), index, state)
+	return KraftTag.new((tr("$%d") % (0 if free else price)).to_upper(), index, state)
 
 
 ## Hangs `tag` from `foot` (the item's foot, the tag's body ending at its x), on `host`.
@@ -267,7 +267,7 @@ func _patch_roll(board: Control, o: StreetOfferState) -> void:
 	head.position = Vector2(tx, PATCH_TOP)
 	board.add_child(head)
 	var step: int = PriceRules.patch_price(o.patches + 1, gs.K) - PriceRules.patch_price(o.patches, gs.K)
-	var info := BRewardLook.text(tr("you %d/%d") % [s.hp, s.max_hp] + "\n" + tr("+%d cr each patch") % step, Palette.mono(),
+	var info := BRewardLook.text(tr("you %d/%d") % [s.hp, s.max_hp] + "\n" + tr("+$%d each patch") % step, Palette.mono(),
 		UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
 	info.position = Vector2(tx, PATCH_TOP + UiTheme.font_px(UiTheme.LABEL) + UiTheme.SP_XS)
 	board.add_child(info)
@@ -338,8 +338,8 @@ func _show_read(w: String, x: String) -> void:
 	if r.is_empty():
 		return
 	var W: float = _read_box.size.x - UiTheme.SP_M
-	var price := BRewardLook.text(tr("FREE") if bool(r["free"]) else tr("%d cr") % int(r["price"]), Palette.display(),
-		UiTheme.font_px(UiTheme.TITLE) + UiTheme.SP_S, BRewardLook.LIME if bool(r["free"]) else Palette.TEXT_HI)
+	var price := BRewardLook.text(BCostPen.credit_text(0 if bool(r["free"]) else int(r["price"])), Palette.display(),
+		UiTheme.font_px(UiTheme.TITLE) + UiTheme.SP_S, Palette.PENCIL_THREAT)  # PTK2 CR1/CR2: red "$N", "$0" when free
 	price.name = "ReadPrice"
 	price.position = Vector2(W - price.get_minimum_size().x, 0)
 	_read_box.add_child(price)
@@ -461,7 +461,7 @@ func _up_row(k: String, w: float) -> Control:
 	row.custom_minimum_size.y = maxf(UP_ROW_H, UP_ROW_H * 0.5 + bh + UiTheme.SP_XS)
 	row.add_child(bonus)
 	# CO2-b7: the verb is the sticker, its price a kraft tag beside it (a value that changes never sits on a sticker)
-	var tag := KraftTag.new((tr("%d cr") % PriceRules.implant_up_price(gs.c, gs.K)).to_upper(), absi(k.hash()),
+	var tag := KraftTag.new((tr("$%d") % PriceRules.implant_up_price(gs.c, gs.K)).to_upper(), absi(k.hash()),
 		KraftTag.State.SHORT if String(why.get("why", "")) == StreetSession.WHY_CREDITS else KraftTag.State.OK)
 	var b: VerbSticker = BVerb.sticker(tr("UPGRADE"), VerbSticker.Fill.YELLOW, UP_PX)
 	b.name = "Move_impup_" + k
@@ -699,7 +699,7 @@ func _service(w: String, id: String, word: String, price: int, can_free: bool, _
 	var fill: int = VerbSticker.Fill.BLUE if w == "upgrade" else (VerbSticker.Fill.PINK if w == "remove" else VerbSticker.Fill.YELLOW)
 	var b: VerbSticker = BVerb.sticker(word, fill)  # PTR1 RW13: the verb alone; the price is circled grease pen on its corner
 	var loop: float = SERVICE_LOOP_FREE if free else SERVICE_LOOP
-	BCostPen.attach(b, tr("FREE") if free else str(price), Vector2(b.size.x - loop * 0.4, loop * 0.2), loop)
+	BCostPen.attach(b, BCostPen.credit_text(0 if free else price), Vector2(b.size.x - loop * 0.4, loop * 0.2), loop, GreasePencilMark.Ink.CREDIT)
 	b.name = "Move_%s_%s" % [w, id]
 	b.set_meta("move", "%s:%s" % [w, id])
 	b.set_meta(SLOT_META, Vector2(width, STRIP_BTN_H))

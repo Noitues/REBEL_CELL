@@ -37,7 +37,7 @@ signal wiped
 ## PEN (CO2 batch 2): the dossier pen, dark (Palette.END_TYPE_INK), for marks in dense paper tables (a tick, an underline).
 ## GAIN / ARCANE (PTF1): green and purple pencil of the fight's hover forecast.
 ## BLOCK (PTK1 CB30): the blue pencil of a block forecast line and its "BLOCK x3".
-enum Ink { PLAN, THREAT, PLAN_NETRUN, THREAT_ROUTE, THREAT_CORE, THREAT_EDGE, NOTE, HOME, ROUTE_WALKED, PEN, GAIN, ARCANE, BLOCK, COST, GRAY }
+enum Ink { PLAN, THREAT, PLAN_NETRUN, THREAT_ROUTE, THREAT_CORE, THREAT_EDGE, NOTE, HOME, ROUTE_WALKED, PEN, GAIN, ARCANE, BLOCK, COST, GRAY, CREDIT }
 
 const SHADER := preload("res://shaders/kit/marker_stroke.gdshader")
 ## Every mark on screen (PencilLint).
@@ -348,7 +348,7 @@ static func ink_color(i: Ink) -> Color:
 		Ink.ROUTE_WALKED:
 			return Palette.CELL_ACID  # art lane A (netrun E, A-186): the walked route's lime pen line
 		Ink.PEN:
-			return Palette.END_TYPE_INK  # CO2 batch 2: the dossier pen (a table tick or underline)
+			return DefaceLook.shared().cost_pen_color  # CO2 batch 2: the dossier pen (a table tick or underline, a stash note); PTK2 PN3: cobalt, never black
 		Ink.GAIN:
 			return Palette.GAIN  # PTF1 CB14: green pencil (a heal, a wedge gained)
 		Ink.ARCANE:
@@ -359,6 +359,8 @@ static func ink_color(i: Ink) -> Color:
 			return Palette.RING_CUT  # PTN1 NR19: the netrun map's past / unreachable rooms and paths
 		Ink.COST:
 			return DefaceLook.shared().cost_pen_color  # PTO1 PN1: cobalt grease pen, the cost number on every sticker
+		Ink.CREDIT:
+			return DefaceLook.shared().credit_pen_color  # PTK2 CR1: red grease pen, every credit price ("$3")
 	return Palette.PENCIL_PLAN
 
 

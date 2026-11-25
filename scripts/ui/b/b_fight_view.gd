@@ -848,7 +848,7 @@ func _program_sticker(ci: CanvasItem, at: Vector2, size: Vector2, c: TakeoverCar
 	CardIcons.draw(ci, icons, c.k, body * icons.hand_at, body.y * icons.hand_share, icons.hand_keyline_share,
 		DefaceDraw.grey(Palette.NO_TINT, look.disabled_alpha) if greyed else Palette.NO_TINT)
 	var disp: Font = Palette.display()
-	var nm: String = card_name(c.k) + "+".repeat(c.up)
+	var nm: String = card_name(c.k)  # PTK2 UP1: an upgrade is the UPGRADE tag, not a "+"
 	var npx: int = look.name_px
 	while npx > look.plate_px and disp.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, npx).x > body.x * 0.9:
 		npx -= 1
@@ -858,6 +858,9 @@ func _program_sticker(ci: CanvasItem, at: Vector2, size: Vector2, c: TakeoverCar
 	var base := Vector2(-nw * 0.5, npx * 0.3)
 	ci.draw_string_outline(disp, base, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, npx, int(look.keyline_px * 3.0), key)
 	ci.draw_string(disp, base, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, npx, white)
+	var frame := Transform2D(deg_to_rad(tilt_deg), at)
+	if c.up > 0:
+		UpgradeTag.draw(ci, frame, base, nw, npx, look)
 	var plate: String = (d.archetype_name if d.archetype_name != "" else d.kind).to_upper()
 	var pw: float = disp.get_string_size(plate, HORIZONTAL_ALIGNMENT_LEFT, -1, look.plate_px).x + 8.0
 	var pr := Rect2(Vector2(-pw * 0.5, npx * 0.45), Vector2(pw, look.plate_px + 4.0))
@@ -1404,17 +1407,16 @@ func _draw_hub_rings(s: TakeoverState) -> void:
 	for k in top:
 		hp_cols.append(Palette.GAIN if k < after else (PENCIL_YELLOW if k < s.rhp else Palette.DESK_METAL))
 	var span: float = TAU / float(maxi(1, top))
-	# the ticks nearest the right-middle (angle 0, clockwise from the top: a quarter turn in) are written over
-	var mid_k: int = clampi(roundi(0.25 * float(top) - 0.5), 0, maxi(0, top - 1))
+	# PTK2 FC6: the "now/max" texts read left to right; the ticks nearest `hub_health_text_deg` (clockwise from the right) are
+	# written over, the RAM ring's free gap sits at `hub_ram_text_deg`
+	var k0: int = posmod(roundi(fposmod(look.hub_health_text_deg + 90.0, 360.0) / 360.0 * float(top) - float(look.hub_text_ticks) * 0.5), maxi(1, top))
 	var skip: Dictionary = {}
 	for d in look.hub_text_ticks:  # PTK1 CB31
-		skip[clampi(mid_k - (look.hub_text_ticks >> 1) + d, 0, maxi(0, top - 1))] = true
+		skip[posmod(k0 + d, maxi(1, top))] = true
 	_ring_ticks(look.hub_health_r, hp_cols, look.hub_health_px, look.hub_ring_gap_deg, skip)
-	var skipped: int = skip.size()
-	if skipped > 0 and top > 0:
-		var k0: int = skip.keys().min()
-		var mid_a: float = -PI * 0.5 + span * (float(k0) + float(skipped) * 0.5)
-		_ring_text("%d/%d" % [s.rhp, s.cfg.rhp_max], CENTER + Vector2.from_angle(mid_a) * look.hub_health_r, mid_a, Palette.GAIN)
+	if top > 0:
+		var mid_a: float = -PI * 0.5 + span * (float(k0) + float(look.hub_text_ticks) * 0.5)
+		_ring_text("%d/%d" % [s.rhp, s.cfg.rhp_max], CENTER + Vector2.from_angle(mid_a) * look.hub_health_r, Palette.GAIN)
 	var pips: int = maxi(s.en, s.cfg.energy)
 	var cost: int = 0
 	var hi: int = _carried() if _carried() >= 0 else _card_hot
@@ -1424,8 +1426,9 @@ func _draw_hub_rings(s: TakeoverState) -> void:
 	for k in pips:
 		ram_cols.append(TEAL.darkened(0.7) if k >= s.en else (PENCIL_YELLOW if k >= s.en - cost else TEAL))
 	var reserve: float = deg_to_rad(look.hub_ram_reserve_deg)
-	_ring_ticks(look.hub_ram_r, ram_cols, look.hub_ram_px, look.hub_ram_gap_deg, {}, PI * 0.5 + reserve * 0.5, TAU - reserve)
-	_ring_text("%d/%d" % [s.en, pips], CENTER + Vector2(look.hub_ram_r, 0.0), 0.0, TEAL)
+	var ram_a: float = deg_to_rad(look.hub_ram_text_deg)
+	_ring_ticks(look.hub_ram_r, ram_cols, look.hub_ram_px, look.hub_ram_gap_deg, {}, ram_a + PI * 0.5 + reserve * 0.5, TAU - reserve)
+	_ring_text("%d/%d" % [s.en, pips], CENTER + Vector2.from_angle(ram_a) * look.hub_ram_r, TEAL)
 
 
 ## Ticks of colours `cols` round the hub at radius `r`, `px` wide with `gap_deg` between, clockwise from the top (`from_a`
@@ -1443,14 +1446,12 @@ func _ring_ticks(r: float, cols: Array[Color], px: float, gap_deg: float, skip: 
 		_wheel.draw_arc(CENTER, r, a0, a0 + span - gap, 8, cols[k], px, true)
 
 
-## `text` written along the ring at angle `a` (the ring's tangent runs down at the right-middle: the text turns with it).
-func _ring_text(text: String, at: Vector2, a: float, col: Color) -> void:
+## PTK2 FC6: `text` centred on `at`, upright (left to right), never turned with the ring.
+func _ring_text(text: String, at: Vector2, col: Color) -> void:
 	var px: int = UiTheme.font_px(look.hub_text_step)
 	var font: Font = Palette.mono()
 	var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	_wheel.draw_set_transform(at, a + PI * 0.5, Vector2.ONE)
-	_wheel.draw_string(font, Vector2(-w * 0.5, float(px) * look.hub_text_drop), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
-	_wheel.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_wheel.draw_string(font, at + Vector2(-w * 0.5, float(px) * look.hub_text_drop), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
 
 
 func _wedge_outline(i: int, r0: float, r1: float) -> PackedVector2Array:
@@ -1603,10 +1604,11 @@ func _arrow_between(key: String, a: Vector2, b: Vector2, gap_a: float, gap_b: fl
 	_pen.stroke(key, _arrow(a + u * gap_a, b - u * gap_b), ink, _pa(), 0.0, false, SEED_LOOP + j)
 
 
-## The hovered wedge: its "#N" in white, and each effect going in or out of it (PTK1 CB30). A damage / heal: a pen arrow from the
-## source wedge's icon to the target's number, "-2" written beside the number as large as the number. A BLOCK: a blue line from the
-## source icon to the target wedge's BLOCK words ("BLOCK x3", blue). A status: an arrow from the source icon to the target's icon,
-## its name and amount written outside the rim, bigger. Red damage, green heal, blue block, purple the rest.
+## The hovered wedge: its "#N" in white, and each effect going in or out of it (PTK1 CB30, PTK2 FC1-FC3). A damage / heal: a pen
+## arrow from the source wedge's icon to the target's number, "-2" written BESIDE the number as large as the number. A BLOCK: a blue
+## arrow from the source icon to the target wedge's NAME, "BLOCK x3" written above the line (no sticker tag: that comes once SEND IT
+## resolves). A status: an arrow from the source icon to the target's icon, its name and amount written outside the rim, bigger.
+## Red damage, green heal, blue block, purple the rest. A flip is not worded (the green oval of SEND IT says it).
 func _lay_hover_forecast(s: TakeoverState) -> void:
 	var t: TakeoverState = fc["state"]
 	var n: int = DefaceMarks.order_of(fc["trace"], hover)
@@ -1618,11 +1620,12 @@ func _lay_hover_forecast(s: TakeoverState) -> void:
 		var m: Dictionary = marks[j]
 		var to: int = int(m["to"])
 		var from: int = int(m["from"])
-		var k: int = int(per.get(to, 0))
-		per[to] = k + 1
+		var kind: String = String(m["kind"])
+		var pk: String = "%d_%s" % [to, kind]  # a row counter per target and kind: a value mark never waits for a BLOCK's slot
+		var k: int = int(per.get(pk, 0))
+		per[pk] = k + 1
 		var ink: GreasePencilMark.Ink = DefaceMarks.cat_ink(String(m["cat"]))
 		var wd: String = String(m["word"])
-		var kind: String = String(m["kind"])
 		var src: Vector2 = _icon_at(from) if from >= 0 else Vector2.INF
 		var at: Vector2
 		var step: int = look.pencil_step
@@ -1636,9 +1639,17 @@ func _lay_hover_forecast(s: TakeoverState) -> void:
 				at = end + Vector2(side * (look.fc_value_dx + PencilSet.word_size(wd, step).x * 0.5), float(k) * look.fc_value_row)
 			DefaceMarks.FK_BLOCK:
 				step = look.fc_block_step
-				at = seg_point(to, look.fc_block_r)
-				end = at
-				gap_b = PencilSet.word_size(wd, step).x * 0.5 * look.fc_block_gap_share
+				end = _name_at(to)
+				gap_b = _name_w(to) * 0.5 + look.fc_name_gap
+				at = end + Vector2(0.0, -look.fc_block_off)
+				if from >= 0 and from != to:
+					var line: Vector2 = end - src
+					var u: Vector2 = line.normalized()
+					var mid: Vector2 = src + u * look.fc_icon_gap + (line - u * (look.fc_icon_gap + gap_b)) * 0.5
+					var perp: Vector2 = u.orthogonal()
+					if perp.y > 0.0:
+						perp = -perp
+					at = mid + perp * look.fc_block_off
 			DefaceMarks.FK_STATUS:
 				step = look.fc_status_step
 				at = _fc_tag(to, k)
@@ -1651,6 +1662,15 @@ func _lay_hover_forecast(s: TakeoverState) -> void:
 		_pen.word("fh_%d_w" % j, wd, at, step, ink, 1.0, _pa())
 		if from >= 0 and from != to:
 			_arrow_between("fh_%d_a" % j, src, end, look.fc_icon_gap, gap_b, ink, j)
+
+
+## PTK2 FC2: the centre of wedge `i`'s NAME (its type word under the number) and the word's width (px).
+func _name_at(i: int) -> Vector2:
+	return seg_point(i, (R_IN + R_OUT) / 2.0 + CONTENT_OUT) + look.fc_name_center
+
+
+func _name_w(i: int) -> float:
+	return Palette.mono().get_string_size(fs.s.segs[i].type, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.CAPTION)).x
 
 
 ## The strokes of an arrow from `a` to `b`: the shaft and the two head barbs.
@@ -1667,25 +1687,63 @@ func _lay_order(key: String, i: int, n: int) -> void:
 	_pen.word(key, "#%d" % n, at, look.pencil_step, GreasePencilMark.Ink.NOTE, 1.0, _pa())
 
 
-## SEND IT hovered: "#N" outside each acting wedge, the red final value crossing out each wedge's value, a big red X on each wedge
-## to be lost, a big green circle round each wedge to be gained (PTK1 CB30).
+## SEND IT hovered (PTK2 FC4/FC5/FC7): "#N" outside each acting wedge; each wedge whose integrity changes has its change ("-2") written
+## beside its number and struck through (no final value written); a red X from corner to opposite corner of each wedge to be lost;
+## a green oval enclosing the whole of each wedge to be gained.
 func _lay_send_forecast(s: TakeoverState) -> void:
 	var f: Dictionary = DefaceMarks.send_forecast(fc["trace"], s, fc["state"])
 	for i in f["order"]:
 		_lay_order("fs_o%d" % int(i), int(i), int(f["order"][i]))
 	for e in f["strike"]:
 		var i: int = int(e["seg"])
-		var mid: Vector2 = seg_point(i, (R_IN + R_OUT) / 2.0 + CONTENT_OUT)
-		var y: float = mid.y + look.fc_strike_drop
-		_pen.stroke("fs_x%d" % i, [PackedVector2Array([Vector2(mid.x - look.fc_strike_half, y + 3.0), Vector2(mid.x + look.fc_strike_half, y - 3.0)])] as Array[PackedVector2Array],
+		var delta: int = int(e["to"]) - int(e["from"])
+		var wd: String = TextDb.signed(delta)
+		var side: float = 1.0 if _num_at(i).x >= CENTER.x else -1.0
+		var w: float = PencilSet.word_size(wd, look.fc_value_step).x
+		var at: Vector2 = _num_at(i) + Vector2(side * (look.fc_value_dx + w * 0.5), 0.0)
+		var good: bool = (delta < 0) != s.segs[i].is_ours()
+		_pen.word("fs_v%d" % i, wd, at, look.fc_value_step, GreasePencilMark.Ink.GAIN if good else GreasePencilMark.Ink.THREAT, 1.0, _pa())
+		var half: float = w * 0.5 + look.fc_strike_pad
+		_pen.stroke("fs_x%d" % i, [PackedVector2Array([at + Vector2(-half, look.fc_strike_drop * 0.5 + 3.0), at + Vector2(half, look.fc_strike_drop * 0.5 - 3.0)])] as Array[PackedVector2Array],
 			GreasePencilMark.Ink.THREAT, _pa(), 0.0, false, SEED_LOOP + i)
-		_pen.word("fs_v%d" % i, str(int(e["to"])), mid + Vector2(0.0, -look.fc_final_out), look.pencil_step, GreasePencilMark.Ink.THREAT, 1.0, _pa())
 	for i in f["lose"]:
-		var c: Vector2 = seg_point(int(i), (R_IN + R_OUT) / 2.0)
-		_pen.cross("fs_l%d" % int(i), Rect2(c - Vector2.ONE * look.fc_x_half, Vector2.ONE * look.fc_x_half * 2.0), GreasePencilMark.Ink.THREAT, 0.0,
-			SEED_LOOP + int(i), _pa())
+		var a: float = slot_angle(slot_of(int(i)))
+		var h: float = deg_to_rad(SLOT_DEG / 2.0 - look.fc_x_inset.y)
+		var r0: float = R_IN + look.fc_x_inset.x
+		var r1: float = R_OUT - look.fc_x_inset.x
+		var strokes: Array[PackedVector2Array] = [
+			PackedVector2Array([CENTER + Vector2.from_angle(a - h) * r1, CENTER + Vector2.from_angle(a + h) * r0]),
+			PackedVector2Array([CENTER + Vector2.from_angle(a + h) * r1, CENTER + Vector2.from_angle(a - h) * r0])]
+		_pen.stroke("fs_l%d" % int(i), strokes, GreasePencilMark.Ink.THREAT, _pa(), 0.0, false, SEED_LOOP + int(i))
 	for i in f["gain"]:
-		_pen.circle("fs_g%d" % int(i), seg_point(int(i), (R_IN + R_OUT) / 2.0), look.fc_circle_radii, GreasePencilMark.Ink.GAIN, SEED_LOOP + int(i), _pa(), true)
+		var ax: float = slot_angle(slot_of(int(i)))
+		var lo: Vector2 = Vector2(INF, INF)
+		var hi: Vector2 = Vector2(-INF, -INF)
+		var u: Vector2 = Vector2.from_angle(ax)
+		var v: Vector2 = u.orthogonal()
+		for p in _wedge_poly(int(i), R_IN, R_OUT):
+			var q := Vector2((p - CENTER).dot(u), (p - CENTER).dot(v))
+			lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.y))
+			hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.y))
+		var half: Vector2 = (hi - lo) * 0.5
+		var mid: Vector2 = (hi + lo) * 0.5
+		# the smallest ellipse (axes in the wedge's own ratio) over every outline point: slide its centre along the wedge, scale the
+		# half axes to the farthest point, keep the centre that needs the least
+		var kk: float = INF
+		var best_x: float = mid.x
+		for step in 41:
+			var cx: float = lo.x + (hi.x - lo.x) * float(step) / 40.0
+			var far: float = 1.0
+			for p in _wedge_poly(int(i), R_IN, R_OUT):
+				var q := Vector2((p - CENTER).dot(u) - cx, (p - CENTER).dot(v) - mid.y)
+				far = maxf(far, sqrt(pow(q.x / half.x, 2.0) + pow(q.y / half.y, 2.0)))
+			if far < kk:
+				kk = far
+				best_x = cx
+		mid.x = best_x
+		var radii: Vector2 = half * kk * (1.0 + look.fc_oval_pad)
+		var oval: PackedVector2Array = PencilShapes.hand_circle(CENTER + u * mid.x + v * mid.y, radii, SEED_LOOP + int(i), -1.0, ax)
+		_pen.stroke("fs_g%d" % int(i), [oval] as Array[PackedVector2Array], GreasePencilMark.Ink.GAIN, _pa(), 0.0, false, SEED_LOOP + int(i), true)
 
 
 func _set_send_hot(on: bool) -> void:

@@ -948,7 +948,7 @@ func _build_checklist(k: StringName, y0: float) -> float:
 	else:
 		var sfx: String = ""
 		if not o.card_taken and not o.power_pick:
-			sfx = tr("or skip / reroll %d cr") % PriceRules.reroll_price(o.rerolls, gs.K)
+			sfx = tr("or skip / reroll $%d") % PriceRules.reroll_price(o.rerolls, gs.K)
 		elif not o.card_taken:
 			sfx = tr("or skip")
 		rows.append([tr("peel 1 payload"), sfx, _card_inked(o)])
@@ -975,7 +975,7 @@ func _build_bank(y: float) -> float:
 	_left.add_child(p)
 	items["bank"] = p
 	p.add_child(BNotebookLook.section(tr("SERVER RACK  >  BANK"), Vector2.ZERO))
-	var amt: Label = BNotebookLook.word(tr("%d cr") % s.unb_credits, UiTheme.font_px(UiTheme.DISPLAY))
+	var amt: Label = BNotebookLook.word(tr("%d CREDITS") % s.unb_credits, UiTheme.font_px(UiTheme.DISPLAY))
 	amt.text = amt.text.to_upper()
 	amt.position = Vector2(0, 24)
 	p.add_child(amt)
@@ -1253,11 +1253,7 @@ func _build_reroll(pg: Control, o: StreetOfferState) -> void:
 	rr.pressed.connect(func() -> void: intent.emit("reroll"))
 	pg.add_child(rr)
 	buttons["reroll"] = rr
-	BCostPen.attach(rr, str(pr), Vector2(rr.size.x - REROLL_LOOP * 0.5, REROLL_LOOP * 0.4), REROLL_LOOP)
-	var have: Label = BNotebookLook.small(tr("you have %d cr") % gs.c.purse(), UiTheme.font_px(UiTheme.BODY), Palette.INK)
-	have.name = "YouHave"
-	have.position = Vector2(rr.position.x + rr.size.x + UiTheme.SP_L, REROLL_Y + (rr.size.y - have.get_minimum_size().y) * 0.5)
-	pg.add_child(have)
+	BCostPen.attach(rr, BCostPen.credit_text(pr), Vector2(rr.size.x - REROLL_LOOP * 0.5, REROLL_LOOP * 0.4), REROLL_LOOP, GreasePencilMark.Ink.CREDIT)
 
 
 ## An implant chip button (the chip tile on paper; a single halo when picked) of `px` square, with its rarity color, its

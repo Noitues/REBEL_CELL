@@ -82,6 +82,15 @@ const PATH := "res://content/config/deface_look.tres"
 @export var hover_curl: float = 0.1
 ## PTH1 CB4: the grease-pen circle round the hub (a play with no aimed segment) sits this far inside the hub's radius (px).
 @export var hub_circle_inset: float = 6.0
+## PTK2 UP1: the "UPGRADE" tag on an upgraded sticker: yellow with black text, `upgrade_tag_px` lettering, `upgrade_tag_pad` px round
+## it, turned `upgrade_tag_deg` (down to the right); its left end sits `upgrade_tag_from` of the name's width in from the name's left,
+## `upgrade_tag_off` nudges it from there (px).
+@export var upgrade_tag_px: int = 12
+@export var upgrade_tag_pad: Vector2 = Vector2(5.0, 2.0)
+@export var upgrade_tag_deg: float = 14.0
+@export var upgrade_tag_from: float = 0.62
+@export var upgrade_tag_off: Vector2 = Vector2(0.0, -3.0)
+@export var upgrade_tag_color: Color = Palette.UPGRADE_TAG_YELLOW
 ## Idle bob (px) and its period (s).
 @export var bob_px: float = 2.0
 @export var bob_period: float = 2.4
@@ -96,6 +105,9 @@ const PATH := "res://content/config/deface_look.tres"
 ## PTO1 PN1: a sticker's cost is the number alone in cobalt grease pen (31, 79, 191), this size (a UiTheme step), no circle.
 @export var cost_pen_step: int = 30
 @export var cost_pen_color: Color = Palette.COST_PEN_COBALT
+## PTK2 CR1: a credit cost is red grease pen with this prefix in front ("$3"); "$0" is free.
+@export var credit_pen_color: Color = Palette.PENCIL_THREAT
+@export var credit_prefix: String = "$"
 @export var pencil_big_step: int = 30
 ## The forecast mark sits this far out from the wedge's middle (px), its arrow this long (px).
 @export var mark_radius: float = 0.0
@@ -160,6 +172,17 @@ const PATH := "res://content/config/deface_look.tres"
 ## these radii (px).
 @export var fc_x_half: float = 46.0
 @export var fc_circle_radii: Vector2 = Vector2(54.0, 66.0)
+## PTK2 FC7 / FC5: a lost wedge's red X runs corner to opposite corner of the wedge, pulled in `fc_x_inset` (x = px radially, y = deg
+## along the arc); a gained wedge's green oval is the smallest ellipse over the wedge's outline, grown by `fc_oval_pad` (a share).
+## SEND IT writes the wedge's change ("-2") beside its number and strikes it, in the strike's `fc_strike_pad` px of overshoot.
+@export var fc_x_inset: Vector2 = Vector2(6.0, 1.5)
+@export var fc_oval_pad: float = 0.1
+@export var fc_strike_pad: float = 5.0
+## PTK2 FC2: the BLOCK word sits `fc_block_off` px off its line (above it); the wedge name's centre is `fc_name_center` off the number's
+## anchor; the arrow stops `fc_name_gap` px short of the name's edge.
+@export var fc_block_off: float = 18.0
+@export var fc_name_center: Vector2 = Vector2(0.0, 20.0)
+@export var fc_name_gap: float = 8.0
 
 @export_group("Board")
 ## Critic fight r1: the street behind the board, blurred and dimmed to this alpha (GlassScrim) so the board owns the
@@ -197,6 +220,10 @@ const PATH := "res://content/config/deface_look.tres"
 @export var hub_ram_gap_deg: float = 9.0
 @export var hub_ram_reserve_deg: float = 50.0
 @export var hub_text_ticks: int = 3
+## PTK2 FC6: the texts read left to right: the integrity text sits at this angle on its ring (deg, clockwise from the right: -90 =
+## the top), the RAM text and its free gap at `hub_ram_text_deg` (90 = the bottom).
+@export var hub_health_text_deg: float = -90.0
+@export var hub_ram_text_deg: float = 90.0
 @export var hub_text_step: int = 12
 @export var hub_text_drop: float = 0.34
 @export var hub_turn_step: int = 30

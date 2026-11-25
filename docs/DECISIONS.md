@@ -16682,3 +16682,9 @@ Recorded item by item in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md "Design
   (not visible at this pose) got the same Fresnel floor (`zr_refl_fres_min` / `_pow`). Q for the designer: the road is now dark with no mirror from above; wanted?
 - Tests: `test_ptn1_map_pen` (new, fast), `test_ptc1_hover_zoom` (notebook, no loop, no word on a stickered room), `test_netrun_diorama_bridge` (every link a leg). Capture:
   `tools/b_capture/b_ptn1_capture.tscn`; sheet D:/rc_tmp/port_b/ptn1/ptn1_sheet.png.
+
+## PTK2 (2026-11-25): forecast fixes, red $ credit costs, UPGRADE tag (designer review PTK1 + PTO1 sheets)
+- FC1-FC7: hover value mark beside the number (own row counter per kind); BLOCK = blue arrow source icon to the target's NAME with "BLOCK x3" above the line, no tag; flips not worded (no TAKEN); SEND IT writes the wedge's change ("-2") beside the number and strikes THAT (literal reading of FC4; no final value); lost wedge = X corner to opposite corner of the wedge; gained = rotated minimal oval over the wedge outline. Hub texts upright: integrity at the top, RAM at the bottom (DefaceLook hub_*_text_deg).
+- CR1/CR2: Ink.CREDIT (red) + BCostPen.credit_text ("$N", "$0"); kraft tags, reroll, services, HQ pills red pen; price strings now "$%d" keys. FREE on prices is "$0" ("1 FREE MOVE" header kept: it names a rule). RW19: "you have n cr" removed.
+- UP1: the black box with a white number is the number-key chip (hand slot), not an upgrade mark: left as is. Upgraded stickers (fight hand, reward) get an UPGRADE tag (UpgradeTag, DefaceLook upgrade_tag_*) instead of "+".
+- PN3: Ink.PEN (stash notes, dossier ticks) is cobalt now. Left black: notebook page lettering (printed hand font), raid route THREAT_EDGE outline (keyline under red route), Slap Stack x2.

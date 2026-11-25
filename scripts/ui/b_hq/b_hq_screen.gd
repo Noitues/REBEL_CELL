@@ -1111,7 +1111,7 @@ func _pen_price(pill: PanelContainer, lab: Label, cost: int) -> void:
 	pill.add_theme_stylebox_override("panel", sb)
 	pill.custom_minimum_size.x = maxf(pill.custom_minimum_size.x, float(PILL_H) * PEN_PILL_W_K)
 	var lay := func() -> void:
-		BCostPen.attach(pill, lab.text, pill.size * 0.5, maxf(float(PILL_H) * PEN_LOOP_K, lab.size.x * 0.5 + PEN_LOOP_PAD))  # PTO1: cobalt number, no circle
+		BCostPen.attach(pill, BCostPen.credit_text(int(lab.text)), pill.size * 0.5, maxf(float(PILL_H) * PEN_LOOP_K, lab.size.x * 0.5 + PEN_LOOP_PAD), GreasePencilMark.Ink.CREDIT)  # PTK2 CR1: red "$" price
 	if not pill.resized.is_connected(lay):
 		pill.resized.connect(lay)
 	lay.call()
@@ -1551,7 +1551,7 @@ func _mount_platter(p_integrity: int, p_max: int) -> void:
 # ------------------------------------------------------------------ WORKSHOP (devices + NEXT RAID) and WEAPON ORDER
 
 func _build_workshop(col: VBoxContainer) -> void:
-	var pv := _frame(col, "WORKSHOP", tr("WORKSHOP"), PLATE_YELLOW, BHqWhy.tr_fmt(TextDb.mark("+1 star . %d cr"), [gs.K.lv("buyDevStar")]),
+	var pv := _frame(col, "WORKSHOP", tr("WORKSHOP"), PLATE_YELLOW, BHqWhy.tr_fmt(TextDb.mark("+1 star . $%d"), [gs.K.lv("buyDevStar")]),
 		SLATE_EDGE, "a")
 	# hq_ig5: one grid of DEVICE_COLS_MIN columns that fill the panel (round 5: NEXT RAID is its own card by the crew)
 	var grid := GridContainer.new()
@@ -1841,11 +1841,11 @@ func _build_order(col: VBoxContainer) -> void:
 	costs.add_theme_constant_override("separation", 0)
 	costs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(costs)
-	costs.add_child(BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("%d cr"), [gs.ws_order_cost(order_st)]), Palette.body(),
-		UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI))
+	costs.add_child(BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("$%d"), [gs.ws_order_cost(order_st)]), Palette.body(),
+		UiTheme.font_px(UiTheme.BODY), Palette.PENCIL_THREAT))
 	if order_st < int(order_star.max_value):
-		costs.add_child(BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("star %d . %d cr"), [order_st + 1, gs.ws_order_cost(order_st + 1)]),
-			Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID))
+		costs.add_child(BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("star %d . $%d"), [order_st + 1, gs.ws_order_cost(order_st + 1)]),
+			Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.PENCIL_THREAT))
 	var arrives := BHqLook.text(tr("arrives next raid"), Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
 	arrives.name = "Arrives"
 	arrives.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1874,7 +1874,7 @@ func _build_order(col: VBoxContainer) -> void:
 			wl.add_theme_font_size_override(&"font_size", UiTheme.font_px(UiTheme.BODY))
 	var pl: Label = pill.find_child("Price", true, false)
 	if pl != null and ow.is_empty():
-		pl.text = BHqWhy.tr_fmt(TextDb.mark("ORDER %d cr"), [gs.ws_order_cost(order_st)])
+		pl.text = BHqWhy.tr_fmt(TextDb.mark("ORDER $%d"), [gs.ws_order_cost(order_st)])
 		# B7: ORDER N cr at 27 px of the 1080 frame (LABEL here)
 		pl.add_theme_font_size_override(&"font_size", UiTheme.font_px(UiTheme.LABEL))
 	oh.add_child(pill)
@@ -2433,7 +2433,7 @@ func _slot_chip(o: BOperativeState) -> Button:
 	pill.custom_minimum_size.y = LOADOUT_CHIP.y
 	var pl: Label = pill.find_child("Price", true, false)
 	if pl != null:
-		pl.text = BHqWhy.tr_fmt(TextDb.mark("SLOT +1  %d cr"), [gs.ws_slot_cost()])
+		pl.text = BHqWhy.tr_fmt(TextDb.mark("SLOT +1  $%d"), [gs.ws_slot_cost()])
 		pl.add_theme_font_size_override(&"font_size", UiTheme.font_px(UiTheme.CAPTION))
 	b.add_child(pill)
 	b.custom_minimum_size = pill.get_combined_minimum_size()

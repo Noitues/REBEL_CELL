@@ -3085,7 +3085,7 @@ func _upgrade_chip(nm: String, effect: String, icon: Control, cost: int, move: S
 	b.set_meta("move", move)
 	b.custom_minimum_size = UPG_CHIP * u
 	b.disabled = refused
-	b.tooltip_text = "%s  %s\n%s" % [nm.get_slice("  ", 0), tr("%d cr") % cost, effect] + ("\n" + BWords.why(why) if refused else "")
+	b.tooltip_text = "%s  %s\n%s" % [nm.get_slice("  ", 0), tr("$%d") % cost, effect] + ("\n" + BWords.why(why) if refused else "")
 	GlassPanel.style_chip(b, col)
 	b.pressed.connect(func() -> void: intent.emit(move))
 	var inner := HBoxContainer.new()
@@ -3115,7 +3115,7 @@ func _upgrade_chip(nm: String, effect: String, icon: Control, cost: int, move: S
 	nl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	nl.custom_minimum_size = Vector2(UPG_NAME_MIN_W * u, 0)
 	top.add_child(nl)
-	var pl: Label = BRewardLook.text(tr("%d cr") % cost, Palette.display(), maxi(9, roundi(UPG_PRICE_PX * u)), PENCIL_RED if refused else BHqLook.cyan())
+	var pl: Label = BRewardLook.text(tr("$%d") % cost, Palette.display(), maxi(9, roundi(UPG_PRICE_PX * u)), PENCIL_RED if refused else BHqLook.cyan())
 	pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(pl)
 	# RH1: the effect lives on the tooltip (set above), so the chip is just the name and the price

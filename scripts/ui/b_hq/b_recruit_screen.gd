@@ -186,7 +186,7 @@ func _card(p: Control, o: BOperativeState, at: Vector2, on: bool) -> void:
 	b.add_child(empty)
 	# CO2-b7: the price is a kraft tag (the kit's KraftTag) hung on the card; short of credits it fades (no red strike)
 	var cost: int = gs.recruit_cost()
-	var tag := KraftTag.new(tr("FREE") if cost == 0 else (tr("%d cr") % cost).to_upper(), absi(o.cls.hash()),
+	var tag := KraftTag.new((tr("$%d") % cost).to_upper(), absi(o.cls.hash()),
 		KraftTag.State.SHORT if gs.c.credits < cost else KraftTag.State.OK)
 	tag.name = "Price_" + o.cls
 	tag.position = at + Vector2(CARD_W - TAG_KNOT_IN, TAG_KNOT_Y) - tag.tie_point()
