@@ -16390,3 +16390,18 @@ wants more cars in frame (raise `netrun_cut_scale`, or a lane through the plaza)
 fight_idle 18.4 -> 7.5 / 8.2, reward_idle 16.7 -> 5.4 / 5.3, map_steady 18.5 -> 12.6 / 12.7. OVER base + 10 % in the map-to-street jack-in phase only: map_to_street 28.0 -> 72.6 / 78.8
 (same 10.7 s of wall time in fewer, longer frames: gpu 5.4 -> 10.4, draws 1718 -> 3898), back_to_map +17 % / +12 %, noisy otherwise. Not resolved: whether the cars drawn during the
 zoom or the staged build is the cost (next step: the probe run with `netrun_traffic` false).
+
+## 2026-11-24 PERF6: map-to-street jack-in over the PERF4 budget (found, fixed)
+
+Designer ruling 2026-11-24 "ensure the game timings still fall in thresholds" (ruling 2A: head within PERF4 base fa8357567 + 10 %). perf_flow_probe seed 7, 1920x1080, vsync off;
+the probe now also lists the jack's map side (`m2s_load`: frames while `jacking`) and its street side (`m2s_zoom`) apart (`--m2s-frames` prints each frame).
+- **Bisect:** first over at e40d37720 (look1 metropolis density: map_to_street 28.0 -> 54.3 ms); the later commits only add to it (head 63 to 79 ms). Not LIFE4 traffic, not PERF5f/5g.
+- **Cause:** the jack's map side (terminal typing, rain, collapse, ~2.5 s) runs over the MAP's own city, whose chunk builds are not finished when a quick jack starts. Since look1 /
+  PERF5 its chunk geometry is ready earlier, so the map city built 6 chunks a frame (nodes 164 -> 3431, 25-30 ms frames) behind the typing, for a map that is hidden the moment the
+  street switches in. Base had the same work after the switch; the 258 idle frames of 2.4 ms in its jack window no longer existed: m2s_load 7.6 ms x 300 frames -> 78.7 ms x 33 frames
+  (same wall time), m2s_zoom only +9 %.
+- **Fix:** `CityView3D.hold_chunks` (the waiting chunks are not built while set); `BMapView.hold_city_build`; `BGame._jack_in` holds the map city's chunks until the switch. They go on when
+  the kept map returns. No look change (street_idle capture pair identical but for moving traffic: D:/rc_tmp/port_b/perf6/perf6_sheet.png).
+- **A/B (mean ms; base, head, fix run 1, fix run 2):** map_to_street 22.4 / 63.0 / 21.2 / 20.5; back_to_map 26.6 / 26.7 / 23.5 / 25.5; street_idle 24.5 / 28.1 / 26.8 / 22.2;
+  fight_idle 16.5 / 5.9 / 5.6 / 5.9; reward_idle 14.1 / 4.4 / 3.7 / 3.8; fight_moves 67.3 / 49.1 / 47.5 / 50.8; map_steady 13.5 / 11.2 / 10.1 / 8.7; title_idle 1.3 / 1.4 / 1.1 / 1.2.
+  Every phase within base + 10 % except map_idle (1.2 / 1.2 / 1.3 / 1.5 ms, noise at that size).

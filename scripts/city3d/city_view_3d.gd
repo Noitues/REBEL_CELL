@@ -2164,7 +2164,7 @@ func _process(_delta: float) -> void:
 	if not _neon_build.is_empty():
 		_join_neon_build(false)  # PERF4: the neon meshes' arrays landed
 	var n := 0
-	while not _pending.is_empty() and n < CHUNKS_PER_FRAME:
+	while not _pending.is_empty() and n < CHUNKS_PER_FRAME and not hold_chunks:
 		var next := _next_chunk_index()
 		if next < 0:
 			break  # the workers have not built any waiting chunk's geometry yet: a frame without a hitch
@@ -2239,6 +2239,9 @@ func _on_model(m: CityModel) -> void:
 ## dress, then the chunk queue) run from _process, as many a frame as fit in CityConfig.stage_budget_ms (one at least), instead of
 ## all in the frame the model lands (the first map open froze ~4 s). Off: all in the call, as before.
 var staged_build: bool = false
+## PERF6: true while the city is about to be hidden (the map under the jack-in): its waiting chunks are not built (the street
+## and the zoom behind it need the frames); they go on when it is shown again.
+var hold_chunks: bool = false
 var _stage_steps: Array[Callable] = []
 
 
