@@ -225,11 +225,9 @@ func test_fight_view_lays_the_look_through_its_seams() -> void:
 			if fs.can_target(c, i):
 				var want: Array = fs.preview_targets(c, i)
 				for k in want.size():
-					var w: GreasePencilWord = pen.word_of("pick_n_%d" % int(want[k]))
-					assert_not_null(w, "pick %d numbered" % k)
-					if w != null:
-						assert_eq(w.text, str(k + 1))
-				assert_not_null(pen.mark("aim"), "the aim line")
+					assert_not_null(pen.mark("pick_%d" % int(want[k])), "pick %d circled (PTH1 CB12)" % k)
+					assert_null(pen.word_of("pick_n_%d" % int(want[k])), "PTH1 CB12: no circled number")
+				assert_null(pen.mark("aim"), "PTH1 CB12: no aim arrow")
 			else:
 				assert_null(pen.word_of("slash_w"), "PTS1 CB3: no circle-and-slash words on a refused wedge")
 				assert_null(pen.mark("slash_c"), "PTS1 CB3: no black circle")
