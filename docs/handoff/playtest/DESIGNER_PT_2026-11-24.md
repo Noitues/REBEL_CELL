@@ -157,3 +157,24 @@ send-it animations (with CB30.7), life + underground, rules (CB22, CY3, HQ9 netr
 | HQ10 | HQ crew panel: the STASH door (and S key) removed; MARKET on the city map still opens that screen | RULING |
 | HQ3 / HQ5 | WEAPON ORDER, BUILD, DEPOT / VAULT stay as they are until the designer decides | PARKED |
 | JS1 | Jump-in saves / start commands: raid incoming, netrun final boss, campaign final boss, ready for the final HQ netrun; kept working on every update | RULING |
+
+
+### Designer review 2026-11-25 (PTK1 + PTO1 sheets)
+| Id | Target state | Kind |
+|---|---|---|
+| CB29 | NUDGE arrows accepted ("look good") | ACCEPTED |
+| FC1 | Damage forecast: the arrow is right; the "-2" sits BESIDE the target wedge's number (not under the sticker tag) | RULING |
+| FC2 | Block forecast: arrow from the source icon to the target wedge's NAME; "BLOCK x3" written above / below that line; no BLOCK sticker tag in the forecast (the tag comes after SEND IT resolves) | RULING |
+| FC3 | No purple "TAKEN" word | RULING |
+| FC4 | SEND IT preview: the strike goes through the "-2", and no final value number is written | RULING |
+| FC5 | SEND IT preview: the green gained circle is an oval that encloses the whole wedge | RULING |
+| FC6 | Hub: integrity and RAM numbers read left to right (not rotated 90 degrees) | RULING |
+| FC7 | SEND IT preview: the lost wedge's red X is aligned to the wedge (one slash from the wedge's outer top-left to its inner bottom-right, the other opposite) | RULING |
+| RW18 | REROLL's cost not in black pen (credit cost: red with $, see CR1) | RULING |
+| RW19 | Remove "YOU HAVE n CR" from the reward page (the HUD shows credits) | RULING |
+| UP1 | The black box with a white number on a sticker (identify it; if it is the upgrade mark): an "UPGRADE" sticker, yellow with black text, askew on the top-right of the sticker's name (e.g. NUDGE: slanting down from the middle, over the "GE", partly clipping the E) | RULING |
+| PN3 | NO black grease pen anywhere (standing). Exception kept from the earlier ruling: the Slap Stack "x2" counts (designer: "keep the x2 ... black ... Those look good"), unless the designer says otherwise | RULING |
+| BC1 | Remaining black circles (wheel hub disc, HQ operative sticker discs, lock / no-entry badges, counter rivets): show the designer screenshots of each before changing | QUESTION |
+| CR1 | Every credit cost in RED grease pen with a "$" in front ($3, $20, ...); sticker RAM cost stays the cobalt number | RULING |
+| CR2 | No "FREE" anywhere: "$0" instead | RULING |
+| RW17b | Over-cap credit loss: do not replace it yet | RULING |

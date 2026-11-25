@@ -15,7 +15,7 @@ new or compacted session starts with them. Keep it under ~60 lines: a ruling tha
 - Match the approved plate for the screen (`docs/APPROVED_PLATES.md`). Deviating needs the designer's approval.
 - One real 3D city everywhere (campaign map, netrun, raid); nothing faked or painted over it. A netrun is one straight street.
 - The city looks alive on every screen that shows it, behind boards too: traffic, sky-lane cars, holo signs, aviation lights move (designer 2026-11-24).
-- No black circles, pretty much anywhere in the game (designer 2026-11-25).
+- No black circles, pretty much anywhere; no black grease pen (designer 2026-11-25). Credit costs: red grease pen with a $ ($0, never FREE); sticker RAM cost: cobalt number.
 - Hide or flatten every obstacle between the camera and the subject.
 - Mixed media: stickers for static things and buttons (stickers never go holo); grease pen for paths and marks.
 - No people anywhere in art. No walls of text: the visuals carry the information.

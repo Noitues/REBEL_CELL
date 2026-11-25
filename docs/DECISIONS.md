@@ -16649,3 +16649,20 @@ Questions answered in chat the same day (redesign waits on his call): WEAPON ORD
   shop pegboard tags, kraft tag, HQ price pills). The `radius` / `ink` arguments are kept and unused.
 - HQ10: the HQ crew panel's STASH door and its S key are gone; the map's MARKET door still opens the weapons screen.
 - Test: `tests/unit/test_pto1_cobalt_cost.gd` (fast).
+
+
+## 2026-11-25 Designer review of the PTK1 + PTO1 sheets: forecast fixes, red $ credit costs, no black pen, UPGRADE sticker tag
+Recorded item by item in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md "Designer review 2026-11-25 (PTK1 + PTO1 sheets)"
+(FC1-FC7, RW18-RW19, UP1, PN3, BC1, CR1-CR2, RW17b). In the designer's words:
+- NUDGE arrows "look good" (accepted).
+- Block: "arrow should go from source icon to target wedge name. Then the BLOCK x3 goes above/below that line. No BLOCK sticker tag.
+  That comes after the SEND IT resolve." No purple "TAKEN". SEND IT preview strikes only the "-2", no final value; the gained circle an
+  oval around the whole wedge; the lost X aligned with the wedge. Integrity / RAM numbers read left to right.
+- "NO MORE BLACK GREASE PEN" (standing; STANDING_RULES Look). The Slap Stack "x2" stays black per the designer's earlier "keep the
+  x2 ... black" until told otherwise.
+- "For the credit cost throughout, use Red Grease Pen. Let's also add a $ sign in front of them all. NO more FREE, use $0 instead."
+  This is the designer's own call on red (the 2026-11-17 "red reserved" ruling is narrowed: red grease pen = credit costs).
+- The black box with a white number on a sticker, if it is the upgrade mark: "It should literally be a sticker that says 'UPGRADE',
+  should be colored Yellow with BLACK text, and should be positioned askew on the top right of the STICKER name."
+- Remove "YOU HAVE n CR" on the reward page (the HUD has it). Over-cap credits: "do not replace the credit loss yet."
+- Other black circles: "show me screenshots of those" (before any change).
