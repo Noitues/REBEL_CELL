@@ -580,12 +580,13 @@ func test_hud_has_no_side_panels_and_no_legend_strip() -> void:
 	assert_not_null(hud.find_child("TargetLine", true, false), "the final target is one line of the card")
 	var lpos := RegEx.create_from_string(r"\bL\d|R-\d")
 	var labels: Array = col.find_children("*", "Label", true, false)
-	labels.append_array(hud.find_child("Minimap", true, false).find_children("*", "Label", true, false))
+	assert_null(hud.find_child("Minimap", true, false), "PTS1 NR7: no bottom-left mini-map")
 	for l in labels:
 		var t: String = (l as Label).text
 		assert_null(lpos.search(t), "no layer numbers or room ids on the card or the map: '%s'" % t)
 		assert_false(_is_red((l as Label).get_theme_color("font_color")), "no red words: '%s'" % t)
 	var go: Button = hud.find_child("GoRoom", true, false)
+	assert_false(go.visible, "PTS1 NR8: no GO button on the street")
 	var head: Label = go.get_child(0).get_child(0)
 	assert_eq(head.get_theme_color("font_color"), BStreetLook.ROUTE_HOVERED, "GO in the hovered accent, never the room's kind")
 	hud.free()

@@ -210,10 +210,8 @@ func test_fight_view_lays_the_look_through_its_seams() -> void:
 	assert_not_null(pen)
 	var fc: Dictionary = v.get("fc")
 	for m in DefaceMarks.forecast_marks(fs.s, fc["state"]):
-		var w: GreasePencilWord = pen.word_of("fm_%d" % int(m["seg"]))
-		assert_not_null(w, "forecast mark on wedge %d" % int(m["seg"]))
-		if w != null:
-			assert_eq(w.text, String(m["text"]))
+		assert_null(pen.word_of("fm_%d" % int(m["seg"])), "PTS1 CB13: no idle helper mark outside wedge %d" % int(m["seg"]))
+	assert_eq(pen.word_of("turn").text, "Turn %d" % fs.s.turn, "PTS1 CB16: Turn # in grease pen above SEND IT")
 	for hi in fs.s.deck.hand.size():
 		var c: TakeoverCardState = fs.s.deck.hand[hi]
 		if not TakeoverSession.TARGETED.has(fs.C.card(c.k).target) or not fs.why_not(c).is_empty():
@@ -233,10 +231,8 @@ func test_fight_view_lays_the_look_through_its_seams() -> void:
 						assert_eq(w.text, str(k + 1))
 				assert_not_null(pen.mark("aim"), "the aim line")
 			else:
-				var why: GreasePencilWord = pen.word_of("slash_w")
-				assert_not_null(why, "the circle-and-slash carries the reason")
-				if why != null:
-					assert_eq(why.text, BWords.why(fs.target_why(c, i)))
+				assert_null(pen.word_of("slash_w"), "PTS1 CB3: no circle-and-slash words on a refused wedge")
+				assert_null(pen.mark("slash_c"), "PTS1 CB3: no black circle")
 		break
 	assert_eq(TakeoverForecast.board_of(fs.s), before, "the view never changes the fight")
 	fs.s.outcome = "won"

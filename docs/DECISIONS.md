@@ -16470,3 +16470,25 @@ tape with black ink writing on the chip just under the letter." Ruling (IM1, IM2
   for implants.
 - IM2: an implant's tags are strips of masking tape stuck on the chip, just under its letter, with the tag word in black ink.
 Built with the reward notebook + stash batch.
+
+## 2026-11-24 PTS1: strip pass (fight, street, reward)
+
+Items CB1 CB3 CB5 CB6 CB9 CB13 CB15 CB16 CB17 CB18 CB19 CB26, NR7 NR8 NR11, RW1 RW2 RW13 of docs/handoff/playtest/DESIGNER_PT_2026-11-24.md.
+- Fight: no words under a sticker (the unusable reason is its tooltip), no black circle / cross on a refused wedge (the yellow
+  legal loops remain), no "LOADED / KEYS / QUEUE / SPENT" line (the page keeps "DELETED n" for CB7), stickers at rest do not bob,
+  no idle pen numbers outside wedges (hover steps stay), no commit-forecast panel (the Hud card is built hidden: the forecast
+  data and its labels stay for CB14), no title panel ("Turn #" in grease pen above SEND IT), no schedule panel
+  (`_schedule_plate` stays), UNDO is a yellow SendItSticker (`Move_undo`, greyed with nothing to undo), no pencil die-cut
+  outlines where a sticker was peeled.
+- CB5: the player word PAYLOAD is STICKER everywhere: the strings.csv English column was converted (42 rows), `TextDb.sticker_word`
+  is applied by `tools/export_text.gd` so a re-export keeps it; code keys keep their source spelling. The hand page's heading
+  is centered. The B import is untouched.
+- CB19 (ruling 3B): the operative health / RAM panel is gone; twin tick rings in the wheel hub (health outer, RAM inner; the
+  forecast's loss and the hovered sticker's RAM cost in pencil yellow). Radii, width, gap: DefaceLook "Hub". The runner's status
+  stickers stay on the left. Rings show while the fight is live (not during the COMMIT replay or after the result).
+- NR7 / NR8: the street HUD builds no mini-map and its GO key is hidden (a room click / Enter still goes). NR11: no THE VAULT
+  sticker on the final room (the layer stack skips the vault tag, the b4 chip is not drawn).
+- RW1 / RW2: no "peel 1 of N" line, no ROUTER CLEARED stamp (other stamps stay).
+- RW13: a sticker's RAM cost is no longer printed on its face (fight hand + carried ghost, BRewardSticker used by reward, shop,
+  stash); `BCostPen` circles the number in grease pen over the corner. Not changed: BRewardCard (unused), the shop's kraft
+  price tags and the HQ screens' credit prices (tags / chips, not sticker faces) - NEEDS a designer call if those count.

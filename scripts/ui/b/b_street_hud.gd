@@ -64,7 +64,7 @@ func build(p_gs: BCampaignSession, vs: Vector2) -> void:
 		return
 	_build_column(vs)
 	_build_controls(vs)
-	_build_mini(vs)
+	# PTS1 NR7: no bottom-left mini-map (`_build_mini` stays for the scroll-out zoom, NR9)
 	set_enabled(_enabled)
 
 
@@ -240,6 +240,7 @@ func _build_controls(vs: Vector2) -> void:
 	_go_text_w = (w - BStreetLook.GAP) * 2.0 / 3.0 - 2.0 * (BStreetLook.KEY_PAD + BStreetLook.EDGE_PX)
 	_go = _key("GoRoom", BStreetLook.ROUTE_HOVERED, 2.0)
 	_go.pressed.connect(func() -> void: go_pressed.emit())
+	_go.visible = false  # PTS1 NR8: no GO button (a room click / Enter still goes); the node stays for the key's logic
 	row.add_child(_go)
 	_grid = _key("GridView", BHqLook.cyan(), 1.0)
 	_grid.pressed.connect(func() -> void: grid_pressed.emit())

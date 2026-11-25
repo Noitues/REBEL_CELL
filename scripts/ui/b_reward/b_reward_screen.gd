@@ -985,6 +985,9 @@ func _stamp_word(k: StringName) -> String:
 	return tr("ROUTER CLEARED")
 
 
+const STAMP_ROUTER := "ROUTER CLEARED"
+
+
 ## The stamp's ink key (NotebookLook.stamp_inks): the untranslated word.
 func _stamp_key(k: StringName) -> String:
 	match k:
@@ -1048,6 +1051,18 @@ func _page_title(id: StringName) -> String:
 ## A right page's head: the marker title, its print-hand sub-line, the stamp and its note at the right.
 func _page_head(pg: Control, title: String, sub: String, k: StringName, note: String) -> void:
 	pg.add_child(BNotebookLook.head(title, sub, Vector2(BNotebookLook.RIGHT_X, BNotebookLook.HEAD_Y)))
+	if _stamp_key(k) != STAMP_ROUTER:  # PTS1 RW2: no ROUTER CLEARED stamp
+		_page_stamp(pg, k)
+	if note != "":
+		var n: Label = BNotebookLook.small(note, UiTheme.font_px(UiTheme.CAPTION))
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		n.position = Vector2(BNotebookLook.RIGHT_X, BNotebookLook.HEAD_Y + 44.0)
+		n.size = Vector2(BNotebookLook.RIGHT_W, 0)
+		pg.add_child(n)
+
+
+## A right page's hand stamp at the head's right.
+func _page_stamp(pg: Control, k: StringName) -> void:
 	var st := HandStamp.new(_stamp_key(k), _stamp_word(k))
 	var slot := Control.new()
 	slot.name = "StampSlot"
@@ -1059,12 +1074,6 @@ func _page_head(pg: Control, title: String, sub: String, k: StringName, note: St
 	slot.set_meta("word", _stamp_word(k))
 	slot.add_child(st)
 	pg.add_child(slot)
-	if note != "":
-		var n: Label = BNotebookLook.small(note, UiTheme.font_px(UiTheme.CAPTION))
-		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		n.position = Vector2(BNotebookLook.RIGHT_X, BNotebookLook.HEAD_Y + 44.0)
-		n.size = Vector2(BNotebookLook.RIGHT_W, 0)
-		pg.add_child(n)
 
 
 ## The ruled controls bar at the page foot; returns the bar's x cursor start. `back` (a page id, or &"") adds BACK at the right.
@@ -1166,7 +1175,7 @@ func _build_cards_page(pg: Control, o: StreetOfferState, k: StringName) -> void:
 		note = tr("POWER payloads")
 	elif o.rich:
 		note = "%s  -  %s" % [tr("elite pool"), tr("a POWER payload can appear")]
-	_page_head(pg, tr("PAYLOADS"), tr("peel 1 of %d") % o.cards.size(), k, note)
+	_page_head(pg, tr("PAYLOADS"), "", k, note)  # PTS1 RW1: no "peel 1 of N" line
 	var n: int = o.cards.size()
 	var w: float = minf(COL_W, BNotebookLook.RIGHT_W / float(maxi(1, n)))
 	var x: float = BNotebookLook.RIGHT_X

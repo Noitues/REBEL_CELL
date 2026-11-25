@@ -48,6 +48,26 @@ static func has_message(key: String) -> bool:
 	return false
 
 
+## PTS1 CB5: `text` with the word payload(s) turned into sticker(s), case kept (PAYLOADS -> STICKERS, Payload -> Sticker).
+## The export applies it to the English column; the code's own words keep their source spelling as the keys.
+static func sticker_word(text: String) -> String:
+	var re := RegEx.new()
+	re.compile("(?i)\\bpayload(s?)\\b")
+	var out: String = ""
+	var at: int = 0
+	for m in re.search_all(text):
+		var w: String = m.get_string()
+		var plural: bool = w.to_lower().ends_with("s")
+		var base: String = "sticker" + ("s" if plural else "")
+		if w == w.to_upper():
+			base = base.to_upper()
+		elif w[0] == w[0].to_upper():
+			base = base.capitalize() if not plural else "Stickers"
+		out += text.substr(at, m.get_start() - at) + base
+		at = m.get_end()
+	return out + text.substr(at)
+
+
 ## A signed number for the screen ("+3", "-2", "0"; H24 S2): translated formats take it
 ## as "%s" (Godot's pseudolocalisation does not skip "%+d" and broke the format).
 static func signed(n: int) -> String:
