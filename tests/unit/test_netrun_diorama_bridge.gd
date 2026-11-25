@@ -75,9 +75,10 @@ func test_route_states() -> void:
 	var by: Dictionary = {}
 	for leg: Dictionary in s["route"]:
 		by["%d-%d" % [int(leg["a"]), int(leg["b"])]] = String(leg["state"])
-	assert_eq(String(by.get("1-2", "")), "walked")
+	assert_eq(String(by.get("1-2", "")), "past", "PTN1 NR19: behind us is gray")
 	assert_eq(String(by.get("2-3", "")), "next")
-	assert_eq(String(by.get("3-4", "")), "ahead", "the ahead path runs from the next room to the vault")
+	assert_eq(String(by.get("3-4", "")), "ahead", "every link is drawn: the future reachable ones white")
+	assert_eq(by.size(), 3, "all paths, none twice")
 
 
 func test_same_input_same_slice() -> void:

@@ -108,9 +108,9 @@ func test_a_click_on_a_site_launches_the_netrun() -> void:
 func test_the_runners_deck_opens_from_the_crew_choice_and_back_returns() -> void:
 	var gs: BCampaignSession = _show(BCampaignState.SCREEN_MAP)
 	var v := game.view as MapView
-	var tab: DogEarTab = v.find_child("DogEarTab", true, false) as DogEarTab
-	assert_not_null(tab, "the Slap Stack dog-ear on the crew choice")
-	assert_eq(tab.word, tr("Slap Stack"))
+	var tab: ClosedNotebook = v.find_child("RosterNotebook", true, false) as ClosedNotebook  # PTN1 CY8
+	assert_not_null(tab, "the ROSTER notebook on the crew choice")
+	assert_eq(tab.title, tr("ROSTER"))
 	tab.pressed.emit()
 	assert_true(v.stack_open)
 	var sh: StickerSheet = v.find_child("StackSheet", true, false) as StickerSheet
@@ -135,13 +135,24 @@ func test_a_room_hover_writes_its_type_and_unhover_wipes_only_that_pen() -> void
 	var ids: Array = v._rects.keys()
 	assert_gt(ids.size(), 0, "the street has rooms laid out")
 	ids.sort()
-	var id: int = int(ids[0])
+	var id: int = -1
+	var stickered: int = -1
+	for i in ids:
+		if v.has_room_sticker(int(i)):
+			stickered = int(i)
+		elif id < 0:
+			id = int(i)
+	assert_gt(id, -1, "a room without a sticker")
 	var other: int = _pen_count(v, "HoverPen")
 	v.set_pen_room(id)
 	var pen: PencilSet = v.find_child("HoverPen", true, false) as PencilSet
-	assert_not_null(pen.mark("hover_loop"))
+	assert_null(pen.mark("hover_loop"), "PTN1 NR19: a room is outlined already, the hover does not circle it")
 	assert_not_null(pen.mark("hover_arrow"))
 	assert_not_null(pen.word_of("hover_word"), "the room type written")
+	if stickered >= 0:
+		v.set_pen_room(stickered)
+		assert_null(pen.word_of("hover_word"), "PTN1 NR17: no hover words on a room that carries a sticker")
+		v.set_pen_room(id)
 	v.set_pen_room(-1)
 	assert_null(pen.mark("hover_loop"))
 	assert_null(pen.word_of("hover_word"))

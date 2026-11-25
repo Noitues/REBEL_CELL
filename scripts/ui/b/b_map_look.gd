@@ -124,15 +124,15 @@ const HOVER_WASH_GROW := 6.0
 ## GRADE_SPOTS blobs (the shader's array).
 const GRADE_R := 70.0
 const GRADE_SOFT := 90.0
-const GRADE_OFF_VALUE := 0.85
+const GRADE_OFF_VALUE := 1.0
 ## PTC1 CY1: the map's exposure before the grade (1.0 = untouched): the city read "way too dark".
-const GRADE_EXPOSURE := 2.6
+const GRADE_EXPOSURE := 3.6
 ## PTC1 CY1: the gamma before the grade (below 1.0 lifts the darks).
-const GRADE_GAMMA := 0.75
-const GRADE_OFF_SAT := 0.45
+const GRADE_GAMMA := 0.6
+const GRADE_OFF_SAT := 0.6
 const GRADE_WASH := Palette.NET_BG_INNER
-const GRADE_WASH_K := 0.3
-const GRADE_ON_LIFT := 0.15
+const GRADE_WASH_K := 0.15
+const GRADE_ON_LIFT := 0.25
 const GRADE_SPOTS := 64
 ## The grade's shader (the city picture's material).
 const GRADE_SHADER := preload("res://shaders/city/city_map_grade.gdshader")

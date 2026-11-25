@@ -16666,3 +16666,19 @@ Recorded item by item in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md "Design
   should be colored Yellow with BLACK text, and should be positioned askew on the top right of the STICKER name."
 - Remove "YOU HAVE n CR" on the reward page (the HUD has it). Over-cap credits: "do not replace the credit loss yet."
 - Other black circles: "show me screenshots of those" (before any change).
+### PTN1 (2026-11-25): city lighter + mountains + ROSTER notebook, netrun map pen (designer review 2026-11-25, build step B)
+- CY6: the map grade lifted again (`BMapLook.GRADE_EXPOSURE` 3.6, `GRADE_GAMMA` 0.6, off-graph value 1.0, saturation 0.6, cool wash 0.15, on-graph lift 0.25).
+- CY7: no city on the hills / mountains past the outer ring: `city_a2_sprawl_fade` 12..50 -> 1..2 lots and `city_a2_sprawl_streets` 40 -> 4 (campaign_config.tres). Buildings, streets
+  and their lights stop at the ring (Site zones keep theirs). This moves the city hash everywhere the A2 city is built (map, raid, title); NOT checked against the plate census.
+- CY8: the Slap Stack scrap on the map's crew dock is `ClosedNotebook` "ROSTER" (marbled cover, cloth spine, a white label with the word in pink graffiti and drips; look in
+  `NotebookLook` "Closed notebook"); a click opens the runner's deck sheet (title still "Slap Stack"), its back dog-ear closes it.
+- NR16: the next rooms' stickers are the room word only (VinylSticker YELLOW, flat, no number). NR19: every room is outlined by its bounds and every link is a pen path
+  (`NetrunDioramaBridge` legs for ALL links; legs of unwalked links dig no shafts, so the geometry is unchanged). Inks: visited yellow, past / unreachable gray (new
+  `GreasePencilMark.Ink.GRAY` = RING_CUT), next orange, ahead white (dashed). The hover-only outline is gone (all rooms carry one); the boss rack is outlined like any room, never circled.
+- NR17 / NR20: the street's room hover writes the room's type + an arrow only (no loop: `BHoverPen.lay(..., loop=false)`), not on a room that wears a sticker (YOU, next rooms);
+  every hover pen word 27 (was 18, `DefaceLook.hover_word_step`; the map's "Jack in" too).
+- NR18: the splotches at the zoom were the wet ground's sharp puddle patches (dark road + mirrored sky). `wet_street.gdshader`: a puddle's roughness rises to the dry road's
+  except toward grazing angles (Schlick, `puddle_f0` 0.02, `puddle_clear` 1.0), its sharp lobe likewise, and the wet road keeps `wet_floor` 0.6 of its dry spill. `city_zr_road`
+  (not visible at this pose) got the same Fresnel floor (`zr_refl_fres_min` / `_pow`). Q for the designer: the road is now dark with no mirror from above; wanted?
+- Tests: `test_ptn1_map_pen` (new, fast), `test_ptc1_hover_zoom` (notebook, no loop, no word on a stickered room), `test_netrun_diorama_bridge` (every link a leg). Capture:
+  `tools/b_capture/b_ptn1_capture.tscn`; sheet D:/rc_tmp/port_b/ptn1/ptn1_sheet.png.

@@ -116,7 +116,7 @@ const PATH := "res://content/config/deface_look.tres"
 ## PTC1 CY4 / NR2: a hovered map node or street room gets a hand loop, its word written beside it and a pen arrow from the word
 ## to the loop (BHoverPen). The word's pencil step, the gap (px) between loop and word, the arrow's head (px) and its bend (share
 ## of its length), the loop's pad (px) over the marker's own radius, the inset (px) the word keeps from the frame's edge.
-@export var hover_word_step: int = 18
+@export var hover_word_step: int = 27  # PTN1 NR17: was 18, 50 % bigger
 @export var hover_gap_px: float = 38.0
 @export var hover_head_px: float = 11.0
 @export var hover_bend: float = 0.18

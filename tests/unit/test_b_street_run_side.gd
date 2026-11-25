@@ -25,7 +25,7 @@ const TIERS := 3
 ## DENSE2 (the elevated street row 45 -> 23 m and the highway corridor 30 -> 21 m, so parcels stand nearer the decks): re-taken 2026-11-20; test_rules_only_hash_is_the_pre_pg4_one and test_raid_golden still hold.
 ## DENSE3 (designer 2026-11-20: highway road band narrowed to the deck footprint, rails and walls narrowed; buildings come up to them): re-taken 2026-11-20; test_rules_only_hash_is_the_pre_pg4_one and test_raid_golden still hold.
 ## DENSE5 (designer 2026-11-21: deck_frontage_clear ships on, wider sprawl fade / streets): re-taken 2026-11-21; test_rules_only_hash_is_the_pre_pg4_one and test_raid_golden are checked unmoved.
-const BASE_RUNS_SHA := "c957021b4f3dfb6bb5ada3c801fd61bc1827a4399a1379e02716fe0a40d59a77"  # COV3 (2026-11-23): COV1/COV2 city change (coverage-first parcels, river bed terrain), re-pinned
+const BASE_RUNS_SHA := "1277131d21d6e9e7381606c0035898ba4b92647b18f1859ebb43f1852ed0105b"  # PTN1 (2026-11-25): no sprawl on the mountains, re-pinned; COV3 (2026-11-23): COV1/COV2 city change (coverage-first parcels, river bed terrain), re-pinned
 
 var ccfg: BCityConfigData = null
 var _states: Dictionary = {}

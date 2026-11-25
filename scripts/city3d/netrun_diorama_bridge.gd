@@ -41,6 +41,7 @@ static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3
 	var room_m: Dictionary = {}  # id -> Rect2 (m, y up)
 	var ups: Dictionary = {}
 	var states: Dictionary = {}
+	var room_cut: Dictionary = {}  # PTN1 NR19: id -> past and unvisited (gray)
 	for r: Dictionary in inp.get("rooms", []):
 		var id: int = int(r["id"])
 		if not rects.has(id):
@@ -50,11 +51,12 @@ static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3
 		room_m[id] = rm
 		ups[id] = bool(r.get("up", true))
 		states[id] = String(r.get("state", "ahead"))
+		room_cut[id] = bool(r.get("cut", false))
 		var kind: String = String(res.get("picks", {}).get(id, String(r.get("kind", "terminal")))).get_slice("/", 0)
 		if not def3d.light_presets.has(kind):
 			kind = String(bd.get("kind_fallback", "terminal"))
 		out["rooms"].append({"id": id, "kind": kind, "up": ups[id], "state": states[id], "name": String(r.get("name", "")),
-			"n": int(nums.get(id, 0)), "vault": id == vault_id, "x0": rm.position.x, "x1": rm.end.x, "y0": rm.position.y,
+			"n": int(nums.get(id, 0)), "vault": id == vault_id, "cut": bool(r.get("cut", false)), "x0": rm.position.x, "x1": rm.end.x, "y0": rm.position.y,
 			"y1": rm.end.y, "lived": states[id] == "current" or bool(r.get("crew", false))})  # A-213: crew -> traces, never a body
 	# ---- buildings: the frontage spans (A-208 family and wealth by type)
 	var fam: Dictionary = bd.get("type_family", {})
@@ -109,23 +111,20 @@ static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3
 		if not adj.has(a):
 			adj[a] = []
 		(adj[a] as Array).append(b2)
-		var st: String = _leg_state(String(states[a]), String(states[b2]))
-		if st == "":
-			continue
-		var leg: Dictionary = _leg(room_m[a], room_m[b2], lift, zc, gap_m, shafts, ups_sh)
+		var st: String = _leg_state(String(states[a]), String(states[b2]), bool((room_cut.get(a, false))) or bool(room_cut.get(b2, false)))
+		# PTN1 NR19: every link is a pen path, but only the walked / next links open their gap (the diorama's geometry as before)
+		var digs: bool = st == "next" or (st == "past" and not bool(room_cut.get(a, false)) and not bool(room_cut.get(b2, false))
+				and String(states[a]) != "ahead" and String(states[b2]) != "ahead")
+		var leg: Dictionary = _leg(room_m[a], room_m[b2], lift, zc, gap_m, shafts if digs else {}, ups_sh if digs else {})
 		leg["state"] = st
 		leg["a"] = a
 		leg["b"] = b2
 		out["route"].append(leg)
-	# the ahead path: from the next rooms on to the vault (the first shortest path by id), once
+	# the ahead path from the next rooms on to the vault opens its gaps too (its legs are already drawn above)
 	if vault_id >= 0 and room_m.has(vault_id):
 		var path: Array = _path_to(adj, states, vault_id)
 		for i in path.size() - 1:
-			var leg2: Dictionary = _leg(room_m[path[i]], room_m[path[i + 1]], lift, zc, gap_m, shafts, ups_sh)
-			leg2["state"] = "ahead"
-			leg2["a"] = int(path[i])
-			leg2["b"] = int(path[i + 1])
-			out["route"].append(leg2)
+			_leg(room_m[path[i]], room_m[path[i + 1]], lift, zc, gap_m, shafts, ups_sh)
 	var ux: Array = ups_sh.keys()
 	IdSort.sort_ids(ux)
 	out["up_shafts"] = []
@@ -336,12 +335,17 @@ static func leg_violations(s: Dictionary, step_m: float = 0.25) -> Array[Diction
 
 
 ## A leg's state from its rooms' states: walked (between walked / current rooms), next (current -> next), else none.
-static func _leg_state(sa: String, sb: String) -> String:
-	if sa == "walked" and (sb == "walked" or sb == "current"):
-		return "walked"
-	if sa == "current" and sb == "next":
+static func _leg_state(sa: String, sb: String, cut: bool = false) -> String:
+	# PTN1 NR19: every link is drawn: behind us / unreachable gray ("past"), the next orange, the future reachable white
+	if cut:
+		return "past"
+	if (sa == "walked" or sa == "current") and (sb == "walked" or sb == "current"):
+		return "past"
+	if (sa == "current" and sb == "next") or (sa == "next" and sb == "current"):
 		return "next"
-	return ""
+	if sa == "walked" or sb == "walked":
+		return "past"
+	return "ahead"
 
 
 ## A leg from room `a` to room `b` (m): a's floor to the gap between them, along the gap (down or up, across the street at

@@ -1695,6 +1695,10 @@ func _init() -> void:
 ## Frames between mirror renders once the camera is still (0 = every frame).
 @export var zr_refl_idle_frames: int = 30
 @export var zr_refl_warp: float = 0.15
+## PTN1 NR18: the road's mirror strength looking steeply down and the exponent of its rise toward grazing (Fresnel): a puddle is clear
+## from above and mirrors the sky only at grazing angles.
+@export var zr_refl_fres_min: float = 0.05
+@export var zr_refl_fres_pow: float = 2.0
 @export var zr_plate_every_bu: float = 7.5
 @export var zr_streak_count: int = 24
 @export var zr_streak_len_bu: Vector2 = Vector2(6.0, 15.0)

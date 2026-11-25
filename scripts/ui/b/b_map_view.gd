@@ -68,8 +68,7 @@ var _hover_pen: PencilSet = null
 ## PTC1 CY2: the runner's deck (the "Slap Stack" dog-ear on the crew choice) is open over the map; its page.
 var stack_open: bool = false
 var _stack_page: int = 0
-var _stack_tab: DogEarTab = null
-var _stack_paper: ColorRect = null
+var _stack_tab: ClosedNotebook = null
 var _stack_sheet: StickerSheet = null
 var _banner: PanelContainer = null
 var _order: PanelContainer = null
@@ -231,12 +230,8 @@ func _rebuild() -> void:
 	_hover_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hover_card.visible = false
 	add_child(_hover_card)
-	_stack_paper = ColorRect.new()  # CY2: the dog-ear is a page's corner, so it sits on a scrap of the notebook's paper
-	_stack_paper.name = "StackTabPaper"
-	_stack_paper.color = NotebookLook.shared().paper
-	_stack_paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_stack_paper)
-	_stack_tab = DogEarTab.new(tr("Slap Stack"), true)  # CY2: the picked runner's deck, a dog-ear on the crew choice
+	_stack_tab = ClosedNotebook.new(tr("ROSTER"))  # PTN1 CY8: the picked runner's deck, a closed composition notebook on the crew dock
+	_stack_tab.name = "RosterNotebook"
 	_stack_tab.pressed.connect(open_stack)
 	add_child(_stack_tab)
 	if stack_open:
@@ -507,9 +502,7 @@ func _place_hud() -> void:
 	_cards.position = Vector2(m + BMapLook.TABS_W + UiTheme.SP_L, dy + (BMapLook.DOCK_H - BMapLook.CARD.y) * 0.5)
 	var cards_w: float = _cards.get_combined_minimum_size().x
 	_dispatch.position = Vector2(_cards.position.x + cards_w + UiTheme.SP_L, dy + UiTheme.SP_M)
-	_stack_tab.position = Vector2(m + dock_w - _stack_tab.size.x - UiTheme.SP_S, dy + UiTheme.SP_S)
-	_stack_paper.position = _stack_tab.position
-	_stack_paper.size = _stack_tab.size
+	_stack_tab.position = Vector2(m + dock_w - _stack_tab.size.x - UiTheme.SP_M, dy + (BMapLook.DOCK_H - _stack_tab.size.y) * 0.5)
 	_dispatch.custom_minimum_size.x = maxf(m + dock_w - _dispatch.position.x - UiTheme.SP_M - _stack_tab.size.x, 40.0)
 	if _banner != null:
 		_banner.position = Vector2((vs.x - _banner.get_combined_minimum_size().x) * 0.5, BMapLook.TOP_H + m)
