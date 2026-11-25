@@ -21,6 +21,8 @@ const WHY_NOT_OFFERED := "not_offered"
 const WHY_STATION := "station_refused"
 const WHY_PICK := "pick_two"
 const WHY_RAID := "raid_not_ported"
+const WHY_DEV := "dev_move_refused"
+const DEV_MOVE := "dev"
 ## Page fixed engine numbers (not levers): a rolled operative gets a second trait with this chance (rollOp), a city
 ## site seed is 1 + floor(rnd * SITE_SEED_SPAN) (genCity2), cross streets per chain (genCity2: 3 tiers), the class
 ## pick of a new campaign takes two classes.
@@ -38,6 +40,11 @@ const WS_SCREENS: Array[String] = [BCampaignState.SCREEN_MAP, BCampaignState.SCR
 const WHY_WS := "workshop_refused"
 const RULES_PATH := "res://content/b/campaign_rules/b_campaign_rules.tres"
 const CC_PATH := "res://content/config/b_campaign_config.tres"
+
+## JS1 (designer 2026-11-25, jump-in saves): the one gate of the dev-only moves (`dev:win`, `dev:heat:N`, `dev:calm`). False in
+## every normal run; only a jump start (BJumpDriver.enable) or a test turns it on. A dev move is an ordinary input in the input
+## log, so a save holding one replays; BCampaignSave refuses such a save while the gate is off.
+static var dev_allowed: bool = false
 
 var c: BCampaignState = null
 var K: TakeoverContent = null
@@ -350,12 +357,37 @@ func restart() -> Variant:
 	return g2
 
 
+## JS1: a dev-only move (refused unless `dev_allowed`): `win` = the fight on screen is won (finish it with `continue`);
+## `heat:N` = Heat +N through the normal rule (a mark crossed queues its raid, which starts on the map); `calm` = the queued
+## raids are dropped (a jump pilot's way past a raid it did not come for).
+func dev_move(b: String) -> Dictionary:
+	if not dev_allowed:
+		return _no(WHY_DEV, {"rule": "off"})
+	if b == "win":
+		if c.screen != BCampaignState.SCREEN_FIGHT or c.fight == null or c.fight.outcome != "":
+			return _no(WHY_SCREEN, {"screen": c.screen})
+		c.fight.outcome = "won"
+		c.fturns = c.fight.turn
+		return _ok()
+	if b == "calm":
+		c.raid_q.clear()
+		return _ok()
+	if b.begins_with("heat:") and b.substr(5).is_valid_int():
+		heat_add(int(b.substr(5)))
+		if c.screen == BCampaignState.SCREEN_MAP:
+			maybe_raid()
+		return _ok()
+	return _no(WHY_UNKNOWN, {"move": "dev:" + b})
+
+
 ## Page doMove0: the move counter rises first (a refused move counts too).
 func move0(m: String) -> Dictionary:
 	c.moves += 1
 	var i: int = m.find(":")
 	var a: String = m if i < 0 else m.left(i)
 	var b: String = "" if i < 0 else m.substr(i + 1)
+	if a == DEV_MOVE:
+		return dev_move(b)
 	if a == "ws" and WS_SCREENS.has(c.screen):
 		return ws_move(b)
 	if STREET_SCREENS.has(c.screen) and ss != null and c.street != null:

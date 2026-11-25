@@ -22,6 +22,7 @@ const KIND := "rebel_cell.campaign_b"
 const VERSION: int = 6
 const WHY_PLAN := "plan_rule_differs"
 const WHY_ROUTE := "route_rule_differs"
+const WHY_DEV := "dev_save"
 const WHY_FOREIGN := "foreign_save"
 const WHY_OLD := "old_save"
 const WHY_NEW := "newer_save"
@@ -31,6 +32,21 @@ const WHY_DRIFT := "save_does_not_replay"
 
 ## The save of `gs` at its current input (a plain JSON-able Dictionary).
 static func save(gs: BCampaignSession) -> Dictionary:
+	var d: Dictionary = _save0(gs)
+	if has_dev_input(gs.inputs):
+		d["dev"] = true  # JS1: a jump start's save; only a build with the dev gate on loads it
+	return d
+
+
+## True when an input is a dev-only move (JS1).
+static func has_dev_input(inputs: Array) -> bool:
+	for inp in inputs:
+		if inp is String and (inp as String).begins_with(BCampaignSession.DEV_MOVE + ":"):
+			return true
+	return false
+
+
+static func _save0(gs: BCampaignSession) -> Dictionary:
 	return {"kind": KIND, "version": VERSION, "seed": gs.c.seed, "inputs": gs.inputs.duplicate(true), "moves": gs.c.moves,
 		"digest": gs.digest(), "log": gs.log.duplicate(true), "city_mode": gs.c.city_mode, "city_seed": str(gs.c.city_seed),
 		"plan_rule": gs.K.lv("planRule"), "route_rule": gs.K.lv("routeRule"), "route": route_of(gs)}
@@ -67,6 +83,8 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 	var why: Dictionary = why_not(d)
 	if not why.is_empty():
 		return why
+	if bool(d.get("dev", false)) and not BCampaignSession.dev_allowed:
+		return {"ok": false, "why": WHY_DEV, "text": "This save was made by a jump start (developer moves); start the game with --jump to load it."}
 	var KK: TakeoverContent = K if K != null else TakeoverContent.shared()
 	if not (d.get("plan_rule") is int or d.get("plan_rule") is float) or int(d["plan_rule"]) != KK.lv("planRule"):
 		return {"ok": false, "why": WHY_PLAN, "text": "The save was played with other fight rules (fixed fight plans %s) than this build." % ("off" if int(d.get("plan_rule", 0)) == 0 else "on")}
