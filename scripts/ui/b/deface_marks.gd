@@ -232,3 +232,97 @@ static func outcome_stamp(s: TakeoverState) -> Dictionary:
 	var won: bool = s.outcome == "won"
 	return {"won": won, "stamp": TranslationServer.translate("WHEEL TAKEN") if won else TranslationServer.translate("FIGHT LOST"),
 		"pencil": ""}
+
+
+# ---------------------------------------------------------------- PTF1 CB14: the hover forecast (grease pen)
+
+## The forecast mark categories (the pencil colour: red / green / yellow / purple).
+const CAT_DAMAGE := "damage"
+const CAT_HEAL := "heal"
+const CAT_DEF := "def"
+const CAT_OTHER := "other"
+
+
+## The pencil ink of a forecast category.
+static func cat_ink(cat: String) -> GreasePencilMark.Ink:
+	match cat:
+		CAT_DAMAGE:
+			return GreasePencilMark.Ink.THREAT
+		CAT_HEAL:
+			return GreasePencilMark.Ink.GAIN
+		CAT_DEF:
+			return GreasePencilMark.Ink.PLAN
+	return GreasePencilMark.Ink.ARCANE
+
+
+## The segments that act this turn, in the trace's resolution order (each once, at its first entry): index + 1 is its "#N".
+static func acting_order(trace: Array) -> Array[int]:
+	var out: Array[int] = []
+	for e in trace:
+		var src: int = int(e["src_seg"])
+		if src >= 0 and not out.has(src):
+			out.append(src)
+	return out
+
+
+## Segment `seg`'s "#N" (1-based place in this turn's resolution order), 0 when it does not act.
+static func order_of(trace: Array, seg: int) -> int:
+	return acting_order(trace).find(seg) + 1
+
+
+## Hovering segment `seg`: every effect going in or out of it, in the trace's order: each {from (acting segment, -1 none),
+## to (target segment, -1 = the runner's health), word, cat}. The trace carries hit points, virus, flips and health; the
+## BLOCK and status changes are read from the forecast's end board `t` against the board now `s` (no source segment).
+static func hover_forecast(trace: Array, s: TakeoverState, t: TakeoverState, seg: int, C: TakeoverContent) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if seg < 0 or seg >= s.segs.size():
+		return out
+	for e in trace:
+		var tgt: int = int(e["target"])
+		var src: int = int(e["src_seg"])
+		if tgt != seg and src != seg:
+			continue
+		var kd: String = String(e["kind"])
+		var cat: String = CAT_OTHER
+		if kd == TakeoverForecast.KIND_DAMAGE or (kd == TakeoverForecast.KIND_HEALTH and int(e["amount"]) < 0):
+			cat = CAT_DAMAGE
+		elif kd == TakeoverForecast.KIND_HEAL or kd == TakeoverForecast.KIND_HEALTH:
+			cat = CAT_HEAL
+		out.append({"from": src, "to": tgt, "word": step_word(e), "cat": cat})
+	var dg: int = int(t.guard.get(seg, 0)) - int(s.guard.get(seg, 0))
+	if dg != 0:
+		out.append({"from": -1, "to": seg, "word": TextDb.signed(dg) + "B", "cat": CAT_DEF})
+	var ids: Array = s.segs[seg].st.keys()
+	for k in t.segs[seg].st.keys():
+		if not ids.has(k):
+			ids.append(k)
+	IdSort.sort_ids(ids)
+	for k in ids:
+		var d: int = int(t.segs[seg].st.get(k, 0)) - int(s.segs[seg].st.get(k, 0))
+		var sd: BStatusData = C.statuses.get(String(k), null) if C != null else null
+		if d == 0 or sd == null:
+			continue
+		out.append({"from": -1, "to": seg, "word": "%s %s" % [TextDb.signed(d), TextDb.t(sd, "display_name").to_upper()], "cat": CAT_OTHER})
+	return out
+
+
+## Hovering SEND IT: {order: {seg: n} for every acting segment, strike: [{seg, from, to}] for every segment whose hit points
+## change (the value now and its final one), lose: [seg] you lose, gain: [seg] you take}. `s` now, `t` the forecast's board.
+static func send_forecast(trace: Array, s: TakeoverState, t: TakeoverState) -> Dictionary:
+	var order: Dictionary = {}
+	var acting: Array[int] = acting_order(trace)
+	for k in acting.size():
+		order[acting[k]] = k + 1
+	var strike: Array[Dictionary] = []
+	var lose: Array[int] = []
+	var gain: Array[int] = []
+	for i in s.segs.size():
+		var a: TakeoverSegmentState = s.segs[i]
+		var b: TakeoverSegmentState = t.segs[i]
+		if a.hp != b.hp:
+			strike.append({"seg": i, "from": a.hp, "to": b.hp})
+		if a.is_ours() and not b.is_ours():
+			lose.append(i)
+		elif not a.is_ours() and b.is_ours():
+			gain.append(i)
+	return {"order": order, "strike": strike, "lose": lose, "gain": gain}

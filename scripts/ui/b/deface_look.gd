@@ -109,6 +109,33 @@ const PATH := "res://content/config/deface_look.tres"
 ## The win ring round the wheel (px out from the rim).
 @export var win_ring_pad: float = 26.0
 
+@export_group("Forecast")
+## PTF1 CB14: the hover forecast's marks. Order "#N" sits this far outside the rim (px); the arrow head's length (px) and
+## spread (deg); the struck current value's line (half length px, its drop from the number's middle px) and the final
+## value's offset from it (px, outward along the wedge); the cross-hatch's line step (px), slant (px across the wedge's
+## width the line climbs) and inset from the wedge's edge (px); the pencil width share of hatch lines.
+@export var fc_order_gap: float = 22.0
+## The effect words sit this far out from the rim (px), `fc_word_row` more per extra row, never above `fc_word_top` (y px);
+## an arrow starts this far out from its acting wedge's rim (px).
+@export var fc_word_gap: float = 46.0
+@export var fc_word_row: float = 24.0
+@export var fc_word_top: float = 14.0
+@export var fc_arrow_start: float = 8.0
+@export var fc_arrow_head_px: float = 11.0
+@export var fc_arrow_head_deg: float = 28.0
+@export var fc_strike_half: float = 17.0
+@export var fc_strike_drop: float = -9.0
+@export var fc_final_out: float = 32.0
+@export var fc_hatch_step: float = 13.0
+@export var fc_hatch_slant: float = 22.0
+@export var fc_hatch_inset: float = 6.0
+@export var fc_hatch_width_share: float = 0.6
+## CB21: a shielded (BLOCK) wedge's overlay: fill, edge line colour and width (px), the edge's inset from the wedge (px).
+@export var shield_fill: Color = Color(Palette.PROTECT, 0.42)
+@export var shield_edge: Color = Color(Palette.PROTECT, 0.95)
+@export var shield_edge_px: float = 3.0
+@export var shield_inset: float = 5.0
+
 @export_group("Board")
 ## Critic fight r1: the street behind the board, blurred and dimmed to this alpha (GlassScrim) so the board owns the
 ## frame; the Hud card's and the rig plaques' glass alpha.

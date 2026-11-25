@@ -98,6 +98,8 @@ var _hud_aim: Label = null
 var _ram: Control = null
 var _faces: Array[Control] = []
 var _commit: Button = null
+## PTF1: the mouse is over SEND IT (the whole turn's forecast shows).
+var _send_hot: bool = false
 ## SC7a: the hand page (null on the win), its slots ({c: card or null once peeled, k: the card's id}), the turn the page
 ## shows (-1 = none yet) and the fight it belongs to, the flip playing now, the carry (a drag in progress), the
 ## sticker dissolving into its target and the drop readout.
@@ -998,6 +1000,8 @@ func _after_hud(v: VBoxContainer, s: TakeoverState) -> void:
 			(_commit as SendItSticker)._fit_size()
 			_commit.position = SEND_POS
 			_commit.pressed.connect(_commit_pressed)
+			_commit.mouse_entered.connect(_set_send_hot.bind(true))
+			_commit.mouse_exited.connect(_set_send_hot.bind(false))
 		_commit.disabled = replay != null
 		if _commit.get_parent() == self:
 			move_child(_commit, -1)
@@ -1345,6 +1349,10 @@ func _draw_wheel() -> void:
 			_:
 				_wheel.draw_colored_polygon(poly, look.enamel_corp.lightened(0.12) if hot else look.enamel_corp)
 				_wheel.draw_polyline(_wedge_outline(i, R_IN + 3, R_OUT - 3), look.enamel_bevel, 2.0, true)
+		if int(s.guard.get(i, 0)) > 0:
+			# PTF1 CB21: a shielded wedge wears a wedge-wide overlay (fill + inset edge) under its number
+			_wheel.draw_colored_polygon(poly, look.shield_fill)
+			_wheel.draw_polyline(_wedge_outline(i, R_IN + look.shield_inset, R_OUT - look.shield_inset), look.shield_edge, look.shield_edge_px, true)
 		_wheel.draw_string(disp, mid + Vector2(-20, 8), str(int(sh["hp"])), HORIZONTAL_ALIGNMENT_CENTER, 40,
 			UiTheme.font_px(UiTheme.HEADING), num_col)
 		_wheel.draw_string(mono, mid + Vector2(-40, LABEL_DROP), g.type, HORIZONTAL_ALIGNMENT_CENTER, 80, UiTheme.font_px(UiTheme.CAPTION), num_col)
@@ -1533,10 +1541,108 @@ func _lay_values(s: TakeoverState) -> void:
 			look.pencil_num_step, GreasePencilMark.Ink.PLAN, 1.0, _pa())
 
 
-## The forecast at rest (wedge marks) and, on hover, the numbered arrows feeding the wedge.
+## PTF1 CB14: nothing forecast while idle; a hovered wedge shows its own effects in and out, SEND IT's hover the whole turn's
+## order, struck values and gains / losses.
 func _lay_forecast(s: TakeoverState) -> void:
-	# PTS1 CB13: no idle helper marks outside the wedges; the numbered steps of the hovered wedge are the forecast (CB14 redesigns it)
-	_lay_steps(DefaceMarks.hover_steps(fc["trace"], s, hover), "hv")
+	if s.outcome != "" or fc.is_empty():
+		return
+	if hover >= 0:
+		_lay_hover_forecast(s)
+	elif _send_hot:
+		_lay_send_forecast(s)
+
+
+## The rim position of the k-th forecast word of wedge `i` (k fills across the wedge, then rows outward).
+func _fc_tag(i: int, k: int) -> Vector2:
+	var across: int = k % TAGS_ABREAST - floori(TAGS_ABREAST / 2.0)
+	var r: float = R_OUT + look.fc_word_gap + floori(k / float(TAGS_ABREAST)) * look.fc_word_row
+	var c: Vector2 = CENTER + Vector2.from_angle(slot_angle(slot_of(i)) + deg_to_rad(SLOT_DEG * TAG_SPREAD_SHARE * across)) * r
+	if c.y < look.fc_word_top:
+		# clamped under the screen's top: the rows fan out sideways instead of stacking
+		var row: int = floori(k / float(TAGS_ABREAST))
+		c.y = look.fc_word_top
+		c.x += (1.0 if c.x >= CENTER.x else -1.0) * row * look.fc_word_row * 2.4
+	return c
+
+
+## The hovered wedge: its "#N" in white, and each effect going in or out as a coloured number at its target with an arrow
+## from the acting wedge (red damage, green heal, yellow defense, purple the rest).
+func _lay_hover_forecast(s: TakeoverState) -> void:
+	var t: TakeoverState = fc["state"]
+	var n: int = DefaceMarks.order_of(fc["trace"], hover)
+	if n > 0:
+		_lay_order("fo_%d" % hover, hover, n)
+	var per: Dictionary = {}
+	var marks: Array[Dictionary] = DefaceMarks.hover_forecast(fc["trace"], s, t, hover, fs.C)
+	for j in marks.size():
+		var m: Dictionary = marks[j]
+		var to: int = int(m["to"])
+		var k: int = int(per.get(to, 0))
+		per[to] = k + 1
+		var at: Vector2 = _fc_tag(to, k) if to >= 0 else CENTER + Vector2(-R_IN * 0.5, R_IN + look.step_circle_px + k * look.step_stagger * 1.6)
+		var ink: GreasePencilMark.Ink = DefaceMarks.cat_ink(String(m["cat"]))
+		var wd: String = String(m["word"])
+		_pen.word("fh_%d_w" % j, wd, at, look.pencil_step, ink, 1.0, _pa())
+		var from: int = int(m["from"])
+		if from >= 0 and from != to:
+			var a: Vector2 = CENTER + Vector2.from_angle(slot_angle(slot_of(from))) * (R_OUT + look.fc_arrow_start)
+			var dir: Vector2 = (at - a).normalized()
+			var b: Vector2 = at - dir * (PencilSet.word_size(wd, look.pencil_step).x * 0.5 + look.fc_arrow_head_px)
+			_pen.stroke("fh_%d_a" % j, _arrow(a, b), ink, _pa(), 0.0, false, SEED_LOOP + j)
+
+
+## The strokes of an arrow from `a` to `b`: the shaft and the two head barbs.
+func _arrow(a: Vector2, b: Vector2) -> Array[PackedVector2Array]:
+	var back: Vector2 = (a - b).normalized() * look.fc_arrow_head_px
+	var spread: float = deg_to_rad(look.fc_arrow_head_deg)
+	return [PackedVector2Array([a, b]), PackedVector2Array([b + back.rotated(spread), b, b + back.rotated(-spread)])] as Array[PackedVector2Array]
+
+
+## "#n" in white outside wedge `i`'s rim.
+func _lay_order(key: String, i: int, n: int) -> void:
+	var at: Vector2 = CENTER + Vector2.from_angle(slot_angle(slot_of(i))) * (R_OUT + look.fc_order_gap)
+	at.y = maxf(at.y, look.fc_word_top)
+	_pen.word(key, "#%d" % n, at, look.pencil_step, GreasePencilMark.Ink.NOTE, 1.0, _pa())
+
+
+## SEND IT hovered: "#N" outside each acting wedge, the red final value crossing out each wedge's value, red cross-hatch over
+## wedges to be lost, green over wedges to be gained.
+func _lay_send_forecast(s: TakeoverState) -> void:
+	var f: Dictionary = DefaceMarks.send_forecast(fc["trace"], s, fc["state"])
+	for i in f["order"]:
+		_lay_order("fs_o%d" % int(i), int(i), int(f["order"][i]))
+	for e in f["strike"]:
+		var i: int = int(e["seg"])
+		var mid: Vector2 = seg_point(i, (R_IN + R_OUT) / 2.0 + CONTENT_OUT)
+		var y: float = mid.y + look.fc_strike_drop
+		_pen.stroke("fs_x%d" % i, [PackedVector2Array([Vector2(mid.x - look.fc_strike_half, y + 3.0), Vector2(mid.x + look.fc_strike_half, y - 3.0)])] as Array[PackedVector2Array],
+			GreasePencilMark.Ink.THREAT, _pa(), 0.0, false, SEED_LOOP + i)
+		_pen.word("fs_v%d" % i, str(int(e["to"])), mid + Vector2(0.0, -look.fc_final_out), look.pencil_step, GreasePencilMark.Ink.THREAT, 1.0, _pa())
+	for i in f["lose"]:
+		_pen.stroke("fs_l%d" % int(i), _hatch(int(i)), GreasePencilMark.Ink.THREAT, _pa(), 0.0, false, SEED_LOOP + int(i), false, look.fc_hatch_width_share)
+	for i in f["gain"]:
+		_pen.stroke("fs_g%d" % int(i), _hatch(int(i)), GreasePencilMark.Ink.GAIN, _pa(), 0.0, false, SEED_LOOP + int(i), false, look.fc_hatch_width_share)
+
+
+## The slanted lines of a cross-hatch over wedge `i` (each from one side edge to the other, climbing outward).
+func _hatch(i: int) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	var a: float = slot_angle(slot_of(i))
+	var r0: float = R_IN + look.fc_hatch_inset
+	var r1: float = R_OUT - look.fc_hatch_inset
+	var hh: float = deg_to_rad(SLOT_DEG / 2.0) - look.fc_hatch_inset / ((r0 + r1) * 0.5)
+	var r: float = r0
+	while r < r1:
+		out.append(PackedVector2Array([CENTER + Vector2.from_angle(a - hh) * r, CENTER + Vector2.from_angle(a + hh) * minf(r + look.fc_hatch_slant, r1)]))
+		r += look.fc_hatch_step
+	return out
+
+
+func _set_send_hot(on: bool) -> void:
+	if on == _send_hot:
+		return
+	_send_hot = on
+	_pencil_dirty = true
 
 
 ## Numbered pencil circles for `steps` ({n, src_seg, target, word, ink}) in their order: the k-th step on a wedge sits
