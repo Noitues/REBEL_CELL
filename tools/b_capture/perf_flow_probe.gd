@@ -182,9 +182,20 @@ func _until_idle(p: String) -> void:
 
 func _idle(p: String) -> void:
 	_phase = p
+	if p == "street_idle" and "--street-only" in OS.get_cmdline_user_args():  # LIFE4: the street's city finishes its staged build first
+		for i in STEP_CAP * 4:
+			var all_built := true
+			for n in get_tree().root.find_children("*", "CityView3D", true, false):
+				all_built = all_built and (n as CityView3D).built()
+			if all_built:
+				break
+			await get_tree().process_frame
+		await _secs(2.0)
 	await _secs(IDLE_SEC)
 	if p == "fight_idle" or p == "map_steady" or p == "street_idle":
 		_print_viewports(p)
+	if p == "street_idle":
+		_print_street_traffic()
 	if _shots != "":
 		await RenderingServer.frame_post_draw
 		DirAccess.make_dir_recursive_absolute(_shots)
@@ -315,9 +326,32 @@ func _idle(p: String) -> void:
 				cv.life_texture().get_image().save_png(_shots.path_join(p + "_proof_nomatte.png"))
 				for bx2 in proof:
 					bx2.queue_free()
+		if p == "street_idle":  # LIFE4: the street city's own picture (under the rooms), frame A
+			for n in get_tree().root.find_children("*", "CityView3D", true, false):
+				(n as CityView3D).get_texture().get_image().save_png(_shots.path_join(p + "_city.png"))
 		await _secs(SHOT_GAP_S)  # LIFE1: a second frame, to show what moved
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(_shots.path_join(p + "_b.png"))
+		if p == "street_idle":
+			for n in get_tree().root.find_children("*", "CityView3D", true, false):
+				(n as CityView3D).get_texture().get_image().save_png(_shots.path_join(p + "_city_b.png"))
+
+
+## LIFE4: the street city's traffic state (groups, the street cut, the sky cars).
+func _print_street_traffic() -> void:
+	for n in get_tree().root.find_children("*", "CityView3D", true, false):
+		var cv := n as CityView3D
+		var cm: Node = cv.find_child("CityMotion", false, false)
+		var ml: CityMotionLayers = cm.get("layers") if cm != null else null
+		var sm: ShaderMaterial = ml.get("_street_mat") if ml != null else null
+		var kids := PackedStringArray()
+		for c in cv.get_children():
+			kids.append("%s:%s" % [c.name, c.get_class()])
+		print("LIFE4KIDS %s cm=%s layers=%s" % [", ".join(kids), str(cm), str(cm.get("layers")) if cm != null else "-"])
+		print("LIFE4MODEL model %s camera %s staged %s built %s" % [str(cv.model != null), str(cv.camera != null), str(cv.staged_build), str(cv.built())])
+		print("LIFE4ST %s traffic %s sky %s sky_cars %s street_cut_on %s overlay %s" % [cv.name, 
+			str(cv.layer(&"traffic").visible if cv.layer(&"traffic") != null else null), str(cv.layer(&"sky").visible if cv.layer(&"sky") != null else null),
+			str(ml.sky_cars_visible() if ml != null else null), str(sm.get_shader_parameter(&"cut_on")) if sm != null else "-", str(cv.life_overlay_on())])
 
 
 ## The SubViewports in the tree: name, size, update mode (0 disabled, 1 once, 2 when visible, 3 always), 3D scale, visible, nodes.
@@ -348,6 +382,9 @@ func _run() -> void:
 	game.prefetch_city(_seed)  # PERF2: as the title does for the seed it shows
 	var t_pf := Time.get_ticks_msec()
 	await _idle("title_idle")
+	if "--title-only" in OS.get_cmdline_user_args():  # LIFE4: the title's two frames only
+		get_tree().quit(0)
+		return
 	for i in STEP_CAP * 4:
 		if CityModel.shared_if_built(CityView3D.CONFIG, BGame.city_seed_of(_seed)) != null:
 			break
@@ -374,6 +411,9 @@ func _run() -> void:
 				var nd: StreetNodeState = c.street.node(pick) if pick >= 0 else null
 				if not fought and nd != null and (nd.type == StreetNodeState.T_FIGHT or nd.type == StreetNodeState.T_RACK):
 					await _idle("street_idle")
+					if "--street-only" in OS.get_cmdline_user_args():  # LIFE4: the street's two frames only
+						get_tree().quit(0)
+						return
 					_phase = "t2_t3_into_fight"
 					var t_go := Time.get_ticks_usec()
 					game.apply_intent("go:%d" % pick)

@@ -365,7 +365,7 @@ func test_the_car_lod_swaps_at_the_configured_zooms() -> void:
 	assert_true(layers._car_mmis[CitySkyTraffic.CarTier.CLOSE].visible)
 	layers.set_ortho(cfg.car_close_below * (1.0 + cfg.lod_hysteresis * 1.5))
 	assert_eq(layers.car_tier, CitySkyTraffic.CarTier.MEDIUM)
-	assert_false(layers.sky_cars_visible(), "no sky-lane cars in the netrun transit at its fit")
+	assert_true(layers.sky_cars_visible(), "LIFE4: the netrun transit shows its sky-lane cars too (the city looks alive everywhere)")
 	layers.set_ortho(60.0)
 	# The layer carries the seeded traffic (the headless renderer keeps no instance colours).
 	var mm := layers._car_mmis[0].multimesh

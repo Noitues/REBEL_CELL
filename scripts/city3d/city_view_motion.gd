@@ -104,6 +104,8 @@ func _wire_layers() -> void:
 		_on_camera(view.iso)
 	if not _heat.is_empty():
 		layers.set_heat(int(_heat[0]), _heat[1])
+	if view.zoom_street != null:
+		view.zoom_street.refresh_traffic()  # LIFE4: a netrun band set before the layers came gets its traffic rule now
 
 
 ## ART-5 5e: the Grid's Heat look (CityHeatRig.Band and the hardened nodes, world points);

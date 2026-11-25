@@ -51,7 +51,7 @@ func _ready() -> void:
 	get_window().size = BAKE_SIZE
 	var look: CityBackdropLook = TITLE_LOOK.city_look
 	for a in OS.get_cmdline_user_args():  # framing tries: --ortho=1600 --anchor=0.9,0.3 --lift=60 (a copy of the look; the .tres is untouched)
-		if a.begins_with("--ortho=") or a.begins_with("--anchor=") or a.begins_with("--lift=") or a.begins_with("--yaw="):
+		if a.begins_with("--ortho=") or a.begins_with("--anchor=") or a.begins_with("--lift=") or a.begins_with("--yaw=") or a.begins_with("--lscale=") or a.begins_with("--density="):
 			if look == TITLE_LOOK.city_look:
 				look = look.duplicate() as CityBackdropLook
 			var v := a.get_slice("=", 1)
@@ -61,6 +61,10 @@ func _ready() -> void:
 				look.lift = v.to_float()
 			elif a.begins_with("--yaw="):
 				look.yaw_deg = v.to_float()
+			elif a.begins_with("--lscale="):  # LIFE4: the cars' light size (the look's traffic_light_scale)
+				look.traffic_light_scale = v.to_float()
+			elif a.begins_with("--density="):
+				look.traffic_density = v.to_float()
 			else:
 				look.anchor = Vector2(v.get_slice(",", 0).to_float(), v.get_slice(",", 1).to_float())
 	var bd := BlurredCityBackdrop.new(look, TITLE_LOOK.city_corp, true)
@@ -141,6 +145,10 @@ func _run(bd: BlurredCityBackdrop) -> void:
 		await get_tree().process_frame
 	for i in SETTLE:
 		await get_tree().process_frame
+	if bd.city_motion != null and bd.city_motion.layers != null and bd.city_motion.layers.cfg.title_traffic:
+		bd.city_motion.layers.set_plan_hide(0.0)  # LIFE4: the sky-lane cars (and the lane guides) stay in the title's life scene
+		for i in HIDE_SETTLE:
+			await get_tree().process_frame
 	var nodes := life_nodes(bd)
 	var mats := clock_mats(nodes)
 	var c0: Array[float] = []

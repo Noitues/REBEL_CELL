@@ -129,13 +129,36 @@ func set_flatten(idx: Dictionary, line: Vector4 = Vector4.ZERO, cut: float = 0.0
 	_last_key = ""
 	# the movers go with the foreground (the netrun street: no traffic streaks over the cut ground, no sky cars in front of it)
 	if _view != null:
-		for ln: StringName in [&"traffic", &"sky"]:
-			var tr: Node3D = _view.layer(ln)
-			if tr != null:
-				tr.visible = idx.is_empty() or _view.life_overlay_on()  # LIFE2: under a board the overlay draws them
+		refresh_traffic()
 		var st := find_child("Streaks", true, false) as Node3D
 		if st != null:
 			st.visible = idx.is_empty()
+
+
+## LIFE4: the traffic layers' visibility and the street cut for the current flattened band (set_flatten; CityViewMotion calls it again when
+## its layers arrive after the band was set). On the street the cars show, the street cars cut at the foreground; under a board the overlay draws them.
+func refresh_traffic() -> void:
+	if _view == null:
+		return
+	var traffic_on := _street_traffic_on()
+	for ln: StringName in [&"traffic", &"sky"]:
+		var tr: Node3D = _view.layer(ln)
+		if tr != null:
+			tr.visible = _flat.is_empty() or _view.life_overlay_on() or traffic_on  # LIFE2: under a board the overlay draws them; LIFE4: and on the street itself
+	var ml := _motion_layers()
+	if ml != null:
+		ml.set_street_cut(_flat_line if not _flat.is_empty() and traffic_on else Vector4.ZERO, _flat_cut)
+
+
+## LIFE4: the street shows its traffic (the motion config's `netrun_traffic`); the street cars then stop at the section's cut.
+func _street_traffic_on() -> bool:
+	var ml := _motion_layers()
+	return ml != null and ml.netrun_sky_cars()
+
+
+func _motion_layers() -> CityMotionLayers:
+	var cm: Node = _view.find_child("CityMotion", false, false) if _view != null else null
+	return cm.get("layers") as CityMotionLayers if cm != null else null
 
 
 ## True when world point `p` stands in front of the flattened band's line (set_flatten): on the camera's side, beyond the cut.
@@ -319,7 +342,12 @@ func _cars(cam: CityIsoCamera) -> void:
 		return
 	# the netrun street (a flattened band, set_flatten): the cars go with the foreground for good (left on, their neon bodies
 	# drive the camera side's roads as bright bars over the section's cut)
-	var want := ((_cfg.zr_stage_hide_cars and CityZoomStage.active(_cfg, cam, true)) or not _flat.is_empty()) and not _view.life_overlay_on()
+	var want := false
+	if _flat.is_empty():
+		want = _cfg.zr_stage_hide_cars and CityZoomStage.active(_cfg, cam, true)
+	else:
+		want = not _street_traffic_on()  # LIFE4: the street's cars stay, cut at the foreground (set_street_cut)
+	want = want and not _view.life_overlay_on()
 	if tl.visible == want:
 		tl.visible = not want
 
@@ -329,7 +357,7 @@ func resync_cars() -> void:
 	if not _flat.is_empty():
 		var sky: Node3D = _view.layer(&"sky")
 		if sky != null:
-			sky.visible = _view.life_overlay_on()
+			sky.visible = _view.life_overlay_on() or _street_traffic_on()
 	if _view.iso != null:
 		_cars(_view.iso)
 

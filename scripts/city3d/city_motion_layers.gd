@@ -100,11 +100,22 @@ var ground_pass_layer: int = 0
 var groups: Dictionary = {}
 ## LOOK L5: at the whole-city pose the sky lanes (guide dots and cars) hide; from there they read as coloured dashes.
 const WHOLE_HIDE: Array[StringName] = [&"sky", &"traffic"]
+## LIFE4: the motion groups the whole-city pose hides (none when `life4_title_traffic`: the title's cars move).
+func whole_hidden() -> Array[StringName]:
+	var none: Array[StringName] = []
+	return none if cfg != null and cfg.title_traffic else WHOLE_HIDE
+
+
+## LIFE4: whether the netrun street shows the sky-lane cars (the street cars show too, off the foreground, set_street_cut).
+func netrun_sky_cars() -> bool:
+	return cfg != null and cfg.netrun_traffic
+
+
 var whole_pose: bool = false:
 	set(v):
 		whole_pose = v
-		# LOOK L5: the sky lanes and the street cars (dashes on the drowned streets) are not in the whole-city plate.
-		for gn: StringName in WHOLE_HIDE:
+		# LOOK L5: the sky lanes and the street cars (dashes on the drowned streets) are not in the whole-city plate (LIFE4: unless the title's traffic is on).
+		for gn: StringName in whole_hidden():
 			if groups.has(gn):
 				(groups[gn] as Node3D).visible = not v
 var view: int = View.GRID
@@ -122,6 +133,8 @@ var _seed: int = 0
 var _bu_per_px: float = 0.23
 ## Round 41: the guide dots and the far-tier sky cars hide from this many BU per screen pixel up (set by the city view; 0 = never hide).
 var plan_hide_bu_per_px: float = 1000.0
+## LIFE4: the same for the sky-lane cars alone (set_plan_hide); -1 = plan_hide_bu_per_px.
+var cars_plan_hide_bu_per_px: float = -1.0
 var _focus: Vector3 = Vector3.ZERO
 var _ambient_scale: float = -1.0
 var _car_mmis: Array[MultiMeshInstance3D] = []
@@ -184,7 +197,7 @@ func _setup_groups(p_cfg: CityMotionConfigData, p_site: CityMotionSite, seed: in
 		var g := Node3D.new()
 		g.name = String(name_).capitalize()
 		g.set_meta(LIFE_META, true)  # LIFE1: CityView3D.life_nodes finds the moving lights by this mark
-		g.visible = not (whole_pose and name_ in WHOLE_HIDE)
+		g.visible = not (whole_pose and name_ in whole_hidden())
 		add_child(g)
 		groups[name_] = g
 	_car_mmis.clear()
@@ -223,6 +236,12 @@ func set_ortho(p_ortho: float, viewport_width: float = 1920.0) -> void:
 	for m: ShaderMaterial in [_street_mat, _deck_mat, _guide_mat, _aviation_mat, _strobe_mat, _alarm_mat, _node_mat, _air_light_mat]:
 		if m != null:
 			m.set_shader_parameter(&"bu_per_px", _bu_per_px)
+
+
+## LIFE4: the zoom (BU per screen px) from which the sky-lane cars hide (the lane guides keep plan_hide_bu_per_px); 0 = never (the title's whole-city picture shows its cars).
+func set_plan_hide(bu_per_px: float) -> void:
+	cars_plan_hide_bu_per_px = bu_per_px if bu_per_px > 0.0 else INF
+	_apply_visibility()
 
 
 ## Which view the city is showing (GRID, RAID, NETRUN): sky lanes at the management share
@@ -294,7 +313,7 @@ func paused() -> bool:
 
 ## True when the sky-lane cars draw.
 func sky_cars_visible() -> bool:
-	return not _car_mmis.is_empty() and CityMotionClock.sky_cars_shown(Settings.reduce_motion, view == View.NETRUN and not under_board,
+	return not _car_mmis.is_empty() and CityMotionClock.sky_cars_shown(Settings.reduce_motion, view == View.NETRUN and not under_board and not netrun_sky_cars(),
 		car_tier == CitySkyTraffic.CarTier.CLOSE)
 
 
@@ -304,6 +323,17 @@ func set_under_board(on: bool) -> void:
 	if on != under_board:
 		under_board = on
 		_apply_visibility()
+
+
+## LIFE4: the netrun street's cut for the cars (the street and deck cars): `line` is CityZoomStreet's flatten line (world x, z of a
+## point on the frontage, then the unit x, z toward it), `cut_bu` its depth; a car on the camera's side beyond it does not draw.
+## Vector4.ZERO clears it.
+func set_street_cut(line: Vector4, cut_bu: float) -> void:
+	for m: ShaderMaterial in [_street_mat, _deck_mat]:
+		if m != null:
+			m.set_shader_parameter(&"cut_on", line != Vector4.ZERO)
+			m.set_shader_parameter(&"cut_line", line)
+			m.set_shader_parameter(&"cut_bu", cut_bu * (cfg.netrun_cut_scale if cfg != null else 1.0))
 
 
 ## Layer time of CityMotionClock layer `layer` (s).
@@ -403,7 +433,8 @@ func _push_clocks(rm: bool, lives: Array[bool]) -> void:
 
 
 func _apply_visibility() -> void:
-	var shown := sky_cars_visible() and _bu_per_px < plan_hide_bu_per_px  # round 41: the far-tier white sky-car dots are the stray dots at plan zoom
+	var car_hide := plan_hide_bu_per_px if cars_plan_hide_bu_per_px < 0.0 else cars_plan_hide_bu_per_px
+	var shown := sky_cars_visible() and _bu_per_px < car_hide  # round 41: the far-tier white sky-car dots are the stray dots at plan zoom
 	for k in _car_mmis.size():
 		_car_mmis[k].visible = shown and k == car_tier
 	# Round 41: the lane guide dots are dropped at plan zoom (they read as stray white dots over the core's west edge).
