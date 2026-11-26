@@ -23,6 +23,7 @@ const VIEW_PATHS: Dictionary = {
 	BCampaignState.SCREEN_REWARD: "res://scripts/ui/b_reward/b_reward_screen.gd",
 	BCampaignState.SCREEN_SAFE: "res://scripts/ui/b/b_offer_view.gd",
 	BCampaignState.SCREEN_EVENT: "res://scripts/ui/b_reward/b_reward_screen.gd",
+	BCampaignState.SCREEN_NRWARD: "res://scripts/ui/b/b_netrun_reward_view.gd",
 	BCampaignState.SCREEN_BRIEF: "res://scripts/ui/raid/b_raid_view.gd",
 	BCampaignState.SCREEN_RAID: "res://scripts/ui/raid/b_raid_view.gd",
 	BCampaignState.SCREEN_AFTER: "res://scripts/ui/raid/b_raid_view.gd",

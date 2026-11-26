@@ -19,6 +19,8 @@ const SCREEN_OPS := "ops"
 const SCREEN_RAID := "raid"
 const SCREEN_AFTER := "after"
 const SCREEN_RECRUIT := "recruit"
+## PRS1 (HQ9): the netrun-complete reward page (a seeded offer after a claimed netrun; city mode only).
+const SCREEN_NRWARD := "nreward"
 ## The station of an operative at our HQ (page "HQ"; also the Corp HQ site id).
 const HQ := "HQ"
 
@@ -73,6 +75,10 @@ var pick: PackedStringArray = PackedStringArray()
 var cand: Array[BOperativeState] = []
 var rcand: Array[BOperativeState] = []
 var rcand_on: bool = false
+## PRS1 (CY3): the implant paired with each start candidate (same order as `cand`; empty outside the paired start).
+var cand_imp: PackedStringArray = PackedStringArray()
+## PRS1 (HQ9): the netrun-complete reward offer, entries {kind, id, price, name, roll?}; [] = none.
+var nr: Array[Dictionary] = []
 ## Relics held (page `C.kit`: relic id -> true).
 var kit: Dictionary = {}
 ## Raid records (page `C.raids`).

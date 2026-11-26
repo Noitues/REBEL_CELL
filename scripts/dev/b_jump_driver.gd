@@ -128,13 +128,15 @@ func next_move(state: String) -> String:
 			return "leave"
 		BCampaignState.SCREEN_EVENT:
 			return _event_move()
+		BCampaignState.SCREEN_NRWARD:
+			return "nr:skip"  # PRS1: the pilot takes nothing from the netrun-complete page
 	failure = "the pilot does not play screen '%s'" % c.screen
 	return ""
 
 
 func _ops_move() -> String:
 	var c: BCampaignState = gs.c
-	if c.pick.size() < BCampaignSession.PICK_N:
+	if c.pick.size() < gs.pick_n():
 		for o in c.cand:
 			if not c.pick.has(o.cls):
 				return "op:" + o.cls

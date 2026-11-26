@@ -1065,6 +1065,8 @@ CORP  %d segments  integrity %d,CORP  %d segments  integrity %d
 CORP ORDER,CORP ORDER
 CORPORATE,CORPORATE
 CORRUPTED,CORRUPTED
+CR,CR
+CREDITS,CREDITS
 CREDITS KEPT,CREDITS KEPT
 CREDITS TO BRING,CREDITS TO BRING
 CREW,CREW
@@ -1172,6 +1174,7 @@ EVERY OPERATIVE BRINGS,EVERY OPERATIVE BRINGS
 EVERY OPERATIVE OF THE CELL IS GONE,EVERY OPERATIVE OF THE CELL IS GONE
 EXHIBIT B,EXHIBIT B
 EXHIBIT C,EXHIBIT C
+EXTRA WEAPON SLOT,EXTRA WEAPON SLOT
 Elite Router,Elite Router
 Elite Router: a harder fight,Elite Router: a harder fight
 "Elite fight: harder, better loot","Elite fight: harder, better loot"
@@ -1311,6 +1314,7 @@ ICE,ICE
 IDENTIFIED OPERATIVES,IDENTIFIED OPERATIVES
 IMPLANT,IMPLANT
 IMPLANT  .  PICK 1 OF %d,IMPLANT  .  PICK 1 OF %d
+IMPLANT UPGRADE,IMPLANT UPGRADE
 IMPLANTS,IMPLANTS
 IN HAND,IN HAND
 INCOMING,INCOMING
@@ -1751,6 +1755,7 @@ MINI BOSS,MINI BOSS
 MORE,MORE
 MORE ABOVE,MORE ABOVE
 MORE BELOW,MORE BELOW
+MORE WEAPON STORAGE,MORE WEAPON STORAGE
 Mainframe,Mainframe
 Mainframe: spend Cycles,Mainframe: spend Cycles
 Mainframe: the cyber shop,Mainframe: the cyber shop
@@ -1765,8 +1770,11 @@ More sections this way: the tabs scroll to them.,More sections this way: the tab
 Music volume,Music volume
 NEED %d,NEED %d
 NEED %d · HAVE %d,NEED %d · HAVE %d
+NETRUN COMPLETE,NETRUN COMPLETE
 NEVER SLEEP,NEVER SLEEP
 NEW CAMPAIGN,NEW CAMPAIGN
+NEW IMPLANT,NEW IMPLANT
+NEW OPERATIVE,NEW OPERATIVE
 NEW SEED,NEW SEED
 NEXT,NEXT
 NEXT TURN %d,NEXT TURN %d
@@ -1814,6 +1822,7 @@ Not a slot: the safehouse takes no piece.,Not a slot: the safehouse takes no pie
 Not an armory item.,Not an armory item.
 Not carried.,Not carried.
 Not enough copies: %d of %d at this star (a starter counts and stays).,Not enough copies: %d of %d at this star (a starter counts and stays).
+Not enough credits.,Not enough credits.
 Not on offer.,Not on offer.
 Not on this screen.,Not on this screen.
 Nothing here.,Nothing here.
@@ -1886,6 +1895,7 @@ PAYLOADS,STICKERS
 PERFECT,PERFECT
 PICK,PICK
 PICK TWO OPERATIVES,PICK TWO OPERATIVES
+PICK YOUR FIRST OPERATIVE,PICK YOUR FIRST OPERATIVE
 PICKED,PICKED
 PINNED,PINNED
 POST,POST
@@ -1932,6 +1942,8 @@ RAID BUDGET %d,RAID BUDGET %d
 RAID FORECAST,RAID FORECAST
 RAID INCOMING,RAID INCOMING
 RAID PENDING,RAID PENDING
+RAID SHOP DEPOT SLOT,RAID SHOP DEPOT SLOT
+RAID WEAPON,RAID WEAPON
 RAIDS,RAIDS
 RAIDS  /  CELL HQ,RAIDS  /  CELL HQ
 RAM,RAM
@@ -1953,6 +1965,7 @@ RELICS,RELICS
 REMOVE,REMOVE
 REPAIR,REPAIR
 REPAIR HQ +%d,REPAIR HQ +%d
+REPAIR THE HQ,REPAIR THE HQ
 REROLL,REROLL
 REROLL $%d,REROLL $%d
 RESISTANCE,RESISTANCE
@@ -2054,6 +2067,7 @@ STAGED,STAGED
 STAR,STAR
 START,START
 STARTER WEAPON,STARTER WEAPON
+STARTING IMPLANT,STARTING IMPLANT
 STASH,STASH
 STATIONED,STATIONED
 STATUS,STATUS
@@ -2260,6 +2274,7 @@ System log strip at the foot of the screen,System log strip at the foot of the s
 T%d,T%d
 T%d // %s,T%d // %s
 TA-3  No. %s,TA-3  No. %s
+TAKE,TAKE
 TAKE %s,TAKE %s
 TAKE IT,TAKE IT
 TAKEN,TAKEN
@@ -2360,6 +2375,7 @@ The safety net is ready.,The safety net is ready.
 The save could not be read.,The save could not be read.
 The save could not be written (%s).,The save could not be written (%s).
 The save could not be written.,The save could not be written.
+"The site is ours. Take one thing from the haul, or leave it.","The site is ours. Take one thing from the haul, or leave it."
 The slot is that kind already.,The slot is that kind already.
 "The smallest division of a wheel: 30 per wheel, 5 per slice. The tick under the pointer decides which slice resolves and how precisely.","The smallest division of a wheel: 30 per wheel, 5 per slice. The tick under the pointer decides which slice resolves and how precisely."
 The tag by the needle rates your aim. PERFECT: full power plus your class hook. GOOD: full power. WEAK: half power. NULL: the NULL slice does nothing.,The tag by the needle rates your aim. PERFECT: full power plus your class hook. GOOD: full power. WEAK: half power. NULL: the NULL slice does nothing.

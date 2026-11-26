@@ -10,7 +10,7 @@ static func next_move(gs: BCampaignSession) -> String:
 	var c: BCampaignState = gs.c
 	match c.screen:
 		BCampaignState.SCREEN_OPS:
-			if c.pick.size() < BCampaignSession.PICK_N:
+			if c.pick.size() < gs.pick_n():
 				for o in c.cand:
 					if not c.pick.has(o.cls):
 						return "op:" + o.cls
@@ -42,6 +42,8 @@ static func next_move(gs: BCampaignSession) -> String:
 			if not o.uq.is_empty() and not bool(o.uq["done"]):
 				return "uniq:skip"
 			return "continue"
+		BCampaignState.SCREEN_NRWARD:
+			return "nr:skip"  # PRS1: the policy takes nothing from the netrun-complete page
 		BCampaignState.SCREEN_SAFE:
 			return "leave"
 		BCampaignState.SCREEN_EVENT:
