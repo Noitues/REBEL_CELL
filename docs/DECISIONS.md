@@ -16882,3 +16882,35 @@ The CY5 beats replace the old jack's map side (terminal line, binary rain, colla
 Designer: "Start SEND IT" (asked after the cinematics merged). Slice PSA1 = CB20 (attack, take, shield, heal + the shared family of
 the 2026-11-24 answers: statuses, gains, nudge) + CB30.7 (block sticker runs into the damage). Corp specials get a plain fallback
 and a list for later. Brief: docs/handoff/playtest/briefs/PSA1.md. Cinematics PCN1 + PCN2 merged before it (a259f3ef7, d6fee3c32).
+### PSA1 (2026-11-26): SEND IT animations (CB20, CB30.7; DECISIONS 2026-11-24 answer 2A); designer "Start SEND IT"
+- After SEND IT the fight view plays the resolved turn with `BFightPlay` (scripts/ui/b/b_fight_play.gd), an overlay over the existing
+  COMMIT replay: one beat per resolver trace entry, in trace order, plus beats for what the trace does not carry; then the view rebuilds
+  on the real state. Preview = result: test_psa1_send_play lands every beat on the fight before END TURN and compares with the real
+  END TURN (board, guard, marks, statuses, seals, walls, runner health, the wheel's turn). One press skips (MotionSkip; the overlay
+  takes all mouse input, so nothing but the skip reaches the board); headless / reduce effects: no playback, the end state at once.
+- Pace: one ui_motion entry per kind (`psa1_*`, 0.25-0.6 s); steps on other wedges overlap by `psa1_overlap` (0.45); the whole turn
+  is scaled down to `psa1_budget` (3.0 s) when longer. The old fixed `replay_step_s` clock is no longer read by the view.
+- Event -> animation:
+  | event (source) | animation |
+  | trace damage, source wedge != target | attack: the source wedge turns 6 deg and lunges at the target (socket left dark), bumps, small bounce, bit sparks at the impact edge, returns |
+  | trace damage, no source wedge (hook, virus tick, charge, self) | hit: bit sparks on the target |
+  | trace flip to us | take: our-color bits fill the wedge from the hub out; it flips when full |
+  | trace flip to the corp | take: the wedge flips at once, our color breaks into bits that drift off |
+  | trace heal | green bits from the source (else the rim) to the number, it rises, a green ring |
+  | trace virus (+ / -) | status: purple bits from the source, the VIRUS sticker stamps (a clear: bits leave) |
+  | st / mark / guard increases (end board vs before) | status: purple bits from the wedge acting on it (DefaceMarks.acting_on), the sticker stamps; played after that wedge's last trace entry |
+  | trace health | bits into the hub (red lost, green gained), a ring |
+  | ev.gb (a GUARD stopped a hit) | block (CB30.7, no shimmer): the BLOCK sticker lifts, runs into the hit, rebounds with its new value, or tears in two and dissolves to bits at 0 |
+  | seal / corp wall / plank removed | shatter: tiny white bits |
+  | seal / corp wall / plank added | shield: a blue-white shimmer sweeps across the wedge (a line on an edge) |
+  | runner status (rs) or bonus RAM increases | gain: bits fly into the wheel center |
+  | ev.spin (incl. the NUDGE) / ev.spin2 | spin: the wheel physically turns (the pointers stay), before the pointer pass |
+  | ev.purge, ev.p3, ev.crush_pen, ev.thrown | flash: a short white flash of the wheel (plain fallback) |
+- No event to read (rules untouched; reported): (1) a block's order: ev.gb is not in the trace, so blocks play together right after the
+  spin, the attacker unknown (no run "toward" a source; it runs to the wedge's middle); (2) statuses, marks, guard gains: no trace entry,
+  placed after the acting wedge's last entry; decreases / expiries settle silently at the end; (3) a hit stopped by a seal or BULWARK, a
+  FIREWALL's damage cut: no event, nothing plays (the CB20 "hit on defense holds = shimmer" has nothing to read); (4) draw at turn start is
+  the existing page flip; power gains during END TURN are not distinguishable from rs; (5) charges ticking (TIME BOMB / LOCK countdown).
+- Corp specials for later (each a flash now or nothing): PURGE (boss phase 2), boss phase 3, CRUSH / WAVE plan penalties, thrown-out turn,
+  escalation step, BROOD spawns (plays as its trace entries), FAILOVER, LOCK ON, SCRAMBLE, DISARM, JAM / STALL / BLACKOUT / REVERSE, counterattack.
+- Capture: tools/b_capture/psa1_capture.gd (six real turns + a demo of every kind on a frozen board), sheet tools/b_capture/psa1_sheet.py.

@@ -86,6 +86,10 @@ var fc: Dictionary = {}
 var look: DefaceLook = DefaceLook.shared()
 ## The COMMIT replay playing now (null = none).
 var replay: DefaceReplay = null
+## PSA1: the SEND IT playback over the replay (BFightPlay: each resolved step's animation in resolver order; null = none) and
+## the share of a slot its spin has turned the wheel so far (seg_angle).
+var play: BFightPlay = null
+var spin_off: float = 0.0
 var _wheel: Control = null
 var _pencil: Control = null
 var _pen: PencilSet = null
@@ -161,7 +165,7 @@ func _rebuild() -> void:
 	# SC7a: a new hand drawn flips the page: the old page's pixels are taken before its nodes go
 	var still: Image = _page_still(s)
 	for ch in get_children():
-		if ch != _pencil and ch != _commit and ch != _flip and ch != _cine:
+		if ch != _pencil and ch != _commit and ch != _flip and ch != _cine and not (ch is BFightPlay):  # PSA1: a playback frees itself
 			bury(ch)
 	_faces.clear()
 	_page = null
@@ -172,7 +176,7 @@ func _rebuild() -> void:
 	_nudges.clear()
 	fc =TakeoverForecast.of(s.copy(), fs.C)
 	var was_outcome: String = String(_prev.get("outcome", "")) if _prev.get("fs", null) == fs else ""
-	_prev = {"fs": fs, "turn": s.turn, "outcome": s.outcome, "state": s.copy(), "trace": fc["trace"]}
+	_prev = {"fs": fs, "turn": s.turn, "outcome": s.outcome, "state": s.copy(), "trace": fc["trace"], "after": fc["state"], "ev": fc["ev"]}
 	if held >= s.deck.hand.size() or s.outcome != "":
 		held = -1
 	# PTB1 CB23: a held program that was played (the SPIN pair plays it without clearing `held`) leaves the next
@@ -210,6 +214,8 @@ func _rebuild() -> void:
 			_play_win()  # CB27
 	if _cine != null and is_instance_valid(_cine):
 		move_child(_cine, -1)
+	if play != null and is_instance_valid(play) and play.get_parent() == self:
+		move_child(play, -1)
 	if not _pending_dissolve.is_empty():
 		_spawn_dissolve()
 	_pencil_dirty = true
@@ -269,15 +275,7 @@ func _process(delta: float) -> void:
 	_clock += delta
 	flush_pencil()  # many rebuilds / hovers within one frame lay the pencil once (its strokes are the costly nodes)
 	if replay != null:
-		_replay_clock += delta
-		if _replay_clock >= look.replay_step_s:
-			_replay_clock = 0.0
-			if not replay.advance():
-				_end_replay()
-				return
-			_lay_pencil()
-			_wheel.queue_redraw()
-		_fx.queue_redraw()
+		_fx.queue_redraw()  # PSA1: BFightPlay drives the replay (its clock, its landings, its end)
 	if _carrying and _wheel != null:
 		set_hover(wedge_at(_carry_pos()))
 	if _ghost != null or _readout != null:
@@ -665,17 +663,51 @@ func _start_replay(s: TakeoverState) -> void:
 		return
 	if s.turn == int(_prev["turn"]) and s.outcome == String(_prev["outcome"]):
 		return
-	if not Motion.animating() or look.replay_step_s <= 0.0:
+	if not Motion.animating():
 		return
 	replay = DefaceReplay.make(_prev["state"], _prev["trace"])
 	_replay_clock = 0.0
+	# PSA1: each resolved step plays as its own animation; nothing to play (motion off, an empty timeline) = the end state at once
+	var p := BFightPlay.new()
+	if not p.play(self, replay, _prev["after"], _prev["ev"], fs.C):
+		p.free()
+		replay = null
+		return
+	play = p
 
 
 func _end_replay() -> void:
 	if replay == null:
 		return
 	replay = null
+	spin_off = 0.0
+	var p: BFightPlay = play
+	play = null
+	if p != null and is_instance_valid(p):
+		p.stop()
+	if _pencil != null:
+		_pencil.visible = true
 	_rebuild()
+
+
+## PSA1: the playback landed a step (the board moved on): the wheel, the stickers and the pencil show it.
+func play_landed() -> void:
+	if _wheel == null:
+		return
+	_lay_pencil()
+	_wheel.queue_redraw()
+	_stickers.queue_redraw()
+	_fx.queue_redraw()
+
+
+## PSA1: the playback's spin turned the wheel `off` of a slot so far (redrawn now; the pencil hides while it turns).
+func set_spin_off(off: float) -> void:
+	spin_off = off
+	if _pencil != null:
+		_pencil.visible = is_zero_approx(off) and _sheet == null
+	if _wheel != null:
+		_wheel.queue_redraw()
+		_stickers.queue_redraw()
 
 
 func _commit_pressed() -> void:
@@ -688,6 +720,8 @@ func _commit_pressed() -> void:
 
 ## The fight the wheel shows: the one before COMMIT while the replay runs, else the fight now.
 func shown_state() -> TakeoverState:
+	if replay != null and play != null:
+		return play.now  # PSA1: the board as the playback has landed it so far
 	return replay.before if replay != null else fs.s
 
 
@@ -1272,7 +1306,7 @@ func content_point(i: int) -> Vector2:
 func rim_tag(i: int, k: int) -> Vector2:
 	var across: int = k % TAGS_ABREAST - floori(TAGS_ABREAST / 2.0)
 	var r: float = R_OUT + look.step_circle_px * TAG_OUT_SHARE + floori(k / float(TAGS_ABREAST)) * look.step_stagger * TAG_STEP_SHARE
-	return CENTER + Vector2.from_angle(slot_angle(slot_of(i)) + deg_to_rad(SLOT_DEG * TAG_SPREAD_SHARE * across)) * r
+	return CENTER + Vector2.from_angle(seg_angle(i) + deg_to_rad(SLOT_DEG * TAG_SPREAD_SHARE * across)) * r
 
 
 ## PTK1 CB29: the turn the wheel shows: the fight's own plus the NUDGE already played (it turns the wheel at once; the END TURN
@@ -1292,9 +1326,20 @@ static func slot_angle(k: int) -> float:
 	return deg_to_rad(-90.0 + k * SLOT_DEG)
 
 
+## The angle (radians) of the middle of segment `i` on screen: its slot's, plus the share of a slot the SEND IT playback's
+## spin has turned the wheel so far (PSA1 `spin_off`, 0 when nothing plays; the pointers never turn with it).
+func seg_angle(i: int) -> float:
+	return slot_angle(slot_of(i)) + deg_to_rad(SLOT_DEG * spin_off)
+
+
+## PSA1: segment `i`'s wedge between radii `r0` and `r1` (the playback's overlay draws copies of it).
+func wedge_poly(i: int, r0: float, r1: float) -> PackedVector2Array:
+	return _wedge_poly(i, r0, r1)
+
+
 ## A point at radius `r` in the middle of segment `i`.
 func seg_point(i: int, r: float) -> Vector2:
-	return CENTER + Vector2.from_angle(slot_angle(slot_of(i))) * r
+	return CENTER + Vector2.from_angle(seg_angle(i)) * r
 
 
 ## The segment under point `p` (view coordinates), -1 off the ring.
@@ -1308,11 +1353,11 @@ func wedge_at(p: Vector2) -> int:
 
 ## The angle (radians) of boundary `b` (between segment b and b + 1).
 func boundary_angle(b: int) -> float:
-	return slot_angle(slot_of(b)) + deg_to_rad(SLOT_DEG / 2.0)
+	return seg_angle(b) + deg_to_rad(SLOT_DEG / 2.0)
 
 
 func _wedge_poly(i: int, r0: float, r1: float, gap_deg: float = 0.8) -> PackedVector2Array:
-	var a: float = slot_angle(slot_of(i))
+	var a: float = seg_angle(i)
 	var h: float = deg_to_rad(SLOT_DEG / 2.0 - gap_deg)
 	var pts := PackedVector2Array()
 	for t in 7:
@@ -1377,7 +1422,7 @@ func _draw_wheel() -> void:
 		# critic fight r1 (G4): the type pictogram on the inner band; armed types get a red tick inside the rim
 		DefaceSegGlyph.draw(_wheel, g.type, seg_point(i, R_IN + look.glyph_in), look.glyph_px, num_col)
 		if armed.has(g.type):
-			var a0: float = slot_angle(slot_of(i))
+			var a0: float = seg_angle(i)
 			var half: float = deg_to_rad(SLOT_DEG * look.armed_tick_share * 0.5)
 			_wheel.draw_arc(CENTER, R_OUT - look.armed_tick_in, a0 - half, a0 + half, 12, PENCIL_RED, look.armed_tick_px, true)
 	for b in s.walls:
@@ -1394,9 +1439,11 @@ func _draw_wheel() -> void:
 	_wheel.draw_circle(CENTER, R_IN - 10, Palette.NIGHT_STREET)
 	if fs.s.outcome != "" and replay == null:
 		return
-	if replay != null:
-		var hub: Dictionary = replay.hub()
-		_wheel.draw_string(mono, CENTER + Vector2(-60, -28), String(hub.get("title", tr("COMMIT"))), HORIZONTAL_ALIGNMENT_CENTER, 120,
+	# PSA1: the step readout only once a traced step has landed; before that (a spin, a shatter, a block first) and on any beat
+	# with no traced step the hub keeps its rings and turn number (never an empty COMMIT)
+	var hub: Dictionary = replay.hub() if replay != null else {}
+	if not hub.is_empty():
+		_wheel.draw_string(mono, CENTER + Vector2(-60, -28), String(hub["title"]), HORIZONTAL_ALIGNMENT_CENTER, 120,
 			UiTheme.font_px(UiTheme.CAPTION), DIM)
 		_wheel.draw_string(disp, CENTER + Vector2(-60, 16), String(hub.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 120,
 			UiTheme.font_px(UiTheme.DISPLAY), PENCIL_YELLOW)
@@ -1475,7 +1522,7 @@ func _wedge_outline(i: int, r0: float, r1: float) -> PackedVector2Array:
 
 ## The halftone dots on your vinyl wedge `i`.
 func _draw_dots(i: int) -> void:
-	var a: float = slot_angle(slot_of(i))
+	var a: float = seg_angle(i)
 	var h: float = deg_to_rad(SLOT_DEG / 2.0 - 2.0)
 	var r: float = R_IN + look.dot_step
 	while r < R_OUT - look.dot_step * 0.5:
@@ -1488,7 +1535,7 @@ func _draw_dots(i: int) -> void:
 
 ## Where the k-th sticker of wedge `i` sits (stacked in from the rim) and where its pencil value goes (beside it).
 func sticker_spot(i: int, k: int, word: String) -> Dictionary:
-	var a: float = slot_angle(slot_of(i))
+	var a: float = seg_angle(i)
 	var r: float = R_OUT - look.status_inset - k * (look.status_px * 2.0 + 4.0)
 	var at: Vector2 = CENTER + Vector2.from_angle(a) * r
 	var tan: Vector2 = Vector2.from_angle(a + PI * 0.5)
@@ -1505,6 +1552,8 @@ func _draw_stickers() -> void:
 		var list: Array[Dictionary] = DefaceMarks.status_stickers(s, i, fs.C, look)
 		for k in list.size():
 			var st: Dictionary = list[k]
+			if play != null and is_instance_valid(play) and play.lifted(i, String(st["id"])):
+				continue  # PSA1: the playback carries this sticker (it lifts, runs, stamps)
 			var spot: Dictionary = sticker_spot(i, k, String(st["word"]))
 			DefaceDraw.word_sticker(_stickers, spot["at"], String(st["word"]), st["color"], look.status_px,
 				_tilt(hash([i, String(st["id"])])), look)
@@ -1588,7 +1637,7 @@ func _lay_forecast(s: TakeoverState) -> void:
 func _fc_tag(i: int, k: int) -> Vector2:
 	var across: int = k % TAGS_ABREAST - floori(TAGS_ABREAST / 2.0)
 	var r: float = R_OUT + look.fc_word_gap + floori(k / float(TAGS_ABREAST)) * look.fc_word_row
-	var c: Vector2 = CENTER + Vector2.from_angle(slot_angle(slot_of(i)) + deg_to_rad(SLOT_DEG * TAG_SPREAD_SHARE * across)) * r
+	var c: Vector2 = CENTER + Vector2.from_angle(seg_angle(i) + deg_to_rad(SLOT_DEG * TAG_SPREAD_SHARE * across)) * r
 	if c.y < look.fc_word_top:
 		# clamped under the screen's top: the rows fan out sideways instead of stacking
 		var row: int = floori(k / float(TAGS_ABREAST))
@@ -1695,7 +1744,7 @@ func _arrow(a: Vector2, b: Vector2) -> Array[PackedVector2Array]:
 
 ## "#n" in white outside wedge `i`'s rim.
 func _lay_order(key: String, i: int, n: int) -> void:
-	var at: Vector2 = CENTER + Vector2.from_angle(slot_angle(slot_of(i))) * (R_OUT + look.fc_order_gap)
+	var at: Vector2 = CENTER + Vector2.from_angle(seg_angle(i)) * (R_OUT + look.fc_order_gap)
 	at.y = maxf(at.y, look.fc_word_top)
 	_pen.word(key, "#%d" % n, at, look.pencil_step, GreasePencilMark.Ink.NOTE, 1.0, _pa())
 
@@ -1717,7 +1766,7 @@ func _lay_send_forecast(s: TakeoverState) -> void:
 		var good: bool = (delta < 0) != s.segs[i].is_ours()
 		_pen.word("fs_v%d" % i, wd, at, look.fc_value_step, GreasePencilMark.Ink.GAIN if good else GreasePencilMark.Ink.THREAT, 1.0, _pa())
 	for i in f["lose"]:
-		var a: float = slot_angle(slot_of(int(i)))
+		var a: float = seg_angle(int(i))
 		var h: float = deg_to_rad(SLOT_DEG / 2.0 - look.fc_x_inset.y)
 		var r0: float = R_IN + look.fc_x_inset.x
 		var r1: float = R_OUT - look.fc_x_inset.x
@@ -1726,7 +1775,7 @@ func _lay_send_forecast(s: TakeoverState) -> void:
 			PackedVector2Array([CENTER + Vector2.from_angle(a + h) * r1, CENTER + Vector2.from_angle(a - h) * r0])]
 		_pen.stroke("fs_l%d" % int(i), strokes, GreasePencilMark.Ink.THREAT, _pa(), 0.0, false, SEED_LOOP + int(i))
 	for i in f["gain"]:
-		var ax: float = slot_angle(slot_of(int(i)))
+		var ax: float = seg_angle(int(i))
 		var lo: Vector2 = Vector2(INF, INF)
 		var hi: Vector2 = Vector2(-INF, -INF)
 		var u: Vector2 = Vector2.from_angle(ax)
@@ -1900,19 +1949,12 @@ func set_win_slap(k: float) -> void:
 func _draw_fx() -> void:
 	var s: TakeoverState = fs.s
 	if replay != null:
-		var e: Dictionary = replay.current()
-		var t: float = clampf(_replay_clock / maxf(0.01, look.replay_step_s), 0.0, 1.0)
-		if not e.is_empty() and replay.corp_bits():
-			var src: int = int(e["src_seg"])
-			var tg: int = int(e["target"])
-			var a1: float = slot_angle(slot_of(tg)) if tg >= 0 else -PI * 0.5
-			var a0: float = slot_angle(slot_of(src)) if src >= 0 else a1 - PI * 0.5
-			DefaceDraw.rim_bits(_fx, CENTER, R_OUT + 8, a0, a1, t, String(e["n"]).hash(), look, look.bits_hot_s / maxf(0.01, look.replay_step_s))
+		# PSA1: the step's own bits are BFightPlay's (the overlay); the RETAKEN label stays while it reads
 		var lab: Dictionary = replay.temp_label()
 		if not lab.is_empty():
 			var hold: float = Motion.amplitude(&"temp_label")
 			var fade: float = Motion.seconds(&"temp_label")
-			var shown: float = _replay_clock
+			var shown: float = play.since_land() if play != null and is_instance_valid(play) else 0.0
 			if shown < hold + fade:
 				DefaceDraw.word_sticker(_fx, seg_point(int(lab["seg"]), (R_IN + R_OUT) / 2.0 - 10.0), String(lab["word"]), PUNK,
 					look.status_px + 4, _tilt(int(lab["seg"])), look, false, 0.0)
