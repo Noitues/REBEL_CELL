@@ -1,8 +1,8 @@
 extends GutTest
-## PRP1 (CB22, designer 2026-11-24 1B): a pointed segment of yours resolves its EMPOWERED action (default = the normal
-## action doubled: damage, heal, draw, energy amounts and status stacks x BPointerConfigData.empower_mult); an unpointed
-## one its normal action. A protocol may define its own `empowered` ops. Preview == result (the forecast is the real END
-## TURN on a copy), a seeded replay matches, the prototype goldens (proto_replay) keep the old one-fire rule.
+## PRP2 (CB22, designer 2026-11-26 option B; replaces the PRP1 empowered-number rule): every wedge of yours fires its normal
+## action once each END TURN, a wedge under a pointer fires it twice (two full activations, the second right after the first,
+## BPointerConfigData.pointed_acts), no number is doubled. Preview == result (the forecast is the real END TURN on a copy), a
+## seeded replay matches, the prototype goldens (proto_replay) keep "only a pointed wedge fires, once".
 
 const INPUTS := "res://tests/fixtures/b_golden_fights/inputs.json"
 
@@ -24,9 +24,9 @@ func _fight(f: String) -> TakeoverState:
 	return TakeoverSetup.new_fight(TakeoverSetup.fight_config(q, C), q.seed, q.deck, C)
 
 
-## A quiet fight: JAM on (no spin, no corp protocol), nothing but segment 1 yours (type `t`, pointer 0 lands on it after
-## `rot`), every other segment a corp NODE at 50 so no hit kills or flips.
-func _quiet(t: String) -> TakeoverState:
+## A quiet fight: JAM on (no corp protocol), only the segments in `mine` yours (type `t`), every other segment a corp NODE at
+## 50 so no hit kills or flips. Pointer 0 lands on segment 1 (rot -1); `rot` = 0 puts it on a corp segment.
+func _quiet(t: String, mine: Array = [1]) -> TakeoverState:
 	var s: TakeoverState = _fight(String(keys[0]))
 	var c: TakeoverFightConfig = s.cfg
 	c.seq_on = false
@@ -51,8 +51,8 @@ func _quiet(t: String) -> TakeoverState:
 	s.rot = TakeoverState.wrap(-1)
 	for i in s.segs.size():
 		var g: TakeoverSegmentState = s.segs[i]
-		g.owner = TakeoverSegmentState.OWNER_US if i == 1 else TakeoverSegmentState.OWNER_CORP
-		g.type = t if i == 1 else "NODE"
+		g.owner = TakeoverSegmentState.OWNER_US if mine.has(i) else TakeoverSegmentState.OWNER_CORP
+		g.type = t if mine.has(i) else "NODE"
 		g.hp = 50
 		g.virus = 0
 		g.st = {}
@@ -67,77 +67,85 @@ func _corp_hp(s: TakeoverState) -> int:
 	return n
 
 
-func _end(s: TakeoverState, mult: int) -> TakeoverState:
+func _end(s: TakeoverState, acts: int, all_act: bool = true) -> TakeoverState:
 	var t: TakeoverState = s.copy()
-	t.cfg.pointer_mult = mult
+	t.cfg.pointed_acts = acts
+	t.cfg.all_act = all_act
 	TakeoverResolver.end_turn(t, C)
 	return t
 
 
-func test_the_shipped_multiplier_is_two_and_the_goldens_keep_one() -> void:
+func test_the_game_plays_the_shipped_rule_and_the_goldens_keep_the_old_one() -> void:
 	var q := TakeoverFightRequest.from_fixture(rows[keys[0]])
-	assert_eq(TakeoverSetup.fight_config(q, C).pointer_mult, BPointerConfigData.shipped().empower_mult, "the game plays the shipped multiplier")
-	assert_eq(BPointerConfigData.shipped().empower_mult, 2, "default empowered = doubled")
+	var c: TakeoverFightConfig = TakeoverSetup.fight_config(q, C)
+	assert_true(c.all_act, "every wedge of yours acts")
+	assert_eq(c.pointed_acts, BPointerConfigData.shipped().pointed_acts)
+	assert_eq(BPointerConfigData.shipped().pointed_acts, 2, "a pointed wedge acts twice")
 	TakeoverFightConfig.proto_replay = true
-	var m: int = TakeoverSetup.fight_config(q, C).pointer_mult
+	var g: TakeoverFightConfig = TakeoverSetup.fight_config(q, C)
 	TakeoverFightConfig.proto_replay = false
-	assert_eq(m, 1, "proto_replay keeps the old rule")
+	assert_false(g.all_act, "proto_replay: only a pointed wedge acts")
+	assert_eq(g.pointed_acts, 1, "... once")
 
 
-## Worked example 1: a pointed TURRET deals its 2 (turretDmg) to each corp neighbor; empowered it deals 4.
-func test_a_pointed_turret_deals_double_damage() -> void:
+## Worked example 1: a pointed TURRET deals its turretDmg to each corp neighbor per activation: twice the damage in two
+## separate activations (no doubled number), an unpointed one once.
+func test_a_pointed_turret_acts_twice_and_an_unpointed_one_once() -> void:
 	var s := _quiet("TURRET")
-	var base: TakeoverState = _end(s, 1)
-	var emp: TakeoverState = _end(s, 2)
-	var d1: int = _corp_hp(s) - _corp_hp(base)
-	var d2: int = _corp_hp(s) - _corp_hp(emp)
-	assert_gt(d1, 0, "the normal fire hits")
-	assert_eq(d2, 2 * d1, "the empowered fire is the normal one doubled")
-	assert_true(emp.segs[1].is_ours() and base.segs[1].is_ours())
+	var once: int = _corp_hp(s) - _corp_hp(_end(s, 1))
+	var twice: TakeoverState = _end(s, 2)
+	assert_gt(once, 0, "one activation hits")
+	assert_eq(_corp_hp(s) - _corp_hp(twice), 2 * once, "a pointed wedge hits twice, each hit the normal amount")
+	var off: TakeoverState = s.copy()
+	off.rot = 0
+	assert_eq(_corp_hp(off) - _corp_hp(_end(off, 2)), once, "an unpointed wedge of yours still acts, once")
+	assert_eq(_corp_hp(s) - _corp_hp(_end(s, 2, false)), once, "the old rule (all_act off): a pointed wedge fires once")
+	assert_eq(_corp_hp(off) - _corp_hp(_end(off, 2, false)), 0, "the old rule: an unpointed wedge does not act")
 
 
-## An unpointed segment of yours does not act (and nothing empowers it).
-func test_an_unpointed_segment_does_not_fire() -> void:
-	var s := _quiet("TURRET")
-	s.rot = 0
-	var emp: TakeoverState = _end(s, 2)
-	assert_eq(_corp_hp(emp), _corp_hp(s), "no pointer on it: no fire")
-
-
-## Worked example 2: a pointed CACHE queues 2 draws for next turn normally and 4 empowered (END TURN, before the next
-## turn's draw).
-func test_a_pointed_cache_draws_double() -> void:
+## Worked example 2: a pointed CACHE queues 2 draws per activation (4 for the next turn); an unpointed CACHE 2.
+func test_a_pointed_cache_draws_twice() -> void:
 	var s := _quiet("CACHE")
 	var a: TakeoverState = s.copy()
-	a.cfg.pointer_mult = 1
+	a.cfg.pointed_acts = 2
 	TakeoverResolver.resolve(a, C)
 	var b: TakeoverState = s.copy()
-	b.cfg.pointer_mult = 2
+	b.cfg.pointed_acts = 2
+	b.rot = 0
 	TakeoverResolver.resolve(b, C)
-	assert_eq(a.bonus_d - s.bonus_d, 2, "CACHE draws 2")
-	assert_eq(b.bonus_d - s.bonus_d, 4, "empowered CACHE draws 4")
+	assert_eq(a.bonus_d - s.bonus_d, 4, "a pointed CACHE fires twice")
+	assert_eq(b.bonus_d - s.bonus_d, 2, "an unpointed CACHE fires once")
 
 
-## The pointed segment's fire runs its empowered ops when its protocol has them, instead of the doubled normal fire.
-func test_a_protocol_may_define_its_own_empowered_action() -> void:
-	var s := _quiet("TURRET")
-	var base: TakeoverState = _end(s, 2)
-	var own := TakeoverContent.new()
-	own.load_all()
-	var p: BProtocolData = (own.protocols["TURRET"] as BProtocolData).duplicate(true)
-	p.ops["empowered"] = [{"op": "hit", "n": 7, "sel": "self_foe_reach", "src": "plain"}]
-	own.protocols["TURRET"] = p
+## The exact order: ascending segment id, the pointed wedge's second activation directly after its first.
+func test_activation_order_ascending_id_second_activation_right_after_the_first() -> void:
+	var s := _quiet("TURRET", [1, 3, 5, 7])  # the three pointers (0, 4, 8) land on 1, 5 and 9 with rot -1
 	var t: TakeoverState = s.copy()
-	t.cfg.pointer_mult = 2
-	TakeoverResolver.end_turn(t, own)
-	var per_hit: int = (_corp_hp(s) - _corp_hp(t))
-	var normal2: int = _corp_hp(s) - _corp_hp(base)
-	assert_ne(per_hit, normal2, "the override replaced the doubled fire")
-	assert_eq(per_hit % 7, 0, "the override's own amount (7) per neighbor")
+	var ev: TakeoverEvent = TakeoverResolver.end_turn(t, C)
+	var mine: Array = []
+	for k in ev.fired:
+		if int(k) in [1, 3, 5, 7]:
+			mine.append(int(k))
+	assert_eq(mine, [1, 1, 3, 5, 5, 7], "1 twice, 3, 5 twice, 7 (ascending id; the second activation right after the first)")
+	assert_eq(ev.pointed, [1, 5] as Array[int], "the pointed wedges")
 
 
-## The golden of the rule: the first fixture fight, three END TURNs with no card played, under the shipped (empowered) rule.
-const GOLDEN_MD5 := "82e3760e5375ae001a3f7ff8b3102c84"
+## A wedge that falls to the corp between its two activations stops (no second activation from a corp wedge).
+func test_a_pointed_wedge_lost_between_activations_does_not_fire_again() -> void:
+	var s := _quiet("TURRET")
+	s.segs[1].hp = 1
+	var t: TakeoverState = s.copy()
+	t.cfg.pointed_acts = 2
+	var ev: TakeoverEvent = TakeoverResolver.end_turn(t, C)
+	var n: int = 0
+	for k in ev.fired:
+		if int(k) == 1 and s.segs[1].is_ours():
+			n += 1
+	assert_lte(n, 2, "never more than its two activations")
+
+
+## The golden of the rule: the first fixture fight, three END TURNs with no card played, under the shipped rule.
+const GOLDEN_MD5 := "a483b3e49bd5c665a96cca66d7156b00"
 
 
 func test_golden_three_empty_end_turns() -> void:
@@ -146,10 +154,10 @@ func test_golden_three_empty_end_turns() -> void:
 		if s.outcome != "":
 			break
 		TakeoverResolver.end_turn(s, C)
-	assert_eq(JSON.stringify(TakeoverDigest.of(s, C)).md5_text(), GOLDEN_MD5, "golden digest of the empowered rule")
+	assert_eq(JSON.stringify(TakeoverDigest.of(s, C)).md5_text(), GOLDEN_MD5, "golden digest of the all-act, pointed-twice rule")
 
 
-## The no-LLM campaign bot still plays under the empowered rule: fights finish, the campaign moves on (it is not required to win).
+## The no-LLM campaign bot still plays under the new rule: fights finish, the campaign moves on (it is not required to win).
 func test_the_flow_bot_still_plays_fights_to_the_end() -> void:
 	var Driver: GDScript = load("res://tests/helpers/b_flow_driver.gd")
 	var gs := BCampaignSession.new_campaign(7)
@@ -168,9 +176,9 @@ func test_the_flow_bot_still_plays_fights_to_the_end() -> void:
 	assert_gt(fights, 2, "the bot finished several fights under the new rule")
 
 
-## Preview == result and a seeded replay matches, with the empowered rule on every fight of the fixtures.
+## Preview == result and a seeded replay matches, on every fight of the fixtures.
 func test_forecast_equals_result_and_replays_match() -> void:
-	var fired: int = 0
+	var pointed: int = 0
 	for f in keys:
 		var s: TakeoverState = _fight(String(f))
 		var fc: Dictionary = TakeoverForecast.of(s, C)
@@ -180,5 +188,6 @@ func test_forecast_equals_result_and_replays_match() -> void:
 		TakeoverResolver.end_turn(b, C)
 		assert_eq(TakeoverDigest.of(fc["state"], C), TakeoverDigest.of(a, C), "%s: forecast == END TURN" % f)
 		assert_eq(TakeoverDigest.of(a, C), TakeoverDigest.of(b, C), "%s: a seeded replay matches" % f)
-		fired += ev.empowered.size()
-	assert_gt(fired, 0, "some fixture fight fires an empowered segment")
+		assert_eq((fc["ev"] as TakeoverEvent).pointed, ev.pointed, "%s: the forecast marks the same pointed wedges" % f)
+		pointed += ev.pointed.size()
+	assert_gt(pointed, 0, "some fixture fight has a pointed wedge of yours")

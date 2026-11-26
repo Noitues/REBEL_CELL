@@ -9,7 +9,7 @@ func op_id() -> String:
 
 func apply(op: Dictionary, x: TakeoverOpContext) -> int:
 	var s: TakeoverState = x.s
-	var n: int = int(TakeoverAmt.value(op.get("n", 0), x, x.C)) * x.pmul * x.emp
+	var n: int = int(TakeoverAmt.value(op.get("n", 0), x, x.C)) * x.pmul
 	if bool(op.get("ctrl", false)):
 		n += s.cfg.ctrl_draw
 	if String(op.get("when", "now")) == "now_or_next" and s.ph == "end":

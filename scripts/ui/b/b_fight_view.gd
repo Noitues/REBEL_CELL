@@ -1402,17 +1402,17 @@ func _draw_wheel() -> void:
 	if replay == null and s.outcome == "":
 		for t in TakeoverRules.armed_types(s.copy(), fs.C):
 			armed.append(String(t))
-	# PRP1 CB22: the segments that act this round (the forecast's fires of yours) and those a pointer empowers
-	var empower_mult: int = s.cfg.pointer_mult
+	# PRP2 CB22: the segments that act this round (the forecast's fires of yours) and those a pointer makes act twice
 	var acting_set: Dictionary = {}
-	var empowered_set: Dictionary = {}
+	var twice_set: Dictionary = {}
 	if replay == null and s.outcome == "" and not fc.is_empty():
 		var fev: TakeoverEvent = fc["ev"]
 		for k in fev.fired:
 			if s.segs[int(k)].is_ours():
 				acting_set[int(k)] = true
-		for k in fev.empowered:
-			empowered_set[int(k)] = true
+		if s.cfg.pointed_acts > 1:
+			for k in fev.pointed:
+				twice_set[int(k)] = true
 	for i in s.segs.size():
 		var g: TakeoverSegmentState = s.segs[i]
 		var sh: Dictionary = _shown_seg(i)
@@ -1445,10 +1445,9 @@ func _draw_wheel() -> void:
 			UiTheme.font_px(UiTheme.HEADING), num_col)
 		_wheel.draw_string(mono, mid + Vector2(-40, LABEL_DROP), g.type, HORIZONTAL_ALIGNMENT_CENTER, 80, UiTheme.font_px(UiTheme.CAPTION), num_col)
 		# critic fight r1 (G4): the type pictogram on the inner band; armed types get a red tick inside the rim
-		if kind == DefaceMarks.WEDGE_OURS and empower_mult > 1 and replay == null:
-			_draw_action_icons(i, g.type, num_col, acting_set.has(i) and empowered_set.has(i), acting_set.has(i))
-		else:
-			DefaceSegGlyph.draw(_wheel, g.type, seg_point(i, R_IN + look.glyph_in), look.glyph_px, num_col)
+		DefaceSegGlyph.draw(_wheel, g.type, seg_point(i, R_IN + look.glyph_in), look.glyph_px, num_col)
+		if twice_set.has(i) and kind == DefaceMarks.WEDGE_OURS:
+			_draw_twice_tag(i, num_col)
 		if armed.has(g.type):
 			var a0: float = seg_angle(i)
 			var half: float = deg_to_rad(SLOT_DEG * look.armed_tick_share * 0.5)
@@ -1484,24 +1483,10 @@ func _draw_wheel() -> void:
 	_wheel.draw_string(disp, CENTER + Vector2(-40, float(tpx) * look.hub_turn_drop), str(s.turn), HORIZONTAL_ALIGNMENT_CENTER, 80, tpx, PENCIL_YELLOW)
 
 
-## PRP1 CB22: wedge `i`'s two action icons: the one that will fire big, the other small and gray. A pointed wedge fires the
-## empowered action (its pictogram with the multiplier beside it) big and the normal one small; any other wedge the normal
-## one big and the empowered one small. `acting` = the wedge fires this round (the multiplier shows in its big icon's color).
-func _draw_action_icons(i: int, t: String, col: Color, pointed: bool, acting: bool) -> void:
-	var mult: String = "x%d" % fs.s.cfg.pointer_mult
-	var mono: Font = Palette.mono()
-	var big_at: Vector2 = seg_point(i, R_IN + look.glyph_in)
-	var small_at: Vector2 = seg_point(i, R_IN + look.glyph_in + look.glyph_small_out)
-	var big_px: float = look.glyph_px * look.glyph_big_scale
-	var small_px: float = look.glyph_px * look.glyph_small_scale
-	var tag_px: int = UiTheme.font_px(UiTheme.CAPTION)
-	var big_col: Color = col if acting else col.lerp(look.glyph_gray, 0.5)
-	DefaceSegGlyph.draw(_wheel, t, big_at, big_px, big_col)
-	DefaceSegGlyph.draw(_wheel, t, small_at, small_px, look.glyph_gray)
-	if pointed:
-		_wheel.draw_string(mono, big_at + Vector2(big_px * 0.5 + 1.0, big_px * 0.15), mult, HORIZONTAL_ALIGNMENT_LEFT, -1, tag_px, big_col)
-	else:
-		_wheel.draw_string(mono, small_at + Vector2(small_px * 0.5 + 1.0, small_px * 0.35), mult, HORIZONTAL_ALIGNMENT_LEFT, -1, tag_px, look.glyph_gray)
+## PRP2 CB22: a wedge a pointer is on acts twice this round: its "x2" (activations, not a multiplier) beside its pictogram.
+func _draw_twice_tag(i: int, col: Color) -> void:
+	var at: Vector2 = seg_point(i, R_IN + look.glyph_in) + Vector2(look.glyph_px * 0.5 + 1.0, look.glyph_px * 0.35)
+	_wheel.draw_string(Palette.mono(), at, "x%d" % fs.s.cfg.pointed_acts, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.CAPTION), col)
 
 
 ## PTS1 CB19 (ruling 3B) + PTK1 CB31: the run Integrity (outer ring) and the RAM (inner ring) in the wheel's hub, one tick per point

@@ -13,7 +13,7 @@ func apply(op: Dictionary, x: TakeoverOpContext) -> int:
 	for i in TakeoverEffects.select(op, x):
 		if side != "" and s.segs[i].owner != side:
 			continue
-		var n: int = int(TakeoverAmt.value(op["n"], x.derive(i), x.C)) * x.pmul * x.emp
+		var n: int = int(TakeoverAmt.value(op["n"], x.derive(i), x.C)) * x.pmul
 		s.segs[i].hp += n
 		tot += n
 	return tot

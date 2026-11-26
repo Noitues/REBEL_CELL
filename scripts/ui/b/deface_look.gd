@@ -200,14 +200,8 @@ const PATH := "res://content/config/deface_look.tres"
 @export var armed_tick_share: float = 0.6
 @export var armed_tick_in: float = 10.0
 @export var armed_tick_px: float = 5.0
-## PRP1 (CB22): the two action icons of one of your wedges. The action that will fire is drawn big (`glyph_big_scale` x the
-## pictogram, at `glyph_in`), the other small and gray (`glyph_small_scale`, `glyph_small_out` px further out, `glyph_gray`); a
-## pointed wedge shows the empowered one big (its glyph with the multiplier beside it). A wedge acting this round is outlined
-## (`acting_outline` color, `acting_outline_px` stroke, grown `acting_outline_grow` px past the wedge).
-@export var glyph_big_scale: float = 1.3
-@export var glyph_small_scale: float = 0.55
-@export var glyph_small_out: float = 40.0
-@export var glyph_gray: Color = Palette.TEXT_LO
+## PRP2 (CB22): a wedge of yours that acts this round is outlined (`acting_outline` color, `acting_outline_px` stroke, grown
+## `acting_outline_grow` px past the wedge); one under a pointer also wears "x2" (the number of activations) by its pictogram.
 @export var acting_outline: Color = Palette.CELL_PINK
 @export var acting_outline_px: float = 5.0
 @export var acting_outline_grow: float = 5.0

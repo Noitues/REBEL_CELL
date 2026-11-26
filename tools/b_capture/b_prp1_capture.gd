@@ -50,7 +50,7 @@ func _empowered(n: int) -> Array:
 	var t: TakeoverState = fs.s.copy()
 	t.nudge = n
 	var fc: Dictionary = TakeoverForecast.of(t, fs.C)
-	return Array((fc["ev"] as TakeoverEvent).empowered)
+	return Array((fc["ev"] as TakeoverEvent).pointed)
 
 
 func _run() -> void:
