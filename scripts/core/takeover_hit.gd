@@ -249,7 +249,9 @@ static func core_disarm(s: TakeoverState) -> void:
 ## Page `fire(s, i, ev)`: your segment's type's fire rows run (protocol `fire` ops), with `i` as self; a corp
 ## segment runs its protocol (TakeoverResolver.proto). A sealed segment of yours, or one taken during this END
 ## TURN, does not fire.
-static func fire(s: TakeoverState, i: int, x: TakeoverOpContext) -> void:
+## PRP1 (CB22): `pointed` = a pointer fired it; it then runs the protocol's own `empowered` ops, or by default its `fire`
+## ops with every amount x cfg.pointer_mult (the type's normal action doubled).
+static func fire(s: TakeoverState, i: int, x: TakeoverOpContext, pointed: bool = false) -> void:
 	var g: TakeoverSegmentState = s.segs[i]
 	var ev: TakeoverEvent = x.ev
 	if g.is_ours() and is_ps(s, i):
@@ -262,7 +264,15 @@ static func fire(s: TakeoverState, i: int, x: TakeoverOpContext) -> void:
 		return
 	var pa: Array = ev.push_act(TakeoverEvent.SIDE_US, i, g.type)
 	var fx: TakeoverOpContext = x.derive(i)
-	TakeoverEffects.run(s, (x.C.protocols[g.type] as BProtocolData).ops.get("fire", []), fx)
+	var ops: Dictionary = (x.C.protocols[g.type] as BProtocolData).ops
+	var list: Array = ops.get("fire", [])
+	if pointed and s.cfg.pointer_mult > 1:
+		ev.empowered.append(i)
+		if not (ops.get("empowered", []) as Array).is_empty():
+			list = ops["empowered"]
+		else:
+			fx.emp = s.cfg.pointer_mult
+	TakeoverEffects.run(s, list, fx)
 	ev.pop_act(pa)
 
 

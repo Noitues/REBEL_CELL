@@ -16,6 +16,9 @@ var play_reshuffle: bool = true
 ## Test-only switch: replays of the prototype's recorded campaigns (tests that read the golden move lists) set it, so
 ## every fight they start keeps the prototype's draw rule (play_reshuffle false). The game never sets it.
 static var proto_replay: bool = false
+## PRP1 (CB22): the multiplier of a pointed segment's default empowered action (BPointerConfigData.empower_mult; 1 in the
+## golden replays, which keep the old one-fire rule).
+var pointer_mult: int = 1
 var counter: int = 0
 var hp_bonus: int = 0
 var flip_hp: int = 0

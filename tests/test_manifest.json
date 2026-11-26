@@ -457,6 +457,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_prp1_pointer_empower.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_psa1_send_play.gd": {
 			"seconds": 6.0,
 			"tier": "fast"

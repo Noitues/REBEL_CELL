@@ -553,7 +553,7 @@ static func _fire_pointers(s: TakeoverState, x: TakeoverOpContext, n_pass: int) 
 			for t in times:
 				if t > 0 and not s.segs[i].is_ours():
 					break
-				_act_fire(s, x, i, STEP_POINTERS if n_pass == 1 else STEP_SPIN2, SRC_POINTER)
+				_act_fire(s, x, i, STEP_POINTERS if n_pass == 1 else STEP_SPIN2, SRC_POINTER, true)
 		elif not s.jam and not ev.fresh.has(i) and not (soft and not armed.has(g.type) and armed.size() >= int(s.cfg.soft["arm"])):
 			ev.arm.append({"i": i, "type": g.type, "pass": n_pass, "esc": false})
 			if not armed.has(g.type):
@@ -562,7 +562,7 @@ static func _fire_pointers(s: TakeoverState, x: TakeoverOpContext, n_pass: int) 
 		var gi: int = TakeoverState.wrap(GHOST_POS - s.rot)
 		if s.segs[gi].is_ours():
 			ev.extra.append(gi)
-			_act_fire(s, x, gi, STEP_POINTERS if n_pass == 1 else STEP_SPIN2, SRC_POINTER)
+			_act_fire(s, x, gi, STEP_POINTERS if n_pass == 1 else STEP_SPIN2, SRC_POINTER, true)
 	if n_pass == 1 and not s.jam:
 		for t in esc_arms(s, ev.esc):
 			ev.arm.append({"i": -1, "type": t, "pass": 1, "esc": true})
@@ -585,11 +585,11 @@ static func _fire_pointers(s: TakeoverState, x: TakeoverOpContext, n_pass: int) 
 
 
 ## One fire (yours or a corp protocol) as a trace act.
-static func _act_fire(s: TakeoverState, x: TakeoverOpContext, i: int, step: int, src_kind: String) -> void:
+static func _act_fire(s: TakeoverState, x: TakeoverOpContext, i: int, step: int, src_kind: String, pointed: bool = false) -> void:
 	var b: PackedInt32Array = TakeoverEvent.board(s)
 	var lab: String = "%s@%d" % [s.segs[i].type, i]
 	x.ev.src = lab
-	TakeoverHit.fire(s, i, x)
+	TakeoverHit.fire(s, i, x, pointed)
 	x.ev.record(s, b, step, src_kind, i, lab)
 
 
