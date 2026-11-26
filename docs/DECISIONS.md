@@ -4719,3 +4719,7 @@ _(Claude Code: add questions here instead of guessing on design.)_
 ## 2026-11-26 Designer ruling: NB1f ruling (seventh notebook round, NB1g)
 - Verbatim: "Another round. Beside your fixes, ensure drips are attached to the letter, look at the drips under the A in ARCHIVE and how they arent attached. Wondering if we just make the drip effect a shader pass instead so it can act on a per pixel basis. Your call on best way to achieve the result. Also on the drips make the drops a little smaller still"
 - Orchestrator's call (delegated by the designer): drips become a per-pixel shader pass over the rendered title, so a drip only starts under letter pixels (always attached). Plus fine composition-marble grain and a big painted anchor on every cover.
+
+## 2026-11-26 Designer ruling: NB1g ruling (eighth notebook round, NB1h)
+- Verbatim: "Drips look great. The big images need a ton of polish and definition. Look at the reference skull with the circuit board lines and cracks. Its not basic shapes stitched together. We need the same. For the big robots/bot images we can take inspiration from transformers and other scifi. Want any image to be more than just basic shapes"
+- Drips accepted. Painted images get a procedural illustration pass (shading, highlights, linework, cracks, circuit traces). Robots draw on transforming-robot / sci-fi style only, with no recognisable character or insignia.
