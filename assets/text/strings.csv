@@ -9,7 +9,6 @@ $%d,$%d
 %d CREW ALIVE,%d CREW ALIVE
 %d ENTRIES,%d ENTRIES
 %d PAYLOADS,%d STICKERS
-%d PAYLOADS UPGRADED,%d STICKERS UPGRADED
 %d SLOTS,%d SLOTS
 %d credits,%d credits
 %d fps,%d fps
@@ -81,7 +80,7 @@ Integrity %d → %d"
 -1,-1
 // %s // RANK %d,// %s // RANK %d
 /root,/root
-1 FREE MOVE,1 FREE MOVE
+1 PAYLOAD UPGRADED,1 STICKER UPGRADED
 1 turn,1 turn
 1x,1x
 1x (full replay),1x (full replay)
@@ -2234,6 +2233,7 @@ SiteData.wipe_the_citations.display_name,Wipe the Citations
 Sites,Sites
 Skip tutorial,Skip tutorial
 Slap Stack,Slap Stack
+Slap it on any un-upgraded sticker of your deck; it upgrades at once.,Slap it on any un-upgraded sticker of your deck; it upgrades at once.
 Slices,Slices
 Sold: the offer comes back after the next raid.,Sold: the offer comes back after the next raid.
 "Spend credits on payloads, implants and upgrades.","Spend credits on stickers, implants and upgrades."
@@ -2378,7 +2378,6 @@ UNIQUE  -  pick 1 of %d,UNIQUE  -  pick 1 of %d
 UPGRADE,UPGRADE
 UPGRADE YOUR IMPLANTS,UPGRADE YOUR IMPLANTS
 UPGRADES %d,UPGRADES %d
-UPGRADES!!!,UPGRADES!!!
 Undo the last planning move (never past a round).,Undo the last planning move (never past a round).
 "Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative.","Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative."
 V-sync,V-sync
@@ -2575,6 +2574,7 @@ slot cost %d   supply %d,slot cost %d   supply %d
 slots on our server,slots on our server
 sold,sold
 star %d . $%d,star %d . $%d
+sticker on sticker,sticker on sticker
 stock full,stock full
 stock on our server,stock on our server
 supports,supports
@@ -2597,7 +2597,7 @@ turns to win,turns to win
 ui.raid_intro,"The corp is raiding your HOME SERVER. Place defenses to cut the damage, then START DEFENSE."
 unbanked lost,unbanked lost
 upgrade,upgrade
-upgrade %d payloads,upgrade %d stickers
+upgrade 1 payload,upgrade 1 sticker
 used (once),used (once)
 walked,walked
 weapon slot +1 for %s . %d bought,weapon slot +1 for %s . %d bought

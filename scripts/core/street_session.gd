@@ -175,7 +175,7 @@ func move(m: String) -> Dictionary:
 				return shop_move(b if j < 0 else b.left(j), "" if j < 0 else b.substr(j + 1))
 			return shop_move(a, b)
 		BCampaignState.SCREEN_EVENT:
-			return _event_move(a)
+			return _event_move(a, b)
 	return _no(WHY_SCREEN, {"screen": c.screen})
 
 
@@ -195,7 +195,7 @@ func enter_node(n: StreetNodeState) -> Dictionary:
 	if n.type == StreetNodeState.T_SHOP:
 		o.kind = StreetOfferState.K_SHOP
 		o.buy = RewardRules.roll_offer(c, PackedStringArray([op.cls]), 3, true, K.lv("rewardClass"), K)
-		o.free_ok = s.d_st == 1 and not (s.street_no > 0)
+		o.free_ok = TakeoverFightConfig.proto_replay and s.d_st == 1 and not (s.street_no > 0)  # PTU1 MF5: the free move left the rules; only the page goldens keep it
 		var sale: PackedStringArray = RewardRules.roll_imps(c, 1, K)
 		o.imp_sale = sale[0] if not sale.is_empty() else ""
 		c.offer = o
@@ -204,13 +204,14 @@ func enter_node(n: StreetNodeState) -> Dictionary:
 	o.kind = StreetOfferState.K_EVENT
 	var imp: PackedStringArray = RewardRules.roll_imps(c, 1, K)
 	o.imp = imp[0] if not imp.is_empty() else ""
-	var plain: Array = []
-	for x in op.deck:
-		if x.up == 0:
-			plain.append(x)
-	c.rng.shuffle(plain)
-	for x in plain.slice(0, 2):
-		o.ups.append((x as TakeoverCardState).id)
+	if TakeoverFightConfig.proto_replay:  # the page's two random payloads; PTU1 ST2: the stash upgrade is the player's pick
+		var plain: Array = []
+		for x in op.deck:
+			if x.up == 0:
+				plain.append(x)
+		c.rng.shuffle(plain)
+		for x in plain.slice(0, 2):
+			o.ups.append((x as TakeoverCardState).id)
 	c.offer = o
 	c.screen = BCampaignState.SCREEN_EVENT
 	return _ok()
@@ -578,9 +579,31 @@ func _reward_done() -> Dictionary:
 
 # ---------------------------------------------------------------- MAINFRAME
 
-## Page `mfFree(C)`: the one free card action of a tier-1 first visit.
+## Page `mfFree(C)`: the one free card action of a tier-1 first visit. PTU1 MF5: only the page goldens (proto_replay) set
+## `free_ok`; the game has no free move.
 func _mf_free() -> bool:
 	return not c.offer.free_used and c.offer.free_ok
+
+
+## PTU1 MF5: the UPGRADE sticker on the MAINFRAME pegboard. Why it cannot be bought ({} = usable): no un-upgraded sticker in the
+## runner's deck, or the purse is short. The price is the existing upgrade rule for an un-upgraded sticker (rising per upgrade).
+func upgrade_sticker_why() -> Dictionary:
+	var op: BOperativeState = runner()
+	if upgrade_targets(op).is_empty():
+		return _no(WHY_MAX_UP, {"rule": "all_upgraded"})
+	var price: int = PriceRules.upgrade_sticker_price(op, K)
+	if c.purse() < price:
+		return _no(WHY_CREDITS, {"price": price, "have": c.purse()})
+	return {}
+
+
+## PTU1: the un-upgraded stickers of `op`'s deck (the targets of an UPGRADE sticker), in deck order.
+func upgrade_targets(op: BOperativeState) -> Array:
+	var out: Array = []
+	for x in op.deck:
+		if (x as TakeoverCardState).up == 0:
+			out.append(x)
+	return out
 
 
 ## Page `mfWhy(C, w, x)`: why a MAINFRAME move is refused ({} = legal).
@@ -605,11 +628,13 @@ func shop_why(w: String, x: String) -> Dictionary:
 				return _no(WHY_CREDITS, {"price": PriceRules.implant_price(x, K), "have": c.purse()})
 			return {}
 		"upgrade":
+			if x == "" and not TakeoverFightConfig.proto_replay:
+				return upgrade_sticker_why()  # the preview of the UPGRADE sticker itself, before a target is chosen
 			var cu: TakeoverCardState = op.card(int(x)) if x.is_valid_int() else null
 			if cu == null:
 				return _no(WHY_NO_CARD, {"card": x})
-			if cu.up >= PriceRules.max_up(cu, K):
-				return _no(WHY_MAX_UP, {"card": x, "unique": K.card(cu.k).unique})
+			if cu.up >= PriceRules.max_up(cu, K) or (cu.up > 0 and not TakeoverFightConfig.proto_replay):
+				return _no(WHY_MAX_UP, {"card": x, "unique": K.card(cu.k).unique})  # PTU1: the sticker upgrades an un-upgraded card only
 			if not _mf_free() and c.purse() < PriceRules.upgrade_price(cu, op, K):
 				return _no(WHY_CREDITS, {"price": PriceRules.upgrade_price(cu, op, K), "have": c.purse()})
 			return {}
@@ -695,6 +720,8 @@ func shop_move(w: String, x: String) -> Dictionary:
 			c.imps.append(x)
 			o.imp_sale = ""
 		"upgrade":
+			if x == "":
+				return _no(WHY_NO_CARD, {"card": x})  # a target is needed; the preview above only says the sticker is usable
 			var cu: TakeoverCardState = op.card(int(x))
 			if not _mf_free():
 				c.spend(PriceRules.upgrade_price(cu, op, K))
@@ -730,7 +757,21 @@ func shop_move(w: String, x: String) -> Dictionary:
 
 # ---------------------------------------------------------------- TERMINAL
 
-func _event_move(a: String) -> Dictionary:
+## PTU1 ST2: why the stash's UPGRADE sticker cannot go onto sticker `x` ({} = it can). `x` empty = the offer itself: usable
+## while the runner's deck holds an un-upgraded sticker. Free; it is one pick among the stash's options.
+func stash_upgrade_why(x: String) -> Dictionary:
+	var op: BOperativeState = runner()
+	if x == "":
+		return {} if not upgrade_targets(op).is_empty() else _no(WHY_MAX_UP, {"rule": "all_upgraded"})
+	var cu: TakeoverCardState = op.card(int(x)) if x.is_valid_int() else null
+	if cu == null:
+		return _no(WHY_NO_CARD, {"card": x})
+	if cu.up > 0:
+		return _no(WHY_MAX_UP, {"card": x})
+	return {}
+
+
+func _event_move(a: String, b: String = "") -> Dictionary:
 	var o: StreetOfferState = c.offer
 	match a:
 		"heal":
@@ -743,7 +784,15 @@ func _event_move(a: String) -> Dictionary:
 				return _no(WHY_NO_IMPLANT)
 			c.imps.append(o.imp)
 			return next_floor()
+		"upgrade":
+			var why: Dictionary = stash_upgrade_why(b)
+			if not why.is_empty():
+				return why
+			(runner().card(int(b))).up = 1  # PTU1 ST2: free, and it does not count toward the shop's rising upgrade price
+			return next_floor()
 		"upgrade2":
+			if not TakeoverFightConfig.proto_replay:
+				return _no(WHY_UNKNOWN, {"move": a})
 			for id in o.ups:
 				var f: Dictionary = c.find_card(id)
 				if not f.is_empty():

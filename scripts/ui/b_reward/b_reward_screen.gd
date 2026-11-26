@@ -96,6 +96,8 @@ const STASH_PILE := 2
 const STASH_PAGE_Y := 56.0
 const STASH_PAGE_H := 296.0
 const STASH_STICKER := Vector2(118, 86)
+## PTU1: a target sticker in the stash's upgrade picker.
+const STASH_TARGET := Vector2(72, 52)
 const STASH_KIT := Vector2(120, 96)
 const STASH_KIT_DY := 60.0
 ## The hand stamp's foot under the page head's top (px), clear of the head's note.
@@ -117,6 +119,8 @@ var sel_card: String = ""
 var sel_imp: String = ""
 var sel_uq: String = ""
 var sel_term: String = ""
+## PTU1 ST2: the deck sticker the stash's UPGRADE sticker goes on (card id, 0 = not chosen yet).
+var sel_upg: int = 0
 ## move id -> the control that sends it now (CONTINUE for a selected pick; tests and the mouse flow find controls here).
 var buttons: Dictionary = {}
 ## The page's item controls: pick id (`card:K`, `imp:ID`, `uniq:K`, `heal` ...) -> Control.
@@ -266,6 +270,10 @@ func select_move(m: String) -> bool:
 			sel_uq = b
 			_pix = P_UNIQ if b != "skip" else _pix
 		"heal", "implant", "upgrade2": sel_term = a
+		"upgrade":
+			sel_term = a
+			if b.is_valid_int():
+				sel_upg = int(b)
 		"continue": pass
 		_: return false
 	_rebuild()
@@ -367,7 +375,10 @@ func pending_moves() -> PackedStringArray:
 		out.append("continue")
 		return out
 	if k == K_TERMINAL:
-		if sel_term != "":
+		if sel_term == "upgrade":
+			if sel_upg > 0:
+				out.append("upgrade:%d" % sel_upg)
+		elif sel_term != "":
 			out.append(sel_term)
 		return out
 	if not o.card_taken and sel_card != "":
@@ -526,6 +537,7 @@ func _rebuild() -> void:
 		sel_imp = ""
 		sel_uq = ""
 		sel_term = ""
+		sel_upg = 0
 		_pix = &""
 	if c.offer == null:
 		return
@@ -848,8 +860,8 @@ func _build_pocket(k: StringName) -> void:
 		line.add_child(eq)
 	p.add_child(line)
 	var chip_text: String = ""
-	if k == K_TERMINAL and sel_term == "upgrade2" and o != null:
-		chip_text = tr("%d PAYLOADS UPGRADED") % o.ups.size()
+	if k == K_TERMINAL and sel_term == "upgrade" and sel_upg > 0:
+		chip_text = tr("1 PAYLOAD UPGRADED")
 	elif not names.is_empty():
 		chip_text = "  ".join(names)
 	if chip_text != "":
@@ -941,7 +953,7 @@ func _build_checklist(k: StringName, y0: float) -> float:
 	if k == K_TERMINAL:
 		var imp_name: String = implant_name(o.imp) if o.imp != "" else tr("none")
 		rows.append([tr("implant: %s") % imp_name, "", sel_term == "implant"])
-		rows.append([tr("upgrade %d payloads") % o.ups.size(), "", sel_term == "upgrade2"])
+		rows.append([tr("upgrade 1 payload"), "", sel_term == "upgrade"])
 		if s.hp < s.max_hp:
 			rows.append([tr("restore: +%d run health") % gs.K.lv("termHeal"), "", sel_term == "heal"])
 		rows.append([tr("no fight: no Heat"), "", true])
@@ -1333,7 +1345,7 @@ func _build_terminal() -> void:
 	pg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_right.add_child(pg)
-	var opts: Array[String] = ["implant", "upgrade2"]
+	var opts: Array[String] = ["implant", "upgrade"]
 	if s.hp < s.max_hp:
 		opts.append("heal")  # offered only when hurt (the rules refuse it at full health)
 	_page_head(pg, tr("STASH"), "", K_TERMINAL, "")
@@ -1351,6 +1363,8 @@ func _stash_col(pg: Control, id: String, r: Rect2, o: StreetOfferState, s: Stree
 	var why: String = ""
 	if id == "implant" and o.imp == "":
 		why = BWords.code_word(StreetSession.WHY_NO_IMPLANT)
+	if id == "upgrade" and not gs.ss.stash_upgrade_why("").is_empty():
+		why = BWords.why(gs.ss.stash_upgrade_why(""))
 	var on: bool = sel_term == id
 	var b := Button.new()
 	b.name = "Choice_" + id
@@ -1404,22 +1418,33 @@ func _stash_col(pg: Control, id: String, r: Rect2, o: StreetOfferState, s: Stree
 				n.position = Vector2(UiTheme.SP_S, pen_y)
 				n.size = Vector2(r.size.x - UiTheme.SP_M, 0)
 				b.add_child(n)
-		"upgrade2":
-			var page: Control = BStashLook.torn_page(Vector2(r.size.x - UiTheme.SP_M, STASH_PAGE_H), o.ups.size())
+		"upgrade":
+			# PTU1 ST2: ONE UPGRADE sticker on the torn page, and the deck's un-upgraded stickers to put it on (the picker)
+			var page: Control = BStashLook.torn_page(Vector2(r.size.x - UiTheme.SP_M, STASH_PAGE_H), 1)
 			page.position = Vector2(UiTheme.SP_S, STASH_PAGE_Y)
 			b.add_child(page)
-			var y: float = UiTheme.SP_M
-			for cid in o.ups:
-				var f: Dictionary = gs.c.find_card(cid)
-				if f.is_empty():
-					continue
-				var cs: TakeoverCardState = f["c"]
-				var after := BRewardSticker.new().setup(cs.k, maxi(1, cs.up), gs.K.card(cs.k), STASH_STICKER)
-				after.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				after.position = Vector2((page.size.x - STASH_STICKER.x) * 0.5, y)
-				page.add_child(after)
-				y += STASH_STICKER.y + UiTheme.SP_S
-			BPenNote.attach(b, "PenUpgrade", PackedStringArray([tr("UPGRADES!!!")]), Vector2(mid_x, pen_y), STASH_PEN_STEP)
+			var tag: VerbSticker = BVerb.sticker(tr("UPGRADE"), VerbSticker.Fill.BLUE)
+			tag.name = "UpgradeSticker"
+			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			tag.position = Vector2((page.size.x - tag.size.x) * 0.5, UiTheme.SP_S)
+			page.add_child(tag)
+			var sc := ScrollContainer.new()
+			sc.name = "UpgradeTargets"
+			sc.position = Vector2(UiTheme.SP_XS, tag.size.y + UiTheme.SP_M)
+			sc.size = Vector2(page.size.x - UiTheme.SP_S, page.size.y - sc.position.y - UiTheme.SP_S)
+			sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			page.add_child(sc)
+			var grid := GridContainer.new()
+			grid.columns = 2
+			sc.add_child(grid)
+			for x in gs.ss.upgrade_targets(gs.ss.runner()):
+				var cs: TakeoverCardState = x
+				var tgt := BRewardSticker.new().setup(cs.k, 0, gs.K.card(cs.k), STASH_TARGET)
+				tgt.name = "Target_%d" % cs.id
+				tgt.set_selected(sel_upg == cs.id)
+				tgt.pressed.connect(func() -> void: select_move("upgrade:%d" % cs.id))
+				grid.add_child(tgt)
+			BPenNote.attach(b, "PenUpgrade", PackedStringArray([tr("UPGRADE")]), Vector2(mid_x, pen_y), STASH_PEN_STEP)
 		"heal":
 			var kit: Control = BStashLook.medkit(STASH_KIT)
 			kit.position = Vector2((r.size.x - STASH_KIT.x) * 0.5, STASH_PAGE_Y + STASH_KIT_DY)
