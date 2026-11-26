@@ -38,7 +38,7 @@ func test_hq_crew_panel_has_no_stash_door() -> void:
 	screen.setup(g)
 	assert_null(screen.find_child("Door_STASH", true, false), "no STASH door")
 	assert_not_null(screen.find_child("Door_RECRUIT", true, false), "RECRUIT stays")
-	assert_not_null(screen.find_child("Door_DOSSIER", true, false), "PTH1 HQ8: the TALENTS door is the DOSSIER")
+	assert_not_null(screen.find_child("Door_ARCHIVE", true, false), "PNA1 NB2: the TALENTS door is the ARCHIVE")
 	var asked: Array = []
 	screen.tab_requested.connect(func(t: String) -> void: asked.append(t))
 	var ev := InputEventKey.new()

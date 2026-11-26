@@ -545,6 +545,10 @@
 			"seconds": 300.0,
 			"tier": "full"
 		},
+		"res://tests/unit/test_pna1_notebooks.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_pth1_hq_look.gd": {
 			"seconds": 5.0,
 			"tier": "fast"

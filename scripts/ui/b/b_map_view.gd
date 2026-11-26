@@ -70,6 +70,10 @@ var stack_open: bool = false
 var _stack_page: int = 0
 var _stack_tab: ClosedNotebook = null
 var _stack_sheet: StickerSheet = null
+## PNA1 NB5 / NB6: the ROSTER notebook is open over the map (the crew's photos, one operative's spread), and the one it shows.
+var roster_open: bool = false
+var _roster_op: int = -1
+var _roster: BRosterBook = null
 var _banner: PanelContainer = null
 var _order: PanelContainer = null
 var _hover_card: PanelContainer = null
@@ -230,12 +234,14 @@ func _rebuild() -> void:
 	_hover_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hover_card.visible = false
 	add_child(_hover_card)
-	_stack_tab = ClosedNotebook.new(tr("ROSTER"))  # PTN1 CY8: the picked runner's deck, a closed composition notebook on the crew dock
+	_stack_tab = ClosedNotebook.new(tr("ROSTER"))  # PTN1 CY8 / PNA1 NB1: the crew's roster, a sticker-bombed closed notebook on the crew dock
 	_stack_tab.name = "RosterNotebook"
-	_stack_tab.pressed.connect(open_stack)
+	_stack_tab.pressed.connect(open_roster)
 	add_child(_stack_tab)
 	if stack_open:
 		_build_stack_sheet()
+	if roster_open:
+		_build_roster()
 	_place()
 	_show_info()
 
@@ -392,6 +398,37 @@ func _dispatch_block() -> void:
 	_dispatch.name = "DispatchBlock"
 	_dispatch.add_theme_constant_override("separation", UiTheme.SP_XS)
 	add_child(_dispatch)
+
+
+## PNA1 NB5: opens the ROSTER notebook over the map (its crew page; a click on a photo opens that operative's spread).
+func open_roster() -> void:
+	if roster_open or stack_open or gs == null:
+		return
+	roster_open = true
+	_roster_op = -1
+	_rebuild()
+
+
+## Closes the ROSTER notebook.
+func close_roster() -> void:
+	if not roster_open:
+		return
+	roster_open = false
+	_rebuild()
+
+
+func _build_roster() -> void:
+	var b := BRosterBook.new().setup(gs, _roster_op)
+	b.closed.connect(close_roster)
+	b.picked.connect(func(id: int) -> void:
+		_roster_op = id
+		sel_op = id)
+	b.deck_requested.connect(func(id: int) -> void:
+		sel_op = id
+		roster_open = false
+		open_stack())
+	add_child(b)
+	_roster = b
 
 
 ## PTC1 CY2: opens the picked runner's deck as the Slap Stack sheet over the map (the sheet's own back dog-ear returns).

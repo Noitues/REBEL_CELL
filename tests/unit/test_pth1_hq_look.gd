@@ -47,12 +47,13 @@ func test_dossier_lists_every_kind_from_the_data() -> void:
 	assert_eq(d.entries(BDossierScreen.KIND_WEAPONS).size(), g.RK.weapons.size(), "every weapon")
 	assert_eq(d.entries(BDossierScreen.KIND_TALENTS).size(), g.RK.talents.size(), "every talent")
 	assert_eq(d.entries(BDossierScreen.KIND_IMPLANTS).size(), g.K.implants.size(), "every implant")
-	assert_eq(d.entries(BDossierScreen.KIND_OPERATIVES).size(), g.K.classes.size() + g.RK.traits.size(), "classes and traits")
+	assert_eq(d.entries(BDossierScreen.KIND_OPERATIVES).size(), g.K.classes.size(), "classes")
+	assert_eq(d.entries(BDossierScreen.KIND_TRAITS).size(), g.RK.traits.size(), "traits")
 	assert_eq(d.entries(BDossierScreen.KIND_WEAPONS), d.entries(BDossierScreen.KIND_WEAPONS), "a pure read")
 	assert_true(d.show_kind(BDossierScreen.KIND_STICKERS))
 	assert_false(d.show_kind("nope"))
 	assert_eq(d.kind, BDossierScreen.KIND_STICKERS)
-	assert_not_null(d.find_child("Entries", true, false), "the list is built")
+	assert_not_null(d.find_child("Entry_0", true, false), "the book is laid with its first entry")
 	BView.free_buried()
 
 
