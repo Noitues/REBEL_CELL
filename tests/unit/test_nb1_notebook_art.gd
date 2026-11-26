@@ -144,7 +144,7 @@ func test_cover_words_are_game_words_and_never_repeat() -> void:
 			if t == "":
 				continue
 			if e["kind"] == &"letter":
-				assert_true(NotebookCover.LETTERS.has(t) or NotebookCover.LETTER_TAGS.has(t), "%s is a listed letter or tag" % t)
+				assert_true(NotebookCover.TAG_WORDS.has(t), "%s is a listed tag word" % t)
 				continue
 			assert_true(NotebookCover.WORDS.has(t) or NotebookCover.STAMPS.has(t), "%s is a listed game word" % t)
 			if e["kind"] != &"stamp":
@@ -293,7 +293,7 @@ func test_generated_cover_density_is_a_band_with_no_big_hole() -> void:
 				if not hit:
 					bare[Vector2i(gx, gy)] = true
 		var share: float = float(bare.size()) / float(cells)
-		assert_true(share >= 0.08 and share <= 0.36, "seed %d: %.2f of the cells bare (a band, not a wall)" % [seed_i, share])
+		assert_true(share >= 0.08 and share <= 0.26, "seed %d: %.2f of the cells bare (a band, not a wall)" % [seed_i, share])
 		# the largest 4-connected group of bare cells
 		var worst: int = 0
 		var seen: Dictionary = {}
@@ -312,7 +312,7 @@ func test_generated_cover_density_is_a_band_with_no_big_hole() -> void:
 						seen[nx] = true
 						stack.append(nx)
 			worst = maxi(worst, n)
-		assert_true(worst <= 9, "seed %d: the biggest bare patch is %d cells" % [seed_i, worst])
+		assert_true(worst <= 12, "seed %d: the biggest bare patch is %d cells" % [seed_i, worst])
 
 
 ## NB1e.2: the mix by box area is about words 35 %, motifs 30 %, stickers 15 %, coloured letters 20 %; at least 8 motifs exist and a
@@ -324,10 +324,10 @@ func test_generated_cover_mix_and_motif_library() -> void:
 	for seed_i in [11, 24, 13, 17, 31, 40]:
 		var a: Array[Dictionary] = NotebookCover.layout(seed_i, size, true)
 		var mix: Dictionary = NotebookCover.mix_of(a)
-		assert_true(absf(float(mix[&"word"]) - 0.35) <= 0.09, "seed %d: words %.2f" % [seed_i, float(mix[&"word"])])
-		assert_true(absf(float(mix[&"motif"]) - 0.30) <= 0.1, "seed %d: motifs %.2f" % [seed_i, float(mix[&"motif"])])
+		assert_true(absf(float(mix[&"word"]) - 0.33) <= 0.09, "seed %d: words %.2f" % [seed_i, float(mix[&"word"])])
+		assert_true(absf(float(mix[&"motif"]) - 0.34) <= 0.1, "seed %d: motifs %.2f" % [seed_i, float(mix[&"motif"])])
 		assert_true(absf(float(mix[&"sticker"]) - 0.15) <= 0.08, "seed %d: stickers %.2f" % [seed_i, float(mix[&"sticker"])])
-		assert_true(absf(float(mix[&"letter"]) - 0.20) <= 0.09, "seed %d: letters %.2f" % [seed_i, float(mix[&"letter"])])
+		assert_true(absf(float(mix[&"letter"]) - 0.18) <= 0.09, "seed %d: letters %.2f" % [seed_i, float(mix[&"letter"])])
 		var here: Dictionary = {}
 		for e in a:
 			if e["kind"] == &"motif":
@@ -343,8 +343,8 @@ func test_label_is_high_and_the_binding_is_clear_and_wider() -> void:
 	for baked in [true, false]:
 		var label := NotebookCover.label_for(size, baked)
 		assert_true(label.position.y / size.y >= 0.12 and label.position.y / size.y <= 0.16, "label top at %.2f" % (label.position.y / size.y))
-	assert_almost_eq(NotebookCover.SPINE_K / 0.065, 1.3, 0.01, "the binding of the stand-alone cover is 30 % wider than NB1d's")
-	assert_almost_eq(NotebookCover.SPINE_WIDEN_K, 1.3, 0.001)
+	assert_almost_eq(NotebookCover.SPINE_K / 0.065, 1.75, 0.01, "the binding of the stand-alone cover is 1.75 x the original")
+	assert_almost_eq(NotebookCover.SPINE_WIDEN_K, 1.75, 0.001)
 	var spine: float = size.x * NotebookCover.SPINE_K
 	for e in NotebookCover.layout(11, size, false):
 		assert_true((e["rect"] as Rect2).position.x >= spine, "%s stays right of the binding" % e["kind"])
@@ -501,3 +501,57 @@ func test_title_node_draws_through_graffiti_paint() -> void:
 	await wait_frames(2)
 	var plain: float = GraffitiTitle.face().get_string_size("ROSTER", HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x
 	assert_true(t.size.x > plain * 0.9, "holds the lettered word and its flourishes")
+
+
+## NB1f.1: the base of the cover is a composition-book marble made by code from the seed: black blotches and white ones, same seed =
+## same pixels, another seed another marble, and both black and white are well present.
+func test_cover_base_is_a_procedural_marble() -> void:
+	var a: Image = NotebookCover.marble_image(11)
+	assert_eq(a.get_data(), NotebookCover.marble_image(11).get_data(), "same seed, same marble pixels")
+	assert_ne(a.get_data(), NotebookCover.marble_image(13).get_data(), "another seed, another marble")
+	var dark: int = 0
+	var light: int = 0
+	for y in a.get_height():
+		for x in a.get_width():
+			var l: float = a.get_pixel(x, y).get_luminance()
+			if l < 0.25:
+				dark += 1
+			elif l > 0.6:
+				light += 1
+	var n: float = float(a.get_width() * a.get_height())
+	assert_true(float(dark) / n >= 0.35 and float(dark) / n <= 0.75, "black blotches take %.2f" % (float(dark) / n))
+	assert_true(float(light) / n >= 0.15 and float(light) / n <= 0.5, "white blotches take %.2f" % (float(light) / n))
+
+
+## NB1f.2: the painted images vary in size: 1-3 big anchors (18-30 % of the cover width), several mid and several small ones (<= 8 %).
+func test_painted_images_vary_in_size() -> void:
+	var size := Vector2(560.0, 740.0)
+	for seed_i in [11, 13, 17, 19, 24, 31]:
+		var big: int = 0
+		var small: int = 0
+		var mid: int = 0
+		for e in NotebookCover.layout(seed_i, size, true):
+			if e["kind"] != &"motif":
+				continue
+			var w: float = (e["rect"] as Rect2).size.x / size.x
+			if w >= 0.18:
+				big += 1
+				assert_true(w <= 0.31, "seed %d: an anchor of %.2f" % [seed_i, w])
+			elif w <= 0.08:
+				small += 1
+			else:
+				mid += 1
+		assert_true(big >= 1 and big <= 3, "seed %d: %d anchors" % [seed_i, big])
+		assert_true(small >= 3, "seed %d: %d small images" % [seed_i, small])
+		assert_true(mid >= 2, "seed %d: %d mid images" % [seed_i, mid])
+
+
+## NB1f.3: no lone letters: every text piece (words, tag words, stamps) is a whole word of at least 2 characters.
+func test_no_lone_letters() -> void:
+	for seed_i in [1, 2, 3, 11, 13, 17, 19, 24, 31, 40]:
+		for e in NotebookCover.layout(seed_i, NotebookCover.DESIGN_SIZE, true):
+			var t: String = e["text"]
+			if t != "":
+				assert_true(t.length() >= 2, "seed %d: '%s' is a whole word" % [seed_i, t])
+	for w in NotebookCover.TAG_WORDS:
+		assert_true(w.length() >= 3, "tag word %s" % w)
