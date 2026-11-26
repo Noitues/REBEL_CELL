@@ -1417,7 +1417,11 @@ func _on_dive_back() -> void:
 func _on_zoom_landed() -> void:
 	_place()
 	if motion != null and motion.mode == CityZoomMotion.Mode.LANDED:
-		motion.play(CityZoomMotion.K_ENTRY)  # art lane B: REVEAL, MARK, ZOOM (v6 T1)
+		var hold_s: float = Motion.seconds_live(&"pcn1_land_hold")  # PCN1 CY5 beat 8: the facades alone, no rooms, no pen
+		if hold_s > 0.0 and is_inside_tree():
+			await get_tree().create_timer(hold_s).timeout
+		if motion != null and is_instance_valid(motion) and motion.mode == CityZoomMotion.Mode.LANDED:
+			motion.play(CityZoomMotion.K_ENTRY)  # art lane B: REVEAL, MARK, ZOOM (v6 T1)
 
 
 ## True while the zoom from the city view to the street plays (the rooms show when it lands).
