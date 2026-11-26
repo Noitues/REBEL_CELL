@@ -4696,3 +4696,7 @@ _(Claude Code: add questions here instead of guessing on design.)_
 - Still open: **ICE levels 10, 15 and 20** have no listed change; `REPAIR_COST_PCT = 25`
   (ICE 13) and `SEIZED_RAID_STRENGTH_PCT = 25` (ICE 14) are placeholders ("when in doubt,
   up elite and boss numbers" applied); MAJOR-threshold RaidData arrives in M3.
+
+## 2026-11-25 Designer rulings (art-pass A-225)
+- S9e city look (beacon_share 0.34, corp tint 0.10..0.45) accepted as is; ship it.
+- ART-NB1 notebook look: the graffiti title letters come from one free OFL font (Sedgwick Ave Display), with fill, outline and drips made in Godot. Own glyph drawing was the rejected option.

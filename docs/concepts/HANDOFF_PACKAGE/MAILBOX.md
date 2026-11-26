@@ -2478,3 +2478,7 @@ Ad-screen silhouettes: fixed (build 92d4582e0), confirmed.
 3. Solace HQ size, round 2: "double the size of the solace HQ again (4x total). It should be large, obvious, and a significant landmark." hq_scale solace 4.0; slice S9d (brief 923839075).
 4. Solace HQ base: "Revert the solace HQ base (gray concrete platform)." Our S9 work did not change the platform's size or shape (S9.3 before/after identical), so the meaning is asked back: remove it, shrink it, or restore an older look.
 5. 2026-11-21 on the 4x capture: "Good solace HQ looks right now." 4x accepted (solace_s9 DECISIONS). Platform left as is; the "revert" request read as settled (designer to confirm).
+
+## A-225 (2026-11-25): user rulings on S9e and the ART-NB1 notebook request
+- S9e (fewer roof beacons, random corp tint): accepted as is. READY art/solace-look-s9 @ 330747698 (S9e commits + 95deacf24 test fix, which build already has as b87b605b8).
+- ART-NB1 (build request 017f18c08, ROSTER / ARCHIVE notebook look): start now. Title font = one free OFL graffiti font (Sedgwick Ave Display, Google Fonts) with Godot effects (pink -> cyan fill, white / dark outline, controlled drips); not hand-made glyphs.
