@@ -4727,3 +4727,7 @@ _(Claude Code: add questions here instead of guessing on design.)_
 ## 2026-11-26 Designer ruling: NB1h ruling (ninth notebook round, NB1i)
 - Verbatim: "Yes another round. Make one extra large image, rest your current size. Then reduce the clutter a little"
 - Applied as: one hero painted image per cover at about 40-50 % of cover width (others unchanged), a grittier hero skull, and about 15-20 % fewer cover pieces.
+
+## 2026-11-26 Designer ruling: NB1i ruling (skull teeth, image categories)
+- Verbatim: "1. Skull teeth is biggest issue. Give the overall teeth group a C shaped like the reference. Make the teeth go from bigger to littler from center out. Gove each tooth a tooth shaped instead of sharp box. 2. Are there other images we can do beside the robot and skull. Medical symbols, computer and hacking symbols, rebel symbols, gothic symbols, etc. i would like roughly 10 different categories of images to choose from for the big, medium, and small images, and then like minded words. Each category should have 3-8 different types in it. All at the quality of the robot and skull"
+- Applied as: NB1j fixes the teeth, builds a category registry (one file per category, 3-8 types and 8+ themed words each) and the first two categories (hacking, medical), and proposes the other eight. NB1k slices build those in parallel. Content guard: no people, no real hate / political / religious-org / protected emblems (no Red Cross), no new red.
