@@ -16564,7 +16564,7 @@ CB14: the fight view draws the forecast only on hover, from core's TakeoverForec
 
 ## 2026-11-25 Designer review 2026-11-25 (PTR1 + PTC1 sheets: city, netrun map, mainframe, HQ, reward, stash, combat forecast, hub)
 Designer's review of the two sheets, recorded item by item with ids in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md section
-"Designer review 2026-11-25" (CY6-CY8, PN1-PN2, NR16-NR20, MF1-MF6, HQ1-HQ10, RW14-RW17, ST2, GL1, CB29-CB31). Key rulings in his words:
+"Designer review 2026-11-25" (CY6-CY8, PN1-PN2, NR16-NR20, MF1-MF6, HQ1-HQ10, RW14-RW17, ST2, GL1, CB29-CB31). Key rulings in their words:
 - NUDGE: "Nudge should also be an immediate effect, not at SEND IT." Closes the open question: the wheel turns as the sticker lands; the
   END TURN spin rule is unchanged.
 - "No black circles, pretty much ever in the game." (standing look rule; added to STANDING_RULES Look)
@@ -16704,3 +16704,14 @@ Recorded item by item in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md "Design
 - CY6: the map grade was washed out because exposure 3.6 / gamma 0.6 / on-lift 0.25 lifted the dark tiny-building render and its aliasing. Now exposure 2.6, gamma 0.8, contrast 1.0 (contrast 1.15-1.3 crushed the dark city), on-lift 0.1, off-graph value 1.0; plus `soften_px` 1.1 (new in `city_map_grade.gdshader`, a 5-tap kernel before the grade, 0 = raw for the raid views; `BMapLook.GRADE_CONTRAST`, `GRADE_SOFTEN_PX`). Note: the capture tool's `--exposure/--gamma/--contrast` are overwritten by `_apply_grade` (use the constants).
 - CY7: the hills' rock was pale (0.84, 0.81, 0.79), so the lit slopes read as pale ground. `CityConfig.terrain_colors.rock` now dark blue-violet (0.22, 0.20, 0.27), `rock_slope` 0.18 -> 0.10 (rock on gentler slopes), ridge / gully curvature 0.06 -> 0.14, so slope shading and ridges read. Only the first foothills fit the map's frame; the high snow stays as it was. Changes the land's vertex colour in every city view (map, raid, title): NOT checked against the plate census.
 - NR18: at the jack-in zoom the black road was not the zoom road at all (`zr_fade_road` 14..28 ppb left it off at the zoom's ~5.5 ppb), so the asphalt, lane marks and zebras never drew. `zr_fade_road` 5..6 ppb now fades the zoom road in there (the City scale at 4.9 ppb stays 0), and its asphalt is lifted from near black (0.0065, 0.0045, 0.011) to (0.05, 0.045, 0.07). The road shows through the puddles from above. Not captured at the netrun street camera's own angle (the street shot is the room diorama); the Fresnel from PTN1 is unchanged.
+
+
+## 2026-11-25 PTN2 merged; designer "Move on"; PTU1 defaults (UPGRADE sticker rule)
+- PTN2 merged (e2688465b). Its mountains item was only partly done (dark rock foothills with ridge shading; they don't read as
+  mountains yet). Designer, asked whether the mountains get another pass first: "Move on". Mountains (CY7) stay open for a later
+  city pass.
+- PTU1 (MF5 + ST2 rules) coordinator defaults, designer to confirm on the PTU1 sheet:
+  - The "1 FREE MOVE" mainframe offer leaves the rules, with no compensation.
+  - Buying the UPGRADE sticker = choosing one un-upgraded sticker in the deck, upgraded at once (no inventory item), at the existing
+    rising upgrade price. It is the mainframe's only card-upgrade route.
+  - The stash's UPGRADE sticker is free, one pick among the stash options, and replaces the stash's current upgrade option.
