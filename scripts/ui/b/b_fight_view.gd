@@ -140,6 +140,11 @@ var _clock: float = 0.0
 var _replay_clock: float = 0.0
 ## Set when the pencil must be laid again (rebuild, hover); `_process` / `flush_pencil` lays it.
 var _pencil_dirty: bool = false
+## PCN2: the owned segments the entry's cascade has not filled yet (seg index -> true; the wheel shows them as the corp's), the win's
+## TAKEN slap share (1 = landed) and the cinematic playing.
+var _enter_hold: Dictionary = {}
+var _win_slap: float = 1.0
+var _cine: BFightCine = null
 
 
 func _rebuild() -> void:
@@ -156,7 +161,7 @@ func _rebuild() -> void:
 	# SC7a: a new hand drawn flips the page: the old page's pixels are taken before its nodes go
 	var still: Image = _page_still(s)
 	for ch in get_children():
-		if ch != _pencil and ch != _commit and ch != _flip:
+		if ch != _pencil and ch != _commit and ch != _flip and ch != _cine:
 			bury(ch)
 	_faces.clear()
 	_page = null
@@ -166,6 +171,7 @@ func _rebuild() -> void:
 	_sheet = null
 	_nudges.clear()
 	fc =TakeoverForecast.of(s.copy(), fs.C)
+	var was_outcome: String = String(_prev.get("outcome", "")) if _prev.get("fs", null) == fs else ""
 	_prev = {"fs": fs, "turn": s.turn, "outcome": s.outcome, "state": s.copy(), "trace": fc["trace"]}
 	if held >= s.deck.hand.size() or s.outcome != "":
 		held = -1
@@ -200,6 +206,10 @@ func _rebuild() -> void:
 	_fx.texture_filter = CardIcons.MIP_FILTER
 	if s.outcome != "" and replay == null:
 		_build_outcome(s)
+		if s.outcome == "won" and was_outcome != "won" and _cine == null:
+			_play_win()  # CB27
+	if _cine != null and is_instance_valid(_cine):
+		move_child(_cine, -1)
 	if not _pending_dissolve.is_empty():
 		_spawn_dissolve()
 	_pencil_dirty = true
@@ -211,12 +221,15 @@ func _rebuild() -> void:
 func _backdrop() -> void:
 	var sc := GlassScrim.new()
 	sc.name = "Backdrop"
-	sc.dim_alpha = look.backdrop_dim
+	var behind: bool = bool(get_meta(&"room_behind", false))
+	sc.dim_alpha = look.room_backdrop_dim if behind else look.backdrop_dim  # PCN2: the entered room stays readable behind the wheel
 	sc.set_anchors_preset(Control.PRESET_FULL_RECT)
 	sc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sc)
 	move_child(sc, 0)
 	sc.sync()
+	if behind and sc.material != null:
+		(sc.material as ShaderMaterial).set_shader_parameter(&"blur_px", look.room_backdrop_blur_px)
 
 
 func _layer(n: String, f: Callable) -> Control:
@@ -1315,7 +1328,7 @@ func _shown_seg(i: int) -> Dictionary:
 		var b: Dictionary = replay.board()
 		return {"ours": String(b["owners"][i]) == TakeoverSegmentState.OWNER_US, "hp": int(b["hp"][i])}
 	var g: TakeoverSegmentState = fs.s.segs[i]
-	return {"ours": g.is_ours(), "hp": g.hp}
+	return {"ours": g.is_ours() and not _enter_hold.has(i), "hp": g.hp}
 
 
 func _draw_wheel() -> void:
@@ -1827,13 +1840,59 @@ func _lay_replay() -> void:
 	_lay_steps(steps, "rp")
 
 
-## The win: a yellow pencil ring round the wheel and OURS NOW.
+## The win: PCN2 CB27, no grease pen circle round the wheel; the TAKEN sticker (FxLayer) says it.
 func _lay_win() -> void:
-	var st: Dictionary = DefaceMarks.outcome_stamp(fs.s)
-	var r: float = R_OUT + look.win_ring_pad
-	_pen.circle("win_ring", CENTER, Vector2(r, r), GreasePencilMark.Ink.PLAN, SEED_RING, _pa(), true)
-	_pen.word("win_word", String(st["pencil"]), CENTER + Vector2(-R_OUT * 0.75, -R_OUT - look.win_ring_pad), look.pencil_big_step,
-		GreasePencilMark.Ink.PLAN, 1.0, _pa(), 0.0, -0.08, true)
+	pass
+
+
+## PCN2 NR13: plays the room-to-combat entry (the wheel un-dissolves, the rim fills, the notebook rises and flips, SEND IT slaps)
+## after the room's camera has landed; `instant` (a press skipped the camera) or no live motion: the end state at once.
+func play_enter(instant: bool = false) -> void:
+	if _cine != null and is_instance_valid(_cine):
+		_cine.complete_motion()
+	_cine = null
+	if instant or not is_inside_tree():
+		return
+	var c := BFightCine.new()
+	if c.play(self, BFightCine.Mode.ENTER):
+		_cine = c
+		c.finished.connect(func() -> void: _cine = null)
+	else:
+		c.free()
+
+
+## PCN2 CB27: the TAKEN sticker slaps onto the wheel, the wheel shakes, a pause, then the game's CONTINUE (the reward page rises).
+func _play_win() -> void:
+	var c := BFightCine.new()
+	if not c.play(self, BFightCine.Mode.WIN):
+		c.free()
+		return
+	_cine = c
+	var o: Node = get_node_or_null("Outcome")
+	if o != null:
+		(o as CanvasItem).visible = false
+	c.finished.connect(func() -> void:
+		_cine = null
+		if is_inside_tree() and fs != null and fs.s.outcome == "won":
+			intent.emit("continue"))
+
+
+## PCN2: the owned segments the entry cascade has not reached (their wedges show the corp's until it does); {} = none.
+func set_enter_hold(h: Dictionary) -> void:
+	_enter_hold = h
+	if _wheel != null and is_instance_valid(_wheel):
+		_wheel.queue_redraw()
+
+
+## PCN2 CB27: the TAKEN sticker's slap at share `k` (0..1; 1 = landed): it drops from `pcn2_taken_slap`'s amplitude as a scale.
+func set_win_slap(k: float) -> void:
+	_win_slap = k
+	if _fx == null or not is_instance_valid(_fx):
+		return
+	_fx.pivot_offset = CENTER
+	var e: float = CityZoomMotion.eased(k, Tween.TRANS_BACK, Tween.EASE_OUT)
+	_fx.scale = Vector2.ONE * (lerpf(maxf(Motion.amplitude(&"pcn2_taken_slap"), 1.0), 1.0, e) if k < 1.0 else 1.0)
+	_fx.modulate.a = clampf(k / 0.4, 0.0, 1.0)
 
 
 # ---------------------------------------------------------------- FX (held sticker, bits, temporary label, stamp)
