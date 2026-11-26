@@ -510,7 +510,7 @@ func step() -> String:
 func shown_state() -> BRaidState:
 	if gs.c.rs != null and gs.c.screen != BCampaignState.SCREEN_BRIEF:
 		return gs.c.rs
-	var key: String = "%s/%s" % [str(gs.c.rctx.get("seed")), str(gs.c.rctx.get("slots"))]
+	var key: String = "%s/%s/%s" % [str(gs.c.rctx.get("seed")), str(gs.c.rctx.get("slots")), str(gs.c.bench)]
 	if _preview == null or key != _preview_key:
 		_preview = gs.raid.brief_preview()
 		_preview_key = key
@@ -2893,10 +2893,16 @@ func _build_brief(v: VBoxContainer) -> void:
 		var wr := HBoxContainer.new()
 		wr.name = "Who_%d" % o.id
 		v.add_child(wr)
-		var wl: Label = make_label("%s  %s" % [o.cs, _where_word(String(w.get("kind", "")))], UiTheme.font_px(UiTheme.CAPTION), INK)
+		# PRS2: the raid setup picks the active crew: a benched operative does not fight (FIELD brings it in, up to `active_max`),
+		# an active one can sit out (BENCH); the raid below is built from the active ones
+		var benched: bool = gs.is_benched(o.id)
+		var wl: Label = make_label("%s  %s" % [o.cs, tr("on the bench") if benched else _where_word(String(w.get("kind", "")))], UiTheme.font_px(UiTheme.CAPTION), INK)
 		wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		wr.add_child(wl)
-		_mv(wr, tr("EVACUATE"), "evac:%d" % o.id, gs.raid.evac_why(o.id), true)
+		var cm: String = "field" if benched else "bench"
+		_mv(wr, tr("FIELD") if benched else tr("BENCH"), "%s:%d" % [cm, o.id], gs.crew_why(cm, str(o.id)), true)
+		if not benched:
+			_mv(wr, tr("EVACUATE"), "evac:%d" % o.id, gs.raid.evac_why(o.id), true)
 	_head(v, tr("CREDITS TO BRING"), TEAL)
 	var room: int = maxi(0, gs.c.credits - gs.raid.slot_cost_total())
 	var spin := SpinBox.new()

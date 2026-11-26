@@ -37,6 +37,8 @@ var imp_up: PackedStringArray = PackedStringArray()
 var hacks: PackedStringArray = PackedStringArray()
 var ban: PackedStringArray = PackedStringArray()
 var crew: Array[BOperativeState] = []
+## PRS2: ids of the crew on the bench (they do not fight in a raid); the rest of the crew is active.
+var bench: Array[int] = []
 ## Operative classes still in the cell (page `C.ops`).
 var ops: PackedStringArray = PackedStringArray()
 var lost_ops: PackedStringArray = PackedStringArray()

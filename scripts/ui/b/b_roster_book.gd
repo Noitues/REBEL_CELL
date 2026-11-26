@@ -12,12 +12,14 @@ extends Control
 signal closed
 signal deck_requested(op_id: int)
 signal picked(op_id: int)
+## PRS2: a crew move the player asked for (`bench:ID`, `field:ID`, `sell:ID`); the map view passes it up.
+signal intent(move: String)
 
 const BOOK_H := 576.0
 const BOOK_W := 1080.0
 ## The crew page: a photo's width, one cell (px), the pen notes' offset beside the photo, the grid's top under the page header.
 const CREW_PHOTO_W := 128.0
-const CREW_CELL := Vector2(190.0, 262.0)
+const CREW_CELL := Vector2(168.0, 300.0)
 const CREW_TOP := 24.0
 const PAGE_PAD := Vector2(24.0, 18.0)
 const HEAD_H := 44.0
@@ -134,7 +136,7 @@ func _rebuild() -> void:
 
 func _crew_pages() -> void:
 	var crew: Array = gs.c.crew
-	var slots: int = maxi(gs.K.lv("crewPlaces"), crew.size())
+	var slots: int = maxi(gs.roster_cap(), crew.size())
 	var head: Label = NotebookPieces.pen(tr("ROSTER"), 26)
 	head.name = "Header"
 	head.position = PAGE_PAD
@@ -188,6 +190,29 @@ func _crew_cell(o: BOperativeState, origin: Vector2, idx: int) -> Control:
 			accept_event()
 			open_op(oid))
 	cell.add_child(hit)
+	# PRS2: ACTIVE (fights in a raid) or BENCH (does not), a sticker to switch it, and SELL with its price
+	var benched: bool = gs.is_benched(o.id)
+	var tag: Label = NotebookPieces.pen(tr("BENCH") if benched else tr("ACTIVE"), 15, CREW_CELL.x - 12.0)
+	tag.name = "Tag_%d" % o.id
+	tag.position = Vector2(8.0, y)
+	cell.add_child(tag)
+	y += tag.size.y + 4.0
+	var sw: VerbSticker = BVerb.sticker(tr("FIELD") if benched else tr("BENCH"), VerbSticker.Fill.YELLOW, 12.0)
+	sw.name = "Move_%s_%d" % ["field" if benched else "bench", o.id]
+	var swm: String = "%s:%d" % ["field" if benched else "bench", o.id]
+	sw.set_meta("move", swm)
+	sw.disabled = not gs.crew_why(swm.get_slice(":", 0), str(o.id)).is_empty()
+	sw.pressed.connect(func() -> void: intent.emit(swm))
+	BVerb.seat(sw, Vector2(4.0, y), Vector2(74.0, 34.0))
+	cell.add_child(sw)
+	var sl: VerbSticker = BVerb.sticker("%s +%d" % [tr("SELL"), gs.sell_price(o)], VerbSticker.Fill.WHITE, 12.0)
+	sl.name = "Move_sell_%d" % o.id
+	var slm: String = "sell:%d" % o.id
+	sl.set_meta("move", slm)
+	sl.disabled = not gs.crew_why("sell", str(o.id)).is_empty()
+	sl.pressed.connect(func() -> void: intent.emit(slm))
+	BVerb.seat(sl, Vector2(80.0, y), Vector2(84.0, 34.0))
+	cell.add_child(sl)
 	return cell
 
 

@@ -280,7 +280,7 @@ func _file(p: Control, o: BOperativeState) -> void:
 	v.add_child(BHqLook.text(tr("+ %d talents any class can learn") % any_n, Palette.paper(), small, ink))
 	v.add_child(HSeparator.new())
 	var c: BCampaignState = gs.c
-	var places: int = gs.K.lv("crewPlaces")
+	var places: int = gs.roster_cap()
 	var after := HBoxContainer.new()
 	var al := BHqLook.text(tr("crew after hire"), Palette.paper(), UiTheme.font_px(UiTheme.BODY), ink)
 	al.size_flags_horizontal = Control.SIZE_EXPAND_FILL

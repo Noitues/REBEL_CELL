@@ -78,11 +78,28 @@ func _left(pg: Control) -> void:
 	pg.add_child(head)
 	var y: float = PAGE_PAD.y + head.size.y + 22.0
 	for ln in [tr("The site is ours. Take one thing from the haul, or leave it."), "%s %d" % [tr("CREDITS"), c.credits],
-			"%s %d / %d" % [tr("CREW"), c.crew.size(), gs.K.lv("crewPlaces")]]:
+			"%s %d / %d" % [tr("CREW"), c.crew.size(), gs.roster_cap()]]:
 		var l: Label = NotebookPieces.pen(String(ln), PEN_PX + 2, pg.size.x - PAGE_PAD.x * 2.0)
 		l.position = Vector2(PAGE_PAD.x, y)
 		pg.add_child(l)
 		y += l.size.y + 10.0
+	if c.crew.size() >= gs.roster_cap():
+		# PRS2: the roster is full: a new operative needs a place, so the page offers to sell one (the offer itself stays)
+		var full: Label = NotebookPieces.pen(tr("ROSTER FULL. Sell an operative to make room, or skip."), PEN_PX, pg.size.x - PAGE_PAD.x * 2.0)
+		full.name = "RosterFull"
+		full.position = Vector2(PAGE_PAD.x, y)
+		pg.add_child(full)
+		y += full.size.y + 8.0
+		var col_w: float = (pg.size.x - PAGE_PAD.x * 2.0) * 0.5
+		for n in c.crew.size():
+			var o: BOperativeState = c.crew[n]
+			var sell: VerbSticker = BVerb.sticker("%s +%d" % [tr("SELL %s") % o.cs.to_upper(), gs.sell_price(o)], VerbSticker.Fill.WHITE, SKIP_PX - 2.0)
+			sell.name = "Move_sell_%d" % o.id
+			sell.set_meta("move", "sell:%d" % o.id)
+			var sm: String = "sell:%d" % o.id
+			sell.pressed.connect(func() -> void: intent.emit(sm))
+			BVerb.seat(sell, Vector2(PAGE_PAD.x + col_w * (n % 2) + 4.0, y + 44.0 * (n / 2)), Vector2(col_w - 12.0, 40.0))
+			pg.add_child(sell)
 	var skip: VerbSticker = BVerb.sticker(tr("SKIP"), VerbSticker.Fill.WHITE, SKIP_PX)
 	skip.name = "Move_nr_skip"
 	skip.set_meta("move", "nr:skip")
@@ -146,9 +163,9 @@ func _row(pg: Control, i: int, e: Dictionary) -> void:
 	var take: VerbSticker = BVerb.sticker(tr("TAKE"), VerbSticker.Fill.YELLOW, TAKE_PX)
 	take.name = "Move_nr_take_%d" % i
 	take.set_meta("move", "nr:take:%d" % i)
-	take.disabled = gs.c.credits < price
+	take.disabled = gs.c.credits < price or (kind == "op" and gs.c.crew.size() >= gs.roster_cap())
 	if take.disabled:
-		UiTip.note(take, tr("Not enough credits."))
+		UiTip.note(take, tr("Roster full: sell an operative.") if kind == "op" and gs.c.crew.size() >= gs.roster_cap() else tr("Not enough credits."))
 	var mv: String = "nr:take:%d" % i
 	take.pressed.connect(func() -> void: intent.emit(mv))
 	BVerb.seat(take, Vector2(row.size.x - 80.0, row.size.y * 0.5 - 4.0), Vector2(124.0, 50.0))

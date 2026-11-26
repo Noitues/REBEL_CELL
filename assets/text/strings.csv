@@ -105,6 +105,8 @@ A slot cannot take that kind.,A slot cannot take that kind.
 A unique payload cannot do that.,A unique sticker cannot do that.
 ABANDON CAMPAIGN,ABANDON CAMPAIGN
 ABANDON RUN,ABANDON RUN
+ACTIVE,ACTIVE
+ACTIVE IN RAIDS,ACTIVE IN RAIDS
 AFTER-ACTION REPORT,AFTER-ACTION REPORT
 AIM,AIM
 AIM (the tag on a pointer),AIM (the tag on a pointer)
@@ -382,6 +384,7 @@ BDoctrineData.b_doctrine_standard.display_name,Standard
 BDoctrineData.b_doctrine_standard.text,The plain column.
 BDoctrineData.b_doctrine_swarm.display_name,Swarm
 BDoctrineData.b_doctrine_swarm.text,Drones replace some Troopers and each Heavy splits into a Bike and 2 Drones: many small units. Bring AUTO and EXPLOSIVE.
+BENCH,BENCH
 BImplantData.b_implant_acidtip.display_name,ACID TIP
 BImplantData.b_implant_acidtip.text,Acid tip: the first sticker each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS).
 BImplantData.b_implant_antibody.display_name,ANTIBODY
@@ -582,6 +585,7 @@ BRBuildData.b_rbuild_lockdown.display_name,Tech lockdown
 BRBuildData.b_rbuild_nest.display_name,Sniper nest
 BRBuildData.b_rbuild_tall.display_name,Merge-tall carry
 BRBuildData.b_rbuild_wide.display_name,Go wide
+BRING INTO THE RAID CREW,BRING INTO THE RAID CREW
 BROKEN,BROKEN
 BRaidLevelData.b_raid_level_easy.display_name,Easy
 BRaidLevelData.b_raid_level_hard.display_name,Hard
@@ -1192,6 +1196,7 @@ Exploit Site (diamond): clearing it gives an Exploit for the Central Server brea
 FALLS,FALLS
 FELL,FELL
 FELL BACK,FELL BACK
+FIELD,FIELD
 FIELD OPERATIONS . VERIFIED,FIELD OPERATIONS . VERIFIED
 FIELD SUPPLY,FIELD SUPPLY
 FIGHT,FIGHT
@@ -1844,6 +1849,7 @@ ON,ON
 ON %s,ON %s
 ON // slip + split,ON // slip + split
 ON AIR,ON AIR
+ON THE BENCH,ON THE BENCH
 ONWARD,ONWARD
 OPEN,OPEN
 OPEN KEY: SHOW ALL,OPEN KEY: SHOW ALL
@@ -1985,6 +1991,7 @@ RESUPPLY,RESUPPLY
 RETAKEN,RETAKEN
 RND,RND
 ROSTER,ROSTER
+"ROSTER FULL. Sell an operative to make room, or skip.","ROSTER FULL. Sell an operative to make room, or skip."
 ROUND %d / %d,ROUND %d / %d
 ROUND %d · %d,ROUND %d · %d
 ROUND %d/%d,ROUND %d/%d
@@ -2015,6 +2022,7 @@ Restart works inside a fight or a raid.,Restart works inside a fight or a raid.
 Restart works only inside a fight or a raid.,Restart works only inside a fight or a raid.
 Resume,Resume
 Rewind,Rewind
+Roster full: sell an operative.,Roster full: sell an operative.
 Router,Router
 Router: a fight,Router: a fight
 Runs,Runs
@@ -2038,6 +2046,8 @@ SECURITY OPERATIONS,SECURITY OPERATIONS
 SEED,SEED
 SEED %d,SEED %d
 SELECTED,SELECTED
+SELL,SELL
+SELL %s,SELL %s
 SELL +%d,SELL +%d
 SEND IT,SEND IT
 SERVER RACK,SERVER RACK
@@ -2051,6 +2061,7 @@ SHOP,SHOP
 SHOTS,SHOTS
 SHOWING ALL LINKS,SHOWING ALL LINKS
 SIGNAL DE-ORBITED,SIGNAL DE-ORBITED
+SIT OUT (BENCH),SIT OUT (BENCH)
 SITE,SITE
 SITE CLAIMED,SITE CLAIMED
 SITES LOST,SITES LOST
@@ -2363,6 +2374,7 @@ The inventory is at its largest.,The inventory is at its largest.
 "The map key: what the icons, colors and lines mean. Point at it or press it to open it; the pad's key button too.","The map key: what the icons, colors and lines mean. Point at it or press it to open it; the pad's key button too."
 The operative's Waves deck and tower (refits included).,The operative's Waves deck and tower (refits included).
 The operative's deck and spinner (hub core and inner ring included).,The operative's deck and spinner (hub core and inner ring included).
+The operative's deck and spinner (hub core and inner ring included.,The operative's deck and spinner (hub core and inner ring included.
 The payload's own rule refuses it.,The sticker's own rule refuses it.
 The raid budget: the credits you brought into this raid. Every purchase here comes out of it; what is left comes home. The CREDITS in the top bar is the campaign bank.,The raid budget: the credits you brought into this raid. Every purchase here comes out of it; what is left comes home. The CREDITS in the top bar is the campaign bank.
 The raid is already running: nobody evacuates at a later stop.,The raid is already running: nobody evacuates at a later stop.
@@ -2555,6 +2567,7 @@ noticed,noticed
 notyet,notyet
 now,now
 offered,offered
+on the bench,on the bench
 or,or
 or skip,or skip
 or skip / reroll $%d,or skip / reroll $%d
