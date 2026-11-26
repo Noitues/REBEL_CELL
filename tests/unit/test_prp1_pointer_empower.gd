@@ -136,6 +136,38 @@ func test_a_protocol_may_define_its_own_empowered_action() -> void:
 	assert_eq(per_hit % 7, 0, "the override's own amount (7) per neighbor")
 
 
+## The golden of the rule: the first fixture fight, three END TURNs with no card played, under the shipped (empowered) rule.
+const GOLDEN_MD5 := "82e3760e5375ae001a3f7ff8b3102c84"
+
+
+func test_golden_three_empty_end_turns() -> void:
+	var s: TakeoverState = _fight(String(keys[0]))
+	for k in 3:
+		if s.outcome != "":
+			break
+		TakeoverResolver.end_turn(s, C)
+	assert_eq(JSON.stringify(TakeoverDigest.of(s, C)).md5_text(), GOLDEN_MD5, "golden digest of the empowered rule")
+
+
+## The no-LLM campaign bot still plays under the empowered rule: fights finish, the campaign moves on (it is not required to win).
+func test_the_flow_bot_still_plays_fights_to_the_end() -> void:
+	var Driver: GDScript = load("res://tests/helpers/b_flow_driver.gd")
+	var gs := BCampaignSession.new_campaign(7)
+	var fights: int = 0
+	var was_fight: bool = false
+	for n in 3000:
+		var in_fight: bool = gs.c.screen == BCampaignState.SCREEN_FIGHT
+		if was_fight and not in_fight:
+			fights += 1
+		was_fight = in_fight
+		if gs.c.screen == BCampaignState.SCREEN_END:
+			break
+		var m: String = Driver.next_move(gs)
+		if m == "" or not bool(gs.move(m)["ok"]):
+			break
+	assert_gt(fights, 2, "the bot finished several fights under the new rule")
+
+
 ## Preview == result and a seeded replay matches, with the empowered rule on every fight of the fixtures.
 func test_forecast_equals_result_and_replays_match() -> void:
 	var fired: int = 0
