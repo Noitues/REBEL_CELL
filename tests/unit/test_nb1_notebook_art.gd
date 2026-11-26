@@ -201,6 +201,41 @@ func test_baked_cover_keeps_the_builds_label_clear_and_is_deterministic() -> voi
 		assert_false((e["rect"] as Rect2).intersects(label), "baked art stays out of the label")
 
 
+## NB1b.2: a dense wall (little black showing): many elements, and every cell of an 8 x 10 grid outside the label box is under
+## some element's box (the strips beside the label too, not only the top and bottom).
+func test_baked_cover_is_dense_and_spread_over_the_whole_front() -> void:
+	var size := Vector2(560.0, 740.0)
+	for seed_i in [11, 23]:
+		var a: Array[Dictionary] = NotebookCover.layout(seed_i, size, true)
+		assert_true(a.size() >= 160, "seed %d: a dense wall, got %d" % [seed_i, a.size()])
+		var label := NotebookCover.label_for(size, true)
+		var empty: int = 0
+		var cells: int = 0
+		for gx in 8:
+			for gy in 10:
+				var cell := Rect2(size.x * float(gx) / 8.0, size.y * float(gy) / 10.0, size.x / 8.0, size.y / 10.0)
+				if cell.intersects(label):
+					continue
+				cells += 1
+				var hit: bool = false
+				for e in a:
+					if (e["rect"] as Rect2).intersects(cell):
+						hit = true
+						break
+				if not hit:
+					empty += 1
+		assert_true(float(empty) / float(cells) <= 0.05, "seed %d: %d of %d cells have no art" % [seed_i, empty, cells])
+
+
+func test_each_notebook_has_its_own_baked_cover() -> void:
+	var r := load("res://assets/ui/notebook/nb_cover_art.png") as Texture2D
+	var ar := load("res://assets/ui/notebook/nb_cover_art_archive.png") as Texture2D
+	assert_not_null(ar)
+	assert_eq(ar.get_size(), r.get_size())
+	assert_ne(ar.get_image().get_data(), r.get_image().get_data(), "ROSTER and ARCHIVE covers differ")
+	assert_ne(NotebookCover.layout(11, Vector2(560.0, 740.0), true), NotebookCover.layout(23, Vector2(560.0, 740.0), true))
+
+
 func test_baked_slot_textures_exist_with_their_sizes() -> void:
 	var cover := load("res://assets/ui/notebook/nb_cover_art.png") as Texture2D
 	assert_not_null(cover)

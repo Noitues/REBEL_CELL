@@ -35,15 +35,19 @@ const LABEL_W_K := 0.76
 const LABEL_H_K := 0.27
 const LABEL_TOP_K := 0.2
 ## Element counts at the design size.
-const TAGS := 34
-const STAMP_COUNT := 4
-const SPLATS := 6
-const STICKERS := 5
-const SCRIBBLES := 6
-const CIRCUITS := 3
+const TAGS := 64
+const PLATES := 24
+const STAMP_COUNT := 6
+const SPLATS := 10
+const STICKERS := 8
+const MINIS := 26
+## Upright words packed into the strips the label leaves at its sides.
+const SIDE_WORDS := 26
+const SCRIBBLES := 8
+const CIRCUITS := 4
 const SCUFFS := 40
 ## Placement tries before an element is dropped, and the keep-clear margin around the label.
-const TRIES := 14
+const TRIES := 40
 const LABEL_MARGIN := 10.0
 ## The centred label of the build's notebook (NotebookLook cover_label_share) the baked cover leaves clear (the big
 ## book's taller label simply covers some art).
@@ -116,8 +120,8 @@ static func layout(p_seed: int, p_size: Vector2, p_baked: bool = false) -> Array
 	var key: int = 0
 	# back to front: scribbles and circuits under, then tags, splats, stamps, die-cut stickers over
 	var plan: Array = [
-		[&"circuit", CIRCUITS], [&"scribble", SCRIBBLES], [&"tag", TAGS], [&"splat", SPLATS],
-		[&"stamp", STAMP_COUNT], [&"sticker", STICKERS],
+		[&"plate", PLATES], [&"side", SIDE_WORDS], [&"circuit", CIRCUITS], [&"scribble", SCRIBBLES], [&"tag", TAGS], [&"splat", SPLATS],
+		[&"stamp", STAMP_COUNT], [&"mini", MINIS], [&"sticker", STICKERS],
 	]
 	for entry in plan:
 		var kind: StringName = entry[0]
@@ -127,6 +131,10 @@ static func layout(p_seed: int, p_size: Vector2, p_baked: bool = false) -> Array
 			if not e.is_empty():
 				out.append(e)
 	return out
+
+
+static func _half_extent(box: Vector2, rot: float) -> Vector2:
+	return Vector2(absf(cos(rot)) * box.x + absf(sin(rot)) * box.y, absf(sin(rot)) * box.x + absf(cos(rot)) * box.y) * 0.5
 
 
 static func _place(p_seed: int, key: int, kind: StringName, front: Rect2, keep: Rect2, u: float) -> Dictionary:
@@ -139,8 +147,16 @@ static func _place(p_seed: int, key: int, kind: StringName, front: Rect2, keep: 
 		&"tag":
 			text = WORDS[NbHash.index(p_seed, key * 13 + 3, WORDS.size())]
 			var big: float = NbHash.unit(p_seed, key * 13 + 4)
-			s = (16.0 + big * big * 30.0) * u
+			s = (13.0 + big * big * 32.0) * u
 			box = Vector2(float(text.length()) * s * 0.5, s * 1.1)
+		&"plate", &"side":
+			text = WORDS[NbHash.index(p_seed, key * 13 + 3, WORDS.size())]
+			s = NbHash.range_f(p_seed, key * 13 + 4, 15.0, 27.0) * u * (0.62 if kind == &"side" else 1.0)
+			box = Vector2(float(text.length()) * s * 0.52 + s * 1.2, s * 1.7)
+			rot = deg_to_rad(NbHash.range_f(p_seed, key * 13 + 2, -40.0, 40.0))
+		&"mini":
+			s = NbHash.range_f(p_seed, key * 13 + 5, 17.0, 30.0) * u
+			box = Vector2(s * 2.2, s * 2.2)
 		&"stamp":
 			text = STAMPS[NbHash.index(p_seed, key * 13 + 3, STAMPS.size())]
 			s = 17.0 * u
@@ -151,7 +167,7 @@ static func _place(p_seed: int, key: int, kind: StringName, front: Rect2, keep: 
 			box = Vector2(s * 2.4, s * 2.4 + 70.0 * u)
 			rot = 0.0
 		&"sticker":
-			s = NbHash.range_f(p_seed, key * 13 + 5, 54.0, 84.0) * u
+			s = NbHash.range_f(p_seed, key * 13 + 5, 28.0, 44.0) * u
 			box = Vector2(s * 2.2, s * 2.2)
 		&"scribble":
 			s = NbHash.range_f(p_seed, key * 13 + 5, 60.0, 130.0) * u
@@ -159,8 +175,12 @@ static func _place(p_seed: int, key: int, kind: StringName, front: Rect2, keep: 
 		_:
 			s = NbHash.range_f(p_seed, key * 13 + 5, 70.0, 120.0) * u
 			box = Vector2(s * 1.6, s * 1.3)
-	var half := (Vector2(absf(cos(rot)) * box.x + absf(sin(rot)) * box.y, absf(sin(rot)) * box.x + absf(cos(rot)) * box.y)) * 0.5
+	var half := _half_extent(box, rot)
+	var base_rot: float = rot
+	var base_half: Vector2 = half
 	for t in TRIES:
+		rot = base_rot
+		half = base_half
 		# the first try follows the R2 low-discrepancy sequence (an even spread over the cover), later tries are hashed
 		var ux: float = NbHash.unit(p_seed, key * 131 + t * 2)
 		var uy: float = NbHash.unit(p_seed, key * 131 + t * 2 + 1)
@@ -170,10 +190,19 @@ static func _place(p_seed: int, key: int, kind: StringName, front: Rect2, keep: 
 			uy = fposmod(o * 0.5 + float(key) * 0.5698402910, 1.0)
 		var px: float = front.position.x + half.x + ux * maxf(front.size.x - half.x * 2.0, 1.0)
 		var py: float = front.position.y + half.y + uy * maxf(front.size.y - half.y * 2.0, 1.0)
+		if kind == &"side" or t % 2 == 1:
+			# every other try looks beside the label (the strips its sides leave), so the whole cover fills, not just top and bottom
+			# (words stand upright along it: they are wider than the strip is)
+			if kind == &"tag" or kind == &"plate" or kind == &"side":
+				rot = (PI * 0.5 if t % 4 == 1 else -PI * 0.5) + NbHash.range_f(p_seed, key * 131 + t, -0.18, 0.18)
+				half = _half_extent(box, rot)
+				px = front.position.x + half.x + ux * maxf(front.size.x - half.x * 2.0, 1.0)
+			py = clampf(keep.position.y + uy * keep.size.y, front.position.y + half.y, front.end.y - half.y)
 		var r := Rect2(Vector2(px, py) - half, half * 2.0)
 		if r.intersects(keep):
 			continue
-		return {"kind": kind, "pos": Vector2(px, py), "rot": rot, "s": s, "col": col, "text": text, "rect": r, "key": key, "box": box}
+		var out_kind: StringName = (&"tag" if key % 2 == 0 else &"plate") if kind == &"side" else kind
+		return {"kind": out_kind, "pos": Vector2(px, py), "rot": rot, "s": s, "col": col, "text": text, "rect": r, "key": key, "box": box}
 	return {}
 
 
@@ -277,8 +306,10 @@ func _draw_element(e: Dictionary, u: float) -> void:
 			_draw_stamp(e["text"], s, col, u)
 		&"splat":
 			_draw_splat(s, col, key, u)
-		&"sticker":
+		&"sticker", &"mini":
 			_draw_sticker(s, col, key, u)
+		&"plate":
+			_draw_plate(e["text"], s, col, key, u)
 		&"scribble":
 			_draw_scribble(s, col, key, u)
 		_:
@@ -294,14 +325,28 @@ func _draw_tag(text: String, s: float, col: Color, key: int, u: float) -> void:
 	draw_string_outline(f, o, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(fs * 0.34), Color(col, 0.22))
 	draw_string_outline(f, o, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(int(fs * 0.16), 3), NbPalette.N_0p03_0p02_0p06_1p0)
 	draw_string(f, o, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
-	# a few spray drips off the bigger tags
-	if fs >= int(30.0 * u):
-		var n: int = 1 + NbHash.index(cover_seed, key * 5 + 1, 3)
+	# spray drips off most tags (more off the bigger ones)
+	if fs >= int(18.0 * u):
+		var n: int = 1 + NbHash.index(cover_seed, key * 5 + 1, 3) + (1 if fs >= int(30.0 * u) else 0)
 		for i in n:
 			var dx: float = -w * 0.5 + w * NbHash.range_f(cover_seed, key * 5 + 10 + i, 0.1, 0.9)
 			var dl: float = fs * NbHash.range_f(cover_seed, key * 5 + 20 + i, 0.3, 0.9)
 			draw_line(Vector2(dx, o.y - fs * 0.1), Vector2(dx, o.y + dl), col, maxf(2.0, fs * 0.07))
 			draw_circle(Vector2(dx, o.y + dl), maxf(2.0, fs * 0.06), col)
+
+
+## A flat neon slab (a paper tag / tape label) with the word in dark ink and a dark rim: it fills the gaps under the tags.
+func _draw_plate(text: String, s: float, col: Color, key: int, u: float) -> void:
+	var f := GraffitiTitle.face()
+	var fs: int = maxi(int(s), 8)
+	var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var r := Rect2(-w * 0.5 - s * 0.6, -s * 0.85, w + s * 1.2, s * 1.7)
+	draw_rect(Rect2(r.position + Vector2(3.0 * u, 4.0 * u), r.size), NbPalette.N_0_0_0_0p5)
+	draw_rect(r, col)
+	draw_rect(r, NbPalette.N_0p03_0p02_0p06_1p0, false, maxf(2.0, 2.5 * u))
+	draw_string(f, Vector2(-w * 0.5, fs * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, NbPalette.N_0p03_0p02_0p06_1p0)
+	if NbHash.unit(cover_seed, key * 3) > 0.5:  # a strip of tape on one corner
+		draw_rect(Rect2(r.end.x - s * 0.9, r.position.y - s * 0.2, s * 1.1, s * 0.5), Color(NbPalette.H_F4F1E8, 0.55))
 
 
 func _draw_stamp(text: String, s: float, col: Color, u: float) -> void:
