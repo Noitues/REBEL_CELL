@@ -62,8 +62,9 @@ const CELL_GAP_DEG := 1.2
 const DRIFT_PX := 40.0
 const JITTER := 0.25
 ## Flying bits: count, glyph px, the share of the beat they fly in and their stagger.
-const FLY_BITS := 10
-const BIT_PX := 15
+const FLY_BITS := 14
+const BIT_PX := 17
+const BIT_EDGE_PX := 4
 const FLY_SHARE := 0.6
 const FLY_LAG := 0.35
 ## The shimmer's band width (share of the wedge) and its peak alpha; the shatter's bits (count, px, drift, fall).
@@ -598,7 +599,12 @@ func _cell_mid(i: int, r: int, c: int) -> Vector2:
 
 
 func _bit(at: Vector2, seed: int, k: int, col: Color, px: int = BIT_PX) -> void:
-	draw_string(Palette.mono(), at - Vector2(px * 0.3, -px * 0.35), DefaceDraw.bit_glyph(seed, k), HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
+	var p: Vector2 = at - Vector2(px * 0.3, -px * 0.35)
+	var g: String = DefaceDraw.bit_glyph(seed, k)
+	var edge: Color = Palette.NIGHT_STREET
+	edge.a = col.a
+	draw_string_outline(Palette.mono(), p, g, HORIZONTAL_ALIGNMENT_LEFT, -1, px, BIT_EDGE_PX, edge)  # reads on vinyl and enamel
+	draw_string(Palette.mono(), p, g, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
 
 
 ## 1. Attack: the source wedge turns toward the target and lunges, bumps it (sparks at the impact edge), bounces, returns.
