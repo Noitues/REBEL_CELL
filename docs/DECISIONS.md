@@ -16985,3 +16985,16 @@ CB19 (hub rings) was already built in PTS1 / PTK1. Briefs in docs/handoff/playte
   campaign golden's recorded moves) ran without `TakeoverFightConfig.proto_replay`, so after PTB1's mid-turn reshuffle (CB28) the recorded
   fight play `play:1@4` was refused and the later stop dictionaries were never built. Fix: before_all sets proto_replay = true, after_all clears
   it, as the other legacy goldens do. No golden re-recorded.
+
+## 2026-11-26 Designer rulings: pointers B, netrun reward, bench, bots
+Designer 2026-11-26, on the PRP1 / PRS1 sheets:
+- Pointers: "Option B for the wedges all acting and pointers twice. Only the pointers is too limited, and doubling that is just
+  strange." Ruling: every own wedge acts every turn (its normal action, once); a pointed own wedge acts twice (its action fires
+  two times, not a doubled number). Supersedes the PRP1 "x2 numbers" default. Built in PRP2.
+- Netrun-complete reward (HQ9): "Always include operative even if roster full. User can sell operatives for credits to make room."
+  The offer always holds at least one operative; operatives can be sold for credits.
+- Bench: "recommend we have a bench of operatives like say 6 but only 4 can be active in a raid. Allows for potentially some bench
+  passive powers to be built." Roster cap 6 (config), at most 4 active in a raid (config); bench passives are a later design, not built.
+- Offer scaling: "Offer should not scale unless we find balance is needed for it to. Prefer not though." No tier scaling.
+- Bots: "Bots have no traits." Raid bots carry no traits (level + weapon only).
+PRS2 builds the reward, sell, bench and bot items.
