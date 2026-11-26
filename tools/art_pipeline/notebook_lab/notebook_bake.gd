@@ -1,12 +1,13 @@
 extends Node
 ## NB1: bakes the notebook kit's texture slots (A-202: drawn by Godot code, baked by this tool, PNGs committed):
-##   assets/ui/notebook/nb_cover_art.png      NotebookLook.cover_art_path   (ROSTER cover body, no spine, label left clear)
+##   assets/ui/notebook/nb_cover_art.png      NotebookLook.cover_art_path   (ROSTER cover body, no spine, label left clear; NB1e: an OPTIONAL
+##                                            cache of `NotebookCover.generate`, never the source: with the path empty the cover is generated)
 ##   assets/ui/notebook/nb_cover_art_archive.png   the ARCHIVE cover (same path + "_archive", see NB1b patch)
 ##   assets/ui/notebook/nb_chip_<way>.png     NotebookLook.chip_art_path    (one per colourway: green blue magenta gold)
 ##   assets/ui/notebook/nb_photo_frame.png    NotebookLook.photo_frame_path (the instant-photo card, window left dark)
 ## Needs the real renderer (windowed, from a worktree, holding D:/rc_tmp/critic/godot_slot3.lock):
 ##   python tools/run_windowed.py --log <log> --timeout 300 -- res://tools/art_pipeline/notebook_lab/notebook_bake.tscn
-## Same code = same images (NbHash).
+## User arg --covers-only bakes just the two covers. Same code = same images (NbHash).
 
 const DIR := "res://assets/ui/notebook/"
 const COVER_SIZE := Vector2i(560, 740)
@@ -27,11 +28,16 @@ func _ready() -> void:
 
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
+	var covers_only: bool = OS.get_cmdline_user_args().has("--covers-only")
 	# NB1b: one cover per notebook (ROSTER = nb_cover_art, ARCHIVE = nb_cover_art_archive; seeds differ)
 	for entry in [["nb_cover_art", COVER_SEED], ["nb_cover_art_archive", COVER_SEED_ARCHIVE]]:
 		var cover := NotebookCover.new(int(entry[1]), Vector2(COVER_SIZE))
 		cover.baked = true
 		await _bake(cover, COVER_SIZE, String(entry[0]))
+	if covers_only:
+		print("NOTEBOOK_BAKE done (covers only)")
+		get_tree().quit(0)
+		return
 	for i in WAYS.size():
 		var chip := NbChip.new(i as NbChip.Colourway, Vector2(CHIP_PX, CHIP_PX))
 		chip.chip_seed = i + 1

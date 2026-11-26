@@ -2,8 +2,8 @@ class_name GraffitiTitle
 extends Control
 ## NB1: the notebook's graffiti title (ROSTER, ARCHIVE, operative names, section headers). Sedgwick
 ## Ave Display (OFL) in the wildstyle-lite form of `GraffitiPaint` (NB1c: this node draws through it, so the node and the
-## draw-callback path look the same): pink -> cyan fill, white ring, near-black outline, block extrusion, flourishes, and
-## running-paint drips in the outline's colour. Godot effects only (A-202). Same text + same seed = same picture (NbHash).
+## draw-callback path look the same): pink -> cyan fill, white ring, near-black outline, block extrusion, and
+## clumped running-paint drips in the outline's colour (no stars: NB1e). Godot effects only (A-202). Same text + same seed = same picture (NbHash).
 ##
 ## Slot API (the swap for a drip-lettered title): `GraffitiTitle.new(text, font_size, seed)`; set
 ## `text` / `font_size` / `drip_seed` (the control resizes itself), or `fit_width(w)` to fit a label.
@@ -18,25 +18,33 @@ const OUTLINE_WHITE := NbPalette.H_FFFFFF
 ## Outline widths as a share of the font size: the white ring and the dark ring outside it.
 const WHITE_K := 0.03
 const DARK_K := 0.085
-## Drips: count scales with the letters (see `drips_for`), length (share of the font size),
-## width at the letter (share), tip radius (share of the drip's width).
-## NB1d: per letter, one drip below the first share, two below the second, else three (about 1.8 a letter); the anchor range.
-const DRIP_PER_LETTER_SHARE := Vector2(0.35, 0.85)
+## Drips (NB1e): clumps. A letter hangs nothing, a single drip, or a CLUMP of 2-4 drips side by side (varied lengths: one lead
+## and shorter neighbours); more drips in all than NB1d, thin, in the outline colour, with a small bead.
+const DRIP_NONE_SHARE := 0.06
+const DRIP_SINGLE_SHARE := 0.18
+## Clump size by hash share: two below the first, three below the second, else four.
+const CLUMP_TWO_SHARE := 0.3
+const CLUMP_THREE_SHARE := 0.7
+## A clump's root spacing (anchor units, 0-1 across the letter) and the range roots may take.
+const CLUMP_GAP := Vector2(0.13, 0.2)
 const DRIP_ANCHOR := Vector2(0.14, 0.86)
-const DRIP_MIN_PER_LETTER := 1.5
-## NB1c: running paint. Lengths are short (about half the drips), medium, or a few long, as a share of the font size.
+## Lengths (share of the font size): the lead drip of a clump (or a single) is short, medium, or a few long; the neighbours
+## are LEAD_NEIGHBOUR times it.
 const DRIP_LEN_K := Vector2(0.14, 1.0)
 const DRIP_SHORT_K := Vector2(0.14, 0.3)
 const DRIP_MID_K := Vector2(0.3, 0.55)
 const DRIP_LONG_K := Vector2(0.7, 1.0)
 const DRIP_SHORT_SHARE := 0.55
 const DRIP_MID_SHARE := 0.88
+const LEAD_NEIGHBOUR := Vector2(0.3, 0.78)
 ## Drip width (share of the font size) = the neck; the root at the letter flares to ROOT times it, the bead at the end is TIP
-## times it in radius.
-const DRIP_W_K := 0.05
+## times it in radius (NB1e: smaller beads).
+const DRIP_W_K := 0.045
 const DRIP_ROOT_K := 3.0
 const DRIP_NECK_K := 0.9
-const DRIP_TIP_K := 1.4
+const DRIP_TIP_K := 0.85
+## Room left around the lettering for its outline (share of the font size).
+const PAD_K := 0.03
 
 var text: String = "":
 	set(v):
@@ -78,44 +86,32 @@ func fit_width(w: float) -> void:
 
 
 ## The drips for a text: [[letter index, length px, anchor 0-1 across the letter], ...] in letter order, then left to right.
-## NB1d: about 1.5-2 drips per letter (DRIP_PER_LETTER_SHARE: one, two or three roots on a letter), the roots spread along the letter's
-## bottom (a letter's drips share its width in equal slots, jittered), lengths mostly short, some mid, a few long.
-## Pure: the same (text, size, seed) always gives the same list.
+## NB1e: per letter nothing, a single drip, or a clump of 2-4 roots close together (CLUMP_GAP) with one lead drip (short, mostly;
+## sometimes mid or long) and shorter neighbours. Pure: the same (text, size, seed) always gives the same list.
 static func drips_for(p_text: String, p_size: int, p_seed: int) -> Array:
 	var out: Array = []
-	var letters: Array[int] = []
-	var counts: Dictionary = {}
-	var total: int = 0
 	for i in p_text.length():
 		if p_text[i] == " " or p_text[i] == "
 ":
 			continue
 		var pick: float = NbHash.unit(p_seed, i * 7 + 1)
-		letters.append(i)
-		counts[i] = 1 if pick < DRIP_PER_LETTER_SHARE.x else (2 if pick < DRIP_PER_LETTER_SHARE.y else 3)
-		total += int(counts[i])
-	# a short word never falls under DRIP_MIN_PER_LETTER: the single-drip letters with the lowest hash get a second drip
-	var ranked: Array[int] = letters.duplicate()
-	ranked.sort_custom(func(x: int, y: int) -> bool:
-		var hx: float = NbHash.unit(p_seed, x * 7 + 1)
-		var hy: float = NbHash.unit(p_seed, y * 7 + 1)
-		return hx < hy if hx != hy else x < y)
-	for i in ranked:
-		if float(total) >= DRIP_MIN_PER_LETTER * float(letters.size()):
-			break
-		if int(counts[i]) == 1:
-			counts[i] = 2
-			total += 1
-	for i in letters:
-		var n: int = counts[i]
+		if pick < DRIP_NONE_SHARE:
+			continue
+		var n: int = 1
+		if pick >= DRIP_SINGLE_SHARE:
+			var cp: float = NbHash.unit(p_seed, i * 7 + 5)
+			n = 2 if cp < CLUMP_TWO_SHARE else (3 if cp < CLUMP_THREE_SHARE else 4)
+		var cls: float = NbHash.unit(p_seed, i * 7 + 4)
+		var band: Vector2 = DRIP_SHORT_K if cls < DRIP_SHORT_SHARE else (DRIP_MID_K if cls < DRIP_MID_SHARE else DRIP_LONG_K)
+		var lead: float = NbHash.range_f(p_seed, i * 7 + 2, band.x, band.y)
+		var lead_j: int = NbHash.index(p_seed, i * 7 + 6, n)
+		var gap: float = NbHash.range_f(p_seed, i * 7 + 3, CLUMP_GAP.x, CLUMP_GAP.y)
+		var span: float = gap * float(n - 1)
+		var c: float = clampf(NbHash.range_f(p_seed, i * 7 + 8, 0.4, 0.6), DRIP_ANCHOR.x + span * 0.5, DRIP_ANCHOR.y - span * 0.5)
 		for j in n:
-			var k: int = i * 7 + j * 29
-			var cls: float = NbHash.unit(p_seed, k + 4)
-			var band: Vector2 = DRIP_SHORT_K if cls < DRIP_SHORT_SHARE else (DRIP_MID_K if cls < DRIP_MID_SHARE else DRIP_LONG_K)
-			var len_px: float = NbHash.range_f(p_seed, k + 2, band.x, band.y) * float(p_size)
-			var slot: float = (float(j) + 0.5) / float(n)
-			var anchor: float = clampf(slot + NbHash.range_f(p_seed, k + 3, -0.5, 0.5) * 0.6 / float(n), DRIP_ANCHOR.x, DRIP_ANCHOR.y)
-			out.append([i, len_px, anchor])
+			var k: float = lead if j == lead_j else clampf(lead * NbHash.range_f(p_seed, i * 29 + j * 3 + 100, LEAD_NEIGHBOUR.x, LEAD_NEIGHBOUR.y), DRIP_LEN_K.x, DRIP_LEN_K.y)
+			var anchor: float = clampf(c - span * 0.5 + gap * float(j), DRIP_ANCHOR.x, DRIP_ANCHOR.y)
+			out.append([i, k * float(p_size), anchor])
 	return out
 
 
@@ -177,7 +173,7 @@ func _relayout() -> void:
 	var ring: float = rings.x + rings.y
 	var p: float = float(font_size)
 	# room for the flourishes (up and out at the ends) and the extrusion (down and right)
-	_pad = Vector2(ring + p * GraffitiPaint.SPIKE_K, ring + p * GraffitiPaint.SPIKE_K * 0.5)
+	_pad = Vector2(ring + p * PAD_K, ring + p * PAD_K)
 	var tip: float = p * DRIP_W_K * DRIP_TIP_K + ring
 	var ext: Vector2 = GraffitiPaint.EXTRUDE_STEP_K * p * float(GraffitiPaint.EXTRUDE_STEPS)
 	var bottom_extra: float = maxf(ext.y, longest + tip - f.get_descent(font_size))

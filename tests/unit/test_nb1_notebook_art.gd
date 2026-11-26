@@ -39,22 +39,46 @@ func test_drips_are_controlled() -> void:
 			assert_true(float(d[2]) >= GraffitiTitle.DRIP_ANCHOR.x - 0.001 and float(d[2]) <= GraffitiTitle.DRIP_ANCHOR.y + 0.001, "%s: anchored inside the letter" % word)
 
 
-## NB1d.1: about 1.5-2 drips per letter, roots spread along each letter's bottom (two drips on one letter are apart).
-func test_drips_are_about_one_and_a_half_to_two_per_letter() -> void:
-	for word in ["ROSTER", "ARCHIVE"]:
-		var drips: Array = GraffitiTitle.drips_for(word, 100, NbHash.seed_of(word))  # the seed the cover title draws with
-		var per: float = float(drips.size()) / float(word.length())
-		assert_true(per >= 1.4 and per <= 2.2, "%s: %.2f drips a letter (%d)" % [word, per, drips.size()])
+## NB1e.5: drips come in clumps (2-4 roots side by side on one letter, varied lengths) plus a few singles, and there are more of them
+## than NB1d's 9 (ROSTER) / 12 (ARCHIVE); the roots of a clump are apart but close.
+func test_drips_clump_and_there_are_more_of_them() -> void:
+	assert_true(GraffitiTitle.drips_for("ROSTER", 100, NbHash.seed_of("ROSTER")).size() >= 12, "ROSTER has more drips than NB1d's 9")
+	assert_true(GraffitiTitle.drips_for("ARCHIVE", 100, NbHash.seed_of("ARCHIVE")).size() >= 15, "ARCHIVE has more drips than NB1d's 12")
+	var clumps: int = 0
+	var singles: int = 0
+	var sizes: Dictionary = {}
+	for seed_i in 40:
+		var drips: Array = GraffitiTitle.drips_for("BREAKER", 100, seed_i)
+		var per: Dictionary = {}
+		for d in drips:
+			per[int(d[0])] = int(per.get(int(d[0]), 0)) + 1
+		for i in per:
+			var n: int = per[i]
+			assert_true(n >= 1 and n <= 4, "a letter hangs 1-4 drips")
+			sizes[n] = true
+			if n >= 2:
+				clumps += 1
+			else:
+				singles += 1
 		for x in drips.size():
 			for y in range(x + 1, drips.size()):
 				if drips[x][0] == drips[y][0]:
-					assert_true(absf(float(drips[x][2]) - float(drips[y][2])) >= 0.08, "%s: two roots on one letter are apart" % word)
-	var total: int = 0
-	var letters: int = 0
-	for seed_i in 60:
-		total += GraffitiTitle.drips_for("BREAKER", 100, seed_i).size()
-		letters += 7
-	assert_true(float(total) / float(letters) >= 1.5 and float(total) / float(letters) <= 2.1, "on average 1.5-2 a letter (%d / %d)" % [total, letters])
+					var gap: float = absf(float(drips[x][2]) - float(drips[y][2]))
+					assert_true(gap >= GraffitiTitle.CLUMP_GAP.x - 0.001, "the roots of a clump are apart")
+					assert_true(gap <= GraffitiTitle.CLUMP_GAP.y * 3.0 + 0.001, "and close (a clump, not a spread)")
+	assert_true(clumps > singles and singles > 0, "mostly clumps, a few singles (%d / %d)" % [clumps, singles])
+	assert_true(sizes.has(2) and sizes.has(3) and sizes.has(4), "clumps of two, three and four")
+	var lens: Dictionary = {}
+	for d in GraffitiTitle.drips_for("ARCHIVE", 100, 5):
+		lens[snappedf(float(d[1]), 0.5)] = true
+	assert_true(lens.size() >= 6, "the lengths vary within a title")
+
+
+## NB1e.5: no stars, sparkles or spike flourishes are drawn on a title.
+func test_title_has_no_stars() -> void:
+	var src: String = FileAccess.get_file_as_string("res://scripts/ui/kit/notebook_art/graffiti_paint.gd")
+	for banned in ["_sparkles", "_flourishes", "_spike(", "SPARKLES"]:
+		assert_false(src.contains(banned), "graffiti_paint has no %s" % banned)
 
 
 func test_title_node_follows_its_text_and_is_deterministic() -> void:
@@ -99,26 +123,33 @@ func test_hash_is_stable_and_in_range() -> void:
 func test_cover_layout_is_deterministic_and_keeps_the_label_clear() -> void:
 	var size := Vector2(560.0, 740.0)
 	var a: Array[Dictionary] = NotebookCover.layout(11, size)
-	var b: Array[Dictionary] = NotebookCover.layout(11, size)
-	assert_eq(a, b, "same seed + size = same cover")
+	assert_eq(a, NotebookCover.layout(11, size), "same seed + size = same cover")
 	assert_ne(a, NotebookCover.layout(12, size), "another seed, another cover")
-	assert_true(a.size() >= 30, "a dense sticker-bomb, got %d elements" % a.size())
+	assert_true(a.size() >= 25, "a cover of pieces, got %d" % a.size())
 	var label := NotebookCover.label_for(size)
-	var kinds: Dictionary = {}
 	for e in a:
-		kinds[e["kind"]] = true
 		assert_false((e["rect"] as Rect2).intersects(label), "%s element stays out of the label box" % e["kind"])
-	for k in [&"tag", &"splat", &"sticker", &"stamp", &"scribble", &"circuit"]:
-		assert_true(kinds.has(k), "the cover has %s" % k)
+	var kinds: Dictionary = {}
+	for e in NotebookCover.layout(11, size, true):
+		kinds[e["kind"]] = true
+	for k in [&"tag", &"letter", &"motif", &"sticker", &"splat"]:
+		assert_true(kinds.has(k), "the generated cover has %s" % k)
 
 
-func test_cover_tags_use_game_words_only() -> void:
+func test_cover_words_are_game_words_and_never_repeat() -> void:
 	for seed_i in [1, 2, 3, 11, 24]:
-		for e in NotebookCover.layout(seed_i, NotebookCover.DESIGN_SIZE):
+		var seen: Dictionary = {}
+		for e in NotebookCover.layout(seed_i, NotebookCover.DESIGN_SIZE, true):
 			var t: String = e["text"]
 			if t == "":
 				continue
+			if e["kind"] == &"letter":
+				assert_true(NotebookCover.LETTERS.has(t) or NotebookCover.LETTER_TAGS.has(t), "%s is a listed letter or tag" % t)
+				continue
 			assert_true(NotebookCover.WORDS.has(t) or NotebookCover.STAMPS.has(t), "%s is a listed game word" % t)
+			if e["kind"] != &"stamp":
+				assert_false(seen.has(t), "seed %d: %s shows once" % [seed_i, t])
+				seen[t] = true
 	for w in NotebookCover.WORDS:
 		for banned in BANNED_WORDS:
 			assert_false(w.contains(banned), "no placeholder word %s" % w)
@@ -212,53 +243,41 @@ func test_baked_cover_keeps_the_builds_label_clear_and_is_deterministic() -> voi
 	var size := Vector2(560.0, 740.0)
 	var a: Array[Dictionary] = NotebookCover.layout(11, size, true)
 	assert_eq(a, NotebookCover.layout(11, size, true))
-	assert_true(a.size() > NotebookCover.layout(11, size, false).size(), "the baked cover is denser")
 	var label := NotebookCover.label_for(size, true)
 	assert_almost_eq(label.size.x / size.x, NotebookCover.BAKED_LABEL_SHARE.x, 0.001)
 	for e in a:
 		assert_false((e["rect"] as Rect2).intersects(label), "baked art stays out of the label")
 
 
-## NB1b.2: a dense wall (little black showing): many elements, and every cell of an 8 x 10 grid outside the label box is under
-## some element's box (the strips beside the label too, not only the top and bottom).
-func test_baked_cover_is_dense_and_spread_over_the_whole_front() -> void:
+## NB1e.1: the whole cover is generated by code from (book, seed): the layout and its signature are pure functions, another seed
+## is another layout, and the cover needs no image file (cover_art_path may stay empty; the PNGs are only a cache of this generator).
+func test_cover_is_generated_by_code_from_the_seed() -> void:
 	var size := Vector2(560.0, 740.0)
-	for seed_i in [11, 24]:
-		var a: Array[Dictionary] = NotebookCover.layout(seed_i, size, true)
-		assert_true(a.size() >= 160, "seed %d: a dense wall, got %d" % [seed_i, a.size()])
-		var label := NotebookCover.label_for(size, true)
-		var empty: int = 0
-		var cells: int = 0
-		for gx in 8:
-			for gy in 10:
-				var cell := Rect2(size.x * float(gx) / 8.0, size.y * float(gy) / 10.0, size.x / 8.0, size.y / 10.0)
-				if cell.intersects(label):
-					continue
-				cells += 1
-				var hit: bool = false
-				for e in a:
-					if (e["rect"] as Rect2).intersects(cell):
-						hit = true
-						break
-				if not hit:
-					empty += 1
-		assert_true(float(empty) / float(cells) <= 0.05, "seed %d: %d of %d cells have no art" % [seed_i, empty, cells])
+	assert_eq(NotebookCover.signature(11, size), NotebookCover.signature(11, size), "same (book, seed) = same signature")
+	var sigs: Dictionary = {}
+	for seed_i in [11, 13, 17, 19, 23, 29]:
+		sigs[NotebookCover.signature(seed_i, size)] = true
+	assert_eq(sigs.size(), 6, "different seeds, different covers")
+	assert_eq(NotebookCover.seed_for("ROSTER", false), NotebookCover.seed_for("ROSTER", false))
+	assert_ne(NotebookCover.seed_for("ROSTER", false), NotebookCover.seed_for("ARCHIVE", true))
+	assert_ne(NotebookCover.lead_palette(NotebookCover.seed_for("ROSTER", false)), NotebookCover.lead_palette(NotebookCover.seed_for("ARCHIVE", true)), "the two books lead with different colours")
+	var src: String = FileAccess.get_file_as_string("res://scripts/ui/kit/notebook_art/notebook_cover.gd")
+	assert_false(src.contains("preload(") or src.contains("res://assets"), "the cover loads no image")
 
 
-## NB1d.3: the wall fills edge to edge: on a finer grid (16 x 20) outside the label no more than 2 % of the cells are bare of art,
-## counting an element's ink (its box shrunk to FILL_INK), not the whole box; the label box stays clear.
-func test_baked_cover_fills_edge_to_edge() -> void:
+## NB1e.3: clutter like the references: on a finer grid (16 x 20) outside the label the share of cells with no piece's ink is a BAND
+## (dark cover shows between the pieces, but no big empty areas), and no empty cluster of cells is large.
+func test_generated_cover_density_is_a_band_with_no_big_hole() -> void:
 	var size := Vector2(560.0, 740.0)
 	var label := NotebookCover.label_for(size, true)
-	for seed_i in [11, 24]:
+	for seed_i in [11, 24, 13, 17]:
 		var a: Array[Dictionary] = NotebookCover.layout(seed_i, size, true)
 		var ink: Array[Rect2] = []
 		for e in a:
 			var r: Rect2 = e["rect"]
-			assert_false(r.intersects(label), "seed %d: the label stays clear" % seed_i)
 			var k: float = (1.0 - NotebookCover.FILL_INK) * 0.5
 			ink.append(r.grow_individual(-r.size.x * k, -r.size.y * k, -r.size.x * k, -r.size.y * k))
-		var empty: int = 0
+		var bare: Dictionary = {}
 		var cells: int = 0
 		for gx in 16:
 			for gy in 20:
@@ -272,8 +291,63 @@ func test_baked_cover_fills_edge_to_edge() -> void:
 						hit = true
 						break
 				if not hit:
-					empty += 1
-		assert_true(float(empty) / float(cells) <= 0.02, "seed %d: %d of %d finer cells bare" % [seed_i, empty, cells])
+					bare[Vector2i(gx, gy)] = true
+		var share: float = float(bare.size()) / float(cells)
+		assert_true(share >= 0.08 and share <= 0.36, "seed %d: %.2f of the cells bare (a band, not a wall)" % [seed_i, share])
+		# the largest 4-connected group of bare cells
+		var worst: int = 0
+		var seen: Dictionary = {}
+		for c in bare:
+			if seen.has(c):
+				continue
+			var stack: Array[Vector2i] = [c]
+			seen[c] = true
+			var n: int = 0
+			while not stack.is_empty():
+				var cur: Vector2i = stack.pop_back()
+				n += 1
+				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var nx: Vector2i = cur + d
+					if bare.has(nx) and not seen.has(nx):
+						seen[nx] = true
+						stack.append(nx)
+			worst = maxi(worst, n)
+		assert_true(worst <= 9, "seed %d: the biggest bare patch is %d cells" % [seed_i, worst])
+
+
+## NB1e.2: the mix by box area is about words 35 %, motifs 30 %, stickers 15 %, coloured letters 20 %; at least 8 motifs exist and a
+## cover shows several different ones.
+func test_generated_cover_mix_and_motif_library() -> void:
+	assert_true(NbMotifs.COUNT >= 8 and NbMotifs.NAMES.size() == NbMotifs.COUNT, "a motif library of at least 8")
+	var size := Vector2(560.0, 740.0)
+	var ids: Dictionary = {}
+	for seed_i in [11, 24, 13, 17, 31, 40]:
+		var a: Array[Dictionary] = NotebookCover.layout(seed_i, size, true)
+		var mix: Dictionary = NotebookCover.mix_of(a)
+		assert_true(absf(float(mix[&"word"]) - 0.35) <= 0.09, "seed %d: words %.2f" % [seed_i, float(mix[&"word"])])
+		assert_true(absf(float(mix[&"motif"]) - 0.30) <= 0.1, "seed %d: motifs %.2f" % [seed_i, float(mix[&"motif"])])
+		assert_true(absf(float(mix[&"sticker"]) - 0.15) <= 0.08, "seed %d: stickers %.2f" % [seed_i, float(mix[&"sticker"])])
+		assert_true(absf(float(mix[&"letter"]) - 0.20) <= 0.09, "seed %d: letters %.2f" % [seed_i, float(mix[&"letter"])])
+		var here: Dictionary = {}
+		for e in a:
+			if e["kind"] == &"motif":
+				here[e["motif"]] = true
+				ids[e["motif"]] = true
+		assert_true(here.size() >= 3, "seed %d: %d different motifs" % [seed_i, here.size()])
+	assert_true(ids.size() >= 8, "across seeds at least 8 motifs show (%d)" % ids.size())
+
+
+## NB1e.4: the label box sits high (top edge 12-16 % down), the cloth binding is about 30 % wider and nothing is placed over it.
+func test_label_is_high_and_the_binding_is_clear_and_wider() -> void:
+	var size := Vector2(560.0, 740.0)
+	for baked in [true, false]:
+		var label := NotebookCover.label_for(size, baked)
+		assert_true(label.position.y / size.y >= 0.12 and label.position.y / size.y <= 0.16, "label top at %.2f" % (label.position.y / size.y))
+	assert_almost_eq(NotebookCover.SPINE_K / 0.065, 1.3, 0.01, "the binding of the stand-alone cover is 30 % wider than NB1d's")
+	assert_almost_eq(NotebookCover.SPINE_WIDEN_K, 1.3, 0.001)
+	var spine: float = size.x * NotebookCover.SPINE_K
+	for e in NotebookCover.layout(11, size, false):
+		assert_true((e["rect"] as Rect2).position.x >= spine, "%s stays right of the binding" % e["kind"])
 
 
 func test_each_notebook_has_its_own_baked_cover() -> void:
@@ -340,6 +414,7 @@ func test_drips_are_thin_many_and_dark() -> void:
 	assert_true(GraffitiTitle.DRIP_W_K <= 0.05, "thin drips")
 	assert_true(GraffitiTitle.drips_for("ROSTER", 100, 11).size() >= 8, "more drips per word")
 	assert_true(GraffitiTitle.drips_for("ARCHIVE", 100, 3).size() >= 10)
+	assert_true(GraffitiTitle.DRIP_TIP_K <= 1.0, "NB1e: small beads")
 	assert_eq(GraffitiTitle.OUTLINE_DARK, NbPalette.N_0p03_0p02_0p06_1p0, "drips are drawn in the dark outline colour")
 
 
@@ -379,23 +454,6 @@ class PaintHost extends Control:
 		width = GraffitiPaint.paint(self, Vector2(10.0, 100.0), "ROSTER", 80, 11)
 
 
-## NB1c.1: a tag wall, not an icon wall: tags / throw-ups are the bulk, die-cut stickers about 10-15 % (a minority).
-func test_baked_cover_is_a_tag_wall_with_a_minority_of_stickers() -> void:
-	var size := Vector2(560.0, 740.0)
-	for seed_i in [11, 24]:
-		var a: Array[Dictionary] = NotebookCover.layout(seed_i, size, true)
-		var words: int = 0
-		var stickers: int = 0
-		for e in a:
-			if e["kind"] == &"tag" or e["kind"] == &"throw":
-				words += 1
-			elif e["kind"] == &"sticker" or e["kind"] == &"mini":
-				stickers += 1
-		var share: float = float(stickers) / float(a.size())
-		assert_true(float(words) / float(a.size()) >= 0.55, "seed %d: tags and throw-ups are most of it (%d of %d)" % [seed_i, words, a.size()])
-		assert_true(share >= 0.05 and share <= 0.16, "seed %d: stickers are an accent (%.2f)" % [seed_i, share])
-
-
 ## NB1c.2: ROSTER (11) and ARCHIVE (24) lead with different hues.
 func test_roster_and_archive_lead_with_different_hues() -> void:
 	var size := Vector2(560.0, 740.0)
@@ -403,7 +461,7 @@ func test_roster_and_archive_lead_with_different_hues() -> void:
 	for seed_i in [11, 24]:
 		var counts: Dictionary = {}
 		for e in NotebookCover.layout(seed_i, size, true):
-			if e["kind"] == &"tag" or e["kind"] == &"throw":
+			if e["kind"] == &"tag" or e["kind"] == &"throw" or e["kind"] == &"letter":
 				counts[e["col"]] = int(counts.get(e["col"], 0)) + 1
 		var best: Color = Color.BLACK
 		var n: int = -1
