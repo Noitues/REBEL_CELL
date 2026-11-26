@@ -136,7 +136,7 @@ func _fit() -> void:
 			pivot_offset = size * 0.5
 			rotation = float(host.get_meta(TAG_TURN, 0.0))
 		disabled = host.disabled
-		tooltip_text = host.tooltip_text
+		UiTip.note(self, UiTip.noted(host))
 
 
 ## The width the sticker needs at lettering `fs`.

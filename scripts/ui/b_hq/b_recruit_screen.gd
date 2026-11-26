@@ -216,7 +216,7 @@ func _weapon_tile(k: String, at: Vector2) -> Control:
 	t.position = at
 	t.size = Vector2(SLOT_W, SLOT_H)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	t.tooltip_text = weapon_name(k)
+	UiTip.note(t, weapon_name(k))
 	var ic: Control = BHqLook.icon(gs.RK, k, false, Vector2(24, 24), Palette.INK)
 	ic.position = Vector2(4, 5)
 	t.add_child(ic)

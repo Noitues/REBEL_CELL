@@ -325,7 +325,7 @@ func _entry(f: Control, k: String, at: Vector2, w: float, o: BOperativeState, of
 	ef.position = Vector2(0, ENTRY_EFFECT_Y)
 	ef.size = Vector2(w, eh)
 	cell.add_child(ef)
-	cell.tooltip_text = String(tw[1])
+	UiTip.note(cell, String(tw[1]))
 	cell.mouse_filter = Control.MOUSE_FILTER_PASS
 	if has:
 		var tick := Control.new()

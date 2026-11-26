@@ -294,7 +294,7 @@ func move_chip(parent: Control, label: String, move: String, why: Dictionary, pr
 	b.name = "Move_" + move.replace(":", "_").replace("@", "_")
 	b.set_meta("move", move)
 	b.disabled = not why.is_empty()
-	b.tooltip_text = BWords.why(why) if not why.is_empty() else ""
+	UiTip.note(b, BWords.why(why) if not why.is_empty() else "")
 	b.pressed.connect(func() -> void: intent.emit(move))
 	buttons[move] = b
 	parent.add_child(b)

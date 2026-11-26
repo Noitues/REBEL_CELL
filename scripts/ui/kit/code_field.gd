@@ -59,7 +59,7 @@ func _init(p_value: String = "", p_read_only: bool = false, copy_tip: String = "
 	copy_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	copy_button.name = "Copy"
 	copy_button.theme_type_variation = UiTheme.TERMINAL_BUTTON
-	copy_button.tooltip_text = copy_tip
+	UiTip.note(copy_button, copy_tip)
 	copy_button.pressed.connect(copy)
 	add_child(copy_button)
 	IconMark.attach(copy_button, StatIcon.COPY)

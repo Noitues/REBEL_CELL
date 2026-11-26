@@ -70,7 +70,7 @@ func _refusals_worded() -> void:
 	for id in _view().buttons:
 		var b: Variant = _view().buttons[id]
 		if b is Button and (b as Button).disabled and (b as Button).has_meta("move") and id != "undo" and id != "Primary":
-			assert_ne((b as Button).tooltip_text, "", "refused %s has its reason before the press" % id)
+			assert_ne(UiTip.noted(b as Button), "", "refused %s has its reason before the press" % id)
 			seen["why_before_press"] = int(seen.get("why_before_press", 0)) + 1
 
 

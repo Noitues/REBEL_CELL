@@ -77,7 +77,7 @@ func _polaroid(i: int, e: Dictionary, st: String, holder: bool) -> Control:
 	card.pivot_offset = card.size * 0.5
 	card.rotation = deg_to_rad(TILT_DEG * (1.0 if i % 2 == 0 else -1.0))
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
-	card.tooltip_text = "%s  %s" % [String(e["cs"]), state_word(st)] if st != "" else String(e["cs"])
+	UiTip.note(card, "%s  %s" % [String(e["cs"]), state_word(st)] if st != "" else String(e["cs"]))
 	var sb: StyleBoxFlat = BRewardLook.box(CREAM, Palette.INK, 1.0, 2)
 	sb.shadow_color = BRewardLook.SHADOW
 	sb.shadow_size = maxi(2, roundi(4.0 * u))

@@ -155,7 +155,7 @@ func _init() -> void:
 		row.add_child(head)
 		code_field = CodeField.new(code, true, tr("Copy the campaign code"))
 		code_field.name = "SeedLine"
-		code_field.tooltip_text = UiTip.fold(tr("Share this code: Start from code on the new campaign screen starts this campaign again."))
+		UiTip.note(code_field, UiTip.fold(tr("Share this code: Start from code on the new campaign screen starts this campaign again.")))
 		code_field.field.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		code_field.copy_button.tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		row.add_child(code_field)

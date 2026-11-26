@@ -389,7 +389,7 @@ func _cue_chip(p_name: String, side: int) -> MenuChip:
 	c.pre_translated = true
 	c.focus_mode = Control.FOCUS_NONE
 	c.set_meta(UiFocus.META_NO_SCALE, true)
-	c.tooltip_text = UiTip.fold(tr("More sections this way: the tabs scroll to them."))
+	UiTip.note(c, UiTip.fold(tr("More sections this way: the tabs scroll to them.")))
 	c.pressed.connect(scroll_tabs.bind(side))
 	return c
 

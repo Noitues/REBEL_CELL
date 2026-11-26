@@ -339,7 +339,7 @@ func _crew_cards() -> void:
 		var b := Button.new()
 		b.name = "Op_%d" % o.id
 		var st: String = c.station_of(o.id)
-		b.tooltip_text = tr("%s  %s  lv %d  deck %d  @ %s") % [o.cs, o.cls.to_upper(), o.lv, o.deck.size(), st]
+		UiTip.note(b, tr("%s  %s  lv %d  deck %d  @ %s") % [o.cs, o.cls.to_upper(), o.lv, o.deck.size(), st])
 		b.toggle_mode = true
 		b.button_pressed = o.id == sel_op
 		b.custom_minimum_size = BMapLook.CARD
@@ -729,7 +729,7 @@ func _advance_stickers() -> void:
 	stay.name = "Move_advance_no"
 	stay.set_meta("move", "advance:no")
 	stay.set_meta("at", from_id)
-	stay.tooltip_text = tr("hold %s") % from_name
+	UiTip.note(stay, tr("hold %s") % from_name)
 	stay.pressed.connect(func() -> void: intent.emit("advance:no"))
 	layer.add_child(stay)
 	var gw: Dictionary = go_why()
@@ -738,7 +738,7 @@ func _advance_stickers() -> void:
 		go.name = "Move_advance_yes"
 		go.set_meta("move", "advance:yes")
 		go.set_meta("at", String(c.adv["site"]))
-		go.tooltip_text = tr("move up to %s") % to_name
+		UiTip.note(go, tr("move up to %s") % to_name)
 		go.pressed.connect(func() -> void: intent.emit("advance:yes"))
 		layer.add_child(go)
 	var line: String = tr("DISPATCH // %s is ours. Move %s up, or hold %s?") % [to_name, o.cs if o != null else "?", from_name]

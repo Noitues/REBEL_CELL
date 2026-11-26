@@ -278,7 +278,7 @@ func _render() -> void:
 	var reason := tr("More on the next page: press NEXT.") if more else (tr("Press NEXT to go on.") if String(s["until"]) == "" else tr("Do it in the fight to go on (or press NEXT)."))
 	if is_last:  # C-2: the button says FINISH on the last page, so the line says FINISH
 		reason = tr("Press FINISH to close the tutorial.") if String(s["until"]) == "" else tr("Do it in the fight to finish (or press FINISH).")
-	next_button.tooltip_text = UiTip.fold(reason)
+	UiTip.note(next_button, UiTip.fold(reason))
 	note.append(head)
 	if _compact:
 		note.label.append_text(all[page])  # M14 12Q-MENUS: the last line has no line break after it

@@ -34,7 +34,7 @@ func set_names(operative: String, class_word: String, cell_word: String = "") ->
 	if w == words:
 		return
 	words = w
-	tooltip_text = w
+	UiTip.note(self, w)
 	_fit()
 	queue_redraw()
 

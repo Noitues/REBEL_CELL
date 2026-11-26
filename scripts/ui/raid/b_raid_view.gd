@@ -2564,7 +2564,7 @@ func _mv(parent: Control, text: String, move: String, why: Dictionary = {}, quie
 	b.name = "Move_" + move.replace(":", "_").replace("@", "_")
 	b.set_meta("move", move)
 	b.disabled = not why.is_empty()
-	b.tooltip_text = BWords.why(why) if not why.is_empty() else ""
+	UiTip.note(b, BWords.why(why) if not why.is_empty() else "")
 	b.pressed.connect(func() -> void: intent.emit(move))
 	_kit_chip(b)
 	row.add_child(b)
@@ -2695,7 +2695,7 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 				u.text = tr("UNDO")
 				u.set_meta("move", "undo")
 				u.disabled = gs.c.rundo.is_empty()
-				u.tooltip_text = tr("Undo the last planning move (never past a round).")
+				UiTip.note(u, tr("Undo the last planning move (never past a round)."))
 				u.custom_minimum_size = UNDO_SIZE * _u()
 				u.pressed.connect(func() -> void: intent.emit("undo"))
 				_undo_style(u)
@@ -2724,13 +2724,13 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 	var fill: VinylSticker.Fill = VinylSticker.Fill.YELLOW if sp == STEP_BRIEF else (VinylSticker.Fill.PINK if move == "round" else VinylSticker.Fill.WHITE)
 	var b: VinylButton = VinylButton.new(text, fill, UiTheme.HEADING)
 	b.name = "Primary"
-	b.tooltip_text = (tr("bring %d credits") % bring + "  .  " if sp == STEP_BRIEF else "") + tr("SPACE")
+	UiTip.note(b, (tr("bring %d credits") % bring + "  .  " if sp == STEP_BRIEF else "") + tr("SPACE"))
 	if move != "":
 		b.set_meta("move", move)
 		b.pressed.connect(func() -> void: intent.emit(move))
 		if move == "round" and not BCampaignRaid.can_start(st):
 			b.disabled = true
-			b.tooltip_text = BWords.why({"why": BCampaignRaid.WHY_ROUND, "rule": "pending"})
+			UiTip.note(b, BWords.why({"why": BCampaignRaid.WHY_ROUND, "rule": "pending"}))
 	else:
 		b.pressed.connect(close_playback)
 	buttons["Primary"] = b
@@ -2972,7 +2972,7 @@ func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 		wh.add_child(BHqLook.icon(k, key, false, TILE_HERO, Palette.PAPER))
 		var wl := make_label("%s%s" % [_wname(key), "*".repeat(maxi(0, int(w.get("st", 1)) - 1))], UiTheme.font_px(UiTheme.CAPTION),
 			BRaidLook.weapon_color(k, key))
-		wl.tooltip_text = wl.text
+		UiTip.note(wl, wl.text)
 		wh.add_child(wl)
 		var row := HFlowContainer.new()
 		wv.add_child(row)
@@ -3085,7 +3085,7 @@ func _upgrade_chip(nm: String, effect: String, icon: Control, cost: int, move: S
 	b.set_meta("move", move)
 	b.custom_minimum_size = UPG_CHIP * u
 	b.disabled = refused
-	b.tooltip_text = "%s  %s\n%s" % [nm.get_slice("  ", 0), tr("$%d") % cost, effect] + ("\n" + BWords.why(why) if refused else "")
+	UiTip.note(b, "%s  %s\n%s" % [nm.get_slice("  ", 0), tr("$%d") % cost, effect] + ("\n" + BWords.why(why) if refused else ""))
 	GlassPanel.style_chip(b, col)
 	b.pressed.connect(func() -> void: intent.emit(move))
 	var inner := HBoxContainer.new()
@@ -3143,8 +3143,7 @@ func _card(parent: Control, nm: String, icon: Control, cost: int, move: String, 
 	b.custom_minimum_size = TILE_SIZE
 	b.disabled = not why.is_empty()
 	var head: String = nm if nm.contains("  ") else ("%s  %dc" % [nm, cost] if cost >= 0 else nm)
-	b.tooltip_text = head + ("
-" + BWords.why(why) if not why.is_empty() else "")
+	UiTip.note(b, head + ("\n" + BWords.why(why) if not why.is_empty() else ""))
 	b.add_theme_stylebox_override("normal", BRewardLook.box(BRewardLook.BODY, col, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
 	b.add_theme_stylebox_override("hover", BRewardLook.box(BHqLook.bg_hot(), BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))
 	b.add_theme_stylebox_override("pressed", BRewardLook.box(BHqLook.bg_hot(), BRewardLook.LIME, BRewardLook.EDGE_PX, BRewardLook.CORNER_PX))

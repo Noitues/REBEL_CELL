@@ -57,7 +57,7 @@ func setup(key: String, p_up: int, data: BCardData, p_size: Vector2, p_mini: boo
 	flat = true
 	focus_mode = Control.FOCUS_NONE
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	tooltip_text = _effect()
+	UiTip.note(self, _effect())
 	mouse_entered.connect(func() -> void: _set_hot(true))
 	mouse_exited.connect(func() -> void: _set_hot(false))
 	_build()

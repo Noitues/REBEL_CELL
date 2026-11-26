@@ -128,7 +128,7 @@ func _sticker(row: Container, word: String, note: String, paint: Color) -> Butto
 	b.system_line = note
 	b.caption_room = CAPTION_ROOM * Settings.text_scale if note != "" else 0.0
 	b.tilt = -2.0
-	b.tooltip_text = tr(note) if note != "" else ""
+	UiTip.note(b, tr(note) if note != "" else "")
 	b._fit_size()
 	row.add_child(b)
 	return b
@@ -223,7 +223,7 @@ func use_terminal_yes(word: String, key_hint: String = "") -> Button:
 	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	b.theme_type_variation = UiTheme.TERMINAL_BUTTON
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	b.tooltip_text = b.text
+	UiTip.note(b, b.text)
 	yes_word = word
 	b.pressed.connect(accept)
 	row.add_child(b)
