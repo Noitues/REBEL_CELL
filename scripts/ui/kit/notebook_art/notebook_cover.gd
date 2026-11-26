@@ -9,6 +9,8 @@ extends Control
 ## nb_ref_1 / nb_ref_2), no big empty areas. The colours come from a lead set picked by the seed (`lead_palette`). The label box
 ## (white, rounded, neon glow, top edge LABEL_TOP_K down the cover) is left clear.
 ## Words are the game's own vocabulary (corporations, the four rigs' classes, GDD terms), each at most once on a cover.
+## NB1j: the images and words come from the image categories (`NbMotifCategory`): per seed a LEAD category gives the hero image and
+## most words, 1-2 SUPPORT categories the rest (`cover_categories`); WORDS is the fallback once their words run out.
 ##
 ## The generator: `NotebookCover.generate(ci, rect, seed)` draws the front into any CanvasItem's draw callback (ClosedNotebook's
 ## art slot when `cover_art_path` is empty; no texture, no node). `NotebookCover.new(seed, size)` is the Control form (the bake
@@ -30,7 +32,11 @@ const MOTIF_ANCHOR_S := Vector2(64.0, 76.0)
 ## NB1g: an anchor stays nearly upright (degrees, +-) so its box is 22-32 % of the cover width.
 const ANCHOR_ROT_DEG := 6.0
 const ANCHOR_BUDGET_K := 0.5
-const ANCHOR_MOTIFS: Array[int] = [NbMotifs.Id.SKULL, NbMotifs.Id.ROBOT, NbMotifs.Id.MECH]
+## NB1j: the categories of a cover: a lead (only categories with a hero type lead) and SUPPORT_N.x .. SUPPORT_N.y support ones; the
+## share of the images after the hero and of the words drawn from the lead (the rest from the supports).
+const SUPPORT_N := Vector2i(1, 2)
+const LEAD_IMAGE_K := 0.45
+const LEAD_WORD_K := 0.6
 const MOTIF_MID_S := Vector2(27.0, 40.0)
 const MOTIF_SMALL_S := Vector2(12.0, 17.0)
 ## NB1i: besides the hero, 0 .. ANCHORS_MAX - 1 images at the NB1h anchor size (the hero is the only large one).
@@ -114,7 +120,8 @@ static func _mark_used(used: Dictionary, e: Dictionary) -> void:
 static func _place_hero(out: Array[Dictionary], rects: Array[Rect2], groups: Array[Dictionary], used: Dictionary, p_seed: int, front: Rect2, keep: Rect2, u: float) -> int:
 	var key: int = 1
 	var spec: Dictionary = _spec(G_MOTIF, p_seed, key, u, used)
-	spec["motif"] = ANCHOR_MOTIFS[NbHash.index(p_seed, 6161, ANCHOR_MOTIFS.size())]
+	var hero_ids: Array[int] = NbMotifs.ids_in(cover_categories(p_seed)[0], NbMotifCategory.Tier.HERO)
+	spec["motif"] = hero_ids[NbHash.index(p_seed, 6161, hero_ids.size())]
 	spec["hero"] = true
 	spec["rot"] = deg_to_rad(NbHash.range_f(p_seed, 6162, -HERO_ROT_DEG, HERO_ROT_DEG))
 	var s: float = NbHash.range_f(p_seed, 6163, HERO_S.x, HERO_S.y) * u
@@ -433,7 +440,8 @@ static func _fill_holes(out: Array[Dictionary], rects: Array[Rect2], p_seed: int
 			if float(entry[1]) < 0.0:
 				var ss: float = NbHash.range_f(p_seed, key * 13 + 4, MOTIF_SMALL_S.x, MOTIF_SMALL_S.y) * u
 				spec["s"] = ss
-				spec["box"] = Vector2(ss * 2.0, ss * 2.0 + (ss * 0.5 if not NbMotifs.NO_DRIPS.has(int(spec["motif"])) else 0.0))
+				spec["motif"] = _pick_motif(p_seed, key, 2, used)
+				spec["box"] = Vector2(ss * 2.0, ss * 2.0 + (ss * 0.5 if NbMotifs.drips(int(spec["motif"])) else 0.0))
 			var half: Vector2 = _half_extent(spec["box"], spec["rot"])
 			var pos := Vector2(clampf(mid.x, front.position.x + half.x, front.end.x - half.x), clampf(mid.y, front.position.y + half.y, front.end.y - half.y))
 			var r := Rect2(pos - half, half * 2.0)
@@ -485,13 +493,75 @@ static func _half_extent(box: Vector2, rot: float) -> Vector2:
 
 
 ## The next unused word (probing on from the hashed pick), so a word shows once on a cover (`used` is filled when a word is placed).
+## NB1j: from the lead category's words (LEAD_WORD_K of the picks) or a support category's, then the other cover categories', then
+## WORDS.
 static func _pick_word(p_seed: int, key: int, used: Dictionary) -> String:
-	var i: int = NbHash.index(p_seed, key * 13 + 3, WORDS.size())
-	for k in WORDS.size():
-		var w: String = WORDS[(i + k) % WORDS.size()]
-		if not used.has(w):
-			return w
-	return WORDS[i]
+	var cats: Array[StringName] = cover_categories(p_seed)
+	var first: int = 0 if NbHash.unit(p_seed, key * 13 + 12) < LEAD_WORD_K else 1 + NbHash.index(p_seed, key * 13 + 14, cats.size() - 1)
+	var lists: Array = []
+	for k in cats.size():
+		lists.append(NbMotifCategory.find(cats[(first + k) % cats.size()]).words)
+	lists.append(WORDS)
+	for list in lists:
+		var words: Array[String] = list
+		var i: int = NbHash.index(p_seed, key * 13 + 3, words.size())
+		for k in words.size():
+			var w: String = words[(i + k) % words.size()]
+			if not used.has(w):
+				return w
+	return WORDS[NbHash.index(p_seed, key * 13 + 3, WORDS.size())]
+
+
+## NB1j: the categories of the cover of `p_seed`: the lead first (a category with a hero type), then its 1-2 supports, all different.
+static func cover_categories(p_seed: int) -> Array[StringName]:
+	var leads: Array[StringName] = []
+	for c in NbMotifCategory.ids():
+		if not NbMotifCategory.find(c).types_for(NbMotifCategory.Tier.HERO).is_empty():
+			leads.append(c)
+	var out: Array[StringName] = [leads[NbHash.index(p_seed, 6150, leads.size())]]
+	var all_ids: Array[StringName] = NbMotifCategory.ids()
+	var n: int = mini(SUPPORT_N.x + NbHash.index(p_seed, 6151, SUPPORT_N.y - SUPPORT_N.x + 1), all_ids.size() - 1)
+	var i: int = NbHash.index(p_seed, 6152, all_ids.size())
+	while out.size() < n + 1:
+		if not out.has(all_ids[i % all_ids.size()]):
+			out.append(all_ids[i % all_ids.size()])
+		i += 1
+	return out
+
+
+## All words a cover may show (every category's words and WORDS).
+static func word_pool() -> Array[String]:
+	var out: Array[String] = WORDS.duplicate()
+	for c in NbMotifCategory.all():
+		for w in (c as NbMotifCategory).words:
+			if not out.has(w):
+				out.append(w)
+	return out
+
+
+## NB1j: the motif of a painted image of size tier `tier` (0 anchor, 1 mid, 2 small): an anchor is a hero type of the cover's
+## categories, a mid / small one a type of that tier from the lead (LEAD_IMAGE_K of the picks) or a support category; the next one not
+## on the cover yet, then any category's.
+static func _pick_motif(p_seed: int, key: int, tier: int, used: Dictionary) -> int:
+	var cats: Array[StringName] = cover_categories(p_seed)
+	var mask: int = [NbMotifCategory.Tier.HERO, NbMotifCategory.Tier.MID, NbMotifCategory.Tier.SMALL][tier]
+	var first: int = 0 if NbHash.unit(p_seed, key * 13 + 15) < LEAD_IMAGE_K else 1 + NbHash.index(p_seed, key * 13 + 16, cats.size() - 1)
+	var pools: Array = []
+	for k in cats.size():
+		pools.append(NbMotifs.ids_in(cats[(first + k) % cats.size()], mask))
+	var any: Array[int] = []
+	for c in NbMotifCategory.ids():
+		any.append_array(NbMotifs.ids_in(c, mask))
+	pools.append(any)
+	for pool in pools:
+		var ids: Array[int] = pool
+		if ids.is_empty():
+			continue
+		var i: int = NbHash.index(p_seed, key * 13 + 3, ids.size())
+		for k in ids.size():
+			if not used.has("m%d" % ids[(i + k) % ids.size()]):
+				return ids[(i + k) % ids.size()]
+	return any[NbHash.index(p_seed, key * 13 + 3, any.size())]
 
 
 ## NB1f: the size tier of the nth painted image of a cover (0 anchor, 1 mid, 2 small): NB1i: the first 0-1 (by seed) are anchors
@@ -547,21 +617,10 @@ static func _spec(grp: StringName, p_seed: int, key: int, u: float, used: Dictio
 		G_MOTIF:
 			kind = &"motif"
 			var tier: int = _motif_tier(p_seed, int(used.get("mn", 0)))
-			motif = NbHash.index(p_seed, key * 13 + 3, NbMotifs.COUNT)
-			if tier == 0:  # NB1g: the big anchors are a skull, robot head or mech mask (like nb_ref_1 / 2)
-				motif = ANCHOR_MOTIFS[NbHash.index(p_seed, key * 13 + 3, ANCHOR_MOTIFS.size())]
-				for k in ANCHOR_MOTIFS.size():
-					if not used.has("m%d" % ANCHOR_MOTIFS[(ANCHOR_MOTIFS.find(motif) + k) % ANCHOR_MOTIFS.size()]):
-						motif = ANCHOR_MOTIFS[(ANCHOR_MOTIFS.find(motif) + k) % ANCHOR_MOTIFS.size()]
-						break
-			else:
-				for k in NbMotifs.COUNT:  # the next motif not on the cover yet, so a cover shows many different ones
-					if not used.has("m%d" % ((motif + k) % NbMotifs.COUNT)):
-						motif = (motif + k) % NbMotifs.COUNT
-						break
+			motif = _pick_motif(p_seed, key, tier, used)  # NB1j: from the cover's categories (an anchor is a hero type)
 			var span: Vector2 = MOTIF_ANCHOR_S if tier == 0 else (MOTIF_MID_S if tier == 1 else MOTIF_SMALL_S)
 			s = NbHash.range_f(p_seed, key * 13 + 4, span.x, span.y) * u
-			box = Vector2(s * 2.0, s * 2.0 + (s * 0.5 if not NbMotifs.NO_DRIPS.has(motif) else 0.0))
+			box = Vector2(s * 2.0, s * 2.0 + (s * 0.5 if NbMotifs.drips(motif) else 0.0))
 			var lean: float = ANCHOR_ROT_DEG if tier == 0 else 14.0
 			rot = deg_to_rad(NbHash.range_f(p_seed, key * 13 + 2, -lean, lean))
 		G_STICKER:

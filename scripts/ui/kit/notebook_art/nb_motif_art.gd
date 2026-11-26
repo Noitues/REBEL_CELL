@@ -26,6 +26,19 @@ const HERO_PITS := 320
 const HERO_SOCKET_RINGS := 5
 const HERO_STEPS := 7
 const HERO_SEAMS := 6
+## NB1j: the teeth (designer 2026-11-26: "Give the overall teeth group a C shaped like the reference. Make the teeth go from bigger to
+## littler from center out. Give each tooth a tooth shape"): TEETH_N per row (hero / plain) set on an arch of radius TEETH_R seen from
+## the front, spread +-TEETH_SPREAD radians, so the teeth narrow toward the sides as the arch turns away; the bite line sits at
+## TEETH_BITE_Y and lifts by TEETH_LIFT at the sides (the C of nb_ref_2); centre tooth heights TEETH_H (upper, lower), shrinking by
+## TEETH_SHRINK toward the sides; a tooth fills TEETH_FILL of its slot (the rest is a dark gap).
+const TEETH_N := Vector2i(10, 8)
+const TEETH_R := 0.4
+const TEETH_SPREAD := 1.2
+const TEETH_BITE_Y := 0.655
+const TEETH_LIFT := 0.1
+const TEETH_H := Vector2(0.17, 0.135)
+const TEETH_SHRINK := 0.4
+const TEETH_FILL := 0.86
 
 
 ## True when `p` paints the hero image at a size that holds the hero layers (see HERO_PX).
@@ -75,21 +88,13 @@ static func skull(p: NbPainter, col: Color, col2: Color, key: int) -> void:
 		Vector2(0.26, 0.98 + jaw_h), Vector2(0.0, 1.02 + jaw_h),
 	])), 2)
 	var dark_side := PackedVector2Array([Vector2(0.18, -1.2), Vector2(1.2, -1.2), Vector2(1.2, 1.2), Vector2(-0.1, 1.2), Vector2(0.3, 0.2)])
-	# the jaw (behind the cheekbones): plate, shadow with hatching, mouth cavity, lower teeth, chin ridge
+	# the jaw (behind the cheekbones): plate, shadow with hatching, chin ridge (the mouth and teeth come after the nose)
 	p.plate(jaw, NbPainter.tone(bone, -0.4), 0.16, cmul)
 	for piece in NbPainter.inside(jaw, NbPainter.sym(PackedVector2Array([Vector2(0.0, 0.86 + jaw_h), Vector2(0.38, 0.8), Vector2(0.64, 0.56), Vector2(0.7, 1.2), Vector2(0.0, 1.2)]))):
 		p.fill1(piece, Color(NbPainter.tone(bone, -1.6), 0.6))
 		p.hatch(piece, 0.04, -0.7, p.inner_w(0.7), Color(ink, 0.55))
 	for piece in NbPainter.inside(jaw, dark_side):
 		p.fill1(piece, Color(ink, 0.28))
-	var mouth: PackedVector2Array = NbPainter.smooth(NbPainter.cut_rect(Rect2(-0.4, 0.5, 0.8, 0.3), 0.08), 1)
-	p.fill1(mouth, ink)
-	for i in 8:
-		var t: float = (float(i) - 3.5) / 3.8
-		var x: float = 0.34 * sin(t * PI * 0.5)
-		var tw: float = 0.08 * (1.0 - 0.38 * absf(t))
-		var lower := NbPainter.smooth(NbPainter.cut_rect(Rect2(x - tw * 0.5, 0.64, tw, 0.15 - 0.04 * absf(t)), tw * 0.32), 1)
-		p.plate(lower, NbPainter.tone(bone, -0.3 * absf(t)), 0.04, 0.45)
 	for sx in [-1.0, 1.0]:
 		p.stroke(NbPainter.smooth_line(PackedVector2Array([Vector2(0.52 * sx, 0.36), Vector2(0.5 * sx, 0.6 + jaw_h), Vector2(0.4 * sx, 0.8 + jaw_h)]), 2), p.inner_w(1.2), ink)
 	# the cranium with its tones: plate, heavy shadow side (ink wash, hatching, stipple), temple and cheek hollows
@@ -182,30 +187,144 @@ static func skull(p: NbPainter, col: Color, col2: Color, key: int) -> void:
 		for core in NbPainter.offset(NbPainter.moved(nose, NbPainter.LIGHT * 0.01), -0.025):
 			p.fill1(core, Color(ink, 0.85))
 	p.stroke(PackedVector2Array([Vector2(0.0, 0.2), Vector2(0.0, 0.35)]), p.inner_w(1.6), NbPainter.tone(bone, -1.0))
-	# upper teeth over the mouth
-	for i in 8:
-		var t: float = (float(i) - 3.5) / 3.8
-		var x: float = 0.34 * sin(t * PI * 0.5)
-		var tw: float = 0.085 * (1.0 - 0.38 * absf(t))
-		var upper := NbPainter.smooth(NbPainter.cut_rect(Rect2(x - tw * 0.5, 0.49, tw, 0.16 - 0.04 * absf(t)), tw * 0.32), 1)
-		p.plate(upper, NbPainter.tone(bone, -0.3 * absf(t)), 0.045, 0.45)
-	p.seam(PackedVector2Array([Vector2(-0.38, 0.49), Vector2(0.38, 0.49)]), bone)
+	# NB1j: the mouth: two rows of tooth-shaped teeth on a C-shaped arch, largest at the centre
+	_teeth(p, bone, key, hero)
 	# sutures on the dome, grit
 	p.seam(NbPainter.smooth_line(PackedVector2Array([Vector2(0.0, -1.0), Vector2(0.05, -0.88), Vector2(-0.03, -0.76), Vector2(0.03, -0.62), Vector2(-0.01, -0.52)]), 1), bone)
 	p.stipple(cranium, 140, 0.01, Color(NbPainter.tone(bone, -2.4), 0.7), key + 17)
-	if hero:  # a zig-zag coronal suture, chipped edges, scratches, and dark gaps between the teeth
+	if hero:  # a zig-zag coronal suture
 		var sut := PackedVector2Array()
 		for i in 15:
 			var t: float = float(i) / 14.0
 			sut.append(Vector2(lerpf(-0.6, 0.6, t), -0.78 + 0.32 * (t - 0.5) * (t - 0.5) + (0.015 if i % 2 == 0 else -0.015)))
 		for piece in Geometry2D.intersect_polyline_with_polygon(sut, etch):
 			p.seam(piece, bone)
-		for i in 7:
-			var t: float = (float(i) - 3.0) / 3.8
-			var x: float = 0.34 * sin(t * PI * 0.5)
-			p.stroke(PackedVector2Array([Vector2(x, 0.5), Vector2(x, 0.62)]), p.inner_w(0.9), Color(ink, 0.85))
-			p.stroke(PackedVector2Array([Vector2(x - 0.005, 0.66), Vector2(x - 0.005, 0.77)]), p.inner_w(0.9), Color(ink, 0.85))
 	p.overspray(30, 0.95, 1.12, bone, key)
+
+
+## NB1j: the teeth of one row (`upper`) of `n` on the C-shaped arch, centre out: one Dictionary per tooth, left to right, with "pos"
+## (the tooth's point on the bite line), "w" (crown width), "h" (height bite to root), "rot" (its tilt, square to the bite curve) and
+## "t" (-1 left end .. 1 right end). Widths and heights fall from the centre out.
+static func teeth_arch(n: int, upper: bool) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var half: float = float(n - 1) * 0.5
+	var step: float = TEETH_SPREAD * 2.0 / float(n)
+	for i in n:
+		var t: float = (float(i) - half) / half
+		var th: float = t * TEETH_SPREAD * float(n - 1) / float(n)
+		var x: float = TEETH_R * sin(th)
+		var y: float = TEETH_BITE_Y - TEETH_LIFT * sin(th) * sin(th)
+		var size: float = 1.0 - TEETH_SHRINK * absf(t)
+		var w: float = TEETH_R * cos(th) * step * TEETH_FILL * (0.8 + 0.2 * size) * (1.0 if upper else 0.9)
+		var h: float = (TEETH_H.x if upper else TEETH_H.y) * size
+		var slope: float = -2.0 * TEETH_LIFT * sin(th) * cos(th) / (TEETH_R * cos(th))
+		out.append({"pos": Vector2(x, y + (0.0 if upper else 0.006)), "w": w, "h": h, "rot": atan(slope), "t": t})
+	return out
+
+
+## One tooth outline (motif units) from its arch entry: a rounded crown at the bite line, sides tapering toward the root, upper teeth
+## growing up (y < 0 locally), lower ones down.
+static func tooth_shape(e: Dictionary, upper: bool) -> PackedVector2Array:
+	var w: float = e["w"]
+	var h: float = e["h"]
+	var sy: float = -1.0 if upper else 1.0
+	var ctl := PackedVector2Array([
+		Vector2(-0.36 * w, h), Vector2(-0.47 * w, 0.62 * h), Vector2(-0.5 * w, 0.3 * h), Vector2(-0.44 * w, 0.08 * h),
+		Vector2(-0.22 * w, -0.02 * h), Vector2(0.22 * w, -0.02 * h), Vector2(0.44 * w, 0.08 * h), Vector2(0.5 * w, 0.3 * h),
+		Vector2(0.47 * w, 0.62 * h), Vector2(0.36 * w, h),
+	])
+	var pts := PackedVector2Array()
+	for q in NbPainter.smooth(ctl, 2):
+		pts.append(Vector2(q.x, q.y * sy).rotated(float(e["rot"])) + (e["pos"] as Vector2))
+	return pts
+
+
+## NB1j: the mouth of the skull: an ink cavity hugging both rows, each tooth painted on its own (bevel, darker toward the sides where
+## the arch turns away, a shadow at the gum, a glint on the crown), then the gum line: bone scallops over the roots. Hero: more teeth,
+## enamel stipple, a hairline crack or a chip on a few, and (by seed) one chrome tooth.
+static func _teeth(p: NbPainter, bone: Color, key: int, hero: bool) -> void:
+	var ink: Color = NbPainter.INK
+	var n: int = TEETH_N.x if hero else TEETH_N.y
+	var rows: Array = [[true, teeth_arch(n, true)], [false, teeth_arch(n, false)]]
+	# the cavity: along the roots of the upper row, round the end, back along the roots of the lower row
+	var top := PackedVector2Array()
+	var bot := PackedVector2Array()
+	for e in rows[0][1]:
+		top.append((e["pos"] as Vector2) + Vector2(0.0, -float(e["h"]) * 0.86))
+	for e in rows[1][1]:
+		bot.append((e["pos"] as Vector2) + Vector2(0.0, float(e["h"]) * 0.86))
+	var end_x: float = TEETH_R * sin(TEETH_SPREAD) + 0.035
+	var end_y: float = TEETH_BITE_Y - TEETH_LIFT * sin(TEETH_SPREAD) * sin(TEETH_SPREAD)
+	var cav := PackedVector2Array([Vector2(-end_x, end_y)])
+	cav.append_array(top)
+	cav.append(Vector2(end_x, end_y))
+	bot.reverse()
+	cav.append_array(bot)
+	cav = NbPainter.smooth(cav, 2)
+	p.fill(NbPainter.offset(cav, p.outer_w(0.5)), ink)
+	p.fill1(cav, NbPainter.tone(ink, -1.0))
+	var chrome: int = NbHash.index(key, 75, n) if hero and NbHash.unit(key, 76) < 0.5 else -1
+	for row in rows:
+		var upper: bool = row[0]
+		var arch: Array = row[1]
+		for i in arch.size():
+			var e: Dictionary = arch[i]
+			var t: float = e["t"]
+			var w: float = e["w"]
+			var h: float = e["h"]
+			var shape: PackedVector2Array = tooth_shape(e, upper)
+			var away: float = 0.55 * absf(t) + (0.35 if t > 0.0 else 0.0)  # the arch turns away; the right side is away from the light
+			var tooth_col: Color = NbPainter.tone(bone, -away - (0.0 if upper else 0.25))
+			if upper and i == chrome:
+				tooth_col = NbPainter.tone(METAL, 1.4)
+			p.plate(shape, tooth_col, w * 0.2, 0.42 if hero else 0.5)
+			# the side turned away from the viewer, the gum shadow at the root, the crown glint
+			var out_dir := Vector2(signf(t) if absf(t) > 0.01 else 1.0, 0.0)
+			for piece in NbPainter.band(shape, -out_dir * w * 0.3):
+				p.fill1(piece, Color(NbPainter.tone(tooth_col, -1.4), 0.55))
+			var root_y: float = (e["pos"] as Vector2).y + (-h if upper else h)
+			var root_box := PackedVector2Array([
+				Vector2(-1.0, root_y), Vector2(1.0, root_y), Vector2(1.0, root_y + (h * 0.42 if upper else -h * 0.42)),
+				Vector2(-1.0, root_y + (h * 0.42 if upper else -h * 0.42)),
+			])
+			for piece in NbPainter.inside(shape, root_box):
+				p.fill1(piece, Color(ink, 0.32))
+			var crown: Vector2 = (e["pos"] as Vector2) + Vector2(-w * 0.18, (-h * 0.3) if upper else (h * 0.3))
+			p.fill1(NbPainter.oval(crown, Vector2(w * 0.13, h * 0.12), 10), Color(NbPainter.HOT, (0.75 if i != chrome else 0.95) * (1.0 - 0.6 * absf(t))))
+			if hero:
+				p.stipple(shape, 14, 0.004, Color(NbPainter.tone(tooth_col, -2.0), 0.6), key + i * 7 + (0 if upper else 3))
+				if NbHash.unit(key, 300 + i + (0 if upper else 40)) < 0.22:  # a hairline crack down the crown
+					var c0: Vector2 = (e["pos"] as Vector2) + Vector2(w * 0.1, (-h * 0.9) if upper else (h * 0.9))
+					var c1: Vector2 = (e["pos"] as Vector2) + Vector2(-w * 0.05, (-h * 0.15) if upper else (h * 0.15))
+					p.stroke(PackedVector2Array([c0, c0.lerp(c1, 0.5) + Vector2(w * 0.08, 0.0), c1]), p.inner_w(0.45), Color(ink, 0.8))
+	# the gum line: a bone scallop over each root (dipping between the teeth), the upper one in skull bone, the lower in the jaw's
+	for row in rows:
+		var upper2: bool = row[0]
+		var arch2: Array = row[1]
+		var sy: float = -1.0 if upper2 else 1.0
+		var edge := PackedVector2Array()
+		for i in arch2.size():
+			var e2: Dictionary = arch2[i]
+			var q: Vector2 = e2["pos"]
+			var hh: float = e2["h"]
+			var ww: float = e2["w"]
+			edge.append(q + Vector2(-ww * 0.62, sy * hh * 0.7))
+			edge.append(q + Vector2(-ww * 0.3, sy * hh * 0.86))
+			edge.append(q + Vector2(ww * 0.3, sy * hh * 0.86))
+			edge.append(q + Vector2(ww * 0.62, sy * hh * 0.7))
+		var gum := PackedVector2Array([edge[0] + Vector2(-0.04, sy * 0.05)])
+		gum.append_array(edge)
+		gum.append(edge[edge.size() - 1] + Vector2(0.04, sy * 0.05))
+		var far := PackedVector2Array()
+		for i in range(edge.size() - 1, -1, -1):
+			far.append(edge[i] + Vector2(0.0, sy * 0.04))
+		gum.append_array(far)
+		gum = NbPainter.smooth(gum, 1)
+		p.fill1(gum, NbPainter.tone(bone, -0.9 if upper2 else -1.1))
+		p.hatch(gum, 0.02 if hero else 0.03, -0.8, p.inner_w(0.5), Color(ink, 0.35))
+		p.stroke(NbPainter.smooth_line(edge, 1), p.inner_w(1.3 if not hero else 1.0), ink)
+		if hero:
+			p.stipple(gum, 40, 0.005, Color(NbPainter.tone(bone, -2.0), 0.5), key + (61 if upper2 else 67))
 
 
 # --- ROBOT HEADS -----------------------------------------------------------------------------------

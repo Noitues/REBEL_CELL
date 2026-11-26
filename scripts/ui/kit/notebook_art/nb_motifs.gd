@@ -6,13 +6,14 @@ extends RefCounted
 ## `NbMotifArt`, `NbMotifSmall`), rendered once per (motif, key, pixel size, colours) at TEX_SCALE x its on-screen size into a cached
 ## texture, then drawn with a couple of running drips on top.
 ##
-## `NbMotifs.draw(ci, id, s, col, col2, key)` paints motif `id` (an `Id`) centred on the canvas item's current origin, within about
+## NB1j: the motifs come from the image categories (`NbMotifCategory`, one file each under motifs/): a motif id is the index of a type
+## in the flat list of every category's types (registry order), stable for a given set of category files; `id_of`, `name_of`,
+## `category_of`, `tiers_of`, `drips`, `ids_in` look them up.
+##
+## `NbMotifs.draw(ci, id, s, col, col2, key)` paints motif `id` centred on the canvas item's current origin, within about
 ## +-s * REACH px (call under `draw_set_transform`). `col` is the main paint, `col2` the accent (eyes, lights, traces). Pure function
 ## of its arguments (the scatter uses NbHash with `key`). Legal inside any draw callback.
 
-enum Id { SKULL, GEAR, CHIP, BOLT, ROBOT, MECH, EYE, CIRCUIT, CAN, LOCK, TERMINAL, ANTENNA }
-const COUNT := 12
-const NAMES: Array[String] = ["skull", "gear", "chip", "bolt", "robot", "mech", "eye", "circuit", "can", "lock", "terminal", "antenna"]
 const INK := NbPainter.INK
 ## The painted image reaches this many half-sizes from the centre (overspray included).
 const REACH := 1.15
@@ -26,9 +27,8 @@ const CACHE_MAX := 160
 const SUPERSAMPLE := 2
 ## Drips under the motif: the longest share of s.
 const DRIP_LEN_K := Vector2(0.18, 0.55)
-## Motifs that let no drip run off their bottom (the spray can and the antenna).
-const NO_DRIPS: Array[int] = [Id.CAN, Id.ANTENNA]
-
+## The flat type list: one Dictionary per motif id {"cat": NbMotifCategory, "type": StringName, "tiers": int, "drips": bool}.
+static var _flat: Array[Dictionary] = []
 static var _cache: Dictionary = {}
 static var _hits: int = 0
 static var _misses: int = 0
@@ -40,7 +40,7 @@ static func draw(ci: CanvasItem, id: int, s: float, col: Color, col2: Color, key
 	var tex: ImageTexture = texture(id, half_px_for(s * screen_scale(ci)), col, col2, key, hero)
 	var r: float = s * REACH
 	ci.draw_texture_rect(tex, Rect2(-r, -r, r * 2.0, r * 2.0), false)
-	if not NO_DRIPS.has(id):
+	if drips(id):
 		var n: int = 1 + NbHash.index(key, 5, 2)
 		for i in n:
 			var x: float = NbHash.range_f(key, 11 + i, -0.4, 0.4) * s
@@ -96,29 +96,59 @@ static func clear_cache() -> void:
 static func render(id: int, half_px: int, col: Color, col2: Color, key: int, hero: bool = false) -> Image:
 	var p := NbPainter.new(float(half_px), REACH, SUPERSAMPLE)
 	p.hero = hero and float(half_px) >= NbMotifArt.HERO_PX  # NB1i: the hero layers only where the size holds them
-	match id:
-		Id.SKULL:
-			NbMotifArt.skull(p, col, col2, key)
-		Id.ROBOT:
-			NbMotifArt.robot(p, col, col2, key)
-		Id.MECH:
-			NbMotifArt.mech(p, col, col2, key)
-		Id.GEAR:
-			NbMotifSmall.gear(p, col, col2, key)
-		Id.CHIP:
-			NbMotifSmall.chip(p, col, col2, key)
-		Id.BOLT:
-			NbMotifSmall.bolt(p, col, col2, key)
-		Id.EYE:
-			NbMotifSmall.eye(p, col, col2, key)
-		Id.CIRCUIT:
-			NbMotifSmall.circuit(p, col, col2, key)
-		Id.CAN:
-			NbMotifSmall.can(p, col, col2, key)
-		Id.LOCK:
-			NbMotifSmall.lock(p, col, col2, key)
-		Id.TERMINAL:
-			NbMotifSmall.terminal(p, col, col2, key)
-		_:
-			NbMotifSmall.antenna(p, col, col2, key)
+	var e: Dictionary = _entries()[id]
+	(e["cat"] as NbMotifCategory).paint(e["type"], p, col, col2, key)
 	return p.result()
+
+
+static func _entries() -> Array[Dictionary]:
+	if _flat.is_empty():
+		for c in NbMotifCategory.all():
+			var cat: NbMotifCategory = c
+			for t in cat.types:
+				_flat.append({"cat": cat, "type": t["id"], "tiers": t["tiers"], "drips": t["drips"]})
+	return _flat
+
+
+## The number of motifs (every type of every category).
+static func count() -> int:
+	return _entries().size()
+
+
+## The motif id of type `type_id` (-1 when no category has it).
+static func id_of(type_id: StringName) -> int:
+	var all_e: Array[Dictionary] = _entries()
+	for i in all_e.size():
+		if all_e[i]["type"] == type_id:
+			return i
+	return -1
+
+
+## The type id of motif `id`.
+static func name_of(id: int) -> String:
+	return String(_entries()[id]["type"])
+
+
+## The category id of motif `id`.
+static func category_of(id: int) -> StringName:
+	return (_entries()[id]["cat"] as NbMotifCategory).id
+
+
+## The size tiers (NbMotifCategory.Tier mask) motif `id` is painted for.
+static func tiers_of(id: int) -> int:
+	return int(_entries()[id]["tiers"])
+
+
+## True when paint drips run off motif `id`'s bottom.
+static func drips(id: int) -> bool:
+	return bool(_entries()[id]["drips"])
+
+
+## The motif ids of category `cat_id` painted for size tier `tier` (every tier when `tier` is 0), in registry order.
+static func ids_in(cat_id: StringName, tier: int = 0) -> Array[int]:
+	var out: Array[int] = []
+	var all_e: Array[Dictionary] = _entries()
+	for i in all_e.size():
+		if (all_e[i]["cat"] as NbMotifCategory).id == cat_id and (tier == 0 or int(all_e[i]["tiers"]) & tier):
+			out.append(i)
+	return out

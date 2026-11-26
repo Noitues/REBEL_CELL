@@ -5,6 +5,11 @@ extends GutTest
 
 const KIT_DIR := "res://scripts/ui/kit/notebook_art/"
 const BANNED_WORDS: Array[String] = ["UNIT_", "SAMURAI", "CYBERNETIC", "NEON ARCADE", "PLACEHOLDER", "LOREM"]
+## NB1j: the motif ids of the three NB1h heads (looked up in the category registry).
+var skull_m: int = NbMotifs.id_of(&"skull")
+var robot_m: int = NbMotifs.id_of(&"robot")
+var mech_m: int = NbMotifs.id_of(&"mech")
+var gear_m: int = NbMotifs.id_of(&"gear")
 
 
 func _kit_sources() -> Array[String]:
@@ -146,11 +151,11 @@ func test_cover_words_are_game_words_and_never_repeat() -> void:
 			if e["kind"] == &"letter":
 				assert_true(NotebookCover.TAG_WORDS.has(t), "%s is a listed tag word" % t)
 				continue
-			assert_true(NotebookCover.WORDS.has(t) or NotebookCover.STAMPS.has(t), "%s is a listed game word" % t)
+			assert_true(NotebookCover.word_pool().has(t) or NotebookCover.STAMPS.has(t), "%s is a listed game or category word" % t)
 			if e["kind"] != &"stamp":
 				assert_false(seen.has(t), "seed %d: %s shows once" % [seed_i, t])
 				seen[t] = true
-	for w in NotebookCover.WORDS:
+	for w in NotebookCover.word_pool():
 		for banned in BANNED_WORDS:
 			assert_false(w.contains(banned), "no placeholder word %s" % w)
 
@@ -317,7 +322,7 @@ func test_generated_cover_density_is_a_band_with_no_big_hole() -> void:
 ## NB1e.2: the mix by box area is about words 35 %, motifs 30 %, stickers 15 %, coloured letters 20 %; at least 8 motifs exist and a
 ## cover shows several different ones.
 func test_generated_cover_mix_and_motif_library() -> void:
-	assert_true(NbMotifs.COUNT >= 8 and NbMotifs.NAMES.size() == NbMotifs.COUNT, "a motif library of at least 8")
+	assert_true(NbMotifs.count() >= 8, "a motif library of at least 8")
 	var size := Vector2(560.0, 740.0)
 	var ids: Dictionary = {}
 	for seed_i in [11, 24, 13, 17, 31, 40]:
@@ -547,14 +552,14 @@ func test_painted_images_vary_in_size() -> void:
 			if w >= 0.38:
 				heroes += 1
 				assert_true(e.get("hero", false), "seed %d: the one image of %.3f is the hero" % [seed_i, w])
-				assert_true(NotebookCover.ANCHOR_MOTIFS.has(int(e["motif"])), "seed %d: the hero is a skull, robot or mech head" % seed_i)
+				assert_true(NbMotifs.tiers_of(int(e["motif"])) & NbMotifCategory.Tier.HERO != 0, "seed %d: the hero is a hero-tier type" % seed_i)
 				assert_true(w <= 0.5, "seed %d: the hero is %.3f of the width (about 40-50 %%)" % [seed_i, w])
 				continue
 			assert_true(w <= 0.32, "seed %d: no other image above the NB1h anchor size (%.3f)" % [seed_i, w])
 			if w >= 0.21:
 				big += 1
 				assert_true(w >= 0.22 and w <= 0.32, "seed %d: an anchor of %.3f" % [seed_i, w])
-				assert_true(NotebookCover.ANCHOR_MOTIFS.has(int(e["motif"])), "seed %d: an anchor is a skull, robot or mech head" % seed_i)
+				assert_true(NbMotifs.tiers_of(int(e["motif"])) & NbMotifCategory.Tier.HERO != 0, "seed %d: an anchor is a hero-tier type" % seed_i)
 			elif w <= 0.08:
 				small += 1
 			else:
@@ -655,13 +660,13 @@ func _tones(img: Image) -> int:
 func test_motif_render_is_deterministic_per_seed_and_shaded() -> void:
 	var a := NbPalette.H_FF3DA8
 	var b := NbPalette.H_5CE1FF
-	for id in NbMotifs.COUNT:
+	for id in NbMotifs.count():
 		var img: Image = NbMotifs.render(id, 48, a, b, 7)
-		assert_eq(img.get_data(), NbMotifs.render(id, 48, a, b, 7).get_data(), "%s: same key, same pixels" % NbMotifs.NAMES[id])
-		assert_true(_tones(img) >= 24, "%s: shaded (%d tones)" % [NbMotifs.NAMES[id], _tones(img)])
-	for id in [NbMotifs.Id.SKULL, NbMotifs.Id.ROBOT, NbMotifs.Id.MECH]:
-		assert_ne(NbMotifs.render(id, 48, a, b, 7).get_data(), NbMotifs.render(id, 48, a, b, 8).get_data(), "%s: another key differs" % NbMotifs.NAMES[id])
-	assert_true(_tones(NbMotifs.render(NbMotifs.Id.SKULL, 96, a, b, 3)) >= 60, "the skull has many bone tones, traces and hatching")
+		assert_eq(img.get_data(), NbMotifs.render(id, 48, a, b, 7).get_data(), "%s: same key, same pixels" % NbMotifs.name_of(id))
+		assert_true(_tones(img) >= 24, "%s: shaded (%d tones)" % [NbMotifs.name_of(id), _tones(img)])
+	for id in [skull_m, robot_m, mech_m]:
+		assert_ne(NbMotifs.render(id, 48, a, b, 7).get_data(), NbMotifs.render(id, 48, a, b, 8).get_data(), "%s: another key differs" % NbMotifs.name_of(id))
+	assert_true(_tones(NbMotifs.render(skull_m, 96, a, b, 3)) >= 60, "the skull has many bone tones, traces and hatching")
 
 
 ## NB1h.3: the robot head comes in at least 3 designs, picked by key.
@@ -672,7 +677,7 @@ func test_robot_heads_have_three_designs() -> void:
 	assert_true(NbMotifArt.ROBOT_DESIGNS >= 3 and by_design.size() == NbMotifArt.ROBOT_DESIGNS, "every design shows")
 	var imgs: Array = []
 	for d in by_design:
-		imgs.append(NbMotifs.render(NbMotifs.Id.ROBOT, 40, NbPalette.H_7CFF3A, NbPalette.H_FF8A2A, by_design[d]).get_data())
+		imgs.append(NbMotifs.render(robot_m, 40, NbPalette.H_7CFF3A, NbPalette.H_FF8A2A, by_design[d]).get_data())
 	for i in imgs.size():
 		for j in range(i + 1, imgs.size()):
 			assert_ne(imgs[i], imgs[j], "designs %d and %d differ" % [i, j])
@@ -681,8 +686,8 @@ func test_robot_heads_have_three_designs() -> void:
 ## NB1h.1: the texture is painted once per (motif, size, colours, key) and then served from the cache; prewarm fills it.
 func test_motif_texture_cache_hit() -> void:
 	NbMotifs.clear_cache()
-	var t1: ImageTexture = NbMotifs.texture(NbMotifs.Id.GEAR, 32, NbPalette.H_FF3DA8, NbPalette.H_5CE1FF, 5)
-	var t2: ImageTexture = NbMotifs.texture(NbMotifs.Id.GEAR, 32, NbPalette.H_FF3DA8, NbPalette.H_5CE1FF, 5)
+	var t1: ImageTexture = NbMotifs.texture(gear_m, 32, NbPalette.H_FF3DA8, NbPalette.H_5CE1FF, 5)
+	var t2: ImageTexture = NbMotifs.texture(gear_m, 32, NbPalette.H_FF3DA8, NbPalette.H_5CE1FF, 5)
 	assert_same(t1, t2, "same texture object")
 	var st: Dictionary = NbMotifs.cache_stats()
 	assert_eq([st["misses"], st["hits"], st["size"]], [1, 1, 1], "one paint, one hit")
@@ -752,14 +757,137 @@ func _detail(img: Image) -> int:
 func test_hero_render_has_more_detail() -> void:
 	var a := NbPalette.H_FF3DA8
 	var b := NbPalette.H_5CE1FF
-	for id in NotebookCover.ANCHOR_MOTIFS:
+	for id in [skull_m, robot_m, mech_m]:
 		var plain: Image = NbMotifs.render(id, 160, a, b, 7)
 		var hero: Image = NbMotifs.render(id, 160, a, b, 7, true)
-		assert_eq(hero.get_data(), NbMotifs.render(id, 160, a, b, 7, true).get_data(), "%s: hero deterministic" % NbMotifs.NAMES[id])
-		assert_ne(hero.get_data(), plain.get_data(), "%s: the hero layers paint" % NbMotifs.NAMES[id])
-		assert_true(_detail(hero) > _detail(plain) * 1.15, "%s: finer detail (%d vs %d edges)" % [NbMotifs.NAMES[id], _detail(hero), _detail(plain)])
-	var tiny: Image = NbMotifs.render(NbMotifs.Id.SKULL, 24, a, b, 7, true)
-	assert_eq(tiny.get_data(), NbMotifs.render(NbMotifs.Id.SKULL, 24, a, b, 7).get_data(), "too small for the hero layers: none painted")
+		assert_eq(hero.get_data(), NbMotifs.render(id, 160, a, b, 7, true).get_data(), "%s: hero deterministic" % NbMotifs.name_of(id))
+		assert_ne(hero.get_data(), plain.get_data(), "%s: the hero layers paint" % NbMotifs.name_of(id))
+		assert_true(_detail(hero) > _detail(plain) * 1.15, "%s: finer detail (%d vs %d edges)" % [NbMotifs.name_of(id), _detail(hero), _detail(plain)])
+	var tiny: Image = NbMotifs.render(skull_m, 24, a, b, 7, true)
+	assert_eq(tiny.get_data(), NbMotifs.render(skull_m, 24, a, b, 7).get_data(), "too small for the hero layers: none painted")
 	NbMotifs.clear_cache()
-	assert_ne(NbMotifs.texture(NbMotifs.Id.SKULL, 64, a, b, 3, true), NbMotifs.texture(NbMotifs.Id.SKULL, 64, a, b, 3), "own cache entry")
+	assert_ne(NbMotifs.texture(skull_m, 64, a, b, 3, true), NbMotifs.texture(skull_m, 64, a, b, 3), "own cache entry")
 	NbMotifs.clear_cache()
+
+
+
+# --- NB1j skull teeth, image categories --------------------------------------------------------------
+
+## NB1j.1: the teeth follow a C-shaped arch like nb_ref_2: largest at the centre, narrower and shorter toward the sides, the bite line
+## lifting at the sides, each tooth tooth-shaped (crown wider than its root end), both rows, symmetric.
+func test_skull_teeth_arch_and_tooth_shape() -> void:
+	for n in [NbMotifArt.TEETH_N.x, NbMotifArt.TEETH_N.y]:
+		for upper in [true, false]:
+			var arch: Array[Dictionary] = NbMotifArt.teeth_arch(n, upper)
+			assert_eq(arch.size(), n, "%d teeth in the row" % n)
+			var mid: int = n / 2
+			for i in range(mid, n - 1):  # centre out to the right
+				assert_true(float(arch[i + 1]["w"]) < float(arch[i]["w"]), "n %d: tooth %d narrower than %d" % [n, i + 1, i])
+				assert_true(float(arch[i + 1]["h"]) < float(arch[i]["h"]), "n %d: tooth %d shorter than %d" % [n, i + 1, i])
+				assert_true((arch[i + 1]["pos"] as Vector2).y < (arch[i]["pos"] as Vector2).y, "n %d: the bite lifts toward the side (C)" % n)
+			for i in range(1, mid):  # centre out to the left
+				assert_true(float(arch[i - 1]["w"]) < float(arch[i]["w"]), "n %d: left tooth %d narrower" % [n, i - 1])
+			for i in n:
+				assert_almost_eq(float(arch[i]["w"]), float(arch[n - 1 - i]["w"]), 0.0001, "symmetric widths")
+			assert_true(float(arch[mid]["w"]) > float(arch[n - 1]["w"]) * 1.8, "the centre tooth is much bigger than the end one")
+			var shape: PackedVector2Array = NbMotifArt.tooth_shape(arch[mid], upper)
+			var e: Dictionary = arch[mid]
+			var crown_w: float = _span_at(shape, (e["pos"] as Vector2).y + (-1.0 if upper else 1.0) * float(e["h"]) * 0.3)
+			var root_w: float = _span_at(shape, (e["pos"] as Vector2).y + (-1.0 if upper else 1.0) * float(e["h"]) * 0.95)
+			assert_true(root_w < crown_w * 0.9, "a tooth tapers to its root (%.3f vs %.3f)" % [root_w, crown_w])
+
+
+## The width of a polygon along the horizontal line at `y`.
+func _span_at(poly: PackedVector2Array, y: float) -> float:
+	var xs: Array[float] = []
+	for i in poly.size():
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % poly.size()]
+		if (a.y - y) * (b.y - y) <= 0.0 and a.y != b.y:
+			xs.append(lerpf(a.x, b.x, (y - a.y) / (b.y - a.y)))
+	if xs.size() < 2:
+		return 0.0
+	return xs.max() - xs.min()
+
+
+## NB1j.2: every category has 3-8 types (unique ids across categories), at least one per size tier, and 8-15 like-minded words
+## (upper case, short, no placeholder words).
+func test_categories_have_types_tiers_and_words() -> void:
+	var cats: Array = NbMotifCategory.all()
+	assert_true(cats.size() >= 4, "at least the four NB1j categories (%d)" % cats.size())
+	for need in [&"skulls", &"machines", &"hacking", &"medical"]:
+		assert_not_null(NbMotifCategory.find(need), "category %s" % need)
+	var seen: Dictionary = {}
+	for c in cats:
+		var cat: NbMotifCategory = c
+		assert_true(cat.types.size() >= NbMotifCategory.TYPES_MIN and cat.types.size() <= NbMotifCategory.TYPES_MAX, "%s: %d types" % [cat.id, cat.types.size()])
+		assert_true(cat.words.size() >= NbMotifCategory.WORDS_MIN and cat.words.size() <= NbMotifCategory.WORDS_MAX, "%s: %d words" % [cat.id, cat.words.size()])
+		assert_ne(cat.display_name, "", "%s has a display name" % cat.id)
+		for tier in NbMotifCategory.TIERS:
+			assert_false(cat.types_for(tier).is_empty(), "%s has a type for tier %d" % [cat.id, tier])
+		for t in cat.type_ids():
+			assert_false(seen.has(t), "type id %s is unique" % t)
+			seen[t] = true
+			assert_true(NbMotifs.id_of(t) >= 0, "%s is in the flat motif list" % t)
+		for w in cat.words:
+			assert_eq(w, w.to_upper(), "%s: %s is upper case" % [cat.id, w])
+			assert_true(w.length() >= 2 and w.length() <= NbMotifCategory.WORD_LEN_MAX, "%s: %s length" % [cat.id, w])
+			for banned in BANNED_WORDS:
+				assert_false(w.contains(banned), "%s: no placeholder word %s" % [cat.id, w])
+	assert_eq(seen.size(), NbMotifs.count(), "the flat list holds every type once")
+
+
+## NB1j.2: every type renders deterministically at each tier it claims (hero with its hero layers), paints something and is shaded.
+func test_every_category_type_renders_at_its_tiers() -> void:
+	var a := NbPalette.H_7CFF3A
+	var b := NbPalette.H_B04DFF
+	var px: Array[int] = [112, 48, 24]
+	for id in NbMotifs.count():
+		for ti in NbMotifCategory.TIERS.size():
+			if not (NbMotifs.tiers_of(id) & NbMotifCategory.TIERS[ti]):
+				continue
+			var img: Image = NbMotifs.render(id, px[ti], a, b, 5, ti == 0)
+			assert_eq(img.get_data(), NbMotifs.render(id, px[ti], a, b, 5, ti == 0).get_data(), "%s %s: deterministic" % [NbMotifs.name_of(id), NbMotifCategory.TIER_NAMES[ti]])
+			var opaque: int = 0
+			for y in range(0, img.get_height(), 3):
+				for x in range(0, img.get_width(), 3):
+					if img.get_pixel(x, y).a > 0.9:
+						opaque += 1
+			assert_true(opaque > (img.get_width() * img.get_height()) / 90, "%s %s: paints (%d)" % [NbMotifs.name_of(id), NbMotifCategory.TIER_NAMES[ti], opaque])
+			if ti == 0:
+				assert_true(_tones(img) >= 40, "%s: hero shaded (%d tones)" % [NbMotifs.name_of(id), _tones(img)])
+
+
+## NB1j.2: the cover's categories are picked by seed: a lead with a hero type (the hero is one of its types), 1-2 different supports;
+## the images and most words come from them; every category leads some cover.
+func test_cover_categories_are_seeded_and_lead_the_hero_and_words() -> void:
+	var leads: Dictionary = {}
+	var lead_words: int = 0
+	var words: int = 0
+	var in_cats: int = 0
+	var images: int = 0
+	for seed_i in range(1, 41):
+		var cats: Array[StringName] = NotebookCover.cover_categories(seed_i)
+		assert_eq(cats, NotebookCover.cover_categories(seed_i), "seed %d: same categories" % seed_i)
+		assert_true(cats.size() >= 2 and cats.size() <= 3, "seed %d: a lead and 1-2 supports" % seed_i)
+		var uniq: Dictionary = {}
+		for c in cats:
+			uniq[c] = true
+		assert_eq(uniq.size(), cats.size(), "seed %d: all different" % seed_i)
+		leads[cats[0]] = true
+		if seed_i > 8:
+			continue
+		for e in NotebookCover.layout(seed_i, NotebookCover.DESIGN_SIZE, true):
+			if e.get("hero", false):
+				assert_eq(NbMotifs.category_of(int(e["motif"])), cats[0], "seed %d: the hero is of the lead category" % seed_i)
+			elif e["kind"] == &"motif":
+				images += 1
+				if cats.has(NbMotifs.category_of(int(e["motif"]))):
+					in_cats += 1
+			elif e["grp"] == NotebookCover.G_WORD:
+				words += 1
+				if NbMotifCategory.find(cats[0]).words.has(String(e["text"])):
+					lead_words += 1
+	assert_eq(leads.size(), NbMotifCategory.all().size(), "every category leads some cover (%d)" % leads.size())
+	assert_true(float(in_cats) >= float(images) * 0.85, "the images come from the cover's categories (%d / %d)" % [in_cats, images])
+	assert_true(float(lead_words) >= float(words) * 0.4, "the lead gives most words (%d / %d)" % [lead_words, words])
