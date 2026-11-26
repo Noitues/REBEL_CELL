@@ -130,7 +130,7 @@ func _run() -> void:
 					shot_kinds[k] = true
 					var o: StreetOfferState = c.offer
 					if k == BRewardScreen.K_TERMINAL:
-						v.select_move("upgrade2")
+						v.select_move("upgrade:%d" % (gs.ss.upgrade_targets(gs.ss.runner())[0] as TakeoverCardState).id)  # PTU1: the stash UPGRADE sticker on the first un-upgraded sticker
 						await _shot("03_terminal")
 						var hp: int = c.street.hp
 						c.street.hp = c.street.max_hp
