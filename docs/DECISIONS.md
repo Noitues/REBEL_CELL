@@ -16914,3 +16914,8 @@ and a list for later. Brief: docs/handoff/playtest/briefs/PSA1.md. Cinematics PC
 - Corp specials for later (each a flash now or nothing): PURGE (boss phase 2), boss phase 3, CRUSH / WAVE plan penalties, thrown-out turn,
   escalation step, BROOD spawns (plays as its trace entries), FAILOVER, LOCK ON, SCRAMBLE, DISARM, JAM / STALL / BLACKOUT / REVERSE, counterattack.
 - Capture: tools/b_capture/psa1_capture.gd (six real turns + a demo of every kind on a frozen board), sheet tools/b_capture/psa1_sheet.py.
+
+### Life + underground and the rules items started (designer 2026-11-26)
+Designer: "Start those updates" (life + underground, then the rules items). Slices, one agent at a time: PLU1 (NR4-6), PRP1 (CB22
+pointers, answer 1B), PRS1 (CY3 start pick + HQ9 netrun-complete recruiting + raid bots, answers 5C / 6B), PRT1 (CB2 no tooltips, 4A).
+CB19 (hub rings) was already built in PTS1 / PTK1. Briefs in docs/handoff/playtest/briefs/.
