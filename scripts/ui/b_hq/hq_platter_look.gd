@@ -35,6 +35,16 @@ const PATH := "res://content/config/hq_platter_look.tres"
 @export var data_a: float = 0.22
 @export var intact_edge_a: float = 0.55
 @export var edge_w: float = 0.006
+## PTH1 HQ4: the code rain in the intact wedges (the shader's `rain_*`): a glyph column's arc width, the rows across the band,
+## the fall speed range (rows per second), the trail (rows), glyph flips per second, the resting and the head brightness.
+@export var rain_w: float = 0.03
+@export var rain_rows: float = 13.0
+@export var rain_speed_min: float = 1.2
+@export var rain_speed_max: float = 3.4
+@export var rain_trail: float = 7.0
+@export var rain_flip: float = 2.0
+@export var rain_base_a: float = 0.16
+@export var rain_a: float = 0.95
 
 @export_group("Damaged")
 ## The dark glass, the dead-sector blocks, the pink glitch flecks, the bit-rot speckle and the scan tears.
@@ -97,6 +107,8 @@ func shader_params() -> Dictionary:
 		"bezel": bezel, "bezel_w": bezel_w, "hub_ring_w": hub_ring_w, "gap": gap, "rim_gap_deg": rim_gap_deg,
 		"intact_wash": intact_wash, "data_rows": data_rows, "data_cell": data_cell, "data_fill": data_fill,
 		"data_a": data_a, "intact_edge_a": intact_edge_a, "edge_w": edge_w,
+		"rain_w": rain_w, "rain_rows": rain_rows, "rain_speed_min": rain_speed_min, "rain_speed_max": rain_speed_max,
+		"rain_trail": rain_trail, "rain_flip": rain_flip, "rain_base_a": rain_base_a, "rain_a": rain_a,
 		"dead_glass": dead_glass, "block": block, "block_fill": block_fill, "block_a": block_a,
 		"glitch_at": glitch_at, "glitch_a": glitch_a, "rot_cell": rot_cell, "rot_fill": rot_fill, "rot_a": rot_a,
 		"tears": tears, "tear_w": tear_w, "tear_shift": tear_shift, "tear_a": tear_a, "split": split,

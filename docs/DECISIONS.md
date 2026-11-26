@@ -16770,3 +16770,11 @@ Recorded item by item in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md "Design
 - PTE1 fix round: the UPGRADE sticker is sticker-sized (140 x 80 slot, 30 px lettering) with its red "$N" tag at its foot like the others; the
   implant box carries no printed word (BStashLook.box(word) = "") and is bigger (scale 0.34, chip 56 px); the closed SLAP STACK is a 360 x 222
   notebook on the counter's left with a big fitted label (ClosedNotebook.fit).
+
+### PTH1 (2026-11-25): HQ look (HQ1, HQ2, HQ4, HQ6, HQ7, HQ8)
+- HQ1: the WORKSHOP head carries "20 Credits" in red pen (BCostPen, Ink.CREDIT, value = buyDevStar) beside its sticker; no price under a device sticker (the refusal / shortfall is the hover); a STAR sticker (a lit star, presses nothing: it names what a device buy earns) closes the device row, which is 8 columns wide, tiles 64 x 96.
+- HQ2: each city service is a paper die-cut sticker (icon, name, line) with its price as a big red pen "$N" beside it (`BCostPen.attach(..., step)`, SVC_PEN_STEP), no circle; READY is a big pen checkmark (`BCostPen.check`). The REPAIR card row keeps its pill (not in the brief).
+- HQ4: the /root wheel's intact wedges run code rain in `hq_platter.gdshader` (glyph columns, bright heads falling toward the hub, fading trails; knobs `rain_*` in HqPlatterLook; hash + the rc clock only, still under reduce effects).
+- HQ6: NEXT RAID panel removed (the waiting order still shows on WEAPON ORDER's bar). HQ7: CREW fills the left column and shows every crewPlaces slot, an empty one a dotted outline with a BOT (robot head) icon.
+- HQ8: the TALENTS door (key T) is DOSSIER: `BDossierScreen` (tab "dossier", not a sibling tab) with tabs operatives (classes + traits), talents, weapons, stickers (the netrun cards, no junk), implants, all read from the content. BTalentsScreen stays for the aftermath talent pick (its tab in the workshop frame).
+- Sweep: the black discs under the REPAIR row's icon ring, the NEXT link socket, and the circuit wires' pad and emitter wells are gone (outlines only). Kept per BC1: HQ lock discs, class badges, roster slot lock.

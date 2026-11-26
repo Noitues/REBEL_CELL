@@ -20,6 +20,8 @@ signal defense_requested()
 const TAB_RECRUIT := "recruit"
 const TAB_WEAPONS := "weapons"
 const TAB_TALENTS := "talents"
+## PTH1 HQ8: the DOSSIER (the HQ's TALENTS door): a screen of its own, not one of the sibling tabs.
+const TAB_DOSSIER := "dossier"
 const TABS: Array[String] = [TAB_RECRUIT, TAB_WEAPONS, TAB_TALENTS]
 ## The frame at 1280 x 720 (the plates at 1920 x 1080 scaled by 2/3).
 const REF := Vector2(1280, 720)

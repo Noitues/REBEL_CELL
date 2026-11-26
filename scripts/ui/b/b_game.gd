@@ -39,6 +39,7 @@ const WORKSHOP_PATHS: Dictionary = {
 	"recruit": "res://scripts/ui/b_hq/b_recruit_screen.gd",
 	"weapons": "res://scripts/ui/b_hq/b_weapons_screen.gd",
 	"talents": "res://scripts/ui/b_hq/b_talents_screen.gd",
+	"dossier": "res://scripts/ui/b_hq/b_dossier_screen.gd",
 }
 
 
