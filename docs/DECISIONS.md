@@ -16715,3 +16715,19 @@ Recorded item by item in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md "Design
   - Buying the UPGRADE sticker = choosing one un-upgraded sticker in the deck, upgraded at once (no inventory item), at the existing
     rising upgrade price. It is the mainframe's only card-upgrade route.
   - The stash's UPGRADE sticker is free, one pick among the stash options, and replaces the stash's current upgrade option.
+
+## 2026-11-25 PTU1: the UPGRADE sticker rule (MF5 + ST2 rules)
+- Mainframe (StreetSession): no free move. `free_ok` is set only under `TakeoverFightConfig.proto_replay` (the page goldens keep the
+  recorded free move, the unfiltered `upgrade:ID` and the stash's `upgrade2`); in the game it is false, every card action costs credits.
+- The UPGRADE sticker is the mainframe's one card-upgrade route: `upgrade:ID` upgrades one un-upgraded sticker (up 0 -> 1) of the runner's
+  deck at once, at the existing rule (`PriceRules.upgrade_sticker_price` = shopUpgrade + upgStep x upgrades bought; it rises per use). No
+  new number. `shop_why("upgrade", "")` / `upgrade_sticker_why()` is the preview of the bare sticker (all upgraded -> `upgraded_already`
+  with rule `all_upgraded`; purse short -> `not_enough_credits` with the price). An upgraded sticker (++ route) is refused (`upgraded_already`).
+- Stash (TERMINAL event): the "upgrade the two random payloads" option is replaced by ONE free UPGRADE sticker, one pick among
+  implant / UPGRADE / heal: move `upgrade:ID` on any un-upgraded sticker of the runner's deck (`stash_upgrade_why`). It does not count
+  toward the shop's rising price. `upgrade2` is refused outside proto_replay; the stash no longer rolls its two payloads (no RNG draw).
+- View hookup (placeholder look; batches D / E own the pegboard / box look): UPGRADE kit sticker + kraft price tag on the pegboard; pressing
+  it arms the deck roll, the next un-upgraded sticker picked takes it. The deck strip lost its UPGRADE button. Stash: an UPGRADE option
+  with the deck's un-upgraded stickers as the picker. Capture: tools/b_capture/b_ptu1_capture.tscn.
+- Goldens: none re-recorded (the page's recorded moves replay unchanged under proto_replay); the jump driver and b_flow_driver take the
+  stash with `upgrade:ID` (first un-upgraded sticker).

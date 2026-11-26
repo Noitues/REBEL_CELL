@@ -23,9 +23,8 @@ func _shop_view() -> BOfferView:
 	c.street.op = op.id
 	c.offer = StreetOfferState.new()
 	c.offer.kind = StreetOfferState.K_SHOP
-	# a real stall: three programs and an implant on the board (as a shop node rolls them), the free move on
+	# a real stall: three programs and an implant on the board (as a shop node rolls them)
 	c.offer.buy = RewardRules.roll_offer(c, PackedStringArray([op.cls]), 3, true, gs.K.lv("rewardClass"), gs.K)
-	c.offer.free_ok = true
 	var sale: PackedStringArray = RewardRules.roll_imps(c, 1, gs.K)
 	c.offer.imp_sale = sale[0] if not sale.is_empty() else ""
 	c.screen = BCampaignState.SCREEN_SAFE

@@ -38,6 +38,12 @@ static func upgrade_price(card: TakeoverCardState, owner: BOperativeState, K: Ta
 	return K.lv("shopUpgrade") + K.lv("upgStep") * owner.use_of(BOperativeState.USE_UP1)
 
 
+## PTU1 MF5: the UPGRADE sticker's price on the mainframe pegboard = the upgrade price of an un-upgraded sticker for `owner`
+## (every un-upgraded sticker costs the same, so the offer can be priced before a target is chosen).
+static func upgrade_sticker_price(owner: BOperativeState, K: TakeoverContent) -> int:
+	return K.lv("shopUpgrade") + K.lv("upgStep") * owner.use_of(BOperativeState.USE_UP1)
+
+
 ## Page `transformP(C, o)`.
 static func transform_price(o: BOperativeState, K: TakeoverContent) -> int:
 	return K.lv("transformPrice") + K.lv("transformStep") * o.use_of(BOperativeState.USE_TRANSFORM)

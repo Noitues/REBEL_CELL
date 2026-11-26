@@ -173,7 +173,11 @@ func _event_move() -> String:
 		return "heal"
 	if c.offer.imp != "":
 		return "implant"
-	return "upgrade2"
+	var targets: Array = gs.ss.upgrade_targets(gs.ss.runner())  # PTU1 ST2: the stash's UPGRADE sticker goes on the first un-upgraded sticker
+	if targets.is_empty():
+		failure = "a stash with nothing to take (no implant, full health, every sticker upgraded)"
+		return ""
+	return "upgrade:%d" % (targets[0] as TakeoverCardState).id
 
 
 ## The map: settle an advance, then (raid_incoming after its claims) announce the raid, else launch the next site or move a

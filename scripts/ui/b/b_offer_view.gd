@@ -41,6 +41,10 @@ const IMP_W := 172.0
 const IMP_TOP := 44.0
 const IMP_CARD_H := 168.0
 const PATCH_TOP := 250.0
+## PTU1: the UPGRADE sticker's header (on the board, under the program sheets) and its button width.
+const UPG_AT := Vector2(14.0, 304.0)
+const UPG_HEAD_W := 112.0
+const UPG_BTN_W := 150.0
 const DIE_PX := 40.0
 ## PTC1 IM1: the shop sample card's implant chip (px square); its post-it stands to its right.
 const IMP_CHIP_PX := 46.0
@@ -72,6 +76,8 @@ const ROLL_ROWS := 2
 const FILTER_ALL := ""
 
 var _free: bool = false
+## PTU1: the UPGRADE sticker is armed; the next un-upgraded deck sticker picked takes it.
+var _arming: bool = false
 ## The selected deck sticker (its group key "k|up", "" = none) and the roll's kind filter (FILTER_ALL = every kind).
 var _sel: String = ""
 var _filter: String = FILTER_ALL
@@ -128,7 +134,7 @@ func _facade() -> void:
 
 
 func _shop(o: StreetOfferState, op: BOperativeState) -> void:
-	_free = o.free_ok and not o.free_used
+	_free = false  # PTU1 MF5: no free move (the page goldens' free_ok is rules-only, never shown)
 	_groups = _make_groups(op)
 	if _sel != "" and _group(_sel).is_empty():
 		_sel = ""
@@ -137,7 +143,9 @@ func _shop(o: StreetOfferState, op: BOperativeState) -> void:
 	var board: Control = BShopLook.pegboard(BOARD, tr("PAYLOADS"))
 	board.name = "SeamPegboard"
 	add_child(board)
+	_arming = false
 	_sheets(board, o)
+	_upgrade_sticker(board, op)
 	_implant_card(board, o)
 	_patch_roll(board, o)
 	_clerk(o)
@@ -174,6 +182,39 @@ func _sheets(board: Control, o: StreetOfferState) -> void:
 		_hang(board, tag, Vector2(x + SHEET_SIZE.x, SHEET_TOP + SHEET_SIZE.y))
 		x += SHEET_PITCH
 		at += 1
+
+
+## PTU1 MF5: the UPGRADE sticker on the pegboard (placeholder: the kit's verb sticker, a kraft price tag). Pressing it arms the
+## deck roll: the next un-upgraded sticker picked is upgraded at once (`upgrade:ID`). Refused (dimmed, with the reason on
+## hover) when the deck has no un-upgraded sticker or the purse is short.
+func _upgrade_sticker(board: Control, op: BOperativeState) -> void:
+	board.add_child(BShopLook.header_tag(tr("UPGRADE"), Vector2(UPG_AT.x, UPG_AT.y)))
+	var why: Dictionary = gs.ss.upgrade_sticker_why()
+	var b: VerbSticker = BVerb.sticker(tr("UPGRADE"), VerbSticker.Fill.BLUE)
+	b.name = "Move_upgrade"
+	b.set_meta("move", "upgrade")
+	b.set_meta(SLOT_META, Vector2(UPG_BTN_W, ISSUE_H))
+	_refuse(b, why)
+	b.pressed.connect(func() -> void: _set_arming(not _arming))
+	_seat(b, Vector2(UPG_AT.x + UPG_HEAD_W, UPG_AT.y))
+	board.add_child(b)
+	var tag: KraftTag = _price_tag(PriceRules.upgrade_sticker_price(op, gs.K), false, why, 7)
+	_hang(board, tag, Vector2(UPG_AT.x + UPG_HEAD_W + UPG_BTN_W + tag.size.x + UiTheme.SP_S, UPG_AT.y - UiTheme.SP_XS))
+	_hover_read(b, "upgrade", "")
+
+
+## Arms (or disarms) the UPGRADE sticker: while armed the deck roll dims what it cannot take and a click on an un-upgraded
+## sticker applies it (the picker is the roll; it is the same picker the other deck services use).
+func _set_arming(on: bool) -> void:
+	_arming = on
+	for ck in _roll_cells:
+		var cell: Control = _roll_cells[ck]
+		cell.modulate.a = 1.0 if not on or _plain_key(String(ck)) else BShopLook.DISABLED_ALPHA
+
+
+## True when roll group key `ck` ("k|up") is an un-upgraded sticker.
+func _plain_key(ck: String) -> bool:
+	return ck.get_slice("|", 1) == "0"
 
 
 ## The ISSUE button of a ware (`w` buy / buyimp / patch): the verb alone. The price hangs beside it on a kraft tag
@@ -319,6 +360,9 @@ func _read_of(w: String, x: String) -> Dictionary:
 				return {}
 			return {"name": implant_name(x), "sub": tr("upgrade"), "text": TextDb.t(du, "plus"),
 				"price": PriceRules.implant_up_price(gs.c, K), "free": false, "need": _need(gs.ss.shop_why("impup", x))}
+		"upgrade":
+			return {"name": tr("UPGRADE"), "sub": tr("sticker on sticker"), "text": tr("Slap it on any un-upgraded sticker of your deck; it upgrades at once."),
+				"price": PriceRules.upgrade_sticker_price(gs.ss.runner(), K), "free": false, "need": _need(gs.ss.upgrade_sticker_why())}
 		"patch":
 			var s: StreetState = gs.c.street
 			return {"name": tr("MED PATCH"), "sub": tr("you %d/%d") % [s.hp, s.max_hp],
@@ -396,17 +440,11 @@ func _clerk(o: StreetOfferState) -> void:
 	p.add_child(_read_box)
 	_read_idle = offer
 	var title_px: int = UiTheme.font_px(UiTheme.TITLE)
-	if _free:
-		var t := BRewardLook.text(tr("1 FREE MOVE"), Palette.display(), title_px + UiTheme.SP_S, BRewardLook.LIME)
-		t.name = "FreeMove"
-		offer.add_child(t)
-		# CO2-b1 (A-210): the one "1 FREE MOVE" header; its FREE x1 stamp, the pick-one line and (R19, designer 11-19) the
-		# "first visit . this visit only" line are gone. The rule stays.
-	else:
-		var t2 := BRewardLook.text(tr("PAY AT THE WINDOW"), Palette.display(), title_px + UiTheme.SP_S, Palette.TEXT_HI, true)
-		t2.name = "PayAtWindow"
-		t2.size = Vector2(offer.size.x, 0)
-		offer.add_child(t2)
+	# PTU1 MF5: the "1 FREE MOVE" header left with the rule; the window always says PAY AT THE WINDOW.
+	var t2 := BRewardLook.text(tr("PAY AT THE WINDOW"), Palette.display(), title_px + UiTheme.SP_S, Palette.TEXT_HI, true)
+	t2.name = "PayAtWindow"
+	t2.size = Vector2(offer.size.x, 0)
+	offer.add_child(t2)
 	var rule := ColorRect.new()
 	rule.color = Color(cy, 0.5)
 	rule.position = Vector2(FACE_X, UP_RULE_Y - UiTheme.SP_XS)
@@ -612,7 +650,7 @@ func _cell(g: Dictionary, op: BOperativeState) -> Control:
 	st.position = STICKER_AT
 	st.set_selected(key == _sel)
 	st.tooltip_text = "%s%s" % [card_name(String(g["k"])), "+".repeat(int(g["up"]))]
-	st.pressed.connect(func() -> void: _select(key))
+	st.pressed.connect(func() -> void: _pick(key, int(ids[0])))
 	cell.add_child(st)
 	if ids.size() > 1:
 		var n := BRewardLook.text("x%d" % ids.size(), Palette.display(), UiTheme.font_px(UiTheme.LABEL), NotebookLook.shared().pen)
@@ -628,6 +666,15 @@ func _cell(g: Dictionary, op: BOperativeState) -> Control:
 		nt.position = Vector2((CELL.x - nt.get_minimum_size().x) * 0.5, CELL.y - nt.get_minimum_size().y)
 		cell.add_child(nt)
 	return cell
+
+
+## A deck sticker pressed: the armed UPGRADE sticker goes on an un-upgraded one at once; else it is selected as before.
+func _pick(key: String, card_id: int) -> void:
+	if _arming:
+		if _plain_key(key):
+			intent.emit("upgrade:%d" % card_id)
+		return
+	_select(key)
 
 
 func _set_filter(kind: String) -> void:
@@ -678,10 +725,9 @@ func _fill_strip() -> void:
 	sub.position = Vector2(nm.position.x, nm.position.y + nm.get_minimum_size().y)
 	_strip.add_child(sub)
 	var x: float = STRIP_BTN_X
-	var bw: float = (_strip.size.x - x - UiTheme.SP_S * 3.0) / 3.0
+	var bw: float = (_strip.size.x - x - UiTheme.SP_S * 2.0) / 2.0  # PTU1 MF5: the UPGRADE sticker is the one way to upgrade here
 	var id: String = str(card.id)
 	var rows: Array = [
-		["upgrade", tr("UPGRADE"), PriceRules.upgrade_price(card, op, gs.K), true, BHqLook.cyan()],
 		["remove", tr("REMOVE"), PriceRules.remove_price(op, gs.K), true, BRewardLook.PINK],
 		["transform", tr("TRANSFORM"), PriceRules.transform_price(op, gs.K), false, Palette.NEON_VIOLET]]
 	for r in rows:

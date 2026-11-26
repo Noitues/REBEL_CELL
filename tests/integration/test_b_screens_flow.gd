@@ -355,7 +355,7 @@ func test_offer_screens_word_refusals_in_red() -> void:
 		var leave: Button = _button_for(game.view, "leave")
 		assert_not_null(leave, "MAINFRAME has LEAVE")
 	elif game.gs.c.screen == BCampaignState.SCREEN_EVENT:
-		assert_true((game.view as BRewardScreen).items.has("upgrade2"), "TERMINAL offers the upgrade")
+		assert_true((game.view as BRewardScreen).items.has("upgrade"), "TERMINAL offers the UPGRADE sticker")
 	assert_true(shown.has(BCampaignState.SCREEN_REWARD), "the reward screen was shown on the way")
 
 
