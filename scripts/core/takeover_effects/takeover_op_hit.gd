@@ -41,7 +41,7 @@ func apply(op: Dictionary, x: TakeoverOpContext) -> int:
 			continue
 		var y: TakeoverOpContext = x.derive(i)
 		y.memo = memo
-		var n: int = int(TakeoverAmt.value(op.get("n", 0), y, x.C))
+		var n: int = int(TakeoverAmt.value(op.get("n", 0), y, x.C)) * x.emp
 		if fire_hit:
 			n = TakeoverHooks.damage(s, x.C, "fire_out", n, i, "", false, x)
 		if pro_hit:
@@ -58,7 +58,7 @@ func apply(op: Dictionary, x: TakeoverOpContext) -> int:
 	for j in nbs:
 		if s.segs[j].owner != TakeoverSegmentState.OWNER_CORP:
 			continue
-		var m: int = int(TakeoverAmt.value(op["nb_n"], x.derive(j), x.C))
+		var m: int = int(TakeoverAmt.value(op["nb_n"], x.derive(j), x.C)) * x.emp
 		if m > 0:
 			tot += TakeoverHit.hit(s, j, m, x, src)
 	s.aoe = a0

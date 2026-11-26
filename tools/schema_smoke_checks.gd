@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -155,6 +155,26 @@ func _pnb1_street_branch_config() -> int:
 	bad = cfg.duplicate(true)
 	bad.max_links = 3
 	if not ",".join(bad.validate()).contains("max_links"): fails += 1
+	return fails
+
+
+## PRP1: BPointerConfigData (the empowered multiplier) validates, a bad one is refused by name; a protocol accepts the
+## optional `empowered` ops slot and still refuses an unknown slot.
+func _prp1_pointer_config() -> int:
+	var fails := 0
+	var cfg: BPointerConfigData = load(BPointerConfigData.CONFIG_PATH)
+	print("PRP1 shipped pointer config errors (expect 0): ", cfg.validate() if cfg != null else "missing")
+	if cfg == null or cfg.validate().size() != 0: return fails + 1
+	var bad: BPointerConfigData = cfg.duplicate(true)
+	bad.empower_mult = 0
+	if not ",".join(bad.validate()).contains("empower_mult"): fails += 1
+	var p: BProtocolData = (load("res://content/b/protocol/b_protocol_turret.tres") as BProtocolData).duplicate(true)
+	p.ops["empowered"] = [{"op": "hit", "n": 5, "sel": "self_foe_reach", "src": "plain"}]
+	if p.validate().size() != 0:
+		print("PRP1 empowered slot refused: ", p.validate())
+		fails += 1
+	p.ops["bogus"] = []
+	if not ",".join(p.validate()).contains("bogus"): fails += 1
 	return fails
 
 

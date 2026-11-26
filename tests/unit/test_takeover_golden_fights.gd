@@ -88,6 +88,7 @@ func _replay(f: String, row: Dictionary, golden: String = GOLDEN) -> Dictionary:
 	var q := TakeoverFightRequest.from_fixture(row)
 	var cfg: TakeoverFightConfig = TakeoverSetup.fight_config(q, C)
 	cfg.play_reshuffle = false  # the goldens freeze the prototype page, which never reshuffled mid-turn (PTB1 CB28)
+	cfg.pointer_mult = 1  # ... and a pointer fired the normal action once (PRP1 CB22)
 	var ss := TakeoverSession.make(TakeoverSetup.new_fight(cfg, q.seed, q.deck, C), C)
 	var mv: Array = g["moves"]
 	var steps: Array = g["steps"]

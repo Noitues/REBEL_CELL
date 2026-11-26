@@ -33,6 +33,8 @@ var t0: int = 0
 ## Segments the pointers landed on (each pass, pointer order) and the extra fires (GHOST, boss CORE, LOCK ON).
 var ptr: Array[int] = []
 var extra: Array[int] = []
+## PRP1 (CB22): your segments whose pointed fire ran its empowered action this END TURN (each fire, in order).
+var empowered: Array[int] = []
 ## Armed corp types: {i (-1 = escalation), type, pass, esc}; types run (in order) and types disarmed.
 var arm: Array[Dictionary] = []
 var ran: Array[String] = []
