@@ -42,13 +42,14 @@ func test_pieces_sit_on_the_seams() -> void:
 	var ctr: Control = view.get_node_or_null(^"SeamCounter") as Control
 	assert_not_null(ctr)
 	assert_eq(ctr.get_child(0).name, &"ShopC2Counter", "the counter's material under what stands on it")
+	assert_true(view.select_move("remove:%d" % view.gs.ss.runner().deck[0].id))  # PTE1 MF1: the deck pages are in the SLAP STACK
 	var roll: Node = view.find_child("DeckRoll", true, false)
 	assert_eq(roll.get_child(0).name, &"ShopC2Roll", "the roll's paper under its stickers")
 	var board: Node = view.get_node(^"SeamPegboard")
 	var cards: int = 0
 	var hangers: int = 0
 	for ch in board.get_children():
-		if String(ch.name).begins_with("Sheet_") or ch.name == &"ImplantSample":
+		if String(ch.name).begins_with("Sheet_"):
 			cards += 1
 			var next: Node = board.get_child(ch.get_index() + 1)
 			assert_true(next is ShopC2Hanger, "%s hangs from a peg just over it" % ch.name)
@@ -59,7 +60,7 @@ func test_pieces_sit_on_the_seams() -> void:
 	assert_eq(hangers, cards, "one hanger per sample card")
 	# no peg or string over a label tape's lettering (PROGRAMS over the first sheet, IMPLANT over the sample)
 	for ch in board.get_children():
-		if String(ch.name).begins_with("Sheet_") or ch.name == &"ImplantSample":
+		if String(ch.name).begins_with("Sheet_"):
 			var h: Control = board.get_child(ch.get_index() + 1) as Control
 			for t in ShopC2Hanger.tapes_over(ch as Control):
 				assert_false(t.get_rect().intersects(h.get_rect()), "%s's hanger clears tape %s" % [ch.name, t.name])
@@ -89,3 +90,69 @@ func test_the_look_has_no_red() -> void:
 		if p["type"] == TYPE_COLOR:
 			var col: Color = L.get(p["name"])
 			assert_false(col.a > 0.3 and col.r > 0.7 and col.g < 0.35 and col.b < 0.35, "%s is not red" % p["name"])
+
+
+## PTE1 MF1: the deck is a closed SLAP STACK notebook on the counter; pressing it opens the pages over the pegboard, CLOSE returns.
+func test_slap_stack_opens_and_closes() -> void:
+	var view: BOfferView = _shop_view()
+	await get_tree().process_frame
+	assert_not_null(view.find_child("SlapStackNotebook", true, false), "the closed notebook stands on the counter")
+	assert_null(view.find_child("DeckRoll", true, false), "no deck strip until it is opened")
+	assert_null(view.find_child("SlapStack", true, false))
+	(view.find_child("SlapStackNotebook", true, false) as ClosedNotebook).pressed.emit()
+	assert_not_null(view.find_child("SlapStack", true, false), "the open notebook")
+	assert_not_null(view.find_child("DeckRoll", true, false), "the deck pages")
+	assert_null(view.find_child("SlapStackNotebook", true, false), "the closed notebook is the open one")
+	(view.find_child("BookClose", true, false) as BaseButton).pressed.emit()
+	assert_null(view.find_child("SlapStack", true, false), "CLOSE returns to the pegboard")
+	assert_not_null(view.find_child("SlapStackNotebook", true, false))
+
+
+## PTE1 MF2: the offer's stickers stand in two rows on the pegboard, none overlapping, all inside the board.
+func test_stickers_in_two_rows_inside_the_board() -> void:
+	var view: BOfferView = _shop_view()
+	await get_tree().process_frame
+	var board: Control = view.get_node(^"SeamPegboard") as Control
+	var rects: Array[Rect2] = []
+	var ys: Dictionary = {}
+	for ch in board.get_children():
+		if String(ch.name).begins_with("Sheet_"):
+			var r: Rect2 = (ch as Control).get_rect()
+			assert_true(Rect2(Vector2.ZERO, board.size).encloses(r), "%s inside the board" % ch.name)
+			for o in rects:
+				assert_false(o.intersects(r), "%s overlaps" % ch.name)
+			rects.append(r)
+			ys[snappedf(r.position.y, 1.0)] = true
+	assert_eq(rects.size(), view.gs.c.offer.buy.size(), "every offered sticker is shown")
+	assert_eq(ys.size(), 2, "two rows")
+
+
+## PTE1 MF5: the UPGRADE sticker sits on the pegboard beside the rows; arming it opens the SLAP STACK as the picker.
+func test_upgrade_sticker_on_the_board_arms_the_book() -> void:
+	var view: BOfferView = _shop_view()
+	view.gs.c.credits = 500
+	await get_tree().process_frame
+	var board: Control = view.get_node(^"SeamPegboard") as Control
+	var up: Node = board.get_node_or_null(^"Move_upgrade")
+	assert_not_null(up, "UPGRADE hangs on the pegboard")
+	for ch in board.get_children():
+		if String(ch.name).begins_with("Sheet_"):
+			assert_lt((ch as Control).get_rect().end.x, (up as Control).position.x, "beside the rows, not over them")
+
+
+## PTE1 MF6: the implant is in a cardboard box in the clerk window, with its ISSUE and red price; none on the pegboard.
+func test_implant_in_a_box_in_the_clerk_window() -> void:
+	var view: BOfferView = _shop_view()
+	await get_tree().process_frame
+	var board: Node = view.get_node(^"SeamPegboard")
+	assert_null(board.find_child("ImplantSample", true, false), "no implant card on the pegboard")
+	var box: Node = view.find_child("ImplantBox", true, false)
+	assert_not_null(box, "the box of parts")
+	assert_true(view.get_node(^"SeamClerk").is_ancestor_of(box))
+	var imp: String = view.gs.c.offer.imp_sale
+	if imp != "":
+		assert_not_null(box.find_child("Move_buyimp_%s" % imp, true, false), "its ISSUE")
+		assert_not_null(box.find_child("ImplantChip", true, false), "the chip on top")
+	view.call("_set_arming", true)
+	assert_not_null(view.find_child("SlapStack", true, false), "armed: the SLAP STACK opens as the picker")
+	assert_true(view.get("_arming"), "and the UPGRADE stays armed")

@@ -4,8 +4,8 @@ extends Control
 ## top and foot, a perforation between its two rows, and the roll's core shading its left end. Fills its own rect.
 ## View only. Look: ShopC2Look.
 
-## The roll's rows (the perforation runs between them).
-const ROWS := 2
+## The roll's rows (a perforation runs between each two; PTE1: three in the SLAP STACK).
+const ROWS := 3
 
 var look: ShopC2Look = ShopC2Look.shared()
 

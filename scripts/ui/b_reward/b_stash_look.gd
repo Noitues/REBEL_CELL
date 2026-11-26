@@ -93,7 +93,7 @@ static func floor_tile(p_size: Vector2) -> Control:
 ## The open box (BOX_SIZE, turned BOX_TILT about its centre): the shadow on the floor, the dark inside with its inner shade,
 ## the four flaps folded out over the rim (the back one up, the sides out, the front down), the front panel under the mouth
 ## with the printed word. The pile, the page and the kit are children the screen lays in the box's local px.
-static func box() -> Control:
+static func box(word: String = "STASH") -> Control:
 	var c := Control.new()
 	c.name = "StashBox"
 	c.size = BOX_SIZE
@@ -135,6 +135,8 @@ static func box() -> Control:
 		for i in 5:
 			var y: float = bl.y + 8.0 + float(i) * 13.0
 			c.draw_line(Vector2(bl.x + 6, y), Vector2(br.x - 6, y), Color(fib, 0.18), 1.0))
+	if word == "":
+		return c  # no printed word (the mainframe's parts box)
 	var front := Control.new()
 	front.name = "FrontPrint"
 	front.clip_contents = true
@@ -144,7 +146,7 @@ static func box() -> Control:
 	front.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	front.draw.connect(func() -> void:
 		var font: Font = Palette.display()
-		var text: String = TranslationServer.translate("STASH")
+		var text: String = TranslationServer.translate(word)
 		var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, PRINT_PX).x
 		var base: float = front.size.y + float(PRINT_PX) * PRINT_CUT * 0.5
 		front.draw_string(font, Vector2((front.size.x - w) * 0.5, base), text, HORIZONTAL_ALIGNMENT_LEFT, -1, PRINT_PX,
