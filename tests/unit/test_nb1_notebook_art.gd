@@ -277,6 +277,8 @@ func test_every_implant_name_fits_its_post_it() -> void:
 			var px: int = l.get_theme_font_size("font_size")
 			assert_true(px >= NbPostIt.MIN_PX, "%s at die %d: readable size" % [name_up, int(die)])
 			assert_true(NbPostIt.fits(Palette.hand(), name_up, l.size.x, l.size.y, px), "%s at die %d fits its note in full (px %d)" % [name_up, int(die), px])
+			await wait_frames(1)
+			assert_eq(l.get_visible_line_count(), l.get_line_count(), "%s at die %d: the Label shows every line it wraps to" % [name_up, int(die)])
 	assert_true(count >= 40 and longest.length() >= 12, "checked the real implants (%d, longest %s)" % [count, longest])
 	# the note piece itself wraps and shrinks too
 	var note := NbPostIt.new(NbPostIt.Colour.YELLOW, Vector2(96.0, 50.0))

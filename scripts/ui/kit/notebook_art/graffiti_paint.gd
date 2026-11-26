@@ -28,7 +28,7 @@ const SHINE_ALPHA := 0.8
 const SPARKLES := 3
 const SPARKLE_K := 0.15
 ## Spike flourishes: length (share of px).
-const SPIKE_K := 0.34
+const SPIKE_K := 0.24
 
 
 ## Paints `text` with its baseline-left at `base`; returns the lettered width (px).
@@ -135,26 +135,17 @@ static func _spike(ci: CanvasItem, root: Vector2, angle: float, length: float, w
 	ci.draw_colored_polygon(pts, fill)
 
 
-## The end-letter flourishes: a spike up and out of the first letter, a swoosh with an arrowhead off the last (both seeded
-## only by the word's letters, so the same text gives the same ones).
+## The end-letter flourishes: a small spike up and out of each end letter (the angles are seeded).
 static func _flourishes(ci: CanvasItem, base: Vector2, lay: Array[Dictionary], px: int, p_seed: int, ring: float) -> void:
 	if lay.is_empty():
 		return
 	var p: float = float(px)
 	var a: Dictionary = lay[0]
 	var r0 := base + Vector2(float(a["x"]) - float(a["adv"]) * 0.25, float(a["dy"]) - p * 0.6)
-	_spike(ci, r0, deg_to_rad(NbHash.range_f(p_seed, 901, -132.0, -112.0)), p * SPIKE_K, p * 0.11, GraffitiTitle.COLOR_TOP, ring)
+	_spike(ci, r0, deg_to_rad(NbHash.range_f(p_seed, 901, -132.0, -112.0)), p * SPIKE_K, p * 0.075, GraffitiTitle.COLOR_TOP, ring * 0.45)
 	var b: Dictionary = lay[lay.size() - 1]
 	var r1 := base + Vector2(float(b["x"]) + float(b["adv"]) * 0.32, float(b["dy"]) - p * 0.62)
-	_spike(ci, r1, deg_to_rad(NbHash.range_f(p_seed, 902, -62.0, -42.0)), p * SPIKE_K * 1.1, p * 0.12, GraffitiTitle.COLOR_BOTTOM, ring)
-	# the swoosh: a hand-pulled line out of the last letter's foot ending in an arrowhead
-	var s0 := base + Vector2(float(b["x"]) + float(b["adv"]) * 0.3, float(b["dy"]) - p * 0.12)
-	var s1 := s0 + Vector2(p * 0.22, -p * 0.06)
-	var s2 := s0 + Vector2(p * 0.4, p * 0.02)
-	var line := PackedVector2Array([s0, s1, s2])
-	ci.draw_polyline(line, GraffitiTitle.OUTLINE_DARK, p * 0.05 + ring * 2.0, true)
-	ci.draw_polyline(line, GraffitiTitle.COLOR_BOTTOM, p * 0.05, true)
-	_spike(ci, s2 + Vector2(p * 0.1, 0.0), PI, p * 0.16, p * 0.15, GraffitiTitle.COLOR_BOTTOM, ring * 0.7)
+	_spike(ci, r1, deg_to_rad(NbHash.range_f(p_seed, 902, -62.0, -42.0)), p * SPIKE_K * 1.1, p * 0.08, GraffitiTitle.COLOR_BOTTOM, ring * 0.45)
 
 
 ## A few four-point sparkles over the top of the word: cyan, outlined dark so they read on a white box.

@@ -52,8 +52,9 @@ func _ready() -> void:
 func _run() -> void:
 	var shots: Dictionary = {
 		"cover": _cover, "sticker": _sticker_page, "implant": _implant_page, "talent": _talent_page, "parts": _parts, "slots": _slots,
+		"titles": _titles, "chips": _chips,
 	}
-	for k in ["cover", "sticker", "implant", "talent", "parts", "slots"]:
+	for k in ["cover", "sticker", "implant", "talent", "parts", "slots", "titles", "chips"]:
 		if not _only.is_empty() and not _only.has(k):
 			continue
 		await _shoot(k, shots[k])
@@ -336,3 +337,53 @@ func _slots(root: Control) -> void:
 		GraffitiPaint.paint(c, Vector2(560.0, 150.0), "GHOST", 120, 4)
 		NotebookPieces.draw_graffiti(c, Vector2(1000.0, 150.0), "GHOST", 120, Color("#FF3DA8"), 2))
 	root.add_child(c)
+
+
+## NB1b: the graffiti titles on white label boxes (the way they sit on the notebook covers): GraffitiPaint for three words.
+func _titles(root: Control) -> void:
+	NbFontWarm.attach(root)
+	var words: Array = [["ROSTER", Vector2(60.0, 70.0), 160], ["ARCHIVE", Vector2(990.0, 70.0), 160], ["GHOST", Vector2(60.0, 520.0), 150], ["BREAKER", Vector2(990.0, 520.0), 150]]
+	for w in words:
+		var box := Control.new()
+		box.position = w[1]
+		box.size = Vector2(870.0, 400.0)
+		var word: String = w[0]
+		var px: int = w[2]
+		box.draw.connect(func() -> void:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color("#F6F4EE")
+			sb.set_corner_radius_all(20)
+			box.draw_style_box(sb, Rect2(Vector2.ZERO, box.size))
+			var f := GraffitiTitle.face()
+			var tw: float = f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * GraffitiPaint.OVERLAP_K
+			GraffitiPaint.paint(box, Vector2((box.size.x - tw) * 0.5, 250.0), word, px))
+		root.add_child(box)
+
+
+## NB1b.3: the implants with the longest names, through the notebook's real implant piece (post-it fitted): a row at the
+## dossier's chip size, then three at twice that.
+func _chips(root: Control) -> void:
+	NbFontWarm.attach(root)
+	var ids: Array[String] = ["buffered", "chainrx", "clusterpack", "acidtip", "autodoc", "antibody"]
+	for i in ids.size():
+		var d := load("res://content/b/implant/b_implant_%s.tres" % ids[i]) as BImplantData
+		var x: float = 60.0 + float(i) * 300.0
+		var paper := ColorRect.new()
+		paper.color = Color("#F6F4EE")
+		paper.position = Vector2(x - 20.0, 80.0)
+		paper.size = Vector2(290.0, 190.0)
+		root.add_child(paper)
+		var c: Control = NotebookPieces.implant_big(d, 92.0, i)
+		c.position = Vector2(x, 100.0)
+		root.add_child(c)
+	for i in 3:
+		var d := load("res://content/b/implant/b_implant_%s.tres" % ids[i]) as BImplantData
+		var x: float = 60.0 + float(i) * 620.0
+		var paper := ColorRect.new()
+		paper.color = Color("#F6F4EE")
+		paper.position = Vector2(x - 20.0, 330.0)
+		paper.size = Vector2(600.0, 460.0)
+		root.add_child(paper)
+		var c: Control = NotebookPieces.implant_big(d, 184.0, i)
+		c.position = Vector2(x, 360.0)
+		root.add_child(c)

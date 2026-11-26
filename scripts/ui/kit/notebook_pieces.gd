@@ -128,6 +128,7 @@ static func post_it(text: String, size: Vector2, i: int, tilt_deg: float, px: in
 	var l: Label = pen(text, fit, size.x - pad * 2.0, PEN.darkened(0.25))
 	l.position = Vector2(pad, pad * 0.8)
 	l.clip_text = true
+	l.add_theme_constant_override("line_spacing", 0)  # NB1b.3: a Label drops lines that do not fit, and its default leading made two lines not fit
 	l.size = Vector2(size.x - pad * 2.0, size.y - pad * 1.6)
 	p.add_child(l)
 	return p
