@@ -12,6 +12,9 @@ extends Node
 ## The map side ended (played or skipped).
 signal finished
 
+## The jack-out's held frame draws over the game (and its overlays) on this canvas layer.
+const FADE_LAYER := 90
+
 var _pulse: BJackPulse = null
 var _playing: bool = false
 var _skip: bool = false
@@ -75,16 +78,54 @@ func jack_out(switch: Callable, get_map: Callable, instant: bool = false) -> voi
 		return
 	_playing = true
 	_skip = false
+	# PCN1 NR14: no cut: the street's last frame (the city camera the zoom landed on) fades off over the map as its pen slaps
+	var fade: TextureRect = _freeze_frame()
 	await switch.call()
 	var map: Control = get_map.call()
+	var fade_s: float = Motion.seconds_live(&"pcn1_end_fade")
 	if map != null and is_instance_valid(map) and map.has_method("jack_slap"):
 		map.call("jack_slap", 0.0)
-		await _tween(Motion.seconds_live(&"pcn1_end_slap"), func(k: float) -> void:
+		await _tween(maxf(Motion.seconds_live(&"pcn1_end_slap"), fade_s), func(k: float) -> void:
+			_fade_at(fade, k)
 			if is_instance_valid(map):
 				map.call("jack_slap", k))
 		if is_instance_valid(map):
 			map.call("jack_slap", 1.0)
+	else:
+		await _tween(fade_s, func(k: float) -> void: _fade_at(fade, k))
+	if fade != null and is_instance_valid(fade):
+		fade.get_parent().queue_free()
 	_done()
+
+
+## The frame on screen now, held over everything (a CanvasLayer of its own); null headless or with no picture.
+func _freeze_frame() -> TextureRect:
+	if not is_inside_tree() or DisplayServer.get_name() == "headless":
+		return null
+	var img: Image = get_viewport().get_texture().get_image()
+	if img == null or img.is_empty():
+		return null
+	var layer := CanvasLayer.new()
+	layer.name = "JackOutFade"
+	layer.layer = FADE_LAYER
+	add_child(layer)
+	var tr := TextureRect.new()
+	tr.texture = ImageTexture.create_from_image(img)
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	layer.add_child(tr)
+	return tr
+
+
+## The held frame's fade at share `k` of the slap (gone by `pcn1_end_fade`).
+func _fade_at(fade: TextureRect, k: float) -> void:
+	if fade == null or not is_instance_valid(fade):
+		return
+	var slap_s: float = maxf(Motion.seconds_live(&"pcn1_end_slap"), Motion.seconds_live(&"pcn1_end_fade"))
+	var share: float = clampf(k * slap_s / maxf(Motion.seconds_live(&"pcn1_end_fade"), 0.001), 0.0, 1.0)
+	fade.modulate.a = 1.0 - share
 
 
 func _make_pulse(host: Control, path: PackedVector2Array) -> void:
@@ -108,12 +149,9 @@ func _tween(seconds: float, step: Callable) -> void:
 	if seconds <= 0.0:
 		return
 	var t: float = 0.0
-	var last: int = Time.get_ticks_msec()
 	while t < seconds and not _skip and is_inside_tree():
 		await get_tree().process_frame
-		var now: int = Time.get_ticks_msec()
-		t += float(now - last) / 1000.0
-		last = now
+		t += get_process_delta_time()  # the game's clock (a fixed-fps capture films it at its true pace)
 		step.call(clampf(t / seconds, 0.0, 1.0))
 
 

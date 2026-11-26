@@ -236,8 +236,9 @@ static func cam_at(cfg: CityConfig, kind: StringName, t: float, start: CityIsoCa
 			var u: float = clampf((t - dive_from) / maxf(b[3], 0.001), 0.0, 1.0)
 			if u >= 1.0:
 				return fin
-			return CityZoomTo.cam_at(cfg, CityZoomTo.city_pose(cfg, wide), wide,
-				1.0 - eased(u, cfg.zr_mo_exit_trans, cfg.zr_mo_exit_ease) * cfg.zr_mo_exit_rise_k)
+			# PCN1 NR14: the jack-in's own share run backwards (CityZoomToRun plays it linearly; CityZoomTo shapes zoom and angle
+			# together), so the zoom and the angle land together on the city camera
+			return CityZoomTo.cam_at(cfg, CityZoomTo.city_pose(cfg, wide), wide, 1.0 - u * cfg.zr_mo_exit_rise_k)
 	return cam_between(start, fin, cam_share(cfg, kind, t))
 
 

@@ -17,6 +17,8 @@ const LOAD_FRAMES := 3600
 
 var out_dir: String = "user://pcn1_capture"
 var campaign_seed: int = 7
+## `out/` leaves the street from a lost room (--lost=1) instead of a won one.
+var lost: bool = false
 var game: BGame = null
 var _csv: PackedStringArray = PackedStringArray()
 var _n: int = 0
@@ -28,6 +30,8 @@ func _ready() -> void:
 			out_dir = a.substr(6)
 		elif a.begins_with("--seed="):
 			campaign_seed = int(a.substr(7))
+		elif a == "--lost=1":
+			lost = true
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	game = load("res://scenes/b/b_game.tscn").instantiate()
 	add_child(game)
@@ -128,10 +132,15 @@ func _run() -> void:
 	if v is StreetView:
 		var bg: Control = v
 		var bmo: BStreetMotion = (v as StreetView).motion
+		# the street left from a fought room, as the real T5: the camera in the room's combat pose, won (or lost with --lost=1)
+		bmo.play(CityZoomMotion.K_T2, BStreetStage.zoom_room(gs.c.street))
+		bmo.complete_motion()
+		bmo.play(CityZoomMotion.K_LOSE if lost else CityZoomMotion.K_WON)
+		bmo.complete_motion()
 		gs.c.screen = BCampaignState.SCREEN_MAP
 		game.street_bg = null
 		game._view_script = null
-		game._leave_street(bg, bmo, false, {})
+		game._leave_street(bg, bmo, lost, {})
 		print("pcn1_capture: leave called: kind=", bmo.kind, " mode=", bmo.mode, " view_same=", game.view == bg, " jack=", game.jack.playing())
 		await _frames(30)
 		print("pcn1_capture: +30f: kind=", bmo.kind, " mode=", bmo.mode, " view=", game.view, " screen=", gs.c.screen, " jack=", game.jack.playing())

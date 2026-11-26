@@ -209,6 +209,7 @@ func release_city() -> void:
 	_plate_key = ""
 	if _city.zoom_street != null:
 		_city.zoom_street.set_flatten({})
+		_city.zoom_street.dive_hide = false
 	if _city.features != null:
 		_city.features.visible = true
 	_city.band_lock = -1
@@ -1454,6 +1455,8 @@ func _on_dive_back() -> void:
 	if plate != null:
 		plate.clear()
 		_plate_key = ""
+	if _city != null and _city.zoom_street != null:
+		_city.zoom_street.dive_hide = true  # PCN1 NR14: as the jack-in's dive, no building between the camera and the street
 
 
 func _on_zoom_landed() -> void:
@@ -1462,7 +1465,7 @@ func _on_zoom_landed() -> void:
 	# bits that reveal the plate's rooms, the pen traces them, the stickers slap on, then interaction (the LANDED street's
 	# K_ENTRY landed at once). Off the plate (no stage), the 3D street's own REVEAL / MARK / ZOOM.
 	var swap: bool = cine != null and BStreetMotion.animates() and stage_on() and motion != null \
-		and motion.mode == CityZoomMotion.Mode.LANDED
+		and motion.mode == CityZoomMotion.Mode.LANDED and not (zoom != null and is_instance_valid(zoom) and zoom.skipped)
 	if swap:
 		cine.plate = null
 		cine.stage = null
@@ -1474,6 +1477,8 @@ func _on_zoom_landed() -> void:
 		return
 	if motion != null and motion.mode == CityZoomMotion.Mode.LANDED:
 		motion.play(CityZoomMotion.K_ENTRY)  # art lane B: REVEAL, MARK, ZOOM (v6 T1)
+		if zoom != null and is_instance_valid(zoom) and zoom.skipped:
+			motion.complete_motion()  # PCN1: the press that landed the dive lands the arrival too
 
 
 ## PCN1: the arrival landed (interaction on: the street's entry lands at once) or the departure did (the plate stays off).

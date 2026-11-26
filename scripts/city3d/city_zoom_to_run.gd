@@ -16,6 +16,8 @@ var lot: Vector2i = Vector2i.ZERO
 var final_cam: CityIsoCamera = null
 var start_cam: CityIsoCamera = null
 var playing: bool = false
+## PCN1: true when a press landed the zoom (the street's arrival then lands at once too: one press, one end state).
+var skipped: bool = false
 var _t := 0.0
 var _total := 0.0
 
@@ -108,6 +110,7 @@ func motion_running() -> bool:
 ## MotionSkip: a press lands the street pose.
 func complete_motion() -> void:
 	if playing:
+		skipped = true
 		_finish()
 
 

@@ -2617,7 +2617,8 @@ func tier_for(city_quality: int) -> int:
 @export var zr_mo_exit_mark_k: float = 0.3
 ## The jack-out's dive back rises `zr_mo_exit_rise_k` of the way to the city pose before the CRT opens over it (v6 T5 K6): the
 ## top of the path, under the street's lights-out look, reads as broken outlines; the district height reads as the city.
-@export var zr_mo_exit_rise_k: float = 0.75
+## PCN1 NR14 (designer 2026-11-24: "zoom-out = zoom-in reversed"): 1, the whole path back up to the city camera (the map follows).
+@export var zr_mo_exit_rise_k: float = 1.0
 ## PTC1 NR9: the mouse wheel's zoom out to the city (and back) takes the jack-out's zoom-out and dive back over `zr_mo_city_speed_k`
 ## times faster (designer 2026-11-24: 2-3x).
 @export var zr_mo_city_speed_k: float = 2.5
