@@ -741,10 +741,10 @@ func _init() -> void:
 ## LOOK L5 (hybrid port of the Blender plate's `terrain_col`, CityTerrainColor): the land's palette (Blender day TCOL), the
 ## rule's thresholds (Blender BU; heights x terrain_h_scale for r2's lower mountains), and the share of `ground` mixed in.
 @export var terrain_colors: Dictionary = {"forest": Color(0.10, 0.17, 0.07), "meadow": Color(0.25, 0.33, 0.13),
-	"rock": Color(0.84, 0.81, 0.79), "snow": Color(0.72, 0.74, 0.78), "beach": Color(0.55, 0.50, 0.40)}
-@export var terrain_rule: Dictionary = {"forest_from": 0.35, "forest_h": 90.0, "forest_noise": 0.7, "rock_slope": 0.18,
+	"rock": Color(0.22, 0.20, 0.27), "snow": Color(0.72, 0.74, 0.78), "beach": Color(0.55, 0.50, 0.40)}
+@export var terrain_rule: Dictionary = {"forest_from": 0.35, "forest_h": 90.0, "forest_noise": 0.7, "rock_slope": 0.10,
 	"rock_slope_span": 0.35, "rock_h": 150.0, "rock_h_span": 120.0, "snow_h": 215.0, "snow_span": 40.0, "beach_h": 3.0,
-	"beach_k": 0.7, "noise_lo": 0.92, "noise_span": 0.16, "curv_k": 0.06, "curv_lots": 3}
+	"beach_k": 0.7, "noise_lo": 0.92, "noise_span": 0.16, "curv_k": 0.14, "curv_lots": 3}
 @export var terrain_h_scale: float = 0.3
 ## LOOK L5 (hybrid port, Blender city_preset DISTRICTS `mat` + DAY_MATS): the facade albedo per territory ("" the sprawl),
 ## the facade families ([weight, Color]; city for the corps, sprawl off-territory) and how far a family pulls the district
@@ -1686,7 +1686,7 @@ func _init() -> void:
 @export var zr_wet_period: Vector2 = Vector2(12.0, 3.0)
 @export var zr_wet_thresh: float = 0.62
 @export var zr_gutter_bu: Vector2 = Vector2(0.3, 0.3)
-@export var zr_fade_road: Vector2 = Vector2(14.0, 28.0)
+@export var zr_fade_road: Vector2 = Vector2(5.0, 6.0)
 @export var zr_refl_scale: float = 0.25
 @export var zr_refl_gain: float = 1.6
 @export var zr_refl_smear: float = 3.0

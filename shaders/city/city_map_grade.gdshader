@@ -25,6 +25,10 @@ uniform float on_lift : hint_range(0.0, 1.0) = 0.15;
 // whole picture before the spots (1.0 / 1.0 = untouched, the city map's default).
 uniform float contrast = 1.0;
 uniform float gamma = 1.0;
+// PTN2 CY6: the picture's pixel-level grain (tiny buildings, their ink lines and lit windows alias at the map's scale, and the
+// exposure lift amplifies it): the picture is sampled `soften_px` px round each pixel (a soft 5-tap kernel, 0 = the raw picture,
+// the other views' default) before the grade.
+uniform float soften_px = 0.0;
 // Critic r3 raid (judge raid_ig2, B5's lit city): an exposure before the gamma (1.0 = untouched), a warm light pool at
 // the stop being fought (`focus`, UV) and cool pools at the later stops (`pools`, UV), added as light: the tint times
 // `k`, times (`light_base` + the surface's value) so it lights the blocks rather than fogging them. k 0 = no pool (the
@@ -105,8 +109,17 @@ float cell_hash(vec2 cell) {
 	return fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
+vec4 picture(sampler2D t, vec2 uv, vec2 px) {
+	if (soften_px <= 0.0) {
+		return texture(t, uv);
+	}
+	vec2 o = px * soften_px;
+	return texture(t, uv) * 0.4 + (texture(t, uv + o) + texture(t, uv - o)
+			+ texture(t, uv + vec2(o.x, -o.y)) + texture(t, uv + vec2(-o.x, o.y))) * 0.15;
+}
+
 void fragment() {
-	vec4 c = texture(TEXTURE, UV) * COLOR;
+	vec4 c = picture(TEXTURE, UV, TEXTURE_PIXEL_SIZE) * COLOR;
 	c.rgb = graded(c.rgb);
 	vec2 p = UV * px_size;
 	float m = 0.0;

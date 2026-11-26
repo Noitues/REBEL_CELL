@@ -83,6 +83,16 @@ static func forget() -> void:
 	_mutex.unlock()
 
 
+## Forgets the per-seed procgen caches (zone map and density, street graph, parcels and buildings): a sweep over many seeds calls it
+## after each one, else they pile up (about 30 MB a seed, 6 GB over the 200-seed sweep, PTN2).
+static func forget_plans() -> void:
+	_mutex.lock()
+	_pg.clear()
+	_pg_streets.clear()
+	_pg_build.clear()
+	_mutex.unlock()
+
+
 ## The plan of `p_seed`: A2's territories (the corporations of `corp_ids` with an A2 district, sorted by id, then the
 ## Sprawl neighbourhood centres), each HQ rect (`hq_lots` square) and Site heading, A2's coast and hills. `fallback` is
 ## set (with `failure`) when the A2 file does not load or a corporation finds no HQ spot or Site heading.
