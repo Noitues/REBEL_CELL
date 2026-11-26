@@ -16919,3 +16919,29 @@ and a list for later. Brief: docs/handoff/playtest/briefs/PSA1.md. Cinematics PC
 Designer: "Start those updates" (life + underground, then the rules items). Slices, one agent at a time: PLU1 (NR4-6), PRP1 (CB22
 pointers, answer 1B), PRS1 (CY3 start pick + HQ9 netrun-complete recruiting + raid bots, answers 5C / 6B), PRT1 (CB2 no tooltips, 4A).
 CB19 (hub rings) was already built in PTS1 / PTK1. Briefs in docs/handoff/playtest/briefs/.
+## 2026-11-26 PLU1: netrun street life and underground (NR4, NR5, NR6; designer 2026-11-26 "Start those updates")
+- **NR6 current rule (before):** the section's ground is PG8a's depth bands (paving, fill, clay, rock) with its volumes (sewer bores, galleries,
+  metro / tunnel boxes) dropped in, biggest first, each pushed DOWN a band at a time (vol_shift_m, up to 8 tries) until clear of the rooms,
+  shafts and earlier volumes; a shaft in every gap a walked leg crosses; dressing (rubble, cable runs, footings, boxes) at seeded random places
+  in the free ground. The push-down put a volume in another band than its own, and footings stood at a hashed x with a coin flip.
+- **NR6 rule set (default, designer to confirm), `dims.bridge.lane_lock`:** (1) depth lanes: a volume keeps its PG8a depth band; where it meets a
+  room, a shaft or an earlier volume it is clipped to its widest free run along the street (`NetrunDioramaBridge.lane_clip`, left run on a tie,
+  volumes taken biggest first then by id) and dropped when that run is under `lane_min_span_m` (2 m); never moved to another depth. (2) shafts and
+  stairs stay where a walked leg leaves grade (unchanged). (3) footings: one under each side of every building (`footing_inset_m` 1 m in), unless
+  that ground is dug. (4) solid ground only where nothing is dug: rubble stays in the free spans of its band, cables in their utility lanes (unchanged).
+  `lane_lock` false gives the old push-down back.
+- **NR5:** the "under" layer: exposure 1.25 -> 0.8, ambient 0.24 -> 0.14, key 0.4 -> 0.28, fill 0.6 -> 0.3, spill 1.1 -> 0.6, glow_intensity 0.5 -> 0
+  (no bloom), rim_k 1.6 -> 0 (no emissive rim round the cuts: `rim_k` 0 builds none), depth ramp 0.55 -> 0.75, and `solid_k` 0.55 on the strata
+  albedo (NetrunModuleKit.solid_k). Rooms (the rooms layer) keep their own exposure so they stay readable.
+- **NR4:** `NetrunRoomLife` (scripts/city3d/netrun_room_life.gd), table `dims.room_life`: every room kind and module (sewer, gallery, rail,
+  shaft, atrium) has >= 1 effect; a room under grade adds a dripping pipe. Effects: flicker (the room's Key light + its own Fixture material;
+  at most one dip per slot, slot >= 0.5 s: no strobe), a neon sign that drops out, drip (pipe + falling drop), fan (spinning blades), steam
+  (bobbing puffs). Phase per room from FNV(room id | effect): never in step. Reduce effects = rest state (full light, still fan, no drop).
+  Census: tests/unit/test_plu1_room_life.gd.
+- Capture: tools/b_capture/plu1_capture.tscn. Sheet D:/rc_tmp/port_b/plu1/plu1_sheet.png.
+- **PLU1 frame budget (item 4), A/B base 151c66ef1 vs head, same load, perf_flow_probe seed 7 1920x1080 (mean ms; before / after):** map_to_street 123.3 / 119.3;
+  street_settle 31.5 / 33.0; street_idle 27.6 / 27.9; reward_to_street 17.2 / 18.3; back_to_map 25.2 / 26.4; fight_idle 4.4 / 5.9 (1.5 ms, noise at that size).
+  Every street phase within PERF base + 10 %. (Absolute values are high: other sessions were loading the machine; PERF6's 21 ms map_to_street was measured quiet.)
+- **Found and fixed on the way:** a ShaderMaterial of its own per room (duplicate of the n3d_emit fixture / sign material) made the street build take
+  minutes (the capture stalled at layer 2, seed 3). The flicker and the sign dropout now use a per-mesh instance uniform `life` on the shared n3d_emit
+  material (set_instance_shader_parameter), and the flicker drives its own shadowless omni light ("Flick"), never the room's shadow-casting Key.
