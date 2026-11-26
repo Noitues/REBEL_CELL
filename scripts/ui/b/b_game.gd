@@ -836,12 +836,16 @@ func _street_flow(sc: Script) -> bool:
 			room_view.visible = true
 			if street_bg != null and street_bg.has_method("set_under_room"):
 				street_bg.call("set_under_room", true)  # PERF5g
-			var wc: Dictionary = _wheel_of(room_view)
-			if not wc.is_empty():
-				room_view.modulate.a = 0.0
-				fx.t3(_room_px(), wc["c"], wc["r1"], room_view)
+			# PCN2 NR13: the wheel un-dissolves from the center out, the rim fills, the notebook rises and flips, SEND IT slaps
+			# (BFightCine); a press during the camera move lands it all at once
+			if room_view.has_method("play_enter"):
+				room_view.call("play_enter", fx.skipped)
 		mo.finished.connect(show_room, CONNECT_ONE_SHOT)
 		mo.play(CityZoomMotion.K_T2, c.street.cur)
+		var wc0: Dictionary = _wheel_of(room_view)
+		if not wc0.is_empty() and BStreetMotion.animates():
+			# PCN2 NR13: the room sticker's bits fly to the wheel center while the camera moves into the room
+			fx.fly(func() -> Vector2: return _room_px(), wc0["c"])
 		return true
 	var bmo: BStreetMotion = street_bg.get("motion")
 	if ROOM_SCREENS.has(c.screen):
@@ -859,7 +863,7 @@ func _street_flow(sc: Script) -> bool:
 		fx.wheel_out(wc2["c"], wc2["r0"], wc2["r1"], at, board)
 		bmo.play(CityZoomMotion.K_WON if won else CityZoomMotion.K_LOSE)
 		if won:
-			fx.bloom(at, view)
+			fx.rise(view)  # PCN2 CB27: the reward notebook rises from the bottom
 		else:
 			fx.loss_page(view)
 		return true

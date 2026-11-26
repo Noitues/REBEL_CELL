@@ -138,6 +138,8 @@ const REQUIRED_IDS: Array[StringName] = [
 	# PCN1 (CY5 / NR14): the jack-in's map side (pen wipe, pulse) and the map's return (pen and stickers slap).
 	&"pcn1_wipe", &"pcn1_pulse_share", &"pcn1_pulse_fade", &"pcn1_end_slap", &"pcn1_land_hold",
 	&"pcn1_land_dissolve", &"pcn1_pen_trace", &"pcn1_sticker_stagger", &"pcn1_end_wipe", &"pcn1_end_seal", &"pcn1_end_dissolve", &"pcn1_end_fade",
+	# PCN2 (NR13 room to combat, CB27 win): the fight entry and the TAKEN slap.
+	&"pcn2_bits_fly", &"pcn2_unfold", &"pcn2_rim_run", &"pcn2_cascade", &"pcn2_nb_rise", &"pcn2_send_slap", &"pcn2_taken_slap", &"pcn2_taken_shake", &"pcn2_win_pause", &"pcn2_win_rise", &"pcn2_plate_zoom", &"pcn2_plate_pan",
 	&"mainframe_takeover", &"mainframe_rain", &"shop_wheel_spin", &"loot_peel", &"event_cam_noise",  # ART-9 4A
 	# ART-6 3A (raid presentation): pencil marks, routes, panels, stickers and the drag.
 	&"raid_mark_write", &"raid_mark_hold", &"raid_mark_wipe", &"raid_breached_write", &"raid_bits_burst", &"raid_slow_field", &"raid_ice_grow", &"raid_repair_rise", &"raid_route_write", &"raid_route_wipe", &"raid_dock_circle", &"raid_drag_arrow", &"raid_beacon_idle",

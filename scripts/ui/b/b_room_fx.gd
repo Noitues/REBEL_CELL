@@ -18,6 +18,9 @@ const SEAM_REVEAL := &"set_reveal"
 const K_CLOSE := &"close"
 const K_LOSS := &"loss"
 const K_FRONT := &"front"
+## PCN2: the room sticker's bits fly to the wheel center (NR13); the reward page rises from the bottom (CB27).
+const K_FLY := &"fly"
+const K_RISE := &"rise"
 ## The two glyphs a bit draws.
 const GLYPHS: Array[String] = ["0", "1"]
 ## The share of the wheel's break in which its bits set off (each then flies the rest of it).
@@ -42,6 +45,8 @@ var cfg: CityConfig = null
 ## Captures: the clocks stand still (`seek` drives them).
 var hold: bool = false
 var _jobs: Array[Dictionary] = []
+## PCN2: a press landed the jobs (the fight entry then lands its end state at once).
+var skipped: bool = false
 
 
 func _init() -> void:
@@ -88,6 +93,10 @@ static func duration(c: CityConfig, k: StringName) -> float:
 			return c.zr_mo_loss_from_s + c.zr_mo_loss_rise_s + c.zr_mo_loss_type_s
 		K_FRONT:
 			return c.zr_mo_front_s
+		K_FLY:
+			return Motion.seconds_live(&"pcn2_bits_fly")
+		K_RISE:
+			return Motion.seconds_live(&"pcn2_win_rise")
 	return 0.0
 
 
@@ -116,6 +125,19 @@ func bloom(from: Vector2, page: Control, done: Callable = Callable()) -> void:
 ## middle); `done` when it has gone.
 func close_page(page: Control, to: Vector2, targets: Array[Vector2], done: Callable = Callable(), sources: Array[Vector2] = []) -> void:
 	_add(K_CLOSE, {"to": to, "node": page, "free": true, "targets": targets, "sources": sources}, done)
+
+
+## PCN2 NR13: the room sticker's bits (the room's px from `from`, asked each frame: the camera moves) fly to the wheel center `to`.
+func fly(from: Callable, to: Vector2, done: Callable = Callable()) -> void:
+	skipped = false
+	_add(K_FLY, {"from_fn": from, "to": to}, done)
+
+
+## PCN2 CB27: the page `page` rises from the screen bottom (its alpha at once) as bits and settles; `done` when it has.
+func rise(page: Control, done: Callable = Callable()) -> void:
+	var d: Dictionary = {"node": page, "root": page.has_method(SEAM_ROOT)}
+	_alpha(d, 1.0)
+	_add(K_RISE, d, done)
 
 
 ## The jack's REVEAL (v6 T1 K9) or its reverse (T5 K3): the front of the room at `at` breaks to bits that scatter (`closing`
@@ -176,6 +198,7 @@ func motion_running() -> bool:
 
 ## MotionSkip: a press lands every job's end state.
 func complete_motion() -> void:
+	skipped = true
 	var js: Array[Dictionary] = _jobs.duplicate()
 	_jobs.clear()
 	for j: Dictionary in js:
@@ -224,6 +247,9 @@ func _apply(j: Dictionary) -> void:
 			var k2: float = 1.0 - CityZoomMotion.eased(t / maxf(cfg.zr_mo_close_s, 0.001), tr, CLOSE_EASE)
 			_scale_about(n, d["to"], k2)
 			n.modulate.a = k2
+		K_RISE:
+			var rr: float = CityZoomMotion.eased(t / maxf(float(j["dur"]), 0.001), tr, LOSS_EASE)
+			n.position = Vector2(0.0, (1.0 - rr) * size.y)
 		K_LOSS:
 			var r: float = CityZoomMotion.eased((t - cfg.zr_mo_loss_from_s) / maxf(cfg.zr_mo_loss_rise_s, 0.001), tr, LOSS_EASE)
 			_alpha(d, 1.0 if r > 0.0 else 0.0)
@@ -293,6 +319,21 @@ func _draw() -> void:
 						var dir: Vector2 = Vector2.from_angle(TAU * hash01(i, 11))
 						var p: Vector2 = (d["at"] as Vector2) + dir * cfg.zr_mo_front_spread_px * out * hash01(i, 12)
 						_bit(font, px, p, i, Palette.TERMINAL_TEXT, 1.0 - kf)
+			K_FLY:
+				# PCN2: the bits leave the room one after another (the first half of the job) and each flies the rest
+				var from_p: Vector2 = (d["from_fn"] as Callable).call() if (d["from_fn"] as Callable).is_valid() else size * 0.5
+				var dur_f: float = float(j["dur"])
+				for i in cfg.zr_mo_bits_n:
+					var t1: float = hash01(i, 41) * dur_f * STAGGER_SHARE
+					var uf: float = CityZoomMotion.eased((t - t1) / maxf(dur_f * (1.0 - STAGGER_SHARE), 0.001), BIT_TRANS, BIT_FLY_EASE)
+					if t >= t1 and uf < 1.0:
+						var spread: Vector2 = (Vector2(hash01(i, 42), hash01(i, 43)) - Vector2(0.5, 0.5)) * size.y * 0.12
+						_bit(font, px, (from_p + spread).lerp(d["to"], uf), i, Palette.TERMINAL_TEXT, 1.0)
+			K_RISE:
+				var rs: float = float(j["t"]) / maxf(float(j["dur"]), 0.001)
+				if rs > 0.0 and rs < 1.0:
+					for i in cfg.zr_mo_bits_n:
+						_bit(font, px, Vector2(size.x * hash01(i, 7), size.y * (1.0 - rs * hash01(i, 8))), i, Palette.TERMINAL_TEXT, 1.0 - rs)
 			K_LOSS:
 				var r: float = (t - cfg.zr_mo_loss_from_s) / maxf(cfg.zr_mo_loss_rise_s, 0.001)
 				if r > 0.0 and r < 1.0:

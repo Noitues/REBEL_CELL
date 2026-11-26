@@ -231,7 +231,40 @@ static func stage_city(city: CityView3D, tex: CanvasItem) -> void:
 	CityZoomToRun.dress(city, tex)
 
 
+## PCN2 NR13: the share (0..1) the camera has moved into the chosen room: the move in (T2) eased, the move back (T4) reversed, 1 while
+## the room's combat pose stands.
+func _room_cam_share() -> float:
+	if motion == null or motion.room < 0:
+		return 0.0
+	var cfg_c: CityConfig = CityView3D.CONFIG
+	if motion.kind == CityZoomMotion.K_T2:
+		var from_s: float = cfg_c.zr_mo_t2_cam_from_s
+		return CityZoomMotion.eased((motion.t - from_s) / maxf(cfg_c.zr_mo_t2_s - from_s, 0.001), cfg_c.zr_mo_cam_trans, cfg_c.zr_mo_cam_ease)
+	if motion.kind == CityZoomMotion.K_T4 or motion.kind == CityZoomMotion.K_T4_LOST:
+		return 1.0 - CityZoomMotion.eased(motion.t / maxf(motion.length(), 0.001), cfg_c.zr_mo_cam_trans, cfg_c.zr_mo_cam_ease)
+	return 1.0 if motion.kind == &"" and CityZoomMotion.in_combat(motion.mode) else 0.0
+
+
+## PCN2 NR13: the netrun picture (the 3D diorama's render) zooms toward the chosen room and pans so the room sits on the right of the
+## wheel (a scale about a fixed pivot: the room's centre moves linearly to its place as the scale grows linearly).
+func _lay_room_cam() -> void:
+	if _stage_tex == null or not is_instance_valid(_stage_tex):
+		return
+	var k: float = _room_cam_share()
+	var rect: Rect2 = _rects.get(motion.room, Rect2()) if motion != null else Rect2()
+	if k <= 0.0 or not rect.has_area():
+		if _stage_tex.scale != Vector2.ONE:
+			_stage_tex.scale = Vector2.ONE
+		return
+	var c: Vector2 = rect.get_center()
+	var s_end: float = clampf(Motion.amplitude(&"pcn2_plate_zoom") * size.x / maxf(rect.size.x, 1.0), 1.5, 2.6)
+	var to: Vector2 = Vector2(size.x * Motion.amplitude(&"pcn2_plate_pan"), c.y)
+	_stage_tex.pivot_offset = c - (to - c) / (s_end - 1.0)
+	_stage_tex.scale = Vector2.ONE * (1.0 + k * (s_end - 1.0))
+
+
 func _process(_d: float) -> void:
+	_lay_room_cam()
 	# The city's ground lands a little after the view opens: re-seat the camera and the rooms once on it.
 	if _city != null and not _grounded and _city.model != null:
 		_grounded = true
