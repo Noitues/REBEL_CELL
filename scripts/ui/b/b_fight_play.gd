@@ -75,9 +75,14 @@ const SHARD_PX := 3.0
 const SHARD_DRIFT := 34.0
 const SHARD_FALL := 18.0
 ## The block sticker: its lift (scale, px), the share of the way to the wedge's middle it runs, the tear's spread (px, deg).
-const LIFT_SCALE := 1.3
+const LIFT_SCALE := 1.5
 const LIFT_PX := 8.0
 const RUN_SHARE := 0.55
+## The block's impact point: this far out from the hub rim on its wedge (the incoming hit meets the sticker there, a run of most of
+## the wedge's depth), the hit's red bits coming in from that far beyond it toward the hub, and the lift's share of the run-up.
+const RUN_IN := 26.0
+const HIT_FROM := 70.0
+const LIFT_SHARE := 0.25
 const TEAR_PX := 22.0
 const TEAR_DEG := 18.0
 ## The status stamp: it lands from this scale (share of the beat after its bits arrive).
@@ -777,21 +782,25 @@ func _draw_block(b: Dictionary, u: float) -> void:
 	if not b.has("spot"):
 		b["spot"] = _spot(i, String(b["id"]), String(b["word"]))
 	var home: Vector2 = b["spot"]
-	var goal: Vector2 = home.lerp(view.call("content_point", i), RUN_SHARE)
+	var goal: Vector2 = view.call("seg_point", i, _r_in() + RUN_IN)
+	var hit_dir: Vector2 = (goal - _c()).normalized()
 	var hit_at: float = float(LAND[K_BLOCK])
 	var left: int = int(b["apply"]["guard"])
 	var col: Color = _look.status_color(DefaceMarks.ST_BLOCK, "buff")
 	var word: String = String(b["word"])
 	var px: int = _look.status_px
 	if u < hit_at:
-		var lift: float = clampf(u / (hit_at * 0.4), 0.0, 1.0)
-		var run: float = CityZoomMotion.eased(clampf((u - hit_at * 0.4) / (hit_at * 0.6), 0.0, 1.0), Tween.TRANS_QUAD, Tween.EASE_IN)
+		var lift: float = clampf(u / (hit_at * LIFT_SHARE), 0.0, 1.0)
+		var run: float = CityZoomMotion.eased(clampf((u - hit_at * LIFT_SHARE) / (hit_at * (1.0 - LIFT_SHARE)), 0.0, 1.0), Tween.TRANS_QUAD, Tween.EASE_IN)
 		var at: Vector2 = home.lerp(goal, run)
+		# the incoming hit: red bits closing on the impact point from the hub side as the sticker runs at it
+		_fly(goal - hit_dir * HIT_FROM, goal, u / hit_at, Palette.PENCIL_THREAT, i + 70)
 		DefaceDraw.word_sticker(self, at, word, col, roundi(px * lerpf(1.0, LIFT_SCALE, lift)), 0.0, _look, false, LIFT_PX * lift)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		_value(at, word, px, int(b["amt"]))
 		return
 	var w: float = (u - hit_at) / (1.0 - hit_at)
+	_draw_sparks(goal, -hit_dir, w / SPARK_SHARE, i + 95)  # the impact
 	if left > 0:
 		var back: Vector2 = goal.lerp(home, CityZoomMotion.eased(w, Tween.TRANS_BACK, Tween.EASE_OUT))
 		DefaceDraw.word_sticker(self, back, word, col, roundi(px * lerpf(LIFT_SCALE, 1.0, w)), 0.0, _look, false, LIFT_PX * (1.0 - w))

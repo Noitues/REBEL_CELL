@@ -1439,9 +1439,11 @@ func _draw_wheel() -> void:
 	_wheel.draw_circle(CENTER, R_IN - 10, Palette.NIGHT_STREET)
 	if fs.s.outcome != "" and replay == null:
 		return
-	if replay != null:
-		var hub: Dictionary = replay.hub()
-		_wheel.draw_string(mono, CENTER + Vector2(-60, -28), String(hub.get("title", tr("COMMIT"))), HORIZONTAL_ALIGNMENT_CENTER, 120,
+	# PSA1: the step readout only once a traced step has landed; before that (a spin, a shatter, a block first) and on any beat
+	# with no traced step the hub keeps its rings and turn number (never an empty COMMIT)
+	var hub: Dictionary = replay.hub() if replay != null else {}
+	if not hub.is_empty():
+		_wheel.draw_string(mono, CENTER + Vector2(-60, -28), String(hub["title"]), HORIZONTAL_ALIGNMENT_CENTER, 120,
 			UiTheme.font_px(UiTheme.CAPTION), DIM)
 		_wheel.draw_string(disp, CENTER + Vector2(-60, 16), String(hub.get("n", "")), HORIZONTAL_ALIGNMENT_CENTER, 120,
 			UiTheme.font_px(UiTheme.DISPLAY), PENCIL_YELLOW)
