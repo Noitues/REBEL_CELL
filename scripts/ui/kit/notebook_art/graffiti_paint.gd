@@ -1,62 +1,177 @@
 class_name GraffitiPaint
 extends RefCounted
-## NB1.1: the graffiti title as one `CanvasItem` call, for `NotebookPieces.draw_graffiti`'s slot (no child nodes, no
-## shader, so it works inside any `draw` callback): white ring + dark outer ring, a pink -> cyan fill stepped per letter
-## (cyan at the left, pink at the right; the node `GraffitiTitle` has the true vertical gradient), and the same seeded
-## drips as `GraffitiTitle.drips_for`, ringed like the letters. Same text + seed = same picture.
+## NB1.1 / NB1b: the graffiti title as one `CanvasItem` call, for `NotebookPieces.draw_graffiti`'s slot (no child nodes, no
+## shader, so it works inside any `draw` callback). Sedgwick Ave Display, built up into a wildstyle-lite piece in Godot:
+## letters tilted a little and bouncing on the baseline, set overlapping, each with a block extrusion (a stepped drop shadow
+## down and to the right), a near-black outer outline (so it separates from a white label box) and a thin white ring, a pink ->
+## cyan fill stepped per letter, a shine stroke on each letter, spike / arrow flourishes on the end letters and a few sparkles.
+## The drips are thin, many, and in the outline's colour. Same text + seed = same picture (NbHash), no global RNG.
 ##
-## `GraffitiPaint.paint(ci, base, text, px, seed)`; `base` is the text's baseline-left, as draw_graffiti's.
+## `GraffitiPaint.paint(ci, base, text, px, seed)`; `base` is the text's baseline-left, as draw_graffiti's. Returns the width
+## of the lettered word (the letters overlap, so a little under the plain string width; the flourishes hang outside it).
+
+## Letters overlap: each advances this share of its width.
+const OVERLAP_K := 0.93
+## Per-letter tilt (radians, +-) and baseline bounce (share of px, +-).
+const TILT_RAD := 0.085
+const BOUNCE_K := 0.045
+## The block extrusion: steps, and the offset of each step (share of px) down and right.
+const EXTRUDE_STEPS := 6
+const EXTRUDE_STEP_K := Vector2(0.011, 0.014)
+const EXTRUDE_DARKEN := 0.62
+## The shine stroke on a letter (share of px from the letter's centre / baseline), its width, alpha.
+const SHINE_FROM_K := Vector2(-0.2, -0.2)
+const SHINE_TO_K := Vector2(-0.05, -0.33)
+const SHINE_W_K := 0.034
+const SHINE_ALPHA := 0.8
+## Sparkles: count, size (share of px) and the alpha of the star.
+const SPARKLES := 3
+const SPARKLE_K := 0.15
+## Spike flourishes: length (share of px).
+const SPIKE_K := 0.34
 
 
-## Paints `text` with its baseline-left at `base`; returns the painted width (px).
+## Paints `text` with its baseline-left at `base`; returns the lettered width (px).
 static func paint(ci: CanvasItem, base: Vector2, text: String, px: int, p_seed: int = -1, drips: int = -1) -> float:
 	var f := GraffitiTitle.face()
 	var sd: int = NbHash.seed_of(text) if p_seed < 0 else p_seed
 	var white: float = maxf(2.0, float(px) * GraffitiTitle.WHITE_K)
 	var dark: float = maxf(2.0, float(px) * GraffitiTitle.DARK_K)
-	var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var lay: Array[Dictionary] = layout(f, text, px, sd)
+	var width: float = 0.0
+	if not lay.is_empty():
+		var first: Dictionary = lay[0]
+		var last: Dictionary = lay[lay.size() - 1]
+		width = (float(last["x"]) + float(last["adv"]) * 0.5) - (float(first["x"]) - float(first["adv"]) * 0.5)
+	var ext_col: Color = GraffitiTitle.COLOR_BOTTOM.darkened(EXTRUDE_DARKEN)
+	# 1. the block extrusion (far steps first), the farthest one outlined so the block reads as a solid
+	for k in range(EXTRUDE_STEPS, 0, -1):
+		var off: Vector2 = EXTRUDE_STEP_K * float(px) * float(k)
+		for l in lay:
+			if k == EXTRUDE_STEPS:
+				_glyph(ci, f, l, base, px, off, GraffitiTitle.OUTLINE_DARK, white + dark)
+			_glyph(ci, f, l, base, px, off, ext_col, 0.0)
+	# 2. the outlines: near-black outside, a thin white ring inside it
+	for l in lay:
+		_glyph(ci, f, l, base, px, Vector2.ZERO, GraffitiTitle.OUTLINE_DARK, white + dark)
+	# 3. the drips, in the outline's colour (under the fill)
 	var list: Array = GraffitiTitle.drips_for(text, px, sd)
 	if drips >= 0 and list.size() > drips:
 		list = list.slice(0, drips)
-	# rings first (dark outside, white inside), drips ringed the same way
-	for layer in 2:
-		var grow: float = (white + dark) if layer == 0 else white
-		var col: Color = GraffitiTitle.OUTLINE_DARK if layer == 0 else GraffitiTitle.OUTLINE_WHITE
-		ci.draw_string_outline(f, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, int(ceilf(grow * 2.0)), col)
-		ci.draw_string(f, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
-		for d in list:
-			_drip(ci, f, base, text, px, d, grow, col)
-	# the fill, one letter at a time
-	var n: int = maxi(text.length() - 1, 1)
-	for i in text.length():
-		var x: float = f.get_string_size(text.substr(0, i), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-		var col2: Color = GraffitiTitle.COLOR_TOP.lerp(GraffitiTitle.COLOR_BOTTOM, float(i) / float(n))
-		ci.draw_string(f, base + Vector2(x, 0.0), text.substr(i, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, px, col2)
 	for d in list:
-		var o := _drip_origin(f, base, text, px, d)
-		_drip_shape(ci, o, float(d[1]), px, 0.0, GraffitiTitle.COLOR_BOTTOM)
-	return w
+		var l: Dictionary = lay[int(d[0])]
+		var o := Vector2(float(l["x"]) + (float(d[2]) - 0.5) * float(l["adv"]), float(l["dy"]) - float(px) * 0.05)
+		_drip(ci, base + o, float(d[1]), px)
+	for l in lay:
+		_glyph(ci, f, l, base, px, Vector2.ZERO, GraffitiTitle.OUTLINE_WHITE, white)
+	# 4. the flourishes under the fill: a spike off the first letter, an arrow off the last
+	_flourishes(ci, base, lay, px, sd, dark + white)
+	# 5. the fill, one letter at a time, pink -> cyan across the word (cyan at the left)
+	var n: int = maxi(lay.size() - 1, 1)
+	for i in lay.size():
+		_glyph(ci, f, lay[i], base, px, Vector2.ZERO, GraffitiTitle.COLOR_TOP.lerp(GraffitiTitle.COLOR_BOTTOM, float(i) / float(n)), 0.0)
+	# 6. the shine on each letter, then the sparkles
+	for l in lay:
+		ci.draw_set_transform(base + Vector2(float(l["x"]), float(l["dy"]) - float(px) * 0.3), float(l["rot"]), Vector2.ONE)
+		var adv: float = l["adv"]
+		ci.draw_line(Vector2(SHINE_FROM_K.x * adv * 1.4, SHINE_FROM_K.y * float(px)), Vector2(SHINE_TO_K.x * adv * 1.4, SHINE_TO_K.y * float(px)),
+			Color(GraffitiTitle.OUTLINE_WHITE, SHINE_ALPHA), maxf(2.0, float(px) * SHINE_W_K), true)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_sparkles(ci, base, lay, px, sd)
+	return width
 
 
-static func _drip_origin(f: Font, base: Vector2, text: String, px: int, d: Array) -> Vector2:
-	var i: int = d[0]
-	var x: float = f.get_string_size(text.substr(0, i), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	var adv: float = f.get_string_size(text.substr(i, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	return Vector2(base.x + x + adv * float(d[2]), base.y - float(px) * 0.06)
+## The letters' layout: one Dictionary per character (c, x: its centre along the baseline, adv, rot, dy: the bounce).
+## Spaces advance but are not drawn. Pure: same (text, px, seed) = same list.
+static func layout(f: Font, text: String, px: int, p_seed: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var x: float = 0.0
+	for i in text.length():
+		var ch: String = text.substr(i, 1)
+		var adv: float = f.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		if ch != " " and ch != "\n":
+			out.append({
+				"c": ch, "i": i, "x": x + adv * 0.5, "adv": adv,
+				"rot": NbHash.range_f(p_seed, i * 11 + 1, -TILT_RAD, TILT_RAD),
+				"dy": NbHash.range_f(p_seed, i * 11 + 2, -BOUNCE_K, BOUNCE_K) * float(px),
+			})
+		x += adv * OVERLAP_K
+	return out
 
 
-static func _drip(ci: CanvasItem, f: Font, base: Vector2, text: String, px: int, d: Array, grow: float, col: Color) -> void:
-	_drip_shape(ci, _drip_origin(f, base, text, px, d), float(d[1]), px, grow, col)
+## One letter, rotated about its own centre: filled (ring 0) or as an outline `ring` px out.
+static func _glyph(ci: CanvasItem, f: Font, l: Dictionary, base: Vector2, px: int, off: Vector2, col: Color, ring: float) -> void:
+	var adv: float = l["adv"]
+	ci.draw_set_transform(base + Vector2(float(l["x"]), float(l["dy"]) - float(px) * 0.3) + off, float(l["rot"]), Vector2.ONE)
+	var o := Vector2(-adv * 0.5, float(px) * 0.3)
+	if ring > 0.0:
+		ci.draw_string_outline(f, o, String(l["c"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px, int(ceilf(ring * 2.0)), col)
+	ci.draw_string(f, o, String(l["c"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-static func _drip_shape(ci: CanvasItem, o: Vector2, length: float, px: int, grow: float, col: Color) -> void:
+## A thin tapered drip hanging from `o`, in the outline's dark (no ring: it is the outline's colour), with a round tip.
+static func _drip(ci: CanvasItem, o: Vector2, length: float, px: int) -> void:
 	var w: float = float(px) * GraffitiTitle.DRIP_W_K
-	var top_w: float = w + grow * 2.0
-	var mid_w: float = w * 0.55 + grow * 2.0
+	var mid_w: float = w * 0.6
 	var tip := Vector2(o.x, o.y + length)
 	ci.draw_colored_polygon(PackedVector2Array([
-		Vector2(o.x - top_w * 0.5, o.y - grow), Vector2(o.x + top_w * 0.5, o.y - grow),
+		Vector2(o.x - w * 0.5, o.y), Vector2(o.x + w * 0.5, o.y),
 		Vector2(o.x + mid_w * 0.5, o.y + length * 0.55), Vector2(tip.x + mid_w * 0.5, tip.y),
 		Vector2(tip.x - mid_w * 0.5, tip.y), Vector2(o.x - mid_w * 0.5, o.y + length * 0.55),
-	]), col)
-	ci.draw_circle(tip, w * GraffitiTitle.DRIP_TIP_K + grow, col)
+	]), GraffitiTitle.OUTLINE_DARK)
+	ci.draw_circle(tip, w * GraffitiTitle.DRIP_TIP_K, GraffitiTitle.OUTLINE_DARK)
+
+
+## A tapered spike from `root` toward `angle` (radians), `length` long and `width` wide at the root: dark ring, then the fill.
+static func _spike(ci: CanvasItem, root: Vector2, angle: float, length: float, width: float, fill: Color, ring: float) -> void:
+	var dir := Vector2(cos(angle), sin(angle))
+	var perp := Vector2(-dir.y, dir.x)
+	var pts := PackedVector2Array([root + perp * width * 0.5, root + dir * length, root - perp * width * 0.5])
+	var closed := PackedVector2Array(pts)
+	closed.append(pts[0])
+	ci.draw_colored_polygon(pts, GraffitiTitle.OUTLINE_DARK)
+	ci.draw_polyline(closed, GraffitiTitle.OUTLINE_DARK, ring * 2.0, true)
+	ci.draw_colored_polygon(pts, fill)
+
+
+## The end-letter flourishes: a spike up and out of the first letter, a swoosh with an arrowhead off the last (both seeded
+## only by the word's letters, so the same text gives the same ones).
+static func _flourishes(ci: CanvasItem, base: Vector2, lay: Array[Dictionary], px: int, p_seed: int, ring: float) -> void:
+	if lay.is_empty():
+		return
+	var p: float = float(px)
+	var a: Dictionary = lay[0]
+	var r0 := base + Vector2(float(a["x"]) - float(a["adv"]) * 0.25, float(a["dy"]) - p * 0.6)
+	_spike(ci, r0, deg_to_rad(NbHash.range_f(p_seed, 901, -132.0, -112.0)), p * SPIKE_K, p * 0.11, GraffitiTitle.COLOR_TOP, ring)
+	var b: Dictionary = lay[lay.size() - 1]
+	var r1 := base + Vector2(float(b["x"]) + float(b["adv"]) * 0.32, float(b["dy"]) - p * 0.62)
+	_spike(ci, r1, deg_to_rad(NbHash.range_f(p_seed, 902, -62.0, -42.0)), p * SPIKE_K * 1.1, p * 0.12, GraffitiTitle.COLOR_BOTTOM, ring)
+	# the swoosh: a hand-pulled line out of the last letter's foot ending in an arrowhead
+	var s0 := base + Vector2(float(b["x"]) + float(b["adv"]) * 0.3, float(b["dy"]) - p * 0.12)
+	var s1 := s0 + Vector2(p * 0.22, -p * 0.06)
+	var s2 := s0 + Vector2(p * 0.4, p * 0.02)
+	var line := PackedVector2Array([s0, s1, s2])
+	ci.draw_polyline(line, GraffitiTitle.OUTLINE_DARK, p * 0.05 + ring * 2.0, true)
+	ci.draw_polyline(line, GraffitiTitle.COLOR_BOTTOM, p * 0.05, true)
+	_spike(ci, s2 + Vector2(p * 0.1, 0.0), PI, p * 0.16, p * 0.15, GraffitiTitle.COLOR_BOTTOM, ring * 0.7)
+
+
+## A few four-point sparkles over the top of the word: cyan, outlined dark so they read on a white box.
+static func _sparkles(ci: CanvasItem, base: Vector2, lay: Array[Dictionary], px: int, p_seed: int) -> void:
+	if lay.is_empty():
+		return
+	var p: float = float(px)
+	for k in SPARKLES:
+		var l: Dictionary = lay[NbHash.index(p_seed, 950 + k, lay.size())]
+		var c := base + Vector2(float(l["x"]) + NbHash.range_f(p_seed, 960 + k, -0.4, 0.4) * float(l["adv"]), float(l["dy"]) - p * NbHash.range_f(p_seed, 970 + k, 0.82, 1.0))
+		var s: float = p * SPARKLE_K * NbHash.range_f(p_seed, 980 + k, 0.6, 1.0)
+		var pts := PackedVector2Array()
+		for j in 8:
+			var ang: float = TAU * float(j) / 8.0
+			var r: float = s if j % 2 == 0 else s * 0.26
+			pts.append(c + Vector2(cos(ang), sin(ang)) * r)
+		var closed := PackedVector2Array(pts)
+		closed.append(pts[0])
+		ci.draw_colored_polygon(pts, GraffitiTitle.COLOR_TOP.lightened(0.4))
+		ci.draw_polyline(closed, GraffitiTitle.OUTLINE_DARK, maxf(1.5, p * 0.02), true)

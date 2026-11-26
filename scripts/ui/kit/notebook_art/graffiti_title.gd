@@ -2,7 +2,7 @@ class_name GraffitiTitle
 extends Control
 ## NB1: the notebook's graffiti title (ROSTER, ARCHIVE, operative names, section headers). Sedgwick
 ## Ave Display (OFL) lettered with a pink -> cyan gradient fill (shader), a white outline, a dark
-## outer outline and a few controlled drips that hang from chosen letters. All three layers and the
+## outer outline and many thin drips in the outline's colour that hang from chosen letters. All three layers and the
 ## drips are Godot effects (A-202): no baked image. Same text + same seed = same drips (NbHash).
 ##
 ## Slot API (the swap for a drip-lettered title): `GraffitiTitle.new(text, font_size, seed)`; set
@@ -14,20 +14,20 @@ const FILL_SHADER := preload("res://shaders/kit/notebook_title_fill.gdshader")
 ## The gradient's two ends (cyan above, hot pink below).
 const COLOR_TOP := NbPalette.H_5CE1FF
 const COLOR_BOTTOM := NbPalette.H_FF3DA8
-const OUTLINE_DARK := NbPalette.H_0C0A16
+const OUTLINE_DARK := NbPalette.N_0p03_0p02_0p06_1p0
 const OUTLINE_WHITE := NbPalette.H_FFFFFF
 ## Outline widths as a share of the font size: the white ring and the dark ring outside it.
-const WHITE_K := 0.045
-const DARK_K := 0.04
+const WHITE_K := 0.03
+const DARK_K := 0.085
 ## Drips: count scales with the letters (DRIPS_MIN..DRIPS_MAX), length (share of the font size),
 ## width at the letter (share), tip radius (share of the drip's width).
-const DRIPS_MIN := 3
-const DRIPS_MAX := 5
+const DRIPS_MIN := 4
+const DRIPS_MAX := 10
 const DRIP_LEN_K := Vector2(0.28, 0.85)
-const DRIP_W_K := 0.085
-const DRIP_TIP_K := 0.72
+const DRIP_W_K := 0.042
+const DRIP_TIP_K := 0.9
 ## Two drips never hang from letters closer than this (letter count).
-const DRIP_MIN_GAP := 2
+const DRIP_MIN_GAP := 1
 
 var text: String = "":
 	set(v):
@@ -83,7 +83,7 @@ static func drips_for(p_text: String, p_size: int, p_seed: int) -> Array:
 	var out: Array = []
 	if letters.is_empty():
 		return out
-	var want: int = mini(clampi(DRIPS_MIN + letters.size() / 6, DRIPS_MIN, DRIPS_MAX), letters.size())
+	var want: int = mini(clampi(DRIPS_MIN + letters.size() / 3, DRIPS_MIN, DRIPS_MAX), roundi(float(letters.size()) * 0.8))
 	# letters ranked by their hash (ties by index); a letter next to a taken one is skipped
 	var ranked: Array[int] = letters.duplicate()
 	ranked.sort_custom(func(a: int, b: int) -> bool:

@@ -46,8 +46,9 @@ func _draw() -> void:
 	if grow > 0.0:
 		draw_string_outline(f, org, _title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(ceilf(grow * 2.0)), col)
 	draw_string(f, org, _title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
-	for d in _title.drips():
-		_draw_drip(_title.drip_origin(d), float(d[1]), grow, col)
+	if _mode == Mode.OUTER:  # NB1b: the drips are the outline's colour (the dark ring), thin, not ringed
+		for d in _title.drips():
+			_draw_drip(_title.drip_origin(d), float(d[1]), 0.0, col)
 
 
 func _draw_drip(o: Vector2, length: float, grow: float, col: Color) -> void:
