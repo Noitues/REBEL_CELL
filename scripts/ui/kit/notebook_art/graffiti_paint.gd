@@ -9,6 +9,11 @@ extends RefCounted
 ##
 ## `GraffitiPaint.paint(ci, base, text, px, seed)`; `base` is the text's baseline-left, as draw_graffiti's. Returns the width
 ## of the lettered word (the letters overlap, so a little under the plain string width; the flourishes hang outside it).
+## NB1c: `style` picks a lighter form for the cover's tag wall (OUTLINE: ringed flat fill, SPRAY: flat spray with a glow,
+## BLOCK: extruded), `xf` is the transform the call is drawn under (a rotated tag), `drip_col` the drips' colour (the outline's
+## dark by default, the tag's own colour on a black cover). The drips are tapered running paint (`GraffitiTitle.draw_drip`).
+
+enum Style { FULL, OUTLINE, SPRAY, BLOCK }
 
 ## Letters overlap: each advances this share of its width.
 const OVERLAP_K := 0.93
@@ -17,6 +22,11 @@ const TILT_RAD := 0.085
 const BOUNCE_K := 0.045
 ## The block extrusion: steps, and the offset of each step (share of px) down and right.
 const EXTRUDE_STEPS := 6
+const EXTRUDE_STEPS_BLOCK := 4
+## The spray glow around a flat tag (share of px, alpha) and the thinner dark ring a spray tag keeps (share of DARK_K).
+const SPRAY_GLOW_K := 0.3
+const SPRAY_GLOW_ALPHA := 0.24
+const SPRAY_RING_K := 0.55
 const EXTRUDE_STEP_K := Vector2(0.011, 0.014)
 const EXTRUDE_DARKEN := 0.62
 ## The shine stroke on a letter (share of px from the letter's centre / baseline), its width, alpha.
@@ -32,52 +42,65 @@ const SPIKE_K := 0.24
 
 
 ## Paints `text` with its baseline-left at `base`; returns the lettered width (px).
-static func paint(ci: CanvasItem, base: Vector2, text: String, px: int, p_seed: int = -1, drips: int = -1) -> float:
+static func paint(ci: CanvasItem, base: Vector2, text: String, px: int, p_seed: int = -1, drips: int = -1, style: Style = Style.FULL,
+		col_a: Color = GraffitiTitle.COLOR_TOP, col_b: Color = GraffitiTitle.COLOR_BOTTOM, xf: Transform2D = Transform2D.IDENTITY,
+		drip_col: Color = GraffitiTitle.OUTLINE_DARK) -> float:
 	var f := GraffitiTitle.face()
 	var sd: int = NbHash.seed_of(text) if p_seed < 0 else p_seed
-	var white: float = maxf(2.0, float(px) * GraffitiTitle.WHITE_K)
-	var dark: float = maxf(2.0, float(px) * GraffitiTitle.DARK_K)
+	var full: bool = style == Style.FULL
+	var white: float = maxf(2.0, float(px) * GraffitiTitle.WHITE_K) if style != Style.SPRAY else 0.0
+	var dark: float = maxf(2.0, float(px) * GraffitiTitle.DARK_K * (SPRAY_RING_K if style == Style.SPRAY else 1.0))
 	var lay: Array[Dictionary] = layout(f, text, px, sd)
 	var width: float = 0.0
 	if not lay.is_empty():
 		var first: Dictionary = lay[0]
 		var last: Dictionary = lay[lay.size() - 1]
 		width = (float(last["x"]) + float(last["adv"]) * 0.5) - (float(first["x"]) - float(first["adv"]) * 0.5)
-	var ext_col: Color = GraffitiTitle.COLOR_BOTTOM.darkened(EXTRUDE_DARKEN)
+	var ext_col: Color = col_b.darkened(EXTRUDE_DARKEN)
+	ci.draw_set_transform_matrix(xf)
+	# 0. the spray glow of a flat tag
+	if style == Style.SPRAY:
+		for l in lay:
+			_glyph(ci, f, l, base, px, Vector2.ZERO, Color(col_b, SPRAY_GLOW_ALPHA), dark + float(px) * SPRAY_GLOW_K * 0.5, xf)
 	# 1. the block extrusion (far steps first), the farthest one outlined so the block reads as a solid
-	for k in range(EXTRUDE_STEPS, 0, -1):
+	var steps: int = EXTRUDE_STEPS if full else (EXTRUDE_STEPS_BLOCK if style == Style.BLOCK else 0)
+	for k in range(steps, 0, -1):
 		var off: Vector2 = EXTRUDE_STEP_K * float(px) * float(k)
 		for l in lay:
-			if k == EXTRUDE_STEPS:
-				_glyph(ci, f, l, base, px, off, GraffitiTitle.OUTLINE_DARK, white + dark)
-			_glyph(ci, f, l, base, px, off, ext_col, 0.0)
+			if k == steps:
+				_glyph(ci, f, l, base, px, off, GraffitiTitle.OUTLINE_DARK, white + dark, xf)
+			_glyph(ci, f, l, base, px, off, ext_col, 0.0, xf)
 	# 2. the outlines: near-black outside, a thin white ring inside it
 	for l in lay:
-		_glyph(ci, f, l, base, px, Vector2.ZERO, GraffitiTitle.OUTLINE_DARK, white + dark)
-	# 3. the drips, in the outline's colour (under the fill)
+		_glyph(ci, f, l, base, px, Vector2.ZERO, GraffitiTitle.OUTLINE_DARK, white + dark, xf)
+	# 3. the drips (under the fill)
 	var list: Array = GraffitiTitle.drips_for(text, px, sd)
 	if drips >= 0 and list.size() > drips:
 		list = list.slice(0, drips)
 	for d in list:
 		var l: Dictionary = lay[int(d[0])]
 		var o := Vector2(float(l["x"]) + (float(d[2]) - 0.5) * float(l["adv"]), float(l["dy"]) - float(px) * 0.05)
-		_drip(ci, base + o, float(d[1]), px)
-	for l in lay:
-		_glyph(ci, f, l, base, px, Vector2.ZERO, GraffitiTitle.OUTLINE_WHITE, white)
+		GraffitiTitle.draw_drip(ci, base + o, float(d[1]), px, drip_col)
+	if white > 0.0:
+		for l in lay:
+			_glyph(ci, f, l, base, px, Vector2.ZERO, GraffitiTitle.OUTLINE_WHITE, white, xf)
 	# 4. the flourishes under the fill: a spike off the first letter, an arrow off the last
-	_flourishes(ci, base, lay, px, sd, dark + white)
+	if full:
+		_flourishes(ci, base, lay, px, sd, dark + white, col_a, col_b)
 	# 5. the fill, one letter at a time, pink -> cyan across the word (cyan at the left)
 	var n: int = maxi(lay.size() - 1, 1)
 	for i in lay.size():
-		_glyph(ci, f, lay[i], base, px, Vector2.ZERO, GraffitiTitle.COLOR_TOP.lerp(GraffitiTitle.COLOR_BOTTOM, float(i) / float(n)), 0.0)
+		_glyph(ci, f, lay[i], base, px, Vector2.ZERO, col_a.lerp(col_b, float(i) / float(n)), 0.0, xf)
 	# 6. the shine on each letter, then the sparkles
-	for l in lay:
-		ci.draw_set_transform(base + Vector2(float(l["x"]), float(l["dy"]) - float(px) * 0.3), float(l["rot"]), Vector2.ONE)
-		var adv: float = l["adv"]
-		ci.draw_line(Vector2(SHINE_FROM_K.x * adv * 1.4, SHINE_FROM_K.y * float(px)), Vector2(SHINE_TO_K.x * adv * 1.4, SHINE_TO_K.y * float(px)),
-			Color(GraffitiTitle.OUTLINE_WHITE, SHINE_ALPHA), maxf(2.0, float(px) * SHINE_W_K), true)
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	_sparkles(ci, base, lay, px, sd)
+	if full:
+		for l in lay:
+			ci.draw_set_transform_matrix(xf * Transform2D(float(l["rot"]), base + Vector2(float(l["x"]), float(l["dy"]) - float(px) * 0.3)))
+			var adv: float = l["adv"]
+			ci.draw_line(Vector2(SHINE_FROM_K.x * adv * 1.4, SHINE_FROM_K.y * float(px)), Vector2(SHINE_TO_K.x * adv * 1.4, SHINE_TO_K.y * float(px)),
+				Color(GraffitiTitle.OUTLINE_WHITE, SHINE_ALPHA), maxf(2.0, float(px) * SHINE_W_K), true)
+		ci.draw_set_transform_matrix(xf)
+		_sparkles(ci, base, lay, px, sd, col_a)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 	return width
 
 
@@ -99,28 +122,15 @@ static func layout(f: Font, text: String, px: int, p_seed: int) -> Array[Diction
 	return out
 
 
-## One letter, rotated about its own centre: filled (ring 0) or as an outline `ring` px out.
-static func _glyph(ci: CanvasItem, f: Font, l: Dictionary, base: Vector2, px: int, off: Vector2, col: Color, ring: float) -> void:
+## One letter, rotated about its own centre: filled (ring 0) or as an outline `ring` px out; drawn under `xf`.
+static func _glyph(ci: CanvasItem, f: Font, l: Dictionary, base: Vector2, px: int, off: Vector2, col: Color, ring: float, xf: Transform2D) -> void:
 	var adv: float = l["adv"]
-	ci.draw_set_transform(base + Vector2(float(l["x"]), float(l["dy"]) - float(px) * 0.3) + off, float(l["rot"]), Vector2.ONE)
+	ci.draw_set_transform_matrix(xf * Transform2D(float(l["rot"]), base + Vector2(float(l["x"]), float(l["dy"]) - float(px) * 0.3) + off))
 	var o := Vector2(-adv * 0.5, float(px) * 0.3)
 	if ring > 0.0:
 		ci.draw_string_outline(f, o, String(l["c"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px, int(ceilf(ring * 2.0)), col)
 	ci.draw_string(f, o, String(l["c"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-## A thin tapered drip hanging from `o`, in the outline's dark (no ring: it is the outline's colour), with a round tip.
-static func _drip(ci: CanvasItem, o: Vector2, length: float, px: int) -> void:
-	var w: float = float(px) * GraffitiTitle.DRIP_W_K
-	var mid_w: float = w * 0.6
-	var tip := Vector2(o.x, o.y + length)
-	ci.draw_colored_polygon(PackedVector2Array([
-		Vector2(o.x - w * 0.5, o.y), Vector2(o.x + w * 0.5, o.y),
-		Vector2(o.x + mid_w * 0.5, o.y + length * 0.55), Vector2(tip.x + mid_w * 0.5, tip.y),
-		Vector2(tip.x - mid_w * 0.5, tip.y), Vector2(o.x - mid_w * 0.5, o.y + length * 0.55),
-	]), GraffitiTitle.OUTLINE_DARK)
-	ci.draw_circle(tip, w * GraffitiTitle.DRIP_TIP_K, GraffitiTitle.OUTLINE_DARK)
+	ci.draw_set_transform_matrix(xf)
 
 
 ## A tapered spike from `root` toward `angle` (radians), `length` long and `width` wide at the root: dark ring, then the fill.
@@ -136,20 +146,20 @@ static func _spike(ci: CanvasItem, root: Vector2, angle: float, length: float, w
 
 
 ## The end-letter flourishes: a small spike up and out of each end letter (the angles are seeded).
-static func _flourishes(ci: CanvasItem, base: Vector2, lay: Array[Dictionary], px: int, p_seed: int, ring: float) -> void:
+static func _flourishes(ci: CanvasItem, base: Vector2, lay: Array[Dictionary], px: int, p_seed: int, ring: float, col_a: Color, col_b: Color) -> void:
 	if lay.is_empty():
 		return
 	var p: float = float(px)
 	var a: Dictionary = lay[0]
 	var r0 := base + Vector2(float(a["x"]) - float(a["adv"]) * 0.25, float(a["dy"]) - p * 0.6)
-	_spike(ci, r0, deg_to_rad(NbHash.range_f(p_seed, 901, -132.0, -112.0)), p * SPIKE_K, p * 0.075, GraffitiTitle.COLOR_TOP, ring * 0.45)
+	_spike(ci, r0, deg_to_rad(NbHash.range_f(p_seed, 901, -132.0, -112.0)), p * SPIKE_K, p * 0.075, col_a, ring * 0.45)
 	var b: Dictionary = lay[lay.size() - 1]
 	var r1 := base + Vector2(float(b["x"]) + float(b["adv"]) * 0.32, float(b["dy"]) - p * 0.62)
-	_spike(ci, r1, deg_to_rad(NbHash.range_f(p_seed, 902, -62.0, -42.0)), p * SPIKE_K * 1.1, p * 0.08, GraffitiTitle.COLOR_BOTTOM, ring * 0.45)
+	_spike(ci, r1, deg_to_rad(NbHash.range_f(p_seed, 902, -62.0, -42.0)), p * SPIKE_K * 1.1, p * 0.08, col_b, ring * 0.45)
 
 
 ## A few four-point sparkles over the top of the word: cyan, outlined dark so they read on a white box.
-static func _sparkles(ci: CanvasItem, base: Vector2, lay: Array[Dictionary], px: int, p_seed: int) -> void:
+static func _sparkles(ci: CanvasItem, base: Vector2, lay: Array[Dictionary], px: int, p_seed: int, col: Color) -> void:
 	if lay.is_empty():
 		return
 	var p: float = float(px)
@@ -164,5 +174,5 @@ static func _sparkles(ci: CanvasItem, base: Vector2, lay: Array[Dictionary], px:
 			pts.append(c + Vector2(cos(ang), sin(ang)) * r)
 		var closed := PackedVector2Array(pts)
 		closed.append(pts[0])
-		ci.draw_colored_polygon(pts, GraffitiTitle.COLOR_TOP.lightened(0.4))
+		ci.draw_colored_polygon(pts, col.lightened(0.4))
 		ci.draw_polyline(closed, GraffitiTitle.OUTLINE_DARK, maxf(1.5, p * 0.02), true)

@@ -16,7 +16,7 @@ const PHOTO_W := 256
 const PHOTO_PAD_K := 0.07
 const PHOTO_H_K := 1.12
 const COVER_SEED := 11
-const COVER_SEED_ARCHIVE := 23
+const COVER_SEED_ARCHIVE := 24
 const SETTLE_FRAMES := 4
 const WAYS: Array[String] = ["green", "blue", "magenta", "gold"]
 

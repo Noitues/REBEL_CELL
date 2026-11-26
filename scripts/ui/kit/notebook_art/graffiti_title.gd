@@ -1,16 +1,15 @@
 class_name GraffitiTitle
 extends Control
 ## NB1: the notebook's graffiti title (ROSTER, ARCHIVE, operative names, section headers). Sedgwick
-## Ave Display (OFL) lettered with a pink -> cyan gradient fill (shader), a white outline, a dark
-## outer outline and many thin drips in the outline's colour that hang from chosen letters. All three layers and the
-## drips are Godot effects (A-202): no baked image. Same text + same seed = same drips (NbHash).
+## Ave Display (OFL) in the wildstyle-lite form of `GraffitiPaint` (NB1c: this node draws through it, so the node and the
+## draw-callback path look the same): pink -> cyan fill, white ring, near-black outline, block extrusion, flourishes, and
+## running-paint drips in the outline's colour. Godot effects only (A-202). Same text + same seed = same picture (NbHash).
 ##
 ## Slot API (the swap for a drip-lettered title): `GraffitiTitle.new(text, font_size, seed)`; set
 ## `text` / `font_size` / `drip_seed` (the control resizes itself), or `fit_width(w)` to fit a label.
 ## `drips()` is the drip list (tests, previews). View only: it ignores the mouse.
 
 const FONT_PATH := "res://assets/fonts/SedgwickAveDisplay-Regular.ttf"
-const FILL_SHADER := preload("res://shaders/kit/notebook_title_fill.gdshader")
 ## The gradient's two ends (cyan above, hot pink below).
 const COLOR_TOP := NbPalette.H_5CE1FF
 const COLOR_BOTTOM := NbPalette.H_FF3DA8
@@ -23,9 +22,19 @@ const DARK_K := 0.085
 ## width at the letter (share), tip radius (share of the drip's width).
 const DRIPS_MIN := 4
 const DRIPS_MAX := 10
-const DRIP_LEN_K := Vector2(0.28, 0.85)
-const DRIP_W_K := 0.042
-const DRIP_TIP_K := 0.9
+## NB1c: running paint. Lengths are short (about half the drips), medium, or a few long, as a share of the font size.
+const DRIP_LEN_K := Vector2(0.14, 1.0)
+const DRIP_SHORT_K := Vector2(0.14, 0.3)
+const DRIP_MID_K := Vector2(0.3, 0.55)
+const DRIP_LONG_K := Vector2(0.7, 1.0)
+const DRIP_SHORT_SHARE := 0.5
+const DRIP_MID_SHARE := 0.85
+## Drip width (share of the font size) = the neck; the root at the letter flares to ROOT times it, the bead at the end is TIP
+## times it in radius.
+const DRIP_W_K := 0.05
+const DRIP_ROOT_K := 3.0
+const DRIP_NECK_K := 0.9
+const DRIP_TIP_K := 1.4
 ## Two drips never hang from letters closer than this (letter count).
 const DRIP_MIN_GAP := 1
 
@@ -42,18 +51,13 @@ var drip_seed: int = 0:
 		drip_seed = v
 		_relayout()
 var _drips: Array = []
-var _x_of: PackedFloat32Array = PackedFloat32Array()
 var _pad: Vector2 = Vector2.ZERO
-var _layers: Array[NbTitleLayer] = []
+var _word_w: float = 0.0
 
 
 func _init(p_text: String = "", p_size: int = 64, p_seed: int = -1) -> void:
 	name = "GraffitiTitle"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for m in [NbTitleLayer.Mode.OUTER, NbTitleLayer.Mode.WHITE, NbTitleLayer.Mode.FILL]:
-		var layer := NbTitleLayer.new(self, m)
-		_layers.append(layer)
-		add_child(layer)
 	NbFontWarm.attach(self)
 	font_size = p_size
 	drip_seed = NbHash.seed_of(p_text) if p_seed < 0 else p_seed
@@ -102,10 +106,35 @@ static func drips_for(p_text: String, p_size: int, p_seed: int) -> Array:
 			taken.append(i)
 	taken.sort()
 	for i in taken:
-		var len_px: float = NbHash.range_f(p_seed, i * 7 + 2, DRIP_LEN_K.x, DRIP_LEN_K.y) * float(p_size)
+		var cls: float = NbHash.unit(p_seed, i * 7 + 4)
+		var band: Vector2 = DRIP_SHORT_K if cls < DRIP_SHORT_SHARE else (DRIP_MID_K if cls < DRIP_MID_SHARE else DRIP_LONG_K)
+		var len_px: float = NbHash.range_f(p_seed, i * 7 + 2, band.x, band.y) * float(p_size)
 		var anchor: float = NbHash.range_f(p_seed, i * 7 + 3, 0.25, 0.75)
 		out.append([i, len_px, anchor])
 	return out
+
+
+## The tapered running-paint outline of a drip hanging from `o`: wide where it leaves the letter, flaring in to a thin neck that
+## narrows a little toward the end, ending at the bead's centre (`o + (0, length)`); `w` is the neck width. Points: root left,
+## root right, down the right side (3), the end right, the end left, up the left side (3).
+static func drip_poly(o: Vector2, length: float, w: float) -> PackedVector2Array:
+	var root_h: float = w * DRIP_ROOT_K * 0.5
+	var neck_h: float = w * DRIP_NECK_K * 0.5
+	var flare: float = minf(length * 0.5, w * 10.0)
+	var end_h: float = neck_h * 0.8
+	return PackedVector2Array([
+		Vector2(o.x - root_h, o.y), Vector2(o.x + root_h, o.y),
+		Vector2(o.x + neck_h * 1.9, o.y + flare * 0.35), Vector2(o.x + neck_h * 1.25, o.y + flare * 0.75), Vector2(o.x + neck_h, o.y + flare),
+		Vector2(o.x + end_h, o.y + length), Vector2(o.x - end_h, o.y + length),
+		Vector2(o.x - neck_h, o.y + flare), Vector2(o.x - neck_h * 1.25, o.y + flare * 0.75), Vector2(o.x - neck_h * 1.9, o.y + flare * 0.35),
+	])
+
+
+## Draws a drip of `length` px at `o` for lettering of `px`: the tapered stem and its rounded bead, in `col`.
+static func draw_drip(ci: CanvasItem, o: Vector2, length: float, px: int, col: Color) -> void:
+	var w: float = float(px) * DRIP_W_K
+	ci.draw_colored_polygon(drip_poly(o, length, w), col)
+	ci.draw_circle(Vector2(o.x, o.y + length), w * DRIP_TIP_K, col)
 
 
 ## This title's drips.
@@ -118,42 +147,35 @@ func origin() -> Vector2:
 	return Vector2(_pad.x, _pad.y + face().get_ascent(font_size))
 
 
-## Where a drip leaves its letter (control space): across the letter by its anchor, just above the baseline.
-func drip_origin(d: Array) -> Vector2:
-	var i: int = d[0]
-	var adv: float = face().get_string_size(text.substr(i, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	return Vector2(_pad.x + _x_of[i] + adv * float(d[2]), origin().y - float(font_size) * 0.06)
-
-
 ## Ring widths (px): white, dark.
 func ring_px() -> Vector2:
 	return Vector2(maxf(2.0, float(font_size) * WHITE_K), maxf(2.0, float(font_size) * DARK_K))
 
 
-## The vertical extent of the lettering (control space): the gradient runs across it.
-func body_y() -> Vector2:
-	var f := face()
-	return Vector2(_pad.y, _pad.y + f.get_ascent(font_size) + f.get_descent(font_size))
+func _draw() -> void:
+	if text != "":
+		GraffitiPaint.paint(self, origin(), text, font_size, drip_seed)
 
 
 func _relayout() -> void:
-	if _layers.is_empty():
-		return
 	var f := face()
 	var rings := ring_px()
 	_drips = drips_for(text, font_size, drip_seed)
 	var longest: float = 0.0
 	for d in _drips:
 		longest = maxf(longest, float(d[1]))
-	var text_w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	_x_of = PackedFloat32Array()
-	for i in text.length():
-		_x_of.append(f.get_string_size(text.substr(0, i), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	_word_w = 0.0
+	var lay: Array[Dictionary] = GraffitiPaint.layout(f, text, font_size, drip_seed)
+	if not lay.is_empty():
+		var last: Dictionary = lay[lay.size() - 1]
+		_word_w = float(last["x"]) + float(last["adv"]) * 0.5
 	var ring: float = rings.x + rings.y
-	_pad = Vector2(ring + 2.0, ring + 2.0)
-	var tip: float = float(font_size) * DRIP_W_K * DRIP_TIP_K + ring
-	var bottom_extra: float = maxf(0.0, longest + tip - f.get_descent(font_size))
-	custom_minimum_size = Vector2(text_w + _pad.x * 2.0, f.get_height(font_size) + _pad.y * 2.0 + bottom_extra)
+	var p: float = float(font_size)
+	# room for the flourishes (up and out at the ends) and the extrusion (down and right)
+	_pad = Vector2(ring + p * GraffitiPaint.SPIKE_K, ring + p * GraffitiPaint.SPIKE_K * 0.5)
+	var tip: float = p * DRIP_W_K * DRIP_TIP_K + ring
+	var ext: Vector2 = GraffitiPaint.EXTRUDE_STEP_K * p * float(GraffitiPaint.EXTRUDE_STEPS)
+	var bottom_extra: float = maxf(ext.y, longest + tip - f.get_descent(font_size))
+	custom_minimum_size = Vector2(_word_w + _pad.x * 2.0 + ext.x, f.get_height(font_size) + _pad.y * 2.0 + bottom_extra)
 	size = custom_minimum_size
-	for l in _layers:
-		l.queue_redraw()
+	queue_redraw()

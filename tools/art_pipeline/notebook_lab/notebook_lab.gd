@@ -150,7 +150,7 @@ func _open_book(root: Control) -> Array:
 # --- shots ------------------------------------------------------------------------------------------
 
 func _cover(root: Control) -> void:
-	var titles: Array = [["ROSTER", 11, Vector2(150.0, 60.0)], ["ARCHIVE", 23, Vector2(1000.0, 60.0)]]
+	var titles: Array = [["ROSTER", 11, Vector2(150.0, 60.0)], ["ARCHIVE", 24, Vector2(1000.0, 60.0)]]
 	for t in titles:
 		var cover := NotebookCover.new(int(t[1]), Vector2(730.0, 960.0))
 		_put(root, cover, t[2] as Vector2)
@@ -280,7 +280,7 @@ func _parts(root: Control) -> void:
 	for sz in [40, 64, 96, 140]:
 		var t := GraffitiTitle.new("ROSTER", sz, 11)
 		_put(root, t, Vector2(40.0, y))
-		var t2 := GraffitiTitle.new("ARCHIVE", sz, 23)
+		var t2 := GraffitiTitle.new("ARCHIVE", sz, 24)
 		_put(root, t2, Vector2(40.0 + t.size.x + 40.0, y))
 		y += t.size.y + 10.0
 	var x: float = 1100.0
@@ -316,7 +316,7 @@ func _slots(root: Control) -> void:
 	NbFontWarm.attach(root)
 	var x: float = 80.0
 	for t in ["ROSTER", "ARCHIVE"]:
-		var book := ClosedNotebook.new(t)
+		var book := ClosedNotebook.new(t, NotebookCoverArt.STYLE_ARCHIVE if t == "ARCHIVE" else NotebookCoverArt.STYLE_ROSTER)
 		book.fit(Vector2(420.0, 560.0), 2.2)
 		book.rotation_degrees = 0.0
 		_put(root, book, Vector2(x, 60.0))

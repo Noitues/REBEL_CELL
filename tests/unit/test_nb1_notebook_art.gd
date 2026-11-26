@@ -95,7 +95,7 @@ func test_cover_layout_is_deterministic_and_keeps_the_label_clear() -> void:
 
 
 func test_cover_tags_use_game_words_only() -> void:
-	for seed_i in [1, 2, 3, 11, 23]:
+	for seed_i in [1, 2, 3, 11, 24]:
 		for e in NotebookCover.layout(seed_i, NotebookCover.DESIGN_SIZE):
 			var t: String = e["text"]
 			if t == "":
@@ -205,7 +205,7 @@ func test_baked_cover_keeps_the_builds_label_clear_and_is_deterministic() -> voi
 ## some element's box (the strips beside the label too, not only the top and bottom).
 func test_baked_cover_is_dense_and_spread_over_the_whole_front() -> void:
 	var size := Vector2(560.0, 740.0)
-	for seed_i in [11, 23]:
+	for seed_i in [11, 24]:
 		var a: Array[Dictionary] = NotebookCover.layout(seed_i, size, true)
 		assert_true(a.size() >= 160, "seed %d: a dense wall, got %d" % [seed_i, a.size()])
 		var label := NotebookCover.label_for(size, true)
@@ -233,7 +233,7 @@ func test_each_notebook_has_its_own_baked_cover() -> void:
 	assert_not_null(ar)
 	assert_eq(ar.get_size(), r.get_size())
 	assert_ne(ar.get_image().get_data(), r.get_image().get_data(), "ROSTER and ARCHIVE covers differ")
-	assert_ne(NotebookCover.layout(11, Vector2(560.0, 740.0), true), NotebookCover.layout(23, Vector2(560.0, 740.0), true))
+	assert_ne(NotebookCover.layout(11, Vector2(560.0, 740.0), true), NotebookCover.layout(24, Vector2(560.0, 740.0), true))
 
 
 func test_baked_slot_textures_exist_with_their_sizes() -> void:
@@ -328,3 +328,69 @@ class PaintHost extends Control:
 
 	func _draw() -> void:
 		width = GraffitiPaint.paint(self, Vector2(10.0, 100.0), "ROSTER", 80, 11)
+
+
+## NB1c.1: a tag wall, not an icon wall: tags / throw-ups are the bulk, die-cut stickers about 10-15 % (a minority).
+func test_baked_cover_is_a_tag_wall_with_a_minority_of_stickers() -> void:
+	var size := Vector2(560.0, 740.0)
+	for seed_i in [11, 24]:
+		var a: Array[Dictionary] = NotebookCover.layout(seed_i, size, true)
+		var words: int = 0
+		var stickers: int = 0
+		for e in a:
+			if e["kind"] == &"tag" or e["kind"] == &"throw":
+				words += 1
+			elif e["kind"] == &"sticker" or e["kind"] == &"mini":
+				stickers += 1
+		var share: float = float(stickers) / float(a.size())
+		assert_true(float(words) / float(a.size()) >= 0.55, "seed %d: tags and throw-ups are most of it (%d of %d)" % [seed_i, words, a.size()])
+		assert_true(share >= 0.05 and share <= 0.16, "seed %d: stickers are an accent (%.2f)" % [seed_i, share])
+
+
+## NB1c.2: ROSTER (11) and ARCHIVE (24) lead with different hues.
+func test_roster_and_archive_lead_with_different_hues() -> void:
+	var size := Vector2(560.0, 740.0)
+	var lead: Array = []
+	for seed_i in [11, 24]:
+		var counts: Dictionary = {}
+		for e in NotebookCover.layout(seed_i, size, true):
+			if e["kind"] == &"tag" or e["kind"] == &"throw":
+				counts[e["col"]] = int(counts.get(e["col"], 0)) + 1
+		var best: Color = Color.BLACK
+		var n: int = -1
+		for c in counts:
+			if int(counts[c]) > n:
+				n = int(counts[c])
+				best = c
+		lead.append(best)
+	assert_ne(lead[0], lead[1], "the lead hue differs")
+	assert_ne(NotebookCover.lead_palette(11), NotebookCover.lead_palette(24))
+
+
+## NB1c.3: drips taper from a wider root, vary in length (some short, a few long) and end in a bead.
+func test_drips_taper_vary_and_end_in_a_bead() -> void:
+	var poly: PackedVector2Array = GraffitiTitle.drip_poly(Vector2.ZERO, 60.0, 4.0)
+	var root_w: float = absf(poly[1].x - poly[0].x)
+	var neck_w: float = absf(poly[5].x - poly[6].x)
+	assert_true(root_w > neck_w * 2.0, "wider at the letter than at the neck (%f vs %f)" % [root_w, neck_w])
+	assert_true(GraffitiTitle.DRIP_TIP_K * 4.0 * 2.0 > neck_w, "the bead is wider than the neck")
+	var short_n: int = 0
+	var long_n: int = 0
+	for seed_i in 40:
+		for d in GraffitiTitle.drips_for("BREAKER", 100, seed_i):
+			var k: float = float(d[1]) / 100.0
+			assert_true(k >= GraffitiTitle.DRIP_LEN_K.x - 0.001 and k <= GraffitiTitle.DRIP_LEN_K.y + 0.001)
+			if k < GraffitiTitle.DRIP_SHORT_K.y + 0.001:
+				short_n += 1
+			elif k >= GraffitiTitle.DRIP_LONG_K.x - 0.001:
+				long_n += 1
+	assert_true(short_n > long_n and long_n > 0, "many short, a few long (%d short, %d long)" % [short_n, long_n])
+
+
+## NB1c.4: the GraffitiTitle node draws through GraffitiPaint (same look as the draw-callback path), with room for the flourishes.
+func test_title_node_draws_through_graffiti_paint() -> void:
+	var t := GraffitiTitle.new("ROSTER", 100, 11)
+	add_child_autofree(t)
+	await wait_frames(2)
+	var plain: float = GraffitiTitle.face().get_string_size("ROSTER", HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x
+	assert_true(t.size.x > plain * 0.9, "holds the lettered word and its flourishes")
