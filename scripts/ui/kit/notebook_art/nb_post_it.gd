@@ -8,9 +8,9 @@ extends Control
 enum Colour { YELLOW, PINK, GREEN, BLUE, ORANGE }
 
 const COLOURS: Array[Color] = [
-	Color("#F6EC8B"), Color("#F5A6C0"), Color("#A9E88F"), Color("#93D2F0"), Color("#F8B57A"),
+	NbPalette.H_F6EC8B, NbPalette.H_F5A6C0, NbPalette.H_A9E88F, NbPalette.H_93D2F0, NbPalette.H_F8B57A,
 ]
-const INK := Color("#1F1C26")
+const INK := NbPalette.H_1F1C26
 const CURL_K := 0.16
 
 var colour: Colour = Colour.YELLOW:
@@ -22,7 +22,8 @@ var text: String = "":
 		text = v
 		queue_redraw()
 var text_color: Color = INK
-var font_size: int = 20
+const NOTE_PX := 20
+var font_size: int = NOTE_PX
 
 
 func _init(p_colour: Colour = Colour.YELLOW, p_size: Vector2 = Vector2(150.0, 150.0)) -> void:
@@ -47,14 +48,14 @@ func _draw() -> void:
 	var c: Color = face_color()
 	var curl: float = minf(size.x, size.y) * CURL_K
 	# soft shadow, offset down-right
-	draw_colored_polygon(_shape(Vector2(3.0, 4.0), curl), Color(0, 0, 0, 0.28))
+	draw_colored_polygon(_shape(Vector2(3.0, 4.0), curl), NbPalette.N_0_0_0_0p28)
 	draw_colored_polygon(_shape(Vector2.ZERO, curl), c)
 	# the sticky strip: a slightly darker band along the top
 	draw_rect(Rect2(0.0, 0.0, size.x, size.y * 0.1), Color(c.darkened(0.06), 0.8))
 	# the curled corner: a lighter triangle folded back, with its own shadow
 	var a := Vector2(size.x - curl, size.y)
 	var b := Vector2(size.x, size.y - curl)
-	draw_colored_polygon(PackedVector2Array([a, b, a + Vector2(curl * 0.15, -curl * 0.15)]), Color(0, 0, 0, 0.18))
+	draw_colored_polygon(PackedVector2Array([a, b, a + Vector2(curl * 0.15, -curl * 0.15)]), NbPalette.N_0_0_0_0p18)
 	draw_colored_polygon(PackedVector2Array([a, b, Vector2(size.x - curl * 0.1, size.y - curl * 0.1)]), c.lightened(0.28))
 	if text != "":
 		var r := text_rect()

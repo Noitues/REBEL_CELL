@@ -5,9 +5,9 @@ extends Control
 ## Slot API: `NbLinedPaper.new(size)`; `line_gap` / `gutter` / `show_margin`; `line_y(i)` for text that
 ## sits on the rules. View only.
 
-const PAPER_COLOR := Color("#F3F1EA")
-const RULE_COLOR := Color("#9DBBE0")
-const MARGIN_COLOR := Color("#E58A9A")
+const PAPER_COLOR := NbPalette.H_F3F1EA
+const RULE_COLOR := NbPalette.H_9DBBE0
+const MARGIN_COLOR := NbPalette.H_E58A9A
 const GRAIN := 70
 
 enum Gutter { NONE, LEFT, RIGHT }
@@ -43,7 +43,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), PAPER_COLOR)
 	for i in GRAIN:
 		var p := Vector2(NbHash.unit(grain_seed, i * 2), NbHash.unit(grain_seed, i * 2 + 1)) * size
-		draw_rect(Rect2(p, Vector2(2.0, 1.0)), Color(0.45, 0.4, 0.3, 0.08))
+		draw_rect(Rect2(p, Vector2(2.0, 1.0)), NbPalette.N_0p45_0p4_0p3_0p08)
 	var y: float = line_y(0)
 	while y < size.y - 4.0:
 		draw_line(Vector2(0.0, y), Vector2(size.x, y), Color(RULE_COLOR, 0.85), 1.0)
@@ -59,6 +59,6 @@ func _draw() -> void:
 			var a: float = 0.16 * (1.0 - float(i) / float(steps))
 			var x: float = float(i) * w / float(steps)
 			if gutter == Gutter.LEFT:
-				draw_rect(Rect2(x, 0.0, w / float(steps) + 1.0, size.y), Color(0.1, 0.08, 0.06, a))
+				draw_rect(Rect2(x, 0.0, w / float(steps) + 1.0, size.y), NbPalette.rgba(0.1, 0.08, 0.06, a))
 			else:
-				draw_rect(Rect2(size.x - x - w / float(steps) - 1.0, 0.0, w / float(steps) + 1.0, size.y), Color(0.1, 0.08, 0.06, a))
+				draw_rect(Rect2(size.x - x - w / float(steps) - 1.0, 0.0, w / float(steps) + 1.0, size.y), NbPalette.rgba(0.1, 0.08, 0.06, a))

@@ -10,13 +10,13 @@ extends Control
 enum Colourway { GREEN, BLUE, MAGENTA, GOLD }
 enum Die { GLASS, CORE, PLATE, DEVICE }
 
-const BOARDS: Array[Color] = [Color("#2E7D5B"), Color("#2A86B8"), Color("#B8349A"), Color("#8E6A2E")]
-const BOARD_DARK: Array[Color] = [Color("#16402F"), Color("#154663"), Color("#5E1A50"), Color("#4A3715")]
-const TRACE: Array[Color] = [Color("#9CF0C0"), Color("#9CE8FF"), Color("#FFB0F0"), Color("#FFE58A")]
-const PIN_METAL := Color("#D9B35A")
-const PIN_DARK := Color("#7A5F24")
-const INK := Color("#14101C")
-const PACKAGE := Color("#2A2830")
+const BOARDS: Array[Color] = [NbPalette.H_2E7D5B, NbPalette.H_2A86B8, NbPalette.H_B8349A, NbPalette.H_8E6A2E]
+const BOARD_DARK: Array[Color] = [NbPalette.H_16402F, NbPalette.H_154663, NbPalette.H_5E1A50, NbPalette.H_4A3715]
+const TRACE: Array[Color] = [NbPalette.H_9CF0C0, NbPalette.H_9CE8FF, NbPalette.H_FFB0F0, NbPalette.H_FFE58A]
+const PIN_METAL := NbPalette.H_D9B35A
+const PIN_DARK := NbPalette.H_7A5F24
+const INK := NbPalette.H_14101C
+const PACKAGE := NbPalette.H_2A2830
 ## Share of the size: the body inset (pins live in it), the die window.
 const BODY_INSET_K := 0.1
 const WINDOW_K := 0.46
@@ -68,7 +68,7 @@ func _draw() -> void:
 	var pin_len: float = minf(size.x, size.y) * BODY_INSET_K * 1.15
 	var pin_w: float = maxf(3.0, minf(b.size.x, b.size.y) / float(n) * 0.5)
 	# the soft drop shadow
-	draw_rect(Rect2(b.position + Vector2(3.0, 5.0) * u, b.size), Color(0, 0, 0, 0.35))
+	draw_rect(Rect2(b.position + Vector2(3.0, 5.0) * u, b.size), NbPalette.N_0_0_0_0p35)
 	# pins first, so the body sits over their roots
 	for i in n:
 		var t: float = (float(i) + 0.5) / float(n)
@@ -86,11 +86,11 @@ func _draw() -> void:
 	_draw_traces(b, TRACE[colourway], u)
 	var inner := b.grow(-b.size.x * 0.14)
 	draw_rect(inner, pkg)
-	draw_rect(inner, Color(1, 1, 1, 0.12), false, maxf(1.0, 1.5 * u))
+	draw_rect(inner, NbPalette.N_1_1_1_0p12, false, maxf(1.0, 1.5 * u))
 	draw_rect(b, INK, false, maxf(2.0, 3.0 * u))
 	draw_rect(inner, dark, false, maxf(1.0, 2.0 * u))
 	# the index notch
-	draw_circle(inner.position + Vector2(inner.size.x * 0.1, inner.size.x * 0.1), maxf(2.0, 4.0 * u), Color(1, 1, 1, 0.55))
+	draw_circle(inner.position + Vector2(inner.size.x * 0.1, inner.size.x * 0.1), maxf(2.0, 4.0 * u), NbPalette.N_1_1_1_0p55)
 	_draw_window(u)
 
 
@@ -100,9 +100,9 @@ func _pin(r: Rect2, u: float) -> void:
 	# a sheen on each pin
 	var horizontal: bool = r.size.x > r.size.y
 	if horizontal:
-		draw_line(r.position + Vector2(1.0, r.size.y * 0.3), r.position + Vector2(r.size.x - 1.0, r.size.y * 0.3), Color(1, 1, 1, 0.4), 1.0)
+		draw_line(r.position + Vector2(1.0, r.size.y * 0.3), r.position + Vector2(r.size.x - 1.0, r.size.y * 0.3), NbPalette.N_1_1_1_0p4, 1.0)
 	else:
-		draw_line(r.position + Vector2(r.size.x * 0.3, 1.0), r.position + Vector2(r.size.x * 0.3, r.size.y - 1.0), Color(1, 1, 1, 0.4), 1.0)
+		draw_line(r.position + Vector2(r.size.x * 0.3, 1.0), r.position + Vector2(r.size.x * 0.3, r.size.y - 1.0), NbPalette.N_1_1_1_0p4, 1.0)
 
 
 func _draw_traces(b: Rect2, c: Color, u: float) -> void:
@@ -124,7 +124,7 @@ func _draw_window(u: float) -> void:
 	var c: Color = TRACE[colourway]
 	match window_style:
 		Die.CORE:  # a smaller dark die with a ring of tiny pads
-			draw_rect(w, Color(0.06, 0.05, 0.09))
+			draw_rect(w, NbPalette.N_0p06_0p05_0p09_1p0)
 			draw_rect(w.grow(-w.size.x * 0.28), BOARDS[colourway].darkened(0.2))
 			draw_rect(w.grow(-w.size.x * 0.28), c, false, maxf(1.0, 1.5 * u))
 			for i in 8:
@@ -132,17 +132,17 @@ func _draw_window(u: float) -> void:
 				draw_circle(Vector2(w.position.x + w.size.x * t, w.position.y + 2.5 * u), maxf(1.0, 1.4 * u), c)
 				draw_circle(Vector2(w.position.x + w.size.x * t, w.end.y - 2.5 * u), maxf(1.0, 1.4 * u), c)
 		Die.PLATE:  # a brushed plate
-			draw_rect(w, Color("#B9B4A6"))
+			draw_rect(w, NbPalette.H_B9B4A6)
 			for i in 7:
 				var y: float = w.position.y + w.size.y * (float(i) + 0.5) / 7.0
-				draw_line(Vector2(w.position.x, y), Vector2(w.end.x, y), Color(1, 1, 1, 0.22 if i % 2 == 0 else 0.07), 1.0)
+				draw_line(Vector2(w.position.x, y), Vector2(w.end.x, y), NbPalette.rgba(1, 1, 1, 0.22 if i % 2 == 0 else 0.07), 1.0)
 		Die.DEVICE:  # a lens ring with a hot centre
-			draw_rect(w, Color(0.06, 0.05, 0.09))
-			draw_circle(w.get_center(), w.size.x * 0.34, Color(0.12, 0.1, 0.18))
+			draw_rect(w, NbPalette.N_0p06_0p05_0p09_1p0)
+			draw_circle(w.get_center(), w.size.x * 0.34, NbPalette.N_0p12_0p1_0p18_1p0)
 			draw_circle(w.get_center(), w.size.x * 0.22, c)
-			draw_circle(w.get_center() - Vector2(w.size.x * 0.06, w.size.x * 0.06), w.size.x * 0.07, Color(1, 1, 1, 0.8))
+			draw_circle(w.get_center() - Vector2(w.size.x * 0.06, w.size.x * 0.06), w.size.x * 0.07, NbPalette.N_1_1_1_0p8)
 		_:  # glass: a dark pane with a diagonal gloss
-			draw_rect(w, Color(0.08, 0.1, 0.14))
-			draw_colored_polygon(PackedVector2Array([w.position, w.position + Vector2(w.size.x * 0.7, 0.0), w.position + Vector2(0.0, w.size.y * 0.7)]), Color(1, 1, 1, 0.2))
-			draw_line(w.position + Vector2(w.size.x * 0.1, w.size.y * 0.95), w.position + Vector2(w.size.x * 0.95, w.size.y * 0.1), Color(1, 1, 1, 0.1), maxf(2.0, w.size.x * 0.08))
+			draw_rect(w, NbPalette.N_0p08_0p1_0p14_1p0)
+			draw_colored_polygon(PackedVector2Array([w.position, w.position + Vector2(w.size.x * 0.7, 0.0), w.position + Vector2(0.0, w.size.y * 0.7)]), NbPalette.N_1_1_1_0p2)
+			draw_line(w.position + Vector2(w.size.x * 0.1, w.size.y * 0.95), w.position + Vector2(w.size.x * 0.95, w.size.y * 0.1), NbPalette.N_1_1_1_0p1, maxf(2.0, w.size.x * 0.08))
 	draw_rect(w, INK, false, maxf(1.5, 2.0 * u))

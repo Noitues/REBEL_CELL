@@ -60,6 +60,6 @@ static func draw(ci: CanvasItem, pts: PackedVector2Array, color: Color, lanes: i
 	for l in lanes:
 		var o: float = (float(l) - float(lanes - 1) * 0.5) * gap
 		var line := offset(pts, o)
-		ci.draw_polyline(line, Color(0.05, 0.04, 0.1, 0.9), width + 2.0, true)
+		ci.draw_polyline(line, NbPalette.N_0p05_0p04_0p1_0p9, width + 2.0, true)
 		ci.draw_polyline(line, color, width, true)
-		ci.draw_polyline(line, Color(1, 1, 1, 0.35), maxf(1.0, width * 0.3), true)
+		ci.draw_polyline(line, NbPalette.N_1_1_1_0p35, maxf(1.0, width * 0.3), true)

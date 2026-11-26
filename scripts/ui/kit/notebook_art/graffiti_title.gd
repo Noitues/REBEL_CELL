@@ -12,10 +12,10 @@ extends Control
 const FONT_PATH := "res://assets/fonts/SedgwickAveDisplay-Regular.ttf"
 const FILL_SHADER := preload("res://shaders/kit/notebook_title_fill.gdshader")
 ## The gradient's two ends (cyan above, hot pink below).
-const COLOR_TOP := Color("#5CE1FF")
-const COLOR_BOTTOM := Color("#FF3DA8")
-const OUTLINE_DARK := Color("#0C0A16")
-const OUTLINE_WHITE := Color("#FFFFFF")
+const COLOR_TOP := NbPalette.H_5CE1FF
+const COLOR_BOTTOM := NbPalette.H_FF3DA8
+const OUTLINE_DARK := NbPalette.H_0C0A16
+const OUTLINE_WHITE := NbPalette.H_FFFFFF
 ## Outline widths as a share of the font size: the white ring and the dark ring outside it.
 const WHITE_K := 0.045
 const DARK_K := 0.04

@@ -4,9 +4,9 @@ extends Control
 ## slanted, slightly ragged start and end, a darker overlap where the pen went twice, and streaks.
 ## Put it under the text. Slot API: `NbHighlighter.new(size, colour, seed)`. View only.
 
-const YELLOW := Color(0.93, 1.0, 0.1, 0.62)
-const PINK := Color(1.0, 0.35, 0.7, 0.5)
-const CYAN := Color(0.2, 0.9, 1.0, 0.5)
+const YELLOW := NbPalette.N_0p93_1p0_0p1_0p62
+const PINK := NbPalette.N_1p0_0p35_0p7_0p5
+const CYAN := NbPalette.N_0p2_0p9_1p0_0p5
 
 var swipe_color: Color = YELLOW:
 	set(v):
@@ -47,4 +47,4 @@ func _draw() -> void:
 	draw_rect(Rect2(size.x * 0.02, size.y * 0.2, size.x * 0.16, size.y * 0.6), Color(swipe_color.r, swipe_color.g, swipe_color.b, 0.16))
 	for i in 3:
 		var y: float = size.y * (0.25 + 0.25 * float(i))
-		draw_line(Vector2(size.x * 0.06, y), Vector2(size.x * 0.94, y), Color(1, 1, 1, 0.12), 1.0)
+		draw_line(Vector2(size.x * 0.06, y), Vector2(size.x * 0.94, y), NbPalette.N_1_1_1_0p12, 1.0)

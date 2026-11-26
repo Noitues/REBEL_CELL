@@ -6,8 +6,8 @@ extends Control
 
 enum Kind { MASKING, DARK }
 
-const MASKING_COLOR := Color(0.86, 0.80, 0.62, 0.62)
-const DARK_COLOR := Color(0.1, 0.1, 0.12, 0.92)
+const MASKING_COLOR := NbPalette.N_0p86_0p80_0p62_0p62
+const DARK_COLOR := NbPalette.N_0p1_0p1_0p12_0p92
 const TEETH := 6
 
 var kind: Kind = Kind.MASKING:
@@ -51,8 +51,8 @@ func _draw() -> void:
 	var col: Color = MASKING_COLOR if kind == Kind.MASKING else DARK_COLOR
 	var pts := outline()
 	draw_colored_polygon(pts, col)
-	var fibre: Color = Color(0.5, 0.42, 0.26, 0.18) if kind == Kind.MASKING else Color(1, 1, 1, 0.06)
+	var fibre: Color = NbPalette.N_0p5_0p42_0p26_0p18 if kind == Kind.MASKING else NbPalette.N_1_1_1_0p06
 	for i in 5:
 		var y: float = size.y * (0.15 + 0.18 * float(i))
 		draw_line(Vector2(size.x * 0.08, y), Vector2(size.x * 0.92, y + NbHash.range_f(tape_seed, 70 + i, -1.5, 1.5)), fibre, 1.0)
-	draw_line(Vector2(size.x * 0.05, 1.5), Vector2(size.x * 0.95, 1.5), Color(1, 1, 1, 0.3 if kind == Kind.MASKING else 0.1), 1.5)
+	draw_line(Vector2(size.x * 0.05, 1.5), Vector2(size.x * 0.95, 1.5), NbPalette.rgba(1, 1, 1, 0.3 if kind == Kind.MASKING else 0.1), 1.5)

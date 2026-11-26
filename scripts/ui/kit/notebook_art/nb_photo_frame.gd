@@ -6,8 +6,8 @@ extends Control
 ## TextureRect there. Optional dark tape across the top (`taped`). Slot API: `NbPhotoFrame.new(size)`.
 ## View only.
 
-const CARD := Color("#F4F2EC")
-const WINDOW_DEFAULT := Color("#17151E")
+const CARD := NbPalette.H_F4F2EC
+const WINDOW_DEFAULT := NbPalette.H_17151E
 const SIDE_K := 0.07
 const TOP_K := 0.07
 const BOTTOM_K := 0.2
@@ -44,16 +44,16 @@ func window_rect() -> Rect2:
 
 func _draw() -> void:
 	if not flat:
-		draw_rect(Rect2(Vector2(4.0, 6.0), size), Color(0, 0, 0, 0.35))
+		draw_rect(Rect2(Vector2(4.0, 6.0), size), NbPalette.N_0_0_0_0p35)
 	draw_rect(Rect2(Vector2.ZERO, size), CARD)
 	# the card's soft age: a darker border line and a light fall-off at the bottom
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.5, 0.45, 0.35, 0.35), false, 1.0)
-	draw_rect(Rect2(0.0, size.y * 0.9, size.x, size.y * 0.1), Color(0.6, 0.55, 0.45, 0.1))
+	draw_rect(Rect2(Vector2.ZERO, size), NbPalette.N_0p5_0p45_0p35_0p35, false, 1.0)
+	draw_rect(Rect2(0.0, size.y * 0.9, size.x, size.y * 0.1), NbPalette.N_0p6_0p55_0p45_0p1)
 	var w := window_rect()
 	draw_rect(w, window_color)
 	# the print's inner shadow and a faint sheen
-	draw_rect(w, Color(0, 0, 0, 0.5), false, 2.0)
-	draw_line(w.position + Vector2(4.0, 4.0), w.position + Vector2(w.size.x * 0.5, 4.0), Color(1, 1, 1, 0.12), 2.0)
+	draw_rect(w, NbPalette.N_0_0_0_0p5, false, 2.0)
+	draw_line(w.position + Vector2(4.0, 4.0), w.position + Vector2(w.size.x * 0.5, 4.0), NbPalette.N_1_1_1_0p12, 2.0)
 	if taped and not flat:
 		draw_set_transform(Vector2(size.x * 0.3, -14.0), 0.0, Vector2.ONE)
 		draw_colored_polygon(NbTape.outline_for(Vector2(size.x * 0.4, 28.0), 7), NbTape.DARK_COLOR)

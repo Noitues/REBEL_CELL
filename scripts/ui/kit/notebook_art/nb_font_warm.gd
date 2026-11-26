@@ -6,6 +6,9 @@ extends RefCounted
 
 
 ## Adds the warm-up Label to `parent` (once per parent).
+const WARM_PX := 12
+
+
 static func attach(parent: Node) -> void:
 	if parent.has_node("FontWarm"):
 		return
@@ -13,7 +16,7 @@ static func attach(parent: Node) -> void:
 	l.name = "FontWarm"
 	l.text = "ROSTER"
 	l.add_theme_font_override("font", GraffitiTitle.face())
-	l.add_theme_font_size_override("font_size", 12)
-	l.modulate = Color(1, 1, 1, 0.0)
+	l.add_theme_font_size_override("font_size", WARM_PX)
+	l.modulate = NbPalette.N_1_1_1_0p0
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(l)

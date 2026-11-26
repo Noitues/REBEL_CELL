@@ -31,7 +31,7 @@ func _draw() -> void:
 	var rings := _title.ring_px()
 	var org := _title.origin()
 	var grow: float = 0.0
-	var col: Color = Color.WHITE
+	var col: Color = NbPalette.H_FFFFFF
 	match _mode:
 		Mode.OUTER:
 			grow = rings.x + rings.y

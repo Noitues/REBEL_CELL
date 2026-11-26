@@ -20,12 +20,12 @@ const WORDS: Array[String] = [
 ]
 const STAMPS: Array[String] = ["LOCKDOWN", "HEAT", "FIREWALL", "MAINFRAME", "KILLZONE", "SURGE"]
 const NEON: Array[Color] = [
-	Color("#FF3DA8"), Color("#5CE1FF"), Color("#7CFF3A"), Color("#B04DFF"), Color("#FF8A2A"), Color("#FFE85A"),
+	NbPalette.H_FF3DA8, NbPalette.H_5CE1FF, NbPalette.H_7CFF3A, NbPalette.H_B04DFF, NbPalette.H_FF8A2A, NbPalette.H_FFE85A,
 ]
-const COVER_BLACK := Color("#0D0B14")
-const SPINE_BLACK := Color("#15131B")
-const SPINE_THREAD := Color("#2E2B38")
-const GLOW_CYAN := Color("#5CE1FF")
+const COVER_BLACK := NbPalette.H_0D0B14
+const SPINE_BLACK := NbPalette.H_15131B
+const SPINE_THREAD := NbPalette.H_2E2B38
+const GLOW_CYAN := NbPalette.H_5CE1FF
 ## The cover at its design size; every size below scales with size.x / DESIGN_W.
 const DESIGN_SIZE := Vector2(560.0, 740.0)
 const SPINE_K := 0.065
@@ -198,7 +198,7 @@ func _draw() -> void:
 	# the board's edge: a thin lighter rim so the black cover reads on a dark desk
 	var edge := _rounded_poly(Rect2(Vector2.ZERO, size), 0.0, cr)
 	edge.append(edge[0])
-	draw_polyline(edge, Color(1, 1, 1, 0.16), maxf(1.5, 2.0 * u))
+	draw_polyline(edge, NbPalette.N_1_1_1_0p16, maxf(1.5, 2.0 * u))
 
 
 func _draw_scuffs(u: float) -> void:
@@ -207,7 +207,7 @@ func _draw_scuffs(u: float) -> void:
 		var p := front.position + Vector2(NbHash.unit(cover_seed, 9000 + i * 3), NbHash.unit(cover_seed, 9001 + i * 3)) * front.size
 		var a: float = NbHash.range_f(cover_seed, 9002 + i * 3, 0.0, TAU)
 		var l: float = NbHash.range_f(cover_seed, 9500 + i, 6.0, 26.0) * u
-		draw_line(p, p + Vector2(cos(a), sin(a)) * l, Color(1, 1, 1, 0.07), 1.0)
+		draw_line(p, p + Vector2(cos(a), sin(a)) * l, NbPalette.N_1_1_1_0p07, 1.0)
 
 
 func _draw_spine(sp: float, u: float) -> void:
@@ -217,8 +217,8 @@ func _draw_spine(sp: float, u: float) -> void:
 	while y < size.y:
 		draw_line(Vector2(0.0, y), Vector2(sp, y), Color(SPINE_THREAD, 0.5), 1.0)
 		y += 3.0 * u
-	draw_line(Vector2(sp, 0.0), Vector2(sp, size.y), Color(0, 0, 0, 0.8), 3.0 * u)
-	draw_line(Vector2(sp - 3.0 * u, 0.0), Vector2(sp - 3.0 * u, size.y), Color(1, 1, 1, 0.1), 1.0)
+	draw_line(Vector2(sp, 0.0), Vector2(sp, size.y), NbPalette.N_0_0_0_0p8, 3.0 * u)
+	draw_line(Vector2(sp - 3.0 * u, 0.0), Vector2(sp - 3.0 * u, size.y), NbPalette.N_1_1_1_0p1, 1.0)
 	var sy: float = 14.0 * u
 	while sy < size.y:
 		draw_line(Vector2(sp * 0.5, sy), Vector2(sp * 0.5, sy + 7.0 * u), Color(SPINE_THREAD, 0.9), 1.5)
@@ -228,16 +228,16 @@ func _draw_spine(sp: float, u: float) -> void:
 func _draw_label(u: float) -> void:
 	var r := label_rect()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#F6F4EE")
+	sb.bg_color = NbPalette.H_F6F4EE
 	sb.set_corner_radius_all(int(20.0 * u))
-	sb.border_color = Color(0.05, 0.05, 0.08)
+	sb.border_color = NbPalette.N_0p05_0p05_0p08_1p0
 	sb.set_border_width_all(maxi(2, int(3.0 * u)))
 	sb.shadow_color = Color(GLOW_CYAN, 0.55)
 	sb.shadow_size = int(26.0 * u)
 	draw_style_box(sb, r)
 	# a pink second glow under the cyan, off to one side
 	var sb2 := StyleBoxFlat.new()
-	sb2.bg_color = Color(0, 0, 0, 0)
+	sb2.bg_color = NbPalette.N_0_0_0_0
 	sb2.set_corner_radius_all(int(20.0 * u))
 	sb2.shadow_color = Color(NEON[0], 0.25)
 	sb2.shadow_size = int(14.0 * u)
@@ -292,7 +292,7 @@ func _draw_tag(text: String, s: float, col: Color, key: int, u: float) -> void:
 	var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var o := Vector2(-w * 0.5, fs * 0.35)
 	draw_string_outline(f, o, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(fs * 0.34), Color(col, 0.22))
-	draw_string_outline(f, o, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(int(fs * 0.16), 3), Color(0.03, 0.02, 0.06))
+	draw_string_outline(f, o, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(int(fs * 0.16), 3), NbPalette.N_0p03_0p02_0p06_1p0)
 	draw_string(f, o, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 	# a few spray drips off the bigger tags
 	if fs >= int(30.0 * u):
@@ -309,7 +309,7 @@ func _draw_stamp(text: String, s: float, col: Color, u: float) -> void:
 	var fs: int = maxi(int(s), 8)
 	var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var r := Rect2(-w * 0.5 - 8.0 * u, -fs * 0.95, w + 16.0 * u, fs * 1.9)
-	draw_rect(r, Color(0.04, 0.03, 0.08, 0.9))
+	draw_rect(r, NbPalette.N_0p04_0p03_0p08_0p9)
 	draw_rect(r, col, false, maxf(2.0, 2.5 * u))
 	draw_string(f, Vector2(-w * 0.5, fs * 0.38), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 	# tick marks along the lower edge, like a barcode run
@@ -321,7 +321,7 @@ func _draw_stamp(text: String, s: float, col: Color, u: float) -> void:
 func _draw_splat(s: float, col: Color, key: int, u: float) -> void:
 	draw_circle(Vector2.ZERO, s * 1.45, Color(col, 0.16))
 	draw_circle(Vector2.ZERO, s, col)
-	draw_circle(Vector2(-s * 0.3, -s * 0.3), s * 0.28, Color(1, 1, 1, 0.45))
+	draw_circle(Vector2(-s * 0.3, -s * 0.3), s * 0.28, NbPalette.N_1_1_1_0p45)
 	for i in 7:
 		var a: float = NbHash.range_f(cover_seed, key * 17 + i, 0.0, TAU)
 		var d: float = s * NbHash.range_f(cover_seed, key * 17 + 30 + i, 1.3, 2.1)
@@ -357,7 +357,7 @@ func _draw_circuit(s: float, col: Color, key: int, u: float) -> void:
 		var pts := PackedVector2Array([Vector2(x0, y), Vector2(x1 * 0.5, y), Vector2(x1 * 0.5 + absf(jog) * 0.5, y + jog), Vector2(x1, y + jog)])
 		draw_polyline(pts, c, maxf(1.5, 2.0 * u))
 		draw_circle(pts[3], maxf(2.5, 3.5 * u), c)
-	draw_rect(Rect2(-s * 0.1, -s * 0.2, s * 0.3, s * 0.4), Color(0.04, 0.03, 0.08), true)
+	draw_rect(Rect2(-s * 0.1, -s * 0.2, s * 0.3, s * 0.4), NbPalette.N_0p04_0p03_0p08_1p0, true)
 	draw_rect(Rect2(-s * 0.1, -s * 0.2, s * 0.3, s * 0.4), c, false, maxf(1.5, 2.0 * u))
 
 
@@ -366,11 +366,11 @@ func _draw_sticker(s: float, col: Color, key: int, u: float) -> void:
 	var pts := _sticker_poly(shape, s)
 	var border: float = maxf(4.0, s * 0.13)
 	# drop shadow, the white die-cut border, then the colour field and its glyph
-	draw_colored_polygon(_offset_poly(pts, border, Vector2(3.0 * u, 4.0 * u)), Color(0, 0, 0, 0.5))
-	draw_colored_polygon(_offset_poly(pts, border, Vector2.ZERO), Color("#F4F1E8"))
+	draw_colored_polygon(_offset_poly(pts, border, Vector2(3.0 * u, 4.0 * u)), NbPalette.N_0_0_0_0p5)
+	draw_colored_polygon(_offset_poly(pts, border, Vector2.ZERO), NbPalette.H_F4F1E8)
 	draw_colored_polygon(pts, col.darkened(0.15))
 	draw_colored_polygon(_offset_poly(pts, -s * 0.12, Vector2.ZERO), col)
-	var ink := Color(0.05, 0.04, 0.1)
+	var ink := NbPalette.N_0p05_0p04_0p1_1p0
 	match shape:
 		0:  # bolt
 			draw_colored_polygon(PackedVector2Array([Vector2(s * 0.1, -s * 0.55), Vector2(-s * 0.3, s * 0.05), Vector2(-s * 0.02, s * 0.05), Vector2(-s * 0.12, s * 0.55), Vector2(s * 0.3, -s * 0.08), Vector2(s * 0.03, -s * 0.08)]), ink)
@@ -390,7 +390,7 @@ func _draw_sticker(s: float, col: Color, key: int, u: float) -> void:
 			draw_line(Vector2(-s * 0.55, 0.0), Vector2(s * 0.55, 0.0), ink, maxf(2.0, s * 0.06))
 			draw_line(Vector2(0.0, -s * 0.55), Vector2(0.0, s * 0.55), ink, maxf(2.0, s * 0.06))
 	# a gloss streak across the vinyl
-	draw_line(Vector2(-s * 0.55, -s * 0.5), Vector2(-s * 0.1, -s * 0.8), Color(1, 1, 1, 0.35), maxf(2.0, s * 0.07))
+	draw_line(Vector2(-s * 0.55, -s * 0.5), Vector2(-s * 0.1, -s * 0.8), NbPalette.N_1_1_1_0p35, maxf(2.0, s * 0.07))
 
 
 static func _sticker_poly(shape: int, s: float) -> PackedVector2Array:

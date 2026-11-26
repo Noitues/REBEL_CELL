@@ -9,9 +9,9 @@ extends Control
 enum Tone { CYAN, PINK, GREY }
 enum Edge { LEFT, RIGHT, TOP, BOTTOM }
 
-const FILLS: Array[Color] = [Color("#5CE1FF"), Color("#FF6BC4"), Color("#B9BAC4")]
-const PIN_COLOR := Color("#2B2733")
-const INK := Color("#14101C")
+const FILLS: Array[Color] = [NbPalette.H_5CE1FF, NbPalette.H_FF6BC4, NbPalette.H_B9BAC4]
+const PIN_COLOR := NbPalette.H_2B2733
+const INK := NbPalette.H_14101C
 const PIN_LEN := 9.0
 const PIN_W := 4.0
 
@@ -27,7 +27,8 @@ var pins_per_side: int = 3:
 	set(v):
 		pins_per_side = maxi(v, 0)
 		queue_redraw()
-var font_size: int = 16
+const LABEL_PX := 16
+var font_size: int = LABEL_PX
 
 
 func _init(p_text: String = "", p_tone: Tone = Tone.CYAN, p_size: Vector2 = Vector2(150.0, 44.0)) -> void:
@@ -84,13 +85,13 @@ func _draw() -> void:
 					root = Vector2(p.x, b.end.y - 1.0)
 			draw_line(tip, root, INK, PIN_W + 2.0)
 			draw_line(tip, root, PIN_COLOR, PIN_W)
-			draw_circle(tip, PIN_W * 0.7, Color("#D9B35A"))
-	draw_rect(Rect2(b.position + Vector2(2.0, 3.0), b.size), Color(0, 0, 0, 0.3))
+			draw_circle(tip, PIN_W * 0.7, NbPalette.H_D9B35A)
+	draw_rect(Rect2(b.position + Vector2(2.0, 3.0), b.size), NbPalette.N_0_0_0_0p3)
 	draw_rect(b, FILLS[tone])
 	draw_rect(b, INK, false, 2.5)
 	# the index dot and a sheen line
 	draw_circle(b.position + Vector2(6.0, 6.0), 2.0, Color(INK, 0.7))
-	draw_line(b.position + Vector2(10.0, 3.0), b.position + Vector2(b.size.x * 0.6, 3.0), Color(1, 1, 1, 0.45), 1.5)
+	draw_line(b.position + Vector2(10.0, 3.0), b.position + Vector2(b.size.x * 0.6, 3.0), NbPalette.N_1_1_1_0p45, 1.5)
 	if text != "":
 		var f := Palette.mono()
 		var tr := text_rect()
