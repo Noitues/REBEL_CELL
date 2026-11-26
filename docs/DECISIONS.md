@@ -16828,3 +16828,10 @@ Our current dripping font is looking very rough against the reference images."
 - PNA1's fix round is narrowed to layout and structure (sparse implant / operative pages, pen talent circuit, book shape). It leaves one
   swap slot each for the title font, the cover art layer, the chip art and the photo frame, so the art-pass assets drop in without
   screen edits.
+## 2026-11-21 S9e: fewer roof beacons, random corp tint
+- Beacons (S9e.1): `CityKitConfigData.beacon_share` = 0.34 of beacon-eligible buildings keep theirs (masts and roof-corner lights both). Rank = height + `beacon_share_jitter_m` (12 m) x hash of the building key, ties by key then prism index, so the tallest mostly keep theirs and the skyline reads. Masts that lose the beacon stay as plain corp-coloured masts. Seed-7 city: mast beacons 7031 -> 2391, roof-corner light quads 3262 -> 1110. Test: test_city_kit208 (share honoured, tallest first, deterministic).
+- Corp tint (S9e.2): in `city_building.gdshader` the facade albedo of every building in a corporation's territory (existing `terr_colors`, brightness kept) is pulled toward that colour by a random share per building seed, `corp_tint_min` .. `corp_tint_max` = 0.10 .. 0.45 (config `city_kit.tres`, `CityKitConfigData.corp_tint_of` mirrors the shader). Neutral lots: 0. Solace territory is scaled by `corp_tint_solace_k` 0.5 (0.05 .. 0.225) so its accepted pale grey-green holds. No red corp colour exists (Solace lime, Meridian orange, Halcyon violet, Orbital ice), nothing skipped. Replaces the fixed `terr_albedo_k` 0.3 where the kit config is on.
+- Captures: D:/rc_tmp/critic/world/facade/s9e/ (city_after, grid_after, hq_z2200_after, parity_city, parity_hq_z2200 vs s9d).
+
+## 2026-11-25 Designer ruling: S9e accepted as is
+- Asked "fewer red lights and a stronger tint, or good as is?", the designer chose to ship the city look as it is now (beacon_share 0.34, corp tint 0.10..0.45, Solace x0.5) and move art to the ROSTER / ARCHIVE notebook look (ART-NB1). S9e is READY for build.

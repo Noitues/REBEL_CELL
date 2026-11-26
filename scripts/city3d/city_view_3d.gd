@@ -3096,7 +3096,8 @@ static func neon_data(inp: Dictionary) -> Dictionary:
 	var quads: Array[Dictionary] = _drop_hidden(base["quads"], base["idx"], "own", PackedInt32Array(), inp["hidden"], inp["flat"])
 	quads.append_array(base["extra"])
 	if kc.kit_on and kc.beacon_on:
-		quads = CityKit208.recolour_beacons(kc, quads)  # art city kit 1: mast tips amber / white (A-208 RECIPE 6)
+		# art city kit 1: mast tips amber / white (A-208 RECIPE 6); S9e.1: only the kept share of the tall masts (mast_keep)
+		quads = CityKit208.recolour_beacons(kc, quads, CityKit208.mast_keep(p_cfg, kc, (inp["model"] as CityModel).prisms))
 	var zs: Dictionary = {}
 	if not (inp["zoom"] as Dictionary).is_empty():
 		zs = CityZoomStreet.filter_neon_with(inp["zoom"], quads)  # ART zoom rules: one hero screen at most, under its area cap

@@ -55,10 +55,10 @@ static func kit_data(cfg: CityConfig, kc: CityKitConfigData, m: CityModel, quads
 	if kc.beacon_on:
 		# Without build's in-place recolour (the hook's second line) the recoloured mast tips are drawn a touch larger over the view's own.
 		if mast_overdraw and cfg.corp_color_on and cfg.r6_look:
-			quads.append_array(CityKit208.mast_overdraw(kc, CityNeonKit.masts(cfg, m.prisms)))
+			quads.append_array(CityKit208.mast_overdraw(kc, CityNeonKit.masts(cfg, m.prisms), 1.25, CityKit208.mast_keep(cfg, kc, m.prisms)))
 		# A-223.5: a glow sprite on every mast tip (the view recolours the tips themselves in place, the hook's first line).
 		if art_look and cfg.corp_color_on and cfg.r6_look:
-			quads.append_array(CityKit208.beacon_glows(cfg, kc, CityNeonKit.masts(cfg, m.prisms), m.prisms))
+			quads.append_array(CityKit208.beacon_glows(cfg, kc, CityNeonKit.masts(cfg, m.prisms), m.prisms, CityKit208.mast_keep(cfg, kc, m.prisms)))
 	return {"kc": kc, "main": arrays(quads, false, cfg.neon_dither), "haze": arrays(quads, true)}
 
 

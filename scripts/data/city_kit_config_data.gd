@@ -124,6 +124,14 @@ const AD_LAYOUTS: Array[StringName] = [&"glyph_text", &"stripes", &"two_blocks",
 @export var roof_min_side_m: float = 5.2
 @export var wall_ac_min_h_m: float = 6.0
 
+@export_group("Corp tint")
+## S9e.2 (designer 2026-11-21, "shading toward a corporation color but random still"): every building in a corporation's territory pulls its
+## facade albedo (brightness kept) toward that corporation's colour by a seeded random amount in min..max (by building seed). Neutral lots: none.
+## `corp_tint_solace_k` scales it in Solace territory so its accepted pale grey-green look holds. max 0 = off.
+@export var corp_tint_min: float = 0.10
+@export var corp_tint_max: float = 0.45
+@export var corp_tint_solace_k: float = 0.5
+
 @export_group("Beacons")
 ## Tall buildings (at least `beacon_min_m`) carry beacons on their roof corners; the mast tips (CityNeonKit.masts) and the A-213
 ## antenna's light bar take the beacon colour too. Designer A-223.5 (2026-11-20): "Keep them Red and actually make them bright
@@ -132,6 +140,10 @@ const AD_LAYOUTS: Array[StringName] = [&"glyph_text", &"stripes", &"two_blocks",
 ## centre fading to red, a soft halo and a short horizontal flare; a disc and a star, never a ball on a stick, A-213), at least
 ## `beacon_glow_min_px` across on screen so it reads at district and map, and an optional slow blink phase-offset per building.
 @export var beacon_min_m: float = 45.0
+## S9e.1 (designer 2026-11-21, "too many roof red lights"): the share of beacon-eligible buildings that keep their beacon (1 = all). The tallest keep
+## theirs first: rank = height + `beacon_share_jitter_m` x a hash of the building key.
+@export_range(0.0, 1.0) var beacon_share: float = 0.34
+@export var beacon_share_jitter_m: float = 12.0
 @export var beacon_cols: Array[Color] = []
 @export var beacon_size_m: float = 0.9
 @export var beacon_gain: float = 2.0
@@ -274,6 +286,15 @@ func clutter_k(wealth: float) -> float:
 	return clampf((clutter_wealth - wealth) / maxf(clutter_span, 0.001), 0.0, 1.0)
 
 
+## S9e.2: the share of building seed `seed` (INSTANCE_CUSTOM.z) pulled toward its territory corporation's colour; `terr_idx` 0 (neutral) = none, 1 (Solace) scaled.
+## Mirrors `city_building.gdshader` (fract(seed x 29.37 + 0.31) between min and max). Deterministic by seed.
+func corp_tint_of(seed: float, terr_idx: int) -> float:
+	if terr_idx <= 0 or corp_tint_max <= 0.0:
+		return 0.0
+	var u := fposmod(seed * 29.37 + 0.31, 1.0)
+	return lerpf(corp_tint_min, corp_tint_max, u) * (corp_tint_solace_k if terr_idx == 1 else 1.0)
+
+
 ## The problems of this config (empty when valid): non-empty palettes, no red emitter (A-214), sane ranges, caps of at least 1.
 func validate() -> Array[String]:
 	var out: Array[String] = []
@@ -295,6 +316,8 @@ func validate() -> Array[String]:
 		out.append("spans and spacings must be positive")
 	if beacon_glow_m <= 0.0 or beacon_flare < 1.0 or beacon_blink_s < 0.0 or beacon_blink_duty <= 0.0 or beacon_blink_duty > 1.0 or beacon_blink_floor < 0.0 or beacon_blink_floor > 1.0 or beacon_halo_a < 0.0:
 		out.append("beacon glow / blink out of range")
+	if beacon_share < 0.0 or beacon_share > 1.0 or beacon_share_jitter_m < 0.0 or corp_tint_min < 0.0 or corp_tint_max < corp_tint_min or corp_tint_max > 1.0 or corp_tint_solace_k < 0.0 or corp_tint_solace_k > 1.0:
+		out.append("beacon share / corp tint out of range")
 	if pool_r_m <= 0.0 or spill_depth_m <= 0.0 or wet_w_m <= 0.0 or wet_len_k <= 0.0:
 		out.append("street light sizes must be positive")
 	if park_canopy_r_bu.x <= 0.0 or park_canopy_r_bu.y < park_canopy_r_bu.x or park_canopy_lobes.x < 0 or park_canopy_lobes.y < park_canopy_lobes.x or park_canopy_lobe_k <= 0.0 or park_canopy_spread < 0.0 or park_canopy_spread >= 1.0 or park_canopy_h_k <= 0.0 or park_canopy_rim < 0.0:

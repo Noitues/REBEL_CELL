@@ -45,10 +45,11 @@ const RES_TYPES: Array[StringName] = [&"rowhouse", &"walkup", &"res_slab", &"res
 
 ## The mast quads of `quads` (CityNeonKit.masts, "mast": true) with their tips in the beacon colour (A-223.5: red, bright; was RECIPE 6
 ## amber / white) and their shafts a dim neutral; the other quads untouched. Returns a new array (the inputs are not changed).
-static func recolour_beacons(kc: CityKitConfigData, quads: Array[Dictionary]) -> Array[Dictionary]:
+## S9e.1: `keep` (from `mast_keep`; null = every mast) names the buildings (prism indices) whose mast keeps a beacon; the other masts pass through unchanged.
+static func recolour_beacons(kc: CityKitConfigData, quads: Array[Dictionary], keep: Variant = null) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for q: Dictionary in quads:
-		if not bool(q.get("mast", false)) or kc.beacon_cols.is_empty():
+		if not bool(q.get("mast", false)) or kc.beacon_cols.is_empty() or (keep != null and not (keep as Dictionary).has(int(q.get("own", -1)))):
 			out.append(q)
 			continue
 		var pts: Array = q["pts"]
@@ -70,11 +71,46 @@ static func recolour_beacons(kc: CityKitConfigData, quads: Array[Dictionary]) ->
 	return out
 
 
+## S9e.1: the share `kc.beacon_share` of `cands` ({"id": int, "key": int, "h": float}) that keeps a beacon, as a set id -> true. Ranked by height
+## plus `beacon_share_jitter_m` x a hash of the building key (the tallest keep theirs first, the skyline still reads), ties by key then id;
+## the first ceil(share x n) win. Deterministic for the same candidates.
+static func beacon_keep(kc: CityKitConfigData, cands: Array[Dictionary]) -> Dictionary:
+	var out := {}
+	var n := cands.size()
+	if n == 0:
+		return out
+	var take := n if kc.beacon_share >= 1.0 else clampi(ceili(kc.beacon_share * float(n)), 0, n)
+	var ranked: Array[Dictionary] = []
+	for c: Dictionary in cands:
+		ranked.append({"id": int(c["id"]), "key": int(c["key"]), "s": float(c["h"]) + kc.beacon_share_jitter_m * _u(int(c["key"]), 92)})
+	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a["s"] != b["s"]:
+			return float(a["s"]) > float(b["s"])
+		return int(a["key"]) < int(b["key"]) or (int(a["key"]) == int(b["key"]) and int(a["id"]) < int(b["id"])))
+	for i in take:
+		out[int(ranked[i]["id"])] = true
+	return out
+
+
+## S9e.1: `beacon_keep` over the masts of `prisms` (CityNeonKit.masts: one per tall building); the set holds prism indices (the masts' "own").
+static func mast_keep(cfg: CityConfig, kc: CityKitConfigData, prisms: Array[Dictionary]) -> Dictionary:
+	var cands: Array[Dictionary] = []
+	var seen := {}
+	for q: Dictionary in CityNeonKit.masts(cfg, prisms):
+		var own := int(q.get("own", -1))
+		if own < 0 or own >= prisms.size() or seen.has(own):
+			continue
+		seen[own] = true
+		var pr: Dictionary = prisms[own]
+		cands.append({"id": own, "key": int(pr["key"]), "h": float(pr["y0"]) + float(pr["h"])})
+	return beacon_keep(kc, cands)
+
+
 ## The recoloured mast tips of `masts` (CityNeonKit.masts), each grown by `grow` round its centre and moved a little toward the
 ## camera, so they cover the view's own tips when the neon plan itself was not recoloured (the kit layer without build's hook line).
-static func mast_overdraw(kc: CityKitConfigData, masts: Array[Dictionary], grow: float = 1.25) -> Array[Dictionary]:
+static func mast_overdraw(kc: CityKitConfigData, masts: Array[Dictionary], grow: float = 1.25, keep: Variant = null) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for q: Dictionary in recolour_beacons(kc, masts):
+	for q: Dictionary in recolour_beacons(kc, masts, keep):
 		if not bool(q.get("tip", false)):
 			continue
 		var pts: Array = q["pts"]
@@ -95,12 +131,12 @@ static func mast_overdraw(kc: CityKitConfigData, masts: Array[Dictionary], grow:
 
 ## A-223.5: one glow sprite per mast of `masts` (CityNeonKit.masts: two crossed tip bars per mast), centred on the tip, its blink
 ## phase a hash of the mast's building key (`prisms[own]`). Haze quads (mode 11), cat "kit_beacon_glow".
-static func beacon_glows(cfg: CityConfig, kc: CityKitConfigData, masts: Array[Dictionary], prisms: Array[Dictionary]) -> Array[Dictionary]:
+static func beacon_glows(cfg: CityConfig, kc: CityKitConfigData, masts: Array[Dictionary], prisms: Array[Dictionary], keep: Variant = null) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if kc.beacon_cols.is_empty():
 		return out
 	var seen := {}
-	for q: Dictionary in recolour_beacons(kc, masts):
+	for q: Dictionary in recolour_beacons(kc, masts, keep):
 		if not bool(q.get("tip", false)):
 			continue
 		var c := Vector3.ZERO
@@ -144,6 +180,7 @@ static func plan(cfg: CityConfig, kc: CityKitConfigData, prisms: Array[Dictionar
 	var by_lot := CityNeonKit._prisms_by_lot(prisms)
 	var caps := {}
 	var owners := PackedInt32Array()
+	var roof_beacons: Array[Dictionary] = []  # S9e.1: {"id", "key", "h", "b"} of the roofs tall enough for corner beacons
 	for n in prisms.size():
 		var pr: Dictionary = prisms[n]
 		var bid := int(pr.get("bid", -1))
@@ -151,9 +188,18 @@ static func plan(cfg: CityConfig, kc: CityKitConfigData, prisms: Array[Dictionar
 		if bid < 0 or poly.size() != 4 or bl.type[bid] == CityBuildings.NONE:
 			continue
 		var o0 := out.size()
-		_building_quads(cfg, kc, prisms, by_lot, n, pr, bid, bl, fields, caps, mb, out)
+		_building_quads(cfg, kc, prisms, by_lot, n, pr, bid, bl, fields, caps, mb, out, roof_beacons)
 		for i in range(o0, out.size()):
 			owners.append(n)
+	# S9e.1: only the kept share of the tall roofs carries corner beacons (beacon_keep), each owned by its building.
+	var rk := beacon_keep(kc, roof_beacons)
+	for rb: Dictionary in roof_beacons:
+		var rid := int(rb["id"])
+		if rk.has(rid):
+			var ob := out.size()
+			_beacons(kc, rid, rb["b"], mb, out)
+			for i in range(ob, out.size()):
+				owners.append(rid)
 	var o1 := out.size()
 	if kc.street_light_on and kc.pools_on:
 		_pools(cfg, kc, prisms, by_lot, lamps, ground, city_seed, caps, mb, out)
@@ -171,7 +217,7 @@ static var last_owner: PackedInt32Array = PackedInt32Array()
 
 
 static func _building_quads(cfg: CityConfig, kc: CityKitConfigData, prisms: Array[Dictionary], by_lot: Dictionary, n: int, pr: Dictionary,
-		bid: int, bl: CityBuildings, fields: CityBuildingFields, caps: Dictionary, mb: float, out: Array[Dictionary]) -> void:
+		bid: int, bl: CityBuildings, fields: CityBuildingFields, caps: Dictionary, mb: float, out: Array[Dictionary], roof_beacons: Array[Dictionary]) -> void:
 	var b := _building(cfg, kc, fields, pr, bid)
 	var chunk := _chunk_of(cfg, pr)
 	if kc.storefront_on and int(pr["part"]) == 0 and bool(b["retail"]):
@@ -187,8 +233,8 @@ static func _building_quads(cfg: CityConfig, kc: CityKitConfigData, prisms: Arra
 		_holo(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, out)
 	if kc.clutter_on and not bool(b["corp"]):
 		_clutter(cfg, kc, prisms, by_lot, n, b, chunk, caps, mb, top, out)
-	if kc.beacon_on and top:
-		_beacons(kc, n, b, mb, out)
+	if kc.beacon_on and top and float(b["h_m"]) >= kc.beacon_min_m:
+		roof_beacons.append({"id": n, "key": int(b["key"]), "h": float(b["h_m"]), "b": b})  # S9e.1: drawn after the share pick in plan
 	if kc.life_on and top and not bool(b["corp"]):
 		_vent_steam(kc, n, b, chunk, caps, mb, out)
 
