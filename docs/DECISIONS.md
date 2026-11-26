@@ -16697,3 +16697,4 @@ Recorded item by item in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md "Design
   discs, operative class badges, recruit class discs, counter rivets, roster slot lock): "Yes all are ok". All kept.
 - City look: "Yes do a fix pass" on the PTN1 city (washed out and grainy after the lift, the bare hills read as pale ground not
   mountains, the road flat black at the zoom angle after the puddle change). Agent PTN2.
+- PTN1 fix: test_city_a2_sweep seed 10719482 "Site lot (39, 26) has no building": the Site lot is corridor-cleared (COV2, by design) and the buildings within reach are S4/S5 parcel buildings, which keep a K_GROUND lot kind with a front record, so CityGenFixture.site_has_building (K_BUILDING only) missed them. Fixture now also counts a K_GROUND lot whose front record has extrusions; no builder change, no city hash moves, no re-pin.

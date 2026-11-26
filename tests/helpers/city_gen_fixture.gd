@@ -144,4 +144,7 @@ static func site_has_building(lots: Dictionary, l: Vector2i, reach: int) -> bool
 			var k := (q.y - R.position.y) * R.size.x + (q.x - R.position.x)
 			if kind[k] == CityA2Builder.K_BUILDING or kind[k] == CityA2Builder.K_PLAZA or (front.has(k) and (cells[front[k]] as Dictionary).has("underground")):
 				return true
+			# PTN1 fix: a parcel building (S4 / S5) is homed on a block lot that keeps its K_GROUND kind; its record carries the prisms.
+			if kind[k] == CityA2Builder.K_GROUND and front.has(k) and not ((cells[front[k]] as Dictionary).get("extrusions", []) as Array).is_empty():
+				return true
 	return false
