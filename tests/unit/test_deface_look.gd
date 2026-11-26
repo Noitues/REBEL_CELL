@@ -238,8 +238,8 @@ func test_fight_view_lays_the_look_through_its_seams() -> void:
 	v.call("refresh", gs)
 	v.call("flush_pencil")
 	pen = v.get_node("PencilLayer").get_node("Pencil") as PencilSet
-	assert_eq(pen.word_of("win_word").text, "", "CO2 batch 1 (A-210): WHEEL TAKEN is the one statement, no OURS NOW beside it")
-	assert_not_null(pen.mark("win_ring"))
+	assert_null(pen.word_of("win_word"), "CO2 batch 1 (A-210): WHEEL TAKEN is the one statement, no OURS NOW beside it")
+	assert_null(pen.mark("win_ring"), "PCN2 CB27: no grease pen circle round the wheel on the win (the TAKEN sticker says it)")
 	assert_not_null(v.find_child("Move_continue", true, false), "CONTINUE sticker")
 	assert_null(v.find_child("Loaded", true, false), "the hand is not shown on the win")
 	assert_null(v.get_node_or_null("Commit"), "no COMMIT on the win")
