@@ -16786,3 +16786,17 @@ Recorded item by item in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md "Design
 - PNB1 coordinator defaults, designer to confirm on the PNB1 sheet: 3 start rooms (config); each room links forward to 1-2 rooms, as in
   Slay the Spire; all paths converge on one boss room; the same depth and room-type mix as now. The rooms still sit along the one
   straight street (standing rule): the branching is in the room graph only.
+
+
+## 2026-11-25 Designer notebook references: ROSTER and ARCHIVE (DOSSIER replacement)
+Designer (six reference images, kept in docs/art_review/notebook_refs/): "Here are some ideas for how we want the notebooks for the ROSTER
+and ARCHIVE (DOSSIER replacement). Then some pages with stickers, Operatives, Implants, and a talent tree. These are not meant to be taken
+as gospel, but have a general look that we would like to mimic." Recorded as NB1-NB6 in DESIGNER_PT_2026-11-24.md.
+- DOSSIER (PTH1) is renamed ARCHIVE.
+- Coordinator reading, designer to confirm on the sheet:
+  - ROSTER (the city map's crew-dock notebook, CY8) opens to the crew: operative pages (NB5), each operative's own spread (NB6:
+    photo, notes, talent tree as a pen circuit), with their implants and weapons.
+  - ARCHIVE (HQ) is the reference of everything: operatives, talents, weapons, stickers (NB3), implants (NB4).
+  - Both are built in Godot from kit pieces and real game data, not painted plates (A-202). The portraits are the game's existing
+    operative portraits (kept, rulings 2026-11-19).
+- Queued after PNB1 as agent PNA1 (one agent at a time).

@@ -181,3 +181,16 @@ send-it animations (with CB30.7), life + underground, rules (CB22, CY3, HQ9 netr
 | FC4b | SEND IT preview "-2" unstruck (designer answer) | RULING |
 | BC1b | The 8 remaining black circles kept ("Yes all are ok") | RULING |
 | CY9 | City look fix pass after PTN1 (washed out, pale hills, black road): agent PTN2 | RULING |
+
+### Designer notebook references 2026-11-25 (ROSTER, ARCHIVE; refs in docs/art_review/notebook_refs/)
+Designer: "ideas for how we want the notebooks for the ROSTER and ARCHIVE (DOSSIER replacement). Then some pages with stickers,
+Operatives, Implants, and a talent tree. These are not meant to be taken as gospel, but have a general look that we would like to mimic."
+
+| Id | Target state (what NOT to do) | Kind |
+|---|---|---|
+| NB1 | ROSTER notebook cover (nb_ref_1): closed composition book with a black cloth spine; the cover sticker-bombed on black (neon pink / cyan / lime graffiti tags, small die-cut stickers, drips); a white rounded label glowing at its edge, "ROSTER" in dripping pink-cyan graffiti, a few short typed lines under it. Not the placeholder text (UNIT_734, STREET SAMURAI); not gibberish | RULING (look) |
+| NB2 | DOSSIER becomes ARCHIVE: same notebook style (nb_ref_2), "ARCHIVE" label; the HQ DOSSIER door and its screen are renamed ARCHIVE | RULING |
+| NB3 | Sticker pages (nb_ref_3): an open notebook, white lined paper, die-cut stickers (white border, icon + bold colored word) in a loose grid, small pen notes and highlighter swipes between them | RULING (look) |
+| NB4 | Implant pages (nb_ref_4): implant chips taped to the page (tape strips), each with a colored post-it naming it, pen arrows / doodles, a highlighted "IMPLANTS" header | RULING (look) |
+| NB5 | Operative pages (nb_ref_5): taped instant-photo portraits in a grid, each operative's name in graffiti under it, pen notes beside it | RULING (look) |
+| NB6 | Operative detail / talent tree (nb_ref_6): left page a big taped photo, name in graffiti, pen notes and circled tags; right page the talents as a pen-drawn circuit (chips as nodes, colored traces to talent labels, highlighter on the taken path) | RULING (look) |
