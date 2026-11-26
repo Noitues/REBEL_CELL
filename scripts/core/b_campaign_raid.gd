@@ -855,6 +855,30 @@ func raid_crew() -> Array:
 			if [KIND_HQ, KIND_SITE, KIND_SUPPORT].has(String(w.get("kind", ""))):
 				r["stn"] = w.duplicate(true)
 		out.append(r)
+	out.append_array(bot_records())
+	return out
+
+
+## PRS1 (CY3, designer 2026-11-24 6B): the raid bots, weak operatives that fill empty crew places for one raid. Count =
+## min(bot_count, crew places - crew alive); strength and weapons from BStartConfigData (placeholders: the raid balancing session
+## sets them). A bot is a plain raid record flagged `bot`, never in the crew: the aftermath settles real crew members only
+## (by callsign), so a bot is gone when the raid ends. It stands where the raid's first fight is (the target site of a site
+## raid, else our HQ). Only the game's rules (`paired`) and only with stations.
+func bot_records() -> Array:
+	var out: Array = []
+	var C := _c()
+	if not g.paired() or not stn_active() or g.sc.bot_count <= 0:
+		return out
+	var n: int = mini(g.sc.bot_count, maxi(0, lv("crewPlaces") - C.crew.size()))
+	var sr: Variant = (C.rctx["route"] as Dictionary).get("sr")
+	for i in n:
+		var stars: Array = []
+		for w in g.sc.bot_weapons:
+			stars.append(g.sc.bot_weapon_star)
+		var r: Dictionary = {"id": -1 - i, "cs": "%s-%d" % [g.sc.bot_prefix, i + 1], "cls": g.sc.bot_class, "lv": g.sc.bot_level, "xp": 0, "traits": [], "tal": [],
+			"offers": [], "vet": false, "starters": Array(g.sc.bot_weapons), "home": null, "keep": [], "sst": stars, "bot": true, "spot": null, "xslot": 0}
+		r["stn"] = {"kind": KIND_SITE, "site": String((sr as Dictionary)["target"])} if sr != null else {"kind": KIND_HQ}
+		out.append(r)
 	return out
 
 

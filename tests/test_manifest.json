@@ -461,6 +461,10 @@
 			"seconds": 55.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_prs1_start_reward_bots.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_psa1_send_play.gd": {
 			"seconds": 6.0,
 			"tier": "fast"

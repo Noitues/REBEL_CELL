@@ -51,6 +51,8 @@ var K: TakeoverContent = null
 var RK: RaidContent = null
 var cr: BCampaignRulesData = null
 var cc: BCampaignConfigData = null
+## PRS1: the start pick, the netrun-complete reward and the raid bots (content/config/b_start_config.tres).
+var sc: BStartConfigData = null
 var ss: StreetSession = null
 ## The raid side (briefing, hand-over, raid, aftermath; slice S7 part 2).
 var raid: BCampaignRaid = null
@@ -86,6 +88,7 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	g.RK = p_RK if p_RK != null else RaidContent.shared()
 	g.cr = load(RULES_PATH) as BCampaignRulesData
 	g.cc = load(CC_PATH) as BCampaignConfigData
+	g.sc = BStartConfigData.shipped()
 	var C := BCampaignState.new()
 	g.c = C
 	g.raid = BCampaignRaid.make(g)
@@ -104,8 +107,29 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 		C.city_seed = RngStreams.city_seed_for(C.seed)
 		C.corp = g.city_cfg.corp
 		g.city = p_city_maker.call(C) as BCityMap
-	C.cand = g.roll_set(g.cr.op_classes)
+	if g.paired():
+		g.roll_start_pairs()
+	else:
+		C.cand = g.roll_set(g.cr.op_classes)
 	return g
+
+
+## PRS1: the game's rules apply (a city-mode campaign; the prototype goldens keep the page's start and recruit pool).
+func paired() -> bool:
+	return c != null and c.city_mode and not TakeoverFightConfig.proto_replay
+
+
+## PRS1: operatives to pick at the start (CY3: one pair; the page picks PICK_N classes).
+func pick_n() -> int:
+	return sc.start_pick_n if paired() else PICK_N
+
+
+## PRS1 (CY3, designer 2026-11-24 5C): the start offers `start_offer_n` operatives of distinct random classes (the operatives
+## stream), each paired with a random implant (RewardRules.roll_imps on the campaign stream, three different ones).
+func roll_start_pairs() -> void:
+	var classes: Array = c.orng.shuffle(Array(cr.op_classes))
+	c.cand = roll_set(PackedStringArray(classes.slice(0, mini(sc.start_offer_n, classes.size()))))
+	c.cand_imp = RewardRules.roll_imps(c, c.cand.size(), K)
 
 
 ## RC1: the room of node `node` of the current netrun street on the city ({} in golden mode or off the street).
@@ -272,6 +296,10 @@ func add_op(k: String, roll: BOperativeState) -> BOperativeState:
 
 ## Page `refreshRcand(C)`: a fresh recruit pool of the classes not in the cell (none left: no pool).
 func refresh_rcand() -> void:
+	if paired():  # PRS1 (HQ9): no recruit pool on the map; recruits are a netrun-complete reward
+		c.rcand_on = false
+		c.rcand = [] as Array[BOperativeState]
+		return
 	var rest: PackedStringArray = PackedStringArray()
 	for k in cr.op_classes:
 		if not c.ops.has(k):
@@ -412,6 +440,8 @@ func move0(m: String) -> Dictionary:
 			return raid.after_move(a, b)
 		BCampaignState.SCREEN_RECRUIT:
 			return _recruit_move(a, b)
+		BCampaignState.SCREEN_NRWARD:
+			return _nr_move(a, b)
 	return _no(WHY_SCREEN, {"screen": c.screen})
 
 
@@ -420,21 +450,32 @@ func _ops_move(a: String, b: String) -> Dictionary:
 		var j: int = c.pick.find(b)
 		if j >= 0:
 			c.pick.remove_at(j)
-		elif c.pick.size() < PICK_N:
+		elif paired() and _cand_index(b) < 0:
+			return _no(WHY_NOT_OFFERED, {"class": b})
+		elif c.pick.size() < pick_n():
 			c.pick.append(b)
 		else:
 			return _no(WHY_PICK)
 		return _ok()
-	if a == "start" and c.pick.size() == PICK_N:
+	if a == "start" and c.pick.size() == pick_n():
 		for k in c.pick:
-			for o in c.cand:
-				if o.cls == k:
-					add_op(k, o)
-					break
+			var ci: int = _cand_index(k)
+			if ci >= 0:
+				add_op(k, c.cand[ci])
+				if ci < c.cand_imp.size() and not c.imps.has(c.cand_imp[ci]):
+					c.imps.append(c.cand_imp[ci])  # PRS1: the paired implant joins the cell
 		c.cand.clear()
+		c.cand_imp = PackedStringArray()
 		to_city(false)
 		return _ok()
 	return _no(WHY_PICK if a == "start" else WHY_UNKNOWN)
+
+
+func _cand_index(cls: String) -> int:
+	for i in c.cand.size():
+		if c.cand[i].cls == cls:
+			return i
+	return -1
 
 
 func _map_move(a: String, b: String) -> Dictionary:
@@ -448,6 +489,8 @@ func _map_move(a: String, b: String) -> Dictionary:
 			return _no(WHY_NO_OP)
 		return enter_site(b.left(j), int(b.substr(j + 1)))
 	if a == "recruit":
+		if paired():
+			return _no(WHY_SCREEN, {"screen": c.screen, "rule": "recruit_is_a_reward"})
 		if not c.rcand_on or c.crew.size() >= cr.op_classes.size():
 			return _no(WHY_CREW_FULL)
 		for o in c.rcand:
@@ -973,11 +1016,169 @@ func _after_street(kind: String) -> void:
 		claim_site(s, R)
 	var won: bool = R != null and R.done and not R.dead and not s.is_empty() and String(s["id"]) != BCampaignState.HQ \
 		and String(s["state"]) == "claimed" and c.op(R.op) != null
+	# PRS1 (HQ9): a claimed netrun ends on its reward page; the raid queue waits until it is settled
+	var rewarded: bool = paired() and R != null and R.done and not R.dead and not s.is_empty() and String(s["id"]) != BCampaignState.HQ
 	if won and stationing():
 		to_city(true)
 		c.adv = {"op": R.op, "site": s["id"]}
+		if rewarded:
+			_open_nr()
+		return
+	if rewarded:
+		to_city(true)
+		_open_nr()
 		return
 	to_city(false)
+
+
+# ---------------------------------------------------------------- the netrun-complete reward (PRS1, HQ9)
+
+## Opens the reward page when the offer is not empty; otherwise the raid queue runs as it would have.
+func _open_nr() -> void:
+	roll_netrun_reward()
+	if not c.nr.is_empty():
+		c.screen = BCampaignState.SCREEN_NRWARD
+	elif c.adv.is_empty():
+		maybe_raid()
+
+
+## The default offer rule (designer to confirm): up to `reward_offer_n` entries, each from a different pool of
+## `reward_pools` (op, imp, impup, wpn, upg; never a single sticker), the pools' picks drawn on the campaign stream, the pools in
+## the config's fixed order, then the entries shuffled on that stream and cut to the offer size. A pool with nothing to offer
+## adds none. Every price is the game's own price rule; an entry you cannot afford is shown and refused on the take.
+func roll_netrun_reward() -> void:
+	var entries: Array = []
+	for pool in sc.reward_pools:
+		var e: Dictionary = _nr_entry(String(pool))
+		if not e.is_empty():
+			entries.append(e)
+	c.rng.shuffle(entries)
+	c.nr.clear()
+	for e in entries.slice(0, sc.reward_offer_n):
+		c.nr.append(e)
+
+
+func _nr_entry(pool: String) -> Dictionary:
+	match pool:
+		"op":
+			if c.crew.size() >= K.lv("crewPlaces"):
+				return {}
+			var rest: PackedStringArray = PackedStringArray()
+			for k in cr.op_classes:
+				if not c.ops.has(k):
+					rest.append(k)
+			if rest.is_empty():
+				return {}
+			var pk: String = String(c.rng.pick(Array(rest)))
+			var rolls: Array[BOperativeState] = roll_set(PackedStringArray([pk]))
+			return {"kind": "op", "id": pk, "price": recruit_cost(), "roll": rolls[0]}
+		"imp":
+			var got: PackedStringArray = RewardRules.roll_imps(c, 1, K)
+			return {} if got.is_empty() else {"kind": "imp", "id": got[0], "price": PriceRules.implant_price(got[0], K)}
+		"impup":
+			var held: Array = []
+			for k in c.imps:
+				if not c.imp_up.has(k):
+					held.append(k)
+			IdSort.sort_ids(held)
+			if held.is_empty():
+				return {}
+			return {"kind": "impup", "id": String(c.rng.pick(held)), "price": PriceRules.implant_up_price(c, K)}
+		"wpn":
+			if c.up.get("order") is Dictionary and not (c.up["order"] as Dictionary).is_empty():
+				return {}
+			var pool_w: Array = []
+			for k in RK.rules.weapon_order:
+				if orderable(String(k)):
+					pool_w.append(String(k))
+			if pool_w.is_empty():
+				return {}
+			var w: String = String(c.rng.pick(pool_w))
+			return {"kind": "wpn", "id": w, "price": ws_order_cost(1)}
+		"upg":
+			var items: Array = []
+			for it in sc.reward_upgrades:
+				var item: String = String(it)
+				if item == "slot":
+					for o in c.crew:
+						var arg: String = "slot:%d" % o.id
+						if ws_why("slot", str(o.id)).get("why", "") != WHY_WS:
+							items.append(arg)
+				elif ws_why(item, "").get("why", "") != WHY_WS:
+					items.append(item)
+			if items.is_empty():
+				return {}
+			var pick: String = String(c.rng.pick(items))
+			var j: int = pick.find(":")
+			var w2: String = pick if j < 0 else pick.left(j)
+			var x2: String = "" if j < 0 else pick.substr(j + 1)
+			return {"kind": "upg", "id": pick, "price": _ws_price(w2, x2)}
+	return {}
+
+
+## The credits workshop item `w` (arg `x`) costs now.
+func _ws_price(w: String, x: String) -> int:
+	match w:
+		"slot":
+			return ws_slot_cost()
+		"inv":
+			return K.lv("buyInv")
+		"depot":
+			return K.lv("buyDepot")
+		"vault":
+			return K.lv("buyVault")
+		"repair":
+			return K.lv("repairCost")
+		"dev":
+			return K.lv("buyDevStar")
+	return 0
+
+
+## The reward page's moves: `nr:take:N` (offer N, 0-based) and `nr:skip`. Either settles the page.
+func _nr_move(a: String, b: String) -> Dictionary:
+	if a != "nr":
+		return _no(WHY_UNKNOWN, {"move": a})
+	if b == "skip":
+		_close_nr()
+		return _ok()
+	if b.begins_with("take:") and b.substr(5).is_valid_int():
+		var i: int = int(b.substr(5))
+		if i < 0 or i >= c.nr.size():
+			return _no(WHY_NOT_OFFERED, {"index": i})
+		var e: Dictionary = c.nr[i]
+		var price: int = int(e["price"])
+		if c.credits < price:
+			return _no(WHY_CREDITS, {"need": price, "have": c.credits})
+		match String(e["kind"]):
+			"op":
+				if c.crew.size() >= K.lv("crewPlaces"):
+					return _no(WHY_CREW_FULL)
+				c.credits -= price
+				add_op(String(e["id"]), e["roll"])
+			"imp":
+				c.credits -= price
+				c.imps.append(String(e["id"]))
+			"impup":
+				c.credits -= price
+				c.imp_up.append(String(e["id"]))
+			"wpn":
+				var r: Dictionary = ws_move("order:%s" % String(e["id"]))
+				if not bool(r["ok"]):
+					return r
+			"upg":
+				var r2: Dictionary = ws_move(String(e["id"]))
+				if not bool(r2["ok"]):
+					return r2
+		_close_nr()
+		return _ok()
+	return _no(WHY_UNKNOWN, {"move": "nr:" + b})
+
+
+func _close_nr() -> void:
+	c.nr.clear()
+	c.screen = BCampaignState.SCREEN_MAP
+	if c.adv.is_empty():
+		maybe_raid()
 
 
 ## Page `clearHeat(C, s)`: heatWin, + heatHack at a tier 3 site not taken back, - heatScrub at an open Heat objective.
