@@ -18,6 +18,11 @@ const LOAD_FRAMES := 3600
 var out_dir: String = "user://b_ptn1_capture"
 var campaign_seed: int = 7
 var exposure: float = -1.0
+var gamma: float = -1.0
+var contrast: float = -1.0
+var soften: float = -1.0
+var map_only: bool = false
+var hills: bool = false
 var game: BGame = null
 var done: Dictionary = {}
 
@@ -30,6 +35,16 @@ func _ready() -> void:
 			campaign_seed = int(a.substr(7))
 		elif a.begins_with("--exposure="):
 			exposure = float(a.substr(11))
+		elif a.begins_with("--gamma="):
+			gamma = float(a.substr(8))
+		elif a.begins_with("--contrast="):
+			contrast = float(a.substr(11))
+		elif a.begins_with("--soften="):
+			soften = float(a.substr(9))
+		elif a == "--hills":
+			hills = true
+		elif a == "--map_only":
+			map_only = true
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	game = load("res://scenes/b/b_game.tscn").instantiate()
 	add_child(game)
@@ -68,8 +83,22 @@ func _map_shots(gs: BCampaignSession) -> void:
 	var v := game.view as MapView
 	if exposure >= 0.0 and v._grade != null:
 		v._grade.set_shader_parameter("exposure", exposure)
+	if gamma >= 0.0 and v._grade != null:
+		v._grade.set_shader_parameter("gamma", gamma)
+	if soften >= 0.0 and v._grade != null:
+		v._grade.set_shader_parameter("soften_px", soften)
+	if contrast >= 0.0 and v._grade != null:
+		v._grade.set_shader_parameter("contrast", contrast)
 	await _frames(MAP_SETTLE)
 	await _shot("city")
+	if hills:  # PTN2 CY7: the hills past the outer ring, close (the camera panned toward the top left and zoomed in)
+		var c2: CityIsoCamera = v.cam.copy()
+		c2.pan_px(Vector2(240.0, 120.0))
+		c2.zoom_about(Vector2(100.0, 200.0), 2.0, 10.0, 5000.0)
+		v._city.set_iso(c2)
+		await _shot("hills", 60)
+		v._city.set_iso(v.cam)
+		await _frames(30)
 	var pick: Dictionary = _first_launchable(gs)
 	if not pick.is_empty():
 		v._hover_to(String(pick["site"]))
@@ -100,6 +129,11 @@ func _street_shots(gs: BCampaignSession) -> void:
 	await _frames(10)
 	print("b_ptn1_capture: after wheel mode ", v.motion.mode, " playing ", v.motion.playing(), " kind ", v.motion.kind)
 	await _shot("city_zoom", 90)
+	var zr: Node = v._city.find_child("ZoomRoad", true, false)
+	if zr != null:
+		print("b_ptn1_capture: zoom road visible ", (zr.get("_mesh_node") as Node3D).visible, " fade ", (zr.get("_mat") as ShaderMaterial).get_shader_parameter("fade_in"), " refl ", (zr.get("_mat") as ShaderMaterial).get_shader_parameter("refl_on"))
+	else:
+		print("b_ptn1_capture: no ZoomRoad node")
 	print("b_ptn1_capture: city view ", v.in_city_view())
 	v.wheel_zoom(true)
 	await _frames(10)
@@ -127,6 +161,9 @@ func _run() -> void:
 					done["map"] = true
 					game.refresh()
 					await _map_shots(gs)
+					if map_only:
+						get_tree().quit()
+						return
 			BCampaignState.SCREEN_NETRUN:
 				if not done.has("street"):
 					done["street"] = true

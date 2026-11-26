@@ -25,7 +25,8 @@ uniform float refl_fres_min = 0.05;
 uniform float refl_fres_pow = 2.0;
 uniform vec2 refl_texel = vec2(0.0020833, 0.0037037);
 uniform float plate_every = 7.5;
-uniform vec3 asphalt = vec3(0.0065, 0.0045, 0.011);
+// PTN2 NR18: lifted from a near black (0.0065, 0.0045, 0.011): from the zoom angle the road surface, its lane marks and wet sheen show through a puddle.
+uniform vec3 asphalt = vec3(0.05, 0.045, 0.07);
 uniform vec3 paint_white = vec3(0.55, 0.52, 0.62);
 uniform vec3 paint_yellow = vec3(0.75, 0.55, 0.12);
 uniform float pave_bu = 1.25;
@@ -79,7 +80,7 @@ void fragment() {
 	float loc_along = along_z ? v_loc.y : v_loc.x;
 	// base asphalt with two octaves, patches and tyre tracks
 	float n1 = vn(wxz * 0.9) * 0.6 + vn(wxz * 3.1) * 0.4;
-	vec3 col = asphalt * (0.8 + 0.5 * n1);
+	vec3 col = asphalt * (0.7 + 0.7 * n1);
 	float patch = step(0.8, vn(floor(wxz * 0.35) + 7.0)) * step(0.5, h21(floor(wxz * 0.35)));
 	col *= 1.0 - 0.18 * patch;
 	float lane_c = abs(fract(m / 1.75 + 0.5) - 0.5) * 2.0;          // 3.5 m lanes
