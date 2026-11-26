@@ -537,6 +537,7 @@ static func _fire_pointers(s: TakeoverState, x: TakeoverOpContext, n_pass: int) 
 	var armed: Array = []
 	var soft: bool = TakeoverRules.soft_on(s)
 	var times: int = maxi(1, TakeoverHooks.rule_n(s, C, "pointer_fire_times"))
+	var landed: Array = []  # PRP2: your wedges a pointer (or the GHOST) landed on in this pass
 	for p in TakeoverRules.ptrs(s):
 		var i: int = TakeoverState.wrap(int(p) - s.rot)
 		ev.ptr.append(i)
@@ -550,10 +551,14 @@ static func _fire_pointers(s: TakeoverState, x: TakeoverOpContext, n_pass: int) 
 			var b: PackedInt32Array = TakeoverEvent.board(s)
 			TakeoverHooks.fire(s, "pointer.lands_ours", x, i)
 			ev.record(s, b, STEP_POINTERS if n_pass == 1 else STEP_SPIN2, SRC_POINTER, i, "pointer")
-			for t in times:
-				if t > 0 and not s.segs[i].is_ours():
-					break
-				_act_fire(s, x, i, STEP_POINTERS if n_pass == 1 else STEP_SPIN2, SRC_POINTER, true)
+			if s.cfg.all_act:
+				if not landed.has(i):
+					landed.append(i)
+			else:
+				for t in times:
+					if t > 0 and not s.segs[i].is_ours():
+						break
+					_act_fire(s, x, i, STEP_POINTERS if n_pass == 1 else STEP_SPIN2, SRC_POINTER)
 		elif not s.jam and not ev.fresh.has(i) and not (soft and not armed.has(g.type) and armed.size() >= int(s.cfg.soft["arm"])):
 			ev.arm.append({"i": i, "type": g.type, "pass": n_pass, "esc": false})
 			if not armed.has(g.type):
@@ -562,7 +567,13 @@ static func _fire_pointers(s: TakeoverState, x: TakeoverOpContext, n_pass: int) 
 		var gi: int = TakeoverState.wrap(GHOST_POS - s.rot)
 		if s.segs[gi].is_ours():
 			ev.extra.append(gi)
-			_act_fire(s, x, gi, STEP_POINTERS if n_pass == 1 else STEP_SPIN2, SRC_POINTER, true)
+			if s.cfg.all_act:
+				if not landed.has(gi):
+					landed.append(gi)
+			else:
+				_act_fire(s, x, gi, STEP_POINTERS if n_pass == 1 else STEP_SPIN2, SRC_POINTER)
+	if s.cfg.all_act:
+		_own_acts(s, x, n_pass, landed, times)
 	if n_pass == 1 and not s.jam:
 		for t in esc_arms(s, ev.esc):
 			ev.arm.append({"i": -1, "type": t, "pass": 1, "esc": true})
@@ -584,12 +595,45 @@ static func _fire_pointers(s: TakeoverState, x: TakeoverOpContext, n_pass: int) 
 				_act_fire(s, x, j, STEP_POINTERS if n_pass == 1 else STEP_SPIN2, SRC_PROTOCOL)
 
 
+## PRP2 (CB22, designer 2026-11-26 B): the order of your wedges' actions in an END TURN. Pass 1 (after the first spin): every wedge
+## of yours still yours fires its normal action once, in ascending segment id; a wedge a pointer landed on this pass fires it
+## `cfg.pointed_acts` times (x the pointer_fire_times rule), each a full activation, the extra ones directly after the first.
+## A wedge taken this END TURN (fresh) or sealed does not fire; one that falls to the corp between its activations stops.
+## Pass 2 (the second spin): only a wedge its pointer lands on now and that no pass-1 pointer marked fires the extra
+## activations (it already acted once); the pass-1 marks stand. Then the corp protocols run as before.
+static func _own_acts(s: TakeoverState, x: TakeoverOpContext, n_pass: int, landed: Array, times: int) -> void:
+	var ev: TakeoverEvent = x.ev
+	var step: int = STEP_POINTERS if n_pass == 1 else STEP_SPIN2
+	var extra: int = maxi(0, s.cfg.pointed_acts - 1) * times
+	var fresh_marks: Array = []
+	for i in landed:
+		if not ev.pointed.has(int(i)):
+			fresh_marks.append(int(i))
+	fresh_marks.sort()
+	for i in fresh_marks:
+		ev.pointed.append(i)
+	ev.pointed.sort()
+	if n_pass == 1:
+		for i in s.segs.size():
+			var n: int = 1 + (extra if fresh_marks.has(i) else 0)
+			for t in n:
+				if not s.segs[i].is_ours():
+					break
+				_act_fire(s, x, i, step, SRC_POINTER)
+	else:
+		for i in fresh_marks:
+			for t in extra:
+				if not s.segs[i].is_ours():
+					break
+				_act_fire(s, x, i, step, SRC_POINTER)
+
+
 ## One fire (yours or a corp protocol) as a trace act.
-static func _act_fire(s: TakeoverState, x: TakeoverOpContext, i: int, step: int, src_kind: String, pointed: bool = false) -> void:
+static func _act_fire(s: TakeoverState, x: TakeoverOpContext, i: int, step: int, src_kind: String) -> void:
 	var b: PackedInt32Array = TakeoverEvent.board(s)
 	var lab: String = "%s@%d" % [s.segs[i].type, i]
 	x.ev.src = lab
-	TakeoverHit.fire(s, i, x, pointed)
+	TakeoverHit.fire(s, i, x)
 	x.ev.record(s, b, step, src_kind, i, lab)
 
 

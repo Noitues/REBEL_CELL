@@ -8,7 +8,7 @@ func op_id() -> String:
 
 func apply(op: Dictionary, x: TakeoverOpContext) -> int:
 	var s: TakeoverState = x.s
-	var n: int = int(TakeoverAmt.value(op["n"], x, x.C)) * x.emp
+	var n: int = int(TakeoverAmt.value(op["n"], x, x.C))
 	var when: String = String(op.get("when", "now"))
 	if when == "next" or (when == "now_or_next" and s.ph == "end"):
 		s.bonus_e += n

@@ -158,21 +158,17 @@ func _pnb1_street_branch_config() -> int:
 	return fails
 
 
-## PRP1: BPointerConfigData (the empowered multiplier) validates, a bad one is refused by name; a protocol accepts the
-## optional `empowered` ops slot and still refuses an unknown slot.
+## PRP2: BPointerConfigData (the activations of a pointed wedge) validates, a bad one is refused by name; a protocol
+## still refuses an unknown ops slot.
 func _prp1_pointer_config() -> int:
 	var fails := 0
 	var cfg: BPointerConfigData = load(BPointerConfigData.CONFIG_PATH)
 	print("PRP1 shipped pointer config errors (expect 0): ", cfg.validate() if cfg != null else "missing")
 	if cfg == null or cfg.validate().size() != 0: return fails + 1
 	var bad: BPointerConfigData = cfg.duplicate(true)
-	bad.empower_mult = 0
-	if not ",".join(bad.validate()).contains("empower_mult"): fails += 1
+	bad.pointed_acts = 0
+	if not ",".join(bad.validate()).contains("pointed_acts"): fails += 1
 	var p: BProtocolData = (load("res://content/b/protocol/b_protocol_turret.tres") as BProtocolData).duplicate(true)
-	p.ops["empowered"] = [{"op": "hit", "n": 5, "sel": "self_foe_reach", "src": "plain"}]
-	if p.validate().size() != 0:
-		print("PRP1 empowered slot refused: ", p.validate())
-		fails += 1
 	p.ops["bogus"] = []
 	if not ",".join(p.validate()).contains("bogus"): fails += 1
 	return fails

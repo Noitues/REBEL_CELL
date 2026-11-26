@@ -35,9 +35,6 @@ var memo: Variant = null
 ## The U_ECHO multiplier of the POWER row that runs (TakeoverHooks.ECHO_HOOKS: page `n x echo(s)`); the amount ops
 ## that scale by it (draw, heal) multiply their evaluated n. 1 = none.
 var pmul: int = 1
-## PRP1 (CB22): the empowered multiplier of a pointed segment's fire (the default empowered action = the normal one x this);
-## the amount ops of that fire (hit, heal, draw, energy, status) scale by it. 1 = the normal action. Never inherited by `derive`.
-var emp: int = 1
 
 
 ## A context with no card.

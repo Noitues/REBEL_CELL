@@ -4,4 +4,4 @@
 
 [resource]
 script = ExtResource("1_cfg")
-empower_mult = 2
+pointed_acts = 2
