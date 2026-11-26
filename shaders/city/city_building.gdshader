@@ -294,6 +294,7 @@ uniform float kit_clinic_emit = 0.6;
 uniform vec2 kit_porthole = vec2(0.0, 0.0);  // S9.1: porthole pitch (across, up) in BU; x = 0 keeps the clinic band
 uniform vec2 kit_porthole_size = vec2(0.34, 0.24);
 uniform float kit_porthole_k = 1.0;
+uniform vec3 kit_corp_tint = vec3(0.0);  // S9e.2: x min, y max share of the facade albedo pulled toward the territory corporation's colour (seeded per building), z the Solace scale; y 0 = off
 uniform float kit_grade_keep = 0.0;  // S9b: share of the toon ramp's tint the Solace territory's light drops (the ramp is violet: pale green albedo under it reads lilac)
 varying flat float v_gkeep;
 uniform float kit_grade_tag = 1.0;  // S9b: the roughness class tag this material writes (1 = a plain building; the Solace kit writes its identity tag so the post can keep its palette through the grade)
@@ -534,9 +535,14 @@ void fragment() {
 	}
 	vec3 base = body * tone * (roof ? roof_gain : 1.0) * mix(1.0, facade_albedo, look_blend);
 	vec3 terr_c = terr_i > 0 ? terr_colors[min(terr_i - 1, 4)] : vec3(0.0);
-	if (terr_i > 0 && terr_albedo_k > 0.0) {
+	if (terr_i > 0 && (terr_albedo_k > 0.0 || kit_corp_tint.y > 0.0)) {
 		vec3 lw = vec3(0.2126, 0.7152, 0.0722);
-		base = mix(base, terr_c * dot(base, lw) / max(dot(terr_c, lw), 1e-3), terr_albedo_k);
+		float tint_k = terr_albedo_k;
+		if (kit_corp_tint.y > 0.0) {
+			// S9e.2: a random share per building (its seed), min..max; Solace (territory 1) scaled to keep its pale look.
+			tint_k = mix(kit_corp_tint.x, kit_corp_tint.y, fract(seed * 29.37 + 0.31)) * (terr_i == 1 ? kit_corp_tint.z : 1.0);
+		}
+		base = mix(base, terr_c * dot(base, lw) / max(dot(terr_c, lw), 1e-3), tint_k);
 	}
 	vec3 em = vec3(0.0);
 	float z = zl;

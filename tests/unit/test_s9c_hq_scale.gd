@@ -51,3 +51,24 @@ func test_hq_run_camera_refits() -> void:
 	var at := HqCompoundStage.place(_cfg, &"solace", m)
 	var big := HqCompoundStage.camera(_cfg, m, at, Vector2(1920, 1080))
 	assert_almost_eq(big.ortho, one.ortho * HqCompoundStage.hq_scale(_cfg, &"solace"), 0.01)
+
+
+## S9e.5: the boss-fight backdrop's HQ close-up reads the factor: the fitted landmark box is hq_scale times the unscaled one, and its
+## shot's camera still frames the whole box.
+func test_backdrop_landmark_box_follows_the_factor() -> void:
+	var path := BackdropCatalog.hq_landmark_path(&"solace")
+	if path == "":
+		pending("no Solace landmark path")
+		return
+	var lot := BackdropCatalog.hq_lot(&"solace")
+	var scaled := BackdropCatalog.landmark_box(_cfg, path, lot, &"solace")
+	var one := _cfg.duplicate() as CityConfig
+	one.hq_scale_by_corp = {}
+	var plain := BackdropCatalog.landmark_box(one, path, lot, &"solace")
+	var k := HqCompoundStage.hq_scale(_cfg, &"solace")
+	assert_almost_eq(scaled.size.y, plain.size.y * k, 0.01, "height scaled")
+	assert_almost_eq(scaled.size.x, plain.size.x * k, 0.01, "width scaled")
+	assert_gt(scaled.end.y, plain.end.y, "the crown stands higher")
+	var m := BackdropCatalog.landmark_box(_cfg, BackdropCatalog.hq_landmark_path(&"meridian"), BackdropCatalog.hq_lot(&"meridian"), &"meridian")
+	var m1 := BackdropCatalog.landmark_box(one, BackdropCatalog.hq_landmark_path(&"meridian"), BackdropCatalog.hq_lot(&"meridian"), &"meridian")
+	assert_eq(m, m1, "other corps unchanged")

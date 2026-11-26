@@ -543,6 +543,8 @@ func _on_city_ready() -> void:
 			shot = BackdropCatalog.site_shot(CityView3D.CONFIG, corp, StringName(shot["won_site"]), _site_lots, Vector2(city.size), box)
 			shot["lot"] = lot
 			_frame_city()
+	elif String(shot.get("focus", "")) == "hq" and shot.has("subject") and city.model != null:
+		_refit_hq_on_ground()
 	_city_ready = true
 	_hold_s = HOLD_DONE
 	_light_city()
@@ -820,6 +822,26 @@ func _drop_city() -> void:
 	_mat.set_shader_parameter(&"city_grade", false)
 	_mat.set_shader_parameter(&"focus_dim", 0.0)
 	_mat.set_shader_parameter(&"subject_on", false)
+
+
+## S9e.5: the landmark stands on the model's ground at its HQ lot (a scaled tower: Solace x4 is 324 BU tall), so the fitted box is lifted by
+## that height and the camera refit, else the crown frames above the top edge. No-op without a landmark box or an HQ rect.
+func _refit_hq_on_ground() -> void:
+	var corp: StringName = place.get("corp", BackdropCatalog.DEFAULT_CORP)
+	var path := BackdropCatalog.hq_landmark_path(corp)
+	if path == "" or not city.model.hqs.has(corp):
+		return
+	var conf := CityView3D.CONFIG
+	var lot := Vector2((city.model.hqs[corp] as Rect2i).get_center())
+	var hbox := BackdropCatalog.landmark_box(conf, path, lot, corp)
+	hbox.position.y += city.model.ground_at(lot)
+	var least: float = conf.backdrop_hq_ortho_by_corp.get(corp, conf.backdrop_hq_ortho)
+	var fc := BackdropCatalog.fit_box(conf, hbox, conf.backdrop_hq_frame_by_corp.get(corp, conf.backdrop_hq_frame), least, Vector2(city.size), conf.backdrop_close_pitch_deg)
+	shot["camera"] = fc
+	shot["centre"] = hbox.get_center()
+	shot["top"] = Vector3(hbox.get_center().x, hbox.end.y, hbox.get_center().z)
+	shot["subject"] = hbox
+	_frame_city()
 
 
 ## The target's top (world): a fitted landmark's own top, the Site building's roof, or the
