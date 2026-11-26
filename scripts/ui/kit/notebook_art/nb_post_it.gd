@@ -23,6 +23,8 @@ var text: String = "":
 		queue_redraw()
 var text_color: Color = INK
 const NOTE_PX := 20
+## The smallest the text shrinks to when a long name has to fit.
+const MIN_PX := 8
 var font_size: int = NOTE_PX
 
 
@@ -32,6 +34,25 @@ func _init(p_colour: Colour = Colour.YELLOW, p_size: Vector2 = Vector2(150.0, 15
 	size = p_size
 	custom_minimum_size = p_size
 	colour = p_colour
+
+
+## NB1b.3: the largest font size (px, from `max_px` down to `min_px`) at which `text` wraps inside `w` x `h` px with no
+## word cut and no line lost (no ellipsis, no clipping). `min_px` when even that does not fit.
+static func fit_px(font: Font, text: String, w: float, h: float, max_px: int, min_px: int = MIN_PX) -> int:
+	for px in range(max_px, min_px - 1, -1):
+		if fits(font, text, w, h, px):
+			return px
+	return min_px
+
+
+## True when `text` at `px` wraps (on word bounds) inside `w` x `h`: the widest word is no wider than `w`, the lines are
+## no taller than `h`.
+static func fits(font: Font, text: String, w: float, h: float, px: int) -> bool:
+	for word in text.replace("
+", " ").split(" ", false):
+		if font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > w:
+			return false
+	return font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, w, px, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND).y <= h
 
 
 ## The note's face colour.
@@ -60,11 +81,9 @@ func _draw() -> void:
 	if text != "":
 		var r := text_rect()
 		var f := Palette.hand()
-		var lines: Array = text.split("\n")
-		var ly: float = r.position.y + float(font_size)
-		for l in lines:
-			draw_string(f, Vector2(r.position.x, ly), String(l), HORIZONTAL_ALIGNMENT_LEFT, r.size.x, font_size, text_color)
-			ly += float(font_size) * 1.15
+		var px: int = fit_px(f, text, r.size.x, r.size.y, font_size)
+		draw_multiline_string(f, Vector2(r.position.x, r.position.y + f.get_ascent(px)), text, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, px, -1, text_color,
+			TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
 
 
 func _shape(by: Vector2, curl: float) -> PackedVector2Array:

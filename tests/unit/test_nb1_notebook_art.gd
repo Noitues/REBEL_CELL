@@ -253,7 +253,68 @@ func test_graffiti_paint_draws_in_a_draw_callback_and_returns_the_text_width() -
 	var host := PaintHost.new()
 	add_child_autofree(host)
 	await wait_frames(2)
-	assert_almost_eq(host.width, GraffitiTitle.face().get_string_size("ROSTER", HORIZONTAL_ALIGNMENT_LEFT, -1, 80).x, 0.01)
+	var plain: float = GraffitiTitle.face().get_string_size("ROSTER", HORIZONTAL_ALIGNMENT_LEFT, -1, 80).x
+	assert_true(host.width > plain * 0.8 and host.width <= plain, "the lettered word is the plain width less the letters' overlap (%f of %f)" % [host.width, plain])
+
+
+## NB1b.3: every implant's full name fits its post-it (wrapped / shrunk, never cut): the longest names included.
+func test_every_implant_name_fits_its_post_it() -> void:
+	var longest: String = ""
+	var count: int = 0
+	var dir := DirAccess.open("res://content/b/implant")
+	for fn in dir.get_files():
+		if not fn.ends_with(".tres"):
+			continue
+		var d := load("res://content/b/implant/" + fn) as BImplantData
+		var name_up: String = TextDb.t(d, "display_name").to_upper()
+		count += 1
+		if name_up.length() > longest.length():
+			longest = name_up
+		for die in [92.0, 120.0]:
+			var post: Control = NotebookPieces.post_it(name_up, Vector2(die * 0.95, die * 0.52), 1, 0.0, NotebookLook.shared().note_px)
+			add_child_autofree(post)
+			var l: Label = post.get_child(0) as Label
+			var px: int = l.get_theme_font_size("font_size")
+			assert_true(px >= NbPostIt.MIN_PX, "%s at die %d: readable size" % [name_up, int(die)])
+			assert_true(NbPostIt.fits(Palette.hand(), name_up, l.size.x, l.size.y, px), "%s at die %d fits its note in full (px %d)" % [name_up, int(die), px])
+	assert_true(count >= 40 and longest.length() >= 12, "checked the real implants (%d, longest %s)" % [count, longest])
+	# the note piece itself wraps and shrinks too
+	var note := NbPostIt.new(NbPostIt.Colour.YELLOW, Vector2(96.0, 50.0))
+	add_child_autofree(note)
+	assert_true(NbPostIt.fit_px(Palette.hand(), longest, note.text_rect().size.x, note.text_rect().size.y, 20) >= NbPostIt.MIN_PX)
+
+
+## NB1b.5: thin drips, many, in the outline's colour.
+func test_drips_are_thin_many_and_dark() -> void:
+	assert_true(GraffitiTitle.DRIP_W_K <= 0.05, "thin drips")
+	assert_true(GraffitiTitle.drips_for("ROSTER", 100, 11).size() >= 5, "more drips per word")
+	assert_true(GraffitiTitle.drips_for("ARCHIVE", 100, 3).size() >= 5)
+	assert_eq(GraffitiTitle.OUTLINE_DARK, NbPalette.N_0p03_0p02_0p06_1p0, "drips are drawn in the dark outline colour")
+
+
+## NB1b.6: a near-black outer outline, wider than the white ring, so the title separates from a white label.
+func test_outer_outline_is_near_black_and_strong() -> void:
+	var c: Color = GraffitiTitle.OUTLINE_DARK
+	assert_true(c.get_luminance() < 0.05, "near black")
+	assert_true(GraffitiTitle.DARK_K >= GraffitiTitle.WHITE_K * 2.0, "the black ring is the strong one")
+
+
+## NB1b.7: wildstyle-lite form: letters tilt and bounce, overlap, and the layout is a pure function of text + seed.
+func test_wildstyle_layout_tilts_bounces_overlaps_and_is_deterministic() -> void:
+	var f := GraffitiTitle.face()
+	var a: Array[Dictionary] = GraffitiPaint.layout(f, "ROSTER", 100, 11)
+	assert_eq(a, GraffitiPaint.layout(f, "ROSTER", 100, 11), "same text + seed = same letters")
+	assert_ne(a, GraffitiPaint.layout(f, "ROSTER", 100, 12), "another seed tilts them differently")
+	assert_eq(a.size(), 6)
+	var tilted: int = 0
+	for l in a:
+		assert_true(absf(float(l["rot"])) <= GraffitiPaint.TILT_RAD + 0.0001)
+		assert_true(absf(float(l["dy"])) <= GraffitiPaint.BOUNCE_K * 100.0 + 0.0001)
+		if absf(float(l["rot"])) > 0.01:
+			tilted += 1
+	assert_true(tilted >= 4, "most letters are tilted")
+	var gap: float = float(a[1]["x"]) - float(a[0]["x"])
+	assert_true(gap < (float(a[0]["adv"]) + float(a[1]["adv"])) * 0.5, "letters overlap their neighbours")
 
 
 ## Paints once from its own _draw (canvas drawing is only legal there).

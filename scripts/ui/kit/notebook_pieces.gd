@@ -123,7 +123,9 @@ static func post_it(text: String, size: Vector2, i: int, tilt_deg: float, px: in
 		p.draw_rect(Rect2(Vector2.ZERO, size), paper)
 		p.draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, size.y * 0.06)), Color(Palette.STICKER_DIE_CUT, SHEEN_A)))
 	var pad: float = size.x * 0.07
-	var l: Label = pen(text, look.note_px if px <= 0 else px, size.x - pad * 2.0, PEN.darkened(0.25))
+	# NB1b.3: a long text shrinks to fit the note (whole words, every line) instead of being cut at its foot
+	var fit: int = NbPostIt.fit_px(Palette.hand(), text, size.x - pad * 2.0, size.y - pad * 1.6, look.note_px if px <= 0 else px)
+	var l: Label = pen(text, fit, size.x - pad * 2.0, PEN.darkened(0.25))
 	l.position = Vector2(pad, pad * 0.8)
 	l.clip_text = true
 	l.size = Vector2(size.x - pad * 2.0, size.y - pad * 1.6)
