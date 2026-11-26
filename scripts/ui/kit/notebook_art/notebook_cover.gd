@@ -1,0 +1,424 @@
+class_name NotebookCover
+extends Control
+## NB1.2: the cover layer of a closed ROSTER / ARCHIVE notebook, generated in code (A-202): a portrait
+## composition book, black, with a cloth spine down the left edge and a dense sticker-bomb on the
+## front (neon tags at several sizes and angles, spray splats with drips, scribbles, circuit scraps,
+## boxed stamps and a few big die-cut stickers). The label box (white, rounded, neon glow) is left clear:
+## nothing is placed inside `label_rect()` and the box itself is drawn when `draw_label` is on.
+## Words come from the game's own vocabulary (corporations, the four rigs' classes, GDD terms); never
+## a placeholder name or a figure. Same seed + same size = the same cover.
+##
+## Slot API (the cover art layer of ClosedNotebook / the notebook screens):
+## `NotebookCover.new(seed, size)`, then `label_rect()` (local px: the title goes in it),
+## `body_rect()` (the front, right of the spine), `elements()` (the layout, for tests).
+## View only: it ignores the mouse.
+
+const WORDS: Array[String] = [
+	"HALCYON", "MERIDIAN", "ORBITAL", "SOLACE", "REBEL CELL", "NEVER SLEEP", "TRUST NO ONE",
+	"GHOST", "BREAKER", "RIGGER", "BOTNET", "FIREWALL", "MAINFRAME", "LOCKDOWN", "KILLZONE",
+	"SAPPER", "HEAT", "SURGE", "DEFRAG", "DECOY", "SNIPE", "RELAY", "TURRET", "PORT SCAN",
+]
+const STAMPS: Array[String] = ["LOCKDOWN", "HEAT", "FIREWALL", "MAINFRAME", "KILLZONE", "SURGE"]
+const NEON: Array[Color] = [
+	Color("#FF3DA8"), Color("#5CE1FF"), Color("#7CFF3A"), Color("#B04DFF"), Color("#FF8A2A"), Color("#FFE85A"),
+]
+const COVER_BLACK := Color("#0D0B14")
+const SPINE_BLACK := Color("#15131B")
+const SPINE_THREAD := Color("#2E2B38")
+const GLOW_CYAN := Color("#5CE1FF")
+## The cover at its design size; every size below scales with size.x / DESIGN_W.
+const DESIGN_SIZE := Vector2(560.0, 740.0)
+const SPINE_K := 0.065
+const CORNER_R_K := 0.045
+## The label box: share of the front's width and height, and its top.
+const LABEL_W_K := 0.76
+const LABEL_H_K := 0.27
+const LABEL_TOP_K := 0.2
+## Element counts at the design size.
+const TAGS := 34
+const STAMP_COUNT := 4
+const SPLATS := 6
+const STICKERS := 5
+const SCRIBBLES := 6
+const CIRCUITS := 3
+const SCUFFS := 40
+## Placement tries before an element is dropped, and the keep-clear margin around the label.
+const TRIES := 14
+const LABEL_MARGIN := 10.0
+
+var cover_seed: int = 0:
+	set(v):
+		cover_seed = v
+		_rebuild()
+var draw_label: bool = true:
+	set(v):
+		draw_label = v
+		queue_redraw()
+var _elems: Array[Dictionary] = []
+
+
+func _init(p_seed: int = 1, p_size: Vector2 = DESIGN_SIZE) -> void:
+	name = "NotebookCover"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	size = p_size
+	custom_minimum_size = p_size
+	NbFontWarm.attach(self)
+	cover_seed = p_seed
+	resized.connect(_rebuild)
+
+
+## The front of the book (right of the spine), local px.
+func body_rect() -> Rect2:
+	var sp: float = size.x * SPINE_K
+	return Rect2(sp, 0.0, size.x - sp, size.y)
+
+
+## The label box (kept clear of art), local px.
+func label_rect() -> Rect2:
+	return label_for(size)
+
+
+## The label box of a cover of `p_size`.
+static func label_for(p_size: Vector2) -> Rect2:
+	var sp: float = p_size.x * SPINE_K
+	var bw: float = p_size.x - sp
+	var w: float = bw * LABEL_W_K
+	return Rect2(sp + (bw - w) * 0.5, p_size.y * LABEL_TOP_K, w, p_size.y * LABEL_H_K)
+
+
+## The layout: one Dictionary per element (kind, pos, rot, s, col, text, rect (its bounding box), key).
+func elements() -> Array[Dictionary]:
+	return _elems
+
+
+## The cover's layout for (seed, size): pure and deterministic; nothing intersects the label box.
+static func layout(p_seed: int, p_size: Vector2) -> Array[Dictionary]:
+	var u: float = p_size.x / DESIGN_SIZE.x
+	var sp: float = p_size.x * SPINE_K
+	var front := Rect2(sp + 8.0 * u, 8.0 * u, p_size.x - sp - 16.0 * u, p_size.y - 16.0 * u)
+	var keep := label_for(p_size).grow(LABEL_MARGIN * u)
+	var out: Array[Dictionary] = []
+	var key: int = 0
+	# back to front: scribbles and circuits under, then tags, splats, stamps, die-cut stickers over
+	var plan: Array = [
+		[&"circuit", CIRCUITS], [&"scribble", SCRIBBLES], [&"tag", TAGS], [&"splat", SPLATS],
+		[&"stamp", STAMP_COUNT], [&"sticker", STICKERS],
+	]
+	for entry in plan:
+		var kind: StringName = entry[0]
+		for n in int(entry[1]):
+			key += 1
+			var e := _place(p_seed, key, kind, front, keep, u)
+			if not e.is_empty():
+				out.append(e)
+	return out
+
+
+static func _place(p_seed: int, key: int, kind: StringName, front: Rect2, keep: Rect2, u: float) -> Dictionary:
+	var col: Color = NEON[NbHash.index(p_seed, key * 13 + 1, NEON.size())]
+	var rot: float = deg_to_rad(NbHash.range_f(p_seed, key * 13 + 2, -32.0, 32.0))
+	var text: String = ""
+	var s: float = 0.0
+	var box := Vector2.ZERO
+	match kind:
+		&"tag":
+			text = WORDS[NbHash.index(p_seed, key * 13 + 3, WORDS.size())]
+			var big: float = NbHash.unit(p_seed, key * 13 + 4)
+			s = (16.0 + big * big * 30.0) * u
+			box = Vector2(float(text.length()) * s * 0.5, s * 1.1)
+		&"stamp":
+			text = STAMPS[NbHash.index(p_seed, key * 13 + 3, STAMPS.size())]
+			s = 17.0 * u
+			box = Vector2(float(text.length()) * s * 0.62 + 18.0 * u, s * 1.9)
+			rot = deg_to_rad(NbHash.range_f(p_seed, key * 13 + 2, -9.0, 9.0))
+		&"splat":
+			s = NbHash.range_f(p_seed, key * 13 + 5, 10.0, 22.0) * u
+			box = Vector2(s * 2.4, s * 2.4 + 70.0 * u)
+			rot = 0.0
+		&"sticker":
+			s = NbHash.range_f(p_seed, key * 13 + 5, 54.0, 84.0) * u
+			box = Vector2(s * 2.2, s * 2.2)
+		&"scribble":
+			s = NbHash.range_f(p_seed, key * 13 + 5, 60.0, 130.0) * u
+			box = Vector2(s * 1.4, s * 0.9)
+		_:
+			s = NbHash.range_f(p_seed, key * 13 + 5, 70.0, 120.0) * u
+			box = Vector2(s * 1.6, s * 1.3)
+	var half := (Vector2(absf(cos(rot)) * box.x + absf(sin(rot)) * box.y, absf(sin(rot)) * box.x + absf(cos(rot)) * box.y)) * 0.5
+	for t in TRIES:
+		# the first try follows the R2 low-discrepancy sequence (an even spread over the cover), later tries are hashed
+		var ux: float = NbHash.unit(p_seed, key * 131 + t * 2)
+		var uy: float = NbHash.unit(p_seed, key * 131 + t * 2 + 1)
+		if t == 0:
+			var o: float = NbHash.unit(p_seed, 7777)
+			ux = fposmod(o + float(key) * 0.7548776662, 1.0)
+			uy = fposmod(o * 0.5 + float(key) * 0.5698402910, 1.0)
+		var px: float = front.position.x + half.x + ux * maxf(front.size.x - half.x * 2.0, 1.0)
+		var py: float = front.position.y + half.y + uy * maxf(front.size.y - half.y * 2.0, 1.0)
+		var r := Rect2(Vector2(px, py) - half, half * 2.0)
+		if r.intersects(keep):
+			continue
+		return {"kind": kind, "pos": Vector2(px, py), "rot": rot, "s": s, "col": col, "text": text, "rect": r, "key": key, "box": box}
+	return {}
+
+
+func _rebuild() -> void:
+	_elems = layout(cover_seed, size)
+	queue_redraw()
+
+
+func _draw() -> void:
+	var u: float = size.x / DESIGN_SIZE.x
+	var sp: float = size.x * SPINE_K
+	var cr: float = size.x * CORNER_R_K
+	# the board: black, right corners rounded
+	draw_colored_polygon(_rounded_poly(Rect2(Vector2.ZERO, size), 0.0, cr), COVER_BLACK)
+	_draw_scuffs(u)
+	for e in _elems:
+		_draw_element(e, u)
+	if draw_label:
+		_draw_label(u)
+	_draw_spine(sp, u)
+	# the board's edge: a thin lighter rim so the black cover reads on a dark desk
+	var edge := _rounded_poly(Rect2(Vector2.ZERO, size), 0.0, cr)
+	edge.append(edge[0])
+	draw_polyline(edge, Color(1, 1, 1, 0.16), maxf(1.5, 2.0 * u))
+
+
+func _draw_scuffs(u: float) -> void:
+	var front := body_rect()
+	for i in int(SCUFFS):
+		var p := front.position + Vector2(NbHash.unit(cover_seed, 9000 + i * 3), NbHash.unit(cover_seed, 9001 + i * 3)) * front.size
+		var a: float = NbHash.range_f(cover_seed, 9002 + i * 3, 0.0, TAU)
+		var l: float = NbHash.range_f(cover_seed, 9500 + i, 6.0, 26.0) * u
+		draw_line(p, p + Vector2(cos(a), sin(a)) * l, Color(1, 1, 1, 0.07), 1.0)
+
+
+func _draw_spine(sp: float, u: float) -> void:
+	draw_rect(Rect2(0.0, 0.0, sp, size.y), SPINE_BLACK)
+	# cloth weave: fine horizontal threads, and the two stitched seams
+	var y: float = 0.0
+	while y < size.y:
+		draw_line(Vector2(0.0, y), Vector2(sp, y), Color(SPINE_THREAD, 0.5), 1.0)
+		y += 3.0 * u
+	draw_line(Vector2(sp, 0.0), Vector2(sp, size.y), Color(0, 0, 0, 0.8), 3.0 * u)
+	draw_line(Vector2(sp - 3.0 * u, 0.0), Vector2(sp - 3.0 * u, size.y), Color(1, 1, 1, 0.1), 1.0)
+	var sy: float = 14.0 * u
+	while sy < size.y:
+		draw_line(Vector2(sp * 0.5, sy), Vector2(sp * 0.5, sy + 7.0 * u), Color(SPINE_THREAD, 0.9), 1.5)
+		sy += 22.0 * u
+
+
+func _draw_label(u: float) -> void:
+	var r := label_rect()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#F6F4EE")
+	sb.set_corner_radius_all(int(20.0 * u))
+	sb.border_color = Color(0.05, 0.05, 0.08)
+	sb.set_border_width_all(maxi(2, int(3.0 * u)))
+	sb.shadow_color = Color(GLOW_CYAN, 0.55)
+	sb.shadow_size = int(26.0 * u)
+	draw_style_box(sb, r)
+	# a pink second glow under the cyan, off to one side
+	var sb2 := StyleBoxFlat.new()
+	sb2.bg_color = Color(0, 0, 0, 0)
+	sb2.set_corner_radius_all(int(20.0 * u))
+	sb2.shadow_color = Color(NEON[0], 0.25)
+	sb2.shadow_size = int(14.0 * u)
+	sb2.shadow_offset = Vector2(4.0 * u, 5.0 * u)
+	draw_style_box(sb2, r)
+	draw_style_box(sb, r)
+
+
+## A rounded rectangle as a polygon; the left corners follow `left_r`, the right ones `right_r`.
+static func _rounded_poly(r: Rect2, left_r: float, right_r: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var steps: int = 8
+	var corners: Array = [
+		[Vector2(r.end.x - right_r, r.position.y + right_r), -PI * 0.5, right_r],
+		[Vector2(r.end.x - right_r, r.end.y - right_r), 0.0, right_r],
+		[Vector2(r.position.x + left_r, r.end.y - left_r), PI * 0.5, left_r],
+		[Vector2(r.position.x + left_r, r.position.y + left_r), PI, left_r],
+	]
+	for c in corners:
+		for i in steps + 1:
+			var a: float = float(c[1]) + float(i) / float(steps) * PI * 0.5
+			pts.append((c[0] as Vector2) + Vector2(cos(a), sin(a)) * float(c[2]))
+	return pts
+
+
+func _draw_element(e: Dictionary, u: float) -> void:
+	var pos: Vector2 = e["pos"]
+	var rot: float = e["rot"]
+	var s: float = e["s"]
+	var col: Color = e["col"]
+	var key: int = e["key"]
+	draw_set_transform(pos, rot, Vector2.ONE)
+	match e["kind"]:
+		&"tag":
+			_draw_tag(e["text"], s, col, key, u)
+		&"stamp":
+			_draw_stamp(e["text"], s, col, u)
+		&"splat":
+			_draw_splat(s, col, key, u)
+		&"sticker":
+			_draw_sticker(s, col, key, u)
+		&"scribble":
+			_draw_scribble(s, col, key, u)
+		_:
+			_draw_circuit(s, col, key, u)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_tag(text: String, s: float, col: Color, key: int, u: float) -> void:
+	var f := GraffitiTitle.face()
+	var fs: int = maxi(int(s), 8)
+	var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var o := Vector2(-w * 0.5, fs * 0.35)
+	draw_string_outline(f, o, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(fs * 0.34), Color(col, 0.22))
+	draw_string_outline(f, o, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(int(fs * 0.16), 3), Color(0.03, 0.02, 0.06))
+	draw_string(f, o, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+	# a few spray drips off the bigger tags
+	if fs >= int(30.0 * u):
+		var n: int = 1 + NbHash.index(cover_seed, key * 5 + 1, 3)
+		for i in n:
+			var dx: float = -w * 0.5 + w * NbHash.range_f(cover_seed, key * 5 + 10 + i, 0.1, 0.9)
+			var dl: float = fs * NbHash.range_f(cover_seed, key * 5 + 20 + i, 0.3, 0.9)
+			draw_line(Vector2(dx, o.y - fs * 0.1), Vector2(dx, o.y + dl), col, maxf(2.0, fs * 0.07))
+			draw_circle(Vector2(dx, o.y + dl), maxf(2.0, fs * 0.06), col)
+
+
+func _draw_stamp(text: String, s: float, col: Color, u: float) -> void:
+	var f := Palette.display()
+	var fs: int = maxi(int(s), 8)
+	var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var r := Rect2(-w * 0.5 - 8.0 * u, -fs * 0.95, w + 16.0 * u, fs * 1.9)
+	draw_rect(r, Color(0.04, 0.03, 0.08, 0.9))
+	draw_rect(r, col, false, maxf(2.0, 2.5 * u))
+	draw_string(f, Vector2(-w * 0.5, fs * 0.38), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+	# tick marks along the lower edge, like a barcode run
+	for i in 6:
+		var x: float = r.position.x + 6.0 * u + float(i) * (r.size.x - 12.0 * u) / 5.0
+		draw_line(Vector2(x, r.end.y - 5.0 * u), Vector2(x, r.end.y - 1.0), col, 1.5)
+
+
+func _draw_splat(s: float, col: Color, key: int, u: float) -> void:
+	draw_circle(Vector2.ZERO, s * 1.45, Color(col, 0.16))
+	draw_circle(Vector2.ZERO, s, col)
+	draw_circle(Vector2(-s * 0.3, -s * 0.3), s * 0.28, Color(1, 1, 1, 0.45))
+	for i in 7:
+		var a: float = NbHash.range_f(cover_seed, key * 17 + i, 0.0, TAU)
+		var d: float = s * NbHash.range_f(cover_seed, key * 17 + 30 + i, 1.3, 2.1)
+		draw_circle(Vector2(cos(a), sin(a)) * d, s * NbHash.range_f(cover_seed, key * 17 + 60 + i, 0.07, 0.2), col)
+	for i in 2:
+		var dx: float = s * NbHash.range_f(cover_seed, key * 17 + 90 + i, -0.6, 0.6)
+		var dl: float = NbHash.range_f(cover_seed, key * 17 + 100 + i, 28.0, 64.0) * u
+		draw_line(Vector2(dx, 0.0), Vector2(dx, dl), col, maxf(2.0, s * 0.26))
+		draw_circle(Vector2(dx, dl), maxf(2.5, s * 0.22), col)
+
+
+func _draw_scribble(s: float, col: Color, key: int, u: float) -> void:
+	# a spray-can squiggle: a seeded random walk with loops, drawn as a glowing wide line
+	var pts := PackedVector2Array()
+	var p := Vector2(-s * 0.6, 0.0)
+	var a: float = 0.0
+	for i in 22:
+		pts.append(p)
+		a += NbHash.range_f(cover_seed, key * 41 + i, -1.6, 1.6)
+		p += Vector2(cos(a) * 0.35, sin(a) * 0.5) * s * 0.18 + Vector2(s * 0.045, 0.0)
+	draw_polyline(pts, Color(col, 0.25), maxf(6.0, 9.0 * u), true)
+	draw_polyline(pts, col, maxf(2.0, 3.2 * u), true)
+
+
+func _draw_circuit(s: float, col: Color, key: int, u: float) -> void:
+	# a cyan circuit scrap: orthogonal traces ending in pads
+	var c: Color = Color(GLOW_CYAN, 0.8) if NbHash.unit(cover_seed, key) > 0.4 else Color(col, 0.8)
+	for i in 5:
+		var y: float = (float(i) - 2.0) * s * 0.22
+		var x0: float = -s * 0.8
+		var x1: float = s * NbHash.range_f(cover_seed, key * 7 + i, -0.1, 0.8)
+		var jog: float = NbHash.range_f(cover_seed, key * 7 + 20 + i, -0.18, 0.18) * s
+		var pts := PackedVector2Array([Vector2(x0, y), Vector2(x1 * 0.5, y), Vector2(x1 * 0.5 + absf(jog) * 0.5, y + jog), Vector2(x1, y + jog)])
+		draw_polyline(pts, c, maxf(1.5, 2.0 * u))
+		draw_circle(pts[3], maxf(2.5, 3.5 * u), c)
+	draw_rect(Rect2(-s * 0.1, -s * 0.2, s * 0.3, s * 0.4), Color(0.04, 0.03, 0.08), true)
+	draw_rect(Rect2(-s * 0.1, -s * 0.2, s * 0.3, s * 0.4), c, false, maxf(1.5, 2.0 * u))
+
+
+func _draw_sticker(s: float, col: Color, key: int, u: float) -> void:
+	var shape: int = key % 5
+	var pts := _sticker_poly(shape, s)
+	var border: float = maxf(4.0, s * 0.13)
+	# drop shadow, the white die-cut border, then the colour field and its glyph
+	draw_colored_polygon(_offset_poly(pts, border, Vector2(3.0 * u, 4.0 * u)), Color(0, 0, 0, 0.5))
+	draw_colored_polygon(_offset_poly(pts, border, Vector2.ZERO), Color("#F4F1E8"))
+	draw_colored_polygon(pts, col.darkened(0.15))
+	draw_colored_polygon(_offset_poly(pts, -s * 0.12, Vector2.ZERO), col)
+	var ink := Color(0.05, 0.04, 0.1)
+	match shape:
+		0:  # bolt
+			draw_colored_polygon(PackedVector2Array([Vector2(s * 0.1, -s * 0.55), Vector2(-s * 0.3, s * 0.05), Vector2(-s * 0.02, s * 0.05), Vector2(-s * 0.12, s * 0.55), Vector2(s * 0.3, -s * 0.08), Vector2(s * 0.03, -s * 0.08)]), ink)
+		1:  # eye
+			draw_colored_polygon(_eye_poly(s * 0.62, s * 0.3), ink)
+			draw_circle(Vector2.ZERO, s * 0.17, col)
+			draw_circle(Vector2.ZERO, s * 0.08, ink)
+		2:  # chevrons
+			for i in 3:
+				var y: float = (float(i) - 1.0) * s * 0.28
+				draw_polyline(PackedVector2Array([Vector2(-s * 0.32, y - s * 0.12), Vector2(0.0, y + s * 0.1), Vector2(s * 0.32, y - s * 0.12)]), ink, maxf(3.0, s * 0.1))
+		3:  # power mark
+			draw_arc(Vector2.ZERO, s * 0.36, deg_to_rad(-60.0), deg_to_rad(240.0), 24, ink, maxf(3.0, s * 0.1))
+			draw_line(Vector2(0.0, -s * 0.5), Vector2(0.0, -s * 0.05), ink, maxf(3.0, s * 0.1))
+		_:  # cross-hair
+			draw_arc(Vector2.ZERO, s * 0.36, 0.0, TAU, 28, ink, maxf(3.0, s * 0.08))
+			draw_line(Vector2(-s * 0.55, 0.0), Vector2(s * 0.55, 0.0), ink, maxf(2.0, s * 0.06))
+			draw_line(Vector2(0.0, -s * 0.55), Vector2(0.0, s * 0.55), ink, maxf(2.0, s * 0.06))
+	# a gloss streak across the vinyl
+	draw_line(Vector2(-s * 0.55, -s * 0.5), Vector2(-s * 0.1, -s * 0.8), Color(1, 1, 1, 0.35), maxf(2.0, s * 0.07))
+
+
+static func _sticker_poly(shape: int, s: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	match shape:
+		0:  # hexagon
+			for i in 6:
+				var a: float = TAU * float(i) / 6.0 + PI / 6.0
+				pts.append(Vector2(cos(a), sin(a)) * s)
+		1:  # circle
+			for i in 28:
+				var a: float = TAU * float(i) / 28.0
+				pts.append(Vector2(cos(a), sin(a)) * s)
+		2:  # shield
+			pts = PackedVector2Array([Vector2(-s, -s * 0.9), Vector2(s, -s * 0.9), Vector2(s, s * 0.1), Vector2(0.0, s * 1.05), Vector2(-s, s * 0.1)])
+		3:  # rounded square
+			pts = _rounded_poly(Rect2(-s * 0.9, -s * 0.9, s * 1.8, s * 1.8), s * 0.3, s * 0.3)
+		_:  # starburst
+			for i in 16:
+				var a: float = TAU * float(i) / 16.0
+				var r: float = s * (1.0 if i % 2 == 0 else 0.78)
+				pts.append(Vector2(cos(a), sin(a)) * r)
+	return pts
+
+
+## The polygon pushed outward by `d` px from its centroid (a cheap die-cut border) and moved by `by`.
+static func _offset_poly(pts: PackedVector2Array, d: float, by: Vector2) -> PackedVector2Array:
+	var c := Vector2.ZERO
+	for p in pts:
+		c += p
+	c /= float(pts.size())
+	var out := PackedVector2Array()
+	for p in pts:
+		var dir: Vector2 = (p - c).normalized()
+		out.append(p + dir * d + by)
+	return out
+
+
+static func _eye_poly(w: float, h: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in 13:
+		var t: float = float(i) / 12.0
+		pts.append(Vector2(lerpf(-w, w, t), -h * sin(t * PI)))
+	for i in range(11, 0, -1):
+		var t2: float = float(i) / 12.0
+		pts.append(Vector2(lerpf(-w, w, t2), h * sin(t2 * PI)))
+	return pts
