@@ -46,6 +46,11 @@ func _rebuild() -> void:
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
+	if gs.paired():  # PRS1 (CY3): the game's start is three operative + implant pairs on notebook sheets
+		var pairs: BStartPairs = BStartPairs.new().setup(gs)
+		pairs.intent.connect(func(m: String) -> void: intent.emit(m))
+		add_child(pairs)
+		return
 	var v := VBoxContainer.new()
 	v.set_anchors_preset(Control.PRESET_FULL_RECT)
 	v.offset_left = MARGIN_X

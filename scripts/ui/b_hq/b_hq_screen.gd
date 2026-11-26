@@ -2267,8 +2267,10 @@ func _build_crew(col: VBoxContainer) -> void:
 	var doors := HBoxContainer.new()
 	doors.add_theme_constant_override("separation", UiTheme.SP_XS)
 	pv.add_child(doors)
-	for d in [[tr("RECRUIT"), BWorkshopScreen.TAB_RECRUIT, StatIcon.PLUS, Palette.ROUTE_ELITE, ""],
-			[tr("ARCHIVE"), BWorkshopScreen.TAB_DOSSIER, StatIcon.RANK, Palette.NEON_VIOLET, "T"]]:
+	var door_list: Array = [[tr("ARCHIVE"), BWorkshopScreen.TAB_DOSSIER, StatIcon.RANK, Palette.NEON_VIOLET, "T"]]
+	if not gs.paired():  # PRS1 HQ9: RECRUIT leaves the HQ (recruits are a netrun-complete reward); the page's golden campaigns keep it
+		door_list.push_front([tr("RECRUIT"), BWorkshopScreen.TAB_RECRUIT, StatIcon.PLUS, Palette.ROUTE_ELITE, ""])
+	for d in door_list:
 		doors.add_child(_door(String(d[0]), String(d[1]), d[2], d[3], String(d[4])))
 
 
