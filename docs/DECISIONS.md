@@ -16786,3 +16786,22 @@ Recorded item by item in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md "Design
 - PNB1 coordinator defaults, designer to confirm on the PNB1 sheet: 3 start rooms (config); each room links forward to 1-2 rooms, as in
   Slay the Spire; all paths converge on one boss room; the same depth and room-type mix as now. The rooms still sit along the one
   straight street (standing rule): the branching is in the room graph only.
+
+## 2026-11-25 PNB1: the branching netrun street (NR1, NR19)
+- Before (page streetGen, still the shape under `TakeoverFightConfig.proto_replay`, i.e. the prototype goldens): depth 8 layers (streetDepth);
+  layer 1 had 2-3 rooms (streetMin..3), layers 2-6 had 2-4, layer 7 had 2-3, layer 8 one rack / boss room. Each room got one link to the
+  proportionally matching room of the next layer plus a neighbor link at linkExtraPct 45 each side (1-3 links, links could cross), rooms
+  left without a link back were attached to the nearest room.
+- Now (every other street): layer 1 holds `starts` rooms (new `content/config/street_branch.tres`, StreetBranchConfigData, default 3, clamped
+  to streetMax); the later layers keep the page's sizes, capped at max_links x the layer behind so every room has a room to link from.
+  Links between two layers are a monotone staircase over the rooms by row (StreetGenerator._link_branching): 1-2 links per room
+  (`max_links`, the second one with the linkExtraPct chance), at least one link back for every room, no two links cross (so the pen
+  never draws an X), all rooms reached from some start and reaching the one boss / rack room. Depth, room-type mix, wheels and counters
+  are the page's, drawn on the same "street" stream (ties by index).
+- Rooms still sit along the one street (b_city_map unchanged): layers never grew (start layer 3 <= the old max), so every street's rooms
+  still found buildings in the campaign / city tests; no cap was needed beyond `starts <= streetMax`.
+- Goldens: the page goldens (test_street_golden, the street_gen fixture, test_campaign_golden, the mouse flow goldens that set
+  proto_replay) keep the recorded street. New: test_street_generator.test_branching_street_shape (240 streets). test_b_street_run_side's
+  rules-only hash re-pinned (d7493c7e... -> d6d7f616...); test_netrun_street_integrated's park test picks the first campaign seed
+  (5..12) whose street has a park frontage, since the rooms moved.
+- New schema: StreetBranchConfigData (smoke check `_pnb1_street_branch_config`). Save format: unchanged.

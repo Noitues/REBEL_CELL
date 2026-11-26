@@ -678,33 +678,39 @@ func test_the_block_server_is_a_bio_lab_kit() -> void:
 func test_a_park_frontage_gets_park_dress_not_shop_pavilions() -> void:
 	# pass 4: park lots on the frontage carry no shop pavilion; park_inputs lists exactly the park lots (campaign 5's C2, a park
 	# frontage); entrances stand only over plaza / subway slots
-	var gs := BCampaignSession.new_campaign(5, null, null, BCitySource.maker())
-	for i in 400:
-		if gs.c.screen == BCampaignState.SCREEN_MAP and not gs.c.sites.is_empty():
-			break
-		var mv: String = Driver.next_move(gs)
-		if mv == "" or not bool(gs.move(mv)["ok"]):
-			break
-	# DENSE3 (2026-11-20) narrowed the highway band and moved the city's lots, so which street has the longest park frontage is the
-	# city's, not a fixed site's: the street with the most park lots on its frontage (and a park behind it) is the one dressed (C2 now holds only 3).
-	var m: CityModel = CityModel.shared(_cfg, gs.c.city_seed)
+	# PNB1: the branching street moved the rooms, so the first campaign seed whose street has a park frontage with a park behind it is used
+	var gs: BCampaignSession = null
+	var m: CityModel = null
 	var run: Dictionary = {}
 	var most := -1
-	for site: Dictionary in gs.c.sites:
-		site["tries"] = int(site["tries"]) + 1
-		gs.c.district = {"site": site["id"], "st": 1, "name": site["name"], "seed": site["seed"], "streetNo": int(site["tries"]) - 1,
-			"boss": false, "reclaim": false}
-		gs.c.offer = null
-		gs.start_street(gs.c.crew[0])
-		var r: Dictionary = gs.street_run()
-		var n_front := 0
-		var n_deep := 0
-		for pk: Dictionary in CityNetrunPlate.park_inputs(_cfg, m, gs.city, r):
-			n_front += 1 if int(pk.get("depth", 0)) == 0 else 0
-			n_deep += 1 if int(pk.get("depth", 0)) > 0 else 0
-		if n_deep > 0 and n_front > most:
-			most = n_front
-			run = r
+	for camp_seed in [5, 6, 7, 8, 9, 10, 11, 12]:
+		gs = BCampaignSession.new_campaign(camp_seed, null, null, BCitySource.maker())
+		for i in 400:
+			if gs.c.screen == BCampaignState.SCREEN_MAP and not gs.c.sites.is_empty():
+				break
+			var mv: String = Driver.next_move(gs)
+			if mv == "" or not bool(gs.move(mv)["ok"]):
+				break
+		# DENSE3 (2026-11-20) narrowed the highway band and moved the city's lots, so which street has the longest park frontage is the
+		# city's, not a fixed site's: the street with the most park lots on its frontage (and a park behind it) is the one dressed (C2 now holds only 3).
+		m = CityModel.shared(_cfg, gs.c.city_seed)
+		for site: Dictionary in gs.c.sites:
+			site["tries"] = int(site["tries"]) + 1
+			gs.c.district = {"site": site["id"], "st": 1, "name": site["name"], "seed": site["seed"], "streetNo": int(site["tries"]) - 1,
+				"boss": false, "reclaim": false}
+			gs.c.offer = null
+			gs.start_street(gs.c.crew[0])
+			var r: Dictionary = gs.street_run()
+			var n_front := 0
+			var n_deep := 0
+			for pk: Dictionary in CityNetrunPlate.park_inputs(_cfg, m, gs.city, r):
+				n_front += 1 if int(pk.get("depth", 0)) == 0 else 0
+				n_deep += 1 if int(pk.get("depth", 0)) > 0 else 0
+			if n_deep > 0 and n_front > most:
+				most = n_front
+				run = r
+		if most > 3:
+			break
 	assert_false(run.is_empty(), "a site has a run")
 	var parks: Array[Dictionary] = CityNetrunPlate.park_inputs(_cfg, m, gs.city, run)
 	var front := 0
