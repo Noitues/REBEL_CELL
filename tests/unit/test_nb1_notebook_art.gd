@@ -627,3 +627,60 @@ func test_drip_beads_smaller_and_cap_keeps_fewer() -> void:
 	var all_n: int = (DripPass.build("BREAKER", 60, 3, -1)["roots"] as Array).size()
 	var few_n: int = (DripPass.build("BREAKER", 60, 3, 3)["roots"] as Array).size()
 	assert_true(few_n < all_n and few_n >= 1, "cap 3 keeps a few clumps (%d of %d)" % [few_n, all_n])
+
+
+# --- NB1h painted motifs ---------------------------------------------------------------------------
+
+## The number of distinct colours in an image (a flat sticker shape has a handful; a shaded illustration has many).
+func _tones(img: Image) -> int:
+	var seen: Dictionary = {}
+	for y in range(0, img.get_height(), 2):
+		for x in range(0, img.get_width(), 2):
+			var c: Color = img.get_pixel(x, y)
+			if c.a > 0.9:
+				seen[c.to_rgba32() & 0xF0F0F0F0] = true
+	return seen.size()
+
+
+## NB1h.1: a motif renders the same pixels for the same (motif, size, colours, key), other pixels for another key, and every motif
+## is a shaded illustration (many tones, a heavy dark contour), not a few flat polygons.
+func test_motif_render_is_deterministic_per_seed_and_shaded() -> void:
+	var a := NbPalette.H_FF3DA8
+	var b := NbPalette.H_5CE1FF
+	for id in NbMotifs.COUNT:
+		var img: Image = NbMotifs.render(id, 48, a, b, 7)
+		assert_eq(img.get_data(), NbMotifs.render(id, 48, a, b, 7).get_data(), "%s: same key, same pixels" % NbMotifs.NAMES[id])
+		assert_true(_tones(img) >= 24, "%s: shaded (%d tones)" % [NbMotifs.NAMES[id], _tones(img)])
+	for id in [NbMotifs.Id.SKULL, NbMotifs.Id.ROBOT, NbMotifs.Id.MECH]:
+		assert_ne(NbMotifs.render(id, 48, a, b, 7).get_data(), NbMotifs.render(id, 48, a, b, 8).get_data(), "%s: another key differs" % NbMotifs.NAMES[id])
+	assert_true(_tones(NbMotifs.render(NbMotifs.Id.SKULL, 96, a, b, 3)) >= 60, "the skull has many bone tones, traces and hatching")
+
+
+## NB1h.3: the robot head comes in at least 3 designs, picked by key.
+func test_robot_heads_have_three_designs() -> void:
+	var by_design: Dictionary = {}
+	for k in 64:
+		by_design[NbHash.index(k, 3, NbMotifArt.ROBOT_DESIGNS)] = k
+	assert_true(NbMotifArt.ROBOT_DESIGNS >= 3 and by_design.size() == NbMotifArt.ROBOT_DESIGNS, "every design shows")
+	var imgs: Array = []
+	for d in by_design:
+		imgs.append(NbMotifs.render(NbMotifs.Id.ROBOT, 40, NbPalette.H_7CFF3A, NbPalette.H_FF8A2A, by_design[d]).get_data())
+	for i in imgs.size():
+		for j in range(i + 1, imgs.size()):
+			assert_ne(imgs[i], imgs[j], "designs %d and %d differ" % [i, j])
+
+
+## NB1h.1: the texture is painted once per (motif, size, colours, key) and then served from the cache; prewarm fills it.
+func test_motif_texture_cache_hit() -> void:
+	NbMotifs.clear_cache()
+	var t1: ImageTexture = NbMotifs.texture(NbMotifs.Id.GEAR, 32, NbPalette.H_FF3DA8, NbPalette.H_5CE1FF, 5)
+	var t2: ImageTexture = NbMotifs.texture(NbMotifs.Id.GEAR, 32, NbPalette.H_FF3DA8, NbPalette.H_5CE1FF, 5)
+	assert_same(t1, t2, "same texture object")
+	var st: Dictionary = NbMotifs.cache_stats()
+	assert_eq([st["misses"], st["hits"], st["size"]], [1, 1, 1], "one paint, one hit")
+	assert_eq(NbMotifs.half_px_for(29.0), NbMotifs.half_px_for(29.5), "nearby sizes share a texture")
+	var n: int = NotebookCover.prewarm(11, Vector2(280.0, 370.0))
+	var before: Dictionary = NbMotifs.cache_stats()
+	assert_eq(NotebookCover.prewarm(11, Vector2(280.0, 370.0)), n, "same motifs")
+	assert_eq(int(NbMotifs.cache_stats()["misses"]), int(before["misses"]), "warm: no new paints")
+	NbMotifs.clear_cache()

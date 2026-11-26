@@ -1,0 +1,396 @@
+class_name NbMotifArt
+extends RefCounted
+## NB1h: the motif illustrations, painted into an `NbPainter` in motif units (half-size 1, origin at the centre, y down). Each is
+## built like a spray-painted sticker illustration: anatomy / armour as layered shapes, region shading from the top-left light,
+## recesses with depth, rim light and glints, heavy outer ink and thin inner linework, then detail (seams, bolts, vents, cracks,
+## circuit traces with pads and vias) and spray grit. Seeded variants by `key` (proportions, which details, which design).
+## Generic sci-fi only: no person, no franchise character, insignia or logo.
+
+## Bone, gunmetal and glass bases (tinted per motif with its paint colour).
+const BONE := NbPalette.N_0p94_0p92_0p86_1p0
+const METAL := NbPalette.N_0p33_0p33_0p43_1p0
+const HOT := NbPalette.H_FFFFFF
+## The share of the paint colour mixed into bone and metal.
+const BONE_TINT := 0.12
+const METAL_TINT := 0.22
+## The number of robot head designs (`robot` picks one by key).
+const ROBOT_DESIGNS := 3
+
+
+static func _j(key: int, i: int, amt: float) -> float:
+	return NbHash.range_f(key, 900 + i, -amt, amt)
+
+
+## A glowing eye / lens: dark socket, coloured glow, hot core, halo.
+static func _lit_eye(p: NbPainter, pts: PackedVector2Array, col2: Color, d: float) -> void:
+	p.recess(pts, NbPainter.INK, d)
+	var core: Array[PackedVector2Array] = NbPainter.offset(pts, -d * 0.55)
+	p.glow_poly(pts, d * 1.6, col2, 0.28)
+	for c in core:
+		p.fill1(c, col2)
+		for hc in NbPainter.offset(c, -d * 0.35):
+			p.fill1(hc, NbPainter.tone(col2, 2.2))
+	p.stroke(pts, p.inner_w(), NbPainter.INK, true)
+
+
+# --- SKULL -----------------------------------------------------------------------------------------
+
+## A cyber skull like nb_ref_2: cranium, brow ridge, deep angular sockets, nasal cavity, cheekbones and their hollows, teeth, jaw;
+## heavy ink shadow with hatching and stipple on the side away from the light, cracks and etched circuit traces with pads and vias;
+## 3-4 bone tones plus glints.
+static func skull(p: NbPainter, col: Color, col2: Color, key: int) -> void:
+	var bone: Color = BONE.lerp(col, BONE_TINT)
+	var ink: Color = NbPainter.INK
+	var wide: float = 1.0 + _j(key, 1, 0.05)
+	var jaw_h: float = _j(key, 2, 0.04)
+	var cran_r := PackedVector2Array([
+		Vector2(0.0, -1.04), Vector2(0.38 * wide, -1.0), Vector2(0.66 * wide, -0.86), Vector2(0.82 * wide, -0.52),
+		Vector2(0.82 * wide, -0.18), Vector2(0.72 * wide, -0.02), Vector2(0.8 * wide, 0.1), Vector2(0.72 * wide, 0.26),
+		Vector2(0.54, 0.32), Vector2(0.44, 0.46), Vector2(0.36, 0.56), Vector2(0.0, 0.58),
+	])
+	var cranium: PackedVector2Array = NbPainter.smooth(NbPainter.sym(cran_r), 2)
+	var jaw: PackedVector2Array = NbPainter.smooth(NbPainter.sym(PackedVector2Array([
+		Vector2(0.0, 0.48), Vector2(0.48, 0.4), Vector2(0.58, 0.28), Vector2(0.58, 0.6 + jaw_h), Vector2(0.46, 0.84 + jaw_h),
+		Vector2(0.26, 0.98 + jaw_h), Vector2(0.0, 1.02 + jaw_h),
+	])), 2)
+	var dark_side := PackedVector2Array([Vector2(0.18, -1.2), Vector2(1.2, -1.2), Vector2(1.2, 1.2), Vector2(-0.1, 1.2), Vector2(0.3, 0.2)])
+	# the jaw (behind the cheekbones): plate, shadow with hatching, mouth cavity, lower teeth, chin ridge
+	p.plate(jaw, NbPainter.tone(bone, -0.4), 0.16)
+	for piece in NbPainter.inside(jaw, NbPainter.sym(PackedVector2Array([Vector2(0.0, 0.86 + jaw_h), Vector2(0.38, 0.8), Vector2(0.64, 0.56), Vector2(0.7, 1.2), Vector2(0.0, 1.2)]))):
+		p.fill1(piece, Color(NbPainter.tone(bone, -1.6), 0.6))
+		p.hatch(piece, 0.04, -0.7, p.inner_w(0.7), Color(ink, 0.55))
+	for piece in NbPainter.inside(jaw, dark_side):
+		p.fill1(piece, Color(ink, 0.28))
+	var mouth: PackedVector2Array = NbPainter.smooth(NbPainter.cut_rect(Rect2(-0.4, 0.5, 0.8, 0.3), 0.08), 1)
+	p.fill1(mouth, ink)
+	for i in 8:
+		var t: float = (float(i) - 3.5) / 3.8
+		var x: float = 0.34 * sin(t * PI * 0.5)
+		var tw: float = 0.08 * (1.0 - 0.38 * absf(t))
+		var lower := NbPainter.smooth(NbPainter.cut_rect(Rect2(x - tw * 0.5, 0.64, tw, 0.15 - 0.04 * absf(t)), tw * 0.32), 1)
+		p.plate(lower, NbPainter.tone(bone, -0.3 * absf(t)), 0.04, 0.45)
+	for sx in [-1.0, 1.0]:
+		p.stroke(NbPainter.smooth_line(PackedVector2Array([Vector2(0.52 * sx, 0.36), Vector2(0.5 * sx, 0.6 + jaw_h), Vector2(0.4 * sx, 0.8 + jaw_h)]), 2), p.inner_w(1.2), ink)
+	# the cranium with its tones: plate, heavy shadow side (ink wash, hatching, stipple), temple and cheek hollows
+	p.plate(cranium, bone, 0.26)
+	for piece in NbPainter.inside(cranium, NbPainter.smooth(PackedVector2Array([Vector2(0.5, -1.1), Vector2(1.0, -0.6), Vector2(1.0, 0.4), Vector2(0.5, 0.5), Vector2(0.6, -0.2)]), 2)):
+		p.fill1(piece, Color(ink, 0.32))
+		p.hatch(piece, 0.03, -0.8, p.inner_w(0.7), Color(ink, 0.5))
+	var temple := NbPainter.smooth(PackedVector2Array([Vector2(0.56, -0.5), Vector2(0.9, -0.42), Vector2(0.86, 0.04), Vector2(0.64, 0.0), Vector2(0.56, -0.2)]), 2)
+	var cheek := NbPainter.smooth(PackedVector2Array([Vector2(0.3, 0.22), Vector2(0.7, 0.24), Vector2(0.58, 0.36), Vector2(0.42, 0.5), Vector2(0.26, 0.4)]), 2)
+	for sx in [1.0, -1.0]:
+		var dark_k: float = 1.0 if sx > 0.0 else 0.3  # the right side is away from the light
+		for region in [temple, cheek]:
+			var reg: PackedVector2Array = region if sx > 0.0 else NbPainter.mirror(region)
+			for piece in NbPainter.inside(reg, cranium):
+				p.fill1(piece, Color(NbPainter.tone(bone, -1.6), 0.8 * dark_k))
+				p.hatch(piece, 0.03, -0.75, p.inner_w(0.7), Color(ink, 0.6 * dark_k))
+				p.stipple(piece, 90, 0.012, Color(ink, 0.6), key + int(sx * 3.0))
+		# cheekbone contour, the temporal line, the canine ridge, the cheekbone light
+		p.stroke(NbPainter.smooth_line(PackedVector2Array([Vector2(0.5 * sx, 0.1), Vector2(0.72 * sx, 0.16), Vector2(0.62 * sx, 0.3), Vector2(0.46 * sx, 0.34)]), 2), p.inner_w(1.8), ink)
+		p.stroke(NbPainter.smooth_line(PackedVector2Array([Vector2(0.48 * sx, -0.8), Vector2(0.66 * sx, -0.5), Vector2(0.68 * sx, -0.18), Vector2(0.62 * sx, 0.02)]), 2), p.inner_w(1.1), Color(ink, 0.8))
+		p.stroke(NbPainter.smooth_line(PackedVector2Array([Vector2(0.12 * sx, 0.4), Vector2(0.22 * sx, 0.44), Vector2(0.3 * sx, 0.5)]), 1), p.inner_w(1.0), ink)
+		p.stroke(NbPainter.smooth_line(PackedVector2Array([Vector2(0.36 * sx, 0.16), Vector2(0.62 * sx, 0.14)]), 1), p.inner_w(1.6), Color(NbPainter.tone(bone, 1.6), 0.9 if sx < 0.0 else 0.5))
+	# forehead light pool and glint
+	p.fill1(NbPainter.oval(Vector2(-0.3, -0.64), Vector2(0.3, 0.18), 24, -0.35), Color(NbPainter.tone(bone, 1.6), 0.75))
+	p.fill1(NbPainter.oval(Vector2(-0.4, -0.74), Vector2(0.09, 0.05), 16, -0.5), Color(NbPainter.HOT, 0.9))
+	# cracks and circuit traces etched into the bone
+	var inner: Array[PackedVector2Array] = NbPainter.offset(cranium, -0.05)
+	var etch: PackedVector2Array = inner[0] if not inner.is_empty() else cranium
+	var trace_side: float = 1.0 if NbHash.unit(key, 5) < 0.6 else -1.0
+	for i in 9:
+		var st := Vector2(trace_side * NbHash.range_f(key, 40 + i, 0.08, 0.72), NbHash.range_f(key, 50 + i, -0.94, -0.36))
+		var head: float = (-PI * 0.5 + trace_side * NbHash.range_f(key, 60 + i, 0.3, 1.2)) if i % 3 != 2 else (PI * 0.5 + trace_side * 0.5)
+		p.trace(etch, st, head, NbHash.range_f(key, 70 + i, 0.4, 0.8), col2, key * 13 + i)
+	for i in 4:
+		var cs := Vector2(-trace_side * NbHash.range_f(key, 80 + i, 0.0, 0.6), NbHash.range_f(key, 85 + i, -1.0, -0.5))
+		p.cracks(cranium, cs, PI * 0.5 + _j(key, 20 + i, 0.7), NbHash.range_f(key, 88 + i, 0.45, 0.8), bone, key * 7 + i)
+	# brow ridges, deep angular sockets (with a glow by seed), the nasal cavity
+	var sock_r := NbPainter.smooth(PackedVector2Array([
+		Vector2(0.07, -0.26), Vector2(0.28, -0.38), Vector2(0.56, -0.38), Vector2(0.64, -0.2), Vector2(0.56, 0.02), Vector2(0.36, 0.12),
+		Vector2(0.16, 0.08), Vector2(0.07, -0.06),
+	]), 1)
+	var glow_eyes: bool = NbHash.unit(key, 6) < 0.6
+	for sx in [1.0, -1.0]:
+		var sock: PackedVector2Array = sock_r if sx > 0.0 else NbPainter.mirror(sock_r)
+		var brow := PackedVector2Array([Vector2(0.04 * sx, -0.4), Vector2(0.3 * sx, -0.5), Vector2(0.62 * sx, -0.42), Vector2(0.66 * sx, -0.3), Vector2(0.3 * sx, -0.36), Vector2(0.06 * sx, -0.3)])
+		p.fill1(brow, Color(NbPainter.tone(bone, 1.2 if sx < 0.0 else 0.0), 0.85))
+		p.fill(NbPainter.offset(sock, p.outer_w(0.9)), ink)
+		p.fill1(sock, NbPainter.tone(bone, -4.0))
+		p.fill(NbPainter.band(sock, NbPainter.LIGHT * 0.06), Color(NbPainter.tone(bone, -2.0), 0.35))
+		for core in NbPainter.offset(NbPainter.moved(sock, NbPainter.LIGHT * 0.02), -0.05):
+			p.fill1(core, ink)
+		if glow_eyes:
+			var e := Vector2(0.34 * sx, -0.08)
+			p.glow(e, 0.14, col2, 0.45)
+			p.disc(e, 0.05, col2)
+			p.disc(e + Vector2(-0.014, -0.014), 0.02, NbPainter.HOT)
+	var nose := NbPainter.smooth(NbPainter.sym(PackedVector2Array([Vector2(0.0, 0.08), Vector2(0.08, 0.16), Vector2(0.13, 0.32), Vector2(0.07, 0.39), Vector2(0.0, 0.34)])), 1)
+	p.fill(NbPainter.offset(nose, p.outer_w(0.6)), ink)
+	p.recess(nose, bone, 0.07)
+	p.stroke(PackedVector2Array([Vector2(0.0, 0.2), Vector2(0.0, 0.35)]), p.inner_w(1.6), NbPainter.tone(bone, -1.0))
+	# upper teeth over the mouth
+	for i in 8:
+		var t: float = (float(i) - 3.5) / 3.8
+		var x: float = 0.34 * sin(t * PI * 0.5)
+		var tw: float = 0.085 * (1.0 - 0.38 * absf(t))
+		var upper := NbPainter.smooth(NbPainter.cut_rect(Rect2(x - tw * 0.5, 0.49, tw, 0.16 - 0.04 * absf(t)), tw * 0.32), 1)
+		p.plate(upper, NbPainter.tone(bone, -0.3 * absf(t)), 0.045, 0.45)
+	p.seam(PackedVector2Array([Vector2(-0.38, 0.49), Vector2(0.38, 0.49)]), bone)
+	# sutures on the dome, grit
+	p.seam(NbPainter.smooth_line(PackedVector2Array([Vector2(0.0, -1.0), Vector2(0.05, -0.88), Vector2(-0.03, -0.76), Vector2(0.03, -0.62), Vector2(-0.01, -0.52)]), 1), bone)
+	p.stipple(cranium, 140, 0.01, Color(NbPainter.tone(bone, -2.4), 0.7), key + 17)
+	p.overspray(30, 0.95, 1.12, bone, key)
+
+
+# --- ROBOT HEADS -----------------------------------------------------------------------------------
+
+## A robot head; the design (sentinel, boxer, raptor) comes from `key`, proportions vary with it.
+static func robot(p: NbPainter, col: Color, col2: Color, key: int) -> void:
+	match NbHash.index(key, 3, ROBOT_DESIGNS):
+		0:
+			_sentinel(p, col, col2, key)
+		1:
+			_boxer(p, col, col2, key)
+		_:
+			_raptor(p, col, col2, key)
+	p.overspray(22, 0.98, 1.12, col, key)
+
+
+## Sentinel: crested helmet, swept ear fins, V brow over angular glowing eyes, a lit faceplate with a grille, cheek armour, cables.
+static func _sentinel(p: NbPainter, col: Color, col2: Color, key: int) -> void:
+	var metal: Color = METAL.lerp(col, METAL_TINT)
+	var fin_h: float = _j(key, 1, 0.08)
+	# the neck under the jaw
+	for i in 3:
+		var y: float = 0.6 + 0.12 * float(i)
+		p.plate(NbPainter.cut_rect(Rect2(-0.24 + 0.03 * float(i), y, 0.48 - 0.06 * float(i), 0.1), 0.03), NbPainter.tone(metal, -0.4), 0.03, 0.6)
+	# ear fins and ear pods
+	for sx in [-1.0, 1.0]:
+		var fin := PackedVector2Array([Vector2(0.62 * sx, -0.34), Vector2(0.9 * sx, -0.98 + fin_h), Vector2(0.96 * sx, -0.86 + fin_h), Vector2(0.84 * sx, -0.3)])
+		p.plate(fin, col, 0.06, 0.8)
+		var pod := NbPainter.cut_rect(Rect2(minf(0.6 * sx, 0.86 * sx), -0.42, 0.26, 0.56), 0.06)
+		p.plate(pod, metal, 0.07, 0.8)
+		for i in 3:
+			p.seam(PackedVector2Array([Vector2(0.64 * sx, -0.28 + 0.14 * float(i)), Vector2(0.82 * sx, -0.28 + 0.14 * float(i))]), metal)
+	# helmet shell
+	var helm := NbPainter.smooth(NbPainter.sym(PackedVector2Array([
+		Vector2(0.0, -0.84), Vector2(0.34, -0.8), Vector2(0.58, -0.62), Vector2(0.68, -0.34), Vector2(0.68, 0.06), Vector2(0.6, 0.38),
+		Vector2(0.4, 0.56), Vector2(0.0, 0.6),
+	])), 1)
+	p.plate(helm, col, 0.2)
+	p.seam(NbPainter.smooth_line(PackedVector2Array([Vector2(-0.5, -0.62), Vector2(-0.2, -0.5), Vector2(0.2, -0.5), Vector2(0.5, -0.62)]), 2), col)
+	# crest
+	var crest := PackedVector2Array([Vector2(0.0, -1.04 - fin_h * 0.5), Vector2(0.11, -0.7), Vector2(0.09, -0.4), Vector2(-0.09, -0.4), Vector2(-0.11, -0.7)])
+	p.plate(crest, NbPainter.tone(col, 0.6), 0.05, 0.8)
+	p.seam(PackedVector2Array([Vector2(0.0, -0.95), Vector2(0.0, -0.44)]), col)
+	# brow V and the eyes under it
+	var brow := NbPainter.sym(PackedVector2Array([Vector2(0.0, -0.22), Vector2(0.22, -0.32), Vector2(0.62, -0.42), Vector2(0.64, -0.26), Vector2(0.22, -0.14), Vector2(0.0, -0.06)]))
+	var visor := NbPainter.sym(PackedVector2Array([Vector2(0.0, -0.08), Vector2(0.6, -0.28), Vector2(0.58, 0.04), Vector2(0.0, 0.08)]))
+	p.recess(visor, metal, 0.06)
+	for sx in [-1.0, 1.0]:
+		var eye := PackedVector2Array([Vector2(0.12 * sx, -0.06), Vector2(0.5 * sx, -0.2), Vector2(0.48 * sx, -0.06), Vector2(0.16 * sx, 0.02)])
+		_lit_eye(p, eye, col2, 0.035)
+	p.plate(brow, NbPainter.tone(col, -0.3), 0.06, 0.9)
+	# cheek armour with vents
+	for sx in [-1.0, 1.0]:
+		var ch := PackedVector2Array([Vector2(0.3 * sx, 0.1), Vector2(0.62 * sx, 0.02), Vector2(0.58 * sx, 0.34), Vector2(0.34 * sx, 0.5)])
+		p.plate(ch, NbPainter.tone(col, -0.5), 0.07, 0.8)
+		for i in 3:
+			var y: float = 0.16 + 0.09 * float(i)
+			p.recess(PackedVector2Array([Vector2(0.4 * sx, y), Vector2(0.54 * sx, y - 0.03), Vector2(0.54 * sx, y + 0.01), Vector2(0.4 * sx, y + 0.04)]), col, 0.015)
+		p.bolt(Vector2(0.56 * sx, 0.07), 0.028, metal)
+	# faceplate with the grille
+	var face := NbPainter.sym(PackedVector2Array([Vector2(0.0, 0.04), Vector2(0.18, 0.08), Vector2(0.3, 0.22), Vector2(0.26, 0.52), Vector2(0.14, 0.68), Vector2(0.0, 0.72)]))
+	p.plate(face, NbPainter.tone(metal, 1.2), 0.08)
+	for i in 3:
+		var y: float = 0.26 + 0.11 * float(i)
+		p.recess(NbPainter.cut_rect(Rect2(-0.17 + 0.02 * float(i), y, 0.34 - 0.04 * float(i), 0.05), 0.015), metal, 0.02)
+	p.seam(PackedVector2Array([Vector2(0.0, -0.06), Vector2(0.0, 0.2)]), metal)
+	p.stipple(helm, 60, 0.01, Color(NbPainter.INK, 0.35), key + 5)
+
+
+## Boxer: a heavy bevelled box head, two lens eyes (one bigger), speaker grille mouth, ear pods, antenna, rivets, neck rings.
+static func _boxer(p: NbPainter, col: Color, col2: Color, key: int) -> void:
+	var metal: Color = METAL.lerp(col, METAL_TINT)
+	var big_eye: float = 1.0 if NbHash.unit(key, 7) < 0.5 else -1.0
+	# neck and cables
+	for i in 3:
+		var y: float = 0.58 + 0.12 * float(i)
+		p.plate(NbPainter.cut_rect(Rect2(-0.26 + 0.03 * float(i), y, 0.52 - 0.06 * float(i), 0.1), 0.03), NbPainter.tone(metal, -0.4), 0.03, 0.6)
+	for sx in [-1.0, 1.0]:
+		var cab := NbPainter.smooth_line(PackedVector2Array([Vector2(0.3 * sx, 0.56), Vector2(0.5 * sx, 0.8), Vector2(0.62 * sx, 1.04)]), 2)
+		p.stroke(cab, 0.1, NbPainter.INK)
+		p.stroke(cab, 0.065, NbPainter.tone(col2, -1.2))
+		p.stroke(NbPainter.moved(cab, Vector2(-0.015, -0.01)), 0.018, NbPainter.tone(col2, 0.5))
+	# antennae
+	var ant_x: float = _j(key, 3, 0.25)
+	p.stroke(PackedVector2Array([Vector2(ant_x, -0.66), Vector2(ant_x, -1.0)]), 0.06, NbPainter.INK)
+	p.stroke(PackedVector2Array([Vector2(ant_x, -0.66), Vector2(ant_x, -0.98)]), 0.03, NbPainter.tone(metal, 1.0))
+	p.glow(Vector2(ant_x, -1.0), 0.12, col2, 0.4)
+	p.plate(NbPainter.oval(Vector2(ant_x, -1.0), Vector2(0.06, 0.06), 16), col2, 0.03, 0.6)
+	if NbHash.unit(key, 8) < 0.6:
+		var x2: float = 0.42 * (1.0 if ant_x < 0.0 else -1.0)
+		p.stroke(PackedVector2Array([Vector2(x2, -0.66), Vector2(x2 * 1.15, -0.86)]), 0.05, NbPainter.INK)
+		p.stroke(PackedVector2Array([Vector2(x2, -0.66), Vector2(x2 * 1.15, -0.85)]), 0.022, NbPainter.tone(metal, 1.0))
+		p.bolt(Vector2(x2 * 1.15, -0.88), 0.035, col)
+	# ear pods
+	for sx in [-1.0, 1.0]:
+		p.plate(NbPainter.oval(Vector2(0.8 * sx, -0.08), Vector2(0.16, 0.24), 24), NbPainter.tone(col, -0.4), 0.06, 0.8)
+		p.recess(NbPainter.oval(Vector2(0.82 * sx, -0.08), Vector2(0.07, 0.13), 18), col, 0.025)
+		p.bolt(Vector2(0.82 * sx, -0.08), 0.03, metal)
+	# the head box
+	var w: float = 0.7 + _j(key, 4, 0.04)
+	var head := NbPainter.cut_rect(Rect2(-w, -0.72, w * 2.0, 1.32), 0.16)
+	p.plate(head, col, 0.22)
+	p.seam(PackedVector2Array([Vector2(-w + 0.1, -0.54), Vector2(w - 0.1, -0.54)]), col)
+	for i in 6:
+		var x: float = lerpf(-w + 0.16, w - 0.16, float(i) / 5.0)
+		p.bolt(Vector2(x, -0.63), 0.022, metal)
+	# eye panel and lens eyes
+	var panel := NbPainter.cut_rect(Rect2(-w + 0.12, -0.44, (w - 0.12) * 2.0, 0.42), 0.06)
+	p.recess(panel, metal, 0.05)
+	for sx in [-1.0, 1.0]:
+		var big: bool = sx == big_eye
+		var r: float = 0.19 if big else 0.14
+		var c := Vector2(0.3 * sx, -0.23)
+		p.plate(NbPainter.oval(c, Vector2(r, r), 28), NbPainter.tone(metal, 0.8), 0.05, 0.8)
+		p.recess(NbPainter.oval(c, Vector2(r * 0.72, r * 0.72), 24), metal, r * 0.2)
+		p.glow(c, r * 0.9, col2, 0.35)
+		p.disc(c, r * 0.48, col2)
+		p.disc(c, r * 0.22, NbPainter.tone(col2, 2.0))
+		p.disc(c + NbPainter.LIGHT * r * 0.45, r * 0.12, NbPainter.HOT)
+	# mouth grille
+	var grille := NbPainter.cut_rect(Rect2(-0.4, 0.1, 0.8, 0.36), 0.05)
+	p.plate(grille, NbPainter.tone(metal, 0.6), 0.05, 0.8)
+	for row in 3:
+		for c2 in 7:
+			var hc := Vector2(-0.3 + 0.1 * float(c2), 0.18 + 0.1 * float(row))
+			p.recess(NbPainter.oval(hc, Vector2(0.03, 0.03), 10), metal, 0.012)
+	# panel seams, scratches and grit
+	for sx in [-1.0, 1.0]:
+		p.seam(PackedVector2Array([Vector2((w - 0.08) * sx, -0.4), Vector2((w - 0.08) * sx, 0.44)]), col)
+		p.bolt(Vector2((w - 0.1) * sx, 0.5), 0.028, metal)
+	for i in 4:
+		var a := Vector2(NbHash.range_f(key, 120 + i, -0.6, 0.6), NbHash.range_f(key, 125 + i, -0.5, 0.5))
+		p.stroke(PackedVector2Array([a, a + Vector2(0.12, -0.05)]), p.inner_w(0.8), Color(NbPainter.tone(col, 2.0), 0.7))
+	p.stipple(head, 80, 0.01, Color(NbPainter.INK, 0.35), key + 9)
+
+
+## Raptor: a swept, pointed head with back-swept horn blades, a crest ridge, stacked slit eyes, layered cheek plates, chin vents.
+static func _raptor(p: NbPainter, col: Color, col2: Color, key: int) -> void:
+	var metal: Color = METAL.lerp(col, METAL_TINT)
+	var horn: float = _j(key, 5, 0.08)
+	for sx in [-1.0, 1.0]:
+		var bl := PackedVector2Array([Vector2(0.36 * sx, -0.6), Vector2(0.98 * sx, -1.0 - horn), Vector2(0.7 * sx, -0.5), Vector2(0.6 * sx, -0.3)])
+		p.plate(bl, NbPainter.tone(col2, -0.3), 0.06, 0.8)
+		p.seam(PackedVector2Array([Vector2(0.44 * sx, -0.56), Vector2(0.88 * sx, -0.94 - horn)]), col2)
+		var intake := NbPainter.cut_rect(Rect2(minf(0.56 * sx, 0.8 * sx), -0.2, 0.24, 0.36), 0.05)
+		p.plate(intake, metal, 0.05, 0.8)
+		for i in 4:
+			p.seam(PackedVector2Array([Vector2(0.6 * sx, -0.12 + 0.08 * float(i)), Vector2(0.76 * sx, -0.12 + 0.08 * float(i))]), metal)
+	var head := NbPainter.sym(PackedVector2Array([
+		Vector2(0.0, -0.9), Vector2(0.22, -0.78), Vector2(0.5, -0.54), Vector2(0.64, -0.22), Vector2(0.6, 0.12), Vector2(0.42, 0.42),
+		Vector2(0.18, 0.84), Vector2(0.0, 0.96),
+	]))
+	p.plate(head, col, 0.22)
+	var ridge := NbPainter.sym(PackedVector2Array([Vector2(0.0, -0.98), Vector2(0.08, -0.8), Vector2(0.07, -0.3), Vector2(0.0, -0.22)]))
+	p.plate(ridge, NbPainter.tone(col, 0.7), 0.04, 0.7)
+	# eye band and stacked slit eyes
+	var band := NbPainter.sym(PackedVector2Array([Vector2(0.0, -0.34), Vector2(0.56, -0.42), Vector2(0.6, -0.12), Vector2(0.0, -0.06)]))
+	p.recess(band, metal, 0.05)
+	var quad: bool = NbHash.unit(key, 9) < 0.5
+	for sx in [-1.0, 1.0]:
+		var e1 := PackedVector2Array([Vector2(0.08 * sx, -0.18), Vector2(0.5 * sx, -0.36), Vector2(0.46 * sx, -0.26), Vector2(0.1 * sx, -0.12)])
+		_lit_eye(p, e1, col2, 0.025)
+		if quad:
+			var e2 := PackedVector2Array([Vector2(0.24 * sx, -0.14), Vector2(0.52 * sx, -0.22), Vector2(0.5 * sx, -0.16), Vector2(0.26 * sx, -0.1)])
+			_lit_eye(p, e2, col2, 0.015)
+	# layered cheek plates
+	for sx in [-1.0, 1.0]:
+		for i in 3:
+			var y: float = 0.0 + 0.15 * float(i)
+			var pl := PackedVector2Array([Vector2((0.14 + 0.03 * float(i)) * sx, y), Vector2((0.58 - 0.08 * float(i)) * sx, y - 0.04), Vector2((0.52 - 0.1 * float(i)) * sx, y + 0.14), Vector2((0.18 + 0.02 * float(i)) * sx, y + 0.18)])
+			p.plate(pl, NbPainter.tone(col, -0.25 * float(i + 1)), 0.05, 0.6)
+	# chin with vents
+	var chin := NbPainter.sym(PackedVector2Array([Vector2(0.0, 0.46), Vector2(0.14, 0.5), Vector2(0.1, 0.86), Vector2(0.0, 0.94)]))
+	p.plate(chin, NbPainter.tone(metal, 1.0), 0.05, 0.7)
+	for i in 4:
+		var y: float = 0.54 + 0.08 * float(i)
+		p.recess(NbPainter.cut_rect(Rect2(-0.08 + 0.01 * float(i), y, 0.16 - 0.02 * float(i), 0.04), 0.01), metal, 0.012)
+	p.seam(NbPainter.smooth_line(PackedVector2Array([Vector2(-0.46, -0.5), Vector2(0.0, -0.62), Vector2(0.46, -0.5)]), 2), col)
+	for sx in [-1.0, 1.0]:
+		p.bolt(Vector2(0.5 * sx, 0.08), 0.026, metal)
+	p.stipple(head, 70, 0.01, Color(NbPainter.INK, 0.35), key + 11)
+
+
+# --- MECH MASK -------------------------------------------------------------------------------------
+
+## A mech battle mask: an armoured dome with a blade crest (by seed), side armour blocks with sensor rods, a heavy brow over a
+## visor with angular eyes, a lit faceplate with a vented muzzle, segmented cheek tubes and a pointed chin guard.
+static func mech(p: NbPainter, col: Color, col2: Color, key: int) -> void:
+	var metal: Color = METAL.lerp(col, METAL_TINT)
+	var ink: Color = NbPainter.INK
+	var crest: bool = NbHash.unit(key, 4) < 0.65
+	var rod_h: float = _j(key, 6, 0.1)
+	# side armour blocks with sensor rods (behind the dome)
+	for sx in [-1.0, 1.0]:
+		var rod_top := Vector2(0.84 * sx, -0.92 + rod_h)
+		p.stroke(PackedVector2Array([Vector2(0.8 * sx, -0.4), rod_top]), 0.07, ink)
+		p.stroke(PackedVector2Array([Vector2(0.8 * sx, -0.4), rod_top]), 0.03, NbPainter.tone(metal, 1.2))
+		p.glow(rod_top, 0.08, col2, 0.5)
+		p.disc(rod_top, 0.03, col2)
+		var block := NbPainter.cut_rect(Rect2(minf(0.62 * sx, 0.94 * sx), -0.5, 0.32, 0.7), 0.08)
+		p.plate(block, NbPainter.tone(col, -0.5), 0.08, 0.9)
+		for i in 4:
+			var y: float = -0.36 + 0.12 * float(i)
+			p.recess(NbPainter.cut_rect(Rect2(minf(0.7 * sx, 0.88 * sx), y, 0.18, 0.05), 0.012), col, 0.016)
+	# the dome
+	var helm := NbPainter.smooth(NbPainter.sym(PackedVector2Array([
+		Vector2(0.0, -0.9), Vector2(0.34, -0.86), Vector2(0.58, -0.7), Vector2(0.7, -0.44), Vector2(0.72, -0.12), Vector2(0.64, 0.12),
+		Vector2(0.0, 0.12),
+	])), 1)
+	p.plate(helm, col, 0.24)
+	p.seam(NbPainter.smooth_line(PackedVector2Array([Vector2(-0.68, -0.3), Vector2(0.0, -0.42), Vector2(0.68, -0.3)]), 2), col)
+	for sx in [-1.0, 1.0]:
+		p.seam(NbPainter.smooth_line(PackedVector2Array([Vector2(0.14 * sx, -0.86), Vector2(0.3 * sx, -0.62), Vector2(0.36 * sx, -0.38)]), 2), col)
+		p.bolt(Vector2(0.56 * sx, -0.5), 0.03, metal)
+		p.bolt(Vector2(0.62 * sx, -0.18), 0.03, metal)
+	if crest:
+		var bl := NbPainter.sym(PackedVector2Array([Vector2(0.0, -1.08), Vector2(0.07, -0.9), Vector2(0.11, -0.56), Vector2(0.0, -0.48)]))
+		p.plate(bl, col2, 0.05, 0.9)
+		p.seam(PackedVector2Array([Vector2(0.0, -1.0), Vector2(0.0, -0.54)]), col2)
+	else:
+		p.plate(NbPainter.cut_rect(Rect2(-0.1, -0.9, 0.2, 0.46), 0.04), NbPainter.tone(col, 0.5), 0.05, 0.8)
+	p.plate(NbPainter.oval(Vector2(0.0, -0.5), Vector2(0.1, 0.08), 18), NbPainter.tone(metal, 1.0), 0.03, 0.7)
+	p.glow(Vector2(0.0, -0.5), 0.06, col2, 0.5)
+	# the faceplate
+	var face := NbPainter.sym(PackedVector2Array([Vector2(0.0, -0.32), Vector2(0.54, -0.32), Vector2(0.58, 0.04), Vector2(0.46, 0.4), Vector2(0.22, 0.66), Vector2(0.0, 0.72)]))
+	p.plate(face, NbPainter.tone(metal, 1.1), 0.16)
+	var visor := NbPainter.sym(PackedVector2Array([Vector2(0.0, -0.24), Vector2(0.52, -0.26), Vector2(0.5, -0.02), Vector2(0.0, 0.04)]))
+	p.recess(visor, metal, 0.05)
+	for sx in [-1.0, 1.0]:
+		var eye := PackedVector2Array([Vector2(0.1 * sx, -0.1), Vector2(0.46 * sx, -0.2), Vector2(0.42 * sx, -0.06), Vector2(0.12 * sx, -0.02)])
+		_lit_eye(p, eye, col2, 0.03)
+	var brow := NbPainter.sym(PackedVector2Array([Vector2(0.0, -0.4), Vector2(0.62, -0.38), Vector2(0.6, -0.24), Vector2(0.14, -0.2), Vector2(0.0, -0.12)]))
+	p.plate(brow, NbPainter.tone(col, -0.3), 0.06, 0.9)
+	# cheek tubes from the muzzle to the side blocks
+	for sx in [-1.0, 1.0]:
+		var tube := NbPainter.smooth_line(PackedVector2Array([Vector2(0.18 * sx, 0.36), Vector2(0.5 * sx, 0.34), Vector2(0.72 * sx, 0.14)]), 2)
+		p.stroke(tube, 0.15, ink)
+		p.stroke(tube, 0.11, NbPainter.tone(metal, -0.4))
+		p.stroke(NbPainter.moved(tube, Vector2(-0.015, -0.025)), 0.03, NbPainter.tone(metal, 1.4))
+		for i in range(1, tube.size() - 1, 2):
+			var q: Vector2 = tube[i]
+			p.stroke(PackedVector2Array([q + Vector2(0.0, -0.055), q + Vector2(0.0, 0.055)]), p.inner_w(1.2), ink)
+	# the muzzle: vents set in a recess, and the chin guard
+	var muzzle := NbPainter.cut_rect(Rect2(-0.24, 0.12, 0.48, 0.34), 0.06)
+	p.plate(muzzle, NbPainter.tone(metal, 0.3), 0.06, 0.8)
+	for i in 5:
+		var x: float = -0.16 + 0.08 * float(i)
+		p.recess(NbPainter.cut_rect(Rect2(x - 0.025, 0.17, 0.05, 0.24 - 0.04 * absf(float(i) - 2.0)), 0.012), metal, 0.014)
+	var chin := NbPainter.sym(PackedVector2Array([Vector2(0.0, 0.48), Vector2(0.22, 0.52), Vector2(0.14, 0.74), Vector2(0.0, 0.86)]))
+	p.plate(chin, NbPainter.tone(metal, 0.6), 0.07, 0.9)
+	p.seam(PackedVector2Array([Vector2(0.0, 0.52), Vector2(0.0, 0.8)]), metal)
+	p.stipple(helm, 80, 0.01, Color(ink, 0.35), key + 13)
+	p.overspray(22, 0.98, 1.12, col, key)
