@@ -4715,3 +4715,7 @@ _(Claude Code: add questions here instead of guessing on design.)_
 ## 2026-11-26 Designer ruling: NB1e ruling (sixth notebook round, NB1f)
 - Verbatim: "1. The base color of the cover is just black. Composition notebook black and white marbling should be what it is 2. Images should be of varying sizes 3. No lone letters 4. Make the binding a bit bigger"
 - Applied as: procedural black-and-white composition marble base; painted images in big / mid / small sizes; no single-letter tags; binding about x1.6-1.8 of the original; density between NB1d and NB1e.
+
+## 2026-11-26 Designer ruling: NB1f ruling (seventh notebook round, NB1g)
+- Verbatim: "Another round. Beside your fixes, ensure drips are attached to the letter, look at the drips under the A in ARCHIVE and how they arent attached. Wondering if we just make the drip effect a shader pass instead so it can act on a per pixel basis. Your call on best way to achieve the result. Also on the drips make the drops a little smaller still"
+- Orchestrator's call (delegated by the designer): drips become a per-pixel shader pass over the rendered title, so a drip only starts under letter pixels (always attached). Plus fine composition-marble grain and a big painted anchor on every cover.
