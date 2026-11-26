@@ -15,6 +15,10 @@ func before_all() -> void:
 	C = TakeoverContent.shared()
 
 
+func after_each() -> void:
+	TakeoverFightConfig.proto_replay = false
+
+
 static func read_json(p: String) -> Variant:
 	var f := FileAccess.open(p, FileAccess.READ)
 	assert(f != null, "missing fixture " + p)
@@ -22,6 +26,7 @@ static func read_json(p: String) -> Variant:
 
 
 func test_generator_golden_matches_every_row() -> void:
+	TakeoverFightConfig.proto_replay = true  # PNB1: the page's street is the prototype golden shape
 	var rows: Array = (read_json(GEN) as Dictionary)["rows"]
 	var bad: int = 0
 	var kinds: Dictionary = {}
@@ -41,6 +46,7 @@ func test_generator_golden_matches_every_row() -> void:
 
 
 func test_campaign_streets_generate_from_the_run_seed() -> void:
+	TakeoverFightConfig.proto_replay = true  # PNB1
 	var n: int = 0
 	for p in CAMPAIGNS:
 		var fx: Dictionary = read_json(p)
@@ -54,6 +60,50 @@ func test_campaign_streets_generate_from_the_run_seed() -> void:
 			assert_eq(_diff(got, snap["street"]), "", "%s street at move %d" % [p.get_file(), int(sx["at"])])
 			n += 1
 	assert_gt(n, 35, "campaign streets checked")
+
+
+## PNB1 (NR1): the branching street. Start rooms as configured, 1-2 links per room, no two links cross, every room is reached from
+## a start and reaches the boss room, one boss room in the last layer, deterministic from the seed.
+func test_branching_street_shape() -> void:
+	var bc: StreetBranchConfigData = StreetBranchConfigData.shipped()
+	var forked: int = 0
+	for seed in range(1, 121):
+		for boss in [false, true]:
+			var depth: int = C.lv("hqDepth") if boss else 0
+			var s: StreetState = StreetGenerator.generate(seed * 7919, 2, StreetGenerator.options(depth, boss), C)
+			var tag: String = "seed %d boss %s" % [seed, str(boss)]
+			assert_eq((s.layers[0] as Array).size(), bc.starts, "start rooms " + tag)
+			assert_eq((s.layers[s.depth - 1] as Array).size(), 1, "one last room " + tag)
+			var reach: Dictionary = {}
+			for n in s.layers[0]:
+				reach[(n as StreetNodeState).id] = true
+			var back: Dictionary = {}
+			for l in s.depth - 1:
+				for n in s.layers[l]:
+					var nd: StreetNodeState = n
+					assert_between(nd.links.size(), 1, bc.max_links, "links of %d %s" % [nd.id, tag])
+					if nd.links.size() > 1:
+						forked += 1
+					for id in nd.links:
+						back[id] = true
+						if reach.has(nd.id):
+							reach[id] = true
+				# no crossing: for two links, the later start room never ends on an earlier room
+				var pairs: Array = []
+				for n in s.layers[l]:
+					for id in (n as StreetNodeState).links:
+						pairs.append([(n as StreetNodeState).idx, s.node(id).idx])
+				for p in pairs:
+					for q in pairs:
+						assert_false(int(p[0]) < int(q[0]) and int(p[1]) > int(q[1]), "links cross in layer %d %s" % [l + 1, tag])
+			for l in range(1, s.depth):
+				for n in s.layers[l]:
+					assert_true(back.has((n as StreetNodeState).id), "room %d has a link in %s" % [(n as StreetNodeState).id, tag])
+					assert_true(reach.has((n as StreetNodeState).id), "room %d is reached from a start %s" % [(n as StreetNodeState).id, tag])
+			assert_eq((s.layers[s.depth - 1][0] as StreetNodeState).type, StreetNodeState.T_BOSS if boss else StreetNodeState.T_RACK)
+			var again: StreetState = StreetGenerator.generate(seed * 7919, 2, StreetGenerator.options(depth, boss), C)
+			assert_eq(again.street_digest(), s.street_digest(), "same seed, same street " + tag)
+	assert_gt(forked, 200, "streets do fork")
 
 
 func test_boss_wheel_exists_in_the_data() -> void:

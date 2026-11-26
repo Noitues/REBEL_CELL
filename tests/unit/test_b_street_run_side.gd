@@ -198,7 +198,8 @@ func _web_rules(st: StreetState) -> Array:
 ## moves. The rules-only hash (per seed: the stations' key / column / row / kind / id and the site keys; per netrun: the web's nodes
 ## (id, layer, idx, row, type, arch, tier, links, preview) and the node ids that hold a room) is the one measured with the parcel
 ## switch off on the same stack (identical with the parcel switch off and with all three switches off, checked 2026-11-18) and unchanged by the seating.
-const RULES_SHA := "d7493c7ec00174a1ded723bed5b410347d8aca9b3bd3db73130427ed5cfd8cda"
+## PNB1 (2026-11-25): re-pinned once for the branching street shape (3 start rooms, 1-2 links); still invariant under the seating.
+const RULES_SHA := "d6d7f616a2685761127c8479b5e9e7b51a4b9bc7bc8ea3015d2147d9fc15c850"
 
 
 func _rules_lines() -> PackedStringArray:

@@ -23,6 +23,8 @@ var contrast: float = -1.0
 var soften: float = -1.0
 var map_only: bool = false
 var hills: bool = false
+var legacy: bool = false  # PNB1: the page's street shape (the "before" of the branching street)
+var street_only: bool = false  # PNB1: the map shots are skipped; the street and street_mid only
 var game: BGame = null
 var done: Dictionary = {}
 
@@ -45,6 +47,11 @@ func _ready() -> void:
 			hills = true
 		elif a == "--map_only":
 			map_only = true
+		elif a == "--legacy":
+			legacy = true
+		elif a == "--street_only":
+			street_only = true
+	TakeoverFightConfig.proto_replay = legacy
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	game = load("res://scenes/b/b_game.tscn").instantiate()
 	add_child(game)
@@ -160,7 +167,8 @@ func _run() -> void:
 				if not done.has("map"):
 					done["map"] = true
 					game.refresh()
-					await _map_shots(gs)
+					if not street_only:
+						await _map_shots(gs)
 					if map_only:
 						get_tree().quit()
 						return

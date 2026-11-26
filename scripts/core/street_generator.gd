@@ -45,16 +45,25 @@ static func generate(seed: int, st: int, opt: Dictionary, C: TakeoverContent) ->
 	var smax: int = mini(ROWS, C.lv("streetMax"))
 	var smin: int = mini(smax, C.lv("streetMin"))
 	var rack_mid: int = C.lv("rackMid")
+	# PNB1 (NR1): every street but the prototype goldens' is a branching map (start rooms, 1-2 links, one boss room).
+	var branch: bool = not TakeoverFightConfig.proto_replay
+	var bc: StreetBranchConfigData = StreetBranchConfigData.shipped()
+	var prev_k: int = 0
 	for l in range(1, D + 1):
 		var k: int
 		if l == D:
 			k = 1
+		elif branch and l == 1:
+			k = clampi(bc.starts, 1, smax)
 		elif l == 1 or l == D - 1:
 			k = _ri(r, smin, mini(3, smax))
 		else:
 			k = _ri(r, smin, smax)
 		if l == rack_mid:
 			k = maxi(k, mini(3, smax))
+		if branch and l > 1 and l < D:
+			k = mini(k, bc.max_links * prev_k)  # every room of a layer needs a room behind it to link from
+		prev_k = k
 		var rows: Array = r.shuffle([0, 1, 2, 3]).slice(0, k)
 		IdSort.sort_ids(rows)
 		var L: Array = []
@@ -68,7 +77,10 @@ static func generate(seed: int, st: int, opt: Dictionary, C: TakeoverContent) ->
 			n.place = places[l - 1]
 			L.append(n)
 		s.layers.append(L)
-	_link(s, r, C)
+	if branch:
+		_link_branching(s, r, C, bc.max_links)
+	else:
+		_link(s, r, C)
 	_types(s, r, opt, C, boss)
 	_wheels(s, r, st, C, R, boss, seed, opt)
 	return s
@@ -139,6 +151,57 @@ static func _link(s: StreetState, r: ProtoRng, C: TakeoverContent) -> void:
 			var tgt: StreetNodeState = A[pk if pk >= 0 else int(order[0])]
 			tgt.links.append(m.id)
 			IdSort.sort_ids(tgt.links)
+
+
+## PNB1 (NR1): links between each pair of adjacent layers as a monotone staircase over the rooms by row: every room has 1 to
+## `max_links` links forward and at least one link back, no two links cross (so the map pen never draws an X), the last layer is
+## the one boss room. Each step of the walk is H (next room behind, same room ahead), D (both advance) or V (same room behind,
+## next room ahead; the extra link, taken with the linkExtraPct lever's chance). Draws on the street stream, ties by index.
+static func _link_branching(s: StreetState, r: ProtoRng, C: TakeoverContent, max_links: int) -> void:
+	var extra: int = C.lv("linkExtraPct")
+	for l in s.depth - 1:
+		var A: Array = s.layers[l]
+		var B: Array = s.layers[l + 1]
+		var na: int = A.size()
+		var nb: int = B.size()
+		var i: int = 0
+		var j: int = 0
+		var deg: int = 1
+		var pairs: Array = [[0, 0]]
+		while i < na - 1 or j < nb - 1:
+			var moves: Array = []
+			if j < nb - 1 and deg < max_links and _reach_ok(na - 1 - i, nb - 1 - (j + 1), deg + 1, max_links):
+				moves.append("V")
+			if i < na - 1:
+				if _reach_ok(na - 2 - i, nb - 1 - j, 1, max_links):
+					moves.append("H")
+				if j < nb - 1 and _reach_ok(na - 2 - i, nb - 2 - j, 1, max_links):
+					moves.append("D")
+			var mv: String
+			if moves.has("V") and _chance(r, extra):
+				mv = "V"
+			else:
+				var rest: Array = moves.filter(func(m: String) -> bool: return m != "V")
+				mv = String(rest[_ri(r, 0, rest.size() - 1)]) if not rest.is_empty() else "V"
+			match mv:
+				"V":
+					j += 1
+					deg += 1
+				"H":
+					i += 1
+					deg = 1
+				_:
+					i += 1
+					j += 1
+					deg = 1
+			pairs.append([i, j])
+		for p in pairs:
+			(A[int(p[0])] as StreetNodeState).links.append((B[int(p[1])] as StreetNodeState).id)
+
+
+## True when `a` more rooms behind and `b` more rooms ahead can still be walked from a room that already has `deg` links.
+static func _reach_ok(a: int, b: int, deg: int, max_links: int) -> bool:
+	return a >= 0 and b >= 0 and b <= (max_links - deg) + max_links * a
 
 
 static func _free(s: StreetState, l: int) -> Array:
