@@ -18,6 +18,11 @@ var _saved: Dictionary = {}
 func before_all() -> void:
 	K = RaidContent.shared()
 	fx = JSON.parse_string(FileAccess.get_file_as_string(FIX))
+	TakeoverFightConfig.proto_replay = true  # PRT1: the golden moves were recorded under the prototype draw rule
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false
 
 
 func before_each() -> void:
