@@ -14,6 +14,9 @@ var _flat: Dictionary = {}
 var _flat_line: Vector4 = Vector4.ZERO
 var _flat_cut: float = 0.0
 var _last_key: String = ""
+## PCN1: true while the jack's dive plays (CityZoomToRun): every building between the eye and the target street is hidden at once
+## (full melt at any focus), whatever the staged run's fixed classes.
+var dive_hide: bool = false
 var _skip_hidden: Dictionary = {}
 var _skip_flat: Dictionary = {}
 var _pillar_node: Node3D = null
@@ -256,13 +259,13 @@ func _occluders(cam: CityIsoCamera, ppb: float) -> void:
 		_apply({}, 0.0)
 		return
 	var amt := CityZoomOcclude.amount(_cfg, ppb) if _cfg.zr_occ_on else 0.0
-	if not _flat.is_empty():
-		amt = 1.0  # the netrun street (designer ruling): its foreground is gone at any focus, not melted by ppb
+	if not _flat.is_empty() or dive_hide:
+		amt = 1.0  # the netrun street (designer ruling): its foreground is gone at any focus, not melted by ppb; PCN1: and the whole dive
 	if amt <= 0.0:
 		_apply({}, 0.0)
 		return
 	# B-103: on the staged run the classes are the run's, fixed for the whole slide (no chunk rebuild from pose to pose)
-	var on_run := run_for(cam)
+	var on_run := run_for(cam) if not dive_hide else null
 	if on_run != null:
 		if _last_key != "run":
 			_last_key = "run"
@@ -270,7 +273,7 @@ func _occluders(cam: CityIsoCamera, ppb: float) -> void:
 		_apply(classes, amt)
 		return
 	var e := cam.eye()
-	var key := "%d_%d_%d_%d" % [roundi(e.x * 2.0), roundi(e.z * 2.0), roundi(cam.yaw_deg), roundi(cam.eye_distance())]
+	var key := ("D" if dive_hide else "") + "%d_%d_%d_%d" % [roundi(e.x * 2.0), roundi(e.z * 2.0), roundi(cam.yaw_deg), roundi(cam.eye_distance())]
 	if key != _last_key:
 		_last_key = key
 		var fr := frontage_of(cam, 0.0)
@@ -284,7 +287,28 @@ func _occluders(cam: CityIsoCamera, ppb: float) -> void:
 		for n: int in _flat:
 			if not classes.has(n) or int(classes[n]["cls"]) != CityZoomOcclude.Cls.HOST:
 				classes[n] = {"cls": CityZoomOcclude.Cls.OCCLUDER, "treat": CityZoomOcclude.Treat.HIDE, "dist": 0.0}
+		if dive_hide:
+			_hide_corridor(classes, e, fr["focus"], pgrid)
 	_apply(classes, amt)
+
+
+## PCN1: every prism whose centre lies within a window of the line from the eye to the target (plan view) and that is not a host
+## is hidden: the dive never flies through a tower between the camera and the street.
+func _hide_corridor(cl: Dictionary, eye: Vector3, focus: Vector3, grid: CityPrismGrid) -> void:
+	var e2 := Vector2(eye.x, eye.z)
+	var f2 := Vector2(focus.x, focus.z)
+	var win: float = _cfg.zr_window_bu + _cfg.lot_bu
+	var prisms: Array[Dictionary] = _view.model.prisms
+	var cand: PackedInt32Array = grid.near((e2 + f2) * 0.5, e2.distance_to(f2) * 0.5 + win) if grid != null else PackedInt32Array()
+	for i in cand.size():
+		var n: int = cand[i]
+		var pr: Dictionary = prisms[n]
+		if _hosts.has(int(pr["key"])):
+			continue
+		var c: Vector2 = pr["centre"]
+		var cp: Vector2 = Geometry2D.get_closest_point_to_segment(c, e2, f2)
+		if c.distance_to(cp) <= win and (cp.distance_to(f2) > _cfg.lot_bu * 0.5):
+			cl[n] = {"cls": CityZoomOcclude.Cls.OCCLUDER, "treat": CityZoomOcclude.Treat.HIDE, "dist": c.distance_to(e2)}
 
 
 func _apply(cl: Dictionary, amt: float) -> void:
