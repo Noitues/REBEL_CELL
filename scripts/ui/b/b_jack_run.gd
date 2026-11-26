@@ -1,17 +1,23 @@
 class_name BJackRun
 extends Node
-## Art lane B (transitions v6 T1 / T5, art/jack-6s): the Campaign B jack's map side on the real game screens, view only. Jack-in:
-## over the city map the Cell's terminal types the jack line, the binary rain falls, the terminal collapses to a dot (JackSequence's
-## street entry, ui_motion entry_terminal / entry_rain / entry_collapse); under the frozen frame the game switches to the netrun
-## street (`switch`), whose dive, REVEAL, MARK and ZOOM follow there (CityZoomToRun, BStreetMotion K_ENTRY). Jack-out: after the
-## street side has played backwards (BStreetMotion K_EXIT) and the select hold, the switch to the map runs under the street's last
-## frame, then the CRT opens, the rain rises and the line untypes (JackSequence.play_out). One press skips the map side
-## (MotionSkip); headless or reduce effects: the switch at once.
+## PCN1 (designer playtest 2026-11-24, CY5 / NR14): the Campaign B jack's map side, replacing the terminal, rain and collapse
+## (JackSequence stays for any other caller). View only.
+## Jack-in over the map (CY5 beats 1-4): the picked node stays; the grease pen wipes and every other site goes (`pcn1_wipe`,
+## BMapView.jack_wipe); `switch` (a coroutine: shows the street, whose dive, REVEAL, MARK and ZOOM follow, CityZoomToRun and
+## BStreetMotion K_ENTRY) runs, and with the zoom the electric pulse (BJackPulse) runs fast from our HQ along the raid streets to
+## the node, landing by `pcn1_pulse_share` of the dive; then the trail fades. Jack-out (NR14, after the street side's pen wipe, walls
+## sealing and zoom out, BStreetMotion K_EXIT): `switch` shows the map and its grease pen and GO / STAY stickers slap down
+## (`pcn1_end_slap`, BMapView.jack_slap). One press skips to the end (MotionSkip); headless or reduce effects: the switch at once.
 
 ## The map side ended (played or skipped).
 signal finished
 
-var seq: JackSequence = null
+## The jack-out's held frame draws over the game (and its overlays) on this canvas layer.
+const FADE_LAYER := 90
+
+var _pulse: BJackPulse = null
+var _playing: bool = false
+var _skip: bool = false
 
 
 func _init() -> void:
@@ -21,7 +27,7 @@ func _init() -> void:
 
 ## True while the map side plays.
 func playing() -> bool:
-	return seq != null and is_instance_valid(seq) and seq.visible
+	return _playing
 
 
 ## The words of the jack line for campaign state `c`: the runner's callsign to the street's name.
@@ -30,40 +36,130 @@ static func link_for(c: BCampaignState, runner_cs: String) -> Dictionary:
 	return {"from": runner_cs, "to": to, "street": true, "build": to}
 
 
-## Jack-in over `host` (the game root): the terminal, rain and collapse, then `switch` (a coroutine: shows the street) under the
-## frozen frame.
-func jack_in(host: Control, link: Dictionary, switch: Callable) -> void:
+## Jack-in over `host` (the game root) from `map` (the map view) to site `site_id`: see the class comment. `switch` is a coroutine
+## that shows the street.
+func jack_in(host: Control, site_id: String, map: Control, switch: Callable) -> void:
 	if not BStreetMotion.animates():
 		await switch.call()
 		finished.emit()
 		return
-	_make(host)
-	await seq.play(link, null, switch)
+	_playing = true
+	_skip = false
+	var path := PackedVector2Array()
+	if map != null and is_instance_valid(map) and map.has_method("jack_path_px"):
+		path = map.call("jack_path_px", site_id)
+	_make_pulse(host, path)
+	var wipe_s: float = Motion.seconds_live(&"pcn1_wipe")
+	if map != null and is_instance_valid(map) and map.has_method("jack_wipe"):
+		map.call("jack_wipe", 0.0)
+		await _tween(wipe_s, func(k: float) -> void:
+			if is_instance_valid(map):
+				map.call("jack_wipe", k)
+			_pulse_at(0.0, 1.0))
+		if is_instance_valid(map):
+			map.call("jack_wipe", 1.0)
+	# the pulse runs over the map for a quarter of the dive's seconds (landing on the node), then the switch starts the zoom
+	var dive_s: float = Motion.seconds_live(&"entry_dive")
+	var run_s: float = dive_s * Motion.amplitude(&"pcn1_pulse_share")
+	await _tween(run_s, func(k: float) -> void: _pulse_at(k, 1.0))
+	_pulse_at(1.0, 1.0)
+	await switch.call()
+	await _tween(Motion.seconds_live(&"pcn1_pulse_fade"), func(k: float) -> void: _pulse_at(1.0, 1.0 - k))
 	_done()
 
 
-## Jack-out over `host`: `switch` (a coroutine: shows the map) under the street's last frame, then the CRT opens over the map.
-func jack_out(host: Control, link: Dictionary, switch: Callable) -> void:
-	if not BStreetMotion.animates():
+## Jack-out over `host` (NR14's last beat): `switch` (a coroutine: shows the map) under the street's last frame, then the map's
+## pen and stickers slap down. `get_map` returns the map view once `switch` has shown it. `instant`: a press skipped the street's
+## side (PCN1: one press, one end state), so the map shows at once.
+func jack_out(switch: Callable, get_map: Callable, instant: bool = false) -> void:
+	if not BStreetMotion.animates() or instant:
 		await switch.call()
 		finished.emit()
 		return
-	_make(host)
-	await seq.play_out(link, null, switch)
+	_playing = true
+	_skip = false
+	# PCN1 NR14: no cut: the street's last frame (the city camera the zoom landed on) fades off over the map as its pen slaps
+	var fade: TextureRect = _freeze_frame()
+	await switch.call()
+	var map: Control = get_map.call()
+	var fade_s: float = Motion.seconds_live(&"pcn1_end_fade")
+	if map != null and is_instance_valid(map) and map.has_method("jack_slap"):
+		map.call("jack_slap", 0.0)
+		await _tween(maxf(Motion.seconds_live(&"pcn1_end_slap"), fade_s), func(k: float) -> void:
+			_fade_at(fade, k)
+			if is_instance_valid(map):
+				map.call("jack_slap", k))
+		if is_instance_valid(map):
+			map.call("jack_slap", 1.0)
+	else:
+		await _tween(fade_s, func(k: float) -> void: _fade_at(fade, k))
+	if fade != null and is_instance_valid(fade):
+		fade.get_parent().queue_free()
 	_done()
 
 
-func _make(host: Control) -> void:
-	if seq != null and is_instance_valid(seq):
-		seq.queue_free()
-	seq = JackSequence.new()
-	host.add_child(seq)
+## The frame on screen now, held over everything (a CanvasLayer of its own); null headless or with no picture.
+func _freeze_frame() -> TextureRect:
+	if not is_inside_tree() or DisplayServer.get_name() == "headless":
+		return null
+	var img: Image = get_viewport().get_texture().get_image()
+	if img == null or img.is_empty():
+		return null
+	var layer := CanvasLayer.new()
+	layer.name = "JackOutFade"
+	layer.layer = FADE_LAYER
+	add_child(layer)
+	var tr := TextureRect.new()
+	tr.texture = ImageTexture.create_from_image(img)
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	layer.add_child(tr)
+	return tr
+
+
+## The held frame's fade at share `k` of the slap (gone by `pcn1_end_fade`).
+func _fade_at(fade: TextureRect, k: float) -> void:
+	if fade == null or not is_instance_valid(fade):
+		return
+	var slap_s: float = maxf(Motion.seconds_live(&"pcn1_end_slap"), Motion.seconds_live(&"pcn1_end_fade"))
+	var share: float = clampf(k * slap_s / maxf(Motion.seconds_live(&"pcn1_end_fade"), 0.001), 0.0, 1.0)
+	fade.modulate.a = 1.0 - share
+
+
+func _make_pulse(host: Control, path: PackedVector2Array) -> void:
+	if _pulse != null and is_instance_valid(_pulse):
+		_pulse.queue_free()
+	_pulse = BJackPulse.new()
+	host.add_child(_pulse)
+	var local := PackedVector2Array()
+	for p in path:
+		local.append(p - host.global_position)
+	_pulse.set_path(local)
+
+
+func _pulse_at(run: float, fade: float) -> void:
+	if _pulse != null and is_instance_valid(_pulse):
+		_pulse.drive(run, fade)
+
+
+## Runs `step(k)` for k 0..1 over `seconds` of frames (stops at once when skipped; the caller sets the end state).
+func _tween(seconds: float, step: Callable) -> void:
+	if seconds <= 0.0:
+		return
+	var t: float = 0.0
+	while t < seconds and not _skip and is_inside_tree():
+		await get_tree().process_frame
+		t += get_process_delta_time()  # the game's clock (a fixed-fps capture films it at its true pace)
+		step.call(clampf(t / seconds, 0.0, 1.0))
 
 
 func _done() -> void:
-	if seq != null and is_instance_valid(seq):
-		seq.queue_free()
-	seq = null
+	if _pulse != null and is_instance_valid(_pulse):
+		_pulse.queue_free()
+	_pulse = null
+	_playing = false
 	finished.emit()
 
 
@@ -74,10 +170,10 @@ func _input(event: InputEvent) -> void:
 
 ## MotionSkip: the helper contract.
 func motion_running() -> bool:
-	return playing()
+	return _playing
 
 
 ## MotionSkip: a press skips to the end (the switch runs at once if it has not).
 func complete_motion() -> void:
-	if playing():
-		seq.skip()
+	if _playing:
+		_skip = true

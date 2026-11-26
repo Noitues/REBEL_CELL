@@ -1062,6 +1062,7 @@ func _layout_city() -> void:
 		if not gs.c.rctx.is_empty() and gs.raid != null and not gs.raid.route_banner().is_empty():
 			mk["stops"] = [] as Array[Dictionary]  # critic r1 (city 4): the raid's stops are the raid look's 2D mark set (stop_marks)
 		mk["inks"] = BMapLook.mark_inks()  # critic r1 C3: open links orange, locked dashed, outlines in the beacons' inks
+		marks3d.visible = true  # PCN1: the jack's wipe hid it
 		marks3d.show_marks(mk, ground, cam.ortho / maxf(vs.x, 1.0))  # art lane B (B-106)
 		if marks3d.cfg.zr_mm_route_screen:
 			_route_px = PackedVector2Array()  # art lane B (B-106): the route at the 3D stop rings' height, drawn in screen space
@@ -1507,3 +1508,99 @@ func _draw_box(r: Rect2, title: String, sub: String, col: Color, font: Font, hot
 	_sites.draw_rect(r, PENCIL_YELLOW if hot else INK, false, 3.0 if hot else 1.0)
 	_sites.draw_string(font, r.position + Vector2(8, t_y), title, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 12, UiTheme.font_px(UiTheme.LABEL), INK)
 	_sites.draw_string(font, r.position + Vector2(8, t_y * 2.0), sub, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 12, UiTheme.font_px(UiTheme.CAPTION), INK)
+
+
+# ---------------------------------------------------------------- PCN1: the jack's map side (CY5) and the map's return (NR14)
+
+## CY5: the jack's path from our HQ to site `id` in the view's own global px: our HQ's beacon, then the real street walk over the
+## stations between (the shortest chain of linked sites, fewest hops, ties by id), ending on the site's beacon. Empty when the
+## view draws no city (golden mode) or the site has no beacon.
+func jack_path_px(id: String) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if cam == null or _sites == null or gs == null or gs.city == null or not _anchors.has(id):
+		return out
+	var m: BCityMap = gs.city
+	var chain: Array = _jack_chain(id)
+	if chain.is_empty():
+		return out
+	var ground: Callable = _city.model.ground_at if _city != null and _city.model != null else Callable()
+	var wp: Array = [[0, m.our_row]]
+	for sid in chain:
+		var s: Dictionary = gs.c.site(String(sid))
+		wp.append([int(s["col"]), int(s["row"])])
+	var lots: PackedVector2Array = m.route_polyline(wp)
+	for lp in lots:
+		var p: Vector2 = cam.project(CityIsoCamera.lot_to_world(CityView3D.CONFIG, lp, _g(ground, lp)))
+		if p != Vector2.INF:
+			out.append(p + global_position)
+	return out
+
+
+## The shortest chain of site ids from a first-tier site (the ones our HQ links to) to `id`, by breadth first search with the
+## neighbours in id order; empty when `id` is no site.
+func _jack_chain(id: String) -> Array:
+	var c: BCampaignState = gs.c
+	var target: Dictionary = c.site(id)
+	if target.is_empty():
+		return []
+	var firsts: Array = []
+	for s in c.sites:
+		if int(s["col"]) == 1:
+			firsts.append(String(s["id"]))
+	IdSort.sort_ids(firsts)
+	var prev: Dictionary = {}
+	var queue: Array = []
+	for f in firsts:
+		prev[f] = ""
+		queue.append(f)
+	var head: int = 0
+	while head < queue.size():
+		var cur: String = String(queue[head])
+		head += 1
+		if cur == id:
+			break
+		var nb: Array = gs.nbr_ids(cur).duplicate()
+		IdSort.sort_ids(nb)
+		for n in nb:
+			if not prev.has(String(n)):
+				prev[String(n)] = cur
+				queue.append(String(n))
+	if not prev.has(id):
+		return [id]
+	var chain: Array = []
+	var at: String = id
+	while at != "":
+		chain.push_front(at)
+		at = String(prev[at])
+	return chain
+
+
+## CY5 beat 2: the map's grease pen wipes and everything but the picked site's beacon goes, `share` (0..1) of the way: the
+## sites layer and the dock's cards fade, the 3D links and rings hide past half way. View only.
+func jack_wipe(share: float) -> void:
+	if share <= 0.0:
+		BHoverPen.clear(_hover_pen)
+		if _pencil != null and is_instance_valid(_pencil):
+			_pencil.begin()
+			_pencil.end()
+	var a: float = 1.0 - clampf(share, 0.0, 1.0)
+	if _sites != null and is_instance_valid(_sites):
+		_sites.modulate.a = a
+	for n: Control in [_dock, _hover_card, _banner, _order, get_node_or_null("AdvanceLayer")]:
+		if n != null and is_instance_valid(n):
+			n.modulate.a = a
+	if marks3d != null and is_instance_valid(marks3d):
+		marks3d.visible = share < 0.5
+
+
+## NR14 last beat: the map's grease pen and its GO / STAY stickers slap down, `share` (0..1): the layer scales in from over-size
+## with its alpha. View only; share 1 is the settled map.
+func jack_slap(share: float) -> void:
+	var k: float = clampf(share, 0.0, 1.0)
+	var layer: Control = get_node_or_null("AdvanceLayer")
+	if layer == null or not is_instance_valid(layer):
+		return
+	layer.modulate.a = k
+	layer.pivot_offset = layer.size * 0.5
+	var over: float = 1.0 + (1.0 - k) * 0.18
+	layer.scale = Vector2(over, over)

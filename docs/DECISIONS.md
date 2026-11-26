@@ -16848,3 +16848,26 @@ Designer: "Start them" (asked: start the cinematics, or hold for the playtest). 
 PCN1 = CY5 jack-in (12 beats) + NR14 end of netrun (zoom-in reversed); PCN2 = NR13 room to combat + CB27 win (TAKEN slap).
 The CY5 beats replace the old jack's map side (terminal line, binary rain, collapse) for the Campaign B jack. SEND IT animations
 (CB20, CB30.7) stay the next slice. Briefs: docs/handoff/playtest/briefs/PCN1.md, PCN2.md.
+### PCN1 (2026-11-26): jack-in and end-of-netrun cinematics (CY5, NR14; designer "Start them")
+- Campaign B's jack no longer plays the terminal / rain / collapse (JackSequence stays for other callers). BJackRun: map wipe (`pcn1_wipe`: pen
+  wiped, every other site and the 3D links gone), the electric pulse (BJackPulse) from our HQ along the street walk to the node, running for
+  `pcn1_pulse_share` (0.25) of `entry_dive` and landing on the node, then the switch starts the street's existing zoom (rotation, LOD, occluders,
+  underground, REVEAL / MARK / ZOOM unchanged). The pulse runs just BEFORE the zoom, not over its first quarter: the switch builds the street view
+  in a stalled frame, so an overlapping pulse was never seen. NR14: the existing K_EXIT street side, then the map's pen and GO / STAY stickers slap
+  down (`pcn1_end_slap`, BMapView.jack_slap) instead of the CRT opening. Values in ui_motion (pcn1_*). Test: test_pcn1_jack.
+- pcn1b (cause found): the netrun "plate" is the N3D stage's picture (`_stage_tex`, NetrunN3dStage), shown over the 3D city as soon as the dive
+  ends (`stage_on()` is false only while zooming). So at landing the 3D street was replaced in one frame by the plate with its pen and stickers
+  (written on by AUTO in ~0.4 s), K_ENTRY's REVEAL / MARK played on 3D rooms hidden under it, and during K_EXIT the 3D camera moved under the
+  same static plate (the "frozen frame"), then the map cut in. Fix: the swap itself is the beat (BStreetCine, an overlay of the street view).
+  Arrival: hold the landed 3D facades (`pcn1_land_hold` 0.7 s), the plate comes in through square bit cells with a cyan burning edge
+  (shaders/netrun3d/n3d_bits_dissolve, cell px = `pcn1_land_dissolve` amplitude, 0.9 s) plus BRoomFx bits off each room, the pen traces every
+  route and outline left (street start) to right (end) (`pcn1_pen_trace` 1.8 s, each mark over 0.35 of it; NetrunN3dMarks driven progress),
+  the stickers slap on one by one (`pcn1_sticker_stagger` 0.14 s), then K_ENTRY lands at once (interaction on). Off the plate the old 3D
+  REVEAL / MARK / ZOOM is kept. Departure (before K_EXIT, BGame._leave_street): the pen wipes and the stickers peel (`pcn1_end_wipe` 0.6 s),
+  every room's wall rises with a line of bits (`pcn1_end_seal` 0.8 s), the plate breaks back into the 3D street (`pcn1_end_dissolve` 0.8 s),
+  then K_EXIT plays on the visible 3D city (from the street wide it starts at its dive back: the sealing replaces its wall beats), then the
+  map's pen and GO / STAY slap (unchanged). One press during the departure lands the rest of the jack-out at once (K_EXIT completed, no select
+  hold, BJackRun.jack_out `instant`). Headless / reduce effects: nothing plays, end state at once.
+- pcn1b: the dive back is the jack-in's path reversed in full (`zr_mo_exit_rise_k` 0.75 -> 1.0, linear share as CityZoomToRun plays it) with
+  the dive's corridor hide on; the street's last frame then fades over the map while its pen slaps (`pcn1_end_fade` 0.6 s), so no cut. The
+  street city's city pose sits lower than the map camera (as on the jack-in); the fade bridges it. BJackRun's tweens run on the game clock.

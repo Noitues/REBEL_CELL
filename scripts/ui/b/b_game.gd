@@ -905,10 +905,17 @@ func _leave_street(bg: Control, bmo: BStreetMotion, lost: bool, link: Dictionary
 	var exit := func(_k: StringName) -> void:
 		if view != bg:
 			return
+		# PCN1 (NR14 beats 1-3): the pen wipes, the walls seal with rising bits, the plate breaks back into the 3D street; a press
+		# there lands the rest of the jack-out at once (one press, one end state)
+		var skip: bool = false
+		if bg.has_method("depart"):
+			skip = await bg.call("depart")
+		if view != bg:
+			return
 		var to_map := func(_k2: StringName) -> void:
 			if view != bg:
 				return
-			var hold_s: float = Motion.seconds_live(&"entry_select_hold") if BStreetMotion.animates() else 0.0
+			var hold_s: float = Motion.seconds_live(&"entry_select_hold") if BStreetMotion.animates() and not skip else 0.0
 			if hold_s > 0.0:
 				await get_tree().create_timer(hold_s).timeout
 			if view != bg:
@@ -916,9 +923,17 @@ func _leave_street(bg: Control, bmo: BStreetMotion, lost: bool, link: Dictionary
 			var sw := func() -> void:
 				if view == bg:
 					refresh()
-			jack.jack_out(self, link, sw)
+			jack.jack_out(sw, func() -> Control: return view, skip)
 		bmo.finished.connect(to_map, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		var from_wide: bool = bmo.mode == CityZoomMotion.Mode.WIDE
 		bmo.play(CityZoomMotion.K_EXIT)
+		if skip:
+			bmo.complete_motion()
+		elif from_wide and bg.has_method("plate_hidden") and bool(bg.call("plate_hidden")) and bmo.kind == CityZoomMotion.K_EXIT:
+			# PCN1: the departure has sealed the walls already, and from the street wide the zoom-out beat stands still: the exit's
+			# street side starts at its dive back (the jack-in's zoom reversed)
+			var xb: PackedFloat32Array = CityZoomMotion.exit_beats(CityView3D.CONFIG)
+			bmo.seek(xb[0] + xb[1] + xb[2])
 		if bmo.kind != CityZoomMotion.K_EXIT and bmo.mode != CityZoomMotion.Mode.AWAY:
 			# the street could not play the exit (no framing yet): straight on
 			if bmo.finished.is_connected(to_map):
@@ -941,8 +956,6 @@ func _jack_in(sc: Script) -> void:
 	jacking = true
 	if view != null and view.has_method("hold_city_build"):
 		view.call("hold_city_build", true)  # PERF6
-	var op: BOperativeState = gs.ss.runner() if gs.ss != null else null
-	var link: Dictionary = BJackRun.link_for(gs.c, op.cs if op != null else "")
 	var sw := func() -> void:
 		jacking = false
 		if view != null and is_instance_valid(view) and view.has_method("hold_city_build"):
@@ -956,7 +969,8 @@ func _jack_in(sc: Script) -> void:
 			if bool(v.call("zooming")) or bool(v.call("look_3d")):
 				break
 			await get_tree().process_frame
-	jack.jack_in(self, link, sw)
+	var map: Control = view
+	jack.jack_in(self, gs.c.street.site_id if gs.c.street != null else "", map, sw)
 
 
 ## The fight screen `v`'s wheel in the overlay's px ({c, r0, r1}); {} for a screen with no wheel.

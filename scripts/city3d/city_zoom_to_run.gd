@@ -16,6 +16,8 @@ var lot: Vector2i = Vector2i.ZERO
 var final_cam: CityIsoCamera = null
 var start_cam: CityIsoCamera = null
 var playing: bool = false
+## PCN1: true when a press landed the zoom (the street's arrival then lands at once too: one press, one end state).
+var skipped: bool = false
 var _t := 0.0
 var _total := 0.0
 
@@ -80,6 +82,8 @@ func start(p_view: CityView3D, p_lot: Vector2i, p_final: CityIsoCamera = null) -
 		_finish()
 		return
 	playing = true
+	if view.zoom_street != null:
+		view.zoom_street.dive_hide = true  # PCN1: the buildings between the camera and the street are hidden for the whole dive
 	view.set_iso(start_cam)
 
 
@@ -106,11 +110,14 @@ func motion_running() -> bool:
 ## MotionSkip: a press lands the street pose.
 func complete_motion() -> void:
 	if playing:
+		skipped = true
 		_finish()
 
 
 func _finish() -> void:
 	playing = false
+	if view != null and view.zoom_street != null:
+		view.zoom_street.dive_hide = false
 	if view != null and final_cam != null:
 		view.set_iso(final_cam)
 	finished.emit()
