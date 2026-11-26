@@ -40,6 +40,13 @@ const HATCH_K := 1.7
 const HATCH_GAP := 0.032
 const HATCH_ALPHA := 0.32
 const SCRATCHES := 4
+## NB1i: on the hero image every plate at least HERO_WEAR_MIN_D deep gets wear (scratches, chipped edges, grime): this many marks per
+## square motif unit of its box, within HERO_WEAR_N.
+const HERO_WEAR_MIN_D := 0.05
+const HERO_WEAR_DENSITY := 70.0
+const HERO_WEAR_N := Vector2i(4, 26)
+## NB1i: the hero image's ink contours are this share of the usual weight (finer, less cartoon at its large size).
+const HERO_CONTOUR_K := 0.7
 
 var img: Image
 ## Pixels per motif unit, the image side and the image centre (pixels).
@@ -49,6 +56,8 @@ var centre: Vector2
 ## Supersampling: the canvas is `ss` x the result size (`result` filters it down), so edges come out smooth.
 var ss: int
 var out_side: int
+## NB1i: painting the cover's one hero image (the motif adds its hero-scale layers: see NbMotifArt.is_hero).
+var hero: bool = false
 
 
 ## A blank (transparent) canvas for a motif of half-size `half_px` pixels (of the result), `reach` motif units from the centre to
@@ -121,6 +130,25 @@ static func smooth(pts: PackedVector2Array, iters: int = 2) -> PackedVector2Arra
 			nxt.append(a.lerp(b, 0.75))
 		cur = nxt
 	return cur
+
+
+## NB1i: a roughened copy of a closed polygon: each vertex pushed in or out by up to `amt` (seeded), after `subdiv` midpoint splits,
+## so a smooth outline reads as worn, broken bone or dented metal.
+static func rough(pts: PackedVector2Array, amt: float, key: int, subdiv: int = 1) -> PackedVector2Array:
+	var cur := PackedVector2Array(pts)
+	for _i in subdiv:
+		var nxt := PackedVector2Array()
+		for j in cur.size():
+			nxt.append(cur[j])
+			nxt.append(cur[j].lerp(cur[(j + 1) % cur.size()], 0.5))
+		cur = nxt
+	var out := PackedVector2Array()
+	var n: int = cur.size()
+	for j in n:
+		var t: Vector2 = cur[(j + 1) % n] - cur[(j - 1 + n) % n]
+		var nrm := Vector2(-t.y, t.x).normalized()
+		out.append(cur[j] + nrm * NbHash.range_f(key, 2600 + j, -amt, amt))
+	return out
 
 
 ## Chaikin smoothing of an open polyline (ends kept).
@@ -288,7 +316,7 @@ func _fill_px(polys: Array, col: Color) -> void:
 
 ## The heavy ink contour under a shape (or several): grown by the outer width.
 func contour(pts: PackedVector2Array, mul: float = 1.0) -> void:
-	fill(offset(pts, outer_w(mul)), INK)
+	fill(offset(pts, outer_w(mul * (HERO_CONTOUR_K if hero else 1.0))), INK)
 
 
 ## A bevelled, lit plate: ink contour, base tone, two shadow bands (bottom-right), rim light and a specular glint (top-left).
@@ -311,6 +339,9 @@ func shade(pts: PackedVector2Array, base: Color, d: float) -> void:
 	var corner := PackedVector2Array([bb.position - Vector2.ONE, Vector2(bb.get_center().x, bb.position.y - 1.0), Vector2(bb.position.x - 1.0, bb.get_center().y)])
 	for g in glint:
 		fill(inside(g, corner), tone(base, 2.4))
+	if hero and d >= HERO_WEAR_MIN_D:
+		var wk: int = int(bb.position.x * 997.0) * 5 + int(bb.position.y * 991.0) * 11 + 7
+		wear(pts, base, wk, clampi(int(bb.get_area() * HERO_WEAR_DENSITY), HERO_WEAR_N.x, HERO_WEAR_N.y))
 	if d >= DETAIL_MIN_D:
 		var seedk: int = int(bb.position.x * 1000.0) * 7 + int(bb.position.y * 1000.0) * 13 + int(bb.size.x * 1000.0)
 		for piece in band(pts, LIGHT * d * HATCH_K):
@@ -398,12 +429,13 @@ func overspray(n: int, r0: float, r1: float, col: Color, key: int) -> void:
 
 
 ## A crack network: from `start`, a jagged branching walk (seeded by `key`), clipped to `region`, carved (ink plus a light edge).
-func cracks(region: PackedVector2Array, start: Vector2, heading: float, length: float, surface: Color, key: int, depth: int = 3) -> void:
+## NB1i: `w_mul` thins the lines (a fine hairline network at hero size).
+func cracks(region: PackedVector2Array, start: Vector2, heading: float, length: float, surface: Color, key: int, depth: int = 3, w_mul: float = 1.0) -> void:
 	var lines: Array[PackedVector2Array] = []
 	_crack_walk(lines, start, heading, length, key, depth)
 	for l in lines:
 		for piece in Geometry2D.intersect_polyline_with_polygon(l, region):
-			var w: float = inner_w(1.1 if l.size() > 4 else 0.8)
+			var w: float = inner_w((1.1 if l.size() > 4 else 0.8) * w_mul)
 			stroke(moved(piece, -LIGHT * w), w * 0.8, Color(tone(surface, 1.5), 0.55))
 			stroke(piece, w, INK)
 
@@ -425,8 +457,8 @@ func _crack_walk(out: Array[PackedVector2Array], p0: Vector2, heading: float, le
 
 
 ## A circuit trace etched into a surface: a PCB route (45-degree turns) from `start`, seeded, clipped to `region`, with solder pads
-## at the ends and a via or two along it. Glow in `col`, ink bed under it.
-func trace(region: PackedVector2Array, start: Vector2, heading: float, length: float, col: Color, key: int) -> void:
+## at the ends and a via or two along it. Glow in `col`, ink bed under it. NB1i: `w_mul` sharpens (thins) the trace and its pads.
+func trace(region: PackedVector2Array, start: Vector2, heading: float, length: float, col: Color, key: int, w_mul: float = 1.0) -> void:
 	var pts := PackedVector2Array([start])
 	var p: Vector2 = start
 	var a: float = snappedf(heading, PI * 0.25)
@@ -436,9 +468,9 @@ func trace(region: PackedVector2Array, start: Vector2, heading: float, length: f
 		p += Vector2(cos(a), sin(a)) * l
 		pts.append(p)
 		a += PI * 0.25 * (1.0 if NbHash.unit(key, 110 + i) < 0.5 else -1.0)
-	var w: float = inner_w(1.25)
+	var w: float = inner_w(1.25 * w_mul)
 	for piece in Geometry2D.intersect_polyline_with_polygon(pts, region):
-		stroke(piece, w * 3.2, Color(col, 0.18))
+		stroke(piece, w * 3.2, Color(col, 0.18 * w_mul))
 		stroke(piece, w * 2.0, INK)
 		stroke(piece, w, col)
 	for i in [0, pts.size() - 1]:
@@ -455,6 +487,92 @@ func pad(c: Vector2, r: float, col: Color) -> void:
 	disc(c, r, col)
 	disc(c + LIGHT * r * 0.25, r * 0.45, tone(col, 2.0))
 	disc(c, r * 0.4, INK)
+
+
+# --- NB1i hero-scale detail -------------------------------------------------------------------------
+
+## Result pixels per motif unit (the on-screen detail budget: hero images get the finer layers).
+func px_scale() -> float:
+	return k / float(ss)
+
+
+## NB1i: stepped form tones: `n` thin shadow bands stacked toward the bottom-right (each `step` deep, alpha `a`) and half as many
+## light bands toward the top-left, so a surface turns in many small tonal steps instead of two flat ones.
+func tonal_steps(pts: PackedVector2Array, base: Color, n: int, step: float, a: float) -> void:
+	for i in n:
+		fill(band(pts, LIGHT * step * float(i + 1)), Color(tone(base, -0.7 - 0.12 * float(i)), a))
+	for i in floori(float(n) * 0.5):
+		fill(band(pts, -LIGHT * step * float(i + 1)), Color(tone(base, 0.8), a * 0.8))
+
+
+## NB1i: pitting: `n` seeded pits (radius between `r.x` and `r.y`) inside `region`: a dark hollow with its lit far wall bottom-right
+## and a few pin-pricks, the porous texture of old bone or corroded metal.
+func pits(region: PackedVector2Array, n: int, r: Vector2, surface: Color, key: int) -> void:
+	var bb: Rect2 = _bounds(region)
+	for i in n:
+		var c := bb.position + Vector2(NbHash.unit(key, 1300 + i * 3), NbHash.unit(key, 1301 + i * 3)) * bb.size
+		if not Geometry2D.is_point_in_polygon(c, region):
+			continue
+		var rr: float = lerpf(r.x, r.y, NbHash.unit(key, 1302 + i * 3))
+		if rr * px_scale() < 1.2:
+			_dot(c, maxi(1, int(round(rr * k))), Color(tone(surface, -2.6), 0.75))
+			continue
+		disc(c, rr, Color(tone(surface, -2.8), 0.8))
+		disc(c - LIGHT * rr * 0.4, rr * 0.55, Color(tone(surface, 0.6), 0.55))
+		disc(c + LIGHT * rr * 0.15, rr * 0.45, Color(INK, 0.6))
+
+
+## NB1i: mottling: `n` seeded soft blotches (radius up to `r`, irregular ovals) of a slightly darker or lighter tone inside `region`, so
+## a big surface is never one flat colour (stained bone, weathered paint).
+func mottle(region: PackedVector2Array, base: Color, n: int, r: float, key: int) -> void:
+	var bb: Rect2 = _bounds(region)
+	for i in n:
+		var c := bb.position + Vector2(NbHash.unit(key, 2100 + i * 4), NbHash.unit(key, 2101 + i * 4)) * bb.size
+		var rr: float = r * NbHash.range_f(key, 2102 + i * 4, 0.3, 1.0)
+		var dark: bool = NbHash.unit(key, 2103 + i * 4) < 0.6
+		var blot := oval(c, Vector2(rr, rr * NbHash.range_f(key, 2400 + i, 0.4, 1.0)), 10, NbHash.range_f(key, 2500 + i, 0.0, PI))
+		for piece in inside(blot, region):
+			fill1(piece, Color(tone(base, -1.2 if dark else 0.9), 0.1))
+
+
+## NB1i: wear on a plate: `n` scratches (a light gouge with a dark lip), edge chips along its rim (dark nicks with a lit lower lip)
+## and grime toward the bottom; all clipped to `pts`, seeded by `key`.
+func wear(pts: PackedVector2Array, base: Color, key: int, n: int) -> void:
+	var bb: Rect2 = _bounds(pts)
+	for i in n:
+		var a := bb.position + Vector2(NbHash.unit(key, 1500 + i), NbHash.unit(key, 1540 + i)) * bb.size
+		var dir := Vector2.from_angle(NbHash.range_f(key, 1580 + i, -0.9, 0.9)) * NbHash.range_f(key, 1620 + i, 0.04, 0.18)
+		var line := PackedVector2Array([a, a + dir * 0.5 + Vector2(0.0, NbHash.range_f(key, 1660 + i, -0.01, 0.01)), a + dir])
+		for piece in Geometry2D.intersect_polyline_with_polygon(line, pts):
+			stroke(moved(piece, -LIGHT * inner_w(0.4)), inner_w(0.45), Color(tone(base, -2.0), 0.6))
+			stroke(piece, inner_w(0.45), Color(tone(base, 1.6), 0.45))
+	var m: int = pts.size()
+	for i in floori(float(n) * 0.5):
+		var j: int = NbHash.index(key, 1700 + i, m)
+		var e: Vector2 = pts[j].lerp(pts[(j + 1) % m], NbHash.unit(key, 1740 + i))
+		var rr: float = NbHash.range_f(key, 1780 + i, 0.012, 0.03)
+		var chip := oval(e, Vector2(rr * 1.4, rr), 7, NbHash.range_f(key, 1820 + i, 0.0, PI))
+		for piece in inside(chip, pts):
+			fill1(piece, Color(tone(base, -3.0), 0.9))
+			stroke(moved(piece, -LIGHT * rr * 0.35), inner_w(0.4), Color(tone(base, 1.8), 0.6))
+	for piece in band(pts, LIGHT * (bb.size.y * 0.12)):
+		stipple(piece, n * 10, 0.006, Color(tone(base, -2.6), 0.5), key + 41)
+
+
+## NB1i: extra panel seams across a plate: `n` seeded straight cuts (horizontal, vertical or 45 degrees) clipped to `pts`, a rivet
+## at each end inside the plate.
+func panel_seams(pts: PackedVector2Array, surface: Color, metal: Color, key: int, n: int) -> void:
+	var bb: Rect2 = _bounds(pts)
+	for i in n:
+		var a := bb.position + Vector2(NbHash.unit(key, 1900 + i), NbHash.unit(key, 1930 + i)) * bb.size
+		var ang: float = PI * 0.25 * float(NbHash.index(key, 1960 + i, 4))
+		var l: float = NbHash.range_f(key, 1990 + i, 0.15, 0.4)
+		var b: Vector2 = a + Vector2.from_angle(ang) * l
+		for piece in Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([a, b]), pts):
+			seam(piece, surface)
+			for q in [piece[0], piece[piece.size() - 1]]:
+				if Geometry2D.is_point_in_polygon(q, pts):
+					bolt(q, 0.016, metal)
 
 
 static func _bounds(pts: PackedVector2Array) -> Rect2:

@@ -35,8 +35,9 @@ static var _misses: int = 0
 
 
 ## Paints motif `id` of half-size `s` (px) at the origin of the canvas item's current transform.
-static func draw(ci: CanvasItem, id: int, s: float, col: Color, col2: Color, key: int) -> void:
-	var tex: ImageTexture = texture(id, half_px_for(s * screen_scale(ci)), col, col2, key)
+## NB1i: `hero` paints the cover's one extra-large image with its hero-scale detail layers.
+static func draw(ci: CanvasItem, id: int, s: float, col: Color, col2: Color, key: int, hero: bool = false) -> void:
+	var tex: ImageTexture = texture(id, half_px_for(s * screen_scale(ci)), col, col2, key, hero)
 	var r: float = s * REACH
 	ci.draw_texture_rect(tex, Rect2(-r, -r, r * 2.0, r * 2.0), false)
 	if not NO_DRIPS.has(id):
@@ -67,13 +68,13 @@ static func half_px_for(screen_s: float) -> int:
 
 
 ## The cached painted texture of a motif (painted on the first call).
-static func texture(id: int, half_px: int, col: Color, col2: Color, key: int) -> ImageTexture:
-	var ck: String = "%d|%d|%d|%s|%s" % [id, half_px, key, col.to_html(), col2.to_html()]
+static func texture(id: int, half_px: int, col: Color, col2: Color, key: int, hero: bool = false) -> ImageTexture:
+	var ck: String = "%d|%d|%d|%s|%s|%d" % [id, half_px, key, col.to_html(), col2.to_html(), 1 if hero else 0]
 	if _cache.has(ck):
 		_hits += 1
 		return _cache[ck]
 	_misses += 1
-	var tex := ImageTexture.create_from_image(render(id, half_px, col, col2, key))
+	var tex := ImageTexture.create_from_image(render(id, half_px, col, col2, key, hero))
 	if _cache.size() >= CACHE_MAX:
 		_cache.clear()
 	_cache[ck] = tex
@@ -92,8 +93,9 @@ static func clear_cache() -> void:
 
 
 ## Paints motif `id` at pixel half-size `half_px` into a new image (uncached; pure).
-static func render(id: int, half_px: int, col: Color, col2: Color, key: int) -> Image:
+static func render(id: int, half_px: int, col: Color, col2: Color, key: int, hero: bool = false) -> Image:
 	var p := NbPainter.new(float(half_px), REACH, SUPERSAMPLE)
+	p.hero = hero and float(half_px) >= NbMotifArt.HERO_PX  # NB1i: the hero layers only where the size holds them
 	match id:
 		Id.SKULL:
 			NbMotifArt.skull(p, col, col2, key)
