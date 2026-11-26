@@ -1,33 +1,36 @@
-# PTH1: sticker handling everywhere (hover, peel, drag, placement, nudge arrows, Deleted + Slap Stack pages)
+# PTH1: HQ look (HQ1, HQ2, HQ4, HQ6, HQ7, HQ8; designer review 2026-11-25)
 
-Rules: docs/process/agent_rules/common.md, then docs/process/agent_rules/screens.md (combat.md for the nudge rule)
-Record: docs/handoff/playtest/DESIGNER_PT_2026-11-24.md (ids below; target states there). Base: port-campaign-b (sha in the prompt).
-Reuse first: scripts/ui/kit (sticker, grease pen, sheet, page flip if one exists), BCostPen from PTS1. One sticker behaviour
-shared by every screen that shows stickers (fight, reward, shop, stash): build it once in the kit.
+Rules: docs/process/agent_rules/common.md, then docs/process/agent_rules/screens.md
+Record: docs/handoff/playtest/DESIGNER_PT_2026-11-24.md rows HQ1-HQ10 (read word for word); DECISIONS "Designer review 2026-11-25",
+"Designer rulings: cobalt cost pen, no over-cap, no HQ STASH door, BUILD / DEPOT and WEAPON ORDER parked". Standing look: no black
+circles, no black grease pen; credits in red pen "$N" via BCostPen; sticker RAM cost = cobalt number. Kit first: scripts/ui/kit.
+Base: port-campaign-b (sha in the prompt).
 
-Owns: scripts/ui/kit sticker + page pieces, scripts/ui/b/b_fight_view.gd and the sheet / hand page, b_reward view (RW3 only),
-      the nudge input path, flow tests for each
-Not: forecast (CB14), shield overlay (CB21), the reward notebook layout (RW4-RW12), cinematics, the rules of NUDGE beyond its
-     input (the turn effect stays the same)
+Owns: the HQ screens under scripts/ui/b (crew panel, workshop, city services, /root wheel, talents -> dossier), their look knobs,
+      captures under tools/b_capture, the tests they move.
+Not:  rules (scripts/core, scripts/state); BUILD, DEPOT / VAULT and WEAPON ORDER (parked: leave them exactly as they are); RECRUIT
+      (HQ9: leaves the HQ later with its own design; leave it where it is now); mainframe, stash, city.
 
 Items
-1. CB10: hovering a sticker dog-ears its corner (anticipation). CB11: selecting peels it off from that dog-ear, then it
-   follows the cursor. Same behaviour on every screen with stickers (RW9).
-2. CB12: while carried, valid spots get the grease pen highlight; hovering a valid spot shows only the carried sticker + a
-   grease pen circle beneath it: no arrow, no circled number, no result line (remove the long yellow pen line to SEND IT).
-3. CB4: a play not aimed at a segment targets the corp center: the grease pen circle goes around the wheel hub.
-4. CB25: NUDGE drops on one of two big arrows beside the wheel (left arrow points down = counter-clockwise, right points
-   down = clockwise); landing turns the wheel that way. No +/- buttons. Any cards it draws go to the sticker sheet, never the cursor.
-5. CB7: the sheet's corner is a dog-ear showing "Deleted #"; clicking flips to a page of all deleted stickers (the page rises
-   over the wheel if needed); duplicates = one sticker with "x2"; more than a page = an arrow and a page-flip motion; every such
-   page has a "back" dog-ear top-left returning to the fight page.
-6. CB8: the fight page's top-left dog-ear "Slap Stack" flips to every sticker in the deck (same paging + back). RW3: the
-   reward page's DECK pocket goes; the same "Slap Stack" dog-ear replaces it. Per ruling 4A this page is where a sticker's
-   full text is read (no tooltips).
+1. HQ1 WORKSHOP: remove "+1 STAR 20 cr"; add a STAR sticker among the device stickers; remove the pen circle + 20 under each sticker;
+   grease pen "20 Credits" (red, per BCostPen) beside the WORKSHOP sticker. Same moves as now.
+2. HQ2 CITY SERVICES: each service is a sticker, not a text row; its credit cost un-circled and bigger (red "$N"); READY becomes a big
+   pen checkmark.
+3. HQ4 /root wheel: more texture in the wedges, animated like code rain (scrolling ASCII of varied brightness), shader-based, cheap,
+   deterministic look (no RngService needed for a view shader; no gameplay randomness).
+4. HQ6: remove the NEXT RAID panel.
+5. HQ7 CREW panel: extends down into NEXT RAID's old area; shows all 4 crew slots (crewPlaces), empty ones as dotted outlines holding
+   a BOT icon.
+6. HQ8: the TALENTS button becomes DOSSIER, opening a reference screen with tabs (operatives, talents, weapons, stickers, implants)
+   built from the existing content data; selecting a crew member still shows its talents as now. Keep it simple and readable.
+7. Sweep the HQ for black circles and black pen (the kept list in DECISIONS BC1 stays: HQ lock discs, class badges, roster slot lock).
+Values in look resources; no magic numbers; new strings exported. DECISIONS entry "PTH1".
 
-Checks: QUICK=1 commits + your flow tests via run_tests --select; no check.py pre. One windowed Godot at a time; kill a hung
-capture by its PID yourself. Before handing back: godot_procs --kill-mine, no run_tests.py of yours left.
-Done when: 1-6 hold with a flow test each; sheet D:/rc_tmp/port_b/pth1/pth1_sheet.png (hover dog-ear, peel mid-drag, valid
-hover, hub target, nudge arrows, Deleted page, Slap Stack page, reward dog-ear); commit on port-b/pth1; DECISIONS entry "PTH1".
+Checks: QUICK=1 commits + run_tests --select (repeat the flag) over every test you touch plus test_sc1_hq_screens,
+test_s8b_hq_flow, test_b_screens_flow, test_js1_jump_starts, test_visual_lint_static, test_b_campaign_mouse; no check.py pre, no full
+suite. Captures via tools/run_windowed.py, one windowed Godot at a time (`-- --jump=hq_ready` reaches the HQ). Before handing back:
+godot_procs --kill-mine AND no run_tests.py of yours left.
+Done when: 1-7 hold; sheet D:/rc_tmp/port_b/pth1/pth1_sheet.png (HQ before / after; workshop; city services; /root wheel frame pair
+showing the rain moves; crew panel with empty BOT slots; DOSSIER open on two tabs); commit(s) on port-b/pth1.
 Stop when: 2.5 h -> HANDOFF with what is left.
 Report: the RESULT block of common.md, <= 15 lines.
