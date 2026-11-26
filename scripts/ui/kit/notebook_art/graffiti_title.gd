@@ -18,25 +18,25 @@ const OUTLINE_WHITE := NbPalette.H_FFFFFF
 ## Outline widths as a share of the font size: the white ring and the dark ring outside it.
 const WHITE_K := 0.03
 const DARK_K := 0.085
-## Drips: count scales with the letters (DRIPS_MIN..DRIPS_MAX), length (share of the font size),
+## Drips: count scales with the letters (see `drips_for`), length (share of the font size),
 ## width at the letter (share), tip radius (share of the drip's width).
-const DRIPS_MIN := 4
-const DRIPS_MAX := 10
+## NB1d: per letter, one drip below the first share, two below the second, else three (about 1.8 a letter); the anchor range.
+const DRIP_PER_LETTER_SHARE := Vector2(0.35, 0.85)
+const DRIP_ANCHOR := Vector2(0.14, 0.86)
+const DRIP_MIN_PER_LETTER := 1.5
 ## NB1c: running paint. Lengths are short (about half the drips), medium, or a few long, as a share of the font size.
 const DRIP_LEN_K := Vector2(0.14, 1.0)
 const DRIP_SHORT_K := Vector2(0.14, 0.3)
 const DRIP_MID_K := Vector2(0.3, 0.55)
 const DRIP_LONG_K := Vector2(0.7, 1.0)
-const DRIP_SHORT_SHARE := 0.5
-const DRIP_MID_SHARE := 0.85
+const DRIP_SHORT_SHARE := 0.55
+const DRIP_MID_SHARE := 0.88
 ## Drip width (share of the font size) = the neck; the root at the letter flares to ROOT times it, the bead at the end is TIP
 ## times it in radius.
 const DRIP_W_K := 0.05
 const DRIP_ROOT_K := 3.0
 const DRIP_NECK_K := 0.9
 const DRIP_TIP_K := 1.4
-## Two drips never hang from letters closer than this (letter count).
-const DRIP_MIN_GAP := 1
 
 var text: String = "":
 	set(v):
@@ -77,40 +77,45 @@ func fit_width(w: float) -> void:
 	font_size = clampi(int(100.0 * w / one), 8, 512)
 
 
-## The drips for a text: [[letter index, length px, anchor 0-1 across the letter], ...] in letter order.
+## The drips for a text: [[letter index, length px, anchor 0-1 across the letter], ...] in letter order, then left to right.
+## NB1d: about 1.5-2 drips per letter (DRIP_PER_LETTER_SHARE: one, two or three roots on a letter), the roots spread along the letter's
+## bottom (a letter's drips share its width in equal slots, jittered), lengths mostly short, some mid, a few long.
 ## Pure: the same (text, size, seed) always gives the same list.
 static func drips_for(p_text: String, p_size: int, p_seed: int) -> Array:
-	var letters: Array[int] = []
-	for i in p_text.length():
-		if p_text[i] != " " and p_text[i] != "\n":
-			letters.append(i)
 	var out: Array = []
-	if letters.is_empty():
-		return out
-	var want: int = mini(clampi(DRIPS_MIN + letters.size() / 3, DRIPS_MIN, DRIPS_MAX), roundi(float(letters.size()) * 0.8))
-	# letters ranked by their hash (ties by index); a letter next to a taken one is skipped
+	var letters: Array[int] = []
+	var counts: Dictionary = {}
+	var total: int = 0
+	for i in p_text.length():
+		if p_text[i] == " " or p_text[i] == "
+":
+			continue
+		var pick: float = NbHash.unit(p_seed, i * 7 + 1)
+		letters.append(i)
+		counts[i] = 1 if pick < DRIP_PER_LETTER_SHARE.x else (2 if pick < DRIP_PER_LETTER_SHARE.y else 3)
+		total += int(counts[i])
+	# a short word never falls under DRIP_MIN_PER_LETTER: the single-drip letters with the lowest hash get a second drip
 	var ranked: Array[int] = letters.duplicate()
-	ranked.sort_custom(func(a: int, b: int) -> bool:
-		var ha: float = NbHash.unit(p_seed, a * 7 + 1)
-		var hb: float = NbHash.unit(p_seed, b * 7 + 1)
-		return ha < hb if ha != hb else a < b)
-	var taken: Array[int] = []
+	ranked.sort_custom(func(x: int, y: int) -> bool:
+		var hx: float = NbHash.unit(p_seed, x * 7 + 1)
+		var hy: float = NbHash.unit(p_seed, y * 7 + 1)
+		return hx < hy if hx != hy else x < y)
 	for i in ranked:
-		if taken.size() >= want:
+		if float(total) >= DRIP_MIN_PER_LETTER * float(letters.size()):
 			break
-		var near: bool = false
-		for t in taken:
-			if absi(t - i) < DRIP_MIN_GAP:
-				near = true
-		if not near:
-			taken.append(i)
-	taken.sort()
-	for i in taken:
-		var cls: float = NbHash.unit(p_seed, i * 7 + 4)
-		var band: Vector2 = DRIP_SHORT_K if cls < DRIP_SHORT_SHARE else (DRIP_MID_K if cls < DRIP_MID_SHARE else DRIP_LONG_K)
-		var len_px: float = NbHash.range_f(p_seed, i * 7 + 2, band.x, band.y) * float(p_size)
-		var anchor: float = NbHash.range_f(p_seed, i * 7 + 3, 0.25, 0.75)
-		out.append([i, len_px, anchor])
+		if int(counts[i]) == 1:
+			counts[i] = 2
+			total += 1
+	for i in letters:
+		var n: int = counts[i]
+		for j in n:
+			var k: int = i * 7 + j * 29
+			var cls: float = NbHash.unit(p_seed, k + 4)
+			var band: Vector2 = DRIP_SHORT_K if cls < DRIP_SHORT_SHARE else (DRIP_MID_K if cls < DRIP_MID_SHARE else DRIP_LONG_K)
+			var len_px: float = NbHash.range_f(p_seed, k + 2, band.x, band.y) * float(p_size)
+			var slot: float = (float(j) + 0.5) / float(n)
+			var anchor: float = clampf(slot + NbHash.range_f(p_seed, k + 3, -0.5, 0.5) * 0.6 / float(n), DRIP_ANCHOR.x, DRIP_ANCHOR.y)
+			out.append([i, len_px, anchor])
 	return out
 
 

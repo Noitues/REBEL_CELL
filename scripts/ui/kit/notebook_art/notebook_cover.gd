@@ -20,6 +20,8 @@ const WORDS: Array[String] = [
 	"GHOST", "BREAKER", "RIGGER", "BOTNET", "FIREWALL", "MAINFRAME", "LOCKDOWN", "KILLZONE",
 	"SAPPER", "HEAT", "SURGE", "DEFRAG", "DECOY", "SNIPE", "RELAY", "TURRET", "PORT SCAN",
 ]
+## NB1d: the short words (a filler beside the label).
+const SHORT_WORDS: Array[String] = ["GHOST", "HEAT", "SURGE", "DECOY", "SNIPE", "RELAY"]
 const STAMPS: Array[String] = ["LOCKDOWN", "HEAT", "FIREWALL", "MAINFRAME", "KILLZONE", "SURGE"]
 const NEON: Array[Color] = [
 	NbPalette.H_FF3DA8, NbPalette.H_5CE1FF, NbPalette.H_7CFF3A, NbPalette.H_B04DFF, NbPalette.H_FF8A2A, NbPalette.H_FFE85A,
@@ -61,12 +63,20 @@ const GLITCHES := 5
 const SCUFFS := 40
 ## Placement tries before an element is dropped, and the keep-clear margin around the label.
 const TRIES := 40
-const LABEL_MARGIN := 10.0
+const LABEL_MARGIN := 4.0
 ## The centred label of the build's notebook (NotebookLook cover_label_share) the baked cover leaves clear (the big
 ## book's taller label simply covers some art).
 const BAKED_LABEL_SHARE := Vector2(0.78, 0.3)
 ## The baked cover is denser (a closed book is shown small): element counts times this.
 const BAKED_DENSITY := 1.5
+## NB1d: the gap fill. After the plan, the front is walked in cells of FILL_CELL (design px); a cell whose centre no element's ink
+## (its box shrunk to FILL_INK) covers gets a small tag, glitch block or splat, so no black shows at the sides or around the label.
+const FILL_CELL := 16.0
+const FILL_INK := 0.6
+## Filler forms by hash share: tag below the first, glitch below the second, else splat; filler tag size (px at design size).
+const FILL_TAG_SHARE := 0.62
+const FILL_GLITCH_SHARE := 0.84
+const FILL_TAG_S := Vector2(12.0, 22.0)
 
 var cover_seed: int = 0:
 	set(v):
@@ -148,7 +158,80 @@ static func layout(p_seed: int, p_size: Vector2, p_baked: bool = false) -> Array
 			var e := _place(p_seed, key, kind, front, keep, u)
 			if not e.is_empty():
 				out.append(e)
+	_fill_gaps(out, p_seed, key, front, keep, u)
 	return out
+
+
+## NB1d: puts a small element in every cell the layout leaves bare (row by row, so it is deterministic); the label keep-out stays clear.
+static func _fill_gaps(out: Array[Dictionary], p_seed: int, key_from: int, front: Rect2, keep: Rect2, u: float) -> void:
+	var ink: Array[Rect2] = []
+	for e in out:
+		var r: Rect2 = e["rect"]
+		ink.append(r.grow_individual(-r.size.x * (1.0 - FILL_INK) * 0.5, -r.size.y * (1.0 - FILL_INK) * 0.5, -r.size.x * (1.0 - FILL_INK) * 0.5, -r.size.y * (1.0 - FILL_INK) * 0.5))
+	var cell: float = FILL_CELL * u
+	var key: int = key_from
+	var y: float = front.position.y
+	while y < front.end.y - cell * 0.4:
+		var x: float = front.position.x
+		while x < front.end.x - cell * 0.4:
+			var c := Vector2(minf(x + cell * 0.5, front.end.x - cell * 0.3), minf(y + cell * 0.5, front.end.y - cell * 0.3))
+			x += cell
+			var covered: bool = false
+			for r in ink:
+				if r.has_point(c):
+					covered = true
+					break
+			if covered:
+				continue
+			key += 1
+			var e: Dictionary = _filler(p_seed, key, c, front, keep, u)
+			if not e.is_empty():
+				out.append(e)
+				var rr: Rect2 = e["rect"]
+				ink.append(rr.grow_individual(-rr.size.x * (1.0 - FILL_INK) * 0.5, -rr.size.y * (1.0 - FILL_INK) * 0.5, -rr.size.x * (1.0 - FILL_INK) * 0.5, -rr.size.y * (1.0 - FILL_INK) * 0.5))
+		y += cell
+
+
+## One filler element centred at `c`; empty when it would touch the label keep-out or leave the front.
+static func _filler(p_seed: int, key: int, c: Vector2, front: Rect2, keep: Rect2, u: float, small: bool = false) -> Dictionary:
+	var pal: Array[Color] = lead_palette(p_seed)
+	var col: Color = pal[NbHash.index(p_seed, key * 13 + 1, pal.size())]
+	var col2: Color = pal[NbHash.index(p_seed, key * 13 + 9, pal.size())]
+	var pick: float = NbHash.unit(p_seed, key * 13 + 7)
+	var kind: StringName = &"tag" if (small or pick < FILL_TAG_SHARE) else (&"glitch" if pick < FILL_GLITCH_SHARE else &"splat")
+	var rot: float = deg_to_rad(NbHash.range_f(p_seed, key * 13 + 2, -32.0, 32.0))
+	var text: String = ""
+	var form: int = int(GraffitiPaint.Style.SPRAY)
+	var s: float
+	var box: Vector2
+	match kind:
+		&"tag":
+			text = WORDS[NbHash.index(p_seed, key * 13 + 3, WORDS.size())]
+			s = NbHash.range_f(p_seed, key * 13 + 4, FILL_TAG_S.x, FILL_TAG_S.y) * u
+			box = Vector2(float(text.length()) * s * 0.5 + s * 0.5, s * 1.3)
+			var fh: float = NbHash.unit(p_seed, key * 13 + 6)
+			form = int(GraffitiPaint.Style.SPRAY) if fh < TAG_SPRAY_SHARE else (int(GraffitiPaint.Style.OUTLINE) if fh < TAG_OUTLINE_SHARE else int(GraffitiPaint.Style.BLOCK))
+			if NbHash.unit(p_seed, key * 13 + 8) < 0.5:
+				rot = PI * 0.5 + rot * 0.4  # upright words fit the narrow strips at the sides
+			if small:  # the retry beside the label: a short word, level, at the smallest size
+				text = SHORT_WORDS[NbHash.index(p_seed, key * 13 + 3, SHORT_WORDS.size())]
+				s = FILL_TAG_S.x * u * 0.8
+				box = Vector2(float(text.length()) * s * 0.5 + s * 0.5, s * 1.3)
+				rot = 0.0
+		&"glitch":
+			s = NbHash.range_f(p_seed, key * 13 + 4, 30.0, 56.0) * u
+			box = Vector2(s * 1.6, s * 0.7)
+			rot = 0.0
+		_:
+			s = NbHash.range_f(p_seed, key * 13 + 5, 7.0, 12.0) * u
+			box = Vector2(s * 2.4, s * 2.4 + 70.0 * u)
+			rot = 0.0
+	var half := _half_extent(box, rot)
+	var pos := Vector2(clampf(c.x, front.position.x + half.x, front.end.x - half.x), clampf(c.y, front.position.y + half.y, front.end.y - half.y))
+	var r := Rect2(pos - half, half * 2.0)
+	if r.intersects(keep):
+		return {} if small else _filler(p_seed, key, c, front, keep, u, true)
+	return {"kind": kind, "pos": pos, "rot": rot, "s": s, "col": col, "col2": col2, "form": form, "text": text, "rect": r, "key": key, "box": box}
 
 
 static func _half_extent(box: Vector2, rot: float) -> Vector2:

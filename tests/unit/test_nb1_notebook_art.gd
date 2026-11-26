@@ -21,7 +21,7 @@ func test_drips_are_deterministic_for_the_same_text_and_seed() -> void:
 	var a: Array = GraffitiTitle.drips_for("ROSTER", 100, 11)
 	var b: Array = GraffitiTitle.drips_for("ROSTER", 100, 11)
 	assert_eq(a, b, "same text + seed = same drips")
-	assert_true(a.size() >= GraffitiTitle.DRIPS_MIN and a.size() <= GraffitiTitle.DRIPS_MAX, "a few drips, not a curtain")
+	assert_true(a.size() >= 6, "NB1d: many drips")
 	assert_ne(a, GraffitiTitle.drips_for("ROSTER", 100, 12), "another seed hangs them elsewhere")
 	assert_ne(a, GraffitiTitle.drips_for("ARCHIVE", 100, 11), "another word differs")
 
@@ -29,14 +29,32 @@ func test_drips_are_deterministic_for_the_same_text_and_seed() -> void:
 func test_drips_are_controlled() -> void:
 	for word in ["ROSTER", "ARCHIVE", "GHOST", "BREAKER", "A", "NO ONE"]:
 		var drips: Array = GraffitiTitle.drips_for(word, 100, NbHash.seed_of(word))
-		var last: int = -99
+		var last: int = -1
 		for d in drips:
 			var i: int = d[0]
 			assert_ne(word[i], " ", "%s: a drip hangs from a letter" % word)
-			assert_true(i - last >= GraffitiTitle.DRIP_MIN_GAP, "%s: drips are spread out" % word)
+			assert_true(i >= last, "%s: in letter order" % word)
 			last = i
 			assert_true(float(d[1]) >= 100.0 * GraffitiTitle.DRIP_LEN_K.x - 0.001 and float(d[1]) <= 100.0 * GraffitiTitle.DRIP_LEN_K.y + 0.001, "%s: length in range" % word)
-			assert_true(float(d[2]) >= 0.25 and float(d[2]) <= 0.75, "%s: anchored inside the letter" % word)
+			assert_true(float(d[2]) >= GraffitiTitle.DRIP_ANCHOR.x - 0.001 and float(d[2]) <= GraffitiTitle.DRIP_ANCHOR.y + 0.001, "%s: anchored inside the letter" % word)
+
+
+## NB1d.1: about 1.5-2 drips per letter, roots spread along each letter's bottom (two drips on one letter are apart).
+func test_drips_are_about_one_and_a_half_to_two_per_letter() -> void:
+	for word in ["ROSTER", "ARCHIVE"]:
+		var drips: Array = GraffitiTitle.drips_for(word, 100, NbHash.seed_of(word))  # the seed the cover title draws with
+		var per: float = float(drips.size()) / float(word.length())
+		assert_true(per >= 1.4 and per <= 2.2, "%s: %.2f drips a letter (%d)" % [word, per, drips.size()])
+		for x in drips.size():
+			for y in range(x + 1, drips.size()):
+				if drips[x][0] == drips[y][0]:
+					assert_true(absf(float(drips[x][2]) - float(drips[y][2])) >= 0.08, "%s: two roots on one letter are apart" % word)
+	var total: int = 0
+	var letters: int = 0
+	for seed_i in 60:
+		total += GraffitiTitle.drips_for("BREAKER", 100, seed_i).size()
+		letters += 7
+	assert_true(float(total) / float(letters) >= 1.5 and float(total) / float(letters) <= 2.1, "on average 1.5-2 a letter (%d / %d)" % [total, letters])
 
 
 func test_title_node_follows_its_text_and_is_deterministic() -> void:
@@ -227,6 +245,37 @@ func test_baked_cover_is_dense_and_spread_over_the_whole_front() -> void:
 		assert_true(float(empty) / float(cells) <= 0.05, "seed %d: %d of %d cells have no art" % [seed_i, empty, cells])
 
 
+## NB1d.3: the wall fills edge to edge: on a finer grid (16 x 20) outside the label no more than 2 % of the cells are bare of art,
+## counting an element's ink (its box shrunk to FILL_INK), not the whole box; the label box stays clear.
+func test_baked_cover_fills_edge_to_edge() -> void:
+	var size := Vector2(560.0, 740.0)
+	var label := NotebookCover.label_for(size, true)
+	for seed_i in [11, 24]:
+		var a: Array[Dictionary] = NotebookCover.layout(seed_i, size, true)
+		var ink: Array[Rect2] = []
+		for e in a:
+			var r: Rect2 = e["rect"]
+			assert_false(r.intersects(label), "seed %d: the label stays clear" % seed_i)
+			var k: float = (1.0 - NotebookCover.FILL_INK) * 0.5
+			ink.append(r.grow_individual(-r.size.x * k, -r.size.y * k, -r.size.x * k, -r.size.y * k))
+		var empty: int = 0
+		var cells: int = 0
+		for gx in 16:
+			for gy in 20:
+				var cell := Rect2(size.x * float(gx) / 16.0, size.y * float(gy) / 20.0, size.x / 16.0, size.y / 20.0)
+				if cell.intersects(label):
+					continue
+				cells += 1
+				var hit: bool = false
+				for r in ink:
+					if r.intersects(cell):
+						hit = true
+						break
+				if not hit:
+					empty += 1
+		assert_true(float(empty) / float(cells) <= 0.02, "seed %d: %d of %d finer cells bare" % [seed_i, empty, cells])
+
+
 func test_each_notebook_has_its_own_baked_cover() -> void:
 	var r := load("res://assets/ui/notebook/nb_cover_art.png") as Texture2D
 	var ar := load("res://assets/ui/notebook/nb_cover_art_archive.png") as Texture2D
@@ -289,8 +338,8 @@ func test_every_implant_name_fits_its_post_it() -> void:
 ## NB1b.5: thin drips, many, in the outline's colour.
 func test_drips_are_thin_many_and_dark() -> void:
 	assert_true(GraffitiTitle.DRIP_W_K <= 0.05, "thin drips")
-	assert_true(GraffitiTitle.drips_for("ROSTER", 100, 11).size() >= 5, "more drips per word")
-	assert_true(GraffitiTitle.drips_for("ARCHIVE", 100, 3).size() >= 5)
+	assert_true(GraffitiTitle.drips_for("ROSTER", 100, 11).size() >= 8, "more drips per word")
+	assert_true(GraffitiTitle.drips_for("ARCHIVE", 100, 3).size() >= 10)
 	assert_eq(GraffitiTitle.OUTLINE_DARK, NbPalette.N_0p03_0p02_0p06_1p0, "drips are drawn in the dark outline colour")
 
 

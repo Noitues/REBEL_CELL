@@ -76,9 +76,16 @@ static func paint(ci: CanvasItem, base: Vector2, text: String, px: int, p_seed: 
 	# 3. the drips (under the fill)
 	var list: Array = GraffitiTitle.drips_for(text, px, sd)
 	if drips >= 0 and list.size() > drips:
-		list = list.slice(0, drips)
+		# a capped count keeps drips spread along the word (an even stride), not just the leftmost ones
+		var kept: Array = []
+		for k in drips:
+			kept.append(list[int((float(k) + 0.5) * float(list.size()) / float(drips))])
+		list = kept
+	var by_index: Dictionary = {}  # text index -> its letter (a space is not a letter, so the indices differ after one)
+	for ll in lay:
+		by_index[int(ll["i"])] = ll
 	for d in list:
-		var l: Dictionary = lay[int(d[0])]
+		var l: Dictionary = by_index[int(d[0])]
 		var o := Vector2(float(l["x"]) + (float(d[2]) - 0.5) * float(l["adv"]), float(l["dy"]) - float(px) * 0.05)
 		GraffitiTitle.draw_drip(ci, base + o, float(d[1]), px, drip_col)
 	if white > 0.0:
