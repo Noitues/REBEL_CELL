@@ -16731,3 +16731,18 @@ Recorded item by item in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md "Design
   with the deck's un-upgraded stickers as the picker. Capture: tools/b_capture/b_ptu1_capture.tscn.
 - Goldens: none re-recorded (the page's recorded moves replay unchanged under proto_replay); the jump driver and b_flow_driver take the
   stash with `upgrade:ID` (first un-upgraded sticker).
+
+## 2026-11-25 PTD1: reward + stash look (RW14, RW15, RW16, ST2)
+- RW14: the reward page's implant post-its are brief notes (`ImplantChipDress.brief`: the name and the first clause, at most
+  `BRIEF_WORDS` words), the paper cut to its text and turned at least `BRIEF_TILT_MIN` degrees; the row word is "IMPLANT" (no "take 1 of
+  N") and a grease-pen "OR" sits between the options. The shop and other pages keep the full note (the `briefly` argument is off there).
+- RW15 / RW16: the hacker's log lost the CHALLENGES and SEGMENTS HELD lines (both were still there).
+- ST2: the stash is its own scene, not on the notebook (no left / right page, no book): a tiled floor, an open cardboard box seen from
+  above and slightly angled with its flaps out and the front's printed "STASH" cut by the foot, a seeded pile of implants (hash of the
+  offered implant and the node, so the same stash piles the same way; no RNG), the offered implant on top with its brief post-it, a
+  torn page leaning on the pile with the one UPGRADE sticker, a tilted first-aid kit lower left (only when hurt, as before). Hover or
+  focus an option: a grease-pen loop and its words ("Implant", "Upgrade", "Heal Integrity"), off on unhover. Pressing the page opens
+  the deck picker (a torn sheet of the un-upgraded stickers) as before. Moves, whys and TAKE IT unchanged. The notebook's loot log,
+  checklist and Slap Stack pocket are not drawn on the stash; the "deck" landing anchor stays (an undrawn rect at the box's foot).
+  Every texture is drawn in `BStashLook` (look knobs are its consts); no painted plate.
+- Capture: tools/b_capture/b_ptd1_capture.tscn. Tests: test_ptr1_reward_stash.gd (PTD1 cases).

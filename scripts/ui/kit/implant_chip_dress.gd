@@ -14,6 +14,12 @@ const POST_TUCK := 0.14
 const POST_TILT := 2.5
 const POST_PAD := 6.0
 const POST_ALPHA := 0.96
+## PTD1 RW14 (the reward page's brief note): the description is cut to its first clause of at most this many words, the paper
+## is cut to its text (never under this share of the chip's width), and it is turned at least this many degrees.
+const BRIEF_WORDS := 6
+const BRIEF_MIN_W := 1.05
+const BRIEF_TILT_MIN := 1.6
+const BRIEF_TILT_MAX := 3.4
 ## The tape: a strip's height, its width as a share of the chip's, its drop under the chip's centre (share of the chip),
 ## the strips' step, their tilt (degrees) and the word's px.
 const TAPE_H := 15.0
@@ -48,6 +54,16 @@ static func description(d: BImplantData) -> String:
 	return txt
 
 
+## PTD1 RW14: the description cut to its first clause, at most BRIEF_WORDS words (an ellipsis when cut).
+static func brief(d: BImplantData) -> String:
+	var txt: String = description(d)
+	var first: String = txt.split(".")[0].split(";")[0].split(",")[0].strip_edges()
+	var words: PackedStringArray = first.split(" ", false)
+	if words.size() <= BRIEF_WORDS:
+		return first
+	return " ".join(words.slice(0, BRIEF_WORDS)) + "..."
+
+
 ## The post-it's text: the name, then the description (`named` false: the description alone, the page prints the name itself).
 static func note_text(d: BImplantData, named: bool = true) -> String:
 	if d == null:
@@ -64,7 +80,7 @@ static func note_text(d: BImplantData, named: bool = true) -> String:
 ## `note_y` drops the beside-the-chip post-it that far under the chip's top; `named` false leaves the name off it; `note_h` > 0
 ## caps the note's height (px; a longer text is cut at the note's foot, the page's hover reads it whole).
 static func dress(host: Control, chip: Rect2, d: BImplantData, with_note: bool = true, note_w: float = 0.0, note_right: bool = false,
-		note_y: float = 0.0, named: bool = true, note_h: float = 0.0) -> void:
+		note_y: float = 0.0, named: bool = true, note_h: float = 0.0, briefly: bool = false) -> void:
 	for nm in [POST_NAME, TAPE_NAME]:
 		var old: Node = host.get_node_or_null(nm)
 		if old != null:
@@ -72,7 +88,7 @@ static func dress(host: Control, chip: Rect2, d: BImplantData, with_note: bool =
 			old.queue_free()
 	var key: int = absi((d.id if d != null else "").hash())
 	if with_note and d != null:
-		host.add_child(_post_it(chip, d, key, note_w, note_right, note_y, named, note_h))
+		host.add_child(_post_it(chip, d, key, note_w, note_right, note_y, named, note_h, briefly))
 	host.add_child(_tape(chip, d, key))
 
 
@@ -81,10 +97,17 @@ static func _jitter(key: int, salt: int) -> float:
 
 
 static func _post_it(chip: Rect2, d: BImplantData, key: int, note_w: float = 0.0, note_right: bool = false, note_y: float = 0.0,
-		named: bool = true, note_h: float = 0.0) -> Control:
+		named: bool = true, note_h: float = 0.0, briefly: bool = false) -> Control:
 	var w: float = note_w if note_w > 0.0 else chip.size.x * POST_W
 	var px: int = UiTheme.font_px(UiTheme.CAPTION)
-	var l: Label = BNotebookLook.label(note_text(d, named), Palette.hand(), px, Palette.INK, true)
+	var text: String = note_text(d, named)
+	if briefly:
+		text = "%s\n%s" % [TextDb.t(d, "display_name").to_upper(), brief(d)]
+		var widest: float = 0.0
+		for ln in text.split("\n"):
+			widest = maxf(widest, Palette.hand().get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
+		w = clampf(widest + POST_PAD * 2.0 + 2.0, chip.size.x * BRIEF_MIN_W, w)
+	var l: Label = BNotebookLook.label(text, Palette.hand(), px, Palette.INK, true)
 	var tuck_x: float = chip.size.x * POST_TUCK if note_right else 0.0
 	var tuck_y: float = 0.0 if note_right else chip.size.y * POST_TUCK
 	l.position = Vector2(POST_PAD + tuck_x, POST_PAD + tuck_y)
@@ -110,6 +133,9 @@ static func _post_it(chip: Rect2, d: BImplantData, key: int, note_w: float = 0.0
 		p.position = Vector2(chip.position.x + (chip.size.x - w) * 0.5, chip.end.y - chip.size.y * POST_TUCK)
 	p.pivot_offset = Vector2(w * 0.5, 0.0)
 	p.rotation = deg_to_rad(POST_TILT * _jitter(key, 3))
+	if briefly:
+		var sgn: float = 1.0 if _jitter(key, 3) >= 0.0 else -1.0
+		p.rotation = deg_to_rad(sgn * lerpf(BRIEF_TILT_MIN, BRIEF_TILT_MAX, absf(_jitter(key, 7))))
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(Palette.NOTE_YELLOW, POST_ALPHA)
 	sb.shadow_color = Color(Palette.SHADOW, 0.35)

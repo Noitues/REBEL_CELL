@@ -1226,7 +1226,6 @@ Gray broken link: no power flows to a TAKEN or DOWN node.,Gray broken link: no p
 Guard,Guard
 HACK,HACK
 HACKS EXTRACTED,HACKS EXTRACTED
-HEAL UP,HEAL UP
 HEALTH FULL,INTEGRITY FULL
 HEAT,HEAT
 "HEAT  %s   (operative death, tier %d)","HEAT  %s   (operative death, tier %d)"
@@ -1269,6 +1268,7 @@ HQ safe,HQ safe
 "HQ took %d damage, the cell held on","HQ took %d damage, the cell held on"
 HQ: %s,HQ: %s
 HUNTED,HUNTED
+Heal Integrity,Heal Integrity
 Health is full.,Integrity is full.
 Heart: your HOME SERVER. If its integrity reaches 0 you lose the campaign.,Heart: your HOME SERVER. If its integrity reaches 0 you lose the campaign.
 Heat,Heat
@@ -1302,7 +1302,6 @@ Hover or right-click,Hover or right-click
 ICE,ICE
 IDENTIFIED OPERATIVES,IDENTIFIED OPERATIVES
 IMPLANT,IMPLANT
-IMPLANT  -  take 1 of %d,IMPLANT  -  take 1 of %d
 IMPLANT  .  PICK 1 OF %d,IMPLANT  .  PICK 1 OF %d
 IN HAND,IN HAND
 INCOMING,INCOMING
@@ -1317,6 +1316,7 @@ INVENTORY,INVENTORY
 ISSUE,ISSUE
 ITEMS %d,ITEMS %d
 "If the turn ends as planned, the next one starts with %d RAM.","If the turn ends as planned, the next one starts with %d RAM."
+Implant,Implant
 Implant already upgraded.,Implant already upgraded.
 Infection contained. Please remain calm while we sterilize your network.,Infection contained. Please remain calm while we sterilize your network.
 Instant (results at once),Instant (results at once)
@@ -2379,6 +2379,7 @@ UPGRADE,UPGRADE
 UPGRADE YOUR IMPLANTS,UPGRADE YOUR IMPLANTS
 UPGRADES %d,UPGRADES %d
 Undo the last planning move (never past a round).,Undo the last planning move (never past a round).
+Upgrade,Upgrade
 "Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative.","Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative."
 V-sync,V-sync
 VAULT,VAULT
@@ -2442,7 +2443,6 @@ boss,boss
 breached %d,breached %d
 bring %d credits,bring %d credits
 "case officer: %s, security ops","case officer: %s, security ops"
-challenges,challenges
 cleared,cleared
 closed,closed
 cool,cool
@@ -2465,7 +2465,6 @@ every tab back to its defaults,every tab back to its defaults
 every talent %s could get: %d %s + %d any class,every talent %s could get: %d %s + %d any class
 exact,exact
 exploit,exploit
-fast win,fast win
 fights %d,fights %d
 filed by: security ops,filed by: security ops
 firmware,firmware
@@ -2567,7 +2566,6 @@ run health %d > %d / %d,Integrity %d > %d / %d
 salvage kept,salvage kept
 saved to profile,saved to profile
 security ops,security ops
-segments held,segments held
 "site survey, cell HQ, after raid %d","site survey, cell HQ, after raid %d"
 slot 1,slot 1
 slot cost %d   supply %d,slot cost %d   supply %d

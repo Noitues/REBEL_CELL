@@ -90,3 +90,54 @@ func test_pen_description_is_short() -> void:
 	for l in lines:
 		assert_lte(l.length(), BPenNote.WRAP_CHARS + 3)
 	assert_false(lines[0].begins_with("Regulator"), "the name is not repeated")
+
+
+## PTD1 RW14: the reward page's post-it is a brief note: few words, sized to its text, tilted.
+func test_ptd1_brief_post_it_is_short_and_tilted() -> void:
+	var gs: BCampaignSession = BCampaignSession.new_campaign(2)
+	for id in gs.K.implants.keys():
+		var d: BImplantData = gs.K.implants[id] as BImplantData
+		assert_lte(ImplantChipDress.brief(d).split(" ", false).size(), ImplantChipDress.BRIEF_WORDS + 1, "few words: " + String(id))
+	var d1: BImplantData = gs.K.implants[gs.K.implants.keys()[0]] as BImplantData
+	var host := Control.new()
+	add_child_autofree(host)
+	ImplantChipDress.dress(host, Rect2(Vector2(10, 10), Vector2(80, 80)), d1, true, 0.0, false, 0.0, true, 0.0, true)
+	var note: Control = host.get_node(ImplantChipDress.POST_NAME)
+	assert_gte(absf(rad_to_deg(note.rotation)), ImplantChipDress.BRIEF_TILT_MIN - 0.01, "tilted")
+	assert_lte(note.size.x, 80.0 * ImplantChipDress.POST_W + 0.01, "never wider than the full note")
+
+
+## PTD1 RW15 / RW16: the hacker's log has no CHALLENGES and no SEGMENTS HELD line.
+func test_ptd1_hacker_log_has_no_challenges_or_segments() -> void:
+	var v: BRewardScreen = await _page()
+	assert_not_null(v.find_child("Log_integrity", true, false), "the log is there")
+	assert_null(v.find_child("Log_challenge", true, false), "no CHALLENGES line")
+	assert_null(v.find_child("Log_held", true, false), "no SEGMENTS HELD line")
+
+
+## PTD1 ST2: the stash is a scene (floor, box, implants, torn page, kit), not a notebook page; the options still move.
+func test_ptd1_stash_is_a_box_scene_with_the_same_options() -> void:
+	var gs: BCampaignSession = BCampaignSession.new_campaign(2)
+	for n in 6000:
+		if gs.c.screen == BCampaignState.SCREEN_EVENT and gs.c.offer != null:
+			break
+		gs.move(Driver.next_move(gs))
+	game.gs = gs
+	game.refresh()
+	await wait_physics_frames(2)
+	var v := game.view as BRewardScreen
+	assert_eq(v.kind(), BRewardScreen.K_TERMINAL)
+	assert_null(v.find_child("LeftPage", true, false), "not on the notebook")
+	assert_not_null(v.find_child("StashFloor", true, false), "a floor tile")
+	assert_not_null(v.find_child("StashBox", true, false), "the box")
+	assert_not_null(v.find_child("ChipPile", true, false), "the pile")
+	assert_not_null(v.find_child("TornPage", true, false), "the torn page")
+	var up: Button = v.items.get("upgrade") as Button
+	assert_not_null(up, "the UPGRADE sticker's page is a choice")
+	up.mouse_entered.emit()
+	assert_not_null(up.get_node_or_null("HoverPen"), "hover: pen loop and words")
+	up.mouse_exited.emit()
+	assert_null(up.get_node_or_null("HoverPen"), "removed on unhover")
+	assert_true(v.items.has("implant"))
+	assert_true(v.select_move("upgrade"))
+	assert_not_null(v.find_child("UpgradePicker", true, false), "the deck picker opens")
