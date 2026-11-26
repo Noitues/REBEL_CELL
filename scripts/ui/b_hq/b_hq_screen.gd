@@ -14,8 +14,7 @@ extends Control
 ## and the lit pink REPAIR card, the screen's one solid buy (REPAIR HQ +N under it, the secondary repair); taped CORRUPTED
 ## strips over the damaged arc; BUILD's three partitions as rack bays under it. WORKSHOP holds the device stickers (their
 ## own tints, MAX on a starred device), WEAPON ORDER a page of weapon stickers (the picked operative's class first, paged by the arrows in its head),
-## the star stepper and ORDER. CITY SERVICES are rows with a price pill (outlined BUY, locked, READY); NEXT RAID its own
-## card (only what the session holds: the target, the Heat mark it starts at, the waiting order); CREW the operatives
+## the star stepper and ORDER. CITY SERVICES are stickers with a red pen price (READY a pen check); CREW the operatives
 ## as polaroids (the round 39 portrait finish; the crew file as the polaroid's tooltip), the picked one lifted under
 ## orange tape, their loadout chips, the picked file's weapon-slot row, and the RECRUIT / TALENTS doors. The
 ## HUD bar's MENU [ESC] is the way out (ESC closes; no second ESC here). Contract: docs/handoff/STATE_screens_s8b.md.
@@ -35,12 +34,11 @@ signal closed()
 signal tab_requested(tab: String)
 
 ## HQ B5 "Core Stage" (alt_B5): where each part stands, as shares of the stage (the screen inside its safe margin, laid
-## out at 1280 x 720): the left terminals (CREW over NEXT RAID), the right ones (WEAPON ORDER over CITY SERVICES), the
+## out at 1280 x 720): the left terminals (CREW, full height), the right ones (WEAPON ORDER over CITY SERVICES), the
 ## /root wheel and the REPAIR card in the middle, BUILD's two slot plates under the wheel either side of its traces, the
 ## WORKSHOP console along the foot, the title over the wheel's corner.
 const STAGE_RECTS := {
-	"CREW": Rect2(0.0, 0.0, 0.235, 0.62),
-	"NEXTRAID": Rect2(0.0, 0.64, 0.235, 0.36),
+	"CREW": Rect2(0.0, 0.0, 0.235, 1.0),
 	"ORDER": Rect2(0.765, 0.0, 0.235, 0.58),
 	"SERVICES": Rect2(0.765, 0.6, 0.235, 0.4),
 	"CORE": Rect2(0.25, 0.0, 0.34, 0.48),
@@ -54,7 +52,6 @@ const STAGE_RECTS := {
 ## each side's far edge (the cell's pink on the crew's side, cyan on the build side).
 const TILTS := {
 	"CREW": HqTiltFrame.Tilt.FAR_RIGHT,
-	"NEXTRAID": HqTiltFrame.Tilt.FAR_RIGHT,
 	"ORDER": HqTiltFrame.Tilt.FAR_LEFT,
 	"SERVICES": HqTiltFrame.Tilt.FAR_LEFT,
 	"WORKSHOP": HqTiltFrame.Tilt.FAR_TOP,
@@ -67,7 +64,6 @@ const TILTS := {
 ## it takes the city cyan through the skin (panel_colour).
 const PANEL_COLOURS := {
 	"CREW": Palette.ROUTE_ELITE,
-	"NEXTRAID": Palette.ROUTE_ELITE,
 	"WORKSHOP": Palette.END_NOTE_YELLOW,
 	"REPAIR": Palette.CELL_PINK,
 }
@@ -172,18 +168,13 @@ const PLATE_DIE := 3
 const PLATE_CORNER := 4
 const PLATE_TILT := -2.0
 const TAPE_TILT := -1.5
-## NEXT RAID's key column (px).
-const PLAN_KEY_W := 60
-## The Heat bar on the STARTS row: its least width and its height (px).
-const PLAN_BAR_W := 40.0
-const PLAN_BAR_H := 8.0
 const PANEL_PAD := 10
 ## Stickers (device, weapon, door): the die-cut edge, the corner, the tile sizes.
 const DIE_PX := 3
 const STICKER_CORNER := 7
 ## B5: the WORKSHOP console holds the seven devices in one row.
-const DEVICE_TILE := Vector2(76, 112)
-const DEVICE_STICKER := Vector2(68, 52)
+const DEVICE_TILE := Vector2(64, 96)
+const DEVICE_STICKER := Vector2(58, 48)
 ## round 6: a weapon tile is as tall as its head, sticker and name (no dead band under the name).
 ## B5: five to a page in the right-hand terminal; a name may take two lines there (the narrow column).
 const WEAPON_TILE := Vector2(48, 78)
@@ -204,7 +195,7 @@ const ORDER_NAME_STEP := UiTheme.BODY
 const ORDER_NAME_MIN_SCALE := 0.85
 const STICKER_ICON := 30.0
 ## The fewest device stickers a WORKSHOP row holds (the flow takes more when the frame is wider).
-const DEVICE_COLS_MIN := 7
+const DEVICE_COLS_MIN := 8
 ## hq_ig5: the disk grows into the /root panel's room up to this scale of STAGE_SIZE.
 const DISK_GROW_MAX := 1.3
 ## hq_ig5 sticker finish (alt_A8): the drop shadow's offset (px) and alpha, the bevel's width (px) and its light / dark
@@ -242,6 +233,26 @@ const SVC_LINE_STEP := UiTheme.BODY
 ## The crew's weapon-slot row (one line: the slot, whose, the price).
 const SLOT_ROW_H := 36.0
 const SVC_RING := 40.0
+## PTH1 HQ1: the STAR sticker's key in the device list, its tint's darkening, and the pen amount's room in a head (px).
+const STAR_KEY := "__star__"
+## PTH1 HQ7: the empty crew place's BOT icon (the head's width as a share of the place's short side), its dotted outline
+## (alpha, inset, dash, gap, line px).
+const BOT_K := 0.42
+const BOT_A := 0.6
+const BOT_INSET := 4.0
+const BOT_DASH := 8.0
+const BOT_GAP := 6.0
+const BOT_LINE := 2.0
+## PTH1 HQ2: a city service sticker's icon (px), its line's ink alpha, the pen answer's room (px), the pen price's type step
+## (bigger than the look's) and the checkmark's size (px).
+const SVC_STICKER_ICON := 26.0
+const SVC_LINE_INK_A := 0.7
+const SVC_PEN := Vector2(86.0, 50.0)
+const SVC_PEN_STEP := 42
+const SVC_REFUSED_A := 0.55
+const SVC_CHECK := Vector2(46.0, 34.0)
+const STAR_TINT_DARK := 0.45
+const HEAD_PEN := Vector2(120.0, 28.0)
 const STAR_PX := 11.0
 const STAR_INNER := 0.45
 const STAR_GAP := 3.0
@@ -380,7 +391,7 @@ func refresh() -> void:
 		slot.add_theme_constant_override("separation", 0)
 		_slots[nm] = slot
 	# back to front: the core, the title and the BUILD plates, the console, the terminals, the REPAIR card on top
-	for nm in ["CORE", "BUILD", "BUILD_R", "WORKSHOP", "CREW", "NEXTRAID", "ORDER", "SERVICES", "TITLE", "REPAIR"]:
+	for nm in ["CORE", "BUILD", "BUILD_R", "WORKSHOP", "CREW", "ORDER", "SERVICES", "TITLE", "REPAIR"]:
 		_body.add_child(_slots[nm])
 	_build_root(_slots["CORE"])
 	(_slots["TITLE"] as VBoxContainer).add_child(_title_tab())
@@ -402,7 +413,6 @@ func refresh() -> void:
 	_build_partitions(_slots["BUILD"], _slots["BUILD_R"])
 	_build_workshop(_slots["WORKSHOP"])
 	_build_crew(_slots["CREW"])
-	_build_next_raid(_slots["NEXTRAID"])
 	_build_order(_slots["ORDER"])
 	_build_services(_slots["SERVICES"])
 	# A-198 / B9a2: nothing is disabled: no grade steps the side panels back
@@ -439,7 +449,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		return
 	match k.keycode:
 		KEY_ESCAPE: back()
-		KEY_T: tab_requested.emit(BWorkshopScreen.TAB_TALENTS)
+		KEY_T: tab_requested.emit(BWorkshopScreen.TAB_DOSSIER)
 		PAGE_PREV_KEY: _turn_page(-1)
 		PAGE_NEXT_KEY: _turn_page(1)
 		_: return
@@ -544,7 +554,7 @@ func _layout() -> void:
 		# A-197: a trunk to every panel's terminal, each along a lane through the gaps between the panels (left to right
 		# round the rim: CREW, BUILD, NEXT RAID, WORKSHOP, CITY SERVICES, DEPOT / VAULT, WEAPON ORDER)
 		var rr: Dictionary = {}
-		for nm in ["BUILD", "BUILD_R", "WORKSHOP", "CREW", "NEXTRAID", "ORDER", "SERVICES", "REPAIR"]:
+		for nm in ["BUILD", "BUILD_R", "WORKSHOP", "CREW", "ORDER", "SERVICES", "REPAIR"]:
 			rr[nm] = Rect2((_slots[nm] as Control).position, (_slots[nm] as Control).size)
 		var bl: Rect2 = rr["BUILD"]
 		var br: Rect2 = rr["BUILD_R"]
@@ -566,7 +576,6 @@ func _layout() -> void:
 		var plugs: Array = [
 			_plug_at(to_w, Vector2((rr["CREW"] as Rect2).position.x + (rr["CREW"] as Rect2).size.x * far_l, crew_lane), Vector2.RIGHT, crew_lane, NAN, "CREW"),
 			_plug_at(to_w, Vector2(bl.end.x, bl.get_center().y), Vector2.RIGHT, bl.get_center().y, cols[0], "BUILD"),
-			_plug_at(to_w, Vector2((rr["NEXTRAID"] as Rect2).position.x + (rr["NEXTRAID"] as Rect2).size.x * far_l, low_lane), Vector2.RIGHT, low_lane, cols[1], "NEXTRAID"),
 			_plug_at(to_w, Vector2(cols[2], ws.position.y), Vector2.UP, ws.position.y - HqCircuitWires.PLUG.y, cols[2], "WORKSHOP"),
 			_plug_at(to_w, Vector2((rr["SERVICES"] as Rect2).position.x + (rr["SERVICES"] as Rect2).size.x * HqTiltFrame.SQUEEZE, low_lane), Vector2.LEFT, low_lane, cols[3], "SERVICES"),
 			_plug_at(to_w, Vector2(br.position.x, br.get_center().y), Vector2.LEFT, br.get_center().y, cols[4], "BUILD_R"),
@@ -681,7 +690,6 @@ func _draw_link(c: Control) -> void:
 	c.draw_circle(a, LINK_DOT, PRIMARY)
 	var side := Vector2(-u.y, u.x) * LINK_HEAD_W
 	c.draw_colored_polygon(PackedVector2Array([b, b - u * LINK_HEAD + side, b - u * LINK_HEAD - side]), PRIMARY)
-	c.draw_circle(b, LINK_SOCKET, Color(Palette.INK, 0.8))
 	c.draw_arc(b, LINK_SOCKET, 0.0, TAU, 16, PRIMARY.lightened(CARD_RIM_LIFT), 2.0, true)
 
 
@@ -1551,8 +1559,8 @@ func _mount_platter(p_integrity: int, p_max: int) -> void:
 # ------------------------------------------------------------------ WORKSHOP (devices + NEXT RAID) and WEAPON ORDER
 
 func _build_workshop(col: VBoxContainer) -> void:
-	var pv := _frame(col, "WORKSHOP", tr("WORKSHOP"), PLATE_YELLOW, BHqWhy.tr_fmt(TextDb.mark("+1 star . $%d"), [gs.K.lv("buyDevStar")]),
-		SLATE_EDGE, "a")
+	var pv := _frame(col, "WORKSHOP", tr("WORKSHOP"), PLATE_YELLOW, "", SLATE_EDGE, "a")
+	_head_pen(pv.get_child(0) as HBoxContainer, tr("%d Credits") % gs.K.lv("buyDevStar"))
 	# hq_ig5: one grid of DEVICE_COLS_MIN columns that fill the panel (round 5: NEXT RAID is its own card by the crew)
 	var grid := GridContainer.new()
 	grid.name = "DeviceGrid"
@@ -1562,10 +1570,11 @@ func _build_workshop(col: VBoxContainer) -> void:
 	grid.add_theme_constant_override("v_separation", UiTheme.SP_XS)
 	pv.add_child(grid)
 	# round 6: the full rows fill the grid; a short last row stands centred under them (no empty slot)
-	var ks: Array = gs.cr.workshop_devices
+	var ks: Array = gs.cr.workshop_devices.duplicate()
+	ks.append(STAR_KEY)  # PTH1 HQ1: the STAR sticker closes the devices
 	var full: int = ks.size() - ks.size() % DEVICE_COLS_MIN
 	for i in full:
-		_device_tile(grid, String(ks[i]))
+		_device_or_star(grid, String(ks[i]))
 	if full < ks.size():
 		var last := HBoxContainer.new()
 		last.name = "DeviceRowLast"
@@ -1574,8 +1583,15 @@ func _build_workshop(col: VBoxContainer) -> void:
 		var side: float = (DEVICE_COLS_MIN - (ks.size() - full)) * 0.5
 		last.add_child(_side_gap(side))
 		for i in range(full, ks.size()):
-			_device_tile(last, String(ks[i]))
+			_device_or_star(last, String(ks[i]))
 		last.add_child(_side_gap(side))
+
+
+func _device_or_star(grid: Container, k: String) -> void:
+	if k == STAR_KEY:
+		_star_tile(grid)
+	else:
+		_device_tile(grid, k)
 
 
 ## A blank that takes `ratio` of a tile's width in a centred row.
@@ -1614,24 +1630,41 @@ func _device_tile(grid: Container, k: String) -> void:
 	var stars := _stars(2 if done else 1, 2)
 	stars.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(stars)
-	# round 6: the price sits on the tile's foot, so every BUY pill of a row shares one baseline
-	var foot := Control.new()
-	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	foot.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(foot)
-	if not done:
-		var pill := _pill(gs.K.lv("buyDevStar"), why, false)
-		pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		pill.custom_minimum_size.y = PILL_H * 0.8
-		_price_only(pill, gs.K.lv("buyDevStar"), why)
-		# B9a2: the console's pills in small type (BUY N cr fits under its tile)
-		var dl: Label = pill.find_child("Price", true, false)
-		if dl != null:
-			dl.add_theme_font_size_override(&"font_size", UiTheme.font_px(UiTheme.CAPTION))
-		box.add_child(pill)
 	_grey_if(b, why)
-	if not why.is_empty() and not done and not why.has("need"):
-		b.tooltip_text = BHqWhy.text(why)
+	# PTH1 HQ1: no price under a sticker (the WORKSHOP head carries it in pen); the reason is the hover
+	if not why.is_empty() and not done:
+		b.tooltip_text = BWorkshopScreen.needs_words(int(why["need"])) if why.has("need") else BHqWhy.text(why)
+
+
+## PTH1 HQ1: the STAR sticker among the device stickers: what a device buy earns (it presses nothing), a lit star on a gold sticker.
+func _star_tile(grid: Container) -> void:
+	var b := _bare("", tr("+1 STAR on a device"), DEVICE_TILE)
+	b.name = "StarSticker"
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_child(b)
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 1)
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	b.add_child(box)
+	var ic := _stars(1, 1, STICKER_ICON)
+	ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var st := _sticker(DEVICE_STICKER, MAX_FOIL.darkened(STAR_TINT_DARK), ic)
+	st.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(st)
+	box.add_child(_tile_name(tr("STAR"), DEVICE_TILE.x, Palette.TEXT_HI))
+
+
+## PTH1 HQ1: a credit amount written in red grease pen ("20 Credits") in a head, beside its plate (BCostPen, Ink.CREDIT).
+func _head_pen(head: HBoxContainer, words: String) -> void:
+	var h := Control.new()
+	h.name = "HeadPen"
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.custom_minimum_size = HEAD_PEN
+	h.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(h)
+	BCostPen.attach(h, words, HEAD_PEN * 0.5, 0.0, GreasePencilMark.Ink.CREDIT)
 
 
 ## A device's sticker tint: the content's own color (BDeviceData.color), else the HQ cyan, deepened for the sticker field.
@@ -1639,106 +1672,6 @@ func _device_tint(d: BDeviceData) -> Color:
 	if d != null and d.color != "" and Color.html_is_valid(d.color):
 		return Color(d.color).darkened(0.25)
 	return BHqLook.cyan().darkened(0.45)
-
-
-## NEXT RAID (round 5: its own card by the crew): only what the session holds, never an outcome. The target (the
-## cell's HQ, /root), the Heat it starts at (the next unfired Heat mark, or queued once crossed) against the Heat now,
-## and the weapon order waiting for its deploy (ticked); with no order waiting it says so (no invented plans).
-func _build_next_raid(col: VBoxContainer) -> void:
-	var c: BCampaignState = gs.c
-	var pv := _frame(col, "NEXTRAID", tr("NEXT RAID"), BHqLook.MANILA, BHqWhy.tr_fmt(TextDb.mark("raid %d"), [c.raids.size() + 1]),
-		SLATE_EDGE, "b")
-	var box := VBoxContainer.new()
-	box.name = "NextRaid"
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# B5 / B7: the rows stand well apart (64 px of the 1080 frame) in big type
-	box.add_theme_constant_override("separation", UiTheme.SP_M)
-	pv.add_child(box)
-	var tg := _plan_row(box, tr("TARGET"), tr("/root"))
-	tg.add_child(_plan_note(tr("our HQ")))
-	var at: int = -1
-	for lever in gs.cr.heat_mark_levers:
-		var t: int = gs.K.lv(lever)
-		if not c.fired.has(t) and (at < 0 or t < at):
-			at = t
-	# B7: the Heat mark it starts at (big), the way there as a bar, the Heat now (real state, no forecast)
-	var hr := _plan_row(box, tr("STARTS"), "")
-	hr.name = "PlanHeat"
-	if not c.raid_q.is_empty():
-		hr.add_child(_plan_value(tr("QUEUED"), SELECTED))
-	elif at >= 0:
-		hr.add_child(_plan_value(BHqWhy.tr_fmt(TextDb.mark("HEAT %d"), [at]), SELECTED))
-		hr.add_child(_heat_bar(float(c.heat) / float(maxi(1, at))))
-	else:
-		hr.add_child(_plan_value(tr("no mark left"), Palette.TEXT_HI))
-	var now := _plan_note(BHqWhy.tr_fmt(TextDb.mark("now %d"), [c.heat]))
-	now.name = "Value"
-	hr.add_child(now)
-	var od: Variant = c.up.get("order")
-	var h := _plan_row(box, tr("ORDER"), "")
-	if od is Dictionary and not (od as Dictionary).is_empty():
-		var v := VBoxContainer.new()
-		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_theme_constant_override("separation", 0)
-		h.add_child(v)
-		var top := HBoxContainer.new()
-		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		top.add_theme_constant_override("separation", UiTheme.SP_XS)
-		v.add_child(top)
-		var w := _plan_value(_weapon_name(String(od["k"])).to_upper(), Palette.TEXT_HI)
-		w.name = "PlanOrder"
-		top.add_child(w)
-		var stars := _stars(int(od["st"]), int(od["st"]))
-		stars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		top.add_child(stars)
-		v.add_child(_plan_note(tr("paid . arrives next raid")))
-	else:
-		var none := _plan_note(tr("nothing ordered yet"))
-		none.name = "PlanEmpty"
-		h.add_child(none)
-
-
-## One NEXT RAID line: the key in small display type, its value in big display type (empty: the caller fills the row).
-func _plan_row(box: VBoxContainer, key: String, value: String) -> HBoxContainer:
-	var h := HBoxContainer.new()
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_theme_constant_override("separation", UiTheme.SP_S)
-	box.add_child(h)
-	var k := BHqLook.text(key, Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
-	k.custom_minimum_size.x = PLAN_KEY_W
-	k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(k)
-	if value != "":
-		h.add_child(_plan_value(value, Palette.TEXT_HI))
-	return h
-
-
-func _plan_value(t: String, col: Color) -> Label:
-	var v := BHqLook.text(t, Palette.display(), UiTheme.font_px(UiTheme.TITLE), col)
-	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	return v
-
-
-func _plan_note(t: String) -> Label:
-	var n := BHqLook.text(t, Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
-	n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	return n
-
-
-## The Heat on its way to the mark (`share` 0..1): a thin track with the filled part in the picked orange.
-func _heat_bar(share: float) -> Control:
-	var c := Control.new()
-	c.name = "HeatBar"
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.custom_minimum_size = Vector2(PLAN_BAR_W, PLAN_BAR_H)
-	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	c.draw.connect(func() -> void:
-		var r := Rect2(Vector2.ZERO, c.size)
-		c.draw_rect(r, Color(Palette.INK, WELL_A))
-		c.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(share, 0.0, 1.0), r.size.y)), SELECTED)
-		c.draw_rect(r, Color(Palette.TEXT_MID, ROW_EDGE_ALPHA), false, 1.0))
-	return c
 
 
 ## The weapon order (delivered at the next raid): weapon stickers by class, the star stepper, the picked weapon, ORDER.
@@ -2137,9 +2070,11 @@ func _build_services(col: VBoxContainer) -> void:
 ## `repair` (B9a2's REPAIR panel): the wrench in a pink ring, the line wraps, the pill stands under the words.
 func _service(pv: VBoxContainer, word: String, line: String, kind: StringName, cost: int, move: String, why: Dictionary, done_word: String = "",
 		row_h: float = SVC_ROW_H, title_step: int = SVC_TITLE_STEP, line_step: int = SVC_LINE_STEP, repair: bool = false) -> Button:
+	var city: bool = move.begins_with("shop:")
+	if city and not repair:
+		return _service_sticker(pv, word, line, kind, cost, move, why, done_word, row_h)
 	var b := _bare(move, word, Vector2(0, row_h))
 	b.name = "Service_" + move.trim_prefix("shop:")
-	var city: bool = move.begins_with("shop:")
 	# B9a2: no sub-panels: a row's ground is its panel's board
 	b.add_theme_stylebox_override("normal", _svc_slab(false))
 	b.add_theme_stylebox_override("hover", _svc_slab(true))
@@ -2162,7 +2097,6 @@ func _service(pv: VBoxContainer, word: String, line: String, kind: StringName, c
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ring.draw.connect(func() -> void:
 		var cc: Vector2 = ring.size * 0.5
-		ring.draw_circle(cc, rs * 0.48, Color(Palette.INK, WELL_A))
 		ring.draw_arc(cc, rs * 0.48, 0.0, TAU, 32, ring_col, 1.5, true)
 		if kind != &"":
 			StatIcon.draw(ring, cc, rs * 0.24, kind, ring_col.lerp(Palette.TEXT_HI, 0.5)))
@@ -2210,6 +2144,90 @@ func _service(pv: VBoxContainer, word: String, line: String, kind: StringName, c
 	return b
 
 
+## PTH1 HQ2: a city service as a paper sticker (the icon, the name, its line) with its price beside it in red pen, big and
+## un-circled; a done service (READY) shows a big pen checkmark instead. The whole row is the button (`move`).
+func _service_sticker(pv: VBoxContainer, word: String, line: String, kind: StringName, cost: int, move: String, why: Dictionary,
+		done_word: String, row_h: float) -> Button:
+	var b := _bare(move, word, Vector2(0, row_h))
+	b.name = "Service_" + move.trim_prefix("shop:")
+	pv.add_child(b)
+	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.set_anchors_preset(Control.PRESET_FULL_RECT)
+	h.add_theme_constant_override("separation", UiTheme.SP_S)
+	b.add_child(h)
+	var outer := PanelContainer.new()
+	outer.name = "Sticker"
+	outer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	outer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	outer.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var die := StyleBoxFlat.new()
+	die.bg_color = Palette.STICKER_DIE_CUT
+	die.set_corner_radius_all(PLATE_CORNER + PLATE_DIE)
+	die.set_content_margin_all(PLATE_DIE)
+	die.shadow_color = Color(Palette.INK, STICKER_DROP_A)
+	die.shadow_size = 3
+	die.shadow_offset = STICKER_DROP
+	outer.add_theme_stylebox_override("panel", die)
+	h.add_child(outer)
+	var tag := PanelContainer.new()
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Palette.PAPER
+	sb.border_color = Palette.INK
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(PLATE_CORNER)
+	sb.content_margin_left = UiTheme.SP_S
+	sb.content_margin_right = UiTheme.SP_S
+	sb.content_margin_top = 1
+	sb.content_margin_bottom = 1
+	tag.add_theme_stylebox_override("panel", sb)
+	outer.add_child(tag)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", UiTheme.SP_S)
+	tag.add_child(row)
+	var isz: float = SVC_STICKER_ICON
+	var ic := Control.new()
+	ic.custom_minimum_size = Vector2(isz, isz)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ic.draw.connect(func() -> void: StatIcon.draw(ic, ic.size * 0.5, isz * 0.5, kind, Palette.INK))
+	row.add_child(ic)
+	var tv := VBoxContainer.new()
+	tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tv.add_theme_constant_override("separation", 0)
+	row.add_child(tv)
+	var t := BHqLook.text(word, Palette.display(), UiTheme.font_px(SVC_TITLE_STEP), Palette.INK)
+	t.name = "Title"
+	t.clip_text = true
+	tv.add_child(t)
+	var ln := BHqLook.text(line, Palette.body(), UiTheme.font_px(SVC_LINE_STEP), Color(Palette.INK, SVC_LINE_INK_A))
+	ln.name = "Line"
+	ln.clip_text = true
+	tv.add_child(ln)
+	# the answer beside the sticker: the red pen price, or the pen checkmark when it is done
+	var pen := Control.new()
+	pen.name = "ServicePen"
+	pen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pen.custom_minimum_size = SVC_PEN
+	pen.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(pen)
+	if done_word != "":
+		pen.name = "ServiceReady"
+		BCostPen.check(pen, SVC_PEN * 0.5, SVC_CHECK)
+	else:
+		pen.set_meta(&"price", cost)
+		BCostPen.attach(pen, BCostPen.credit_text(cost), SVC_PEN * 0.5, 0.0, GreasePencilMark.Ink.CREDIT, SVC_PEN_STEP)
+	if not why.is_empty() and not why.has("need") and done_word == "":
+		outer.modulate.a = SVC_REFUSED_A  # a refused service (nothing to cool, HQ whole) is dimmed; its price stays
+	_grey_if(b, why)
+	if not why.is_empty():
+		b.tooltip_text = BWorkshopScreen.needs_words(int(why["need"])) if why.has("need") else BHqWhy.text(why)
+	return b
+
+
 ## CREW: the operatives as polaroids (the picked one lifted under the orange tape), their class / trait and state, the
 ## loadout chips, the picked file's own buys (the slot, restation, a talent pick), the RECRUIT / TALENTS doors.
 func _build_crew(col: VBoxContainer) -> void:
@@ -2237,6 +2255,9 @@ func _build_crew(col: VBoxContainer) -> void:
 	inner.add_child(grid)
 	for o in c.crew:
 		grid.add_child(_polaroid(o, o == sel))
+	# PTH1 HQ7: every place the crew has (crewPlaces): an empty one is a dotted outline holding a BOT icon
+	for i in range(c.crew.size(), gs.K.lv("crewPlaces")):
+		grid.add_child(_bot_slot(i))
 	if sel != null:
 		_build_restation(inner, sel)
 		_build_talents(inner, sel)
@@ -2244,8 +2265,43 @@ func _build_crew(col: VBoxContainer) -> void:
 	doors.add_theme_constant_override("separation", UiTheme.SP_XS)
 	pv.add_child(doors)
 	for d in [[tr("RECRUIT"), BWorkshopScreen.TAB_RECRUIT, StatIcon.PLUS, Palette.ROUTE_ELITE, ""],
-			[tr("TALENTS"), BWorkshopScreen.TAB_TALENTS, StatIcon.RANK, Palette.NEON_VIOLET, "T"]]:
+			[tr("DOSSIER"), BWorkshopScreen.TAB_DOSSIER, StatIcon.RANK, Palette.NEON_VIOLET, "T"]]:
 		doors.add_child(_door(String(d[0]), String(d[1]), d[2], d[3], String(d[4])))
+
+
+## PTH1 HQ7: an empty crew place: a dotted outline the size of a polaroid with a BOT icon (a robot head) in it.
+func _bot_slot(i: int) -> Control:
+	var c := Control.new()
+	c.name = "BotSlot_%d" % i
+	c.custom_minimum_size = POLAROID
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.tooltip_text = tr("An empty place in the crew.")
+	c.draw.connect(func() -> void:
+		var ink: Color = Color(Palette.TEXT_MID, BOT_A)
+		var r := Rect2(Vector2.ZERO, c.size).grow(-BOT_INSET)
+		var corners: Array[Vector2] = [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+		for j in 4:
+			var a: Vector2 = corners[j]
+			var b: Vector2 = corners[(j + 1) % 4]
+			var n: int = maxi(2, int(a.distance_to(b) / (BOT_DASH + BOT_GAP)))
+			for k in n:
+				var t0: float = float(k) / float(n)
+				c.draw_line(a.lerp(b, t0), a.lerp(b, t0 + BOT_DASH / a.distance_to(b)), ink, BOT_LINE, true)
+		_draw_bot(c, c.size * 0.5, minf(c.size.x, c.size.y) * BOT_K, ink))
+	return c
+
+
+## A robot head centred on `at`, `u` px wide: the head, two eyes, a mouth grille, an antenna and ear bolts (the BOT icon).
+func _draw_bot(c: CanvasItem, at: Vector2, u: float, ink: Color) -> void:
+	var head := Rect2(at - Vector2(u * 0.5, u * 0.4), Vector2(u, u * 0.8))
+	c.draw_rect(head, ink, false, BOT_LINE, true)
+	for dx in [-0.22, 0.22]:
+		c.draw_rect(Rect2(at + Vector2(u * dx - u * 0.07, -u * 0.18), Vector2(u * 0.14, u * 0.14)), ink)
+	c.draw_line(at + Vector2(-u * 0.22, u * 0.18), at + Vector2(u * 0.22, u * 0.18), ink, BOT_LINE, true)
+	c.draw_line(at + Vector2(0.0, -u * 0.4), at + Vector2(0.0, -u * 0.62), ink, BOT_LINE, true)
+	c.draw_circle(at + Vector2(0.0, -u * 0.66), u * 0.05, ink)
+	for sx in [-1.0, 1.0]:
+		c.draw_rect(Rect2(at + Vector2(u * 0.5 * sx - (0.0 if sx > 0.0 else u * 0.08), -u * 0.1), Vector2(u * 0.08, u * 0.2)), ink)
 
 
 ## One door sticker: its tinted sticker with the icon, the word under it, the key in a box.

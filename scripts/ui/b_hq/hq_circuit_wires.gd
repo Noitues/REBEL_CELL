@@ -237,9 +237,8 @@ func _tube(pts: PackedVector2Array, col: Color, a: float) -> void:
 	draw_polyline(pts, Color(Palette.NET_BG_INNER.darkened(0.4), maxf(a, 0.85)), CORE_PX, true)
 
 
-## A hollow pad: the dark well, its bright ring.
+## A hollow pad: its bright ring (PTH1: no black disc in it).
 func _pad(at: Vector2, r: float, col: Color, a: float) -> void:
-	draw_circle(at, r, Color(Palette.INK, maxf(a, 0.8)))
 	draw_arc(at, r, 0.0, TAU, 18, Color(col.lerp(Palette.PAPER, HOT_LIFT), a), PAD_LINE, true)
 
 
@@ -250,7 +249,6 @@ func _plug(j: int) -> void:
 	var col: Color = trunk_colour(j)
 	var k: float = HqBoard.KIT_SCALE
 	draw_circle(at, (EMIT_R + EMIT_GLOW_REACH) * k, Color(col, EMIT_GLOW_A))
-	draw_circle(at, EMIT_R * k, Palette.NET_BG_OUTER)
 	draw_arc(at, EMIT_R * k, 0.0, TAU, 18, col, EMIT_RING_PX * k, true)
 	var f: float = flash(j)
 	if f > 0.0:

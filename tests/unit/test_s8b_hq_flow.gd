@@ -195,14 +195,9 @@ func test_a8_repair_card_next_raid_and_polaroids() -> void:
 	assert_false(rpill.get_theme_stylebox("panel") is StyleBoxFlat, "no printed pill plate")
 	assert_not_null(screen.find_child("NextMark", true, false), "the NEXT wedge is bracketed")
 	assert_not_null(screen.find_child("NextTag", true, false), "with its NEXT tag")
-	assert_not_null(screen.find_child("PlanEmpty", true, false), "no order waiting: NEXT RAID invents nothing")
-	assert_null(screen.find_child("PlanOrder", true, false))
+	assert_null(screen.find_child("Panel_NEXTRAID", true, false), "PTH1 HQ6: no NEXT RAID panel")
 	var r: Dictionary = _press("ws:order")
 	assert_true(bool(r["ok"]), "an order goes through: %s" % str(r))
-	var plan: Label = screen.find_child("PlanOrder", true, false) as Label
-	assert_not_null(plan, "the waiting order is on NEXT RAID")
-	if plan != null:
-		assert_eq(plan.text, screen._weapon_name(String((gs.c.up["order"] as Dictionary)["k"])).to_upper())
 	for o in gs.c.crew:
 		var pol: Control = screen.find_child("Crew_%d" % o.id, true, false) as Control
 		assert_not_null(pol, "%s has a polaroid" % o.cs)
@@ -288,16 +283,15 @@ func test_round4_grid_names_ordered_chip() -> void:
 	var grid: GridContainer = screen.find_child("DeviceGrid", true, false) as GridContainer
 	assert_not_null(grid, "the workshop grid")
 	assert_null(grid.find_child("NextRaid", true, false), "NEXT RAID is not in the workshop grid")
-	var plan: Control = screen.find_child("NextRaid", true, false) as Control
-	assert_not_null(plan, "the NEXT RAID card")
-	var card: Control = screen.find_child("Panel_NEXTRAID", true, false) as Control
-	assert_true(card != null and card.is_ancestor_of(plan), "NEXT RAID is its own framed card")
+	assert_null(screen.find_child("NextRaid", true, false), "PTH1 HQ6: NEXT RAID is gone")
+	assert_not_null(screen.find_child("StarSticker", true, false), "PTH1 HQ1: the STAR sticker among the devices")
+	var wpen: Control = screen.find_child("HeadPen", true, false) as Control
+	assert_not_null(wpen, "PTH1 HQ1: the WORKSHOP's cost in pen beside its sticker")
+	for t in screen.find_children("Device_*", "Button", true, false):
+		assert_null((t as Control).find_child("Price", true, false), "PTH1 HQ1: no price under a device sticker")
 	var crew: Control = screen.find_child("Panel_CREW", true, false) as Control
-	assert_almost_eq(card.get_global_rect().position.x, crew.get_global_rect().position.x, 1.0, "under the crew (the same column)")
-	var heat_row: Control = plan.find_child("PlanHeat", false, false) as Control
-	assert_not_null(heat_row, "the Heat it starts at")
-	if heat_row != null:
-		assert_string_contains((heat_row.find_child("Value", false, false) as Label).text, str(g.c.heat), "against the Heat now")
+	assert_gt(crew.size.y, screen.find_child("Panel_WORKSHOP", true, false).size.y * 2.0, "PTH1 HQ7: the crew panel runs down the left")
+	assert_eq(screen.find_children("BotSlot_*", "Control", true, false).size(), gs.K.lv("crewPlaces") - gs.c.crew.size(), "PTH1 HQ7: an empty place per free crew slot")
 	for pn in screen.find_children("Panel_*", "PanelContainer", true, false):
 		var psb: StyleBox = (pn as PanelContainer).get_theme_stylebox("panel")
 		assert_false(psb is GlassPanel, "%s is slate, not glass" % pn.name)

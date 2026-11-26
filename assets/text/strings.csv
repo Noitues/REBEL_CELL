@@ -7,6 +7,7 @@ $%d,$%d
 %d / %d,%d / %d
 %d CREDITS,%d CREDITS
 %d CREW ALIVE,%d CREW ALIVE
+%d Credits,%d Credits
 %d ENTRIES,%d ENTRIES
 %d PAYLOADS,%d STICKERS
 %d SLOTS,%d SLOTS
@@ -30,6 +31,7 @@ $%d,$%d
 %s  LAYER %d OF %d,%s  LAYER %d OF %d
 %s * + %s * > ** (%s),%s * + %s * > ** (%s)
 %s - press another key.,%s - press another key.
+%s . DMG %d . SHOTS %d . REACH %d,%s . DMG %d . SHOTS %d . REACH %d
 %s . LV%d,%s . LV%d
 %s . LV%d . at %s,%s . LV%d . at %s
 %s CITY GRID   //   SEED %d   //   CAMPAIGN OVER,%s CITY GRID   //   SEED %d   //   CAMPAIGN OVER
@@ -73,7 +75,7 @@ $%d,$%d
 "+%d taken  -%d lost
 health %d → %d","+%d taken  -%d lost
 Integrity %d → %d"
-+1 star . $%d,+1 star . $%d
++1 STAR on a device,+1 STAR on a device
 +SLOT,+SLOT
 "- node %d, %s","- node %d, %s"
 -%d RAM,-%d RAM
@@ -133,6 +135,7 @@ Already taken.,Already taken.
 Already upgraded.,Already upgraded.
 Already yours.,Already yours.
 An action refused or a hit stopped. Flip and Respin are blocked while resistance is above 0. A satellite docked at a pointer takes the attack instead (bodyguard).,An action refused or a hit stopped. Flip and Respin are blocked while resistance is above 0. A satellite docked at a pointer takes the attack instead (bodyguard).
+An empty place in the crew.,An empty place in the crew.
 An order is already waiting for the next raid.,An order is already waiting for the next raid.
 Assets,Assets
 "Assist mode (new campaigns: %s free nudge a turn, %s%% HP. No ICE records or achievements.)","Assist mode (new campaigns: %s free nudge a turn, %s%% Integrity. No ICE records or achievements.)"
@@ -1031,6 +1034,7 @@ CITY GRID,CITY GRID
 CITY VIEW  [V],CITY VIEW  [V]
 CIVIC ORDER  //  PUBLIC SAFETY  //  COMPLIANCE,CIVIC ORDER  //  PUBLIC SAFETY  //  COMPLIANCE
 CLAIMED,CLAIMED
+CLASS . %d HP,CLASS . %d HP
 CLASSIFIED,CLASSIFIED
 CLEAR FIRST,CLEAR FIRST
 CLEARED,CLEARED
@@ -1131,6 +1135,7 @@ DISPOSITION,DISPOSITION
 DMG,DMG
 DMG %s . %s shots . reach %s,DMG %s . %s shots . reach %s
 DONE,DONE
+DOSSIER,DOSSIER
 DOSSIER . %s . %s,DOSSIER . %s . %s
 DOWN,DOWN
 DRONE FEED,DRONE FEED
@@ -1229,7 +1234,6 @@ HACKS EXTRACTED,HACKS EXTRACTED
 HEALTH FULL,INTEGRITY FULL
 HEAT,HEAT
 "HEAT  %s   (operative death, tier %d)","HEAT  %s   (operative death, tier %d)"
-HEAT %d,HEAT %d
 HEAT %d · %s,HEAT %d · %s
 HEAT %d · %s (%d+),HEAT %d · %s (%d+)
 HEAT %s pending  -  %s,HEAT %s pending  -  %s
@@ -1303,6 +1307,7 @@ ICE,ICE
 IDENTIFIED OPERATIVES,IDENTIFIED OPERATIVES
 IMPLANT,IMPLANT
 IMPLANT  .  PICK 1 OF %d,IMPLANT  .  PICK 1 OF %d
+IMPLANTS,IMPLANTS
 IN HAND,IN HAND
 INCOMING,INCOMING
 INCURSION REPELLED,INCURSION REPELLED
@@ -1759,7 +1764,6 @@ NEVER SLEEP,NEVER SLEEP
 NEW CAMPAIGN,NEW CAMPAIGN
 NEW SEED,NEW SEED
 NEXT,NEXT
-NEXT RAID,NEXT RAID
 NEXT TURN %d,NEXT TURN %d
 NO OFFER,NO OFFER
 NO RAID,NO RAID
@@ -1834,6 +1838,7 @@ OPENS,OPENS
 OPERATIVE,OPERATIVE
 OPERATIVE EXTRACTED,OPERATIVE EXTRACTED
 OPERATIVE LOST,OPERATIVE LOST
+OPERATIVES,OPERATIVES
 OPTIONS,OPTIONS
 ORDER,ORDER
 ORDER $%d,ORDER $%d
@@ -1907,7 +1912,6 @@ Press NEXT to go on.,Press NEXT to go on.
 "Press a key, then press the new one. Cards stay on 1-9.","Press a key, then press the new one. Cards stay on 1-9."
 Protan (red-weak),Protan (red-weak)
 Puts every setting on every tab back to its default.,Puts every setting on every tab back to its default.
-QUEUED,QUEUED
 QUIT,QUIT
 Quit,Quit
 Quit REBEL_CELL?,Quit REBEL_CELL?
@@ -2044,7 +2048,6 @@ STAGED,STAGED
 STAR,STAR
 START,START
 STARTER WEAPON,STARTER WEAPON
-STARTS,STARTS
 STASH,STASH
 STATIONED,STATIONED
 STATUS,STATUS
@@ -2515,7 +2518,6 @@ no,no
 no class talents,no class talents
 no fight,no fight
 no fight: no Heat,no fight: no Heat
-no mark left,no mark left
 no match,no match
 no merge: into %s's slots or locker,no merge: into %s's slots or locker
 no power,no power
@@ -2525,12 +2527,10 @@ none,none
 not in this fight,not in this fight
 not now,not now
 not yet,not yet
-nothing ordered yet,nothing ordered yet
 nothing yet,nothing yet
 noticed,noticed
 notyet,notyet
 now,now
-now %d,now %d
 offered,offered
 or,or
 or skip,or skip
@@ -2538,7 +2538,6 @@ or skip / reroll $%d,or skip / reroll $%d
 our HQ,our HQ
 overrun %d,overrun %d
 page 2 of 2,page 2 of 2
-paid . arrives next raid,paid . arrives next raid
 payload pick settled,sticker pick settled
 peel 1 payload,peel 1 sticker
 perfect aim,perfect aim
@@ -2546,7 +2545,6 @@ pips,pips
 press a key...,press a key...
 previous page,previous page
 purge,purge
-raid %d,raid %d
 "raw move id, Enter applies (dev)","raw move id, Enter applies (dev)"
 recalled to HQ,recalled to HQ
 recovered after raid %d,recovered after raid %d
