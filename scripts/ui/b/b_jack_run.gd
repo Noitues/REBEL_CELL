@@ -66,9 +66,10 @@ func jack_in(host: Control, site_id: String, map: Control, switch: Callable) -> 
 
 
 ## Jack-out over `host` (NR14's last beat): `switch` (a coroutine: shows the map) under the street's last frame, then the map's
-## pen and stickers slap down. `get_map` returns the map view once `switch` has shown it.
-func jack_out(switch: Callable, get_map: Callable) -> void:
-	if not BStreetMotion.animates():
+## pen and stickers slap down. `get_map` returns the map view once `switch` has shown it. `instant`: a press skipped the street's
+## side (PCN1: one press, one end state), so the map shows at once.
+func jack_out(switch: Callable, get_map: Callable, instant: bool = false) -> void:
+	if not BStreetMotion.animates() or instant:
 		await switch.call()
 		finished.emit()
 		return

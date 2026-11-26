@@ -95,6 +95,10 @@ var _plate_key: String = ""
 var motion: BStreetMotion = null
 ## Art lane B: the jack's room fronts as bits over the street picture (BRoomFx; view only).
 var fronts_fx: BRoomFx = null
+## PCN1 (CY5 beats 8-12, NR14 beats 1-3): the swap between the landed 3D street and the netrun plate (BStreetCine), and whether
+## the plate is off (the departure dissolved it: the 3D city shows for the jack-out's zoom).
+var cine: BStreetCine = null
+var _plate_off: bool = false
 ## Art lane A (netrun E, A-184): the close camera ([Z], the "dollhouse": BStreetStage.fit_e_pose close) instead of the side-on
 ## overview, and each room's opening on screen (id -> Rect2: its box's street face projected, unclamped; the pins sit in it).
 var e_close: bool = false
@@ -176,6 +180,14 @@ func _ensure_city() -> void:
 	motion.front_turned.connect(_on_front_turned)
 	motion.dive_back.connect(_on_dive_back)
 	motion.finished.connect(_on_motion_finished)
+	if cine != null:
+		bury(cine)
+	cine = BStreetCine.new()
+	cine.fx = fronts_fx
+	cine.rooms_of = _cine_rooms
+	add_child(cine)
+	move_child(cine, 2)
+	_plate_off = false
 
 
 ## Art (lane A, pass 4; lane B's T5 captures): the jack-out's street side has landed on the city pose: the netrun view is over,
@@ -242,7 +254,7 @@ func city_built() -> bool:
 
 
 func _keep(n: Node) -> bool:
-	return n == _city or n == _tex or n == fronts_fx or n == stage or n == _stage_tex or (_life_tex != null and n == _life_tex)  # LIFE3: the overlay is not chrome (chrome alpha 0 hid it); art lane B: the jack's fronts overlay stays
+	return n == _city or n == _tex or n == fronts_fx or n == cine or n == stage or n == _stage_tex or (_life_tex != null and n == _life_tex)  # LIFE3: the overlay is not chrome (chrome alpha 0 hid it); art lane B: the jack's fronts overlay stays
 
 
 func _rebuild() -> void:
@@ -610,6 +622,36 @@ func _place_stage(s: StreetState) -> void:
 		_tex.visible = in_city_view()  # PTC1 NR9: the wheel's city shows the 3D city, the kit stage's picture fades out
 	_stage_tex.visible = true
 	_stage_tex.modulate.a = 0.0 if in_city_view() else 1.0
+	if plate_hidden():
+		# PCN1: the 3D street shows under the plate while the arrival holds or the departure dissolves it (the cine owns its alpha)
+		if _tex != null:
+			_tex.visible = true
+		if cine != null and cine.playing():
+			cine.plate = _stage_tex
+			cine.stage = stage
+			cine.relay()
+		else:
+			_stage_tex.modulate.a = 0.0
+
+
+## PCN1: true while the netrun plate is (partly) off: the arrival or the departure plays, or the departure has dissolved it.
+func plate_hidden() -> bool:
+	return _plate_off or (cine != null and cine.playing())
+
+
+## PCN1: true while the plate's arrival or departure plays.
+func cine_playing() -> bool:
+	return cine != null and cine.playing()
+
+
+## The rooms' rects (this view's px) the cine's bits and walls use: the rooms the plate shows.
+func _cine_rooms() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var ids: Array = _rects.keys()
+	IdSort.sort_ids(ids)
+	for id: Variant in ids:
+		out.append(_rects[id] as Rect2)
+	return out
 
 
 ## PERF3: the kept composer results (input hash -> [input, result]), the newest COMPOSE_KEEP.
@@ -1415,13 +1457,53 @@ func _on_dive_back() -> void:
 
 
 func _on_zoom_landed() -> void:
+	_plate_off = false
+	# PCN1 (CY5 beats 8-12): on the plate the swap itself is the reveal: the landed 3D street holds on its facades, they break into
+	# bits that reveal the plate's rooms, the pen traces them, the stickers slap on, then interaction (the LANDED street's
+	# K_ENTRY landed at once). Off the plate (no stage), the 3D street's own REVEAL / MARK / ZOOM.
+	var swap: bool = cine != null and BStreetMotion.animates() and stage_on() and motion != null \
+		and motion.mode == CityZoomMotion.Mode.LANDED
+	if swap:
+		cine.plate = null
+		cine.stage = null
+		if not cine.done.is_connected(_on_cine_done):
+			cine.done.connect(_on_cine_done)
+		cine.arrive()  # before the layout, so the stage's first lay keeps the 3D street and the pen and stickers hidden
 	_place()
+	if swap:
+		return
 	if motion != null and motion.mode == CityZoomMotion.Mode.LANDED:
-		var hold_s: float = Motion.seconds_live(&"pcn1_land_hold")  # PCN1 CY5 beat 8: the facades alone, no rooms, no pen
-		if hold_s > 0.0 and is_inside_tree():
-			await get_tree().create_timer(hold_s).timeout
-		if motion != null and is_instance_valid(motion) and motion.mode == CityZoomMotion.Mode.LANDED:
-			motion.play(CityZoomMotion.K_ENTRY)  # art lane B: REVEAL, MARK, ZOOM (v6 T1)
+		motion.play(CityZoomMotion.K_ENTRY)  # art lane B: REVEAL, MARK, ZOOM (v6 T1)
+
+
+## PCN1: the arrival landed (interaction on: the street's entry lands at once) or the departure did (the plate stays off).
+func _on_cine_done(k: StringName) -> void:
+	if k == BStreetCine.K_ARRIVE:
+		if motion != null and motion.mode == CityZoomMotion.Mode.LANDED:
+			motion.play(CityZoomMotion.K_ENTRY)
+			motion.complete_motion()
+		_place()
+	elif k == BStreetCine.K_DEPART:
+		_plate_off = true
+		_place()
+
+
+## PCN1 (NR14 beats 1-3, a coroutine): the street's departure before the jack-out's zoom: the pen wipes, the walls seal with
+## rising bits, the plate breaks back into the 3D street. Returns true when a press skipped it (the caller lands the rest at
+## once). Off the plate or with no animation: nothing plays (the plate just goes).
+func depart() -> bool:
+	if cine == null or not stage_on() or _stage_tex == null:
+		_plate_off = true
+		_place()
+		return false
+	cine.plate = _stage_tex
+	cine.stage = stage
+	if not cine.done.is_connected(_on_cine_done):
+		cine.done.connect(_on_cine_done)
+	cine.depart()
+	if cine.playing():
+		await cine.done
+	return cine.skipped
 
 
 ## True while the zoom from the city view to the street plays (the rooms show when it lands).
@@ -1823,7 +1905,7 @@ func set_chrome_alpha(a: float) -> void:
 	# shows under it; the web keeps the wheel (in = back to the street)
 	var city_pose: bool = motion != null and (motion.mode == CityZoomMotion.Mode.CITY or motion.kind == CityZoomMotion.K_CITY_OUT
 		or motion.kind == CityZoomMotion.K_CITY_IN)
-	if _stage_tex != null and is_instance_valid(_stage_tex):
+	if _stage_tex != null and is_instance_valid(_stage_tex) and not plate_hidden():
 		_stage_tex.modulate.a = a if city_pose else 1.0
 		if city_pose and _tex != null:
 			_tex.visible = true

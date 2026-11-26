@@ -45,7 +45,7 @@ func _busy() -> bool:
 	var v: Control = game.view
 	if v is StreetView:
 		var sv := v as StreetView
-		return sv.zooming() or (sv.motion != null and sv.motion.playing())
+		return sv.zooming() or (sv.motion != null and sv.motion.playing()) or sv.cine_playing()
 	return false
 
 
@@ -55,7 +55,7 @@ func _line(step: String) -> String:
 	var kind: String = ""
 	if v is StreetView and (v as StreetView).motion != null:
 		var m: BStreetMotion = (v as StreetView).motion
-		kind = "%s/%d" % [String(m.kind), int(m.mode)]
+		kind = "%s/%d/%s" % [String(m.kind), int(m.mode), String((v as StreetView).cine.kind) if (v as StreetView).cine != null else ""]
 	return "%s,%d,%.3f,%s,%s,%s,%s" % [step, _n, float(_n) / 30.0, str(game.jacking), str(game.jack.playing()), str(zooming), kind]
 
 

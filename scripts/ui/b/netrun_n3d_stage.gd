@@ -121,6 +121,29 @@ func set_hover(id: int) -> void:
 		stack.set_hover(id)
 
 
+## PCN1 (CY5 beats 10-11, NR14 beat 1): the overlay's pen traced to `pen` (-1: AUTO, as before), wiped `wiped`; `stickers`
+## false keeps the stickers hidden.
+func set_reveal(pen: float, wiped: float, stickers: bool) -> void:
+	if stack != null:
+		stack.set_reveal(pen, wiped, stickers)
+
+
+## PCN1: the overlay's stickers slap on, `stagger` s apart; their seconds.
+func slap_stickers(stagger: float) -> float:
+	return stack.marks.slap_stickers(stagger) if stack != null and stack.marks != null else 0.0
+
+
+## PCN1: every sticker on at once (a skip).
+func land_stickers() -> void:
+	if stack != null and stack.marks != null:
+		stack.marks.land_stickers()
+
+
+## PCN1: the stickers peel off; their seconds.
+func peel_stickers() -> float:
+	return stack.marks.peel_stickers() if stack != null and stack.marks != null else 0.0
+
+
 ## The last slice and its inputs (the capture tool's dump).
 func last_run() -> Dictionary:
 	return _last

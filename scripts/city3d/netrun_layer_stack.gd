@@ -35,6 +35,10 @@ var view_m: float = 0.0
 var async_build: bool = false
 ## The worker build: {"task", "gen", "out": {layer: NetrunDiorama}} (empty: none).
 var _job: Dictionary = {}
+## PCN1: the overlay's pen reveal and sticker gate (NetrunN3dMarks.set_reveal), kept here so a rebuilt overlay takes them.
+var reveal_pen: float = -1.0
+var reveal_wiped: float = 0.0
+var reveal_stickers: bool = true
 var _gen: int = 0
 
 
@@ -332,7 +336,19 @@ func _lay_marks() -> void:
 		var t3: Dictionary = t2.duplicate()
 		t3["at"] = project(t2["at"]) * inv
 		tags.append(t3)
+	marks.pen_k = reveal_pen
+	marks.pen_wiped = reveal_wiped
+	marks.stickers_on = reveal_stickers
 	marks.lay(routes, outlines, tags, Rect2(Vector2.ZERO, canvas * inv), room_rects)
+
+
+## PCN1 (CY5 beats 10-11, NR14 beat 1): the overlay's pen traced to `pen` (-1: AUTO), wiped `wiped`, the stickers let show.
+func set_reveal(pen: float, wiped: float, stickers: bool) -> void:
+	reveal_pen = pen
+	reveal_wiped = wiped
+	reveal_stickers = stickers
+	if marks != null and is_instance_valid(marks):
+		marks.set_reveal(pen, wiped, stickers)
 
 
 ## PTN1 NR19: the pen state of room `r`'s outline: visited yellow, past unvisited / unreachable gray, next orange, ahead white.

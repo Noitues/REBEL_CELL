@@ -10,6 +10,15 @@ extends Control
 
 var pen: PencilSet = null
 var stickers: Array[Control] = []
+## PCN1 (CY5 beat 10, NR14 beat 1): the pen's reveal the street view drives. -1: every mark writes itself on (AUTO, as
+## before); 0..1: every route and outline traced to this share, from the street's start (left) to its end (right), each mark
+## over `pcn1_pen_trace`'s amplitude (a share) of the trace. `pen_wiped`: the share wiped off every mark (the jack-out).
+var pen_k: float = -1.0
+var pen_wiped: float = 0.0
+## PCN1 (CY5 beat 11): false lays the stickers hidden until `slap_stickers` slaps them on.
+var stickers_on: bool = true
+## The pen's marks in tracing order: [key, start share 0..1 by their leftmost x].
+var _order: Array = []
 
 
 func _init() -> void:
@@ -31,6 +40,7 @@ func lay(routes: Array, outlines: Array, tags: Array, screen: Rect2, _rooms: Arr
 	for t: Dictionary in tags:
 		var c: Control = _sticker(t)
 		c.set_meta(&"min_k", float(t.get("min_k", 0.6)))
+		c.visible = stickers_on
 		add_child(c)
 		stickers.append(c)
 		_place.call_deferred(c, t["at"] as Vector2, String(t.get("side", "above")), safe, float(t.get("pad", 8.0)),
@@ -46,6 +56,9 @@ func lay(routes: Array, outlines: Array, tags: Array, screen: Rect2, _rooms: Arr
 ## sticker it would cross.
 func _lay_pen(routes: Array, outlines: Array) -> void:
 	pen.begin()
+	_order.clear()
+	var lefts: Dictionary = {}
+	var prog: float = PencilSet.AUTO if pen_k < 0.0 and pen_wiped <= 0.0 else 0.0
 	var w: float = GreasePencilMark.stroke_width()
 	for i in routes.size():
 		var r: Dictionary = routes[i]
@@ -54,7 +67,8 @@ func _lay_pen(routes: Array, outlines: Array) -> void:
 			continue
 		var st: StringName = StringName(String(r["state"]))
 		pen.stroke("route_%d" % i, [PencilShapes.hand_route(pts, 11 + i * 7, w)] as Array[PackedVector2Array],
-			ink_of(st), PencilSet.AUTO, 0.0, NetrunStreetInk.is_dashed(st), 11 + i * 7)
+			ink_of(st), prog, 0.0, NetrunStreetInk.is_dashed(st), 11 + i * 7)
+		lefts["route_%d" % i] = _left_of(pts)
 	for i in outlines.size():
 		var o: Dictionary = outlines[i]
 		var rr: Rect2 = (o["rect"] as Rect2).grow(w * 0.8)
@@ -64,9 +78,129 @@ func _lay_pen(routes: Array, outlines: Array) -> void:
 		var pieces: Array[PackedVector2Array] = clip_out(PencilShapes.hand_route(loop, 41 + i * 13, w), sticker_rects(w))
 		if pieces.is_empty():
 			continue
-		pen.stroke("outline_%d" % i, pieces, ink_of(StringName(String(o["state"]))), PencilSet.AUTO, 0.0,
+		pen.stroke("outline_%d" % i, pieces, ink_of(StringName(String(o["state"]))), prog, 0.0,
 			false, 41 + i * 13)
+		lefts["outline_%d" % i] = (o["rect"] as Rect2).position.x
 	pen.end()
+	_order_marks(lefts)
+	_apply_reveal()
+
+
+static func _left_of(pts: PackedVector2Array) -> float:
+	var x: float = INF
+	for p: Vector2 in pts:
+		x = minf(x, p.x)
+	return x
+
+
+## The marks' tracing order: by their leftmost x (the street runs from its start at the left), ties by key.
+func _order_marks(lefts: Dictionary) -> void:
+	var keys: Array = lefts.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool:
+		return a < b if is_equal_approx(float(lefts[a]), float(lefts[b])) else float(lefts[a]) < float(lefts[b]))
+	var x0: float = INF
+	var x1: float = -INF
+	for k: String in keys:
+		x0 = minf(x0, float(lefts[k]))
+		x1 = maxf(x1, float(lefts[k]))
+	for k: String in keys:
+		_order.append([k, (float(lefts[k]) - x0) / maxf(x1 - x0, 1.0)])
+
+
+## PCN1: the pen traced to share `k` (-1: back to AUTO, every mark whole) and wiped `wiped`; `show_stickers` false hides the
+## stickers (true only lets them show: `slap_stickers` brings them on).
+func set_reveal(k: float, wiped: float, show_stickers: bool) -> void:
+	pen_k = k
+	pen_wiped = wiped
+	stickers_on = show_stickers
+	if not show_stickers:
+		for c in stickers:
+			if is_instance_valid(c):
+				c.visible = false
+	_apply_reveal()
+
+
+## Mark progress at trace share `k` for a mark starting at share `start`, each mark drawn over `window` of the trace (k 1
+## draws every mark whole). Pure.
+static func trace_progress(k: float, start: float, window: float) -> float:
+	var w: float = clampf(window, 0.01, 1.0)
+	return clampf((k - clampf(start, 0.0, 1.0) * (1.0 - w)) / w, 0.0, 1.0)
+
+
+func _apply_reveal() -> void:
+	if pen_k < 0.0 and pen_wiped <= 0.0:
+		return
+	var win: float = Motion.amplitude(&"pcn1_pen_trace")
+	for o: Array in _order:
+		var m: GreasePencilMark = pen.mark(String(o[0]))
+		if m == null or not is_instance_valid(m):
+			continue
+		if m.motion_running():
+			m.complete_motion()
+		m.auto_write = false
+		var p: float = 1.0 if pen_k < 0.0 else trace_progress(pen_k, float(o[1]), win)
+		m.progress = p
+		m.wiped_share = pen_wiped
+		m.visible = p > pen_wiped
+
+
+## PCN1 (CY5 beat 11): the hidden stickers slap on one after another, `stagger` s apart, left to right. Returns the seconds
+## until the last has landed (0: shown at once).
+func slap_stickers(stagger: float) -> float:
+	stickers_on = true
+	var live: Array[Control] = []
+	for c in stickers:
+		if is_instance_valid(c) and not c.is_queued_for_deletion():
+			live.append(c)
+	live.sort_custom(func(a: Control, b: Control) -> bool: return a.position.x < b.position.x)
+	var total: float = 0.0
+	for i in live.size():
+		var c: Control = live[i]
+		var rest: Vector2 = c.scale
+		if not (c is VinylSticker) or stagger <= 0.0 or not is_inside_tree():
+			_slap_one(c, rest)
+			continue
+		c.visible = false
+		var d: float = stagger * float(i)
+		get_tree().create_timer(d).timeout.connect(_slap_one.bind(c, rest))
+		total = maxf(total, d + Motion.seconds_live(VinylSticker.SLAP))
+	return total
+
+
+func _slap_one(c: Control, rest: Vector2) -> void:
+	if not is_instance_valid(c) or c.is_queued_for_deletion():
+		return
+	if c is VinylSticker:
+		var v := c as VinylSticker
+		v.motion_finished.connect(func(_k: StringName) -> void:
+			if is_instance_valid(v):
+				v.scale = rest, CONNECT_ONE_SHOT)
+		v.slap()
+	else:
+		c.visible = true
+
+
+## PCN1 (CY5 beat 11 skipped): every sticker on and at rest at once.
+func land_stickers() -> void:
+	stickers_on = true
+	for c in stickers:
+		if not is_instance_valid(c):
+			continue
+		if c is VinylSticker and (c as VinylSticker).motion_running():
+			(c as VinylSticker).complete_motion()
+		c.visible = true
+		c.modulate.a = 1.0
+
+
+## PCN1 (NR14 beat 1): every sticker peels off. Returns its seconds.
+func peel_stickers() -> float:
+	var d: float = 0.0
+	for c in stickers:
+		if is_instance_valid(c) and c.visible and c is VinylSticker:
+			d = maxf(d, (c as VinylSticker).peel())
+		elif is_instance_valid(c):
+			c.visible = false
+	return d
 
 
 ## PTN1 NR19: the pen ink of a route / outline state: visited yellow, past (behind us, unreachable) gray, next orange, ahead
