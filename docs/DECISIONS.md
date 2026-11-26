@@ -16818,3 +16818,13 @@ as gospel, but have a general look that we would like to mimic." Recorded as NB1
   rules-only hash re-pinned (d7493c7e... -> d6d7f616...); test_netrun_street_integrated's park test picks the first campaign seed
   (5..12) whose street has a park frontage, since the rooms moved.
 - New schema: StreetBranchConfigData (smoke check `_pnb1_street_branch_config`). Save format: unchanged.
+
+
+## 2026-11-25 Designer: notebook look needs new art and fonts (ART-NB1 to art-pass)
+Designer, after the PNA1 first-pass sheet: "Looks like we might need to design some new looks, fonts, and art to achieve better results.
+Our current dripping font is looking very rough against the reference images."
+- The look pieces go to the art-pass session as ART-NB1 (docs/handoff/playtest/briefs/ART_NB1.md): a graffiti title font, the cover
+  sticker-bomb layers, the notebook page pieces, implant chip art and pen-circuit pieces.
+- PNA1's fix round is narrowed to layout and structure (sparse implant / operative pages, pen talent circuit, book shape). It leaves one
+  swap slot each for the title font, the cover art layer, the chip art and the photo frame, so the art-pass assets drop in without
+  screen edits.
