@@ -221,12 +221,15 @@ func _rebuild() -> void:
 func _backdrop() -> void:
 	var sc := GlassScrim.new()
 	sc.name = "Backdrop"
-	sc.dim_alpha = look.backdrop_dim
+	var behind: bool = bool(get_meta(&"room_behind", false))
+	sc.dim_alpha = look.room_backdrop_dim if behind else look.backdrop_dim  # PCN2: the entered room stays readable behind the wheel
 	sc.set_anchors_preset(Control.PRESET_FULL_RECT)
 	sc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sc)
 	move_child(sc, 0)
 	sc.sync()
+	if behind and sc.material != null:
+		(sc.material as ShaderMaterial).set_shader_parameter(&"blur_px", look.room_backdrop_blur_px)
 
 
 func _layer(n: String, f: Callable) -> Control:

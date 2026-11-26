@@ -40,6 +40,7 @@ func lay(routes: Array, outlines: Array, tags: Array, screen: Rect2, _rooms: Arr
 	for t: Dictionary in tags:
 		var c: Control = _sticker(t)
 		c.set_meta(&"min_k", float(t.get("min_k", 0.6)))
+		c.set_meta(&"room_rect", t.get("room", Rect2()))  # PCN2: the room a sticker names (its dissolve at a room pick)
 		c.visible = stickers_on
 		add_child(c)
 		stickers.append(c)

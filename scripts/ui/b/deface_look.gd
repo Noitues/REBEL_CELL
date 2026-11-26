@@ -188,6 +188,9 @@ const PATH := "res://content/config/deface_look.tres"
 ## Critic fight r1: the street behind the board, blurred and dimmed to this alpha (GlassScrim) so the board owns the
 ## frame; the Hud card's and the rig plaques' glass alpha.
 @export var backdrop_dim: float = 0.78
+## PCN2: the same, for a fight entered from a street room: lighter dim and blur so the room reads behind the wheel on the right.
+@export var room_backdrop_dim: float = 0.3
+@export var room_backdrop_blur_px: float = 2.0
 @export var glass_alpha: float = 0.94
 ## The wedge pictogram (px across, its distance out from the inner ring), the rim notch spacing (deg), the armed tick
 ## (share of a wedge's arc, px in from the rim, stroke px).

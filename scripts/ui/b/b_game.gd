@@ -826,6 +826,7 @@ func _street_flow(sc: Script) -> bool:
 		view = null
 		_view_script = null
 		_set_view(sc)
+		view.set_meta(&"room_behind", true)  # PCN2: the fight's backdrop keeps the entered room readable on the right
 		(view as BView).refresh(gs)
 		var room_view: Control = view
 		room_view.visible = false
@@ -845,7 +846,11 @@ func _street_flow(sc: Script) -> bool:
 		var wc0: Dictionary = _wheel_of(room_view)
 		if not wc0.is_empty() and BStreetMotion.animates():
 			# PCN2 NR13: the room sticker's bits fly to the wheel center while the camera moves into the room
-			fx.fly(func() -> Vector2: return _room_px(), wc0["c"])
+			# (the room's sticker, slapped on at the jack-in, is what dissolves into them)
+			var sp: Vector2 = street_bg.call("dissolve_room_sticker", c.street.cur) if street_bg.has_method("dissolve_room_sticker") else Vector2.INF
+			var from_fn := func() -> Vector2:
+				return _room_px() if not sp.is_finite() else sp + street_bg.global_position - fx.global_position
+			fx.fly(from_fn, wc0["c"])
 		return true
 	var bmo: BStreetMotion = street_bg.get("motion")
 	if ROOM_SCREENS.has(c.screen):

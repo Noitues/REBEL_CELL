@@ -453,6 +453,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_pcn2_cine.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_ptn1_map_pen.gd": {
 			"seconds": 3.0,
 			"tier": "fast"

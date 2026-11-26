@@ -99,6 +99,8 @@ var fronts_fx: BRoomFx = null
 ## the plate is off (the departure dissolved it: the 3D city shows for the jack-out's zoom).
 var cine: BStreetCine = null
 var _plate_off: bool = false
+## PCN2: the room sticker hidden while its bits fly (NR13).
+var _hidden_sticker: Control = null
 ## Art lane A (netrun E, A-184): the close camera ([Z], the "dollhouse": BStreetStage.fit_e_pose close) instead of the side-on
 ## overview, and each room's opening on screen (id -> Rect2: its box's street face projected, unclamped; the pins sit in it).
 var e_close: bool = false
@@ -245,6 +247,41 @@ func _room_cam_share() -> float:
 	return 1.0 if motion.kind == &"" and CityZoomMotion.in_combat(motion.mode) else 0.0
 
 
+## PCN2 NR13: the sticker slapped on room `id` (the jack-in's ROUTER, ...) goes (hidden; the caller flies its bits); returns its centre in
+## this view's px, or INF when the street has none. `show_room_sticker` brings it back (the move back to the street).
+func dissolve_room_sticker(id: int) -> Vector2:
+	var r: Rect2 = _rects.get(id, Rect2())
+	if not (stage is NetrunN3dStage) or not r.has_area():
+		return Vector2.INF
+	var st: NetrunN3dStage = stage as NetrunN3dStage
+	if st.stack == null or st.stack.marks == null:
+		return Vector2.INF
+	var best: Control = null
+	var best_d: float = INF
+	for c: Control in st.stack.marks.stickers:
+		if not is_instance_valid(c) or not c.has_meta(&"room_rect"):
+			continue
+		var rr: Rect2 = c.get_meta(&"room_rect")
+		if not rr.has_area():
+			continue
+		var d: float = rr.get_center().distance_to(r.get_center())
+		if d < best_d:
+			best_d = d
+			best = c
+	if best == null or best_d > maxf(r.size.x, r.size.y):
+		return Vector2.INF
+	_hidden_sticker = best
+	best.visible = false
+	return best.position + best.size * 0.5
+
+
+## PCN2: the sticker `dissolve_room_sticker` hid is back.
+func show_room_sticker() -> void:
+	if _hidden_sticker != null and is_instance_valid(_hidden_sticker):
+		_hidden_sticker.visible = true
+	_hidden_sticker = null
+
+
 ## PCN2 NR13: the netrun picture (the 3D diorama's render) zooms toward the chosen room and pans so the room sits on the right of the
 ## wheel (a scale about a fixed pivot: the room's centre moves linearly to its place as the scale grows linearly).
 func _lay_room_cam() -> void:
@@ -255,7 +292,12 @@ func _lay_room_cam() -> void:
 	if k <= 0.0 or not rect.has_area():
 		if _stage_tex.scale != Vector2.ONE:
 			_stage_tex.scale = Vector2.ONE
+			if _tex != null:
+				_tex.visible = in_city_view() or plate_hidden()
+			show_room_sticker()
 		return
+	if _tex != null:
+		_tex.visible = true  # the 3D city fills what the zoomed picture leaves bare: never a black frame
 	var c: Vector2 = rect.get_center()
 	var s_end: float = clampf(Motion.amplitude(&"pcn2_plate_zoom") * size.x / maxf(rect.size.x, 1.0), 1.5, 2.6)
 	var to: Vector2 = Vector2(size.x * Motion.amplitude(&"pcn2_plate_pan"), c.y)
