@@ -16761,8 +16761,12 @@ Recorded item by item in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md "Design
   where the free-move block was; the offered chip on top with its brief post-it, its name, ISSUE and the red "$N" tag. The mouse
   on the box: a grease-pen loop (BStashLook.hover). The clerk's hover read still covers the box for the stickers and upgrade rows.
   "PAY AT THE WINDOW" is a small caption in the head row. No implant on the pegboard (the board's IMPLANT tape and sample card left).
-- MF3 / MF4 sweep: the counter's lip rivets were black circles: now square steel bolts (`rivet_ink` steel in shop_c2_look.tres); the
+- MF3 / MF4 sweep: the counter's lip rivets stay black circles (designer, BC1 "black circles kept"); the
   deck service price lost its pen loop (the red "$N" sits on the sticker's corner, `SERVICE_PEN_*`); BCostPen already writes no loop.
   Not changed: the kit KraftTag's punched hole (a small dark brown circle on every hanging tag): the kit is shared, say if it goes.
 - Tests: test_r5_shop_c2_art (book, two rows, UPGRADE column, implant box), test_b_shop_big_deck (awaits the opened roll's layout).
   Capture: tools/b_capture/b_pte1_capture.tscn; sheet D:/rc_tmp/port_b/pte1/pte1_sheet.png.
+
+- PTE1 fix round: the UPGRADE sticker is sticker-sized (140 x 80 slot, 30 px lettering) with its red "$N" tag at its foot like the others; the
+  implant box carries no printed word (BStashLook.box(word) = "") and is bigger (scale 0.34, chip 56 px); the closed SLAP STACK is a 360 x 222
+  notebook on the counter's left with a big fitted label (ClosedNotebook.fit).

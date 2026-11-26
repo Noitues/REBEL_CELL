@@ -22,7 +22,10 @@ const CLERK := Rect2(874, 66, 394, 358)
 const COUNTER := Rect2(0, 432, 1280, 254)
 ## PTE1 MF1: the SLAP STACK notebook: closed on the counter (its place in the counter's px), open over the pegboard (the cover's
 ## rect, the page's inset in it), and inside the page the tabs row, the sticker roll and the action strip (page px).
-const BOOK_AT := Vector2(64.0, 62.0)
+const BOOK_AT := Vector2(36.0, 16.0)
+## The closed notebook on the counter: its size and its title scale.
+const BOOK_SIZE := Vector2(360.0, 222.0)
+const BOOK_WORD := 2.6
 const BOOK := Rect2(16, 66, 1248, 366)
 const BOOK_INSET := 8.0
 const ROLL := Rect2(6, 50, 1220, 226)
@@ -52,18 +55,19 @@ const IMP_W := 172.0
 const PATCH_TOP := 250.0
 ## PTE1 MF5: the UPGRADE sticker's column on the board beside the two rows (header, then the sticker and its red price).
 const UPG_AT := Vector2(556.0, 12.0)
-const UPG_BTN_W := 108.0
+## The UPGRADE sticker is as big as a sticker for sale: its slot (SHEET_SIZE) and its lettering px.
 const UPG_BTN_DY := 40.0
+const UPG_PX := 30.0
 const DIE_PX := 40.0
 ## PTC1 IM1: the shop sample card's implant chip (px square); its post-it stands to its right.
-const IMP_CHIP_PX := 46.0
+const IMP_CHIP_PX := 56.0
 ## PTE1 MF6: the implant box of parts in the clerk window: its area (clerk px), its scale over BStashLook's box, its place in
 ## the area, the offered chip's drop on the box's mouth, the right-hand column (name, ISSUE, red price) from x.
 const BOX_AREA := Rect2(12.0, 26.0, 370.0, 138.0)
-const BOX_SCALE := 0.27
-const BOX_AT := Vector2(92.0, 70.0)
+const BOX_SCALE := 0.34
+const BOX_AT := Vector2(104.0, 68.0)
 const BOX_CHIP_DY := -14.0
-const BOX_COL_X := 214.0
+const BOX_COL_X := 240.0
 const HEART_PX := 46.0
 ## The clerk's window: the face, the free-move block, the implant rows (their top, height, bounded scroll).
 const FACE_X := 12.0
@@ -216,16 +220,16 @@ func _sheets(board: Control, o: StreetOfferState) -> void:
 func _upgrade_sticker(board: Control, op: BOperativeState) -> void:
 	board.add_child(BShopLook.header_tag(tr("UPGRADE"), Vector2(UPG_AT.x, UPG_AT.y)))
 	var why: Dictionary = gs.ss.upgrade_sticker_why()
-	var b: VerbSticker = BVerb.sticker(tr("UPGRADE"), VerbSticker.Fill.BLUE)
+	var b: VerbSticker = BVerb.sticker(tr("UPGRADE"), VerbSticker.Fill.BLUE, UPG_PX)
 	b.name = "Move_upgrade"
 	b.set_meta("move", "upgrade")
-	b.set_meta(SLOT_META, Vector2(UPG_BTN_W, ISSUE_H))
+	b.set_meta(SLOT_META, SHEET_SIZE)
 	_refuse(b, why)
 	b.pressed.connect(func() -> void: _set_arming(not _arming))
 	_seat(b, Vector2(UPG_AT.x, UPG_AT.y + UPG_BTN_DY))
 	board.add_child(b)
 	var tag: KraftTag = _price_tag(PriceRules.upgrade_sticker_price(op, gs.K), false, why, 7)
-	_hang(board, tag, Vector2(UPG_AT.x + UPG_BTN_W + tag.size.x + UiTheme.SP_S, UPG_AT.y + UPG_BTN_DY - UiTheme.SP_XS))
+	_hang(board, tag, Vector2(UPG_AT.x + SHEET_SIZE.x, UPG_AT.y + UPG_BTN_DY + SHEET_SIZE.y))
 	_hover_read(b, "upgrade", "")
 
 
@@ -297,7 +301,7 @@ func _seat(b: Control, at: Vector2) -> void:
 ## PTE1 MF6: the implant for sale in a cardboard box of parts (BStashLook's box, scaled down) in the clerk window: loose chips in its
 ## mouth, the offered implant on top with its post-it, its name, the ISSUE sticker and its red "$N" tag. The mouse on the box: a pen loop.
 func _implant_box(host: Control, o: StreetOfferState) -> void:
-	var box: Control = BStashLook.box()
+	var box: Control = BStashLook.box("")  # no printed word on the mainframe box
 	box.scale = Vector2.ONE * BOX_SCALE
 	box.position = BOX_AT - BStashLook.BOX_SIZE * 0.5
 	var letters := PackedStringArray()
@@ -634,6 +638,7 @@ func _counter() -> void:
 		return
 	var nb := ClosedNotebook.new(tr("SLAP STACK"))
 	nb.name = "SlapStackNotebook"
+	nb.fit(BOOK_SIZE, BOOK_WORD)
 	nb.position = BOOK_AT
 	nb.pressed.connect(func() -> void: _open_book(true))
 	ctr.add_child(nb)
