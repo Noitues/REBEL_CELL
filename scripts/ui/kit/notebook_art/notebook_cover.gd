@@ -33,7 +33,23 @@ const ANCHOR_BUDGET_K := 0.5
 const ANCHOR_MOTIFS: Array[int] = [NbMotifs.Id.SKULL, NbMotifs.Id.ROBOT, NbMotifs.Id.MECH]
 const MOTIF_MID_S := Vector2(27.0, 40.0)
 const MOTIF_SMALL_S := Vector2(12.0, 17.0)
-const ANCHORS_MAX := 3
+## NB1i: besides the hero, 0 .. ANCHORS_MAX - 1 images at the NB1h anchor size (the hero is the only large one).
+const ANCHORS_MAX := 2
+## NB1i: ONE hero image per cover (designer 2026-11-26: "one extra large image, rest your current size"): a skull, robot head or mech
+## mask (by seed) at HERO_S half-size (its box about 40-48 % of the cover width), nearly upright, in the lower half below the label
+## like nb_ref_2's skull (centre x across HERO_X_K of the free span, y across HERO_Y_K of the room below the label), counted at
+## HERO_BUDGET_K of its area in the motif budget, painted with its hero-scale detail.
+const HERO_S := Vector2(112.0, 122.0)
+const HERO_ROT_DEG := 3.0
+const HERO_X_K := Vector2(0.2, 0.8)
+const HERO_Y_K := Vector2(0.35, 0.75)
+const HERO_BUDGET_K := 0.35
+## NB1i: a few tags / stickers sit over the hero's edges (drawn above it): how many, and how far in from its box edge (share of the
+## box) their centres sit.
+const HERO_EDGE_PIECES := 3
+const HERO_EDGE_IN_K := 0.12
+## The order the edge spots are tried in (corners and sides alternate: top-left, bottom-right, mid-right, top-right, bottom-left, mid-left).
+const HERO_EDGE_ORDER: Array[int] = [0, 5, 3, 1, 4, 2]
 ## After the anchors the motifs go mid, small, small, mid, small, small ...
 const MOTIF_CYCLE: Array[int] = [1, 2, 2, 1, 2, 2]
 const NEON: Array[Color] = [
@@ -70,6 +86,9 @@ const BAKED_LABEL_SHARE := Vector2(0.78, 0.3)
 ## Placement: the boxes of all pieces together fill this share of the free front (outside the label); the mix by box area; how much of
 ## the smaller of two boxes may be covered by the other; tries per piece.
 const BOX_FILL := 0.95
+## NB1i: a little less clutter than NB1h (about 15-20 % fewer pieces, more marble showing): the share of BOX_FILL the pieces after the
+## hero may fill.
+const CLUTTER_K := 0.66
 const MIX_WORD := 0.31
 const MIX_MOTIF := 0.36
 const MIX_STICKER := 0.15
@@ -84,20 +103,90 @@ static func _mark_used(used: Dictionary, e: Dictionary) -> void:
 		used[e["text"]] = true
 	elif e["grp"] == G_MOTIF:
 		used["m%d" % int(e["motif"])] = true
-		used["mn"] = int(used.get("mn", 0)) + 1
+		if not e.get("hero", false):  # the hero is not one of the tiered images
+			used["mn"] = int(used.get("mn", 0)) + 1
 	elif e["grp"] == G_LETTER:
 		used["t" + String(e["text"])] = true
 
 
+## NB1i: the hero image (key 1) and the few pieces over its edges (keys 2 ..): placed first, so the rest fills around them. Adds
+## them to `out` / `rects`, charges the groups' budgets and returns the last key used.
+static func _place_hero(out: Array[Dictionary], rects: Array[Rect2], groups: Array[Dictionary], used: Dictionary, p_seed: int, front: Rect2, keep: Rect2, u: float) -> int:
+	var key: int = 1
+	var spec: Dictionary = _spec(G_MOTIF, p_seed, key, u, used)
+	spec["motif"] = ANCHOR_MOTIFS[NbHash.index(p_seed, 6161, ANCHOR_MOTIFS.size())]
+	spec["hero"] = true
+	spec["rot"] = deg_to_rad(NbHash.range_f(p_seed, 6162, -HERO_ROT_DEG, HERO_ROT_DEG))
+	var s: float = NbHash.range_f(p_seed, 6163, HERO_S.x, HERO_S.y) * u
+	var half: Vector2 = _half_extent(Vector2(s * 2.0, s * 2.5), spec["rot"])
+	var room: float = front.end.y - keep.end.y
+	if half.y * 2.0 > room:  # a short cover (the big book's taller label): the hero shrinks to the room below the label
+		s *= room / (half.y * 2.0)
+		half = _half_extent(Vector2(s * 2.0, s * 2.5), spec["rot"])
+	spec["s"] = s
+	spec["box"] = Vector2(s * 2.0, s * 2.5)
+	var lo := Vector2(front.position.x + half.x, keep.end.y + half.y)
+	var hi := Vector2(front.end.x - half.x, front.end.y - half.y)
+	var pos := Vector2(lerpf(lo.x, hi.x, NbHash.range_f(p_seed, 6164, HERO_X_K.x, HERO_X_K.y)), lerpf(lo.y, maxf(hi.y, lo.y), NbHash.range_f(p_seed, 6165, HERO_Y_K.x, HERO_Y_K.y)))
+	spec["pos"] = pos
+	spec["rect"] = Rect2(pos - half, half * 2.0)
+	spec["key"] = key
+	spec["sd"] = p_seed
+	_mark_used(used, spec)
+	rects.append(spec["rect"])
+	out.append(spec)
+	_charge(groups, G_MOTIF, (spec["rect"] as Rect2).get_area() * HERO_BUDGET_K)
+	# the pieces over its edges: corners and sides of its box, a few picked by seed (one a coloured tag, the rest stickers)
+	var hr: Rect2 = spec["rect"]
+	var inset: Vector2 = hr.size * HERO_EDGE_IN_K
+	var spots: Array[Vector2] = [
+		hr.position + inset, Vector2(hr.end.x - inset.x, hr.position.y + inset.y), Vector2(hr.position.x + inset.x, hr.get_center().y),
+		Vector2(hr.end.x - inset.x, hr.get_center().y), Vector2(hr.position.x + inset.x, hr.end.y - inset.y), hr.end - inset,
+	]
+	var first: int = NbHash.index(p_seed, 6170, spots.size())
+	var placed: int = 0
+	for k in spots.size():
+		if placed >= HERO_EDGE_PIECES:
+			break
+		var at: Vector2 = spots[HERO_EDGE_ORDER[(first + k) % HERO_EDGE_ORDER.size()]]
+		key += 1
+		var grp: StringName = G_LETTER if placed == 0 else G_STICKER
+		var pc: Dictionary = _spec(grp, p_seed, key, u, used)
+		var ph: Vector2 = _half_extent(pc["box"], pc["rot"])
+		var c := Vector2(clampf(at.x, front.position.x + ph.x, front.end.x - ph.x), clampf(at.y, front.position.y + ph.y, front.end.y - ph.y))
+		var r := Rect2(c - ph, ph * 2.0)
+		if r.intersects(keep) or _crowded(r, rects.slice(1)):
+			continue
+		pc["pos"] = c
+		pc["rect"] = r
+		pc["key"] = key
+		pc["sd"] = p_seed
+		pc["over"] = true
+		_mark_used(used, pc)
+		rects.append(r)
+		out.append(pc)
+		_charge(groups, grp, r.get_area())
+		placed += 1
+	return key
+
+
+static func _charge(groups: Array[Dictionary], grp: StringName, area: float) -> void:
+	for g in groups:
+		if g["grp"] == grp:
+			g["spent"] = float(g["spent"]) + area
+
+
 ## The hole pass: its grid, the biggest bare patch left alone (cells) and the most pieces it adds.
 const HOLE_GRID := Vector2i(16, 20)
-const HOLE_MAX := 6
-const HOLE_PASSES := 8
+const HOLE_MAX := 7
+const HOLE_PASSES := 14
 const SPLATS := 5
 const SCUFFS := 36
 const LABEL_MARGIN := 4.0
 ## A box shrunk to this share is the piece's ink (the density test).
 const FILL_INK := 0.6
+## NB1i: the hero's painted head fills more of its box: this share of its width and height (centred on the head, above the drips).
+const HERO_INK := Vector2(0.82, 0.7)
 ## Piece sizes (px at the design size): word font, throw-up font, letter font, motif half-size, sticker half-size.
 const WORD_S := Vector2(26.0, 46.0)
 const THROW_S := Vector2(38.0, 56.0)
@@ -117,6 +206,8 @@ const G_DECO := &"deco"
 ## Turn weight of a group in the placement (the big pieces go early, while there is room).
 const TURN_WEIGHT: Dictionary = {&"motif": 1.6, &"word": 1.15, &"letter": 1.0, &"sticker": 0.8}
 const LAYERS: Dictionary = {&"letter": 0, &"word": 1, &"deco": 2, &"motif": 3, &"sticker": 4}
+## NB1i: the layer of the pieces set over the hero's edges (above everything).
+const LAYER_OVER := 5
 
 static var _cache: Dictionary = {}
 static var _marble_cache: Dictionary = {}
@@ -224,7 +315,7 @@ static func layout(p_seed: int, p_size: Vector2, p_baked: bool = false, label_h_
 	var front := Rect2(sp + 8.0 * u, 8.0 * u, p_size.x - sp - 16.0 * u, p_size.y - 16.0 * u)
 	var keep := label_for(p_size, p_baked, label_h_mul).grow(LABEL_MARGIN * u)
 	var free_area: float = front.get_area() - front.intersection(keep).get_area()
-	var total: float = free_area * BOX_FILL
+	var total: float = free_area * BOX_FILL * CLUTTER_K
 	var out: Array[Dictionary] = []
 	var rects: Array[Rect2] = []
 	var key: int = 0
@@ -233,6 +324,7 @@ static func layout(p_seed: int, p_size: Vector2, p_baked: bool = false, label_h_
 	var groups: Array[Dictionary] = []
 	for entry in [[G_MOTIF, MIX_MOTIF], [G_WORD, MIX_WORD], [G_LETTER, MIX_LETTER], [G_STICKER, MIX_STICKER]]:
 		groups.append({"grp": entry[0], "budget": total * float(entry[1]), "spent": 0.0, "fails": 0})
+	key = _place_hero(out, rects, groups, used, p_seed, front, keep, u)
 	while true:
 		var g: Dictionary = {}
 		var best: float = -1.0
@@ -269,8 +361,8 @@ static func layout(p_seed: int, p_size: Vector2, p_baked: bool = false, label_h_
 			rects.append(e["rect"])
 			out.append(e)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var la: int = int(LAYERS[a["grp"]])
-		var lb: int = int(LAYERS[b["grp"]])
+		var la: int = LAYER_OVER if a.get("over", false) else int(LAYERS[a["grp"]])
+		var lb: int = LAYER_OVER if b.get("over", false) else int(LAYERS[b["grp"]])
 		return la < lb if la != lb else int(a["key"]) < int(b["key"]))
 	_cache[ck] = out
 	return out
@@ -281,33 +373,35 @@ static func layout(p_seed: int, p_size: Vector2, p_baked: bool = false, label_h_
 ## pieces), so the cover never leaves a big empty area. Returns the last key used.
 static func _fill_holes(out: Array[Dictionary], rects: Array[Rect2], p_seed: int, key_from: int, p_size: Vector2, front: Rect2, keep: Rect2, u: float, used: Dictionary) -> int:
 	var key: int = key_from
+	var skip: Dictionary = {}  # NB1i: cells of a patch no piece could fill (the next pass looks at the next patch)
 	for pass_i in HOLE_PASSES:
 		var bare: Dictionary = {}
 		for gx in HOLE_GRID.x:
 			for gy in HOLE_GRID.y:
 				var cell := Rect2(p_size.x * float(gx) / float(HOLE_GRID.x), p_size.y * float(gy) / float(HOLE_GRID.y), p_size.x / float(HOLE_GRID.x), p_size.y / float(HOLE_GRID.y))
-				if cell.intersects(keep) or not front.intersects(cell):
+				if cell.intersects(keep) or not front.intersects(cell) or skip.has(Vector2i(gx, gy)):
 					continue
 				var hit: bool = false
 				for e in out:
-					var r: Rect2 = e["rect"]
-					var k: float = (1.0 - FILL_INK) * 0.5
-					if r.grow_individual(-r.size.x * k, -r.size.y * k, -r.size.x * k, -r.size.y * k).intersects(cell):
+					if ink_rect(e).intersects(cell):
 						hit = true
 						break
 				if not hit:
 					bare[Vector2i(gx, gy)] = cell.get_center()
 		var seen: Dictionary = {}
 		var best: Array[Vector2] = []
+		var best_cells: Array[Vector2i] = []
 		for c in bare:
 			if seen.has(c):
 				continue
 			var stack: Array[Vector2i] = [c]
 			var group: Array[Vector2] = []
+			var cells: Array[Vector2i] = []
 			seen[c] = true
 			while not stack.is_empty():
 				var cur: Vector2i = stack.pop_back()
 				group.append(bare[cur])
+				cells.append(cur)
 				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 					var nx: Vector2i = cur + d
 					if bare.has(nx) and not seen.has(nx):
@@ -315,19 +409,31 @@ static func _fill_holes(out: Array[Dictionary], rects: Array[Rect2], p_seed: int
 						stack.append(nx)
 			if group.size() > best.size():
 				best = group
+				best_cells = cells
 		if best.size() <= HOLE_MAX:
 			break
 		var mid := Vector2.ZERO
 		for p in best:
 			mid += p
 		mid /= float(best.size())
+		# NB1i: aim at the patch's own cell nearest its centroid (an L-shaped strip round the label has its centroid in the label)
+		var aim: Vector2 = best[0]
+		for q in best:
+			if q.distance_squared_to(mid) < aim.distance_squared_to(mid):
+				aim = q
+		mid = aim
 		var area: Dictionary = mix_of(out)
 		var order: Array = [[G_MOTIF, MIX_MOTIF], [G_WORD, MIX_WORD], [G_LETTER, MIX_LETTER], [G_STICKER, MIX_STICKER]]
 		order.sort_custom(func(a: Array, b: Array) -> bool: return float(a[1]) - float(area.get(a[0], 0.0)) > float(b[1]) - float(area.get(b[0], 0.0)))
+		order.append([G_MOTIF, -1.0])  # NB1i: last, a small painted image (fits a thin strip beside the label)
 		var placed: bool = false
 		for entry in order:
 			key += 1
 			var spec: Dictionary = _spec(entry[0], p_seed, key, u, used)
+			if float(entry[1]) < 0.0:
+				var ss: float = NbHash.range_f(p_seed, key * 13 + 4, MOTIF_SMALL_S.x, MOTIF_SMALL_S.y) * u
+				spec["s"] = ss
+				spec["box"] = Vector2(ss * 2.0, ss * 2.0 + (ss * 0.5 if not NbMotifs.NO_DRIPS.has(int(spec["motif"])) else 0.0))
 			var half: Vector2 = _half_extent(spec["box"], spec["rot"])
 			var pos := Vector2(clampf(mid.x, front.position.x + half.x, front.end.x - half.x), clampf(mid.y, front.position.y + half.y, front.end.y - half.y))
 			var r := Rect2(pos - half, half * 2.0)
@@ -343,8 +449,20 @@ static func _fill_holes(out: Array[Dictionary], rects: Array[Rect2], p_seed: int
 			placed = true
 			break
 		if not placed:
-			break
+			for c in best_cells:
+				skip[c] = true
 	return key
+
+
+## The box of a piece's ink (the density test and the hole pass): its box shrunk to FILL_INK, the hero's to HERO_INK around its head.
+static func ink_rect(e: Dictionary) -> Rect2:
+	var r: Rect2 = e["rect"]
+	if e.get("hero", false):
+		var head := Rect2(r.position, Vector2(r.size.x, r.size.y * 0.8))  # the box's lowest fifth is the drips' run
+		var sz: Vector2 = head.size * HERO_INK
+		return Rect2(head.get_center() - sz * 0.5, sz)
+	var k: float = (1.0 - FILL_INK) * 0.5
+	return r.grow_individual(-r.size.x * k, -r.size.y * k, -r.size.x * k, -r.size.y * k)
 
 
 ## The area share of each mix group in a layout (the groups' boxes, over all counted boxes).
@@ -376,9 +494,10 @@ static func _pick_word(p_seed: int, key: int, used: Dictionary) -> String:
 	return WORDS[i]
 
 
-## NB1f: the size tier of the nth painted image of a cover (0 anchor, 1 mid, 2 small): the first 1-3 (by seed) are anchors.
+## NB1f: the size tier of the nth painted image of a cover (0 anchor, 1 mid, 2 small): NB1i: the first 0-1 (by seed) are anchors
+## (the hero is placed apart, see `_place_hero`).
 static func _motif_tier(p_seed: int, nth: int) -> int:
-	var anchors: int = 1 + NbHash.index(p_seed, 5151, ANCHORS_MAX)
+	var anchors: int = NbHash.index(p_seed, 5151, ANCHORS_MAX)
 	if nth < anchors:
 		return 0
 	return MOTIF_CYCLE[(nth - anchors) % MOTIF_CYCLE.size()]
@@ -520,7 +639,7 @@ static func prewarm(p_seed: int, p_size: Vector2, screen_scale: float = 1.0, lab
 	for e in layout(p_seed, p_size, true, label_h_mul):
 		if e["kind"] == &"motif":
 			var s: float = e["s"]
-			NbMotifs.texture(int(e["motif"]), NbMotifs.half_px_for(s * screen_scale), e["col"], e["col2"], int(e["sd"]) * 977 + int(e["key"]))
+			NbMotifs.texture(int(e["motif"]), NbMotifs.half_px_for(s * screen_scale), e["col"], e["col2"], int(e["sd"]) * 977 + int(e["key"]), e.get("hero", false))
 			n += 1
 	return n
 
@@ -609,7 +728,7 @@ static func _paint_element(ci: CanvasItem, e: Dictionary, origin: Vector2, u: fl
 			_paint_word(ci, e, xf, u)
 		&"motif":
 			ci.draw_set_transform_matrix(xf)
-			NbMotifs.draw(ci, int(e["motif"]), s, col, e["col2"], sd * 977 + key)
+			NbMotifs.draw(ci, int(e["motif"]), s, col, e["col2"], sd * 977 + key, e.get("hero", false))
 		&"stamp":
 			ci.draw_set_transform_matrix(xf)
 			_paint_stamp(ci, e["text"], s, col, u)

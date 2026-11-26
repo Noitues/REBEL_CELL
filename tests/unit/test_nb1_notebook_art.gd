@@ -266,7 +266,8 @@ func test_cover_is_generated_by_code_from_the_seed() -> void:
 
 
 ## NB1e.3: clutter like the references: on a finer grid (16 x 20) outside the label the share of cells with no piece's ink is a BAND
-## (dark cover shows between the pieces, but no big empty areas), and no empty cluster of cells is large.
+## (dark cover shows between the pieces, but no big empty areas), and no empty cluster of cells is large. NB1i.3: the band is retuned
+## for a little less clutter (more marble), the hero's ink is its head (`NotebookCover.ink_rect`), and the biggest bare patch is smaller.
 func test_generated_cover_density_is_a_band_with_no_big_hole() -> void:
 	var size := Vector2(560.0, 740.0)
 	var label := NotebookCover.label_for(size, true)
@@ -274,9 +275,7 @@ func test_generated_cover_density_is_a_band_with_no_big_hole() -> void:
 		var a: Array[Dictionary] = NotebookCover.layout(seed_i, size, true)
 		var ink: Array[Rect2] = []
 		for e in a:
-			var r: Rect2 = e["rect"]
-			var k: float = (1.0 - NotebookCover.FILL_INK) * 0.5
-			ink.append(r.grow_individual(-r.size.x * k, -r.size.y * k, -r.size.x * k, -r.size.y * k))
+			ink.append(NotebookCover.ink_rect(e))
 		var bare: Dictionary = {}
 		var cells: int = 0
 		for gx in 16:
@@ -293,7 +292,7 @@ func test_generated_cover_density_is_a_band_with_no_big_hole() -> void:
 				if not hit:
 					bare[Vector2i(gx, gy)] = true
 		var share: float = float(bare.size()) / float(cells)
-		assert_true(share >= 0.08 and share <= 0.26, "seed %d: %.2f of the cells bare (a band, not a wall)" % [seed_i, share])
+		assert_true(share >= 0.12 and share <= 0.3, "seed %d: %.2f of the cells bare (a band, not a wall)" % [seed_i, share])
 		# the largest 4-connected group of bare cells
 		var worst: int = 0
 		var seen: Dictionary = {}
@@ -312,7 +311,7 @@ func test_generated_cover_density_is_a_band_with_no_big_hole() -> void:
 						seen[nx] = true
 						stack.append(nx)
 			worst = maxi(worst, n)
-		assert_true(worst <= 12, "seed %d: the biggest bare patch is %d cells" % [seed_i, worst])
+		assert_true(worst <= 9, "seed %d: the biggest bare patch is %d cells" % [seed_i, worst])
 
 
 ## NB1e.2: the mix by box area is about words 35 %, motifs 30 %, stickers 15 %, coloured letters 20 %; at least 8 motifs exist and a
@@ -532,18 +531,26 @@ func test_cover_base_is_a_procedural_marble() -> void:
 	assert_true(float(edges) / n >= 0.08, "a fine speckle: %.3f flips per pixel" % (float(edges) / n))
 
 
-## NB1f.2 / NB1g.2: the painted images vary in size: 1-3 big anchors (22-32 % of the cover width, every seed has one at 22 % or
-## more), several mid and several small ones (<= 8 %).
+## NB1f.2 / NB1g.2: the painted images vary in size: NB1i.1: ONE hero (>= 38 % of the cover width), at most one more at the NB1h
+## anchor size (22-32 %), several mid and several small ones (<= 8 %); nothing else above the NB1h anchor size.
 func test_painted_images_vary_in_size() -> void:
 	var size := Vector2(560.0, 740.0)
 	for seed_i in [11, 13, 17, 19, 24, 31, 40, 52]:
 		var big: int = 0
 		var small: int = 0
 		var mid: int = 0
+		var heroes: int = 0
 		for e in NotebookCover.layout(seed_i, size, true):
 			if e["kind"] != &"motif":
 				continue
 			var w: float = (e["rect"] as Rect2).size.x / size.x
+			if w >= 0.38:
+				heroes += 1
+				assert_true(e.get("hero", false), "seed %d: the one image of %.3f is the hero" % [seed_i, w])
+				assert_true(NotebookCover.ANCHOR_MOTIFS.has(int(e["motif"])), "seed %d: the hero is a skull, robot or mech head" % seed_i)
+				assert_true(w <= 0.5, "seed %d: the hero is %.3f of the width (about 40-50 %%)" % [seed_i, w])
+				continue
+			assert_true(w <= 0.32, "seed %d: no other image above the NB1h anchor size (%.3f)" % [seed_i, w])
 			if w >= 0.21:
 				big += 1
 				assert_true(w >= 0.22 and w <= 0.32, "seed %d: an anchor of %.3f" % [seed_i, w])
@@ -552,7 +559,8 @@ func test_painted_images_vary_in_size() -> void:
 				small += 1
 			else:
 				mid += 1
-		assert_true(big >= 1 and big <= 3, "seed %d: %d anchors" % [seed_i, big])
+		assert_eq(heroes, 1, "seed %d: exactly one hero image" % seed_i)
+		assert_true(big <= 1, "seed %d: %d NB1h-size anchors besides the hero" % [seed_i, big])
 		assert_true(small >= 3, "seed %d: %d small images" % [seed_i, small])
 		assert_true(mid >= 2, "seed %d: %d mid images" % [seed_i, mid])
 
@@ -683,4 +691,75 @@ func test_motif_texture_cache_hit() -> void:
 	var before: Dictionary = NbMotifs.cache_stats()
 	assert_eq(NotebookCover.prewarm(11, Vector2(280.0, 370.0)), n, "same motifs")
 	assert_eq(int(NbMotifs.cache_stats()["misses"]), int(before["misses"]), "warm: no new paints")
+	NbMotifs.clear_cache()
+
+
+# --- NB1i one hero image, less clutter -------------------------------------------------------------
+
+## NB1i.1: the hero sits in the lower half below the label (like nb_ref_2's skull), a few tags / stickers overlap its edges and draw
+## above it; the hero is painted with its own flag (its own cached texture).
+func test_one_hero_below_the_label_with_pieces_over_its_edges() -> void:
+	var size := Vector2(560.0, 740.0)
+	var label := NotebookCover.label_for(size, true)
+	for seed_i in [11, 13, 17, 19, 24, 31, 40, 52]:
+		var a: Array[Dictionary] = NotebookCover.layout(seed_i, size, true)
+		var hero: Dictionary = {}
+		for e in a:
+			if e.get("hero", false):
+				assert_true(hero.is_empty(), "seed %d: one hero" % seed_i)
+				hero = e
+		assert_false(hero.is_empty(), "seed %d: has a hero" % seed_i)
+		var hr: Rect2 = hero["rect"]
+		assert_true(hr.position.y >= label.end.y, "seed %d: below the label" % seed_i)
+		assert_true(hr.get_center().y >= size.y * 0.5, "seed %d: in the lower half" % seed_i)
+		var over: int = 0
+		var hero_at: int = a.find(hero)
+		for i in a.size():
+			var e: Dictionary = a[i]
+			if e.get("over", false):
+				assert_true((e["rect"] as Rect2).intersects(hr), "seed %d: an edge piece overlaps the hero" % seed_i)
+				assert_true(i > hero_at, "seed %d: and draws above it" % seed_i)
+				assert_true(e["grp"] == NotebookCover.G_STICKER or e["grp"] == NotebookCover.G_LETTER, "a tag or a sticker")
+				over += 1
+		assert_true(over >= 2 and over <= NotebookCover.HERO_EDGE_PIECES, "seed %d: %d pieces over its edges" % [seed_i, over])
+
+
+## NB1i.3: about 15-20 % fewer pieces than NB1h (359 over these eight seeds, splats not counted).
+func test_less_clutter_than_nb1h() -> void:
+	var total: int = 0
+	for seed_i in [11, 13, 17, 19, 24, 31, 40, 52]:
+		for e in NotebookCover.layout(seed_i, NotebookCover.DESIGN_SIZE, true):
+			if e["grp"] != NotebookCover.G_DECO:
+				total += 1
+	var k: float = float(total) / 359.0
+	assert_true(k >= 0.78 and k <= 0.87, "%d pieces, %.2f of NB1h" % [total, k])
+
+
+## The number of opaque pixels whose luminance steps by more than 0.08 to the right-hand neighbour (fine detail: pits, hairlines,
+## scratches, tonal steps).
+func _detail(img: Image) -> int:
+	var n: int = 0
+	for y in img.get_height():
+		for x in img.get_width() - 1:
+			var c: Color = img.get_pixel(x, y)
+			if c.a > 0.9 and absf(c.get_luminance() - img.get_pixel(x + 1, y).get_luminance()) > 0.08:
+				n += 1
+	return n
+
+
+## NB1i.2: the hero render adds its detail layers (tonal steps, pits, hairline cracks, thin traces; seams and wear on robots): finer
+## detail than the same motif painted as a plain image at the same size, deterministic, and only when the size holds them.
+func test_hero_render_has_more_detail() -> void:
+	var a := NbPalette.H_FF3DA8
+	var b := NbPalette.H_5CE1FF
+	for id in NotebookCover.ANCHOR_MOTIFS:
+		var plain: Image = NbMotifs.render(id, 160, a, b, 7)
+		var hero: Image = NbMotifs.render(id, 160, a, b, 7, true)
+		assert_eq(hero.get_data(), NbMotifs.render(id, 160, a, b, 7, true).get_data(), "%s: hero deterministic" % NbMotifs.NAMES[id])
+		assert_ne(hero.get_data(), plain.get_data(), "%s: the hero layers paint" % NbMotifs.NAMES[id])
+		assert_true(_detail(hero) > _detail(plain) * 1.15, "%s: finer detail (%d vs %d edges)" % [NbMotifs.NAMES[id], _detail(hero), _detail(plain)])
+	var tiny: Image = NbMotifs.render(NbMotifs.Id.SKULL, 24, a, b, 7, true)
+	assert_eq(tiny.get_data(), NbMotifs.render(NbMotifs.Id.SKULL, 24, a, b, 7).get_data(), "too small for the hero layers: none painted")
+	NbMotifs.clear_cache()
+	assert_ne(NbMotifs.texture(NbMotifs.Id.SKULL, 64, a, b, 3, true), NbMotifs.texture(NbMotifs.Id.SKULL, 64, a, b, 3), "own cache entry")
 	NbMotifs.clear_cache()
