@@ -1,5 +1,13 @@
 # STATE city (PCN1 fix round), branch port-b/pcn1
 
+## Update (fix round 2)
+- Fix 1 captured: the dive shows the street through lit buildings, those between camera and street hidden (D:/rc_tmp/port_b/pcn1/pcn1_jackin_sheet.png).
+- Fix 2: `pcn1_land_hold` (0.7 s) is added before K_ENTRY in BStreetView._on_zoom_landed but does not show: the plate dress (_sync_plate via
+  _place()) appears at landing (f70 -> f74), so rooms, pen and stickers arrive at once. Hide plate / rooms / pen until the hold ends; slow entry_mark.
+- Fix 4: not done. In the t5_lost csv pitch goes 14 -> 8 -> 40 and ortho 31 -> 108 over f60-204, so the camera exits, but the picture stays the
+  frozen street (plate=true until f160). Suspect the picture / plate is not re-rendered during K_EXIT. A won street was not captured.
+- Fix 5: sheets labelled by beat with the frame noted: D:/rc_tmp/port_b/pcn1/beats.py.
+
 Done and committed (de0c56c15): fix 1 coded, NOT captured. CityZoomStreet.dive_hide (set by CityZoomToRun for the whole dive): full melt at any focus,
 the staged run's fixed classes bypassed, every non-host prism whose centre is within (zr_window_bu + lot_bu) of the eye-to-focus line is hidden
 (_hide_corridor). Check on a capture that frames 6-10 no longer fly through dark slabs; if slabs remain they are LOD / unlit far prisms: look at zr_far_dim.
