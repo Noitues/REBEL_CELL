@@ -16818,3 +16818,9 @@ as gospel, but have a general look that we would like to mimic." Recorded as NB1
   rules-only hash re-pinned (d7493c7e... -> d6d7f616...); test_netrun_street_integrated's park test picks the first campaign seed
   (5..12) whose street has a park frontage, since the rooms moved.
 - New schema: StreetBranchConfigData (smoke check `_pnb1_street_branch_config`). Save format: unchanged.
+
+### PNA1 (2026-11-25): ROSTER and ARCHIVE notebooks (designer references NB1-NB6)
+- NB1/NB2: `ClosedNotebook` is sticker-bombed (`NotebookCoverArt`: seeded neon graffiti words with drips + die-cut StatIcon stickers in two jittered grid layers, a glowing white label, typed lines on a big book); styles ROSTER / ARCHIVE; knobs in NotebookLook "Sticker cover". DOSSIER is ARCHIVE (door with a mini cover, title, string); internal tab id "dossier" kept.
+- NB3-NB5: the shared open spread is the existing `NotebookBook`; `NotebookPieces` (pen note, graffiti name, post-it, tape, taped photo, taped implant via ImplantChipDress, pen circle). ARCHIVE pages flow by cell type (`BDossierScreen.pages`); hover or click lays the rule on a post-it.
+- NB6: new `BRosterBook` (crew page of taped photos, operative spread) and `TalentCircuit`. Talents have no tree in the data, so the circuit is one hub per group (class talents, any-class taken/offered), taken ones lit + highlighted. Implants are campaign-wide, shown on every spread. The ROSTER notebook now opens the roster; the old Slap Stack deck sheet is one sticker away on the spread (test_ptc1 follows). ImplantChipDress gained an optional post-it tint.
+- Q for the designer: circle / pen inks on the pages are neon, not black, per the standing look; ok?

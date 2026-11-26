@@ -278,6 +278,9 @@ const LOADOUT_CHIP := Vector2(40, 28)
 const DOOR_TILE := Vector2(76, 58)
 const DOOR_STICKER := Vector2(72, 32)
 const DOOR_ICON := 22.0
+## PNA1 NB2: the ARCHIVE door's cover (px) and its title scale.
+const DOOR_COVER := Vector2(72.0, 34.0)
+const DOOR_COVER_WORD := 0.45
 ## The restation prices, in the order the buttons show them.
 const STATION_PAYS: Array[String] = ["free", "heat", "cr"]
 ## The look tokens: the hero's pink, the one primary buy's lime, the picked orange, a refused buy's grey, the plates.
@@ -2265,7 +2268,7 @@ func _build_crew(col: VBoxContainer) -> void:
 	doors.add_theme_constant_override("separation", UiTheme.SP_XS)
 	pv.add_child(doors)
 	for d in [[tr("RECRUIT"), BWorkshopScreen.TAB_RECRUIT, StatIcon.PLUS, Palette.ROUTE_ELITE, ""],
-			[tr("DOSSIER"), BWorkshopScreen.TAB_DOSSIER, StatIcon.RANK, Palette.NEON_VIOLET, "T"]]:
+			[tr("ARCHIVE"), BWorkshopScreen.TAB_DOSSIER, StatIcon.RANK, Palette.NEON_VIOLET, "T"]]:
 		doors.add_child(_door(String(d[0]), String(d[1]), d[2], d[3], String(d[4])))
 
 
@@ -2315,7 +2318,18 @@ func _door(word: String, tab: String, kind: StringName, tint: Color, key: String
 	v.add_theme_constant_override("separation", 1)
 	v.set_anchors_preset(Control.PRESET_FULL_RECT)
 	b.add_child(v)
-	var st := _sticker(DOOR_STICKER, tint.darkened(0.2), _stat_icon(kind, DOOR_ICON, Palette.PAPER))
+	var st: Control = null
+	if tab != BWorkshopScreen.TAB_DOSSIER:
+		st = _sticker(DOOR_STICKER, tint.darkened(0.2), _stat_icon(kind, DOOR_ICON, Palette.PAPER))
+	else:
+		# PNA1 NB2: the ARCHIVE door is the archive's own sticker-bombed notebook cover (the tile takes the press)
+		var nb := ClosedNotebook.new(word, NotebookCoverArt.STYLE_ARCHIVE)
+		nb.name = "ArchiveCover"
+		nb.fit(DOOR_COVER, DOOR_COVER_WORD)
+		nb.rotation_degrees = 0.0
+		nb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		nb.focus_mode = Control.FOCUS_NONE
+		st = nb
 	st.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(st)
 	# A-197 (B7): the word under the sticker with its key in a keycap beside it

@@ -111,7 +111,13 @@ func test_the_runners_deck_opens_from_the_crew_choice_and_back_returns() -> void
 	var tab: ClosedNotebook = v.find_child("RosterNotebook", true, false) as ClosedNotebook  # PTN1 CY8
 	assert_not_null(tab, "the ROSTER notebook on the crew choice")
 	assert_eq(tab.title, tr("ROSTER"))
-	tab.pressed.emit()
+	tab.pressed.emit()  # PNA1 NB5: the notebook opens the roster; its SLAP STACK sticker opens the runner's deck
+	assert_true(v.roster_open)
+	var rb: BRosterBook = v.find_child("RosterBook", true, false) as BRosterBook
+	assert_not_null(rb, "the roster book")
+	rb.open_op(v.sel_op)
+	rb.deck_requested.emit(v.sel_op)
+	assert_false(v.roster_open)
 	assert_true(v.stack_open)
 	var sh: StickerSheet = v.find_child("StackSheet", true, false) as StickerSheet
 	assert_not_null(sh, "the runner's deck sheet")

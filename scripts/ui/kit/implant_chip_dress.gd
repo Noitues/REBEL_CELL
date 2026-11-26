@@ -80,7 +80,7 @@ static func note_text(d: BImplantData, named: bool = true) -> String:
 ## `note_y` drops the beside-the-chip post-it that far under the chip's top; `named` false leaves the name off it; `note_h` > 0
 ## caps the note's height (px; a longer text is cut at the note's foot, the page's hover reads it whole).
 static func dress(host: Control, chip: Rect2, d: BImplantData, with_note: bool = true, note_w: float = 0.0, note_right: bool = false,
-		note_y: float = 0.0, named: bool = true, note_h: float = 0.0, briefly: bool = false) -> void:
+		note_y: float = 0.0, named: bool = true, note_h: float = 0.0, briefly: bool = false, tint: Color = Palette.NOTE_YELLOW) -> void:
 	for nm in [POST_NAME, TAPE_NAME]:
 		var old: Node = host.get_node_or_null(nm)
 		if old != null:
@@ -88,7 +88,7 @@ static func dress(host: Control, chip: Rect2, d: BImplantData, with_note: bool =
 			old.queue_free()
 	var key: int = absi((d.id if d != null else "").hash())
 	if with_note and d != null:
-		host.add_child(_post_it(chip, d, key, note_w, note_right, note_y, named, note_h, briefly))
+		host.add_child(_post_it(chip, d, key, note_w, note_right, note_y, named, note_h, briefly, tint))
 	host.add_child(_tape(chip, d, key))
 
 
@@ -97,7 +97,7 @@ static func _jitter(key: int, salt: int) -> float:
 
 
 static func _post_it(chip: Rect2, d: BImplantData, key: int, note_w: float = 0.0, note_right: bool = false, note_y: float = 0.0,
-		named: bool = true, note_h: float = 0.0, briefly: bool = false) -> Control:
+		named: bool = true, note_h: float = 0.0, briefly: bool = false, tint: Color = Palette.NOTE_YELLOW) -> Control:
 	var w: float = note_w if note_w > 0.0 else chip.size.x * POST_W
 	var px: int = UiTheme.font_px(UiTheme.CAPTION)
 	var text: String = note_text(d, named)
@@ -106,7 +106,7 @@ static func _post_it(chip: Rect2, d: BImplantData, key: int, note_w: float = 0.0
 		var widest: float = 0.0
 		for ln in text.split("\n"):
 			widest = maxf(widest, Palette.hand().get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
-		w = clampf(widest + POST_PAD * 2.0 + 2.0, chip.size.x * BRIEF_MIN_W, w)
+		w = clampf(widest + POST_PAD * 2.0 + 2.0 + (chip.size.x * POST_TUCK if note_right else 0.0), chip.size.x * BRIEF_MIN_W, w)
 	var l: Label = BNotebookLook.label(text, Palette.hand(), px, Palette.INK, true)
 	var tuck_x: float = chip.size.x * POST_TUCK if note_right else 0.0
 	var tuck_y: float = 0.0 if note_right else chip.size.y * POST_TUCK
@@ -137,7 +137,7 @@ static func _post_it(chip: Rect2, d: BImplantData, key: int, note_w: float = 0.0
 		var sgn: float = 1.0 if _jitter(key, 3) >= 0.0 else -1.0
 		p.rotation = deg_to_rad(sgn * lerpf(BRIEF_TILT_MIN, BRIEF_TILT_MAX, absf(_jitter(key, 7))))
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(Palette.NOTE_YELLOW, POST_ALPHA)
+	sb.bg_color = Color(tint, POST_ALPHA)
 	sb.shadow_color = Color(Palette.SHADOW, 0.35)
 	sb.shadow_size = 3
 	sb.shadow_offset = Vector2(2, 3)

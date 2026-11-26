@@ -310,6 +310,45 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var closed_label_share: Vector2 = Vector2(0.92, 0.5)
 @export var closed_word_step: int = 20
 
+@export_group("Sticker cover")
+## PNA1 NB1 / NB2: the sticker-bombed cover (NotebookCoverArt): the marble's share under the bombing, the neon inks (pink, cyan,
+## lime, violet), a scrawl's height as a share of the cover's, the stickers' size as a multiple of that, the scrawl cells per
+## 100 px of cover (columns, rows), the share of cells that hold a die-cut sticker, the drip share, the label's glow (colour,
+## reach px), its corner radius, its share of the cover when the bombing is on, the cover height (px) under which the typed
+## lines are left off, their type step, and the cover edge's wear.
+@export var cover_marble_k: float = 0.12
+@export var cover_inks: Array[Color] = [Palette.CELL_PINK, Palette.NET_CYAN, Palette.CELL_ACID, Palette.NEON_VIOLET]
+@export var cover_scrawl_share: float = 0.05
+@export var cover_sticker_k: float = 1.7
+@export var cover_cell_cols: float = 1.0
+@export var cover_cell_rows: float = 1.0
+@export var cover_sticker_share: float = 0.4
+@export var cover_drip_share: float = 0.5
+@export var cover_glow: Color = Palette.NET_CYAN
+@export var cover_glow_px: float = 9.0
+@export var cover_label_radius: float = 9.0
+@export var cover_label_share: Vector2 = Vector2(0.72, 0.34)
+@export var cover_lines_min_h: float = 150.0
+@export var cover_line_step: int = 13
+@export var cover_edge_wear: float = 0.18
+
+@export_group("Notebook pieces")
+## PNA1 NB3-NB6: the pieces taped and stuck on a book's pages (NotebookPieces): the post-its' pastels, the highlighter swipes, the
+## photo's white frame and the strip of tape over it (colour, size as shares of the photo's width), the pen's size on a page,
+## a post-it's text size and tilt (degrees), the graffiti name's share of the photo's width, the circuit's trace width and the
+## taken-talent highlighter's width (px).
+@export var post_inks: Array[Color] = [Palette.NOTE_YELLOW, Palette.CELL_PINK.lightened(0.55), Palette.CELL_ACID.lightened(0.45), Palette.NET_CYAN.lightened(0.5)]
+@export var highlight_inks: Array[Color] = [Color(Palette.CELL_ACID, 0.55), Color(Palette.CELL_PINK, 0.5), Color(Palette.NET_CYAN, 0.5)]
+@export var photo_frame: Color = Palette.PAPER
+@export var photo_tape: Color = Color(Palette.INK, 0.9)
+@export var photo_tape_size: Vector2 = Vector2(0.42, 0.11)
+@export var photo_tilt_deg: float = 2.2
+@export var photo_pad: float = 0.07
+@export var note_px: int = 13
+@export var post_it_tilt_deg: float = 2.2
+@export var trace_px: float = 2.6
+@export var trace_glow_px: float = 7.0
+
 static var _shared: NotebookLook = null
 
 

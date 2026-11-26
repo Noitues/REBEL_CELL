@@ -1,9 +1,11 @@
 class_name BDossierScreen
 extends BWorkshopScreen
-## PTH1 HQ8: the DOSSIER, the HQ's reference book (the old TALENTS door): one tab per kind of thing the cell meets, built
-## from the content data alone (nothing is state): OPERATIVES (classes, traits), TALENTS, WEAPONS, STICKERS (the netrun
-## cards), IMPLANTS. A scrolled grid of paper entries, each its name, its kind and its rule text. The view keeps one
-## selection: the tab. A crew member's own talents are still on the CREW file in the HQ.
+## PTH1 HQ8 / PNA1 NB2-NB4: the ARCHIVE (once the DOSSIER), the HQ's reference book (the old TALENTS door), an open notebook
+## (NotebookPieces.book: two lined white pages) with one tab per kind of thing the cell meets, built from the content data alone
+## (nothing is state): OPERATIVES (the classes as taped photos with graffiti names, the traits as post-its), TALENTS and WEAPONS
+## (post-its with a pen note), STICKERS (die-cut stickers in a grid with a pen note each), IMPLANTS (chips taped to the page,
+## a post-it with the name). The mouse on an entry, or a click, lays its rule text on a post-it. The view keeps two selections:
+## the tab and the page of the spread. A crew member's own talents are on the ROSTER and the CREW file.
 
 const KIND_OPERATIVES := "operatives"
 const KIND_TALENTS := "talents"
@@ -11,19 +13,40 @@ const KIND_WEAPONS := "weapons"
 const KIND_STICKERS := "stickers"
 const KIND_IMPLANTS := "implants"
 const KINDS: Array[String] = [KIND_OPERATIVES, KIND_TALENTS, KIND_WEAPONS, KIND_STICKERS, KIND_IMPLANTS]
-## The page in the 1280 x 720 frame: the kind tabs' row, the scrolled list under it, the grid's columns and gaps (px).
-const TABS_AT := Vector2(160.0, 92.0)
+## The page in the 1280 x 720 frame: the kind tabs' row, the book's corner and height (its width is the look's 1080).
+const TABS_AT := Vector2(160.0, 80.0)
 const TAB_PX := 15.0
 const TAB_SLOT := Vector2(118.0, 30.0)
 const TAB_GAP := 6.0
-const LIST := Rect2(160.0, 132.0, 1100.0, 540.0)
-const COLS := 3
-const GAP := 8.0
-const ENTRY_H := 96.0
-const ENTRY_PAD := 8.0
+const BOOK_AT := Vector2(170.0, 118.0)
+const BOOK_H := 576.0
+const BOOK_W := 1080.0
+## The room inside a page (px from its edges) and the header's height under which the grid starts.
+const PAGE_PAD := Vector2(22.0, 14.0)
+const HEAD_H := 44.0
+const FOOT_H := 40.0
+## One entry's cell by kind (px): a photo / sticker needs height for its name, a post-it and a chip are low.
+const CELL_PHOTO := Vector2(176.0, 208.0)
+const CELL_STICKER := Vector2(118.0, 150.0)
+const CELL_POST := Vector2(138.0, 104.0)
+const CELL_CHIP := Vector2(178.0, 92.0)
+## The photo's width, the sticker's box, the post-it's size inside its cell, the chip's die (px), the rule post-it's width.
+const PHOTO_W := 112.0
+const STICKER_BOX := Vector2(104.0, 118.0)
+const POST_SIZE := Vector2(128.0, 92.0)
+const CHIP_DIE := 46.0
+const RULE_W := 210.0
+const RULE_PAD := 12.0
+const RULE_TILT := -2.0
+## A rule's words are cut at this many characters on a post-it (the whole text is the entry's data).
+const POST_CHARS := 70
 
-## The kind shown.
+## The kind shown, the spread's page, the entry whose rule shows (-1 = none).
 var kind: String = KIND_OPERATIVES
+var spread: int = 0
+var picked: int = -1
+var _book: NotebookBook = null
+var _rule: Control = null
 
 
 func tab() -> String:
@@ -31,7 +54,7 @@ func tab() -> String:
 
 
 func _title() -> String:
-	return tr("DOSSIER")
+	return tr("ARCHIVE")
 
 
 func _subtitle() -> String:
@@ -43,6 +66,8 @@ func show_kind(k: String) -> bool:
 	if not KINDS.has(k):
 		return false
 	kind = k
+	spread = 0
+	picked = -1
 	refresh()
 	return true
 
@@ -50,32 +75,46 @@ func show_kind(k: String) -> bool:
 ## The entries of kind `k`: [name, kind line, rule text] rows sorted by content id.
 func entries(k: String) -> Array:
 	var out: Array = []
+	for r in rows(k):
+		out.append([r["name"], r["kind"], r["text"]])
+	return out
+
+
+## The entries of kind `k` as rows {id, name, kind, text} (+ {cls} for a class, {rarity}) sorted by content id.
+func rows(k: String) -> Array:
+	var out: Array = []
 	match k:
 		KIND_OPERATIVES:
 			for id in _sorted(gs.K.classes):
 				var d: BClassData = gs.K.classes[id]
-				out.append([TextDb.t(d, "display_name"), tr("CLASS . %d HP") % d.run_hp, TextDb.t(d, "raid_role_text")])
+				out.append({"id": id, "name": TextDb.t(d, "display_name"), "kind": tr("CLASS . %d HP") % d.run_hp,
+					"text": TextDb.t(d, "raid_role_text"), "cls": true})
 			for id in _sorted(gs.RK.traits):
 				var t: Resource = gs.RK.traits[id]
-				out.append([TextDb.t(t, "display_name"), tr("TRAIT"), TextDb.t(t, "text")])
+				out.append({"id": id, "name": TextDb.t(t, "display_name"), "kind": tr("TRAIT"), "text": TextDb.t(t, "text")})
 		KIND_TALENTS:
 			for id in _sorted(gs.RK.talents):
 				var t: BTalentData = gs.RK.talents[id]
-				out.append([TextDb.t(t, "display_name"), class_word(t.class_id).to_upper() if t.class_id != "" else tr("ANY CLASS"), TextDb.t(t, "text")])
+				out.append({"id": id, "name": TextDb.t(t, "display_name"),
+					"kind": class_word(t.class_id).to_upper() if t.class_id != "" else tr("ANY CLASS"), "text": TextDb.t(t, "text")})
 		KIND_WEAPONS:
 			for id in _sorted(gs.RK.weapons):
 				var w: BWeaponData = gs.RK.weapons[id]
-				out.append([TextDb.t(w, "display_name"), tr("%s . DMG %d . SHOTS %d . REACH %d") % [w.rarity.to_upper(), w.damage, w.shots, w.reach], TextDb.t(w, "text")])
+				out.append({"id": id, "name": TextDb.t(w, "display_name"),
+					"kind": tr("%s . DMG %d . SHOTS %d . REACH %d") % [w.rarity.to_upper(), w.damage, w.shots, w.reach],
+					"text": TextDb.t(w, "text"), "rarity": w.rarity})
 		KIND_STICKERS:
 			for id in _sorted(gs.K.cards):
 				var c: BCardData = gs.K.cards[id]
 				if c.junk:
 					continue
-				out.append([TextDb.t(c, "display_name"), "%s . %s" % [c.kind.to_upper(), c.rarity.to_upper()], TextDb.t(c, "text_base")])
+				out.append({"id": id, "name": TextDb.t(c, "display_name"), "kind": "%s . %s" % [c.kind.to_upper(), c.rarity.to_upper()],
+					"text": TextDb.t(c, "text_base"), "rarity": c.rarity})
 		KIND_IMPLANTS:
 			for id in _sorted(gs.K.implants):
 				var m: BImplantData = gs.K.implants[id]
-				out.append([TextDb.t(m, "display_name"), m.rarity.to_upper(), TextDb.t(m, "text")])
+				out.append({"id": id, "name": TextDb.t(m, "display_name"), "kind": m.rarity.to_upper(), "text": TextDb.t(m, "text"),
+					"rarity": m.rarity})
 	return out
 
 
@@ -83,6 +122,63 @@ static func _sorted(d: Dictionary) -> Array:
 	var keys: Array = d.keys()
 	IdSort.sort_ids(keys)
 	return keys
+
+
+## The cell of one entry of kind `k` (px).
+static func cell_of(k: String, r: Dictionary = {}) -> Vector2:
+	match k:
+		KIND_STICKERS:
+			return CELL_STICKER
+		KIND_IMPLANTS:
+			return CELL_CHIP
+		KIND_OPERATIVES:
+			return CELL_PHOTO if r.get("cls", false) else CELL_POST
+	return CELL_POST
+
+
+## How many cells of `cell` px a page of `page_size` px holds: [columns, rows].
+static func grid_of(page_size: Vector2, cell: Vector2) -> Vector2i:
+	var room := Vector2(page_size.x - PAGE_PAD.x * 2.0, page_size.y - PAGE_PAD.y * 2.0 - HEAD_H - FOOT_H)
+	return Vector2i(maxi(1, floori(room.x / cell.x)), maxi(1, floori(room.y / cell.y)))
+
+
+## The pages kind `k` is laid on, in order (left, right, left ...): [{from, count, cell}]. A page holds one kind of cell (a photo
+## page, a post-it page) in the grid its size allows; the entries flow on in id order. Pure of the view (tests read it).
+func pages(k: String) -> Array:
+	var out: Array = []
+	var rs: Array = rows(k)
+	var nb := NotebookLook.shared()
+	var lp := Vector2(nb.gutter_x - nb.gutter_gap - nb.page_inset.x, BOOK_H - nb.page_inset.y * 2.0)
+	var rp := Vector2(BOOK_W - nb.page_inset.x - nb.gutter_x - nb.gutter_gap, lp.y)
+	var i: int = 0
+	while i < rs.size():
+		var cell: Vector2 = cell_of(k, rs[i])
+		var g: Vector2i = grid_of(lp if out.size() % 2 == 0 else rp, cell)
+		var cap: int = g.x * g.y
+		var c: int = 0
+		while i + c < rs.size() and c < cap and cell_of(k, rs[i + c]) == cell:
+			c += 1
+		out.append({"from": i, "count": c, "cell": cell})
+		i += c
+	return out
+
+
+## How many spreads kind `k` takes (at least one).
+func spreads(k: String) -> int:
+	return maxi(1, ceili(float(pages(k).size()) / 2.0))
+
+
+## Turns the book to spread `n` (clamped).
+func turn_to(n: int) -> void:
+	spread = clampi(n, 0, spreads(kind) - 1)
+	picked = -1
+	refresh()
+
+
+## Lays entry `i` (of the whole kind) as the one whose rule shows.
+func pick(i: int) -> void:
+	picked = i
+	_show_rule()
 
 
 func _build_page(p: Control) -> void:
@@ -96,21 +192,65 @@ func _build_page(p: Control) -> void:
 		b.pressed.connect(func() -> void: show_kind(kk))
 		p.add_child(b)
 		x += TAB_SLOT.x + TAB_GAP
-	var sc := ScrollContainer.new()
-	sc.name = "List"
-	sc.position = LIST.position
-	sc.size = LIST.size
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	p.add_child(sc)
-	var grid := GridContainer.new()
-	grid.name = "Entries"
-	grid.columns = COLS
-	grid.add_theme_constant_override("h_separation", int(GAP))
-	grid.add_theme_constant_override("v_separation", int(GAP))
-	sc.add_child(grid)
-	var w: float = (LIST.size.x - GAP * (COLS - 1) - ENTRY_PAD * 2.0) / COLS
-	for row in entries(kind):
-		grid.add_child(_entry(row, w))
+	_book = NotebookPieces.book(BOOK_AT, BOOK_H)
+	p.add_child(_book)
+	var rs: Array = rows(kind)
+	var pgs: Array = pages(kind)
+	spread = clampi(spread, 0, spreads(kind) - 1)
+	var sides: Array[Control] = [_book.left_page, _book.right_page]
+	for side in 2:
+		var page: Control = sides[side]
+		_head(page)
+		var pi: int = spread * 2 + side
+		if pi >= pgs.size():
+			continue
+		var pg: Dictionary = pgs[pi]
+		var c: Vector2 = pg["cell"]
+		var g: Vector2i = grid_of(page.size, c)
+		for n in int(pg["count"]):
+			var at: int = int(pg["from"]) + n
+			var origin := Vector2(PAGE_PAD.x + (n % g.x) * c.x, PAGE_PAD.y + HEAD_H + (n / g.x) * c.y)
+			page.add_child(_entry(rs[at], at, origin, c))
+	_foot(p)
+	_rule = null
+
+
+## The page's header: the kind in pen on a highlighter swipe (the left page only), a line on the right.
+func _head(page: Control) -> void:
+	if page != _book.left_page:
+		return
+	var word: String = _kind_word(kind)
+	var l: Label = NotebookPieces.pen(word, 26)
+	l.name = "Header"
+	l.position = Vector2(PAGE_PAD.x, PAGE_PAD.y)
+	var sw: ColorRect = NotebookPieces.highlight(Vector2(l.size.x + 24.0, l.size.y * 0.8), 0, -1.2)
+	sw.position = l.position + Vector2(-8.0, l.size.y * 0.15)
+	page.add_child(sw)
+	page.add_child(l)
+
+
+## PREV and NEXT stickers and the pen page count under the book's pages.
+func _foot(p: Control) -> void:
+	var n: int = spreads(kind)
+	if n <= 1:
+		return
+	var y: float = BOOK_AT.y + BOOK_H - 70.0
+	if spread > 0:
+		var pv: VerbSticker = BVerb.sticker(tr("PREV"), VerbSticker.Fill.WHITE, TAB_PX, 0.0)
+		pv.name = "Prev"
+		BVerb.seat(pv, Vector2(BOOK_AT.x + 40.0, y), TAB_SLOT)
+		pv.pressed.connect(func() -> void: turn_to(spread - 1))
+		p.add_child(pv)
+	if spread < n - 1:
+		var nx: VerbSticker = BVerb.sticker(tr("NEXT"), VerbSticker.Fill.YELLOW, TAB_PX, 0.0)
+		nx.name = "Next"
+		BVerb.seat(nx, Vector2(BOOK_AT.x + 1080.0 - 40.0 - TAB_SLOT.x, y), TAB_SLOT)
+		nx.pressed.connect(func() -> void: turn_to(spread + 1))
+		p.add_child(nx)
+	var c: Label = NotebookPieces.pen("%d / %d" % [spread + 1, n], 16)
+	c.name = "PageCount"
+	c.position = Vector2(BOOK_AT.x + 1080.0 * 0.5 - c.size.x * 0.5, y + 6.0)
+	p.add_child(c)
 
 
 static func _kind_word(k: String) -> String:
@@ -122,19 +262,103 @@ static func _kind_word(k: String) -> String:
 	return TranslationServer.translate("IMPLANTS")
 
 
-## One paper entry: the name, its kind line, the whole rule text wrapped.
-func _entry(row: Array, w: float) -> Control:
-	var f := PanelContainer.new()
-	f.name = "Entry"
-	f.custom_minimum_size = Vector2(w, ENTRY_H)
-	f.add_theme_stylebox_override("panel", BHqLook.box(BHqLook.MANILA, BHqLook.MANILA.darkened(0.2), 1.0, 2))
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 0)
-	f.add_child(v)
-	var ink: Color = BHqLook.MANILA_INK
-	v.add_child(BHqLook.text(String(row[0]).to_upper(), Palette.display(), UiTheme.font_px(UiTheme.BODY), ink))
-	v.add_child(BHqLook.text(String(row[1]), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Color(ink, 0.7)))
-	var t := BHqLook.text(String(row[2]), Palette.body(), UiTheme.font_px(UiTheme.CAPTION), ink, true)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_child(t)
-	return f
+## One entry in its cell on the page: the thing itself (a taped photo, a post-it, a die-cut sticker, a taped chip) and a hit area
+## that lays the rule on a post-it when the mouse is on it or it is clicked.
+func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
+	var cell := Control.new()
+	cell.name = "Entry_%d" % idx
+	cell.position = origin
+	cell.size = c
+	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var i: int = idx
+	var tilt: float = _tilt(String(r["id"]))
+	match kind:
+		KIND_OPERATIVES:
+			if r.get("cls", false):
+				var ph: Control = NotebookPieces.photo(String(r["id"]).replace("b_class_", "").to_upper(), String(r["name"]), String(r["name"]).to_upper(),
+					PHOTO_W, idx, tilt)
+				ph.position = Vector2((c.x - ph.size.x) * 0.5, 6.0)
+				cell.add_child(ph)
+				var note: Label = NotebookPieces.pen(String(r["kind"]), 13, c.x - 8.0)
+				note.position = Vector2(4.0, c.y - note.size.y - 2.0)
+				cell.add_child(note)
+			else:
+				cell.add_child(_post(r, c, idx, tilt))
+		KIND_STICKERS:
+			var d: BCardData = gs.K.cards.get(String(r["id"])) as BCardData
+			var st: BRewardSticker = BRewardSticker.new().setup(String(r["id"]), 0, d, STICKER_BOX)
+			st.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			st.position = Vector2((c.x - STICKER_BOX.x) * 0.5, 0.0)
+			cell.add_child(st)
+			var nt: Label = NotebookPieces.pen(String(r["kind"]), 11, 0.0)
+			nt.position = Vector2(3.0, STICKER_BOX.y + 2.0)
+			cell.add_child(nt)
+		KIND_IMPLANTS:
+			var m: BImplantData = gs.K.implants.get(String(r["id"])) as BImplantData
+			var chip: Control = NotebookPieces.implant(m, CHIP_DIE, idx)
+			chip.position = Vector2(10.0, 8.0)
+			cell.add_child(chip)
+		_:
+			cell.add_child(_post(r, c, idx, tilt))
+	var hit := Control.new()
+	hit.name = "Hit"
+	hit.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hit.mouse_filter = Control.MOUSE_FILTER_STOP
+	hit.mouse_entered.connect(func() -> void: pick(i))
+	hit.gui_input.connect(func(e: InputEvent) -> void:
+		var mb := e as InputEventMouseButton
+		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			pick(i))
+	cell.add_child(hit)
+	return cell
+
+
+## A post-it for a talent, weapon or trait: the name, then its kind line in pen; the pastel follows the class or rarity.
+func _post(r: Dictionary, c: Vector2, idx: int, tilt: float) -> Control:
+	var tint: int = idx
+	if r.has("rarity"):
+		tint = ["common", "uncommon", "rare"].find(String(r["rarity"]))
+	var line: String = String(r["kind"]) if kind == KIND_WEAPONS else brief(String(r["text"]))
+	var p: Control = NotebookPieces.post_it("%s\n%s" % [String(r["name"]).to_upper(), line], POST_SIZE, tint, tilt)
+	p.position = Vector2((c.x - POST_SIZE.x) * 0.5, 4.0)
+	return p
+
+
+## A rule cut to its first words for a post-it (at most POST_CHARS characters, at a word's end, an ellipsis when cut).
+static func brief(t: String) -> String:
+	if t.length() <= POST_CHARS:
+		return t
+	var cut: String = t.substr(0, POST_CHARS)
+	var sp: int = cut.rfind(" ")
+	return (cut.substr(0, sp) if sp > 0 else cut) + "..."
+
+
+static func _tilt(id: String) -> float:
+	return float(absi(id.hash()) % 2001) / 1000.0 - 1.0
+
+
+## Lays the picked entry's rule on a post-it over the book (a click or the mouse on it); none when nothing is picked.
+func _show_rule() -> void:
+	if _rule != null:
+		_rule.queue_free()
+		_rule = null
+	var rs: Array = rows(kind)
+	if picked < 0 or picked >= rs.size() or _book == null:
+		return
+	var r: Dictionary = rs[picked]
+	var cell: Control = _book.find_child("Entry_%d" % picked, true, false)
+	var text: String = "%s\n%s" % [String(r["name"]).to_upper(), String(r["text"])]
+	var px: int = NotebookLook.shared().note_px
+	var th: float = Palette.hand().get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, RULE_W - RULE_PAD * 2.0, px).y
+	var sz := Vector2(RULE_W, th + RULE_PAD * 2.0)
+	_rule = NotebookPieces.post_it(text, sz, 0, RULE_TILT, px)
+	_rule.name = "RulePostIt"
+	var at: Vector2 = BOOK_AT + Vector2(1080.0 * 0.5 - sz.x * 0.5, BOOK_H - sz.y - 14.0)
+	if cell != null:
+		var g: Vector2 = cell.global_position - page.global_position
+		at = g + Vector2(cell.size.x * 0.55, cell.size.y * 0.6)
+		at.x = clampf(at.x, BOOK_AT.x + 20.0, BOOK_AT.x + 1080.0 - sz.x - 20.0)
+		at.y = clampf(at.y, BOOK_AT.y + 20.0, BOOK_AT.y + BOOK_H - sz.y - 20.0)
+	_rule.position = at
+	_rule.z_index = 5
+	page.add_child(_rule)
