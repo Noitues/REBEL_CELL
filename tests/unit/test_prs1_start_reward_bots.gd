@@ -57,6 +57,29 @@ func test_the_start_offers_three_distinct_pairs_and_the_golden_start_is_unchange
 	assert_true(plain.c.cand_imp.is_empty())
 
 
+## The start pick golden: the pairs (class, callsign, traits, starter weapons, implant) four seeds offer. A change to the roll order, the
+## pools or the streams moves it; re-record it (and say why in DECISIONS) when that is meant.
+const GOLDEN_START_MD5 := "1ca632dd32e960e89a907da623bc167e"
+
+
+func _start_line(seed: int) -> String:
+	var g := BCampaignSession.new_campaign(seed, null, null, _maker)
+	var parts: PackedStringArray = PackedStringArray()
+	for i in g.c.cand.size():
+		var o: BOperativeState = g.c.cand[i]
+		parts.append("%s/%s/%s/%s/%s" % [o.cls, o.cs, ",".join(o.traits), ",".join(o.starters), g.c.cand_imp[i]])
+	return "%d: %s" % [seed, " | ".join(parts)]
+
+
+func test_the_start_pick_golden() -> void:
+	var lines: PackedStringArray = PackedStringArray()
+	for sd in [1, 2, 3, 4]:
+		lines.append(_start_line(sd))
+	var text: String = "\n".join(lines)
+	gut.p(text)
+	assert_eq(text.md5_text(), GOLDEN_START_MD5, "the start pick golden (re-record on a meant change)")
+
+
 func test_the_start_is_seeded() -> void:
 	var a := _city()
 	var b := _city()
