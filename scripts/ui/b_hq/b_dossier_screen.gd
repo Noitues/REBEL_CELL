@@ -9,14 +9,15 @@ extends BWorkshopScreen
 
 const KIND_OPERATIVES := "operatives"
 const KIND_TALENTS := "talents"
+const KIND_TRAITS := "traits"
 const KIND_WEAPONS := "weapons"
 const KIND_STICKERS := "stickers"
 const KIND_IMPLANTS := "implants"
-const KINDS: Array[String] = [KIND_OPERATIVES, KIND_TALENTS, KIND_WEAPONS, KIND_STICKERS, KIND_IMPLANTS]
+const KINDS: Array[String] = [KIND_OPERATIVES, KIND_TRAITS, KIND_TALENTS, KIND_WEAPONS, KIND_STICKERS, KIND_IMPLANTS]
 ## The page in the 1280 x 720 frame: the kind tabs' row, the book's corner and height (its width is the look's 1080).
 const TABS_AT := Vector2(160.0, 80.0)
 const TAB_PX := 15.0
-const TAB_SLOT := Vector2(118.0, 30.0)
+const TAB_SLOT := Vector2(112.0, 30.0)
 const TAB_GAP := 6.0
 const BOOK_AT := Vector2(170.0, 118.0)
 const BOOK_H := 576.0
@@ -26,20 +27,23 @@ const PAGE_PAD := Vector2(22.0, 14.0)
 const HEAD_H := 44.0
 const FOOT_H := 40.0
 ## One entry's cell by kind (px): a photo / sticker needs height for its name, a post-it and a chip are low.
-const CELL_PHOTO := Vector2(176.0, 208.0)
+const CELL_PHOTO := Vector2(180.0, 290.0)
 const CELL_STICKER := Vector2(118.0, 150.0)
-const CELL_POST := Vector2(138.0, 104.0)
-const CELL_CHIP := Vector2(178.0, 92.0)
+const CELL_POST := Vector2(140.0, 88.0)
+const CELL_CHIP := Vector2(180.0, 176.0)
 ## The photo's width, the sticker's box, the post-it's size inside its cell, the chip's die (px), the rule post-it's width.
-const PHOTO_W := 112.0
+const PHOTO_W := 140.0
 const STICKER_BOX := Vector2(104.0, 118.0)
-const POST_SIZE := Vector2(128.0, 92.0)
-const CHIP_DIE := 46.0
+const POST_SIZE := Vector2(124.0, 52.0)
+const CHIP_DIE := 92.0
 const RULE_W := 210.0
 const RULE_PAD := 12.0
 const RULE_TILT := -2.0
 ## A rule's words are cut at this many characters on a post-it (the whole text is the entry's data).
 const POST_CHARS := 70
+## The pen note under an operative's photo: its rule cut to this many characters.
+const NOTE_CHARS := 34
+const DIVIDER_A := 0.55
 
 ## The kind shown, the spread's page, the entry whose rule shows (-1 = none).
 var kind: String = KIND_OPERATIVES
@@ -89,6 +93,7 @@ func rows(k: String) -> Array:
 				var d: BClassData = gs.K.classes[id]
 				out.append({"id": id, "name": TextDb.t(d, "display_name"), "kind": tr("CLASS . %d HP") % d.run_hp,
 					"text": TextDb.t(d, "raid_role_text"), "cls": true})
+		KIND_TRAITS:
 			for id in _sorted(gs.RK.traits):
 				var t: Resource = gs.RK.traits[id]
 				out.append({"id": id, "name": TextDb.t(t, "display_name"), "kind": tr("TRAIT"), "text": TextDb.t(t, "text")})
@@ -132,7 +137,7 @@ static func cell_of(k: String, r: Dictionary = {}) -> Vector2:
 		KIND_IMPLANTS:
 			return CELL_CHIP
 		KIND_OPERATIVES:
-			return CELL_PHOTO if r.get("cls", false) else CELL_POST
+			return CELL_PHOTO
 	return CELL_POST
 
 
@@ -211,6 +216,9 @@ func _build_page(p: Control) -> void:
 			var at: int = int(pg["from"]) + n
 			var origin := Vector2(PAGE_PAD.x + (n % g.x) * c.x, PAGE_PAD.y + HEAD_H + (n / g.x) * c.y)
 			page.add_child(_entry(rs[at], at, origin, c))
+		if kind == KIND_IMPLANTS or kind == KIND_OPERATIVES:
+			page.add_child(_dividers(g, c))
+			page.move_child(page.get_child(page.get_child_count() - 1), 0)
 	_foot(p)
 	_rule = null
 
@@ -257,6 +265,7 @@ static func _kind_word(k: String) -> String:
 	match k:
 		KIND_OPERATIVES: return TranslationServer.translate("OPERATIVES")
 		KIND_TALENTS: return TranslationServer.translate("TALENTS")
+		KIND_TRAITS: return TranslationServer.translate("TRAITS")
 		KIND_WEAPONS: return TranslationServer.translate("WEAPONS")
 		KIND_STICKERS: return TranslationServer.translate("STICKERS")
 	return TranslationServer.translate("IMPLANTS")
@@ -274,18 +283,21 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 	var tilt: float = _tilt(String(r["id"]))
 	match kind:
 		KIND_OPERATIVES:
-			if r.get("cls", false):
-				var ph: Control = NotebookPieces.photo(String(r["id"]).replace("b_class_", "").to_upper(), String(r["name"]), String(r["name"]).to_upper(),
-					PHOTO_W, idx, tilt)
-				ph.position = Vector2((c.x - ph.size.x) * 0.5, 6.0)
-				cell.add_child(ph)
-				var note: Label = NotebookPieces.pen(String(r["kind"]), 13, c.x - 8.0)
-				note.position = Vector2(4.0, c.y - note.size.y - 2.0)
+			var ph: Control = NotebookPieces.photo(String(r["id"]).to_upper(), String(r["name"]), String(r["name"]).to_upper(), PHOTO_W, idx, tilt)
+			ph.position = Vector2((c.x - ph.size.x) * 0.5, 4.0)
+			cell.add_child(ph)
+			var y: float = ph.position.y + ph.size.y + 2.0
+			for ln in [String(r["kind"]), brief_to(String(r["text"]), NOTE_CHARS)]:
+				var note: Label = NotebookPieces.pen(ln, 14, c.x - 16.0)
+				note.position = Vector2(8.0, y)
 				cell.add_child(note)
-			else:
-				cell.add_child(_post(r, c, idx, tilt))
+				y += note.size.y + 2.0
 		KIND_STICKERS:
 			var d: BCardData = gs.K.cards.get(String(r["id"])) as BCardData
+			if idx % 4 == 1:
+				var sw: ColorRect = NotebookPieces.highlight(Vector2(c.x - 14.0, 14.0), idx, -1.5)
+				sw.position = Vector2(7.0, STICKER_BOX.y - 4.0)
+				cell.add_child(sw)
 			var st: BRewardSticker = BRewardSticker.new().setup(String(r["id"]), 0, d, STICKER_BOX)
 			st.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			st.position = Vector2((c.x - STICKER_BOX.x) * 0.5, 0.0)
@@ -293,10 +305,16 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 			var nt: Label = NotebookPieces.pen(String(r["kind"]), 11, 0.0)
 			nt.position = Vector2(3.0, STICKER_BOX.y + 2.0)
 			cell.add_child(nt)
+			if idx % 3 == 0:  # a pen note between the stickers, as the reference's margins carry
+				var words: Array[String] = [tr("KEEP"), tr("TRY THIS"), tr("COMBO"), tr("CHEAP")]
+				var pn: Label = NotebookPieces.pen(words[(idx / 3) % words.size()], 12, 0.0)
+				pn.rotation_degrees = -8.0
+				pn.position = Vector2(c.x - pn.size.x - 4.0, 2.0)
+				cell.add_child(pn)
 		KIND_IMPLANTS:
 			var m: BImplantData = gs.K.implants.get(String(r["id"])) as BImplantData
-			var chip: Control = NotebookPieces.implant(m, CHIP_DIE, idx)
-			chip.position = Vector2(10.0, 8.0)
+			var chip: Control = NotebookPieces.implant_big(m, CHIP_DIE, idx)
+			chip.position = Vector2(2.0, 2.0)
 			cell.add_child(chip)
 		_:
 			cell.add_child(_post(r, c, idx, tilt))
@@ -318,10 +336,41 @@ func _post(r: Dictionary, c: Vector2, idx: int, tilt: float) -> Control:
 	var tint: int = idx
 	if r.has("rarity"):
 		tint = ["common", "uncommon", "rare"].find(String(r["rarity"]))
-	var line: String = String(r["kind"]) if kind == KIND_WEAPONS else brief(String(r["text"]))
-	var p: Control = NotebookPieces.post_it("%s\n%s" % [String(r["name"]).to_upper(), line], POST_SIZE, tint, tilt)
-	p.position = Vector2((c.x - POST_SIZE.x) * 0.5, 4.0)
-	return p
+	var line: String = ("\n" + String(r["kind"])) if kind == KIND_WEAPONS else ""
+	var p: Control = NotebookPieces.post_it(String(r["name"]).to_upper() + line, POST_SIZE, tint, tilt)
+	p.position = Vector2(6.0, 4.0)
+	var dd: Control = NotebookPieces.doodle(idx, Vector2(26.0, 16.0), idx + 1)
+	dd.position = Vector2(c.x - 30.0, c.y - 22.0)
+	var holder := Control.new()
+	holder.size = c
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(p)
+	holder.add_child(dd)
+	return holder
+
+
+## Pen divider lines between the cells of a `g` grid of `c` px cells (cells drawn over them).
+func _dividers(g: Vector2i, c: Vector2) -> Control:
+	var d := Control.new()
+	d.name = "Dividers"
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	d.size = Vector2(PAGE_PAD.x * 2.0 + g.x * c.x, PAGE_PAD.y + HEAD_H + g.y * c.y + 8.0)
+	d.draw.connect(func() -> void:
+		var ink := Color(NotebookPieces.PEN, DIVIDER_A)
+		for x in range(1, g.x):
+			d.draw_line(Vector2(PAGE_PAD.x + x * c.x - 4.0, PAGE_PAD.y + HEAD_H), Vector2(PAGE_PAD.x + x * c.x - 4.0, PAGE_PAD.y + HEAD_H + g.y * c.y), ink, 1.4, true)
+		for y in range(1, g.y):
+			d.draw_line(Vector2(PAGE_PAD.x, PAGE_PAD.y + HEAD_H + y * c.y - 4.0), Vector2(PAGE_PAD.x + g.x * c.x, PAGE_PAD.y + HEAD_H + y * c.y - 4.0), ink, 1.4, true))
+	return d
+
+
+## `t` cut to `n` characters at a word's end (an ellipsis when cut).
+static func brief_to(t: String, n: int) -> String:
+	if t.length() <= n:
+		return t
+	var cut: String = t.substr(0, n)
+	var sp: int = cut.rfind(" ")
+	return (cut.substr(0, sp) if sp > 0 else cut) + "..."
 
 
 ## A rule cut to its first words for a post-it (at most POST_CHARS characters, at a word's end, an ellipsis when cut).

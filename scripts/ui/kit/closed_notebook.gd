@@ -84,23 +84,52 @@ func _gui_input(e: InputEvent) -> void:
 func _draw() -> void:
 	var lift: float = look.closed_lift_px if hot else 0.0
 	var r := Rect2(Vector2(0.0, -lift), size)
-	draw_rect(Rect2(r.position + look.closed_shadow_offset, r.size), Palette.SHADOW)
-	draw_rect(r, look.closed_cover)
-	if _marble != null:
-		draw_texture_rect(_marble, r, true, Color(look.closed_cover_tint, look.cover_marble_k))
-	# the cloth spine down the left edge
+	var rad: float = minf(look.cover_corner, minf(r.size.x, r.size.y) * 0.18)
+	var shade := StyleBoxFlat.new()
+	shade.bg_color = Palette.SHADOW
+	shade.corner_radius_top_right = roundi(rad)
+	shade.corner_radius_bottom_right = roundi(rad)
+	draw_style_box(shade, Rect2(r.position + look.closed_shadow_offset, r.size))
+	# a composition book: black cover, round outer corners, a worn light edge, the cloth spine down the left
+	var cover := StyleBoxFlat.new()
+	cover.bg_color = look.closed_cover
+	cover.corner_radius_top_right = roundi(rad)
+	cover.corner_radius_bottom_right = roundi(rad)
+	cover.corner_radius_top_left = 2
+	cover.corner_radius_bottom_left = 2
+	draw_style_box(cover, r)
 	var spine := Rect2(r.position, Vector2(look.closed_spine_w, r.size.y))
-	draw_rect(spine, look.closed_spine)
-	if _cloth != null:
-		draw_texture_rect(_cloth, spine, true, Color(look.closed_spine, 0.6))
+	var sp := StyleBoxFlat.new()
+	sp.bg_color = look.closed_spine
+	sp.corner_radius_top_left = 2
+	sp.corner_radius_bottom_left = 2
 	# the label: white paper, glowing at its edge, the title in graffiti across it (PNA1 NB1: the cover sticker-bombed)
 	var body := Rect2(r.position + Vector2(look.closed_spine_w, 0.0), Vector2(r.size.x - look.closed_spine_w, r.size.y))
 	var big: bool = shows_lines()
 	var lw: float = body.size.x * look.cover_label_share.x
 	var lh: float = body.size.y * look.cover_label_share.y * (1.4 if big else 1.0)
 	var label := Rect2(body.position + Vector2((body.size.x - lw) * 0.5, (body.size.y - lh) * 0.5), Vector2(lw, lh))
-	NotebookCoverArt.draw(self, body.grow(-1.0), absi(title.hash()) % 9973 + style * 7, style, look, label)
-	draw_rect(r, Color(look.pen, 0.7), false, 1.5)
+	var art_tex: Texture2D = NotebookPieces.art(look.cover_art_path)  # ART-PASS SLOT: a drawn cover replaces the generated bombing
+	if art_tex != null:
+		draw_texture_rect(art_tex, body, false)
+	else:
+		NotebookCoverArt.draw(self, body, absi(title.hash()) % 9973 + style * 7, style, look, label, rad)
+	draw_style_box(sp, spine)
+	if _cloth != null:
+		draw_texture_rect(_cloth, spine, true, Color(look.closed_spine, 0.6))
+	var edge := StyleBoxFlat.new()
+	edge.bg_color = Color(Palette.SHADOW, 0.0)
+	edge.set_border_width_all(1)
+	edge.border_color = Color(Palette.PAPER, look.cover_edge_wear)
+	edge.corner_radius_top_right = roundi(rad)
+	edge.corner_radius_bottom_right = roundi(rad)
+	draw_style_box(edge, r)
+	var gp := StyleBoxFlat.new()  # the label's glow: pink outside, cyan at the edge
+	gp.bg_color = look.paper
+	gp.set_corner_radius_all(roundi(look.cover_label_radius))
+	gp.shadow_color = Color(look.cover_glow_b, 0.7)
+	gp.shadow_size = roundi(look.cover_glow_px * 1.6)
+	draw_style_box(gp, label)
 	var gl := StyleBoxFlat.new()
 	gl.bg_color = look.paper
 	gl.set_corner_radius_all(roundi(look.cover_label_radius))
@@ -110,16 +139,17 @@ func _draw() -> void:
 	gl.shadow_size = roundi(look.cover_glow_px)
 	draw_style_box(gl, label)
 	var px: int = roundi(UiTheme.font_px(look.closed_word_step) * word_scale * (1.8 if big else 1.0))
-	var w: float = Palette.marker().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var w: float = NotebookPieces.graffiti_font().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	if big:  # a big book letters its word across the label (capped by the label's height)
 		px = mini(floori(px * lw * 0.86 / maxf(1.0, w)), floori(label.size.y * 0.3))
-		w = Palette.marker().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		w = NotebookPieces.graffiti_font().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	if w > lw * 0.9:
 		px = maxi(1, floori(px * lw * 0.9 / w))
-		w = Palette.marker().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		w = NotebookPieces.graffiti_font().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var title_y: float = label.position.y + label.size.y * (0.4 if big else 0.5) + px * 0.36
 	var base := Vector2(label.position.x + (label.size.x - w) * 0.5, title_y)
-	DripButton.draw_drip_text(self, base, title, px, Palette.CELL_PINK, DripButton.auto_drips(title, 2), false, true, false)
+	NotebookPieces.draw_graffiti(self, base + Vector2(2.0, 3.0), title, px, look.cover_glow, 0)  # the cyan under-layer: the word fades pink to cyan
+	NotebookPieces.draw_graffiti(self, base, title, px, Palette.CELL_PINK)
 	if big:
 		var lpx: int = roundi(UiTheme.font_px(look.cover_line_step))
 		var y: float = label.position.y + label.size.y * 0.78

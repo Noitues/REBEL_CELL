@@ -299,7 +299,7 @@ const PATH := "res://content/config/notebook_look.tres"
 ## PTN1 CY8: the closed composition notebook (ClosedNotebook): its size, tilt on the desk, the lift under the mouse, the shadow's
 ## offset, the marbled cover's dark base and tint, the cloth spine's width and colour, the label's share of the cover and the
 ## title's type step.
-@export var closed_size: Vector2 = Vector2(112, 88)
+@export var closed_size: Vector2 = Vector2(92, 112)
 @export var closed_tilt_deg: float = 3.0
 @export var closed_lift_px: float = 4.0
 @export var closed_shadow_offset: Vector2 = Vector2(4, 5)
@@ -327,10 +327,19 @@ const PATH := "res://content/config/notebook_look.tres"
 @export var cover_glow: Color = Palette.NET_CYAN
 @export var cover_glow_px: float = 9.0
 @export var cover_label_radius: float = 9.0
-@export var cover_label_share: Vector2 = Vector2(0.72, 0.34)
+@export var cover_label_share: Vector2 = Vector2(0.78, 0.3)
 @export var cover_lines_min_h: float = 150.0
 @export var cover_line_step: int = 13
-@export var cover_edge_wear: float = 0.18
+@export var cover_edge_wear: float = 0.35
+## The label glow's outer colour and the cover's outer corner radius (px).
+@export var cover_glow_b: Color = Palette.CELL_PINK
+@export var cover_corner: float = 12.0
+## ART-PASS SLOTS (PNA1; empty = the built-in look): the graffiti font used for every notebook title and name, a texture laid over
+## the cover body in place of the generated sticker-bomb, a texture for an implant chip's die, a texture for a photo's frame.
+@export var graffiti_font_path: String = ""
+@export var cover_art_path: String = ""
+@export var chip_art_path: String = ""
+@export var photo_frame_path: String = ""
 
 @export_group("Notebook pieces")
 ## PNA1 NB3-NB6: the pieces taped and stuck on a book's pages (NotebookPieces): the post-its' pastels, the highlighter swipes, the

@@ -23,15 +23,15 @@ const PAGE_PAD := Vector2(24.0, 18.0)
 const HEAD_H := 44.0
 ## The operative's spread: the big photo's width, the notes' left edge, the weapons' post-it, the weapons' top, the implants' top,
 ## the circuit's box in the right page, the chip's die.
-const BIG_PHOTO_W := 168.0
-const NOTES_X := 204.0
-const WEAPON_POST := Vector2(126.0, 64.0)
-const WEAPONS_Y := 356.0
+const BIG_PHOTO_W := 214.0
+const NOTES_X := 252.0
+const WEAPON_POST := Vector2(112.0, 38.0)
+const WEAPONS_Y := 418.0
 const CIRCUIT_AT := Vector2(14.0, 22.0)
 const CIRCUIT_SIZE := Vector2(556.0, 326.0)
-const IMPLANTS_Y := 366.0
-const IMPLANT_DIE := 40.0
-const IMPLANT_CELL := Vector2(180.0, 80.0)
+const IMPLANTS_Y := 408.0
+const IMPLANT_DIE := 44.0
+const IMPLANT_CELL := Vector2(130.0, 90.0)
 const RULE_W := 210.0
 const RULE_PAD := 12.0
 ## The circuit's leaves per group at most (the taken ones first, then the ones open to pick).
@@ -229,11 +229,14 @@ func _spread(o: BOperativeState) -> void:
 	var lines: Array = [_class_name(o.cls).to_upper() + "  " + BHqWhy.tr_fmt(TextDb.mark("LV%d"), [o.lv]),
 		BHqWhy.tr_fmt(TextDb.mark("HP %d"), [hp]),
 		BHqWhy.tr_fmt(TextDb.mark("AT %s"), [String(gs.c.station_of(o.id)).to_upper()])]
+	var ai: int = 0
 	for ln in lines:
 		var l: Label = NotebookPieces.pen(String(ln), 16, nw)
 		l.name = "Note"
 		l.position = Vector2(NOTES_X, y)
 		L.add_child(l)
+		L.add_child(NotebookPieces.arrow(Vector2(NOTES_X - 4.0, y + l.size.y * 0.5), Vector2(NOTES_X - 26.0, y + l.size.y * 0.5 + 8.0), 0.2, o.id + ai))
+		ai += 1
 		y += l.size.y + 6.0
 	# the traits as circled tags
 	y += 8.0
@@ -293,12 +296,12 @@ func _spread(o: BOperativeState) -> void:
 		var d: BImplantData = gs.K.implants.get(String(k)) as BImplantData
 		if d == null:
 			continue
-		var chip: Control = NotebookPieces.implant(d, IMPLANT_DIE, n)
+		var chip: Control = NotebookPieces.implant_big(d, IMPLANT_DIE, n)
 		chip.name = "Implant_%d" % n
 		chip.position = Vector2(PAGE_PAD.x + (n % icols) * IMPLANT_CELL.x, IMPLANTS_Y + (n / icols) * IMPLANT_CELL.y)
 		R.add_child(chip)
 		n += 1
-		if n >= icols * 2:
+		if n >= icols:
 			break
 
 

@@ -9,7 +9,7 @@ const SETTLE := 40
 const QUIT_FRAMES := 5
 const RICH := 60
 const DESK := Color(0.16, 0.17, 0.19)
-const COVER_SIZE := Vector2(420.0, 470.0)
+const COVER_SIZE := Vector2(360.0, 470.0)
 
 var out_dir: String = "user://b_pna1_capture"
 
@@ -83,10 +83,10 @@ func _cover(title: String, style: int, lines: PackedStringArray) -> void:
 
 func _run() -> void:
 	var g := _session()
-	_cover(tr("ROSTER"), NotebookCoverArt.STYLE_ROSTER, PackedStringArray([tr("CELL . CREW LOG"), "%d / %d" % [g.c.crew.size(), g.K.lv("crewPlaces")]]))
+	_cover(tr("ROSTER"), NotebookCoverArt.STYLE_ROSTER, PackedStringArray([tr("CELL . CREW LOG"), tr("OPERATIVES"), "%d / %d" % [g.c.crew.size(), g.K.lv("crewPlaces")]]))
 	await _shot("cover_roster")
 	_clear()
-	_cover(tr("ARCHIVE"), NotebookCoverArt.STYLE_ARCHIVE, PackedStringArray([tr("CELL . FIELD ARCHIVE"), tr("STICKERS . IMPLANTS")]))
+	_cover(tr("ARCHIVE"), NotebookCoverArt.STYLE_ARCHIVE, PackedStringArray([tr("CELL . FIELD ARCHIVE"), tr("STICKERS . IMPLANTS"), tr("OPERATIVES . TALENTS")]))
 	await _shot("cover_archive")
 	_clear()
 	var small: Control = _desk()
