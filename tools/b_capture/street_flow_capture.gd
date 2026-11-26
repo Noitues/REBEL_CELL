@@ -172,6 +172,19 @@ func _run() -> void:
 	await _frames(SIZE_SETTLE)
 	print("MOTIONCAP frame size %s" % str(get_viewport().get_texture().get_size()))
 	game.new_campaign(_seed)
+	for i in 3600:  # PCN1: the new campaign loads behind the veil (city first), then the class pick is played to the map
+		if game.gs != null:
+			break
+		await get_tree().process_frame
+	await _frames(10)
+	for i in 400:
+		if game.gs.c.screen == BCampaignState.SCREEN_MAP:
+			break
+		var m0: String = Driver.next_move(game.gs)
+		if m0 == "" or not bool(game.gs.move(m0)["ok"]):
+			break
+	game.refresh()
+	await _frames(240)
 	print("MOTIONCAP seed=%d city_seed=%d fixed_fps=%d" % [_seed, game.gs.c.city_seed, Engine.physics_ticks_per_second])
 	var jacked := false
 	var won_done := false

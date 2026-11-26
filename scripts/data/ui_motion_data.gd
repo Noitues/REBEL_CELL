@@ -135,6 +135,8 @@ const REQUIRED_IDS: Array[StringName] = [
 	&"entry_terminal", &"entry_rain", &"entry_collapse", &"entry_dive", &"entry_reveal", &"entry_reveal_lead", &"entry_reveal_write", &"entry_reveal_dissolve",
 	&"entry_mark", &"entry_mark_hold", &"entry_mark_slap", &"entry_mark_stagger", &"entry_mark_rings", &"entry_mark_numbers", &"entry_mark_target", &"entry_ui_in",
 	&"entry_zoom", &"entry_zoom_settle", &"entry_toggle", &"entry_select_hold",
+	# PCN1 (CY5 / NR14): the jack-in's map side (pen wipe, pulse) and the map's return (pen and stickers slap).
+	&"pcn1_wipe", &"pcn1_pulse_share", &"pcn1_pulse_fade", &"pcn1_end_slap",
 	&"mainframe_takeover", &"mainframe_rain", &"shop_wheel_spin", &"loot_peel", &"event_cam_noise",  # ART-9 4A
 	# ART-6 3A (raid presentation): pencil marks, routes, panels, stickers and the drag.
 	&"raid_mark_write", &"raid_mark_hold", &"raid_mark_wipe", &"raid_breached_write", &"raid_bits_burst", &"raid_slow_field", &"raid_ice_grow", &"raid_repair_rise", &"raid_route_write", &"raid_route_wipe", &"raid_dock_circle", &"raid_drag_arrow", &"raid_beacon_idle",

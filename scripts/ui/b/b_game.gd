@@ -916,7 +916,7 @@ func _leave_street(bg: Control, bmo: BStreetMotion, lost: bool, link: Dictionary
 			var sw := func() -> void:
 				if view == bg:
 					refresh()
-			jack.jack_out(self, link, sw)
+			jack.jack_out(sw, func() -> Control: return view)
 		bmo.finished.connect(to_map, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 		bmo.play(CityZoomMotion.K_EXIT)
 		if bmo.kind != CityZoomMotion.K_EXIT and bmo.mode != CityZoomMotion.Mode.AWAY:
@@ -941,8 +941,6 @@ func _jack_in(sc: Script) -> void:
 	jacking = true
 	if view != null and view.has_method("hold_city_build"):
 		view.call("hold_city_build", true)  # PERF6
-	var op: BOperativeState = gs.ss.runner() if gs.ss != null else null
-	var link: Dictionary = BJackRun.link_for(gs.c, op.cs if op != null else "")
 	var sw := func() -> void:
 		jacking = false
 		if view != null and is_instance_valid(view) and view.has_method("hold_city_build"):
@@ -956,7 +954,8 @@ func _jack_in(sc: Script) -> void:
 			if bool(v.call("zooming")) or bool(v.call("look_3d")):
 				break
 			await get_tree().process_frame
-	jack.jack_in(self, link, sw)
+	var map: Control = view
+	jack.jack_in(self, gs.c.street.site_id if gs.c.street != null else "", map, sw)
 
 
 ## The fight screen `v`'s wheel in the overlay's px ({c, r0, r1}); {} for a screen with no wheel.

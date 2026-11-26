@@ -16842,3 +16842,13 @@ Our current dripping font is looking very rough against the reference images."
 - Q for the designer: circle / pen inks on the pages are neon, not black, per the standing look; ok?
 - PNA1 fix round (coordinator + designer): shape done (portrait composition book, round outer corners, cloth spine, worn edge, glowing pink-cyan label); implants = big taped chips with name-only post-its and pen arrows, loose grid with pen dividers, rule on hover; ARCHIVE gets TRAITS and TALENTS tabs apart from OPERATIVES (bigger taped photos, short pen notes); operative spread with ~2x photo, pen arrows, circled tags, pen-drawn wobbly circuit (no filled bars), small weapon post-its and implant chips at the bottom; sticker pages gain pen notes and highlighter swipes. Pen ink is cobalt (`NotebookPieces.PEN`), neon for marks.
 - ART-PASS SLOTS (NotebookLook "Sticker cover" group, empty = built-in look): `graffiti_font_path` (every notebook title and name, via `NotebookPieces.draw_graffiti` / `graffiti_font`), `cover_art_path` (texture over the cover body replacing the generated sticker-bomb `NotebookCoverArt`), `chip_art_path` (an implant chip's die), `photo_frame_path` (a photo's frame). The current generated bomb and fonts are placeholders; the art pass owns the final art.
+
+### PCN1 (2026-11-26): jack-in and end-of-netrun cinematics (CY5, NR14; designer "Start them")
+- Campaign B's jack no longer plays the terminal / rain / collapse (JackSequence stays for other callers). BJackRun: map wipe (`pcn1_wipe`: pen
+  wiped, every other site and the 3D links gone), the electric pulse (BJackPulse) from our HQ along the street walk to the node, running for
+  `pcn1_pulse_share` (0.25) of `entry_dive` and landing on the node, then the switch starts the street's existing zoom (rotation, LOD, occluders,
+  underground, REVEAL / MARK / ZOOM unchanged). The pulse runs just BEFORE the zoom, not over its first quarter: the switch builds the street view
+  in a stalled frame, so an overlapping pulse was never seen. NR14: the existing K_EXIT street side, then the map's pen and GO / STAY stickers slap
+  down (`pcn1_end_slap`, BMapView.jack_slap) instead of the CRT opening. Values in ui_motion (pcn1_*). Test: test_pcn1_jack.
+- Open: the exit's street side shows no visible zoom-out in the capture (the lost-street framing); NR14's "zoom-out = zoom-in reversed" needs a
+  look at BStreetMotion K_EXIT / K_CITY_OUT.
