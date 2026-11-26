@@ -51,9 +51,9 @@ func _ready() -> void:
 
 func _run() -> void:
 	var shots: Dictionary = {
-		"cover": _cover, "sticker": _sticker_page, "implant": _implant_page, "talent": _talent_page, "parts": _parts,
+		"cover": _cover, "sticker": _sticker_page, "implant": _implant_page, "talent": _talent_page, "parts": _parts, "slots": _slots,
 	}
-	for k in ["cover", "sticker", "implant", "talent", "parts"]:
+	for k in ["cover", "sticker", "implant", "talent", "parts", "slots"]:
 		if not _only.is_empty() and not _only.has(k):
 			continue
 		await _shoot(k, shots[k])
@@ -302,3 +302,37 @@ func _parts(root: Control) -> void:
 	var cover := NotebookCover.new(5, Vector2(300.0, 395.0))
 	_put(root, cover, Vector2(x + 450.0, 480.0))
 
+
+
+## The pieces through the build's swap slots (NotebookLook, "Sticker cover" group) on the real notebook classes. The shared
+## look is edited in memory here only (a lab preview; nothing is saved).
+func _slots(root: Control) -> void:
+	var look: NotebookLook = NotebookLook.shared()
+	look.graffiti_font_path = GraffitiTitle.FONT_PATH
+	look.cover_art_path = "res://assets/ui/notebook/nb_cover_art.png"
+	look.chip_art_path = "res://assets/ui/notebook/nb_chip_green.png"
+	look.photo_frame_path = "res://assets/ui/notebook/nb_photo_frame.png"
+	NbFontWarm.attach(root)
+	var x: float = 80.0
+	for t in ["ROSTER", "ARCHIVE"]:
+		var book := ClosedNotebook.new(t)
+		book.fit(Vector2(420.0, 560.0), 2.2)
+		book.rotation_degrees = 0.0
+		_put(root, book, Vector2(x, 60.0))
+		x += 470.0
+	var photo: Control = NotebookPieces.photo("GHOST", "GHOST", "GHOST", 260.0, 3, -3.0)
+	photo.position = Vector2(1060.0, 50.0)
+	root.add_child(photo)
+	var imp := load("res://content/b/implant/b_implant_acidtip.tres") as BImplantData
+	var chip: Control = NotebookPieces.implant_big(imp, 200.0, 1)
+	chip.position = Vector2(1400.0, 80.0)
+	root.add_child(chip)
+	# the proposed graffiti hook: GraffitiPaint.paint in a draw callback (what draw_graffiti could call)
+	var c := Control.new()
+	c.size = Vector2(1400.0, 300.0)
+	c.position = Vector2(80.0, 700.0)
+	c.draw.connect(func() -> void:
+		GraffitiPaint.paint(c, Vector2(20.0, 150.0), "ROSTER", 120, 11)
+		GraffitiPaint.paint(c, Vector2(560.0, 150.0), "GHOST", 120, 4)
+		NotebookPieces.draw_graffiti(c, Vector2(1000.0, 150.0), "GHOST", 120, Color("#FF3DA8"), 2))
+	root.add_child(c)

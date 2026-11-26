@@ -12,6 +12,13 @@ const SIDE_K := 0.07
 const TOP_K := 0.07
 const BOTTOM_K := 0.2
 
+## The margins (share of the size); the baker sets them to NotebookPieces.photo's layout.
+var side_k: float = SIDE_K
+var top_k: float = TOP_K
+var bottom_k: float = BOTTOM_K
+## Flat = no drop shadow, no tape (the baked texture slot: the build draws its own shadow and tape).
+var flat: bool = false
+
 var window_color: Color = WINDOW_DEFAULT:
 	set(v):
 		window_color = v
@@ -31,12 +38,13 @@ func _init(p_size: Vector2 = Vector2(260.0, 310.0)) -> void:
 
 ## The picture window (local px).
 func window_rect() -> Rect2:
-	var sx: float = size.x * SIDE_K
-	return Rect2(sx, size.y * TOP_K, size.x - sx * 2.0, size.y * (1.0 - TOP_K - BOTTOM_K))
+	var sx: float = size.x * side_k
+	return Rect2(sx, size.y * top_k, size.x - sx * 2.0, size.y * (1.0 - top_k - bottom_k))
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2(4.0, 6.0), size), Color(0, 0, 0, 0.35))
+	if not flat:
+		draw_rect(Rect2(Vector2(4.0, 6.0), size), Color(0, 0, 0, 0.35))
 	draw_rect(Rect2(Vector2.ZERO, size), CARD)
 	# the card's soft age: a darker border line and a light fall-off at the bottom
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.5, 0.45, 0.35, 0.35), false, 1.0)
@@ -46,7 +54,7 @@ func _draw() -> void:
 	# the print's inner shadow and a faint sheen
 	draw_rect(w, Color(0, 0, 0, 0.5), false, 2.0)
 	draw_line(w.position + Vector2(4.0, 4.0), w.position + Vector2(w.size.x * 0.5, 4.0), Color(1, 1, 1, 0.12), 2.0)
-	if taped:
+	if taped and not flat:
 		draw_set_transform(Vector2(size.x * 0.3, -14.0), 0.0, Vector2.ONE)
 		draw_colored_polygon(NbTape.outline_for(Vector2(size.x * 0.4, 28.0), 7), NbTape.DARK_COLOR)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

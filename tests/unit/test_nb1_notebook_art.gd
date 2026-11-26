@@ -186,3 +186,47 @@ func test_circuit_traces_are_deterministic_and_join_their_ends() -> void:
 	assert_eq(pins.size(), 3)
 	for p in pins:
 		assert_eq(p.x, node.size.x, "right pins sit on the right edge")
+
+
+# --- the swap slots (build's NotebookLook art-pass slots) -------------------------------------------
+
+func test_baked_cover_keeps_the_builds_label_clear_and_is_deterministic() -> void:
+	var size := Vector2(560.0, 740.0)
+	var a: Array[Dictionary] = NotebookCover.layout(11, size, true)
+	assert_eq(a, NotebookCover.layout(11, size, true))
+	assert_true(a.size() > NotebookCover.layout(11, size, false).size(), "the baked cover is denser")
+	var label := NotebookCover.label_for(size, true)
+	assert_almost_eq(label.size.x / size.x, NotebookCover.BAKED_LABEL_SHARE.x, 0.001)
+	for e in a:
+		assert_false((e["rect"] as Rect2).intersects(label), "baked art stays out of the label")
+
+
+func test_baked_slot_textures_exist_with_their_sizes() -> void:
+	var cover := load("res://assets/ui/notebook/nb_cover_art.png") as Texture2D
+	assert_not_null(cover)
+	assert_eq(cover.get_size(), Vector2(560.0, 740.0))
+	for way in ["green", "blue", "magenta", "gold"]:
+		var t := load("res://assets/ui/notebook/nb_chip_%s.png" % way) as Texture2D
+		assert_not_null(t, way)
+		assert_eq(t.get_size(), Vector2(256.0, 256.0), "chip %s is square" % way)
+	var frame := load("res://assets/ui/notebook/nb_photo_frame.png") as Texture2D
+	assert_not_null(frame)
+	assert_true(frame.get_size().y > frame.get_size().x, "the photo card is taller than wide")
+
+
+func test_graffiti_paint_draws_in_a_draw_callback_and_returns_the_text_width() -> void:
+	var host := PaintHost.new()
+	add_child_autofree(host)
+	await wait_frames(2)
+	assert_almost_eq(host.width, GraffitiTitle.face().get_string_size("ROSTER", HORIZONTAL_ALIGNMENT_LEFT, -1, 80).x, 0.01)
+
+
+## Paints once from its own _draw (canvas drawing is only legal there).
+class PaintHost extends Control:
+	var width: float = -1.0
+
+	func _ready() -> void:
+		NbFontWarm.attach(self)
+
+	func _draw() -> void:
+		width = GraffitiPaint.paint(self, Vector2(10.0, 100.0), "ROSTER", 80, 11)

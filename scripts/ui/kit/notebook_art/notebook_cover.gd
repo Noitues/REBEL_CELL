@@ -45,10 +45,21 @@ const SCUFFS := 40
 ## Placement tries before an element is dropped, and the keep-clear margin around the label.
 const TRIES := 14
 const LABEL_MARGIN := 10.0
+## The centred label of the build's notebook (NotebookLook cover_label_share) the baked cover leaves clear (the big
+## book's taller label simply covers some art).
+const BAKED_LABEL_SHARE := Vector2(0.78, 0.3)
+## The baked cover is denser (a closed book is shown small): element counts times this.
+const BAKED_DENSITY := 1.5
 
 var cover_seed: int = 0:
 	set(v):
 		cover_seed = v
+		_rebuild()
+## Baked mode (the cover_art_path slot texture): no spine, no label box drawn, the label keep-out is the notebook
+## look's centred label (BAKED_LABEL_SHARE) so the build's own label sits over clear black. Set before the first draw.
+var baked: bool = false:
+	set(v):
+		baked = v
 		_rebuild()
 var draw_label: bool = true:
 	set(v):
@@ -69,17 +80,21 @@ func _init(p_seed: int = 1, p_size: Vector2 = DESIGN_SIZE) -> void:
 
 ## The front of the book (right of the spine), local px.
 func body_rect() -> Rect2:
-	var sp: float = size.x * SPINE_K
+	var sp: float = 0.0 if baked else size.x * SPINE_K
 	return Rect2(sp, 0.0, size.x - sp, size.y)
 
 
 ## The label box (kept clear of art), local px.
 func label_rect() -> Rect2:
-	return label_for(size)
+	return label_for(size, baked)
 
 
 ## The label box of a cover of `p_size`.
-static func label_for(p_size: Vector2) -> Rect2:
+static func label_for(p_size: Vector2, p_baked: bool = false) -> Rect2:
+	if p_baked:
+		var lw: float = p_size.x * BAKED_LABEL_SHARE.x
+		var lh: float = p_size.y * BAKED_LABEL_SHARE.y
+		return Rect2((p_size.x - lw) * 0.5, (p_size.y - lh) * 0.5, lw, lh)
 	var sp: float = p_size.x * SPINE_K
 	var bw: float = p_size.x - sp
 	var w: float = bw * LABEL_W_K
@@ -92,11 +107,11 @@ func elements() -> Array[Dictionary]:
 
 
 ## The cover's layout for (seed, size): pure and deterministic; nothing intersects the label box.
-static func layout(p_seed: int, p_size: Vector2) -> Array[Dictionary]:
+static func layout(p_seed: int, p_size: Vector2, p_baked: bool = false) -> Array[Dictionary]:
 	var u: float = p_size.x / DESIGN_SIZE.x
-	var sp: float = p_size.x * SPINE_K
+	var sp: float = 0.0 if p_baked else p_size.x * SPINE_K
 	var front := Rect2(sp + 8.0 * u, 8.0 * u, p_size.x - sp - 16.0 * u, p_size.y - 16.0 * u)
-	var keep := label_for(p_size).grow(LABEL_MARGIN * u)
+	var keep := label_for(p_size, p_baked).grow(LABEL_MARGIN * u)
 	var out: Array[Dictionary] = []
 	var key: int = 0
 	# back to front: scribbles and circuits under, then tags, splats, stamps, die-cut stickers over
@@ -106,7 +121,7 @@ static func layout(p_seed: int, p_size: Vector2) -> Array[Dictionary]:
 	]
 	for entry in plan:
 		var kind: StringName = entry[0]
-		for n in int(entry[1]):
+		for n in int(float(entry[1]) * (BAKED_DENSITY if p_baked else 1.0)):
 			key += 1
 			var e := _place(p_seed, key, kind, front, keep, u)
 			if not e.is_empty():
@@ -163,22 +178,23 @@ static func _place(p_seed: int, key: int, kind: StringName, front: Rect2, keep: 
 
 
 func _rebuild() -> void:
-	_elems = layout(cover_seed, size)
+	_elems = layout(cover_seed, size, baked)
 	queue_redraw()
 
 
 func _draw() -> void:
 	var u: float = size.x / DESIGN_SIZE.x
-	var sp: float = size.x * SPINE_K
+	var sp: float = 0.0 if baked else size.x * SPINE_K
 	var cr: float = size.x * CORNER_R_K
 	# the board: black, right corners rounded
 	draw_colored_polygon(_rounded_poly(Rect2(Vector2.ZERO, size), 0.0, cr), COVER_BLACK)
 	_draw_scuffs(u)
 	for e in _elems:
 		_draw_element(e, u)
-	if draw_label:
+	if draw_label and not baked:
 		_draw_label(u)
-	_draw_spine(sp, u)
+	if not baked:
+		_draw_spine(sp, u)
 	# the board's edge: a thin lighter rim so the black cover reads on a dark desk
 	var edge := _rounded_poly(Rect2(Vector2.ZERO, size), 0.0, cr)
 	edge.append(edge[0])
