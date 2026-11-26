@@ -16877,3 +16877,8 @@ The CY5 beats replace the old jack's map side (terminal line, binary rain, colla
 - CB27: no grease pen win ring; the TAKEN sticker slaps (`pcn2_taken_slap`), the wheel shakes (`pcn2_taken_shake`), 0.25 s pause (`pcn2_win_pause`), then the view sends CONTINUE itself and the reward page rises from the bottom (BRoomFx rise, `pcn2_win_rise`; the bloom is no longer used for a win). CONTINUE stays the control when motion is off.
 - One press skips (MotionSkip); headless / reduce effects: no cinematic, end state at once (a skipped camera move lands the entry at once).
 - Open: the room sticker itself is not dissolved (bits fly from the room's position); the plate is a bitmap scale (soft at 2.6x).
+
+### SEND IT animations started (designer 2026-11-26)
+Designer: "Start SEND IT" (asked after the cinematics merged). Slice PSA1 = CB20 (attack, take, shield, heal + the shared family of
+the 2026-11-24 answers: statuses, gains, nudge) + CB30.7 (block sticker runs into the damage). Corp specials get a plain fallback
+and a list for later. Brief: docs/handoff/playtest/briefs/PSA1.md. Cinematics PCN1 + PCN2 merged before it (a259f3ef7, d6fee3c32).
