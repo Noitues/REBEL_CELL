@@ -38,11 +38,11 @@ const DRIP_SHORT_SHARE := 0.55
 const DRIP_MID_SHARE := 0.88
 const LEAD_NEIGHBOUR := Vector2(0.3, 0.78)
 ## Drip width (share of the font size) = the neck; the root at the letter flares to ROOT times it, the bead at the end is TIP
-## times it in radius (NB1e: smaller beads).
+## times it in radius (NB1e: smaller beads; NB1g: smaller still, 0.85 -> 0.62).
 const DRIP_W_K := 0.045
 const DRIP_ROOT_K := 3.0
 const DRIP_NECK_K := 0.9
-const DRIP_TIP_K := 0.85
+const DRIP_TIP_K := 0.62
 ## Room left around the lettering for its outline (share of the font size).
 const PAD_K := 0.03
 

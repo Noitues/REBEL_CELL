@@ -5,7 +5,7 @@ extends RefCounted
 ## letters tilted a little and bouncing on the baseline, set overlapping, each with a block extrusion (a stepped drop shadow
 ## down and to the right), a near-black outer outline (so it separates from a white label box) and a thin white ring, a pink ->
 ## cyan fill stepped per letter, a shine stroke on each letter (NB1e: no sparkles or spikes).
-## The drips are thin, in clumps, and in the outline's colour. Same text + seed = same picture (NbHash), no global RNG.
+## The drips are thin, in clumps, and in the outline's colour; since NB1g they are a per-pixel pass (`DripPass`) that only draws in a column with letter ink above it, so none floats. Same text + seed = same picture (NbHash), no global RNG.
 ##
 ## `GraffitiPaint.paint(ci, base, text, px, seed)`; `base` is the text's baseline-left, as draw_graffiti's. Returns the width
 ## of the lettered word (the letters overlap, so a little under the plain string width; the flourishes hang outside it).
@@ -66,31 +66,10 @@ static func paint(ci: CanvasItem, base: Vector2, text: String, px: int, p_seed: 
 	# 2. the outlines: near-black outside, a thin white ring inside it
 	for l in lay:
 		_glyph(ci, f, l, base, px, Vector2.ZERO, GraffitiTitle.OUTLINE_DARK, white + dark, xf)
-	# 3. the drips (under the fill)
-	var list: Array = GraffitiTitle.drips_for(text, px, sd)
-	if drips == 0:
-		list = []
-	elif drips > 0 and list.size() > drips:
-		# a capped count keeps whole clumps spread along the word (an even stride over the letters), not just the leftmost ones
-		var groups: Array = []
-		for d in list:
-			if groups.is_empty() or int((groups[groups.size() - 1] as Array)[0][0]) != int(d[0]):
-				groups.append([])
-			(groups[groups.size() - 1] as Array).append(d)
-		var kept: Array = []
-		var g: int = groups.size()
-		var want: int = maxi(1, ceili(float(drips) / 2.5))
-		for k in mini(want, g):
-			for d in groups[int((float(k) + 0.5) * float(g) / float(mini(want, g)))]:
-				kept.append(d)
-		list = kept
-	var by_index: Dictionary = {}  # text index -> its letter (a space is not a letter, so the indices differ after one)
-	for ll in lay:
-		by_index[int(ll["i"])] = ll
-	for d in list:
-		var l: Dictionary = by_index[int(d[0])]
-		var o := Vector2(float(l["x"]) + (float(d[2]) - 0.5) * float(l["adv"]), float(l["dy"]) - float(px) * 0.05)
-		GraffitiTitle.draw_drip(ci, base + o, float(d[1]), px, drip_col)
+	# 3. the drips (under the fill): NB1g, a per-pixel pass over the letters' own pixels, so every drip hangs from ink (`DripPass`)
+	if drips != 0 and text.strip_edges() != "":
+		var pass_res: Dictionary = DripPass.for_word(text, px, sd, drips)
+		ci.draw_texture(pass_res["tex"] as Texture2D, base + (pass_res["off"] as Vector2), drip_col)
 	if white > 0.0:
 		for l in lay:
 			_glyph(ci, f, l, base, px, Vector2.ZERO, GraffitiTitle.OUTLINE_WHITE, white, xf)

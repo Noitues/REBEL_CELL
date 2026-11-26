@@ -324,8 +324,8 @@ func test_generated_cover_mix_and_motif_library() -> void:
 	for seed_i in [11, 24, 13, 17, 31, 40]:
 		var a: Array[Dictionary] = NotebookCover.layout(seed_i, size, true)
 		var mix: Dictionary = NotebookCover.mix_of(a)
-		assert_true(absf(float(mix[&"word"]) - 0.33) <= 0.09, "seed %d: words %.2f" % [seed_i, float(mix[&"word"])])
-		assert_true(absf(float(mix[&"motif"]) - 0.34) <= 0.1, "seed %d: motifs %.2f" % [seed_i, float(mix[&"motif"])])
+		assert_true(absf(float(mix[&"word"]) - 0.29) <= 0.09, "seed %d: words %.2f" % [seed_i, float(mix[&"word"])])
+		assert_true(absf(float(mix[&"motif"]) - 0.44) <= 0.1, "seed %d: motifs %.2f" % [seed_i, float(mix[&"motif"])])
 		assert_true(absf(float(mix[&"sticker"]) - 0.15) <= 0.08, "seed %d: stickers %.2f" % [seed_i, float(mix[&"sticker"])])
 		assert_true(absf(float(mix[&"letter"]) - 0.18) <= 0.09, "seed %d: letters %.2f" % [seed_i, float(mix[&"letter"])])
 		var here: Dictionary = {}
@@ -503,14 +503,16 @@ func test_title_node_draws_through_graffiti_paint() -> void:
 	assert_true(t.size.x > plain * 0.9, "holds the lettered word and its flourishes")
 
 
-## NB1f.1: the base of the cover is a composition-book marble made by code from the seed: black blotches and white ones, same seed =
-## same pixels, another seed another marble, and both black and white are well present.
+## NB1f.1 / NB1g.1: the base of the cover is a composition-book marble made by code from the seed: fine and tight, mostly black with
+## many small white flecks and thin veins (not big grey blobs); same seed = same pixels, another seed another marble.
 func test_cover_base_is_a_procedural_marble() -> void:
 	var a: Image = NotebookCover.marble_image(11)
 	assert_eq(a.get_data(), NotebookCover.marble_image(11).get_data(), "same seed, same marble pixels")
 	assert_ne(a.get_data(), NotebookCover.marble_image(13).get_data(), "another seed, another marble")
 	var dark: int = 0
 	var light: int = 0
+	var mid: int = 0
+	var edges: int = 0
 	for y in a.get_height():
 		for x in a.get_width():
 			var l: float = a.get_pixel(x, y).get_luminance()
@@ -518,15 +520,23 @@ func test_cover_base_is_a_procedural_marble() -> void:
 				dark += 1
 			elif l > 0.6:
 				light += 1
+			else:
+				mid += 1
+			if x > 0 and absf(l - a.get_pixel(x - 1, y).get_luminance()) > 0.3:
+				edges += 1
 	var n: float = float(a.get_width() * a.get_height())
-	assert_true(float(dark) / n >= 0.35 and float(dark) / n <= 0.75, "black blotches take %.2f" % (float(dark) / n))
-	assert_true(float(light) / n >= 0.15 and float(light) / n <= 0.5, "white blotches take %.2f" % (float(light) / n))
+	assert_true(float(dark) / n >= 0.6 and float(dark) / n <= 0.88, "mostly black: %.2f" % (float(dark) / n))
+	assert_true(float(light) / n >= 0.08 and float(light) / n <= 0.3, "many white flecks and veins: %.2f" % (float(light) / n))
+	assert_true(float(mid) / n <= 0.2, "no wide grey blobs: %.2f mid grey" % (float(mid) / n))
+	# fine grain: black / white flips between horizontal neighbours are frequent (big blobs would flip rarely)
+	assert_true(float(edges) / n >= 0.08, "a fine speckle: %.3f flips per pixel" % (float(edges) / n))
 
 
-## NB1f.2: the painted images vary in size: 1-3 big anchors (18-30 % of the cover width), several mid and several small ones (<= 8 %).
+## NB1f.2 / NB1g.2: the painted images vary in size: 1-3 big anchors (22-32 % of the cover width, every seed has one at 22 % or
+## more), several mid and several small ones (<= 8 %).
 func test_painted_images_vary_in_size() -> void:
 	var size := Vector2(560.0, 740.0)
-	for seed_i in [11, 13, 17, 19, 24, 31]:
+	for seed_i in [11, 13, 17, 19, 24, 31, 40, 52]:
 		var big: int = 0
 		var small: int = 0
 		var mid: int = 0
@@ -534,9 +544,10 @@ func test_painted_images_vary_in_size() -> void:
 			if e["kind"] != &"motif":
 				continue
 			var w: float = (e["rect"] as Rect2).size.x / size.x
-			if w >= 0.18:
+			if w >= 0.21:
 				big += 1
-				assert_true(w <= 0.31, "seed %d: an anchor of %.2f" % [seed_i, w])
+				assert_true(w >= 0.22 and w <= 0.32, "seed %d: an anchor of %.3f" % [seed_i, w])
+				assert_true(NotebookCover.ANCHOR_MOTIFS.has(int(e["motif"])), "seed %d: an anchor is a skull, robot or mech head" % seed_i)
 			elif w <= 0.08:
 				small += 1
 			else:
@@ -555,3 +566,64 @@ func test_no_lone_letters() -> void:
 				assert_true(t.length() >= 2, "seed %d: '%s' is a whole word" % [seed_i, t])
 	for w in NotebookCover.TAG_WORDS:
 		assert_true(w.length() >= 3, "tag word %s" % w)
+
+
+## NB1g.3: the drips are a per-pixel pass over the letters' own pixels: every drip pixel is connected, through drip pixels only, to a
+## letter pixel (no floating roots, e.g. under the A's open counter), in the title and the operative names; deterministic.
+func test_drips_are_attached_to_the_letters() -> void:
+	for word in ["ROSTER", "ARCHIVE", "GHOST", "RIGGER", "SAPPER", "A", "HALCYON"]:
+		var sd: int = NbHash.seed_of(word)
+		var r: Dictionary = DripPass.build(word, 100, sd, -1)
+		var mask: Image = r["mask"]
+		var drips: Image = r["image"]
+		var wd: int = mask.get_width()
+		var ht: int = mask.get_height()
+		assert_eq(drips.get_size(), mask.get_size(), "%s: one pixel grid" % word)
+		var seen := PackedByteArray()
+		seen.resize(wd * ht)
+		var stack: Array[Vector2i] = []
+		for y in ht:
+			for x in wd:
+				if mask.get_pixel(x, y).r > 0.5:
+					seen[y * wd + x] = 1
+					stack.append(Vector2i(x, y))
+		while not stack.is_empty():
+			var c: Vector2i = stack.pop_back()
+			for dv in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var q: Vector2i = c + dv
+				if q.x < 0 or q.y < 0 or q.x >= wd or q.y >= ht or seen[q.y * wd + q.x] == 1:
+					continue
+				if drips.get_pixel(q.x, q.y).a > 0.0:
+					seen[q.y * wd + q.x] = 1
+					stack.append(q)
+		var lone: int = 0
+		var drip_px: int = 0
+		for y in ht:
+			for x in wd:
+				if drips.get_pixel(x, y).a > 0.0 and mask.get_pixel(x, y).r < 0.5:
+					drip_px += 1
+					if seen[y * wd + x] == 0:
+						lone += 1
+		assert_eq(lone, 0, "%s: every drip pixel hangs from a letter pixel" % word)
+		assert_true(drip_px > 0 or word == "A", "%s: has drips" % word)
+		assert_true((r["roots"] as Array).size() >= 1, "%s: roots placed" % word)
+		# a drip pixel needs ink in its own column above it (a column with no ink draws none)
+		for y in ht:
+			for x in wd:
+				if drips.get_pixel(x, y).a > 0.0:
+					var ink_above: bool = false
+					for yy in range(y, -1, -1):
+						if mask.get_pixel(x, yy).r > 0.5:
+							ink_above = true
+							break
+					assert_true(ink_above, "%s: drip pixel (%d,%d) has ink above" % [word, x, y])
+		assert_eq(DripPass.build(word, 100, sd, -1)["image"].get_data(), drips.get_data(), "%s: deterministic" % word)
+	assert_ne(DripPass.build("ARCHIVE", 100, 5, -1)["image"].get_data(), DripPass.build("ARCHIVE", 100, 6, -1)["image"].get_data(), "another seed, other drips")
+
+
+## NB1g.3: the beads are smaller than NB1f's (0.85 of the neck width), and a capped count keeps fewer roots.
+func test_drip_beads_smaller_and_cap_keeps_fewer() -> void:
+	assert_true(GraffitiTitle.DRIP_TIP_K <= 0.7, "smaller drops")
+	var all_n: int = (DripPass.build("BREAKER", 60, 3, -1)["roots"] as Array).size()
+	var few_n: int = (DripPass.build("BREAKER", 60, 3, 3)["roots"] as Array).size()
+	assert_true(few_n < all_n and few_n >= 1, "cap 3 keeps a few clumps (%d of %d)" % [few_n, all_n])
