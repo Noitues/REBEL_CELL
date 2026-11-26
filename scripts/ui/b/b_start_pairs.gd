@@ -8,7 +8,9 @@ signal intent(move: String)
 
 const SHEET := Vector2(372.0, 470.0)
 const SHEET_GAP := 26.0
-const PHOTO_W := 150.0
+## The page's horizontal center at 1280 x 720.
+const CENTER_X := 640.0
+const PHOTO_W := 128.0
 const CHIP_DIE := 62.0
 const PEN_PX := 16
 const NAME_PX := 20
@@ -36,10 +38,11 @@ func setup(p_gs: BCampaignSession) -> BStartPairs:
 	row.name = "Pairs"
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", int(SHEET_GAP))
-	row.position = Vector2(0.0, 58.0)
-	row.size = Vector2(1280.0, SHEET.y + 24.0)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(row)
+	row.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	row.offset_top = 58.0
+	row.offset_bottom = 58.0 + SHEET.y + 24.0
 	for i in c.cand.size():
 		row.add_child(_sheet(i))
 	var start: VerbSticker = BVerb.sticker(tr("START"), VerbSticker.Fill.YELLOW, START_PX)
@@ -47,8 +50,8 @@ func setup(p_gs: BCampaignSession) -> BStartPairs:
 	start.set_meta("move", "start")
 	start.disabled = c.pick.size() != gs.pick_n()
 	start.pressed.connect(func() -> void: intent.emit("start"))
-	start.position = Vector2(1280.0 - 260.0, 58.0 + SHEET.y + 40.0)
 	add_child(start)
+	start.position = Vector2(CENTER_X - start.size.x * 0.5, 58.0 + SHEET.y + 36.0)
 	return self
 
 
@@ -89,7 +92,7 @@ func _sheet(i: int) -> Control:
 		slot.add_child(l)
 		y += l.size.y + 6.0
 	# the paired implant: its taped chip with the description on a post-it tucked under it
-	var imp_y: float = 26.0 + ph.size.y + 34.0
+	var imp_y: float = 26.0 + ph.size.y + 14.0
 	var tag: Label = NotebookPieces.pen(tr("STARTING IMPLANT"), PEN_PX, 0.0, Palette.PAPER_INK_SOFT)
 	tag.position = Vector2(22.0, imp_y)
 	slot.add_child(tag)
@@ -100,7 +103,7 @@ func _sheet(i: int) -> Control:
 		chip.position = Vector2(22.0, imp_y + 26.0)
 		slot.add_child(chip)
 		var nm: Label = NotebookPieces.pen(_word(d).to_upper(), PEN_PX + 2, SHEET.x - 44.0)
-		nm.position = Vector2(22.0, imp_y + 26.0 + CHIP_DIE * 1.25)
+		nm.position = Vector2(22.0, imp_y + 26.0 + CHIP_DIE * 1.6)
 		slot.add_child(nm)
 	var move: String = "op:" + o.cls
 	var b: VerbSticker = BVerb.sticker(tr("DROP") if on else tr("PICK"), VerbSticker.Fill.WHITE if on else VerbSticker.Fill.YELLOW, PICK_PX)
