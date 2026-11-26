@@ -16778,3 +16778,11 @@ Recorded item by item in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md "Design
 - HQ6: NEXT RAID panel removed (the waiting order still shows on WEAPON ORDER's bar). HQ7: CREW fills the left column and shows every crewPlaces slot, an empty one a dotted outline with a BOT (robot head) icon.
 - HQ8: the TALENTS door (key T) is DOSSIER: `BDossierScreen` (tab "dossier", not a sibling tab) with tabs operatives (classes + traits), talents, weapons, stickers (the netrun cards, no junk), implants, all read from the content. BTalentsScreen stays for the aftermath talent pick (its tab in the workshop frame).
 - Sweep: the black discs under the REPAIR row's icon ring, the NEXT link socket, and the circuit wires' pad and emitter wells are gone (outlines only). Kept per BC1: HQ lock discs, class badges, roster slot lock.
+
+
+## 2026-11-25 Review batches A-F done; PNB1 defaults (NR1 branching netrun)
+- The designer review 2026-11-25 batches are merged: PTN2 (city), PTU1 (UPGRADE sticker rule), PTD1 (reward + stash), PTE1
+  (mainframe), PTH1 (HQ). Next in the recorded build order: NR1 branching paths (agent PNB1).
+- PNB1 coordinator defaults, designer to confirm on the PNB1 sheet: 3 start rooms (config); each room links forward to 1-2 rooms, as in
+  Slay the Spire; all paths converge on one boss room; the same depth and room-type mix as now. The rooms still sit along the one
+  straight street (standing rule): the branching is in the room graph only.
