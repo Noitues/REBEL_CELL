@@ -16961,3 +16961,27 @@ CB19 (hub rings) was already built in PTS1 / PTK1. Briefs in docs/handoff/playte
 - **Raid bots (6B).** `BCampaignRaid.bot_records`: count = min(bot_count, crewPlaces - crew), weak operative records flagged `bot` standing as beacons where the raid's first fight is (the target site of a site raid, else our HQ), in the raid roster and the briefing preview; never in the crew, so the aftermath settles real operatives only and a bot is gone after the raid. Knob names for the raid balancing session (BStartConfigData, placeholder values in parentheses): `bot_count` (2), `bot_level` (1), `bot_class` (GUNNER), `bot_weapons` (PISTOL), `bot_weapon_star` (1), and `bot_prefix` (BOT, the callsign). "No hired guns" stands: a bot is never kept.
 - **Tests.** tests/unit/test_prs1_start_reward_bots.gd (pairs seeded and distinct, pick rules, same seed same offer, preview price == paid price and each effect, the raid waits for the page, bots counted and not kept), tests/integration/test_prs1_screens.gd (one flow test per screen). The jump driver and the flow driver skip the page (`nr:skip`) and pick `pick_n()`.
 - **Open.** Q: should the reward offer depend on the netrun tier (more pools, a free first pick)? Q: bot strength beyond a level and one weapon (traits)? Built: only a claimed netrun with a living runner opens the page.
+
+
+### PRT1 (2026-11-26): no tooltips sweep (CB2; designer answer 2026-11-24 4A), plus the raid-route golden
+- Census (before): 75 single-line `tooltip_text` assignments and 5 multi-line ones in scripts/ui, and 5 custom tooltips (`_make_custom_tooltip`
+  in crew_card, heat_poster, hud_stats; `_get_tooltip` in hud_stats, city_map_overlay). By screen: fight (UNDO, sticker rules + refusal),
+  map (operative chips, hold / move chips), netrun reward (TAKE refusal), shop / offer (sheet refusal, implant plus row, card stickers),
+  ops, title (slogan, buttons), HQ (tabs, REPAIR / workshop / weapon / crew / slot buys, polaroid file, empty crew place, pager),
+  recruit, talents, weapons, workshop, reward cards, kit (hud bar, RAM bar, card piles, codex, code field, confirm / abandon dialogs,
+  map / route legends, heat gauge, scroll hints, settings, pause, tutorial, zine card), raid (corp card, moments, roster, shelf, view,
+  strip).
+- Removed: nothing draws a hover popup now. `UiTip.note(control, text)` keeps the old one-liner as metadata (`UiTip.noted`) for the playtest
+  bridge's refusal reason and the tests; it is never drawn. The five custom tooltips are deleted. Lint: `test_visual_lint_static`
+  `test_no_tooltips_in_ui_scripts` fails on any `tooltip_text`, `_make_custom_tooltip` or `_get_tooltip` in scripts/ui.
+- Refusals readable without a tooltip: fight stickers show a short pencil word (`BWords.short`) at the foot of the hovered refused sticker;
+  the shop, HQ and raid already carry the reason as a red / pen word or a price tag ("Need N Credits", "need 4"). NEEDS a designer look: HQ
+  refusals other than a price (BHqWhy sentences) now have no written reason on screen.
+- Item 3: the shop's implant upgrade rows now wear the masking-tape tags (`ImplantChipDress.dress`, no post-it; the bonus is printed
+  beside it). Reward page, stash, start pick, netrun reward, roster and dossier chips already used ImplantChipDress via NotebookPieces.
+- Not captured: the fight pencil word and the upgrade-row tape (hover state / shop upgrade page have no capture pack); before / after is
+  not drawable since tooltips never render in a capture. Sheet: D:/rc_tmp/port_b/prt1/prt1_sheet.png (start pick, netrun reward, HQ, raid setup, reward, stash).
+- tests/unit/test_raid_route (3 tests failing since e84a9b36b: 'stops' key errors): cause = its golden replays (`Golden.replay`, the
+  campaign golden's recorded moves) ran without `TakeoverFightConfig.proto_replay`, so after PTB1's mid-turn reshuffle (CB28) the recorded
+  fight play `play:1@4` was refused and the later stop dictionaries were never built. Fix: before_all sets proto_replay = true, after_all clears
+  it, as the other legacy goldens do. No golden re-recorded.
