@@ -1,0 +1,188 @@
+extends GutTest
+## NB1: the notebook look kit (graffiti title, cover layer, page pieces, chips, circuit pieces).
+## Rules: seeded scatter is deterministic (same text / seed = same drips, tags, routes), no global RNG,
+## the cover keeps its label box clear, game words only, and every piece builds and draws.
+
+const KIT_DIR := "res://scripts/ui/kit/notebook_art/"
+const BANNED_WORDS: Array[String] = ["UNIT_", "SAMURAI", "CYBERNETIC", "NEON ARCADE", "PLACEHOLDER", "LOREM"]
+
+
+func _kit_sources() -> Array[String]:
+	var out: Array[String] = []
+	for f in DirAccess.get_files_at(KIT_DIR):
+		if f.ends_with(".gd"):
+			out.append(KIT_DIR + f)
+	return out
+
+
+# --- NB1.1 title ----------------------------------------------------------------------------------
+
+func test_drips_are_deterministic_for_the_same_text_and_seed() -> void:
+	var a: Array = GraffitiTitle.drips_for("ROSTER", 100, 11)
+	var b: Array = GraffitiTitle.drips_for("ROSTER", 100, 11)
+	assert_eq(a, b, "same text + seed = same drips")
+	assert_true(a.size() >= GraffitiTitle.DRIPS_MIN and a.size() <= GraffitiTitle.DRIPS_MAX, "a few drips, not a curtain")
+	assert_ne(a, GraffitiTitle.drips_for("ROSTER", 100, 12), "another seed hangs them elsewhere")
+	assert_ne(a, GraffitiTitle.drips_for("ARCHIVE", 100, 11), "another word differs")
+
+
+func test_drips_are_controlled() -> void:
+	for word in ["ROSTER", "ARCHIVE", "GHOST", "BREAKER", "A", "NO ONE"]:
+		var drips: Array = GraffitiTitle.drips_for(word, 100, NbHash.seed_of(word))
+		var last: int = -99
+		for d in drips:
+			var i: int = d[0]
+			assert_ne(word[i], " ", "%s: a drip hangs from a letter" % word)
+			assert_true(i - last >= GraffitiTitle.DRIP_MIN_GAP, "%s: drips are spread out" % word)
+			last = i
+			assert_true(float(d[1]) >= 100.0 * GraffitiTitle.DRIP_LEN_K.x - 0.001 and float(d[1]) <= 100.0 * GraffitiTitle.DRIP_LEN_K.y + 0.001, "%s: length in range" % word)
+			assert_true(float(d[2]) >= 0.25 and float(d[2]) <= 0.75, "%s: anchored inside the letter" % word)
+
+
+func test_title_node_follows_its_text_and_is_deterministic() -> void:
+	var t1 := GraffitiTitle.new("ROSTER", 96, 5)
+	var t2 := GraffitiTitle.new("ROSTER", 96, 5)
+	add_child_autofree(t1)
+	add_child_autofree(t2)
+	assert_eq(t1.drips(), t2.drips())
+	assert_true(t1.size.x > 100.0 and t1.size.y > 96.0, "the control holds the lettering and its drips")
+	t1.fit_width(300.0)
+	assert_true(t1.font_size < 96, "fit_width shrinks the lettering")
+	assert_eq(t1.mouse_filter, Control.MOUSE_FILTER_IGNORE)
+
+
+func test_default_seed_comes_from_the_text() -> void:
+	var a := GraffitiTitle.new("ARCHIVE", 80)
+	var b := GraffitiTitle.new("ARCHIVE", 80)
+	add_child_autofree(a)
+	add_child_autofree(b)
+	assert_eq(a.drips(), b.drips(), "same text, same drips, without naming a seed")
+
+
+func test_no_global_rng_in_the_kit() -> void:
+	for path in _kit_sources():
+		var src: String = FileAccess.get_file_as_string(path)
+		for banned in ["randi(", "randf(", "randomize(", "RandomNumberGenerator", "randf_range(", "randi_range("]:
+			assert_false(src.contains(banned), "%s must not call %s" % [path, banned])
+
+
+func test_hash_is_stable_and_in_range() -> void:
+	assert_eq(NbHash.unit(7, 3), NbHash.unit(7, 3))
+	assert_ne(NbHash.unit(7, 3), NbHash.unit(7, 4))
+	for k in 200:
+		var u: float = NbHash.unit(99, k)
+		assert_true(u >= 0.0 and u <= 1.0)
+	assert_eq(NbHash.seed_of("ROSTER"), NbHash.seed_of("ROSTER"))
+	assert_eq(NbHash.index(1, 1, 1), 0)
+
+
+# --- NB1.2 cover ----------------------------------------------------------------------------------
+
+func test_cover_layout_is_deterministic_and_keeps_the_label_clear() -> void:
+	var size := Vector2(560.0, 740.0)
+	var a: Array[Dictionary] = NotebookCover.layout(11, size)
+	var b: Array[Dictionary] = NotebookCover.layout(11, size)
+	assert_eq(a, b, "same seed + size = same cover")
+	assert_ne(a, NotebookCover.layout(12, size), "another seed, another cover")
+	assert_true(a.size() >= 30, "a dense sticker-bomb, got %d elements" % a.size())
+	var label := NotebookCover.label_for(size)
+	var kinds: Dictionary = {}
+	for e in a:
+		kinds[e["kind"]] = true
+		assert_false((e["rect"] as Rect2).intersects(label), "%s element stays out of the label box" % e["kind"])
+	for k in [&"tag", &"splat", &"sticker", &"stamp", &"scribble", &"circuit"]:
+		assert_true(kinds.has(k), "the cover has %s" % k)
+
+
+func test_cover_tags_use_game_words_only() -> void:
+	for seed_i in [1, 2, 3, 11, 23]:
+		for e in NotebookCover.layout(seed_i, NotebookCover.DESIGN_SIZE):
+			var t: String = e["text"]
+			if t == "":
+				continue
+			assert_true(NotebookCover.WORDS.has(t) or NotebookCover.STAMPS.has(t), "%s is a listed game word" % t)
+	for w in NotebookCover.WORDS:
+		for banned in BANNED_WORDS:
+			assert_false(w.contains(banned), "no placeholder word %s" % w)
+
+
+func test_cover_scales_with_its_size() -> void:
+	var big := NotebookCover.label_for(Vector2(1120.0, 1480.0))
+	var small := NotebookCover.label_for(Vector2(560.0, 740.0))
+	assert_almost_eq(big.size.x / small.size.x, 2.0, 0.01)
+	var c := NotebookCover.new(4, Vector2(560.0, 740.0))
+	add_child_autofree(c)
+	assert_eq(c.label_rect(), small)
+	assert_true(c.body_rect().position.x > 0.0, "the cloth spine takes the left edge")
+
+
+# --- NB1.3 page pieces ----------------------------------------------------------------------------
+
+func test_page_pieces_build_and_hold_their_slots() -> void:
+	var paper := NbLinedPaper.new(Vector2(400.0, 500.0))
+	var spine := NbClothSpine.new()
+	var tape := NbTape.new(Vector2(100.0, 30.0), 3)
+	var photo := NbPhotoFrame.new(Vector2(200.0, 240.0))
+	var hi := NbHighlighter.new()
+	for c in [paper, spine, tape, photo, hi]:
+		add_child_autofree(c as Node)
+	assert_true(paper.line_y(1) > paper.line_y(0))
+	assert_true(Rect2(Vector2.ZERO, photo.size).encloses(photo.window_rect()), "the photo window sits inside its card")
+	assert_true(photo.window_rect().size.y > photo.window_rect().size.x * 0.9, "a near-square print window")
+	assert_eq(tape.outline(), NbTape.outline_for(tape.size, 3), "tape tears the same every time")
+	var hi2 := NbHighlighter.new(hi.size, hi.swipe_color, hi.swipe_seed)
+	add_child_autofree(hi2)
+	assert_eq(hi.band(), hi2.band(), "the swipe is seeded")
+
+
+func test_post_its_come_in_five_colours() -> void:
+	assert_eq(NbPostIt.COLOURS.size(), 5)
+	var seen: Dictionary = {}
+	for i in NbPostIt.COLOURS.size():
+		var p := NbPostIt.new(i as NbPostIt.Colour, Vector2(120.0, 120.0))
+		add_child_autofree(p)
+		seen[p.face_color().to_html()] = true
+		assert_true(Rect2(Vector2.ZERO, p.size).encloses(p.text_rect()))
+	assert_eq(seen.size(), 5, "five distinct colours")
+
+
+func test_pen_arrows_are_deterministic_and_reach_their_target() -> void:
+	var a: Array[PackedVector2Array] = NbPenMarks.arrow_strokes(Vector2(0, 0), Vector2(100, 40), 3)
+	var b: Array[PackedVector2Array] = NbPenMarks.arrow_strokes(Vector2(0, 0), Vector2(100, 40), 3)
+	assert_eq(a, b)
+	assert_eq(a.size(), 3, "a shaft and a two-stroke head")
+	var tip: Vector2 = a[0][a[0].size() - 1]
+	assert_almost_eq(tip.x, 100.0, 0.01)
+	assert_almost_eq(tip.y, 40.0, 0.01)
+	assert_eq(a[1][1], tip, "the head's strokes meet at the tip")
+	assert_eq(NbPenMarks.underline_stroke(Vector2.ZERO, Vector2(80, 0), 2), NbPenMarks.underline_stroke(Vector2.ZERO, Vector2(80, 0), 2))
+
+
+# --- NB1.4 chips and circuit pieces ---------------------------------------------------------------
+
+func test_chip_colourways_and_pins() -> void:
+	assert_eq(NbChip.BOARDS.size(), 4, "four colourways")
+	var small := NbChip.new(NbChip.Colourway.GREEN, Vector2(96.0, 96.0))
+	var big := NbChip.new(NbChip.Colourway.GOLD, Vector2(240.0, 240.0))
+	add_child_autofree(small)
+	add_child_autofree(big)
+	assert_true(small.pin_count() >= 4 and small.pin_count() <= big.pin_count(), "pins follow the size")
+	for c in [small, big]:
+		assert_true(Rect2(Vector2.ZERO, (c as NbChip).size).encloses((c as NbChip).body_rect()), "pins fit inside the control")
+		assert_true((c as NbChip).body_rect().encloses((c as NbChip).window_rect()), "the die window is inside the body")
+
+
+func test_circuit_traces_are_deterministic_and_join_their_ends() -> void:
+	var a: PackedVector2Array = NbTrace.route(Vector2(0, 0), Vector2(200, 80), 4)
+	assert_eq(a, NbTrace.route(Vector2(0, 0), Vector2(200, 80), 4))
+	assert_ne(a, NbTrace.route(Vector2(0, 0), Vector2(200, 80), 5), "another seed wobbles differently")
+	assert_eq(a[0], Vector2(0, 0), "starts on its pin")
+	assert_eq(a[a.size() - 1], Vector2(200, 80), "ends on its pin")
+	var flat: PackedVector2Array = NbTrace.route(Vector2(0, 10), Vector2(100, 10), 1)
+	assert_eq(flat[flat.size() - 1], Vector2(100, 10))
+	var node := NbCircuitNode.new("GHOST", NbCircuitNode.Tone.CYAN, Vector2(150.0, 100.0))
+	add_child_autofree(node)
+	var pins: PackedVector2Array = node.pin_points(NbCircuitNode.Edge.RIGHT, 3)
+	assert_eq(pins.size(), 3)
+	for p in pins:
+		assert_eq(p.x, node.size.x, "right pins sit on the right edge")
