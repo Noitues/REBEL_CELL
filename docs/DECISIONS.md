@@ -4700,3 +4700,6 @@ _(Claude Code: add questions here instead of guessing on design.)_
 ## 2026-11-25 Designer rulings (art-pass A-225)
 - S9e city look (beacon_share 0.34, corp tint 0.10..0.45) accepted as is; ship it.
 - ART-NB1 notebook look: the graffiti title letters come from one free OFL font (Sedgwick Ave Display), with fill, outline and drips made in Godot. Own glyph drawing was the rejected option.
+
+## 2026-11-26 Designer ruling: ART-NB1 first pass
+- On the NB1 sheet (reference | current | new art): "Yes, fix them" before it goes to build: the slot cover rendering white, the sparse cover (needs a dense tag wall like the references), and chip names cut off. Slice NB1b.
