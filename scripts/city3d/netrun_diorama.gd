@@ -33,6 +33,7 @@ func build(p_def: NetrunKit3dDef, p_layer: String) -> void:
 	kit = NetrunModuleKit.new(def, def.seed)
 	if layer == "under":
 		kit.ramp = lv("ramp", Vector3(0.0, -16.0, 0.0))
+		kit.solid_k = float(lv("solid_k", 1.0))
 	_content = Node3D.new()
 	_content.name = "Layer_" + layer
 	add_child(_content)
@@ -385,12 +386,17 @@ func _build_under() -> void:
 			var v := Rect2(float(r["x0"]) - wt, float(r["y0"]) - sl, float(r["x1"]) - float(r["x0"]) + wt * 2.0,
 				float(r["y1"]) - float(r["y0"]) + sl * 2.0)
 			voids.append(v)
-			kit.cut_rim(_content, v, zc, rim_c, rim_k)
+			if rim_k > 0.0:  # PLU1 NR5: no emissive rim underground when rim_k is 0
+				kit.cut_rim(_content, v, zc, rim_c, rim_k)
 	for sf: Dictionary in shafts(s):
 		var v2 := Rect2(float(sf["x0"]) - 0.3, float(sf["y_bot"]) - 0.3, float(sf["x1"]) - float(sf["x0"]) + 0.6, -float(sf["y_bot"]) + 0.3)
 		voids.append(v2)
-		kit.cut_rim(_content, v2, zc, rim_c, rim_k)
-		_content.add_child(kit.stair_shaft(float(sf["x0"]), float(sf["x1"]), float(sf["y_bot"]), float(sf["z0"]), zc, float(sf["open_z1"])))
+		if rim_k > 0.0:
+			kit.cut_rim(_content, v2, zc, rim_c, rim_k)
+		var shn: Node3D = kit.stair_shaft(float(sf["x0"]), float(sf["x1"]), float(sf["y_bot"]), float(sf["z0"]), zc, float(sf["open_z1"]))
+		_content.add_child(shn)
+		NetrunRoomLife.attach(kit, shn, {"x0": float(sf["x0"]), "x1": float(sf["x1"]), "y0": float(sf["y_bot"]), "y1": 0.0,
+			"zb": float(sf["z0"]), "zf": zc}, "shaft", true, "shaft_%d" % _content.get_child_count())  # PLU1 NR4
 	for sw: Dictionary in _list(s, "sewer"):
 		var hw: float = float(sw["hw"])
 		var v4 := Rect2(float(sw["x"]) - hw, float(sw["y"]) - hw, hw * 2.0, hw * 2.0)
@@ -399,6 +405,9 @@ func _build_under() -> void:
 		var swn: Node3D = kit.sewer(float(sw["x"]), float(sw["y"]), float(sw["r"]), hw, zc, float(sw.get("len", 14.0)))
 		swn.name = "%s_%d" % [swn.name, _content.get_child_count()]  # one name each (the craft pass lands several)
 		_content.add_child(swn)
+		var swy: float = float(sw["y"])
+		NetrunRoomLife.attach(kit, swn, {"x0": float(sw["x"]) - hw, "x1": float(sw["x"]) + hw, "y0": swy - hw, "y1": swy + hw,
+			"zb": zc - float(sw.get("len", 14.0)) * 0.5, "zf": zc}, "sewer", true, swn.name)  # PLU1 NR4
 	for ga: Dictionary in _list(s, "gallery", "galleries"):
 		var v3 := Rect2(float(ga["x0"]) - 0.25, float(ga["y0"]) - 0.25, float(ga["x1"]) - float(ga["x0"]) + 0.5, float(ga["y1"]) - float(ga["y0"]) + 0.5)
 		voids.append(v3)
@@ -413,6 +422,9 @@ func _build_under() -> void:
 				String(ga.get("style", "")))
 		gn.name = "%s_%d" % [gn.name, _content.get_child_count()]
 		_content.add_child(gn)
+		var is_rail: bool = (def.dims.get("rail", {}).get("kinds", ["metro", "tunnel"]) as Array).has(String(ga.get("kind", "")))
+		NetrunRoomLife.attach(kit, gn, {"x0": float(ga["x0"]), "x1": float(ga["x1"]), "y0": float(ga["y0"]), "y1": float(ga["y1"]),
+			"zb": zc - float(ga.get("depth", 4.0)), "zf": zc}, "rail" if is_rail else "gallery", true, gn.name)  # PLU1 NR4
 	_content.add_child(kit.strata(s.get("strata", []), x0, x1, zc, float(def.dims.get("strata_back_m", 24.0)), voids))
 	var ug: Dictionary = s.get("under_dress", {})
 	for rb: Dictionary in ug.get("rubble", []):
@@ -455,8 +467,11 @@ func _build_rooms() -> void:
 		_content.add_child(sw)
 	# craft pass 2: the atrium under a raised room, between its stairwells (the facade is holed over it)
 	for at2: Dictionary in s.get("atria", []):
-		_content.add_child(kit.atrium(float(at2["x0"]), float(at2["x1"]), float(at2["y0"]), float(at2["y1"]), 0.0,
-			float(def.dims.get("room_depth_m", 6.0)), String(at2.get("id", "atrium"))))
+		var atn: Node3D = kit.atrium(float(at2["x0"]), float(at2["x1"]), float(at2["y0"]), float(at2["y1"]), 0.0,
+			float(def.dims.get("room_depth_m", 6.0)), String(at2.get("id", "atrium")))
+		_content.add_child(atn)
+		NetrunRoomLife.attach(kit, atn, {"x0": float(at2["x0"]), "x1": float(at2["x1"]), "y0": float(at2["y0"]), "y1": float(at2["y1"]),
+			"zb": -float(def.dims.get("room_depth_m", 6.0)), "zf": 0.0}, "atrium", false, atn.name)  # PLU1 NR4
 	var slk: Dictionary = def.dims.get("state_light_k", {})
 	for r: Dictionary in s.get("rooms", []):
 		var lk: float = float(slk.get(String(r.get("state", "")), 1.0))

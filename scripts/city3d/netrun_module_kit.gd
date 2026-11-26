@@ -601,6 +601,7 @@ func room(r: Dictionary, zf: float, depth: float, lived: bool = true) -> Node3D:
 	if bool(rv["mirror"]):
 		props.transform = Transform3D(Basis.from_scale(Vector3(-1.0, 1.0, 1.0)), Vector3(x0 + x1, 0.0, 0.0))
 	# the cut's poché edge: the shell's faces toward the camera read lighter (a thin trim at the opening)
+	NetrunRoomLife.attach(self, root, {"x0": x0, "x1": x1, "y0": y0, "y1": y1, "zb": zb, "zf": zf}, kind, not bool(r.get("up", false)), rid)  # PLU1 NR4
 	var edge: ShaderMaterial = surface("cut_edge")
 	box_ab(root, "EdgeT", Vector3(x0 - wt, y1 + d("slab_m"), zf - 0.05), Vector3(x1 + wt, y1 + d("slab_m") + 0.06, zf + EPS), edge, false)
 	box_ab(root, "EdgeB", Vector3(x0 - wt, y0 - d("slab_m") - 0.06, zf - 0.05), Vector3(x1 + wt, y0 - d("slab_m"), zf + EPS), edge, false)
@@ -1207,7 +1208,7 @@ func strata(layers: Array, x0: float, x1: float, zc: float, back: float, voids: 
 		var l: Dictionary = layers[i]
 		var y0: float = float(l["y0"])
 		var y1: float = float(l["y1"])
-		var m: ShaderMaterial = surface(String(l["mat"]), 0.0, 0.0, 10.0, float(i) * 3.7)
+		var m: ShaderMaterial = _solid(surface(String(l["mat"]), 0.0, 0.0, 10.0, float(i) * 3.7), String(l["mat"]))
 		for r: Rect2 in cut(Rect2(x0, minf(y0, y1), x1 - x0, absf(y1 - y0)), voids):
 			box_ab(root, "Stratum_" + String(l["name"]), Vector3(r.position.x, r.position.y, zc - back), Vector3(r.end.x, r.end.y, zc), m, false)
 		# a thin darker seam at each boundary (the cut reads as slabs)
@@ -1215,6 +1216,23 @@ func strata(layers: Array, x0: float, x1: float, zc: float, back: float, voids: 
 			for r2: Rect2 in cut(Rect2(x0, maxf(y0, y1) - 0.04, x1 - x0, 0.08), voids):
 				box_ab(root, "Seam", Vector3(r2.position.x, r2.position.y, zc - 0.1), Vector3(r2.end.x, r2.end.y, zc + EPS), surface("seam"), false)
 	return root
+
+
+## PLU1 NR5: the layer's solid-ground darkening (`solid_k`, under layer): `m` with its albedo scaled, shared per source material.
+var solid_k: float = 1.0
+
+
+func _solid(m: ShaderMaterial, name: String) -> ShaderMaterial:
+	if is_equal_approx(solid_k, 1.0):
+		return m
+	var key: String = "solid|%d" % m.get_instance_id()
+	if _mats.has(key):
+		return _mats[key]
+	var dm: ShaderMaterial = m.duplicate() as ShaderMaterial
+	var c: Color = def.mat(name).get("albedo", Color(0.4, 0.4, 0.4))
+	dm.set_shader_parameter(&"albedo", Vector3(c.r, c.g, c.b) * solid_k)
+	_mats[key] = dm
+	return dm
 
 
 ## A sewer main crossing under the street, cut in section: a square concrete encasement (half `hw`) with a round bore

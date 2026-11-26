@@ -162,7 +162,14 @@ static func slice_from(res: Dictionary, inp: Dictionary, kit: NetrunKitDef, def3
 		if form == "slab" or vr.size.x < 1.0 or vr.size.y < 0.6:
 			continue
 		var tries: int = 0
-		while tries < int(bd.get("vol_shift_tries", 8)) and (_meets(vr.grow(0.3), room_m.values()) or _meets_shafts(vr, out["shafts"])
+		if bool(bd.get("lane_lock", false)):
+			# PLU1 NR6 rule 1 (depth lanes): a volume keeps its own depth lane; where it meets a room, a shaft or an earlier
+			# volume it is clipped to its widest free run along the street (never shifted to another depth), dropped when
+			# the run is under lane_min_span_m
+			vr = lane_clip(vr, room_m.values(), out["shafts"], placed, float(bd.get("lane_min_span_m", 2.0)))
+			if vr.size.x <= 0.0:
+				continue
+		while tries < int(bd.get("vol_shift_tries", 8)) and not bool(bd.get("lane_lock", false)) and (_meets(vr.grow(0.3), room_m.values()) or _meets_shafts(vr, out["shafts"])
 				or _meets(vr.grow(0.2), placed)):
 			# spike 4: down below what it meets, a band at a time, never under the section floor
 			vr.position.y -= float(bd.get("vol_shift_m", 1.6))
@@ -425,6 +432,23 @@ static func _meets(r: Rect2, rs: Array) -> bool:
 		if (o as Rect2).intersects(r):
 			return true
 	return false
+
+
+## PLU1 NR6 (depth lanes): the widest run of `vr` (same y band) clear of the rooms `rooms`, the shafts `shafts` and the volumes
+## `placed` (grown like the placement test), or a zero-width Rect2 when no run is `min_span` wide. Pure; ties go to the left run.
+static func lane_clip(vr: Rect2, rooms: Array, shafts: Array, placed: Array, min_span: float) -> Rect2:
+	var blocks: Array = []
+	for r: Variant in rooms:
+		blocks.append((r as Rect2).grow(0.1))
+	for sh: Dictionary in shafts:
+		blocks.append(Rect2(float(sh["x0"]) - 0.1, float(sh["y_bot"]), float(sh["x1"]) - float(sh["x0"]) + 0.2, -float(sh["y_bot"])))
+	for p: Variant in placed:
+		blocks.append(p)
+	var best := Rect2(vr.position, Vector2(0.0, vr.size.y))
+	for sp: Vector2 in free_spans(vr.position.x, vr.end.x, vr.position.y, vr.end.y, blocks, 0.3):
+		if sp.y - sp.x >= min_span and sp.y - sp.x > best.size.x:
+			best = Rect2(sp.x, vr.position.y, sp.y - sp.x, vr.size.y)
+	return best
 
 
 static func _meets_shafts(r: Rect2, shafts: Array) -> bool:
@@ -811,6 +835,14 @@ static func _dress_under(out: Dictionary, bd: Dictionary, seed: int, street: Str
 			k += 1
 	k = 0
 	for b: Dictionary in out["buildings"]:
+		if bool(bd.get("lane_lock", false)):
+			# PLU1 NR6 rule 3: a footing stands under each side of a building (never at a drawn place), unless the ground is dug
+			for side in 2:
+				var ex: float = float(b["x0"]) + float(bd.get("footing_inset_m", 1.0)) if side == 0 else float(b["x1"]) - float(bd.get("footing_inset_m", 1.0))
+				if not _meets(Rect2(ex - 1.6, -2.4, 3.2, 2.4), voids):
+					out["under_dress"]["foundations"].append({"id": "fd%d" % k, "x": ex, "y": -0.7})
+					k += 1
+			continue
 		var fx: float = lerpf(float(b["x0"]) + 1.0, float(b["x1"]) - 1.0, u(seed, street, ["found", String(b["id"])]))
 		if not _meets(Rect2(fx - 1.6, -2.4, 3.2, 2.4), voids) and u(seed, street, ["found", String(b["id"]), "k"]) < 0.5:
 			out["under_dress"]["foundations"].append({"id": "fd%d" % k, "x": fx, "y": -0.7})
