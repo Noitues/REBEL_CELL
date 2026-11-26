@@ -16842,3 +16842,9 @@ Our current dripping font is looking very rough against the reference images."
 - Q for the designer: circle / pen inks on the pages are neon, not black, per the standing look; ok?
 - PNA1 fix round (coordinator + designer): shape done (portrait composition book, round outer corners, cloth spine, worn edge, glowing pink-cyan label); implants = big taped chips with name-only post-its and pen arrows, loose grid with pen dividers, rule on hover; ARCHIVE gets TRAITS and TALENTS tabs apart from OPERATIVES (bigger taped photos, short pen notes); operative spread with ~2x photo, pen arrows, circled tags, pen-drawn wobbly circuit (no filled bars), small weapon post-its and implant chips at the bottom; sticker pages gain pen notes and highlighter swipes. Pen ink is cobalt (`NotebookPieces.PEN`), neon for marks.
 - ART-PASS SLOTS (NotebookLook "Sticker cover" group, empty = built-in look): `graffiti_font_path` (every notebook title and name, via `NotebookPieces.draw_graffiti` / `graffiti_font`), `cover_art_path` (texture over the cover body replacing the generated sticker-bomb `NotebookCoverArt`), `chip_art_path` (an implant chip's die), `photo_frame_path` (a photo's frame). The current generated bomb and fonts are placeholders; the art pass owns the final art.
+
+### Cinematics started (designer 2026-11-26)
+Designer: "Start them" (asked: start the cinematics, or hold for the playtest). Split into two slices, one agent at a time:
+PCN1 = CY5 jack-in (12 beats) + NR14 end of netrun (zoom-in reversed); PCN2 = NR13 room to combat + CB27 win (TAKEN slap).
+The CY5 beats replace the old jack's map side (terminal line, binary rain, collapse) for the Campaign B jack. SEND IT animations
+(CB20, CB30.7) stay the next slice. Briefs: docs/handoff/playtest/briefs/PCN1.md, PCN2.md.
