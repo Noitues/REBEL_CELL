@@ -22,10 +22,10 @@ var time: float = 0.0
 var time_override: float = -1.0
 var _key_light: OmniLight3D = null
 var _last_f: float = 1.0  # the factor the key light carries now (its energy is scaled by the room's state in between)
-var _fixture_mat: ShaderMaterial = null
-var _fixture_k: float = 0.0
-var _sign_mat: ShaderMaterial = null
-var _sign_k: float = 0.0
+# the lit meshes that flicker: n3d_emit's per-instance `life` factor (a material of its own per room made every frame of
+# the street cost seconds, a shared material with an instance uniform costs nothing)
+var _fixture: MeshInstance3D = null
+var _sign: MeshInstance3D = null
 var _drops: Array[Dictionary] = []  # {node, x, y_top, y_bot, h}
 var _fans: Array[Dictionary] = []  # {node, speed, phase}
 var _puffs: Array[Dictionary] = []  # {node, y, x, h}
@@ -129,7 +129,12 @@ func _build(kit: NetrunModuleKit, root: Node3D, b: Dictionary, e: Dictionary, ke
 	match fx:
 		FX_FLICKER:
 			_h_flick = h
-			_key_light = root.get_node_or_null("Key") as OmniLight3D
+			# the room's own Key light casts a shadow, and a shadow light whose energy changes every frame is redrawn every frame
+			# (seconds a frame with a street of rooms): the flicker drives a shadowless light of its own beside it
+			var key_l := root.get_node_or_null("Key") as OmniLight3D
+			if key_l != null:
+				_key_light = NetrunModuleKit.omni(root, "Flick", key_l.position, key_l.light_color,
+					key_l.light_energy * float(cfg.get("flick_k", 0.6)), key_l.omni_range)
 			var fix := root.get_node_or_null("Fixture") as MeshInstance3D
 			if fix == null:
 				# a module with no fixture of its own (a sewer, a gallery): a tube under its ceiling and its light
@@ -138,21 +143,16 @@ func _build(kit: NetrunModuleKit, root: Node3D, b: Dictionary, e: Dictionary, ke
 					kit.emit(kc, float(cfg.get("fixture_k", 5.0))), false)
 				_key_light = NetrunModuleKit.omni(root, "Key", Vector3(rx, y1 - 0.5, (zb + zf) * 0.5), kc,
 					float(cfg.get("light_e", 0.8)), maxf(x1 - x0, 3.0) * 0.6)
-			if fix.material_override is ShaderMaterial:
-				_fixture_mat = (fix.material_override as ShaderMaterial).duplicate() as ShaderMaterial
-				fix.material_override = _fixture_mat
-				_fixture_k = float(_fixture_mat.get_shader_parameter(&"k"))
+			_fixture = fix
 		FX_SIGN:
 			_h_sign = h
 			var cols: Array = cfg.get("cols", [Color(0.3, 0.9, 1.0), Color(1.0, 0.4, 0.75), Color(0.95, 0.85, 0.35)])
 			var sc: Color = cols[int(unit(h, 2) * float(cols.size())) % cols.size()]
 			var sk: float = float(cfg.get("k", 4.0))
-			var sm: ShaderMaterial = kit.emit(sc, sk).duplicate() as ShaderMaterial
+			var sm: ShaderMaterial = kit.emit(sc, sk)
 			var sw: Vector2 = cfg.get("size", Vector2(0.9, 0.24))
-			NetrunModuleKit.box(root, "Sign", Vector3(rx, lerpf(y0 + (y1 - y0) * 0.55, y1 - 0.7, unit(h, 3)), zb + 0.08),
+			_sign = NetrunModuleKit.box(root, "Sign", Vector3(rx, lerpf(y0 + (y1 - y0) * 0.55, y1 - 0.7, unit(h, 3)), zb + 0.08),
 				Vector3(sw.x, sw.y, 0.05), sm, false)
-			_sign_mat = sm
-			_sign_k = sk
 		FX_DRIP:
 			var pc := Node3D.new()
 			pc.name = "Drip_" + key
@@ -210,13 +210,13 @@ func _apply(t: float) -> void:
 	if _key_light != null and is_instance_valid(_key_light):
 		_key_light.light_energy = _key_light.light_energy / _last_f * f
 		_last_f = f
-	if _fixture_mat != null:
-		_fixture_mat.set_shader_parameter(&"k", _fixture_k * f)
-	if _sign_mat != null:
+	if _fixture != null:
+		_fixture.set_instance_shader_parameter(&"life", f)
+	if _sign != null:
 		var sg: Dictionary = life.get(FX_SIGN, {})
 		var sf: float = flicker_factor(_h_sign, t, float(sg.get("slot_s", 1.6)), float(sg.get("share", 0.55)), float(sg.get("dip_s", 0.5)),
 			float(sg.get("depth", 0.92)))
-		_sign_mat.set_shader_parameter(&"k", _sign_k * sf)
+		_sign.set_instance_shader_parameter(&"life", sf)
 	var dr: Dictionary = life.get(FX_DRIP, {})
 	for d: Dictionary in _drops:
 		var node: Node3D = d["node"]

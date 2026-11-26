@@ -114,7 +114,8 @@ func test_built_room_carries_its_life() -> void:
 		return
 	var fx: Array = life.effects.map(func(e: Dictionary) -> String: return String(e["fx"]))
 	assert_true(fx.has("flicker") and fx.has("drip") and fx.has("fan"), "router under grade: flicker, fan, drip (%s)" % str(fx))
-	var key: OmniLight3D = room.get_node("Key") as OmniLight3D
+	var key: OmniLight3D = room.get_node("Flick") as OmniLight3D
+	assert_false((room.get_node("Key") as OmniLight3D).shadow_enabled == false, "the shadow light is left alone")
 	var base: float = key.light_energy
 	var lowest: float = 1.0
 	for i in 400:

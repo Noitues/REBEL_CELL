@@ -15,6 +15,7 @@ var frames_n: int = 6
 var gap: int = 12
 var game: BGame = null
 var shots: Dictionary = {}
+var _last_k: int = -1
 
 
 func _ready() -> void:
@@ -51,6 +52,9 @@ func _run() -> void:
 			var depth: int = c.street.layers.size()
 			var k: int = c.street.path.size()
 			var name: String = "s%d_L%d" % [seed_n, k]
+			if k != _last_k:
+				_last_k = k
+				print("plu1_capture: layer ", k, " of ", depth, " at ", Time.get_ticks_msec() / 1000, " s")
 			if (k == 0 or k == depth / 2) and not shots.has(name):
 				var v: Control = game.view
 				for i in CITY_WAIT_CAP:
@@ -70,6 +74,7 @@ func _run() -> void:
 		if shots.size() >= 2:
 			break
 		var m: String = Driver.next_move(game.gs)
+		print("plu1_capture: move ", m)
 		if m == "" or not bool(game.apply_intent(m)["ok"]):
 			break
 	print("plu1_capture: done ", shots.keys())

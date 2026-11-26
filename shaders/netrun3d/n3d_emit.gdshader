@@ -12,6 +12,8 @@ uniform int mode = 0;
 uniform float seed = 0.0;
 uniform vec2 cells = vec2(6.0, 18.0);
 uniform bool vertical = false;
+// PLU1: a per-mesh light factor (NetrunRoomLife flicker / dropout); 1 = as built.
+instance uniform float life = 1.0;
 
 float h21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21) + seed * 0.731);
@@ -77,6 +79,6 @@ void fragment() {
 		vec3 lc = mix(col, col2, step(0.55, h21(i + 4.0))) * mix(0.4, 1.0, h21(i + 2.0));
 		c = mix(vec3(0.012, 0.014, 0.03), lc, on * win);
 	}
-	ALBEDO = c * k;
+	ALBEDO = c * k * life;
 	ALPHA = a;
 }
