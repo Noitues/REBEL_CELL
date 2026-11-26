@@ -92,7 +92,7 @@ func test_send_it_hover_shows_order_strikes_and_hatches() -> void:
 	for k in keys:
 		assert_false(k.begins_with("fh_"), "no wedge-hover marks on the SEND IT hover")
 	assert_eq(keys.filter(func(k: String) -> bool: return k.begins_with("fs_o")).size(), (f["order"] as Dictionary).size())
-	assert_eq(keys.filter(func(k: String) -> bool: return k.begins_with("fs_x")).size(), (f["strike"] as Array).size())
+	assert_eq(keys.filter(func(k: String) -> bool: return k.begins_with("fs_x")).size(), 0, "the -2 is unstruck (designer 2026-11-25)")
 	assert_eq(keys.filter(func(k: String) -> bool: return k.begins_with("fs_l")).size(), (f["lose"] as Array).size())
 	assert_eq(keys.filter(func(k: String) -> bool: return k.begins_with("fs_g")).size(), (f["gain"] as Array).size())
 	v.call("_set_send_hot", false)

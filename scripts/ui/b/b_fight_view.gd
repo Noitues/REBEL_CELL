@@ -1688,7 +1688,7 @@ func _lay_order(key: String, i: int, n: int) -> void:
 
 
 ## SEND IT hovered (PTK2 FC4/FC5/FC7): "#N" outside each acting wedge; each wedge whose integrity changes has its change ("-2") written
-## beside its number and struck through (no final value written); a red X from corner to opposite corner of each wedge to be lost;
+## beside its number, unstruck (designer 2026-11-25; no final value written); a red X from corner to opposite corner of each wedge to be lost;
 ## a green oval enclosing the whole of each wedge to be gained.
 func _lay_send_forecast(s: TakeoverState) -> void:
 	var f: Dictionary = DefaceMarks.send_forecast(fc["trace"], s, fc["state"])
@@ -1703,9 +1703,6 @@ func _lay_send_forecast(s: TakeoverState) -> void:
 		var at: Vector2 = _num_at(i) + Vector2(side * (look.fc_value_dx + w * 0.5), 0.0)
 		var good: bool = (delta < 0) != s.segs[i].is_ours()
 		_pen.word("fs_v%d" % i, wd, at, look.fc_value_step, GreasePencilMark.Ink.GAIN if good else GreasePencilMark.Ink.THREAT, 1.0, _pa())
-		var half: float = w * 0.5 + look.fc_strike_pad
-		_pen.stroke("fs_x%d" % i, [PackedVector2Array([at + Vector2(-half, look.fc_strike_drop * 0.5 + 3.0), at + Vector2(half, look.fc_strike_drop * 0.5 - 3.0)])] as Array[PackedVector2Array],
-			GreasePencilMark.Ink.THREAT, _pa(), 0.0, false, SEED_LOOP + i)
 	for i in f["lose"]:
 		var a: float = slot_angle(slot_of(int(i)))
 		var h: float = deg_to_rad(SLOT_DEG / 2.0 - look.fc_x_inset.y)

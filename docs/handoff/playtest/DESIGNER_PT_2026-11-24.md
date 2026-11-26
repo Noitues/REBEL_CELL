@@ -178,3 +178,6 @@ send-it animations (with CB30.7), life + underground, rules (CB22, CY3, HQ9 netr
 | CR1 | Every credit cost in RED grease pen with a "$" in front ($3, $20, ...); sticker RAM cost stays the cobalt number | RULING |
 | CR2 | No "FREE" anywhere: "$0" instead | RULING |
 | RW17b | Over-cap credit loss: do not replace it yet | RULING |
+| FC4b | SEND IT preview "-2" unstruck (designer answer) | RULING |
+| BC1b | The 8 remaining black circles kept ("Yes all are ok") | RULING |
+| CY9 | City look fix pass after PTN1 (washed out, pale hills, black road): agent PTN2 | RULING |

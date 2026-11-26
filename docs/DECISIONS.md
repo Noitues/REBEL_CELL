@@ -16688,3 +16688,12 @@ Recorded item by item in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md "Design
 - CR1/CR2: Ink.CREDIT (red) + BCostPen.credit_text ("$N", "$0"); kraft tags, reroll, services, HQ pills red pen; price strings now "$%d" keys. FREE on prices is "$0" ("1 FREE MOVE" header kept: it names a rule). RW19: "you have n cr" removed.
 - UP1: the black box with a white number is the number-key chip (hand slot), not an upgrade mark: left as is. Upgraded stickers (fight hand, reward) get an UPGRADE tag (UpgradeTag, DefaceLook upgrade_tag_*) instead of "+".
 - PN3: Ink.PEN (stash notes, dossier ticks) is cobalt now. Left black: notebook page lettering (printed hand font), raid route THREAT_EDGE outline (keyline under red route), Slap Stack x2.
+
+
+## 2026-11-25 Designer answers: unstruck "-2", black circles kept, city look fix pass
+- FC4: the SEND IT preview's "-2" is written beside the wedge's number "Unstruck" (no strike line, no final value). Done in
+  b_fight_view._lay_send_forecast; test_ptf1_forecast asserts no strike.
+- BC1: the eight remaining black circles on the black-circle sheet (wheel hub disc, shop pegboard holes, implant lock badge, HQ lock
+  discs, operative class badges, recruit class discs, counter rivets, roster slot lock): "Yes all are ok". All kept.
+- City look: "Yes do a fix pass" on the PTN1 city (washed out and grainy after the lift, the bare hills read as pale ground not
+  mountains, the road flat black at the zoom angle after the puddle change). Agent PTN2.
