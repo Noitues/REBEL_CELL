@@ -47,18 +47,18 @@ func test_big_deck_shop_opens_and_every_kind_has_its_moves() -> void:
 	for card in op.deck:
 		for w in ["upgrade", "remove", "transform"]:
 			assert_false(moves.has("%s:%d" % [w, card.id]), "no %s control until the sticker is selected" % w)
-	# each kind's first copy: selecting it opens the strip with the three moves for that copy
+	# each kind's first copy: selecting it opens the strip with its two moves (PTU1 MF5: upgrade is the pegboard UPGRADE sticker)
 	var first: Dictionary = {}
 	for card in op.deck:
 		if not first.has(card.k):
 			first[card.k] = card.id
 	for k in first:
-		assert_true(view.select_move("upgrade:%d" % int(first[k])), "select %s" % k)
+		assert_true(view.select_move("remove:%d" % int(first[k])), "select %s" % k)
 		var m2: Dictionary = {}
 		_count_buttons(view.find_child("ActionStrip", true, false), m2)
-		for w in ["upgrade", "remove", "transform"]:
+		for w in ["remove", "transform"]:
 			assert_true(m2.has("%s:%d" % [w, int(first[k])]), "%s on the selected %s has a control" % [w, k])
-		assert_eq(m2.size(), 3, "only the selected sticker's three moves show")
+		assert_eq(m2.size(), 2, "only the selected sticker's two moves show")
 	var sc: ScrollContainer = view.find_child("DeckScroll", true, false)
 	assert_not_null(sc, "the deck roll scrolls")
 	if sc != null:
