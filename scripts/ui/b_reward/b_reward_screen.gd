@@ -59,6 +59,9 @@ const ROW_WORD_DY := -20.0
 ## PTR1 IM1: the implant chip's box (the chip inside is RING_PX * 3 smaller each side) and the row's height with its post-its.
 const IMP_CHIP := 116.0
 const IMP_ROW_H := 196.0
+## PTD1 RW14: the grease-pen OR between the implant options (its height as a share of the chip, its pen step).
+const IMP_OR_DY := 0.35
+const IMP_OR_STEP := 22
 ## PTR1 RW10: REROLL's lettering px, its pen cost loop (radius).
 const REROLL_PX := 24
 const REROLL_LOOP := 14.0
@@ -85,21 +88,22 @@ const CONFIRM_AT := Vector2(1046, 640)
 const CONFIRM_SIZE := Vector2(212, 56)
 ## CO2-b5: the confirm sticker's lettering is the old plate word's size plus this (px), the sticker being the page's verb.
 const CONFIRM_STICKER_PLUS := 6.0
-## PTR1 ST1: the stash box (its corner on the right page and its size), the pen words' step, the offered chip (size, top,
-## loose chips under it), the torn page (top, height), its stickers, the medkit (size, drop under the page's top).
-const STASH_AT := Vector2(474.0, 172.0)
-const STASH_BOX := Vector2(538.0, 416.0)
-const STASH_PEN_STEP := 18
-const STASH_CHIP := 84.0
-const STASH_CHIP_Y := 118.0
-const STASH_PILE := 2
-const STASH_PAGE_Y := 56.0
-const STASH_PAGE_H := 296.0
-const STASH_STICKER := Vector2(118, 86)
-## PTU1: a target sticker in the stash's upgrade picker.
-const STASH_TARGET := Vector2(72, 52)
-const STASH_KIT := Vector2(120, 96)
-const STASH_KIT_DY := 60.0
+## PTD1 ST2: the stash scene. The box's corner (frame px), the deck anchor's size; in the box's
+## local px: the offered chip's corner (from the mouth's) and its button, the torn page (corner, size, its sticker's height
+## share), the kit (corner, size), the why's width; the deck picker's sheet (corner, size) and its target sticker.
+const STASH_AT := Vector2(150.0, 70.0)
+const STASH_ANCHOR := 40.0
+const STASH_CHIP_AT := Vector2(150.0, 14.0)
+const STASH_CHIP_BOX := 120.0
+const STASH_PAGE_AT := Vector2(312.0, -50.0)
+const STASH_PAGE := Vector2(150.0, 220.0)
+const STASH_TAG_Y := 0.1
+const STASH_KIT_AT := Vector2(4.0, 136.0)
+const STASH_KIT := Vector2(112.0, 92.0)
+const STASH_WHY_W := 220.0
+const STASH_PICKER_AT := Vector2(640.0, 70.0)
+const STASH_PICKER := Vector2(340.0, 440.0)
+const STASH_TARGET := Vector2(88, 64)
 ## The hand stamp's foot under the page head's top (px), clear of the head's note.
 const STAMP_FOOT := 36.0
 ## SC5e: the flight of a picked sticker (peel / lift, then the carry): its lift scale and turn (radians), the share of its
@@ -554,6 +558,13 @@ func _rebuild() -> void:
 	var k: StringName = kind()
 	if k == K_LOST:
 		_build_lost()
+	elif k == K_TERMINAL:
+		_left = null  # PTD1 ST2: the stash is its own scene, not on the notebook
+		_right = null
+		_build_pending_note()
+		_build_crumb(k)
+		_build_terminal()
+		_dress_notebook()
 	else:
 		_left = Control.new()
 		_left.name = "LeftPage"
@@ -759,16 +770,10 @@ func _build_hacker_log(y0: float) -> float:
 	var rec: Dictionary = c.last
 	var n: StreetNodeState = s.node(s.cur) if s != null and s.cur >= 0 else null
 	var lost: int = maxi(0, int(s.hp_at.get(n.layer, s.hp)) - s.hp) if n != null else 0
-	var held: int = 0
-	for v in (rec.get("held", {}) as Dictionary).values():
-		held += int(v)
 	var stolen: int = int(rec.get("credFast", 0))
 	var rows: Array[Array] = [  # [row id, what, the value, the value's ink]
 		["integrity", tr("integrity lost"), ("-%d" % lost) if lost > 0 else tr("none"), Palette.HARM_INK if lost > 0 else Palette.GAIN_INK],
 		["turns", tr("turns to win"), str(int(rec.get("turns", 0))), Palette.INK],
-		["challenge", tr("challenges"), tr("fast win") if bool(rec.get("fast", false)) else tr("none"),
-			Palette.GAIN_INK if bool(rec.get("fast", false)) else Palette.PAPER_INK_SOFT],
-		["held", tr("segments held"), str(held), Palette.INK],
 		["stolen", tr("credits stolen"), "+%d cr" % stolen, Palette.GAIN_INK if stolen > 0 else Palette.PAPER_INK_SOFT]]
 	if int(rec.get("heat", 0)) > 0:
 		rows.append(["heat", tr("heat raised"), TextDb.signed(int(rec["heat"])), Palette.HARM_INK])
@@ -1288,7 +1293,8 @@ func _implant_chip(id: String, px: float, on: bool) -> Button:
 		var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
 		NotebookChip.paint(face, r, letter, d.rarity if d != null else "common", on or hot[0]))  # the halo is the page's AcidHalo
 	b.add_child(face)
-	ImplantChipDress.dress(face, Rect2(Vector2(inset, inset), b.size - Vector2(inset, inset) * 2.0), d)
+	ImplantChipDress.dress(face, Rect2(Vector2(inset, inset), b.size - Vector2(inset, inset) * 2.0), d, true, 0.0, false, 0.0, true, 0.0,
+		true)  # PTD1 RW14: a brief note, sized to its text
 	b.mouse_entered.connect(func() -> void:
 		hot[0] = true
 		face.queue_redraw())
@@ -1301,7 +1307,7 @@ func _implant_chip(id: String, px: float, on: bool) -> Button:
 ## The implant chips' row (IM1 / IM2: a post-it and tape tags on each); returns the y under it.
 func _build_imps_row(pg: Control, o: StreetOfferState, y: float) -> float:
 	var n: int = o.imps.size()
-	_row_word(pg, tr("IMPLANT  -  take 1 of %d") % n, y)
+	_row_word(pg, tr("IMPLANT"), y)  # PTD1 RW14: no "take 1 of N"; an OR in grease pen sits between the options
 	var w: float = BNotebookLook.RIGHT_W / float(maxi(1, n))
 	for i in n:
 		var id: String = o.imps[i]
@@ -1310,6 +1316,9 @@ func _build_imps_row(pg: Control, o: StreetOfferState, y: float) -> float:
 		chip.pressed.connect(func() -> void: toggle_move("imp:" + id))
 		pg.add_child(chip)
 		items["imp:" + id] = chip
+		if i > 0:
+			BPenNote.attach(pg, "ImpOr%d" % i, PackedStringArray([tr("or").to_upper()]),
+				Vector2(BNotebookLook.RIGHT_X + float(i) * w, y + IMP_CHIP * IMP_OR_DY), IMP_OR_STEP)
 	return y + IMP_ROW_H
 
 
@@ -1332,125 +1341,165 @@ func _build_uniq_row(pg: Control, o: StreetOfferState, y: float) -> float:
 
 # ---------------------------------------------------------------- STASH (was the terminal)
 
-## PTR1 ST1: the stash, a cardboard box seen from above: a pile of implant chips (the offered one on top), a torn notebook
-## page holding the upgraded stickers, a medkit; grease pen over each says what it is. The choices and rules are the
-## terminal's (`implant`, `upgrade2`, `heal`; one move, TAKE IT sends it).
+## PTD1 ST2: the stash is a scene, not a notebook page: a tiled floor and an open cardboard box seen from above (BStashLook):
+## a pile of implants with the offered one on top (its post-it), a torn composition page leaning on the pile with the one
+## UPGRADE sticker, a tilted first-aid kit. Hover an option: a grease-pen loop and its words. The choices and rules are the
+## terminal's (`implant`, `upgrade:ID`, `heal`; one move, TAKE IT sends it). The deck's anchor is kept (no pocket drawn).
 func _build_terminal() -> void:
 	var c: BCampaignState = gs.c
 	var o: StreetOfferState = c.offer
 	var s: StreetState = c.street
-	_build_left(K_TERMINAL)
-	var pg := Control.new()
-	pg.name = "Page_terminal"
-	pg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	pg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_right.add_child(pg)
-	var opts: Array[String] = ["implant", "upgrade"]
-	if s.hp < s.max_hp:
-		opts.append("heal")  # offered only when hurt (the rules refuse it at full health)
-	_page_head(pg, tr("STASH"), "", K_TERMINAL, "")
-	var box: Control = BStashLook.box(STASH_BOX)
+	_stack_open = false
+	var scene := Control.new()
+	scene.name = "Page_terminal"
+	scene.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_page.add_child(scene)
+	var floor_c: Control = BStashLook.floor_tile(Vector2(REF_W, REF_H))
+	floor_c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scene.add_child(floor_c)
+	var box: Control = BStashLook.box()
 	box.position = STASH_AT
-	pg.add_child(box)
-	var inner: Rect2 = Rect2(STASH_AT, STASH_BOX).grow(-(BStashLook.RIM + UiTheme.SP_S))
-	var w: float = inner.size.x / float(opts.size())
-	for i in opts.size():
-		_stash_col(pg, opts[i], Rect2(inner.position + Vector2(float(i) * w, 0.0), Vector2(w, inner.size.y)), o, s)
+	scene.add_child(box)
+	var mouth: Rect2 = BStashLook.MOUTH
+	var letters := PackedStringArray()
+	for id in gs.K.implants.keys():
+		var d: BImplantData = gs.K.implants[id] as BImplantData
+		if d != null and d.build != "" and not letters.has(d.build.substr(0, 1).to_upper()):
+			letters.append(d.build.substr(0, 1).to_upper())
+	letters.sort()
+	box.add_child(BStashLook.pile(mouth, "%s|%d" % [o.imp, s.cur], letters))
+	var anchor := Control.new()  # the deck's landing rect: the pack at the box's foot (nothing drawn)
+	anchor.name = "Deck"
+	anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	anchor.position = STASH_AT + Vector2(BStashLook.BOX_SIZE.x * 0.5, BStashLook.BOX_SIZE.y)
+	anchor.size = Vector2(STASH_ANCHOR, STASH_ANCHOR)
+	scene.add_child(anchor)
+	_anchors["deck"] = anchor
+	_stash_chip(box, o)
+	_stash_page(box)
+	if s.hp < s.max_hp:
+		_stash_kit(box, s)  # offered only when hurt (the rules refuse it at full health)
+	if sel_term == "upgrade":
+		_stash_picker(scene)
 
 
-## One stash choice: a button over its part of the box, the prop, the pen words over it, the grease loop when picked.
-func _stash_col(pg: Control, id: String, r: Rect2, o: StreetOfferState, s: StreetState) -> void:
-	var why: String = ""
-	if id == "implant" and o.imp == "":
-		why = BWords.code_word(StreetSession.WHY_NO_IMPLANT)
-	if id == "upgrade" and not gs.ss.stash_upgrade_why("").is_empty():
-		why = BWords.why(gs.ss.stash_upgrade_why(""))
-	var on: bool = sel_term == id
+## The shared button of one stash choice over `r` (host px), turned `tilt` radians: its hover pen (loop + words), the press.
+func _stash_button(host: Control, id: String, r: Rect2, tilt: float, why: String, words: PackedStringArray) -> Button:
 	var b := Button.new()
 	b.name = "Choice_" + id
 	b.flat = true
 	b.position = r.position
 	b.size = r.size
+	b.pivot_offset = r.size * 0.5
+	b.rotation = tilt
 	b.disabled = why != ""
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.mouse_entered.connect(func() -> void: BStashLook.hover(b, words))
+	b.mouse_exited.connect(func() -> void: BStashLook.unhover(b))
+	b.focus_entered.connect(func() -> void: BStashLook.hover(b, words))
+	b.focus_exited.connect(func() -> void: BStashLook.unhover(b))
+	b.pressed.connect(func() -> void: select_move(id))
+	host.add_child(b)
+	items[id] = b
+	if why != "":
+		var n: Label = BNotebookLook.label(why, BNotebookLook.body(), UiTheme.font_px(UiTheme.BODY), Palette.HARM_INK, true)
+		n.name = "Why"
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		n.position = Vector2(0, r.size.y)
+		n.size = Vector2(maxf(r.size.x, STASH_WHY_W), 0)
+		b.add_child(n)
+	return b
+
+
+## The offered implant, on top of the pile with its brief post-it (or the why when none is offered).
+func _stash_chip(box: Control, o: StreetOfferState) -> void:
+	var why: String = BWords.code_word(StreetSession.WHY_NO_IMPLANT) if o.imp == "" else ""
+	var r := Rect2(BStashLook.MOUTH.position + STASH_CHIP_AT, Vector2.ONE * STASH_CHIP_BOX)
+	var b: Button = _stash_button(box, "implant", r, 0.0, why, PackedStringArray([tr("Implant")]))
+	if o.imp == "":
+		return
+	var d: BImplantData = gs.K.implants.get(o.imp) as BImplantData
+	var on: bool = sel_term == "implant"
 	var hot: Array = [false]
 	var face := Control.new()
-	face.name = "Face"
-	face.size = r.size
+	face.name = "TopChip"
+	face.size = b.size
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var inset: float = BRewardLook.RING_PX * 3.0
+	var chip_r := Rect2(Vector2(inset, inset), b.size - Vector2(inset, inset) * 2.0)
 	face.draw.connect(func() -> void:
-		if hot[0] and why == "" and not on:
-			face.draw_rect(Rect2(Vector2.ZERO, r.size), BRewardLook.LIME, false, 1.5))
+		var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
+		NotebookChip.paint(face, chip_r, letter, d.rarity if d != null else "common", on or hot[0]))
 	b.add_child(face)
+	ImplantChipDress.dress(face, chip_r, d, true, 0.0, false, 0.0, true, 0.0, true)
 	b.mouse_entered.connect(func() -> void:
 		hot[0] = true
 		face.queue_redraw())
 	b.mouse_exited.connect(func() -> void:
 		hot[0] = false
 		face.queue_redraw())
-	b.pressed.connect(func() -> void: select_move(id))
-	pg.add_child(b)
-	items[id] = b
-	var mid_x: float = r.size.x * 0.5
-	var pen_y: float = UiTheme.SP_L
-	match id:
-		"implant":
-			if o.imp != "":
-				var d: BImplantData = gs.K.implants.get(o.imp) as BImplantData
-				var pile: Control = BStashLook.pile(Vector2(r.size.x, STASH_CHIP * 1.6), STASH_CHIP, STASH_PILE)
-				pile.position = Vector2(0, STASH_CHIP_Y - STASH_CHIP * 0.3)
-				b.add_child(pile)
-				var chip_r := Rect2(Vector2(mid_x - STASH_CHIP * 0.5, STASH_CHIP_Y), Vector2.ONE * STASH_CHIP)
-				var top := Control.new()
-				top.name = "TopChip"
-				top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				top.size = r.size
-				top.draw.connect(func() -> void:
-					var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
-					NotebookChip.paint(top, chip_r, letter, d.rarity if d != null else "common", on or hot[0]))
-				b.add_child(top)
-				ImplantChipDress.dress(top, chip_r, d)
-				var lines := PackedStringArray([implant_name(o.imp).to_upper()])
-				lines.append_array(BPenNote.short_lines(TextDb.t(d, "text") if d != null else ""))
-				BPenNote.attach(b, "PenImplant", lines, Vector2(mid_x, pen_y), STASH_PEN_STEP)
-			else:
-				var n: Label = BNotebookLook.label(why, BNotebookLook.body(), UiTheme.font_px(UiTheme.BODY), Palette.HARM_INK, true)
-				n.position = Vector2(UiTheme.SP_S, pen_y)
-				n.size = Vector2(r.size.x - UiTheme.SP_M, 0)
-				b.add_child(n)
-		"upgrade":
-			# PTU1 ST2: ONE UPGRADE sticker on the torn page, and the deck's un-upgraded stickers to put it on (the picker)
-			var page: Control = BStashLook.torn_page(Vector2(r.size.x - UiTheme.SP_M, STASH_PAGE_H), 1)
-			page.position = Vector2(UiTheme.SP_S, STASH_PAGE_Y)
-			b.add_child(page)
-			var tag: VerbSticker = BVerb.sticker(tr("UPGRADE"), VerbSticker.Fill.BLUE)
-			tag.name = "UpgradeSticker"
-			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			tag.position = Vector2((page.size.x - tag.size.x) * 0.5, UiTheme.SP_S)
-			page.add_child(tag)
-			var sc := ScrollContainer.new()
-			sc.name = "UpgradeTargets"
-			sc.position = Vector2(UiTheme.SP_XS, tag.size.y + UiTheme.SP_M)
-			sc.size = Vector2(page.size.x - UiTheme.SP_S, page.size.y - sc.position.y - UiTheme.SP_S)
-			sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-			page.add_child(sc)
-			var grid := GridContainer.new()
-			grid.columns = 2
-			sc.add_child(grid)
-			for x in gs.ss.upgrade_targets(gs.ss.runner()):
-				var cs: TakeoverCardState = x
-				var tgt := BRewardSticker.new().setup(cs.k, 0, gs.K.card(cs.k), STASH_TARGET)
-				tgt.name = "Target_%d" % cs.id
-				tgt.set_selected(sel_upg == cs.id)
-				tgt.pressed.connect(func() -> void: select_move("upgrade:%d" % cs.id))
-				grid.add_child(tgt)
-			BPenNote.attach(b, "PenUpgrade", PackedStringArray([tr("UPGRADE")]), Vector2(mid_x, pen_y), STASH_PEN_STEP)
-		"heal":
-			var kit: Control = BStashLook.medkit(STASH_KIT)
-			kit.position = Vector2((r.size.x - STASH_KIT.x) * 0.5, STASH_PAGE_Y + STASH_KIT_DY)
-			b.add_child(kit)
-			var gain: int = maxi(0, mini(gs.K.lv("termHeal"), s.max_hp - s.hp))
-			BPenNote.attach(b, "PenHeal", PackedStringArray([tr("HEAL UP"), "+%d" % gain]), Vector2(mid_x, pen_y), STASH_PEN_STEP)
+
+
+## The torn page leaning on the pile with the one UPGRADE sticker; pressing it opens the deck picker.
+func _stash_page(box: Control) -> void:
+	var why: String = ""
+	if not gs.ss.stash_upgrade_why("").is_empty():
+		why = BWords.why(gs.ss.stash_upgrade_why(""))
+	var r := Rect2(BStashLook.MOUTH.position + STASH_PAGE_AT, STASH_PAGE)
+	var b: Button = _stash_button(box, "upgrade", r, deg_to_rad(BStashLook.PAGE_LEAN), why, PackedStringArray([tr("Upgrade")]))
+	var page: Control = BStashLook.torn_page(STASH_PAGE, 1)
+	page.rotation = 0.0
+	b.add_child(page)
+	var tag: VerbSticker = BVerb.sticker(tr("UPGRADE"), VerbSticker.Fill.BLUE)
+	tag.name = "UpgradeSticker"
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.position = Vector2((STASH_PAGE.x - tag.size.x) * 0.5, STASH_PAGE.y * STASH_TAG_Y)
+	page.add_child(tag)
+
+
+## The first-aid kit, lower left in the box: heal Integrity.
+func _stash_kit(box: Control, s: StreetState) -> void:
+	var r := Rect2(BStashLook.MOUTH.position + STASH_KIT_AT, STASH_KIT)
+	var _b: Button = _stash_button(box, "heal", r, deg_to_rad(BStashLook.KIT_TILT), "", PackedStringArray([tr("Heal Integrity")]))
+	var kit: Control = BStashLook.medkit(STASH_KIT)
+	kit.rotation = 0.0
+	_b.add_child(kit)
+
+
+## PTU1 ST2: the deck picker the UPGRADE sticker opens: the deck's un-upgraded stickers on a torn sheet over the box; one press
+## picks the sticker the UPGRADE goes on (TAKE IT sends it).
+func _stash_picker(scene: Control) -> void:
+	var sheet: Control = BStashLook.torn_page(STASH_PICKER, 3)
+	sheet.name = "UpgradePicker"
+	sheet.rotation = 0.0
+	sheet.position = STASH_PICKER_AT
+	scene.add_child(sheet)
+	var tag: VerbSticker = BVerb.sticker(tr("UPGRADE"), VerbSticker.Fill.BLUE)
+	tag.name = "UpgradeSticker"
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.position = Vector2((STASH_PICKER.x - tag.size.x) * 0.5, UiTheme.SP_S)
+	sheet.add_child(tag)
+	var sc := ScrollContainer.new()
+	sc.name = "UpgradeTargets"
+	sc.position = Vector2(UiTheme.SP_M, tag.size.y + UiTheme.SP_M)
+	sc.size = Vector2(STASH_PICKER.x - UiTheme.SP_M * 2.0, STASH_PICKER.y - sc.position.y - UiTheme.SP_M)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sheet.add_child(sc)
+	var pad := MarginContainer.new()  # room for a lifted (selected) sticker above the first row
+	pad.add_theme_constant_override("margin_top", UiTheme.SP_M)
+	pad.add_theme_constant_override("margin_left", UiTheme.SP_XS)
+	sc.add_child(pad)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	pad.add_child(grid)
+	for x in gs.ss.upgrade_targets(gs.ss.runner()):
+		var cs: TakeoverCardState = x
+		var tgt := BRewardSticker.new().setup(cs.k, 0, gs.K.card(cs.k), STASH_TARGET)
+		tgt.name = "Target_%d" % cs.id
+		tgt.set_selected(sel_upg == cs.id)
+		tgt.pressed.connect(func() -> void: select_move("upgrade:%d" % cs.id))
+		grid.add_child(tgt)
 
 
 # ---------------------------------------------------------------- lost room
