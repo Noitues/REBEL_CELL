@@ -1890,6 +1890,7 @@ Patterns and glyphs stay the main cue.,Patterns and glyphs stay the main cue.
 Pause / options,Pause / options
 "Pause: options, codex, save and quit.","Pause: options, codex, save and quit."
 "Pick a card with %s, choose a glowing target with the D-pad, press %s again (%s cancels).","Pick a card with %s, choose a glowing target with the D-pad, press %s again (%s cancels)."
+Pick a sticker to slap the UPGRADE on,Pick a sticker to slap the UPGRADE on
 Pick a talent:,Pick a talent:
 Pick an operative first.,Pick an operative first.
 Pick an operative stationed there.,Pick an operative stationed there.
@@ -2031,6 +2032,7 @@ SITE,SITE
 SITE CLAIMED,SITE CLAIMED
 SITES LOST,SITES LOST
 SKIP,SKIP
+SLAP STACK,SLAP STACK
 SLICES (on the wheels),SLICES (on the wheels)
 SLOT +1  $%d,SLOT +1  $%d
 SLOWED,SLOWED

@@ -16746,3 +16746,23 @@ Recorded item by item in docs/handoff/playtest/DESIGNER_PT_2026-11-24.md "Design
   checklist and Slap Stack pocket are not drawn on the stash; the "deck" landing anchor stays (an undrawn rect at the box's foot).
   Every texture is drawn in `BStashLook` (look knobs are its consts); no painted plate.
 - Capture: tools/b_capture/b_ptd1_capture.tscn. Tests: test_ptr1_reward_stash.gd (PTD1 cases).
+
+## 2026-11-25 PTE1: mainframe (shop) look (MF1-MF6)
+- MF1: no deck strip on the counter. A closed composition notebook "SLAP STACK" (the kit's ClosedNotebook, now also reachable by
+  keyboard: focus + Enter / Space) stands on the counter; pressing it opens the notebook over the pegboard and clerk window (a dark
+  cover, a paper page): the filter tabs, the three-row sticker roll and the action strip (REMOVE / TRANSFORM) are its pages; CLOSE
+  returns to the pegboard (a rebuild keeps the book open after a move, so a remove / upgrade shows its result). `select_move` of a deck
+  move opens the book. Control names kept (DeckRoll / DeckScroll / DeckList / ActionStrip / Tab_*), now under `SlapStack`.
+- MF2: the offer's stickers hang in two rows (columns = ceil(n / 2)), smaller (140 x 80), each with its ISSUE sticker and red "$N" tag.
+- MF5 (view): the UPGRADE sticker + red "$N" stand on the pegboard right of the rows (above MED PATCH). Pressing it arms it and
+  opens the SLAP STACK with a hand-lettered hint ("Pick a sticker to slap the UPGRADE on"); picking an un-upgraded sticker sends
+  `upgrade:ID` (PTU1's move, unchanged); CLOSE disarms.
+- MF6: the implant for sale is in a cardboard box of parts (BStashLook.box scaled 0.27, a seeded pile in its mouth) in the clerk window
+  where the free-move block was; the offered chip on top with its brief post-it, its name, ISSUE and the red "$N" tag. The mouse
+  on the box: a grease-pen loop (BStashLook.hover). The clerk's hover read still covers the box for the stickers and upgrade rows.
+  "PAY AT THE WINDOW" is a small caption in the head row. No implant on the pegboard (the board's IMPLANT tape and sample card left).
+- MF3 / MF4 sweep: the counter's lip rivets were black circles: now square steel bolts (`rivet_ink` steel in shop_c2_look.tres); the
+  deck service price lost its pen loop (the red "$N" sits on the sticker's corner, `SERVICE_PEN_*`); BCostPen already writes no loop.
+  Not changed: the kit KraftTag's punched hole (a small dark brown circle on every hanging tag): the kit is shared, say if it goes.
+- Tests: test_r5_shop_c2_art (book, two rows, UPGRADE column, implant box), test_b_shop_big_deck (awaits the opened roll's layout).
+  Capture: tools/b_capture/b_pte1_capture.tscn; sheet D:/rc_tmp/port_b/pte1/pte1_sheet.png.

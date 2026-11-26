@@ -59,6 +59,7 @@ func test_big_deck_shop_opens_and_every_kind_has_its_moves() -> void:
 		for w in ["remove", "transform"]:
 			assert_true(m2.has("%s:%d" % [w, int(first[k])]), "%s on the selected %s has a control" % [w, k])
 		assert_eq(m2.size(), 2, "only the selected sticker's two moves show")
+	await get_tree().process_frame  # PTE1: the SLAP STACK was opened by the selects above; let its roll lay out
 	var sc: ScrollContainer = view.find_child("DeckScroll", true, false)
 	assert_not_null(sc, "the deck roll scrolls")
 	if sc != null:

@@ -20,6 +20,7 @@ var _cloth: Texture2D = null
 func _init(p_title: String = "") -> void:
 	name = "ClosedNotebook"
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_ALL  # PTE1 MF1: the keyboard opens it too (Enter / Space)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	title = p_title
 	size = look.closed_size
@@ -41,6 +42,10 @@ func set_hot(on: bool) -> void:
 
 
 func _gui_input(e: InputEvent) -> void:
+	if has_focus() and e.is_action_pressed(&"ui_accept"):
+		accept_event()
+		pressed.emit()
+		return
 	var mb := e as InputEventMouseButton
 	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()

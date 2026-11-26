@@ -26,6 +26,7 @@ func _draw() -> void:
 	var x: float = L.rivet_pitch * 0.5
 	while x < w:
 		var c := Vector2(x, L.lip_px * 0.5)
-		draw_circle(c, L.rivet_px, L.rivet_ink)
-		draw_circle(c - Vector2.ONE * L.rivet_px * 0.3, L.rivet_px * 0.4, L.rivet_light)
+		# PTE1 MF3: no black circles: the lip's bolts are square steel heads
+		draw_rect(Rect2(c - Vector2.ONE * L.rivet_px, Vector2.ONE * L.rivet_px * 2.0), L.rivet_ink)
+		draw_rect(Rect2(c - Vector2.ONE * L.rivet_px, Vector2(L.rivet_px * 1.2, L.rivet_px * 0.8)), L.rivet_light)
 		x += L.rivet_pitch
