@@ -108,7 +108,7 @@ func test_locked_buys_read_the_price_and_no_stock_pickers() -> void:
 	assert_not_null(price, "the partition tile has a price line")
 	assert_eq(price.text, str(g.K.lv("buyInv")), "locked: the price (the number alone), not the shortfall")
 	assert_not_null(b.find_child(BCostPen.NODE_NAME, true, false), "PTC1 RW13: the price is circled grease pen, never printed BUY n cr")
-	assert_eq(price.tooltip_text, BWorkshopScreen.needs_words(g.K.lv("buyInv")), "the words: Need N Credits")
+	assert_eq(UiTip.noted(price), BWorkshopScreen.needs_words(g.K.lv("buyInv")), "the words: Need N Credits")
 	assert_eq(screen.find_children("*", "OptionButton", true, false).size(), 0, "no stock OptionButton")
 
 
@@ -257,7 +257,7 @@ func test_round2_order_pages_tapes_and_crew_row() -> void:
 	var slot: Button = screen.buttons["ws:slot:%d" % sel.id]
 	assert_eq(slot.name, "SlotBuy")
 	var pol: Button = screen.find_child("Crew_%d" % sel.id, true, false) as Button
-	assert_true(pol.tooltip_text.contains("Weapons:") and pol.tooltip_text.contains("Traits:"), "the crew file is the polaroid's tooltip")
+	assert_true(UiTip.noted(pol).contains("Weapons:") and UiTip.noted(pol).contains("Traits:"), "the crew file is the polaroid's tooltip")
 	# critic hq_ig4: no title row (the title is a tab on /ROOT), the server room behind, the REPAIR card lit
 	var tab: Control = screen.find_child("TitleTab", true, false) as Control
 	assert_not_null(tab, "the title tab")

@@ -109,7 +109,7 @@ func _init() -> void:
 	menu_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	menu_button.name = "MenuButton"
 	menu_button.text = tr("MENU")
-	menu_button.tooltip_text = UiTip.fold(tr("Pause: options, codex, save and quit."))
+	UiTip.note(menu_button, UiTip.fold(tr("Pause: options, codex, save and quit.")))
 	_bar_font(menu_button)
 	menu_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	menu_button.pressed.connect(func() -> void: menu_pressed.emit())
@@ -136,7 +136,7 @@ func _init() -> void:
 	loadout_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	loadout_button.name = "ViewLoadout"
 	loadout_button.text = tr("VIEW LOADOUT")
-	loadout_button.tooltip_text = UiTip.fold(tr("The operative's deck and spinner (hub core and inner ring included)."))
+	UiTip.note(loadout_button, UiTip.fold(tr("The operative's deck and spinner (hub core and inner ring included.")))
 	_bar_font(loadout_button)
 	loadout_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	loadout_button.pressed.connect(func() -> void: loadout_pressed.emit())
@@ -146,7 +146,7 @@ func _init() -> void:
 	daemon_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	daemon_button.name = "Daemons"
 	daemon_button.flat = true
-	daemon_button.tooltip_text = UiTip.fold(tr("The installed Daemons. Opens the tray: each sigil shows what its Daemon does."))
+	UiTip.note(daemon_button, UiTip.fold(tr("The installed Daemons. Opens the tray: each sigil shows what its Daemon does.")))
 	daemon_button.custom_minimum_size = DAEMON_BUTTON_SIZE
 	daemon_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	daemon_button.draw.connect(_draw_daemon_icon)
@@ -229,7 +229,7 @@ func _sticker(title: String, px: float) -> VerbSticker:
 func set_heat(value: int, maximum: int, marks: Array[int], interactive: bool, tip: String = "") -> void:
 	heat_gauge.visible = true
 	heat_gauge.interactive = interactive
-	heat_gauge.tooltip_text = tip
+	UiTip.note(heat_gauge, tip)
 	heat_gauge.set_heat(value, maximum, marks)
 	title_box.visible = _title != ""
 
@@ -247,7 +247,7 @@ func set_stats(items: Array, captions: Array = []) -> void:
 	stats.captions = captions
 	stats.items = items
 	stats.queue_redraw()
-	label.tooltip_text = label.text
+	UiTip.note(label, label.text)
 
 
 ## Plan 2 WH-02: fills the theme chip with `text` (translated by the caller) and its live
@@ -282,8 +282,8 @@ func land_pulse(kind: String) -> Control:
 func set_daemons(ids: Array[StringName]) -> void:
 	daemon_ids = ids
 	# W2-A3: the "D 0" badge says what it counts.
-	daemon_button.tooltip_text = UiTip.fold(tr("Daemons installed: %d (the badge). Opens the tray: each sigil shows what its Daemon does.") % ids.size() if not ids.is_empty()
-		else tr("No Daemons installed (D 0: the badge counts them). Opens the tray."))
+	UiTip.note(daemon_button, UiTip.fold(tr("Daemons installed: %d (the badge). Opens the tray: each sigil shows what its Daemon does.") % ids.size() if not ids.is_empty()
+		else tr("No Daemons installed (D 0: the badge counts them). Opens the tray.")))
 	daemon_button.visible = true
 	daemon_button.queue_redraw()
 
@@ -305,5 +305,5 @@ func _draw_daemon_icon() -> void:
 
 ## v1c: VIEW LOADOUT's tooltip in the words of the campaign's rules (a v2 operative has a Waves deck and a tower, no spinner).
 func set_loadout_words(v2: bool) -> void:
-	loadout_button.tooltip_text = UiTip.fold(tr("The operative's Waves deck and tower (refits included).") if v2
-		else tr("The operative's deck and spinner (hub core and inner ring included)."))
+	UiTip.note(loadout_button, UiTip.fold(tr("The operative's Waves deck and tower (refits included).") if v2
+		else tr("The operative's deck and spinner (hub core and inner ring included).")))

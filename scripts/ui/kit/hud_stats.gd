@@ -616,26 +616,8 @@ func tag_at(at: Vector2) -> int:
 	return -1
 
 
-func _get_tooltip(at_position: Vector2) -> String:
-	var ci := caption_at(at_position)
-	if ci >= 0:
-		var order := captions.duplicate()
-		order.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]))
-		_tip_title = String(order[ci][1])
-		return UiTip.fold(String(order[ci][2]) if order[ci].size() > 2 else "")
-	var i := tag_at(at_position)
-	if i < 0:
-		return ""
-	var it: Array = items[i]
-	_tip_title = tr(String(it[0]))
-	var tip := String(it[3]) if it.size() > 3 else ""
-	if tip == "":
-		tip = "%s: %s%s" % [String(StatIcon.NAMES.get(icon_of(i), String(it[0]).capitalize())), String(it[1]), String(it[2]) if it.size() > 2 else ""]
-	return UiTip.fold(tip)
 
 
-func _make_custom_tooltip(for_text: String) -> Object:
-	return UiTip.make(for_text, _tip_title) if for_text != "" else null
 
 
 func _draw() -> void:

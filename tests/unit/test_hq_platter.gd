@@ -83,7 +83,7 @@ func test_no_text_names_the_damage() -> void:
 			assert_null(bad.search(t), "the platter shows no damage word: %s" % t)
 		for n: Node in p.find_children("*", "Label", true, false):
 			assert_null(bad.search((n as Label).text), "no label names it")
-		assert_null(bad.search(p.tooltip_text), "nor its tooltip")
+		assert_null(bad.search(UiTip.noted(p)), "nor its tooltip")
 	for path in SOURCES:
 		assert_null(bad.search(FileAccess.get_file_as_string(path)), "%s never uses the word" % path)
 

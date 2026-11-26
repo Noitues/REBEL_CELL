@@ -192,7 +192,7 @@ func scan() -> Array[Dictionary]:
 		var label := _text_of(b)
 		var reason := ""
 		if b.disabled:
-			reason = b.tooltip_text.strip_edges()
+			reason = UiTip.noted(b).strip_edges()
 		# A button nothing listens to (a title or slogan sticker built as a Button) is not a control: listed `inert`, not offered.
 		var inert := b.get_signal_connection_list("pressed").is_empty() and b.get_signal_connection_list("toggled").is_empty() \
 				and b.get_signal_connection_list("gui_input").is_empty() and not b.has_method("_pressed") and b.button_group == null and not b.disabled
@@ -257,8 +257,8 @@ func _text_of(c: Control) -> String:
 		t = (c as Button).text if c is Button else ""
 	if t.strip_edges() == "":
 		t = _first_label(c)
-	if t.strip_edges() == "" and c.tooltip_text.strip_edges() != "":
-		t = c.tooltip_text
+	if t.strip_edges() == "" and UiTip.noted(c).strip_edges() != "":
+		t = UiTip.noted(c)
 	if t.strip_edges() == "":
 		t = String(c.name)
 	# F5: a bound control reads "LABEL [K]" (the key survives the length cut)

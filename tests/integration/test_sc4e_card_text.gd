@@ -46,9 +46,9 @@ func test_every_card_face_has_no_markup_and_no_truncation() -> void:
 				if lab.position.y + block > sz.y or block > lab.size.y + 0.5:
 					bad.append("%s+%d @%s rules block %.0f runs past the card / its label (%.0f, card %.0f)" % [k, up, sz, block, lab.size.y, sz.y])
 				if sz == SIZE:
-					assert_eq(card.tooltip_text, txt, "tooltip = the same resolved text")
+					assert_eq(UiTip.noted(card), txt, "tooltip = the same resolved text")
 				else:
-					assert_true(card.tooltip_text.length() >= txt.length(), "tooltip keeps the full text")
+					assert_true(UiTip.noted(card).length() >= txt.length(), "tooltip keeps the full text")
 					assert_false(txt.contains("Partners:"), "shop card face drops the Partners sentence")
 	for line in bad:
 		gut.p(line)

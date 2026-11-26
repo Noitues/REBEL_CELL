@@ -281,7 +281,7 @@ func _init() -> void:
 	reset_button.focus_mode = Control.FOCUS_NONE  # A-219: no UI focus
 	reset_button.name = "ResetDefaults"
 	reset_button.text = tr(RESET_WORDS).to_upper()
-	reset_button.tooltip_text = UiTip.fold(tr(RESET_TIP))
+	UiTip.note(reset_button, UiTip.fold(tr(RESET_TIP)))
 	reset_button.theme_type_variation = UiTheme.TERMINAL_BUTTON  # B5: a terminal button, never a sticker
 	reset_button.pressed.connect(reset_all_tabs)
 	foot.add_child(reset_button)

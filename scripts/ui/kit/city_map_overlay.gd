@@ -1108,9 +1108,6 @@ func node_at(p: Vector2) -> StringName:
 
 ## Hover text for the node under the pointer (H21 #14): its tip, where it stands on the
 ## route, the raid result and the threats on it; folded for the tooltip popup.
-func _get_tooltip(at_position: Vector2) -> String:
-	var id := node_at(at_position)
-	return UiTip.fold(tip_of(id)) if id != &"" else ""
 
 
 ## The hover text of node `id`: its own "tip" or one built from what the node carries

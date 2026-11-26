@@ -235,7 +235,7 @@ func _color_row(key: String, words: String, s: float) -> HBoxContainer:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size", roundi(FONT * s))
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.tooltip_text = TranslationServer.translate(words)
+	UiTip.note(row, TranslationServer.translate(words))
 	row.add_child(l)
 	return row
 
@@ -245,7 +245,7 @@ func _row(kind: String, s: float) -> HBoxContainer:
 	row.name = "Kind_%s" % kind
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", roundi(GAP * s * 0.5))
-	row.tooltip_text = TranslationServer.translate(String(MEANINGS.get(kind, kind)))
+	UiTip.note(row, TranslationServer.translate(String(MEANINGS.get(kind, kind))))
 	var side := SWATCH * s
 	var swatch := Control.new()
 	swatch.name = "Swatch"

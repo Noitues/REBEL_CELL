@@ -95,7 +95,7 @@ func _sticker(row: Container, word: String, note: String, paint: Color) -> Butto
 		STICKER_PX, SAFE_TILT if safe else VERB_TILT, art)
 	s.pre_translated = true
 	s.name = "Sticker"
-	s.tooltip_text = tr(note) if note != "" else ""
+	UiTip.note(s, tr(note) if note != "" else "")
 	s.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var col := VBoxContainer.new()
 	col.name = "SafeAnswer" if safe else "VerbAnswer"

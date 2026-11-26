@@ -214,7 +214,7 @@ func _sticker(card_key: String, px: float, col: Color) -> Control:
 	s.custom_minimum_size = Vector2(px, px)
 	s.size = Vector2(px, px)
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	s.tooltip_text = card_name(card_key)
+	UiTip.note(s, card_name(card_key))
 	var icons: CardIconLook = CardIconLook.shared()
 	var ring: float = look.sticker_ring_px
 	s.draw.connect(func() -> void:

@@ -129,7 +129,7 @@ func _build_banner(board: Rect2, tape_end: float) -> Control:
 	var p := PanelContainer.new()
 	p.name = "StopBanner"
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
-	p.tooltip_text = String(data.get("banner_words", ""))
+	UiTip.note(p, String(data.get("banner_words", "")))
 	p.add_theme_stylebox_override("panel", BHqLook.glass(BHqLook.cyan(), GLASS))
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -507,7 +507,7 @@ func _chip(word: String, ink: Color, fill: Color, font: Font, px: int, edge: Col
 func _stat_chip(word: String, value: String, col: Color, tip: String, glyph: String = "") -> PanelContainer:
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
-	p.tooltip_text = tip
+	UiTip.note(p, tip)
 	var sb := GlassPanel.new(GLASS, col, false, false)
 	sb.set_content_margin(SIDE_LEFT, CHIP_PAD.x)
 	sb.set_content_margin(SIDE_RIGHT, CHIP_PAD.x)

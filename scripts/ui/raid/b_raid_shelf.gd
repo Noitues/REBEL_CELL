@@ -196,7 +196,7 @@ func _budget(n: int) -> Control:
 	var box := HBoxContainer.new()
 	box.name = "RaidBudget"
 	box.mouse_filter = Control.MOUSE_FILTER_PASS
-	box.tooltip_text = tr("The raid budget: the credits you brought into this raid. Every purchase here comes out of it; what is left comes home. The CREDITS in the top bar is the campaign bank.")
+	UiTip.note(box, tr("The raid budget: the credits you brought into this raid. Every purchase here comes out of it; what is left comes home. The CREDITS in the top bar is the campaign bank."))
 	box.add_theme_constant_override("separation", roundi(8.0 * u))
 	var gl := Control.new()
 	gl.name = "BudgetGlyph"
@@ -223,8 +223,7 @@ func _tabs() -> Control:
 		b.text = String(pair[1])
 		b.toggle_mode = false
 		b.add_theme_font_size_override("font_size", _px(CAPTION_PX))
-		b.tooltip_text = tr("Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative.") if pair[0] == TAB_UPGRADES \
-			else tr("The round's weapon and device offers.")
+		UiTip.note(b, tr("Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative.") if pair[0] == TAB_UPGRADES 			else tr("The round's weapon and device offers."))
 		var which: String = String(pair[0])
 		b.pressed.connect(func() -> void: _pick_tab(which))
 		_tab_buttons[which] = b
@@ -266,7 +265,7 @@ func _reroll(s: BRaidState) -> Button:
 	b.flat = true
 	b.set_meta("move", "reroll")
 	b.disabled = not why.is_empty()
-	b.tooltip_text = BWords.why(why) if not why.is_empty() else ""
+	UiTip.note(b, BWords.why(why) if not why.is_empty() else "")
 	b.add_theme_font_override("font", Palette.display())
 	b.add_theme_font_size_override("font_size", _px(HEADER_PX))
 	b.add_theme_color_override("font_color", BHqLook.cyan())
@@ -321,7 +320,7 @@ func _piece_col(pc: Dictionary, cs_of: Dictionary, col_w: float) -> Control:
 	b.button_pressed = held
 	b.disabled = not view.model.planning()
 	b.custom_minimum_size = TILE * u
-	b.tooltip_text = "%s%s" % [full, "  .  " + owner_cs if owner_cs != "" else ""]
+	UiTip.note(b, "%s%s" % [full, "  .  " + owner_cs if owner_cs != "" else ""])
 	if held:
 		var cut: StyleBoxFlat = BRewardLook.box(Color(Palette.NOTE_YELLOW, 0.18), Palette.NOTE_YELLOW, 3.0 * u, 5)
 		for sn in ["normal", "hover", "pressed", "disabled"]:
@@ -438,7 +437,7 @@ func _offer(row: Control, key: String, is_dev: bool, cost: int, move: String, wh
 	b.disabled = refused
 	b.custom_minimum_size = TILE * u
 	var full: String = _full_name(key, is_dev)
-	b.tooltip_text = BWords.why(why) if refused else "%s  %s" % [full, tr("$%d") % cost]
+	UiTip.note(b, BWords.why(why) if refused else "%s  %s" % [full, tr("$%d") % cost])
 	_style_tile(b, col, refused)
 	_add_icon(b, key, is_dev, col, refused)
 	b.pressed.connect(func() -> void: view.intent.emit(move))

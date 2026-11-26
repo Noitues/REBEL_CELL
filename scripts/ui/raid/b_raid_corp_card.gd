@@ -45,7 +45,7 @@ var _xf := Transform2D.IDENTITY
 func _ready() -> void:
 	name = NODE_NAME
 	mouse_filter = Control.MOUSE_FILTER_PASS
-	tooltip_text = tr("Known intel on this raid. Hold TAB for the full order.")
+	UiTip.note(self, tr("Known intel on this raid. Hold TAB for the full order."))
 
 
 ## Sets what the card shows and sizes the control (paper plus the tab under it).

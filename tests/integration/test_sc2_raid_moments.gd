@@ -113,7 +113,7 @@ func test_a_review_then_b_field_supply_then_c_round_bar() -> void:
 	assert_eq(_chip("A3"), "cur", "the target is the current stop")
 	assert_eq(_chip("C1"), "next")
 	assert_eq(_chip("HQ"), "end", "our HQ ends the route")
-	assert_eq((_node("StopBanner") as Control).tooltip_text, BWords.route_banner(game.gs.raid.route_banner()), "the route's words on the banner")
+	assert_eq(UiTip.noted(_node("StopBanner") as Control), BWords.route_banner(game.gs.raid.route_banner()), "the route's words on the banner")
 	assert_not_null(_node("RaidIncoming"), "RAID INCOMING")
 	assert_null(_node("SiteFell"), "nothing fell yet")
 	assert_eq(String(v.buttons["Primary"].text), tr("TO FIELD SUPPLY"), "the brief goes to the Field Supply")
@@ -140,7 +140,7 @@ func test_a_review_then_b_field_supply_then_c_round_bar() -> void:
 		var why: Dictionary = RaidPlan.why_buy(s, game.gs.RK, i)
 		assert_eq(b.disabled, not why.is_empty(), "%s refused as the rules say" % id)
 		if not why.is_empty():
-			assert_eq(b.tooltip_text, BWords.why(why), "the refusal's sentence on the tile")
+			assert_eq(UiTip.noted(b), BWords.why(why), "the refusal's sentence on the tile")
 		elif not bought:
 			var n0: int = game.gs.inputs.size()
 			b.pressed.emit()

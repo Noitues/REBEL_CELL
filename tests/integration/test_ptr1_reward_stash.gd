@@ -58,7 +58,7 @@ func test_no_text_under_reward_stickers_and_reroll_cost_is_pen() -> void:
 	var key: String = game.gs.c.offer.cards[0]
 	var st := v.items["card:" + key] as BRewardSticker
 	assert_eq(st.size, BRewardScreen.STICKER_SIZE, "reward stickers are the fight hand's size")
-	assert_eq(st.tooltip_text, "", "no tooltips (4A)")
+	assert_eq(UiTip.noted(st), "", "no tooltips (4A)")
 	var rr: Button = v.buttons.get("reroll")
 	assert_not_null(rr, "REROLL is a sticker on the page")
 	assert_false(rr is Button and rr.text.contains("cr"), "no credit price on the sticker")

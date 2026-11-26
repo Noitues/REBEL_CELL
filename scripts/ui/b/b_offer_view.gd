@@ -202,7 +202,7 @@ func _sheets(board: Control, o: StreetOfferState) -> void:
 		card.focus_mode = Control.FOCUS_NONE
 		if not why.is_empty():
 			card.modulate.a = BShopLook.DISABLED_ALPHA
-			card.tooltip_text = BWords.why(why)
+			UiTip.note(card, BWords.why(why))
 		board.add_child(card)
 		var tag: KraftTag = _price_tag(price, _free, why, at)
 		var b: Button = _issue_button("buy", k, SHEET_SIZE.x - tag.size.x - UiTheme.SP_S, why)
@@ -542,7 +542,7 @@ func _up_row(k: String, w: float) -> Control:
 	var row := Control.new()
 	row.name = "UpRow_" + k
 	row.custom_minimum_size = Vector2(w, UP_ROW_H)
-	row.tooltip_text = TextDb.t(d, "plus") if d != null else k
+	UiTip.note(row, TextDb.t(d, "plus") if d != null else k)
 	var shade: Color = Color(Palette.NO_TINT, BShopLook.DISABLED_ALPHA) if not why.is_empty() else Palette.NO_TINT
 	var die := Control.new()
 	die.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -550,6 +550,7 @@ func _up_row(k: String, w: float) -> Control:
 	var letter: String = implant_name(k).substr(0, 1).to_upper()
 	die.draw.connect(func() -> void: BShopLook.draw_die(die, Rect2(Vector2.ZERO, die.size), letter, false, shade))
 	row.add_child(die)
+	ImplantChipDress.dress(die, Rect2(Vector2.ZERO, die.size), d, false)  # PRT1 item 3: the masking-tape tags under the letter
 	var tx: float = die.size.x + UiTheme.SP_S
 	var nm := BRewardLook.text(implant_name(k), Palette.display(), UiTheme.font_px(UiTheme.CAPTION) + 1, Palette.TEXT_HI)
 	nm.position = Vector2(tx, 0)
@@ -752,7 +753,7 @@ func _cell(g: Dictionary, op: BOperativeState) -> Control:
 	st.name = "Sticker"
 	st.position = STICKER_AT
 	st.set_selected(key == _sel)
-	st.tooltip_text = "%s%s" % [card_name(String(g["k"])), "+".repeat(int(g["up"]))]
+	UiTip.note(st, "%s%s" % [card_name(String(g["k"])), "+".repeat(int(g["up"]))])
 	st.pressed.connect(func() -> void: _pick(key, int(ids[0])))
 	cell.add_child(st)
 	if ids.size() > 1:
@@ -875,4 +876,4 @@ func _refuse(b: Control, why: Dictionary) -> void:
 		return
 	if b is BaseButton:
 		(b as BaseButton).disabled = true
-	b.tooltip_text = BWords.why(why)
+	UiTip.note(b, BWords.why(why))

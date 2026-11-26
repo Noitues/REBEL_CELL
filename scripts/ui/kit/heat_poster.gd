@@ -138,8 +138,6 @@ func band_label_rect() -> Rect2:
 	return Rect2(8, base - f.get_ascent(BAND_FONT), f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, BAND_FONT).x, f.get_height(BAND_FONT))
 
 
-func _make_custom_tooltip(for_text: String) -> Object:
-	return UiTip.make(tooltip_words(for_text), "Heat") if for_text != "" else null
 
 
 func set_heat(value: int, maximum: int, thresholds: Array[int] = [] as Array[int]) -> void:

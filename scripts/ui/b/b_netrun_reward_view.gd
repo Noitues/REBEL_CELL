@@ -148,7 +148,7 @@ func _row(pg: Control, i: int, e: Dictionary) -> void:
 	take.set_meta("move", "nr:take:%d" % i)
 	take.disabled = gs.c.credits < price
 	if take.disabled:
-		take.tooltip_text = tr("Not enough credits.")
+		UiTip.note(take, tr("Not enough credits."))
 	var mv: String = "nr:take:%d" % i
 	take.pressed.connect(func() -> void: intent.emit(mv))
 	BVerb.seat(take, Vector2(row.size.x - 80.0, row.size.y * 0.5 - 4.0), Vector2(124.0, 50.0))

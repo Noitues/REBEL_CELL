@@ -760,7 +760,7 @@ func _build_undo() -> void:
 	b._fit_size()
 	b.position = UNDO_POS
 	b.disabled = fs.history.is_empty()
-	b.tooltip_text = tr("Nothing to undo.") if b.disabled else tr("UNDO [Z]")
+	UiTip.note(b, tr("Nothing to undo.") if b.disabled else tr("UNDO [Z]"))
 	b.pressed.connect(func() -> void: intent.emit("undo"))
 	add_child(b)
 
@@ -834,9 +834,9 @@ func _card_face(hi: int, c: TakeoverCardState, live: bool = true) -> Control:
 	b.toggle_mode = true
 	b.flat = true
 	b.button_pressed = live and hi == held
-	b.tooltip_text = BCardText.plain(TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(c.up, 0, 2)]), BCardText.glossary())
+	UiTip.note(b, BCardText.plain(TextDb.t(d, ["text_base", "text_up1", "text_up2"][clampi(c.up, 0, 2)]), BCardText.glossary()))
 	if not w.is_empty():
-		b.tooltip_text += "\n" + BWords.why(w)
+		UiTip.note(b, UiTip.noted(b) + "\n" + BWords.why(w))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	var face := Control.new()
 	face.name = "Face"
@@ -879,6 +879,17 @@ func _draw_face(face: Control, hi: int, c: TakeoverCardState, live: bool) -> voi
 	var lift: float = look.held_lift * 0.5 if live and hi == _card_hot else 0.0
 	var curl: float = StickerCorner.share(look, live and hi == _card_hot and fs.why_not(c).is_empty(), 0.0)  # PTH1 CB10: hover dog-ears the corner
 	_program_sticker(face, size * 0.5 + Vector2(0, bob - lift), size, c, hi, _tilt(hi * 7 + 3), lift, curl, live)
+	# PRT1 item 2 (no tooltips): a refused sticker under the pointer says why in one short pencil word at its foot
+	if live and hi == _card_hot:
+		var why: Dictionary = fs.why_not(c)
+		if not why.is_empty():
+			var word: String = BWords.short(why)
+			var pen: Font = Palette.mono()
+			var px: int = look.plate_px + 2
+			var ww: float = pen.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+			var at := Vector2(size.x * 0.5 - ww * 0.5, size.y - 2.0)
+			face.draw_string_outline(pen, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 3, Palette.PENCIL_SHADOW)
+			face.draw_string(pen, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.PENCIL_PLAN)
 
 
 ## Draws payload `c` (the hand's number `hi`) as a sticker centred on `at` in a box of `size` on `ci`.

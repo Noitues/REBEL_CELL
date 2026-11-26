@@ -231,7 +231,7 @@ func _verb(rows: Control, id: StringName, fill: int, fist: int, line: String, on
 	var s := VerbSticker.new(tr(word), fill, VERB_PX, VERB_TILTS[verbs.size()], art)
 	s.pre_translated = true
 	s.fist_at = fist if live else -1
-	s.tooltip_text = UiTip.fold(tip)
+	UiTip.note(s, UiTip.fold(tip))
 	if live:
 		s.pressed.connect(on_pressed)
 	else:
@@ -296,7 +296,7 @@ func _row(box: Control, id: StringName, text: String, on_pressed: Callable, hint
 	b.set_meta(UiFocus.META_NO_SCALE, true)
 	if on_pressed.is_valid():
 		b.pressed.connect(on_pressed)
-		b.tooltip_text = UiTip.fold(tip)
+		UiTip.note(b, UiTip.fold(tip))
 		var h: Control = InputPrompt.make_plate("[%s]" % hint)  # CO2-b7: the HUD's bordered key chip
 		h.name = "KeyHint"
 		h.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED

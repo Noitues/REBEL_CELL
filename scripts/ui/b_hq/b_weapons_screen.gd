@@ -259,7 +259,7 @@ func _card(p: Control, it: Array, at: Vector2) -> void:
 	var room: float = CARD.y - y - TAG_CLEAR - 2.0
 	var txt := BHqLook.text(FitText.whole_sentences(full, Palette.body(), cpx, CARD.x - 20.0,
 		maxi(1, int(room / maxf(Palette.body().get_height(cpx), 1.0)))), Palette.body(), cpx, Palette.TEXT_MID, true)
-	b.tooltip_text = full
+	UiTip.note(b, full)
 	txt.position = Vector2(10, y + 2.0)
 	# CO2-b2: the whole text, wrapped (no "..."); it ends above the price tag
 	txt.size = Vector2(CARD.x - 20.0, CARD.y - y - TAG_CLEAR)
@@ -339,7 +339,7 @@ func _row(glass: Control, o: BOperativeState, at: Vector2, on: bool, here: bool,
 	row.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.CARD, BHqLook.ACTIVE if on else Palette.TEXT_LO, 3.0 if on else 1.0, 4))
 	row.add_theme_stylebox_override("hover", BHqLook.box(BHqLook.CARD, BHqLook.ACTIVE, 2.0, 4))
 	row.disabled = not here
-	row.tooltip_text = "" if here else BWords.why({"why": BCampaignArmory.WHY_ARMORY, "rule": "no_op"})
+	UiTip.note(row, "" if here else BWords.why({"why": BCampaignArmory.WHY_ARMORY, "rule": "no_op"}))
 	var oid: int = o.id
 	row.pressed.connect(func() -> void:
 		buyer = oid
@@ -404,7 +404,7 @@ func _slot(key: String, st: int, full: bool, size: Vector2 = TILE) -> Control:
 		box.add_child(e)
 		return box
 	box.name = "Slot_" + key
-	box.tooltip_text = weapon_name(key)
+	UiTip.note(box, weapon_name(key))
 	var small: bool = size.y < TILE.y
 	var ic: Control = BHqLook.icon(gs.RK, key, false, Vector2(size.x, size.y * (0.9 if small else 0.62)), Palette.INK)
 	ic.position = Vector2(0, 0 if small else 1)

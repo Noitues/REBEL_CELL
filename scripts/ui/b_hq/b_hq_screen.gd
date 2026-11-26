@@ -935,7 +935,7 @@ func _bare(move: String, words: String, size: Vector2) -> Button:
 	var b := Button.new()
 	b.text = ""
 	b.custom_minimum_size = size
-	b.tooltip_text = words
+	UiTip.note(b, words)
 	b.set_meta("words", words)
 	b.focus_mode = Control.FOCUS_NONE
 	var none := StyleBoxEmpty.new()
@@ -1289,7 +1289,7 @@ func _title_tab() -> PanelContainer:
 	var line: String = tr("repair it . build it out . stock the next raid")
 	if not BCampaignSession.WS_SCREENS.has(gs.c.screen):
 		line = tr("The workshop opens between raids, back in the city.")
-	tab.tooltip_text = line
+	UiTip.note(tab, line)
 	var t := BHqLook.text(tr("HQ  //  OUR SERVER"), Palette.display(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI)
 	t.name = "Title"
 	tab.add_child(t)
@@ -1415,7 +1415,7 @@ func _repair_card(row: VBoxContainer) -> void:
 		why, "", REPAIR_ROW_H, SVC_TITLE_STEP, UiTheme.BODY, true)
 	b.name = "RepairCard"
 	b.set_meta("words", tr("REPAIR"))
-	b.tooltip_text = tr("REPAIR") if why.is_empty() else BHqWhy.text(why)
+	UiTip.note(b, tr("REPAIR") if why.is_empty() else BHqWhy.text(why))
 	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 
@@ -1443,7 +1443,7 @@ func _price_only(pill: PanelContainer, cost: int, why: Dictionary, any_refusal: 
 	var pl: Label = pill.find_child("Price", true, false)
 	if pl != null and why.has("need"):
 		pl.text = str(cost)
-		pl.tooltip_text = BWorkshopScreen.needs_words(int(why["need"]))
+		UiTip.note(pl, BWorkshopScreen.needs_words(int(why["need"])))
 		_pen_price(pill, pl, cost)
 	elif pl != null and any_refusal and not why.is_empty():
 		# CO2-b2: a refused buy keeps its greyed price (the row's own tooltip says why), so the chip never outgrows the
@@ -1636,7 +1636,7 @@ func _device_tile(grid: Container, k: String) -> void:
 	_grey_if(b, why)
 	# PTH1 HQ1: no price under a sticker (the WORKSHOP head carries it in pen); the reason is the hover
 	if not why.is_empty() and not done:
-		b.tooltip_text = BWorkshopScreen.needs_words(int(why["need"])) if why.has("need") else BHqWhy.text(why)
+		UiTip.note(b, BWorkshopScreen.needs_words(int(why["need"])) if why.has("need") else BHqWhy.text(why))
 
 
 ## PTH1 HQ1: the STAR sticker among the device stickers: what a device buy earns (it presses nothing), a lit star on a gold sticker.
@@ -1818,7 +1818,7 @@ func _build_order(col: VBoxContainer) -> void:
 	oh.resized.connect(func() -> void: ob.custom_minimum_size = oh.get_combined_minimum_size())
 	_grey_if(ob, ow)
 	if not ow.is_empty() and not ow.has("need"):
-		ob.tooltip_text = BHqWhy.text(ow)
+		UiTip.note(ob, BHqWhy.text(ow))
 
 
 ## A-197 (B7): the detail plate's head: the picked weapon's sticker plate (a dark tilted plate with its pictogram and its
@@ -1949,7 +1949,7 @@ func _page_arrow(nm: String, glyph: String, step: int, live: bool) -> Button:
 	b.add_theme_font_override("font", Palette.display())
 	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
 	b.add_theme_color_override("font_color", Palette.TEXT_HI if live else REFUSED)
-	b.tooltip_text = tr("previous page") if step < 0 else tr("next page")
+	UiTip.note(b, tr("previous page") if step < 0 else tr("next page"))
 	b.pressed.connect(func() -> void:
 		if live:
 			order_page += step
@@ -2143,7 +2143,7 @@ func _service(pv: VBoxContainer, word: String, line: String, kind: StringName, c
 		h.add_child(pill)
 	_grey_if(b, why)
 	if not why.is_empty() and not why.has("need"):
-		b.tooltip_text = BHqWhy.text(why)
+		UiTip.note(b, BHqWhy.text(why))
 	return b
 
 
@@ -2227,7 +2227,7 @@ func _service_sticker(pv: VBoxContainer, word: String, line: String, kind: Strin
 		outer.modulate.a = SVC_REFUSED_A  # a refused service (nothing to cool, HQ whole) is dimmed; its price stays
 	_grey_if(b, why)
 	if not why.is_empty():
-		b.tooltip_text = BWorkshopScreen.needs_words(int(why["need"])) if why.has("need") else BHqWhy.text(why)
+		UiTip.note(b, BWorkshopScreen.needs_words(int(why["need"])) if why.has("need") else BHqWhy.text(why))
 	return b
 
 
@@ -2280,7 +2280,7 @@ func _bot_slot(i: int) -> Control:
 	c.name = "BotSlot_%d" % i
 	c.custom_minimum_size = POLAROID
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.tooltip_text = tr("An empty place in the crew.")
+	UiTip.note(c, tr("An empty place in the crew."))
 	c.draw.connect(func() -> void:
 		var ink: Color = Color(Palette.TEXT_MID, BOT_A)
 		var r := Rect2(Vector2.ZERO, c.size).grow(-BOT_INSET)
@@ -2367,7 +2367,7 @@ func _polaroid(o: BOperativeState, picked: bool) -> Control:
 	b.rotation_degrees = PICKED_TILT if picked else REST_TILT
 	if picked:
 		b.scale = Vector2.ONE * PICKED_LIFT
-	b.tooltip_text = crew_file_text(o)
+	UiTip.note(b, crew_file_text(o))
 	var oid: int = o.id
 	b.pressed.connect(func() -> void:
 		picked_op = oid
@@ -2485,7 +2485,7 @@ func _loadout(o: BOperativeState) -> HFlowContainer:
 		var h := HBoxContainer.new()
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_theme_constant_override("separation", 1)
-		h.tooltip_text = _weapon_name(String(w[0]))
+		UiTip.note(h, _weapon_name(String(w[0])))
 		var ic: Control = BHqLook.icon(gs.RK, String(w[0]), false, Vector2(LOADOUT_CHIP.y - 6.0, LOADOUT_CHIP.y - 6.0), Palette.PAPER)
 		h.add_child(_sticker(Vector2(LOADOUT_CHIP.y + 4.0, LOADOUT_CHIP.y), _weapon_tint(String(w[0])), ic))
 		h.add_child(_stars(int(w[1]), int(w[1]), STAR_PX * 0.8))
@@ -2500,7 +2500,7 @@ func _slot_chip(o: BOperativeState) -> Button:
 	var why: Dictionary = gs.ws_why("slot", str(o.id))
 	var b := _bare("ws:slot:%d" % o.id, BHqWhy.tr_fmt(TextDb.mark("WEAPON SLOT +1  (bought %d)"), [slots]), Vector2.ZERO)
 	b.name = "SlotBuy"
-	b.tooltip_text = BHqWhy.tr_fmt(TextDb.mark("weapon slot +1 for %s . %d bought"), [o.cs.to_upper(), slots])
+	UiTip.note(b, BHqWhy.tr_fmt(TextDb.mark("weapon slot +1 for %s . %d bought"), [o.cs.to_upper(), slots]))
 	var pill := _pill(gs.ws_slot_cost(), why, false)
 	pill.custom_minimum_size.y = LOADOUT_CHIP.y
 	var pl: Label = pill.find_child("Price", true, false)
