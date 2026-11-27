@@ -897,3 +897,83 @@ func test_cover_categories_are_seeded_and_lead_the_hero_and_words() -> void:
 	assert_eq(leads.size(), NbMotifCategory.all().size(), "every category leads some cover (%d)" % leads.size())
 	assert_true(float(in_cats) >= float(images) * 0.85, "the images come from the cover's categories (%d / %d)" % [in_cats, images])
 	assert_true(float(lead_words) >= float(words) * 0.4, "the lead gives most words (%d / %d)" % [lead_words, words])
+
+
+# --- NB1m ship blockers ---------------------------------------------------------------------------
+
+## Draws one generated cover (its title drips included) from its own _draw.
+class CoverHost extends Control:
+	var cover_seed: int = 1
+	const SIZE := Vector2(420.0, 560.0)
+
+	func _ready() -> void:
+		NbFontWarm.attach(self)
+
+	func _draw() -> void:
+		NotebookCover.generate(self, Rect2(Vector2.ZERO, SIZE), cover_seed)
+		GraffitiPaint.paint(self, Vector2(40.0, 120.0), "ROSTER", 72, 11)
+
+
+## Share of an image's pixels (sampled on a grid of about 48 x 48) that are mostly opaque.
+func _opaque_share(img: Image) -> float:
+	if img == null or img.is_empty():
+		return 0.0
+	var step: int = maxi(1, mini(img.get_width(), img.get_height()) / 48)
+	var n: int = 0
+	var all: int = 0
+	for y in range(0, img.get_height(), step):
+		for x in range(0, img.get_width(), step):
+			all += 1
+			if img.get_pixel(x, y).a > 0.5:
+				n += 1
+	return float(n) / float(all)
+
+
+## NB1m.1: twelve covers (one led by each category) drawn in one run keep every texture they drew alive after the kit's caches
+## clear (a freed texture's RID draws as the renderer's white default: the solid tag / drip / motif rectangles of nb1l_roster_2),
+## and no cached drip or motif texture is itself a solid fill.
+func test_twelve_covers_keep_their_textures_through_cache_eviction() -> void:
+	NbMotifs.clear_cache()
+	DripPass.clear_cache()
+	var hosts: Array[CoverHost] = []
+	for c: NbMotifCategory in NbMotifCategory.all():
+		for s in range(1, 600):
+			if NotebookCover.cover_categories(s)[0] == c.id:
+				var h := CoverHost.new()
+				h.cover_seed = s
+				add_child_autofree(h)
+				hosts.append(h)
+				break
+	assert_true(hosts.size() >= 12, "a cover led by every category (%d)" % hosts.size())
+	await wait_frames(3)
+	var drawn: Array = []
+	for t in NbMotifs.cached_textures() + DripPass.cached_textures():
+		drawn.append(weakref(t))
+	for h in hosts:
+		assert_true(NbTexHold.held(h).size() > 3, "cover %d holds its textures (%d)" % [h.cover_seed, NbTexHold.held(h).size()])
+	for h in hosts:
+		for t: Texture2D in NbTexHold.held(h):
+			if t is ImageTexture:
+				var img2: Image = t.get_image()
+				if img2 != null and t != NotebookCover.marble_texture(h.cover_seed):
+					assert_lt(_opaque_share(img2), 0.9, "a held tag / drip / motif texture is not a solid fill (%dx%d)" % [t.get_width(), t.get_height()])
+	NbMotifs.clear_cache()
+	DripPass.clear_cache()
+	var dead: int = 0
+	for w: WeakRef in drawn:
+		if w.get_ref() == null:
+			dead += 1
+	assert_eq(dead, 0, "no drawn texture is freed when the caches clear (%d of %d freed)" % [dead, drawn.size()])
+	var pass_res: Dictionary = DripPass.for_word("ROSTER", 72, 11, -1)
+	assert_lt(_opaque_share(pass_res["image"] as Image), 0.9, "the title's drip pass is not a solid box")
+
+
+## NB1m.2: the wanted poster letters WANTED at hero and mid sizes and draws a plain header bar when too small to letter cleanly.
+func test_wanted_header_is_lettered_at_hero_and_mid_and_plain_when_small() -> void:
+	var rebel: GDScript = load(NbMotifCategory.DIR + "rebel.gd")
+	assert_true(rebel.header_lettered(176.0), "hero lettered")
+	assert_true(rebel.header_lettered(64.0), "mid lettered")
+	assert_false(rebel.header_lettered(32.0), "small: a plain bar")
+	var id: int = NbMotifs.id_of(&"wanted_poster")
+	for k in 8:
+		assert_false(NbMotifs.render(id, 32, NbPalette.H_FF3DA8, NbPalette.H_5CE1FF, k).is_empty(), "small poster renders")

@@ -287,6 +287,16 @@ const HEADER_GLYPHS := {
 	"E": [[Vector2(1, 0), Vector2(0, 0), Vector2(0, 1), Vector2(1, 1)], [Vector2(0, 0.5), Vector2(0.8, 0.5)]],
 	"D": [[Vector2(0, 0), Vector2(0, 1), Vector2(0.6, 1), Vector2(1, 0.7), Vector2(1, 0.3), Vector2(0.6, 0)]],
 }
+## A header letter's box and stroke width (motif units).
+const HEADER_LETTER := Vector2(0.15, 0.14)
+const HEADER_STROKE := 0.03
+## NB1m: below this letter height (result px) the header is a plain bar: strokes of a smaller WANTED blur into a garbled word.
+const HEADER_MIN_LETTER_PX := 8.0
+
+
+## NB1m: whether a poster painted at `px_per_unit` result pixels per motif unit letters its header (else a plain bar).
+static func header_lettered(px_per_unit: float) -> bool:
+	return HEADER_LETTER.y * px_per_unit >= HEADER_MIN_LETTER_PX
 
 
 ## A torn wanted poster pinned to the wall: rough paper with a ripped-off corner, creases and stains, an ink header band with knocked-
@@ -310,13 +320,17 @@ static func _wanted_poster(p: NbPainter, col: Color, col2: Color, key: int) -> v
 	# the header band with knocked-out block letters
 	var head := xf(NbPainter.cut_rect(Rect2(-0.68, -0.9, 1.36, 0.24), 0.02), a)
 	p.fill1(head, NbPainter.tone(ink, 0.4))
-	for i in HEADER_WORD.length():
-		var gx: float = -0.6 + 0.2 * float(i)
-		for line: Array in HEADER_GLYPHS[HEADER_WORD[i]]:
-			var pts := PackedVector2Array()
-			for q: Vector2 in line:
-				pts.append(xf(PackedVector2Array([Vector2(gx + q.x * 0.15, -0.85 + q.y * 0.14)]), a)[0])
-			p.stroke(pts, 0.03, paper)
+	if header_lettered(p.k / float(p.ss)):
+		for i in HEADER_WORD.length():
+			var gx: float = -0.6 + 0.2 * float(i)
+			for line: Array in HEADER_GLYPHS[HEADER_WORD[i]]:
+				var pts := PackedVector2Array()
+				for q: Vector2 in line:
+					pts.append(xf(PackedVector2Array([Vector2(gx + q.x * HEADER_LETTER.x, -0.85 + q.y * HEADER_LETTER.y)]), a)[0])
+				p.stroke(pts, HEADER_STROKE, paper)
+	else:
+		# NB1m: too small to letter cleanly: a plain header bar with one paper rule, never garbled strokes
+		p.stroke(xf(PackedVector2Array([Vector2(-0.56, -0.78), Vector2(0.56, -0.78)]), a), HEADER_STROKE * 0.6, Color(paper, 0.7))
 	# the mugshot: frame, the height chart, the face
 	var frame := xf(NbPainter.cut_rect(Rect2(-0.56, -0.6, 1.12, 1.0), 0.02), a)
 	p.plate(frame, NbPainter.tone(col2, -2.4), 0.04, 0.8)

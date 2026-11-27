@@ -69,7 +69,7 @@ static func paint(ci: CanvasItem, base: Vector2, text: String, px: int, p_seed: 
 	# 3. the drips (under the fill): NB1g, a per-pixel pass over the letters' own pixels, so every drip hangs from ink (`DripPass`)
 	if drips != 0 and text.strip_edges() != "":
 		var pass_res: Dictionary = DripPass.for_word(text, px, sd, drips)
-		ci.draw_texture(pass_res["tex"] as Texture2D, base + (pass_res["off"] as Vector2), drip_col)
+		ci.draw_texture(NbTexHold.keep(ci, pass_res["tex"] as Texture2D), base + (pass_res["off"] as Vector2), drip_col)
 	if white > 0.0:
 		for l in lay:
 			_glyph(ci, f, l, base, px, Vector2.ZERO, GraffitiTitle.OUTLINE_WHITE, white, xf)

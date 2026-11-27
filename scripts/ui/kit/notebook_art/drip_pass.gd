@@ -22,6 +22,7 @@ const RISE_K := 0.06
 ## Floors: neck half-width (px) and the bead radius as a share of the neck half-width.
 const MIN_NECK_PX := 0.9
 const BEAD_MIN_K := 1.25
+## Cache size; clearing it when full is safe since NB1m (`NbTexHold`: the drawing item keeps its textures).
 const CACHE_MAX := 96
 
 static var _cache: Dictionary = {}
@@ -39,6 +40,18 @@ static func for_word(p_text: String, px: int, p_seed: int, cap: int = -1) -> Dic
 		_cache.clear()
 	_cache[key] = res
 	return res
+
+
+## The textures in the cache now (tests).
+static func cached_textures() -> Array[Texture2D]:
+	var out: Array[Texture2D] = []
+	for r: Dictionary in _cache.values():
+		out.append(r["tex"] as Texture2D)
+	return out
+
+
+static func clear_cache() -> void:
+	_cache.clear()
 
 
 ## Uncached `for_word`.

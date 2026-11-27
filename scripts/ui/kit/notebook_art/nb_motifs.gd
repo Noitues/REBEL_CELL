@@ -22,6 +22,7 @@ const REACH := 1.15
 const TEX_SCALE := 2.0
 const QUANT_PX := 4
 const HALF_PX := Vector2i(8, 480)
+## Clearing the cache when full is safe since NB1m (`NbTexHold`: the drawing item keeps its textures).
 const CACHE_MAX := 160
 ## Each texture is painted at this multiple of its pixel size and filtered down (smooth edges).
 const SUPERSAMPLE := 2
@@ -39,7 +40,7 @@ static var _misses: int = 0
 static func draw(ci: CanvasItem, id: int, s: float, col: Color, col2: Color, key: int, hero: bool = false) -> void:
 	var tex: ImageTexture = texture(id, half_px_for(s * screen_scale(ci)), col, col2, key, hero)
 	var r: float = s * REACH
-	ci.draw_texture_rect(tex, Rect2(-r, -r, r * 2.0, r * 2.0), false)
+	ci.draw_texture_rect(NbTexHold.keep(ci, tex), Rect2(-r, -r, r * 2.0, r * 2.0), false)
 	if drips(id):
 		var n: int = 1 + NbHash.index(key, 5, 2)
 		for i in n:
@@ -90,6 +91,14 @@ static func clear_cache() -> void:
 	_cache.clear()
 	_hits = 0
 	_misses = 0
+
+
+## The textures in the cache now (tests).
+static func cached_textures() -> Array[Texture2D]:
+	var out: Array[Texture2D] = []
+	for t: Texture2D in _cache.values():
+		out.append(t)
+	return out
 
 
 ## Paints motif `id` at pixel half-size `half_px` into a new image (uncached; pure).

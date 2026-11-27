@@ -707,7 +707,7 @@ static func prewarm(p_seed: int, p_size: Vector2, screen_scale: float = 1.0, lab
 static func paint(ci: CanvasItem, origin: Vector2, p_size: Vector2, p_seed: int, elems: Array[Dictionary], front_left: float = 0.0) -> void:
 	var u: float = p_size.x / DESIGN_SIZE.x
 	var front_rect := Rect2(origin + Vector2(front_left, 0.0), p_size - Vector2(front_left, 0.0))
-	ci.draw_texture_rect(marble_texture(p_seed), front_rect, false)
+	ci.draw_texture_rect(NbTexHold.keep(ci, marble_texture(p_seed)), front_rect, false)
 	_paint_scuffs(ci, Rect2(origin + Vector2(front_left, 0.0), p_size - Vector2(front_left, 0.0)), p_seed, u)
 	for e in elems:
 		_paint_element(ci, e, origin, u)
