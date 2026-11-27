@@ -105,3 +105,39 @@ func test_circuit_marks_the_taken_talents() -> void:
 	assert_eq(taken, 1, "the one talent the operative has is lit")
 	assert_true(bool(after[0]["leaves"][0]["taken"]), "taken ones come first in their hub")
 	BView.free_buried()
+
+
+## PRS3: a SELL press alone never sells; SELL on the post-it does; ESC and KEEP keep.
+func test_sell_press_asks_first() -> void:
+	var g := _session()
+	var host := Control.new()
+	host.size = Vector2(1280, 720)
+	add_child_autofree(host)
+	var rb := BRosterBook.new().setup(g)
+	host.add_child(rb)
+	var moves: Array[String] = []
+	rb.intent.connect(func(m: String) -> void: moves.append(m))
+	var id: int = g.c.crew[0].id
+	var sell: VerbSticker = rb.find_child("Move_sell_%d" % id, true, false) as VerbSticker
+	assert_not_null(sell)
+	if sell == null or sell.disabled:
+		return
+	sell.pressed.emit()
+	assert_eq(moves.size(), 0, "a press alone never sells")
+	var cf: BSellConfirm = rb.find_child("SellConfirm", true, false) as BSellConfirm
+	assert_not_null(cf, "the confirm opens")
+	cf.keep()
+	assert_eq(moves.size(), 0, "KEEP keeps")
+	sell.pressed.emit()
+	cf = rb.find_child("SellConfirm", true, false) as BSellConfirm
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	cf._unhandled_key_input(esc)
+	assert_eq(moves.size(), 0, "ESC keeps")
+	sell.pressed.emit()
+	cf = rb.find_child("SellConfirm", true, false) as BSellConfirm
+	assert_not_null(cf)
+	cf.accept()
+	assert_eq(moves, ["sell:%d" % id], "press + confirm sends the sell move")
+	BView.free_buried()

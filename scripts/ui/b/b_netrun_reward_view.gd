@@ -97,7 +97,9 @@ func _left(pg: Control) -> void:
 			sell.name = "Move_sell_%d" % o.id
 			sell.set_meta("move", "sell:%d" % o.id)
 			var sm: String = "sell:%d" % o.id
-			sell.pressed.connect(func() -> void: intent.emit(sm))
+			var who: String = o.cs.to_upper()
+			var price: int = gs.sell_price(o)
+			sell.pressed.connect(func() -> void: _ask_sell(who, price, sm))
 			BVerb.seat(sell, Vector2(PAGE_PAD.x + col_w * (n % 2) + 4.0, y + 44.0 * (n / 2)), Vector2(col_w - 12.0, 40.0))
 			pg.add_child(sell)
 	var skip: VerbSticker = BVerb.sticker(tr("SKIP"), VerbSticker.Fill.WHITE, SKIP_PX)
@@ -106,6 +108,13 @@ func _left(pg: Control) -> void:
 	skip.pressed.connect(func() -> void: intent.emit("nr:skip"))
 	BVerb.seat(skip, Vector2(PAGE_PAD.x, pg.size.y - 90.0), Vector2(150.0, 54.0))
 	pg.add_child(skip)
+
+
+## PRS3: a SELL press asks first; only SELL on the post-it sends the move.
+func _ask_sell(who: String, price: int, move: String) -> void:
+	if has_node("SellConfirm"):
+		return
+	BSellConfirm.open(self, who, price).accepted.connect(func() -> void: intent.emit(move))
 
 
 ## One offer on the right page: its taped piece, its words, its price and TAKE.

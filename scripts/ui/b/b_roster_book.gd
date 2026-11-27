@@ -92,6 +92,13 @@ func back() -> bool:
 	return false
 
 
+## PRS3: a SELL press asks first; only SELL on the post-it sends the move.
+func _ask_sell(who: String, price: int, move: String) -> void:
+	if has_node("SellConfirm"):
+		return
+	BSellConfirm.open(self, who, price).accepted.connect(func() -> void: intent.emit(move))
+
+
 func _unhandled_key_input(e: InputEvent) -> void:
 	var k := e as InputEventKey
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_ESCAPE:
@@ -210,7 +217,9 @@ func _crew_cell(o: BOperativeState, origin: Vector2, idx: int) -> Control:
 	var slm: String = "sell:%d" % o.id
 	sl.set_meta("move", slm)
 	sl.disabled = not gs.crew_why("sell", str(o.id)).is_empty()
-	sl.pressed.connect(func() -> void: intent.emit(slm))
+	var who: String = o.cs.to_upper()
+	var price: int = gs.sell_price(o)
+	sl.pressed.connect(func() -> void: _ask_sell(who, price, slm))
 	BVerb.seat(sl, Vector2(58.0, y), Vector2(68.0, 34.0))
 	cell.add_child(sl)
 	return cell
