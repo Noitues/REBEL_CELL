@@ -96,6 +96,7 @@ static func graffiti(text: String, w: float, px: int, ink_i: int) -> Control:
 		p = maxi(6, floori(p * w / tw))
 		tw = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, p).x
 	c.size = Vector2(w, p * NAME_H)
+	NbFontWarm.attach(c)  # NB1w: lettered through GraffitiPaint (draw_string)
 	var ink: Color = look.cover_inks[absi(ink_i) % look.cover_inks.size()]
 	c.draw.connect(func() -> void:
 		var base := Vector2((w - tw) * 0.5, p * 1.05)
