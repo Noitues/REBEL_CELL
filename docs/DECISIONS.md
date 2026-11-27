@@ -17015,3 +17015,11 @@ PRS2 builds the reward, sell, bench and bot items.
 - **Hook only:** bench passive powers (later design) have no effect; `BCampaignState.bench` / `BCampaignSession.is_benched` are the seam.
 - **Views.** ROSTER notebook: ACTIVE / BENCH tag, BENCH / FIELD and SELL +N per cell (3 per page); HQ crew file: dimmed benched prints, bench / field and SELL rows for the picked operative; raid briefing rows: FIELD / BENCH; netrun reward page: roster-full line and SELL stickers. Tests: tests/unit/test_prs2_bench_sell.gd. Sheet: D:/rc_tmp/port_b/prs2/prs2_sheet.png.
 - **Open.** Q: sell price level scaling and confirm-before-sell (none built). Q: a benched operative stationed at a site no longer defends it (excluded from the raid roster).
+
+## 2026-11-26 Designer answers on the PRS2 defaults
+Designer 2026-11-26: "1A 2A 3A 4B". Rulings:
+1. Sell price = A: keep the default (half the recruit cost + 3 credits per level above 1; 5 credits at level 1; config sell_pct /
+   sell_per_level).
+2. Confirm before selling = A: a confirm step before an operative is sold (built in PRS3).
+3. A benched operative stationed at a claimed site = A: stops defending that site.
+4. HQ refusals other than price = B: no written reason on screen (no tooltip, no pen word).
