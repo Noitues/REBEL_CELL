@@ -1100,6 +1100,10 @@
 		"res://tests/unit/test_city_park_canopy.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_nb1_notebook_art.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
 		}
 	}
 }

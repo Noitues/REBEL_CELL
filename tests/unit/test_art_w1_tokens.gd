@@ -285,6 +285,20 @@ func test_every_face_follows_the_one_msdf_switch() -> void:
 		assert_string_contains(imp, "msdf_pixel_range=%d" % Palette.FONTS_MSDF_RANGE)
 
 
+func test_graffiti_title_face_is_msdf_with_its_licence() -> void:
+	# NB1.1: the title face (Sedgwick Ave Display, OFL) imports MSDF like the others.
+	var path: String = GraffitiTitle.FONT_PATH
+	var f := load(path) as FontFile
+	assert_not_null(f, path)
+	assert_eq(f.multichannel_signed_distance_field, Palette.FONTS_MSDF, "title face follows the MSDF switch")
+	assert_eq(f.msdf_pixel_range, Palette.FONTS_MSDF_RANGE)
+	var imp := FileAccess.get_file_as_string(path + ".import")
+	assert_string_contains(imp, "multichannel_signed_distance_field=%s" % str(Palette.FONTS_MSDF).to_lower())
+	assert_string_contains(imp, "msdf_pixel_range=%d" % Palette.FONTS_MSDF_RANGE)
+	assert_true(FileAccess.file_exists("res://assets/fonts/OFL_SedgwickAveDisplay.txt"), "its OFL text ships")
+	assert_string_contains(FileAccess.get_file_as_string("res://assets/fonts/README.md"), "Sedgwick Ave Display")
+
+
 func test_body_face_is_plex_with_its_licence() -> void:
 	for path in [Palette.FONT_BODY, Palette.FONT_BODY_MEDIUM]:
 		var f := load(path) as FontFile
