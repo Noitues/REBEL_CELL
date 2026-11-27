@@ -62,6 +62,24 @@ static func _res(p: String) -> Resource:
 	return load(p)
 
 
+## NB1w: the size of the closed SLAP STACK that rises under a fight (the fight view's flip rect in a body under the HUD bar).
+static func fight_cover_size() -> Vector2:
+	var page_pos: Vector2 = (load(VIEW_PATHS[BCampaignState.SCREEN_FIGHT]) as GDScript).get_script_constant_map()["PAGE_POS"]
+	var view_h: float = float(ProjectSettings.get_setting("display/window/size/viewport_height")) - BODY_TOP
+	return Vector2(HandPage.BOARD_SIZE.x, maxf(0.0, minf(HandPage.BOARD_SIZE.y, view_h - page_pos.y) - HandPage.FLIP_HEADER_H))
+
+
+## NB1w: every notebook cover the game shows, painted and cached at its real size while the game loads (the first ROSTER / ARCHIVE /
+## SLAP STACK opening then has no 0.3 - 0.5 s hitch). Returns the motif count.
+static func warm_covers() -> int:
+	var look: NotebookLook = NotebookLook.shared()
+	var n: int = ClosedNotebook.prewarm(TranslationServer.translate("ROSTER"), NotebookCoverArt.STYLE_ROSTER, look.closed_size)
+	n += ClosedNotebook.prewarm(TranslationServer.translate("ARCHIVE"), NotebookCoverArt.STYLE_ARCHIVE, BHqScreen.DOOR_COVER)
+	n += ClosedNotebook.prewarm(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, BOfferView.BOOK_SIZE)
+	n += ClosedNotebook.prewarm(TranslationServer.translate("SLAP STACK"), NotebookCoverArt.STYLE_ROSTER, fight_cover_size())
+	return n
+
+
 ## PERF4: every screen asked for on the loader thread, once the title shows (their first opening then finds them loaded).
 func _warm_screens() -> void:
 	var paths: Array[String] = [HQ_PATH, END_PATH, MENU_PATH]
@@ -145,6 +163,8 @@ func _ready() -> void:
 	for n in _dev_nodes:  # DV1: the flag decides the strip from the first frame
 		n.visible = dev_strip
 	var jump: String = BJumpDriver.state_of_args(OS.get_cmdline_user_args())
+	if CityView3D.can_render():
+		warm_covers()  # NB1w: the notebook covers are painted while the game loads, not on the first open
 	if jump != "":
 		start_jump(jump)  # JS1: `godot --path . -- --jump=<state>` opens straight into the state
 	else:

@@ -36,6 +36,7 @@ func _init(p_title: String = "", p_style: int = NotebookCoverArt.STYLE_ROSTER) -
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	style = p_style
 	title = p_title
+	NbFontWarm.attach(self)  # NB1w: the title is lettered through GraffitiPaint (draw_string): the face needs a Label laid out first
 	size = look.closed_size
 	custom_minimum_size = size
 	pivot_offset = size * 0.5
@@ -45,6 +46,19 @@ func _init(p_title: String = "", p_style: int = NotebookCoverArt.STYLE_ROSTER) -
 	_art = NotebookPieces.cover_art(look.cover_art_path, style)
 	mouse_entered.connect(func() -> void: set_hot(true))
 	mouse_exited.connect(func() -> void: set_hot(false))
+
+
+## NB1w: paints (and caches) the sticker-bombed cover a closed notebook of `p_title` / `p_style` at `p_size` will draw (its marble and
+## every motif texture), so the first open finds them warm. Call while the game loads, with the real size the notebook is shown at.
+## Returns the motif count. Pure apart from the NbMotifs / marble caches.
+static func prewarm(p_title: String, p_style: int, p_size: Vector2, p_lines: bool = false) -> int:
+	var look: NotebookLook = NotebookLook.shared()
+	var spine_w: float = look.closed_spine_w * NotebookCover.SPINE_WIDEN_K
+	var body := Vector2(p_size.x - spine_w, p_size.y)
+	var big: bool = p_lines and p_size.y >= look.cover_lines_min_h
+	var seed_n: int = NotebookCover.seed_for(p_title, p_style == NotebookCoverArt.STYLE_ARCHIVE)
+	NotebookCover.marble_texture(seed_n)
+	return NotebookCover.prewarm(seed_n, body, 1.0, 1.4 if big else 1.0)
 
 
 ## Resizes the book (px) and its title scale (the pivot follows).

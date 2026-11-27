@@ -30,10 +30,10 @@ const NOTES_X := 252.0
 const WEAPON_POST := Vector2(112.0, 38.0)
 const WEAPONS_Y := 418.0
 const CIRCUIT_AT := Vector2(14.0, 22.0)
-const CIRCUIT_SIZE := Vector2(556.0, 326.0)
-const IMPLANTS_Y := 408.0
-const IMPLANT_DIE := 44.0
-const IMPLANT_CELL := Vector2(130.0, 90.0)
+const CIRCUIT_SIZE := Vector2(556.0, 296.0)
+const IMPLANTS_Y := 380.0
+const IMPLANT_DIE := 88.0
+const IMPLANT_CELL := Vector2(176.0, 150.0)
 const RULE_W := 210.0
 const RULE_PAD := 12.0
 ## The circuit's leaves per group at most (the taken ones first, then the ones open to pick).
