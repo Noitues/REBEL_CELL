@@ -277,6 +277,18 @@ static func mask(p: NbPainter, col: Color, col2: Color, key: int) -> void:
 	p.stipple(shell, 60, 0.008, Color(ink, 0.25), key + 8)
 
 
+## The poster header word, lettered with stroked polylines (a unit box, y down) so it never depends on a font being warmed.
+const HEADER_WORD := "WANTED"
+const HEADER_GLYPHS := {
+	"W": [[Vector2(0, 0), Vector2(0.25, 1), Vector2(0.5, 0.3), Vector2(0.75, 1), Vector2(1, 0)]],
+	"A": [[Vector2(0, 1), Vector2(0.5, 0), Vector2(1, 1)], [Vector2(0.2, 0.65), Vector2(0.8, 0.65)]],
+	"N": [[Vector2(0, 1), Vector2(0, 0), Vector2(1, 1), Vector2(1, 0)]],
+	"T": [[Vector2(0, 0), Vector2(1, 0)], [Vector2(0.5, 0), Vector2(0.5, 1)]],
+	"E": [[Vector2(1, 0), Vector2(0, 0), Vector2(0, 1), Vector2(1, 1)], [Vector2(0, 0.5), Vector2(0.8, 0.5)]],
+	"D": [[Vector2(0, 0), Vector2(0, 1), Vector2(0.6, 1), Vector2(1, 0.7), Vector2(1, 0.3), Vector2(0.6, 0)]],
+}
+
+
 ## A torn wanted poster pinned to the wall: rough paper with a ripped-off corner, creases and stains, an ink header band with knocked-
 ## out block letters, a mugshot frame (a dark height chart behind a mask, bot, mech or skull by seed), a reward strip with a barcode,
 ## a stamp ring in the paint and push pins.
@@ -298,14 +310,13 @@ static func _wanted_poster(p: NbPainter, col: Color, col2: Color, key: int) -> v
 	# the header band with knocked-out block letters
 	var head := xf(NbPainter.cut_rect(Rect2(-0.68, -0.9, 1.36, 0.24), 0.02), a)
 	p.fill1(head, NbPainter.tone(ink, 0.4))
-	var x: float = -0.6
-	for i in 6:
-		var w: float = NbHash.range_f(key, 20 + i, 0.12, 0.17)
-		var glyph := xf(NbPainter.cut_rect(Rect2(x, -0.85, w, 0.14), 0.02), a)
-		p.fill1(glyph, paper)
-		if i % 2 == 0:
-			p.fill1(xf(NbPainter.cut_rect(Rect2(x + w * 0.35, -0.85 + (0.0 if i % 4 == 0 else 0.07), w * 0.3, 0.07), 0.0), a), NbPainter.tone(ink, 0.4))
-		x += w + 0.05
+	for i in HEADER_WORD.length():
+		var gx: float = -0.6 + 0.2 * float(i)
+		for line: Array in HEADER_GLYPHS[HEADER_WORD[i]]:
+			var pts := PackedVector2Array()
+			for q: Vector2 in line:
+				pts.append(xf(PackedVector2Array([Vector2(gx + q.x * 0.15, -0.85 + q.y * 0.14)]), a)[0])
+			p.stroke(pts, 0.03, paper)
 	# the mugshot: frame, the height chart, the face
 	var frame := xf(NbPainter.cut_rect(Rect2(-0.56, -0.6, 1.12, 1.0), 0.02), a)
 	p.plate(frame, NbPainter.tone(col2, -2.4), 0.04, 0.8)

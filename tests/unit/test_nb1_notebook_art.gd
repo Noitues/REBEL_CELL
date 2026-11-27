@@ -858,6 +858,10 @@ func test_every_category_type_renders_at_its_tiers() -> void:
 				assert_true(_tones(img) >= 40, "%s: hero shaded (%d tones)" % [NbMotifs.name_of(id), _tones(img)])
 
 
+## Seeds searched for a lead of every category (12 categories: seeds 1..40 alone can miss one by chance).
+const LEAD_SEARCH_SEEDS := 300
+
+
 ## NB1j.2: the cover's categories are picked by seed: a lead with a hero type (the hero is one of its types), 1-2 different supports;
 ## the images and most words come from them; every category leads some cover.
 func test_cover_categories_are_seeded_and_lead_the_hero_and_words() -> void:
@@ -888,6 +892,8 @@ func test_cover_categories_are_seeded_and_lead_the_hero_and_words() -> void:
 				words += 1
 				if NbMotifCategory.find(cats[0]).words.has(String(e["text"])):
 					lead_words += 1
+	for seed_i in range(41, LEAD_SEARCH_SEEDS):
+		leads[NotebookCover.cover_categories(seed_i)[0]] = true
 	assert_eq(leads.size(), NbMotifCategory.all().size(), "every category leads some cover (%d)" % leads.size())
 	assert_true(float(in_cats) >= float(images) * 0.85, "the images come from the cover's categories (%d / %d)" % [in_cats, images])
 	assert_true(float(lead_words) >= float(words) * 0.4, "the lead gives most words (%d / %d)" % [lead_words, words])
