@@ -212,7 +212,7 @@ func _build_doors() -> void:
 	var c: BCampaignState = gs.c
 	var raid_on: bool = not c.rctx.is_empty()
 	var rows: Array = [
-		["crew", tr("CREW"), "%d / %d" % [c.crew.size(), gs.K.lv("crewPlaces")], BHqLook.cyan()],
+		["crew", tr("CREW"), "%d / %d" % [c.crew.size(), gs.roster_cap()], BHqLook.cyan()],
 		["market", tr("MARKET"), tr("%d CREDITS") % c.credits, BHqLook.cyan()],
 		["defense", tr("DEFENSE"), tr("RAID PENDING") if raid_on else tr("HQ %d / %d") % [c.hq_hp, c.hq_max], BHqLook.cyan()]]
 	var y: float = REF.y - NOTE_H - 10.0 - rows.size() * (DOOR_H + DOOR_GAP)

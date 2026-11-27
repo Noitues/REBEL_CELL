@@ -580,7 +580,7 @@ static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true) -> v
 	var cr_word: String = "CREDITS"  # designer 11-17: the HUD shows the same things on every screen; the raid budget has its own name (RH2)
 	items.append([TextDb.mark(cr_word), str(c.credits), ("+%d" % unb) if unb > 0 else "",
 		(TranslationServer.translate("Credits banked: %d.") % c.credits) + ((TranslationServer.translate(" %d more are unbanked until the run ends.") % unb) if unb > 0 else ""), "banked"])
-	items.append([TextDb.mark("CREW"), str(c.crew.size()), "/%d" % g.K.lv("crewPlaces"),
+	items.append([TextDb.mark("CREW"), str(c.crew.size()), "/%d" % g.roster_cap(),
 		TranslationServer.translate("Crew: operatives alive (captured ones count) of the crew places."), "crew"])
 	var dim: Array[StringName] = []
 	if c.screen == BCampaignState.SCREEN_OPS:

@@ -21,6 +21,13 @@ static var _shipped: BStartConfigData = null
 @export var reward_pools: PackedStringArray = PackedStringArray(["op", "imp", "impup", "wpn", "upg"])
 ## The workshop upgrades the "upg" pool draws from (ws item ids; "slot" targets a crew member).
 @export var reward_upgrades: PackedStringArray = PackedStringArray(["slot", "inv", "depot", "vault", "repair"])
+## PRS2: the roster (bench included) a city-mode cell can hold.
+@export var roster_cap: int = 6
+## PRS2: the most operatives that fight in one raid (the rest sit on the bench).
+@export var active_max: int = 4
+## PRS2: selling an operative pays `sell_pct` percent of the recruit price plus `sell_per_level` credits for each level above 1.
+@export var sell_pct: int = 50
+@export var sell_per_level: int = 3
 ## RAID BOT knob 1: the most bots a raid offers (empty crew places only; 0 = no bots).
 @export var bot_count: int = 2
 ## RAID BOT knob 2: a bot's level (strength).
@@ -50,6 +57,10 @@ func validate() -> PackedStringArray:
 		errors.append("BStartConfigData: start_pick_n must be 1..start_offer_n")
 	if reward_offer_n < 1 or reward_offer_n > reward_pools.size():
 		errors.append("BStartConfigData: reward_offer_n must be 1..reward_pools.size()")
+	if active_max < 1 or roster_cap < active_max:
+		errors.append("BStartConfigData: roster_cap must be >= active_max >= 1")
+	if sell_pct < 0 or sell_per_level < 0:
+		errors.append("BStartConfigData: sell_pct and sell_per_level must be >= 0")
 	if bot_count < 0 or bot_count > 4:
 		errors.append("BStartConfigData: bot_count must be 0..4")
 	if bot_level < 1:

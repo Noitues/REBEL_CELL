@@ -264,6 +264,8 @@ const POLAROID_PAD := 8.0
 const POLAROID_NAME_H := 26.0
 const POLAROID_ROLE_H := 16.0
 const PICKED_LIFT := 1.04
+## PRS2: how faint a benched operative's print is.
+const BENCH_ALPHA := 0.55
 const PICKED_TILT := -2.5
 const REST_TILT := 2.0
 const TAPE_SIZE := Vector2(86, 20)
@@ -2259,9 +2261,10 @@ func _build_crew(col: VBoxContainer) -> void:
 	for o in c.crew:
 		grid.add_child(_polaroid(o, o == sel))
 	# PTH1 HQ7: every place the crew has (crewPlaces): an empty one is a dotted outline holding a BOT icon
-	for i in range(c.crew.size(), gs.K.lv("crewPlaces")):
+	for i in range(c.crew.size(), gs.roster_cap()):
 		grid.add_child(_bot_slot(i))
 	if sel != null:
+		_build_bench_rows(inner, sel)
 		_build_restation(inner, sel)
 		_build_talents(inner, sel)
 	var doors := HBoxContainer.new()
@@ -2368,6 +2371,8 @@ func _polaroid(o: BOperativeState, picked: bool) -> Control:
 	if picked:
 		b.scale = Vector2.ONE * PICKED_LIFT
 	UiTip.note(b, crew_file_text(o))
+	if gs.is_benched(o.id):
+		b.modulate.a = BENCH_ALPHA  # PRS2: a benched operative's print is dimmed (it does not fight)
 	var oid: int = o.id
 	b.pressed.connect(func() -> void:
 		picked_op = oid
@@ -2552,6 +2557,20 @@ func _build_talents(col: VBoxContainer, o: BOperativeState) -> void:
 
 ## The picked operative's legal restation moves (`station:OP@DEST:free|heat|cr`), one button each so the Heat price has a
 ## control too (they sat on the map's safehouse panel; the map only navigates now).
+## PRS2: the picked operative's bench / active switch and SELL (with its price), as rows of the crew file; a refused one is shown
+## greyed (the rules' own check). Moves `bench:ID`, `field:ID`, `sell:ID`.
+func _build_bench_rows(col: VBoxContainer, o: BOperativeState) -> void:
+	var benched: bool = gs.is_benched(o.id)
+	col.add_child(BHqLook.text("%s: %s" % [o.cs, tr("ON THE BENCH") if benched else tr("ACTIVE IN RAIDS")], Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), PICKED))
+	var cm: String = "field" if benched else "bench"
+	var sw: Button = _row_button(tr("BRING INTO THE RAID CREW") if benched else tr("SIT OUT (BENCH)"), "%s:%d" % [cm, o.id])
+	sw.disabled = not gs.crew_why(cm, str(o.id)).is_empty()
+	col.add_child(sw)
+	var sl: Button = _row_button("%s %s (+%d)" % [tr("SELL"), o.cs, gs.sell_price(o)], "sell:%d" % o.id)
+	sl.disabled = not gs.crew_why("sell", str(o.id)).is_empty()
+	col.add_child(sl)
+
+
 func _build_restation(col: VBoxContainer, o: BOperativeState) -> void:
 	if not gs.stationing():
 		return

@@ -216,8 +216,7 @@ func test_raid_bots_fill_empty_places_for_one_raid_and_are_never_kept() -> void:
 	assert_not_null(g, d.failure)
 	if g == null:
 		return
-	var places: int = g.K.lv("crewPlaces")
-	var want: int = mini(g.sc.bot_count, places - g.c.crew.size())
+	var want: int = mini(g.sc.bot_count, g.active_max() - g.active_crew().size())
 	var bots: Array = g.raid.bot_records()
 	assert_eq(bots.size(), want, "bots fill the empty places, at most bot_count")
 	assert_gt(want, 0, "the jump start has empty places")

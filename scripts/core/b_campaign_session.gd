@@ -17,6 +17,7 @@ const WHY_ADVANCE := "advance_pending"
 const WHY_NO_ADVANCE := "no_advance"
 const WHY_CREDITS := "not_enough_credits"
 const WHY_CREW_FULL := "crew_full"
+const WHY_BENCH := "bench_refused"
 const WHY_NOT_OFFERED := "not_offered"
 const WHY_STATION := "station_refused"
 const WHY_PICK := "pick_two"
@@ -117,6 +118,93 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 ## PRS1: the game's rules apply (a city-mode campaign; the prototype goldens keep the page's start and recruit pool).
 func paired() -> bool:
 	return c != null and c.city_mode and not TakeoverFightConfig.proto_replay
+
+
+## PRS2: operatives the cell holds at most (bench included). The game: `roster_cap` (6); the prototype goldens: crewPlaces.
+func roster_cap() -> int:
+	return sc.roster_cap if paired() else K.lv("crewPlaces")
+
+
+## PRS2: operatives that fight in one raid at most. The game: `active_max` (4); the prototype goldens: everyone.
+func active_max() -> int:
+	return sc.active_max if paired() else maxi(K.lv("crewPlaces"), c.crew.size())
+
+
+## PRS2: the operative `id` is on the bench (does not fight in a raid).
+func is_benched(id: int) -> bool:
+	return c.bench.has(id)
+
+
+## PRS2: the crew that fights, in crew order (the crew minus the bench).
+func active_crew() -> Array[BOperativeState]:
+	var out: Array[BOperativeState] = []
+	for o in c.crew:
+		if not c.bench.has(o.id):
+			out.append(o)
+	return out
+
+
+## PRS2 sell rule (DEFAULT, designer to confirm): `sell_pct` percent of the base recruit price plus `sell_per_level` for each level
+## above 1 (content/config/b_start_config.tres). Preview == paid.
+func sell_price(o: BOperativeState) -> int:
+	return K.lv("recruitCost") * sc.sell_pct / 100 + maxi(0, o.lv - 1) * sc.sell_per_level
+
+
+## PRS2: why crew move `a:b` is refused now ({} = legal). Pure; the same check the move runs (preview == result).
+func crew_why(a: String, b: String) -> Dictionary:
+	if not b.is_valid_int() or c.op(int(b)) == null:
+		return _no(WHY_NO_OP, {"op": b})
+	var o: BOperativeState = c.op(int(b))
+	match a:
+		"bench":
+			if c.bench.has(o.id):
+				return _no(WHY_BENCH, {"rule": "already"})
+			if active_crew().size() <= 1:
+				return _no(WHY_BENCH, {"rule": "last_active"})
+		"field":
+			if not c.bench.has(o.id):
+				return _no(WHY_BENCH, {"rule": "already"})
+			if active_crew().size() >= active_max():
+				return _no(WHY_BENCH, {"rule": "active_full", "max": active_max()})
+		"sell":
+			if c.crew.size() <= 1:
+				return _no(WHY_BENCH, {"rule": "last_operative"})
+		_:
+			return _no(WHY_UNKNOWN, {"move": a})
+	return {}
+
+
+## PRS2: the crew moves `bench:ID` (an active operative sits out; the last active one cannot), `field:ID` (a benched one fights; at most
+## `active_max` fight) and `sell:ID` (the operative leaves for `sell_price` credits; the last operative cannot be sold). Legal on the
+## map, the raid briefing and the netrun-complete page; refused elsewhere. A sold operative's weapons go to the stash (`C.carry`, as a
+## lost runner's locker), its class opens up again, implants are the cell's and stay. Returns {} when `a` is not a crew move.
+func crew_move(a: String, b: String) -> Dictionary:
+	if a != "bench" and a != "field" and a != "sell":
+		return {}
+	var why: Dictionary = crew_why(a, b)
+	if not why.is_empty():
+		return why
+	var o: BOperativeState = c.op(int(b))
+	match a:
+		"bench":
+			c.bench.append(o.id)
+		"field":
+			c.bench.erase(o.id)
+		"sell":
+			var price: int = sell_price(o)
+			c.credits += price
+			for e in o.keep:
+				c.carry.append({"k": e["k"], "st": e["st"]})
+			c.carry.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["st"]) > int(y["st"]) or (int(x["st"]) == int(y["st"]) and String(x["k"]) < String(y["k"])))
+			c.crew.erase(o)
+			c.bench.erase(o.id)
+			var oi: int = c.ops.find(o.cls)
+			if oi >= 0:
+				c.ops.remove_at(oi)
+			if active_crew().is_empty() and not c.crew.is_empty():
+				c.bench.erase(c.crew[0].id)
+			stn()
+	return _ok()
 
 
 ## PRS1: operatives to pick at the start (CY3: one pair; the page picks PICK_N classes).
@@ -288,6 +376,8 @@ func add_op(k: String, roll: BOperativeState) -> BOperativeState:
 	for kk in starter_cards(k):
 		o.deck.append(TakeoverCardState.make(c.uid, String(kk), 0))
 		c.uid += 1
+	if paired() and active_crew().size() >= active_max():
+		c.bench.append(o.id)  # PRS2: a recruit past the active places starts on the bench
 	c.crew.append(o)
 	stn()
 	c.stn_at[o.id] = BCampaignState.HQ
@@ -310,7 +400,7 @@ func refresh_rcand() -> void:
 
 ## Page `recruitCostNow(C)`: free while the crew is short (recruitFreeShort), else recruitCost.
 func recruit_cost() -> int:
-	return 0 if K.lv("recruitFreeShort") != 0 and c.crew.size() < K.lv("crewPlaces") else K.lv("recruitCost")
+	return 0 if K.lv("recruitFreeShort") != 0 and c.crew.size() < active_max() else K.lv("recruitCost")
 
 
 # ---------------------------------------------------------------- moves
@@ -479,6 +569,8 @@ func _cand_index(cls: String) -> int:
 
 
 func _map_move(a: String, b: String) -> Dictionary:
+	if a == "sell" or a == "bench" or a == "field":
+		return crew_move(a, b)
 	if not c.adv.is_empty():
 		return advance_move(b) if a == "advance" else _no(WHY_ADVANCE)
 	if a == "station":
@@ -1054,21 +1146,29 @@ func roll_netrun_reward() -> void:
 			entries.append(e)
 	c.rng.shuffle(entries)
 	c.nr.clear()
-	for e in entries.slice(0, sc.reward_offer_n):
+	var cut: Array = entries.slice(0, sc.reward_offer_n)
+	# PRS2: the offer always holds an operative: when the cut dropped it, it takes the last place (no tier scaling)
+	var op_e: Variant = null
+	for e in entries:
+		if String((e as Dictionary)["kind"]) == "op":
+			op_e = e
+	if op_e != null and not cut.has(op_e):
+		cut[cut.size() - 1] = op_e
+	for e in cut:
 		c.nr.append(e)
 
 
 func _nr_entry(pool: String) -> Dictionary:
 	match pool:
 		"op":
-			if c.crew.size() >= K.lv("crewPlaces"):
-				return {}
+			# PRS2 (designer 2026-11-26): an operative is always offered, even on a full roster (the take then asks to sell one);
+			# a class not in the cell first, else any class (the cell may hold two of a class)
 			var rest: PackedStringArray = PackedStringArray()
 			for k in cr.op_classes:
 				if not c.ops.has(k):
 					rest.append(k)
 			if rest.is_empty():
-				return {}
+				rest = cr.op_classes
 			var pk: String = String(c.rng.pick(Array(rest)))
 			var rolls: Array[BOperativeState] = roll_set(PackedStringArray([pk]))
 			return {"kind": "op", "id": pk, "price": recruit_cost(), "roll": rolls[0]}
@@ -1136,6 +1236,8 @@ func _ws_price(w: String, x: String) -> int:
 
 ## The reward page's moves: `nr:take:N` (offer N, 0-based) and `nr:skip`. Either settles the page.
 func _nr_move(a: String, b: String) -> Dictionary:
+	if a == "sell" or a == "bench" or a == "field":
+		return crew_move(a, b)  # PRS2: sell an operative to make room without leaving the page
 	if a != "nr":
 		return _no(WHY_UNKNOWN, {"move": a})
 	if b == "skip":
@@ -1151,8 +1253,8 @@ func _nr_move(a: String, b: String) -> Dictionary:
 			return _no(WHY_CREDITS, {"need": price, "have": c.credits})
 		match String(e["kind"]):
 			"op":
-				if c.crew.size() >= K.lv("crewPlaces"):
-					return _no(WHY_CREW_FULL)
+				if c.crew.size() >= roster_cap():
+					return _no(WHY_CREW_FULL, {"rule": "sell_or_skip", "cap": roster_cap()})
 				c.credits -= price
 				add_op(String(e["id"]), e["roll"])
 			"imp":

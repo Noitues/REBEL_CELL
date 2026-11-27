@@ -307,7 +307,7 @@ func _doors() -> void:
 	_tabs.add_theme_constant_override("separation", UiTheme.SP_XS)
 	add_child(_tabs)
 	var raid_on: bool = not c.rctx.is_empty()
-	var defs: Array = [["DoorCrew", tr("CREW"), "%d / %d" % [c.crew.size(), gs.K.lv("crewPlaces")], BWorkshopScreen.TAB_RECRUIT, BHqLook.cyan()],
+	var defs: Array = [["DoorCrew", tr("CREW"), "%d / %d" % [c.crew.size(), gs.roster_cap()], BWorkshopScreen.TAB_RECRUIT, BHqLook.cyan()],
 		["DoorMarket", tr("MARKET"), "", BWorkshopScreen.TAB_WEAPONS, Palette.CELL_ACID],
 		["OpenHq", tr("DEFENSE"), tr("RAID PENDING") if raid_on else tr("NO RAID"), "", Palette.CELL_PINK]]
 	for d in defs:
@@ -374,7 +374,7 @@ func _crew_cards() -> void:
 			sel_op = oid
 			_rebuild())
 		_cards.add_child(b)
-	var free: int = gs.K.lv("crewPlaces") - c.crew.size()
+	var free: int = gs.roster_cap() - c.crew.size()
 	if free > 0:
 		var p := PanelContainer.new()
 		p.name = "FreePlaces"
@@ -420,6 +420,7 @@ func close_roster() -> void:
 func _build_roster() -> void:
 	var b := BRosterBook.new().setup(gs, _roster_op)
 	b.closed.connect(close_roster)
+	b.intent.connect(func(m: String) -> void: intent.emit(m))  # PRS2: bench / field / sell, a move up
 	b.picked.connect(func(id: int) -> void:
 		_roster_op = id
 		sel_op = id)

@@ -257,7 +257,7 @@ func stop_sockets(stop_i: int) -> Dictionary:
 		return out
 	var id: String = String((C.rctx["stops"] as Array)[stop_i])
 	var away: Variant = C.rctx.get("awayCs")
-	var crew: Array = C.crew.duplicate()
+	var crew: Array = g.active_crew()
 	crew.sort_custom(func(a: BOperativeState, b: BOperativeState) -> bool: return a.id < b.id)
 	var ops: Array = []
 	for o in crew:
@@ -303,7 +303,7 @@ func snapshot() -> Dictionary:
 	for k in C.stn_at:
 		at[str(k)] = C.stn_at[k]
 	var crew: Array = []
-	for o in C.crew:
+	for o in g.active_crew():
 		crew.append({"id": o.id, "cs": o.cs})
 	var rc: Dictionary = C.rctx
 	return {"heat": C.heat, "st": rc.get("st", 1), "purge": bool(rc.get("purge", false)), "raidNo": rc.get("raidNo", C.raids.size() + 1),
@@ -774,7 +774,7 @@ func roster_of() -> Dictionary:
 	var C := _c()
 	var rt: Dictionary = C.rctx["route"]
 	var away: Variant = C.rctx.get("awayCs")
-	var crew: Array = C.crew.duplicate()
+	var crew: Array = g.active_crew()
 	crew.sort_custom(func(a: BOperativeState, b: BOperativeState) -> bool: return a.id < b.id)
 	if rt.get("sr") != null:
 		return RaidSiteBuilder.roster(snapshot(), String(rt["sr"]["target"]), g.cc)
@@ -842,7 +842,7 @@ func raid_crew() -> Array:
 	var away: Variant = C.rctx.get("awayCs")
 	var R: Variant = roster_of() if stn_active() else null
 	var out: Array = []
-	for o in C.crew:
+	for o in g.active_crew():
 		if away != null and o.cs == String(away):
 			continue
 		if R != null and not ((R as Dictionary)["fight"] as Array).has(o.id):
@@ -869,7 +869,7 @@ func bot_records() -> Array:
 	var C := _c()
 	if not g.paired() or not stn_active() or g.sc.bot_count <= 0:
 		return out
-	var n: int = mini(g.sc.bot_count, maxi(0, lv("crewPlaces") - C.crew.size()))
+	var n: int = mini(g.sc.bot_count, maxi(0, g.active_max() - g.active_crew().size()))
 	var sr: Variant = (C.rctx["route"] as Dictionary).get("sr")
 	for i in n:
 		var stars: Array = []
@@ -1003,6 +1003,11 @@ func brief_move(a: String, b: String) -> Dictionary:
 		_slot_of(parts[0])["kind"] = parts[1]
 		refresh_slots()
 		return g._ok()
+	if a == "bench" or a == "field" or a == "sell":
+		var cmv: Dictionary = g.crew_move(a, b)  # PRS2: the raid setup picks the active crew
+		if bool(cmv.get("ok", false)):
+			refresh_slots()
+		return cmv
 	if a == "evac":
 		return evac_move(b)
 	if a == "deploy":
@@ -1687,7 +1692,7 @@ func _aftermath_tail(s: BRaidState, r: Dictionary, sr: Variant, s_site: bool, s_
 		"crew": ops_line, "crewStats": crew_stats, "syn": (C.rstat["syn"] as Dictionary).keys(), "procs": (C.rstat["procs"] as Dictionary).duplicate(),
 		"hq0": hq0, "hqDmg": hq_dmg, "hqRaw": hq_raw, "reached": reached, "hqCapped": hq_raw > hq_dmg, "hqAfter": C.hq_hp, "credClean": cred_clean,
 		"left": left, "credKept": kp, "credNow": C.credits, "bring": C.bring, "dh": C.heat - h0, "heatAfter": C.heat,
-		"recruit": grade != GRADE_OVERRUN or (lv("recruitAfterOverrun") != 0 and C.crew.size() < lv("crewPlaces")), "relics": [], "relicTaken": false}
+		"recruit": grade != GRADE_OVERRUN or (lv("recruitAfterOverrun") != 0 and C.crew.size() < g.roster_cap()), "relics": [], "relicTaken": false}
 	# v47 routes: the sites that fell on the way (rec.fell) and one record per stop (rec.stops; the last is this stop)
 	var fell: Array = (C.rctx.get("fell", []) as Array) if route_on() else []
 	rec["fell"] = fell.duplicate()
