@@ -2049,7 +2049,6 @@ SELECTED,SELECTED
 SELL,SELL
 SELL %s,SELL %s
 SELL +%d,SELL +%d
-Sell %s for %d CR?,Sell %s for %d CR?
 SEND IT,SEND IT
 SERVER RACK,SERVER RACK
 SERVER RACK  >  BANK,SERVER RACK  >  BANK
@@ -2101,6 +2100,7 @@ Schematics,Schematics
 Schematics already banked at a Server Rack stay banked.,Schematics already banked at a Server Rack stay banked.
 Sealed: nothing touches it.,Sealed: nothing touches it.
 "Seizure notice: TAKEN, the corporation took the Site back. Run a Reclaim (one fight) to retake it; it is a raid entry point.","Seizure notice: TAKEN, the corporation took the Site back. Run a Reclaim (one fight) to retake it; it is a raid entry point."
+Sell %s for %d CR?,Sell %s for %d CR?
 Server Rack,Server Rack
 Server Rack: the Site's guardian,Server Rack: the Site's guardian
 Share this code: Start from code on the new campaign screen starts this campaign again.,Share this code: Start from code on the new campaign screen starts this campaign again.
