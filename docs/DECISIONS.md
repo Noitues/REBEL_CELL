@@ -17135,3 +17135,21 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
 - FxFamilyOptions holds one event per game event (family, variant, events; FX4 unifies with A / B / E). Stand-in budgets and
   missing hooks: docs/handoff/art_fx1/FX3_c_seams.patch. Open for FX4: the FX layer blanks for 1-3 frames at the contact
   (FxPlayer, punch list), so the hit's flash first shows ~130 ms in.
+
+### FX3-D (2026-11-28): world effects finalized on the raid city (world_kill_burst, world_spawn_tracer, place_snap; ART-FX1)
+- **Winners default, losers removed** (critic VERDICTS "Batch D"): each family .tres holds one option (A) and one WorldFxEventData
+  row per event (tier, owner role corp / ours / damage, pen role, pieces left out, ring / shake overrides, hit-stop, the triage note).
+  Kit code for the losers (light column, closing ring, chevron / strike ring / dashed pen) is gone; history in the family headers.
+- **Kill** = spark pop, bigger and brighter, a warm roof light for ~2 frames (a second wide OmniLight high over the spot), a larger
+  scorch, the X drawn early so it holds ~150 ms longer (178 -> 335 ms), C's ring at 0.3 under the sparks. Corp kill in the corp's
+  colour with our yellow X; our crew down / a breach in damage pink; a broken barricade adds lit debris and dust.
+- **Spawn / snipe** (orchestrator's blend): A's lit pod drop + a corp-colour roof pulse; C's telegraph kept as a corp-colour light
+  sight that draws on through the wind-up, never red pen (no new red; the pen is the player's own mark); wider tracer; the hit
+  flash lights the target. No world_spawn_tracer event carries a pen.
+- **Place** (orchestrator's blend): A's squash with 1.5x dust; C's hand-drawn ring in acid (not the planning yellow) closes on the
+  110 ms landing with B's acid down-light; no 300 ms wind-up. A lift plays whisper-light (down-light and ring only).
+- **Hit-stop on the playback clock**: a kill (50 ms), barricade broken (60), crew death (80) hold BRaidView's playback clock (held to
+  the tier's cap; budget = the tick + its hold). It lives in the view seam (docs/handoff/art_fx1/FX3_D_seams.patch), not in the
+  effect views. Cues come from the round record by WorldFxRaidCues (pure, ordered, seeded; at most 4 of one event per tick).
+- Choices: barricade_damage plays at beat caps (triage W) so the 2 px shake it asks for survives; snipes at a decoy draw nothing.
+- Missing hook: crew_death (the raid resolver records no crew death); its GIF is a lab stand-in on our post.
