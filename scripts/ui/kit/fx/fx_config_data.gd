@@ -10,6 +10,8 @@ const PATH := "res://content/config/fx/fx_combat.tres"
 ## The spray grain: how much of a soft edge breaks into speckle (0 = none, 1 = all) and the speckle's size (px).
 @export var grain: float = 0.0
 @export var grain_px: float = 1.0
+## The FX layer's z_index over its host's pieces.
+@export var layer_z: int = 0
 @export var events: Array[FxEventData] = []
 
 

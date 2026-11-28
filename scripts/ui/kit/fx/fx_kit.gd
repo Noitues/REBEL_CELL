@@ -14,8 +14,8 @@ extends RefCounted
 
 ## The context keys a caller may give (all host-local px): seed (int), at (the impact point), from (the source),
 ## poly (the target's outline), src_poly (the body that lunges), src_color, size (a sticker's size), label (a sticker's
-## word, already translated), budget (s; else the event's budget_motion seconds), shake (a CanvasItem the shake moves).
-const CTX_KEYS: Array[String] = ["seed", "at", "from", "poly", "src_poly", "src_color", "size", "label", "budget", "shake"]
+## word, already translated), paint (Callable(ci, at, tilt_deg, lift_px): the owner's real sticker), budget (s; else the event's budget_motion seconds), shake (a CanvasItem the shake moves, or an Array of them).
+const CTX_KEYS: Array[String] = ["seed", "at", "from", "poly", "src_poly", "src_color", "size", "label", "budget", "shake", "paint"]
 ## The events FX1a ships.
 const ATTACK := &"fx_attack"
 const HIT := &"fx_hit"
@@ -215,7 +215,8 @@ static func shake_at(p: Dictionary, t: float) -> Vector2:
 
 ## Plays event `id` on `host` (an FxPlayer child, full rect over it), or returns null when motion does not play
 ## (reduce effects, headless, the budget entry switched off, an unknown event): the caller shows the end state.
-static func play(id: StringName, ctx: Dictionary, host: Control) -> FxPlayer:
+## `own_input`: the player takes the skip press itself (no other MotionSkip helper runs beside it).
+static func play(id: StringName, ctx: Dictionary, host: Control, own_input: bool = false) -> FxPlayer:
 	var e: FxEventData = config().event(id)
 	if e == null or not Motion.live(e.budget_motion):
 		return null
@@ -223,6 +224,7 @@ static func play(id: StringName, ctx: Dictionary, host: Control) -> FxPlayer:
 	if p.is_empty():
 		return null
 	var fp := FxPlayer.new()
+	fp.own_input = own_input
 	fp.name = "Fx_%s" % String(id)
 	host.add_child(fp)
 	fp.start(p, ctx)

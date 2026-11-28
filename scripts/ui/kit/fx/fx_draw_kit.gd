@@ -10,6 +10,8 @@ const KINDS: Array[StringName] = [&"spray_burst", &"pen_slash", &"scribble", &"s
 	&"bits_shatter", &"ink_stamp", &"paper_tear", &"glow_pop", &"lunge", &"poly_flash"]
 ## The drawn media: they step on twos and boil.
 const DRAWN: Array[StringName] = [&"spray_burst", &"pen_slash", &"scribble", &"ink_stamp"]
+## The inks the zine grain breaks into speckle (FxPlayer draws them on its grained child).
+const GRAINED: Array[StringName] = [&"spray_burst", &"glow_pop"]
 ## Shape constants (not tuning: the geometry each effect is made of).
 const PEN_SEGMENTS := 14
 const SCRIBBLE_STEPS := 40
@@ -183,7 +185,8 @@ static func scribble(ci: CanvasItem, d: FxEffectData, u: float, seed: int, at: V
 
 ## Sticker slap (the body clock): lifted off its source and tilted through the wind-up, flung to `at`, squashed flat
 ## on contact (held through the hit-stop), springs to rest; a paper tag with its white die-cut, its ink word and a
-## shadow that shrinks as it lands. Fades out over the end of its own life (the real sticker lies under it).
+## shadow that shrinks as it lands. Fades out over the end of its own life (the real sticker lies under it). With
+## ctx.paint (Callable(ci, at, tilt_deg, lift_px)) the owner's real sticker is drawn instead of the paper tag.
 static func sticker_slap(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, u: float, ctx: Dictionary) -> void:
 	var at: Vector2 = ctx.get("at", Vector2.ZERO)
 	var from: Vector2 = ctx.get("from", at)
@@ -221,6 +224,14 @@ static func sticker_slap(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: floa
 	if FxKit.in_hitstop(p, t):
 		sc = Vector2(1.0 + squash, 1.0 - squash)
 	var alpha: float = _fade(u)
+	var paint: Variant = ctx.get("paint")
+	if paint is Callable and (paint as Callable).is_valid():
+		# the real sticker (its owner draws it: it sets its own transform, so it turns and lifts but does not squash);
+		# gone as the fade starts (the board already shows the result)
+		if alpha >= 1.0:
+			(paint as Callable).call(ci, pos, rad_to_deg(rot), height * d.size_px * 0.3)
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	var size: Vector2 = size_of(d, ctx)
 	var die: float = d.spread_px
 	ci.draw_set_transform(pos + Vector2(3.0, 4.0) + Vector2(6.0, 10.0) * height, rot, sc)
