@@ -221,5 +221,6 @@ static func maker() -> Callable:
 static func map_for(c: BCampaignState, city_seed: int, tiers: int, cfg: BCityConfigData = null, stretch: int = -1) -> BCityMap:
 	var cc: BCityConfigData = cfg if cfg != null else BCityConfigData.shipped()
 	var m: BCityMap = BCityMap.make(city(city_seed), BCityMap.graph_of(c, tiers), cc)
-	m.final_stretch = CityView3D.CONFIG.zr_pz2_on if stretch < 0 else stretch == 1
+	var vc: CityConfig = CityView3D.CONFIG  # read through a var: a const resource's property folds at compile time (a tool flips it)
+	m.final_stretch = vc.zr_pz2_on if stretch < 0 else stretch == 1
 	return m

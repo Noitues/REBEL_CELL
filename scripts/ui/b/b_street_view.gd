@@ -741,7 +741,8 @@ func _place_stage(s: StreetState) -> void:
 
 ## PZ2B: true when the netrun lot draws the street (zr_pz2_on, built on this street's run).
 func lot_active() -> bool:
-	return lot != null and is_instance_valid(lot) and CityView3D.CONFIG.zr_pz2_on
+	var vc: CityConfig = CityView3D.CONFIG  # through a var: CONFIG.x folds at compile time
+	return lot != null and is_instance_valid(lot) and vc.zr_pz2_on
 
 
 ## PZ2B (zr_pz2_on): builds the netrun lot of this street into its city once (CityNetrunLot on NetrunLotSlice of the run's
@@ -774,6 +775,7 @@ func _sync_lot(s: StreetState, vs: Vector2) -> bool:
 		_lot_cur = -2
 		lot.glide(CityNetrunLot.overview_cam(cfg, lot.frame, (def3d.slice as Dictionary).get("rooms", []), lot.spans, rvs), true)
 	if not zooming() and _zoomed_street == "%d/%d/%d" % [s.seed, s.st, s.layers.size()]:
+		lot.hold = 1.0  # landed: the lot IS the street (its band eases the dive in only; the overview stands past the band)
 		var cur: int = BStreetStage.cur_layer(s)
 		if cur != _lot_cur:
 			_lot_cur = cur

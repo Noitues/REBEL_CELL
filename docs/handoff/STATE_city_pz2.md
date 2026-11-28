@@ -1,22 +1,26 @@
-# STATE city (PZ2A), branch port-b/pz2a (base 2dc5ed7d0)
+# STATE city (PZ2A + PZ2B), branch port-b/pz2a
 
-Brief: docs/handoff/playtest/briefs/PZ2A.md (plan PZ2_PLAN.md). Temp: D:/rc_tmp/port_b/pz2a. DECISIONS "2026-11-28 PZ2A".
+Briefs: docs/handoff/playtest/briefs/PZ2A.md, PZ2B.md (plan PZ2_PLAN.md). DECISIONS "PZ2A", "2026-11-28 Designer: the netrun is
+the final stretch ...", "PZ2B". Temp: D:/rc_tmp/port_b/pz2a, D:/rc_tmp/port_b/pz2b. Flag `zr_pz2_on` stays false.
 
-## Done
-- S0 scripts/city3d/netrun_lot_frame.gd (NetrunLotFrame.of_run, to_world / to_stage / along_x / lots_x / xform).
-- S1 scripts/city3d/netrun_lot_slice.gd (NetrunLotSlice.from_run, room_states, window). 240 streets green except PNB1 order
-  (237 of 240 cross: city room seating, test pending, needs a ruling).
-- S2 scripts/city3d/city_netrun_lot.gd (CityNetrunLot: build, band_weight, look, parked_cam, game_def). Hide bit:
-  CityView3D.set_prism_hide / hide_seed / set_lot_band / sun; city_building.gdshader `pz2_lot` + pz2_seed. Config zr_pz2_*.
-- Test tests/unit/test_pz2a_lot.gd (fast, manifest).
-- Capture tools/b_capture/pz2a_capture.tscn (--seed, --out). Sheet D:/rc_tmp/port_b/pz2a/pz2a_sheet.png (seeds 7, 11;
-  `python D:/rc_tmp/port_b/pz2a/sheet.py <cap> <png> 7 11`). Build ~0.7 s, ~11k kit nodes for 3 lots.
+## Done (PZ2B, merged port-campaign-b 5468fb818)
+- Rules: BCityMap.final_stretch + BStreetRun.place_final / final_columns / _under_at (one lot per layer, rows top storey down).
+  Test tests/unit/test_pz2b_final_stretch.gd (fast); test_pz2a_lot runs on the final stretch, PNB1 asserted (0 of 240 cross).
+- Lot: NetrunLotSlice column x + stack_columns; CityNetrunLot window over the columns, overview_cam / focus_cam / focus_cols /
+  blend / glide (MotionSkip passive) / foreground. Config zr_pz2_focus_cols, _focus_k, _fg_m, _fg_pad_m, _room_gap_m.
+- BStreetView: lot / _sync_lot / _drop_lot / _lot_rects / lot_active; plate (shop band) and CityStreetRooms off under the lot;
+  lot foreground flattened; hold weight 1 once landed.
+- Capture tools/b_capture/pz2b_capture.tscn (--seed, --out, --pz2=0|1; flips the flag for its process). Sheet:
+  `python D:/rc_tmp/port_b/pz2b/sheet.py D:/rc_tmp/port_b/pz2b/cap D:/rc_tmp/port_b/pz2b/pz2b_sheet.png 7 11`.
+- perf_flow_probe takes --pz2 (flag on for its run).
 
 ## Open (next agent)
-- Item 5 perf: perf_flow_probe street_idle / street_settle with the flag on vs off: NOT RUN. The flag is not wired into
-  BStreetView yet (the capture tool builds the lot itself); wiring = in BStreetView after _place_stage when zr_pz2_on: build
-  CityNetrunLot on `_city`, hide the plate picture, park the camera.
-- Look: the city's own shop band (CityNetrunPlate shops) stands in front of the kit; the near-side towers block the parked
-  camera on seed 11 (flatten the near side as the plate pose does); the HUD top bar stays in the capture; ground cut for the
-  under section (S5); per-lot grade; neon of the replaced prisms; ink pass.
-- Scale (designer Q in DECISIONS): 60 m lots, one room per lot, 3 lots ~180 m wide: kit detail reads small. Frame 1-2 lots?
+1. Overview framing: obstructed (near side not flattened at ~900 BU eye: check zoom_street.set_flatten's reach / melt band,
+   maybe hide the lot foreground by the lot's own hide bit without the cap); the elevated road band crosses the frame.
+2. Seed 11: the overview and focus cameras look at the ground (frontage side +1 run? check NetrunLotFrame.look / aim height /
+   parked_cam target y vs grade on that run).
+3. Perf A/B: perf_flow_probe street_idle / street_settle with --pz2 vs without: NOT RUN. Settle 16 s -> 26-37 s (27k kit parts
+   for 8 columns): build only the focus window (+ next) or async.
+4. BStreetMotion moves (node zoom, combat pose) still drive the city camera under the lot (not framed by it); PCN1 cine plays on
+   the hidden stage picture. Pen / wall dissolve on 3D rooms = next slice.
+5. Look: very blue cast, kit under-dressing shop signs under grade, HUD top bar in captures.

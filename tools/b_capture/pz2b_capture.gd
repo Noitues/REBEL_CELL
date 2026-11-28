@@ -34,6 +34,7 @@ func _ready() -> void:
 	if pz2:
 		var c: CityConfig = CityView3D.CONFIG
 		c.zr_pz2_on = true  # this run only (the tool's process); the shipped flag stays off
+	print("PZ2BCAP args %s pz2 %s flag %s" % [str(OS.get_cmdline_user_args()), str(pz2), str((CityView3D.CONFIG as CityConfig).get("zr_pz2_on"))])
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	game = load("res://scenes/b/b_game.tscn").instantiate()
 	add_child(game)
@@ -120,7 +121,7 @@ func _run() -> void:
 		get_tree().quit()
 		return
 	if not sv.lot_active():
-		print("PZ2BCAP the lot is not built (run %s)" % str(sv.run.get("run_id", "")))
+		print("PZ2BCAP the lot is not built (run %s, columns %s, stretch %s, city %s, model %s)" % [str(sv.run.get("run_id", "")), str(sv.run.has("columns")), str(gs.city.final_stretch if gs.city != null else null), str(sv._city != null), str(sv._city.model != null if sv._city != null else false)] + " flag %s" % str((CityView3D.CONFIG as CityConfig).get("zr_pz2_on")))
 		get_tree().quit()
 		return
 	var lot: CityNetrunLot = sv.lot

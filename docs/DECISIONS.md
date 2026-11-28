@@ -17224,3 +17224,29 @@ Ruling:
   nodes, moving along as the player advances.
 - Rooms of a column still sit in their row order so the pen links never cross (PNB1 rule); room placement changes as needed (rules).
 Supersedes the compact-block option (A) and the follow-only option (B) of the PZ2A question. Built in PZ2B.
+## 2026-11-28 PZ2B: the netrun on the final stretch of real street (rules + lot + cameras, flag off)
+Round pz2b (branch port-b/pz2a, merged with port-campaign-b 5468fb818). Brief docs/handoff/playtest/briefs/PZ2B.md. `zr_pz2_on` stays false.
+- Rules (item 1, 3): `BCityMap.final_stretch` (set by BCitySource.map_for from the view's zr_pz2_on, or its `stretch` argument;
+  never saved; the caches do not key on it, so it is set right after make). On: BStreetRun.place_final instead of the RC4b
+  placement: the run pick is unchanged (BStreetRun.pick, its seat check now on the final stretch), the columns are the run's
+  last D lots ending at the end lot (end slot, else the site's own frontage lot, else the walk's end; `final_columns`), one lot
+  per layer. A layer's rows (row order = the generator's idx order) go top to bottom: the column building's lowest free storeys
+  (cap as RC4: storey_max, tall buildings tall_room_max_storey), then under the column (road-level room, basement / plaza, lower
+  drop), sorted by the seated box's middle; the running underground share as before. The last layer's node is the end room
+  (_end_room) as before. Measured (campaign 7, 240 streets): 5265 rooms, 36 % under, 0 street fallbacks, 0 short runs, PNB1 no
+  crossing on the real lot (was 237 of 240 in PZ2A; test_pz2a_lot now asserts it, by 2D segment crossing). Flag off = the RC4b
+  rooms bit for bit (every golden; test_pz2b_final_stretch checks off == default). street_run gets "columns" only when on.
+- Lot (item 2): NetrunLotSlice puts a column's rooms on the column lot's x (a wide real building spans several lots) and
+  stacks them without overlap (`stack_columns`, gap zr_pz2_room_gap_m); still only the frontage lots' real prisms as buildings.
+  CityNetrunLot builds the window over all columns.
+- Cameras (item 4): CityNetrunLot.overview_cam (all columns) / focus_cam (current + next, zr_pz2_focus_cols, zr_pz2_focus_k),
+  `glide` eases between (map_camera_ease reused: no new motion entry), MotionSkip.register_passive lands it. BStreetView:
+  overview from the jack-in until the dive lands, then the focus, re-glided on every layer change; rects from the kit rooms.
+- Look (item 5): with the lot on, no shop band (plate cleared), no CityStreetRooms, CityNetrunLot.foreground (prisms > zr_pz2_fg_m
+  in front of the facade within the window + zr_pz2_fg_pad_m) added to the flatten set.
+- Finding: `CityView3D.CONFIG.x` is folded at compile time (a const resource): a tool that flips a config field at runtime
+  is only seen by code that reads it through a var (`var c: CityConfig = CityView3D.CONFIG`). The zr_pz2_on reads do so.
+- Sheet D:/rc_tmp/port_b/pz2b/pz2b_sheet.png (seeds 7, 11). Seed 7 focus framings read as the diorama (two columns, rooms
+  stacked, kit lit). NOT yet right: the overview (eye ~900 BU out: the near side is not flattened, the elevated road band
+  crosses it) and seed 11 (camera on the ground plane: frame look / grade on that run, open). Perf A/B (perf_flow_probe --pz2)
+  not run. Street settle 16 s -> 26-37 s with the lot (27k kit parts for 8 columns): needs the window cut to the focus.
