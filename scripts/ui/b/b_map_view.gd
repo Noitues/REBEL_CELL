@@ -1602,7 +1602,15 @@ func jack_chrome(a: float) -> void:
 ## PZ1: the map lies over the jack's dive (`on`): it takes no input and stands still, its city keeps drawing (and its life
 ## moving); off: its picture whole and its city back on its own camera.
 func jack_overlay(on: bool) -> void:
+	_jack_over = on
 	process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+	if on:
+		_hide_chrome()
+	else:
+		for n: Variant in _jack_hidden:
+			if is_instance_valid(n):
+				(n as CanvasItem).visible = true
+		_jack_hidden.clear()
 	if _city != null and is_instance_valid(_city):
 		_city.process_mode = Node.PROCESS_MODE_ALWAYS if on else Node.PROCESS_MODE_INHERIT
 		if not on and cam != null:
@@ -1614,6 +1622,8 @@ func jack_overlay(on: bool) -> void:
 ## PZ1: the map's city on the jack's dive camera `c`, as its orthographic twin (the same target, heading, pitch and frame
 ## width: the map's own projection, so the first frame of the dive is the map). View only.
 func jack_follow(c: CityIsoCamera) -> void:
+	if _jack_over:
+		_hide_chrome()  # a re-layout while over the dive made it again
 	if _city == null or not is_instance_valid(_city) or c == null:
 		return
 	var o: CityIsoCamera = c.copy()
@@ -1624,6 +1634,19 @@ func jack_follow(c: CityIsoCamera) -> void:
 	if cam != null:
 		o.distance = cam.distance
 	_city.set_iso(o)
+
+
+## PZ1: true while the map lies over the jack's dive; the chrome it hid for it (given back by jack_overlay(false)).
+var _jack_over: bool = false
+var _jack_hidden: Array = []
+
+
+## PZ1: over the dive only the city's picture shows (the chrome stands still on screen while the city moves under it).
+func _hide_chrome() -> void:
+	for ch: Node in get_children():
+		if ch is CanvasItem and not _keep(ch) and (ch as CanvasItem).visible:
+			(ch as CanvasItem).visible = false
+			_jack_hidden.append(ch)
 
 
 ## PZ1: the whole map (its picture and whatever chrome shows) at alpha `a` over the jack's dive.

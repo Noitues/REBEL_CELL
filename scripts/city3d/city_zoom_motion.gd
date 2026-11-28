@@ -104,7 +104,9 @@ static func exit_beats(cfg: CityConfig = null) -> PackedFloat32Array:
 	var c: CityConfig = cfg if cfg != null else CityView3D.CONFIG
 	var e: PackedFloat32Array = entry_beats()
 	var mark: float = e[1] * c.zr_mo_exit_mark_k
-	return PackedFloat32Array([e[2], mark, e[0] + e[1] - mark, beat(&"entry_dive")])
+	# PZ1: the dive back rises to the map's camera (the whole city), as long as the jack-in's dive from it
+	var dive_k: float = c.zr_pz_dive_k if c.zr_pz_on else 1.0
+	return PackedFloat32Array([e[2], mark, e[0] + e[1] - mark, beat(&"entry_dive") * dive_k])
 
 
 ## Seconds of kind `kind` at 1x.

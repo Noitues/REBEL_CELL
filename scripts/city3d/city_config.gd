@@ -2610,16 +2610,18 @@ func tier_for(city_quality: int) -> int:
 ## jack-in's dive starts from the map's own live camera (CityZoomTo.start_pose) and the jack-out's dive back lands on it, so
 ## no cut. The map camera is orthographic; the dive's first pose is the same frame in a perspective lens of `zr_pz_fov0_deg`
 ## (horizontal), narrow enough that the parallax at the switch stays a pixel or two. The map's own picture lies over the
-## street's for the first `zr_pz_in_fade_share` of the dive (jack-in) or the last `zr_pz_out_fade_share` of the dive back
-## (jack-out), its camera following the dive's, and dissolves between the two looks (the same model, the same buildings).
-## The map's chrome (beacons, chips, dock) goes in `zr_pz_chrome_share` of the dive. The dive holds on its first pose until
-## the street's city has built its chunks, at most `zr_pz_hold_frames` frames. Off: the PCN1 city pose and fade.
+## street's while the dive's share is under `zr_pz_in_fade` (x: it starts to dissolve, y: gone; jack-in) or comes back over
+## the dive back's last stretch (`zr_pz_out_fade`, the same shares of the path), its camera following the dive's, and
+## dissolves between the two looks (the same model on the same camera: no building moves). Over the dive only the map's
+## picture shows (its chrome comes back with the jack-out's slap). From the map the dive (and the dive back) runs
+## `zr_pz_dive_k` times entry_dive: the zoom covers the whole city to one street. The dive holds on its first pose until the
+## street's city has built its chunks, at most `zr_pz_hold_frames` frames. Off: the PCN1 city pose and fade.
 @export var zr_pz_on: bool = true
 @export var zr_pz_fov0_deg: float = 1.0
-@export var zr_pz_in_fade_share: float = 0.22
-@export var zr_pz_out_fade_share: float = 0.22
-@export var zr_pz_chrome_share: float = 0.06
-@export var zr_pz_hold_frames: int = 240
+@export var zr_pz_in_fade: Vector2 = Vector2(0.08, 0.22)
+@export var zr_pz_out_fade: Vector2 = Vector2(0.08, 0.22)
+@export var zr_pz_dive_k: float = 2.2
+@export var zr_pz_hold_frames: int = 20
 ## PZ1: the buildings between the dive's eye and the street (PCN1's corridor hide) melt in over `zr_pz_melt_share` of the
 ## dive after the map's picture has gone (and out again before it comes back on the jack-out), not at once.
 @export var zr_pz_melt_share: float = 0.12

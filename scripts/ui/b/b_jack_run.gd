@@ -29,8 +29,8 @@ var _over_seen: bool = false
 
 ## PZ1 (designer playtest 2026-11-28: one continuous zoom, no cut): the map view `map` (in the tree over the street view
 ## `street`) lies over the jack's dive: its own city follows the dive's camera (BMapView.jack_follow, the orthographic twin)
-## and its picture dissolves into the street's over the first zr_pz_in_fade_share of the dive (`jack_in`), or in from the
-## street's over the last zr_pz_out_fade_share of the dive back. The two cities are the same model on the same camera, so no
+## and its picture dissolves into the street's over the dive's first stretch (zr_pz_in_fade, `jack_in`), or in from the
+## street's over the dive back's last (zr_pz_out_fade). The two cities are the same model on the same camera, so no
 ## building moves: only the look changes. The jack-in's overlay ends by itself (map_released); the jack-out's at the switch.
 func map_over(map: Control, street: Control, jack_in: bool) -> void:
 	map_release()
@@ -70,13 +70,13 @@ func _follow() -> void:
 		map_released.emit()
 		return
 	var cfg: CityConfig = CityView3D.CONFIG
-	var w: float = float(_over_street.call("dive_share"))
+	var w: float = float(_over_street.call("dive_share", _over_in))
 	if w >= 0.0:
 		_over_seen = true
 		var c: CityIsoCamera = _over_street.call("city_cam")
 		if c != null:
 			_over_map.call("jack_follow", c)
-		var a: float = CityZoomTo.map_alpha(w, cfg.zr_pz_in_fade_share if _over_in else cfg.zr_pz_out_fade_share)
+		var a: float = CityZoomTo.map_alpha(w, cfg.zr_pz_in_fade if _over_in else cfg.zr_pz_out_fade)
 		_over_map.call("jack_picture", a)
 		if _over_in and a <= 0.0:
 			map_release()

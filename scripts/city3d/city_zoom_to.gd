@@ -239,18 +239,18 @@ static func start_pose(cfg: CityConfig, fin: CityIsoCamera, map_cam: CityIsoCame
 
 
 ## PZ1: the corridor melt (CityZoomStreet.dive_amt) at share `w` of the zoom path: from the map's camera (`from_map`) 0 while
-## the map's picture lies over the dive (`fade_share` of the path: zr_pz_in_fade_share or zr_pz_out_fade_share), up to 1 over
+## the map's picture lies over the dive (`fade`: zr_pz_in_fade or zr_pz_out_fade, gone at its y), up to 1 over
 ## zr_pz_melt_share; 1 from the city pose.
-static func dive_melt(cfg: CityConfig, w: float, from_map: bool, fade_share: float) -> float:
+static func dive_melt(cfg: CityConfig, w: float, from_map: bool, fade: Vector2) -> float:
 	if not from_map or not cfg.zr_pz_on:
 		return 1.0
-	return smoothstep(fade_share, fade_share + maxf(cfg.zr_pz_melt_share, 0.001), w)
+	return smoothstep(fade.y, fade.y + maxf(cfg.zr_pz_melt_share, 0.001), w)
 
 
-## The share of the map's picture over the dive at share `w` of the zoom path (PZ1): 1 on the map's camera, 0 from
-## `fade_share` of the path on (smoothstep).
-static func map_alpha(w: float, fade_share: float) -> float:
-	return 1.0 - smoothstep(0.0, maxf(fade_share, 0.001), w)
+## The share of the map's picture over the dive at share `w` of the zoom path (PZ1): 1 up to `fade.x`, 0 from `fade.y`
+## (smoothstep between).
+static func map_alpha(w: float, fade: Vector2) -> float:
+	return 1.0 - smoothstep(fade.x, maxf(fade.y, fade.x + 0.001), w)
 
 
 ## The camera at `w` (0..1) of the zoom from `start` (start_pose: the city pose or the map's camera) to `fin`

@@ -235,10 +235,10 @@ func _ctx() -> Dictionary:
 ## PZ1: where the jack-out's dive back is on the jack-in's zoom path (CityZoomTo.cam_at's share: 1 on the street pose as it
 ## starts, 0 on the map's camera where it lands); -1 before it.
 func dive_back_share() -> float:
-	if kind != CityZoomMotion.K_EXIT:
-		return -1.0
 	if not playing():
 		return 1.0 - cfg.zr_mo_exit_rise_k if mode == CityZoomMotion.Mode.CITY or mode == CityZoomMotion.Mode.AWAY else -1.0
+	if kind != CityZoomMotion.K_EXIT:
+		return -1.0
 	var x: PackedFloat32Array = CityZoomMotion.exit_beats(cfg)
 	var from: float = x[0] + x[1] + x[2]
 	if t < from:

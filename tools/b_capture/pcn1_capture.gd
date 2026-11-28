@@ -13,6 +13,8 @@ const MAP_SETTLE := 240
 const IDLE_FRAMES := 45
 const STEP_CAP := 900
 const FRAME_STEP := 2
+## PZ1: `--step=N` films every Nth frame (1: every frame, for the continuity curve).
+var frame_step: int = FRAME_STEP
 const LOAD_FRAMES := 3600
 
 var out_dir: String = "user://pcn1_capture"
@@ -32,6 +34,8 @@ func _ready() -> void:
 			campaign_seed = int(a.substr(7))
 		elif a == "--lost=1":
 			lost = true
+		elif a.begins_with("--step="):
+			frame_step = maxi(1, int(a.substr(7)))
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	game = load("res://scenes/b/b_game.tscn").instantiate()
 	add_child(game)
@@ -60,6 +64,8 @@ func _line(step: String) -> String:
 	if v is StreetView and (v as StreetView).motion != null:
 		var m: BStreetMotion = (v as StreetView).motion
 		kind = "%s/%d/%s" % [String(m.kind), int(m.mode), String((v as StreetView).cine.kind) if (v as StreetView).cine != null else ""]
+	var share: String = "%.3f/%.3f" % [(v as StreetView).dive_share(true), (v as StreetView).dive_share(false)] if v is StreetView else "-"
+	kind += "|w=%s|over=%s" % [share, str(game.jack.map_over_on())]
 	return "%s,%d,%.3f,%s,%s,%s,%s" % [step, _n, float(_n) / 30.0, str(game.jacking), str(game.jack.playing()), str(zooming), kind]
 
 
@@ -72,7 +78,7 @@ func _film(step: String) -> void:
 	for i in STEP_CAP:
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
-		if i % FRAME_STEP == 0:
+		if i % frame_step == 0:
 			get_viewport().get_texture().get_image().save_jpg(dir.path_join("f_%04d.jpg" % i), 0.9)
 			_csv.append(_line(step) + ",%d" % i)
 		_n += 1

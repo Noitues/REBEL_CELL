@@ -84,6 +84,8 @@ func start(p_view: CityView3D, p_lot: Vector2i, p_final: CityIsoCamera = null, p
 		view.zoom_street.set_hosts(CityZoomTo.host_keys(view.cfg, view.model, lot))
 	view.set_zoom_rules(true)
 	_total = Motion.seconds_live(DIVE_MOTION) if Motion.camera_moves_allowed() else 0.0
+	if map_cam != null and view.cfg.zr_pz_on:
+		_total *= view.cfg.zr_pz_dive_k  # PZ1: from the whole city's framing down to one street
 	_t = 0.0
 	if _total <= 0.0:
 		_finish()
@@ -98,7 +100,7 @@ func start(p_view: CityView3D, p_lot: Vector2i, p_final: CityIsoCamera = null, p
 ## PZ1: the corridor melt at share `w` (CityZoomTo.dive_melt; 1 when the dive starts on the city pose).
 func _melt(w: float) -> void:
 	if view.zoom_street != null:
-		view.zoom_street.dive_amt = CityZoomTo.dive_melt(view.cfg, w, map_cam != null, view.cfg.zr_pz_in_fade_share)
+		view.zoom_street.dive_amt = CityZoomTo.dive_melt(view.cfg, w, map_cam != null, view.cfg.zr_pz_in_fade)
 
 
 ## The camera for share `w` of the zoom.

@@ -313,9 +313,9 @@ func _process(_d: float) -> void:
 	_lay_room_cam()
 	if map_cam != null and not zooming() and _city != null and _city.zoom_street != null and _city.zoom_street.dive_hide:
 		# PZ1: the jack-out's dive back gives the corridor's buildings back before the map's picture comes over it
-		var w: float = dive_share()
+		var w: float = dive_share(false)
 		if w >= 0.0:
-			_city.zoom_street.dive_amt = CityZoomTo.dive_melt(CityView3D.CONFIG, w, true, CityView3D.CONFIG.zr_pz_out_fade_share)
+			_city.zoom_street.dive_amt = CityZoomTo.dive_melt(CityView3D.CONFIG, w, true, CityView3D.CONFIG.zr_pz_out_fade)
 	# The city's ground lands a little after the view opens: re-seat the camera and the rooms once on it.
 	if _city != null and not _grounded and _city.model != null:
 		_grounded = true
@@ -1612,10 +1612,11 @@ func set_map_cam(c: CityIsoCamera) -> void:
 
 
 ## PZ1: where the street's camera is on the jack's zoom path (0 = the map's camera, 1 = the street pose): the jack-in's dive
-## while it plays (0 while it holds for the city), the jack-out's dive back; -1 outside both.
-func dive_share() -> float:
-	if zooming():
-		return zoom.progress()
+## while it plays (0 while it holds for the city; `jack_in`), the jack-out's dive back (and the map's camera it landed on;
+## not `jack_in`); -1 outside it.
+func dive_share(jack_in: bool = true) -> float:
+	if jack_in:
+		return zoom.progress() if zooming() else -1.0
 	if motion != null:
 		return motion.dive_back_share()
 	return -1.0
