@@ -2675,6 +2675,17 @@ func tier_for(city_quality: int) -> int:
 @export var zr_pz2_fov_deg: float = 18.0
 @export var zr_pz2_frame_k: float = 1.04
 @export var zr_pz2_aim_m: float = 4.0
+## PZ2B (designer 2026-11-28: an overview of the whole netrun on arrival, then a closer framing on the current and the next
+## column, moving along as the player advances): the focus framing holds this many columns, its frame width this share of
+## their rooms' extent (the overview keeps zr_pz2_frame_k).
+@export var zr_pz2_focus_cols: int = 2
+@export var zr_pz2_focus_k: float = 1.3
+## PZ2B (STANDING_RULES: hide every obstacle between camera and subject): a prism whose centre stands more than this far (m)
+## in front of the run's facade, within the lot's window grown by `zr_pz2_fg_pad_m` along the street, is flattened.
+@export var zr_pz2_fg_m: float = 6.0
+@export var zr_pz2_fg_pad_m: float = 60.0
+## PZ2B: the least gap (m) between two rooms stacked in one column (NetrunLotSlice.stack_columns).
+@export var zr_pz2_room_gap_m: float = 0.8
 @export var zr_mm_over_lift_bu: float = 1.0
 @export var zr_mm_gain: float = 2.4
 ## B-106 pass 2: the marks float `zr_mm_float_bu` over the ground (over the roofs, as the advance plate's lime grid), so the

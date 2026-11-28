@@ -104,6 +104,7 @@ static func from_run(cfg: CityConfig, kit: NetrunKitDef, def3d: NetrunKit3dDef, 
 	var deepest: float = 0.0
 	var ids: Array = recs.keys()
 	IdSort.sort_ids(ids)
+	var ups: Dictionary = {}
 	for id: Variant in ids:
 		var rec0: Dictionary = recs[id]
 		if rec0.is_empty():
@@ -130,18 +131,25 @@ static func from_run(cfg: CityConfig, kit: NetrunKitDef, def3d: NetrunKit3dDef, 
 		var rw: float = clampf(hi.x - lo.x, 1.0, cfg.zr_pz2_room_m.x)
 		var rh: float = cfg.zr_pz2_room_m.y
 		var cx: float = (lo.x + hi.x) * 0.5
+		if rec0.has("column"):
+			cx = frame.along_x(float(rec0.get("x_along_bu", 0.0)))  # PZ2B: a column's rooms on its own lot (a wide building spans several)
 		var y0: float = lo.y if up else minf((lo.y + hi.y) * 0.5 - rh * 0.5, -cfg.zr_pz2_grade_eps_m - rh)
 		if cx < 0.0 or cx > frame.length_m:
 			off.append(int(id))  # the site's own building off the run's frontage: not on this lot
 			continue
-		var r := Rect2(cx - rw * 0.5, y0, rw, rh)
-		expect[int(id)] = r
+		expect[int(id)] = Rect2(cx - rw * 0.5, y0, rw, rh)
+		ups[int(id)] = up
+	stack_columns(cfg, s, recs, expect)
+	for id: Variant in ids:
+		if not expect.has(int(id)):
+			continue
+		var r: Rect2 = expect[int(id)]
 		deepest = minf(deepest, r.position.y)
 		px_rooms[int(id)] = Rect2(r.position.x * ppm, -r.end.y * ppm, r.size.x * ppm, r.size.y * ppm)
 		var st: Dictionary = states.get(int(id), {})
 		var row: Dictionary = st.duplicate()
 		row["id"] = int(id)
-		row["up"] = up
+		row["up"] = bool(ups[int(id)])
 		rin.append(row)
 	# every building holds the rooms cut into it (two storeys over the highest), its real height permitting the cap
 	var cap_m: float = 0.0
@@ -170,6 +178,46 @@ static func from_run(cfg: CityConfig, kit: NetrunKitDef, def3d: NetrunKit3dDef, 
 	var inp := {"street_id": String(run.get("run_id", "")), "rooms": rin, "buildings": px_blds, "links": links, "under": [], "bands": bands}
 	var sl: Dictionary = NetrunDioramaBridge.slice_from(res, inp, kit, def3d, {}, _vault_id(s), seed)
 	return {"slice": sl, "frame": frame, "hide": hide, "expect": expect, "res": res, "inp": inp, "cap_m": cap_m, "off": off}
+
+
+## PZ2B: the rooms of each final-stretch column (records carrying "column", BStreetRun.place_final) in row order, top to
+## bottom, without overlap: above grade the lowest room stays and each one over it sits at least zr_pz2_room_gap_m over the
+## one under it; under grade the shallowest stays and each one under it at least the gap under the one over it (the city's
+## room boxes, a whole storey or slot each, can be shorter than the kit's room). `expect` (id -> Rect2, stage m, y up) is
+## changed in place. Pure.
+static func stack_columns(cfg: CityConfig, s: StreetState, recs: Dictionary, expect: Dictionary) -> void:
+	var cols: Dictionary = {}  # column -> [[row, id], ...]
+	for nd in s.nodes():
+		var rec: Dictionary = recs.get(nd.id, {})
+		if not rec.has("column") or not expect.has(nd.id):
+			continue
+		var c: int = int(rec["column"])
+		if not cols.has(c):
+			cols[c] = []
+		(cols[c] as Array).append([nd.row, nd.id])
+	var gap: float = cfg.zr_pz2_room_gap_m
+	for c: Variant in cols:
+		var col: Array = cols[c]
+		col.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]) or (int(a[0]) == int(b[0]) and int(a[1]) < int(b[1])))
+		var above: Array = []
+		var under: Array = []
+		for e: Array in col:
+			if (expect[int(e[1])] as Rect2).position.y >= 0.0:
+				above.append(int(e[1]))
+			else:
+				under.append(int(e[1]))
+		for j in range(above.size() - 2, -1, -1):  # bottom up: each room over the one under it
+			var lo_r: Rect2 = expect[above[j + 1]]
+			var r: Rect2 = expect[above[j]]
+			if r.position.y < lo_r.end.y + gap:
+				r.position.y = lo_r.end.y + gap
+				expect[above[j]] = r
+		for j in range(1, under.size()):  # top down: each room under the one over it
+			var hi_r: Rect2 = expect[under[j - 1]]
+			var r2: Rect2 = expect[under[j]]
+			if r2.end.y > hi_r.position.y - gap:
+				r2.position.y = hi_r.position.y - gap - r2.size.y
+				expect[under[j]] = r2
 
 
 ## Each node's room row for the bridge (as BStreetView._kit_compose writes it): type, name, kind, state (current / next /

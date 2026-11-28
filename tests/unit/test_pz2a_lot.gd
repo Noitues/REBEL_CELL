@@ -21,7 +21,7 @@ func before_all() -> void:
 	_cfg = CityView3D.CONFIG
 	_cs = RngStreams.city_seed_for(CAMPAIGN)
 	_c = BCampaignSession.new_campaign(CAMPAIGN).c
-	_bm = BCitySource.map_for(_c, _cs, BCampaignSession.TIERS)
+	_bm = BCitySource.map_for(_c, _cs, BCampaignSession.TIERS, null, 1)  # PZ2B: the lot is built on the final-stretch rooms
 	_m = CityModel.shared(_cfg, _cs)
 	_kit = load(NetrunKitDef.CONTENT_PATH) as NetrunKitDef
 	_def = CityNetrunLot.game_def()
@@ -117,7 +117,7 @@ func test_every_street_holds_on_its_real_lot() -> void:
 			floor_m = minf(floor_m, float(st["y1"]))
 		var xr: Dictionary = {}
 		for r: Dictionary in sl["rooms"]:
-			xr[int(r["id"])] = (float(r["x0"]) + float(r["x1"])) * 0.5
+			xr[int(r["id"])] = Vector2((float(r["x0"]) + float(r["x1"])) * 0.5, (float(r["y0"]) + float(r["y1"])) * 0.5)
 			if not _inside(sl, r, floor_m):
 				bad_in.append("%d:%s" % [i, str(r["id"])])
 		var dug: Dictionary = sl.duplicate()
@@ -137,10 +137,8 @@ func test_every_street_holds_on_its_real_lot() -> void:
 	assert_gt(streets, STREETS * 3 / 4, "most streets have a run")
 	assert_eq(bad_in, [], "every room inside a building or the under band")
 	assert_eq(bad_leg, [], "every leg truthful")
-	if not bad_x.is_empty():
-		# PZ2A finding: BCityMap.rooms seats a layer's rows on both sides of its anchor lot (odd rows a lot on), not in row
-		# order along the frontage, so the real lot crosses the generator's staircase links; the plate's composer does not
-		pending("PNB1 order on the real lot: %d of %d streets cross (city room seating, needs a ruling)" % [bad_x.size(), streets])
+	# PZ2B: the final stretch seats a layer's rows top storey down to the deepest room on its column lot (PZ2A: 237 of 240 crossed)
+	assert_eq(bad_x, [], "PNB1: no two links between the same layers cross on the real lot")
 	assert_eq(bad_lane, [], "PLU1 NR6: the volumes keep clear of the rooms")
 	assert_gt(hidden, streets, "the replaced frontage prisms are listed")
 
@@ -151,7 +149,8 @@ func test_built_lot_rooms_carry_their_life_and_the_slice_is_seeded() -> void:
 	var again: Dictionary = _lot(0)
 	assert_eq(var_to_str(lot["slice"]).hash(), var_to_str(again["slice"]).hash(), "same street, same slice")
 	var f: NetrunLotFrame = lot["frame"]
-	var wx: Vector2 = f.lots_x(0, _cfg.zr_pz2_lots - 1)
+	var sp: Array[Vector2] = CityNetrunLot.column_spans(f, (lot["run"] as Dictionary).get("columns", []))
+	var wx: Vector2 = CityNetrunLot.hull(sp, 0, 1)  # PZ2B: the first two columns (the first focus framing)
 	var win: Dictionary = NetrunLotSlice.window(lot["slice"], wx.x, wx.y)
 	var kit := NetrunModuleKit.new(_def, _def.seed)
 	var n: int = 0
@@ -194,7 +193,8 @@ func _inside(sl: Dictionary, r: Dictionary, floor_m: float) -> bool:
 	return cover >= (x1 - x0) - 0.05
 
 
-## PNB1: a link pair (a -> b), (c -> d) between the same two layers crosses when a is left of c and b right of d (stage x).
+## PNB1: two links between the same two layers cross when their segments (room centre to room centre, stage m) cross
+## (a shared end room is no crossing).
 func _crosses(s: StreetState, xr: Dictionary) -> bool:
 	var layer_of: Dictionary = {}
 	for li in s.layers.size():
@@ -209,14 +209,16 @@ func _crosses(s: StreetState, xr: Dictionary) -> bool:
 			var k: int = int(layer_of[nd.id])
 			if not by.has(k):
 				by[k] = []
-			(by[k] as Array).append([float(xr[nd.id]), float(xr[b])])
+			(by[k] as Array).append([nd.id, b])
 	for k: Variant in by:
 		var ls: Array = by[k]
 		for i in ls.size():
 			for j in range(i + 1, ls.size()):
 				var p: Array = ls[i]
 				var q: Array = ls[j]
-				if (float(p[0]) - float(q[0])) * (float(p[1]) - float(q[1])) < -0.01:
+				if int(p[0]) == int(q[0]) or int(p[1]) == int(q[1]):
+					continue
+				if Geometry2D.segment_intersects_segment(xr[p[0]], xr[p[1]], xr[q[0]], xr[q[1]]) != null:
 					return true
 	return false
 
