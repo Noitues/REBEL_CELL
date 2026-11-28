@@ -8,6 +8,13 @@
 | number_pop | A ink stamp | 26/16/23 | 31/28/22 | final number legible by 130 ms; settle shorter (whole <= 300 ms); bigger delta "-3"; uneven ink + ghost of old number |
 | press_in | A sticker slap | 27/20/21 | 32/18/28 | corner peels on spring-back, paper shadow on impact; tape ticks short, flash-only on chips; white outline visible on dark |
 
+## Batch E (art/fx2-e @ 6b637814c): all three split; orchestrator calls favour the rules lens, borrow the craft winner's texture
+| family | final | rules (A/B/C) | craft (A/B/C) | fixes to apply when finalizing |
+|---|---|---|---|---|
+| panel_drop | A tape drop (rules tie A/B, craft A) | 26/26/18 | 26/20/23 | tape reads as torn masking tape with a ragged edge on a paper / kraft slip frame (no tape floating on CRT glass); no paper flecks on glass panels; glass panels keep today's glass_panel_enter |
+| notebook_open | A splay (rules A 26 vs C 21; craft C 32 vs A 30) | 26/20/21 | 30/21/32 | C's bounce and crumbs are busier than a Beat; keep A's clean slide-park-splay, borrow C's spine pink fleck and one small settle on landing (no crumbs, no page fan); spine shadow held one frame before the spread lights; 60 ms park |
+| moment_outcome | A ink stamp with B's spray texture (rules A 27 vs B 19: B spells the word in, breaks "final at once") | 27/19/20 | 27/32/28 | the word lands whole at once as a stamp, but its print has B's stencil-spray edge (uneven coverage, cap blobs, drips); owner colour; full-screen wash cut to a thin edge band; everything cleared together so the map is clear after 1.0 s |
+
 ## Batch D (art/fx2-d @ ee164fe37)
 | family | final | rules (A/B/C) | craft (A/B/C) | fixes to apply when finalizing |
 |---|---|---|---|---|
