@@ -1562,19 +1562,28 @@ func _look_snap() -> void:
 	if not cfg.zr_pz_on or map_cam == null or dur <= 0.0 or not BStreetMotion.animates() or _tex == null \
 			or not _tex.visible or _city == null or DisplayServer.get_name() == "headless":
 		return
-	var img: Image = _city.get_texture().get_image()
+	# the last frame on screen (the city's picture through its finish; the finish shader keeps its alpha whole, so the
+	# raw city picture under it could not fade), cut to this view
+	var img: Image = get_viewport().get_texture().get_image()
 	if img == null or img.is_empty():
 		return
+	var vr: Rect2 = get_viewport().get_visible_rect()
+	var k: Vector2 = Vector2(img.get_size()) / vr.size.max(Vector2.ONE)
+	var gr: Rect2 = get_global_rect()
+	var cut := Rect2i(Vector2i((gr.position - vr.position) * k), Vector2i(gr.size * k)).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+	if not cut.has_area():
+		return
+	if cut.size != img.get_size():
+		img = img.get_region(cut)
 	if _snap != null and is_instance_valid(_snap):
 		_snap.queue_free()
 	_snap = TextureRect.new()
 	_snap.name = "PzLookSnap"
 	_snap.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_snap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_snap.expand_mode = _tex.expand_mode
-	_snap.stretch_mode = _tex.stretch_mode
+	_snap.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_snap.stretch_mode = TextureRect.STRETCH_SCALE
 	_snap.texture = ImageTexture.create_from_image(img)
-	_snap.material = _tex.material
 	add_child(_snap)
 	move_child(_snap, _tex.get_index() + 1)
 	_snap_s = dur
