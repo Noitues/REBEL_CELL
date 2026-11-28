@@ -196,7 +196,10 @@ static func _charge(groups: Array[Dictionary], grp: StringName, area: float) -> 
 ## The hole pass: its grid, the biggest bare patch left alone (cells) and the most pieces it adds.
 const HOLE_GRID := Vector2i(16, 20)
 const HOLE_MAX := 7
-const HOLE_PASSES := 14
+const HOLE_PASSES := 24
+## NB2b: the last-resort image of the hole pass shrinks by HOLE_FIT_STEP per try (down to HOLE_FIT_MIN of its size) to fit a thin strip.
+const HOLE_FIT_STEP := 0.85
+const HOLE_FIT_MIN := 0.45
 const SPLATS := 5
 const SCUFFS := 36
 const LABEL_MARGIN := 4.0
@@ -414,7 +417,7 @@ static func _fill_holes(out: Array[Dictionary], rects: Array[Rect2], p_seed: int
 		for gx in HOLE_GRID.x:
 			for gy in HOLE_GRID.y:
 				var cell := Rect2(p_size.x * float(gx) / float(HOLE_GRID.x), p_size.y * float(gy) / float(HOLE_GRID.y), p_size.x / float(HOLE_GRID.x), p_size.y / float(HOLE_GRID.y))
-				if cell.intersects(keep) or not front.intersects(cell) or skip.has(Vector2i(gx, gy)):
+				if cell.intersects(keep.grow(-LABEL_MARGIN * u)) or not front.intersects(cell) or skip.has(Vector2i(gx, gy)):
 					continue
 				var hit: bool = false
 				for e in out:
@@ -473,6 +476,16 @@ static func _fill_holes(out: Array[Dictionary], rects: Array[Rect2], p_seed: int
 			var half: Vector2 = _half_extent(spec["box"], spec["rot"])
 			var pos := Vector2(clampf(mid.x, front.position.x + half.x, front.end.x - half.x), clampf(mid.y, front.position.y + half.y, front.end.y - half.y))
 			var r := Rect2(pos - half, half * 2.0)
+			if float(entry[1]) < 0.0:
+				# NB2b: the thin band above the (higher) label and the strips beside it are narrower than a small image: it shrinks to fit
+				var fit: float = 1.0
+				while r.intersects(keep) and fit > HOLE_FIT_MIN:
+					fit *= HOLE_FIT_STEP
+					spec["s"] = float(spec["s"]) * HOLE_FIT_STEP
+					spec["box"] = (spec["box"] as Vector2) * HOLE_FIT_STEP
+					half = _half_extent(spec["box"], spec["rot"])
+					pos = Vector2(clampf(mid.x, front.position.x + half.x, front.end.x - half.x), clampf(mid.y, front.position.y + half.y, front.end.y - half.y))
+					r = Rect2(pos - half, half * 2.0)
 			if r.intersects(keep):
 				continue
 			spec["pos"] = pos
