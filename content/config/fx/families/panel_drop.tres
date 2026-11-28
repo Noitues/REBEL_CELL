@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="FxFamilyOptions" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_options.gd" id="3_opt"]
+
+[sub_resource type="Resource" id="a_shadow"]
+script = ExtResource("1_fx")
+kind = &"shadow"
+size_px = 14.0
+spread_px = 4.0
+color = Color(0.03, 0.02, 0.06, 0.55)
+
+[sub_resource type="Resource" id="a_tape"]
+script = ExtResource("1_fx")
+kind = &"tape"
+count = 2
+size_px = 64.0
+spread_px = 18.0
+color = Color(0.93, 0.9, 0.78, 0.82)
+color_2 = Color(0.55, 0.5, 0.4, 0.9)
+
+[sub_resource type="Resource" id="opt_a"]
+script = ExtResource("2_ev")
+id = &"panel_drop_a"
+budget_motion = &"panel_drop"
+tier = &"fx_beat"
+impact_ms = 150.0
+settle_ms = 70.0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+reach_px = 56.0
+knock = 4.0
+effects = Array[ExtResource("1_fx")]([SubResource("a_shadow"), SubResource("a_tape")])
+
+[sub_resource type="Resource" id="b_shadow"]
+script = ExtResource("1_fx")
+kind = &"shadow"
+size_px = 6.0
+spread_px = 4.0
+color = Color(0.03, 0.02, 0.06, 0.5)
+
+[sub_resource type="Resource" id="b_streak"]
+script = ExtResource("1_fx")
+kind = &"streak"
+count = 4
+size_px = 3.0
+spread_px = 90.0
+color = Color(0.07, 0.07, 0.07, 0.85)
+
+[sub_resource type="Resource" id="b_fleck"]
+script = ExtResource("1_fx")
+kind = &"fleck"
+count = 8
+size_px = 4.0
+spread_px = 26.0
+cone_deg = 70.0
+color = Color(0.95, 0.93, 0.88, 1)
+color_2 = Color(0.07, 0.07, 0.07, 1)
+
+[sub_resource type="Resource" id="opt_b"]
+script = ExtResource("2_ev")
+id = &"panel_drop_b"
+budget_motion = &"panel_drop"
+tier = &"fx_beat"
+impact_ms = 130.0
+settle_ms = 90.0
+impact_trans = 5
+impact_ease = 1
+shake_px = 2.0
+shake_hz = 28.0
+shake_decay = 22.0
+reach_px = 220.0
+effects = Array[ExtResource("1_fx")]([SubResource("b_shadow"), SubResource("b_streak"), SubResource("b_fleck")])
+
+[sub_resource type="Resource" id="c_shadow"]
+script = ExtResource("1_fx")
+kind = &"shadow"
+size_px = 8.0
+spread_px = 4.0
+color = Color(0.03, 0.02, 0.06, 0.5)
+
+[sub_resource type="Resource" id="c_pin"]
+script = ExtResource("1_fx")
+kind = &"pin"
+size_px = 10.0
+spread_px = 6.0
+color = Color(1, 0.18, 0.55, 1)
+color_2 = Color(1, 1, 1, 1)
+
+[sub_resource type="Resource" id="opt_c"]
+script = ExtResource("2_ev")
+id = &"panel_drop_c"
+budget_motion = &"panel_drop"
+tier = &"fx_beat"
+anticipation_ms = 40.0
+impact_ms = 70.0
+settle_ms = 190.0
+impact_trans = 5
+impact_ease = 1
+shake_hz = 4.5
+shake_decay = 9.0
+reach_px = 26.0
+knock = 8.0
+effects = Array[ExtResource("1_fx")]([SubResource("c_shadow"), SubResource("c_pin")])
+
+[resource]
+script = ExtResource("3_opt")
+family = &"panel_drop"
+variant = &"A"
+options = Array[ExtResource("2_ev")]([SubResource("opt_a"), SubResource("opt_b"), SubResource("opt_c")])
