@@ -247,6 +247,14 @@ static func dive_melt(cfg: CityConfig, w: float, from_map: bool, fade: Vector2) 
 	return smoothstep(fade.y, fade.y + maxf(cfg.zr_pz_melt_share, 0.001), w)
 
 
+## PZ1: the landing hand-over (CityZoomStreet.land_amt) at share `w` of the zoom path: 0 (the dive's corridor hidden) up to
+## zr_pz_land.x, 1 (the landed street's set) from zr_pz_land.y; 0 with zr_pz_on off or an empty window (the PCN1 switch).
+static func land_blend(cfg: CityConfig, w: float) -> float:
+	if not cfg.zr_pz_on or cfg.zr_pz_land.x >= cfg.zr_pz_land.y:
+		return 0.0
+	return smoothstep(cfg.zr_pz_land.x, cfg.zr_pz_land.y, w)
+
+
 ## The share of the map's picture over the dive at share `w` of the zoom path (PZ1): 1 up to `fade.x`, 0 from `fade.y`
 ## (smoothstep between).
 static func map_alpha(w: float, fade: Vector2) -> float:

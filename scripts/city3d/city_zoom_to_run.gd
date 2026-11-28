@@ -101,6 +101,7 @@ func start(p_view: CityView3D, p_lot: Vector2i, p_final: CityIsoCamera = null, p
 func _melt(w: float) -> void:
 	if view.zoom_street != null:
 		view.zoom_street.dive_amt = CityZoomTo.dive_melt(view.cfg, w, map_cam != null, view.cfg.zr_pz_in_fade)
+		view.zoom_street.land_amt = CityZoomTo.land_blend(view.cfg, w)  # PZ1: the landing hands the corridor over
 
 
 ## The camera for share `w` of the zoom.
@@ -152,6 +153,7 @@ func _finish() -> void:
 	if view != null and view.zoom_street != null:
 		view.zoom_street.dive_hide = false
 		view.zoom_street.dive_amt = 1.0
+		view.zoom_street.land_amt = 0.0
 	if view != null and final_cam != null:
 		view.set_iso(final_cam)
 	finished.emit()

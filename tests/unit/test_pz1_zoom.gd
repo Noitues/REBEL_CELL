@@ -122,3 +122,45 @@ func test_the_dive_back_lands_on_the_maps_camera() -> void:
 	if x[3] > 0.0:
 		var mid := CityZoomMotion.cam_at(_cfg, CityZoomMotion.K_EXIT, dive_from + x[3] * 0.5, fin, fin, fin.target, map)
 		_same(mid, CityZoomTo.cam_at(_cfg, land, fin, 1.0 - 0.5 * _cfg.zr_mo_exit_rise_k), "the jack-in's own path backwards")
+
+
+## The landing hands the dive's corridor set over to the landed street's set: 0 before the window, 1 at its end, no step.
+func test_the_landing_hand_over_has_no_step() -> void:
+	assert_eq(CityZoomTo.land_blend(_cfg, 0.0), 0.0)
+	assert_eq(CityZoomTo.land_blend(_cfg, 1.0), 1.0)
+	var prev := 0.0
+	var worst := 0.0
+	for i in STEPS + 1:
+		var l := CityZoomTo.land_blend(_cfg, float(i) / STEPS)
+		assert_true(l >= prev - 0.000001, "land_blend goes back at %d" % i)
+		worst = maxf(worst, l - prev)
+		prev = l
+	assert_lt(worst, 0.01, "land_blend steps")
+
+
+## Each building's melt moves smoothly from the corridor set to the landed set: the two ends equal the two sets alone.
+func test_the_blend_ends_are_the_two_sets() -> void:
+	var hide: int = CityZoomOcclude.Treat.HIDE
+	var flat: int = CityZoomOcclude.Treat.FLATTEN
+	var a := {1: {"treat": hide}, 2: {"treat": hide}, 4: {"treat": flat}}
+	var b := {2: {"treat": hide}, 3: {"treat": hide}, 4: {"treat": hide}}
+	for l: float in [0.0, 1.0]:
+		var cl := {}
+		var amt := {}
+		CityZoomStreet.blend_melts(a, 1.0, b, 1.0, l, cl, amt)
+		var want: Dictionary = a if l == 0.0 else b
+		for n: int in [1, 2, 3, 4]:
+			assert_almost_eq(float(amt[n]), 1.0 if want.has(n) else 0.0, 0.0001, "prism %d at l=%.0f" % [n, l])
+			if want.has(n):
+				assert_eq(int(cl[n]["treat"]), int(want[n]["treat"]), "treat %d at l=%.0f" % [n, l])
+	var last := {}
+	var worst := 0.0
+	for i in 101:
+		var cl := {}
+		var amt := {}
+		CityZoomStreet.blend_melts(a, 1.0, b, 1.0, i / 100.0, cl, amt)
+		for n: int in amt:
+			if last.has(n):
+				worst = maxf(worst, absf(float(amt[n]) - float(last[n])))
+		last = amt
+	assert_lt(worst, 0.021, "a building's melt jumps")

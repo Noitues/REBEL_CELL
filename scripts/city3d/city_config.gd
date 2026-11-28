@@ -2625,6 +2625,10 @@ func tier_for(city_quality: int) -> int:
 ## PZ1: the buildings between the dive's eye and the street (PCN1's corridor hide) melt in over `zr_pz_melt_share` of the
 ## dive after the map's picture has gone (and out again before it comes back on the jack-out), not at once.
 @export var zr_pz_melt_share: float = 0.12
+## PZ1: the dive's landing: over the path's shares `zr_pz_land` (x: starts, y: done) the buildings the dive hides (PCN1's
+## corridor) hand over to the ones the landed street hides (the staged run's set), each melting in or out, so no building
+## pops when the dive lands (the jack-out's dive back plays it in reverse). x >= y: the switch at landing (PCN1).
+@export var zr_pz_land: Vector2 = Vector2(0.8, 0.97)
 @export var zr_mm_over_lift_bu: float = 1.0
 @export var zr_mm_gain: float = 2.4
 ## B-106 pass 2: the marks float `zr_mm_float_bu` over the ground (over the roofs, as the advance plate's lime grid), so the

@@ -216,6 +216,7 @@ func release_city() -> void:
 		_city.zoom_street.set_flatten({})
 		_city.zoom_street.dive_hide = false
 		_city.zoom_street.dive_amt = 1.0
+		_city.zoom_street.land_amt = 0.0
 	if _city.features != null:
 		_city.features.visible = true
 	_city.band_lock = -1
@@ -311,11 +312,13 @@ func _lay_room_cam() -> void:
 
 func _process(_d: float) -> void:
 	_lay_room_cam()
-	if map_cam != null and not zooming() and _city != null and _city.zoom_street != null and _city.zoom_street.dive_hide:
+	if not zooming() and _city != null and _city.zoom_street != null and _city.zoom_street.dive_hide:
 		# PZ1: the jack-out's dive back gives the corridor's buildings back before the map's picture comes over it
 		var w: float = dive_share(false)
 		if w >= 0.0:
-			_city.zoom_street.dive_amt = CityZoomTo.dive_melt(CityView3D.CONFIG, w, true, CityView3D.CONFIG.zr_pz_out_fade)
+			_city.zoom_street.land_amt = CityZoomTo.land_blend(CityView3D.CONFIG, w)  # the landed street's set hands over
+			if map_cam != null:
+				_city.zoom_street.dive_amt = CityZoomTo.dive_melt(CityView3D.CONFIG, w, true, CityView3D.CONFIG.zr_pz_out_fade)
 	# The city's ground lands a little after the view opens: re-seat the camera and the rooms once on it.
 	if _city != null and not _grounded and _city.model != null:
 		_grounded = true
@@ -1543,6 +1546,8 @@ func _on_dive_back() -> void:
 		_plate_key = ""
 	if _city != null and _city.zoom_street != null:
 		_city.zoom_street.dive_hide = true  # PCN1 NR14: as the jack-in's dive, no building between the camera and the street
+		# PZ1: it starts on the landed street's set and hands over to the corridor (the jack-in's landing reversed)
+		_city.zoom_street.land_amt = CityZoomTo.land_blend(CityView3D.CONFIG, 1.0)
 
 
 func _on_zoom_landed() -> void:

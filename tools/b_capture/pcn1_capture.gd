@@ -70,6 +70,18 @@ func _line(step: String) -> String:
 	if ic != null:
 		kind += "|cam=%.1f %.1f %.1f o%.1f f%.2f p%.1f y%.1f s%.3f" % [ic.target.x, ic.target.y, ic.target.z, ic.ortho, ic.fov_deg,
 			ic.pitch_deg, ic.yaw_deg, ic.shift_y]
+	if v is StreetView:
+		# PZ1: what draws the street city (the picture, its viewport, the occluder set)
+		var tx: TextureRect = v.get("_tex") as TextureRect
+		var st: TextureRect = v.get("_stage_tex") as TextureRect
+		var cv: CityView3D = v.get("_city") as CityView3D
+		kind += "|tex=%s a%.2f st=%s a%.2f" % [str(tx.visible) if tx != null else "-", tx.modulate.a if tx != null else -1.0,
+			str(st.visible) if st != null else "-", st.modulate.a if st != null else -1.0]
+		if cv != null:
+			kind += "|vp=%d cov=%s band=%d step=%d" % [cv.render_target_update_mode, str(cv.covered), cv.band_lock, int(cv.get("_render_step"))]
+			if cv.zoom_street != null:
+				kind += "|occ=%s m%.2f l%.2f n%d" % [String(cv.zoom_street.get("_last_key")).left(12), cv.zoom_street.melt,
+					float(cv.zoom_street.get("land_amt")) if cv.zoom_street.get("land_amt") != null else -1.0, cv.zoom_street.classes.size()]
 	return "%s,%d,%.3f,%s,%s,%s,%s" % [step, _n, float(_n) / 30.0, str(game.jacking), str(game.jack.playing()), str(zooming), kind]
 
 
