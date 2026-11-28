@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="FxStampThunk" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="FxFamilyOptions" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
-[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_stamp_thunk.gd" id="3_fam"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_options.gd" id="3_fam"]
 
 [sub_resource type="Resource" id="e1"]
 script = ExtResource("1_fx")

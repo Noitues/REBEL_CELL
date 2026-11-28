@@ -1,8 +1,8 @@
 class_name FxStickerSlap
-extends Resource
+extends RefCounted
 ## ART-FX2 (FX2-A) family 1, sticker_slap: a sticker lands (block, status stamps guard / mark / virus, RETAKEN,
 ## BOUGHT / SOLD, CREW, brief, outcome and crew result stickers, GO / STAY, heat tag). Three options for the critic
-## panel, one FxEventData each in content/config/fx/families/sticker_slap.tres (`variant` picks the one in play):
+## panel, one FxEventData each in content/config/fx/families/sticker_slap.tres (FxFamilyOptions; `variant` picks the one in play):
 ##   A drop: falls from above, its shadow closing in under it, lands flat with a hard squash, comic impact lines,
 ##     back-out settle (zine slap; ease-in fall, expo contact).
 ##   B press: laid by hand like vinyl: unrolls from its top edge, a thumb press, the air bubbles pushed out to the
@@ -31,26 +31,9 @@ const REST_TILT_DEG := 4.0
 const WOBBLE_HALF_TURNS := 3.0
 const FLECK_FALL := 26.0
 
-## The option in play (the critic panel's pick).
-@export var variant: StringName = &"A"
-## One event per option (ids sticker_slap_a / _b / _c).
-@export var options: Array[FxEventData] = []
-
-static var _res: FxStickerSlap = null
-static var _lang: FxConfigData = null
-
-
-## The family's config (loaded from PATH on first use).
-static func config() -> FxStickerSlap:
-	if _res == null:
-		_res = load(PATH) as FxStickerSlap
-	return _res
-
-
-## Uses `res` instead of the file (a lab or a test); null goes back to the file.
-static func use_config(res: FxStickerSlap) -> void:
-	_res = res
-	_lang = null
+## The family's options (the file, FxFamilyOptions; ResourceLoader caches it).
+static func config() -> FxFamilyOptions:
+	return load(PATH) as FxFamilyOptions
 
 
 ## The event id of option `v` (empty: the one in play).
@@ -58,13 +41,13 @@ static func event_id(v: StringName = &"") -> StringName:
 	return StringName("%s_%s" % [FAMILY, String(v if v != &"" else config().variant).to_lower()])
 
 
-## The language the plans are made in: the kit's tiers and this family's options (built, never the loaded file).
+## The language the plans are made in: the kit's tiers and this family's options (built per call, never the loaded
+## file).
 static func lang() -> FxConfigData:
-	if _lang == null:
-		_lang = FxConfigData.new()
-		_lang.tiers = FxKit.config().tiers
-		_lang.events = config().options
-	return _lang
+	var l := FxConfigData.new()
+	l.tiers = FxKit.config().tiers
+	l.events = config().options
+	return l
 
 
 ## The plan of option `v` (empty: the one in play) for `ctx`: FxKit.plan on the family's language.
@@ -87,6 +70,7 @@ static func play(ctx: Dictionary, host: Control, own_input: bool = false, v: Str
 		return null
 	var fp := Player.new()
 	fp.own_input = own_input
+	fp.draw_fn = Callable(FxStickerSlap, &"draw")
 	fp.name = "Fx_%s" % String(event_id(v))
 	host.add_child(fp)
 	fp.start(p, ctx)
@@ -368,8 +352,11 @@ static func _scuff(ci: CanvasItem, d: FxEffectData, u: float, seed: int, ctx: Di
 		ci.draw_line(a, a.lerp(b, lay), _a(d.color, alpha), d.size_px * lerpf(0.7, 1.2, FxKit.h(seed, k, 3)), true)
 
 
-## The family's player: the kit's FxPlayer, drawing this family's kinds beside the kit's.
+## The family's player: the kit's FxPlayer, drawing this family's kinds beside the kit's (through `draw_fn`: the
+## inner class never names its outer one, which would tie the two scripts in a cycle that leaks at exit).
 class Player extends FxPlayer:
+	var draw_fn: Callable
+
 	func _draw_layer(ci: CanvasItem, grained: bool) -> void:
 		if _done:
 			return
@@ -379,4 +366,4 @@ class Player extends FxPlayer:
 				if (kind in FxDrawKit.GRAINED) == grained:
 					FxDrawKit.draw(ci, plan, f, t, ctx)
 			elif not grained:
-				FxStickerSlap.draw(ci, plan, f, t, ctx)
+				draw_fn.call(ci, plan, f, t, ctx)

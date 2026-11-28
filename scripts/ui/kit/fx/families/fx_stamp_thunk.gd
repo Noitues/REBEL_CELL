@@ -1,8 +1,8 @@
 class_name FxStampThunk
-extends Resource
+extends RefCounted
 ## ART-FX2 (FX2-A) family 2, stamp_thunk: an ink stamp hits paper (TAKEN, LOST, HELD, TARGET ACQUIRED, CLEARED, SITE
 ## CLAIMED, INCOMING, CLOSED, SAVED, LEVEL UP, the turn number). Three options for the critic panel, one FxEventData
-## each in content/config/fx/families/stamp_thunk.tres (`variant` picks the one in play):
+## each in content/config/fx/families/stamp_thunk.tres (FxFamilyOptions; `variant` picks the one in play):
 ##   A thunk: the rubber block drops in from big (ease-in), hits, the print is there at once over-inked and its ink
 ##     squeezes out in speckle at the rim; the block's ghost lifts off (one hard beat, 2 px shake).
 ##   B rocker: no drop: a rocker stamp rolls the print on left to right, the ink heavy where it starts and thin where
@@ -31,26 +31,9 @@ const GHOST_PX := 5.0
 const GHOST_DEG := 3.0
 const ROCK_TAIL_INK := 0.62
 
-## The option in play (the critic panel's pick).
-@export var variant: StringName = &"A"
-## One event per option (ids stamp_thunk_a / _b / _c).
-@export var options: Array[FxEventData] = []
-
-static var _res: FxStampThunk = null
-static var _lang: FxConfigData = null
-
-
-## The family's config (loaded from PATH on first use).
-static func config() -> FxStampThunk:
-	if _res == null:
-		_res = load(PATH) as FxStampThunk
-	return _res
-
-
-## Uses `res` instead of the file (a lab or a test); null goes back to the file.
-static func use_config(res: FxStampThunk) -> void:
-	_res = res
-	_lang = null
+## The family's options (the file, FxFamilyOptions; ResourceLoader caches it).
+static func config() -> FxFamilyOptions:
+	return load(PATH) as FxFamilyOptions
 
 
 ## The event id of option `v` (empty: the one in play).
@@ -58,13 +41,13 @@ static func event_id(v: StringName = &"") -> StringName:
 	return StringName("%s_%s" % [FAMILY, String(v if v != &"" else config().variant).to_lower()])
 
 
-## The language the plans are made in: the kit's tiers and this family's options (built, never the loaded file).
+## The language the plans are made in: the kit's tiers and this family's options (built per call, never the loaded
+## file).
 static func lang() -> FxConfigData:
-	if _lang == null:
-		_lang = FxConfigData.new()
-		_lang.tiers = FxKit.config().tiers
-		_lang.events = config().options
-	return _lang
+	var l := FxConfigData.new()
+	l.tiers = FxKit.config().tiers
+	l.events = config().options
+	return l
 
 
 ## The plan of option `v` (empty: the one in play) for `ctx`: FxKit.plan on the family's language.
@@ -86,6 +69,7 @@ static func play(ctx: Dictionary, host: Control, own_input: bool = false, v: Str
 		return null
 	var fp := Player.new()
 	fp.own_input = own_input
+	fp.draw_fn = Callable(FxStampThunk, &"draw")
 	fp.name = "Fx_%s" % String(event_id(v))
 	host.add_child(fp)
 	fp.start(p, ctx)
@@ -316,8 +300,11 @@ static func _double(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, ct
 			print_at(ci, d, ctx, size, at, rot, lerpf(1.0 + float(p["knock"]), 1.0, su), ink, 1.0, 1.2)
 
 
-## The family's player: the kit's FxPlayer, drawing this family's kinds beside the kit's.
+## The family's player: the kit's FxPlayer, drawing this family's kinds beside the kit's (through `draw_fn`: the
+## inner class never names its outer one, which would tie the two scripts in a cycle that leaks at exit).
 class Player extends FxPlayer:
+	var draw_fn: Callable
+
 	func _draw_layer(ci: CanvasItem, grained: bool) -> void:
 		if _done:
 			return
@@ -327,4 +314,4 @@ class Player extends FxPlayer:
 				if (kind in FxDrawKit.GRAINED) == grained:
 					FxDrawKit.draw(ci, plan, f, t, ctx)
 			elif not grained:
-				FxStampThunk.draw(ci, plan, f, t, ctx)
+				draw_fn.call(ci, plan, f, t, ctx)

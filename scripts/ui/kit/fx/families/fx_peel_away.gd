@@ -1,5 +1,5 @@
 class_name FxPeelAway
-extends Resource
+extends RefCounted
 ## ART-FX2 (FX2-A) family 3, peel_away: a sticker or note leaves (discard, status expiry, undo / put back, toasts out,
 ## overlay close, sell tear-out, reward skip). Three options for the critic panel, one FxEventData each in
 ## content/config/fx/families/peel_away.tres (`variant` picks the one in play):
@@ -32,26 +32,9 @@ const TUBE_SHARE := 0.32
 const GHOST_ALPHA := 0.35
 const FIBRE_PX := 6.0
 
-## The option in play (the critic panel's pick).
-@export var variant: StringName = &"A"
-## One event per option (ids peel_away_a / _b / _c).
-@export var options: Array[FxEventData] = []
-
-static var _res: FxPeelAway = null
-static var _lang: FxConfigData = null
-
-
-## The family's config (loaded from PATH on first use).
-static func config() -> FxPeelAway:
-	if _res == null:
-		_res = load(PATH) as FxPeelAway
-	return _res
-
-
-## Uses `res` instead of the file (a lab or a test); null goes back to the file.
-static func use_config(res: FxPeelAway) -> void:
-	_res = res
-	_lang = null
+## The family's options (the file, FxFamilyOptions; ResourceLoader caches it).
+static func config() -> FxFamilyOptions:
+	return load(PATH) as FxFamilyOptions
 
 
 ## The event id of option `v` (empty: the one in play).
@@ -59,13 +42,13 @@ static func event_id(v: StringName = &"") -> StringName:
 	return StringName("%s_%s" % [FAMILY, String(v if v != &"" else config().variant).to_lower()])
 
 
-## The language the plans are made in: the kit's tiers and this family's options (built, never the loaded file).
+## The language the plans are made in: the kit's tiers and this family's options (built per call, never the loaded
+## file).
 static func lang() -> FxConfigData:
-	if _lang == null:
-		_lang = FxConfigData.new()
-		_lang.tiers = FxKit.config().tiers
-		_lang.events = config().options
-	return _lang
+	var l := FxConfigData.new()
+	l.tiers = FxKit.config().tiers
+	l.events = config().options
+	return l
 
 
 ## The plan of option `v` (empty: the one in play) for `ctx`: FxKit.plan on the family's language.
@@ -87,6 +70,7 @@ static func play(ctx: Dictionary, host: Control, own_input: bool = false, v: Str
 		return null
 	var fp := Player.new()
 	fp.own_input = own_input
+	fp.draw_fn = Callable(FxPeelAway, &"draw")
 	fp.name = "Fx_%s" % String(event_id(v))
 	host.add_child(fp)
 	fp.start(p, ctx)
@@ -337,8 +321,11 @@ static func _a(c: Color, a: float) -> Color:
 	return Color(c, c.a * a)
 
 
-## The family's player: the kit's FxPlayer, drawing this family's kinds beside the kit's.
+## The family's player: the kit's FxPlayer, drawing this family's kinds beside the kit's (through `draw_fn`: the
+## inner class never names its outer one, which would tie the two scripts in a cycle that leaks at exit).
 class Player extends FxPlayer:
+	var draw_fn: Callable
+
 	func _draw_layer(ci: CanvasItem, grained: bool) -> void:
 		if _done:
 			return
@@ -348,4 +335,4 @@ class Player extends FxPlayer:
 				if (kind in FxDrawKit.GRAINED) == grained:
 					FxDrawKit.draw(ci, plan, f, t, ctx)
 			elif not grained:
-				FxPeelAway.draw(ci, plan, f, t, ctx)
+				draw_fn.call(ci, plan, f, t, ctx)

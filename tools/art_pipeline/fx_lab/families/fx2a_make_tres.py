@@ -44,7 +44,7 @@ def ev(id_, budget, tier, a, h, i, s, eases, effects, shake=(0.0, 0.0, 0.0), win
 
 
 FAMILIES = {
-    "sticker_slap": ("FxStickerSlap", "res://scripts/ui/kit/fx/families/fx_sticker_slap.gd", [
+    "sticker_slap": ("FxFamilyOptions", "res://scripts/ui/kit/fx/families/fx_family_options.gd", [
         # A drop: fall (quad in) 150, contact (expo out) 50, settle (back out) 100; lift 0.45 of its size, squash 0.16
         ev("sticker_slap_a", "sticker_slap", "fx_beat", 150, 0, 50, 100, [(QUAD, IN), (EXPO, OUT_), (BACK, OUT_)], [
             fx("ss_drop", length=300, size=3.0, spread=70.0, cone=10.0, color=PAPER, color_2=WHITE),
@@ -63,7 +63,7 @@ FAMILIES = {
                color_2=INK, fade=0.4),
         ], reach=1.25, knock=0.35),
     ]),
-    "stamp_thunk": ("FxStampThunk", "res://scripts/ui/kit/fx/families/fx_stamp_thunk.gd", [
+    "stamp_thunk": ("FxFamilyOptions", "res://scripts/ui/kit/fx/families/fx_family_options.gd", [
         # A thunk: block drop (quad in) 120, contact (expo out) 60, lift-off 110; block from 1.6x, contact pop 0.06
         ev("stamp_thunk_a", "psa1_take", "fx_beat", 120, 0, 60, 110, [(QUAD, IN), (EXPO, OUT_), (QUAD, OUT_)], [
             fx("st_thunk", length=290, size=4.0, spread=46.0, cone=7.0, color=INK),
@@ -79,7 +79,7 @@ FAMILIES = {
             fx("st_blots", IMP, FREE, start=0.3, length=200, count=4, size=2.5, spread=12.0, cone=7.0, color=INK),
         ], knock=0.14),
     ]),
-    "peel_away": ("FxPeelAway", "res://scripts/ui/kit/fx/families/fx_peel_away.gd", [
+    "peel_away": ("FxFamilyOptions", "res://scripts/ui/kit/fx/families/fx_family_options.gd", [
         # A flick: corner lift (sine out) 110, flick (quad in) 150; fold 0.6, ends 0.45 of its size
         ev("peel_away_a", "sticker_peel", "fx_beat", 110, 0, 150, 0, [(SINE, OUT_), (QUAD, IN), (QUAD, OUT_)], [
             fx("pa_flick", length=260, size=40.0, spread=90.0, cone=70.0, color=PAPER, color_2=PAPER_ALT),
@@ -94,7 +94,7 @@ FAMILIES = {
             fx("pa_roll", length=300, size=40.0, spread=70.0, cone=25.0, color=PAPER),
         ], reach=0.5),
     ]),
-    "refuse": ("FxRefuse", "res://scripts/ui/kit/fx/families/fx_refuse.gd", [
+    "refuse": ("FxFamilyOptions", "res://scripts/ui/kit/fx/families/fx_family_options.gd", [
         # A wobble: 150 ms, 3 px, 2.5 cycles
         ev("refuse_a", "button_refused", "fx_whisper", 150, 0, 0, 0, [(LIN, IN), (LIN, IN), (LIN, IN)], [
             fx("rf_wobble", length=150, size=3.0, cone=2.5, color=PINK),

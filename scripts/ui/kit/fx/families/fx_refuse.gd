@@ -1,9 +1,9 @@
 class_name FxRefuse
-extends Resource
+extends RefCounted
 ## ART-FX2 (FX2-A) family 4, refuse: the game says no (a card or wedge refused, a place refused, a price refused,
 ## nothing picked, a disabled reason, a move refused). Whisper: short, no debris, no screen shake; the refused piece
 ## itself may move (ctx.shake: its node, put back at the end). Three options for the critic panel, one FxEventData each
-## in content/config/fx/families/refuse.tres (`variant` picks the one in play):
+## in content/config/fx/families/refuse.tres (FxFamilyOptions; `variant` picks the one in play):
 ##   A wobble: the piece shakes its head (a damped side-to-side, like a tag held by one strip of tape) under a pink
 ##     outline that flashes and fades (sine timing).
 ##   B cross: a pink grease-pen X is scrawled over it on twos, two strokes, wobbly line, held, then gone; nothing
@@ -32,26 +32,9 @@ const X_INSET := 0.18
 const STROKE_SHARE := 0.27
 const OUTLINE_PX := 3.0
 
-## The option in play (the critic panel's pick).
-@export var variant: StringName = &"A"
-## One event per option (ids refuse_a / _b / _c).
-@export var options: Array[FxEventData] = []
-
-static var _res: FxRefuse = null
-static var _lang: FxConfigData = null
-
-
-## The family's config (loaded from PATH on first use).
-static func config() -> FxRefuse:
-	if _res == null:
-		_res = load(PATH) as FxRefuse
-	return _res
-
-
-## Uses `res` instead of the file (a lab or a test); null goes back to the file.
-static func use_config(res: FxRefuse) -> void:
-	_res = res
-	_lang = null
+## The family's options (the file, FxFamilyOptions; ResourceLoader caches it).
+static func config() -> FxFamilyOptions:
+	return load(PATH) as FxFamilyOptions
 
 
 ## The event id of option `v` (empty: the one in play).
@@ -59,13 +42,13 @@ static func event_id(v: StringName = &"") -> StringName:
 	return StringName("%s_%s" % [FAMILY, String(v if v != &"" else config().variant).to_lower()])
 
 
-## The language the plans are made in: the kit's tiers and this family's options (built, never the loaded file).
+## The language the plans are made in: the kit's tiers and this family's options (built per call, never the loaded
+## file).
 static func lang() -> FxConfigData:
-	if _lang == null:
-		_lang = FxConfigData.new()
-		_lang.tiers = FxKit.config().tiers
-		_lang.events = config().options
-	return _lang
+	var l := FxConfigData.new()
+	l.tiers = FxKit.config().tiers
+	l.events = config().options
+	return l
 
 
 ## The plan of option `v` (empty: the one in play) for `ctx`: FxKit.plan on the family's language.
@@ -88,6 +71,8 @@ static func play(ctx: Dictionary, host: Control, own_input: bool = false, v: Str
 		return null
 	var fp := Player.new()
 	fp.own_input = own_input
+	fp.draw_fn = Callable(FxRefuse, &"draw")
+	fp.offset_fn = Callable(FxRefuse, &"piece_offset")
 	fp.name = "Fx_%s" % String(event_id(v))
 	host.add_child(fp)
 	fp.start(p, ctx)
@@ -205,10 +190,14 @@ static func _a(c: Color, a: float) -> Color:
 
 
 ## The family's player: the kit's FxPlayer, drawing this family's kinds and moving the refused piece by
-## `piece_offset` (never a screen shake: Whisper has none).
+## `offset_fn` (never a screen shake: Whisper has none). Through Callables: the inner class never names its outer one,
+## which would tie the two scripts in a cycle that leaks at exit.
 class Player extends FxPlayer:
+	var draw_fn: Callable
+	var offset_fn: Callable
+
 	func _apply_shake() -> void:
-		var off: Vector2 = FxRefuse.piece_offset(plan, t)
+		var off: Vector2 = offset_fn.call(plan, t) if offset_fn.is_valid() else Vector2.ZERO
 		for n in _shakes.size():
 			if is_instance_valid(_shakes[n]):
 				_shakes[n].set("position", _rests[n] + off)
@@ -222,4 +211,4 @@ class Player extends FxPlayer:
 				if (kind in FxDrawKit.GRAINED) == grained:
 					FxDrawKit.draw(ci, plan, f, t, ctx)
 			elif not grained:
-				FxRefuse.draw(ci, plan, f, t, ctx)
+				draw_fn.call(ci, plan, f, t, ctx)
