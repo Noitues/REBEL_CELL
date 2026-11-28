@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="FxFamilyOptions" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_options.gd" id="3_opt"]
+
+[sub_resource type="Resource" id="a_spray"]
+script = ExtResource("1_fx")
+kind = &"spray"
+count = 70
+size_px = 9.0
+spread_px = 95.0
+color_2 = Color(0.07, 0.07, 0.07, 1)
+
+[sub_resource type="Resource" id="a_soak"]
+script = ExtResource("1_fx")
+kind = &"soak"
+size_px = 120.0
+color = Color(1, 1, 1, 0.45)
+
+[sub_resource type="Resource" id="opt_a"]
+script = ExtResource("2_ev")
+id = &"moment_outcome_a"
+budget_motion = &"combat_end_hold"
+tier = &"fx_moment"
+anticipation_ms = 110.0
+hitstop_ms = 110.0
+impact_ms = 260.0
+settle_ms = 520.0
+anticipation_trans = 4
+anticipation_ease = 0
+shake_px = 12.0
+shake_hz = 18.0
+shake_decay = 9.0
+effects = Array[ExtResource("1_fx")]([SubResource("a_spray"), SubResource("a_soak")])
+
+[sub_resource type="Resource" id="b_scrim"]
+script = ExtResource("1_fx")
+kind = &"scrim"
+color = Color(0.02, 0.02, 0.05, 0.55)
+
+[sub_resource type="Resource" id="b_spray"]
+script = ExtResource("1_fx")
+kind = &"spray"
+count = 64
+size_px = 3.0
+
+[sub_resource type="Resource" id="b_drip"]
+script = ExtResource("1_fx")
+kind = &"drip"
+count = 9
+size_px = 4.0
+spread_px = 90.0
+
+[sub_resource type="Resource" id="opt_b"]
+script = ExtResource("2_ev")
+id = &"moment_outcome_b"
+budget_motion = &"combat_end_hold"
+tier = &"fx_moment"
+anticipation_ms = 420.0
+hitstop_ms = 70.0
+impact_ms = 120.0
+settle_ms = 450.0
+shake_px = 6.0
+shake_hz = 22.0
+shake_decay = 12.0
+effects = Array[ExtResource("1_fx")]([SubResource("b_scrim"), SubResource("b_spray"), SubResource("b_drip")])
+
+[sub_resource type="Resource" id="c_paste"]
+script = ExtResource("1_fx")
+kind = &"paste"
+count = 40
+size_px = 7.0
+spread_px = 60.0
+color = Color(0.96, 0.95, 0.9, 1)
+
+[sub_resource type="Resource" id="opt_c"]
+script = ExtResource("2_ev")
+id = &"moment_outcome_c"
+budget_motion = &"combat_end_hold"
+tier = &"fx_moment"
+anticipation_ms = 130.0
+hitstop_ms = 120.0
+impact_ms = 200.0
+settle_ms = 550.0
+anticipation_trans = 7
+anticipation_ease = 0
+shake_px = 14.0
+shake_hz = 15.0
+shake_decay = 7.0
+effects = Array[ExtResource("1_fx")]([SubResource("c_paste")])
+
+[resource]
+script = ExtResource("3_opt")
+family = &"moment_outcome"
+variant = &"A"
+options = Array[ExtResource("2_ev")]([SubResource("opt_a"), SubResource("opt_b"), SubResource("opt_c")])

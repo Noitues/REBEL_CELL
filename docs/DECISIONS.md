@@ -17087,3 +17087,16 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
   stream (front first, bowed paths) to the target wedge or the hub. The play keeps its 0.30 s; the bits run on by psa1_overlap (0.45
   of the budget: FxEventData.overlap_motion, plan `end`). Captures D:/rc_tmp/critic/fx/fx1b/ (today | FX1a | FX1b; the FX1a kit
   is checked out from f8f0192b5 for its column, fx_capture.py).
+
+### FX2-E (2026-11-28): panel_drop, notebook_open, moment_outcome, three options each (ART-FX1 FX2)
+- Schema (minimal, new files only): FxFamilyOptions (scripts/ui/kit/fx/families/fx_family_options.gd: family, variant A/B/C,
+  options = three FxEventData read as the family's own parts) and FxFamilyPlayer (fx_family_player.gd: the clock fitted to the
+  budget, tier caps and speed; shake home; MotionSkip). Configs content/config/fx/families/<family>.tres. No FxKit change.
+- Budgets reuse ui_motion entries: panel_drop -> `panel_drop` (0.22 s, Beat), notebook_open -> `page_flip` (0.55 s),
+  moment_outcome -> `combat_end_hold` (held to the Moment's 1.2 s).
+- Break (philosophy "Breaking the defaults"): notebook_open is two Beats in a row (slide up, then the flip, designer spec
+  2026-11-28 item 2.4), so its cap is 2 x the Beat's 300 ms; each beat stays inside one Beat.
+- moment_outcome is once per screen (designer 5A): a second Moment on the same host is refused (end state) until
+  `FxMomentOutcome.clear_screen(host)` (a view rebuilt for a new screen calls it).
+- The notebook draws from stills (the ClosedNotebook cover, the spread's two pages) like PageFlip; the caller shows the real
+  book at the end. Captures D:/rc_tmp/critic/fx/fx2/<family>/ (fam_e_lab on the real map, fam_e_capture.py).
