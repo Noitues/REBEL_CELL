@@ -193,13 +193,14 @@ func look(w: float) -> void:
 
 
 ## The parked camera (the diorama's framing): square on to the frontage at the near-elevation pitch zr_pz2_pitch_deg, a long
-## lens (zr_pz2_fov_deg), framing the window's rooms (`rooms`: the slice's rooms, stage m) with the plate's margin, aimed
+## lens (zr_pz2_fov_deg), framing the window's rooms above grade (`rooms`: the slice's rooms, stage m) with the plate's margin, aimed
 ## zr_pz2_aim_m (out from the facade, over grade). `viewport`: px. Pure.
 static func parked_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, x_win: Vector2, viewport: Vector2) -> CityIsoCamera:
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
 	for r: Dictionary in rooms:
-		if float(r["x1"]) < x_win.x or float(r["x0"]) > x_win.y:
+		# above grade only until S5 cuts the city's ground open in front of the under section (it lids it today)
+		if float(r["x1"]) < x_win.x or float(r["x0"]) > x_win.y or not bool(r.get("up", true)):
 			continue
 		lo = Vector2(minf(lo.x, float(r["x0"])), minf(lo.y, float(r["y0"])))
 		hi = Vector2(maxf(hi.x, float(r["x1"])), maxf(hi.y, float(r["y1"])))

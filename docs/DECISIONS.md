@@ -17172,3 +17172,37 @@ Round pnc1 (branch port-b/pnc1, from bea11f823). Items 2.1, 2.4 (host structure)
 - 2.8 Netrun complete is the corporation's stolen documents: left sheet incident report (letterhead, redaction bars, site, corp voice, intercepted ledger, SKIP, the sells of a full roster); right sheet STOLEN GOODS (non-operative offers) and SUSPECTED CONSPIRATORS (the operative, photo). Moves and rules unchanged.
 - 2.9 HQ: right stack REPAIR (word + wrench only), BUILD, DEPOT / VAULT, CITY SERVICES; WORKSHOP moved up into the old BUILD spot; the ARCHIVE book is a closed notebook at the foot of the screen (title box + word). WEAPON ORDER has no screen entry; the `ws:order` rule stays in the session, unreachable from the HQ (its builder `_build_order` and consts are left unused in b_hq_screen.gd for a cleanup pass). test_s8b_hq_flow updated (order-page assertions replaced by a no-entry test).
 Open: the ARCHIVE cover art peek (title box + word at the foot) is sized by ARCHIVE_PEEK; the cover composition is ART-NB2's.
+## 2026-11-28 PZ2A: the netrun lot built into the real city (PZ2 S0-S2, first look pass)
+Round pz2a (branch port-b/pz2a, from 2dc5ed7d0). Brief docs/handoff/playtest/briefs/PZ2A.md; flag `zr_pz2_on` stays false (game path unchanged).
+- S0 NetrunLotFrame (scripts/city3d): stage metres <-> world BU on the run's frontage: x the viewer's right facing the frontage
+  (look x up, never a mirror), y from the run's first lot's curb grade, z out of the facade; origin on the facade line (the median
+  of the frontage prisms' street-facing front edges) at the run's left end, `zr_pz2_pad_lots` lots past each end. Round trip and
+  node transform tested (test_pz2a_lot).
+- S1 NetrunLotSlice.from_run: the bridge's input from the REAL run: one kit building per city building id on the frontage lots,
+  its span the projection of its base prisms' street-facing front edges (BStreetRooms.front_edge, normal within
+  `zr_pz2_face_min`), storeys from its tallest prism capped at `zr_pz2_storeys` but always two over the rooms cut into it; a
+  sliver under `zr_pz2_min_span_m` is closed by the left building. Rooms where the city put them (BStreetStage.plate_room): the
+  city's room box is a whole lot (60 m) wide, so the kit's room (`zr_pz2_room_m`, 9 x 4.8 m) stands on its centre and floor;
+  above / under grade by the city's placement (an underground room's roof at least `zr_pz2_grade_eps_m` under grade). Then
+  NetrunDioramaBridge.slice_from unchanged (looks, stairwells, shafts, strata, infill, dressing, wear, under dressing, lanes).
+  Rooms the city seats off the frame (only the site's own far building, record "end") are left out ("off").
+  240 streets (campaign 7): every room inside a building or under grade, every open leg truthful, no lane hits, room centres
+  within 0.1 m. **PNB1 order does NOT hold on the real lot: 237 of 240 streets cross** (BCityMap.rooms seats a layer's rows on
+  both lots by its anchor, odd rows a lot on, not in row order along the frontage). Test left `pending`; needs a ruling (seat
+  rows in order along the frontage = a rules change of room placement and its goldens).
+- S2 CityNetrunLot: the diorama's street / under / rooms layers (NetrunDiorama built out of the tree, its environment, camera,
+  key and ink dropped) under the frame's transform, on its own render layer (bit 6), its lights culled to it, the city's sun
+  culled off it, its own key. The replaced prisms: a per-instance bit, the sign of INSTANCE_CUSTOM.z (CityView3D.hide_seed /
+  set_prism_hide, kept over chunk rebuilds like the packed w); city_building.gdshader drops them under the lot's cap height,
+  Bayer by the band weight (`pz2_lot`). The band weight = smoothstep of the eye's distance to the lot over `zr_pz2_band_bu`
+  (the "one more LOD layer"): the kit shows from the first step, the prisms dissolve out.
+- Look pass: CityNetrunLot.parked_cam (square on, `zr_pz2_pitch_deg` 9, long lens `zr_pz2_fov_deg` 18, the window's rooms framed);
+  look() eases the city environment to the diorama street layer's exposure / glow / SSAO / ambient / saturation / contrast by
+  the band weight (tone mapper at the half). Built window: the run's first `zr_pz2_lots` (3) lots.
+- Scale finding (for the designer): the real run is 17 lots x 60 m (1 km), towers to 120+ storeys, one room per lot; the plate
+  composes the same rooms into a ~50 m street. On the real lot the parked camera framing three lots is ~180 m wide, so the
+  kit's metre-scale detail reads about 4-5x smaller than on the plate. Q: frame one or two lots around the current room (the
+  pen then pans), or compress the city's room seating along the street?
+- Not done here (later slices): wall dissolve, pen / stickers on 3D rooms, the ground cut in front of the under section (S5: the
+  under layer is built but the city's ground still lids it), per-lot grade (the kit is flat at the first lot's grade), neon of the
+  replaced prisms (still planned by the city), the ink pass, room life animation ticks.
