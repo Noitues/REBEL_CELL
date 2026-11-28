@@ -1128,6 +1128,22 @@
 		"res://tests/unit/test_fx2b_families.gd": {
 			"seconds": 4.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_fx2_glass_shatter.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fx2_holo_glitch.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fx2_impact_punch.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fx2_wheel_ratchet.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
 		}
 	}
 }

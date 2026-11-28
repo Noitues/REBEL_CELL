@@ -17118,3 +17118,20 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
 
 ### FX3-B (2026-11-28): batch B finalized (ART-FX3)
 - pen_draw_on, code_bits, number_pop, press_in: option A is the only variant left (VERDICTS Batch B fixes applied; losers' ids and notes in docs/handoff/art_fx1/families/<family>.md). Events: pen 11, code_bits 6, number_pop 8, press_in 6 (31), each with tier, budget, ink and timing in content/config/fx/families/<family>.tres (generator gen_family_tres.py). Card play: the sticker holds on the target wedge for the whole 300 ms and the bits run in the 135 ms overlap. number_pop whole <= 250 ms, new number whole by 130 ms. Interpretation: "ring overshoot hidden in the held frame" = the tail stays in the held mark. GIFs and manifest: D:/rc_tmp/critic/fx/fx3/ (manifest_b.tsv); seams: docs/handoff/art_fx1/FX3_b_seams.patch.
+
+### FX3-C (2026-11-28): batch C finalized (ART-FX3; VERDICTS "Batch C")
+- glass_shatter A (FX1b split): crack a frame early, halves gone by 0.4 of the split (~170 ms after the contact), bits 2-2.5 px
+  dead by the end; ours is a tape-and-paper cover that tears (never glass), the corp's stays holo glass. Kept at Punch (triage
+  said Beat for plank / seal, but the approved FX1b look has a 60 ms stop and runs 400 ms > Beat's 300). Events: shatter_plank,
+  shatter_seal, shatter_wall, block_break.
+- impact_punch A (FX1b slam): the soft glow_pop is replaced by `ink_burst` (a die-cut damage-ink burst, cut off whole, sat back
+  along the strike off the number); pink wash ends by 400 ms. Events: attack, hit, health_change, hq_damage. Kept as is:
+  hq_integrity_damage (raid triage "keep").
+- holo_glitch A scan wipe + B's corp-colour blocks riding the front; shreds peel as it passes; the last fade_share (100 ms on a
+  take) holds the clean end state; one-step tear at the contact; ctx.reveal makes it a wipe out. Ten events (seams patch). The
+  raid wipes are a Beat that covers the screen: the transition itself (no stop, no shake) is the break.
+- wheel_ratchet A per-slot hop: lands exactly by 300 ms (no overshoot), a hard-edged tick per slot, C's thunk ring drawn by the
+  ratchet on the real clock (an ink_stamp on twos in an 80 ms settle never shows). BFightPlay K_SPIN reads the curve (seam).
+- FxFamilyOptions holds one event per game event (family, variant, events; FX4 unifies with A / B / E). Stand-in budgets and
+  missing hooks: docs/handoff/art_fx1/FX3_c_seams.patch. Open for FX4: the FX layer blanks for 1-3 frames at the contact
+  (FxPlayer, punch list), so the hit's flash first shows ~130 ms in.
