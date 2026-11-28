@@ -39,25 +39,28 @@ signal tab_requested(tab: String)
 ## WORKSHOP console along the foot, the title over the wheel's corner.
 const STAGE_RECTS := {
 	"CREW": Rect2(0.0, 0.0, 0.235, 1.0),
-	"ORDER": Rect2(0.765, 0.0, 0.235, 0.58),
-	"SERVICES": Rect2(0.765, 0.6, 0.235, 0.4),
+	"REPAIR": Rect2(0.765, 0.0, 0.235, 0.1),
+	"BUILD": Rect2(0.765, 0.115, 0.235, 0.205),
+	"BUILD_R": Rect2(0.765, 0.335, 0.235, 0.205),
+	"SERVICES": Rect2(0.765, 0.555, 0.235, 0.445),
 	"CORE": Rect2(0.25, 0.0, 0.34, 0.48),
 	"TITLE": Rect2(0.25, 0.0, 0.2, 0.06),
-	"REPAIR": Rect2(0.598, 0.125, 0.152, 0.23),
-	"BUILD": Rect2(0.245, 0.48, 0.13, 0.235),
-	"BUILD_R": Rect2(0.465, 0.48, 0.2, 0.235),
-	"WORKSHOP": Rect2(0.245, 0.735, 0.51, 0.265),
+	"WORKSHOP": Rect2(0.245, 0.5, 0.505, 0.33),
 }
+## PNC1 (2.9): the ARCHIVE book at the foot of the screen like the other closed notebooks (only its top shows: the title box and the
+## word), centred under the workshop: its width, the height that shows and its full height (the rest is under the screen's edge).
+const ARCHIVE_BOOK_W := 150.0
+const ARCHIVE_PEEK := 54.0
+const ARCHIVE_BOOK_H := 200.0
 ## The terminals and how each tilts (the far edge faces the core; the console pitches back), and the core's light on
 ## each side's far edge (the cell's pink on the crew's side, cyan on the build side).
 const TILTS := {
 	"CREW": HqTiltFrame.Tilt.FAR_RIGHT,
-	"ORDER": HqTiltFrame.Tilt.FAR_LEFT,
 	"SERVICES": HqTiltFrame.Tilt.FAR_LEFT,
 	"WORKSHOP": HqTiltFrame.Tilt.FAR_TOP,
-	"BUILD": HqTiltFrame.Tilt.FLAT,
-	"BUILD_R": HqTiltFrame.Tilt.FLAT_MIRROR,
-	"REPAIR": HqTiltFrame.Tilt.FLAT_MIRROR,
+	"BUILD": HqTiltFrame.Tilt.FAR_LEFT,
+	"BUILD_R": HqTiltFrame.Tilt.FAR_LEFT,
+	"REPAIR": HqTiltFrame.Tilt.FAR_LEFT,
 }
 ## B9a2: each panel's colour (its frame, rail, board and wire): the crew's side orange, the build and city side cyan,
 ## the workshop yellow, REPAIR the cell's pink. The build and city side (ORDER, SERVICES, BUILD, BUILD_R) is not listed:
@@ -94,7 +97,7 @@ const NEXT_BED := 3.0
 const NEXT_ARC_STEPS := 8
 const NEXT_TAG_SLANT := 8.0
 ## B9a2: REPAIR's service row (its least height, its ring).
-const REPAIR_ROW_H := 96.0
+const REPAIR_ROW_H := 48.0
 const REPAIR_RING := 34.0
 ## The NEXT -> REPAIR connector (B4 / B5): the dash's width, its length and gap (px), its glow (steps, reach px, alpha),
 ## the dot on the NEXT wedge and the socket on the card (radius px), the arrowhead's length and half-width (px).
@@ -319,6 +322,8 @@ var platter_slot: Control = null
 var picked_op: int = -1
 ## The weapon order's picks (the weapon sticker and the star stepper's value); "" = the waiting order's weapon, else the
 ## first orderable weapon.
+## PNC1 (2.9): the ARCHIVE book parked at the foot of the screen.
+var _archive_nb: ClosedNotebook = null
 var order_key: String = ""
 var order_st: int = 1
 var order_star: SpinBox = null
@@ -396,7 +401,7 @@ func refresh() -> void:
 		slot.add_theme_constant_override("separation", 0)
 		_slots[nm] = slot
 	# back to front: the core, the title and the BUILD plates, the console, the terminals, the REPAIR card on top
-	for nm in ["CORE", "BUILD", "BUILD_R", "WORKSHOP", "CREW", "ORDER", "SERVICES", "TITLE", "REPAIR"]:
+	for nm in ["CORE", "WORKSHOP", "BUILD", "BUILD_R", "CREW", "SERVICES", "TITLE", "REPAIR"]:
 		_body.add_child(_slots[nm])
 	_build_root(_slots["CORE"])
 	(_slots["TITLE"] as VBoxContainer).add_child(_title_tab())
@@ -418,8 +423,8 @@ func refresh() -> void:
 	_build_partitions(_slots["BUILD"], _slots["BUILD_R"])
 	_build_workshop(_slots["WORKSHOP"])
 	_build_crew(_slots["CREW"])
-	_build_order(_slots["ORDER"])
 	_build_services(_slots["SERVICES"])
+	_archive_book()
 	# A-198 / B9a2: nothing is disabled: no grade steps the side panels back
 	_lift_small_grey(_body)
 	var link := Control.new()
@@ -547,6 +552,7 @@ func _layout() -> void:
 			if f is HqTiltFrame:
 				(f as HqTiltFrame).set_vp(vp.y - slot.position.y - (f as Control).position.y)
 	_place_motes(vp, sz)
+	_place_archive()
 	var si: Control = _body.find_child("SectorsIntact", false, false) as Control
 	if si != null:
 		# under the title tab, clear of the wheel's rim
@@ -557,36 +563,23 @@ func _layout() -> void:
 		var k: float = _disk.scale.x
 		var to_w: Transform2D = _wires.get_global_transform().affine_inverse() * _body.get_global_transform()
 		# A-197: a trunk to every panel's terminal, each along a lane through the gaps between the panels (left to right
-		# round the rim: CREW, BUILD, NEXT RAID, WORKSHOP, CITY SERVICES, DEPOT / VAULT, WEAPON ORDER)
+		# round the rim: CREW, WORKSHOP, then the right stack REPAIR, BUILD, DEPOT, CITY SERVICES)
 		var rr: Dictionary = {}
-		for nm in ["BUILD", "BUILD_R", "WORKSHOP", "CREW", "ORDER", "SERVICES", "REPAIR"]:
+		for nm in ["BUILD", "BUILD_R", "WORKSHOP", "CREW", "SERVICES", "REPAIR"]:
 			rr[nm] = Rect2((_slots[nm] as Control).position, (_slots[nm] as Control).size)
-		var bl: Rect2 = rr["BUILD"]
-		var br: Rect2 = rr["BUILD_R"]
 		var ws: Rect2 = rr["WORKSHOP"]
-		var lead: float = HqCircuitWires.PLUG.y + PLUG_COL_PAD
-		# the five drop columns in the gap between the two BUILD plates
-		var cols: Array[float] = []
-		for i in PLUG_COLS:
-			cols.append(lerpf(bl.end.x + lead, br.position.x - lead, float(i) / float(PLUG_COLS - 1)))
-		var low_lane: float = (bl.end.y + ws.position.y) * 0.5
-		var crew_lane: float = bl.position.y - PLUG_LANE_LIFT
-		var order_lane: float = ((rr["REPAIR"] as Rect2).end.y + br.position.y) * 0.5
+		var crew_lane: float = (rr["BUILD"] as Rect2).position.y - PLUG_LANE_LIFT
 		var far_l: float = 1.0 - HqTiltFrame.SQUEEZE
-		var rp: Rect2 = rr["REPAIR"]
-		# B9a2: REPAIR's trunk leaves the rim under the panel's foot, runs across and climbs into it
 		var core_px: float = PLATTER_SIZE.x * 0.5 * k
-		var foot: float = rp.end.y + HqCircuitWires.PLUG.y + REPAIR_TRUNK_CLEAR - vp.y
-		var rep_a: float = acos(clampf(foot / maxf(1.0, core_px), 0.0, 1.0))
+		# PNC1 (2.9): the right side is a stack (REPAIR, BUILD, DEPOT, CITY SERVICES): each plugs in at its near edge, level with its middle
 		var plugs: Array = [
 			_plug_at(to_w, Vector2((rr["CREW"] as Rect2).position.x + (rr["CREW"] as Rect2).size.x * far_l, crew_lane), Vector2.RIGHT, crew_lane, NAN, "CREW"),
-			_plug_at(to_w, Vector2(bl.end.x, bl.get_center().y), Vector2.RIGHT, bl.get_center().y, cols[0], "BUILD"),
-			_plug_at(to_w, Vector2(cols[2], ws.position.y), Vector2.UP, ws.position.y - HqCircuitWires.PLUG.y, cols[2], "WORKSHOP"),
-			_plug_at(to_w, Vector2((rr["SERVICES"] as Rect2).position.x + (rr["SERVICES"] as Rect2).size.x * HqTiltFrame.SQUEEZE, low_lane), Vector2.LEFT, low_lane, cols[3], "SERVICES"),
-			_plug_at(to_w, Vector2(br.position.x, br.get_center().y), Vector2.LEFT, br.get_center().y, cols[4], "BUILD_R"),
-			_plug_at(to_w, Vector2((rr["ORDER"] as Rect2).position.x + (rr["ORDER"] as Rect2).size.x * HqTiltFrame.SQUEEZE, order_lane), Vector2.LEFT, order_lane, NAN, "ORDER"),
-			_plug_at(to_w, Vector2(rp.get_center().x, rp.end.y), Vector2.DOWN, NAN, NAN, "REPAIR", rep_a),
+			_plug_at(to_w, Vector2(ws.get_center().x, ws.position.y), Vector2.UP, ws.position.y - HqCircuitWires.PLUG.y, ws.get_center().x, "WORKSHOP"),
 		]
+		for nm in ["REPAIR", "BUILD", "BUILD_R", "SERVICES"]:
+			var pr: Rect2 = rr[nm]
+			var lane: float = pr.get_center().y
+			plugs.append(_plug_at(to_w, Vector2(pr.position.x + pr.size.x * HqTiltFrame.SQUEEZE, lane), Vector2.LEFT, lane, NAN, nm))
 		_wires.set_core(to_w * vp, core_px, plugs)
 		# the board in each panel is brightest where its wire enters
 		var ins: Dictionary = {}
@@ -1412,9 +1405,9 @@ func _repair_card(row: VBoxContainer) -> void:
 	var K: TakeoverContent = gs.K
 	var why: Dictionary = gs.ws_why("repair", "")
 	var pv := _frame(row, "REPAIR", tr("REPAIR"), PRIMARY, "", PRIMARY, "a")
-	var b := _service(pv, BHqWhy.tr_fmt(TextDb.mark("PATCH +%d"), [K.lv("repairAmt")]),
-		BHqWhy.tr_fmt(TextDb.mark("restore %d corrupted sector of /root"), [K.lv("repairAmt")]), &"", K.lv("repairCost"), "ws:repair",
-		why, "", REPAIR_ROW_H, SVC_TITLE_STEP, UiTheme.BODY, true)
+	# PNC1 (2.9): REPAIR is a small panel: the word and its icon (the wrench), nothing else but the price
+	(pv.get_child(0) as Control).visible = false
+	var b := _service(pv, tr("REPAIR"), "", &"", K.lv("repairCost"), "ws:repair", why, "", REPAIR_ROW_H, SVC_TITLE_STEP, UiTheme.BODY, true)
 	b.name = "RepairCard"
 	b.set_meta("words", tr("REPAIR"))
 	UiTip.note(b, tr("REPAIR") if why.is_empty() else BHqWhy.text(why))
@@ -2267,14 +2260,45 @@ func _build_crew(col: VBoxContainer) -> void:
 		_build_bench_rows(inner, sel)
 		_build_restation(inner, sel)
 		_build_talents(inner, sel)
-	var doors := HBoxContainer.new()
-	doors.add_theme_constant_override("separation", UiTheme.SP_XS)
-	pv.add_child(doors)
-	var door_list: Array = [[tr("ARCHIVE"), BWorkshopScreen.TAB_DOSSIER, StatIcon.RANK, Palette.NEON_VIOLET, "T"]]
+	# PNC1 (2.9): the ARCHIVE book left the crew panel for the foot of the screen (`_archive_book`)
 	if not gs.paired():  # PRS1 HQ9: RECRUIT leaves the HQ (recruits are a netrun-complete reward); the page's golden campaigns keep it
-		door_list.push_front([tr("RECRUIT"), BWorkshopScreen.TAB_RECRUIT, StatIcon.PLUS, Palette.ROUTE_ELITE, ""])
-	for d in door_list:
-		doors.add_child(_door(String(d[0]), String(d[1]), d[2], d[3], String(d[4])))
+		var doors := HBoxContainer.new()
+		doors.add_theme_constant_override("separation", UiTheme.SP_XS)
+		pv.add_child(doors)
+		doors.add_child(_door(tr("RECRUIT"), BWorkshopScreen.TAB_RECRUIT, StatIcon.PLUS, Palette.ROUTE_ELITE, ""))
+
+
+## PNC1 (2.9): the ARCHIVE as a closed notebook parked at the bottom of the screen like the other books (only its top shows: the black
+## band, the title box and the word; the rest is under the screen's edge). A press slides it up and the archive opens (the screen
+## the BGame shows for `tab_requested`).
+func _archive_book() -> void:
+	var nb := ClosedNotebook.new(tr("ARCHIVE"), NotebookCoverArt.STYLE_ARCHIVE)
+	nb.name = "Door_ARCHIVE"
+	nb.fit(Vector2(ARCHIVE_BOOK_W, ARCHIVE_BOOK_H), DOOR_COVER_WORD * 2.0)
+	nb.rotation_degrees = 0.0
+	nb.pivot_offset = Vector2.ZERO
+	UiTip.note(nb, tr("ARCHIVE"))
+	nb.pressed.connect(func() -> void:
+		nb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var up: Tween = Motion.run(&"pcn2_nb_rise", nb, ^"position:y", nb.position.y - (ARCHIVE_BOOK_H - ARCHIVE_PEEK))
+		if up == null:
+			tab_requested.emit(BWorkshopScreen.TAB_DOSSIER)
+		else:
+			up.finished.connect(func() -> void: tab_requested.emit(BWorkshopScreen.TAB_DOSSIER), CONNECT_ONE_SHOT))
+	add_child(nb)
+	_archive_nb = nb
+	_place_archive()
+
+
+## Parks the ARCHIVE book: centred under the workshop, its top ARCHIVE_PEEK px above the screen's bottom edge.
+func _place_archive() -> void:
+	if _archive_nb == null or not is_instance_valid(_archive_nb):
+		return
+	var ws: Control = _slots.get("WORKSHOP") as Control
+	var cx: float = size.x * 0.5
+	if ws != null and _body != null:
+		cx = _body.position.x + ws.position.x + ws.size.x * 0.5
+	_archive_nb.position = Vector2(roundf(cx - ARCHIVE_BOOK_W * 0.5), size.y - ARCHIVE_PEEK)
 
 
 ## PTH1 HQ7: an empty crew place: a dotted outline the size of a polaroid with a BOT icon (a robot head) in it.

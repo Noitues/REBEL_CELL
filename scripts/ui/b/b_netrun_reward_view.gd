@@ -1,23 +1,37 @@
 class_name BNetrunRewardView
 extends BView
-## PRS1 (HQ9, designer 2026-11-24): the netrun-complete reward page, in the notebook style (PNA1 pieces, PTD1 post-its). A claimed
-## netrun ends here: the open book shows what the cell can take (BCampaignSession.roll_netrun_reward: a recruit, a new implant, an
-## implant upgrade, a raid weapon, a raid / game-wide upgrade; never single stickers), each a taped piece with its price and a TAKE
-## sticker (greyed when the cell cannot pay), and SKIP closes the page. Intents: `nr:take:N`, `nr:skip`. View only.
+## PRS1 (HQ9, designer 2026-11-24) / PNC1 (2.8, designer 2026-11-28): the netrun-complete reward page. It is no composition notebook: it is
+## the corporation's stolen documents laid on the desk. LEFT sheet: the corporation's incident report on the incursion it just suffered
+## (letterhead, redaction bars, the site, what was taken, in the corporation's voice, short), with the cell's intercepted ledger and SKIP.
+## RIGHT sheet: the stolen goods list (the weapons and upgrades the cell can take, each with its price and TAKE) and the suspected
+## conspirators (the operatives on offer, with their photos). Moves as before (BCampaignSession.roll_netrun_reward: always an operative;
+## a full roster asks to sell one; skip): intents `nr:take:N`, `nr:skip`, `sell:ID`. View only.
 
 const BOOK_W := 1080.0
 const BOOK_H := 560.0
-const PAGE_PAD := Vector2(26.0, 20.0)
-const ROW_H := 138.0
-const ROW_TOP := 74.0
+const SHEET_W := 520.0
+const SHEET_GAP := 40.0
+const SHEET_TOP := 8.0
+const SHEET_TILT := 0.8
+const PAD := Vector2(26.0, 20.0)
+const ROW_H := 108.0
+const OP_ROW_H := 150.0
 const PHOTO_W := 96.0
 const CHIP_DIE := 58.0
-const NOTE_SIZE := Vector2(200.0, 92.0)
-const TEXT_X := 236.0
+const NOTE_SIZE := Vector2(190.0, 84.0)
+const TEXT_X := 226.0
 const PEN_PX := 16
-const HEAD_PX := 30
+const HEAD_PX := 26
 const TAKE_PX := 18.0
 const SKIP_PX := 16.0
+const MONO_PX := 14
+## The letterhead band's height, the redaction bar's height, the report's paper and the corporation's ink.
+const BAND_H := 52.0
+const BAR_H := 13.0
+const REPORT_PAPER := Palette.PAPER
+const CORP_INK := Palette.HQ_SLATE
+const REDACT := Palette.INK
+const STAMP_INK := Palette.NET_CYAN
 
 var look: BOpsLook = BOpsLook.shared()
 var _stage: Control = null
@@ -57,40 +71,118 @@ func _rebuild() -> void:
 	_stage.size = Vector2(BOOK_W, BOOK_H)
 	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stage)
-	var book: NotebookBook = NotebookPieces.book(Vector2.ZERO, BOOK_H)
-	_stage.add_child(book)
-	_left(book.left_page)
-	var offers: Array = gs.c.nr
-	for i in offers.size():
-		_row(book.right_page, i, offers[i])
+	var left: Control = _sheet("ReportSheet", Vector2(0.0, SHEET_TOP), REPORT_PAPER, -SHEET_TILT)
+	var right: Control = _sheet("GoodsSheet", Vector2(SHEET_W + SHEET_GAP, SHEET_TOP), Palette.NOTE_PAPER, SHEET_TILT)
+	_report(left)
+	_goods(right)
 	_place()
 
 
-## The left page: the heading, what the cell holds, and SKIP.
-func _left(pg: Control) -> void:
+## One sheet of paper on the desk: a plain control (so its tilt holds) with a soft shadow and the paper under its content.
+func _sheet(nm: String, at: Vector2, paper: Color, tilt_deg: float) -> Control:
+	var s := Control.new()
+	s.name = nm
+	s.position = at
+	s.size = Vector2(SHEET_W, BOOK_H - SHEET_TOP * 2.0)
+	s.pivot_offset = s.size * 0.5
+	s.rotation_degrees = tilt_deg
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.draw.connect(func() -> void:
+		s.draw_rect(Rect2(Vector2(6.0, 9.0), s.size), Color(Palette.SHADOW, 0.55))
+		s.draw_rect(Rect2(Vector2.ZERO, s.size), paper)
+		s.draw_rect(Rect2(Vector2.ZERO, s.size), Color(Palette.INK, 0.25), false, 1.0))
+	_stage.add_child(s)
+	return s
+
+
+## A typed line in the corporation's mono face.
+func _typed(t: String, px: int, w: float, ink: Color = CORP_INK) -> Label:
+	var l: Label = BRewardLook.text(t, Palette.mono(), px, ink, true)
+	l.custom_minimum_size.x = w
+	l.size.x = w
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+## A black redaction bar `w` px wide.
+func _bar(w: float) -> ColorRect:
+	var b := ColorRect.new()
+	b.name = "Redaction"
+	b.color = REDACT
+	b.size = Vector2(w, BAR_H)
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return b
+
+
+## The name of the site just taken (the street's site), or a plain word.
+func _site_name() -> String:
 	var c: BCampaignState = gs.c
-	var head: Label = NotebookPieces.pen(tr("NETRUN COMPLETE"), HEAD_PX)
-	head.name = "Header"
-	head.position = PAGE_PAD
-	var sw: ColorRect = NotebookPieces.highlight(Vector2(head.size.x + 24.0, head.size.y * 0.8), 0, -1.2)
-	sw.position = head.position + Vector2(-8.0, head.size.y * 0.15)
-	pg.add_child(sw)
+	if c.street != null:
+		var nm: String = String(c.site(String(c.street.site_id)).get("name", ""))
+		if nm != "":
+			return nm.to_upper()
+	return tr("THE SITE")
+
+
+## LEFT: the corporation's incident report, then the cell's intercepted ledger (credits, crew) and the way out (SKIP; the sells of a
+## full roster).
+func _report(pg: Control) -> void:
+	var c: BCampaignState = gs.c
+	var w: float = pg.size.x - PAD.x * 2.0
+	# the letterhead: the corporation's band with a mark and its division, the report's number line
+	var band := Control.new()
+	band.name = "Letterhead"
+	band.size = Vector2(pg.size.x, BAND_H)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	band.draw.connect(func() -> void:
+		band.draw_rect(Rect2(Vector2.ZERO, band.size), CORP_INK)
+		var m := Vector2(PAD.x + 14.0, band.size.y * 0.5)
+		band.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -14), m + Vector2(14, 0), m + Vector2(0, 14), m + Vector2(-14, 0)]), STAMP_INK)
+		band.draw_circle(m, 5.0, REPORT_PAPER))
+	pg.add_child(band)
+	var corp: Label = BRewardLook.text(tr("CORPORATE SECURITY DIVISION"), Palette.display(), UiTheme.font_px(UiTheme.LABEL), REPORT_PAPER)
+	corp.name = "CorpName"
+	corp.position = Vector2(PAD.x + 40.0, BAND_H * 0.5 - corp.size.y * 0.5)
+	band.add_child(corp)
+	var y: float = BAND_H + 16.0
+	var head: Label = _typed(tr("INCIDENT REPORT // CONFIDENTIAL"), MONO_PX + 2, w, STAMP_INK)
+	head.name = "ReportHeader"
+	head.position = Vector2(PAD.x, y)
 	pg.add_child(head)
-	var y: float = PAGE_PAD.y + head.size.y + 22.0
-	for ln in [tr("The site is ours. Take one thing from the haul, or leave it."), "%s %d" % [tr("CREDITS"), c.credits],
-			"%s %d / %d" % [tr("CREW"), c.crew.size(), gs.roster_cap()]]:
-		var l: Label = NotebookPieces.pen(String(ln), PEN_PX + 2, pg.size.x - PAGE_PAD.x * 2.0)
-		l.position = Vector2(PAGE_PAD.x, y)
+	y += head.size.y + 10.0
+	var lines: Array[String] = [
+		tr("SUBJECT: unauthorized incursion, %s.") % _site_name(),
+		tr("The intruders crossed the perimeter and took the building apart room by room. Our ICE did not hold."),
+		tr("Everything of value in the building has been taken. The inventory is attached."),
+		tr("The persons named in the attached list are suspected conspirators. Treat them as hostile."),
+	]
+	for n in lines.size():
+		var l: Label = _typed(lines[n], MONO_PX, w)
+		l.name = "ReportLine_%d" % n
+		l.position = Vector2(PAD.x, y)
 		pg.add_child(l)
-		y += l.size.y + 10.0
+		y += l.size.y + 6.0
+		if n == 1 or n == 2:
+			var bar: ColorRect = _bar(w * (0.55 if n == 1 else 0.8))  # the corporation blacks out what it will not admit
+			bar.position = Vector2(PAD.x, y)
+			pg.add_child(bar)
+			y += BAR_H + 8.0
+	# the cell's intercepted ledger, in the same typed hand
+	y += 10.0
+	var ledger: Label = _typed("%s: %s %d  %s %d / %d" % [tr("INTERCEPTED LEDGER"), tr("CREDITS"), c.credits, tr("CREW"), c.crew.size(), gs.roster_cap()],
+		MONO_PX, w, CORP_INK.lightened(0.2))
+	ledger.name = "Ledger"
+	ledger.position = Vector2(PAD.x, y)
+	pg.add_child(ledger)
+	y += ledger.size.y + 8.0
 	if c.crew.size() >= gs.roster_cap():
 		# PRS2: the roster is full: a new operative needs a place, so the page offers to sell one (the offer itself stays)
-		var full: Label = NotebookPieces.pen(tr("ROSTER FULL. Sell an operative to make room, or skip."), PEN_PX, pg.size.x - PAGE_PAD.x * 2.0)
+		var full: Label = _typed(tr("ROSTER FULL. Sell an operative to make room, or skip."), MONO_PX, w, CORP_INK)
 		full.name = "RosterFull"
-		full.position = Vector2(PAGE_PAD.x, y)
+		full.position = Vector2(PAD.x, y)
 		pg.add_child(full)
 		y += full.size.y + 8.0
-		var col_w: float = (pg.size.x - PAGE_PAD.x * 2.0) * 0.5
+		var col_w: float = w * 0.5
 		for n in c.crew.size():
 			var o: BOperativeState = c.crew[n]
 			var sell: VerbSticker = BVerb.sticker("%s +%d" % [tr("SELL %s") % o.cs.to_upper(), gs.sell_price(o)], VerbSticker.Fill.WHITE, SKIP_PX - 2.0)
@@ -100,14 +192,39 @@ func _left(pg: Control) -> void:
 			var who: String = o.cs.to_upper()
 			var price: int = gs.sell_price(o)
 			sell.pressed.connect(func() -> void: _ask_sell(who, price, sm))
-			BVerb.seat(sell, Vector2(PAGE_PAD.x + col_w * (n % 2) + 4.0, y + 44.0 * (n / 2)), Vector2(col_w - 12.0, 40.0))
+			BVerb.seat(sell, Vector2(PAD.x + col_w * (n % 2) + 4.0, y + 44.0 * (n / 2)), Vector2(col_w - 12.0, 40.0))
 			pg.add_child(sell)
 	var skip: VerbSticker = BVerb.sticker(tr("SKIP"), VerbSticker.Fill.WHITE, SKIP_PX)
 	skip.name = "Move_nr_skip"
 	skip.set_meta("move", "nr:skip")
 	skip.pressed.connect(func() -> void: intent.emit("nr:skip"))
-	BVerb.seat(skip, Vector2(PAGE_PAD.x, pg.size.y - 90.0), Vector2(150.0, 54.0))
+	BVerb.seat(skip, Vector2(PAD.x, pg.size.y - 80.0), Vector2(150.0, 54.0))
 	pg.add_child(skip)
+
+
+## RIGHT: the stolen goods list (every offer that is not an operative), then the suspected conspirators (the operatives).
+func _goods(pg: Control) -> void:
+	var offers: Array = gs.c.nr
+	var y: float = PAD.y
+	var head: Label = BRewardLook.text(tr("STOLEN GOODS"), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
+	head.name = "GoodsHeader"
+	head.position = Vector2(PAD.x, y)
+	pg.add_child(head)
+	y += head.size.y + 10.0
+	for i in offers.size():
+		if String((offers[i] as Dictionary)["kind"]) != "op":
+			_row(pg, i, offers[i], y, ROW_H)
+			y += ROW_H
+	y += 6.0
+	var ch: Label = BRewardLook.text(tr("SUSPECTED CONSPIRATORS"), Palette.display(), UiTheme.font_px(UiTheme.LABEL), Palette.INK)
+	ch.name = "ConspiratorsHeader"
+	ch.position = Vector2(PAD.x, y)
+	pg.add_child(ch)
+	y += ch.size.y + 8.0
+	for i in offers.size():
+		if String((offers[i] as Dictionary)["kind"]) == "op":
+			_row(pg, i, offers[i], y, OP_ROW_H)
+			y += OP_ROW_H
 
 
 ## PRS3: a SELL press asks first; only SELL on the post-it sends the move.
@@ -117,12 +234,12 @@ func _ask_sell(who: String, price: int, move: String) -> void:
 	BSellConfirm.open(self, who, price).accepted.connect(func() -> void: intent.emit(move))
 
 
-## One offer on the right page: its taped piece, its words, its price and TAKE.
-func _row(pg: Control, i: int, e: Dictionary) -> void:
+## One offer (number `i` of the offer list) on the right sheet at `y`: its taped piece, its words, its price and TAKE.
+func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> void:
 	var row := Control.new()
 	row.name = "Offer_%d" % i
-	row.position = Vector2(PAGE_PAD.x, ROW_TOP + ROW_H * i)
-	row.size = Vector2(pg.size.x - PAGE_PAD.x * 2.0, ROW_H - 8.0)
+	row.position = Vector2(PAD.x, y)
+	row.size = Vector2(pg.size.x - PAD.x * 2.0, h - 8.0)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pg.add_child(row)
 	var kind: String = String(e["kind"])
@@ -158,16 +275,20 @@ func _row(pg: Control, i: int, e: Dictionary) -> void:
 			title = tr("UPGRADE")
 			sub = _upgrade_word(id)
 	var tx: float = TEXT_X if kind != "imp" and kind != "impup" else TEXT_X + 6.0
-	var t1: Label = NotebookPieces.pen(title, PEN_PX + 4, row.size.x - tx - 130.0)
-	t1.position = Vector2(tx, 14.0)
+	if kind == "op":
+		tx = PHOTO_W + 28.0
+	elif kind != "imp" and kind != "impup":
+		tx = NOTE_SIZE.x + 24.0
+	var t1: Label = NotebookPieces.pen(title, PEN_PX + 2, row.size.x - tx - 110.0)
+	t1.position = Vector2(tx, 10.0)
 	row.add_child(t1)
-	var t2: Label = NotebookPieces.pen(sub, PEN_PX, row.size.x - tx - 130.0)
-	t2.position = Vector2(tx, 14.0 + t1.size.y + 2.0)
+	var t2: Label = NotebookPieces.pen(sub, PEN_PX, row.size.x - tx - 110.0)
+	t2.position = Vector2(tx, 10.0 + t1.size.y + 2.0)
 	row.add_child(t2)
 	var price: int = int(e["price"])
 	var pr: Label = NotebookPieces.pen("%d %s" % [price, tr("CR")], PEN_PX + 2)
 	pr.name = "Price"
-	pr.position = Vector2(tx, 14.0 + t1.size.y + t2.size.y + 10.0)
+	pr.position = Vector2(tx, 10.0 + t1.size.y + t2.size.y + 8.0)
 	row.add_child(pr)
 	var take: VerbSticker = BVerb.sticker(tr("TAKE"), VerbSticker.Fill.YELLOW, TAKE_PX)
 	take.name = "Move_nr_take_%d" % i
@@ -177,7 +298,7 @@ func _row(pg: Control, i: int, e: Dictionary) -> void:
 		UiTip.note(take, tr("Roster full: sell an operative.") if kind == "op" and gs.c.crew.size() >= gs.roster_cap() else tr("Not enough credits."))
 	var mv: String = "nr:take:%d" % i
 	take.pressed.connect(func() -> void: intent.emit(mv))
-	BVerb.seat(take, Vector2(row.size.x - 80.0, row.size.y * 0.5 - 4.0), Vector2(124.0, 50.0))
+	BVerb.seat(take, Vector2(row.size.x - 100.0, row.size.y * 0.5 - 20.0), Vector2(110.0, 46.0))
 	row.add_child(take)
 
 
