@@ -98,6 +98,9 @@ var _free: bool = false
 var _arming: bool = false
 ## PTE1 MF1: the SLAP STACK notebook is open (the deck pages over the pegboard); a rebuild keeps the armed UPGRADE (`_keep_arm`).
 var _book_open: bool = false
+## PNC1 (2.4): the SLAP STACK was opened by a press on its closed cover (it slides up and folds open through the notebook stage), and the stage.
+var _book_anim: bool = false
+var _book_stage: NotebookStage = null
 var _keep_arm: bool = false
 ## The selected deck sticker (its group key "k|up", "" = none) and the roll's kind filter (FILTER_ALL = every kind).
 var _sel: String = ""
@@ -258,6 +261,15 @@ func _open_book(on: bool) -> void:
 		_arming = false
 		_keep_arm = false
 	_rebuild()
+
+
+## Closes the open SLAP STACK (its CLOSE sticker): through the stage's close motion when the book opened through it.
+func _close_book() -> void:
+	if _book_stage != null and is_instance_valid(_book_stage) and _book_stage.state == NotebookStage.State.OPEN:
+		_book_stage.closed.connect(func() -> void: _open_book(false), CONNECT_ONE_SHOT)
+		_book_stage.close()
+		return
+	_open_book(false)
 
 
 ## True when roll group key `ck` ("k|up") is an un-upgraded sticker.
@@ -641,7 +653,9 @@ func _counter() -> void:
 	nb.name = "SlapStackNotebook"
 	nb.fit(BOOK_SIZE, BOOK_WORD)
 	nb.position = BOOK_AT
-	nb.pressed.connect(func() -> void: _open_book(true))
+	nb.pressed.connect(func() -> void:
+		_book_anim = true
+		_open_book(true))
 	ctr.add_child(nb)
 
 
@@ -672,7 +686,7 @@ func _book(op: BOperativeState) -> void:
 	var close: VerbSticker = BVerb.sticker(tr("CLOSE"), VerbSticker.Fill.BLUE)
 	close.name = "BookClose"
 	BVerb.seat(close, Vector2(ROLL.end.x - CLOSE_SLOT.x, UiTheme.SP_XS), CLOSE_SLOT)
-	close.pressed.connect(func() -> void: _open_book(false))
+	close.pressed.connect(_close_book)
 	page.add_child(close)
 	var capt: int = UiTheme.font_px(UiTheme.CAPTION)
 	var tx: float = ROLL.end.x - CLOSE_SLOT.x - UiTheme.SP_S
@@ -700,6 +714,21 @@ func _book(op: BOperativeState) -> void:
 	_strip.size = STRIP.size
 	page.add_child(_strip)
 	_fill_strip()
+	_book_stage = null
+	if _book_anim:
+		_book_anim = false
+		# PNC1 (2.4): the closed book slides up from the counter, parks over the pegboard and opens folded back to one page
+		var home_cover := ClosedNotebook.new(tr("SLAP STACK"))
+		home_cover.fit(BOOK_SIZE, BOOK_WORD)
+		home_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		home_cover.focus_mode = Control.FOCUS_NONE
+		var stage := NotebookStage.new()
+		var rest := Rect2(COUNTER.position + BOOK_AT, BOOK_SIZE)
+		stage.attach(home_cover, cover, NotebookStage.style_of(&"SLAP_STACK_SHOP"), rest,
+			Rect2(BOOK.position + (BOOK.size - BOOK_SIZE) * 0.5, BOOK_SIZE))
+		add_child(stage)
+		_book_stage = stage
+		stage.open()
 
 
 ## The sticker roll: a horizontal scroll of a two-row grid on the backing paper, one sticker per kind and upgrade level.

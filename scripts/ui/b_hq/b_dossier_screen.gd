@@ -28,12 +28,12 @@ const HEAD_H := 44.0
 const FOOT_H := 40.0
 ## One entry's cell by kind (px): a photo / sticker needs height for its name, a post-it and a chip are low.
 const CELL_PHOTO := Vector2(180.0, 290.0)
-const CELL_STICKER := Vector2(118.0, 150.0)
+const CELL_STICKER := Vector2(150.0, 140.0)
 const CELL_POST := Vector2(140.0, 88.0)
-const CELL_CHIP := Vector2(180.0, 176.0)
+const CELL_CHIP := Vector2(196.0, 212.0)
 ## The photo's width, the sticker's box, the post-it's size inside its cell, the chip's die (px), the rule post-it's width.
 const PHOTO_W := 140.0
-const STICKER_BOX := Vector2(104.0, 118.0)
+const STICKER_BOX := Vector2(132.0, 96.0)  # PNC1 (2.5): the fight hand's sticker box (BFightView.CARD) at 1.12, so the die-cut is not stretched
 const POST_SIZE := Vector2(124.0, 52.0)
 const CHIP_DIE := 92.0
 const RULE_W := 210.0
@@ -44,6 +44,8 @@ const POST_CHARS := 70
 ## The pen note under an operative's photo: its rule cut to this many characters.
 const NOTE_CHARS := 34
 const DIVIDER_A := 0.55
+## PNC1 (2.5): the gap (px) a cell keeps from the pink margin line.
+const MARGIN_CLEAR := 10.0
 
 ## The kind shown, the spread's page, the entry whose rule shows (-1 = none).
 var kind: String = KIND_OPERATIVES
@@ -141,9 +143,20 @@ static func cell_of(k: String, r: Dictionary = {}) -> Vector2:
 	return CELL_POST
 
 
+## PNC1 (2.5): the x span [from, to] (px in the page) a page's cells may use: inside the page's padding and clear of the pink
+## vertical margin lines (the left page's runs near its right edge, the right page's near its left edge).
+static func x_span(page_size: Vector2, left: bool) -> Vector2:
+	var nb := NotebookLook.shared()
+	var line: float = nb.margin_x + nb.margin_gap + MARGIN_CLEAR
+	if left:
+		return Vector2(PAGE_PAD.x, page_size.x - line)
+	return Vector2(line, page_size.x - PAGE_PAD.x)
+
+
 ## How many cells of `cell` px a page of `page_size` px holds: [columns, rows].
-static func grid_of(page_size: Vector2, cell: Vector2) -> Vector2i:
-	var room := Vector2(page_size.x - PAGE_PAD.x * 2.0, page_size.y - PAGE_PAD.y * 2.0 - HEAD_H - FOOT_H)
+static func grid_of(page_size: Vector2, cell: Vector2, left: bool = true) -> Vector2i:
+	var span: Vector2 = x_span(page_size, left)
+	var room := Vector2(span.y - span.x, page_size.y - PAGE_PAD.y * 2.0 - HEAD_H - FOOT_H)
 	return Vector2i(maxi(1, floori(room.x / cell.x)), maxi(1, floori(room.y / cell.y)))
 
 
@@ -153,12 +166,14 @@ func pages(k: String) -> Array:
 	var out: Array = []
 	var rs: Array = rows(k)
 	var nb := NotebookLook.shared()
-	var lp := Vector2(nb.gutter_x - nb.gutter_gap - nb.page_inset.x, BOOK_H - nb.page_inset.y * 2.0)
-	var rp := Vector2(BOOK_W - nb.page_inset.x - nb.gutter_x - nb.gutter_gap, lp.y)
+	# PNC1 (2.5): the spine is in the middle, both splayed pages the same size
+	var half: float = nb.book_rect.size.x * 0.5
+	var lp := Vector2(half - nb.gutter_gap - nb.page_inset.x, BOOK_H - nb.page_inset.y * 2.0)
+	var rp := lp
 	var i: int = 0
 	while i < rs.size():
 		var cell: Vector2 = cell_of(k, rs[i])
-		var g: Vector2i = grid_of(lp if out.size() % 2 == 0 else rp, cell)
+		var g: Vector2i = grid_of(lp if out.size() % 2 == 0 else rp, cell, out.size() % 2 == 0)
 		var cap: int = g.x * g.y
 		var c: int = 0
 		while i + c < rs.size() and c < cap and cell_of(k, rs[i + c]) == cell:
@@ -197,7 +212,7 @@ func _build_page(p: Control) -> void:
 		b.pressed.connect(func() -> void: show_kind(kk))
 		p.add_child(b)
 		x += TAB_SLOT.x + TAB_GAP
-	_book = NotebookPieces.book(BOOK_AT, BOOK_H)
+	_book = NotebookPieces.book(BOOK_AT, BOOK_H, true)
 	p.add_child(_book)
 	var rs: Array = rows(kind)
 	var pgs: Array = pages(kind)
@@ -211,13 +226,15 @@ func _build_page(p: Control) -> void:
 			continue
 		var pg: Dictionary = pgs[pi]
 		var c: Vector2 = pg["cell"]
-		var g: Vector2i = grid_of(page.size, c)
+		var g: Vector2i = grid_of(page.size, c, side == 0)
+		var span: Vector2 = x_span(page.size, side == 0)
+		var x0: float = span.x + (span.y - span.x - g.x * c.x) * 0.5  # the grid centred between the margin lines
 		for n in int(pg["count"]):
 			var at: int = int(pg["from"]) + n
-			var origin := Vector2(PAGE_PAD.x + (n % g.x) * c.x, PAGE_PAD.y + HEAD_H + (n / g.x) * c.y)
+			var origin := Vector2(x0 + (n % g.x) * c.x, PAGE_PAD.y + HEAD_H + (n / g.x) * c.y)
 			page.add_child(_entry(rs[at], at, origin, c))
 		if kind == KIND_IMPLANTS or kind == KIND_OPERATIVES:
-			page.add_child(_dividers(g, c))
+			page.add_child(_dividers(g, c, x0))
 			page.move_child(page.get_child(page.get_child_count() - 1), 0)
 	_foot(p)
 	_rule = null
@@ -328,6 +345,8 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
 			pick(i))
 	cell.add_child(hit)
+	if kind == KIND_IMPLANTS:
+		cell.move_child(hit, 0)  # PNC1 (2.6): behind the post-its, so a "1/2" flip arrow takes its own press
 	return cell
 
 
@@ -350,17 +369,17 @@ func _post(r: Dictionary, c: Vector2, idx: int, tilt: float) -> Control:
 
 
 ## Pen divider lines between the cells of a `g` grid of `c` px cells (cells drawn over them).
-func _dividers(g: Vector2i, c: Vector2) -> Control:
+func _dividers(g: Vector2i, c: Vector2, x0: float = PAGE_PAD.x) -> Control:
 	var d := Control.new()
 	d.name = "Dividers"
 	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	d.size = Vector2(PAGE_PAD.x * 2.0 + g.x * c.x, PAGE_PAD.y + HEAD_H + g.y * c.y + 8.0)
+	d.size = Vector2(x0 + PAGE_PAD.x + g.x * c.x, PAGE_PAD.y + HEAD_H + g.y * c.y + 8.0)
 	d.draw.connect(func() -> void:
 		var ink := Color(NotebookPieces.PEN, DIVIDER_A)
 		for x in range(1, g.x):
-			d.draw_line(Vector2(PAGE_PAD.x + x * c.x - 4.0, PAGE_PAD.y + HEAD_H), Vector2(PAGE_PAD.x + x * c.x - 4.0, PAGE_PAD.y + HEAD_H + g.y * c.y), ink, 1.4, true)
+			d.draw_line(Vector2(x0 + x * c.x - 4.0, PAGE_PAD.y + HEAD_H), Vector2(x0 + x * c.x - 4.0, PAGE_PAD.y + HEAD_H + g.y * c.y), ink, 1.4, true)
 		for y in range(1, g.y):
-			d.draw_line(Vector2(PAGE_PAD.x, PAGE_PAD.y + HEAD_H + y * c.y - 4.0), Vector2(PAGE_PAD.x + g.x * c.x, PAGE_PAD.y + HEAD_H + y * c.y - 4.0), ink, 1.4, true))
+			d.draw_line(Vector2(x0, PAGE_PAD.y + HEAD_H + y * c.y - 4.0), Vector2(x0 + g.x * c.x, PAGE_PAD.y + HEAD_H + y * c.y - 4.0), ink, 1.4, true))
 	return d
 
 

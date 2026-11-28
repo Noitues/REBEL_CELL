@@ -153,22 +153,29 @@ static func _tape(chip: Rect2, d: BImplantData, key: int) -> Control:
 	var words: PackedStringArray = tags(d)
 	var y: float = chip.position.y + chip.size.y * (0.5 + TAPE_DROP)
 	var w: float = chip.size.x * TAPE_W
-	var px: int = maxi(8, int(TAPE_H * 0.72))
-	var font: Font = Palette.hand()
 	for i in words.size():
-		var strip := Control.new()
-		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		strip.size = Vector2(w, TAPE_H)
-		strip.pivot_offset = strip.size * 0.5
+		var strip: Control = tag_strip(words[i], Vector2(w, TAPE_H), TAPE_TILT * _jitter(key, 5 + i * 2))
 		strip.position = Vector2(chip.position.x + (chip.size.x - w) * 0.5, y + i * TAPE_STEP)
-		strip.rotation = deg_to_rad(TAPE_TILT * _jitter(key, 5 + i * 2))
-		var word: String = words[i]
-		strip.draw.connect(func() -> void:
-			var r := Rect2(Vector2.ZERO, strip.size)
-			strip.draw_rect(r, Palette.NOTE_TAPE)
-			strip.draw_rect(r, Color(Palette.INK, TAPE_EDGE * 0.4), false, 1.0)
-			var tw: float = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-			strip.draw_string(font, Vector2((r.size.x - tw) * 0.5, (r.size.y + font.get_ascent(px) - font.get_descent(px)) * 0.5),
-				word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.INK))
 		holder.add_child(strip)
 	return holder
+
+
+## PNC1 (2.7): the tag sticker everywhere a tag is shown (IM2): a strip of masking tape `size` px with `word` on it in black ink,
+## turned `tilt_deg`. The implant chips, the operative page's traits and the like all use this one.
+static func tag_strip(word: String, size: Vector2, tilt_deg: float) -> Control:
+	var strip := Control.new()
+	strip.name = "TagStrip"
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.size = size
+	strip.pivot_offset = size * 0.5
+	strip.rotation = deg_to_rad(tilt_deg)
+	var px: int = maxi(8, int(size.y * 0.72))
+	var font: Font = Palette.hand()
+	strip.draw.connect(func() -> void:
+		var r := Rect2(Vector2.ZERO, strip.size)
+		strip.draw_rect(r, Palette.NOTE_TAPE)
+		strip.draw_rect(r, Color(Palette.INK, TAPE_EDGE * 0.4), false, 1.0)
+		var tw: float = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		strip.draw_string(font, Vector2((r.size.x - tw) * 0.5, (r.size.y + font.get_ascent(px) - font.get_descent(px)) * 0.5),
+			word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.INK))
+	return strip

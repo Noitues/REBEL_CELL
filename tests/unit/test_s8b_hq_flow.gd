@@ -112,19 +112,15 @@ func test_locked_buys_read_the_price_and_no_stock_pickers() -> void:
 	assert_eq(screen.find_children("*", "OptionButton", true, false).size(), 0, "no stock OptionButton")
 
 
-func test_order_then_a_second_order_is_refused() -> void:
+## PNC1 (2.9, designer 2026-11-28): WEAPON ORDER has no screen entry (the rule stays in the session, unreachable from the HQ).
+func test_weapon_order_has_no_screen_entry() -> void:
 	var g := _map_session(3)
 	g.c.credits = 9999
 	_mount(g)
-	# HQ3: the order picker is weapon chips (OrderWeapon_*) and a star stepper, not an OptionButton / SpinBox
-	assert_true(screen.orderable_keys().size() > 0, "the workshop lists orderable weapons")
-	assert_not_null(screen.find_child("OrderWeapon_" + String(screen.orderable_keys()[0]), true, false), "a chip per orderable weapon")
-	var r: Dictionary = _press("ws:order")
-	assert_true(bool(r["ok"]), "an order with credits goes through: %s" % str(r))
-	assert_false((gs.c.up["order"] as Dictionary).is_empty(), "the order waits for the next raid")
-	var r2: Dictionary = _press("ws:order")
-	assert_false(bool(r2["ok"]), "one order at a time")
-	assert_true(screen.note.contains("waiting"), "the second order says why: %s" % screen.note)
+	assert_false(BHqScreen.STAGE_RECTS.has("ORDER"), "no ORDER slot on the stage")
+	assert_null(screen.find_child("Panel_ORDER", true, false), "no WEAPON ORDER panel")
+	assert_null(screen.find_child("OrderChips", true, false), "no order chips")
+	assert_false(screen.buttons.has("ws:order"), "no ORDER button")
 
 
 func test_a_talent_is_picked_at_the_aftermath() -> void:
@@ -196,8 +192,6 @@ func test_a8_repair_card_next_raid_and_polaroids() -> void:
 	assert_not_null(screen.find_child("NextMark", true, false), "the NEXT wedge is bracketed")
 	assert_not_null(screen.find_child("NextTag", true, false), "with its NEXT tag")
 	assert_null(screen.find_child("Panel_NEXTRAID", true, false), "PTH1 HQ6: no NEXT RAID panel")
-	var r: Dictionary = _press("ws:order")
-	assert_true(bool(r["ok"]), "an order goes through: %s" % str(r))
 	for o in gs.c.crew:
 		var pol: Control = screen.find_child("Crew_%d" % o.id, true, false) as Control
 		assert_not_null(pol, "%s has a polaroid" % o.cs)
@@ -219,37 +213,7 @@ func test_round2_order_pages_tapes_and_crew_row() -> void:
 	g.c.credits = 9999
 	_mount(g)
 	await get_tree().process_frame
-	var keys: Array = screen.orderable_keys()
-	var per: int = BHqScreen.ORDER_COLS * BHqScreen.ORDER_ROWS
-	var chips: GridContainer = screen.find_child("OrderChips", true, false) as GridContainer
-	assert_not_null(chips, "the order page")
-	assert_eq(chips.get_child_count(), mini(per, keys.size()), "one page of stickers")
-	assert_eq(screen.find_children("*", "ScrollContainer", true, false).filter(func(n: Node) -> bool: return chips.is_ancestor_of(n) or n.is_ancestor_of(chips)).size(), 0,
-		"the order pages, it does not scroll")
-	for lb in chips.find_children("Title2", "Label", true, false):
-		assert_eq((lb as Label).text_overrun_behavior, TextServer.OVERRUN_NO_TRIMMING, "a name is never trimmed: %s" % (lb as Label).text)
-		assert_false((lb as Label).clip_text, "a name is never clipped: %s" % (lb as Label).text)
 	var sel: BOperativeState = g.c.crew[0]
-	var lean: Array = g.cr.starter_weapon_bias.get(sel.cls, [])
-	var seen_rest: bool = false
-	for k in keys:
-		var carries: bool = lean.has(k) or (g.RK.weapons[k] as BWeaponData).starter_bias_classes.has(sel.cls)
-		if not carries:
-			seen_rest = true
-		assert_false(carries and seen_rest, "the picked operative's class weapons come first (%s)" % k)
-	var page: Label = screen.find_child("OrderPage", true, false) as Label
-	assert_not_null(page, "the page count in the head")
-	if keys.size() > per:
-		(screen.find_child("OrderNext", true, false) as Button).pressed.emit()
-		var chips2: GridContainer = screen.find_child("OrderChips", true, false) as GridContainer
-		assert_not_null(chips2.find_child("OrderWeapon_" + String(keys[per]), false, false), "> shows the next page")
-		assert_true((screen.find_child("OrderPage", true, false) as Label).text.begins_with("2"), "page 2")
-		(screen.find_child("OrderPrev", true, false) as Button).pressed.emit()
-	await get_tree().process_frame
-	var pick: Control = screen.find_child("PickedChip", true, false) as Control
-	if pick != null:
-		var tile: Control = screen.find_child("OrderWeapon_" + screen.order_key, true, false) as Control
-		assert_true(tile.get_global_rect().grow(1.0).encloses(pick.get_global_rect()), "PICKED stands inside its tile")
 	assert_null(screen.find_child("CorruptTape_0", true, false), "A-198: no CORRUPTED tapes (the glitch says it)")
 	# B3 / B5: REPAIR HQ heads CITY SERVICES (the card does one thing)
 	var svc: Control = screen.find_child("Panel_SERVICES", true, false) as Control
@@ -310,15 +274,6 @@ func test_round4_grid_names_ordered_chip() -> void:
 	var view: Rect2 = screen.get_viewport_rect()
 	for p in screen.find_children("Panel_*", "PanelContainer", true, false):
 		assert_true(view.grow(1.0).encloses((p as Control).get_global_rect()), "%s stays on screen" % p.name)
-	assert_null(screen.find_child("OrderedChip", true, false), "nothing ordered: no ORDERED chip")
-	var r: Dictionary = _press("ws:order")
-	assert_true(bool(r["ok"]), "an order goes through: %s" % str(r))
-	var chip: Control = screen.find_child("OrderedChip", true, false) as Control
-	assert_not_null(chip, "the waiting order shows the ORDERED chip")
-	if chip != null:
-		var t: Label = chip.find_child("Price", true, false) as Label
-		assert_true(t.text.begins_with("ORDERED"), t.text)
-		assert_eq(t.get_theme_font_size(&"font_size"), UiTheme.font_px(UiTheme.BODY), "at body size")
 
 
 ## HQ round 6: the crew prints never overlap and carry their class . trait line inside their own edge, the crew scroll
@@ -366,15 +321,6 @@ func test_round6_crew_fit_pill_baseline_cream_plates_order_bar() -> void:
 		if tag != null:
 			var c: Color = (tag.get_theme_stylebox("panel") as StyleBoxFlat).bg_color
 			assert_lt(c.s, 0.25, "a header sticker is cream, not saturated: %s" % pl.get_parent().get_parent().name)
-	var bar: Control = screen.find_child("OrderBar", true, false) as Control
-	assert_not_null(bar, "the order footer is one bar")
-	if bar != null:
-		for nm in ["OrderStarStepper", "OrderTile"]:
-			var n: Control = bar.find_child(nm, true, false) as Control
-			assert_not_null(n, "%s in the bar" % nm)
-		# B5: the picked weapon's name stands on its own plate right over the bar (the terminal is narrow)
-		var pick: Control = screen.find_child("OrderPick", true, false) as Control
-		assert_true(pick != null and pick.get_parent() == bar.get_parent() and pick.get_index() == bar.get_index() - 1, "the pick over the bar")
 
 
 ## HQ B5 "Core Stage" (alt_B5, PORT NOTES B5 / B6): the side terminals are tilted frames with flat content (every control
@@ -412,19 +358,6 @@ func test_b5_core_stage_terminals_grade_pager_and_no_guessed_route() -> void:
 		var pl: Control = screen.find_child(nm, true, false) as Control
 		assert_false(pl.get_global_rect().intersects(disk_r.grow(-4.0)), "%s clear of the wheel" % nm)
 	assert_not_null(stage)
-	var caps: Array = screen.find_child("OrderPager", true, false).find_children("*", "PanelContainer", true, false).filter(func(n: Node) -> bool: return n.find_child("Key", false, false) != null)
-	assert_eq(caps.size(), 2, "two keycaps on the pager")
-	if caps.size() == 2:
-		assert_eq(((caps[0] as Control).find_child("Key", true, false) as Label).text, String.chr(BHqScreen.PAGE_PREV_KEY), "the key that pages back")
-		assert_eq(((caps[1] as Control).find_child("Key", true, false) as Label).text, String.chr(BHqScreen.PAGE_NEXT_KEY), "the key that pages on")
-	var keys: Array = screen.orderable_keys()
-	if keys.size() > BHqScreen.ORDER_COLS * BHqScreen.ORDER_ROWS:
-		var p0: int = screen.order_page
-		var e := InputEventKey.new()
-		e.pressed = true
-		e.keycode = BHqScreen.PAGE_NEXT_KEY if p0 == 0 else BHqScreen.PAGE_PREV_KEY
-		screen._unhandled_key_input(e)
-		assert_ne(screen.order_page, p0, "the key turns the page")
 	assert_null(screen.find_child("PlanRoute", true, false), "no raid plan yet: no ROUTE row, never a guess")
 	for lb in screen.find_children("Title2", "Label", true, false):
 		assert_lte((lb as Label).get_line_count(), 2, "a weapon's name takes at most two lines: %s" % (lb as Label).text)
@@ -447,7 +380,7 @@ func test_b9a2_frames_board_facing_buy_rule_and_hover() -> void:
 		if f == null:
 			continue
 		assert_eq(f.edge, BHqScreen.panel_colour(String(nm)), "%s in its colour" % nm)
-		assert_eq(f.mirrored(), String(nm) in ["ORDER", "SERVICES", "BUILD_R", "REPAIR"], "%s: a right-hand panel is mirrored" % nm)
+		assert_eq(f.mirrored(), String(nm) in ["SERVICES", "BUILD", "BUILD_R", "REPAIR"], "%s: a right-hand panel is mirrored" % nm)
 		assert_gt(f.entries().size(), 0, "%s: a wire enters its board" % nm)
 		assert_gt(f.bands().size(), 0, "%s: its content cuts the board" % nm)
 		for lb in f.find_children("*", "Label", true, false):
@@ -483,12 +416,12 @@ func test_b9a2_frames_board_facing_buy_rule_and_hover() -> void:
 			continue
 		if why.is_empty() or why.has("need"):
 			assert_not_null(pill.find_child(BCostPen.NODE_NAME, true, false), "%s: PTC1 RW13: the price is circled in pen" % k)
-	var order: HqTiltFrame = screen.find_child("Panel_ORDER", true, false) as HqTiltFrame
+	var order: HqTiltFrame = screen.find_child("Panel_BUILD", true, false) as HqTiltFrame
 	assert_eq(order.hot, 0.0, "no hologram at rest")
 	var mv := InputEventMouseMotion.new()
 	mv.position = order.get_global_transform_with_canvas() * (order.size * 0.5)
 	order._input(mv)
-	assert_true(order.hovered, "the pointer over WEAPON ORDER (over a child, too)")
+	assert_true(order.hovered, "the pointer over a right-hand panel (over a child, too)")
 	var crew: HqTiltFrame = screen.find_child("Panel_CREW", true, false) as HqTiltFrame
 	crew._input(mv)
 	assert_false(crew.hovered, "only the panel under the pointer")

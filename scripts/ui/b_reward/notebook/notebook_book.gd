@@ -17,9 +17,12 @@ var look: NotebookLook = NotebookLook.shared()
 var left_page: Control = null
 var right_page: Control = null
 var _cover: ColorRect = null
+## PNC1 (2.5): the spine in the middle, so the two splayed pages are the same size (the loot book keeps its own gutter).
+var equal_pages: bool = false
 
 
-func _init(p_height: float = 0.0) -> void:
+func _init(p_height: float = 0.0, p_equal: bool = false) -> void:
+	equal_pages = p_equal
 	name = "NotebookBook"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	position = look.book_rect.position
@@ -37,7 +40,7 @@ func _init(p_height: float = 0.0) -> void:
 	m.set_shader_parameter(&"cloth", load(look.cloth_path))
 	m.set_shader_parameter(&"cloth_px", look.cloth_px)
 	m.set_shader_parameter(&"spine_color", look.spine_color)
-	m.set_shader_parameter(&"gutter_x", look.gutter_x)
+	m.set_shader_parameter(&"gutter_x", gutter())
 	m.set_shader_parameter(&"spine_w", look.spine_w)
 	m.set_shader_parameter(&"corner_r", look.corner_r)
 	m.set_shader_parameter(&"edge_burn", look.edge_burn)
@@ -54,17 +57,22 @@ func _init(p_height: float = 0.0) -> void:
 	right_page = _page("RightPage", right_page_rect(), -1.0, look.margin_x)
 
 
+## The spine's x in the book (px): the look's, or the middle when the pages are equal.
+func gutter() -> float:
+	return size.x * 0.5 if equal_pages else look.gutter_x
+
+
 ## The left page's rect in the book (px).
 func left_page_rect() -> Rect2:
 	var top: float = look.page_inset.y
 	var x0: float = look.page_inset.x
-	return Rect2(x0, top, look.gutter_x - look.gutter_gap - x0, size.y - top * 2.0)
+	return Rect2(x0, top, gutter() - look.gutter_gap - x0, size.y - top * 2.0)
 
 
 ## The right page's rect in the book (px).
 func right_page_rect() -> Rect2:
 	var top: float = look.page_inset.y
-	var x0: float = look.gutter_x + look.gutter_gap
+	var x0: float = gutter() + look.gutter_gap
 	return Rect2(x0, top, size.x - look.page_inset.x - x0, size.y - top * 2.0)
 
 
