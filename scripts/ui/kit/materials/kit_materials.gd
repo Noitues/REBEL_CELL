@@ -44,6 +44,10 @@ const ALL: Dictionary = {
 	&"toon_ink": {"component": "ToonInkMaterial", "tier": T0,
 		"shaders": ["res://shaders/kit/toon_ink.gdshader", "res://shaders/kit/toon_ink_hull.gdshader"],
 		"motions": []},
+	# ART-FX1: the combat FX layer's zine grain (FxPlayer; its events carry their own tiers in fx_combat.tres).
+	&"fx_zine_grain": {"component": "FxPlayer", "tier": T2,
+		"shaders": ["res://shaders/kit/fx_zine_grain.gdshader"],
+		"motions": []},
 }
 
 

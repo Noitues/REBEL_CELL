@@ -8,50 +8,38 @@
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("3_tier")
 id = &"fx_whisper"
+vfx_tier = 1
 max_ms = 150.0
-hitstop_max_ms = 0.0
-shake_max_px = 0.0
 shake_settle_ms = 0.0
 debris_max = 0
-screen_wide = false
 drawn_fps = 12.0
-boil_px = 0.6
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("3_tier")
 id = &"fx_beat"
+vfx_tier = 2
 max_ms = 300.0
-hitstop_max_ms = 0.0
-shake_max_px = 2.0
 shake_settle_ms = 150.0
 debris_max = 12
-screen_wide = false
 drawn_fps = 12.0
-boil_px = 0.8
 
 [sub_resource type="Resource" id="s3"]
 script = ExtResource("3_tier")
 id = &"fx_punch"
+vfx_tier = 3
 max_ms = 600.0
-hitstop_max_ms = 80.0
-shake_max_px = 8.0
 shake_settle_ms = 150.0
 debris_max = 40
-screen_wide = false
 drawn_fps = 12.0
-boil_px = 1.0
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("3_tier")
 id = &"fx_moment"
+vfx_tier = 4
 max_ms = 1200.0
-hitstop_max_ms = 120.0
-shake_max_px = 14.0
 shake_settle_ms = 400.0
 debris_max = 80
-screen_wide = true
 drawn_fps = 12.0
-boil_px = 1.2
 
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("1_fx")

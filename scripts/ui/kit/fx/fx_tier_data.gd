@@ -1,21 +1,39 @@
 class_name FxTierData
 extends Resource
-## ART-FX1 (FX1a): one weight tier of the animation philosophy draft (docs/handoff/art_fx1/ANIMATION_PHILOSOPHY.md:
-## Whisper, Beat, Punch, Moment). Every cap FxKit holds an event to comes from its tier here, so approved defaults
-## swap in through content/config/fx/fx_combat.tres alone: the longest event, the hit-stop, the shake (peak px and how
-## fast it dies), the debris (pieces per effect) and whether it may cover the screen.
+## ART-FX1: one weight tier of the animation philosophy (docs/handoff/art_fx1/ANIMATION_PHILOSOPHY.md, approved
+## 2026-11-28: Whisper, Beat, Punch, Moment). FX1b: each maps onto a VfxTier (Whisper T1, Beat T2, Punch T3, Moment T4)
+## and the shake / hit-stop caps and the screen-wide rule are VfxTier's (the one place caps live); this keeps the
+## kit's own timings: the longest event, how fast a shake must have died, the debris per effect, the drawn frame rate.
 
 @export var id: StringName = &""
-## Longest event (ms) and longest hit-stop (ms).
+## The VfxTier this tier is (UiMotionEntryData.Tier).
+@export var vfx_tier: int = VfxTier.T2
+## Longest event (ms), also held to VfxTier's longest one-shot.
 @export var max_ms: float = 0.0
-@export var hitstop_max_ms: float = 0.0
-## Peak shake (px) and the time it must have died down in (ms, from the impact).
-@export var shake_max_px: float = 0.0
+## The time a shake must have died down in (ms, from the impact).
 @export var shake_settle_ms: float = 0.0
 ## Most pieces one effect may throw (spray drops, bits, shards).
 @export var debris_max: int = 0
-@export var screen_wide: bool = false
-## Drawn things (pen, ink, spray, sticker outlines) step at this many frames a second ("on twos"; 0 = smooth) with a
-## line boil of `boil_px` per drawn frame.
+## Drawn things (pen, ink, spray, sticker outlines) are laid at this many frames a second ("on twos"; 0 = smooth),
+## with an imperfect line that holds still once drawn (no boil: designer 2026-11-28).
 @export var drawn_fps: float = 0.0
-@export var boil_px: float = 0.0
+
+
+## The longest event (ms): max_ms held to the VfxTier's longest one-shot.
+func length_cap_ms() -> float:
+	return minf(max_ms, VfxTier.clamp_seconds(vfx_tier, INF) * 1000.0)
+
+
+## The longest hit-stop (ms): the VfxTier's.
+func hitstop_cap_ms() -> float:
+	return VfxTier.clamp_hit_stop_ms(vfx_tier, INF)
+
+
+## The largest shake (px): the VfxTier's.
+func shake_cap_px() -> float:
+	return VfxTier.clamp_shake(vfx_tier, INF)
+
+
+## True when the tier may cover the screen (VfxTier: T4 only).
+func screen_wide() -> bool:
+	return VfxTier.allows_full_screen(vfx_tier)

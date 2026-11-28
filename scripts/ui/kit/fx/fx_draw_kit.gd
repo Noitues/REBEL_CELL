@@ -2,13 +2,14 @@ class_name FxDrawKit
 extends RefCounted
 ## ART-FX1 (FX1a): the zine effect set, drawn on any CanvasItem (FxPlayer). Each effect is a pure function of its
 ## plan entry (FxKit.plan: kind, data, seed, count), its progress `u` and the context (FxKit.CTX_KEYS): the same seed
-## draws the same frame. Drawn media (DRAWN: spray, grease pen, ink) step "on twos" (FxKit.drawn_u) and boil a little
-## per drawn frame; bodies (a lunging wedge, a sticker) move smoothly on the body clock. Stickers stay paper (never
-## holo); danger is magenta / orange; no new red.
+## draws the same frame. Drawn media (DRAWN: spray, grease pen, ink) are laid "on twos" (FxKit.drawn_u) with an
+## imperfect, seeded line that holds still once drawn (FX1b: no boil, designer 2026-11-28); bodies (a lunging wedge,
+## a sticker) move smoothly on the body clock. Stickers stay paper (never holo); danger is magenta / orange; no new
+## red. Corp things (a corp wall's glass) go holo: clean, scan-lined, stepped glitch frames.
 
 const KINDS: Array[StringName] = [&"spray_burst", &"pen_slash", &"scribble", &"sticker_slap", &"sticker_peel",
 	&"bits_shatter", &"ink_stamp", &"paper_tear", &"glow_pop", &"lunge", &"poly_flash"]
-## The drawn media: they step on twos and boil.
+## The drawn media: they are laid on twos, then hold still.
 const DRAWN: Array[StringName] = [&"spray_burst", &"pen_slash", &"scribble", &"ink_stamp"]
 ## The inks the zine grain breaks into speckle (FxPlayer draws them on its grained child).
 const GRAINED: Array[StringName] = [&"spray_burst", &"glow_pop"]
@@ -28,24 +29,20 @@ const FADE := 0.35
 ## Draws effect `f` of plan `p` at real time `t` on `ci` (nothing outside its life).
 static func draw(ci: CanvasItem, p: Dictionary, f: Dictionary, t: float, ctx: Dictionary) -> void:
 	var kind: StringName = f["kind"]
-	var frame: int = 0
 	var u: float = FxKit.fx_u(p, f, t)
 	if kind in DRAWN:
-		var du: Array = FxKit.drawn_u(p, f, t)
-		frame = du[0]
-		u = du[1]
+		u = FxKit.drawn_u(p, f, t)[1]
 	if u < 0.0 or u > 1.0:
 		return
 	var d: FxEffectData = f["data"]
 	var seed: int = f["seed"]
-	var boil: float = float(p["boil_px"]) if kind in DRAWN else 0.0
 	match kind:
 		&"spray_burst":
-			spray_burst(ci, d, u, seed, int(f["count"]), anchor(d, ctx), aim(ctx, seed), frame, boil)
+			spray_burst(ci, d, u, seed, int(f["count"]), anchor(d, ctx), aim(ctx, seed))
 		&"pen_slash":
-			pen_slash(ci, d, u, seed, ctx, frame, boil)
+			pen_slash(ci, d, u, seed, ctx)
 		&"scribble":
-			scribble(ci, d, u, seed, anchor(d, ctx), frame, boil)
+			scribble(ci, d, u, seed, anchor(d, ctx))
 		&"sticker_slap":
 			sticker_slap(ci, d, p, t, u, ctx)
 		&"sticker_peel":
@@ -53,7 +50,7 @@ static func draw(ci: CanvasItem, p: Dictionary, f: Dictionary, t: float, ctx: Di
 		&"bits_shatter":
 			bits_shatter(ci, d, u, seed, int(f["count"]), anchor(d, ctx), aim(ctx, seed))
 		&"ink_stamp":
-			ink_stamp(ci, d, u, seed, anchor(d, ctx), frame, boil)
+			ink_stamp(ci, d, u, seed, anchor(d, ctx))
 		&"paper_tear":
 			paper_tear(ci, d, u, seed, anchor(d, ctx), size_of(d, ctx), aim(ctx, seed))
 		&"glow_pop":
@@ -98,16 +95,9 @@ static func _a(c: Color, a: float) -> Color:
 	return Color(c, c.a * a)
 
 
-static func _boil(seed: int, k: int, frame: int, boil: float) -> Vector2:
-	if boil <= 0.0:
-		return Vector2.ZERO
-	return Vector2(FxKit.h(seed, k, frame * 2) - 0.5, FxKit.h(seed, k, frame * 2 + 1) - 0.5) * boil * 2.0
-
-
 ## Spray burst: `count` drops thrown from `at` in a cone round `dir` (they streak while fast, then sit as speckle),
 ## over a soft halo of the second ink the zine grain breaks into overspray.
-static func spray_burst(ci: CanvasItem, d: FxEffectData, u: float, seed: int, count: int, at: Vector2, dir: Vector2,
-		frame: int, boil: float) -> void:
+static func spray_burst(ci: CanvasItem, d: FxEffectData, u: float, seed: int, count: int, at: Vector2, dir: Vector2) -> void:
 	var fade: float = _fade(u)
 	var e: float = _out3(u)
 	var cone: float = deg_to_rad(d.cone_deg)
@@ -119,7 +109,7 @@ static func spray_burst(ci: CanvasItem, d: FxEffectData, u: float, seed: int, co
 		var ang: float = dir.angle() + (FxKit.h(seed, k) - 0.5) * cone
 		var dist: float = d.spread_px * (0.35 + 0.65 * FxKit.h(seed, k, 1))
 		var v: Vector2 = Vector2.from_angle(ang)
-		var pos: Vector2 = at + v * dist * e + _boil(seed, k, frame, boil)
+		var pos: Vector2 = at + v * dist * e
 		var sz: float = d.size_px * (0.35 + 0.9 * FxKit.h(seed, k, 2)) * (1.0 - 0.4 * u)
 		var speed: float = 1.0 - e
 		if speed > 0.15:
@@ -129,8 +119,7 @@ static func spray_burst(ci: CanvasItem, d: FxEffectData, u: float, seed: int, co
 
 ## Grease-pen slash: a wax stroke (two passes and its dark under-shadow) drawn on fast, held, then wiped from its tail.
 ## Anchor `path`: from the source to the target; otherwise across `at`, square to the strike, `spread_px` long.
-static func pen_slash(ci: CanvasItem, d: FxEffectData, u: float, seed: int, ctx: Dictionary, frame: int,
-		boil: float) -> void:
+static func pen_slash(ci: CanvasItem, d: FxEffectData, u: float, seed: int, ctx: Dictionary) -> void:
 	var at: Vector2 = ctx.get("at", Vector2.ZERO)
 	var dir: Vector2 = aim(ctx, seed)
 	var a: Vector2
@@ -154,7 +143,7 @@ static func pen_slash(ci: CanvasItem, d: FxEffectData, u: float, seed: int, ctx:
 		for n in range(n0, n1 + 1):
 			var s: float = clampf(float(n) / PEN_SEGMENTS, tail, head)
 			var wob: float = (FxKit.h(seed, n, pass_i) - 0.5) * d.size_px * 0.5
-			pts.append(a.lerp(b, s) + off + (b - a).orthogonal().normalized() * wob + _boil(seed, n + 40 * pass_i, frame, boil))
+			pts.append(a.lerp(b, s) + off + (b - a).orthogonal().normalized() * wob)
 		if pts.size() < 2:
 			continue
 		var w: float = d.size_px * (1.0 - 0.45 * float(pass_i))
@@ -166,7 +155,7 @@ static func pen_slash(ci: CanvasItem, d: FxEffectData, u: float, seed: int, ctx:
 
 
 ## Grease-pen scribble: `count` loops round `at` (radius `spread_px`), drawn on, then gone.
-static func scribble(ci: CanvasItem, d: FxEffectData, u: float, seed: int, at: Vector2, frame: int, boil: float) -> void:
+static func scribble(ci: CanvasItem, d: FxEffectData, u: float, seed: int, at: Vector2) -> void:
 	var head: float = clampf(u / DRAW_ON, 0.0, 1.0)
 	var fade: float = _fade(u)
 	var steps: int = maxi(2, floori(SCRIBBLE_STEPS * maxi(1, d.count) * head))
@@ -175,7 +164,7 @@ static func scribble(ci: CanvasItem, d: FxEffectData, u: float, seed: int, at: V
 	for n in steps:
 		var ang: float = a0 + float(n) / SCRIBBLE_STEPS * TAU
 		var r: float = d.spread_px * (0.8 + 0.35 * FxKit.h(seed, n / 6, 1))
-		pts.append(at + Vector2(cos(ang) * r, sin(ang) * r * 0.82) + _boil(seed, n, frame, boil))
+		pts.append(at + Vector2(cos(ang) * r, sin(ang) * r * 0.82))
 	var sh := PackedVector2Array()
 	for q in pts:
 		sh.append(q + Vector2(1.5, 2.0))
@@ -326,12 +315,12 @@ static func bits_shatter(ci: CanvasItem, d: FxEffectData, u: float, seed: int, c
 
 ## Ink stamp: a rubber-stamp ring (radius `spread_px`, `size_px` thick) thunks down from big, the ink broken where
 ## the stamp missed (`count` gaps), holds, and fades.
-static func ink_stamp(ci: CanvasItem, d: FxEffectData, u: float, seed: int, at: Vector2, frame: int, boil: float) -> void:
+static func ink_stamp(ci: CanvasItem, d: FxEffectData, u: float, seed: int, at: Vector2) -> void:
 	var down: float = clampf(u / THUNK, 0.0, 1.0)
 	var sc: float = lerpf(1.5, 1.0, _out3(down))
 	var alpha: float = clampf(down * 2.0, 0.0, 1.0) * _fade(u)
 	var r: float = d.spread_px * sc
-	var c: Vector2 = at + _boil(seed, 0, frame, boil)
+	var c: Vector2 = at
 	for k in STAMP_ARCS:
 		if FxKit.h(seed, k) < float(d.count) / STAMP_ARCS:
 			continue

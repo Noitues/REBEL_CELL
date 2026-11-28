@@ -8,7 +8,7 @@ extends RefCounted
 ##
 ## The plan (`plan`) is a Dictionary: id, seed, tier, k (the fit factor), the phase lengths a / h / i / s (s: the
 ## anticipation, the hit-stop, the impact, the settle), total (real seconds), shake (peak px), hz, decay, shake_end
-## (s after the impact), drawn_fps, boil_px, windup, reach, strike, knock, the body easings, and fx: one entry per
+## (s after the impact), drawn_fps, windup, reach, strike, knock, the body easings, and fx: one entry per
 ## effect {kind, data (FxEffectData), seed, clock, t0, dur, count}. Clocks: FxEffectData.Clock.BODY runs on `body_t`
 ## (frozen by the hit-stop), FREE on real time.
 
@@ -77,15 +77,13 @@ static func plan(id: StringName, ctx: Dictionary = {}) -> Dictionary:
 	var debris: int = 1 << 20
 	var shake_end: float = INF
 	var fps: float = 0.0
-	var boil: float = 0.0
 	if tier != null:
-		hs_ms = minf(hs_ms, tier.hitstop_max_ms)
-		shake = minf(shake, tier.shake_max_px)
-		max_ms = tier.max_ms
+		hs_ms = minf(hs_ms, tier.hitstop_cap_ms())
+		shake = minf(shake, tier.shake_cap_px())
+		max_ms = tier.length_cap_ms()
 		debris = tier.debris_max
 		shake_end = tier.shake_settle_ms / MS
 		fps = tier.drawn_fps
-		boil = tier.boil_px
 	var natural: float = (e.anticipation_ms + hs_ms + e.impact_ms + e.settle_ms) / MS
 	var budget: float = float(ctx.get("budget", budget_s(id)))
 	if natural <= 0.0 or budget <= 0.0:
@@ -98,7 +96,7 @@ static func plan(id: StringName, ctx: Dictionary = {}) -> Dictionary:
 	var seed: int = hash([seed_of(ctx), String(id)])
 	var p: Dictionary = {"id": id, "seed": seed, "tier": e.tier, "k": k, "a": a, "h": hh, "i": i, "s": s,
 		"total": a + hh + i + s, "shake": shake if Motion.camera_moves_allowed() else 0.0, "hz": e.shake_hz,
-		"decay": e.shake_decay, "shake_end": minf(shake_end, hh + i + s), "drawn_fps": fps, "boil_px": boil,
+		"decay": e.shake_decay, "shake_end": minf(shake_end, hh + i + s), "drawn_fps": fps,
 		"windup": e.windup_px, "reach": e.reach_px, "strike": e.strike_share, "knock": e.knock,
 		"eases": [[e.anticipation_trans, e.anticipation_ease], [e.impact_trans, e.impact_ease], [e.settle_trans, e.settle_ease]],
 		"fx": []}

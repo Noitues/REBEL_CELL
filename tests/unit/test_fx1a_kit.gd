@@ -55,14 +55,48 @@ func test_tier_caps() -> void:
 		var e: FxEventData = FxKit.config().event(id)
 		var tier: FxTierData = FxKit.config().tier(e.tier)
 		var p: Dictionary = FxKit.plan(id, _ctx(2))
-		assert_true(float(p["total"]) * 1000.0 <= tier.max_ms + EPS, "%s length" % id)
-		assert_true(float(p["h"]) * 1000.0 <= tier.hitstop_max_ms + EPS, "%s hit-stop" % id)
-		assert_true(float(p["shake"]) <= tier.shake_max_px + EPS, "%s shake" % id)
+		assert_true(float(p["total"]) * 1000.0 <= tier.length_cap_ms() + EPS, "%s length" % id)
+		assert_true(float(p["h"]) * 1000.0 <= tier.hitstop_cap_ms() + EPS, "%s hit-stop" % id)
+		assert_true(float(p["shake"]) <= tier.shake_cap_px() + EPS, "%s shake" % id)
 		for f in p["fx"]:
 			assert_true(int(f["count"]) <= tier.debris_max, "%s debris" % id)
 		# the shake is gone by the tier's settle time
 		var tail: float = float(p["a"]) + tier.shake_settle_ms / 1000.0
 		assert_eq(FxKit.shake_at(p, tail + EPS), Vector2.ZERO, "%s shake settles" % id)
+
+
+func test_tiers_are_vfx_tiers() -> void:
+	# FX1b.1: one source of caps: Whisper T1, Beat T2, Punch T3, Moment T4; shake / hit-stop from VfxTier (approved table)
+	var want: Dictionary = {&"fx_whisper": VfxTier.T1, &"fx_beat": VfxTier.T2, &"fx_punch": VfxTier.T3, &"fx_moment": VfxTier.T4}
+	for id in want:
+		var tier: FxTierData = FxKit.config().tier(id)
+		assert_not_null(tier, String(id))
+		assert_eq(tier.vfx_tier, int(want[id]), String(id))
+		assert_eq(tier.shake_cap_px(), VfxTier.MAX_SHAKE_PX[tier.vfx_tier], "%s shake from VfxTier" % id)
+		assert_eq(tier.hitstop_cap_ms(), VfxTier.MAX_HIT_STOP_MS[tier.vfx_tier], "%s hit-stop from VfxTier" % id)
+		assert_eq(tier.screen_wide(), tier.vfx_tier == VfxTier.T4, "%s screen-wide only at T4" % id)
+		assert_almost_eq(tier.drawn_fps, 12.0, EPS, "%s drawn on twos" % id)
+	assert_eq(VfxTier.MAX_SHAKE_PX[VfxTier.T3], 8.0, "Punch 4-8 px")
+	assert_eq(VfxTier.MAX_HIT_STOP_MS[VfxTier.T3], 80.0, "Punch 50-80 ms")
+	assert_eq(VfxTier.MAX_SHAKE_PX[VfxTier.T4], 14.0, "Moment 10-14 px")
+	assert_eq(VfxTier.MAX_HIT_STOP_MS[VfxTier.T4], 120.0, "Moment up to 120 ms")
+	assert_eq(VfxTier.MAX_HIT_STOP_MS[VfxTier.T2], 0.0, "a Beat never stops time")
+	assert_eq(VfxTier.clamp_hit_stop(VfxTier.T3, 99), 4, "80 ms is 4 frames at 60 fps")
+
+
+func test_drawn_on_twos_then_still() -> void:
+	# FX1b.1: a drawn stroke steps at 12 fps while it is laid; the plan carries no boil (a drawn line never moves)
+	var p: Dictionary = FxKit.plan(FxKit.HIT, _ctx(9))
+	assert_false(p.has("boil_px"), "no boil")
+	for f in p["fx"]:
+		if not (StringName(f["kind"]) in FxDrawKit.DRAWN):
+			continue
+		var t0: float = float(f["t0"])
+		var a0: Array = FxKit.drawn_u(p, f, t0 + 0.001)
+		var a1: Array = FxKit.drawn_u(p, f, t0 + 1.0 / 12.0 - 0.002)
+		var a2: Array = FxKit.drawn_u(p, f, t0 + 1.0 / 12.0 + 0.002)
+		assert_eq(a0, a1, "%s holds inside a drawn frame" % f["kind"])
+		assert_ne(a0[0], a2[0], "%s steps on the next" % f["kind"])
 
 
 func test_effects_end_inside_the_event() -> void:
