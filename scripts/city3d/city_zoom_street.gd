@@ -23,6 +23,9 @@ var dive_amt: float = 1.0
 ## PZ1: while `dive_hide` is on, the hand-over from the dive's corridor set (0) to the set the landed street hides (1), each
 ## building melting in or out (CityZoomTo.land_blend): the landing switches no building at once.
 var land_amt: float = 0.0
+## PZ1: the flattened band the landed street will set (set_flatten at landing), given ahead to the landing hand-over (a host
+## that lands on a netrun street sets it when the dive starts; {} once set_flatten has a band).
+var land_flat: Dictionary = {}
 var _land_key: String = ""
 var _land_classes: Dictionary = {}
 var _skip_hidden: Dictionary = {}
@@ -119,6 +122,7 @@ func set_target(t: CityZoomTarget) -> void:
 		run = CityZoomRun.build(_cfg, t, _view.model.prisms, func(l: Vector2) -> float: return _view.model.ground_at(l), _hosts, _view.cleared_lots()) if (_cfg.zr_run_on and t != null and t.layers > 0 and _view.model != null) else null
 		_infill.set_run(run)
 		_last_key = ""
+		_land_key = ""
 
 
 ## The buildings the occluder melt never touches (prism key -> true): a host's subject, e.g. the Campaign B street's
@@ -126,6 +130,7 @@ func set_target(t: CityZoomTarget) -> void:
 func set_hosts(keys: Dictionary) -> void:
 	_hosts = keys.duplicate()
 	_last_key = ""
+	_land_key = ""
 
 
 ## Art (designer ruling: "flatten all foreground buildings and other models between the camera and the netrun buildings"): the
@@ -135,9 +140,12 @@ func set_hosts(keys: Dictionary) -> void:
 ## go too (filter_neon), and so do the masts' toy diamonds; Vector4.ZERO keeps them.
 func set_flatten(idx: Dictionary, line: Vector4 = Vector4.ZERO, cut: float = 0.0) -> void:
 	_flat = idx.duplicate()
+	if not idx.is_empty():
+		land_flat = {}
 	_flat_line = line
 	_flat_cut = cut
 	_last_key = ""
+	_land_key = ""
 	# the movers go with the foreground (the netrun street: no traffic streaks over the cut ground, no sky cars in front of it)
 	if _view != null:
 		refresh_traffic()
@@ -292,8 +300,8 @@ func _occluders(cam: CityIsoCamera, ppb: float) -> void:
 		var lkey := "run" if r != null else _cam_key(cam, false)
 		if lkey != _land_key:
 			_land_key = lkey
-			_land_classes = r.classes() if r != null else _classify(cam, false)
-		var to_amt := 1.0 if not _flat.is_empty() else (CityZoomOcclude.amount(_cfg, ppb) if _cfg.zr_occ_on else 0.0)
+			_land_classes = r.classes() if r != null else _classify(cam, false, land_flat if _flat.is_empty() else _flat)
+		var to_amt := 1.0 if not (_flat.is_empty() and land_flat.is_empty()) else (CityZoomOcclude.amount(_cfg, ppb) if _cfg.zr_occ_on else 0.0)
 		_apply_blend(classes, amt, _land_classes, to_amt, land_amt)
 		return
 	_apply(classes, amt)
@@ -304,8 +312,10 @@ func _cam_key(cam: CityIsoCamera, dive: bool) -> String:
 	return ("D" if dive else "") + "%d_%d_%d_%d" % [roundi(e.x * 2.0), roundi(e.z * 2.0), roundi(cam.yaw_deg), roundi(cam.eye_distance())]
 
 
-## The occluder classes for `cam` off the staged run (`dive`: PCN1's corridor hidden too).
-func _classify(cam: CityIsoCamera, dive: bool) -> Dictionary:
+## The occluder classes for `cam` off the staged run (`dive`: PCN1's corridor hidden too; `flat`: the flattened band, _flat
+## when not given).
+func _classify(cam: CityIsoCamera, dive: bool, flat: Variant = null) -> Dictionary:
+	var fd: Dictionary = flat if flat is Dictionary else _flat
 	var m := _view.model
 	var e := cam.eye()
 	var fr := frontage_of(cam, 0.0)
@@ -316,7 +326,7 @@ func _classify(cam: CityIsoCamera, dive: bool) -> Dictionary:
 	for n: int in CityZoomStage.hidden_prisms(m.prisms, stage_for(cam), pgrid):
 		if not out.has(n) or int(out[n]["cls"]) != CityZoomOcclude.Cls.HOST:
 			out[n] = {"cls": CityZoomOcclude.Cls.OCCLUDER, "treat": CityZoomOcclude.Treat.HIDE, "dist": 0.0}
-	for n: int in _flat:
+	for n: int in fd:
 		if not out.has(n) or int(out[n]["cls"]) != CityZoomOcclude.Cls.HOST:
 			out[n] = {"cls": CityZoomOcclude.Cls.OCCLUDER, "treat": CityZoomOcclude.Treat.HIDE, "dist": 0.0}
 	if dive:

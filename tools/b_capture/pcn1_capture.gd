@@ -82,6 +82,9 @@ func _line(step: String) -> String:
 			if cv.zoom_street != null:
 				kind += "|occ=%s m%.2f l%.2f n%d" % [String(cv.zoom_street.get("_last_key")).left(12), cv.zoom_street.melt,
 					float(cv.zoom_street.get("land_amt")) if cv.zoom_street.get("land_amt") != null else -1.0, cv.zoom_street.classes.size()]
+				kind += " fl%d ls%d hk%d sk%d" % [(cv.zoom_street.get("_flat") as Dictionary).size(),
+					(cv.zoom_street.get("_land_classes") as Dictionary).size(), (cv.zoom_street.get("_hosts") as Dictionary).size(),
+					(cv.zoom_street.get("_skip_hidden") as Dictionary).size()]
 	return "%s,%d,%.3f,%s,%s,%s,%s" % [step, _n, float(_n) / 30.0, str(game.jacking), str(game.jack.playing()), str(zooming), kind]
 
 

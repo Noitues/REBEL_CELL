@@ -312,6 +312,7 @@ func _lay_room_cam() -> void:
 
 func _process(_d: float) -> void:
 	_lay_room_cam()
+	_fade_snap(_d)
 	if not zooming() and _city != null and _city.zoom_street != null and _city.zoom_street.dive_hide:
 		# PZ1: the jack-out's dive back gives the corridor's buildings back before the map's picture comes over it
 		var w: float = dive_share(false)
@@ -342,7 +343,7 @@ func city_built() -> bool:
 
 
 func _keep(n: Node) -> bool:
-	return n == _city or n == _tex or n == fronts_fx or n == cine or n == stage or n == _stage_tex or (_life_tex != null and n == _life_tex)  # LIFE3: the overlay is not chrome (chrome alpha 0 hid it); art lane B: the jack's fronts overlay stays
+	return n == _city or n == _tex or n == _snap or n == fronts_fx or n == cine or n == stage or n == _stage_tex or (_life_tex != null and n == _life_tex)  # LIFE3: the overlay is not chrome (chrome alpha 0 hid it); art lane B: the jack's fronts overlay stays
 
 
 func _rebuild() -> void:
@@ -1527,6 +1528,8 @@ func _seat_city(s: StreetState, rooms: Dictionary) -> void:
 		zoom.start(_city, zoom_lot, cam, map_cam)
 		if _city.zoom_street != null:
 			_city.zoom_street.set_hosts(_host_keys(s, rooms))  # start() set the lot's own street walls: ours are the rooms
+			# PZ1: start() made the zoom node, after the flatten above found none: the band the landing sets, for its hand-over
+			_city.zoom_street.land_flat = _flat_keys()
 	else:
 		_city.set_iso(cam)
 
@@ -1540,6 +1543,7 @@ func _on_front_turned(id: int, closing: bool) -> void:
 ## Art lane B: the jack-out's dive back leaves the street look (the plate dress) for the city's night grade, as the jack-in's dive.
 func _on_dive_back() -> void:
 	if _city != null and CityView3D.CONFIG.zr_mo_dive_band_free:
+		_look_snap()  # PZ1: the street's look dissolves into the dive's
 		_city.band_lock = -1
 	if plate != null:
 		plate.clear()
@@ -1550,9 +1554,54 @@ func _on_dive_back() -> void:
 		_city.zoom_street.land_amt = CityZoomTo.land_blend(CityView3D.CONFIG, 1.0)
 
 
+## PZ1: the city's last picture before a band switch (the dive's free band <-> the street's netrun band: LOD, grade), laid
+## over the new one and dissolved out over `zr_pz_look_fade_k` x pcn1_land_hold, so the look changes without a jump.
+func _look_snap() -> void:
+	var cfg: CityConfig = CityView3D.CONFIG
+	var dur: float = Motion.seconds_live(&"pcn1_land_hold") * cfg.zr_pz_look_fade_k
+	if not cfg.zr_pz_on or map_cam == null or dur <= 0.0 or not BStreetMotion.animates() or _tex == null \
+			or not _tex.visible or _city == null or DisplayServer.get_name() == "headless":
+		return
+	var img: Image = _city.get_texture().get_image()
+	if img == null or img.is_empty():
+		return
+	if _snap != null and is_instance_valid(_snap):
+		_snap.queue_free()
+	_snap = TextureRect.new()
+	_snap.name = "PzLookSnap"
+	_snap.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_snap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_snap.expand_mode = _tex.expand_mode
+	_snap.stretch_mode = _tex.stretch_mode
+	_snap.texture = ImageTexture.create_from_image(img)
+	_snap.material = _tex.material
+	add_child(_snap)
+	move_child(_snap, _tex.get_index() + 1)
+	_snap_s = dur
+	_snap_left = dur
+
+
+var _snap: TextureRect = null
+var _snap_s: float = 0.0
+var _snap_left: float = 0.0
+
+
+func _fade_snap(d: float) -> void:
+	if _snap == null:
+		return
+	_snap_left -= d
+	if _snap_left <= 0.0 or not is_instance_valid(_snap):
+		if is_instance_valid(_snap):
+			_snap.queue_free()
+		_snap = null
+		return
+	_snap.modulate.a = smoothstep(0.0, 1.0, _snap_left / maxf(_snap_s, 0.001))
+
+
 func _on_zoom_landed() -> void:
 	_plate_off = false
 	if _city != null and is_instance_valid(_city):
+		_look_snap()
 		_city.band_lock = CityLod.Band.NETRUN  # PZ1: the dive freed it (CityZoomToRun.dress holds it for the street)
 	# PCN1 (CY5 beats 8-12): on the plate the swap itself is the reveal: the landed 3D street holds on its facades, they break into
 	# bits that reveal the plate's rooms, the pen traces them, the stickers slap on, then interaction (the LANDED street's
@@ -1598,6 +1647,8 @@ func depart() -> bool:
 	cine.stage = stage
 	if not cine.done.is_connected(_on_cine_done):
 		cine.done.connect(_on_cine_done)
+	if _tex != null:
+		_tex.visible = true  # PZ1: the 3D street under the dissolving plate (it was hidden under the plate: black under the bits)
 	cine.depart()
 	if cine.playing():
 		await cine.done

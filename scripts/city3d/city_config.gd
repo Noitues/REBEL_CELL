@@ -2629,6 +2629,10 @@ func tier_for(city_quality: int) -> int:
 ## corridor) hand over to the ones the landed street hides (the staged run's set), each melting in or out, so no building
 ## pops when the dive lands (the jack-out's dive back plays it in reverse). x >= y: the switch at landing (PCN1).
 @export var zr_pz_land: Vector2 = Vector2(0.8, 0.97)
+## PZ1: the dive draws the city on the free band (as the map) and the street on the netrun band (its LOD cap and grade):
+## at each switch (the landing, the dive back's start) the last picture dissolves into the new over this share of
+## pcn1_land_hold. 0: the switch at once.
+@export var zr_pz_look_fade_k: float = 0.5
 @export var zr_mm_over_lift_bu: float = 1.0
 @export var zr_mm_gain: float = 2.4
 ## B-106 pass 2: the marks float `zr_mm_float_bu` over the ground (over the roofs, as the advance plate's lime grid), so the

@@ -22,10 +22,12 @@ void fragment() {
 	float h = mix(cell_hash(cell), (cell.x + 0.5) / grid.x, sweep);
 	// thresholds span 0..1 with the edge band inside, so shown 0 hides every cell and 1 shows them all
 	float th = h * (1.0 - edge);
-	vec4 c = texture(TEXTURE, UV);
+	// PZ1: COLOR comes in as the texture times the modulate already (sampling TEXTURE again squared it: the plate stepped
+	// darker as the dissolve took it and brighter as it let go)
+	vec4 c = COLOR;
 	float on = step(th, shown - edge);
 	float burn = step(th, shown) * (1.0 - on);
 	c.rgb = mix(c.rgb, edge_color.rgb, burn * 0.85);
 	c.a *= max(on, burn);
-	COLOR = c * COLOR;
+	COLOR = c;
 }
