@@ -17069,3 +17069,10 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
 - Open (STATE_city_pz1.md): the landing jump from the dive's last frame to the held "3D facades" (pre-existing in PCN1, d=42 in the base
   capture: the occluder classes switch from the dive's corridor to the staged run's at landing), and on the jack-out the depart's
   dissolve shows black under the plate for 4 frames before K_EXIT (d=73, new in this branch, cause not found yet).
+- pz1b: landing jump causes found: the flatten band reached the zoom node only at landing (CityZoomStreet.land_flat now given at
+  the dive's start; `zr_pz_land` blends the corridor set into the landed set per building), and the band switch (free during the
+  dive, NETRUN on the street: LOD cap and grade) changed the picture at once: the last frame dissolves out over
+  `zr_pz_look_fade_k` x pcn1_land_hold at the landing and at the dive back's start. The jack-out's black: depart() never showed the
+  3D street's picture under the plate. The bits dissolve shader squared the plate's colour (COLOR already holds the texture).
+  Continuity check: tools/b_capture/frame_continuity.py (max 45 / 3x spike); capture c8 passes both ways (max 30 / 32, the fast
+  push). Open: map_to_street frame time 97 ms mean on perf_flow_probe vs PERF6 21 ms (STATE_city_pz1.md).

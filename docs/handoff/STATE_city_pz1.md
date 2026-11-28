@@ -29,14 +29,24 @@ that city pose and a 0.6 s freeze-frame fade bridged it to the map.
   fast push 20-30 (motion, not a cut). Map hand-off f22: 0.2.
 - Jack-out dive back -> map: continuous; switch to the map f167 d=5.0 (the chrome / look), no freeze frame.
 
+## pz1b (commits up to 261d6130f): A, B, C, E done; D perf OPEN
+- A landing jump: two causes. (1) the flatten band was never set during the dive (zoom.start creates the zoom node after
+  _seat_city's set_flatten found none): CityZoomStreet.land_flat given after start; zr_pz_land window blends the corridor set into
+  the landed set per prism (blend_melts, test_pz1_zoom). (2) the bigger one: band_lock -1 (dive) -> NETRUN (street) at landing
+  switches the LOD cap / grade: BStreetView._look_snap lays the last composited frame over and dissolves it out
+  (zr_pz_look_fade_k x pcn1_land_hold); same at the dive back's start (_on_dive_back). c8 in: max 30.0 (f74, the fast push), 0 FAIL.
+- B black under depart: _tex was hidden under the plate and depart() never showed it; depart() sets _tex.visible. Also
+  n3d_bits_dissolve.gdshader squared the texture (COLOR already = tex x modulate): plate stepped darker/brighter at cine start/end.
+- C tools/b_capture/frame_continuity.py <frames_dir> (frames.csv labels, --max 45, --spike 3 x neighbour median over --floor 12,
+  --exempt <regex>), exit 1 on FAIL. c8: in 0 FAIL (max 30.0), out 0 FAIL (max 31.9). Not yet a GUT test (needs captures).
+- E sheets D:/rc_tmp/port_b/pz1/pz1_in_sheet.png (hand-off f22, f142), pz1_out_sheet.png (f60, f166/167), curves
+  pz1_in_cont_curve.png/.csv, pz1_out_cont_curve.png/.csv (from capture c8).
+- Tests green: test_pz1_zoom, test_street_motion, test_city_zoom_to, test_b_city_campaign_mouse, test_plu1_room_life,
+  test_pcn1_jack, test_js1_jump_starts.
+
 ## Open (next agent)
-1. Landing jump in (f141->f142, d=40; base had it too, d=42 at base f68): the city camera does NOT change at landing (csv), the
-   picture does: with dive_hide off CityZoomStreet._occluders switches from the corridor classes (+ _flat) to the staged run's classes
-   (run_for(cam)) and different prisms show. Try: in the dive's last stretch use run_for(final_cam).classes() merged in, or keep the
-   corridor set through the arrival hold.
-2. Jack-out f56-59 black under the depart's dissolve, then the 3D city at f60 (d=73). Base shows the 3D street under the dissolve.
-   Not yet found: compare _tex.visible / street city rendering during cine DEPART between base and head (maybe band_lock or the
-   kept map's re-add during the jack-in).
-3. Perf (item 4): run tools/b_capture/perf_flow_probe.tscn (PERF6 base: map_to_street 21 ms, back_to_map 25 ms). Not run yet.
-4. Tests green: test_pz1_zoom, test_street_motion, test_city_zoom_to, test_pcn1_jack, test_js1_jump_starts, test_city_zoom_rules,
-   test_b_street_run_side, test_life4_traffic, test_visual_lint_static. Not run yet: test_b_city_campaign_mouse, test_plu1_room_life.
+1. PERF REGRESSION (item 4): perf_flow_probe head (D:/rc_tmp/port_b/pz1/perf_head.log, 1080p): map_to_street mean 97.1 ms, p95 428,
+   proc 481 ms (!), 41 hitches; back_to_map mean 18.7 ms p95 42.8. PERF6 base numbers: 21 / 25 ms. Base not re-run on this machine
+   yet (needs a worktree at 7bd64f0f0 + import). Suspects: CityZoomStreet._hide_corridor / classify per frame with the far-back eye
+   from the map pose (corridor spans the city; grid.near over a huge radius), the land blend's second classify per frame
+   (_classify(cam, false) keyed on the moving eye), the map city drawing over the dive (two cities). Measure first.
