@@ -1,12 +1,12 @@
-"""FX2-B capture (ART-FX2): films the batch-B family lab (fam_lab.tscn) on the real fight in one windowed run under
-the slot-3 lock, then per family builds, for each option A / B / C: <family>_<V>.gif (both events back to back, real
-speed, <= 3 s), <family>_<V>_strip.png (8 frames: 4 per event, from the trigger to the end), and <family>_compare.png
-(the three strips stacked and labelled). Writes into <out>/<family>/ (default D:/rc_tmp/critic/fx/fx2).
+"""FX3-B capture (ART-FX3): films the batch-B family lab (fam_lab.tscn: every event of the four families, the winning
+option, on the real fight) in one windowed run under the slot-3 lock, then builds one GIF per event
+(<out>/<family>/<event>.gif, real speed, <= 3 s: 30 fps, the frames of the lab's fixed clock), a contact strip per
+family (<family>_strip.png) and the manifest <out>/manifest_b.tsv (family, event, tier, ms, gif path, real | lab,
+one-line description).
 
-    python tools/art_pipeline/fx_lab/families/fam_capture.py [--families pen_draw_on,code_bits] [--skip-run]
+    python tools/art_pipeline/fx_lab/families/fam_capture.py [--families pen_draw_on,code_bits] [--skip-run] [--out DIR]
 """
 import argparse
-import math
 import os
 import re
 import subprocess
@@ -22,34 +22,61 @@ LOCK_WAIT_S = 1800
 FPS = 30
 PAD_PRE = 4
 MAX_GIF_S = 3.0
-TILE = 360
-STRIP_TILE = 300
+TILE = 420
+STRIP_TILE = 240
 INK = (17, 17, 17)
 PAPER = (242, 238, 228)
 WHEEL = (370, 10, 910, 550)
+# (family, event): "real" when the event is shown on the piece it belongs to (the fight wheel, hand, hub, SEND IT), "lab"
+# when the fight's wheel stands in for a raid / campaign / notebook piece; and what it is
 EVENTS = {
-    "pen_draw_on": ["route", "ring"],
-    "code_bits": ["card_play", "gain_ram"],
-    "number_pop": ["damage", "counter"],
-    "press_in": ["send_it", "chip"],
+    "pen_draw_on": [
+        ("route", "lab", "grease-pen route draws on round the rim and flicks an arrowhead, holds (raid / brief route)"),
+        ("threat_route", "lab", "the corp's threat route: six wax dashes in pink, held"),
+        ("ring", "lab", "ring round a wedge draws on and overshoots its start (site / post / pick ring)"),
+        ("outline", "real", "an outline round the acting wedge draws on, holds (forecast_acting_outline)"),
+        ("x_mark", "lab", "pink pen X on a target: two strokes, borrowed from the felt marker"),
+        ("strike", "lab", "grey strike through a number (stop banner fell, dead route)"),
+        ("chain_link", "lab", "pen line between two chained wedges (chain_callout)"),
+        ("reach_hatch", "lab", "reach hatch fills a circle in six strokes (hover_placed_reach)"),
+        ("legal_cells", "lab", "pencil outlines round the legal cells, one after another"),
+        ("frame_select", "real", "a frame draws on round the selected hand card"),
+        ("ink_over_pencil", "lab", "ink line draws over a pencil line on paper (reward_ink_final)"),
+    ],
+    "code_bits": [
+        ("card_play", "real", "the real sticker flies to the target wedge, slaps ON it, then its cells dissolve into 0/1 bits sinking into the wedge"),
+        ("gain_ram", "real", "a block of cells turns to bits and sinks into the RAM hub"),
+        ("take_us", "lab", "acid cells from the hub fill the taken wedge"),
+        ("reward_bits", "lab", "reward sticker turns to bits and sinks toward the hand"),
+        ("room_bits", "lab", "a room sticker dissolves into bits that drift up"),
+        ("credits_flight", "lab", "bits stream up to the credits counter"),
+    ],
+    "number_pop": [
+        ("damage", "real", "a wedge's number: new number drops onto the old, ghost of the old, uneven ink, big -3"),
+        ("hp_dip", "real", "our wedge's number dips: pink stamp, small shake"),
+        ("credits_count", "lab", "credits count stamps over, +12 beside it"),
+        ("charge_tick", "lab", "Whisper charge tick, hot pink at 1 left"),
+        ("hud_tag", "lab", "a turn number stamps over (Whisper)"),
+        ("heat_rail", "lab", "heat number stamps over, +2 beside it"),
+        ("raid_hit", "lab", "a raid hit's number in 150 ms, 2 px shake"),
+        ("counter", "real", "the hub's counter stamps over, neutral ink"),
+    ],
+    "press_in": [
+        ("send_it", "real", "SEND IT slaps flat: hit-stop, shake, white outline with dark rim, paper shadow, corner peel, short ticks"),
+        ("deploy", "lab", "a control slaps (Beat): outline, shadow, peel, ticks"),
+        ("verb", "lab", "a verb sticker slaps in paper ink"),
+        ("chip", "real", "a chip presses: the flash only"),
+        ("continue", "lab", "a continue chip presses: the flash only"),
+        ("menu_chip", "lab", "a menu chip presses: the flash only, 70 ms"),
+    ],
 }
 BOXES = {
     ("code_bits", "card_play"): (240, 0, 1040, 720),
+    ("pen_draw_on", "frame_select"): (240, 100, 1040, 720),
+    ("code_bits", "reward_bits"): (370, 10, 910, 720),
+    ("number_pop", "credits_count"): (370, 10, 910, 550),
 }
-NAMES = {
-    "pen_draw_on": {"a": "wax china-marker: one thick pass, arrive curve, crumbly taper, overshoot / arrowhead",
-                    "b": "felt marker, lifted: even strokes with pen lifts, ink pools, X on the target",
-                    "c": "ballpoint build-up: rough passes firm up into the line, hatch ticks"},
-    "code_bits": {"a": "decompile and sink: grid -> 0/1 glyphs sink into the target, outline pulse",
-                  "b": "scan to rows: scan bar turns the sticker into code rows that stream in with ghosts",
-                  "c": "burst, hang, rush: glyphs spring out, hang flickering, rush in and stamp"},
-    "number_pop": {"a": "ink stamp thunk: new number drops from big, specks, double impression",
-                   "b": "grease-pen rewrite: strike-through, new number written above, change ringed",
-                   "c": "flip counter: digits roll on a spring in a slot, change pops as a die-cut tag"},
-    "press_in": {"a": "sticker slap: lift, slam squashed, spring back; slap flash + tape-snap ticks",
-                 "b": "keycap travel: sinks straight, bottoms out hard, gap + click lines, spring up",
-                 "c": "ink stamp: pushes in evenly, leaves a broken stamp frame that thunks on and fades"},
-}
+MANIFEST = "manifest_b.tsv"
 
 
 def take_lock() -> bool:
@@ -57,7 +84,7 @@ def take_lock() -> bool:
     while time.time() - t0 < LOCK_WAIT_S:
         try:
             fd = os.open(str(LOCK), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(fd, ("fx2b capture pid %d since %s\n" % (os.getpid(), time.ctime())).encode())
+            os.write(fd, ("fx3b capture pid %d since %s\n" % (os.getpid(), time.ctime())).encode())
             os.close(fd)
             return True
         except FileExistsError:
@@ -68,14 +95,14 @@ def take_lock() -> bool:
 
 def drop_lock() -> None:
     try:
-        if LOCK.read_text(errors="replace").startswith("fx2b capture pid %d " % os.getpid()):
+        if LOCK.read_text(errors="replace").startswith("fx3b capture pid %d " % os.getpid()):
             LOCK.unlink()
     except FileNotFoundError:
         pass
 
 
 def run_lab(raw: Path, families: list, log: Path) -> int:
-    cmd = [sys.executable, str(ROOT / "tools/run_windowed.py"), "--log", str(log), "--timeout", "900", "--",
+    cmd = [sys.executable, str(ROOT / "tools/run_windowed.py"), "--log", str(log), "--timeout", "1500", "--",
            "--resolution", "1280x720", "--fixed-fps", str(FPS), "res://tools/art_pipeline/fx_lab/families/fam_lab.tscn", "--",
            "--out=%s" % raw.as_posix(), "--families=%s" % ",".join(families)]
     if not take_lock():
@@ -102,11 +129,11 @@ def boxes_from_log(log: Path) -> dict:
     return out
 
 
-def ends_from_log(log: Path) -> dict:
+def info_from_log(log: Path) -> dict:
     out = {}
     if log.exists():
-        for m in re.finditer(r"FAM_LAB (\w+) (\w) (\w+) frames=(\d+) end=([\d.]+)", log.read_text(errors="replace")):
-            out[(m.group(1), m.group(2), m.group(3))] = float(m.group(5))
+        for m in re.finditer(r"FAM_LAB (\w+) (\w) (\w+) frames=(\d+) end=([\d.]+) tier=(\w+) ms=(\d+)", log.read_text(errors="replace")):
+            out[(m.group(1), m.group(3))] = {"end": float(m.group(5)), "tier": m.group(6), "ms": int(m.group(7))}
     return out
 
 
@@ -118,64 +145,52 @@ def fit(im: Image.Image, side: int) -> Image.Image:
     return canvas
 
 
-def build(raw: Path, out: Path, fam: str, boxes: dict, ends: dict) -> Path:
+def build(raw: Path, out: Path, fam: str, boxes: dict, info: dict, rows: list) -> None:
     fdir = out / fam
     fdir.mkdir(parents=True, exist_ok=True)
-    strips = []
-    for v in ["a", "b", "c"]:
-        clip = []
-        strip_tiles = []
-        for ev in EVENTS[fam]:
-            frames = sorted((raw / fam / v / ev).glob("f_*.jpg"))
-            if not frames:
-                print("fam_capture: missing", fam, v, ev)
-                continue
-            box = boxes.get((fam, ev), BOXES.get((fam, ev), WHEEL))
-            for f in frames:
-                tile = fit(Image.open(f).convert("RGB").crop(box), TILE)
-                row = Image.new("RGB", (TILE, TILE + 26), PAPER)
-                row.paste(tile, (0, 26))
-                ImageDraw.Draw(row).text((6, 4), "%s %s  %s" % (fam, v.upper(), ev), fill=INK, font=font(16))
-                clip.append(row)
-            end = ends.get((fam, v, ev), (len(frames) - PAD_PRE * 2) / FPS)
-            last = min(len(frames) - 1, PAD_PRE + int(math.ceil(end * FPS)))
-            picks = [PAD_PRE + round(k * (last - PAD_PRE) / 3) for k in range(4)]
-            for fi in picks:
-                strip_tiles.append((ev, round((fi - PAD_PRE) * 1000 / FPS), fit(Image.open(frames[fi]).convert("RGB").crop(box), STRIP_TILE)))
-        if not clip:
+    strip_tiles = []
+    for ev, kind, desc in EVENTS[fam]:
+        frames = sorted((raw / fam / "a" / ev).glob("f_*.jpg"))
+        if not frames:
+            print("fam_capture: missing", fam, ev)
             continue
+        box = boxes.get((fam, ev), BOXES.get((fam, ev), WHEEL))
+        clip = []
+        for f in frames:
+            tile = fit(Image.open(f).convert("RGB").crop(box), TILE)
+            row = Image.new("RGB", (TILE, TILE + 24), PAPER)
+            row.paste(tile, (0, 24))
+            ImageDraw.Draw(row).text((6, 3), "%s  %s" % (fam, ev), fill=INK, font=font(15))
+            clip.append(row)
         clip = clip[: int(MAX_GIF_S * FPS)]
-        gif = fdir / ("%s_%s.gif" % (fam, v.upper()))
+        gif = fdir / ("%s.gif" % ev)
         clip[0].save(gif, save_all=True, append_images=clip[1:], duration=int(1000 / FPS), loop=0)
-        sw = len(strip_tiles) * (STRIP_TILE + 4) + 4
-        strip = Image.new("RGB", (sw, STRIP_TILE + 64), PAPER)
-        d = ImageDraw.Draw(strip)
-        d.text((6, 4), "%s  %s: %s" % (fam, v.upper(), NAMES[fam][v]), fill=INK, font=font(15))
-        for k, (ev, ms, im) in enumerate(strip_tiles):
-            x = 4 + k * (STRIP_TILE + 4)
-            strip.paste(im, (x, 26))
-            d.text((x + 2, 28 + STRIP_TILE), "%s +%d ms" % (ev, ms), fill=INK, font=font(13))
-        sp = fdir / ("%s_%s_strip.png" % (fam, v.upper()))
-        strip.save(sp)
-        strips.append(sp)
-        print("fam_capture:", gif, sp)
-    ims = [Image.open(s) for s in strips]
-    sheet = Image.new("RGB", (max(i.width for i in ims), sum(i.height for i in ims) + 40), PAPER)
-    ImageDraw.Draw(sheet).text((8, 8), "FX2-B %s: options A / B / C (8 frames each: 4 per event, 30 fps, from the trigger)" % fam,
-                               fill=INK, font=font(18))
-    y = 40
-    for i in ims:
-        sheet.paste(i, (0, y))
-        y += i.height
-    cp = fdir / ("%s_compare.png" % fam)
-    sheet.save(cp)
-    print("fam_capture:", cp)
-    return cp
+        meta = info.get((fam, ev), {"tier": "?", "ms": 0, "end": 0.0})
+        rows.append("\t".join([fam, ev, meta["tier"], str(meta["ms"]), gif.as_posix(), kind, desc]))
+        end = meta["end"] if meta["end"] > 0 else (len(frames) - PAD_PRE * 2) / FPS
+        last = min(len(frames) - 1, PAD_PRE + int(end * FPS) + 3)
+        picks = [PAD_PRE + round(k * (last - PAD_PRE) / 3) for k in range(4)]
+        for fi in picks:
+            strip_tiles.append((ev, round((fi - PAD_PRE) * 1000 / FPS), fit(Image.open(frames[fi]).convert("RGB").crop(box), STRIP_TILE)))
+        print("fam_capture:", gif, meta["tier"], meta["ms"], "ms", kind)
+    if not strip_tiles:
+        return
+    cols = 4
+    nrows = (len(strip_tiles) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * (STRIP_TILE + 4) + 4, nrows * (STRIP_TILE + 24) + 30), PAPER)
+    d = ImageDraw.Draw(sheet)
+    d.text((6, 4), "FX3-B %s: every event, final option (4 frames each, from the trigger to the held end)" % fam, fill=INK, font=font(15))
+    for k, (ev, ms, im) in enumerate(strip_tiles):
+        x = 4 + (k % cols) * (STRIP_TILE + 4)
+        y = 28 + (k // cols) * (STRIP_TILE + 24)
+        sheet.paste(im, (x, y))
+        d.text((x + 2, y + STRIP_TILE + 3), "%s +%d ms" % (ev, ms), fill=INK, font=font(12))
+    sheet.save(fdir / ("%s_strip.png" % fam))
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="D:/rc_tmp/critic/fx/fx2")
+    ap.add_argument("--out", default="D:/rc_tmp/critic/fx/fx3")
     ap.add_argument("--families", default=",".join(EVENTS))
     ap.add_argument("--skip-run", action="store_true")
     args = ap.parse_args()
@@ -190,9 +205,12 @@ def main() -> int:
             print("fam_capture: lab exit", rc)
             return rc
     boxes = boxes_from_log(log)
-    ends = ends_from_log(log)
+    info = info_from_log(log)
+    rows: list = []
     for fam in fams:
-        build(raw, out, fam, boxes, ends)
+        build(raw, out, fam, boxes, info, rows)
+    (out / MANIFEST).write_text("\n".join(rows) + "\n", encoding="utf-8")
+    print("fam_capture: manifest", out / MANIFEST, len(rows), "events")
     return 0
 
 

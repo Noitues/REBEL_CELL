@@ -1,6 +1,6 @@
 extends Node
-## FX2-B lab (ART-FX2): the batch-B effect families (pen_draw_on, code_bits, number_pop, press_in), each option on
-## its two representative events, played on the real fight (the real BFightView, its wheel, hand stickers, hub and
+## FX3-B lab (ART-FX3): the batch-B effect families (pen_draw_on, code_bits, number_pop, press_in), every event of
+## each (the winning option), played on the real fight (the real BFightView, its wheel, hand stickers, hub and
 ## SEND IT sticker; a real seeded campaign's first fight, booted as fx_lab.gd boots it). Nothing lands: the board is
 ## frozen and every effect plays on a fixed 30 fps clock (FxFamPlayer.seek), filmed into
 ## <out>/<family>/<variant>/<event>/f_NNNN.jpg. A drawn mark holds for HOLD_S after its end (it holds still).
@@ -78,6 +78,10 @@ func _film(fam_name: String, fam: Script, event: StringName, v: StringName, ctx:
 		print("FAM_LAB no plan %s %s %s" % [fam_name, event, v])
 		return
 	var end: float = float(p["end"])
+	var backing: Control = null
+	if ctx.has("lab_paper"):
+		backing = _paper_backing(ctx)
+		view.add_child(backing)
 	var hold: float = HOLD_S if fam == FxFamPenDrawOn else 0.1
 	var n: int = PAD_PRE + ceili((end + hold) * FPS) + PAD_POST
 	var fp: FxFamPlayer = null
@@ -105,10 +109,13 @@ func _film(fam_name: String, fam: Script, event: StringName, v: StringName, ctx:
 		get_viewport().get_texture().get_image().save_jpg(dir.path_join("f_%04d.jpg" % i), 0.9)
 	if fp != null and is_instance_valid(fp):
 		fp.complete_motion()
-	print("FAM_LAB %s %s %s frames=%d end=%.3f" % [fam_name, v, event, n, end])
+	if backing != null:
+		backing.queue_free()
+	print("FAM_LAB %s %s %s frames=%d end=%.3f tier=%s ms=%d" % [fam_name, v, event, n, end, p["tier"], roundi(float(p["total"]) * 1000.0)])
 
 
-## The lab contexts of each family's events on `view`: {event: ctx}.
+## The lab contexts of each family's events on `view`: {event: ctx}. Events that live elsewhere in the game (the raid
+## city, the campaign screens) are shown on the fight's wheel as stand-ins (the capture manifest says "lab").
 func _contexts(fam_name: String, view: Control, ours: int, corp: int) -> Dictionary:
 	var k: Dictionary = (view.get_script() as Script).get_script_constant_map()
 	var r_in: float = k["R_IN"]
@@ -117,42 +124,113 @@ func _contexts(fam_name: String, view: Control, ours: int, corp: int) -> Diction
 	var centre: Vector2 = k["CENTER"]
 	var fs: TakeoverSession = view.get("fs")
 	var n: int = fs.s.segs.size()
+	var far: int = (ours + int(n / 3.0)) % n
+	var far2: int = (ours + int(2.0 * n / 3.0)) % n
 	match fam_name:
 		"pen_draw_on":
 			# a raid-style route round the rim, from our wedge a third of the way round (anchor path)
-			var far: int = (ours + int(n / 3.0)) % n
 			var a0: float = (Vector2(view.call("seg_point", ours, mid)) - centre).angle()
 			var a1: float = (Vector2(view.call("seg_point", far, mid)) - centre).angle()
-			var sweep: float = wrapf(a1 - a0, -PI, PI)
-			var rim: PackedVector2Array = FxFamPrims.arc(centre, r_out + 18.0, a0, sweep)
+			var rim: PackedVector2Array = FxFamPrims.arc(centre, r_out + 18.0, a0, wrapf(a1 - a0, -PI, PI))
 			var route := PackedVector2Array([view.call("seg_point", ours, mid)])
 			route.append_array(rim)
 			route.append(view.call("seg_point", far, r_out - 12.0))
+			var b0: float = (Vector2(view.call("seg_point", far2, mid)) - centre).angle()
+			var b1: float = (Vector2(view.call("seg_point", corp, mid)) - centre).angle()
+			var rim2: PackedVector2Array = FxFamPrims.arc(centre, r_out + 18.0, b0, wrapf(b1 - b0, -PI, PI))
+			var threat := PackedVector2Array([view.call("seg_point", far2, mid)])
+			threat.append_array(rim2)
+			threat.append(view.call("seg_point", corp, r_out - 12.0))
+			var corp_at: Vector2 = view.call("seg_point", corp, mid)
+			var polys: Array = []
+			for i in mini(5, n):
+				polys.append(view.call("wedge_poly", i, r_in, r_out))
+			var card: Control = view.find_child("Card_0", true, false) as Control
+			var frame_poly := PackedVector2Array()
+			if card != null:
+				var cr: Rect2 = card.get_global_rect()
+				var o: Vector2 = view.get_global_rect().position
+				frame_poly = PackedVector2Array([cr.position - o, Vector2(cr.end.x, cr.position.y) - o, cr.end - o, Vector2(cr.position.x, cr.end.y) - o])
+			var pencil: PackedVector2Array = FxFamPrims.arc(centre, r_in - 26.0, -2.4, 3.4)
 			return {&"route": {"seed": hash(["route", ours, far]), "path": route, "at": route[route.size() - 1]},
-				&"ring": {"seed": hash(["ring", corp]), "at": view.call("seg_point", corp, mid), "poly": view.call("wedge_poly", corp, r_in, r_out)}}
+				&"threat_route": {"seed": hash(["threat", far2, corp]), "path": threat, "at": threat[threat.size() - 1]},
+				&"ring": {"seed": hash(["ring", corp]), "at": corp_at, "poly": view.call("wedge_poly", corp, r_in, r_out)},
+				&"outline": {"seed": hash(["outline", ours]), "at": view.call("seg_point", ours, mid), "poly": view.call("wedge_poly", ours, r_in, r_out)},
+				&"x_mark": {"seed": hash(["x", corp]), "at": corp_at, "r": 22.0},
+				&"strike": {"seed": hash(["strike", corp]), "at": corp_at + DMG_AT + Vector2(34, -8), "from": corp_at + DMG_AT + Vector2(-34, 8)},
+				&"chain_link": {"seed": hash(["chain", ours, far]), "from": view.call("seg_point", ours, mid), "at": view.call("seg_point", far, mid)},
+				&"reach_hatch": {"seed": hash(["hatch", corp]), "at": corp_at, "r": 34.0},
+				&"legal_cells": {"seed": hash(["cells", ours]), "at": centre, "polys": polys, "ink": Color(0.85, 0.85, 0.8)},
+				&"frame_select": {"seed": hash(["frame", ours]), "at": centre, "poly": frame_poly, "ink": Palette.CELL_ACID},
+				&"ink_over_pencil": {"seed": hash(["ink", ours]), "path": pencil, "at": pencil[pencil.size() - 1], "lab_pencil": pencil,
+					"lab_paper": Rect2(centre - Vector2(r_in + 10.0, r_in + 10.0), Vector2(r_in + 10.0, r_in + 10.0) * 2.0)}}
 		"code_bits":
-			var card: Dictionary = FxFightCtx.of_card(view, 0, corp)
-			card["at"] = card["to"]
-			card["poly"] = view.call("wedge_poly", corp, r_in, r_out)
-			return {&"card_play": card,
-				&"gain_ram": {"seed": hash(["ram", ours]), "at": view.call("seg_point", ours, mid), "to": centre, "shake": view}}
+			var card_ctx: Dictionary = FxFightCtx.of_card(view, 0, corp)
+			card_ctx["at"] = card_ctx["to"]
+			card_ctx["poly"] = view.call("wedge_poly", corp, r_in, r_out)
+			return {&"card_play": card_ctx,
+				&"gain_ram": {"seed": hash(["ram", ours]), "at": view.call("seg_point", ours, mid), "to": centre, "shake": view},
+				&"take_us": {"seed": hash(["take", corp]), "at": centre, "to": view.call("seg_point", corp, mid), "size": Vector2(70, 46),
+					"poly": view.call("wedge_poly", corp, r_in, r_out)},
+				&"reward_bits": {"seed": hash(["reward", far]), "at": view.call("seg_point", far, r_out + 30.0), "to": centre + Vector2(0, 150)},
+				&"room_bits": {"seed": hash(["room", ours]), "at": centre + Vector2(0, -20), "to": centre + Vector2(0, -170), "size": Vector2(110, 60)},
+				&"credits_flight": {"seed": hash(["credits", ours]), "at": view.call("seg_point", ours, mid), "to": centre + Vector2(r_out + 40.0, -r_out)}}
 		"number_pop":
 			var hp: int = fs.s.segs[corp].hp
+			var ohp: int = fs.s.segs[ours].hp
 			var rhp: int = fs.s.rhp
+			var cover: Color = Palette.NIGHT_STREET
 			return {&"damage": {"seed": hash(["dmg", corp]), "at": view.call("seg_point", corp, mid) + DMG_AT,
-					"from_text": str(hp), "to_text": str(maxi(0, hp - LOSS)), "delta": "-%d" % LOSS, "cover": Palette.NIGHT_STREET, "shake": view},
+					"from_text": str(hp), "to_text": str(maxi(0, hp - LOSS)), "delta": "-%d" % LOSS, "cover": cover, "shake": view},
+				&"hp_dip": {"seed": hash(["hp", ours]), "at": view.call("seg_point", ours, mid) + DMG_AT, "from_text": str(ohp),
+					"to_text": str(maxi(0, ohp - LOSS)), "delta": "-%d" % LOSS, "cover": cover, "shake": view},
+				&"credits_count": {"seed": hash(["cr", rhp]), "at": centre + Vector2(0, -190), "from_text": "120", "to_text": "132",
+					"delta": "+12", "cover": cover},
+				&"charge_tick": {"seed": hash(["ch", rhp]), "at": centre + Vector2(150, -150), "from_text": "2", "to_text": "1",
+					"delta": "", "cover": cover, "ink": Palette.CELL_PINK},
+				&"hud_tag": {"seed": hash(["tag", rhp]), "at": centre + Vector2(-150, -150), "from_text": "7", "to_text": "8",
+					"delta": "", "cover": cover},
+				&"heat_rail": {"seed": hash(["heat", rhp]), "at": centre + Vector2(150, 170), "from_text": "29", "to_text": "31",
+					"delta": "+2", "cover": cover},
+				&"raid_hit": {"seed": hash(["raid", far]), "at": view.call("seg_point", far, mid) + DMG_AT, "from_text": "9",
+					"to_text": "6", "delta": "-3", "cover": cover, "shake": view},
 				&"counter": {"seed": hash(["count", rhp]), "at": centre, "from_text": str(rhp), "to_text": str(maxi(0, rhp - LOSS)),
-					"delta": "-%d" % LOSS, "cover": Palette.NIGHT_STREET}}
+					"delta": "-%d" % LOSS, "cover": cover}}
 		"press_in":
 			var send: Control = view.get("_commit")
 			var chip: Control = null
 			for c in view.find_children("*", "SendItSticker", true, false):
 				if c != send and (c as Control).is_visible_in_tree():
 					chip = c
-			if chip == null:
-				chip = view.find_child("Card_0", true, false) as Control
-			return {&"send_it": _press_ctx(view, send, "send_it"), &"chip": _press_ctx(view, chip, "chip")}
+			var cards: Array[Control] = []
+			for ci in 4:
+				var cc: Control = view.find_child("Card_%d" % ci, true, false) as Control
+				if cc != null:
+					cards.append(cc)
+			if chip == null and not cards.is_empty():
+				chip = cards[0]
+			var stand: Callable = func(i: int) -> Control: return cards[mini(i, cards.size() - 1)] if not cards.is_empty() else chip
+			return {&"send_it": _press_ctx(view, send, "send_it"), &"chip": _press_ctx(view, chip, "chip"),
+				&"deploy": _press_ctx(view, stand.call(1), "deploy"), &"verb": _press_ctx(view, stand.call(2), "verb"),
+				&"continue": _press_ctx(view, stand.call(3), "continue"), &"menu_chip": _press_ctx(view, stand.call(0), "menu_chip")}
 	return {}
+
+
+## A paper sheet with the pencil line on it (the lab's stand-in for the reward page under `ink_over_pencil`).
+func _paper_backing(ctx: Dictionary) -> Control:
+	var paper := ColorRect.new()
+	var r: Rect2 = ctx["lab_paper"]
+	paper.position = r.position
+	paper.size = r.size
+	paper.color = Palette.PAPER
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pencil := Line2D.new()
+	pencil.points = ctx["lab_pencil"]
+	pencil.width = 3.0
+	pencil.default_color = Color(0.55, 0.55, 0.58)
+	paper.add_child(pencil)
+	pencil.position = -r.position
+	return paper
 
 
 func _press_ctx(view: Control, c: Control, tag: String) -> Dictionary:

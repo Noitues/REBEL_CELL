@@ -17106,3 +17106,6 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
   fam_capture.py. All default to `a` until the critic panel picks.
 - Open (for build): the seams (BFightView / BFightPlay / raid views call `<Family>.play(event, ctx, host)`; a view hides its own
   label under a number_pop) are not applied here. A core hook `FxKit.plan_event(e, ctx)` would let FxFamPrims drop its config swap.
+
+### FX3-B (2026-11-28): batch B finalized (ART-FX3)
+- pen_draw_on, code_bits, number_pop, press_in: option A is the only variant left (VERDICTS Batch B fixes applied; losers' ids and notes in docs/handoff/art_fx1/families/<family>.md). Events: pen 11, code_bits 6, number_pop 8, press_in 6 (31), each with tier, budget, ink and timing in content/config/fx/families/<family>.tres (generator gen_family_tres.py). Card play: the sticker holds on the target wedge for the whole 300 ms and the bits run in the 135 ms overlap. number_pop whole <= 250 ms, new number whole by 130 ms. Interpretation: "ring overshoot hidden in the held frame" = the tail stays in the held mark. GIFs and manifest: D:/rc_tmp/critic/fx/fx3/ (manifest_b.tsv); seams: docs/handoff/art_fx1/FX3_b_seams.patch.
