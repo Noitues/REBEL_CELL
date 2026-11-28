@@ -1,6 +1,6 @@
 class_name WorldFxOptionData
 extends Resource
-## FX2-D: one option (A / B / C) of a world-space effect family (the 3D raid city: world_kill_burst,
+## FX2-D / FX3-D: one option (FX3: the final one) of a world-space effect family (the 3D raid city: world_kill_burst,
 ## world_spawn_tracer, place_snap). Lengths are ms before the fit to the event's budget (the raid tick); sizes are in
 ## lots (CityConfig.lot_bu), so the effect scales with the city. A piece with a zero count / size is off. Real light:
 ## sparks, glow, rings and beams are emissive and add to the city's light; smoke and debris are lit by it; the flash is
@@ -21,6 +21,13 @@ extends Resource
 @export var flash_range: float = 0.0
 @export var flash_lift: float = 0.0
 @export var flash_ms: float = 0.0
+## FX3-D: a second, wide light high over the spot that kicks across the nearby roofs for a frame or two at the contact
+## (energy, range and rise in lots, length ms) and how far its colour goes from the hot ink to the owner's (0..1).
+@export var roof_energy: float = 0.0
+@export var roof_range: float = 0.0
+@export var roof_lift: float = 0.0
+@export var roof_ms: float = 0.0
+@export var roof_owner: float = 0.0
 ## The hot glow sprite at the contact (lots; 0 = none), its length (ms).
 @export var glow_size: float = 0.0
 @export var glow_ms: float = 0.0
@@ -47,16 +54,12 @@ extends Resource
 @export var debris_count: int = 0
 @export var debris_size: float = 0.0
 @export var debris_speed: float = 0.0
-## A ground ring (emissive): its end radius (lots), width (lots), length (ms); `ring_in` true draws it closing in
-## (a landing lock) instead of opening out (a shockwave).
+## A ground ring (emissive) opening out from the contact: its end radius (lots), width (lots), length (ms).
 @export var ring_radius: float = 0.0
 @export var ring_width: float = 0.0
 @export var ring_ms: float = 0.0
-@export var ring_in: bool = false
-## A light column (emissive, the owner's colour): height (lots), width (lots), length (ms).
-@export var column_height: float = 0.0
-@export var column_width: float = 0.0
-@export var column_ms: float = 0.0
+## The ring's strength (0..1: faint under the sparks, full as the breach's flash).
+@export var ring_alpha: float = 1.0
 ## A scorch / ink decal left on the ground: size (lots), opacity; it holds to the end and fades over its last share.
 @export var decal_size: float = 0.0
 @export var decal_alpha: float = 0.0
@@ -68,9 +71,10 @@ extends Resource
 @export var tracer_width: float = 0.0
 @export var tracer_ms: float = 0.0
 @export var glint_size: float = 0.0
-## A sight line laid through the wind-up (lots wide; 0 = none): it narrows to the shot.
+## A sight line (a light in the owner's colour, lots wide; 0 = none) that draws on from the shooter through the
+## wind-up and narrows to the shot: the telegraph reads before the hit.
 @export var sight_width: float = 0.0
-## The grease-pen mark (WorldFxPlan.PEN_KINDS): none, cross, ring, tick, chevron, strike_ring, dash_line; its size (px
+## The grease-pen mark (WorldFxPlan.PEN_KINDS): none, cross, ring, tick; its size (px
 ## at 1080p), when it starts (share of the length) and how long it takes to draw on (ms; then it holds still).
 @export var pen_kind: StringName = &"none"
 @export var pen_size_px: float = 0.0

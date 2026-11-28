@@ -1,7 +1,7 @@
 class_name WorldFxBurst
 extends Node3D
-## FX2-D: plays one WorldFxPlan in the 3D city (a child of the city's world) on real time, then frees itself. Real
-## light: the flash is an OmniLight3D on the buildings and the ground; sparks, glow, rings, beams and tracers are
+## FX2-D / FX3-D: plays one WorldFxPlan in the 3D city (a child of the city's world) on real time, then frees itself. Real
+## light: the flash (and a roof kick) are OmniLight3Ds on the buildings and the ground; sparks, glow, rings, beams and tracers are
 ## emissive (they add light); smoke, dust and debris are lit by the city; a scorch decal marks the ground. The
 ## grease-pen mark draws on a Control over the city's picture (`pen_host`), on twos with a seeded imperfect line that
 ## holds still once drawn. The shake moves the camera's h / v offset and puts it back. MotionSkip: any press shows the
@@ -24,12 +24,12 @@ var _done: bool = false
 var _rest_h: float = 0.0
 var _rest_v: float = 0.0
 var _light: OmniLight3D = null
+var _roof: OmniLight3D = null
 var _glow: MeshInstance3D = null
 var _sparks: MultiMeshInstance3D = null
 var _smoke: MultiMeshInstance3D = null
 var _debris: MultiMeshInstance3D = null
 var _ring: MeshInstance3D = null
-var _column: MeshInstance3D = null
 var _decal: Decal = null
 var _drop: MeshInstance3D = null
 var _tracer: MeshInstance3D = null
@@ -39,7 +39,6 @@ var _mats: Dictionary = {}
 
 ## Shape constants (the meshes' geometry and how the pieces move, not tuning).
 const RING_SEGMENTS := 48
-const COLUMN_SIDES := 16
 ## The share of a piece's life it fades over at its end; a debris chunk's bounce (share of its speed kept).
 const FADE := 0.4
 const BOUNCE := 0.3
@@ -54,6 +53,11 @@ const ADD_GAIN := 3.0
 ## The soft sprite's falloff: where its knee sits (share of the radius) and how bright it is there.
 const SOFT_KNEE := 0.35
 const SOFT_KNEE_ALPHA := 0.55
+## The roof light's falloff (soft: it reaches the far roofs) and the share of its time it holds full before it cuts.
+const ROOF_ATTENUATION := 0.6
+const ROOF_HOLD := 0.6
+## The share of the wind-up the sight takes to reach the target (it then holds on it to the shot).
+const SIGHT_DRAW := 0.7
 
 
 ## Starts `p` in `world` (the city's 3D root) seen by `camera`; the pen draws on `host` (null: no pen).
@@ -204,6 +208,16 @@ func _build() -> void:
 		_light.position = Vector3(0, float(plan["flash"]["lift"]), 0)
 		_light.light_energy = 0.0
 		add_child(_light)
+	if plan.has("roof"):
+		# FX3-D: a wide light high over the spot: it kicks across the nearby roofs for a frame or two
+		_roof = OmniLight3D.new()
+		_roof.light_color = (plan["hot"] as Color).lerp(plan["owner"] as Color, float(plan["roof"]["owner"]))
+		_roof.omni_range = float(plan["roof"]["range"])
+		_roof.omni_attenuation = ROOF_ATTENUATION
+		_roof.shadow_enabled = false
+		_roof.position = Vector3(0, float(plan["roof"]["lift"]), 0)
+		_roof.light_energy = 0.0
+		add_child(_roof)
 	if plan.has("glow"):
 		var q := QuadMesh.new()
 		q.size = Vector2.ONE
@@ -231,16 +245,6 @@ func _build() -> void:
 		tm.ring_segments = 4
 		_ring = _mesh(tm, add_mat())
 		_mats["ring"] = _ring.material_override
-	if plan.has("column"):
-		var cy := CylinderMesh.new()
-		cy.top_radius = 0.5
-		cy.bottom_radius = 0.5
-		cy.height = 1.0
-		cy.radial_segments = COLUMN_SIDES
-		cy.cap_top = false
-		cy.cap_bottom = false
-		_column = _mesh(cy, add_mat())
-		_mats["column"] = _column.material_override
 	if plan.has("decal"):
 		_decal = Decal.new()
 		var dg := Gradient.new()
@@ -334,6 +338,10 @@ func _apply() -> void:
 	if _light != null:
 		var u: float = _u(plan["flash"], t)
 		_light.light_energy = float(plan["flash"]["energy"]) * (0.0 if u < 0.0 or u > 1.0 else pow(1.0 - u, 2.0))
+	if _roof != null:
+		var u: float = _u(plan["roof"], t)
+		var hold: float = clampf((1.0 - u) / (1.0 - ROOF_HOLD), 0.0, 1.0)
+		_roof.light_energy = float(plan["roof"]["energy"]) * (0.0 if u < 0.0 or u > 1.0 else hold)
 	if _glow != null:
 		var u: float = _u(plan["glow"], t)
 		var on: bool = u >= 0.0 and u <= 1.0
@@ -352,19 +360,10 @@ func _apply() -> void:
 		var u: float = _u(q, t)
 		_ring.visible = u >= 0.0 and u <= 1.0
 		var e: float = 1.0 - pow(1.0 - clampf(u, 0.0, 1.0), 3.0)
-		var r: float = float(q["r"]) * (1.0 - e * 0.85 if bool(q["in"]) else 0.15 + 0.85 * e)
+		var r: float = float(q["r"]) * (0.15 + 0.85 * e)
 		_ring.scale = Vector3(r, 1.0, r)
 		_ring.position = Vector3(0, float(q["w"]) * 0.25, 0)
-		_set_col("ring", _a(owner_c.lerp(hot, 0.3), _fade(u) if not bool(q["in"]) else clampf(u * 3.0, 0.0, 1.0)))
-	if _column != null:
-		var q: Dictionary = plan["column"]
-		var u: float = _u(q, t)
-		_column.visible = u >= 0.0 and u <= 1.0
-		var h: float = float(q["h"]) * clampf(u * 2.5, 0.05, 1.0)
-		var w: float = float(q["w"]) * (1.0 - 0.6 * clampf(u, 0.0, 1.0))
-		_column.scale = Vector3(w, h, w)
-		_column.position = Vector3(0, h * 0.5, 0)
-		_set_col("column", _a(owner_c.lerp(hot, 0.4 * (1.0 - clampf(u, 0.0, 1.0))), _fade(u) * 0.85))
+		_set_col("ring", _a(owner_c.lerp(hot, 0.3), float(q["alpha"]) * _fade(u)))
 	if _decal != null:
 		var q: Dictionary = plan["decal"]
 		var on: float = clampf((t - float(q["t0"])) / 0.03, 0.0, 1.0)
@@ -483,14 +482,16 @@ func _play_tracer(q: Dictionary, hot: Color, owner_c: Color, face: Basis) -> voi
 	var seg_l: float = (b - seg0).length()
 	_tracer.transform = Transform3D(Basis(side * w, up2 * w, dir * seg_l), (seg0 + b) * 0.5)
 	_set_col("tracer", _a(hot.lerp(owner_c, clampf(u * 1.5, 0.0, 1.0)), _fade(u)))
-	# the sight: laid through the wind-up, narrowing to the shot
+	# the sight (FX3-D telegraph): a corp-colour light that draws on from the shooter through the wind-up (it reads
+	# before the hit), then narrows and brightens to the shot
 	if _sight != null:
 		var su: float = t / maxf(c, 0.001)
 		_sight.visible = su >= 0.0 and su < 1.0
-		var sw: float = float(q["sight"]) * (1.0 - 0.8 * clampf(su, 0.0, 1.0))
-		var reach: float = clampf(su * 2.0, 0.0, 1.0)
+		var sw: float = float(q["sight"]) * (1.0 - 0.6 * clampf(su, 0.0, 1.0))
+		var reach: float = clampf(su / SIGHT_DRAW, 0.0, 1.0)
+		reach = 1.0 - pow(1.0 - reach, 2.0)
 		_sight.transform = Transform3D(Basis(side * sw, up2 * sw, dir * l * reach), a + d * reach * 0.5)
-		_set_col("sight", _a(owner_c, 0.35 + 0.45 * clampf(su, 0.0, 1.0)))
+		_set_col("sight", _a(owner_c.lerp(hot, 0.25), 0.6 + 0.4 * clampf(su, 0.0, 1.0)))
 	# the glint at the shooter: it swells through the wind-up and pops at the shot
 	if _glint != null:
 		var gu: float = t / maxf(c + float(q["len"]) * 0.3, 0.001)
@@ -546,28 +547,18 @@ func _draw_pen() -> void:
 	var px: float = float(q["px"])
 	var strokes: Array = q["strokes"]
 	var lines: Array = []
-	if StringName(q["kind"]) == &"dash_line":
-		var a: Vector2 = _host_pt(plan["from"])
-		var b: Vector2 = _host_pt(global_position)
-		var n: Vector2 = (b - a).orthogonal().normalized()
+	var c: Vector2 = _host_pt(global_position)
+	var s: float = float(q["size"])
+	for st in strokes:
 		var pts := PackedVector2Array()
-		for p0 in strokes[0]:
-			pts.append(a.lerp(b, (p0 as Vector2).x) + n * (p0 as Vector2).y * float(q["size"]))
+		for p0 in st:
+			pts.append(c + (p0 as Vector2) * s)
 		lines.append(pts)
-	else:
-		var c: Vector2 = _host_pt(global_position)
-		var s: float = float(q["size"])
-		for st in strokes:
-			var pts := PackedVector2Array()
-			for p0 in st:
-				pts.append(c + (p0 as Vector2) * s)
-			lines.append(pts)
 	# the strokes are laid one after another over the pen's time, each to where the pen has got
 	var total_n: int = 0
 	for l in lines:
 		total_n += maxi((l as PackedVector2Array).size() - 1, 0)
 	var reach: float = u * float(total_n)
-	var dashed: bool = StringName(q["kind"]) == &"dash_line"
 	for l in lines:
 		var pts: PackedVector2Array = l
 		var segs: int = pts.size() - 1
@@ -581,12 +572,8 @@ func _draw_pen() -> void:
 			part.append(pts[i])
 		if take > float(whole) and whole < segs:
 			part.append(pts[whole].lerp(pts[whole + 1], take - float(whole)))
-		if dashed:
-			for i in range(0, part.size() - 1, 2):
-				draw_seg(_pen, part[i], part[i + 1], ink, px)
-		else:
-			_pen.draw_polyline(_offset(part, PEN_SHADOW_PX), Palette.PENCIL_SHADOW, px + 1.5, true)
-			_pen.draw_polyline(part, ink, px, true)
+		_pen.draw_polyline(_offset(part, PEN_SHADOW_PX), Palette.PENCIL_SHADOW, px + 1.5, true)
+		_pen.draw_polyline(part, ink, px, true)
 
 
 static func _offset(pts: PackedVector2Array, d: Vector2) -> PackedVector2Array:
@@ -595,8 +582,3 @@ static func _offset(pts: PackedVector2Array, d: Vector2) -> PackedVector2Array:
 		out.append(p + d)
 	return out
 
-
-## One wax dash with its dark under-shadow.
-static func draw_seg(ci: CanvasItem, a: Vector2, b: Vector2, ink: Color, px: float) -> void:
-	ci.draw_line(a + PEN_SHADOW_PX, b + PEN_SHADOW_PX, Palette.PENCIL_SHADOW, px + 1.5, true)
-	ci.draw_line(a, b, ink, px, true)
