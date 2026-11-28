@@ -104,7 +104,9 @@ static func exit_beats(cfg: CityConfig = null) -> PackedFloat32Array:
 	var c: CityConfig = cfg if cfg != null else CityView3D.CONFIG
 	var e: PackedFloat32Array = entry_beats()
 	var mark: float = e[1] * c.zr_mo_exit_mark_k
-	return PackedFloat32Array([e[2], mark, e[0] + e[1] - mark, beat(&"entry_dive")])
+	# PZ1: the dive back rises to the map's camera (the whole city), as long as the jack-in's dive from it
+	var dive_k: float = c.zr_pz_dive_k if c.zr_pz_on else 1.0
+	return PackedFloat32Array([e[2], mark, e[0] + e[1] - mark, beat(&"entry_dive") * dive_k])
 
 
 ## Seconds of kind `kind` at 1x.
@@ -168,17 +170,18 @@ static func in_combat(mode: int) -> bool:
 	return mode == Mode.COMBAT or mode == Mode.COMBAT_WON or mode == Mode.COMBAT_LOST
 
 
-## The static camera of framing `mode` (the room at `centre`).
-static func static_cam(cfg: CityConfig, mode: int, wide: CityIsoCamera, centre: Vector3) -> CityIsoCamera:
+## The static camera of framing `mode` (the room at `centre`). `map_cam` (PZ1): the map's camera the jack's dive started
+## from and the dive back lands on (CityZoomTo.start_pose); null: the lot's city pose.
+static func static_cam(cfg: CityConfig, mode: int, wide: CityIsoCamera, centre: Vector3, map_cam: CityIsoCamera = null) -> CityIsoCamera:
 	if in_combat(mode):
 		return combat_cam(cfg, wide, centre)
 	match mode:
 		Mode.NODE, Mode.LOST:
 			return node_cam(cfg, wide, centre)
 		Mode.AWAY:
-			return CityZoomTo.cam_at(cfg, CityZoomTo.city_pose(cfg, wide), wide, 1.0 - cfg.zr_mo_exit_rise_k)
+			return CityZoomTo.cam_at(cfg, CityZoomTo.start_pose(cfg, wide, map_cam), wide, 1.0 - cfg.zr_mo_exit_rise_k)
 		Mode.CITY:
-			return CityZoomTo.cam_at(cfg, CityZoomTo.city_pose(cfg, wide), wide, 0.0)  # PTC1 NR9: the whole way to the city pose
+			return CityZoomTo.cam_at(cfg, CityZoomTo.start_pose(cfg, wide, map_cam), wide, 0.0)  # PTC1 NR9: the whole way up
 	return wide.copy()
 
 
@@ -222,8 +225,9 @@ static func cam_share(cfg: CityConfig, kind: StringName, t: float) -> float:
 
 
 ## The camera at `t` of kind `kind` from `start` (the camera shown when it began) on the room at `centre`.
-static func cam_at(cfg: CityConfig, kind: StringName, t: float, start: CityIsoCamera, wide: CityIsoCamera, centre: Vector3) -> CityIsoCamera:
-	var fin: CityIsoCamera = static_cam(cfg, to_mode(kind), wide, centre)
+static func cam_at(cfg: CityConfig, kind: StringName, t: float, start: CityIsoCamera, wide: CityIsoCamera, centre: Vector3,
+		map_cam: CityIsoCamera = null) -> CityIsoCamera:
+	var fin: CityIsoCamera = static_cam(cfg, to_mode(kind), wide, centre, map_cam)
 	match kind:
 		K_WON, K_LOSE, K_ENTRY:
 			return start.copy()
@@ -238,7 +242,7 @@ static func cam_at(cfg: CityConfig, kind: StringName, t: float, start: CityIsoCa
 				return fin
 			# PCN1 NR14: the jack-in's own share run backwards (CityZoomToRun plays it linearly; CityZoomTo shapes zoom and angle
 			# together), so the zoom and the angle land together on the city camera
-			return CityZoomTo.cam_at(cfg, CityZoomTo.city_pose(cfg, wide), wide, 1.0 - u * cfg.zr_mo_exit_rise_k)
+			return CityZoomTo.cam_at(cfg, CityZoomTo.start_pose(cfg, wide, map_cam), wide, 1.0 - u * cfg.zr_mo_exit_rise_k)
 	return cam_between(start, fin, cam_share(cfg, kind, t))
 
 
@@ -496,7 +500,7 @@ static func _mix(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
 static func static_state(cfg: CityConfig, mode: int, ctx: Dictionary) -> Dictionary:
 	var lost: bool = bool(ctx.get("lost", false))
 	var s: Dictionary = static_look(cfg, mode, lost)
-	s["cam"] = static_cam(cfg, mode, ctx["wide"], ctx.get("centre", (ctx["wide"] as CityIsoCamera).target))
+	s["cam"] = static_cam(cfg, mode, ctx["wide"], ctx.get("centre", (ctx["wide"] as CityIsoCamera).target), ctx.get("map_cam", null))
 	s["roll"] = static_roll(cfg, mode)
 	s["chrome"] = static_chrome(mode)
 	s["walls"] = static_walls(mode, int(ctx.get("room", -1)), ctx.get("natural", {}), lost)
@@ -509,9 +513,10 @@ static func state_at(cfg: CityConfig, kind: StringName, t: float, from_mode: int
 	var lost: bool = bool(ctx.get("lost", false))
 	var wide: CityIsoCamera = ctx["wide"]
 	var centre: Vector3 = ctx.get("centre", wide.target)
-	var start: CityIsoCamera = ctx.get("start", static_cam(cfg, from_mode, wide, centre))
+	var map_cam: CityIsoCamera = ctx.get("map_cam", null)
+	var start: CityIsoCamera = ctx.get("start", static_cam(cfg, from_mode, wide, centre, map_cam))
 	var s: Dictionary = look_at(cfg, kind, t, from_mode, lost)
-	s["cam"] = cam_at(cfg, kind, t, start, wide, centre)
+	s["cam"] = cam_at(cfg, kind, t, start, wide, centre, map_cam)
 	s["roll"] = roll_at(cfg, kind, t, from_mode)
 	s["chrome"] = chrome_at(cfg, kind, t, from_mode)
 	s["walls"] = walls_at(cfg, kind, t, from_mode, ctx)

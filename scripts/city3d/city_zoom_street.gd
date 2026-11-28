@@ -17,6 +17,17 @@ var _last_key: String = ""
 ## PCN1: true while the jack's dive plays (CityZoomToRun): every building between the eye and the target street is hidden at once
 ## (full melt at any focus), whatever the staged run's fixed classes.
 var dive_hide: bool = false
+## PZ1: the melt of those buildings while `dive_hide` is on (1 = gone; the dive from the map's camera melts them in as it
+## leaves the map's framing, CityZoomToRun).
+var dive_amt: float = 1.0
+## PZ1: while `dive_hide` is on, the hand-over from the dive's corridor set (0) to the set the landed street hides (1), each
+## building melting in or out (CityZoomTo.land_blend): the landing switches no building at once.
+var land_amt: float = 0.0
+## PZ1: the flattened band the landed street will set (set_flatten at landing), given ahead to the landing hand-over (a host
+## that lands on a netrun street sets it when the dive starts; {} once set_flatten has a band).
+var land_flat: Dictionary = {}
+var _land_key: String = ""
+var _land_classes: Dictionary = {}
 var _skip_hidden: Dictionary = {}
 var _skip_flat: Dictionary = {}
 var _pillar_node: Node3D = null
@@ -111,6 +122,7 @@ func set_target(t: CityZoomTarget) -> void:
 		run = CityZoomRun.build(_cfg, t, _view.model.prisms, func(l: Vector2) -> float: return _view.model.ground_at(l), _hosts, _view.cleared_lots()) if (_cfg.zr_run_on and t != null and t.layers > 0 and _view.model != null) else null
 		_infill.set_run(run)
 		_last_key = ""
+		_land_key = ""
 
 
 ## The buildings the occluder melt never touches (prism key -> true): a host's subject, e.g. the Campaign B street's
@@ -118,6 +130,9 @@ func set_target(t: CityZoomTarget) -> void:
 func set_hosts(keys: Dictionary) -> void:
 	_hosts = keys.duplicate()
 	_last_key = ""
+	_land_key = ""
+	_host_rect = _hosts_rect()
+	_dive_seg = Vector4.ZERO
 
 
 ## Art (designer ruling: "flatten all foreground buildings and other models between the camera and the netrun buildings"): the
@@ -127,9 +142,12 @@ func set_hosts(keys: Dictionary) -> void:
 ## go too (filter_neon), and so do the masts' toy diamonds; Vector4.ZERO keeps them.
 func set_flatten(idx: Dictionary, line: Vector4 = Vector4.ZERO, cut: float = 0.0) -> void:
 	_flat = idx.duplicate()
+	if not idx.is_empty():
+		land_flat = {}
 	_flat_line = line
 	_flat_cut = cut
 	_last_key = ""
+	_land_key = ""
 	# the movers go with the foreground (the netrun street: no traffic streaks over the cut ground, no sky cars in front of it)
 	if _view != null:
 		refresh_traffic()
@@ -255,12 +273,16 @@ func _post(cam: CityIsoCamera, ppb: float) -> void:
 ## Hide / flatten the occluders for `cam` (docs 5.2): the classification is recomputed when the pose changes by a half BU or a degree; the melt amount follows the focus ppb.
 func _occluders(cam: CityIsoCamera, ppb: float) -> void:
 	var m := _view.model
+	if not dive_hide:
+		_neon_cut(0.0)
 	if m == null or not cam.perspective():
 		_apply({}, 0.0)
 		return
 	var amt := CityZoomOcclude.amount(_cfg, ppb) if _cfg.zr_occ_on else 0.0
 	if not _flat.is_empty() or dive_hide:
 		amt = 1.0  # the netrun street (designer ruling): its foreground is gone at any focus, not melted by ppb; PCN1: and the whole dive
+	if dive_hide:
+		amt = clampf(dive_amt, 0.0, 1.0)  # PZ1: melted in along the dive from the map's camera
 	if amt <= 0.0:
 		_apply({}, 0.0)
 		return
@@ -272,24 +294,128 @@ func _occluders(cam: CityIsoCamera, ppb: float) -> void:
 			classes = on_run.classes()
 		_apply(classes, amt)
 		return
-	var e := cam.eye()
-	var key := ("D" if dive_hide else "") + "%d_%d_%d_%d" % [roundi(e.x * 2.0), roundi(e.z * 2.0), roundi(cam.yaw_deg), roundi(cam.eye_distance())]
+	var key := _cam_key(cam, dive_hide)
 	if key != _last_key:
 		_last_key = key
-		var fr := frontage_of(cam, 0.0)
-		var fl := CityIsoCamera.world_to_lot(_cfg, fr["focus"])
-		fr["focus"].y = m.ground_at(fl)
-		var pgrid := CityPrismGrid.of(_cfg, m)  # PERF5f: the prisms near the eye, not every prism of the city
-		classes = CityZoomOcclude.classify(_cfg, m.prisms, e, fr["look"], fr["focus"], _hosts, cam.fov_deg, pgrid)
-		for n: int in CityZoomStage.hidden_prisms(m.prisms, stage_for(cam), pgrid):
-			if not classes.has(n) or int(classes[n]["cls"]) != CityZoomOcclude.Cls.HOST:
-				classes[n] = {"cls": CityZoomOcclude.Cls.OCCLUDER, "treat": CityZoomOcclude.Treat.HIDE, "dist": 0.0}
-		for n: int in _flat:
-			if not classes.has(n) or int(classes[n]["cls"]) != CityZoomOcclude.Cls.HOST:
-				classes[n] = {"cls": CityZoomOcclude.Cls.OCCLUDER, "treat": CityZoomOcclude.Treat.HIDE, "dist": 0.0}
-		if dive_hide:
-			_hide_corridor(classes, e, fr["focus"], pgrid)
+		classes = _classify(cam, dive_hide)
+	_neon_cut(amt * (1.0 - land_amt))  # PZ1c: the hidden buildings' signs go with them (handed back over the landing)
+	if dive_hide and land_amt > 0.0:
+		# PZ1: the landing hands the corridor's set over to the landed street's (what the branch above gives without dive_hide)
+		var r := run_for(cam)
+		var lkey := "run" if r != null else _cam_key(cam, false)
+		if lkey != _land_key:
+			_land_key = lkey
+			_land_classes = r.classes() if r != null else _classify(cam, false, land_flat if _flat.is_empty() else _flat)
+		var to_amt := 1.0 if not (_flat.is_empty() and land_flat.is_empty()) else (CityZoomOcclude.amount(_cfg, ppb) if _cfg.zr_occ_on else 0.0)
+		_apply_blend(classes, amt, _land_classes, to_amt, land_amt)
+		return
 	_apply(classes, amt)
+
+
+func _cam_key(cam: CityIsoCamera, dive: bool) -> String:
+	var e := cam.eye()
+	if dive_hide and _cfg.zr_pz_key_k > 0.0:
+		# PZ1c: the dive's poses snap to a step of the eye's distance (the far-back eye's frames share one set)
+		var q := maxf(0.5, cam.eye_distance() * _cfg.zr_pz_key_k)
+		return ("D" if dive else "") + "q%d_%d_%d_%d" % [roundi(e.x / q), roundi(e.z / q), roundi(cam.yaw_deg),
+			roundi(log(maxf(cam.eye_distance(), 1.0)) / log(1.0 + _cfg.zr_pz_key_k))]
+	return ("D" if dive else "") + "%d_%d_%d_%d" % [roundi(e.x * 2.0), roundi(e.z * 2.0), roundi(cam.yaw_deg), roundi(cam.eye_distance())]
+
+
+## The occluder classes for `cam` off the staged run (`dive`: PCN1's corridor hidden too; `flat`: the flattened band, _flat
+## when not given).
+func _classify(cam: CityIsoCamera, dive: bool, flat: Variant = null) -> Dictionary:
+	var fd: Dictionary = flat if flat is Dictionary else _flat
+	var m := _view.model
+	var e := cam.eye()
+	var fr := frontage_of(cam, 0.0)
+	var fl := CityIsoCamera.world_to_lot(_cfg, fr["focus"])
+	fr["focus"].y = m.ground_at(fl)
+	var pgrid := CityPrismGrid.of(_cfg, m)  # PERF5f: the prisms near the eye, not every prism of the city
+	var fr_r := _cfg.zr_pz_classify_lots * _cfg.lot_bu if dive else -1.0  # PZ1c: the dive reads the street's surroundings only
+	var out := CityZoomOcclude.classify(_cfg, m.prisms, e, fr["look"], fr["focus"], _hosts, cam.fov_deg, pgrid, fr_r)
+	for n: int in CityZoomStage.hidden_prisms(m.prisms, stage_for(cam), pgrid):
+		if not out.has(n) or int(out[n]["cls"]) != CityZoomOcclude.Cls.HOST:
+			out[n] = {"cls": CityZoomOcclude.Cls.OCCLUDER, "treat": CityZoomOcclude.Treat.HIDE, "dist": 0.0}
+	for n: int in fd:
+		if not out.has(n) or int(out[n]["cls"]) != CityZoomOcclude.Cls.HOST:
+			out[n] = {"cls": CityZoomOcclude.Cls.OCCLUDER, "treat": CityZoomOcclude.Treat.HIDE, "dist": 0.0}
+	if dive:
+		_hide_corridor(out, e, fr["focus"], pgrid)
+		_dive_seg = Vector4(e.x, e.z, fr["focus"].x, fr["focus"].z)
+	return out
+
+
+## PZ1c: the corridor's segment of the last dive classification (eye X/Z, focus X/Z) and the street's lots (world rect of the
+## hosts' footprints) the neon cut keeps.
+var _dive_seg := Vector4.ZERO
+var _host_rect := Vector4.ZERO
+
+
+## PZ1c: the dive's corridor drops the neon and kit signs of the buildings it hides (CityView3D.set_neon_cut) at melt `amt`;
+## off (0) outside the dive.
+func _neon_cut(amt: float) -> void:
+	if not dive_hide or amt <= 0.0 or _dive_seg == Vector4.ZERO:
+		_view.set_neon_cut(Vector4.ZERO, Vector4.ZERO, Vector4.ZERO)
+		return
+	var w: float = _cfg.zr_window_bu + _cfg.lot_bu * 1.5  # the corridor's window and a sign's reach off its building
+	_view.set_neon_cut(_dive_seg, Vector4(w, _cfg.lot_bu * 0.5, roundf(amt * 16.0) / 16.0, 0.0), _host_rect)
+
+
+func _hosts_rect() -> Vector4:
+	if _view == null or _view.model == null or _hosts.is_empty():
+		return Vector4.ZERO
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for pr: Dictionary in _view.model.prisms:
+		if not _hosts.has(int(pr["key"])):
+			continue
+		for p: Vector2 in (pr["poly"] as PackedVector2Array):
+			lo = lo.min(p)
+			hi = hi.max(p)
+	if lo.x > hi.x:
+		return Vector4.ZERO
+	var pad := _cfg.lot_bu * 0.25
+	return Vector4(lo.x - pad, lo.y - pad, hi.x + pad, hi.y + pad)
+
+
+## PZ1: lays set `a` (at melt `amt_a`) handing over to set `b` (at `amt_b`) at share `l`: each building's melt is the blend
+## of the two (0 where a set keeps it); a building the two sets treat differently melts out of the one, then into the other.
+func _apply_blend(a: Dictionary, amt_a: float, b: Dictionary, amt_b: float, l: float) -> void:
+	var cl := {}
+	var per := {}
+	blend_melts(a, amt_a, b, amt_b, l, cl, per)
+	_apply(cl, lerpf(amt_a, amt_b, l), per)
+
+
+## PZ1 (pure, tests): fills `out_cl` (prism -> class) and `out_amt` (prism -> melt) for set `a` at `amt_a` handing over to
+## set `b` at `amt_b` at share `l` (0: `a`, 1: `b`); returns the prisms laid.
+static func blend_melts(a: Dictionary, amt_a: float, b: Dictionary, amt_b: float, l: float, out_cl: Dictionary,
+		out_amt: Dictionary) -> Array:
+	var keep: int = CityZoomOcclude.Treat.KEEP
+	for n: int in a:
+		var ta: int = a[n]["treat"]
+		var tb: int = b[n]["treat"] if b.has(n) else keep
+		var fa := amt_a if ta != keep else 0.0
+		var fb := amt_b if tb != keep else 0.0
+		if ta == tb or tb == keep:
+			out_cl[n] = a[n]
+			out_amt[n] = lerpf(fa, fb, l)
+		elif ta == keep:
+			out_cl[n] = b[n]
+			out_amt[n] = lerpf(fa, fb, l)
+		elif l < 0.5:
+			out_cl[n] = a[n]
+			out_amt[n] = fa * (1.0 - 2.0 * l)
+		else:
+			out_cl[n] = b[n]
+			out_amt[n] = fb * (2.0 * l - 1.0)
+	for n: int in b:
+		if a.has(n):
+			continue
+		out_cl[n] = b[n]
+		out_amt[n] = (amt_b if int(b[n]["treat"]) != keep else 0.0) * l
+	return out_cl.keys()
 
 
 ## PCN1: every prism whose centre lies within a window of the line from the eye to the target (plan view) and that is not a host
@@ -299,7 +425,7 @@ func _hide_corridor(cl: Dictionary, eye: Vector3, focus: Vector3, grid: CityPris
 	var f2 := Vector2(focus.x, focus.z)
 	var win: float = _cfg.zr_window_bu + _cfg.lot_bu
 	var prisms: Array[Dictionary] = _view.model.prisms
-	var cand: PackedInt32Array = grid.near((e2 + f2) * 0.5, e2.distance_to(f2) * 0.5 + win) if grid != null else PackedInt32Array()
+	var cand: PackedInt32Array = grid.near_segment(e2, f2, win) if grid != null else PackedInt32Array()  # PZ1: the strip, not the disk
 	for i in cand.size():
 		var n: int = cand[i]
 		var pr: Dictionary = prisms[n]
@@ -311,9 +437,9 @@ func _hide_corridor(cl: Dictionary, eye: Vector3, focus: Vector3, grid: CityPris
 			cl[n] = {"cls": CityZoomOcclude.Cls.OCCLUDER, "treat": CityZoomOcclude.Treat.HIDE, "dist": c.distance_to(e2)}
 
 
-func _apply(cl: Dictionary, amt: float) -> void:
+func _apply(cl: Dictionary, amt: float, per: Dictionary = {}) -> void:
 	melt = amt
-	var q := roundf(amt * 16.0) / 16.0
+	var q0 := roundf(amt * 16.0) / 16.0
 	var w_new := {}
 	var hidden := {}
 	var flat := {}
@@ -321,6 +447,9 @@ func _apply(cl: Dictionary, amt: float) -> void:
 		var c: Dictionary = cl[n]
 		var t: int = c["treat"]
 		if t == CityZoomOcclude.Treat.KEEP:
+			continue
+		var q := roundf(float(per[n]) * 16.0) / 16.0 if per.has(n) else q0
+		if q <= 0.0:
 			continue
 		w_new[n] = CityZoomOcclude.packed_w(_cfg, _view.model.prisms[n], t, q)
 		if q >= 1.0:

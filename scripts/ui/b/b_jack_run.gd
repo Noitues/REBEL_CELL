@@ -11,6 +11,8 @@ extends Node
 
 ## The map side ended (played or skipped).
 signal finished
+## PZ1: the map's picture has left the jack-in's dive (map_over ended by itself): the host takes the map out of the tree.
+signal map_released
 
 ## The jack-out's held frame draws over the game (and its overlays) on this canvas layer.
 const FADE_LAYER := 90
@@ -18,6 +20,71 @@ const FADE_LAYER := 90
 var _pulse: BJackPulse = null
 var _playing: bool = false
 var _skip: bool = false
+## PZ1: the map view lying over the street view through the jack's dive (map_over), the street view, and which way.
+var _over_map: Control = null
+var _over_street: Control = null
+var _over_in: bool = true
+var _over_seen: bool = false
+
+
+## PZ1 (designer playtest 2026-11-28: one continuous zoom, no cut): the map view `map` (in the tree over the street view
+## `street`) lies over the jack's dive: its own city follows the dive's camera (BMapView.jack_follow, the orthographic twin)
+## and its picture dissolves into the street's over the dive's first stretch (zr_pz_in_fade, `jack_in`), or in from the
+## street's over the dive back's last (zr_pz_out_fade). The two cities are the same model on the same camera, so no
+## building moves: only the look changes. The jack-in's overlay ends by itself (map_released); the jack-out's at the switch.
+func map_over(map: Control, street: Control, jack_in: bool) -> void:
+	map_release()
+	if map == null or street == null or not map.has_method("jack_follow") or not street.has_method("dive_share"):
+		return
+	_over_map = map
+	_over_street = street
+	_over_in = jack_in
+	_over_seen = false
+	map.call("jack_overlay", true)
+	map.call("jack_picture", 1.0 if jack_in else 0.0)
+	_follow()
+
+
+## True while a map lies over the dive (map_over).
+func map_over_on() -> bool:
+	return _over_map != null and is_instance_valid(_over_map)
+
+
+## PZ1: the map lying over the dive goes back to itself (its camera, its picture, its processing); the host moves it in the
+## tree.
+func map_release() -> void:
+	if _over_map != null and is_instance_valid(_over_map):
+		_over_map.call("jack_overlay", false)
+	_over_map = null
+	_over_street = null
+
+
+func _process(_d: float) -> void:
+	if _over_map != null:
+		_follow()
+
+
+func _follow() -> void:
+	if not is_instance_valid(_over_map) or not is_instance_valid(_over_street) or not _over_street.is_inside_tree():
+		map_release()
+		map_released.emit()
+		return
+	var cfg: CityConfig = CityView3D.CONFIG
+	var w: float = float(_over_street.call("dive_share", _over_in))
+	if w >= 0.0:
+		_over_seen = true
+		var c: CityIsoCamera = _over_street.call("city_cam")
+		if c != null:
+			_over_map.call("jack_follow", c)
+		var a: float = CityZoomTo.map_alpha(w, cfg.zr_pz_in_fade if _over_in else cfg.zr_pz_out_fade)
+		_over_map.call("jack_picture", a)
+		if _over_in and a <= 0.0:
+			map_release()
+			map_released.emit()
+	elif _over_in and _over_seen:
+		# the dive ended (landed or skipped) before the picture had gone
+		map_release()
+		map_released.emit()
 
 
 func _init() -> void:
@@ -72,25 +139,35 @@ func jack_in(host: Control, site_id: String, map: Control, switch: Callable) -> 
 ## pen and stickers slap down. `get_map` returns the map view once `switch` has shown it. `instant`: a press skipped the street's
 ## side (PCN1: one press, one end state), so the map shows at once.
 func jack_out(switch: Callable, get_map: Callable, instant: bool = false) -> void:
+	var pz: bool = map_over_on()
+	map_release()  # PZ1: the map's picture has come in over the dive back: the switch shows that map
 	if not BStreetMotion.animates() or instant:
 		await switch.call()
 		finished.emit()
 		return
 	_playing = true
 	_skip = false
-	# PCN1 NR14: no cut: the street's last frame (the city camera the zoom landed on) fades off over the map as its pen slaps
-	var fade: TextureRect = _freeze_frame()
+	# PCN1 NR14: no cut: the street's last frame (the city camera the zoom landed on) fades off over the map as its pen slaps.
+	# PZ1: the dive back has landed on the map's own camera under its own picture: no held frame, the map's chrome fades in.
+	var fade: TextureRect = null if pz else _freeze_frame()
 	await switch.call()
 	var map: Control = get_map.call()
 	var fade_s: float = Motion.seconds_live(&"pcn1_end_fade")
+	var chrome: bool = pz and map != null and is_instance_valid(map) and map.has_method("jack_chrome")
+	if chrome:
+		map.call("jack_chrome", 0.0)
 	if map != null and is_instance_valid(map) and map.has_method("jack_slap"):
 		map.call("jack_slap", 0.0)
 		await _tween(maxf(Motion.seconds_live(&"pcn1_end_slap"), fade_s), func(k: float) -> void:
 			_fade_at(fade, k)
 			if is_instance_valid(map):
-				map.call("jack_slap", k))
+				map.call("jack_slap", k)
+				if chrome:
+					map.call("jack_chrome", k))
 		if is_instance_valid(map):
 			map.call("jack_slap", 1.0)
+			if chrome:
+				map.call("jack_chrome", 1.0)
 	else:
 		await _tween(fade_s, func(k: float) -> void: _fade_at(fade, k))
 	if fade != null and is_instance_valid(fade):

@@ -76,6 +76,8 @@ var _focus: float = 0.0
 var zoom_node: int = -1
 var zoom_lot: Vector2i = Vector2i.ZERO
 var zoom: CityZoomToRun = null
+## PZ1: the map's camera the jack's dive starts from and its dive back lands on (set_map_cam; null: the lot's city pose).
+var map_cam: CityIsoCamera = null
 static var _zoomed_street: String = ""
 var in_street: bool = false
 ## Art (the integrated street): the rooms, cutaways and links in the city (null headless) and the room records with their boxes
@@ -172,6 +174,7 @@ func _ensure_city() -> void:
 	motion.name = "StreetMotion"
 	_city.add_child(motion)
 	motion.setup(CityView3D.CONFIG, _city, _tex, rooms3d)
+	motion.map_cam = map_cam
 	motion.settled.connect(_place)
 	motion.chrome_changed.connect(set_chrome_alpha)
 	if fronts_fx != null:
@@ -212,6 +215,8 @@ func release_city() -> void:
 	if _city.zoom_street != null:
 		_city.zoom_street.set_flatten({})
 		_city.zoom_street.dive_hide = false
+		_city.zoom_street.dive_amt = 1.0
+		_city.zoom_street.land_amt = 0.0
 	if _city.features != null:
 		_city.features.visible = true
 	_city.band_lock = -1
@@ -307,6 +312,14 @@ func _lay_room_cam() -> void:
 
 func _process(_d: float) -> void:
 	_lay_room_cam()
+	_fade_snap(_d)
+	if not zooming() and _city != null and _city.zoom_street != null and _city.zoom_street.dive_hide:
+		# PZ1: the jack-out's dive back gives the corridor's buildings back before the map's picture comes over it
+		var w: float = dive_share(false)
+		if w >= 0.0:
+			_city.zoom_street.land_amt = CityZoomTo.land_blend(CityView3D.CONFIG, w)  # the landed street's set hands over
+			if map_cam != null:
+				_city.zoom_street.dive_amt = CityZoomTo.dive_melt(CityView3D.CONFIG, w, true, CityView3D.CONFIG.zr_pz_out_fade)
 	# The city's ground lands a little after the view opens: re-seat the camera and the rooms once on it.
 	if _city != null and not _grounded and _city.model != null:
 		_grounded = true
@@ -330,7 +343,7 @@ func city_built() -> bool:
 
 
 func _keep(n: Node) -> bool:
-	return n == _city or n == _tex or n == fronts_fx or n == cine or n == stage or n == _stage_tex or (_life_tex != null and n == _life_tex)  # LIFE3: the overlay is not chrome (chrome alpha 0 hid it); art lane B: the jack's fronts overlay stays
+	return n == _city or n == _tex or n == _snap or n == fronts_fx or n == cine or n == stage or n == _stage_tex or (_life_tex != null and n == _life_tex)  # LIFE3: the overlay is not chrome (chrome alpha 0 hid it); art lane B: the jack's fronts overlay stays
 
 
 func _rebuild() -> void:
@@ -1510,9 +1523,13 @@ func _seat_city(s: StreetState, rooms: Dictionary) -> void:
 		zoom.finished.connect(_on_zoom_landed)
 		if motion != null:
 			motion.land()  # art lane B: the jack-in's dive: walls shut, no chrome until the entry beats (K_ENTRY on landing)
-		zoom.start(_city, zoom_lot, cam)
+		if map_cam != null and CityView3D.CONFIG.zr_pz_on and CityView3D.CONFIG.zr_mo_dive_band_free:
+			_city.band_lock = -1  # PZ1: the dive from the map's camera draws the city as the map does (the band comes back on landing)
+		zoom.start(_city, zoom_lot, cam, map_cam)
 		if _city.zoom_street != null:
 			_city.zoom_street.set_hosts(_host_keys(s, rooms))  # start() set the lot's own street walls: ours are the rooms
+			# PZ1: start() made the zoom node, after the flatten above found none: the band the landing sets, for its hand-over
+			_city.zoom_street.land_flat = _flat_keys()
 	else:
 		_city.set_iso(cam)
 
@@ -1526,16 +1543,75 @@ func _on_front_turned(id: int, closing: bool) -> void:
 ## Art lane B: the jack-out's dive back leaves the street look (the plate dress) for the city's night grade, as the jack-in's dive.
 func _on_dive_back() -> void:
 	if _city != null and CityView3D.CONFIG.zr_mo_dive_band_free:
+		_look_snap()  # PZ1: the street's look dissolves into the dive's
 		_city.band_lock = -1
 	if plate != null:
 		plate.clear()
 		_plate_key = ""
 	if _city != null and _city.zoom_street != null:
 		_city.zoom_street.dive_hide = true  # PCN1 NR14: as the jack-in's dive, no building between the camera and the street
+		# PZ1: it starts on the landed street's set and hands over to the corridor (the jack-in's landing reversed)
+		_city.zoom_street.land_amt = CityZoomTo.land_blend(CityView3D.CONFIG, 1.0)
+
+
+## PZ1: the city's last picture before a band switch (the dive's free band <-> the street's netrun band: LOD, grade), laid
+## over the new one and dissolved out over `zr_pz_look_fade_k` x pcn1_land_hold, so the look changes without a jump.
+func _look_snap() -> void:
+	var cfg: CityConfig = CityView3D.CONFIG
+	var dur: float = Motion.seconds_live(&"pcn1_land_hold") * cfg.zr_pz_look_fade_k
+	if not cfg.zr_pz_on or map_cam == null or dur <= 0.0 or not BStreetMotion.animates() or _tex == null \
+			or not _tex.visible or _city == null or DisplayServer.get_name() == "headless":
+		return
+	# the last frame on screen (the city's picture through its finish; the finish shader keeps its alpha whole, so the
+	# raw city picture under it could not fade), cut to this view
+	var img: Image = get_viewport().get_texture().get_image()
+	if img == null or img.is_empty():
+		return
+	var vr: Rect2 = get_viewport().get_visible_rect()
+	var k: Vector2 = Vector2(img.get_size()) / vr.size.max(Vector2.ONE)
+	var gr: Rect2 = get_global_rect()
+	var cut := Rect2i(Vector2i((gr.position - vr.position) * k), Vector2i(gr.size * k)).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+	if not cut.has_area():
+		return
+	if cut.size != img.get_size():
+		img = img.get_region(cut)
+	if _snap != null and is_instance_valid(_snap):
+		_snap.queue_free()
+	_snap = TextureRect.new()
+	_snap.name = "PzLookSnap"
+	_snap.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_snap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_snap.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_snap.stretch_mode = TextureRect.STRETCH_SCALE
+	_snap.texture = ImageTexture.create_from_image(img)
+	add_child(_snap)
+	move_child(_snap, _tex.get_index() + 1)
+	_snap_s = dur
+	_snap_left = dur
+
+
+var _snap: TextureRect = null
+var _snap_s: float = 0.0
+var _snap_left: float = 0.0
+
+
+func _fade_snap(d: float) -> void:
+	if _snap == null:
+		return
+	_snap_left -= d
+	if _snap_left <= 0.0 or not is_instance_valid(_snap):
+		if is_instance_valid(_snap):
+			_snap.queue_free()
+		_snap = null
+		return
+	_snap.modulate.a = smoothstep(0.0, 1.0, _snap_left / maxf(_snap_s, 0.001))
 
 
 func _on_zoom_landed() -> void:
 	_plate_off = false
+	if _city != null and is_instance_valid(_city):
+		_look_snap()
+		_city.band_lock = CityLod.Band.NETRUN  # PZ1: the dive freed it (CityZoomToRun.dress holds it for the street)
 	# PCN1 (CY5 beats 8-12): on the plate the swap itself is the reveal: the landed 3D street holds on its facades, they break into
 	# bits that reveal the plate's rooms, the pen traces them, the stickers slap on, then interaction (the LANDED street's
 	# K_ENTRY landed at once). Off the plate (no stage), the 3D street's own REVEAL / MARK / ZOOM.
@@ -1580,6 +1656,8 @@ func depart() -> bool:
 	cine.stage = stage
 	if not cine.done.is_connected(_on_cine_done):
 		cine.done.connect(_on_cine_done)
+	if _tex != null:
+		_tex.visible = true  # PZ1: the 3D street under the dissolving plate (it was hidden under the plate: black under the bits)
 	cine.depart()
 	if cine.playing():
 		await cine.done
@@ -1589,6 +1667,29 @@ func depart() -> bool:
 ## True while the zoom from the city view to the street plays (the rooms show when it lands).
 func zooming() -> bool:
 	return zoom != null and is_instance_valid(zoom) and zoom.playing
+
+
+## PZ1: sets the map's live camera the jack's dive starts from and its dive back lands on (null: the lot's city pose).
+func set_map_cam(c: CityIsoCamera) -> void:
+	map_cam = c.copy() if c != null else null
+	if motion != null:
+		motion.map_cam = map_cam
+
+
+## PZ1: where the street's camera is on the jack's zoom path (0 = the map's camera, 1 = the street pose): the jack-in's dive
+## while it plays (0 while it holds for the city; `jack_in`), the jack-out's dive back (and the map's camera it landed on;
+## not `jack_in`); -1 outside it.
+func dive_share(jack_in: bool = true) -> float:
+	if jack_in:
+		return zoom.progress() if zooming() else -1.0
+	if motion != null:
+		return motion.dive_back_share()
+	return -1.0
+
+
+## PZ1: the street city's camera now (null without a city).
+func city_cam() -> CityIsoCamera:
+	return _city.iso if _city != null and is_instance_valid(_city) else null
 
 
 ## The prisms of the counted rooms' buildings (prism key -> true): the subject of the in-street frame, never melted.

@@ -14,6 +14,9 @@ var _count: int = 0
 ## PERF5g: the HQ prisms (a few, blocks of their own: the street's foreground reads them whole).
 var _hq: PackedInt32Array = PackedInt32Array()
 var _sig: Array = []
+## PZ1: the largest footprint box diagonal of any prism (BU): a centre farther than `r + reach` from a shape has no footprint
+## sample within `r` of it.
+var reach: float = 0.0
 
 static var _cache: CityPrismGrid = null
 static var _cache_id: int = 0
@@ -56,6 +59,14 @@ static func build(cfg: CityConfig, prisms: Array[Dictionary]) -> CityPrismGrid:
 		if bool(pr.get("hq", false)):
 			g._hq.append(n)
 		var c: Vector2 = pr["centre"]
+		var poly: PackedVector2Array = pr.get("poly", PackedVector2Array())
+		if not poly.is_empty():
+			var lo := poly[0]
+			var hi := poly[0]
+			for q in poly:
+				lo = lo.min(q)
+				hi = hi.max(q)
+			g.reach = maxf(g.reach, (hi - lo).length())
 		var bk := Vector2i(floori(c.x / g._bucket_bu), floori(c.y / g._bucket_bu))
 		var a: PackedInt32Array = g._centres.get(bk, PackedInt32Array())
 		a.append(n)
@@ -84,6 +95,42 @@ func near(c: Vector2, radius: float) -> PackedInt32Array:
 			if not a.is_empty():
 				out.append_array(a)
 	return out
+
+
+## PZ1: the prism indices whose centre may lie within `radius` BU of segment `a`-`b` (a capsule): every prism in a bucket the
+## capsule touches (a superset; the caller keeps its own test), bucket rows in order, ascending within one. A long segment (the
+## jack's dive from the map's far-back eye) reads a strip of the city, not the whole disk round its middle.
+func near_segment(a: Vector2, b: Vector2, radius: float) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var x0 := floori((minf(a.x, b.x) - radius) / _bucket_bu)
+	var x1 := floori((maxf(a.x, b.x) + radius) / _bucket_bu)
+	var y0 := floori((minf(a.y, b.y) - radius) / _bucket_bu)
+	var y1 := floori((maxf(a.y, b.y) + radius) / _bucket_bu)
+	for by in range(y0, y1 + 1):
+		for bx in range(x0, x1 + 1):
+			var a2: PackedInt32Array = _centres.get(Vector2i(bx, by), PackedInt32Array())
+			if a2.is_empty():
+				continue
+			if seg_rect_dist(a, b, Rect2(Vector2(bx, by) * _bucket_bu, Vector2(_bucket_bu, _bucket_bu))) <= radius:
+				out.append_array(a2)
+	return out
+
+
+## The distance from segment `a`-`b` to rect `r` (0 when they meet).
+static func seg_rect_dist(a: Vector2, b: Vector2, r: Rect2) -> float:
+	if r.has_point(a) or r.has_point(b):
+		return 0.0
+	var cs: Array[Vector2] = [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	var d := INF
+	for i in 4:
+		var p: Vector2 = cs[i]
+		var q: Vector2 = cs[(i + 1) % 4]
+		if Geometry2D.segment_intersects_segment(a, b, p, q) != null:
+			return 0.0
+		d = minf(d, p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)))
+		d = minf(d, a.distance_to(Geometry2D.get_closest_point_to_segment(a, p, q)))
+		d = minf(d, b.distance_to(Geometry2D.get_closest_point_to_segment(b, p, q)))
+	return d
 
 
 ## The prism indices covering lot `lot` (ascending; none for an empty lot).

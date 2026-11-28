@@ -259,6 +259,8 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 		rect = _run_rect
 	var ctr := rect.get_center()
 	var hid := _view.zr_hidden.size() + stg.size() * 13  # the staged road appearing or leaving rebuilds the mesh (the dolly reaches the street band after the road was built)
+	if _view.zoom_street != null and _view.zoom_street.dive_hide and _built_at != Vector2.INF:
+		hid = _built_hidden  # PZ1c: the dive's corridor set changes pose by pose: the road follows the camera's moves only (rebuilt at landing)
 	if _built_at == Vector2.INF or ctr.distance_to(_built_at) > rect.size.x * 0.125 or hid != _built_hidden:
 		_built_hidden = hid
 		_built_at = ctr

@@ -224,7 +224,9 @@ func test_the_jack_reveal_runs_left_to_right_and_back() -> void:
 	assert_lt(float(w2[right]["open"]), float(w2[left]["open"]), "the right room closes first on the way out")
 	var total: float = CityZoomMotion.duration(_cfg, CityZoomMotion.K_EXIT) + CityZoomMotion.beat(&"entry_select_hold") \
 		+ CityZoomMotion.beat(&"entry_collapse") + CityZoomMotion.beat(&"entry_rain") + CityZoomMotion.beat(&"entry_terminal")
-	assert_almost_eq(total, 6.82, 0.011, "the jack-out is v6's 6.82 s (art/jack-6s)")
+	# PZ1: the dive back rises to the map's camera over zr_pz_dive_k times the dive
+	var pz_extra: float = CityZoomMotion.beat(&"entry_dive") * ((_cfg.zr_pz_dive_k if _cfg.zr_pz_on else 1.0) - 1.0)
+	assert_almost_eq(total - pz_extra, 6.82, 0.011, "the jack-out is v6's 6.82 s (art/jack-6s) plus PZ1's longer dive back")
 
 
 ## One press lands a playing move on its end framing's static state (MotionSkip.handle).
@@ -395,8 +397,9 @@ func test_durations_come_from_config() -> void:
 	assert_almost_eq(BRoomFx.duration(c, BRoomFx.K_T3), 1.7, EPS, "T3")
 	var e: PackedFloat32Array = CityZoomMotion.entry_beats()
 	assert_almost_eq(e[0], Motion.entry(&"entry_reveal").duration, EPS, "REVEAL from ui_motion")
-	assert_almost_eq(CityZoomMotion.duration(c, CityZoomMotion.K_EXIT), e[0] + e[1] + e[2] + Motion.entry(&"entry_dive").duration, EPS,
-		"the jack-out's street side: the entry beats and the dive backwards")
+	assert_almost_eq(CityZoomMotion.duration(c, CityZoomMotion.K_EXIT), e[0] + e[1] + e[2]
+		+ Motion.entry(&"entry_dive").duration * (c.zr_pz_dive_k if c.zr_pz_on else 1.0), EPS,
+		"the jack-out's street side: the entry beats and the dive backwards (PZ1: as long as the dive from the map)")
 	c.zr_mo_cam_trans = Tween.TRANS_LINEAR
 	assert_almost_eq(CityZoomMotion.cam_share(c, CityZoomMotion.K_T4, 0.75), 0.5, EPS, "the named transition is the config's")
 	assert_almost_eq(_cfg.zr_mo_t2_s, 1.2, EPS, "v6 T2 1.2 s")

@@ -17050,3 +17050,39 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
   placement, execution, etc)". Route (coordinator): FX0 inventory of every combat interaction and raid phase with captures of today's
   effect (build); the effect look kit designed by art-pass (ART-FX1, as ART-NB1: kit + seams); build wires it per group and sends each
   group's sheet to art-pass and the designer.
+
+### PZ1 (2026-11-28): one continuous zoom, map to netrun street and back (in progress, branch port-b/pz1)
+- Cause found: the map (BMapView, its own CityView3D "CityBackdrop") and the street (BStreetView, "StreetCity") are two cities of the
+  same model, and the jack-in's dive started at CityZoomTo.city_pose(fin): a synthetic camera on the lot at the STREET's heading,
+  4 px/BU, perspective, while the map's camera is the orthographic grid fit (heading 135, the whole site network). So frame 0 of the
+  dive cut from the whole city to a close, rotated frame elsewhere ("it cuts to a new city location"); the jack-out ended on the same
+  city pose and PCN1's 0.6 s freeze-frame fade bridged it to the map.
+- Fix: the dive starts on the map's live camera (CityZoomTo.start_pose / from_map: same target, heading, pitch, frame width, a 1 deg
+  lens `zr_pz_fov0_deg` so the parallax at the switch is a pixel or two); CityZoomTo.cam_at's push now also eases heading, pitch and
+  lens and carries the target with the zoom (unchanged from the city pose). The map view lies over the street through the dive's first
+  stretch (BJackRun.map_over): its city on the dive camera's orthographic twin, chrome hidden, its picture dissolving into the street's
+  over `zr_pz_in_fade` of the path (same model, same camera: only the look changes). The dive holds on the map pose until the street
+  city is built (<= `zr_pz_hold_frames`), runs `zr_pz_dive_k` x entry_dive from the map, and the PCN1 corridor hide melts in after the
+  map's picture (`zr_pz_melt_share`, CityZoomStreet.dive_amt). Jack-out: the kept map is laid out under the street before K_EXIT, the
+  dive back lands on its camera (CityZoomMotion map_cam), its picture comes in over `zr_pz_out_fade`, no freeze frame, the map chrome
+  fades in with the slap. Off with `zr_pz_on` (PCN1 path). Test: test_pz1_zoom (no jump along the path, first / last pose = map).
+- Open (STATE_city_pz1.md): the landing jump from the dive's last frame to the held "3D facades" (pre-existing in PCN1, d=42 in the base
+  capture: the occluder classes switch from the dive's corridor to the staged run's at landing), and on the jack-out the depart's
+  dissolve shows black under the plate for 4 frames before K_EXIT (d=73, new in this branch, cause not found yet).
+- pz1b: landing jump causes found: the flatten band reached the zoom node only at landing (CityZoomStreet.land_flat now given at
+  the dive's start; `zr_pz_land` blends the corridor set into the landed set per building), and the band switch (free during the
+  dive, NETRUN on the street: LOD cap and grade) changed the picture at once: the last frame dissolves out over
+  `zr_pz_look_fade_k` x pcn1_land_hold at the landing and at the dive back's start. The jack-out's black: depart() never showed the
+  3D street's picture under the plate. The bits dissolve shader squared the plate's colour (COLOR already holds the texture).
+  Continuity check: tools/b_capture/frame_continuity.py (max 45 / 3x spike); capture c8 passes both ways (max 30 / 32, the fast
+  push). Open: map_to_street frame time 97 ms mean on perf_flow_probe vs PERF6 21 ms (STATE_city_pz1.md).
+- pz1c (perf + look): the base 7bd64f0f0 re-run on this machine measures map_to_street 124.9 ms mean (PERF6's 21 ms no longer
+  holds here; PLU1 measured 123), so PZ1 was not slower per frame; its dive was longer and had its own stalls. Profiled
+  (PerfSpan): two LOD swaps of every chunk mid-dive (0.5-0.8 s each), the first occluder classification from the map's far-back
+  eye (0.4-0.65 s), a classification and a road rebuild every frame. Fixed: the classification reads the eye-to-focus strip
+  (same marks) and, in the dive, only the street's surroundings (`zr_pz_classify_lots`), keyed on a step of the eye's distance
+  (`zr_pz_key_k`); the dive holds the landed LOD level (`zr_pz_lod_lock`, the street's detail all the way down) and builds the
+  lot's chunks first; the road and the neon plan wait for the landing. The orange slabs were the neon / kit signs (blades,
+  boards) of the corridor's hidden buildings (the neon is planned once): pz_neon_cut.gdshaderinc drops them in the corridor at
+  its melt, the street's lots kept. After: map_to_street 68.9 ms mean / 321 p95, back_to_map 15.1 / 38.0 (base 14.2 / 37.7).
+  Frames over 50 ms remain at the street switch and the landing (BStreetView._place, the plate stage, ~0.4-0.7 s; in the base too).
