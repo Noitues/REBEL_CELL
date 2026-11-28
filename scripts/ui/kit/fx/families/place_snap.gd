@@ -1,15 +1,13 @@
 class_name PlaceSnap
 extends RefCounted
-## FX2-D family 15 (place_snap): a piece is set down in the 3D raid city during planning: a weapon docked, a device
-## bot deployed, an operative posted, a support replaced; a lift is the same snap played light (no debris, no pen).
-## Beat tier, inside raid_dock_circle (the dock's own motion entry).
-## Options (content/config/fx/families/place_snap.tres, `option`):
-##   A drop and dust: a puck in our acid drops onto the cell and squashes, a lit dust ring kicks out, the pen ticks it.
-##   B clamp light: a short acid flash light from above and a ground ring that closes in on the cell and locks;
-##     no debris, no pen (the cleanest).
-##   C pen ring: the grease-pen ring is drawn round the cell on twos and a small crackle of sparks snaps as it locks
-##     (the tape-snap), with a low acid light.
-## Colour: ours (acid), the pen our plan yellow.
+## FX3-D family 15 (place_snap): a piece is set down in the 3D raid city during planning: a weapon docked, a device
+## bot deployed, an operative posted, a support replaced; a lift (pick up, drop held, undo) is the same snap played
+## light. Beat tier (a lift whisper), inside raid_dock_circle (the dock's own motion entry).
+## Final (content/config/fx/families/place_snap.tres; critic FX3 "Batch D", orchestrator's blend): A's puck drop and
+## squash with half again as much dust; the yellow tick is replaced by C's hand-drawn ring in our acid (placement is
+## the player's own act, so a pen mark is right; not the planning yellow), closing on the landing with B's acid
+## down-light pulse; no long wind-up (the ring draws in the drop's 110 ms). History: FX2-D options B clamp light,
+## C pen ring.
 
 const PATH := "res://content/config/fx/families/place_snap.tres"
 const DOCK_WEAPON := &"dock_weapon"
@@ -29,32 +27,15 @@ static func config() -> WorldFxFamilyData:
 	return _cfg
 
 
-## Uses `cfg` instead of the file (a lab picks an option on a duplicate); null goes back to the file.
+## Uses `cfg` instead of the file (a lab tunes a duplicate); null goes back to the file.
 static func use_config(cfg: WorldFxFamilyData) -> void:
 	_cfg = cfg
 
 
-static func event_ctx(_ev: StringName, ctx: Dictionary) -> Dictionary:
-	var c: Dictionary = ctx.duplicate()
-	if not c.has("owner"):
-		c["owner"] = Palette.CELL_ACID
-	if not c.has("pen"):
-		c["pen"] = Palette.PENCIL_PLAN
-	return c
-
-
-## The plan of event `ev` (EVENTS) with option `oid` (the config's when empty). A lift drops the debris, the dust,
-## the drop and the pen (the piece only leaves).
+## The plan of event `ev` (EVENTS) with option `oid` (the config's when empty).
 static func plan(ev: StringName, ctx: Dictionary, oid: StringName = &"") -> Dictionary:
 	var fam: WorldFxFamilyData = config()
-	var p: Dictionary = WorldFxPlan.build(fam, fam.option_data(oid) if fam != null else null, ev, event_ctx(ev, ctx))
-	if ev == LIFT and not p.is_empty():
-		for key in ["drop", "pen", "decal"]:
-			p.erase(key)
-		p["sparks"] = []
-		p["debris"] = []
-		p["smoke"] = []
-	return p
+	return WorldFxPlan.build(fam, fam.option_data(oid) if fam != null else null, ev, ctx)
 
 
 ## Plays event `ev` in the city `world` (WorldFxPlan.play); null when motion does not play.
