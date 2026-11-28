@@ -47,3 +47,4 @@
 - D: raid view seam + playback-clock hit-stop. E: PNC1 hook for notebook_open.
 - Re-capture the "lab" events on real pieces where a seam makes it possible.
 - D (FX3-D done, e30257e02, 14 events): whisper events faint under the board's 2D chips (unit_status, barricade_damage) and lift_piece faint on the blue plan view: raise contrast or draw above the chips. crew_death needs a resolver event (build). Hit-stop not visible in GIFs (no kill in the test round): capture on a round with a kill. Snipe at a decoy draws nothing.
+- E (FX3-E done, e9b8d555c, 20 events): adds FxFamilyEvents and FxESeams (book hook for PNC1); 15 of 20 lab stand-ins; toast GIF first frame already at rest (lab artefact).
