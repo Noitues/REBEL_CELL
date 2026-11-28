@@ -1,0 +1,220 @@
+[gd_resource type="Resource" script_class="FxFamilyData" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_data.gd" id="3_fam"]
+
+[sub_resource type="Resource" id="f1"]
+script = ExtResource("1_fx")
+kind = &"press_slap"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 60.0
+anchor = &"at"
+count = 0
+size_px = 6.0
+spread_px = 8.0
+cone_deg = 360.0
+fade_share = 0.35
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+
+[sub_resource type="Resource" id="e_chip_a"]
+script = ExtResource("2_ev")
+id = &"fx_press_in_chip_a"
+budget_motion = &"press_dip"
+overlap_motion = &""
+tier = &"fx_whisper"
+anticipation_ms = 30.0
+hitstop_ms = 0.0
+impact_ms = 20.0
+settle_ms = 40.0
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.45
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f1")])
+
+[sub_resource type="Resource" id="f2"]
+script = ExtResource("1_fx")
+kind = &"press_key"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 60.0
+anchor = &"at"
+count = 0
+size_px = 6.0
+spread_px = 3.0
+cone_deg = 360.0
+fade_share = 0.35
+color = Color(0.94902, 0.933333, 0.894118, 1.0)
+color_2 = Color(0.0, 0.0, 0.0, 0.85)
+
+[sub_resource type="Resource" id="e_chip_b"]
+script = ExtResource("2_ev")
+id = &"fx_press_in_chip_b"
+budget_motion = &"press_dip"
+overlap_motion = &""
+tier = &"fx_whisper"
+anticipation_ms = 30.0
+hitstop_ms = 0.0
+impact_ms = 10.0
+settle_ms = 50.0
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f2")])
+
+[sub_resource type="Resource" id="f3"]
+script = ExtResource("1_fx")
+kind = &"press_stamp"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 90.0
+anchor = &"at"
+count = 0
+size_px = 3.0
+spread_px = 8.0
+cone_deg = 360.0
+fade_share = 0.35
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(0.831373, 1.0, 0.0, 1.0)
+
+[sub_resource type="Resource" id="e_chip_c"]
+script = ExtResource("2_ev")
+id = &"fx_press_in_chip_c"
+budget_motion = &"press_dip"
+overlap_motion = &""
+tier = &"fx_whisper"
+anticipation_ms = 30.0
+hitstop_ms = 0.0
+impact_ms = 20.0
+settle_ms = 40.0
+shake_px = 0.0
+shake_hz = 0.0
+shake_decay = 0.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f3")])
+
+[sub_resource type="Resource" id="f4"]
+script = ExtResource("1_fx")
+kind = &"press_slap"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 280.0
+anchor = &"at"
+count = 16
+size_px = 10.0
+spread_px = 26.0
+cone_deg = 360.0
+fade_share = 0.35
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(1.0, 1.0, 1.0, 1.0)
+
+[sub_resource type="Resource" id="e_send_it_a"]
+script = ExtResource("2_ev")
+id = &"fx_press_in_send_it_a"
+budget_motion = &"sticker_slap"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 70.0
+hitstop_ms = 50.0
+impact_ms = 60.0
+settle_ms = 150.0
+shake_px = 6.0
+shake_hz = 28.0
+shake_decay = 22.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.45
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f4")])
+
+[sub_resource type="Resource" id="f5"]
+script = ExtResource("1_fx")
+kind = &"press_key"
+phase = 1
+clock = 1
+start = 0.0
+length_ms = 260.0
+anchor = &"at"
+count = 6
+size_px = 10.0
+spread_px = 7.0
+cone_deg = 360.0
+fade_share = 0.35
+color = Color(0.94902, 0.933333, 0.894118, 1.0)
+color_2 = Color(0.0, 0.0, 0.0, 0.85)
+
+[sub_resource type="Resource" id="e_send_it_b"]
+script = ExtResource("2_ev")
+id = &"fx_press_in_send_it_b"
+budget_motion = &"sticker_slap"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 60.0
+hitstop_ms = 50.0
+impact_ms = 40.0
+settle_ms = 170.0
+shake_px = 4.0
+shake_hz = 34.0
+shake_decay = 24.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f5")])
+
+[sub_resource type="Resource" id="f6"]
+script = ExtResource("1_fx")
+kind = &"press_stamp"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 330.0
+anchor = &"at"
+count = 12
+size_px = 5.0
+spread_px = 18.0
+cone_deg = 360.0
+fade_share = 0.35
+color = Color(0.831373, 1.0, 0.0, 1.0)
+color_2 = Color(0.831373, 1.0, 0.0, 1.0)
+
+[sub_resource type="Resource" id="e_send_it_c"]
+script = ExtResource("2_ev")
+id = &"fx_press_in_send_it_c"
+budget_motion = &"sticker_slap"
+overlap_motion = &""
+tier = &"fx_punch"
+anticipation_ms = 60.0
+hitstop_ms = 50.0
+impact_ms = 60.0
+settle_ms = 160.0
+shake_px = 5.0
+shake_hz = 26.0
+shake_decay = 22.0
+windup_px = 0.0
+reach_px = 0.0
+strike_share = 0.4
+knock = 0.0
+effects = Array[ExtResource("1_fx")]([SubResource("f6")])
+
+[resource]
+script = ExtResource("3_fam")
+variant = &"a"
+options = Array[ExtResource("2_ev")]([SubResource("e_chip_a"), SubResource("e_chip_b"), SubResource("e_chip_c"), SubResource("e_send_it_a"), SubResource("e_send_it_b"), SubResource("e_send_it_c")])
