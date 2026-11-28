@@ -36,6 +36,8 @@ const IMPLANT_DIE := 88.0
 const IMPLANT_CELL := Vector2(176.0, 150.0)
 ## PNC1 (2.7): a trait's tag sticker: the strip's height, the word's size and the strip's padding beside it (px).
 const TAG_H := 24.0
+## PNC1 (2.6): the roster spread's implant post-it height in chip dies (the page is shorter than the archive's).
+const ROSTER_NOTE_H_K := 0.95
 const TAG_PX := 17
 const TAG_PAD := 12.0
 const RULE_W := 210.0
@@ -339,7 +341,7 @@ func _spread(o: BOperativeState) -> void:
 		var d: BImplantData = gs.K.implants.get(String(k)) as BImplantData
 		if d == null:
 			continue
-		var chip: Control = NotebookPieces.implant_big(d, IMPLANT_DIE, n)
+		var chip: Control = NotebookPieces.implant_big(d, IMPLANT_DIE, n, ROSTER_NOTE_H_K)
 		chip.name = "Implant_%d" % n
 		chip.position = Vector2(PAGE_PAD.x + (n % icols) * IMPLANT_CELL.x, IMPLANTS_Y + (n / icols) * IMPLANT_CELL.y)
 		R.add_child(chip)

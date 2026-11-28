@@ -266,14 +266,12 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> void:
 			var note: Control = NotebookPieces.post_it(TextDb.t(w, "display_name").to_upper(), NOTE_SIZE, i + 1, -2.0 + i, PEN_PX)
 			note.position = Vector2(8.0, 10.0)
 			row.add_child(note)
-			title = tr("RAID WEAPON")
-			sub = TextDb.t(w, "display_name").to_upper()
+			title = tr("RAID WEAPON")  # the post-it already names it
 		_:
 			var note2: Control = NotebookPieces.post_it(_upgrade_word(id), NOTE_SIZE, i + 1, 1.5 - i, PEN_PX)
 			note2.position = Vector2(8.0, 10.0)
 			row.add_child(note2)
-			title = tr("UPGRADE")
-			sub = _upgrade_word(id)
+			title = tr("UPGRADE")  # the post-it already says which
 	var tx: float = TEXT_X if kind != "imp" and kind != "impup" else TEXT_X + 6.0
 	if kind == "op":
 		tx = PHOTO_W + 28.0
@@ -282,13 +280,16 @@ func _row(pg: Control, i: int, e: Dictionary, y: float, h: float) -> void:
 	var t1: Label = NotebookPieces.pen(title, PEN_PX + 2, row.size.x - tx - 110.0)
 	t1.position = Vector2(tx, 10.0)
 	row.add_child(t1)
-	var t2: Label = NotebookPieces.pen(sub, PEN_PX, row.size.x - tx - 110.0)
-	t2.position = Vector2(tx, 10.0 + t1.size.y + 2.0)
-	row.add_child(t2)
+	var sub_h: float = 0.0
+	if sub != "":
+		var t2: Label = NotebookPieces.pen(sub, PEN_PX, row.size.x - tx - 110.0)
+		t2.position = Vector2(tx, 10.0 + t1.size.y + 2.0)
+		row.add_child(t2)
+		sub_h = t2.size.y
 	var price: int = int(e["price"])
 	var pr: Label = NotebookPieces.pen("%d %s" % [price, tr("CR")], PEN_PX + 2)
 	pr.name = "Price"
-	pr.position = Vector2(tx, 10.0 + t1.size.y + t2.size.y + 8.0)
+	pr.position = Vector2(tx, 10.0 + t1.size.y + sub_h + 8.0)
 	row.add_child(pr)
 	var take: VerbSticker = BVerb.sticker(tr("TAKE"), VerbSticker.Fill.YELLOW, TAKE_PX)
 	take.name = "Move_nr_take_%d" % i

@@ -28,12 +28,12 @@ const HEAD_H := 44.0
 const FOOT_H := 40.0
 ## One entry's cell by kind (px): a photo / sticker needs height for its name, a post-it and a chip are low.
 const CELL_PHOTO := Vector2(180.0, 290.0)
-const CELL_STICKER := Vector2(118.0, 150.0)
+const CELL_STICKER := Vector2(150.0, 140.0)
 const CELL_POST := Vector2(140.0, 88.0)
-const CELL_CHIP := Vector2(196.0, 184.0)
+const CELL_CHIP := Vector2(196.0, 212.0)
 ## The photo's width, the sticker's box, the post-it's size inside its cell, the chip's die (px), the rule post-it's width.
 const PHOTO_W := 140.0
-const STICKER_BOX := Vector2(104.0, 118.0)
+const STICKER_BOX := Vector2(132.0, 96.0)  # PNC1 (2.5): the fight hand's sticker box (BFightView.CARD) at 1.12, so the die-cut is not stretched
 const POST_SIZE := Vector2(124.0, 52.0)
 const CHIP_DIE := 92.0
 const RULE_W := 210.0

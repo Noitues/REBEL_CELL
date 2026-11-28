@@ -45,12 +45,12 @@ const STAGE_RECTS := {
 	"SERVICES": Rect2(0.765, 0.555, 0.235, 0.445),
 	"CORE": Rect2(0.25, 0.0, 0.34, 0.48),
 	"TITLE": Rect2(0.25, 0.0, 0.2, 0.06),
-	"WORKSHOP": Rect2(0.245, 0.5, 0.505, 0.33),
+	"WORKSHOP": Rect2(0.245, 0.5, 0.505, 0.27),
 }
 ## PNC1 (2.9): the ARCHIVE book at the foot of the screen like the other closed notebooks (only its top shows: the title box and the
 ## word), centred under the workshop: its width, the height that shows and its full height (the rest is under the screen's edge).
 const ARCHIVE_BOOK_W := 150.0
-const ARCHIVE_PEEK := 54.0
+const ARCHIVE_PEEK := 92.0
 const ARCHIVE_BOOK_H := 200.0
 ## The terminals and how each tilts (the far edge faces the core; the console pitches back), and the core's light on
 ## each side's far edge (the cell's pink on the crew's side, cyan on the build side).
