@@ -51,6 +51,9 @@ const SHAKE_HZ := 28.0
 const PEN_SHADOW_PX := Vector2(1.5, 2.0)
 ## The emissive pieces' HDR gain (their ink past 1.0, so the city's grade and glow read them as light, not paint).
 const ADD_GAIN := 3.0
+## The soft sprite's falloff: where its knee sits (share of the radius) and how bright it is there.
+const SOFT_KNEE := 0.35
+const SOFT_KNEE_ALPHA := 0.55
 
 
 ## Starts `p` in `world` (the city's 3D root) seen by `camera`; the pen draws on `host` (null: no pen).
@@ -126,9 +129,9 @@ func _restore_camera() -> void:
 
 static func _soft_tex() -> GradientTexture2D:
 	var g := Gradient.new()
-	g.set_color(0, Color(1, 1, 1, 1))
-	g.set_color(1, Color(1, 1, 1, 0))
-	g.add_point(0.35, Color(1, 1, 1, 0.55))
+	g.set_color(0, Palette.WHITE_HOT)
+	g.set_color(1, _a(Palette.WHITE_HOT, 0.0))
+	g.add_point(SOFT_KNEE, _a(Palette.WHITE_HOT, SOFT_KNEE_ALPHA))
 	var tx := GradientTexture2D.new()
 	tx.gradient = g
 	tx.fill = GradientTexture2D.FILL_RADIAL
@@ -241,8 +244,8 @@ func _build() -> void:
 	if plan.has("decal"):
 		_decal = Decal.new()
 		var dg := Gradient.new()
-		dg.set_color(0, Color(0.02, 0.015, 0.02, 1.0))
-		dg.set_color(1, Color(0.02, 0.015, 0.02, 0.0))
+		dg.set_color(0, Palette.TOON_INK)
+		dg.set_color(1, _a(Palette.TOON_INK, 0.0))
 		var dt := GradientTexture2D.new()
 		dt.gradient = dg
 		dt.fill = GradientTexture2D.FILL_RADIAL
@@ -252,7 +255,7 @@ func _build() -> void:
 		var s: float = float(plan["decal"]["size"])
 		_decal.size = Vector3(s, s * DECAL_DEPTH, s)
 		_decal.rotation.y = float(plan["decal"]["turn"])
-		_decal.modulate = Color(1, 1, 1, 0)
+		_decal.modulate = _a(Palette.NO_TINT, 0.0)
 		add_child(_decal)
 	if plan.has("drop"):
 		var pm := PrismMesh.new()
@@ -312,12 +315,21 @@ func _set_col(key: String, c: Color) -> void:
 
 ## `c` lifted by ADD_GAIN (alpha kept).
 static func hdr(c: Color) -> Color:
-	return Color(c.r * ADD_GAIN, c.g * ADD_GAIN, c.b * ADD_GAIN, c.a)
+	var o: Color = c * ADD_GAIN
+	o.a = c.a
+	return o
+
+
+## `c` with its alpha times `a`.
+static func _a(c: Color, a: float) -> Color:
+	var o: Color = c
+	o.a *= a
+	return o
 
 
 func _apply() -> void:
-	var owner_c: Color = plan.get("owner", Color.WHITE)
-	var hot: Color = plan.get("hot", Color.WHITE)
+	var owner_c: Color = plan.get("owner", Palette.NO_TINT)
+	var hot: Color = plan.get("hot", Palette.WHITE_HOT)
 	var face: Basis = _face()
 	if _light != null:
 		var u: float = _u(plan["flash"], t)
@@ -328,7 +340,7 @@ func _apply() -> void:
 		var s: float = float(plan["glow"]["size"]) * (0.6 + 0.6 * clampf(u, 0.0, 1.0))
 		_glow.visible = on
 		_glow.transform = Transform3D(face.scaled(Vector3(s, s, s)), Vector3(0, float(plan.get("flash", {}).get("lift", 0.0)), 0))
-		_set_col("glow", hot.lerp(owner_c, clampf(u, 0.0, 1.0)) * Color(1, 1, 1, _fade(u)))
+		_set_col("glow", _a(hot.lerp(owner_c, clampf(u, 0.0, 1.0)), _fade(u)))
 	if _sparks != null:
 		_play_sparks(plan["sparks"], hot, owner_c)
 	if _smoke != null:
@@ -343,7 +355,7 @@ func _apply() -> void:
 		var r: float = float(q["r"]) * (1.0 - e * 0.85 if bool(q["in"]) else 0.15 + 0.85 * e)
 		_ring.scale = Vector3(r, 1.0, r)
 		_ring.position = Vector3(0, float(q["w"]) * 0.25, 0)
-		_set_col("ring", owner_c.lerp(hot, 0.3) * Color(1, 1, 1, _fade(u) if not bool(q["in"]) else clampf(u * 3.0, 0.0, 1.0)))
+		_set_col("ring", _a(owner_c.lerp(hot, 0.3), _fade(u) if not bool(q["in"]) else clampf(u * 3.0, 0.0, 1.0)))
 	if _column != null:
 		var q: Dictionary = plan["column"]
 		var u: float = _u(q, t)
@@ -352,12 +364,12 @@ func _apply() -> void:
 		var w: float = float(q["w"]) * (1.0 - 0.6 * clampf(u, 0.0, 1.0))
 		_column.scale = Vector3(w, h, w)
 		_column.position = Vector3(0, h * 0.5, 0)
-		_set_col("column", owner_c.lerp(hot, 0.4 * (1.0 - clampf(u, 0.0, 1.0))) * Color(1, 1, 1, _fade(u) * 0.85))
+		_set_col("column", _a(owner_c.lerp(hot, 0.4 * (1.0 - clampf(u, 0.0, 1.0))), _fade(u) * 0.85))
 	if _decal != null:
 		var q: Dictionary = plan["decal"]
 		var on: float = clampf((t - float(q["t0"])) / 0.03, 0.0, 1.0)
 		var out: float = clampf((total() - t) / maxf(total() * DECAL_FADE, 0.001), 0.0, 1.0)
-		_decal.modulate = Color(1, 1, 1, float(q["alpha"]) * on * out)
+		_decal.modulate = _a(Palette.NO_TINT, float(q["alpha"]) * on * out)
 	if _drop != null:
 		var q: Dictionary = plan["drop"]
 		var u: float = clampf(_u(q, t), 0.0, 1.0)
@@ -399,12 +411,12 @@ func _play_sparks(sp: Array, hot: Color, owner_c: Color) -> void:
 		var s: float = float(q["size"])
 		var b := Basis(side * s, dir * len, up2 * s)
 		mm.set_instance_transform(i, Transform3D(b, pos - dir * len * 0.5))
-		mm.set_instance_color(i, hdr(hot.lerp(owner_c, clampf(u * 1.6, 0.0, 1.0)) * Color(1, 1, 1, _fade(u))))
+		mm.set_instance_color(i, hdr(_a(hot.lerp(owner_c, clampf(u * 1.6, 0.0, 1.0)), _fade(u))))
 
 
 func _play_smoke(sm: Array, face: Basis) -> void:
 	var mm: MultiMesh = _smoke.multimesh
-	var col: Color = plan.get("smoke_color", Color(0.1, 0.1, 0.12))
+	var col: Color = plan.get("smoke_color", Palette.TOON_INK)
 	for i in sm.size():
 		var q: Dictionary = sm[i]
 		var u: float = _u(q, t)
@@ -417,7 +429,7 @@ func _play_smoke(sm: Array, face: Basis) -> void:
 		var b: Basis = face.rotated(face.z.normalized(), float(q["turn"])).scaled(Vector3(s, s, s))
 		mm.set_instance_transform(i, Transform3D(b, pos))
 		var a: float = float(q["alpha"]) * clampf(u * 6.0, 0.0, 1.0) * (1.0 - u)
-		mm.set_instance_color(i, Color(col.r, col.g, col.b, a))
+		mm.set_instance_color(i, _a(col, a / maxf(col.a, 0.001)))
 
 
 func _play_debris(db: Array, owner_c: Color) -> void:
@@ -445,7 +457,7 @@ func _play_debris(db: Array, owner_c: Color) -> void:
 		var rot: Vector3 = (q["spin"] as Vector3) * tt
 		var b: Basis = Basis.from_euler(rot).scaled(Vector3(s, s * 0.6, s))
 		mm.set_instance_transform(i, Transform3D(b, pos + Vector3(0, s * 0.3, 0)))
-		mm.set_instance_color(i, Color(ink.r, ink.g, ink.b, 1.0))
+		mm.set_instance_color(i, ink)
 
 
 func _play_tracer(q: Dictionary, hot: Color, owner_c: Color, face: Basis) -> void:
@@ -470,7 +482,7 @@ func _play_tracer(q: Dictionary, hot: Color, owner_c: Color, face: Basis) -> voi
 	var seg0: Vector3 = a + d * tail * 0.85
 	var seg_l: float = (b - seg0).length()
 	_tracer.transform = Transform3D(Basis(side * w, up2 * w, dir * seg_l), (seg0 + b) * 0.5)
-	_set_col("tracer", hot.lerp(owner_c, clampf(u * 1.5, 0.0, 1.0)) * Color(1, 1, 1, _fade(u)))
+	_set_col("tracer", _a(hot.lerp(owner_c, clampf(u * 1.5, 0.0, 1.0)), _fade(u)))
 	# the sight: laid through the wind-up, narrowing to the shot
 	if _sight != null:
 		var su: float = t / maxf(c, 0.001)
@@ -478,14 +490,14 @@ func _play_tracer(q: Dictionary, hot: Color, owner_c: Color, face: Basis) -> voi
 		var sw: float = float(q["sight"]) * (1.0 - 0.8 * clampf(su, 0.0, 1.0))
 		var reach: float = clampf(su * 2.0, 0.0, 1.0)
 		_sight.transform = Transform3D(Basis(side * sw, up2 * sw, dir * l * reach), a + d * reach * 0.5)
-		_set_col("sight", owner_c * Color(1, 1, 1, 0.35 + 0.45 * clampf(su, 0.0, 1.0)))
+		_set_col("sight", _a(owner_c, 0.35 + 0.45 * clampf(su, 0.0, 1.0)))
 	# the glint at the shooter: it swells through the wind-up and pops at the shot
 	if _glint != null:
 		var gu: float = t / maxf(c + float(q["len"]) * 0.3, 0.001)
 		_glint.visible = gu >= 0.0 and gu <= 1.0
 		var gs: float = float(q["glint"]) * (0.3 + 0.7 * clampf(gu, 0.0, 1.0)) * (1.6 if t >= c else 1.0)
 		_glint.transform = Transform3D(face.scaled(Vector3(gs, gs, gs)), a)
-		_set_col("glint", hot.lerp(owner_c, 0.4) * Color(1, 1, 1, 1.0 - clampf((gu - 0.75) * 4.0, 0.0, 1.0)))
+		_set_col("glint", _a(hot.lerp(owner_c, 0.4), 1.0 - clampf((gu - 0.75) * 4.0, 0.0, 1.0)))
 
 
 func _apply_shake() -> void:

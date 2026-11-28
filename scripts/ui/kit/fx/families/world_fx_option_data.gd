@@ -42,7 +42,7 @@ extends Resource
 @export var smoke_spread: float = 0.0
 @export var smoke_life_ms: float = 0.0
 @export var smoke_alpha: float = 0.0
-@export var smoke_color: Color = Color(0, 0, 0, 0)
+@export var smoke_color: Color = Palette.CLEAR
 ## Debris (lit chunks in the owner's dark ink): how many, size (lots), speed (lots / s); they fall and bounce once.
 @export var debris_count: int = 0
 @export var debris_size: float = 0.0
@@ -81,4 +81,4 @@ extends Resource
 @export var shake_px: float = 0.0
 @export var shake_decay: float = 0.0
 ## The hot ink (flash, spark cores) before it cools to the owner's colour.
-@export var hot_color: Color = Color(1, 1, 1, 1)
+@export var hot_color: Color = Palette.WHITE_HOT
