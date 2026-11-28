@@ -85,7 +85,17 @@ const CORNER_R_K := 0.045
 ## like nb_ref_1).
 const LABEL_W_K := 0.76
 const LABEL_H_K := 0.27
-const LABEL_TOP_K := 0.14
+## NB2: the box sits higher still: a thin band of black marble (about 5.5 % of the cover height) above it, so a book parked at the
+## bottom of the screen shows band + title box + the large title (designer 2026-11-28 2.2-2.4).
+const LABEL_TOP_K := 0.055
+## NB2: the lettered title's centre, as a share of the label's height from its top (the upper part of the box; big book: its lines
+## sit below). The host (`ClosedNotebook`) places the word with `title_baseline_y`.
+const TITLE_Y_K := 0.3
+const TITLE_Y_BIG_K := 0.28
+## NB2: the baseline sits this share of the font size below the word's centre.
+const TITLE_BASE_K := 0.36
+## NB2: a parked book shows the top of the cover down to this share of the label box (the box bottom is never visible).
+const PARK_BOX_SHARE := 0.8
 ## The centred label of the build's notebook (NotebookLook cover_label_share) the generated cover leaves clear (the big
 ## book's taller label: pass `label_h_mul`).
 const BAKED_LABEL_SHARE := Vector2(0.78, 0.3)
@@ -295,6 +305,24 @@ static func label_for(p_size: Vector2, p_baked: bool = false, h_mul: float = 1.0
 	var bw: float = p_size.x - sp
 	var w: float = bw * LABEL_W_K
 	return Rect2(sp + (bw - w) * 0.5, p_size.y * LABEL_TOP_K, w, p_size.y * LABEL_H_K * h_mul)
+
+
+## NB2: the baseline y of the lettered title of `px` size in `label` (the cover's label, host px).
+static func title_baseline_y(label: Rect2, px: float, big: bool = false) -> float:
+	return label.position.y + label.size.y * (TITLE_Y_BIG_K if big else TITLE_Y_K) + px * TITLE_BASE_K
+
+
+## NB2: the vertical extent (top, bottom) the lettered title's glyphs take, about its centre +- TITLE_BASE_K * px.
+static func title_band(label: Rect2, px: float, big: bool = false) -> Vector2:
+	var c: float = label.position.y + label.size.y * (TITLE_Y_BIG_K if big else TITLE_Y_K)
+	return Vector2(c - px * TITLE_BASE_K, c + px * TITLE_BASE_K)
+
+
+## NB2: how much of a cover of height `cover_h` a book parked at the bottom of the screen shows: the marble band and
+## PARK_BOX_SHARE of the title box (always short of the box's bottom edge).
+static func parked_visible_h(cover_h: float, h_mul: float = 1.0) -> float:
+	var lab: Rect2 = label_for(Vector2(1.0, cover_h), true, h_mul)
+	return lab.position.y + lab.size.y * PARK_BOX_SHARE
 
 
 ## The layout: one Dictionary per element (kind, grp, pos, rot, s, col, col2, text, motif, rect (its bounding box), key, sd).
