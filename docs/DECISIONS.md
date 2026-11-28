@@ -17076,3 +17076,13 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
   3D street's picture under the plate. The bits dissolve shader squared the plate's colour (COLOR already holds the texture).
   Continuity check: tools/b_capture/frame_continuity.py (max 45 / 3x spike); capture c8 passes both ways (max 30 / 32, the fast
   push). Open: map_to_street frame time 97 ms mean on perf_flow_probe vs PERF6 21 ms (STATE_city_pz1.md).
+- pz1c (perf + look): the base 7bd64f0f0 re-run on this machine measures map_to_street 124.9 ms mean (PERF6's 21 ms no longer
+  holds here; PLU1 measured 123), so PZ1 was not slower per frame; its dive was longer and had its own stalls. Profiled
+  (PerfSpan): two LOD swaps of every chunk mid-dive (0.5-0.8 s each), the first occluder classification from the map's far-back
+  eye (0.4-0.65 s), a classification and a road rebuild every frame. Fixed: the classification reads the eye-to-focus strip
+  (same marks) and, in the dive, only the street's surroundings (`zr_pz_classify_lots`), keyed on a step of the eye's distance
+  (`zr_pz_key_k`); the dive holds the landed LOD level (`zr_pz_lod_lock`, the street's detail all the way down) and builds the
+  lot's chunks first; the road and the neon plan wait for the landing. The orange slabs were the neon / kit signs (blades,
+  boards) of the corridor's hidden buildings (the neon is planned once): pz_neon_cut.gdshaderinc drops them in the corridor at
+  its melt, the street's lots kept. After: map_to_street 68.9 ms mean / 321 p95, back_to_map 15.1 / 38.0 (base 14.2 / 37.7).
+  Frames over 50 ms remain at the street switch and the landing (BStreetView._place, the plate stage, ~0.4-0.7 s; in the base too).

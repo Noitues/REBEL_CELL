@@ -44,9 +44,22 @@ that city pose and a 0.6 s freeze-frame fade bridged it to the map.
 - Tests green: test_pz1_zoom, test_street_motion, test_city_zoom_to, test_b_city_campaign_mouse, test_plu1_room_life,
   test_pcn1_jack, test_js1_jump_starts.
 
-## Open (next agent)
-1. PERF REGRESSION (item 4): perf_flow_probe head (D:/rc_tmp/port_b/pz1/perf_head.log, 1080p): map_to_street mean 97.1 ms, p95 428,
-   proc 481 ms (!), 41 hitches; back_to_map mean 18.7 ms p95 42.8. PERF6 base numbers: 21 / 25 ms. Base not re-run on this machine
-   yet (needs a worktree at 7bd64f0f0 + import). Suspects: CityZoomStreet._hide_corridor / classify per frame with the far-back eye
-   from the map pose (corridor spans the city; grid.near over a huge radius), the land blend's second classify per frame
-   (_classify(cam, false) keyed on the moving eye), the map city drawing over the dive (two cities). Measure first.
+## pz1c (commit fb19557fb): perf + orange slabs
+- Base 7bd64f0f0 re-run here (worktree D:/rc_tmp/wt_pz1_base, log D:/rc_tmp/port_b/pz1/pz1c/perf_base.log): map_to_street
+  124.9 mean / 414.7 p95, back_to_map 14.2 / 37.7. PERF6's 21 ms is not this machine's base today (PLU1 measured 123 too).
+- Profiled with PerfSpan (--perf-trace, probe --span-dump=<ms>; spans removed again). Causes in the dive: two LOD swaps of every
+  chunk (_apply_building_lod 0.5-0.8 s each: MultiMesh.mesh set), the first classify from the far eye (0.4-0.65 s: disk of the
+  whole eye distance), per-frame classify 10-20 ms, the road mesh rebuilt every frame (40-60 ms: zr_hidden size in its key).
+- Fixes: classify reads a strip (CityPrismGrid.near_segment, same marks: test_pz1_zoom) and in the dive only the street's
+  surroundings (zr_pz_classify_lots); dive key snaps to zr_pz_key_k of the eye distance; building_lod_lock (zr_pz_lod_lock) holds the
+  landed LOD through the dive; prioritize_chunks(lot) first; road ignores the hidden set during the dive; neon_hold (no neon plans
+  mid-dive, one at landing).
+- Orange slabs = the neon / kit signs (blades, boards) of the corridor-hidden buildings (neon planned once, never re-planned while
+  the set moved). pz_neon_cut.gdshaderinc: city_neon + city_neon_haze drop fragments in the corridor (dithered by the melt,
+  host lots kept), CityView3D.set_neon_cut from CityZoomStreet._neon_cut.
+- After (D:/rc_tmp/port_b/pz1/pz1c/perf_after.log, no trace): map_to_street 68.9 mean / 321 p95 (base 124.9 / 415),
+  back_to_map 15.1 / 38.0 (base 14.2 / 37.7: +6 %). Dive frames over 50 ms: 27 of 116 (switch, first road, landing, chunk bursts).
+- Capture c9 (pcn1_capture --step=1): frame_continuity in 0 FAIL (max 22.8 at f64), out 0 FAIL (max 31.8 at f136). Sheets
+  D:/rc_tmp/port_b/pz1/pz1_in_sheet.png (f22, f142), pz1_out_sheet.png (f60, f166/167); curves pz1_{in,out}_cont_curve.png/.csv.
+- Left (not this slice, base has them too): the street switch frame (BStreetView._place ~430 ms + CityPrismGrid.of 100 +
+  set_zoom_rules 50), the landing frame (_place ~740 ms: the plate stage), first road build (~190 ms), map-side _run_stage.
