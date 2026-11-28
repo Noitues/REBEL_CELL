@@ -17096,3 +17096,25 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
   (status stamps guard / mark / virus are triage "good, keep": left as they are). Known bug (a shaken BFightView blanked the FX layer one
   frame at contact): reproduced in the lab; shaking the view's `_wheel` layer instead (the FX layer is a sibling) removes it, so the seam
   passes ctx.shake = view._wheel (FxFightCtx.of_beat's `view` shake is the core's; reported). Captures D:/rc_tmp/critic/fx/fx3/ (manifest_a.tsv).
+
+### FX2-B (2026-11-28): three options each for pen_draw_on, code_bits, number_pop, press_in (ART-FX2, designer "per family")
+- **Families as config.** Each family is `scripts/ui/kit/fx/families/<family>.gd` (FxFamPenDrawOn, FxFamCodeBits, FxFamNumberPop,
+  FxFamPressIn) reading `content/config/fx/families/<family>.tres`, an FxFamilyData: `variant` (a / b / c, the option in use) and one
+  FxEventData per event and option (id fx_<family>_<event>_<v>). New shared batch-B pieces in the same folder: FxFamilyData (data only,
+  so content tools load it without the motion kit), FxFamPrims (plans an option with FxKit's own timing: tier caps, budget fit,
+  hit-stop, shake, drawn frames on twos; frames are plain draw primitives a test can check) and FxFamPlayer (plays a plan on a view,
+  MotionSkip, the shaken and pressed nodes put back). No FxKit / FxDrawKit / VfxTier / fx_combat.tres change.
+  Generator: tools/art_pipeline/fx_lab/families/gen_family_tres.py. Budgets reuse existing ui_motion entries (no new ids):
+  raid_route_write / site_outline_draw (pen), card_slap_ring + psa1_overlap / ram_gain_bits (bits), node_damage_number / number_roll
+  (numbers), sticker_slap / press_dip (press: SEND IT Punch 0.33 s inside the sticker slap's 0.45 s, chip Whisper 90 ms).
+- **code_bits** follows the designer's card-play note (2026-11-28): the sticker is carried to the target wedge (or the hub) and
+  slapped down ON it, then dissolves there; every option's bits land inside the target wedge (test).
+- **Options** (notes and sheets D:/rc_tmp/critic/fx/fx2/<family>/): pen_draw_on A wax china-marker, B felt marker with pen lifts,
+  C ballpoint build-up; code_bits A decompile and sink, B scan to rows, C burst / hang / rush; number_pop A ink stamp thunk, B
+  grease-pen rewrite, C flip counter; press_in A sticker slap, B keycap travel, C ink stamp. Lab: fam_lab.tscn on the real fight,
+  fam_capture.py. All default to `a` until the critic panel picks.
+- Open (for build): the seams (BFightView / BFightPlay / raid views call `<Family>.play(event, ctx, host)`; a view hides its own
+  label under a number_pop) are not applied here. A core hook `FxKit.plan_event(e, ctx)` would let FxFamPrims drop its config swap.
+
+### FX3-B (2026-11-28): batch B finalized (ART-FX3)
+- pen_draw_on, code_bits, number_pop, press_in: option A is the only variant left (VERDICTS Batch B fixes applied; losers' ids and notes in docs/handoff/art_fx1/families/<family>.md). Events: pen 11, code_bits 6, number_pop 8, press_in 6 (31), each with tier, budget, ink and timing in content/config/fx/families/<family>.tres (generator gen_family_tres.py). Card play: the sticker holds on the target wedge for the whole 300 ms and the bits run in the 135 ms overlap. number_pop whole <= 250 ms, new number whole by 130 ms. Interpretation: "ring overshoot hidden in the held frame" = the tail stays in the held mark. GIFs and manifest: D:/rc_tmp/critic/fx/fx3/ (manifest_b.tsv); seams: docs/handoff/art_fx1/FX3_b_seams.patch.

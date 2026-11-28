@@ -1,0 +1,218 @@
+"""FX3-B capture (ART-FX3): films the batch-B family lab (fam_lab.tscn: every event of the four families, the winning
+option, on the real fight) in one windowed run under the slot-3 lock, then builds one GIF per event
+(<out>/<family>/<event>.gif, real speed, <= 3 s: 30 fps, the frames of the lab's fixed clock), a contact strip per
+family (<family>_strip.png) and the manifest <out>/manifest_b.tsv (family, event, tier, ms, gif path, real | lab,
+one-line description).
+
+    python tools/art_pipeline/fx_lab/families/fam_capture.py [--families pen_draw_on,code_bits] [--skip-run] [--out DIR]
+"""
+import argparse
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parents[4]
+LOCK = Path("D:/rc_tmp/critic/godot_slot3.lock")
+LOCK_WAIT_S = 1800
+FPS = 30
+PAD_PRE = 4
+MAX_GIF_S = 3.0
+TILE = 420
+STRIP_TILE = 240
+INK = (17, 17, 17)
+PAPER = (242, 238, 228)
+WHEEL = (370, 10, 910, 550)
+# (family, event): "real" when the event is shown on the piece it belongs to (the fight wheel, hand, hub, SEND IT), "lab"
+# when the fight's wheel stands in for a raid / campaign / notebook piece; and what it is
+EVENTS = {
+    "pen_draw_on": [
+        ("route", "lab", "grease-pen route draws on round the rim and flicks an arrowhead, holds (raid / brief route)"),
+        ("threat_route", "lab", "the corp's threat route: six wax dashes in pink, held"),
+        ("ring", "lab", "ring round a wedge draws on and overshoots its start (site / post / pick ring)"),
+        ("outline", "real", "an outline round the acting wedge draws on, holds (forecast_acting_outline)"),
+        ("x_mark", "lab", "pink pen X on a target: two strokes, borrowed from the felt marker"),
+        ("strike", "lab", "grey strike through a number (stop banner fell, dead route)"),
+        ("chain_link", "lab", "pen line between two chained wedges (chain_callout)"),
+        ("reach_hatch", "lab", "reach hatch fills a circle in six strokes (hover_placed_reach)"),
+        ("legal_cells", "lab", "pencil outlines round the legal cells, one after another"),
+        ("frame_select", "real", "a frame draws on round the selected hand card"),
+        ("ink_over_pencil", "lab", "ink line draws over a pencil line on paper (reward_ink_final)"),
+    ],
+    "code_bits": [
+        ("card_play", "real", "the real sticker flies to the target wedge, slaps ON it, then its cells dissolve into 0/1 bits sinking into the wedge"),
+        ("gain_ram", "real", "a block of cells turns to bits and sinks into the RAM hub"),
+        ("take_us", "lab", "acid cells from the hub fill the taken wedge"),
+        ("reward_bits", "lab", "reward sticker turns to bits and sinks toward the hand"),
+        ("room_bits", "lab", "a room sticker dissolves into bits that drift up"),
+        ("credits_flight", "lab", "bits stream up to the credits counter"),
+    ],
+    "number_pop": [
+        ("damage", "real", "a wedge's number: new number drops onto the old, ghost of the old, uneven ink, big -3"),
+        ("hp_dip", "real", "our wedge's number dips: pink stamp, small shake"),
+        ("credits_count", "lab", "credits count stamps over, +12 beside it"),
+        ("charge_tick", "lab", "Whisper charge tick, hot pink at 1 left"),
+        ("hud_tag", "lab", "a turn number stamps over (Whisper)"),
+        ("heat_rail", "lab", "heat number stamps over, +2 beside it"),
+        ("raid_hit", "lab", "a raid hit's number in 150 ms, 2 px shake"),
+        ("counter", "real", "the hub's counter stamps over, neutral ink"),
+    ],
+    "press_in": [
+        ("send_it", "real", "SEND IT slaps flat: hit-stop, shake, white outline with dark rim, paper shadow, corner peel, short ticks"),
+        ("deploy", "lab", "a control slaps (Beat): outline, shadow, peel, ticks"),
+        ("verb", "lab", "a verb sticker slaps in paper ink"),
+        ("chip", "real", "a chip presses: the flash only"),
+        ("continue", "lab", "a continue chip presses: the flash only"),
+        ("menu_chip", "lab", "a menu chip presses: the flash only, 70 ms"),
+    ],
+}
+BOXES = {
+    ("code_bits", "card_play"): (240, 0, 1040, 720),
+    ("pen_draw_on", "frame_select"): (240, 100, 1040, 720),
+    ("code_bits", "reward_bits"): (370, 10, 910, 720),
+    ("number_pop", "credits_count"): (370, 10, 910, 550),
+}
+MANIFEST = "manifest_b.tsv"
+
+
+def take_lock() -> bool:
+    t0 = time.time()
+    while time.time() - t0 < LOCK_WAIT_S:
+        try:
+            fd = os.open(str(LOCK), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, ("fx3b capture pid %d since %s\n" % (os.getpid(), time.ctime())).encode())
+            os.close(fd)
+            return True
+        except FileExistsError:
+            print("fam_capture: slot-3 lock held; waiting", flush=True)
+            time.sleep(15)
+    return False
+
+
+def drop_lock() -> None:
+    try:
+        if LOCK.read_text(errors="replace").startswith("fx3b capture pid %d " % os.getpid()):
+            LOCK.unlink()
+    except FileNotFoundError:
+        pass
+
+
+def run_lab(raw: Path, families: list, log: Path) -> int:
+    cmd = [sys.executable, str(ROOT / "tools/run_windowed.py"), "--log", str(log), "--timeout", "1500", "--",
+           "--resolution", "1280x720", "--fixed-fps", str(FPS), "res://tools/art_pipeline/fx_lab/families/fam_lab.tscn", "--",
+           "--out=%s" % raw.as_posix(), "--families=%s" % ",".join(families)]
+    if not take_lock():
+        print("fam_capture: lock timeout")
+        return 2
+    try:
+        return subprocess.run(cmd, cwd=str(ROOT)).returncode
+    finally:
+        drop_lock()
+
+
+def font(px: int):
+    for f in ["C:/Windows/Fonts/consolab.ttf", "C:/Windows/Fonts/arialbd.ttf"]:
+        if Path(f).exists():
+            return ImageFont.truetype(f, px)
+    return ImageFont.load_default()
+
+
+def boxes_from_log(log: Path) -> dict:
+    out = {}
+    if log.exists():
+        for m in re.finditer(r"FAM_LAB box (\w+) (\w+) (-?\d+) (-?\d+) (-?\d+) (-?\d+)", log.read_text(errors="replace")):
+            out[(m.group(1), m.group(2))] = tuple(int(m.group(i)) for i in range(3, 7))
+    return out
+
+
+def info_from_log(log: Path) -> dict:
+    out = {}
+    if log.exists():
+        for m in re.finditer(r"FAM_LAB (\w+) (\w) (\w+) frames=(\d+) end=([\d.]+) tier=(\w+) ms=(\d+)", log.read_text(errors="replace")):
+            out[(m.group(1), m.group(3))] = {"end": float(m.group(5)), "tier": m.group(6), "ms": int(m.group(7))}
+    return out
+
+
+def fit(im: Image.Image, side: int) -> Image.Image:
+    s = side / max(im.width, im.height)
+    im = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))))
+    canvas = Image.new("RGB", (side, side), (0, 0, 0))
+    canvas.paste(im, ((side - im.width) // 2, (side - im.height) // 2))
+    return canvas
+
+
+def build(raw: Path, out: Path, fam: str, boxes: dict, info: dict, rows: list) -> None:
+    fdir = out / fam
+    fdir.mkdir(parents=True, exist_ok=True)
+    strip_tiles = []
+    for ev, kind, desc in EVENTS[fam]:
+        frames = sorted((raw / fam / "a" / ev).glob("f_*.jpg"))
+        if not frames:
+            print("fam_capture: missing", fam, ev)
+            continue
+        box = boxes.get((fam, ev), BOXES.get((fam, ev), WHEEL))
+        clip = []
+        for f in frames:
+            tile = fit(Image.open(f).convert("RGB").crop(box), TILE)
+            row = Image.new("RGB", (TILE, TILE + 24), PAPER)
+            row.paste(tile, (0, 24))
+            ImageDraw.Draw(row).text((6, 3), "%s  %s" % (fam, ev), fill=INK, font=font(15))
+            clip.append(row)
+        clip = clip[: int(MAX_GIF_S * FPS)]
+        gif = fdir / ("%s.gif" % ev)
+        clip[0].save(gif, save_all=True, append_images=clip[1:], duration=int(1000 / FPS), loop=0)
+        meta = info.get((fam, ev), {"tier": "?", "ms": 0, "end": 0.0})
+        rows.append("\t".join([fam, ev, meta["tier"], str(meta["ms"]), gif.as_posix(), kind, desc]))
+        end = meta["end"] if meta["end"] > 0 else (len(frames) - PAD_PRE * 2) / FPS
+        last = min(len(frames) - 1, PAD_PRE + int(end * FPS) + 3)
+        picks = [PAD_PRE + round(k * (last - PAD_PRE) / 3) for k in range(4)]
+        for fi in picks:
+            strip_tiles.append((ev, round((fi - PAD_PRE) * 1000 / FPS), fit(Image.open(frames[fi]).convert("RGB").crop(box), STRIP_TILE)))
+        print("fam_capture:", gif, meta["tier"], meta["ms"], "ms", kind)
+    if not strip_tiles:
+        return
+    cols = 4
+    nrows = (len(strip_tiles) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * (STRIP_TILE + 4) + 4, nrows * (STRIP_TILE + 24) + 30), PAPER)
+    d = ImageDraw.Draw(sheet)
+    d.text((6, 4), "FX3-B %s: every event, final option (4 frames each, from the trigger to the held end)" % fam, fill=INK, font=font(15))
+    for k, (ev, ms, im) in enumerate(strip_tiles):
+        x = 4 + (k % cols) * (STRIP_TILE + 4)
+        y = 28 + (k // cols) * (STRIP_TILE + 24)
+        sheet.paste(im, (x, y))
+        d.text((x + 2, y + STRIP_TILE + 3), "%s +%d ms" % (ev, ms), fill=INK, font=font(12))
+    sheet.save(fdir / ("%s_strip.png" % fam))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="D:/rc_tmp/critic/fx/fx3")
+    ap.add_argument("--families", default=",".join(EVENTS))
+    ap.add_argument("--skip-run", action="store_true")
+    args = ap.parse_args()
+    out = Path(args.out)
+    raw = out / "raw_b"
+    log = out / "logs" / "fam_lab_b.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    fams = [f for f in args.families.split(",") if f]
+    if not args.skip_run:
+        rc = run_lab(raw, fams, log)
+        if rc != 0:
+            print("fam_capture: lab exit", rc)
+            return rc
+    boxes = boxes_from_log(log)
+    info = info_from_log(log)
+    rows: list = []
+    for fam in fams:
+        build(raw, out, fam, boxes, info, rows)
+    (out / MANIFEST).write_text("\n".join(rows) + "\n", encoding="utf-8")
+    print("fam_capture: manifest", out / MANIFEST, len(rows), "events")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
