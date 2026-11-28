@@ -17125,3 +17125,16 @@ Designer 2026-11-28 (comments on pz1_in_sheet and nb1w_sheet). Target state + wh
        side is a stack of panels: REPAIR, BUILD, DEPOT, CITY SERVICES. WEAPON ORDER is removed ("I don't like it").
 Routing (coordinator): PZ2 = plan then build (real-city netrun); PNC1 = screens 2.1, 2.4 motion, 2.5-2.9 (and the tag stickers of 2.7);
 ART-NB2 = cover title-box composition (2.2-2.4 look) to art-pass; PTT1 = the two talent-view prototypes for the designer to pick.
+
+## 2026-11-28 Designer: cell-wide upgrades (concepts first) and the ARCHIVE accessible from anywhere
+Designer 2026-11-28: "Yes spec up some concepts of what cell-wide upgrade could be (in writing only), then when agreed, you will
+generate a visual for capturing those cell-wide views." And: "We are going to want the Archive accessible from anywhere, so the current
+state of all the things, and list of all the possible things is accessible to the player at anytime. I would recommend we make it
+accessible from the HUD, maybe an ARCHIVE Sticker or Corner of the composition notebook with archive sticker. ... We want to see all the
+current campaign things, operatives with their talents/stickers/implant, Our roster, weapons, loadout, etc, and now our cell-wide things.
+We have the HQ, so tempted to keep all the current thigns there (roster, weapons, loadout, cell-wide), with the composition notebook
+showing the operative details."
+Ruling: the ARCHIVE is reachable from the HUD on every screen and holds the current state and every possible thing. Concept plan for the
+designer (writing only, nothing built): docs/design/campaign_b/CELL_AND_ARCHIVE_PLAN.md (7 questions with defaults). Visuals follow
+the designer's answers. The PZ2 real-city netrun plan is docs/handoff/playtest/briefs/PZ2_PLAN.md (recommended option c; open question:
+parked camera ortho vs long lens).
