@@ -1,0 +1,208 @@
+[gd_resource type="Resource" script_class="FxStickerSlap" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_sticker_slap.gd" id="3_fam"]
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("1_fx")
+kind = &"ss_drop"
+phase = 0
+clock = 0
+start = 0
+length_ms = 300
+anchor = &"at"
+count = 0
+size_px = 3
+spread_px = 70
+cone_deg = 10
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("1_fx")
+kind = &"ss_lines"
+phase = 1
+clock = 1
+start = 0
+length_ms = 170
+anchor = &"at"
+count = 8
+size_px = 3
+spread_px = 18
+cone_deg = 0
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v3"]
+script = ExtResource("2_ev")
+id = &"sticker_slap_a"
+budget_motion = &"sticker_slap"
+tier = &"fx_beat"
+anticipation_ms = 150
+hitstop_ms = 0
+impact_ms = 50
+settle_ms = 100
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 2
+shake_hz = 30
+shake_decay = 18
+windup_px = 0
+reach_px = 0.45
+strike_share = 0.4
+knock = 0.16
+effects = Array[ExtResource("1_fx")]([SubResource("e1"), SubResource("e2")])
+
+[sub_resource type="Resource" id="e4"]
+script = ExtResource("1_fx")
+kind = &"ss_roll"
+phase = 0
+clock = 0
+start = 0
+length_ms = 300
+anchor = &"at"
+count = 0
+size_px = 3
+spread_px = 0
+cone_deg = 0
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e5"]
+script = ExtResource("1_fx")
+kind = &"ss_bubbles"
+phase = 1
+clock = 1
+start = 0
+length_ms = 140
+anchor = &"at"
+count = 4
+size_px = 3.5
+spread_px = 0
+cone_deg = 0
+color = Color(1, 1, 1, 1)
+color_2 = Color(0.066667, 0.066667, 0.066667, 1)
+fade_share = 0.3
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v6"]
+script = ExtResource("2_ev")
+id = &"sticker_slap_b"
+budget_motion = &"sticker_slap"
+tier = &"fx_beat"
+anticipation_ms = 190
+hitstop_ms = 0
+impact_ms = 50
+settle_ms = 60
+anticipation_trans = 1
+anticipation_ease = 2
+impact_trans = 1
+impact_ease = 2
+settle_trans = 4
+settle_ease = 1
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 0
+strike_share = 0.4
+knock = 0.03
+effects = Array[ExtResource("1_fx")]([SubResource("e4"), SubResource("e5")])
+
+[sub_resource type="Resource" id="e7"]
+script = ExtResource("1_fx")
+kind = &"ss_flick"
+phase = 0
+clock = 0
+start = 0
+length_ms = 300
+anchor = &"at"
+count = 0
+size_px = 3
+spread_px = 150
+cone_deg = 3
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e8"]
+script = ExtResource("1_fx")
+kind = &"ss_scuff"
+phase = 1
+clock = 1
+start = 0
+length_ms = 190
+anchor = &"at"
+count = 0
+size_px = 2
+spread_px = 10
+cone_deg = 0
+color = Color(0.94902, 0.933333, 0.894118, 0.5)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0.4
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e9"]
+script = ExtResource("1_fx")
+kind = &"ss_flecks"
+phase = 1
+clock = 1
+start = 0.7
+length_ms = 160
+anchor = &"at"
+count = 6
+size_px = 3
+spread_px = 26
+cone_deg = 70
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(0.066667, 0.066667, 0.066667, 1)
+fade_share = 0.4
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v10"]
+script = ExtResource("2_ev")
+id = &"sticker_slap_c"
+budget_motion = &"sticker_slap"
+tier = &"fx_beat"
+anticipation_ms = 110
+hitstop_ms = 0
+impact_ms = 90
+settle_ms = 100
+anticipation_trans = 0
+anticipation_ease = 0
+impact_trans = 4
+impact_ease = 1
+settle_trans = 0
+settle_ease = 0
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 1.25
+strike_share = 0.4
+knock = 0.35
+effects = Array[ExtResource("1_fx")]([SubResource("e7"), SubResource("e8"), SubResource("e9")])
+
+[resource]
+script = ExtResource("3_fam")
+variant = &"A"
+options = Array[ExtResource("2_ev")]([SubResource("v3"), SubResource("v6"), SubResource("v10")])
