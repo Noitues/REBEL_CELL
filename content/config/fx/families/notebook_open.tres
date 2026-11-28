@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="FxFamilyOptions" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_options.gd" id="3_opt"]
+
+[sub_resource type="Resource" id="a_park"]
+script = ExtResource("1_fx")
+kind = &"park"
+length_ms = 60.0
+
+[sub_resource type="Resource" id="opt_a"]
+script = ExtResource("2_ev")
+id = &"notebook_open_a"
+budget_motion = &"page_flip"
+tier = &"fx_beat"
+anticipation_ms = 200.0
+impact_ms = 310.0
+settle_ms = 60.0
+anticipation_trans = 4
+anticipation_ease = 1
+impact_trans = 5
+impact_ease = 1
+reach_px = 230.0
+effects = Array[ExtResource("1_fx")]([SubResource("a_park")])
+
+[sub_resource type="Resource" id="b_park"]
+script = ExtResource("1_fx")
+kind = &"park"
+length_ms = 70.0
+
+[sub_resource type="Resource" id="opt_b"]
+script = ExtResource("2_ev")
+id = &"notebook_open_b"
+budget_motion = &"page_flip"
+tier = &"fx_beat"
+anticipation_ms = 190.0
+impact_ms = 340.0
+settle_ms = 50.0
+anticipation_trans = 10
+anticipation_ease = 1
+impact_trans = 4
+impact_ease = 2
+reach_px = 230.0
+effects = Array[ExtResource("1_fx")]([SubResource("b_park")])
+
+[sub_resource type="Resource" id="c_park"]
+script = ExtResource("1_fx")
+kind = &"park"
+length_ms = 50.0
+
+[sub_resource type="Resource" id="c_riffle"]
+script = ExtResource("1_fx")
+kind = &"riffle"
+count = 2
+start = 0.14
+spread_px = 18.0
+
+[sub_resource type="Resource" id="c_crumbs"]
+script = ExtResource("1_fx")
+kind = &"crumbs"
+count = 10
+size_px = 3.0
+spread_px = 34.0
+cone_deg = 120.0
+color = Color(0.95, 0.93, 0.88, 1)
+color_2 = Color(1, 0.18, 0.55, 1)
+
+[sub_resource type="Resource" id="opt_c"]
+script = ExtResource("2_ev")
+id = &"notebook_open_c"
+budget_motion = &"page_flip"
+tier = &"fx_beat"
+anticipation_ms = 170.0
+impact_ms = 250.0
+settle_ms = 140.0
+anticipation_trans = 7
+anticipation_ease = 1
+impact_trans = 7
+impact_ease = 1
+reach_px = 230.0
+effects = Array[ExtResource("1_fx")]([SubResource("c_park"), SubResource("c_riffle"), SubResource("c_crumbs")])
+
+[resource]
+script = ExtResource("3_opt")
+family = &"notebook_open"
+variant = &"A"
+options = Array[ExtResource("2_ev")]([SubResource("opt_a"), SubResource("opt_b"), SubResource("opt_c")])
