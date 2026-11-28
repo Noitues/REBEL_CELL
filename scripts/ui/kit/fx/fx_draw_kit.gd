@@ -39,9 +39,9 @@ const BIT_BORN_SPAN := 0.5
 const BIT_LIFE := 0.44
 ## FX1b code bits: the share of their life the cells take to pop on over the sticker, the window they leave in (front
 ## first) and each glyph's flight (shares of the life: on + leave + flight = 1).
-const CODE_ON := 0.18
-const CODE_LEAVE := 0.37
-const CODE_FLIGHT := 0.45
+const CODE_ON := 0.15
+const CODE_LEAVE := 0.3
+const CODE_FLIGHT := 0.55
 
 
 ## Draws effect `f` of plan `p` at real time `t` on `ci` (nothing outside its life).
