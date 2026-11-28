@@ -1,0 +1,172 @@
+[gd_resource type="Resource" script_class="FxStampThunk" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_stamp_thunk.gd" id="3_fam"]
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("1_fx")
+kind = &"st_thunk"
+phase = 0
+clock = 0
+start = 0
+length_ms = 290
+anchor = &"at"
+count = 0
+size_px = 4
+spread_px = 46
+cone_deg = 7
+color = Color(0.066667, 0.066667, 0.066667, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("1_fx")
+kind = &"st_squeeze"
+phase = 1
+clock = 1
+start = 0
+length_ms = 200
+anchor = &"at"
+count = 10
+size_px = 3
+spread_px = 0
+cone_deg = 0
+color = Color(0.066667, 0.066667, 0.066667, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v3"]
+script = ExtResource("2_ev")
+id = &"stamp_thunk_a"
+budget_motion = &"psa1_take"
+tier = &"fx_beat"
+anticipation_ms = 120
+hitstop_ms = 0
+impact_ms = 60
+settle_ms = 110
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 4
+settle_ease = 1
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 0.6
+strike_share = 0.4
+knock = 0.06
+effects = Array[ExtResource("1_fx")]([SubResource("e1"), SubResource("e2")])
+
+[sub_resource type="Resource" id="e4"]
+script = ExtResource("1_fx")
+kind = &"st_rock"
+phase = 0
+clock = 0
+start = 0
+length_ms = 300
+anchor = &"at"
+count = 0
+size_px = 4
+spread_px = 46
+cone_deg = 4
+color = Color(0.066667, 0.066667, 0.066667, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v5"]
+script = ExtResource("2_ev")
+id = &"stamp_thunk_b"
+budget_motion = &"psa1_take"
+tier = &"fx_beat"
+anticipation_ms = 220
+hitstop_ms = 0
+impact_ms = 50
+settle_ms = 30
+anticipation_trans = 0
+anticipation_ease = 0
+impact_trans = 4
+impact_ease = 1
+settle_trans = 4
+settle_ease = 1
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 0
+strike_share = 0.4
+knock = 0
+effects = Array[ExtResource("1_fx")]([SubResource("e4")])
+
+[sub_resource type="Resource" id="e6"]
+script = ExtResource("1_fx")
+kind = &"st_double"
+phase = 0
+clock = 0
+start = 0
+length_ms = 300
+anchor = &"at"
+count = 0
+size_px = 4
+spread_px = 46
+cone_deg = 7
+color = Color(0.066667, 0.066667, 0.066667, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e7"]
+script = ExtResource("1_fx")
+kind = &"st_blots"
+phase = 1
+clock = 1
+start = 0.3
+length_ms = 200
+anchor = &"at"
+count = 4
+size_px = 2.5
+spread_px = 12
+cone_deg = 7
+color = Color(0.066667, 0.066667, 0.066667, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v8"]
+script = ExtResource("2_ev")
+id = &"stamp_thunk_c"
+budget_motion = &"psa1_take"
+tier = &"fx_beat"
+anticipation_ms = 150
+hitstop_ms = 0
+impact_ms = 70
+settle_ms = 80
+anticipation_trans = 0
+anticipation_ease = 0
+impact_trans = 10
+impact_ease = 1
+settle_trans = 4
+settle_ease = 1
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 0
+strike_share = 0.4
+knock = 0.14
+effects = Array[ExtResource("1_fx")]([SubResource("e6"), SubResource("e7")])
+
+[resource]
+script = ExtResource("3_fam")
+variant = &"A"
+options = Array[ExtResource("2_ev")]([SubResource("v3"), SubResource("v5"), SubResource("v8")])
