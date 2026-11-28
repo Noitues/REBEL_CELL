@@ -341,12 +341,12 @@ func test_generated_cover_mix_and_motif_library() -> void:
 	assert_true(ids.size() >= 8, "across seeds at least 8 motifs show (%d)" % ids.size())
 
 
-## NB1e.4: the label box sits high (top edge 12-16 % down), the cloth binding is about 30 % wider and nothing is placed over it.
+## NB1e.4: the label box sits high (NB2: top edge 4-7 % down, the thin marble band; was 12-16 % in NB1e), the cloth binding is about 30 % wider and nothing is placed over it.
 func test_label_is_high_and_the_binding_is_clear_and_wider() -> void:
 	var size := Vector2(560.0, 740.0)
 	for baked in [true, false]:
 		var label := NotebookCover.label_for(size, baked)
-		assert_true(label.position.y / size.y >= 0.12 and label.position.y / size.y <= 0.16, "label top at %.2f" % (label.position.y / size.y))
+		assert_true(label.position.y / size.y >= 0.04 and label.position.y / size.y <= 0.07, "label top at %.3f (NB2 band 0.04-0.07; NB1e's 0.12-0.16 was moved up by the designer, 2026-11-28 2.2)" % (label.position.y / size.y))
 	assert_almost_eq(NotebookCover.SPINE_K / 0.065, 1.75, 0.01, "the binding of the stand-alone cover is 1.75 x the original")
 	assert_almost_eq(NotebookCover.SPINE_WIDEN_K, 1.75, 0.001)
 	var spine: float = size.x * NotebookCover.SPINE_K
