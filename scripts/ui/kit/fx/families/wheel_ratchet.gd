@@ -5,7 +5,8 @@ extends RefCounted
 ## docs/handoff/art_fx1/families/wheel_ratchet.md): the wheel hops slot by slot (a fast step, a short stop) and the
 ## pawl kicks at each tooth. Fixes: each slot shows a visible hard-edged pawl tick (cut off whole, no fade); the last
 ## slot lands exactly on the pawl at the end of the impact (<= 300 ms; no wind-back, no overshoot, no tally); C's ink
-## thunk (an ink_stamp in the settle, FxDrawKit) marks the final landing only. The family owns the turn's curve
+## thunk marks the final landing only (a stamp ring of `spread_px` round the pawl, thunked down at land_t and held whole
+## to the end: drawn on the real clock, because an ink_stamp on twos in an 80 ms settle never shows). The family owns the turn's curve
 ## (`spin_off`: how many slots the wheel has turned at a time; the wheel stays smooth at full frame rate) and draws the
 ## pawl and its ticks; ctx.turn (Callable(off)) is called with the curve each frame (the fight view's set_spin_off),
 ## deferred; BFightPlay's K_SPIN beat reads `spin_off` itself (FX3_c_seams.patch). A double activation turns nothing:
@@ -18,13 +19,18 @@ const EVENTS: Array[StringName] = [&"spin", &"spin2", &"nudge", &"double_activat
 ## The kinds this family draws itself (it also owns the turn's curve).
 const KINDS: Array[StringName] = [&"ratchet_click"]
 ## Shape constants (geometry, not tuning). The pawl's gap past the rim and its size (px); the share of a slot's window
-## spent hopping; the share of the effect a tick shows; the tick's size (share of the pawl) and its ink edge (px).
+## spent hopping; the share of the effect a tick shows; the tick's size (share of the pawl) and its ink edge (px); the
+## thunk's drop (its scale as it lands), the share of the effect it takes to land, its ring width (px) and broken arcs.
 const PAWL_GAP := 10.0
 const PAWL_PX := 9.0
 const HOP_SHARE := 0.6
 const TICK_SHARE := 0.16
-const TICK_SIZE := 0.9
+const TICK_SIZE := 1.4
 const EDGE_PX := 1.5
+const THUNK_DROP := 1.5
+const THUNK_SHARE := 0.08
+const THUNK_PX := 3.0
+const THUNK_ARCS := 10
 
 static var _cfg: FxFamilyOptions = null
 
@@ -155,6 +161,9 @@ static func draw(ci: CanvasItem, p: Dictionary, f: Dictionary, t: float, ctx: Di
 		if t >= tt:
 			kick = exp(-(t - tt) * 30.0)
 	_pawl(ci, d, at, kick * 0.6 * dir)
+	var land: float = land_t(p)
+	if not is_zero_approx(amt) and d.spread_px > 0.0 and t >= land:
+		_thunk(ci, d, at, int(f["seed"]), clampf((t - land) / maxf(0.001, float(f["dur"]) * THUNK_SHARE), 0.0, 1.0))
 	var show: float = float(f["dur"]) * TICK_SHARE
 	for tt in tk:
 		if t >= tt and t < tt + show:
@@ -172,6 +181,19 @@ static func _pawl(ci: CanvasItem, d: FxEffectData, at: Vector2, kick: float) -> 
 	ci.draw_colored_polygon(tooth, d.color)
 	ci.draw_polyline(tooth + PackedVector2Array([tooth[0]]), Palette.INK, 2.0, true)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## C's thunk at the pawl: a stamp ring of the first ink (radius `spread_px`, broken where the stamp missed, seeded)
+## under an ink ring, dropping from THUNK_DROP to its size as `down` runs 0..1, then held whole.
+static func _thunk(ci: CanvasItem, d: FxEffectData, at: Vector2, seed: int, down: float) -> void:
+	var r: float = d.spread_px * lerpf(THUNK_DROP, 1.0, 1.0 - pow(1.0 - down, 3.0))
+	for k in THUNK_ARCS:
+		if FxKit.h(seed, k, 90) < 0.2:
+			continue
+		var a0: float = TAU * float(k) / THUNK_ARCS
+		var a1: float = a0 + TAU / THUNK_ARCS * (0.7 + 0.3 * FxKit.h(seed, k, 91))
+		ci.draw_arc(at, r, a0, a1, 6, Palette.INK, THUNK_PX + 2.0, true)
+		ci.draw_arc(at, r, a0, a1, 6, d.color, THUNK_PX, true)
 
 
 ## A pawl tick: a hard-edged notch of the second ink with an ink edge under the pawl, leaning the way the wheel turns

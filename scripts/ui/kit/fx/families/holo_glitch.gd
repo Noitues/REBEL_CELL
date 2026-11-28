@@ -149,6 +149,16 @@ static func reach_dir(ctx: Dictionary, poly: PackedVector2Array, seed: int) -> V
 	return v.normalized() if v.length() > 0.5 else Vector2.from_angle(FxKit.h(seed, 1) * TAU)
 
 
+## True when `poly` can be filled (3+ points and some area: the clips at the front leave slivers).
+static func drawable(poly: PackedVector2Array) -> bool:
+	if poly.size() < 3:
+		return false
+	var area: float = 0.0
+	for k in poly.size():
+		area += poly[k].cross(poly[(k + 1) % poly.size()])
+	return absf(area) > 1.0 and not Geometry2D.triangulate_polygon(poly).is_empty()
+
+
 ## The holo's colour for `ctx`: the new owner's own colour (ctx.poly_color) lit by the effect's ink (GLOW_MIX), at
 ## the ink's alpha (a flash that changes nothing hands back a lighter wash).
 static func glow(d: FxEffectData, ctx: Dictionary) -> Color:
@@ -171,7 +181,7 @@ static func scan_front(d: FxEffectData, p: Dictionary, ts: float) -> float:
 
 ## The corp's fill: its colour scan-lined (lines of the second ink every SCAN_PX, offset by the step).
 static func holo_fill(ci: CanvasItem, d: FxEffectData, poly: PackedVector2Array, tint: Color, step: int) -> void:
-	if poly.size() < 3:
+	if not drawable(poly):
 		return
 	ci.draw_colored_polygon(poly, _a(tint, 0.9))
 	var r: Rect2 = _bounds(poly)
@@ -201,7 +211,7 @@ static func holo_scan(ci: CanvasItem, d: FxEffectData, p: Dictionary, ts: float,
 	var reveal: bool = bool(ctx.get("reveal", false))
 	var ahead: PackedVector2Array = FxDrawKit.clip_half(poly, front, -dir)
 	var behind: PackedVector2Array = FxDrawKit.clip_half(poly, front, dir)
-	if ctx.has("was_color") and ahead.size() >= 3:
+	if ctx.has("was_color") and drawable(ahead):
 		ci.draw_colored_polygon(ahead, ctx["was_color"])
 	if not reveal:
 		holo_fill(ci, d, behind, tint, step)
@@ -211,7 +221,7 @@ static func holo_scan(ci: CanvasItem, d: FxEffectData, p: Dictionary, ts: float,
 		edge_on = FxKit.h(seed, 200, step) > 0.3
 		_blocks(ci, d, poly, tint, seed, step, dir, s_f)
 		var bar: PackedVector2Array = FxDrawKit.clip_half(behind, front - dir * BAR_PX, -dir)
-		if bar.size() >= 3:
+		if drawable(bar):
 			ci.draw_colored_polygon(bar, _a(d.color_2, 0.95))
 		if step == step_i(p, a) and not reveal:
 			_tear(ci, d, behind, tint, seed, step)
@@ -247,7 +257,7 @@ static func _blocks(ci: CanvasItem, d: FxEffectData, poly: PackedVector2Array, t
 
 ## The tear: TEAR_SLICES slices of what is behind the front shoved sideways (one step only: the contact's).
 static func _tear(ci: CanvasItem, d: FxEffectData, behind: PackedVector2Array, tint: Color, seed: int, step: int) -> void:
-	if behind.size() < 3:
+	if not drawable(behind):
 		return
 	var r: Rect2 = _bounds(behind)
 	for k in TEAR_SLICES:

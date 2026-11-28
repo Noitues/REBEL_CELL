@@ -30,7 +30,9 @@ func test_default_is_the_winner_with_every_event() -> void:
 			if d.kind == &"ink_stamp":
 				thunks += 1
 				assert_eq(d.phase, FxEffectData.Phase.SETTLE, "%s: the thunk is on the landing" % ev)
-		assert_true(thunks <= 1, String(ev))
+		assert_eq(thunks, 0, "%s: the thunk is the ratchet's own, on the landing" % ev)
+	for ev in [&"spin", &"spin2", &"nudge"]:
+		assert_gt(cfg.event_for(ev).effects[0].spread_px, 0.0, "%s thunks on the landing" % ev)
 
 
 func test_every_event_in_budget_and_tier() -> void:
