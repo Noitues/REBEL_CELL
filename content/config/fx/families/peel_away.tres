@@ -1,0 +1,154 @@
+[gd_resource type="Resource" script_class="FxPeelAway" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_peel_away.gd" id="3_fam"]
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("1_fx")
+kind = &"pa_flick"
+phase = 0
+clock = 0
+start = 0
+length_ms = 260
+anchor = &"at"
+count = 0
+size_px = 40
+spread_px = 90
+cone_deg = 70
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(0.913725, 0.894118, 0.839216, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v2"]
+script = ExtResource("2_ev")
+id = &"peel_away_a"
+budget_motion = &"sticker_peel"
+tier = &"fx_beat"
+anticipation_ms = 110
+hitstop_ms = 0
+impact_ms = 150
+settle_ms = 0
+anticipation_trans = 1
+anticipation_ease = 1
+impact_trans = 4
+impact_ease = 0
+settle_trans = 4
+settle_ease = 1
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 0.45
+strike_share = 0.4
+knock = 0.6
+effects = Array[ExtResource("1_fx")]([SubResource("e1")])
+
+[sub_resource type="Resource" id="e3"]
+script = ExtResource("1_fx")
+kind = &"pa_rip"
+phase = 0
+clock = 0
+start = 0
+length_ms = 300
+anchor = &"at"
+count = 0
+size_px = 40
+spread_px = 90
+cone_deg = 40
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e4"]
+script = ExtResource("1_fx")
+kind = &"pa_fibres"
+phase = 1
+clock = 1
+start = 0
+length_ms = 200
+anchor = &"at"
+count = 8
+size_px = 40
+spread_px = 14
+cone_deg = 0
+color = Color(1, 1, 1, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0.5
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v5"]
+script = ExtResource("2_ev")
+id = &"peel_away_b"
+budget_motion = &"sticker_peel"
+tier = &"fx_beat"
+anticipation_ms = 90
+hitstop_ms = 0
+impact_ms = 60
+settle_ms = 150
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 1
+settle_ease = 0
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 0.7
+strike_share = 0.4
+knock = 0.07
+effects = Array[ExtResource("1_fx")]([SubResource("e3"), SubResource("e4")])
+
+[sub_resource type="Resource" id="e6"]
+script = ExtResource("1_fx")
+kind = &"pa_roll"
+phase = 0
+clock = 0
+start = 0
+length_ms = 300
+anchor = &"at"
+count = 0
+size_px = 40
+spread_px = 70
+cone_deg = 25
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v7"]
+script = ExtResource("2_ev")
+id = &"peel_away_c"
+budget_motion = &"sticker_peel"
+tier = &"fx_beat"
+anticipation_ms = 170
+hitstop_ms = 0
+impact_ms = 90
+settle_ms = 40
+anticipation_trans = 1
+anticipation_ease = 2
+impact_trans = 10
+impact_ease = 0
+settle_trans = 4
+settle_ease = 1
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 0.5
+strike_share = 0.4
+knock = 0
+effects = Array[ExtResource("1_fx")]([SubResource("e6")])
+
+[resource]
+script = ExtResource("3_fam")
+variant = &"A"
+options = Array[ExtResource("2_ev")]([SubResource("v2"), SubResource("v5"), SubResource("v7")])
