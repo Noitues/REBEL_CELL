@@ -1613,6 +1613,7 @@ func jack_overlay(on: bool) -> void:
 		_jack_hidden.clear()
 	if _city != null and is_instance_valid(_city):
 		_city.process_mode = Node.PROCESS_MODE_ALWAYS if on else Node.PROCESS_MODE_INHERIT
+		_city.hold_chunks = on  # PERF6: no chunk builds for a map that only lies over the dive
 		if not on and cam != null:
 			_city.set_iso(cam)
 	if not on:

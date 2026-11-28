@@ -66,6 +66,10 @@ func _line(step: String) -> String:
 		kind = "%s/%d/%s" % [String(m.kind), int(m.mode), String((v as StreetView).cine.kind) if (v as StreetView).cine != null else ""]
 	var share: String = "%.3f/%.3f" % [(v as StreetView).dive_share(true), (v as StreetView).dive_share(false)] if v is StreetView else "-"
 	kind += "|w=%s|over=%s" % [share, str(game.jack.map_over_on())]
+	var ic: CityIsoCamera = (v as StreetView).city_cam() if v is StreetView else null
+	if ic != null:
+		kind += "|cam=%.1f %.1f %.1f o%.1f f%.2f p%.1f y%.1f s%.3f" % [ic.target.x, ic.target.y, ic.target.z, ic.ortho, ic.fov_deg,
+			ic.pitch_deg, ic.yaw_deg, ic.shift_y]
 	return "%s,%d,%.3f,%s,%s,%s,%s" % [step, _n, float(_n) / 30.0, str(game.jacking), str(game.jack.playing()), str(zooming), kind]
 
 

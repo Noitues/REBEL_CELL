@@ -17050,3 +17050,22 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
   placement, execution, etc)". Route (coordinator): FX0 inventory of every combat interaction and raid phase with captures of today's
   effect (build); the effect look kit designed by art-pass (ART-FX1, as ART-NB1: kit + seams); build wires it per group and sends each
   group's sheet to art-pass and the designer.
+
+### PZ1 (2026-11-28): one continuous zoom, map to netrun street and back (in progress, branch port-b/pz1)
+- Cause found: the map (BMapView, its own CityView3D "CityBackdrop") and the street (BStreetView, "StreetCity") are two cities of the
+  same model, and the jack-in's dive started at CityZoomTo.city_pose(fin): a synthetic camera on the lot at the STREET's heading,
+  4 px/BU, perspective, while the map's camera is the orthographic grid fit (heading 135, the whole site network). So frame 0 of the
+  dive cut from the whole city to a close, rotated frame elsewhere ("it cuts to a new city location"); the jack-out ended on the same
+  city pose and PCN1's 0.6 s freeze-frame fade bridged it to the map.
+- Fix: the dive starts on the map's live camera (CityZoomTo.start_pose / from_map: same target, heading, pitch, frame width, a 1 deg
+  lens `zr_pz_fov0_deg` so the parallax at the switch is a pixel or two); CityZoomTo.cam_at's push now also eases heading, pitch and
+  lens and carries the target with the zoom (unchanged from the city pose). The map view lies over the street through the dive's first
+  stretch (BJackRun.map_over): its city on the dive camera's orthographic twin, chrome hidden, its picture dissolving into the street's
+  over `zr_pz_in_fade` of the path (same model, same camera: only the look changes). The dive holds on the map pose until the street
+  city is built (<= `zr_pz_hold_frames`), runs `zr_pz_dive_k` x entry_dive from the map, and the PCN1 corridor hide melts in after the
+  map's picture (`zr_pz_melt_share`, CityZoomStreet.dive_amt). Jack-out: the kept map is laid out under the street before K_EXIT, the
+  dive back lands on its camera (CityZoomMotion map_cam), its picture comes in over `zr_pz_out_fade`, no freeze frame, the map chrome
+  fades in with the slap. Off with `zr_pz_on` (PCN1 path). Test: test_pz1_zoom (no jump along the path, first / last pose = map).
+- Open (STATE_city_pz1.md): the landing jump from the dive's last frame to the held "3D facades" (pre-existing in PCN1, d=42 in the base
+  capture: the occluder classes switch from the dive's corridor to the staged run's at landing), and on the jack-out the depart's
+  dissolve shows black under the plate for 4 frames before K_EXIT (d=73, new in this branch, cause not found yet).
