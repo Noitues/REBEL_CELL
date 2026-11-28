@@ -17,6 +17,9 @@ var _last_key: String = ""
 ## PCN1: true while the jack's dive plays (CityZoomToRun): every building between the eye and the target street is hidden at once
 ## (full melt at any focus), whatever the staged run's fixed classes.
 var dive_hide: bool = false
+## PZ1: the melt of those buildings while `dive_hide` is on (1 = gone; the dive from the map's camera melts them in as it
+## leaves the map's framing, CityZoomToRun).
+var dive_amt: float = 1.0
 var _skip_hidden: Dictionary = {}
 var _skip_flat: Dictionary = {}
 var _pillar_node: Node3D = null
@@ -261,6 +264,8 @@ func _occluders(cam: CityIsoCamera, ppb: float) -> void:
 	var amt := CityZoomOcclude.amount(_cfg, ppb) if _cfg.zr_occ_on else 0.0
 	if not _flat.is_empty() or dive_hide:
 		amt = 1.0  # the netrun street (designer ruling): its foreground is gone at any focus, not melted by ppb; PCN1: and the whole dive
+	if dive_hide:
+		amt = clampf(dive_amt, 0.0, 1.0)  # PZ1: melted in along the dive from the map's camera
 	if amt <= 0.0:
 		_apply({}, 0.0)
 		return

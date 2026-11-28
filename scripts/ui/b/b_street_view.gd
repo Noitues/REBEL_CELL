@@ -76,6 +76,8 @@ var _focus: float = 0.0
 var zoom_node: int = -1
 var zoom_lot: Vector2i = Vector2i.ZERO
 var zoom: CityZoomToRun = null
+## PZ1: the map's camera the jack's dive starts from and its dive back lands on (set_map_cam; null: the lot's city pose).
+var map_cam: CityIsoCamera = null
 static var _zoomed_street: String = ""
 var in_street: bool = false
 ## Art (the integrated street): the rooms, cutaways and links in the city (null headless) and the room records with their boxes
@@ -172,6 +174,7 @@ func _ensure_city() -> void:
 	motion.name = "StreetMotion"
 	_city.add_child(motion)
 	motion.setup(CityView3D.CONFIG, _city, _tex, rooms3d)
+	motion.map_cam = map_cam
 	motion.settled.connect(_place)
 	motion.chrome_changed.connect(set_chrome_alpha)
 	if fronts_fx != null:
@@ -212,6 +215,7 @@ func release_city() -> void:
 	if _city.zoom_street != null:
 		_city.zoom_street.set_flatten({})
 		_city.zoom_street.dive_hide = false
+		_city.zoom_street.dive_amt = 1.0
 	if _city.features != null:
 		_city.features.visible = true
 	_city.band_lock = -1
@@ -307,6 +311,11 @@ func _lay_room_cam() -> void:
 
 func _process(_d: float) -> void:
 	_lay_room_cam()
+	if map_cam != null and not zooming() and _city != null and _city.zoom_street != null and _city.zoom_street.dive_hide:
+		# PZ1: the jack-out's dive back gives the corridor's buildings back before the map's picture comes over it
+		var w: float = dive_share()
+		if w >= 0.0:
+			_city.zoom_street.dive_amt = CityZoomTo.dive_melt(CityView3D.CONFIG, w, true, CityView3D.CONFIG.zr_pz_out_fade_share)
 	# The city's ground lands a little after the view opens: re-seat the camera and the rooms once on it.
 	if _city != null and not _grounded and _city.model != null:
 		_grounded = true
@@ -1510,7 +1519,9 @@ func _seat_city(s: StreetState, rooms: Dictionary) -> void:
 		zoom.finished.connect(_on_zoom_landed)
 		if motion != null:
 			motion.land()  # art lane B: the jack-in's dive: walls shut, no chrome until the entry beats (K_ENTRY on landing)
-		zoom.start(_city, zoom_lot, cam)
+		if map_cam != null and CityView3D.CONFIG.zr_pz_on and CityView3D.CONFIG.zr_mo_dive_band_free:
+			_city.band_lock = -1  # PZ1: the dive from the map's camera draws the city as the map does (the band comes back on landing)
+		zoom.start(_city, zoom_lot, cam, map_cam)
 		if _city.zoom_street != null:
 			_city.zoom_street.set_hosts(_host_keys(s, rooms))  # start() set the lot's own street walls: ours are the rooms
 	else:
@@ -1536,6 +1547,8 @@ func _on_dive_back() -> void:
 
 func _on_zoom_landed() -> void:
 	_plate_off = false
+	if _city != null and is_instance_valid(_city):
+		_city.band_lock = CityLod.Band.NETRUN  # PZ1: the dive freed it (CityZoomToRun.dress holds it for the street)
 	# PCN1 (CY5 beats 8-12): on the plate the swap itself is the reveal: the landed 3D street holds on its facades, they break into
 	# bits that reveal the plate's rooms, the pen traces them, the stickers slap on, then interaction (the LANDED street's
 	# K_ENTRY landed at once). Off the plate (no stage), the 3D street's own REVEAL / MARK / ZOOM.
@@ -1589,6 +1602,28 @@ func depart() -> bool:
 ## True while the zoom from the city view to the street plays (the rooms show when it lands).
 func zooming() -> bool:
 	return zoom != null and is_instance_valid(zoom) and zoom.playing
+
+
+## PZ1: sets the map's live camera the jack's dive starts from and its dive back lands on (null: the lot's city pose).
+func set_map_cam(c: CityIsoCamera) -> void:
+	map_cam = c.copy() if c != null else null
+	if motion != null:
+		motion.map_cam = map_cam
+
+
+## PZ1: where the street's camera is on the jack's zoom path (0 = the map's camera, 1 = the street pose): the jack-in's dive
+## while it plays (0 while it holds for the city), the jack-out's dive back; -1 outside both.
+func dive_share() -> float:
+	if zooming():
+		return zoom.progress()
+	if motion != null:
+		return motion.dive_back_share()
+	return -1.0
+
+
+## PZ1: the street city's camera now (null without a city).
+func city_cam() -> CityIsoCamera:
+	return _city.iso if _city != null and is_instance_valid(_city) else null
 
 
 ## The prisms of the counted rooms' buildings (prism key -> true): the subject of the in-street frame, never melted.

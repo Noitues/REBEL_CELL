@@ -217,17 +217,67 @@ static func city_pose(cfg: CityConfig, fin: CityIsoCamera) -> CityIsoCamera:
 	return c
 
 
-## The camera at `w` (0..1) of the zoom from `start` (city_pose) to `fin` (street_pose_for_lot): over zr_to_push_share a
-## straight push on the lot (log ppb, smootherstep) to the dolly's start (zr_dolly_ppb.x), then CityZoomRules.dolly_cam.
+## PZ1: the map's camera `map_cam` (orthographic) as the zoom's first pose toward `fin`: the same target, yaw, pitch and
+## frame width in a perspective lens of `zr_pz_fov0_deg` (the parallax against the map's own picture stays a pixel or two),
+## at `fin`'s viewport.
+static func from_map(cfg: CityConfig, map_cam: CityIsoCamera, fin: CityIsoCamera) -> CityIsoCamera:
+	var c := map_cam.copy()
+	c.viewport = fin.viewport
+	c.fov_deg = cfg.zr_pz_fov0_deg if not map_cam.perspective() else map_cam.fov_deg
+	c.shift_y = 0.0
+	c.near_bu = 0.0
+	c.roll_deg = 0.0
+	return c
+
+
+## The zoom's first pose toward `fin`: the map's live camera `map_cam` (from_map, PZ1) when given and zr_pz_on, else the
+## lot's city pose (city_pose).
+static func start_pose(cfg: CityConfig, fin: CityIsoCamera, map_cam: CityIsoCamera = null) -> CityIsoCamera:
+	if map_cam != null and cfg.zr_pz_on:
+		return from_map(cfg, map_cam, fin)
+	return city_pose(cfg, fin)
+
+
+## PZ1: the corridor melt (CityZoomStreet.dive_amt) at share `w` of the zoom path: from the map's camera (`from_map`) 0 while
+## the map's picture lies over the dive (`fade_share` of the path: zr_pz_in_fade_share or zr_pz_out_fade_share), up to 1 over
+## zr_pz_melt_share; 1 from the city pose.
+static func dive_melt(cfg: CityConfig, w: float, from_map: bool, fade_share: float) -> float:
+	if not from_map or not cfg.zr_pz_on:
+		return 1.0
+	return smoothstep(fade_share, fade_share + maxf(cfg.zr_pz_melt_share, 0.001), w)
+
+
+## The share of the map's picture over the dive at share `w` of the zoom path (PZ1): 1 on the map's camera, 0 from
+## `fade_share` of the path on (smoothstep).
+static func map_alpha(w: float, fade_share: float) -> float:
+	return 1.0 - smoothstep(0.0, maxf(fade_share, 0.001), w)
+
+
+## The camera at `w` (0..1) of the zoom from `start` (start_pose: the city pose or the map's camera) to `fin`
+## (street_pose_for_lot): over zr_to_push_share a push (log frame width, smootherstep) to the dolly's start (the city pose at
+## zr_dolly_ppb.x), then CityZoomRules.dolly_cam. From the map's camera the push also turns the heading the short way, eases
+## pitch and lens (log) and carries the target so the lot runs to the frame's middle as the frame narrows (the offset scales
+## with the zoom: it never swings out of frame). From the city pose (same target, heading, pitch and lens) it is the plain push.
 static func cam_at(cfg: CityConfig, start: CityIsoCamera, fin: CityIsoCamera, w: float) -> CityIsoCamera:
 	var k := clampf(w, 0.0, 1.0)
 	var share := clampf(cfg.zr_to_push_share, 0.0, 1.0)
-	var mid := start.copy()
+	var mid := city_pose(cfg, fin)
+	mid.viewport = start.viewport
+	mid.distance = start.distance
 	mid.ortho = start.viewport.x / cfg.zr_dolly_ppb.x
 	if share > 0.0 and k < share:
 		var u := _smoother(k / share)
-		var c := start.copy()
+		var c := mid.copy()
 		c.ortho = exp(lerpf(log(start.ortho), log(mid.ortho), u))
+		var s1 := mid.ortho / start.ortho
+		var g := 1.0 - u
+		if absf(1.0 - s1) > 0.001:
+			g = clampf((c.ortho / start.ortho - s1) / (1.0 - s1), 0.0, 1.0)
+		c.target = mid.target + (start.target - mid.target) * g
+		c.yaw_deg = mid.yaw_deg + wrapf(start.yaw_deg - mid.yaw_deg, -180.0, 180.0) * (1.0 - u)
+		c.pitch_deg = lerpf(start.pitch_deg, mid.pitch_deg, u)
+		if start.perspective() and mid.perspective():
+			c.fov_deg = exp(lerpf(log(start.fov_deg), log(mid.fov_deg), u))
 		return c
 	var dw := 1.0 if share >= 1.0 else (k - share) / (1.0 - share)
 	return CityZoomRules.dolly_cam(cfg, mid, fin, dw)

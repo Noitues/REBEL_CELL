@@ -48,6 +48,8 @@ var hold: bool = false
 var natural: Dictionary = {}
 ## The last state laid (CityZoomMotion.static_state's keys; tests, captures).
 var last: Dictionary = {}
+## PZ1: the map's camera the jack's dive starts from and its dive back lands on (null: the lot's city pose).
+var map_cam: CityIsoCamera = null
 var _wide: CityIsoCamera = null
 var _start: CityIsoCamera = null
 var _shown: CityIsoCamera = null
@@ -84,7 +86,7 @@ func framed(wide: CityIsoCamera, recs: Dictionary) -> CityIsoCamera:
 		if not box.is_empty():
 			_centres[int(id)] = box["centre"]
 	var c: CityIsoCamera = CityZoomMotion.state_at(cfg, kind, t, from_mode, _ctx())["cam"] if playing() \
-		else CityZoomMotion.static_cam(cfg, mode, _wide, centre(room))
+		else CityZoomMotion.static_cam(cfg, mode, _wide, centre(room), map_cam)
 	_shown = c
 	return c
 
@@ -150,7 +152,7 @@ func play(p_kind: StringName, id: int = -1) -> void:
 	if _wide == null:
 		_finish()
 		return
-	_start = _shown.copy() if _shown != null else CityZoomMotion.static_cam(cfg, from_mode, _wide, centre(room))
+	_start = _shown.copy() if _shown != null else CityZoomMotion.static_cam(cfg, from_mode, _wide, centre(room), map_cam)
 	if not animates():
 		if fades():
 			_cross_fade()
@@ -227,7 +229,21 @@ func walls_shown() -> void:
 
 func _ctx() -> Dictionary:
 	return {"wide": _wide, "centre": centre(room), "room": room, "natural": natural, "lost": lost, "start": _start,
-		"rank": _rank, "order": _order}
+		"rank": _rank, "order": _order, "map_cam": map_cam}
+
+
+## PZ1: where the jack-out's dive back is on the jack-in's zoom path (CityZoomTo.cam_at's share: 1 on the street pose as it
+## starts, 0 on the map's camera where it lands); -1 before it.
+func dive_back_share() -> float:
+	if kind != CityZoomMotion.K_EXIT:
+		return -1.0
+	if not playing():
+		return 1.0 - cfg.zr_mo_exit_rise_k if mode == CityZoomMotion.Mode.CITY or mode == CityZoomMotion.Mode.AWAY else -1.0
+	var x: PackedFloat32Array = CityZoomMotion.exit_beats(cfg)
+	var from: float = x[0] + x[1] + x[2]
+	if t < from:
+		return -1.0
+	return 1.0 - clampf((t - from) / maxf(x[3], 0.001), 0.0, 1.0) * cfg.zr_mo_exit_rise_k
 
 
 func _state_now() -> Dictionary:

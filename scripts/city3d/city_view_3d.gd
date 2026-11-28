@@ -1574,6 +1574,9 @@ func set_iso(cam: CityIsoCamera) -> void:
 	for c: Camera3D in [camera, _ground_cam]:
 		c.projection = Camera3D.PROJECTION_PERSPECTIVE if iso.perspective() else Camera3D.PROJECTION_ORTHOGONAL
 		c.fov = iso.fov_deg if iso.perspective() else c.fov
+		# PZ1: a narrow lens on a map-wide frame stands its eye far back (the jack's dive from the map's camera): the far plane
+		# reaches past the city as the orthographic camera's does
+		c.far = maxf(cfg.camera_far, iso.eye_distance() + cfg.camera_far - cfg.camera_distance) if iso.perspective() else cfg.camera_far
 		if zoom_rules_on:
 			# ART zoom rules: the street camera's near plane (0.25 BU) and vertical lens shift (frustum projection, size = width at the near plane).
 			c.near = iso.near_bu if iso.near_bu > 0.0 else 1.0
@@ -1585,6 +1588,10 @@ func set_iso(cam: CityIsoCamera) -> void:
 				c.size = fsz_w
 				c.frustum_offset = Vector2(0.0, iso.shift_y * fsz_w * float(size.y) / float(size.x))
 	_post.set_shader_parameter("cam_distance", iso.eye_distance())
+	if _sun != null and not whole_look:
+		# PZ1: the sun's shadows reach as far past a far-back perspective eye as past the orthographic camera's
+		_sun.directional_shadow_max_distance = cfg.camera_far * 0.5 + maxf(0.0, iso.eye_distance() - cfg.camera_distance) if iso.perspective() \
+			else cfg.camera_far * 0.5
 	var lod := view_lod(cfg, iso.ortho, band_lock)
 	var op := CityLod.opacity(cfg, lod)
 	# G1: under the grade the buildings are opaque (the plates are): no ground pass shows the roads through them.

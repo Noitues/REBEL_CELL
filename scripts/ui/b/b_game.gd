@@ -155,6 +155,7 @@ func _ready() -> void:
 	add_child(fx)
 	jack = BJackRun.new()
 	add_child(jack)
+	jack.map_released.connect(_pz_detach)
 	mounts[BCampaignState.SCREEN_END] = END_PATH  # PERF4: a path, loaded when the end screen first shows
 	var cc: CampaignConfigData = load("res://content/config/campaign_config.tres") as CampaignConfigData
 	dev_strip = cc != null and cc.b_dev_strip
@@ -953,8 +954,12 @@ func _leave_street(bg: Control, bmo: BStreetMotion, lost: bool, link: Dictionary
 			var sw := func() -> void:
 				if view == bg:
 					refresh()
+				else:
+					_pz_detach()
 			jack.jack_out(sw, func() -> Control: return view, skip)
 		bmo.finished.connect(to_map, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		if not skip:
+			_pz_map_under(bg)
 		var from_wide: bool = bmo.mode == CityZoomMotion.Mode.WIDE
 		bmo.play(CityZoomMotion.K_EXIT)
 		if skip:
@@ -986,12 +991,19 @@ func _jack_in(sc: Script) -> void:
 	jacking = true
 	if view != null and view.has_method("hold_city_build"):
 		view.call("hold_city_build", true)  # PERF6
+	var map0: Control = view
 	var sw := func() -> void:
 		jacking = false
 		if view != null and is_instance_valid(view) and view.has_method("hold_city_build"):
 			view.call("hold_city_build", false)  # PERF6
+		var mcam: CityIsoCamera = _pz_map_cam(map0)
 		_set_view(sc)
+		if mcam != null and view.has_method("set_map_cam"):
+			view.call("set_map_cam", mcam)  # PZ1: the dive starts on the map's own live camera
 		(view as BView).refresh(gs)
+		if mcam != null and _kept_map == map0 and is_instance_valid(map0) and map0.get_parent() == null:
+			_body.add_child(map0)  # PZ1: the map's picture over the dive's first stretch, then out of the tree again (map_released)
+			jack.map_over(map0, view, true)
 		var v: Control = view
 		for i in JACK_WAIT_FRAMES:
 			if not is_instance_valid(v) or view != v or not v.has_method("city_built"):
@@ -1001,6 +1013,40 @@ func _jack_in(sc: Script) -> void:
 			await get_tree().process_frame
 	var map: Control = view
 	jack.jack_in(self, gs.c.street.site_id if gs.c.street != null else "", map, sw)
+
+
+## PZ1: the live camera of map view `m` for the jack's dive (null: no map camera, PZ1 off, or nothing animates).
+func _pz_map_cam(m: Control) -> CityIsoCamera:
+	if not CityView3D.CONFIG.zr_pz_on or not BStreetMotion.animates() or m == null or not is_instance_valid(m) \
+			or not m.has_method("jack_follow"):
+		return null
+	var c: Variant = m.get("cam")
+	return (c as CityIsoCamera).copy() if c is CityIsoCamera else null
+
+
+## PZ1 (jack-out): the kept map goes back in the tree over the street `bg`, unseen, laid out for the campaign as it is now
+## (the camera it will show), and the street's dive back lands on that camera while the map's picture comes in over its last
+## stretch (BJackRun.map_over). Nothing when no map is kept (a jump start into the street: the PCN1 city pose and fade).
+func _pz_map_under(bg: Control) -> void:
+	var m: Control = _kept_map
+	if m == null or not is_instance_valid(m) or _pz_map_cam(m) == null or not bg.has_method("set_map_cam") \
+			or _kept_map_seed != gs.c.city_seed or gs.c.screen != BCampaignState.SCREEN_MAP:
+		return
+	if m.get_parent() == null:
+		_body.add_child(m)
+	_body.move_child(m, -1)
+	m.call("jack_picture", 0.0)
+	(m as BView).refresh(gs)
+	m.call("jack_chrome", 0.0)
+	bg.call("set_map_cam", _pz_map_cam(m))
+	jack.map_over(m, bg, false)
+
+
+## PZ1: the map that lay over the jack's dive goes back to itself and, while it is only kept (not the view), out of the tree.
+func _pz_detach() -> void:
+	jack.map_release()
+	if _kept_map != null and is_instance_valid(_kept_map) and _kept_map != view and _kept_map.get_parent() != null:
+		_kept_map.get_parent().remove_child(_kept_map)
 
 
 ## The fight screen `v`'s wheel in the overlay's px ({c, r0, r1}); {} for a screen with no wheel.
@@ -1069,13 +1115,21 @@ func _take_kept_map() -> bool:
 		return false
 	view = _kept_map
 	_kept_map = null
-	_body.add_child(view)
+	jack.map_release()
+	if view.get_parent() == _body:
+		_body.move_child(view, -1)  # PZ1: it already lies over the dive back's last stretch: shown where it is, no re-entry
+	else:
+		if view.get_parent() != null:
+			view.get_parent().remove_child(view)
+		_body.add_child(view)
 	return true
 
 
 ## Art lane B: lets go of the street kept under a room's screen (a new or loaded campaign, the title, a mounted screen).
 func _drop_street_bg() -> void:
 	jacking = false
+	if jack != null:
+		_pz_detach()
 	if fx != null:
 		fx.complete_motion()
 	if street_bg != null:

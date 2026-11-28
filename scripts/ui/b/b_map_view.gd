@@ -1584,14 +1584,51 @@ func jack_wipe(share: float) -> void:
 		if _pencil != null and is_instance_valid(_pencil):
 			_pencil.begin()
 			_pencil.end()
-	var a: float = 1.0 - clampf(share, 0.0, 1.0)
+	jack_chrome(1.0 - clampf(share, 0.0, 1.0))
+
+
+## The map's chrome (the sites layer, the dock's cards, the banners, the advance layer, the 3D marks) at alpha `a` (the
+## jack's wipe; PZ1: back in after the jack-out's dive has landed on the map's camera). View only.
+func jack_chrome(a: float) -> void:
 	if _sites != null and is_instance_valid(_sites):
 		_sites.modulate.a = a
 	for n: Control in [_dock, _hover_card, _banner, _order, get_node_or_null("AdvanceLayer")]:
 		if n != null and is_instance_valid(n):
 			n.modulate.a = a
 	if marks3d != null and is_instance_valid(marks3d):
-		marks3d.visible = share < 0.5
+		marks3d.visible = a > 0.5
+
+
+## PZ1: the map lies over the jack's dive (`on`): it takes no input and stands still, its city keeps drawing (and its life
+## moving); off: its picture whole and its city back on its own camera.
+func jack_overlay(on: bool) -> void:
+	process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+	if _city != null and is_instance_valid(_city):
+		_city.process_mode = Node.PROCESS_MODE_ALWAYS if on else Node.PROCESS_MODE_INHERIT
+		if not on and cam != null:
+			_city.set_iso(cam)
+	if not on:
+		jack_picture(1.0)
+
+
+## PZ1: the map's city on the jack's dive camera `c`, as its orthographic twin (the same target, heading, pitch and frame
+## width: the map's own projection, so the first frame of the dive is the map). View only.
+func jack_follow(c: CityIsoCamera) -> void:
+	if _city == null or not is_instance_valid(_city) or c == null:
+		return
+	var o: CityIsoCamera = c.copy()
+	o.fov_deg = 0.0
+	o.shift_y = 0.0
+	o.near_bu = 0.0
+	o.roll_deg = 0.0
+	if cam != null:
+		o.distance = cam.distance
+	_city.set_iso(o)
+
+
+## PZ1: the whole map (its picture and whatever chrome shows) at alpha `a` over the jack's dive.
+func jack_picture(a: float) -> void:
+	modulate.a = clampf(a, 0.0, 1.0)
 
 
 ## NR14 last beat: the map's grease pen and its GO / STAY stickers slap down, `share` (0..1): the layer scales in from over-size
