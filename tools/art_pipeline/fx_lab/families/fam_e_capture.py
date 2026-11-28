@@ -1,8 +1,8 @@
-"""FX2-E capture (ART-FX1 FX2): films fam_e_lab (the three batch E families, options A / B / C, on the real map) in one
-windowed run under the slot-3 lock, then per family: <family>_<V>.gif (real speed, <= 3 s), <family>_<V>_strip.png
-(8 frames from the trigger) and <family>_compare.png (the three strips stacked, labelled).
+"""FX3-E capture (ART-FX1 FX3): films fam_e_lab (every event of panel_drop, notebook_open and moment_outcome, the finalized
+default look, on the real map) in one windowed run under the slot-3 lock, then per event <family>/<event>.gif (real
+speed, <= 3 s) and one manifest line in manifest_e.tsv (family, event, tier, ms, gif path, real|lab, description).
 
-    python tools/art_pipeline/fx_lab/families/fam_e_capture.py --out D:/rc_tmp/critic/fx/fx2 [--skip-run] [--only <family>]
+    python tools/art_pipeline/fx_lab/families/fam_e_capture.py --out D:/rc_tmp/critic/fx/fx3 [--skip-run] [--only <family>]
 """
 import argparse
 import os
@@ -17,25 +17,38 @@ ROOT = Path(__file__).resolve().parents[4]
 LOCK = Path("D:/rc_tmp/critic/godot_slot3.lock")
 LOCK_WAIT_S = 1800
 FAMILIES = ["panel_drop", "notebook_open", "moment_outcome"]
-VARIANTS = ["A", "B", "C"]
 FPS = 30
 MAX_CLIP_S = 3.0
-STRIP_FRAMES = 8
 PAD_PRE = 4
 GIF_SCALE = 0.5
-STRIP_SCALE = 0.25
 INK = (17, 17, 17)
 PAPER = (242, 238, 228)
-# per family: the crop on the 1280x720 frame, its zoom against the full frame's scale, and the strip's frame window
-# (first, end): panel_drop the dialog's beat frame by frame, notebook_open the open, moment_outcome the HELD Moment
+# the crop on the 1280x720 frame and its zoom, per family (panel pieces are small: crop the middle and zoom)
 CROP = {"panel_drop": (240, 140, 1040, 720), "notebook_open": (0, 0, 1280, 720), "moment_outcome": (0, 0, 1280, 720)}
-CROP_ZOOM = {"panel_drop": 1.6, "notebook_open": 1.0, "moment_outcome": 1.0}
-WINDOW = {"panel_drop": (20, 28), "notebook_open": (3, 26), "moment_outcome": (3, 42)}
-# what each strip samples: (first frame, last frame) of the clip's first beat; None = the whole clip
-NOTES = {
-    "panel_drop": "toast then abandon dialog",
-    "notebook_open": "slide up, park, flip open, hold, close",
-    "moment_outcome": "HELD (acid) then LOST (magenta)",
+CROP_ZOOM = {"panel_drop": 1.2, "notebook_open": 1.0, "moment_outcome": 1.0}
+# the toast sits at the foot of the screen, so its clip is the full frame
+CROP_EVENT = {"toast_note": (0, 0, 1280, 720), "hq_result_toast": (0, 0, 1280, 720)}
+DESC = {
+    "toast_note": "a paper slip drops at the screen foot, torn masking tape snaps on, holds",
+    "hq_result_toast": "the HQ result slip drops with tape (same drop, longer reach)",
+    "menu_toggle": "the in-game menu drops on tape while the scrim comes up",
+    "menu_open": "a menu page slides in level from the side, no tape",
+    "map_door": "a door panel drops on tape with a seeded tilt",
+    "work_order_unfold": "the work order unfolds from its top edge",
+    "rows_rise_in": "a row drops in on twos with a 1 px overshoot",
+    "map_beacon_pop": "a map beacon pops on from small with a back-out",
+    "sign_warmup": "a neon sign flickers on, two stutters then steady",
+    "roster": "ROSTER book parked at the foot slides up, parks 60 ms, splays open, settles; closes in reverse",
+    "slap_stack": "the slap stack's book slides up, parks, splays open; closes in reverse",
+    "archive_door": "the ARCHIVE book slides up, parks, splays open; closes in reverse",
+    "page_turn": "a page turns over to the left in one Beat; turns back in reverse",
+    "archive_tab": "an archive tab turns its page (shorter turn); back in reverse",
+    "sheet_back": "a slap-stack sheet closes back like the cover (whisper)",
+    "combat_loss": "LOST in magenta: stamp comes down, thunk, whole word with spray edge, drips, clears at 1.0 s",
+    "raid_held": "HELD in acid: ink stamp with stencil-spray print, clears at 1.0 s",
+    "raid_lost": "TARGET ACQUIRED in magenta: ink stamp with stencil-spray print, clears at 1.0 s",
+    "level_up": "LEVEL UP in acid: shorter stamp (0.8 s)",
+    "campaign_end": "campaign end stamp in acid: the longest Moment (1.2 s)",
 }
 
 
@@ -44,7 +57,7 @@ def take_lock() -> bool:
     while time.time() - t0 < LOCK_WAIT_S:
         try:
             fd = os.open(str(LOCK), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(fd, ("fx2-e capture pid %d since %s\n" % (os.getpid(), time.ctime())).encode())
+            os.write(fd, ("fx3-e capture pid %d since %s\n" % (os.getpid(), time.ctime())).encode())
             os.close(fd)
             return True
         except FileExistsError:
@@ -55,7 +68,7 @@ def take_lock() -> bool:
 
 def drop_lock() -> None:
     try:
-        if LOCK.read_text(errors="replace").startswith("fx2-e capture pid %d " % os.getpid()):
+        if LOCK.read_text(errors="replace").startswith("fx3-e capture pid %d " % os.getpid()):
             LOCK.unlink()
     except FileNotFoundError:
         pass
@@ -90,57 +103,41 @@ def label(img: Image.Image, text: str, px: int = 16) -> Image.Image:
     return out
 
 
-def build(raw: Path, out: Path, fam: str) -> None:
+def events_of(logs: Path) -> list:
+    rows = []
+    for ln in (logs / "fam_e_lab.log").read_text(errors="replace").splitlines():
+        if ln.startswith("FAM_E_EVENT "):
+            p = ln.split()
+            rows.append({"family": p[1], "event": p[2], "tier": p[3], "ms": p[4], "kind": p[5]})
+    return rows
+
+
+def build(raw: Path, out: Path, row: dict) -> str:
+    fam, ev = row["family"], row["event"]
+    fr = sorted((raw / fam / ev).glob("f_*.jpg"))
+    if not fr:
+        print("fam_e_capture: no frames", fam, ev)
+        return ""
     dest = out / fam
     dest.mkdir(parents=True, exist_ok=True)
-    strips = []
-    for v in VARIANTS:
-        fr = sorted((raw / fam / v).glob("f_*.jpg"))
-        if not fr:
-            print("fam_e_capture: no frames", fam, v)
-            continue
-        n = min(len(fr), int(MAX_CLIP_S * FPS))
-        clip = []
-        for i in range(n):
-            im = Image.open(fr[i]).convert("RGB").crop(CROP[fam])
-            sc = GIF_SCALE * CROP_ZOOM[fam]
-            im = im.resize((int(im.width * sc), int(im.height * sc)))
-            clip.append(label(im, "%s %s   %s   +%d ms" % (fam, v, NOTES[fam], round((i - PAD_PRE) * 1000 / FPS))))
-        gif = dest / ("%s_%s.gif" % (fam, v))
-        clip[0].save(gif, save_all=True, append_images=clip[1:], duration=int(1000 / FPS), loop=0)
-        a, b = WINDOW[fam]  # the frame before the trigger first: the state it starts from
-        span = range(a, min(b, len(fr)))
-        picks = [span[round(k * (len(span) - 1) / (STRIP_FRAMES - 1))] for k in range(STRIP_FRAMES)]
-        box = CROP[fam]
-        tw, th = int((box[2] - box[0]) * STRIP_SCALE * CROP_ZOOM[fam]), int((box[3] - box[1]) * STRIP_SCALE * CROP_ZOOM[fam])
-        strip = Image.new("RGB", (STRIP_FRAMES * (tw + 4) + 4, th + 44), PAPER)
-        d = ImageDraw.Draw(strip)
-        d.text((6, 4), "%s %s  (%s; 30 fps from the trigger)" % (fam, v, NOTES[fam]), fill=INK, font=font(16))
-        for k, fi in enumerate(picks):
-            im = Image.open(fr[fi]).convert("RGB").crop(box).resize((tw, th))
-            strip.paste(im, (4 + k * (tw + 4), 26))
-            d.text((6 + k * (tw + 4), 26 + th + 2), "+%d ms" % round((fi - PAD_PRE) * 1000 / FPS), fill=INK, font=font(12))
-        sp = dest / ("%s_%s_strip.png" % (fam, v))
-        strip.save(sp)
-        strips.append(sp)
-        print("fam_e_capture:", gif, sp, "frames", len(fr))
-    if strips:
-        ims = [Image.open(s) for s in strips]
-        sheet = Image.new("RGB", (max(i.width for i in ims), sum(i.height + 6 for i in ims) + 34), PAPER)
-        ImageDraw.Draw(sheet).text((8, 8), "FX2-E %s: options A / B / C (one strip each)" % fam, fill=INK, font=font(18))
-        y = 34
-        for i in ims:
-            sheet.paste(i, (0, y))
-            y += i.height + 6
-        sheet.save(dest / ("%s_compare.png" % fam))
-        print("fam_e_capture:", dest / ("%s_compare.png" % fam))
+    box = CROP_EVENT.get(ev, CROP[fam])
+    clip = []
+    for i in range(min(len(fr), int(MAX_CLIP_S * FPS))):
+        im = Image.open(fr[i]).convert("RGB").crop(box)
+        sc = GIF_SCALE * (1.0 if ev in CROP_EVENT else CROP_ZOOM[fam])
+        im = im.resize((int(im.width * sc), int(im.height * sc)))
+        clip.append(label(im, "%s %s  %s %s ms  +%d ms" % (fam, ev, row["tier"], row["ms"], round((i - PAD_PRE) * 1000 / FPS))))
+    gif = dest / ("%s.gif" % ev)
+    clip[0].save(gif, save_all=True, append_images=clip[1:], duration=int(1000 / FPS), loop=0)
+    print("fam_e_capture:", gif, "frames", len(fr))
+    return gif.as_posix()
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="D:/rc_tmp/critic/fx/fx2")
+    ap.add_argument("--out", default="D:/rc_tmp/critic/fx/fx3")
     ap.add_argument("--only", default="")
-    ap.add_argument("--skip-run", action="store_true", help="only rebuild the sheets from <out>/raw_e")
+    ap.add_argument("--skip-run", action="store_true", help="only rebuild the GIFs from <out>/raw_e")
     args = ap.parse_args()
     out = Path(args.out)
     raw = out / "raw_e"
@@ -149,9 +146,17 @@ def main() -> int:
     logs.mkdir(parents=True, exist_ok=True)
     if not args.skip_run and run_lab(raw, logs, args.only) != 0:
         return 1
-    for fam in FAMILIES:
-        if not args.only or args.only == fam:
-            build(raw, out, fam)
+    lines = []
+    for row in events_of(logs):
+        if args.only and args.only != row["family"]:
+            continue
+        gif = build(raw, out, row)
+        if gif:
+            lines.append("\t".join([row["family"], row["event"], row["tier"], row["ms"], gif, row["kind"], DESC[row["event"]]]))
+    man = out / "manifest_e.tsv"
+    old = [ln for ln in (man.read_text().splitlines() if man.exists() else []) if args.only and ln.split("\t")[0] != args.only]
+    man.write_text("\n".join(old + lines) + "\n")
+    print("fam_e_capture: manifest", man, len(old + lines), "events")
     return 0
 
 

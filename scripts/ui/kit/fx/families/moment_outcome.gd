@@ -5,17 +5,15 @@ extends FxFamilyPlayer
 ## the same host is refused (`play` returns null, the caller shows its end state) until the screen is new
 ## (`clear_screen`). The word is the screen's (already translated, `ctx.word`) in its owner's colour (`ctx.color`: ours
 ## acid, the loss magenta, a corp's its colour); the screen's own result shows under it the whole time (information
-## first) and the Moment clears itself fast at its end (a leave eases in). Options (content/config/fx/families/
-## moment_outcome.tres):
-##   A ink stamp: a rubber stamp the size of the screen's middle comes down (its shadow tightening), thunks (hit-stop,
-##     the big shake), ink sprays out to the edges (part `spray`), the word sits in its rough frame and the owner's
-##     colour soaks in from the screen's edges (part `soak`); it lifts off.
-##   B spray stencil: the screen dims (part `scrim`), the word is sprayed on letter by letter on twos through a stencil
-##     (overspray halo, part `spray`), a hit-stop on the last letter, then drips run down from the letters (part `drip`);
-##     it wipes off.
-##   C poster slam: a paper poster with the word block-printed in the owner's colour slams down from the camera (back-out,
-##     hit-stop, the biggest shake), paste splats out of its edges (part `paste`), a corner flaps and lies down again; it
-##     tears off upward.
+## first) and the Moment clears itself fast at its end (a leave eases in). The look (FX3 final; the spray-stencil and poster-slam options B / C were cut, ids moment_outcome B / C) is the ink
+## stamp with the spray stencil's texture: a rubber stamp the size of the screen's middle comes down (its shadow
+## tightening), thunks (hit-stop, the big shake) and the word lands WHOLE at once (never spelled in) in its rough frame,
+## its print uneven (offset passes), with overspray speckle round it (part `edge`), a blob on some letters' caps (part
+## `blob`) and drips running down from the letters (part `drip`); ink flies out to the edges (part `spray`) and a thin
+## band of the owner's colour lies along the screen's edges (part `soak`; no full-screen wash). Everything clears
+## together in the leave at the end, so the map is clear after the event's last frame (1.0 s for the outcome Moments).
+## Events (content/config/fx/families/moment_outcome.tres, FxFamilyEvents): combat_loss, raid_held, raid_lost, level_up,
+## campaign_end; part `owner` holds the event's default colour (the caller's `ctx.color` wins: a corp's colour).
 ## ctx: seed, word, color, at (the centre, host px; default the host's centre), shake, budget (s).
 
 const PATH := "res://content/config/fx/families/moment_outcome.tres"
@@ -26,35 +24,36 @@ const LEAVE_SHARE := 0.14
 ## The word's size: a share of the host's height (display face), and its frame's padding (share of the size).
 const WORD_H_K := 0.2
 const FRAME_PAD_K := 0.35
-## A: the stamp's travel (scale at the start of its fall).
+## The stamp's travel (scale at the start of its fall).
 const A_FROM_SCALE := 1.6
-## C: the poster's size (share of the host) and the scale it slams down from.
-const C_POSTER_K := Vector2(0.62, 0.42)
-const C_FROM_SCALE := 1.3
-## C: the corner flap (radians at most) over the settle.
-const C_FLAP := 0.5
-## B: the share of the anticipation the screen dims over before the first letter is sprayed.
-const B_LAY_FROM := 0.3
-## Pieces fall this far (px) by the end of their life.
-const FALL_PX := 40.0
+## The print's extra passes (px offsets): uneven coverage at the word's edge.
+const STENCIL_PASSES: Array[Vector2] = [Vector2(-1.5, 0.0), Vector2(1.5, 1.0), Vector2(0.0, -1.5)]
 
-static var _opts: FxFamilyOptions = null
+static var _opts: FxFamilyEvents = null
 
 var _word: String = ""
 var _col: Color = Palette.CELL_ACID
 var _at: Vector2 = Vector2.ZERO
 
 
-## The family's options (loaded once; `use_options` swaps in a lab's duplicate).
-static func options() -> FxFamilyOptions:
+## The family's config (loaded once; `use_options` swaps in a lab's duplicate).
+static func options() -> FxFamilyEvents:
 	if _opts == null:
-		_opts = load(PATH) as FxFamilyOptions
+		_opts = load(PATH) as FxFamilyEvents
 	return _opts
 
 
 ## Uses `o` instead of the file (null: back to the file).
-static func use_options(o: FxFamilyOptions) -> void:
+static func use_options(o: FxFamilyEvents) -> void:
 	_opts = o
+
+
+## The colour of event `o`'s Moment: the caller's `ctx.color` (its owner: a corp's colour), else the event's `owner` part.
+static func color_of(o: FxEventData, ctx: Dictionary = {}) -> Color:
+	if ctx.has("color"):
+		return ctx["color"] as Color
+	var d: FxEffectData = FxFamilyOptions.part(o, &"owner")
+	return d.color if d != null else Palette.CELL_ACID
 
 
 ## True when `host` has had its Moment (a second one is refused).
@@ -85,12 +84,10 @@ static func debris(o: FxEventData) -> Dictionary:
 	return out
 
 
-## Plays variant `v` (empty: the config's) on `host`, or returns null when motion does not play (reduce effects,
+## Plays event `ev` (empty: the family's default) on `host`, or returns null when motion does not play (reduce effects,
 ## headless, the budget entry switched off, or `host` has had its Moment): the caller shows the end state.
-static func play(host: Control, ctx: Dictionary, v: StringName = &"", own_input: bool = false) -> FxMomentOutcome:
-	var set_: FxFamilyOptions = options()
-	var vv: StringName = set_.variant if v == &"" else v
-	var o: FxEventData = set_.option(vv)
+static func play(host: Control, ctx: Dictionary, ev: StringName = &"", own_input: bool = false) -> FxMomentOutcome:
+	var o: FxEventData = options().event(ev)
 	if o == null or played_on(host):
 		return null
 	host.set_meta(ONCE_META, true)  # the screen has had its Moment even when it shows only its end state
@@ -102,13 +99,13 @@ static func play(host: Control, ctx: Dictionary, v: StringName = &"", own_input:
 	var p := FxMomentOutcome.new()
 	p.name = "FxMomentOutcome"
 	p.own_input = own_input
-	p.begin(o, vv, ctx, host, tl)
+	p.begin(o, &"A", ctx, host, tl)
 	return p
 
 
 func _setup() -> void:
 	_word = String(ctx.get("word", ""))
-	_col = ctx.get("color", Palette.CELL_ACID) as Color
+	_col = color_of(opt, ctx)
 	_at = ctx.get("at", size * 0.5) as Vector2
 	if not ctx.has("at"):
 		_at = (get_parent() as Control).size * 0.5
@@ -128,61 +125,43 @@ func _leave() -> float:
 func _draw() -> void:
 	if _done or opt == null:
 		return
-	match variant:
-		&"A":
-			_draw_a()
-		&"B":
-			_draw_b()
-		&"C":
-			_draw_c()
+	var sd: int = seed_n()
+	var ph: Array = phase_at(times, t)
+	var i: int = ph[0]
+	var u: float = ph[1]
+	var a: float = 1.0 - _leave()
+	var px: int = _font_px()
+	var rot: float = (FxKit.h(sd, 1) - 0.5) * 0.12
+	if i == 0:
+		var e: float = eased(u, opt.anticipation_trans, opt.anticipation_ease)
+		# the stamp's shadow tightens as it comes down; the word is not inked yet
+		var r: Rect2 = _frame(px, lerpf(A_FROM_SCALE, 1.0, e))
+		draw_rect(r.grow(px * 0.2 * (1.0 - e)), Color(Palette.SHADOW, 0.25 + 0.35 * e))
+		return
+	var soak: FxEffectData = FxFamilyOptions.part(opt, &"soak")
+	if soak != null:
+		var su: float = clampf((t - phase_start(times, 2)) / maxf(float(times[&"imp"]) + float(times[&"set"]), 0.001), 0.0, 1.0)
+		_edge_band(Color(_col, soak.color.a * eased(su, Tween.TRANS_EXPO, Tween.EASE_OUT) * a), soak.size_px)
+	var sp: FxEffectData = FxFamilyOptions.part(opt, &"spray")
+	if sp != null:
+		var su2: float = clampf((t - phase_start(times, 1)) / maxf(float(times[&"hit"]) + float(times[&"imp"]), 0.001), 0.0, 1.0)
+		_spray_ring(sp, su2, sd, mini(sp.count, tier.debris_max), a)
+	var ink := Color(_col, a)
+	_rough_frame(_frame(px, 1.0), ink, sd, maxf(4.0, px * 0.08))
+	_stencil_print(px, rot, sd, a, i, u)
 
 
 func _font_px() -> int:
 	return maxi(8, roundi(size.y * WORD_H_K))
 
 
-func _word_at(c: Vector2, px: int, col: Color, rot: float = 0.0, sc: float = 1.0, chars: int = -1) -> Rect2:
+func _word_at(c: Vector2, px: int, col: Color, rot: float = 0.0) -> Rect2:
 	var font: Font = Palette.display()
 	var w: float = font.get_string_size(_word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	var shown: String = _word if chars < 0 else _word.substr(0, chars)
-	draw_set_transform(c, rot, Vector2(sc, sc))
-	draw_string(font, Vector2(-w * 0.5, px * 0.36), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
+	draw_set_transform(c, rot, Vector2.ONE)
+	draw_string(font, Vector2(-w * 0.5, px * 0.36), _word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	return Rect2(c - Vector2(w, px) * 0.5 * sc, Vector2(w, px) * sc)
-
-
-## A: the stamp comes down, thunks, sprays, soaks, lifts.
-func _draw_a() -> void:
-	var sd: int = seed_n()
-	var ph: Array = phase_at(times, t)
-	var i: int = ph[0]
-	var u: float = ph[1]
-	var leave: float = _leave()
-	var px: int = _font_px()
-	var rot: float = (FxKit.h(sd, 1) - 0.5) * 0.12
-	var a: float = 1.0 - leave
-	if i == 0:
-		var e: float = eased(u, opt.anticipation_trans, opt.anticipation_ease)
-		var sc: float = lerpf(A_FROM_SCALE, 1.0, e)
-		# the stamp's shadow tightens as it comes down; the word is not inked yet
-		var r: Rect2 = _frame(px, sc)
-		draw_rect(r.grow(px * 0.2 * (1.0 - e)), Color(Palette.SHADOW, 0.25 + 0.35 * e))
-		return
-	var soak: FxEffectData = FxFamilyOptions.part(opt, &"soak")
-	if soak != null:
-		var su: float = clampf((t - phase_start(times, 2)) / maxf(float(times[&"imp"]) + float(times[&"set"]), 0.001), 0.0, 1.0)
-		_vignette(Color(_col, soak.color.a * eased(su, Tween.TRANS_EXPO, Tween.EASE_OUT) * a), soak.size_px)
-	if i == 1:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(Palette.PAPER, VfxTier.clamp_alpha(VfxTier.T4, 0.35) * (1.0 - u)))
-	var sp: FxEffectData = FxFamilyOptions.part(opt, &"spray")
-	if sp != null:
-		var su2: float = clampf((t - phase_start(times, 1)) / maxf(float(times[&"hit"]) + float(times[&"imp"]), 0.001), 0.0, 1.0)
-		var n: int = mini(sp.count, tier.debris_max)
-		_spray_ring(sp, su2, sd, n, a)
-	var fr: Rect2 = _frame(px, 1.0)
-	var ink := Color(_col, a)
-	_rough_frame(fr, ink, sd, maxf(4.0, px * 0.08))
-	_word_at(_at, px, ink, rot)
+	return Rect2(c - Vector2(w, px) * 0.5, Vector2(w, px))
 
 
 func _frame(px: int, sc: float) -> Rect2:
@@ -190,6 +169,37 @@ func _frame(px: int, sc: float) -> Rect2:
 	var pad: float = px * FRAME_PAD_K
 	var r := Rect2(_at - Vector2(w * 0.5 + pad, px * 0.5 + pad), Vector2(w + pad * 2.0, px + pad * 2.0))
 	return Rect2(_at + (r.position - _at) * sc, r.size * sc)
+
+
+## The word as the stamp prints it, whole at once, with a stencil-spray edge: offset passes (uneven coverage),
+## overspray speckle, a blob on the cap of some letters and drips that run down through the settle.
+func _stencil_print(px: int, rot: float, sd: int, a: float, i: int, u: float) -> void:
+	var r: Rect2 = _word_at(_at, px, Color(_col, 0.0), rot)
+	for k in STENCIL_PASSES.size():
+		_word_at(_at + STENCIL_PASSES[k], px, Color(_col, (0.8 if k == 0 else 0.4) * a), rot)
+	_word_at(_at, px, Color(_col, a), rot)
+	var n: int = maxi(_word.length(), 1)
+	var cw: float = r.size.x / n
+	var ed: FxEffectData = FxFamilyOptions.part(opt, &"edge")
+	if ed != null:
+		var box: Rect2 = r.grow(px * 0.22)
+		for k in mini(ed.count, tier.debris_max):
+			var p := Vector2(box.position.x + box.size.x * FxKit.h(sd, 600 + k), box.position.y + box.size.y * FxKit.h(sd, 700 + k))
+			draw_circle(p, ed.size_px * (0.3 + FxKit.h(sd, 800 + k)), Color(_col, 0.75 * a))
+	var bl: FxEffectData = FxFamilyOptions.part(opt, &"blob")
+	if bl != null:
+		for k in mini(bl.count, n):
+			var c: int = int(FxKit.h(sd, 850 + k) * n)
+			var cp := Vector2(r.position.x + cw * (c + 0.5), _at.y - px * 0.34)
+			draw_circle(cp, bl.size_px * (0.6 + 0.6 * FxKit.h(sd, 880 + k)), Color(_col, a))
+	var dr: FxEffectData = FxFamilyOptions.part(opt, &"drip")
+	if dr != null and i == 3:
+		for k in mini(dr.count, tier.debris_max):
+			var x: float = r.position.x + r.size.x * FxKit.h(sd, 900 + k)
+			var len_: float = dr.spread_px * (0.4 + 0.6 * FxKit.h(sd, 950 + k)) * eased(u, Tween.TRANS_QUAD, Tween.EASE_OUT)
+			var y0: float = _at.y + px * 0.3
+			draw_line(Vector2(x, y0), Vector2(x, y0 + len_), Color(_col, a), dr.size_px)
+			draw_circle(Vector2(x, y0 + len_), dr.size_px * 0.8, Color(_col, a))
 
 
 ## A stamp's frame: four inked bars with seeded gaps (the rubber did not take everywhere).
@@ -221,8 +231,8 @@ func _spray_ring(d: FxEffectData, u: float, sd: int, n: int, a: float) -> void:
 		draw_circle(p, s * 0.5, col)
 
 
-## The owner's colour soaking in from the edges (bands, each fainter toward the centre).
-func _vignette(col: Color, band: float) -> void:
+## The owner's colour as a thin band along the four edges (fainter toward the centre).
+func _edge_band(col: Color, band: float) -> void:
 	var bands: int = 6
 	for k in bands:
 		var g: float = band * float(k) / bands
@@ -231,115 +241,3 @@ func _vignette(col: Color, band: float) -> void:
 		draw_rect(Rect2(Vector2(0.0, size.y - g - 1.0), Vector2(size.x, g + 1.0)), c)
 		draw_rect(Rect2(Vector2.ZERO, Vector2(g + 1.0, size.y)), c)
 		draw_rect(Rect2(Vector2(size.x - g - 1.0, 0.0), Vector2(g + 1.0, size.y)), c)
-
-
-## B: the screen dims, the word is sprayed on letter by letter, holds on the last, drips.
-func _draw_b() -> void:
-	var sd: int = seed_n()
-	var leave: float = _leave()
-	var a: float = 1.0 - leave
-	var scrim: FxEffectData = FxFamilyOptions.part(opt, &"scrim")
-	if scrim != null:
-		var su: float = clampf(t / maxf(float(times[&"ant"]) * B_LAY_FROM, 0.001), 0.0, 1.0)
-		draw_rect(Rect2(Vector2.ZERO, size), Color(scrim.color, scrim.color.a * su * a))
-	var ph: Array = phase_at(times, t)
-	var i: int = ph[0]
-	var px: int = _font_px()
-	var n: int = _word.length()
-	# the letters are laid through the anticipation after the dim (on twos); the hit-stop holds on the last one
-	var lay0: float = float(times[&"ant"]) * B_LAY_FROM
-	var lay_s: float = float(times[&"ant"]) - lay0
-	var shown: int = n
-	if i == 0:
-		if t < lay0:
-			return
-		shown = clampi(ceili(drawn((t - lay0) / maxf(lay_s, 0.001), lay_s, tier.drawn_fps) * n), 1, n)
-	var sp: FxEffectData = FxFamilyOptions.part(opt, &"spray")
-	var r: Rect2 = _word_at(_at, px, Color(Palette.INK, 0.0))
-	var cw: float = r.size.x / maxf(n, 1)
-	if sp != null:
-		# the overspray: a soft halo under each laid letter, speckle round it
-		for c in shown:
-			var cc: Vector2 = Vector2(r.position.x + cw * (c + 0.5), _at.y)
-			for g in 3:
-				draw_circle(cc, px * (0.45 + 0.12 * g), Color(_col, 0.07 * a))
-			for k in mini(sp.count / maxi(n, 1), tier.debris_max):
-				var ang: float = FxKit.h(sd, 600 + c * 40 + k) * TAU
-				var dist: float = px * (0.35 + 0.5 * FxKit.h(sd, 700 + c * 40 + k))
-				draw_circle(cc + Vector2.from_angle(ang) * dist, sp.size_px * (0.3 + FxKit.h(sd, 800 + c * 40 + k)), Color(_col, 0.8 * a))
-	_word_at(_at + Vector2(3.0, 4.0), px, Color(Palette.INK, 0.6 * a), 0.0, 1.0, shown)
-	_word_at(_at, px, Color(_col, a), 0.0, 1.0, shown)
-	var dr: FxEffectData = FxFamilyOptions.part(opt, &"drip")
-	if dr != null and i == 3:
-		var du: float = ph[1]
-		for k in mini(dr.count, tier.debris_max):
-			var x: float = r.position.x + r.size.x * FxKit.h(sd, 900 + k)
-			var len_: float = dr.spread_px * (0.4 + 0.6 * FxKit.h(sd, 950 + k)) * eased(du, Tween.TRANS_QUAD, Tween.EASE_OUT)
-			var y0: float = _at.y + px * 0.3
-			draw_line(Vector2(x, y0), Vector2(x, y0 + len_), Color(_col, a), dr.size_px)
-			draw_circle(Vector2(x, y0 + len_), dr.size_px * 0.8, Color(_col, a))
-
-
-## C: the poster slams down, paste splats, a corner flaps, it tears off upward.
-func _draw_c() -> void:
-	var sd: int = seed_n()
-	var ph: Array = phase_at(times, t)
-	var i: int = ph[0]
-	var u: float = ph[1]
-	var leave: float = _leave()
-	var ps: Vector2 = size * C_POSTER_K
-	var sc: float = 1.0
-	if i == 0:
-		sc = lerpf(C_FROM_SCALE, 1.0, eased(u, opt.anticipation_trans, opt.anticipation_ease))
-	elif i == 3:
-		sc = 1.0 + 0.02 * sin(u * PI) * (1.0 - u)
-	var rot: float = (FxKit.h(sd, 2) - 0.5) * 0.07
-	var lift: float = -leave * (size.y * 0.5 + ps.y)
-	var c: Vector2 = _at + Vector2(0.0, lift)
-	var r := Rect2(-ps * 0.5 * sc, ps * sc)
-	# the poster's shadow (wide while it is in the air)
-	var air: float = 1.0 - (eased(u, opt.anticipation_trans, opt.anticipation_ease) if i == 0 else 1.0)
-	draw_set_transform(c + Vector2(6.0, 10.0) * (1.0 + air * 3.0), rot, Vector2.ONE)
-	draw_rect(r.grow(air * 20.0), Color(Palette.SHADOW, 0.35))
-	draw_set_transform(c, rot, Vector2.ONE)
-	var paper := Palette.PAPER
-	var poly := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
-	# a corner flaps in the settle: the bottom-right corner folds up and lies down again
-	var flap: float = C_FLAP * sin(u * PI) * (1.0 - u) if i == 3 else 0.0
-	var fold: float = ps.x * 0.18 * flap / C_FLAP
-	if fold > 0.5:
-		poly = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y - fold), Vector2(r.end.x - fold, r.end.y), Vector2(r.position.x, r.end.y)])
-	draw_colored_polygon(poly, paper)
-	var band := Rect2(r.position + Vector2(0.0, r.size.y * 0.18), Vector2(r.size.x, r.size.y * 0.64))
-	draw_rect(band, _col)
-	if fold > 0.5:
-		var flap_poly := PackedVector2Array([Vector2(r.end.x, r.end.y - fold), Vector2(r.end.x - fold, r.end.y - fold), Vector2(r.end.x - fold, r.end.y)])
-		draw_colored_polygon(flap_poly, Palette.PAPER_ALT)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	var px: int = roundi(_font_px() * sc)
-	_word_at(c, px, Palette.INK, rot)
-	var pd: FxEffectData = FxFamilyOptions.part(opt, &"paste")
-	if pd != null and i >= 1:
-		var pu: float = clampf((t - phase_start(times, 1)) / maxf(float(times[&"hit"]) + float(times[&"imp"]) + float(times[&"set"]) * 0.5, 0.001), 0.0, 1.0)
-		var e: float = 1.0 - pow(1.0 - pu, 3.0)
-		for k in mini(pd.count, tier.debris_max):
-			var side: int = k % 4
-			var along: float = FxKit.h(sd, 1000 + k)
-			var base: Vector2
-			var out_v: Vector2
-			match side:
-				0:
-					base = Vector2(lerpf(r.position.x, r.end.x, along), r.position.y)
-					out_v = Vector2.UP
-				1:
-					base = Vector2(r.end.x, lerpf(r.position.y, r.end.y, along))
-					out_v = Vector2.RIGHT
-				2:
-					base = Vector2(lerpf(r.position.x, r.end.x, along), r.end.y)
-					out_v = Vector2.DOWN
-				_:
-					base = Vector2(r.position.x, lerpf(r.position.y, r.end.y, along))
-					out_v = Vector2.LEFT
-			var p: Vector2 = c + base.rotated(rot) + out_v.rotated((FxKit.h(sd, 1100 + k) - 0.5)) * pd.spread_px * (0.3 + FxKit.h(sd, 1200 + k)) * e
-			p.y += FALL_PX * pu * pu * 0.3
-			draw_circle(p, pd.size_px * (0.5 + FxKit.h(sd, 1300 + k)), Color(pd.color, (1.0 - pu) * (1.0 - leave)))

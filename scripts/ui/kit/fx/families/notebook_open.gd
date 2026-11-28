@@ -7,14 +7,13 @@ extends FxFamilyPlayer
 ## caller gives (the ClosedNotebook's cover, the open spread's two pages, as PageFlip takes a still) and the caller
 ## shows the real open (or parked) book when it ends or is skipped. Two Beats in a row (slide, flip), so its length
 ## cap is BEATS x the Beat's (ANIMATION_PHILOSOPHY breaks table: "the book's slide and its flip are two actions").
-## Options (content/config/fx/families/notebook_open.tres):
-##   A splay: the cover swings on its spine toward the eye (its free edge grows in perspective), over to the left, and
-##     lies flat: its inside is the left page; two pages splayed side by side. Smooth expo hinge, its shadow sweeping
-##     the right page.
-##   B fold back: the cover swings open and on round behind the book (a composition book folded on itself); the book
-##     glides to the centre: one page (the right-hand page of the splay) shows.
-##   C snap splay: the cover is flicked open on a spring, bounces once on the desk, and the first pages fan after it
-##     (part `riffle`) before the spread lies still; crumbs puff out of the spine as it lands (part `crumbs`).
+## The look is the splay (FX3 final; the fold-back and snap-splay options B / C were cut, ids notebook_open B / C): the
+## cover swings on its spine toward the eye (its free edge grows in perspective), over to the left, and lies flat: its
+## inside is the left page; two pages splayed side by side. Smooth expo hinge, its shadow sweeping the right page. Two
+## small borrowed touches: the spine's shadow is held for the last frames before the spread lights (part `spine`), and
+## the landing settles once (`knock` px) with a few pink flecks off the spine (part `fleck`). No crumbs, no page fan.
+## Events (content/config/fx/families/notebook_open.tres, FxFamilyEvents): the books (roster, slap_stack, archive_door)
+## slide up, park, flip; a page turn (page_turn, archive_tab, sheet_back) is one Beat of the flip alone.
 ## Phases: anticipation = the slide up (reach_px), impact = park hold (part `park`'s length) then the flip, settle =
 ## the landing. ctx: seed, cover (Texture2D), page_l / page_r (Texture2D), park (Rect2, host px: the parked book),
 ## spread (Rect2, host px: the open two-page spread), close (bool), budget (s).
@@ -29,12 +28,10 @@ const PERSPECTIVE := 0.16
 ## The cover's shade at edge-on (it darkens as it turns away from the lamp) and its lifted shadow on the page.
 const EDGE_SHADE := 0.45
 const SHADOW_ALPHA := 0.35
-## C: how far past flat the spring may throw the cover before the desk bounces it back (radians).
-const C_BOUNCE_MAX := 0.35
-## C: how far the crumbs fall (px) by the end of their puff.
-const CRUMB_FALL_PX := 18.0
+## The spine fleck: how far its bits fall (px) by the end of the settle.
+const FLECK_FALL_PX := 10.0
 
-static var _opts: FxFamilyOptions = null
+static var _opts: FxFamilyEvents = null
 
 var _cover: Texture2D = null
 var _page_l: Texture2D = null
@@ -43,36 +40,38 @@ var _park: Rect2 = Rect2()
 var _spread: Rect2 = Rect2()
 
 
-## The family's options (loaded once; `use_options` swaps in a lab's duplicate).
-static func options() -> FxFamilyOptions:
+## The family's config (loaded once; `use_options` swaps in a lab's duplicate).
+static func options() -> FxFamilyEvents:
 	if _opts == null:
-		_opts = load(PATH) as FxFamilyOptions
+		_opts = load(PATH) as FxFamilyEvents
 	return _opts
 
 
 ## Uses `o` instead of the file (null: back to the file).
-static func use_options(o: FxFamilyOptions) -> void:
+static func use_options(o: FxFamilyEvents) -> void:
 	_opts = o
 
 
-## The book at real time `at` of option `o` (variant `v`, timeline `tl`, park rect `park`, spread `spread`; `close`
-## runs it backwards): {book (Rect2: the right-hand page / the closed book), angle (cover, radians: 0 closed, PI flat to
-## the left, TAU folded behind), sheets (Array of angles of the riffled pages), crumbs (0..1, C's puff), phase}. Pure.
-static func pose(o: FxEventData, v: StringName, tl: Dictionary, at: float, park: Rect2, spread: Rect2, close: bool = false) -> Dictionary:
+## How many Beats event `o` is: the books slide then flip (BEATS); a page turn (no slide) is one.
+static func beats_of(o: FxEventData) -> int:
+	return BEATS if o != null and o.anticipation_ms > 0.0 else 1
+
+
+## The book at real time `at` of event `o` (timeline `tl`, park rect `park`, spread `spread`; `close` runs it
+## backwards): {book (Rect2: the right-hand page / the closed book), angle (cover, radians: 0 closed, PI flat to the
+## left), spine (0..1: the spine's shadow held just before the spread lights), fleck (0..1 through the landing's spine
+## flecks, 0 when none), phase}. Pure.
+static func pose(o: FxEventData, tl: Dictionary, at: float, park: Rect2, spread: Rect2, close: bool = false) -> Dictionary:
 	var total_s: float = float(tl[&"total"])
 	var tt: float = clampf(total_s - at if close else at, 0.0, total_s)
 	var half := Rect2(spread.position + Vector2(spread.size.x * 0.5, 0.0), Vector2(spread.size.x * 0.5, spread.size.y))
 	var slid := Rect2(park.position - Vector2(0.0, o.reach_px if o != null else 0.0), park.size)
-	var out: Dictionary = {"book": park, "angle": 0.0, "sheets": [], "crumbs": 0.0, "phase": 0}
+	var out: Dictionary = {"book": park, "angle": 0.0, "spine": 0.0, "fleck": 0.0, "phase": 0}
 	if o == null or total_s <= 0.0:
 		return out
-	var end_book: Rect2 = half
-	if v == &"B":
-		end_book = Rect2(spread.get_center() - half.size * 0.5, half.size)
-	var end_angle: float = TAU if v == &"B" else PI
 	if tt >= total_s:
-		out["book"] = end_book
-		out["angle"] = end_angle
+		out["book"] = half
+		out["angle"] = PI
 		out["phase"] = 3
 		return out
 	var ph: Array = phase_at(tl, tt)
@@ -92,31 +91,18 @@ static func pose(o: FxEventData, v: StringName, tl: Dictionary, at: float, park:
 		return out
 	var fu: float = clampf((since - park_s) / maxf(imp - park_s, 0.001), 0.0, 1.0) if i == 2 else 1.0
 	var e: float = eased(fu, o.impact_trans, o.impact_ease)
-	out["book"] = _lerp_rect(slid, end_book, clampf(e, 0.0, 1.0))
-	var su: float = u if i == 3 else 0.0
-	match v:
-		&"A":
-			out["angle"] = PI * minf(e, 1.0)
-		&"B":
-			out["angle"] = TAU * minf(e, 1.0)
-		&"C":
-			# the spring throws it past flat; the desk turns that back into a bounce, which the settle damps out
-			var a: float = PI * e
-			if i == 3:
-				a = PI + C_BOUNCE_MAX * sin(su * PI) * (1.0 - su)
-			if a > PI:
-				a = PI - minf(a - PI, C_BOUNCE_MAX)
-			out["angle"] = a
-			var r: FxEffectData = FxFamilyOptions.part(o, &"riffle")
-			var sheets: Array = []
-			if r != null:
-				for k in r.count:
-					var lag: float = r.start * float(k + 1)
-					var ku: float = clampf((fu - lag) / maxf(1.0 - lag, 0.001), 0.0, 1.0) if i == 2 else 1.0
-					var ka: float = PI * eased(ku, Tween.TRANS_CUBIC, Tween.EASE_OUT)
-					sheets.append(ka)
-			out["sheets"] = sheets
-			out["crumbs"] = su if i == 3 else 0.0
+	var book: Rect2 = _lerp_rect(slid, half, clampf(e, 0.0, 1.0))
+	out["angle"] = PI * minf(e, 1.0)
+	# the spine's shadow: held for the last `length_ms` of the flip, before the spread lights
+	var sp: FxEffectData = FxFamilyOptions.part(o, &"spine")
+	if sp != null and i == 2 and (imp - since) <= sp.length_ms / FxKit.MS:
+		out["spine"] = 1.0
+	if i == 3:
+		# the one small settle: the book sinks `knock` px and comes back
+		book.position.y += o.knock * sin(u * PI) * (1.0 - u)
+		if FxFamilyOptions.part(o, &"fleck") != null:
+			out["fleck"] = u
+	out["book"] = book
 	return out
 
 
@@ -124,21 +110,19 @@ static func _lerp_rect(a: Rect2, b: Rect2, w: float) -> Rect2:
 	return Rect2(a.position.lerp(b.position, w), a.size.lerp(b.size, w))
 
 
-## Plays variant `v` (empty: the config's) on `host`, or returns null when motion does not play (reduce effects,
+## Plays event `ev` (empty: the family's default) on `host`, or returns null when motion does not play (reduce effects,
 ## headless, the budget entry switched off, no cover still): the caller shows the end state.
-static func play(host: Control, ctx: Dictionary, v: StringName = &"", own_input: bool = false) -> FxNotebookOpen:
-	var set_: FxFamilyOptions = options()
-	var vv: StringName = set_.variant if v == &"" else v
-	var o: FxEventData = set_.option(vv)
+static func play(host: Control, ctx: Dictionary, ev: StringName = &"", own_input: bool = false) -> FxNotebookOpen:
+	var o: FxEventData = options().event(ev)
 	if o == null or not (ctx.get("cover") is Texture2D) or not Motion.live(o.budget_motion):
 		return null
-	var tl: Dictionary = timeline(o, float(ctx.get("budget", -1.0)), BEATS)
+	var tl: Dictionary = timeline(o, float(ctx.get("budget", -1.0)), beats_of(o))
 	if float(tl[&"total"]) <= 0.0:
 		return null
 	var p := FxNotebookOpen.new()
 	p.name = "FxNotebookOpen"
 	p.own_input = own_input
-	p.begin(o, vv, ctx, host, tl)
+	p.begin(o, &"A", ctx, host, tl)
 	return p
 
 
@@ -153,29 +137,21 @@ func _setup() -> void:
 func _draw() -> void:
 	if _done or opt == null:
 		return
-	var p: Dictionary = pose(opt, variant, times, t, _park, _spread, bool(ctx.get("close", false)))
+	var p: Dictionary = pose(opt, times, t, _park, _spread, bool(ctx.get("close", false)))
 	var book: Rect2 = p["book"]
 	var ang: float = p["angle"]
 	var opening: bool = int(p["phase"]) >= 2 or ang > 0.0
-	# the pages under the cover (once it lifts): the right-hand page, the left one only where it lies (A / C)
+	# the pages under the cover (once it lifts): the right-hand page, the left one where the cover's inside lies
 	if opening:
 		_page(book, _page_r, Palette.NO_TINT)
-	# B: past half a turn the cover goes round behind the book (drawn under nothing: it is hidden by the page)
-	if variant == &"B" and ang > PI * 1.5:
-		return
-	if ang < PI * 0.5 or ang > PI * 1.5:
+	if ang < PI * 0.5:
 		if opening and ang > 0.0:
 			_shadow(book, ang)
 		_quad(book, ang, _cover, false)
 	else:
-		_quad(book, ang, _page_l if variant != &"B" else null, true)
-	var sheets: Array = p["sheets"]
-	for k in sheets.size():
-		var sa: float = float(sheets[k])
-		# a fanned page shows while it stands up off the right-hand page; past upright it joins the left (the page's own ink)
-		if sa > 0.02 and sa < PI * 0.5:
-			_quad(book.grow(-2.0 * (k + 1)), sa, null, false)
-	_crumbs(book, float(p["crumbs"]))
+		_quad(book, ang, _page_l, true)
+	_spine(book, float(p["spine"]))
+	_flecks(book, float(p["fleck"]))
 
 
 func _page(r: Rect2, tex: Texture2D, mod: Color) -> void:
@@ -225,20 +201,25 @@ func _quad(book: Rect2, ang: float, tex: Texture2D, back: bool) -> void:
 	draw_line(Vector2(xe, cy - h * 0.5 * fe), Vector2(xe, cy + h * 0.5 * fe), Color(Palette.PAPER, 0.35 * shade), 1.5)
 
 
-## C: eraser crumbs and paper dust puffed out of the spine as the spread lands (`u` 0..1 through the settle).
-func _crumbs(book: Rect2, u: float) -> void:
-	var d: FxEffectData = FxFamilyOptions.part(opt, &"crumbs")
+## The spine's shadow, held for the frames before the spread lights.
+func _spine(book: Rect2, k: float) -> void:
+	var d: FxEffectData = FxFamilyOptions.part(opt, &"spine")
+	if d == null or k <= 0.0:
+		return
+	draw_rect(Rect2(Vector2(book.position.x - d.size_px * 0.35, book.position.y), Vector2(d.size_px, book.size.y)), Color(Palette.SHADOW, d.color.a * k))
+
+
+## A few pink flecks off the spine as the spread lands (`u` 0..1 through the settle).
+func _flecks(book: Rect2, u: float) -> void:
+	var d: FxEffectData = FxFamilyOptions.part(opt, &"fleck")
 	if d == null or u <= 0.0 or u >= 1.0:
 		return
 	var sd: int = seed_n()
 	var e: float = 1.0 - pow(1.0 - u, 3.0)
 	for k in mini(d.count, tier.debris_max):
-		var y: float = book.position.y + book.size.y * (0.1 + 0.8 * FxKit.h(sd, 90 + k))
+		var y: float = book.position.y + book.size.y * (0.12 + 0.76 * FxKit.h(sd, 90 + k))
 		var dir: Vector2 = Vector2.from_angle(-PI * 0.5 + (FxKit.h(sd, 100 + k) - 0.5) * deg_to_rad(d.cone_deg))
-		if FxKit.h(sd, 110 + k) < 0.5:
-			dir = Vector2(-absf(dir.x) - 0.3, dir.y).normalized()
-		else:
-			dir = Vector2(absf(dir.x) + 0.3, dir.y).normalized()
-		var p: Vector2 = Vector2(book.position.x, y) + dir * d.spread_px * (0.4 + 0.6 * FxKit.h(sd, 120 + k)) * e + Vector2(0.0, CRUMB_FALL_PX * u * u)
-		var s: float = d.size_px * (0.5 + FxKit.h(sd, 130 + k))
-		draw_rect(Rect2(p, Vector2(s, s * 0.8)), Color(d.color if k % 3 else d.color_2, 1.0 - u))
+		dir.x = -absf(dir.x) - 0.4 if FxKit.h(sd, 110 + k) < 0.5 else absf(dir.x) + 0.4
+		var p: Vector2 = Vector2(book.position.x, y) + dir.normalized() * d.spread_px * (0.4 + 0.6 * FxKit.h(sd, 120 + k)) * e + Vector2(0.0, FLECK_FALL_PX * u * u)
+		var s: float = d.size_px * (0.6 + FxKit.h(sd, 130 + k) * 0.8)
+		draw_rect(Rect2(p, Vector2(s, s * 0.7)), Color(d.color, 1.0 - u))

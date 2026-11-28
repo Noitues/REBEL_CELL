@@ -1,11 +1,18 @@
 extends GutTest
-## FX2-E (ART-FX1 FX2): the batch E effect families panel_drop, notebook_open and moment_outcome. Every option is
-## configured, fits its budget at any speed and its tier's caps (length, hit-stop, shake, debris); the same seed poses
-## the same and another seed differs; the notebook slides up, parks and flips (close is the same backwards); the
-## Moment is once per screen; headless gives no player; one skip puts the real piece and the shaken node back.
+## FX3-E (ART-FX1): the finalized batch E families panel_drop, notebook_open and moment_outcome. The default is the
+## winner and every event is configured, fits its budget at any speed and its tier's caps (length, hit-stop, shake,
+## debris); the same seed poses the same and another seed differs; the notebook slides up, parks and flips (close is the
+## same backwards); the Moment is once per screen; glass panels get no drop; headless gives no player; one skip puts the
+## real piece and the shaken node back.
 
 const EPS := 0.0001
 const STEPS := 48
+## Marks that sit on the piece (shadow, tape, the owner's colour) are not debris.
+const MARKS: Array[StringName] = [&"shadow", &"tape", &"slide", &"unfold", &"pop", &"twos", &"flicker", &"glass", &"park", &"spine", &"owner", &"soak"]
+const PANEL_EVENTS: Array[StringName] = [&"toast_note", &"hq_result_toast", &"menu_toggle", &"menu_open", &"map_door", &"work_order_unfold",
+	&"rows_rise_in", &"map_beacon_pop", &"sign_warmup", &"glass_panel"]
+const BOOK_EVENTS: Array[StringName] = [&"roster", &"slap_stack", &"archive_door", &"page_turn", &"archive_tab", &"sheet_back"]
+const MOMENT_EVENTS: Array[StringName] = [&"combat_loss", &"raid_held", &"raid_lost", &"level_up", &"campaign_end"]
 
 
 func after_each() -> void:
@@ -14,29 +21,40 @@ func after_each() -> void:
 
 
 func _sets() -> Dictionary:
-	return {&"panel_drop": [FxPanelDrop.options(), 1], &"notebook_open": [FxNotebookOpen.options(), FxNotebookOpen.BEATS],
-		&"moment_outcome": [FxMomentOutcome.options(), 1]}
+	return {&"panel_drop": FxPanelDrop.options(), &"notebook_open": FxNotebookOpen.options(), &"moment_outcome": FxMomentOutcome.options()}
 
 
-func test_every_option_is_configured() -> void:
+func _beats(o: FxEventData) -> int:
+	return FxNotebookOpen.beats_of(o) if o.budget_motion == &"page_flip" else 1
+
+
+func test_default_is_the_winner_and_every_event_is_configured() -> void:
+	var want: Dictionary = {&"panel_drop": PANEL_EVENTS, &"notebook_open": BOOK_EVENTS, &"moment_outcome": MOMENT_EVENTS}
 	var sets: Dictionary = _sets()
 	for fam in sets:
-		var s: FxFamilyOptions = sets[fam][0]
+		var s: FxFamilyEvents = sets[fam]
 		assert_not_null(s, String(fam))
 		assert_eq(s.family, fam)
-		assert_has(FxFamilyOptions.VARIANTS, s.variant)
-		assert_eq(s.options.size(), FxFamilyOptions.VARIANTS.size(), String(fam))
-		for v in FxFamilyOptions.VARIANTS:
-			var o: FxEventData = s.option(v)
-			assert_not_null(o, "%s %s" % [fam, v])
+		assert_eq(s.variant, &"A", "%s: the winner is the default" % fam)
+		assert_eq(s.options.size(), 1, "%s: the losing options are gone" % fam)
+		assert_eq(s.event_ids(), want[fam], "%s events" % fam)
+		var all: Array = [s.option(&"A")]
+		for id in s.event_ids():
+			all.append(s.event(id))
+			assert_eq(s.event(id).id, id)
+		assert_eq(s.event(&"nope"), s.option(&"A"), "an unlisted event plays the default")
+		for o in all:
 			var tr_: FxTierData = FxKit.config().tier(o.tier)
-			assert_not_null(tr_, "%s %s tier" % [fam, v])
-			assert_true(Motion.has(o.budget_motion), "%s %s budget %s" % [fam, v, o.budget_motion])
+			assert_not_null(tr_, "%s %s tier" % [fam, o.id])
+			assert_true(Motion.has(o.budget_motion), "%s %s budget %s" % [fam, o.id, o.budget_motion])
 			for d in o.effects:
-				assert_true(d.count <= tr_.debris_max, "%s %s %s debris %d <= %d" % [fam, v, d.kind, d.count, tr_.debris_max])
+				if not MARKS.has(d.kind):
+					assert_true(d.count <= tr_.debris_max, "%s %s %s debris %d <= %d" % [fam, o.id, d.kind, d.count, tr_.debris_max])
 	# only the Moment may cover the screen
-	assert_true(FxKit.config().tier(FxMomentOutcome.options().option(&"A").tier).screen_wide())
-	assert_false(FxKit.config().tier(FxPanelDrop.options().option(&"A").tier).screen_wide())
+	for id in MOMENT_EVENTS:
+		assert_true(FxKit.config().tier(FxMomentOutcome.options().event(id).tier).screen_wide(), String(id))
+	for id in PANEL_EVENTS:
+		assert_false(FxKit.config().tier(FxPanelDrop.options().event(id).tier).screen_wide(), String(id))
 
 
 func test_budget_and_caps_held_at_every_speed() -> void:
@@ -44,30 +62,31 @@ func test_budget_and_caps_held_at_every_speed() -> void:
 	for speed in [1.0, 2.0, 4.0]:
 		Motion.set_speed(speed)
 		for fam in sets:
-			var s: FxFamilyOptions = sets[fam][0]
-			var beats: int = sets[fam][1]
-			for v in FxFamilyOptions.VARIANTS:
-				var o: FxEventData = s.option(v)
+			var s: FxFamilyEvents = sets[fam]
+			for o in [s.option(&"A")] + s.events.duplicate():
 				var tr_: FxTierData = FxKit.config().tier(o.tier)
-				var tl: Dictionary = FxFamilyPlayer.timeline(o, -1.0, beats)
+				var tl: Dictionary = FxFamilyPlayer.timeline(o, -1.0, _beats(o))
 				var total: float = float(tl[&"total"])
-				assert_gt(total, 0.0, "%s %s" % [fam, v])
-				assert_true(total <= Motion.seconds(o.budget_motion) + EPS, "%s %s %.3f in budget at x%.1f" % [fam, v, total, speed])
-				assert_true(total <= tr_.length_cap_ms() * beats / FxKit.MS + EPS, "%s %s tier length" % [fam, v])
-				assert_true(float(tl[&"hit"]) <= tr_.hitstop_cap_ms() / FxKit.MS + EPS, "%s %s hit-stop" % [fam, v])
+				assert_gt(total, 0.0, "%s %s" % [fam, o.id])
+				assert_true(total <= Motion.seconds(o.budget_motion) + EPS, "%s %s %.3f in budget at x%.1f" % [fam, o.id, total, speed])
+				assert_true(total <= tr_.length_cap_ms() * _beats(o) / FxKit.MS + EPS, "%s %s tier length" % [fam, o.id])
+				assert_true(float(tl[&"hit"]) <= tr_.hitstop_cap_ms() / FxKit.MS + EPS, "%s %s hit-stop" % [fam, o.id])
 				var sum: float = 0.0
 				for ph in FxFamilyPlayer.PHASES:
 					sum += float(tl[ph])
 				assert_almost_eq(sum, total, EPS)
-	# a shorter budget the caller gives squeezes it
 	Motion.set_speed(1.0)
-	var tl2: Dictionary = FxFamilyPlayer.timeline(FxPanelDrop.options().option(&"A"), 0.1)
+	# the outcome Moments are clear after 1.0 s (the map shows again), the campaign end inside the tier's 1.2 s
+	for id in [&"combat_loss", &"raid_held", &"raid_lost"]:
+		var o: FxEventData = FxMomentOutcome.options().event(id)
+		assert_true(float(FxFamilyPlayer.timeline(o)[&"total"]) <= 1.0 + EPS, "%s clear after 1.0 s" % id)
+	var tl2: Dictionary = FxFamilyPlayer.timeline(FxPanelDrop.options().event(&"map_door"), 0.1)
 	assert_almost_eq(float(tl2[&"total"]), 0.1, EPS)
 
 
-func test_shakes_held_to_the_tier() -> void:
-	for v in FxFamilyOptions.VARIANTS:
-		var o: FxEventData = FxMomentOutcome.options().option(v)
+func test_moment_shakes_held_to_the_tier() -> void:
+	for id in MOMENT_EVENTS:
+		var o: FxEventData = FxMomentOutcome.options().event(id)
 		var tr_: FxTierData = FxKit.config().tier(o.tier)
 		var tl: Dictionary = FxFamilyPlayer.timeline(o)
 		var peak: float = 0.0
@@ -75,77 +94,126 @@ func test_shakes_held_to_the_tier() -> void:
 			var at: float = float(tl[&"total"]) * k / STEPS
 			peak = maxf(peak, FxMomentOutcome.shake_for(o, tl, 4, at).length())
 			assert_eq(FxMomentOutcome.shake_for(o, tl, 4, at), FxMomentOutcome.shake_for(o, tl, 4, at))
-		assert_true(peak <= tr_.shake_cap_px() * sqrt(2.0) + EPS, "moment %s shake %.2f" % [v, peak])
+		assert_true(peak <= tr_.shake_cap_px() * sqrt(2.0) + EPS, "moment %s shake %.2f" % [id, peak])
 		assert_eq(FxMomentOutcome.shake_for(o, tl, 4, 0.0), Vector2.ZERO, "no shake before the contact")
 		for kind in FxMomentOutcome.debris(o):
 			assert_true(int(FxMomentOutcome.debris(o)[kind]) <= tr_.debris_max)
-	var b: FxEventData = FxPanelDrop.options().option(&"B")
-	var tlb: Dictionary = FxFamilyPlayer.timeline(b)
-	for k in STEPS + 1:
-		var p: Dictionary = FxPanelDrop.pose(b, &"B", 2, tlb, float(tlb[&"total"]) * k / STEPS * 0.999, Vector2(300, 100), 1.0)
-		if float(k) / STEPS > 0.7:
-			assert_true(absf((p["off"] as Vector2).x) <= FxKit.config().tier(b.tier).shake_cap_px() + EPS)
+
+
+func test_moment_owner_colour() -> void:
+	var o: FxEventData = FxMomentOutcome.options().event(&"combat_loss")
+	var c: Color = FxMomentOutcome.color_of(o)
+	assert_true(c.is_equal_approx(Palette.CELL_PINK), "the loss is magenta")
+	assert_true(FxMomentOutcome.color_of(FxMomentOutcome.options().event(&"raid_held")).is_equal_approx(Palette.CELL_ACID), "ours is acid")
+	assert_eq(FxMomentOutcome.color_of(o, {"color": Color.RED}), Color.RED, "a corp's colour wins")
 
 
 func test_panel_drop_seeded_and_lands_at_rest() -> void:
 	var sz := Vector2(320, 120)
-	for v in FxFamilyOptions.VARIANTS:
-		var o: FxEventData = FxPanelDrop.options().option(v)
+	for id in PANEL_EVENTS:
+		if id == &"glass_panel":
+			continue
+		var o: FxEventData = FxPanelDrop.options().event(id)
 		var tl: Dictionary = FxFamilyPlayer.timeline(o)
 		var total: float = float(tl[&"total"])
 		var mid: float = total * 0.5
-		assert_eq(FxPanelDrop.pose(o, v, 7, tl, mid, sz), FxPanelDrop.pose(o, v, 7, tl, mid, sz), "%s same seed" % v)
-		var end: Dictionary = FxPanelDrop.pose(o, v, 7, tl, total, sz)
-		assert_eq(end["off"], Vector2.ZERO, "%s at rest" % v)
+		assert_eq(FxPanelDrop.pose(o, 7, tl, mid, sz), FxPanelDrop.pose(o, 7, tl, mid, sz), "%s same seed" % id)
+		var end: Dictionary = FxPanelDrop.pose(o, 7, tl, total, sz)
+		assert_eq(end["off"], Vector2.ZERO, "%s at rest" % id)
 		assert_eq(float(end["rot"]), 0.0)
-		var start: Dictionary = FxPanelDrop.pose(o, v, 7, tl, 0.0, sz, 1.0)
-		assert_ne(start["off"], Vector2.ZERO, "%s comes from somewhere" % v)
-	# another seed, another tilt (A) and swing (C)
-	for v in [&"A", &"C"]:
-		var o2: FxEventData = FxPanelDrop.options().option(v)
-		var tl3: Dictionary = FxFamilyPlayer.timeline(o2)
-		var at: float = float(tl3[&"total"]) * 0.6
-		var differs: bool = false
-		for sd in range(1, 8):
-			if FxPanelDrop.pose(o2, v, sd, tl3, at, sz) != FxPanelDrop.pose(o2, v, 0, tl3, at, sz):
-				differs = true
-		assert_true(differs, "%s varies by seed" % v)
+		assert_eq(end["scale"], Vector2.ONE)
+		assert_eq(float(end["alpha"]), 1.0)
+		var start: Dictionary = FxPanelDrop.pose(o, 7, tl, 0.0, sz, 1.0)
+		var moved: bool = start["off"] != Vector2.ZERO or start["scale"] != Vector2.ONE or float(start["alpha"]) < 1.0
+		assert_true(moved, "%s comes from somewhere" % id)
+	# the tape drop's tilt is seeded
+	var od: FxEventData = FxPanelDrop.options().event(&"map_door")
+	var tl3: Dictionary = FxFamilyPlayer.timeline(od)
+	var at: float = float(tl3[&"total"]) * 0.6
+	var differs: bool = false
+	for sd in range(1, 8):
+		if FxPanelDrop.pose(od, sd, tl3, at, sz) != FxPanelDrop.pose(od, 0, tl3, at, sz):
+			differs = true
+	assert_true(differs, "the tape drop varies by seed")
 	assert_eq(FxPanelDrop.side_of({"side": -3}), -1.0)
 	assert_eq(FxPanelDrop.side_of({"seed": 5}), FxPanelDrop.side_of({"seed": 5}))
+	# the row rise moves on the tier's drawn frames (a few distinct positions), the slide stays level
+	var rr: FxEventData = FxPanelDrop.options().event(&"rows_rise_in")
+	var tlr: Dictionary = FxFamilyPlayer.timeline(rr)
+	var seen: Dictionary = {}
+	var t0: float = FxFamilyPlayer.phase_start(tlr, 2)
+	for k in STEPS:
+		seen[FxPanelDrop.pose(rr, 1, tlr, t0 + float(tlr[&"imp"]) * k / STEPS, sz)["off"]] = true
+	assert_true(seen.size() <= 12, "rows rise on twos (%d positions)" % seen.size())
+	var mo: FxEventData = FxPanelDrop.options().event(&"menu_open")
+	var tlm: Dictionary = FxFamilyPlayer.timeline(mo)
+	assert_eq((FxPanelDrop.pose(mo, 1, tlm, 0.0, sz, -1.0)["off"] as Vector2).y, 0.0, "menu_open slides in level")
+
+
+func test_glass_panels_get_no_drop() -> void:
+	Motion.force_live = true
+	var host: Control = add_child_autofree(Control.new())
+	var tgt := Control.new()
+	tgt.size = Vector2(300, 100)
+	host.add_child(tgt)
+	assert_null(FxPanelDrop.play(host, {"target": tgt}, &"glass_panel"), "the glass event keeps glass_panel_enter")
+	assert_null(FxPanelDrop.play(host, {"target": tgt, "surface": &"glass"}, &"map_door"), "a glass surface gets no tape")
+	var p: FxPanelDrop = FxPanelDrop.play(host, {"target": tgt, "surface": &"kraft"}, &"map_door")
+	assert_not_null(p, "a kraft slip does")
+	p.complete_motion()
 
 
 func test_notebook_slides_parks_flips_and_closes_backwards() -> void:
 	var park := Rect2(370, 510, 540, 576)
 	var spread := Rect2(100, 72, 1080, 576)
 	var half := Rect2(640, 72, 540, 576)
-	for v in FxFamilyOptions.VARIANTS:
-		var o: FxEventData = FxNotebookOpen.options().option(v)
-		var tl: Dictionary = FxFamilyPlayer.timeline(o, -1.0, FxNotebookOpen.BEATS)
+	for id in [&"roster", &"slap_stack", &"archive_door"]:
+		var o: FxEventData = FxNotebookOpen.options().event(id)
+		assert_eq(FxNotebookOpen.beats_of(o), 2)
+		var tl: Dictionary = FxFamilyPlayer.timeline(o, -1.0, 2)
 		var total: float = float(tl[&"total"])
-		var p0: Dictionary = FxNotebookOpen.pose(o, v, tl, 0.0, park, spread)
-		assert_eq(p0["book"], park, "%s starts parked" % v)
+		var p0: Dictionary = FxNotebookOpen.pose(o, tl, 0.0, park, spread)
+		assert_eq(p0["book"], park, "%s starts parked" % id)
 		assert_eq(float(p0["angle"]), 0.0)
 		# the slide: straight up, by reach_px
-		var slid: Dictionary = FxNotebookOpen.pose(o, v, tl, float(tl[&"ant"]) + EPS, park, spread)
-		assert_almost_eq((slid["book"] as Rect2).position.y, park.position.y - o.reach_px, 0.5, "%s slid up" % v)
+		var slid: Dictionary = FxNotebookOpen.pose(o, tl, float(tl[&"ant"]) + EPS, park, spread)
+		assert_almost_eq((slid["book"] as Rect2).position.y, park.position.y - o.reach_px, 0.5, "%s slid up" % id)
 		assert_eq((slid["book"] as Rect2).position.x, park.position.x)
-		assert_eq(float(slid["angle"]), 0.0, "%s parked, still closed" % v)
-		var pe: Dictionary = FxNotebookOpen.pose(o, v, tl, total, park, spread)
-		if v == &"B":
-			assert_eq((pe["book"] as Rect2).get_center(), spread.get_center(), "B: one page, centred")
-			assert_almost_eq(float(pe["angle"]), TAU, EPS)
-		else:
-			assert_eq(pe["book"], half, "%s: the splay's right-hand page" % v)
-			assert_almost_eq(float(pe["angle"]), PI, EPS)
+		assert_eq(float(slid["angle"]), 0.0, "%s parked, still closed" % id)
+		# the park holds (60 ms of the flip) before the cover moves
+		var held: Dictionary = FxNotebookOpen.pose(o, tl, float(tl[&"ant"]) + 0.03, park, spread)
+		assert_eq(float(held["angle"]), 0.0, "%s parked for its hold" % id)
+		var pe: Dictionary = FxNotebookOpen.pose(o, tl, total, park, spread)
+		assert_eq(pe["book"], half, "%s: the splay's right-hand page" % id)
+		assert_almost_eq(float(pe["angle"]), PI, EPS)
+	for id in FxNotebookOpen.options().event_ids():
+		var o2: FxEventData = FxNotebookOpen.options().event(id)
+		var tl2: Dictionary = FxFamilyPlayer.timeline(o2, -1.0, FxNotebookOpen.beats_of(o2))
+		var total2: float = float(tl2[&"total"])
 		# close = open backwards
 		for k in STEPS + 1:
-			var at: float = total * k / STEPS
-			assert_eq(FxNotebookOpen.pose(o, v, tl, at, park, spread, true), FxNotebookOpen.pose(o, v, tl, total - at, park, spread))
+			var at: float = total2 * k / STEPS
+			assert_eq(FxNotebookOpen.pose(o2, tl2, at, park, spread, true), FxNotebookOpen.pose(o2, tl2, total2 - at, park, spread))
 		var angle_ok: bool = true
+		var spine_seen: bool = false
 		for k in STEPS + 1:
-			var a: float = float(FxNotebookOpen.pose(o, v, tl, total * k / STEPS, park, spread)["angle"])
-			angle_ok = angle_ok and a >= -EPS and a <= TAU + EPS
-		assert_true(angle_ok, "%s cover angle in range" % v)
+			var ps: Dictionary = FxNotebookOpen.pose(o2, tl2, total2 * k / STEPS, park, spread)
+			angle_ok = angle_ok and float(ps["angle"]) >= -EPS and float(ps["angle"]) <= PI + EPS
+			spine_seen = spine_seen or float(ps["spine"]) > 0.0
+		assert_true(angle_ok, "%s cover angle in range" % id)
+		assert_true(spine_seen, "%s holds the spine's shadow before the spread lights" % id)
+	# a page turn has no slide
+	var pt: FxEventData = FxNotebookOpen.options().event(&"page_turn")
+	assert_eq(FxNotebookOpen.beats_of(pt), 1)
+	assert_eq(float(FxFamilyPlayer.timeline(pt, -1.0, 1)[&"ant"]), 0.0)
+	# the landing settles once, and the spine flecks show only there
+	var o3: FxEventData = FxNotebookOpen.options().event(&"roster")
+	var tl3: Dictionary = FxFamilyPlayer.timeline(o3, -1.0, 2)
+	var mid_set: float = FxFamilyPlayer.phase_start(tl3, 3) + float(tl3[&"set"]) * 0.5
+	var ps2: Dictionary = FxNotebookOpen.pose(o3, tl3, mid_set, park, spread)
+	assert_gt((ps2["book"] as Rect2).position.y, half.position.y, "the landing sinks a little")
+	assert_gt(float(ps2["fleck"]), 0.0)
+	assert_eq(float(FxNotebookOpen.pose(o3, tl3, FxFamilyPlayer.phase_start(tl3, 2) + 0.01, park, spread)["fleck"]), 0.0)
 
 
 func test_headless_gives_no_player() -> void:
@@ -162,12 +230,12 @@ func test_moment_once_per_screen() -> void:
 	Motion.force_live = true
 	var host: Control = add_child_autofree(Control.new())
 	host.size = Vector2(1280, 720)
-	var p: FxMomentOutcome = FxMomentOutcome.play(host, {"word": "HELD", "seed": 1})
+	var p: FxMomentOutcome = FxMomentOutcome.play(host, {"word": "HELD", "seed": 1}, &"raid_held")
 	assert_not_null(p)
 	assert_null(FxMomentOutcome.play(host, {"word": "LOST", "seed": 2}), "a second Moment on the same screen is refused")
 	p.complete_motion()
 	FxMomentOutcome.clear_screen(host)
-	var p2: FxMomentOutcome = FxMomentOutcome.play(host, {"word": "LOST", "seed": 2}, &"C")
+	var p2: FxMomentOutcome = FxMomentOutcome.play(host, {"word": "LOST", "seed": 2}, &"raid_lost")
 	assert_not_null(p2, "a new screen may have its Moment")
 	p2.complete_motion()
 
@@ -181,27 +249,29 @@ func test_skip_puts_the_piece_and_the_shake_home() -> void:
 	tgt.position = Vector2(200, 300)
 	tgt.rotation_degrees = 2.0
 	host.add_child(tgt)
-	for v in FxFamilyOptions.VARIANTS:
-		var p: FxPanelDrop = FxPanelDrop.play(host, {"target": tgt, "seed": 3, "side": 1}, v)
-		assert_not_null(p, String(v))
+	for id in PANEL_EVENTS:
+		if id == &"glass_panel":
+			continue
+		var p: FxPanelDrop = FxPanelDrop.play(host, {"target": tgt, "seed": 3, "side": 1}, id)
+		assert_not_null(p, String(id))
 		p.seek(0.0)
-		assert_ne(tgt.position, Vector2(200, 300), "%s moved off its rest" % v)
 		assert_true(p.motion_running())
 		p.complete_motion()
-		assert_eq(tgt.position, Vector2(200, 300), "%s back at rest" % v)
+		assert_eq(tgt.position, Vector2(200, 300), "%s back at rest" % id)
 		assert_almost_eq(tgt.rotation_degrees, 2.0, EPS)
 		assert_eq(tgt.scale, Vector2.ONE)
 		assert_eq(tgt.pivot_offset, Vector2.ZERO)
+		assert_eq(tgt.modulate.a, 1.0)
 	var shaken := Control.new()
 	shaken.position = Vector2(5, 6)
 	host.add_child(shaken)
-	var m: FxMomentOutcome = FxMomentOutcome.play(host, {"word": "HELD", "seed": 4, "shake": shaken}, &"A")
+	var m: FxMomentOutcome = FxMomentOutcome.play(host, {"word": "HELD", "seed": 4, "shake": shaken}, &"raid_held")
 	m.seek(float(m.times[&"ant"]) + float(m.times[&"hit"]) * 0.5)
 	assert_ne(shaken.position, Vector2(5, 6), "the Moment shakes the screen")
 	m.complete_motion()
 	assert_eq(shaken.position, Vector2(5, 6), "the shaken node goes home")
 	var nb: FxNotebookOpen = FxNotebookOpen.play(host, {"cover": PlaceholderTexture2D.new(), "park": Rect2(0, 600, 200, 300),
-		"spread": Rect2(0, 0, 400, 300)}, &"C")
+		"spread": Rect2(0, 0, 400, 300)}, &"roster")
 	assert_not_null(nb)
 	assert_true(nb.motion_running())
 	nb.complete_motion()
