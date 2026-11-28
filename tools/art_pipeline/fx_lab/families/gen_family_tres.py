@@ -1,4 +1,4 @@
-"""FX2-B (ART-FX2): writes the batch-B family configs content/config/fx/families/<family>.tres from the option
+"""FX2-B / FX3-B (ART-FX2 / ART-FX3): writes the batch-B family configs content/config/fx/families/<family>.tres from the option
 tables below (pen_draw_on, code_bits, number_pop, press_in). Each family is one Resource of its family script
 (FxFamPenDrawOn ...) holding `variant` and one FxEventData per event and option (id fx_<family>_<event>_<v>) with
 its effects. Edit the tables and run it again; the .tres is the config the game reads (tune there or here).
@@ -41,68 +41,99 @@ def ev(budget, tier, a=0.0, h=0.0, i=0.0, s=0.0, effects=(), overlap="", shake=0
                 strike_share=strike, knock=knock, effects=list(effects))
 
 
-# the FX1b card-play sticker (fx_combat.tres s30): lifted off its card, flung to where it lands, squashed, held
-STICKER_SLAP = fx("sticker_slap", "anticipation", "body", 0.0, 175.0, "at", 0, 26.0, 4.0, 10.0, 0.0, STICKER, WHITE)
+# the FX1b card-play sticker (fx_combat.tres s30): lifted off its card, flung to the target wedge, squashed, held ON it
+# for the whole play (300 ms), where its cells then take over
+STICKER_SLAP = fx("sticker_slap", "anticipation", "body", 0.0, 300.0, "at", 0, 26.0, 4.0, 10.0, 0.0, STICKER, WHITE)
+INK_DARK = (0.07, 0.07, 0.1, 1.0)
+GREY = (0.62, 0.62, 0.64, 1.0)
+PENCIL = (0.85, 0.85, 0.8, 1.0)
+
+
+def pen(budget, tier, ms, anchor, size, spread, cone=0.0, count=0, color=ACID):
+    """One wax stroke event (FxFamPenDrawOn: anchor = geometry, count = dashes / hatch strokes, cone = wing / overshoot)."""
+    return ev(budget, tier, i=ms, effects=[fx("pen_wax", length=ms, anchor=anchor, count=count, size=size, spread=spread,
+                                              cone=cone, fade=0.0, color=color, color2=SHADOW)])
+
+
+def stamp(budget, tier, a, i, s, ink, size, drop, cone=8.0, specks=0, shake=0.0):
+    """One ink-stamp number event (FxFamNumberPop): a = the drop, i + s the settle, drop = the fall height (px)."""
+    return ev(budget, tier, a=a, i=i, s=s, shake=shake, hz=30.0 if shake else 0.0, decay=25.0 if shake else 0.0, effects=[
+        fx("num_stamp", "anticipation", "body", 0.0, a + i + s, count=specks, size=size, spread=drop, cone=cone, color=ink, color2=NIGHT)])
+
+
+def slap(budget, tier, a, i, s, ink, ticks, tick_px, fly, peel, h=0.0, shake=0.0, strike=0.4):
+    """One sticker-slap press event (FxFamPressIn): ticks = tape-snap ticks (0: flash only), peel = corner px (0: none)."""
+    return ev(budget, tier, a=a, h=h, i=i, s=s, shake=shake, hz=28.0 if shake else 0.0, decay=22.0 if shake else 0.0, strike=strike,
+              effects=[fx("press_slap", "impact", "free", 0.0, a + h + i + s, count=ticks, size=tick_px, spread=fly, cone=peel,
+                          color=ink, color2=WHITE)])
+
+
+def bits(budget, tier, i, s, count, size, spread, color, start=0.0, length=300.0, phase="impact", a=0.0, overlap="", **kw):
+    """One decompile-and-sink bits event with no sticker (FxFamCodeBits)."""
+    return ev(budget, tier, a=a, i=i, s=s, overlap=overlap, effects=[
+        fx("bits_sink", phase, "free", start, length, "at", count, size, spread, 0.0, color=color, color2=NIGHT)], **kw)
+
 
 FAMILIES = {
     "pen_draw_on": ("FxFamPenDrawOn", "pen_draw_on.gd", {
-        ("route", "a"): ev("raid_route_write", "fx_beat", i=280, effects=[
-            fx("pen_wax", length=280, anchor="path", size=7.0, spread=2.4, cone=0.0, fade=0.0, color=ACID, color2=SHADOW)]),
-        ("route", "b"): ev("raid_route_write", "fx_beat", i=280, effects=[
-            fx("pen_marker", length=280, anchor="path", count=3, size=5.5, spread=1.6, fade=0.0, color=ACID, color2=ACID_DARK)]),
-        ("route", "c"): ev("raid_route_write", "fx_beat", i=280, effects=[
-            fx("pen_ballpoint", length=280, anchor="path", count=3, size=3.4, spread=6.0, fade=0.0, color=ACID, color2=PAPER_SOFT)]),
-        ("ring", "a"): ev("site_outline_draw", "fx_beat", i=240, effects=[
-            fx("pen_wax", length=240, anchor="poly", size=7.0, spread=2.4, cone=40.0, fade=0.0, color=ACID, color2=SHADOW)]),
-        ("ring", "b"): ev("site_outline_draw", "fx_beat", i=240, effects=[
-            fx("pen_marker", length=240, anchor="poly", count=2, size=5.5, spread=1.6, fade=0.0, color=ACID, color2=ACID_DARK)]),
-        ("ring", "c"): ev("site_outline_draw", "fx_beat", i=240, effects=[
-            fx("pen_ballpoint", length=240, anchor="poly", count=3, size=3.4, spread=6.0, fade=0.0, color=ACID, color2=PAPER_SOFT)]),
+        # raid / brief route (brief_path_reveal, map_raid_incoming, raid_route): the wax pass, an arrowhead flick at its end
+        ("route", "a"): pen("raid_route_write", "fx_beat", 280, "path", 7.0, 2.4, cone=28.6),
+        # the corp's threat route (brief_threat_route): dashes, in the corp's colour (ctx.ink), no head
+        ("threat_route", "a"): pen("raid_route_write", "fx_beat", 280, "path", 6.0, 2.4, count=6, color=PINK),
+        # a ring round a site / post / pick (stop_marks_rings, map_site_click_launch, shop arm, talents): overshoots its start
+        ("ring", "a"): pen("site_outline_draw", "fx_beat", 240, "poly", 7.0, 2.4, cone=40.0),
+        # an outline round a thing that acts (forecast_acting_outline, roster_polaroids holder)
+        ("outline", "a"): pen("site_outline_draw", "fx_whisper", 150, "poly", 5.0, 1.8),
+        # the pen X on a target (move / place refused, hover_invalid_cell, unit_kill): FX2-B's X, in wax
+        ("x_mark", "a"): pen("raid_mark_write", "fx_whisper", 120, "x", 5.0, 1.0, color=PINK),
+        # a strike through a thing (stop_banner fell, a dead netrun route): grey, one stroke
+        ("strike", "a"): pen("raid_mark_write", "fx_beat", 200, "strike", 6.0, 2.0, color=GREY),
+        # the line between chained units (chain_callout)
+        ("chain_link", "a"): pen("raid_mark_write", "fx_beat", 220, "path", 5.0, 2.0),
+        # the hatch of a placed piece's reach (hover_placed_reach): 100 ms
+        ("reach_hatch", "a"): pen("raid_mark_write", "fx_whisper", 100, "hatch", 3.5, 1.0, count=6),
+        # pencil round each legal cell round a held piece (plan_legal_cells_grid)
+        ("legal_cells", "a"): pen("raid_mark_write", "fx_whisper", 150, "cells", 3.0, 1.2, color=PENCIL),
+        # a frame selects a thing (frame select)
+        ("frame_select", "a"): pen("site_outline_draw", "fx_whisper", 140, "poly", 4.5, 1.4),
+        # ink over the pencil (reward_ink_final): ink on paper, over a line already there
+        ("ink_over_pencil", "a"): pen("raid_route_write", "fx_beat", 260, "path", 4.5, 1.6, color=INK_DARK),
     }),
     "number_pop": ("FxFamNumberPop", "number_pop.gd", {
-        ("damage", "a"): ev("node_damage_number", "fx_beat", a=70, i=60, s=170, shake=2.0, hz=30.0, decay=25.0, effects=[
-            fx("num_stamp", "anticipation", "body", 0.0, 300.0, count=8, size=34.0, spread=22.0, cone=8.0, color=PINK, color2=NIGHT)]),
-        ("damage", "b"): ev("node_damage_number", "fx_beat", i=290, effects=[
-            fx("num_pen", length=290, size=32.0, spread=0.0, fade=0.0, color=PINK, color2=NIGHT)]),
-        ("damage", "c"): ev("node_damage_number", "fx_beat", i=90, s=190, shake=2.0, hz=24.0, decay=25.0, effects=[
-            fx("num_flip", length=280, size=32.0, spread=16.0, cone=10.0, color=PINK, color2=SLOT)]),
-        ("counter", "a"): ev("number_roll", "fx_beat", a=70, i=60, s=170, effects=[
-            fx("num_stamp", "anticipation", "body", 0.0, 300.0, count=6, size=34.0, spread=16.0, cone=6.0, color=PAPER, color2=NIGHT)]),
-        ("counter", "b"): ev("number_roll", "fx_beat", i=290, effects=[
-            fx("num_pen", length=290, size=30.0, spread=0.0, fade=0.0, color=PAPER, color2=NIGHT)]),
-        ("counter", "c"): ev("number_roll", "fx_beat", i=90, s=190, effects=[
-            fx("num_flip", length=280, size=32.0, spread=16.0, cone=10.0, color=PAPER, color2=SLOT)]),
+        # a wedge's hit number: the damage ink, a small shake (<= 250 ms whole)
+        ("damage", "a"): stamp("node_damage_number", "fx_beat", 60, 50, 140, PINK, 34.0, 22.0, specks=8, shake=2.0),
+        # a health change: loss pink (ctx.ink acid for a gain), a small shake
+        ("hp_dip", "a"): stamp("hp_chip_pulse", "fx_beat", 60, 50, 140, PINK, 30.0, 18.0, specks=6, shake=2.0),
+        ("credits_count", "a"): stamp("count_up", "fx_beat", 60, 50, 140, ACID, 30.0, 18.0, specks=6),
+        # the charge tick: Whisper, no specks; hot pink at 1 left (ctx.ink)
+        ("charge_tick", "a"): stamp("number_roll", "fx_whisper", 40, 30, 70, PAPER, 24.0, 12.0, cone=5.0),
+        # a turn number / HUD tag stamps over (back-out)
+        ("hud_tag", "a"): stamp("number_roll", "fx_whisper", 40, 30, 70, PAPER, 28.0, 14.0, cone=6.0),
+        ("heat_rail", "a"): stamp("heat_number_pop", "fx_beat", 60, 50, 140, PINK, 26.0, 16.0, specks=6),
+        # a raid hit's number: 150 ms, a 2 px shake
+        ("raid_hit", "a"): stamp("node_damage_number", "fx_beat", 50, 40, 60, PINK, 30.0, 18.0, specks=6, shake=2.0),
+        ("counter", "a"): stamp("number_roll", "fx_beat", 60, 50, 140, PAPER, 34.0, 16.0, cone=6.0, specks=6),
     }),
     "press_in": ("FxFamPressIn", "press_in.gd", {
-        ("send_it", "a"): ev("sticker_slap", "fx_punch", a=70, h=50, i=60, s=150, shake=6.0, hz=28.0, decay=22.0, strike=0.45,
-                             effects=[fx("press_slap", "impact", "free", 0.0, 280.0, count=16, size=10.0, spread=26.0,
-                                         color=ACID, color2=WHITE)]),
-        ("send_it", "b"): ev("sticker_slap", "fx_punch", a=60, h=50, i=40, s=170, shake=4.0, hz=34.0, decay=24.0, effects=[
-            fx("press_key", "impact", "free", 0.0, 260.0, count=6, size=10.0, spread=7.0, color=PAPER, color2=WELL)]),
-        ("send_it", "c"): ev("sticker_slap", "fx_punch", a=60, h=50, i=60, s=160, shake=5.0, hz=26.0, decay=22.0, effects=[
-            fx("press_stamp", "anticipation", "free", 0.0, 330.0, count=12, size=5.0, spread=18.0, fade=0.35, color=ACID, color2=ACID)]),
-        ("chip", "a"): ev("press_dip", "fx_whisper", a=30, i=20, s=40, strike=0.45, effects=[
-            fx("press_slap", "impact", "free", 0.0, 60.0, size=6.0, spread=8.0, color=ACID, color2=WHITE)]),
-        ("chip", "b"): ev("press_dip", "fx_whisper", a=30, i=10, s=50, effects=[
-            fx("press_key", "impact", "free", 0.0, 60.0, size=6.0, spread=3.0, color=PAPER, color2=WELL)]),
-        ("chip", "c"): ev("press_dip", "fx_whisper", a=30, i=20, s=40, effects=[
-            fx("press_stamp", "anticipation", "free", 0.0, 90.0, size=3.0, spread=8.0, fade=0.35, color=ACID, color2=ACID)]),
+        ("send_it", "a"): slap("sticker_slap", "fx_punch", 70, 60, 150, ACID, 12, 5.0, 20.0, 12.0, h=50.0, shake=6.0, strike=0.45),
+        ("deploy", "a"): slap("sticker_slap", "fx_beat", 50, 40, 110, ACID, 8, 5.0, 16.0, 9.0, shake=2.0, strike=0.45),
+        ("verb", "a"): slap("sticker_slap", "fx_beat", 60, 50, 140, PAPER, 8, 5.0, 18.0, 9.0, shake=2.0),
+        # a chip is the flash only (no ticks, no peel, no shadow)
+        ("chip", "a"): slap("press_dip", "fx_whisper", 30, 20, 40, ACID, 0, 0.0, 8.0, 0.0, strike=0.45),
+        ("continue", "a"): slap("press_dip", "fx_whisper", 30, 20, 30, ACID, 0, 0.0, 8.0, 0.0),
+        ("menu_chip", "a"): slap("press_dip", "fx_whisper", 25, 15, 30, PAPER, 0, 0.0, 6.0, 0.0),
     }),
     "code_bits": ("FxFamCodeBits", "code_bits.gd", {
-        ("card_play", v): ev("card_slap_ring", "fx_beat", a=90, i=50, s=160, overlap="psa1_overlap", shake=2.0, hz=24.0,
-                             decay=25.0, reach=0.2, strike=0.65, knock=0.14, effects=[STICKER_SLAP, bits])
-        for v, bits in [
-            ("a", fx("bits_sink", "impact", "free", 0.5, 320.0, count=12, size=24.0, spread=60.0, cone=0.0, color=ACID, color2=NIGHT)),
-            ("b", fx("bits_rows", "impact", "free", 0.5, 320.0, count=4, size=18.0, spread=60.0, cone=0.0, color=ACID, color2=NIGHT)),
-            ("c", fx("bits_rush", "impact", "free", 0.5, 320.0, count=12, size=18.0, spread=46.0, cone=0.0, color=ACID, color2=NIGHT)),
-        ]
-    } | {
-        ("gain_ram", v): ev("ram_gain_bits", "fx_beat", i=60, s=190, overlap="psa1_overlap", effects=[bits])
-        for v, bits in [
-            ("a", fx("bits_sink", "impact", "free", 0.0, 340.0, count=10, size=20.0, spread=50.0, cone=0.0, color=ACID, color2=NIGHT)),
-            ("b", fx("bits_rows", "impact", "free", 0.0, 340.0, count=3, size=20.0, spread=50.0, cone=0.0, color=ACID, color2=NIGHT)),
-            ("c", fx("bits_rush", "impact", "free", 0.0, 340.0, count=10, size=20.0, spread=40.0, cone=0.0, color=ACID, color2=NIGHT)),
-        ]
+        # the sticker slaps ON the target wedge and holds through the play; its cells (its own colours) take over in the
+        # 135 ms overlap (psa1_overlap) and sink into the wedge
+        ("card_play", "a"): ev("card_slap_ring", "fx_beat", a=90, i=50, s=160, overlap="psa1_overlap", shake=2.0, hz=24.0,
+                               decay=25.0, reach=0.2, strike=0.65, knock=0.14, effects=[
+            STICKER_SLAP, fx("bits_sink", "settle", "free", 1.0, 135.0, "at", 8, 28.0, 60.0, 0.0, color=STICKER, color2=NIGHT)]),
+        ("gain_ram", "a"): bits("ram_gain_bits", "fx_beat", 60, 190, 8, 26.0, 50.0, ACID, length=340.0, overlap="psa1_overlap"),
+        ("take_us", "a"): bits("pcn2_bits_fly", "fx_beat", 60, 240, 10, 26.0, 70.0, ACID),
+        ("reward_bits", "a"): bits("market_fly", "fx_beat", 60, 240, 6, 24.0, 60.0, ACID),
+        ("room_bits", "a"): bits("bits_flight", "fx_beat", 60, 240, 8, 24.0, 60.0, ACID),
+        ("credits_flight", "a"): bits("home_number_fly", "fx_beat", 40, 260, 6, 22.0, 50.0, PAPER),
     }),
 }
 

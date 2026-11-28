@@ -201,3 +201,142 @@ func test_skip_completes_and_puts_nodes_back() -> void:
 
 func _k(fam: Script, name: String) -> Variant:
 	return fam.get_script_constant_map()[name]
+
+
+# ---- FX3-B: the winners are the defaults, every event is configured, the listed fixes hold ----
+
+const EVENTS_B := {
+	"pen_draw_on": ["route", "threat_route", "ring", "outline", "x_mark", "strike", "chain_link", "reach_hatch", "legal_cells", "frame_select", "ink_over_pencil"],
+	"code_bits": ["card_play", "gain_ram", "take_us", "reward_bits", "room_bits", "credits_flight"],
+	"number_pop": ["damage", "hp_dip", "credits_count", "charge_tick", "hud_tag", "heat_rail", "raid_hit", "counter"],
+	"press_in": ["send_it", "deploy", "verb", "chip", "continue", "menu_chip"],
+}
+
+
+func test_the_winner_is_the_default_and_every_event_is_there() -> void:
+	for fam in families:
+		var name: String = _k(fam, "FAMILY")
+		assert_eq(_k(fam, "VARIANTS"), [&"a"], "%s keeps only the winner" % name)
+		assert_eq(fam.call("data").get("variant"), &"a", "%s default" % name)
+		var ev: Array = []
+		for e in _k(fam, "EVENTS"):
+			ev.append(String(e))
+		assert_eq(ev, EVENTS_B[name], "%s events" % name)
+		assert_eq((fam.call("data").get("options") as Array).size(), ev.size(), "%s: nothing but the winner's events in the config" % name)
+
+
+func test_number_reads_by_130_ms_and_the_whole_is_short() -> void:
+	for event in FxFamNumberPop.EVENTS:
+		var ctx: Dictionary = _ctx(2)
+		var p: Dictionary = FxFamNumberPop.plan(event, ctx)
+		assert_true(float(p["total"]) <= 0.3 + EPS, "%s whole <= 300 ms" % event)
+		var t: float = FxFamNumberPop.NUMBER_READ_MS / 1000.0
+		var main: Dictionary = {}
+		for pr in FxFamNumberPop.frame(p, t, ctx):
+			if pr["k"] == &"text" and pr["s"] == "9" and Color(pr["c"]).a >= 0.999:
+				main = pr
+		assert_false(main.is_empty(), "%s: the new number is whole by 130 ms" % event)
+		if not main.is_empty():
+			assert_true(absf(float(main["sc"]) - 1.0) <= 0.13, "%s: at its own size by 130 ms (%.2f)" % [event, main["sc"]])
+		# the change is drawn big (its own size is more than half the number's)
+		var mid: Array = FxFamNumberPop.frame(p, float(p["a"]) + 0.02, ctx)
+		var delta_sc: float = 0.0
+		for pr in mid:
+			if pr["k"] == &"text" and pr["s"] == "-3":
+				delta_sc = float(pr["sc"])
+		assert_true(delta_sc >= 0.8, "%s: the change reads big" % event)
+		# the old number lingers as a ghost after the contact
+		var ghost: bool = false
+		for pr in mid:
+			if pr["k"] == &"text" and pr["s"] == "12" and Color(pr["c"]).a > 0.0 and Color(pr["c"]).a < 0.5:
+				ghost = true
+		assert_true(ghost, "%s: ghost of the old number" % event)
+
+
+func test_card_play_sticker_holds_on_the_target_and_bits_run_in_the_overlap() -> void:
+	var ctx: Dictionary = _ctx(8)
+	var p: Dictionary = FxFamCodeBits.plan(&"card_play", ctx)
+	var slap: Dictionary = {}
+	var bits: Dictionary = {}
+	for f in p["fx"]:
+		if f["kind"] == &"sticker_slap":
+			slap = f
+		else:
+			bits = f
+	assert_almost_eq(float(slap["t0"]) + float(slap["dur"]), float(p["total"]), EPS, "the sticker holds through the whole play")
+	assert_almost_eq(float(bits["t0"]), float(p["total"]), EPS, "the bits start as the play ends")
+	assert_true(float(bits["t0"]) + float(bits["dur"]) <= float(p["end"]) + EPS, "the bits end inside the overlap")
+	assert_almost_eq(float(p["end"]) - float(p["total"]), 0.135, 0.002, "the overlap is 135 ms")
+	assert_lt(int(bits["count"]), 12, "fewer than 12 cells")
+	# the bits are one glyph size and the cells carry the sticker's colours with a die-cut edge
+	var seen: Dictionary = {}
+	var cells: int = 0
+	var rim: int = 0
+	for k in 12:
+		var t: float = float(bits["t0"]) + float(bits["dur"]) * (k + 0.5) / 12.0
+		for pr in FxFamCodeBits.frame(p, t, ctx):
+			if pr["k"] == &"text" and pr["s"] in ["0", "1"]:
+				seen[int(pr["px"])] = true
+			if pr["k"] == &"rect":
+				cells += 1
+				if Color(pr["c"]).is_equal_approx(Palette.WHITE_HOT):
+					rim += 1
+	assert_eq(seen.size(), 1, "all glyphs one size")
+	assert_gt(cells, 0, "cells are drawn")
+	assert_gt(rim, 0, "cells have a die-cut edge")
+	var d: FxEffectData = bits["data"]
+	assert_true(d.size_px >= 26.0, "bigger glyphs")
+
+
+func test_press_slap_is_visible_and_chips_are_flash_only() -> void:
+	var ctx: Dictionary = _ctx(3)
+	ctx["at"] = Vector2(300, 300)
+	var p: Dictionary = FxFamPressIn.plan(&"send_it", ctx)
+	var t: float = float(p["a"]) + float(p["h"]) + float(p["i"]) * 0.5
+	var kinds: Dictionary = {}
+	var dark_rim: bool = false
+	for pr in FxFamPressIn.frame(p, t, ctx):
+		kinds[pr["k"]] = true
+		if pr["k"] == &"line" and Color(pr["c"]).is_equal_approx(Color(Palette.NIGHT_STREET, Color(pr["c"]).a)):
+			dark_rim = true
+	assert_true(dark_rim, "the white slap outline has a dark rim (shows on dark and on paper)")
+	assert_true(kinds.has(&"rect"), "paper shadow on the impact")
+	var late: Array = FxFamPressIn.frame(p, float(p["a"]) + float(p["h"]) + (float(p["i"]) + float(p["s"])) * 0.5, ctx)
+	var peel: bool = false
+	for pr in late:
+		if pr["k"] == &"poly":
+			peel = true
+	assert_true(peel, "a corner peels on the spring-back")
+	for event in [&"chip", &"continue", &"menu_chip"]:
+		var pc: Dictionary = FxFamPressIn.plan(event, ctx)
+		for k in SAMPLES + 1:
+			for pr in FxFamPressIn.frame(pc, float(pc["end"]) * k / SAMPLES, ctx):
+				assert_true(pr["k"] == &"line", "%s is the flash only" % event)
+	var d: FxEffectData = FxFamPrims.data(p["fx"][0])
+	assert_true(d.size_px <= 6.0, "tape ticks are short")
+
+
+func test_pen_marks_have_grain_and_the_x_has_two_strokes() -> void:
+	var ctx: Dictionary = _ctx(4)
+	ctx["path"] = PackedVector2Array([Vector2(100, 100), Vector2(220, 130), Vector2(340, 100), Vector2(460, 150)])
+	var p: Dictionary = FxFamPenDrawOn.plan(&"route", ctx)
+	var held: Array = FxFamPenDrawOn.frame(p, float(p["end"]), ctx)
+	var alphas: Dictionary = {}
+	for pr in held:
+		if pr["k"] == &"line":
+			alphas[snappedf(Color(pr["c"]).a, 0.01)] = true
+	assert_gt(alphas.size(), 2, "dry patches: the wax does not cover evenly")
+	var segs: int = 0
+	var full: PackedVector2Array = FxFamPenDrawOn.strokes(p["fx"][0], ctx)[0]
+	for pr in held:
+		if pr["k"] == &"line" and (pr["pts"] as PackedVector2Array).size() == 2 and float(pr["w"]) > 4.0:
+			segs += 1
+	assert_lt(segs, full.size() * 2, "broken coverage: some of the line is skipped")
+	var x: Dictionary = FxFamPenDrawOn.plan(&"x_mark", ctx)
+	assert_eq(FxFamPenDrawOn.strokes(x["fx"][0], ctx).size(), 2, "an X is two strokes")
+	var ring: Dictionary = FxFamPenDrawOn.plan(&"ring", ctx)
+	var ring_line: PackedVector2Array = FxFamPenDrawOn.strokes(ring["fx"][0], ctx)[0]
+	var plain: PackedVector2Array = FxFamPenDrawOn.ring_line(ring["fx"][0], PackedVector2Array(POLY), ctx["at"], 0.0, 0.0, 2.4)
+	assert_gt(ring_line.size(), plain.size(), "the ring overshoots its start and the tail is in the held mark")
+	var th: Dictionary = FxFamPenDrawOn.plan(&"threat_route", ctx)
+	assert_gt(FxFamPenDrawOn.strokes(th["fx"][0], ctx).size(), 1, "the threat route is dashed")
