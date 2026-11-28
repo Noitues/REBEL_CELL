@@ -17050,3 +17050,25 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
   placement, execution, etc)". Route (coordinator): FX0 inventory of every combat interaction and raid phase with captures of today's
   effect (build); the effect look kit designed by art-pass (ART-FX1, as ART-NB1: kit + seams); build wires it per group and sends each
   group's sheet to art-pass and the designer.
+
+### FX1a (2026-11-28): combat effects language + four key events (ART-FX1; designer 2026-11-28 "higher quality animations and effects")
+- **Kit.** `FxKit.play(event_id, ctx, host[, own_input]) -> FxPlayer` (null = motion off: the caller shows the end state). Pure plan
+  `FxKit.plan(id, ctx)`; clocks `body_t` (frozen by the hit-stop) / real; `shake_at`, `body_offset`, `drawn_u` (drawn media step "on
+  twos", 12 fps, with a line boil). Effect set (FxDrawKit): spray_burst, pen_slash, scribble, sticker_slap, sticker_peel, bits_shatter,
+  ink_stamp, paper_tear, glow_pop, plus lunge and poly_flash bodies. Context from the real view: FxFightCtx.of_beat / of_card.
+- **Config.** content/config/fx/fx_combat.tres (FxConfigData): weight tiers fx_whisper / fx_beat / fx_punch / fx_moment (the
+  ANIMATION_PHILOSOPHY draft's caps: length, hit-stop, shake px + settle time, debris, drawn fps, boil) and per event the anticipation /
+  hit-stop / impact / settle ms, phase easings, shake px / Hz / decay and its effects. Ids carry `fx_` (ContentRegistry ids are global).
+  Approved philosophy numbers swap in there without code. The tier table supersedes VfxTier's 2 / 4 px shake caps for these events
+  (Punch 8 px, hit-stop 80 ms): Q for the designer with the philosophy approval.
+- **Budget (never lengthens a step).** Each event fits its step's ui_motion seconds at the current speed and the seconds the SEND IT
+  schedule gave the beat (psa1_overlap 0.45, psa1_budget 3.0 squeeze it further): attack 0.55 s (psa1_attack: 150 + 60 hit-stop + 110
+  + 230 ms), hit 0.30 (psa1_hit: 50 + 50 + 80 + 120), shield 0.30 of 0.45 (psa1_shield; Beat cap 300 ms), shatter 0.40 (psa1_shatter:
+  70 + 60 + 100 + 170), card play 0.30 (card_slap_ring, unused until now: 90 + 0 + 50 + 160). Tiers: attack / hit / shatter Punch,
+  shield / card play Beat. Skip: one press completes (MotionSkip; passive under BFightPlay, own input for the card play); the shaken
+  view always goes home. Seeds: hash of the beat (kind, src, tgt, trace index) or the card (hand index, target).
+- **Seams (not applied; build wires them):** docs/handoff/art_fx1/FX1a_seams.patch: BFightPlay starts the kit for attack / hit /
+  shield / shatter beats (its own drawing steps aside), BFightView slaps the card on press_card / click_wedge before the intent and
+  keeps FxPlayer children across a rebuild. Captures D:/rc_tmp/critic/fx/fx1a/ (lab tools/art_pipeline/fx_lab/, fx_capture.py).
+- Open: block (CB30.7) and the other PSA1 kinds keep today's drawing; the shield tape is paper for every side (corp seals could go
+  holo per the philosophy's "corp moves like holograms": designer).
