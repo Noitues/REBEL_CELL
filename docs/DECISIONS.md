@@ -17206,3 +17206,21 @@ Round pz2a (branch port-b/pz2a, from 2dc5ed7d0). Brief docs/handoff/playtest/bri
 - Not done here (later slices): wall dissolve, pen / stickers on 3D rooms, the ground cut in front of the under section (S5: the
   under layer is built but the city's ground still lids it), per-lot grade (the kit is flat at the first lot's grade), neon of the
   replaced prisms (still planned by the city), the ink pass, room life animation ticks.
+## 2026-11-28 NB2: closed-notebook cover composition (designer items 2.2-2.4)
+NB2: `NotebookCover.LABEL_TOP_K` 0.14 -> 0.055 (a thin marble band above the title box; box size unchanged); the lettered title sits in the box's upper part (`TITLE_Y_K` 0.30, big book 0.28, via `title_baseline_y` / `title_band`); a parked book shows `parked_visible_h(cover_h, h_mul)` = band + 80 % of the box (`PARK_BOX_SHARE`), never the box bottom (strips: ROSTER dock 92x112 -> 34 px, SLAP STACK shop 360x222 -> 66 px, fight 752x99 -> 30 px, ARCHIVE door 72x34 -> 11 px; hosts use the helper). Pieces already keep clear of the label, so none touches the word (test_nb2_notebook_cover, 8 seeds x both book sizes). The one-line `ClosedNotebook` change that places the word with `title_baseline_y` is a seam for build (docs/handoff/art_nb2/NB2_seam.patch); until it lands the word sits at its old 0.42 height. Sheet D:/rc_tmp/critic/ui/nb2/nb2_sheet.png (NB1W | NB2, full and parked strip, host sizes; standalone ClosedNotebooks, not whole screens).
+
+## 2026-11-28 Designer: the netrun is the final stretch of real street before the target
+Designer 2026-11-28 (on the PZ2A sheet and the compact-block vs camera-follows question): "Let's make the net run just the final piece
+of street before the target, not the whole length of it. I don't want to fabricate a false facade or building storefront. I am ok with
+distance between columns of netrun nodes. I am ok with distance between things. I am ok with an initial full netrun camera look, but then
+a focus in on the current and next set of nodes as a closer zoom camera framing."
+Ruling:
+- The netrun uses only the last lots of the street that lead up to the target (not the whole street run); the target / boss room sits at
+  its end. Default (coordinator): one lot per netrun column (layer), so the run spans as many lots as the netrun has columns.
+- Only real city buildings: the netrun's rooms are cut into the real buildings on those lots (storeys + underground). No invented
+  facades, shop fronts or host buildings (NetrunKitInput's invented frontage is not used on the game path).
+- Gaps between columns and between buildings are fine (real spacing).
+- Camera: on arrival one overview framing of the whole netrun, then a closer framing on the current column and the next column of
+  nodes, moving along as the player advances.
+- Rooms of a column still sit in their row order so the pen links never cross (PNB1 rule); room placement changes as needed (rules).
+Supersedes the compact-block option (A) and the follow-only option (B) of the PZ2A question. Built in PZ2B.

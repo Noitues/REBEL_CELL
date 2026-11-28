@@ -85,7 +85,17 @@ const CORNER_R_K := 0.045
 ## like nb_ref_1).
 const LABEL_W_K := 0.76
 const LABEL_H_K := 0.27
-const LABEL_TOP_K := 0.14
+## NB2: the box sits higher still: a thin band of black marble (about 5.5 % of the cover height) above it, so a book parked at the
+## bottom of the screen shows band + title box + the large title (designer 2026-11-28 2.2-2.4).
+const LABEL_TOP_K := 0.055
+## NB2: the lettered title's centre, as a share of the label's height from its top (the upper part of the box; big book: its lines
+## sit below). The host (`ClosedNotebook`) places the word with `title_baseline_y`.
+const TITLE_Y_K := 0.3
+const TITLE_Y_BIG_K := 0.28
+## NB2: the baseline sits this share of the font size below the word's centre.
+const TITLE_BASE_K := 0.36
+## NB2: a parked book shows the top of the cover down to this share of the label box (the box bottom is never visible).
+const PARK_BOX_SHARE := 0.8
 ## The centred label of the build's notebook (NotebookLook cover_label_share) the generated cover leaves clear (the big
 ## book's taller label: pass `label_h_mul`).
 const BAKED_LABEL_SHARE := Vector2(0.78, 0.3)
@@ -186,7 +196,10 @@ static func _charge(groups: Array[Dictionary], grp: StringName, area: float) -> 
 ## The hole pass: its grid, the biggest bare patch left alone (cells) and the most pieces it adds.
 const HOLE_GRID := Vector2i(16, 20)
 const HOLE_MAX := 7
-const HOLE_PASSES := 14
+const HOLE_PASSES := 24
+## NB2b: the last-resort image of the hole pass shrinks by HOLE_FIT_STEP per try (down to HOLE_FIT_MIN of its size) to fit a thin strip.
+const HOLE_FIT_STEP := 0.85
+const HOLE_FIT_MIN := 0.45
 const SPLATS := 5
 const SCUFFS := 36
 const LABEL_MARGIN := 4.0
@@ -297,6 +310,24 @@ static func label_for(p_size: Vector2, p_baked: bool = false, h_mul: float = 1.0
 	return Rect2(sp + (bw - w) * 0.5, p_size.y * LABEL_TOP_K, w, p_size.y * LABEL_H_K * h_mul)
 
 
+## NB2: the baseline y of the lettered title of `px` size in `label` (the cover's label, host px).
+static func title_baseline_y(label: Rect2, px: float, big: bool = false) -> float:
+	return label.position.y + label.size.y * (TITLE_Y_BIG_K if big else TITLE_Y_K) + px * TITLE_BASE_K
+
+
+## NB2: the vertical extent (top, bottom) the lettered title's glyphs take, about its centre +- TITLE_BASE_K * px.
+static func title_band(label: Rect2, px: float, big: bool = false) -> Vector2:
+	var c: float = label.position.y + label.size.y * (TITLE_Y_BIG_K if big else TITLE_Y_K)
+	return Vector2(c - px * TITLE_BASE_K, c + px * TITLE_BASE_K)
+
+
+## NB2: how much of a cover of height `cover_h` a book parked at the bottom of the screen shows: the marble band and
+## PARK_BOX_SHARE of the title box (always short of the box's bottom edge).
+static func parked_visible_h(cover_h: float, h_mul: float = 1.0) -> float:
+	var lab: Rect2 = label_for(Vector2(1.0, cover_h), true, h_mul)
+	return lab.position.y + lab.size.y * PARK_BOX_SHARE
+
+
 ## The layout: one Dictionary per element (kind, grp, pos, rot, s, col, col2, text, motif, rect (its bounding box), key, sd).
 func elements() -> Array[Dictionary]:
 	return _elems
@@ -386,7 +417,7 @@ static func _fill_holes(out: Array[Dictionary], rects: Array[Rect2], p_seed: int
 		for gx in HOLE_GRID.x:
 			for gy in HOLE_GRID.y:
 				var cell := Rect2(p_size.x * float(gx) / float(HOLE_GRID.x), p_size.y * float(gy) / float(HOLE_GRID.y), p_size.x / float(HOLE_GRID.x), p_size.y / float(HOLE_GRID.y))
-				if cell.intersects(keep) or not front.intersects(cell) or skip.has(Vector2i(gx, gy)):
+				if cell.intersects(keep.grow(-LABEL_MARGIN * u)) or not front.intersects(cell) or skip.has(Vector2i(gx, gy)):
 					continue
 				var hit: bool = false
 				for e in out:
@@ -445,6 +476,16 @@ static func _fill_holes(out: Array[Dictionary], rects: Array[Rect2], p_seed: int
 			var half: Vector2 = _half_extent(spec["box"], spec["rot"])
 			var pos := Vector2(clampf(mid.x, front.position.x + half.x, front.end.x - half.x), clampf(mid.y, front.position.y + half.y, front.end.y - half.y))
 			var r := Rect2(pos - half, half * 2.0)
+			if float(entry[1]) < 0.0:
+				# NB2b: the thin band above the (higher) label and the strips beside it are narrower than a small image: it shrinks to fit
+				var fit: float = 1.0
+				while r.intersects(keep) and fit > HOLE_FIT_MIN:
+					fit *= HOLE_FIT_STEP
+					spec["s"] = float(spec["s"]) * HOLE_FIT_STEP
+					spec["box"] = (spec["box"] as Vector2) * HOLE_FIT_STEP
+					half = _half_extent(spec["box"], spec["rot"])
+					pos = Vector2(clampf(mid.x, front.position.x + half.x, front.end.x - half.x), clampf(mid.y, front.position.y + half.y, front.end.y - half.y))
+					r = Rect2(pos - half, half * 2.0)
 			if r.intersects(keep):
 				continue
 			spec["pos"] = pos
