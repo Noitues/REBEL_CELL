@@ -306,7 +306,7 @@ static func blend(a: CityIsoCamera, b: CityIsoCamera, k: float) -> CityIsoCamera
 	return out
 
 
-## PZ2B: eases the city's camera to `to` (MotionSkip lands it; `now` or no motion: at once).
+## PZ2B: eases the city's camera to `to` (MotionSkip lands it); `now` or no motion: `to` at once, seated by the caller.
 func glide(to: CityIsoCamera, now: bool = false) -> void:
 	if to == null:
 		return
@@ -315,7 +315,7 @@ func glide(to: CityIsoCamera, now: bool = false) -> void:
 	cam_to = to
 	glide_k = -1.0 if now or Motion.seconds(GLIDE_MOTION) <= 0.0 else 0.0
 	MotionSkip.register_passive(self)
-	if city != null:
+	if city != null and glide_k >= 0.0:  # `now`: the caller seats the camera (the jack-in dive ends on it)
 		city.set_iso(cam_now())
 
 

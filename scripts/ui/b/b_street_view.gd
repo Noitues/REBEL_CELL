@@ -120,6 +120,13 @@ var stage_lay: Dictionary = {}
 var _card_seen := Rect2()
 var _card_raw := Rect2()
 var _dock_key: String = ""  # R2b: the rooms and card the hover card was last docked for
+## PZ2B (zr_pz2_on; designer 2026-11-28, the netrun on the final stretch of real street): the netrun lot built into the
+## street's own city (CityNetrunLot on the run's columns), its build key, the layer its focus framing is on (-2: the
+## arrival's overview), and whether its camera glide ran last frame (the rooms' rects follow when it lands).
+var lot: CityNetrunLot = null
+var _lot_key: String = ""
+var _lot_cur: int = -2
+var _lot_gliding: bool = false
 
 
 func _ready() -> void:
@@ -212,6 +219,7 @@ func release_city() -> void:
 	if plate != null and is_instance_valid(plate):
 		plate.clear()
 	_plate_key = ""
+	_drop_lot()
 	if _city.zoom_street != null:
 		_city.zoom_street.set_flatten({})
 		_city.zoom_street.dive_hide = false
@@ -312,6 +320,11 @@ func _lay_room_cam() -> void:
 
 func _process(_d: float) -> void:
 	_lay_room_cam()
+	if lot != null and is_instance_valid(lot):
+		var g: bool = lot.motion_running()
+		if _lot_gliding and not g:
+			_place()  # PZ2B: the focus framing landed: the rooms' rects and the pen follow it
+		_lot_gliding = g
 	_fade_snap(_d)
 	if not zooming() and _city != null and _city.zoom_street != null and _city.zoom_street.dive_hide:
 		# PZ1: the jack-out's dive back gives the corridor's buildings back before the map's picture comes over it
@@ -463,7 +476,9 @@ func _place() -> void:
 			pose = frontage.get("cam", null)
 		in_street = pose != null
 		cam = pose if pose != null else BStreetStage.city_camera(cfg, _poly, s, rooms, _focus, vs, safe, ground)
-		if motion != null and in_street:
+		if in_street and _sync_lot(s, vs):
+			cam = lot.cam_now()  # PZ2B: the lot's overview / focus framing (its glide drives the city's camera)
+		elif motion != null and in_street:
 			cam = motion.framed(cam, rooms)  # art lane B: the framing of the street camera's move (node zoom, combat pose)
 		if _city != null:
 			# The city renders at art's reference width (its zoom bands are px per BU at 1920 wide), scaled to the view.
@@ -507,6 +522,7 @@ func _place() -> void:
 				var node: StreetNodeState = n
 				_rects[node.id] = BStreetStage.schematic_rect(safe, li, node.row, _focus)
 	_place_stage(s)
+	_lot_rects(s)
 	if _web != null:
 		_web.visible = not zooming()
 		if motion != null:
@@ -721,6 +737,97 @@ func _place_stage(s: StreetState) -> void:
 			cine.relay()
 		else:
 			_stage_tex.modulate.a = 0.0
+
+
+## PZ2B: true when the netrun lot draws the street (zr_pz2_on, built on this street's run).
+func lot_active() -> bool:
+	return lot != null and is_instance_valid(lot) and CityView3D.CONFIG.zr_pz2_on
+
+
+## PZ2B (zr_pz2_on): builds the netrun lot of this street into its city once (CityNetrunLot on NetrunLotSlice of the run's
+## final-stretch columns; the city's map is in final-stretch mode with the flag on, BCitySource.map_for) and keeps its
+## framing: the overview of every column from the street's arrival until the dive lands, then the focus framing on the
+## current and the next column, eased along the street as the player advances (on a room clear or pick). False when the
+## lot does not draw this street (flag off, no drawn city, no columns).
+func _sync_lot(s: StreetState, vs: Vector2) -> bool:
+	var cfg: CityConfig = CityView3D.CONFIG
+	if not cfg.zr_pz2_on or _city == null or _city.model == null or run.is_empty() or not run.has("columns") or gs.city == null:
+		_drop_lot()
+		return false
+	var key: String = "%s/%d/%d/%d" % [String(run.get("run_id", "")), s.seed, s.st, s.layers.size()]
+	var rvs: Vector2 = vs * (BStreetStage.REF_VIEW.x / maxf(vs.x, 1.0))  # the city renders at the reference width
+	if lot == null or not is_instance_valid(lot) or key != _lot_key:
+		_drop_lot()
+		var recs: Dictionary = {}
+		for nd in s.nodes():
+			recs[nd.id] = gs.room_lot(nd.id)
+		var def3d: NetrunKit3dDef = CityNetrunLot.game_def()
+		var kit: NetrunKitDef = load(NetrunKitDef.CONTENT_PATH) as NetrunKitDef
+		var built: Dictionary = NetrunLotSlice.from_run(cfg, kit, def3d, run, s, recs, _city.model, gs.city.city_seed)
+		if built.is_empty():
+			return false
+		lot = CityNetrunLot.new()
+		lot.build(_city, built, def3d, run["columns"])
+		lot.set_meta(&"expect", built["expect"])
+		_city.add_child(lot)
+		_lot_key = key
+		_lot_cur = -2
+		lot.glide(CityNetrunLot.overview_cam(cfg, lot.frame, (def3d.slice as Dictionary).get("rooms", []), lot.spans, rvs), true)
+	if not zooming() and _zoomed_street == "%d/%d/%d" % [s.seed, s.st, s.layers.size()]:
+		var cur: int = BStreetStage.cur_layer(s)
+		if cur != _lot_cur:
+			_lot_cur = cur
+			lot.glide(CityNetrunLot.focus_cam(cfg, lot.frame, (lot.def3d.slice as Dictionary).get("rooms", []), lot.spans, cur, rvs))
+	return true
+
+
+## PZ2B: the netrun lot leaves the street's city (its hidden prisms and look given back).
+func _drop_lot() -> void:
+	if lot != null and is_instance_valid(lot):
+		if lot.get_parent() != null:
+			lot.get_parent().remove_child(lot)
+		lot.queue_free()
+	lot = null
+	_lot_key = ""
+	_lot_cur = -2
+	_lot_gliding = false
+
+
+## PZ2B: with the lot drawing the street, the rooms' rects (clicks, pen, hover) are the kit rooms' faces (the slice's
+## expected rooms, stage m, on the facade) through the city's camera, and the stage's picture stays off.
+func _lot_rects(s: StreetState) -> void:
+	if not lot_active() or _city == null:
+		return
+	if _stage_tex != null:
+		_stage_tex.visible = false
+	if _tex != null:
+		_tex.visible = true
+	var ex: Dictionary = lot.get_meta(&"expect", {})
+	var px: Callable = _px_fn()
+	_rects.clear()
+	_feet.clear()
+	_open.clear()
+	_quads.clear()
+	for nd in s.nodes():
+		if not ex.has(nd.id):
+			continue
+		var r: Rect2 = ex[nd.id]
+		var q := PackedVector2Array()
+		for c: Vector2 in [Vector2(r.position.x, r.end.y), r.end, Vector2(r.end.x, r.position.y), r.position]:
+			var p: Vector2 = px.call(lot.frame.to_world(Vector3(c.x, c.y, 0.0)))
+			if p == Vector2.INF:
+				break
+			q.append(p)
+		if q.size() != 4:
+			continue
+		var rr: Rect2 = quad_rect(q)
+		if not rr.has_area():
+			continue
+		_rects[nd.id] = rr
+		_open[nd.id] = rr
+		_quads[nd.id] = q
+		_feet[nd.id] = q
+	_street_px = PackedVector2Array()
 
 
 ## PCN1: true while the netrun plate is (partly) off: the arrival or the departure plays, or the departure has dissolved it.
@@ -1142,7 +1249,7 @@ func _sync_rooms3d() -> void:
 	if rooms3d == null:
 		return
 	var s: StreetState = gs.c.street if gs != null else null
-	if s == null or (zooming() and not CityView3D.CONFIG.zr_mo_dive_street_look) or not look_3d():  # art lane B: the dive in the street look
+	if s == null or (zooming() and not CityView3D.CONFIG.zr_mo_dive_street_look) or not look_3d() or lot_active():  # art lane B: the dive in the street look; PZ2B: the kit draws the rooms
 		rooms3d.clear()
 		if plate != null:
 			plate.clear()
@@ -1335,7 +1442,7 @@ func _sync_rooms3d() -> void:
 func _sync_plate(list: Array[Dictionary]) -> void:
 	if plate == null:
 		return
-	if run.is_empty() or frontage.is_empty() or not frontage.has("mid"):
+	if run.is_empty() or frontage.is_empty() or not frontage.has("mid") or lot_active():  # PZ2B: the kit is the street (no shop band)
 		plate.clear()
 		_plate_key = ""
 		return
@@ -1476,6 +1583,8 @@ func _flat_keys() -> Dictionary:
 	var keys: Dictionary = BStreetStage.foreground_keys(cfg, frontage, _city.model.prisms, cfg.zr_net_flat_margin_lots, not run.is_empty())
 	if not run.is_empty():
 		keys.merge(BStreetStage.near_keys(_city.model.prisms, (run.get("near_side", {}) as Dictionary).get("cells", [])))
+	if lot_active():
+		keys.merge(CityNetrunLot.foreground(cfg, lot.frame, _city.model.prisms, lot.win))  # PZ2B: nothing between the lot camera and the run
 	return keys
 
 
