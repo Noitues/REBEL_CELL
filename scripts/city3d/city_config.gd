@@ -2633,6 +2633,17 @@ func tier_for(city_quality: int) -> int:
 ## at each switch (the landing, the dive back's start) the last picture dissolves into the new over this share of
 ## pcn1_land_hold. 0: the switch at once.
 @export var zr_pz_look_fade_k: float = 0.5
+## PZ1c (perf): while the dive plays, the occluder classes are recomputed when the eye moves by this share of its distance (or
+## the distance changes by it, or the heading by a degree), not every half BU: the far-back eye's frames reuse one set, the
+## hidden set (and the chunk rebuilds and road it drives) changes in steps. 0: every half BU (PCN1).
+@export var zr_pz_key_k: float = 0.05
+## PZ1c (perf): while the dive plays, the occluder classes read only the prisms near the eye and within this many lots of the
+## street (the corridor hide covers the rest of the line of sight; a whole-strip read from the map's far-back eye took 0.4-0.65 s).
+## 0: the whole strip.
+@export var zr_pz_classify_lots: float = 8.0
+## PZ1c (perf): the dive draws the city's buildings at the landed street's LOD level throughout (no LOD swap of every chunk
+## mid-dive, which stalled 0.5-0.8 s per swap, and the street's detail is there before it lands).
+@export var zr_pz_lod_lock: bool = true
 @export var zr_mm_over_lift_bu: float = 1.0
 @export var zr_mm_gain: float = 2.4
 ## B-106 pass 2: the marks float `zr_mm_float_bu` over the ground (over the roofs, as the advance plate's lime grid), so the

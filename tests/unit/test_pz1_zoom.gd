@@ -164,3 +164,53 @@ func test_the_blend_ends_are_the_two_sets() -> void:
 				worst = maxf(worst, absf(float(amt[n]) - float(last[n])))
 		last = amt
 	assert_lt(worst, 0.021, "a building's melt jumps")
+
+
+## PZ1c: a city of 60 x 60 lots of prisms (some 2 x 2), deterministic.
+func _prisms() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for k in 3600:
+		var lx: int = (k % 60) * 2
+		var ly: int = (k / 60) * 2
+		var size: int = 2 if k % 7 == 0 else 1
+		var centre := Vector2((float(lx) + float(size) * 0.5) * _cfg.lot_bu, (float(ly) + float(size) * 0.5) * _cfg.lot_bu)
+		var half: float = float(size) * _cfg.lot_bu * 0.45
+		var poly := PackedVector2Array([centre + Vector2(-half, -half), centre + Vector2(half, -half), centre + Vector2(half, half),
+			centre + Vector2(-half, half)])
+		out.append({"poly": poly, "y0": 0.0, "h": 20.0 + float((k * 37) % 90), "taper": 1.0, "centre": centre,
+			"cell": Rect2i(lx, ly, size, size), "key": 1000 + k})
+	return out
+
+
+func test_the_strip_offers_every_prism_near_the_segment() -> void:
+	var prisms := _prisms()
+	var grid := CityPrismGrid.build(_cfg, prisms)
+	var a := Vector2(3.0, 100.0) * _cfg.lot_bu
+	var b := Vector2(80.0, 20.0) * _cfg.lot_bu
+	for r: float in [10.0, 60.0, 300.0]:
+		var got := {}
+		for n: int in grid.near_segment(a, b, r):
+			got[n] = true
+		for n in prisms.size():
+			var c: Vector2 = prisms[n]["centre"]
+			if c.distance_to(Geometry2D.get_closest_point_to_segment(c, a, b)) <= r:
+				assert_true(got.has(n), "prism %d within %.0f of the segment is offered" % [n, r])
+		assert_lt(got.size(), prisms.size(), "the strip is not the whole city")
+
+
+func test_classify_from_a_far_eye_reads_the_strip_with_the_same_marks() -> void:
+	var prisms := _prisms()
+	var grid := CityPrismGrid.build(_cfg, prisms)
+	var focus := Vector3(60.0 * _cfg.lot_bu, 0.0, 60.0 * _cfg.lot_bu)
+	for setup: Array in [[Vector2(-1.0, -0.8), 0.0], [Vector2(0.3, 1.0), 4.0], [Vector2(1.0, 0.0), -3.0]]:
+		var dir := (setup[0] as Vector2).normalized()
+		var e2 := Vector2(focus.x, focus.z) - dir * 50.0 * _cfg.lot_bu
+		var eye := Vector3(e2.x, 900.0, e2.y)
+		var look := dir.rotated(deg_to_rad(float(setup[1])))  # the look a few degrees off the eye-to-focus line
+		var full := CityZoomOcclude.classify(_cfg, prisms, eye, look, focus, {1000 + 1830: true}, 12.0)
+		var fast := CityZoomOcclude.classify(_cfg, prisms, eye, look, focus, {1000 + 1830: true}, 12.0, grid)
+		assert_false(full.is_empty(), "the far eye marks prisms")
+		assert_eq(fast.keys(), full.keys(), "the same prisms in the same order")
+		for n: int in full:
+			assert_eq(int(fast[n]["treat"]), int(full[n]["treat"]), "prism %d treatment" % n)
+			assert_eq(int(fast[n]["cls"]), int(full[n]["cls"]), "prism %d class" % n)

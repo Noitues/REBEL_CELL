@@ -94,6 +94,11 @@ func start(p_view: CityView3D, p_lot: Vector2i, p_final: CityIsoCamera = null, p
 	if view.zoom_street != null:
 		view.zoom_street.dive_hide = true  # PCN1: the buildings between the camera and the street are hidden for the whole dive
 	_melt(0.0)
+	if map_cam != null and view.cfg.zr_pz_on and view.cfg.zr_pz_lod_lock:
+		view.building_lod_lock = CityLod.building_lod(view.cfg, final_cam.ortho)  # PZ1c: no LOD swap mid-dive
+	if map_cam != null and view.cfg.zr_pz_on:
+		view.prioritize_chunks(Vector2(final_cam.target.x, final_cam.target.z))  # PZ1c: the street's surroundings build first
+		view.neon_hold = true  # PZ1c: the corridor cut drops the hidden signs; one neon plan once the dive lands
 	view.set_iso(start_cam)
 
 
@@ -154,6 +159,16 @@ func _finish() -> void:
 		view.zoom_street.dive_hide = false
 		view.zoom_street.dive_amt = 1.0
 		view.zoom_street.land_amt = 0.0
+	if view != null:
+		view.building_lod_lock = -1
 	if view != null and final_cam != null:
 		view.set_iso(final_cam)
+	if view != null:
+		view.neon_hold = false
 	finished.emit()
+
+
+func _exit_tree() -> void:
+	if playing and view != null and is_instance_valid(view):
+		view.building_lod_lock = -1  # PZ1c: a dive freed mid-way leaves no LOD held
+		view.neon_hold = false

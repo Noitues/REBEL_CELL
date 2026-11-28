@@ -7,6 +7,7 @@ render_mode cull_disabled, specular_disabled, shadows_disabled;
 #include "res://shaders/city/city_kit_lod.gdshaderinc"
 #include "res://shaders/lib/zr_flicker.gdshaderinc"
 #include "res://shaders/city/street_room_cut.gdshaderinc"
+#include "res://shaders/city/pz_neon_cut.gdshaderinc"
 
 uniform float neon_tag = 0.42;
 uniform float emit = 1.0;
@@ -48,6 +49,9 @@ void fragment() {
 		discard;
 	}
 	if (src_k == 1) {
+		discard;
+	}
+	if (pz_cut_out((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, FRAGCOORD.xy)) {  // PZ1c: the dive's corridor
 		discard;
 	}
 	ALBEDO = vec3(0.0);

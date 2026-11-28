@@ -64,6 +64,8 @@ var iso: CityIsoCamera = null
 var camera: Camera3D
 var quality: Dictionary = {}
 var building_lod: int = -1
+## PZ1c: when >= 0, the building LOD level held whatever the camera (the jack's dive draws the landed street's level all the way).
+var building_lod_lock: int = -1
 var band: int = -1
 ## 0 paused / frozen .. 1 live (every ambient layer follows it).
 var ambient_scale: float = 1.0
@@ -1616,7 +1618,7 @@ func set_iso(cam: CityIsoCamera) -> void:
 		for key: Vector2i in _chunks:
 			for mi: MultiMeshInstance3D in _chunks[key].get("props", []):
 				mi.visible = _props_on and not _prop_hidden(mi)
-	var lod_now := CityLod.building_lod(cfg, iso.ortho, building_lod)
+	var lod_now := building_lod_lock if building_lod_lock >= 0 else CityLod.building_lod(cfg, iso.ortho, building_lod)
 	if lod_now != building_lod:
 		building_lod = lod_now
 		_apply_building_lod()
@@ -2313,7 +2315,7 @@ func _finish_model(m: CityModel) -> void:
 		set_network(network)  # CITY-A2 step 2: the decal now follows the model's terrain
 	_pending = m.keys()
 	_merge_only = false
-	var at := Vector2(iso.target.x, iso.target.z) if iso != null else Vector2.ZERO
+	var at := chunk_focus if chunk_focus != Vector2.INF else (Vector2(iso.target.x, iso.target.z) if iso != null else Vector2.ZERO)
 	var dist := {}  # PERF1/2: each chunk's distance once (the sort asked twice per compare)
 	for ck: Vector2i in _pending:
 		dist[ck] = _chunk_centre(ck).distance_squared_to(at)
@@ -2331,6 +2333,25 @@ func _finish_model(m: CityModel) -> void:
 		model_ready.emit()
 		return
 	set_process(true)
+
+
+## PZ1c: the point the chunk queue is ordered from when set (Vector2.INF: the camera's target).
+var chunk_focus: Vector2 = Vector2.INF
+
+
+## PZ1c: the waiting chunks re-queued nearest world X/Z point `at` first (the jack's dive: the street's surroundings are built
+## before the far city, so the picture under the map's dissolve is the dense city round the lot, not a scatter).
+func prioritize_chunks(at: Vector2) -> void:
+	chunk_focus = at
+	var dist := {}
+	for ck: Vector2i in _pending:
+		dist[ck] = _chunk_centre(ck).distance_squared_to(at)
+	_pending.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da: float = dist[a]
+		var db: float = dist[b]
+		if not is_equal_approx(da, db):
+			return da < db
+		return a.y < b.y if a.y != b.y else a.x < b.x)
 
 
 ## ART per-zoom layers (art/netrun-zoom): the view switch (starts at CityConfig.zoom_layers_on, default off), the dressing node and the shader switch of the building material.
@@ -2449,7 +2470,22 @@ func zr_set_skip(hidden: Dictionary, flat: Dictionary) -> void:
 			_free_chunk(key)
 			_build_chunk(key)
 	if not touched.is_empty():
-		_neon_stale()
+		if neon_hold:
+			_neon_held = true  # PZ1c: the dive's corridor drops the signs in the shader; one plan once it lands
+		else:
+			_neon_stale()
+
+
+## PZ1c: true while the jack's dive plays: the hidden set changing step by step plans no neon (the corridor's cut drops the hidden
+## buildings' signs, set_neon_cut); set false, a change held meanwhile plans it once.
+var neon_hold: bool = false:
+	set(v):
+		neon_hold = v
+		if not v and _neon_held:
+			_neon_held = false
+			if model != null:
+				_neon_stale()
+var _neon_held: bool = false
 
 
 ## PERF1: seconds the street camera's hidden set must hold before the neon is planned again for it. The set changes pose by pose
@@ -3182,6 +3218,42 @@ func _land_neon(m: CityModel, base: Dictionary, d: Dictionary) -> void:
 		CityKitLayer.attach_data(self, d["kit"])
 	else:
 		CityKitLayer.attach(self, m, base["shown"], null, false)
+	_apply_neon_cut()
+
+
+## PZ1c: the jack's dive corridor (CityZoomStreet) on the neon and the kit signs: segment `seg` (eye X/Z, focus X/Z), `cut`
+## (half width BU, kept length before the focus BU, melt 0..1, -), `keep` (the street's lots, min X/Z, max X/Z); cut.z 0: off.
+## Kept across neon rebuilds (pz_neon_cut.gdshaderinc).
+func set_neon_cut(seg: Vector4, cut: Vector4, keep: Vector4) -> void:
+	if seg == _pz_cut_seg and cut == _pz_cut and keep == _pz_keep:
+		return
+	_pz_cut_seg = seg
+	_pz_cut = cut
+	_pz_keep = keep
+	_apply_neon_cut()
+
+
+var _pz_cut_seg := Vector4.ZERO
+var _pz_cut := Vector4.ZERO
+var _pz_keep := Vector4.ZERO
+
+
+func _apply_neon_cut() -> void:
+	var mats: Array[ShaderMaterial] = []
+	if neon != null and is_instance_valid(neon) and neon.material_override is ShaderMaterial:
+		mats.append(neon.material_override as ShaderMaterial)
+	if _neon_haze_mat != null:
+		mats.append(_neon_haze_mat)
+	var props := layer(&"props")
+	var kit := props.get_node_or_null(CityKitLayer.NODE_NAME) if props != null else null
+	if kit != null:
+		for c: Node in kit.get_children():
+			if c is GeometryInstance3D and (c as GeometryInstance3D).material_override is ShaderMaterial:
+				mats.append((c as GeometryInstance3D).material_override as ShaderMaterial)
+	for mt: ShaderMaterial in mats:
+		mt.set_shader_parameter(&"pz_cut_seg", _pz_cut_seg)
+		mt.set_shader_parameter(&"pz_cut", _pz_cut)
+		mt.set_shader_parameter(&"pz_keep", _pz_keep)
 
 
 ## PERF1: true plans the neon and kit signs once for the buildings the view draws (wall / pocket skips and cleared rects out) and

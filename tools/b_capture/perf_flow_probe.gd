@@ -20,7 +20,7 @@ const INTENT_MS := 30
 ## Seconds of the jack-out and the map's return measured as one phase.
 const BACK_SEC := 12.0
 ## A hitch over this lists its frame's top timed functions (--perf-trace).
-const SPAN_DUMP_MS := 150.0
+var SPAN_DUMP_MS := 150.0  # --span-dump=<ms>
 
 var _seed := 7
 ## Seconds the title is left to run before the new campaign (--title-sec=); its city builds meanwhile.
@@ -48,6 +48,8 @@ var _frozen_vps: Dictionary = {}
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--span-dump="):
+			SPAN_DUMP_MS = float(a.trim_prefix("--span-dump="))
 		if a.begins_with("--title-sec="):
 			_title_sec = float(a.trim_prefix("--title-sec="))
 		if a.begins_with("--shots="):

@@ -13,7 +13,7 @@ const SAMPLES := 5
 ## `fov_h` the camera's horizontal field of view in degrees (the frame edge for the flatten rule).
 ## PERF5f: `grid` (CityPrismGrid of `prisms`; null: every prism is tested) limits the walk to the prisms near the eye; the result is the same.
 static func classify(cfg: CityConfig, prisms: Array[Dictionary], eye: Vector3, look: Vector2, focus: Vector3, hosts: Dictionary, fov_h: float,
-		grid: CityPrismGrid = null) -> Dictionary:
+		grid: CityPrismGrid = null, focus_r: float = -1.0) -> Dictionary:
 	var out := {}
 	var e2 := Vector2(eye.x, eye.z)
 	var f2 := Vector2(focus.x, focus.z)
@@ -24,9 +24,13 @@ static func classify(cfg: CityConfig, prisms: Array[Dictionary], eye: Vector3, l
 	var half := deg_to_rad(fov_h * 0.5) + deg_to_rad(8.0)
 	var order: Array = []
 	var reach: float = 6.0 * cfg.lot_bu + f2.distance_to(e2)
-	var cand: PackedInt32Array = grid.near(e2, reach) if grid != null else PackedInt32Array()
+	var cand: PackedInt32Array = near_cands(cfg, grid, e2, f2, l, reach, focus_r) if grid != null else PackedInt32Array()
+	var seen := {}
 	for i in (cand.size() if grid != null else prisms.size()):
 		var n: int = cand[i] if grid != null else i
+		if seen.has(n):
+			continue
+		seen[n] = true
 		var pr: Dictionary = prisms[n]
 		var c: Vector2 = pr["centre"]
 		if c.distance_to(e2) > reach:
@@ -124,6 +128,28 @@ static func in_push_zone(cfg: CityConfig, cam: CityIsoCamera, p: Vector3, max_de
 	if a == Vector2.INF:
 		return false
 	return absf(a.x / cam.viewport.x - 0.5) < cfg.zr_lens_push * 0.5
+
+
+## PZ1: the candidates `classify` reads from `grid` (may hold repeats): every prism it can mark lies within zr_hide_dist_bu of
+## the eye (a footprint's reach on top), or near the strip from the eye to the focus and back along the look from the focus
+## (the corridor triangle, the focus row, the near wedge's window), so a far-back eye (the jack's dive from the map) reads a
+## strip of the city, not the disk of its whole distance. Same marks as the disk (test_pz1_zoom). `focus_r` > 0 (the jack's
+## dive, whose corridor hide covers the strip anyway): only the prisms near the eye and within `focus_r` of the focus.
+static func near_cands(cfg: CityConfig, grid: CityPrismGrid, e2: Vector2, f2: Vector2, l: Vector2, reach: float,
+		focus_r: float = -1.0) -> PackedInt32Array:
+	var dist := e2.distance_to(f2)
+	var strip := cfg.zr_window_bu + cfg.lot_bu * 2.2 + cfg.zr_corridor_pad_bu + grid.reach
+	var hide_r := cfg.zr_hide_dist_bu + grid.reach
+	if focus_r > 0.0 and focus_r < reach:
+		var near_f := grid.near(e2, hide_r)
+		near_f.append_array(grid.near(f2, focus_r))
+		return near_f
+	if strip * 3.0 >= reach:
+		return grid.near(e2, reach)  # a short reach: the disk is as small
+	var out := grid.near(e2, hide_r)
+	out.append_array(grid.near_segment(e2, f2, strip))
+	out.append_array(grid.near_segment(f2, f2 - l * dist, strip))
+	return out
 
 
 static func _nearest(poly: PackedVector2Array, c: Vector2, e: Vector2) -> float:

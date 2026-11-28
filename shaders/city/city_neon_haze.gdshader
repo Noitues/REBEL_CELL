@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
 #include "res://shaders/lib/rc_common.gdshaderinc"
 #include "res://shaders/city/city_kit_lod.gdshaderinc"
+#include "res://shaders/city/pz_neon_cut.gdshaderinc"
 
 // Round 43: the raid-mode share of the haze kept (1 = off).
 uniform float raid_k = 1.0;
@@ -46,6 +47,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (pz_cut_out((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, FRAGCOORD.xy)) {  // PZ1c: the dive's corridor
+		discard;
+	}
 	vec3 c = COLOR.rgb;
 	float mode = UV2.y;
 	if (mode > 10.5) {
