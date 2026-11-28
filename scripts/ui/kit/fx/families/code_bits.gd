@@ -1,60 +1,52 @@
 class_name FxFamCodeBits
 extends RefCounted
-## FX2-B family 6, code_bits (ART-FX2): a program manifests as 0 / 1 bits (card play, RAM / status gains, reward
-## bits, room sticker bits, credits flight). Builds on the FX1b card play: the sticker is the code. Designer
-## 2026-11-28: the played sticker is carried to the target wedge (or the hub when untargeted) and slapped down ON it,
-## then dissolves into its bits there (never from the hand). Options, chosen by `variant`
-## (content/config/fx/families/code_bits.tres):
-##   a  decompile and sink: a grid of cells pops over the slapped sticker, each flips to a flickering 0 / 1 glyph and
-##      sinks on a short bowed path into the target, front first, winking out as it lands; the target's outline
-##      pulses once as the program compiles.
-##   b  scan to rows: a bright scan bar runs down the sticker and turns it, row by row, into strings of code that run
-##      off at an even speed into the target, trailing ghost copies (a data transfer, not a spray).
-##   c  burst, hang, rush: the sticker pops into glyphs that spring out round it, hang flickering for a beat, then
-##      rush in (accelerating) to the target and land as tiny bright stamps.
-## Events: `card_play` (the sticker slap, FxDrawKit's, from the card to the target, then the bits) and `gain_ram`
-## (no sticker: bits rise off where the gain happened and stream to the RAM hub). ctx: from (the card), at (where the
-## sticker lands: the target), to (where the program acts), poly (the target wedge: the bits land inside it; none:
-## round `to`), size (the sticker), paint (the real sticker, FxFightCtx.of_card), ink (overrides the bits' ink).
+## FX3-B family 6, code_bits (ART-FX3): a program manifests as 0 / 1 bits. Final option: decompile and sink (FX2-B
+## option A; scan-to-rows b and burst-hang-rush c are gone, see docs/handoff/art_fx1/families/code_bits.md).
+## Designer 2026-11-28 (card play): the played sticker is carried to the target wedge (or the hub when untargeted),
+## slapped down ON it, and dissolves there into its bits (never from the hand): a grid of cells in the sticker's own
+## colours, with its die-cut edge, pops over it, each cell flips to a flickering 0 / 1 glyph (all one size) and sinks
+## on a short bowed path into the target, front first, winking out as it lands; the target's outline pulses once as
+## the program compiles. In a card play the sticker holds on the target through the whole play (its body) and the
+## bits run inside the overlap tail (psa1_overlap, 135 ms) that follows it.
+## Events (content/config/fx/families/code_bits.tres): `card_play` (sticker slap, then the bits), `gain_ram`,
+## `take_us` (acid fills the taken wedge), `reward_bits`, `room_bits` (a room's sticker dissolves), `credits_flight`
+## (bits stream up to the credits). ctx: from (the card), at (where the sticker lands / the bits start: a card's
+## target), to (where the program acts / the bits end), poly (the target wedge: the bits land inside it; none: round
+## `to`), size (the sticker, else a block of `size_px`), paint (the real sticker, FxFightCtx.of_card), ink (the
+## bits' colour: the sticker's own or the owner's).
 
 const PATH := "res://content/config/fx/families/code_bits.tres"
 const FAMILY := "code_bits"
-const EVENTS: Array[StringName] = [&"card_play", &"gain_ram"]
-const VARIANTS: Array[StringName] = [&"a", &"b", &"c"]
-## Shape constants (shares of the bits' life): a: pop-on window, leave window, flight, the outline pulse's start;
-## b: the scan's share, each row's flight, its ghosts and their spacing (share of the flight); c: pop, burst, hang,
-## rush (the rest lands). A gain's source block (shares of size_px).
-const A_ON := 0.12
+const EVENTS: Array[StringName] = [&"card_play", &"gain_ram", &"take_us", &"reward_bits", &"room_bits", &"credits_flight"]
+const VARIANTS: Array[StringName] = [&"a"]
+## Shape constants (shares of the bits' life): pop-on window, leave window, flight, the outline pulse's start. A
+## gain's source block (shares of size_px). The glyph's share of its cell, the die-cut edge round a cell (px).
+const A_ON := 0.15
 const A_LEAVE := 0.3
-const A_FLIGHT := 0.5
-const A_PULSE := 0.72
-const B_SCAN := 0.4
-const B_FLIGHT := 0.5
-const B_GHOSTS := 3
-const B_GHOST_GAP := 0.07
-const C_POP := 0.12
-const C_BURST := 0.32
-const C_HANG := 0.5
-const C_RUSH := 0.88
+const A_FLIGHT := 0.55
+const A_PULSE := 0.7
 const GAIN_BLOCK := Vector2(3.0, 2.0)
-## The smallest row of code that still reads (px).
-const ROW_MIN_PX := 14
+const GLYPH_SHARE := 0.9
+const DIE_PX := 2.0
 ## The dark rim round a flying glyph (px): it reads on our acid wedges too.
 const OUTLINE_PX := 4
 
 static var _data: FxFamilyData = null
 
 
+## The family's config (loaded on first use).
 static func data() -> FxFamilyData:
 	if _data == null:
 		_data = load(PATH) as FxFamilyData
 	return _data
 
 
+## Uses `d` instead of the file (a lab or test; null goes back to the file).
 static func use_data(d: FxFamilyData) -> void:
 	_data = d
 
 
+## The option id of `event` in `v`.
 static func id_of(event: StringName, v: StringName) -> StringName:
 	return StringName("fx_%s_%s_%s" % [FAMILY, event, v])
 
@@ -100,13 +92,8 @@ static func frame(p: Dictionary, t: float, ctx: Dictionary) -> Array:
 		var u: float = FxFamPrims.smooth(p, f, t)
 		if u < 0.0 or u > 1.0:
 			continue
-		match kind:
-			&"bits_sink":
-				_sink(out, p, f, t, u, ctx)
-			&"bits_rows":
-				_rows(out, p, f, t, u, ctx)
-			&"bits_rush":
-				_rush(out, p, f, t, u, ctx)
+		if kind == &"bits_sink":
+			_sink(out, p, f, t, u, ctx)
 	return out
 
 
@@ -135,7 +122,12 @@ static func glyph(p: Dictionary, seed: int, k: int, t: float) -> String:
 	return "1" if FxKit.h(seed, k, 50 + tick) > 0.5 else "0"
 
 
-## a: decompile and sink.
+## The one glyph size of an effect: `size_px`, held inside a cell.
+static func glyph_px(d: FxEffectData, cell: Vector2) -> int:
+	return maxi(8, int(minf(d.size_px, minf(cell.x, cell.y) * GLYPH_SHARE)))
+
+
+## Decompile and sink.
 static func _sink(out: Array[Dictionary], p: Dictionary, f: Dictionary, t: float, u: float, ctx: Dictionary) -> void:
 	var d: FxEffectData = FxFamPrims.data(f)
 	var seed: int = int(f["seed"])
@@ -149,6 +141,7 @@ static func _sink(out: Array[Dictionary], p: Dictionary, f: Dictionary, t: float
 	var rows: int = grid[1]
 	var cell: Vector2 = size / Vector2(cols, rows)
 	var gap: float = maxf(1.0, cell.x * 0.12)
+	var gpx: int = glyph_px(d, cell)
 	for k in mini(count, cols * rows):
 		var cc: Array = FxDrawKit.code_cell(seed, k, cols, rows, at, size, to)
 		var p0: Vector2 = cc[0]
@@ -157,10 +150,11 @@ static func _sink(out: Array[Dictionary], p: Dictionary, f: Dictionary, t: float
 		if u < on:
 			continue
 		var g: String = glyph(p, seed, k, t)
-		var gpx: int = maxi(6, int(minf(cell.x, cell.y) * 0.8))
 		if u < leave:
-			out.append(FxFamPrims.rect(Rect2(p0 - cell * 0.5 + Vector2(gap, gap) * 0.5, cell - Vector2(gap, gap)), FxFamPrims.fade(d.color_2, 0.92), 0.0, true))
-			out.append(FxFamPrims.text(p0, g, gpx, c))
+			var box := Rect2(p0 - cell * 0.5 + Vector2(gap, gap) * 0.5, cell - Vector2(gap, gap))
+			out.append(FxFamPrims.rect(box.grow(DIE_PX), Palette.WHITE_HOT))
+			out.append(FxFamPrims.rect(box, c, 0.0, true))
+			out.append(FxFamPrims.text(p0, g, gpx, d.color_2))
 			continue
 		var fu: float = (u - leave) / A_FLIGHT
 		if fu > 1.0:
@@ -174,87 +168,10 @@ static func _sink(out: Array[Dictionary], p: Dictionary, f: Dictionary, t: float
 			var wink: float = (fu - 0.85) / 0.15
 			out.append(FxFamPrims.circle(dst, d.size_px * 0.35 * (1.0 - wink), FxFamPrims.fade(Palette.WHITE_HOT, 1.0 - wink), true))
 			continue
-		out.append(FxFamPrims.text(pos, g, maxi(6, int(d.size_px * (1.0 - 0.4 * eu))), c, 0.0, 1.0, d.color_2, OUTLINE_PX, true))
+		out.append(FxFamPrims.text(pos, g, gpx, c, 0.0, 1.0, d.color_2, OUTLINE_PX, true))
 	if u > A_PULSE:
 		var pu: float = (u - A_PULSE) / (1.0 - A_PULSE)
 		var poly: PackedVector2Array = ctx.get("poly", PackedVector2Array())
 		var ring: PackedVector2Array = FxFamPrims.closed(FxFamPrims.inflate(poly, 2.0 + 4.0 * pu)) if poly.size() >= 3 \
 			else FxFamPrims.arc(to, d.spread_px * (0.6 + 0.3 * pu), 0.0, TAU)
 		out.append(FxFamPrims.line(ring, FxFamPrims.fade(c, 1.0 - pu), 3.0))
-
-
-## b: scan to rows.
-static func _rows(out: Array[Dictionary], p: Dictionary, f: Dictionary, t: float, u: float, ctx: Dictionary) -> void:
-	var d: FxEffectData = FxFamPrims.data(f)
-	var seed: int = int(f["seed"])
-	var at: Vector2 = ctx.get("at", Vector2.ZERO)
-	var c: Color = _ink(d, ctx)
-	var size: Vector2 = size_of(d, ctx)
-	var rows: int = maxi(1, int(f["count"]))
-	var rh: float = size.y / rows
-	var top: float = at.y - size.y * 0.5
-	var su: float = clampf(u / B_SCAN, 0.0, 1.0)
-	var gpx: int = maxi(ROW_MIN_PX, int(rh * 0.9))
-	var cols: int = maxi(3, int(size.x / (gpx * 0.62)))
-	if su < 1.0:
-		var y: float = top + size.y * su
-		out.append(FxFamPrims.line(PackedVector2Array([Vector2(at.x - size.x * 0.6, y), Vector2(at.x + size.x * 0.6, y)]), Palette.WHITE_HOT, 3.0))
-		out.append(FxFamPrims.line(PackedVector2Array([Vector2(at.x - size.x * 0.6, y - 3.0), Vector2(at.x + size.x * 0.6, y - 3.0)]), FxFamPrims.fade(c, 0.6), 4.0))
-	for r in rows:
-		var r0: float = B_SCAN * (float(r) + 1.0) / rows
-		if u < r0:
-			continue
-		var s: String = ""
-		for k in cols:
-			s += glyph(p, seed, r * 31 + k, t) if k == (r % cols) else ("1" if FxKit.h(seed, r, k) > 0.5 else "0")
-		var p0: Vector2 = Vector2(at.x, top + rh * (float(r) + 0.5))
-		var fu: float = clampf((u - r0) / B_FLIGHT, 0.0, 1.0)
-		if fu <= 0.0:
-			out.append(FxFamPrims.rect(Rect2(Vector2(at.x - size.x * 0.5, top + rh * r), Vector2(size.x, rh)), d.color_2, 0.0, false))
-			out.append(FxFamPrims.text(p0, s, gpx, c, 0.0, 1.0, Palette.CLEAR, 0, true))
-			continue
-		if fu >= 1.0:
-			continue
-		var dst: Vector2 = dest(seed, r, d, ctx)
-		for g in range(B_GHOSTS, -1, -1):
-			var gu: float = fu - B_GHOST_GAP * g
-			if gu < 0.0:
-				continue
-			var pos: Vector2 = p0.lerp(dst, gu)
-			var a: float = (1.0 if g == 0 else 0.45 / g) * (1.0 - smoothstep(0.85, 1.0, fu))
-			out.append(FxFamPrims.text(pos, s, gpx, FxFamPrims.fade(Palette.WHITE_HOT if g == 0 else c, a), 0.0, lerpf(1.0, 0.45, gu),
-				FxFamPrims.fade(Palette.NIGHT_STREET, a), 3 if g == 0 else 0, g == 0))
-
-
-## c: burst, hang, rush.
-static func _rush(out: Array[Dictionary], p: Dictionary, f: Dictionary, t: float, u: float, ctx: Dictionary) -> void:
-	var d: FxEffectData = FxFamPrims.data(f)
-	var seed: int = int(f["seed"])
-	var at: Vector2 = ctx.get("at", Vector2.ZERO)
-	var c: Color = _ink(d, ctx)
-	var size: Vector2 = size_of(d, ctx)
-	var count: int = int(f["count"])
-	if u < C_POP:
-		var pu: float = u / C_POP
-		out.append(FxFamPrims.circle(at, maxf(size.x, size.y) * 0.5 * (0.6 + 0.6 * pu), FxFamPrims.fade(Palette.WHITE_HOT, 0.85 * (1.0 - pu))))
-	for k in count:
-		var cell: Vector2 = at + Vector2(FxKit.h(seed, k, 1) - 0.5, FxKit.h(seed, k, 2) - 0.5) * size * 0.8
-		var dir: Vector2 = (cell - at).normalized() if cell.distance_to(at) > 1.0 else Vector2.from_angle(FxKit.h(seed, k, 3) * TAU)
-		var out_at: Vector2 = at + dir * d.spread_px * (0.55 + 0.45 * FxKit.h(seed, k, 4))
-		var dst: Vector2 = dest(seed, k, d, ctx)
-		var g: String = glyph(p, seed, k, t)
-		var px: int = int(d.size_px)
-		if u < C_HANG:
-			var bu: float = FxFamPrims.back_out(clampf(u / C_BURST, 0.0, 1.0), 2.2)
-			var pulse: float = 1.0 + 0.15 * sin(clampf((u - C_BURST) / (C_HANG - C_BURST), 0.0, 1.0) * TAU * 2.0)
-			out.append(FxFamPrims.text(cell.lerp(out_at, bu), g, px, c, 0.0, pulse, d.color_2, OUTLINE_PX, true))
-		elif u < C_RUSH:
-			var ru: float = FxFamPrims.in_cubic((u - C_HANG) / (C_RUSH - C_HANG))
-			var pos: Vector2 = out_at.lerp(dst, ru)
-			var tail: Vector2 = out_at.lerp(dst, maxf(0.0, ru - 0.25))
-			out.append(FxFamPrims.line(PackedVector2Array([tail, pos]), FxFamPrims.fade(c, 0.5), 2.0))
-			out.append(FxFamPrims.text(pos, g, maxi(6, int(px * (1.0 - 0.35 * ru))), Palette.WHITE_HOT if ru > 0.6 else c, 0.0, 1.0, d.color_2, OUTLINE_PX, true))
-		else:
-			var lu: float = (u - C_RUSH) / (1.0 - C_RUSH)
-			var s: float = d.size_px * 0.5 * (1.0 - lu * 0.5)
-			out.append(FxFamPrims.rect(Rect2(dst - Vector2(s, s) * 0.5, Vector2(s, s)), FxFamPrims.fade(c, 1.0 - lu), 0.785, true))
