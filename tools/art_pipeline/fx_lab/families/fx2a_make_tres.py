@@ -1,5 +1,5 @@
 """FX2-A (ART-FX2): writes the four family configs of batch A (sticker_slap, stamp_thunk, peel_away, refuse) to
-content/config/fx/families/<family>.tres from the specs below: one FxEventData per option (A / B / C), its effects
+content/config/fx/families/<family>.tres from the specs below: one FxEventData per event (FX3: the winning option tuned per event), its effects
 the family's own kinds (scripts/ui/kit/fx/families/fx_<family>.gd) and the kit's. Tune here, re-run, commit both.
 
     python tools/art_pipeline/fx_lab/families/fx2a_make_tres.py
@@ -43,71 +43,92 @@ def ev(id_, budget, tier, a, h, i, s, eases, effects, shake=(0.0, 0.0, 0.0), win
                 effects=effects)
 
 
+CYAN = hexc("5CE1FF")
+AMBER = hexc("FFB000")
+# colours by owner: ours = acid, corp = the net cyan (the seam passes ctx.accent = the corp's own colour over it),
+# neutral = paper, no = the player's pink pen
+OWNER = {"ours": ACID, "corp": CYAN, "neutral": PAPER, "alert": PINK, "amber": AMBER}
+
+
+def slap(name, owner, tier, a, h, i, s, shake, count, lift=0.45, knock=0.16, fall=70.0, size=3.0, line_px=18.0):
+    """sticker_slap event: drop (quad in) a, contact (expo out) i, settle (back out) s; six lines at most."""
+    effects = [fx("ss_drop", length=a + i + s, size=size, spread=fall, cone=10.0, color=PAPER, color_2=WHITE)]
+    if count > 0:
+        effects.append(fx("ss_lines", IMP, FREE, length=170, count=count, size=3.0, spread=line_px, color=OWNER[owner]))
+    return ev("sticker_slap_" + name, "sticker_slap", tier, a, h, i, s, [(QUAD, IN), (EXPO, OUT_), (BACK, OUT_)], effects,
+              shake=shake, reach=lift, knock=knock)
+
+
+def stamp(name, owner, tier, a, h, i, s, shake, count=6, reach=0.35, knock=0.06, budget="psa1_take"):
+    """stamp_thunk event: block drop (quad in) a, contact (expo out) i, lift-off s (a frame shorter than FX2)."""
+    effects = [fx("st_thunk", length=a + i + s, size=4.0, spread=46.0, cone=7.0, color=INK)]
+    if count > 0:
+        effects.append(fx("st_squeeze", IMP, FREE, length=200, count=count, size=2.5, color=OWNER[owner]))
+    return ev("stamp_thunk_" + name, budget, tier, a, h, i, s, [(QUAD, IN), (EXPO, OUT_), (QUAD, OUT_)], effects,
+              shake=shake, reach=reach, knock=knock)
+
+
+def peel(name, tier, a, i, ghosts, fold=0.6, end=0.45, turn=70.0, far=90.0, budget="sticker_peel"):
+    """peel_away event: corner lift (sine out) a, flick (quad in) i; `ghosts` smear ghosts."""
+    return ev("peel_away_" + name, budget, tier, a, 0, i, 0, [(SINE, OUT_), (QUAD, IN), (QUAD, OUT_)], [
+        fx("pa_flick", length=a + i, count=ghosts, size=40.0, spread=far, cone=turn, color=PAPER, color_2=PAPER_ALT),
+    ], reach=end, knock=fold)
+
+
+def refuse(name, strokes=2, line=2.5, size=56.0):
+    """refuse event: a pen X, `strokes` strokes (cone_deg), 150 ms whisper: draw 40, hold 70, wipe 40."""
+    return ev("refuse_" + name, "button_refused", "fx_whisper", 150, 0, 0, 0, [(LIN, IN), (LIN, IN), (LIN, IN)], [
+        fx("rf_cross", clock=FREE, length=150, size=line, spread=size, cone=float(strokes), color=PINK),
+    ])
+
+
 FAMILIES = {
     "sticker_slap": ("FxFamilyOptions", "res://scripts/ui/kit/fx/families/fx_family_options.gd", [
-        # A drop: fall (quad in) 150, contact (expo out) 50, settle (back out) 100; lift 0.45 of its size, squash 0.16
-        ev("sticker_slap_a", "sticker_slap", "fx_beat", 150, 0, 50, 100, [(QUAD, IN), (EXPO, OUT_), (BACK, OUT_)], [
-            fx("ss_drop", length=300, size=3.0, spread=70.0, cone=10.0, color=PAPER, color_2=WHITE),
-            fx("ss_lines", IMP, FREE, length=170, count=8, size=3.0, spread=18.0, color=PAPER),
-        ], shake=(2.0, 30.0, 18.0), reach=0.45, knock=0.16),
-        # B press: unroll (sine in-out) 190, thumb 50, gloss 60; squash 0.03 (the press)
-        ev("sticker_slap_b", "sticker_slap", "fx_beat", 190, 0, 50, 60, [(SINE, INOUT), (SINE, INOUT), (QUAD, OUT_)], [
-            fx("ss_roll", length=300, size=3.0, color=PAPER, color_2=WHITE),
-            fx("ss_bubbles", IMP, FREE, length=140, count=4, size=3.5, color=WHITE, color_2=INK, fade=0.3),
-        ], knock=0.03),
-        # C flick: flight (linear) 110, skid (quad out) 90, wobble 100; 1.25 turns, skid 0.35 of its width
-        ev("sticker_slap_c", "sticker_slap", "fx_beat", 110, 0, 90, 100, [(LIN, IN), (QUAD, OUT_), (LIN, IN)], [
-            fx("ss_flick", length=300, size=3.0, spread=150.0, cone=3.0, color=PAPER, color_2=WHITE),
-            fx("ss_scuff", IMP, FREE, length=190, size=2.0, spread=10.0, color=SCUFF, fade=0.4),
-            fx("ss_flecks", IMP, FREE, start=0.7, length=160, count=6, size=3.0, spread=26.0, cone=70.0, color=PAPER,
-               color_2=INK, fade=0.4),
-        ], reach=1.25, knock=0.35),
+        slap("default", "neutral", "fx_beat", 150, 0, 50, 100, (2.0, 30.0, 18.0), 6),
+        slap("block", "ours", "fx_beat", 150, 0, 50, 100, (2.0, 30.0, 18.0), 6),
+        slap("retaken", "corp", "fx_punch", 140, 40, 60, 150, (4.0, 30.0, 18.0), 6, lift=0.6, knock=0.2, line_px=24.0),
+        slap("bought", "ours", "fx_beat", 140, 0, 50, 100, (2.0, 30.0, 18.0), 6),
+        slap("sold", "neutral", "fx_beat", 140, 0, 50, 100, (2.0, 30.0, 18.0), 6),
+        slap("crew", "ours", "fx_beat", 150, 0, 50, 100, (2.0, 30.0, 18.0), 6),
+        slap("brief_sticker", "corp", "fx_beat", 130, 0, 50, 100, (2.0, 30.0, 18.0), 6, fall=90.0),
+        slap("outcome_sticker", "ours", "fx_punch", 170, 50, 60, 160, (4.0, 30.0, 18.0), 6, lift=0.6, knock=0.2, fall=90.0, line_px=26.0),
+        slap("crew_result", "ours", "fx_beat", 130, 0, 50, 100, (2.0, 30.0, 18.0), 6),
+        slap("go_stay", "ours", "fx_beat", 140, 0, 50, 100, (2.0, 30.0, 18.0), 6),
+        slap("heat_tag", "alert", "fx_whisper", 60, 0, 30, 60, (0.0, 0.0, 0.0), 0, lift=0.3, knock=0.1, fall=30.0),
     ]),
     "stamp_thunk": ("FxFamilyOptions", "res://scripts/ui/kit/fx/families/fx_family_options.gd", [
-        # A thunk: block drop (quad in) 120, contact (expo out) 60, lift-off 110; block from 1.6x, contact pop 0.06
-        ev("stamp_thunk_a", "psa1_take", "fx_beat", 120, 0, 60, 110, [(QUAD, IN), (EXPO, OUT_), (QUAD, OUT_)], [
-            fx("st_thunk", length=290, size=4.0, spread=46.0, cone=7.0, color=INK),
-            fx("st_squeeze", IMP, FREE, length=200, count=10, size=3.0, color=INK),
-        ], reach=0.6, knock=0.06),
-        # B rocker: roll (linear) 220, lift 50, rest 30
-        ev("stamp_thunk_b", "psa1_take", "fx_beat", 220, 0, 50, 30, [(LIN, IN), (QUAD, OUT_), (QUAD, OUT_)], [
-            fx("st_rock", length=300, size=4.0, spread=46.0, cone=4.0, color=INK),
-        ]),
-        # C double tap: ghost tap + hover 150, real hit (back out) 70, rest 80; pop 0.14
-        ev("stamp_thunk_c", "psa1_take", "fx_beat", 150, 0, 70, 80, [(LIN, IN), (BACK, OUT_), (QUAD, OUT_)], [
-            fx("st_double", length=300, size=4.0, spread=46.0, cone=7.0, color=INK),
-            fx("st_blots", IMP, FREE, start=0.3, length=200, count=4, size=2.5, spread=12.0, cone=7.0, color=INK),
-        ], knock=0.14),
+        stamp("default", "neutral", "fx_beat", 120, 0, 60, 77, (2.0, 30.0, 18.0)),
+        stamp("taken", "ours", "fx_punch", 110, 40, 60, 110, (4.0, 30.0, 18.0), count=10, knock=0.08),
+        stamp("lost", "alert", "fx_moment", 110, 120, 60, 130, (12.0, 30.0, 18.0), count=14, knock=0.1),
+        stamp("held", "ours", "fx_moment", 110, 120, 60, 130, (8.0, 30.0, 18.0), count=14, knock=0.1),
+        stamp("target_acquired", "alert", "fx_moment", 110, 120, 60, 130, (8.0, 30.0, 18.0), count=14, knock=0.1),
+        stamp("cleared", "ours", "fx_punch", 110, 50, 60, 100, (4.0, 30.0, 18.0), count=10),
+        stamp("site_claimed", "ours", "fx_punch", 110, 50, 60, 100, (4.0, 30.0, 18.0), count=10),
+        stamp("incoming", "corp", "fx_punch", 110, 40, 60, 100, (4.0, 30.0, 18.0), count=10),
+        stamp("closed", "neutral", "fx_beat", 120, 0, 60, 77, (2.0, 30.0, 18.0)),
+        stamp("saved", "neutral", "fx_whisper", 50, 0, 30, 70, (0.0, 0.0, 0.0), count=0, reach=0.25),
+        stamp("level_up", "ours", "fx_punch", 120, 50, 60, 110, (4.0, 30.0, 18.0), count=12, knock=0.1),
+        stamp("turn", "neutral", "fx_whisper", 50, 0, 30, 70, (0.0, 0.0, 0.0), count=0, reach=0.25, knock=0.08),
     ]),
     "peel_away": ("FxFamilyOptions", "res://scripts/ui/kit/fx/families/fx_family_options.gd", [
-        # A flick: corner lift (sine out) 110, flick (quad in) 150; fold 0.6, ends 0.45 of its size
-        ev("peel_away_a", "sticker_peel", "fx_beat", 110, 0, 150, 0, [(SINE, OUT_), (QUAD, IN), (QUAD, OUT_)], [
-            fx("pa_flick", length=260, size=40.0, spread=90.0, cone=70.0, color=PAPER, color_2=PAPER_ALT),
-        ], reach=0.45, knock=0.6),
-        # B rip: resist (quad in) 90, rip (expo out) 60, flutter + residue 150; stretch 0.07
-        ev("peel_away_b", "sticker_peel", "fx_beat", 90, 0, 60, 150, [(QUAD, IN), (EXPO, OUT_), (SINE, IN)], [
-            fx("pa_rip", length=300, size=40.0, spread=90.0, cone=40.0, color=PAPER),
-            fx("pa_fibres", IMP, FREE, length=200, count=8, size=40.0, spread=14.0, color=WHITE, fade=0.5),
-        ], reach=0.7, knock=0.07),
-        # C roll: roll up (sine in-out) 170, pop off (back in) 90, ghost 40; ends 0.5
-        ev("peel_away_c", "sticker_peel", "fx_beat", 170, 0, 90, 40, [(SINE, INOUT), (BACK, IN), (QUAD, OUT_)], [
-            fx("pa_roll", length=300, size=40.0, spread=70.0, cone=25.0, color=PAPER),
-        ], reach=0.5),
+        peel("default", "fx_beat", 110, 150, 2),
+        peel("discard", "fx_beat", 110, 150, 2),
+        peel("expiry", "fx_beat", 70, 110, 1),
+        peel("undo", "fx_whisper", 50, 100, 0, fold=0.5),
+        peel("toast_out", "fx_whisper", 50, 100, 0, fold=0.4, turn=30.0),
+        peel("overlay_close", "fx_whisper", 40, 110, 0, fold=0.3, end=0.8, turn=10.0),
+        peel("sell_tear_out", "fx_beat", 130, 150, 2, fold=0.9, turn=95.0),
+        peel("reward_skip", "fx_beat", 100, 150, 2),
     ]),
     "refuse": ("FxFamilyOptions", "res://scripts/ui/kit/fx/families/fx_family_options.gd", [
-        # A wobble: 150 ms, 3 px, 2.5 cycles
-        ev("refuse_a", "button_refused", "fx_whisper", 150, 0, 0, 0, [(LIN, IN), (LIN, IN), (LIN, IN)], [
-            fx("rf_wobble", length=150, size=3.0, cone=2.5, color=PINK),
-        ]),
-        # B cross: 150 ms, two strokes on twos, 3.5 px line, wiped in the last 25 %
-        ev("refuse_b", "button_refused", "fx_whisper", 150, 0, 0, 0, [(LIN, IN), (LIN, IN), (LIN, IN)], [
-            fx("rf_cross", clock=FREE, length=150, size=4.0, color=PINK, fade=0.2),
-        ]),
-        # C bump: 150 ms, 4 px shove down, ticks
-        ev("refuse_c", "button_refused", "fx_whisper", 150, 0, 0, 0, [(LIN, IN), (LIN, IN), (LIN, IN)], [
-            fx("rf_bump", length=150, size=4.0, cone=90.0, color=PINK),
-            fx("rf_ticks", clock=FREE, length=150, size=2.5, spread=40.0, color=PINK, fade=0.35),
-        ]),
+        refuse("default"),
+        refuse("card"),
+        refuse("wedge", size=64.0),
+        refuse("place"),
+        refuse("price", line=2.0, size=36.0),
+        refuse("nothing_picked", line=3.0, size=80.0),
+        refuse("disabled_reason", strokes=1, line=2.0, size=40.0),
+        refuse("move"),
     ]),
 }
 
@@ -149,7 +170,7 @@ def write(family: str, cls: str, script: str, events: list) -> None:
         '[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]',
         '[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]',
         '[ext_resource type="Script" path="%s" id="3_fam"]' % script, ""])
-    tail = "\n".join(["[resource]", 'script = ExtResource("3_fam")', 'variant = &"A"',
+    tail = "\n".join(["[resource]", 'script = ExtResource("3_fam")', 'variant = &"default"',
                       "options = Array[ExtResource(\"2_ev\")]([%s])" % ", ".join('SubResource("%s")' % i for i in ev_ids), ""])
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / ("%s.tres" % family)).write_text(head + "\n" + "\n".join(subs) + "\n" + tail, encoding="utf-8", newline="\n")

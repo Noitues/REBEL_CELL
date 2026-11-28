@@ -1,9 +1,12 @@
 extends GutTest
-## FX2-A (ART-FX2) stamp_thunk: the three options are configured (the family's kinds or the kit's), fit their budget
-## and tier caps (length, hit-stop, shake, debris) at any speed and when squeezed, plan and pose the same for the same
-## seed and differ by seed; headless plays nothing (the end state at once); a skip ends a player and puts the shaken
-## node home; every option draws through its life.
+## FX3-A (ART-FX3) stamp_thunk: the winner is the default; every event is configured and fits its budget and tier caps
+## (length, hit-stop, shake, debris) at any speed and when squeezed, plans the same for the same seed, plays nothing
+## headless, ends on a skip and draws through its life.
+## Family rules: the word sits off its frame by a fixed misregistration (never a separate ghost); the block is faint; the
+## lift-off (settle) is a frame (33 ms) shorter than FX2.
 
+const Checks := preload("res://tests/helpers/fx3a_family_checks.gd")
+const EVENTS: Array[StringName] = [&"default", &"taken", &"lost", &"held", &"target_acquired", &"cleared", &"site_claimed", &"incoming", &"closed", &"saved", &"level_up", &"turn"]
 const EPS := 0.0001
 
 
@@ -16,100 +19,48 @@ func _ctx(seed: int) -> Dictionary:
 	return {"seed": seed, "at": Vector2(400, 300), "label": "TAKEN", "poly_color": Palette.CELL_ACID}
 
 
-func test_options_configured() -> void:
-	assert_eq(FxStampThunk.config().options.size(), FxStampThunk.VARIANTS.size())
-	assert_has(FxStampThunk.VARIANTS, FxStampThunk.config().variant)
-	for v in FxStampThunk.VARIANTS:
-		var e: FxEventData = FxStampThunk.lang().event(FxStampThunk.event_id(v))
-		assert_not_null(e, String(v))
-		assert_not_null(FxStampThunk.lang().tier(e.tier), "%s tier" % v)
-		assert_true(Motion.has(e.budget_motion), "%s budget" % v)
-		for d in e.effects:
-			assert_true(d.kind in FxStampThunk.KINDS or d.kind in FxDrawKit.KINDS, "%s kind %s" % [v, d.kind])
+func test_events_configured() -> void:
+	Checks.configured(self, FxStampThunk, EVENTS)
 
 
 func test_budget_and_tier_caps() -> void:
-	for speed in [1.0, 2.0, 4.0]:
-		Motion.set_speed(speed)
-		for v in FxStampThunk.VARIANTS:
-			var e: FxEventData = FxStampThunk.lang().event(FxStampThunk.event_id(v))
-			var tier: FxTierData = FxStampThunk.lang().tier(e.tier)
-			var p: Dictionary = FxStampThunk.plan(_ctx(3), v)
-			assert_false(p.is_empty(), String(v))
-			assert_true(float(p["end"]) <= Motion.seconds(e.budget_motion) + EPS, "%s budget x%.0f" % [v, speed])
-			assert_true(float(p["total"]) * 1000.0 <= tier.length_cap_ms() + EPS, "%s length" % v)
-			assert_true(float(p["h"]) * 1000.0 <= tier.hitstop_cap_ms() + EPS, "%s hit-stop" % v)
-			assert_true(float(p["shake"]) <= tier.shake_cap_px() + EPS, "%s shake" % v)
-			for f in p["fx"]:
-				assert_true(int(f["count"]) <= tier.debris_max, "%s debris" % v)
-	Motion.set_speed(1.0)
-	for v in FxStampThunk.VARIANTS:
-		var c: Dictionary = _ctx(3)
-		c["budget"] = 0.12
-		assert_true(float(FxStampThunk.plan(c, v)["end"]) <= 0.12 + EPS, "%s squeezed" % v)
+	Checks.caps(self, FxStampThunk, EVENTS, _ctx(3))
 
 
 func test_same_seed_same_show() -> void:
-	for v in FxStampThunk.VARIANTS:
-		var p1: Dictionary = FxStampThunk.plan(_ctx(5), v)
-		assert_eq(p1, FxStampThunk.plan(_ctx(5), v), "%s plan" % v)
-		assert_ne(int(p1["seed"]), int(FxStampThunk.plan(_ctx(6), v)["seed"]), "%s seed" % v)
-	assert_eq(FxStampThunk.inked_segments(5), FxStampThunk.inked_segments(5))
-	assert_ne(FxStampThunk.inked_segments(5), FxStampThunk.inked_segments(17))
-	var d: FxEffectData = FxStampThunk.lang().event(&"stamp_thunk_c").effects[1]
-	assert_eq(FxStampThunk.blots(d, 0.6, 3, 4, Vector2(90, 40)), FxStampThunk.blots(d, 0.6, 3, 4, Vector2(90, 40)))
-	assert_ne(FxStampThunk.blots(d, 0.6, 3, 4, Vector2(90, 40)), FxStampThunk.blots(d, 0.6, 4, 4, Vector2(90, 40)))
-	var a: FxEffectData = FxStampThunk.lang().event(&"stamp_thunk_a").effects[1]
-	assert_eq(FxStampThunk.squeeze(a, 0.5, 3, 10, Vector2(90, 40)), FxStampThunk.squeeze(a, 0.5, 3, 10, Vector2(90, 40)))
-
-
-func test_print_frame_fits_the_word() -> void:
-	var d: FxEffectData = FxStampThunk.lang().event(&"stamp_thunk_a").effects[0]
-	var s: Vector2 = FxStampThunk.frame_size(d, _ctx(1))
-	assert_almost_eq(s.y, d.spread_px, EPS)
-	assert_gt(s.x, s.y, "a word is wider than it is tall")
-	assert_eq(FxStampThunk.frame_size(d, {"size": Vector2(50, 20)}), Vector2(50, 20))
+	Checks.seeded(self, FxStampThunk, EVENTS, _ctx(5))
 
 
 func test_headless_plays_nothing() -> void:
-	var host := Control.new()
-	add_child_autofree(host)
-	for v in FxStampThunk.VARIANTS:
-		assert_null(FxStampThunk.play(_ctx(1), host, false, v), String(v))
-	assert_eq(host.get_child_count(), 0)
+	Checks.headless(self, FxStampThunk, EVENTS, _ctx(1))
 
 
 func test_skip_completes_and_restores_shake() -> void:
-	Motion.force_live = true
-	var host := Control.new()
-	add_child_autofree(host)
-	var shaken := Node2D.new()
-	shaken.position = Vector2(10, 20)
-	host.add_child(shaken)
-	var ctx: Dictionary = _ctx(6)
-	ctx["shake"] = shaken
-	var fp: FxPlayer = FxStampThunk.play(ctx, host, false, &"A")
-	assert_not_null(fp)
-	fp.seek(fp.total() * 0.3)
-	assert_true(fp.motion_running())
-	watch_signals(fp)
-	MotionSkip.complete_all(host)
-	assert_false(fp.motion_running(), "one skip ends it")
-	assert_signal_emitted(fp, "finished")
-	assert_eq(shaken.position, Vector2(10, 20), "home")
+	Checks.skip(self, FxStampThunk, &"default", _ctx(6))
 
 
 func test_draws_every_frame() -> void:
-	Motion.force_live = true
-	var host := Control.new()
-	host.size = Vector2(800, 600)
-	add_child_autofree(host)
-	for v in FxStampThunk.VARIANTS:
-		var fp: FxPlayer = FxStampThunk.play(_ctx(8), host, false, v)
-		assert_not_null(fp, String(v))
-		fp.set_process(false)
-		for n in 8:
-			fp.seek(fp.total() * n / 7.0)
-			await get_tree().process_frame
-		fp.complete_motion()
-	assert_true(true)
+	await Checks.draws(self, FxStampThunk, EVENTS, _ctx(8))
+
+
+func test_misregistration_inside_the_print() -> void:
+	for s in [1, 2, 3]:
+		assert_almost_eq(FxStampThunk.misregistration(s).length(), FxStampThunk.MISREG_PX, EPS)
+	assert_ne(FxStampThunk.misregistration(1), FxStampThunk.misregistration(2))
+
+
+func test_block_is_faint_and_liftoff_short() -> void:
+	assert_true(FxStampThunk.BLOCK_ALPHA <= 0.4)
+	assert_true(FxStampThunk.BLOCK_MARGIN <= 0.06)
+	var e: FxEventData = FxStampThunk.lang().event(&"stamp_thunk_default")
+	assert_almost_eq(e.settle_ms, 110.0 - 33.0, 0.5)
+	for f in FxStampThunk.plan(_ctx(2), &"default")["fx"]:
+		assert_ne(f["kind"], &"st_double", "no permanent ghost")
+
+
+func test_squeeze_is_deterministic_and_seeded() -> void:
+	var d: FxEffectData = FxStampThunk.lang().event(&"stamp_thunk_taken").effects[1]
+	var sz := Vector2(80, 30)
+	assert_eq(FxStampThunk.squeeze(d, 0.5, 9, 6, sz), FxStampThunk.squeeze(d, 0.5, 9, 6, sz))
+	assert_ne(FxStampThunk.squeeze(d, 0.5, 9, 6, sz), FxStampThunk.squeeze(d, 0.5, 10, 6, sz))
+	assert_eq(FxStampThunk.squeeze(d, 0.5, 9, 6, sz).size(), 12, "a speck and a satellite each")

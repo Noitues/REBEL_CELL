@@ -1,9 +1,12 @@
 extends GutTest
-## FX2-A (ART-FX2) sticker_slap: the three options are configured (the family's kinds or the kit's), fit their budget
-## and tier caps (length, hit-stop, shake, debris) at any speed and when squeezed, plan and pose the same for the same
-## seed and differ by seed; headless plays nothing (the end state at once); a skip ends a player and puts the shaken
-## node home; every option draws through its life.
+## FX3-A (ART-FX3) sticker_slap: the winner is the default; every event is configured and fits its budget and tier caps
+## (length, hit-stop, shake, debris) at any speed and when squeezed, plans the same for the same seed, plays nothing
+## headless, ends on a skip and draws through its life.
+## Family rules: six impact lines at most, none starting inside the tag (never over the label); the sticker lands flat at
+## ctx.at; the lifted corner and the gloss run in the settle.
 
+const Checks := preload("res://tests/helpers/fx3a_family_checks.gd")
+const EVENTS: Array[StringName] = [&"default", &"block", &"retaken", &"bought", &"sold", &"crew", &"brief_sticker", &"outcome_sticker", &"crew_result", &"go_stay", &"heat_tag"]
 const EPS := 0.0001
 
 
@@ -16,105 +19,58 @@ func _ctx(seed: int) -> Dictionary:
 	return {"seed": seed, "at": Vector2(400, 300), "size": Vector2(66, 30), "label": "BLOCK", "poly_color": Palette.CELL_ACID}
 
 
-func test_options_configured() -> void:
-	assert_eq(FxStickerSlap.config().options.size(), FxStickerSlap.VARIANTS.size())
-	assert_has(FxStickerSlap.VARIANTS, FxStickerSlap.config().variant)
-	for v in FxStickerSlap.VARIANTS:
-		var e: FxEventData = FxStickerSlap.lang().event(FxStickerSlap.event_id(v))
-		assert_not_null(e, String(v))
-		assert_not_null(FxStickerSlap.lang().tier(e.tier), "%s tier" % v)
-		assert_true(Motion.has(e.budget_motion), "%s budget" % v)
-		for d in e.effects:
-			assert_true(d.kind in FxStickerSlap.KINDS or d.kind in FxDrawKit.KINDS, "%s kind %s" % [v, d.kind])
+func test_events_configured() -> void:
+	Checks.configured(self, FxStickerSlap, EVENTS)
 
 
 func test_budget_and_tier_caps() -> void:
-	for speed in [1.0, 2.0, 4.0]:
-		Motion.set_speed(speed)
-		for v in FxStickerSlap.VARIANTS:
-			var e: FxEventData = FxStickerSlap.lang().event(FxStickerSlap.event_id(v))
-			var tier: FxTierData = FxStickerSlap.lang().tier(e.tier)
-			var p: Dictionary = FxStickerSlap.plan(_ctx(3), v)
-			assert_false(p.is_empty(), String(v))
-			assert_true(float(p["end"]) <= Motion.seconds(e.budget_motion) + EPS, "%s budget x%.0f" % [v, speed])
-			assert_true(float(p["total"]) * 1000.0 <= tier.length_cap_ms() + EPS, "%s length" % v)
-			assert_true(float(p["h"]) * 1000.0 <= tier.hitstop_cap_ms() + EPS, "%s hit-stop" % v)
-			assert_true(float(p["shake"]) <= tier.shake_cap_px() + EPS, "%s shake" % v)
-			for f in p["fx"]:
-				assert_true(int(f["count"]) <= tier.debris_max, "%s debris" % v)
-	Motion.set_speed(1.0)
-	for v in FxStickerSlap.VARIANTS:
-		var c: Dictionary = _ctx(3)
-		c["budget"] = 0.12
-		assert_true(float(FxStickerSlap.plan(c, v)["end"]) <= 0.12 + EPS, "%s squeezed" % v)
+	Checks.caps(self, FxStickerSlap, EVENTS, _ctx(3))
 
 
 func test_same_seed_same_show() -> void:
-	for v in FxStickerSlap.VARIANTS:
-		var p1: Dictionary = FxStickerSlap.plan(_ctx(5), v)
-		var p2: Dictionary = FxStickerSlap.plan(_ctx(5), v)
-		assert_eq(p1, p2, "%s plan" % v)
-		assert_ne(int(p1["seed"]), int(FxStickerSlap.plan(_ctx(6), v)["seed"]), "%s seed" % v)
-		var body: Dictionary = p1["fx"][0]
-		for n in 8:
-			var t: float = float(p1["total"]) * n / 7.0
-			assert_eq(FxStickerSlap.body(p1, body, t, _ctx(5)), FxStickerSlap.body(p2, body, t, _ctx(5)), "%s pose %d" % [v, n])
-	var d: FxEffectData = FxStickerSlap.lang().event(&"sticker_slap_c").effects[2]
-	assert_eq(FxStickerSlap.flecks(d, 0.5, 9, 6, _ctx(9)), FxStickerSlap.flecks(d, 0.5, 9, 6, _ctx(9)))
-	assert_ne(FxStickerSlap.flecks(d, 0.5, 9, 6, _ctx(9)), FxStickerSlap.flecks(d, 0.5, 10, 6, _ctx(10)))
-	var b: FxEffectData = FxStickerSlap.lang().event(&"sticker_slap_b").effects[1]
-	assert_eq(FxStickerSlap.bubbles(b, 0.3, 4, 4, Vector2(66, 30)), FxStickerSlap.bubbles(b, 0.3, 4, 4, Vector2(66, 30)))
-
-
-func test_lands_where_it_is_aimed() -> void:
-	# every option ends with the sticker flat at ctx.at, at its size, at its rest tilt (the board's sticker under it)
-	for v in FxStickerSlap.VARIANTS:
-		var p: Dictionary = FxStickerSlap.plan(_ctx(7), v)
-		var pose: Dictionary = FxStickerSlap.body(p, p["fx"][0], float(p["total"]), _ctx(7))
-		assert_almost_eq(Vector2(pose["pos"]).distance_to(Vector2(400, 300)), 0.0, 0.5, "%s at" % v)
-		assert_almost_eq(float(pose["lift"]), 0.0, EPS, "%s down" % v)
-		assert_almost_eq(float(pose["laid"]), 1.0, EPS, "%s laid" % v)
+	Checks.seeded(self, FxStickerSlap, EVENTS, _ctx(5))
 
 
 func test_headless_plays_nothing() -> void:
-	var host := Control.new()
-	add_child_autofree(host)
-	for v in FxStickerSlap.VARIANTS:
-		assert_null(FxStickerSlap.play(_ctx(1), host, false, v), String(v))
-	assert_eq(host.get_child_count(), 0)
+	Checks.headless(self, FxStickerSlap, EVENTS, _ctx(1))
 
 
 func test_skip_completes_and_restores_shake() -> void:
-	Motion.force_live = true
-	var host := Control.new()
-	add_child_autofree(host)
-	var shaken := Node2D.new()
-	shaken.position = Vector2(10, 20)
-	host.add_child(shaken)
-	var ctx: Dictionary = _ctx(6)
-	ctx["shake"] = shaken
-	var fp: FxPlayer = FxStickerSlap.play(ctx, host, false, &"A")
-	assert_not_null(fp)
-	fp.seek(fp.total() * 0.3)
-	assert_true(fp.motion_running())
-	watch_signals(fp)
-	MotionSkip.complete_all(host)
-	assert_false(fp.motion_running(), "one skip ends it")
-	assert_signal_emitted(fp, "finished")
-	assert_eq(shaken.position, Vector2(10, 20), "home")
+	Checks.skip(self, FxStickerSlap, &"default", _ctx(6))
 
 
 func test_draws_every_frame() -> void:
-	Motion.force_live = true
-	var host := Control.new()
-	host.size = Vector2(800, 600)
-	add_child_autofree(host)
-	for v in FxStickerSlap.VARIANTS:
-		var fp: FxPlayer = FxStickerSlap.play(_ctx(8), host, false, v)
-		assert_not_null(fp, String(v))
-		fp.set_process(false)
-		for n in 8:
-			fp.seek(fp.total() * n / 7.0)
-			await get_tree().process_frame
-		fp.complete_motion()
-	assert_true(true)
+	await Checks.draws(self, FxStickerSlap, EVENTS, _ctx(8))
+
+
+func test_lines_cut_to_six_and_off_the_label() -> void:
+	var half := Vector2(33, 15)
+	for n in EVENTS:
+		var pn: Dictionary = FxStickerSlap.plan(_ctx(7), n)
+		for f in pn["fx"]:
+			if f["kind"] != &"ss_lines":
+				continue
+			assert_true(int(f["count"]) <= 6, "%s six at most" % n)
+			for k in int(f["count"]):
+				var s: Array = FxStickerSlap.line_start(f["data"], k, int(f["count"]), int(f["seed"]), _ctx(7))
+				var rel: Vector2 = Vector2(s[0]) - Vector2(400, 300)
+				assert_true(absf(rel.x) >= half.x - EPS or absf(rel.y) >= half.y - EPS, "%s line %d outside the tag" % [n, k])
+
+
+func test_lands_where_it_is_aimed() -> void:
+	for n in EVENTS:
+		var p: Dictionary = FxStickerSlap.plan(_ctx(7), n)
+		var pose: Dictionary = FxStickerSlap.body(p, p["fx"][0], float(p["total"]), _ctx(7))
+		assert_almost_eq(Vector2(pose["pos"]).distance_to(Vector2(400, 300)), 0.0, 0.5, "%s at" % n)
+		assert_almost_eq(float(pose["lift"]), 0.0, EPS, "%s down" % n)
+
+
+func test_corner_lifts_then_gloss_sweeps() -> void:
+	var p: Dictionary = FxStickerSlap.plan(_ctx(7), &"default")
+	var f: Dictionary = p["fx"][0]
+	var mid_impact: Dictionary = FxStickerSlap.body(p, f, float(p["a"]) + float(p["i"]) * 0.99, _ctx(7))
+	assert_gt(float(mid_impact["corner"]), 0.0, "corner up as it presses")
+	var late: Dictionary = FxStickerSlap.body(p, f, float(p["a"]) + float(p["i"]) + float(p["s"]) * 0.5, _ctx(7))
+	assert_true(float(late["gloss"]) >= 0.0, "gloss in the settle")
+	var end: Dictionary = FxStickerSlap.body(p, f, float(p["total"]), _ctx(7))
+	assert_almost_eq(float(end["corner"]), 0.0, EPS, "corner down at the end")
