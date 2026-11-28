@@ -8,6 +8,14 @@
 | number_pop | A ink stamp | 26/16/23 | 31/28/22 | final number legible by 130 ms; settle shorter (whole <= 300 ms); bigger delta "-3"; uneven ink + ghost of old number |
 | press_in | A sticker slap | 27/20/21 | 32/18/28 | corner peels on spring-back, paper shadow on impact; tape ticks short, flash-only on chips; white outline visible on dark |
 
+## Batch C (art/fx2-c @ 55c85672a): designer notes decide shatter and impact; rules lens wins the other splits
+| family | final | rules (A/B/C) | craft (A/B/C) | fixes to apply when finalizing |
+|---|---|---|---|---|
+| glass_shatter | A designer split (craft C bursts into shards: breaks "split in half") | 27/25/19 | 22/26/29 | frost and crack read a frame sooner (halves clear by ~170 ms), bits tiny and gone by 400 ms; on ours the pieces are paper-torn / tape-edged with ink bits, never glassy holo |
+| impact_punch | A designer slam (craft B comic star clutters the number) | 28/23/21 | 22/30/28 | keep flash + magenta spray; the impact burst a hard-edged ink / sticker shape, not a soft glow; pink wash gone by ~400 ms so the wedge colour and number show |
+| holo_glitch | A scan wipe (rules 26 vs B 22; craft B 31 vs A 27) | 26/22/24 | 27/31/24 | borrow B's hard-edged block flips riding the wipe front, in the corp colour (not acid, that is ours); vinyl shreds peel off as the wipe passes; clean end state (corp colour + scan lines) held the last 100 ms; tear slices one step |
+| wheel_ratchet | A per-slot hop (C winds back: delays the player) | 26/19/20 | 27/28/30 | each slot a visible hard-edged pawl tick; borrow C's ink thunk on the final landing only (no wind-back, no tally); last slot lands exactly on the pawl by 300 ms |
+
 ## Batch A (art/fx2-a @ 949a60e0a): three splits, one agreement; rules lens wins splits, craft texture borrowed
 | family | final | rules (A/B/C) | craft (A/B/C) | fixes to apply when finalizing |
 |---|---|---|---|---|
