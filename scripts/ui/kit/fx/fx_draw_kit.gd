@@ -674,7 +674,7 @@ static func code_grid(count: int, size: Vector2) -> Array:
 ## Code bits (FX1b, the card play): the slapped sticker (ctx.at, ctx.size) decompiles: a grid of `count` cells in
 ## the cell's colour pops on over it; each cell, the side facing the target first, flips to a 0 / 1 glyph that
 ## streams on a bowed path (`spread_px`) to where the program acts (ctx.to: the target wedge or the hub), easing in as
-## it leaves, flickering 0 / 1 on the drawn frame rate and shrinking as it arrives. The bits are the code the hacker
+## it leaves and out as it lands (it is seen to arrive, then winks out), flickering 0 / 1 on the drawn frame rate and shrinking as it arrives. The bits are the code the hacker
 ## runs.
 static func code_bits(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, u: float, seed: int, count: int,
 		ctx: Dictionary) -> void:
@@ -705,13 +705,13 @@ static func code_bits(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, 
 		var fu: float = (u - float(cc[2])) / CODE_FLIGHT
 		if fu > 1.0:
 			continue
-		var eu: float = fu * fu
+		var eu: float = fu * fu * (3.0 - 2.0 * fu)
 		var perp: Vector2 = (to - p0).orthogonal().normalized() if to.distance_to(p0) > 1.0 else Vector2.RIGHT
 		var ctrl: Vector2 = (p0 + to) * 0.5 + perp * (FxKit.h(seed, k, 3) - 0.5) * 2.0 * d.spread_px
 		var dest: Vector2 = to + Vector2(FxKit.h(seed, k, 4) - 0.5, FxKit.h(seed, k, 5) - 0.5) * d.size_px * 2.0
 		var pos: Vector2 = p0.lerp(ctrl, eu).lerp(ctrl.lerp(dest, eu), eu)
 		var px: int = maxi(6, int(d.size_px * (1.0 - 0.4 * eu)))
-		var alpha: float = 1.0 - smoothstep(0.8, 1.0, fu)
+		var alpha: float = 1.0 - smoothstep(0.9, 1.0, fu)
 		var off: Vector2 = Vector2(-px * 0.3, px * 0.35)
 		ci.draw_string_outline(f, pos + off, glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 3, _a(Palette.NIGHT_STREET, alpha))
 		ci.draw_string(f, pos + off, glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, px, _a(d.color, alpha))
