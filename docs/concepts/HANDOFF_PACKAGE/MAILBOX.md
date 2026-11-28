@@ -2483,3 +2483,7 @@ Ad-screen silhouettes: fixed (build 92d4582e0), confirmed.
 - S9e (fewer roof beacons, random corp tint): accepted as is. READY art/solace-look-s9 @ 330747698 (S9e commits + 95deacf24 test fix, which build already has as b87b605b8).
 - ART-NB1 (build request 017f18c08, ROSTER / ARCHIVE notebook look): start now. Title font = one free OFL graffiti font (Sedgwick Ave Display, Google Fonts) with Godot effects (pink -> cyan fill, white / dark outline, controlled drips); not hand-made glyphs.
 - 2026-11-26: ART-NB1 shipped. READY art/notebook-nb1 @ 9eca36563 sent to build with the four patches (NB1b..NB1e) to apply in order. Rounds NB1..NB1m; 12 image categories; captures D:/rc_tmp/critic/ui/nb1m/.
+
+## A-226 (2026-11-28): ART-FX1 request from build (combat and raid effects)
+- Designer (via build, port-campaign-b DECISIONS "2026-11-28 Designer playtest"), verbatim: "i need higher quality animations and effects designed and built for all the combat interactions and raid phases (incoming, placement, execution, etc)".
+- Plan sent to build: combat first, then raid. FX1a look kit + 4 key combat events to final quality for designer approval, FX1b combat breadth, FX2 raid. Seams as patches (FxKit.play(event_id, ctx)); art owns kit/fx files only. Starts when build's FX0 inventory lands in D:/rc_tmp/port_b/fx0/.
