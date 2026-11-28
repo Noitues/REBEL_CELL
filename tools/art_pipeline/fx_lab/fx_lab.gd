@@ -3,8 +3,9 @@ extends Node
 ## stickers, a real seeded campaign's first fight): attack, hit, shield, shatter as one SEND IT beat each on the frozen
 ## board (BFightPlay, as the PSA1 demo plays them; nothing lands), then a card play through the view's own
 ## press_card / click_wedge. Each is filmed on a fixed clock into <out>/<mode>/<event>/f_NNNN.jpg. Run it on a clean
-## tree for `--mode=today`, and with docs/handoff/art_fx1/FX1a_seams.patch applied for `--mode=fx1a` (the patch routes
-## those beats and the card play through FxKit). tools/art_pipeline/fx_lab/fx_capture.py does both runs and the sheets.
+## tree for `--mode=today`, and with docs/handoff/art_fx1/FX1a_seams.patch applied for `--mode=fx1a` / `fx1b` (the patch
+## routes those beats and the card play through FxKit; fx1a runs the FX1a kit checked out in a throwaway state).
+## tools/art_pipeline/fx_lab/fx_capture.py does the runs and the sheets.
 ## Windowed only, `--fixed-fps 30`:
 ##   python tools/run_windowed.py --log <log> --timeout 600 -- --resolution 1280x720 --fixed-fps 30 \
 ##       res://tools/art_pipeline/fx_lab/fx_lab.tscn -- --out=<dir> --mode=today [--seed=7]
@@ -16,7 +17,8 @@ const PAD_PRE := 4
 const PAD_POST := 8
 const MAP_SETTLE := 120
 const LOAD_FRAMES := 3600
-const BEATS: Array[String] = ["attack", "hit", "shield", "shatter"]
+## The beats filmed (FX1b: "shatter_ours" is the shatter on one of our wedges: paper and ink, not holo).
+const BEATS: Array[String] = ["attack", "hit", "shield", "shatter", "shatter_ours"]
 const CARD_SECONDS := &"card_slap_ring"
 
 var out_dir: String = "user://fx_lab"
@@ -152,10 +154,11 @@ func _run() -> void:
 		elif not fs.s.segs[i].is_ours() and corp < 0:
 			corp = i
 	var secs: Dictionary = BFightPlay.secs_now()
-	for kind in BEATS:
+	for step in BEATS:
+		var kind: String = "shatter" if step == "shatter_ours" else step
 		var src: int = corp if kind == "attack" else -1
-		var tgt: int = corp if kind in ["shield", "shatter"] else ours
-		await _film(kind, float(secs[kind]), _beat.bind(kind, src, tgt))
+		var tgt: int = corp if step in ["shield", "shatter"] else ours
+		await _film(step, float(secs[kind]), _beat.bind(kind, src, tgt))
 		await _frames(10)
 	for i in 40:
 		var m: String = Driver.next_move(gs)

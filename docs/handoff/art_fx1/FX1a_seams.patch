@@ -66,8 +66,8 @@ index d1f4c0c38..3740a24e5 100644
  	intent.emit("play:%d" % hi)
  
  
-+## FX1a seam (ART-FX1): the card play's slap (FxKit fx_card_play): hand sticker `hi` lifts off its card and slaps onto
-+## wedge `i` (-1: the hub) while the board already shows the result (its context is read before the card goes).
++## FX1a / FX1b seam (ART-FX1): the card play (FxKit fx_card_play): hand sticker `hi` lifts off its card, slaps down and
++## decompiles into code bits that stream to wedge `i` (-1: the hub); the board already shows the result.
 +func _fx_card(hi: int, i: int) -> void:
 +	FxKit.play(FxKit.CARD_PLAY, FxFightCtx.of_card(self, hi, i), self, true)
 +

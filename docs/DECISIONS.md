@@ -17072,3 +17072,18 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
   keeps FxPlayer children across a rebuild. Captures D:/rc_tmp/critic/fx/fx1a/ (lab tools/art_pipeline/fx_lab/, fx_capture.py).
 - Open: block (CB30.7) and the other PSA1 kinds keep today's drawing; the shield tape is paper for every side (corp seals could go
   holo per the philosophy's "corp moves like holograms": designer).
+
+### FX1b (2026-11-28): approved philosophy into the kit + designer fixes on attack, shatter, card play (ART-FX1)
+- **One source of caps.** FxTierData maps to VfxTier (Whisper T1, Beat T2, Punch T3, Moment T4) and reads its shake / hit-stop caps
+  and the screen-wide rule from it; fx_combat.tres keeps the timings, settle, debris, drawn fps. VfxTier raised to the approved table:
+  MAX_SHAKE_PX T3 4 -> 8, T4 0 -> 14; hit-stop now MAX_HIT_STOP_MS [0, 0, 0, 80, 120] (frames = ms at 60 fps: T3 3 -> 4 frames,
+  T4 0 -> 7, T2 2 -> 0, which nothing used). No line boil: drawn media are laid at 12 fps with a seeded imperfect line, then still.
+- **Attack** drops the pen line along the strike path; the wedge slam, flash, glow, spray and bits stay.
+- **Shatter** = glass_shatter over the whole wedge: tint, sweeping sheen, bright edge through the wind-up; a jagged seeded crack at
+  the contact; the halves part and dissolve into bits (corp wedge: holo shards in the corp colour, scan-lined, flickering, floating;
+  ours: paper and ink, falling). 0.40 s. ctx gains holo / poly_color (FxFightCtx).
+- **Card play**: the sticker lifts off its card and slaps down 15 % of the way (just off its card) to where the program acts (FxFightCtx.SLAP_SHARE; the
+  designer's "stream to where the program acts" needs a path), holds, then decompiles into acid cells that flip to 0 / 1 glyphs and
+  stream (front first, bowed paths) to the target wedge or the hub. The play keeps its 0.30 s; the bits run on by psa1_overlap (0.45
+  of the budget: FxEventData.overlap_motion, plan `end`). Captures D:/rc_tmp/critic/fx/fx1b/ (today | FX1a | FX1b; the FX1a kit
+  is checked out from f8f0192b5 for its column, fx_capture.py).
