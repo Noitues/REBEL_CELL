@@ -17087,3 +17087,22 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
   stream (front first, bowed paths) to the target wedge or the hub. The play keeps its 0.30 s; the bits run on by psa1_overlap (0.45
   of the budget: FxEventData.overlap_motion, plan `end`). Captures D:/rc_tmp/critic/fx/fx1b/ (today | FX1a | FX1b; the FX1a kit
   is checked out from f8f0192b5 for its column, fx_capture.py).
+
+### FX2-B (2026-11-28): three options each for pen_draw_on, code_bits, number_pop, press_in (ART-FX2, designer "per family")
+- **Families as config.** Each family is `scripts/ui/kit/fx/families/<family>.gd` (FxFamPenDrawOn, FxFamCodeBits, FxFamNumberPop,
+  FxFamPressIn) reading `content/config/fx/families/<family>.tres`, an FxFamilyData: `variant` (a / b / c, the option in use) and one
+  FxEventData per event and option (id fx_<family>_<event>_<v>). New shared batch-B pieces in the same folder: FxFamilyData (data only,
+  so content tools load it without the motion kit), FxFamPrims (plans an option with FxKit's own timing: tier caps, budget fit,
+  hit-stop, shake, drawn frames on twos; frames are plain draw primitives a test can check) and FxFamPlayer (plays a plan on a view,
+  MotionSkip, the shaken and pressed nodes put back). No FxKit / FxDrawKit / VfxTier / fx_combat.tres change.
+  Generator: tools/art_pipeline/fx_lab/families/gen_family_tres.py. Budgets reuse existing ui_motion entries (no new ids):
+  raid_route_write / site_outline_draw (pen), card_slap_ring + psa1_overlap / ram_gain_bits (bits), node_damage_number / number_roll
+  (numbers), sticker_slap / press_dip (press: SEND IT Punch 0.33 s inside the sticker slap's 0.45 s, chip Whisper 90 ms).
+- **code_bits** follows the designer's card-play note (2026-11-28): the sticker is carried to the target wedge (or the hub) and
+  slapped down ON it, then dissolves there; every option's bits land inside the target wedge (test).
+- **Options** (notes and sheets D:/rc_tmp/critic/fx/fx2/<family>/): pen_draw_on A wax china-marker, B felt marker with pen lifts,
+  C ballpoint build-up; code_bits A decompile and sink, B scan to rows, C burst / hang / rush; number_pop A ink stamp thunk, B
+  grease-pen rewrite, C flip counter; press_in A sticker slap, B keycap travel, C ink stamp. Lab: fam_lab.tscn on the real fight,
+  fam_capture.py. All default to `a` until the critic panel picks.
+- Open (for build): the seams (BFightView / BFightPlay / raid views call `<Family>.play(event, ctx, host)`; a view hides its own
+  label under a number_pop) are not applied here. A core hook `FxKit.plan_event(e, ctx)` would let FxFamPrims drop its config swap.
