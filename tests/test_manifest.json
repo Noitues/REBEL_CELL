@@ -1089,6 +1089,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_pz2a_lot.gd": {
+			"seconds": 18.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_zoom_segment.gd": {
 			"seconds": 6.0,
 			"tier": "fast"

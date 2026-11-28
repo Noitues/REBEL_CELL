@@ -2644,6 +2644,37 @@ func tier_for(city_quality: int) -> int:
 ## PZ1c (perf): the dive draws the city's buildings at the landed street's LOD level throughout (no LOD swap of every chunk
 ## mid-dive, which stalled 0.5-0.8 s per swap, and the street's detail is there before it lands).
 @export var zr_pz_lod_lock: bool = true
+## PZ2A (designer 2026-11-28: the netrun IS the real 3D city street at netrun polish; option c, the diorama built on the run's
+## real lot): `zr_pz2_on` builds the netrun lot (CityNetrunLot: NetrunLotSlice of the run's real frontage prisms and rooms,
+## the NetrunModuleKit content under NetrunLotFrame) into the street's own city. Off until S8 (the game path unchanged).
+@export var zr_pz2_on: bool = false
+## The kit's buildings stop at this many storeys (the city's prism carries a taller tower on above the lot's cap height).
+@export var zr_pz2_storeys: int = 12
+## A frontage prism's front edge counts when its outward normal faces the street by at least this cosine.
+@export var zr_pz2_face_min: float = 0.7
+## Building spans narrower than this (m) are dropped (the bridge's infill closes the gap).
+@export var zr_pz2_min_span_m: float = 2.0
+## An underground room's roof stays at least this far (m) under grade (its lot's ground can lie over the run's curb grade).
+@export var zr_pz2_grade_eps_m: float = 0.25
+## The section under the street reaches this far (m) under the deepest room, at least `zr_pz2_under_min_m`.
+@export var zr_pz2_under_pad_m: float = 6.0
+@export var zr_pz2_under_min_m: float = 14.0
+## The lot's frame reaches this many lots past each end of the run (the city seats rooms by the run's ends).
+@export var zr_pz2_pad_lots: int = 4
+## The kit's room (m: width, height) on each real room's centre and floor (the city's room box is a whole lot wide).
+@export var zr_pz2_room_m: Vector2 = Vector2(9.0, 4.8)
+## The lot built in the world: the run's first `zr_pz2_lots` lots (NetrunLotFrame.lots_x), where the netrun starts.
+@export var zr_pz2_lots: int = 3
+## The polish LOD layer (designer: "one more layer of the procedural LOD, shown only past a zoom level"): the kit fades in as
+## the camera's eye distance to the lot falls from `zr_pz2_band_bu.x` to `.y` BU (weight 0 -> 1), the replaced prisms out.
+@export var zr_pz2_band_bu: Vector2 = Vector2(900.0, 500.0)
+## The parked camera (the diorama's framing: its near-elevation tilt): pitch (deg), horizontal lens (deg, a long lens so
+## the dive can end on it without a projection change), the frame's width as a share of the rooms' extent, the aim (m) out
+## from the facade (the aim's height: the rooms' middle).
+@export var zr_pz2_pitch_deg: float = 9.0
+@export var zr_pz2_fov_deg: float = 18.0
+@export var zr_pz2_frame_k: float = 1.04
+@export var zr_pz2_aim_m: float = 4.0
 @export var zr_mm_over_lift_bu: float = 1.0
 @export var zr_mm_gain: float = 2.4
 ## B-106 pass 2: the marks float `zr_mm_float_bu` over the ground (over the roofs, as the advance plate's lime grid), so the

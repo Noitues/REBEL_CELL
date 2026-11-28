@@ -3629,10 +3629,12 @@ func prism_w(prism: int) -> float:
 
 
 func _write_prism_w(prism: int, w: float) -> void:
+	var hid: bool = _hide_over.has(prism)
 	var mt: Array = _merged_of.get(prism, [])
 	if not mt.is_empty() and is_instance_valid(mt[0]) and int(mt[1]) < (mt[0] as MultiMesh).instance_count:
 		var mc: Color = (mt[0] as MultiMesh).get_instance_custom_data(int(mt[1]))
 		mc.a = w
+		mc.b = hide_seed(hide_seed(mc.b, false), hid)
 		(mt[0] as MultiMesh).set_instance_custom_data(int(mt[1]), mc)
 	var at: Array = _inst_of.get(prism, [])
 	if at.is_empty() or not is_instance_valid(at[0]):
@@ -3643,7 +3645,50 @@ func _write_prism_w(prism: int, w: float) -> void:
 		return
 	var c: Color = mm.get_instance_custom_data(i)
 	c.a = w
+	c.b = hide_seed(hide_seed(c.b, false), hid)
 	mm.set_instance_custom_data(i, c)
+
+
+## PZ2A: the prisms the netrun lot (CityNetrunLot) replaces (prism -> true), kept across chunk rebuilds like `_w_over`.
+var _hide_over: Dictionary = {}
+
+
+## PZ2A: marks prism `prism` replaced by the netrun lot (`on`) or gives it back: the per-instance bit is the sign of its
+## INSTANCE_CUSTOM.z seed (hide_seed); the building shader drops it under the lot's cap as the lot's band weight rises
+## (set_lot_band). No chunk rebuild. View state only.
+func set_prism_hide(prism: int, on: bool) -> void:
+	if on:
+		_hide_over[prism] = true
+	else:
+		_hide_over.erase(prism)
+	_write_prism_w(prism, float(_w_over.get(prism, 0.0)) if _w_over.has(prism) else _prism_w_now(prism))
+
+
+## The packed `w` an instance of prism `prism` carries now (0 when it is not built).
+func _prism_w_now(prism: int) -> float:
+	var at: Array = _inst_of.get(prism, [])
+	if at.is_empty() or not is_instance_valid(at[0]) or int(at[1]) >= (at[0] as MultiMesh).instance_count:
+		return 0.0
+	return (at[0] as MultiMesh).get_instance_custom_data(int(at[1])).a
+
+
+## PZ2A: a building seed `z` (INSTANCE_CUSTOM.z, 0..1) with the lot's hide bit `on` (-(z + 1): always under -0.5), or a
+## stored value given back as its plain seed (`on` false). Pure; the shader decodes it the same way.
+static func hide_seed(z: float, on: bool) -> float:
+	var plain: float = -z - 1.0 if z < -0.5 else z
+	return -plain - 1.0 if on else plain
+
+
+## PZ2A: the netrun lot's band weight `k` (0..1: the replaced prisms dissolve out, Bayer) and its cap height `cap_y` (world
+## BU: a replaced tower stands on above it) on the building material.
+func set_lot_band(k: float, cap_y: float) -> void:
+	if _building_mat != null:
+		_building_mat.set_shader_parameter(&"pz2_lot", Vector2(k, cap_y))
+
+
+## The city's sun (the netrun lot keeps its own layer out of it).
+func sun() -> DirectionalLight3D:
+	return _sun
 
 
 
@@ -4048,8 +4093,8 @@ func _merge_block(b: Vector3i) -> void:
 	_merged_prisms[b] = prisms
 	layer(&"buildings").add_child(root)
 	for p: int in prisms:
-		if _w_over.has(p):
-			_write_prism_w(p, float(_w_over[p]))
+		if _w_over.has(p) or _hide_over.has(p):
+			_write_prism_w(p, float(_w_over[p]) if _w_over.has(p) else _prism_w_now(p))
 
 
 ## AAA-2 (MATERIAL_SPEC 3): selects the prisms that draw with their own fgrid facet geometry (`NetrunFgrid`: flat triangles of
@@ -4075,8 +4120,8 @@ func _add_grit(node: Node3D, n: int, out: Array) -> void:
 	mm.buffer = CityMeshKit.instance_buffer(cfg, model.prisms, PackedInt32Array([n]), _inks, model.city_seed, art_look, true)
 	mm.custom_aabb = model.chunk_aabb(pr["chunk"])
 	_inst_of[n] = [mm, 0]
-	if _w_over.has(n):
-		_write_prism_w(n, float(_w_over[n]))
+	if _w_over.has(n) or _hide_over.has(n):
+		_write_prism_w(n, float(_w_over[n]) if _w_over.has(n) else _prism_w_now(n))
 	var mi := MultiMeshInstance3D.new()
 	mi.name = "Grit_%d" % n
 	mi.multimesh = mm
@@ -4112,8 +4157,8 @@ func _add_families(key: Vector2i, node: Node3D, ids_all: PackedInt32Array, out: 
 		mm.custom_aabb = model.chunk_aabb(key)
 		for i in ids.size():
 			_inst_of[ids[i]] = [mm, i]
-			if _w_over.has(ids[i]):
-				_write_prism_w(ids[i], float(_w_over[ids[i]]))
+			if _w_over.has(ids[i]) or _hide_over.has(ids[i]):
+				_write_prism_w(ids[i], float(_w_over[ids[i]]) if _w_over.has(ids[i]) else _prism_w_now(ids[i]))
 		var mi := MultiMeshInstance3D.new()
 		mi.name = ("Far_%d" if far else "Fam_%d") % fk
 		mi.multimesh = mm
