@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FxConfigData" load_steps=38 format=3]
+[gd_resource type="Resource" script_class="FxConfigData" load_steps=37 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
@@ -55,21 +55,6 @@ spread_px = 0.0
 cone_deg = 6.0
 color = Color(1, 0.309804, 0.847059, 1)
 color_2 = Color(0.0392157, 0.054902, 0.133333, 0.85)
-
-[sub_resource type="Resource" id="s6"]
-script = ExtResource("1_fx")
-kind = &"pen_slash"
-phase = 0
-clock = 1
-start = 0.55
-length_ms = 220.0
-anchor = &"path"
-count = 0
-size_px = 5.0
-spread_px = 0.0
-cone_deg = 0.0
-color = Color(1, 0.309804, 0.847059, 1)
-color_2 = Color(0.0235294, 0.0117647, 0.0313725, 0.85)
 
 [sub_resource type="Resource" id="s7"]
 script = ExtResource("1_fx")
@@ -147,7 +132,7 @@ windup_px = 10.0
 reach_px = 34.0
 strike_share = 0.4
 knock = 6.0
-effects = Array[ExtResource("1_fx")]([SubResource("s5"), SubResource("s6"), SubResource("s7"), SubResource("s8"), SubResource("s9"), SubResource("s10")])
+effects = Array[ExtResource("1_fx")]([SubResource("s5"), SubResource("s7"), SubResource("s8"), SubResource("s9"), SubResource("s10")])
 
 [sub_resource type="Resource" id="s12"]
 script = ExtResource("1_fx")

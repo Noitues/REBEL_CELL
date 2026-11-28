@@ -99,6 +99,19 @@ func test_drawn_on_twos_then_still() -> void:
 		assert_ne(a0[0], a2[0], "%s steps on the next" % f["kind"])
 
 
+func test_attack_has_no_motion_line() -> void:
+	# FX1b.2 (designer): the attack drops the line showing the movement; the wedge slam and its small impact effects stay
+	var e: FxEventData = FxKit.config().event(FxKit.ATTACK)
+	var kinds: Array[StringName] = []
+	for d in e.effects:
+		kinds.append(d.kind)
+		assert_ne(d.anchor, &"path", "nothing drawn along the strike's path")
+	assert_does_not_have(kinds, &"pen_slash", "no speed line")
+	assert_has(kinds, &"lunge", "the wedge slams")
+	for k in [&"poly_flash", &"spray_burst", &"bits_shatter"]:
+		assert_has(kinds, k, "impact effect %s" % k)
+
+
 func test_effects_end_inside_the_event() -> void:
 	for id in EVENTS:
 		var p: Dictionary = FxKit.plan(id, _ctx(4))
