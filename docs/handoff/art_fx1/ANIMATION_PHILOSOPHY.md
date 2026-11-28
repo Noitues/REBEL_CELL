@@ -1,6 +1,7 @@
 # REBEL_CELL animation philosophy (PROPOSAL, for designer approval)
 
-Status: draft 2026-11-28. Once approved it becomes STYLE_GUIDE §5.0 (aesthetic defaults). The existing §5 rules
+Status: APPROVED by the designer 2026-11-28 (answers 1B 2A-no-boil 3A 4A 5A 6A 7A; all defaults except no boil).
+To become STYLE_GUIDE §5.0 (aesthetic defaults). The existing §5 rules
 (one motion table, MotionSkip press rules, replay never re-run, SEND IT readability) stay binding; this adds the look.
 
 ## Principles
@@ -36,9 +37,12 @@ Status: draft 2026-11-28. Once approved it becomes STYLE_GUIDE §5.0 (aesthetic 
   (dice, chains, flutter): a short spring. Holo / corp: linear with stepped glitch frames.
 
 ## Signature: hand-drawn frames
-- Drawn things (grease pen, ink, spray, sticker outlines) animate "on twos": about 12 drawn frames a second with a
-  slight line boil, while camera, wheels and the 3D world stay smooth at full frame rate. That mix is the
-  mixed-media look in motion.
+- Drawn things (grease pen, ink, spray, sticker outlines) draw on "on twos": about 12 drawn frames a second while
+  the stroke is being laid, with an imperfect, slightly wobbly line. Once drawn, the line holds still: no boil
+  (designer 2026-11-28: "When you draw something the something shouldn't move. I like the imperfection of the line
+  straightness, but not the line moving after drawn"). Camera, wheels and the 3D world stay smooth at full frame rate.
+- Tiers map onto the existing VfxTier (scripts/ui/fx/vfx_tier.gd): Whisper = T1, Beat = T2, Punch = T3,
+  Moment = T4. VfxTier stays the one place the caps live; its shake / hit-stop caps are raised to the table above.
 
 ## Breaking the defaults
 An event may break a default only for a reason written next to it (e.g. "the boss's corp special is holo even on
