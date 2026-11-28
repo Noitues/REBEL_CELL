@@ -29,3 +29,12 @@
 | world_kill_burst | A spark pop (agree) | 24/20/21 | 28/22/25 | bigger, brighter sparks and scorch; warm light kicks across nearby roofs for 2 frames; pen X held ~150 ms longer; C's ground ring faint under the sparks |
 | world_spawn_tracer | A drop-in + C's telegraph (split: rules A, craft C) | 22/21/22 | 27/22/29 | orchestrator call: C draws the enemy telegraph in red pen, which breaks two rules (no new red; pen is the player's own mark). Keep A's lit pod drop; add C's pre-shot telegraph as a corp-colour light sight that draws on during the wind-up; wider tracer, hit flash lights the target; corp-colour OmniLight pulse on the roofs at spawn |
 | place_snap | A drop + dust, with C's ring (split: rules A, craft tie -> C) | 24/22/21 | 27/27/27 | orchestrator call: placement is the player's own act, so a pen mark is right. Keep A's puck squash + dust (x1.5); replace the yellow tick with C's hand-drawn ring in acid (not the planning yellow) closing with B's acid down-light pulse; no 300 ms wind-up |
+
+## Integration punch list (FX4, after all batches finalize)
+- Unify shared family classes: FxFamilyData (B), FxFamilyOptions (A and E, same name), world_fx_* (D), FxFamPrims/FxFamPlayer (B): one set.
+- Core hook FxKit.plan_event(e, ctx) (asked by A and B) replaces the use_config swap.
+- FxPlayer shake blanking the FX layer for one frame at contact (A): fix, then restore stamp shake.
+- B: pen ring overshoot tail must be HIDDEN in the held frame (verdict), FX3-B kept it: fix. Glyphs / marks faint at strip scale: check at real size.
+- B: FX3_b_seams.patch only partly applies (card_play hunk missing); FxFightCtx.of_card at = to + poly; hit beats need hp before/after for number_pop.
+- D: raid view seam + playback-clock hit-stop. E: PNC1 hook for notebook_open.
+- Re-capture the "lab" events on real pieces where a seam makes it possible.
