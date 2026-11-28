@@ -9,6 +9,9 @@ extends Resource
 @export var id: StringName = &""
 ## The ui_motion entry whose seconds are this event's budget (psa1_attack, psa1_hit, ...).
 @export var budget_motion: StringName = &""
+## FX1b: the ui_motion entry whose amplitude is the share of the budget the event's free effects (bits) may run on
+## past its end, into the next beat (psa1_overlap; empty: none). The step itself is never longer.
+@export var overlap_motion: StringName = &""
 ## The weight tier (FxConfigData.tiers, by id).
 @export var tier: StringName = &"fx_beat"
 @export var anticipation_ms: float = 0.0

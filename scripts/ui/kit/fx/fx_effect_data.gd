@@ -10,7 +10,7 @@ enum Phase { ANTICIPATION, IMPACT, SETTLE }
 enum Clock { BODY, FREE }
 
 ## The kind (FxDrawKit.KINDS): spray_burst, pen_slash, scribble, sticker_slap, sticker_peel, bits_shatter, ink_stamp,
-## paper_tear, glow_pop, lunge, poly_flash.
+## paper_tear, glow_pop, lunge, poly_flash, glass_shatter (FX1b), code_bits (FX1b).
 @export var kind: StringName = &""
 @export var phase: Phase = Phase.IMPACT
 @export var clock: Clock = Clock.FREE
@@ -27,6 +27,9 @@ enum Clock { BODY, FREE }
 @export var cone_deg: float = 360.0
 @export var color: Color = Palette.NO_TINT
 @export var color_2: Color = Palette.NO_TINT
+## The share of its life it fades out over at its end (0: it holds to the last frame, as a sticker does when bits take
+## over from it).
+@export var fade_share: float = 0.35
 ## Its easing (Tween.TransitionType / Tween.EaseType) over its life.
 @export var trans: int = Tween.TRANS_QUAD
 @export var ease: int = Tween.EASE_OUT

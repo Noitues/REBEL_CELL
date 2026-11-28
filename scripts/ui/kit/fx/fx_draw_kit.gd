@@ -8,7 +8,7 @@ extends RefCounted
 ## red. Corp things (a corp wall's glass) go holo: clean, scan-lined, stepped glitch frames.
 
 const KINDS: Array[StringName] = [&"spray_burst", &"pen_slash", &"scribble", &"sticker_slap", &"sticker_peel",
-	&"bits_shatter", &"ink_stamp", &"paper_tear", &"glow_pop", &"lunge", &"poly_flash"]
+	&"bits_shatter", &"ink_stamp", &"paper_tear", &"glow_pop", &"lunge", &"poly_flash", &"glass_shatter", &"code_bits"]
 ## The drawn media: they are laid on twos, then hold still.
 const DRAWN: Array[StringName] = [&"spray_burst", &"pen_slash", &"scribble", &"ink_stamp"]
 ## The inks the zine grain breaks into speckle (FxPlayer draws them on its grained child).
@@ -24,6 +24,24 @@ const CIRCLE_SEGMENTS := 24
 const DRAW_ON := 0.45
 const THUNK := 0.25
 const FADE := 0.35
+## FX1b glass shatter: the share of the wind-up the glass takes to frost on; the crack's points, how far its teeth jut
+## (share of the wedge's size) and its branches; the holo scanline pitch (px); the halves' fade (from / to, share of
+## the split) and the bits' birth window and life (shares of the split).
+const GLASS_IN := 0.8
+const CRACK_POINTS := 9
+const CRACK_JAG := 0.05
+const CRACK_BRANCHES := 3
+const SCAN_PX := 4.0
+const SPLIT_FADE0 := 0.12
+const SPLIT_FADE1 := 0.62
+const BIT_BORN0 := 0.06
+const BIT_BORN_SPAN := 0.5
+const BIT_LIFE := 0.44
+## FX1b code bits: the share of their life the cells take to pop on over the sticker, the window they leave in (front
+## first) and each glyph's flight (shares of the life: on + leave + flight = 1).
+const CODE_ON := 0.18
+const CODE_LEAVE := 0.37
+const CODE_FLIGHT := 0.45
 
 
 ## Draws effect `f` of plan `p` at real time `t` on `ci` (nothing outside its life).
@@ -59,6 +77,10 @@ static func draw(ci: CanvasItem, p: Dictionary, f: Dictionary, t: float, ctx: Di
 			lunge(ci, d, p, t, ctx)
 		&"poly_flash":
 			poly_flash(ci, d, u, ctx)
+		&"glass_shatter":
+			glass_shatter(ci, d, p, t, seed, int(f["count"]), ctx)
+		&"code_bits":
+			code_bits(ci, d, p, t, u, seed, int(f["count"]), ctx)
 
 
 ## The point effect `d` sits at in `ctx`.
@@ -212,7 +234,7 @@ static func sticker_slap(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: floa
 			rot = tilt0 * 0.08 * (1.0 - su2)
 	if FxKit.in_hitstop(p, t):
 		sc = Vector2(1.0 + squash, 1.0 - squash)
-	var alpha: float = _fade(u)
+	var alpha: float = clampf((1.0 - u) / d.fade_share, 0.0, 1.0) if d.fade_share > 0.0 else 1.0
 	var paint: Variant = ctx.get("paint")
 	if paint is Callable and (paint as Callable).is_valid():
 		# the real sticker (its owner draws it: it sets its own transform, so it turns and lifts but does not squash);
@@ -416,3 +438,280 @@ static func poly_flash(ci: CanvasItem, d: FxEffectData, u: float, ctx: Dictionar
 	var alpha: float = pow(1.0 - u, 1.5)
 	ci.draw_colored_polygon(poly, _a(col, alpha))
 	ci.draw_polyline(poly + PackedVector2Array([poly[0]]), _a(d.color_2, alpha), d.size_px, true)
+
+
+static func _centroid(poly: PackedVector2Array) -> Vector2:
+	var m: Vector2 = Vector2.ZERO
+	for q in poly:
+		m += q
+	return m / maxf(1.0, float(poly.size()))
+
+
+static func _bounds(poly: PackedVector2Array) -> Rect2:
+	var r := Rect2(poly[0], Vector2.ZERO)
+	for q in poly:
+		r = r.expand(q)
+	return r
+
+
+static func _closed(poly: PackedVector2Array) -> PackedVector2Array:
+	return poly + PackedVector2Array([poly[0]])
+
+
+## The crack of a glass shatter: a jagged line through `c` along `cut`, `span` each way (its teeth seeded).
+static func crack_line(seed: int, c: Vector2, cut: Vector2, span: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var n: Vector2 = cut.orthogonal()
+	for k in CRACK_POINTS:
+		var s: float = lerpf(-1.0, 1.0, float(k) / (CRACK_POINTS - 1))
+		var jag: float = 0.0 if k == 0 or k == CRACK_POINTS - 1 else (FxKit.h(seed, 20 + k) - 0.5) * 2.0 * CRACK_JAG
+		pts.append(c + cut * s * span + n * jag * span)
+	return pts
+
+
+## The two halves of `poly` either side of the crack `crack` (normal `n`, `span` past it): [the n side, the other],
+## each an Array of polygons.
+static func split_halves(poly: PackedVector2Array, crack: PackedVector2Array, n: Vector2, span: float) -> Array:
+	var side := crack.duplicate()
+	side.append(crack[crack.size() - 1] + n * span * 2.0)
+	side.append(crack[0] + n * span * 2.0)
+	return [Geometry2D.intersect_polygons(poly, side), Geometry2D.clip_polygons(poly, side)]
+
+
+## The glass layer over `poly`: a tint (the corp's own colour when holo, else the glass ink), two sheen bands that
+## sweep on (`sweep` 0..1) and hold, a bright edge with an inner rim; holo adds scanlines and a stepped flicker.
+static func _glass(ci: CanvasItem, d: FxEffectData, poly: PackedVector2Array, tint: Color, holo: bool, seed: int,
+		alpha: float, sweep: float, t: float, fps: float, c: Vector2, span: float) -> void:
+	if alpha <= 0.0 or poly.size() < 3:
+		return
+	var flick: float = 1.0
+	if holo and fps > 0.0:
+		flick = 0.8 + 0.2 * FxKit.h(seed, 30, floori(t * fps * 2.0))
+	ci.draw_colored_polygon(poly, _a(tint, 0.34 * alpha * flick))
+	var b: Vector2 = Vector2.from_angle(deg_to_rad(-60.0 + 25.0 * FxKit.h(seed, 8)))
+	var along: Vector2 = b.orthogonal()
+	var at0: float = lerpf(-0.75, 0.12, _out3(sweep)) * span
+	for band in 2:
+		var w: float = span * (0.16 if band == 0 else 0.07)
+		var mid: Vector2 = c + b * (at0 + span * 0.2 * float(band))
+		var strip := PackedVector2Array([mid - b * w * 0.5 - along * span, mid + b * w * 0.5 - along * span,
+			mid + b * w * 0.5 + along * span, mid - b * w * 0.5 + along * span])
+		for piece in Geometry2D.intersect_polygons(poly, strip):
+			ci.draw_colored_polygon(piece, _a(d.color_2, (0.42 if band == 0 else 0.26) * alpha))
+	if holo:
+		var r: Rect2 = _bounds(poly)
+		var y: float = r.position.y + fposmod(float(seed & 3), SCAN_PX)
+		while y < r.end.y:
+			var line := PackedVector2Array([Vector2(r.position.x - 1.0, y), Vector2(r.end.x + 1.0, y)])
+			for seg in Geometry2D.intersect_polyline_with_polygon(line, poly):
+				ci.draw_polyline(seg, _a(tint.lerp(d.color_2, 0.5), 0.32 * alpha * flick), 1.0)
+			y += SCAN_PX
+	ci.draw_polyline(_closed(poly), _a(d.color_2, 0.95 * alpha), 2.0, true)
+	for rim in Geometry2D.offset_polygon(poly, -3.0):
+		if rim.size() >= 3:
+			ci.draw_polyline(_closed(rim), _a(d.color_2, 0.35 * alpha), 1.0, true)
+
+
+## Glass shatter (FX1b, real time over the whole event): the whole target (ctx.poly: the wedge) frosts over with a
+## glass layer through the wind-up (tint, sheen sweeping on, a bright edge); at the contact it cracks along a jagged,
+## seeded line through ctx.at, square to the strike (tilted up to `cone_deg`); from the impact its two halves part
+## (`spread_px`), turn and dissolve quickly into `count` bits of `size_px`: holo shards in the corp's colour (ctx.holo:
+## a corp wall or seal; clean, scan-lined, a stepped flicker, they float) or paper and ink (ours: they fall).
+static func glass_shatter(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, seed: int, count: int,
+		ctx: Dictionary) -> void:
+	var poly: PackedVector2Array = ctx.get("poly", PackedVector2Array())
+	if poly.size() < 3:
+		return
+	var a: float = p["a"]
+	var hh: float = p["h"]
+	var fps: float = p["drawn_fps"]
+	var rest: float = maxf(0.001, float(p["total"]) - a - hh)
+	var holo: bool = bool(ctx.get("holo", false))
+	var tint: Color = ctx.get("poly_color", d.color) if holo else d.color
+	var span: float = maxf(1.0, _bounds(poly).size.length())
+	var c: Vector2 = ctx.get("at", _centroid(poly))
+	if not Geometry2D.is_point_in_polygon(c, poly):
+		c = _centroid(poly)
+	var cut: Vector2 = aim(ctx, seed).orthogonal().rotated((FxKit.h(seed, 3) - 0.5) * deg_to_rad(d.cone_deg))
+	var n: Vector2 = cut.orthogonal()
+	var crack: PackedVector2Array = crack_line(seed, c, cut, span)
+	if t < a + hh:
+		var g: float = clampf(t / maxf(0.001, a * GLASS_IN), 0.0, 1.0)
+		_glass(ci, d, poly, tint, holo, seed, _out3(g), g, t, fps, c, span)
+		if t >= a:
+			_draw_crack(ci, d, poly, crack, seed, c, cut, span)
+		return
+	var ru: float = clampf((t - a - hh) / rest, 0.0, 1.0)
+	var fade: float = 1.0 - smoothstep(SPLIT_FADE0, SPLIT_FADE1, ru)
+	var halves: Array = split_halves(poly, crack, n, span)
+	for side in 2:
+		ci.draw_set_transform_matrix(half_xf(d, halves[side], side, n, ru, holo))
+		for piece in halves[side]:
+			_glass(ci, d, piece, tint, holo, seed, fade, 1.0, t, fps, c, span)
+		ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+	_glass_bits(ci, d, halves, seed, count, n, c, span, ru, t, fps, holo, tint)
+
+
+## Where half `side` (its pieces) sits `ru` into the split: pushed off the crack along its side of `n`, turned; paper
+## falls, holo does not.
+static func half_xf(d: FxEffectData, pieces: Array, side: int, n: Vector2, ru: float, holo: bool) -> Transform2D:
+	if pieces.is_empty():
+		return Transform2D.IDENTITY
+	var m: Vector2 = Vector2.ZERO
+	for piece in pieces:
+		m += _centroid(piece)
+	m /= float(pieces.size())
+	var sgn: float = 1.0 if side == 0 else -1.0
+	var e: float = _out3(ru)
+	var fall: Vector2 = Vector2.ZERO if holo else Vector2.DOWN * d.spread_px * 0.5 * ru * ru
+	var rot: float = sgn * deg_to_rad(d.cone_deg) * 0.5 * e
+	return Transform2D(rot, m + n * sgn * d.spread_px * e + fall) * Transform2D(0.0, -m)
+
+
+static func _draw_crack(ci: CanvasItem, d: FxEffectData, poly: PackedVector2Array, crack: PackedVector2Array, seed: int,
+		c: Vector2, cut: Vector2, span: float) -> void:
+	var lines: Array = Geometry2D.intersect_polyline_with_polygon(crack, poly)
+	for k in CRACK_BRANCHES:
+		var v: Vector2 = cut.rotated(PI * 0.5 + (FxKit.h(seed, 40 + k) - 0.5) * PI * 0.9) * (1.0 if k % 2 == 0 else -1.0)
+		var mid: Vector2 = c + cut * (FxKit.h(seed, 44 + k) - 0.5) * span * 0.6
+		var br := PackedVector2Array([mid, mid + v * span * (0.08 + 0.1 * FxKit.h(seed, 48 + k))])
+		lines.append_array(Geometry2D.intersect_polyline_with_polygon(br, poly))
+	for ln in lines:
+		ci.draw_polyline(ln, _a(Palette.INK, 0.7), 3.5, true)
+	for ln in lines:
+		ci.draw_polyline(ln, d.color_2, 1.6, true)
+
+
+## A point inside `poly`, picked by area from its triangles by three hashes (0..1).
+static func point_in(poly: PackedVector2Array, h1: float, h2: float, h3: float) -> Vector2:
+	var tri: PackedInt32Array = Geometry2D.triangulate_polygon(poly)
+	if tri.size() < 3:
+		return _centroid(poly)
+	var acc: Array[float] = []
+	var sum: float = 0.0
+	for k in range(0, tri.size(), 3):
+		sum += absf((poly[tri[k + 1]] - poly[tri[k]]).cross(poly[tri[k + 2]] - poly[tri[k]])) * 0.5
+		acc.append(sum)
+	var pick: int = 0
+	while pick < acc.size() - 1 and acc[pick] < h1 * sum:
+		pick += 1
+	var u: float = h2
+	var v: float = h3
+	if u + v > 1.0:
+		u = 1.0 - u
+		v = 1.0 - v
+	var p0: Vector2 = poly[tri[pick * 3]]
+	return p0 + (poly[tri[pick * 3 + 1]] - p0) * u + (poly[tri[pick * 3 + 2]] - p0) * v
+
+
+## The bits the halves dissolve into: each born inside its half (nearer the crack first), carried off with it, then
+## flying out, holo floating and flickering, paper and ink falling and turning.
+static func _glass_bits(ci: CanvasItem, d: FxEffectData, halves: Array, seed: int, count: int, n: Vector2, c: Vector2,
+		span: float, ru: float, t: float, fps: float, holo: bool, tint: Color) -> void:
+	var biggest: Array[PackedVector2Array] = []
+	for side in 2:
+		var big := PackedVector2Array()
+		for piece in halves[side]:
+			if (piece as PackedVector2Array).size() > big.size():
+				big = piece
+		biggest.append(big)
+	for k in count:
+		var side: int = k % 2
+		if biggest[side].size() < 3:
+			continue
+		var src: Vector2 = point_in(biggest[side], FxKit.h(seed, k, 1), FxKit.h(seed, k, 2), FxKit.h(seed, k, 3))
+		var near: float = clampf(absf((src - c).dot(n)) / (span * 0.5), 0.0, 1.0)
+		var born: float = BIT_BORN0 + BIT_BORN_SPAN * (0.55 * near + 0.45 * FxKit.h(seed, k, 5))
+		var lu: float = (ru - born) / BIT_LIFE
+		if lu < 0.0 or lu > 1.0:
+			continue
+		var p0: Vector2 = half_xf(d, halves[side], side, n, born, holo) * src
+		var sgn: float = 1.0 if side == 0 else -1.0
+		var v: Vector2 = (n * sgn + Vector2.from_angle(FxKit.h(seed, k, 6) * TAU) * 0.9).normalized()
+		var drift: Vector2 = Vector2.UP * d.spread_px * 0.25 * lu if holo else Vector2.DOWN * d.spread_px * 0.7 * lu * lu
+		var pos: Vector2 = p0 + v * d.spread_px * 0.7 * _out3(lu) + drift
+		var alpha: float = 1.0 - lu * lu
+		var sz: float = d.size_px * (0.6 + 0.8 * FxKit.h(seed, k, 7)) * (1.0 - 0.5 * lu)
+		if holo:
+			var on: float = 1.0 if fps <= 0.0 or FxKit.h(seed, k, 60 + floori(t * fps * 2.0)) > 0.25 else 0.35
+			var col: Color = tint.lerp(d.color_2, 0.35)
+			if k % 4 == 0:
+				ci.draw_line(pos - Vector2(sz, 0.0), pos + Vector2(sz, 0.0), _a(col, alpha * on), 1.0)
+				continue
+			var tri := PackedVector2Array([pos + Vector2(-sz, -sz * 0.4), pos + Vector2(sz * 0.8, -sz * 0.6),
+				pos + Vector2(-sz * 0.1, sz * 0.7)])
+			ci.draw_colored_polygon(tri, _a(col, 0.8 * alpha * on))
+			ci.draw_polyline(_closed(tri), _a(d.color_2, 0.7 * alpha * on), 1.0, true)
+		elif k % 3 == 0:
+			ci.draw_circle(pos, sz * 0.35, _a(Palette.INK, alpha))
+		else:
+			var spin: float = (FxKit.h(seed, k, 8) - 0.5) * TAU * 1.5 * lu
+			var shard := PackedVector2Array([Vector2(-sz, -sz * 0.5), Vector2(sz, -sz * 0.2), Vector2(-sz * 0.2, sz * 0.7)])
+			ci.draw_set_transform(pos, spin, Vector2.ONE)
+			ci.draw_colored_polygon(shard, _a(Palette.PAPER, alpha))
+			ci.draw_polyline(_closed(shard), _a(Palette.INK, alpha), 1.0, true)
+			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The cell `k` of a code-bits grid over a sticker of `size` at `at`: its centre, and when it pops on and leaves
+## (shares of the effect's life; the side facing `to` leaves first). Returns [centre, on, leave].
+static func code_cell(seed: int, k: int, cols: int, rows: int, at: Vector2, size: Vector2, to: Vector2) -> Array:
+	var cell: Vector2 = size / Vector2(cols, rows)
+	var p0: Vector2 = at - size * 0.5 + cell * (Vector2(k % cols, k / cols) + Vector2(0.5, 0.5))
+	var dirv: Vector2 = (to - at).normalized() if to.distance_to(at) > 1.0 else Vector2.UP
+	var front: float = clampf((p0 - at).dot(dirv) / maxf(1.0, size.length() * 0.5), -1.0, 1.0)
+	var on: float = CODE_ON * FxKit.h(seed, k, 1)
+	var leave: float = CODE_ON + CODE_LEAVE * (0.65 * (1.0 - front) * 0.5 + 0.35 * FxKit.h(seed, k, 2))
+	return [p0, on, leave]
+
+
+## The grid a code-bits effect of `count` cells lays over a sticker of `size`: [cols, rows].
+static func code_grid(count: int, size: Vector2) -> Array:
+	var cols: int = maxi(1, roundi(sqrt(float(count) * size.x / maxf(1.0, size.y))))
+	return [cols, maxi(1, ceili(float(count) / cols))]
+
+
+## Code bits (FX1b, the card play): the slapped sticker (ctx.at, ctx.size) decompiles: a grid of `count` cells in
+## the cell's colour pops on over it; each cell, the side facing the target first, flips to a 0 / 1 glyph that
+## streams on a bowed path (`spread_px`) to where the program acts (ctx.to: the target wedge or the hub), easing in as
+## it leaves, flickering 0 / 1 on the drawn frame rate and shrinking as it arrives. The bits are the code the hacker
+## runs.
+static func code_bits(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, u: float, seed: int, count: int,
+		ctx: Dictionary) -> void:
+	var at: Vector2 = ctx.get("at", Vector2.ZERO)
+	var to: Vector2 = ctx.get("to", at)
+	var size: Vector2 = size_of(d, ctx)
+	if count <= 0 or size.x <= 0.0 or size.y <= 0.0:
+		return
+	var grid: Array = code_grid(count, size)
+	var cols: int = grid[0]
+	var rows: int = grid[1]
+	var cell: Vector2 = size / Vector2(cols, rows)
+	var fps: float = p["drawn_fps"]
+	var f: Font = Palette.mono()
+	var gap: float = maxf(1.0, cell.x * 0.12)
+	var tick: int = floori(t * fps) if fps > 0.0 else 0
+	for k in mini(count, cols * rows):
+		var cc: Array = code_cell(seed, k, cols, rows, at, size, to)
+		var p0: Vector2 = cc[0]
+		if u < float(cc[1]):
+			continue
+		var glyph: String = "1" if FxKit.h(seed, k, 50 + tick) > 0.5 else "0"
+		if u < float(cc[2]):
+			ci.draw_rect(Rect2(p0 - cell * 0.5 + Vector2(gap, gap) * 0.5, cell - Vector2(gap, gap)), _a(d.color, 0.92))
+			var gpx: int = maxi(6, int(minf(cell.x, cell.y) * 0.8))
+			ci.draw_string(f, p0 + Vector2(-gpx * 0.3, gpx * 0.35), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, gpx, _a(d.color_2, 0.9))
+			continue
+		var fu: float = (u - float(cc[2])) / CODE_FLIGHT
+		if fu > 1.0:
+			continue
+		var eu: float = fu * fu
+		var perp: Vector2 = (to - p0).orthogonal().normalized() if to.distance_to(p0) > 1.0 else Vector2.RIGHT
+		var ctrl: Vector2 = (p0 + to) * 0.5 + perp * (FxKit.h(seed, k, 3) - 0.5) * 2.0 * d.spread_px
+		var dest: Vector2 = to + Vector2(FxKit.h(seed, k, 4) - 0.5, FxKit.h(seed, k, 5) - 0.5) * d.size_px * 2.0
+		var pos: Vector2 = p0.lerp(ctrl, eu).lerp(ctrl.lerp(dest, eu), eu)
+		var px: int = maxi(6, int(d.size_px * (1.0 - 0.4 * eu)))
+		var alpha: float = 1.0 - smoothstep(0.8, 1.0, fu)
+		var off: Vector2 = Vector2(-px * 0.3, px * 0.35)
+		ci.draw_string_outline(f, pos + off, glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 3, _a(Palette.NIGHT_STREET, alpha))
+		ci.draw_string(f, pos + off, glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, px, _a(d.color, alpha))

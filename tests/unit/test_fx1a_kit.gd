@@ -112,12 +112,93 @@ func test_attack_has_no_motion_line() -> void:
 		assert_has(kinds, k, "impact effect %s" % k)
 
 
+func _area(polys: Array) -> float:
+	var sum: float = 0.0
+	for poly in polys:
+		var tri: PackedInt32Array = Geometry2D.triangulate_polygon(poly)
+		for i in range(0, tri.size(), 3):
+			sum += absf((poly[tri[i + 1]] - poly[tri[i]]).cross(poly[tri[i + 2]] - poly[tri[i]])) * 0.5
+	return sum
+
+
+func _fx_of(p: Dictionary, kind: StringName) -> Dictionary:
+	for f in p["fx"]:
+		if StringName(f["kind"]) == kind:
+			return f
+	return {}
+
+
+func test_shatter_glass_splits_the_whole_wedge_in_half() -> void:
+	# FX1b.3: the whole wedge goes glass from the first frame, cracks at the contact and its two halves (together the
+	# whole wedge) part and dissolve into bits within the 0.4 s budget
+	var p: Dictionary = FxKit.plan(FxKit.SHATTER, _ctx(13))
+	assert_true(float(p["total"]) <= 0.4 + EPS, "within 0.4 s")
+	var g: Dictionary = _fx_of(p, &"glass_shatter")
+	assert_false(g.is_empty(), "the glass shatter plays")
+	assert_almost_eq(float(g["t0"]), 0.0, EPS, "glass from the first frame")
+	assert_almost_eq(float(g["t0"]) + float(g["dur"]), float(p["total"]), EPS, "to the last")
+	var kinds: Array[StringName] = []
+	for f in p["fx"]:
+		kinds.append(StringName(f["kind"]))
+	for gone in [&"paper_tear", &"bits_shatter", &"pen_slash"]:
+		assert_does_not_have(kinds, gone, "the FX1a small tear / bits are replaced (%s)" % gone)
+	var wedge := PackedVector2Array([Vector2(300, 200), Vector2(420, 210), Vector2(400, 300), Vector2(310, 290)])
+	var c := Vector2(355, 250)
+	var cut := Vector2.RIGHT.rotated(0.3)
+	var crack: PackedVector2Array = FxDrawKit.crack_line(7, c, cut, 160.0)
+	assert_eq(crack, FxDrawKit.crack_line(7, c, cut, 160.0), "same seed, same crack")
+	assert_ne(crack, FxDrawKit.crack_line(8, c, cut, 160.0), "another seed, another crack")
+	var halves: Array = FxDrawKit.split_halves(wedge, crack, cut.orthogonal(), 160.0)
+	assert_false((halves[0] as Array).is_empty(), "one half")
+	assert_false((halves[1] as Array).is_empty(), "the other half")
+	assert_almost_eq(_area(halves[0]) + _area(halves[1]), _area([wedge]), 1.0, "the halves are the whole wedge")
+	assert_gt(_area(halves[0]), _area([wedge]) * 0.2, "split near the middle")
+	assert_gt(_area(halves[1]), _area([wedge]) * 0.2, "split near the middle")
+	var tier: FxTierData = FxKit.config().tier(FxKit.config().event(FxKit.SHATTER).tier)
+	assert_true(int(g["count"]) <= tier.debris_max, "bits within the Punch debris")
+
+
+func test_card_play_sticker_becomes_code_bits() -> void:
+	# FX1b.4: the sticker slaps down (kept), holds until its code bits cover it, and the bits (0 / 1 in the cell's acid)
+	# stream to where the program acts; the play stays in its 0.3 s, the bits may run on by psa1_overlap
+	var p: Dictionary = FxKit.plan(FxKit.CARD_PLAY, _ctx(14))
+	var budget: float = FxKit.budget_s(FxKit.CARD_PLAY)
+	assert_true(float(p["total"]) <= budget + EPS, "the play keeps its step")
+	assert_true(float(p["end"]) <= float(p["total"]) + budget * Motion.amplitude(&"psa1_overlap") + EPS, "bits overlap by psa1_overlap at most")
+	var st: Dictionary = _fx_of(p, &"sticker_slap")
+	var cb: Dictionary = _fx_of(p, &"code_bits")
+	assert_false(st.is_empty(), "the slap stays")
+	assert_false(cb.is_empty(), "code bits")
+	assert_eq((st["data"] as FxEffectData).fade_share, 0.0, "the sticker does not fade: bits take over from it")
+	assert_true(float(cb["t0"]) >= float(p["a"]) - EPS, "bits after the slap lands")
+	var covered: float = float(cb["t0"]) + float(cb["dur"]) * FxDrawKit.CODE_ON
+	assert_true(float(st["t0"]) + float(st["dur"]) >= covered - 0.01, "the sticker stays until the cells cover it")
+	var d: FxEffectData = cb["data"]
+	assert_true(d.color.is_equal_approx(Palette.CELL_ACID), "the cell's colour")
+	assert_almost_eq(FxDrawKit.CODE_ON + FxDrawKit.CODE_LEAVE + FxDrawKit.CODE_FLIGHT, 1.0, EPS, "every bit lands in its life")
+	# the side facing the target leaves first (on average across the grid)
+	var at := Vector2(400, 500)
+	var to := Vector2(400, 200)
+	var size := Vector2(64, 40)
+	var grid: Array = FxDrawKit.code_grid(int(cb["count"]), size)
+	var near: float = 0.0
+	var far: float = 0.0
+	for k in int(grid[0]) * int(grid[1]):
+		var cc: Array = FxDrawKit.code_cell(5, k, grid[0], grid[1], at, size, to)
+		assert_true(float(cc[1]) <= float(cc[2]), "a cell pops on before it leaves")
+		if (cc[0] as Vector2).y < at.y:
+			near += float(cc[2])
+		else:
+			far += float(cc[2])
+	assert_lt(near, far, "front first")
+
+
 func test_effects_end_inside_the_event() -> void:
 	for id in EVENTS:
 		var p: Dictionary = FxKit.plan(id, _ctx(4))
 		var body_end: float = float(p["a"]) + float(p["i"]) + float(p["s"])
 		for f in p["fx"]:
-			var end: float = body_end if int(f["clock"]) == FxEffectData.Clock.BODY else float(p["total"])
+			var end: float = body_end if int(f["clock"]) == FxEffectData.Clock.BODY else float(p["end"])
 			assert_true(float(f["t0"]) + float(f["dur"]) <= end + EPS, "%s %s ends inside" % [id, f["kind"]])
 			assert_gt(float(f["dur"]), 0.0, "%s %s has time" % [id, f["kind"]])
 
@@ -196,6 +277,8 @@ func test_draws_every_frame() -> void:
 		ctx["src_poly"] = PackedVector2Array([Vector2(280, 240), Vector2(320, 240), Vector2(320, 280), Vector2(280, 280)])
 		ctx["size"] = Vector2(60, 30)
 		ctx["label"] = "X"
+		ctx["to"] = Vector2(400, 120)
+		ctx["holo"] = id == FxKit.SHATTER
 		var fp: FxPlayer = FxKit.play(id, ctx, host)
 		assert_not_null(fp, String(id))
 		fp.set_process(false)

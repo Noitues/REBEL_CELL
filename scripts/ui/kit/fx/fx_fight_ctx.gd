@@ -12,6 +12,9 @@ const TAPE_W := 0.8
 const TAPE_H := 0.22
 const TAPE_DROP := 2.4
 const CARD_SHARE := 0.55
+## FX1b: where a played card's sticker slaps down, as a share of the way from its card to where the program acts (its
+## code bits stream the rest of the way).
+const SLAP_SHARE := 0.4
 
 
 ## The event of beat kind `kind` (empty when the kit does not play it).
@@ -45,22 +48,27 @@ static func of_beat(view: Control, b: Dictionary, dur: float) -> Dictionary:
 		var size := Vector2(chord * TAPE_W, (r_out - r_in) * TAPE_H)
 		ctx["size"] = size
 		ctx["from"] = at - Vector2(0.0, size.y * TAPE_DROP)
+	if String(b.get("kind", "")) == "shatter" and tgt >= 0:
+		# FX1b: the wedge's own colour under the glass; a corp wall or seal goes holo, ours stays paper and ink
+		ctx["poly_color"] = _side_color(view, tgt)
+		ctx["holo"] = not _is_ours(view, tgt)
 	return ctx
 
 
 ## The context of playing hand card `hi` on wedge `tgt` (-1: no target: the hub) on `view`: the real sticker
-## (the view's own `_program_sticker`, read before the card leaves the hand) flies from its card to the wedge.
+## (the view's own `_program_sticker`, read before the card leaves the hand) lifts off its card and slaps down
+## SLAP_SHARE of the way to where the program acts (`to`: the wedge, or the hub), where its code bits stream on to.
 static func of_card(view: Control, hi: int, tgt: int) -> Dictionary:
 	var k: Dictionary = _k(view)
-	var at: Vector2 = k["CENTER"]
+	var to: Vector2 = k["CENTER"]
 	if tgt >= 0:
-		at = view.call("seg_point", tgt, (float(k["R_IN"]) + float(k["R_OUT"])) * 0.5)
-	var from: Vector2 = at
+		to = view.call("seg_point", tgt, (float(k["R_IN"]) + float(k["R_OUT"])) * 0.5)
+	var from: Vector2 = to
 	var card: Control = view.find_child("Card_%d" % hi, true, false) as Control
 	if card != null:
 		from = card.get_global_rect().get_center() - view.get_global_rect().position
-	var ctx: Dictionary = {"seed": hash(["card", hi, tgt]), "at": at, "from": from, "size": Vector2(k["CARD"]) * CARD_SHARE,
-		"shake": view}
+	var ctx: Dictionary = {"seed": hash(["card", hi, tgt]), "at": from.lerp(to, SLAP_SHARE), "from": from, "to": to,
+		"size": Vector2(k["CARD"]) * CARD_SHARE, "shake": view}
 	var fs: Variant = view.get("fs")
 	if fs is TakeoverSession and hi >= 0 and hi < (fs as TakeoverSession).s.deck.hand.size() and view.has_method("_program_sticker"):
 		var c: TakeoverCardState = (fs as TakeoverSession).s.deck.hand[hi]
@@ -70,9 +78,11 @@ static func of_card(view: Control, hi: int, tgt: int) -> Dictionary:
 	return ctx
 
 
+static func _is_ours(view: Control, i: int) -> bool:
+	var fs: Variant = view.get("fs")
+	return fs is TakeoverSession and i >= 0 and i < (fs as TakeoverSession).s.segs.size() and (fs as TakeoverSession).s.segs[i].is_ours()
+
+
 static func _side_color(view: Control, i: int) -> Color:
 	var look: DefaceLook = DefaceLook.shared()
-	var fs: Variant = view.get("fs")
-	if fs is TakeoverSession and i < (fs as TakeoverSession).s.segs.size() and (fs as TakeoverSession).s.segs[i].is_ours():
-		return look.vinyl_ours
-	return look.enamel_corp
+	return look.vinyl_ours if _is_ours(view, i) else look.enamel_corp

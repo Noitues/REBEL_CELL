@@ -8,14 +8,18 @@ extends RefCounted
 ##
 ## The plan (`plan`) is a Dictionary: id, seed, tier, k (the fit factor), the phase lengths a / h / i / s (s: the
 ## anticipation, the hit-stop, the impact, the settle), total (real seconds), shake (peak px), hz, decay, shake_end
-## (s after the impact), drawn_fps, windup, reach, strike, knock, the body easings, and fx: one entry per
+## (s after the impact), end (real seconds the player lives: total + the overlap tail, FX1b), drawn_fps, windup, reach, strike, knock, the body easings, and fx: one entry per
 ## effect {kind, data (FxEffectData), seed, clock, t0, dur, count}. Clocks: FxEffectData.Clock.BODY runs on `body_t`
 ## (frozen by the hit-stop), FREE on real time.
 
 ## The context keys a caller may give (all host-local px): seed (int), at (the impact point), from (the source),
 ## poly (the target's outline), src_poly (the body that lunges), src_color, size (a sticker's size), label (a sticker's
-## word, already translated), paint (Callable(ci, at, tilt_deg, lift_px): the owner's real sticker), budget (s; else the event's budget_motion seconds), shake (a CanvasItem the shake moves, or an Array of them).
-const CTX_KEYS: Array[String] = ["seed", "at", "from", "poly", "src_poly", "src_color", "size", "label", "budget", "shake", "paint"]
+## word, already translated), paint (Callable(ci, at, tilt_deg, lift_px): the owner's real sticker), budget (s; else
+## the event's budget_motion seconds), shake (a CanvasItem the shake moves, or an Array of them). FX1b: to (where a
+## card's code bits stream: the target wedge or the hub), holo (bool: the target is the corp's, its glass goes holo),
+## poly_color (the target's own colour).
+const CTX_KEYS: Array[String] = ["seed", "at", "from", "poly", "src_poly", "src_color", "size", "label", "budget", "shake",
+	"paint", "to", "holo", "poly_color"]
 ## The events FX1a ships.
 const ATTACK := &"fx_attack"
 const HIT := &"fx_hit"
@@ -94,8 +98,11 @@ static func plan(id: StringName, ctx: Dictionary = {}) -> Dictionary:
 	var i: float = e.impact_ms / MS * k
 	var s: float = e.settle_ms / MS * k
 	var seed: int = hash([seed_of(ctx), String(id)])
+	var tail: float = 0.0
+	if e.overlap_motion != &"" and Motion.has(e.overlap_motion):
+		tail = budget * maxf(0.0, Motion.amplitude(e.overlap_motion))
 	var p: Dictionary = {"id": id, "seed": seed, "tier": e.tier, "k": k, "a": a, "h": hh, "i": i, "s": s,
-		"total": a + hh + i + s, "shake": shake if Motion.camera_moves_allowed() else 0.0, "hz": e.shake_hz,
+		"total": a + hh + i + s, "end": a + hh + i + s + tail, "shake": shake if Motion.camera_moves_allowed() else 0.0, "hz": e.shake_hz,
 		"decay": e.shake_decay, "shake_end": minf(shake_end, hh + i + s), "drawn_fps": fps,
 		"windup": e.windup_px, "reach": e.reach_px, "strike": e.strike_share, "knock": e.knock,
 		"eases": [[e.anticipation_trans, e.anticipation_ease], [e.impact_trans, e.impact_ease], [e.settle_trans, e.settle_ease]],
@@ -106,7 +113,7 @@ static func plan(id: StringName, ctx: Dictionary = {}) -> Dictionary:
 		var body: bool = d.clock == FxEffectData.Clock.BODY
 		var bases: Array = [0.0, a, a + i] if body else [0.0, a, a + hh + i]
 		var lens: Array = [a, i, s]
-		var end: float = (a + i + s) if body else (a + hh + i + s)
+		var end: float = (a + i + s) if body else (a + hh + i + s + tail)
 		var t0: float = float(bases[d.phase]) + float(lens[d.phase]) * clampf(d.start, 0.0, 1.0)
 		var dur: float = minf(d.length_ms / MS * k, maxf(0.0, end - t0))
 		fx.append({"kind": d.kind, "data": d, "seed": hash([seed, n]), "clock": d.clock, "t0": t0, "dur": dur,

@@ -59,9 +59,9 @@ func start(p: Dictionary, c: Dictionary) -> void:
 	_redraw()
 
 
-## Seconds the plan lasts (real).
+## Seconds the plan lasts (real): its end, the step plus any overlap tail its bits run on into (FX1b).
 func total() -> float:
-	return float(plan.get("total", 0.0))
+	return float(plan.get("end", plan.get("total", 0.0)))
 
 
 ## Moves the plan to real time `at` (a lab's scrub, a test).
