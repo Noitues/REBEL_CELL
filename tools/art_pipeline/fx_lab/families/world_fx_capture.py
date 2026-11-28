@@ -17,6 +17,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import review_webp  # noqa: E402
+
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -122,6 +125,7 @@ def build(src: Path, out: Path, note: str) -> list | None:
     clip = [im.resize((640, int(im.height * scale)), Image.LANCZOS) for im in clip]
     gif = dest / ("%s.gif" % ev)
     clip[0].save(gif, save_all=True, append_images=clip[1:], duration=int(1000 / FPS), loop=0)
+    review_webp.emit(clip, fam, ev, FPS)  # FX4: the review WebP + poster PNG
     e0 = max(0, int(meta["events"][0]) - 1)
     picks = [min(len(clip) - 1, e0 + i * STRIP_STEP) for i in range(STRIP_FRAMES)]
     th = [clip[i].resize((240, int(clip[i].height * 240 / clip[i].width)), Image.LANCZOS) for i in picks]

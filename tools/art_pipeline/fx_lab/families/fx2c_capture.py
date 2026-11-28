@@ -13,6 +13,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import review_webp  # noqa: E402
+
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
@@ -115,6 +118,7 @@ def build(family: str, raw: Path, out: Path, info: dict) -> list:
             clip.append(fx1.label(im, "%s / %s  %s %d ms  +%d ms" % (family, ev, tier, ms, max(0, round((i - PAD_PRE) * 1000 / FPS))), 14))
         gif = out / ("%s.gif" % ev)
         clip[0].save(gif, save_all=True, append_images=clip[1:], duration=int(1000 / FPS), loop=0)
+        review_webp.emit(clip, family, ev, FPS)  # FX4: the review WebP + poster PNG
         picks = [PAD_PRE + round(k * (n_eff - 1) / (STRIP_FRAMES - 1)) for k in range(STRIP_FRAMES)]
         sheet_rows.append((ev, [frame(t[fi], where) for fi in picks], [round((fi - PAD_PRE) * 1000 / FPS) for fi in picks]))
         rows.append("\t".join([family, ev, tier, str(ms), gif.as_posix(), where, desc]))

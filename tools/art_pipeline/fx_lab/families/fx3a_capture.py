@@ -13,6 +13,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import review_webp  # noqa: E402
+
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -146,6 +149,7 @@ def build(work: Path, out: Path, fam: str, boxes: dict, meta: dict) -> list[str]
         clip = clip[: int(MAX_GIF_S * FPS)]
         gif = dst / ("%s.gif" % ev)
         clip[0].save(gif, save_all=True, append_images=clip[1:], duration=int(1000 / FPS), loop=0)
+        review_webp.emit(clip, fam, ev, FPS)  # FX4: the review WebP + poster PNG
         lines.append("\t".join([fam, ev, tier, str(ms), gif.as_posix(), kind, DESC[fam][ev]]))
         span = list(range(PAD_PRE, max(PAD_PRE + 1, len(fr) - PAD_POST + 1)))
         picks = [span[round(k * (len(span) - 1) / 5)] for k in range(6)]

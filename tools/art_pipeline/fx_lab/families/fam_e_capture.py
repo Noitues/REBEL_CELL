@@ -11,6 +11,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import review_webp  # noqa: E402
+
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -129,6 +132,7 @@ def build(raw: Path, out: Path, row: dict) -> str:
         clip.append(label(im, "%s %s  %s %s ms  +%d ms" % (fam, ev, row["tier"], row["ms"], round((i - PAD_PRE) * 1000 / FPS))))
     gif = dest / ("%s.gif" % ev)
     clip[0].save(gif, save_all=True, append_images=clip[1:], duration=int(1000 / FPS), loop=0)
+    review_webp.emit(clip, fam, ev, FPS)  # FX4: the review WebP + poster PNG
     print("fam_e_capture:", gif, "frames", len(fr))
     return gif.as_posix()
 
