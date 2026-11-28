@@ -1,0 +1,652 @@
+[gd_resource type="Resource" script_class="FxFamilyOptions" load_steps=36 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_options.gd" id="3_fam"]
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("1_fx")
+kind = &"ss_drop"
+phase = 0
+clock = 0
+start = 0
+length_ms = 300
+anchor = &"at"
+count = 0
+size_px = 3
+spread_px = 70
+cone_deg = 10
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("1_fx")
+kind = &"ss_lines"
+phase = 1
+clock = 1
+start = 0
+length_ms = 170
+anchor = &"at"
+count = 6
+size_px = 3
+spread_px = 18
+cone_deg = 0
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v3"]
+script = ExtResource("2_ev")
+id = &"sticker_slap_default"
+budget_motion = &"sticker_slap"
+tier = &"fx_beat"
+anticipation_ms = 150
+hitstop_ms = 0
+impact_ms = 50
+settle_ms = 100
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 2
+shake_hz = 30
+shake_decay = 18
+windup_px = 0
+reach_px = 0.45
+strike_share = 0.4
+knock = 0.16
+effects = Array[ExtResource("1_fx")]([SubResource("e1"), SubResource("e2")])
+
+[sub_resource type="Resource" id="e4"]
+script = ExtResource("1_fx")
+kind = &"ss_drop"
+phase = 0
+clock = 0
+start = 0
+length_ms = 300
+anchor = &"at"
+count = 0
+size_px = 3
+spread_px = 70
+cone_deg = 10
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e5"]
+script = ExtResource("1_fx")
+kind = &"ss_lines"
+phase = 1
+clock = 1
+start = 0
+length_ms = 170
+anchor = &"at"
+count = 6
+size_px = 3
+spread_px = 18
+cone_deg = 0
+color = Color(0.831373, 1, 0, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v6"]
+script = ExtResource("2_ev")
+id = &"sticker_slap_block"
+budget_motion = &"sticker_slap"
+tier = &"fx_beat"
+anticipation_ms = 150
+hitstop_ms = 0
+impact_ms = 50
+settle_ms = 100
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 2
+shake_hz = 30
+shake_decay = 18
+windup_px = 0
+reach_px = 0.45
+strike_share = 0.4
+knock = 0.16
+effects = Array[ExtResource("1_fx")]([SubResource("e4"), SubResource("e5")])
+
+[sub_resource type="Resource" id="e7"]
+script = ExtResource("1_fx")
+kind = &"ss_drop"
+phase = 0
+clock = 0
+start = 0
+length_ms = 350
+anchor = &"at"
+count = 0
+size_px = 3
+spread_px = 70
+cone_deg = 10
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e8"]
+script = ExtResource("1_fx")
+kind = &"ss_lines"
+phase = 1
+clock = 1
+start = 0
+length_ms = 170
+anchor = &"at"
+count = 6
+size_px = 3
+spread_px = 24
+cone_deg = 0
+color = Color(0.360784, 0.882353, 1, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v9"]
+script = ExtResource("2_ev")
+id = &"sticker_slap_retaken"
+budget_motion = &"sticker_slap"
+tier = &"fx_punch"
+anticipation_ms = 140
+hitstop_ms = 40
+impact_ms = 60
+settle_ms = 150
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 4
+shake_hz = 30
+shake_decay = 18
+windup_px = 0
+reach_px = 0.6
+strike_share = 0.4
+knock = 0.2
+effects = Array[ExtResource("1_fx")]([SubResource("e7"), SubResource("e8")])
+
+[sub_resource type="Resource" id="e10"]
+script = ExtResource("1_fx")
+kind = &"ss_drop"
+phase = 0
+clock = 0
+start = 0
+length_ms = 290
+anchor = &"at"
+count = 0
+size_px = 3
+spread_px = 70
+cone_deg = 10
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e11"]
+script = ExtResource("1_fx")
+kind = &"ss_lines"
+phase = 1
+clock = 1
+start = 0
+length_ms = 170
+anchor = &"at"
+count = 6
+size_px = 3
+spread_px = 18
+cone_deg = 0
+color = Color(0.831373, 1, 0, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v12"]
+script = ExtResource("2_ev")
+id = &"sticker_slap_bought"
+budget_motion = &"sticker_slap"
+tier = &"fx_beat"
+anticipation_ms = 140
+hitstop_ms = 0
+impact_ms = 50
+settle_ms = 100
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 2
+shake_hz = 30
+shake_decay = 18
+windup_px = 0
+reach_px = 0.45
+strike_share = 0.4
+knock = 0.16
+effects = Array[ExtResource("1_fx")]([SubResource("e10"), SubResource("e11")])
+
+[sub_resource type="Resource" id="e13"]
+script = ExtResource("1_fx")
+kind = &"ss_drop"
+phase = 0
+clock = 0
+start = 0
+length_ms = 290
+anchor = &"at"
+count = 0
+size_px = 3
+spread_px = 70
+cone_deg = 10
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e14"]
+script = ExtResource("1_fx")
+kind = &"ss_lines"
+phase = 1
+clock = 1
+start = 0
+length_ms = 170
+anchor = &"at"
+count = 6
+size_px = 3
+spread_px = 18
+cone_deg = 0
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v15"]
+script = ExtResource("2_ev")
+id = &"sticker_slap_sold"
+budget_motion = &"sticker_slap"
+tier = &"fx_beat"
+anticipation_ms = 140
+hitstop_ms = 0
+impact_ms = 50
+settle_ms = 100
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 2
+shake_hz = 30
+shake_decay = 18
+windup_px = 0
+reach_px = 0.45
+strike_share = 0.4
+knock = 0.16
+effects = Array[ExtResource("1_fx")]([SubResource("e13"), SubResource("e14")])
+
+[sub_resource type="Resource" id="e16"]
+script = ExtResource("1_fx")
+kind = &"ss_drop"
+phase = 0
+clock = 0
+start = 0
+length_ms = 300
+anchor = &"at"
+count = 0
+size_px = 3
+spread_px = 70
+cone_deg = 10
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e17"]
+script = ExtResource("1_fx")
+kind = &"ss_lines"
+phase = 1
+clock = 1
+start = 0
+length_ms = 170
+anchor = &"at"
+count = 6
+size_px = 3
+spread_px = 18
+cone_deg = 0
+color = Color(0.831373, 1, 0, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v18"]
+script = ExtResource("2_ev")
+id = &"sticker_slap_crew"
+budget_motion = &"sticker_slap"
+tier = &"fx_beat"
+anticipation_ms = 150
+hitstop_ms = 0
+impact_ms = 50
+settle_ms = 100
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 2
+shake_hz = 30
+shake_decay = 18
+windup_px = 0
+reach_px = 0.45
+strike_share = 0.4
+knock = 0.16
+effects = Array[ExtResource("1_fx")]([SubResource("e16"), SubResource("e17")])
+
+[sub_resource type="Resource" id="e19"]
+script = ExtResource("1_fx")
+kind = &"ss_drop"
+phase = 0
+clock = 0
+start = 0
+length_ms = 280
+anchor = &"at"
+count = 0
+size_px = 3
+spread_px = 90
+cone_deg = 10
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e20"]
+script = ExtResource("1_fx")
+kind = &"ss_lines"
+phase = 1
+clock = 1
+start = 0
+length_ms = 170
+anchor = &"at"
+count = 6
+size_px = 3
+spread_px = 18
+cone_deg = 0
+color = Color(0.360784, 0.882353, 1, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v21"]
+script = ExtResource("2_ev")
+id = &"sticker_slap_brief_sticker"
+budget_motion = &"sticker_slap"
+tier = &"fx_beat"
+anticipation_ms = 130
+hitstop_ms = 0
+impact_ms = 50
+settle_ms = 100
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 2
+shake_hz = 30
+shake_decay = 18
+windup_px = 0
+reach_px = 0.45
+strike_share = 0.4
+knock = 0.16
+effects = Array[ExtResource("1_fx")]([SubResource("e19"), SubResource("e20")])
+
+[sub_resource type="Resource" id="e22"]
+script = ExtResource("1_fx")
+kind = &"ss_drop"
+phase = 0
+clock = 0
+start = 0
+length_ms = 390
+anchor = &"at"
+count = 0
+size_px = 3
+spread_px = 90
+cone_deg = 10
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e23"]
+script = ExtResource("1_fx")
+kind = &"ss_lines"
+phase = 1
+clock = 1
+start = 0
+length_ms = 170
+anchor = &"at"
+count = 6
+size_px = 3
+spread_px = 26
+cone_deg = 0
+color = Color(0.831373, 1, 0, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v24"]
+script = ExtResource("2_ev")
+id = &"sticker_slap_outcome_sticker"
+budget_motion = &"sticker_slap"
+tier = &"fx_punch"
+anticipation_ms = 170
+hitstop_ms = 50
+impact_ms = 60
+settle_ms = 160
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 4
+shake_hz = 30
+shake_decay = 18
+windup_px = 0
+reach_px = 0.6
+strike_share = 0.4
+knock = 0.2
+effects = Array[ExtResource("1_fx")]([SubResource("e22"), SubResource("e23")])
+
+[sub_resource type="Resource" id="e25"]
+script = ExtResource("1_fx")
+kind = &"ss_drop"
+phase = 0
+clock = 0
+start = 0
+length_ms = 280
+anchor = &"at"
+count = 0
+size_px = 3
+spread_px = 70
+cone_deg = 10
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e26"]
+script = ExtResource("1_fx")
+kind = &"ss_lines"
+phase = 1
+clock = 1
+start = 0
+length_ms = 170
+anchor = &"at"
+count = 6
+size_px = 3
+spread_px = 18
+cone_deg = 0
+color = Color(0.831373, 1, 0, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v27"]
+script = ExtResource("2_ev")
+id = &"sticker_slap_crew_result"
+budget_motion = &"sticker_slap"
+tier = &"fx_beat"
+anticipation_ms = 130
+hitstop_ms = 0
+impact_ms = 50
+settle_ms = 100
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 2
+shake_hz = 30
+shake_decay = 18
+windup_px = 0
+reach_px = 0.45
+strike_share = 0.4
+knock = 0.16
+effects = Array[ExtResource("1_fx")]([SubResource("e25"), SubResource("e26")])
+
+[sub_resource type="Resource" id="e28"]
+script = ExtResource("1_fx")
+kind = &"ss_drop"
+phase = 0
+clock = 0
+start = 0
+length_ms = 290
+anchor = &"at"
+count = 0
+size_px = 3
+spread_px = 70
+cone_deg = 10
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="e29"]
+script = ExtResource("1_fx")
+kind = &"ss_lines"
+phase = 1
+clock = 1
+start = 0
+length_ms = 170
+anchor = &"at"
+count = 6
+size_px = 3
+spread_px = 18
+cone_deg = 0
+color = Color(0.831373, 1, 0, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v30"]
+script = ExtResource("2_ev")
+id = &"sticker_slap_go_stay"
+budget_motion = &"sticker_slap"
+tier = &"fx_beat"
+anticipation_ms = 140
+hitstop_ms = 0
+impact_ms = 50
+settle_ms = 100
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 2
+shake_hz = 30
+shake_decay = 18
+windup_px = 0
+reach_px = 0.45
+strike_share = 0.4
+knock = 0.16
+effects = Array[ExtResource("1_fx")]([SubResource("e28"), SubResource("e29")])
+
+[sub_resource type="Resource" id="e31"]
+script = ExtResource("1_fx")
+kind = &"ss_drop"
+phase = 0
+clock = 0
+start = 0
+length_ms = 150
+anchor = &"at"
+count = 0
+size_px = 3
+spread_px = 30
+cone_deg = 10
+color = Color(0.94902, 0.933333, 0.894118, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v32"]
+script = ExtResource("2_ev")
+id = &"sticker_slap_heat_tag"
+budget_motion = &"sticker_slap"
+tier = &"fx_whisper"
+anticipation_ms = 60
+hitstop_ms = 0
+impact_ms = 30
+settle_ms = 60
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 10
+settle_ease = 1
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 0.3
+strike_share = 0.4
+knock = 0.1
+effects = Array[ExtResource("1_fx")]([SubResource("e31")])
+
+[resource]
+script = ExtResource("3_fam")
+variant = &"default"
+options = Array[ExtResource("2_ev")]([SubResource("v3"), SubResource("v6"), SubResource("v9"), SubResource("v12"), SubResource("v15"), SubResource("v18"), SubResource("v21"), SubResource("v24"), SubResource("v27"), SubResource("v30"), SubResource("v32")])
