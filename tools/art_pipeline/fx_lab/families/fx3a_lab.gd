@@ -47,7 +47,7 @@ const SPEC := {
 	},
 }
 const OWNER := {"retaken": "corp", "brief_sticker": "corp", "incoming": "corp", "lost": "alert", "target_acquired": "alert",
-	"heat_tag": "alert"}
+	"heat_tag": "alert", "closed": "neutral", "saved": "neutral", "turn": "neutral", "sold": "neutral"}
 const BOX_MARGIN := 50.0
 const BOX_MIN := Vector2(300, 210)
 ## The families whose result stays on the board (a sticker, a print): after the take the lab holds the effect's last
@@ -154,9 +154,12 @@ func _ctx(family: String, event: String, v: Control, ours: int, corp: int) -> Di
 	var center: Vector2 = Vector2(k["CENTER"])
 	var c: Dictionary = {"seed": hash([family, event]), "label": label}
 	var owner: String = OWNER.get(event, "ours")
-	c["poly_color"] = look.enamel_corp if owner == "corp" else (Palette.CELL_PINK if owner == "alert" else look.vinyl_ours)
-	if family == "stamp_thunk" and owner == "ours":
-		c["poly_color"] = Palette.INK
+	# the owner's colour: ours = the acid vinyl, corp = a corp's own colour (the dark enamel would vanish on the board),
+	# alert = pink, neutral = paper; the pen X of refuse keeps its own pink
+	var inks := {"ours": look.vinyl_ours, "corp": Palette.CORP_MERIDIAN, "alert": Palette.CELL_PINK, "neutral": Palette.PAPER}
+	if family != "refuse":
+		c["poly_color"] = inks[owner]
+		c["accent"] = inks[owner] if owner != "neutral" else Palette.PAPER
 	match spec[0]:
 		"ours":
 			c["at"] = v.call("seg_point", ours, mid)
@@ -181,6 +184,8 @@ func _ctx(family: String, event: String, v: Control, ours: int, corp: int) -> Di
 			c["at"] = r.get_center()
 			c["size"] = r.size * 0.82
 			c["poly"] = _rect_poly(r)
+	if family == "stamp_thunk":
+		c.erase("size")  # a print is framed by its own word
 	if family == "peel_away":
 		if event == "discard" or event == "undo":
 			var gone: Control = v.find_child("DeletedTab", true, false) as Control
@@ -278,7 +283,7 @@ func _run() -> void:
 				print("FX3A_LAB empty plan %s %s" % [family, event])
 				continue
 			if float(p["shake"]) > 0.0:
-				ctx["shake"] = v
+				ctx["shake"] = v.get("_wheel")  # the seam fix: the wheel layer shakes, never the view that holds the FX layer
 			boxes["%s/%s" % [family, event]] = _box(ctx)
 			var secs: float = float(p["end"])
 			var dir: String = out_dir.path_join("raw").path_join(family).path_join(event)

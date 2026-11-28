@@ -17087,3 +17087,12 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
   stream (front first, bowed paths) to the target wedge or the hub. The play keeps its 0.30 s; the bits run on by psa1_overlap (0.45
   of the budget: FxEventData.overlap_motion, plan `end`). Captures D:/rc_tmp/critic/fx/fx1b/ (today | FX1a | FX1b; the FX1a kit
   is checked out from f8f0192b5 for its column, fx_capture.py).
+- 2026-11-28 ART-FX3-A (combat): batch A finalized per VERDICTS. sticker_slap = A drop (+ B's gloss sweep, one lifted corner, six impact
+  lines that start outside the tag), stamp_thunk = A thunk (+ wet rim speckle with satellite specks, word misregistered inside the print,
+  faint small block, lift-off one frame shorter), peel_away = A corner-flick (+ torn paper-fibre fold edge, no residue, dotted trajectory
+  held to the last frame, one ghost on the 200 ms expiry), refuse = B pen X (thin pink strokes on twos, uneven, small and shoved to one side
+  so name and number read, 70 ms hold, smear wipe). Losing FX2 variants removed (ids *_b / *_c in git history 0def9b80e). One FxEventData per
+  event in content/config/fx/families/<family>.tres (generator fx2a_make_tres.py): sticker_slap 11, stamp_thunk 12, peel_away 8, refuse 8
+  (status stamps guard / mark / virus are triage "good, keep": left as they are). Known bug (a shaken BFightView blanked the FX layer one
+  frame at contact): reproduced in the lab; shaking the view's `_wheel` layer instead (the FX layer is a sibling) removes it, so the seam
+  passes ctx.shake = view._wheel (FxFightCtx.of_beat's `view` shake is the core's; reported). Captures D:/rc_tmp/critic/fx/fx3/ (manifest_a.tsv).
