@@ -8,6 +8,14 @@
 | number_pop | A ink stamp | 26/16/23 | 31/28/22 | final number legible by 130 ms; settle shorter (whole <= 300 ms); bigger delta "-3"; uneven ink + ghost of old number |
 | press_in | A sticker slap | 27/20/21 | 32/18/28 | corner peels on spring-back, paper shadow on impact; tape ticks short, flash-only on chips; white outline visible on dark |
 
+## Batch A (art/fx2-a @ 949a60e0a): three splits, one agreement; rules lens wins splits, craft texture borrowed
+| family | final | rules (A/B/C) | craft (A/B/C) | fixes to apply when finalizing |
+|---|---|---|---|---|
+| sticker_slap | A drop (B unrolls: label unreadable ~200 ms, breaks "final at once") | 27/20/23 | 26/31/27 | back-out drop with hard squash; borrow B's gloss sweep and one tiny corner lift as it presses; impact lines cut to 6 and kept off / under the label |
+| stamp_thunk | A thunk (C's permanent ghost clutters the wheel) | 24/18/20 | 30/26/32 | wet-rubber rim speckle squeeze-out; a slight misregistration inside the print itself (no separate permanent ghost); drop block smaller / fainter so it never covers a number; lift-off 1 frame shorter |
+| peel_away | A corner-flick (direction to destination reads) | 24/19/20 | 23/34/25 | the lifted corner shows B's torn paper-fibre edge as it flicks; no residue left behind; last frame holds the trajectory; one ghost on the 200 ms expiry |
+| refuse | B pen X (agree) | 22/26/21 | 22/34/22 | pink grease-pen X on twos, uneven stroke, holds still; thin strokes offset so the card name and wedge number stay legible; hold ~70 ms then a short smear wipe |
+
 ## Batch E (art/fx2-e @ 6b637814c): all three split; orchestrator calls favour the rules lens, borrow the craft winner's texture
 | family | final | rules (A/B/C) | craft (A/B/C) | fixes to apply when finalizing |
 |---|---|---|---|---|
