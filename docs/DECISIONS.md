@@ -17086,3 +17086,42 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
   boards) of the corridor's hidden buildings (the neon is planned once): pz_neon_cut.gdshaderinc drops them in the corridor at
   its melt, the street's lots kept. After: map_to_street 68.9 ms mean / 321 p95, back_to_map 15.1 / 38.0 (base 14.2 / 37.7).
   Frames over 50 ms remain at the street switch and the landing (BStreetView._place, the plate stage, ~0.4-0.7 s; in the base too).
+
+## 2026-11-28 Designer review of the PZ1 zoom and the NB1W notebook sheet
+Designer 2026-11-28 (comments on pz1_in_sheet and nb1w_sheet). Target state + what not to do, per item:
+1. Zoom in (PZ1 frames 142-164): "You are transitioning to a netrun view that is NOT our street in this cheesy powerpoint dissolve
+   effect. The point is that our camera on the zoom in settles on the exact street we are netrunning, not cutaway transition. When we park
+   at the street on the zoom in, we should then start to see the individual room walls between the camera and the interior of the netrun
+   room nodes dissolve away, then all the steps after. Our polish level of detail should already be showing at the parked camera zoom level
+   before the dissolve. ... if I had free camera control, I could zoom into any street in the whole city and it should look as polished as
+   our netrun view. Then with that, we just park the camera where we want to frame the whole netrun, and show the room nodes, draw the
+   pencil, and let the user hack away."
+   Target: the netrun IS the real 3D city street at netrun polish (no separate painted plate / diorama swapped in); the camera parks on
+   it; the walls in front of each room node dissolve to show the interiors; then pen, stickers, play. Every street in the city reads at
+   that polish when zoomed in. NOT: a dissolve or cut to another picture. Planned as PZ2.
+2. NB1W sheet:
+   2.1 Netrun street: the dotted pen lines stop at the room's drawn outline; never cross through a room.
+   2.2 ARCHIVE cover: white title box higher; the word ARCHIVE nearer the top of the box.
+   2.3 ROSTER cover: same as ARCHIVE.
+   2.4 SLAP STACK (and every closed notebook): parked at the bottom of the screen, the player sees a thin band of black marble, then
+       mostly the title box with the large title; never the bottom of the title box; the graffiti never dominates the title. Selecting
+       the book slides it up (more of the cover shows), parks, then flips open: either two pages splayed side by side, or the cover folded
+       back to show one page (the right-hand page of the splay).
+   2.5 Sticker page: splayed pages the same size; stickers aligned so none overlaps the pink vertical margin lines; the ARCHIVE sticker
+       drawing is wrong (backing shape stretched and offset from its icon and words): fix.
+   2.6 Implant page: same page size / margin rules; no arrows from post-it to chip (position implies it); larger post-its, slightly tucked
+       under the chip, with the FULL description; when the text needs more room, a stack of post-its with a "1/2" arrow that flips the top
+       one up to show the rest.
+   2.7 Operative page: TAG stickers instead of written tags (cohesive with everywhere else). Talent tree look "not great": iterate designs:
+       (a) netrun-in-spirit: boxes joined by lines; choosing one grays the others in its column and anything no longer reachable;
+       (b) a wheel of wedges the player puts talent stickers into; designer: "I think I like the talent sticker wheel idea most, as it
+       could give us talent combination ideas for talents would combine together if they stack on eachother ring on ring." Question
+       asked: "Implants are operative specific, but do we have anything campaign wide power gains? Maybe we need another layer for those."
+   2.8 Netrun complete: not a composition notebook. It is the corporation's stolen documents: left page = the corporation's report on
+       the incursion it just suffered; right page = the stolen weapons, upgrades, and the list of suspected conspirators of the
+       netrunner who hacked them (= the operatives to choose from).
+   2.9 HQ: the ARCHIVE book sits at the bottom of the screen like the others (only the top of the book: title box + ARCHIVE). WORKSHOP
+       moves up into the BUILD / DEPOT window's spot. REPAIR is far too prominent: shrink it to the word REPAIR and its icon. The right
+       side is a stack of panels: REPAIR, BUILD, DEPOT, CITY SERVICES. WEAPON ORDER is removed ("I don't like it").
+Routing (coordinator): PZ2 = plan then build (real-city netrun); PNC1 = screens 2.1, 2.4 motion, 2.5-2.9 (and the tag stickers of 2.7);
+ART-NB2 = cover title-box composition (2.2-2.4 look) to art-pass; PTT1 = the two talent-view prototypes for the designer to pick.
