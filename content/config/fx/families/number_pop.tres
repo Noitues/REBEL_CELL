@@ -22,7 +22,7 @@ color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
 
 [sub_resource type="Resource" id="e_charge_tick_a"]
 script = ExtResource("2_ev")
-id = &"fx_number_pop_charge_tick_a"
+id = &"number_pop_charge_tick"
 budget_motion = &"number_roll"
 overlap_motion = &""
 tier = &"fx_whisper"
@@ -57,7 +57,7 @@ color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
 
 [sub_resource type="Resource" id="e_counter_a"]
 script = ExtResource("2_ev")
-id = &"fx_number_pop_counter_a"
+id = &"number_pop_counter"
 budget_motion = &"number_roll"
 overlap_motion = &""
 tier = &"fx_beat"
@@ -92,7 +92,7 @@ color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
 
 [sub_resource type="Resource" id="e_credits_count_a"]
 script = ExtResource("2_ev")
-id = &"fx_number_pop_credits_count_a"
+id = &"number_pop_credits_count"
 budget_motion = &"count_up"
 overlap_motion = &""
 tier = &"fx_beat"
@@ -127,7 +127,7 @@ color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
 
 [sub_resource type="Resource" id="e_damage_a"]
 script = ExtResource("2_ev")
-id = &"fx_number_pop_damage_a"
+id = &"number_pop_damage"
 budget_motion = &"node_damage_number"
 overlap_motion = &""
 tier = &"fx_beat"
@@ -162,7 +162,7 @@ color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
 
 [sub_resource type="Resource" id="e_heat_rail_a"]
 script = ExtResource("2_ev")
-id = &"fx_number_pop_heat_rail_a"
+id = &"number_pop_heat_rail"
 budget_motion = &"heat_number_pop"
 overlap_motion = &""
 tier = &"fx_beat"
@@ -197,7 +197,7 @@ color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
 
 [sub_resource type="Resource" id="e_hp_dip_a"]
 script = ExtResource("2_ev")
-id = &"fx_number_pop_hp_dip_a"
+id = &"number_pop_hp_dip"
 budget_motion = &"hp_chip_pulse"
 overlap_motion = &""
 tier = &"fx_beat"
@@ -232,7 +232,7 @@ color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
 
 [sub_resource type="Resource" id="e_hud_tag_a"]
 script = ExtResource("2_ev")
-id = &"fx_number_pop_hud_tag_a"
+id = &"number_pop_hud_tag"
 budget_motion = &"number_roll"
 overlap_motion = &""
 tier = &"fx_whisper"
@@ -267,7 +267,7 @@ color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
 
 [sub_resource type="Resource" id="e_raid_hit_a"]
 script = ExtResource("2_ev")
-id = &"fx_number_pop_raid_hit_a"
+id = &"number_pop_raid_hit"
 budget_motion = &"node_damage_number"
 overlap_motion = &""
 tier = &"fx_beat"
@@ -286,5 +286,6 @@ effects = Array[ExtResource("1_fx")]([SubResource("f8")])
 
 [resource]
 script = ExtResource("3_fam")
-variant = &"a"
-options = Array[ExtResource("2_ev")]([SubResource("e_charge_tick_a"), SubResource("e_counter_a"), SubResource("e_credits_count_a"), SubResource("e_damage_a"), SubResource("e_heat_rail_a"), SubResource("e_hp_dip_a"), SubResource("e_hud_tag_a"), SubResource("e_raid_hit_a")])
+family = &"number_pop"
+variant = &"A"
+events = Array[ExtResource("2_ev")]([SubResource("e_charge_tick_a"), SubResource("e_counter_a"), SubResource("e_credits_count_a"), SubResource("e_damage_a"), SubResource("e_heat_rail_a"), SubResource("e_hp_dip_a"), SubResource("e_hud_tag_a"), SubResource("e_raid_hit_a")])

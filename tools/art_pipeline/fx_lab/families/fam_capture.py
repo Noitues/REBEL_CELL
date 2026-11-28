@@ -150,7 +150,7 @@ def build(raw: Path, out: Path, fam: str, boxes: dict, info: dict, rows: list) -
     fdir.mkdir(parents=True, exist_ok=True)
     strip_tiles = []
     for ev, kind, desc in EVENTS[fam]:
-        frames = sorted((raw / fam / "a" / ev).glob("f_*.jpg"))
+        frames = sorted((raw / fam / "A" / ev).glob("f_*.jpg"))
         if not frames:
             print("fam_capture: missing", fam, ev)
             continue

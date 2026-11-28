@@ -1,5 +1,5 @@
 class_name FxNotebookOpen
-extends FxFamilyPlayer
+extends FxPlayer
 ## FX2 family 17, notebook_open (batch E): a composition book (ROSTER, ARCHIVE, the Slap Stack) opens or closes like a
 ## real one. Designer spec (2026-11-28, build DECISIONS 2.4): parked at the bottom of the screen (a thin band of marble,
 ## then mostly the title box), selecting it slides it up (more of the cover shows), it parks, then flips open; close
@@ -12,7 +12,7 @@ extends FxFamilyPlayer
 ## inside is the left page; two pages splayed side by side. Smooth expo hinge, its shadow sweeping the right page. Two
 ## small borrowed touches: the spine's shadow is held for the last frames before the spread lights (part `spine`), and
 ## the landing settles once (`knock` px) with a few pink flecks off the spine (part `fleck`). No crumbs, no page fan.
-## Events (content/config/fx/families/notebook_open.tres, FxFamilyEvents): the books (roster, slap_stack, archive_door)
+## Events (content/config/fx/families/notebook_open.tres, FxFamilyData): the books (roster, slap_stack, archive_door)
 ## slide up, park, flip; a page turn (page_turn, archive_tab, sheet_back) is one Beat of the flip alone.
 ## Phases: anticipation = the slide up (reach_px), impact = park hold (part `park`'s length) then the flip, settle =
 ## the landing. ctx: seed, cover (Texture2D), page_l / page_r (Texture2D), park (Rect2, host px: the parked book),
@@ -31,7 +31,7 @@ const SHADOW_ALPHA := 0.35
 ## The spine fleck: how far its bits fall (px) by the end of the settle.
 const FLECK_FALL_PX := 10.0
 
-static var _opts: FxFamilyEvents = null
+static var _opts: FxFamilyData = null
 
 var _cover: Texture2D = null
 var _page_l: Texture2D = null
@@ -41,14 +41,14 @@ var _spread: Rect2 = Rect2()
 
 
 ## The family's config (loaded once; `use_options` swaps in a lab's duplicate).
-static func options() -> FxFamilyEvents:
+static func options() -> FxFamilyData:
 	if _opts == null:
-		_opts = load(PATH) as FxFamilyEvents
+		_opts = load(PATH) as FxFamilyData
 	return _opts
 
 
 ## Uses `o` instead of the file (null: back to the file).
-static func use_options(o: FxFamilyEvents) -> void:
+static func use_options(o: FxFamilyData) -> void:
 	_opts = o
 
 
@@ -74,33 +74,33 @@ static func pose(o: FxEventData, tl: Dictionary, at: float, park: Rect2, spread:
 		out["angle"] = PI
 		out["phase"] = 3
 		return out
-	var ph: Array = phase_at(tl, tt)
+	var ph: Array = FxFamPrims.phase_at(tl, tt)
 	var i: int = ph[0]
 	var u: float = ph[1]
 	out["phase"] = i
 	if i == 0:
-		out["book"] = _lerp_rect(park, slid, eased(u, o.anticipation_trans, o.anticipation_ease))
+		out["book"] = _lerp_rect(park, slid, FxFamPrims.eased(u, o.anticipation_trans, o.anticipation_ease))
 		return out
-	var park_d: FxEffectData = FxFamilyOptions.part(o, &"park")
+	var park_d: FxEffectData = FxFamilyData.part(o, &"park")
 	var imp: float = float(tl[&"imp"])
 	var natural_imp: float = maxf(o.impact_ms, 0.001)
 	var park_s: float = clampf((park_d.length_ms if park_d != null else 0.0) / natural_imp, 0.0, 0.9) * imp
-	var since: float = tt - phase_start(tl, 2)
+	var since: float = tt - FxFamPrims.phase_start(tl, 2)
 	if i == 1 or (i == 2 and since < park_s):
 		out["book"] = slid
 		return out
 	var fu: float = clampf((since - park_s) / maxf(imp - park_s, 0.001), 0.0, 1.0) if i == 2 else 1.0
-	var e: float = eased(fu, o.impact_trans, o.impact_ease)
+	var e: float = FxFamPrims.eased(fu, o.impact_trans, o.impact_ease)
 	var book: Rect2 = _lerp_rect(slid, half, clampf(e, 0.0, 1.0))
 	out["angle"] = PI * minf(e, 1.0)
 	# the spine's shadow: held for the last `length_ms` of the flip, before the spread lights
-	var sp: FxEffectData = FxFamilyOptions.part(o, &"spine")
+	var sp: FxEffectData = FxFamilyData.part(o, &"spine")
 	if sp != null and i == 2 and (imp - since) <= sp.length_ms / FxKit.MS:
 		out["spine"] = 1.0
 	if i == 3:
 		# the one small settle: the book sinks `knock` px and comes back
 		book.position.y += o.knock * sin(u * PI) * (1.0 - u)
-		if FxFamilyOptions.part(o, &"fleck") != null:
+		if FxFamilyData.part(o, &"fleck") != null:
 			out["fleck"] = u
 	out["book"] = book
 	return out
@@ -113,16 +113,17 @@ static func _lerp_rect(a: Rect2, b: Rect2, w: float) -> Rect2:
 ## Plays event `ev` (empty: the family's default) on `host`, or returns null when motion does not play (reduce effects,
 ## headless, the budget entry switched off, no cover still): the caller shows the end state.
 static func play(host: Control, ctx: Dictionary, ev: StringName = &"", own_input: bool = false) -> FxNotebookOpen:
-	var o: FxEventData = options().event(ev)
+	var o: FxEventData = options().event_or_default(ev)
 	if o == null or not (ctx.get("cover") is Texture2D) or not Motion.live(o.budget_motion):
 		return null
-	var tl: Dictionary = timeline(o, float(ctx.get("budget", -1.0)), beats_of(o))
-	if float(tl[&"total"]) <= 0.0:
-		return null
+	var c: Dictionary = ctx.duplicate()
+	c["beats"] = beats_of(o)
 	var p := FxNotebookOpen.new()
 	p.name = "FxNotebookOpen"
 	p.own_input = own_input
-	p.begin(o, &"A", ctx, host, tl)
+	if not p.begin(o, c, host):
+		p.free()
+		return null
 	return p
 
 
@@ -203,7 +204,7 @@ func _quad(book: Rect2, ang: float, tex: Texture2D, back: bool) -> void:
 
 ## The spine's shadow, held for the frames before the spread lights.
 func _spine(book: Rect2, k: float) -> void:
-	var d: FxEffectData = FxFamilyOptions.part(opt, &"spine")
+	var d: FxEffectData = FxFamilyData.part(opt, &"spine")
 	if d == null or k <= 0.0:
 		return
 	draw_rect(Rect2(Vector2(book.position.x - d.size_px * 0.35, book.position.y), Vector2(d.size_px, book.size.y)), Color(Palette.SHADOW, d.color.a * k))
@@ -211,7 +212,7 @@ func _spine(book: Rect2, k: float) -> void:
 
 ## A few pink flecks off the spine as the spread lands (`u` 0..1 through the settle).
 func _flecks(book: Rect2, u: float) -> void:
-	var d: FxEffectData = FxFamilyOptions.part(opt, &"fleck")
+	var d: FxEffectData = FxFamilyData.part(opt, &"fleck")
 	if d == null or u <= 0.0 or u >= 1.0:
 		return
 	var sd: int = seed_n()

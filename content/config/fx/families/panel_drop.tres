@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
-[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_events.gd" id="3_set"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_data.gd" id="3_set"]
 
 [sub_resource type="Resource" id="e1"]
 script = ExtResource("1_fx")
@@ -53,7 +53,7 @@ color_2 = Color(0.55, 0.5, 0.4, 0.9)
 
 [sub_resource type="Resource" id="v6"]
 script = ExtResource("2_ev")
-id = &"toast_note"
+id = &"panel_drop_toast_note"
 budget_motion = &"panel_drop"
 tier = &"fx_whisper"
 impact_ms = 100
@@ -84,7 +84,7 @@ color_2 = Color(0.55, 0.5, 0.4, 0.9)
 
 [sub_resource type="Resource" id="v9"]
 script = ExtResource("2_ev")
-id = &"hq_result_toast"
+id = &"panel_drop_hq_result_toast"
 budget_motion = &"panel_drop"
 tier = &"fx_whisper"
 impact_ms = 100
@@ -115,7 +115,7 @@ color_2 = Color(0.55, 0.5, 0.4, 0.9)
 
 [sub_resource type="Resource" id="v12"]
 script = ExtResource("2_ev")
-id = &"menu_toggle"
+id = &"panel_drop_menu_toggle"
 budget_motion = &"panel_drop"
 tier = &"fx_whisper"
 impact_ms = 100
@@ -141,7 +141,7 @@ color = Color(0.03, 0.02, 0.06, 0.55)
 
 [sub_resource type="Resource" id="v15"]
 script = ExtResource("2_ev")
-id = &"menu_open"
+id = &"panel_drop_menu_open"
 budget_motion = &"panel_drop"
 tier = &"fx_whisper"
 impact_ms = 110
@@ -172,7 +172,7 @@ color_2 = Color(0.55, 0.5, 0.4, 0.9)
 
 [sub_resource type="Resource" id="v18"]
 script = ExtResource("2_ev")
-id = &"map_door"
+id = &"panel_drop_map_door"
 budget_motion = &"panel_drop"
 tier = &"fx_beat"
 impact_ms = 150
@@ -192,7 +192,7 @@ size_px = 0.55
 
 [sub_resource type="Resource" id="v20"]
 script = ExtResource("2_ev")
-id = &"work_order_unfold"
+id = &"panel_drop_work_order_unfold"
 budget_motion = &"panel_drop"
 tier = &"fx_whisper"
 impact_ms = 100
@@ -211,7 +211,7 @@ kind = &"twos"
 
 [sub_resource type="Resource" id="v22"]
 script = ExtResource("2_ev")
-id = &"rows_rise_in"
+id = &"panel_drop_rows_rise_in"
 budget_motion = &"panel_drop"
 tier = &"fx_whisper"
 impact_ms = 90
@@ -231,7 +231,7 @@ size_px = 0.2
 
 [sub_resource type="Resource" id="v24"]
 script = ExtResource("2_ev")
-id = &"map_beacon_pop"
+id = &"panel_drop_map_beacon_pop"
 budget_motion = &"panel_drop"
 tier = &"fx_whisper"
 impact_ms = 80
@@ -251,7 +251,7 @@ count = 2
 
 [sub_resource type="Resource" id="v26"]
 script = ExtResource("2_ev")
-id = &"sign_warmup"
+id = &"panel_drop_sign_warmup"
 budget_motion = &"panel_drop"
 tier = &"fx_whisper"
 impact_ms = 130
@@ -270,7 +270,7 @@ kind = &"glass"
 
 [sub_resource type="Resource" id="v28"]
 script = ExtResource("2_ev")
-id = &"glass_panel"
+id = &"panel_drop_glass_panel"
 budget_motion = &"panel_drop"
 tier = &"fx_beat"
 impact_ms = 150
@@ -287,5 +287,4 @@ effects = Array[ExtResource("1_fx")]([SubResource("e27")])
 script = ExtResource("3_set")
 family = &"panel_drop"
 variant = &"A"
-options = Array[ExtResource("2_ev")]([SubResource("v3")])
-events = Array[ExtResource("2_ev")]([SubResource("v6"), SubResource("v9"), SubResource("v12"), SubResource("v15"), SubResource("v18"), SubResource("v20"), SubResource("v22"), SubResource("v24"), SubResource("v26"), SubResource("v28")])
+events = Array[ExtResource("2_ev")]([SubResource("v3"), SubResource("v6"), SubResource("v9"), SubResource("v12"), SubResource("v15"), SubResource("v18"), SubResource("v20"), SubResource("v22"), SubResource("v24"), SubResource("v26"), SubResource("v28")])

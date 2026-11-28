@@ -75,7 +75,7 @@ func _film(dir: String, from: int, seconds: float, trigger: Callable) -> int:
 
 
 func _secs(o: FxEventData, beats: int = 1) -> float:
-	return float(FxFamilyPlayer.timeline(o, -1.0, beats)[&"total"])
+	return float(FxFamPrims.timeline(o, -1.0, beats)[&"total"])
 
 
 func _run() -> void:
@@ -134,10 +134,10 @@ func _stand_in(view: Control, text: String, sz: Vector2, at: Vector2) -> PanelCo
 func _panel_drop() -> void:
 	var view: Control = game.view
 	var centre: Vector2 = (view.size - STAND_IN) * 0.5
-	for ev in FxPanelDrop.options().event_ids():
+	for ev in FxPanelDrop.options().event_names().slice(1):
 		if ev == &"glass_panel":
 			continue  # keeps today's glass_panel_enter: no drop, nothing to film
-		var o: FxEventData = FxPanelDrop.options().event(ev)
+		var o: FxEventData = FxPanelDrop.options().event_or_default(ev)
 		var dir: String = _dir("panel_drop", ev)
 		var secs: float = _secs(o)
 		var keep: Array[Node] = []
@@ -245,8 +245,8 @@ func _notebook_open(gs: BCampaignSession) -> void:
 	open.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	view.add_child(open)
 	var which: Dictionary = {&"roster": "ROSTER", &"slap_stack": "SLAP STACK", &"archive_door": "ARCHIVE"}
-	for ev in FxNotebookOpen.options().event_ids():
-		var o: FxEventData = FxNotebookOpen.options().event(ev)
+	for ev in FxNotebookOpen.options().event_names().slice(1):
+		var o: FxEventData = FxNotebookOpen.options().event_or_default(ev)
 		var dir: String = _dir("notebook_open", ev)
 		var beats: int = FxNotebookOpen.beats_of(o)
 		var secs: float = _secs(o, beats)
@@ -298,8 +298,8 @@ func _moment_outcome() -> void:
 	var words: Dictionary = {&"combat_loss": "LOST", &"raid_held": "HELD", &"raid_lost": "TARGET ACQUIRED", &"level_up": "LEVEL UP",
 		&"campaign_end": "CAMPAIGN WON"}
 	var n: int = 0
-	for ev in FxMomentOutcome.options().event_ids():
-		var o: FxEventData = FxMomentOutcome.options().event(ev)
+	for ev in FxMomentOutcome.options().event_names().slice(1):
+		var o: FxEventData = FxMomentOutcome.options().event_or_default(ev)
 		var dir: String = _dir("moment_outcome", ev)
 		FxMomentOutcome.clear_screen(view)  # the lab's new screen: a real view clears it when it is rebuilt
 		var i: int = await _film(dir, 0, _secs(o), func() -> void:

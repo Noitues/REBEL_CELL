@@ -2,7 +2,7 @@ extends Node
 ## FX3-B lab (ART-FX3): the batch-B effect families (pen_draw_on, code_bits, number_pop, press_in), every event of
 ## each (the winning option), played on the real fight (the real BFightView, its wheel, hand stickers, hub and
 ## SEND IT sticker; a real seeded campaign's first fight, booted as fx_lab.gd boots it). Nothing lands: the board is
-## frozen and every effect plays on a fixed 30 fps clock (FxFamPlayer.seek), filmed into
+## frozen and every effect plays on a fixed 30 fps clock (FxPlayer.seek), filmed into
 ## <out>/<family>/<variant>/<event>/f_NNNN.jpg. A drawn mark holds for HOLD_S after its end (it holds still).
 ## tools/art_pipeline/fx_lab/families/fam_capture.py runs it and builds the sheets. Windowed only:
 ##   python tools/run_windowed.py --log <log> --timeout 900 -- --resolution 1280x720 --fixed-fps 30 \
@@ -84,17 +84,17 @@ func _film(fam_name: String, fam: Script, event: StringName, v: StringName, ctx:
 		view.add_child(backing)
 	var hold: float = HOLD_S if fam == FxFamPenDrawOn else 0.1
 	var n: int = PAD_PRE + ceili((end + hold) * FPS) + PAD_POST
-	var fp: FxFamPlayer = null
+	var fp: FxPlayer = null
 	for i in n:
 		var t: float = float(i - PAD_PRE) / FPS
 		if i == PAD_PRE:
-			fp = FxFamPlayer.new()
+			fp = FxPlayer.new()
 			fp.name = "FamLab"
-			view.add_child(fp)
-			var pose_fn: Callable = Callable()
+			fp.frame_fn = Callable(fam, &"frame")
 			if fam == FxFamPressIn:
-				pose_fn = func(pp: Dictionary, tt: float, cc: Dictionary) -> Dictionary: return FxFamPressIn.pose(pp, tt, cc)
-			fp.start(p, ctx, func(pp: Dictionary, tt: float, cc: Dictionary) -> Array: return fam.call("frame", pp, tt, cc), pose_fn)
+				fp.pose_fn = Callable(FxFamPressIn, &"pose")
+			view.add_child(fp)
+			fp.start(p, ctx)
 			fp.set_process(false)
 		if fp != null and is_instance_valid(fp):
 			if t < end:

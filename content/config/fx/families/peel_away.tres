@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
-[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_options.gd" id="3_fam"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_data.gd" id="3_fam"]
 
 [sub_resource type="Resource" id="e1"]
 script = ExtResource("1_fx")
@@ -342,5 +342,6 @@ effects = Array[ExtResource("1_fx")]([SubResource("e15")])
 
 [resource]
 script = ExtResource("3_fam")
-variant = &"default"
-options = Array[ExtResource("2_ev")]([SubResource("v2"), SubResource("v4"), SubResource("v6"), SubResource("v8"), SubResource("v10"), SubResource("v12"), SubResource("v14"), SubResource("v16")])
+family = &"peel_away"
+variant = &"A"
+events = Array[ExtResource("2_ev")]([SubResource("v2"), SubResource("v4"), SubResource("v6"), SubResource("v8"), SubResource("v10"), SubResource("v12"), SubResource("v14"), SubResource("v16")])

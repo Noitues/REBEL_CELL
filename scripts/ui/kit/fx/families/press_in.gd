@@ -2,7 +2,7 @@ class_name FxFamPressIn
 extends RefCounted
 ## FX3-B family 8, press_in (ART-FX3): a control is pressed. Final option: sticker slap (FX2-B option A; keycap travel b
 ## and ink stamp c are gone, see docs/handoff/art_fx1/families/press_in.md). The real control moves (ctx.press:
-## FxFamPlayer offsets and scales it by `pose`, then puts it back) and the family draws what the press throws: the
+## FxPlayer offsets and scales it by `pose`, then puts it back) and the family draws what the press throws: the
 ## sticker lifts a hair, slams flat (squashed through the hit-stop) and springs back; a slap outline flashes (white,
 ## with a dark rim under it so it shows on dark and on paper); a paper shadow falls along its right and bottom edges on
 ## the impact; a corner peels up as it springs back; short tape-snap ticks fly off its edges. A chip (Whisper) is the
@@ -15,7 +15,7 @@ extends RefCounted
 const PATH := "res://content/config/fx/families/press_in.tres"
 const FAMILY := "press_in"
 const EVENTS: Array[StringName] = [&"send_it", &"deploy", &"verb", &"chip", &"continue", &"menu_chip"]
-const VARIANTS: Array[StringName] = [&"a"]
+const VARIANTS: Array[StringName] = [&"A"]
 ## Shape constants (shares): the slap's lift scale and its contact squash (x, y); the outline's widths (px: dark rim,
 ## white line), the paper shadow's share of the peel size and its alpha.
 const LIFT_SCALE := 1.04
@@ -40,14 +40,14 @@ static func use_data(d: FxFamilyData) -> void:
 	_data = d
 
 
-## The option id of `event` in `v`.
-static func id_of(event: StringName, v: StringName) -> StringName:
-	return StringName("fx_%s_%s_%s" % [FAMILY, event, v])
+## The event id of `event` (FX4: one option per event, the final one).
+static func id_of(event: StringName, _v: StringName = &"") -> StringName:
+	return data().id_of(event)
 
 
 ## Option `v` (empty: the chosen variant) of `event`, or null.
-static func option(event: StringName, v: StringName = &"") -> FxEventData:
-	return data().option(FAMILY, event, v)
+static func option(event: StringName, _v: StringName = &"") -> FxEventData:
+	return data().event_for(event)
 
 
 ## The plan of `event` in option `v` (empty: the chosen one) for `ctx` (FxKit timing; empty when unknown).
@@ -60,19 +60,8 @@ static func plan(event: StringName, ctx: Dictionary = {}, v: StringName = &"") -
 
 
 ## Plays `event` on `host`, or null when motion does not play (the control's own press shows at once).
-static func play(event: StringName, ctx: Dictionary, host: Control, v: StringName = &"", own_input: bool = false) -> FxFamPlayer:
-	if not FxFamPrims.live(option(event, v)):
-		return null
-	var p: Dictionary = plan(event, ctx, v)
-	if p.is_empty():
-		return null
-	var fp := FxFamPlayer.new()
-	fp.own_input = own_input
-	fp.name = "Fx_%s" % String(p["id"])
-	host.add_child(fp)
-	fp.start(p, ctx, func(pp: Dictionary, tt: float, cc: Dictionary) -> Array: return frame(pp, tt, cc),
-		func(pp: Dictionary, tt: float, cc: Dictionary) -> Dictionary: return pose(pp, tt, cc))
-	return fp
+static func play(event: StringName, ctx: Dictionary, host: Control, v: StringName = &"", own_input: bool = false) -> FxPlayer:
+	return FxKit.play_plan(option(event, v), plan(event, ctx, v), ctx, host, own_input, {"frame": Callable(FxFamPressIn, &"frame"), "pose": Callable(FxFamPressIn, &"pose")})
 
 
 ## Where the pressed control sits at real time `t`: {offset (px), scale}. Rest ({0, 1}) outside the plan.

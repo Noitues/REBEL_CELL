@@ -2,8 +2,8 @@ class_name FxRefuse
 extends RefCounted
 ## ART-FX3 (FX3-A) family 4, refuse: the game says no (a card or wedge refused, a place refused, a price refused, nothing
 ## picked, a disabled reason, a move refused). Whisper: short, no debris, no screen shake, nothing moves. One pen X for
-## every event, tuned per event in content/config/fx/families/refuse.tres (FxFamilyOptions: `variant` is the event in
-## play when none is named; one FxEventData per event, ids refuse_<event>): a thin pink grease-pen X scrawled over the
+## every event, tuned per event in content/config/fx/families/refuse.tres (FxFamilyData: the `default` event plays when none
+## is named; one FxEventData per event, ids refuse_<event>): a thin pink grease-pen X scrawled over the
 ## piece on twos, two strokes with an uneven line, held still for ~70 ms, then wiped with a short smear. The strokes
 ## are thin and the X sits small and off to one side, so the card name and the wedge number under it stay legible.
 ## Losing FX2 options (A wobble, C bump): ids refuse_a / _c in history.
@@ -28,49 +28,30 @@ const X_SHOVE := 0.1
 const SMEAR_WIDTH := 3.0
 const SMEAR_ALPHA := 0.3
 
-## The family's events (the file, FxFamilyOptions; ResourceLoader caches it).
-static func config() -> FxFamilyOptions:
-	return load(PATH) as FxFamilyOptions
+## The family's events (the file, FxFamilyData; ResourceLoader caches it).
+static func config() -> FxFamilyData:
+	return load(PATH) as FxFamilyData
 
 
-## The event id of event `v` (empty: the one in play).
+## The event id of event `v` (empty: the family's default).
 static func event_id(v: StringName = &"") -> StringName:
-	return StringName("%s_%s" % [FAMILY, String(v if v != &"" else config().variant).to_lower()])
+	return StringName("%s_%s" % [FAMILY, String(v if v != &"" else &"default").to_lower()])
 
 
-## The language the plans are made in: the kit's tiers and this family's events (built per call, never the loaded
-## file).
-static func lang() -> FxConfigData:
-	var l := FxConfigData.new()
-	l.tiers = FxKit.config().tiers
-	l.events = config().options
-	return l
+## The event resource of `v` (empty: the default), or null.
+static func event(v: StringName = &"") -> FxEventData:
+	return config().event_for(event_id(v))
 
 
-## The plan of event `v` (empty: the one in play) for `ctx`: FxKit.plan on the family's language.
+## The plan of event `v` (empty: the default) for `ctx`: FxKit.plan_event on the family's event.
 static func plan(ctx: Dictionary, v: StringName = &"") -> Dictionary:
-	var keep: FxConfigData = FxKit.config()
-	FxKit.use_config(lang())
-	var p: Dictionary = FxKit.plan(event_id(v), ctx)
-	FxKit.use_config(keep)
-	return p
+	return FxKit.plan_event(event(v), ctx)
 
 
-## Plays event `v` on `host`, or null when motion does not play: the caller shows the end state (nothing drawn).
+## Plays event `v` on `host`, or null when motion does not play (reduce effects, headless, an unknown event): the
+## caller shows the end state. The family's kinds draw through FxPlayer's family-kind hook.
 static func play(ctx: Dictionary, host: Control, own_input: bool = false, v: StringName = &"") -> FxPlayer:
-	var e: FxEventData = lang().event(event_id(v))
-	if e == null or not Motion.live(e.budget_motion):
-		return null
-	var p: Dictionary = plan(ctx, v)
-	if p.is_empty():
-		return null
-	var fp := Player.new()
-	fp.own_input = own_input
-	fp.draw_fn = Callable(FxRefuse, &"draw")
-	fp.name = "Fx_%s" % String(event_id(v))
-	host.add_child(fp)
-	fp.start(p, ctx)
-	return fp
+	return FxKit.play_event(event(v), ctx, host, own_input, {"draw": Callable(FxRefuse, &"draw")})
 
 
 ## Draws effect `f` of plan `p` at real time `t` (the family's kinds; nothing outside its life).
@@ -137,20 +118,3 @@ static func cross(d: FxEffectData, u: float, seed: int, poly: PackedVector2Array
 
 static func _a(c: Color, a: float) -> Color:
 	return Color(c, c.a * a)
-
-
-## The family's player: the kit's FxPlayer, drawing this family's kind beside the kit's (through `draw_fn`: the inner
-## class never names its outer one, which would tie the two scripts in a cycle that leaks at exit).
-class Player extends FxPlayer:
-	var draw_fn: Callable
-
-	func _draw_layer(ci: CanvasItem, grained: bool) -> void:
-		if _done:
-			return
-		for f in plan.get("fx", []):
-			var kind: StringName = f["kind"]
-			if kind in FxDrawKit.KINDS:
-				if (kind in FxDrawKit.GRAINED) == grained:
-					FxDrawKit.draw(ci, plan, f, t, ctx)
-			elif not grained:
-				draw_fn.call(ci, plan, f, t, ctx)

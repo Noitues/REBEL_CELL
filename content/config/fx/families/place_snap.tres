@@ -75,12 +75,12 @@ note = "the new piece slaps in on the old one's cell (the old one's lift plays f
 script = ExtResource("3_ev")
 event = &"lift_piece"
 tier = &"fx_whisper"
-scale = 0.6
+scale = 0.9
 owner = &"ours"
 pen = &"none"
 off = Array[StringName]([&"drop", &"decal", &"sparks", &"debris", &"smoke", &"shake"])
 ring_alpha = 1.0
-note = "a lift (pick up, drop held, undo): the down-light and the ring only, quick"
+note = "FX4: brighter (faint on the blue plan view); a lift (pick up, drop held, undo): the down-light and the ring only, quick"
 
 [resource]
 script = ExtResource("2_fam")

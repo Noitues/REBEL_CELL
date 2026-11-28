@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
-[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_events.gd" id="3_set"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_data.gd" id="3_set"]
 
 [sub_resource type="Resource" id="e1"]
 script = ExtResource("1_fx")
@@ -64,7 +64,7 @@ color = Color(1, 0.23922, 0.65882, 1)
 
 [sub_resource type="Resource" id="v8"]
 script = ExtResource("2_ev")
-id = &"roster"
+id = &"notebook_open_roster"
 budget_motion = &"page_flip"
 tier = &"fx_beat"
 anticipation_ms = 190
@@ -101,7 +101,7 @@ color = Color(1, 0.23922, 0.65882, 1)
 
 [sub_resource type="Resource" id="v12"]
 script = ExtResource("2_ev")
-id = &"slap_stack"
+id = &"notebook_open_slap_stack"
 budget_motion = &"page_flip"
 tier = &"fx_beat"
 anticipation_ms = 150
@@ -138,7 +138,7 @@ color = Color(1, 0.23922, 0.65882, 1)
 
 [sub_resource type="Resource" id="v16"]
 script = ExtResource("2_ev")
-id = &"archive_door"
+id = &"notebook_open_archive_door"
 budget_motion = &"page_flip"
 tier = &"fx_beat"
 anticipation_ms = 180
@@ -170,7 +170,7 @@ color = Color(1, 0.23922, 0.65882, 1)
 
 [sub_resource type="Resource" id="v19"]
 script = ExtResource("2_ev")
-id = &"page_turn"
+id = &"notebook_open_page_turn"
 budget_motion = &"page_flip"
 tier = &"fx_beat"
 impact_ms = 170
@@ -201,7 +201,7 @@ color = Color(1, 0.23922, 0.65882, 1)
 
 [sub_resource type="Resource" id="v22"]
 script = ExtResource("2_ev")
-id = &"archive_tab"
+id = &"notebook_open_archive_tab"
 budget_motion = &"page_flip"
 tier = &"fx_beat"
 impact_ms = 150
@@ -223,7 +223,7 @@ color = Color(0, 0, 0, 0.5)
 
 [sub_resource type="Resource" id="v24"]
 script = ExtResource("2_ev")
-id = &"sheet_back"
+id = &"notebook_open_sheet_back"
 budget_motion = &"page_flip"
 tier = &"fx_whisper"
 impact_ms = 110
@@ -240,5 +240,4 @@ effects = Array[ExtResource("1_fx")]([SubResource("e23")])
 script = ExtResource("3_set")
 family = &"notebook_open"
 variant = &"A"
-options = Array[ExtResource("2_ev")]([SubResource("v4")])
-events = Array[ExtResource("2_ev")]([SubResource("v8"), SubResource("v12"), SubResource("v16"), SubResource("v19"), SubResource("v22"), SubResource("v24")])
+events = Array[ExtResource("2_ev")]([SubResource("v4"), SubResource("v8"), SubResource("v12"), SubResource("v16"), SubResource("v19"), SubResource("v22"), SubResource("v24")])

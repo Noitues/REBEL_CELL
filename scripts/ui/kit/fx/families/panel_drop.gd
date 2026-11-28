@@ -1,5 +1,5 @@
 class_name FxPanelDrop
-extends FxFamilyPlayer
+extends FxPlayer
 ## FX3 family 16, panel_drop (batch E, final: the tape drop): a page, panel or overlay arrives (toasts, the in-game
 ## menu, map doors, the work order, rows rising in, map beacons, a sign warming up). It moves the real piece
 ## (`ctx.target`, a Control) from where it comes from to its rest and draws its marks beside it (under it: the lifted
@@ -10,7 +10,7 @@ extends FxFamilyPlayer
 ## paper or kraft slips only: a glass panel (`ctx.surface` = &"glass", or an event with part `glass`) gets no drop at
 ## all (`play` returns null) and keeps today's glass_panel_enter. (History: the slide slap and pin swing options were
 ## cut at FX3, ids panel_drop B / C.)
-## Events (content/config/fx/families/panel_drop.tres, FxFamilyEvents) differ by their parts: `slide` (comes in from
+## Events (content/config/fx/families/panel_drop.tres, FxFamilyData) differ by their parts: `slide` (comes in from
 ## the side, no tilt), `unfold` (grows from its top edge from `size_px` of its height), `pop` (grows from its centre
 ## from `size_px` of its size), `twos` (moves on the tier's drawn frames), `flicker` (alpha stutters `count` times),
 ## `glass` (no drop). ctx: target (Control, required), seed, side, surface, scrim (a CanvasItem whose alpha comes up
@@ -31,7 +31,7 @@ const FLICKER_DIM := 0.25
 ## The pop's settle overshoot (share of the size).
 const POP_OVERSHOOT := 0.05
 
-static var _opts: FxFamilyEvents = null
+static var _opts: FxFamilyData = null
 
 var target: Control = null
 var _rest_pos: Vector2 = Vector2.ZERO
@@ -47,14 +47,14 @@ var _side: float = 1.0
 
 
 ## The family's config (loaded once; `use_options` swaps in a lab's duplicate).
-static func options() -> FxFamilyEvents:
+static func options() -> FxFamilyData:
 	if _opts == null:
-		_opts = load(PATH) as FxFamilyEvents
+		_opts = load(PATH) as FxFamilyData
 	return _opts
 
 
 ## Uses `o` instead of the file (null: back to the file).
-static func use_options(o: FxFamilyEvents) -> void:
+static func use_options(o: FxFamilyData) -> void:
 	_opts = o
 
 
@@ -67,7 +67,7 @@ static func side_of(ctx: Dictionary) -> float:
 
 ## True when event entry `o` has part `kind`.
 static func has_part(o: FxEventData, kind: StringName) -> bool:
-	return FxFamilyOptions.part(o, kind) != null
+	return FxFamilyData.part(o, kind) != null
 
 
 ## True when the event keeps today's glass_panel_enter (no drop here): a glass event or a glass surface.
@@ -83,7 +83,7 @@ static func pose(o: FxEventData, seed: int, tl: Dictionary, at: float, size: Vec
 	var total_s: float = float(tl[&"total"])
 	if o == null or total_s <= 0.0 or at >= total_s:
 		return out
-	var ph: Array = phase_at(tl, at)
+	var ph: Array = FxFamPrims.phase_at(tl, at)
 	var i: int = ph[0]
 	var u: float = ph[1]
 	var tr_: FxTierData = FxKit.config().tier(o.tier)
@@ -93,15 +93,15 @@ static func pose(o: FxEventData, seed: int, tl: Dictionary, at: float, size: Vec
 	elif i == 2:
 		var iu: float = u
 		if has_part(o, &"twos"):
-			iu = drawn(u, float(tl[&"imp"]), tr_.drawn_fps)
-		arrive = eased(iu, o.impact_trans, o.impact_ease)
-	out["scrim"] = clampf(at / maxf(phase_start(tl, 3), 0.0001), 0.0, 1.0)
+			iu = FxFamPrims.stepped(u, float(tl[&"imp"]), tr_.drawn_fps)
+		arrive = FxFamPrims.eased(iu, o.impact_trans, o.impact_ease)
+	out["scrim"] = clampf(at / maxf(FxFamPrims.phase_start(tl, 3), 0.0001), 0.0, 1.0)
 	var settle: float = 0.0
 	if i == 3:
-		settle = eased(u, o.settle_trans, o.settle_ease)
-	var pop: FxEffectData = FxFamilyOptions.part(o, &"pop")
-	var unf: FxEffectData = FxFamilyOptions.part(o, &"unfold")
-	var fl: FxEffectData = FxFamilyOptions.part(o, &"flicker")
+		settle = FxFamPrims.eased(u, o.settle_trans, o.settle_ease)
+	var pop: FxEffectData = FxFamilyData.part(o, &"pop")
+	var unf: FxEffectData = FxFamilyData.part(o, &"unfold")
+	var fl: FxEffectData = FxFamilyData.part(o, &"flicker")
 	if pop != null:
 		var k: float = lerpf(pop.size_px, 1.0, arrive)
 		if i == 3:
@@ -113,7 +113,7 @@ static func pose(o: FxEventData, seed: int, tl: Dictionary, at: float, size: Vec
 		out["pivot"] = Vector2(size.x * 0.5, 0.0)
 		out["alpha"] = clampf(arrive * 2.0, 0.0, 1.0)
 	elif fl != null:
-		var span: float = phase_start(tl, 3)
+		var span: float = FxFamPrims.phase_start(tl, 3)
 		if at < span and fl.count > 0:
 			var step: int = int(floorf(at / span * float(fl.count) * 2.0))
 			out["alpha"] = FLICKER_DIM if step % 2 == 0 else 1.0
@@ -137,17 +137,16 @@ static func pose(o: FxEventData, seed: int, tl: Dictionary, at: float, size: Vec
 ## headless, the budget entry switched off, no target, or a glass panel: the caller shows the end state / keeps its
 ## glass_panel_enter).
 static func play(host: Control, ctx: Dictionary, ev: StringName = &"", own_input: bool = false) -> FxPanelDrop:
-	var o: FxEventData = options().event(ev)
+	var o: FxEventData = options().event_or_default(ev)
 	var tg: Variant = ctx.get("target")
 	if o == null or not (tg is Control) or is_glass(o, ctx) or not Motion.live(o.budget_motion):
-		return null
-	var tl: Dictionary = timeline(o, float(ctx.get("budget", -1.0)))
-	if float(tl[&"total"]) <= 0.0:
 		return null
 	var p := FxPanelDrop.new()
 	p.name = "FxPanelDrop"
 	p.own_input = own_input
-	p.begin(o, &"A", ctx, host, tl)
+	if not p.begin(o, ctx, host):
+		p.free()
+		return null
 	return p
 
 
@@ -224,7 +223,7 @@ func _xf() -> Transform2D:
 func _draw_under() -> void:
 	if _done or target == null or not is_instance_valid(target):
 		return
-	var sh: FxEffectData = FxFamilyOptions.part(opt, &"shadow")
+	var sh: FxEffectData = FxFamilyData.part(opt, &"shadow")
 	if sh == null or opt.reach_px <= 0.0:
 		return
 	# the lifted shadow: wide and soft while the sheet is in the air, closing in under it as it lands
@@ -244,12 +243,12 @@ func _draw_over() -> void:
 
 ## Two strips of torn masking tape over the top corners: cream, a ragged (toothed) edge at each torn end, a few fibres.
 func _draw_tape() -> void:
-	var d: FxEffectData = FxFamilyOptions.part(opt, &"tape")
+	var d: FxEffectData = FxFamilyData.part(opt, &"tape")
 	if d == null:
 		return
-	var s0: float = phase_start(times, 3) - float(times[&"imp"]) * (1.0 - A_TAPE_SHARE)
+	var s0: float = FxFamPrims.phase_start(times, 3) - float(times[&"imp"]) * (1.0 - A_TAPE_SHARE)
 	var len_s: float = maxf(total() * (1.0 - TAPE_OFF_SHARE) - s0, 0.001)
-	var u: float = drawn((t - s0) / len_s, len_s, tier.drawn_fps)
+	var u: float = FxFamPrims.stepped((t - s0) / len_s, len_s, tier.drawn_fps)
 	if t < s0:
 		return
 	var off_u: float = clampf((t - total() * (1.0 - TAPE_OFF_SHARE)) / (total() * TAPE_OFF_SHARE), 0.0, 1.0)

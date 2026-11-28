@@ -8,7 +8,7 @@ extends RefCounted
 ##   path     a route: ctx.path, else a bowed line ctx.from -> ctx.at; `count` > 0 breaks it into that many dashes;
 ##            `cone_deg` > 0 flicks an arrowhead of that wing angle at its end
 ##   poly     a ring / outline / frame round ctx.poly pushed out (else a circle round ctx.at); `cone_deg` overshoots
-##            the start (the tail stays in the held mark)
+##            the start while it draws on (FX4: the tail is hidden in the held mark, VERDICTS)
 ##   x        an X on ctx.at (radius ctx.r, else 2.6 x size): two strokes (FX2-B's X, in wax)
 ##   strike   one straight stroke ctx.from -> ctx.at
 ##   hatch    `count` parallel diagonal strokes filling a circle of radius ctx.r round ctx.at
@@ -20,7 +20,7 @@ const PATH := "res://content/config/fx/families/pen_draw_on.tres"
 const FAMILY := "pen_draw_on"
 const EVENTS: Array[StringName] = [&"route", &"threat_route", &"ring", &"outline", &"x_mark", &"strike", &"chain_link",
 	&"reach_hatch", &"legal_cells", &"frame_select", &"ink_over_pencil"]
-const VARIANTS: Array[StringName] = [&"a"]
+const VARIANTS: Array[StringName] = [&"A"]
 ## Shape constants (geometry): a route's bow (share of its length), a ring's offset off its poly (px), the share of a
 ## route a wax arrowhead takes, an X's arm (x size), a hatch's reach (x its circle) and fallback radius (x size), a
 ## dash's length (share of its slot), the point of a stroke the drag-skips, a dry patch's share and alpha.
@@ -51,14 +51,14 @@ static func use_data(d: FxFamilyData) -> void:
 	_data = d
 
 
-## The option id of `event` in `v`.
-static func id_of(event: StringName, v: StringName) -> StringName:
-	return StringName("fx_%s_%s_%s" % [FAMILY, event, v])
+## The event id of `event` (FX4: one option per event, the final one).
+static func id_of(event: StringName, _v: StringName = &"") -> StringName:
+	return data().id_of(event)
 
 
 ## Option `v` (empty: the chosen variant) of `event`, or null.
-static func option(event: StringName, v: StringName = &"") -> FxEventData:
-	return data().option(FAMILY, event, v)
+static func option(event: StringName, _v: StringName = &"") -> FxEventData:
+	return data().event_for(event)
 
 
 ## The plan of `event` in option `v` (empty: the chosen one) for `ctx` (FxKit timing; empty when unknown).
@@ -71,18 +71,8 @@ static func plan(event: StringName, ctx: Dictionary = {}, v: StringName = &"") -
 
 
 ## Plays `event` on `host`, or null when motion does not play (the caller shows the drawn mark at once).
-static func play(event: StringName, ctx: Dictionary, host: Control, v: StringName = &"", own_input: bool = false) -> FxFamPlayer:
-	if not FxFamPrims.live(option(event, v)):
-		return null
-	var p: Dictionary = plan(event, ctx, v)
-	if p.is_empty():
-		return null
-	var fp := FxFamPlayer.new()
-	fp.own_input = own_input
-	fp.name = "Fx_%s" % String(p["id"])
-	host.add_child(fp)
-	fp.start(p, ctx, func(pp: Dictionary, tt: float, cc: Dictionary) -> Array: return frame(pp, tt, cc))
-	return fp
+static func play(event: StringName, ctx: Dictionary, host: Control, v: StringName = &"", own_input: bool = false) -> FxPlayer:
+	return FxKit.play_plan(option(event, v), plan(event, ctx, v), ctx, host, own_input, {"frame": Callable(FxFamPenDrawOn, &"frame")})
 
 
 ## The primitives of plan `p` at real time `t` (past the end: the mark as it holds).
@@ -92,7 +82,7 @@ static func frame(p: Dictionary, t: float, ctx: Dictionary) -> Array:
 		var u: float = FxFamPrims.drawn(p, f, t)
 		if u < 0.0:
 			continue
-		_wax(out, f, minf(u, 1.0), ctx)
+		_wax(out, f, minf(u, 1.0), ctx, u >= 1.0)
 	return out
 
 
@@ -117,7 +107,7 @@ static func route_line(f: Dictionary, ctx: Dictionary) -> PackedVector2Array:
 
 
 ## A ring round `poly` (pushed out RING_OFF, started at a seeded corner), else a circle of `r` round `at`; the start
-## overshot by `over_deg` (the tail goes outward and stays in the held mark).
+## overshot by `over_deg` (the tail goes outward; `strokes` drops it once the mark holds).
 static func ring_line(f: Dictionary, poly: PackedVector2Array, at: Vector2, r: float, over_deg: float, wob: float) -> PackedVector2Array:
 	var seed: int = int(f["seed"])
 	var line := PackedVector2Array()
@@ -138,14 +128,15 @@ static func ring_line(f: Dictionary, poly: PackedVector2Array, at: Vector2, r: f
 
 
 ## The strokes of effect `f` (each wobbled; drawn one after another).
-static func strokes(f: Dictionary, ctx: Dictionary) -> Array[PackedVector2Array]:
+## `held`: the mark is whole and holds still (a ring's overshoot tail is hidden).
+static func strokes(f: Dictionary, ctx: Dictionary, held: bool = false) -> Array[PackedVector2Array]:
 	var d: FxEffectData = FxFamPrims.data(f)
 	var seed: int = int(f["seed"])
 	var at: Vector2 = ctx.get("at", Vector2.ZERO)
 	var out: Array[PackedVector2Array] = []
 	match d.anchor:
 		&"poly":
-			out.append(ring_line(f, ctx.get("poly", PackedVector2Array()), at, d.spread_px * 6.0, d.cone_deg, d.spread_px))
+			out.append(ring_line(f, ctx.get("poly", PackedVector2Array()), at, d.spread_px * 6.0, 0.0 if held else d.cone_deg, d.spread_px))
 		&"x":
 			var r: float = ctx.get("r", d.size_px * X_ARM)
 			out.append(FxFamPrims.wobble(PackedVector2Array([at + Vector2(-r, -r), at + Vector2(r, r)]), seed + 91, 1.0))
@@ -185,12 +176,12 @@ static func strokes(f: Dictionary, ctx: Dictionary) -> Array[PackedVector2Array]
 
 ## The wax: each stroke arrives fast and slows (its own share of the drawn time), the last of a route flicks its
 ## arrowhead (the last HEAD_SHARE of the time).
-static func _wax(out: Array[Dictionary], f: Dictionary, u: float, ctx: Dictionary) -> void:
+static func _wax(out: Array[Dictionary], f: Dictionary, u: float, ctx: Dictionary, held: bool = false) -> void:
 	var d: FxEffectData = FxFamPrims.data(f)
 	var seed: int = int(f["seed"])
 	var c: Color = _ink(d, ctx)
 	var w: float = d.size_px
-	var st: Array[PackedVector2Array] = strokes(f, ctx)
+	var st: Array[PackedVector2Array] = strokes(f, ctx, held)
 	var head: bool = d.anchor == &"path" and d.cone_deg > 0.0 and int(f["count"]) == 0
 	var body_u: float = minf(1.0, u / (1.0 - HEAD_SHARE)) if head else u
 	for k in st.size():

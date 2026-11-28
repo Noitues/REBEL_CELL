@@ -1,6 +1,6 @@
 class_name FxFamPrims
 extends RefCounted
-## FX2-B (ART-FX2): the shared pieces of the batch-B effect families (pen_draw_on, code_bits, number_pop, press_in).
+## FX2-B / FX4 (ART-FX2): the one prims file of the 2D effect families (FX4: batch E's timeline helpers moved here).
 ## A family keeps its options as FxEventData (one per event and option) and plans them with FxKit's own timing
 ## (`plan_of`: tier caps, budget fit, hit-stop, shake, drawn frames on twos), then describes each frame as a list of
 ## draw primitives (`line`, `poly`, `circle`, `rect`, `text`) that `render` draws. The primitives are plain data, so
@@ -15,23 +15,72 @@ const WOBBLE_KNOT := 4
 const CIRCLE_SEGMENTS := 40
 
 
-## The FxKit plan of option `e` (an FxEventData from a family's config) for `ctx`: FxKit.plan with the combat tiers,
-## the config swapped in for the one call and put back (the loaded resources are never changed). Empty when null.
+## The FxKit plan of event `e` (an FxEventData from a family's FxFamilyData) for `ctx`: FxKit.plan_event (the kit's
+## tiers, budget fit, hit-stop, shake). Empty when null.
 static func plan_of(e: FxEventData, ctx: Dictionary) -> Dictionary:
-	if e == null:
-		return {}
-	var prev: FxConfigData = FxKit.config()
-	var cfg := FxConfigData.new()
-	cfg.tiers = prev.tiers
-	cfg.grain = prev.grain
-	cfg.grain_px = prev.grain_px
-	cfg.layer_z = prev.layer_z
-	var evs: Array[FxEventData] = [e]
-	cfg.events = evs
-	FxKit.use_config(cfg)
-	var p: Dictionary = FxKit.plan(e.id, ctx)
-	FxKit.use_config(prev)
-	return p
+	return FxKit.plan_event(e, ctx)
+
+
+## FX4 (from batch E's player): the phase names of a timeline, in order (anticipation, hit-stop, impact, settle).
+const PHASES: Array[StringName] = [&"ant", &"hit", &"imp", &"set"]
+
+
+## The phase lengths (s) of plan `p`: {ant, hit, imp, set, total} (all 0 for an empty plan).
+static func times_of(p: Dictionary) -> Dictionary:
+	return {&"ant": float(p.get("a", 0.0)), &"hit": float(p.get("h", 0.0)), &"imp": float(p.get("i", 0.0)),
+		&"set": float(p.get("s", 0.0)), &"total": float(p.get("total", 0.0))}
+
+
+## The timeline of event `o` played now: FxKit.plan_event's phases (budget `budget_s`, <= 0: its budget entry's; `beats`
+## times its tier's longest) as `times_of`. total 0 when there is no time to play.
+static func timeline(o: FxEventData, budget_s: float = -1.0, beats: int = 1) -> Dictionary:
+	var c: Dictionary = {"beats": beats}
+	if budget_s > 0.0:
+		c["budget"] = budget_s
+	return times_of(FxKit.plan_event(o, c))
+
+
+## The phase at real time `at` of a timeline and its linear progress in it: [phase index 0..3, u 0..1] (past the end:
+## [3, 1]). An empty phase is skipped.
+static func phase_at(tl: Dictionary, at: float) -> Array:
+	var t0: float = 0.0
+	for i in PHASES.size():
+		var len_: float = float(tl[PHASES[i]])
+		if len_ > 0.0 and at < t0 + len_:
+			return [i, clampf((at - t0) / len_, 0.0, 1.0)]
+		t0 += len_
+	return [PHASES.size() - 1, 1.0]
+
+
+## The start (s) of phase `i` in a timeline.
+static func phase_start(tl: Dictionary, i: int) -> float:
+	var t0: float = 0.0
+	for k in i:
+		t0 += float(tl[PHASES[k]])
+	return t0
+
+
+## `u` 0..1 eased with a Tween transition and ease (overshoots allowed: back and elastic spring past their end).
+static func eased(u: float, trans: int, ease_: int) -> float:
+	return Tween.interpolate_value(0.0, 1.0, clampf(u, 0.0, 1.0), 1.0, trans as Tween.TransitionType, ease_ as Tween.EaseType)
+
+
+## `u` stepped to the drawn frames of `fps` over `len_s` seconds ("on twos": a stroke is laid in steps, then holds).
+static func stepped(u: float, len_s: float, fps: float) -> float:
+	if fps <= 0.0 or len_s <= 0.0:
+		return clampf(u, 0.0, 1.0)
+	var frames: float = maxf(1.0, ceilf(len_s * fps))
+	return clampf(floorf(clampf(u, 0.0, 1.0) * frames) / frames, 0.0, 1.0)
+
+
+## A decaying seeded shake (px) `since` s after its start: two sines at `hz` under exp(-decay * since), cut to zero by
+## `end_s`, held to `cap` px.
+static func shake_of(seed: int, peak: float, hz: float, decay: float, since: float, end_s: float, cap: float) -> Vector2:
+	if since < 0.0 or since >= end_s or peak <= 0.0:
+		return Vector2.ZERO
+	var amp: float = minf(peak, cap) * exp(-decay * since) * (1.0 - since / end_s)
+	var ph: float = FxKit.h(seed, 71) * TAU
+	return Vector2(sin(since * hz * TAU + ph), cos(since * hz * TAU * 1.37 + ph * 0.5)) * amp
 
 
 ## True when option `e` plays now (its budget entry live: effects on, a display or force_live).

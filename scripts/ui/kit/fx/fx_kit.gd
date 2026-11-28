@@ -53,7 +53,11 @@ static func events() -> Array[StringName]:
 
 ## The event's budget now (s): its budget_motion's seconds at the current speed (Motion.seconds).
 static func budget_s(id: StringName) -> float:
-	var e: FxEventData = config().event(id)
+	return budget_of(config().event(id))
+
+
+## FX4: event `e`'s budget now (s): its budget_motion's seconds at the current speed (0 when null or unknown).
+static func budget_of(e: FxEventData) -> float:
 	return Motion.seconds(e.budget_motion) if e != null and Motion.has(e.budget_motion) else 0.0
 
 
@@ -71,9 +75,16 @@ static func h(seed: int, a: int, b: int = 0) -> float:
 ## budget (ctx.budget, else budget_s) and the tier's longest; effects scheduled on their clocks. Empty when the
 ## event is unknown or has no time to play.
 static func plan(id: StringName, ctx: Dictionary = {}) -> Dictionary:
-	var e: FxEventData = config().event(id)
+	return plan_event(config().event(id), ctx)
+
+
+## FX4 core hook: the plan of event resource `e` (any FxEventData: the kit's own or an effect family's, read-only) for
+## `ctx`, on the kit's tiers. Same rules as `plan`; `ctx.beats` (int, default 1) lets an event that is two beats in a
+## row (a notebook's slide then flip) run to that many times its tier's longest. Empty when null or no time to play.
+static func plan_event(e: FxEventData, ctx: Dictionary = {}) -> Dictionary:
 	if e == null:
 		return {}
+	var id: StringName = e.id
 	var tier: FxTierData = config().tier(e.tier)
 	var hs_ms: float = e.hitstop_ms
 	var shake: float = e.shake_px
@@ -84,12 +95,12 @@ static func plan(id: StringName, ctx: Dictionary = {}) -> Dictionary:
 	if tier != null:
 		hs_ms = minf(hs_ms, tier.hitstop_cap_ms())
 		shake = minf(shake, tier.shake_cap_px())
-		max_ms = tier.length_cap_ms()
+		max_ms = tier.length_cap_ms() * maxi(1, int(ctx.get("beats", 1)))
 		debris = tier.debris_max
 		shake_end = tier.shake_settle_ms / MS
 		fps = tier.drawn_fps
 	var natural: float = (e.anticipation_ms + hs_ms + e.impact_ms + e.settle_ms) / MS
-	var budget: float = float(ctx.get("budget", budget_s(id)))
+	var budget: float = float(ctx.get("budget", budget_of(e)))
 	if natural <= 0.0 or budget <= 0.0:
 		return {}
 	var k: float = minf(1.0, minf(budget, max_ms / MS) / natural)
@@ -222,15 +233,33 @@ static func shake_at(p: Dictionary, t: float) -> Vector2:
 ## (reduce effects, headless, the budget entry switched off, an unknown event): the caller shows the end state.
 ## `own_input`: the player takes the skip press itself (no other MotionSkip helper runs beside it).
 static func play(id: StringName, ctx: Dictionary, host: Control, own_input: bool = false) -> FxPlayer:
-	var e: FxEventData = config().event(id)
-	if e == null or not Motion.live(e.budget_motion):
+	return play_event(config().event(id), ctx, host, own_input)
+
+
+## FX4 core hook: plays event resource `e` (FxKit's or a family's) on `host` as `play` does. A family hands its own
+## drawing in through `hooks` (FxPlayer's family-kind play hook, every key optional): `draw` Callable(ci, plan, f, t,
+## ctx) for the effects whose kind FxDrawKit does not know; `frame` Callable(plan, t, ctx) -> FxFamPrims primitives,
+## drawn each frame; `pose` Callable(plan, t, ctx) -> {offset, scale} for ctx.press (a pressed control). Null when
+## motion does not play: the caller shows the end state.
+static func play_event(e: FxEventData, ctx: Dictionary, host: Control, own_input: bool = false, hooks: Dictionary = {}) -> FxPlayer:
+	if e == null or host == null or not Motion.live(e.budget_motion):
 		return null
-	var p: Dictionary = plan(id, ctx)
-	if p.is_empty():
+	return play_plan(e, plan_event(e, ctx), ctx, host, own_input, hooks)
+
+
+## FX4: plays plan `p` of event `e` (a family's plan_event with its own keys added) on `host` as `play_event` does;
+## null when the plan is empty.
+static func play_plan(e: FxEventData, p: Dictionary, ctx: Dictionary, host: Control, own_input: bool = false,
+		hooks: Dictionary = {}) -> FxPlayer:
+	if e == null or host == null or p.is_empty() or not Motion.live(e.budget_motion):
 		return null
 	var fp := FxPlayer.new()
 	fp.own_input = own_input
-	fp.name = "Fx_%s" % String(id)
+	fp.opt = e
+	fp.draw_fn = hooks.get("draw", Callable())
+	fp.frame_fn = hooks.get("frame", Callable())
+	fp.pose_fn = hooks.get("pose", Callable())
+	fp.name = "Fx_%s" % String(e.id)
 	host.add_child(fp)
 	fp.start(p, ctx)
 	return fp

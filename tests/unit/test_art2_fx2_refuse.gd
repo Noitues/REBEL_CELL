@@ -46,7 +46,7 @@ func test_draws_every_frame() -> void:
 func test_strokes_stay_inside_the_box_and_are_thin() -> void:
 	var box := Rect2(Vector2(360, 280), Vector2(80, 40))
 	for n in EVENTS:
-		var d: FxEffectData = FxRefuse.lang().event(FxRefuse.event_id(n)).effects[0]
+		var d: FxEffectData = FxRefuse.event(n).effects[0]
 		assert_true(d.size_px <= 3.0, "%s thin" % n)
 		var strokes: Array[PackedVector2Array] = FxRefuse.cross(d, 1.0, 5, _ctx(1)["poly"])
 		assert_eq(strokes.size(), int(d.cone_deg), "%s strokes" % n)
@@ -56,7 +56,7 @@ func test_strokes_stay_inside_the_box_and_are_thin() -> void:
 
 
 func test_held_still_then_wiped() -> void:
-	var d: FxEffectData = FxRefuse.lang().event(&"refuse_card").effects[0]
+	var d: FxEffectData = FxRefuse.event(&"card").effects[0]
 	var poly: PackedVector2Array = _ctx(1)["poly"]
 	var a: Array[PackedVector2Array] = FxRefuse.cross(d, 0.4, 3, poly)
 	var b: Array[PackedVector2Array] = FxRefuse.cross(d, 0.7, 3, poly)
@@ -65,5 +65,5 @@ func test_held_still_then_wiped() -> void:
 
 
 func test_one_stroke_for_a_disabled_reason() -> void:
-	var d: FxEffectData = FxRefuse.lang().event(&"refuse_disabled_reason").effects[0]
+	var d: FxEffectData = FxRefuse.event(&"disabled_reason").effects[0]
 	assert_eq(FxRefuse.cross(d, 1.0, 3, _ctx(1)["poly"]).size(), 1)

@@ -22,7 +22,7 @@ color_2 = Color(0.023529, 0.011765, 0.031372, 0.85)
 
 [sub_resource type="Resource" id="e_chain_link_a"]
 script = ExtResource("2_ev")
-id = &"fx_pen_draw_on_chain_link_a"
+id = &"pen_draw_on_chain_link"
 budget_motion = &"raid_mark_write"
 overlap_motion = &""
 tier = &"fx_beat"
@@ -57,7 +57,7 @@ color_2 = Color(0.023529, 0.011765, 0.031372, 0.85)
 
 [sub_resource type="Resource" id="e_frame_select_a"]
 script = ExtResource("2_ev")
-id = &"fx_pen_draw_on_frame_select_a"
+id = &"pen_draw_on_frame_select"
 budget_motion = &"site_outline_draw"
 overlap_motion = &""
 tier = &"fx_whisper"
@@ -92,7 +92,7 @@ color_2 = Color(0.023529, 0.011765, 0.031372, 0.85)
 
 [sub_resource type="Resource" id="e_ink_over_pencil_a"]
 script = ExtResource("2_ev")
-id = &"fx_pen_draw_on_ink_over_pencil_a"
+id = &"pen_draw_on_ink_over_pencil"
 budget_motion = &"raid_route_write"
 overlap_motion = &""
 tier = &"fx_beat"
@@ -127,7 +127,7 @@ color_2 = Color(0.023529, 0.011765, 0.031372, 0.85)
 
 [sub_resource type="Resource" id="e_legal_cells_a"]
 script = ExtResource("2_ev")
-id = &"fx_pen_draw_on_legal_cells_a"
+id = &"pen_draw_on_legal_cells"
 budget_motion = &"raid_mark_write"
 overlap_motion = &""
 tier = &"fx_whisper"
@@ -162,7 +162,7 @@ color_2 = Color(0.023529, 0.011765, 0.031372, 0.85)
 
 [sub_resource type="Resource" id="e_outline_a"]
 script = ExtResource("2_ev")
-id = &"fx_pen_draw_on_outline_a"
+id = &"pen_draw_on_outline"
 budget_motion = &"site_outline_draw"
 overlap_motion = &""
 tier = &"fx_whisper"
@@ -197,7 +197,7 @@ color_2 = Color(0.023529, 0.011765, 0.031372, 0.85)
 
 [sub_resource type="Resource" id="e_reach_hatch_a"]
 script = ExtResource("2_ev")
-id = &"fx_pen_draw_on_reach_hatch_a"
+id = &"pen_draw_on_reach_hatch"
 budget_motion = &"raid_mark_write"
 overlap_motion = &""
 tier = &"fx_whisper"
@@ -232,7 +232,7 @@ color_2 = Color(0.023529, 0.011765, 0.031372, 0.85)
 
 [sub_resource type="Resource" id="e_ring_a"]
 script = ExtResource("2_ev")
-id = &"fx_pen_draw_on_ring_a"
+id = &"pen_draw_on_ring"
 budget_motion = &"site_outline_draw"
 overlap_motion = &""
 tier = &"fx_beat"
@@ -267,7 +267,7 @@ color_2 = Color(0.023529, 0.011765, 0.031372, 0.85)
 
 [sub_resource type="Resource" id="e_route_a"]
 script = ExtResource("2_ev")
-id = &"fx_pen_draw_on_route_a"
+id = &"pen_draw_on_route"
 budget_motion = &"raid_route_write"
 overlap_motion = &""
 tier = &"fx_beat"
@@ -302,7 +302,7 @@ color_2 = Color(0.023529, 0.011765, 0.031372, 0.85)
 
 [sub_resource type="Resource" id="e_strike_a"]
 script = ExtResource("2_ev")
-id = &"fx_pen_draw_on_strike_a"
+id = &"pen_draw_on_strike"
 budget_motion = &"raid_mark_write"
 overlap_motion = &""
 tier = &"fx_beat"
@@ -337,7 +337,7 @@ color_2 = Color(0.023529, 0.011765, 0.031372, 0.85)
 
 [sub_resource type="Resource" id="e_threat_route_a"]
 script = ExtResource("2_ev")
-id = &"fx_pen_draw_on_threat_route_a"
+id = &"pen_draw_on_threat_route"
 budget_motion = &"raid_route_write"
 overlap_motion = &""
 tier = &"fx_beat"
@@ -372,7 +372,7 @@ color_2 = Color(0.023529, 0.011765, 0.031372, 0.85)
 
 [sub_resource type="Resource" id="e_x_mark_a"]
 script = ExtResource("2_ev")
-id = &"fx_pen_draw_on_x_mark_a"
+id = &"pen_draw_on_x_mark"
 budget_motion = &"raid_mark_write"
 overlap_motion = &""
 tier = &"fx_whisper"
@@ -391,5 +391,6 @@ effects = Array[ExtResource("1_fx")]([SubResource("f11")])
 
 [resource]
 script = ExtResource("3_fam")
-variant = &"a"
-options = Array[ExtResource("2_ev")]([SubResource("e_chain_link_a"), SubResource("e_frame_select_a"), SubResource("e_ink_over_pencil_a"), SubResource("e_legal_cells_a"), SubResource("e_outline_a"), SubResource("e_reach_hatch_a"), SubResource("e_ring_a"), SubResource("e_route_a"), SubResource("e_strike_a"), SubResource("e_threat_route_a"), SubResource("e_x_mark_a")])
+family = &"pen_draw_on"
+variant = &"A"
+events = Array[ExtResource("2_ev")]([SubResource("e_chain_link_a"), SubResource("e_frame_select_a"), SubResource("e_ink_over_pencil_a"), SubResource("e_legal_cells_a"), SubResource("e_outline_a"), SubResource("e_reach_hatch_a"), SubResource("e_ring_a"), SubResource("e_route_a"), SubResource("e_strike_a"), SubResource("e_threat_route_a"), SubResource("e_x_mark_a")])

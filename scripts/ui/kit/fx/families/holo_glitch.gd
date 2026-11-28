@@ -34,38 +34,27 @@ const PEEL := 0.3
 ## How far the holo light leans from the new owner's own colour (ctx.poly_color) to the effect's ink (the corp's glow).
 const GLOW_MIX := 0.45
 
-static var _cfg: FxFamilyOptions = null
+static var _cfg: FxFamilyData = null
 
 
 ## The family's config in use (PATH on first use).
-static func config() -> FxFamilyOptions:
+static func config() -> FxFamilyData:
 	if _cfg == null:
-		_cfg = load(PATH) as FxFamilyOptions
+		_cfg = load(PATH) as FxFamilyData
 	return _cfg
 
 
 ## Uses `cfg` instead of the file (a lab or test tunes a duplicate); null goes back to the file.
-static func use_config(cfg: FxFamilyOptions) -> void:
+static func use_config(cfg: FxFamilyData) -> void:
 	_cfg = cfg
 
 
-## The plan of game event `ev` (EVENTS; empty: the default) for `ctx`: FxKit.plan on FxKit's tiers with this event.
+## The plan of game event `ev` (EVENTS; empty: the default) for `ctx`: FxKit.plan_event on FxKit's tiers.
 static func plan(ev: StringName, ctx: Dictionary) -> Dictionary:
 	var e: FxEventData = config().event_for(ev)
 	if e == null:
 		return {}
-	var base: FxConfigData = FxKit.config()
-	var tmp := FxConfigData.new()
-	tmp.tiers = base.tiers
-	tmp.grain = base.grain
-	tmp.grain_px = base.grain_px
-	tmp.layer_z = base.layer_z
-	var evs: Array[FxEventData] = [e]
-	tmp.events = evs
-	FxKit.use_config(tmp)
-	var p: Dictionary = FxKit.plan(e.id, ctx)
-	FxKit.use_config(base)
-	return p
+	return FxKit.plan_event(e, ctx)
 
 
 ## Plays game event `ev` on `host` (an FxPlayer child), or null when motion does not play: the caller shows the end
@@ -75,23 +64,7 @@ static func play(ev: StringName, ctx: Dictionary, host: Control, own_input: bool
 	if e == null or not Motion.live(e.budget_motion):
 		return null
 	var p: Dictionary = plan(ev, ctx)
-	if p.is_empty():
-		return null
-	var fp := FxPlayer.new()
-	fp.own_input = own_input
-	fp.name = "Fx_%s" % String(e.id)
-	host.add_child(fp)
-	fp.start(p, ctx)
-	fp.draw.connect(draw_own.bind(fp))
-	return fp
-
-
-## Draws this family's own kinds of `fp`'s plan at its time (on `fp`).
-static func draw_own(fp: FxPlayer) -> void:
-	if not fp.motion_running():
-		return
-	for f in fp.plan.get("fx", []):
-		draw(fp, fp.plan, f, fp.t, fp.ctx)
+	return FxKit.play_plan(e, p, ctx, host, own_input, {"draw": Callable(HoloGlitch, &"draw")})
 
 
 ## The stepped time of `t` in plan `p` (holo moves in steps: drawn_fps x STEP_MUL a second; smooth when 0).

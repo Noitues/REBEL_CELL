@@ -12,9 +12,6 @@ const TAPE_W := 0.8
 const TAPE_H := 0.22
 const TAPE_DROP := 2.4
 const CARD_SHARE := 0.55
-## FX1b: where a played card's sticker slaps down, as a share of the way from its card to where the program acts (its
-## code bits stream the rest of the way).
-const SLAP_SHARE := 0.15
 
 
 ## The event of beat kind `kind` (empty when the kit does not play it).
@@ -37,7 +34,7 @@ static func of_beat(view: Control, b: Dictionary, dur: float) -> Dictionary:
 	var src: int = int(b.get("src", -1))
 	var at: Vector2 = view.call("seg_point", tgt, mid)
 	var ctx: Dictionary = {"seed": hash([String(b.get("kind", "")), src, tgt, int(b.get("k", -1))]), "at": at, "from": at,
-		"poly": view.call("wedge_poly", tgt, r_in, r_out), "budget": dur, "shake": view}
+		"poly": view.call("wedge_poly", tgt, r_in, r_out), "budget": dur, "shake": shake_of(view)}
 	if src >= 0 and src != tgt:
 		ctx["from"] = view.call("seg_point", src, mid)
 		ctx["src_poly"] = view.call("wedge_poly", src, r_in, r_out)
@@ -56,8 +53,9 @@ static func of_beat(view: Control, b: Dictionary, dur: float) -> Dictionary:
 
 
 ## The context of playing hand card `hi` on wedge `tgt` (-1: no target: the hub) on `view`: the real sticker
-## (the view's own `_program_sticker`, read before the card leaves the hand) lifts off its card and slaps down
-## SLAP_SHARE of the way to where the program acts (`to`: the wedge, or the hub), where its code bits stream on to.
+## (the view's own `_program_sticker`, read before the card leaves the hand) lifts off its card and slaps down where
+## the program acts (FX4: `at` = `to`, the wedge or the hub), then dissolves into code bits that sink into the target
+## wedge's outline (`poly`, the wedge's; none for the hub).
 static func of_card(view: Control, hi: int, tgt: int) -> Dictionary:
 	var k: Dictionary = _k(view)
 	var to: Vector2 = k["CENTER"]
@@ -67,8 +65,10 @@ static func of_card(view: Control, hi: int, tgt: int) -> Dictionary:
 	var card: Control = view.find_child("Card_%d" % hi, true, false) as Control
 	if card != null:
 		from = card.get_global_rect().get_center() - view.get_global_rect().position
-	var ctx: Dictionary = {"seed": hash(["card", hi, tgt]), "at": from.lerp(to, SLAP_SHARE), "from": from, "to": to,
-		"size": Vector2(k["CARD"]) * CARD_SHARE, "shake": view}
+	var ctx: Dictionary = {"seed": hash(["card", hi, tgt]), "at": to, "from": from, "to": to,
+		"size": Vector2(k["CARD"]) * CARD_SHARE, "shake": shake_of(view)}
+	if tgt >= 0:
+		ctx["poly"] = view.call("wedge_poly", tgt, float(k["R_IN"]), float(k["R_OUT"]))
 	var fs: Variant = view.get("fs")
 	if fs is TakeoverSession and hi >= 0 and hi < (fs as TakeoverSession).s.deck.hand.size() and view.has_method("_program_sticker"):
 		var c: TakeoverCardState = (fs as TakeoverSession).s.deck.hand[hi]
@@ -76,6 +76,13 @@ static func of_card(view: Control, hi: int, tgt: int) -> Dictionary:
 		ctx["paint"] = func(ci: CanvasItem, p: Vector2, tilt: float, lift: float) -> void:
 			view.call("_program_sticker", ci, p, card_size, c, hi, tilt, lift, 0.0, false)
 	return ctx
+
+
+## FX4: what an effect on `view` shakes: its `_wheel` layer when it has one, never the view itself (the FX layer is
+## the view's child: shaking the view blanked the layer for a frame at contact, FX3-A), else the view.
+static func shake_of(view: Control) -> CanvasItem:
+	var w: Variant = view.get("_wheel")
+	return w as CanvasItem if w is CanvasItem and is_instance_valid(w) else view
 
 
 static func _is_ours(view: Control, i: int) -> bool:

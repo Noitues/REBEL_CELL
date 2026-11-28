@@ -19,7 +19,7 @@ func _ctx(seed: int, holo: bool = false) -> Dictionary:
 
 
 func test_default_is_the_winner_with_every_event() -> void:
-	var cfg: FxFamilyOptions = GlassShatter.config()
+	var cfg: FxFamilyData = GlassShatter.config()
 	assert_eq(cfg.variant, &"A")
 	assert_eq(cfg.event_names(), GlassShatter.EVENTS)
 	assert_eq(cfg.event_for(&""), cfg.event_for(GlassShatter.EVENTS[0]))

@@ -1,5 +1,5 @@
 class_name FxMomentOutcome
-extends FxFamilyPlayer
+extends FxPlayer
 ## FX2 family 18, moment_outcome (batch E): a Moment (combat loss, raid HELD / LOST, level up, heat band up, campaign
 ## end). The only screen-wide family (Moment = VfxTier T4), and once per screen (designer 5A): a second Moment asked of
 ## the same host is refused (`play` returns null, the caller shows its end state) until the screen is new
@@ -12,7 +12,7 @@ extends FxFamilyPlayer
 ## `blob`) and drips running down from the letters (part `drip`); ink flies out to the edges (part `spray`) and a thin
 ## band of the owner's colour lies along the screen's edges (part `soak`; no full-screen wash). Everything clears
 ## together in the leave at the end, so the map is clear after the event's last frame (1.0 s for the outcome Moments).
-## Events (content/config/fx/families/moment_outcome.tres, FxFamilyEvents): combat_loss, raid_held, raid_lost, level_up,
+## Events (content/config/fx/families/moment_outcome.tres, FxFamilyData): combat_loss, raid_held, raid_lost, level_up,
 ## campaign_end; part `owner` holds the event's default colour (the caller's `ctx.color` wins: a corp's colour).
 ## ctx: seed, word, color, at (the centre, host px; default the host's centre), shake, budget (s).
 
@@ -29,7 +29,7 @@ const A_FROM_SCALE := 1.6
 ## The print's extra passes (px offsets): uneven coverage at the word's edge.
 const STENCIL_PASSES: Array[Vector2] = [Vector2(-1.5, 0.0), Vector2(1.5, 1.0), Vector2(0.0, -1.5)]
 
-static var _opts: FxFamilyEvents = null
+static var _opts: FxFamilyData = null
 
 var _word: String = ""
 var _col: Color = Palette.CELL_ACID
@@ -37,14 +37,14 @@ var _at: Vector2 = Vector2.ZERO
 
 
 ## The family's config (loaded once; `use_options` swaps in a lab's duplicate).
-static func options() -> FxFamilyEvents:
+static func options() -> FxFamilyData:
 	if _opts == null:
-		_opts = load(PATH) as FxFamilyEvents
+		_opts = load(PATH) as FxFamilyData
 	return _opts
 
 
 ## Uses `o` instead of the file (null: back to the file).
-static func use_options(o: FxFamilyEvents) -> void:
+static func use_options(o: FxFamilyData) -> void:
 	_opts = o
 
 
@@ -52,7 +52,7 @@ static func use_options(o: FxFamilyEvents) -> void:
 static func color_of(o: FxEventData, ctx: Dictionary = {}) -> Color:
 	if ctx.has("color"):
 		return ctx["color"] as Color
-	var d: FxEffectData = FxFamilyOptions.part(o, &"owner")
+	var d: FxEffectData = FxFamilyData.part(o, &"owner")
 	return d.color if d != null else Palette.CELL_ACID
 
 
@@ -71,8 +71,8 @@ static func clear_screen(host: Node) -> void:
 ## start), decaying, held to the tier's cap and cut by its settle time. Pure.
 static func shake_for(o: FxEventData, tl: Dictionary, seed: int, at: float) -> Vector2:
 	var tr_: FxTierData = FxKit.config().tier(o.tier)
-	var since: float = at - phase_start(tl, 1)
-	return shake_of(seed, o.shake_px, o.shake_hz, o.shake_decay, since, tr_.shake_settle_ms / FxKit.MS, tr_.shake_cap_px())
+	var since: float = at - FxFamPrims.phase_start(tl, 1)
+	return FxFamPrims.shake_of(seed, o.shake_px, o.shake_hz, o.shake_decay, since, tr_.shake_settle_ms / FxKit.MS, tr_.shake_cap_px())
 
 
 ## The pieces option `o` throws (each part's count held to its tier's debris cap): {kind: count}. Pure.
@@ -87,19 +87,18 @@ static func debris(o: FxEventData) -> Dictionary:
 ## Plays event `ev` (empty: the family's default) on `host`, or returns null when motion does not play (reduce effects,
 ## headless, the budget entry switched off, or `host` has had its Moment): the caller shows the end state.
 static func play(host: Control, ctx: Dictionary, ev: StringName = &"", own_input: bool = false) -> FxMomentOutcome:
-	var o: FxEventData = options().event(ev)
+	var o: FxEventData = options().event_or_default(ev)
 	if o == null or played_on(host):
 		return null
 	host.set_meta(ONCE_META, true)  # the screen has had its Moment even when it shows only its end state
 	if not Motion.live(o.budget_motion):
 		return null
-	var tl: Dictionary = timeline(o, float(ctx.get("budget", -1.0)))
-	if float(tl[&"total"]) <= 0.0:
-		return null
 	var p := FxMomentOutcome.new()
 	p.name = "FxMomentOutcome"
 	p.own_input = own_input
-	p.begin(o, &"A", ctx, host, tl)
+	if not p.begin(o, ctx, host):
+		p.free()
+		return null
 	return p
 
 
@@ -111,7 +110,7 @@ func _setup() -> void:
 		_at = (get_parent() as Control).size * 0.5
 
 
-func shake_at(at: float) -> Vector2:
+func shake_offset(at: float) -> Vector2:
 	return shake_for(opt, times, seed_n(), at)
 
 
@@ -126,25 +125,25 @@ func _draw() -> void:
 	if _done or opt == null:
 		return
 	var sd: int = seed_n()
-	var ph: Array = phase_at(times, t)
+	var ph: Array = FxFamPrims.phase_at(times, t)
 	var i: int = ph[0]
 	var u: float = ph[1]
 	var a: float = 1.0 - _leave()
 	var px: int = _font_px()
 	var rot: float = (FxKit.h(sd, 1) - 0.5) * 0.12
 	if i == 0:
-		var e: float = eased(u, opt.anticipation_trans, opt.anticipation_ease)
+		var e: float = FxFamPrims.eased(u, opt.anticipation_trans, opt.anticipation_ease)
 		# the stamp's shadow tightens as it comes down; the word is not inked yet
 		var r: Rect2 = _frame(px, lerpf(A_FROM_SCALE, 1.0, e))
 		draw_rect(r.grow(px * 0.2 * (1.0 - e)), Color(Palette.SHADOW, 0.25 + 0.35 * e))
 		return
-	var soak: FxEffectData = FxFamilyOptions.part(opt, &"soak")
+	var soak: FxEffectData = FxFamilyData.part(opt, &"soak")
 	if soak != null:
-		var su: float = clampf((t - phase_start(times, 2)) / maxf(float(times[&"imp"]) + float(times[&"set"]), 0.001), 0.0, 1.0)
-		_edge_band(Color(_col, soak.color.a * eased(su, Tween.TRANS_EXPO, Tween.EASE_OUT) * a), soak.size_px)
-	var sp: FxEffectData = FxFamilyOptions.part(opt, &"spray")
+		var su: float = clampf((t - FxFamPrims.phase_start(times, 2)) / maxf(float(times[&"imp"]) + float(times[&"set"]), 0.001), 0.0, 1.0)
+		_edge_band(Color(_col, soak.color.a * FxFamPrims.eased(su, Tween.TRANS_EXPO, Tween.EASE_OUT) * a), soak.size_px)
+	var sp: FxEffectData = FxFamilyData.part(opt, &"spray")
 	if sp != null:
-		var su2: float = clampf((t - phase_start(times, 1)) / maxf(float(times[&"hit"]) + float(times[&"imp"]), 0.001), 0.0, 1.0)
+		var su2: float = clampf((t - FxFamPrims.phase_start(times, 1)) / maxf(float(times[&"hit"]) + float(times[&"imp"]), 0.001), 0.0, 1.0)
 		_spray_ring(sp, su2, sd, mini(sp.count, tier.debris_max), a)
 	var ink := Color(_col, a)
 	_rough_frame(_frame(px, 1.0), ink, sd, maxf(4.0, px * 0.08))
@@ -180,23 +179,23 @@ func _stencil_print(px: int, rot: float, sd: int, a: float, i: int, u: float) ->
 	_word_at(_at, px, Color(_col, a), rot)
 	var n: int = maxi(_word.length(), 1)
 	var cw: float = r.size.x / n
-	var ed: FxEffectData = FxFamilyOptions.part(opt, &"edge")
+	var ed: FxEffectData = FxFamilyData.part(opt, &"edge")
 	if ed != null:
 		var box: Rect2 = r.grow(px * 0.22)
 		for k in mini(ed.count, tier.debris_max):
 			var p := Vector2(box.position.x + box.size.x * FxKit.h(sd, 600 + k), box.position.y + box.size.y * FxKit.h(sd, 700 + k))
 			draw_circle(p, ed.size_px * (0.3 + FxKit.h(sd, 800 + k)), Color(_col, 0.75 * a))
-	var bl: FxEffectData = FxFamilyOptions.part(opt, &"blob")
+	var bl: FxEffectData = FxFamilyData.part(opt, &"blob")
 	if bl != null:
 		for k in mini(bl.count, n):
 			var c: int = int(FxKit.h(sd, 850 + k) * n)
 			var cp := Vector2(r.position.x + cw * (c + 0.5), _at.y - px * 0.34)
 			draw_circle(cp, bl.size_px * (0.6 + 0.6 * FxKit.h(sd, 880 + k)), Color(_col, a))
-	var dr: FxEffectData = FxFamilyOptions.part(opt, &"drip")
+	var dr: FxEffectData = FxFamilyData.part(opt, &"drip")
 	if dr != null and i == 3:
 		for k in mini(dr.count, tier.debris_max):
 			var x: float = r.position.x + r.size.x * FxKit.h(sd, 900 + k)
-			var len_: float = dr.spread_px * (0.4 + 0.6 * FxKit.h(sd, 950 + k)) * eased(u, Tween.TRANS_QUAD, Tween.EASE_OUT)
+			var len_: float = dr.spread_px * (0.4 + 0.6 * FxKit.h(sd, 950 + k)) * FxFamPrims.eased(u, Tween.TRANS_QUAD, Tween.EASE_OUT)
 			var y0: float = _at.y + px * 0.3
 			draw_line(Vector2(x, y0), Vector2(x, y0 + len_), Color(_col, a), dr.size_px)
 			draw_circle(Vector2(x, y0 + len_), dr.size_px * 0.8, Color(_col, a))

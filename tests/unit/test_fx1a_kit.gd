@@ -287,3 +287,43 @@ func test_draws_every_frame() -> void:
 			await get_tree().process_frame
 		fp.complete_motion()
 	assert_true(true)
+
+
+func test_fx4_plan_event_is_the_core_hook() -> void:
+	for id in EVENTS:
+		var ctx: Dictionary = {"seed": 7, "at": Vector2(100, 100)}
+		assert_eq(FxKit.plan_event(FxKit.config().event(id), ctx), FxKit.plan(id, ctx), "%s: plan == plan_event" % id)
+	var e: FxEventData = FxKit.config().event(FxKit.HIT)
+	var one: Dictionary = FxKit.plan_event(e, {"budget": 10.0})
+	var two: Dictionary = FxKit.plan_event(e, {"budget": 10.0, "beats": 2})
+	assert_true(float(two["total"]) >= float(one["total"]) - EPS, "two beats never shorter")
+	assert_true(FxKit.plan_event(null).is_empty(), "null plans nothing")
+
+
+func test_fx4_shake_never_moves_the_fx_layers_host() -> void:
+	var view := Control.new()
+	var wheel := Control.new()
+	wheel.name = "_wheel"
+	view.add_child(wheel)
+	view.set("_wheel", wheel)  # a plain Control has no such property: set() is a no-op, so shake_of falls back
+	assert_eq(FxFightCtx.shake_of(view), view, "no _wheel: the view")
+	var fp := FxPlayer.new()
+	view.add_child(fp)
+	assert_eq(fp._shake_target(view), view, "no _wheel to swap to: kept")
+	assert_eq(fp._shake_target(wheel), wheel, "a sibling layer is shaken as given")
+	view.free()
+
+
+func test_fx4_a_shaken_view_hands_over_its_wheel() -> void:
+	var sc := GDScript.new()
+	sc.source_code = "extends Control\nvar _wheel: Control = null\n"
+	sc.reload()
+	var view: Control = sc.new()
+	var wheel := Control.new()
+	view.add_child(wheel)
+	view.set("_wheel", wheel)
+	assert_eq(FxFightCtx.shake_of(view), wheel, "of_beat / of_card shake the wheel layer")
+	var fp := FxPlayer.new()
+	view.add_child(fp)
+	assert_eq(fp._shake_target(view), wheel, "the player never moves the node it lives under")
+	view.free()

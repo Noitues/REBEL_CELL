@@ -17,7 +17,7 @@ func _ctx(seed: int, amt: int = 3) -> Dictionary:
 
 
 func test_default_is_the_winner_with_every_event() -> void:
-	var cfg: FxFamilyOptions = WheelRatchet.config()
+	var cfg: FxFamilyData = WheelRatchet.config()
 	assert_eq(cfg.variant, &"A")
 	assert_eq(cfg.event_names(), WheelRatchet.EVENTS)
 	for ev in WheelRatchet.EVENTS:

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
-[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_events.gd" id="3_set"]
+[ext_resource type="Script" path="res://scripts/ui/kit/fx/families/fx_family_data.gd" id="3_set"]
 
 [sub_resource type="Resource" id="e1"]
 script = ExtResource("1_fx")
@@ -98,7 +98,7 @@ color = Color(1, 0.23922, 0.65882, 1)
 
 [sub_resource type="Resource" id="v14"]
 script = ExtResource("2_ev")
-id = &"combat_loss"
+id = &"moment_outcome_combat_loss"
 budget_motion = &"combat_end_hold"
 tier = &"fx_moment"
 anticipation_ms = 110
@@ -152,7 +152,7 @@ color = Color(0.83137, 1, 0, 1)
 
 [sub_resource type="Resource" id="v21"]
 script = ExtResource("2_ev")
-id = &"raid_held"
+id = &"moment_outcome_raid_held"
 budget_motion = &"combat_end_hold"
 tier = &"fx_moment"
 anticipation_ms = 110
@@ -206,7 +206,7 @@ color = Color(1, 0.23922, 0.65882, 1)
 
 [sub_resource type="Resource" id="v28"]
 script = ExtResource("2_ev")
-id = &"raid_lost"
+id = &"moment_outcome_raid_lost"
 budget_motion = &"combat_end_hold"
 tier = &"fx_moment"
 anticipation_ms = 110
@@ -260,7 +260,7 @@ color = Color(0.83137, 1, 0, 1)
 
 [sub_resource type="Resource" id="v35"]
 script = ExtResource("2_ev")
-id = &"level_up"
+id = &"moment_outcome_level_up"
 budget_motion = &"combat_end_hold"
 tier = &"fx_moment"
 anticipation_ms = 90
@@ -314,7 +314,7 @@ color = Color(0.83137, 1, 0, 1)
 
 [sub_resource type="Resource" id="v42"]
 script = ExtResource("2_ev")
-id = &"campaign_end"
+id = &"moment_outcome_campaign_end"
 budget_motion = &"combat_end_hold"
 tier = &"fx_moment"
 anticipation_ms = 130
@@ -332,5 +332,4 @@ effects = Array[ExtResource("1_fx")]([SubResource("e36"), SubResource("e37"), Su
 script = ExtResource("3_set")
 family = &"moment_outcome"
 variant = &"A"
-options = Array[ExtResource("2_ev")]([SubResource("v7")])
-events = Array[ExtResource("2_ev")]([SubResource("v14"), SubResource("v21"), SubResource("v28"), SubResource("v35"), SubResource("v42")])
+events = Array[ExtResource("2_ev")]([SubResource("v7"), SubResource("v14"), SubResource("v21"), SubResource("v28"), SubResource("v35"), SubResource("v42")])

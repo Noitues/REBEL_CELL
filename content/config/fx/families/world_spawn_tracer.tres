@@ -82,22 +82,22 @@ note = "ring and flash on the hit unit, 2 px shake, gone by tick 2 (the number p
 script = ExtResource("3_ev")
 event = &"unit_status"
 tier = &"fx_whisper"
-scale = 0.7
+scale = 1.0
 owner = &"corp"
 pen = &"none"
-off = Array[StringName]([&"drop", &"tracer", &"roof", &"smoke", &"ring", &"sparks", &"shake"])
-note = "a small light pop on the token as its status changes (the icon is the board's)"
+off = Array[StringName]([&"drop", &"tracer", &"roof", &"smoke", &"sparks", &"shake"])
+note = "FX4: bigger, with its ground ring (faint under the board chips); a small light pop on the token as its status changes (the icon is the board's)"
 
 [sub_resource type="Resource" id="e_wall"]
 script = ExtResource("3_ev")
 event = &"barricade_damage"
 tier = &"fx_beat"
-scale = 0.8
+scale = 1.1
 owner = &"damage"
 pen = &"none"
-off = Array[StringName]([&"drop", &"tracer", &"roof", &"ring", &"smoke"])
+off = Array[StringName]([&"drop", &"tracer", &"roof", &"smoke"])
 shake_px = 2.0
-note = "lit chips and a 2 px shake per hit (triage W; beat caps so the shake it asks for can play)"
+note = "FX4: bigger, with its ground ring (faint under the board chips); lit chips and a 2 px shake per hit (triage W; beat caps so the shake it asks for can play)"
 
 [resource]
 script = ExtResource("2_fam")

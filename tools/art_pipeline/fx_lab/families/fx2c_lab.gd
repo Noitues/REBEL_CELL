@@ -157,7 +157,7 @@ func _run() -> void:
 		if family != "" and f != family:
 			continue
 		mode = f
-		var cfg: FxFamilyOptions = _family_script(f).call("config")
+		var cfg: FxFamilyData = _family_script(f).call("config")
 		for film in FILMS[f]:
 			var e: FxEventData = cfg.event_for(StringName(film[0]))
 			var budget: float = Motion.seconds(e.budget_motion)

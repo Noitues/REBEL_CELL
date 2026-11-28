@@ -52,14 +52,14 @@ func test_misregistration_inside_the_print() -> void:
 func test_block_is_faint_and_liftoff_short() -> void:
 	assert_true(FxStampThunk.BLOCK_ALPHA <= 0.4)
 	assert_true(FxStampThunk.BLOCK_MARGIN <= 0.06)
-	var e: FxEventData = FxStampThunk.lang().event(&"stamp_thunk_default")
+	var e: FxEventData = FxStampThunk.event(&"default")
 	assert_almost_eq(e.settle_ms, 110.0 - 33.0, 0.5)
 	for f in FxStampThunk.plan(_ctx(2), &"default")["fx"]:
 		assert_ne(f["kind"], &"st_double", "no permanent ghost")
 
 
 func test_squeeze_is_deterministic_and_seeded() -> void:
-	var d: FxEffectData = FxStampThunk.lang().event(&"stamp_thunk_taken").effects[1]
+	var d: FxEffectData = FxStampThunk.event(&"taken").effects[1]
 	var sz := Vector2(80, 30)
 	assert_eq(FxStampThunk.squeeze(d, 0.5, 9, 6, sz), FxStampThunk.squeeze(d, 0.5, 9, 6, sz))
 	assert_ne(FxStampThunk.squeeze(d, 0.5, 9, 6, sz), FxStampThunk.squeeze(d, 0.5, 10, 6, sz))

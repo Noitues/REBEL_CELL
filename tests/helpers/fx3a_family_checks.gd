@@ -8,15 +8,15 @@ const EPS := 0.0001
 ## Every event of `names` is configured (no more, no fewer), the default is in the list, tier and budget exist, the
 ## kinds are the family's or the kit's.
 static func configured(t: GutTest, fam: Script, names: Array[StringName]) -> void:
-	var cfg: FxFamilyOptions = fam.call("config")
-	t.assert_eq(cfg.options.size(), names.size(), "event count")
-	t.assert_eq(cfg.variant, &"default", "winner is the default")
+	var cfg: FxFamilyData = fam.call("config")
+	t.assert_eq(cfg.events.size(), names.size(), "event count")
+	t.assert_eq(cfg.event_for(), fam.call("event", &"default"), "the default event comes first")
 	for n in names:
-		var e: FxEventData = fam.call("lang").event(fam.call("event_id", n))
+		var e: FxEventData = fam.call("event", n)
 		t.assert_not_null(e, String(n))
 		if e == null:
 			continue
-		t.assert_not_null(fam.call("lang").tier(e.tier), "%s tier" % n)
+		t.assert_not_null(FxKit.config().tier(e.tier), "%s tier" % n)
 		t.assert_true(Motion.has(e.budget_motion), "%s budget" % n)
 		for d in e.effects:
 			t.assert_true(d.kind in fam.get("KINDS") or d.kind in FxDrawKit.KINDS, "%s kind %s" % [n, d.kind])
@@ -27,8 +27,8 @@ static func caps(t: GutTest, fam: Script, names: Array[StringName], ctx: Diction
 	for speed in [1.0, 2.0, 4.0]:
 		Motion.set_speed(speed)
 		for n in names:
-			var e: FxEventData = fam.call("lang").event(fam.call("event_id", n))
-			var tier: FxTierData = fam.call("lang").tier(e.tier)
+			var e: FxEventData = fam.call("event", n)
+			var tier: FxTierData = FxKit.config().tier(e.tier)
 			var p: Dictionary = fam.call("plan", ctx, n)
 			t.assert_false(p.is_empty(), String(n))
 			t.assert_true(float(p["end"]) <= Motion.seconds(e.budget_motion) + EPS, "%s budget x%.0f" % [n, speed])

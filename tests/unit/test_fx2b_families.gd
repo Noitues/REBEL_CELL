@@ -187,7 +187,7 @@ func test_skip_completes_and_puts_nodes_back() -> void:
 	var ctx: Dictionary = _ctx(1)
 	ctx["shake"] = shaken
 	ctx["press"] = btn
-	var fp: FxFamPlayer = FxFamPressIn.play(&"send_it", ctx, host, &"a")
+	var fp: FxPlayer = FxFamPressIn.play(&"send_it", ctx, host, &"A")
 	assert_not_null(fp)
 	fp.seek(float(fp.plan["a"]) + 0.01)
 	assert_true(fp.motion_running())
@@ -216,13 +216,13 @@ const EVENTS_B := {
 func test_the_winner_is_the_default_and_every_event_is_there() -> void:
 	for fam in families:
 		var name: String = _k(fam, "FAMILY")
-		assert_eq(_k(fam, "VARIANTS"), [&"a"], "%s keeps only the winner" % name)
-		assert_eq(fam.call("data").get("variant"), &"a", "%s default" % name)
+		assert_eq(_k(fam, "VARIANTS"), [&"A"], "%s keeps only the winner" % name)
+		assert_eq(fam.call("data").get("variant"), &"A", "%s default" % name)
 		var ev: Array = []
 		for e in _k(fam, "EVENTS"):
 			ev.append(String(e))
 		assert_eq(ev, EVENTS_B[name], "%s events" % name)
-		assert_eq((fam.call("data").get("options") as Array).size(), ev.size(), "%s: nothing but the winner's events in the config" % name)
+		assert_eq((fam.call("data").get("events") as Array).size(), ev.size(), "%s: nothing but the winner's events in the config" % name)
 
 
 func test_number_reads_by_130_ms_and_the_whole_is_short() -> void:
@@ -337,6 +337,8 @@ func test_pen_marks_have_grain_and_the_x_has_two_strokes() -> void:
 	var ring: Dictionary = FxFamPenDrawOn.plan(&"ring", ctx)
 	var ring_line: PackedVector2Array = FxFamPenDrawOn.strokes(ring["fx"][0], ctx)[0]
 	var plain: PackedVector2Array = FxFamPenDrawOn.ring_line(ring["fx"][0], PackedVector2Array(POLY), ctx["at"], 0.0, 0.0, 2.4)
-	assert_gt(ring_line.size(), plain.size(), "the ring overshoots its start and the tail is in the held mark")
+	assert_gt(ring_line.size(), plain.size(), "the ring overshoots its start while it draws on")
+	var held_line: PackedVector2Array = FxFamPenDrawOn.strokes(ring["fx"][0], ctx, true)[0]
+	assert_lt(held_line.size(), ring_line.size(), "FX4: the overshoot tail is hidden once the mark holds (VERDICTS)")
 	var th: Dictionary = FxFamPenDrawOn.plan(&"threat_route", ctx)
 	assert_gt(FxFamPenDrawOn.strokes(th["fx"][0], ctx).size(), 1, "the threat route is dashed")

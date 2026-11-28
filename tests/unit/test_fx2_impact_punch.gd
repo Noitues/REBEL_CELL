@@ -20,7 +20,7 @@ func _ctx(seed: int) -> Dictionary:
 
 
 func test_default_is_the_winner_with_every_event() -> void:
-	var cfg: FxFamilyOptions = ImpactPunch.config()
+	var cfg: FxFamilyData = ImpactPunch.config()
 	assert_eq(cfg.variant, &"A")
 	assert_eq(cfg.event_names(), ImpactPunch.EVENTS)
 	for ev in ImpactPunch.EVENTS:

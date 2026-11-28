@@ -2,7 +2,7 @@ class_name FxStampThunk
 extends RefCounted
 ## ART-FX3 (FX3-A) family 2, stamp_thunk: an ink stamp hits paper (TAKEN, LOST, HELD, TARGET ACQUIRED, CLEARED, SITE
 ## CLAIMED, INCOMING, CLOSED, SAVED, LEVEL UP, the turn number). One thunk for every event, tuned per event in
-## content/config/fx/families/stamp_thunk.tres (FxFamilyOptions: `variant` is the event in play when none is named; one
+## content/config/fx/families/stamp_thunk.tres (FxFamilyData: the `default` event plays when none is named; one
 ## FxEventData per event, ids stamp_thunk_<event>): a faint, small rubber block drops in from big (ease-in) and hits;
 ## the print is there at once, over-inked, with a slight misregistration of its word against its frame, and its ink
 ## squeezes out in wet speckle at the rim; the block lifts off a beat sooner (one hard beat, 2 px shake). Losing FX2
@@ -27,49 +27,30 @@ const BLOCK_MARGIN := 0.05
 const BLOCK_ALPHA := 0.38
 const MISREG_PX := 1.6
 
-## The family's options (the file, FxFamilyOptions; ResourceLoader caches it).
-static func config() -> FxFamilyOptions:
-	return load(PATH) as FxFamilyOptions
+## The family's events (the file, FxFamilyData; ResourceLoader caches it).
+static func config() -> FxFamilyData:
+	return load(PATH) as FxFamilyData
 
 
-## The event id of event `v` (empty: the one in play).
+## The event id of event `v` (empty: the family's default).
 static func event_id(v: StringName = &"") -> StringName:
-	return StringName("%s_%s" % [FAMILY, String(v if v != &"" else config().variant).to_lower()])
+	return StringName("%s_%s" % [FAMILY, String(v if v != &"" else &"default").to_lower()])
 
 
-## The language the plans are made in: the kit's tiers and this family's options (built per call, never the loaded
-## file).
-static func lang() -> FxConfigData:
-	var l := FxConfigData.new()
-	l.tiers = FxKit.config().tiers
-	l.events = config().options
-	return l
+## The event resource of `v` (empty: the default), or null.
+static func event(v: StringName = &"") -> FxEventData:
+	return config().event_for(event_id(v))
 
 
-## The plan of event `v` (empty: the one in play) for `ctx`: FxKit.plan on the family's language.
+## The plan of event `v` (empty: the default) for `ctx`: FxKit.plan_event on the family's event.
 static func plan(ctx: Dictionary, v: StringName = &"") -> Dictionary:
-	var keep: FxConfigData = FxKit.config()
-	FxKit.use_config(lang())
-	var p: Dictionary = FxKit.plan(event_id(v), ctx)
-	FxKit.use_config(keep)
-	return p
+	return FxKit.plan_event(event(v), ctx)
 
 
-## Plays event `v` on `host`, or null when motion does not play: the caller shows the end state.
+## Plays event `v` on `host`, or null when motion does not play (reduce effects, headless, an unknown event): the
+## caller shows the end state. The family's kinds draw through FxPlayer's family-kind hook.
 static func play(ctx: Dictionary, host: Control, own_input: bool = false, v: StringName = &"") -> FxPlayer:
-	var e: FxEventData = lang().event(event_id(v))
-	if e == null or not Motion.live(e.budget_motion):
-		return null
-	var p: Dictionary = plan(ctx, v)
-	if p.is_empty():
-		return null
-	var fp := Player.new()
-	fp.own_input = own_input
-	fp.draw_fn = Callable(FxStampThunk, &"draw")
-	fp.name = "Fx_%s" % String(event_id(v))
-	host.add_child(fp)
-	fp.start(p, ctx)
-	return fp
+	return FxKit.play_event(event(v), ctx, host, own_input, {"draw": Callable(FxStampThunk, &"draw")})
 
 
 ## Draws effect `f` of plan `p` at real time `t` (the family's kinds; nothing outside its life).
@@ -222,20 +203,3 @@ static func _thunk(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, ctx
 		FxEffectData.Phase.SETTLE:
 			print_at(ci, d, ctx, size, at, rot, 1.0, ink, 1.0, 1.0)
 			_block(ci, size, at + Vector2(0.0, -8.0 * eu), rot, 1.0 + 0.12 * eu, 0.5 * (1.0 - eu), eu, true)
-
-
-## The family's player: the kit's FxPlayer, drawing this family's kinds beside the kit's (through `draw_fn`: the
-## inner class never names its outer one, which would tie the two scripts in a cycle that leaks at exit).
-class Player extends FxPlayer:
-	var draw_fn: Callable
-
-	func _draw_layer(ci: CanvasItem, grained: bool) -> void:
-		if _done:
-			return
-		for f in plan.get("fx", []):
-			var kind: StringName = f["kind"]
-			if kind in FxDrawKit.KINDS:
-				if (kind in FxDrawKit.GRAINED) == grained:
-					FxDrawKit.draw(ci, plan, f, t, ctx)
-			elif not grained:
-				draw_fn.call(ci, plan, f, t, ctx)

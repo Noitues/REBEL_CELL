@@ -32,18 +32,18 @@ const THUNK_SHARE := 0.08
 const THUNK_PX := 3.0
 const THUNK_ARCS := 10
 
-static var _cfg: FxFamilyOptions = null
+static var _cfg: FxFamilyData = null
 
 
 ## The family's config in use (PATH on first use).
-static func config() -> FxFamilyOptions:
+static func config() -> FxFamilyData:
 	if _cfg == null:
-		_cfg = load(PATH) as FxFamilyOptions
+		_cfg = load(PATH) as FxFamilyData
 	return _cfg
 
 
 ## Uses `cfg` instead of the file (a lab or test tunes a duplicate); null goes back to the file.
-static func use_config(cfg: FxFamilyOptions) -> void:
+static func use_config(cfg: FxFamilyData) -> void:
 	_cfg = cfg
 
 
@@ -56,24 +56,13 @@ static func pawl(ctx: Dictionary) -> Vector2:
 	return ctx.get("at", Vector2.ZERO)
 
 
-## The plan of game event `ev` (EVENTS; empty: the default) for `ctx`: FxKit.plan on FxKit's tiers with this event
+## The plan of game event `ev` (EVENTS; empty: the default) for `ctx`: FxKit.plan_event on FxKit's tiers
 ## (its effects anchored at the pawl).
 static func plan(ev: StringName, ctx: Dictionary) -> Dictionary:
 	var e: FxEventData = config().event_for(ev)
 	if e == null:
 		return {}
-	var base: FxConfigData = FxKit.config()
-	var tmp := FxConfigData.new()
-	tmp.tiers = base.tiers
-	tmp.grain = base.grain
-	tmp.grain_px = base.grain_px
-	tmp.layer_z = base.layer_z
-	var evs: Array[FxEventData] = [e]
-	tmp.events = evs
-	FxKit.use_config(tmp)
-	var p: Dictionary = FxKit.plan(e.id, ctx)
-	FxKit.use_config(base)
-	return p
+	return FxKit.plan_event(e, ctx)
 
 
 ## Plays game event `ev` on `host` (an FxPlayer child), or null when motion does not play: the caller shows the end
@@ -85,23 +74,7 @@ static func play(ev: StringName, ctx: Dictionary, host: Control, own_input: bool
 	var c: Dictionary = ctx.duplicate()
 	c["at"] = pawl(ctx)
 	var p: Dictionary = plan(ev, c)
-	if p.is_empty():
-		return null
-	var fp := FxPlayer.new()
-	fp.own_input = own_input
-	fp.name = "Fx_%s" % String(e.id)
-	host.add_child(fp)
-	fp.start(p, c)
-	fp.draw.connect(draw_own.bind(fp))
-	return fp
-
-
-## Draws this family's own kinds of `fp`'s plan at its time (on `fp`) and turns the wheel to the curve.
-static func draw_own(fp: FxPlayer) -> void:
-	if not fp.motion_running():
-		return
-	for f in fp.plan.get("fx", []):
-		draw(fp, fp.plan, f, fp.t, fp.ctx)
+	return FxKit.play_plan(e, p, c, host, own_input, {"draw": Callable(WheelRatchet, &"draw")})
 
 
 ## The time (s) the last slot lands on the pawl in plan `p`: the end of the impact.

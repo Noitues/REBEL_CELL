@@ -38,7 +38,7 @@ color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
 
 [sub_resource type="Resource" id="e_card_play_a"]
 script = ExtResource("2_ev")
-id = &"fx_code_bits_card_play_a"
+id = &"code_bits_card_play"
 budget_motion = &"card_slap_ring"
 overlap_motion = &"psa1_overlap"
 tier = &"fx_beat"
@@ -73,7 +73,7 @@ color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
 
 [sub_resource type="Resource" id="e_credits_flight_a"]
 script = ExtResource("2_ev")
-id = &"fx_code_bits_credits_flight_a"
+id = &"code_bits_credits_flight"
 budget_motion = &"home_number_fly"
 overlap_motion = &""
 tier = &"fx_beat"
@@ -108,7 +108,7 @@ color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
 
 [sub_resource type="Resource" id="e_gain_ram_a"]
 script = ExtResource("2_ev")
-id = &"fx_code_bits_gain_ram_a"
+id = &"code_bits_gain_ram"
 budget_motion = &"ram_gain_bits"
 overlap_motion = &"psa1_overlap"
 tier = &"fx_beat"
@@ -143,7 +143,7 @@ color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
 
 [sub_resource type="Resource" id="e_reward_bits_a"]
 script = ExtResource("2_ev")
-id = &"fx_code_bits_reward_bits_a"
+id = &"code_bits_reward_bits"
 budget_motion = &"market_fly"
 overlap_motion = &""
 tier = &"fx_beat"
@@ -178,7 +178,7 @@ color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
 
 [sub_resource type="Resource" id="e_room_bits_a"]
 script = ExtResource("2_ev")
-id = &"fx_code_bits_room_bits_a"
+id = &"code_bits_room_bits"
 budget_motion = &"bits_flight"
 overlap_motion = &""
 tier = &"fx_beat"
@@ -213,7 +213,7 @@ color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
 
 [sub_resource type="Resource" id="e_take_us_a"]
 script = ExtResource("2_ev")
-id = &"fx_code_bits_take_us_a"
+id = &"code_bits_take_us"
 budget_motion = &"pcn2_bits_fly"
 overlap_motion = &""
 tier = &"fx_beat"
@@ -232,5 +232,6 @@ effects = Array[ExtResource("1_fx")]([SubResource("f7")])
 
 [resource]
 script = ExtResource("3_fam")
-variant = &"a"
-options = Array[ExtResource("2_ev")]([SubResource("e_card_play_a"), SubResource("e_credits_flight_a"), SubResource("e_gain_ram_a"), SubResource("e_reward_bits_a"), SubResource("e_room_bits_a"), SubResource("e_take_us_a")])
+family = &"code_bits"
+variant = &"A"
+events = Array[ExtResource("2_ev")]([SubResource("e_card_play_a"), SubResource("e_credits_flight_a"), SubResource("e_gain_ram_a"), SubResource("e_reward_bits_a"), SubResource("e_room_bits_a"), SubResource("e_take_us_a")])
