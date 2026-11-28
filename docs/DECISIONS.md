@@ -17153,3 +17153,21 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
   effect views. Cues come from the round record by WorldFxRaidCues (pure, ordered, seeded; at most 4 of one event per tick).
 - Choices: barricade_damage plays at beat caps (triage W) so the 2 px shake it asks for survives; snipes at a decoy draw nothing.
 - Missing hook: crew_death (the raid resolver records no crew death); its GIF is a lab stand-in on our post.
+
+### FX2-E (2026-11-28): panel_drop, notebook_open, moment_outcome, three options each (ART-FX1 FX2)
+- Schema (minimal, new files only): FxFamilyOptions (scripts/ui/kit/fx/families/fx_family_options.gd: family, variant A/B/C,
+  options = three FxEventData read as the family's own parts) and FxFamilyPlayer (fx_family_player.gd: the clock fitted to the
+  budget, tier caps and speed; shake home; MotionSkip). Configs content/config/fx/families/<family>.tres. No FxKit change.
+- Budgets reuse ui_motion entries: panel_drop -> `panel_drop` (0.22 s, Beat), notebook_open -> `page_flip` (0.55 s),
+  moment_outcome -> `combat_end_hold` (held to the Moment's 1.2 s).
+- Break (philosophy "Breaking the defaults"): notebook_open is two Beats in a row (slide up, then the flip, designer spec
+  2026-11-28 item 2.4), so its cap is 2 x the Beat's 300 ms; each beat stays inside one Beat.
+- moment_outcome is once per screen (designer 5A): a second Moment on the same host is refused (end state) until
+  `FxMomentOutcome.clear_screen(host)` (a view rebuilt for a new screen calls it).
+- The notebook draws from stills (the ClosedNotebook cover, the spread's two pages) like PageFlip; the caller shows the real
+  book at the end. Captures D:/rc_tmp/critic/fx/fx2/<family>/ (fam_e_lab on the real map, fam_e_capture.py).
+
+### FX3-E (2026-11-28): panel_drop, notebook_open, moment_outcome finalized (ART-FX1 FX3)
+- Winners (VERDICTS Batch E, orchestrator blends): panel_drop = tape drop (torn masking tape with a toothed edge and fibres, paper / kraft slips only; glass panels and the glass_panel event get no drop and keep glass_panel_enter; no flecks); notebook_open = the designer-spec splay (parked, slide up, 60 ms park, two-page splay; close = reverse) plus a pink spine fleck, one 3 px settle and the spine shadow held 33 ms before the spread lights (no crumbs, no page fan); moment_outcome = ink stamp, whole word at once with B's stencil-spray print (offset passes, speckle, cap blobs, drips), owner colour, thin edge band instead of the full-screen wash, everything cleared together, outcome Moments 1.0 s. Losing options' code removed (ids panel_drop B/C, notebook_open B/C, moment_outcome B/C).
+- Schema (new file): FxFamilyEvents extends FxFamilyOptions (`events`: one FxEventData per event, `event(id)`, falls back to the default). Events: panel_drop 10 (toast_note, hq_result_toast, menu_toggle, menu_open, map_door, work_order_unfold, rows_rise_in, map_beacon_pop, sign_warmup, glass_panel), notebook_open 6 (roster, slap_stack, archive_door, page_turn, archive_tab, sheet_back), moment_outcome 5 (combat_loss, raid_held, raid_lost, level_up, campaign_end). Budgets reuse panel_drop / page_flip / combat_end_hold; no ui_motion change. A page turn is one Beat; the books are two.
+- Left as they are (triage keep/good): heat_up_band_crossing, panel enters, transition_out_loss/won. Seam: FxESeams (one call per family) + docs/handoff/art_fx1/FX3_E_seams.patch. GIFs D:/rc_tmp/critic/fx/fx3/ (manifest_e.tsv).
