@@ -17138,3 +17138,27 @@ Ruling: the ARCHIVE is reachable from the HUD on every screen and holds the curr
 designer (writing only, nothing built): docs/design/campaign_b/CELL_AND_ARCHIVE_PLAN.md (7 questions with defaults). Visuals follow
 the designer's answers. The PZ2 real-city netrun plan is docs/handoff/playtest/briefs/PZ2_PLAN.md (recommended option c; open question:
 parked camera ortho vs long lens).
+
+## 2026-11-28 Designer answers: cell-wide layers, ARCHIVE access, PZ2 direction
+Designer 2026-11-28 on docs/design/campaign_b/CELL_AND_ARCHIVE_PLAN.md and docs/handoff/playtest/briefs/PZ2_PLAN.md:
+Cell-wide (Part 1):
+- "I want A, B, C." Build Contacts, Doctrine and the bench layer.
+- A Contacts: "Need to ensure we see the bonuses at a glance in the HQ view, and have readable visuals on the city wide view (like node
+  overlays or effects)."
+- B Doctrine: "Yes, this works. However we need /root damage to be then, and our repair action allow for choosable wedges." /root damage
+  lands on specific wedges; REPAIR lets the player choose which wedge to fix.
+- C Bench: "Let's make these passive effects of operatives talents, nothing new needed just add to those. A specific TAG will allow some
+  effect while on the BENCH." No separate duty system: talents carry a bench tag whose effect applies while that operative is benched.
+- D Intel: rejected. "I don't want this because this is the campaign story currently. Netrun to get corporation info or data or sabotage
+  till we have enough to infiltrate their HQ, and if we do more, various HQ powers will be disabled for the HQ combat. This would just
+  compete with that."
+Access (Part 2): principle accepted (HQ changes the cell; ARCHIVE reads everything anywhere; ROSTER for people). "Look it up" = RIGHT
+CLICK on any item opens its entry page (not an ARCHIVE key).
+Sheet answers: 1 build all (A, B, C as above), 2A combos, 3A damaged /root sectors switch doctrine off until repaired, 4A three books,
+5A hotkeys R = ROSTER / Tab = ARCHIVE, 6A unknown entries as "???" silhouettes, 7A raid playback pauses while a book is open.
+Visuals of the cell-wide views come next (concept captures), then the build.
+PZ2: option (c) hybrid, "let's get some quick results before we spend weeks honing in the whole city on that look". Polish LOD = "just one
+additional layer of the procedural generation LOD ... not always showing, but only when we reach a certain zoom level". Parked camera and
+look: "I want the netrun to look like the diorama today in look and feel (obviously buildings and individual details vary by netrun
+locations and seed). As such, camera positioning and framing, coloring and details, polish level should be guided by this." So the parked
+camera frames the street like today's plate (its near-elevation framing), and the colors / details match the diorama.
