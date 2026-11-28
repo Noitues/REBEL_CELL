@@ -34,6 +34,10 @@ const CIRCUIT_SIZE := Vector2(556.0, 296.0)
 const IMPLANTS_Y := 380.0
 const IMPLANT_DIE := 88.0
 const IMPLANT_CELL := Vector2(176.0, 150.0)
+## PNC1 (2.7): a trait's tag sticker: the strip's height, the word's size and the strip's padding beside it (px).
+const TAG_H := 24.0
+const TAG_PX := 17
+const TAG_PAD := 12.0
 const RULE_W := 210.0
 const RULE_PAD := 12.0
 ## The circuit's leaves per group at most (the taken ones first, then the ones open to pick).
@@ -70,6 +74,11 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
 		_place()
+
+
+## PNC1 (2.4): the open book's node (the book on its desk, without the scrim), what the notebook stage opens and closes.
+func stage_node() -> Control:
+	return _stage
 
 
 ## Opens operative `id`'s spread (false when they are not in the crew).
@@ -276,15 +285,15 @@ func _spread(o: BOperativeState) -> void:
 	y += 8.0
 	var seed: int = o.id * 31
 	for k in o.traits:
+		# PNC1 (2.7): a trait is a TAG sticker (the masking-tape strip with the word, as the implant chips' tags), not a written word
 		var tw: String = _talent_name(String(k)).to_upper()
-		var l: Label = NotebookPieces.pen(tw, 14, 0.0)
-		l.name = "Tag"
-		var pad := Vector2(11.0, 6.0)
-		l.position = Vector2(NOTES_X + pad.x + 4.0, y + pad.y)
-		L.add_child(l)
-		L.add_child(NotebookPieces.circle(Rect2(Vector2(NOTES_X + 4.0, y), l.size + pad * 2.0), look.cover_inks[(seed + 1) % look.cover_inks.size()].darkened(0.1), seed))
-		L.add_child(_tip_area(Rect2(Vector2(NOTES_X + 4.0, y), l.size + pad * 2.0), _talent_text(String(k))))
-		y += l.size.y + pad.y * 2.0 + 6.0
+		var tag_w: float = Palette.hand().get_string_size(tw, HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_PX).x + TAG_PAD * 2.0
+		var strip: Control = ImplantChipDress.tag_strip(tw, Vector2(tag_w, TAG_H), -2.0 + float(seed % 5))
+		strip.name = "Tag"
+		strip.position = Vector2(NOTES_X + 4.0, y)
+		L.add_child(strip)
+		L.add_child(_tip_area(Rect2(strip.position, strip.size), _talent_text(String(k))))
+		y += TAG_H + 6.0
 		seed += 1
 	# weapons: post-its
 	var wh: Label = NotebookPieces.pen(tr("WEAPONS"), 18)

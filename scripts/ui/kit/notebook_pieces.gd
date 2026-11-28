@@ -59,8 +59,8 @@ static func draw_graffiti(ci: CanvasItem, base: Vector2, text: String, px: int, 
 
 
 ## The open book with its top-left at `at` and `height` px tall (its two pages are `left_page` / `right_page`).
-static func book(at: Vector2, height: float) -> NotebookBook:
-	var b := NotebookBook.new(height)
+static func book(at: Vector2, height: float, equal_pages: bool = false) -> NotebookBook:
+	var b := NotebookBook.new(height, equal_pages)
 	b.position = at
 	return b
 
@@ -265,14 +265,28 @@ static func doodle(kind: int, size: Vector2, ink_i: int) -> Control:
 	return c
 
 
-## A BIG taped implant: the chip die (`die` px) with two strips of tape over its corners, a post-it with only the implant's name
-## tucked under it and a pen arrow from the note to the chip. The rule text is not on the page (the owner shows it on hover).
+## PNC1 (2.6): the big implant's post-it, in dies wide / tall, and how much of its height the chip covers (the note is tucked under it).
+const IMPLANT_NOTE_W := 1.95
+const IMPLANT_NOTE_H := 1.0
+const IMPLANT_NOTE_TUCK := 0.22
+
+## A BIG taped implant: the chip die (`die` px) with two strips of tape over its corners and, tucked a little under it, a larger post-it
+## with the implant's name and its full description (a stack of post-its with a "1/2" arrow when the text needs more room). No arrow.
 static func implant_big(d: BImplantData, die: float, ink_i: int = 0) -> Control:
 	var look: NotebookLook = NotebookLook.shared()
 	var c := Control.new()
 	c.name = "Implant"
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.size = Vector2(die * 1.9, die * 1.7)
+	# PNC1 (2.6): no arrow (the position says it): a LARGE post-it with the full description, its top tucked under the chip
+	var note := Vector2(die * IMPLANT_NOTE_W, die * IMPLANT_NOTE_H)
+	var note_y: float = die * 1.1 - note.y * IMPLANT_NOTE_TUCK
+	c.size = Vector2(note.x, note_y + note.y)
+	var text: String = TextDb.t(d, "display_name").to_upper() + "\n" + TextDb.t(d, "text")
+	var pad: float = note.x * 0.07
+	var pages: PackedStringArray = implant_pages(text, note.x - pad * 2.0, note.y - pad * 1.6, look.note_px)
+	var stack: Control = implant_stack(pages, note, ink_i, 1.0 + float(absi(d.id.hash()) % 3), look.note_px)
+	stack.position = Vector2(0.0, note_y)
+	c.add_child(stack)
 	var chip := Control.new()
 	chip.name = "Chip"
 	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -295,8 +309,75 @@ static func implant_big(d: BImplantData, die: float, ink_i: int = 0) -> Control:
 		var corner: Vector2 = chip.position + (Vector2(die * 0.05, die * 0.08) if k == 0 else Vector2(die * 0.95, die * 0.92))
 		t.position = corner - t.size * 0.5
 		c.add_child(t)
-	var post: Control = post_it(TextDb.t(d, "display_name").to_upper(), Vector2(die * 0.95, die * 0.52), ink_i, 2.0 + float(absi(d.id.hash()) % 5), look.note_px)
-	post.position = Vector2(die * 0.9, die * 1.05)
-	c.add_child(post)
-	c.add_child(arrow(Vector2(die * 0.95, die * 1.08), Vector2(die * 0.78, die * 0.82), 0.25, ink_i + 1))
 	return c
+
+
+## PNC1 (2.6): the post-its of a big implant: its name and FULL description split into pages that each fit a note of `w` x `h` px at
+## `px` (whole words, the name first). One page when it all fits. Pure.
+static func implant_pages(text: String, w: float, h: float, px: int) -> PackedStringArray:
+	var font: Font = Palette.hand()
+	var pages := PackedStringArray()
+	var cur: String = ""
+	for line in text.split("\n"):
+		for word in String(line).split(" ", false):
+			var cand: String = word if cur == "" else (cur + (" " if not cur.ends_with("\n") else "") + word)
+			if cur == "" or NbPostIt.fits(font, cand, w, h, px):
+				cur = cand
+			else:
+				pages.append(cur)
+				cur = word
+		if cur != "" and not cur.ends_with("\n"):
+			cur += "\n"
+	cur = cur.strip_edges()
+	if cur != "":
+		pages.append(cur)
+	return pages
+
+
+## The post-it stack of an implant (PNC1 2.6): `pages` stacked a little askew, the first on top; with more than one, a "1/2" arrow on
+## the top note flips it up (it lifts and fades) to show the next, and after the last it starts over. Look: the notes' size is the
+## caller's; the flap's timing is the motion table's `note_flap`.
+static func implant_stack(pages: PackedStringArray, size: Vector2, ink_i: int, tilt_deg: float, px: int) -> Control:
+	var stack := Control.new()
+	stack.name = "NoteStack"
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.size = size
+	var notes: Array[Control] = []
+	for i in range(pages.size() - 1, -1, -1):
+		var n: Control = post_it(pages[i], size, ink_i, tilt_deg + float(i) * 1.3, px)
+		n.name = "Note_%d" % i
+		n.position = Vector2(float(i) * 2.0, float(i) * 1.5)
+		stack.add_child(n)
+		notes.append(n)
+	notes.reverse()  # notes[i] is page i
+	if pages.size() < 2:
+		return stack
+	var cur: Array[int] = [0]
+	var flip := Button.new()
+	flip.name = "NoteFlip"
+	flip.flat = true
+	flip.focus_mode = Control.FOCUS_NONE
+	flip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	flip.add_theme_font_override("font", Palette.hand())
+	flip.add_theme_font_size_override("font_size", px + 3)
+	flip.add_theme_color_override("font_color", PEN)
+	flip.add_theme_color_override("font_hover_color", PEN.lightened(0.3))
+	flip.text = "1/%d →" % pages.size()
+	flip.size = Vector2(size.x * 0.4, size.y * 0.24)
+	flip.position = Vector2(size.x * 0.58, size.y * 0.76)
+	flip.z_index = 3
+	flip.pressed.connect(func() -> void:
+		if cur[0] < pages.size() - 1:
+			var top: Control = notes[cur[0]]
+			top.pivot_offset = Vector2(top.size.x * 0.5, 0.0)
+			Motion.run(&"note_flap", top, ^"rotation_degrees", -Motion.amplitude(&"note_flap") * 2.0)
+			Motion.fade(top, 0.0, &"note_flap")
+			cur[0] += 1
+		else:
+			for i in notes.size():
+				notes[i].rotation_degrees = tilt_deg + float(i) * 1.3
+				notes[i].modulate.a = 1.0
+			cur[0] = 0
+		flip.text = "%d/%d →" % [cur[0] + 1, pages.size()])
+	stack.add_child(flip)
+	return stack

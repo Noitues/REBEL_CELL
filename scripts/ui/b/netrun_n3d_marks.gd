@@ -61,14 +61,22 @@ func _lay_pen(routes: Array, outlines: Array) -> void:
 	var lefts: Dictionary = {}
 	var prog: float = PencilSet.AUTO if pen_k < 0.0 and pen_wiped <= 0.0 else 0.0
 	var w: float = GreasePencilMark.stroke_width()
+	var room_holes: Array[Rect2] = []
+	for o0: Dictionary in outlines:
+		room_holes.append((o0["rect"] as Rect2).grow(w * 0.8))
 	for i in routes.size():
 		var r: Dictionary = routes[i]
 		var pts: PackedVector2Array = r["pts"]
 		if pts.size() < 2:
 			continue
 		var st: StringName = StringName(String(r["state"]))
-		pen.stroke("route_%d" % i, [PencilShapes.hand_route(pts, 11 + i * 7, w)] as Array[PackedVector2Array],
-			ink_of(st), prog, 0.0, NetrunStreetInk.is_dashed(st), 11 + i * 7)
+		# PNC1 (2.1): a link starts at a room's drawn outline and never crosses a room: cut where it runs inside one
+		var pieces_r: Array[PackedVector2Array] = []
+		for run_pts: PackedVector2Array in clip_out(pts, room_holes):
+			pieces_r.append(PencilShapes.hand_route(run_pts, 11 + i * 7, w))
+		if pieces_r.is_empty():
+			continue
+		pen.stroke("route_%d" % i, pieces_r, ink_of(st), prog, 0.0, NetrunStreetInk.is_dashed(st), 11 + i * 7)
 		lefts["route_%d" % i] = _left_of(pts)
 	for i in outlines.size():
 		var o: Dictionary = outlines[i]

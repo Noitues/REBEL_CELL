@@ -74,6 +74,9 @@ var _stack_sheet: StickerSheet = null
 var roster_open: bool = false
 var _roster_op: int = -1
 var _roster: BRosterBook = null
+## PNC1 (2.4): the stage that opened the ROSTER book from its closed cover (null when it was built open, e.g. a jump start).
+var _roster_stage: NotebookStage = null
+var _roster_anim: bool = false
 var _banner: PanelContainer = null
 var _order: PanelContainer = null
 var _hover_card: PanelContainer = null
@@ -406,14 +409,27 @@ func open_roster() -> void:
 		return
 	roster_open = true
 	_roster_op = -1
+	_roster_anim = true  # PNC1 (2.4): a press on the cover opens it through the notebook stage (slide up, park, open)
 	_rebuild()
 
 
-## Closes the ROSTER notebook.
+## Closes the ROSTER notebook (through the stage's close motion when the book was opened by it).
 func close_roster() -> void:
 	if not roster_open:
 		return
+	if _roster_stage != null and is_instance_valid(_roster_stage) and _roster_stage.state == NotebookStage.State.OPEN and _roster != null:
+		_roster_stage.content = _roster.stage_node()
+		_roster_stage.closed.connect(_finish_close_roster, CONNECT_ONE_SHOT)
+		_roster_stage.close()
+		return
+	_finish_close_roster()
+
+
+func _finish_close_roster() -> void:
+	if not roster_open:
+		return
 	roster_open = false
+	_roster_stage = null
 	_rebuild()
 
 
@@ -430,6 +446,25 @@ func _build_roster() -> void:
 		open_stack())
 	add_child(b)
 	_roster = b
+	_roster_stage = null
+	if _roster_anim:
+		_roster_anim = false
+		# PNC1 (2.4): the closed ROSTER book slides up from its dock, parks and opens as two pages splayed side by side
+		var cover := ClosedNotebook.new(tr("ROSTER"))
+		cover.fit(_stack_tab.size, _stack_tab.word_scale)
+		cover.rotation_degrees = _stack_tab.rotation_degrees
+		cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cover.focus_mode = Control.FOCUS_NONE
+		var book: Control = b.stage_node()
+		var stage := NotebookStage.new()
+		stage.attach(cover, book, NotebookStage.style_of(&"ROSTER"), Rect2(_stack_tab.position, _stack_tab.size), Rect2())
+		add_child(stage)
+		_roster_stage = stage
+		# the book is placed once the view has its size: park the cover in the middle of it, then open
+		(func() -> void:
+			if is_instance_valid(stage) and is_instance_valid(book):
+				stage.park = Rect2(book.position + (book.size - cover.size) * 0.5, cover.size)
+				stage.open()).call_deferred()
 
 
 ## PTC1 CY2: opens the picked runner's deck as the Slap Stack sheet over the map (the sheet's own back dog-ear returns).
