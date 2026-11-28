@@ -14,7 +14,7 @@ const TAPE_DROP := 2.4
 const CARD_SHARE := 0.55
 ## FX1b: where a played card's sticker slaps down, as a share of the way from its card to where the program acts (its
 ## code bits stream the rest of the way).
-const SLAP_SHARE := 0.4
+const SLAP_SHARE := 0.15
 
 
 ## The event of beat kind `kind` (empty when the kit does not play it).
