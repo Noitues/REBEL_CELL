@@ -26,7 +26,8 @@ Not: screens / views / scripts/core / scripts/state (patches only).
   throwaway state, capture, revert). Encode each clip as MP4 (H.264, <= 640 px wide, <= 3 s, ~0.3 MB) plus a poster
   PNG, to D:/rc_tmp/critic/fx/review/<family>/<event>.mp4 / .png, and one D:/rc_tmp/critic/fx/review/index.json:
   [{family, event, area (combat/raid/campaign), tier, ms, real_or_lab, one_line, mp4, png}]. Total under 120 MB.
-  Use ffmpeg if on PATH, else Godot Movie Maker frames + the existing GIF tool; say which.
+  ffmpeg is NOT on PATH: write animated WebP instead (.webp, via a Python script file with Pillow from the PNG
+  frames, 640 px wide, ~0.3-0.6 MB each), and use .webp wherever this item says .mp4.
 - FX4.7 DECISIONS line.
 
 Done when: QUICK `python tools/dev/check.py pre --base 7bd64f0f0` green; all fx family tests green in one process
