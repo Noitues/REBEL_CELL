@@ -57,6 +57,7 @@ var data: Dictionary = {}
 var rooms_all: Array = []
 var built_cols: Vector2i = Vector2i(-9, -9)
 var built_mode: String = ""
+var built_xr: Vector2 = Vector2.ZERO
 var _content: Node3D = null
 ## PZ2F (S6): the walls' dissolve share now (0: every room's wall plug whole, 1: every one gone), each room's rank along the
 ## street (id -> 0..1, the street's start to its boss; set_ranks), the plugs of the built window (id -> MeshInstance3D) and
@@ -163,16 +164,19 @@ func build(p_city: CityView3D, lot: Dictionary, p_def: NetrunKit3dDef, columns: 
 ## PZ2A window, the run's first zr_pz2_lots lots). `mode` "over": the overview's cheap version over those columns (no under
 ## layer, the slice's zr_pz2_over_drop keys dropped); "focus" / "full": every layer in full. The frontage prisms under the
 ## window hidden (given back as the window moves). No-op when the window and mode are already built.
-func set_window(cols: Vector2i, mode: String) -> void:
-	if cols == built_cols and mode == built_mode and _content != null:
+func set_window(cols: Vector2i, mode: String, xr: Vector2 = Vector2.ZERO) -> void:
+	if cols == built_cols and mode == built_mode and xr == built_xr and _content != null:
 		return
 	var t0: int = Time.get_ticks_usec()
 	built_cols = cols
 	built_mode = mode
+	built_xr = xr
 	if cols.x < 0 or spans.is_empty():
 		win = frame.lots_x(0, maxi(cfg.zr_pz2_lots, 1) - 1)
 	else:
 		win = hull(spans, cols.x, cols.y) if mode == "over" else focus_win(cfg, spans, cols)
+		if mode != "over" and xr != Vector2.ZERO:  # PZ2L4: the focus frame's own span (it stands left of its columns)
+			win = Vector2(minf(win.x, xr.x), maxf(win.y, xr.y))
 	if _content != null:
 		remove_child(_content)
 		_content.free()  # at once: its parts' shader instance slots are given back before the new window takes its own
@@ -190,18 +194,36 @@ func set_window(cols: Vector2i, mode: String) -> void:
 	var rain0: int = def3d.rain_n
 	var plain0: Variant = def3d.dims.get("facade_plain", false)
 	var layers: Array[String] = LAYERS
-	if mode == "over":
+	if mode == "over" and not cfg.zr_pz2_over_close:  # PZ2L4 (note 3): the netrun's overview keeps the close view's detail
 		for k: String in cfg.zr_pz2_over_drop:
 			sl.erase(k)
 		def3d.rain_n = 0
 		def3d.dims["facade_plain"] = true
+	for k2: String in cfg.zr_pz2_drop:  # PZ2L4 (note 6): no box car
+		sl.erase(k2)
+	# PZ2L4 (note 5): bigger blade signs (the kit's blade_sign, scaled) and more street lamps (the kit's lamp)
+	var blade_w0: Variant = def3d.dims.get("blade_w", 1.1)
+	if cfg.zr_pz2_sign_k > 0.0:
+		def3d.dims["blade_w"] = float(blade_w0) * cfg.zr_pz2_sign_k
+		for bl: Variant in sl.get("blades", []):
+			(bl as Dictionary)["h"] = float((bl as Dictionary)["h"]) * cfg.zr_pz2_sign_k
+	sl["lamps"] = lamp_xs(cfg, win, sl.get("shafts", []))
+	var under_span: Vector2 = under_span_of(cfg, sl.get("rooms", []))
 	def3d.slice = sl
 	centre = frame.to_world(Vector3((win.x + win.y) * 0.5, 0.0, 0.0))
 	var n0: int = parts
 	parts = 0
 	_build_plugs(sl)  # PZ2F: before the layers (their instance uniforms take the buffer's slots first)
-	for ly: String in layers:
+	var jobs: Array = []  # [layer, its slice]
+	for ly0: String in layers:
+		if ly0 != "under":
+			jobs.append([ly0, sl])
+		else:
+			jobs.append_array(under_jobs(cfg, sl, under_span))
+	for job: Array in jobs:
+		var ly: String = String(job[0])
 		var t1: int = Time.get_ticks_usec()
+		def3d.slice = job[1]
 		var dio := NetrunDiorama.new()
 		dio.name = "Lot_" + ly
 		dio.build(def3d, ly)  # built out of the tree: its environment, camera and key never enter the city's world
@@ -219,13 +241,14 @@ func set_window(cols: Vector2i, mode: String) -> void:
 		_layer_all(dio, ROOMS_LAYER_BIT if ly == "rooms" else KIT_LAYER_BIT)
 		# PZ2L: the facades (built on the rooms layer, as the diorama's) over the window's rows band recede
 		var kd: Vector4 = kit_dim(cfg, frame, sl.get("rooms", []))
-		var nd: int = _set_kit_dim(dio, kd)
+		var nd: int = _set_kit_dim(dio, kd, face_of(cfg, frame, def3d, ly))
 		if trace:
 			build_log.append("kit dim %s: %d materials, %s" % [ly, nd, str(kd)])
 		if trace:
 			build_log.append("layer %s %s cols %s: %d parts, %d ms" % [mode, ly, str(cols), parts - p0, (Time.get_ticks_usec() - t1) / 1000])
 	def3d.rain_n = rain0
 	def3d.dims["facade_plain"] = plain0
+	def3d.dims["blade_w"] = blade_w0
 	add_child(_content)
 	# the frontage prisms the window replaces
 	var was: Array[int] = _hidden.duplicate()
@@ -633,9 +656,90 @@ static func kit_dim(c: CityConfig, f: NetrunLotFrame, rooms: Array) -> Vector4:
 		clampf(c.zr_pz2_dim.y, 0.0, 1.0))
 
 
+## PZ2L4 (note 5): the stage x (m) of the street lamps over window `w`: one every zr_pz2_lamp_every_m from the window's first
+## half interval, none inside a stair shaft's span (`shafts`: {x0, x1}) grown a metre. Pure.
+static func lamp_xs(c: CityConfig, w: Vector2, shafts: Array) -> Array[float]:
+	var out: Array[float] = []
+	if c.zr_pz2_lamp_every_m <= 0.0:
+		return out
+	var x: float = w.x + c.zr_pz2_lamp_every_m * 0.5
+	while x < w.y:
+		var ok: bool = true
+		for sf: Variant in shafts:
+			if x > float((sf as Dictionary)["x0"]) - 1.0 and x < float((sf as Dictionary)["x1"]) + 1.0:
+				ok = false
+		if ok:
+			out.append(x)
+		x += c.zr_pz2_lamp_every_m
+	return out
+
+
+## PZ2L4 (note 8; designer: "if we have no underground and in areas not near an underground, we should not be revealing the
+## underground"): the x span (m) the section under the street opens over: the underground rooms (up false) of `rooms` grown
+## by zr_pz2_under_near_m each side. Vector2(INF, -INF) (x > y) when there is none. Pure.
+static func under_span_of(c: CityConfig, rooms: Array) -> Vector2:
+	var lo: float = INF
+	var hi: float = -INF
+	for r: Dictionary in rooms:
+		if not bool(r.get("up", false)):
+			lo = minf(lo, float(r["x0"]))
+			hi = maxf(hi, float(r["x1"]))
+	if lo == INF:
+		return Vector2(INF, -INF)
+	return Vector2(lo - c.zr_pz2_under_near_m, hi + c.zr_pz2_under_near_m)
+
+
+## PZ2L4 (note 8): the builds of the under layer for slice `sl` and the open span `span` (under_span_of): the section with its
+## rooms, shafts, sewer and galleries over `span` only; to each side of it (or over the whole slice when `span` is empty) the
+## closed ground: the strata without a cut or dressing, so the street stands on ground and the section never opens there.
+## [[layer, slice]] in x order. Pure.
+static func under_jobs(_c: CityConfig, sl: Dictionary, span: Vector2) -> Array:
+	var x0: float = float(sl.get("x0", 0.0))
+	var x1: float = float(sl.get("x1", 0.0))
+	var plain: Dictionary = sl.duplicate()
+	plain["rooms"] = []
+	for k: String in ["shafts", "shaft", "sewer", "sewers", "gallery", "galleries", "under_dress"]:
+		plain.erase(k)
+	var out: Array = []
+	if span.x > span.y:
+		out.append(["under", plain])
+		return out
+	if span.x > x0:
+		var l: Dictionary = plain.duplicate()
+		l["x0"] = x0
+		l["x1"] = minf(span.x, x1)
+		out.append(["under", l])
+	var m: Dictionary = sl.duplicate()
+	m["x0"] = maxf(span.x, x0)
+	m["x1"] = minf(span.y, x1)
+	out.append(["under", m])
+	if span.y < x1:
+		var r: Dictionary = plain.duplicate()
+		r["x0"] = maxf(span.y, x0)
+		r["x1"] = x1
+		out.append(["under", r])
+	return out
+
+
+## PZ2L4 (note 4; designer: "the non-netrun room nodes scenery ... need to be darkened when we reveal the netrun room nodes"):
+## the dim's face plane (lot_face: world unit normal xyz out of the facade, offset w, BU) of kit layer `ly`: a surface on the
+## street side of it dims (facades, windows, the street and its props, the section's face), a room's interior behind it keeps
+## its light. The facade's plane for "rooms" and "street", the section's (cut_z) for "under". Pure.
+static func face_of(c: CityConfig, f: NetrunLotFrame, p_def: NetrunKit3dDef, ly: String) -> Vector4:
+	if f == null:
+		return Vector4(0.0, 0.0, 1.0, 1.0e9)
+	var o: Vector3 = f.to_world(Vector3.ZERO)
+	var nrm: Vector3 = (f.to_world(Vector3(0.0, 0.0, 1.0)) - o).normalized()
+	var z0: float = -c.zr_pz2_face_eps_m
+	if ly == "under":
+		z0 += float(p_def.dims.get("cut_z", 10.0)) if p_def != null else 0.0
+	var pt: Vector3 = f.to_world(Vector3(0.0, 0.0, z0))
+	return Vector4(nrm.x, nrm.y, nrm.z, pt.dot(nrm))
+
+
 ## PZ2L: sets `d` (kit_dim) on every material under `n` whose shader has lot_dim (the kit's surfaces and merged panes).
 ## Returns how many.
-static func _set_kit_dim(n: Node, d: Vector4) -> int:
+static func _set_kit_dim(n: Node, d: Vector4, face: Vector4 = Vector4(0.0, 0.0, 1.0, 1.0e9)) -> int:
 	var out: int = 0
 	var st: Array[Node] = [n]
 	var seen: Dictionary = {}
@@ -653,6 +757,7 @@ static func _set_kit_dim(n: Node, d: Vector4) -> int:
 				seen[m] = true
 				if (m as ShaderMaterial).shader.code.contains("uniform vec4 lot_dim"):
 					(m as ShaderMaterial).set_shader_parameter(&"lot_dim", d)
+					(m as ShaderMaterial).set_shader_parameter(&"lot_face", face)
 					out += 1
 	return out
 
@@ -841,7 +946,30 @@ static func focus_cols(c: CityConfig, n: int, cur: int) -> Vector2i:
 ## PZ2B: the focus framing on columns focus_cols(cur): the parked pose over them, closer (zr_pz2_focus_k of the frame). Pure.
 static func focus_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, sp: Array[Vector2], cur: int, viewport: Vector2) -> CityIsoCamera:
 	var fc: Vector2i = focus_cols(c, sp.size(), cur)
-	return parked_cam(c, f, rooms, hull(sp, fc.x, fc.y), viewport, c.zr_pz2_focus_k, c.zr_pz2_top_share.y, c.zr_pz2_focus_min_m)
+	var cam: CityIsoCamera = parked_cam(c, f, rooms, hull(sp, fc.x, fc.y), viewport, c.zr_pz2_focus_k, c.zr_pz2_top_share.y, c.zr_pz2_focus_min_m)
+	if c.zr_pz2_focus_left < 0.0 or sp.is_empty():
+		return cam
+	# PZ2L4 (note 2; designer: "centering the current isn't the goal, but left side of the screen is the focus ... I don't want
+	# a ton of wasted space"): the current layer's column at the frame's left, the next rooms filling the rest (the last steps
+	# keep the anchor: the city runs on to the right); the focus columns always stay in frame.
+	var w: float = cam.ortho * f.mpb
+	var st: Vector3 = f.to_stage(cam.target)
+	var cur_c: int = clampi(cur, 0, sp.size() - 1)
+	var xc: float = hull(sp, cur_c, cur_c).x + w * (0.5 - c.zr_pz2_focus_left)
+	var h: Vector2 = hull(sp, fc.x, fc.y)
+	if h.y - h.x <= w:
+		xc = clampf(xc, h.y - w * 0.5, h.x + w * 0.5)
+	st.x = xc
+	cam.target = f.to_world(st)
+	return cam
+
+
+## PZ2L4: the stage x span (m) the focus framing of layer `cur` shows (focus_cam's frame), for the kit window that builds it. Pure.
+static func focus_x_range(c: CityConfig, f: NetrunLotFrame, rooms: Array, sp: Array[Vector2], cur: int, viewport: Vector2) -> Vector2:
+	var cam: CityIsoCamera = focus_cam(c, f, rooms, sp, cur, viewport)
+	var w: float = cam.ortho * f.mpb
+	var x: float = f.to_stage(cam.target).x
+	return Vector2(x - w * 0.5, x + w * 0.5)
 
 
 ## PZ2E: the kit's focus window (stage m) over columns `fc` (focus_cols) of spans `sp`: their hull, grown about its centre

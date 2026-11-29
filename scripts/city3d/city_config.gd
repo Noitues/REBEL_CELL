@@ -2725,7 +2725,7 @@ func tier_for(city_quality: int) -> int:
 ## PZ2D (designer 2026-11-28, 3A "but not too much": the rooms lead, the city still reads as the city): under the lot the
 ## city's buildings over the kit's cap are darkened by `.x` and desaturated by `.y` (shares, at the full band weight), eased
 ## in over `zr_pz2_dim_ramp_m` (m) under the cap. Zero: off.
-@export var zr_pz2_dim: Vector2 = Vector2(0.4, 0.4)
+@export var zr_pz2_dim: Vector2 = Vector2(0.58, 0.45)
 @export var zr_pz2_dim_ramp_m: float = 6.0
 ## PZ2L (brief PZ2L.2 / .4: the towers recede, never black): with the dim, the towers take this share (.a) of a depth haze
 ## of this colour (the plate's night violet; a little of it glows).
@@ -2750,6 +2750,28 @@ func tier_for(city_quality: int) -> int:
 @export var zr_pz2_wall_edge: float = 0.08
 @export var zr_pz2_wall_stagger: float = 0.45
 @export var zr_pz2_wall_lift_m: float = 0.03
+## PZ2L4 (designer 2026-11-29, notes 1-8; a look switch each, the flag-off game is unchanged):
+## 1. "orange boxes with numbers ... never part of the design": the next rooms' number tags and the edge pointers' number boxes
+##    (NetrunB4Marks) on the real-street lot show only with this on (off).
+@export var zr_pz2_num_tags_on: bool = false
+## 2. Focus framing: the current layer's column stands at the frame's left (its left edge this share of the frame's width in
+##    from the left edge), the next rooms fill the rest. Negative: the centred PZ2L framing.
+@export var zr_pz2_focus_left: float = 0.08
+## 3. "break the zoom out rule for LOD for full netrun looks": the overview keeps the close view's detail (every slice key,
+##    the lit window colours); off: the PZ2C cheap overview (zr_pz2_over_drop).
+@export var zr_pz2_over_close: bool = true
+## 4. On the reveal everything that is not a room node dims: the kit's surfaces in front of the facade plane (and the section's
+##    face) take zr_pz2_dim; a room's interior (behind the plane by more than this, m) keeps its light.
+@export var zr_pz2_face_eps_m: float = 0.05
+## 6. "the hover car or no car": slice keys dropped from every build of the lot (the box car is gone, no car is shown).
+@export var zr_pz2_drop: PackedStringArray = PackedStringArray(["vehicles"])
+## 8. The section under the street opens only near underground rooms: the under layer spans the underground rooms grown by
+##    this many metres each side (none when the window holds none); elsewhere the street stays closed.
+@export var zr_pz2_under_near_m: float = 14.0
+## 5. "Signs are tiny, few lamp posts": the lot's blade signs are this many times bigger (height and width, the kit's blade_sign),
+##    and a street lamp (the kit's lamp) stands every `zr_pz2_lamp_every_m` metres along the window (not across a stair shaft).
+@export var zr_pz2_sign_k: float = 1.7
+@export var zr_pz2_lamp_every_m: float = 18.0
 @export var zr_mm_over_lift_bu: float = 1.0
 @export var zr_mm_gain: float = 2.4
 ## B-106 pass 2: the marks float `zr_mm_float_bu` over the ground (over the roofs, as the advance plate's lime grid), so the

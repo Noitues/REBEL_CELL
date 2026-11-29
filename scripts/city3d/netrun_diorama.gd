@@ -339,6 +339,9 @@ func _build_street() -> void:
 		_content.add_child(kit.stair_cut(float(sf2["x0"]), float(sf2["x1"]), float(sf2["open_z1"]), zc))
 	if s.has("lamp_x"):
 		_content.add_child(kit.lamp(float(s["lamp_x"]), walk - 0.4))
+	for lx: Variant in s.get("lamps", []):  # PZ2L4: more street lamps (the lot's lamp_xs)
+		kit.wet_streak(wet, float(lx), 2.2, walk + 0.3, zc, def.lamp_color, 1.2, "lamp%d" % int(float(lx) * 10.0))
+		_content.add_child(kit.lamp(float(lx), walk - 0.4))
 	for v: Dictionary in s.get("vehicles", []):
 		kit.vehicle(_content, float(v["x"]), float(v["z"]), String(v.get("id", "car")), bool(v.get("right", true)))
 	for dr: Dictionary in s.get("drones", []):

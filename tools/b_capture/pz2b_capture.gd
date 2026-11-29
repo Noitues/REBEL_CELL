@@ -183,18 +183,18 @@ func _run() -> void:
 	lot.set_window(Vector2i(0, n - 1), "over")
 	_frame_on(sv, CityNetrunLot.overview_cam(lot.cfg, lot.frame, rooms, lot.spans, vs))
 	await _shot("over")
-	lot.set_window(CityNetrunLot.focus_cols(lot.cfg, n, -1), "focus")
+	lot.set_window(CityNetrunLot.focus_cols(lot.cfg, n, -1), "focus", CityNetrunLot.focus_x_range(lot.cfg, lot.frame, rooms, lot.spans, -1, vs))
 	_frame_on(sv, CityNetrunLot.focus_cam(lot.cfg, lot.frame, rooms, lot.spans, -1, vs))
 	await _shot("focus12")
 	_room_box(sv)
 	if diag:
 		await _diag(sv)
-	lot.set_window(CityNetrunLot.focus_cols(lot.cfg, n, 2), "focus")
+	lot.set_window(CityNetrunLot.focus_cols(lot.cfg, n, 2), "focus", CityNetrunLot.focus_x_range(lot.cfg, lot.frame, rooms, lot.spans, 2, vs))
 	_frame_on(sv, CityNetrunLot.focus_cam(lot.cfg, lot.frame, rooms, lot.spans, 2, vs))
 	await _shot("focus34")
 	if steps:
 		for cur in range(0, n):
-			lot.set_window(CityNetrunLot.focus_cols(lot.cfg, n, cur), "focus")
+			lot.set_window(CityNetrunLot.focus_cols(lot.cfg, n, cur), "focus", CityNetrunLot.focus_x_range(lot.cfg, lot.frame, rooms, lot.spans, cur, vs))
 			_frame_on(sv, CityNetrunLot.focus_cam(lot.cfg, lot.frame, rooms, lot.spans, cur, vs))
 			var fc: Vector2i = CityNetrunLot.focus_cols(lot.cfg, n, cur)
 			var h: Vector2 = CityNetrunLot.hull(lot.spans, fc.x, fc.y)

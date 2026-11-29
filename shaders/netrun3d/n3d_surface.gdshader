@@ -35,6 +35,7 @@ uniform bool vcol = false;
 // PZ2L (the netrun lot, CityNetrunLot.kit_dim): over world height .x, eased in over .y, darkened by .z and desaturated by .w
 // (the facades over the rooms band recede behind the rooms). Zero: off (the plate).
 uniform vec4 lot_dim = vec4(0.0, 1.0, 0.0, 0.0);
+uniform vec4 lot_face = vec4(0.0, 0.0, 1.0, 1.0e9);  // PZ2L4: the dim's face plane (CityNetrunLot.face_of): normal xyz, offset w
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -205,6 +206,7 @@ void fragment() {
 	EMISSION = emit * emit_k;
 	if (lot_dim.z + lot_dim.w > 0.0) {  // PZ2L: the netrun lot's facades over the rooms band recede (CityNetrunLot.kit_dim)
 		float lk = smoothstep(lot_dim.x, lot_dim.x + lot_dim.y, wpos.y);
+		lk = max(lk, step(0.0, dot(wpos, lot_face.xyz) - lot_face.w));  // PZ2L4: everything on the street side of the face plane
 		vec3 lw = vec3(0.299, 0.587, 0.114);
 		ALBEDO = mix(ALBEDO, vec3(dot(ALBEDO, lw)), lot_dim.w * lk) * (1.0 - lot_dim.z * lk);
 		EMISSION = mix(EMISSION, vec3(dot(EMISSION, lw)), lot_dim.w * lk) * (1.0 - lot_dim.z * lk);

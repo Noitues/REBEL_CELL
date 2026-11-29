@@ -192,7 +192,7 @@ static func marks_of(cfg: CityConfig, s: StreetState, rects: Dictionary, hover: 
 	var at: Dictionary = {}
 	var fp_of: Dictionary = {}
 	if en:
-		var nums: Dictionary = pick_numbers(s)
+		var nums: Dictionary = shown_numbers(cfg, s)
 		var pins: Dictionary = place_pins(cfg, rooms, nums, bool(eo.get("close", false)), reserved)
 		var keep: Array[Dictionary] = []
 		for rm: Dictionary in rooms:
@@ -472,6 +472,14 @@ static func cur_strokes(cfg: CityConfig, cur: Dictionary, seed: int) -> Array[Pa
 	return out
 
 
+## PZ2L4 (designer 2026-11-29: "orange boxes with numbers ... never part of the design"): the numbers the marks draw: none on
+## the real-street lot (zr_pz2_on) unless zr_pz2_num_tags_on, else pick_numbers. Pure.
+static func shown_numbers(cfg: CityConfig, s: StreetState) -> Dictionary:
+	if cfg.zr_pz2_on and not cfg.zr_pz2_num_tags_on:
+		return {}
+	return pick_numbers(s)
+
+
 ## Netrun E: the number (the pick key: 1, 2 ...) of each next room of street `s` (id -> n): the next rooms by row, then by id.
 ## Build's PICK keys read the same numbers. Pure.
 static func pick_numbers(s: StreetState) -> Dictionary:
@@ -494,7 +502,7 @@ static func edge_pointers(cfg: CityConfig, s: StreetState, rects: Dictionary, bo
 	var out: Array[Dictionary] = []
 	if not bounds.has_area():
 		return out
-	var nums: Dictionary = pick_numbers(s)
+	var nums: Dictionary = shown_numbers(cfg, s)
 	var ids: Array = nums.keys()
 	ids.sort_custom(func(a: int, b: int) -> bool: return int(nums[a]) < int(nums[b]))
 	var inner: Rect2 = bounds.grow(-cfg.zr_e_edge_inset_px)
