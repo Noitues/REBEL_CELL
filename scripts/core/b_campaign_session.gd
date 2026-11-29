@@ -61,6 +61,9 @@ var raid: BCampaignRaid = null
 var armory: BCampaignArmory = null
 ## City weapon merges (v46, mergeAnytime; slice SY6).
 var merge: BCampaignMerge = null
+## PHB1: what the cell has met (the ARCHIVE's seen / owned marks and its incident reports). Derived from the campaign by `sweep`
+## after every move, so a replay rebuilds it; never part of the digest.
+var archive: BArchiveLog = BArchiveLog.new()
 ## Every input since the new campaign, in order (the save; BCampaignSave): a move id, or {inject: kind, data} for a
 ## bot's choice the port does not make itself (golden pseudo-moves).
 var inputs: Array = []
@@ -112,6 +115,7 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 		g.roll_start_pairs()
 	else:
 		C.cand = g.roll_set(g.cr.op_classes)
+	g.archive.sweep(g)
 	return g
 
 
@@ -411,6 +415,7 @@ func move(m: String) -> Dictionary:
 	var sc0: String = c.screen
 	var raids0: int = c.raids.size()
 	var r: Dictionary = move0(m)
+	archive.sweep(self)
 	inputs.append(m)
 	_log_move(m, r, sc0, raids0)
 	if bool(r["ok"]) and sc0 != c.screen and (c.screen == BCampaignState.SCREEN_FIGHT or c.screen == BCampaignState.SCREEN_RAID):
@@ -1128,6 +1133,9 @@ func _after_street(kind: String) -> void:
 ## Opens the reward page when the offer is not empty; otherwise the raid queue runs as it would have.
 func _open_nr() -> void:
 	roll_netrun_reward()
+	var done_site: Dictionary = c.site(String(c.district.get("site", "")))
+	if not done_site.is_empty():
+		archive.add_report(String(done_site["id"]), String(done_site.get("name", "")))  # PHB1: the stolen document is kept
 	if not c.nr.is_empty():
 		c.screen = BCampaignState.SCREEN_NRWARD
 	elif c.adv.is_empty():

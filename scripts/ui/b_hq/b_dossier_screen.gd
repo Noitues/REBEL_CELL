@@ -13,7 +13,29 @@ const KIND_TRAITS := "traits"
 const KIND_WEAPONS := "weapons"
 const KIND_STICKERS := "stickers"
 const KIND_IMPLANTS := "implants"
-const KINDS: Array[String] = [KIND_OPERATIVES, KIND_TRAITS, KIND_TALENTS, KIND_WEAPONS, KIND_STICKERS, KIND_IMPLANTS]
+## PHB1: the enemy wedges (the corp's protocols) and the raid units, so a right-click on either has a page.
+const KIND_ENEMIES := "enemies"
+const KIND_UNITS := "units"
+const KINDS: Array[String] = [KIND_OPERATIVES, KIND_TRAITS, KIND_TALENTS, KIND_WEAPONS, KIND_STICKERS, KIND_IMPLANTS, KIND_ENEMIES,
+	KIND_UNITS]
+## PHB1: the three sections (colored tabs along the book's foot): OUR CELL (read-only status), FILES (the kinds above), INCIDENT REPORTS.
+const SEC_CELL := "cell"
+const SEC_FILES := "files"
+const SEC_REPORTS := "reports"
+const SECTIONS: Array[String] = [SEC_CELL, SEC_FILES, SEC_REPORTS]
+const SEC_FILLS := {SEC_CELL: VerbSticker.Fill.BLUE, SEC_FILES: VerbSticker.Fill.YELLOW, SEC_REPORTS: VerbSticker.Fill.PINK}
+const SEC_SLOT := Vector2(190.0, 34.0)
+const SEC_PX := 15.0
+const SEC_GAP := 8.0
+const SEC_RAISE := 8.0
+## The silhouette of a not-yet-met entry: its ink (the page's pen, dim), the word on it, and the tint of a SEEN-only entry.
+const UNKNOWN_WORD := "???"
+const UNKNOWN_A := 0.78
+const SEEN_DARKEN := 0.2
+const UNKNOWN_WORD_A := 0.85
+## The OUR CELL / INCIDENT REPORTS lines (px).
+const LINE_PX := 20
+const LINE_GAP := 8.0
 ## The page in the 1280 x 720 frame: the kind tabs' row, the book's corner and height (its width is the look's 1080).
 const TABS_AT := Vector2(160.0, 80.0)
 const TAB_PX := 15.0
@@ -49,6 +71,13 @@ const MARGIN_CLEAR := 10.0
 
 ## The kind shown, the spread's page, the entry whose rule shows (-1 = none).
 var kind: String = KIND_OPERATIVES
+## PHB1: the section shown, and (REPORTS) the report whose document lies on the right page (-1 = the latest).
+var section: String = SEC_FILES
+var report_picked: int = -1
+## PHB1: built into a notebook stage (the HUD dock) instead of the HQ workshop frame: no scrim, head or doors; the dock owns ESC.
+var embedded: bool = false
+## PHB1: the crew list of OUR CELL asked for the ROSTER spread (the dock opens it).
+signal roster_requested
 var spread: int = 0
 var picked: int = -1
 var _book: NotebookBook = null
@@ -65,6 +94,75 @@ func _title() -> String:
 
 func _subtitle() -> String:
 	return ""
+
+
+## PHB1: the embedded book builds only its page (the dock gives it the frame's room); the HQ workshop frame is skipped.
+func refresh() -> void:
+	if not embedded:
+		super.refresh()
+		return
+	BView.clear(self)
+	buttons.clear()
+	if gs == null:
+		return
+	_frame = Control.new()
+	_frame.name = "Frame"
+	_frame.size = REF
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_frame)
+	_fit_frame()
+	page = Control.new()
+	page.name = "Page"
+	page.set_anchors_preset(Control.PRESET_FULL_RECT)
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.add_child(page)
+	_build_page(page)
+
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	if embedded:
+		return  # the dock owns ESC / Tab
+	super._unhandled_key_input(e)
+
+
+## PHB1: shows section `sec` (SECTIONS); false when it is not one.
+func show_section(sec: String) -> bool:
+	if not SECTIONS.has(sec):
+		return false
+	section = sec
+	picked = -1
+	spread = 0
+	refresh()
+	return true
+
+
+## PHB1 right-click look-up: opens the FILES page of entry `id` of kind `k` with its rule laid on a post-it. False when it has none.
+func open_entry(k: String, id: String) -> bool:
+	if not KINDS.has(k):
+		return false
+	var rs: Array = rows(k)
+	for i in rs.size():
+		if String(rs[i]["id"]) == id:
+			section = SEC_FILES
+			kind = k
+			var pgs: Array = pages(k)
+			var pi: int = 0
+			for n in pgs.size():
+				if i >= int(pgs[n]["from"]) and i < int(pgs[n]["from"]) + int(pgs[n]["count"]):
+					pi = n
+			spread = pi / 2
+			picked = i
+			refresh()
+			_show_rule()
+			return true
+	return false
+
+
+## PHB1: UNKNOWN / SEEN / OWNED of an entry (BArchiveLog); every entry is owned when the session has no log.
+func status_of(k: String, id: String) -> int:
+	if gs == null or gs.archive == null:
+		return BArchiveLog.OWNED
+	return gs.archive.status(k, id)
 
 
 ## Shows kind `k` (tests and the tabs); false when it is not one of KINDS.
@@ -129,6 +227,19 @@ func rows(k: String) -> Array:
 				var m: BImplantData = gs.K.implants[id]
 				out.append({"id": id, "name": TextDb.t(m, "display_name"), "kind": m.rarity.to_upper(), "text": TextDb.t(m, "text"),
 					"rarity": m.rarity})
+		KIND_ENEMIES:
+			var protos: Dictionary = {}
+			for rid in gs.K.protocols:
+				var pd: BProtocolData = gs.K.protocols[rid]
+				protos[pd.proto_id] = pd
+			for id in _sorted(protos):
+				var pd2: BProtocolData = protos[id]
+				out.append({"id": id, "name": pd2.protocol_name if pd2.protocol_name != "" else String(id), "kind": tr("ENEMY WEDGE . %d HP") % pd2.hp,
+					"text": "%s %s" % [pd2.fire_text, pd2.protocol_text]})
+		KIND_UNITS:
+			for id in _sorted(gs.RK.units):
+				var u: BUnitData = gs.RK.units[id]
+				out.append({"id": id, "name": TextDb.t(u, "display_name"), "kind": tr("RAID UNIT . SPD %d") % u.spd, "text": TextDb.t(u, "text")})
 	return out
 
 
@@ -228,6 +339,8 @@ func pick(i: int) -> void:
 func _build_page(p: Control) -> void:
 	var x: float = TABS_AT.x
 	for k in KINDS:
+		if section != SEC_FILES:
+			break
 		var on: bool = k == kind
 		var b: VerbSticker = BVerb.sticker(_kind_word(k), VerbSticker.Fill.YELLOW if on else VerbSticker.Fill.WHITE, TAB_PX, 0.0)
 		b.name = "Kind_" + k.to_upper()
@@ -238,6 +351,15 @@ func _build_page(p: Control) -> void:
 		x += TAB_SLOT.x + TAB_GAP
 	_book = NotebookPieces.book(BOOK_AT, BOOK_H, true)
 	p.add_child(_book)
+	_sections_row(p)
+	if section == SEC_CELL:
+		_cell_pages()
+		_rule = null
+		return
+	if section == SEC_REPORTS:
+		_report_pages()
+		_rule = null
+		return
 	var rs: Array = rows(kind)
 	var pgs: Array = pages(kind)
 	spread = clampi(spread, 0, spreads(kind) - 1)
@@ -309,6 +431,8 @@ static func _kind_word(k: String) -> String:
 		KIND_TRAITS: return TranslationServer.translate("TRAITS")
 		KIND_WEAPONS: return TranslationServer.translate("WEAPONS")
 		KIND_STICKERS: return TranslationServer.translate("STICKERS")
+		KIND_ENEMIES: return TranslationServer.translate("ENEMIES")
+		KIND_UNITS: return TranslationServer.translate("UNITS")
 	return TranslationServer.translate("IMPLANTS")
 
 
@@ -317,6 +441,7 @@ static func _kind_word(k: String) -> String:
 func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 	var cell := Control.new()
 	cell.name = "Entry_%d" % idx
+	ArchiveLookup.tag(cell, kind, String(r["id"]))
 	cell.position = origin
 	cell.size = c
 	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -359,6 +484,14 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 			cell.add_child(chip)
 		_:
 			cell.add_child(_post(r, c, idx, tilt))
+	var st: int = status_of(kind, String(r["id"]))
+	if st == BArchiveLog.UNKNOWN:  # PHB1: not met yet: a "???" silhouette of the cell's size, nothing of the entry
+		for ch in cell.get_children():
+			cell.remove_child(ch)
+			ch.free()
+		cell.add_child(_silhouette(c))
+	elif st == BArchiveLog.SEEN:
+		cell.modulate = Palette.NO_TINT.darkened(SEEN_DARKEN)
 	var hit := Control.new()
 	hit.name = "Hit"
 	hit.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -379,7 +512,7 @@ func _post(r: Dictionary, c: Vector2, idx: int, tilt: float) -> Control:
 	var tint: int = idx
 	if r.has("rarity"):
 		tint = ["common", "uncommon", "rare"].find(String(r["rarity"]))
-	var line: String = ("\n" + String(r["kind"])) if kind == KIND_WEAPONS else ""
+	var line: String = ("\n" + String(r["kind"])) if kind == KIND_WEAPONS or kind == KIND_ENEMIES or kind == KIND_UNITS else ""
 	var p: Control = NotebookPieces.post_it(String(r["name"]).to_upper() + line, POST_SIZE, tint, tilt)
 	p.position = Vector2(6.0, 4.0)
 	var dd: Control = NotebookPieces.doodle(idx, Vector2(26.0, 16.0), idx + 1)
@@ -440,6 +573,8 @@ func _show_rule() -> void:
 	var r: Dictionary = rs[picked]
 	var cell: Control = _book.find_child("Entry_%d" % picked, true, false)
 	var text: String = "%s\n%s" % [String(r["name"]).to_upper(), String(r["text"])]
+	if status_of(kind, String(r["id"])) == BArchiveLog.UNKNOWN:
+		text = UNKNOWN_WORD  # PHB1: nothing of an entry the cell has not met
 	var px: int = NotebookLook.shared().note_px
 	var th: float = Palette.hand().get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, RULE_W - RULE_PAD * 2.0, px).y
 	var sz := Vector2(RULE_W, th + RULE_PAD * 2.0)
@@ -454,3 +589,141 @@ func _show_rule() -> void:
 	_rule.position = at
 	_rule.z_index = 5
 	page.add_child(_rule)
+
+
+## PHB1: the "???" silhouette of a cell of `c` px (an entry the cell has not met).
+func _silhouette(c: Vector2) -> Control:
+	var box := Vector2(minf(c.x - 24.0, 120.0), minf(c.y - 24.0, 84.0))
+	var s := Control.new()
+	s.name = "Unknown"
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.size = c
+	s.draw.connect(func() -> void:
+		var r := Rect2(Vector2((c.x - box.x) * 0.5, 6.0), box)
+		s.draw_rect(r, Color(Palette.INK, UNKNOWN_A))
+		s.draw_rect(r, Color(NotebookPieces.PEN, 0.5), false, 1.4))
+	var l: Label = NotebookPieces.pen(UNKNOWN_WORD, 22)
+	l.name = "UnknownWord"
+	l.position = Vector2((c.x - l.size.x) * 0.5, 6.0 + (box.y - l.size.y) * 0.5)
+	l.modulate = Color(Palette.NO_TINT, UNKNOWN_WORD_A)
+	s.add_child(l)
+	return s
+
+
+## PHB1: the section tabs along the book's foot, each its own color; the shown one stands up.
+func _sections_row(p: Control) -> void:
+	var x: float = BOOK_AT.x + 40.0
+	var y: float = BOOK_AT.y + BOOK_H - 6.0
+	for sec in SECTIONS:
+		var on: bool = sec == section
+		var b: VerbSticker = BVerb.sticker(_section_word(sec), int(SEC_FILLS[sec]), SEC_PX, 0.0)
+		b.name = "Section_" + String(sec).to_upper()
+		BVerb.seat(b, Vector2(x, y - (SEC_RAISE if on else 0.0)), SEC_SLOT)
+		var ss: String = sec
+		b.pressed.connect(func() -> void: show_section(ss))
+		p.add_child(b)
+		x += SEC_SLOT.x + SEC_GAP
+
+
+static func _section_word(sec: String) -> String:
+	match sec:
+		SEC_CELL: return TranslationServer.translate("OUR CELL")
+		SEC_REPORTS: return TranslationServer.translate("INCIDENT REPORTS")
+	return TranslationServer.translate("FILES")
+
+
+## One pen line on `pg` at `y`; returns the y under it.
+func _line(pg: Control, text: String, y: float, px: int = LINE_PX) -> float:
+	var l: Label = NotebookPieces.pen(text, px, pg.size.x - PAGE_PAD.x * 2.0)
+	l.position = Vector2(PAGE_PAD.x + 8.0, y)
+	pg.add_child(l)
+	return y + l.size.y + LINE_GAP
+
+
+## PHB1 OUR CELL (read only): the left page the crew (active, bench; a press opens the ROSTER spread), the right page the cell's
+## numbers. A slot for the cell-wide layers (PCW1) stays on the right page.
+func _cell_pages() -> void:
+	var c: BCampaignState = gs.c
+	var lp: Control = _book.left_page
+	var rp: Control = _book.right_page
+	_head_on(lp, tr("OUR CELL"))
+	var y: float = PAGE_PAD.y + HEAD_H
+	var act: Array[BOperativeState] = gs.active_crew()
+	y = _line(lp, "%s (%d)" % [tr("CREW ACTIVE"), act.size()], y)
+	for o in act:
+		y = _line(lp, "%s . %s . %s %d" % [o.cs.to_upper(), o.cls.to_upper(), tr("LV"), o.lv], y, LINE_PX - 4)
+	var bench: int = 0
+	for o in c.crew:
+		if not act.has(o):
+			bench += 1
+	y = _line(lp, "%s (%d)" % [tr("BENCH"), bench], y + 6.0)
+	for o in c.crew:
+		if not act.has(o):
+			y = _line(lp, "%s . %s" % [o.cs.to_upper(), o.cls.to_upper()], y, LINE_PX - 4)
+	var open: VerbSticker = BVerb.sticker(tr("OPEN ROSTER"), VerbSticker.Fill.WHITE, TAB_PX, 0.0)
+	open.name = "OpenRoster"
+	BVerb.seat(open, Vector2(PAGE_PAD.x + 8.0, lp.size.y - 70.0), TAB_SLOT + Vector2(40.0, 0.0))
+	open.pressed.connect(func() -> void: roster_requested.emit())
+	lp.add_child(open)
+	var stack: int = 0
+	for o in c.crew:
+		stack += o.deck.size()
+	var weapons: int = c.carry.size()
+	for o in c.crew:
+		weapons += o.keep.size() + o.starters.size()
+	var claimed: int = 0
+	for s in c.sites:
+		if String(s.get("state", "")) == "claimed":
+			claimed += 1
+	var ry: float = PAGE_PAD.y + HEAD_H
+	for ln in [tr("SLAP STACK: %d stickers") % stack, tr("ARMORY: %d weapons") % weapons, tr("TERRITORY: %d / %d sites") % [claimed, c.sites.size()],
+			"%s: %d" % [tr("HEAT"), c.heat], "%s: %d / %d" % [tr("HQ INTEGRITY"), c.hq_hp, c.hq_max], "%s: %d" % [tr("CREDITS"), c.credits]]:
+		ry = _line(rp, String(ln), ry)
+	var slot: Label = NotebookPieces.pen(tr("CELL-WIDE: nothing yet"), LINE_PX - 4, rp.size.x - PAGE_PAD.x * 2.0)
+	slot.name = "CellWideSlot"
+	slot.position = Vector2(PAGE_PAD.x + 8.0, ry + 10.0)
+	rp.add_child(slot)
+
+
+## PHB1 INCIDENT REPORTS: the left page lists the stolen documents in the order they were taken (a press lays one on the right page).
+func _report_pages() -> void:
+	var lp: Control = _book.left_page
+	var rp: Control = _book.right_page
+	_head_on(lp, tr("INCIDENT REPORTS"))
+	var rs: Array[Dictionary] = gs.archive.reports if gs.archive != null else ([] as Array[Dictionary])
+	var y: float = PAGE_PAD.y + HEAD_H
+	if rs.is_empty():
+		var none: Label = NotebookPieces.pen(tr("No documents taken yet."), LINE_PX, lp.size.x - PAGE_PAD.x * 2.0)
+		none.name = "NoReports"
+		none.position = Vector2(PAGE_PAD.x + 8.0, y)
+		lp.add_child(none)
+		return
+	var pick: int = report_picked if report_picked >= 0 and report_picked < rs.size() else rs.size() - 1
+	for i in rs.size():
+		var r: Dictionary = rs[i]
+		var b: VerbSticker = BVerb.sticker("%02d  %s" % [int(r["n"]), String(r["name"]).to_upper()], VerbSticker.Fill.YELLOW if i == pick else VerbSticker.Fill.WHITE, TAB_PX, 0.0)
+		b.name = "Report_%d" % i
+		BVerb.seat(b, Vector2(PAGE_PAD.x, y), Vector2(lp.size.x - PAGE_PAD.x * 2.0 - 40.0, 34.0))
+		var ii: int = i
+		b.pressed.connect(func() -> void:
+			report_picked = ii
+			refresh())
+		lp.add_child(b)
+		y += 40.0
+	var rr: Dictionary = rs[pick]
+	var py: float = PAGE_PAD.y + 8.0
+	for ln in [tr("CORPORATE SECURITY DIVISION"), tr("INCIDENT REPORT // CONFIDENTIAL"), tr("SUBJECT: unauthorized incursion, %s.") % String(rr["name"]).to_upper(),
+			tr("The intruders crossed the perimeter and took the building apart room by room. Our ICE did not hold."),
+			tr("Everything of value in the building has been taken. The inventory is attached.")]:
+		py = _line(rp, String(ln), py, LINE_PX - 4)
+
+
+## The left page's header (the kind in pen on a highlighter swipe), as `_head` draws it.
+func _head_on(pg: Control, word: String) -> void:
+	var l: Label = NotebookPieces.pen(word, 26)
+	l.name = "Header"
+	l.position = Vector2(PAGE_PAD.x, PAGE_PAD.y)
+	var sw: ColorRect = NotebookPieces.highlight(Vector2(l.size.x + 24.0, l.size.y * 0.8), 0, -1.2)
+	sw.position = l.position + Vector2(-8.0, l.size.y * 0.15)
+	pg.add_child(sw)
+	pg.add_child(l)

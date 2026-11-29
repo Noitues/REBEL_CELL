@@ -845,6 +845,7 @@ func _card_face(hi: int, c: TakeoverCardState, live: bool = true) -> Control:
 	if not w.is_empty():
 		UiTip.note(b, UiTip.noted(b) + "\n" + BWords.why(w))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	ArchiveLookup.tag(b, ArchiveLookup.STICKERS, c.k)  # PHB1: right-click looks the sticker up
 	var face := Control.new()
 	face.name = "Face"
 	face.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1270,6 +1271,20 @@ func set_hover(i: int) -> void:
 	_pencil_dirty = true
 	_wheel.queue_redraw()
 	_fx.queue_redraw()
+
+
+## PHB1 look-up seam (the HUD dock asks on a right-click): [kind, id] of the corp wedge under the global point `g`, empty when the
+## point is on none or a program is held (a right-click then puts it back).
+func lookup_at(g: Vector2) -> PackedStringArray:
+	if fs == null or _wheel == null or held >= 0 or _carrying:
+		return PackedStringArray()
+	var i: int = wedge_at(_wheel.get_global_transform().affine_inverse() * g)
+	if i < 0 or i >= fs.s.segs.size():
+		return PackedStringArray()
+	var seg: TakeoverSegmentState = fs.s.segs[i]
+	if seg.owner != TakeoverSegmentState.OWNER_CORP:
+		return PackedStringArray()
+	return PackedStringArray([ArchiveLookup.ENEMIES, seg.type])
 
 
 func _wheel_input(e: InputEvent) -> void:

@@ -49,7 +49,8 @@ static func has_dev_input(inputs: Array) -> bool:
 static func _save0(gs: BCampaignSession) -> Dictionary:
 	return {"kind": KIND, "version": VERSION, "seed": gs.c.seed, "inputs": gs.inputs.duplicate(true), "moves": gs.c.moves,
 		"digest": gs.digest(), "log": gs.log.duplicate(true), "city_mode": gs.c.city_mode, "city_seed": str(gs.c.city_seed),
-		"plan_rule": gs.K.lv("planRule"), "route_rule": gs.K.lv("routeRule"), "route": route_of(gs)}
+		"plan_rule": gs.K.lv("planRule"), "route_rule": gs.K.lv("routeRule"), "route": route_of(gs),
+		"archive": gs.archive.to_dict()}
 
 
 ## The route stop fields of the raid context (v47), or null outside a routed raid.
@@ -109,6 +110,7 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 		for x in d["log"]:
 			L.append(x)
 		gs.log = L
+	gs.archive.merge_dict(d.get("archive"))  # PHB1: an older save has none (the replay's own marks stand)
 	return gs
 
 

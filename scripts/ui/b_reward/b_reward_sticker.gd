@@ -24,6 +24,7 @@ const COMPACT_W := 110.0
 ## Builds the sticker of card `key` at upgrade `p_up` in a box of `p_size`.
 func setup(key: String, p_up: int, data: BCardData, p_size: Vector2) -> BRewardSticker:
 	k = key
+	ArchiveLookup.tag(self, ArchiveLookup.STICKERS, key)  # PHB1: right-click looks the sticker up
 	up = p_up
 	d = data
 	size = p_size
