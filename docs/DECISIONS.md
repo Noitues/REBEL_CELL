@@ -4749,3 +4749,7 @@ _(Claude Code: add questions here instead of guessing on design.)_
 ## 2026-11-28 Designer notes on the motion reel, round 2 (art-pass A-226)
 - Verbatim: "R1-stamp_thunk/turn: Nneeds a different color for contrast / R1-code_bits/take_us: Almost, need more bits above the surface so it reads as bits / R1-moment_outcome/raid_held: Green / R1-moment_outcome/raid_lost: Red / R1-stamp_thunk/target_acquired: Just CAPTURED".
 - Applied: TURN stamp in a colour that contrasts with the wheel core; the rising-water flip shows more bits floating above the water line; raid outcome Moment is green for STILL AT LARGE and red for TARGET CAPTURED (the designer's explicit choice: an exception to "no new red except beacons" for the raid-lost Moment only); the loss stamp (stamp_thunk) reads just CAPTURED.
+
+## 2026-11-28 Designer: real-city netrun spacing (PZ2L sheet)
+- Verbatim: "So the room size seems fine, but we are having issues with the spacing making it hard to read. Then I suggest we adjust our netrun start point to be closer to the end point so each room is not as far apart. Also I don't think each netrun room needs to be aligned in the same columns."
+- Applied: room size stays (PZ2L). The netrun's stretch of street gets shorter (start point moved toward the target) so rooms sit closer together, and rooms no longer have to line up in shared columns (each room uses its real building's own position). Lot selection is build's (PZ2); art re-frames once it lands.
