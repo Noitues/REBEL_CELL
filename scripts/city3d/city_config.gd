@@ -2679,7 +2679,11 @@ func tier_for(city_quality: int) -> int:
 ## column, moving along as the player advances): the focus framing holds this many columns, its frame width this share of
 ## their rooms' extent (the overview keeps zr_pz2_frame_k).
 @export var zr_pz2_focus_cols: int = 2
-@export var zr_pz2_focus_k: float = 1.1
+@export var zr_pz2_focus_k: float = 1.3
+## PZ2E (designer 2026-11-28: "the room size seems fine"; the stretch is shorter, several layers share a lot): the focus
+## frame is at least this wide (m; parked_cam's min_w_m) and the kit's focus window as wide, so the focus framing keeps the
+## PZ2D room size (a 9 m room ~188 px at 1080p) now that two layers can stand 15 m apart.
+@export var zr_pz2_focus_min_m: float = 92.0
 ## PZ2L (art-pass look match against today's plate: "rooms lead", a band of street under them and a sliver of tower / sky
 ## over them): the share of the frame's height over the top room in the overview (.x) and the focus framing (.y), the
 ## HUD's strip included; the frame's foot stays at least zr_pz2_floor_pad_m under the deepest room (the frame widens when

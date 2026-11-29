@@ -460,16 +460,95 @@ func _process(delta: float) -> void:
 		return
 	_t += delta
 	_land_to(_t)
+	_fx3c_start()
 	var off: float = 0.0
 	for b in _active():
 		if String(b["kind"]) == K_SPIN:
-			off = float(b["amt"]) * CityZoomMotion.eased(_u(b), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
+			off = _ratchet_off(b)
 	if view != null and is_instance_valid(view) and not is_equal_approx(off, float(view.get("spin_off"))):
 		view.call("set_spin_off", off)
 	if _t >= total:
 		_end()
 		return
 	queue_redraw()
+
+
+## FX3-C seam (ART-FX3, batch C): the beat's family event (attack / hit / health -> ImpactPunch, shatter / a BLOCK
+## torn -> GlassShatter, take_corp / flash -> HoloGlitch), started once as the beat starts, fitted into the beat's
+## seconds; the beat's own drawing then steps aside. Motion off: no player, the beat draws as before.
+func _fx3c_start() -> void:
+	for b in _active():
+		if b.has("fx_on") or view == null or not is_instance_valid(view):
+			continue
+		var kd: String = String(b["kind"])
+		var ctx: Dictionary = FxFightCtx.of_beat(view, b, float(b["dur"]))
+		var center: Vector2 = (view.get_script() as Script).get_script_constant_map()["CENTER"]
+		var fp: FxPlayer = null
+		match kd:
+			K_ATTACK, K_HIT:
+				fp = ImpactPunch.play(StringName(kd), ctx, self)  # FX5-2 (#63): the hit alone, the new number under it
+			K_SHIELD:
+				# FX5-1 (#3): a seal / plank / wall rises: blue bits up the wedge, clear glass, a sheen, the SHIELD sticker
+				# drops (the corp's colour: the event's own)
+				var tape: Vector2 = ctx.get("size", Vector2(66, 30))
+				ctx["size"] = Vector2(maxf(tape.x, 66.0), maxf(tape.y, 30.0))
+				ctx["label"] = TranslationServer.translate("SHIELD")
+				fp = FxStickerSlap.play(ctx, self, false, &"shield")
+			K_HEALTH:
+				ctx["at"] = center
+				ctx["from"] = center
+				ctx.erase("poly")
+				fp = ImpactPunch.play(&"health_change", ctx, self)
+			K_SHATTER:
+				var ap: Dictionary = b["apply"]
+				var ev: StringName = &"shatter_wall" if ap.has("wall") else (&"shatter_plank" if ap.has("pw") else &"shatter_seal")
+				fp = GlassShatter.play(ev, ctx, self)
+			K_BLOCK:
+				if int((b["apply"] as Dictionary).get("guard", 1)) == 0:
+					var sz: Vector2 = ctx.get("size", Vector2(64, 30))
+					var at: Vector2 = _spot(int(b["tgt"]), String(b["id"]), String(b["word"]))
+					ctx["poly"] = PackedVector2Array([at - sz * 0.5, at + Vector2(sz.x, -sz.y) * 0.5, at + sz * 0.5,
+						at + Vector2(-sz.x, sz.y) * 0.5])
+					ctx["at"] = at
+					ctx["holo"] = false
+					fp = GlassShatter.play(&"block_break", ctx, self)
+			K_TAKE_US:
+				# FX5-2 (#19 / #59): our bits rise from the hub like water until the wedge is ours (the board lands at the end)
+				ctx["hub"] = center
+				ctx["ink"] = DefaceLook.shared().vinyl_ours
+				fp = FxFamCodeBits.play(&"take_us", ctx, self)
+			K_TAKE_CORP, K_FLASH:
+				var look: DefaceLook = DefaceLook.shared()
+				ctx["from"] = center
+				if kd == K_TAKE_CORP and int(b.get("tgt", -1)) >= 0:
+					# FX5-2 (#19 / #85): the corp comes in from the rim toward the hub, leaving its own colour
+					var k: Dictionary = (view.get_script() as Script).get_script_constant_map()
+					ctx["from"] = view.call("seg_point", int(b["tgt"]), float(k["R_OUT"]) + 40.0)
+				ctx["poly_color"] = look.enamel_corp
+				if kd == K_TAKE_CORP:
+					ctx["was_color"] = look.vinyl_ours
+				fp = HoloGlitch.play(&"take_corp" if kd == K_TAKE_CORP else &"corp_special_flash", ctx, self)
+		b["fx_on"] = fp != null
+
+
+## FX3-C seam: the END TURN spin's curve is the ratchet's (WheelRatchet: a hop per slot, landed by 300 ms, then held
+## on the slot); its pawl, ticks and thunk play once as the beat starts (they do not drive the wheel: this does). The
+## curve is the same with motion off (only the player is skipped).
+func _ratchet_off(b: Dictionary) -> float:
+	var amt: float = float(b["amt"])
+	if not b.has("ratchet"):
+		var ev: StringName = &"spin2" if (b["apply"] as Dictionary).has("rot_add") else &"spin"
+		var k: Dictionary = (view.get_script() as Script).get_script_constant_map() if view != null else {}
+		var ctx: Dictionary = {"seed": hash(["spin", int(b["k"]), amt, float(b["t0"])]), "amt": amt,
+			"budget": float(b["dur"]), "center": k.get("CENTER", Vector2.ZERO), "r_out": k.get("R_OUT", 0.0),
+			"slot_deg": k.get("SLOT_DEG", 30.0), "shake": FxFightCtx.shake_of(view) if view != null else null}
+		b["ratchet"] = WheelRatchet.plan(ev, ctx)
+		if view != null:
+			WheelRatchet.play(ev, ctx, self)
+	var p: Dictionary = b["ratchet"]
+	if p.is_empty():
+		return amt * CityZoomMotion.eased(_u(b), Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
+	return WheelRatchet.spin_off(p, _u(b) * float(b["dur"]), amt)
 
 
 func _land_to(t: float) -> void:
@@ -479,6 +558,8 @@ func _land_to(t: float) -> void:
 		if float(b["t0"]) + float(b["dur"]) * float(LAND[String(b["kind"])]) > t:
 			break
 		land(now, b, replay.trace)
+		if String(b["kind"]) == K_STATUS and String(b.get("id", "")) == DefaceMarks.ST_BLOCK and int(b["amt"]) > 0 and view != null 				and is_instance_valid(view):
+			view.call("fx3a_block", int(b["tgt"]), String(b.get("word", "")), _look.status_color(DefaceMarks.ST_BLOCK, "buff"))  # FX3-A seam
 		if int(b["k"]) >= 0:
 			replay.at = int(b["k"]) + 1
 		if String(b["kind"]) == K_SPIN and view != null and is_instance_valid(view):
@@ -554,6 +635,8 @@ func _draw() -> void:
 		return
 	for b in _active():
 		var u: float = _u(b)
+		if bool(b.get("fx_on", false)):
+			continue  # FX3-C: the family draws it
 		match String(b["kind"]):
 			K_ATTACK:
 				_draw_attack(b, u)

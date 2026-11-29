@@ -165,7 +165,7 @@ func _rebuild() -> void:
 	# SC7a: a new hand drawn flips the page: the old page's pixels are taken before its nodes go
 	var still: Image = _page_still(s)
 	for ch in get_children():
-		if ch != _pencil and ch != _commit and ch != _flip and ch != _cine and not (ch is BFightPlay):  # PSA1: a playback frees itself
+		if ch != _pencil and ch != _commit and ch != _flip and ch != _cine and not (ch is BFightPlay) and not (ch is FxPlayer):  # PSA1 / FX1a: they free themselves
 			bury(ch)
 	_faces.clear()
 	_page = null
@@ -636,6 +636,10 @@ func nudge(dir: int) -> void:
 	_carry_override = Vector2.INF
 	intent.emit("play:%d@%s" % [hi, "+1" if dir > 0 else "-1"])
 	_pending_dissolve = {}
+	# FX3-C seam: the board already shows the nudged wheel; it ratchets over from where it was (one hop, tick, thunk)
+	var fd: float = float(dir)
+	WheelRatchet.play(&"nudge", {"seed": hash(["nudge", hi, dir]), "amt": fd, "center": CENTER, "r_out": R_OUT,
+		"slot_deg": SLOT_DEG, "shake": self, "turn": func(off: float) -> void: set_spin_off(off - fd)}, self)
 
 
 ## True when the carried sticker is over the wheel's drop zone (a sticker without an aim plays there).
@@ -715,7 +719,10 @@ func _commit_pressed() -> void:
 		_end_replay()
 		return
 	_committing = true
-	intent.emit(TakeoverSession.MOVE_END)
+	# FX5-1 (#71): the SEND IT sticker peels from its top-right corner, slaps on the wheel core and dissolves into code
+	# bits; then the SEND IT sequence runs. Motion off: at once.
+	FxFamPressIn.send_it({"seed": 1, "press": _commit, "at": _commit.position + _commit.size * 0.5, "size": _commit.size,
+		"core": CENTER, "shake": _wheel}, self, func() -> void: intent.emit(TakeoverSession.MOVE_END))
 
 
 ## The fight the wheel shows: the one before COMMIT while the replay runs, else the fight now.
@@ -1178,11 +1185,13 @@ func press_card(hi: int) -> void:
 	var c: TakeoverCardState = s.deck.hand[hi]
 	var w: Dictionary = fs.why_not(c)
 	if not w.is_empty():
+		_fx3a_refuse(&"card", hi)
 		return
 	var d: BCardData = fs.C.card(c.k)
 	if TakeoverSession.TARGETED.has(d.target):
 		if hover >= 0 and fs.can_target(c, hover):
 			held = -1
+			_fx_card(hi, hover)
 			intent.emit("play:%d@%d" % [hi, hover])
 			return
 		held = -1 if held == hi else hi
@@ -1194,7 +1203,44 @@ func press_card(hi: int) -> void:
 		_rebuild()
 		return
 	held = -1
+	_fx_card(hi, -1)
 	intent.emit("play:%d" % hi)
+
+
+## FX4 seam (ART-FX1, code_bits card_play): hand sticker `hi` lifts off its card, slaps down on wedge `i` (-1: the
+## hub) and decompiles into code bits that sink into it; the board already shows the result. Motion off: nothing plays.
+func _fx_card(hi: int, i: int) -> void:
+	FxFamCodeBits.play(&"card_play", FxFightCtx.of_card(self, hi, i), self, &"", true)
+
+
+## FX3-A seam: a refused card (`what` = &"card", `i` = hand index) or wedge (&"wedge", `i` = wedge): the pink pen X over it
+## (FxRefuse, whisper, nothing moves). Motion off: nothing plays and the refusal shows as before.
+func _fx3a_refuse(what: StringName, i: int) -> void:
+	var k: Dictionary = (get_script() as Script).get_script_constant_map()
+	var ctx: Dictionary = {"seed": hash([String(what), i, fs.s.turn])}
+	if what == &"card":
+		var card: Control = find_child("Card_%d" % i, true, false) as Control
+		if card == null:
+			return
+		var r := Rect2(card.get_global_rect().position - get_global_rect().position, card.get_global_rect().size)
+		ctx["at"] = r.get_center()
+		ctx["poly"] = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+	else:
+		ctx["at"] = seg_point(i, (float(k["R_IN"]) + float(k["R_OUT"])) * 0.5)
+		ctx["poly"] = wedge_poly(i, float(k["R_IN"]), float(k["R_OUT"]))
+	FxRefuse.play(ctx, self, false, what)
+
+
+## FX3-A seam: a BLOCK sticker lands on wedge `i` (the status gain's landing): the sticker_slap `block` drop, the wheel layer
+## (never this view: shaking the view blanked the FX layer for a frame) taking the 2 px shake. Colour: the owner's.
+func fx3a_block(i: int, word: String, color: Color) -> void:
+	var k: Dictionary = (get_script() as Script).get_script_constant_map()
+	var chord: float = 2.0 * (float(k["R_IN"]) + float(k["R_OUT"])) * 0.5 * sin(deg_to_rad(float(k["SLOT_DEG"])) * 0.5)
+	var ctx: Dictionary = {"seed": hash(["block", i, fs.s.turn]), "label": word, "poly_color": color, "accent": color,
+		"at": seg_point(i, (float(k["R_IN"]) + float(k["R_OUT"])) * 0.5),
+		"size": Vector2(maxf(chord * 0.9, 66.0), maxf((float(k["R_OUT"]) - float(k["R_IN"])) * 0.35, 30.0)), "shake": _wheel,
+		"poly": wedge_poly(i, float(k["R_IN"]), float(k["R_OUT"])), "center": CENTER}  # FX5-1 (#3, #8): the crystal first
+	FxStickerSlap.play(ctx, self, false, &"block")
 
 
 ## A click on wedge `i`: the held program runs there, or the reason it cannot is shown.
@@ -1207,9 +1253,11 @@ func click_wedge(i: int) -> void:
 	var c: TakeoverCardState = fs.s.deck.hand[held]
 	var w: Dictionary = fs.target_why(c, i)
 	if not w.is_empty():
+		_fx3a_refuse(&"wedge", i)
 		return
 	var hi: int = held
 	held = -1
+	_fx_card(hi, i)
 	intent.emit("play:%d@%d" % [hi, i])
 
 

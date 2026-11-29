@@ -143,6 +143,7 @@ func _run() -> void:
 	var vs := Vector2(sv._city.size)
 	var n: int = lot.spans.size()
 	print("PZ2BCAP columns %s parts %d hidden %d rects %d" % [str(sv.run["columns"]), lot.parts, (lot.get("_hidden") as Array).size(), sv._rects.size()])
+	_map_dump(sv, String(pick["site"]))
 	lot.set_window(Vector2i(0, n - 1), "over")
 	_frame_on(sv, CityNetrunLot.overview_cam(lot.cfg, lot.frame, rooms, lot.spans, vs))
 	await _shot("over")
@@ -160,6 +161,28 @@ func _run() -> void:
 		print("PZ2T ", ln)
 	await _frames(5)
 	get_tree().quit()
+
+
+## PZ2E: prints the stretch for the sheet's top-down map (one PZ2EMAP JSON line): the run's lots (street cell, frontage
+## floors, open), the end lot, and every room's layer, lot, sub-column, x along (lots), storey / under.
+func _map_dump(sv: StreetView, site: String) -> void:
+	var s: StreetState = game.gs.c.street
+	var bm: BCityMap = game.gs.city
+	if s == null or bm == null:
+		return
+	var lots: Array = []
+	for fe: Dictionary in sv.run.get("frontage", []):
+		lots.append({"floors": int(fe.get("floors", 0)), "open": String(fe.get("open_kind", "")), "drawn": bool(fe.get("drawn", false))})
+	var rooms: Array = []
+	for layer: Array in s.layers:
+		for nd in layer:
+			var rec: Dictionary = bm.room_lot(site, s, (nd as StreetNodeState).id)
+			rooms.append({"id": nd.id, "row": nd.row, "layer": int(rec.get("layer", -1)), "lot": int(rec.get("column", -1)), "sub": int(rec.get("sub", 0)),
+				"x": float(rec.get("x_along_bu", 0.0)) / maxf(bm.lot_bu, 0.001), "storey": int(rec.get("storey", 0)),
+				"under": bool(rec.get("underground", false)), "end": rec.has("end"), "links": nd.links})
+	var raw: Dictionary = bm.run_of(site, s.layers.size(), BCityMap.web_of(s))
+	print("PZ2EMAP " + JSON.stringify({"seed": campaign_seed, "lot_m": bm.lot_bu * bm.m_per_bu, "lots": lots, "columns": sv.run.get("columns", []),
+		"end_i": int(BStreetRun.final_columns(raw, 1)["end_i"]), "layers": s.layers.size(), "rooms": rooms}))
 
 
 ## PZ2C: prints the window box (px) of the street's first room that has a rect (layer 0 first; the sheet crops it from the

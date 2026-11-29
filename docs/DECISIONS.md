@@ -17363,3 +17363,222 @@ Round PZ2L (branch art/pz2-look, base 3a88625ec). Brief docs/handoff/art_pz2/bri
 - Sheet D:/rc_tmp/critic/world/pz2l/pz2l_sheet.png (seeds 7, 11, 5: plate | PZ2D focus | PZ2L overview | focus 1-2 | 3-4).
   Flag off: seed 7 plate vs PZ2D's, mean abs diff < 0.7 / 255 (frame noise). All changes are commits on this branch (no
   build-owned view touched; city_view_3d.set_lot_band gained a `haze` argument).
+
+## 2026-11-28 Designer: netrun spacing (shorter stretch, no shared columns)
+Designer 2026-11-28 (to the art-pass session on its PZ2L sheet, relayed to build): "So the room size seems fine, but we are having issues
+with the spacing making it hard to read. Then I suggest we adjust our netrun start point to be closer to the end point so each room is not
+as far apart. Also I don't think each netrun room needs to be aligned in the same columns."
+Ruling: room size stays; the netrun stretch is shorter (it starts nearer the target) so rooms sit closer together; rooms no longer share
+columns: each sits in its real building on the stretch. Supersedes "one lot per netrun column" (2026-11-28 final-stretch default).
+Built in PZ2E (layout, build); art-pass re-frames its PZ2L look pass on top (art/pz2-look held until then).
+### FX1a (2026-11-28): combat effects language + four key events (ART-FX1; designer 2026-11-28 "higher quality animations and effects")
+- **Kit.** `FxKit.play(event_id, ctx, host[, own_input]) -> FxPlayer` (null = motion off: the caller shows the end state). Pure plan
+  `FxKit.plan(id, ctx)`; clocks `body_t` (frozen by the hit-stop) / real; `shake_at`, `body_offset`, `drawn_u` (drawn media step "on
+  twos", 12 fps, with a line boil). Effect set (FxDrawKit): spray_burst, pen_slash, scribble, sticker_slap, sticker_peel, bits_shatter,
+  ink_stamp, paper_tear, glow_pop, plus lunge and poly_flash bodies. Context from the real view: FxFightCtx.of_beat / of_card.
+- **Config.** content/config/fx/fx_combat.tres (FxConfigData): weight tiers fx_whisper / fx_beat / fx_punch / fx_moment (the
+  ANIMATION_PHILOSOPHY draft's caps: length, hit-stop, shake px + settle time, debris, drawn fps, boil) and per event the anticipation /
+  hit-stop / impact / settle ms, phase easings, shake px / Hz / decay and its effects. Ids carry `fx_` (ContentRegistry ids are global).
+  Approved philosophy numbers swap in there without code. The tier table supersedes VfxTier's 2 / 4 px shake caps for these events
+  (Punch 8 px, hit-stop 80 ms): Q for the designer with the philosophy approval.
+- **Budget (never lengthens a step).** Each event fits its step's ui_motion seconds at the current speed and the seconds the SEND IT
+  schedule gave the beat (psa1_overlap 0.45, psa1_budget 3.0 squeeze it further): attack 0.55 s (psa1_attack: 150 + 60 hit-stop + 110
+  + 230 ms), hit 0.30 (psa1_hit: 50 + 50 + 80 + 120), shield 0.30 of 0.45 (psa1_shield; Beat cap 300 ms), shatter 0.40 (psa1_shatter:
+  70 + 60 + 100 + 170), card play 0.30 (card_slap_ring, unused until now: 90 + 0 + 50 + 160). Tiers: attack / hit / shatter Punch,
+  shield / card play Beat. Skip: one press completes (MotionSkip; passive under BFightPlay, own input for the card play); the shaken
+  view always goes home. Seeds: hash of the beat (kind, src, tgt, trace index) or the card (hand index, target).
+- **Seams (not applied; build wires them):** docs/handoff/art_fx1/FX1a_seams.patch: BFightPlay starts the kit for attack / hit /
+  shield / shatter beats (its own drawing steps aside), BFightView slaps the card on press_card / click_wedge before the intent and
+  keeps FxPlayer children across a rebuild. Captures D:/rc_tmp/critic/fx/fx1a/ (lab tools/art_pipeline/fx_lab/, fx_capture.py).
+- Open: block (CB30.7) and the other PSA1 kinds keep today's drawing; the shield tape is paper for every side (corp seals could go
+  holo per the philosophy's "corp moves like holograms": designer).
+
+### FX1b (2026-11-28): approved philosophy into the kit + designer fixes on attack, shatter, card play (ART-FX1)
+- **One source of caps.** FxTierData maps to VfxTier (Whisper T1, Beat T2, Punch T3, Moment T4) and reads its shake / hit-stop caps
+  and the screen-wide rule from it; fx_combat.tres keeps the timings, settle, debris, drawn fps. VfxTier raised to the approved table:
+  MAX_SHAKE_PX T3 4 -> 8, T4 0 -> 14; hit-stop now MAX_HIT_STOP_MS [0, 0, 0, 80, 120] (frames = ms at 60 fps: T3 3 -> 4 frames,
+  T4 0 -> 7, T2 2 -> 0, which nothing used). No line boil: drawn media are laid at 12 fps with a seeded imperfect line, then still.
+- **Attack** drops the pen line along the strike path; the wedge slam, flash, glow, spray and bits stay.
+- **Shatter** = glass_shatter over the whole wedge: tint, sweeping sheen, bright edge through the wind-up; a jagged seeded crack at
+  the contact; the halves part and dissolve into bits (corp wedge: holo shards in the corp colour, scan-lined, flickering, floating;
+  ours: paper and ink, falling). 0.40 s. ctx gains holo / poly_color (FxFightCtx).
+- **Card play**: the sticker lifts off its card and slaps down 15 % of the way (just off its card) to where the program acts (FxFightCtx.SLAP_SHARE; the
+  designer's "stream to where the program acts" needs a path), holds, then decompiles into acid cells that flip to 0 / 1 glyphs and
+  stream (front first, bowed paths) to the target wedge or the hub. The play keeps its 0.30 s; the bits run on by psa1_overlap (0.45
+  of the budget: FxEventData.overlap_motion, plan `end`). Captures D:/rc_tmp/critic/fx/fx1b/ (today | FX1a | FX1b; the FX1a kit
+  is checked out from f8f0192b5 for its column, fx_capture.py).
+- 2026-11-28 ART-FX3-A (combat): batch A finalized per VERDICTS. sticker_slap = A drop (+ B's gloss sweep, one lifted corner, six impact
+  lines that start outside the tag), stamp_thunk = A thunk (+ wet rim speckle with satellite specks, word misregistered inside the print,
+  faint small block, lift-off one frame shorter), peel_away = A corner-flick (+ torn paper-fibre fold edge, no residue, dotted trajectory
+  held to the last frame, one ghost on the 200 ms expiry), refuse = B pen X (thin pink strokes on twos, uneven, small and shoved to one side
+  so name and number read, 70 ms hold, smear wipe). Losing FX2 variants removed (ids *_b / *_c in git history 0def9b80e). One FxEventData per
+  event in content/config/fx/families/<family>.tres (generator fx2a_make_tres.py): sticker_slap 11, stamp_thunk 12, peel_away 8, refuse 8
+  (status stamps guard / mark / virus are triage "good, keep": left as they are). Known bug (a shaken BFightView blanked the FX layer one
+  frame at contact): reproduced in the lab; shaking the view's `_wheel` layer instead (the FX layer is a sibling) removes it, so the seam
+  passes ctx.shake = view._wheel (FxFightCtx.of_beat's `view` shake is the core's; reported). Captures D:/rc_tmp/critic/fx/fx3/ (manifest_a.tsv).
+
+### FX2-B (2026-11-28): three options each for pen_draw_on, code_bits, number_pop, press_in (ART-FX2, designer "per family")
+- **Families as config.** Each family is `scripts/ui/kit/fx/families/<family>.gd` (FxFamPenDrawOn, FxFamCodeBits, FxFamNumberPop,
+  FxFamPressIn) reading `content/config/fx/families/<family>.tres`, an FxFamilyData: `variant` (a / b / c, the option in use) and one
+  FxEventData per event and option (id fx_<family>_<event>_<v>). New shared batch-B pieces in the same folder: FxFamilyData (data only,
+  so content tools load it without the motion kit), FxFamPrims (plans an option with FxKit's own timing: tier caps, budget fit,
+  hit-stop, shake, drawn frames on twos; frames are plain draw primitives a test can check) and FxFamPlayer (plays a plan on a view,
+  MotionSkip, the shaken and pressed nodes put back). No FxKit / FxDrawKit / VfxTier / fx_combat.tres change.
+  Generator: tools/art_pipeline/fx_lab/families/gen_family_tres.py. Budgets reuse existing ui_motion entries (no new ids):
+  raid_route_write / site_outline_draw (pen), card_slap_ring + psa1_overlap / ram_gain_bits (bits), node_damage_number / number_roll
+  (numbers), sticker_slap / press_dip (press: SEND IT Punch 0.33 s inside the sticker slap's 0.45 s, chip Whisper 90 ms).
+- **code_bits** follows the designer's card-play note (2026-11-28): the sticker is carried to the target wedge (or the hub) and
+  slapped down ON it, then dissolves there; every option's bits land inside the target wedge (test).
+- **Options** (notes and sheets D:/rc_tmp/critic/fx/fx2/<family>/): pen_draw_on A wax china-marker, B felt marker with pen lifts,
+  C ballpoint build-up; code_bits A decompile and sink, B scan to rows, C burst / hang / rush; number_pop A ink stamp thunk, B
+  grease-pen rewrite, C flip counter; press_in A sticker slap, B keycap travel, C ink stamp. Lab: fam_lab.tscn on the real fight,
+  fam_capture.py. All default to `a` until the critic panel picks.
+- Open (for build): the seams (BFightView / BFightPlay / raid views call `<Family>.play(event, ctx, host)`; a view hides its own
+  label under a number_pop) are not applied here. A core hook `FxKit.plan_event(e, ctx)` would let FxFamPrims drop its config swap.
+
+### FX3-B (2026-11-28): batch B finalized (ART-FX3)
+- pen_draw_on, code_bits, number_pop, press_in: option A is the only variant left (VERDICTS Batch B fixes applied; losers' ids and notes in docs/handoff/art_fx1/families/<family>.md). Events: pen 11, code_bits 6, number_pop 8, press_in 6 (31), each with tier, budget, ink and timing in content/config/fx/families/<family>.tres (generator gen_family_tres.py). Card play: the sticker holds on the target wedge for the whole 300 ms and the bits run in the 135 ms overlap. number_pop whole <= 250 ms, new number whole by 130 ms. Interpretation: "ring overshoot hidden in the held frame" = the tail stays in the held mark. GIFs and manifest: D:/rc_tmp/critic/fx/fx3/ (manifest_b.tsv); seams: docs/handoff/art_fx1/FX3_b_seams.patch.
+
+### FX3-C (2026-11-28): batch C finalized (ART-FX3; VERDICTS "Batch C")
+- glass_shatter A (FX1b split): crack a frame early, halves gone by 0.4 of the split (~170 ms after the contact), bits 2-2.5 px
+  dead by the end; ours is a tape-and-paper cover that tears (never glass), the corp's stays holo glass. Kept at Punch (triage
+  said Beat for plank / seal, but the approved FX1b look has a 60 ms stop and runs 400 ms > Beat's 300). Events: shatter_plank,
+  shatter_seal, shatter_wall, block_break.
+- impact_punch A (FX1b slam): the soft glow_pop is replaced by `ink_burst` (a die-cut damage-ink burst, cut off whole, sat back
+  along the strike off the number); pink wash ends by 400 ms. Events: attack, hit, health_change, hq_damage. Kept as is:
+  hq_integrity_damage (raid triage "keep").
+- holo_glitch A scan wipe + B's corp-colour blocks riding the front; shreds peel as it passes; the last fade_share (100 ms on a
+  take) holds the clean end state; one-step tear at the contact; ctx.reveal makes it a wipe out. Ten events (seams patch). The
+  raid wipes are a Beat that covers the screen: the transition itself (no stop, no shake) is the break.
+- wheel_ratchet A per-slot hop: lands exactly by 300 ms (no overshoot), a hard-edged tick per slot, C's thunk ring drawn by the
+  ratchet on the real clock (an ink_stamp on twos in an 80 ms settle never shows). BFightPlay K_SPIN reads the curve (seam).
+- FxFamilyOptions holds one event per game event (family, variant, events; FX4 unifies with A / B / E). Stand-in budgets and
+  missing hooks: docs/handoff/art_fx1/FX3_c_seams.patch. Open for FX4: the FX layer blanks for 1-3 frames at the contact
+  (FxPlayer, punch list), so the hit's flash first shows ~130 ms in.
+
+### FX3-D (2026-11-28): world effects finalized on the raid city (world_kill_burst, world_spawn_tracer, place_snap; ART-FX1)
+- **Winners default, losers removed** (critic VERDICTS "Batch D"): each family .tres holds one option (A) and one WorldFxEventData
+  row per event (tier, owner role corp / ours / damage, pen role, pieces left out, ring / shake overrides, hit-stop, the triage note).
+  Kit code for the losers (light column, closing ring, chevron / strike ring / dashed pen) is gone; history in the family headers.
+- **Kill** = spark pop, bigger and brighter, a warm roof light for ~2 frames (a second wide OmniLight high over the spot), a larger
+  scorch, the X drawn early so it holds ~150 ms longer (178 -> 335 ms), C's ring at 0.3 under the sparks. Corp kill in the corp's
+  colour with our yellow X; our crew down / a breach in damage pink; a broken barricade adds lit debris and dust.
+- **Spawn / snipe** (orchestrator's blend): A's lit pod drop + a corp-colour roof pulse; C's telegraph kept as a corp-colour light
+  sight that draws on through the wind-up, never red pen (no new red; the pen is the player's own mark); wider tracer; the hit
+  flash lights the target. No world_spawn_tracer event carries a pen.
+- **Place** (orchestrator's blend): A's squash with 1.5x dust; C's hand-drawn ring in acid (not the planning yellow) closes on the
+  110 ms landing with B's acid down-light; no 300 ms wind-up. A lift plays whisper-light (down-light and ring only).
+- **Hit-stop on the playback clock**: a kill (50 ms), barricade broken (60), crew death (80) hold BRaidView's playback clock (held to
+  the tier's cap; budget = the tick + its hold). It lives in the view seam (docs/handoff/art_fx1/FX3_D_seams.patch), not in the
+  effect views. Cues come from the round record by WorldFxRaidCues (pure, ordered, seeded; at most 4 of one event per tick).
+- Choices: barricade_damage plays at beat caps (triage W) so the 2 px shake it asks for survives; snipes at a decoy draw nothing.
+- Missing hook: crew_death (the raid resolver records no crew death); its GIF is a lab stand-in on our post.
+
+### FX2-E (2026-11-28): panel_drop, notebook_open, moment_outcome, three options each (ART-FX1 FX2)
+- Schema (minimal, new files only): FxFamilyOptions (scripts/ui/kit/fx/families/fx_family_options.gd: family, variant A/B/C,
+  options = three FxEventData read as the family's own parts) and FxFamilyPlayer (fx_family_player.gd: the clock fitted to the
+  budget, tier caps and speed; shake home; MotionSkip). Configs content/config/fx/families/<family>.tres. No FxKit change.
+- Budgets reuse ui_motion entries: panel_drop -> `panel_drop` (0.22 s, Beat), notebook_open -> `page_flip` (0.55 s),
+  moment_outcome -> `combat_end_hold` (held to the Moment's 1.2 s).
+- Break (philosophy "Breaking the defaults"): notebook_open is two Beats in a row (slide up, then the flip, designer spec
+  2026-11-28 item 2.4), so its cap is 2 x the Beat's 300 ms; each beat stays inside one Beat.
+- moment_outcome is once per screen (designer 5A): a second Moment on the same host is refused (end state) until
+  `FxMomentOutcome.clear_screen(host)` (a view rebuilt for a new screen calls it).
+- The notebook draws from stills (the ClosedNotebook cover, the spread's two pages) like PageFlip; the caller shows the real
+  book at the end. Captures D:/rc_tmp/critic/fx/fx2/<family>/ (fam_e_lab on the real map, fam_e_capture.py).
+
+### FX3-E (2026-11-28): panel_drop, notebook_open, moment_outcome finalized (ART-FX1 FX3)
+- Winners (VERDICTS Batch E, orchestrator blends): panel_drop = tape drop (torn masking tape with a toothed edge and fibres, paper / kraft slips only; glass panels and the glass_panel event get no drop and keep glass_panel_enter; no flecks); notebook_open = the designer-spec splay (parked, slide up, 60 ms park, two-page splay; close = reverse) plus a pink spine fleck, one 3 px settle and the spine shadow held 33 ms before the spread lights (no crumbs, no page fan); moment_outcome = ink stamp, whole word at once with B's stencil-spray print (offset passes, speckle, cap blobs, drips), owner colour, thin edge band instead of the full-screen wash, everything cleared together, outcome Moments 1.0 s. Losing options' code removed (ids panel_drop B/C, notebook_open B/C, moment_outcome B/C).
+- Schema (new file): FxFamilyEvents extends FxFamilyOptions (`events`: one FxEventData per event, `event(id)`, falls back to the default). Events: panel_drop 10 (toast_note, hq_result_toast, menu_toggle, menu_open, map_door, work_order_unfold, rows_rise_in, map_beacon_pop, sign_warmup, glass_panel), notebook_open 6 (roster, slap_stack, archive_door, page_turn, archive_tab, sheet_back), moment_outcome 5 (combat_loss, raid_held, raid_lost, level_up, campaign_end). Budgets reuse panel_drop / page_flip / combat_end_hold; no ui_motion change. A page turn is one Beat; the books are two.
+- Left as they are (triage keep/good): heat_up_band_crossing, panel enters, transition_out_loss/won. Seam: FxESeams (one call per family) + docs/handoff/art_fx1/FX3_E_seams.patch. GIFs D:/rc_tmp/critic/fx/fx3/ (manifest_e.tsv).
+
+### FX4 (2026-11-28): the five family batches integrated (ART-FX1 FX4; VERDICTS "Integration punch list")
+- One set of family classes: FxFamilyData {family, variant, events} is the config of every 2D family (ids
+  `<family>_<event>`, the default first; FxFamilyOptions / FxFamilyEvents removed, the .tres normalized by
+  tools/art_pipeline/fx_lab/families/fx4_unify_tres.py, which also follows the batch generators). FxPlayer is the one
+  player (FxFamPlayer / FxFamilyPlayer removed): FxKit.plan_event / play_event / play_plan are the core hooks and the
+  family-kind play hook is draw_fn (kinds FxDrawKit does not know), frame_fn (FxFamPrims primitives), pose_fn
+  (ctx.press), plus _setup / _pose / _rest / shake_offset for the families that move real pieces. FxFamPrims is the one
+  prims file (batch E's timeline helpers moved in; `drawn(u, len, fps)` is `stepped`). The 3D families keep world_fx_*.
+  No FxKit.use_config swap or draw-signal hack is left in the families.
+- Shake: FxFightCtx.shake_of(view) = the view's `_wheel`; FxPlayer swaps any shake target that holds it for that
+  target's `_wheel` (shaking the node the FX layer lives under blanked it for a frame). The stamp shakes play again.
+- Punch list: pen ring overshoot tail hidden once the mark holds; code_bits glyphs never under 14 px; of_card at = to and
+  poly = the target wedge (card play is code_bits card_play); number_pop on hit beats with hp before / after (seam);
+  K_SPIN on the ratchet curve (seam); unit_status / barricade_damage bigger with their ground ring, lift_piece brighter
+  (faint under the board chips / on the blue plan view: 3D cannot draw over the 2D chips, so contrast instead).
+  E's timeline now comes from FxKit.plan_event (same numbers at speed 1; at 2x / 4x the budget fit is FxKit's).
+- docs/handoff/art_fx1/FX_seams.patch: the one seam patch for build (applies on origin/port-campaign-b b6ff8ded2), its
+  header lists every call site and the resolver hooks build must add (crew_death, status expiry, seal / BULWARK /
+  FIREWALL stops, countdowns, ...). Review media: D:/rc_tmp/critic/fx/review/<family>/<event>.webp + .png and
+  index.json (animated WebP from the lab's frames, Pillow; ffmpeg is not installed, so no MP4).
+
+### FX5-1 (2026-11-28): designer reel notes round 1, combat wheel families (ART-FX1 FX5; FEEDBACK_R1.md)
+- Attack (#1): impact_punch `orbit_ram`: the attacking wedge lifts off the wheel, swings round the hub (the short way)
+  into its target, rams in RAM_INTO of a wedge, springs home; burst and spray land on the target's number (#81, #82:
+  FxFightCtx.of_beat adds `center` and `num_at`). Shield / BLOCK (#3, #8): sticker_slap `shield` and `block` grow a
+  crystal first (blue / clear bits rise from the hub, clear glass, one sheen) and the sticker drops once the glass is set
+  (budget stand-in `shield_hex`, tier punch). K_SHIELD beats play sticker_slap `shield` (FX5_1_seams.patch).
+- No motion lines, paper reaction, sparks or tear lines on stickers and presses (ss_lines and press_in's flash / shadow /
+  peel / ticks removed; the press release has no overshoot). SEND IT (#71): FxFamPressIn.send_it peels its top-right
+  corner, flies to the wheel core, slaps, hides it while FxFamCodeBits `dissolve` (FX5-2) dissolves it on the core, then calls
+  back: the view emits MOVE_END from that callback (seam), so the SEND IT sequence runs after the dissolve.
+- Removed: sticker_slap retaken (now pen_draw_on `retaken`, a green oval), stamp_thunk taken / saved, refuse
+  nothing_picked. stamp_thunk has no rubber block (#18); TURN stamps over the core (#29, caller's `at`); refuse's X covers
+  a box piece corner to corner and sits centred on a wedge (#39, #40). Pen: ring is an oval holding most of the wedge
+  (#48); wheel routes run radially when ctx.center is given (#46). double_activation (#98): `double_fire`, two pulses on
+  the wedge and an x2 stamp on the second (budget stand-in psa1_attack until build adds an entry).
+- Raid outcome voice (designer, supersedes #22): both are the corp speaking: STILL AT LARGE (we held) and TARGET
+  CAPTURED (we lost), the corp's holo print (stamp_thunk `st_holo`; moment_outcome part `holo`, owner colour the corp's).
+  NEEDS strings for build: STILL AT LARGE, TARGET CAPTURED, x2 (lab labels only here). Config edits are scripted in
+  tools/art_pipeline/fx_lab/families/fx5_tres_edit.py.
+
+- **FX-SHIP (2026-11-28, ART-FX1).** The designer approved shipping the effects ("Ship to build"). art/fx4 now holds art/fx5-1 (with
+  fx5-2 and the round-2 FX6) and art/fx5-3 merged, no conflicts. One seam patch for build: `docs/handoff/art_fx1/FX_ship_seams.patch` =
+  FX_seams + FX5_1 + FX5_2 + FX5_3 in sequence on port-campaign-b @ 2abbe69e6 (FX5_2 needs `git apply -C1`; it is exported already
+  merged), five files. Raid world effects are left out (the whole b_raid_view.gd set of FX_seams: world_kill_burst / world_spawn_tracer /
+  place_snap, the playback-clock hit-stop) because the designer paused raid FX; the header lists them, the strings (STILL AT LARGE,
+  TARGET CAPTURED, CAPTURED, x2) and the hooks build must add.
+
+### 2026-11-28 ART-FX1 shipped to build (designer "Ship to build")
+Designer 2026-11-28 approved the combat / HUD / notebook effects reel to ship (art-pass, art/fx4 298e62198; philosophy:
+docs/handoff/art_fx1/ANIMATION_PHILOSOPHY.md; notes FEEDBACK_R1.md; reel https://claude.ai/artifact/AUcYshqwcMadzWbbyJzt2E). Merged + FX_ship_seams
+applied. Raid FX stay out (paused). Build follow-up FXW1: strings (STILL AT LARGE, TARGET CAPTURED, CAPTURED, x2), HUD credits / crew / heat
+change hooks, crew_death, resolver events for seal / BULWARK / FIREWALL stops and countdowns (rules), notebook page turns (FxESeams).
+
+### 2026-11-28 Overnight run (designer: "heading to bed, please progress what you can")
+Plan: docs/handoff/OVERNIGHT_2026-11-28.md (PZ2E -> FXW1 -> PHB1 -> PCW1 -> PZ2 S6-S7; one agent at a time; defaults logged as "OVERNIGHT
+default, designer to confirm"; no push, no full suite).
+## 2026-11-28 PZ2E: shorter final stretch, layers on sub-columns of the real lots (designer "netrun spacing", flag off)
+Round pz2e (branch port-b/pz2e from port-campaign-b 2abbe69e6). Brief docs/handoff/playtest/briefs/PZ2E.md. `zr_pz2_on` stays false;
+flag off = the RC4b rooms bit for bit (place_final runs only on a final-stretch map: the legacy goldens, proto_replay included, the
+jump starts and the bots never see it). Save format unchanged.
+- Rules (items 1, 2): BStreetRun.place_final. Each run lot up to the end lot has `final_lot_slots` (4) sub-columns along its frontage,
+  `final_slot_step_lots` (0.25 = 15 m on the 60.6 m lot) apart, centred on the lot (BCityConfigData, b_city_config.tres, schema
+  smoke check). A layer takes one sub-column (one vertical line), so several layers share a lot; a sub-column's seats are the PZ2D
+  rows band at its own x: the lot's real frontage building's storeys 0-2 (never the site's own building) and the one underground
+  level (the shallowest seated of s / f / s2). Layers go back from the end lot (the end room on it) each to the first sub-column
+  that holds all its rooms (a lot too small for the layer, e.g. a cross street or open lots, is passed and stays empty): the fewest
+  lots. A lot's layers then take adjacent sub-columns placed so the widest step between two layers is the least (_justify). Inside
+  a sub-column the PZ2D share sends the last rows to the under level, the rest take the lowest band storeys, top seat down in row
+  order (ties by id): every layer one vertical line, layers strictly left to right, so PNB1 holds by construction. Deeper slots only
+  if nothing else is left (0 on 240 streets). street_run "columns" = each layer's lot (from its rooms; repeats allowed). Records
+  carry "sub"; x_along_bu = (lot + sub offset) x lot_bu.
+  Measured (campaign 7, 240 streets): lots used 8 / 8 / 8 (min / median / max) -> 2 / 3 / 7; run 485 m on every street -> 121 /
+  182 / 424 m; step between two layers median 0.25 lot (15 m), p95 1.25 lots; under 31 % (PZ2D 36 %); 0 street fallbacks, 0 short.
+  PNB1 on the real lot: 0 streets with crossed links, 0 rooms outside a building or the under band (test_pz2a_lot).
+- Lot / framings (item 3, the framings' inputs): NetrunLotSlice.stack_columns groups by (lot, sub-column); from_run returns "spans"
+  (each layer's rooms' hull, layer_spans), which CityNetrunLot.build uses instead of the column lots' spans. The focus frame is at
+  least zr_pz2_focus_min_m (92 m) wide (parked_cam's min_w_m) and the focus kit window as wide (focus_win), so two layers 15 m
+  apart keep the PZ2D room size. 30-street sample (10 each on 7, 11, 5): focus room px min 183 / median 184 (PZ2D 186 / 187) on
+  256 of 270 focus steps; the 14 steps (5 %) whose two layers stand across a passed lot (the real gap of a cross street or open
+  lots, 1.25-3.25 lots) frame rooms at min 90 / median 153 px (both layers held in frame, PZ2B camera ruling). Open below.
+- Tests: test_pz2e_stretch (new, fast: the stretch, one sub-column a layer, order, one room a seat, band, seeded, golden digest
+  tests/fixtures/pz2e/final_stretch_golden.json); test_pz2b_final_stretch (columns non-decreasing), test_pz2d_rows_band (180 px,
+  gap steps reported apart, >= 80 px), test_pz2c_lot_framing (the layer spans). The capture (pz2b_capture) prints PZ2EMAP.
+- Open for the designer: a focus step across a cross street (5 % of steps) cannot hold both layers at the room size: (a) accept the
+  smaller rooms there, (b) the focus frames the next layer alone across such a gap, (c) let a small lot take deeper under slots so
+  fewer lots are passed (measured: gaps over a lot 115 -> 96 of 1680 steps, 2.1 % of layers deep, the frames taller).
+- OVERNIGHT default, designer to confirm (PZ2E question): where two layers sit across a cross street or empty lot, the focus
+  framing accepts smaller rooms there (option a; 14 of 270 focus steps, min 90 / median 153 px). Options b (focus on the next layer alone)
+  and c (deeper under slots on small lots) stay open.

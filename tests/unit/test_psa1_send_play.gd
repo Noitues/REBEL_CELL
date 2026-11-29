@@ -128,6 +128,8 @@ func test_view_plays_and_one_press_lands_the_end_state() -> void:
 	var gs: BCampaignSession = pair[0]
 	var v: Control = pair[1]
 	_send(gs, v)
+	# FX5-1 (ART-FX1): SEND IT first peels and slaps its sticker (FxFamPressIn), then the playback starts
+	await wait_until(func() -> bool: return v.get("play") != null, 3.0)
 	var p: BFightPlay = v.get("play") as BFightPlay
 	assert_not_null(p, "SEND IT plays with motion live")
 	assert_eq(p.mouse_filter, Control.MOUSE_FILTER_STOP, "no input reaches the board mid-playback")

@@ -1,24 +1,24 @@
-# STATE city (PZ2A + PZ2B + PZ2C + PZ2D), branch port-b/pz2a
+# STATE city (PZ2A + PZ2B + PZ2C + PZ2D + PZ2E), branch port-b/pz2e (PZ2A-D on port-b/pz2a)
 
-Briefs: docs/handoff/playtest/briefs/PZ2A.md, PZ2B.md, PZ2D.md (plan PZ2_PLAN.md); PZ2C = coordinator review of the PZ2B sheet.
+Briefs: docs/handoff/playtest/briefs/PZ2A.md, PZ2B.md, PZ2D.md, PZ2E.md (plan PZ2_PLAN.md); PZ2C = coordinator review of the PZ2B sheet.
 DECISIONS "PZ2A", "2026-11-28 Designer: the netrun is the final stretch ...", "PZ2B", "PZ2C", "2026-11-28 Designer answers on
-the PZ2C sheet", "PZ2D". Temp: D:/rc_tmp/port_b/pz2a .. pz2d. Flag `zr_pz2_on` stays false.
+the PZ2C sheet", "PZ2D", "2026-11-28 Designer: netrun spacing ...", "PZ2E". Temp: D:/rc_tmp/port_b/pz2a .. pz2e. Flag `zr_pz2_on` stays false.
 
-## Done (PZ2B, PZ2C): see DECISIONS. Final-stretch rules, lot + cameras, grade, framings, window cut (focus / over).
+## Done (PZ2B, PZ2C, PZ2D): see DECISIONS. Final-stretch rules, lot + cameras, grade, framings, window cut, rows band, markers, dim, perf.
 
-## Done (PZ2D)
-- Rules: rows band (final_band_storeys 3, final_under_rooms 1, shallowest seat first, end room in band); "deep" fallback 2 %.
-- Lot: NetrunLotSlice.band_y (rooms at their real level, not the plate's box): focus room min 186 / median 187 px (30 streets).
-- Overview markers (CityNetrunLot.marker_rect via BStreetView._lot_rects, zr_pz2_marker_px); tower dim (zr_pz2_dim, shader pz2_dim).
-- Perf: CityNetrunLot.merge_static / merge_plan / mm_buffer (MultiMesh per material, panes on n3d_window_merged);
-  BStreetMotion.lot_cam. Tests: test_pz2d_rows_band, test_pz2d_lot (fast).
-- Captures: python D:/rc_tmp/port_b/pz2d/caps.py [seed,pz2,dim ...]; sheet: python D:/rc_tmp/port_b/pz2d/sheet.py
-  D:/rc_tmp/port_b/pz2d/cap D:/rc_tmp/port_b/pz2d/pz2d_sheet.png 7 7 11 5. Perf: python D:/rc_tmp/port_b/pz2d/perf.py off|on.
+## Done (PZ2E)
+- Rules: BStreetRun.place_final on sub-columns (final_lot_slots 4, final_slot_step_lots 0.25; b_city_config.tres): one layer a
+  sub-column inside the rows band, the fewest lots back from the end lot, _justify (least widest step). Records carry "sub".
+  240 streets: lots 8 -> 2 / 3 / 7 (min / median / max), 485 m -> 121 / 182 / 424 m; PNB1 0 crossings; 0 deep, 0 fallbacks.
+- Framing inputs: NetrunLotSlice.layer_spans ("spans" in from_run; CityNetrunLot.build uses them), stack_columns by (lot, sub),
+  parked_cam min_w_m = zr_pz2_focus_min_m (92 m), focus_win for the kit's focus window. Focus px 183 / 184 (non-gap steps).
+- Tests: test_pz2e_stretch (+ golden tests/fixtures/pz2e/final_stretch_golden.json), test_pz2b / pz2c / pz2d updated.
+- Captures: python D:/rc_tmp/port_b/pz2e/caps.py; sheet: python D:/rc_tmp/port_b/pz2e/sheet.py D:/rc_tmp/port_b/pz2d/cap
+  D:/rc_tmp/port_b/pz2e/cap D:/rc_tmp/port_b/pz2e/pz2e_sheet.png 7 11 5 (the capture prints PZ2EMAP for the top-down map).
 
 ## Open (next agent)
-1. "Too many instances using shader instance variables" still shows in the capture tool's back-and-forth window switches
-   (over -> focus -> over ...; 300-900 lines a run), none on the plain game path of the capture. Not the panes (merged now):
-   suspects n3d_emit's `life` (every emit part takes a slot) and the city ground's class_rough; slots of freed parts may be
-   given back late. Next: count instance-uniform parts per layer in the trace; merge emit parts whose `life` is unset.
-2. PCN1 cine still drives the camera under the lot (out of scope of PZ2D); pen / wall dissolve on 3D rooms.
-3. Look match against today's plate goes to art-pass (designer 4A).
+1. Designer Q (DECISIONS PZ2E): focus steps across a cross street (5 %) frame rooms at 90-153 px: (a) accept, (b) focus the next
+   layer alone across the gap, (c) deep slots on small lots.
+2. "Too many instances using shader instance variables" in the capture tool's window switches (PZ2D open 1).
+3. PCN1 cine still drives the camera under the lot; pen / wall dissolve on 3D rooms.
+4. Look match against today's plate: art-pass (art/pz2-look re-frames on top of PZ2E).

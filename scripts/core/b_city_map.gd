@@ -918,8 +918,20 @@ func street_run(id: String, s: StreetState) -> Dictionary:
 		"rooms": rooms_out, "links": links, "near_side": run["near_side"], "section": run["section"], "run_id": run["run_id"],
 		"center_lot": run["center_lot"], "junction": run["junction"]}
 	if final_stretch:
-		# PZ2B: the run lot of each layer (first layer first), what the view frames
-		out["columns"] = BStreetRun.final_columns(run, s.layers.size())["cols"]
+		# PZ2B: the run lot of each layer (first layer first), what the view frames; PZ2E: several layers may share a lot
+		# (place_final's sub-columns), so each layer's lot comes from its rooms ("column")
+		var cols: Array = BStreetRun.final_columns(run, s.layers.size())["cols"]
+		var got: Array = []
+		got.resize(cols.size())
+		got.fill(-1)
+		for nid in ids:
+			var r2: Dictionary = recs[nid]
+			if r2.has("column") and int(r2.get("layer", -1)) >= 0 and int(r2["layer"]) < got.size():
+				got[int(r2["layer"])] = maxi(int(got[int(r2["layer"])]), int(r2["column"]))
+		for l in got.size():
+			if int(got[l]) < 0:
+				got[l] = cols[l]
+		out["columns"] = got
 	_street_runs[ck] = out
 	return out
 

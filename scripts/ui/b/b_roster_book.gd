@@ -87,9 +87,13 @@ func stage_node() -> Control:
 func open_op(id: int) -> bool:
 	if gs == null or gs.c.op(id) == null:
 		return false
+	var was: int = op_id
 	op_id = id
 	picked.emit(id)
-	_rebuild()
+	if was == id:
+		_rebuild()
+	else:
+		_turned(&"page_turn", -1, _rebuild)
 	return true
 
 
@@ -97,10 +101,21 @@ func open_op(id: int) -> bool:
 func back() -> bool:
 	if op_id >= 0:
 		op_id = -1
-		_rebuild()
+		_turned(&"sheet_back", 1, _rebuild)
 		return true
 	closed.emit()
 	return false
+
+
+## FX5-3 seam (notes #126-#128): runs `change` (it rebuilds the book) under page turn `ev`, LEFT (`dir` -1: on) or RIGHT
+## (+1: back): the still of the spread as it was, then the turn over the rebuilt one. Motion off: just the rebuild.
+func _turned(ev: StringName, dir: int, change: Callable) -> void:
+	var old: Texture2D = FxESeams.still(self)
+	change.call()
+	if old == null or _book == null:
+		return
+	var rs: Array[Rect2] = FxESeams.page_rects(self, _book)
+	FxESeams.turn(self, ev, dir, old, rs[0], rs[1])
 
 
 ## PRS3: a SELL press asks first; only SELL on the post-it sends the move.

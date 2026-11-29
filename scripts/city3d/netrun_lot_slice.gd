@@ -188,7 +188,31 @@ static func from_run(cfg: CityConfig, kit: NetrunKitDef, def3d: NetrunKit3dDef, 
 	var bands: Array = ["fill", "rock"]
 	var inp := {"street_id": String(run.get("run_id", "")), "rooms": rin, "buildings": px_blds, "links": links, "under": [], "bands": bands}
 	var sl: Dictionary = NetrunDioramaBridge.slice_from(res, inp, kit, def3d, {}, _vault_id(s), seed)
-	return {"slice": sl, "frame": frame, "hide": hide, "expect": expect, "res": res, "inp": inp, "cap_m": cap_m, "off": off}
+	return {"slice": sl, "frame": frame, "hide": hide, "expect": expect, "res": res, "inp": inp, "cap_m": cap_m, "off": off,
+		"spans": layer_spans(frame, run, recs, expect)}
+
+
+## PZ2E: the stage x span (m) of each layer of a final-stretch run (`run` "columns", one per layer): the hull of its rooms
+## (`expect`, by their records' "layer"), a layer with no room on the lot its column lot's span. The framings' inputs
+## (CityNetrunLot.build): several layers share a lot, so a layer's span is its rooms', not its lot's. [] off the final
+## stretch. Pure.
+static func layer_spans(frame: NetrunLotFrame, run: Dictionary, recs: Dictionary, expect: Dictionary) -> Array[Vector2]:
+	var cols: Array = run.get("columns", [])
+	var out: Array[Vector2] = []
+	if cols.is_empty() or frame == null:
+		return out
+	for l in cols.size():
+		out.append(Vector2(INF, -INF))
+	for id: Variant in expect:
+		var l: int = int((recs.get(id, {}) as Dictionary).get("layer", -1))
+		if l < 0 or l >= out.size():
+			continue
+		var r: Rect2 = expect[id]
+		out[l] = Vector2(minf(out[l].x, r.position.x), maxf(out[l].y, r.end.x))
+	for l in out.size():
+		if out[l].x > out[l].y:
+			out[l] = frame.lots_x(int(cols[l]), int(cols[l]))
+	return out
 
 
 ## PZ2D (designer 1A: the rows band near the street): a final-stretch room's floor (stage m over the curb grade) at its real
@@ -208,18 +232,18 @@ static func band_y(cfg: CityConfig, gf: float, sm: float, rec: Dictionary, fallb
 	return minf(zc - rh * 0.5, -cfg.zr_pz2_grade_eps_m - rh)
 
 
-## PZ2B: the rooms of each final-stretch column (records carrying "column", BStreetRun.place_final) in row order, top to
-## bottom, without overlap: above grade the lowest room stays and each one over it sits at least zr_pz2_room_gap_m over the
+## PZ2B: the rooms of each final-stretch column (records carrying "column", BStreetRun.place_final; PZ2E: each sub-column,
+## "sub", one layer's vertical line) in row order, top to bottom, without overlap: above grade the lowest room stays and each one over it sits at least zr_pz2_room_gap_m over the
 ## one under it; under grade the shallowest stays and each one under it at least the gap under the one over it (the city's
 ## room boxes, a whole storey or slot each, can be shorter than the kit's room). `expect` (id -> Rect2, stage m, y up) is
 ## changed in place. Pure.
 static func stack_columns(cfg: CityConfig, s: StreetState, recs: Dictionary, expect: Dictionary) -> void:
-	var cols: Dictionary = {}  # column -> [[row, id], ...]
+	var cols: Dictionary = {}  # column (PZ2E: and its sub-column) -> [[row, id], ...]
 	for nd in s.nodes():
 		var rec: Dictionary = recs.get(nd.id, {})
 		if not rec.has("column") or not expect.has(nd.id):
 			continue
-		var c: int = int(rec["column"])
+		var c: String = "%d/%d" % [int(rec["column"]), int(rec.get("sub", 0))]
 		if not cols.has(c):
 			cols[c] = []
 		(cols[c] as Array).append([nd.row, nd.id])

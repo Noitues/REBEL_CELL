@@ -108,7 +108,11 @@ func build(p_city: CityView3D, lot: Dictionary, p_def: NetrunKit3dDef, columns: 
 	def3d = p_def
 	data = lot
 	name = "NetrunLot"
+	# PZ2E: the layers' own spans (their rooms' hull: several layers share a lot), else the column lots'
+	var lsp: Array = lot.get("spans", [])
 	spans = column_spans(frame, columns)
+	if lsp.size() == columns.size() and not lsp.is_empty():
+		spans.assign(lsp)
 	var all_x: Vector2 = hull(spans, 0, spans.size() - 1) if not spans.is_empty() else frame.lots_x(0, maxi(cfg.zr_pz2_lots, 1) - 1)
 	rooms_all = (NetrunLotSlice.window(lot["slice"], all_x.x, all_x.y).get("rooms", []) as Array)
 	transform = frame.xform()
@@ -160,7 +164,7 @@ func set_window(cols: Vector2i, mode: String) -> void:
 	if cols.x < 0 or spans.is_empty():
 		win = frame.lots_x(0, maxi(cfg.zr_pz2_lots, 1) - 1)
 	else:
-		win = hull(spans, cols.x, cols.y)
+		win = hull(spans, cols.x, cols.y) if mode == "over" else focus_win(cfg, spans, cols)
 	if _content != null:
 		remove_child(_content)
 		_content.free()  # at once: its parts' shader instance slots are given back before the new window takes its own
@@ -618,8 +622,9 @@ func look(w: float) -> void:
 ## grade up and down; `frame_k`: the frame's width share (NAN: zr_pz2_frame_k).
 ## PZ2L: `top_share` >= 0: that share of the frame's height over the top room (the rooms band high in the frame, the street
 ## and section under it, as the plate), the frame wide enough for the band and its foot pad; NAN / < 0: the PZ2C stack.
+## PZ2E: `min_w_m`: the frame's least width (m).
 static func parked_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, x_win: Vector2, viewport: Vector2, frame_k: float = NAN,
-		top_share: float = NAN) -> CityIsoCamera:
+		top_share: float = NAN, min_w_m: float = 0.0) -> CityIsoCamera:
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
 	for r: Dictionary in rooms:
@@ -641,6 +646,7 @@ static func parked_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, x_win: Ve
 	var top: float = -1.0 if is_nan(top_share) else minf(top_share, 0.9)
 	if top >= 0.0:
 		w_m = maxf(w_m, (hi.y - lo.y + c.zr_pz2_floor_pad_m) / (1.0 - top) * aspect)
+	w_m = maxf(w_m, min_w_m)
 	var cam := CityIsoCamera.new()
 	cam.viewport = viewport
 	cam.yaw_deg = rad_to_deg(atan2(-f.look.y, f.look.x))
@@ -710,7 +716,15 @@ static func focus_cols(c: CityConfig, n: int, cur: int) -> Vector2i:
 ## PZ2B: the focus framing on columns focus_cols(cur): the parked pose over them, closer (zr_pz2_focus_k of the frame). Pure.
 static func focus_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, sp: Array[Vector2], cur: int, viewport: Vector2) -> CityIsoCamera:
 	var fc: Vector2i = focus_cols(c, sp.size(), cur)
-	return parked_cam(c, f, rooms, hull(sp, fc.x, fc.y), viewport, c.zr_pz2_focus_k, c.zr_pz2_top_share.y)
+	return parked_cam(c, f, rooms, hull(sp, fc.x, fc.y), viewport, c.zr_pz2_focus_k, c.zr_pz2_top_share.y, c.zr_pz2_focus_min_m)
+
+
+## PZ2E: the kit's focus window (stage m) over columns `fc` (focus_cols) of spans `sp`: their hull, grown about its centre
+## to at least zr_pz2_focus_min_m wide (the focus frame's least width: what the camera sees is built). Pure.
+static func focus_win(c: CityConfig, sp: Array[Vector2], fc: Vector2i) -> Vector2:
+	var h: Vector2 = hull(sp, fc.x, fc.y)
+	var grow: float = maxf(c.zr_pz2_focus_min_m - (h.y - h.x), 0.0) * 0.5
+	return Vector2(h.x - grow, h.y + grow)
 
 
 ## PZ2B: the camera `k` (0..1, eased by the glide's motion entry) of the way from `a` to `b`: aim, frame width, lens and

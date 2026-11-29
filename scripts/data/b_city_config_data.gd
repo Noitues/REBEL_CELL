@@ -176,6 +176,12 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 ## take the column's further underground slots (counted in "deep"), never a storey over the band.
 @export var final_band_storeys: int = 3
 @export var final_under_rooms: int = 1
+## PZ2E (designer 2026-11-28, "netrun spacing (shorter stretch, no shared columns)"): on the final stretch each run lot has
+## `final_lot_slots` sub-columns along its frontage, `final_slot_step_lots` (lots) apart, centred on the lot; a layer takes
+## one sub-column, so several layers share a lot (BStreetRun.place_final). 4 x 0.25 on the 60.6 m lot: 15 m apart, a 9 m
+## room keeps 3 m inside the lot's edges.
+@export var final_lot_slots: int = 4
+@export var final_slot_step_lots: float = 0.25
 
 
 ## The shipped config.
@@ -230,6 +236,8 @@ func validate() -> PackedStringArray:
 		out.append("City config: run_end_adjacent_lots and run_end_across_lots must be at least 1, run_end_extend_lots at least 0.")
 	if final_band_storeys < 1 or final_under_rooms < 0:
 		out.append("City config: final_band_storeys must be at least 1 and final_under_rooms at least 0.")
+	if final_lot_slots < 1 or final_slot_step_lots < 0.0 or final_slot_step_lots * float(final_lot_slots - 1) >= 1.0:
+		out.append("City config: final_lot_slots at least 1, final_slot_step_lots at least 0, the sub-columns inside one lot.")
 	if under_street_depth_bu <= 0.0 or under_street_depth_bu > underground_depth_bu:
 		out.append("City config: 0 < under_street_depth_bu <= underground_depth_bu.")
 	return out
