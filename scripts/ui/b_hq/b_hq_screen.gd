@@ -106,18 +106,12 @@ const DOC_PICK_BG_A := 0.92
 const DOC_PICK_PAD := 12
 const DOC_PICK_LIFT := 180
 const REPAIR_RING := 34.0
-## The NEXT -> REPAIR connector (B4 / B5): the dash's width, its length and gap (px), its glow (steps, reach px, alpha),
-## the dot on the NEXT wedge and the socket on the card (radius px), the arrowhead's length and half-width (px).
-const LINK_PX := 4.5
-const LINK_DASH := 11.0
-const LINK_GAP := 7.0
-const LINK_GLOW_STEPS := 3
-const LINK_GLOW_PX := 9.0
-const LINK_GLOW_A := 0.18
-const LINK_DOT := 5.0
-const LINK_SOCKET := 6.0
-const LINK_HEAD := 12.0
-const LINK_HEAD_W := 7.0
+## HQ1: the REPAIR pick sticker on the aimed wedge: its height in caption lines, the wrench's room at the left (share of the
+## height), the padding (share), the wrench's share of the height.
+const NEXT_PICK_H := 2.0
+const NEXT_PICK_ICON := 1.15
+const NEXT_PICK_PAD := 0.3
+const NEXT_PICK_ICON_FILL := 0.9
 ## A-197: the trunks' drop columns in the gap between the BUILD plates (how many; their inset past a plug's lead, px),
 ## and how far over the BUILD plates' heads the CREW lane runs (px).
 const PLUG_COLS := 5
@@ -437,12 +431,7 @@ func refresh() -> void:
 	_archive_book()
 	# A-198 / B9a2: nothing is disabled: no grade steps the side panels back
 	_lift_small_grey(_body)
-	var link := Control.new()
-	link.name = "NextLink"
-	link.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	link.set_anchors_preset(Control.PRESET_FULL_RECT)
-	link.draw.connect(func() -> void: _draw_link(link))
-	_body.add_child(link)
+	# HQ1 (designer 2026-11-29): no line from REPAIR to a wedge (the NEXT -> REPAIR connector is gone)
 	_body.resized.connect(_layout)
 	_layout()
 	if not BCampaignSession.WS_SCREENS.has(gs.c.screen):
@@ -591,7 +580,12 @@ func _layout() -> void:
 			var pr: Rect2 = rr[nm]
 			var lane: float = pr.get_center().y
 			plugs.append(_plug_at(to_w, Vector2(pr.position.x + pr.size.x * HqTiltFrame.SQUEEZE, lane), Vector2.LEFT, lane, NAN, nm))
-		_wires.set_core(to_w * vp, core_px, plugs)
+		# HQ1: the panels' rects, in the wire layer's coordinates, are what the routed trunks go round
+		var obst: Array[Rect2] = []
+		for nm in ["BUILD", "BUILD_R", "WORKSHOP", "CREW", "SERVICES", "REPAIR"]:
+			var rc: Rect2 = rr[nm]
+			obst.append(Rect2(to_w * rc.position, rc.size * to_w.get_scale()))
+		_wires.set_core(to_w * vp, core_px, plugs, obst)
 		# the board in each panel is brightest where its wire enters
 		var ins: Dictionary = {}
 		for pl in plugs:
@@ -608,9 +602,6 @@ func _layout() -> void:
 					loc.append(f.get_global_transform().affine_inverse() * g)
 				f.set_entries(loc)
 				f.refresh_mask.call_deferred()
-	for c in _body.get_children():
-		if c.name == &"NextLink":
-			(c as CanvasItem).queue_redraw()
 
 
 ## One trunk's plug for the wire layer: where it sits, its normal, its lane's height and its drop column (stage
@@ -669,37 +660,6 @@ func _place_motes(vp: Vector2, sz: Vector2) -> void:
 	g.position = _body.position + Vector2(vp.x, sz.y)
 	pm.emission_box_extents = Vector3(sz.x * 0.5, sz.y * 0.25, 0.0)
 	g.visibility_rect = Rect2(-sz.x * 0.5, -sz.y * 1.2, sz.x, sz.y * 1.4)
-
-
-## The NEXT -> REPAIR connector: a thick pink dash with a glow from the dot on the NEXT wedge to the socket on the REPAIR
-## card's edge, with an arrowhead (nothing when no sector waits).
-func _draw_link(c: Control) -> void:
-	var card: Control = _frame_of("REPAIR")
-	if _disk == null or card == null or not _disk.has_meta(&"next_at"):
-		return
-	var to_local: Transform2D = c.get_global_transform().affine_inverse()
-	var ga: Vector2 = _disk.get_global_transform() * (_disk.get_meta(&"next_at") as Vector2)
-	var a: Vector2 = to_local * ga
-	var cr: Rect2 = card.get_global_rect()
-	# B9a2: straight across into the panel's near edge, level with the NEXT wedge (clear of its cut corners)
-	var by: float = clampf(ga.y, cr.position.y + HqTiltFrame.CUT * 2.0, cr.end.y - HqTiltFrame.CUT * 2.0)
-	var b: Vector2 = to_local * Vector2(cr.position.x, by)
-	var d: Vector2 = b - a
-	var n: float = d.length()
-	if n < LINK_HEAD * 2.0:
-		return
-	var u: Vector2 = d / n
-	for i in LINK_GLOW_STEPS:
-		var t: float = float(i + 1) / float(LINK_GLOW_STEPS)
-		c.draw_line(a, b - u * LINK_HEAD, Color(PRIMARY, LINK_GLOW_A * (1.0 - t)), LINK_PX + LINK_GLOW_PX * t, true)
-	var x: float = LINK_DOT * 2.0
-	while x < n - LINK_HEAD:
-		c.draw_line(a + u * x, a + u * minf(x + LINK_DASH, n - LINK_HEAD), PRIMARY, LINK_PX, true)
-		x += LINK_DASH + LINK_GAP
-	c.draw_circle(a, LINK_DOT, PRIMARY)
-	var side := Vector2(-u.y, u.x) * LINK_HEAD_W
-	c.draw_colored_polygon(PackedVector2Array([b, b - u * LINK_HEAD + side, b - u * LINK_HEAD - side]), PRIMARY)
-	c.draw_arc(b, LINK_SOCKET, 0.0, TAU, 16, PRIMARY.lightened(CARD_RIM_LIFT), 2.0, true)
 
 
 ## A slate panel (HQ round 5, A8's material: the cell's side is painted, never glass): its drop shadow, the cut corners,
@@ -1387,18 +1347,20 @@ func _next_mark(stage: Control) -> void:
 	var tag := PanelContainer.new()
 	tag.name = "NextTag"
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# HQ1: the REPAIR pick is a die-cut sticker (a pink plate, a wrench, the word; HqStickerKit)
+	var tag_fs: int = UiTheme.font_px(UiTheme.CAPTION)
+	var tag_h: float = float(tag_fs) * NEXT_PICK_H
 	var sb := StyleBoxEmpty.new()
-	sb.content_margin_left = UiTheme.SP_XS + NEXT_TAG_SLANT * 0.5
-	sb.content_margin_right = UiTheme.SP_XS + NEXT_TAG_SLANT
+	sb.content_margin_left = tag_h * NEXT_PICK_ICON
+	sb.content_margin_right = tag_h * NEXT_PICK_PAD
+	sb.content_margin_top = tag_h * NEXT_PICK_PAD
+	sb.content_margin_bottom = tag_h * NEXT_PICK_PAD
 	tag.add_theme_stylebox_override(&"panel", sb)
 	tag.draw.connect(func() -> void:
-		var w: float = tag.size.x
-		var h: float = tag.size.y
-		var poly := PackedVector2Array([Vector2(NEXT_TAG_SLANT * 0.5, 0.0), Vector2(w, 0.0), Vector2(w - NEXT_TAG_SLANT, h), Vector2(0.0, h)])
-		tag.draw_colored_polygon(poly, PICKED)
-		poly.append(poly[0])
-		tag.draw_polyline(poly, Palette.INK, 1.0, true))
-	var tl := BHqLook.text(tr("NEXT"), Palette.display(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
+		HqStickerKit.plate(tag, Rect2(Vector2.ZERO, tag.size), Palette.CELL_PINK)
+		var m: float = tag.size.y * NEXT_PICK_ICON_FILL
+		HqStickerKit.wrench(tag, Rect2(Vector2(tag.size.y * NEXT_PICK_PAD, (tag.size.y - m) * 0.5), Vector2(m, m)), Palette.INK))
+	var tl := BHqLook.text(tr("REPAIR"), Palette.display(), tag_fs, Palette.INK)
 	tag.add_child(tl)
 	stage.add_child(tag)
 	tag.size = tag.get_combined_minimum_size()

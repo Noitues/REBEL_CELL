@@ -9,7 +9,7 @@ extends Control
 ## Stickers on even wedges sit nearer the hub, odd ones nearer the rim, so two touching stickers never overlap.
 const STICKER_R := 0.6
 const STICKER_R_ODD := 0.84
-const STICKER_SIZE := Vector2(0.26, 0.13)
+const STICKER_SIZE := Vector2(0.3, 0.135)
 const STRIP_SHARE := 0.32
 const FONT_SHARE := 0.04
 const COMBO_ARC_R := 1.04
@@ -129,14 +129,8 @@ func _draw() -> void:
 		var c: Vector2 = _point(platter.wedge_deg(int(w)), _r_of(int(w)), side)
 		var sz: Vector2 = STICKER_SIZE * side
 		var r := Rect2(c - sz * 0.5, sz)
-		var a: float = OFF_ALPHA if off else 1.0
-		draw_rect(Rect2(r.position + SHADOW * side, r.size), Color(Palette.TOON_INK, 0.6 * a))
-		draw_rect(r, Color(Palette.PAPER if not off else Palette.DISABLED, a))
-		var strip := Rect2(r.position, Vector2(r.size.x, r.size.y * STRIP_SHARE))
-		draw_rect(strip, Color(tag_color(d.tags[0]) if not off else Palette.DISABLED, a))
-		draw_string(font, Vector2(strip.position.x, strip.end.y - 2.0), tr(d.tags[0]), HORIZONTAL_ALIGNMENT_CENTER, strip.size.x, maxi(6, fs - 4), Color(Palette.TOON_INK, a))
-		var words: String = TextDb.t(d, "display_name")
-		draw_multiline_string(font, Vector2(r.position.x + 2.0, strip.end.y + fs), words, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 4.0, fs - 2, 2, Color(Palette.TOON_INK, a))
+		# HQ1: the die-cut sticker with its own motif (HqStickerKit)
+		HqStickerKit.doctrine(self, r, String(doc[w]), TextDb.t(d, "display_name"), tr(d.tags[0]), tag_color(d.tags[0]), font, fs - 1, off)
 		if off:
 			draw_string(font, Vector2(r.position.x, r.end.y + fs), tr("OFF"), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, Palette.CELL_PINK)
 

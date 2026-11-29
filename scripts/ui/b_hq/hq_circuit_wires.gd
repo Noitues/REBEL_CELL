@@ -62,6 +62,8 @@ const PAD_R := 5.0
 const STUB_PAD_R := 3.4
 const BRANCH_R := 2.2
 const PAD_LINE := 1.8
+## HQ1: a via's ring radius (px).
+const VIA_R := 4.2
 const SPARKLE_EVERY := 70.0
 const SPARKLE_R := 1.4
 ## A plug on a panel's edge: its size (px; B9a2: no plug is drawn, the trunk's lead into the edge keeps this length);
@@ -100,6 +102,8 @@ var core_r: float = 0.0
 ## and the x of its drop (a column in the gap under the wheel; NAN: it drops where it leaves the rim), its colour (the
 ## panel's; none: cyan) and the angle it leaves the rim at (radians from straight down; none: its place in the order).
 var plugs: Array = []
+## HQ1: the panels' rects (this control's coordinates) the routed trunks keep clear of.
+var obstacles: Array[Rect2] = []
 var cyan: Color = BHqLook.cyan()
 var pink: Color = Palette.CELL_PINK
 ## The bits' clock (s) and whether it runs (false under reduce effects / reduce motion, and in tests that freeze it).
@@ -116,10 +120,11 @@ func _init() -> void:
 
 
 ## Call Down: where the wheel sits and where the plugs are (this control's coordinates); the board redraws.
-func set_core(c: Vector2, r: float, p_plugs: Array = []) -> void:
+func set_core(c: Vector2, r: float, p_plugs: Array = [], p_obstacles: Array[Rect2] = []) -> void:
 	core = c
 	core_r = r
 	plugs = p_plugs
+	obstacles = p_obstacles
 	queue_redraw()
 
 
@@ -145,11 +150,11 @@ func trunks() -> Array:
 
 
 func _board() -> Dictionary:
-	var key: String = "%s|%s|%s|%s" % [str(core), str(core_r), str(size), str(plugs)]
+	var key: String = "%s|%s|%s|%s|%s" % [str(core), str(core_r), str(size), str(plugs), str(obstacles)]
 	if key == _cache_key and not _cache.is_empty():
 		return _cache
 	_cache_key = key
-	_cache = {"back": [], "trunks": [], "stubs": []}
+	_cache = {"back": [], "trunks": [], "stubs": [], "vias": []}
 	if core_r <= 0.0 or size.x <= 0.0:
 		return _cache
 	for i in TRACES:
@@ -161,7 +166,12 @@ func _board() -> Dictionary:
 		var a: float = u * FOOT_SPREAD * 0.92
 		if (plugs[j] as Array).size() > 5 and not is_nan(float(plugs[j][5])):
 			a = float(plugs[j][5])
-		(_cache["trunks"] as Array).append(_bend(_trunk(a, plugs[j])))
+		var routed: PackedVector2Array = _trunk_routed(a, plugs[j])
+		if routed.size() >= 2:
+			(_cache["trunks"] as Array).append(routed)
+			(_cache["vias"] as Array).append_array(HqPcbRouter.vias(routed, _seed_of(plugs[j])))
+		else:
+			(_cache["trunks"] as Array).append(_bend(_trunk(a, plugs[j])))
 	var n: int = 0
 	for i in TRACES:
 		var pts: PackedVector2Array = _cache["back"][i]
@@ -196,6 +206,10 @@ func _draw() -> void:
 	var tr: Array = b["trunks"]
 	for j in tr.size():
 		_trace(tr[j], trunk_colour(j), 1.0, false)
+	# HQ1: vias on the routed trunks (a ring with a dark well)
+	for v in b["vias"]:
+		draw_circle(v, VIA_R, Color(Palette.NET_BG_INNER.darkened(0.4), 1.0))
+		draw_arc(v, VIA_R, 0.0, TAU, 14, Color(cyan.lerp(Palette.PAPER, HOT_LIFT), 1.0), PAD_LINE, true)
 	# a pad where every trace leaves the rim
 	for pts in back + tr:
 		_pad((pts as PackedVector2Array)[0], BRANCH_R + 1.2, cyan, 1.0)
@@ -337,6 +351,29 @@ static func _at(pts: PackedVector2Array, lens: PackedFloat32Array, d: float) -> 
 			var seg: float = lens[k] - lens[k - 1]
 			return pts[k - 1].lerp(pts[k], 0.0 if seg <= 0.0 else (d - lens[k - 1]) / seg)
 	return pts[pts.size() - 1]
+
+
+## HQ1: the panel a plug serves (its name, plug slot 6; "" when none) as the router's seed.
+static func _seed_of(plug: Array) -> int:
+	return HqPcbRouter.seed_of(String(plug[6]) if plug.size() > 6 else "")
+
+
+## HQ1: the trunk to `plug` routed like a PCB (HqPcbRouter): out from the rim at `a`, orthogonal and 45 deg runs that keep clear of
+## the panels (`obstacles`) and the wheel, to the plug's lead, then straight into the plug along its normal. Empty when no route is
+## clear (the caller falls back to the lane trunk).
+func _trunk_routed(a: float, plug: Array) -> PackedVector2Array:
+	var at: Vector2 = plug[0]
+	var lead: Vector2 = at + (plug[1] as Vector2) * PLUG.y
+	var s: Vector2 = rim_point(a)
+	var dir := Vector2(sin(a), cos(a))
+	var mid: PackedVector2Array = HqPcbRouter.route(s + dir * RIM_STUB, dir, lead, Rect2(Vector2.ZERO, size), obstacles, core,
+		core_r, _seed_of(plug))
+	if mid.size() < 2:
+		return PackedVector2Array()
+	var out := PackedVector2Array([s])
+	out.append_array(mid)
+	out.append(at)
+	return HqPcbRouter.simplify(out)
 
 
 ## A trunk: out from the rim at `a`, a 45 deg run to its drop column (if it has one), down or up to its lane, along the

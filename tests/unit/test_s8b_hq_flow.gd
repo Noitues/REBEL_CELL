@@ -349,8 +349,7 @@ func test_b5_core_stage_terminals_grade_pager_and_no_guessed_route() -> void:
 			if (b as Control).is_visible_in_tree():
 				assert_true(inner.encloses((b as Control).get_global_rect()), "%s: %s is flat inside the frame" % [nm, b.name])
 	assert_null(screen._body.find_child("SideGrade", false, false), "A-198: nothing is disabled (no grade)")
-	assert_not_null(screen._body.find_child("NextLink", false, false), "NEXT -> REPAIR")
-	assert_true(screen._disk.has_meta(&"next_at"), "the connector leaves from the NEXT sector")
+	assert_null(screen._body.find_child("NextLink", false, false), "HQ1: no line from REPAIR to a wedge")
 	assert_gt(screen._wires.traces().size(), 0, "the core's traces")
 	var stage: Control = screen.find_child("PlatterStage", true, false) as Control
 	var disk_r: Rect2 = Rect2(screen._disk.global_position, BHqScreen.STAGE_SIZE * screen._disk.scale.x)
