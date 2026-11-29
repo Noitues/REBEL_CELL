@@ -8,13 +8,10 @@ extends Control
 
 const Geom := preload("res://tools/b_capture/ptt1/wheel_geom.gd")
 const ARC_STEPS := 14
-const GROUND_A := 0.92
-const OUTLINE_PX := 2.0
-const OUTLINE_A := 0.9
-const EMPTY_A := 0.16
-const SEAM_PX := 7.0
-const ROUND_PX := 5.0
-const BENCH_FS := 13
+const SEAM_PX := 13.0
+const SEAM_A := 0.8
+const PEN_SHARE := 0.8
+const BENCH_FS := 11
 const MARGIN := 18.0
 
 ## placed["ring:idx"] -> leaf {name, tag, bench, own, motif}; core: the core's leaf ({} = empty).
@@ -23,6 +20,7 @@ var core: Dictionary = {}
 ## The synergy to mark: [ring, idx, inner_idx] or [] and its words.
 var synergy: Array = []
 var synergy_words: String = ""
+var look: NotebookLook = NotebookLook.shared()
 var _c: Vector2 = Vector2.ZERO
 var _k: float = 1.0
 
@@ -37,26 +35,20 @@ func _draw() -> void:
 	var hand: Font = Palette.hand()
 	draw_string(Palette.marker(), Vector2(14.0, 36.0), "TALENTS", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, NotebookPieces.PEN)
 	var big: float = _k * Geom.RING_R1[Geom.COUNTS.size() - 1]
-	draw_circle(_c, big + 10.0, Color(Palette.TERMINAL_BG, GROUND_A))
-	draw_arc(_c, big + 10.0, 0.0, TAU, 96, Color(Palette.NET_CYAN, 0.5), 2.0, true)
 	_disc(_c, Geom.CORE_R * _k, core)
 	for ring in Geom.COUNTS.size():
 		for idx in Geom.COUNTS[ring]:
 			var leaf: Dictionary = placed.get("%d:%d" % [ring, idx], {})
 			if leaf.is_empty():
-				_outline(_poly(ring, idx))
+				_pen_outline(_shape(ring, idx), ring * 10 + idx)
 			else:
 				HqStickerKit.doctrine_wedge(self, _c, Geom.RING_R0[ring] * _k, Geom.RING_R1[ring] * _k, Geom.mid_deg(ring, idx),
 					Geom.pitch(ring) - Geom.GAP_DEG, "b_cell_doctrine_" + String(leaf["motif"]), _tint(leaf))
-	for key in placed.keys():  # the BENCH tag on the sticker's outer corner
+	for key in placed.keys():  # the BENCH tag lies ON the sticker, turned to the segment's mid-angle, inside its edge
 		var leaf: Dictionary = placed[key]
 		if bool(leaf["bench"]):
 			var p: PackedStringArray = String(key).split(":")
-			var ring: int = int(p[0])
-			var at: Vector2 = HqStickerKit.polar(_c, Geom.RING_R1[ring] * _k - 8.0, Geom.mid_deg(ring, int(p[1])) + Geom.pitch(ring) * 0.12)
-			var font: Font = Palette.display()
-			var sz: Vector2 = HqStickerKit.bench_tag_size(font, "BENCH", BENCH_FS)
-			HqStickerKit.bench_tag(self, Rect2(at - sz * 0.6, sz), "BENCH", font, BENCH_FS)
+			_bench_on(int(p[0]), int(p[1]))
 	if synergy.size() == 3:
 		var ring: int = int(synergy[0])
 		var arc: Array[float] = Geom.shared_arc(ring, int(synergy[1]), int(synergy[2]))
@@ -67,46 +59,53 @@ func _draw() -> void:
 			var a1: float = arc[1] - Geom.GAP_DEG * 0.5
 			for i in ARC_STEPS + 1:
 				pts.append(HqStickerKit.polar(_c, r, lerpf(a0, a1, float(i) / float(ARC_STEPS))))
-			draw_polyline(pts, Color(Palette.NET_CYAN, 0.35), _k * SEAM_PX * 2.2, true)
-			draw_polyline(pts, Palette.NET_CYAN, _k * SEAM_PX, true)
-			draw_polyline(pts, Color(Palette.PAPER, 0.9), _k * SEAM_PX * 0.35, true)
-			var tw: float = hand.get_string_size(synergy_words, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 16.0
-			var lr := Rect2(Vector2(size.x - tw - 8.0, 44.0), Vector2(tw, 26.0))
-			draw_rect(lr, Palette.NET_CYAN)
-			draw_string(hand, lr.position + Vector2(8.0, 19.0), synergy_words, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Palette.INK)
-			draw_line(pts[ARC_STEPS / 2], lr.position + Vector2(tw * 0.3, 26.0), Color(Palette.NET_CYAN, 0.9), 2.0, true)
+			# the seam in the zine's language: a highlighter swipe along the shared border, a pen line down its middle
+			draw_polyline(pts, Color(Palette.CELL_ACID, SEAM_A), _k * SEAM_PX, true)
+			draw_polyline(pts, Palette.CELL_PINK, _k * SEAM_PX * 0.3, true)
+			var tw: float = hand.get_string_size(synergy_words, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 16.0
+			var lr := Rect2(Vector2(size.x - tw - 10.0, 46.0), Vector2(tw, 28.0))
+			draw_rect(lr, Color(Palette.CELL_ACID, 0.75))
+			draw_string(hand, lr.position + Vector2(8.0, 20.0), synergy_words, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, NotebookPieces.PEN)
+			NotebookInk.arrow(self, lr.position + Vector2(tw * 0.3, 30.0), pts[ARC_STEPS / 2], 0.25, NotebookPieces.PEN, 2.2, 9.0)
 	draw_string(hand, Vector2(14.0, size.y - 22.0), "centre = the ultimate talent", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(NotebookPieces.PEN, 0.7))
 
 
+## The BENCH tag lying on segment (`ring`, `idx`)'s sticker: its text runs along the segment (turned to the mid-angle, never upside
+## down), centred near the outer edge, inside the sticker's keyline.
+func _bench_on(ring: int, idx: int) -> void:
+	var font: Font = Palette.display()
+	var sz: Vector2 = HqStickerKit.bench_tag_size(font, "BENCH", BENCH_FS)
+	var depth: float = (Geom.RING_R1[ring] - Geom.RING_R0[ring]) * _k
+	var mid: float = Geom.mid_deg(ring, idx)
+	var at: Vector2 = HqStickerKit.polar(_c, Geom.RING_R1[ring] * _k - depth * 0.14 - sz.y * 0.5 - 3.0, mid)
+	var rot: float = deg_to_rad(mid)
+	if mid > 90.0 and mid < 270.0:
+		rot += PI
+	draw_set_transform(at, rot, Vector2.ONE)
+	HqStickerKit.bench_tag(self, Rect2(-sz * 0.5, sz), "BENCH", font, BENCH_FS)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The sticker's colour: the class's own talents amber, the any-class ones acid (no blue).
 func _tint(leaf: Dictionary) -> Color:
-	return RootDoctrineLayer.tag_color(String(leaf["tag"]))
+	return Palette.CRT_AMBER if bool(leaf["own"]) else Palette.CELL_ACID
 
 
-## A segment's outline polygon: the wedge shape, its corners rounded.
-func _poly(ring: int, idx: int) -> PackedVector2Array:
-	var raw: PackedVector2Array = HqStickerKit.wedge_outer(_c, Geom.RING_R0[ring] * _k, Geom.RING_R1[ring] * _k, Geom.mid_deg(ring, idx), Geom.pitch(ring) - Geom.GAP_DEG)
-	var inset: PackedVector2Array = HqStickerKit.shrink(raw, ROUND_PX)
-	var best := PackedVector2Array()
-	for p in Geometry2D.offset_polygon(inset, ROUND_PX, Geometry2D.JOIN_ROUND):
-		if p.size() > best.size():
-			best = p
-	return best if best.size() >= 3 else raw
+## A segment's shape: exactly the polygon its sticker's die-cut edge has.
+func _shape(ring: int, idx: int) -> PackedVector2Array:
+	return HqStickerKit.wedge_outer(_c, Geom.RING_R0[ring] * _k, Geom.RING_R1[ring] * _k, Geom.mid_deg(ring, idx), Geom.pitch(ring) - Geom.GAP_DEG)
 
 
-func _outline(poly: PackedVector2Array) -> void:
-	if Geometry2D.triangulate_polygon(poly).is_empty():
-		return
-	draw_colored_polygon(poly, Color(Palette.NET_CYAN, EMPTY_A))
-	var closed := PackedVector2Array(poly)
-	closed.append(poly[0])
-	draw_polyline(closed, Color(Palette.NET_CYAN, OUTLINE_A), OUTLINE_PX, true)
+## An empty segment: a grease-pen outline on the paper (the notebook's strokes, wobble seeded so it holds still).
+func _pen_outline(poly: PackedVector2Array, seed: int) -> void:
+	for i in poly.size():
+		NotebookInk.stroke(self, poly[i], poly[(i + 1) % poly.size()], NotebookPieces.PEN, look.mark_px * PEN_SHARE, seed * 53 + i, look)
 
 
 ## The round core sticker (a disc die-cut like the wedges; its icon upright), or the empty outline.
 func _disc(c: Vector2, r: float, leaf: Dictionary) -> void:
 	if leaf.is_empty():
-		draw_circle(c, r, Color(Palette.NET_CYAN, EMPTY_A))
-		draw_arc(c, r, 0.0, TAU, 48, Color(Palette.NET_CYAN, OUTLINE_A), OUTLINE_PX, true)
+		NotebookInk.circle(self, c, Vector2(r, r), NotebookPieces.PEN, look.mark_px * PEN_SHARE, 1.1, 7, look)
 		return
 	var base: Color = Palette.CELL_PINK
 	var inner: float = 1.0 - HqStickerKit.DIE - HqStickerKit.KEYLINE

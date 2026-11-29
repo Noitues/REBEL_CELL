@@ -118,8 +118,8 @@ func _boxes(pool: Array[Dictionary], fr: String) -> Control:
 	return v
 
 
-## Option (b): the core + three rings. Mid: some segments filled; combo: ring 2 segment 0 (over ring 1 segments 0 and 1) and ring 1
-## segment 0 filled, so their shared border lights. The six kit pictograms are handed out in turn (there are no talent icons yet).
+## Option (b): the core + three rings. Mid: a few segments filled (none overlap a filled one); synergy: ring 2 segment 0 (over ring 1
+## segments 0 and 1) and ring 1 segment 0 filled, so their shared border lights. The six kit pictograms are handed out in turn (there are no talent icons yet).
 func _wheel(pool: Array[Dictionary], fr: String) -> Control:
 	var v: Control = WheelView.new()
 	var b: Dictionary = {}
@@ -137,17 +137,14 @@ func _wheel(pool: Array[Dictionary], fr: String) -> Control:
 	match fr:
 		"mid":
 			put.call("0:0", rest[0])
-			put.call("0:1", rest[1])
-			put.call("0:3", b)
-			put.call("1:1", rest[2])
-			put.call("2:4", rest[3])
+			put.call("1:1", b)
+			put.call("2:0", rest[1])
 		"combo":
 			v.core = rest[4]
 			put.call("0:0", rest[0])
-			put.call("0:1", rest[1])
-			put.call("0:3", b)
+			put.call("0:2", b)
 			put.call("1:0", rest[3])
-			put.call("2:4", rest[2])
+			put.call("2:2", rest[2])
 			v.synergy = [1, 0, 0]
 			v.synergy_words = COMBO_WORDS
 	return v

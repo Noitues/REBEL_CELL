@@ -6,14 +6,14 @@ extends RefCounted
 ## Segments per ring (inner first) and each ring's turn in degrees. Equal counts and half-step turns are what make "exactly 2 inner
 ## segments" true; the designer's reference (4 / 8 / 8) cannot satisfy it (an outer ring with more segments has some that sit inside
 ## one inner segment), so the counts live here to be changed.
-const COUNTS: Array[int] = [6, 6, 6]
-const OFFSETS: Array[float] = [0.0, 30.0, 0.0]
+const COUNTS: Array[int] = [3, 3, 3]
+const OFFSETS: Array[float] = [0.0, 60.0, 0.0]
 ## The core's radius and each ring's inner and outer radius (px at the wheel's reference size 250 = the outer edge).
 const CORE_R := 46.0
 const RING_R0: Array[float] = [54.0, 122.0, 190.0]
 const RING_R1: Array[float] = [116.0, 184.0, 250.0]
 ## The dark gap between neighbouring segments (degrees).
-const GAP_DEG := 4.0
+const GAP_DEG := 6.0
 ## Overlaps closer than this (degrees) are not overlaps (two segments that only touch).
 const EPS := 0.01
 

@@ -32,3 +32,10 @@ func test_rings_do_not_collide() -> void:
 		assert_lt(Geom.RING_R0[ring], Geom.RING_R1[ring])
 		if ring > 0:
 			assert_lt(Geom.RING_R1[ring - 1], Geom.RING_R0[ring])
+
+
+func test_three_segments_per_ring_turned_half_a_segment() -> void:
+	for ring in Geom.COUNTS.size():
+		assert_eq(Geom.COUNTS[ring], 3, "ring %d has 3 segments" % ring)
+		if ring > 0:
+			assert_almost_eq(fposmod(Geom.OFFSETS[ring] - Geom.OFFSETS[ring - 1], Geom.pitch(ring)), Geom.pitch(ring) * 0.5, 0.001, "ring %d is turned half a segment" % ring)
