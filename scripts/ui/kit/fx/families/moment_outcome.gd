@@ -15,6 +15,8 @@ extends FxPlayer
 ## Events (content/config/fx/families/moment_outcome.tres, FxFamilyData): combat_loss, raid_held, raid_lost, level_up,
 ## campaign_end; part `owner` holds the event's default colour (the caller's `ctx.color` wins: a corp's colour).
 ## ctx: seed, word, color, at (the centre, host px; default the host's centre), shake, budget (s).
+## FX5 round 1 (#130, #131): raid_held and raid_lost are the corp's voice (STILL AT LARGE / TARGET CAPTURED, the caller's
+## words), printed as its holo stamp (part `holo`) in the corp's colour; the Moment's structure is the same.
 
 const PATH := "res://content/config/fx/families/moment_outcome.tres"
 ## The host meta that marks a screen that has had its Moment.
@@ -28,6 +30,8 @@ const FRAME_PAD_K := 0.35
 const A_FROM_SCALE := 1.6
 ## The print's extra passes (px offsets): uneven coverage at the word's edge.
 const STENCIL_PASSES: Array[Vector2] = [Vector2(-1.5, 0.0), Vector2(1.5, 1.0), Vector2(0.0, -1.5)]
+## FX5 holo print: its glitch steps per second (drawn on twos at 30 fps).
+const HOLO_STEP_FPS := 15.0
 
 static var _opts: FxFamilyData = null
 
@@ -146,8 +150,41 @@ func _draw() -> void:
 		var su2: float = clampf((t - FxFamPrims.phase_start(times, 1)) / maxf(float(times[&"hit"]) + float(times[&"imp"]), 0.001), 0.0, 1.0)
 		_spray_ring(sp, su2, sd, mini(sp.count, tier.debris_max), a)
 	var ink := Color(_col, a)
+	var holo: FxEffectData = FxFamilyData.part(opt, &"holo")
+	if holo != null:
+		_holo_print(holo, px, rot, sd, a, i, u)
+		return
 	_rough_frame(_frame(px, 1.0), ink, sd, maxf(4.0, px * 0.08))
 	_stencil_print(px, rot, sd, a, i, u)
+
+
+## FX5 (#130, #131): the corp's holo print (part `holo`: the raid outcome Moments are the corporation speaking): the
+## frame and word in the corp's colour with NET_CYAN / CELL_PINK ghosts `size_px` apart at the contact, closing to a
+## pixel through the settle; `count` torn bands of the word jump sideways on the drawn steps of the hit (none once it
+## settles); scanlines every `spread_px` across the frame. No spray-paint edge, blobs or drips (those are the cell's).
+func _holo_print(d: FxEffectData, px: int, rot: float, sd: int, a: float, i: int, u: float) -> void:
+	var settle: float = u if i == 3 else 0.0
+	var split: float = lerpf(d.size_px, 1.0, settle) if i >= 2 else d.size_px * 1.5
+	var step: int = int(t * HOLO_STEP_FPS)
+	var tear: float = 0.0 if i == 3 else (FxKit.h(sd, 1000 + step) - 0.5) * px * 0.6
+	var fr: Rect2 = _frame(px, 1.0)
+	var lw: float = maxf(4.0, px * 0.08)
+	_rough_frame(Rect2(fr.position - Vector2(split, 0.0), fr.size), Color(Palette.NET_CYAN, 0.5 * a), sd, lw)
+	_rough_frame(Rect2(fr.position + Vector2(split, 0.0), fr.size), Color(Palette.CELL_PINK, 0.5 * a), sd, lw)
+	_rough_frame(fr, Color(_col, a), sd, lw)
+	_word_at(_at + Vector2(tear - split, 0.0), px, Color(Palette.NET_CYAN, 0.5 * a), rot)
+	_word_at(_at + Vector2(tear + split, 0.0), px, Color(Palette.CELL_PINK, 0.5 * a), rot)
+	_word_at(_at + Vector2(tear, 0.0), px, Color(_col, a), rot)
+	if i < 3:
+		# torn bands: thin strips of the frame's height shifted sideways in the corp's colour (stepped)
+		for k in d.count:
+			var y: float = fr.position.y + fr.size.y * FxKit.h(sd, 1100 + k + step * 7)
+			var dx: float = (FxKit.h(sd, 1200 + k + step * 7) - 0.5) * px
+			draw_rect(Rect2(Vector2(fr.position.x + dx, y), Vector2(fr.size.x, maxf(2.0, px * 0.05))), Color(_col, 0.6 * a))
+	var y2: float = fr.position.y
+	while y2 < fr.end.y:
+		draw_line(Vector2(fr.position.x, y2), Vector2(fr.end.x, y2), Color(Palette.NIGHT_STREET, 0.3 * a), 1.0)
+		y2 += maxf(2.0, d.spread_px)
 
 
 func _font_px() -> int:

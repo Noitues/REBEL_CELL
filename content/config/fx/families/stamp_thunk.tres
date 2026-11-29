@@ -64,66 +64,6 @@ strike_share = 0.4
 knock = 0.06
 effects = Array[ExtResource("1_fx")]([SubResource("e1"), SubResource("e2")])
 
-[sub_resource type="Resource" id="e4"]
-script = ExtResource("1_fx")
-kind = &"st_thunk"
-phase = 0
-clock = 0
-start = 0
-length_ms = 280
-anchor = &"at"
-count = 0
-size_px = 4
-spread_px = 46
-cone_deg = 7
-color = Color(0.066667, 0.066667, 0.066667, 1)
-color_2 = Color(1, 1, 1, 1)
-fade_share = 0
-trans = 4
-ease = 1
-
-[sub_resource type="Resource" id="e5"]
-script = ExtResource("1_fx")
-kind = &"st_squeeze"
-phase = 1
-clock = 1
-start = 0
-length_ms = 200
-anchor = &"at"
-count = 10
-size_px = 2.5
-spread_px = 0
-cone_deg = 0
-color = Color(0.831373, 1, 0, 1)
-color_2 = Color(1, 1, 1, 1)
-fade_share = 0
-trans = 4
-ease = 1
-
-[sub_resource type="Resource" id="v6"]
-script = ExtResource("2_ev")
-id = &"stamp_thunk_taken"
-budget_motion = &"psa1_take"
-tier = &"fx_punch"
-anticipation_ms = 110
-hitstop_ms = 40
-impact_ms = 60
-settle_ms = 110
-anticipation_trans = 4
-anticipation_ease = 0
-impact_trans = 5
-impact_ease = 1
-settle_trans = 4
-settle_ease = 1
-shake_px = 4
-shake_hz = 30
-shake_decay = 18
-windup_px = 0
-reach_px = 0.35
-strike_share = 0.4
-knock = 0.08
-effects = Array[ExtResource("1_fx")]([SubResource("e4"), SubResource("e5")])
-
 [sub_resource type="Resource" id="e7"]
 script = ExtResource("1_fx")
 kind = &"st_thunk"
@@ -186,7 +126,7 @@ effects = Array[ExtResource("1_fx")]([SubResource("e7"), SubResource("e8")])
 
 [sub_resource type="Resource" id="e10"]
 script = ExtResource("1_fx")
-kind = &"st_thunk"
+kind = &"st_holo"
 phase = 0
 clock = 0
 start = 0
@@ -246,7 +186,7 @@ effects = Array[ExtResource("1_fx")]([SubResource("e10"), SubResource("e11")])
 
 [sub_resource type="Resource" id="e13"]
 script = ExtResource("1_fx")
-kind = &"st_thunk"
+kind = &"st_holo"
 phase = 0
 clock = 0
 start = 0
@@ -544,48 +484,6 @@ strike_share = 0.4
 knock = 0.06
 effects = Array[ExtResource("1_fx")]([SubResource("e25"), SubResource("e26")])
 
-[sub_resource type="Resource" id="e28"]
-script = ExtResource("1_fx")
-kind = &"st_thunk"
-phase = 0
-clock = 0
-start = 0
-length_ms = 150
-anchor = &"at"
-count = 0
-size_px = 4
-spread_px = 46
-cone_deg = 7
-color = Color(0.066667, 0.066667, 0.066667, 1)
-color_2 = Color(1, 1, 1, 1)
-fade_share = 0
-trans = 4
-ease = 1
-
-[sub_resource type="Resource" id="v29"]
-script = ExtResource("2_ev")
-id = &"stamp_thunk_saved"
-budget_motion = &"psa1_take"
-tier = &"fx_whisper"
-anticipation_ms = 50
-hitstop_ms = 0
-impact_ms = 30
-settle_ms = 70
-anticipation_trans = 4
-anticipation_ease = 0
-impact_trans = 5
-impact_ease = 1
-settle_trans = 4
-settle_ease = 1
-shake_px = 0
-shake_hz = 0
-shake_decay = 0
-windup_px = 0
-reach_px = 0.25
-strike_share = 0.4
-knock = 0.06
-effects = Array[ExtResource("1_fx")]([SubResource("e28")])
-
 [sub_resource type="Resource" id="e30"]
 script = ExtResource("1_fx")
 kind = &"st_thunk"
@@ -692,4 +590,4 @@ effects = Array[ExtResource("1_fx")]([SubResource("e33")])
 script = ExtResource("3_fam")
 family = &"stamp_thunk"
 variant = &"A"
-events = Array[ExtResource("2_ev")]([SubResource("v3"), SubResource("v6"), SubResource("v9"), SubResource("v12"), SubResource("v15"), SubResource("v18"), SubResource("v21"), SubResource("v24"), SubResource("v27"), SubResource("v29"), SubResource("v32"), SubResource("v34")])
+events = Array[ExtResource("2_ev")]([SubResource("v3"), SubResource("v9"), SubResource("v12"), SubResource("v15"), SubResource("v18"), SubResource("v21"), SubResource("v24"), SubResource("v27"), SubResource("v32"), SubResource("v34")])

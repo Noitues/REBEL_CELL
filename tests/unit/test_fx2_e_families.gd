@@ -103,7 +103,11 @@ func test_moment_owner_colour() -> void:
 	var o: FxEventData = FxMomentOutcome.options().event_or_default(&"combat_loss")
 	var c: Color = FxMomentOutcome.color_of(o)
 	assert_true(c.is_equal_approx(Palette.CELL_PINK), "the loss is magenta")
-	assert_true(FxMomentOutcome.color_of(FxMomentOutcome.options().event_or_default(&"raid_held")).is_equal_approx(Palette.CELL_ACID), "ours is acid")
+	for ev in [&"raid_held", &"raid_lost"]:
+		var ro: FxEventData = FxMomentOutcome.options().event_or_default(ev)
+		assert_true(FxMomentOutcome.color_of(ro).is_equal_approx(Palette.CORP_MERIDIAN), "FX5 #130 / #131: the corp's voice")
+		assert_not_null(FxFamilyData.part(ro, &"holo"), "FX5: the corp's holo print")
+		assert_null(FxFamilyData.part(ro, &"drip"), "FX5: no spray-paint drips")
 	assert_eq(FxMomentOutcome.color_of(o, {"color": Color.RED}), Color.RED, "a corp's colour wins")
 
 

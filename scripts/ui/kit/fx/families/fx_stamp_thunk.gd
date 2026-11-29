@@ -12,20 +12,27 @@ extends RefCounted
 ## print's frame), poly_color (the owner's ink), accent (optional: the speckle's colour), budget, shake.
 ## Per kind: size_px = the frame's line (px), spread_px = the print's height when ctx.size is not given, cone_deg =
 ## the most the print tilts (seeded either way).
+## FX5 round 1: the faint rubber block is gone (#18: the print lands at the contact, nothing before it); TAKEN and SAVED
+## are gone (#19, #27: a flip is FX5-2's fill, nothing is stamped); the raid outcome stamps HELD / TARGET_ACQUIRED are
+## the corp's voice (#130, #131: STILL AT LARGE / TARGET CAPTURED) in its holo print (`st_holo`); TURN stamps over the
+## wheel core (#29, the caller's `at`).
 
 const PATH := "res://content/config/fx/families/stamp_thunk.tres"
 const FAMILY := "stamp_thunk"
-const KINDS: Array[StringName] = [&"st_thunk", &"st_squeeze"]
+const KINDS: Array[StringName] = [&"st_thunk", &"st_holo", &"st_squeeze"]
 ## Shape constants: the frame's segments and the share of them the stamp missed, the label's height (share of the
-## frame), the frame's side padding (share of its height), the block's margin round the print (share), the block's
-## strongest alpha, the word's misregistration against the frame (px).
+## frame), the frame's side padding (share of its height), the word's misregistration against the frame (px).
 const FRAME_SEGS := 20
 const MISS_SHARE := 0.16
 const LABEL_SHARE := 0.52
 const PAD_SHARE := 0.45
-const BLOCK_MARGIN := 0.05
-const BLOCK_ALPHA := 0.38
 const MISREG_PX := 1.6
+## FX5 holo print (geometry): the share of the wind-up before it glitches in, the chromatic split (px), the sideways
+## tear (share of the width) and the scanline pitch (px).
+const HOLO_IN := 0.45
+const HOLO_SPLIT := 3.0
+const HOLO_TEAR := 0.12
+const HOLO_SCAN_PX := 3.0
 
 ## The family's events (the file, FxFamilyData; ResourceLoader caches it).
 static func config() -> FxFamilyData:
@@ -69,6 +76,8 @@ static func draw(ci: CanvasItem, p: Dictionary, f: Dictionary, t: float, ctx: Di
 	match kind:
 		&"st_thunk":
 			_thunk(ci, d, p, t, ctx, size, rot, ink)
+		&"st_holo":
+			_holo(ci, d, p, t, ctx, size, rot, ink)
 		&"st_squeeze":
 			for s in squeeze(d, u, int(f["seed"]), int(f["count"]), size):
 				ci.draw_set_transform(at, rot, Vector2.ONE)
@@ -172,34 +181,56 @@ static func misregistration(seed: int) -> Vector2:
 	return Vector2.from_angle(FxKit.h(seed, 11) * TAU) * MISREG_PX
 
 
-static func _block(ci: CanvasItem, size: Vector2, pos: Vector2, rot: float, sc: float, alpha: float, lift: float,
-		outline_only: bool = false) -> void:
-	var bs: Vector2 = size * (1.0 + BLOCK_MARGIN * 2.0)
-	if not outline_only:
-		ci.draw_set_transform(pos + Vector2(4.0, 6.0) + Vector2(10.0, 18.0) * lift, rot, Vector2.ONE * sc)
-		ci.draw_rect(Rect2(-bs * 0.5, bs), _a(Palette.PENCIL_SHADOW, 0.2 * alpha))
-	ci.draw_set_transform(pos, rot, Vector2.ONE * sc)
-	if outline_only:
-		ci.draw_rect(Rect2(-bs * 0.5, bs), _a(Palette.PAPER, alpha), false, 2.0)
-	else:
-		# the rubber block seen from above: faint, so it never hides a number under it
-		ci.draw_rect(Rect2(-bs * 0.5, bs), _a(Palette.DESK_METAL, BLOCK_ALPHA * alpha))
-		ci.draw_rect(Rect2(-bs * 0.5, bs), _a(Palette.PAPER, 0.7 * alpha), false, 2.0)
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-## The block falls in from big through the wind-up; at the contact the print is there, over-inked, spreading back; the
-## block's faint outline lifts off through the settle.
+## FX5 (#18): no rubber block. The print is not there before the contact; at the contact it lands over-inked and big
+## and spreads back to its size, then holds.
 static func _thunk(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, ctx: Dictionary, size: Vector2, rot: float,
 		ink: Color) -> void:
 	var at: Vector2 = ctx.get("at", Vector2.ZERO)
 	var pose: Array = FxKit.body_pose(p, t)
 	var eu: float = FxKit.ease_phase(p, int(pose[0]), pose[1])
 	match int(pose[0]):
-		FxEffectData.Phase.ANTICIPATION:
-			_block(ci, size, at, rot, lerpf(1.0 + float(p["reach"]), 1.0, eu), clampf(eu * 2.5, 0.0, 0.9), 1.0 - eu)
 		FxEffectData.Phase.IMPACT:
 			print_at(ci, d, ctx, size, at, rot, 1.0 + float(p["knock"]) * (1.0 - eu), ink, 1.0, lerpf(1.6, 1.0, eu))
 		FxEffectData.Phase.SETTLE:
 			print_at(ci, d, ctx, size, at, rot, 1.0, ink, 1.0, 1.0)
-			_block(ci, size, at + Vector2(0.0, -8.0 * eu), rot, 1.0 + 0.12 * eu, 0.5 * (1.0 - eu), eu, true)
+
+
+## FX5 (#22, #130, #131): the corp's holo stamp (the raid outcome stamps are the corporation speaking: STILL AT LARGE,
+## TARGET CAPTURED). The print glitches in through the wind-up (stepped, torn sideways, faint), snaps on at the contact
+## with a chromatic split (NET_CYAN and CELL_PINK ghosts `knock` x HOLO_SPLIT px apart) that closes through the settle,
+## and holds in the corp's colour (ctx.poly_color) with scanlines across it. Stepped on the drawn clock (on twos).
+static func _holo(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, ctx: Dictionary, size: Vector2, rot: float,
+		ink: Color) -> void:
+	var at: Vector2 = ctx.get("at", Vector2.ZERO)
+	var seed: int = int(ctx.get("seed", 0))
+	var pose: Array = FxKit.body_pose(p, t)
+	var ph: int = int(pose[0])
+	var eu: float = FxKit.ease_phase(p, ph, pose[1])
+	var step: int = int(t * float(p.get("drawn_fps", 12.0)))
+	match ph:
+		FxEffectData.Phase.ANTICIPATION:
+			if pose[1] < HOLO_IN:
+				return
+			var jit: float = (FxKit.h(seed, 70 + step) - 0.5) * size.x * HOLO_TEAR
+			var a: float = 0.25 + 0.35 * FxKit.h(seed, 90 + step)
+			holo_print(ci, d, ctx, size, at + Vector2(jit, 0.0), rot, 1.0 + float(p["reach"]) * (1.0 - eu), ink, a, HOLO_SPLIT * 2.0)
+		FxEffectData.Phase.IMPACT:
+			holo_print(ci, d, ctx, size, at, rot, 1.0 + float(p["knock"]) * 0.2 * (1.0 - eu), ink, 1.0, HOLO_SPLIT * (2.0 - eu))
+		FxEffectData.Phase.SETTLE:
+			var tear: float = (FxKit.h(seed, 110 + step) - 0.5) * size.x * HOLO_TEAR * 0.3 * (1.0 - eu)
+			holo_print(ci, d, ctx, size, at + Vector2(tear, 0.0), rot, 1.0, ink, 1.0, HOLO_SPLIT * (1.0 - eu) + 1.0)
+
+
+## The corp's holo print at `pos`: the cyan and pink ghosts `split` px either side, the print in `ink`, scanlines over it.
+static func holo_print(ci: CanvasItem, d: FxEffectData, ctx: Dictionary, size: Vector2, pos: Vector2, rot: float, sc: float,
+		ink: Color, alpha: float, split: float) -> void:
+	var off: Vector2 = Vector2(split, 0.0).rotated(rot)
+	print_at(ci, d, ctx, size, pos - off, rot, sc, Palette.NET_CYAN, alpha * 0.55, 1.0)
+	print_at(ci, d, ctx, size, pos + off, rot, sc, Palette.CELL_PINK, alpha * 0.55, 1.0)
+	print_at(ci, d, ctx, size, pos, rot, sc, ink, alpha, 1.0)
+	ci.draw_set_transform(pos, rot, Vector2.ONE * sc)
+	var y: float = -size.y * 0.5
+	while y < size.y * 0.5:
+		ci.draw_line(Vector2(-size.x * 0.5, y), Vector2(size.x * 0.5, y), _a(Palette.NIGHT_STREET, 0.35 * alpha), 1.0)
+		y += HOLO_SCAN_PX
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
