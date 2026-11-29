@@ -4907,3 +4907,9 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - Verbatim: "center the HQ wheel, and with the tabs moved to top right we should be good"
 - Applied: HQ5 on art/hq1 (fast-forwarded to build 423b633ee, PHB5 merged): /root wheel centred horizontally on the HQ screen, circuitry
   re-routed by HqPcbRouter; READY with 1920x1080 and 1280x720 captures.
+
+## 2026-11-29 Designer: index tabs fit inside the top HUD bar (relayed by build)
+- Verbatim: "why are the tabs oversized? just size them to fit in the HUD area up there"
+- Cause: kit sizes were written in 1920x1080 pixels; the game's logical frame is 1280x720 (stretch canvas_items), so they drew 1.5x.
+- Applied: DOCK3 first sizes the parked tabs and book edge inside the top bar's height, in its empty right end, in the 1280x720
+  logical frame, covering none of its content on any screen; READY on sizing first, then the drop / turn / flip motion.
