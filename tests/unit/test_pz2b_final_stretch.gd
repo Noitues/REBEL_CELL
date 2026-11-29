@@ -1,7 +1,7 @@
 extends GutTest
 ## PZ2B (designer 2026-11-28, "the netrun is the final stretch of real street before the target"): BStreetRun.place_final on
-## a map in final-stretch mode (BCityMap.final_stretch). 240 streets on campaign 7's city: one run lot per layer, the last
-## lots before the end lot, the end room on the last column; every room of a layer on its column's lot, cut into that
+## a map in final-stretch mode (BCityMap.final_stretch). 240 streets on campaign 7's city: each layer on a run lot up to the
+## end lot (PZ2E: several layers may share one), in layer order, the end room on the last column; every room of a layer on its column's lot, cut into that
 ## lot's real frontage building or under it; a layer's rooms in row order from the top storey down to the deepest room;
 ## seeded (a second map lays the same rooms); the flag off keeps the RC4b placement (the goldens').
 
@@ -56,7 +56,8 @@ func test_every_layer_on_its_column_in_row_order() -> void:
 		assert_eq(cols.size(), s.layers.size(), "one column a layer (street %d)" % i)
 		var fc: Dictionary = BStreetRun.final_columns(raw, s.layers.size())
 		for l in range(1, cols.size()):
-			if int(cols[l]) != int(cols[l - 1]) + 1:
+			# PZ2E: several layers may share a lot (sub-columns); a later layer never stands before an earlier one
+			if int(cols[l]) < int(cols[l - 1]):
 				bad_col.append("%d: columns %s" % [i, str(cols)])
 				break
 		assert_eq(int(cols[cols.size() - 1]), int(fc["end_i"]), "the last column is the end lot (street %d)" % i)
@@ -84,11 +85,11 @@ func test_every_layer_on_its_column_in_row_order() -> void:
 	gut.p("PZ2B stretch: %d streets, %d rooms, %d under (%.0f %%), %d street fallbacks, %d short runs"
 		% [streets, rooms, under, 100.0 * float(under) / maxf(float(rooms), 1.0), fallback, _bm.final_short])
 	assert_gt(streets, STREETS * 3 / 4, "most streets have a run")
-	assert_eq(bad_col, [], "every layer on its own column, the columns the last lots before the end")
+	assert_eq(bad_col, [], "every layer on its column lot, the columns in layer order up to the end lot")
 	assert_eq(bad_order, [], "a layer's rooms top storey down to the deepest in row order")
 	assert_eq(bad_bld, [], "a frontage room is cut into its column's real building")
 	assert_eq(fallback, 0, "no room on the street lot")
-	assert_eq(_bm.final_short, 0, "no run too short for one lot per layer")
+	assert_eq(_bm.final_short, 0, "no run too short for its rooms")
 
 
 func test_seeded_and_the_flag_off_keeps_the_old_placement() -> void:
