@@ -62,3 +62,4 @@ Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" 
 - 23:19 fx-stops merged (8bedf8602); PHB1 merged (c0d13e863), tests green; PCW1 started.
 - 00:00 PCW1 merged (e5ee1cbe3); PZ2F (S6-S7) next.
 - 00:32 PZ2F merged (9fb991252); final check 202 tests green; contact hologram capture running; morning report written.
+- 00:43 contact hologram capture done: D:/rc_tmp/port_b/pcw0b/pcw0b_sheet.png (branch port-b/pcw0b, lab only). Overnight run complete.
