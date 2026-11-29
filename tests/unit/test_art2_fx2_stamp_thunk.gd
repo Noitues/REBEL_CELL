@@ -6,7 +6,7 @@ extends GutTest
 ## #18); the lift-off (settle) is a frame (33 ms) shorter than FX2; the raid outcome stamps are the corp's holo print.
 
 const Checks := preload("res://tests/helpers/fx3a_family_checks.gd")
-const EVENTS: Array[StringName] = [&"default", &"lost", &"held", &"target_acquired", &"cleared", &"site_claimed", &"incoming", &"closed", &"level_up", &"turn"]
+const EVENTS: Array[StringName] = [&"default", &"lost", &"held", &"target_acquired", &"cleared", &"site_claimed", &"incoming", &"closed", &"level_up", &"turn", &"tick"]
 ## FX5 round 1: removed (#19 a flip is a fill, #27 not needed).
 const REMOVED: Array[StringName] = [&"taken", &"saved"]
 const EPS := 0.0001

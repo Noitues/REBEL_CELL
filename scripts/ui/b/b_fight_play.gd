@@ -34,6 +34,9 @@ const K_SPIN := "spin"
 const K_FLASH := "flash"
 ## FXW1: moments that change no number (TakeoverEvent.stops): a hit a seal / BULWARK / FIREWALL stopped or cut, a charge's
 ## countdown, a status that expired. They land nothing; the kit plays them (`_fx3c_start`).
+## FXSTOPS: the height (px) of a stop / tick stamp on the wheel: tall enough that its word reads on a wedge.
+const STOP_STAMP_H := 60.0
+const EXPIRE_PEEL_SCALE := 1.6
 const K_STOP := "stop"
 const K_TICK := "tick"
 const K_EXPIRE := "expire"
@@ -584,29 +587,48 @@ func _fx3c_start() -> void:
 		b["fx_on"] = fp != null
 
 
-## FXW1: a stop / a countdown tick / an expiry through the kit: the stop a stamp_thunk `held` on its wedge (the glass wall
-## that did not break), the tick a `turn` stamp with the turns left, the expiry the status sticker `expiry` peel.
+## FXW1 / FXSTOPS: a stop / a countdown tick / an expiry through the kit. The stop is a solid-ink stamp with a paper halo on
+## its wedge (a corp stop in the corp's colour and holo, ours in ink on paper: philosophy 2 / 4A), sized by its word (not by the
+## wedge: it reads, and may overhang the rim); the tick the same print with the countdown changing (3>2); the expiry the
+## status sticker itself (its own die-cut and colour) peeling off from its top-right corner.
 func _fx_stop(b: Dictionary, kd: String, ctx: Dictionary) -> FxPlayer:
 	var tgt: int = int(b["tgt"])
 	if tgt < 0:
 		return null
 	var look: DefaceLook = DefaceLook.shared()
+	var ours: bool = _ours(tgt)
 	ctx["label"] = String(b["word"])
-	ctx["poly_color"] = look.enamel_corp if not _ours(tgt) else look.vinyl_ours
-	var sz: Vector2 = ctx.get("size", Vector2(64, 30))
-	ctx["size"] = Vector2(maxf(sz.x, 64.0), maxf(sz.y, 30.0))
+	ctx["poly_color"] = Palette.INK if ours else look.enamel_corp
+	ctx["halo"] = Palette.PAPER
+	ctx["size"] = _stamp_size(String(b["word"]))  # as big as its word needs, not as small as the wedge
 	match kd:
 		K_STOP:
 			if String((b["apply"] as Dictionary).get("why", "")) == TakeoverEvent.STOP_DOUBLE:
 				ctx["label"] = FxWords.twice()  # PRP2: the wedge a pointer is on acts twice; its second firing
+				ctx["size"] = Vector2(64.0, 30.0)
 				return WheelRatchet.play(&"double_activation", ctx, self)
-			return FxStampThunk.play(ctx, self, false, &"held")
+			return FxStampThunk.play(ctx, self, false, &"cleared" if ours else &"held")
 		K_TICK:
-			return FxStampThunk.play(ctx, self, false, &"turn")
+			ctx["label"] = "%d>%s" % [int(b["amt"]) + 1, String(b["word"])]
+			ctx["size"] = _stamp_size(String(ctx["label"]))
+			return FxStampThunk.play(ctx, self, false, &"tick")
 		K_EXPIRE:
+			var word: String = String(b["word"])
+			var col: Color = look.status_color(String(b["id"]), _side(String(b["id"])))
+			var px: int = maxi(1, roundi(look.status_px * EXPIRE_PEEL_SCALE))  # bigger than on the rim: the peel reads
+			ctx["size"] = DefaceDraw.word_body(word, px)
 			ctx["to"] = ctx["at"] + Vector2(0.0, -60.0)
+			ctx["paint"] = func(ci: CanvasItem, p: Vector2, tilt: float, lift: float) -> void:
+				DefaceDraw.word_sticker(ci, p, word, col, px, tilt, look, false, lift)
 			return FxPeelAway.play(ctx, self, false, &"expiry")
 	return null
+
+
+## FXSTOPS: the frame of a stop's stamp: STOP_STAMP_H tall, as wide as `label` needs at the print's label height.
+func _stamp_size(label: String) -> Vector2:
+	var h: float = STOP_STAMP_H
+	var w: float = Palette.mono().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, int(h * FxStampThunk.LABEL_SHARE)).x
+	return Vector2(maxf(w + h * FxStampThunk.PAD_SHARE * 2.0, h * 1.6), h)
 
 
 ## FX3-C seam: the END TURN spin's curve is the ratchet's (WheelRatchet: a hop per slot, landed by 300 ms, then held

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FxFamilyOptions" load_steps=38 format=3]
+[gd_resource type="Resource" script_class="FxFamilyOptions" load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
@@ -586,8 +586,50 @@ strike_share = 0.4
 knock = 0.08
 effects = Array[ExtResource("1_fx")]([SubResource("e33")])
 
+[sub_resource type="Resource" id="e35"]
+script = ExtResource("1_fx")
+kind = &"st_thunk"
+phase = 0
+clock = 0
+start = 0
+length_ms = 300
+anchor = &"at"
+count = 0
+size_px = 4
+spread_px = 46
+cone_deg = 7
+color = Color(0.066667, 0.066667, 0.066667, 1)
+color_2 = Color(1, 1, 1, 1)
+fade_share = 0
+trans = 4
+ease = 1
+
+[sub_resource type="Resource" id="v36"]
+script = ExtResource("2_ev")
+id = &"stamp_thunk_tick"
+budget_motion = &"psa1_take"
+tier = &"fx_beat"
+anticipation_ms = 50
+hitstop_ms = 0
+impact_ms = 40
+settle_ms = 210
+anticipation_trans = 4
+anticipation_ease = 0
+impact_trans = 5
+impact_ease = 1
+settle_trans = 4
+settle_ease = 1
+shake_px = 0
+shake_hz = 0
+shake_decay = 0
+windup_px = 0
+reach_px = 0.25
+strike_share = 0.4
+knock = 0.1
+effects = Array[ExtResource("1_fx")]([SubResource("e35")])
+
 [resource]
 script = ExtResource("3_fam")
 family = &"stamp_thunk"
 variant = &"A"
-events = Array[ExtResource("2_ev")]([SubResource("v3"), SubResource("v9"), SubResource("v12"), SubResource("v15"), SubResource("v18"), SubResource("v21"), SubResource("v24"), SubResource("v27"), SubResource("v32"), SubResource("v34")])
+events = Array[ExtResource("2_ev")]([SubResource("v3"), SubResource("v9"), SubResource("v12"), SubResource("v15"), SubResource("v18"), SubResource("v21"), SubResource("v24"), SubResource("v27"), SubResource("v32"), SubResource("v34"), SubResource("v36")])

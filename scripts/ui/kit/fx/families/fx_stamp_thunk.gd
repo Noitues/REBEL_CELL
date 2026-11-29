@@ -181,12 +181,12 @@ static func print_at(ci: CanvasItem, d: FxEffectData, ctx: Dictionary, size: Vec
 ## FX5 round 2 (R1-stamp_thunk/turn: needs contrast): a print over a busy piece (the wheel core) carries `ctx.halo`, a
 ## colour laid round it: the print redrawn in it `HALO_PX` out in eight directions, under the print itself.
 static func print_halo(ci: CanvasItem, d: FxEffectData, ctx: Dictionary, size: Vector2, pos: Vector2, rot: float, sc: float,
-		wmul: float) -> void:
+		wmul: float, alpha: float = 1.0) -> void:
 	if not ctx.has("halo"):
 		return
 	for k in 8:
 		var off: Vector2 = Vector2.from_angle(TAU * k / 8.0) * HALO_PX
-		print_at(ci, d, ctx, size, pos + off, rot, sc, ctx["halo"], 1.0, wmul)
+		print_at(ci, d, ctx, size, pos + off, rot, sc, ctx["halo"], alpha, wmul)
 
 
 ## The word's and inner rule's offset from the frame (px, seeded; never zero).
@@ -242,6 +242,7 @@ static func _holo(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, ctx:
 static func holo_print(ci: CanvasItem, d: FxEffectData, ctx: Dictionary, size: Vector2, pos: Vector2, rot: float, sc: float,
 		ink: Color, alpha: float, split: float) -> void:
 	var off: Vector2 = Vector2(split, 0.0).rotated(rot)
+	print_halo(ci, d, ctx, size, pos, rot, sc, 1.0, alpha)  # FXSTOPS: a holo print over a busy piece (the wheel) carries a paper halo too
 	var ghost: float = alpha * 0.55 * clampf(split / (HOLO_SPLIT * 2.0), 0.15, 1.0)  # the ghosts fade as the split closes
 	print_at(ci, d, ctx, size, pos - off, rot, sc, Palette.NET_CYAN, ghost, 1.0)
 	print_at(ci, d, ctx, size, pos + off, rot, sc, Palette.CELL_PINK, ghost, 1.0)
