@@ -17899,3 +17899,4 @@ new talents in `content/talent_wheel/` (game-owned BTalentData, outside import_b
   (4) no ECON / MEND / KIT enhancer (the act vocabulary has no additive econ / mend field; ECON builds still chain); (5) HQ moves only
   inside earned rings; (6) one new signature per class on top of the 9 class talents (one each, FIXER's MENDER moved to MAJOR as a
   BENCH talent); (7) W_CHAIN shows in the ARCHIVE talent list (it is content).
+- 2026-11-29 designer: "Fine, no old saves" -> the PTT2a save format bump (6 -> 7) refusing older saves is accepted; no upgrade path.
