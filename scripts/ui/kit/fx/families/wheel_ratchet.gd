@@ -83,7 +83,8 @@ static func play(ev: StringName, ctx: Dictionary, host: Control, own_input: bool
 	if e == null or not Motion.live(e.budget_motion):
 		return null
 	var c: Dictionary = ctx.duplicate()
-	c["at"] = pawl(ctx)
+	if ev != &"double_activation":
+		c["at"] = pawl(ctx)  # FX5: a double activation stays on its wedge
 	var p: Dictionary = plan(ev, c)
 	return FxKit.play_plan(e, p, c, host, own_input, {"draw": Callable(WheelRatchet, &"draw")})
 
@@ -207,8 +208,8 @@ static func pulses_at(u: float) -> Array:
 	return out
 
 
-## double_fire: the wedge flashes in its owner's colour and an outline pushes out from it, twice; with the second the
-## "x2" stamp drops onto the wedge's middle (ctx.at, else its centroid) and holds to the end. size_px = the print's
+## double_fire: the wedge flashes white and an outline in its owner's colour (on an ink rim) pushes out from it, twice; with the second the
+## "x2" stamp (ctx.ink, else ink) drops onto the wedge's middle (ctx.at, else its centroid) and holds to the end. size_px = the print's
 ## line, spread_px = its height.
 static func double_fire(ci: CanvasItem, d: FxEffectData, u: float, ctx: Dictionary) -> void:
 	var poly: PackedVector2Array = ctx.get("poly", PackedVector2Array())
@@ -217,14 +218,14 @@ static func double_fire(ci: CanvasItem, d: FxEffectData, u: float, ctx: Dictiona
 	if poly.size() >= 3:
 		for pp in pulses_at(u):
 			var pu: float = pp[1]
-			ci.draw_colored_polygon(poly, _a(col, FIRE_FILL_A * (1.0 - pu)))
+			ci.draw_colored_polygon(poly, _a(Palette.WHITE_HOT, FIRE_FILL_A * (1.0 - pu)))
 			var ring: PackedVector2Array = FxFamPrims.inflate(poly, FIRE_PUSH * pu)
-			ci.draw_polyline(ring + PackedVector2Array([ring[0]]), _a(col, 1.0 - pu), 3.0, true)
-			ci.draw_polyline(ring + PackedVector2Array([ring[0]]), _a(Palette.INK, 0.6 * (1.0 - pu)), 1.0, true)
+			ci.draw_polyline(ring + PackedVector2Array([ring[0]]), _a(Palette.INK, 1.0 - pu), 6.0, true)
+			ci.draw_polyline(ring + PackedVector2Array([ring[0]]), _a(col, 1.0 - pu), 3.5, true)
 		if not ctx.has("at"):
 			c = FxFamPrims.centre(poly)
 	if u >= FIRE_2 and String(ctx.get("label", "")) != "":
 		var su: float = clampf((u - FIRE_2) / STAMP_LAND, 0.0, 1.0)
 		var size: Vector2 = FxStampThunk.frame_size(d, ctx)
 		FxStampThunk.print_at(ci, d, ctx, size, c, FxStampThunk.tilt(d, int(ctx.get("seed", 0))), lerpf(STAMP_DROP, 1.0, su),
-			col, 1.0, 1.0)
+			ctx.get("ink", Palette.INK), 1.0, 1.0)
