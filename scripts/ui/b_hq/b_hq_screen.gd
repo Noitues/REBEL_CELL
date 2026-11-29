@@ -60,12 +60,19 @@ const ARCHIVE_SINK := 36.0
 ## each side's far edge (the cell's pink on the crew's side, cyan on the build side).
 const TILTS := {
 	"CREW": HqTiltFrame.Tilt.FAR_RIGHT,
-	"SERVICES": HqTiltFrame.Tilt.FAR_LEFT,
+	"SERVICES": HqTiltFrame.Tilt.FLAT_MIRROR,
 	"WORKSHOP": HqTiltFrame.Tilt.FAR_TOP,
-	"BUILD": HqTiltFrame.Tilt.FAR_LEFT,
-	"BUILD_R": HqTiltFrame.Tilt.FAR_LEFT,
-	"REPAIR": HqTiltFrame.Tilt.FAR_LEFT,
+	"BUILD": HqTiltFrame.Tilt.FLAT_MIRROR,
+	"BUILD_R": HqTiltFrame.Tilt.FLAT_MIRROR,
+	"REPAIR": HqTiltFrame.Tilt.FLAT_MIRROR,
 }
+## HQ4 (designer 2026-11-29): the right-hand stack, top to bottom, stacked by what each panel's content needs with this gap between
+## frames (px; the leftover height widens it up to STACK_GAP_MAX). A frame never leaves its own band: FAR_LEFT frames drew corners outside it.
+const STACK := ["REPAIR", "BUILD", "BUILD_R", "SERVICES"]
+const STACK_GAP := 8.0
+const STACK_GAP_MAX := 16.0
+## REPAIR's hand-written price hangs below its card: the room its frame keeps for it (px).
+const REPAIR_PRICE_ROOM := 16.0
 ## B9a2: each panel's colour (its frame, rail, board and wire): the crew's side orange, the build and city side cyan,
 ## the workshop yellow, REPAIR the cell's pink. The build and city side (ORDER, SERVICES, BUILD, BUILD_R) is not listed:
 ## it takes the city cyan through the skin (panel_colour).
@@ -531,6 +538,7 @@ func _layout() -> void:
 		var slot: VBoxContainer = _slots[nm]
 		slot.position = (r.position * sz).floor()
 		slot.size = (r.size * sz).floor()
+	_stack_right(sz)
 	var core_r: Rect2 = STAGE_RECTS["CORE"]
 	var vp: Vector2 = (core_r.position + core_r.size * 0.5) * sz
 	for nm in TILTS:
@@ -583,6 +591,25 @@ func _layout() -> void:
 					loc.append(f.get_global_transform().affine_inverse() * g)
 				f.set_entries(loc)
 				f.refresh_mask.call_deferred()
+
+
+## HQ4: the right-hand stack one under the other, each as tall as its content needs, STACK_GAP between (more when height is spare).
+## Nothing overlaps: the bands were fractions of the stage that the contents outgrew, and the frames drew over each other.
+func _stack_right(sz: Vector2) -> void:
+	var hs: Array[float] = []
+	var total: float = 0.0
+	for nm in STACK:
+		var h: float = ceilf((_slots[nm] as Control).get_combined_minimum_size().y)
+		h += REPAIR_PRICE_ROOM if nm == "REPAIR" else 0.0
+		hs.append(h)
+		total += h
+	var gap: float = clampf((sz.y - total) / float(STACK.size() - 1), STACK_GAP, STACK_GAP_MAX)
+	var y: float = 0.0
+	for i in STACK.size():
+		var slot: Control = _slots[STACK[i]]
+		slot.position.y = floorf(y)
+		slot.size.y = hs[i]
+		y += hs[i] + gap
 
 
 ## One trunk's plug for the wire layer: where it sits, its normal, its lane's height and its drop column (stage

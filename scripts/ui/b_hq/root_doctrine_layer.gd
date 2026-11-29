@@ -7,7 +7,7 @@ extends Control
 
 ## HQ2 (designer 2026-11-29): a sticker is the wedge it sits on (HqStickerKit.doctrine_wedge), icon only: the words are gone.
 ## HQ3: the combo seam's total width (share of the wheel's side) and the paper-white core's share of it.
-const SEAM_W := 0.034
+const SEAM_W := 0.012
 const SEAM_CORE := 0.4
 const HOVER_W := 0.006
 
