@@ -17207,3 +17207,10 @@ Designer 2026-11-28: "1. A 2. A 3. A, but not too much 4. A". Rulings:
 Contacts' pictures: "not reworking this yet, stop asking" (deferred; do not ask again until the designer raises it).
 City map markers for contacts: "Need more context" (explained again with an image before any choice).
 Fight notebook height: held until art-pass's FX5 notebook work lands; then the coordinator checks whether it answers it.
+
+### 2026-11-28 Designer: contact markers on the city map are holograms
+Designer 2026-11-28: "City markers: i want it to have a hologram with operative icon like the old raid operative placement look. Not the
+polaroid or pin look". Ruling: a claimed site with a contact shows a standing hologram carrying an icon in the style of the raid
+operative placement holograms (scripts/ui/raid/noir/raid_holo_draw.gd and the holo look of the raid plan), on the 3D city map. Not a
+polaroid, not a pin (PCW0 options A and B both rejected). Coordinator reading: the icon is the contact's icon drawn like an operative
+icon; to confirm with a capture before the build.
