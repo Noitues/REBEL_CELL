@@ -16,7 +16,6 @@ $%d,$%d
 %d lost,%d lost
 %d of %d hacks extracted. The corp HQ street was breached at Heat %d.,%d of %d hacks extracted. The corp HQ street was breached at Heat %d.
 %d of %d held,%d of %d held
-%d of %d sectors intact,%d of %d sectors intact
 %d payloads,%d stickers
 %d sectors at once,%d sectors at once
 %d talent offers wait for the next raid's aftermath.,%d talent offers wait for the next raid's aftermath.
@@ -860,6 +859,32 @@ BTalentData.b_talent_trainer.display_name,TRAINER
 BTalentData.b_talent_trainer.text,"Every fielded operator earns +1 XP a round. Partners: LEARN, the training sink, a long campaign build."
 BTalentData.b_talent_vethands.display_name,VETERAN HANDS
 BTalentData.b_talent_vethands.text,"Gunner: +1 damage a hit per star above 1 of the weapon (a star 3 weapon +2, a star 4 +3). Partners: TALL, STAR POWER, a MASTER, the merge sink."
+BTalentData.b_talent_w_acid.display_name,ACID TIPS
+BTalentData.b_talent_w_acid.text,Enhancer (SHRED): +1 damage to a unit already hit this round for each SHRED talent it touches (up to 2).
+BTalentData.b_talent_w_chain.display_name,CHAIN SEAM
+BTalentData.b_talent_w_chain.text,Two overlapping talents whose raid roles form a chain: +1 damage per hit for this operative (up to 3 chains).
+BTalentData.b_talent_w_deadshot.display_name,DEADSHOT
+BTalentData.b_talent_w_deadshot.text,Gunner signature: +2 damage on hits at 4 or more nodes from the target; a hit that leaves a unit at 2 hp or less kills it.
+BTalentData.b_talent_w_edge.display_name,SHARP EDGE
+BTalentData.b_talent_w_edge.text,Enhancer (DAMAGE): +1 damage per hit for each DAMAGE talent it touches (up to 2).
+BTalentData.b_talent_w_foreman.display_name,FOREMAN
+BTalentData.b_talent_w_foreman.text,Fixer signature: barricades on nodes within 2 of its spot +2 hp.
+BTalentData.b_talent_w_fuse.display_name,SHORT FUSE
+BTalentData.b_talent_w_fuse.text,Enhancer (BOMBARD): splash damage +1 for each BOMBARD talent it touches (up to 2).
+BTalentData.b_talent_w_ghost.display_name,GHOST HAND
+BTalentData.b_talent_w_ghost.text,"Hacker signature: jams +1 and +2 damage to a JAMMED unit, every hit."
+BTalentData.b_talent_w_relay.display_name,RELAY
+BTalentData.b_talent_w_relay.text,Enhancer (SUPPORT): +1 reach for each SUPPORT talent it touches (up to 2).
+BTalentData.b_talent_w_sandbag.display_name,SANDBAGS
+BTalentData.b_talent_w_sandbag.text,Enhancer (BLOCK): barricades on nodes within 1 of its spot +1 hp for each BLOCK talent it touches (up to 2).
+BTalentData.b_talent_w_spike.display_name,JAM SPIKE
+BTalentData.b_talent_w_spike.text,Enhancer (SLOW): each unit its jam hits takes 1 more for each SLOW talent it touches (up to 2).
+BTalentData.b_talent_w_tracer.display_name,TRACER
+BTalentData.b_talent_w_tracer.text,Enhancer (SNIPE): +1 damage on hits at 4 or more nodes for each SNIPE talent it touches (up to 2).
+BTalentData.b_talent_w_trigger.display_name,HAIR TRIGGER
+BTalentData.b_talent_w_trigger.text,Enhancer (DAMAGE): one more action on tick 1 for each DAMAGE talent it touches (up to 2).
+BTalentData.b_talent_w_wreck.display_name,WRECKING CREW
+BTalentData.b_talent_w_wreck.text,Sapper signature: +1 damage per hit and one more action on tick 1.
 BTraitData.b_trait_brawler.display_name,BRAWLER
 BTraitData.b_trait_brawler.text,+1 damage on units within 1 cell of its cell.
 BTraitData.b_trait_coolhand.display_name,COOL HAND
@@ -1350,6 +1375,7 @@ IMPLANT  .  PICK 1 OF %d,IMPLANT  .  PICK 1 OF %d
 IMPLANT UPGRADE,IMPLANT UPGRADE
 IMPLANTS,IMPLANTS
 IN HAND,IN HAND
+IN ORDER,IN ORDER
 INCIDENT REPORT // CONFIDENTIAL,INCIDENT REPORT // CONFIDENTIAL
 INCIDENT REPORTS,INCIDENT REPORTS
 INCOMING,INCOMING
@@ -1377,6 +1403,7 @@ KEEP,KEEP
 KEEP GOING,KEEP GOING
 KILLED,KILLED
 Known intel on this raid. Hold TAB for the full order.,Known intel on this raid. Hold TAB for the full order.
+LATER,LATER
 LAYER %d OF %d,LAYER %d OF %d
 LEAK: no raid queued yet,LEAK: no raid queued yet
 LEAK: the next raid comes from %s,LEAK: the next raid comes from %s
@@ -1936,6 +1963,7 @@ PAY AT THE WINDOW,PAY AT THE WINDOW
 PAYLOADS,STICKERS
 PERFECT,PERFECT
 PICK,PICK
+PICK TALENT,PICK TALENT
 PICK TWO OPERATIVES,PICK TWO OPERATIVES
 PICK YOUR FIRST OPERATIVE,PICK YOUR FIRST OPERATIVE
 PICKED,PICKED

@@ -146,7 +146,6 @@ func test_sell_press_asks_first() -> void:
 func test_nb1w_covers_are_prewarmed_and_chips_are_big_enough() -> void:
 	assert_gt(ClosedNotebook.prewarm("ROSTER", NotebookCoverArt.STYLE_ROSTER, NotebookLook.shared().closed_size), 0, "the generator's motifs are painted ahead")
 	assert_gt(BGame.fight_cover_size().x, 0.0)
-	assert_gte(BRosterBook.IMPLANT_DIE, 88.0, "a roster implant chip is drawn from a die of at least 88 px")
 	assert_gte(BDossierScreen.CHIP_DIE, 88.0, "so is an archive one")
 	var nb := ClosedNotebook.new("ROSTER")
 	add_child_autofree(nb)

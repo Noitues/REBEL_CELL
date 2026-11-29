@@ -2626,6 +2626,21 @@ func _build_talents(col: VBoxContainer, o: BOperativeState) -> void:
 			Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID, true))
 		return
 	col.add_child(BHqLook.text(tr("Pick a talent:"), Palette.display(), UiTheme.font_px(UiTheme.BODY), PICKED))
+	if gs.wheel_on():  # PTT2b: the pick is made on the wheel
+		var rec: Dictionary = gs.raid.op_record(o)
+		var pb := Button.new()
+		pb.text = tr("PICK TALENT")
+		pb.name = "PickTalent_%d" % o.id
+		pb.add_theme_stylebox_override("normal", _slab(false))
+		pb.add_theme_stylebox_override("hover", _slab(true))
+		_bevel_on(pb)
+		pb.add_theme_font_override("font", Palette.display())
+		pb.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
+		pb.pressed.connect(func() -> void:
+			TalentPickPanel.open(self, gs.RK, rec, func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty(),
+				func(m: String) -> void: intent.emit(m)))
+		col.add_child(pb)
+		return
 	for i in first.size():
 		var x: Dictionary = first[i]
 		col.add_child(_row_button(_talent_name(String(x["k"])), "talent:%d@%d" % [o.id, i]))
