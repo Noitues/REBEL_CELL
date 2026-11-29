@@ -60,12 +60,19 @@ const ARCHIVE_SINK := 36.0
 ## each side's far edge (the cell's pink on the crew's side, cyan on the build side).
 const TILTS := {
 	"CREW": HqTiltFrame.Tilt.FAR_RIGHT,
-	"SERVICES": HqTiltFrame.Tilt.FAR_LEFT,
+	"SERVICES": HqTiltFrame.Tilt.FLAT_MIRROR,
 	"WORKSHOP": HqTiltFrame.Tilt.FAR_TOP,
-	"BUILD": HqTiltFrame.Tilt.FAR_LEFT,
-	"BUILD_R": HqTiltFrame.Tilt.FAR_LEFT,
-	"REPAIR": HqTiltFrame.Tilt.FAR_LEFT,
+	"BUILD": HqTiltFrame.Tilt.FLAT_MIRROR,
+	"BUILD_R": HqTiltFrame.Tilt.FLAT_MIRROR,
+	"REPAIR": HqTiltFrame.Tilt.FLAT_MIRROR,
 }
+## HQ4 (designer 2026-11-29): the right-hand stack, top to bottom, stacked by what each panel's content needs with this gap between
+## frames (px; the leftover height widens it up to STACK_GAP_MAX). A frame never leaves its own band: FAR_LEFT frames drew corners outside it.
+const STACK := ["REPAIR", "BUILD", "BUILD_R", "SERVICES"]
+const STACK_GAP := 8.0
+const STACK_GAP_MAX := 16.0
+## REPAIR's hand-written price hangs below its card: the room its frame keeps for it (px).
+const REPAIR_PRICE_ROOM := 16.0
 ## B9a2: each panel's colour (its frame, rail, board and wire): the crew's side orange, the build and city side cyan,
 ## the workshop yellow, REPAIR the cell's pink. The build and city side (ORDER, SERVICES, BUILD, BUILD_R) is not listed:
 ## it takes the city cyan through the skin (panel_colour).
@@ -110,18 +117,6 @@ const DOC_PICK_BG_A := 0.92
 const DOC_PICK_PAD := 12
 const DOC_PICK_LIFT := 180
 const REPAIR_RING := 34.0
-## The NEXT -> REPAIR connector (B4 / B5): the dash's width, its length and gap (px), its glow (steps, reach px, alpha),
-## the dot on the NEXT wedge and the socket on the card (radius px), the arrowhead's length and half-width (px).
-const LINK_PX := 4.5
-const LINK_DASH := 11.0
-const LINK_GAP := 7.0
-const LINK_GLOW_STEPS := 3
-const LINK_GLOW_PX := 9.0
-const LINK_GLOW_A := 0.18
-const LINK_DOT := 5.0
-const LINK_SOCKET := 6.0
-const LINK_HEAD := 12.0
-const LINK_HEAD_W := 7.0
 ## A-197: the trunks' drop columns in the gap between the BUILD plates (how many; their inset past a plug's lead, px),
 ## and how far over the BUILD plates' heads the CREW lane runs (px).
 const PLUG_COLS := 5
@@ -421,20 +416,7 @@ func refresh() -> void:
 		_body.add_child(_slots[nm])
 	_build_root(_slots["CORE"])
 	(_slots["TITLE"] as VBoxContainer).add_child(_title_tab())
-	# A-197: the wheel's integrity in words, under the title tab (real state)
-	var si := PanelContainer.new()
-	si.name = "SectorsIntact"
-	si.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ssb := StyleBoxFlat.new()
-	ssb.bg_color = Color(Palette.INK, WELL_A)
-	ssb.content_margin_left = UiTheme.SP_S
-	ssb.content_margin_right = UiTheme.SP_S
-	si.add_theme_stylebox_override("panel", ssb)
-	var sl := BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("%d of %d sectors intact"), [gs.c.hq_hp, gs.c.hq_max]), Palette.body_medium(),
-		UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI)
-	sl.name = "Words"
-	si.add_child(sl)
-	_body.add_child(si)
+	# HQ2 (designer 2026-11-29): no 'N of M sectors intact' line under the title tab
 	_repair_card(_slots["REPAIR"])
 	_build_partitions(_slots["BUILD"], _slots["BUILD_R"])
 	_build_workshop(_slots["WORKSHOP"])
@@ -443,12 +425,7 @@ func refresh() -> void:
 	_archive_book()
 	# A-198 / B9a2: nothing is disabled: no grade steps the side panels back
 	_lift_small_grey(_body)
-	var link := Control.new()
-	link.name = "NextLink"
-	link.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	link.set_anchors_preset(Control.PRESET_FULL_RECT)
-	link.draw.connect(func() -> void: _draw_link(link))
-	_body.add_child(link)
+	# HQ1 (designer 2026-11-29): no line from REPAIR to a wedge (the NEXT -> REPAIR connector is gone)
 	_body.resized.connect(_layout)
 	_layout()
 	if not BCampaignSession.WS_SCREENS.has(gs.c.screen):
@@ -561,6 +538,7 @@ func _layout() -> void:
 		var slot: VBoxContainer = _slots[nm]
 		slot.position = (r.position * sz).floor()
 		slot.size = (r.size * sz).floor()
+	_stack_right(sz)
 	var core_r: Rect2 = STAGE_RECTS["CORE"]
 	var vp: Vector2 = (core_r.position + core_r.size * 0.5) * sz
 	for nm in TILTS:
@@ -570,12 +548,6 @@ func _layout() -> void:
 				(f as HqTiltFrame).set_vp(vp.y - slot.position.y - (f as Control).position.y)
 	_place_motes(vp, sz)
 	_place_archive()
-	var si: Control = _body.find_child("SectorsIntact", false, false) as Control
-	if si != null:
-		# under the title tab, clear of the wheel's rim
-		var tr_: Rect2 = Rect2((_slots["TITLE"] as Control).position, (_slots["TITLE"] as Control).get_combined_minimum_size())
-		si.size = si.get_combined_minimum_size()
-		si.position = Vector2(tr_.position.x, tr_.end.y + UiTheme.SP_XS).floor()
 	if _wires != null and _disk != null:
 		var k: float = _disk.scale.x
 		var to_w: Transform2D = _wires.get_global_transform().affine_inverse() * _body.get_global_transform()
@@ -597,7 +569,12 @@ func _layout() -> void:
 			var pr: Rect2 = rr[nm]
 			var lane: float = pr.get_center().y
 			plugs.append(_plug_at(to_w, Vector2(pr.position.x + pr.size.x * HqTiltFrame.SQUEEZE, lane), Vector2.LEFT, lane, NAN, nm))
-		_wires.set_core(to_w * vp, core_px, plugs)
+		# HQ1: the panels' rects, in the wire layer's coordinates, are what the routed trunks go round
+		var obst: Array[Rect2] = []
+		for nm in ["BUILD", "BUILD_R", "WORKSHOP", "CREW", "SERVICES", "REPAIR"]:
+			var rc: Rect2 = rr[nm]
+			obst.append(Rect2(to_w * rc.position, rc.size * to_w.get_scale()))
+		_wires.set_core(to_w * vp, core_px, plugs, obst)
 		# the board in each panel is brightest where its wire enters
 		var ins: Dictionary = {}
 		for pl in plugs:
@@ -614,9 +591,25 @@ func _layout() -> void:
 					loc.append(f.get_global_transform().affine_inverse() * g)
 				f.set_entries(loc)
 				f.refresh_mask.call_deferred()
-	for c in _body.get_children():
-		if c.name == &"NextLink":
-			(c as CanvasItem).queue_redraw()
+
+
+## HQ4: the right-hand stack one under the other, each as tall as its content needs, STACK_GAP between (more when height is spare).
+## Nothing overlaps: the bands were fractions of the stage that the contents outgrew, and the frames drew over each other.
+func _stack_right(sz: Vector2) -> void:
+	var hs: Array[float] = []
+	var total: float = 0.0
+	for nm in STACK:
+		var h: float = ceilf((_slots[nm] as Control).get_combined_minimum_size().y)
+		h += REPAIR_PRICE_ROOM if nm == "REPAIR" else 0.0
+		hs.append(h)
+		total += h
+	var gap: float = clampf((sz.y - total) / float(STACK.size() - 1), STACK_GAP, STACK_GAP_MAX)
+	var y: float = 0.0
+	for i in STACK.size():
+		var slot: Control = _slots[STACK[i]]
+		slot.position.y = floorf(y)
+		slot.size.y = hs[i]
+		y += hs[i] + gap
 
 
 ## One trunk's plug for the wire layer: where it sits, its normal, its lane's height and its drop column (stage
@@ -675,37 +668,6 @@ func _place_motes(vp: Vector2, sz: Vector2) -> void:
 	g.position = _body.position + Vector2(vp.x, sz.y)
 	pm.emission_box_extents = Vector3(sz.x * 0.5, sz.y * 0.25, 0.0)
 	g.visibility_rect = Rect2(-sz.x * 0.5, -sz.y * 1.2, sz.x, sz.y * 1.4)
-
-
-## The NEXT -> REPAIR connector: a thick pink dash with a glow from the dot on the NEXT wedge to the socket on the REPAIR
-## card's edge, with an arrowhead (nothing when no sector waits).
-func _draw_link(c: Control) -> void:
-	var card: Control = _frame_of("REPAIR")
-	if _disk == null or card == null or not _disk.has_meta(&"next_at"):
-		return
-	var to_local: Transform2D = c.get_global_transform().affine_inverse()
-	var ga: Vector2 = _disk.get_global_transform() * (_disk.get_meta(&"next_at") as Vector2)
-	var a: Vector2 = to_local * ga
-	var cr: Rect2 = card.get_global_rect()
-	# B9a2: straight across into the panel's near edge, level with the NEXT wedge (clear of its cut corners)
-	var by: float = clampf(ga.y, cr.position.y + HqTiltFrame.CUT * 2.0, cr.end.y - HqTiltFrame.CUT * 2.0)
-	var b: Vector2 = to_local * Vector2(cr.position.x, by)
-	var d: Vector2 = b - a
-	var n: float = d.length()
-	if n < LINK_HEAD * 2.0:
-		return
-	var u: Vector2 = d / n
-	for i in LINK_GLOW_STEPS:
-		var t: float = float(i + 1) / float(LINK_GLOW_STEPS)
-		c.draw_line(a, b - u * LINK_HEAD, Color(PRIMARY, LINK_GLOW_A * (1.0 - t)), LINK_PX + LINK_GLOW_PX * t, true)
-	var x: float = LINK_DOT * 2.0
-	while x < n - LINK_HEAD:
-		c.draw_line(a + u * x, a + u * minf(x + LINK_DASH, n - LINK_HEAD), PRIMARY, LINK_PX, true)
-		x += LINK_DASH + LINK_GAP
-	c.draw_circle(a, LINK_DOT, PRIMARY)
-	var side := Vector2(-u.y, u.x) * LINK_HEAD_W
-	c.draw_colored_polygon(PackedVector2Array([b, b - u * LINK_HEAD + side, b - u * LINK_HEAD - side]), PRIMARY)
-	c.draw_arc(b, LINK_SOCKET, 0.0, TAU, 16, PRIMARY.lightened(CARD_RIM_LIFT), 2.0, true)
 
 
 ## A slate panel (HQ round 5, A8's material: the cell's side is painted, never glass): its drop shadow, the cut corners,
@@ -1390,29 +1352,6 @@ func _next_mark(stage: Control) -> void:
 			mark.draw_polyline(l, Color(Palette.INK, WELL_A), NEXT_BRACKET_PX + NEXT_BED, true)
 			mark.draw_polyline(l, PICKED, NEXT_BRACKET_PX, true))
 	stage.add_child(mark)
-	var tag := PanelContainer.new()
-	tag.name = "NextTag"
-	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sb := StyleBoxEmpty.new()
-	sb.content_margin_left = UiTheme.SP_XS + NEXT_TAG_SLANT * 0.5
-	sb.content_margin_right = UiTheme.SP_XS + NEXT_TAG_SLANT
-	tag.add_theme_stylebox_override(&"panel", sb)
-	tag.draw.connect(func() -> void:
-		var w: float = tag.size.x
-		var h: float = tag.size.y
-		var poly := PackedVector2Array([Vector2(NEXT_TAG_SLANT * 0.5, 0.0), Vector2(w, 0.0), Vector2(w - NEXT_TAG_SLANT, h), Vector2(0.0, h)])
-		tag.draw_colored_polygon(poly, PICKED)
-		poly.append(poly[0])
-		tag.draw_polyline(poly, Palette.INK, 1.0, true))
-	var tl := BHqLook.text(tr("NEXT"), Palette.display(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
-	tag.add_child(tl)
-	stage.add_child(tag)
-	tag.size = tag.get_combined_minimum_size()
-	# under the wedge's outer end, on its clockwise side (clear of the link)
-	var perp := Vector2(-dir.y, dir.x)
-	var chord: float = r1 * sin(deg_to_rad(half))
-	var foot: Vector2 = centre + dir * (r1 - tag.size.x * 0.5) + perp * (chord + NEXT_BED + tag.size.y * 0.5)
-	tag.position = (foot - tag.size * 0.5).clamp(Vector2.ZERO, STAGE_SIZE - tag.size).floor()
 
 
 ## B9a2 (A-198: REPAIR is one of the cell's assets, at a BUILD plate's size): REPAIR's panel right of the wheel, under

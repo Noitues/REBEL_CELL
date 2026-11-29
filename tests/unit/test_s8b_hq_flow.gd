@@ -190,7 +190,8 @@ func test_a8_repair_card_next_raid_and_polaroids() -> void:
 	assert_not_null(rpill.find_child(BCostPen.NODE_NAME, true, false), "PTC1 RW13: the buy is its price circled in pen, no plate")
 	assert_false(rpill.get_theme_stylebox("panel") is StyleBoxFlat, "no printed pill plate")
 	assert_not_null(screen.find_child("NextMark", true, false), "the NEXT wedge is bracketed")
-	assert_not_null(screen.find_child("NextTag", true, false), "with its NEXT tag")
+	assert_null(screen.find_child("NextTag", true, false), "HQ2: no REPAIR sticker on the wedge")
+	assert_null(screen.find_child("SectorsIntact", true, false), "HQ2: no 'N of M sectors intact' line")
 	assert_null(screen.find_child("Panel_NEXTRAID", true, false), "PTH1 HQ6: no NEXT RAID panel")
 	for o in gs.c.crew:
 		var pol: Control = screen.find_child("Crew_%d" % o.id, true, false) as Control
@@ -349,8 +350,7 @@ func test_b5_core_stage_terminals_grade_pager_and_no_guessed_route() -> void:
 			if (b as Control).is_visible_in_tree():
 				assert_true(inner.encloses((b as Control).get_global_rect()), "%s: %s is flat inside the frame" % [nm, b.name])
 	assert_null(screen._body.find_child("SideGrade", false, false), "A-198: nothing is disabled (no grade)")
-	assert_not_null(screen._body.find_child("NextLink", false, false), "NEXT -> REPAIR")
-	assert_true(screen._disk.has_meta(&"next_at"), "the connector leaves from the NEXT sector")
+	assert_null(screen._body.find_child("NextLink", false, false), "HQ1: no line from REPAIR to a wedge")
 	assert_gt(screen._wires.traces().size(), 0, "the core's traces")
 	var stage: Control = screen.find_child("PlatterStage", true, false) as Control
 	var disk_r: Rect2 = Rect2(screen._disk.global_position, BHqScreen.STAGE_SIZE * screen._disk.scale.x)
