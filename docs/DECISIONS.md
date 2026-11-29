@@ -4869,3 +4869,14 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   blade_sign / lamp); box car removed (no car); section cut only near underground rooms (zr_pz2_under_near_m 14 m).
 - Open, asked: street holograms (no street-level holo piece exists), ground variation (which existing material), the old flying car
   (assets/city/vehicles/flying_car.glb) or none. Every seed scanned has underground rooms on all but the vault layer.
+
+## 2026-11-29 Designer: talent wheel round 2 notes; netrun picks
+- Verbatim: "wheel is better.  I don't like the asthetic of it, we didn't need to copy the blue shininess of the reference.  Need to
+  match it to our asthetic. I think I want 3 segments per ring, not the higher numbers.  Make each segment filled a sticker that is the
+  segment size/shape.  Any added tags should be aligned on the segment sticker."
+- Applied (PTT1c, art/ptt1): zine look on the notebook page (grease-pen ring outlines on paper, no dark navy disc, no cyan glow);
+  3 segments per ring, each ring turned half a segment so every outer segment overlaps 2 inner ones; a filled segment is a sticker of
+  the segment's exact shape; tags (BENCH etc.) sit on the sticker, aligned along it, not sticking out.
+- Netrun, verbatim: "1A 2A 3A" = (1) street holograms reuse the existing sky billboard hologram (FarHolo) at street level; (2) ground
+  varies by alternating existing ground / strata materials along the street; (3) the old flying car (assets/city/vehicles/flying_car.glb)
+  hovers over the street. Applied: PZ2L5 on art/pz2l4.
