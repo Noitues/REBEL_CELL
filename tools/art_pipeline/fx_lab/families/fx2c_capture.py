@@ -39,7 +39,7 @@ FAMILIES = {
         ("hq_damage", "lab", "HQ damage on a stand-in panel: pink flash, ink burst, spray, shake"),
     ],
     "holo_glitch": [
-        ("take_corp", "real", "corp takes our wedge: scan wipe from the hub, corp blocks at the front, vinyl peels"),
+        ("take_corp", "real", "corp takes our wedge from the rim toward the hub: scan wipe with corp-colour 0/1 bits on the front, our vinyl peels, the corp wedge is left underneath"),
         ("corp_special_flash", "real", "corp special: a fast translucent scan wash, one-step tear, clean cut"),
         ("corp_special_other", "real", "other corp special: a lighter scan wash on the target, no stop"),
         ("intent_reveal", "real", "intent tag scans on in the corp colour (Whisper)"),

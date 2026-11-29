@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FxFamilyOptions" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="FxFamilyOptions" load_steps=25 format=3]
 
 ; FX3-C holo_glitch: option A (scan wipe + B's blocks) per event; fade_share = the clean end state's share; colour alpha = the corp wash
 
@@ -24,6 +24,22 @@ fade_share = 0.2
 trans = 4
 ease = 1
 
+[sub_resource type="Resource" id="fb1"]
+script = ExtResource("1_fx")
+kind = &"holo_bits"
+phase = 0
+clock = 1
+start = 0.0
+length_ms = 500.0
+anchor = &"at"
+count = 9
+size_px = 14.0
+spread_px = 0.0
+cone_deg = 0.0
+color = Color(1.0, 0.54902, 0.101961, 1.0)
+color_2 = Color(0.039216, 0.054902, 0.133333, 1.0)
+fade_share = 0.0
+
 [sub_resource type="Resource" id="e2"]
 script = ExtResource("2_ev")
 id = &"holo_glitch_take_corp"
@@ -47,7 +63,7 @@ windup_px = 0.0
 reach_px = 0.0
 strike_share = 0.4
 knock = 0.0
-effects = Array[ExtResource("1_fx")]([SubResource("f1")])
+effects = Array[ExtResource("1_fx")]([SubResource("f1"), SubResource("fb1")])
 
 [sub_resource type="Resource" id="f3"]
 script = ExtResource("1_fx")
