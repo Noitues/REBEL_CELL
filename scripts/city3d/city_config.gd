@@ -2685,9 +2685,9 @@ func tier_for(city_quality: int) -> int:
 ## frame is at least this wide (m; parked_cam's min_w_m) and the kit's focus window as wide, so the focus framing keeps the
 ## PZ2D room size (a 9 m room ~188 px at 1080p) now that two layers can stand 15 m apart.
 @export var zr_pz2_focus_min_m: float = 92.0
-## PZ2L5 (designer: "little wasted space"): with the left anchor (zr_pz2_focus_left) the focus frame is at least this wide (m), not
-## zr_pz2_focus_min_m: the rooms of the current lot fill more of it (a cross street still takes its width from the columns).
-@export var zr_pz2_focus_fit_min_m: float = 70.0
+## Focus frame's least width (m) with the left anchor (zr_pz2_focus_left). Designer 2026-11-29 ("Keep today's size", twice): equal
+## to zr_pz2_focus_min_m, so rooms stay the approved size; do not lower it to fill empty space.
+@export var zr_pz2_focus_fit_min_m: float = 92.0
 ## PZ2L (art-pass look match against today's plate: "rooms lead", a band of street under them and a sliver of tower / sky
 ## over them): the share of the frame's height over the top room in the overview (.x) and the focus framing (.y), the
 ## HUD's strip included; the frame's foot stays at least zr_pz2_floor_pad_m under the deepest room (the frame widens when

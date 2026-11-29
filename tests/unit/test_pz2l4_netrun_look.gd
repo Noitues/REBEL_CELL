@@ -193,3 +193,9 @@ func test_ground_alternates_by_segment() -> void:
 	assert_gt(varied.get_child_count(), plain.get_child_count(), "the stratum is cut into segments")
 	plain.free()
 	varied.free()
+
+
+## Designer 2026-11-29 ("Keep today's size", twice): the left-anchored focus frame never zooms rooms past the approved size.
+func test_focus_keeps_the_approved_room_size() -> void:
+	var c: CityConfig = CityView3D.CONFIG
+	assert_eq(c.zr_pz2_focus_fit_min_m, c.zr_pz2_focus_min_m, "rooms keep today's size")
