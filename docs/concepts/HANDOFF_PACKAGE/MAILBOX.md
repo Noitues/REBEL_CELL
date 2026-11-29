@@ -2487,3 +2487,4 @@ Ad-screen silhouettes: fixed (build 92d4582e0), confirmed.
 ## A-226 (2026-11-28): ART-FX1 request from build (combat and raid effects)
 - Designer (via build, port-campaign-b DECISIONS "2026-11-28 Designer playtest"), verbatim: "i need higher quality animations and effects designed and built for all the combat interactions and raid phases (incoming, placement, execution, etc)".
 - Plan sent to build: combat first, then raid. FX1a look kit + 4 key combat events to final quality for designer approval, FX1b combat breadth, FX2 raid. Seams as patches (FxKit.play(event_id, ctx)); art owns kit/fx files only. Starts when build's FX0 inventory lands in D:/rc_tmp/port_b/fx0/.
+- 2026-11-28: ART-FX1 shipped. READY art/fx4 @ 298e62198 + docs/handoff/art_fx1/FX_ship_seams.patch (verified on build 2abbe69e6), raid FX excluded (paused). Reel https://claude.ai/artifact/AUcYshqwcMadzWbbyJzt2E.
