@@ -6,7 +6,7 @@ extends GutTest
 ## reason), held still once drawn, a hold of about 70 ms, then a wipe.
 
 const Checks := preload("res://tests/helpers/fx3a_family_checks.gd")
-const EVENTS: Array[StringName] = [&"default", &"card", &"wedge", &"place", &"price", &"nothing_picked", &"disabled_reason", &"move"]
+const EVENTS: Array[StringName] = [&"default", &"card", &"wedge", &"place", &"price", &"disabled_reason", &"move"]
 const EPS := 0.0001
 
 
@@ -52,7 +52,7 @@ func test_strokes_stay_inside_the_box_and_are_thin() -> void:
 		assert_eq(strokes.size(), int(d.cone_deg), "%s strokes" % n)
 		for s in strokes:
 			for q in s:
-				assert_true(box.grow(FxRefuse.PEN_WOBBLE + 0.5 + box.size.x * FxRefuse.X_SHOVE).has_point(q), "%s inside" % n)
+				assert_true(box.grow(FxRefuse.PEN_WOBBLE + 0.5).has_point(q), "%s inside" % n)
 
 
 func test_held_still_then_wiped() -> void:
@@ -67,3 +67,22 @@ func test_held_still_then_wiped() -> void:
 func test_one_stroke_for_a_disabled_reason() -> void:
 	var d: FxEffectData = FxRefuse.event(&"disabled_reason").effects[0]
 	assert_eq(FxRefuse.cross(d, 1.0, 3, _ctx(1)["poly"]).size(), 1)
+
+
+func test_fx5_x_covers_a_box_and_centres_on_a_wedge() -> void:
+	var box: PackedVector2Array = _ctx(1)["poly"]
+	var b: Rect2 = FxRefuse.x_box(box)
+	var whole: Rect2 = Rect2(box[0], Vector2.ZERO).expand(box[2])
+	assert_true(b.size.x >= whole.size.x * 0.85 and b.size.y >= whole.size.y * 0.85, "FX5 #39: the X covers the sticker")
+	assert_null(FxRefuse.event(&"nothing_picked"), "FX5 #43: removed")
+	# a wedge-like piece: the X sits on its middle (ctx.at), inside it
+	var c := Vector2(640, 280)
+	var wedge := PackedVector2Array()
+	for a in [-15.0, 15.0]:
+		wedge.append(c + Vector2.from_angle(deg_to_rad(-90.0 + a)) * 80.0)
+	for a in [15.0, -15.0]:
+		wedge.append(c + Vector2.from_angle(deg_to_rad(-90.0 + a)) * 222.0)
+	var at: Vector2 = c + Vector2(0, -151)
+	var wb: Rect2 = FxRefuse.x_box(wedge, at)
+	assert_almost_eq(wb.get_center().distance_to(at), 0.0, 0.01, "FX5 #40: centred on the wedge")
+	assert_gt(wb.size.x, 20.0)

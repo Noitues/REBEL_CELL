@@ -4,8 +4,10 @@ extends RefCounted
 ## picked, a disabled reason, a move refused). Whisper: short, no debris, no screen shake, nothing moves. One pen X for
 ## every event, tuned per event in content/config/fx/families/refuse.tres (FxFamilyData: the `default` event plays when none
 ## is named; one FxEventData per event, ids refuse_<event>): a thin pink grease-pen X scrawled over the
-## piece on twos, two strokes with an uneven line, held still for ~70 ms, then wiped with a short smear. The strokes
-## are thin and the X sits small and off to one side, so the card name and the wedge number under it stay legible.
+## piece on twos, two strokes with an uneven line, held still for ~70 ms, then wiped with a short smear. FX5 round 1
+## (#39, #40): a box piece (a card's sticker, a price) gets the X corner to corner over all of it; any other piece (a
+## wedge) gets it centred on its middle (ctx.at, else its centroid), as big as the piece holds. nothing_picked is gone
+## (#43).
 ## Losing FX2 options (A wobble, C bump): ids refuse_a / _c in history.
 ## Plans come from FxKit.plan on the kit's tiers and these events. Pure and seeded (ctx.seed). Context: seed, at, poly
 ## (the refused piece's outline, host px), poly_color (the "no" ink, else the event's), budget.
@@ -16,15 +18,15 @@ const PATH := "res://content/config/fx/families/refuse.tres"
 const FAMILY := "refuse"
 const KINDS: Array[StringName] = [&"rf_cross"]
 ## Shape constants: the pen's points per stroke and its wobble (px), the width's unevenness (share either way), each
-## stroke's share of the life, where the hold ends and the wipe begins (share), the X's inset (share of the box) and
-## its shove toward the lower right (share), the smear's width over the line's and alpha.
+## stroke's share of the life, where the hold ends and the wipe begins (share), the X's inset on a box (share of the
+## box), its reach on any other piece (share of the piece's inner radius), the smear's width over the line's and alpha.
 const PEN_POINTS := 6
 const PEN_WOBBLE := 2.2
 const UNEVEN := 0.35
 const STROKE_SHARE := 0.13
 const WIPE_AT := 0.727
-const X_INSET := 0.26
-const X_SHOVE := 0.1
+const X_INSET := 0.06
+const X_REACH := 1.1
 const SMEAR_WIDTH := 3.0
 const SMEAR_ALPHA := 0.3
 
@@ -62,7 +64,7 @@ static func draw(ci: CanvasItem, p: Dictionary, f: Dictionary, t: float, ctx: Di
 	var d: FxEffectData = f["data"]
 	var ink: Color = ctx.get("poly_color", d.color)
 	var wipe: float = clampf((u - WIPE_AT) / (1.0 - WIPE_AT), 0.0, 1.0)
-	for s in cross(d, u, int(f["seed"]), outline(d, ctx)):
+	for s in cross(d, u, int(f["seed"]), outline(d, ctx), ctx.get("at", Vector2.INF)):
 		var line: PackedVector2Array = s
 		var from: int = int(floor(wipe * float(line.size() - 1)))
 		if wipe > 0.0:
@@ -90,14 +92,41 @@ static func _bounds(poly: PackedVector2Array) -> Rect2:
 	return r
 
 
-## The strokes at progress `u` (the first over the first STROKE_SHARE, the second the next; on twos by the caller): each
-## a wobbly polyline corner to corner of the piece's inset box, shoved toward the lower right; seeded, still once drawn.
-static func cross(d: FxEffectData, u: float, seed: int, poly: PackedVector2Array) -> Array[PackedVector2Array]:
+## The X's box: a box piece's own box, inset X_INSET (the X covers it all); any other piece's square centred on
+## `at` (its centroid when INF) reaching X_REACH of its inner radius (centred on the wedge).
+static func x_box(poly: PackedVector2Array, at: Vector2 = Vector2.INF) -> Rect2:
 	var b: Rect2 = _bounds(poly)
-	var ins: Vector2 = b.size * X_INSET
-	var shove: Vector2 = b.size * X_SHOVE
-	var ends: Array = [[b.position + ins + shove, b.end - ins + shove],
-		[Vector2(b.end.x - ins.x, b.position.y + ins.y) + shove, Vector2(b.position.x + ins.x, b.end.y - ins.y) + shove]]
+	if _is_box(poly, b):
+		return b.grow_individual(-b.size.x * X_INSET, -b.size.y * X_INSET, -b.size.x * X_INSET, -b.size.y * X_INSET)
+	var c: Vector2 = at if at.is_finite() else _centroid(poly)
+	var r: float = INF
+	for k in poly.size():
+		r = minf(r, Geometry2D.get_closest_point_to_segment(c, poly[k], poly[(k + 1) % poly.size()]).distance_to(c))
+	var h: float = r * X_REACH
+	return Rect2(c - Vector2(h, h), Vector2(h, h) * 2.0)
+
+
+static func _is_box(poly: PackedVector2Array, b: Rect2) -> bool:
+	if poly.size() != 4:
+		return false
+	for q in poly:
+		if not (is_equal_approx(q.x, b.position.x) or is_equal_approx(q.x, b.end.x)):
+			return false
+	return true
+
+
+static func _centroid(poly: PackedVector2Array) -> Vector2:
+	var m: Vector2 = Vector2.ZERO
+	for q in poly:
+		m += q
+	return m / maxf(1.0, float(poly.size()))
+
+
+## The strokes at progress `u` (the first over the first STROKE_SHARE, the second the next; on twos by the caller): each
+## a wobbly polyline corner to corner of the X's box (x_box); seeded, still once drawn.
+static func cross(d: FxEffectData, u: float, seed: int, poly: PackedVector2Array, at: Vector2 = Vector2.INF) -> Array[PackedVector2Array]:
+	var b: Rect2 = x_box(poly, at)
+	var ends: Array = [[b.position, b.end], [Vector2(b.end.x, b.position.y), Vector2(b.position.x, b.end.y)]]
 	var out: Array[PackedVector2Array] = []
 	for s in clampi(roundi(d.cone_deg), 1, 2):
 		var w: float = clampf((u - STROKE_SHARE * s) / STROKE_SHARE, 0.0, 1.0)
