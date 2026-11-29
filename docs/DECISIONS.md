@@ -17340,3 +17340,11 @@ goldens, proto_replay included, never see the band).
   capture tool's fast back-and-forth window switches still print some (open in STATE).
 - Sheet D:/rc_tmp/port_b/pz2d/pz2d_sheet.png (seeds 7, 11, 5: plate | overview with markers | focus 1-2 | focus 3-4; last row
   seed 7 tower dim off | on, overview and focus).
+
+## 2026-11-28 Designer: netrun spacing (shorter stretch, no shared columns)
+Designer 2026-11-28 (to the art-pass session on its PZ2L sheet, relayed to build): "So the room size seems fine, but we are having issues
+with the spacing making it hard to read. Then I suggest we adjust our netrun start point to be closer to the end point so each room is not
+as far apart. Also I don't think each netrun room needs to be aligned in the same columns."
+Ruling: room size stays; the netrun stretch is shorter (it starts nearer the target) so rooms sit closer together; rooms no longer share
+columns: each sits in its real building on the stretch. Supersedes "one lot per netrun column" (2026-11-28 final-stretch default).
+Built in PZ2E (layout, build); art-pass re-frames its PZ2L look pass on top (art/pz2-look held until then).
