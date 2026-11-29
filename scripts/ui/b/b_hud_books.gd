@@ -1,14 +1,14 @@
 class_name BHudBooks
 extends Control
 ## PHB1 (designer 2026-11-28): the HUD notebook dock. Two closed books, ROSTER and ARCHIVE, parked at the screen's bottom-right corner on
-## every Campaign B screen (only their top strip shows: the marble band and the title box). A click or R (ROSTER) / Tab (ARCHIVE) opens
+## every Campaign B screen (only their top strip shows: the marble band and the title box). A click or R (ROSTER) / V (ARCHIVE) opens
 ## one through the notebook stage (slide up, park, open: NotebookStage + the cover-open effect); ESC or the same key closes it. The
 ## ARCHIVE's sections are in BDossierScreen (embedded). A right-click on anything tagged `ArchiveLookup` (a sticker, implant, weapon,
 ## trait, operative, enemy wedge, raid unit) opens the ARCHIVE on its entry page. While a book is open the raid playback waits
 ## (`books_open` on the view). A view: it changes no state; the ROSTER's crew moves go up as `intent`.
 ##
-## OVERNIGHT default, designer to confirm: Tab opens the ARCHIVE except on the fight and raid screens, where those screens keep Tab
-## (wedge cycling, the order fold): there it is Ctrl+Tab.
+## PHB2 (designer 2026-11-29): R opens / closes the ROSTER and V the ARCHIVE on every screen (Tab and Ctrl+Tab no longer do: the fight
+## and the raid keep Tab for themselves). The raid playback's HOLO / CITY toggle moved from V to C.
 
 signal intent(move: String)
 
@@ -19,8 +19,6 @@ const WORD_SCALE := 1.0
 const SCRIM_A := 0.6
 const ROSTER := &"roster"
 const ARCHIVE := &"archive"
-## The screens whose Tab is their own.
-const TAB_OWN: Array[String] = [BCampaignState.SCREEN_FIGHT, BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_RAID]
 
 var gs: BCampaignSession = null
 ## What the dock asks the host: the screen's view (for the look-up seam and `books_open`) and the open overlay's blocking (a menu, a dialog).
@@ -255,26 +253,32 @@ func _input(e: InputEvent) -> void:
 
 
 func _key(k: InputEventKey) -> void:
-	var own_tab: bool = TAB_OWN.has(_screen())
-	if k.keycode == KEY_R and not k.ctrl_pressed and not k.alt_pressed:
-		if open_id == ROSTER:
+	if k.ctrl_pressed or k.alt_pressed or k.meta_pressed:
+		return
+	if k.keycode == KEY_R or k.keycode == KEY_V:
+		if open_id == &"" and _modal_up():
+			return  # a menu or a confirm is up: its own keys answer (the pause menu's ABANDON, a confirm's yes)
+		var which: StringName = ROSTER if k.keycode == KEY_R else ARCHIVE
+		if open_id == which:
 			close_book()
 		elif open_id == &"":
-			open_roster()
-		else:
-			return
-		get_viewport().set_input_as_handled()
-	elif k.keycode == KEY_TAB and (k.ctrl_pressed or not own_tab):
-		if open_id == ARCHIVE:
-			close_book()
-		elif open_id == &"":
-			open_archive()
+			_open(which)
 		else:
 			return
 		get_viewport().set_input_as_handled()
 	elif k.keycode == KEY_ESCAPE and open_id == ARCHIVE:
 		close_book()
 		get_viewport().set_input_as_handled()
+
+
+## True while the pause menu, the quit dialog or any confirm dialog is up (the dock's keys rest).
+func _modal_up() -> bool:
+	if blocked_of.is_valid() and bool(blocked_of.call()):
+		return true
+	for n in get_tree().root.find_children("*", "ConfirmDialog", true, false):
+		if (n as Control).is_visible_in_tree() and not n.is_queued_for_deletion():
+			return true
+	return false
 
 
 ## [kind, id] under the global point `g`: the tagged control the mouse is on, else the screen's own seam (a wedge, a raid unit).

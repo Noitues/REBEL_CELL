@@ -14,13 +14,19 @@ const HINT_NAME := "KeyHint"
 const FIGHT_KEYS: Array[int] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_Q, KEY_W, KEY_E, KEY_Z,
 	KEY_TAB, KEY_ENTER, KEY_SPACE, KEY_BACKSPACE, KEY_ESCAPE]
 
+## PHB2: the HUD notebook dock's keys (V = ARCHIVE, R = ROSTER) work on every screen, so a screen's control is never bound to them.
+const BOOK_KEYS: Array[int] = [KEY_V, KEY_R]
+
 var _controls: Array[Control] = []
 ## When set and false, the binder rests (a modal page is open over its screen).
 var active: Callable = Callable()
 
 
-## Binds `key` (with Shift when `shift`) to `ctrl` under `host`, prints the hint on the control and returns the binder.
+## Binds `key` (with Shift when `shift`) to `ctrl` under `host`, prints the hint on the control and returns the binder. V / R are the
+## dock's (BOOK_KEYS): refused (null).
 static func attach(_host: Node, ctrl: Control, key: Key, shift: bool = false) -> KeyBind:
+	if BOOK_KEYS.has(int(key)) and not shift:
+		return null
 	# The binder lives under the control itself (a container's children are all controls to the code that walks it).
 	print_hint(ctrl, key, shift)
 	var kb := ctrl.get_node_or_null(NODE_NAME) as KeyBind

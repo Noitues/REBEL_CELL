@@ -92,6 +92,10 @@ const CONFIRM_STICKER_PLUS := 6.0
 ## local px: the offered chip's corner (from the mouth's) and its button, the torn page (corner, size, its sticker's height
 ## share), the kit (corner, size), the why's width; the deck picker's sheet (corner, size) and its target sticker.
 const STASH_AT := Vector2(150.0, 70.0)
+## PHB2 (designer 2026-11-29, B): the box drawn this many times larger about its centre, 1.15 (its chip, page, kit and tag ride with it).
+const STASH_SCALE := 1.15
+## PHB2: and nudged this much (frame px) so the box clears the HUD strip and the screen edge.
+const STASH_SHIFT := Vector2(40.0, 30.0)
 const STASH_ANCHOR := 40.0
 const STASH_CHIP_AT := Vector2(150.0, 14.0)
 const STASH_CHIP_BOX := 120.0
@@ -1359,7 +1363,9 @@ func _build_terminal() -> void:
 	floor_c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	scene.add_child(floor_c)
 	var box: Control = BStashLook.box()
-	box.position = STASH_AT
+	box.pivot_offset = BStashLook.BOX_SIZE * 0.5
+	box.scale = Vector2.ONE * STASH_SCALE
+	box.position = STASH_AT + STASH_SHIFT + BStashLook.BOX_SIZE * 0.5 * (1.0 - STASH_SCALE)
 	scene.add_child(box)
 	var mouth: Rect2 = BStashLook.MOUTH
 	var letters := PackedStringArray()
@@ -1372,7 +1378,7 @@ func _build_terminal() -> void:
 	var anchor := Control.new()  # the deck's landing rect: the pack at the box's foot (nothing drawn)
 	anchor.name = "Deck"
 	anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	anchor.position = STASH_AT + Vector2(BStashLook.BOX_SIZE.x * 0.5, BStashLook.BOX_SIZE.y)
+	anchor.position = STASH_AT + STASH_SHIFT + BStashLook.BOX_SIZE * 0.5 + Vector2(0.0, BStashLook.BOX_SIZE.y * 0.5 * STASH_SCALE)
 	anchor.size = Vector2(STASH_ANCHOR, STASH_ANCHOR)
 	scene.add_child(anchor)
 	_anchors["deck"] = anchor

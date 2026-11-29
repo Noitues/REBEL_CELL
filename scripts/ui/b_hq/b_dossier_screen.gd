@@ -692,7 +692,7 @@ func _cell_wide(rp: Control, y0: float) -> void:
 	var c: BCampaignState = gs.c
 	var w: float = rp.size.x - PAGE_PAD.x * 2.0
 	var on: bool = gs.cell != null and gs.cell.on()
-	var head: String = tr("CELL-WIDE: nothing yet") if not on or (c.doc.is_empty() and c.doc_ms.is_empty()) else \
+	var head: String = tr("CELL-WIDE: nothing yet") if not on else \
 		"%s %d / %d" % [tr("CELL-WIDE: DOCTRINE"), c.doc.size(), gs.cell.slots()]
 	var slot: Label = NotebookPieces.pen(head, LINE_PX - 4, w)
 	slot.name = "CellWideSlot"

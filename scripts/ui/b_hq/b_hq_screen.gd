@@ -49,9 +49,11 @@ const STAGE_RECTS := {
 }
 ## PNC1 (2.9): the ARCHIVE book at the foot of the screen like the other closed notebooks (only its top shows: the title box and the
 ## word), centred under the workshop: its width, the height that shows and its full height (the rest is under the screen's edge).
-const ARCHIVE_BOOK_W := 150.0
-const ARCHIVE_PEEK := 92.0
-const ARCHIVE_BOOK_H := 200.0
+## PHB2 (designer 2026-11-29, D): the book is FULL size (one page of the open ARCHIVE: BDossierScreen's) sitting low, the screen's edge hides all
+## but its top (NotebookCover.parked_visible_h); the title's lettering scales with it.
+const ARCHIVE_BOOK_W := BDossierScreen.BOOK_W * 0.5
+const ARCHIVE_BOOK_H := BDossierScreen.BOOK_H
+const ARCHIVE_WORD := 3.2
 ## The terminals and how each tilts (the far edge faces the core; the console pitches back), and the core's light on
 ## each side's far edge (the cell's pink on the crew's side, cyan on the build side).
 const TILTS := {
@@ -2378,13 +2380,13 @@ func _build_crew(col: VBoxContainer) -> void:
 func _archive_book() -> void:
 	var nb := ClosedNotebook.new(tr("ARCHIVE"), NotebookCoverArt.STYLE_ARCHIVE)
 	nb.name = "Door_ARCHIVE"
-	nb.fit(Vector2(ARCHIVE_BOOK_W, ARCHIVE_BOOK_H), DOOR_COVER_WORD * 2.0)
+	nb.fit(Vector2(ARCHIVE_BOOK_W, ARCHIVE_BOOK_H), ARCHIVE_WORD)
 	nb.rotation_degrees = 0.0
 	nb.pivot_offset = Vector2.ZERO
 	UiTip.note(nb, tr("ARCHIVE"))
 	nb.pressed.connect(func() -> void:
 		nb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var up: Tween = Motion.run(&"pcn2_nb_rise", nb, ^"position:y", nb.position.y - (ARCHIVE_BOOK_H - ARCHIVE_PEEK))
+		var up: Tween = Motion.run(&"pcn2_nb_rise", nb, ^"position:y", nb.position.y - (ARCHIVE_BOOK_H - archive_peek()))
 		if up == null:
 			tab_requested.emit(BWorkshopScreen.TAB_DOSSIER)
 		else:
@@ -2394,7 +2396,12 @@ func _archive_book() -> void:
 	_place_archive()
 
 
-## Parks the ARCHIVE book: centred under the workshop, its top ARCHIVE_PEEK px above the screen's bottom edge.
+## The height of the parked ARCHIVE book that shows over the screen's bottom edge.
+static func archive_peek() -> float:
+	return NotebookCover.parked_visible_h(ARCHIVE_BOOK_H)
+
+
+## Parks the ARCHIVE book: centred under the workshop, its top archive_peek() px above the screen's bottom edge.
 func _place_archive() -> void:
 	if _archive_nb == null or not is_instance_valid(_archive_nb):
 		return
@@ -2402,7 +2409,7 @@ func _place_archive() -> void:
 	var cx: float = size.x * 0.5
 	if ws != null and _body != null:
 		cx = _body.position.x + ws.position.x + ws.size.x * 0.5
-	_archive_nb.position = Vector2(roundf(cx - ARCHIVE_BOOK_W * 0.5), size.y - ARCHIVE_PEEK)
+	_archive_nb.position = Vector2(roundf(cx - ARCHIVE_BOOK_W * 0.5), size.y - archive_peek())
 
 
 ## PTH1 HQ7: an empty crew place: a dotted outline the size of a polaroid with a BOT icon (a robot head) in it.
