@@ -88,6 +88,16 @@ static func _bar_font(b: Button) -> void:
 	b.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.LABEL))
 
 
+## DOCK3: the width kept free at the bar's right end for the index-tab dock (`NbTabSlide.dock_reserve()`); 0 = none.
+var dock_reserve: float = 0.0:
+	set(v):
+		dock_reserve = maxf(v, 0.0)
+		if _dock_gap != null:
+			_dock_gap.custom_minimum_size.x = dock_reserve
+			_dock_gap.visible = dock_reserve > 0.0
+var _dock_gap: Control = null
+
+
 func _init() -> void:
 	name = "HudBar"
 	var band := StyleBoxFlat.new()
@@ -158,6 +168,12 @@ func _init() -> void:
 	label = Label.new()
 	label.visible = false
 	row.add_child(label)
+	# DOCK3: the bar's right end stays free for the index-tab dock when the host sets `dock_reserve` (0 = no dock: the bar is as before).
+	_dock_gap = Control.new()
+	_dock_gap.name = "DockGap"
+	_dock_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dock_gap.visible = false
+	row.add_child(_dock_gap)
 	MotionSkip.register_passive(self)  # ANIM-R6 D7: a landing pop ends with any press that ends a motion
 
 

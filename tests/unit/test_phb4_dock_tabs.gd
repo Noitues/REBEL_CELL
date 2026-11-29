@@ -25,7 +25,7 @@ func test_tabs_park_at_the_top_right_by_peek() -> void:
 	var b: BHudBooks = _dock()
 	assert_eq(b.tabs.size(), 2)
 	for i in 2:
-		assert_almost_eq(b.tabs[i].position.y + b.tabs[i].size.y, NbTabSlide.PEEK, 0.01)
+		assert_almost_eq(b.tabs[i].position.y + b.tabs[i].size.y, NbTabSlide.TOP_INSET + NbTabSlide.PEEK + NbTabSlide.EDGE_PEEK, 0.01)
 		assert_almost_eq(b.tabs[i].position.x, NbTabSlide.tab_rect(i, b.size).position.x, 0.01)
 
 
@@ -48,7 +48,7 @@ func test_a_tab_press_opens_and_closes_its_book_and_the_tabs_stay() -> void:
 	b.complete_motion()
 	assert_eq(b.open_id, &"")
 	b._layout()
-	assert_almost_eq(b.tabs[1].position.y + b.tabs[1].size.y, NbTabSlide.PEEK, 0.01, "parked again")
+	assert_almost_eq(b.tabs[1].position.y + b.tabs[1].size.y, NbTabSlide.TOP_INSET + NbTabSlide.PEEK + NbTabSlide.EDGE_PEEK, 0.01, "parked again")
 
 
 ## PHB5: the cover is posed by `NbTabSlide.book_pose` while it drops: mid-drop it is turned, at 1 it is upright on the open rect.
