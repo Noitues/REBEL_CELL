@@ -896,6 +896,7 @@ BTraitSynergyData.b_trait_synergy_uplink.text,"Every fielded operator gets +1 re
 BTraitSynergyData.b_trait_synergy_volley.text,Its AUTO weapon and the AUTO weapons of the operators on the spots next to it fire +1 shot.
 BUILD,BUILD
 BUILT,BUILT
+BULWARK,BULWARK
 BURN IT,BURN IT
 BUY,BUY
 BUY + MERGE,BUY + MERGE
@@ -1024,6 +1025,7 @@ CAMPAIGN OVER: %s,CAMPAIGN OVER: %s
 CAN LEARN,CAN LEARN
 CANCEL,CANCEL
 CANNOT UNDO,CANNOT UNDO
+CAPTURED,CAPTURED
 CARDS,CARDS
 CARGO RECLAIMED,CARGO RECLAIMED
 CASE CLOSED,CASE CLOSED
@@ -1208,6 +1210,7 @@ FIGHTS,FIGHTS
 FILED,FILED
 FINAL TARGET  %s,FINAL TARGET  %s
 FIRED,FIRED
+FIREWALL,FIREWALL
 FIRMWARE,FIRMWARE
 FLAGGED,FLAGGED
 FLATLINED,FLATLINED
@@ -2043,6 +2046,7 @@ SCHEDULE: loop,SCHEDULE: loop
 "SCHEDULE: loop, escalation next turn","SCHEDULE: loop, escalation next turn"
 SCHEDULE: opening %d/%d,SCHEDULE: opening %d/%d
 SCREEN: %s,SCREEN: %s
+SEALED,SEALED
 SEARCH: %d FOUND,SEARCH: %d FOUND
 SECURITY OPERATIONS,SECURITY OPERATIONS
 SEED,SEED
@@ -2087,6 +2091,7 @@ STATUS,STATUS
 STATUSES (on a slice),STATUSES (on a slice)
 STEP -- / %d,STEP -- / %d
 STICKERS,STICKERS
+STILL AT LARGE,STILL AT LARGE
 STOLEN GOODS,STOLEN GOODS
 STOP,STOP
 STOP %d of %d,STOP %d of %d
@@ -2301,6 +2306,7 @@ TALENTS,TALENTS
 TARGET,TARGET
 TARGET  our HQ,TARGET  our HQ
 TARGET ACQUIRED,TARGET ACQUIRED
+TARGET CAPTURED,TARGET CAPTURED
 "TARGET: the Central Server, the boss fight. The chip counts your Exploits.","TARGET: the Central Server, the boss fight. The chip counts your Exploits."
 TERMINAL,TERMINAL
 TERRITORY,TERRITORY
@@ -2646,6 +2652,7 @@ wheel,wheel
 x%d,x%d
 x%d . acts on one copy,x%d . acts on one copy
 x%d carried,x%d carried
+x2,x2
 yes,yes
 you %d/%d,you %d/%d
 you were always a copy. the original sends its regards.,you were always a copy. the original sends its regards.

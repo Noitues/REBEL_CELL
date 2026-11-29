@@ -268,7 +268,7 @@ func fate_of(p: Dictionary) -> Dictionary:
 		return {"word": tr(FATE_FREE), "detail": ""}
 	var at: String = c.station_of(int(p["id"]))
 	if at == BCampaignState.HQ:
-		return {"word": tr(FATE_CAPTURED), "detail": ""}
+		return {"word": FxWords.captured(), "detail": ""}
 	return {"word": tr(FATE_FREE), "detail": tr("last seen %s") % at}
 
 

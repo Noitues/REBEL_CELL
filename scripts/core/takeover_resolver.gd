@@ -526,6 +526,8 @@ static func _charges_tick(s: TakeoverState, x: TakeoverOpContext) -> void:
 		else:
 			keep.append(d)
 	s.charges = keep
+	for c in keep:
+		x.ev.add_stop(STEP_CHARGES, TakeoverEvent.STOP_TICK, int(c["i"]), int(c["left"]), String(c.get("k", "")))
 	TakeoverHit.fire_charges(s, now, x)
 
 
@@ -619,12 +621,15 @@ static func _own_acts(s: TakeoverState, x: TakeoverOpContext, n_pass: int, lande
 			for t in n:
 				if not s.segs[i].is_ours():
 					break
+				if t > 0:
+					ev.add_stop(step, TakeoverEvent.STOP_DOUBLE, i, t + 1)
 				_act_fire(s, x, i, step, SRC_POINTER)
 	else:
 		for i in fresh_marks:
 			for t in extra:
 				if not s.segs[i].is_ours():
 					break
+				ev.add_stop(step, TakeoverEvent.STOP_DOUBLE, i, t + 2)
 				_act_fire(s, x, i, step, SRC_POINTER)
 
 
@@ -832,6 +837,8 @@ static func _status_end(s: TakeoverState, x: TakeoverOpContext) -> void:
 			var d: BStatusData = C.statuses.get(k, null)
 			if (d != null and d.duration_rule == "decay") or k == TakeoverHit.ST_STUNCD:
 				_dec(g.st, k)
+				if d != null and not g.st.has(k):
+					x.ev.add_stop(STEP_CLEAN, TakeoverEvent.STOP_EXPIRE, gi, 0, String(k))
 	for k in s.rs.keys():
 		var d: BStatusData = C.statuses.get(k, null)
 		if d != null and d.duration_rule == "decay":

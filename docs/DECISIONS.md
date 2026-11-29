@@ -17559,3 +17559,11 @@ jump starts and the bots never see it). Save format unchanged.
 - OVERNIGHT default, designer to confirm (PZ2E question): where two layers sit across a cross street or empty lot, the focus
   framing accepts smaller rooms there (option a; 14 of 270 focus steps, min 90 / median 153 px). Options b (focus on the next layer alone)
   and c (deeper under slots on small lots) stay open.
+
+## 2026-11-28 FXW1: ART-FX1 follow-ups wired (round fxw1, branch port-b/fxw1 from 59c5db5d7)
+- Strings: STILL AT LARGE, TARGET CAPTURED, CAPTURED, x2 (+ SEALED, BULWARK, FIREWALL) via FxWords (scripts/ui/b/fx_words.gd); strings.csv re-exported. STILL AT LARGE / TARGET CAPTURED have no caller: their only hosts are the raid moments (raid FX paused).
+- HUD: BGame.refresh compares credits / crew / heat with the last refresh of the same session and plays FxFamNumberPop (credits_count, hud_tag) or FxStickerSlap heat_tag on the HUD item; nothing on first look / new session / motion off.
+- Resolver (rules): new TakeoverEvent.stops (seal, bulwark, firewall cut, charge tick, status expiry, double = a wedge's 2nd firing), recorded beside `trace`, never read by rules. OVERNIGHT default, designer to confirm: a separate list, not entries in `trace` (trace consumers treat each entry as a board change: replay_trace, forecast marks, tests count them). Results unchanged: test_fxw1_stops (seeded replay, preview ev == real ev), psa1 / golden tests green. BFightPlay turns them into K_STOP / K_TICK / K_EXPIRE beats (reuse psa1_block / psa1_status seconds, no new ui_motion ids) played as stamp_thunk held / turn, peel_away expiry, WheelRatchet double_activation (x2).
+- NOT DONE crew_death: the kit effect is a 3D raid-city WorldKillBurst (needs the city world + camera); its only host is the paused raid view. OVERNIGHT default: left unwired.
+- Notebook page turns: roster and archive already call FxESeams.turn (seams patch). The NotebookStage cover-open (FxESeams.book, needs cover and page stills) stays on NotebookOpenMotion; slap-stack keeps PageFlip. Left for a later slice.
+- Sheet: D:/rc_tmp/port_b/fxw1/fxw1_sheet.png (tools/b_capture/fxw1_capture + fxw1_sheet.py). Stops read faint on the wheel; crew / heat strips show no sticker (capture crew had 1 member; heat tag not visible in the crop): to check.
