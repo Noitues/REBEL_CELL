@@ -6,16 +6,27 @@ extends RefCounted
 ## under it, then lingers as a faint ghost that fades), lands as a hard contact with uneven ink (a pooled edge, dry
 ## specks), a faint second impression beside it and a spring settle; ink specks fly; the change ("-3") stamps on
 ## beside it, big. The new number reads from the first frame and is final by NUMBER_READ_MS; the whole is
-## <= 300 ms. Events (content/config/fx/families/number_pop.tres): `damage` (a wedge's hit number), `hp_dip` (a health
-## change), `credits_count`, `charge_tick` (Whisper: no specks), `hud_tag` (a turn number stamps over, back-out),
-## `heat_rail`, `raid_hit` (a raid hit's number), `counter` (a HUD count).
-## ctx: at (the number's centre), from_text, to_text, delta ("-3"), ink (overrides the ink: the owner, or hot pink at
-## 1 left), cover (a colour behind the number: hides the label under it in a lab; a real view hides its own label
-## instead).
+## <= 300 ms.
+## FX5-2 (designer reel notes round 1): `damage` and `hp_dip` are gone (#63 / #64: on a resolve the hit plays and the
+## new number is simply there under it); the thrown ink specks are 0 / 1 bits now (#70: no puff of smoke).
+## Events (content/config/fx/families/number_pop.tres): stamps `charge_tick` (a TIME BOMB / LOCK countdown on its
+## wedge; Whisper: no bits), `raid_hit` (paused with the raid work), `counter` (a count on the wheel); HUD stickers
+## `credits_count`, `hud_tag`, `heat_rail` (#65 / #67 / #68): a "+N" die-cut sticker drops onto that HUD item with a
+## hard stop, holds, and dissolves into bits in the owner's colour that sink into the item (whose own number rolls).
+## Stamp ctx: at (the number's centre), from_text, to_text, delta ("-3"), ink (overrides the ink: the owner, or hot
+## pink at 1 left), cover (a colour behind the number in a lab). HUD ctx: `hud_ctx(host, item, delta, seed)` builds
+## it (at, size, to, label, ink, sticker_color); `hud_place(host, item)` is the placement alone (public: FX5-1's Heat
+## "+1").
 
 const PATH := "res://content/config/fx/families/number_pop.tres"
 const FAMILY := "number_pop"
-const EVENTS: Array[StringName] = [&"damage", &"hp_dip", &"credits_count", &"charge_tick", &"hud_tag", &"heat_rail", &"raid_hit", &"counter"]
+const EVENTS: Array[StringName] = [&"credits_count", &"charge_tick", &"hud_tag", &"heat_rail", &"raid_hit", &"counter"]
+## The events that stamp a number, and the ones that drop a "+N" sticker on the HUD.
+const STAMP_EVENTS: Array[StringName] = [&"charge_tick", &"raid_hit", &"counter"]
+const HUD_EVENTS: Array[StringName] = [&"credits_count", &"hud_tag", &"heat_rail"]
+## The HUD items `hud_place` knows (HudStats icon kinds; &"heat" is the HUD bar's Heat gauge): name -> icon kind.
+const HUD_ITEMS := {&"heat": &"heat", &"credits": &"banked", &"hq": &"home", &"crew": &"crew", &"hp": &"hp",
+	&"integrity": &"hp"}
 const VARIANTS: Array[StringName] = [&"A"]
 ## Shape constants (geometry, shares of the number's size): a mono glyph's width, the stamp's drop scale and its
 ## contact squash, where the change sits beside the number and its scale, how many dry specks the uneven ink has,
@@ -29,6 +40,15 @@ const DRY_SPECKS := 3
 const GHOST_OFF := Vector2(-3.0, -2.0)
 const GHOST_ALPHA := 0.3
 const NUMBER_READ_MS := 130.0
+## A thrown bit's glyph (share of the number's size). The HUD sticker: its drop scale and height (share of the HUD
+## item's height), where it sits on the item (share of the item's size, from its centre: over the value), its tilt
+## (deg, seeded sign) and its width per character (share of its height).
+const BIT_SHARE := 0.42
+const HUD_DROP := 1.9
+const HUD_H_SHARE := 0.62
+const HUD_AT := Vector2(0.18, -0.12)
+const HUD_TILT_DEG := 6.0
+const HUD_CHAR_W := 0.62
 
 static var _data: FxFamilyData = null
 
@@ -66,16 +86,105 @@ static func plan(event: StringName, ctx: Dictionary = {}, v: StringName = &"") -
 
 ## Plays `event` on `host`, or null when motion does not play (the caller shows the new number at once).
 static func play(event: StringName, ctx: Dictionary, host: Control, v: StringName = &"", own_input: bool = false) -> FxPlayer:
-	return FxKit.play_plan(option(event, v), plan(event, ctx, v), ctx, host, own_input, {"frame": Callable(FxFamNumberPop, &"frame")})
+	return FxKit.play_plan(option(event, v), plan(event, ctx, v), ctx, host, own_input, hooks())
+
+
+## The FxPlayer hooks of this family (a lab sets the same).
+static func hooks() -> Dictionary:
+	return {"frame": Callable(FxFamNumberPop, &"frame"), "draw": Callable(FxFamNumberPop, &"draw")}
 
 
 ## The primitives of plan `p` at real time `t`.
 static func frame(p: Dictionary, t: float, ctx: Dictionary) -> Array:
 	var out: Array[Dictionary] = []
 	for f in p.get("fx", []):
-		if StringName(f["kind"]) == &"num_stamp":
-			_stamp(out, p, f, t, ctx)
+		match StringName(f["kind"]):
+			&"num_stamp":
+				_stamp(out, p, f, t, ctx)
+			&"bits_sink":
+				var u: float = FxFamPrims.smooth(p, f, t)
+				if u >= 0.0 and u <= 1.0:
+					FxFamCodeBits.sink(out, p, f, t, u, ctx)
 	return out
+
+
+## Draws the HUD sticker (FxPlayer's draw hook): it drops until its bits take over (code_bits holds it whole while
+## they pop).
+static func draw(ci: CanvasItem, p: Dictionary, f: Dictionary, t: float, ctx: Dictionary) -> void:
+	match StringName(f["kind"]):
+		&"np_hud":
+			var bits: Dictionary = FxFamPrims.fx_of(p, &"bits_sink")
+			if not bits.is_empty() and FxFamPrims.smooth(p, bits, t) >= 0.0:
+				return
+			var u: float = FxKit.fx_u(p, f, t)
+			if u < 0.0 or u > 1.0:
+				return
+			var d: FxEffectData = FxFamPrims.data(f)
+			var pose: Dictionary = hud_pose(p, t)
+			FxFamCodeBits.label_sticker(ci, ctx.get("at", Vector2.ZERO), FxFamCodeBits.size_of(d, ctx), ctx.get("label", ""),
+				ctx.get("sticker_color", d.color), pose["rot"], pose["sc"])
+		&"bits_sink":
+			FxFamCodeBits.draw(ci, p, f, t, ctx)
+
+
+## The HUD sticker's pose at real time `t`: {sc, rot}. It falls from HUD_DROP to its size through the wind-up (fast,
+## easing in), stops dead at the contact (no squash, no reaction) and holds; its tilt mostly straightens as it lands.
+static func hud_pose(p: Dictionary, t: float) -> Dictionary:
+	var a: float = maxf(float(p["a"]), 0.0001)
+	var u: float = clampf(FxKit.body_t(p, t) / a, 0.0, 1.0)
+	var tilt: float = deg_to_rad(HUD_TILT_DEG) * (1.0 if FxKit.h(int(p["seed"]), 9) > 0.5 else -1.0)
+	return {"sc": lerpf(HUD_DROP, 1.0, u * u), "rot": lerpf(tilt, tilt * 0.25, u)}
+
+
+## Where HUD item `item` (HUD_ITEMS: heat, credits, hq, crew, hp / integrity; or any HudStats icon kind) sits in
+## `host`'s own space: {at: its centre, size, rect}; empty when no HUD bar on screen shows it. Public: any family that
+## puts something on the HUD (FX5-1's Heat "+1") places it here.
+static func hud_place(host: Control, item: StringName) -> Dictionary:
+	if host == null or not host.is_inside_tree():
+		return {}
+	var kind: StringName = HUD_ITEMS.get(item, item)
+	var to_host: Transform2D = host.get_global_transform_with_canvas().affine_inverse()
+	for n in host.get_tree().root.find_children("*", "HudBar", true, false):
+		var bar: HudBar = n as HudBar
+		if bar == null or not bar.is_visible_in_tree():
+			continue
+		var node: Control = null
+		var local := Rect2()
+		if kind == &"heat":
+			if bar.heat_gauge != null and bar.heat_gauge.is_visible_in_tree():
+				node = bar.heat_gauge
+				local = Rect2(Vector2.ZERO, node.size)
+		elif bar.stats != null:
+			var rects: Array[Rect2] = bar.stats.tag_rects()
+			for i in mini(bar.stats.items.size(), rects.size()):
+				if bar.stats.icon_of(i) == kind:
+					node = bar.stats
+					local = rects[i]
+					break
+		if node == null:
+			continue
+		var xf: Transform2D = to_host * node.get_global_transform_with_canvas()
+		var r := Rect2(xf * local.position, Vector2.ZERO).expand(xf * local.end)
+		return {"at": r.get_center(), "size": r.size, "rect": r}
+	return {}
+
+
+## The context of a HUD "+N" sticker (credits_count, hud_tag, heat_rail) on HUD item `item` for `host`: the sticker
+## reading `delta` sits over the item's value, its bits (`ink`: the owner's colour) sink into the item. Empty when the
+## item is not on screen (play nothing: the HUD's own number still changes).
+static func hud_ctx(host: Control, item: StringName, delta: String, seed: int, ink: Color = Palette.CELL_ACID) -> Dictionary:
+	var pl: Dictionary = hud_place(host, item)
+	if pl.is_empty():
+		return {}
+	return sticker_ctx(pl["rect"], delta, seed, ink)
+
+
+## The HUD sticker context for an item at `r` (host space): see hud_ctx (a lab places it on a stand-in).
+static func sticker_ctx(r: Rect2, delta: String, seed: int, ink: Color = Palette.CELL_ACID) -> Dictionary:
+	var h: float = maxf(r.size.y * HUD_H_SHARE, FxFamCodeBits.GLYPH_MIN_PX * 1.6)
+	var size := Vector2(maxf(h * 1.2, (delta.length() + 1) * h * HUD_CHAR_W), h)
+	var at: Vector2 = r.get_center() + r.size * HUD_AT
+	return {"seed": seed, "at": at, "size": size, "to": r.get_center(), "label": delta, "ink": ink, "sticker_color": ink}
 
 
 static func _ink(d: FxEffectData, ctx: Dictionary) -> Color:
@@ -128,7 +237,11 @@ static func _stamp(out: Array[Dictionary], p: Dictionary, f: Dictionary, t: floa
 		var dsc: float = lerpf(1.0 + SQUASH * 2.0, 1.0, FxFamPrims.back_out(su, 3.0)) * DELTA_SCALE
 		out.append(FxFamPrims.text(dat + Vector2(0.0, -d.spread_px * 0.3 * su), delta, px, c, -rot, dsc, d.color_2, 4))
 	var fu: float = clampf((t - a) / maxf(float(p["end"]) - a, 0.0001), 0.0, 1.0)
+	# FX5 (#70): the contact throws 0 / 1 bits (in the ink, a dark rim), not a puff of ink specks
+	var bpx: int = maxi(FxFamCodeBits.GLYPH_MIN_PX, int(d.size_px * BIT_SHARE))
 	for k in int(f["count"]):
 		var ang: float = FxKit.h(seed, k, 2) * TAU
 		var dist: float = d.size_px * 0.45 + d.spread_px * FxFamPrims.out_expo(fu) * (0.4 + FxKit.h(seed, k, 3))
-		out.append(FxFamPrims.circle(at + Vector2.from_angle(ang) * dist, 1.8 + FxKit.h(seed, k, 4) * 2.4, FxFamPrims.fade(c, 1.0 - fu * fu), true))
+		var fa: float = 1.0 - fu * fu
+		out.append(FxFamPrims.text(at + Vector2.from_angle(ang) * dist, FxFamCodeBits.glyph(p, seed, k, t), bpx,
+			FxFamPrims.fade(c, fa), 0.0, 1.0, FxFamPrims.fade(d.color_2, fa), FxFamCodeBits.OUTLINE_PX, true))
